@@ -61,7 +61,7 @@ fixed-point characterizations from Sections 3 and 3.1 of Ayala, Cavalheiro, and 
 ## Source correspondence
 
 * `arXiv:2503.19899v1`, Section 3 (lines 320, 397–401, 929–933, 999–1003) and Section 3.1
-  (lines 324–389), including `\label{fixpointsXld}`, and `\label{prodaffin}`.
+  (lines 324–389), including Eq. (4) and Eq. (6).
 
 ## Formalization Notes
 
@@ -74,7 +74,7 @@ fixed-point characterizations from Sections 3 and 3.1 of Ayala, Cavalheiro, and 
   concrete witness on $R_2$ (`r2Group_not_fixedPoint_singular_counterexample`) are proved below.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19899
 
@@ -87,46 +87,46 @@ noncomputable section
 
 /-- The simply connected three-dimensional semidirect-product Lie group
 $\mathbb{R} \ltimes_\rho \mathbb{R}^2$ ($\rho_t = e^{t\theta}$) on `ℝ × (Fin 2 → ℝ)`. -/
-def SemidirectLieGroup3D (_θ : Matrix (Fin 2) (Fin 2) ℝ) : Type := ℝ × (Fin 2 → ℝ)
+@[expose] def SemidirectLieGroup3D (_θ : Matrix (Fin 2) (Fin 2) ℝ) : Type := ℝ × (Fin 2 → ℝ)
 
 namespace SemidirectLieGroup3D
 
 variable {θ : Matrix (Fin 2) (Fin 2) ℝ}
 
 /-- Global coordinate equivalence `SemidirectLieGroup3D θ ≃ ℝ × (Fin 2 → ℝ)`. -/
-def toProd (θ : Matrix (Fin 2) (Fin 2) ℝ) : SemidirectLieGroup3D θ ≃ ℝ × (Fin 2 → ℝ) :=
+@[expose] def toProd (θ : Matrix (Fin 2) (Fin 2) ℝ) : SemidirectLieGroup3D θ ≃ ℝ × (Fin 2 → ℝ) :=
   Equiv.refl _
 /-- Construct a point of `SemidirectLieGroup3D θ` from height `t : ℝ` and `v : Fin 2 → ℝ`. -/
-def mk (t : ℝ) (v : Fin 2 → ℝ) : SemidirectLieGroup3D θ := (toProd θ).symm (t, v)
+@[expose] def mk (t : ℝ) (v : Fin 2 → ℝ) : SemidirectLieGroup3D θ := (toProd θ).symm (t, v)
 /-- Construct a point of `SemidirectLieGroup3D θ` from scalar coordinates `(t, x, y)`. -/
-def mkCoord (t x y : ℝ) : SemidirectLieGroup3D θ := mk t ![x, y]
+@[expose] def mkCoord (t x y : ℝ) : SemidirectLieGroup3D θ := mk t ![x, y]
 /-- Real-line coordinate `t` of a point of `SemidirectLieGroup3D θ`. -/
-def t (p : SemidirectLieGroup3D θ) : ℝ := (toProd θ p).1
+@[expose] def t (p : SemidirectLieGroup3D θ) : ℝ := (toProd θ p).1
 /-- Planar vector component `v : Fin 2 → ℝ` of a point of `SemidirectLieGroup3D θ`. -/
-def v (p : SemidirectLieGroup3D θ) : Fin 2 → ℝ := (toProd θ p).2
+@[expose] def v (p : SemidirectLieGroup3D θ) : Fin 2 → ℝ := (toProd θ p).2
 /-- First planar coordinate `x = v 0` of a point of `SemidirectLieGroup3D θ`. -/
-def x (p : SemidirectLieGroup3D θ) : ℝ := p.v 0
+@[expose] def x (p : SemidirectLieGroup3D θ) : ℝ := p.v 0
 /-- Second planar coordinate `y = v 1` of a point of `SemidirectLieGroup3D θ`. -/
-def y (p : SemidirectLieGroup3D θ) : ℝ := p.v 1
+@[expose] def y (p : SemidirectLieGroup3D θ) : ℝ := p.v 1
 
-theorem mk_def (t : ℝ) (v : Fin 2 → ℝ) : mk (θ := θ) t v = (toProd θ).symm (t, v) := rfl
-theorem mkCoord_def (t x y : ℝ) : mkCoord (θ := θ) t x y = mk t ![x, y] := rfl
-theorem t_def (p : SemidirectLieGroup3D θ) : p.t = (toProd θ p).1 := rfl
-theorem v_def (p : SemidirectLieGroup3D θ) : p.v = (toProd θ p).2 := rfl
-theorem x_def (p : SemidirectLieGroup3D θ) : p.x = p.v 0 := rfl
-theorem y_def (p : SemidirectLieGroup3D θ) : p.y = p.v 1 := rfl
+theorem mk_def (t : ℝ) (v : Fin 2 → ℝ) : mk (θ := θ) t v = (toProd θ).symm (t, v) := by rfl
+theorem mkCoord_def (t x y : ℝ) : mkCoord (θ := θ) t x y = mk t ![x, y] := by rfl
+theorem t_def (p : SemidirectLieGroup3D θ) : p.t = (toProd θ p).1 := by rfl
+theorem v_def (p : SemidirectLieGroup3D θ) : p.v = (toProd θ p).2 := by rfl
+theorem x_def (p : SemidirectLieGroup3D θ) : p.x = p.v 0 := by rfl
+theorem y_def (p : SemidirectLieGroup3D θ) : p.y = p.v 1 := by rfl
 
-@[simp] theorem t_mk (a : ℝ) (u : Fin 2 → ℝ) : (mk (θ := θ) a u).t = a := rfl
-@[simp] theorem v_mk (a : ℝ) (u : Fin 2 → ℝ) : (mk (θ := θ) a u).v = u := rfl
-@[simp] theorem x_mk (a : ℝ) (u : Fin 2 → ℝ) : (mk (θ := θ) a u).x = u 0 := rfl
-@[simp] theorem y_mk (a : ℝ) (u : Fin 2 → ℝ) : (mk (θ := θ) a u).y = u 1 := rfl
-@[simp] theorem toProd_mk (a : ℝ) (u : Fin 2 → ℝ) : toProd θ (mk (θ := θ) a u) = (a, u) := rfl
-@[simp] theorem t_mkCoord (a b c : ℝ) : (mkCoord (θ := θ) a b c).t = a := rfl
-@[simp] theorem v_mkCoord (a b c : ℝ) : (mkCoord (θ := θ) a b c).v = ![b, c] := rfl
-@[simp] theorem x_mkCoord (a b c : ℝ) : (mkCoord (θ := θ) a b c).x = b := rfl
-@[simp] theorem y_mkCoord (a b c : ℝ) : (mkCoord (θ := θ) a b c).y = c := rfl
-@[simp] theorem v_apply_zero (p : SemidirectLieGroup3D θ) : p.v 0 = p.x := rfl
-@[simp] theorem v_apply_one (p : SemidirectLieGroup3D θ) : p.v 1 = p.y := rfl
+@[simp] theorem t_mk (a : ℝ) (u : Fin 2 → ℝ) : (mk (θ := θ) a u).t = a := by rfl
+@[simp] theorem v_mk (a : ℝ) (u : Fin 2 → ℝ) : (mk (θ := θ) a u).v = u := by rfl
+@[simp] theorem x_mk (a : ℝ) (u : Fin 2 → ℝ) : (mk (θ := θ) a u).x = u 0 := by rfl
+@[simp] theorem y_mk (a : ℝ) (u : Fin 2 → ℝ) : (mk (θ := θ) a u).y = u 1 := by rfl
+@[simp] theorem toProd_mk (a : ℝ) (u : Fin 2 → ℝ) : toProd θ (mk (θ := θ) a u) = (a, u) := by rfl
+@[simp] theorem t_mkCoord (a b c : ℝ) : (mkCoord (θ := θ) a b c).t = a := by rfl
+@[simp] theorem v_mkCoord (a b c : ℝ) : (mkCoord (θ := θ) a b c).v = ![b, c] := by rfl
+@[simp] theorem x_mkCoord (a b c : ℝ) : (mkCoord (θ := θ) a b c).x = b := by rfl
+@[simp] theorem y_mkCoord (a b c : ℝ) : (mkCoord (θ := θ) a b c).y = c := by rfl
+@[simp] theorem v_apply_zero (p : SemidirectLieGroup3D θ) : p.v 0 = p.x := by rfl
+@[simp] theorem v_apply_one (p : SemidirectLieGroup3D θ) : p.v 1 = p.y := by rfl
 
 @[ext] theorem ext {p q : SemidirectLieGroup3D θ} (ht : p.t = q.t) (hv : p.v = q.v) : p = q :=
   (toProd θ).injective (Prod.ext ht hv)
@@ -136,7 +136,7 @@ theorem ext_coord {p q : SemidirectLieGroup3D θ}
     (ht : p.t = q.t) (hx : p.x = q.x) (hy : p.y = q.y) : p = q :=
   ext ht (funext fun i ↦ by fin_cases i; (· exact hx); exact hy)
 
-@[simp] theorem mk_t_v (p : SemidirectLieGroup3D θ) : mk p.t p.v = p := rfl
+@[simp] theorem mk_t_v (p : SemidirectLieGroup3D θ) : mk p.t p.v = p := by rfl
 @[simp] theorem mkCoord_t_x_y (p : SemidirectLieGroup3D θ) : mkCoord p.t p.x p.y = p :=
   ext_coord rfl rfl rfl
 
@@ -161,9 +161,9 @@ def toProdDiffeomorph (θ : Matrix (Fin 2) (Fin 2) ℝ) :
   contMDiff_invFun := contMDiff_id
 
 @[simp] theorem coe_toProdDiffeomorph (θ : Matrix (Fin 2) (Fin 2) ℝ) :
-    ⇑(toProdDiffeomorph θ) = toProd θ := rfl
+    ⇑(toProdDiffeomorph θ) = toProd θ := by rfl
 @[simp] theorem coe_toProdDiffeomorph_symm (θ : Matrix (Fin 2) (Fin 2) ℝ) :
-    ⇑(toProdDiffeomorph θ).symm = (toProd θ).symm := rfl
+    ⇑(toProdDiffeomorph θ).symm = (toProd θ).symm := by rfl
 
 instance : Mul (SemidirectLieGroup3D θ) :=
   ⟨fun p q ↦ mk (p.t + q.t) (p.v + NormedSpace.exp (p.t • θ) *ᵥ q.v)⟩
@@ -171,16 +171,16 @@ instance : One (SemidirectLieGroup3D θ) := ⟨mk 0 0⟩
 instance : Inv (SemidirectLieGroup3D θ) :=
   ⟨fun p ↦ mk (-p.t) (-(NormedSpace.exp ((-p.t) • θ) *ᵥ p.v))⟩
 
-@[simp] theorem t_mul (p q : SemidirectLieGroup3D θ) : (p * q).t = p.t + q.t := rfl
+@[simp] theorem t_mul (p q : SemidirectLieGroup3D θ) : (p * q).t = p.t + q.t := by rfl
 @[simp] theorem v_mul (p q : SemidirectLieGroup3D θ) :
-    (p * q).v = p.v + NormedSpace.exp (p.t • θ) *ᵥ q.v := rfl
-@[simp] theorem t_one : (1 : SemidirectLieGroup3D θ).t = 0 := rfl
-@[simp] theorem v_one : (1 : SemidirectLieGroup3D θ).v = 0 := rfl
-@[simp] theorem x_one : (1 : SemidirectLieGroup3D θ).x = 0 := rfl
-@[simp] theorem y_one : (1 : SemidirectLieGroup3D θ).y = 0 := rfl
-@[simp] theorem t_inv (p : SemidirectLieGroup3D θ) : p⁻¹.t = -p.t := rfl
+    (p * q).v = p.v + NormedSpace.exp (p.t • θ) *ᵥ q.v := by rfl
+@[simp] theorem t_one : (1 : SemidirectLieGroup3D θ).t = 0 := by rfl
+@[simp] theorem v_one : (1 : SemidirectLieGroup3D θ).v = 0 := by rfl
+@[simp] theorem x_one : (1 : SemidirectLieGroup3D θ).x = 0 := by rfl
+@[simp] theorem y_one : (1 : SemidirectLieGroup3D θ).y = 0 := by rfl
+@[simp] theorem t_inv (p : SemidirectLieGroup3D θ) : p⁻¹.t = -p.t := by rfl
 @[simp] theorem v_inv (p : SemidirectLieGroup3D θ) :
-    p⁻¹.v = -(NormedSpace.exp ((-p.t) • θ) *ᵥ p.v) := rfl
+    p⁻¹.v = -(NormedSpace.exp ((-p.t) • θ) *ᵥ p.v) := by rfl
 
 /-- `SemidirectLieGroup3D θ` is a group under the semidirect-product multiplication. -/
 instance instGroup : Group (SemidirectLieGroup3D θ) where
@@ -336,28 +336,28 @@ theorem eGroup_mkCoord_mul (t x y s z w : ℝ) :
 
 /-- The simply connected two-dimensional affine Lie group $\mathrm{Aff}_2(\mathbb{R})$ on
 `ℝ × ℝ`, with multiplication `(t, x) * (s, y) = (t + s, x + e^t y)`. -/
-def AffPlus2R : Type := ℝ × ℝ
+@[expose] def AffPlus2R : Type := ℝ × ℝ
 
 namespace AffPlus2R
 
 /-- Global coordinate equivalence `AffPlus2R ≃ ℝ × ℝ`. -/
-def toProd : AffPlus2R ≃ ℝ × ℝ := Equiv.refl _
+@[expose] def toProd : AffPlus2R ≃ ℝ × ℝ := Equiv.refl _
 /-- Construct a point of `AffPlus2R` from coordinates `(t, x)`. -/
-def mk (t x : ℝ) : AffPlus2R := toProd.symm (t, x)
+@[expose] def mk (t x : ℝ) : AffPlus2R := toProd.symm (t, x)
 /-- First coordinate `t` of `AffPlus2R`. -/
-def t (p : AffPlus2R) : ℝ := (toProd p).1
+@[expose] def t (p : AffPlus2R) : ℝ := (toProd p).1
 /-- Second coordinate `x` of `AffPlus2R`. -/
-def x (p : AffPlus2R) : ℝ := (toProd p).2
+@[expose] def x (p : AffPlus2R) : ℝ := (toProd p).2
 
-theorem mk_def (t x : ℝ) : mk t x = toProd.symm (t, x) := rfl
-@[simp] theorem t_mk (a b : ℝ) : (mk a b).t = a := rfl
-@[simp] theorem x_mk (a b : ℝ) : (mk a b).x = b := rfl
-@[simp] theorem toProd_mk (a b : ℝ) : toProd (mk a b) = (a, b) := rfl
+theorem mk_def (t x : ℝ) : mk t x = toProd.symm (t, x) := by rfl
+@[simp] theorem t_mk (a b : ℝ) : (mk a b).t = a := by rfl
+@[simp] theorem x_mk (a b : ℝ) : (mk a b).x = b := by rfl
+@[simp] theorem toProd_mk (a b : ℝ) : toProd (mk a b) = (a, b) := by rfl
 
 @[ext] theorem ext {p q : AffPlus2R} (ht : p.t = q.t) (hx : p.x = q.x) : p = q :=
   toProd.injective (Prod.ext ht hx)
 
-@[simp] theorem mk_t_x (p : AffPlus2R) : mk p.t p.x = p := rfl
+@[simp] theorem mk_t_x (p : AffPlus2R) : mk p.t p.x = p := by rfl
 
 instance : TopologicalSpace AffPlus2R := inferInstanceAs (TopologicalSpace (ℝ × ℝ))
 instance : T2Space AffPlus2R := inferInstanceAs (T2Space (ℝ × ℝ))
@@ -371,12 +371,12 @@ instance : Mul AffPlus2R := ⟨fun p q ↦ mk (p.t + q.t) (p.x + Real.exp p.t * 
 instance : One AffPlus2R := ⟨mk 0 0⟩
 instance : Inv AffPlus2R := ⟨fun p ↦ mk (-p.t) (-(Real.exp (-p.t) * p.x))⟩
 
-@[simp] theorem t_mul (p q : AffPlus2R) : (p * q).t = p.t + q.t := rfl
-@[simp] theorem x_mul (p q : AffPlus2R) : (p * q).x = p.x + Real.exp p.t * q.x := rfl
-@[simp] theorem t_one : (1 : AffPlus2R).t = 0 := rfl
-@[simp] theorem x_one : (1 : AffPlus2R).x = 0 := rfl
-@[simp] theorem t_inv (p : AffPlus2R) : p⁻¹.t = -p.t := rfl
-@[simp] theorem x_inv (p : AffPlus2R) : p⁻¹.x = -(Real.exp (-p.t) * p.x) := rfl
+@[simp] theorem t_mul (p q : AffPlus2R) : (p * q).t = p.t + q.t := by rfl
+@[simp] theorem x_mul (p q : AffPlus2R) : (p * q).x = p.x + Real.exp p.t * q.x := by rfl
+@[simp] theorem t_one : (1 : AffPlus2R).t = 0 := by rfl
+@[simp] theorem x_one : (1 : AffPlus2R).x = 0 := by rfl
+@[simp] theorem t_inv (p : AffPlus2R) : p⁻¹.t = -p.t := by rfl
+@[simp] theorem x_inv (p : AffPlus2R) : p⁻¹.x = -(Real.exp (-p.t) * p.x) := by rfl
 
 /-- `AffPlus2R` is a group under `(t, x) * (s, y) = (t + s, x + Real.exp t * y)`. -/
 instance instGroup : Group AffPlus2R where
@@ -411,10 +411,10 @@ def cocycleMatrix (θ : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) : Matrix (Fin 2) (
 
 theorem cocycleMatrix_def (θ : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) :
     cocycleMatrix θ t =
-      Matrix.of fun i j ↦ ∫ τ in (0 : ℝ)..t, NormedSpace.exp (τ • θ) i j := rfl
+      Matrix.of fun i j ↦ ∫ τ in (0 : ℝ)..t, NormedSpace.exp (τ • θ) i j := by rfl
 
 @[simp] theorem cocycleMatrix_apply (θ : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) (i j : Fin 2) :
-    cocycleMatrix θ t i j = ∫ τ in (0 : ℝ)..t, NormedSpace.exp (τ • θ) i j := rfl
+    cocycleMatrix θ t i j = ∫ τ in (0 : ℝ)..t, NormedSpace.exp (τ • θ) i j := by rfl
 
 /-- The propagator integral matrix $F_s(\mathcal{D}^*) = \sum_{j \ge 1} \frac{s^j}{j!}
 (\mathcal{D}^*)^{j-1} = \Lambda_s^{\mathcal{D}^*}$. -/
@@ -422,7 +422,7 @@ def propIntegralMatrix (Dstar : Matrix (Fin 2) (Fin 2) ℝ) (s : ℝ) : Matrix (
   cocycleMatrix Dstar s
 
 theorem propIntegralMatrix_def (Dstar : Matrix (Fin 2) (Fin 2) ℝ) (s : ℝ) :
-    propIntegralMatrix Dstar s = cocycleMatrix Dstar s := rfl
+    propIntegralMatrix Dstar s = cocycleMatrix Dstar s := by rfl
 
 @[simp] theorem cocycleMatrix_zero (θ : Matrix (Fin 2) (Fin 2) ℝ) : cocycleMatrix θ 0 = 0 := by
   ext i j; simp
@@ -623,7 +623,7 @@ theorem cocycleMatrix_thetaR2 (s : ℝ) :
     (by simp [cocycleMatrix_apply, exp_smul_thetaR2]) ?_
   rw [cocycleMatrix_apply, diagMat2_one_one, show (∫ τ in (0 : ℝ)..s,
       NormedSpace.exp (τ • thetaR2) 1 1) = ∫ τ in (0 : ℝ)..s, Real.exp τ from
-    intervalIntegral.integral_congr fun τ _ ↦ by rw [exp_smul_thetaR2]; rfl,
+    intervalIntegral.integral_congr fun τ _ ↦ by rw [exp_smul_thetaR2]; simp,
     integral_exp, Real.exp_zero]
 
 /-- Closed-form cocycle matrix for `thetaR3Lambda 1`. -/
@@ -632,7 +632,8 @@ theorem cocycleMatrix_thetaR3Lambda_one (s : ℝ) :
   have hm := mul_cocycleMatrix (thetaR3Lambda 1) s
   have h1 : thetaR3Lambda 1 * cocycleMatrix (thetaR3Lambda 1) s =
       cocycleMatrix (thetaR3Lambda 1) s := by
-    rw [show thetaR3Lambda 1 = 1 from mat2_ext rfl rfl rfl rfl, Matrix.one_mul]
+    rw [show thetaR3Lambda 1 = 1 from mat2_ext (by simp) (by simp) (by simp) (by simp),
+      Matrix.one_mul]
   rw [h1, exp_smul_thetaR3Lambda, mul_one] at hm
   rw [hm]; exact mat2_ext (by simp) (by simp) (by simp) (by simp)
 
@@ -647,7 +648,7 @@ theorem semidirectDrift_def (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 
     (p : SemidirectLieGroup3D θ) :
     semidirectDrift θ Dstar ξ p =
       (tangentSpaceCastModel 𝓘(ℝ, ℝ × (Fin 2 → ℝ)) p).symm
-        (0, Dstar *ᵥ p.v + cocycleMatrix θ p.t *ᵥ ξ) := rfl
+        (0, Dstar *ᵥ p.v + cocycleMatrix θ p.t *ᵥ ξ) := by rfl
 
 @[simp] theorem tangentSpaceCastModel_semidirectDrift
     (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 → ℝ) (p : SemidirectLieGroup3D θ) :
@@ -668,17 +669,17 @@ theorem semidirectFlowMap_def (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 
     semidirectFlowMap θ Dstar ξ s p =
       SemidirectLieGroup3D.mk p.t
         (NormedSpace.exp (s • Dstar) *ᵥ p.v +
-          propIntegralMatrix Dstar s *ᵥ (cocycleMatrix θ p.t *ᵥ ξ)) := rfl
+          propIntegralMatrix Dstar s *ᵥ (cocycleMatrix θ p.t *ᵥ ξ)) := by rfl
 
 @[simp] theorem t_semidirectFlowMap (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 → ℝ)
     (s : ℝ) (p : SemidirectLieGroup3D θ) :
-    (semidirectFlowMap θ Dstar ξ s p).t = p.t := rfl
+    (semidirectFlowMap θ Dstar ξ s p).t = p.t := by rfl
 
 @[simp] theorem v_semidirectFlowMap (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 → ℝ)
     (s : ℝ) (p : SemidirectLieGroup3D θ) :
     (semidirectFlowMap θ Dstar ξ s p).v =
       NormedSpace.exp (s • Dstar) *ᵥ p.v +
-        propIntegralMatrix Dstar s *ᵥ (cocycleMatrix θ p.t *ᵥ ξ) := rfl
+        propIntegralMatrix Dstar s *ᵥ (cocycleMatrix θ p.t *ᵥ ξ) := by rfl
 
 @[simp] theorem semidirectFlowMap_zero (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 → ℝ)
     (p : SemidirectLieGroup3D θ) : semidirectFlowMap θ Dstar ξ 0 p = p := by ext <;> simp
@@ -934,7 +935,7 @@ theorem r2Group_not_fixedPoint_singular_counterexample :
     p.x = (-p.t * ξ 0 - Dstar 0 1 * p.y) / Dstar 0 0 ∧
     ¬ ∀ s : ℝ, semidirectFlowMap thetaR2 Dstar ξ s p = p := by
   dsimp only
-  refine ⟨(commute_thetaR2_iff _).mpr ⟨1, 0, rfl⟩, ?_, one_ne_zero, by simp, ?_⟩
+  refine ⟨(commute_thetaR2_iff _).mpr ⟨1, 0, rfl⟩, ?_, by simp, by simp, ?_⟩
   · rw [Matrix.det_fin_two]; simp
   · rw [r2Group_fixedPoint_iff_system]; rintro ⟨_, h2⟩
     simp only [diagMat2_one_zero, diagMat2_one_one, SemidirectLieGroup3D.x_mkCoord,

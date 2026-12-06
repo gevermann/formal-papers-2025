@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Urmisha Chatterjee, Karissa Huang,
    Ritabrata Karmakar, B. R. Vinay Kumar, Gábor Lugosi, Nandan Malhotra, Anirban Mandal, Maruf
-   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543 (draft 2026-05-28),
+   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543v2 (draft 2026-05-28),
    https://arxiv.org/abs/2506.21543. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -57,41 +57,50 @@ theorems characterizing when `testRisk` vanishes as `n → ∞`.
 
 ## Source correspondence
 
-From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543`,
+From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543v2`,
 draft 2026-05-28):
 
-- Appendix A.1:
+- Appendix A.1 (`arxiv_draft_May28_2026.tex:611-624`):
   `nullMeasure_eq_withDensity`, `plantedMeasureGiven_eq_withDensity`, `altMeasure_eq_withDensity`,
   `plantedMeasureGiven_absolutelyContinuous_nullMeasure`,
   `altMeasure_absolutelyContinuous_nullMeasure`, `rnDeriv_plantedMeasureGiven_nullMeasure`,
   `likelihoodRatio_ae_eq`, `integral_toReal_likelihoodRatio`,
   `optimalTest_eq_true_ae_iff_one_lt_likelihoodRatio`.
-- Appendix A.2:
+- Appendix A.2 (Definition A.1 and Proposition A.1, `arxiv_draft_May28_2026.tex:630-655`):
   - (a) `probTvDist_symm`, `ehellingerSq_symm`;
   - (b) `klDiv_le_ofReal_log_one_add_chiSqDiv`, `toReal_klDiv_le_log_one_add_chiSqDiv`;
   - (c) `ehellingerSq_le_probTvDist_and_probTvDist_le_sqrt`;
   - (d) `toReal_ehellingerSq_eq_one_sub_hellingerAffinity`;
   - (e) `probTvDist_eq_measureReal_sub_of_density`;
   - (f) `probTvDist_eq_half_integral_abs_sub_of_density`.
-- Appendix A.3:
+- Appendix A.3 (Propositions A.2--A.3, `arxiv_draft_May28_2026.tex:659-697`):
   `testRisk_optimalTest_le`, `testRisk_optimalTest_eq_one_sub_probTvDist`,
   `testRisk_optimalTest_eq_one_sub_half_integral_rnDeriv`,
   `testRisk_optimalTest_eq_one_sub_half_integral_likelihoodRatio`,
   `one_sub_sqrt_one_sub_sq_le_testRisk_optimalTest`, `testRisk_optimalTest_le_hellingerAffinity`,
   `hellingerAffinity_nullMeasure_altMeasure_eq`,
   `testRisk_optimalTest_between_sqrt_likelihoodRatio`.
-- Section 3.1:
+- Section 3.1 (Theorem 3.1, `arxiv_draft_May28_2026.tex:210-218`):
   `testRisk_optimalTest_le_pow_one_sub`,
   `tendsto_testRisk_optimalTest_of_not_absolutelyContinuous`.
-- Section 3.1:
+- Section 3.1 (Proposition 3.2, `arxiv_draft_May28_2026.tex:219-222`):
   `hellingerAffinity_pow_le_hellingerAffinity_altMeasure`,
   `tendsto_cliqueSize_of_tendsto_testRisk_optimalTest`.
-- Section 3.1:
+- Section 3.1 (Proposition 3.3, `arxiv_draft_May28_2026.tex:224-227`):
   `exists_mutually_ac_tendsto_testRisk_zero`.
 
 ## Formalization Notes
 
-None.
+1. In Appendix A.2 (Definition A.1, `arxiv_draft_May28_2026.tex:635`), the displayed integrand for
+   `χ²(Q ‖ P)` omits the reference density weight `p(x)`. As witnessed by
+   `erratum_chisq_defn_discrepancy` in `ErrataWitnesses.lean`, the unweighted integral depends on
+   the dominating measure `μ` and violates Proposition A.1(b); this module uses the canonical
+   density-weighted Pearson `χ²`-divergence `InformationTheory.chiSqDiv Q P` (with explicit
+   finiteness guard `chiSqDiv Q P ≠ ∞` for `.toReal`).
+2. `tendsto_cliqueSize_of_tendsto_testRisk_optimalTest` (Proposition 3.2) and
+   `hellingerAffinity_pow_le_hellingerAffinity_altMeasure` make explicit the model condition
+   `k n ≤ n` (or `k ≤ n`) so `cliqueSubsets n k` is nonempty and `altMeasure` is a probability
+   measure. See `README.md#formalization-notes`.
 -/
 
 public section

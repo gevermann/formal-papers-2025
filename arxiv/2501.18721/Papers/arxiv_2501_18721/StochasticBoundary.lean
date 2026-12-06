@@ -27,11 +27,11 @@ import TauCeti.Probability.Process.StochasticInterval
 /-!
 # Stochastic Boundary Classification, Itô Reduction, and Fichera Boundary Rules
 
-Formalization of Section 4 (`\eqref{FP}`, `\eqref{CEVP}`) and the Fichera boundary condition
+Formalization of Section 4 (Eqs. (12)--(13)) and the Fichera boundary condition
 classification from Section 1 of Ekaterina A. Ladykova and Olga S. Rozanova,
 *On non-uniqueness in the option valuation problem* (`arXiv:2501.18721v1`):
 
-1. **Generator bridges and Feller SDE `\eqref{FP}` left-boundary classification at $y = 0$**:
+1. **Generator bridges and Feller SDE Eq. (12) left-boundary classification at $y = 0$**:
    - `Papers.arxiv_2501_18721.itoGenerator_cev_eq_cevOp`,
      `Papers.arxiv_2501_18721.itoGenerator_cev_sub_rate_eq_cevTerminalOp`,
      `Papers.arxiv_2501_18721.itoGenerator_fellerFP_eq_diffusionGenerator`: exact
@@ -44,7 +44,7 @@ classification from Section 1 of Ekaterina A. Ladykova and Olga S. Rozanova,
      `Papers.arxiv_2501_18721.fellerFP_requiresBoundaryCondition_iff`: Feller's boundary
      classification at $y = 0$ for $\mathrm{d}Y_t = c\,\mathrm{d}t + \sqrt{2 a Y_t}\,\mathrm{d}W_t$
      ($a > 0$), isolating $0 < c < a$ as the exact regime requiring a boundary condition at $y = 0$.
-2. **Itô transformation of the CEV process `\eqref{CEVP}` to Feller's process `\eqref{FP}`**:
+2. **Itô transformation of the CEV process Eq. (13) to Feller's process Eq. (12)**:
    - `Papers.arxiv_2501_18721.contDiffOn_fellerCoord`,
      `Papers.arxiv_2501_18721.deriv_fellerCoord`,
      `Papers.arxiv_2501_18721.deriv_deriv_fellerCoord`: $C^2$ regularity and first/second
@@ -91,7 +91,7 @@ classification from Section 1 of Ekaterina A. Ladykova and Olga S. Rozanova,
   `Papers.arxiv_2501_18721.FicheraBoundaryRegime`,
   `Papers.arxiv_2501_18721.ficheraBoundaryRegime`,
   `Papers.arxiv_2501_18721.ficheraBoundaryRule`.
-- **Feller boundary classification of `\eqref{FP}` at $y = 0$** (Section 4,
+- **Feller boundary classification of Eq. (12) at $y = 0$** (Section 4,
   `main.tex` lines 301--308):
   `Papers.arxiv_2501_18721.itoGenerator_fellerFP_eq_diffusionGenerator`,
   `Papers.arxiv_2501_18721.fellerFP_exitLeft_of_nonpos`,
@@ -99,7 +99,7 @@ classification from Section 1 of Ekaterina A. Ladykova and Olga S. Rozanova,
   `Papers.arxiv_2501_18721.fellerFP_entranceLeft_of_le`,
   `Papers.arxiv_2501_18721.fellerFP_accessibleLeft_iff`,
   `Papers.arxiv_2501_18721.fellerFP_requiresBoundaryCondition_iff`.
-- **Itô transformation of `\eqref{CEVP}` to `\eqref{FP}` and CEV boundary classification**
+- **Itô transformation of Eq. (13) to Eq. (12) and CEV boundary classification**
   (Section 4, `main.tex` lines 310--322):
   `Papers.arxiv_2501_18721.isItoProcess_fellerCoord_cev`,
   `Papers.arxiv_2501_18721.isItoProcess_fellerCoord_cev_of_one_lt`,
@@ -420,8 +420,8 @@ private lemma isItoProcess_neg_brownian {Ω : Type*} {mΩ : MeasurableSpace Ω}
       hX.locallyBrownianIntegrable_diff] with ω hω hito t
   rw [hω t, ← hito t]
 
-/-- **Signed stopped Itô transformation of the CEV process `\eqref{CEVP}` to Feller's process
-`\eqref{FP}`** for all $\alpha \ne 1$: if $\tau$ is an `ℱ`-stopping time such that $F > 0$ on
+/-- **Signed stopped Itô transformation of the CEV process Eq. (13) to Feller's process
+Eq. (12)** for all $\alpha \ne 1$: if $\tau$ is an `ℱ`-stopping time such that $F > 0$ on
 $\llbracket 0, \tau \rrbracket$ almost surely and
 $\mathrm{d}F_t = \sigma F_t^\alpha\,\mathrm{d}W_t$, then the stopped process
 $Y_t^\tau = \mathrm{fellerCoord}\;\sigma\;\alpha\;(F_{t \wedge \tau})$ satisfies
@@ -507,7 +507,7 @@ theorem isItoProcess_fellerCoord_cev_signed {Ω : Type*} {mΩ : MeasurableSpace 
   rw [hω t, hdrift, hito t]
 
 /-- **Stopped Itô transformation of the subcritical CEV process ($\alpha < 1$) to Feller's process
-`\eqref{FP}`**: for $\sigma > 0$, $\alpha < 1$, and an `ℱ`-stopping time $\tau$ such that
+Eq. (12)**: for $\sigma > 0$, $\alpha < 1$, and an `ℱ`-stopping time $\tau$ such that
 $F > 0$ on $\llbracket 0, \tau \rrbracket$ almost surely, the stopped process
 $Y_t^\tau = \mathrm{fellerCoord}\;\sigma\;\alpha\;(F_{t \wedge \tau})$ satisfies
 $\mathrm{d}Y_t^\tau = 1_{\{t \le \tau\}}\frac{1 - 2\alpha}{1 - \alpha}\,\mathrm{d}t +
@@ -551,8 +551,8 @@ theorem isItoProcess_fellerCoord_cev_of_one_lt {Ω : Type*} {mΩ : MeasurableSpa
     ext t ω; exact stoppedProcess_eq_of_le le_top
   simpa only [hite, hstop, le_top, ↓reduceIte] using hs
 
-/-- **Stopped Itô transformation of the CEV process `\eqref{CEVP}` to Feller's process
-`\eqref{FP}` for all $\alpha \ne 1$ via Brownian reflection**: setting
+/-- **Stopped Itô transformation of the CEV process Eq. (13) to Feller's process
+Eq. (12) for all $\alpha \ne 1$ via Brownian reflection**: setting
 $\widetilde{W}_t = W_t$ for $\alpha < 1$ and $\widetilde{W}_t = -W_t$ for $\alpha > 1$,
 $\widetilde{W}$ is a filtered Brownian motion and, for any `ℱ`-stopping time $\tau$ with $F > 0$
 on $\llbracket 0, \tau \rrbracket$ almost surely, the stopped process

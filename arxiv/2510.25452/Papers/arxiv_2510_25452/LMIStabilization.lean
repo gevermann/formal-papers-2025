@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, Tren M.
    J. T. Baltussen, W. P. M. H. Heemels, "Data-Driven Stabilization Using Prior Knowledge on
-   Stabilizability and Controllability", arXiv:2510.25452 (v1),
+   Stabilizability and Controllability", arXiv:2510.25452 (v3),
    https://arxiv.org/abs/2510.25452, DOI: https://doi.org/10.1109/TAC.2026.3740618. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 # Data-Driven Stabilization LMI, Subspace Perturbation Lemmas, and Motivating Example
 
 This module formalizes the foundational data-driven stabilization results and motivating
-counterexamples for `arXiv:2510.25452v1` (*Data-Driven Stabilization Using Prior Knowledge on
+counterexamples for `arXiv:2510.25452v3` (*Data-Driven Stabilization Using Prior Knowledge on
 Stabilizability and Controllability*):
 
 1. **Data-driven stabilization LMI** (`add_mul_eq_zero_of_forall_mem_sigmaD_isSchurStable`,
@@ -68,13 +68,13 @@ Stabilizability and Controllability*):
 ## Source correspondence
 
 Corresponds to `arXiv:2510.25452`:
-* `problem_formulation.tex:68-82` (`\label{prop:1}`, `\label{eq:dd_lmi}`, and the necessary rank
-  condition at `problem_formulation.tex:81`, citing `[van2020data, Thm. 17]` and
-  `[van2020data, Lem. 15]` at `stabilizability.tex:27, 107`).
-* `problem_formulation.tex:117-151` (`\label{ex:1}`) and `stabilizability.tex:916-951`
-  (`\label{eq:cl_system_ex1}`, `\label{eq:ex1_Lyap}`).
-* `stabilizability.tex:32-60` (`\label{lem:imker_all}`) and `stabilizability.tex:82-102`
-  (`\label{lem:imX_-imX_+}`).
+* `problem_formulation.tex:58-71` (Proposition 2, Eq. (6), and the necessary rank
+  condition at `problem_formulation.tex:71`, citing `[van2020data, Thm. 17]` and
+  `[van2020data, Lem. 15]` at `stabilizability.tex:27, 99`).
+* `problem_formulation.tex:107-141` (Example 4) and `stabilizability.tex:900-930`
+  (Remark 19, Eq. (50)).
+* `stabilizability.tex:32-56` (Lemma 12) and `stabilizability.tex:78-94`
+  (Lemma 13).
 -/
 
 public section

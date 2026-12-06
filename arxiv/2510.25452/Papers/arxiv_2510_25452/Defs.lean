@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, Tren M.
    J. T. Baltussen, W. P. M. H. Heemels, "Data-Driven Stabilization Using Prior Knowledge on
-   Stabilizability and Controllability", arXiv:2510.25452 (v1),
+   Stabilizability and Controllability", arXiv:2510.25452 (v3),
    https://arxiv.org/abs/2510.25452, DOI: https://doi.org/10.1109/TAC.2026.3740618. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import PaperLib.Optimization.Control.DiscreteH2.LqrSdp
 # Data-Consistent Systems, Prior-Knowledge Informativity, and Canonical Decompositions
 
 This module defines the data-driven stabilization objects and helper decompositions for
-`arXiv:2510.25452v1` (*Data-Driven Stabilization Using Prior Knowledge on Stabilizability and
+`arXiv:2510.25452v3` (*Data-Driven Stabilization Using Prior Knowledge on Stabilizability and
 Controllability*), working directly on canonical `Mathlib` and `PaperLib` matrix carriers:
 
 * Trajectory data matrices `trajInputMatrix`, `trajStateMinus`, `trajStatePlus` and consistency
@@ -34,8 +34,8 @@ Controllability*), working directly on canonical `Mathlib` and `PaperLib` matrix
 * Data-consistent system set `SigmaD`, homogeneous nullspace set `SigmaDZero`, and the prior
   knowledge classes `SigmaCont` and `SigmaStab` bridged to `Matrix.IsControllable` and
   `Matrix.IsStabilizable`.
-* Data informativity for stabilization (`IsInformativeForStabilization`, Definition `def:1`) and
-  $\Sigma_{\mathrm{pk}}$-informativity (`IsPkInformativeForStabilization`, Definition `def:2`).
+* Data informativity for stabilization (`IsInformativeForStabilization`, Definition 1) and
+  $\Sigma_{\mathrm{pk}}$-informativity (`IsPkInformativeForStabilization`, Definition 3).
 * Conjugation invariance of `Matrix.IsControllable` and `Matrix.IsStabilizable`, block
   upper-triangular criteria, the Kalman controllable canonical decomposition
   (`exists_kalman_controllable_decomposition`), and state-space rank decomposition
@@ -53,12 +53,12 @@ Controllability*), working directly on canonical `Mathlib` and `PaperLib` matrix
 ## Source correspondence
 
 Corresponds to `arXiv:2510.25452`:
-* `introduction.tex:17-20` and `problem_formulation.tex:4-60, 85-115`: LTI data matrices,
+* `introduction.tex:15-17` and `problem_formulation.tex:4-44, 75-98`: LTI data matrices,
   $\Sigma_{\mathcal{D}}$, $\Sigma_{\mathrm{cont}}$, $\Sigma_{\mathrm{stab}}$.
-* `\label{def:1}`, `\label{def:2}` (`problem_formulation.tex:61-64, 97-100`):
+* Definition 1 and Definition 3 (`problem_formulation.tex:51-54, 87-90`):
   `IsInformativeForStabilization`, `IsPkInformativeForStabilization`.
-* `controllability.tex:82-85`: $\Sigma_{\mathcal{D}}^0$ (`SigmaDZero`).
-* `stabilizability.tex:107-117, 462-474, 562-575`: Kalman controllable decomposition
+* `controllability.tex:73-76`: $\Sigma_{\mathcal{D}}^0$ (`SigmaDZero`).
+* `stabilizability.tex:100-109, 450-460, 550-563`: Kalman controllable decomposition
   `exists_kalman_controllable_decomposition` and rank decomposition `exists_rowSpace_decomp`.
 -/
 
@@ -272,7 +272,7 @@ theorem mem_sigmaStab_iff_exists_add {A : Matrix (Fin n) (Fin n) ℝ}
 theorem sigmaCont_subset_sigmaStab (n m : ℕ) : SigmaCont n m ⊆ SigmaStab n m :=
   fun _ hp ↦ Matrix.IsControllable.isStabilizable hp
 
-/-- **Definition 1** (`\label{def:1}`): data `(Xminus, Uminus, Xplus)` are *informative for
+/-- **Definition 1**: data `(Xminus, Uminus, Xplus)` are *informative for
 stabilization* if there exists $K \in \mathbb{R}^{m \times n}$ such that $A + B K$ is Schur stable
 for all $(A, B) \in \Sigma_{\mathcal{D}}$. -/
 def IsInformativeForStabilization (Xminus : Matrix (Fin n) (Fin T) ℝ)
@@ -297,7 +297,7 @@ theorem isInformativeForStabilization_iff {Xminus : Matrix (Fin n) (Fin T) ℝ}
   ⟨fun ⟨K, hK⟩ ↦ ⟨K, fun A B hAB ↦ hK (A, B) hAB⟩,
     fun ⟨K, hK⟩ ↦ ⟨K, fun p hp ↦ hK p.1 p.2 hp⟩⟩
 
-/-- **Definition 2** (`\label{def:2}`): data `(Xminus, Uminus, Xplus)` are
+/-- **Definition 3**: data `(Xminus, Uminus, Xplus)` are
 $\Sigma_{\mathrm{pk}}$-informative for stabilization if there exists
 $K \in \mathbb{R}^{m \times n}$ such that $A + B K$ is Schur stable for all
 $(A, B) \in \Sigma_{\mathcal{D}} \cap \Sigma_{\mathrm{pk}}$. -/

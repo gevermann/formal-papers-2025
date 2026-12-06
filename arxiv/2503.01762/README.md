@@ -29,8 +29,8 @@ the scope of formal proof.
 
 ## Modules
 
-All declarations live in `namespace Papers.arxiv_2503_01762` and are re-exported by
-[`Papers/arxiv_2503_01762.lean`](Papers/arxiv_2503_01762/):
+All declarations live in `namespace Papers.arxiv_2503_01762` across the concrete modules in
+[`Papers/arxiv_2503_01762/`](Papers/arxiv_2503_01762/):
 
 - [`Defs.lean`](Papers/arxiv_2503_01762/Defs.lean): Continuous-time random walks (`ctrwEvolution`), continuous-time quantum
   walks (`ctqwOperator`, `ctqwState`), spatial search Hamiltonian (`searchHamiltonian`), normalized
@@ -45,7 +45,8 @@ All declarations live in `namespace Papers.arxiv_2503_01762` and are re-exported
   unitarity (`ctqwOperator_mem_unitaryGroup`, `norm_ctqwState`), search Hamiltonian Hermiticity and
   time-rescaling identity (`ctqwOperator_searchHamiltonian_time_rescaling`), normalized Laplacian
   spectrum in $[0, 1]$ (`normalizedLaplacian_eigenvalues_mem_Icc`), and absorbing Laplacian
-  column-sum analysis and repair (`isProbDist_exp_neg_smul_absorbingLaplacian`).
+  column-sum analysis and repair (`literalAbsorbingLaplacian_exp_not_isProbDist_K3`,
+  `isProbDist_exp_neg_smul_absorbingLaplacian`).
 - [`Lindblad.lean`](Papers/arxiv_2503_01762/Lindblad.lean): GKSL semigroup properties, trace and Hermiticity preservation,
   positivity and density-matrix preservation via Lie–Trotter (`posSemidef_lindbladSemigroup_gksl`,
   `isDensityMatrix_lindbladSemigroup_gksl`, `isDensityMatrix_lindbladSemigroup_qsw`), and exact
@@ -123,7 +124,9 @@ All declarations live in `namespace Papers.arxiv_2503_01762` and are re-exported
    where $\hat{A}$ replaces column $m$ of $A$ by $\vec{e}_m$. For any marked vertex $m$ with
    $\deg(m) \neq 1$, the $m$-th column of $D - \hat{A}$ sums to $\deg(m) - 1 \neq 0$
    (`Papers.arxiv_2503_01762.literalAbsorbingLaplacianUnnorm_col_sum_marked`, witnessed on $K_3$
-   in `Papers.arxiv_2503_01762.literalAbsorbingLaplacian_not_probPreserving_K3`), so $D - \hat{A}$
+   in `Papers.arxiv_2503_01762.literalAbsorbingLaplacian_not_probPreserving_K3` and for the
+   normalized matrix exponential in
+   `Papers.arxiv_2503_01762.literalAbsorbingLaplacian_exp_not_isProbDist_K3`), so $D - \hat{A}$
    does not preserve probability mass as a CTRW rate matrix unless column $m$ of $D - A$ is zeroed.
    We formalize the exact column-zero absorbing Laplacian as `absorbingLaplacian` and prove its
    column-sum, stationarity, and probability-preservation properties in
@@ -147,15 +150,21 @@ All declarations live in `namespace Papers.arxiv_2503_01762` and are re-exported
    recover the CTQW search probability at $\omega = 0$ in
    `noSinkSuccessProb_omega_zero_eq_ctqwSearchProb`.
 
-4. **Asymptotic sink absorption at $\omega = 0$ (`main.tex:300`, `arXiv:2503.01762`)**:
+4. **Asymptotic convergence hypotheses and Laplacian conventions (`main.tex:136-138, 300`,
+   `arXiv:2503.01762`)**:
    At `main.tex:300`, the paper states that as $t \to \infty$, the walker converges to the sink
-   state $|\phi\rangle\langle\phi|$ with probability $1$. For every $\omega > 0$ and $\Gamma > 0$
-   on a connected finite graph, this holds for *any* initial density matrix
+   state $|\phi\rangle\langle\phi|$ with probability $1$. Making the standing hypotheses explicit,
+   for every finite connected graph (`G.Connected`), nonzero classical rate (`rate ≠ 0`), positive
+   sink coupling (`Γ > 0`), and $\omega > 0$, this holds for *any* initial density matrix
    (`tendsto_sqws_sinkProjector_of_omega_pos`). At $\omega = 0$ (purely coherent walk with sink),
    asymptotic absorption holds from the paper's uniform initial state `sqwsInitialState V`
    (`tendsto_sqwsState_sinkProjector_of_omega_zero`, unified in `tendsto_sqwsState_sinkProjector`),
    while arbitrary initial states need not converge due to antisymmetric dark eigenstates supported
    off $m$, witnessed on $K_3$ in `Papers.arxiv_2503_01762.exists_darkState_omega_zero_K3`.
+   For the search Hamiltonian, `sqwsGenerator` uses analytical Eq. (6)'s unnormalized Laplacian
+   $H_{m,\gamma} = L - \gamma|m\rangle\langle m|$ (`main.tex:136`), while Footnote 1's simulation
+   normalization $I - L/\lambda_{\max}$ (`main.tex:138`) and its $[0, 1]$ spectrum are formalized
+   separately via `normalizedLaplacian` and `normalizedLaplacian_eigenvalues_mem_Icc`.
 
 ## Source-to-Lean Correspondence
 
@@ -164,7 +173,7 @@ All declarations live in `namespace Papers.arxiv_2503_01762` and are re-exported
 | Sec. II.A.1, Eqs. (1)–(2) (`main.tex:87-98`): CTRW & probability preservation | `IsProbDist`, `ctrwEvolution`, `isProbDist_ctrwEvolution` |
 | Sec. II.A.2, Eq. (3) (`main.tex:103-106`): CTQW & unitarity | `ctqwOperator`, `ctqwState`, `ctqwOperator_mem_unitaryGroup`, `norm_ctqwState` |
 | Sec. II.A.3, Eq. (4) (`main.tex:111-120`): QSW / GKSL master equation & $\omega \in \{0,1\}$ limits | `gkslGenerator`, `qswGenerator`, `qswGenerator_zero`, `qswGenerator_one`, `isDensityMatrix_lindbladSemigroup_qsw`, `ctrw_dissipator_diag_eq` |
-| Sec. II.B.1, Eq. (5) (`main.tex:126-130`): Absorbing Laplacian & uniform distribution | `uniformDistribution`, `literalAbsorbingLaplacian`, `literalAbsorbingLaplacian_not_probPreserving_K3`, `absorbingLaplacian`, `isProbDist_exp_neg_smul_absorbingLaplacian` |
+| Sec. II.B.1, Eq. (5) (`main.tex:126-130`): Absorbing Laplacian & uniform distribution | `uniformDistribution`, `literalAbsorbingLaplacian`, `literalAbsorbingLaplacian_not_probPreserving_K3`, `literalAbsorbingLaplacian_exp_not_isProbDist_K3`, `absorbingLaplacian`, `isProbDist_exp_neg_smul_absorbingLaplacian` |
 | Sec. II.B.2, Eqs. (6)–(7) & fn. 1 (`main.tex:135-142`): Search Hamiltonian, time rescaling & normalized Laplacian | `searchHamiltonian`, `searchHamiltonian_isHermitian`, `ctqwOperator_searchHamiltonian_time_rescaling`, `normalizedLaplacian`, `normalizedLaplacian_eigenvalues_mem_Icc`, `uniformSuperposition`, `ctqwSearchProb` |
 | Sec. III.A.1, Eqs. (8)–(9) & fn. 2 (`main.tex:151-161`): Sink operator, SQWS master equation & density-matrix evolution | `sinkJumpOp`, `sinkSuperop`, `sqwsJumpOp`, `sqwsLiteralRate`, `sqwsGenerator`, `sqwsState`, `isDensityMatrix_sqwsState`, `sqws_dissipator_diag_eq`, `sqwsLiteralRate_pos_of_connected` |
 | Sec. III.A.1, Eq. (10) & fn. 3 (`main.tex:165-168`): Transfer efficiency bounds & monotonicity | `sinkPop`, `transferEfficiency`, `monotoneOn_sinkPop_sqws`, `transferEfficiency_nonneg`, `transferEfficiency_lt_one`, `transferEfficiency_eq_zero_iff` |

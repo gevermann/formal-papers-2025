@@ -66,33 +66,33 @@ Standard multi-objective dominance and optimality notions (`Multiobjective.Stron
 
 Anchored to `MOGDM.tex` (`arXiv:2507.22390v1`):
 
-- Section 2 (`\label{sec_pre}`, lines 228–250):
+- Section 2 (lines 228–250):
   - Ideal solutions, strict weak efficiency, and local Pareto fronts (line 241, lines 382–389):
     `IsIdealSolution`, `IsIdealSolution.isEfficient`, `IsStrictWeaklyEfficient`,
     `IsStrictLocallyWeaklyEfficient`, `localParetoSet`, `localParetoFront`,
     `localParetoFront_eq_paretoFront_of_convex`.
   - First-order necessary condition and convex/strictly
-    convex sufficiency (lines 243–250): `IsFritzJohnCritical`,
+    convex sufficiency (Theorem 2.1, Eq. (1), lines 243–250): `IsFritzJohnCritical`,
     `isFritzJohnCritical_iff_isParetoCritical`,
     `isFritzJohnCritical_of_isLocallyWeaklyEfficient`,
     `isFritzJohnCritical_of_isWeaklyEfficient`, `isFritzJohnCritical_of_isWeaklyEfficient_univ`
     (making explicit interiority `zDag ∈ interior Ω` when `Ω ≠ Set.univ`),
     `isWeaklyEfficient_of_isFritzJohnCritical_convex`,
     `isEfficient_of_isFritzJohnCritical_strictConvex`.
-- Section 3 (`\label{MOGDM}`, lines 259–338):
-  - Standing assumption sets:
+- Section 3 (lines 259–338):
+  - Standing assumption sets (Assumption 1, Assumption 3, Eq. (4)):
     `sublevelSet`, `localWeakEffValues`.
-  - Compactness and regularity consequences:
+  - Compactness and regularity consequences (Eqs. (5)–(6), lines 287–295):
     `exists_pos_max_dist_of_compact_interior_nonempty`,
     `exists_diam_bound_of_compact_interior_nonempty`,
     `exists_grad_bound_of_compact_contDiff`, `exists_pos_max_grad_of_compact_contDiff` (making
     explicit nonvanishing `∇θ_j` on `Ω` for the strict lower inequality `0 < max_{z ∈ Ω} ‖∇θ_j‖`).
-  - Basin complement, descent directions, and multi-objective global
-    descent functions: `basinHat`, `IsDescentDirection`,
+  - Basin complement (Eq. (7)), descent directions, and multi-objective global
+    descent functions (Definition 1, lines 302–313): `basinHat`, `IsDescentDirection`,
     `not_isFritzJohnCritical_of_isDescentDirection`, `IsMOGDF`, `IsMOGDFStrict`.
-  - Coordinatewise gap threshold: `IsCoordGapTau`, `IsCoordGapTau.lt_sub_of_lt`,
-    `exists_isCoordGapTau_of_finite`.
-- Algorithm 1 non-dominated front filtering (`\label{alg1}`, lines 1169–1170):
+  - Coordinatewise gap threshold (Eq. (9), lines 331–335): `IsCoordGapTau`,
+    `IsCoordGapTau.lt_sub_of_lt`, `exists_isCoordGapTau_of_finite`.
+- Algorithm 1 non-dominated front filtering (lines 1169–1170):
   `paretoFront_eq_paretoSet_weakParetoFront`, `paretoSet_image_eq_paretoFront`.
 
 ## Formalization Notes
@@ -100,7 +100,7 @@ Anchored to `MOGDM.tex` (`arXiv:2507.22390v1`):
 In `arXiv:2507.22390v1`, two definitions in Section 3 involve statement discrepancies documented in
 `README.md#formalization-notes`:
 
-1. In `\label{eq2.2}` (lines 331–335, invoked at line 982 of `\label{theorem_3.6}`), bounding
+1. In Eq. (9) (lines 331–335, invoked at line 982 of Theorem 3.6), bounding
    `τ > 0` only below pairwise distances `‖y₁ - y₂‖` between distinct vectors in
    `localWeakEffValues Ω θ` does not imply the coordinatewise gap `y₂ j < y₁ j - τ` whenever
    `y₂ j < y₁ j` (`exists_distinct_values_norm_gt_tau_not_coord_lt`,
@@ -108,14 +108,14 @@ In `arXiv:2507.22390v1`, two definitions in Section 3 involve statement discrepa
    Requiring `τ` to lie below all positive coordinatewise differences among `localWeakEffValues Ω θ`
    (`IsCoordGapTau`) holds whenever `(localWeakEffValues Ω θ).Finite`
    (`exists_isCoordGapTau_of_finite`) and yields `IsCoordGapTau.lt_sub_of_lt`.
-2. In Condition `(C3)` of `\label{def_mogdf}` (line 311, proved via `\label{theorem_3.6}`),
+2. In Condition `(C3)` of Definition 1 (line 311, proved via Theorem 3.6),
    existence of a locally weakly efficient escape point `z'` near a superior solution `zDag2` for
    the two-parameter family requires `zDag2` to be strict locally weakly efficient
    (`IsMOGDFStrict` vs `IsMOGDF`; see `IsMOGDF.isMOGDFStrict` and
    `isMOGDF_iff_isMOGDFStrict_of_forall_strict`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22390
 
@@ -128,6 +128,7 @@ section EfficiencyExtensions
 
 /-- A feasible point `zDag ∈ Ω` is an ideal solution of the multi-objective problem `(Ω, θ)` if it
 simultaneously minimizes every coordinate objective `z ↦ θ z j` over `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def IsIdealSolution {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (zDag : EuclideanSpace ℝ (Fin n)) : Prop :=
   zDag ∈ Ω ∧ ∀ j, IsMinOn (fun z ↦ θ z j) Ω zDag
@@ -170,6 +171,7 @@ theorem IsIdealSolution.isWeaklyEfficient {n m : ℕ} [NeZero m]
 /-- A feasible point `zDag ∈ Ω` is a strict weakly efficient solution on `Ω` for `θ` if every
 other feasible point `z ∈ Ω` (`z ≠ zDag`) is strictly worse in at least one objective coordinate
 (`∃ j, θ zDag j < θ z j`). -/
+@[expose, nolint defsWithUnderscore]
 def IsStrictWeaklyEfficient {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (zDag : EuclideanSpace ℝ (Fin n)) : Prop :=
   zDag ∈ Ω ∧ ∀ z ∈ Ω, z ≠ zDag → ∃ j, θ zDag j < θ z j
@@ -226,6 +228,7 @@ theorem IsStrictWeaklyEfficient.isWeaklyEfficient {n m : ℕ} [NeZero m]
 /-- A feasible point `zDag ∈ Ω` is a strict locally weakly efficient solution on `Ω` for `θ` if
 there exists a positive radius `r > 0` such that `zDag` is strict weakly efficient on
 `Ω ∩ Metric.ball zDag r`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStrictLocallyWeaklyEfficient {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (zDag : EuclideanSpace ℝ (Fin n)) : Prop :=
   zDag ∈ Ω ∧ ∃ r > 0, IsStrictWeaklyEfficient (Ω ∩ Metric.ball zDag r) θ zDag
@@ -317,6 +320,7 @@ theorem isStrictLocallyWeaklyEfficient_interior_iff {n m : ℕ}
 
 /-- The local Pareto set `{z | Multiobjective.IsLocallyEfficient Ω θ z}` of locally Pareto-efficient
 decisions on `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def localParetoSet {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {z | Multiobjective.IsLocallyEfficient Ω θ z}
@@ -355,6 +359,7 @@ theorem localParetoSet_eq_paretoSet_of_convex {n m : ℕ} {Ω : Set (EuclideanSp
 
 /-- The local Pareto front `θ '' localParetoSet Ω θ` of objective vectors attained at locally
 Pareto-efficient solutions on `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def localParetoFront {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) : Set (Fin m → ℝ) :=
   θ '' localParetoSet Ω θ
@@ -395,6 +400,7 @@ section FritzJohnCriticality
 /-- A point `z` is Fritz John critical for the multi-objective map `θ` if there exists a nonzero
 nonnegative multiplier vector `η : Fin m → ℝ` (`η ≥ 0`, `η ≠ 0`) such that
 `∑ k, η k • gradient (fun w ↦ θ w k) z = 0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsFritzJohnCritical {n m : ℕ} (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (z : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ η : Fin m → ℝ, (∀ k, 0 ≤ η k) ∧ η ≠ 0 ∧ ∑ k, η k • gradient (fun w ↦ θ w k) z = 0
@@ -606,6 +612,7 @@ section AssumptionsAndGaps
 
 /-- The multi-objective initial sublevel set `{z | θ z ≤ θ z0}` anchored at an initial point
 `z0`. -/
+@[expose, nolint defsWithUnderscore]
 def sublevelSet {n m : ℕ} (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (z0 : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {z | θ z ≤ θ z0}
@@ -637,6 +644,7 @@ theorem isClosed_sublevelSet {n m : ℕ} {θ : EuclideanSpace ℝ (Fin n) → Fi
 
 /-- The set `θ '' {z | Multiobjective.IsLocallyWeaklyEfficient Ω θ z}` of objective vectors
 attained at locally weakly Pareto-efficient solutions on `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def localWeakEffValues {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) : Set (Fin m → ℝ) :=
   θ '' {z | Multiobjective.IsLocallyWeaklyEfficient Ω θ z}
@@ -757,6 +765,7 @@ theorem exists_pos_max_grad_of_compact_contDiff {n m : ℕ} {Ω : Set (Euclidean
 
 /-- Coordinatewise positive-gap condition on `τ : ℝ` over `localWeakEffValues Ω θ`: `0 < τ` and for
 all `y₁, y₂ ∈ localWeakEffValues Ω θ` and `j : Fin m`, `y₂ j < y₁ j` implies `τ < y₁ j - y₂ j`. -/
+@[expose, nolint defsWithUnderscore]
 def IsCoordGapTau {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (τ : ℝ) : Prop :=
   0 < τ ∧ ∀ y₁ ∈ localWeakEffValues Ω θ, ∀ y₂ ∈ localWeakEffValues Ω θ,
@@ -831,6 +840,7 @@ section BasinAndMOGDF
 
 /-- The interior non-dominating region
 `{z ∈ interior Ω | z ≠ zDag ∧ ∃ j, θ zDag j ≤ θ z j}` relative to a reference point `zDag`. -/
+@[expose, nolint defsWithUnderscore]
 def basinHat {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (zDag : EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -884,6 +894,7 @@ theorem mem_basinHat_of_mem_ball_of_isWeaklyEfficient {n m : ℕ}
 
 /-- A vector `s` is a simultaneous multi-objective descent direction for `G` at `z` if
 `⟪s, gradient (fun w ↦ G w j) z⟫ < 0` for every objective index `j : Fin m`. -/
+@[expose, nolint defsWithUnderscore]
 def IsDescentDirection {n m : ℕ} (G : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (z s : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∀ j : Fin m, ⟪s, gradient (fun w ↦ G w j) z⟫ < 0
@@ -925,6 +936,7 @@ theorem not_isFritzJohnCritical_of_isDescentDirection {n m : ℕ}
    dominating `θ zDag`, there exists `ε > 0` with `Metric.ball zDag2 ε ⊆ Ω`, all points of
    `Metric.ball zDag2 ε` strongly dominating `θ zDag`, and `G` admitting a locally weakly efficient
    solution `z' ∈ Metric.ball zDag2 ε` on `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMOGDF {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (zDag : EuclideanSpace ℝ (Fin n))
     (G : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) : Prop :=
@@ -987,6 +999,7 @@ theorem IsMOGDF.c3 {n m : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- Variant of `IsMOGDF` in which the third condition quantifies over strict locally weakly
 efficient superior solutions `IsStrictLocallyWeaklyEfficient Ω θ zDag2`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMOGDFStrict {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (zDag : EuclideanSpace ℝ (Fin n))
     (G : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) : Prop :=

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaohao Liu, Heyan Wang, Wenjuan Chen, "The
-   completeness and congruences of quasi-Boolean algebras", arXiv:2510.23094,
+   completeness and congruences of quasi-Boolean algebras", arXiv:2510.23094v1,
    https://arxiv.org/abs/2510.23094. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,8 +18,8 @@ import PaperLib.Order.BooleanAlgebra.Quotient
 # Standard Completeness and Variety Generation of Quasi-Boolean Algebras
 
 This module formalizes Section 4 of Xiaohao Liu, Heyan Wang, and Wenjuan Chen,
-*The completeness and congruences of quasi-Boolean algebras* (`arXiv:2510.23094`), in Lean with
-standard axioms.
+*The completeness and congruences of quasi-Boolean algebras* (`arXiv:2510.23094v1`), in Lean with
+standard Lean axioms.
 
 We define the first-order algebraic language `langQB` of quasi-Boolean algebras of signature type
 `⟨2, 2, 1, 0, 0⟩`, equip every `QuasiBooleanAlgebra` with its canonical `langQB.Structure`, build
@@ -71,17 +71,17 @@ functorial bridges between `QBHom`/`QBEmbedding`/`QBIso` and first-order morphis
 
 * Algebraic language of `QB`-algebras (Section 2, lines 158, 190; Section 4, lines 476–483):
   `QBFunc`, `langQB`, `instStructureLangQB`, `FQBModels`, `BModels`, `QBModels`.
-* Theorem 4.1 (`\label{Proposition 4.1}`, lines 478–514): `FlatTermNF`, `flatTermNF`,
+* Theorem 4.1 (lines 478–514): `FlatTermNF`, `flatTermNF`,
   `realize_eq_eval_flatTermNF`, `satisfiesEquation_F3_iff_flatTermNF_eq`,
   `fqbModels_iff_satisfiesEquation_F3`.
-* Remark 4.1 (`\label{FQB variety}`, lines 516–518): `varietyFQB`, `mem_varietyFQB_iff`,
+* Remark 4.1 (lines 516–518): `varietyFQB`, `mem_varietyFQB_iff`,
   `classHSP_ulift_F3_eq_varietyFQB`, `classHSP_F3_eq_varietyFQB`.
-* Lemma 4.1 (`\label{Lemma 4.2}`, lines 520–525): `bModels_iff_satisfiesEquation_Bool`,
+* Lemma 4.1 (lines 520–525): `bModels_iff_satisfiesEquation_Bool`,
   `bModels_iff_satisfiesEquation_QB2`, `classHSP_ulift_QB2_eq_varietyB`,
   `classHSP_QB2_eq_varietyB`.
-* Theorem 4.2 (`\label{Theorem 2}`, lines 529–539): `satisfiesEquation_QB4_iff_QB2_and_F3`,
+* Theorem 4.2 (lines 529–539): `satisfiesEquation_QB4_iff_QB2_and_F3`,
   `qbModels_iff_satisfiesEquation_QB4`.
-* Remark 4.2 (`\label{FQB variety}`, lines 541–545): `qbModels_iff_satisfiesEquation_QB4Bar`,
+* Remark 4.2 (lines 541–545): `qbModels_iff_satisfiesEquation_QB4Bar`,
   `varietyQB`, `mem_varietyQB_iff`, `classHSP_ulift_QB4_eq_varietyQB`,
   `classHSP_ulift_QB4Bar_eq_varietyQB`, `classHSP_QB4_eq_varietyQB`,
   `classHSP_QB4Bar_eq_varietyQB`.
@@ -91,7 +91,7 @@ functorial bridges between `QBHom`/`QBEmbedding`/`QBIso` and first-order morphis
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23094
 
@@ -114,7 +114,7 @@ inductive QBFunc : ℕ → Type
 
 /-- First-order algebraic language of quasi-Boolean algebras with function symbols `QBFunc` and
 empty relation symbols. -/
-def langQB : Language.{0, 0} where
+@[expose] def langQB : Language.{0, 0} where
   Functions := QBFunc
   Relations _ := PEmpty
 
@@ -178,27 +178,27 @@ section Terms
 variable {α Q : Type*} [QuasiBooleanAlgebra Q]
 
 /-- Constant bottom term `0` in `langQB.Term α`. -/
-def botTerm : langQB.Term α := .func QBFunc.bot Fin.elim0
+@[expose] def botTerm : langQB.Term α := .func QBFunc.bot Fin.elim0
 /-- Definitional unfolding of `botTerm`. -/
 theorem botTerm_def : (botTerm : langQB.Term α) = .func QBFunc.bot Fin.elim0 := rfl
 
 /-- Constant top term `1` in `langQB.Term α`. -/
-def topTerm : langQB.Term α := .func QBFunc.top Fin.elim0
+@[expose] def topTerm : langQB.Term α := .func QBFunc.top Fin.elim0
 /-- Definitional unfolding of `topTerm`. -/
 theorem topTerm_def : (topTerm : langQB.Term α) = .func QBFunc.top Fin.elim0 := rfl
 
 /-- Unary complement term `t*` in `langQB.Term α`. -/
-def complTerm (t : langQB.Term α) : langQB.Term α := .func QBFunc.compl ![t]
+@[expose] def complTerm (t : langQB.Term α) : langQB.Term α := .func QBFunc.compl ![t]
 /-- Definitional unfolding of `complTerm`. -/
 theorem complTerm_def (t : langQB.Term α) : complTerm t = .func QBFunc.compl ![t] := rfl
 
 /-- Binary join term `t₁ ∨ t₂` in `langQB.Term α`. -/
-def supTerm (t₁ t₂ : langQB.Term α) : langQB.Term α := .func QBFunc.sup ![t₁, t₂]
+@[expose] def supTerm (t₁ t₂ : langQB.Term α) : langQB.Term α := .func QBFunc.sup ![t₁, t₂]
 /-- Definitional unfolding of `supTerm`. -/
 theorem supTerm_def (t₁ t₂ : langQB.Term α) : supTerm t₁ t₂ = .func QBFunc.sup ![t₁, t₂] := rfl
 
 /-- Binary meet term `t₁ ∧ t₂` in `langQB.Term α`. -/
-def infTerm (t₁ t₂ : langQB.Term α) : langQB.Term α := .func QBFunc.inf ![t₁, t₂]
+@[expose] def infTerm (t₁ t₂ : langQB.Term α) : langQB.Term α := .func QBFunc.inf ![t₁, t₂]
 /-- Definitional unfolding of `infTerm`. -/
 theorem infTerm_def (t₁ t₂ : langQB.Term α) : infTerm t₁ t₂ = .func QBFunc.inf ![t₁, t₂] := rfl
 
@@ -229,7 +229,7 @@ variable {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q�
 
 /-- View a `QB`-homomorphism `f : QBHom Q₁ Q₂` as a first-order `langQB`-homomorphism
 `Q₁ →[langQB] Q₂`. -/
-def QBHom.toLangHom (f : QBHom Q₁ Q₂) : Q₁ →[langQB] Q₂ where
+@[expose] def QBHom.toLangHom (f : QBHom Q₁ Q₂) : Q₁ →[langQB] Q₂ where
   toFun := f
   map_fun' := fun {_} fn x ↦ by
     cases fn with
@@ -248,7 +248,7 @@ def QBHom.toLangHom (f : QBHom Q₁ Q₂) : Q₁ →[langQB] Q₂ where
     f.toLangHom x = f x := rfl
 
 /-- Construct a `QBHom` from a first-order `langQB`-homomorphism `Q₁ →[langQB] Q₂`. -/
-def QBHom.ofLangHom (f : Q₁ →[langQB] Q₂) : QBHom Q₁ Q₂ where
+@[expose] def QBHom.ofLangHom (f : Q₁ →[langQB] Q₂) : QBHom Q₁ Q₂ where
   toFun := f
   map_sup' x y := f.map_fun QBFunc.sup ![x, y]
   map_inf' x y := f.map_fun QBFunc.inf ![x, y]
@@ -260,12 +260,12 @@ def QBHom.ofLangHom (f : Q₁ →[langQB] Q₂) : QBHom Q₁ Q₂ where
     QBHom.ofLangHom f x = f x := rfl
 
 /-- Bijection between `QBHom Q₁ Q₂` and first-order homomorphisms `Q₁ →[langQB] Q₂`. -/
-def QBHom.equivLangHom : QBHom Q₁ Q₂ ≃ (Q₁ →[langQB] Q₂) :=
+@[expose] def QBHom.equivLangHom : QBHom Q₁ Q₂ ≃ (Q₁ →[langQB] Q₂) :=
   ⟨QBHom.toLangHom, QBHom.ofLangHom, fun _ ↦ QBHom.ext fun _ ↦ rfl,
    fun _ ↦ Language.Hom.ext fun _ ↦ rfl⟩
 
 /-- Every bounded lattice homomorphism between Boolean algebras is a `QB`-homomorphism. -/
-def QBHom.ofBoundedLatticeHom {B₁ B₂ : Type*} [BooleanAlgebra B₁] [BooleanAlgebra B₂]
+@[expose] def QBHom.ofBoundedLatticeHom {B₁ B₂ : Type*} [BooleanAlgebra B₁] [BooleanAlgebra B₂]
     (f : BoundedLatticeHom B₁ B₂) : QBHom B₁ B₂ where
   toFun := f
   map_sup' := map_sup f
@@ -282,7 +282,7 @@ def QBHom.ofBoundedLatticeHom {B₁ B₂ : Type*} [BooleanAlgebra B₁] [Boolean
 
 /-- View a `QB`-embedding `f : QBEmbedding Q₁ Q₂` as a first-order `langQB`-embedding
 `Q₁ ↪[langQB] Q₂`. -/
-def QBEmbedding.toLangEmbedding (f : QBEmbedding Q₁ Q₂) : Q₁ ↪[langQB] Q₂ where
+@[expose] def QBEmbedding.toLangEmbedding (f : QBEmbedding Q₁ Q₂) : Q₁ ↪[langQB] Q₂ where
   toFun := f
   inj' := f.injective
   map_fun' := f.toQBHom.toLangHom.map_fun'
@@ -297,17 +297,17 @@ def QBEmbedding.toLangEmbedding (f : QBEmbedding Q₁ Q₂) : Q₁ ↪[langQB] Q
     f.toLangEmbedding x = f x := rfl
 
 /-- Construct a `QBEmbedding` from a first-order `langQB`-embedding `Q₁ ↪[langQB] Q₂`. -/
-def QBEmbedding.ofLangEmbedding (f : Q₁ ↪[langQB] Q₂) : QBEmbedding Q₁ Q₂ :=
+@[expose] def QBEmbedding.ofLangEmbedding (f : Q₁ ↪[langQB] Q₂) : QBEmbedding Q₁ Q₂ :=
   ⟨QBHom.ofLangHom f.toHom, f.injective⟩
 
 /-- Bijection between `QBEmbedding Q₁ Q₂` and first-order embeddings `Q₁ ↪[langQB] Q₂`. -/
-def QBEmbedding.equivLangEmbedding : QBEmbedding Q₁ Q₂ ≃ (Q₁ ↪[langQB] Q₂) :=
+@[expose] def QBEmbedding.equivLangEmbedding : QBEmbedding Q₁ Q₂ ≃ (Q₁ ↪[langQB] Q₂) :=
   ⟨QBEmbedding.toLangEmbedding, QBEmbedding.ofLangEmbedding,
    fun _ ↦ QBEmbedding.ext fun _ ↦ rfl, fun _ ↦ Language.Embedding.ext fun _ ↦ rfl⟩
 
 /-- View a `QB`-isomorphism `f : QBIso Q₁ Q₂` as a first-order `langQB`-isomorphism
 `Q₁ ≃[langQB] Q₂`. -/
-def QBIso.toLangEquiv (f : QBIso Q₁ Q₂) : Q₁ ≃[langQB] Q₂ where
+@[expose] def QBIso.toLangEquiv (f : QBIso Q₁ Q₂) : Q₁ ≃[langQB] Q₂ where
   toEquiv := f.toEquiv
   map_fun' := f.toQBHom.toLangHom.map_fun'
   map_rel' := fun {_} r _ ↦ PEmpty.elim r
@@ -320,7 +320,7 @@ def QBIso.toLangEquiv (f : QBIso Q₁ Q₂) : Q₁ ≃[langQB] Q₂ where
     f.toLangEquiv x = f x := rfl
 
 /-- Construct a `QBIso` from a first-order `langQB`-isomorphism `Q₁ ≃[langQB] Q₂`. -/
-def QBIso.ofLangEquiv (f : Q₁ ≃[langQB] Q₂) : QBIso Q₁ Q₂ where
+@[expose] def QBIso.ofLangEquiv (f : Q₁ ≃[langQB] Q₂) : QBIso Q₁ Q₂ where
   toEquiv := f.toEquiv
   map_sup' x y := f.toHom.map_fun QBFunc.sup ![x, y]
   map_inf' x y := f.toHom.map_fun QBFunc.inf ![x, y]
@@ -328,7 +328,7 @@ def QBIso.ofLangEquiv (f : Q₁ ≃[langQB] Q₂) : QBIso Q₁ Q₂ where
   map_bot' := f.toHom.map_fun QBFunc.bot Fin.elim0
 
 /-- Bijection between `QBIso Q₁ Q₂` and first-order isomorphisms `Q₁ ≃[langQB] Q₂`. -/
-def QBIso.equivLangEquiv : QBIso Q₁ Q₂ ≃ (Q₁ ≃[langQB] Q₂) :=
+@[expose] def QBIso.equivLangEquiv : QBIso Q₁ Q₂ ≃ (Q₁ ≃[langQB] Q₂) :=
   ⟨QBIso.toLangEquiv, QBIso.ofLangEquiv, fun _ ↦ QBIso.ext fun _ ↦ rfl,
    fun _ ↦ Language.Equiv.ext fun _ ↦ rfl⟩
 
@@ -341,7 +341,7 @@ instance instQuasiBooleanAlgebraULift {Q : Type*} [QuasiBooleanAlgebra Q] :
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) rfl rfl
 
 /-- Canonical `QB`-isomorphism between `ULift.{w} Q` and `Q`. -/
-def QBIso.ulift (Q : Type*) [QuasiBooleanAlgebra Q] : QBIso (ULift.{w} Q) Q :=
+@[expose] def QBIso.ulift (Q : Type*) [QuasiBooleanAlgebra Q] : QBIso (ULift.{w} Q) Q :=
   ⟨Equiv.ulift, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩
 
 /-- Pointwise evaluation of `QBIso.ulift`. -/
@@ -399,7 +399,7 @@ theorem satisfiesEquation_prod_qb {Q₁ Q₂ α : Type*} [QuasiBooleanAlgebra Q�
 
 /-- Semantic equational consequence $\mathbb{FQB} \models p \approx q$ over all flat quasi-Boolean
 algebras in universe `u`. -/
-def FQBModels {α : Type*} (p q : langQB.Term α) : Prop :=
+@[expose] def FQBModels {α : Type*} (p q : langQB.Term α) : Prop :=
   ∀ (F : Type u) [QuasiBooleanAlgebra F], IsFlat F → Language.SatisfiesEquation F p q
 
 /-- Definitional unfolding of `FQBModels`. -/
@@ -408,14 +408,14 @@ theorem fqbModels_def {α : Type*} (p q : langQB.Term α) :
       ∀ (F : Type u) [QuasiBooleanAlgebra F], IsFlat F → Language.SatisfiesEquation F p q := rfl
 
 /-- Characterization of `FQBModels`. -/
-@[simp, grind =] theorem fqbModels_iff {α : Type*} {p q : langQB.Term α} :
+@[grind =] theorem fqbModels_iff {α : Type*} {p q : langQB.Term α} :
     FQBModels.{u} p q ↔
       ∀ (F : Type u) [QuasiBooleanAlgebra F], IsFlat F → Language.SatisfiesEquation F p q :=
   Iff.rfl
 
 /-- Semantic equational consequence $\mathbb{B} \models p \approx q$ over all Boolean algebras in
 universe `u`. -/
-def BModels {α : Type*} (p q : langQB.Term α) : Prop :=
+@[expose] def BModels {α : Type*} (p q : langQB.Term α) : Prop :=
   ∀ (B : Type u) [BooleanAlgebra B], Language.SatisfiesEquation B p q
 
 /-- Definitional unfolding of `BModels`. -/
@@ -423,13 +423,13 @@ theorem bModels_def {α : Type*} (p q : langQB.Term α) :
     BModels.{u} p q = ∀ (B : Type u) [BooleanAlgebra B], Language.SatisfiesEquation B p q := rfl
 
 /-- Characterization of `BModels`. -/
-@[simp, grind =] theorem bModels_iff {α : Type*} {p q : langQB.Term α} :
+@[grind =] theorem bModels_iff {α : Type*} {p q : langQB.Term α} :
     BModels.{u} p q ↔ ∀ (B : Type u) [BooleanAlgebra B], Language.SatisfiesEquation B p q :=
   Iff.rfl
 
 /-- Semantic equational consequence $\mathbb{QB} \models p \approx q$ over all quasi-Boolean
 algebras in universe `u`. -/
-def QBModels {α : Type*} (p q : langQB.Term α) : Prop :=
+@[expose] def QBModels {α : Type*} (p q : langQB.Term α) : Prop :=
   ∀ (Q : Type u) [QuasiBooleanAlgebra Q], Language.SatisfiesEquation Q p q
 
 /-- Definitional unfolding of `QBModels`. -/
@@ -438,7 +438,7 @@ theorem qbModels_def {α : Type*} (p q : langQB.Term α) :
       ∀ (Q : Type u) [QuasiBooleanAlgebra Q], Language.SatisfiesEquation Q p q := rfl
 
 /-- Characterization of `QBModels`. -/
-@[simp, grind =] theorem qbModels_iff {α : Type*} {p q : langQB.Term α} :
+@[grind =] theorem qbModels_iff {α : Type*} {p q : langQB.Term α} :
     QBModels.{u} p q ↔
       ∀ (Q : Type u) [QuasiBooleanAlgebra Q], Language.SatisfiesEquation Q p q := Iff.rfl
 
@@ -465,19 +465,20 @@ inductive FlatTermNF (α : Type*) : Type _
   deriving DecidableEq
 
 /-- Formal complement action on `FlatTermNF α`, fixing `zeroConst` and toggling variable parity. -/
-def FlatTermNF.compl {α : Type*} : FlatTermNF α → FlatTermNF α
+@[expose] def FlatTermNF.compl {α : Type*} : FlatTermNF α → FlatTermNF α
   | .zeroConst => .zeroConst
   | .varEven a => .varOdd a
   | .varOdd a => .varEven a
 
 /-- Semantic evaluation of a `FlatTermNF α` in any quasi-Boolean algebra `Q` along `v : α → Q`. -/
-def FlatTermNF.eval {α Q : Type*} [QuasiBooleanAlgebra Q] (v : α → Q) : FlatTermNF α → Q
+@[expose] def FlatTermNF.eval {α Q : Type*} [QuasiBooleanAlgebra Q] (v : α → Q) :
+    FlatTermNF α → Q
   | .zeroConst => ⊥
   | .varEven a => v a
   | .varOdd a => (v a)ᶜ
 
 /-- Syntactic reduction of a `langQB`-term to its flat normal form `FlatTermNF α`. -/
-def flatTermNF {α : Type*} : langQB.Term α → FlatTermNF α
+@[expose] def flatTermNF {α : Type*} : langQB.Term α → FlatTermNF α
   | .var a => .varEven a
   | .func .bot _ => .zeroConst
   | .func .top _ => .zeroConst
@@ -763,7 +764,7 @@ inductive QBEquationalAxiom : Type
   deriving DecidableEq
 
 /-- The finitary `langQB`-equation associated to each `QBEquationalAxiom`. -/
-def QBEquationalAxiom.toFinEquation : QBEquationalAxiom → langQB.FinEquation
+@[expose] def QBEquationalAxiom.toFinEquation : QBEquationalAxiom → langQB.FinEquation
   | .supComm => ⟨2, supTerm (.var 0) (.var 1), supTerm (.var 1) (.var 0)⟩
   | .infComm => ⟨2, infTerm (.var 0) (.var 1), infTerm (.var 1) (.var 0)⟩
   | .supAssoc =>
@@ -790,17 +791,17 @@ def QBEquationalAxiom.toFinEquation : QBEquationalAxiom → langQB.FinEquation
   | .complCompl => ⟨1, complTerm (complTerm (.var 0)), .var 0⟩
 
 /-- Explicit finitary equation set cutting out quasi-Boolean algebras in `langQB`. -/
-def qbFinEquations : Set langQB.FinEquation := Set.range QBEquationalAxiom.toFinEquation
+@[expose] def qbFinEquations : Set langQB.FinEquation := Set.range QBEquationalAxiom.toFinEquation
 /-- Definitional unfolding of `qbFinEquations`. -/
 theorem qbFinEquations_def : qbFinEquations = Set.range QBEquationalAxiom.toFinEquation := rfl
 
 /-- Nullary finitary flatness equation `1 ≈ 0` over `langQB`. -/
-def flatFinEquation : langQB.FinEquation := ⟨0, topTerm, botTerm⟩
+@[expose] def flatFinEquation : langQB.FinEquation := ⟨0, topTerm, botTerm⟩
 /-- Definitional unfolding of `flatFinEquation`. -/
 theorem flatFinEquation_def : flatFinEquation = ⟨0, topTerm, botTerm⟩ := rfl
 
 /-- Explicit finitary equation set cutting out flat quasi-Boolean algebras in `langQB`. -/
-def fqbFinEquations : Set langQB.FinEquation := insert flatFinEquation qbFinEquations
+@[expose] def fqbFinEquations : Set langQB.FinEquation := insert flatFinEquation qbFinEquations
 /-- Definitional unfolding of `fqbFinEquations`. -/
 theorem fqbFinEquations_def : fqbFinEquations = insert flatFinEquation qbFinEquations := rfl
 
@@ -824,7 +825,7 @@ inductive BoolEquationalAxiom : Type
   deriving DecidableEq
 
 /-- The finitary `langQB`-equation associated to each `BoolEquationalAxiom`. -/
-def BoolEquationalAxiom.toFinEquation : BoolEquationalAxiom → langQB.FinEquation
+@[expose] def BoolEquationalAxiom.toFinEquation : BoolEquationalAxiom → langQB.FinEquation
   | .supComm => ⟨2, supTerm (.var 0) (.var 1), supTerm (.var 1) (.var 0)⟩
   | .infComm => ⟨2, infTerm (.var 0) (.var 1), infTerm (.var 1) (.var 0)⟩
   | .supAssoc =>
@@ -845,24 +846,25 @@ def BoolEquationalAxiom.toFinEquation : BoolEquationalAxiom → langQB.FinEquati
   | .infCompl => ⟨1, infTerm (.var 0) (complTerm (.var 0)), botTerm⟩
 
 /-- Explicit finitary equation set cutting out Boolean algebras in `langQB`. -/
-def boolFinEquations : Set langQB.FinEquation := Set.range BoolEquationalAxiom.toFinEquation
+@[expose] def boolFinEquations : Set langQB.FinEquation :=
+  Set.range BoolEquationalAxiom.toFinEquation
 /-- Definitional unfolding of `boolFinEquations`. -/
 theorem boolFinEquations_def : boolFinEquations = Set.range BoolEquationalAxiom.toFinEquation := rfl
 
 /-- Bundled equational variety $\mathbb{QB}$ of quasi-Boolean algebras in universe `w`. -/
-def varietyQB : Set (CategoryTheory.Bundled.{w} langQB.Structure) :=
+@[expose] def varietyQB : Set (CategoryTheory.Bundled.{w} langQB.Structure) :=
   Language.modelsFinEquations qbFinEquations
 /-- Definitional unfolding of `varietyQB`. -/
 theorem varietyQB_def : varietyQB.{w} = Language.modelsFinEquations qbFinEquations := rfl
 
 /-- Bundled equational subvariety $\mathbb{FQB}$ of flat quasi-Boolean algebras in universe `w`. -/
-def varietyFQB : Set (CategoryTheory.Bundled.{w} langQB.Structure) :=
+@[expose] def varietyFQB : Set (CategoryTheory.Bundled.{w} langQB.Structure) :=
   Language.modelsFinEquations fqbFinEquations
 /-- Definitional unfolding of `varietyFQB`. -/
 theorem varietyFQB_def : varietyFQB.{w} = Language.modelsFinEquations fqbFinEquations := rfl
 
 /-- Bundled equational subvariety $\mathbb{B}$ of Boolean algebras in universe `w`. -/
-def varietyB : Set (CategoryTheory.Bundled.{w} langQB.Structure) :=
+@[expose] def varietyB : Set (CategoryTheory.Bundled.{w} langQB.Structure) :=
   Language.modelsFinEquations boolFinEquations
 /-- Definitional unfolding of `varietyB`. -/
 theorem varietyB_def : varietyB.{w} = Language.modelsFinEquations boolFinEquations := rfl

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.Prod
 /-!
 # Wang-Tile Gadgets for Multi-Tape Turing Machine Simulation
 
-Internal gadget library supporting `ExpTilingHardness.lean` (Proposition 4 of `arXiv:2510.19315`):
+Internal gadget library supporting `ExpTilingHardness.lean` (Proposition 7 of `arXiv:2510.19315v1`):
 disjoint mod-4 color codes, the `O(N)`-tile `2^N`-width horizontal binary counter, folded
 two-sided multi-tape TM cell/signal encodings, and tile-classification lemmas.
 -/
@@ -276,7 +276,7 @@ theorem vCellColor_inj {k Q : ℕ} {a b : VCell k Q}
 
 /-- Internal tiling gadget declaration `vCellColor_ne_zero`. -/
 theorem vCellColor_ne_zero {k Q : ℕ} (v : VCell k Q) : vCellColor v ≠ 0 := by
-  unfold vCellColor; omega
+  cases v; unfold vCellColor; omega
 
 /-- Internal tiling gadget declaration `hCount_inj`. -/
 theorem hCount_inj {r₁ r₂ : ℕ} {b₁ b₂ : Bool} (h : hCount r₁ b₁ = hCount r₂ b₂) :
@@ -1066,6 +1066,7 @@ theorem stepBcastOk_eq_true_iff {k Q : ℕ} (bot : VCell k Q) (hL hR : Option (H
       bot.out = sRef.out ∧
       (∀ a b, hL = some a → hR = some b →
         a.q = b.q ∧ a.out = b.out ∧ a.rIn = b.rIn ∧ a.rWork = b.rWork) := by
+  cases bot
   unfold stepBcastOk
   cases hL <;> cases hR <;>
     simp [Bool.and_eq_true, and_assoc]

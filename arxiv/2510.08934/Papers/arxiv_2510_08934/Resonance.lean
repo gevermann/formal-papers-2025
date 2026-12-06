@@ -24,8 +24,8 @@ import Mathlib.Tactic.Ring
 # Proportional Resonance, the Golden Ratio, and Hurwitz Extremality
 
 Formalization of Section 2.1, Section 2.2, and the Fibonacci alignment identities illustrated in
-`\label{fig:wheel}` and `\label{fig:iterant}` of Milan Rosko, *On the Golden Ratio and Stable
-Self-Application* (`arXiv:2510.08934v1`).
+Figure 1 (`content.tex:24–29`) and Figure 2 (`content.tex:263–272`) of Milan Rosko, *On the Golden
+Ratio and Stable Self-Application* (`arXiv:2510.08934v1`).
 
 ## Main declarations
 
@@ -78,12 +78,14 @@ open Filter Topology
 /-! ### Proportional Scaling and Golden Resonance -/
 
 /-- Proportional scaling morphism `m_ρ(x) = x / ρ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scalingMap (ρ x : ℝ) : ℝ := x / ρ
 
 /-- Definitional unfolding of `scalingMap`. -/
 theorem scalingMap_def (ρ x : ℝ) : scalingMap ρ x = x / ρ := by rfl
 
 /-- Proportional transition relation `a →_ρ b`, defined by `m_ρ(a) = b`. -/
+@[nolint defsWithUnderscore]
 def ProportionalStep (ρ a b : ℝ) : Prop := scalingMap ρ a = b
 
 /-- Definitional unfolding of `ProportionalStep`. -/
@@ -105,6 +107,7 @@ theorem proportionalStep_detachment {ρ a b : ℝ} (h : ProportionalStep ρ a b)
   h.symm
 
 /-- Proportional resonance across adjacent scales: `a + b →_ρ a →_ρ b`. -/
+@[nolint defsWithUnderscore]
 def IsProportionalResonance (ρ a b : ℝ) : Prop :=
   ProportionalStep ρ (a + b) a ∧ ProportionalStep ρ a b
 
@@ -195,6 +198,7 @@ theorem exists_golden_resonance_witness :
 /-! ### Reciprocal Update and Fibonacci Ratio Iteration -/
 
 /-- The reciprocal update constructor `R(x) = 1 + 1 / x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalUpdate (x : ℝ) : ℝ := 1 + 1 / x
 
 /-- Definitional unfolding of `reciprocalUpdate`. -/

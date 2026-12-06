@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 
 public import Papers.arxiv_2512_17511.ChatteringSufficiency
 public import Papers.arxiv_2512_17511.ExtremeOccupancy
-public import Papers.arxiv_2512_17511.FiniteDimFace
 public import Papers.arxiv_2512_17511.OccupancyGeometry
 public import Papers.arxiv_2512_17511.RestrictedExtreme
 
+import Papers.arxiv_2512_17511.FiniteDimFace
 import Mathlib.Tactic.Module
 
 /-!
@@ -34,10 +34,12 @@ This module formalizes Section 4 of Dufour–Prieto-Rumeau 2025
   `Δ`-absorbing models;
 - `d_sigma_sufficiency` (Theorem 4.2): `ℛ(𝔽) = ℛ(Π)` for uniformly
   `Δ`-absorbing models;
-- `optimal_order_upper_bound` (Proposition 4.5, upper bound and
-  rank-nullity decomposition): if `μ ∈ 𝒪(r, α)` has finite-dimensional `𝒱(μ)` of dimension
-  `p ≤ d`, then `dim(𝒱(μ)) = dim(ker(ℛ_μ)) + dim(im(ℛ_μ))` and there exists `γ ∈ 𝔽_{p+1}`
-  achieving `ℛ(γ) = α`.
+- `optimal_order_upper_bound` & `optimal_order_min_upper_bound` (Proposition 4.5, upper bound,
+  rank-nullity decomposition, and existence of a finite-dimensional minimizer `μ* ∈ 𝒪(r, α)`
+  with `p* ≤ d`): if `μ ∈ 𝒪(r, α)` has finite-dimensional `𝒱(μ)` of dimension `p`, then
+  `dim(𝒱(μ)) = dim(ker(ℛ_μ)) + dim(im(ℛ_μ))` and there exists `γ ∈ 𝔽_{p+1}` achieving
+  `ℛ(γ) = α`; moreover, for every `α ∈ ℛ(Π)` there exists a finite-dimensional minimizer
+  `μ* ∈ 𝒪(r, α)` with `p* = min dim(𝒱(μ)) ≤ d`.
 
 ## Main declarations
 
@@ -47,6 +49,8 @@ This module formalizes Section 4 of Dufour–Prieto-Rumeau 2025
 - `Papers.arxiv_2512_17511.main_theorem`: Theorem 4.4 (`ℛ(𝔽_{d+1}) = ℛ(Π)`).
 - `Papers.arxiv_2512_17511.optimal_order_upper_bound`: Proposition 4.5 upper bound and
   rank-nullity formula.
+- `Papers.arxiv_2512_17511.optimal_order_min_upper_bound`: Proposition 4.5 unconditional
+  existence and `p* ≤ d` bound for arbitrary `α ∈ ℛ(Π)`.
 
 ## Source correspondence
 
@@ -60,7 +64,7 @@ See `Counterexample.lean` and `README.md` for the counterexample to
 Theorem 4.3(2) and the equality claim in Proposition 4.5.
 -/
 
-@[expose] public section
+public section
 
 open AffineSubspace MeasureTheory Preorder ProbabilityTheory Set
 open scoped ENNReal
@@ -343,8 +347,9 @@ private lemma mem_signedOccupancy_of_char_of_dom [StandardBorelSpace A]
 is linearly closed in `SignedMeasure (X × A)`. -/
 theorem isLinearlyClosed_signedOccupancySet [StandardBorelSpace A]
     {M : AbsorbingMDP X A d} (hM : IsAbsorbing M) :
-    IsLinearlyClosed (signedOccupancySet hM) := by
+    Set.IsLinearlyClosed (signedOccupancySet hM) := by
   classical
+  rw [Set.isLinearlyClosed_iff]
   intro ν₀ ν₁
   let S : Set ℝ := {t : ℝ | ν₀ + t • ν₁ ∈ signedOccupancySet hM}
   change IsClosed S
@@ -360,7 +365,8 @@ theorem isLinearlyClosed_signedOccupancySet [StandardBorelSpace A]
       rw [← hπ]
       exact occupancyMeasure_mem_characteristicSet hM π
     have htC : ν₀ + t • ν₁ ∈ characteristicSet M :=
-      (isLinearlyClosed_characteristicSet M ν₀ ν₁).closure_subset_iff.mpr hSC ht
+      (Set.isLinearlyClosed_iff.mp
+        (isLinearlyClosed_characteristicSet M) ν₀ ν₁).closure_subset_iff.mpr hSC ht
     let μ_mid : SignedMeasure (X × A) :=
       (1 / 2 : ℝ) • (ν₀ + t₁ • ν₁) + (1 / 2 : ℝ) • (ν₀ + t₂ • ν₁)
     have hmidO : μ_mid ∈ signedOccupancySet hM :=
@@ -525,6 +531,80 @@ theorem finite_face_equivalence_part1 [StandardBorelSpace A]
   rw [← hcomb']
   exact mem_signedFiniteMixtureOfOrder_of_le hM.1 hn (Nat.succ_pos p) hw0 hw1
 
+private lemma exists_extremePoint_constrainedOccupancySet [StandardBorelSpace A]
+    {M : AbsorbingMDP X A d} (hM : IsUniformlyAbsorbing M) (π : Policy M) :
+    (extremePoints ℝ (constrainedOccupancySet hM.1 (performanceVec hM.1 π))).Nonempty := by
+  obtain ⟨γ, hγ_perf⟩ := exists_chatteringPolicy_performanceVec_eq hM π
+  let μ₀ : SignedMeasure (X × A) := signedOccupancyOf hM.1 γ.toPolicy
+  have hμ₀_rew : rewardLinearMap M μ₀ = performanceVec hM.1 π := by
+    rw [← hγ_perf, performanceVec_eq_rewardLinearMap hM.1 γ.toPolicy]
+    rfl
+  have hμ₀_con : μ₀ ∈ constrainedOccupancySet hM.1 (performanceVec hM.1 π) :=
+    ⟨⟨γ.toPolicy, rfl⟩, hμ₀_rew⟩
+  let K_tilde : Set (X × A) :=
+    {p : X × A | ∃ i : Fin (d + 1), p.2 = (γ.selectors i).selector p.1}
+  have hμ₀_supp : μ₀ K_tildeᶜ = 0 := by
+    let _ : IsFiniteMeasure (occupancyMeasure M γ.toPolicy) :=
+      isFiniteMeasure_occupancyMeasure hM.1 γ.toPolicy
+    have hK_meas : MeasurableSet K_tilde := by
+      have heq : K_tilde =
+          ⋃ i : Fin (d + 1), {p : X × A | (γ.selectors i).selector p.1 = p.2} := by
+        ext p
+        simp only [K_tilde, mem_ofPred_eq, mem_iUnion]
+        exact exists_congr fun _ ↦ eq_comm
+      rw [heq]
+      refine MeasurableSet.iUnion fun i ↦ ?_
+      exact measurableSet_eq_fun ((γ.selectors i).measurable.comp measurable_fst) measurable_snd
+    have hnull_meas : occupancyMeasure M γ.toPolicy K_tildeᶜ = 0 := by
+      rw [occupancyMeasure_apply M γ.toPolicy hK_meas.compl, tsum_eq_zero_iff]
+      intro t
+      have hstep : strategicMeasure M γ.toPolicy
+          ({ω | (t : ℕ∞) < absorbingTime M ω} ∩ (fun ω ↦ ω t) ⁻¹' K_tildeᶜ) ≤
+          strategicMeasure M γ.toPolicy ((fun ω ↦ ω t) ⁻¹' K_tildeᶜ) :=
+        measure_mono inter_subset_right
+      suffices h0 : strategicMeasure M γ.toPolicy ((fun ω ↦ ω t) ⁻¹' K_tildeᶜ) = 0 from
+        le_antisymm (hstep.trans h0.le) bot_le
+      cases t with
+      | zero =>
+        rw [← Measure.map_apply (measurable_pi_apply 0) hK_meas.compl,
+          strategicMeasure_map_zero, initStateAction_def, Measure.compProd_apply hK_meas.compl]
+        refine lintegral_eq_zero_of_ae_eq_zero (ae_of_all _ fun x ↦ ?_)
+        simp only [Kernel.comap_apply, ChatteringPolicy.toPolicy_def,
+          ChatteringPolicy.toStationaryPolicy_def, StationaryPolicy.toPolicy_def,
+          ChatteringPolicy.kernel_def, sum_apply,
+          smul_apply, smul_eq_mul, History.currentState_def, stateToHistoryZero_def,
+          Set.preimage_compl]
+        refine Finset.sum_eq_zero fun i _ ↦ ?_
+        have hmem : (γ.selectors i).selector x ∈ Prod.mk x ⁻¹' K_tilde := ⟨i, rfl⟩
+        rw [Measure.dirac_apply' _ (hK_meas.preimage measurable_prodMk_left).compl,
+          Set.indicator_of_notMem (notMem_compl_iff.mpr hmem), mul_zero]
+      | succ m =>
+        have hcomp : (fun ω : ℕ → X × A ↦ ω (m + 1)) ⁻¹' K_tildeᶜ =
+            (fun ω : ℕ → X × A ↦ (frestrictLe m ω, ω (m + 1))) ⁻¹'
+              (Set.univ ×ˢ K_tildeᶜ) := by
+          ext ω; simp
+        rw [hcomp, ← Measure.map_apply (by fun_prop) (MeasurableSet.univ.prod hK_meas.compl),
+          strategicMeasure_map_frestrictLe_succ,
+          Measure.compProd_apply (MeasurableSet.univ.prod hK_meas.compl)]
+        refine lintegral_eq_zero_of_ae_eq_zero (ae_of_all _ fun w ↦ ?_)
+        have hpre_w : Prod.mk w ⁻¹' (Set.univ ×ˢ K_tildeᶜ) = K_tildeᶜ := by ext p; simp
+        simp_rw [hpre_w]
+        rw [stepKernel_def, Kernel.compProd_apply hK_meas.compl]
+        refine lintegral_eq_zero_of_ae_eq_zero (ae_of_all _ fun x' ↦ ?_)
+        simp only [Kernel.comap_apply, ChatteringPolicy.toPolicy_def,
+          ChatteringPolicy.toStationaryPolicy_def, StationaryPolicy.toPolicy_def,
+          ChatteringPolicy.kernel_def, sum_apply,
+          smul_apply, smul_eq_mul, History.currentState_def, prefixToHistory_def,
+          Nat.not_succ_le_self, ↓reduceDIte, Set.preimage_compl]
+        refine Finset.sum_eq_zero fun i _ ↦ ?_
+        have hmem : (γ.selectors i).selector x' ∈ Prod.mk x' ⁻¹' K_tilde := ⟨i, rfl⟩
+        rw [Measure.dirac_apply' _ (hK_meas.preimage measurable_prodMk_left).compl,
+          Set.indicator_of_notMem (notMem_compl_iff.mpr hmem), mul_zero]
+    simp only [μ₀, signedOccupancyOf_def, Measure.toSignedMeasure_apply, hK_meas.compl,
+      ↓reduceIte, Measure.real_def, hnull_meas, ENNReal.toReal_zero]
+  exact exists_extremePoint_constrainedOccupancySet_of_supported hM (performanceVec hM.1 π)
+    (Nat.succ_pos d) γ.selectors μ₀ hμ₀_con hμ₀_supp
+
 /-- **Theorem 4.4**: for a uniformly `Δ`-absorbing control model `M`,
 the class `𝔽_{d+1}` of finite mixtures of at most `d + 1` deterministic stationary policies is
 sufficient: `ℛ(𝔽_{d+1}) = ℛ(Π)`. -/
@@ -538,74 +618,7 @@ theorem main_theorem [StandardBorelSpace A]
   · rintro ⟨γ, _, rfl⟩
     exact ⟨γ.toPolicy, rfl⟩
   · rintro ⟨π, rfl⟩
-    obtain ⟨γ, hγ_perf⟩ := exists_chatteringPolicy_performanceVec_eq hM π
-    let μ₀ : SignedMeasure (X × A) := signedOccupancyOf hM.1 γ.toPolicy
-    have hμ₀_con : μ₀ ∈ constrainedOccupancySet hM.1 (performanceVec hM.1 π) :=
-      ⟨⟨γ.toPolicy, rfl⟩, hγ_perf⟩
-    let K_tilde : Set (X × A) :=
-      {p : X × A | ∃ i : Fin (d + 1), p.2 = (γ.selectors i).selector p.1}
-    have hμ₀_supp : μ₀ K_tildeᶜ = 0 := by
-      let _ : IsFiniteMeasure (occupancyMeasure M γ.toPolicy) :=
-        isFiniteMeasure_occupancyMeasure hM.1 γ.toPolicy
-      have hK_meas : MeasurableSet K_tilde := by
-        have heq : K_tilde =
-            ⋃ i : Fin (d + 1), {p : X × A | (γ.selectors i).selector p.1 = p.2} := by
-          ext p
-          simp only [K_tilde, mem_ofPred_eq, mem_iUnion]
-          exact exists_congr fun _ ↦ eq_comm
-        rw [heq]
-        refine MeasurableSet.iUnion fun i ↦ ?_
-        exact measurableSet_eq_fun ((γ.selectors i).measurable.comp measurable_fst) measurable_snd
-      have hnull_meas : occupancyMeasure M γ.toPolicy K_tildeᶜ = 0 := by
-        rw [occupancyMeasure_apply M γ.toPolicy hK_meas.compl, tsum_eq_zero_iff]
-        intro t
-        have hstep : strategicMeasure M γ.toPolicy
-            ({ω | (t : ℕ∞) < absorbingTime M ω} ∩ (fun ω ↦ ω t) ⁻¹' K_tildeᶜ) ≤
-            strategicMeasure M γ.toPolicy ((fun ω ↦ ω t) ⁻¹' K_tildeᶜ) :=
-          measure_mono inter_subset_right
-        suffices h0 : strategicMeasure M γ.toPolicy ((fun ω ↦ ω t) ⁻¹' K_tildeᶜ) = 0 from
-          le_antisymm (hstep.trans h0.le) bot_le
-        cases t with
-        | zero =>
-          rw [← Measure.map_apply (measurable_pi_apply 0) hK_meas.compl,
-            strategicMeasure_map_zero, initStateAction_def, Measure.compProd_apply hK_meas.compl]
-          refine lintegral_eq_zero_of_ae_eq_zero (ae_of_all _ fun x ↦ ?_)
-          simp only [Kernel.comap_apply, ChatteringPolicy.toPolicy_def,
-            ChatteringPolicy.toStationaryPolicy_def, StationaryPolicy.toPolicy_def,
-            ChatteringPolicy.kernel_def, sum_apply,
-            smul_apply, smul_eq_mul, History.currentState_def, stateToHistoryZero_def,
-            Set.preimage_compl]
-          refine Finset.sum_eq_zero fun i _ ↦ ?_
-          have hmem : (γ.selectors i).selector x ∈ Prod.mk x ⁻¹' K_tilde := ⟨i, rfl⟩
-          rw [Measure.dirac_apply' _ (hK_meas.preimage measurable_prodMk_left).compl,
-            Set.indicator_of_notMem (notMem_compl_iff.mpr hmem), mul_zero]
-        | succ m =>
-          have hcomp : (fun ω : ℕ → X × A ↦ ω (m + 1)) ⁻¹' K_tildeᶜ =
-              (fun ω : ℕ → X × A ↦ (frestrictLe m ω, ω (m + 1))) ⁻¹'
-                (Set.univ ×ˢ K_tildeᶜ) := by
-            ext ω; simp
-          rw [hcomp, ← Measure.map_apply (by fun_prop) (MeasurableSet.univ.prod hK_meas.compl),
-            strategicMeasure_map_frestrictLe_succ,
-            Measure.compProd_apply (MeasurableSet.univ.prod hK_meas.compl)]
-          refine lintegral_eq_zero_of_ae_eq_zero (ae_of_all _ fun w ↦ ?_)
-          have hpre_w : Prod.mk w ⁻¹' (Set.univ ×ˢ K_tildeᶜ) = K_tildeᶜ := by ext p; simp
-          simp_rw [hpre_w]
-          rw [stepKernel_def, Kernel.compProd_apply hK_meas.compl]
-          refine lintegral_eq_zero_of_ae_eq_zero (ae_of_all _ fun x' ↦ ?_)
-          simp only [Kernel.comap_apply, ChatteringPolicy.toPolicy_def,
-            ChatteringPolicy.toStationaryPolicy_def, StationaryPolicy.toPolicy_def,
-            ChatteringPolicy.kernel_def, sum_apply,
-            smul_apply, smul_eq_mul, History.currentState_def, prefixToHistory_def,
-            Nat.not_succ_le_self, ↓reduceDIte, Set.preimage_compl]
-          refine Finset.sum_eq_zero fun i _ ↦ ?_
-          have hmem : (γ.selectors i).selector x' ∈ Prod.mk x' ⁻¹' K_tilde := ⟨i, rfl⟩
-          rw [Measure.dirac_apply' _ (hK_meas.preimage measurable_prodMk_left).compl,
-            Set.indicator_of_notMem (notMem_compl_iff.mpr hmem), mul_zero]
-      simp only [μ₀, signedOccupancyOf_def, Measure.toSignedMeasure_apply, hK_meas.compl,
-        ↓reduceIte, Measure.real_def, hnull_meas, ENNReal.toReal_zero]
-    obtain ⟨μ_ext, hμ_ext⟩ :=
-      exists_extremePoint_constrainedOccupancySet_of_supported hM (performanceVec hM.1 π)
-        (Nat.succ_pos d) γ.selectors μ₀ hμ₀_con hμ₀_supp
+    obtain ⟨μ_ext, hμ_ext⟩ := exists_extremePoint_constrainedOccupancySet hM π
     obtain ⟨n, hn, w, e, hw0, hw1, he_ext, hcomb⟩ :=
       dubins_extremePoint_inter_linear (convex_signedOccupancySet hM.1)
         (isLinearlyClosed_signedOccupancySet hM.1)
@@ -620,6 +633,7 @@ theorem main_theorem [StandardBorelSpace A]
       exact mem_signedFiniteMixtureOfOrder_of_le hM.1 hn (Nat.succ_pos d) hw0 hw1
     obtain ⟨γ', hγ'_order, hγ'_occ⟩ := hmem_order
     refine ⟨γ', hγ'_order, ?_⟩
+    rw [performanceVec_eq_rewardLinearMap hM.1 γ'.toPolicy]
     change rewardLinearMap M (signedOccupancyOf hM.1 γ'.toPolicy) = performanceVec hM.1 π
     rw [hγ'_occ]
     exact hμ_ext.1.2
@@ -646,8 +660,10 @@ parallel subspace `𝒱(μ)` is finite-dimensional of dimension `p = dim(𝒱(μ
 1. `dim(𝒱(μ)) = dim(ker(ℛ_μ)) + dim(im(ℛ_μ))`, where `ℛ_μ` is the restriction of `ν ↦ ν(r)` to
    `𝒱(μ)`;
 2. there exists a finite mixture `γ ∈ 𝔽_{p+1}` of deterministic stationary policies of order at most
-   `p + 1` achieving `ℛ(γ) = α` (equality of the minimal order with `p* + 1` fails in general;
-   see `Counterexample.lean`). -/
+   `p + 1` achieving `ℛ(γ) = α`.
+See `optimal_order_min_upper_bound` for the unconditional existence of a finite-dimensional
+minimizer `μ* ∈ 𝒪(r, α)` with `p* ≤ d` for every `α ∈ ℛ(Π)`, and `Counterexample.lean` for the
+refutation of the minimal-order equality with `p* + 1`. -/
 theorem optimal_order_upper_bound [StandardBorelSpace A]
     {M : AbsorbingMDP X A d} (hM : IsUniformlyAbsorbing M)
     {α : Fin d → ℝ} {μ : SignedMeasure (X × A)} (hμ : μ ∈ constrainedOccupancySet hM.1 α)
@@ -674,9 +690,105 @@ theorem optimal_order_upper_bound [StandardBorelSpace A]
   have hmem := finite_face_equivalence_part1 hM hμ.1 hdim
   obtain ⟨γ, hγ_order, hγ_occ⟩ := hmem
   refine ⟨γ, hγ_order, ?_⟩
+  rw [performanceVec_eq_rewardLinearMap hM.1 γ.toPolicy]
   change rewardLinearMap M (signedOccupancyOf hM.1 γ.toPolicy) = α
   rw [hγ_occ]
   exact hμ.2
+
+/-- **Proposition 4.5 (Existence and Upper Bound for Minimal Face Dimension)**:
+for a uniformly `Δ`-absorbing control model `M` and any achievable performance vector
+`α ∈ ℛ(Π)`, there exists `μ* ∈ 𝒪(r, α)` with finite-dimensional parallel subspace `𝒱(μ*)`
+achieving the minimal dimension `p* = min_{μ ∈ 𝒪(r, α), dim 𝒱(μ) < ∞} dim(𝒱(μ))`, satisfying:
+1. `p* ≤ d` and `p* = dim(ker(ℛ_{μ*})) + dim(im(ℛ_{μ*}))`;
+2. for every `μ ∈ 𝒪(r, α)` with finite-dimensional `𝒱(μ)`, `p* ≤ dim(𝒱(μ))` and
+   `dim(𝒱(μ)) = dim(ker(ℛ_μ)) + dim(im(ℛ_μ))`;
+3. there exists a finite mixture `γ ∈ 𝔽_{p*+1}` of deterministic stationary policies achieving
+   `ℛ(γ) = α` (equality of the minimal mixture order with `p* + 1` fails in general; see
+   `Counterexample.lean`). -/
+theorem optimal_order_min_upper_bound [StandardBorelSpace A]
+    {M : AbsorbingMDP X A d} (hM : IsUniformlyAbsorbing M)
+    {α : Fin d → ℝ} (hα : α ∈ Set.range (performanceVec hM.1)) :
+    ∃ (μ_star : SignedMeasure (X × A)) (hμ_star : μ_star ∈ constrainedOccupancySet hM.1 α)
+      (_ : Module.Finite ℝ (occupancyParallelSubspace M μ_star
+          (signedOccupancy_nonneg hμ_star.1))),
+      let V_star := occupancyParallelSubspace M μ_star (signedOccupancy_nonneg hμ_star.1)
+      let R_star : V_star →ₗ[ℝ] (Fin d → ℝ) := (rewardLinearMap M).domRestrict V_star
+      Module.finrank ℝ V_star ≤ d ∧
+        Module.finrank ℝ V_star =
+          Module.finrank ℝ (LinearMap.ker R_star) + Module.finrank ℝ (LinearMap.range R_star) ∧
+        (∀ (μ : SignedMeasure (X × A)) (hμ : μ ∈ constrainedOccupancySet hM.1 α)
+            [Module.Finite ℝ (occupancyParallelSubspace M μ (signedOccupancy_nonneg hμ.1))],
+          let V := occupancyParallelSubspace M μ (signedOccupancy_nonneg hμ.1)
+          let R_μ : V →ₗ[ℝ] (Fin d → ℝ) := (rewardLinearMap M).domRestrict V
+          Module.finrank ℝ V_star ≤ Module.finrank ℝ V ∧
+            Module.finrank ℝ V =
+              Module.finrank ℝ (LinearMap.ker R_μ) + Module.finrank ℝ (LinearMap.range R_μ)) ∧
+        ∃ γ : StationaryPolicy M,
+          IsFiniteMixtureOfOrder hM.1 (Module.finrank ℝ V_star + 1) γ ∧
+          performanceVec hM.1 γ.toPolicy = α := by
+  obtain ⟨π, rfl⟩ := hα
+  obtain ⟨μ_ext, hμ_ext⟩ := exists_extremePoint_constrainedOccupancySet hM π
+  have hconv_hyp : Convex ℝ (rewardHyperplane M (performanceVec hM.1 π)) := by
+    intro x hx y hy a b _ _ hab
+    rw [rewardHyperplane_def] at hx hy ⊢
+    change rewardLinearMap M x = performanceVec hM.1 π at hx
+    change rewardLinearMap M y = performanceVec hM.1 π at hy
+    change rewardLinearMap M (a • x + b • y) = performanceVec hM.1 π
+    rw [map_add, map_smul, map_smul, hx, hy, ← add_smul, hab, one_smul]
+  have hconv_con : Convex ℝ (constrainedOccupancySet hM.1 (performanceVec hM.1 π)) :=
+    (convex_signedOccupancySet hM.1).inter hconv_hyp
+  have hpar_bot : parallelSubspace (constrainedOccupancySet hM.1 (performanceVec hM.1 π))
+      μ_ext = ⊥ := by
+    rw [Submodule.eq_bot_iff]
+    intro ν hν
+    rw [mem_parallelSubspace_iff hconv_con hμ_ext.1] at hν
+    obtain ⟨ε, hε, hp, hm⟩ := hν
+    have hmid : μ_ext ∈ openSegment ℝ (μ_ext + ε • ν) (μ_ext - ε • ν) := by
+      refine ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, ?_⟩
+      module
+    have heq := hμ_ext.2 hp hm hmid
+    have hsmul : ε • ν = 0 := by
+      have hsub := congrArg (· - μ_ext) heq
+      simpa using hsub
+    exact (smul_eq_zero.mp hsmul).resolve_left hε.ne'
+  obtain ⟨_, _, _, hpar_con⟩ := aff_rai_elementary_face hM.1 (performanceVec hM.1 π) hμ_ext.1
+  let V_ext := occupancyParallelSubspace M μ_ext (signedOccupancy_nonneg hμ_ext.1.1)
+  let R_ext : V_ext →ₗ[ℝ] (Fin d → ℝ) := (rewardLinearMap M).domRestrict V_ext
+  have hR_inj : Function.Injective R_ext := by
+    rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
+    rintro ⟨v, hv⟩ hker
+    rw [LinearMap.mem_ker] at hker
+    have hv_inter : v ∈ V_ext ⊓ LinearMap.ker (rewardLinearMap M) :=
+      ⟨hv, LinearMap.mem_ker.mpr hker⟩
+    rw [← hpar_con, hpar_bot, Submodule.mem_bot] at hv_inter
+    exact Subtype.ext hv_inter
+  have hfin_ext : Module.Finite ℝ V_ext := Module.Finite.of_injective R_ext hR_inj
+  have hdim_ext : Module.finrank ℝ V_ext ≤ d :=
+    (R_ext.finrank_le_finrank_of_injective hR_inj).trans_eq (Module.finrank_fin_fun ℝ)
+  let P : ℕ → Prop := fun p ↦
+    ∃ (μ : SignedMeasure (X × A)) (hμ : μ ∈ constrainedOccupancySet hM.1 (performanceVec hM.1 π))
+      (_ : Module.Finite ℝ (occupancyParallelSubspace M μ (signedOccupancy_nonneg hμ.1))),
+      Module.finrank ℝ (occupancyParallelSubspace M μ (signedOccupancy_nonneg hμ.1)) = p
+  have hP_ex : ∃ p, P p := ⟨Module.finrank ℝ V_ext, μ_ext, hμ_ext.1, hfin_ext, rfl⟩
+  classical
+  let p_star := Nat.find hP_ex
+  obtain ⟨μ_star, hμ_star, hfin_star, hp_eq⟩ := Nat.find_spec hP_ex
+  have hp_le_d : p_star ≤ d :=
+    (Nat.find_le ⟨μ_ext, hμ_ext.1, hfin_ext, rfl⟩).trans hdim_ext
+  let _ : Module.Finite ℝ (occupancyParallelSubspace M μ_star (signedOccupancy_nonneg hμ_star.1)) :=
+    hfin_star
+  obtain ⟨hrank_star, hmix_star⟩ := optimal_order_upper_bound hM hμ_star
+  refine ⟨μ_star, hμ_star, hfin_star, ?_, hrank_star, ?_, hmix_star⟩
+  · rw [hp_eq]
+    exact hp_le_d
+  · intro μ hμ hfin_μ
+    have hp_le : p_star ≤ Module.finrank ℝ
+        (occupancyParallelSubspace M μ (signedOccupancy_nonneg hμ.1)) :=
+      Nat.find_min' hP_ex ⟨μ, hμ, hfin_μ, rfl⟩
+    obtain ⟨hrank_μ, _⟩ := optimal_order_upper_bound hM hμ
+    refine ⟨?_, hrank_μ⟩
+    rw [hp_eq]
+    exact hp_le
 
 end MainTheorems
 

@@ -53,15 +53,14 @@ on coloured transversal representation pairs (coloured TRPs) of order `10` in
 ## Source correspondence
 
 - `main-arxiv.tex` (`arXiv:2503.10504v2`):
-  - Section 2.2 (`\label{sec:trans_rep_types}`, `\label{tbl:transtypes}`, lines 386–393) and
-    Section 5 (`\label{sec:results}`, lines 1282–1291): elimination of all `20` unsatisfiable
-    Myrvold pair types (`rowDarkCount_le_nonP1Rows`,
+  - Section 2.2 (Table 1, lines 386–393) and Section 5 (lines 1282–1291): elimination of all `20`
+    unsatisfiable Myrvold pair types (`rowDarkCount_le_nonP1Rows`,
     `two_mul_le_nonP1_typeCount_of_isColouredTRP`,
     `rowOmegaWhiteCount_add_rowDarkCount_le_six_of_hasMyrvoldType_X`,
     `not_exists_colouredTRP_RX`, `not_exists_colouredTRP_TX`,
     `not_exists_colouredTRP_of_not_satisfiablePairType`,
     `isSatisfiablePairType_of_isColouredTRP`).
-  - Section 5 (`\label{sec:results}`, lines 1319–1323): impossibility of `Ω₁` for squares with a
+  - Section 5 (lines 1319–1323): impossibility of `Ω₁` for squares with a
     `p_4` row (`V`, `R`, `T`) and for pair type `(V, X)`
     (`not_isSquareSubsquareConsistentWith_omega1_of_rowOmegaWhiteCount_eq_four`,
     `not_isSquareSubsquareConsistentWith_omega1_of_typeCount_three_pos`,

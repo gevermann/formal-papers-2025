@@ -46,9 +46,8 @@ curvature hypothesis cannot be omitted.
 
 ## Source correspondence
 
-- `main.tex` (`\label{prop: laplace method}`,
-  `\label{eqn: prop concentration WTS 1}`, `\label{eqn: prop concentration WTS 2}`,
-  lines 326-340 and 428-490): `laplace_concentration`, `laplace_concentration_euclidean`,
+- `main.tex` (Proposition 3.2, Equations (11)-(12), lines 326-340 and 428-490):
+  `laplace_concentration`, `laplace_concentration_euclidean`,
   `laplace_log_integral_asymptotic`, `not_laplace_method_without_strongConcavity`.
 
 ## Formalization notes
@@ -61,11 +60,11 @@ curvature hypothesis cannot be omitted.
   strict concavity alone. That deduction fails when $\nabla^2 f(x^\star)$ is degenerate:
   `not_laplace_method_without_strongConcavity` verifies on `Fin 1`, `P = [-1, 1]`,
   `xStar = 0`, `f x = -(x 0) ^ 4`, `g = 1` that all literal hypotheses hold while both
-  `\label{eqn: prop concentration WTS 2}` and `\label{eqn: prop concentration WTS 1}` (at
-  `b = 1/8`) fail. The repaired statements `laplace_concentration`,
-  `laplace_concentration_euclidean`, and `laplace_log_integral_asymptotic` supply the sharp
-  local two-sided quadratic curvature bound around `xStar` (which is satisfied in the paper's
-  applications via the $\log\det$ term of the regularized objective).
+  Equation (12) and Equation (11) (at `b = 1/8`) fail. The repaired statements
+  `laplace_concentration`, `laplace_concentration_euclidean`, and
+  `laplace_log_integral_asymptotic` supply the sharp local two-sided quadratic curvature bound
+  around `xStar` (which is satisfied in the paper's applications via the $\log\det$ term of the
+  regularized objective).
 -/
 
 public section
@@ -948,8 +947,7 @@ private theorem integral_Icc_exp_neg_fourth_pos :
 without a local two-sided quadratic curvature bound around `xStar`, smoothness (`C^∞`) and strict
 concavity alone do not yield the Laplace method asymptotics. On `Fin 1`, `P = [-1, 1]`,
 `xStar = 0`, `f x = -(x 0) ^ 4`, `g = 1`, all literal hypotheses of Proposition 3.2 hold while
-both `\label{eqn: prop concentration WTS 2}` and `\label{eqn: prop concentration WTS 1}` (at
-`b = 1/8`) fail. -/
+both Equation (12) and Equation (11) (at `b = 1/8`) fail. -/
 theorem not_laplace_method_without_strongConcavity :
     let P : Set (Fin 1 → ℝ) := Set.univ.pi fun _ : Fin 1 ↦ Set.Icc (-1 : ℝ) 1
     let xStar : Fin 1 → ℝ := 0

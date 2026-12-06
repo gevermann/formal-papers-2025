@@ -32,12 +32,13 @@ Formalization of Sections 10–11 (Analytic Continuation and the Schwarz Functio
    analytic on `Ω ∪ E` with `‖f‖_E ≤ ε` can attain any target value or arbitrarily large modulus at
    any point `z ∈ Ω \ closure E` outside `TauCeti.filledHull (closure E)`.
 2. **Conditional Hölder stability of analytic continuation (Theorem 10.2)**
-   (`theorem_9_2_nonemptyInterior`, `theorem_9_2_interiorC1Arc`, `theorem_9_2_boundaryC1Arc`,
-   `annulus_falloff_exponent`, `annulus_falloff_sharp_witness`): under `‖f‖_Ω ≤ 1`, continuation
-   from `E` to `z ∈ Ω \ closure E` satisfies `‖f z‖ ≤ ε ^ α` for an `f`-independent exponent
-   `α ∈ (0, 1)` across nonempty-interior sets, interior regular $C^1$ arcs, and boundary smooth
-   collar arcs, with explicit Hadamard three-circles annulus falloff
-   `1 - Real.log (‖z‖ / r₁) / Real.log (r₂ / r₁)`.
+   (`IsPiecewiseSmoothContinuum`, `theorem_9_2`, `theorem_9_2_of_subset`,
+   `analcont_thm2_witness`, `theorem_9_2_nonemptyInterior`, `theorem_9_2_interiorC1Arc`,
+   `theorem_9_2_boundaryC1Arc`, `annulus_falloff_exponent`, `annulus_falloff_sharp_witness`): under
+   `‖f‖_Ω ≤ 1`, continuation from a piecewise-smooth continuum `E ⊆ closure Ω` (meeting `Ω` or
+   admitting a one-sided collar, or unconditionally when `E ⊆ Ω`) to `z ∈ Ω \ closure E` satisfies
+   `‖f z‖ ≤ ε ^ α` for an `f`-independent exponent `α ∈ (0, 1)`, with explicit Hadamard
+   three-circles annulus falloff `1 - Real.log (‖z‖ / r₁) / Real.log (r₂ / r₁)`.
 3. **Schwarz reflection principle across the real axis (Theorem 11.1)** (`theorem_10_1`,
    `theorem_10_1_witness`): unique analytic continuation across `Ω ∩ ℝ` via
    `TauCeti.schwarzReflection f`.
@@ -53,13 +54,17 @@ Formalization of Sections 10–11 (Analytic Continuation and the Schwarz Functio
   `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.analcont_thm1_witness`: ill-posedness of
   unbounded analytic continuation (Theorem 10.1) and joint non-vacuity witness on `ball 0 2` and
   `[-1, 1]`.
-* `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_9_2_nonemptyInterior`,
+* `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.IsPiecewiseSmoothContinuum`,
+  `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_9_2`,
+  `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_9_2_of_subset`,
+  `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.analcont_thm2_witness`,
+  `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_9_2_nonemptyInterior`,
   `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_9_2_interiorC1Arc`,
   `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_9_2_boundaryC1Arc`,
   `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.annulus_falloff_exponent`,
   `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.annulus_falloff_sharp_witness`:
-  conditional Hölder stability (Theorem 10.2) across all three geometric regimes and exact
-  Hadamard annulus falloff.
+  conditional Hölder stability (Theorem 10.2) for piecewise-smooth continua and exact Hadamard
+  annulus falloff.
 * `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_10_1`,
   `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_10_1_witness`: Schwarz
   reflection principle across the real axis (Theorem 11.1) and disc witness.
@@ -73,8 +78,9 @@ Formalization of Sections 10–11 (Analytic Continuation and the Schwarz Functio
 
 * Section 10, Theorem 10.1 (`p.tex:2161–2170`): `theorem_9_1_value`, `theorem_9_1_bound`,
   `analcont_thm1_witness`.
-* Section 10, Theorem 10.2 (`p.tex:2180–2192`): `theorem_9_2_nonemptyInterior`,
-  `theorem_9_2_interiorC1Arc`, `theorem_9_2_boundaryC1Arc`.
+* Section 10, Theorem 10.2 (`p.tex:2180–2192`): `IsPiecewiseSmoothContinuum`, `theorem_9_2`,
+  `theorem_9_2_of_subset`, `analcont_thm2_witness`, and the underlying regime lemmas
+  `theorem_9_2_nonemptyInterior`, `theorem_9_2_interiorC1Arc`, `theorem_9_2_boundaryC1Arc`.
 * Section 10, annulus falloff (`p.tex:2198–2205`): `annulus_falloff_exponent`,
   `annulus_falloff_sharp_witness`.
 * Section 11, Theorem 11.1 (`p.tex:2365–2382`): `theorem_10_1`, `theorem_10_1_witness`.
@@ -206,19 +212,18 @@ theorem theorem_9_2_nonemptyInterior {Ω E : Set ℂ} (hΩ : IsOpen Ω) (hΩ_con
       (∀ w ∈ Ω, ‖f w‖ ≤ 1) → ∀ (ε : ℝ), 0 < ε → (∀ w ∈ E, ‖f w‖ ≤ ε) → ‖f z‖ ≤ ε ^ α :=
   Complex.exists_exponent_of_nonempty_interior hΩ hΩ_conn hE hE_int hz.1
 
-/-- **Conditional Hölder stability (interior regular $C^1$ arc)**: if `Ω ⊆ ℂ` is open and
-connected, `E ⊆ Ω` contains a regular $C^1$ arc `γ : (a, b) → ℂ` (`deriv γ t₀ ≠ 0` at some
-`t₀ ∈ (a, b)`), and `z ∈ Ω \ closure E`, then there exists `α ∈ (0, 1)` such that every
-`f : ℂ → ℂ` differentiable on `Ω` with `‖f‖_Ω ≤ 1` and `‖f‖_E ≤ ε` (`ε > 0`) satisfies
-`‖f z‖ ≤ ε ^ α`. -/
+/-- **Conditional Hölder stability (regular $C^1$ arc meeting `Ω`)**: if `Ω ⊆ ℂ` is open and
+connected, `E` contains a regular $C^1$ arc `γ : (a, b) → ℂ` passing through `γ t₀ ∈ Ω` with
+`deriv γ t₀ ≠ 0` at some `t₀ ∈ (a, b)`, and `z ∈ Ω \ closure E`, then there exists `α ∈ (0, 1)`
+such that every `f : ℂ → ℂ` differentiable on `Ω` with `‖f‖_Ω ≤ 1` and `‖f‖_E ≤ ε` (`ε > 0`)
+satisfies `‖f z‖ ≤ ε ^ α`. -/
 theorem theorem_9_2_interiorC1Arc {Ω E : Set ℂ} (hΩ : IsOpen Ω) (hΩ_conn : IsConnected Ω)
-    (hEΩ : E ⊆ Ω) {γ : ℝ → ℂ} {a b t₀ : ℝ} (ht₀ : t₀ ∈ Set.Ioo a b)
+    {γ : ℝ → ℂ} {a b t₀ : ℝ} (ht₀ : t₀ ∈ Set.Ioo a b)
     (hγ : ContDiffOn ℝ 1 γ (Set.Ioo a b)) (hderiv : deriv γ t₀ ≠ 0)
-    (hγE : γ '' Set.Ioo a b ⊆ E) {z : ℂ} (hz : z ∈ Ω \ closure E) :
+    (hγE : γ '' Set.Ioo a b ⊆ E) (hγΩ : γ t₀ ∈ Ω) {z : ℂ} (hz : z ∈ Ω \ closure E) :
     ∃ α ∈ Set.Ioo (0 : ℝ) 1, ∀ (f : ℂ → ℂ), DifferentiableOn ℂ f Ω →
       (∀ w ∈ Ω, ‖f w‖ ≤ 1) → ∀ (ε : ℝ), 0 < ε → (∀ w ∈ E, ‖f w‖ ≤ ε) → ‖f z‖ ≤ ε ^ α :=
-  Complex.exists_exponent_of_c1_arc_subset_open hΩ hΩ_conn ht₀ hγ hderiv hγE
-    (hEΩ (hγE ⟨t₀, ht₀, rfl⟩)) hz.1
+  Complex.exists_exponent_of_c1_arc_subset_open hΩ hΩ_conn ht₀ hγ hderiv hγE hγΩ hz.1
 
 /-- **Conditional Hölder stability (boundary smooth arc / one-sided collar)**: if `Ω ⊆ ℂ` is open
 and connected, `(Ω, E)` satisfies `Complex.HasOneSidedC1Collar Ω E`, and `z ∈ Ω \ closure E`, then
@@ -230,6 +235,163 @@ theorem theorem_9_2_boundaryC1Arc {Ω E : Set ℂ} (hΩ : IsOpen Ω) (hΩ_conn :
       ContinuousOn f (Ω ∪ E) → (∀ w ∈ Ω, ‖f w‖ ≤ 1) →
       ∀ (ε : ℝ), 0 < ε → (∀ w ∈ E, ‖f w‖ ≤ ε) → ‖f z‖ ≤ ε ^ α :=
   Complex.exists_exponent_of_hasOneSidedC1Collar hΩ hΩ_conn hcollar hz.1
+
+/-- A bounded nonempty nondegenerate continuum `E ⊆ ℂ` whose boundary `frontier E` is a finite
+union of regular $C^1$ arcs (`a i < b i`, continuous on `[a i, b i]`, `C¹` on `(a i, b i)` with
+nonvanishing derivative). -/
+@[nolint defsWithUnderscore]
+def IsPiecewiseSmoothContinuum (E : Set ℂ) : Prop :=
+  IsCompact E ∧ E.Nonempty ∧ E.Nontrivial ∧ IsConnected E ∧
+    ∃ (k : ℕ) (a b : Fin k → ℝ) (γ : Fin k → ℝ → ℂ),
+      (∀ i, a i < b i ∧ ContinuousOn (γ i) (Icc (a i) (b i)) ∧
+        ContDiffOn ℝ 1 (γ i) (Ioo (a i) (b i)) ∧
+        ∀ t ∈ Ioo (a i) (b i), deriv (γ i) t ≠ 0) ∧
+      frontier E = ⋃ i, γ i '' Icc (a i) (b i)
+
+private lemma exists_c1_arc_in_open_of_frontier_inter {Ω E : Set ℂ} (hΩ : IsOpen Ω)
+    (hE_closed : IsClosed E) (hInt_empty : interior E = ∅)
+    (hEΩ : (E ∩ Ω).Nonempty)
+    {k : ℕ} {a b : Fin k → ℝ} {γ : Fin k → ℝ → ℂ}
+    (hγ_spec : ∀ i, a i < b i ∧ ContinuousOn (γ i) (Icc (a i) (b i)) ∧
+      ContDiffOn ℝ 1 (γ i) (Ioo (a i) (b i)) ∧
+      ∀ t ∈ Ioo (a i) (b i), deriv (γ i) t ≠ 0)
+    (hγ_eq : frontier E = ⋃ i, γ i '' Icc (a i) (b i)) :
+    ∃ (i : Fin k) (t₀ : ℝ), t₀ ∈ Ioo (a i) (b i) ∧ γ i t₀ ∈ Ω ∧
+      γ i '' Ioo (a i) (b i) ⊆ E := by
+  have hfrontier : frontier E = E := by
+    rw [frontier, hE_closed.closure_eq, hInt_empty, Set.sdiff_empty]
+  obtain ⟨w, hwE, hwΩ⟩ := hEΩ
+  have hwF : w ∈ ⋃ i, γ i '' Icc (a i) (b i) := by rwa [← hγ_eq, hfrontier]
+  obtain ⟨i, t, ht, rfl⟩ := Set.mem_iUnion.mp hwF
+  obtain ⟨hab, hγ_cont, _, _⟩ := hγ_spec i
+  have hpre : γ i ⁻¹' Ω ∈ 𝓝[Icc (a i) (b i)] t :=
+    (hγ_cont t ht).preimage_mem_nhdsWithin (hΩ.mem_nhds hwΩ)
+  obtain ⟨δ, hδ, hsub⟩ := Metric.mem_nhdsWithin_iff.mp hpre
+  let ε' : ℝ := min (δ / 2) ((b i - a i) / 4)
+  have hε'_pos : 0 < ε' := lt_min (half_pos hδ) (by linarith)
+  have hε'_lt_δ : ε' < δ := (min_le_left _ _).trans_lt (half_lt_self hδ)
+  have hε'_le_quarter : ε' ≤ (b i - a i) / 4 := min_le_right _ _
+  have hγ_sub : γ i '' Ioo (a i) (b i) ⊆ E := by
+    rw [← hfrontier, hγ_eq]
+    exact (Set.image_mono Ioo_subset_Icc_self).trans
+      (Set.subset_iUnion (fun j ↦ γ j '' Icc (a j) (b j)) i)
+  by_cases hle : t ≤ (a i + b i) / 2
+  · refine ⟨i, t + ε', ⟨by linarith [ht.1], by linarith⟩, ?_, hγ_sub⟩
+    refine hsub ⟨?_, ⟨by linarith [ht.1], by linarith⟩⟩
+    rw [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left, abs_of_pos hε'_pos]
+    exact hε'_lt_δ
+  · push Not at hle
+    refine ⟨i, t - ε', ⟨by linarith, by linarith [ht.2]⟩, ?_, hγ_sub⟩
+    refine hsub ⟨?_, ⟨by linarith, by linarith [ht.2]⟩⟩
+    rw [Metric.mem_ball, Real.dist_eq, sub_sub_cancel_left, abs_neg, abs_of_pos hε'_pos]
+    exact hε'_lt_δ
+
+/-- **Theorem 10.2 (Conditional Hölder stability of analytic continuation, `p.tex:2180–2192`)**:
+If `Ω ⊆ ℂ` is open and connected, `E ⊆ closure Ω` is a bounded nonempty piecewise-smooth continuum
+(`IsPiecewiseSmoothContinuum E`) meeting `Ω` or admitting a one-sided collar
+`(E ∩ Ω).Nonempty ∨ Complex.HasOneSidedC1Collar Ω E`, and `z ∈ Ω \ closure E`, then there exists
+`α ∈ (0, 1)`, independent of `f`, such that every `f : ℂ → ℂ` analytic on `Ω ∪ E` with
+`‖f‖_Ω ≤ 1` and `‖f‖_E ≤ ε` (`ε > 0`) satisfies `‖f z‖ ≤ ε ^ α`. -/
+theorem theorem_9_2 {Ω E : Set ℂ} (hΩ : IsOpen Ω) (hΩ_conn : IsConnected Ω)
+    (hE_sub : E ⊆ closure Ω) (hE : IsPiecewiseSmoothContinuum E)
+    (haccess : (E ∩ Ω).Nonempty ∨ Complex.HasOneSidedC1Collar Ω E)
+    {z : ℂ} (hz : z ∈ Ω \ closure E) :
+    ∃ α ∈ Set.Ioo (0 : ℝ) 1, ∀ (f : ℂ → ℂ), AnalyticOnNhd ℂ f (Ω ∪ E) →
+      (∀ w ∈ Ω, ‖f w‖ ≤ 1) → ∀ (ε : ℝ), 0 < ε → (∀ w ∈ E, ‖f w‖ ≤ ε) → ‖f z‖ ≤ ε ^ α := by
+  by_cases hInt : (interior E).Nonempty
+  · obtain ⟨α, hα, hbound⟩ :=
+      Complex.exists_exponent_of_nonempty_interior hΩ hΩ_conn hE_sub hInt hz.1
+    exact ⟨α, hα, fun f hf ↦ hbound f (hf.differentiableOn.mono Set.subset_union_left)⟩
+  · have hInt_empty : interior E = ∅ := Set.not_nonempty_iff_eq_empty.mp hInt
+    rcases haccess with hEΩ | hcollar
+    · obtain ⟨k, a, b, γ, hγ_spec, hγ_eq⟩ := hE.2.2.2.2
+      obtain ⟨i, t₀, ht₀, hγΩ, hγE⟩ := exists_c1_arc_in_open_of_frontier_inter hΩ hE.1.isClosed
+        hInt_empty hEΩ hγ_spec hγ_eq
+      obtain ⟨_, _, hγ_diff, hγ_deriv⟩ := hγ_spec i
+      obtain ⟨α, hα, hbound⟩ := Complex.exists_exponent_of_c1_arc_subset_open hΩ hΩ_conn ht₀
+        hγ_diff (hγ_deriv t₀ ht₀) hγE hγΩ hz.1
+      exact ⟨α, hα, fun f hf ↦ hbound f (hf.differentiableOn.mono Set.subset_union_left)⟩
+    · obtain ⟨α, hα, hbound⟩ :=
+        Complex.exists_exponent_of_hasOneSidedC1Collar hΩ hΩ_conn hcollar hz.1
+      exact ⟨α, hα, fun f hf ↦
+        hbound f (hf.differentiableOn.mono Set.subset_union_left) hf.continuousOn⟩
+
+/-- **Conditional Hölder stability for an interior piecewise-smooth continuum (`E ⊆ Ω`)**:
+when `E ⊆ Ω` is a piecewise-smooth continuum (`IsPiecewiseSmoothContinuum E`), conditional Hölder
+stability holds for every `f` differentiable on `Ω` without any boundary collar hypothesis. -/
+theorem theorem_9_2_of_subset {Ω E : Set ℂ} (hΩ : IsOpen Ω) (hΩ_conn : IsConnected Ω)
+    (hE_sub : E ⊆ Ω) (hE : IsPiecewiseSmoothContinuum E) {z : ℂ} (hz : z ∈ Ω \ closure E) :
+    ∃ α ∈ Set.Ioo (0 : ℝ) 1, ∀ (f : ℂ → ℂ), DifferentiableOn ℂ f Ω →
+      (∀ w ∈ Ω, ‖f w‖ ≤ 1) → ∀ (ε : ℝ), 0 < ε → (∀ w ∈ E, ‖f w‖ ≤ ε) → ‖f z‖ ≤ ε ^ α := by
+  by_cases hInt : (interior E).Nonempty
+  · exact Complex.exists_exponent_of_nonempty_interior hΩ hΩ_conn
+      (hE_sub.trans subset_closure) hInt hz.1
+  · have hInt_empty : interior E = ∅ := Set.not_nonempty_iff_eq_empty.mp hInt
+    obtain ⟨w, hwE⟩ := hE.2.1
+    obtain ⟨k, a, b, γ, hγ_spec, hγ_eq⟩ := hE.2.2.2.2
+    obtain ⟨i, t₀, ht₀, hγΩ, hγE⟩ := exists_c1_arc_in_open_of_frontier_inter hΩ hE.1.isClosed
+      hInt_empty ⟨w, hwE, hE_sub hwE⟩ hγ_spec hγ_eq
+    obtain ⟨_, _, hγ_diff, hγ_deriv⟩ := hγ_spec i
+    exact Complex.exists_exponent_of_c1_arc_subset_open hΩ hΩ_conn ht₀
+      hγ_diff (hγ_deriv t₀ ht₀) hγE hγΩ hz.1
+
+/-- **Joint non-vacuity witness for Theorem 10.2 (`theorem_9_2` / `theorem_9_2_of_subset`)**:
+on `Ω = Metric.ball 0 2`, `E = Complex.ofReal '' Set.Icc (-1 : ℝ) 1`, and `z = Complex.I`, all
+hypotheses of `theorem_9_2` and `theorem_9_2_of_subset` hold jointly. -/
+theorem analcont_thm2_witness :
+    let Ω : Set ℂ := Metric.ball 0 2
+    let E : Set ℂ := Complex.ofReal '' Set.Icc (-1 : ℝ) 1
+    let z : ℂ := Complex.I
+    IsOpen Ω ∧ IsConnected Ω ∧ E ⊆ Ω ∧ E ⊆ closure Ω ∧ IsPiecewiseSmoothContinuum E ∧
+      z ∈ Ω \ closure E := by
+  intro Ω E z
+  have hE_compact : IsCompact E := isCompact_Icc.image Complex.continuous_ofReal
+  have hE_conn : IsConnected E :=
+    (isConnected_Icc (by norm_num : (-1 : ℝ) ≤ 1)).image _ Complex.continuous_ofReal.continuousOn
+  have hE_nontriv : E.Nontrivial :=
+    ⟨(-1 : ℂ), ⟨-1, ⟨by norm_num, by norm_num⟩, by simp⟩,
+      (1 : ℂ), ⟨1, ⟨by norm_num, by norm_num⟩, by simp⟩, by norm_num⟩
+  have hE_int_empty : interior E = ∅ := by
+    rw [Set.eq_empty_iff_forall_notMem]
+    intro w hw
+    obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp isOpen_interior w hw
+    have hmem : w + Complex.I * ((r / 2 : ℝ) : ℂ) ∈ E := interior_subset <| hball <| by
+      rw [Metric.mem_ball, dist_eq_norm, add_sub_cancel_left, norm_mul, Complex.norm_I, one_mul,
+        Complex.norm_real, Real.norm_of_nonneg (half_pos hr).le]
+      exact half_lt_self hr
+    have hwE : w ∈ E := interior_subset hw
+    obtain ⟨t₁, _, ht₁⟩ := hwE
+    obtain ⟨t₂, _, ht₂⟩ := hmem
+    have him1 : w.im = 0 := by rw [← ht₁]; simp
+    have him2 : (w + Complex.I * ((r / 2 : ℝ) : ℂ)).im = 0 := by rw [← ht₂]; simp
+    simp only [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im,
+      Complex.ofReal_re, Complex.ofReal_im] at him2
+    linarith
+  have hfrontier : frontier E = E := by
+    rw [frontier, hE_compact.isClosed.closure_eq, hE_int_empty, Set.sdiff_empty]
+  have hE_sub_Ω : E ⊆ Ω := by
+    rintro _ ⟨t, ht, rfl⟩
+    rw [Metric.mem_ball, dist_zero_right, Complex.norm_real, Real.norm_eq_abs]
+    linarith [(abs_le.mpr ht)]
+  have hE_ps : IsPiecewiseSmoothContinuum E := by
+    refine ⟨hE_compact, hE_conn.nonempty, hE_nontriv, hE_conn, 1, fun _ ↦ -1, fun _ ↦ 1,
+      fun _ t ↦ (t : ℂ), fun _ ↦ ⟨by norm_num, Complex.continuous_ofReal.continuousOn, ?_, ?_⟩,
+      ?_⟩
+    · exact Complex.ofRealCLM.contDiff.contDiffOn
+    · intro t _
+      have hd : HasDerivAt (fun x : ℝ ↦ (x : ℂ)) 1 t := Complex.ofRealCLM.hasDerivAt
+      rw [hd.deriv]
+      exact one_ne_zero
+    · rw [hfrontier, Set.iUnion_const]
+  have hz : z ∈ Ω \ closure E := by
+    refine ⟨by simp [Ω, z], ?_⟩
+    rw [hE_compact.isClosed.closure_eq]
+    rintro ⟨t, _, heq⟩
+    have := congrArg Complex.im heq
+    simp [z] at this
+  exact ⟨Metric.isOpen_ball,
+    (convex_ball (0 : ℂ) 2).isConnected (Metric.nonempty_ball.mpr (by norm_num)),
+    hE_sub_Ω, hE_sub_Ω.trans subset_closure, hE_ps, hz⟩
 
 /-- **Explicit Hadamard three-circles annulus falloff**: for `0 < r₁ < r₂` and `r₁ < ‖z‖ < r₂`,
 the exponent `α(z) = 1 - Real.log (‖z‖ / r₁) / Real.log (r₂ / r₁)` lies in `(0, 1)`, and every

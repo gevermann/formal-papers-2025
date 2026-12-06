@@ -66,6 +66,7 @@ namespace Papers.arxiv_2510_08934
 
 /-- Carryless binary pairing `π_CL(a, b)`, placing the binary digits of `a` at even positions
 `2 * i` and the binary digits of `b` at odd positions `2 * i + 1`. -/
+@[nolint defsWithUnderscore]
 def carrylessPair (a b : ℕ) : ℕ :=
   (∑ i ∈ Finset.range a, if a.testBit i then 2 ^ (2 * i) else 0) +
     (∑ i ∈ Finset.range b, if b.testBit i then 2 ^ (2 * i + 1) else 0)
@@ -78,6 +79,7 @@ theorem carrylessPair_def (a b : ℕ) :
   rfl
 
 /-- Projection `even(c)` extracting the even binary positions of `c`. -/
+@[nolint defsWithUnderscore]
 def evenBits (c : ℕ) : ℕ :=
   ∑ i ∈ Finset.range c, if c.testBit (2 * i) then 2 ^ i else 0
 
@@ -87,6 +89,7 @@ theorem evenBits_def (c : ℕ) :
   rfl
 
 /-- Projection `odd(c)` extracting the odd binary positions of `c`. -/
+@[nolint defsWithUnderscore]
 def oddBits (c : ℕ) : ℕ :=
   ∑ i ∈ Finset.range c, if c.testBit (2 * i + 1) then 2 ^ i else 0
 
@@ -296,6 +299,7 @@ theorem carrylessPair_inj {a₁ b₁ a₂ b₂ : ℕ} :
     fun ⟨h1, h2⟩ ↦ by rw [h1, h2]⟩
 
 /-- Explicit bijection `ℕ × ℕ ≃ ℕ` induced by carryless pairing and even/odd projections. -/
+@[nolint defsWithUnderscore]
 def carrylessEquiv : ℕ × ℕ ≃ ℕ where
   toFun p := carrylessPair p.1 p.2
   invFun c := (evenBits c, oddBits c)
@@ -381,6 +385,7 @@ theorem subcodes_lt_of_evenBits_eq_one {c : ℕ} (hc : evenBits c = 1) :
 /-! ### Pair Predicate and Primitive Recursiveness -/
 
 /-- The syntactic pair predicate `Pair(c, a, b) ↔ even(c) = a ∧ odd(c) = b`. -/
+@[nolint defsWithUnderscore]
 def CarrylessPairPred (c a b : ℕ) : Prop :=
   evenBits c = a ∧ oddBits c = b
 

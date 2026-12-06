@@ -60,19 +60,19 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - `Sharp-Gagliardo-Nirenberg-2025-10-30.tex` (`arXiv:2511.00393v1`), Section 1 and Section 3:
   - First sharp logarithmic Sobolev inequality and cuboid rigidity
-    (`\label{cor-log-Sobolev-1}`, lines 163–169, 177–178, and 370):
+    (Corollary 1.2 / Eq. (1.4), lines 163–169, 177–178, and 370):
     `Papers.arxiv_2511_00393.mul_integral_rpow_log_le_log_latticePartial`,
     `Papers.arxiv_2511_00393.mul_integral_rpow_log_eq_log_latticePartial_iff`,
     `Papers.arxiv_2511_00393.zero_le_neg_log_two_add_mean_log_latticePartial`.
   - Second sharp logarithmic Sobolev inequality, cube rigidity, and $L^1$ specialization
-    (`\label{cor-log-Sobolev-2}`, lines 170–178 and 370):
+    (Corollary 1.3 / Eq. (1.5), lines 170–178 and 370):
     `Papers.arxiv_2511_00393.mul_integral_rpow_log_le_log_oneFormLpNorm_graphDiff`,
     `Papers.arxiv_2511_00393.mul_integral_rpow_log_eq_log_oneFormLpNorm_graphDiff_iff`,
     `Papers.arxiv_2511_00393.inv_mul_integral_mul_log_le_log_oneFormLpNorm_graphDiff`,
     `Papers.arxiv_2511_00393.inv_mul_integral_mul_log_eq_log_oneFormLpNorm_graphDiff_iff`,
     `Papers.arxiv_2511_00393.zero_le_log_inv_two_mul_oneFormLpNorm_graphDiff`.
-  - Logarithmic-type discrete Brascamp–Lieb inequality and rigidity (`\label{cor-log-BL}`, lines
-    190–198 and 319–330):
+  - Logarithmic-type discrete Brascamp–Lieb inequality and rigidity (Corollary 1.4 / Eq. (1.7),
+    lines 190–198 and 319–330):
     `Papers.arxiv_2511_00393.mul_integral_rpow_log_le_mean_log_coordMax`,
     `Papers.arxiv_2511_00393.mul_integral_rpow_log_eq_mean_log_coordMax_iff`,
     `Papers.arxiv_2511_00393.zero_le_mean_log_coordMax`,
@@ -81,9 +81,9 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Formalization Notes
 
 - In Section 1 and Section 3 (`Sharp-Gagliardo-Nirenberg-2025-10-30.tex`, `arXiv:2511.00393v1`),
-  `\label{cor-log-BL}` and `\label{eq-log-BL}` (lines 190–197 and 319–330) write
+  Corollary 1.4 and Eq. (1.7) (lines 190–197 and 319–330) write
   $\sum_{i=1}^n \log \|f_i\|_1$ on the right-hand side instead of
-  $\frac{1}{n} \sum_{i=1}^n \log \|f_i\|_1$. Taking logarithms of `\eqref{eq-BL}` yields the
+  $\frac{1}{n} \sum_{i=1}^n \log \|f_i\|_1$. Taking logarithms of Eq. (1.6) yields the
   factor $1 / n$; without it, any normalized product-set indicator with
   $\sum_{i=1}^n \log \|f_i\|_1 < 0$ violates the unscaled bound, as witnessed by
   `Papers.arxiv_2511_00393.exists_counterexample_unscaled_log_brascamp_lieb`. The sharp scaled
@@ -91,12 +91,12 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `Papers.arxiv_2511_00393.mul_integral_rpow_log_le_mean_log_coordMax` and
   `Papers.arxiv_2511_00393.mul_integral_rpow_log_eq_mean_log_coordMax_iff`.
 - Two minor exponent slips appear in the prose: line 177 writes $p = \frac{n-1}{n}$ when
-  specializing `\eqref{eq-log-Sobolev-1}` and `\eqref{eq-log-Sobolev-2}` to recover the
+  specializing Eq. (1.4) and Eq. (1.5) to recover the
   Gagliardo–Nirenberg and Sobolev inequalities, whereas the prefactor $\frac{1}{n} + \frac{1}{p}
   - 1$ vanishes at the dual exponent $p = \frac{n}{n-1}$ (as correctly stated in line 198, and
   formalized in `Papers.arxiv_2511_00393.zero_le_neg_log_two_add_mean_log_latticePartial` and
   `Papers.arxiv_2511_00393.zero_le_log_inv_two_mul_oneFormLpNorm_graphDiff`); and line 323
-  prints $\log \|f\|_{\frac{n-1}{n}}$ on the left-hand side of `\eqref{eq-Jensen}` in place of
+  prints $\log \|f\|_{\frac{n-1}{n}}$ on the left-hand side of Eq. (3.13) in place of
   $\log \|f\|_{\frac{n}{n-1}}$ (matching $\frac{n-1}{n} \log \int f^{\frac{n}{n-1}}$ on the
   right-hand side).
 -/

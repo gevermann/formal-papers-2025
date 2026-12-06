@@ -36,8 +36,8 @@ Sumcheck* (`arXiv:2505.00554`, `main.tex:526-646`):
 - Confirmation of the flaw in the original DGM check Eq. (3) (`dgm_original_flaw_witness`,
   `eq:dgmFlaw`, `main.tex:589-595`).
 - Degree-check polynomial `reversePoly` / `degCheckPoly` (`degree_lt_of_degCheckPoly_eq_zero`,
-  `main.tex:643`), shift-quotient identity Eq. (6) (`dgm_shift_quotient_identity`, `eq:q_j`,
-  `main.tex:635-637`), and degree-corrected identity Eq. (5) (`dgm_degree_corrected_identity`,
+  `main.tex:643`), shift-quotient identity Eq. (7) (`dgm_shift_quotient_identity`, `eq:q_j`,
+  `main.tex:635-637`), and degree-corrected identity Eq. (6) (`dgm_degree_corrected_identity`,
   `eq:dgmFix`, `main.tex:624`).
 -/
 

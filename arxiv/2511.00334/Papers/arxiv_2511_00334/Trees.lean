@@ -120,6 +120,7 @@ theorem indepNum_pathGraph_two : (SimpleGraph.pathGraph 2).indepNum = 1 := by
 /-! ### Attaching $m$ rooted copies of a graph to a new root -/
 
 /-- Attach `m` disjoint copies of `G` at designated vertex `r` to a fresh root `none`. -/
+@[nolint defsWithUnderscore]
 def joinCopies {V : Type*} (m : ℕ) (G : SimpleGraph V) (r : V) :
     SimpleGraph (Option (Fin m × V)) where
   Adj u v :=
@@ -166,7 +167,8 @@ private def joinCopiesSomeHom {V : Type*} (m : ℕ) (G : SimpleGraph V) (r : V) 
   map_rel' h := ⟨rfl, h⟩
 
 /-- Deleting the root `none` from `joinCopies m G r` yields `m` disjoint copies of `G`. -/
-def deleteVertex_joinCopies_iso {V : Type*} (m : ℕ) (G : SimpleGraph V) (r : V) :
+@[nolint defsWithUnderscore]
+def deleteVertexJoinCopiesIso {V : Type*} (m : ℕ) (G : SimpleGraph V) (r : V) :
     (joinCopies m G r).deleteVertex none ≃g (⊥ : SimpleGraph (Fin m)) □ G where
   toFun | ⟨some p, _⟩ => p | ⟨none, h⟩ => False.elim (h rfl)
   invFun p := ⟨some p, Option.some_ne_none p⟩
@@ -183,7 +185,8 @@ def deleteVertex_joinCopies_iso {V : Type*} (m : ℕ) (G : SimpleGraph V) (r : V
 
 /-- Deleting the closed neighborhood of `none` from `joinCopies m G r` yields `m` disjoint
 copies of `G.deleteVertex r`. -/
-def deleteClosedNeighborhood_joinCopies_iso {V : Type*} (m : ℕ) (G : SimpleGraph V) (r : V) :
+@[nolint defsWithUnderscore]
+def deleteClosedNeighborhoodJoinCopiesIso {V : Type*} (m : ℕ) (G : SimpleGraph V) (r : V) :
     (joinCopies m G r).deleteClosedNeighborhood none ≃g
       (⊥ : SimpleGraph (Fin m)) □ G.deleteVertex r where
   toFun
@@ -217,8 +220,8 @@ theorem independencePolynomial_joinCopies {V : Type*} [Fintype V]
   classical
   rw [PaperLib.SimpleGraph.independencePolynomial_eq_deleteVertex_add_X_mul_deleteClosedNeighborhood
     _ none,
-    (deleteVertex_joinCopies_iso m G r).independencePolynomial_eq,
-    (deleteClosedNeighborhood_joinCopies_iso m G r).independencePolynomial_eq,
+    (deleteVertexJoinCopiesIso m G r).independencePolynomial_eq,
+    (deleteClosedNeighborhoodJoinCopiesIso m G r).independencePolynomial_eq,
     PaperLib.SimpleGraph.independencePolynomial_bot_boxProd,
     PaperLib.SimpleGraph.independencePolynomial_bot_boxProd]
 
@@ -327,6 +330,7 @@ private lemma isTree_appendVertex {V : Type*} (G : SimpleGraph V) (v : V) (hG : 
 /-! ### The tree families $S_{2,t}$, $T_{m,t}$, and $TG_{m,t}$ -/
 
 /-- The starlike tree $S_{2,t}$ obtained by attaching $t$ copies of $P_2$ to a root `none`. -/
+@[nolint defsWithUnderscore]
 def starlikeTree (t : ℕ) : SimpleGraph (Option (Fin t × Fin 2)) :=
   joinCopies t (SimpleGraph.pathGraph 2) 0
 
@@ -350,6 +354,7 @@ theorem isTree_starlikeTree (t : ℕ) : (starlikeTree t).IsTree :=
   isTree_joinCopies t (SimpleGraph.pathGraph 2) 0 isTree_pathGraph_two
 
 /-- The tree $T_{m,t}$ with a root `none` attached to $m$ copies of $S_{2,t}$ at their roots. -/
+@[nolint defsWithUnderscore]
 def tTree (m t : ℕ) : SimpleGraph (Option (Fin m × Option (Fin t × Fin 2))) :=
   joinCopies m (starlikeTree t) none
 
@@ -375,6 +380,7 @@ theorem isTree_tTree (m t : ℕ) : (tTree m t).IsTree :=
 
 /-- The tree $TG_{m,t}$ obtained by joining the roots of $m$ disjoint copies of $T_{3,t}$ to a
 new root `none`, together with one additional leaf child `some (Sum.inl ())` of `none`. -/
+@[nolint defsWithUnderscore]
 def tgTree (m t : ℕ) :
     SimpleGraph (Option (Unit ⊕ (Fin m × Option (Fin 3 × Option (Fin t × Fin 2))))) where
   Adj u v :=
@@ -517,7 +523,7 @@ theorem independencePolynomial_tTree (m t : ℕ) :
       (starlikeTree t).independencePolynomial ^ m +
         Polynomial.X * (SimpleGraph.pathGraph 2).independencePolynomial ^ (m * t) := by
   rw [tTree_def, independencePolynomial_joinCopies, starlikeTree_def,
-    (deleteVertex_joinCopies_iso t (SimpleGraph.pathGraph 2) 0).independencePolynomial_eq,
+    (deleteVertexJoinCopiesIso t (SimpleGraph.pathGraph 2) 0).independencePolynomial_eq,
     PaperLib.SimpleGraph.independencePolynomial_bot_boxProd, ← pow_mul, mul_comm t m]
 
 /-- Explicit independence polynomial recurrence for $T_{m,t}$:
@@ -708,6 +714,7 @@ private lemma reverse_one_add_two_X :
 
 /-- The coefficient $c_k(m,t)$ of $x^k$ in the reflected independence polynomial
 $R I(TG_{m,t})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def reflectedCoeff (m t k : ℕ) : ℤ :=
   (tgTree m t).independencePolynomial.reverse.coeff k
 

@@ -34,9 +34,10 @@ This module formalizes Section 3 and Lemma `lem:eval` (Section 4.2) of Ong and K
 * Lemma `lem:eval` (`main.tex:644-647`): `evalUniv : 𝒮(ℕ^(Σ*)) → ℝ` is a `(Σ*, ℝ)`-algebra
   morphism.
 * Lemma `lem:prodf` (`main.tex:324-327`): `(g‡ ∘ f)‡ = g‡ ∘ f‡` for the free `(Σ*, ℝ)`-algebra.
-* Partial evaluation `B • h` (`main.tex:361-369`) and Lemma `lem:cdprops` (`main.tex:376-390`),
-  including the repaired part (ii) and a compiling counterexample `lem_cdprops_ii_counterexample`
-  showing why `g` must commute with `x • -` on `Σ* · ε`.
+* Partial evaluation `B • h`: both `partialEval` / `partialEvalFS` (`main.tex:361-369`) and the
+  `V`-fixing endomorphism operator `partialEvalEndo` on `V[Σ*·S] →ₐ[V] V[Σ*·S]`, with Lemma
+  `lem:cdprops` proved unconditionally for `partialEvalEndo` (`lem_cdprops_endo_*`) and proved
+  for `FS →ₐ[ℝ] V` (`lem_cdprops_*`) together with `lem_cdprops_ii_counterexample`.
 -/
 
 public section
@@ -861,8 +862,7 @@ private lemma unique_prefix_of_incomparable {Γ : Type*} {B : Set (FreeMonoid Γ
   · exact (hB x₂ hx₂ x₁ hx₁ h).symm
 
 /-- Value of `partialEvalW B h` on `w • ε`. -/
-@[simp]
-theorem partialEvalW_X_inl {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+@[simp] theorem partialEvalW_X_inl {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
     [MRAlgebra (FreeMonoid Γ) ℝ V] (B : Set (FreeMonoid Γ))
     (h : FreeSRAlgebra Γ S →ₐ[ℝ] MvPolynomial (FreeMonoid Γ × S) V) (w : FreeMonoid Γ) :
     partialEvalW B h (MvPolynomial.X (Sum.inl w)) = h (MvPolynomial.X (Sum.inl w)) := by
@@ -870,8 +870,7 @@ theorem partialEvalW_X_inl {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
 
 /-- Value of `partialEvalW B h` on `(x * z) • s` when `x ∈ B` and `B` is prefix-incomparable. -/
 theorem partialEvalW_X_inr_of_mem {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
-    [MRAlgebra (FreeMonoid Γ) ℝ V] {B : Set (FreeMonoid Γ)}
-    (hB : PairwisePrefixIncomparable B)
+    [MRAlgebra (FreeMonoid Γ) ℝ V] {B : Set (FreeMonoid Γ)} (hB : PairwisePrefixIncomparable B)
     (h : FreeSRAlgebra Γ S →ₐ[ℝ] MvPolynomial (FreeMonoid Γ × S) V)
     {x : FreeMonoid Γ} (hx : x ∈ B) (z : FreeMonoid Γ) (s : S) :
     partialEvalW B h (MvPolynomial.X (Sum.inr (x * z, s))) =
@@ -879,14 +878,10 @@ theorem partialEvalW_X_inr_of_mem {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
   classical
   have hex : ∃ u ∈ B, IsWordPrefix u (x * z) := ⟨x, hx, isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩⟩
   simp only [partialEvalW, MvPolynomial.aeval_X, hex, ↓reduceDIte]
-  have hcho : Classical.choose hex = x :=
-    unique_prefix_of_incomparable hB (Classical.choose_spec hex).1 (Classical.choose_spec hex).2
-      hx (isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩)
-  rw [hcho]
-  have hdrop : FreeMonoid.ofList ((x * z).toList.drop x.toList.length) = z := by
-    apply FreeMonoid.toListEquiv.injective
-    simp [FreeMonoid.toList_mul]
-  rw [hdrop]
+  rw [unique_prefix_of_incomparable hB (Classical.choose_spec hex).1 (Classical.choose_spec hex).2
+    hx (isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩),
+    show FreeMonoid.ofList ((x * z).toList.drop x.toList.length) = z from
+      FreeMonoid.toListEquiv.injective (by simp [FreeMonoid.toList_mul])]
 
 /-- Value of `partialEvalW B h` on `w • s` when `w` has no prefix in `B`. -/
 theorem partialEvalW_X_inr_of_not_prefix {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
@@ -895,13 +890,10 @@ theorem partialEvalW_X_inr_of_not_prefix {Γ S V : Type*} [CommRing V] [Algebra 
     {w : FreeMonoid Γ} (hw : ∀ x ∈ B, ¬ IsWordPrefix x w) (s : S) :
     partialEvalW B h (MvPolynomial.X (Sum.inr (w, s))) = MvPolynomial.X (w, s) := by
   classical
-  have hno : ¬ ∃ x ∈ B, IsWordPrefix x w := by
-    rintro ⟨x, hx, hxw⟩; exact hw x hx hxw
-  simp [partialEvalW, hno]
+  simp [partialEvalW, show ¬ ∃ x ∈ B, IsWordPrefix x w from fun ⟨x, hx, hp⟩ ↦ hw x hx hp]
 
 /-- Value of `partialEval B h` on `w • ε`. -/
-@[simp]
-theorem partialEval_X_inl {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+@[simp] theorem partialEval_X_inl {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
     [MRAlgebra (FreeMonoid Γ) ℝ V] (B : Set (FreeMonoid Γ))
     (h : FreeSRAlgebra Γ S →ₐ[ℝ] V) (w : FreeMonoid Γ) :
     partialEval B h (MvPolynomial.X (Sum.inl w)) =
@@ -915,22 +907,18 @@ theorem partialEval_X_inr_of_mem {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
     {x : FreeMonoid Γ} (hx : x ∈ B) (z : FreeMonoid Γ) (s : S) :
     partialEval B h (MvPolynomial.X (Sum.inr (x * z, s))) =
       MvPolynomial.C (MRAlgebra.act (R := ℝ) x (h (MvPolynomial.X (Sum.inr (z, s))))) := by
-  unfold partialEval
-  rw [partialEvalW_X_inr_of_mem hB _ hx z s]
-  change mvPolyActHom x (MvPolynomial.C (h (MvPolynomial.X (Sum.inr (z, s))))) = _
-  rw [mvPolyActHom_C]
+  unfold partialEval; rw [partialEvalW_X_inr_of_mem hB _ hx z s]
+  exact mvPolyActHom_C x (h (MvPolynomial.X (Sum.inr (z, s))))
 
 /-- Value of `partialEval B h` on `w • s` when `w` has no prefix in `B`. -/
 theorem partialEval_X_inr_of_not_prefix {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
-    [MRAlgebra (FreeMonoid Γ) ℝ V] {B : Set (FreeMonoid Γ)}
-    (h : FreeSRAlgebra Γ S →ₐ[ℝ] V)
+    [MRAlgebra (FreeMonoid Γ) ℝ V] {B : Set (FreeMonoid Γ)} (h : FreeSRAlgebra Γ S →ₐ[ℝ] V)
     {w : FreeMonoid Γ} (hw : ∀ x ∈ B, ¬ IsWordPrefix x w) (s : S) :
     partialEval B h (MvPolynomial.X (Sum.inr (w, s))) = MvPolynomial.X (w, s) :=
   partialEvalW_X_inr_of_not_prefix _ hw s
 
 /-- Value of `partialEvalFS B h` on `w • ε`. -/
-@[simp]
-theorem partialEvalFS_X_inl {Γ S : Type*} (B : Set (FreeMonoid Γ))
+@[simp] theorem partialEvalFS_X_inl {Γ S : Type*} (B : Set (FreeMonoid Γ))
     (h : FreeSRAlgebra Γ S →ₐ[ℝ] FreeSRAlgebra Γ S) (w : FreeMonoid Γ) :
     partialEvalFS B h (MvPolynomial.X (Sum.inl w)) = h (MvPolynomial.X (Sum.inl w)) := by
   simp [partialEvalFS]
@@ -944,14 +932,10 @@ theorem partialEvalFS_X_inr_of_mem {Γ S : Type*} {B : Set (FreeMonoid Γ)}
   classical
   have hex : ∃ u ∈ B, IsWordPrefix u (x * z) := ⟨x, hx, isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩⟩
   simp only [partialEvalFS, MvPolynomial.aeval_X, hex, ↓reduceDIte]
-  have hcho : Classical.choose hex = x :=
-    unique_prefix_of_incomparable hB (Classical.choose_spec hex).1 (Classical.choose_spec hex).2
-      hx (isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩)
-  rw [hcho]
-  have hdrop : FreeMonoid.ofList ((x * z).toList.drop x.toList.length) = z := by
-    apply FreeMonoid.toListEquiv.injective
-    simp [FreeMonoid.toList_mul]
-  rw [hdrop]
+  rw [unique_prefix_of_incomparable hB (Classical.choose_spec hex).1 (Classical.choose_spec hex).2
+    hx (isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩),
+    show FreeMonoid.ofList ((x * z).toList.drop x.toList.length) = z from
+      FreeMonoid.toListEquiv.injective (by simp [FreeMonoid.toList_mul])]
 
 /-- Value of `partialEvalFS B h` on `w • s` when `w` has no prefix in `B`. -/
 theorem partialEvalFS_X_inr_of_not_prefix {Γ S : Type*} {B : Set (FreeMonoid Γ)}
@@ -959,9 +943,7 @@ theorem partialEvalFS_X_inr_of_not_prefix {Γ S : Type*} {B : Set (FreeMonoid Γ
     {w : FreeMonoid Γ} (hw : ∀ x ∈ B, ¬ IsWordPrefix x w) (s : S) :
     partialEvalFS B h (MvPolynomial.X (Sum.inr (w, s))) = MvPolynomial.X (Sum.inr (w, s)) := by
   classical
-  have hno : ¬ ∃ x ∈ B, IsWordPrefix x w := by
-    rintro ⟨x, hx, hxw⟩; exact hw x hx hxw
-  simp [partialEvalFS, hno]
+  simp [partialEvalFS, show ¬ ∃ x ∈ B, IsWordPrefix x w from fun ⟨x, hx, hp⟩ ↦ hw x hx hp]
 
 /-- **Lemma `lem:cdprops` (i) (`main.tex:382`)**:
 If `A` and `B` are pairwise prefix-incomparable sets of strings, then so is `AB`, and
@@ -974,51 +956,41 @@ theorem lem_cdprops_i {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
     PairwisePrefixIncomparable { w | ∃ u ∈ A, ∃ v ∈ B, w = u * v } ∧
       partialEval { w | ∃ u ∈ A, ∃ v ∈ B, w = u * v } h = partialEvalW A (partialEval B h) := by
   have hAB : PairwisePrefixIncomparable { w | ∃ u ∈ A, ∃ v ∈ B, w = u * v } := hA.mul hB
-  refine ⟨hAB, ?_⟩
-  apply MvPolynomial.algHom_ext
+  refine ⟨hAB, MvPolynomial.algHom_ext ?_⟩
   rintro (w | ⟨w, s⟩)
   · simp
   · by_cases hu : ∃ u ∈ A, IsWordPrefix u w
-    · rcases hu with ⟨u, huA, hpref⟩
-      obtain ⟨w', rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref
+    · rcases hu with ⟨u, huA, hpref⟩; obtain ⟨w', rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref
       rw [partialEvalW_X_inr_of_mem hA _ huA w' s]
       by_cases hv : ∃ v ∈ B, IsWordPrefix v w'
-      · rcases hv with ⟨v, hvB, hpref'⟩
-        obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref'
-        rw [partialEval_X_inr_of_mem hB h hvB z s]
-        have huv : u * v ∈ { w | ∃ u ∈ A, ∃ v ∈ B, w = u * v } := ⟨u, huA, v, hvB, rfl⟩
-        rw [← mul_assoc, partialEval_X_inr_of_mem hAB h huv z s]
+      · rcases hv with ⟨v, hvB, hpref'⟩; obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref'
+        rw [partialEval_X_inr_of_mem hB h hvB z s, ← mul_assoc,
+          partialEval_X_inr_of_mem hAB h ⟨u, huA, v, hvB, rfl⟩ z s]
         change MvPolynomial.C (MRAlgebra.act (R := ℝ) (u * v) _) =
           mvPolyActHom u (MvPolynomial.C (MRAlgebra.act (R := ℝ) v _))
-        rw [mvPolyActHom_C, map_mul]
-        rfl
+        rw [mvPolyActHom_C, map_mul]; rfl
       · have hnotB : ∀ v ∈ B, ¬ IsWordPrefix v w' := fun v hvB hp ↦ hv ⟨v, hvB, hp⟩
-        rw [partialEval_X_inr_of_not_prefix h hnotB s]
         have hnotAB : ∀ x ∈ { w | ∃ u ∈ A, ∃ v ∈ B, w = u * v }, ¬ IsWordPrefix x (u * w') := by
           rintro _ ⟨u', hu'A, v', hv'B, rfl⟩ hp
-          have hu'p : IsWordPrefix u' (u * w') :=
-            isWordPrefix_trans (isWordPrefix_iff_exists_mul.mpr ⟨v', rfl⟩) hp
-          have heq : u' = u := unique_prefix_of_incomparable hA hu'A hu'p huA
+          obtain rfl : u' = u := unique_prefix_of_incomparable hA hu'A
+            (isWordPrefix_trans (isWordPrefix_iff_exists_mul.mpr ⟨v', rfl⟩) hp) huA
             (isWordPrefix_iff_exists_mul.mpr ⟨w', rfl⟩)
-          subst heq
           exact hnotB v' hv'B ((isWordPrefix_mul_left_iff u' v' w').mp hp)
-        rw [partialEval_X_inr_of_not_prefix h hnotAB s]
-        change MvPolynomial.X (u * w', s) = mvPolyActHom u (MvPolynomial.X (w', s))
-        rw [mvPolyActHom_X]
+        rw [partialEval_X_inr_of_not_prefix h hnotB s,
+          partialEval_X_inr_of_not_prefix h hnotAB s]
+        exact (mvPolyActHom_X u w' s).symm
     · have hnotA : ∀ u ∈ A, ¬ IsWordPrefix u w := fun u huA hp ↦ hu ⟨u, huA, hp⟩
       have hnotAB : ∀ x ∈ { w | ∃ u ∈ A, ∃ v ∈ B, w = u * v }, ¬ IsWordPrefix x w := by
         rintro _ ⟨u, huA, v, _, rfl⟩ hp
         exact hnotA u huA (isWordPrefix_trans (isWordPrefix_iff_exists_mul.mpr ⟨v, rfl⟩) hp)
-      rw [partialEval_X_inr_of_not_prefix h hnotAB s,
-        partialEvalW_X_inr_of_not_prefix _ hnotA s]
+      rw [partialEval_X_inr_of_not_prefix h hnotAB s, partialEvalW_X_inr_of_not_prefix _ hnotA s]
 
 /-- Internal version of Lemma `lem:cdprops` (i) for endomorphisms of `FS` fixing `Σ* · ε`
 (or arbitrary `h : FS →ₐ[ℝ] FS` on singletons): `(x * y) • h = x • (y • h)`. -/
 theorem partialEvalFS_mul_singleton {Γ S : Type*} (x y : FreeMonoid Γ)
     (h : FreeSRAlgebra Γ S →ₐ[ℝ] FreeSRAlgebra Γ S) :
     partialEvalFS {x * y} h = partialEvalFS {x} (partialEvalFS {y} h) := by
-  apply MvPolynomial.algHom_ext
-  rintro (w | ⟨w, s⟩)
+  apply MvPolynomial.algHom_ext; rintro (w | ⟨w, s⟩)
   · simp
   · by_cases hx : IsWordPrefix x w
     · obtain ⟨w', rfl⟩ := isWordPrefix_iff_exists_mul.mp hx
@@ -1028,24 +1000,20 @@ theorem partialEvalFS_mul_singleton {Γ S : Type*} (x y : FreeMonoid Γ)
         rw [partialEvalFS_X_inr_of_mem (pairwisePrefixIncomparable_singleton y) h rfl z s,
           ← mul_assoc,
           partialEvalFS_X_inr_of_mem (pairwisePrefixIncomparable_singleton (x * y)) h rfl z s,
-          map_mul]
-        rfl
-      · have hnoty : ∀ v ∈ ({y} : Set (FreeMonoid Γ)), ¬ IsWordPrefix v w' := by
-          intro v hv; rw [Set.mem_singleton_iff.mp hv]; exact hy
-        have hnotxy : ∀ v ∈ ({x * y} : Set (FreeMonoid Γ)), ¬ IsWordPrefix v (x * w') := by
-          intro v hv hp
-          rw [Set.mem_singleton_iff.mp hv] at hp
-          exact hy ((isWordPrefix_mul_left_iff x y w').mp hp)
+          map_mul]; rfl
+      · have hnoty : ∀ v ∈ ({y} : Set (FreeMonoid Γ)), ¬ IsWordPrefix v w' := fun v hv ↦
+          (Set.mem_singleton_iff.mp hv) ▸ hy
+        have hnotxy : ∀ v ∈ ({x * y} : Set (FreeMonoid Γ)), ¬ IsWordPrefix v (x * w') :=
+          fun v hv hp ↦
+            hy ((isWordPrefix_mul_left_iff x y w').mp ((Set.mem_singleton_iff.mp hv) ▸ hp))
         rw [partialEvalFS_X_inr_of_not_prefix h hnoty s,
           partialEvalFS_X_inr_of_not_prefix h hnotxy s, freeSR_act_X_inr]
-    · have hnotx : ∀ u ∈ ({x} : Set (FreeMonoid Γ)), ¬ IsWordPrefix u w := by
-        intro u hu; rw [Set.mem_singleton_iff.mp hu]; exact hx
-      have hnotxy : ∀ u ∈ ({x * y} : Set (FreeMonoid Γ)), ¬ IsWordPrefix u w := by
-        intro u hu hp
-        rw [Set.mem_singleton_iff.mp hu] at hp
-        exact hx (isWordPrefix_trans (isWordPrefix_iff_exists_mul.mpr ⟨y, rfl⟩) hp)
-      rw [partialEvalFS_X_inr_of_not_prefix h hnotxy s,
-        partialEvalFS_X_inr_of_not_prefix _ hnotx s]
+    · have hnotx : ∀ u ∈ ({x} : Set (FreeMonoid Γ)), ¬ IsWordPrefix u w := fun u hu ↦
+        (Set.mem_singleton_iff.mp hu) ▸ hx
+      have hnotxy : ∀ u ∈ ({x * y} : Set (FreeMonoid Γ)), ¬ IsWordPrefix u w := fun u hu hp ↦
+        hx (isWordPrefix_trans (isWordPrefix_iff_exists_mul.mpr ⟨y, rfl⟩)
+          ((Set.mem_singleton_iff.mp hu) ▸ hp))
+      rw [partialEvalFS_X_inr_of_not_prefix h hnotxy s, partialEvalFS_X_inr_of_not_prefix _ hnotx s]
 
 /-- **Lemma `lem:cdprops` (ii) (`main.tex:384`, repaired)**:
 If `f : FS →ₐ[ℝ] FS` fixes `Σ* · ε` pointwise and `g : FS →ₐ[ℝ] V` satisfies
@@ -1061,13 +1029,11 @@ theorem lem_cdprops_ii {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
     (partialEval {x} g).comp (partialEvalFS {x} f) = partialEval {x} (g.comp f) := by
   have hcomm : (partialEval {x} g).comp (MRAlgebra.act (R := ℝ) x) =
       ((polyC Γ S V).comp (MRAlgebra.act (R := ℝ) x)).comp g := by
-    apply MvPolynomial.algHom_ext
-    rintro (w | ⟨w, s⟩)
+    apply MvPolynomial.algHom_ext; rintro (w | ⟨w, s⟩)
     · simp [hg_eps w]
     · simp only [AlgHom.coe_comp, Function.comp_apply, freeSR_act_X_inr, polyC_apply]
       rw [partialEval_X_inr_of_mem (pairwisePrefixIncomparable_singleton x) g rfl w s]
-  apply MvPolynomial.algHom_ext
-  rintro (w | ⟨w, s⟩)
+  apply MvPolynomial.algHom_ext; rintro (w | ⟨w, s⟩)
   · simp [hf_eps w]
   · by_cases hx : IsWordPrefix x w
     · obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hx
@@ -1075,11 +1041,10 @@ theorem lem_cdprops_ii {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
       rw [partialEvalFS_X_inr_of_mem (pairwisePrefixIncomparable_singleton x) f rfl z s,
         partialEval_X_inr_of_mem (pairwisePrefixIncomparable_singleton x) (g.comp f) rfl z s]
       exact DFunLike.congr_fun hcomm (f (MvPolynomial.X (Sum.inr (z, s))))
-    · have hnot : ∀ u ∈ ({x} : Set (FreeMonoid Γ)), ¬ IsWordPrefix u w := by
-        intro u hu; rw [Set.mem_singleton_iff.mp hu]; exact hx
+    · have hnot : ∀ u ∈ ({x} : Set (FreeMonoid Γ)), ¬ IsWordPrefix u w := fun u hu ↦
+        (Set.mem_singleton_iff.mp hu) ▸ hx
       simp only [AlgHom.coe_comp, Function.comp_apply]
-      rw [partialEvalFS_X_inr_of_not_prefix f hnot s,
-        partialEval_X_inr_of_not_prefix g hnot s,
+      rw [partialEvalFS_X_inr_of_not_prefix f hnot s, partialEval_X_inr_of_not_prefix g hnot s,
         partialEval_X_inr_of_not_prefix (g.comp f) hnot s]
 
 /-- Internal version of Lemma `lem:cdprops` (ii) for endomorphisms `f, g : FS →ₐ[ℝ] FS` both
@@ -1091,13 +1056,11 @@ theorem partialEvalFS_comp_singleton {Γ S : Type*} (x : FreeMonoid Γ)
     (partialEvalFS {x} g).comp (partialEvalFS {x} f) = partialEvalFS {x} (g.comp f) := by
   have hcomm : (partialEvalFS {x} g).comp (MRAlgebra.act (R := ℝ) x) =
       (MRAlgebra.act (R := ℝ) x).comp g := by
-    apply MvPolynomial.algHom_ext
-    rintro (w | ⟨w, s⟩)
+    apply MvPolynomial.algHom_ext; rintro (w | ⟨w, s⟩)
     · simp [hg_eps]
     · simp only [AlgHom.coe_comp, Function.comp_apply, freeSR_act_X_inr]
       rw [partialEvalFS_X_inr_of_mem (pairwisePrefixIncomparable_singleton x) g rfl w s]
-  apply MvPolynomial.algHom_ext
-  rintro (w | ⟨w, s⟩)
+  apply MvPolynomial.algHom_ext; rintro (w | ⟨w, s⟩)
   · simp [hf_eps w]
   · by_cases hx : IsWordPrefix x w
     · obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hx
@@ -1105,16 +1068,17 @@ theorem partialEvalFS_comp_singleton {Γ S : Type*} (x : FreeMonoid Γ)
       rw [partialEvalFS_X_inr_of_mem (pairwisePrefixIncomparable_singleton x) f rfl z s,
         partialEvalFS_X_inr_of_mem (pairwisePrefixIncomparable_singleton x) (g.comp f) rfl z s]
       exact DFunLike.congr_fun hcomm (f (MvPolynomial.X (Sum.inr (z, s))))
-    · have hnot : ∀ u ∈ ({x} : Set (FreeMonoid Γ)), ¬ IsWordPrefix u w := by
-        intro u hu; rw [Set.mem_singleton_iff.mp hu]; exact hx
+    · have hnot : ∀ u ∈ ({x} : Set (FreeMonoid Γ)), ¬ IsWordPrefix u w := fun u hu ↦
+        (Set.mem_singleton_iff.mp hu) ▸ hx
       simp only [AlgHom.coe_comp, Function.comp_apply]
-      rw [partialEvalFS_X_inr_of_not_prefix f hnot s,
-        partialEvalFS_X_inr_of_not_prefix g hnot s,
+      rw [partialEvalFS_X_inr_of_not_prefix f hnot s, partialEvalFS_X_inr_of_not_prefix g hnot s,
         partialEvalFS_X_inr_of_not_prefix (g.comp f) hnot s]
 
-/-- **Case-1 Counterexample for Lemma `lem:cdprops` (ii) (`main.tex:384`)**:
-Without assuming `g (x • (w • ε)) = x • g (w • ε)`, there exist `f : FS →ₐ[ℝ] FS` fixing
-`ℝ[Σ* · ε]` pointwise and `g : FS →ₐ[ℝ] ℝ` such that `(x • g) ∘ (x • f) ≠ x • (g ∘ f)`. -/
+/-- **Counterexample for the non-equivariant `FS →ₐ[ℝ] V` formulation of Lemma `lem:cdprops` (ii)
+(`main.tex:384`)**: without assuming `g (x • (w • ε)) = x • g (w • ε)`, there exist
+`f : FS →ₐ[ℝ] FS` fixing `ℝ[Σ* · ε]` pointwise and `g : FS →ₐ[ℝ] ℝ` such that
+`(x • g) ∘ (x • f) ≠ x • (g ∘ f)` (whereas for `V`-fixing endomorphisms of `V[Σ* · S]`,
+`lem_cdprops_endo_ii` holds unconditionally). -/
 theorem lem_cdprops_ii_counterexample :
     ∃ (x : FreeMonoid (Fin 1))
       (f : FreeSRAlgebra (Fin 1) (Fin 1) →ₐ[ℝ] FreeSRAlgebra (Fin 1) (Fin 1))
@@ -1124,35 +1088,27 @@ theorem lem_cdprops_ii_counterexample :
   classical
   let a : FreeMonoid (Fin 1) := FreeMonoid.of 0
   let f : FreeSRAlgebra (Fin 1) (Fin 1) →ₐ[ℝ] FreeSRAlgebra (Fin 1) (Fin 1) :=
-    MvPolynomial.aeval fun
-      | Sum.inl w => MvPolynomial.X (Sum.inl w)
-      | Sum.inr _ => MvPolynomial.X (Sum.inl 1)
+    MvPolynomial.aeval (Sum.elim (fun w ↦ MvPolynomial.X (Sum.inl w))
+      fun _ ↦ MvPolynomial.X (Sum.inl 1))
   let g : FreeSRAlgebra (Fin 1) (Fin 1) →ₐ[ℝ] ℝ :=
-    MvPolynomial.aeval fun
-      | Sum.inl w => if w = 1 then 0 else 1
-      | Sum.inr _ => 0
+    MvPolynomial.aeval (Sum.elim (fun w ↦ if w = 1 then 0 else 1) fun _ ↦ 0)
   refine ⟨a, f, g, fun w ↦ by simp [f], fun heq ↦ ?_⟩
   have hval := DFunLike.congr_fun heq (MvPolynomial.X (Sum.inr (a, 0)))
-  have h1 : (partialEvalFS {a} f) (MvPolynomial.X (Sum.inr (a * 1, 0))) =
+  have h1 : (partialEvalFS {a} f) (MvPolynomial.X (Sum.inr (a, 0))) =
       MvPolynomial.X (Sum.inl a) := by
-    rw [partialEvalFS_X_inr_of_mem (pairwisePrefixIncomparable_singleton a) f rfl 1 0]
-    simp [f]
-  have ha1 : a * 1 = a := mul_one a
-  rw [ha1] at h1
+    rw [show (MvPolynomial.X (Sum.inr (a, (0 : Fin 1))) : FreeSRAlgebra (Fin 1) (Fin 1)) =
+      MvPolynomial.X (Sum.inr (a * 1, 0)) by rw [mul_one],
+      partialEvalFS_X_inr_of_mem (pairwisePrefixIncomparable_singleton a) f rfl 1 0]; simp [f]
   have hlhs : ((partialEval {a} g).comp (partialEvalFS {a} f)) (MvPolynomial.X (Sum.inr (a, 0))) =
       MvPolynomial.C (1 : ℝ) := by
-    simp only [AlgHom.coe_comp, Function.comp_apply, h1, partialEval_X_inl]
-    have ha_ne : a ≠ 1 := FreeMonoid.of_ne_one 0
-    simp [g, ha_ne]
+    simp [AlgHom.coe_comp, h1, g, show a ≠ 1 from FreeMonoid.of_ne_one 0]
   have hrhs : partialEval {a} (g.comp f) (MvPolynomial.X (Sum.inr (a, 0))) =
       MvPolynomial.C (0 : ℝ) := by
-    have hX : (MvPolynomial.X (Sum.inr (a, (0 : Fin 1))) : FreeSRAlgebra (Fin 1) (Fin 1)) =
-        MvPolynomial.X (Sum.inr (a * 1, 0)) := by rw [mul_one]
-    rw [hX, partialEval_X_inr_of_mem (pairwisePrefixIncomparable_singleton a) (g.comp f) rfl 1 0]
+    rw [show (MvPolynomial.X (Sum.inr (a, (0 : Fin 1))) : FreeSRAlgebra (Fin 1) (Fin 1)) =
+      MvPolynomial.X (Sum.inr (a * 1, 0)) by rw [mul_one],
+      partialEval_X_inr_of_mem (pairwisePrefixIncomparable_singleton a) (g.comp f) rfl 1 0]
     simp [f, g]
-  rw [hlhs, hrhs] at hval
-  have h10 : (1 : ℝ) = 0 := MvPolynomial.C_injective _ _ hval
-  norm_num at h10
+  rw [hlhs, hrhs] at hval; exact one_ne_zero (MvPolynomial.C_injective _ _ hval)
 
 /-- Predicate asserting that every `S`-indeterminate appearing in `p ∈ FS` has word outside `A`. -/
 def varsOutsideTree {Γ S : Type*} (A : FiniteTree Γ) (p : FreeSRAlgebra Γ S) : Prop :=
@@ -1166,13 +1122,9 @@ private lemma algHom_eq_of_eq_on_vars {σ R A : Type*} [CommSemiring R] [CommSem
   refine Finset.sum_congr rfl fun d hd ↦ ?_
   rw [MvPolynomial.monomial_eq, map_mul, map_mul, ← MvPolynomial.algebraMap_eq,
     AlgHom.commutes, AlgHom.commutes]
-  congr 1
-  simp only [Finsupp.prod, map_prod, map_pow]
-  refine Finset.prod_congr rfl fun x hx ↦ ?_
-  have hmem : x ∈ p.vars := by
-    by_contra hnot
-    exact Finsupp.mem_support_iff.mp hx (MvPolynomial.mem_support_notMem_vars_zero hd hnot)
-  rw [h x hmem]
+  congr 1; simp only [Finsupp.prod, map_prod, map_pow]
+  exact Finset.prod_congr rfl fun x hx ↦ congrArg (· ^ d x) (h x (by_contra fun hnot ↦
+    Finsupp.mem_support_iff.mp hx (MvPolynomial.mem_support_notMem_vars_zero hd hnot)))
 
 /-- **Lemma `lem:cdprops` (iii) (`main.tex:386`)**:
 If `f : FS → V` is a `(Σ*, ℝ)`-algebra morphism and `A` is a finite tree, then `C ∘ f` and
@@ -1183,131 +1135,97 @@ theorem lem_cdprops_iii {Γ S V : Type*} [Fintype Γ] [CommRing V] [Algebra ℝ 
     (A : FiniteTree Γ) {p : FreeSRAlgebra Γ S} (hp : varsOutsideTree A p) :
     MvPolynomial.C (f p) = partialEval (A.boundary : Set (FreeMonoid Γ)) f.toAlgHom p := by
   classical
-  have heval : ∀ g ∈ p.vars,
-      ((polyC Γ S V).comp f.toAlgHom) (MvPolynomial.X g) =
-      partialEval (A.boundary : Set (FreeMonoid Γ)) f.toAlgHom (MvPolynomial.X g) := by
-    rintro (w | ⟨w, s⟩) hg
-    · simp
-    · have hw : w ∉ A.carrier := hp w s hg
-      obtain ⟨x, hxB, hxw⟩ := A.exists_boundary_prefix_of_notMem hw
-      obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hxw
-      rw [partialEval_X_inr_of_mem A.boundary_prefix_incomparable f.toAlgHom
-        (Finset.mem_coe.mpr hxB) z s]
-      simp only [AlgHom.coe_comp, Function.comp_apply, polyC_apply, MRAlgHom.coe_toAlgHom]
-      have hact : (MvPolynomial.X (Sum.inr (x * z, s)) : FreeSRAlgebra Γ S) =
-          MRAlgebra.act (R := ℝ) x (MvPolynomial.X (Sum.inr (z, s))) := by
-        rw [freeSR_act_X_inr]
-      rw [hact, f.map_act]
-  have h1 : MvPolynomial.C (f p) = ((polyC Γ S V).comp f.toAlgHom) p := rfl
-  rw [h1]
-  exact algHom_eq_of_eq_on_vars _ _ heval
+  refine algHom_eq_of_eq_on_vars ((polyC Γ S V).comp f.toAlgHom) _ ?_
+  rintro (w | ⟨w, s⟩) hg
+  · simp
+  · obtain ⟨x, hxB, hxw⟩ := A.exists_boundary_prefix_of_notMem (hp w s hg)
+    obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hxw
+    rw [partialEval_X_inr_of_mem A.boundary_prefix_incomparable f.toAlgHom
+      (Finset.mem_coe.mpr hxB) z s]
+    simp only [AlgHom.coe_comp, Function.comp_apply, polyC_apply, MRAlgHom.coe_toAlgHom]
+    have hact : (MvPolynomial.X (Sum.inr (x * z, s)) : FreeSRAlgebra Γ S) =
+        MRAlgebra.act (R := ℝ) x (MvPolynomial.X (Sum.inr (z, s))) := by rw [freeSR_act_X_inr]
+    rw [hact, f.map_act]
 
-/-- Shared generator-by-generator equality helper on disjoint sets `A, B` with `A ∪ B`
-pairwise prefix-incomparable. -/
 private lemma algHom_eq_on_disjoint_prefix_sets {Γ S W : Type*} [CommSemiring W] [Algebra ℝ W]
     {A B : Set (FreeMonoid Γ)} (hdisj : Disjoint A B)
-    (hAB : PairwisePrefixIncomparable (A ∪ B))
-    (φ ψ : FreeSRAlgebra Γ S →ₐ[ℝ] W)
+    (hAB : PairwisePrefixIncomparable (A ∪ B)) (φ ψ : FreeSRAlgebra Γ S →ₐ[ℝ] W)
     (heps : ∀ w : FreeMonoid Γ, φ (MvPolynomial.X (Sum.inl w)) = ψ (MvPolynomial.X (Sum.inl w)))
-    (hA_case : ∀ u ∈ A, ∀ (z : FreeMonoid Γ) (s : S),
-      (∀ v ∈ B, ¬ IsWordPrefix v (u * z)) →
+    (hA_case : ∀ u ∈ A, ∀ (z : FreeMonoid Γ) (s : S), (∀ v ∈ B, ¬ IsWordPrefix v (u * z)) →
       φ (MvPolynomial.X (Sum.inr (u * z, s))) = ψ (MvPolynomial.X (Sum.inr (u * z, s))))
-    (hB_case : ∀ v ∈ B, ∀ (z : FreeMonoid Γ) (s : S),
-      (∀ u ∈ A, ¬ IsWordPrefix u (v * z)) →
+    (hB_case : ∀ v ∈ B, ∀ (z : FreeMonoid Γ) (s : S), (∀ u ∈ A, ¬ IsWordPrefix u (v * z)) →
       φ (MvPolynomial.X (Sum.inr (v * z, s))) = ψ (MvPolynomial.X (Sum.inr (v * z, s))))
     (hneither : ∀ (w : FreeMonoid Γ) (s : S),
       (∀ u ∈ A, ¬ IsWordPrefix u w) → (∀ v ∈ B, ¬ IsWordPrefix v w) →
-      φ (MvPolynomial.X (Sum.inr (w, s))) = ψ (MvPolynomial.X (Sum.inr (w, s)))) :
-    φ = ψ := by
-  apply MvPolynomial.algHom_ext
-  rintro (w | ⟨w, s⟩)
+      φ (MvPolynomial.X (Sum.inr (w, s))) = ψ (MvPolynomial.X (Sum.inr (w, s)))) : φ = ψ := by
+  apply MvPolynomial.algHom_ext; rintro (w | ⟨w, s⟩)
   · exact heps w
   · by_cases hu : ∃ u ∈ A, IsWordPrefix u w
-    · rcases hu with ⟨u, huA, hpref⟩
-      obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref
-      refine hA_case u huA z s fun v hvB hp ↦ ?_
-      have heq : u = v := unique_prefix_of_incomparable hAB (Or.inl huA)
-        (isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩) (Or.inr hvB) hp
-      exact Set.disjoint_left.mp hdisj huA (heq ▸ hvB)
+    · rcases hu with ⟨u, huA, hpref⟩; obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref
+      exact hA_case u huA z s fun v hvB hp ↦ Set.disjoint_left.mp hdisj huA
+        ((unique_prefix_of_incomparable hAB (Or.inl huA)
+          (isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩) (Or.inr hvB) hp) ▸ hvB)
     · have hnotA : ∀ u ∈ A, ¬ IsWordPrefix u w := fun u huA hp ↦ hu ⟨u, huA, hp⟩
       by_cases hv : ∃ v ∈ B, IsWordPrefix v w
-      · rcases hv with ⟨v, hvB, hpref⟩
-        obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref
+      · rcases hv with ⟨v, hvB, hpref⟩; obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref
         exact hB_case v hvB z s hnotA
-      · exact hneither w s hnotA (fun v hvB hp ↦ hv ⟨v, hvB, hp⟩)
+      · exact hneither w s hnotA fun v hvB hp ↦ hv ⟨v, hvB, hp⟩
 
-/-- Helper: when `A, B` are disjoint with `A ∪ B` prefix-incomparable, `partialEvalFS B g` fixes
-every `u • p` for `u ∈ A`. -/
 private lemma partialEvalFS_fix_of_disjoint {Γ S : Type*}
     (g : FreeSRAlgebra Γ S →ₐ[ℝ] FreeSRAlgebra Γ S)
     (hg_eps : ∀ w : FreeMonoid Γ, g (MvPolynomial.X (Sum.inl w)) = MvPolynomial.X (Sum.inl w))
-    {A B : Set (FreeMonoid Γ)} (hdisj : Disjoint A B)
-    (hAB : PairwisePrefixIncomparable (A ∪ B))
+    {A B : Set (FreeMonoid Γ)} (hdisj : Disjoint A B) (hAB : PairwisePrefixIncomparable (A ∪ B))
     {u : FreeMonoid Γ} (huA : u ∈ A) (p : FreeSRAlgebra Γ S) :
     partialEvalFS B g (MRAlgebra.act (R := ℝ) u p) = MRAlgebra.act (R := ℝ) u p := by
   change ((partialEvalFS B g).comp (MRAlgebra.act (R := ℝ) u)) p = (MRAlgebra.act (R := ℝ) u) p
-  congr 1
-  apply MvPolynomial.algHom_ext
-  rintro (w | ⟨w, s⟩)
+  congr 1; apply MvPolynomial.algHom_ext; rintro (w | ⟨w, s⟩)
   · simp [hg_eps]
   · simp only [AlgHom.coe_comp, Function.comp_apply, freeSR_act_X_inr]
-    refine partialEvalFS_X_inr_of_not_prefix g (fun v hvB hp ↦ ?_) s
-    have heq : u = v := unique_prefix_of_incomparable hAB (Or.inl huA)
-      (isWordPrefix_iff_exists_mul.mpr ⟨w, rfl⟩) (Or.inr hvB) hp
-    exact Set.disjoint_left.mp hdisj huA (heq ▸ hvB)
+    exact partialEvalFS_X_inr_of_not_prefix g (fun v hvB hp ↦ Set.disjoint_left.mp hdisj huA
+      ((unique_prefix_of_incomparable hAB (Or.inl huA)
+        (isWordPrefix_iff_exists_mul.mpr ⟨w, rfl⟩) (Or.inr hvB) hp) ▸ hvB)) s
 
 /-- **Lemma `lem:cdprops` (iv) (`main.tex:388`)**:
 If `f, g : FS →ₐ[ℝ] V` agree on `Σ* · ε`, and `A, B ⊆ Σ*` are disjoint with `A ∪ B` pairwise
 prefix-incomparable, then `(A • f) ∘ (B • g) = (B • g) ∘ (A • f)` (via `partialEvalLift`), and
 when `f = g` both equal `(A ∪ B) • f`. -/
 theorem lem_cdprops_iv {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
-    [MRAlgebra (FreeMonoid Γ) ℝ V]
-    (f g : FreeSRAlgebra Γ S →ₐ[ℝ] V)
+    [MRAlgebra (FreeMonoid Γ) ℝ V] (f g : FreeSRAlgebra Γ S →ₐ[ℝ] V)
     (hfg : ∀ w : FreeMonoid Γ, f (MvPolynomial.X (Sum.inl w)) = g (MvPolynomial.X (Sum.inl w)))
     {A B : Set (FreeMonoid Γ)} (hdisj : Disjoint A B)
     (hAB : PairwisePrefixIncomparable (A ∪ B)) :
     ((partialEvalLift A f).restrictScalars ℝ).comp (partialEval B g) =
       ((partialEvalLift B g).restrictScalars ℝ).comp (partialEval A f) := by
-  have hA : PairwisePrefixIncomparable A := hAB.mono Set.subset_union_left
-  have hB : PairwisePrefixIncomparable B := hAB.mono Set.subset_union_right
+  have hA := hAB.mono Set.subset_union_left; have hB := hAB.mono Set.subset_union_right
   refine algHom_eq_on_disjoint_prefix_sets hdisj hAB _ _ (fun w ↦ by simp [partialEvalLift, hfg w])
-    (fun u huA z s hnotB ↦ ?_) (fun v hvB z s hnotA ↦ ?_) (fun w s hnotA hnotB ↦ ?_)
-  · simp only [AlgHom.coe_comp, AlgHom.coe_restrictScalars', Function.comp_apply]
-    rw [partialEval_X_inr_of_not_prefix g hnotB s, partialEval_X_inr_of_mem hA f huA z s]
+    (fun u huA z s hnotB ↦ ?_) (fun v hvB z s hnotA ↦ ?_) (fun w s hnotA hnotB ↦ ?_) <;>
+    simp only [AlgHom.coe_comp, AlgHom.coe_restrictScalars', Function.comp_apply]
+  · rw [partialEval_X_inr_of_not_prefix g hnotB s, partialEval_X_inr_of_mem hA f huA z s]
     simp [partialEvalLift, partialEval_X_inr_of_mem hA f huA z s]
-  · simp only [AlgHom.coe_comp, AlgHom.coe_restrictScalars', Function.comp_apply]
-    rw [partialEval_X_inr_of_mem hB g hvB z s, partialEval_X_inr_of_not_prefix f hnotA s]
+  · rw [partialEval_X_inr_of_mem hB g hvB z s, partialEval_X_inr_of_not_prefix f hnotA s]
     simp [partialEvalLift, partialEval_X_inr_of_mem hB g hvB z s]
-  · simp only [AlgHom.coe_comp, AlgHom.coe_restrictScalars', Function.comp_apply]
-    rw [partialEval_X_inr_of_not_prefix g hnotB s, partialEval_X_inr_of_not_prefix f hnotA s]
+  · rw [partialEval_X_inr_of_not_prefix g hnotB s, partialEval_X_inr_of_not_prefix f hnotA s]
     simp [partialEvalLift, partialEval_X_inr_of_not_prefix f hnotA s,
       partialEval_X_inr_of_not_prefix g hnotB s]
 
 /-- Second part of **Lemma `lem:cdprops` (iv) (`main.tex:388`)**: when `f = g`,
 `(A • f) ∘ (B • f) = (A ∪ B) • f`. -/
 theorem lem_cdprops_iv_union {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
-    [MRAlgebra (FreeMonoid Γ) ℝ V]
-    (f : FreeSRAlgebra Γ S →ₐ[ℝ] V)
+    [MRAlgebra (FreeMonoid Γ) ℝ V] (f : FreeSRAlgebra Γ S →ₐ[ℝ] V)
     {A B : Set (FreeMonoid Γ)} (hdisj : Disjoint A B)
     (hAB : PairwisePrefixIncomparable (A ∪ B)) :
     ((partialEvalLift A f).restrictScalars ℝ).comp (partialEval B f) =
       partialEval (A ∪ B) f := by
-  have hA : PairwisePrefixIncomparable A := hAB.mono Set.subset_union_left
-  have hB : PairwisePrefixIncomparable B := hAB.mono Set.subset_union_right
+  have hA := hAB.mono Set.subset_union_left; have hB := hAB.mono Set.subset_union_right
   refine algHom_eq_on_disjoint_prefix_sets hdisj hAB _ _ (fun _ ↦ by simp [partialEvalLift])
-    (fun u huA z s hnotB ↦ ?_) (fun v hvB z s _ ↦ ?_) (fun w s hnotA hnotB ↦ ?_)
-  · simp only [AlgHom.coe_comp, AlgHom.coe_restrictScalars', Function.comp_apply]
-    rw [partialEval_X_inr_of_not_prefix f hnotB s, partialEval_X_inr_of_mem hAB f (Or.inl huA) z s]
-    simp [partialEvalLift, partialEval_X_inr_of_mem hA f huA z s]
-  · simp only [AlgHom.coe_comp, AlgHom.coe_restrictScalars', Function.comp_apply]
-    rw [partialEval_X_inr_of_mem hB f hvB z s, partialEval_X_inr_of_mem hAB f (Or.inr hvB) z s]
-    simp [partialEvalLift]
-  · have hnotAB : ∀ x ∈ A ∪ B, ¬ IsWordPrefix x w := by
-      rintro x (hxA | hxB)
-      · exact hnotA x hxA
-      · exact hnotB x hxB
+    (fun u huA z s hnotB ↦ ?_) (fun v hvB z s _ ↦ ?_) (fun w s hnotA hnotB ↦ ?_) <;>
     simp only [AlgHom.coe_comp, AlgHom.coe_restrictScalars', Function.comp_apply]
-    rw [partialEval_X_inr_of_not_prefix f hnotB s, partialEval_X_inr_of_not_prefix f hnotAB s]
+  · rw [partialEval_X_inr_of_not_prefix f hnotB s, partialEval_X_inr_of_mem hAB f (Or.inl huA) z s]
+    simp [partialEvalLift, partialEval_X_inr_of_mem hA f huA z s]
+  · rw [partialEval_X_inr_of_mem hB f hvB z s, partialEval_X_inr_of_mem hAB f (Or.inr hvB) z s]
+    simp [partialEvalLift]
+  · rw [partialEval_X_inr_of_not_prefix f hnotB s,
+      partialEval_X_inr_of_not_prefix f (fun x hx ↦ Or.elim hx (hnotA x) (hnotB x)) s]
     simp [partialEvalLift, partialEval_X_inr_of_not_prefix f hnotA s]
 
 /-- Internal version of Lemma `lem:cdprops` (iv) for endomorphisms `f, g : FS →ₐ[ℝ] FS` that both
@@ -1320,20 +1238,17 @@ theorem partialEvalFS_comm {Γ S : Type*}
     (hAB : PairwisePrefixIncomparable (A ∪ B)) :
     (partialEvalFS A f).comp (partialEvalFS B g) =
       (partialEvalFS B g).comp (partialEvalFS A f) := by
-  have hA : PairwisePrefixIncomparable A := hAB.mono Set.subset_union_left
-  have hB : PairwisePrefixIncomparable B := hAB.mono Set.subset_union_right
+  have hA := hAB.mono Set.subset_union_left; have hB := hAB.mono Set.subset_union_right
   have hBA : PairwisePrefixIncomparable (B ∪ A) := by simpa [Set.union_comm] using hAB
   refine algHom_eq_on_disjoint_prefix_sets hdisj hAB _ _ (fun _ ↦ by simp [hf_eps, hg_eps])
-    (fun u huA z s hnotB ↦ ?_) (fun v hvB z s hnotA ↦ ?_) (fun w s hnotA hnotB ↦ ?_)
-  · simp only [AlgHom.coe_comp, Function.comp_apply]
-    rw [partialEvalFS_X_inr_of_not_prefix g hnotB s, partialEvalFS_X_inr_of_mem hA f huA z s,
+    (fun u huA z s hnotB ↦ ?_) (fun v hvB z s hnotA ↦ ?_) (fun w s hnotA hnotB ↦ ?_) <;>
+    simp only [AlgHom.coe_comp, Function.comp_apply]
+  · rw [partialEvalFS_X_inr_of_not_prefix g hnotB s, partialEvalFS_X_inr_of_mem hA f huA z s,
       partialEvalFS_fix_of_disjoint g hg_eps hdisj hAB huA]
-  · simp only [AlgHom.coe_comp, Function.comp_apply]
-    rw [partialEvalFS_X_inr_of_mem hB g hvB z s, partialEvalFS_X_inr_of_not_prefix f hnotA s,
+  · rw [partialEvalFS_X_inr_of_mem hB g hvB z s, partialEvalFS_X_inr_of_not_prefix f hnotA s,
       partialEvalFS_X_inr_of_mem hB g hvB z s,
       partialEvalFS_fix_of_disjoint f hf_eps hdisj.symm hBA hvB]
-  · simp only [AlgHom.coe_comp, Function.comp_apply]
-    rw [partialEvalFS_X_inr_of_not_prefix g hnotB s, partialEvalFS_X_inr_of_not_prefix f hnotA s,
+  · rw [partialEvalFS_X_inr_of_not_prefix g hnotB s, partialEvalFS_X_inr_of_not_prefix f hnotA s,
       partialEvalFS_X_inr_of_not_prefix g hnotB s]
 
 /-- Internal union rule: for `f : FS →ₐ[ℝ] FS` fixing `Σ* · ε`, disjoint `A, B` with `A ∪ B`
@@ -1344,23 +1259,234 @@ theorem partialEvalFS_union {Γ S : Type*}
     {A B : Set (FreeMonoid Γ)} (hdisj : Disjoint A B)
     (hAB : PairwisePrefixIncomparable (A ∪ B)) :
     (partialEvalFS A f).comp (partialEvalFS B f) = partialEvalFS (A ∪ B) f := by
-  have hA : PairwisePrefixIncomparable A := hAB.mono Set.subset_union_left
-  have hB : PairwisePrefixIncomparable B := hAB.mono Set.subset_union_right
+  have hA := hAB.mono Set.subset_union_left; have hB := hAB.mono Set.subset_union_right
   have hBA : PairwisePrefixIncomparable (B ∪ A) := by simpa [Set.union_comm] using hAB
   refine algHom_eq_on_disjoint_prefix_sets hdisj hAB _ _ (fun _ ↦ by simp [hf_eps])
-    (fun u huA z s hnotB ↦ ?_) (fun v hvB z s _ ↦ ?_) (fun w s hnotA hnotB ↦ ?_)
-  · simp only [AlgHom.coe_comp, Function.comp_apply]
-    rw [partialEvalFS_X_inr_of_not_prefix f hnotB s, partialEvalFS_X_inr_of_mem hA f huA z s,
-      partialEvalFS_X_inr_of_mem hAB f (Or.inl huA) z s]
-  · simp only [AlgHom.coe_comp, Function.comp_apply]
-    rw [partialEvalFS_X_inr_of_mem hB f hvB z s, partialEvalFS_X_inr_of_mem hAB f (Or.inr hvB) z s,
-      partialEvalFS_fix_of_disjoint f hf_eps hdisj.symm hBA hvB]
-  · have hnotAB : ∀ x ∈ A ∪ B, ¬ IsWordPrefix x w := by
-      rintro x (hxA | hxB)
-      · exact hnotA x hxA
-      · exact hnotB x hxB
+    (fun u huA z s hnotB ↦ ?_) (fun v hvB z s _ ↦ ?_) (fun w s hnotA hnotB ↦ ?_) <;>
     simp only [AlgHom.coe_comp, Function.comp_apply]
-    rw [partialEvalFS_X_inr_of_not_prefix f hnotB s, partialEvalFS_X_inr_of_not_prefix f hnotA s,
-      partialEvalFS_X_inr_of_not_prefix f hnotAB s]
+  · rw [partialEvalFS_X_inr_of_not_prefix f hnotB s, partialEvalFS_X_inr_of_mem hA f huA z s,
+      partialEvalFS_X_inr_of_mem hAB f (Or.inl huA) z s]
+  · rw [partialEvalFS_X_inr_of_mem hB f hvB z s, partialEvalFS_X_inr_of_mem hAB f (Or.inr hvB) z s,
+      partialEvalFS_fix_of_disjoint f hf_eps hdisj.symm hBA hvB]
+  · rw [partialEvalFS_X_inr_of_not_prefix f hnotB s, partialEvalFS_X_inr_of_not_prefix f hnotA s,
+      partialEvalFS_X_inr_of_not_prefix f (fun x hx ↦ Or.elim hx (hnotA x) (hnotB x)) s]
+
+/-! ## Partial Evaluation on `V`-Fixing Endomorphisms of `V[Σ* · S]` -/
+
+/-- Partial evaluation `B • h : V[Σ* · S] →ₐ[V] V[Σ* · S]` on a `V`-fixing endomorphism `h`
+of `V[Σ* · S]` for a pairwise prefix-incomparable set `B ⊆ Σ*`. -/
+noncomputable def partialEvalEndo {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V] (B : Set (FreeMonoid Γ))
+    (h : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V) :
+    MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V := by
+  classical
+  exact MvPolynomial.aeval fun p : FreeMonoid Γ × S ↦
+    if hB : ∃ x ∈ B, IsWordPrefix x p.1 then
+      let x := Classical.choose hB
+      mvPolyActHom x (h (MvPolynomial.X (FreeMonoid.ofList (p.1.toList.drop x.toList.length), p.2)))
+    else MvPolynomial.X p
+
+/-- Value of `partialEvalEndo B h` on `(x * z, s)` when `x ∈ B` and `B` is prefix-incomparable. -/
+theorem partialEvalEndo_X_of_mem {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V] {B : Set (FreeMonoid Γ)} (hB : PairwisePrefixIncomparable B)
+    (h : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V)
+    {x : FreeMonoid Γ} (hx : x ∈ B) (z : FreeMonoid Γ) (s : S) :
+    partialEvalEndo B h (MvPolynomial.X (x * z, s)) =
+      mvPolyActHom x (h (MvPolynomial.X (z, s))) := by
+  classical
+  have hex : ∃ u ∈ B, IsWordPrefix u (x * z) := ⟨x, hx, isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩⟩
+  simp only [partialEvalEndo, MvPolynomial.aeval_X, hex, ↓reduceDIte]
+  rw [unique_prefix_of_incomparable hB (Classical.choose_spec hex).1 (Classical.choose_spec hex).2
+    hx (isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩),
+    show FreeMonoid.ofList ((x * z).toList.drop x.toList.length) = z from
+      FreeMonoid.toListEquiv.injective (by simp [FreeMonoid.toList_mul])]
+
+/-- Value of `partialEvalEndo B h` on `(w, s)` when `w` has no prefix in `B`. -/
+theorem partialEvalEndo_X_of_not_prefix {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V] {B : Set (FreeMonoid Γ)}
+    (h : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V)
+    {w : FreeMonoid Γ} (hw : ∀ x ∈ B, ¬ IsWordPrefix x w) (s : S) :
+    partialEvalEndo B h (MvPolynomial.X (w, s)) = MvPolynomial.X (w, s) := by
+  classical
+  simp [partialEvalEndo, show ¬ ∃ x ∈ B, IsWordPrefix x w from fun ⟨x, hx, hp⟩ ↦ hw x hx hp]
+
+private lemma partialEvalEndo_singleton_mvPolyActHom {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V] (x : FreeMonoid Γ)
+    (g : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V) :
+    ((partialEvalEndo {x} g).restrictScalars ℝ).comp (mvPolyActHom x) =
+      (mvPolyActHom x).comp (g.restrictScalars ℝ) := by
+  apply AlgHom.ext; intro p; induction p using MvPolynomial.induction_on with
+  | C v => simp
+  | add p q hp hq =>
+    simp only [AlgHom.coe_comp, Function.comp_apply, map_add,
+      AlgHom.coe_restrictScalars'] at hp hq ⊢; rw [hp, hq]
+  | mul_X p k hp =>
+    rcases k with ⟨w, s⟩
+    simp only [AlgHom.coe_comp, Function.comp_apply, AlgHom.coe_restrictScalars', map_mul,
+      mvPolyActHom_X] at hp ⊢
+    rw [hp, partialEvalEndo_X_of_mem (pairwisePrefixIncomparable_singleton x) g rfl w s]
+
+/-- **Lemma `lem:cdprops` (i) on `V`-fixing endomorphisms**: `(AB) • h = A • (B • h)`. -/
+theorem lem_cdprops_endo_i {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V] {A B : Set (FreeMonoid Γ)}
+    (hA : PairwisePrefixIncomparable A) (hB : PairwisePrefixIncomparable B)
+    (h : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V) :
+    PairwisePrefixIncomparable { w | ∃ u ∈ A, ∃ v ∈ B, w = u * v } ∧
+      partialEvalEndo { w | ∃ u ∈ A, ∃ v ∈ B, w = u * v } h =
+        partialEvalEndo A (partialEvalEndo B h) := by
+  have hAB : PairwisePrefixIncomparable { w | ∃ u ∈ A, ∃ v ∈ B, w = u * v } := hA.mul hB
+  refine ⟨hAB, MvPolynomial.algHom_ext fun ⟨w, s⟩ ↦ ?_⟩
+  by_cases hu : ∃ u ∈ A, IsWordPrefix u w
+  · rcases hu with ⟨u, huA, hpref⟩; obtain ⟨w', rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref
+    rw [partialEvalEndo_X_of_mem hA _ huA w' s]
+    by_cases hv : ∃ v ∈ B, IsWordPrefix v w'
+    · rcases hv with ⟨v, hvB, hpref'⟩; obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref'
+      rw [partialEvalEndo_X_of_mem hB h hvB z s, ← mul_assoc,
+        partialEvalEndo_X_of_mem hAB h ⟨u, huA, v, hvB, rfl⟩ z s]
+      exact DFunLike.congr_fun (map_mul (MRAlgebra.act (M := FreeMonoid Γ) (R := ℝ)
+        (V := MvPolynomial (FreeMonoid Γ × S) V)) u v) _
+    · have hnotB : ∀ v ∈ B, ¬ IsWordPrefix v w' := fun v hvB hp ↦ hv ⟨v, hvB, hp⟩
+      rw [partialEvalEndo_X_of_not_prefix h hnotB s, partialEvalEndo_X_of_not_prefix h (by
+        rintro _ ⟨u', hu'A, v', hv'B, rfl⟩ hp
+        obtain rfl : u' = u := unique_prefix_of_incomparable hA hu'A
+          (isWordPrefix_trans (isWordPrefix_iff_exists_mul.mpr ⟨v', rfl⟩) hp) huA
+          (isWordPrefix_iff_exists_mul.mpr ⟨w', rfl⟩)
+        exact hnotB v' hv'B ((isWordPrefix_mul_left_iff u' v' w').mp hp)) s, mvPolyActHom_X]
+  · have hnotA : ∀ u ∈ A, ¬ IsWordPrefix u w := fun u huA hp ↦ hu ⟨u, huA, hp⟩
+    rw [partialEvalEndo_X_of_not_prefix h (by
+      rintro _ ⟨u, huA, v, _, rfl⟩ hp
+      exact hnotA u huA (isWordPrefix_trans (isWordPrefix_iff_exists_mul.mpr ⟨v, rfl⟩) hp)) s,
+      partialEvalEndo_X_of_not_prefix _ hnotA s]
+
+/-- **Lemma `lem:cdprops` (ii) on arbitrary `V`-fixing endomorphisms of `V[Σ* · S]`**:
+for all `f, g : V[Σ* · S] →ₐ[V] V[Σ* · S]`, `(x • g) ∘ (x • f) = x • (g ∘ f)` unconditionally. -/
+theorem lem_cdprops_endo_ii {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V] (x : FreeMonoid Γ)
+    (f g : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V) :
+    (partialEvalEndo {x} g).comp (partialEvalEndo {x} f) = partialEvalEndo {x} (g.comp f) := by
+  apply MvPolynomial.algHom_ext; rintro ⟨w, s⟩
+  by_cases hx : IsWordPrefix x w
+  · obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hx
+    simp only [AlgHom.coe_comp, Function.comp_apply]
+    rw [partialEvalEndo_X_of_mem (pairwisePrefixIncomparable_singleton x) f rfl z s,
+      partialEvalEndo_X_of_mem (pairwisePrefixIncomparable_singleton x) (g.comp f) rfl z s]
+    exact DFunLike.congr_fun
+      (partialEvalEndo_singleton_mvPolyActHom x g) (f (MvPolynomial.X (z, s)))
+  · have hnot : ∀ u ∈ ({x} : Set (FreeMonoid Γ)), ¬ IsWordPrefix u w := fun u hu ↦
+      (Set.mem_singleton_iff.mp hu) ▸ hx
+    simp only [AlgHom.coe_comp, Function.comp_apply, partialEvalEndo_X_of_not_prefix f hnot s,
+      partialEvalEndo_X_of_not_prefix g hnot s, partialEvalEndo_X_of_not_prefix (g.comp f) hnot s]
+
+/-- **Lemma `lem:cdprops` (iii) on equivariant `V`-fixing endomorphisms of `V[Σ* · S]`**:
+if `f (X (x * w, s)) = x • f (X (w, s))` for all `x, w, s`, then `f` and `∂A • f` agree on
+`V[(Σ* \ A) · S]`. -/
+theorem lem_cdprops_endo_iii {Γ S V : Type*} [Fintype Γ] [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V]
+    (f : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V)
+    (hf : ∀ (x w : FreeMonoid Γ) (s : S),
+      f (MvPolynomial.X (x * w, s)) = mvPolyActHom x (f (MvPolynomial.X (w, s))))
+    (A : FiniteTree Γ) {p : MvPolynomial (FreeMonoid Γ × S) V}
+    (hp : ∀ (w : FreeMonoid Γ) (s : S), (w, s) ∈ p.vars → w ∉ A.carrier) :
+    f p = partialEvalEndo (A.boundary : Set (FreeMonoid Γ)) f p := by
+  refine algHom_eq_of_eq_on_vars f (partialEvalEndo (A.boundary : Set (FreeMonoid Γ)) f)
+    fun ⟨w, s⟩ hws ↦ ?_
+  obtain ⟨x, hxB, hxw⟩ := A.exists_boundary_prefix_of_notMem (hp w s hws)
+  obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hxw
+  rw [partialEvalEndo_X_of_mem A.boundary_prefix_incomparable f (Finset.mem_coe.mpr hxB) z s, hf]
+
+private lemma partialEvalEndo_fix_of_disjoint {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V]
+    (g : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V)
+    {A B : Set (FreeMonoid Γ)} (hdisj : Disjoint A B)
+    (hAB : PairwisePrefixIncomparable (A ∪ B)) {u : FreeMonoid Γ} (huA : u ∈ A)
+    (q : MvPolynomial (FreeMonoid Γ × S) V) :
+    partialEvalEndo B g (mvPolyActHom u q) = mvPolyActHom u q := by
+  induction q using MvPolynomial.induction_on with
+  | C v => simp
+  | add p₁ p₂ h₁ h₂ => simp [h₁, h₂]
+  | mul_X p₁ k h₁ =>
+    rcases k with ⟨w', s'⟩; simp only [map_mul, mvPolyActHom_X] at h₁ ⊢
+    rw [h₁, partialEvalEndo_X_of_not_prefix g (fun v hvB hp ↦ Set.disjoint_left.mp hdisj huA
+      ((unique_prefix_of_incomparable hAB (Or.inl huA)
+        (isWordPrefix_iff_exists_mul.mpr ⟨w', rfl⟩) (Or.inr hvB) hp) ▸ hvB)) s']
+
+private lemma algHomV_disj_ext {Γ S V : Type*} [CommRing V]
+    {A B : Set (FreeMonoid Γ)} (hdisj : Disjoint A B) (hAB : PairwisePrefixIncomparable (A ∪ B))
+    (φ ψ : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V)
+    (hA : ∀ u ∈ A, ∀ z s, (∀ v ∈ B, ¬ IsWordPrefix v (u * z)) →
+      φ (MvPolynomial.X (u * z, s)) = ψ (MvPolynomial.X (u * z, s)))
+    (hB : ∀ v ∈ B, ∀ z s, (∀ u ∈ A, ¬ IsWordPrefix u (v * z)) →
+      φ (MvPolynomial.X (v * z, s)) = ψ (MvPolynomial.X (v * z, s)))
+    (hN : ∀ w s, (∀ u ∈ A, ¬ IsWordPrefix u w) → (∀ v ∈ B, ¬ IsWordPrefix v w) →
+      φ (MvPolynomial.X (w, s)) = ψ (MvPolynomial.X (w, s))) : φ = ψ := by
+  apply MvPolynomial.algHom_ext; rintro ⟨w, s⟩
+  by_cases hu : ∃ u ∈ A, IsWordPrefix u w
+  · rcases hu with ⟨u, huA, hp⟩; obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hp
+    exact hA u huA z s fun v hvB hp' ↦ Set.disjoint_left.mp hdisj huA
+      ((unique_prefix_of_incomparable hAB (Or.inl huA)
+        (isWordPrefix_iff_exists_mul.mpr ⟨z, rfl⟩) (Or.inr hvB) hp') ▸ hvB)
+  · have hnotA : ∀ u ∈ A, ¬ IsWordPrefix u w := fun u huA hp ↦ hu ⟨u, huA, hp⟩
+    by_cases hv : ∃ v ∈ B, IsWordPrefix v w
+    · rcases hv with ⟨v, hvB, hp⟩; obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hp
+      exact hB v hvB z s hnotA
+    · exact hN w s hnotA fun v hvB hp ↦ hv ⟨v, hvB, hp⟩
+
+/-- **Lemma `lem:cdprops` (iv) on arbitrary `V`-fixing endomorphisms of `V[Σ* · S]`**:
+`(A • f) ∘ (B • g) = (B • g) ∘ (A • f)` unconditionally. -/
+theorem lem_cdprops_endo_iv {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V]
+    (f g : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V)
+    {A B : Set (FreeMonoid Γ)} (hdisj : Disjoint A B)
+    (hAB : PairwisePrefixIncomparable (A ∪ B)) :
+    (partialEvalEndo A f).comp (partialEvalEndo B g) =
+      (partialEvalEndo B g).comp (partialEvalEndo A f) := by
+  have hA := hAB.mono Set.subset_union_left; have hB := hAB.mono Set.subset_union_right
+  have hBA : PairwisePrefixIncomparable (B ∪ A) := by simpa [Set.union_comm] using hAB
+  refine algHomV_disj_ext hdisj hAB _ _ (fun u huA z s hnotB ↦ ?_) (fun v hvB z s hnotA ↦ ?_)
+    (fun w s hnotA hnotB ↦ ?_) <;> simp only [AlgHom.coe_comp, Function.comp_apply]
+  · rw [partialEvalEndo_X_of_not_prefix g hnotB s, partialEvalEndo_X_of_mem hA f huA z s,
+      partialEvalEndo_fix_of_disjoint g hdisj hAB huA]
+  · rw [partialEvalEndo_X_of_mem hB g hvB z s, partialEvalEndo_X_of_not_prefix f hnotA s,
+      partialEvalEndo_X_of_mem hB g hvB z s, partialEvalEndo_fix_of_disjoint f hdisj.symm hBA hvB]
+  · rw [partialEvalEndo_X_of_not_prefix g hnotB s, partialEvalEndo_X_of_not_prefix f hnotA s,
+      partialEvalEndo_X_of_not_prefix g hnotB s]
+
+/-- Second part of **Lemma `lem:cdprops` (iv) on `V`-fixing endomorphisms**:
+`(A • f) ∘ (B • f) = (A ∪ B) • f`. -/
+theorem lem_cdprops_endo_iv_union {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V]
+    (f : MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V)
+    {A B : Set (FreeMonoid Γ)} (hdisj : Disjoint A B)
+    (hAB : PairwisePrefixIncomparable (A ∪ B)) :
+    (partialEvalEndo A f).comp (partialEvalEndo B f) = partialEvalEndo (A ∪ B) f := by
+  have hA := hAB.mono Set.subset_union_left; have hB := hAB.mono Set.subset_union_right
+  have hBA : PairwisePrefixIncomparable (B ∪ A) := by simpa [Set.union_comm] using hAB
+  refine algHomV_disj_ext hdisj hAB _ _ (fun u huA z s hnotB ↦ ?_) (fun v hvB z s _ ↦ ?_)
+    (fun w s hnotA hnotB ↦ ?_) <;> simp only [AlgHom.coe_comp, Function.comp_apply]
+  · rw [partialEvalEndo_X_of_not_prefix f hnotB s, partialEvalEndo_X_of_mem hA f huA z s,
+      partialEvalEndo_X_of_mem hAB f (Or.inl huA) z s]
+  · rw [partialEvalEndo_X_of_mem hB f hvB z s, partialEvalEndo_X_of_mem hAB f (Or.inr hvB) z s,
+      partialEvalEndo_fix_of_disjoint f hdisj.symm hBA hvB]
+  · rw [partialEvalEndo_X_of_not_prefix f hnotB s, partialEvalEndo_X_of_not_prefix f hnotA s,
+      partialEvalEndo_X_of_not_prefix f (fun x hx ↦ Or.elim hx (hnotA x) (hnotB x)) s]
+
+/-- Lift `h : FS →ₐ[ℝ] V` to a `V`-fixing endomorphism of `V[Σ* · S]` on `Σ* · S`. -/
+noncomputable def liftVAlgHom {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    (h : FreeSRAlgebra Γ S →ₐ[ℝ] V) :
+    MvPolynomial (FreeMonoid Γ × S) V →ₐ[V] MvPolynomial (FreeMonoid Γ × S) V :=
+  MvPolynomial.aeval fun p ↦ MvPolynomial.C (h (MvPolynomial.X (Sum.inr p)))
+
+/-- Bridge: `partialEvalEndo B (liftVAlgHom h)` coincides with `partialEvalLift B h`. -/
+theorem partialEvalEndo_liftVAlgHom {Γ S V : Type*} [CommRing V] [Algebra ℝ V]
+    [MRAlgebra (FreeMonoid Γ) ℝ V] {B : Set (FreeMonoid Γ)} (hB : PairwisePrefixIncomparable B)
+    (h : FreeSRAlgebra Γ S →ₐ[ℝ] V) : partialEvalEndo B (liftVAlgHom h) = partialEvalLift B h := by
+  apply MvPolynomial.algHom_ext; rintro ⟨w, s⟩
+  by_cases hx : ∃ x ∈ B, IsWordPrefix x w
+  · rcases hx with ⟨x, hxB, hpref⟩; obtain ⟨z, rfl⟩ := isWordPrefix_iff_exists_mul.mp hpref
+    rw [partialEvalEndo_X_of_mem hB _ hxB z s]
+    simp [partialEvalLift, partialEval_X_inr_of_mem hB h hxB z s, liftVAlgHom]
+  · have hnot : ∀ x ∈ B, ¬ IsWordPrefix x w := fun x hxB hp ↦ hx ⟨x, hxB, hp⟩
+    rw [partialEvalEndo_X_of_not_prefix _ hnot s]
+    simp [partialEvalLift, partialEval_X_inr_of_not_prefix h hnot s]
 
 end Papers.arxiv_2507_10980

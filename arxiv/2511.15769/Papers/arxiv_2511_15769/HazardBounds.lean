@@ -46,25 +46,25 @@ counterexamples for the two compiled boundary omissions.
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2511.15769v1`):
-* Mixed partial and `\label{eq: B'(x) bounds}` (`main.tex:116-149`):
+* Mixed partial and Eq. (4) (`main.tex:116-149`):
   `hasDerivAt_jointSurvival_mixed`, `afcJointDensity_eq_expanded`,
   `afcJointDensity_nonneg_iff_beta_deriv_bounds`, `afcJointDensity_nonneg_forall_pos_iff`,
   `afcJointDensity_nonneg_iff_sSup_le_sInf`, `one_le_afcScaleScore_of_deriv_nonpos`,
   `one_le_sInf_afcScaleScore_of_deriv_nonpos`,
   `afcJointDensity_nonneg_of_deriv_nonpos_of_nonneg_le`.
-* `\label{eq: beta(x) general}`, `\label{eq: tau bounds}`
+* Eq. (5), Eq. (7)
   (`main.tex:151-205`): `afcAccel_zero`, `afcAccel_tau_zero`, `afcAccel_pos`,
   `monotoneOn_afcAccel`, `continuousWithinAt_afcAccel_zero`, `tendsto_afcAccel_nhdsGT_zero`,
   `hasDerivAt_afcAccel_pos`, `hasDerivAt_afcAccel`, `eq_afcAccel_one_of_ode`,
   `beta_deriv_bounds_iff_hazardRatio_bounds`, `hazardRatio_eq_scaledHazard_div`,
   `tendsto_hazardRatio_nhdsGT_zero`.
-* `\label{thm: ABC}` and Remarks 1–2 (`main.tex:207-265`):
+* Theorem 2 and Remarks 1–2 (`main.tex:207-265`):
   `scaledHazard_monotoneOn_of_forall_tau_Ioc`, `scaledHazard_monotoneOn_of_forall_tau_Icc`,
   `hazardRatio_mem_Icc_of_scaledHazard_monotoneOn`, `tau_mem_Ioc_or_scaledHazard_const`,
   `tau_mem_Icc_or_scaledHazard_const`, `hazardRatio_eq_one_of_scaledHazard_const`,
   `not_scaledHazard_const_of_isSmoothLifetimePair`, `strictMonoOn_scaledHazard_of_monotoneOn`,
   `monotoneOn_scaledHazard_of_factor_hazard`.
-* `\label{thm: ifr hazard}` and `\label{thm: factor hazard}` (`main.tex:1311-1376`):
+* Theorem 3 and Theorem 4 (`main.tex:1311-1376`):
   `hazardRatio_bounds_iff_of_monotoneOn_hazard`, `hazardRatio_bounds_iff_of_monotoneOn_hazard_all`,
   `hazardRatio_factor_eq`, `hazardRatio_mem_Icc_of_factor_hazard`,
   `hazardRatio_bounds_iff_of_factor_hazard_pos_exp`, `hazardRatio_bounds_iff_of_factor_hazard`,
@@ -80,12 +80,12 @@ Source file: `main.tex` (`arXiv:2511.15769v1`):
   (`afcJointDensity_nonneg_of_deriv_nonpos_of_nonneg_le`), while both unconditional claims fail on
   genuine paper densities (`expDensity 1` and `gammaDensity 1 (1/2)`, disproved in
   `Exponential.lean` and `Gamma.lean`).
-* In `\label{thm: ABC}` part (1) (`main.tex:216-222`), $A$ and $B$ carry a free parameter $\tau$,
+* In Theorem 2 part (1) (`main.tex:216-222`), $A$ and $B$ carry a free parameter $\tau$,
   whereas the proof (`main.tex:231`) sets $\tau := y / x \in (0, 1]$ varying with $(x, y)$:
   `exists_smoothLifetimePair_abc_fixed_tau_counterexample` constructs an `IsSmoothLifetimePair`
   satisfying $A(1/100)$ and $B(1/100)$ with non-monotone $\phi$, while
   `scaledHazard_monotoneOn_of_forall_tau_Ioc` proves the universal-$\tau$ statement.
-* In `\label{thm: factor hazard}` (`main.tex:1345-1375`), $\tau^p > 1$ for $\tau > 1$ fails when
+* In Theorem 4 (`main.tex:1345-1375`), $\tau^p > 1$ for $\tau > 1$ fails when
   $p = 0$ and $g$ is constant (`factor_hazard_p_zero_const_counterexample`); necessity holds
   whenever $p > 0$ or $g$ is non-constant (`hazardRatio_bounds_iff_of_factor_hazard`), and
   unconditionally for any `IsSmoothLifetimePair`

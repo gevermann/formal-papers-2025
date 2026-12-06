@@ -26,8 +26,9 @@ in Multicomplex and Clifford Algebras*, `arXiv:2509.23369v1` (`main.tex:330-420`
   principal units `u : Fin n → A` satisfying `u i ^ 2 = sqSign i` (`sqSign i ∈ {-1, 0, 1}`) and
   `u i * u j = lam • (u j * u i)` for `i ≠ j`, together with the standard basis
   `stdBasis p = ∏ k : Fin n, (u k) ^ (bin n p k).val` indexed by `Fin (2 ^ n)`.
-- `HypercomplexBasis.lam_eq_one_or_neg_one`: for `2 ≤ n` over an integral domain `K`, the
-  commutation scalar satisfies `lam = 1 ∨ lam = -1`.
+- `HypercomplexBasis.lam_eq_one_or_neg_one` and `lam_eq_one_or_neg_one_counterexample_one`: for
+  `2 ≤ n` over an integral domain `K`, the commutation scalar satisfies `lam = 1 ∨ lam = -1`,
+  together with the `n = 1` counterexample showing `2 ≤ n` is essential.
 - `inversionCount`, `hypercomplexMult`: number of bit inversions `(k, l)` (`l < k`, `p_k = 1`,
   `q_l = 1`) and the explicit standard-basis multiplier function.
 - `HypercomplexBasis.hasMultIndex_xor`: the standard basis of any hypercomplex algebra has
@@ -44,7 +45,7 @@ in Multicomplex and Clifford Algebras*, `arXiv:2509.23369v1` (`main.tex:330-420`
 - `main.tex:333-343` (Definition 4):
   `HypercomplexBasis`, `ModelHypercomplex`, `ModelHypercomplex.hypercomplexBasis`.
 - `main.tex:345-354` (Proposition 5):
-  `HypercomplexBasis.lam_eq_one_or_neg_one`.
+  `HypercomplexBasis.lam_eq_one_or_neg_one`, `lam_eq_one_or_neg_one_counterexample_one`.
 - `main.tex:355-357` (Remark 6) and `main.tex:358-369`: `unitIndex`, `binaryProd`,
   `HypercomplexBasis.stdBasis_zero`, `HypercomplexBasis.stdBasis_unitIndex`.
 - `main.tex:370-400` (Theorem 7): `inversionCount`,
@@ -56,10 +57,15 @@ in Multicomplex and Clifford Algebras*, `arXiv:2509.23369v1` (`main.tex:330-420`
 
 ## Formalization Notes
 
-None.
+Proposition 5 (`main.tex:345-354`) infers `λ ∈ {1, -1}` by applying `u_i u_j = λ u_j u_i` for a pair
+of distinct indices `i ≠ j` (`1 ≤ i, j ≤ n`), which implicitly assumes `2 ≤ n` (`n ≥ 2`). When
+`n ≤ 1`, the condition `∀ i j, i ≠ j → u_i u_j = λ u_j u_i` holds vacuously for any scalar `λ ∈ K`,
+including `λ = 0` (`lam_eq_one_or_neg_one_counterexample_one`).
+`HypercomplexBasis.lam_eq_one_or_neg_one` makes `2 ≤ n` explicit. See
+`README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_23369
 
@@ -67,7 +73,7 @@ section Definitions
 
 /-- Index in `Fin (2 ^ n)` with a single `1`-bit at position `k : Fin n`, corresponding to the
 `k`-th principal unit `u k`. -/
-def unitIndex (n : ℕ) (k : Fin n) : Fin (2 ^ n) :=
+@[expose] def unitIndex (n : ℕ) (k : Fin n) : Fin (2 ^ n) :=
   val n (Pi.single k 1)
 
 theorem unitIndex_def (n : ℕ) (k : Fin n) :
@@ -81,7 +87,7 @@ theorem bin_unitIndex (n : ℕ) (k : Fin n) :
 
 /-- Ordered product `(List.ofFn fun k : Fin n ↦ (u k) ^ (bin n p k).val).prod` associated to the
 `n`-bit binary representation of `p : Fin (2 ^ n)` in a (not necessarily commutative) monoid `A`. -/
-def binaryProd {A : Type*} [Monoid A] {n : ℕ} (u : Fin n → A) (p : Fin (2 ^ n)) : A :=
+@[expose] def binaryProd {A : Type*} [Monoid A] {n : ℕ} (u : Fin n → A) (p : Fin (2 ^ n)) : A :=
   (List.ofFn fun k : Fin n ↦ (u k) ^ (bin n p k).val).prod
 
 theorem binaryProd_def {A : Type*} [Monoid A] {n : ℕ} (u : Fin n → A) (p : Fin (2 ^ n)) :
@@ -163,7 +169,7 @@ theorem HypercomplexBasis.stdBasis_unitIndex {K A : Type*} [CommRing K] [Ring A]
 /-- Number of inversions `(k, l) : Fin n × Fin n` with `l < k`, bit `k` of `p` equal to `1`, and
 bit `l` of `q` equal to `1`. This counts the adjacent transpositions `u k * u l = lam • (u l * u k)`
 required to merge `binaryProd u p` and `binaryProd u q`. -/
-def inversionCount (n : ℕ) (p q : Fin (2 ^ n)) : ℕ :=
+@[expose] def inversionCount (n : ℕ) (p q : Fin (2 ^ n)) : ℕ :=
   (Finset.univ.filter fun kl : Fin n × Fin n ↦
     kl.2 < kl.1 ∧ (bin n p kl.1).1 = 1 ∧ (bin n q kl.2).1 = 1).card
 
@@ -175,7 +181,7 @@ theorem inversionCount_def (n : ℕ) (p q : Fin (2 ^ n)) :
 
 /-- Multiplier function `s(p, q)` of the standard basis of a hypercomplex algebra with
 commutation scalar `lam` and quadratic signs `sqSign`. -/
-def hypercomplexMult {K : Type*} [CommRing K] {n : ℕ}
+@[expose] def hypercomplexMult {K : Type*} [CommRing K] {n : ℕ}
     (lam : K) (sqSign : Fin n → K) (p q : Fin (2 ^ n)) : K :=
   (∏ k : Fin n, if (bin n p k).1 = 1 ∧ (bin n q k).1 = 1 then sqSign k else 1) *
     lam ^ inversionCount n p q
@@ -565,7 +571,7 @@ theorem coeff_add (x y : ModelHypercomplex K n lam hlam sqSign) (r : Fin (2 ^ n)
   rfl
 
 /-- Standard basis vector `e_p` of `ModelHypercomplex K n lam hlam sqSign`. -/
-noncomputable def basisVec (p : Fin (2 ^ n)) : ModelHypercomplex K n lam hlam sqSign :=
+@[expose] noncomputable def basisVec (p : Fin (2 ^ n)) : ModelHypercomplex K n lam hlam sqSign :=
   ⟨Pi.single (M := fun _ ↦ K) p 1⟩
 
 @[simp]
@@ -634,7 +640,7 @@ end Cocycle
 section RingStructure
 
 /-- Coordinate vector of the hypercomplex product `x * y` in `ModelHypercomplex`. -/
-def mulCoeff {K : Type*} [CommRing K] {n : ℕ} {lam : K} {hlam : lam ^ 2 = 1}
+@[expose] def mulCoeff {K : Type*} [CommRing K] {n : ℕ} {lam : K} {hlam : lam ^ 2 = 1}
     {sqSign : Fin n → K} (x y : ModelHypercomplex K n lam hlam sqSign) (r : Fin (2 ^ n)) : K :=
   ∑ p : Fin (2 ^ n),
     x.coeff p * y.coeff (bitXor n p r) * hypercomplexMult lam sqSign p (bitXor n p r)
@@ -1081,7 +1087,7 @@ theorem basisVec_eq_binaryProd {K : Type*} [CommRing K] {n : ℕ}
 
 /-- Endows `ModelHypercomplex K n lam hlam sqSign` with a `HypercomplexBasis` for any `n`, any
 `lam` with `hlam : lam ^ 2 = 1`, and any `sqSign : Fin n → {-1, 0, 1}`. -/
-noncomputable def hypercomplexBasis {K : Type*} [CommRing K] (n : ℕ)
+@[expose] noncomputable def hypercomplexBasis {K : Type*} [CommRing K] (n : ℕ)
     (lam : K) (hlam : lam ^ 2 = 1) (sqSign : Fin n → K)
     (hsq : ∀ i : Fin n, sqSign i ∈ ({-1, 0, 1} : Set K)) :
     HypercomplexBasis K (ModelHypercomplex K n lam hlam sqSign) n where
@@ -1101,5 +1107,29 @@ end RingStructure
 end ModelHypercomplex
 
 end Model
+
+section Counterexamples
+
+/-- Counterexample showing that `2 ≤ n` in `HypercomplexBasis.lam_eq_one_or_neg_one`
+(Proposition 5, `main.tex:345-354`) is essential: at `n = 1`, the condition
+`∀ i j, i ≠ j → u i * u j = lam • (u j * u i)` holds vacuously for any scalar `lam : K`,
+including `lam = 0 ∉ {1, -1}`. -/
+theorem lam_eq_one_or_neg_one_counterexample_one :
+    ∃ h : HypercomplexBasis ℤ (ModelHypercomplex ℤ 1 1 (one_pow 2) (fun _ ↦ (-1 : ℤ))) 1,
+      h.lam ≠ 1 ∧ h.lam ≠ -1 := by
+  let h₁ := ModelHypercomplex.hypercomplexBasis 1 (1 : ℤ) (one_pow 2) (fun _ ↦ (-1 : ℤ))
+    (fun _ ↦ Or.inl rfl)
+  let h : HypercomplexBasis ℤ (ModelHypercomplex ℤ 1 1 (one_pow 2) (fun _ ↦ (-1 : ℤ))) 1 :=
+    { u := h₁.u
+      lam := 0
+      sqSign := h₁.sqSign
+      sqSign_mem := h₁.sqSign_mem
+      u_sq := h₁.u_sq
+      u_comm := fun i j hij ↦ False.elim (hij (Subsingleton.elim i j))
+      stdBasis := h₁.stdBasis
+      stdBasis_eq := h₁.stdBasis_eq }
+  refine ⟨h, by decide, by decide⟩
+
+end Counterexamples
 
 end Papers.arxiv_2509_23369

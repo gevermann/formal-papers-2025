@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ machinery used in the proof of Lemma 2.9 of Dufour–Prieto-Rumeau (2025) / `arX
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasurableSpace MeasureTheory Preorder ProbabilityTheory Set
 open scoped ENNReal NNReal ProbabilityTheory Topology
@@ -306,6 +306,7 @@ lemma stationary_restrict_map_eq_compProd (M : AbsorbingMDP X A d)
 
 /-- Policy that follows `π₀` strictly before time `t` and switches to the stationary policy `φ`
 from time `t` onwards. -/
+@[expose]
 noncomputable def switchedPolicy (M : AbsorbingMDP X A d) (π₀ : Policy M)
     (φ : StationaryPolicy M) (t : ℕ) : Policy M where
   kernel n :=
@@ -328,6 +329,7 @@ lemma switchedPolicy_def (M : AbsorbingMDP X A d) (π₀ : Policy M)
       else φ.kernel.comap History.currentState (measurable_currentState n) := rfl
 
 /-- Substochastic state transition kernel `(x, B) ↦ ∫_A Q(B ∩ Δ^c | x, a) φ(da | x)` on `X`. -/
+@[expose]
 noncomputable def absorbedStateKernel (M : AbsorbingMDP X A d)
     (φ : StationaryPolicy M) : Kernel X X :=
   (M.transition ∘ₖ ((Kernel.id : Kernel X X) ⊗ₖ φ.kernel.prodMkRight X)).restrict
@@ -361,6 +363,7 @@ lemma absorbedStateKernel_bind (M : AbsorbingMDP X A d) (φ : StationaryPolicy M
     (hB.inter M.measurableSet_absorbingSet.compl)).lintegral_prod_right')]
 
 /-- `n`-step Chapman–Kolmogorov iterates of `absorbedStateKernel M φ`. -/
+@[expose]
 noncomputable def absorbedStateKernelPow (M : AbsorbingMDP X A d)
     (φ : StationaryPolicy M) : ℕ → Kernel X X
   | 0 => Kernel.id
@@ -385,7 +388,7 @@ lemma absorbedStateKernelPow_bind_invariant (M : AbsorbingMDP X A d)
   | zero => simp [absorbedStateKernelPow]
   | succ n ih =>
     dsimp [absorbedStateKernelPow]
-    rw [← Measure.comp_assoc, ih, absorbedStateKernel_bind, hinv]
+    rw [← Measure.comp_assoc, ih, absorbedStateKernel_bind M φ, hinv]
 
 end StationaryRecurrence
 

@@ -17,17 +17,17 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 /-!
 # Moore–Penrose Representation and Basic Error Estimate for Method III
 
-This module formalizes Section 4 (`A basic error estimate`, `\label{Sec:error}`) — together with
-the Section 1 exact-data comparison (`\label{eq:trno}`) — of Martin Hanke and Otmar Scherzer,
-*Addendum on data driven regularization by projection* (`arXiv:2508.07709v1`), over arbitrary
-(possibly infinite-dimensional) complete real Hilbert spaces `X` and `Y`:
+This module formalizes Section 4 (`A basic error estimate`, `HanSch25.tex:638-793`) — together with
+the Section 1 exact-data comparison (eq. (2), `HanSch25.tex:225-229`) — of Martin Hanke and Otmar
+Scherzer, *Addendum on data driven regularization by projection* (`arXiv:2508.07709v1`), over
+arbitrary (possibly infinite-dimensional) complete real Hilbert spaces `X` and `Y`:
 
-1. **Moore–Penrose representation of `K_n` (`Lemma \ref{Lem:MoorePenrose}`)**: for
+1. **Moore–Penrose representation of `K_n` (Lemma 4.1, `HanSch25.tex:682-687`)**: for
    `A = U_n Λ L_n^\dagger`, the identities `K_n A = P_{R(K_n)}`, `A K_n A = A`, and
    `K_n A K_n = K_n` hold unconditionally, and when `K_n|_{E_n}` is injective we also have
    `A K_n = P_{E_n}` and hence `K_n^\dagger = U_n Λ L_n^\dagger` and
    `x_n^{III} = x°_n + K_n^\dagger (y - y°_n)`.
-2. **Comparison of Method I and Method III (`\label{Fig2}`, `\label{eq:trno}`)**: when `x°_n = 0`
+2. **Comparison of Method I and Method III (Fig. 2 and eq. (2))**: when `x°_n = 0`
    and `y°_n = 0`, `E_n = X_n` and `centeredEmpiricalOp x yData = empiricalOp x yData`; Method III
    coincides with Method I whenever `K_n|_{X_n}` is injective, whereas in the non-injective case
    they select minimum-norm solutions in the Cameron–Martin norm and the ambient `X`-norm,
@@ -36,46 +36,50 @@ the Section 1 exact-data comparison (`\label{eq:trno}`) — of Martin Hanke and 
    failing when `x°_n ∉ E_n` (`exists_exact_injective_methodI_ne_methodIII`).
 3. **Sufficient conditions for injectivity of `K_n|_{E_n}`**: satisfied when training data are
    exact and `K` is injective on `E_n`, or when `dim(span{y_1 - y°_n, ..., y_n - y°_n}) = n - 1`.
-4. **Error decomposition and norm bound for Method III (`Proposition \ref{Prop:Thm3.24}`)**:
+4. **Error decomposition and norm bound for Method III (Proposition 4.2, `HanSch25.tex:748-763`)**:
    exact operator norm `‖K_n^\dagger‖ = 1 / μ_n` (`norm_moorePenrose_centeredEmpiricalOp_eq`),
    error term `d_n = K_n^\dagger r_n` (`methodIIIErrorTerm`), decomposition
    `x_n^{III} - x^\dagger = (I - P_{E_n})(x°_n - x^\dagger) + d_n`, bound
-   `‖d_n‖_X ≤ μ_n⁻¹ (‖(K - K_n)(x°_n - x^\dagger)‖_Y + ‖y°_n - K x°_n‖_Y)`, and non-degenerate
-   joint-hypothesis witness `exists_proposition_error_estimate_witness`.
+   `‖d_n‖_X ≤ μ_n⁻¹ (‖(K - K_n)(x°_n - x^\dagger)‖_Y + ‖y°_n - K x°_n‖_Y)` under
+   `1 ≤ dim E_n` (`CompactSVD.proposition_error_estimate`), and non-degenerate joint-hypothesis
+   witness `exists_proposition_error_estimate_witness`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.07709».CompactSVD.moorePenrose_centeredEmpiricalOp`,
-  `Papers.«arxiv-2508.07709».CompactSVD.methodIII_eq_sampleMean_add_moorePenrose`.
-* `Papers.«arxiv-2508.07709».CompactSVD.methodIII_eq_methodI_of_sampleMean_eq_zero_of_injOn`,
-  `Papers.«arxiv-2508.07709».exists_zeroMean_methodI_ne_methodIII_finTwo`,
-  `Papers.«arxiv-2508.07709».CompactSVD.methodIII_eq_methodI_of_exact_of_injOn_of_sampleMean_mem`,
-  `CompactSVD.methodIII_eq_methodI_of_exact_of_injOn_of_sampleMean_eq_zero`, and
-  `Papers.«arxiv-2508.07709».exists_exact_injective_methodI_ne_methodIII`.
-* `Papers.«arxiv-2508.07709».injOn_centeredEmpiricalOp_of_exact_of_injOn`,
-  `Papers.«arxiv-2508.07709».injOn_centeredEmpiricalOp_of_finrank_centeredSubspace_eq_sub_one`.
-* `Papers.«arxiv-2508.07709».smallestCenteredSingularVal`,
-  `Papers.«arxiv-2508.07709».norm_moorePenrose_centeredEmpiricalOp_eq`,
-  `Papers.«arxiv-2508.07709».methodIIIErrorTerm`,
-  `Papers.«arxiv-2508.07709».CompactSVD.methodIII_sub_exact_eq_add_residual`,
-  `Papers.«arxiv-2508.07709».norm_methodIII_error_term_le`,
-  `Papers.«arxiv-2508.07709».CompactSVD.proposition_error_estimate`,
-  `Papers.«arxiv-2508.07709».CompactSVD.exists_proposition_error_estimate`,
-  `Papers.«arxiv-2508.07709».exists_proposition_error_estimate_witness`.
+* `Papers.arxiv_2508_07709.CompactSVD.moorePenrose_centeredEmpiricalOp`,
+  `Papers.arxiv_2508_07709.CompactSVD.methodIII_eq_sampleMean_add_moorePenrose`.
+* `Papers.arxiv_2508_07709.CompactSVD.methodIII_eq_methodI_of_sampleMean_eq_zero_of_injOn`,
+  `Papers.arxiv_2508_07709.exists_zeroMean_methodI_ne_methodIII_finTwo`,
+  `Papers.arxiv_2508_07709.CompactSVD.methodIII_eq_methodI_of_exact_of_injOn_of_sampleMean_mem`,
+  `Papers.arxiv_2508_07709.CompactSVD.methodIII_eq_methodI_of_exact_of_injective_of_sampleMean_mem`,
+  `Papers.arxiv_2508_07709.CompactSVD.methodIII_eq_methodI_of_exact_of_injOn_of_sampleMean_eq_zero`,
+  and `Papers.arxiv_2508_07709.exists_exact_injective_methodI_ne_methodIII`.
+* `Papers.arxiv_2508_07709.injOn_centeredEmpiricalOp_of_exact_of_injOn`,
+  `Papers.arxiv_2508_07709.injOn_centeredEmpiricalOp_of_finrank_centeredSubspace_eq_sub_one`.
+* `Papers.arxiv_2508_07709.smallestCenteredSingularVal`,
+  `Papers.arxiv_2508_07709.norm_moorePenrose_centeredEmpiricalOp_eq`,
+  `Papers.arxiv_2508_07709.methodIIIErrorTerm`,
+  `Papers.arxiv_2508_07709.methodIIIErrorTerm_eq_zero_of_finrank_eq_zero`,
+  `Papers.arxiv_2508_07709.CompactSVD.methodIII_sub_exact_eq_add_residual`,
+  `Papers.arxiv_2508_07709.norm_methodIII_error_term_le`,
+  `Papers.arxiv_2508_07709.CompactSVD.proposition_error_estimate`,
+  `Papers.arxiv_2508_07709.CompactSVD.exists_proposition_error_estimate`,
+  `Papers.arxiv_2508_07709.exists_proposition_error_estimate_witness`.
 
 ## Source correspondence
 
-`HanSch25.tex` (`arXiv:2508.07709v1`, Section 1 `\label{eq:trno}`, Section 4 `\label{Sec:error}`):
+`HanSch25.tex` (`arXiv:2508.07709v1`, Section 1 eq. (2), Section 4 `HanSch25.tex:638-793`):
 
-* Exact-data comparison of Methods I and III (`\label{eq:trno}`, lines 225–229):
+* Exact-data comparison of Methods I and III (eq. (2), lines 225–229):
   `CompactSVD.methodIII_eq_methodI_of_exact_of_injOn_of_sampleMean_mem`,
+  `CompactSVD.methodIII_eq_methodI_of_exact_of_injective_of_sampleMean_mem`,
   `CompactSVD.methodIII_eq_methodI_of_exact_of_injOn_of_sampleMean_eq_zero`,
   `exists_exact_injective_methodI_ne_methodIII`.
-* Zero-mean comparison of Methods I and III and `\label{Fig2}` (lines 641–662):
+* Zero-mean comparison of Methods I and III and Fig. 2 (lines 641–662):
   `centeredEmpiricalOp_eq_empiricalOp_of_sampleMean_eq_zero`,
   `CompactSVD.methodIII_eq_methodI_of_sampleMean_eq_zero_of_injOn`,
   `exists_zeroMean_methodI_ne_methodIII_finTwo`.
-* `\label{Lem:MoorePenrose}` and `\label{eq:KnA}` (lines 682–725):
+* Lemma 4.1 and eq. (26) (lines 682–725):
   `CompactSVD.centeredEmpiricalOp_comp_moorePenroseCandidate`,
   `CompactSVD.moorePenroseCandidate_comp_centeredEmpiricalOp_comp_self`,
   `CompactSVD.centeredEmpiricalOp_comp_moorePenroseCandidate_comp_self`,
@@ -85,15 +89,16 @@ the Section 1 exact-data comparison (`\label{eq:trno}`) — of Martin Hanke and 
 * Sufficient injectivity conditions (lines 739–744):
   `injOn_centeredEmpiricalOp_of_exact_of_injOn`,
   `injOn_centeredEmpiricalOp_of_finrank_centeredSubspace_eq_sub_one`.
-* `\label{Prop:Thm3.24}`, `\label{eq:xbayes-error}`, `\label{eq:rn}`, and `\label{eq:dn}` (lines
-  748–788): `smallestCenteredSingularVal`, `norm_moorePenrose_centeredEmpiricalOp_eq`,
-  `methodIIIErrorTerm`, `CompactSVD.methodIII_sub_exact_eq_add_residual`,
+* Proposition 4.2 and eqs. (27)–(29) (lines 748–788):
+  `smallestCenteredSingularVal`, `norm_moorePenrose_centeredEmpiricalOp_eq`,
+  `methodIIIErrorTerm`, `methodIIIErrorTerm_eq_zero_of_finrank_eq_zero`,
+  `CompactSVD.methodIII_sub_exact_eq_add_residual`,
   `norm_methodIII_error_term_le`, `CompactSVD.proposition_error_estimate`,
   `CompactSVD.exists_proposition_error_estimate`, `exists_proposition_error_estimate_witness`.
 
 ## Formalization notes
 
-In `HanSch25.tex:225-229` (`\label{eq:trno}`, `arXiv:2508.07709v1`), Section 1 states that if the
+In `HanSch25.tex:225-229` (eq. (2), `arXiv:2508.07709v1`), Section 1 states that if the
 training data are exact (`K x_k = y_k`) and `K` is injective, then Method III reduces to Method I.
 When `x°_n ∉ E_n` (i.e., `p' = p - 1`), Method I minimizes over the linear subspace `X_n` whereas
 Method III minimizes over the proper affine hyperplane `x°_n + E_n ⊂neq X_n`, so the two
@@ -111,7 +116,7 @@ open scoped BigOperators ENNReal InnerProductSpace
 
 namespace Papers.arxiv_2508_07709
 
-/-! ### 1. Moore–Penrose Generalized Inverse of `K_n` (`Lemma \ref{Lem:MoorePenrose}`) -/
+/-! ### 1. Moore–Penrose Generalized Inverse of `K_n` (Lemma 4.1) -/
 
 section MoorePenroseLemma
 
@@ -121,6 +126,7 @@ variable {X Y : Type*}
 
 /-- Candidate Moore–Penrose inverse `A = U_n Λ L_n^\dagger : Y →L[ℝ] X` for
 `K_n = centeredEmpiricalOp x yData`. -/
+@[nolint defsWithUnderscore]
 noncomputable def CompactSVD.moorePenroseCandidate {n : ℕ} {x : Fin n → X}
     (S : CompactSVD (centeredSample x)) (yData : Fin n → Y) : Y →L[ℝ] X :=
   S.leftCLM ∘L S.diagCLM ∘L
@@ -304,7 +310,7 @@ theorem CompactSVD.moorePenroseCandidate_comp_centeredEmpiricalOp {n : ℕ} {x :
             rw [real_inner_comm]
             exact Submodule.starProjection_inner_eq_zero u w hw
 
-/-- **Lemma 4.1 (`\label{Lem:MoorePenrose}`)**: if `K_n|_{E_n}` is injective, then the
+/-- **Lemma 4.1 (`HanSch25.tex:682-687`)**: if `K_n|_{E_n}` is injective, then the
 Moore–Penrose generalized inverse of `K_n = centeredEmpiricalOp x yData` is
 `K_n^\dagger = U_n Λ L_n^\dagger`. -/
 theorem CompactSVD.moorePenrose_centeredEmpiricalOp {n : ℕ} {x : Fin n → X}
@@ -349,7 +355,7 @@ theorem CompactSVD.methodIII_eq_sampleMean_add_moorePenrose {n : ℕ} {x : Fin n
 
 end MoorePenroseLemma
 
-/-! ### 2. Zero-Mean Comparison of Method I and Method III (`\label{Fig2}`) -/
+/-! ### 2. Zero-Mean Comparison of Method I and Method III (Fig. 2) -/
 
 section ZeroMeanComparison
 
@@ -391,9 +397,9 @@ theorem CompactSVD.methodIII_eq_methodI_of_sampleMean_eq_zero_of_injOn {n : ℕ}
         (isClosed_range_centeredEmpiricalOp x yData))
   rw [hMP]
 
-/-- Concrete two-dimensional witness (`\label{Fig2}`) showing that when `x°_n = 0`, `y°_n = 0`,
-and `K_n|_{X_n}` fails to be injective, Method I (minimum `X`-norm) and Method III (minimum
-Cameron–Martin norm) produce distinct reconstructions. -/
+/-- Concrete two-dimensional witness (Fig. 2, `HanSch25.tex:641-662`) showing that when `x°_n = 0`,
+`y°_n = 0`, and `K_n|_{X_n}` fails to be injective, Method I (minimum `X`-norm) and Method III
+(minimum Cameron–Martin norm) produce distinct reconstructions. -/
 theorem exists_zeroMean_methodI_ne_methodIII_finTwo :
     ∃ (x : Fin 4 → EuclideanSpace ℝ (Fin 2)) (yData : Fin 4 → EuclideanSpace ℝ (Fin 2))
       (S : CompactSVD (centeredSample x)) (y : EuclideanSpace ℝ (Fin 2)),
@@ -569,7 +575,7 @@ theorem exists_zeroMean_methodI_ne_methodIII_finTwo :
   rw [hz0, hz1] at huI_sq_le
   norm_num at huI_sq_le
 
-/-- Section 1 exact-data comparison (`\label{eq:trno}`, `HanSch25.tex:225-229`): when training
+/-- Section 1 exact-data comparison (eq. (2), `HanSch25.tex:225-229`): when training
 pairs are exact (`y_k = K x_k`), `K|_{X_n}` is injective, and `x°_n ∈ E_n = centeredSubspace x`,
 Method III coincides with Method I (`S.methodIII yData y = methodI x yData y`). -/
 theorem CompactSVD.methodIII_eq_methodI_of_exact_of_injOn_of_sampleMean_mem
@@ -614,6 +620,16 @@ theorem CompactSVD.methodIII_eq_methodI_of_exact_of_injOn_of_sampleMean_mem
   rw [S.methodIII_eq_sampleMean_add_moorePenrose hinj' y, hMP, hyMean, map_sub,
     ← methodI_def, ← methodI_def, hmean_rec]
   abel
+
+/-- Section 1 exact-data comparison (eq. (2), `HanSch25.tex:225-229`) for globally injective `K`:
+when `y_k = K x_k`, `K` is injective, and `x°_n ∈ E_n = centeredSubspace x`, Method III coincides
+with Method I. -/
+theorem CompactSVD.methodIII_eq_methodI_of_exact_of_injective_of_sampleMean_mem
+    {n : ℕ} {x : Fin n → X} (S : CompactSVD (centeredSample x))
+    {yData : Fin n → Y} {K : X →L[ℝ] Y} (hexact : ∀ k, yData k = K (x k))
+    (hinj : Function.Injective K) (hmean : sampleMean x ∈ centeredSubspace x) (y : Y) :
+    S.methodIII yData y = methodI x yData y :=
+  S.methodIII_eq_methodI_of_exact_of_injOn_of_sampleMean_mem hexact hinj.injOn hmean y
 
 /-- Section 1 exact-data comparison specialized to zero sample mean (`x°_n = 0`): when training
 pairs are exact (`y_k = K x_k`), `K|_{X_n}` is injective, and `x°_n = 0`, Method III coincides
@@ -708,7 +724,7 @@ private lemma add_mem_orthogonal_centeredSubspace_xPair :
   simp only [l2BasisVec, lp.inner_single_left]
   simp
 
-/-- Infinite-dimensional separation witness for Section 1 (`\label{eq:trno}`,
+/-- Infinite-dimensional separation witness for Section 1 (eq. (2),
 `HanSch25.tex:225-229`): even when `K` is globally injective with non-closed range and the
 training pairs are exact (`y_k = K x_k`), Method I and Method III can differ when `x°_n ∉ E_n`
 (here `0 ∈ X_n \ (x°_n + E_n)` gives `x_n^I(0) = 0 ≠ x_n^{III}(0)`). -/
@@ -854,7 +870,7 @@ theorem injOn_centeredEmpiricalOp_of_finrank_centeredSubspace_eq_sub_one {n : �
 
 end SufficientInjectivity
 
-/-! ### 4. Basic Error Estimate (`Proposition \ref{Prop:Thm3.24}`) -/
+/-! ### 4. Basic Error Estimate (Proposition 4.2, `HanSch25.tex:748-788`) -/
 
 section BasicErrorEstimate
 
@@ -865,6 +881,7 @@ variable {X Y : Type*}
 omit [CompleteSpace X] [CompleteSpace Y] in
 /-- Corestriction of `K_n = centeredEmpiricalOp x yData` from `E_n = centeredSubspace x` onto
 its finite-dimensional range `(centeredEmpiricalOp x yData).range`. -/
+@[nolint defsWithUnderscore]
 noncomputable def centeredEmpiricalOpOnSubspace {n : ℕ} (x : Fin n → X) (yData : Fin n → Y) :
     centeredSubspace x →ₗ[ℝ] (centeredEmpiricalOp x yData).range :=
   ((centeredEmpiricalOp x yData).comp (centeredSubspace x).subtypeL).toLinearMap.codRestrict
@@ -884,6 +901,7 @@ theorem coe_centeredEmpiricalOpOnSubspace_apply {n : ℕ} (x : Fin n → X) (yDa
 
 omit [CompleteSpace Y] in
 /-- Smallest singular value `μ_n` of `K_n|_{E_n}` when `1 ≤ dim(E_n)` (and `0` when `E_n = ⊥`). -/
+@[nolint defsWithUnderscore]
 noncomputable def smallestCenteredSingularVal {n : ℕ} (x : Fin n → X) (yData : Fin n → Y) : ℝ :=
   have : CompleteSpace (centeredEmpiricalOp x yData).range := FiniteDimensional.completeSpace ℝ _
   if 1 ≤ Module.finrank ℝ (centeredSubspace x) then
@@ -1086,8 +1104,9 @@ theorem norm_moorePenrose_centeredEmpiricalOp_eq {n : ℕ} {x : Fin n → X}
       _ = ‖Kₙ.moorePenrose hKₙ‖ * smallestCenteredSingularVal x yData := by rw [hKv_norm]
   exact (div_le_iff₀ hμ).mpr hmul
 
-/-- Residual error term `d_n = K_n^\dagger r_n` (`\label{eq:dn}`) with
+/-- Residual error term `d_n = K_n^\dagger r_n` (eq. (29), `HanSch25.tex:782-784`) with
 `r_n = (K - K_n)(x^\dagger - x°_n) + (K x°_n - y°_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def methodIIIErrorTerm {n : ℕ} (K : X →L[ℝ] Y) (x : Fin n → X)
     (yData : Fin n → Y) (xDagger : X) : X :=
   (centeredEmpiricalOp x yData).moorePenrose (isClosed_range_centeredEmpiricalOp x yData)
@@ -1101,7 +1120,29 @@ theorem methodIIIErrorTerm_def {n : ℕ} (K : X →L[ℝ] Y) (x : Fin n → X)
         ((K - centeredEmpiricalOp x yData) (xDagger - sampleMean x) +
           (K (sampleMean x) - sampleMean yData)) := by rfl
 
-/-- Exact error identity (`\label{eq:xbayes-error}` and `\label{eq:rn}`): for `y = K x^\dagger`
+/-- In the degenerate rank-zero case `dim(E_n) = 0`, `K_n = 0` and hence `d_n = 0`. -/
+theorem methodIIIErrorTerm_eq_zero_of_finrank_eq_zero {n : ℕ} (K : X →L[ℝ] Y) {x : Fin n → X}
+    (yData : Fin n → Y) (xDagger : X) (h0 : Module.finrank ℝ (centeredSubspace x) = 0) :
+    methodIIIErrorTerm K x yData xDagger = 0 := by
+  let Kₙ := centeredEmpiricalOp x yData
+  have hKₙ : IsClosed (Kₙ.range : Set Y) := isClosed_range_centeredEmpiricalOp x yData
+  have hbot : centeredSubspace x = ⊥ := Submodule.finrank_eq_zero.mp h0
+  have hK0 : Kₙ = 0 := by
+    ext u
+    exact centeredEmpiricalOp_apply_of_mem_orthogonal x yData
+      (by rw [hbot, Submodule.bot_orthogonal_eq_top]; trivial)
+  have hmp0 : Kₙ.moorePenrose hKₙ = 0 := by
+    have hMP : LinearMap.IsMoorePenroseInverse (Kₙ : X →ₗ[ℝ] Y) ((0 : Y →L[ℝ] X) : Y →ₗ[ℝ] X) :=
+      { comp_comp_self := by simp [hK0]
+        comp_comp_self' := by simp
+        isSymmetric_comp := by simp [hK0]
+        isSymmetric_comp' := by simp }
+    exact ((Kₙ.eq_moorePenrose_iff_isMoorePenroseInverse hKₙ 0).mp hMP).symm
+  rw [methodIIIErrorTerm_def]
+  change Kₙ.moorePenrose hKₙ _ = 0
+  rw [hmp0, zero_apply]
+
+/-- Exact error identity (eqs. (27)–(28), `HanSch25.tex:753-775`): for `y = K x^\dagger`
 and `K_n|_{E_n}` injective,
 `x_n^{III} - x^\dagger = (I - P_{E_n})(x°_n - x^\dagger) + K_n^\dagger r_n` with
 `r_n = (K - K_n)(x^\dagger - x°_n) + (K x°_n - y°_n)`. -/
@@ -1170,13 +1211,14 @@ theorem norm_methodIII_error_term_le {n : ℕ} {x : Fin n → X} {yData : Fin n 
           (‖(K - Kₙ) (sampleMean x - xDagger)‖ + ‖sampleMean yData - K (sampleMean x)‖) :=
       mul_le_mul hop_norm hr_norm (norm_nonneg _) (by positivity)
 
-/-- **Proposition 1 (`\label{Prop:Thm3.24}`)**: if `y = K x^\dagger`, `K_n|_{E_n}` is
-injective, and `μ_n = smallestCenteredSingularVal x yData` is the smallest singular value of
-`K_n|_{E_n}`, then `x_n^{III} - x^\dagger = (I - P_{E_n})(x°_n - x^\dagger) + d_n` for
-`d_n = methodIIIErrorTerm K x yData xDagger`, with
+/-- **Proposition 4.2 (`HanSch25.tex:748-763`)**: if `y = K x^\dagger`, `1 ≤ dim E_n`,
+`K_n|_{E_n}` is injective, and `μ_n = smallestCenteredSingularVal x yData > 0` is the smallest
+singular value of `K_n|_{E_n}`, then `x_n^{III} - x^\dagger = (I - P_{E_n})(x°_n - x^\dagger) + d_n`
+for `d_n = methodIIIErrorTerm K x yData xDagger`, with
 `‖d_n‖_X ≤ μ_n⁻¹ (‖(K - K_n)(x°_n - x^\dagger)‖_Y + ‖y°_n - K x°_n‖_Y)`. -/
 theorem CompactSVD.proposition_error_estimate {n : ℕ} {x : Fin n → X}
     (S : CompactSVD (centeredSample x)) {yData : Fin n → Y}
+    (hp : 1 ≤ Module.finrank ℝ (centeredSubspace x))
     (hinj : Set.InjOn (centeredEmpiricalOp x yData) (centeredSubspace x))
     (K : X →L[ℝ] Y) (xDagger : X) :
     S.methodIII yData (K xDagger) - xDagger =
@@ -1188,36 +1230,14 @@ theorem CompactSVD.proposition_error_estimate {n : ℕ} {x : Fin n → X}
           (‖(K - centeredEmpiricalOp x yData) (sampleMean x - xDagger)‖ +
             ‖sampleMean yData - K (sampleMean x)‖) := by
   rw [methodIIIErrorTerm_def]
-  refine ⟨S.methodIII_sub_exact_eq_add_residual hinj K xDagger, ?_⟩
-  by_cases hp : 1 ≤ Module.finrank ℝ (centeredSubspace x)
-  · exact norm_methodIII_error_term_le K xDagger
-      (smallestCenteredSingularVal_pos hp hinj)
-      (fun u hu ↦ smallestCenteredSingularVal_mul_norm_le x yData hu)
-  · let Kₙ := centeredEmpiricalOp x yData
-    have hKₙ : IsClosed (Kₙ.range : Set Y) := isClosed_range_centeredEmpiricalOp x yData
-    have hbot : centeredSubspace x = ⊥ :=
-      Submodule.finrank_eq_zero.mp (by omega)
-    have hK0 : Kₙ = 0 := by
-      ext u
-      have hu : u ∈ (centeredSubspace x)ᗮ := by
-        rw [hbot, Submodule.bot_orthogonal_eq_top]
-        trivial
-      exact centeredEmpiricalOp_apply_of_mem_orthogonal x yData hu
-    have hmp0 : Kₙ.moorePenrose hKₙ = 0 := by
-      have hMP : LinearMap.IsMoorePenroseInverse (Kₙ : X →ₗ[ℝ] Y) ((0 : Y →L[ℝ] X) : Y →ₗ[ℝ] X) :=
-        { comp_comp_self := by simp [hK0]
-          comp_comp_self' := by simp
-          isSymmetric_comp := by simp [hK0]
-          isSymmetric_comp' := by simp }
-      exact ((Kₙ.eq_moorePenrose_iff_isMoorePenroseInverse hKₙ 0).mp hMP).symm
-    change ‖Kₙ.moorePenrose hKₙ
-      ((K - Kₙ) (xDagger - sampleMean x) + (K (sampleMean x) - sampleMean yData))‖ ≤ _
-    rw [hmp0, zero_apply, norm_zero]
-    simp only [smallestCenteredSingularVal_def, hp, ↓reduceIte, div_zero, zero_mul, le_refl]
+  exact ⟨S.methodIII_sub_exact_eq_add_residual hinj K xDagger,
+    norm_methodIII_error_term_le K xDagger (smallestCenteredSingularVal_pos hp hinj)
+      (fun u hu ↦ smallestCenteredSingularVal_mul_norm_le x yData hu)⟩
 
 /-- Existential corollary of `CompactSVD.proposition_error_estimate`. -/
 theorem CompactSVD.exists_proposition_error_estimate {n : ℕ} {x : Fin n → X}
     (S : CompactSVD (centeredSample x)) {yData : Fin n → Y}
+    (hp : 1 ≤ Module.finrank ℝ (centeredSubspace x))
     (hinj : Set.InjOn (centeredEmpiricalOp x yData) (centeredSubspace x))
     (K : X →L[ℝ] Y) (xDagger : X) :
     ∃ dₙ : X,
@@ -1227,7 +1247,7 @@ theorem CompactSVD.exists_proposition_error_estimate {n : ℕ} {x : Fin n → X}
       ‖dₙ‖ ≤ (1 / smallestCenteredSingularVal x yData) *
         (‖(K - centeredEmpiricalOp x yData) (sampleMean x - xDagger)‖ +
           ‖sampleMean yData - K (sampleMean x)‖) :=
-  ⟨methodIIIErrorTerm K x yData xDagger, S.proposition_error_estimate hinj K xDagger⟩
+  ⟨methodIIIErrorTerm K x yData xDagger, S.proposition_error_estimate hp hinj K xDagger⟩
 
 /-- Non-degenerate joint-hypothesis witness for `CompactSVD.proposition_error_estimate` in
 `lp (fun _ : ℕ ↦ ℝ) 2` with `K = invAddOneL2CLM`, `n = 2`, noisy training data, non-vanishing
@@ -1397,7 +1417,7 @@ theorem exists_proposition_error_estimate_witness :
       simp
       norm_num
     linarith
-  obtain ⟨hdec, hbound⟩ := S.proposition_error_estimate hinj invAddOneL2CLM xDagger
+  obtain ⟨hdec, hbound⟩ := S.proposition_error_estimate hp hinj invAddOneL2CLM xDagger
   exact ⟨lp (fun _ : ℕ ↦ ℝ) 2, lp (fun _ : ℕ ↦ ℝ) 2,
     inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     invAddOneL2CLM, 2, (by decide : 1 ≤ 2), xPair, yData, S, xDagger,

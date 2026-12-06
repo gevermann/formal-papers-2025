@@ -55,7 +55,7 @@ Corresponds to `BLYK_2025_.tex`:
   `neumann_fourier_riesz_lower_bound`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,6 +69,7 @@ open scoped NNReal Real Topology Interval
 
 /-- Zero-extension of `g \in L^2(\Omega)` to `\mathbb{R}^n` as a complex-valued function
 (`\hat{u}_k` in `BLYK_2025_.tex` line 1137). -/
+@[expose, nolint defsWithUnderscore]
 def neumannExtendByZero {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (g : Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin n))))) :
     EuclideanSpace ℝ (Fin n) → ℂ :=
@@ -568,6 +569,7 @@ theorem neumann_fourier_riesz_lower_bound {n : ℕ} (hn : 1 ≤ n)
 /-- The **Neumann spectral root density** (`BLYK_2025_.tex` line 1159)
 `F_\gamma(\xi) = \bigl(\sum_{k : \mu_k(\Omega) < \gamma} (\gamma - \mu_k(\Omega))
 |\hat{u}_k(\xi)|^2\bigr)^{1/2}`. -/
+@[expose, nolint defsWithUnderscore]
 def neumannSpectralRootDensity {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (basis : HilbertBasis ℕ ℝ (Lp ℝ 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin n))))))
     (γ : ℝ) (ξ : EuclideanSpace ℝ (Fin n)) : ℝ :=

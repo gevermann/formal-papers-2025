@@ -49,20 +49,22 @@ manifold ODE (MODE) solvers (Tangent Space, Exp-Step, and Dynamic-Chart) from Bo
   `sphere3_ambientTangentProj_eq`, `sphere3_mgradient_eq`, `sphere3_lieDeriv_eq`,
   `sphere3_geodesicDist_eq_arccos`.
 * **Section 3.3 Numerical MODE solvers**:
-  `tsVectorField`, `tsEulerStep`, `tsTrajectory`, `tsVectorField_zero_of_eq`,
-  `tsTrajectory_zero`, `expEulerStep`, `expStepEuler`, `dcChartVectorField`,
-  `hasDerivAt_chart_comp_of_isMIntegralCurveAt`.
+  `tsVectorField`, `tsTrajectoryWith`, `tsEulerStep`, `tsTrajectory`, `tsVectorField_zero_of_eq`,
+  `tsTrajectory_zero`, `expStepWith`, `expTrajectoryWith`, `expEulerStep`, `expStepEuler`,
+  `expEulerTrajectory`, `dcChartVectorField`, `hasDerivAt_chart_comp_of_isMIntegralCurveAt`.
 
 ## Source correspondence
 
 * `root.tex` (`arXiv:2510.05707v1`):
   * Section 3.1 (Example 1): `Sphere3` geometry, exponential map, and Lie derivative.
-  * Section 3.3: TS, Exp, and DC numerical MODE solvers.
+  * Section 3.3 & Section 5: TS, Exp, and DC numerical MODE solvers (both arbitrary one-step
+    solvers and the Section 5 forward-Euler specialization).
 
 ## Formalization notes
 
-* None for the statements formalized here; see `Papers/arxiv_2510_05707/README.md`
-  (`## Formalization Notes`).
+* See `Papers/arxiv_2510_05707/README.md` (`## Formalization Notes`, item 4) for the general
+  solver-parameterized TS/Exp-step trajectories, forward-Euler specialization (`root.tex:926`),
+  and minor Exp-step interval/notation normalization (`root.tex:440, 451`).
 -/
 
 public section
@@ -336,6 +338,160 @@ theorem expEulerTrajectory_succ [I.Boundaryless] [T2Space M] (ι : M → E_amb)
         (dt • f (expEulerTrajectory I ι hι f dt x₀ k)) := by
   rw [expEulerTrajectory_def, Function.iterate_succ_apply', ← expStepEuler ι hι]
   rw [expEulerTrajectory_def]
+
+variable (I) in
+/-- General discrete TS solver trajectory `\tilde{\xi}_k = \exp_{x_r}(\tilde{\zeta}_k)`
+parameterized by an arbitrary Euclidean ODE step solver `odeStep` (such as Euler or Runge--Kutta)
+applied to `tsVectorField I ι hι f x_r` starting from `\tilde{\zeta}_0 = \log_{x_r}(x_0)`. -/
+def tsTrajectoryWith (ι : M → E_amb) (hι : ∀ x, Function.Injective (mvfderiv I ι x))
+    (f : (x : M) → TangentSpace I x) (x_r : M) (U : Set (TangentSpace I x_r))
+    (odeStep : (TangentSpace I x_r → TangentSpace I x_r) → ℝ →
+      TangentSpace I x_r → TangentSpace I x_r)
+    (x₀ : M) (dt : ℝ) (k : ℕ) : M :=
+  TauCeti.Manifold.riemannianExp I M x_r
+    ((odeStep (tsVectorField I ι hι f x_r) dt)^[k]
+      (TauCeti.Manifold.riemannianLog I M x_r U x₀))
+
+/-- Unfolding lemma for `tsTrajectoryWith`. -/
+theorem tsTrajectoryWith_def (ι : M → E_amb) (hι : ∀ x, Function.Injective (mvfderiv I ι x))
+    (f : (x : M) → TangentSpace I x) (x_r : M) (U : Set (TangentSpace I x_r))
+    (odeStep : (TangentSpace I x_r → TangentSpace I x_r) → ℝ →
+      TangentSpace I x_r → TangentSpace I x_r)
+    (x₀ : M) (dt : ℝ) (k : ℕ) :
+    tsTrajectoryWith I ι hι f x_r U odeStep x₀ dt k =
+      TauCeti.Manifold.riemannianExp I M x_r
+        ((odeStep (tsVectorField I ι hι f x_r) dt)^[k]
+          (TauCeti.Manifold.riemannianLog I M x_r U x₀)) := by
+  rw [tsTrajectoryWith]
+
+/-- At step `0`, `tsTrajectoryWith` recovers `x₀` whenever `x₀ ∈ exp_{x_r} '' U`. -/
+@[simp]
+theorem tsTrajectoryWith_zero (ι : M → E_amb) (hι : ∀ x, Function.Injective (mvfderiv I ι x))
+    (f : (x : M) → TangentSpace I x) (x_r : M) (U : Set (TangentSpace I x_r))
+    (odeStep : (TangentSpace I x_r → TangentSpace I x_r) → ℝ →
+      TangentSpace I x_r → TangentSpace I x_r)
+    {x₀ : M} (hx₀ : x₀ ∈ TauCeti.Manifold.riemannianExp I M x_r '' U) (dt : ℝ) :
+    tsTrajectoryWith I ι hι f x_r U odeStep x₀ dt 0 = x₀ := by
+  rw [tsTrajectoryWith_def, Function.iterate_zero_apply]
+  exact TauCeti.Manifold.riemannianExp_riemannianLog hx₀
+
+/-- Any equilibrium-preserving tangent-space solver (`vf 0 = 0 → odeStep vf dt 0 = 0`) leaves
+`tsTrajectoryWith` stationary at an equilibrium `x_r`. -/
+theorem tsTrajectoryWith_eq_const_of_eq [I.Boundaryless] [T2Space M] (ι : M → E_amb)
+    (hι : ∀ x, Function.Injective (mvfderiv I ι x)) {f : (x : M) → TangentSpace I x}
+    {x_r : M} {U : Set (TangentSpace I x_r)}
+    (odeStep : (TangentSpace I x_r → TangentSpace I x_r) → ℝ →
+      TangentSpace I x_r → TangentSpace I x_r)
+    (dt : ℝ) (hstep0 : ∀ vf, vf 0 = 0 → odeStep vf dt 0 = 0)
+    (hU : TauCeti.Manifold.IsNormalDomain I M x_r U) (heq : f x_r = 0) (k : ℕ) :
+    tsTrajectoryWith I ι hι f x_r U odeStep x_r dt k = x_r := by
+  have h0 : odeStep (tsVectorField I ι hι f x_r) dt 0 = 0 :=
+    hstep0 _ (tsVectorField_zero_of_eq ι hι heq)
+  have hiter : ∀ n, (odeStep (tsVectorField I ι hι f x_r) dt)^[n] 0 = 0 := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih => rw [Function.iterate_succ_apply', ih, h0]
+  rw [tsTrajectoryWith_def, hU.riemannianLog_self, hiter, TauCeti.Manifold.riemannianExp_zero]
+
+/-- `tsTrajectory` is the forward-Euler specialization of `tsTrajectoryWith`. -/
+theorem tsTrajectory_eq_tsTrajectoryWith (ι : M → E_amb)
+    (hι : ∀ x, Function.Injective (mvfderiv I ι x)) (f : (x : M) → TangentSpace I x)
+    (x_r : M) (U : Set (TangentSpace I x_r)) (x₀ : M) (dt : ℝ) (k : ℕ) :
+    tsTrajectory I ι hι f x_r U x₀ dt k =
+      tsTrajectoryWith I ι hι f x_r U (fun vf dt' v ↦ v + dt' • vf v) x₀ dt k := by
+  have hstep : tsEulerStep I ι hι f x_r dt =
+      (fun v ↦ v + dt • tsVectorField I ι hι f x_r v) := by
+    funext v
+    rw [tsEulerStep_def]
+  rw [tsTrajectory_def, tsTrajectoryWith_def, hstep]
+
+variable (I) in
+/-- One step of the general Exp-step solver parameterized by an arbitrary tangent-space numerical
+ODE endpoint solver `odeEndpoint` (producing `\tilde{\zeta}_i'` for `\zeta_i(0) = 0`) applied to
+`tsVectorField I ι hι f x`. -/
+def expStepWith (ι : M → E_amb) (hι : ∀ x, Function.Injective (mvfderiv I ι x))
+    (f : (x : M) → TangentSpace I x)
+    (odeEndpoint : (x : M) → (TangentSpace I x → TangentSpace I x) → ℝ → TangentSpace I x)
+    (dt : ℝ) (x : M) : M :=
+  TauCeti.Manifold.riemannianExp I M x (odeEndpoint x (tsVectorField I ι hι f x) dt)
+
+/-- Unfolding lemma for `expStepWith`. -/
+theorem expStepWith_def (ι : M → E_amb) (hι : ∀ x, Function.Injective (mvfderiv I ι x))
+    (f : (x : M) → TangentSpace I x)
+    (odeEndpoint : (x : M) → (TangentSpace I x → TangentSpace I x) → ℝ → TangentSpace I x)
+    (dt : ℝ) (x : M) :
+    expStepWith I ι hι f odeEndpoint dt x =
+      TauCeti.Manifold.riemannianExp I M x (odeEndpoint x (tsVectorField I ι hι f x) dt) := by
+  rw [expStepWith]
+
+variable (I) in
+/-- General discrete Exp-step solver trajectory
+`\tilde{\xi}_{k+1} = \exp_{\tilde{\xi}_k}(\tilde{\zeta}_k')` parameterized by an arbitrary
+tangent-space numerical ODE endpoint solver `odeEndpoint`. -/
+def expTrajectoryWith (ι : M → E_amb) (hι : ∀ x, Function.Injective (mvfderiv I ι x))
+    (f : (x : M) → TangentSpace I x)
+    (odeEndpoint : (x : M) → (TangentSpace I x → TangentSpace I x) → ℝ → TangentSpace I x)
+    (dt : ℝ) (x₀ : M) (k : ℕ) : M :=
+  (expStepWith I ι hι f odeEndpoint dt)^[k] x₀
+
+/-- Unfolding lemma for `expTrajectoryWith`. -/
+theorem expTrajectoryWith_def (ι : M → E_amb) (hι : ∀ x, Function.Injective (mvfderiv I ι x))
+    (f : (x : M) → TangentSpace I x)
+    (odeEndpoint : (x : M) → (TangentSpace I x → TangentSpace I x) → ℝ → TangentSpace I x)
+    (dt : ℝ) (x₀ : M) (k : ℕ) :
+    expTrajectoryWith I ι hι f odeEndpoint dt x₀ k =
+      (expStepWith I ι hι f odeEndpoint dt)^[k] x₀ := by
+  rw [expTrajectoryWith]
+
+/-- At step `0`, `expTrajectoryWith` starts at `x₀`. -/
+@[simp]
+theorem expTrajectoryWith_zero (ι : M → E_amb) (hι : ∀ x, Function.Injective (mvfderiv I ι x))
+    (f : (x : M) → TangentSpace I x)
+    (odeEndpoint : (x : M) → (TangentSpace I x → TangentSpace I x) → ℝ → TangentSpace I x)
+    (dt : ℝ) (x₀ : M) :
+    expTrajectoryWith I ι hι f odeEndpoint dt x₀ 0 = x₀ := by
+  rw [expTrajectoryWith_def, Function.iterate_zero_apply]
+
+/-- Step recurrence for `expTrajectoryWith`. -/
+theorem expTrajectoryWith_succ (ι : M → E_amb) (hι : ∀ x, Function.Injective (mvfderiv I ι x))
+    (f : (x : M) → TangentSpace I x)
+    (odeEndpoint : (x : M) → (TangentSpace I x → TangentSpace I x) → ℝ → TangentSpace I x)
+    (dt : ℝ) (x₀ : M) (k : ℕ) :
+    expTrajectoryWith I ι hι f odeEndpoint dt x₀ (k + 1) =
+      TauCeti.Manifold.riemannianExp I M (expTrajectoryWith I ι hι f odeEndpoint dt x₀ k)
+        (odeEndpoint (expTrajectoryWith I ι hι f odeEndpoint dt x₀ k)
+          (tsVectorField I ι hι f (expTrajectoryWith I ι hι f odeEndpoint dt x₀ k)) dt) := by
+  rw [expTrajectoryWith_def, Function.iterate_succ_apply', ← expTrajectoryWith_def,
+    expStepWith_def]
+
+/-- Any equilibrium-preserving endpoint solver (`vf 0 = 0 → odeEndpoint x vf dt = 0`) leaves
+`expTrajectoryWith` stationary at an equilibrium `x_e`. -/
+theorem expTrajectoryWith_eq_const_of_eq [I.Boundaryless] [T2Space M] (ι : M → E_amb)
+    (hι : ∀ x, Function.Injective (mvfderiv I ι x)) {f : (x : M) → TangentSpace I x} {x_e : M}
+    (odeEndpoint : (x : M) → (TangentSpace I x → TangentSpace I x) → ℝ → TangentSpace I x)
+    (dt : ℝ) (hstep0 : ∀ x vf, vf 0 = 0 → odeEndpoint x vf dt = 0)
+    (heq : f x_e = 0) (k : ℕ) :
+    expTrajectoryWith I ι hι f odeEndpoint dt x_e k = x_e := by
+  have hstep : expStepWith I ι hι f odeEndpoint dt x_e = x_e := by
+    rw [expStepWith_def, hstep0 x_e _ (tsVectorField_zero_of_eq ι hι heq),
+      TauCeti.Manifold.riemannianExp_zero]
+  rw [expTrajectoryWith_def]
+  induction k with
+  | zero => simp
+  | succ k ih => rw [Function.iterate_succ_apply', ih, hstep]
+
+/-- `expEulerTrajectory` is the forward-Euler specialization of `expTrajectoryWith`. -/
+theorem expEulerTrajectory_eq_expTrajectoryWith (ι : M → E_amb)
+    (hι : ∀ x, Function.Injective (mvfderiv I ι x)) (f : (x : M) → TangentSpace I x)
+    (dt : ℝ) (x₀ : M) (k : ℕ) :
+    expEulerTrajectory I ι hι f dt x₀ k =
+      expTrajectoryWith I ι hι f (fun _ vf dt' ↦ dt' • vf 0) dt x₀ k := by
+  have hstep : expEulerStep I ι hι f dt =
+      expStepWith I ι hι f (fun _ vf dt' ↦ dt' • vf 0) dt := by
+    funext x
+    rw [expEulerStep_def, tsEulerStep_def, zero_add, expStepWith_def]
+  rw [expEulerTrajectory_def, expTrajectoryWith_def, hstep]
 
 end TangentSpaceAndExp
 

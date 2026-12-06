@@ -11,14 +11,13 @@ module
 -/
 
 public import PaperLib.Analysis.CStarAlgebra.Calkin
-public import PaperLib.Analysis.CStarAlgebra.Excision
-public import PaperLib.Analysis.CStarAlgebra.FullHereditary
-public import PaperLib.Analysis.CStarAlgebra.IdealLattice
 public import PaperLib.Analysis.CStarAlgebra.PureState
 public import PaperLib.Analysis.InnerProductSpace.NumericalRange
-public import Papers.arxiv_2511_15086.Defs
 public import TauCeti.Analysis.CStarAlgebra.ApproximateUnit
 
+import PaperLib.Analysis.CStarAlgebra.Excision
+import PaperLib.Analysis.CStarAlgebra.FullHereditary
+import PaperLib.Analysis.CStarAlgebra.IdealLattice
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
 import Mathlib.Analysis.InnerProductSpace.Adjoint
@@ -32,7 +31,7 @@ import Mathlib.Topology.Bases
 # Equivalence of $\perp_{BJ}^q$ and $\perp_{BJ}$ on $\mathcal{K}(\mathcal{H})^\sim$ for
 Nonseparable $\mathcal{H}$
 
-Formalization of Theorem 4.2 (`\label{th5.3}`) of Daptari, Igarashi, Nakamura, and Tanaka
+Formalization of Theorem 4.2 of Daptari, Igarashi, Nakamura, and Tanaka
 (`arXiv:2511.15086`): for every nonseparable infinite-dimensional complex Hilbert space
 $\mathcal{H}$, quasi-strong and ordinary Birkhoff–James orthogonality coincide on the minimal
 unitization $\mathcal{K}(\mathcal{H})^\sim$.
@@ -41,7 +40,7 @@ unitization $\mathcal{K}(\mathcal{H})^\sim$.
 open Filter Set Topology Unitization
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_15086
 
@@ -56,6 +55,8 @@ structure CompactIdealCarrier (H : Type*) [NormedAddCommGroup H] [InnerProductSp
   /-- Membership in the closed two-sided ideal of compact operators. -/
   mem_ideal : toCLM ∈ ContinuousLinearMap.compactTwoSidedIdeal ℂ H
 
+attribute [nolint defsWithUnderscore] CompactIdealCarrier.toCLM
+
 section UnitizedCompacts
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -63,7 +64,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 namespace CompactIdealCarrier
 
 /-- Non-unital normed ring structure on `CompactIdealCarrier H` inherited from `H →L[ℂ] H`. -/
-noncomputable scoped instance instNonUnitalNormedRing :
+@[nolint defsWithUnderscore] noncomputable scoped instance instNonUnitalNormedRing :
     NonUnitalNormedRing (CompactIdealCarrier H) where
   zero := ⟨0, zero_mem _⟩
   add x y := ⟨x.toCLM + y.toCLM, add_mem x.mem_ideal y.mem_ideal⟩
@@ -98,6 +99,7 @@ noncomputable scoped instance instNonUnitalNormedRing :
   mul_assoc x y z := CompactIdealCarrier.ext (mul_assoc _ _ _)
 
 /-- Complex normed space structure on `CompactIdealCarrier H`. -/
+@[nolint defsWithUnderscore]
 scoped instance instNormedSpace : NormedSpace ℂ (CompactIdealCarrier H) where
   smul c x := ⟨c • x.toCLM,
     (ContinuousLinearMap.compactTwoSidedIdeal ℂ H).smul_mem_of_isClosed c x.mem_ideal⟩
@@ -118,10 +120,12 @@ scoped instance instSMulCommClass :
   ⟨fun c x y ↦ CompactIdealCarrier.ext
     ((smul_mul_assoc c x.toCLM y.toCLM).trans (mul_smul_comm c x.toCLM y.toCLM).symm)⟩
 
-scoped instance instIsScalarTowerRealComplex : IsScalarTower ℝ ℂ (CompactIdealCarrier H) :=
+scoped instance instIsScalarTowerRealComplex :
+    IsScalarTower ℝ ℂ (CompactIdealCarrier H) :=
   ⟨fun r c x ↦ CompactIdealCarrier.ext (smul_assoc r c x.toCLM)⟩
 
-scoped instance instSMulCommClassRealComplex : SMulCommClass ℝ ℂ (CompactIdealCarrier H) :=
+scoped instance instSMulCommClassRealComplex :
+    SMulCommClass ℝ ℂ (CompactIdealCarrier H) :=
   ⟨fun r c x ↦ CompactIdealCarrier.ext (smul_comm r c x.toCLM)⟩
 
 scoped instance instIsScalarTowerReal :
@@ -146,6 +150,7 @@ scoped instance instSMulCommClassRealUnitized :
     (by simp [Unitization.snd_mul, smul_add])⟩
 
 /-- Adjoint involution on `CompactIdealCarrier H`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instStarRing : StarRing (CompactIdealCarrier H) where
   star x := ⟨star x.toCLM, ContinuousLinearMap.mem_compactTwoSidedIdeal_iff.mpr (by
     rw [ContinuousLinearMap.star_eq_adjoint]
@@ -168,10 +173,12 @@ scoped instance instCompleteSpace : CompleteSpace (CompactIdealCarrier H) := by
   exact (completeSpace_iff_isComplete_range hisom.isUniformInducing).mpr hcl.isComplete
 
 /-- Non-unital $C^*$-algebra structure on `CompactIdealCarrier H`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instNonUnitalCStarAlgebra :
     NonUnitalCStarAlgebra (CompactIdealCarrier H) where
 
 /-- Operator-order structure on `CompactIdealCarrier H` induced by `H →L[ℂ] H`. -/
+@[nolint defsWithUnderscore]
 scoped instance instPartialOrder : PartialOrder (CompactIdealCarrier H) where
   le x y := x.toCLM ≤ y.toCLM; le_refl x := le_refl x.toCLM
   le_trans _ _ _ h1 h2 := h1.trans h2
@@ -205,7 +212,7 @@ open scoped CompactIdealCarrier
 
 /-- Canonical isometric $*$-isomorphism between `CompactIdealCarrier H` and
 `ContinuousLinearMap.compactTwoSidedIdeal ℂ H`. -/
-noncomputable def compactIdealCarrierEquiv :
+@[expose, nolint defsWithUnderscore] noncomputable def compactIdealCarrierEquiv :
     CompactIdealCarrier H ≃⋆ₐ[ℂ] ContinuousLinearMap.compactTwoSidedIdeal ℂ H where
   toFun x := ⟨x.toCLM, x.mem_ideal⟩; invFun y := ⟨y.1, y.2⟩
   left_inv _ := rfl; right_inv _ := rfl
@@ -219,7 +226,7 @@ local notation "UnitizedCompact" => Unitization ℂ (CompactIdealCarrier H)
 /-- The canonical unital $*$-homomorphism
 $\mathcal{K}(\mathcal{H})^\sim \to \mathcal{B}(\mathcal{H})$
 sending $(c, K) \mapsto c I + K$. -/
-noncomputable def unitizationCompactHom :
+@[expose, nolint defsWithUnderscore] noncomputable def unitizationCompactHom :
     UnitizedCompact →⋆ₐ[ℂ] (H →L[ℂ] H) where
   toFun x := x.fst • (1 : H →L[ℂ] H) + x.snd.toCLM
   map_one' := by simp; rfl
@@ -268,6 +275,7 @@ theorem injective_unitizationCompactHom (hH : ¬ FiniteDimensional ℂ H) :
 
 /-- The unique pure state $\rho_\infty(c, K) = c$ on $\mathcal{K}(\mathcal{H})^\sim$ vanishing
 on $\mathcal{K}(\mathcal{H})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stateAtInfinity : WeakDual ℂ (UnitizedCompact) :=
   StrongDual.toWeakDual
     { toFun := fun x ↦ x.fst
@@ -334,6 +342,7 @@ theorem stateAtInfinity_mem_extremePoints_stateSpace :
 
 /-- Vector state $\omega_\zeta(x) = \langle \zeta, \pi(x)\zeta \rangle$ on
 $\mathcal{K}(\mathcal{H})^\sim$ associated to a unit vector $\zeta \in \mathcal{H}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unitizedVectorState (ζ : H) : WeakDual ℂ (UnitizedCompact) :=
   StrongDual.toWeakDual
     { toFun := fun x ↦ ⟪ζ, unitizationCompactHom x ζ⟫_ℂ
@@ -522,6 +531,7 @@ theorem unitizedVectorState_mem_extremePoints_stateSpace (hH : ¬ FiniteDimensio
 /-- The total mass
 $\sup \{ \mathrm{Re}\,\rho(e) : e \in \mathcal{K}(\mathcal{H})_+, \|e\| \le 1 \}$
 of the compact restriction of a functional $\rho$ on $\mathcal{K}(\mathcal{H})^\sim$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def compactMass (ρ : WeakDual ℂ (UnitizedCompact)) : ℝ :=
   sSup {t : ℝ | ∃ e : CompactIdeal H, 0 ≤ e ∧ ‖e‖ ≤ 1 ∧ (ρ (e : UnitizedCompact)).re = t}
 
@@ -578,6 +588,7 @@ lemma tendsto_approximateUnit_compactMass {ρ : WeakDual ℂ (UnitizedCompact)}
 /-- The canonical ultraweakly-continuous positive linear functional
 $\rho_u(c, K) = r c + \rho(K)$ extracting the compactly supported component of a functional
 $\rho$ on $\mathcal{K}(\mathcal{H})^\sim$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def compactPartState (ρ : WeakDual ℂ (UnitizedCompact)) :
     WeakDual ℂ (UnitizedCompact) :=
   StrongDual.toWeakDual

@@ -26,15 +26,15 @@ upper and lower estimates from Section 3 of `arXiv:2505.11284` (`main.tex:446–
 
 1. **Competing-curve coordinate and integral characterization**: exact characterization of
    `Papers.«arxiv-2505.11284».IsCompetingCurveFor` in terms of endpoints and the third-coordinate
-   integral (`\label{cond-end3}`), its vertically invariant planar reduction, and the specialization
-   `∫ s in 0..τ, (deriv w s).2.1 * modelPsi b (w s) = 0` (`\label{eq:endpoint_final}`).
+   integral (Eq. (3.4)), its vertically invariant planar reduction, and the specialization
+   `∫ s in 0..τ, (deriv w s).2.1 * modelPsi b (w s) = 0` (Eq. (3.5)).
 2. **Horizontal speed integrability, coordinate bounds, and square-root perturbation**: working
    directly on `[0, τ]` weighted by `horizSpeed (modelMetric a α) w`, we establish coordinate bounds
-   (`\label{eq:w1w2<eps}`), the exact square-root perturbation bound avoiding linearization sign
+   (Eq. (3.10)), the exact square-root perturbation bound avoiding linearization sign
    issues, and an explicit refutation of the two-sided linear inequality in `main.tex:477`
-   (`\label{stima su radice}`).
-3. **Weighted arc-length upper and lower estimates**: upper bound (`\label{eq:Jabove-meglio}`) and
-   Sussmann-style lower bound (`\label{eq:Jbelow}`) on
+   (Eq. (3.6)).
+3. **Weighted arc-length upper and lower estimates**: upper bound (Eq. (3.19)) and
+   Sussmann-style lower bound (Eq. (3.20)) on
    `∫ t in 0..τ, modelPsi b (w t) * horizSpeed (modelMetric a α) w t`.
 
 ## Main declarations
@@ -57,9 +57,8 @@ upper and lower estimates from Section 3 of `arXiv:2505.11284` (`main.tex:446–
 
 ## Source correspondence
 
-- `main.tex` Section 3 (`\label{eq:control}`, `\label{cond-end3}`,
-  `\label{eq:endpoint_final}`, `\label{stima su radice}`, `\label{eq:w1w2<eps}`,
-  `\label{eq:Jabove-meglio}`, `\label{eq:Jbelow}`, `main.tex:446–603`):
+- `main.tex` Section 3 (Eq. (3.3), Eq. (3.4), Eq. (3.5), Eq. (3.6),
+  Eq. (3.10), Eq. (3.19), Eq. (3.20), `main.tex:446–603`):
   `Papers.«arxiv-2505.11284».isCompetingCurveFor_iff_integral`,
   `Papers.«arxiv-2505.11284».isCompetingCurveFor_iff_integral_of_verticalInvariant`,
   `Papers.«arxiv-2505.11284».integral_deriv_snd_mul_modelPsi_eq_zero`,

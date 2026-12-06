@@ -30,44 +30,44 @@ Caputo fractional derivatives of orders $\alpha, \beta \in (0, 1)$.
   `Papers.arxiv_2509_18222.fractionalLVLogIncY`,
   `Papers.arxiv_2509_18222.fractionalLVOrbit`: logarithmic step increments and recursive
   discrete-time orbit $(X_n, Y_n)_{n \ge 0}$ of the fractional Lotka–Volterra map with memory
-  (`\eqref{LVE-X-3F7}`–`\eqref{LVE-Y-3F7}`).
+  (Eqs. (45)–(46)).
 - `Papers.arxiv_2509_18222.log_fractionalLVOrbit_fst_sub_init`,
   `Papers.arxiv_2509_18222.log_fractionalLVOrbit_snd_sub_init`,
   `Papers.arxiv_2509_18222.fractionalLVLogIncX_eq_volterraSum_sub`,
   `Papers.arxiv_2509_18222.fractionalLVLogIncY_eq_volterraSum_sub`: cumulative Volterra sum
-  representations (`\eqref{LVE-X-3F5}`–`\eqref{LVE-Y-3F6}`) and step-difference equivalence.
+  representations (Eqs. (41)–(44)) and step-difference equivalence.
 - `Papers.arxiv_2509_18222.fractionalLVPreySol`,
   `Papers.arxiv_2509_18222.fractionalLVPredatorSol`: continuous-time exact piecewise
-  solutions (`\eqref{LVE-X-3F3}`–`\eqref{LVE-Y-3F4}`), Volterra kick-integral identities
-  (`\eqref{LVE-X-3F2}`–`\eqref{LVE-Y-3F2}`), inter-kick Riemann–Liouville fractional derivative
-  evaluation (`\eqref{LVE-X-3F}`–`\eqref{LVE-Y-3F}`), fractional integral jump across kick
-  times, and left-limit convergence at every kick time (`\eqref{XYn}`).
+  solutions (Eqs. (36)–(40)), Volterra kick-integral identities
+  (Eqs. (34)–(35)), inter-kick Riemann–Liouville fractional derivative
+  evaluation (Eqs. (27)–(28)), fractional integral jump across kick
+  times, and left-limit convergence at every kick time (Eq. (14)).
 - `Papers.arxiv_2509_18222.tendsto_fractionalLVLogIncX_nhdsLT_one`,
   `Papers.arxiv_2509_18222.tendsto_fractionalLVLogIncY_nhdsLT_one`: memoryless limit
   $\alpha, \beta \to 1^-$ recovering the kicked Lotka–Volterra map.
 - `Papers.arxiv_2509_18222.erratum_lve_y_3f4_sign_counterexample`,
   `Papers.arxiv_2509_18222.erratum_lve_x_3f7_upper_limit_counterexample`: counterexamples
-  witnessing the sign error in `\eqref{LVE-Y-3F4}`–`\eqref{LVE-Y-3F6}` and the summation
-  upper-limit/sign errors in `\eqref{LVE-X-3F7}`–`\eqref{LVE-Y-3F7}`.
+  witnessing the sign error in Eqs. (40)–(44) and the summation
+  upper-limit/sign errors in Eqs. (45)–(46).
 
 ## Source correspondence
 
 * `Lotka-Volterra_ArXiV_.tex` (`arXiv:2509.18222v1`):
-  - Equations `\eqref{LVE-X-3M}`–`\eqref{LVE-Y-3M}` and `\eqref{LVE-X-3F}`–`\eqref{LVE-Y-3F}`:
+  - Equations (23)–(24) and Eqs. (27)–(28):
     fractional kicked predator–prey equations (`rlDeriv_log_fractionalLVPreySol_sub_init`,
     `rlDeriv_log_fractionalLVPredatorSol_sub_init`).
-  - Equations `\eqref{LVE-X-3F2}`–`\eqref{LVE-Y-3F2}`:
+  - Equations (34)–(35):
     `log_fractionalLVPreySol_eq_rlIntegral_add_kick`,
     `log_fractionalLVPredatorSol_eq_rlIntegral_add_kick`.
-  - Equations `\eqref{LVE-X-3F3}`–`\eqref{LVE-Y-3F4}`: `fractionalLVPreySol`,
+  - Equations (36)–(40): `fractionalLVPreySol`,
     `fractionalLVPredatorSol`, `log_fractionalLVPreySol_sub_init_of_mem_Ioo`,
     `log_fractionalLVPredatorSol_sub_init_of_mem_Ioo`.
-  - Equation `\eqref{XYn}`: `tendsto_fractionalLVPreySol_nhdsLT_kick`,
+  - Equation (14): `tendsto_fractionalLVPreySol_nhdsLT_kick`,
     `tendsto_fractionalLVPredatorSol_nhdsLT_kick`.
-  - Equations `\eqref{LVE-X-3F5}`–`\eqref{LVE-Y-3F6}`:
+  - Equations (41)–(44):
     `log_fractionalLVOrbit_fst_sub_init`, `log_fractionalLVOrbit_snd_sub_init`,
     `log_fractionalLVOrbit_fst_succ_sub_init`, `log_fractionalLVOrbit_snd_succ_sub_init`.
-  - Equations `\eqref{LVE-X-3F7}`–`\eqref{LVE-Y-3F7}`: `fractionalLVLogIncX`,
+  - Equations (45)–(46): `fractionalLVLogIncX`,
     `fractionalLVLogIncY`, `fractionalLVOrbit`, `log_fractionalLVOrbit_fst_succ_sub`,
     `log_fractionalLVOrbit_snd_succ_sub`, `fractionalLVLogIncX_eq_volterraSum_sub`,
     `fractionalLVLogIncY_eq_volterraSum_sub`.
@@ -85,11 +85,12 @@ namespace Papers.arxiv_2509_18222
 /-! ### Discrete-Time Fractional Lotka–Volterra Map with Memory -/
 
 /-- Logarithmic prey step increment $\ln X_{n+1} - \ln X_n$ at step $n$ in the discrete
-fractional Lotka–Volterra map with memory (`\eqref{LVE-X-3F7}`), returning
+fractional Lotka–Volterra map with memory (Eq. (45)), returning
 $\frac{a T^\alpha}{\Gamma(\alpha + 1)}$ at $n = 0$ (before the first kick at $t = T$) and
 $\frac{a T^\alpha}{\Gamma(\alpha + 1)}\mathcal{V}_{\alpha+1}(n) -
 \frac{b T^\alpha}{\Gamma(\alpha)} Y_n -
 \frac{b T^\alpha}{\Gamma(\alpha)}\sum_{k=1}^{n-1} Y_k \mathcal{V}_\alpha(n - k)$ for $n \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fractionalLVLogIncX (a b T α : ℝ) (Y : ℕ → ℝ) : ℕ → ℝ
   | 0 => a * T ^ α / Real.Gamma (α + 1)
   | n + 1 =>
@@ -142,11 +143,12 @@ theorem fractionalLVLogIncX_congr (a b T α : ℝ) {Y₁ Y₂ : ℕ → ℝ} {n 
       rw [hm1, hsum]
 
 /-- Logarithmic predator step increment $\ln Y_{n+1} - \ln Y_n$ at step $n$ in the discrete
-fractional Lotka–Volterra map with memory (`\eqref{LVE-Y-3F7}`), returning
+fractional Lotka–Volterra map with memory (Eq. (46)), returning
 $-\frac{c T^\beta}{\Gamma(\beta + 1)}$ at $n = 0$ and
 $-\frac{c T^\beta}{\Gamma(\beta + 1)}\mathcal{V}_{\beta+1}(n) +
 \frac{d T^\beta}{\Gamma(\beta)} X_n +
 \frac{d T^\beta}{\Gamma(\beta)}\sum_{k=1}^{n-1} X_k \mathcal{V}_\beta(n - k)$ for $n \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fractionalLVLogIncY (c d T β : ℝ) (X : ℕ → ℝ) : ℕ → ℝ
   | 0 => -c * T ^ β / Real.Gamma (β + 1)
   | n + 1 =>
@@ -222,6 +224,7 @@ private theorem fractionalLVPrefix_of_le (a b c d T α β x₀ y₀ : ℝ) {k n 
 /-- Recursive discrete-time orbit $(X_n, Y_n)_{n \ge 0}$ generated by the fractional
 Lotka–Volterra map with periodic kicks of period $T$, memory orders $\alpha, \beta$, rates
 $(a, b, c, d)$, and initial state $(x_0, y_0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fractionalLVOrbit (a b c d T α β x₀ y₀ : ℝ) (n : ℕ) : ℝ × ℝ :=
   fractionalLVPrefix a b c d T α β x₀ y₀ n n
 
@@ -272,7 +275,7 @@ theorem fractionalLVOrbit_snd_pos {a b c d T α β x₀ y₀ : ℝ} (hy₀ : 0 <
       rw [fractionalLVOrbit_succ]
       exact mul_pos ih (Real.exp_pos _)
 
-/-- Exact logarithmic prey step equation (`\eqref{LVE-X-3F7}`):
+/-- Exact logarithmic prey step equation (Eq. (45)):
 $\ln X_{n+1} - \ln X_n = \mathrm{fractionalLVLogIncX}(Y)_n$. -/
 theorem log_fractionalLVOrbit_fst_succ_sub {a b c d T α β x₀ y₀ : ℝ} (hx₀ : 0 < x₀) (n : ℕ) :
     Real.log (fractionalLVOrbit a b c d T α β x₀ y₀ (n + 1)).1 -
@@ -284,7 +287,7 @@ theorem log_fractionalLVOrbit_fst_succ_sub {a b c d T α β x₀ y₀ : ℝ} (hx
   rw [fractionalLVOrbit_succ, Real.log_mul hpos.ne' (Real.exp_pos _).ne', Real.log_exp]
   ring
 
-/-- Exact logarithmic predator step equation (`\eqref{LVE-Y-3F7}`):
+/-- Exact logarithmic predator step equation (Eq. (46)):
 $\ln Y_{n+1} - \ln Y_n = \mathrm{fractionalLVLogIncY}(X)_n$. -/
 theorem log_fractionalLVOrbit_snd_succ_sub {a b c d T α β x₀ y₀ : ℝ} (hy₀ : 0 < y₀) (n : ℕ) :
     Real.log (fractionalLVOrbit a b c d T α β x₀ y₀ (n + 1)).2 -
@@ -296,9 +299,9 @@ theorem log_fractionalLVOrbit_snd_succ_sub {a b c d T α β x₀ y₀ : ℝ} (hy
   rw [fractionalLVOrbit_succ, Real.log_mul hpos.ne' (Real.exp_pos _).ne', Real.log_exp]
   ring
 
-/-! ### Cumulative Volterra Sum Equations (`\eqref{LVE-X-3F5}`–`\eqref{LVE-Y-3F6}`) -/
+/-! ### Cumulative Volterra Sum Equations (Eqs. (41)–(44)) -/
 
-/-- Cumulative discrete Volterra equation (`\eqref{LVE-X-3F6}`) for the prey iterates at every
+/-- Cumulative discrete Volterra equation (Eq. (43)) for the prey iterates at every
 index $n \ge 1$:
 $$\ln X_n - \ln X_0 = \frac{a T^\alpha}{\Gamma(\alpha + 1)} n^\alpha -
 \frac{b T^\alpha}{\Gamma(\alpha)} \sum_{k=1}^{n-1} Y_k (n - k)^{\alpha - 1}.$$ -/
@@ -341,7 +344,7 @@ theorem log_fractionalLVOrbit_fst_sub_init {a b c d T α β x₀ y₀ : ℝ} (hx
       push_cast
       ring
 
-/-- Successor form (`\eqref{LVE-X-3F5}`) of the cumulative discrete Volterra equation for
+/-- Successor form (Eq. (41)) of the cumulative discrete Volterra equation for
 $\ln X_{n+1} - \ln X_0$. -/
 theorem log_fractionalLVOrbit_fst_succ_sub_init {a b c d T α β x₀ y₀ : ℝ} (hx₀ : 0 < x₀)
     (n : ℕ) :
@@ -353,7 +356,7 @@ theorem log_fractionalLVOrbit_fst_succ_sub_init {a b c d T α β x₀ y₀ : ℝ
   simpa using log_fractionalLVOrbit_fst_sub_init (a := a) (b := b) (c := c) (d := d)
     (T := T) (α := α) (β := β) (y₀ := y₀) hx₀ (Nat.succ_le_succ (Nat.zero_le n))
 
-/-- Cumulative discrete Volterra equation (`\eqref{LVE-Y-3F6}`) for the predator iterates at every
+/-- Cumulative discrete Volterra equation (Eq. (44)) for the predator iterates at every
 index $n \ge 1$:
 $$\ln Y_n - \ln Y_0 = -\frac{c T^\beta}{\Gamma(\beta + 1)} n^\beta +
 \frac{d T^\beta}{\Gamma(\beta)} \sum_{k=1}^{n-1} X_k (n - k)^{\beta - 1}.$$ -/
@@ -396,7 +399,7 @@ theorem log_fractionalLVOrbit_snd_sub_init {a b c d T α β x₀ y₀ : ℝ} (hy
       push_cast
       ring
 
-/-- Successor form (`\eqref{LVE-Y-3F5}`) of the cumulative discrete Volterra equation for
+/-- Successor form (Eq. (42)) of the cumulative discrete Volterra equation for
 $\ln Y_{n+1} - \ln Y_0$. -/
 theorem log_fractionalLVOrbit_snd_succ_sub_init {a b c d T α β x₀ y₀ : ℝ} (hy₀ : 0 < y₀)
     (n : ℕ) :
@@ -408,8 +411,8 @@ theorem log_fractionalLVOrbit_snd_succ_sub_init {a b c d T α β x₀ y₀ : ℝ
   simpa using log_fractionalLVOrbit_snd_sub_init (a := a) (b := b) (c := c) (d := d)
     (T := T) (α := α) (β := β) (x₀ := x₀) hy₀ (Nat.succ_le_succ (Nat.zero_le n))
 
-/-- Step-difference derivation (`\eqref{LVE-X-3F5}`–`\eqref{LVE-X-3F6}` $\Rightarrow$
-`\eqref{LVE-X-3F7}`): for any history $Y : \mathbb{N} \to \mathbb{R}$ and $n \ge 1$, subtracting
+/-- Step-difference derivation (Eqs. (41)–(43) $\Rightarrow$
+Eq. (45)): for any history $Y : \mathbb{N} \to \mathbb{R}$ and $n \ge 1$, subtracting
 the step-$n$ cumulative Volterra sum from the step-$(n+1)$ cumulative Volterra sum yields
 `fractionalLVLogIncX a b T α Y n`. -/
 theorem fractionalLVLogIncX_eq_volterraSum_sub (a b T α : ℝ) (Y : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n) :
@@ -430,8 +433,8 @@ theorem fractionalLVLogIncX_eq_volterraSum_sub (a b T α : ℝ) (Y : ℕ → ℝ
   push_cast
   ring
 
-/-- Step-difference derivation (`\eqref{LVE-Y-3F5}`–`\eqref{LVE-Y-3F6}` $\Rightarrow$
-`\eqref{LVE-Y-3F7}`): for any history $X : \mathbb{N} \to \mathbb{R}$ and $n \ge 1$, subtracting
+/-- Step-difference derivation (Eqs. (42)–(44) $\Rightarrow$
+Eq. (46)): for any history $X : \mathbb{N} \to \mathbb{R}$ and $n \ge 1$, subtracting
 the step-$n$ cumulative Volterra sum from the step-$(n+1)$ cumulative Volterra sum yields
 `fractionalLVLogIncY c d T β X n`. -/
 theorem fractionalLVLogIncY_eq_volterraSum_sub (c d T β : ℝ) (X : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n) :
@@ -452,7 +455,7 @@ theorem fractionalLVLogIncY_eq_volterraSum_sub (c d T β : ℝ) (X : ℕ → ℝ
   push_cast
   ring
 
-/-! ### Continuous-Time Exact Piecewise Solutions (`\eqref{LVE-X-3F2}`–`\eqref{LVE-Y-3F4}`) -/
+/-! ### Continuous-Time Exact Piecewise Solutions (Eqs. (34)–(40)) -/
 
 private lemma floor_div_eq_of_mem_Ico {T t : ℝ} {n : ℕ} (hT : 0 < T)
     (ht₁ : (n : ℝ) * T ≤ t) (ht₂ : t < ((n + 1 : ℕ) : ℝ) * T) :
@@ -490,10 +493,11 @@ private lemma impulseSum_floor_eq_of_lt {T α t : ℝ} {n : ℕ} (w : ℕ → �
   have htk : t < (k : ℝ) * T := (div_lt_iff₀ hT).mp hlt_k
   rw [shiftedImpulseKernel_of_lt htk, mul_zero]
 
-/-- Continuous-time exact prey trajectory $X(t)$ (`\eqref{LVE-X-3F4}`):
+/-- Continuous-time exact prey trajectory $X(t)$ (Eq. (39)):
 $$X(t) = x_0 \exp\!\left(\frac{a}{\Gamma(\alpha + 1)} t^\alpha -
 \frac{b T}{\Gamma(\alpha)} \sum_{k=1}^{\lfloor t/T \rfloor}
 Y_k (t - kT)^{\alpha - 1} \theta(t - kT)\right).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def fractionalLVPreySol (a b c d T α β x₀ y₀ t : ℝ) : ℝ :=
   let Y := fun k ↦ (fractionalLVOrbit a b c d T α β x₀ y₀ k).2
   x₀ * Real.exp
@@ -501,10 +505,11 @@ noncomputable def fractionalLVPreySol (a b c d T α β x₀ y₀ t : ℝ) : ℝ 
       (b * T / Real.Gamma α) *
         ∑ k ∈ Finset.Icc 1 (Nat.floor (t / T)), Y k * shiftedImpulseKernel k T α t)
 
-/-- Continuous-time exact predator trajectory $Y(t)$ (`\eqref{LVE-Y-3F4}`):
+/-- Continuous-time exact predator trajectory $Y(t)$ (Eq. (40)):
 $$Y(t) = y_0 \exp\!\left(-\frac{c}{\Gamma(\beta + 1)} t^\beta +
 \frac{d T}{\Gamma(\beta)} \sum_{k=1}^{\lfloor t/T \rfloor}
 X_k (t - kT)^{\beta - 1} \theta(t - kT)\right).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def fractionalLVPredatorSol (a b c d T α β x₀ y₀ t : ℝ) : ℝ :=
   let X := fun k ↦ (fractionalLVOrbit a b c d T α β x₀ y₀ k).1
   y₀ * Real.exp
@@ -533,7 +538,7 @@ theorem fractionalLVPredatorSol_pos {a b c d T α β x₀ y₀ : ℝ} (hy₀ : 0
     fractionalLVPredatorSol a b c d T α β x₀ y₀ 0 = y₀ := by
   simp [fractionalLVPredatorSol, Real.zero_rpow hβ.ne']
 
-/-- Exact inter-kick logarithmic prey solution (`\eqref{LVE-X-3F4}`) for $t \in (nT, (n+1)T)$:
+/-- Exact inter-kick logarithmic prey solution (Eq. (39)) for $t \in (nT, (n+1)T)$:
 $$\ln X(t) - \ln X(0) = \frac{a}{\Gamma(\alpha + 1)} t^\alpha -
 \frac{b T}{\Gamma(\alpha)} \sum_{k=1}^n Y_k (t - kT)^{\alpha - 1}.$$ -/
 theorem log_fractionalLVPreySol_sub_init_of_mem_Ioo {a b c d T α β x₀ y₀ t : ℝ} {n : ℕ}
@@ -559,7 +564,7 @@ theorem log_fractionalLVPreySol_sub_init_of_mem_Ioo {a b c d T α β x₀ y₀ t
   rw [hsum]
   ring
 
-/-- Exact inter-kick logarithmic predator solution (`\eqref{LVE-Y-3F4}`) for $t \in (nT, (n+1)T)$:
+/-- Exact inter-kick logarithmic predator solution (Eq. (40)) for $t \in (nT, (n+1)T)$:
 $$\ln Y(t) - \ln Y(0) = -\frac{c}{\Gamma(\beta + 1)} t^\beta +
 \frac{d T}{\Gamma(\beta)} \sum_{k=1}^n X_k (t - kT)^{\beta - 1}.$$ -/
 theorem log_fractionalLVPredatorSol_sub_init_of_mem_Ioo {a b c d T α β x₀ y₀ t : ℝ} {n : ℕ}
@@ -585,10 +590,78 @@ theorem log_fractionalLVPredatorSol_sub_init_of_mem_Ioo {a b c d T α β x₀ y�
   rw [hsum]
   ring
 
-/-- Kick-time left-limit consistency (`\eqref{XYn}`) for the continuous prey trajectory:
-for every $k \ge 1$, $\lim_{t \to (kT)^-} X(t) = X_k$. -/
-theorem tendsto_fractionalLVPreySol_nhdsLT_kick {a b c d T α β x₀ y₀ : ℝ} {k : ℕ}
-    (hk : 1 ≤ k) (hT : 0 < T) (hx₀ : 0 < x₀) :
+private lemma Ioo_kick_mem_nhdsLT {k : ℕ} {T : ℝ} (hk : 1 ≤ k) (hT : 0 < T) :
+    Ioo (((k - 1 : ℕ) : ℝ) * T) ((k : ℝ) * T) ∈ 𝓝[<] ((k : ℝ) * T) := by
+  refine Ioo_mem_nhdsLT ?_
+  have hlt : ((k - 1 : ℕ) : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : k - 1 < k)
+  exact mul_lt_mul_of_pos_right hlt hT
+
+private lemma fractionalLVOrbit_fst_eq_mul_exp (a b c d T α β x₀ y₀ : ℝ)
+    {n : ℕ} (hn : 1 ≤ n) :
+    (fractionalLVOrbit a b c d T α β x₀ y₀ n).1 =
+      x₀ * Real.exp (a * T ^ α / Real.Gamma (α + 1) * (n : ℝ) ^ α -
+        b * T ^ α / Real.Gamma α *
+          ∑ k ∈ Finset.Icc 1 (n - 1),
+            (fractionalLVOrbit a b c d T α β x₀ y₀ k).2 * ((n - k : ℝ) ^ (α - 1))) := by
+  let Y := fun k ↦ (fractionalLVOrbit a b c d T α β x₀ y₀ k).2
+  induction n, hn using Nat.le_induction with
+  | base =>
+      simp [fractionalLVOrbit_succ]
+  | succ m hm ih =>
+      rw [fractionalLVOrbit_succ]
+      dsimp only
+      rw [ih, mul_assoc, ← Real.exp_add]
+      congr 2
+      rw [fractionalLVLogIncX_of_pos a b T α Y hm, memoryKernel_add_one]
+      have hvol := volterraSum_succ_sub α Y hm
+      have hsum_eq : (∑ k ∈ Finset.Icc 1 m, Y k * ((m + 1 - k : ℝ) ^ (α - 1))) =
+          Y m + (∑ k ∈ Finset.Icc 1 (m - 1), Y k * memoryKernel α (m - k)) +
+            ∑ k ∈ Finset.Icc 1 (m - 1), Y k * ((m - k : ℝ) ^ (α - 1)) := by
+        linarith
+      have hcast_sum : (∑ k ∈ Finset.Icc 1 (m + 1 - 1),
+            Y k * (((m + 1 : ℕ) : ℝ) - k) ^ (α - 1)) =
+          ∑ k ∈ Finset.Icc 1 m, Y k * ((m + 1 - k : ℝ) ^ (α - 1)) := by
+        rw [Nat.add_sub_cancel]
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
+        push_cast; ring
+      rw [hcast_sum, hsum_eq]
+      push_cast
+      ring
+
+private lemma fractionalLVOrbit_snd_eq_mul_exp (a b c d T α β x₀ y₀ : ℝ)
+    {n : ℕ} (hn : 1 ≤ n) :
+    (fractionalLVOrbit a b c d T α β x₀ y₀ n).2 =
+      y₀ * Real.exp (-c * T ^ β / Real.Gamma (β + 1) * (n : ℝ) ^ β +
+        d * T ^ β / Real.Gamma β *
+          ∑ k ∈ Finset.Icc 1 (n - 1),
+            (fractionalLVOrbit a b c d T α β x₀ y₀ k).1 * ((n - k : ℝ) ^ (β - 1))) := by
+  let X := fun k ↦ (fractionalLVOrbit a b c d T α β x₀ y₀ k).1
+  induction n, hn using Nat.le_induction with
+  | base =>
+      simp [fractionalLVOrbit_succ]
+  | succ m hm ih =>
+      rw [fractionalLVOrbit_succ]
+      dsimp only
+      rw [ih, mul_assoc, ← Real.exp_add]
+      congr 2
+      rw [fractionalLVLogIncY_of_pos c d T β X hm, memoryKernel_add_one]
+      have hvol := volterraSum_succ_sub β X hm
+      have hsum_eq : (∑ k ∈ Finset.Icc 1 m, X k * ((m + 1 - k : ℝ) ^ (β - 1))) =
+          X m + (∑ k ∈ Finset.Icc 1 (m - 1), X k * memoryKernel β (m - k)) +
+            ∑ k ∈ Finset.Icc 1 (m - 1), X k * ((m - k : ℝ) ^ (β - 1)) := by
+        linarith
+      have hcast_sum : (∑ k ∈ Finset.Icc 1 (m + 1 - 1),
+            X k * (((m + 1 : ℕ) : ℝ) - k) ^ (β - 1)) =
+          ∑ k ∈ Finset.Icc 1 m, X k * ((m + 1 - k : ℝ) ^ (β - 1)) := by
+        rw [Nat.add_sub_cancel]
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
+        push_cast; ring
+      rw [hcast_sum, hsum_eq]
+      push_cast
+      ring
+
+private lemma tendsto_fractionalLVPreySol_nhdsLT_kick_uncond (a b c d T α β x₀ y₀ : ℝ)
+    {k : ℕ} (hk : 1 ≤ k) (hT : 0 < T) :
     Tendsto (fractionalLVPreySol a b c d T α β x₀ y₀) (𝓝[<] ((k : ℝ) * T))
       (𝓝 (fractionalLVOrbit a b c d T α β x₀ y₀ k).1) := by
   let Y := fun j ↦ (fractionalLVOrbit a b c d T α β x₀ y₀ j).2
@@ -597,11 +670,7 @@ theorem tendsto_fractionalLVPreySol_nhdsLT_kick {a b c d T α β x₀ y₀ : ℝ
         (a * t ^ α / Real.Gamma (α + 1) +
           (-b * T / Real.Gamma α) *
             ∑ j ∈ Finset.Icc 1 (k - 1), Y j * shiftedImpulseKernel j T α t) := by
-    have hmem : Ioo (((k - 1 : ℕ) : ℝ) * T) ((k : ℝ) * T) ∈ 𝓝[<] ((k : ℝ) * T) := by
-      refine Ioo_mem_nhdsLT ?_
-      have hlt : ((k - 1 : ℕ) : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : k - 1 < k)
-      exact mul_lt_mul_of_pos_right hlt hT
-    filter_upwards [hmem] with t ht
+    filter_upwards [Ioo_kick_mem_nhdsLT hk hT] with t ht
     have hkt_succ : t < (((k - 1 + 1 : ℕ) : ℝ) * T) := by
       have hsub : k - 1 + 1 = k := by omega
       rw [hsub]
@@ -633,32 +702,22 @@ theorem tendsto_fractionalLVPreySol_nhdsLT_kick {a b c d T α β x₀ y₀ : ℝ
     have hT_rpow : T * T ^ (α - 1) = T ^ α := by
       nth_rw 1 [← Real.rpow_one T]
       rw [← Real.rpow_add hT, show (1 : ℝ) + (α - 1) = α by ring]
-    have hlog := log_fractionalLVOrbit_fst_sub_init (a := a) (b := b) (c := c) (d := d)
-      (T := T) (α := α) (β := β) (y₀ := y₀) hx₀ hk
-    have harg : a * ((k : ℝ) * T) ^ α / Real.Gamma (α + 1) +
-        (-b * T / Real.Gamma α) * T ^ (α - 1) *
-          ∑ j ∈ Finset.Icc 1 (k - 1), Y j * ((k - j : ℝ) ^ (α - 1)) =
-        Real.log (fractionalLVOrbit a b c d T α β x₀ y₀ k).1 - Real.log x₀ := by
-      rw [hlog, Real.mul_rpow hk_nonneg hT.le]
-      have hterm1 : a * ((k : ℝ) ^ α * T ^ α) / Real.Gamma (α + 1) =
-          a * T ^ α / Real.Gamma (α + 1) * (k : ℝ) ^ α := by ring
-      have hterm2 : (-b * T / Real.Gamma α) * T ^ (α - 1) = -(b * T ^ α / Real.Gamma α) := by
-        calc (-b * T / Real.Gamma α) * T ^ (α - 1)
-            = -(b * (T * T ^ (α - 1)) / Real.Gamma α) := by ring
-          _ = -(b * T ^ α / Real.Gamma α) := by rw [hT_rpow]
-      rw [hterm1, hterm2]
-      dsimp [Y]
-      ring
-    have hpos := fractionalLVOrbit_fst_pos (a := a) (b := b) (c := c) (d := d)
-      (T := T) (α := α) (β := β) (y₀ := y₀) hx₀ k
-    rw [harg, Real.exp_sub, Real.exp_log hpos, Real.exp_log hx₀, mul_div_cancel₀ _ hx₀.ne']
+    rw [fractionalLVOrbit_fst_eq_mul_exp a b c d T α β x₀ y₀ hk, Real.mul_rpow hk_nonneg hT.le]
+    congr 2
+    have hterm1 : a * ((k : ℝ) ^ α * T ^ α) / Real.Gamma (α + 1) =
+        a * T ^ α / Real.Gamma (α + 1) * (k : ℝ) ^ α := by ring
+    have hterm2 : (-b * T / Real.Gamma α) * T ^ (α - 1) = -(b * T ^ α / Real.Gamma α) := by
+      calc (-b * T / Real.Gamma α) * T ^ (α - 1)
+          = -(b * (T * T ^ (α - 1)) / Real.Gamma α) := by ring
+        _ = -(b * T ^ α / Real.Gamma α) := by rw [hT_rpow]
+    rw [hterm1, hterm2]
+    dsimp [Y]
+    ring
   rw [← htarget]
   exact hlim_sol.congr' hev.symm
 
-/-- Kick-time left-limit consistency (`\eqref{XYn}`) for the continuous predator trajectory:
-for every $k \ge 1$, $\lim_{t \to (kT)^-} Y(t) = Y_k$. -/
-theorem tendsto_fractionalLVPredatorSol_nhdsLT_kick {a b c d T α β x₀ y₀ : ℝ} {k : ℕ}
-    (hk : 1 ≤ k) (hT : 0 < T) (hy₀ : 0 < y₀) :
+private lemma tendsto_fractionalLVPredatorSol_nhdsLT_kick_uncond (a b c d T α β x₀ y₀ : ℝ)
+    {k : ℕ} (hk : 1 ≤ k) (hT : 0 < T) :
     Tendsto (fractionalLVPredatorSol a b c d T α β x₀ y₀) (𝓝[<] ((k : ℝ) * T))
       (𝓝 (fractionalLVOrbit a b c d T α β x₀ y₀ k).2) := by
   let X := fun j ↦ (fractionalLVOrbit a b c d T α β x₀ y₀ j).1
@@ -667,11 +726,7 @@ theorem tendsto_fractionalLVPredatorSol_nhdsLT_kick {a b c d T α β x₀ y₀ :
         (-c * t ^ β / Real.Gamma (β + 1) +
           (d * T / Real.Gamma β) *
             ∑ j ∈ Finset.Icc 1 (k - 1), X j * shiftedImpulseKernel j T β t) := by
-    have hmem : Ioo (((k - 1 : ℕ) : ℝ) * T) ((k : ℝ) * T) ∈ 𝓝[<] ((k : ℝ) * T) := by
-      refine Ioo_mem_nhdsLT ?_
-      have hlt : ((k - 1 : ℕ) : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : k - 1 < k)
-      exact mul_lt_mul_of_pos_right hlt hT
-    filter_upwards [hmem] with t ht
+    filter_upwards [Ioo_kick_mem_nhdsLT hk hT] with t ht
     have hkt_succ : t < (((k - 1 + 1 : ℕ) : ℝ) * T) := by
       have hsub : k - 1 + 1 = k := by omega
       rw [hsub]
@@ -700,67 +755,81 @@ theorem tendsto_fractionalLVPredatorSol_nhdsLT_kick {a b c d T α β x₀ y₀ :
     have hT_rpow : T * T ^ (β - 1) = T ^ β := by
       nth_rw 1 [← Real.rpow_one T]
       rw [← Real.rpow_add hT, show (1 : ℝ) + (β - 1) = β by ring]
-    have hlog := log_fractionalLVOrbit_snd_sub_init (a := a) (b := b) (c := c) (d := d)
-      (T := T) (α := α) (β := β) (x₀ := x₀) hy₀ hk
-    have harg : -c * ((k : ℝ) * T) ^ β / Real.Gamma (β + 1) +
-        (d * T / Real.Gamma β) * T ^ (β - 1) *
-          ∑ j ∈ Finset.Icc 1 (k - 1), X j * ((k - j : ℝ) ^ (β - 1)) =
-        Real.log (fractionalLVOrbit a b c d T α β x₀ y₀ k).2 - Real.log y₀ := by
-      rw [hlog, Real.mul_rpow hk_nonneg hT.le]
-      have hterm1 : -c * ((k : ℝ) ^ β * T ^ β) / Real.Gamma (β + 1) =
-          -c * T ^ β / Real.Gamma (β + 1) * (k : ℝ) ^ β := by ring
-      have hterm2 : (d * T / Real.Gamma β) * T ^ (β - 1) = d * T ^ β / Real.Gamma β := by
-        calc (d * T / Real.Gamma β) * T ^ (β - 1)
-            = d * (T * T ^ (β - 1)) / Real.Gamma β := by ring
-          _ = d * T ^ β / Real.Gamma β := by rw [hT_rpow]
-      rw [hterm1, hterm2]
-    have hpos := fractionalLVOrbit_snd_pos (a := a) (b := b) (c := c) (d := d)
-      (T := T) (α := α) (β := β) (x₀ := x₀) hy₀ k
-    rw [harg, Real.exp_sub, Real.exp_log hpos, Real.exp_log hy₀, mul_div_cancel₀ _ hy₀.ne']
+    rw [fractionalLVOrbit_snd_eq_mul_exp a b c d T α β x₀ y₀ hk, Real.mul_rpow hk_nonneg hT.le]
+    congr 2
+    have hterm1 : -c * ((k : ℝ) ^ β * T ^ β) / Real.Gamma (β + 1) =
+        -c * T ^ β / Real.Gamma (β + 1) * (k : ℝ) ^ β := by ring
+    have hterm2 : (d * T / Real.Gamma β) * T ^ (β - 1) = d * T ^ β / Real.Gamma β := by
+      calc (d * T / Real.Gamma β) * T ^ (β - 1)
+          = d * (T * T ^ (β - 1)) / Real.Gamma β := by ring
+        _ = d * T ^ β / Real.Gamma β := by rw [hT_rpow]
+    rw [hterm1, hterm2]
   rw [← htarget]
   exact hlim_sol.congr' hev.symm
 
-/-- Fractional Volterra integral equation (`\eqref{LVE-X-3F2}`) satisfied by `fractionalLVPreySol`
-on $(nT, (n+1)T)$ ($\alpha > 0$, $T > 0$, $x_0 > 0$). -/
+/-- Kick-time left-limit consistency (Eq. (14)) for the continuous prey trajectory:
+for every $k \ge 1$, $\lim_{t \to (kT)^-} X(t) = X_k$. -/
+theorem tendsto_fractionalLVPreySol_nhdsLT_kick {a b c d T α β x₀ y₀ : ℝ} {k : ℕ}
+    (hk : 1 ≤ k) (hT : 0 < T) (hx₀ : 0 < x₀) :
+    Tendsto (fractionalLVPreySol a b c d T α β x₀ y₀) (𝓝[<] ((k : ℝ) * T))
+      (𝓝 (fractionalLVOrbit a b c d T α β x₀ y₀ k).1) :=
+  let _ := hx₀
+  tendsto_fractionalLVPreySol_nhdsLT_kick_uncond a b c d T α β x₀ y₀ hk hT
+
+/-- Kick-time left-limit consistency (Eq. (14)) for the continuous predator trajectory:
+for every $k \ge 1$, $\lim_{t \to (kT)^-} Y(t) = Y_k$. -/
+theorem tendsto_fractionalLVPredatorSol_nhdsLT_kick {a b c d T α β x₀ y₀ : ℝ} {k : ℕ}
+    (hk : 1 ≤ k) (hT : 0 < T) (hy₀ : 0 < y₀) :
+    Tendsto (fractionalLVPredatorSol a b c d T α β x₀ y₀) (𝓝[<] ((k : ℝ) * T))
+      (𝓝 (fractionalLVOrbit a b c d T α β x₀ y₀ k).2) :=
+  let _ := hy₀
+  tendsto_fractionalLVPredatorSol_nhdsLT_kick_uncond a b c d T α β x₀ y₀ hk hT
+
+/-- Fractional Volterra integral equation (Eq. (34)) satisfied by `fractionalLVPreySol`
+on $(nT, (n+1)T)$ ($\alpha > 0$, $T > 0$, $x_0 > 0$), integrating the left-limit predator
+trajectory $Y(\tau - 0)$ against the periodic Dirac kick measure. -/
 theorem log_fractionalLVPreySol_eq_rlIntegral_add_kick {a b c d T α β x₀ y₀ t : ℝ} {n : ℕ}
     (hx₀ : 0 < x₀) (hα : 0 < α) (hT : 0 < T)
     (ht₁ : (n : ℝ) * T < t) (ht₂ : t < ((n + 1 : ℕ) : ℝ) * T) :
     Real.log (fractionalLVPreySol a b c d T α β x₀ y₀ t) - Real.log x₀ =
       a * riemannLiouvilleIntegral α 0 (fun _ ↦ (1 : ℝ)) t -
         b * riemannLiouvilleKickIntegral α T
-          (fun τ ↦ (fractionalLVOrbit a b c d T α β x₀ y₀ (Nat.floor (τ / T))).2) t := by
+          (fun τ ↦ limUnder (𝓝[<] τ) (fractionalLVPredatorSol a b c d T α β x₀ y₀)) t := by
   have ht_nonneg : 0 ≤ t := (mul_nonneg (Nat.cast_nonneg n) hT.le).trans ht₁.le
   rw [log_fractionalLVPreySol_sub_init_of_mem_Ioo hx₀ hT ht₁ ht₂,
     rlIntegral_const_zero hα ht_nonneg 1, riemannLiouvilleKickIntegral_eq_sum hT ht₁ ht₂.le]
   have hsum : (∑ k ∈ Finset.Icc 1 n,
-        (fractionalLVOrbit a b c d T α β x₀ y₀
-          (Nat.floor (((k : ℝ) * T) / T))).2 * (t - (k : ℝ) * T) ^ (α - 1)) =
+        limUnder (𝓝[<] ((k : ℝ) * T)) (fractionalLVPredatorSol a b c d T α β x₀ y₀) *
+          (t - (k : ℝ) * T) ^ (α - 1)) =
       ∑ k ∈ Finset.Icc 1 n,
         (fractionalLVOrbit a b c d T α β x₀ y₀ k).2 * (t - (k : ℝ) * T) ^ (α - 1) := by
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [mul_div_cancel_right₀ _ hT.ne', Nat.floor_natCast]
+    refine Finset.sum_congr rfl fun k hk ↦ ?_
+    rw [(tendsto_fractionalLVPredatorSol_nhdsLT_kick_uncond a b c d T α β x₀ y₀
+      (Finset.mem_Icc.mp hk).1 hT).limUnder_eq]
   rw [hsum]
   ring
 
-/-- Fractional Volterra integral equation (`\eqref{LVE-Y-3F2}`) satisfied by
-`fractionalLVPredatorSol` on $(nT, (n+1)T)$ ($\beta > 0$, $T > 0$, $y_0 > 0$). -/
+/-- Fractional Volterra integral equation (Eq. (35)) satisfied by
+`fractionalLVPredatorSol` on $(nT, (n+1)T)$ ($\beta > 0$, $T > 0$, $y_0 > 0$), integrating the
+left-limit prey trajectory $X(\tau - 0)$ against the periodic Dirac kick measure. -/
 theorem log_fractionalLVPredatorSol_eq_rlIntegral_add_kick {a b c d T α β x₀ y₀ t : ℝ} {n : ℕ}
     (hy₀ : 0 < y₀) (hβ : 0 < β) (hT : 0 < T)
     (ht₁ : (n : ℝ) * T < t) (ht₂ : t < ((n + 1 : ℕ) : ℝ) * T) :
     Real.log (fractionalLVPredatorSol a b c d T α β x₀ y₀ t) - Real.log y₀ =
       -c * riemannLiouvilleIntegral β 0 (fun _ ↦ (1 : ℝ)) t +
         d * riemannLiouvilleKickIntegral β T
-          (fun τ ↦ (fractionalLVOrbit a b c d T α β x₀ y₀ (Nat.floor (τ / T))).1) t := by
+          (fun τ ↦ limUnder (𝓝[<] τ) (fractionalLVPreySol a b c d T α β x₀ y₀)) t := by
   have ht_nonneg : 0 ≤ t := (mul_nonneg (Nat.cast_nonneg n) hT.le).trans ht₁.le
   rw [log_fractionalLVPredatorSol_sub_init_of_mem_Ioo hy₀ hT ht₁ ht₂,
     rlIntegral_const_zero hβ ht_nonneg 1, riemannLiouvilleKickIntegral_eq_sum hT ht₁ ht₂.le]
   have hsum : (∑ k ∈ Finset.Icc 1 n,
-        (fractionalLVOrbit a b c d T α β x₀ y₀
-          (Nat.floor (((k : ℝ) * T) / T))).1 * (t - (k : ℝ) * T) ^ (β - 1)) =
+        limUnder (𝓝[<] ((k : ℝ) * T)) (fractionalLVPreySol a b c d T α β x₀ y₀) *
+          (t - (k : ℝ) * T) ^ (β - 1)) =
       ∑ k ∈ Finset.Icc 1 n,
         (fractionalLVOrbit a b c d T α β x₀ y₀ k).1 * (t - (k : ℝ) * T) ^ (β - 1) := by
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    rw [mul_div_cancel_right₀ _ hT.ne', Nat.floor_natCast]
+    refine Finset.sum_congr rfl fun k hk ↦ ?_
+    rw [(tendsto_fractionalLVPreySol_nhdsLT_kick_uncond a b c d T α β x₀ y₀
+      (Finset.mem_Icc.mp hk).1 hT).limUnder_eq]
   rw [hsum]
   ring
 
@@ -874,7 +943,7 @@ theorem rlIntegral_one_sub_log_fractionalLVPredatorSol_jump {a b c d T α β x�
 
 /-- On every open inter-kick interval $(nT, (n+1)T)$ ($0 < \alpha < 1$, $T > 0$, $x_0 > 0$), the
 left-sided Riemann–Liouville fractional derivative of order $\alpha$ of $\ln X(t) - \ln x_0$
-equals $a$ (`\eqref{LVE-X-3F}`). -/
+equals $a$ (Eq. (27)). -/
 theorem rlDeriv_log_fractionalLVPreySol_sub_init {a b c d T α β x₀ y₀ t : ℝ} {n : ℕ}
     (hx₀ : 0 < x₀) (hα0 : 0 < α) (hα1 : α < 1) (hT : 0 < T)
     (ht₁ : (n : ℝ) * T < t) (ht₂ : t < ((n + 1 : ℕ) : ℝ) * T) :
@@ -897,7 +966,7 @@ theorem rlDeriv_log_fractionalLVPreySol_sub_init {a b c d T α β x₀ y₀ t : 
 
 /-- On every open inter-kick interval $(nT, (n+1)T)$ ($0 < \beta < 1$, $T > 0$, $y_0 > 0$), the
 left-sided Riemann–Liouville fractional derivative of order $\beta$ of $\ln Y(t) - \ln y_0$
-equals $-c$ (`\eqref{LVE-Y-3F}`). -/
+equals $-c$ (Eq. (28)). -/
 theorem rlDeriv_log_fractionalLVPredatorSol_sub_init {a b c d T α β x₀ y₀ t : ℝ} {n : ℕ}
     (hy₀ : 0 < y₀) (hβ0 : 0 < β) (hβ1 : β < 1) (hT : 0 < T)
     (ht₁ : (n : ℝ) * T < t) (ht₂ : t < ((n + 1 : ℕ) : ℝ) * T) :
@@ -1050,7 +1119,7 @@ theorem tendsto_fractionalLVLogIncY_nhdsLT_one (c d : ℝ) {T : ℝ} (hT : 0 < T
 
 /-! ### Discrepancy Counterexamples ((LVE-Y-3F4)–(LVE-Y-3F7)) -/
 
-/-- Counterexample witnessing the sign error in `\eqref{LVE-Y-3F4}`–`\eqref{LVE-Y-3F6}` (lines
+/-- Counterexample witnessing the sign error in Eqs. (40)–(44) (lines
 440, 456, 465 of `arXiv:2509.18222v1`), where `- \frac{d T^\beta}{\Gamma(\beta)}` is written in
 place of `+ \frac{d T^\beta}{\Gamma(\beta)}`. For positive parameters $(a, b, c, d, T, x_0, y_0) =
 (1, 1, 1, 1, 1, 1, 1)$ and $\alpha = \beta = \frac{1}{2}$, the printed formula for
@@ -1075,7 +1144,7 @@ theorem erratum_lve_y_3f4_sign_counterexample :
   exact (mul_pos (inv_pos.mpr hG) (Real.exp_pos _)).ne' hzero
 
 /-- Counterexample witnessing the summation upper-limit (`N - 1` vs `n - 1`) and sign errors in
-`\eqref{LVE-X-3F7}`–`\eqref{LVE-Y-3F7}` (lines 477 and 484 of `arXiv:2509.18222v1`). At step
+Eqs. (45)–(46) (lines 477 and 484 of `arXiv:2509.18222v1`). At step
 $n = 2$ with $N = 1$ (so $N - 1 = 0 \ne 1 = n - 1$) and positive parameters
 $(a, b, c, d, T, x_0, y_0) = (1, 1, 1, 1, 1, 1, 1)$, $\alpha = \beta = \frac{1}{2}$, the
 printed expression for $\ln X_3 - \ln X_2$ disagrees with the true step increment

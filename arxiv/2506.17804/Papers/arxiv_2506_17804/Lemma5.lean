@@ -842,9 +842,9 @@ theorem exists_hearersCard_le_or_knownCard_le_sub_two {n : ℕ}
 
 end Lemma5Consequence
 
-/-- **Errata witness for Lemma 5 (`main.tex:114`, `arXiv:2506.17804v1`)**: The literal printed
-statement of Lemma 5 asserts that either some don is absent from the first $n - 2$ calls, or the
-calls can be permuted by disjoint swaps so that for $1 \le i \le n - 3$, $e_{n-2+i}$ is not
+/-- **Counterexample witness for Lemma 5 (`main.tex:114`, `arXiv:2506.17804v1`)**: The literal
+printed statement of Lemma 5 asserts that either some don is absent from the first $n - 2$ calls,
+or the calls can be permuted by disjoint swaps so that for $1 \le i \le n - 3$, $e_{n-2+i}$ is not
 disjoint from all of $e_{n-1}, e_n, \dots, e_{n-3+i}$. On $n = 5$ dons, the valid no-self-gossip
 schedule `[s(0, 1), s(1, 2), s(3, 4), s(2, 4), s(1, 3)]` of length $2n - 5 = 5$ has no isolated
 don in the first $n - 2 = 3$ calls in any disjoint-swap equivalent schedule, while at $i = 1$ the

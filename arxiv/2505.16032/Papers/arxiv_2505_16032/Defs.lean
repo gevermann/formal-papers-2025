@@ -48,16 +48,18 @@ Sections 3 and 4 of Linehan and Balan (`arXiv:2505.16032v1`).
 
 ## Source correspondence
 
-* Section 3 (`main.tex:99-294`): `\label{eqn:C}`,
-  `\label{alg:sf_iter}`.
+* Section 3 (`main.tex:99-294`): Eq. (3) (`main.tex:103-105`), Eq. (4) (`main.tex:110-112`),
+  Eq. (5) (`main.tex:119-121`), Eq. (6) (`main.tex:124-127, 184`), Eq. (8) (`main.tex:264-266`),
+  Algorithm 1 (`main.tex:188-225`), and Algorithm 2 (`main.tex:270-289`).
 * Section 4 (`main.tex:337-375, 430-433`): nonlinear operator `T_{X, μ, λ_C}` and linear operator
   `\mathscr{L}`.
 
 ## Formalization Notes
 
 * See `README.md#formalization-notes` for `criticalLambdaC` / `criticalLambdaR` factor-of-2
-  comparison between Theorem 3.2 and Algorithm 1 lines 1 and 15, and for the fixed-point
-  hypothesis in Lemma 4.7.
+  comparison between Theorem 3.2 and Algorithm 1 lines 1 and 15, inverted bisection branches in
+  Algorithm 1, Eq. (6) stride correction in `rowReshapedObjective`, nonemptiness/nonzero guards in
+  Lemma 3.1 and Theorem 3.2, and the fixed-point hypothesis in Lemma 4.7.
 -/
 
 public section
@@ -77,6 +79,7 @@ variable {n m c : Type*} [Fintype n] [Fintype m] [Fintype c]
 
 /-- Induced `ℓ_∞` matrix operator norm `‖M‖_∞ = max_i ∑_j |M_{ij}|`, defined via Mathlib's
 scoped `Matrix.Norms.Operator` norm so it coexists cleanly with `Matrix.Norms.Frobenius`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linftyOpNorm (M : Matrix n m ℝ) : ℝ := ‖M‖
 
 theorem linftyOpNorm_def (M : Matrix n m ℝ) :
@@ -124,6 +127,7 @@ theorem linftyOpNorm_eq_sup'_row_l1 [Nonempty n] (M : Matrix n m ℝ) :
     Finset.le_sup' (fun i' : n ↦ ∑ j : m, |M i' j|) (Finset.mem_univ i)
 
 /-- Induced `ℓ_1` matrix operator norm `‖N‖_1 = max_j ∑_i |N_{ij}| = ‖Nᵀ‖_∞` (`main.tex:149`). -/
+@[nolint defsWithUnderscore]
 noncomputable def l1OpNorm (N : Matrix c m ℝ) : ℝ := linftyOpNorm Nᵀ
 
 theorem l1OpNorm_def (N : Matrix c m ℝ) : l1OpNorm N = linftyOpNorm Nᵀ := by rfl
@@ -157,7 +161,8 @@ section ColObjectives
 
 variable {m n : Type*} [Fintype m] [Fintype n]
 
-/-- Rowwise `ℓ_∞` regularizer `∑ i, ‖W(i,:)‖_∞` appearing in `\label{eqn:C}`. -/
+/-- Rowwise `ℓ_∞` regularizer `∑ i, ‖W(i,:)‖_∞` appearing in Eq. (3) (`main.tex:105`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rowLinftyPenalty (W : Matrix n m ℝ) : ℝ := ∑ i, ‖W i‖
 
 theorem rowLinftyPenalty_def (W : Matrix n m ℝ) : rowLinftyPenalty W = ∑ i, ‖W i‖ := by rfl
@@ -195,7 +200,8 @@ theorem rowLinftyPenalty_add_le (W₁ W₂ : Matrix n m ℝ) :
   exact Finset.sum_le_sum fun i _ ↦ norm_add_le (W₁ i) (W₂ i)
 
 /-- Column-selection convex objective `J(W) = ‖X - X W X‖_F^2 + lamC ∑ i, ‖W(i,:)‖_∞`
-(`\label{eqn:C}`, `main.tex:105, 237, 364`). -/
+(Eq. (3), `main.tex:105, 237, 364`). -/
+@[nolint defsWithUnderscore]
 noncomputable def colObjective (X : Matrix m n ℝ) (lamC : ℝ) (W : Matrix n m ℝ) : ℝ :=
   ‖X - X * W * X‖ ^ 2 + lamC * rowLinftyPenalty W
 
@@ -211,7 +217,8 @@ theorem colObjective_nonneg (X : Matrix m n ℝ) {lamC : ℝ} (hlam : 0 ≤ lamC
   add_nonneg (sq_nonneg _) (mul_nonneg hlam (rowLinftyPenalty_nonneg W))
 
 /-- Reshaped Kronecker objective `‖(Xᵀ ⊗ X) w - vec(X)‖_2^2 + lamC ∑ i, sup_j |w(j, i)|`
-(`\label{eqn:C_reshape}`, `main.tex:121`). -/
+(Eq. (5), `main.tex:121`). -/
+@[nolint defsWithUnderscore]
 noncomputable def colReshapedObjective (X : Matrix m n ℝ) (lamC : ℝ) (w : m × n → ℝ) : ℝ :=
   ‖WithLp.toLp 2 (((Xᵀ ⊗ₖ X) *ᵥ w) - X.vec)‖ ^ 2 + lamC * ∑ i : n, ‖fun j : m ↦ w (j, i)‖
 
@@ -234,7 +241,7 @@ theorem norm_sq_toLp_vec (A : Matrix m n ℝ) : ‖WithLp.toLp 2 A.vec‖ ^ 2 = 
     simp [Matrix.vec, Real.norm_eq_abs, sq_abs]
 
 /-- Exact equivalence between `colObjective` and its Kronecker-reshaped form
-`colReshapedObjective` (`\label{eqn:C}` vs. `\label{eqn:C_reshape}`). -/
+`colReshapedObjective` (Eq. (3) vs. Eq. (5)). -/
 @[simp]
 theorem colReshapedObjective_vec (X : Matrix m n ℝ) (lamC : ℝ) (W : Matrix n m ℝ) :
     colReshapedObjective X lamC W.vec = colObjective X lamC W := by
@@ -249,7 +256,8 @@ section RowObjectives
 
 variable {m n c : Type*} [Fintype m] [Fintype n] [Fintype c]
 
-/-- Columnwise `ℓ_∞` regularizer `∑ j, ‖W(:,j)‖_∞` appearing in `\label{eqn:R}`. -/
+/-- Columnwise `ℓ_∞` regularizer `∑ j, ‖W(:,j)‖_∞` appearing in Eq. (4) (`main.tex:112`). -/
+@[nolint defsWithUnderscore]
 noncomputable def colLinftyPenalty (W : Matrix c m ℝ) : ℝ := ∑ j, ‖W.col j‖
 
 theorem colLinftyPenalty_def (W : Matrix c m ℝ) : colLinftyPenalty W = ∑ j, ‖W.col j‖ := by rfl
@@ -270,7 +278,8 @@ theorem colLinftyPenalty_eq_zero_iff {W : Matrix c m ℝ} : colLinftyPenalty W =
     transpose_eq_zero]
 
 /-- Row-selection convex objective `‖X - C W X‖_F^2 + lamR ∑ j, ‖W(:,j)‖_∞`
-(`\label{eqn:R}`, `main.tex:112`). -/
+(Eq. (4), `main.tex:112`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rowObjective (X : Matrix m n ℝ) (C : Matrix m c ℝ) (lamR : ℝ)
     (W : Matrix c m ℝ) : ℝ :=
   ‖X - C * W * X‖ ^ 2 + lamR * colLinftyPenalty W
@@ -296,7 +305,8 @@ theorem rowObjective_eq_frobenius_transpose (X : Matrix m n ℝ) (C : Matrix m c
   rw [← frobenius_norm_transpose (X - C * W * X), htr]
 
 /-- Reshaped Kronecker objective `‖(Xᵀ ⊗ C) w - vec(X)‖_2^2 + lamR ∑ j, sup_i |w(j, i)|`
-(`\label{eqn:R_reshape}`, `main.tex:126`). -/
+(repaired stride `c` for Eq. (6), `main.tex:126, 184`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rowReshapedObjective (X : Matrix m n ℝ) (C : Matrix m c ℝ) (lamR : ℝ)
     (w : m × c → ℝ) : ℝ :=
   ‖WithLp.toLp 2 (((Xᵀ ⊗ₖ C) *ᵥ w) - X.vec)‖ ^ 2 + lamR * ∑ j : m, ‖fun i : c ↦ w (j, i)‖
@@ -308,7 +318,7 @@ theorem rowReshapedObjective_def (X : Matrix m n ℝ) (C : Matrix m c ℝ) (lamR
         lamR * ∑ j : m, ‖fun i : c ↦ w (j, i)‖ := by rfl
 
 /-- Exact equivalence between `rowObjective` and its Kronecker-reshaped form
-`rowReshapedObjective` (`\label{eqn:R}` vs. `\label{eqn:R_reshape}`). -/
+`rowReshapedObjective` (Eq. (4) vs. Eq. (6)). -/
 @[simp]
 theorem rowReshapedObjective_vec (X : Matrix m n ℝ) (C : Matrix m c ℝ) (lamR : ℝ)
     (W : Matrix c m ℝ) :
@@ -325,6 +335,7 @@ end RowObjectives
 section CurFactorsAndCriticalLambda
 
 /-- Index set `I_C = {i | W(i,:) ≠ 0}` of nonzero rows of `W` (`main.tex:107, 198`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nonzeroRowIndices {n m : Type*} [Fintype n] (W : Matrix n m ℝ) : Finset n := by
   classical exact Finset.univ.filter fun i ↦ W i ≠ 0
 
@@ -344,6 +355,7 @@ theorem nonzeroRowIndices_eq_empty_iff {n m : Type*} [Fintype n] {W : Matrix n m
   exact ⟨fun h ↦ Matrix.ext fun i j ↦ congrFun (h i) j, fun h i ↦ by subst h; rfl⟩
 
 /-- Index set `I_R = {j | W(:,j) ≠ 0}` of nonzero columns of `W` (`main.tex:114, 212`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nonzeroColIndices {c m : Type*} [Fintype m] (W : Matrix c m ℝ) : Finset m := by
   classical exact Finset.univ.filter fun j ↦ W.col j ≠ 0
 
@@ -366,6 +378,7 @@ theorem nonzeroColIndices_eq_empty_iff {c m : Type*} [Fintype m] {W : Matrix c m
     transpose_eq_zero]
 
 /-- Column submatrix `C = X(:, I_C)` indexed by `nonzeroRowIndices W` (`main.tex:107, 206`). -/
+@[nolint defsWithUnderscore]
 noncomputable def selectedColMatrix {m n : Type*} [Fintype n]
     (X : Matrix m n ℝ) (W : Matrix n m ℝ) : Matrix m (nonzeroRowIndices W) ℝ :=
   X.submatrix id Subtype.val
@@ -376,6 +389,7 @@ theorem selectedColMatrix_apply {m n : Type*} [Fintype n]
     selectedColMatrix X W i j = X i j.1 := by rfl
 
 /-- Row submatrix `R = X(I_R, :)` indexed by `nonzeroColIndices W` (`main.tex:114, 220`). -/
+@[nolint defsWithUnderscore]
 noncomputable def selectedRowMatrix {m n c : Type*} [Fintype m]
     (X : Matrix m n ℝ) (W : Matrix c m ℝ) : Matrix (nonzeroColIndices W) n ℝ :=
   X.submatrix Subtype.val id
@@ -386,6 +400,7 @@ theorem selectedRowMatrix_apply {m n c : Type*} [Fintype m]
     selectedRowMatrix X W i j = X i.1 j := by rfl
 
 /-- Moore–Penrose CUR middle factor `U = C⁺ X R⁺` (`main.tex:76, 116, 221`). -/
+@[nolint defsWithUnderscore]
 noncomputable def curMiddleFactor {m n c r : Type*} [Fintype m] [Fintype n] [Fintype c] [Fintype r]
     (C : Matrix m c ℝ) (X : Matrix m n ℝ) (R : Matrix r n ℝ) : Matrix c r ℝ :=
   C.pinv * X * R.pinv
@@ -395,6 +410,7 @@ theorem curMiddleFactor_def {m n c r : Type*} [Fintype m] [Fintype n] [Fintype c
     curMiddleFactor C X R = C.pinv * X * R.pinv := by rfl
 
 /-- Full CUR matrix approximation `C U R = C (C⁺ X R⁺) R` (`main.tex:58, 221`). -/
+@[nolint defsWithUnderscore]
 noncomputable def curApproximation {m n c r : Type*} [Fintype m] [Fintype n] [Fintype c] [Fintype r]
     (C : Matrix m c ℝ) (X : Matrix m n ℝ) (R : Matrix r n ℝ) : Matrix m n ℝ :=
   C * curMiddleFactor C X R * R
@@ -404,6 +420,7 @@ theorem curApproximation_def {m n c r : Type*} [Fintype m] [Fintype n] [Fintype 
     curApproximation C X R = C * curMiddleFactor C X R * R := by rfl
 
 /-- Reshaped matrix `M = reshape((Xᵀ ⊗ X)ᵀ vec(X), n, m)` in Theorem 3.2 (`main.tex:143`). -/
+@[nolint defsWithUnderscore]
 noncomputable def colGradientMatrix {m n : Type*} [Fintype m] [Fintype n]
     (X : Matrix m n ℝ) : Matrix n m ℝ :=
   (Matrix.vecLinearEquiv ℝ n m).symm ((Xᵀ ⊗ₖ X)ᵀ *ᵥ X.vec)
@@ -424,6 +441,7 @@ theorem vec_colGradientMatrix {m n : Type*} [Fintype m] [Fintype n] (X : Matrix 
   exact (Matrix.vecLinearEquiv ℝ n m).apply_symm_apply _
 
 /-- Reshaped matrix `N = reshape((Xᵀ ⊗ C)ᵀ vec(X), c, m)` in Theorem 3.2 (`main.tex:147`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rowGradientMatrix {m n c : Type*} [Fintype m] [Fintype n]
     (X : Matrix m n ℝ) (C : Matrix m c ℝ) : Matrix c m ℝ :=
   (Matrix.vecLinearEquiv ℝ c m).symm ((Xᵀ ⊗ₖ C)ᵀ *ᵥ X.vec)
@@ -447,6 +465,7 @@ theorem vec_rowGradientMatrix {m n c : Type*} [Fintype m] [Fintype n]
   exact (Matrix.vecLinearEquiv ℝ c m).apply_symm_apply _
 
 /-- Critical column regularization parameter `λ_C^* = 2 ‖M‖_∞` of Theorem 3.2 (`main.tex:145`). -/
+@[nolint defsWithUnderscore]
 noncomputable def criticalLambdaC {m n : Type*} [Fintype m] [Fintype n] (X : Matrix m n ℝ) : ℝ :=
   2 * linftyOpNorm (colGradientMatrix X)
 
@@ -457,6 +476,7 @@ theorem criticalLambdaC_nonneg {m n : Type*} [Fintype m] [Fintype n] (X : Matrix
     0 ≤ criticalLambdaC X := mul_nonneg zero_le_two (linftyOpNorm_nonneg _)
 
 /-- Critical row regularization parameter `λ_R^* = 2 ‖N‖_1` of Theorem 3.2 (`main.tex:149`). -/
+@[nolint defsWithUnderscore]
 noncomputable def criticalLambdaR {m n c : Type*} [Fintype m] [Fintype n] [Fintype c]
     (X : Matrix m n ℝ) (C : Matrix m c ℝ) : ℝ :=
   2 * l1OpNorm (rowGradientMatrix X C)
@@ -478,7 +498,8 @@ section Proximal
 variable {m : Type*} [Fintype m]
 
 /-- Objective `(1/2) ‖y - x‖_2^2 + α ‖y‖_∞` defining `\textbf{prox}_{α ‖·‖_∞}(x)`
-(`\label{eqn:cur_proxop}`, `main.tex:266`). -/
+(Eq. (8), `main.tex:266`). -/
+@[nolint defsWithUnderscore]
 noncomputable def linftyProxObjective (α : ℝ) (x y : m → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ‖WithLp.toLp 2 (y - x)‖ ^ 2 + α * ‖y‖
 
@@ -576,7 +597,8 @@ theorem existsUnique_isMinOn_linftyProxObjective {α : ℝ} (hα : 0 ≤ α) (x 
   linarith
 
 /-- Proximal operator `\textbf{prox}_{α ‖·‖_∞}(x)` of `α ‖·‖_∞` on `ℝ^m`
-(`\label{eqn:cur_proxop}`, `main.tex:266`). -/
+(Eq. (8), `main.tex:266`). -/
+@[nolint defsWithUnderscore]
 noncomputable def linftyProx (α : ℝ) (x : m → ℝ) : m → ℝ :=
   if hα : 0 ≤ α then (existsUnique_isMinOn_linftyProxObjective hα x).choose else x
 
@@ -618,6 +640,7 @@ section ColSurrogate
 variable {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Surrogate functional `\widehat{J}(W, Z)` for `colObjective` (`main.tex:243`). -/
+@[nolint defsWithUnderscore]
 noncomputable def surrogateObjective (X : Matrix m n ℝ) (lamC μ : ℝ)
     (W Z : Matrix n m ℝ) : ℝ :=
   ‖X - X * W * X‖ ^ 2 + lamC * rowLinftyPenalty W +
@@ -640,6 +663,7 @@ theorem surrogateObjective_self (X : Matrix m n ℝ) (lamC μ : ℝ) (W : Matrix
   simp [surrogateObjective_eq_colObjective_add]
 
 /-- Auxiliary matrix `L(Z) = μ Zᵀ + X Xᵀ X - X Xᵀ Zᵀ Xᵀ X` (`main.tex:255, 349`). -/
+@[nolint defsWithUnderscore]
 noncomputable def surrogateAuxMatrix (X : Matrix m n ℝ) (μ : ℝ) (Z : Matrix n m ℝ) :
     Matrix m n ℝ :=
   μ • Zᵀ + X * Xᵀ * X - X * Xᵀ * Zᵀ * Xᵀ * X
@@ -652,7 +676,8 @@ theorem surrogateAuxMatrix_zero (X : Matrix m n ℝ) (μ : ℝ) :
     surrogateAuxMatrix X μ 0 = X * Xᵀ * X := by simp [surrogateAuxMatrix_def]
 
 /-- Linear operator `\mathscr{L} : U ↦ μ U - X Xᵀ U Xᵀ X` on `Matrix m n ℝ` from Lemma 4.4
-(`\label{lem:L_opnorm}`, `main.tex:432`). -/
+(`main.tex:432`). -/
+@[nolint defsWithUnderscore]
 noncomputable def surrogateLinearOp (X : Matrix m n ℝ) (μ : ℝ) :
     Matrix m n ℝ →ₗ[ℝ] Matrix m n ℝ where
   toFun := fun U ↦ μ • U - X * Xᵀ * U * Xᵀ * X
@@ -673,6 +698,7 @@ theorem surrogateAuxMatrix_sub (X : Matrix m n ℝ) (μ : ℝ) (Z Z' : Matrix n 
 
 /-- Nonlinear surrogate operator `T_{X, μ, lamC} : ℝ^{n × m} → ℝ^{n × m}` defined in Section 4
 (`main.tex:347-356`). -/
+@[nolint defsWithUnderscore]
 noncomputable def surrogateStep (X : Matrix m n ℝ) (μ lamC : ℝ) (Z : Matrix n m ℝ) :
     Matrix n m ℝ :=
   Matrix.of fun i ↦ linftyProx (lamC / (2 * μ)) (μ⁻¹ • (surrogateAuxMatrix X μ Z)ᵀ i)
@@ -694,8 +720,9 @@ theorem isMinOn_surrogateStep_row (X : Matrix m n ℝ) {μ lamC : ℝ} (hμ : 0 
   rw [surrogateStep_row]
   exact isMinOn_linftyProx (div_nonneg hlam (by positivity)) _
 
-/-- Iterate sequence `W^k = T_{X, μ, lamC}^k(W^0)` generated by Algorithm 2 (`\label{alg:sf_iter}`,
-`main.tex:275-285, 357, 369`). -/
+/-- Iterate sequence `W^k = T_{X, μ, lamC}^k(W^0)` generated by Algorithm 2
+(`main.tex:275-285, 357, 369`). -/
+@[nolint defsWithUnderscore]
 noncomputable def surrogateIterates (X : Matrix m n ℝ) (μ lamC : ℝ) (W₀ : Matrix n m ℝ)
     (k : ℕ) : Matrix n m ℝ :=
   (surrogateStep X μ lamC)^[k] W₀
@@ -720,6 +747,7 @@ section RowSurrogate
 variable {m n c : Type*} [Fintype m] [Fintype n] [Fintype c]
 
 /-- Row-selection surrogate functional for line 19 of Algorithm 1 (`main.tex:232, 294, 345`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rowSurrogateObjective (X : Matrix m n ℝ) (C : Matrix m c ℝ) (lamR μ_R : ℝ)
     (W Z : Matrix c m ℝ) : ℝ :=
   ‖X - C * W * X‖ ^ 2 + lamR * colLinftyPenalty W +
@@ -739,6 +767,7 @@ theorem rowSurrogateObjective_self (X : Matrix m n ℝ) (C : Matrix m c ℝ) (la
 
 /-- Auxiliary matrix `μ_R Z + Cᵀ X Xᵀ - Cᵀ C Z X Xᵀ` decoupling the columns of `W` in the
 row-selection surrogate functional (`main.tex:294`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rowSurrogateAuxMatrix (X : Matrix m n ℝ) (C : Matrix m c ℝ) (μ_R : ℝ)
     (Z : Matrix c m ℝ) : Matrix c m ℝ :=
   μ_R • Z + Cᵀ * X * Xᵀ - Cᵀ * C * Z * X * Xᵀ
@@ -749,6 +778,7 @@ theorem rowSurrogateAuxMatrix_def (X : Matrix m n ℝ) (C : Matrix m c ℝ) (μ_
 
 /-- Columnwise proximal update operator for the line 19 row-selection minimization
 (`main.tex:294, 345`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rowSurrogateStep (X : Matrix m n ℝ) (C : Matrix m c ℝ) (μ_R lamR : ℝ)
     (Z : Matrix c m ℝ) : Matrix c m ℝ :=
   (Matrix.of fun j : m ↦
@@ -761,6 +791,7 @@ theorem rowSurrogateStep_def (X : Matrix m n ℝ) (C : Matrix m c ℝ) (μ_R lam
         linftyProx (lamR / (2 * μ_R)) (μ_R⁻¹ • (rowSurrogateAuxMatrix X C μ_R Z)ᵀ j))ᵀ := by rfl
 
 /-- Iterate sequence for the row-selection surrogate functional algorithm (`main.tex:294, 345`). -/
+@[nolint defsWithUnderscore]
 noncomputable def rowSurrogateIterates (X : Matrix m n ℝ) (C : Matrix m c ℝ) (μ_R lamR : ℝ)
     (W₀ : Matrix c m ℝ) (k : ℕ) : Matrix c m ℝ :=
   (rowSurrogateStep X C μ_R lamR)^[k] W₀

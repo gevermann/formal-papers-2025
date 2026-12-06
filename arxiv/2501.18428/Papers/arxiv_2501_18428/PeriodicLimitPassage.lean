@@ -23,7 +23,7 @@ import TauCeti.Analysis.Distribution.AELeOfIntegral
 # Periodic Fejér Kernel Limit (`M_ℓ → ∞` at Fixed `P ≥ 1`) for Proposition 1
 
 This module establishes the first limiting stage (`ℓ → ∞` at fixed period `P ≥ 1`) in the proof
-of Proposition 1 (`\label{prop.PMinfty}`, Section 2.3 & Appendix B of `arXiv:2501.18428`) under
+of Proposition 1 (Section 2.3 & Appendix B of `arXiv:2501.18428`) under
 standard Lean axioms:
 
 1. Measure-independent `L¹ + entropyF` upper bound `llogLGradEntropySumBound` from a Zygmund
@@ -41,7 +41,7 @@ standard Lean axioms:
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* Appendix B (`\label{app.proofPMinfty}`), Step 1 (`main.tex` lines 1445–1493):
+* Appendix B, Step 1 (`main.tex` lines 1445–1493):
   `tendstoUniformlyOn_velCont_fixed_P`, `periodic_fejer_limit_step`.
 
 ## Formalization notes

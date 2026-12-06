@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Priti Prasanna Mondal, M. Rajesh Kannan,
-   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137,
+   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137v1,
    https://arxiv.org/abs/2508.04137. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 This module formalizes the distance-spectral infrastructure, Indulal's Cartesian product distance
 spectrum theorem, and the distance spectrum of odd cycles via a real Fourier eigenbasis from
-*When Are Standard Graph Products Isomorphic?* (`arXiv:2508.04137`) under standard Lean axioms.
+*When Are Standard Graph Products Isomorphic?* (`arXiv:2508.04137v1`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,22 +44,24 @@ spectrum theorem, and the distance spectrum of odd cycles via a real Fourier eig
 
 Corresponds to the distance-spectral infrastructure and Cartesian product theorem of
 `main.tex`:
-- Section 2 (`\label{Cartesian}`, lines 158–164): `IsTransmissionRegular`, `distEigenvalues`,
+- Section 2, Theorem 2.6 (`main.tex:158–164`): `IsTransmissionRegular`, `distEigenvalues`,
   `distEigenvalues_zero_eq_of_isTransmissionRegular`, and
-  `roots_charpoly_distanceMatrix_boxProd_of_isTransmissionRegular`. The source theorem statement
-  writes `k` for the transmission regularity of `G` and `pt` in `ns + pt`; both are normalized to
-  the intended symbols `s` and `m` (`n * s + m * t`) in our formalization.
-- Section 3 (`\label{CnKCn}`, lines 287–293, cycle distance eigenvalues):
+  `roots_charpoly_distanceMatrix_boxProd_of_isTransmissionRegular`.
+- Section 3, Theorem 3.3 (`main.tex:287–293`, cycle distance eigenvalues):
   `isTransmissionRegular_cycleGraph_odd`, `cycleDistEigval`, `cycleDistEigval_zero`,
   `cycleDistEigval_eq_of_pos_le`, `distanceMatrix_mulVec_cycleFourierVec_odd`, and
   `roots_charpoly_distanceMatrix_cycleGraph_odd`.
 
 ## Formalization Notes
 
-None.
+In Theorem 2.6 (`main.tex:160–163`), the source statement writes `k` for the transmission
+regularity of `G` (then `s` in `spec_D(G)`) and `pt` in `ns + pt`; both are normalized to the
+intended symbols `s` and `m` (`|W| * s + |V| * t`) in
+`roots_charpoly_distanceMatrix_boxProd_of_isTransmissionRegular` (verified on `K₂ □ K₃` in
+`Errata.lean` and documented in `README.md` §2 under Formalization Notes).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04137
 
@@ -72,6 +74,7 @@ section TransmissionAndSpectrum
 
 /-- A finite simple graph `G` is `s`-transmission-regular if it is connected and every vertex
 has transmission `s`. -/
+@[expose, nolint defsWithUnderscore]
 def IsTransmissionRegular {V : Type*} [Fintype V] (G : SimpleGraph V) (s : ℕ) : Prop :=
   G.Connected ∧ ∀ v : V, G.transmission v = s
 
@@ -100,6 +103,7 @@ theorem Iso.isTransmissionRegular_iff {V W : Type*} [Fintype V] [Fintype W]
 
 /-- Real eigenvalues of the all-pairs distance matrix `G.distanceMatrix ℝ`, indexed in
 nonincreasing order by `Fin (Fintype.card V)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def distEigenvalues {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) : Fin (Fintype.card V) → ℝ :=
   (G.isHermitian_distanceMatrix ℝ).eigenvalues₀
@@ -676,6 +680,7 @@ theorem isTransmissionRegular_cycleGraph_odd {n : ℕ} (hn : 3 ≤ n) (hodd : Od
 
 /-- Closed-form distance eigenvalue sum for `cycleGraph n` at frequency `j`:
 `2 * ∑ k ∈ Finset.Icc 1 (n / 2), k * cos (2π j k / n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cycleDistEigval (n j : ℕ) : ℝ :=
   2 * ∑ k ∈ Finset.Icc 1 (n / 2),
     (k : ℝ) * Real.cos (2 * Real.pi * (j : ℝ) * (k : ℝ) / (n : ℝ))

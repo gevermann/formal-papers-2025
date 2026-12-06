@@ -60,23 +60,23 @@ Section 6 of Karmakar and Mandal (`arXiv:2510.08745v1`).
   Table 2 scenarios.
 
 ## Source correspondence
-- `\label{eq5}`: `permeabilityTensor`, `permeabilityTensor_def`, `permeabilityTensor_apply`,
+- Eq. (5): `permeabilityTensor`, `permeabilityTensor_def`, `permeabilityTensor_apply`,
   `permeabilityTensor_eq_rot_mul_diagonal`, `det_permeabilityTensor`, `permeabilityTensor_posDef`.
-- `\label{horn}`: `horn_johnson_nthRoot`, `horn_johnson_nthRoot_posDef`,
+- Theorem 1: `horn_johnson_nthRoot`, `horn_johnson_nthRoot_posDef`,
   `sqrtPermeabilityTensor`, `permeabilityTensor_nthRoot_two_eq`, `invSqrtPermeabilityTensor`.
-- `\label{eq10}`–`\label{eq11}` anisotropy definitions: `anisotropyRatio`, `anisotropyA`,
+- Eqs. (14)–(15) anisotropy definitions: `anisotropyRatio`, `anisotropyA`,
   `anisotropyB`, `anisotropyC`, `anisotropyD`, `invPermeabilityTensor_mulVec_horiz`,
   `invSqrtPermeabilityTensor_mulVec_horiz`.
-- `\label{nondim1}`–`\label{nondim3}` & `\label{Geometry}`: `CompositePorousChannel` and its
+- Eqs. (18)–(20) & Fig. 1: `CompositePorousChannel` and its
   dimensionless projections.
-- `\label{tab:parameter}` & `\label{Table_data s1c1}`: `InBenchmarkRegime`, `table2Case`,
+- Table 1 & Table 2: `InBenchmarkRegime`, `table2Case`,
   `table2Case_inBenchmarkRegime`.
 
 ## Formalization Notes
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -86,6 +86,7 @@ namespace Papers.arxiv_2510_08745
 
 /-- Planar rotation matrix `R(φ)` mapping standard coordinate axes to the principal permeability
 axes `(K₂, K₁)` at orientation angle `φ`. -/
+@[expose]
 noncomputable def rotMatrix (φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 0 then (if j = 0 then Real.cos φ else -Real.sin φ)
@@ -142,6 +143,7 @@ theorem rotMatrix_mem_orthogonalGroup (φ : ℝ) :
 /-- Second-rank anisotropic permeability tensor `\overline{\mathbf{K}}` with principal
 permeabilities `K₁, K₂` and orientation angle `φ` between the horizontal axis and the
 `K₂`-principal axis. -/
+@[expose]
 noncomputable def permeabilityTensor (K₁ K₂ φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 0 then
@@ -281,24 +283,31 @@ theorem permeabilityTensor_mul_permeabilityTensor (K₁ K₂ L₁ L₂ φ : ℝ)
 
 /-! ### Horn–Johnson Matrix `m`-th Root Theorem and Tensor Roots / Inverses -/
 
-/-- **Horn and Johnson's Matrix `m`-th Root Theorem**: For any `n × n` real symmetric positive
-definite matrix `A` and any integer `m ≥ 2`, there exists a unique symmetric positive semidefinite
-matrix `B` satisfying `B ^ m = A`. -/
-theorem horn_johnson_nthRoot {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℝ} (hA : A.PosDef) {m : ℕ} (hm : 2 ≤ m) :
-    ∃! B : Matrix n n ℝ, B.PosSemidef ∧ B ^ m = A :=
+section
+open scoped ComplexOrder
+
+/-- **Horn and Johnson's Matrix `m`-th Root Theorem** (Theorem 1): For any `n × n`
+Hermitian positive definite matrix `A` over `𝕜` (`[RCLike 𝕜]`, covering both `ℂ` and `ℝ`) and
+any integer `m ≥ 2`, there exists a unique Hermitian positive semidefinite matrix `B` satisfying
+`B ^ m = A`. -/
+theorem horn_johnson_nthRoot {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
+    {A : Matrix n n 𝕜} (hA : A.PosDef) {m : ℕ} (hm : 2 ≤ m) :
+    ∃! B : Matrix n n 𝕜, B.PosSemidef ∧ B ^ m = A :=
   Matrix.PosDef.existsUnique_posSemidef_pow_eq hA hm
 
-/-- Positive-definite strengthening of Horn and Johnson's `m`-th root theorem: every symmetric
-positive semidefinite `m`-th root (`m ≥ 2`) of a symmetric positive definite matrix `A` is
-strictly positive definite. -/
-theorem horn_johnson_nthRoot_posDef {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℝ} (hA : A.PosDef) {m : ℕ} (hm : 2 ≤ m) :
-    ∃! B : Matrix n n ℝ, B.PosDef ∧ B ^ m = A :=
-  Matrix.PosDef.existsUnique_posDef_pow_eq hA (by omega)
+/-- Positive-definite strengthening of Horn and Johnson's `m`-th root theorem: every Hermitian
+positive semidefinite `m`-th root (`m ≥ 2`) of a Hermitian positive definite matrix `A` over `𝕜`
+(`[RCLike 𝕜]`) is strictly positive definite. -/
+theorem horn_johnson_nthRoot_posDef {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
+    {A : Matrix n n 𝕜} (hA : A.PosDef) {m : ℕ} (hm : 2 ≤ m) :
+    ∃! B : Matrix n n 𝕜, B.PosDef ∧ B ^ m = A :=
+  Matrix.PosDef.existsUnique_posDef_pow_eq hA (Nat.le_of_succ_le hm)
+
+end
 
 /-- Closed-form principal square root `\overline{\mathbf{K}}^{1/2}` of the anisotropic permeability
 tensor. -/
+@[expose]
 noncomputable def sqrtPermeabilityTensor (K₁ K₂ φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   permeabilityTensor (Real.sqrt K₁) (Real.sqrt K₂) φ
 
@@ -308,6 +317,7 @@ theorem sqrtPermeabilityTensor_def (K₁ K₂ φ : ℝ) :
   rfl
 
 /-- Closed-form inverse permeability tensor `\overline{\mathbf{K}}^{-1}`. -/
+@[expose]
 noncomputable def invPermeabilityTensor (K₁ K₂ φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   permeabilityTensor K₁⁻¹ K₂⁻¹ φ
 
@@ -317,6 +327,7 @@ theorem invPermeabilityTensor_def (K₁ K₂ φ : ℝ) :
   rfl
 
 /-- Closed-form inverse square-root permeability tensor `\overline{\mathbf{K}}^{-1/2}`. -/
+@[expose]
 noncomputable def invSqrtPermeabilityTensor (K₁ K₂ φ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   permeabilityTensor (Real.sqrt K₁)⁻¹ (Real.sqrt K₂)⁻¹ φ
 
@@ -393,12 +404,14 @@ theorem invSqrtPermeabilityTensor_posDef {K₁ K₂ : ℝ} (hK₁ : 0 < K₁) (h
 /-! ### Anisotropy Parameters and Unidirectional Momentum Projections -/
 
 /-- Anisotropic permeability ratio `K = K₁ / K₂`. -/
+@[expose]
 noncomputable def anisotropyRatio (K₁ K₂ : ℝ) : ℝ := K₁ / K₂
 
 /-- Definitional unfolding lemma for `anisotropyRatio`. -/
 theorem anisotropyRatio_def (K₁ K₂ : ℝ) : anisotropyRatio K₁ K₂ = K₁ / K₂ := rfl
 
 /-- Axial Darcy anisotropy parameter `a = sin² φ + K cos² φ`. -/
+@[expose]
 noncomputable def anisotropyA (K φ : ℝ) : ℝ :=
   Real.sin φ ^ 2 + K * Real.cos φ ^ 2
 
@@ -408,6 +421,7 @@ theorem anisotropyA_def (K φ : ℝ) :
   rfl
 
 /-- Axial Forchheimer anisotropy parameter `b = sin² φ + √K cos² φ`. -/
+@[expose]
 noncomputable def anisotropyB (K φ : ℝ) : ℝ :=
   Real.sin φ ^ 2 + Real.sqrt K * Real.cos φ ^ 2
 
@@ -417,6 +431,7 @@ theorem anisotropyB_def (K φ : ℝ) :
   rfl
 
 /-- Transverse Darcy coupling parameter `c = (K - 1) sin φ cos φ`. -/
+@[expose]
 noncomputable def anisotropyC (K φ : ℝ) : ℝ :=
   (K - 1) * Real.sin φ * Real.cos φ
 
@@ -426,6 +441,7 @@ theorem anisotropyC_def (K φ : ℝ) :
   rfl
 
 /-- Transverse Forchheimer coupling parameter `d = (√K - 1) sin φ cos φ`. -/
+@[expose]
 noncomputable def anisotropyD (K φ : ℝ) : ℝ :=
   (Real.sqrt K - 1) * Real.sin φ * Real.cos φ
 
@@ -562,6 +578,7 @@ structure CompositePorousChannel where
 namespace CompositePorousChannel
 
 /-- Darcy number `Da = K₁ / H²`. -/
+@[expose]
 noncomputable def darcyNumber (ch : CompositePorousChannel) : ℝ := ch.K₁ / ch.H ^ 2
 
 /-- Definitional unfolding lemma for `CompositePorousChannel.darcyNumber`. -/
@@ -573,6 +590,7 @@ theorem darcyNumber_pos (ch : CompositePorousChannel) : 0 < ch.darcyNumber :=
   div_pos ch.hK₁ (sq_pos_of_pos ch.hH)
 
 /-- Porous media shape parameter `ε = 1 / √Da`. -/
+@[expose]
 noncomputable def shapeParam (ch : CompositePorousChannel) : ℝ :=
   1 / Real.sqrt ch.darcyNumber
 
@@ -592,6 +610,7 @@ theorem one_div_shapeParam_sq (ch : CompositePorousChannel) :
   rw [Real.sq_sqrt ch.darcyNumber_pos.le]
 
 /-- Viscosity ratio `M = μ_eff / μ`. -/
+@[expose]
 noncomputable def viscosityRatio (ch : CompositePorousChannel) : ℝ := ch.muEff / ch.mu
 
 /-- Definitional unfolding lemma for `CompositePorousChannel.viscosityRatio`. -/
@@ -603,6 +622,7 @@ theorem viscosityRatio_pos (ch : CompositePorousChannel) : 0 < ch.viscosityRatio
   div_pos ch.hmuEff ch.hmu
 
 /-- Forchheimer inertial parameter `F = c_F ρ_f G H³ / μ²`. -/
+@[expose]
 noncomputable def forchheimerNumber (ch : CompositePorousChannel) : ℝ :=
   ch.cF * ch.rhoF * ch.G * ch.H ^ 3 / ch.mu ^ 2
 
@@ -616,6 +636,7 @@ theorem forchheimerNumber_nonneg (ch : CompositePorousChannel) : 0 ≤ ch.forchh
     (pow_nonneg ch.hH.le 3)) (sq_nonneg ch.mu)
 
 /-- Non-dimensional pressure gradient ratio `Q = \hat{Q} / G`. -/
+@[expose]
 noncomputable def pressureGradRatio (ch : CompositePorousChannel) : ℝ := ch.Qhat / ch.G
 
 /-- Definitional unfolding lemma for `CompositePorousChannel.pressureGradRatio`. -/
@@ -623,6 +644,7 @@ theorem pressureGradRatio_def (ch : CompositePorousChannel) :
     ch.pressureGradRatio = ch.Qhat / ch.G := rfl
 
 /-- Non-dimensional viscosity variation parameter `f = A H`. -/
+@[expose]
 def viscosityGradParam (ch : CompositePorousChannel) : ℝ := ch.A * ch.H
 
 /-- Definitional unfolding lemma for `CompositePorousChannel.viscosityGradParam`. -/
@@ -630,6 +652,7 @@ theorem viscosityGradParam_def (ch : CompositePorousChannel) :
     ch.viscosityGradParam = ch.A * ch.H := rfl
 
 /-- Non-dimensional upper-plate velocity `U = \hat{U} / (G H² / μ)`. -/
+@[expose]
 noncomputable def upperPlateVel (ch : CompositePorousChannel) : ℝ :=
   ch.Uhat / (ch.G * ch.H ^ 2 / ch.mu)
 
@@ -638,6 +661,7 @@ theorem upperPlateVel_def (ch : CompositePorousChannel) :
     ch.upperPlateVel = ch.Uhat / (ch.G * ch.H ^ 2 / ch.mu) := rfl
 
 /-- Anisotropic permeability ratio `K = K₁ / K₂`. -/
+@[expose]
 noncomputable def ratioK (ch : CompositePorousChannel) : ℝ := anisotropyRatio ch.K₁ ch.K₂
 
 /-- Definitional unfolding lemma for `CompositePorousChannel.ratioK`. -/
@@ -649,6 +673,7 @@ theorem ratioK_pos (ch : CompositePorousChannel) : 0 < ch.ratioK :=
   div_pos ch.hK₁ ch.hK₂
 
 /-- Axial Darcy anisotropy coefficient `a` of `ch`. -/
+@[expose]
 noncomputable def coeffA (ch : CompositePorousChannel) : ℝ := anisotropyA ch.ratioK ch.φ
 
 /-- Definitional unfolding lemma for `CompositePorousChannel.coeffA`. -/
@@ -656,6 +681,7 @@ theorem coeffA_def (ch : CompositePorousChannel) :
     ch.coeffA = anisotropyA ch.ratioK ch.φ := rfl
 
 /-- Axial Forchheimer anisotropy coefficient `b` of `ch`. -/
+@[expose]
 noncomputable def coeffB (ch : CompositePorousChannel) : ℝ := anisotropyB ch.ratioK ch.φ
 
 /-- Definitional unfolding lemma for `CompositePorousChannel.coeffB`. -/
@@ -663,6 +689,7 @@ theorem coeffB_def (ch : CompositePorousChannel) :
     ch.coeffB = anisotropyB ch.ratioK ch.φ := rfl
 
 /-- Transverse Darcy anisotropy coefficient `c` of `ch`. -/
+@[expose]
 noncomputable def coeffC (ch : CompositePorousChannel) : ℝ := anisotropyC ch.ratioK ch.φ
 
 /-- Definitional unfolding lemma for `CompositePorousChannel.coeffC`. -/
@@ -670,6 +697,7 @@ theorem coeffC_def (ch : CompositePorousChannel) :
     ch.coeffC = anisotropyC ch.ratioK ch.φ := rfl
 
 /-- Transverse Forchheimer anisotropy coefficient `d` of `ch`. -/
+@[expose]
 noncomputable def coeffD (ch : CompositePorousChannel) : ℝ := anisotropyD ch.ratioK ch.φ
 
 /-- Definitional unfolding lemma for `CompositePorousChannel.coeffD`. -/
@@ -685,6 +713,7 @@ theorem coeffB_pos (ch : CompositePorousChannel) : 0 < ch.coeffB :=
   anisotropyB_pos ch.ratioK_pos ch.φ
 
 /-- Second-rank permeability tensor `\overline{\mathbf{K}}` of `ch`. -/
+@[expose]
 noncomputable def tensorK (ch : CompositePorousChannel) : Matrix (Fin 2) (Fin 2) ℝ :=
   permeabilityTensor ch.K₁ ch.K₂ ch.φ
 
@@ -723,6 +752,7 @@ end CompositePorousChannel
 
 /-- Benchmark simulation parameter bounds from Table 1:
 `10⁻⁴ ≤ Da ≤ 10`, `0 ≤ F ≤ 100`, `0.5 ≤ M ≤ 10`, `0.5 ≤ K ≤ 4`, `0 ≤ φ ≤ π / 2`. -/
+@[expose]
 def InBenchmarkRegime (ch : CompositePorousChannel) : Prop :=
   (1 / 10000 : ℝ) ≤ ch.darcyNumber ∧ ch.darcyNumber ≤ 10 ∧
   0 ≤ ch.forchheimerNumber ∧ ch.forchheimerNumber ≤ 100 ∧
@@ -737,12 +767,12 @@ theorem inBenchmarkRegime_def (ch : CompositePorousChannel) :
       0 ≤ ch.forchheimerNumber ∧ ch.forchheimerNumber ≤ 100 ∧
       (1 / 2 : ℝ) ≤ ch.viscosityRatio ∧ ch.viscosityRatio ≤ 10 ∧
       (1 / 2 : ℝ) ≤ ch.ratioK ∧ ch.ratioK ≤ 4 ∧
-      0 ≤ ch.φ ∧ ch.φ ≤ Real.pi / 2 :=
-  Iff.rfl
+      0 ≤ ch.φ ∧ ch.φ ≤ Real.pi / 2 := by rfl
 
 /-- Constructor for a unit-scale composite channel (`H = 1, μ = 1, ρ_f = 1, G = 1, λ = 1/2,
 Q = 1, U = 1, f = 1`) with specified Darcy number `Da`, anisotropy ratio `K`, orientation angle
 `φ`, Forchheimer number `F`, viscosity ratio `M`, and stress-jump coefficient `β`. -/
+@[expose]
 noncomputable def mkUnitChannel (Da K φ F M β : ℝ)
     (hDa : 0 < Da) (hK : 0 < K) (hM : 0 < M) (hF : 0 ≤ F) :
     CompositePorousChannel where
@@ -811,6 +841,7 @@ private lemma mkUnitChannel_inBenchmarkRegime {Da K φ F M β : ℝ}
 
 /-- Non-diagonal anisotropic off-axis channel (`K = 1/2, φ = π/4, F = 1, Da = 1/100`), matching
 Scenario 2 Case 2 of Table 2. -/
+@[expose]
 noncomputable def anisotropicOffAxisChannel : CompositePorousChannel :=
   mkUnitChannel (1 / 100) (1 / 2) (Real.pi / 4) 1 1 0
     (by norm_num) (by norm_num) one_pos zero_le_one
@@ -855,6 +886,7 @@ theorem anisotropicOffAxisChannel_nontrivial :
 
 /-- Indexed family of all 9 cases across Scenarios 1–3 of Table 2,
 parameterized by `Da > 0`. -/
+@[expose]
 noncomputable def table2Case (scenario caseIdx : Fin 3) (Da : ℝ) (hDa : 0 < Da) :
     CompositePorousChannel :=
   match scenario, caseIdx with
@@ -906,5 +938,20 @@ theorem table2Case_inBenchmarkRegime (scenario caseIdx : Fin 3) {Da : ℝ}
   · exact mkUnitChannel_inBenchmarkRegime hDa one_pos one_pos (by norm_num)
       hDa_lo hDa_hi (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) le_rfl hpi2_nonneg
+
+attribute [nolint defsWithUnderscore]
+  rotMatrix permeabilityTensor sqrtPermeabilityTensor invPermeabilityTensor
+  invSqrtPermeabilityTensor anisotropyRatio anisotropyA anisotropyB anisotropyC anisotropyD
+  CompositePorousChannel.G CompositePorousChannel.H CompositePorousChannel.lam
+  CompositePorousChannel.mu CompositePorousChannel.muEff CompositePorousChannel.A
+  CompositePorousChannel.rhoF CompositePorousChannel.Qhat CompositePorousChannel.Uhat
+  CompositePorousChannel.K₁ CompositePorousChannel.K₂ CompositePorousChannel.φ
+  CompositePorousChannel.cF CompositePorousChannel.beta CompositePorousChannel.darcyNumber
+  CompositePorousChannel.shapeParam CompositePorousChannel.viscosityRatio
+  CompositePorousChannel.forchheimerNumber CompositePorousChannel.pressureGradRatio
+  CompositePorousChannel.viscosityGradParam CompositePorousChannel.upperPlateVel
+  CompositePorousChannel.ratioK CompositePorousChannel.coeffA CompositePorousChannel.coeffB
+  CompositePorousChannel.coeffC CompositePorousChannel.coeffD CompositePorousChannel.tensorK
+  InBenchmarkRegime mkUnitChannel anisotropicOffAxisChannel table2Case
 
 end Papers.arxiv_2510_08745

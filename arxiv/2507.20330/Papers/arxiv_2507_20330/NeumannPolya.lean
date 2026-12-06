@@ -57,7 +57,7 @@ In the paper's `1`-indexed convention `0 = \gamma_1 \le \gamma_2 \le \cdots`, `\
 `TauCeti.PDE.neumannEigenvalue \Omega (m - 1)` for every `m \ge 1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

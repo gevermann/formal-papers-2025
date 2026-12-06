@@ -359,7 +359,7 @@ section Metrics
 variable {V : Type*}
 
 /-- Per-edge distance-interval violation
-`max(0, dLo e - ‖x_u - x_v‖, ‖x_u - x_v‖ - dHi e)` (`\label{sec:5:eq:metrics}`). -/
+`max(0, dLo e - ‖x_u - x_v‖, ‖x_u - x_v‖ - dHi e)` (Section 5, `2026_jogo.tex:1075-1085`). -/
 noncomputable def IDGPInstance.edgeDistanceError (I : IDGPInstance V)
     (x : V → EuclideanSpace ℝ (Fin 3)) (e : Sym2 V) : ℝ :=
   max 0 (max (I.dLo e - sym2Dist x e) (sym2Dist x e - I.dHi e))
@@ -375,8 +375,8 @@ theorem IDGPInstance.edgeDistanceError_def (I : IDGPInstance V)
       max 0 (max (I.dLo s(u, v) - ‖x u - x v‖) (‖x u - x v‖ - I.dHi s(u, v))) := by rfl
 
 theorem IDGPInstance.edgeDistanceError_nonneg (I : IDGPInstance V)
-    (x : V → EuclideanSpace ℝ (Fin 3)) (e : Sym2 V) : 0 ≤ I.edgeDistanceError x e :=
-  le_max_left 0 _
+    (x : V → EuclideanSpace ℝ (Fin 3)) (e : Sym2 V) : 0 ≤ I.edgeDistanceError x e := by
+  rw [I.edgeDistanceError_def]; exact le_max_left 0 _
 
 theorem IDGPInstance.edgeDistanceError_eq_zero_iff (I : IDGPInstance V)
     (x : V → EuclideanSpace ℝ (Fin 3)) (e : Sym2 V) :

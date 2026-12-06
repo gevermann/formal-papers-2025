@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laura Rinaldi, Alvise Sommariva, Marco
    Vianello, "Effective numerical integration on complex shaped elements by discrete signed
-   measures", arXiv:2510.23069, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
+   measures", arXiv:2510.23069v1, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -57,22 +57,28 @@ Lean axioms:
 
 ## Source correspondence
 
-* `main_arxiv.tex` (Section 3.2, lines 503-699):
-  - Eq. `\label{QMC}` (L514-516): `boxVolume`, `scaleUnitCube`, `qmcInDomainFinset`, `qmcMeasure`,
+* `main_arxiv.tex` (`arXiv:2510.23069v1`, Section 3.2, lines 503–699):
+  - Eq. (14) (L514–516): `boxVolume`, `scaleUnitCube`, `qmcInDomainFinset`, `qmcMeasure`,
     `integral_qmcMeasure`.
-  - Elements `Ω₃` and `Ω₄` (L520-543): `omega3Set`, `omega4Set`, `omega3Box_eq_inter`.
-  - Eq. `\label{QMCmom}` (L544-555): `qmcMomentVec`, `qmcMomentVec_eq_sum`,
+  - Elements `Ω₃` and `Ω₄` (L520–543): `omega3Set`, `omega4Set`, `omega3Box_eq_inter`.
+  - Eq. (15) (L544–555): `qmcMomentVec`, `qmcMomentVec_eq_sum`,
     `qmc3_cheap_exact_and_l1_bound`, `qmc3_christoffel_bound`, `qmc3_error_estimate`.
-  - Stability and convergence (L506-518, L683-695): `tendsto_integral_qmcMeasure`,
+  - Stability and convergence (L506–518, L683–695): `tendsto_integral_qmcMeasure`,
     `tendsto_qmcVolume`, `tendsto_qmcMomentVec`, `tendsto_qmcCheapWeights`,
     `l1Norm_lebesgue_cheapWeights_le`, `tendsto_stability_ratio_qmcCheapWeights`.
 
 ## Formalization Notes
 
-None.
+* Exact vertex coordinates for the 20-vertex/30-facet polyhedron in `Ω₃` and the five ball centers
+  in `[0, 1]^3` for `Ω₄` live only in external `.eps` figures and MATLAB/Python scripts absent from
+  `main_arxiv.tex:520–543`. The general theorems `isCompact_polyhedronUnion_inter_closedBall`,
+  `volume_frontier_polyhedronUnion_inter_closedBall_eq_zero`, and Section 3.2 QMC results hold for
+  arbitrary finite unions of convex polyhedra intersected with any closed ball, while `omega3Set`
+  (an L-shaped 2-box polyhedral assembly `∩` unit ball) and `omega4Set` (five radius-`1/2` balls
+  centered in `[0, 1]^3`) supply concrete non-degenerate nonconvex witnesses.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -99,7 +105,7 @@ private lemma boxChebyshevMeasure_real_support {d : ℕ} {a b : Fin d → ℝ}
 section QmcMeasure
 
 /-- Euclidean volume `∏ k, (b k - a k)` of the Cartesian box `boxSet a b`. -/
-def boxVolume {d : ℕ} (a b : Fin d → ℝ) : ℝ := ∏ k : Fin d, (b k - a k)
+@[expose] def boxVolume {d : ℕ} (a b : Fin d → ℝ) : ℝ := ∏ k : Fin d, (b k - a k)
 
 theorem boxVolume_def {d : ℕ} (a b : Fin d → ℝ) : boxVolume a b = ∏ k : Fin d, (b k - a k) := rfl
 
@@ -128,7 +134,7 @@ theorem boxVolume_eq_volume_real {d : ℕ} {a b : Fin d → ℝ} (hab : ∀ k, a
   exact Finset.prod_congr rfl fun k _ ↦ (ENNReal.toReal_ofReal (sub_nonneg.mpr (hab k))).symm
 
 /-- Half-open Cartesian box `∏ k, [c k, d' k)` in `EuclideanSpace ℝ (Fin d)`. -/
-def boxIco {d : ℕ} (c d' : Fin d → ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] def boxIco {d : ℕ} (c d' : Fin d → ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ k, x k ∈ Set.Ico (c k) (d' k)}
 
 theorem boxIco_def {d : ℕ} (c d' : Fin d → ℝ) :
@@ -190,7 +196,7 @@ theorem volume_boxSet_sdiff_boxIco {d : ℕ} {a b : Fin d → ℝ} (hab : ∀ k,
           volume.real (boxSet a b) = volume.real (boxIco a b)), tsub_self]
 
 /-- Affine scaling map sending the unit cube `[0, 1]^d` onto `boxSet a b`. -/
-def scaleUnitCube {d : ℕ} (a b : Fin d → ℝ) (u : Fin d → ℝ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def scaleUnitCube {d : ℕ} (a b : Fin d → ℝ) (u : Fin d → ℝ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun k ↦ a k + (b k - a k) * u k
 
 theorem scaleUnitCube_def {d : ℕ} (a b : Fin d → ℝ) (u : Fin d → ℝ) :
@@ -239,7 +245,7 @@ theorem scaleUnitCube_mem_boxIco_iff {d : ℕ} {a b c d' : Fin d → ℝ} (hab :
 
 /-- Scaled QMC sample point `scaleUnitCube a b (ω (j + 1))` (using 1-based sequence indexing to
 align with `NumberTheory.Discrepancy.seqPrefix`). -/
-def qmcSamplePoint (d : ℕ) (a b : Fin d → ℝ) (ω : ℕ → Fin d → ℝ) (j : ℕ) :
+@[expose] def qmcSamplePoint (d : ℕ) (a b : Fin d → ℝ) (ω : ℕ → Fin d → ℝ) (j : ℕ) :
     EuclideanSpace ℝ (Fin d) := scaleUnitCube a b (ω (j + 1))
 
 theorem qmcSamplePoint_def (d : ℕ) (a b : Fin d → ℝ) (ω : ℕ → Fin d → ℝ) (j : ℕ) :
@@ -250,7 +256,7 @@ theorem qmcSamplePoint_apply (d : ℕ) (a b : Fin d → ℝ) (ω : ℕ → Fin d
     qmcSamplePoint d a b ω j k = a k + (b k - a k) * ω (j + 1) k := rfl
 
 /-- Halton low-discrepancy sample point scaled to `boxSet a b`. -/
-def haltonBoxPoint (d : ℕ) (a b : Fin d → ℝ) (j : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def haltonBoxPoint (d : ℕ) (a b : Fin d → ℝ) (j : ℕ) : EuclideanSpace ℝ (Fin d) :=
   qmcSamplePoint d a b (NumberTheory.Discrepancy.haltonSeq d) j
 
 theorem haltonBoxPoint_def (d : ℕ) (a b : Fin d → ℝ) (j : ℕ) :
@@ -265,7 +271,7 @@ theorem haltonBoxPoint_mem_boxIco {d : ℕ} {a b : Fin d → ℝ} (hab : ∀ k, 
   scaleUnitCube_mem_boxIco_of_mem_unitCube hab (NumberTheory.Discrepancy.haltonSeq_mem_unitCube d _)
 
 /-- Finset of indices `j : Fin K` whose scaled QMC sample points belong to `Ω`. -/
-def qmcInDomainFinset {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def qmcInDomainFinset {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (a b : Fin d → ℝ) (ω : ℕ → Fin d → ℝ) (K : ℕ) : Finset (Fin K) := by
   classical exact Finset.univ.filter fun j ↦ qmcSamplePoint d a b ω j.1 ∈ Ω
 
@@ -303,7 +309,7 @@ theorem card_qmcInDomainFinset_boxIco {d : ℕ} {a b c d' : Fin d → ℝ} (hab 
 
 /-- Discrete QMC measure supported on the extracted in-domain QMC points inside `Ω` with equal
 weights `boxVolume a b / K`. -/
-def qmcMeasure (d : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def qmcMeasure (d : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (a b : Fin d → ℝ) (ω : ℕ → Fin d → ℝ) (K : ℕ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   ∑ j ∈ qmcInDomainFinset Ω a b ω K,
     ENNReal.ofReal (boxVolume a b / (K : ℝ)) • Measure.dirac (qmcSamplePoint d a b ω j.1)
@@ -404,7 +410,7 @@ end QmcMeasure
 section QmcCompression3D
 
 /-- QMC Chebyshev moment vector `m_j = (vol(B) / K) ∑_{Q_i ∈ Ω} p_j(Q_i)`. -/
-def qmcMomentVec (d n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def qmcMomentVec (d n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (a b : Fin d → ℝ) (ω : ℕ → Fin d → ℝ) (K : ℕ) : Fin ((n + d).choose d) → ℝ :=
   momentVec (qmcMeasure d Ω a b ω K) (boxChebBasisFun d n a b)
 
@@ -427,7 +433,7 @@ theorem qmcMomentVec_eq_sum (d n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d)))
 
 /-- Compression weights `w_qmc = D(u) V m_qmc` at the `(n + 1)^d` tensorial Gauss–Chebyshev nodes
 for the discrete QMC measure `qmcMeasure`. -/
-def qmcCheapWeights (d n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def qmcCheapWeights (d n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (a b : Fin d → ℝ) (ω : ℕ → Fin d → ℝ) (K : ℕ) : (Fin d → Fin (n + 1)) → ℝ :=
   cheapWeights (gaussChebBoxWeight d n) (boxChebBasisFun d n a b)
     (gaussChebBoxNode a b n) (qmcMomentVec d n Ω a b ω K)
@@ -1280,9 +1286,11 @@ def omega3PolyPieces : Fin 2 → Set (EuclideanSpace ℝ (Fin 3))
 def omega3Polyhedron : Set (EuclideanSpace ℝ (Fin 3)) := ⋃ k : Fin 2, omega3PolyPieces k
 
 /-- Lower coordinates of the bounding box of `Ω₃`. -/
+@[expose]
 def omega3BoxLo : Fin 3 → ℝ := fun k ↦ max (-1 : ℝ) ((![-1 / 2, -1 / 2, -1 / 2] : Fin 3 → ℝ) k)
 
 /-- Upper coordinates of the bounding box of `Ω₃`. -/
+@[expose]
 def omega3BoxHi : Fin 3 → ℝ := fun k ↦ min (1 : ℝ) ((![3 / 2, 3 / 2, 1 / 2] : Fin 3 → ℝ) k)
 
 /-- Concrete 3D element `Ω₃`: intersection of `omega3Polyhedron` with the closed unit ball. -/

@@ -21,10 +21,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Feller's Singular Zero-Data Solution `\eqref{sol}`
+# Feller's Singular Zero-Data Solution Eq. (11)
 
 Formalization of Feller's exact zero-data solution
-$u(t, y) = t^{c/a - 2} \exp(-y / (a t)) = t^{-\nu - 1} \exp(-y / (2 t))$ (`\eqref{sol}`) for the
+$u(t, y) = t^{c/a - 2} \exp(-y / (a t)) = t^{-\nu - 1} \exp(-y / (2 t))$ (Eq. (11)) for the
 zero-drift Feller divergence equation $u_t = (2 y u)_{yy} - (c u)_y$ ($b = 0$), its zero initial
 limit for $y > 0$, its exact half-line integral
 $\int_0^y u(t, z)\,dz = 2 t^{-\nu} (1 - e^{-y/(2t)})$,
@@ -39,7 +39,7 @@ regimes from Section 3 of Ekaterina A. Ladykova and Olga S. Rozanova,
   `Papers.arxiv_2501_18721.fellerSingularSol_of_pos`: Feller's exact solution
   $u(t, y) = t^{-\nu - 1} \exp(-y / (2 t))$ extended by $0$ for $t \le 0$.
 - `Papers.arxiv_2501_18721.fellerSingularSol_solvesFellerEqOn`: verification that
-  `fellerSingularSol α` solves Feller's divergence equation `\eqref{FellerEq}` with $a = 2$,
+  `fellerSingularSol α` solves Feller's divergence equation Eq. (7) with $a = 2$,
   $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$ on $(0, \infty) \times (0, \infty)$.
 - `Papers.arxiv_2501_18721.tendsto_fellerSingularSol_nhdsGT_zero`: zero initial limit
   $u(t, y) \to 0$ as $t \to 0^+$ for every fixed $y > 0$.
@@ -51,7 +51,7 @@ regimes from Section 3 of Ekaterina A. Ladykova and Olga S. Rozanova,
 
 ## Source correspondence
 
-- **Feller's singular zero-data solution (`\eqref{sol}`)** (Section 3,
+- **Feller's singular zero-data solution Eq. (11)** (Section 3,
   `main.tex` lines 285--293):
   `Papers.arxiv_2501_18721.fellerSingularSol`,
   `Papers.arxiv_2501_18721.fellerSingularSol_solvesFellerEqOn`,
@@ -79,11 +79,11 @@ namespace Papers.arxiv_2501_18721
 
 open Filter Set
 
-/-! ### 1. Feller's Singular Zero-Data Solution `\eqref{sol}` and Source Erratum 3b -/
+/-! ### 1. Feller's Singular Zero-Data Solution Eq. (11) and Source Erratum 3b -/
 
 /-- Feller's exact solution
 $u(t, y) = t^{c/a - 2} \exp(-y / (a t)) = t^{-\nu - 1} \exp(-y / (2 t))$
-of \eqref{FellerEq} with $a = 2$, $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$ (extended by $0$
+of Eq. (7) with $a = 2$, $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$ (extended by $0$
 for $t \le 0$). -/
 noncomputable def fellerSingularSol (α t y : ℝ) : ℝ :=
   if t ≤ 0 then 0 else t ^ (-fellerNu α - 1) * Real.exp (-y / (2 * t))
@@ -146,7 +146,7 @@ private lemma hasDerivAt_deriv_fellerSingularSol_space (α : ℝ) {t : ℝ} (ht 
   have ht_ne : t ≠ 0 := ht.ne'; field_simp [ht_ne]; ring
 
 /-- For $\alpha \ne 1$, `fellerSingularSol α` is a classical solution of Feller's divergence
-equation \eqref{FellerEq} with $a = 2$, $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$ on
+equation Eq. (7) with $a = 2$, $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$ on
 $(0, \infty) \times (0, \infty)$. -/
 theorem fellerSingularSol_solvesFellerEqOn {α : ℝ} (hα : α ≠ 1) :
     SolvesFellerEqOn 2 0 (fellerBackwardC α) (Set.Ioi 0) (fellerSingularSol α) := by
@@ -164,7 +164,7 @@ theorem fellerSingularSol_solvesFellerEqOn {α : ℝ} (hα : α ≠ 1) :
   have ht_ne : t ≠ 0 := ht.ne'; field_simp [ht_ne]; ring
 
 /-- For every $\alpha \in \mathbb{R}$ and every fixed $y > 0$, `fellerSingularSol α t y → 0` as
-$t \to 0^+$, verifying the zero initial condition away from $y = 0$ in \eqref{sol}. -/
+$t \to 0^+$, verifying the zero initial condition away from $y = 0$ in Eq. (11). -/
 theorem tendsto_fellerSingularSol_nhdsGT_zero (α : ℝ) {y : ℝ} (hy : 0 < y) :
     Tendsto (fun t ↦ fellerSingularSol α t y) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨n, hn⟩ := exists_nat_ge (fellerNu α + 1)

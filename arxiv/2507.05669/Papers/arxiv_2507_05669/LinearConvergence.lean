@@ -59,10 +59,9 @@ Centralized Distributed Optimization* (`arXiv:2507.05669v2`).
 * `Papers.arxiv_2507_05669.counterexample_unclipped_linear_factor` and
   `Papers.arxiv_2507_05669.counterexample_literal_strong_conv_theorem`: explicit parameter and
   full `EuclideanSpace ℝ (Fin 1)` witnesses showing that the literal unclipped expressions in
-  Theorem 2 (`\label{strong_conv_theorem}`,
-  `FW_rs_distributed_and_full_adaptive_long_version.tex:478`) and Corollary 1
-  (`\label{strong_conv_theorem_determined}`, line 546) can become strictly negative and violate the
-  claimed contraction bounds.
+  Theorem 2 (`FW_rs_distributed_and_full_adaptive_long_version.tex:474-482`) and Corollary 1
+  (`FW_rs_distributed_and_full_adaptive_long_version.tex:542-550`) can become strictly negative and
+  violate the claimed contraction bounds.
 
 ## Source correspondence
 
@@ -70,34 +69,35 @@ Read against
 `FW_rs_distributed_and_full_adaptive_long_version.tex`
 (`arXiv:2507.05669v2`):
 
-* `\label{g_norm_ineq}`: `Papers.arxiv_2507_05669.neg_inner_lmo_ge_mul_norm`.
-* `\label{scaling_condition_determined}`:
+* Section 2.3, Eq. (15) (`FW_rs_distributed_and_full_adaptive_long_version.tex:450`):
+  `Papers.arxiv_2507_05669.neg_inner_lmo_ge_mul_norm`.
+* Lemma 4 (`FW_rs_distributed_and_full_adaptive_long_version.tex:438-446`):
   `Papers.arxiv_2507_05669.scaling_condition_of_interior_minimizer`,
   `Papers.arxiv_2507_05669.scaling_condition_of_mem_interior_of_lt_sInf_frontier`,
   `Papers.arxiv_2507_05669.scaling_condition_of_interior_minimizer_exact`.
-* `\label{strong_conv_theorem}`: `Papers.arxiv_2507_05669.adaptiveFW_one_step_linear_contract`,
+* Theorem 2 (`FW_rs_distributed_and_full_adaptive_long_version.tex:474-482`):
+  `Papers.arxiv_2507_05669.adaptiveFW_one_step_linear_contract`,
   `Papers.arxiv_2507_05669.adaptiveFW_linear_rate`,
   `Papers.arxiv_2507_05669.adaptiveFW_linear_rate_pow`.
-* `\label{strong_conv_theorem_determined}`:
+* Corollary 1 (`FW_rs_distributed_and_full_adaptive_long_version.tex:542-550`):
   `Papers.arxiv_2507_05669.adaptiveFW_linear_rate_interior`,
   `Papers.arxiv_2507_05669.adaptiveFW_linear_rate_interior_exact`.
 
 ## Formalization Notes
 
-In Theorem 2 (`\label{strong_conv_theorem}`,
-`FW_rs_distributed_and_full_adaptive_long_version.tex:478`) and Corollary 1
-(`\label{strong_conv_theorem_determined}`, line 546) of `arXiv:2507.05669v2`, the source displays
-the unclipped contraction expression
+In Theorem 2 (`FW_rs_distributed_and_full_adaptive_long_version.tex:474-482`) and Corollary 1
+(`FW_rs_distributed_and_full_adaptive_long_version.tex:542-550`) of `arXiv:2507.05669v2`, the
+source displays the unclipped contraction expression
 `1 - (γ_min ^ (γ_min / (γ_min - 1)) / (γ_min + 1)) *`
 `((τ * μ) / (2 * L_max)) ^ (1 / (γ_min - 1))`
 (with `τ` replaced by `(δ / (2 * D)) * (ε / D_V)` in Corollary 1): it omits the outer
 `min (1 / 2) ·` guard and `1 / 2` prefactor appearing in the proof at lines 491-492 and 528-529,
 writes `γ_min + 1` in the denominator in place of `γ_min - 1`, writes `μ / (2 * L_max)` without the
-factor `L` from Definition 1 (`\label{rel_strong_conv}`, line 103), applies `\eqref{fw_gap_ineq}`
-in the reverse direction at lines 528-533, and introduces an extra `1 / 2` in Corollary 1's
-`δ / (2 * D)`. Pairing `young_rpow_progress_bound` with `IsRelativelyStronglyConvexOn`,
-`SatisfiesScalingConditionOn`, and `adaptiveFW_progress_le` yields the exact unconditional
-contraction factor `linearContractionFactor` (and `τ = (δ / D) * (ε / D_V)` from Lemma 4).
+factor `L` from Definition 1 (Eq. (6), line 103), applies Eq. (9) (line 175) in the reverse
+direction at lines 528-533, and introduces an extra `1 / 2` in Corollary 1's `δ / (2 * D)`. Pairing
+`young_rpow_progress_bound` with `IsRelativelyStronglyConvexOn`, `SatisfiesScalingConditionOn`, and
+`adaptiveFW_progress_le` yields the exact unconditional contraction factor `linearContractionFactor`
+(and `τ = (δ / D) * (ε / D_V)` from Lemma 4).
 -/
 
 public section
@@ -114,6 +114,7 @@ open scoped InnerProductSpace
 section InteriorScaling
 
 /-- Distance from `xStar` to the topological frontier `frontier Q`. -/
+@[nolint defsWithUnderscore]
 def distToFrontier {H : Type*} [NormedAddCommGroup H] (Q : Set H) (xStar : H) : ℝ :=
   sInf ((fun y ↦ ‖xStar - y‖) '' frontier Q)
 
@@ -129,6 +130,7 @@ theorem distToFrontier_apply {H : Type*} [NormedAddCommGroup H] (Q : Set H) (xSt
   (rfl)
 
 /-- Bregman diameter `sSup_{x, y ∈ Q} V_h(x, y)` of a set `Q` with respect to `h`. -/
+@[nolint defsWithUnderscore]
 def bregmanDiam {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     (h : H → ℝ) (Q : Set H) : ℝ :=
   sSup ((fun p : H × H ↦ bregmanDivergence h p.1 p.2) '' (Q ×ˢ Q))
@@ -376,6 +378,7 @@ section LinearConvergence
 relative strong convexity: `1 / 2` when `α = 1`, and
 `1 - min (1 / 2) ((1 / 2) * (γMin ^ (γMin / (γMin - 1)) / (γMin - 1)) *`
 `((τ * μ * L) / (2 * LMax)) ^ (1 / (γMin - 1)))` otherwise. -/
+@[nolint defsWithUnderscore]
 def linearContractionFactor (τ μ L LMax γMin : ℝ) (α : ℝ) : ℝ :=
   if α = 1 then 1 / 2
   else
@@ -916,7 +919,7 @@ section Counterexample
 /-- Explicit rational witness (`τ = 10`, `γ = 3 / 2`, `μ = 2`, `L = 1`) showing that the unclipped
 contraction expression
 `1 - (γ ^ (γ / (γ - 1)) / (γ + 1)) * ((τ * μ) / (2 * L)) ^ (1 / (γ - 1))` from Theorem 2
-(`\label{strong_conv_theorem}`, `FW_rs_distributed_and_full_adaptive_long_version.tex:478`)
+(`FW_rs_distributed_and_full_adaptive_long_version.tex:474-482`)
 evaluates to `-134 < 0` on valid parameters. -/
 theorem counterexample_unclipped_linear_factor :
     ∃ τ γ μ L : ℝ,
@@ -1107,8 +1110,8 @@ private theorem bregmanDiam_half_norm_sq_unitBall :
 /-- Full real-carrier counterexample on `EuclideanSpace ℝ (Fin 1)` (`Q = Metric.closedBall 0 1`,
 `f x = (1 / 1000) * ‖x‖ ^ 2`, `h x = (1 / 2) * ‖x‖ ^ 2`, `xStar = 0`,
 `x 0 = EuclideanSpace.single 0 (1 / 2)`): every hypothesis of Theorem 2
-(`\label{strong_conv_theorem}`, `FW_rs_distributed_and_full_adaptive_long_version.tex:478`) and
-Corollary 1 (`\label{strong_conv_theorem_determined}`, line 546) holds with `α 0 < 1`,
+(`FW_rs_distributed_and_full_adaptive_long_version.tex:474-482`) and
+Corollary 1 (`FW_rs_distributed_and_full_adaptive_long_version.tex:542-550`) holds with `α 0 < 1`,
 `0 < f (x 0) - f xStar`, `0 ≤ f (x 1) - f xStar`, `LMax = 1 / 500`, `γMin = 2`, and `τ = 1 / 32`,
 whereas both the Theorem 2 display `φ₁ = -113 / 12` and the Corollary 1 display `φ₁Cor = -101 / 24`
 are strictly negative and violate the claimed contraction inequalities at `k = 1`. -/

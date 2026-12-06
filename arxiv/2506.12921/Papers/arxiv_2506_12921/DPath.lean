@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sukrit Chakraborty, Prasanta Choudhury,
-   Arindam Mukherjee, "Shortest Paths in a Weighted Simplicial Complex", arXiv:2506.12921,
+   Arindam Mukherjee, "Shortest Paths in a Weighted Simplicial Complex", arXiv:2506.12921v1,
    https://arxiv.org/abs/2506.12921. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,9 +24,9 @@ import Mathlib.Tactic.Linarith
 /-!
 # `d`-Paths, `d`-Cycles, and Weighted Distance in Simplicial Complexes
 
-This file formalizes Definition 2.3 and weighted distance `d_w(σ₁, σ₂)` from
+This file formalizes Definition 3 (`main.tex:402–404`) and weighted distance `d_w(σ₁, σ₂)` from
 Section 2.1 of Chakraborty, Choudhury, and Mukherjee,
-*Shortest Paths in a Weighted Simplicial Complex* (`arXiv:2506.12921`):
+*Shortest Paths in a Weighted Simplicial Complex* (`arXiv:2506.12921v1`):
 
 - The sequence `dSimplicesOfWalk` of traversed `d`-simplices `σ_i ∪ σ_{i+1}` along a walk in
   `neighborGraph K d hd`.
@@ -37,7 +37,7 @@ Section 2.1 of Chakraborty, Choudhury, and Mukherjee,
 - Formal clarification (`consecutive_dSimplices_nonempty_inter` and
   `no_vertex_disjoint_dPath_of_two_le`) that consecutive `d`-simplices along any walk of length
   at least `2` always intersect in the shared nonempty `(d - 1)`-simplex `σ_{i+1}`, so
-  Definition 2.3's requirement means pairwise distinctness of traversed `d`-simplices rather than
+  Definition 3's requirement means pairwise distinctness of traversed `d`-simplices rather than
   vertex-set disjointness.
 - The walk-to-`d`-path shortcut theorem (`exists_dPath_weight_le_of_walk`): for nonnegative
   weights, every walk (chain of `d`-simplices) can be shortened to a simple `d`-path of weight at
@@ -118,7 +118,7 @@ theorem dSimplicesOfWalk_reverse {K : AbstractSimplicialComplex ι} {d : ℕ} {h
     congr 2
     exact Subtype.ext (by simp [Finset.union_comm])
 
-/-- A `d`-path (Definition 2.3, `\label{d-path}` of `arXiv:2506.12921`): a walk of
+/-- A `d`-path (Definition 3, `main.tex:402–404` of `arXiv:2506.12921v1`): a walk of
 `(d - 1)`-simplices in `neighborGraph K d hd` whose `(d - 1)`-simplices are pairwise distinct
 (`p.IsPath`) and whose traversed `d`-simplices `σ_i ∪ σ_{i+1}` are pairwise distinct. -/
 structure IsDPath {K : AbstractSimplicialComplex ι} {d : ℕ} {hd : 1 ≤ d}
@@ -156,7 +156,7 @@ theorem IsDPath.reverse {K : AbstractSimplicialComplex ι} {d : ℕ} {hd : 1 ≤
     rw [dSimplicesOfWalk_reverse]
     exact List.nodup_reverse.mpr hp.dSimplices_nodup⟩
 
-/-- A `d`-cycle (Definition 2.3, `\label{d-path}` of `arXiv:2506.12921`): a nonempty closed walk
+/-- A `d`-cycle (Definition 3, `main.tex:402–404` of `arXiv:2506.12921v1`): a nonempty closed walk
 starting and ending at `σ` whose internal `(d - 1)`-simplices are pairwise distinct and whose
 traversed `d`-simplices `σ_i ∪ σ_{i+1}` are pairwise distinct. -/
 structure IsDCycle {K : AbstractSimplicialComplex ι} {d : ℕ} {hd : 1 ≤ d}
@@ -208,9 +208,9 @@ theorem IsDCycle.isCycle {K : AbstractSimplicialComplex ι} {d : ℕ} {hd : 1 �
 
 /-- Consecutive `d`-simplices along any walk of length at least `2` share the intermediate
 `(d - 1)`-simplex, and therefore have nonempty intersection whenever `1 ≤ d`.
-This clarifies Definition 2.3 of `arXiv:2506.12921`: the phrase "disjoint collection" cannot mean
-pairwise vertex-set disjointness for paths of length `≥ 2`, and instead means pairwise
-distinctness of the traversed `d`-simplices. -/
+This clarifies Definition 3 (`main.tex:402–404` of `arXiv:2506.12921v1`): the phrase
+"disjoint collection" cannot mean pairwise vertex-set disjointness for paths of length `≥ 2`, and
+instead means pairwise distinctness of the traversed `d`-simplices. -/
 theorem consecutive_dSimplices_nonempty_inter {K : AbstractSimplicialComplex ι} {d : ℕ}
     (hd : 1 ≤ d) {σ₀ σ₁ σ₂ : SimplexOfDim K (d - 1)} :
     ((σ₀.1 ∪ σ₁.1) ∩ (σ₁.1 ∪ σ₂.1)).Nonempty := by
@@ -311,8 +311,7 @@ theorem walkWeight_cons {d : ℕ} (W : WeightedDComplex ι d) (hd : 1 ≤ d)
     {u v w : SimplexOfDim W.complex (d - 1)} (h : (neighborGraph W.complex d hd).Adj u v)
     (q : (neighborGraph W.complex d hd).Walk v w) :
     walkWeight W hd (SimpleGraph.Walk.cons h q) =
-      W.weight (neighborGraph_adj.mp h).toDSimplex + walkWeight W hd q := by
-  rfl
+      W.weight (neighborGraph_adj.mp h).toDSimplex + walkWeight W hd q := by rfl
 
 /-- Walk weight is additive under walk concatenation. -/
 @[simp]
@@ -320,14 +319,15 @@ theorem walkWeight_append {d : ℕ} (W : WeightedDComplex ι d) (hd : 1 ≤ d)
     {u v w : SimplexOfDim W.complex (d - 1)} (p : (neighborGraph W.complex d hd).Walk u v)
     (q : (neighborGraph W.complex d hd).Walk v w) :
     walkWeight W hd (p.append q) = walkWeight W hd p + walkWeight W hd q := by
-  simp only [walkWeight, dSimplicesOfWalk_append, List.map_append, List.sum_append]
+  simp only [walkWeight, dSimplicesOfWalk_append, List.map_append (f := W.weight), List.sum_append]
 
 /-- Reversing a walk preserves its total weight. -/
 @[simp]
 theorem walkWeight_reverse {d : ℕ} (W : WeightedDComplex ι d) (hd : 1 ≤ d)
     {u v : SimplexOfDim W.complex (d - 1)} (p : (neighborGraph W.complex d hd).Walk u v) :
     walkWeight W hd p.reverse = walkWeight W hd p := by
-  simp only [walkWeight, dSimplicesOfWalk_reverse, List.map_reverse, List.sum_reverse]
+  simp only [walkWeight, dSimplicesOfWalk_reverse, List.map_reverse (f := W.weight),
+    List.sum_reverse]
 
 /-- Under nonnegative weights, every walk has nonnegative weight. -/
 theorem walkWeight_nonneg {d : ℕ} {W : WeightedDComplex ι d} (hw : W.NonnegWeight)
@@ -552,7 +552,7 @@ theorem mem_dPathWeights [Finite ι] {d : ℕ} {W : WeightedDComplex ι d} {hd :
   simp only [dPathWeights, Set.Finite.mem_toFinset, Set.mem_range]
 
 /-- The **weighted distance** `d_w(σ, σ')` between two `(d - 1)`-simplices (Section 2.1 of
-`arXiv:2506.12921`): the minimum total weight of a `d`-path from `σ` to `σ'`, and `⊤` (`∞`)
+`arXiv:2506.12921v1`): the minimum total weight of a `d`-path from `σ` to `σ'`, and `⊤` (`∞`)
 if no `d`-path exists. -/
 noncomputable def weightedDist [Finite ι] {d : ℕ} (W : WeightedDComplex ι d) (hd : 1 ≤ d)
     (σ σ' : SimplexOfDim W.complex (d - 1)) : WithTop ℝ :=

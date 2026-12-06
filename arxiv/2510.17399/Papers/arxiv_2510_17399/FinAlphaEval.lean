@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialiang He, Jintao Luo, Shuguo Zhang,
-   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399,
+   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399v1,
    https://arxiv.org/abs/2510.17399. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Nth
 # Tree-Indexed Coding Map for Iterated Fubini Ideals `Fin^α`
 
 This module develops the continuous diagonal coding map `evalSet` on `FubiniTree`s needed for
-the proof of Theorem 3(4) of `arXiv:2510.17399` under standard Lean axioms:
+the proof of Theorem 3(4) of `arXiv:2510.17399v1` under standard Lean axioms:
 
 1. **Positive-child selector and subtree sections** (`choosePosChild`, `leafSection`): selects
    `ℐ`-positive children along a sequence `A' : ℕ → Set t.Leaf` using `Nat.nth`.
@@ -280,12 +280,6 @@ noncomputable def walkState (rootChildren : ℕ → FubiniTree)
     walkStateAux rootChildren A' u [a₀] (some (rootStep rootChildren A' u a₀)) rest
 
 @[simp]
-lemma walkState_nil (rootChildren : ℕ → FubiniTree)
-    (A' : ℕ → Set (FubiniTree.Leaf (.node rootChildren))) (u : ℕ → ℕ) :
-    walkState rootChildren A' u [] = none :=
-  (rfl)
-
-@[simp]
 lemma walkState_singleton (rootChildren : ℕ → FubiniTree)
     (A' : ℕ → Set (FubiniTree.Leaf (.node rootChildren))) (u : ℕ → ℕ) (a₀ : ℕ) :
     walkState rootChildren A' u [a₀] = some (rootStep rootChildren A' u a₀) :=
@@ -314,7 +308,7 @@ theorem walkState_congr_lt (rootChildren : ℕ → FubiniTree)
     (hu : ∀ i ≤ 2 * binCode s + 1, u₁ i = u₂ i) :
     walkState rootChildren A' u₁ s = walkState rootChildren A' u₂ s := by
   induction s using List.reverseRecOn with
-  | nil => simp
+  | nil => rfl
   | append_singleton prev b ih =>
     by_cases hprev : prev = []
     · subst hprev
@@ -346,10 +340,17 @@ noncomputable def evalRoot (rootChildren : ℕ → FubiniTree)
   | some ⟨_, p, .leaf, hsub⟩ => some (FubiniTree.prependPath p hsub ())
   | _ => none
 
-lemma evalRoot_nil (rootChildren : ℕ → FubiniTree)
+private lemma evalRoot_nil (rootChildren : ℕ → FubiniTree)
     (A' : ℕ → Set (FubiniTree.Leaf (.node rootChildren))) (u : ℕ → ℕ) :
     evalRoot rootChildren A' u [] = none :=
   (rfl)
+
+theorem evalRoot_ne_nil_of_eq_some {rootChildren : ℕ → FubiniTree}
+    {A' : ℕ → Set (FubiniTree.Leaf (.node rootChildren))} {u : ℕ → ℕ}
+    {s : List ℕ} {x : FubiniTree.Leaf (.node rootChildren)}
+    (h : evalRoot rootChildren A' u s = some x) : s ≠ [] := by
+  rintro rfl
+  simp [evalRoot_nil] at h
 
 /-- The set of leaves coded by `u : ℕ → ℕ` in `FubiniTree.node rootChildren`. -/
 def evalSet (rootChildren : ℕ → FubiniTree)
@@ -417,7 +418,7 @@ theorem walkState_notMem_ideal {rootChildren : ℕ → FubiniTree}
     (hst : walkState rootChildren A' u s = some st) :
     leafSection (A' st.m) st.path st.hsub ∉ st.sub.ideal := by
   induction s using List.reverseRecOn generalizing st with
-  | nil => simp at hst
+  | nil => simp [walkState] at hst
   | append_singleton prev b ih =>
     by_cases hprev : prev = []
     · subst hprev
@@ -943,5 +944,9 @@ theorem exists_pos_branch_step {rootChildren : ℕ → FubiniTree}
         exact hrest
   exact hn ((g n).ideal.subset_mem hsub_union
     ((g n).ideal.biUnion_finset_mem B piece hpiece_mem))
+
+attribute [nolint defsWithUnderscore]
+  WalkState.m WalkState.path WalkState.sub branchTarget childStep choosePosChild evalRoot evalSet
+  leafSection nextChild rootChild rootStep walkState
 
 end Papers.arxiv_2510_17399

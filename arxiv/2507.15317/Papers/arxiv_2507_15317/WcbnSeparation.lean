@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module completes Section 3 of Benedek Nagy and Walaa Yasin, "On some Classes of Reversible
 2-head Automata" (`arXiv:2507.15317`):
 
-* **Lemma 3** (`\label{lem:wcbn}`, `main.tex:341–343`): The language
+* **Lemma 3** (`main.tex:341–343`): The language
   `L_{wcb^n} = { w c b^n | w ∈ {a, b}^*, |w|_b = n }` is not accepted by any R1-2H automaton.
 * **Theorem 7** (`main.tex:346–354`): Proper inclusion `2rev1LIN ⊂ 2revLIN` via the 2-state R-2H
   automaton accepting `L_{wcb^n}`.
@@ -236,7 +236,7 @@ private lemma abBlocks_take_letterCount_b_le {a b : V} (hab : a ≠ b) (M n l : 
           (M + 1) + letterCount b ((abBlocks a b M k).take (l - (M + 1))) * (M + 1) := by ring
       omega
 
-/-- **Lemma 3** (`\label{lem:wcbn}`, `main.tex:341–343`):
+/-- **Lemma 3** (`main.tex:341–343`):
 The language `L_{wcb^n} = { w c b^n | w ∈ {a, b}^*, |w|_b = n }` is not accepted by any
 1-limited reversible 2-head finite automaton (`R1-2H`). -/
 theorem langWcbn_not_mem_twoRev1LIN {a b c : V} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :

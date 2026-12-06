@@ -138,12 +138,12 @@ def rahman2Energy {n N : ℕ} {α β : Fin n → ℝ} (hα_inj : Function.Inject
 /-- Unfolding lemma for `rahman2Energy`. -/
 theorem rahman2Energy_def {n N : ℕ} {α β : Fin n → ℝ} (hα_inj : Function.Injective α)
     (hβ0 : ∀ i, 0 < β i) (m : Site n N) :
-    rahman2Energy hα_inj hβ0 m = ∏ j, rahman2Lam hα_inj hβ0 j ^ m.val j := (rfl)
+    rahman2Energy hα_inj hβ0 m = ∏ j, rahman2Lam hα_inj hβ0 j ^ m.val j := by rfl
 
 /-- Ground-state energy `E(0) = 1`. -/
 theorem rahman2Energy_zero {n N : ℕ} {α β : Fin n → ℝ} (hα_inj : Function.Injective α)
     (hβ0 : ∀ i, 0 < β i) : rahman2Energy hα_inj hβ0 (0 : Site n N) = 1 := by
-  simp [rahman2Energy_def]
+  simp [rahman2Energy_def, Site.zero_val]
 
 /-- Strict spectral contraction `|E(m)| < 1` for every nonzero excitation `m ≠ 0`. -/
 theorem abs_rahman2Energy_lt_one_of_ne_zero {n N : ℕ} {α β : Fin n → ℝ}
@@ -211,6 +211,16 @@ theorem rahman2Energy_lt_one_of_ne_zero {n N : ℕ} {α β : Fin n → ℝ}
     rahman2Energy hα_inj hβ0 m < 1 :=
   (abs_lt.1 (abs_rahman2Energy_lt_one_of_ne_zero hα0 hα1 hα_inj hβ0 hβsum hm)).2
 
+private lemma rahman2_fin2_standing_params {α β : Fin 2 → ℝ}
+    (ha₀ : 0 < α 0) (ha₀₁ : α 0 < α 1) (ha₁ : α 1 < 1)
+    (hb₀ : 0 < β 0) (hb₁ : 0 < β 1) (hbsum : β 0 + β 1 < 1) :
+    (∀ i, 0 < α i) ∧ (∀ i, α i < 1) ∧ StrictMono α ∧ (∀ i, 0 < β i) ∧ ∑ i, β i < 1 := by
+  refine ⟨fun i ↦ by fin_cases i <;> [exact ha₀; exact ha₀.trans ha₀₁],
+    fun i ↦ by fin_cases i <;> [exact ha₀₁.trans ha₁; exact ha₁],
+    fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all,
+    fun i ↦ by fin_cases i <;> [exact hb₀; exact hb₁], ?_⟩
+  simpa [Fin.sum_univ_two] using hbsum
+
 /-- Witness under all standing hypotheses showing that the smallest Type (2) eigenvalue and an
 excitation energy can be strictly negative. -/
 theorem rahman2_exists_neg_lam_witness :
@@ -220,13 +230,10 @@ theorem rahman2_exists_neg_lam_witness :
       (∃ j : Fin n, rahman2Lam hα_inj hβ0 j < 0) ∧
       (∃ m : Site n N, rahman2Energy hα_inj hβ0 m < 0) := by
   let α : Fin 2 → ℝ := fun i ↦ if i = 0 then (1 / 4 : ℝ) else 1 / 2
-  let β : Fin 2 → ℝ := fun _ ↦ (1 / 3 : ℝ)
-  have hα0 : ∀ i, 0 < α i := fun i ↦ by fin_cases i <;> norm_num [α]
-  have hα1 : ∀ i, α i < 1 := fun i ↦ by fin_cases i <;> norm_num [α]
-  have hα_mono : StrictMono α := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all [α]; norm_num
-  have hβ0 : ∀ i, 0 < β i := fun _ ↦ by norm_num [β]
-  have hβsum : ∑ i, β i < 1 := by simp [β]; norm_num
+  let β : Fin 2 → ℝ := fun i ↦ if i = 0 then (1 / 3 : ℝ) else 2 / 5
+  obtain ⟨hα0, hα1, hα_mono, hβ0, hβsum⟩ := rahman2_fin2_standing_params (α := α) (β := β)
+    (by norm_num [α]) (by norm_num [α]) (by norm_num [α])
+    (by norm_num [β]) (by norm_num [β]) (by norm_num [β])
   have hlam0 : rahman2Lam hα_mono.injective hβ0 0 < 0 := by
     rw [rahman2Lam_def]
     refine rankOneSubSortedEig_zero_lt_of_one_lt hα_mono.injective hβ0 (by decide) hα0 ?_
@@ -248,12 +255,9 @@ theorem rahman2_exists_zero_lam_witness :
       (∃ m : Site n N, m ≠ 0 ∧ rahman2Energy hα_inj hβ0 m = 0) := by
   let α : Fin 2 → ℝ := fun i ↦ if i = 0 then (1 / 2 : ℝ) else 3 / 4
   let β : Fin 2 → ℝ := fun i ↦ if i = 0 then (1 / 4 : ℝ) else 3 / 8
-  have hα0 : ∀ i, 0 < α i := fun i ↦ by fin_cases i <;> norm_num [α]
-  have hα1 : ∀ i, α i < 1 := fun i ↦ by fin_cases i <;> norm_num [α]
-  have hα_mono : StrictMono α := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all [α]; norm_num
-  have hβ0 : ∀ i, 0 < β i := fun i ↦ by fin_cases i <;> norm_num [β]
-  have hβsum : ∑ i, β i < 1 := by simp [β]; norm_num
+  obtain ⟨hα0, hα1, hα_mono, hβ0, hβsum⟩ := rahman2_fin2_standing_params (α := α) (β := β)
+    (by norm_num [α]) (by norm_num [α]) (by norm_num [α])
+    (by norm_num [β]) (by norm_num [β]) (by norm_num [β])
   have hlam0 : rahman2Lam hα_mono.injective hβ0 0 = 0 := by
     rw [rahman2Lam_def]
     refine rankOneSubSortedEig_zero_eq_of_eq_one hα_mono.injective hβ0 (by decide) hα0 ?_
@@ -646,7 +650,7 @@ def rahman2DualWeight {n N : ℕ} (α β : Fin n → ℝ) (hα_inj : Function.In
 theorem rahman2DualWeight_def {n N : ℕ} (α β : Fin n → ℝ) (hα_inj : Function.Injective α)
     (hβ0 : ∀ i, 0 < β i) (m : Site n N) :
     rahman2DualWeight α β hα_inj hβ0 m =
-      multiChooseWeight (rahman2PBar α β hα_inj hβ0) m := (rfl)
+      multiChooseWeight (rahman2PBar α β hα_inj hβ0) m := by rfl
 
 /-- Positivity of `rahman2DualWeight` on every lattice point. -/
 theorem rahman2DualWeight_pos {n N : ℕ} {α β : Fin n → ℝ} (hα1 : ∀ i, α i < 1)
@@ -801,7 +805,7 @@ theorem rahman2ModeAnnihilate_def {n N : ℕ} {A : Type*} [AddCommMonoid A] [Mod
     (α β : Fin n → ℝ) (hα_inj : Function.Injective α) (hβ0 : ∀ i, 0 < β i)
     (c : Site n N → A) (m : Site n N) :
     rahman2ModeAnnihilate α β hα_inj hβ0 c m =
-      modeAnnihilate (fun m x ↦ rahman2Phi α β hα_inj hβ0 x m) c m := (rfl)
+      modeAnnihilate (fun m x ↦ rahman2Phi α β hα_inj hβ0 x m) c m := by rfl
 
 /-- Momentum-space creator `ĉ_m† = ∑ x, Φ_m(x) c_x†` for the Type (2) fermion system. -/
 def rahman2ModeCreate {n N : ℕ} {A : Type*} [AddCommMonoid A] [Module ℝ A]
@@ -814,7 +818,7 @@ theorem rahman2ModeCreate_def {n N : ℕ} {A : Type*} [AddCommMonoid A] [Module 
     (α β : Fin n → ℝ) (hα_inj : Function.Injective α) (hβ0 : ∀ i, 0 < β i)
     (cDag : Site n N → A) (m : Site n N) :
     rahman2ModeCreate α β hα_inj hβ0 cDag m =
-      modeCreate (fun m x ↦ rahman2Phi α β hα_inj hβ0 x m) cDag m := (rfl)
+      modeCreate (fun m x ↦ rahman2Phi α β hα_inj hβ0 x m) cDag m := by rfl
 
 /-- Inverse mode expansion `∑ m, Φ_m(x) ĉ_m = c_x`. -/
 theorem rahman2ModeAnnihilate_inversion {n N : ℕ} {A : Type*} [AddCommGroup A] [Module ℝ A]
@@ -1019,13 +1023,10 @@ theorem rahman2_standing_witness :
               rahman2ModeCreate α β hα_inj hβ0
                 (@finiteFockCreate (Site n N) (instFintypeSite n N) inst) m) := by
   let α : Fin 2 → ℝ := fun i ↦ if i = 0 then (1 / 4 : ℝ) else 1 / 2
-  let β : Fin 2 → ℝ := fun _ ↦ (1 / 3 : ℝ)
-  have hα0 : ∀ i, 0 < α i := fun i ↦ by fin_cases i <;> norm_num [α]
-  have hα1 : ∀ i, α i < 1 := fun i ↦ by fin_cases i <;> norm_num [α]
-  have hα_mono : StrictMono α := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all [α]; norm_num
-  have hβ0 : ∀ i, 0 < β i := fun _ ↦ by norm_num [β]
-  have hβsum : ∑ i, β i < 1 := by simp [β]; norm_num
+  let β : Fin 2 → ℝ := fun i ↦ if i = 0 then (1 / 3 : ℝ) else 2 / 5
+  obtain ⟨hα0, hα1, hα_mono, hβ0, hβsum⟩ := rahman2_fin2_standing_params (α := α) (β := β)
+    (by norm_num [α]) (by norm_num [α]) (by norm_num [α])
+    (by norm_num [β]) (by norm_num [β]) (by norm_num [β])
   let instOrd : LinearOrder (Site 2 3) :=
     LinearOrder.lift' (Fintype.equivFin (Site 2 3)) (Fintype.equivFin (Site 2 3)).injective
   refine ⟨2, 3, α, β, hα_mono.injective, hβ0, by decide, by decide, hα0, hα1, hα_mono,

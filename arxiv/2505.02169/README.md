@@ -10,7 +10,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Note 1: Sign of Exponential Growth Factor for Left Jost Remainders (Theorem 3.3, Eq. (3.32))
 
-- **Source location**: `ZSdirinv.tex`, Section 3.3, Theorem 3.3 Part (1), Eq. (3.32) (and its proof).
+- **Source location**: `ZSdirinv.tex:661-689` (Section 3.3, Theorem 3.3 Part (1), Eq. (3.32) at `ZSdirinv.tex:667-671`, and its proof at `ZSdirinv.tex:691-705`).
 - **Published statement**: For `\operatorname{Im} \rho > 0`, the paper writes
   $$|\varphi_1(\rho, x) - \varphi_{1,N}(\rho, x)| \le \varepsilon_N(x) \frac{e^{-\operatorname{Im}\rho\, x}}{\sqrt{2 \operatorname{Im}\rho}}$$
   and states that analogous inequalities hold for `\varphi_2, \psi_1, \psi_2`.
@@ -33,7 +33,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 2. Note 2: Missing Nonvanishing Guard in Potential Recovery from `b₀(x)` (Theorem 3.4, Eq. (3.35))
 
-- **Source location**: `ZSdirinv.tex`, Section 3.3, Theorem 3.4, Eq. (3.35).
+- **Source location**: `ZSdirinv.tex:710-721` (Section 3.3, Theorem 3.4, Eq. (3.35)).
 - **Published statement**: Unconditionally asserts for all `x \in \mathbb{R}`:
   $$q(x) = \frac{(e^{x/2}(1 + \operatorname{Re} b_0(x) + \operatorname{Im} b_0(x)))'}{e^{x/2}(\operatorname{Im} b_0(x) - \operatorname{Re} b_0(x) - 1)} + \frac{1}{2} = \frac{\frac{1}{2}(1 + \operatorname{Re} b_0(x) + \operatorname{Im} b_0(x)) + \operatorname{Re} b_0'(x) + \operatorname{Im} b_0'(x)}{\operatorname{Im} b_0(x) - \operatorname{Re} b_0(x) - 1} + \frac{1}{2}.$$
 - **Note**: The common denominator `\operatorname{Im} b_0(x) - \operatorname{Re} b_0(x) - 1`
@@ -56,7 +56,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 3. Note 3: Missing Nonvanishing Guard in Potential Recovery from `a₀(x)` (Theorem 3.4, Eq. (3.36))
 
-- **Source location**: `ZSdirinv.tex`, Section 3.3, Theorem 3.4, Eq. (3.36).
+- **Source location**: `ZSdirinv.tex:710,723-734` (Section 3.3, Theorem 3.4, Eq. (3.36)).
 - **Published statement**: Unconditionally asserts for all `x \in \mathbb{R}`:
   $$q(x) = \frac{(e^{-x/2}(1 + \operatorname{Re} a_0(x) - \operatorname{Im} a_0(x)))'}{e^{-x/2}(1 + \operatorname{Re} a_0(x) + \operatorname{Im} a_0(x))} + \frac{1}{2} = \frac{-\frac{1}{2}(1 + \operatorname{Re} a_0(x) - \operatorname{Im} a_0(x)) + \operatorname{Re} a_0'(x) - \operatorname{Im} a_0'(x)}{1 + \operatorname{Re} a_0(x) + \operatorname{Im} a_0(x)} + \frac{1}{2}.$$
 - **Note**: Analogously to Note 2, `1 + \operatorname{Re} a_0(x) + \operatorname{Im} a_0(x)`
@@ -74,7 +74,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 4. Note 4: Sign Misprint in Cayley SPPS Representation of `a(ρ)` (Eq. (4.1))
 
-- **Source location**: `ZSdirinv.tex`, Section 4, Eq. (4.1).
+- **Source location**: `ZSdirinv.tex:774-785` (Section 4, Eq. (4.1)).
 - **Published statement**: Writes
   $$\mathbf{a}(\rho) = \left(1 + (z+1)\sum_{n=0}^\infty (-1)^n z^n \operatorname{Re} b_n(0)\right)\left(1 + (z+1)\sum_{n=0}^\infty (-1)^n z^n \operatorname{Re} a_n(0)\right) - (z+1)^2 \left(\sum_{n=0}^\infty (-1)^n z^n \operatorname{Im} b_n(0)\right)\left(\sum_{n=0}^\infty (-1)^n z^n \operatorname{Im} a_n(0)\right).$$
 - **Note**: The final product term carries `- (z+1)^2 (...)` instead of `+ (z+1)^2 (...)`.
@@ -92,7 +92,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 5. Note 5: Coefficient Misprint in Inverse Equation (5.2)
 
-- **Source location**: `ZSdirinv.tex`, Section 5, Eq. (5.2).
+- **Source location**: `ZSdirinv.tex:885-893` (Section 5, Eq. (5.2)).
 - **Published statement**: Writes the middle term of Eq. (5.2) as
   $$-\mathbf{a}(\rho) e^{-i\rho x}(\overline{z}+1)\sum_{n=0}^\infty (-1)^n \overline{z}^n \operatorname{Im} b_n(x).$$
 - **Note**: Equation (5.2) arises from `\varphi_1(\rho, x) = \mathbf{b}(\rho)\psi_1(\rho, x) + \mathbf{a}(\rho)\psi_2(-\rho, x)`
@@ -112,7 +112,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 6. Formalization Notes on Boundary Cases and Minor Source Typos
 
-- **Nonvanishing guard in Remark 4.2 (Eq. (4.3))**:
+- **Nonvanishing guard in Remark 4.2 (Eq. (4.3), `ZSdirinv.tex:833-852`)**:
   The ratio `c(\rho_m) = \varphi_1(\rho_m, 0)/\psi_1(\rho_m, 0)` requires `\psi_1(\rho_m, 0) \ne 0`
   (since `\varphi(\rho_m, 0)` and `\psi(\rho_m, 0)` are nonzero proportional vectors, at least one
   component is nonzero, though the first component can vanish).
@@ -121,9 +121,9 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
   shifted potential `q_{\mathrm{shift}}(t) = qEx2 2 (t - \log 2 / 2)` at eigenvalue `\rho = i/2`,
   where `\psi_1(i/2, 0) = 0`, the unguarded ratio gives `0`, and `normingConstant q_shift (I/2) = \sqrt{2} \ne 0`.
 - **Typographical slips in `ZSdirinv.tex`**:
-  - Section 2 writes `c_{ij}(\rho), i, j \in \{0, 1\}` when referencing the 1-indexed coefficients
-    `c_{11}, c_{12}, c_{21}, c_{22}` in the display immediately following it.
-  - Section 3.2, Eq. (3.23) writes `\frac{1}{2}\int_x^\infty q(t)\,dt` and `\frac{1}{2}\int_{-\infty}^x q(t)\,dt`
+  - Section 2 (`ZSdirinv.tex:260-270`) writes `c_{ij}(\rho), i, j \in \{0, 1\}` when referencing the 1-indexed coefficients
+    `c_{11}, c_{12}, c_{21}, c_{22}` in the display immediately following it, and states the expansion for `\rho \in \overline{\mathbb{C}^+}` while `\widetilde{\psi}(\rho, x)` requires `\rho \in \mathbb{R}` without compact support / analytic continuation (formalized on `\rho \in \mathbb{R}` in `ScatteringData.lean`).
+  - Section 3.2, Eq. (3.23) (`ZSdirinv.tex:530-534`) writes `\frac{1}{2}\int_x^\infty q(t)\,dt` and `\frac{1}{2}\int_{-\infty}^x q(t)\,dt`
     where the Schrödinger potential from Section 3.2 is `Q(t)`.
 
 ## Source & Attribution
@@ -146,7 +146,6 @@ This directory formalizes the mathematical framework, theorems, remarks, and ana
 
 ## Module Overview
 
-- `Papers/arxiv_2505_02169.lean`: Root export importing all 13 submodules.
 - `Papers/arxiv_2505_02169/Defs.lean`: Section 2 Zakharov–Shabat system `IsZSSolution`, Wronskian `zsWronskian`, spectral-reflection involution `zsTilde`, and piecewise-`C¹` decaying potential predicate `IsPiecewiseC1Real` with `L¹(ℝ)` and vanishing-at-infinity consequences from `L_{1,1}(ℝ)` moments of `q²` and `q'`.
 - `Papers/arxiv_2505_02169/JostSolutions.lean`: Volterra Neumann construction (`zsVolterraIter`, `zsJostPhi`, `zsJostPsi`), asymptotic normalizations, IVP uniqueness, conjugation symmetries, nonvanishing, and `q = 0` values.
 - `Papers/arxiv_2505_02169/ScatteringData.lean`: Jost Wronskian normalizations, `scatteringA`, `scatteringB`, unitarity `|a(r)|² + |b(r)|² = 1`, `reflectionCoeff`, `transmissionCoeff`, `IsZSEigenvalue`, `normingConstant`, `ScatteringData`, and `q = 0` scattering data.

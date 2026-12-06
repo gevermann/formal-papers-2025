@@ -250,7 +250,8 @@ def relArity (S : Signature.{u}) (P : S.Rel) : ℕ := (S.relArgSorts P).length
 theorem relArity_def (S : Signature.{u}) (P : S.Rel) :
     S.relArity P = (S.relArgSorts P).length := by rfl
 
-@[simp] theorem relArity_eqRel (S : Signature.{u}) : S.relArity S.eqRel = 2 := by simp [relArity]
+@[simp] theorem relArity_eqRel (S : Signature.{u}) : S.relArity S.eqRel = 2 := by
+  simp [relArity, S.relArgSorts_eqRel]
 
 /-- Every argument position of `eqRel` has sort $\mathtt{agt\_or\_obj}$. -/
 theorem getElem_relArgSorts_eqRel (S : Signature.{u})

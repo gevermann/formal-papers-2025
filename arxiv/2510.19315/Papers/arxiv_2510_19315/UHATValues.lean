@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Polynomial Bit-Length Bounds for UHAT Computations (Proposition 8)
+# Polynomial Bit-Length Bounds for UHAT Computations (Proposition 11)
 
-This module formalizes **Proposition 8 (`lem:UHAT-values`)** of `arXiv:2510.19315`:
+This module formalizes **Proposition 11 (`lem:UHAT-values`)** of `arXiv:2510.19315v1`:
 every rational value occurring in the computation of a well-formed `UHAT` `T`—across all embedding
 vectors, intermediate layer vectors, attention scores, and final acceptance dot products—has binary
 encoding length bounded by a fixed quadratic polynomial in `uhatSize T`. Moreover, all intermediate
@@ -37,7 +37,7 @@ common denominator `uhatCommonDen T` satisfies `uhatCommonDen T ≤ 2 ^ uhatSize
 
 * `mem_uhatValueGrid_of_evalUpTo`: every intermediate vector coordinate belongs to
   `uhatValueGrid T`.
-* `uhat_values_poly_bits` (**Proposition 8 `lem:UHAT-values`**): polynomial bit-length bound for
+* `uhat_values_poly_bits` (**Proposition 11 `lem:UHAT-values`**): polynomial bit-length bound for
   all intermediate values, attention scores, and acceptance dot products of any well-formed `UHAT`.
 -/
 
@@ -233,7 +233,7 @@ private theorem sum_encRat_flatten_le (xss : List (List ℚ)) :
 @[expose] def affineDen (f : AffineMap) : ℕ :=
   prodDen (affineRats f)
 
-theorem affineDen_pos (f : AffineMap) : 0 < affineDen f := prodDen_pos _
+theorem affineDen_pos (f : AffineMap) : 0 < affineDen f := prodDen_pos (affineRats f)
 
 private theorem sum_encRat_affineRats_le (f : AffineMap) :
     ((affineRats f).map fun q ↦ (encRat q).length).sum ≤ (encAffineMap f).length := by
@@ -273,15 +273,18 @@ private theorem length_encRat_le_encAffineMap {q : ℚ} {f : AffineMap} (hq : q 
 maps. -/
 theorem uhatCommonDen_eq_prod_den (T : UHAT) :
     uhatCommonDen T = ((T.emb.flatten ++ T.layers.flatMap layerOutRats).map Rat.den).prod := by
+  cases T
   have h : ∀ qs : List ℚ, prodDen qs = (qs.map Rat.den).prod := fun qs ↦ by
     induction qs with
     | nil => rfl
     | cons q qs ih => simp [prodDen_cons, ih]
   exact h _
 
-theorem uhatCommonDen_pos (T : UHAT) : 0 < uhatCommonDen T := prodDen_pos _
+theorem uhatCommonDen_pos (T : UHAT) : 0 < uhatCommonDen T :=
+  prodDen_pos (T.emb.flatten ++ T.layers.flatMap layerOutRats)
 
-theorem uhatLayerDen_pos (T : UHAT) (ℓ : ℕ) : 0 < uhatLayerDen T ℓ := prodDen_pos _
+theorem uhatLayerDen_pos (T : UHAT) (ℓ : ℕ) : 0 < uhatLayerDen T ℓ :=
+  prodDen_pos (T.emb.flatten ++ (T.layers.take ℓ).flatMap layerOutRats)
 
 theorem uhatLayerDen_dvd_commonDen (T : UHAT) (ℓ : ℕ) :
     uhatLayerDen T ℓ ∣ uhatCommonDen T := by
@@ -709,7 +712,7 @@ theorem evalUpTo_hasDen_and_abs (T : UHAT) (hT : T.WellFormed) (w : List (Fin T.
       refine ⟨hres.1, ?_⟩
       simpa only [hMagEq, Nat.cast_pow, Nat.cast_ofNat] using hres.2
 
-/-! ### Explicit Finite Rational Grid and Proposition 8 (`lem:UHAT-values`) -/
+/-! ### Explicit Finite Rational Grid and Proposition 11 (`lem:UHAT-values`) -/
 
 /-- Numerator magnitude bound `2 ^ (2 * |T|^2 + 3 * |T|)` over the common denominator
 `uhatCommonDen T`. -/
@@ -725,7 +728,7 @@ of a well-formed `UHAT` `T`. -/
 
 theorem length_uhatValueGrid (T : UHAT) :
     (uhatValueGrid T).length = 2 * uhatNumBound T + 1 := by
-  simp [uhatValueGrid]
+  cases T; simp [uhatValueGrid]
 
 /-- Upper bound on the size of `uhatValueGrid T` as a power of two in `uhatSize T`. -/
 theorem length_uhatValueGrid_le (T : UHAT) :
@@ -761,6 +764,7 @@ theorem mem_uhatValueGrid_iff (T : UHAT) (q : ℚ) :
 theorem uhatValueGrid_eq_map_divInt (T : UHAT) :
     uhatValueGrid T = (List.range (2 * uhatNumBound T + 1)).map fun k : ℕ ↦
       Rat.divInt ((k : ℤ) - (uhatNumBound T : ℤ)) (uhatCommonDen T : ℤ) := by
+  cases T
   unfold uhatValueGrid
   apply List.map_congr_left
   intro k _
@@ -768,9 +772,8 @@ theorem uhatValueGrid_eq_map_divInt (T : UHAT) :
 
 /-- Bit-size bound for the numerator bound `uhatNumBound T`. -/
 theorem uhatNumBound_lt_two_pow (T : UHAT) :
-    uhatNumBound T < 2 ^ (2 * (uhatSize T) ^ 2 + 3 * uhatSize T + 1) := by
-  unfold uhatNumBound
-  exact Nat.pow_lt_pow_right (by norm_num) (Nat.lt_succ_self _)
+    uhatNumBound T < 2 ^ (2 * (uhatSize T) ^ 2 + 3 * uhatSize T + 1) :=
+  Nat.pow_lt_pow_right (by norm_num) (Nat.lt_succ_self (2 * (uhatSize T) ^ 2 + 3 * uhatSize T))
 
 theorem zero_mem_uhatValueGrid (T : UHAT) : (0 : ℚ) ∈ uhatValueGrid T := by
   unfold uhatValueGrid
@@ -832,7 +835,7 @@ values occurring during any `UHAT` computation. -/
 @[expose] noncomputable def uhatValueBitPoly : Polynomial ℕ :=
   C 8 * X ^ 2 + C 30 * X + C 24
 
-/-- **Proposition 8 (`lem:UHAT-values`)**: every rational value occurring in the computation of a
+/-- **Proposition 11 (`lem:UHAT-values`)**: every rational value occurring in the computation of a
 well-formed UHAT `T`—across all layer vectors, attention scores, and final acceptance dot
 products—can be represented with polynomially many bits in `uhatSize T` (bounded by
 `uhatValueBitPoly.eval (uhatSize T)`), and all layer vector entries lie in the fixed-precision

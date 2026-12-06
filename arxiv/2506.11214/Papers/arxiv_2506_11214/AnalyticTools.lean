@@ -53,18 +53,17 @@ Research, DOI `10.1287/moor.2025.1081`) under standard Lean axioms.
 ## References
 
 Read against `main.tex` (`arXiv:2506.11214v2`):
-- Section 2 (`\label{def:pnorm}`, lines 199–201):
+- Section 2, Eq. (5) (lines 199–201):
   `norm_continuousMultilinearMap_eq_sSup_unit`, `isGreatest_continuousMultilinearMap_unit`.
-- Section 5.1, Lemma 2 (`\label{upbd:series-ka}`, lines 763–781):
+- Section 5.1, Lemma 2, Eq. (48) (lines 763–781):
   `intervalIntegrable_of_convexOn_Icc`, `sum_Icc_le_intervalIntegral_of_convexOn`,
   `sum_Icc_inv_rpow_one_le`, `sum_Icc_inv_le`, `sum_Icc_inv_rpow_ne_one_le`,
   `sum_range_inv_add_one_le_two_log`, `sum_range_inv_add_four_le_two_log`.
-- Section 5.1, Lemma 3 (`\label{lem:rate-complexity}`, lines 785–799):
+- Section 5.1, Lemma 3 (lines 785–799):
   `rpow_neg_mul_log_le`, `rpow_neg_mul_log_le_of_one_le`, `one_le_young_alpha_const`.
-- Section 5.1, Lemma 4 (`\label{lem:ppt-desc}`, lines 804–821):
+- Section 5.1, Lemma 4 (lines 804–821):
   `BasicAssumption.apply_sub_normalizedDir_le`.
-- Section 5.1, Lemma 5 (`\label{lem:grad-desc-near-high}`, lines 825–853; self-contained proof
-  in `v2`):
+- Section 5.1, Lemma 5 (lines 825–853; self-contained proof in `v2`):
   `HighOrderSmoothAssumption.norm_taylorGradResidual_le`.
 -/
 

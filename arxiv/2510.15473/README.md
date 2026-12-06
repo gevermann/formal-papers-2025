@@ -66,6 +66,12 @@ formalized counterexamples and amended theorems use standard Lean axioms only (`
      $\delta := \min(c/4, 1/4)$ handles arbitrary $c > 0$ uniformly while obtaining the stated
      exponent $1 - c$ (`mainResult_standard` in `Papers/arxiv_2510_15473/MainResults.lean`).
 
+5. **Roundwise independence in $(\tau_g, \tau_l)$-good matching sequences (`Definition 2` & `Theorem 2.1`, `Camera-Ready-arXiv-long.tex:703-710, 723-747, 1885, 2236-2263`, `arXiv:2510.15473v1`)**:
+   Equations `(2.1)`–`(2.2)` in Definition 2 (`Camera-Ready-arXiv-long.tex:703-710`) state only marginal mixing bounds on every window of length $\tau_g$ or $\tau_l$, which are formalized literally by `Papers.arxiv_2510_15473.IsMarginallyGoodMatchingSeq` (`Papers/arxiv_2510_15473/Model.lean:838-845`). However, the paper's proofs explicitly rely on independence across disjoint time intervals: Claim 2 (`Camera-Ready-arXiv-long.tex:1885`) equates $\mathbf{Pr}^{(e(k-1))}[\overline{\Gamma_\ell^{(e(k))}(u)} \mid \Gamma_g^{(e(k-1))}]$ with $\mathbf{Pr}^{(e(k-1))}[\overline{\Gamma_\ell^{(e(k))}(u)}]$ because the two events concern disjoint intervals, and the proof of Theorem 2.1 (`Camera-Ready-arXiv-long.tex:2236-2263`) restarts Lemmas 16–18 at $t_0, t_1, t_2$ conditional on past events $\mathcal{G}_0, \mathcal{G}_1, \mathcal{G}_2$. Accordingly, `Papers.arxiv_2510_15473.IsGoodMatchingSeq` (`Papers/arxiv_2510_15473/Model.lean:864-870`, used in `MainResults.lean`, `LinearTokens.lean`, `PhaseBounds.lean`, and `ConstantDiscrepancy.lean`) adds mutual roundwise independence (`iIndepFun M P`), matching validity, and measurability on top of `IsMarginallyGoodMatchingSeq`. All three concrete models in Section 2.3—deterministic balancing circuits (`IsBalancingCircuitModel`), mutually independent random matchings (`IsRandomMatchingModel`), and asynchronous single-edge matchings (`IsAsyncModel`)—satisfy `IsGoodMatchingSeq`, while Lemma 19 (`tauGlobalSmoothing_prob_ge_marginal` in `MainResults.lean`) is proved from `IsMarginallyGoodMatchingSeq` alone without `iIndepFun M P`.
+
+6. **Explicit $1 \le K$ and large-$n$ thresholds (`Theorem 2.1` & `Corollaries 2–3`, `Camera-Ready-arXiv-long.tex:723-740, 2277-2347`, `arXiv:2510.15473v1`)**:
+   Theorem 2.1 and Corollaries 2–3 state asymptotic $O(\cdot)$ round bounds for large $n$ and initial discrepancy $K$. In the formalization, `mainResult_standard` and `mainResult_hs` (`Papers/arxiv_2510_15473/MainResults.lean:972-1061`), together with `corBC_*`, `corRM_*`, and `corAsync_*` (`ConcreteModels.lean`, `RandomAsyncModels.lean`), make explicit the condition $1 \le K$ (ensuring $\log(Kn)/\log n \ge 1$ so the round-count upper bound is positive and dominates $\tau_g$, whereas $\log(Kn) < 0$ when $K < 1/n$) and explicit large-$n$ thresholds ($10^{14} \le \log n$, $\min(c/4, 1/4)\log\log n \ge 20$, and $32\log\log n \le (\log n)^{\min(c/4, 1/4)}$); the existential theorems `exists_mainResult_standard`, `exists_mainResult_hs`, `exists_corBC_*`, `exists_corRM_*`, and `exists_corAsync_*` discharge these thresholds asymptotically for all $n \ge n_0(c)$.
+
 ## Source & Attribution
 
 - **Title**: *(Almost) Perfect Discrete Iterative Load Balancing*
@@ -87,7 +93,8 @@ formalized counterexamples and amended theorems use standard Lean axioms only (`
   omits the lower guard $\kappa \le \delta$; we formalize a concrete `Fin 3` counterexample and
   disproof of the unguarded statement in `Papers/arxiv_2510_15473/Errata.lean` and prove the
   amended inequality requiring $\kappa \le \delta$ in `Papers/arxiv_2510_15473/Concentration.lean`.
-  See `## Formalization Notes` for all verified source discrepancies.
+  See `## Formalization Notes` for all verified source discrepancies, including roundwise
+  independence in `IsGoodMatchingSeq` and the explicit $1 \le K$ and large-$n$ thresholds.
 - **Conditioning Convention for $\mathcal{L}^{(e(k))}(u)$**: In the definition of the good event $\mathcal{L}^{(e(k))}(u)$
   (`Camera-Ready-arXiv-long.tex:1537-1551`), $\mathcal{L}^{(e(k))}(u)$ conditions on the
   round-$e(k-1)$ configuration and $\Gamma_\ell^{(e(k))}(u)$ for every token located at $u$ at
@@ -106,14 +113,14 @@ formalized counterexamples and amended theorems use standard Lean axioms only (`
 
 ## Module Structure
 
-All declarations live inside `namespace Papers.arxiv_2510_15473` and are re-exported by
-`Papers/arxiv_2510_15473.lean`:
+All declarations live inside `namespace Papers.arxiv_2510_15473` across the 21 leaf modules in
+`Papers/arxiv_2510_15473/`:
 
 1. `Model.lean` — Load vectors, `discr`/`natDiscr`, `avgLoad`, matching `balancingMatrix`,
-   `matrixProd`, `standardRun`, `hsRun`, `(K, ε)`-smoothing (`IsSmoothingSeq`), `(τ_g, τ_l)`-good
-   matching sequences (`IsGoodMatchingSeq`), spectral parameters (`symSpectralParam`,
-   `matrixSpectralParam`), `diffusionMatrix`, and the balancing circuit / random matching /
-   asynchronous models.
+   `matrixProd`, `standardRun`, `hsRun`, `(K, ε)`-smoothing (`IsSmoothingSeq`), marginal and
+   roundwise-independent `(τ_g, τ_l)`-good matching sequences (`IsMarginallyGoodMatchingSeq`,
+   `IsGoodMatchingSeq`), spectral parameters (`symSpectralParam`, `matrixSpectralParam`),
+   `diffusionMatrix`, and the balancing circuit / random matching / asynchronous models.
 2. `ProcessProperties.lean` — Appendix A tools (Theorem 9.1,
    Lemma 21, subadditivity, flip symmetry, upper/lower discrepancy relation,
    second-norm expansion and intermediate bounds, monotonicity, and the $\tau_g$-to-smoothing relation).
@@ -137,7 +144,7 @@ All declarations live inside `namespace Papers.arxiv_2510_15473` and are re-expo
 11. `ExcessTokens.lean` — Section 4.4 (Lemma 9: reducing excess tokens above the
     average load to at most $16n$).
 12. `CollisionEvents.lean` — Section 5.1 Part 1: epoch milestones `e(k)`, mixing events
-    `Γ_g`, `Γ_ℓ` (Definition 2.2, Lemma 10), and token collision
+    `Γ_g`, `Γ_ℓ` (Definition 2, Lemma 10), and token collision
     expectation bounds (Lemma 11).
 13. `GoodEvents.lean` — Section 5.1 Part 2 (good event definitions `goodEventL`, `goodEventEAt`,
     `goodEventE`, `avgCollisionWeight`, and filtration measurability).
@@ -149,8 +156,8 @@ All declarations live inside `namespace Papers.arxiv_2510_15473` and are re-expo
     Lemma 15, Proposition 2).
 17. `ConstantDiscrepancy.lean` — Section 6 (Lemma 16, Lemma 17,
     Lemma 18: reducing discrepancy from $O(n)$ tokens to $38 \to 4 \to 3$).
-18. `MainResults.lean` — Section 7 (Lemma 19 and
-    Theorem 2.1 for both `standardRun` and `hsRun`).
+18. `MainResults.lean` — Section 7 (Lemma 19, including `tauGlobalSmoothing_prob_ge_marginal`,
+    and Theorem 2.1 for both `standardRun` and `hsRun`).
 19. `ConcreteModels.lean` — Spectral gap bounds on connected graphs and Balancing Circuit
     corollaries (Corollary 2, Eq. (2.3)).
 20. `RandomAsyncModels.lean` — Random matching (Corollary 3, Eq. (2.4))
@@ -163,6 +170,6 @@ All declarations live inside `namespace Papers.arxiv_2510_15473` and are re-expo
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2510_15473
-lake exe axioms --module Papers.arxiv_2510_15473
+lake exe module-system Papers.arxiv_2510_15473.MainResults Papers.arxiv_2510_15473.Witnesses Papers.arxiv_2510_15473.Errata
+lake exe axioms --module Papers.arxiv_2510_15473.MainResults
 ```

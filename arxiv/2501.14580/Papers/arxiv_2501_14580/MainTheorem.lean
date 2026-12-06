@@ -9,7 +9,8 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warra
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md. -/
 
-public import Papers.arxiv_2501_14580.Preliminaries
+public import Papers.arxiv_2501_14580.Defs
+import Papers.arxiv_2501_14580.Preliminaries
 
 /-!
 # Optimality of Two-Term Greedy Underapproximations
@@ -72,8 +73,8 @@ We establish:
 ## Source correspondence
 
 In `main.tex`:
-- Section 1, Theorem 1.1 (`\label{m1}`, lines 240–245) and Section 3 (`Proof of Theorem \ref{m1}`,
-  lines 375–405): `strictSuboptimalSet`, `isGreatest_strictGreedyTwoTerm_iff`,
+- Section 1, Theorem 1.1 (lines 240–245) and Section 3 (Proof of Theorem 1.1, lines 375–405):
+  `strictSuboptimalSet`, `isGreatest_strictGreedyTwoTerm_iff`,
   `isGreatest_strictGreedyTwoTerm_iff_notMem_strictSuboptimalSet`.
 - Section 1 (lines 231–237, compiled `n ≥ g_1(θ)` and `1 ≤ m ≤ n` definitions):
   `universalCounterexample_mem_Ioc`, `universalCounterexample_notMem_strictSuboptimalSet`,

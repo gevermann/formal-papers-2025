@@ -69,14 +69,12 @@ third-order linear recurrences over `ℤ` combined with sharp exponential growth
 
 ## Source correspondence
 
-* Section 4 (`\label{SectionExamples}`):
-  * §4.1: `\label{ExFibonacci}` (`fib_eq_modMod`), `\label{PropFormulaLucas}` (`lucas_eq_modMod`),
-    `\label{PropFormulaPellNumbers}` (`pell_eq_modMod`), `\label{PropFormulaPellLucasNumbers}`
-    (`pellLucas_eq_modMod`).
-  * §4.2: `\label{PropFormulaNaturals}` (`natCast_eq_modMod`), `\label{PropFormulaAllTwos}`
-    (`allTwos_eq_modMod`), `\label{PropFormulaMersenne}` (`mersenne_eq_modMod`),
-    `\label{PropFormula2tonplusone}` (`two_pow_add_one_eq_modMod`), `\label{PropA001081}` and
-    `\label{EqPells}` (`isSolution_orderTwo_pell_x`, `isSolution_orderTwo_pell_y`,
+* Section 4 (`main.tex:261–385`):
+  * §4.1: Example 4.1 (`fib_eq_modMod`), Example 4.2 (`lucas_eq_modMod`),
+    Example 4.3 (`pell_eq_modMod`), Example 4.4 (`pellLucas_eq_modMod`).
+  * §4.2: Example 4.5 (`natCast_eq_modMod`), Example 4.6 (`allTwos_eq_modMod`),
+    Example 4.7 (`mersenne_eq_modMod`), Example 4.8 (`two_pow_add_one_eq_modMod`),
+    Example 4.9 and Eq. (1) (`isSolution_orderTwo_pell_x`, `isSolution_orderTwo_pell_y`,
     `pell_x_eq_divMod`, `pell_y_eq_divMod`, `pellSevenFund`, `isFundamental_pellSevenFund`,
     `pellSeven_x_eq_modMod`, `pellSeven_y_eq_modMod`).
   * §4.3: OEIS `A088137` (`gaussianFib_eq_modMod`), OEIS `A002249` (`lucasOneTwo_eq_modMod`).

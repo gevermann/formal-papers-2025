@@ -45,7 +45,7 @@ The notes below record statement clarifications and formalization notes for Rona
   active component $\{wx + b \ge \delta\}$ to a point in the inactive component
   $\{wx + b \le -\delta\}$ crosses the activation boundary $\{wx + b = 0\}$, where the gradient of
   $\mathcal{L}$ jumps discontinuously.
-- **Verified Lean counterexamples (`Papers/arxiv-2512.22055/NonsmoothContraction.lean`)**:
+- **Verified Lean counterexamples (`Papers/arxiv_2512_22055/NonsmoothContraction.lean`)**:
   1. `Papers.arxiv_2512_22055.exists_reluUpdate_nonconvex_counterexample_prop2`:
      For the paper's one-neuron ReLU squared loss $\mathcal{L}(\theta) = \frac{1}{2}(\sigma(wx+b)-y)^2$
      on $\mathbb{R}^2$ with datum $x = 1 \neq 0$, $y = -4 \neq 0$, step size $\eta = 1/2 > 0$, and
@@ -64,7 +64,7 @@ The notes below record statement clarifications and formalization notes for Rona
      trajectories starting at $\theta_0 = 3 \in \mathcal{D}$ and $\theta_0' = -3 \in \mathcal{D}$
      remain in $\mathcal{D}$ for all $t \ge 0$ (as fixed points), yet
      $\|\theta_t - \theta_t'\| = 6 > (1/2)^t \|\theta_0 - \theta_0'\|$ for every $t \ge 1$.
-- **Amended statements (`Papers/arxiv-2512.22055/NonsmoothContraction.lean`)**:
+- **Amended statements (`Papers/arxiv_2512_22055/NonsmoothContraction.lean`)**:
   - `Papers.arxiv_2512_22055.norm_sub_le_of_segment_subset`: proves
     $\|T(\theta) - T(\theta')\| \le \rho \|\theta - \theta'\|$ under Assumption 1 whenever
     $\mathrm{segment}\,\mathbb{R}\,\theta\,\theta' \subseteq \mathcal{D}$.
@@ -105,7 +105,7 @@ The notes below record statement clarifications and formalization notes for Rona
   $$\|\nabla^2 \mathcal{L}_\beta(\theta)\| \ge \Big(\big|(\sigma_\beta(s(\theta)) - y)\sigma_\beta''(s(\theta))\big| - 1\Big)\|(x, 1)\|^2,$$
   which diverges to $+\infty$ as $|\sigma_\beta''(u_\beta)| \to \infty$ and establishes the
   conclusion $L_\beta \to \infty$ of Proposition 1 without any extra hypotheses.
-- **Verified Lean counterexample (`Papers/arxiv-2512.22055/SoftplusSurrogate.lean`)**:
+- **Verified Lean counterexample (`Papers/arxiv_2512_22055/SoftplusSurrogate.lean`)**:
   - `Papers.arxiv_2512_22055.exists_softplus_counterexample_eq_hess_lower`:
     For the softplus family $\sigma_\beta(u) = \beta^{-1} \log(1 + e^{\beta u})$ (`softplus`, which
     satisfies all standing hypotheses of Proposition 1: $C^2$, pointwise convergence to `relu`,
@@ -115,7 +115,7 @@ The notes below record statement clarifications and formalization notes for Rona
     $\sigma_1'(0) = 1/2$, and $\sigma_1''(0) = 1/4$, so
     $(\sigma_1'(0))^2 + (\sigma_1(0) - y)\sigma_1''(0) = 1/4 - 1/4 = 0$. Consequently,
     $$\|\nabla^2 \mathcal{L}_1(0)\| = 0 < \frac{1}{2} = \big|(\sigma_1(0) - y)\sigma_1''(0)\big| \, \|(1, 1)\|^2.$$
-- **Amended statements (`Papers/arxiv-2512.22055/SurrogateDivergence.lean`)**:
+- **Amended statements (`Papers/arxiv_2512_22055/SurrogateDivergence.lean`)**:
   - `Papers.arxiv_2512_22055.norm_fderiv_gradient_surrogateLoss`: proves the exact operator-norm
     identity $\|\nabla^2 \mathcal{L}_\beta(\theta)\| = |(\sigma_\beta'(s))^2 + (\sigma_\beta(s) - y)\sigma_\beta''(s)| \, \|(x, 1)\|^2$.
   - `Papers.arxiv_2512_22055.hessian_norm_lower_bound_of_nonneg`: proves the literal bound (3.4)
@@ -148,8 +148,12 @@ are formalized and verified in Lean 4 under standard Lean axioms (`propext`, `Cl
 
 - **Canonical carriers**:
   - Euclidean parameter spaces $\mathbb{R}^2$ and $\mathbb{R}^{m \times 2}$ are modeled by
-    `EuclideanSpace ℝ (Fin 2)` and `EuclideanSpace ℝ (Fin m × Fin 2)`, and general update maps
-    by finite-dimensional real normed spaces.
+    `EuclideanSpace ℝ (Fin 2)` and `EuclideanSpace ℝ (Fin m × Fin 2)`, arbitrary-depth multi-layer
+    ReLU network architectures and parameter/weight spaces use `TauCeti.Neuromanifold.MLPSpec`
+    (`PaperLib.Analysis.Approximation.LipschitzNetwork`) with Euclidean parameter spaces
+    `EuclideanSpace ℝ (reluMLPSpec D d).ParameterIndex` and
+    `EuclideanSpace ℝ (reluMLPSpec D d).WeightIndex`, and general update maps use
+    finite-dimensional real normed spaces.
   - Scalar ReLU $\sigma(u) = \max(0, u)$ is wired to `Real.relu`
     (`PaperLib.Analysis.Approximation.BarronRidge`), scaled softplus
     $\sigma_\beta(u) = \beta^{-1}\log(1 + e^{\beta u})$ is wired to `Real.scaledSoftplus`
@@ -163,12 +167,20 @@ are formalized and verified in Lean 4 under standard Lean axioms (`propext`, `Cl
     `VariationalAnalysis.clarkeJacobian`, `VariationalAnalysis.clarkeJacobianNormSup`, and
     `VariationalAnalysis.HasUniformClarkeJacobianBound`
     (`PaperLib.Optimization.VariationalAnalysis.ClarkeMeanValue`).
-- **Multi-neuron remark scope (Remark 1)**: Remark 1 is formalized for width-$m$
-  two-layer scalar-output ReLU networks both along any hidden neuron's parameter slice
-  (`not_isGloballyGradLipschitzWith_multiNeuronReluLoss`) and on the full joint $2m$-dimensional
-  parameter space `EuclideanSpace ℝ (Fin m × Fin 2)`
-  (`multiNeuronReluLossFull`, `not_isGloballyGradLipschitzWith_multiNeuronReluLossFull`);
-  arbitrary-depth multi-layer networks are discussed qualitatively in the remark.
+- **Multi-neuron and arbitrary-depth Remark 1 formalization**: Remark 1 (`relu_arxiv.tex` lines
+  258–269) is formalized at three levels:
+  1. Width-$m$ two-layer scalar-output ReLU networks along both any hidden neuron's parameter slice
+     (`not_isGloballyGradLipschitzWith_multiNeuronReluLoss`) and the full joint $2m$-dimensional
+     parameter space `EuclideanSpace ℝ (Fin m × Fin 2)`
+     (`multiNeuronReluLossFull`, `not_isGloballyGradLipschitzWith_multiNeuronReluLossFull` in
+     `Papers/arxiv_2512_22055/SmoothnessObstruction.lean`).
+  2. Arbitrary-depth (`D + 2 ≥ 2`, i.e., `D + 1 ≥ 1` hidden ReLU layers) and arbitrary positive
+     width (`d : Fin (D + 3) → ℕ`) **affine** multi-layer ReLU networks (weights and biases) in
+     `Papers/arxiv_2512_22055/DeepNetworkObstruction.lean` (`deepReluModel`, `deepReluLoss`).
+  3. Arbitrary-depth and arbitrary positive width **bias-free (homogeneous)** multi-layer ReLU
+     networks $W_{D+2}\sigma(\dots \sigma(W_1 x))$ in
+     `Papers/arxiv_2512_22055/DeepNetworkWeightsObstruction.lean` (`deepReluWeightsModel`,
+     `deepReluWeightsLoss`, requiring the necessary nonzero-input condition $x \neq 0$).
 - **Statement clarifications (`## Formalization Notes`)**:
   1. In Section 3.4, Proposition 2 requires that the line segment $[\theta, \theta']$ between
      compared parameters lie within the region $\mathcal{D}$ on which Assumption 1 holds (e.g.,
@@ -176,7 +188,7 @@ are formalized and verified in Lean 4 under standard Lean axioms (`propext`, `Cl
      activation boundary). Both the segmentwise/convex theorems, a strict-contraction
      ($\rho = 1/2 < 1$) ReLU non-vacuity witness (`exists_relu_strict_contraction_witness_prop2`),
      and ReLU gradient-update counterexamples on disconnected regions (for both $\rho = 1$ and
-     $\rho = 1/2 < 1$) are formalized in `Papers/arxiv-2512.22055/NonsmoothContraction.lean`.
+     $\rho = 1/2 < 1$) are formalized in `Papers/arxiv_2512_22055/NonsmoothContraction.lean`.
   2. In Section 3.3, the intermediate Hessian lower bound (3.4) omits the
      $(\sigma_\beta'(s))^2$ summand inside
      $|(\sigma_\beta'(s))^2 + (\sigma_\beta(s)-y)\sigma_\beta''(s)|$, which can cancel when
@@ -193,12 +205,13 @@ are formalized and verified in Lean 4 under standard Lean axioms (`propext`, `Cl
 
 | Paper Section | Lean Module | Contents |
 |:--- |:--- |:--- |
-| Umbrella | `Papers/arxiv-2512.22055.lean` | Top-level re-export and correspondence overview |
-| Sections 2, 3.1 | `Papers/arxiv-2512.22055/Defs.lean` | ReLU setup (`relu` = `Real.relu`, `vecRelu`, `twoLayerReluModel`, `gradientUpdateMap`, `gradientTrajectory`), one-neuron model (3.1), squared loss (3.2), activation regions, and global $L$-smoothness (3.3) |
-| Section 3.2 | `Papers/arxiv-2512.22055/SmoothnessObstruction.lean` | Exact half-space gradients, boundary perturbation probes $\theta^\pm(\varepsilon)$, Figure 1, Theorem 1 including non-differentiability and failure of uniform Hessian proxies, local smoothness on fixed regions, and slice + full joint-parameter multi-neuron obstructions (Remark 1) |
-| Section 3.3 (theory) | `Papers/arxiv-2512.22055/SurrogateDivergence.lean` | Smooth $C^2$ surrogate models and losses, rank-one Hessian operator via `InnerProductSpace.rankOne`, repaired operator-norm bounds (3.4), second-difference curvature concentration near $0$, and Proposition 1 |
-| Section 3.3 (softplus) | `Papers/arxiv-2512.22055/SoftplusSurrogate.lean` | Softplus surrogate family (`softplus` = `Real.scaledSoftplus`), explicit global $L_\beta$-smoothness (`isGloballyGradLipschitzWith_surrogateLoss_softplus`), Proposition 1 joint non-vacuity witness (`exists_softplus_witness_prop1`), divergence (`tendsto_softplus_lipschitz_atTop`), and Equation (3.4) counterexample (`exists_softplus_counterexample_eq_hess_lower`) |
-| Section 3.4 | `Papers/arxiv-2512.22055/NonsmoothContraction.lean` | Assumption 1 (Equation (3.5)) and Proposition 2 (Equation (3.6)) recalled from `PaperLib.Optimization.VariationalAnalysis.ClarkeMeanValue`, gradient-trajectory bounds, convex ReLU margin-region verification, strict-contraction ($\rho = 1/2 < 1$) ReLU non-vacuity witness, and ReLU non-convex counterexamples |
+| Sections 2, 3.1 | `Papers/arxiv_2512_22055/Defs.lean` | ReLU setup (`relu` = `Real.relu`, `vecRelu`, `twoLayerReluModel`, `gradientUpdateMap`, `gradientTrajectory`), one-neuron model (3.1), squared loss (3.2), activation regions, and global $L$-smoothness (3.3) |
+| Section 3.2 | `Papers/arxiv_2512_22055/SmoothnessObstruction.lean` | Exact half-space gradients, boundary perturbation probes $\theta^\pm(\varepsilon)$, Figure 1, Theorem 1 including non-differentiability and failure of uniform Hessian proxies, local smoothness on fixed regions, and slice + full joint-parameter two-layer multi-neuron obstructions (Remark 1) |
+| Section 3.2 (Remark 1, affine MLP) | `Papers/arxiv_2512_22055/DeepNetworkObstruction.lean` | Arbitrary-depth (`D + 2 ≥ 2`) and arbitrary positive-width affine multi-layer ReLU MLP realization (`deepReluModel`, `deepReluLoss`) via `TauCeti.Neuromanifold.MLPSpec`, boundary non-differentiability, $O(\varepsilon)$ probes with $O(1)$ gradient jumps, failure of global $L$-smoothness, and failure of uniformly bounded-Hessian proxies |
+| Section 3.2 (Remark 1, bias-free MLP) | `Papers/arxiv_2512_22055/DeepNetworkWeightsObstruction.lean` | Arbitrary-depth and arbitrary positive-width bias-free (homogeneous) multi-layer ReLU MLP realization (`deepReluWeightsModel`, `deepReluWeightsLoss`) via `MLPSpec.realizeWeights`, boundary non-differentiability, $O(\varepsilon)$ probes with $O(1)$ gradient jumps, failure of global $L$-smoothness, and failure of uniformly bounded-Hessian proxies |
+| Section 3.3 (theory) | `Papers/arxiv_2512_22055/SurrogateDivergence.lean` | Smooth $C^2$ surrogate models and losses, rank-one Hessian operator via `InnerProductSpace.rankOne`, repaired operator-norm bounds (3.4), second-difference curvature concentration near $0$, and Proposition 1 |
+| Section 3.3 (softplus) | `Papers/arxiv_2512_22055/SoftplusSurrogate.lean` | Softplus surrogate family (`softplus` = `Real.scaledSoftplus`), explicit global $L_\beta$-smoothness (`isGloballyGradLipschitzWith_surrogateLoss_softplus`), Proposition 1 joint non-vacuity witness (`exists_softplus_witness_prop1`), divergence (`tendsto_softplus_lipschitz_atTop`), and Equation (3.4) counterexample (`exists_softplus_counterexample_eq_hess_lower`) |
+| Section 3.4 | `Papers/arxiv_2512_22055/NonsmoothContraction.lean` | Assumption 1 (Equation (3.5)) and Proposition 2 (Equation (3.6)) recalled from `PaperLib.Optimization.VariationalAnalysis.ClarkeMeanValue`, gradient-trajectory bounds, convex ReLU margin-region verification, strict-contraction ($\rho = 1/2 < 1$) ReLU non-vacuity witness, and ReLU non-convex counterexamples |
 
 ---
 
@@ -227,7 +240,7 @@ are formalized and verified in Lean 4 under standard Lean axioms (`propext`, `Cl
   `not_exists_isGloballyGradLipschitzWith_reluLoss`, `not_exists_lipschitzWith_gradient_reluLoss`,
   `not_differentiableAt_reluLoss_of_mem_activationBoundary`, `not_contDiff_two_reluLoss`,
   `not_exists_uniform_hessian_bound_reluLoss`).
-- **Local smoothness and width-$m$ two-layer extension (Remark 1)**:
+- **Local smoothness, width-$m$ two-layer, and arbitrary-depth multi-layer extensions (Remark 1)**:
   On each fixed activation region $\{s > 0\}$ and $\{s < 0\}$, $\nabla \mathcal{L}$ is globally
   Lipschitz with constants $\|(x, 1)\|^2 = x^2 + 1$ and $0$ respectively
   (`lipschitzOnWith_gradient_reluLoss_activeRegion`,
@@ -236,6 +249,25 @@ are formalized and verified in Lean 4 under standard Lean axioms (`propext`, `Cl
   activation boundary rules out global $L$-smoothness both along its parameter slice
   (`not_isGloballyGradLipschitzWith_multiNeuronReluLoss`) and on the full joint parameter space
   $\mathbb{R}^{m \times 2}$ (`not_isGloballyGradLipschitzWith_multiNeuronReluLossFull`).
+  More generally, for any hidden-layer count $D + 1 \ge 1$ (total depth $D + 2 \ge 2$) and any
+  positive widths `d : Fin (D + 3) → ℕ`:
+  - **Affine multi-layer ReLU networks** (`deepReluModel`, `deepReluLoss`): for any input `x` and
+    nonzero target `y ≠ 0`, `deepReluLoss d x y` fails to be differentiable at an explicit
+    activation-boundary point (`not_differentiableAt_deepReluLoss_boundary`), exhibits explicit
+    $O(\varepsilon)$-separated smooth probes with an $O(1)$ gradient jump and diverging difference
+    quotient (`exists_deepReluLoss_boundary_probes`), has no finite global gradient Lipschitz
+    constant (`not_isGloballyGradLipschitzWith_deepReluLoss`,
+    `not_exists_isGloballyGradLipschitzWith_deepReluLoss`), and admits no everywhere-differentiable
+    bounded-Hessian proxy (`not_exists_uniform_hessian_bound_deepReluLoss`).
+  - **Bias-free (homogeneous) multi-layer ReLU networks** (`deepReluWeightsModel`,
+    `deepReluWeightsLoss`): for any nonzero input `x ≠ 0` and nonzero target `y ≠ 0`, the same
+    boundary non-differentiability, $O(\varepsilon)$ probe gradient jump, absence of global
+    $L$-smoothness, and absence of a bounded-Hessian proxy hold on the weight-only parameter space
+    (`not_differentiableAt_deepReluWeightsLoss_boundary`,
+    `exists_deepReluWeightsLoss_boundary_probes`,
+    `not_isGloballyGradLipschitzWith_deepReluWeightsLoss`,
+    `not_exists_isGloballyGradLipschitzWith_deepReluWeightsLoss`,
+    `not_exists_uniform_hessian_bound_deepReluWeightsLoss`).
 
 ### 2. Divergence of Smooth Surrogate Lipschitz Constants (Section 3.3)
 

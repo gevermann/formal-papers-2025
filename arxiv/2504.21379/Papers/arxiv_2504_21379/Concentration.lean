@@ -33,7 +33,7 @@ left and right segments around a change-point for `arXiv:2504.21379`.
   `L_aggVec_sub_popAggVec_le_cusumErrorSup`,
   `abs_L_aggVec_sub_L_popAggVec_le_cusumErrorSup`,
   `blockSum_sub_cdf_le_sqrt_mul_blockErrorSup`
-* `Papers.arxiv_2504_21379.eventA_T`, `eventA_T_star`, `GoodEmpiricalEvent`
+* `Papers.arxiv_2504_21379.eventAT`, `eventATStar`, `GoodEmpiricalEvent`
 * `Papers.arxiv_2504_21379.lemma_distance_P_B_star`, `lemma_distance_P_B`
 * `Papers.arxiv_2504_21379.measureReal_cusumAtPoint_sub_pop_ge_le`, `lemma_orderB_P`
 * `Papers.arxiv_2504_21379.leftPeelBad`, `rightPeelBad`,
@@ -41,12 +41,12 @@ left and right segments around a change-point for `arXiv:2504.21379`.
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2504.21379`):
-  * Lemma 1 (`\label{lemma_distance_P_B}`, `\eqref{A_T}`):
-    `eventA_T`, `eventA_T_star`, `lemma_distance_P_B_star`, `lemma_distance_P_B`.
-  * Lemma 2 (`\label{lemma_orderB_P}`, `\eqref{probability_order_CUSUM}`):
+* `main_arxiv.tex` (`arXiv:2504.21379v1`):
+  * Supplement §S3, Lemma 1 (`main_arxiv.tex:1423–1432`, Eq. (S12)):
+    `eventAT`, `eventATStar`, `lemma_distance_P_B_star`, `lemma_distance_P_B`.
+  * Supplement §S3, Lemma 2 (`main_arxiv.tex:1569–1576`, Eq. (S33)):
     `measureReal_cusumAtPoint_sub_pop_ge_le`, `lemma_orderB_P`.
-  * Appendix B (`\eqref{expectation_result}`):
+  * Supplement §S3 (`main_arxiv.tex:1880`, Eq. (S53)):
     `leftPeelBad`, `rightPeelBad`, `measureReal_leftPeelBad_le`, `measureReal_rightPeelBad_le`.
 
 ## Formalization Notes
@@ -54,7 +54,7 @@ left and right segments around a change-point for `arXiv:2504.21379`.
 None in this module; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -374,16 +374,18 @@ end CusumAndBlockSup
 
 section LemmaDistancePB
 
-/-- Uniform CUSUM norm closeness event `A_T` on `[s, e)` (`\eqref{A_T}`). -/
-def eventA_T {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ → Ω → ℝ)
+/-- Uniform CUSUM norm closeness event `A_T` on `[s, e)`
+(Supplement §S3 Eq. (S12), `main_arxiv.tex:1426`). -/
+@[expose] def eventAT {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ → Ω → ℝ)
     (T s e : ℕ) (L : MeanDominantNorm (Fin T)) : Set Ω :=
   {ω | ∀ b, s ≤ b → b < e →
     |L (aggVec (fun t ↦ X t ω) T s b e) -
         L (popAggVec (fun t ↦ X t ω) (fun t ↦ P.map (X t)) T s b e)| ≤
       4 * √(Real.log T)}
 
-/-- Strengthened coordinatewise magnitude difference event `A_T^*` on `[s, e)` (`\eqref{A_T}`). -/
-def eventA_T_star {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ → Ω → ℝ)
+/-- Strengthened coordinatewise magnitude difference event `A_T^*` on `[s, e)`
+(Supplement §S3 Eq. (S12), `main_arxiv.tex:1426`). -/
+@[expose] def eventATStar {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ → Ω → ℝ)
     (T s e : ℕ) (L : MeanDominantNorm (Fin T)) : Set Ω :=
   {ω | ∀ b, s ≤ b → b < e →
     L (fun i ↦ |aggVec (fun t ↦ X t ω) T s b e i| -
@@ -393,7 +395,7 @@ def eventA_T_star {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ �
 /-- Inclusion `A_T^* ⊆ A_T` via the reverse triangle inequality and `L.map_abs`. -/
 theorem eventA_T_star_subset_eventA_T {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (X : ℕ → Ω → ℝ) (T s e : ℕ) (L : MeanDominantNorm (Fin T)) :
-    eventA_T_star P X T s e L ⊆ eventA_T P X T s e L := by
+    eventATStar P X T s e L ⊆ eventAT P X T s e L := by
   intro ω hω b hsb hbe
   have hle : |L (aggVec (fun t ↦ X t ω) T s b e) -
       L (popAggVec (fun t ↦ X t ω) (fun t ↦ P.map (X t)) T s b e)| ≤
@@ -406,7 +408,7 @@ theorem eventA_T_star_subset_eventA_T {Ω : Type*} [MeasurableSpace Ω] (P : Mea
 
 /-- Uniform high-probability empirical control across all CUSUM intervals `[s, b, e]` and all
 blocks `[s, e]` within `1..T`. -/
-def GoodEmpiricalEvent {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ → Ω → ℝ)
+@[expose] def GoodEmpiricalEvent {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ → Ω → ℝ)
     (T : ℕ) (ω : Ω) : Prop :=
   (∀ s b e, 1 ≤ s → s ≤ b → b < e → e ≤ T →
     cusumErrorSup P X s b e ω ≤ 4 * √(Real.log T)) ∧
@@ -437,12 +439,12 @@ theorem goodEmpiricalEvent_blockErrorSup {Ω : Type*} [MeasurableSpace Ω] {P : 
     blockErrorSup P X s e ω ≤ 4 * √(Real.log T) :=
   hgood.2 s e hs hse he
 
-/-- Every `ω` satisfying `GoodEmpiricalEvent P X T ω` lies in `eventA_T_star P X T s e L` when
+/-- Every `ω` satisfying `GoodEmpiricalEvent P X T ω` lies in `eventATStar P X T s e L` when
 `1 ≤ s` and `e ≤ T`. -/
 theorem goodEmpiricalEvent_subset_eventA_T_star {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (X : ℕ → Ω → ℝ) {T s e : ℕ} (hs : 1 ≤ s) (he : e ≤ T)
     (L : MeanDominantNorm (Fin T)) :
-    {ω | GoodEmpiricalEvent P X T ω} ⊆ eventA_T_star P X T s e L := by
+    {ω | GoodEmpiricalEvent P X T ω} ⊆ eventATStar P X T s e L := by
   intro ω hgood b hsb hbe
   exact (L_abs_sub_abs_aggVec_le_cusumErrorSup P X hsb hbe L ω).trans
     (hgood.1 s b e hs hsb hbe he)
@@ -644,37 +646,37 @@ theorem measureReal_goodEmpiricalEvent_ge {Ω : Type*} [MeasurableSpace Ω]
   change P.real {ω | GoodEmpiricalEvent P X T ω}ᶜ ≤ 2 / (T : ℝ) at hnot
   linarith
 
-/-- **Paper Lemma 1 (`\label{lemma_distance_P_B}`, strengthened event `A_T^*`).**
+/-- **Paper Lemma 1 (Supplement §S3, `main_arxiv.tex:1423`, strengthened event `A_T^*`).**
 For any interval `[s, e)` with `1 ≤ s < e ≤ T` and any Carlstein mean-dominant norm `L`,
 `1 - 12 / T ≤ P(A_T^*)`. -/
 theorem lemma_distance_P_B_star {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {T N s e : ℕ} {r : ℕ → ℕ}
     {segDist : ℕ → Measure ℝ} (hLaw : IsPiecewiseLaw P X T N r segDist)
     (hs : 1 ≤ s) (hse : s < e) (he : e ≤ T) (L : MeanDominantNorm (Fin T)) :
-    1 - 12 / (T : ℝ) ≤ P.real (eventA_T_star P X T s e L) := by
+    1 - 12 / (T : ℝ) ≤ P.real (eventATStar P X T s e L) := by
   have hT_pos : (0 : ℝ) < (T : ℝ) := by exact_mod_cast (by omega : 0 < T)
   by_cases hT : 13 ≤ T
   · have hgood := measureReal_goodEmpiricalEvent_ge hLaw hT
     have hsub := goodEmpiricalEvent_subset_eventA_T_star P X hs he L
     have hmono : P.real {ω | GoodEmpiricalEvent P X T ω} ≤
-        P.real (eventA_T_star P X T s e L) :=
+        P.real (eventATStar P X T s e L) :=
       measureReal_mono hsub
     have hdiv : 2 / (T : ℝ) ≤ 12 / (T : ℝ) := by
       exact div_le_div_of_nonneg_right (by norm_num) hT_pos.le
     linarith
   · have hT12 : (T : ℝ) ≤ 12 := by exact_mod_cast (by omega : T ≤ 12)
     have hdiv : 1 ≤ 12 / (T : ℝ) := (one_le_div hT_pos).mpr hT12
-    have hnn : 0 ≤ P.real (eventA_T_star P X T s e L) := measureReal_nonneg
+    have hnn : 0 ≤ P.real (eventATStar P X T s e L) := measureReal_nonneg
     linarith
 
-/-- **Paper Lemma 1 (`\label{lemma_distance_P_B}`, event `A_T`).**
+/-- **Paper Lemma 1 (Supplement §S3, `main_arxiv.tex:1423`, event `A_T`).**
 For any interval `[s, e)` with `1 ≤ s < e ≤ T` and any Carlstein mean-dominant norm `L`,
 `1 - 12 / T ≤ P(A_T)`. -/
 theorem lemma_distance_P_B {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {T N s e : ℕ} {r : ℕ → ℕ}
     {segDist : ℕ → Measure ℝ} (hLaw : IsPiecewiseLaw P X T N r segDist)
     (hs : 1 ≤ s) (hse : s < e) (he : e ≤ T) (L : MeanDominantNorm (Fin T)) :
-    1 - 12 / (T : ℝ) ≤ P.real (eventA_T P X T s e L) :=
+    1 - 12 / (T : ℝ) ≤ P.real (eventAT P X T s e L) :=
   (lemma_distance_P_B_star hLaw hs hse he L).trans
     (measureReal_mono (eventA_T_star_subset_eventA_T P X T s e L))
 
@@ -711,7 +713,7 @@ theorem measureReal_cusumAtPoint_sub_pop_ge_le {Ω : Type*} [MeasurableSpace Ω]
     exact hω.trans hL
   exact (measureReal_mono hsub).trans (measureReal_cusumErrorSup_ge_le hLaw hs hsb hbe he hε)
 
-/-- **Paper Lemma 2 (`\label{lemma_orderB_P}`, `O_P(1)` bound).**
+/-- **Paper Lemma 2 (Supplement §S3, `main_arxiv.tex:1569`, `O_P(1)` bound).**
 Uniformly across all probability spaces, models `IsPiecewiseLaw`, intervals `[s, e]` containing
 `r j`, and Carlstein mean-dominant norms `L`, the CUSUM norm deviation at `r j` is `O_P(1)`. -/
 theorem lemma_orderB_P {δ : ℝ} (hδ : 0 < δ) :
@@ -764,7 +766,7 @@ section PeelingBounds
 
 /-- Leftward empirical peeling bad event starting at `r j` and peeling back by `m ≥ m₀`
 observations within segment `j`. -/
-def leftPeelBad {Ω : Type*} [MeasurableSpace Ω] (_ : Measure Ω) (X : ℕ → Ω → ℝ)
+@[expose] def leftPeelBad {Ω : Type*} [MeasurableSpace Ω] (_ : Measure Ω) (X : ℕ → Ω → ℝ)
     (r : ℕ → ℕ) (segDist : ℕ → Measure ℝ) (j m₀ : ℕ) (η : ℝ) (ω : Ω) : Prop :=
   ∃ m : ℕ, m₀ ≤ m ∧ m ≤ segSpacing r j ∧
     η < (m : ℝ)⁻¹ * ⨆ u : ℝ,
@@ -773,7 +775,7 @@ def leftPeelBad {Ω : Type*} [MeasurableSpace Ω] (_ : Measure Ω) (X : ℕ → 
 
 /-- Rightward empirical peeling bad event starting at `r j + 1` and peeling forward by `m ≥ m₀`
 observations within segment `j + 1`. -/
-def rightPeelBad {Ω : Type*} [MeasurableSpace Ω] (_ : Measure Ω) (X : ℕ → Ω → ℝ)
+@[expose] def rightPeelBad {Ω : Type*} [MeasurableSpace Ω] (_ : Measure Ω) (X : ℕ → Ω → ℝ)
     (r : ℕ → ℕ) (segDist : ℕ → Measure ℝ) (j m₀ : ℕ) (η : ℝ) (ω : Ω) : Prop :=
   ∃ m : ℕ, m₀ ≤ m ∧ m ≤ segSpacing r (j + 1) ∧
     η < (m : ℝ)⁻¹ * ⨆ u : ℝ,

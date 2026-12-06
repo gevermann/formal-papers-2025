@@ -18,14 +18,13 @@ All definitions, lemmas, propositions, theorems, corollaries, examples, remarks,
 
 - **Carrier reuse**: All statements are built directly on canonical finite-dimensional real inner product spaces (`InnerProductSpace ℝ E`, `FiniteDimensional ℝ E`), canonical `MeasureTheory` Borel probability measures, `PaperLib.MeasureTheory.OptimalTransport.ProbabilisticFrame` (`HasProbFrameBounds`, `IsProbFrame`, `IsTightProbFrame`, `probFrameOp`), `TauCeti.MeasureTheory.OptimalTransport` (`IsCoupling`, `HasFiniteMoment`, `graphPlan`, `wassersteinEDist`), and `TauCeti.Analysis.InnerProductSpace.Frame` (`frameOperator`).
 - **Higher-order $p$-potentials ($p > 1$)**: Because the paper assumes only $\mu, \nu \in \mathcal{P}_2(\mathbb{R}^n)$ (finite second moment) without assuming finite $2p$-th moment, Lemma 2.4, Corollaries 3.6 and 3.8, and Examples 3.1 and 3.2 are formalized first via the extended-nonnegative Lebesgue integral `probDualFramePotentialENN` (`∫⁻` in `ℝ≥0∞`, which takes value `⊤` if non-integrable rather than defaulting to `0`), together with real Bochner-integral corollaries under explicit `Integrable` hypotheses.
-- **Erratum in Theorem 3.7**: As documented in [Formalization Notes](#formalization-notes), the converse (`←`) equality condition in Theorem 3.7 (`dualframepotential2`) fails as literally stated for non-optimal frame bounds $0 < A < B$. We formalize a concrete counterexample (`Papers.arxiv_2502_17760.theorem_3_7_literal_iff_counterexample`) and prove both sharp repairs: under arbitrary bounds $0 < A \le B$ (`probDualFramePotential_eq_ratio_mul_finrank_iff`, requiring $A = B$) and under optimal frame bounds (`probDualFramePotential_eq_ratio_mul_finrank_iff_of_optimal`). All downstream results (including Corollary 3.8, which uses only the valid forward implication) are proved unconditionally.
+- **Converse equality condition in Theorem 3.7**: As documented in [Formalization Notes](#formalization-notes), the converse (`←`) equality condition in Theorem 3.7 (`dualframepotential2`) fails as literally stated for non-optimal frame bounds $0 < A < B$. We formalize a concrete counterexample (`Papers.arxiv_2502_17760.theorem_3_7_literal_iff_counterexample`) and prove both sharp repairs: under arbitrary bounds $0 < A \le B$ (`probDualFramePotential_eq_ratio_mul_finrank_iff`, requiring $A = B$) and under optimal frame bounds (`probDualFramePotential_eq_ratio_mul_finrank_iff_of_optimal`). All downstream results (including Corollary 3.8, which uses only the valid forward implication) are proved unconditionally.
 - **Section 4 open questions**: Section 4 (`Concluding Questions`) notes open problems concerning non-even $p$-frame and $p$-dual frame potential minimizers (including the conjecture of Bilyk–Glazyrin–Matzke–Park–Vlasiuk for non-even $p > 0$ on $\mathbb{S}^{n-1}$); all mathematical identities proved or stated in Section 4 (Proposition 4.1 and the unit-sphere Wasserstein integral representations) are formalized and proved in full.
 
 ## Module Map
 
 | Module | Contents |
 | --- | --- |
-| `Papers/arxiv_2502_17760.lean` | Umbrella re-export module |
 | `Papers/arxiv_2502_17760/Defs.lean` | Core definitions and API: second moments, Bessel probability measures, optimal frame bounds, continuous frames, cross-frame operators, probabilistic dual frames, canonical dual operator and measure, pushforward dual frames, dual frame potentials, finite dual frames, and hyperplane projections |
 | `Papers/arxiv_2502_17760/Section1.lean` | Proposition 1.2 (frame and tight-frame characterizations), Proposition 1.3 (continuous-frame equivalence), Section 1 probabilistic frame potential lower bound, and the Section 2 remark that every probabilistic dual frame is a probabilistic frame |
 | `Papers/arxiv_2502_17760/DualFrames.lean` | Lemma 2.2, Proposition 2.3, Lemma 2.4 (trace, $p$-moment, and essential-supremum bounds), non-pushforward dual remark, Corollary 2.6, Lemma 2.7, Lemma 2.8, Lemma 2.9, and Proposition 2.10 |
@@ -76,24 +75,31 @@ Source: `JFAA_25034FIN.tex` (Dongwei Chen, *Probabilistic Dual Frames and Minimi
 
 ### 1. Theorem 3.7 (`dualframepotential2`, `JFAA_25034FIN.tex:618-624`) — Converse Equality Condition for Non-Optimal Frame Bounds
 
-### Statement in Source
+#### Statement in Source
 Theorem 3.7 states: for a probabilistic frame $\mu$ with frame bounds $0 < A \le B$ and a probabilistic dual frame $\nu \in \mathcal{P}_2(\mathbb{R}^n)$ to $\mu$,
 $$\mathrm{PDFP}_\mu(\nu) \ge \frac{A}{B} n,$$
 and "the equality holds if and only if $\mu$ is a tight probabilistic frame and $\nu = (S_\mu^{-1})_\# \mu$."
 
-### Discrepancy
+#### Discrepancy
 The inequality $\mathrm{PDFP}_\mu(\nu) \ge \frac{A}{B} n$ and the forward (`→`) equality implication are valid for all frame bounds $0 < A \le B$. However, the converse (`←`) direction does not hold as literally stated when $0 < A < B$ are non-optimal frame bounds of a tight probabilistic frame $\mu$: in that case $\mu$ is tight and $\nu = (S_\mu^{-1})_\# \mu$, yet by Theorem 3.5 (and line 657 of the proof itself)
 $$\mathrm{PDFP}_\mu(\nu) = n > \frac{A}{B} n$$
 whenever $n \ge 1$. (In the paper's proof at `JFAA_25034FIN.tex:655-659`, the converse computation evaluates $\mathrm{PDFP}_\mu(\nu) = n$, implicitly taking $A = B$, i.e., optimal frame bounds.)
 
-### Formal Counterexample
+#### Formal Counterexample
 Committed under standard Lean axioms in `Papers/arxiv_2502_17760/GeneralPotentials.lean`:
 - `Papers.arxiv_2502_17760.theorem_3_7_literal_iff_counterexample`: on $E = \mathbb{R}$ ($n = 1$) with $\mu = \delta_1$, $\nu = \delta_1$, and valid frame bounds $A = 1$, $B = 2$, we have `HasProbFrameBounds 1 2 μ`, `IsProbDualFrame μ ν`, `IsTightProbFrame 1 μ`, and `ν = canonicalDualProbFrame μ`, yet `probDualFramePotential μ ν = 1 ≠ (1 / 2) * 1`.
 
-### Sharp Repairs & Downstream Impact
+#### Sharp Repairs & Downstream Impact
 Both sharp formulations are proved in `Papers/arxiv_2502_17760/GeneralPotentials.lean`:
 1. **Arbitrary frame bounds $0 < A \le B$** (`Nontrivial E`): `Papers.arxiv_2502_17760.probDualFramePotential_eq_ratio_mul_finrank_iff` establishes
    $$\mathrm{PDFP}_\mu(\nu) = \frac{A}{B} n \iff A = B \wedge \mathrm{IsTightProbFrame}\ A\ \mu \wedge \nu = (S_\mu^{-1})_\# \mu.$$
 2. **Optimal frame bounds** (`IsOptimalProbFrameBounds A B μ`, `Nontrivial E`): `Papers.arxiv_2502_17760.probDualFramePotential_eq_ratio_mul_finrank_iff_of_optimal` establishes the paper's intended equivalence
    $$\mathrm{PDFP}_\mu(\nu) = \frac{A}{B} n \iff (\exists C,\ \mathrm{IsTightProbFrame}\ C\ \mu) \wedge \nu = (S_\mu^{-1})_\# \mu.$$
 3. **Downstream impact**: Corollary 3.8 (`pPotential`, `JFAA_25034FIN.tex:680-706`) relies only on the valid forward (`→`) direction of Theorem 3.7 and therefore holds verbatim for arbitrary frame bounds $0 < A \le B$.
+
+### 2. Implicit Dimension, Integrability, and Pushforward-Type Clarifications
+
+- **Nontrivial ambient dimension (`[Nontrivial E]`)**: Where the paper implicitly assumes $\mathbb{R}^n$ with $n \ge 1$ (specifically for positivity of $M_2(\mu)$ and $\mu(\Omega)$ in Proposition 1.3, division by $\dim_{\mathbb{R}} E$ in the Section 1 frame potential bound, the upper-bound / second-moment frame inequalities in the Section 2 remark and Proposition 2.10, and avoiding the degenerate $0 = 0$ equality in Theorem 3.7), the Lean statements carry an explicit `[Nontrivial E]` typeclass guard.
+- **Bessel integrability (`IsBesselProbMeasure`)**: `IsBesselProbMeasure B μ` requires `Integrable (fun y ↦ ⟪x, y⟫_ℝ ^ 2) μ` for every `x : E` (automatically satisfied on Borel spaces under `TauCeti.HasFiniteMoment 2 μ`), preventing Bochner `0`-junk on non-Borel measurable spaces.
+- **Higher-order $p$-potentials ($p > 1$)**: Because $\mu, \nu \in \mathcal{P}_2(\mathbb{R}^n)$ does not guarantee finite $2p$-th moments, Lemma 2.4 (`tracelemma`), Corollaries 3.6 and 3.8, and Examples 3.1 and 3.2 are proved unconditionally using the extended-nonnegative Lebesgue integral (`probDualFramePotentialENN` / `∫⁻` in `ℝ≥0∞`, returning `⊤` when non-integrable), together with real Bochner-integral corollaries under explicit `Integrable` hypotheses.
+- **Pushforward-type dual frames**: In Corollary 2.6 (`pushforwardDuals`), Lemma 2.9 (`traceEquality`), Proposition 2.10 (`dualperturbation`), Theorem 3.5 (`DualFramePotential`), and Corollary 3.6 (`2pDualPotential`), the source paper's condition "$T_\# \mu$ is a probabilistic dual frame" refers to pushforward-type dual frames witnessed by the graph plan $(\mathrm{Id}, T)_\# \mu$ (`JFAA_25034FIN.tex:302-313`), formalized explicitly via `IsPushforwardProbDualFrame μ T`.

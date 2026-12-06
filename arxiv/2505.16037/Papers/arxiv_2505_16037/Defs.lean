@@ -53,7 +53,7 @@ In `neurips_2024.tex` (`arXiv:2505.16037v1`):
 - Section 2.1 (lines 187–196): `costAwareUtility`.
 - Section 2.2, Equations (1)–(2) (lines 207–222): `optimalUtility`, `IsOptimalTreatment`,
   `populationRegret`, `populationRegret_eq_integral_sub`, `empiricalRegret`.
-- Section 2.2, `\label{def:lip}` (Definition 1, lines 235–245): `simplexUtility`,
+- Section 2.2, Definition 1 (lines 235–245): `simplexUtility`,
   `simplexL1Dist`, `IsSimplexL1Lipschitz`, `maxAbsUtility`,
   `isSimplexL1Lipschitz_maxAbsUtility`.
 - Section 2.2.1 & Appendix A (lines 263–296, 793–796): `stochasticEmpiricalRegret`,
@@ -78,6 +78,7 @@ variable {X T : Type*}
 
 /-- Cost-aware utility $y_x(t) = a_x(t) - \lambda c_x(t)$ combining response quality `a x t`
 and execution cost `c x t` with cost-sensitivity parameter `lam`. -/
+@[nolint defsWithUnderscore]
 def costAwareUtility (a c : X → T → ℝ) (lam : ℝ) (x : X) (t : T) : ℝ :=
   a x t - lam * c x t
 
@@ -92,6 +93,7 @@ lemma costAwareUtility_apply (a c : X → T → ℝ) (lam : ℝ) (x : X) (t : T)
 
 /-- `IsOptimalTreatment Y x tStar` states that treatment `tStar` maximizes the utility `Y x`
 over all candidate treatments `t : T`. -/
+@[nolint defsWithUnderscore]
 def IsOptimalTreatment (Y : X → T → ℝ) (x : X) (tStar : T) : Prop :=
   ∀ t : T, Y x t ≤ Y x tStar
 
@@ -106,6 +108,7 @@ lemma isOptimalTreatment_iff {Y : X → T → ℝ} {x : X} {tStar : T} :
 
 /-- `IsUniqueOptimalTreatment Y x tStar` states that `tStar` strictly dominates every other
 candidate treatment `t ≠ tStar` under `Y x`. -/
+@[nolint defsWithUnderscore]
 def IsUniqueOptimalTreatment (Y : X → T → ℝ) (x : X) (tStar : T) : Prop :=
   ∀ t : T, t ≠ tStar → Y x t < Y x tStar
 
@@ -148,6 +151,7 @@ variable [Fintype T] [Nonempty T]
 
 /-- Maximum utility $\max_{t \in \mathcal{T}} Y_x(t)$ achievable across the finite nonempty
 treatment pool `T` on query `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalUtility (Y : X → T → ℝ) (x : X) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (Y x)
 
@@ -181,6 +185,7 @@ theorem optimalTreatmentFinset_nonempty (Y : X → T → ℝ) (x : X) :
 
 /-- Canonical tie-broken optimal treatment $\min \arg\max_{t \in \mathcal{T}} Y_x(t)$ with
 respect to a linear order on `T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalTreatment [LinearOrder T] (Y : X → T → ℝ) (x : X) : T :=
   ({t : T | Y x t = optimalUtility Y x}.toFinite.toFinset).min'
     (optimalTreatmentFinset_nonempty Y x)
@@ -225,6 +230,7 @@ variable {Ω X T : Type*} [Fintype T] [Nonempty T]
 /-- Population decision-making regret
 $\mathbb{E}_X[\max_{t \in \mathcal{T}} Y_X(t) - Y_X(f(X))]$ of a deterministic routing policy
 `f : X → T` under measure `μ` and query random variable `X_rv : Ω → X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def populationRegret [MeasurableSpace Ω] (μ : Measure Ω) (X_rv : Ω → X)
     (Y : X → T → ℝ) (f : X → T) : ℝ :=
   ∫ ω, (optimalUtility Y (X_rv ω) - Y (X_rv ω) (f (X_rv ω))) ∂μ
@@ -257,6 +263,7 @@ theorem populationRegret_eq_integral_sub [MeasurableSpace Ω] {μ : Measure Ω} 
 /-- Empirical decision-making regret
 $\frac{1}{n} \sum_{i=1}^n (\hat{Y}_{x_i}(t_i^*) - \hat{Y}_{x_i}(f(x_i)))$ of a deterministic
 routing policy `f : X → T` over `n` sample queries `x : Fin n → X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalRegret {n : ℕ} (x : Fin n → X) (Y : X → T → ℝ) (f : X → T) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (optimalUtility Y (x i) - Y (x i) (f (x i)))
 
@@ -282,6 +289,7 @@ variable {X T : Type*} [Fintype T]
 
 /-- Linear extension $\hat{Y}_x(p) := \sum_{t \in \mathcal{T}} p(t) \hat{Y}_x(t)$ of a scalar
 utility vector `Yx : T → ℝ` to the probability simplex `StdSimplex ℝ T`. -/
+@[nolint defsWithUnderscore]
 def simplexUtility (Yx : T → ℝ) (p : StdSimplex ℝ T) : ℝ :=
   ∑ t : T, p.weights t * Yx t
 
@@ -322,6 +330,7 @@ theorem simplexUtility_le_optimalUtility [Nonempty T] (Y : X → T → ℝ) (x :
 
 /-- The $\ell_1$ distance $\|p - q\|_1 = \sum_{t \in \mathcal{T}} |p(t) - q(t)|$ between two
 distributions `p, q : StdSimplex ℝ T`, realized via the canonical norm on `PiLp 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simplexL1Dist (p q : StdSimplex ℝ T) : ℝ :=
   ‖toLp 1 (p.weights : T → ℝ) - toLp 1 (q.weights : T → ℝ)‖
 
@@ -382,6 +391,7 @@ theorem simplexL1Dist_single_left (tStar : T) (q : StdSimplex ℝ T) :
 `L`-Lipschitz with respect to the $\ell_1$ norm over `StdSimplex ℝ T`:
 $|\hat{Y}_x(p) - \hat{Y}_x(q)| \le L \cdot \|p - q\|_1$ for all
 $p, q \in \Delta^{|\mathcal{T}|}$. -/
+@[nolint defsWithUnderscore]
 def IsSimplexL1Lipschitz (Yx : T → ℝ) (L : ℝ) : Prop :=
   ∀ p q : StdSimplex ℝ T, |simplexUtility Yx p - simplexUtility Yx q| ≤ L * simplexL1Dist p q
 
@@ -414,6 +424,7 @@ theorem IsSimplexL1Lipschitz.nonneg [Nontrivial T] {Yx : T → ℝ} {L : ℝ}
 
 /-- Maximum absolute utility $\max_{t \in \mathcal{T}} |\hat{Y}_x(t)|$ over a finite nonempty
 treatment pool `T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxAbsUtility [Nonempty T] (Yx : T → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun t ↦ |Yx t|)
 
@@ -452,6 +463,7 @@ theorem isSimplexL1Lipschitz_maxAbsUtility [Nonempty T] (Yx : T → ℝ) :
 
 /-- Empirical regret of a stochastic routing policy `f : X → StdSimplex ℝ T` over `n` sample
 queries `x : Fin n → X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stochasticEmpiricalRegret [Nonempty T] {n : ℕ} (x : Fin n → X) (Y : X → T → ℝ)
     (f : X → StdSimplex ℝ T) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, (optimalUtility Y (x i) - simplexUtility (Y (x i)) (f (x i)))
@@ -496,6 +508,7 @@ variable {X T : Type*} [Fintype T] [Nonempty T]
 /-- Temperature-scaled softmax distribution $\mathrm{softmax}_\tau(z) \in \Delta^{|\mathcal{T}|}$
 with temperature `τ`, defined via `Finset.univ.softmax (fun t ↦ z t / τ)` and bundled in
 `StdSimplex ℝ T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tempSoftmax (τ : ℝ) (z : T → ℝ) : StdSimplex ℝ T where
   weights := Finsupp.equivFunOnFinite.symm (Finset.univ.softmax fun t ↦ z t / τ)
   nonneg t := by
@@ -558,6 +571,7 @@ theorem isOptimalTreatment_tempSoftmax_iff {τ : ℝ} (hτ : 0 < τ) (f : X → 
 /-- Softmax-weighted surrogate regret objective
 $\frac{1}{n} \sum_{i=1}^n (\hat{Y}_{x_i}(t_i^*) - \sum_{t \in \mathcal{T}} \hat{Y}_{x_i}(t)
 \mathrm{softmax}_\tau(f(x_i))_t)$ for a logit-scoring network `f : X → T → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def softmaxSurrogateRegret (τ : ℝ) {n : ℕ} (x : Fin n → X) (Y : X → T → ℝ)
     (f : X → T → ℝ) : ℝ :=
   stochasticEmpiricalRegret x Y (fun q ↦ tempSoftmax τ (f q))

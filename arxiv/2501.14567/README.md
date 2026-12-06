@@ -136,7 +136,6 @@ together with the amended formulation verified under standard Lean axioms.
 
 ## Repository Layout
 
-- `Papers/arxiv_2501_14567.lean`: Top-level export module importing all paper components.
 - `Papers/arxiv_2501_14567/CommonCause.lean`: Definitions of `IsCommonCause`,
   `IsCommonCauseComplete`, `IsTriviallyCommonCauseComplete`, `IsNontriviallyCommonCauseComplete`,
   covariance positivity (`IsCommonCause.cov_pos`), sub-intersection criteria (Proposition 3.1),

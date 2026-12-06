@@ -14,11 +14,13 @@ module
    Adaptation notice: This Lean 4 module is an AI-generated formalization adapted and modified
      from the source preprint above. No endorsement by the original authors is implied. -/
 
-public import PaperLib.Probability.PointProcess.ClarkOcone.ItoIsometry
+public import Mathlib.Probability.Martingale.Basic
 public import Papers.arxiv_2510_24293.HawkesFirstMoment
-public import Papers.arxiv_2510_24293.MartingaleDoob
 
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+import PaperLib.Probability.PointProcess.ClarkOcone.ItoIsometry
+import Papers.arxiv_2510_24293.HawkesThinningMeasurability
+import Papers.arxiv_2510_24293.MartingaleDoob
 import TauCeti.Probability.PointProcess.Poisson.Independence
 
 /-!
@@ -26,7 +28,7 @@ import TauCeti.Probability.PointProcess.Poisson.Independence
 
 Formalizes the compensated counting martingale $M(t, A) = N(t, A) - Q(A)\int_0^t \lambda(s)\,ds$
 (`(3.20)`), Doob's $L^2$ maximal inequality (`(3.31)`), and the
-predictable $L^2$ bounds of Lemma 3.5 (`\label{lem:predict}`, `(3.21)` and `(3.22)`) of
+predictable $L^2$ bounds of Lemma 3.5 (`(3.22)` and `(3.23)`) of
 `arXiv:2510.24293v1` (Section 3).
 
 ## Main declarations
@@ -41,8 +43,7 @@ predictable $L^2$ bounds of Lemma 3.5 (`\label{lem:predict}`, `(3.21)` and `(3.2
   `IsMarkedHawkesThinning.integral_sSup_Icc_sq_compensatedCount_le`: Doob $L^2$ maximal bound
   `(3.31)`.
 - `IsMarkedHawkesThinning.integral_sq_predict_meanKernel_le`,
-  `IsMarkedHawkesThinning.integral_sq_predict_kernel_le`: Lemma 3.5 (`\label{lem:predict}`,
-  `(3.21)`–`(3.22)`).
+  `IsMarkedHawkesThinning.integral_sq_predict_kernel_le`: Lemma 3.5 (`(3.22)`–`(3.23)`).
 
 ## Formalization Notes
 None.
@@ -71,8 +72,7 @@ def compensatedCount (Q : Measure 𝒳) (m : ℝ) (f : ℝ × 𝒳 → ℝ)
 theorem compensatedCount_def (Q : Measure 𝒳) (m : ℝ) (f : ℝ × 𝒳 → ℝ)
     (N : MarkedPointProcess Ω 𝒳) (t : ℝ) (A : Set 𝒳) (ω : Ω) :
     compensatedCount Q m f N t A ω = N.count t A ω -
-      Q.real A * ∫ s in Ioc 0 t, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s := by
-  unfold compensatedCount; rfl
+      Q.real A * ∫ s in Ioc 0 t, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s := by rfl
 
 /-- `compensatedCount Q m f N t A ω = 0` for `t ≤ 0`. -/
 @[simp] theorem compensatedCount_of_nonpos (Q : Measure 𝒳) (m : ℝ) (f : ℝ × 𝒳 → ℝ)
@@ -1138,8 +1138,10 @@ theorem martingale_compensatedCountCfg [IsProbabilityMeasure P]
                 have hfin_s : (hawkesThinnedMeasureCfg m f (μ₁ + 𝒩₂ ω)) (Ioo 0 p.1 ×ˢ univ) < ⊤ :=
                   (measure_mono hsub).trans_lt hC_lt
                 have hle1 : hawkesIntensityCfg m f (μ₁ + 𝒩₂ ω) p.1 ≤
-                    m + B₀ * (hawkesThinnedMeasureCfg m f (μ₁ + 𝒩₂ ω)).real (Ioo 0 p.1 ×ˢ univ) :=
-                  hawkesIntensityOfMeasure_le_of_bdd m hf hf₀ hB' hp.1.le hfin_s
+                    m + B₀ * (hawkesThinnedMeasureCfg m f (μ₁ + 𝒩₂ ω)).real
+                      (Ioo 0 p.1 ×ˢ univ) := by
+                  rw [hawkesIntensityCfg_def]
+                  exact hawkesIntensityOfMeasure_le_of_bdd m hf hf₀ hB' hp.1.le hfin_s
                 have hle2 := measureReal_mono hsub hC_lt.ne
                 have hmul := mul_le_mul_of_nonneg_left hle2 hB₀
                 dsimp only [M₁₂, C_acc₂, Measure.real] at hle1 hmul ⊢

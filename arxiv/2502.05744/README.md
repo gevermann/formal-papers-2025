@@ -51,8 +51,8 @@ standard Lean axioms.
      in Hintikka's general theorem, a sentence $m$ of quantifier rank $d$ is equivalent to a finite
      disjunction of depth-$d$ Hintikka constituents (`FirstOrder.Language.HintikkaCode d 0`) in
      first-order logic with equality.
-- **Compiling counterexamples (`Papers/arxiv-2502.05744/FiniteWorld.lean` and
-  `Papers/arxiv-2502.05744/InfiniteWorld.lean`)**:
+- **Compiling counterexamples (`Papers/arxiv_2502_05744/FiniteWorld.lean` and
+  `Papers/arxiv_2502_05744/InfiniteWorld.lean`)**:
   - `Papers.arxiv_2502_05744.errata_thm1_reversed_entailment_counterexample`: On a finite world
     with $|\mathbf{P}| = 1$ binary predicate and $|\mathbf{E}| = 2$ entities ($n = 2^{1 \times 4} =
     16$ state descriptions), the atomic sentence $m = R_0(0, 0)$ holds in `allTrueState`, logically
@@ -75,8 +75,8 @@ standard Lean axioms.
     `natNonDiagStructure` ($R(x, y) \iff x \ne y$) on $\mathbb{N}$ realize the exact same
     equality-free depth-2 constituent (`realizedConstituent`), yet `natDiagStructure` satisfies
     $\forall x\, R(x, x)$ while `natNonDiagStructure` does not satisfy it.
-- **Amended statements (`Papers/arxiv-2502.05744/FiniteWorld.lean` and
-  `Papers/arxiv-2502.05744/InfiniteWorld.lean`)**:
+- **Amended statements (`Papers/arxiv_2502_05744/FiniteWorld.lean` and
+  `Papers/arxiv_2502_05744/InfiniteWorld.lean`)**:
   - `Papers.arxiv_2502_05744.modelsSentence_finiteWorldDNF_iff` (Theorem 1 with
     $\mathbf{s}_i \models m$).
   - `Papers.arxiv_2502_05744.realize_infiniteWorldHintikkaDNF_iff`,
@@ -108,13 +108,13 @@ standard Lean axioms.
   (eq. (17) and eq. (18)), the paper instead uses eq. (10) as the single-step Dirichlet-multinomial
   predictive factor inside the Gamma likelihood and normalizes the constituent posterior explicitly
   via Bayes' rule.
-- **Compiling counterexample (`Papers/arxiv-2502.05744/InductiveProbability.lean`)**:
+- **Compiling counterexample (`Papers/arxiv_2502_05744/InductiveProbability.lean`)**:
   - `Papers.arxiv_2502_05744.errata_def5_variable_width_sum_ne_one`: On a two-constituent space
     `Fin 2` with constituent widths $w_0 = 1$ and $w_1 = 2$, prior coefficient $\lambda(w) = w > 0$,
     and confirming counts $l_0 = 1, l_1 = 1$ ($l = l_0 + l_1 = 2$), all standing assumptions of
     Definition 5 hold, and $\sum_{i=0}^1 c(S_i, e) = \frac{2}{3} + \frac{1}{2} = \frac{7}{6} \neq 1$.
-- **Amended statements (`Papers/arxiv-2502.05744/InductiveProbability.lean` and
-  `Papers/arxiv-2502.05744/Convergence.lean`)**:
+- **Amended statements (`Papers/arxiv_2502_05744/InductiveProbability.lean` and
+  `Papers/arxiv_2502_05744/Convergence.lean`)**:
   - `Papers.arxiv_2502_05744.sum_carnapConfirmation_eq_one`,
     `Papers.arxiv_2502_05744.sum_carnapConfirmation_weighted_eq_one`, and
     `Papers.arxiv_2502_05744.carnapPMF` (exact simplex normalization under uniform or normalized
@@ -125,45 +125,60 @@ standard Lean axioms.
 
 ---
 
-### 3. Section III.D, Theorem 3 (eq. (19)): Direction of the PAC Odds Inequality Under Tolerance Slack
+### 3. Section III.D, Theorem 3 (eqs. (16)–(19)): Tolerance Slack, Real-$\alpha$ Domain, and Uniform-Sampling Limit
 
 - **Source location (`arXiv:2502.05744v1`)**:
-  - `main.tex`, lines 294–300, Theorem 3 and eq. (19):
+  - `main.tex`, lines 273–300, eqs. (16)–(19) and Theorem 3:
     "Given evidence $e_{j, l}^c$ of size $l$, let $l_0$ be such that $P(C^c \mid e_l^c) \ge 1 -
     \epsilon$ for some $l \ge l_0$. Then:
     $$\epsilon' \le \max_{0 \le c \le K - 1} \left\{ \sum_{i=1}^{K - c} \binom{K - c}{i}
     \left(\frac{c}{c + i}\right)^{l - \alpha} \right\},$$
     where $\epsilon' = \frac{\epsilon}{1 - \epsilon}$."
 - **Mathematical note**:
-  By Bayes' rule over the $\binom{K - c}{i}$ compatible constituents of width $c + i$ ($0 \le i \le
-  K - c$), the posterior error odds ratio $\frac{1 - P(C^c \mid e_l^c)}{P(C^c \mid e_l^c)}$ equals
-  $\sum_{i=1}^{K-c} \binom{K-c}{i} \frac{P(C^{c+i}) P(e_l^c \mid C^{c+i})}{P(C^c) P(e_l^c \mid
-  C^c)}$ (eq. (22), line 336), which is bounded above by $\sum_{i=1}^{K-c} \binom{K-c}{i}
-  \left(\frac{c}{c+i}\right)^{l-\alpha}$ under both Hintikka's eq. (16) Gamma prior (for
-  $\alpha \in \mathbb{N}$) and the power prior $P(C^w) \propto (w/K)^\alpha$, with uniform
-  constituent sampling likelihood $P(e_l^c \mid C^w) = w^{-l}$ (the $\lambda \to +\infty$ limit of
-  eq. (17)). Because $\epsilon \mapsto \frac{\epsilon}{1 - \epsilon}$ is strictly increasing on
-  $(0, 1)$, the premise $P(C^c \mid e_l^c) \ge 1 - \epsilon$ is equivalent to the lower bound
-  $\epsilon' = \frac{\epsilon}{1 - \epsilon} \ge \frac{1 - P(C^c \mid e_l^c)}{P(C^c \mid e_l^c)}$.
-  Thus, if $\epsilon \in (0, 1)$ is chosen with any slack strictly above the exact posterior error
-  $1 - P(C^c \mid e_l^c)$, $\epsilon'$ exceeds the Hintikka sum rather than being bounded above by
-  it. Equation (19) holds as an upper bound when $\epsilon = 1 - P(C^c \mid e_l^c)$ is the exact
-  posterior error, while for a prescribed target error tolerance $\epsilon \in (0, 1)$, the reverse
-  inequality $\sum_{i=1}^{K-c} \binom{K-c}{i} \left(\frac{c}{c+i}\right)^{l-\alpha} \le \epsilon'$
-  is the sufficient condition guaranteeing $P(C^c \mid e_l^c) \ge 1 - \epsilon$.
-- **Compiling counterexample (`Papers/arxiv-2502.05744/Convergence.lean`)**:
-  - `Papers.arxiv_2502_05744.errata_thm3_slack_epsilon_counterexample`: On the exact eq. (16)
-    Gamma prior `constituentGammaPrior 1 2` ($K = 2, c = 1, \alpha = 1$), choosing $l_0 = 2$ and
-    tolerance $\epsilon = 3/4 \in (0, 1)$ satisfies $P(C^1 \mid e_l^1) \ge 1 - \epsilon = 1/4$ for
-    all $l \ge 2$, while $\mathrm{pacBoundMax}(2, 2, 1) = \max_{0 \le c' \le 1} \sum_{i=1}^{2-c'}
-    \binom{2-c'}{i} \left(\frac{c'}{c'+i}\right)^{2-1} = 1/2 < 3 = \frac{\epsilon}{1 - \epsilon}$.
-- **Amended statements (`Papers/arxiv-2502.05744/Convergence.lean`)**:
-  - `Papers.arxiv_2502_05744.posteriorErrorOdds_eq_pacBoundSum`,
-    `Papers.arxiv_2502_05744.posteriorErrorOdds_le_pacBoundSum`,
-    `Papers.arxiv_2502_05744.exactPosteriorErrorOdds_le_pacBoundSum`, and
-    `Papers.arxiv_2502_05744.exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax` (exact posterior
-    error odds bounded above by the Hintikka PAC sum and maximum over $0 \le c < K$, directly on
-    the eq. (16) Gamma prior for $\alpha \in \mathbb{N}$).
+  1. *Tolerance slack direction*: By Bayes' rule over the $\binom{K - c}{i}$ compatible constituents
+     of width $c + i$ ($0 \le i \le K - c$), the posterior error odds ratio $\frac{1 - P(C^c \mid
+     e_l^c)}{P(C^c \mid e_l^c)}$ equals $\sum_{i=1}^{K-c} \binom{K-c}{i} \frac{P(C^{c+i}) P(e_l^c
+     \mid C^{c+i})}{P(C^c) P(e_l^c \mid C^c)}$ (eq. (22), line 336). Because $\epsilon \mapsto
+     \frac{\epsilon}{1 - \epsilon}$ is strictly increasing on $(0, 1)$, the premise $P(C^c \mid
+     e_l^c) \ge 1 - \epsilon$ is equivalent to $\epsilon' \ge \frac{1 - P(C^c \mid e_l^c)}{P(C^c
+     \mid e_l^c)}$, so any slack $\epsilon > 1 - P(C^c \mid e_l^c)$ can exceed the Hintikka sum.
+     Equation (19) holds as an upper bound when $\epsilon = 1 - P(C^c \mid e_l^c)$ is the exact
+     posterior error, while $\sum_{i=1}^{K-c} \binom{K-c}{i} \left(\frac{c}{c+i}\right)^{l-\alpha}
+     \le \epsilon'$ is the sufficient condition guaranteeing $P(C^c \mid e_l^c) \ge 1 - \epsilon$.
+  2. *Exact real-$\alpha$ domain for the eq. (16) Gamma prior*: While line 273 introduces
+     $\alpha$ as a count of individuals ($\alpha \in \mathbb{N}$), line 278 writes $\alpha \ge 0$.
+     Since $t \mapsto \frac{\Gamma(\alpha + t)}{t^\alpha \Gamma(t)}$ is antitone on $(0, \infty)$
+     for all real $\alpha \ge 1$ (and constant $1$ at $\alpha = 0$), the width-ratio bound
+     $\frac{P(C^{c+i})}{P(C^c)} \le \left(\frac{c}{c+i}\right)^{-\alpha}$ and eq. (19) hold on
+     the eq. (16) Gamma prior for **all** real $\alpha \in \{0\} \cup [1, \infty)$ (as well as all
+     real $\alpha$ on the power prior $P(C^w) \propto (w/K)^\alpha$). Conversely, for fractional
+     $0 < \alpha < 1$, $t \mapsto \frac{\Gamma(\alpha + t)}{t^\alpha \Gamma(t)}$ is strictly
+     increasing, so both the prior ratio bound and eq. (19) fail on the eq. (16) Gamma prior
+     (e.g., at $\alpha = 1/2, K = 2, c = 1, l = 1$, where $\epsilon' = \pi / 4 > 1 / \sqrt{2}$).
+  3. *Necessity of the $\lambda \to +\infty$ uniform-sampling limit*: For any finite prior strength
+     $\lambda(w) > 0$ in eq. (17), the Dirichlet-multinomial likelihood ratios strictly exceed
+     $(c / (c + i))^l$, so eq. (19) requires the $\lambda \to +\infty$ uniform-sampling limit
+     $P(e_l^c \mid C^w) = w^{-l}$ (`uniformSamplingLikelihood`).
+- **Compiling counterexamples (`Papers/arxiv_2502_05744/Convergence.lean` and
+  `Papers/arxiv_2502_05744/ConvergenceCounterexamples.lean`)**:
+  - `Papers.arxiv_2502_05744.errata_thm3_slack_epsilon_counterexample`: On `constituentGammaPrior 1 2`
+    ($K = 2, c = 1, \alpha = 1$), $l_0 = 2$ and $\epsilon = 3/4 \in (0, 1)$ satisfy $P(C^1 \mid
+    e_l^1) \ge 1 - \epsilon$ for all $l \ge 2$, yet $\mathrm{pacBoundMax}(2, 2, 1) = 1/2 < 3 =
+    \frac{\epsilon}{1 - \epsilon}$.
+  - `Papers.arxiv_2502_05744.errata_thm3_fractional_alpha_gammaPrior_counterexample`: At $\alpha =
+    1/2 \in (0, 1)$, $K = 2, c = 1, l = 1$ on the exact eq. (16) Gamma prior, $\frac{P(C^2)}{P(C^1)}
+    = \frac{\pi}{2} > \sqrt{2}$ and $\epsilon' = \frac{\pi}{4} > \frac{1}{\sqrt{2}} =
+    \mathrm{pacBoundMax}(2, 1, 1/2)$.
+  - `Papers.arxiv_2502_05744.errata_thm3_finite_lambda_counterexample`: At $K = 2, c = 1, \alpha =
+    1, l = 2$ with finite eq. (17) linear strength $\lambda(w) = w$, $\epsilon' = \frac{2}{3} >
+    \frac{1}{2} = \mathrm{pacBoundMax}(2, 2, 1)$.
+- **Amended statements (`Papers/arxiv_2502_05744/Convergence.lean`)**:
+  - `Papers.arxiv_2502_05744.constituentGammaWeight_ratio_le_pow_real`,
+    `Papers.arxiv_2502_05744.constituentGammaPrior_ratio_le_pow_real`, and
+    `Papers.arxiv_2502_05744.exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax_real` (exact
+    posterior error odds bound on the eq. (16) Gamma prior for all real $\alpha \in \{0\} \cup [1,
+    \infty)$, alongside `exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax` for $\alpha \in
+    \mathbb{N}$ and `posteriorErrorOdds_eq_pacBoundSum` for all real $\alpha$ on the power prior).
   - `Papers.arxiv_2502_05744.minimalConstituentPosterior_ge_one_sub_of_posteriorErrorOdds_le`,
     `Papers.arxiv_2502_05744.minimalConstituentPosterior_ge_one_sub_of_pacBoundSum_le`, and
     `Papers.arxiv_2502_05744.exists_sampleSize_minimalConstituentPosterior_ge_one_sub` (PAC
@@ -196,7 +211,7 @@ standard Lean axioms.
   only by $C^c$ has lower prior sentence confirmation yet yields strictly higher posterior
   confirmation of $C^c$ and strictly lower posterior error odds — both pointwise and in expectation
   over uniform random selection.
-- **Compiling counterexample (`Papers/arxiv-2502.05744/Effectiveness.lean`)**:
+- **Compiling counterexample (`Papers/arxiv_2502_05744/Effectiveness.lean`)**:
   - `Papers.arxiv_2502_05744.errata_thm4_sentence_confirmation_counterexample`: On the normalized
     eq. (16) Gamma prior `constituentGammaPrior 1 3` ($K = 3, c = 1, \alpha = 1, B = 1$) with two
     strictly contingent candidate messages — $m_{\mathrm{weak}}$ satisfied by compatible
@@ -206,7 +221,7 @@ standard Lean axioms.
     c(C^1, m_{\mathrm{disc}})$ (and $1/5 < 3/5 = \mathbb{E}_{\mathrm{unif}}[c(C^1, m)]$) as well as
     $\epsilon'(m_{\mathrm{weak}}) = 4 > 0 = \epsilon'(m_{\mathrm{disc}})$ (and $4 > 2 =
     \mathbb{E}_{\mathrm{unif}}[\epsilon'(m)]$).
-- **Amended statements (`Papers/arxiv-2502.05744/Effectiveness.lean`)**:
+- **Amended statements (`Papers/arxiv_2502_05744/Effectiveness.lean`)**:
   - `Papers.arxiv_2502_05744.minimalConstituentPosterior_cont_ge_rand` and
     `Papers.arxiv_2502_05744.posteriorErrorOdds_cont_le_rand` (Theorem 4(a)–(b) under the
     proof's likelihood-ratio discrimination hypothesis `IsMoreDiscriminativeLikelihood`), together
@@ -220,6 +235,48 @@ standard Lean axioms.
     `Papers.arxiv_2502_05744.confirmation_max_ge_uniform_average` (Theorem 4(a)–(b) when DISCD
     maximizes posterior confirmation of $C^c$ over the candidate $B$-sentence pool, both pointwise
     and in expectation over uniform random selection).
+
+---
+
+### 5. Section III.F (lines 352–363): Bayes-Risk Dominance Under Non-Uniform Distance Metrics
+
+- **Source location (`arXiv:2502.05744v1`)**:
+  - `main.tex`, lines 352–363, Section III.F:
+    Defines the expected loss $R_{\mathcal{P}_{I, T}^j}(h_j) = \mathbb{E}_{h_j \sim
+    \mathcal{P}_{I, T}^j}[L(h_j, h_j^*)]$, where $L(h_j, h_j^*)$ "can be selected as any
+    appropriate distance metric," and asserts $R_{\mathcal{P}_{I, T}^{j, \mathrm{cont}}}(h_j) \le
+    R_{\mathcal{P}_{I, T}^{j, \mathrm{rand}}}(h_j)$ "as per Theorems 3 & 4."
+- **Mathematical note**:
+  Under Theorem 4's likelihood-ratio discrimination hypothesis `IsMoreDiscriminativeLikelihood`,
+  raising $P(C^c \mid e)$ alone guarantees Bayes-risk dominance for every **uniform non-minimal
+  loss** $L(c + i, c) = d_0 \ge 0$ (including the $0$-$1$ classification metric $L(x, y) =
+  \mathbf{1}_{x \ne y}$), and for arbitrary non-negative losses whenever **pointwise non-target
+  dominance** holds ($P_{\mathrm{cont}}(x) \le P_{\mathrm{rand}}(x)$ for all $x \ne x^*$).
+  However, for general non-uniform distance metrics $L$ — even the canonical width metric
+  $L(w_1, w_2) = |w_1 - w_2|$ — `IsMoreDiscriminativeLikelihood` does **not** prevent probability
+  mass from shifting from a low-loss incorrect constituent ($w = 2$) to a high-loss one ($w = 3$),
+  which can strictly increase the Bayes risk. Under the stronger **Monotone Likelihood Ratio
+  Property (MLRP)** across widths $c \le w_1 \le w_2 \le K$ (which holds unconditionally on both
+  the paper's eq. (17) linear-strength Gamma likelihood $\lambda(w) = \lambda_0 w$ and the uniform
+  sampling likelihood $w^{-l}$ whenever DISCD gathers at least as many confirming observations),
+  Bayes-risk dominance holds for **every** monotone non-decreasing width loss $i \mapsto L(c + i,
+  c)$, including $|w - c|$.
+- **Compiling counterexample (`Papers/arxiv_2502_05744/Effectiveness.lean`)**:
+  - `Papers.arxiv_2502_05744.errata_sec3f_nonuniform_metric_counterexample`: On the exact
+    normalized eq. (16) Gamma prior `constituentGammaPrior 1 3` ($K = 3, c = 1$) with width metric
+    $L(w_1, w_2) = |w_1 - w_2|$, `likCont` eliminates $w = 2$ while preserving $w = 3$, satisfying
+    `IsMoreDiscriminativeLikelihood likCont likRand 3 1` (and yielding higher minimal-constituent
+    posterior $1/4 > 1/8$), yet incurring strictly higher Bayes risk ($3/2 > 5/4$).
+- **Amended statements (`Papers/arxiv_2502_05744/Effectiveness.lean`)**:
+  - `Papers.arxiv_2502_05744.constituentBayesRisk_cont_le_rand` (uniform non-minimal penalty $d_0
+    \ge 0$ under `IsMoreDiscriminativeLikelihood`).
+  - `Papers.arxiv_2502_05744.expectedLoss_cont_le_rand` (arbitrary non-negative loss under
+    pointwise non-target dominance).
+  - `Papers.arxiv_2502_05744.constituentBayesRisk_le_of_mlrp`,
+    `Papers.arxiv_2502_05744.constituentBayesRisk_gamma_linear_cont_le_rand_of_mono`, and
+    `Papers.arxiv_2502_05744.constituentBayesRisk_uniform_cont_le_rand_of_mono` (arbitrary monotone
+    non-decreasing width losses, including $L(w, c) = |w - c|$, under MLRP, eq. (17) linear Gamma
+    likelihood, and uniform sampling).
 
 ## Source & Attribution
 
@@ -287,25 +344,30 @@ All mathematical definitions, theorems, worked examples, and quantitative table 
      `bayesianUpdate_messageIndicator_comp_eq_union`), multi-round sequential-to-batch Bayesian
      update equivalence (`bayesianUpdate_list_foldl_eq_prod`), `admissibleDownlinkPool`,
      `IsOptimalDownlinkMessage`, `hypothesisConfirmation`, and `IsDeducedHypothesis`.
-4. **Constituent Convergence and Hintikka PAC Bound (Section III.D, `Convergence.lean`)**:
+4. **Constituent Convergence and Hintikka PAC Bound (Section III.D, `GammaRatioAux.lean`, `Convergence.lean`, `ConvergenceCounterexamples.lean`)**:
    - Equations (15)–(18) (Gamma prior, power prior, Dirichlet-multinomial Gamma likelihood, and
-     constituent posterior): `constituentGammaPrior`, `constituentGammaPrior_ratio_le_pow` (exact
-     upper bound on the eq. (16) Gamma prior ratio for $\alpha \in \mathbb{N}$),
-     `constituentPowerPrior`, `constituentGammaLikelihood`, Pochhammer closed form
-     (`constituentGammaLikelihood_eq_prod_div_prod`), exact $\lambda \to +\infty$ limit to
-     `uniformSamplingLikelihood` (`tendsto_constituentGammaLikelihood_atTop_uniformSamplingLikelihood`),
-     single-step Carnap confirmation recurrence (`constituentGammaLikelihood_update_succ`),
-     `constituentPosterior`, `minimalConstituentPosterior`, and
-     `sum_choose_mul_constituentPosterior_eq_one`.
+     constituent posterior): `constituentGammaPrior`, `antitoneOn_gamma_add_div_rpow_mul_gamma`,
+     `constituentGammaPrior_ratio_le_pow`, `constituentGammaPrior_ratio_le_pow_real` (exact upper
+     bound on the eq. (16) Gamma prior ratio for all $\alpha \in \mathbb{N}$ and all real
+     $\alpha \in \{0\} \cup [1, \infty)$), `constituentPowerPrior`, `constituentGammaLikelihood`,
+     Pochhammer closed form (`constituentGammaLikelihood_eq_prod_div_prod`), exact $\lambda \to
+     +\infty$ limit to `uniformSamplingLikelihood`
+     (`tendsto_constituentGammaLikelihood_atTop_uniformSamplingLikelihood`), single-step Carnap
+     confirmation recurrence (`constituentGammaLikelihood_update_succ`), `constituentPosterior`,
+     `minimalConstituentPosterior`, and `sum_choose_mul_constituentPosterior_eq_one`.
    - Theorem 3 (PAC-Bound for Constituents, eq. (19)): `posteriorErrorOdds`, `errorOddsTransform`,
      `pacBoundSum`, `pacBoundMax`, `posteriorErrorOdds_eq_pacBoundSum`,
      `exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax`,
+     `exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax_real`,
      `minimalConstituentPosterior_ge_one_sub_of_pacBoundSum_le`, PAC sample-complexity existence
      (`exists_sampleSize_minimalConstituentPosterior_ge_one_sub`), sample-size monotonicity
-     (`pacBoundSum_anti_l`), and asymptotic concentration $P(C^c \mid e_l^c) \to 1$ under both
+     (`pacBoundSum_anti_l`), asymptotic concentration $P(C^c \mid e_l^c) \to 1$ under both
      uniform sampling (`tendsto_minimalConstituentPosterior_atTop_one`,
      `tendsto_nonminimalConstituentPosterior_atTop_zero`) and finite-$\lambda$ eq. (16)+eq. (17)
-     Gamma inference (`tendsto_minimalConstituentPosterior_gamma_linear_atTop_one`).
+     Gamma inference (`tendsto_minimalConstituentPosterior_gamma_linear_atTop_one`), plus
+     counterexamples for tolerance slack (`errata_thm3_slack_epsilon_counterexample`), fractional
+     $\alpha = 1/2$ (`errata_thm3_fractional_alpha_gammaPrior_counterexample`), and finite
+     $\lambda$ (`errata_thm3_finite_lambda_counterexample`).
 5. **Effectiveness of DISCD, Semantic Bayes Risk, and Table I Verification (Sections III.E–F and IV, `Effectiveness.lean`)**:
    - Theorem 4 (Effectiveness of DISCD Framework, eqs. (20)–(22)): `IsMoreDiscriminativeLikelihood`,
      direct inhabitation on eq. (17) `constituentGammaLikelihood`
@@ -317,7 +379,10 @@ All mathematical definitions, theorems, worked examples, and quantitative table 
    - Section III.F (Semantic Uncertainty and Bayes Risk): `expectedLoss`, `constituentBayesRisk`,
      `expectedLoss_pmf_zeroOne_eq_contInfo` (bridging to Mathlib's `PMF`),
      `expectedLoss_zeroOne_eq_one_sub`, `expectedLoss_cont_le_rand`,
-     `constituentBayesRisk_cont_le_rand`, `tendsto_constituentBayesRisk_atTop_zero`, and
+     `constituentBayesRisk_cont_le_rand`, `constituentBayesRisk_le_of_mlrp`,
+     `constituentBayesRisk_gamma_linear_cont_le_rand_of_mono`,
+     `constituentBayesRisk_uniform_cont_le_rand_of_mono`,
+     `errata_sec3f_nonuniform_metric_counterexample`, `tendsto_constituentBayesRisk_atTop_zero`, and
      `tendsto_constituentBayesRisk_gamma_linear_atTop_zero`.
    - Section IV (Table I Experimental Communication-Cost Comparison): `table1_discd1_lt_random1`,
      `table1_discd2_lt_random2`, `table1_discd1_avg_saving`, and `table1_discd2_avg_saving`.
@@ -327,8 +392,9 @@ All mathematical definitions, theorems, worked examples, and quantitative table 
 
 Statement discrepancies in the compiled preprint (entailment direction in Theorems 1 and 2,
 universal closure in Definition 4, fixed-depth-2 insufficiency for arbitrary FOL sentences,
-variable-width normalization in Definition 5, tolerance slack in Theorem 3, and
-sentence-confirmation versus likelihood-ratio discrimination in Theorem 4) are documented with
+variable-width normalization in Definition 5, tolerance slack / real-$\alpha$ domain / uniform-sampling
+limit in Theorem 3, sentence-confirmation versus likelihood-ratio discrimination in Theorem 4, and
+Bayes-risk dominance under non-uniform distance metrics in Section III.F) are documented with
 compiling counterexamples and amended theorems in `## Formalization Notes`.
 
 ## Module Mapping
@@ -338,6 +404,8 @@ compiling counterexamples and amended theorems in `## Formalization Notes`.
 | Section II.A, Finite World (Def 1, Thm 1, eqs. (1)–(2)) | `Papers.arxiv_2502_05744.FiniteWorld` | `worldLanguage`, `StateDescription`, `card_stateDescription`, `finiteWorldDNF`, `modelsSentence_finiteWorldDNF_iff`, `errata_thm1_reversed_entailment_counterexample` |
 | Section II.A, Infinite World (Thm 2, Defs 2–4, Worked Example, eqs. (3)–(9)) | `Papers.arxiv_2502_05744.InfiniteWorld` | `infiniteWorldHintikkaDNF`, `realize_infiniteWorldHintikkaDNF_iff`, `QPattern`, `AttributivePattern`, `ConstituentSpec`, `constituentSentence`, `card_constituents_of_width`, `bookExampleLanguage`, `everyPersonOwnsBookSentence`, `realize_everyPersonOwnsBookSentence_iff_dnf`, `natBookStructure_models_everyPersonOwnsBook` |
 | Sections II.B–C & III.A–C (Defs 5–6, Protocol eqs. (10)–(14)) | `Papers.arxiv_2502_05744.InductiveProbability` | `carnapConfirmation`, `sum_carnapConfirmation_eq_one`, `carnapPMF`, `contInfo`, `FOLMessage`, `messageEntails`, `messageConfirmation`, `IsOptimalUplinkMessage`, `bayesianUpdate`, `bayesianUpdate_list_foldl_eq_prod`, `IsOptimalDownlinkMessage`, `hypothesisConfirmation`, `IsDeducedHypothesis` |
-| Section III.D (Eqs. (15)–(19), Thm 3, Convergence) | `Papers.arxiv_2502_05744.Convergence` | `constituentGammaPrior`, `constituentGammaPrior_ratio_le_pow`, `constituentGammaLikelihood`, `tendsto_constituentGammaLikelihood_atTop_uniformSamplingLikelihood`, `constituentPosterior`, `minimalConstituentPosterior`, `pacBoundSum`, `pacBoundMax`, `exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax`, `exists_sampleSize_minimalConstituentPosterior_ge_one_sub`, `tendsto_minimalConstituentPosterior_gamma_linear_atTop_one` |
-| Sections III.E–F & IV (Thm 4, Eqs. (20)–(22), Bayes Risk, Table I) | `Papers.arxiv_2502_05744.Effectiveness` | `IsMoreDiscriminativeLikelihood`, `constituentGammaLikelihood_const_isMoreDiscriminative`, `constituentGammaLikelihood_linear_isMoreDiscriminative`, `minimalConstituentPosterior_cont_ge_rand`, `posteriorErrorOdds_cont_le_rand`, `expectedLoss_pmf_zeroOne_eq_contInfo`, `constituentBayesRisk_cont_le_rand`, `tendsto_constituentBayesRisk_gamma_linear_atTop_zero`, `table1_discd1_avg_saving`, `table1_discd2_avg_saving` |
-| Cross-Section Umbrella & End-to-End Integration | `Papers.arxiv_2502_05744` | `constituentGammaLikelihood_update_eq_mul_carnapConfirmation`, `minimalConstituentContInfo_cont_le_rand`, `gammaPrior_gammaLikelihood_discd_dominance`, `finiteWorld_carnapPMF_hypothesisConfirmation_le_one` |
+| Section III.D (Gamma Ratio Monotonicity) | `Papers.arxiv_2502_05744.GammaRatioAux` | `antitoneOn_gamma_add_div_rpow_mul_gamma` |
+| Section III.D (Eqs. (15)–(19), Thm 3, Convergence) | `Papers.arxiv_2502_05744.Convergence` | `constituentGammaPrior`, `constituentGammaPrior_ratio_le_pow`, `constituentGammaPrior_ratio_le_pow_real`, `constituentGammaLikelihood`, `tendsto_constituentGammaLikelihood_atTop_uniformSamplingLikelihood`, `constituentPosterior`, `minimalConstituentPosterior`, `pacBoundSum`, `pacBoundMax`, `exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax`, `exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax_real`, `exists_sampleSize_minimalConstituentPosterior_ge_one_sub`, `tendsto_minimalConstituentPosterior_gamma_linear_atTop_one` |
+| Section III.D (Sharpness Counterexamples) | `Papers.arxiv_2502_05744.ConvergenceCounterexamples` | `errata_thm3_fractional_alpha_gammaPrior_counterexample`, `errata_thm3_finite_lambda_counterexample` |
+| Sections III.E–F & IV (Thm 4, Eqs. (20)–(22), Bayes Risk, Table I) | `Papers.arxiv_2502_05744.Effectiveness` | `IsMoreDiscriminativeLikelihood`, `constituentGammaLikelihood_const_isMoreDiscriminative`, `constituentGammaLikelihood_linear_isMoreDiscriminative`, `minimalConstituentPosterior_cont_ge_rand`, `posteriorErrorOdds_cont_le_rand`, `expectedLoss_pmf_zeroOne_eq_contInfo`, `constituentBayesRisk_cont_le_rand`, `constituentBayesRisk_le_of_mlrp`, `constituentBayesRisk_gamma_linear_cont_le_rand_of_mono`, `constituentBayesRisk_uniform_cont_le_rand_of_mono`, `errata_sec3f_nonuniform_metric_counterexample`, `tendsto_constituentBayesRisk_gamma_linear_atTop_zero`, `table1_discd1_avg_saving`, `table1_discd2_avg_saving` |
+| Cross-Section Umbrella & End-to-End Integration | `Papers.arxiv_2502_05744.Umbrella` | `constituentGammaLikelihood_update_eq_mul_carnapConfirmation`, `minimalConstituentContInfo_cont_le_rand`, `gammaPrior_gammaLikelihood_discd_dominance`, `finiteWorld_carnapPMF_hypothesisConfirmation_le_one` |

@@ -19,6 +19,7 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Section V (Part 1a): Batch $\alpha$-Regret and Limiting Regimes
@@ -33,9 +34,11 @@ Gastpar, *"The Conditional Regret-Capacity Theorem for Batch Universal Predictio
 * Real-valued `batchAlphaMoment` and `batchAlphaRegret` (Eqs. (46)–(47)) together with canonical
   `ℝ≥0∞`-valued `batchAlphaMomentENN`, `batchAlphaRegretENN`, `maxBatchAlphaRegretENN`, and
   `minimaxBatchAlphaRegret` over all conditional predictors.
-* Limit $\lim_{\alpha \to 1^+} R_\alpha(\hat{p}, \theta) = R(\hat{p}, \theta)$
-  (`ITW25_final.tex:254`) and limit $\lim_{\alpha \to \infty} R_\alpha(\hat{p}, \theta)$ together
-  with the canonical `ℝ≥0∞` worst-case batch/non-batched minimax equivalence (Eqs. (48)–(49)).
+* Support-general and unconditional `ℝ≥0∞` limits
+  $\lim_{\alpha \to 1^+} R_\alpha(\hat{p}, \theta) = R(\hat{p}, \theta)$
+  (`ITW25_final.tex:254`) and $\lim_{\alpha \to \infty} R_\alpha(\hat{p}, \theta)$ together
+  with the canonical `ℝ≥0∞` worst-case batch/non-batched minimax equivalence (Eqs. (48)–(49))
+  and a counterexample showing why common support `hsupp` is necessary in Eq. (49).
 -/
 
 public section
@@ -499,32 +502,67 @@ section AlphaRegretLimits
 
 variable [Fintype X]
 
+/-- Support-general derivative of `α ↦ batchAlphaMoment α p pHat θ` at $\alpha = 1$ equals
+`batchRegret p pHat θ`. -/
+theorem hasDerivAt_batchAlphaMoment_one_of_support {n : ℕ} (p : Θ → PMF X)
+    (pHat : (Fin n → X) → PMF X) (θ : Θ)
+    (hsupp : ∀ x y, iidBatchPMF n (p θ) x ≠ 0 → p θ y ≠ 0 → pHat x y ≠ 0) :
+    HasDerivAt (fun α : ℝ ↦ batchAlphaMoment α p pHat θ) (batchRegret p pHat θ) 1 := by
+  rw [batchRegret_def]; simp_rw [batchAlphaMoment_def, pmfRenyiSum_def]
+  refine HasDerivAt.fun_sum fun x _ ↦ ?_
+  by_cases hx : iidBatchPMF n (p θ) x = 0
+  · simp [hx, hasDerivAt_const]
+  · refine HasDerivAt.const_mul _ (HasDerivAt.fun_sum fun y _ ↦ ?_)
+    by_cases hy : p θ y = 0
+    · simp [hy, hasDerivAt_const]
+    · have hp_pos : 0 < (p θ y).toReal :=
+        ENNReal.toReal_pos hy ((p θ).apply_ne_top y)
+      have hpHat_pos : 0 < (pHat x y).toReal :=
+        ENNReal.toReal_pos (hsupp x y hx hy) ((pHat x).apply_ne_top y)
+      have hsub : HasDerivAt (fun α : ℝ ↦ α - 1) 1 1 := by
+        simpa using (hasDerivAt_id (1 : ℝ)).sub_const (1 : ℝ)
+      have hrpow : HasDerivAt (fun α : ℝ ↦ ((p θ y).toReal / (pHat x y).toReal) ^ (α - 1))
+          (Real.log ((p θ y).toReal / (pHat x y).toReal)) 1 := by
+        convert hsub.const_rpow (div_pos hp_pos hpHat_pos) using 1; simp
+      exact hrpow.const_mul (p θ y).toReal
+
 /-- Derivative of `α ↦ batchAlphaMoment α p pHat θ` at $\alpha = 1$ equals `batchRegret`. -/
 theorem hasDerivAt_batchAlphaMoment_one {n : ℕ} (p : Θ → PMF X)
     (pHat : (Fin n → X) → PMF X) (θ : Θ)
-    (hp : ∀ y : X, 0 < (p θ y).toReal) (hpHat : ∀ x y, 0 < (pHat x y).toReal) :
-    HasDerivAt (fun α : ℝ ↦ batchAlphaMoment α p pHat θ) (batchRegret p pHat θ) 1 := by
-  rw [batchRegret_def]; simp_rw [batchAlphaMoment_def, pmfRenyiSum_def]
-  refine HasDerivAt.fun_sum fun x _ ↦
-    HasDerivAt.const_mul _ (HasDerivAt.fun_sum fun y _ ↦ ?_)
-  have hsub : HasDerivAt (fun α : ℝ ↦ α - 1) 1 1 := by
-    simpa using (hasDerivAt_id (1 : ℝ)).sub_const (1 : ℝ)
-  have hrpow : HasDerivAt (fun α : ℝ ↦ ((p θ y).toReal / (pHat x y).toReal) ^ (α - 1))
-      (Real.log ((p θ y).toReal / (pHat x y).toReal)) 1 := by
-    convert hsub.const_rpow (div_pos (hp y) (hpHat x y)) using 1; simp
-  exact hrpow.const_mul (p θ y).toReal
+    (_hp : ∀ y : X, 0 < (p θ y).toReal) (hpHat : ∀ x y, 0 < (pHat x y).toReal) :
+    HasDerivAt (fun α : ℝ ↦ batchAlphaMoment α p pHat θ) (batchRegret p pHat θ) 1 :=
+  hasDerivAt_batchAlphaMoment_one_of_support p pHat θ fun x y _ _ ↦ by
+    intro h0; exact (hpHat x y).ne' (by simp [h0])
+
+/-- **Support-general limit $\alpha \to 1$ of batch $\alpha$-regret**
+(Section V, `ITW25_final.tex:254`). -/
+theorem tendsto_batchAlphaRegret_nhdsNE_one_of_support {n : ℕ} (p : Θ → PMF X)
+    (pHat : (Fin n → X) → PMF X) (θ : Θ)
+    (hsupp : ∀ x y, iidBatchPMF n (p θ) x ≠ 0 → p θ y ≠ 0 → pHat x y ≠ 0) :
+    Tendsto (fun α : ℝ ↦ batchAlphaRegret α p pHat θ) (𝓝[≠] 1) (𝓝 (batchRegret p pHat θ)) := by
+  let g : ℝ → ℝ := fun α ↦ Real.log (batchAlphaMoment α p pHat θ)
+  have hgd : HasDerivAt g (batchRegret p pHat θ) 1 := by
+    simpa [g] using (hasDerivAt_batchAlphaMoment_one_of_support p pHat θ hsupp).log (by simp)
+  have heq : slope g 1 = fun α : ℝ ↦ batchAlphaRegret α p pHat θ := by
+    ext α; simp [slope, g, batchAlphaRegret_def]
+  rw [← heq]; exact hasDerivAt_iff_tendsto_slope.1 hgd
 
 /-- **Limit $\alpha \to 1$ of batch $\alpha$-regret** (Section V, `ITW25_final.tex:254`). -/
 theorem tendsto_batchAlphaRegret_nhdsNE_one {n : ℕ} (p : Θ → PMF X)
     (pHat : (Fin n → X) → PMF X) (θ : Θ)
-    (hp : ∀ y : X, 0 < (p θ y).toReal) (hpHat : ∀ x y, 0 < (pHat x y).toReal) :
-    Tendsto (fun α : ℝ ↦ batchAlphaRegret α p pHat θ) (𝓝[≠] 1) (𝓝 (batchRegret p pHat θ)) := by
-  let g : ℝ → ℝ := fun α ↦ Real.log (batchAlphaMoment α p pHat θ)
-  have hgd : HasDerivAt g (batchRegret p pHat θ) 1 := by
-    simpa [g] using (hasDerivAt_batchAlphaMoment_one p pHat θ hp hpHat).log (by simp)
-  have heq : slope g 1 = fun α : ℝ ↦ batchAlphaRegret α p pHat θ := by
-    ext α; simp [slope, g, batchAlphaRegret_def]
-  rw [← heq]; exact hasDerivAt_iff_tendsto_slope.1 hgd
+    (_hp : ∀ y : X, 0 < (p θ y).toReal) (hpHat : ∀ x y, 0 < (pHat x y).toReal) :
+    Tendsto (fun α : ℝ ↦ batchAlphaRegret α p pHat θ) (𝓝[≠] 1) (𝓝 (batchRegret p pHat θ)) :=
+  tendsto_batchAlphaRegret_nhdsNE_one_of_support p pHat θ fun x y _ _ ↦ by
+    intro h0; exact (hpHat x y).ne' (by simp [h0])
+
+/-- **Support-general right-hand limit $\alpha \to 1^+$ of batch $\alpha$-regret**
+(Section V, `ITW25_final.tex:254`). -/
+theorem tendsto_batchAlphaRegret_nhdsWithin_one_of_support {n : ℕ} (p : Θ → PMF X)
+    (pHat : (Fin n → X) → PMF X) (θ : Θ)
+    (hsupp : ∀ x y, iidBatchPMF n (p θ) x ≠ 0 → p θ y ≠ 0 → pHat x y ≠ 0) :
+    Tendsto (fun α : ℝ ↦ batchAlphaRegret α p pHat θ) (𝓝[>] 1) (𝓝 (batchRegret p pHat θ)) :=
+  (tendsto_batchAlphaRegret_nhdsNE_one_of_support p pHat θ hsupp).mono_left
+    (nhdsWithin_mono 1 fun _ hα ↦ ne_of_gt hα)
 
 /-- **Right-hand limit $\alpha \to 1^+$ of batch $\alpha$-regret**
 (Section V, `ITW25_final.tex:254`). -/
@@ -734,6 +772,350 @@ theorem minimaxWorstCaseBatchRegret_eq_nonBatched {n : ℕ} (p : Θ → PMF X)
     refine le_iInf fun pHat ↦ iInf_le_of_le (pHat x₀) ?_
     exact iSup_mono fun θ ↦
       worstCaseNonBatchedRegretENN_le_worstCaseBatchRegretENN p pHat θ (hx₀ θ)
+
+/-- **Unconditional limit $\alpha \to 1^+$ of canonical `ℝ≥0∞`-valued batch $\alpha$-regret**
+(Section V, `ITW25_final.tex:254`):
+for every family $p$, arbitrary conditional predictor $\hat{p}$, and parameter $\theta$,
+$\lim_{\alpha \to 1^+} R_\alpha(\hat{p}, \theta) = R(\hat{p}, \theta)$ in `[0, ∞]`. -/
+theorem tendsto_batchAlphaRegretENN_nhdsWithin_one {n : ℕ} (p : Θ → PMF X)
+    (pHat : (Fin n → X) → PMF X) (θ : Θ) :
+    Tendsto (fun α : ℝ ↦ batchAlphaRegretENN α p pHat θ) (𝓝[>] 1)
+      (𝓝 (batchRegretENN p pHat θ)) := by
+  by_cases hsupp : ∀ x y, iidBatchPMF n (p θ) x ≠ 0 → p θ y ≠ 0 → pHat x y ≠ 0
+  · rw [batchRegretENN_eq_ofReal_batchRegret p pHat θ hsupp]
+    have hcont : Tendsto (fun α : ℝ ↦ ENNReal.ofReal (batchAlphaRegret α p pHat θ)) (𝓝[>] 1)
+        (𝓝 (ENNReal.ofReal (batchRegret p pHat θ))) :=
+      (ENNReal.continuous_ofReal.tendsto _).comp
+        (tendsto_batchAlphaRegret_nhdsWithin_one_of_support p pHat θ hsupp)
+    refine hcont.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with α (hα : 1 < α)
+    exact (batchAlphaRegretENN_eq_ofReal_of_support hα p pHat θ hsupp).symm
+  · push Not at hsupp
+    rw [batchRegretENN_eq_top_of_exists_zero p pHat θ hsupp]
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with α (hα : 1 < α)
+    exact (batchAlphaRegretENN_eq_top_of_exists_zero hα p pHat θ hsupp).symm
+
+/-- **Unconditional limit $\alpha \to \infty$ of canonical `ℝ≥0∞`-valued batch $\alpha$-regret**
+(Eq. (48), `ITW25_final.tex:258`):
+for every family $p$, arbitrary conditional predictor $\hat{p}$, and parameter $\theta$,
+$\lim_{\alpha \to \infty} R_\alpha(\hat{p}, \theta) = D_\infty(Y \Vert \hat{Y} \mid X^n)$
+in `[0, ∞]`. -/
+theorem tendsto_batchAlphaRegretENN_atTop {n : ℕ} (p : Θ → PMF X)
+    (pHat : (Fin n → X) → PMF X) (θ : Θ) :
+    Tendsto (fun α : ℝ ↦ batchAlphaRegretENN α p pHat θ) atTop
+      (𝓝 (worstCaseBatchRegretENN p pHat θ)) := by
+  by_cases hsupp : ∀ x y, iidBatchPMF n (p θ) x ≠ 0 → p θ y ≠ 0 → pHat x y ≠ 0
+  · let S : Finset ((Fin n → X) × X) :=
+      Finset.univ.filter fun xy ↦ iidBatchPMF n (p θ) xy.1 ≠ 0 ∧ p θ xy.2 ≠ 0
+    obtain ⟨x_init, hx_init⟩ := (iidBatchPMF n (p θ)).support_nonempty
+    obtain ⟨y_init, hy_init⟩ := (p θ).support_nonempty
+    have hS : S.Nonempty := ⟨(x_init, y_init), Finset.mem_filter.2
+      ⟨Finset.mem_univ _, ((iidBatchPMF n (p θ)).mem_support_iff x_init).1 hx_init,
+        ((p θ).mem_support_iff y_init).1 hy_init⟩⟩
+    let W : ℝ := S.sup' hS fun xy : (Fin n → X) × X ↦
+      Real.log ((p θ xy.2).toReal / (pHat xy.1 xy.2).toReal)
+    let M : ℝ := Real.exp W
+    have hM_pos : 0 < M := Real.exp_pos W
+    obtain ⟨⟨x₀, y₀⟩, hxy₀S, hxy₀⟩ := Finset.exists_mem_eq_sup' hS
+      (fun xy : (Fin n → X) × X ↦ Real.log ((p θ xy.2).toReal / (pHat xy.1 xy.2).toReal))
+    have hx₀_ne : iidBatchPMF n (p θ) x₀ ≠ 0 := (Finset.mem_filter.1 hxy₀S).2.1
+    have hy₀_ne : p θ y₀ ≠ 0 := (Finset.mem_filter.1 hxy₀S).2.2
+    have hx₀_pos : 0 < (iidBatchPMF n (p θ) x₀).toReal :=
+      ENNReal.toReal_pos hx₀_ne ((iidBatchPMF n (p θ)).apply_ne_top x₀)
+    have hy₀_pos : 0 < (p θ y₀).toReal :=
+      ENNReal.toReal_pos hy₀_ne ((p θ).apply_ne_top y₀)
+    have hpHat₀_pos : 0 < (pHat x₀ y₀).toReal :=
+      ENNReal.toReal_pos (hsupp x₀ y₀ hx₀_ne hy₀_ne) ((pHat x₀).apply_ne_top y₀)
+    have hM_eq : M = (p θ y₀).toReal / (pHat x₀ y₀).toReal := by
+      rw [show M = Real.exp W from rfl, show W = Real.log _ from hxy₀,
+        Real.exp_log (div_pos hy₀_pos hpHat₀_pos)]
+    have hratio_le : ∀ xy ∈ S, (p θ xy.2).toReal / (pHat xy.1 xy.2).toReal ≤ M :=
+      fun xy hxy ↦ by
+        have hx_ne : iidBatchPMF n (p θ) xy.1 ≠ 0 := (Finset.mem_filter.1 hxy).2.1
+        have hy_ne : p θ xy.2 ≠ 0 := (Finset.mem_filter.1 hxy).2.2
+        have hy_pos : 0 < (p θ xy.2).toReal :=
+          ENNReal.toReal_pos hy_ne ((p θ).apply_ne_top xy.2)
+        have hq_pos : 0 < (pHat xy.1 xy.2).toReal :=
+          ENNReal.toReal_pos (hsupp xy.1 xy.2 hx_ne hy_ne) ((pHat xy.1).apply_ne_top xy.2)
+        exact (Real.log_le_iff_le_exp (div_pos hy_pos hq_pos)).1 <|
+          Finset.le_sup' (fun z : (Fin n → X) × X ↦
+            Real.log ((p θ z.2).toReal / (pHat z.1 z.2).toReal)) hxy
+    have hsum_S_p :
+        ∑ xy ∈ S, (iidBatchPMF n (p θ) xy.1).toReal * (p θ xy.2).toReal = 1 := by
+      calc ∑ xy ∈ S, (iidBatchPMF n (p θ) xy.1).toReal * (p θ xy.2).toReal
+          = ∑ xy : (Fin n → X) × X,
+              (iidBatchPMF n (p θ) xy.1).toReal * (p θ xy.2).toReal := by
+            refine Finset.sum_subset (Finset.subset_univ _) fun xy _ hnot ↦ ?_
+            have h' : iidBatchPMF n (p θ) xy.1 = 0 ∨ p θ xy.2 = 0 := by
+              simp only [S, Finset.mem_filter, Finset.mem_univ, true_and,
+                not_and_or, not_not] at hnot
+              exact hnot
+            rcases h' with hx | hy
+            · simp [hx]
+            · simp [hy]
+        _ = ∑ x : Fin n → X, ∑ y : X,
+              (iidBatchPMF n (p θ) x).toReal * (p θ y).toReal := Fintype.sum_prod_type _
+        _ = 1 := by
+            simp_rw [← Finset.mul_sum, PMF.sum_toReal_eq_one, mul_one, PMF.sum_toReal_eq_one]
+    have hW_nonneg : 0 ≤ W := by
+      by_contra hW_neg
+      have hM_lt : M < 1 := Real.exp_lt_one_iff.2 (not_le.1 hW_neg)
+      have hlt : ∑ xy ∈ S, (iidBatchPMF n (p θ) xy.1).toReal * (p θ xy.2).toReal <
+          ∑ xy ∈ S, (iidBatchPMF n (p θ) xy.1).toReal * (pHat xy.1 xy.2).toReal := by
+        refine Finset.sum_lt_sum (fun xy hxy ↦ ?_) ⟨(x₀, y₀), hxy₀S, ?_⟩
+        · have hx_ne : iidBatchPMF n (p θ) xy.1 ≠ 0 := (Finset.mem_filter.1 hxy).2.1
+          have hy_ne : p θ xy.2 ≠ 0 := (Finset.mem_filter.1 hxy).2.2
+          have hq_pos : 0 < (pHat xy.1 xy.2).toReal :=
+            ENNReal.toReal_pos (hsupp xy.1 xy.2 hx_ne hy_ne) ((pHat xy.1).apply_ne_top xy.2)
+          have hle : (p θ xy.2).toReal ≤ M * (pHat xy.1 xy.2).toReal :=
+            (div_le_iff₀ hq_pos).1 (hratio_le xy hxy)
+          have hle' : (p θ xy.2).toReal ≤ (pHat xy.1 xy.2).toReal :=
+            hle.trans (mul_le_of_le_one_left hq_pos.le hM_lt.le)
+          exact mul_le_mul_of_nonneg_left hle' (iidBatchPMF_toReal_nonneg n (p θ) xy.1)
+        · have hle : (p θ y₀).toReal ≤ M * (pHat x₀ y₀).toReal :=
+            (div_le_iff₀ hpHat₀_pos).1 (hratio_le (x₀, y₀) hxy₀S)
+          have hlt' : (p θ y₀).toReal < (pHat x₀ y₀).toReal :=
+            hle.trans_lt (mul_lt_of_lt_one_left hpHat₀_pos hM_lt)
+          exact mul_lt_mul_of_pos_left hlt' hx₀_pos
+      have hle_one :
+          ∑ xy ∈ S, (iidBatchPMF n (p θ) xy.1).toReal * (pHat xy.1 xy.2).toReal ≤ 1 := by
+        calc ∑ xy ∈ S, (iidBatchPMF n (p θ) xy.1).toReal * (pHat xy.1 xy.2).toReal
+            ≤ ∑ xy : (Fin n → X) × X,
+                (iidBatchPMF n (p θ) xy.1).toReal * (pHat xy.1 xy.2).toReal :=
+              Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦
+                mul_nonneg (iidBatchPMF_toReal_nonneg _ _ _) ENNReal.toReal_nonneg
+          _ = ∑ x : Fin n → X, ∑ y : X,
+                (iidBatchPMF n (p θ) x).toReal * (pHat x y).toReal := Fintype.sum_prod_type _
+          _ = 1 := by
+              simp_rw [← Finset.mul_sum, PMF.sum_toReal_eq_one, mul_one, PMF.sum_toReal_eq_one]
+      linarith
+    have hworst_eq : worstCaseBatchRegretENN p pHat θ = ENNReal.ofReal W := by
+      rw [worstCaseBatchRegretENN_def, renyiDiv_top]
+      set μ := (iidBatchPMF n (p θ)).toMeasure.prod (p θ).toMeasure
+      set ν := (iidBatchPMF n (p θ)).toMeasure ⊗ₘ Kernel.ofPMF pHat
+      have hiff : ∀ c : ℝ, 0 ≤ c → (maxDiv μ ν ≤ ENNReal.ofReal c ↔ W ≤ c) := fun c hc ↦ by
+        rw [maxDiv_le_ofReal_iff hc, prod_le_smul_compProd_iff]
+        refine ⟨fun h ↦ Finset.sup'_le _ _ fun xy hxy ↦ ?_, fun h x y hx ↦ ?_⟩
+        · have hx_ne : iidBatchPMF n (p θ) xy.1 ≠ 0 := (Finset.mem_filter.1 hxy).2.1
+          have hy_ne : p θ xy.2 ≠ 0 := (Finset.mem_filter.1 hxy).2.2
+          have hy_pos : 0 < (p θ xy.2).toReal :=
+            ENNReal.toReal_pos hy_ne ((p θ).apply_ne_top xy.2)
+          have hq_pos : 0 < (pHat xy.1 xy.2).toReal :=
+            ENNReal.toReal_pos (hsupp xy.1 xy.2 hx_ne hy_ne) ((pHat xy.1).apply_ne_top xy.2)
+          have hxy' : (p θ xy.2).toReal ≤ Real.exp c * (pHat xy.1 xy.2).toReal := by
+            have hle := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+              ((pHat xy.1).apply_ne_top xy.2)) (h xy.1 xy.2 hx_ne)
+            simpa [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos c).le] using hle
+          exact (Real.log_le_iff_le_exp (div_pos hy_pos hq_pos)).2 ((div_le_iff₀ hq_pos).2 hxy')
+        · by_cases hy : p θ y = 0
+          · simp [hy]
+          · have hxy_S : (x, y) ∈ S := Finset.mem_filter.2 ⟨Finset.mem_univ _, hx, hy⟩
+            have hy_pos : 0 < (p θ y).toReal :=
+              ENNReal.toReal_pos hy ((p θ).apply_ne_top y)
+            have hq_pos : 0 < (pHat x y).toReal :=
+              ENNReal.toReal_pos (hsupp x y hx hy) ((pHat x).apply_ne_top y)
+            have hlog : Real.log ((p θ y).toReal / (pHat x y).toReal) ≤ c :=
+              (Finset.le_sup' (fun z : (Fin n → X) × X ↦
+                Real.log ((p θ z.2).toReal / (pHat z.1 z.2).toReal)) hxy_S).trans h
+            have hreal : (p θ y).toReal ≤ Real.exp c * (pHat x y).toReal :=
+              (div_le_iff₀ hq_pos).1 ((Real.log_le_iff_le_exp (div_pos hy_pos hq_pos)).1 hlog)
+            have hofReal := ENNReal.ofReal_le_ofReal hreal
+            rw [ENNReal.ofReal_mul (Real.exp_pos c).le,
+              ENNReal.ofReal_toReal ((p θ).apply_ne_top y),
+              ENNReal.ofReal_toReal ((pHat x).apply_ne_top y)] at hofReal
+            exact hofReal
+      have hle : maxDiv μ ν ≤ ENNReal.ofReal W := (hiff W hW_nonneg).2 le_rfl
+      have hne_top : maxDiv μ ν ≠ ⊤ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle
+      have hW_le : W ≤ (maxDiv μ ν).toReal :=
+        (hiff _ ENNReal.toReal_nonneg).1 (by simp [ENNReal.ofReal_toReal hne_top])
+      exact le_antisymm hle
+        (by simpa [ENNReal.ofReal_toReal hne_top] using ENNReal.ofReal_le_ofReal hW_le)
+    have hmom_eq_sum : ∀ α : ℝ, batchAlphaMoment α p pHat θ =
+        ∑ xy ∈ S, (iidBatchPMF n (p θ) xy.1).toReal * (p θ xy.2).toReal *
+          ((p θ xy.2).toReal / (pHat xy.1 xy.2).toReal) ^ (α - 1) := fun α ↦ by
+      rw [batchAlphaMoment_def]
+      calc ∑ x : Fin n → X, (iidBatchPMF n (p θ) x).toReal * pmfRenyiSum α (p θ) (pHat x)
+          = ∑ x : Fin n → X, ∑ y : X, (iidBatchPMF n (p θ) x).toReal *
+              ((p θ y).toReal * ((p θ y).toReal / (pHat x y).toReal) ^ (α - 1)) := by
+            refine Finset.sum_congr rfl fun x _ ↦ by rw [pmfRenyiSum_def, Finset.mul_sum]
+        _ = ∑ xy : (Fin n → X) × X, (iidBatchPMF n (p θ) xy.1).toReal *
+              ((p θ xy.2).toReal * ((p θ xy.2).toReal / (pHat xy.1 xy.2).toReal) ^ (α - 1)) :=
+            (Fintype.sum_prod_type fun xy : (Fin n → X) × X ↦
+              (iidBatchPMF n (p θ) xy.1).toReal * ((p θ xy.2).toReal *
+                ((p θ xy.2).toReal / (pHat xy.1 xy.2).toReal) ^ (α - 1))).symm
+        _ = ∑ xy ∈ S, (iidBatchPMF n (p θ) xy.1).toReal * (p θ xy.2).toReal *
+              ((p θ xy.2).toReal / (pHat xy.1 xy.2).toReal) ^ (α - 1) := by
+            rw [← Finset.sum_subset (Finset.subset_univ S)]
+            · refine Finset.sum_congr rfl fun xy _ ↦ by ring
+            · intro xy _ hnot
+              have h' : iidBatchPMF n (p θ) xy.1 = 0 ∨ p θ xy.2 = 0 := by
+                simp only [S, Finset.mem_filter, Finset.mem_univ, true_and,
+                  not_and_or, not_not] at hnot
+                exact hnot
+              rcases h' with hx | hy
+              · simp [hx]
+              · simp [hy]
+    set c₀ : ℝ := (iidBatchPMF n (p θ) x₀).toReal * (p θ y₀).toReal
+    have hc₀_pos : 0 < c₀ := mul_pos hx₀_pos hy₀_pos
+    have hupper : ∀ᶠ α : ℝ in atTop, batchAlphaRegret α p pHat θ ≤ W := by
+      filter_upwards [eventually_gt_atTop (1 : ℝ)] with α hα
+      have hα1 : 0 < α - 1 := sub_pos.2 hα
+      have hmom_le : batchAlphaMoment α p pHat θ ≤ M ^ (α - 1) := by
+        rw [hmom_eq_sum]
+        calc ∑ xy ∈ S, (iidBatchPMF n (p θ) xy.1).toReal * (p θ xy.2).toReal *
+                ((p θ xy.2).toReal / (pHat xy.1 xy.2).toReal) ^ (α - 1)
+            ≤ ∑ xy ∈ S, (iidBatchPMF n (p θ) xy.1).toReal * (p θ xy.2).toReal * M ^ (α - 1) :=
+              Finset.sum_le_sum fun xy hxy ↦ mul_le_mul_of_nonneg_left
+                (Real.rpow_le_rpow (div_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg)
+                  (hratio_le xy hxy) hα1.le)
+                (mul_nonneg (iidBatchPMF_toReal_nonneg _ _ _) ENNReal.toReal_nonneg)
+          _ = M ^ (α - 1) := by rw [← Finset.sum_mul, hsum_S_p, one_mul]
+      have hmom_pos : 0 < batchAlphaMoment α p pHat θ := by
+        have hterm_pos : 0 < c₀ * M ^ (α - 1) := mul_pos hc₀_pos (Real.rpow_pos_of_pos hM_pos _)
+        have hterm_le : c₀ * M ^ (α - 1) ≤ batchAlphaMoment α p pHat θ := by
+          rw [hmom_eq_sum]
+          refine (show c₀ * M ^ (α - 1) ≤ (iidBatchPMF n (p θ) x₀).toReal * (p θ y₀).toReal *
+              ((p θ y₀).toReal / (pHat x₀ y₀).toReal) ^ (α - 1) by
+            rw [hM_eq]) |>.trans ?_
+          exact Finset.single_le_sum
+            (f := fun xy : (Fin n → X) × X ↦
+              (iidBatchPMF n (p θ) xy.1).toReal * (p θ xy.2).toReal *
+                ((p θ xy.2).toReal / (pHat xy.1 xy.2).toReal) ^ (α - 1))
+            (fun xy _ ↦ mul_nonneg
+              (mul_nonneg (iidBatchPMF_toReal_nonneg _ _ _) ENNReal.toReal_nonneg)
+              (Real.rpow_nonneg (div_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg) _))
+            hxy₀S
+        exact hterm_pos.trans_le hterm_le
+      rw [batchAlphaRegret_def]
+      calc (α - 1)⁻¹ * Real.log (batchAlphaMoment α p pHat θ)
+          ≤ (α - 1)⁻¹ * Real.log (M ^ (α - 1)) := mul_le_mul_of_nonneg_left
+            (Real.log_le_log hmom_pos hmom_le) (inv_nonneg.2 hα1.le)
+        _ = W := by rw [Real.log_rpow hM_pos, Real.log_exp, inv_mul_cancel_left₀ hα1.ne']
+    have hlower : ∀ᶠ α : ℝ in atTop,
+        (α - 1)⁻¹ * Real.log c₀ + W ≤ batchAlphaRegret α p pHat θ := by
+      filter_upwards [eventually_gt_atTop (1 : ℝ)] with α hα
+      have hα1 : 0 < α - 1 := sub_pos.2 hα
+      have hmom_ge : c₀ * M ^ (α - 1) ≤ batchAlphaMoment α p pHat θ := by
+        rw [hmom_eq_sum]
+        refine (show c₀ * M ^ (α - 1) ≤ (iidBatchPMF n (p θ) x₀).toReal * (p θ y₀).toReal *
+            ((p θ y₀).toReal / (pHat x₀ y₀).toReal) ^ (α - 1) by
+          rw [hM_eq]) |>.trans ?_
+        exact Finset.single_le_sum
+          (f := fun xy : (Fin n → X) × X ↦
+            (iidBatchPMF n (p θ) xy.1).toReal * (p θ xy.2).toReal *
+              ((p θ xy.2).toReal / (pHat xy.1 xy.2).toReal) ^ (α - 1))
+          (fun xy _ ↦ mul_nonneg
+            (mul_nonneg (iidBatchPMF_toReal_nonneg _ _ _) ENNReal.toReal_nonneg)
+            (Real.rpow_nonneg (div_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg) _))
+          hxy₀S
+      rw [batchAlphaRegret_def]
+      calc (α - 1)⁻¹ * Real.log c₀ + W = (α - 1)⁻¹ * Real.log (c₀ * M ^ (α - 1)) := by
+            rw [Real.log_mul hc₀_pos.ne' (Real.rpow_pos_of_pos hM_pos _).ne',
+              Real.log_rpow hM_pos, Real.log_exp, mul_add, inv_mul_cancel_left₀ hα1.ne']
+        _ ≤ (α - 1)⁻¹ * Real.log (batchAlphaMoment α p pHat θ) := mul_le_mul_of_nonneg_left
+            (Real.log_le_log (mul_pos hc₀_pos (Real.rpow_pos_of_pos hM_pos _)) hmom_ge)
+            (inv_nonneg.2 hα1.le)
+    have hlim_low : Tendsto (fun α : ℝ ↦ (α - 1)⁻¹ * Real.log c₀ + W) atTop (𝓝 W) := by
+      have hinv : Tendsto (fun α : ℝ ↦ (α - 1)⁻¹) atTop (𝓝 0) :=
+        tendsto_inv_atTop_zero.comp (tendsto_id.atTop_add tendsto_const_nhds)
+      simpa using (hinv.mul_const (Real.log c₀)).add tendsto_const_nhds
+    have hlim_real : Tendsto (fun α : ℝ ↦ batchAlphaRegret α p pHat θ) atTop (𝓝 W) :=
+      tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim_low tendsto_const_nhds hlower hupper
+    rw [hworst_eq]
+    have hcont : Tendsto (fun α : ℝ ↦ ENNReal.ofReal (batchAlphaRegret α p pHat θ)) atTop
+        (𝓝 (ENNReal.ofReal W)) :=
+      (ENNReal.continuous_ofReal.tendsto _).comp hlim_real
+    refine hcont.congr' ?_
+    filter_upwards [eventually_gt_atTop (1 : ℝ)] with α hα
+    exact (batchAlphaRegretENN_eq_ofReal_of_support hα p pHat θ hsupp).symm
+  · push Not at hsupp
+    obtain ⟨x, y, hx, hy, hq0⟩ := hsupp
+    have htop : worstCaseBatchRegretENN p pHat θ = ⊤ := by
+      rw [worstCaseBatchRegretENN_def, renyiDiv_top]
+      by_contra hne
+      have hle := (maxDiv_le_iff hne).1 le_rfl
+      have hxy := (prod_le_smul_compProd_iff (p θ) pHat _).1 hle x y hx
+      rw [hq0, mul_zero] at hxy
+      exact hy (le_antisymm hxy zero_le)
+    rw [htop]
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_gt_atTop (1 : ℝ)] with α hα
+    exact (batchAlphaRegretENN_eq_top_of_exists_zero hα p pHat θ ⟨x, y, hx, hy, hq0⟩).symm
+
+/-- **Counterexample showing `hsupp` is necessary in
+`minimaxWorstCaseBatchRegret_eq_nonBatched`** (Eq. (49), `ITW25_final.tex:259`):
+on $\Theta = \mathrm{Bool}$, $X = \mathrm{Bool}$, $n = 1$, and $p_\theta = \delta_\theta$,
+the family has no common-support training batch $x_0$, and the minimax worst-case batch regret
+equals $0$ while the minimax worst-case non-batched regret is at least $\log 2 > 0$. -/
+theorem minimaxWorstCaseBatchRegret_eq_nonBatched_fails_without_hsupp :
+    ∃ (p : Bool → PMF Bool),
+      ¬ (∃ x₀ : Fin 1 → Bool, ∀ θ : Bool, iidBatchPMF 1 (p θ) x₀ ≠ 0) ∧
+      (⨅ pHat : (Fin 1 → Bool) → PMF Bool, ⨆ θ : Bool, worstCaseBatchRegretENN p pHat θ) <
+        ⨅ qHat : PMF Bool, ⨆ θ : Bool, worstCaseNonBatchedRegretENN p qHat θ := by
+  refine ⟨PMF.pure, ?_, ?_⟩
+  · rintro ⟨x₀, hx₀⟩
+    have h1 := hx₀ (!(x₀ 0))
+    simp [iidBatchPMF_apply, PMF.pure_apply] at h1
+  · let pHatStar : (Fin 1 → Bool) → PMF Bool := fun x ↦ PMF.pure (x 0)
+    have hbatch_zero :
+        (⨅ pHat : (Fin 1 → Bool) → PMF Bool,
+            ⨆ θ : Bool, worstCaseBatchRegretENN PMF.pure pHat θ) = 0 := by
+      refine le_antisymm (iInf_le_of_le pHatStar ?_) zero_le
+      refine iSup_le fun θ ↦ ?_
+      rw [worstCaseBatchRegretENN_def, renyiDiv_top]
+      have hle : maxDiv ((iidBatchPMF 1 (PMF.pure θ)).toMeasure.prod (PMF.pure θ).toMeasure)
+          ((iidBatchPMF 1 (PMF.pure θ)).toMeasure ⊗ₘ Kernel.ofPMF pHatStar) ≤
+          ENNReal.ofReal 0 := by
+        rw [maxDiv_le_ofReal_iff le_rfl, prod_le_smul_compProd_iff]
+        intro x y hx
+        have hx0 : x 0 = θ := by
+          by_contra hne
+          apply hx
+          simp [iidBatchPMF_apply, PMF.pure_apply, hne]
+        dsimp [pHatStar]
+        rw [hx0, Real.exp_zero, ENNReal.ofReal_one, one_mul]
+      simpa using hle
+    have hnon_ge : ENNReal.ofReal (Real.log 2) ≤
+        ⨅ qHat : PMF Bool, ⨆ θ : Bool, worstCaseNonBatchedRegretENN PMF.pure qHat θ := by
+      refine le_iInf fun qHat ↦ ?_
+      have hsum : (qHat true).toReal + (qHat false).toReal = 1 := by
+        simpa [Fintype.sum_bool] using PMF.sum_toReal_eq_one qHat
+      have hcases : (qHat true).toReal ≤ 1 / 2 ∨ (qHat false).toReal ≤ 1 / 2 := by
+        by_contra h
+        push Not at h
+        linarith
+      suffices h : ∃ θ : Bool,
+          ENNReal.ofReal (Real.log 2) ≤ worstCaseNonBatchedRegretENN PMF.pure qHat θ by
+        obtain ⟨θ, hθ⟩ := h
+        exact hθ.trans (le_iSup (fun θ' ↦ worstCaseNonBatchedRegretENN PMF.pure qHat θ') θ)
+      have hbound : ∀ θ : Bool, (qHat θ).toReal ≤ 1 / 2 →
+          ENNReal.ofReal (Real.log 2) ≤ worstCaseNonBatchedRegretENN PMF.pure qHat θ := by
+        intro θ hqθ
+        rw [worstCaseNonBatchedRegretENN_def, renyiDiv_top]
+        by_contra hlt
+        push Not at hlt
+        have hne : maxDiv (PMF.pure θ).toMeasure qHat.toMeasure ≠ ⊤ := hlt.ne_top
+        set c : ℝ := (maxDiv (PMF.pure θ).toMeasure qHat.toMeasure).toReal
+        have hc_lt : c < Real.log 2 := by
+          rw [← ENNReal.ofReal_lt_ofReal_iff (Real.log_pos one_lt_two)]
+          simpa [c, ENNReal.ofReal_toReal hne] using hlt
+        have hle := (maxDiv_le_ofReal_iff ENNReal.toReal_nonneg).1
+          (ENNReal.ofReal_toReal hne).ge
+        have hθ_le := (pmf_toMeasure_le_smul_iff (PMF.pure θ) qHat _).1 hle θ
+        have h1 : (1 : ℝ) ≤ Real.exp c * (qHat θ).toReal := by
+          have htoReal := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+            (qHat.apply_ne_top θ)) hθ_le
+          simpa [c, PMF.pure_apply, ENNReal.toReal_mul,
+            ENNReal.toReal_ofReal (Real.exp_pos _).le] using htoReal
+        have hexp : Real.exp c < 2 := by
+          simpa [Real.exp_log two_pos] using Real.exp_lt_exp.2 hc_lt
+        nlinarith [Real.exp_pos c]
+      rcases hcases with hT | hF
+      · exact ⟨true, hbound true hT⟩
+      · exact ⟨false, hbound false hF⟩
+    rw [hbatch_zero]
+    exact (ENNReal.ofReal_pos.2 (Real.log_pos one_lt_two)).trans_le hnon_ge
 
 end WorstCaseENN
 

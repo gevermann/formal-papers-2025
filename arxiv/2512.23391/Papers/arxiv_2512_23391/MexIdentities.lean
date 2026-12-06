@@ -27,8 +27,8 @@ proofs of Theorem 3 (`F_2(n) = p_{4,2}(n, \mathrm{blue})`) and Theorem 4
 
 ## Main declarations
 
-- Section 4 generating-series chain (`\eqref{F2-F3}`, `\eqref{F2pF3}`, `\eqref{Euler-hlp1}`,
-  `\eqref{Jacobi-hlp1}`): `f2Series_sub_f3Series_mul_tprod_eq_one`,
+- Section 4 generating-series chain (Eq. (4.2), Eq. (4.3), Eq. (4.4),
+  Eq. (4.5)): `f2Series_sub_f3Series_mul_tprod_eq_one`,
   `f2Series_add_f3Series_mul_tprod_eq_one`,
   `tprod_one_add_even_mul_tprod_one_sub_four_add_two_eq_one`,
   `tprod_one_sub_even_mul_ringInverse_tprod_one_add_even`,
@@ -47,8 +47,8 @@ proofs of Theorem 3 (`F_2(n) = p_{4,2}(n, \mathrm{blue})`) and Theorem 4
 ## Source correspondence (`GEA-MEL_2-color_even1colr.tex`)
 
 - §1: `F2_eq_pBlue`, `F3_eq_pBarBlue`.
-- §4 (`\label{sec proof F23}`, `\eqref{F2-F3}`, `\eqref{F2pF3}`, `\eqref{Euler-hlp1}`,
-  `\eqref{Jacobi-hlp1}`, lines 406–408, 420–423): `f2Series_sub_f3Series_mul_tprod_eq_one`,
+- §4 (Eq. (4.2), Eq. (4.3), Eq. (4.4),
+  Eq. (4.5), lines 406–408, 420–423): `f2Series_sub_f3Series_mul_tprod_eq_one`,
   `f2Series_add_f3Series_mul_tprod_eq_one`,
   `tprod_one_sub_even_mul_ringInverse_tprod_one_add_even`,
   `f2Series_mul_tprod_eq_tsum_negOnePow`, `f2Series_mul_tprod_eq_tsum_paired`,
@@ -57,8 +57,8 @@ proofs of Theorem 3 (`F_2(n) = p_{4,2}(n, \mathrm{blue})`) and Theorem 4
 
 ## Formalization Notes
 
-In the proof of Theorem 4 (`GEA-MEL_2-color_even1colr.tex:418-419`), subtracting `\eqref{F2-F3}`
-from `\eqref{F2pF3}` produces `1 - (1 + 2 \sum_{n \ge 1} (-1)^n q^{2n^2}) = -2 \sum_{n \ge 1}
+In the proof of Theorem 4 (`GEA-MEL_2-color_even1colr.tex:418-419`), subtracting Eq. (4.2)
+from Eq. (4.3) produces `1 - (1 + 2 \sum_{n \ge 1} (-1)^n q^{2n^2}) = -2 \sum_{n \ge 1}
 (-1)^n q^{2n^2}`, so dividing by `2` gives `\sum_{n \ge 0} (-1)^n q^{2(n+1)^2}` rather than
 `\sum_{n \ge 1} (-1)^n q^{2n^2} = \sum_{n \ge 0} (-1)^{n+1} q^{2(n+1)^2}` (the subsequent display
 `\sum_{n \ge 0} q^{8n^2+8n+2}(1 - q^{8n+6})` has the correct `+q^2` leading sign). Refuted by
@@ -213,8 +213,8 @@ private theorem hasSum_even_add_odd_of_X_pow_dvd {R : Type*} [CommRing R] [Topol
 
 end Helpers
 
-/-! ### Section 4 Identities: `\eqref{F2-F3}`, `\eqref{F2pF3}`, `\eqref{Euler-hlp1}`,
-`\eqref{Jacobi-hlp1}` -/
+/-! ### Section 4 Identities: Eq. (4.2), Eq. (4.3), Eq. (4.4),
+Eq. (4.5) -/
 
 section SectionFourProducts
 
@@ -325,7 +325,7 @@ theorem f2Series_sub_f3Series_eq_genFun_mul_odds (R : Type*) [CommRing R] :
   rw [Nat.Partition.coeff_genFun, Nat.Partition.coeff_oddsSeries, mul_comm]
   congr 1; exact Finset.sum_congr rfl fun p _ ↦ (prod_evenAltWeight_eq p).symm
 
-/-- Topology-free cleared-denominator form of `\eqref{F2-F3}` over any commutative ring `R`. -/
+/-- Topology-free cleared-denominator form of Eq. (4.2) over any commutative ring `R`. -/
 theorem f2Series_sub_f3Series_mul_eq_one (R : Type*) [CommRing R] :
     (f2Series R - f3Series R) *
       (expand 2 (NeZero.ne 2) (Nat.Partition.distinctsSeries R) *
@@ -347,7 +347,7 @@ theorem f2Series_sub_f3Series_mul_eq_one (R : Type*) [CommRing R] :
 section CommRingTProd
 variable (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R]
 
-/-- Cleared-denominator form of `\eqref{F2-F3}`:
+/-- Cleared-denominator form of Eq. (4.2):
 `(f2Series R - f3Series R) * ((-X^2; X^2)_\infty (X; X^2)_\infty^2) = 1`. -/
 theorem f2Series_sub_f3Series_mul_tprod_eq_one :
     (f2Series R - f3Series R) *
@@ -361,14 +361,14 @@ theorem f2Series_sub_f3Series_mul_tprod_eq_one :
   rw [← he, (Nat.Partition.hasProd_one_sub_X_pow_odd R).tprod_eq]
   exact f2Series_sub_f3Series_mul_eq_one R
 
-/-- `Ring.inverse` form of `\eqref{F2-F3}`. -/
+/-- `Ring.inverse` form of Eq. (4.2). -/
 theorem f2Series_sub_f3Series_eq_tprod_ringInverse :
     f2Series R - f3Series R =
       Ring.inverse ((∏' n : ℕ, (1 + (X : R⟦X⟧) ^ (2 * (n + 1)))) *
         (∏' n : ℕ, (1 - (X : R⟦X⟧) ^ (2 * n + 1))) ^ 2) :=
   eq_ringInverse_of_mul_eq_one (f2Series_sub_f3Series_mul_tprod_eq_one R)
 
-/-- Cleared-denominator form of `\eqref{F2pF3}`:
+/-- Cleared-denominator form of Eq. (4.3):
 `(f2Series R + f3Series R) * ((X^2; X^2)_\infty (X; X^2)_\infty^2) = 1`. -/
 theorem f2Series_add_f3Series_mul_tprod_eq_one :
     (f2Series R + f3Series R) *
@@ -377,14 +377,14 @@ theorem f2Series_add_f3Series_mul_tprod_eq_one :
   rw [f2Series_add_f3Series, mul_comm (∏' n : ℕ, (1 - (X : R⟦X⟧) ^ (2 * (n + 1))))]
   exact fSeries_mul_tprod_eq_one R
 
-/-- `Ring.inverse` form of `\eqref{F2pF3}`. -/
+/-- `Ring.inverse` form of Eq. (4.3). -/
 theorem f2Series_add_f3Series_eq_tprod_ringInverse :
     f2Series R + f3Series R =
       Ring.inverse ((∏' n : ℕ, (1 - (X : R⟦X⟧) ^ (2 * (n + 1)))) *
         (∏' n : ℕ, (1 - (X : R⟦X⟧) ^ (2 * n + 1))) ^ 2) :=
   eq_ringInverse_of_mul_eq_one (f2Series_add_f3Series_mul_tprod_eq_one R)
 
-/-- Dilated Euler reciprocity (`\eqref{Euler}` at `q ↦ q^2`):
+/-- Dilated Euler reciprocity (Eq. (1.2) at `q ↦ q^2`):
 `(-X^2; X^2)_\infty (X^2; X^4)_\infty = 1`. -/
 theorem tprod_one_add_even_mul_tprod_one_sub_four_add_two_eq_one :
     (∏' n : ℕ, (1 + (X : R⟦X⟧) ^ (2 * (n + 1)))) *
@@ -411,7 +411,7 @@ theorem ringInverse_tprod_one_add_even :
       ∏' n : ℕ, (1 - (X : R⟦X⟧) ^ (4 * n + 2)) :=
   ringInverse_eq_of_mul_eq_one (tprod_one_add_even_mul_tprod_one_sub_four_add_two_eq_one R)
 
-/-- `\eqref{Jacobi-hlp1}` product form:
+/-- Eq. (4.5) product form:
 `(X^2; X^2)_\infty (X^2; X^4)_\infty = expand 2 (rescale (-1) (ramanujanPhi R))`. -/
 theorem tprod_one_sub_even_mul_tprod_one_sub_four_add_two :
     (∏' n : ℕ, (1 - (X : R⟦X⟧) ^ (2 * (n + 1)))) *
@@ -422,7 +422,7 @@ theorem tprod_one_sub_even_mul_tprod_one_sub_four_add_two :
     PowerSeries.expand_two_rescale_neg_one_ramanujanPhi_eq_tprod]
   ring
 
-/-- Combined `\eqref{Euler-hlp1}` and `\eqref{Jacobi-hlp1}`:
+/-- Combined Eq. (4.4) and Eq. (4.5):
 `(X^2; X^2)_\infty * Ring.inverse (-X^2; X^2)_\infty = expand 2 (rescale (-1) (ramanujanPhi R))`.
 -/
 theorem tprod_one_sub_even_mul_ringInverse_tprod_one_add_even :
@@ -431,7 +431,7 @@ theorem tprod_one_sub_even_mul_ringInverse_tprod_one_add_even :
       expand 2 (NeZero.ne 2) (rescale (-1) (ramanujanPhi R)) := by
   rw [ringInverse_tprod_one_add_even, tprod_one_sub_even_mul_tprod_one_sub_four_add_two]
 
-/-- Bilateral `tsum` expansion `\eqref{Jacobi-hlp1}`:
+/-- Bilateral `tsum` expansion Eq. (4.5):
 `expand 2 (rescale (-1) (ramanujanPhi R)) = ∑' k : ℤ, (-1)^k • X^{2 k^2}`. -/
 theorem expand_two_rescale_neg_one_ramanujanPhi_eq_tsum :
     expand 2 (NeZero.ne 2) (rescale (-1) (ramanujanPhi R)) =
@@ -446,21 +446,21 @@ end CommRingTProd
 section FieldTProd
 variable (K : Type*) [Field K] [TopologicalSpace K] [T2Space K]
 
-/-- Quotient form of `\eqref{F2-F3}` over a field `K`. -/
+/-- Quotient form of Eq. (4.2) over a field `K`. -/
 theorem f2Series_sub_f3Series_eq_tprod_inv :
     f2Series K - f3Series K =
       ((∏' n : ℕ, (1 + (X : K⟦X⟧) ^ (2 * (n + 1)))) *
         (∏' n : ℕ, (1 - (X : K⟦X⟧) ^ (2 * n + 1))) ^ 2)⁻¹ :=
   eq_inv_of_mul_eq_one (f2Series_sub_f3Series_mul_tprod_eq_one K)
 
-/-- Quotient form of `\eqref{F2pF3}` over a field `K`. -/
+/-- Quotient form of Eq. (4.3) over a field `K`. -/
 theorem f2Series_add_f3Series_eq_tprod_inv :
     f2Series K + f3Series K =
       ((∏' n : ℕ, (1 - (X : K⟦X⟧) ^ (2 * (n + 1)))) *
         (∏' n : ℕ, (1 - (X : K⟦X⟧) ^ (2 * n + 1))) ^ 2)⁻¹ :=
   eq_inv_of_mul_eq_one (f2Series_add_f3Series_mul_tprod_eq_one K)
 
-/-- Field quotient form of `\eqref{Euler-hlp1}` and `\eqref{Jacobi-hlp1}`. -/
+/-- Field quotient form of Eq. (4.4) and Eq. (4.5). -/
 theorem tprod_one_sub_even_mul_inv_tprod_one_add_even :
     (∏' n : ℕ, (1 - (X : K⟦X⟧) ^ (2 * (n + 1)))) *
         (∏' n : ℕ, (1 + (X : K⟦X⟧) ^ (2 * (n + 1))))⁻¹ =

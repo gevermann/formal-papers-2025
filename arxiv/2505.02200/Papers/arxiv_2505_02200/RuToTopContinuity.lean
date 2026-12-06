@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, "Automatic boundedness of
-   some operators between ordered and topological vector spaces", arXiv:2505.02200,
+   some operators between ordered and topological vector spaces", arXiv:2505.02200v2,
    https://arxiv.org/abs/2505.02200. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,18 +15,18 @@ public import Papers.arxiv_2505_02200.OperatorClasses
 /-!
 # Order-to-Topology Boundedness and Relative-Uniform-to-Topology Continuity
 
-Formalization of Theorems 2 and 2a and their corollaries from Emelyanov (`arXiv:2505.02200`):
+Formalization of Theorems 2.1 and 2.3 and Corollaries 2.2 and 2.4 from Emelyanov
+(`arXiv:2505.02200v2`):
 
-- **Theorem 2 (`theorem 2`)**: every collectively order-to-topology bounded set of operators from
-  an ordered vector space `X` to a topological vector space `Y` is collectively `ru`-to-topology
-  continuous (`L_{oτb}(X, Y) ⊆ L_{rτc}(X, Y)`), and equality holds whenever `X_+` is generating.
-- **Corollary 1 to Theorem 2 (`cor 1 to theorem 2`)**: single-operator equivalence
-  `ℒ_{oτb}(X, Y) = ℒ_{rτc}(X, Y)` when `X_+` is generating.
-- **Theorem 2a (`theorem 2a`)**: every collectively order-to-topology continuous set of operators
-  from an Archimedean ordered vector space `X` with a generating cone to a topological vector
-  space `Y` is collectively order-to-topology bounded (`L_{oτc}(X, Y) ⊆ L_{oτb}(X, Y)`).
-- **Corollary 1 to Theorem 2a (`cor 1 to theorem 2a`)**: single-operator specialization
-  `ℒ_{oτc}(X, Y) ⊆ ℒ_{oτb}(X, Y)`.
+- **Theorem 2.1**: every collectively order-to-topology bounded set of operators from an ordered
+  vector space `X` to a topological vector space `Y` is collectively `ru`-to-topology continuous
+  (`L_{oτb}(X, Y) ⊆ L_{rτc}(X, Y)`), and equality holds whenever `X_+` is generating.
+- **Corollary 2.2**: single-operator equivalence `ℒ_{oτb}(X, Y) = ℒ_{rτc}(X, Y)` when `X_+` is
+  generating.
+- **Theorem 2.3**: every collectively order-to-topology continuous set of operators from an
+  Archimedean ordered vector space `X` with a generating cone to a topological vector space `Y` is
+  collectively order-to-topology bounded (`L_{oτc}(X, Y) ⊆ L_{oτb}(X, Y)`).
+- **Corollary 2.4**: single-operator specialization `ℒ_{oτc}(X, Y) ⊆ ℒ_{oτb}(X, Y)`.
 
 ## Main declarations
 
@@ -40,10 +40,10 @@ Formalization of Theorems 2 and 2a and their corollaries from Emelyanov (`arXiv:
 
 ## Source correspondence
 
-- Theorem 2 (`\label{theorem 2}`, `autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 191–216).
-- Corollary 1 to Theorem 2 (`\label{cor 1 to theorem 2}`, lines 218–221).
-- Theorem 2a (`\label{theorem 2a}`, lines 226–237).
-- Corollary 1 to Theorem 2a (`\label{cor 1 to theorem 2a}`, lines 239–241).
+- Theorem 2.1 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 191–216).
+- Corollary 2.2 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 218–221).
+- Theorem 2.3 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 226–237).
+- Corollary 2.4 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 239–241).
 
 ## Formalization Notes
 

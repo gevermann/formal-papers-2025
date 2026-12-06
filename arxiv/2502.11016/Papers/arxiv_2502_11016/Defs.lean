@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_11016.Activation
+import Papers.arxiv_2502_11016.Activation
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 
 import Mathlib.Analysis.Normed.Group.InfiniteSum
@@ -56,7 +56,7 @@ Section 2:
 * Sup-norm on `ℝⁿ` (line 135): `norm_vec_eq_sup_abs`.
 * Phase space `𝓑ⁿ` and slices `x̄_m` (lines 196–204): `PastIndex`, `PastHistory`,
   `IsBoundedOnNonpos`, `historySlice`, `norm_historySlice_add_one`.
-* Equations (2)–(3) (`\label{model-principal}`, lines 205–217):
+* Equations (2)–(3) (lines 205–217):
   `DiscreteHopfieldSystem`, `DiscreteHopfieldSystem.solution`,
   `DiscreteHopfieldSystem.IsClassicalSolution`,
   `DiscreteHopfieldSystem.existsUnique_isClassicalSolution`.

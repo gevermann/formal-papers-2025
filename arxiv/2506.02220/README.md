@@ -8,13 +8,13 @@
 - **Source**: https://arxiv.org/abs/2506.02220v1 (`arXiv:2506.02220v1`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 All declarations live in `namespace Papers.arxiv_2506_02220` and are verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero imported external axioms. All 11 theorem/proposition environments in `main.tex` (Theorems 1–5 and Propositions 2.1, 2.2, 2.3, 3.1, 3.2, 4.1) and their supporting identities are formalized, including direct Lean proofs of the cited external results from Eaton (1983, Propositions 7.3, 7.5, and 7.6), Evans–Gariepy (coarea radial shell limit), and Sun (1991, Theorem 1.1 local Cholesky perturbation bound).
 
-Two local statement discrepancies in the compiled preprint (Proposition 3.2 missing a local quadratic curvature hypothesis, and Equation (25) transposing $R$ in the trace exponent) are documented with compiling standard-Lean-axioms counterexamples and sharp repairs in [Formalization Notes](#formalization-notes); all main theorems (Theorems 1–5) remain sound and are proved in full using the repaired versions.
+Two local statement discrepancies in the compiled preprint (Proposition 3.2 missing a local quadratic curvature hypothesis, and Equation (25) transposing $R$ in the trace exponent), together with the radial-shell Dirac-delta normalization convention in `partitionFunction`, are documented in [Formalization Notes](#formalization-notes); all main theorems (Theorems 1–5) remain sound and are proved in full using the repaired versions.
 
 ### Radial Shell & Dirac-Delta Normalization Convention
 
@@ -24,7 +24,6 @@ In the formalization of `boltzmannWeight`, `partitionFunction`, `strictLowerDens
 
 | Module | Mathematical Content & Source Correspondence |
 | :--- | :--- |
-| [Papers/arxiv_2506_02220.lean](Papers/arxiv_2506_02220/) | Public umbrella re-exporting all formalization modules |
 | `Papers/arxiv_2506_02220/Model.lean` | Core model definitions: spin configurations `colsToMatrix`, `uniformSpinProdMeasure`, `boltzmannWeight` (Equation (1)), `partitionFunction`, `normalizedFreeEnergy`, `boltzmannMeasure`, `correlationMatrix`, regularized SDP (`gwRegularizedObj`, `gwOptimalValue`, `gwMaxCutValue`, Equation (2)) over `Matrix.elliptope`, `strictLowerSupport`, `wishartNormConst` (`wishartNormConst_eq_paper_formula`), `strictLowerDensity`, and $O(n)$-invariance |
 | `Papers/arxiv_2506_02220/ShellLimits.lean` | Proposition 2.2: 1D/radial spherical shell limits (`tendsto_one_div_mul_integral_indicator_norm_Icc`) and quadratic-perturbation Dirac delta limits (`tendsto_one_div_mul_integral_indicator_Icc_quad*`) |
 | `Papers/arxiv_2506_02220/ProductShellLimits.lean` | $k$-fold product-measure shell limits lifting `ShellLimits` (`tendsto_one_div_pow_integral_pi_shell`, `_cols_shell`, `_quad_shell`) |
@@ -49,7 +48,7 @@ In the formalization of `boltzmannWeight`, `partitionFunction`, `strictLowerDens
 
 ## Formalization Notes
 
-All discrepancies below refer to the compiled LaTeX source of Xun Tang, Yuehaw Khoo, and Lexing Ying, *On a spherically lifted spin model at finite temperature* (`arXiv:2506.02220`, `main.tex`). Both items are locally repairable and do not invalidate Theorems 1–5; each is accompanied by a counterexample and repaired statement proved under standard Lean axioms.
+All discrepancies and conventions below refer to the compiled LaTeX source of Xun Tang, Yuehaw Khoo, and Lexing Ying, *On a spherically lifted spin model at finite temperature* (`arXiv:2506.02220v1`, `main.tex`). The first two items are locally repairable statement discrepancies that do not invalidate Theorems 1–5; each is accompanied by a counterexample and repaired statement proved under standard Lean axioms. The third item documents the consistent Dirac-delta normalization convention used throughout the paper's proofs.
 
 ### 1. Missing Local Quadratic Curvature Hypothesis in Laplace's Method
 
@@ -70,3 +69,9 @@ All discrepancies below refer to the compiled LaTeX source of Xun Tang, Yuehaw K
   which computes $\mathrm{tr}(A R R^\top)$ instead of $\mathrm{tr}(A R^\top R) = \sum_{j=1}^k \sum_{i,i'=j}^k R_{ji} R_{ji'} A_{ii'}$ (also omitting the overall factor $2^k C_{n,k}$ for the unnormalized density).
 - **Formal counterexample**: `Papers.arxiv_2506_02220.not_paperUpperDensity_proportional_strictUpperDensity` (`Papers/arxiv_2506_02220/UpperTriangularDensity.lean`). Even up to an arbitrary overall scalar constant $c \in \mathbb{R}$, the literal expression `paperUpperDensity` is not proportional to the true marginalized density `strictUpperDensity` on `openStrictUpperSupport 2`: at $n = 3$, $k = 2$, $\beta = 1$, and symmetric $A = \mathrm{diag}(1, 0)$, `strictUpperDensity` is constant on `openStrictUpperSupport 2` whereas `paperUpperDensity` takes distinct values at $u = 0$ and $u = 1/2$.
 - **Repair**: `strictUpperDensity` (`Papers/arxiv_2506_02220/UpperTriangularLebesgue.lean`) uses $\mathrm{tr}(A (R^\top R))$ with the $2^k C_{n,k}$ normalization prefactor, matching the derivation in `main.tex:634-643` and verified by `integral_boltzmannWeight_gramSchmidtR`, `partitionFunction_eq_integral_strictUpperDensity`, `integral_boltzmannMeasure_gramSchmidtR`, and `boltzmannMeasure_map_gramSchmidtR` (`Papers/arxiv_2506_02220/UpperTriangularDensity.lean`).
+
+### 3. Radial-Shell Dirac-Delta Normalization in the Partition Function
+
+- **Source location**: Equation (1) (`main.tex:50`), Theorem 2 (`main.tex:97`), Proposition 2.2 (`main.tex:192`), and proofs of Theorems 4–5 (`main.tex:219, 627, 646`).
+- **Discrepancy**: Equation (1) and Theorem 2 print $\prod_{i=1}^k \delta(1 - \|x_i\|^2)$, whereas Proposition 2.2 and the derivations of Theorems 4 and 5 use the unit-radial-shell limit $\lim_{t \to 0^+} t^{-1} \int_{\mathbb{R}^n} q(x)\,\mathbf{1}_{[1, 1+t]}(\|x\|)\,dx = \int_{\mathbb{R}^n} q(x)\,\delta(1 - \|x\|_2)\,dx$, which yields the $2^k C_{n,k}$ factor in Equation (7) (`main.tex:156`) and Equation (24) (`main.tex:589`); by contrast, $\delta(1 - \|x_i\|^2) = \frac{1}{2}\delta(1 - \|x_i\|)$ differs by a constant factor $2^{-k}$ per $k$ spins.
+- **Convention**: `partitionFunction` (`Papers/arxiv_2506_02220/Model.lean`) adopts the radial-shell normalization $\delta(1 - \|x_i\|)$ (`(MvPolynomial.sphereSurfaceArea n) ^ k * ∫ ...`), matching Proposition 2.2 and the $2^k C_{n,k}$ prefactor in Theorems 4–5 (`partitionFunction_eq_integral_strictLowerDensity`, `partitionFunction_eq_integral_strictUpperDensity`). The constant factor cancels identically in both `normalizedFreeEnergy` and `boltzmannMeasure`.

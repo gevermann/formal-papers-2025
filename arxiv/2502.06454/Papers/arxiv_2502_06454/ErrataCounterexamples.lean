@@ -31,7 +31,7 @@ where the finite-time blow-up alternative is printed with a non-strict inequalit
   refuting `lim_{t → t_{max}} ‖u(t)‖ = +∞` when `t_{max} = +∞`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -47,19 +47,16 @@ non-zero initial value `u₀ = 1`, all hypotheses of Theorem 2.1 hold, the maxim
 is `tmax = ⊤` (`t_max = +∞ ≤ +∞`), and the unique maximal mild solution satisfies `u(t) = 1`
 and `‖u(t)‖ = 1` for all `t ≥ 0`, so `‖u(t)‖` does not tend to `+∞` as `t → +∞`. -/
 theorem theorem2_1_non_strict_blowup_counterexample :
-    let S : TauCeti.Semigroups.StronglyContinuousSemigroup ℝ :=
-      TauCeti.Semigroups.StronglyContinuousSemigroup.id ℝ
-    let F : ℝ → ℝ → ℝ := fun _ _ => 0
-    S.generator = 0 ∧
-    IsTimeContinuous F ∧
-    IsLocallyLipUniformOnBounded F ∧
+    (TauCeti.Semigroups.StronglyContinuousSemigroup.id ℝ).generator = 0 ∧
+    IsTimeContinuous (fun _ _ : ℝ => (0 : ℝ)) ∧
+    IsLocallyLipUniformOnBounded (fun _ _ : ℝ => (0 : ℝ)) ∧
     ∃ (tmax : WithTop ℝ≥0) (u : ℝ → ℝ),
       tmax = ⊤ ∧
       tmax ≤ ⊤ ∧
-      IsSemilinearMildSolIco S F 1 tmax u ∧
+      IsSemilinearMildSolIco (TauCeti.Semigroups.StronglyContinuousSemigroup.id ℝ)
+        (fun _ _ : ℝ => (0 : ℝ)) 1 tmax u ∧
       (∀ t : ℝ, 0 ≤ t → u t = 1 ∧ ‖u t‖ = 1) ∧
       ¬Tendsto (fun t : ℝ => ‖u t‖) atTop atTop := by
-  dsimp only
   let S : TauCeti.Semigroups.StronglyContinuousSemigroup ℝ :=
     TauCeti.Semigroups.StronglyContinuousSemigroup.id ℝ
   let F : ℝ → ℝ → ℝ := fun _ _ => 0

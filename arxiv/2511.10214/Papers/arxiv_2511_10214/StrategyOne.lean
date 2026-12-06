@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federica Ferrarese, "Control strategies for
-   magnetized plasma: a polar coordinates framework", arXiv:2511.10214 (v1),
+   magnetized plasma: a polar coordinates framework", arXiv:2511.10214 (v2),
    https://arxiv.org/abs/2511.10214. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.ContinuousOn
 
 Formalizes Section 3.1 (`sec:strategy1`) and Proposition 1 (`prop:istctrl_1`) of
 F. Ferrarese, *Control strategies for magnetized plasma: a polar coordinates framework*,
-`arXiv:2511.10214v1`.
+`arXiv:2511.10214v2`.
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ F. Ferrarese, *Control strategies for magnetized plasma: a polar coordinates fra
    are uniform across `C_k`, while `Errata.lean` gives a two-particle counterexample).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_10214
 
@@ -91,7 +91,7 @@ theorem strategyOneCostScaled_def {ι : Type*} (C : Finset ι) (p : ι → Polar
         (h * βv / 2) * cellMean C (fun i ↦ (vr1 i - cellMean C (fun j ↦ (p j).vr)) ^ 2) +
         (αr / 2) * (cellMean C r1 - rHat) ^ 2 +
         (βr / 2) * cellMean C (fun i ↦ (r1 i - cellMean C (fun j ↦ (p j).r)) ^ 2) +
-        (h ^ 2 * γ / 2) * u ^ 2 :=
+        (h ^ 2 * γ / 2) * u ^ 2 := by
   rfl
 
 /-- Exact velocity numerator coefficient `ℛ_{v,k}^{exact}` in the gradient of
@@ -110,7 +110,7 @@ theorem strategyOneNumVExact_def {ι : Type*} (C : Finset ι) (p : ι → PolarP
       αv * cellMean C (fun i ↦ (p i).vθ) *
           (cellMean C (fun i ↦ explicitVrDrift h (Er i) (p i)) - vrHat) +
         βv * cellMean C (fun i ↦ (p i).vθ *
-          (explicitVrDrift h (Er i) (p i) - cellMean C (fun j ↦ (p j).vr))) :=
+          (explicitVrDrift h (Er i) (p i) - cellMean C (fun j ↦ (p j).vr))) := by
   rfl
 
 /-- Exact radial-position numerator coefficient `ℛ_{r,k}^{exact}` in the gradient of
@@ -130,7 +130,7 @@ theorem strategyOneNumRExact_def {ι : Type*} (C : Finset ι) (p : ι → PolarP
           (cellMean C (fun i ↦ (p i).r) +
             h * cellMean C (fun i ↦ explicitVrDrift h (Er i) (p i)) - rHat) +
         βr * cellMean C (fun i ↦ (p i).vθ *
-          ((p i).r + h * explicitVrDrift h (Er i) (p i) - cellMean C (fun j ↦ (p j).r))) :=
+          ((p i).r + h * explicitVrDrift h (Er i) (p i) - cellMean C (fun j ↦ (p j).r))) := by
   rfl
 
 /-- Exact velocity denominator coefficient `𝒮_{v,k}^{exact}` in the Hessian of
@@ -145,7 +145,7 @@ theorem strategyOneDenVExact_def {ι : Type*} (C : Finset ι) (p : ι → PolarP
     (h αv βv : ℝ) :
     strategyOneDenVExact C p h αv βv =
       h * (αv * (cellMean C (fun i ↦ (p i).vθ)) ^ 2 +
-        βv * cellMean C (fun i ↦ (p i).vθ ^ 2)) :=
+        βv * cellMean C (fun i ↦ (p i).vθ ^ 2)) := by
   rfl
 
 /-- Exact radial-position denominator coefficient `𝒮_{r,k}^{exact}` in the Hessian of
@@ -160,7 +160,7 @@ theorem strategyOneDenRExact_def {ι : Type*} (C : Finset ι) (p : ι → PolarP
     (h αr βr : ℝ) :
     strategyOneDenRExact C p h αr βr =
       h ^ 2 * (αr * (cellMean C (fun i ↦ (p i).vθ)) ^ 2 +
-        βr * cellMean C (fun i ↦ (p i).vθ ^ 2)) :=
+        βr * cellMean C (fun i ↦ (p i).vθ ^ 2)) := by
   rfl
 
 /-- Paper's cell-mean velocity numerator `ℛ_{v,k}^{N,n}` (`eq:terms_in_B`). -/
@@ -183,7 +183,7 @@ theorem strategyOneNumVPaper_def {ι : Type*} (C : Finset ι) (p : ι → PolarP
       let ErBar := cellMean C Er
       αv * vθBar * (vrBar + h * (vθBar ^ 2 / rBar) + h * ErBar - vrHat) +
         (βv / (C.card : ℝ)) *
-          ∑ i ∈ C, (p i).vθ * ((p i).vr + h * ((p i).vθ ^ 2 / (p i).r) + h * Er i - vrBar) :=
+          ∑ i ∈ C, (p i).vθ * ((p i).vr + h * ((p i).vθ ^ 2 / (p i).r) + h * Er i - vrBar) := by
   rfl
 
 /-- Paper's cell-mean radial numerator `ℛ_{r,k}^{N,n}` (`eq:terms_in_B`). -/
@@ -212,7 +212,8 @@ theorem strategyOneNumRPaper_def {ι : Type*} (C : Finset ι) (p : ι → PolarP
         (βr / (C.card : ℝ)) *
           ∑ i ∈ C,
             (p i).vθ *
-              ((p i).r + h * (p i).vr + h ^ 2 * ((p i).vθ ^ 2 / (p i).r) + h ^ 2 * Er i - rBar) :=
+              ((p i).r + h * (p i).vr + h ^ 2 * ((p i).vθ ^ 2 / (p i).r) +
+                h ^ 2 * Er i - rBar) := by
   rfl
 
 /-- Paper's cell-mean velocity denominator `𝒮_{v,k}^{N,n}` (`eq:terms_in_B`). -/
@@ -223,7 +224,7 @@ noncomputable def strategyOneDenVPaper {ι : Type*} (C : Finset ι) (p : ι → 
 theorem strategyOneDenVPaper_def {ι : Type*} (C : Finset ι) (p : ι → PolarParticle)
     (h αv βv : ℝ) :
     strategyOneDenVPaper C p h αv βv =
-      h * (αv + βv) * (cellMean C (fun i ↦ (p i).vθ)) ^ 2 :=
+      h * (αv + βv) * (cellMean C (fun i ↦ (p i).vθ)) ^ 2 := by
   rfl
 
 /-- Paper's cell-mean radial denominator `𝒮_{r,k}^{N,n}` (`eq:terms_in_B`). -/
@@ -234,7 +235,7 @@ noncomputable def strategyOneDenRPaper {ι : Type*} (C : Finset ι) (p : ι → 
 theorem strategyOneDenRPaper_def {ι : Type*} (C : Finset ι) (p : ι → PolarParticle)
     (h αr βr : ℝ) :
     strategyOneDenRPaper C p h αr βr =
-      h ^ 2 * (αr + βr) * (cellMean C (fun i ↦ (p i).vθ)) ^ 2 :=
+      h ^ 2 * (αr + βr) * (cellMean C (fun i ↦ (p i).vθ)) ^ 2 := by
   rfl
 
 /-- Continuous-time (`h → 0⁺`) velocity numerator `ℛ_{v,k}^N` (`eq:Bk_strategy1`). -/
@@ -265,7 +266,7 @@ theorem strategyOneControlExact_def {ι : Type*} (C : Finset ι) (p : ι → Pol
     strategyOneControlExact C p Er h αv βv αr βr γ vrHat rHat M hM =
       boxProj M hM
         (-(strategyOneNumVExact C p Er h αv βv vrHat + strategyOneNumRExact C p Er h αr βr rHat) /
-          (γ + strategyOneDenVExact C p h αv βv + strategyOneDenRExact C p h αr βr)) :=
+          (γ + strategyOneDenVExact C p h αv βv + strategyOneDenRExact C p h αr βr)) := by
   rfl
 
 /-- Continuous-time (`h → 0⁺`) feedback control for Strategy One (`eq:Bk_strategy1`). -/
@@ -522,7 +523,9 @@ theorem strategyOne_uniform_cell_eq {ι : Type*} (C : Finset ι) (p : ι → Pol
     have hsplit : (∑ i ∈ C, explicitVrDrift h (Er i) (p i)) =
         (∑ i ∈ C, (p i).vr) + h * (∑ i ∈ C, (p i).vθ ^ 2 / (p i).r) + h * ∑ i ∈ C, Er i := by
       simp only [explicitVrDrift_def, Finset.sum_add_distrib, ← Finset.mul_sum]
-    have hcentSum : (∑ i ∈ C, (p i).vθ ^ 2 / (p i).r) / (C.card : ℝ) = vθ0 ^ 2 / r0 := hcentBar
+    have hcentSum : (∑ i ∈ C, (p i).vθ ^ 2 / (p i).r) / (C.card : ℝ) = vθ0 ^ 2 / r0 := by
+      rw [← cellMean_def]
+      exact hcentBar
     simp only [cellMean_def, hsplit]
     calc
       ((∑ i ∈ C, (p i).vr) + h * (∑ i ∈ C, (p i).vθ ^ 2 / (p i).r) + h * ∑ i ∈ C, Er i) /
@@ -573,7 +576,7 @@ theorem strategyOne_tendsto_continuous {ι : Type*} (C : Finset ι) (p : ι → 
   have hEqNumV : strategyOneNumVExact C p Er 0 αv βv vrHat =
       strategyOneNumVCont C p αv βv vrHat := by
     dsimp only [strategyOneNumVExact, strategyOneNumVCont]
-    simp only [explicitVrDrift_def, cellMean_def]
+    simp only [explicitVrDrift_def, cellMean_def, zero_mul, add_zero]
     ring
   have hNumV : Filter.Tendsto (fun h ↦ strategyOneNumVExact C p Er h αv βv vrHat)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (strategyOneNumVCont C p αv βv vrHat)) :=
@@ -585,7 +588,7 @@ theorem strategyOne_tendsto_continuous {ι : Type*} (C : Finset ι) (p : ι → 
   have hEqNumR : strategyOneNumRExact C p Er 0 αr βr rHat =
       strategyOneNumRCont C p αr βr rHat := by
     dsimp only [strategyOneNumRExact, strategyOneNumRCont]
-    simp only [explicitVrDrift_def, cellMean_def]
+    simp only [explicitVrDrift_def, cellMean_def, zero_mul, add_zero]
     ring
   have hNumR : Filter.Tendsto (fun h ↦ strategyOneNumRExact C p Er h αr βr rHat)
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (strategyOneNumRCont C p αr βr rHat)) :=
@@ -614,6 +617,12 @@ theorem strategyOne_tendsto_continuous {ι : Type*} (C : Finset ι) (p : ι → 
     convert (tendsto_const_nhds.add hDenV).add hDenR using 2
     ring
   exact (hNumV.add hNumR).neg.div hDen hγ.ne'
+
+attribute [nolint defsWithUnderscore]
+  strategyOneCostScaled strategyOneNumVExact strategyOneNumRExact strategyOneDenVExact
+  strategyOneDenRExact strategyOneNumVPaper strategyOneNumRPaper strategyOneDenVPaper
+  strategyOneDenRPaper strategyOneNumVCont strategyOneNumRCont strategyOneControlExact
+  strategyOneControlCont
 
 end Papers.arxiv_2511_10214
 end

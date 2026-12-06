@@ -389,6 +389,7 @@ section SVDConditionTwo
 `R : Matrix (Fin d_x) L ℝ` (ordered in non-increasing singular value order) if `Uᵀ * U = 1` and
 every column `U *ᵥ e_j` is an eigenvector of `R * Rᵀ` with eigenvalue `R.singularValue j ^ 2`
 (Section 4, line 615). -/
+@[nolint defsWithUnderscore]
 def IsLeftSingularMatrix {d_x : ℕ} {L : Type*} [Fintype L] [DecidableEq L]
     (R : Matrix (Fin d_x) L ℝ) (U : Matrix (Fin d_x) (Fin d_x) ℝ) : Prop :=
   Uᵀ * U = 1 ∧

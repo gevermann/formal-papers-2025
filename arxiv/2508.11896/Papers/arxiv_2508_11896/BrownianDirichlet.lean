@@ -11,11 +11,11 @@ module
 
 public import PaperLib.Probability.BrownianMotion.EuclideanLipschitzExit
 public import Papers.arxiv_2508_11896.DiscPoisson
-public import Papers.arxiv_2508_11896.HolomorphicMeanValue
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Probability.StrongLaw
+import Papers.arxiv_2508_11896.HolomorphicMeanValue
 import TauCeti.Analysis.InnerProductSpace.Harmonic.Analytic
 
 /-!
@@ -36,8 +36,9 @@ Imaging* (`arXiv:2508.11896v1`), under standard Lean axioms (`propext`, `Classic
    proves that the first exit time `firstExitTime` from a bounded open Euclidean domain is a
    stopping time (`{τ ≤ t} ∈ ℱ t`), almost surely finite (`τ < ⊤`), and exits on `frontier U`.
 3. **Kakutani representation and center exit uniformity (`main.tex` lines 564–620, 657–659)**:
-   specializes Kakutani's harmonic exit expectation `u(x) = E[f(B^x_τ)]` to bounded Lipschitz
-   domains and planar discs `B(0, R)`, identifies the Brownian exit law on discs with
+   proves Kakutani's harmonic exit expectation `u(x) = E[f(B^x_τ)]` on arbitrary bounded open
+   domains (`kakutani_dirichlet_bounded`, removing any Lipschitz boundary assumption) as well as
+   Lipschitz domains and planar discs `B(0, R)`, identifies the Brownian exit law on discs with
    `ballHarmonicMeasure 2 0 R x`, and verifies that at `r = 0` the Poisson kernel equals `1` and
    the exit law is the uniform distribution on `∂B(0, R)`.
 4. **Unit-disc temperature example, Monte Carlo SLLN, and table errata (`main.tex` lines 621–656)**:
@@ -63,11 +64,12 @@ Imaging* (`arXiv:2508.11896v1`), under standard Lean axioms (`propext`, `Classic
 - `Papers.arxiv_2508_11896.firstExitTime_isStoppingTime_and_ae_finite`:
   stopping-time measurability (`{τ ≤ t} ∈ ℱ t`), almost-sure finiteness, and frontier attainment
   for Brownian exit from bounded open sets.
-- `Papers.arxiv_2508_11896.kakutani_dirichlet_lipschitz`,
+- `Papers.arxiv_2508_11896.kakutani_dirichlet_bounded`,
+  `Papers.arxiv_2508_11896.kakutani_dirichlet_lipschitz`,
   `Papers.arxiv_2508_11896.kakutani_dirichlet_disc`,
   `Papers.arxiv_2508_11896.center_exit_law_uniform_disc`:
-  Kakutani harmonic representation on bounded Lipschitz domains and discs, and center exit
-  uniformity (`polarPoissonKernel R 0 θ = 1`).
+  Kakutani harmonic representation on arbitrary bounded open domains, bounded Lipschitz domains, and
+  discs, and center exit uniformity (`polarPoissonKernel R 0 θ = 1`).
 - `Papers.arxiv_2508_11896.tempExampleBoundary`, `Papers.arxiv_2508_11896.tempExampleSol`,
   `Papers.arxiv_2508_11896.tempExample_brownian_eq`,
   `Papers.arxiv_2508_11896.tempExample_monte_carlo_slln`,
@@ -225,6 +227,8 @@ theorem firstExitTime_isStoppingTime_and_ae_finite {d : ℕ} [NeZero d]
     {z : EuclideanSpace ℝ (Fin d)} (hz : z ∈ U) :
     ∃ (W' : Fin d → ℝ≥0 → Ω → ℝ) (ℱ : Filtration ℝ≥0 mΩ),
       IsIndepBrownian W' P ∧
+      IsFilteredIndepPreBrownian ℱ W' P ∧
+      Adapted ℱ (euclideanDisplacedProcess z W') ∧
       (∀ᵐ ω ∂P, ∀ i t, W i t ω = W' i t ω) ∧
       IsStoppingTime ℱ (firstExitTime (euclideanDisplacedProcess z W') U) ∧
       (∀ t : ℝ≥0,
@@ -244,7 +248,8 @@ theorem firstExitTime_isStoppingTime_and_ae_finite {d : ℕ} [NeZero d]
     hX_adp.isStoppingTime_firstExitTime hX_cont hU
   have hτ_fin : ∀ᵐ ω ∂P, firstExitTime X U ω < ⊤ :=
     hW'_ind.ae_firstExitTime_lt_top_of_isBounded z hUb
-  refine ⟨W', ℱ, hW'_ind, hWW', hτ_st, fun t ↦ hτ_st.measurableSet_le t, hτ_fin, ?_⟩
+  refine ⟨W', ℱ, hW'_ind, hW'_filt, hX_adp, hWW', hτ_st,
+    fun t ↦ hτ_st.measurableSet_le t, hτ_fin, ?_⟩
   filter_upwards [hτ_fin] with ω hfin
   have hX0 : X 0 ω ∈ U := by rw [hX_zero ω]; exact hz
   exact mem_frontier_of_firstExitTime_lt_top hU (hX_cont ω) hX0 hfin
@@ -260,7 +265,7 @@ private lemma ae_exitPoint_mem_frontier_of_isBounded {d : ℕ} [NeZero d]
     {z : EuclideanSpace ℝ (Fin d)} (hz : z ∈ U) :
     ∀ᵐ ω ∂P, euclideanDisplacedProcess z W
       ((firstExitTime (euclideanDisplacedProcess z W) U ω).untopD 0) ω ∈ frontier U := by
-  obtain ⟨W', _, _, hWW', _, _, _, hfr'⟩ :=
+  obtain ⟨W', _, _, _, _, hWW', _, _, _, hfr'⟩ :=
     firstExitTime_isStoppingTime_and_ae_finite hW hU hUb hz
   filter_upwards [hWW', hfr'] with ω hω hfr
   have hpath : ∀ t, euclideanDisplacedProcess z W t ω = euclideanDisplacedProcess z W' t ω :=
@@ -270,10 +275,195 @@ private lemma ae_exitPoint_mem_frontier_of_isBounded {d : ℕ} [NeZero d]
     simp only [firstExitTime_apply]; simp_rw [hpath]
   simpa only [htime, hpath] using hfr
 
+/-- **Kakutani harmonic representation on arbitrary bounded open domains
+(`main.tex` lines 574–618)**: for `u` continuous on `closure U` and harmonic on any bounded open
+domain `U ⊆ EuclideanSpace ℝ (Fin d)` (`d ≥ 1`), `u(z)` equals the Brownian first-exit expectation
+`E[u(B^z_τ)]`, and if `u = g` on `∂U` then `u(z) = E[g(B^z_τ)]`. Proved via smooth interior
+harmonic exhaustion `V_n = {y ∈ U | r_n < infDist y (frontier U)}` (`r_n ↓ 0`) and dominated
+convergence, with no Lipschitz boundary hypothesis required. -/
+theorem kakutani_dirichlet_bounded {d : ℕ} [NeZero d]
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {W : Fin d → ℝ≥0 → Ω → ℝ} (hW : IsIndepBrownian W P)
+    {U : Set (EuclideanSpace ℝ (Fin d))}
+    (hU : IsOpen U) (hUb : Bornology.IsBounded U)
+    {z : EuclideanSpace ℝ (Fin d)} (hz : z ∈ U)
+    {u g : EuclideanSpace ℝ (Fin d) → ℝ}
+    (hc : ContinuousOn u (closure U)) (hu : HarmonicOnNhd u U)
+    (hbdry : ∀ y ∈ frontier U, u y = g y) :
+    u z = ∫ ω, u (euclideanDisplacedProcess z W
+      ((firstExitTime (euclideanDisplacedProcess z W) U ω).untopD 0) ω) ∂P ∧
+    u z = ∫ ω, g (euclideanDisplacedProcess z W
+      ((firstExitTime (euclideanDisplacedProcess z W) U ω).untopD 0) ω) ∂P := by
+  have hprob := hW.toIsIndepPreBrownian.isProbabilityMeasure
+  have : Nontrivial (EuclideanSpace ℝ (Fin d)) :=
+    Module.nontrivial_of_finrank_pos (R := ℝ) (by simp [Nat.pos_of_ne_zero (NeZero.ne d)])
+  obtain ⟨W', ℱ, hW'_bm, hW'_filt, hW'_cont, hW'_zero, _, hWW'⟩ :=
+    hW.exists_clean_filtered_version
+  let X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d) := euclideanDisplacedProcess z W'
+  have hX_cont : ∀ ω, Continuous (X · ω) :=
+    fun ω ↦ continuous_euclideanDisplacedProcess z fun i ↦ hW'_cont i ω
+  have hX_adp : Adapted ℱ X := adapted_euclideanDisplacedProcess z fun i ↦ hW'_filt.2.2.1 i
+  have hX0 : ∀ ω, X 0 ω = z := fun ω ↦ by ext i; simp [X, hW'_zero i ω]
+  let τ : Ω → WithTop ℝ≥0 := firstExitTime X U
+  have hτ_st : IsStoppingTime ℱ τ := hX_adp.isStoppingTime_firstExitTime hX_cont hU
+  have hτ_fin : ∀ᵐ ω ∂P, τ ω < ⊤ := hW'_bm.ae_firstExitTime_lt_top_of_isBounded z hUb
+  let Z : Ω → EuclideanSpace ℝ (Fin d) := fun ω ↦ X ((τ ω).untopD 0) ω
+  have hZ_meas : Measurable Z :=
+    (measurable_stopped_untopD hX_adp hX_cont hτ_st).mono hτ_st.measurableSpace_le le_rfl
+  have hae_eq_orig : (fun ω ↦ u (euclideanDisplacedProcess z W
+      ((firstExitTime (euclideanDisplacedProcess z W) U ω).untopD 0) ω)) =ᵐ[P]
+      fun ω ↦ u (Z ω) := by
+    filter_upwards [hWW'] with ω hω
+    have hpath (s : ℝ≥0) : euclideanDisplacedProcess z W s ω = X s ω := by
+      ext i; simp [X, hω i s]
+    have htime : firstExitTime (euclideanDisplacedProcess z W) U ω = τ ω := by
+      simp only [τ, firstExitTime_apply]; simp_rw [hpath]
+    simp only [Z, htime, hpath]
+  have hcl_comp : IsCompact (closure U) :=
+    isCompact_of_isClosed_isBounded isClosed_closure hUb.closure
+  obtain ⟨M, hM_nonneg, hM⟩ : ∃ M : ℝ, 0 ≤ M ∧ ∀ y ∈ closure U, |u y| ≤ M := by
+    obtain ⟨M₀, hM₀⟩ := (hcl_comp.image_of_continuousOn hc.abs).bddAbove
+    exact ⟨max M₀ 0, le_max_right _ _, fun y hy ↦ (hM₀ ⟨y, hy, rfl⟩).trans (le_max_left _ _)⟩
+  have hZ_mem_cl : ∀ᵐ ω ∂P, Z ω ∈ closure U := by
+    filter_upwards [hτ_fin] with ω hfin
+    exact frontier_subset_closure
+      (mem_frontier_of_firstExitTime_lt_top hU (hX_cont ω) (hX0 ω ▸ hz) hfin)
+  have hfr_ne : (frontier U).Nonempty := nonempty_frontier_of_isBounded hUb ⟨z, hz⟩
+  have hz_inf_pos : 0 < Metric.infDist z (frontier U) :=
+    (isClosed_frontier.notMem_iff_infDist_pos hfr_ne).mp fun hfr ↦ (hU.frontier_eq ▸ hfr).2 hz
+  let r : ℕ → ℝ := fun n ↦ Metric.infDist z (frontier U) / ((n : ℝ) + 2)
+  have hr_pos (n : ℕ) : 0 < r n := div_pos hz_inf_pos (by positivity)
+  have hr_lt (n : ℕ) : r n < Metric.infDist z (frontier U) :=
+    div_lt_self hz_inf_pos (by linarith [show (0 : ℝ) ≤ n by positivity])
+  have hr_anti : Antitone r := fun m n hmn ↦
+    div_le_div_of_nonneg_left hz_inf_pos.le (by positivity) (by gcongr)
+  have hr_tendsto : Tendsto r atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop
+      (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+  let V : ℕ → Set (EuclideanSpace ℝ (Fin d)) := fun n ↦
+    {y ∈ U | r n < Metric.infDist y (frontier U)}
+  have hV_open (n : ℕ) : IsOpen (V n) :=
+    hU.inter (isOpen_lt continuous_const (Metric.continuous_infDist_pt (frontier U)))
+  have hV_sub (n : ℕ) : V n ⊆ U := fun _ hy ↦ hy.1
+  have hV_bdd (n : ℕ) : Bornology.IsBounded (V n) := hUb.subset (hV_sub n)
+  have hz_V (n : ℕ) : z ∈ V n := ⟨hz, hr_lt n⟩
+  have hV_mono : Monotone V := fun _ _ hmn _ hy ↦ ⟨hy.1, (hr_anti hmn).trans_lt hy.2⟩
+  have hclV_sub (n : ℕ) : closure (V n) ⊆ U := by
+    intro y hy
+    have hy_cl : y ∈ closure U := closure_mono (hV_sub n) hy
+    have hinf_ge : r n ≤ Metric.infDist y (frontier U) := by
+      have hclosed : IsClosed {w | r n ≤ Metric.infDist w (frontier U)} :=
+        isClosed_le continuous_const (Metric.continuous_infDist_pt (frontier U))
+      exact hclosed.closure_subset_iff.mpr (fun w (hw : w ∈ V n) ↦ hw.2.le) hy
+    have hnotfr : y ∉ frontier U := fun hfr ↦ by
+      have hzero : Metric.infDist y (frontier U) = 0 := Metric.infDist_zero_of_mem hfr
+      linarith [hr_pos n]
+    rcases (closure_eq_self_union_frontier U ▸ hy_cl : y ∈ U ∪ frontier U) with h1 | h2
+    · exact h1
+    · exact absurd h2 hnotfr
+  have hu_V (n : ℕ) : HarmonicOnNhd u (closure (V n)) := fun y hy ↦ hu y (hclV_sub n hy)
+  let τV : ℕ → Ω → WithTop ℝ≥0 := fun n ↦ firstExitTime X (V n)
+  let ZV : ℕ → Ω → EuclideanSpace ℝ (Fin d) := fun n ω ↦ X ((τV n ω).untopD 0) ω
+  have hτV_st (n : ℕ) : IsStoppingTime ℱ (τV n) :=
+    hX_adp.isStoppingTime_firstExitTime hX_cont (hV_open n)
+  have hZV_meas (n : ℕ) : Measurable (ZV n) :=
+    (measurable_stopped_untopD hX_adp hX_cont (hτV_st n)).mono
+      (hτV_st n).measurableSpace_le le_rfl
+  have hopt_V (n : ℕ) : ∫ ω, u (ZV n ω) ∂P = u z :=
+    hW'_bm.integral_stopped_eq_of_harmonicOnNhd_closure (hV_open n) (hV_bdd n) (hz_V n) (hu_V n)
+  have hZV_mem_frV (n : ℕ) : ∀ᵐ ω ∂P, ZV n ω ∈ frontier (V n) := by
+    filter_upwards [hW'_bm.ae_firstExitTime_lt_top_of_isBounded z (hV_bdd n)] with ω hfin
+    exact mem_frontier_of_firstExitTime_lt_top (hV_open n) (hX_cont ω) (hX0 ω ▸ hz_V n) hfin
+  have hZV_mem_cl (n : ℕ) : ∀ᵐ ω ∂P, ZV n ω ∈ closure U := by
+    filter_upwards [hZV_mem_frV n] with ω hfrV
+    exact subset_closure (hclV_sub n (frontier_subset_closure hfrV))
+  have hZV_aesm (n : ℕ) : AEStronglyMeasurable (fun ω ↦ u (ZV n ω)) P := by
+    have hind_eq : (fun ω ↦ (closure U).indicator u (ZV n ω)) =ᵐ[P] fun ω ↦ u (ZV n ω) := by
+      filter_upwards [hZV_mem_cl n] with ω hω
+      simp [Set.indicator_of_mem hω]
+    have hcomp : AEStronglyMeasurable ((closure U).indicator u ∘ ZV n) P :=
+      ((aestronglyMeasurable_indicator_iff isClosed_closure.measurableSet).mpr
+        (hc.aestronglyMeasurable isClosed_closure.measurableSet)).comp_measurable (hZV_meas n)
+    exact hcomp.congr hind_eq
+  have hZ_aesm : AEStronglyMeasurable (fun ω ↦ u (Z ω)) P := by
+    have hind_eq : (fun ω ↦ (closure U).indicator u (Z ω)) =ᵐ[P] fun ω ↦ u (Z ω) := by
+      filter_upwards [hZ_mem_cl] with ω hω
+      simp [Set.indicator_of_mem hω]
+    have hcomp : AEStronglyMeasurable ((closure U).indicator u ∘ Z) P :=
+      ((aestronglyMeasurable_indicator_iff isClosed_closure.measurableSet).mpr
+        (hc.aestronglyMeasurable isClosed_closure.measurableSet)).comp_measurable hZ_meas
+    exact hcomp.congr hind_eq
+  have hZV_bound (n : ℕ) : ∀ᵐ ω ∂P, ‖u (ZV n ω)‖ ≤ M := by
+    filter_upwards [hZV_mem_cl n] with ω hω
+    simpa [Real.norm_eq_abs] using hM (ZV n ω) hω
+  have hZV_lim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ u (ZV n ω)) atTop (𝓝 (u (Z ω))) := by
+    filter_upwards [hτ_fin, hZ_mem_cl, ae_all_iff.mpr hZV_mem_frV] with ω hfin hZcl hfrV_all
+    let t : ℕ → ℝ≥0 := fun n ↦ (τV n ω).untopD 0
+    let tU : ℝ≥0 := (τ ω).untopD 0
+    have htU_eq : (tU : WithTop ℝ≥0) = τ ω := by
+      cases h : τ ω with
+      | top => exact absurd h hfin.ne
+      | coe s => dsimp only [tU]; rw [h, WithTop.untopD_coe]
+    have hτV_le (n : ℕ) : τV n ω ≤ τ ω := firstExitTime_mono (hV_sub n) ω
+    have ht_eq (n : ℕ) : (t n : WithTop ℝ≥0) = τV n ω := by
+      cases h : τV n ω with
+      | top => exact absurd h (lt_of_le_of_lt (hτV_le n) hfin).ne
+      | coe s => dsimp only [t]; rw [h, WithTop.untopD_coe]
+    have ht_mono : Monotone t := fun m n hmn ↦ by
+      rw [← WithTop.coe_le_coe, ht_eq m, ht_eq n]
+      exact firstExitTime_mono (hV_mono hmn) ω
+    have ht_le (n : ℕ) : t n ≤ tU := by
+      rw [← WithTop.coe_le_coe, ht_eq n, htU_eq]
+      exact hτV_le n
+    let tInf : ℝ≥0 := ⨆ n, t n
+    have hbdd_t : BddAbove (Set.range t) := ⟨tU, by rintro _ ⟨n, rfl⟩; exact ht_le n⟩
+    have ht_tendsto : Tendsto t atTop (𝓝 tInf) := tendsto_atTop_ciSup ht_mono hbdd_t
+    have htInf_le : tInf ≤ tU := ciSup_le ht_le
+    have hX_tendsto : Tendsto (fun n ↦ ZV n ω) atTop (𝓝 (X tInf ω)) :=
+      ((hX_cont ω).continuousAt.tendsto).comp ht_tendsto
+    have hinf_le (n : ℕ) : Metric.infDist (ZV n ω) (frontier U) ≤ r n := by
+      have hfr := hfrV_all n
+      have hnotV : ZV n ω ∉ V n := ((hV_open n).frontier_eq ▸ hfr).2
+      have hmemU : ZV n ω ∈ U := hclV_sub n (frontier_subset_closure hfr)
+      by_contra hgt
+      exact hnotV ⟨hmemU, not_le.mp hgt⟩
+    have hinf_tendsto : Tendsto (fun n ↦ Metric.infDist (ZV n ω) (frontier U)) atTop
+        (𝓝 (Metric.infDist (X tInf ω) (frontier U))) :=
+      ((Metric.continuous_infDist_pt (frontier U)).continuousAt.tendsto).comp hX_tendsto
+    have hinf_zero : Metric.infDist (X tInf ω) (frontier U) = 0 := by
+      have h0 : Tendsto (fun n ↦ Metric.infDist (ZV n ω) (frontier U)) atTop (𝓝 0) :=
+        tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hr_tendsto
+          (fun _ ↦ Metric.infDist_nonneg) hinf_le
+      exact tendsto_nhds_unique hinf_tendsto h0
+    have hX_fr : X tInf ω ∈ frontier U :=
+      (isClosed_frontier.mem_iff_infDist_zero hfr_ne).mpr hinf_zero
+    have hX_notU : X tInf ω ∉ U := (hU.frontier_eq ▸ hX_fr).2
+    have htU_le : tU ≤ tInf := by
+      rw [← WithTop.coe_le_coe, htU_eq]
+      exact firstExitTime_le_of_notMem hX_notU
+    have htInf_eq : tInf = tU := le_antisymm htInf_le htU_le
+    have hZV_tendsto_Z : Tendsto (fun n ↦ ZV n ω) atTop (𝓝 (Z ω)) := by
+      simpa [Z, tU, htInf_eq] using hX_tendsto
+    have hZV_within : Tendsto (fun n ↦ ZV n ω) atTop (𝓝[closure U] (Z ω)) :=
+      tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hZV_tendsto_Z
+        (Eventually.of_forall fun n ↦
+          subset_closure (hclV_sub n (frontier_subset_closure (hfrV_all n))))
+    exact (hc (Z ω) hZcl).tendsto.comp hZV_within
+  have hint_const : Integrable (fun _ : Ω ↦ M) P := integrable_const M
+  have htend_int : Tendsto (fun n ↦ ∫ ω, u (ZV n ω) ∂P) atTop (𝓝 (∫ ω, u (Z ω) ∂P)) :=
+    tendsto_integral_of_dominated_convergence (fun _ ↦ M) hZV_aesm hint_const hZV_bound hZV_lim
+  have hconst_int : Tendsto (fun _ : ℕ ↦ u z) atTop (𝓝 (∫ ω, u (Z ω) ∂P)) := by
+    simpa only [hopt_V] using htend_int
+  have hu_eq_Z : u z = ∫ ω, u (Z ω) ∂P := tendsto_nhds_unique tendsto_const_nhds hconst_int
+  have hu_eq : u z = ∫ ω, u (euclideanDisplacedProcess z W
+      ((firstExitTime (euclideanDisplacedProcess z W) U ω).untopD 0) ω) ∂P :=
+    hu_eq_Z.trans (integral_congr_ae hae_eq_orig.symm)
+  refine ⟨hu_eq, hu_eq.trans (integral_congr_ae ?_)⟩
+  filter_upwards [ae_exitPoint_mem_frontier_of_isBounded hW hU hUb hz] with ω hfr
+  exact hbdry _ hfr
+
 /-- **Kakutani harmonic representation on bounded Lipschitz domains (`main.tex` lines 574–618)**:
-for `u` continuous on `closure U` and harmonic on a bounded Lipschitz domain `U`, `u(z)` equals
-the Brownian first-exit expectation `E[u(B^z_τ)]`, and if `u = g` on `∂U` then
-`u(z) = E[g(B^z_τ)]`. -/
+specialization of `kakutani_dirichlet_bounded` to bounded Lipschitz domains. -/
 theorem kakutani_dirichlet_lipschitz {d : ℕ} [NeZero d]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
@@ -287,13 +477,8 @@ theorem kakutani_dirichlet_lipschitz {d : ℕ} [NeZero d]
     u z = ∫ ω, u (euclideanDisplacedProcess z W
       ((firstExitTime (euclideanDisplacedProcess z W) U ω).untopD 0) ω) ∂P ∧
     u z = ∫ ω, g (euclideanDisplacedProcess z W
-      ((firstExitTime (euclideanDisplacedProcess z W) U ω).untopD 0) ω) ∂P := by
-  have hu_eq : u z = ∫ ω, u (euclideanDisplacedProcess z W
       ((firstExitTime (euclideanDisplacedProcess z W) U ω).untopD 0) ω) ∂P :=
-    (hW.integral_stopped_firstExitTime_of_harmonicOnNhd_isLipschitz hU hUb hz hc hu).symm
-  refine ⟨hu_eq, hu_eq.trans (integral_congr_ae ?_)⟩
-  filter_upwards [ae_exitPoint_mem_frontier_of_isBounded hW hU.isOpen hUb hz] with ω hfr
-  exact hbdry _ hfr
+  kakutani_dirichlet_bounded hW hU.isOpen hUb hz hc hu hbdry
 
 /-- **Kakutani representation on a planar disc (`main.tex` lines 615–620)**: on `Metric.ball 0 R`
 (`R > 0`), any `u` continuous on `closedBall 0 R` and harmonic on `ball 0 R` with boundary values

@@ -28,10 +28,11 @@ benchmarks, under standard Lean axioms:
    conformal potential `U : ℝⁿ → ℝ`.
 2. **Conformal rigidity under stretched-exponential small-ball asymptotics**: on a geodesic metric
    measure space `(X, d₀, μ₀)` satisfying stretched-exponential small-ball asymptotics at some
-   `q ∈ Z` with `Z` dense in `X`, if a conformally equivalent metric `e^{-U} d₀` with locally
-   uniformly continuous `U` admits an Onsager–Machlup functional `OM` for `μ₀` on `Z`, then `U` is
-   globally constant on `X`, `OM₀` remains an Onsager–Machlup functional for `(X, e^{-U} d₀, μ₀)`
-   on `Z`, and `OM` agrees with `OM₀` on `Z` up to an additive constant.
+   `q ∈ Z` with `Z ⊆ interior (closure Z)` (in particular when `Z` is dense in `X`), if a
+   conformally equivalent metric `e^{-U} d₀` with locally uniformly continuous `U` admits an
+   Onsager–Machlup functional `OM` for `μ₀` on `Z`, then `U` is constant on `closure Z` (and
+   globally constant on `X` when `Z` is dense), `OM₀` remains an Onsager–Machlup functional for
+   `(X, e^{-U} d₀, μ₀)` on `Z`, and `OM` agrees with `OM₀` on `Z` up to an additive constant.
 3. **Euclidean uniformization metric**: for every continuous `f : ℝᵈ → ℝ`, the conformal metric
    `d_{\mathrm{uniform}} = e^{-f / d} d₀` (for `d ≥ 1`, and `d₀` for `d = 0`) makes the identically
    zero function `0` an Onsager–Machlup functional of `(ℝᵈ, d_{\mathrm{uniform}}, e^{-f} λ)` on all
@@ -49,6 +50,7 @@ benchmarks, under standard Lean axioms:
   `Papers.arxiv_2510_10591.exists_conformal_onsagerMachlup_approx_euclidean_seminorm`:
   normed-space density of conformal Onsager–Machlup functionals on `ℝⁿ`.
 * `Papers.arxiv_2510_10591.eqOn_of_isOnsagerMachlupWith_conformal_of_expSmallBall`,
+  `Papers.arxiv_2510_10591.conformal_onsagerMachlup_eq_of_expSmallBall_of_subset_interior_closure`,
   `Papers.arxiv_2510_10591.conformal_onsagerMachlup_eq_of_expSmallBall_of_dense`,
   `Papers.arxiv_2510_10591.conformal_onsagerMachlup_eq_of_expSmallBall_univ`:
   conformal rigidity of Onsager–Machlup functionals under stretched-exponential small-ball scaling.
@@ -73,20 +75,21 @@ benchmarks, under standard Lean axioms:
 
 ## Source correspondence
 
-* First Section 3 corollary (`main.tex`, lines 150–155):
+* First Section 3 corollary (Corollary 3.1, `main.tex`, lines 150–155):
   `exists_conformal_onsagerMachlup_approx_euclidean`,
   `exists_metric_onsagerMachlup_approx_euclidean`,
   `exists_conformal_onsagerMachlup_approx_euclidean_seminorm`.
-* Second Section 3 corollary (`main.tex`, lines 156–158):
+* Second Section 3 corollary (Corollary 3.2, `main.tex`, lines 156–158):
+  `conformal_onsagerMachlup_eq_of_expSmallBall_of_subset_interior_closure`,
   `conformal_onsagerMachlup_eq_of_expSmallBall_of_dense`,
   `conformal_onsagerMachlup_eq_of_expSmallBall_univ`.
-* Uniformization corollary (`\label{cor:cart}`, `main.tex`, lines 162–169):
+* Uniformization corollary (Corollary 3.3, `main.tex`, lines 162–169):
   `isOnsagerMachlupWith_uniformization_euclidean`, `exists_conformal_uniformization_euclidean`,
   `exists_uniformization_metric_euclidean`.
 
 ## Formalization Notes
 
-In `arXiv:2510.10591v1`, the one-line proof of `\label{cor:cart}` (`main.tex`, line 168) writes
+In `arXiv:2510.10591v1`, the one-line proof of Corollary 3.3 (`main.tex`, line 168) writes
 `d_{\mathrm{uniform}} = e^{f / d} d₀` instead of `d_{\mathrm{uniform}} = e^{-f / d} d₀` (matching
 `d = e^{-U} d₀` with `U = f / d` so that `f - d · U = 0`); under `e^{+f / d} d₀` (`U = -f / d`),
 the Onsager–Machlup functional is `2 f`, verified on `ℝ¹` for `f(x) = x₀` in
@@ -247,6 +250,83 @@ theorem eqOn_of_isOnsagerMachlupWith_conformal_of_expSmallBall
   rw [reweightMeasure_zero] at hno
   exact hno ⟨OM, hOM⟩
 
+/-- **Sharp conformal rigidity of Onsager–Machlup functionals under stretched-exponential
+small-ball asymptotics.** If `(X, d₀, μ₀)` is a geodesic metric measure space admitting an
+Onsager–Machlup functional `OM₀` on `Z ⊆ interior (closure Z)` and satisfying
+`HasExpSmallBallAt μ₀ q α C` at some `q ∈ Z` with `C > 0` and `α > 0`, and if `U : X → ℝ` is
+locally uniformly continuous such that `(X, e^{-U} d₀, μ₀)` admits an Onsager–Machlup functional
+`OM` on `Z`, then `U` is constant on `closure Z`, `OM₀` is also an Onsager–Machlup functional of
+`(X, e^{-U} d₀, μ₀)` on `Z`, and `OM` agrees with `OM₀` on `Z` up to an additive constant. -/
+theorem conformal_onsagerMachlup_eq_of_expSmallBall_of_subset_interior_closure
+    {X : Type*} [MetricSpace X] [TauCeti.IsGeodesicSpace X]
+    [MeasurableSpace X] [OpensMeasurableSpace X]
+    {μ₀ : MeasureTheory.Measure X} {Z : Set X} {OM₀ U OM : X → ℝ} {q : X} {α C : ℝ}
+    (hOM₀ : IsOnsagerMachlupOn μ₀ Z OM₀)
+    (hq : q ∈ Z) (hC : 0 < C) (hα : 0 < α) (hest : HasExpSmallBallAt μ₀ q α C)
+    (hZ : Z ⊆ interior (closure Z)) (hU : IsLocallyUniformContinuous U)
+    (hOM : IsOnsagerMachlupWith (conformalMetricSpace hU.continuous) μ₀ Z OM) :
+    (∀ x ∈ closure Z, ∀ y ∈ closure Z, U x = U y) ∧
+    IsOnsagerMachlupWith (conformalMetricSpace hU.continuous) μ₀ Z OM₀ ∧
+    ∃ c : ℝ, ∀ z ∈ Z, OM z = OM₀ z + c := by
+  have hU_on_Z : ∀ z₁ ∈ Z, ∀ z₂ ∈ Z, U z₁ = U z₂ :=
+    eqOn_of_isOnsagerMachlupWith_conformal_of_expSmallBall hOM₀ hq hC hα hest hU hOM
+  have hU_closure : ∀ w ∈ closure Z, U w = U q := by
+    have hclosed : IsClosed {w : X | U w = U q} := isClosed_eq hU.continuous continuous_const
+    exact closure_minimal (fun z hz ↦ hU_on_Z z hz q hq) hclosed
+  have hU_eq_closure : ∀ x ∈ closure Z, ∀ y ∈ closure Z, U x = U y :=
+    fun x hx y hy ↦ (hU_closure x hx).trans (hU_closure y hy).symm
+  have hball_eq : ∀ z ∈ Z, ∃ R₀ > 0, ∀ r, 0 < r → r < R₀ →
+      conformalBall U z r = Metric.ball z (Real.exp (U q) * r) := by
+    intro z hz
+    have hnhds : closure Z ∈ 𝓝 z := mem_interior_iff_mem_nhds.mp (hZ hz)
+    obtain ⟨r₀, hr₀, hsub⟩ := Metric.nhds_basis_closedBall.mem_iff.mp hnhds
+    have hbound : ∀ w ∈ Metric.closedBall z r₀, |U w - U z| ≤ 0 := fun w hw ↦ by
+      rw [hU_closure w (hsub hw), hU_closure z (subset_closure hz), sub_self, abs_zero]
+    refine ⟨r₀ * Real.exp (-U q), mul_pos hr₀ (Real.exp_pos _), fun r hr hrR₀ ↦ ?_⟩
+    have hr_exp : Real.exp (U q) * r < r₀ := by
+      calc Real.exp (U q) * r < Real.exp (U q) * (r₀ * Real.exp (-U q)) :=
+            mul_lt_mul_of_pos_left hrR₀ (Real.exp_pos _)
+        _ = r₀ * (Real.exp (U q) * Real.exp (-U q)) := by ring
+        _ = r₀ := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+    ext y
+    rw [mem_conformalBall, Metric.mem_ball, conformalDist_comm]
+    refine ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩
+    · have hlow := le_conformalDist_min_of_closedBall hU.continuous y hr₀ hbound
+      rw [hU_closure z (subset_closure hz), sub_zero] at hlow
+      have hmin_lt : min (dist z y) r₀ < Real.exp (U q) * r := by
+        have hmul := mul_lt_mul_of_pos_left (hlow.trans_lt hy) (Real.exp_pos (U q))
+        calc min (dist z y) r₀
+            = (Real.exp (U q) * Real.exp (-U q)) * min (dist z y) r₀ := by
+              rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
+          _ = Real.exp (U q) * (Real.exp (-U q) * min (dist z y) r₀) := by ring
+          _ < Real.exp (U q) * r := hmul
+      have hdist_lt_r₀ : dist z y < r₀ := by
+        by_contra h_ge
+        linarith [min_eq_right (not_lt.mp h_ge)]
+      rw [min_eq_left hdist_lt_r₀.le] at hmin_lt
+      rwa [dist_comm]
+    · have hy_cb : y ∈ Metric.closedBall z r₀ := by
+        rw [Metric.mem_closedBall]
+        exact (hy.trans hr_exp).le
+      have hhi := conformalDist_le_of_closedBall hU.continuous hbound hy_cb
+      rw [hU_closure z (subset_closure hz), add_zero] at hhi
+      calc conformalDist U z y ≤ Real.exp (-U q) * dist z y := hhi
+        _ = Real.exp (-U q) * dist y z := by rw [dist_comm]
+        _ < Real.exp (-U q) * (Real.exp (U q) * r) :=
+            mul_lt_mul_of_pos_left hy (Real.exp_pos _)
+        _ = (Real.exp (-U q) * Real.exp (U q)) * r := by ring
+        _ = r := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+  have hOM₀_conf : IsOnsagerMachlupWith (conformalMetricSpace hU.continuous) μ₀ Z OM₀ := by
+    rw [isOnsagerMachlupWith_conformalMetricSpace_iff]
+    intro x hx y hy
+    obtain ⟨Rx, hRx, hbx⟩ := hball_eq x hx
+    obtain ⟨Ry, hRy, hby⟩ := hball_eq y hy
+    refine (hOM₀.tendsto_comp_mul_pos hx hy (Real.exp_pos (U q))).congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT (lt_min hRx hRy)] with r hr
+    rw [hbx r hr.1 (hr.2.trans_le (min_le_left _ _)),
+      hby r hr.1 (hr.2.trans_le (min_le_right _ _))]
+  exact ⟨hU_eq_closure, hOM₀_conf, hOM₀_conf.exists_eq_add_const hOM⟩
+
 /-- **Conformal rigidity of Onsager–Machlup functionals under stretched-exponential small-ball
 asymptotics.** Let `(X, d₀, μ₀)` be a geodesic metric measure space admitting an Onsager–Machlup
 functional `OM₀` on a dense subset `Z ⊆ X`, and suppose `μ₀` satisfies stretched-exponential
@@ -266,18 +346,13 @@ theorem conformal_onsagerMachlup_eq_of_expSmallBall_of_dense
     (∀ x y : X, U x = U y) ∧
     IsOnsagerMachlupWith (conformalMetricSpace hU.continuous) μ₀ Z OM₀ ∧
     ∃ c : ℝ, ∀ z ∈ Z, OM z = OM₀ z + c := by
-  have hV₀ : IsLocallyUniformContinuous (0 : X → ℝ) := isLocallyUniformContinuous_const
-  have hU_const : ∀ x y : X, U x = U y := by
-    intro x₁ x₂
-    by_contra hne
-    have hno := (conformal_not_onsagerMachlup_of_expSmallBall_of_dense hOM₀ hU hV₀
-      hq hC hα hest hZ ⟨x₁, x₂, hne⟩).2
-    rw [reweightMeasure_zero] at hno
-    exact hno ⟨OM, hOM⟩
-  have hOM₀_conf : IsOnsagerMachlupWith (conformalMetricSpace hU.continuous) μ₀ Z OM₀ := by
-    have h := isOnsagerMachlupWith_conformal_of_const hOM₀ hU hV₀ hU_const
-    simpa only [reweightMeasure_zero, add_zero] using h
-  exact ⟨hU_const, hOM₀_conf, hOM₀_conf.exists_eq_add_const hOM⟩
+  have hZ_sub : Z ⊆ interior (closure Z) := by
+    rw [hZ.closure_eq, interior_univ]
+    exact Set.subset_univ Z
+  obtain ⟨hU_cl, hOM₀_conf, hc⟩ :=
+    conformal_onsagerMachlup_eq_of_expSmallBall_of_subset_interior_closure
+      hOM₀ hq hC hα hest hZ_sub hU hOM
+  exact ⟨fun x y ↦ hU_cl x (hZ x) y (hZ y), hOM₀_conf, hc⟩
 
 /-- Global (`Z = Set.univ`) specialization of
 `conformal_onsagerMachlup_eq_of_expSmallBall_of_dense`, requiring no separate density
@@ -353,6 +428,7 @@ theorem exists_uniformization_metric_euclidean
 
 /-- Coordinate linear potential `x ↦ x 0` on one-dimensional Euclidean space `ℝ¹`, used to witness
 sign sharpness of the conformal uniformization exponent `e^{-f / d} d₀` versus `e^{+f / d} d₀`. -/
+@[nolint defsWithUnderscore]
 def linearPotential (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   x 0
 
@@ -413,6 +489,7 @@ theorem not_isOnsagerMachlupWith_flipped_uniformization_linearPotential_zero :
 
 /-- Standard two-dimensional quadratic Gaussian potential `x ↦ ‖x‖ ^ 2 / 2` on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianPotential2D (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ‖x‖ ^ 2 / 2
 
@@ -448,6 +525,7 @@ theorem exists_ne_gaussianPotential2D :
 
 /-- Injective `ℝ`-linear coercion map sending a bounded continuous function on `ℝⁿ` to its
 underlying function `EuclideanSpace ℝ (Fin n) → ℝ`. -/
+@[nolint defsWithUnderscore]
 def boundedContinuousCoeLinearMap (n : ℕ) :
     (EuclideanSpace ℝ (Fin n) →ᵇ ℝ) →ₗ[ℝ] (EuclideanSpace ℝ (Fin n) → ℝ) where
   toFun f := ⇑f
@@ -463,6 +541,7 @@ theorem boundedContinuousCoeLinearMap_apply (n : ℕ) (f : EuclideanSpace ℝ (F
 
 /-- The `ℝ`-linear subspace `boundedContinuousSubmodule n` of `EuclideanSpace ℝ (Fin n) → ℝ`
 consisting of all bounded continuous real-valued functions on `ℝⁿ`. -/
+@[nolint defsWithUnderscore]
 def boundedContinuousSubmodule (n : ℕ) : Submodule ℝ (EuclideanSpace ℝ (Fin n) → ℝ) :=
   LinearMap.range (boundedContinuousCoeLinearMap n)
 
@@ -485,6 +564,7 @@ theorem mem_boundedContinuousSubmodule_iff {n : ℕ} {g : EuclideanSpace ℝ (Fi
 
 /-- Canonical `ℝ`-linear equivalence between the Banach space `EuclideanSpace ℝ (Fin n) →ᵇ ℝ` and
 its range submodule `boundedContinuousSubmodule n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedContinuousLinearEquiv (n : ℕ) :
     (EuclideanSpace ℝ (Fin n) →ᵇ ℝ) ≃ₗ[ℝ] boundedContinuousSubmodule n :=
   LinearEquiv.ofInjective (boundedContinuousCoeLinearMap n) DFunLike.coe_injective
@@ -496,8 +576,16 @@ theorem coe_boundedContinuousLinearEquiv (n : ℕ) (f : EuclideanSpace ℝ (Fin 
       EuclideanSpace ℝ (Fin n) → ℝ) = ⇑f := by
   rfl
 
+/-- Pointwise evaluation characterization of `boundedContinuousLinearEquiv`. -/
+theorem boundedContinuousLinearEquiv_apply (n : ℕ) (f : EuclideanSpace ℝ (Fin n) →ᵇ ℝ)
+    (x : EuclideanSpace ℝ (Fin n)) :
+    ((boundedContinuousLinearEquiv n f : boundedContinuousSubmodule n) :
+      EuclideanSpace ℝ (Fin n) → ℝ) x = f x := by
+  simp [coe_boundedContinuousLinearEquiv]
+
 /-- Supremum norm on `boundedContinuousSubmodule n` pulled back from the Banach space
 `EuclideanSpace ℝ (Fin n) →ᵇ ℝ` as a `Seminorm ℝ (boundedContinuousSubmodule n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundedContinuousSupNorm (n : ℕ) :
     Seminorm ℝ (boundedContinuousSubmodule n) :=
   Seminorm.of (fun g ↦ ‖(boundedContinuousLinearEquiv n).symm g‖)

@@ -61,6 +61,7 @@ namespace Papers.arxiv_2507_15136
 /-- **Assumption 1 (unrestricted domain)**: for every unit `i`, every real prediction `P`, and
 every actual value `A` in the domain of interest `D`, the individual loss `Lᵢ i P A` is defined
 as a real number (in particular at `P = A`). -/
+@[nolint defsWithUnderscore]
 def HasUnrestrictedDomain {n : ℕ} (D : Set ℝ) (Lᵢ : Fin n → ℝ → ℝ → ℝ) : Prop :=
   ∀ i : Fin n, ∀ P A : ℝ, A ∈ D → ∃ y : ℝ, Lᵢ i P A = y
 
@@ -75,6 +76,7 @@ theorem hasUnrestrictedDomain_iff {n : ℕ} (D : Set ℝ) (Lᵢ : Fin n → ℝ 
 
 /-- **Assumption 2 (boundedness)** for indexed individual losses: `0 < Lᵢ i P A` for all units `i`,
 real predictions `P`, and actual values `A ∈ D`. -/
+@[nolint defsWithUnderscore]
 def IsBoundedLossOn {n : ℕ} (D : Set ℝ) (Lᵢ : Fin n → ℝ → ℝ → ℝ) : Prop :=
   ∀ i : Fin n, ∀ P A : ℝ, A ∈ D → 0 < Lᵢ i P A
 
@@ -84,6 +86,7 @@ theorem isBoundedLossOn_def {n : ℕ} (D : Set ℝ) (Lᵢ : Fin n → ℝ → �
 
 /-- **Assumption 2 (boundedness)** for an impartial individual loss `L`: `0 < L P A` for all
 real predictions `P` and actual values `A ∈ D`. -/
+@[nolint defsWithUnderscore]
 def IsBoundedImpartialLossOn (D : Set ℝ) (L : ℝ → ℝ → ℝ) : Prop :=
   ∀ P A : ℝ, A ∈ D → 0 < L P A
 
@@ -94,6 +97,7 @@ theorem isBoundedImpartialLossOn_def (D : Set ℝ) (L : ℝ → ℝ → ℝ) :
 /-- **Assumption 3 (monotonicity)** of an individual loss `L` on actual-value domain `D`:
 moving the prediction `P'` further from `A` on either side (`P' < P ≤ A` or `A ≤ P < P'`)
 strictly increases `L · A`. -/
+@[nolint defsWithUnderscore]
 def IsMonotoneIndividualLossOn (D : Set ℝ) (L : ℝ → ℝ → ℝ) : Prop :=
   ∀ {P' P A : ℝ}, A ∈ D → ((P' < P ∧ P ≤ A) ∨ (A ≤ P ∧ P < P')) → L P A < L P' A
 
@@ -104,6 +108,7 @@ theorem isMonotoneIndividualLossOn_def (D : Set ℝ) (L : ℝ → ℝ → ℝ) :
 
 /-- **Assumption 4 (impartiality)**: all units `i` share the same individual loss function
 `L : ℝ → ℝ → ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsImpartialLoss {n : ℕ} (Lᵢ : Fin n → ℝ → ℝ → ℝ) (L : ℝ → ℝ → ℝ) : Prop :=
   ∀ i : Fin n, ∀ P A : ℝ, Lᵢ i P A = L P A
 
@@ -126,6 +131,7 @@ theorem IsBoundedLossOn.to_impartial {n : ℕ} {D : Set ℝ} {Lᵢ : Fin n → �
 
 /-- **Assumption 5 (anonymity)**: permuting the vector of individual losses leaves the total loss
 `f` unchanged. -/
+@[nolint defsWithUnderscore]
 def IsAnonymousTotalLoss {n : ℕ} (f : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ (ℓ : Fin n → ℝ) (σ : Equiv.Perm (Fin n)), f (ℓ ∘ σ) = f ℓ
 
@@ -136,6 +142,7 @@ theorem isAnonymousTotalLoss_def {n : ℕ} (f : (Fin n → ℝ) → ℝ) :
 /-- **Assumption 6 (monotonicity of total loss)** restricted to individual losses in `S ⊆ ℝ`:
 if `ℓ, ℓ' : Fin n → ℝ` take values in `S` with `ℓ j ≤ ℓ' j` for all `j` and `ℓ i < ℓ' i` for at
 least one `i`, then `f ℓ < f ℓ'`. -/
+@[nolint defsWithUnderscore]
 def IsStrictMonoTotalLossOn {n : ℕ} (S : Set ℝ) (f : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ ⦃ℓ ℓ' : Fin n → ℝ⦄,
     (∀ j, ℓ j ∈ S) → (∀ j, ℓ' j ∈ S) →
@@ -152,6 +159,7 @@ theorem isStrictMonoTotalLossOn_def {n : ℕ} (S : Set ℝ) (f : (Fin n → ℝ)
 
 /-- **Assumption 6 (monotonicity of total loss)** on all of `ℝ`: coordinatewise strict
 monotonicity of `f : (Fin n → ℝ) → ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsStrictMonoTotalLoss {n : ℕ} (f : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ ⦃ℓ ℓ' : Fin n → ℝ⦄, (∀ j, ℓ j ≤ ℓ' j) → (∃ i, ℓ i < ℓ' i) → f ℓ < f ℓ'
 
@@ -170,7 +178,8 @@ theorem isStrictMonoTotalLoss_iff_on_univ {n : ℕ} (f : (Fin n → ℝ) → ℝ
   exact ⟨fun h ↦ h.on Set.univ, fun h _ _ hle hlt ↦ h (fun _ ↦ trivial) (fun _ ↦ trivial) hle hlt⟩
 
 /-- Literal printed wording of Assumption 6 (`L' j > L j` for all `j`), which requires all
-coordinates to strictly increase simultaneously; see `Source discrepancies`. -/
+coordinates to strictly increase simultaneously; see `Formalization Notes` in `README.md`. -/
+@[nolint defsWithUnderscore]
 def IsAllCoordStrictMonoTotalLossOn {n : ℕ} (S : Set ℝ) (f : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ ⦃ℓ ℓ' : Fin n → ℝ⦄,
     (∀ j, ℓ j ∈ S) → (∀ j, ℓ' j ∈ S) → (∀ j, ℓ j < ℓ' j) → f ℓ < f ℓ'
@@ -185,6 +194,7 @@ theorem isAllCoordStrictMonoTotalLossOn_def {n : ℕ} (S : Set ℝ) (f : (Fin n 
 
 /-- **Definition 1**: the arithmetic (additive) total loss function
 `ℒ_A(ℓ) = ∑ i, ℓ i`. -/
+@[nolint defsWithUnderscore]
 def arithmeticTotalLoss {n : ℕ} (ℓ : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, ℓ i
 
@@ -199,6 +209,7 @@ theorem arithmeticTotalLoss_apply {n : ℕ} (ℓ : Fin n → ℝ) :
 
 /-- **Definition 2**: the multiplicative total loss function
 `ℒ_M(ℓ) = ∏ i, ℓ i`. -/
+@[nolint defsWithUnderscore]
 def multiplicativeTotalLoss {n : ℕ} (ℓ : Fin n → ℝ) : ℝ :=
   ∏ i : Fin n, ℓ i
 
@@ -213,6 +224,7 @@ theorem multiplicativeTotalLoss_apply {n : ℕ} (ℓ : Fin n → ℝ) :
 
 /-- **Definition 3 (special case `q = 1`)**: the maximum total loss function
 `ℒ_{MAX}(ℓ) = max_i ℓ i` for `n > 0`. -/
+@[nolint defsWithUnderscore]
 def maxTotalLoss {n : ℕ} (hn : 0 < n) (ℓ : Fin n → ℝ) : ℝ :=
   Finset.univ.sup' (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hn)) ℓ
 
@@ -260,6 +272,7 @@ theorem maxTotalLoss_eq_sortedFun_last {n : ℕ} (hn : 0 < n) (ℓ : Fin n → �
 
 /-- Zero-based order-statistic index in `Fin n` corresponding to quantile level `q ∈ (0, 1]`,
 mapping `q = 1` to the top index `n - 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quantileIndex (n : ℕ) (hn : 0 < n) (q : ℝ) : Fin n :=
   ⟨min (n - 1) (Nat.ceil (q * n) - 1),
     Nat.lt_of_le_of_lt (Nat.min_le_left _ _) (Nat.sub_lt hn Nat.one_pos)⟩
@@ -290,6 +303,7 @@ theorem quantileIndex_lt_last_of_le {n : ℕ} (hn : 1 < n) {q : ℝ}
 
 /-- **Definition 3**: the quantile total loss function `ℒ_Q(ℓ) = ℓ_{(k(q))}` at quantile level
 `q` (`0 < q ≤ 1`). When `q = 1`, `quantileTotalLoss` equals `maxTotalLoss`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quantileTotalLoss {n : ℕ} (hn : 0 < n) (q : ℝ) (ℓ : Fin n → ℝ) : ℝ :=
   Tuple.sortedFun ℓ (quantileIndex n hn q)
 
@@ -308,6 +322,7 @@ theorem quantileTotalLoss_one {n : ℕ} (hn : 0 < n) (ℓ : Fin n → ℝ) :
 
 /-- **Definition 4**: the `L`-type total loss function `ℒ_L(ℓ) = ∑ i, c i * ℓ_{(i)}` using
 ascending order statistics `ℓ_{(0)} ≤ ⋯ ≤ ℓ_{(n-1)}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lTypeTotalLoss {n : ℕ} (c : Fin n → ℝ) (ℓ : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, c i * Tuple.sortedFun ℓ i
 
@@ -322,6 +337,7 @@ theorem lTypeTotalLoss_apply {n : ℕ} (c : Fin n → ℝ) (ℓ : Fin n → ℝ)
 
 /-- **Definition 4 (descending variant)**: `L`-type total loss using descending order statistics
 `ℓ_{[0]} ≥ ⋯ ≥ ℓ_{[n-1]}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lTypeTotalLossDesc {n : ℕ} (c : Fin n → ℝ) (ℓ : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, c i * (ℓ ∘ Tuple.sortDesc ℓ) i
 
@@ -339,6 +355,7 @@ theorem lTypeTotalLossDesc_eq_lTypeTotalLoss {n : ℕ} (c : Fin n → ℝ) (ℓ 
 
 /-- Coefficient admissibility for an `L`-type total loss function (Definition 4): `c i ≥ 0`
 for all `i`. -/
+@[nolint defsWithUnderscore]
 def IsLTypeCoeffs {n : ℕ} (c : Fin n → ℝ) : Prop :=
   ∀ i : Fin n, 0 ≤ c i
 
@@ -348,6 +365,7 @@ theorem isLTypeCoeffs_def {n : ℕ} (c : Fin n → ℝ) :
 
 /-- Coefficient admissibility for an `L_+`-type total loss function (Definition 5): `c i > 0`
 for all `i`. -/
+@[nolint defsWithUnderscore]
 def IsLPlusCoeffs {n : ℕ} (c : Fin n → ℝ) : Prop :=
   ∀ i : Fin n, 0 < c i
 

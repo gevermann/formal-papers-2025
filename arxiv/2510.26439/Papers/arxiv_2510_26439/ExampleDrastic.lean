@@ -62,9 +62,20 @@ $T$ is sufficient but not necessary for $\tau_{T, +}$ to be a triangle function 
   `Papers.arxiv_2510_26439.isTriangleFunction_tauDrastic`,
   `Papers.arxiv_2510_26439.isRawTriangleFunction_tauAddOp_drastic`,
   `Papers.arxiv_2510_26439.not_isLeftContinuousOp_drastic_and_isRawTriangleFunction`.
+
+## Formalization Notes
+
+* In `main.tex`, lines 767–768 (`arXiv:2510.26439v1`, Example 2.13), the quasi-inverse $f^\wedge(1)$
+  is displayed with supremum over $t \in [0, 1]$ rather than $t \in [0, \infty]$; see
+  `Papers.arxiv_2510_26439.unitTruncQuasiInvOne` and
+  `Papers.arxiv_2510_26439.erratum_example_drastic_unit_domain_false`.
+* At the endpoint $x = \infty$, $\tau_D(f, g)(\infty) = 1$ (`tauAddOp_drastic_top`), while the
+  difference $x - g^\wedge(1)$ encounters the indeterminate form $\infty - \infty$ when
+  $g^\wedge(1) = \infty$ (e.g., $g = \varepsilon_\infty$); accordingly, the closed-form subtraction
+  identity `tauAddOp_drastic_apply_of_lt_top` is stated for finite $x < \infty$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -245,21 +256,27 @@ theorem mapsIntoDistanceDistribution_tauAddOp_drastic :
 def tauDrastic (f g : DistanceDistributionFun) : DistanceDistributionFun :=
   toTriangleOp (tauAddOp ⇑TNorm.drastic) mapsIntoDistanceDistribution_tauAddOp_drastic f g
 
+/-- Definitional unfolding of `tauDrastic`. -/
+theorem tauDrastic_def (f g : DistanceDistributionFun) :
+    tauDrastic f g =
+      toTriangleOp (tauAddOp ⇑TNorm.drastic) mapsIntoDistanceDistribution_tauAddOp_drastic f g := by
+  rw [tauDrastic]
+
 /-- Definitional evaluation of `tauDrastic`. -/
 theorem tauDrastic_apply (f g : DistanceDistributionFun) (x : ℝ≥0∞) :
-    tauDrastic f g x = tauAddOp (⇑TNorm.drastic) f g x :=
-  rfl
+    tauDrastic f g x = tauAddOp (⇑TNorm.drastic) f g x := by
+  rw [tauDrastic_def, toTriangleOp_apply]
 
 /-- Closed-form evaluation of `tauDrastic` at finite `x < ⊤`. -/
 @[simp]
 theorem tauDrastic_apply_of_lt_top (f g : DistanceDistributionFun) {x : ℝ≥0∞} (hx : x < ⊤) :
-    tauDrastic f g x = max (f (x - g.quasiInv 1)) (g (x - f.quasiInv 1)) :=
-  tauAddOp_drastic_apply_of_lt_top f g hx
+    tauDrastic f g x = max (f (x - g.quasiInv 1)) (g (x - f.quasiInv 1)) := by
+  rw [tauDrastic_apply, tauAddOp_drastic_apply_of_lt_top f g hx]
 
 /-- Boundary value of `tauDrastic` at `⊤`. -/
 theorem tauDrastic_apply_top (f g : DistanceDistributionFun) :
-    tauDrastic f g ⊤ = 1 :=
-  tauAddOp_drastic_top f g
+    tauDrastic f g ⊤ = 1 := by
+  rw [tauDrastic_apply, tauAddOp_drastic_top f g]
 
 private lemma apply_sub_lt_one_of_lt_add (f : DistanceDistributionFun) {t b : ℝ≥0∞}
     (ht : t < f.quasiInv 1 + b) : f (t - b) < 1 := by
@@ -324,6 +341,7 @@ theorem isTriangleFunction_tauDrastic : IsTriangleFunction tauDrastic := by
         add_comm (f.quasiInv 1) (g.quasiInv 1), add_comm (h.quasiInv 1) (f.quasiInv 1)]
       exact congrArg Subtype.val (max_assoc _ _ _)
   · intro f₁ f₂ g₁ g₂ hf hg x
+    rw [tauDrastic_apply, tauDrastic_apply, tauAddOp_eq, tauAddOp_eq]
     exact tauOp_mono_args TNorm.drastic.isTNorm.toIsTNormPreOp tconormAdd hf hg x
   · intro f
     ext x
@@ -334,7 +352,7 @@ theorem isTriangleFunction_tauDrastic : IsTriangleFunction tauDrastic := by
 /-- The raw supremum convolution `tauAddOp ⇑TNorm.drastic` is a raw triangle function on `Δ⁺`. -/
 theorem isRawTriangleFunction_tauAddOp_drastic :
     IsRawTriangleFunction (tauAddOp ⇑TNorm.drastic) :=
-  ⟨tauDrastic, isTriangleFunction_tauDrastic, fun _ _ _ ↦ rfl⟩
+  ⟨tauDrastic, isTriangleFunction_tauDrastic, tauDrastic_apply⟩
 
 /-- Left-continuity of `T` is sufficient but not necessary for `tauAddOp T` to be a triangle
 function on `Δ⁺`: `⇑TNorm.drastic` is not left-continuous, yet `tauAddOp ⇑TNorm.drastic` is a raw

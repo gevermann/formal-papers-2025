@@ -70,14 +70,14 @@ by Silke Glas and Benjamin Unger):
 ## Source correspondence
 
 * `GlaU25.tex` (`arXiv:2501.03853v1`):
-  * Section 4.1, eq. `\eqref{eqn:error_measure}`:
+  * Section 4.1, Eq. (7) (`GlaU25.tex:278-302`):
     `leakyReLU`, `benchmarkStateDim`, `benchmarkExtStateDim`, `benchmarkSnapshotCount`,
     `AutoencoderKind`, `LayerScenario`, `mkScenarioADecoder`, `mkScenarioBDecoder`,
     `mkScenarioCDecoder`, `extFixedTimeEncoder`, `AutoencoderConfig`, `avgRelativeL2Error`.
-  * Section 4.2, eq. `\eqref{eqn:BurgersSol}`:
+  * Section 4.2, Eq. (8) (`GlaU25.tex:304-319`):
     `benchmarkReynolds`, `burgersSol`, `burgersHeatPotential`, `burgersSol_eq_coleHopfTransform`,
     `isClassicalViscousBurgersOn_burgersSol`, `contDiffOn_burgersSol`.
-  * Section 4.3:
+  * Section 4.3 (`GlaU25.tex:498-513`):
     `sawtoothInitial`, `sawtoothAdvectionSol`, `sawtoothAdvectionSol_pde_left`,
     `sawtoothAdvectionSol_pde_mid`, `sawtoothAdvectionSol_pde_right`,
     `not_differentiableAt_sawtoothAdvectionSol_kink_left`,
@@ -86,10 +86,11 @@ by Silke Glas and Benjamin Unger):
 
 ## Formalization Notes
 
-None in this module.
+* `GlaU25.tex:512` writes $x(t, \xi) = x(\xi - ct)$ with the subscript $0$ omitted on the right-hand
+  side; `sawtoothAdvectionSol` formalizes the intended travelling-wave formula $x_0(\xi - ct)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_03853
 
@@ -107,7 +108,7 @@ noncomputable def leakyReLU (α x : ℝ) : ℝ :=
 
 /-- Definitional expansion of `leakyReLU`. -/
 theorem leakyReLU_def (α x : ℝ) :
-    leakyReLU α x = if 0 ≤ x then x else α * x := rfl
+    leakyReLU α x = if 0 ≤ x then x else α * x := by rfl
 
 @[simp, grind =]
 theorem leakyReLU_zero (α : ℝ) : leakyReLU α 0 = 0 := by
@@ -140,10 +141,12 @@ theorem continuous_leakyReLU (α : ℝ) : Continuous (leakyReLU α) := by
   fun_prop
 
 /-- Full-order spatial discretization dimension `n = 2^9 = 512` used in the benchmarks. -/
+@[expose]
 def benchmarkStateDim : ℕ := 512
 
 /-- Extended state dimension `1 + n = 513` (time appended to spatial state) when the parameter
 is fixed. -/
+@[expose]
 def benchmarkExtStateDim : ℕ := 513
 
 /-- Number of snapshots `M = 100` in each of the training, validation, and testing splits. -/
@@ -155,10 +158,10 @@ def benchmarkTotalTimePoints : ℕ := 300
 /-- Reduced latent dimension `r = 1` used across the benchmark autoencoder configurations. -/
 def benchmarkReducedDim : ℕ := 1
 
-theorem benchmarkExtStateDim_eq : benchmarkExtStateDim = 1 + benchmarkStateDim := rfl
+theorem benchmarkExtStateDim_eq : benchmarkExtStateDim = 1 + benchmarkStateDim := by rfl
 
 theorem benchmarkTotalTimePoints_eq :
-    benchmarkTotalTimePoints = 3 * benchmarkSnapshotCount := rfl
+    benchmarkTotalTimePoints = 3 * benchmarkSnapshotCount := by rfl
 
 /-- The five autoencoder architectures compared in the numerical benchmarks:
 nonlinear–nonlinear (`NNA`), linear–nonlinear on time-extended data (`LNAext`),
@@ -200,11 +203,11 @@ def hasNonlinearDecoder : AutoencoderKind → Bool
   | NLA => false
   | _ => true
 
-@[simp] theorem stateDim_NNA : NNA.stateDim = 512 := rfl
-@[simp] theorem stateDim_LNAext : LNAext.stateDim = 513 := rfl
-@[simp] theorem stateDim_LNA : LNA.stateDim = 512 := rfl
-@[simp] theorem stateDim_LNAextTime : LNAextTime.stateDim = 513 := rfl
-@[simp] theorem stateDim_NLA : NLA.stateDim = 512 := rfl
+@[simp] theorem stateDim_NNA : NNA.stateDim = 512 := by rfl
+@[simp] theorem stateDim_LNAext : LNAext.stateDim = 513 := by rfl
+@[simp] theorem stateDim_LNA : LNA.stateDim = 512 := by rfl
+@[simp] theorem stateDim_LNAextTime : LNAextTime.stateDim = 513 := by rfl
+@[simp] theorem stateDim_NLA : NLA.stateDim = 512 := by rfl
 
 theorem stateDim_pos (k : AutoencoderKind) : 0 < k.stateDim := by
   cases k <;> decide
@@ -233,13 +236,13 @@ def encoderDims (s : LayerScenario) (N : ℕ) : List ℕ :=
   (s.decoderDims N).reverse
 
 @[simp] theorem encoderDims_A (N : ℕ) :
-    A.encoderDims N = [N, 243, 81, 27, 9, 3, 1] := rfl
+    A.encoderDims N = [N, 243, 81, 27, 9, 3, 1] := by rfl
 
 @[simp] theorem encoderDims_B (N : ℕ) :
-    B.encoderDims N = [N, 256, 64, 16, 4, 1] := rfl
+    B.encoderDims N = [N, 256, 64, 16, 4, 1] := by rfl
 
 @[simp] theorem encoderDims_C (N : ℕ) :
-    C.encoderDims N = [N, 125, 25, 5, 1] := rfl
+    C.encoderDims N = [N, 125, 25, 5, 1] := by rfl
 
 end LayerScenario
 
@@ -318,40 +321,40 @@ theorem dims_mkScenarioADecoder {N : ℕ}
     (L₁ : NeuralNetwork.AffineLayer 1 3) (L₂ : NeuralNetwork.AffineLayer 3 9)
     (L₃ : NeuralNetwork.AffineLayer 9 27) (L₄ : NeuralNetwork.AffineLayer 27 81)
     (L₅ : NeuralNetwork.AffineLayer 81 243) (L₆ : NeuralNetwork.AffineLayer 243 N) :
-    (mkScenarioADecoder L₁ L₂ L₃ L₄ L₅ L₆).dims = [1, 3, 9, 27, 81, 243, N] := rfl
+    (mkScenarioADecoder L₁ L₂ L₃ L₄ L₅ L₆).dims = [1, 3, 9, 27, 81, 243, N] := by rfl
 
 @[simp, grind =]
 theorem dims_mkScenarioBDecoder {N : ℕ}
     (L₁ : NeuralNetwork.AffineLayer 1 4) (L₂ : NeuralNetwork.AffineLayer 4 16)
     (L₃ : NeuralNetwork.AffineLayer 16 64) (L₄ : NeuralNetwork.AffineLayer 64 256)
     (L₅ : NeuralNetwork.AffineLayer 256 N) :
-    (mkScenarioBDecoder L₁ L₂ L₃ L₄ L₅).dims = [1, 4, 16, 64, 256, N] := rfl
+    (mkScenarioBDecoder L₁ L₂ L₃ L₄ L₅).dims = [1, 4, 16, 64, 256, N] := by rfl
 
 @[simp, grind =]
 theorem dims_mkScenarioCDecoder {N : ℕ}
     (L₁ : NeuralNetwork.AffineLayer 1 5) (L₂ : NeuralNetwork.AffineLayer 5 25)
     (L₃ : NeuralNetwork.AffineLayer 25 125) (L₄ : NeuralNetwork.AffineLayer 125 N) :
-    (mkScenarioCDecoder L₁ L₂ L₃ L₄).dims = [1, 5, 25, 125, N] := rfl
+    (mkScenarioCDecoder L₁ L₂ L₃ L₄).dims = [1, 5, 25, 125, N] := by rfl
 
 @[simp, grind =]
 theorem dims_mkScenarioAEncoder {N : ℕ}
     (L₁ : NeuralNetwork.AffineLayer N 243) (L₂ : NeuralNetwork.AffineLayer 243 81)
     (L₃ : NeuralNetwork.AffineLayer 81 27) (L₄ : NeuralNetwork.AffineLayer 27 9)
     (L₅ : NeuralNetwork.AffineLayer 9 3) (L₆ : NeuralNetwork.AffineLayer 3 1) :
-    (mkScenarioAEncoder L₁ L₂ L₃ L₄ L₅ L₆).dims = [N, 243, 81, 27, 9, 3, 1] := rfl
+    (mkScenarioAEncoder L₁ L₂ L₃ L₄ L₅ L₆).dims = [N, 243, 81, 27, 9, 3, 1] := by rfl
 
 @[simp, grind =]
 theorem dims_mkScenarioBEncoder {N : ℕ}
     (L₁ : NeuralNetwork.AffineLayer N 256) (L₂ : NeuralNetwork.AffineLayer 256 64)
     (L₃ : NeuralNetwork.AffineLayer 64 16) (L₄ : NeuralNetwork.AffineLayer 16 4)
     (L₅ : NeuralNetwork.AffineLayer 4 1) :
-    (mkScenarioBEncoder L₁ L₂ L₃ L₄ L₅).dims = [N, 256, 64, 16, 4, 1] := rfl
+    (mkScenarioBEncoder L₁ L₂ L₃ L₄ L₅).dims = [N, 256, 64, 16, 4, 1] := by rfl
 
 @[simp, grind =]
 theorem dims_mkScenarioCEncoder {N : ℕ}
     (L₁ : NeuralNetwork.AffineLayer N 125) (L₂ : NeuralNetwork.AffineLayer 125 25)
     (L₃ : NeuralNetwork.AffineLayer 25 5) (L₄ : NeuralNetwork.AffineLayer 5 1) :
-    (mkScenarioCEncoder L₁ L₂ L₃ L₄).dims = [N, 125, 25, 5, 1] := rfl
+    (mkScenarioCEncoder L₁ L₂ L₃ L₄).dims = [N, 125, 25, 5, 1] := by rfl
 
 @[simp, grind =]
 theorem paramCount_mkScenarioADecoder {N : ℕ}
@@ -456,7 +459,9 @@ theorem extFixedTimeEncoder_eval_packExt (t : ℝ) (x : Fin benchmarkStateDim �
   let z : Fin benchmarkExtStateDim → ℝ := packExt t x (0 : Fin 0 → ℝ)
   change extFixedTimeEncoder.eval z i = t
   rw [extFixedTimeEncoder_eval]
-  exact extTime_packExt t x 0
+  dsimp only [z]
+  rw [packExt_def]
+  simp
 
 /-- Concrete autoencoder configuration bundling its architecture kind, layer scenario, Leaky ReLU
 negative slope, encoder `ANN`, decoder `ANN`, and structural dimension guarantees. -/
@@ -709,7 +714,7 @@ noncomputable def avgRelativeL2Error {M n : ℕ} (x xApprox : Fin M → (Fin n �
 /-- Definitional expansion of `avgRelativeL2Error`. -/
 theorem avgRelativeL2Error_def {M n : ℕ} (x xApprox : Fin M → (Fin n → ℝ)) :
     avgRelativeL2Error x xApprox =
-      (∑ i : Fin M, NumericalAnalysis.relativeL2Error (x i) (xApprox i)) / M := rfl
+      (∑ i : Fin M, NumericalAnalysis.relativeL2Error (x i) (xApprox i)) / M := by rfl
 
 /-- The time-averaged relative $\ell^2$ error is always nonnegative. -/
 theorem avgRelativeL2Error_nonneg {M n : ℕ} (x xApprox : Fin M → (Fin n → ℝ)) :
@@ -773,11 +778,12 @@ noncomputable def burgersHeatPotential (Re ξ t : ℝ) : ℝ :=
 
 theorem burgersSol_def (Re t ξ : ℝ) :
     burgersSol Re t ξ = (ξ / (t + 1)) *
-      (1 + Real.sqrt ((t + 1) / Real.exp (Re / 8)) * Real.exp (Re * ξ ^ 2 / (4 * t + 4)))⁻¹ := rfl
+      (1 + Real.sqrt ((t + 1) / Real.exp (Re / 8)) * Real.exp (Re * ξ ^ 2 / (4 * t + 4)))⁻¹ := by
+  rfl
 
 theorem burgersHeatPotential_def (Re ξ t : ℝ) :
     burgersHeatPotential Re ξ t =
-      1 + Real.sqrt (Real.exp (Re / 8) / (t + 1)) * Real.exp (-Re * ξ ^ 2 / (4 * (t + 1))) := rfl
+      1 + Real.sqrt (Real.exp (Re / 8) / (t + 1)) * Real.exp (-Re * ξ ^ 2 / (4 * (t + 1))) := by rfl
 
 /-- Strict positivity of `burgersHeatPotential` for `t > -1`. -/
 theorem burgersHeatPotential_pos {Re ξ t : ℝ} (ht : -1 < t) :
@@ -1131,10 +1137,10 @@ noncomputable def sawtoothAdvectionSol (c σ β t ξ : ℝ) : ℝ :=
   sawtoothInitial σ β (ξ - c * t)
 
 theorem sawtoothInitial_def (σ β ξ : ℝ) :
-    sawtoothInitial σ β ξ = if β ≤ ξ ∧ ξ ≤ β + σ then (ξ - β) / σ else 0 := rfl
+    sawtoothInitial σ β ξ = if β ≤ ξ ∧ ξ ≤ β + σ then (ξ - β) / σ else 0 := by rfl
 
 theorem sawtoothAdvectionSol_def (c σ β t ξ : ℝ) :
-    sawtoothAdvectionSol c σ β t ξ = sawtoothInitial σ β (ξ - c * t) := rfl
+    sawtoothAdvectionSol c σ β t ξ = sawtoothInitial σ β (ξ - c * t) := by rfl
 
 theorem sawtoothAdvectionSol_of_lt {c σ β t ξ : ℝ} (h : ξ - c * t < β) :
     sawtoothAdvectionSol c σ β t ξ = 0 := by

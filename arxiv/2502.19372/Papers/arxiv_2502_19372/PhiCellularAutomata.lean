@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tawfiq Hamed, Mohammad Saleh, "On Cellular
-   Automata", arXiv:2502.19372, https://arxiv.org/abs/2502.19372. Original paper copyright (c)
+   Automata", arXiv:2502.19372v1, https://arxiv.org/abs/2502.19372. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import PaperLib.Dynamics.CellularAutomaton.Generalized
 # $\phi$-Cellular Automata, Pullbacks, Quotient Factorization, and Uniform Curtis–Hedlund
 
 This module formalizes Sections 3–6 of Tawfiq Hamed and Mohammad Saleh, *"On Cellular Automata"*
-(`arXiv:2502.19372`), covering classical cellular automata over groups, generalized
+(`arXiv:2502.19372v1`), covering classical cellular automata over groups, generalized
 $\phi$-cellular automata $\tau : A^G \to A^H$ for group homomorphisms $\phi : H \to^\star G$,
 contravariant pullback functoriality $\phi^\star$, quotient-kernel factorization through
 $H / \ker(\phi)$, and the Uniform Curtis–Hedlund Theorem under standard Lean axioms.
@@ -52,7 +52,7 @@ $H / \ker(\phi)$, and the Uniform Curtis–Hedlund Theorem under standard Lean a
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2502.19372`, Sections 3–6),
+Corresponds to `main.tex` (`arXiv:2502.19372v1`, Sections 3–6),
 delegating reusable generalized cellular automaton infrastructure to
 `PaperLib.Dynamics.CellularAutomaton.Generalized`:
 
@@ -83,7 +83,7 @@ $\tau_2 : A^G \to A^{H / \ker(\phi)}$ is the $\psi_2$-cellular automaton defined
 memory set and local rule as $\tau$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_19372
 
@@ -95,6 +95,7 @@ section ClassicalCA
 if there exist a finite memory set `S : Finset G` and a local defining map `μ : (S → A) → A`
 such that `τ x g = μ (fun s : S ↦ Dynamics.shiftAction g⁻¹ x s.1)` for all `x : G → A` and
 `g : G`. -/
+@[expose]
 def IsCellularAutomaton {A G : Type*} [Group G] (τ : (G → A) → (G → A)) : Prop :=
   ∃ (S : Finset G) (μ : (S → A) → A),
     ∀ (x : G → A) (g : G), τ x g = μ (fun s : S ↦ Dynamics.shiftAction g⁻¹ x s.1)

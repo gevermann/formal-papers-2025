@@ -10,7 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_00692.CompleteSumLaps
+public import PaperLib.Combinatorics.SimpleGraph.ToricPromotion.Basic
+import Papers.arxiv_2512_00692.CompleteSumLaps
+import Papers.arxiv_2512_00692.CompleteSumOrder
 
 /-!
 # Unique Swap Pairs, Last-Step Hit, and No-Early-Return on `⊤ ⊕g ⊥`
@@ -34,9 +36,9 @@ from `top_sum_bot_return_cyc`:
 ## Source correspondence
 
 Corresponds to the crossing uniqueness, final-step swap, and first-return statements in
-`OrbitsOfToricPromotionOnBridgeSums.tex`
-(`\label{LEM:CompleteBridgeSimple}` proof L400-450 + L450-496, `\label{THM:Corona}` proof
-L544-605).
+`OrbitsOfToricPromotionOnBridgeSums.tex` (Lemma 14 proof
+`OrbitsOfToricPromotionOnBridgeSums.tex:400-450` and `450-496`, Theorem 10 proof
+`OrbitsOfToricPromotionOnBridgeSums.tex:544-605`).
 -/
 
 public section

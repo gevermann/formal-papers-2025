@@ -65,8 +65,8 @@ Markus Siegle, *The Arnoldi Aggregation for Approximate Transient Distributions 
   https://creativecommons.org/licenses/by/4.0/legalcode
 - **Disclaimer of Warranties**: The original paper is provided under `CC BY 4.0` without warranties
   of any kind, as set forth in Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode.
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2508_02078.lean` and
-  `Papers/arxiv_2508_02078/*.lean`) and companion documentation (`README.md`) are an
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2508_02078/*.lean`)
+  and companion documentation (`README.md`) are an
   AI-generated formal mathematical adaptation translating and verifying the definitions, statements,
   and proofs of `arXiv:2508.02078v1` in Lean 4 (distributed under the repository's `Apache-2.0`
   license), including a step-indexed repair of the summation typo in Equation (3) documented in
@@ -99,8 +99,10 @@ Markus Siegle, *The Arnoldi Aggregation for Approximate Transient Distributions 
     step-indexed transient error bound (`Equation (3)`) with general horizon-$j$ equality, all-step
     tightness, and primitive-chain counterexample to the literal printed formula (`## Formalization Notes`),
     properties, non-equivalence witnesses, and left-eigenvector characterization of the stopping
-    functional $\langle |\pi|, |H_j Q_j - Q_j P| \cdot \mathbf{1}_n \rangle$, and exact Modified
-    Gram–Schmidt inner-loop counts $j(j+1)/2$ and asymptotic operation-count bounds.
+    functional $\langle |\pi|, |H_j Q_j - Q_j P| \cdot \mathbf{1}_n \rangle$, exact Modified
+    Gram–Schmidt inner-loop counts $j(j+1)/2$, and joint $(n, j)$ dense and sparse asymptotic
+    operation-count bounds ($\mathcal{O}(n^2 j + n j^2)$, $\mathcal{O}(n^2 j + n j^2 + j^3)$,
+    $\mathcal{O}(n j^2)$, and $\mathcal{O}(n j^2 + j^3)$).
 - **Out-of-scope numerical heuristics and empirical benchmarks**:
   - The floating-point Krylov–Schur stopping heuristic (`Algorithm 2` in Section 3.2, where the
     authors note on page 7 that no formal bound links $\|\mathrm{err}_k\|_1$ to
@@ -118,9 +120,8 @@ Markus Siegle, *The Arnoldi Aggregation for Approximate Transient Distributions 
 | `Papers.arxiv_2508_02078.Preliminaries` | Section 2.1 (`02-preliminaries.tex:2-21`), Section 3.1 (`03-build-aggregations.tex:49-51`) | Norms, standard basis vectors, DTMC transient distributions, `MarkovAggregation` exactness, row-space bounds, and Michel–Siegle telescoping $\ell_1$ error bound |
 | `Papers.arxiv_2508_02078.RowKrylov` | Section 2.2 (`02-preliminaries.tex:22-71`), Section 3.2 (`03-build-aggregations.tex:234-238`) | `rowKrylovSubspace`, `IsRowInvariant`, row-space Algorithm 1, Equations (1)–(2), and MGS inner-loop operation counts |
 | `Papers.arxiv_2508_02078.ArnoldiAggregation` | Section 3.1 (`03-build-aggregations.tex:1-87`) | `arnoldiAggregation`, Lemmas 1–2, Propositions 1–2, closed-form error remark, and minimality Theorems 1–2 |
-| `Papers.arxiv_2508_02078.Convergence` | Section 3.2 (`03-build-aggregations.tex:88-245`), Section 5 (`05-conclusion.tex:1-14`) | Exact-arithmetic exactness equivalences, amended Equation (3) with horizon-$j$ equality, stopping functional characterization, and asymptotic complexity bounds |
+| `Papers.arxiv_2508_02078.Convergence` | Section 3.2 (`03-build-aggregations.tex:88-245`), Section 5 (`05-conclusion.tex:1-14`) | Exact-arithmetic exactness equivalences, amended Equation (3) with horizon-$j$ equality, stopping functional characterization, and joint $(n, j)$ dense and sparse asymptotic complexity bounds |
 | `Papers.arxiv_2508_02078.Witnesses` | Section 1 (`01-introduction.tex:24`), Sections 3.1–3.2 | `Fin 3` benchmarks, non-Markovian reduced systems, literal Equation (3) disproof, all-step tightness, non-convergence and stopping-functional counterexamples, and joint intended-domain witness |
-| `Papers.arxiv_2508_02078` | Paper umbrella | Re-exports all paper modules |
 
 ## Verification
 
@@ -129,5 +130,5 @@ From the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system 'Papers.arxiv_2508_02078'
+lake exe module-system Papers.arxiv_2508_02078.Convergence Papers.arxiv_2508_02078.Witnesses
 ```

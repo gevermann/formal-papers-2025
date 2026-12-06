@@ -12,63 +12,60 @@ module
 public import Papers.arxiv_2502_01266.SkewOrthomodular
 
 /-!
-# Twelve-Element Figure 3 Poset and Non-Lattice Boolean Poset
+# Twelve-Element Figure 3 Non-Lattice Boolean Poset
 
-This module formalizes under standard Lean axioms Lemma 4.1(i) and the twelve-element poset
-constructions associated with Figure 3 of Ivan Chajda and Helmut Länger, *Derived operators on
-skew orthomodular and strong skew orthomodular posets* (`arXiv:2502.01266v1`, lines 338–412):
+This module formalizes under standard Lean axioms Lemma 4.1(i) and the twelve-element non-lattice
+Boolean poset of Figure 3 from Ivan Chajda and Helmut Länger, *Derived operators on skew
+orthomodular and strong skew orthomodular posets* (`arXiv:2502.01266v1`, lines 338–412):
 
 1. **Lemma 4.1(i) (`IsBooleanPoset.toIsSkewOrthomodularPoset`)**: every Boolean poset is a skew
    orthomodular poset.
-2. **The twelve-element Figure 3 poset (`Fig3Poset`)**: the exact 12-element Hasse diagram drawn
-   in Figure 3 (`main.tex` lines 364–408), showing that it is a non-lattice orthoposet of
-   cardinality `12` that fails skew orthomodularity (and hence fails to be a Boolean poset) because
-   `a < d'` with `IsGLB {d', a'} ⊥`.
-3. **The twelve-element non-lattice Boolean poset (`BooleanPoset12`)**: the repaired 12-element
-   Boolean poset obtained by pasting two 8-element Boolean algebras `{0, a, b, e', e, a', b', 1}`
-   and `{0, c, d, e, e', c', d', 1}` along `{0, e, e', 1}`.
+2. **The twelve-element Figure 3 poset (`BooleanPoset12`)**: the 12-element non-lattice Boolean
+   poset depicted in Figure 3 (`main.tex` lines 358–409), obtained by pasting two 8-element
+   Boolean algebras `{0, a, b, e', e, a', b', 1}` and `{0, c, d, e, e', c', d', 1}` along
+   `{0, e, e', 1}` (in the LaTeX `picture` environment, the vertical segments
+   `\put(1,3){\line(0,1)4}` and `\put(7,3){\line(0,1)4}` pass through the collinear middle vertices
+   `e = (1, 5)` and `e' = (7, 5)` respectively).
+3. **Non-collinear-endpoint contrast poset (`Fig3Poset`)**: the 12-element orthoposet obtained
+   by connecting only the explicit `\put` endpoints `(1, 3) → (1, 7)` and `(7, 3) → (7, 7)`
+   without the collinear incidences `a ≤ e ≤ d'` and `d ≤ e' ≤ a'`, preserved for API continuity
+   and illustrating why those collinear incidences in Figure 3 are essential for `BooleanPoset12`
+   to be skew orthomodular and Boolean.
 
 ## Main declarations
 
-- `IsBooleanPoset.toIsSkewOrthomodularPoset`: instance showing every Boolean poset is skew
+- `IsBooleanPoset.toIsSkewOrthomodularPoset`: theorem showing every Boolean poset is skew
   orthomodular.
+- `BooleanPoset12`, `booleanPoset12_card`, `booleanPoset12_isBooleanPoset`,
+  `booleanPoset12_isSkewOrthomodularPoset`, `booleanPoset12_upperBounds_a_c`,
+  `booleanPoset12_minimalElements_upperBounds_a_c`, `booleanPoset12_not_exists_isLUB_a_c`,
+  `booleanPoset12_not_lattice`: the 12-element non-lattice Boolean poset of Figure 3.
 - `Fig3Poset`, `fig3Poset_card`, `fig3Poset_not_isSkewOrthomodularPoset`,
   `fig3Poset_not_isBooleanPoset`, `fig3Poset_upperBounds_a_c`,
   `fig3Poset_minimalElements_upperBounds_a_c`, `fig3Poset_not_exists_isLUB_a_c`,
-  `fig3Poset_not_lattice`: the 12-element Figure 3 poset and its non-skew-orthomodular /
-  non-lattice properties.
-- `BooleanPoset12`, `booleanPoset12_card`, `booleanPoset12_isBooleanPoset`,
-  `booleanPoset12_isSkewOrthomodularPoset`, `booleanPoset12_not_lattice`: the 12-element
-  non-lattice Boolean poset.
+  `fig3Poset_not_lattice`: non-collinear-endpoint contrast poset and its properties.
 
 ## Source correspondence
 
 - Section 4 (`main.tex` lines 338–412):
   - Lemma 4.1(i) (`main.tex` lines 338–356): `IsBooleanPoset.toIsSkewOrthomodularPoset`.
-  - Figure 3 (`main.tex` lines 358–412): `Fig3Poset`, `fig3Poset_card`,
-    `fig3Poset_not_isSkewOrthomodularPoset`, `fig3Poset_not_isBooleanPoset`,
-    `fig3Poset_not_lattice`, `BooleanPoset12`, `booleanPoset12_isBooleanPoset`,
-    `booleanPoset12_not_lattice`.
+  - Figure 3 (`main.tex` lines 358–412): `BooleanPoset12`, `booleanPoset12_card`,
+    `booleanPoset12_isBooleanPoset`, `booleanPoset12_isSkewOrthomodularPoset`,
+    `booleanPoset12_upperBounds_a_c`, `booleanPoset12_minimalElements_upperBounds_a_c`,
+    `booleanPoset12_not_exists_isLUB_a_c`, `booleanPoset12_not_lattice`.
 
 ## Formalization Notes
 
-- **Figure 3 (`main.tex` lines 358–412)**: The Hasse diagram drawn in Figure 3 connects `a` to
-  `d'` (rather than `e`) and `d` to `a'` (rather than `e'`), with `e < c'` and `e' < b'`. In that
-  12-element orthoposet (`Fig3Poset`), `a < d'` and `IsGLB {d', a'} ⊥`, so `Fig3Poset` fails even
-  skew orthomodularity (`fig3Poset_not_isSkewOrthomodularPoset`) and hence is not a Boolean poset
-  (`fig3Poset_not_isBooleanPoset`). Pasting two 8-element Boolean algebras `{0, a, b, e', e, a', b',
-  1}` and `{0, c, d, e, e', c', d', 1}` along `{0, e, e', 1}` (`BooleanPoset12`) yields the
-  intended 12-element non-lattice Boolean poset (`booleanPoset12_isBooleanPoset`,
-  `booleanPoset12_not_lattice`).
+None in the sections formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 
 namespace Papers.arxiv_2502_01266
 
-/-! ### Lemma 4.1(i), Figure 3 (`Fig3Poset`), and repaired `BooleanPoset12` -/
+/-! ### Lemma 4.1(i), Figure 3 (`BooleanPoset12`), and contrast poset `Fig3Poset` -/
 
 section Figure3
 
@@ -101,13 +98,15 @@ private lemma not_exists_lattice_of_two_minimal_upperBounds {P : Type*} [Partial
     (Set.mem_singleton_iff.mp (hmin ▸ hm₂)).symm)
 
 /-- Every Boolean poset is a skew orthomodular poset. -/
-instance (priority := 100) IsBooleanPoset.toIsSkewOrthomodularPoset {P : Type*} [Orthoposet P]
-    [IsBooleanPoset P] : IsSkewOrthomodularPoset P where
-  upperBounds_eq_of_le {_ _} hab := upperBounds_eq_of_isBooleanPoset_le hab
+theorem IsBooleanPoset.toIsSkewOrthomodularPoset {P : Type*} [Orthoposet P] [IsBooleanPoset P] :
+    IsSkewOrthomodularPoset P :=
+  ⟨fun {_ _} hab ↦ upperBounds_eq_of_isBooleanPoset_le hab⟩
 
-/-- The twelve-element Figure 3 orthoposet as drawn in `main.tex` lines 364–408, with elements
-`0` (`bot`), `a`, `b`, `c`, `d`, `e`, `e'` (`eCompl`), `d'` (`dCompl`), `c'` (`cCompl`),
-`b'` (`bCompl`), `a'` (`aCompl`), and `1` (`top`). -/
+/-- Twelve-element contrast orthoposet obtained from the `picture` coordinates of Figure 3
+(`main.tex` lines 364–408) by connecting only the explicit `\put` endpoints `(1, 3) → (1, 7)` and
+`(7, 3) → (7, 7)` without collinear incidence at `e = (1, 5)` and `e' = (7, 5)`. Unlike the
+rendered Figure 3 (`BooleanPoset12`), this poset is not skew orthomodular; preserved for API
+continuity. -/
 inductive Fig3Poset : Type
   /-- Bottom element `0` (`⊥`). -/ | bot
   /-- Lower element `a`. -/ | a
@@ -134,10 +133,10 @@ instance instFintype : Fintype Fig3Poset where
 /-- `Fig3Poset` is nontrivial (`bot ≠ top`). -/
 instance instNontrivial : Nontrivial Fig3Poset := ⟨⟨bot, top, by decide⟩⟩
 
-/-- Boolean decision procedure for the partial order of Figure 3 (`0 < {a, b, c, d}`,
+/-- Boolean decision procedure for the partial order on `Fig3Poset` (`0 < {a, b, c, d}`,
 `a < {d', b'}`, `b < {e, a'}`, `c < {d', e'}`, `d < {c', a'}`, `e < c'`, `e' < b'`,
 `{d', c', b', a'} < 1`). -/
-def leBool : Fig3Poset → Fig3Poset → Bool
+@[expose] def leBool : Fig3Poset → Fig3Poset → Bool
   | .bot, _ => true
   | _, .top => true
   | .a, .a | .a, .dCompl | .a, .bCompl => true
@@ -212,8 +211,9 @@ end Fig3Poset
 /-- `Fig3Poset` has cardinality `12`. -/
 theorem fig3Poset_card : Fintype.card Fig3Poset = 12 := rfl
 
-/-- In `Fig3Poset`, `a < d'` and `{d', a'}` has greatest lower bound `⊥`, so `Fig3Poset` is not a
-skew orthomodular poset. -/
+/-- In the non-collinear-endpoint contrast poset `Fig3Poset`, `a < d'` and `{d', a'}` has
+greatest lower bound `⊥`, so `Fig3Poset` is not a skew orthomodular poset (in contrast to the
+rendered Figure 3 poset `BooleanPoset12`, where the vertical segment passes through `e`). -/
 theorem fig3Poset_not_isSkewOrthomodularPoset : ¬ IsSkewOrthomodularPoset Fig3Poset := by
   intro _
   apply IsSkewOrthomodularPoset.not_exists_lt_and_isGLB_compl_bot (P := Fig3Poset)
@@ -223,10 +223,10 @@ theorem fig3Poset_not_isSkewOrthomodularPoset : ¬ IsSkewOrthomodularPoset Fig3P
   have h2 : l ≤ (Fig3Poset.a : Fig3Poset)ᶜ := hl (Set.mem_insert_of_mem _ rfl)
   clear hl; revert l; decide
 
-/-- Because every Boolean poset is a skew orthomodular poset, `Fig3Poset` (as drawn in Figure 3)
-is not a Boolean poset. -/
+/-- Because every Boolean poset is a skew orthomodular poset, the non-collinear-endpoint contrast
+poset `Fig3Poset` is not a Boolean poset. -/
 theorem fig3Poset_not_isBooleanPoset : ¬ IsBooleanPoset Fig3Poset :=
-  fun _ ↦ fig3Poset_not_isSkewOrthomodularPoset inferInstance
+  fun _ ↦ fig3Poset_not_isSkewOrthomodularPoset IsBooleanPoset.toIsSkewOrthomodularPoset
 
 /-- In `Fig3Poset`, the upper bounds of `{a, c}` are `{d', b', 1}`. -/
 theorem fig3Poset_upperBounds_a_c :
@@ -265,8 +265,8 @@ theorem fig3Poset_not_lattice :
     (fig3Poset_minimalElements_upperBounds_a_c ▸ Set.mem_insert _ _)
     (fig3Poset_minimalElements_upperBounds_a_c ▸ Set.mem_insert_of_mem _ rfl)
 
-/-- The repaired twelve-element non-lattice Boolean poset `BooleanPoset12`, obtained by pasting
-two eight-element Boolean algebras `{0, a, b, e', e, a', b', 1}` and
+/-- The twelve-element non-lattice Boolean poset of Figure 3 (`main.tex` lines 358–409), obtained
+by pasting two eight-element Boolean algebras `{0, a, b, e', e, a', b', 1}` and
 `{0, c, d, e, e', c', d', 1}` along `{0, e, e', 1}`. -/
 inductive BooleanPoset12 : Type
   /-- Bottom element `0` (`⊥`). -/ | bot
@@ -295,7 +295,7 @@ instance instFintype : Fintype BooleanPoset12 where
 instance instNontrivial : Nontrivial BooleanPoset12 := ⟨⟨bot, top, by decide⟩⟩
 
 /-- Boolean decision procedure for the partial order on `BooleanPoset12`. -/
-def leBool : BooleanPoset12 → BooleanPoset12 → Bool
+@[expose] def leBool : BooleanPoset12 → BooleanPoset12 → Bool
   | .bot, _ => true
   | _, .top => true
   | .a, .a | .a, .e | .a, .bCompl | .a, .dCompl | .a, .cCompl => true
@@ -322,7 +322,8 @@ lemma le_def (x y : BooleanPoset12) : (x ≤ y) = (leBool x y = true) := rfl
 lemma le_iff_leBool_eq_true {x y : BooleanPoset12} : x ≤ y ↔ leBool x y = true := Iff.rfl
 
 /-- Decidability of `(· ≤ ·)` on `BooleanPoset12`. -/
-instance instDecidableRelLE : DecidableRel (· ≤ · : BooleanPoset12 → BooleanPoset12 → Prop) :=
+instance instDecidableRelLE :
+    DecidableRel (· ≤ · : BooleanPoset12 → BooleanPoset12 → Prop) :=
   fun x y ↦ inferInstanceAs (Decidable (leBool x y = true))
 
 /-- Bounded order on `BooleanPoset12` with `⊥ = bot` and `⊤ = top`. -/
@@ -408,30 +409,47 @@ theorem booleanPoset12_isBooleanPoset : IsBooleanPoset BooleanPoset12 := by
 /-- `BooleanPoset12` is a skew orthomodular poset. -/
 theorem booleanPoset12_isSkewOrthomodularPoset : IsSkewOrthomodularPoset BooleanPoset12 :=
   have : IsBooleanPoset BooleanPoset12 := booleanPoset12_isBooleanPoset
-  inferInstance
+  IsBooleanPoset.toIsSkewOrthomodularPoset
+
+/-- In `BooleanPoset12`, the upper bounds of `{a, c}` are `{d', b', 1}`. -/
+theorem booleanPoset12_upperBounds_a_c :
+    upperBounds ({BooleanPoset12.a, BooleanPoset12.c} : Set BooleanPoset12) =
+      {BooleanPoset12.dCompl, BooleanPoset12.bCompl, BooleanPoset12.top} := by
+  ext u
+  simp only [mem_upperBounds, Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp,
+    forall_eq]
+  cases u <;> decide
+
+/-- In `BooleanPoset12`, `{a, c}` has two distinct minimal upper bounds `d'` and `b'`. -/
+theorem booleanPoset12_minimalElements_upperBounds_a_c :
+    Order.minimalElements
+        (upperBounds ({BooleanPoset12.a, BooleanPoset12.c} : Set BooleanPoset12)) =
+      {BooleanPoset12.dCompl, BooleanPoset12.bCompl} := by
+  rw [booleanPoset12_upperBounds_a_c]
+  ext u
+  simp only [Order.mem_minimalElements_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
+  cases u <;> decide
+
+/-- In `BooleanPoset12`, the elements `a` and `c` admit no least upper bound. -/
+theorem booleanPoset12_not_exists_isLUB_a_c :
+    ¬ ∃ z : BooleanPoset12, IsLUB {BooleanPoset12.a, BooleanPoset12.c} z := by
+  rintro ⟨z, hz⟩
+  have hmin := Order.minimalElements_upperBounds_eq_singleton_of_isLUB hz
+  rw [booleanPoset12_minimalElements_upperBounds_a_c] at hmin
+  have heq : BooleanPoset12.dCompl = BooleanPoset12.bCompl :=
+    (Set.mem_singleton_iff.mp (hmin ▸ Set.mem_insert _ _)).trans
+      (Set.mem_singleton_iff.mp (hmin ▸ Set.mem_insert_of_mem _ rfl)).symm
+  nomatch heq
 
 /-- `BooleanPoset12` admits no `Lattice` structure extending its canonical `PartialOrder`
 (witnessed by `a` and `c` having distinct minimal upper bounds `d'` and `b'`). -/
 theorem booleanPoset12_not_lattice :
     ¬ ∃ lat : Lattice BooleanPoset12,
-      lat.toPartialOrder = (inferInstance : PartialOrder BooleanPoset12) := by
-  have hup : upperBounds ({BooleanPoset12.a, BooleanPoset12.c} : Set BooleanPoset12) =
-      {BooleanPoset12.dCompl, BooleanPoset12.bCompl, BooleanPoset12.top} := by
-    ext u
-    simp only [mem_upperBounds, Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp,
-      forall_eq]
-    cases u <;> decide
-  have hmin_set :
-      Order.minimalElements
-        (upperBounds ({BooleanPoset12.a, BooleanPoset12.c} : Set BooleanPoset12)) =
-      {BooleanPoset12.dCompl, BooleanPoset12.bCompl} := by
-    rw [hup]
-    ext u
-    simp only [Order.mem_minimalElements_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
-    cases u <;> decide
-  exact not_exists_lattice_of_two_minimal_upperBounds
+      lat.toPartialOrder = (inferInstance : PartialOrder BooleanPoset12) :=
+  not_exists_lattice_of_two_minimal_upperBounds
     (by decide : BooleanPoset12.dCompl ≠ BooleanPoset12.bCompl)
-    (hmin_set ▸ Set.mem_insert _ _) (hmin_set ▸ Set.mem_insert_of_mem _ rfl)
+    (booleanPoset12_minimalElements_upperBounds_a_c ▸ Set.mem_insert _ _)
+    (booleanPoset12_minimalElements_upperBounds_a_c ▸ Set.mem_insert_of_mem _ rfl)
 
 end Figure3
 

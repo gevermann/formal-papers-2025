@@ -3,24 +3,26 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michal Dvořák, Dušan Knop, Michal Opler,
    Jan Pokorný, Ondřej Suchý, Krisztina Szilágyi, "Density of Traceable Graphs",
-   arXiv:2506.22269, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
+   arXiv:2506.22269v1, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.ExtremalGraphTheory.CliqueJoin
+public import PaperLib.Combinatorics.ExtremalGraphTheory.HamiltonianExtremal
 public import PaperLib.Combinatorics.StructuralDecomposition.Cograph
-public import PaperLib.Combinatorics.StructuralDecomposition.DistanceToClass
-public import Papers.arxiv_2506_22269.Preliminaries
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
+import PaperLib.Combinatorics.ExtremalGraphTheory.CliqueJoin
+import PaperLib.Combinatorics.StructuralDecomposition.DistanceToClass
+import Papers.arxiv_2506_22269.Preliminaries
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Edge Density of Traceable Cographs
 
-This module formalizes Theorems 9 and 10 of *Density of Traceable Graphs* (`arXiv:2506.22269`,
+This module formalizes Theorems 9 and 10 of *Density of Traceable Graphs* (`arXiv:2506.22269v1`,
 Section 3):
 
 1. `lower_bound_cograph` (`thm:lower_bound_cograph`, Theorem 9): every traceable finite cograph on
@@ -39,8 +41,8 @@ Section 3):
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{thm:lower_bound_cograph}` (L323–335, Theorem 9): `lower_bound_cograph`.
-  - `\label{thm:upper_bound_cograph}` (L337–346, Theorem 10):
+  - `thm:lower_bound_cograph` (L323–335, Theorem 9): `lower_bound_cograph`.
+  - `thm:upper_bound_cograph` (L337–346, Theorem 10):
     `exists_traceable_cograph_pow_two_sub_one`, `upper_bound_cograph`, and
     `not_cograph_pow_two_sub_one_proof_bound` (witnessing that `2^k * k ≤ (2^k - 1) * log₂(2^k - 1)`
     in L341 fails for all `k ≥ 1`, whereas the recursive join construction gives at most
@@ -48,7 +50,7 @@ Section 3):
 
 ## Formalization notes
 
-See `Papers/arxiv_2506_22269/README.md` (`## Formalization Notes`) for the intermediate
+See `README.md` (`## Formalization Notes`) for the intermediate
 proof-bound note on Theorem 10 (`thm:upper_bound_cograph`, `main.tex:341`), witnessed by
 `not_cograph_pow_two_sub_one_proof_bound`.
 -/
@@ -469,7 +471,7 @@ private theorem lower_bound_cograph_aux :
                 mul_le_mul_of_nonneg_left hj_simp (by norm_num)
       linarith only [hedge_R, hcross_R, hfinal_sum]
 
-/-- **Theorem 9** (`thm:lower_bound_cograph`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 9** (`thm:lower_bound_cograph`, `arXiv:2506.22269v1`, Section 3):
 Every traceable finite cograph `G` on `n` vertices has at least `(1 / 4) * n * log₂ n` edges. -/
 theorem lower_bound_cograph {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hham : G.HasHamiltonianPath) (hcog : G.IsCograph) :
@@ -651,7 +653,7 @@ private lemma cographUpperGraph_card_edgeFinset_le :
     nlinarith
 
 /-- For every `m : ℕ`, there exists a traceable cograph on `n = 2 ^ (m + 1) - 1` vertices with
-at most `n * m` edges (`thm:upper_bound_cograph`, `arXiv:2506.22269`, Section 3). -/
+at most `n * m` edges (`thm:upper_bound_cograph`, `arXiv:2506.22269v1`, Section 3). -/
 theorem exists_traceable_cograph_pow_two_sub_one (m : ℕ) :
     ∃ (G : SimpleGraph (Fin (2 ^ (m + 1) - 1))) (_ : DecidableRel G.Adj),
       G.HasHamiltonianPath ∧ G.IsCograph ∧
@@ -688,7 +690,7 @@ theorem exists_traceable_cograph_pow_two_sub_one (m : ℕ) :
   rw [hedge_eq]
   exact cographUpperGraph_card_edgeFinset_le m
 
-/-- **Theorem 10** (`thm:upper_bound_cograph`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 10** (`thm:upper_bound_cograph`, `arXiv:2506.22269v1`, Section 3):
 For infinitely many `n`, there exists a traceable cograph `G` on `n` vertices with at most
 `n * log₂ n` edges. -/
 theorem upper_bound_cograph (N : ℕ) :

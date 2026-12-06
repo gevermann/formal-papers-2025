@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hajrudin Fejzić, "The
    Marcinkiewicz-Zygmund Property for Riemann Differences with Geometric Nodes",
-   arXiv:2507.11463, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
+   arXiv:2507.11463v2, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,8 +21,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # Classification of Geometric-Node Differences and Explicit Examples
 
-Formalizes Section 4 of `arXiv:2507.11463` (`Th8.tex`, lines
-526–663): polynomial factorization of geometric-node difference operators, critical-annulus
+Formalizes Section 4 of `arXiv:2507.11463v2` (`Th11.tex`, lines
+535–681): polynomial factorization of geometric-node difference operators, critical-annulus
 MZ classification (complex, real, and symmetric geometric nodes), and two fourth-order five-node
 Riemann difference examples.
 
@@ -39,20 +39,20 @@ Riemann difference examples.
 
 ## Source correspondence
 
-* Lemma 4.1 (`\label{ll1}`, `Th8.tex:546-551`): `geoDiffOpNoZero_factor`, `geoDiffOp_factor`,
+* Lemma 10 (`Th11.tex:555-560`): `geoDiffOpNoZero_factor`, `geoDiffOp_factor`,
   `geoDiffOp_factor_of_apply_zero`, and `lemma_4_1_literal_false`.
-* Theorem 4.2 (`\label{m}`, `Th8.tex:566-571`): `geoDiffOpNoZero_eval_eigenfn`,
+* Theorem 11 (`Th11.tex:575-580`): `geoDiffOpNoZero_eval_eigenfn`,
   `geoDiffOp_eval_eigenfn`, `geoDiffOp_hasMZProperty_iff`, `theorem_4_2_literal_annulus_false`.
-* Remark 4.3 (`Th8.tex:585-587`): `geoDiffOpReal_hasRealMZProperty_iff`.
-* Corollary 4.3 (`\label{cor:symmetric-geo}`, `Th8.tex:589-602`):
+* Remark 12 (`Th11.tex:594-596`): `geoDiffOpReal_hasRealMZProperty_iff`.
+* Corollary 13 (`Th11.tex:598-611`):
   `symmGeoDiffOp_hasMZProperty_iff`, `symmGeoDiffOpReal_hasRealMZProperty_iff`.
-* Examples 4.4 and 4.5 (`Th8.tex:633-659`): `example_4_4` and `example_4_5`.
+* Examples 14 and 15 (`Th11.tex:651-677`): `example_4_4` and `example_4_5`.
 
 ## Formalization Notes
 
-* Lemma 4.1 (`Th8.tex:546-551`) omits `(-p(1)) * f(0)` in `Df(h) = Rf(qh) - A Rf(h)`; proved
+* Lemma 10 (`Th11.tex:555-560`) omits `(-p(1)) * f(0)` in `Df(h) = Rf(qh) - A Rf(h)`; proved
   sharply in `geoDiffOp_factor` and refuted literally in `lemma_4_1_literal_false`.
-* Theorem 4.2 (`Th8.tex:566-571`, and Corollary 4.3 at `Th8.tex:600`) states only
+* Theorem 11 (`Th11.tex:575-580`, and Corollary 13 at `Th11.tex:609`) states only
   `|q|^(n-1) < |z| ≤ |q|^n` for all `q ∈ ℝ \ {0, ±1}`, which is empty for `0 < |q| < 1`.
   We use `criticalAnnulus q n` and refute the literal statement in
   `theorem_4_2_literal_annulus_false`.

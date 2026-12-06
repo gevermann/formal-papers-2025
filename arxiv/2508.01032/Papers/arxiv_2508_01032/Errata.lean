@@ -380,48 +380,48 @@ private lemma y_dot_self_ge_one {V : Type*} [Fintype V] [DecidableEq V]
   linarith
 
 private lemma routeX_012_eval :
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(0, 0), trivial⟩ = 0 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(0, 1), trivial⟩ = 1 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(0, 2), trivial⟩ = 0 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(1, 0), trivial⟩ = 0 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(1, 1), trivial⟩ = 0 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(1, 2), trivial⟩ = 1 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(2, 0), trivial⟩ = 1 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(2, 1), trivial⟩ = 0 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(2, 2), trivial⟩ = 0 := by
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(0, 0), trivial⟩ = 0 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(0, 1), trivial⟩ = 1 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(0, 2), trivial⟩ = 0 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(1, 0), trivial⟩ = 0 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(1, 1), trivial⟩ = 0 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(1, 2), trivial⟩ = 1 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(2, 0), trivial⟩ = 1 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(2, 1), trivial⟩ = 0 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 1, 2] ⟨(2, 2), trivial⟩ = 0 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    · rw [routeX_of_cycle_def]; norm_num
+    · rw [routeXOfCycle_def]; norm_num
 
 private lemma routeX_021_eval :
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(0, 0), trivial⟩ = 0 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(0, 1), trivial⟩ = 0 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(0, 2), trivial⟩ = 1 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(1, 0), trivial⟩ = 1 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(1, 1), trivial⟩ = 0 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(1, 2), trivial⟩ = 0 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(2, 0), trivial⟩ = 0 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(2, 1), trivial⟩ = 1 ∧
-    routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(2, 2), trivial⟩ = 0 := by
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(0, 0), trivial⟩ = 0 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(0, 1), trivial⟩ = 0 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(0, 2), trivial⟩ = 1 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(1, 0), trivial⟩ = 1 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(1, 1), trivial⟩ = 0 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(1, 2), trivial⟩ = 0 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(2, 0), trivial⟩ = 0 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(2, 1), trivial⟩ = 1 ∧
+    routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) [0, 2, 1] ⟨(2, 2), trivial⟩ = 0 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    · rw [routeX_of_cycle_def]; norm_num
+    · rw [routeXOfCycle_def]; norm_num
 
 private lemma routeY_012_k1_eval :
-    let y := routeY_of_cycle (D := Digraph.completeDigraph (Fin 3)) (depot := (0 : Fin 3)) [0, 1, 2]
+    let y := routeYOfCycle (D := Digraph.completeDigraph (Fin 3)) (depot := (0 : Fin 3)) [0, 1, 2]
     let k₁ : Customer (0 : Fin 3) := ⟨1, by decide⟩
     y k₁ ⟨(0, 0), trivial⟩ = 0 ∧ y k₁ ⟨(0, 1), trivial⟩ = 1 ∧ y k₁ ⟨(0, 2), trivial⟩ = 0 ∧
     y k₁ ⟨(1, 0), trivial⟩ = 0 ∧ y k₁ ⟨(1, 1), trivial⟩ = 0 ∧ y k₁ ⟨(1, 2), trivial⟩ = 0 ∧
     y k₁ ⟨(2, 0), trivial⟩ = 0 ∧ y k₁ ⟨(2, 1), trivial⟩ = 0 ∧ y k₁ ⟨(2, 2), trivial⟩ = 0 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    · rw [routeY_of_cycle_def]; norm_num
+    · rw [routeYOfCycle_def]; norm_num
 
 private lemma routeY_012_k2_eval :
-    let y := routeY_of_cycle (D := Digraph.completeDigraph (Fin 3)) (depot := (0 : Fin 3)) [0, 1, 2]
+    let y := routeYOfCycle (D := Digraph.completeDigraph (Fin 3)) (depot := (0 : Fin 3)) [0, 1, 2]
     let k₂ : Customer (0 : Fin 3) := ⟨2, by decide⟩
     y k₂ ⟨(0, 0), trivial⟩ = 0 ∧ y k₂ ⟨(0, 1), trivial⟩ = 1 ∧ y k₂ ⟨(0, 2), trivial⟩ = 0 ∧
     y k₂ ⟨(1, 0), trivial⟩ = 0 ∧ y k₂ ⟨(1, 1), trivial⟩ = 0 ∧ y k₂ ⟨(1, 2), trivial⟩ = 1 ∧
     y k₂ ⟨(2, 0), trivial⟩ = 0 ∧ y k₂ ⟨(2, 1), trivial⟩ = 0 ∧ y k₂ ⟨(2, 2), trivial⟩ = 0 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    · rw [routeY_of_cycle_def]; norm_num
+    · rw [routeYOfCycle_def]; norm_num
 
 private lemma isDirectedCycle_012 :
     (Digraph.completeDigraph (Fin 3)).IsDirectedCycle [0, 1, 2] := by
@@ -588,8 +588,8 @@ theorem prop6_alpha1_counterexample :
   have hMA_ne : (MomentAmbiguitySet μHat CHat α₁ α₂).Nonempty :=
     ⟨P₀, fixedMomentFamily_subset_momentAmbiguitySet (by norm_num) (by norm_num) hP₀⟩
   let C₁ : List (Fin 3) := [0, 1, 2]
-  let x₁ := routeX_of_cycle (D := D) C₁
-  let y₁ := routeY_of_cycle (D := D) (depot := (0 : Fin 3)) C₁
+  let x₁ := routeXOfCycle (D := D) C₁
+  let y₁ := routeYOfCycle (D := D) (depot := (0 : Fin 3)) C₁
   have hRF₁ : IsRouteFlow D 0 x₁ y₁ :=
     isRouteFlow_of_isDirectedCycle isDirectedCycle_012 (by decide) rfl
   let k₁ : Customer (0 : Fin 3) := ⟨1, by decide⟩
@@ -739,8 +739,8 @@ theorem prop6_order_violation_counterexample :
         aW_pos := by norm_num, aL_pos := by norm_num, aU_pos := by norm_num
         aW_le_one := by norm_num, aL_le_one := by norm_num, aU_le_one := by norm_num }
     let C₁ : List (Fin 3) := [0, 1, 2]
-    let x₁ := routeX_of_cycle (D := D) C₁
-    let y₁ := routeY_of_cycle (D := D) (depot := (0 : Fin 3)) C₁
+    let x₁ := routeXOfCycle (D := D) C₁
+    let y₁ := routeYOfCycle (D := D) (depot := (0 : Fin 3)) C₁
     let k₁ : Customer (0 : Fin 3) := ⟨1, by decide⟩
     0 < α₁ ∧ 0 < α₂ ∧ CHat.PosDef ∧ (MomentAmbiguitySet μHat CHat α₁ α₂).Nonempty ∧
     (∀ k, (w k).aW / (w k).aL < 1 / 2 ∧ (w k).aW / (w k).aU < 1 / 2) ∧
@@ -913,10 +913,10 @@ theorem paperOA_cut_invalid_fin3 :
     let Q := robustCov CHat α₂
     let C₁ : List (Fin 3) := [0, 1, 2]
     let C₂ : List (Fin 3) := [0, 2, 1]
-    let x₁ := routeX_of_cycle (D := D) C₁
-    let y₁ := routeY_of_cycle (D := D) (depot := (0 : Fin 3)) C₁
-    let x₂ := routeX_of_cycle (D := D) C₂
-    let y₂ := routeY_of_cycle (D := D) (depot := (0 : Fin 3)) C₂
+    let x₁ := routeXOfCycle (D := D) C₁
+    let y₁ := routeYOfCycle (D := D) (depot := (0 : Fin 3)) C₁
+    let x₂ := routeXOfCycle (D := D) C₂
+    let y₂ := routeYOfCycle (D := D) (depot := (0 : Fin 3)) C₂
     let ω₁ : Customer (0 : Fin 3) → ℝ := fun k ↦ robStdDev Q (y₁ k)
     let ω₂ : Customer (0 : Fin 3) → ℝ := fun k ↦ robStdDev Q (y₂ k)
     let k₂ : Customer (0 : Fin 3) := ⟨2, by decide⟩
@@ -939,7 +939,7 @@ theorem paperOA_cut_invalid_fin3 :
       y₂ k₂ ⟨(1, 0), trivial⟩ = 0 ∧ y₂ k₂ ⟨(1, 1), trivial⟩ = 0 ∧ y₂ k₂ ⟨(1, 2), trivial⟩ = 0 ∧
       y₂ k₂ ⟨(2, 0), trivial⟩ = 0 ∧ y₂ k₂ ⟨(2, 1), trivial⟩ = 0 ∧ y₂ k₂ ⟨(2, 2), trivial⟩ = 0 := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      · dsimp only [y₂, k₂, C₂]; rw [routeY_of_cycle_def]; norm_num
+      · dsimp only [y₂, k₂, C₂]; rw [routeYOfCycle_def]; norm_num
   have hx1_var : arrivalVar CHat x₁ = 3 := by
     rw [arrivalVar_def]; dsimp only [CHat, x₁, C₁]; rw [Matrix.one_mulVec, dotProduct, sum_cd3_err]
     norm_num [hx1_eval]

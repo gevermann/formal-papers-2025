@@ -16,9 +16,9 @@ public import Papers.arxiv_2501_18428.UniformEstimates
 /-!
 # `(P ≥ 1, M, N, NT)`-Uniform `(H1)` Gradient Entropy, `L log L`, and Modulus Estimates
 
-Formalizes Lemma `\label{lem.fpartial}`, Proposition 2 (`\label{prop.unif}`), and the uniform
-space-time modulus of continuity `\label{mod.cont.dis}` for `(H1)` full-space initial data
-`v₀` lifted to `periodicInitialData v₀ P` with `P ≥ 1` (`\label{rem.constansMP}`):
+Formalizes Lemma 8, Proposition 2, and the uniform
+space-time modulus of continuity Eq. (69) for `(H1)` full-space initial data
+`v₀` lifted to `periodicInitialData v₀ P` with `P ≥ 1` (Remark 7):
 
 1. `integral_entropyF_periodicInitialDeriv_add_le`: uniform initial entropy integral bound on `I_P`.
 2. `unifAlpha`, `unifEntropyBoundCdx`, `unifEntropyBoundC2`, `unifCLP`, `unifL1dx`, `unifL1dt`,
@@ -30,10 +30,10 @@ space-time modulus of continuity `\label{mod.cont.dis}` for `(H1)` full-space in
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* `\label{lem.fpartial}`: `unifEntropyBoundC2`, `lemma_fpartial`.
-* `\label{prop.unif}`, `\label{estimationLlogLGE}`, `\label{rem.constansMP}`:
+* Lemma 8: `unifEntropyBoundC2`, `lemma_fpartial`.
+* Proposition 2, Eq. (54), Remark 7:
   `unifGEBoundDx`, `unifGEBoundDt`, `unifGEBoundC`, `prop_unif`.
-* `\label{mod.cont.dis}`: `q1Ext_modulus_of_h1`, `q1Ext_modulus_signed_of_h1`.
+* Eq. (69): `q1Ext_modulus_of_h1`, `q1Ext_modulus_signed_of_h1`.
 
 ## Formalization notes
 
@@ -132,8 +132,8 @@ theorem unifEntropyBoundCdx_pos {T : ℝ} (hT : 0 ≤ T) (K v₀ dv₀ : ℝ →
     (mul_nonneg (discreteEntropyZeta0_nonneg hT K v₀)
       (mul_nonneg (by norm_num) (linftyNormReal_nonneg v₀)))
 
-/-- Explicit `(P ≥ 1, M, N, NT)`-uniform gradient entropy bound `C₂(T, K, v₀, dv₀)` for Lemma
-`\label{lem.fpartial}`. -/
+/-- Explicit `(P ≥ 1, M, N, NT)`-uniform gradient entropy bound `C₂(T, K, v₀, dv₀)` for
+Lemma 8. -/
 noncomputable def unifEntropyBoundC2 (T : ℝ) (K v₀ dv₀ : ℝ → ℝ) : ℝ :=
   let Cdx := unifEntropyBoundCdx T K v₀ dv₀
   let Λ := max 1 (5 * unifAlpha T K v₀ * l1NormReal K)
@@ -261,7 +261,7 @@ theorem unifGEBoundDt_nonneg {T : ℝ} (hT : 0 ≤ T) (K v₀ dv₀ : ℝ → �
   exact add_nonneg zero_le_one (mul_nonneg (unifSumDt_nonneg hT K v₀ dv₀) hlog)
 
 /-- `(P ≥ 1, M, N, NT)`-uniform gradient entropy and modulus constant `C_GE`
-(`\label{prop.unif}`, `\label{rem.constansMP}`). -/
+(Proposition 2, Remark 7). -/
 noncomputable def unifGEBoundC (T : ℝ) (K v₀ dv₀ : ℝ → ℝ) : ℝ :=
   max (max (unifGEBoundDx T K v₀ dv₀ + unifGEBoundDt T K v₀ dv₀) (unifAlpha T K v₀ / 6)) 1
 
@@ -440,9 +440,9 @@ theorem h4GEBoundC_le_unifGEBoundC {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ}
   rw [h4GEBoundC_def, unifGEBoundC_def]
   exact max_le_max_right 1 (max_le_max (add_le_add hdx hdt) hdiv)
 
-/-! ### Main `(P ≥ 1)`-Uniform Theorems (`\label{lem.fpartial}`, `\label{prop.unif}`) -/
+/-! ### Main `(P ≥ 1)`-Uniform Theorems (Lemma 8, Proposition 2) -/
 
-/-- **Lemma (`\label{lem.fpartial}`)**: uniform-in-`(P ≥ 1, M, N, NT)` gradient entropy estimate
+/-- **Lemma 8**: uniform-in-`(P ≥ 1, M, N, NT)` gradient entropy estimate
 on `q1ExtDx + LP` and `|q1ExtDt|` for all `t ∈ [0, T]`. -/
 theorem lemma_fpartial {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} {M N NT : ℕ}
     (hv : IsInitialDataH1 v₀ dv₀) (hK : IsKernelH2 K) (h3 : IsPeriodicParamsH3 P M)
@@ -538,7 +538,7 @@ theorem q1Ext_abs_add_entropyF_bounds_of_h1 {T P : ℝ} {K v₀ dv₀ : ℝ → 
   exact ⟨⟨h1a, h1b, by linarith⟩,
     ⟨h2a, h2b, by dsimp only at h2c hCdt ⊢; linarith⟩⟩
 
-/-- **Proposition 2** (`\label{prop.unif}`, `\label{estimationLlogLGE}`, `\label{rem.constansMP}`):
+/-- **Proposition 2** (Eq. (54), Remark 7):
 uniform-in-`(P ≥ 1, M, N, NT)` `L^∞(0, T; L log L(I_P))` bounds on `∂_x u^{P,ε}_M` and
 `∂_t u^{P,ε}_M`. -/
 theorem prop_unif {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} {M N NT : ℕ}
@@ -570,7 +570,7 @@ theorem prop_unif {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} {M N NT : ℕ}
   exact (add_le_add hdx_le hdt_le).trans ((le_max_left _ _).trans (le_max_left _ _))
 
 /-- Uniform-in-`(P ≥ 1, M, N, NT)` closed-interval space-time modulus of continuity
-`\label{mod.cont.dis}` for `q1Ext`. -/
+Eq. (69) for `q1Ext`. -/
 theorem q1Ext_modulus_of_h1 {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} {M N NT : ℕ}
     (hv : IsInitialDataH1 v₀ dv₀) (hK : IsKernelH2 K) (h3 : IsPeriodicParamsH3 P M)
     (hP : 1 ≤ P) (hMN : M ≤ N) (hT : 0 < T) (hNT : 0 < NT)
@@ -591,7 +591,7 @@ theorem q1Ext_modulus_of_h1 {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} {M N NT : �
     add_nonneg (logModulus_nonneg γ) (logModulus_nonneg h)
   exact hmod.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hC (by norm_num)) hnn)
 
-/-- Uniform-in-`(P ≥ 1, M, N, NT)` signed space-time modulus of continuity `\label{mod.cont.dis}`
+/-- Uniform-in-`(P ≥ 1, M, N, NT)` signed space-time modulus of continuity Eq. (69)
 for `q1Ext`. -/
 theorem q1Ext_modulus_signed_of_h1 {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} {M N NT : ℕ}
     (hv : IsInitialDataH1 v₀ dv₀) (hK : IsKernelH2 K) (h3 : IsPeriodicParamsH3 P M)

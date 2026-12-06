@@ -49,7 +49,7 @@ All declarations live inside `namespace Papers.arxiv_2511_13693`:
   `Papers.arxiv_2511_13693.erratum_surfaces_d5_k12`,
   `Papers.arxiv_2511_13693.erratum_surfaces_small_order_guards`.
 * **Half-forest genus conjecture, triangle-free planar theorem, and genus lower bounds**:
-  `Papers.arxiv_2511_13693.conj_half_forest`,
+  `Papers.arxiv_2511_13693.conj_half_forest_iff`,
   `Papers.arxiv_2511_13693.triangle_free_planar_half_forest`,
   `Papers.arxiv_2511_13693.half_forest_constant_lower_bounds`,
   `Papers.arxiv_2511_13693.half_forest_conjecture_witness_bounds`,
@@ -63,7 +63,7 @@ All declarations live inside `namespace Papers.arxiv_2511_13693`:
 
 Corresponds to the bounded-genus portions of `main.tex`:
 
-* Section 1 (`\label{Thm: Surfaces}`, lines 180--189):
+* Section 1 (Theorem 1.2, `main.tex:180–189`):
   `Papers.arxiv_2511_13693.thm_surfaces_d1`,
   `Papers.arxiv_2511_13693.thm_surfaces_d1_strong`,
   `Papers.arxiv_2511_13693.thm_surfaces_d2`,
@@ -74,21 +74,21 @@ Corresponds to the bounded-genus portions of `main.tex`:
   `Papers.arxiv_2511_13693.erratum_surfaces_d4_k12`,
   `Papers.arxiv_2511_13693.erratum_surfaces_d5_k12`,
   `Papers.arxiv_2511_13693.erratum_surfaces_small_order_guards`.
-* Section 3 (lines 292--390):
-  * `\label{Lemma: Euler Tri-free}` (lines 301--303):
+* Section 3 (`main.tex:292–390`):
+  * Lemma 3.1 (`main.tex:301–303`):
     `Papers.arxiv_2511_13693.lemma_euler_tri_free`,
     `Papers.arxiv_2511_13693.lemma_euler_tri_free_edgeFinset`,
     `Papers.arxiv_2511_13693.erratum_euler_tri_free_k0`,
     `Papers.arxiv_2511_13693.erratum_euler_tri_free_k1`,
     `Papers.arxiv_2511_13693.erratum_euler_tri_free_k2`.
-  * $\alpha_6(G) = (1 - o(1))n$ remark (lines 321--324):
+  * $\alpha_6(G) = (1 - o(1))n$ remark (`main.tex:321–324`):
     `Papers.arxiv_2511_13693.alpha_six_bounded_genus_linear`,
     `Papers.arxiv_2511_13693.alpha_six_bounded_genus_linear_pos`,
     `Papers.arxiv_2511_13693.alpha_six_bounded_genus_asymptotic`.
-  * `\label{Lemma: Large Min Degree}` (lines 326--329):
+  * Lemma 3.2 (`main.tex:326–329`):
     `Papers.arxiv_2511_13693.lemma_large_min_degree_cleared`,
     `Papers.arxiv_2511_13693.lemma_large_min_degree`.
-  * Proof of `\label{Thm: Surfaces}` (lines 340--390):
+  * Proof of Theorem 1.2 (`main.tex:340–390`):
     `Papers.arxiv_2511_13693.bipartite_crossing_surface_bound`,
     `Papers.arxiv_2511_13693.thm_surfaces_d1`,
     `Papers.arxiv_2511_13693.thm_surfaces_d2`,
@@ -96,37 +96,37 @@ Corresponds to the bounded-genus portions of `main.tex`:
     `Papers.arxiv_2511_13693.thm_surfaces_d4`,
     `Papers.arxiv_2511_13693.thm_surfaces_d5`,
     `Papers.arxiv_2511_13693.thm_surfaces`.
-* Section 4 (lines 438--444):
-  * `\label{Conj: Half forest}` (lines 438--441): `Papers.arxiv_2511_13693.conj_half_forest`,
+* Section 4 (`main.tex:438–444`):
+  * Conjecture 4.4 (`main.tex:438–441`): `Papers.arxiv_2511_13693.conj_half_forest_iff`,
     `Papers.arxiv_2511_13693.half_forest_constant_lower_bounds`,
     `Papers.arxiv_2511_13693.half_forest_conjecture_witness_bounds`, and
     `Papers.arxiv_2511_13693.not_inducedForestGenusHalf_one_zero`.
-  * Triangle-free planar remark (lines 443--444):
+  * Triangle-free planar remark (`main.tex:443–444`):
     `Papers.arxiv_2511_13693.triangle_free_planar_half_forest`.
 
 ## Formalization Notes
 
-1. **Small-order guard in `\label{Lemma: Euler Tri-free}` (line 302)**: the inequality
+1. **Small-order guard in Lemma 3.1 (`main.tex:302`)**: the inequality
    `|E(G)| ≤ 2|V| + 4g - 4` fails when `g = 0` and `|V| ≤ 2` on `K_0`, `K_1`, and `K_2`
    (`erratum_euler_tri_free_k0`, `erratum_euler_tri_free_k1`, `erratum_euler_tri_free_k2`).
    Adding the sharp guard `(3 : ℤ) ≤ Fintype.card V ∨ 1 ≤ g` repairs the statement
    (`lemma_euler_tri_free`, `lemma_euler_tri_free_edgeFinset`).
-2. **Genus coefficients for `d = 4` and `d = 5` in `\label{Thm: Surfaces}` (lines 186--187)**:
+2. **Genus coefficients for `d = 4` and `d = 5` in Theorem 1.2 (`main.tex:186–187`)**:
    the printed bounds `(3n - 2g + 4) / 5 ≤ α_4(G)` and `(2n - g + 2) / 3 ≤ α_5(G)` are refuted by
    `K_{12}` (`graphGenus = 6`, `α_4 = 5 < 28/5`, `α_5 = 6 < 20/3`; see
    `erratum_surfaces_d4_k12` and `erratum_surfaces_d5_k12`). The bipartite-crossing proof gives the
    sharp coefficients `-4g` and `-2g` (`thm_surfaces_d4`, `thm_surfaces_d5`).
-3. **Small-order guards in `\label{Thm: Surfaces}` (lines 183--187)**: the unguarded inequalities
+3. **Small-order guards in Theorem 1.2 (`main.tex:183–187`)**: the unguarded inequalities
    fail at `(K_0, g = 0)` for `d = 1`, at `(K_0, g = 0)`, `(K_0, g = 1)`, `(K_1, g = 0)` for
    `d = 2`, and at `(K_0, g = 0)`, `(K_1, g = 0)` for `d = 3, 4, 5`
    (`erratum_surfaces_small_order_guards`). Adding the sharp guards `(1 : ℤ) ≤ |V| ∨ 1 ≤ g`,
    `(2 : ℤ) ≤ |V| + g`, and `(2 : ℤ) ≤ |V| ∨ 1 ≤ g` repairs all five bullets (`thm_surfaces`).
-4. **Orientable vs. Euler genus wording (lines 306, 331)**: the proofs write "Euler genus" while
-   applying orientable Euler formulas `2 - 2g ≤ n - |E|/2` and `n - |E|/3 > -2g`; all bounds
-   hold verbatim for orientable combinatorial genus `G.graphGenus`.
+4. **Orientable vs. Euler genus wording (`main.tex:306, 331`)**: the proofs write "Euler genus"
+   while applying orientable Euler formulas `2 - 2g ≤ n - |E|/2` and `n - |E|/3 > -2g`; all
+   bounds hold verbatim for orientable combinatorial genus `G.graphGenus`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_13693
 
@@ -498,11 +498,16 @@ end SurfacesTheorem
 
 section HalfForestConjecture
 
-/-- Conjecture `\label{Conj: Half forest}` (`main.tex`, line 438): for every `g : ℕ`, there
+/-- Conjecture 4.4 (`main.tex:438`): for every `g : ℕ`, there
 exists a constant `f(g) : ℝ` such that every finite graph `G` of genus `g` satisfies
-`α₁(G) ≥ |V(G)| / 2 - f(g)`. -/
-public abbrev conj_half_forest.{u} : Prop :=
-  SimpleGraph.InducedForestGenusHalfConjecture.{u}
+`α₁(G) ≥ |V(G)| / 2 - f(g)`, formalized as
+`SimpleGraph.InducedForestGenusHalfConjecture`. -/
+theorem conj_half_forest_iff.{u} :
+    InducedForestGenusHalfConjecture.{u} ↔
+      ∀ g : ℕ, ∃ C : ℝ, ∀ (V : Type u) [Fintype V] (G : SimpleGraph V),
+        G.graphGenus = g →
+          (Fintype.card V : ℝ) / 2 - C ≤ (G.inducedDegenerateNum 1 : ℝ) :=
+  Iff.rfl
 
 /-- **Triangle-free planar half-forest theorem**: every finite triangle-free planar simple graph
 `G` (`G.CliqueFree 3`, `G.graphGenus = 0`) satisfies `|V| / 2 ≤ α_1(G)`. -/

@@ -36,16 +36,20 @@ Igor Mineyev, *"On zero-divisors and units in group rings of torsion-free CAT(0)
   `supportProductSubstructure`, `isFullPartition_supportProductSubstructure`,
   `coeff_mul_eq_card_productFiber`, `isEven_supportProductSubstructure_of_mul_eq_zero`,
   `isOdd_supportProductSubstructure_of_mul_eq_one`.
-- **Universal group presentations**: `ProductSubstructure.UniversalGroup`,
+- **Universal group presentations and Theorem 16 (`Mineyev 2024`) bridge**:
+  `ProductSubstructure.UniversalGroup`,
   `ProductSubstructure.elemA`, `ProductSubstructure.elemB`,
   `ProductSubstructure.IsNondegenerateGenerators`,
   `ProductSubstructure.elemA_mul_elemB_eq_zero_of_isEven`,
   `ProductSubstructure.elemA_mul_elemB_eq_one_of_isOdd`,
   `ProductSubstructure.not_kaplanskyZeroDivisorConjecture_of_isEven`,
   `ProductSubstructure.exists_nontrivial_unit_of_isOdd`,
-  `ProductSubstructure.not_unitsSingle_surjective_of_isOdd`.
+  `ProductSubstructure.not_unitsSingle_surjective_of_isOdd`,
+  `Mineyev2024Theorem27Hypothesis`,
+  `ProductSubstructure.not_kaplanskyZeroDivisorConjecture_of_isValid`,
+  `ProductSubstructure.exists_nontrivial_unit_of_isValid`.
 - **Concrete `4 × 4` taiko**: `exampleTaiko4x4`, `exampleTaiko4x4Orientation`,
-  `colorEquiv_exampleTaiko4x4`, `numColors_exampleTaiko4x4`,
+  `exampleTaiko4x4ColorEquiv`, `numColors_exampleTaiko4x4`,
   `hasNoFold_exampleTaiko4x4Orientation`, `hasNoPattern_exampleTaiko4x4Orientation`,
   `halfGirth_middleLink_exampleTaiko4x4Orientation`, `hasGirthPair_exampleTaiko4x4Orientation`,
   `not_isValid_exampleTaiko4x4`.
@@ -53,22 +57,24 @@ Igor Mineyev, *"On zero-divisors and units in group rings of torsion-free CAT(0)
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.07646v2`):
-  - Section 2 (`\label{eqn:productab}`, lines 190--203): `eq_sum_support_single_one`,
+  - Section 2 (Equation (2), lines 190--203): `eq_sum_support_single_one`,
     `productFiber`, `supportProductSubstructure`, `coeff_mul_eq_card_productFiber`,
     `isEven_supportProductSubstructure_of_mul_eq_zero`,
     `isOdd_supportProductSubstructure_of_mul_eq_one`.
-  - Section 2.6 (`\label{thm:27}`, lines 635--638): `universalRelators`, `UniversalGroup`, `ofA`,
+  - Section 2.6 (Theorem 16, lines 635--638): `universalRelators`, `UniversalGroup`, `ofA`,
     `ofB`, `elemA`, `elemB`, `IsNondegenerateGenerators`, `elemA_mul_elemB_eq_zero_of_isEven`,
     `elemA_mul_elemB_eq_one_of_isOdd`, `not_kaplanskyZeroDivisorConjecture_of_isEven`,
-    `exists_nontrivial_unit_of_isOdd`, `not_unitsSingle_surjective_of_isOdd`.
-  - Section 2.4--2.5 (`\label{ex:taiko}`, lines 336--357,
+    `exists_nontrivial_unit_of_isOdd`, `not_unitsSingle_surjective_of_isOdd`,
+    `Mineyev2024Theorem27Hypothesis`, `not_kaplanskyZeroDivisorConjecture_of_isValid`,
+    `exists_nontrivial_unit_of_isValid`.
+  - Section 2.4--2.5 (Example 10, lines 336--357,
     467--484) and Section 5.2 (line 1772): `exampleTaiko4x4`, `exampleTaiko4x4Orientation`,
-    `colorEquiv_exampleTaiko4x4`, `numColors_exampleTaiko4x4`,
+    `exampleTaiko4x4ColorEquiv`, `numColors_exampleTaiko4x4`,
     `hasGirthPair_exampleTaiko4x4Orientation`, `not_isValid_exampleTaiko4x4`.
 
 ## Source discrepancies
 
-- In Example `\label{ex:taiko}` (`main.tex` lines 349 and 353), the prose lists $(a_3, a_4)$ in
+- In Example 10 (`main.tex` lines 349 and 353), the prose lists $(a_3, a_4)$ in
   the blue class alongside $(a_1, a_4)$ (and line 349 lists $(b_1, b_3)$, $(b_1, b_4)$,
   $(b_2, b_4)$ before line 353 writes $(b_3, b_1)$, $(b_4, b_1)$, $(b_4, b_2)$). Compatibility
   across $C_4 = \{(a_1, b_3), (a_4, b_4)\}$ and $C_8 = \{(a_4, b_3), (a_3, b_4)\}$ forbids
@@ -581,6 +587,51 @@ theorem not_unitsSingle_surjective_of_isOdd {P : ProductSubstructure A B}
 end UniversalPresentation
 end ProductSubstructure
 
+/-- Explicit `Prop` hypothesis representing the geometric CAT(0) reduction of Mineyev (2024,
+Theorem 27; cited as Theorem 16 in `main.tex:620--638`, unpublished manuscript): every valid full
+even-or-odd product structure `P` has non-degenerate generators and torsion-free universal group
+`P.UniversalGroup`. -/
+def Mineyev2024Theorem27Hypothesis.{u, v} : Prop :=
+  ∀ {A : Type u} {B : Type v} [Fintype A] [Fintype B] (P : ProductSubstructure A B),
+    P.IsFullPartition → P.IsEvenOrOdd → P.IsValid →
+      P.IsNondegenerateGenerators ∧ IsMulTorsionFree P.UniversalGroup
+
+/-- Unfolding characterization of `Mineyev2024Theorem27Hypothesis`. -/
+lemma mineyev2024Theorem27Hypothesis_iff.{u, v} :
+    Mineyev2024Theorem27Hypothesis.{u, v} ↔
+      ∀ {A : Type u} {B : Type v} [Fintype A] [Fintype B] (P : ProductSubstructure A B),
+        P.IsFullPartition → P.IsEvenOrOdd → P.IsValid →
+          P.IsNondegenerateGenerators ∧ IsMulTorsionFree P.UniversalGroup := by rfl
+
+/-- Conditional on `Mineyev2024Theorem27Hypothesis`, every valid even full partition `P` on finite
+types `A, B` with `2 ≤ |A|` and `2 ≤ |B|` refutes `Group.KaplanskyZeroDivisorConjecture`
+over `ZMod 2` for `P.UniversalGroup`. -/
+theorem ProductSubstructure.not_kaplanskyZeroDivisorConjecture_of_isValid.{u, v}
+    (h27 : Mineyev2024Theorem27Hypothesis.{u, v}) {A : Type u} {B : Type v} [Fintype A] [Fintype B]
+    {P : ProductSubstructure A B} (hfull : P.IsFullPartition) (heven : P.IsEven)
+    (hval : P.IsValid) (hA : 2 ≤ Fintype.card A) (hB : 2 ≤ Fintype.card B) :
+    ¬ Group.KaplanskyZeroDivisorConjecture (ZMod 2) P.UniversalGroup :=
+  let ⟨hnd, htf⟩ := h27 P hfull (P.isEvenOrOdd_iff.mpr (.inl heven)) hval
+  P.not_kaplanskyZeroDivisorConjecture_of_isEven hfull heven hA hB hnd htf
+
+/-- Conditional on `Mineyev2024Theorem27Hypothesis`, every valid odd full partition `P` on finite
+types `A, B` with `2 ≤ |A|` and `2 ≤ |B|` yields a non-trivial unit in
+`MonoidAlgebra (ZMod 2) P.UniversalGroup`. -/
+theorem ProductSubstructure.exists_nontrivial_unit_of_isValid.{u, v}
+    (h27 : Mineyev2024Theorem27Hypothesis.{u, v}) {A : Type u} {B : Type v} [Fintype A] [Fintype B]
+    {P : ProductSubstructure A B} (hfull : P.IsFullPartition) (hodd : P.IsOdd)
+    (hval : P.IsValid) (hA : 2 ≤ Fintype.card A) (hB : 2 ≤ Fintype.card B) :
+    P.elemA * P.elemB = 1 ∧
+      P.elemA ∉ Set.range (fun u : (ZMod 2)ˣ × (P.UniversalGroup)ˣ ↦
+        (MonoidAlgebra.unitsSingle u : MonoidAlgebra (ZMod 2) P.UniversalGroup)) ∧
+      P.elemB ∉ Set.range (fun u : (ZMod 2)ˣ × (P.UniversalGroup)ˣ ↦
+        (MonoidAlgebra.unitsSingle u : MonoidAlgebra (ZMod 2) P.UniversalGroup)) ∧
+      ∃ u : MonoidAlgebra (ZMod 2) P.UniversalGroup, IsUnit u ∧
+        u ∉ Set.range (fun v : (ZMod 2)ˣ × (P.UniversalGroup)ˣ ↦
+          (MonoidAlgebra.unitsSingle v : MonoidAlgebra (ZMod 2) P.UniversalGroup)) :=
+  let ⟨hnd, htf⟩ := h27 P hfull (P.isEvenOrOdd_iff.mpr (.inr hodd)) hval
+  P.exists_nontrivial_unit_of_isOdd hfull hodd hA hB hnd htf
+
 section ExampleTaiko4x4
 private def taiko4x4Pair₁ : Fin 8 → Fin 4 × Fin 4
   | 0 => (0, 0) | 1 => (0, 1) | 2 => (1, 0) | 3 => (0, 2)
@@ -839,16 +890,16 @@ private lemma taiko4x4_left_inv (c : exampleTaiko4x4.Color) :
 
 /-- Explicit bijection between horizontal edge color classes of `exampleTaiko4x4` and `Fin 4`
 (`0 = orange`, `1 = green`, `2 = purple`, `3 = blue`). -/
-def colorEquiv_exampleTaiko4x4 : exampleTaiko4x4.Color ≃ Fin 4 :=
+def exampleTaiko4x4ColorEquiv : exampleTaiko4x4.Color ≃ Fin 4 :=
   ⟨taiko4x4FromColor, taiko4x4ToColor, taiko4x4_left_inv, fun i ↦ by
     rcases i with ⟨_ | _ | _ | _ | _, _⟩ <;> first | rfl | omega⟩
 
-private lemma colorEquiv_exampleTaiko4x4_colorMap (e : exampleTaiko4x4.HorizEdge) :
-    colorEquiv_exampleTaiko4x4 (exampleTaiko4x4.colorMap e) = taiko4x4RawColor e := rfl
+private lemma exampleTaiko4x4ColorEquiv_colorMap (e : exampleTaiko4x4.HorizEdge) :
+    exampleTaiko4x4ColorEquiv (exampleTaiko4x4.colorMap e) = taiko4x4RawColor e := rfl
 
 /-- `exampleTaiko4x4` has exactly `4` horizontal edge color classes. -/
 theorem numColors_exampleTaiko4x4 : exampleTaiko4x4.numColors = 4 := by
-  rw [ProductSubstructure.numColors_def, Fintype.card_congr colorEquiv_exampleTaiko4x4,
+  rw [ProductSubstructure.numColors_def, Fintype.card_congr exampleTaiko4x4ColorEquiv,
     Fintype.card_fin]
 
 private def middleDirBool : MiddleDir → Bool | .inDir => false | .outDir => true
@@ -864,7 +915,7 @@ private def taiko4x4ArcTag : (Fin 4 ⊕ Fin 4) → (Fin 4 ⊕ Fin 4) → Option 
 private lemma hasIncidentArcTag_exampleTaiko4x4_imp {v w : Fin 4 ⊕ Fin 4}
     {m : exampleTaiko4x4.MiddleVert}
     (ht : exampleTaiko4x4Orientation.HasIncidentArcTag v w m) :
-    taiko4x4ArcTag v w = some (colorEquiv_exampleTaiko4x4 m.1, middleDirBool m.2) := by
+    taiko4x4ArcTag v w = some (exampleTaiko4x4ColorEquiv m.1, middleDirBool m.2) := by
   rcases v with a | b <;> rcases w with a' | b' <;> rcases m with ⟨_, _ | _⟩
   · rcases ht with ⟨_, hadj, rfl⟩
     have hnot := exampleTaiko4x4Orientation.isOrientationA.isOriented.not_adj_symm hadj
@@ -889,7 +940,7 @@ theorem hasNoFold_exampleTaiko4x4Orientation : exampleTaiko4x4Orientation.HasNoF
   rw [ProductSubstructure.Orientation.hasNoFold_iff_arcTag_inj]
   have hdec : ∀ v w₁ w₂ : Fin 4 ⊕ Fin 4, ∀ t : Fin 4 × Bool,
       taiko4x4ArcTag v w₁ = some t → taiko4x4ArcTag v w₂ = some t → w₁ = w₂ := by decide
-  exact fun _ _ _ m ht₁ ht₂ ↦ hdec _ _ _ (colorEquiv_exampleTaiko4x4 m.1, middleDirBool m.2)
+  exact fun _ _ _ m ht₁ ht₂ ↦ hdec _ _ _ (exampleTaiko4x4ColorEquiv m.1, middleDirBool m.2)
     (hasIncidentArcTag_exampleTaiko4x4_imp ht₁) (hasIncidentArcTag_exampleTaiko4x4_imp ht₂)
 
 /-- `exampleTaiko4x4` admits a fold-free compatible orientation. -/
@@ -908,7 +959,7 @@ theorem hasNoPattern_exampleTaiko4x4Orientation : exampleTaiko4x4Orientation.Has
   have hdec : ∀ (t₁ t₂ : Fin 4 × Bool) (v₁ w₁ w₂ : Fin 4 ⊕ Fin 4),
       taiko4x4HasTagPair t₁ t₂ v₁ w₁ w₂ = true → taiko4x4NoOtherVert t₁ t₂ v₁ = true := by decide
   let tagOf (m : exampleTaiko4x4.MiddleVert) : Fin 4 × Bool :=
-    (colorEquiv_exampleTaiko4x4 m.1, middleDirBool m.2)
+    (exampleTaiko4x4ColorEquiv m.1, middleDirBool m.2)
   intro v₁ v₂ p ⟨w₁, w₂, hw, m₁, m₂, hp₁, ht₁, ht₂⟩ ⟨u₁, u₂, hu, n₁, n₂, hp₂, hs₁, hs₂⟩
   have h1 := of_decide_eq_true (hdec (tagOf m₁) (tagOf m₂) v₁ w₁ w₂ (by
     simp [taiko4x4HasTagPair, tagOf, hw, hasIncidentArcTag_exampleTaiko4x4_imp ht₁,
@@ -942,21 +993,21 @@ theorem egirth_middleLink_exampleTaiko4x4Orientation :
   let hB := exampleTaiko4x4Orientation_horizB_adj
   have hcolA {a a' : Fin 4} (h : exampleTaiko4x4.undirHorizGraphA.Adj a a') (i : Fin 4)
       (hi : taiko4x4SymColorA s(a, a') = i) :
-      exampleTaiko4x4.colorMap (.inl ⟨s(a, a'), h⟩) = colorEquiv_exampleTaiko4x4.symm i :=
-    colorEquiv_exampleTaiko4x4.injective
-      (by simp [colorEquiv_exampleTaiko4x4_colorMap, taiko4x4RawColor, hi])
+      exampleTaiko4x4.colorMap (.inl ⟨s(a, a'), h⟩) = exampleTaiko4x4ColorEquiv.symm i :=
+    exampleTaiko4x4ColorEquiv.injective
+      (by simp [exampleTaiko4x4ColorEquiv_colorMap, taiko4x4RawColor, hi])
   have hcolB {b b' : Fin 4} (h : exampleTaiko4x4.undirHorizGraphB.Adj b b') (i : Fin 4)
       (hi : taiko4x4SymColorB s(b, b') = i) :
-      exampleTaiko4x4.colorMap (.inr ⟨s(b, b'), h⟩) = colorEquiv_exampleTaiko4x4.symm i :=
-    colorEquiv_exampleTaiko4x4.injective
-      (by simp [colorEquiv_exampleTaiko4x4_colorMap, taiko4x4RawColor, hi])
+      exampleTaiko4x4.colorMap (.inr ⟨s(b, b'), h⟩) = exampleTaiko4x4ColorEquiv.symm i :=
+    exampleTaiko4x4ColorEquiv.injective
+      (by simp [exampleTaiko4x4ColorEquiv_colorMap, taiko4x4RawColor, hi])
   have hneC {i j : Fin 4} (hij : i ≠ j) {d₁ d₂ : MiddleDir} :
-      (colorEquiv_exampleTaiko4x4.symm i, d₁) ≠ (colorEquiv_exampleTaiko4x4.symm j, d₂) :=
-    fun h ↦ hij (colorEquiv_exampleTaiko4x4.symm.injective (Prod.mk.inj h).1)
+      (exampleTaiko4x4ColorEquiv.symm i, d₁) ≠ (exampleTaiko4x4ColorEquiv.symm j, d₂) :=
+    fun h ↦ hij (exampleTaiko4x4ColorEquiv.symm.injective (Prod.mk.inj h).1)
   exact bipartite_egirth_le_six (u₀ := .inl 0) (u₁ := .inr 1) (u₂ := .inl 3)
-    (m₀ := (colorEquiv_exampleTaiko4x4.symm 1, .outDir))
-    (m₁ := (colorEquiv_exampleTaiko4x4.symm 2, .inDir))
-    (m₂ := (colorEquiv_exampleTaiko4x4.symm 3, .outDir))
+    (m₀ := (exampleTaiko4x4ColorEquiv.symm 1, .outDir))
+    (m₁ := (exampleTaiko4x4ColorEquiv.symm 2, .inDir))
+    (m₂ := (exampleTaiko4x4ColorEquiv.symm 3, .outDir))
     (by decide) (by decide) (by decide) (hneC (by decide)) (hneC (by decide)) (hneC (by decide))
     ⟨2, adjA_taiko4x4 (by decide), (hA 0 2).mpr (by decide), hcolA _ 1 (by decide)⟩
     ⟨2, adjB_taiko4x4 (by decide), (hB 1 2).mpr (by decide), hcolB _ 1 (by decide)⟩

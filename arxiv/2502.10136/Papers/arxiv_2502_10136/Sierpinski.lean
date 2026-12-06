@@ -44,7 +44,7 @@ including Figure 2 $S(3, 3)$) of Tanja Dravec, Vesna Iršič Chenoweth, and Andr
 * `Papers.arxiv_2502_10136.radiusCaptureNumber_sierpinskiK_three_one_ne` and
   `Papers.arxiv_2502_10136.radiusCaptureNumber_sierpinskiK_three_two_ne`: compiling
   counterexamples ($S(3, 1)$ and $S(3, 2)$) refuting the literal `S(n, k)` typo in
-  `\label{thm:sierpinski-3}`.
+  Theorem 18.
 * `Papers.arxiv_2502_10136.radiusCaptureNumber_sierpinskiK_three_three` and
   `Papers.arxiv_2502_10136.radiusCaptureNumber_sierpinskiK_three_four`: concrete values on
   Figure 2 $S(3, 3)$ and $S(3, 4)$ showing $\mathrm{rc}(S(3, 4)) = 5 \ne 6 = \mathrm{rad} - 1$.
@@ -54,10 +54,10 @@ including Figure 2 $S(3, 3)$) of Tanja Dravec, Vesna Iršič Chenoweth, and Andr
 * Section 5.2 (Sierpiński graphs,
   `main.tex`, lines 398–489):
   * Definition of $S(n, k)$ and $S(1, 3) \cong K_3$ (lines 402–403): `sierpinskiK`,
-    `sierpinskiK_zero_eq_bot`, `sierpinskiK_succ_adj_cons_iff`, `sierpinskiK_one_three_iso_top`.
-  * Figure 2 (`\label{fig:sierpinski}`, lines 404–463): `radius_sierpinskiK_three_three`,
+    `sierpinskiK_zero_eq_bot`, `sierpinskiK_succ_adj_cons_iff`, `sierpinskiKOneThreeIsoTop`.
+  * Figure 2 (lines 404–463): `radius_sierpinskiK_three_three`,
     `radiusCaptureNumber_sierpinskiK_three_three`.
-  * Theorem (`\label{thm:sierpinski-3}`, lines 465–478): repaired statement
+  * Theorem 18 (lines 465–478): repaired statement
     `radiusCaptureNumber_sierpinskiK_three` (plus `radius_sierpinskiK_three`).
   * Small values $n \in \{0, 1, 2\}$ (line 480): `radius_sierpinskiK_of_lt`,
     `radiusCaptureNumber_sierpinskiK_zero_three`, `radiusCaptureNumber_sierpinskiK_one_three`,
@@ -68,7 +68,7 @@ including Figure 2 $S(3, 3)$) of Tanja Dravec, Vesna Iršič Chenoweth, and Andr
 
 ## Formalization Notes
 
-* `\label{thm:sierpinski-3}` (`main.tex`, line 467, and proof line 471): states
+* Theorem 18 (`main.tex`, line 467, and proof line 471): states
   $\mathrm{rc}(S(n, k)) = 3 \cdot 2^{n-2} - 1$ for $n \ge 3$ with `k` instead of `3`. Disproved
   for $k = 1$ and $k = 2$ by `radiusCaptureNumber_sierpinskiK_three_one_ne` ($S(3, 1)$) and
   `radiusCaptureNumber_sierpinskiK_three_two_ne` ($S(3, 2)$); repaired for $k = 3$ in
@@ -113,7 +113,7 @@ theorem connected_sierpinskiK (n : ℕ) {k : ℕ} (hk : 1 ≤ k) : (sierpinskiK 
   exact SimpleGraph.connected_top.sierpinskiGraph n
 
 /-- Example (`main.tex:403`): $S(1, 3) \cong K_3$. -/
-def sierpinskiK_one_three_iso_top : sierpinskiK 1 3 ≃g (⊤ : SimpleGraph (Fin 3)) :=
+def sierpinskiKOneThreeIsoTop : sierpinskiK 1 3 ≃g (⊤ : SimpleGraph (Fin 3)) :=
   sierpinskiGraphOneIso (⊤ : SimpleGraph (Fin 3))
 
 private lemma edist_sierpinskiK_cons_bridge {m k : ℕ} {a b : Fin k} (hab : a ≠ b)
@@ -450,15 +450,15 @@ theorem radiusCaptureNumber_sierpinskiK_two (n : ℕ) :
   rw [hm]
   exact radiusCaptureNumber_pathGraph m
 
-/-- **Erratum counterexample (`S(3, 1)`)**: `radiusCaptureNumber (sierpinskiK 3 1) = 0 ≠ 5`,
-refuting the literal `k` statement in `\label{thm:sierpinski-3}` (`main.tex:467`). -/
+/-- **Discrepancy counterexample (`S(3, 1)`)**: `radiusCaptureNumber (sierpinskiK 3 1) = 0 ≠ 5`,
+refuting the literal `k` statement in Theorem 18 (`main.tex:467`). -/
 theorem radiusCaptureNumber_sierpinskiK_three_one_ne :
     radiusCaptureNumber (sierpinskiK 3 1) ≠ ((3 * 2 ^ (3 - 2) - 1 : ℕ) : ℕ∞) := by
   rw [radiusCaptureNumber_of_subsingleton (sierpinskiK 3 1)]
   norm_num
 
-/-- **Erratum counterexample (`S(3, 2)`)**: `radiusCaptureNumber (sierpinskiK 3 2) = 0 ≠ 5`,
-refuting the literal `k` statement in `\label{thm:sierpinski-3}` (`main.tex:467`). -/
+/-- **Discrepancy counterexample (`S(3, 2)`)**: `radiusCaptureNumber (sierpinskiK 3 2) = 0 ≠ 5`,
+refuting the literal `k` statement in Theorem 18 (`main.tex:467`). -/
 theorem radiusCaptureNumber_sierpinskiK_three_two_ne :
     radiusCaptureNumber (sierpinskiK 3 2) ≠ ((3 * 2 ^ (3 - 2) - 1 : ℕ) : ℕ∞) := by
   rw [radiusCaptureNumber_sierpinskiK_two 3]
@@ -525,7 +525,7 @@ theorem radius_sierpinskiK_three_le {n : ℕ} (hn : 2 ≤ n) :
   exact (SimpleGraph.radius_le_eccent (u := centerVertex m)).trans
     ((eccent_le_iff _ _).mpr (edist_centerVertex_le m))
 
-/-- Upper bound for `thm:sierpinski-3`: for $n \ge 2$,
+/-- Upper bound for Theorem 18: for $n \ge 2$,
 $\mathrm{rc}(S(n, 3)) \le 3 \cdot 2^{n - 2} - 1$. -/
 theorem radiusCaptureNumber_sierpinskiK_three_le {n : ℕ} (hn : 2 ≤ n) :
     radiusCaptureNumber (sierpinskiK n 3) ≤ ((3 * 2 ^ (n - 2) - 1 : ℕ) : ℕ∞) := by
@@ -1222,7 +1222,7 @@ theorem not_isRadiusCaptureWin_sierpinskiK_three {n : ℕ} (hn : 2 ≤ n) :
     (by rw [Nat.pow_succ]; ring) (by omega) (vertToCycle (m + 1)) (cycleToVertHom (m + 1))
     (vertToCycle_cycleToVert (m + 1)) (fun _ _ h ↦ vertToCycle_isStepOrStay (m + 1) h)
 
-/-- **Repaired Theorem (`\label{thm:sierpinski-3}`, `main.tex:467`)**: for every $n \ge 3$ (and
+/-- **Repaired Theorem 18 (`main.tex:467`)**: for every $n \ge 3$ (and
 in fact for all $n \ge 2$), $\mathrm{rc}(S(n, 3)) = 3 \cdot 2^{n - 2} - 1$. -/
 theorem radiusCaptureNumber_sierpinskiK_three {n : ℕ} (hn : 3 ≤ n) :
     radiusCaptureNumber (sierpinskiK n 3) = ((3 * 2 ^ (n - 2) - 1 : ℕ) : ℕ∞) := by
@@ -1263,16 +1263,27 @@ theorem radiusCaptureNumber_sierpinskiK_zero_three :
     radiusCaptureNumber (sierpinskiK 0 3) = 0 :=
   radiusCaptureNumber_of_subsingleton (sierpinskiK 0 3)
 
-/-- Small case $n = 0$ (`main.tex:480`): $\mathrm{rc}(S(0, 3)) = \mathrm{rad}(S(0, 3)) - 1$. -/
+/-- Small case $n = 0$ (`main.tex:480`): over `ℕ∞`, truncated subtraction gives
+$\mathrm{rc}(S(0, 3)) = 0 = 0 - 1 = \mathrm{rad}(S(0, 3)) - 1$ (though over $\mathbb{Z}$ one has
+$\mathrm{rc}(S(0, 3)) + 1 = 1 \ne 0 = \mathrm{rad}(S(0, 3))$; see
+`radiusCaptureNumber_sierpinskiK_zero_three_add_one_ne_radius`). -/
 theorem radiusCaptureNumber_sierpinskiK_zero_three_eq_radius_sub_one :
     radiusCaptureNumber (sierpinskiK 0 3) = (sierpinskiK 0 3).radius - 1 := by
+  rw [radiusCaptureNumber_sierpinskiK_zero_three, radius_sierpinskiK_of_lt (by decide)]
+  norm_num
+
+/-- Discrepancy at $n = 0$ (`main.tex:480`): since $S(0, 3) \cong K_1$ has
+$\mathrm{rc}(S(0, 3)) = 0$ and $\mathrm{rad}(S(0, 3)) = 0$, the untruncated relation
+$\mathrm{rc}(S(0, 3)) + 1 = \mathrm{rad}(S(0, 3))$ fails (`1 ≠ 0`). -/
+theorem radiusCaptureNumber_sierpinskiK_zero_three_add_one_ne_radius :
+    radiusCaptureNumber (sierpinskiK 0 3) + 1 ≠ (sierpinskiK 0 3).radius := by
   rw [radiusCaptureNumber_sierpinskiK_zero_three, radius_sierpinskiK_of_lt (by decide)]
   norm_num
 
 /-- Small case $n = 1$ (`main.tex:480`): $\mathrm{rc}(S(1, 3)) = 0$. -/
 theorem radiusCaptureNumber_sierpinskiK_one_three :
     radiusCaptureNumber (sierpinskiK 1 3) = 0 := by
-  rw [Iso.radiusCaptureNumber_eq sierpinskiK_one_three_iso_top]
+  rw [Iso.radiusCaptureNumber_eq sierpinskiKOneThreeIsoTop]
   exact radiusCaptureNumber_top
 
 /-- Small case $n = 1$ (`main.tex:480`): $\mathrm{rc}(S(1, 3)) = \mathrm{rad}(S(1, 3)) - 1$. -/
@@ -1295,11 +1306,11 @@ theorem radiusCaptureNumber_sierpinskiK_two_three_eq_radius_sub_one :
     show ((2 ^ 2 - 1 : ℕ) : ℕ∞) - 1 = ((3 - 1 : ℕ) : ℕ∞) from (ENat.natCast_sub 3 1).symm]
   norm_num
 
-/-- Figure 2 (`\label{fig:sierpinski}`, `main.tex:404–463`): $\mathrm{rad}(S(3, 3)) = 6$. -/
+/-- Figure 2 (`main.tex:404–463`): $\mathrm{rad}(S(3, 3)) = 6$. -/
 theorem radius_sierpinskiK_three_three : (sierpinskiK 3 3).radius = 6 := by
   simpa using radius_sierpinskiK_three (n := 3) (by decide)
 
-/-- Figure 2 (`\label{fig:sierpinski}`, `main.tex:404–463`): $\mathrm{rc}(S(3, 3)) = 5$. -/
+/-- Figure 2 (`main.tex:404–463`): $\mathrm{rc}(S(3, 3)) = 5$. -/
 theorem radiusCaptureNumber_sierpinskiK_three_three :
     radiusCaptureNumber (sierpinskiK 3 3) = 5 := by
   simpa using radiusCaptureNumber_sierpinskiK_three (n := 3) (by decide)

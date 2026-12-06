@@ -68,19 +68,19 @@ This module formalizes Section 3 (`Modal Context`) of Bayzid, Madeira, and Marti
 
 ## Source correspondence
 
-- `main.tex` (`\label{Modal Context}`, paragraph *Modal Operators*):
+- `main.tex` (Section 3, paragraph *Modal Operators*, lines 153–156):
   `Papers.arxiv_2509_25880.IsModalOperator`, `Papers.arxiv_2509_25880.isModalOperator_iff`,
   `Papers.arxiv_2509_25880.isModalOperator_iff_iterate_succ_ne`,
   `Papers.arxiv_2509_25880.IsModalOperator.iterate_injective`,
   `Papers.arxiv_2509_25880.IsModalOperator.infinite`,
   `Papers.arxiv_2509_25880.IsModalOperator.aleph0_le_mk`,
   `Papers.arxiv_2509_25880.isModalOperator_box`, `Papers.arxiv_2509_25880.isModalOperator_dia`.
-- `main.tex` (`\label{Modal Context}`, Definition 4):
+- `main.tex` (Section 3, Definition 4, lines 159–164):
   `Papers.arxiv_2509_25880.IsModalContext`, `Papers.arxiv_2509_25880.isModalContext_iff`,
   `Papers.arxiv_2509_25880.IsModalContext.mem_iff`,
   `Papers.arxiv_2509_25880.IsModalContext.box_mem_iff`,
   `Papers.arxiv_2509_25880.IsModalContext.dia_mem_iff`.
-- `main.tex`:
+- `main.tex` (Section 3, Theorem 3.1, lines 168–211):
   `Papers.arxiv_2509_25880.WorldRelates`, `Papers.arxiv_2509_25880.modalEquivSetoid`,
   `Papers.arxiv_2509_25880.kripkeInstance`, `Papers.arxiv_2509_25880.kripkeModalContext`,
   `Papers.arxiv_2509_25880.kripkeQuotientEquivModalContext`,
@@ -92,19 +92,20 @@ This module formalizes Section 3 (`Modal Context`) of Bayzid, Madeira, and Marti
 
 ## Formalization notes
 
-In the proof of `\label{Main}`, the accessibility relation $R'$ is specified only on pairs
-$(\omega, \omega') \in M' \times M'$ and the $\Box$/$\Diamond$ clauses are verified only for
-$\omega \in M'$, whereas Definition 4 requires the biconditional $\omega \in M' \iff (\cdots)$
-over the entire ambient space $\mathbb{W} = \mathrm{P}(\Phi)^{\mathbbm{1} \times \mathbbm{1}}$.
-Extending $R'$ by falsity outside $M' \times M'$ (`Papers.arxiv_2509_25880.kripkeRestrictedRel`)
-fails Definition 4 at $\omega_{\mathrm{bad}}(e, t) = \mathrm{range}(\Box) \notin M'$
+In the proof of Theorem 3.1 (`main.tex`, lines 168–211), the accessibility relation $R'$ is
+specified only on pairs $(\omega, \omega') \in M' \times M'$ and the $\Box$/$\Diamond$ clauses are
+verified only for $\omega \in M'$, whereas Definition 4 requires the biconditional
+$\omega \in M' \iff (\cdots)$ over the entire ambient space
+$\mathbb{W} = \mathrm{P}(\Phi)^{\mathbbm{1} \times \mathbbm{1}}$. Extending $R'$ by falsity outside
+$M' \times M'$ (`Papers.arxiv_2509_25880.kripkeRestrictedRel`) fails Definition 4 at
+$\omega_{\mathrm{bad}}(e, t) = \mathrm{range}(\Box) \notin M'$
 (`Papers.arxiv_2509_25880.not_isModalContext_kripkeRestrictedRel`). Defining $R'$ on
 $\omega \notin M'$ so that
 $(\omega, \omega') \in R' \iff \Box \top \in \omega(0, 0) \land \omega' = (\cdot \mapsto
 \emptyset)$ (`Papers.arxiv_2509_25880.kripkeModalContextRel`) agrees with the source
 specification on $M' \times M'$ (`Papers.arxiv_2509_25880.mem_kripkeModalContextRel_of_mem`) and
 refutes the $\Box$-clause at $\top$ for every $\omega \notin M'$, completing the proof of
-`\label{Main}` verbatim.
+Theorem 3.1 verbatim.
 -/
 
 public section

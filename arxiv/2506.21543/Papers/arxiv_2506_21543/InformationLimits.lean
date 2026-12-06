@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Urmisha Chatterjee, Karissa Huang,
    Ritabrata Karmakar, B. R. Vinay Kumar, Gábor Lugosi, Nandan Malhotra, Anirban Mandal, Maruf
-   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543 (draft 2026-05-28),
+   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543v2 (draft 2026-05-28),
    https://arxiv.org/abs/2506.21543. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,27 +50,27 @@ risk converges to `1`.
 
 ## Source correspondence
 
-From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543`,
+From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543v2`,
 draft 2026-05-28):
 
-- Section 3.1 and Section 4.4 (`\label{thm:abs_cont}`(a)):
+- Section 3.1 and Section 4.4 (Theorem 3.4(a), `arxiv_draft_May28_2026.tex:235-238,360-390`):
   `likelihoodScanTest`, `tendsto_testRisk_likelihoodScanTest`,
   `tendsto_testRisk_optimalTest_of_klDiv_ge`.
-- Section 3.1 (Corollary following `\label{thm:abs_cont}`):
+- Section 3.1 (Corollary 3.5, `arxiv_draft_May28_2026.tex:248-250`):
   `exists_pos_tendsto_testRisk_optimalTest_of_ne`.
-- Section 3.1 and Section 4.4 (`\label{thm:abs_cont}`(b)):
+- Section 3.1 and Section 4.4 (Theorem 3.4(b), `arxiv_draft_May28_2026.tex:239,395-420`):
   `memLp_two_likelihoodRatio`, `secondMoment_likelihoodRatio_eq`,
   `one_sub_sqrt_secondMoment_sub_one_le_testRisk_optimalTest`, `tendsto_secondMoment_sub_one_zero`,
   `tendsto_testRisk_optimalTest_eq_one_of_le`, `tendsto_testRisk_optimalTest_eq_one_of_two_le_rho`.
 
 ## Formalization Notes
 
-In `arXiv:2506.21543` (`draft 2026-05-28`), `\label{thm:abs_cont}`(b) writes the constant term
-`-1` (inherited from the `\rho = 2` classical Bollobás case) in place of `+ 1 - 2 log_\rho 2`.
-When `1 < \rho < 2`, `+ 1 - 2 log_\rho 2 < -1`, so `tendsto_testRisk_optimalTest_eq_one_of_le`
-uses the sharp `1 - 2 * Real.logb \rho 2` threshold valid for all `\rho > 1`, while
-`tendsto_testRisk_optimalTest_eq_one_of_two_le_rho` recovers the literal `-1` bound whenever
-`2 ≤ \rho`.
+In `arXiv:2506.21543v2` (`draft 2026-05-28`), Theorem 3.4(b) (`arxiv_draft_May28_2026.tex:239,418`)
+writes the constant term `-1` (inherited from the `ρ = 2` classical Bollobás case) in place of
+`+ 1 - 2 log_ρ 2`. When `1 < ρ < 2`, `+ 1 - 2 log_ρ 2 < -1`, so
+`tendsto_testRisk_optimalTest_eq_one_of_le` uses the sharp `1 - 2 * Real.logb ρ 2` threshold valid
+for all `ρ > 1`, while `tendsto_testRisk_optimalTest_eq_one_of_two_le_rho` recovers the literal
+`-1` bound whenever `2 ≤ ρ`.
 -/
 
 public section

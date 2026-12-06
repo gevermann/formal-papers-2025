@@ -10,9 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.CStarAlgebra.Prime
 public import Papers.arxiv_2511_15086.Defs
 
+import PaperLib.Analysis.CStarAlgebra.Excision
+import PaperLib.Analysis.CStarAlgebra.Prime
 import PaperLib.Analysis.CStarAlgebra.IdealLattice
 import PaperLib.Analysis.VonNeumannAlgebra.KaplanskyDensity
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
@@ -23,14 +24,14 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Commutativity from Equivalence of Strong and Quasi-Strong Birkhoff–James Orthogonality
 
-Formalization of Section 3, Theorem 3.1 (`\label{SQC}`) of Daptari, Igarashi, Nakamura, and
+Formalization of Section 3, Theorem 3.1 of Daptari, Igarashi, Nakamura, and
 Tanaka (`arXiv:2511.15086`):
 
-- **Theorem 3.1 (`\label{SQC}`)**: In a full right Hilbert `A`-module `M` over a nontrivial
+- **Theorem 3.1**: In a full right Hilbert `A`-module `M` over a nontrivial
   complex $C^*$-algebra `A`, strong and quasi-strong Birkhoff–James orthogonality coincide
   (`BJEquivStrongQuasiStrong A M`) if and only if `A` is commutative (`IsMulCommutative A`).
 
-Lemmas 3.3–3.4, Theorem 3.5 (`\label{th3.7}`), and Corollary 3.6 are formalized in
+Lemmas 3.3–3.4, Theorem 3.5, and Corollary 3.6 are formalized in
 `Papers.«arxiv-2511.15086».Prime`.
 
 ## Main declarations
@@ -40,11 +41,11 @@ Lemmas 3.3–3.4, Theorem 3.5 (`\label{th3.7}`), and Corollary 3.6 are formalize
 ## Source correspondence
 
 - `main.tex` (`arXiv:2511.15086`, Section 3):
-  - Theorem 3.1 (`\label{SQC}`):
+  - Theorem 3.1:
     `bjEquivStrongQuasiStrong_iff_isMulCommutative`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MulOpposite Set Topology Unitization
 open scoped ComplexOrder CStarAlgebra InnerProductSpace Pointwise
@@ -1000,7 +1001,7 @@ private lemma unitization_snd_mul_unitary_mul {A : Type*}
     mul_assoc (a : A⁺¹), ← mul_assoc (u : A⁺¹), ← Unitary.coe_star,
     Unitary.coe_mul_star_self u, one_mul]
 
-/-- **Theorem 3.1 (`\label{SQC}`)**: In a full right Hilbert `A`-module `M` over a nontrivial
+/-- **Theorem 3.1**: In a full right Hilbert `A`-module `M` over a nontrivial
 complex $C^*$-algebra `A`, strong Birkhoff–James orthogonality and quasi-strong Birkhoff–James
 orthogonality are equivalent if and only if `A` is commutative. -/
 theorem bjEquivStrongQuasiStrong_iff_isMulCommutative (A : Type*)

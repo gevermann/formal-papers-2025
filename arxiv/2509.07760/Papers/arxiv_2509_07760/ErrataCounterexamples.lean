@@ -82,7 +82,7 @@ theorem aGraph_two_chromaticNumber_ne :
 
 end PropThreeOneErrata
 
-/-! ### 2. Proposition 3.2 at `n = 2` -/
+/-! ### 2. Proposition 4.1 (`prop:3.2`) at `n = 2` -/
 
 section PropThreeTwoErrata
 
@@ -116,7 +116,7 @@ theorem bGraph_two_chromaticNumber_ne :
 
 end PropThreeTwoErrata
 
-/-! ### 3. Proposition 3.3 at `n = 2` -/
+/-! ### 3. Proposition 4.2 (`prop:3.3`) at `n = 2` -/
 
 section PropThreeThreeErrata
 

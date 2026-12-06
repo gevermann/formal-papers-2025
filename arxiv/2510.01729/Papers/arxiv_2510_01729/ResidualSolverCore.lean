@@ -19,10 +19,10 @@ This module defines Algorithm 4 (`\ressolver`) and its parameters (`smallPRegime
 `residualKappa`, `residualThresh`, `residualInitSmall`, `residualInitLarge`, `residualGamma`,
 `residualAlpha`, `residualNextR`, `ResidualOutcome`, `residualLoop`, `runResidualSolver`,
 `residualMaxSteps`) and proves the core correctness results: `residual_l2_part`,
-`residual_small_p`, `residual_invariant`, the Case-1 counterexample
-`lem_high_case1_counterexample`, the repaired Case-1 bound `residual_high_case1`, and the
+`residual_small_p`, `residual_invariant`, the Case 1 counterexample
+`lem_high_case1_counterexample`, the repaired Case 1 bound `residual_high_case1`, and the
 Case-3 dual certificate `residual_high_dual_solution`. Convergence bounds and the full guarantee
-live in `Papers.«arxiv-2510.01729».ResidualSolver`.
+live in `Papers.arxiv_2510_01729.ResidualSolver`.
 
 ## Main declarations
 
@@ -35,16 +35,16 @@ live in `Papers.«arxiv-2510.01729».ResidualSolver`.
 ## Source correspondence
 
 - `high-precision.tex:60-116` (Algorithm 4) and `omitted-proofs.tex:467-594` (`arXiv:2510.01729v1`):
-  - `omitted-proofs.tex:467-473` (`\label{lem:small-p}`): `residual_small_p`.
-  - `omitted-proofs.tex:485-497` (`\label{lem:l2-part}`): `residual_l2_part`.
-  - `omitted-proofs.tex:527-550` (`\label{lem:invariant-1}`): `residual_invariant`.
-  - `omitted-proofs.tex:552-556` (`\label{lem:high-case1}`): `lem_high_case1_counterexample`,
+  - `omitted-proofs.tex:467-473` (Lemma E.3): `residual_small_p`.
+  - `omitted-proofs.tex:485-497` (Lemma E.5): `residual_l2_part`.
+  - `omitted-proofs.tex:527-550` (Lemma E.6): `residual_invariant`.
+  - `omitted-proofs.tex:552-556` (Lemma E.7): `lem_high_case1_counterexample`,
     `residual_high_case1`.
-  - `omitted-proofs.tex:577-594` (`\label{lem:high-dual-solution}`): `residual_high_dual_solution`.
+  - `omitted-proofs.tex:577-594` (Lemma E.8): `residual_high_dual_solution`.
 
 ## Source notes
 
-- `omitted-proofs.tex:554` states `\label{lem:high-case1}` with `≤ 2M` while Algorithm 4 line 90
+- `omitted-proofs.tex:554` states Lemma E.7 with `≤ 2M` while Algorithm 4 line 90
   and the proof at line 560 use `≤ 2M^2`; `lem_high_case1_counterexample` refutes the `≤ 2M`
   statement and `residual_high_case1` proves the repaired `≤ 2M^2` rule.
 - Algorithm 4 line 114 returns `r^{(T)}` unnormalized, whereas the output specification at line 70
@@ -294,7 +294,7 @@ section SmallPRegime
 
 variable {d n : ℕ}
 
-/-- Control of the `ℓ₂` term (`\label{lem:l2-part}`, `omitted-proofs.tex:485-497`):
+/-- Control of the `ℓ₂` term (Lemma E.5, `omitted-proofs.tex:485-497`):
 if `‖r‖_q ≤ 1` (`r > 0`, `θ ≥ 0`), then `⟨θ, x^2⟩ ≤ regLpMinVal A b p θ` for
 `x = energyMinimizer A b (r + θ)`. -/
 theorem residual_l2_part {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
@@ -350,7 +350,7 @@ private lemma residualInitSmall_props (hn : 0 < n) {p : ℝ} (hp : 1 ≤ p) (hsm
           Real.rpow_one, mul_inv_cancel₀ hn_pos.ne']
       rw [hsum, Real.one_rpow]
 
-/-- Correctness and 1-solve termination in `smallPRegime` (`\label{lem:small-p}`,
+/-- Correctness and 1-solve termination in `smallPRegime` (Lemma E.3,
 `omitted-proofs.tex:467-473`). -/
 theorem residual_small_p (hn : 0 < n) {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     {p : ℝ} (hp : 1 ≤ p) (hsm : smallPRegime n p) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
@@ -403,7 +403,7 @@ theorem residual_small_p (hn : 0 < n) {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin 
 
 end SmallPRegime
 
-/-! ### 3. Large-`p` Invariant, Case 1 Discrepancy/Repair, and Case 3 Certificate -/
+/-! ### 3. Large-`p` Invariant, Primal Stopping Rule Repair, and Case 3 Certificate -/
 
 section LargePCore
 
@@ -476,7 +476,7 @@ theorem two_le_residualAlpha_rpow {r x : Fin n → ℝ} {q M : ℝ} (hq : 0 < q)
   rw [le_div_iff₀ hriq1] at hge
   linarith
 
-/-- Dual-energy invariant (`\label{lem:invariant-1}`, `omitted-proofs.tex:527-550`):
+/-- Dual-energy invariant (Lemma E.6, `omitted-proofs.tex:527-550`):
 if some coordinate increases (`∃ i, 1 < residualAlpha r x q M i`), then
 `M ^ 2 * (‖r'‖_q - ‖r‖_q) ≤ E(r' + θ) - E(r + θ)`. -/
 theorem residual_invariant {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
@@ -593,8 +593,8 @@ theorem residual_invariant {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     mul_pos hq0 (Real.rpow_pos_of_pos hnorm_pos _)
   nlinarith
 
-/-- Concrete Case-1 counterexample refuting the unscaled `≤ 2 * M` rule stated in
-`\label{lem:high-case1}` (`omitted-proofs.tex:554`) under all standing hypotheses. -/
+/-- Concrete Case 1 counterexample refuting the unscaled `≤ 2 * M` rule stated in
+Lemma E.7 (`omitted-proofs.tex:554`) under all standing hypotheses. -/
 theorem lem_high_case1_counterexample :
     let A : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of ![![1]]
     let b : Fin 1 → ℝ := ![Real.sqrt (1 / 5)]
@@ -643,7 +643,7 @@ theorem lem_high_case1_counterexample :
     nlinarith [Real.sqrt_nonneg (1 / 5)]
   exact ⟨hp, hM, hr, hθ, hrq.le, hb, hinf, hgt⟩
 
-/-- Repaired Case-1 correctness (`\label{lem:high-case1}`, Algorithm 4 line 90,
+/-- Repaired Case 1 correctness (Lemma E.7, Algorithm 4 line 90,
 `omitted-proofs.tex:560`): under the `≤ 2 * M ^ 2` condition, `‖x‖_{2p} ≤ √2 * M ≤ 2 * M`
 and `⟨θ, x^2⟩ ≤ regLpMinVal A b p θ`. -/
 theorem residual_high_case1 {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
@@ -712,7 +712,7 @@ theorem residual_high_case1 {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     have hs2 : Real.sqrt 2 ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
     exact ⟨hsqrt, hsqrt.trans (by nlinarith), hl2⟩
 
-/-- Case-3 dual certificate (`\label{lem:high-dual-solution}`, `omitted-proofs.tex:577-594`):
+/-- Case-3 dual certificate (Lemma E.8, `omitted-proofs.tex:577-594`):
 when `1 ≤ ‖r_T‖_q` and the invariant telescopes from `r₀` (`‖r₀‖_q = (2q-1)/(2q)`),
 `M^2 / (2q) ≤ E(r_T / ‖r_T‖_q + θ) ≤ regLpMinVal A b p θ`. -/
 theorem residual_high_dual_solution {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}

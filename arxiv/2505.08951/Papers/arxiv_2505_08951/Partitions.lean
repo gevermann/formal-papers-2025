@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sara Asensio, Yuval Filmus, Ignacio
-   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951,
-   https://arxiv.org/abs/2505.08951, DOI: https://doi.org/10.1002/jgt.70034. Original paper
+   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951v2,
+   https://arxiv.org/abs/2505.08951v2, DOI: https://doi.org/10.1002/jgt.70034. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2505_08951.Defs
 # Imbalanced Low-Degree Partitions and Sensitivity of Hamming Graphs
 
 This module formalizes Sections 1–2 of Asensio, Filmus, García-Marco, and Knauer, *Sensitivity and
-Hamming graphs* (`arXiv:2505.08951`): exact sensitivity of $H(n, m)$, the degree-$1$ balanced/odd
+Hamming graphs* (`arXiv:2505.08951v2`): exact sensitivity of $H(n, m)$, the degree-$1$ balanced/odd
 partition construction (`prop_firstConstruction`), Figure 1 $H(3, 4)$ verification, complete-graph
 partitions (`lm_complete`), the partition lifting lemma (`lm_lifting`), the main imbalanced
 partition theorem (`thm_imbalancedPartitions`), and counterexamples to the unrounded printed
@@ -47,8 +47,8 @@ $d \ge n$ branch.
 
 Sections 1–2 of `main2.tex`: `main2.tex:72-76` ($\sigma(H(n, m))$),
 `main2.tex:86-90, 348-354`, `main2.tex:127-186`, `main2.tex:304-314`, `main2.tex:320-333`. See
-`Papers/arxiv_2505_08951/README.md` (`## Formalization Notes`) for the integer-rounding and
-$d \ge m n$ ceiling note on the $d \ge n$ branch of `\label{imbalancedpartitions}`.
+`README.md` (`## Formalization Notes`) for the integer-rounding and $d \ge m n$ ceiling note on
+the $d \ge n$ branch of Theorem 1.1.
 -/
 
 public section
@@ -554,7 +554,7 @@ theorem graphSensitivity_uniformHammingGraph {n m : ℕ} (hn : 1 ≤ n) (hm : 2 
       exact (Nat.succ_le_of_lt (Finset.card_pos.mpr ⟨v, hv_mem⟩)).trans
         (card_neighborFinset_inter_le_maxDegree_induce (uniformHammingGraph n m) hu)
 
-/-- Concrete verification of Figure 1 (`\label{fig:counterexample3}`, $H(3, 4)$):
+/-- Concrete verification of Figure 1 (`main2.tex:182-186`, $H(3, 4)$):
 `firstConstructionPartition 3 4` has part sizes `16, 17, 16, 15`, degree `1`, and imbalance `2`. -/
 theorem firstConstruction_three_four_witness :
     let P := firstConstructionPartition 3 4 (by decide)
@@ -825,7 +825,7 @@ theorem thm_imbalancedPartitions {m d n : ℕ} (hm : 1 ≤ m) (hd : 1 ≤ d) (hn
           (sub_ceil_div_eq_floor_mul_pred_div n hd).2, mul_comm]
       exact Nat.mul_le_mul_left _ himb'
 
-/-- Even-alphabet branch of `\label{imbalancedpartitions}` (`ℝ`-floor and `ℕ`-division forms). -/
+/-- Even-alphabet branch of Theorem 1.1 (`ℝ`-floor and `ℕ`-division forms). -/
 theorem thm_imbalancedPartitions_even {m d n : ℕ} (hm : 1 ≤ m) (hd : 1 ≤ d) (hn : 1 ≤ n)
     (heven : Even m) : ∃ P : HammingPartition n m, P.maxDegree ≤ d ∧
       ((m - 2 : ℕ) : ℝ) * (m : ℝ) ^ Nat.floor (((n * (d - 1) : ℕ) : ℝ) / (d : ℝ)) ≤
@@ -834,7 +834,7 @@ theorem thm_imbalancedPartitions_even {m d n : ℕ} (hm : 1 ≤ m) (hd : 1 ≤ d
   simp only [heven, ↓reduceIte] at himb; refine ⟨P, hdeg, ?_, himb⟩
   rw [(sub_ceil_div_eq_floor_mul_pred_div n hd).2]; exact_mod_cast himb
 
-/-- Odd-alphabet branch of `\label{imbalancedpartitions}` (`ℝ`-floor and `ℕ`-division forms). -/
+/-- Odd-alphabet branch of Theorem 1.1 (`ℝ`-floor and `ℕ`-division forms). -/
 theorem thm_imbalancedPartitions_odd {m d n : ℕ} (hm : 1 ≤ m) (hd : 1 ≤ d) (hn : 1 ≤ n)
     (hodd : Odd m) : ∃ P : HammingPartition n m, P.maxDegree ≤ d ∧
       ((m - 1 : ℕ) : ℝ) * (m : ℝ) ^ Nat.floor (((n * (d - 1) : ℕ) : ℝ) / (d : ℝ)) ≤
@@ -843,15 +843,15 @@ theorem thm_imbalancedPartitions_odd {m d n : ℕ} (hm : 1 ≤ m) (hd : 1 ≤ d)
   simp only [Nat.not_even_iff_odd.mpr hodd, ↓reduceIte] at himb; refine ⟨P, hdeg, ?_, himb⟩
   rw [(sub_ceil_div_eq_floor_mul_pred_div n hd).2]; exact_mod_cast himb
 
-/-- Repaired sharp `n ≤ d` branch of `\label{imbalancedpartitions}` (retaining the integer floor
-from `\label{lm:complete}` and clamping `⌊d / n⌋` at `m - 1`). -/
+/-- Repaired sharp `n ≤ d` branch of Theorem 1.1 (retaining the integer floor
+from Lemma 2.2 and clamping `⌊d / n⌋` at `m - 1`). -/
 theorem thm_imbalancedPartitions_of_ge {m d n : ℕ} (hm : 1 ≤ m) (hd : 1 ≤ d) (hn : 1 ≤ n)
     (hnd : n ≤ d) : ∃ P : HammingPartition n m, P.maxDegree ≤ d ∧
       2 * m ^ (n - 1) * ((min (m - 1) (d / n) * m) / (min (m - 1) (d / n) + 1)) ≤ P.imbalance := by
   obtain ⟨P, hdeg, -, hge⟩ := thm_imbalancedPartitions hm hd hn; exact ⟨P, hdeg, hge hnd⟩
 
 /-- Exact divisibility regime (`(d / n + 1) ∣ m` and `d < m * n`) in which the literal printed
-third branch of `\label{imbalancedpartitions}` holds without rounding loss. -/
+third branch of Theorem 1.1 holds without rounding loss. -/
 theorem thm_imbalancedPartitions_of_ge_exact {m d n : ℕ} (hm : 1 ≤ m) (hd : 1 ≤ d) (hn : 1 ≤ n)
     (hnd : n ≤ d) (hdvd : (d / n + 1) ∣ m) (hlt : d < m * n) :
     ∃ P : HammingPartition n m, P.maxDegree ≤ d ∧
@@ -880,7 +880,7 @@ theorem thm_imbalancedPartitions_of_ge_exact {m d n : ℕ} (hm : 1 ≤ m) (hd : 
   rw [hlhs]; exact_mod_cast himb
 
 /-- Counterexample (`(m, n, d) = (3, 1, 1)`, inside $n \le d < (m - 1) n$) to the unrounded
-printed third branch of `\label{imbalancedpartitions}` (`main2.tex:86-90, 348-354`):
+printed third branch of Theorem 1.1 (`main2.tex:86-90, 348-354`):
 no $3$-part partition `P` of $H(1, 3)$ with `P.maxDegree ≤ 1` achieves
 `2 * 3^1 * ⌊1/1⌋ / (⌊1/1⌋ + 1) = 3 ≤ P.imbalance`. -/
 theorem not_exists_hammingPartition_printed_ge_three_one_one :
@@ -902,7 +902,7 @@ theorem not_exists_hammingPartition_printed_ge_three_one_one :
   have := hcard_le2 0; have := hcard_le2 1; have := hcard_le2 2; omega
 
 /-- Counterexample (`(m, n, d) = (3, 1, 3)`, inside $d \ge m n$) to the unclamped printed third
-branch of `\label{imbalancedpartitions}` (`main2.tex:86-90, 348-354`):
+branch of Theorem 1.1 (`main2.tex:86-90, 348-354`):
 no $3$-part partition `P` of $H(1, 3)$ achieves `2 * 3^1 * ⌊3/1⌋ / (⌊3/1⌋ + 1) ≤ P.imbalance`. -/
 theorem not_exists_hammingPartition_printed_ge_three_one_three :
     ¬ ∃ P : HammingPartition 1 3,

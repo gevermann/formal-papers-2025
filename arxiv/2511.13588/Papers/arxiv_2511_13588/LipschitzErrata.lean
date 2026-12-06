@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Agustin Castellano, Shijie Pan, Enrique
-   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v1),
+   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v2),
    https://arxiv.org/abs/2511.13588. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,17 +21,17 @@ import Mathlib.Tactic.Linarith
 Provides explicit counterexamples on canonical carriers witnessing the Lipschitz-related source
 discrepancies documented in `README.md#formalization-notes`:
 
-- `Papers.«arxiv-2511.13588».prop1_counterexample`: state-constrained boundary jump showing
-  Proposition 1 (`main.tex:216-221`) requires an invariance / feasibility-preservation assumption.
-- `Papers.«arxiv-2511.13588».thm1_counterexample`: trajectory-closed consistent dataset on
+- `Papers.arxiv_2511_13588.prop1_counterexample`: state-constrained boundary jump showing
+  Proposition 1 (`main.tex:265-270`) requires an invariance / feasibility-preservation assumption.
+- `Papers.arxiv_2511_13588.thm1_counterexample`: trajectory-closed consistent dataset on
   `[-1, 1]` satisfying every standing assumption and stated Theorem 1 hypothesis (with `1`-Lipschitz
   stage cost `c(x, u) = |x - u|` violating `L_c + γ * L_J * L_f ≤ L_J`), where `jUb < policyCost`
   at `x = 1 / 3`.
 
 ## Source correspondence
 
-- Proposition 1 (`main.tex:216-221`): `prop1_counterexample`.
-- Theorem 1 (`main.tex:309-318`): `thm1_counterexample`.
+- Proposition 1 (`main.tex:265-270`): `prop1_counterexample`.
+- Theorem 1 (`main.tex:359-368`, proof step `main.tex:919`): `thm1_counterexample`.
 -/
 
 public section

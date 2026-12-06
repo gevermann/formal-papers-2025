@@ -702,6 +702,21 @@ theorem degree_pathGraph_interior {N : ℕ} {i : Fin N} (h0 : 0 < i.val) (h1 : i
   rw [hset, Finset.card_pair]
   intro h; have := congrArg Fin.val h; dsimp at this; omega
 
+/-- Endpoint normalized degree centrality of $P_N$ (`N ≥ 2`) equals $1 / (N - 1)$
+(`main.tex:269`). -/
+theorem normalizedDegreeCentrality_pathGraph_zero {N : ℕ} (hN : 2 ≤ N) :
+    normalizedDegreeCentrality (SimpleGraph.pathGraph N) ⟨0, by omega⟩ =
+      1 / ((N : ℝ) - 1) := by
+  rw [normalizedDegreeCentrality_eq, degree_pathGraph_zero hN, Fintype.card_fin, Nat.cast_one]
+
+/-- Interior normalized degree centrality of $P_N$ (`0 < i.val`, `i.val + 1 < N`) equals
+$2 / (N - 1)$ (`main.tex:268`). -/
+theorem normalizedDegreeCentrality_pathGraph_interior {N : ℕ} {i : Fin N} (h0 : 0 < i.val)
+    (h1 : i.val + 1 < N) :
+    normalizedDegreeCentrality (SimpleGraph.pathGraph N) i = 2 / ((N : ℝ) - 1) := by
+  rw [normalizedDegreeCentrality_eq, degree_pathGraph_interior h0 h1, Fintype.card_fin,
+    Nat.cast_ofNat]
+
 /-- Global density of the path graph $P_N$ (`N ≥ 2`) equals $2 / N$ (`main.tex:268`). -/
 theorem graphDensity_pathGraph {N : ℕ} (hN : 2 ≤ N) :
     graphDensity (SimpleGraph.pathGraph N) = 2 / (N : ℝ) := by
@@ -768,6 +783,7 @@ section GridGraph
 
 /-- 2D square grid graph $G_{s \times s} = P_s \mathbin{\square} P_s$ on `Fin s × Fin s`
 (`main.tex:259-260`). -/
+@[nolint defsWithUnderscore]
 def gridGraph (s : ℕ) : SimpleGraph (Fin s × Fin s) :=
   SimpleGraph.pathGraph s □ SimpleGraph.pathGraph s
 
@@ -779,6 +795,7 @@ theorem gridGraph_adj {s : ℕ} {p q : Fin s × Fin s} :
   exact SimpleGraph.boxProd_adj
 
 /-- Decidability of adjacency on `gridGraph s`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelGridGraphAdj (s : ℕ) : DecidableRel (gridGraph s).Adj :=
   fun _ _ ↦ decidable_of_iff _ gridGraph_adj.symm
 
@@ -822,6 +839,24 @@ theorem degree_gridGraph_interior {s : ℕ} {i j : Fin s}
     (hi0 : 0 < i.val) (hi1 : i.val + 1 < s) (hj0 : 0 < j.val) (hj1 : j.val + 1 < s) :
     (gridGraph s).degree (i, j) = 4 := by
   rw [degree_gridGraph_eq, degree_pathGraph_interior hi0 hi1, degree_pathGraph_interior hj0 hj1]
+
+/-- Corner/border normalized degree centrality of $G_{s \times s}$ (`s ≥ 2`) equals
+$2 / (s^2 - 1)$ (`main.tex:260`). -/
+theorem normalizedDegreeCentrality_gridGraph_corner {s : ℕ} (hs : 2 ≤ s) :
+    normalizedDegreeCentrality (gridGraph s) (⟨0, by omega⟩, ⟨0, by omega⟩) =
+      2 / ((s : ℝ) ^ 2 - 1) := by
+  rw [normalizedDegreeCentrality_eq, degree_gridGraph_corner hs, Fintype.card_prod,
+    Fintype.card_fin, Nat.cast_mul, ← sq]
+  norm_num
+
+/-- Interior/center normalized degree centrality of $G_{s \times s}$ equals $4 / (s^2 - 1)$
+(`main.tex:259`). -/
+theorem normalizedDegreeCentrality_gridGraph_interior {s : ℕ} {i j : Fin s}
+    (hi0 : 0 < i.val) (hi1 : i.val + 1 < s) (hj0 : 0 < j.val) (hj1 : j.val + 1 < s) :
+    normalizedDegreeCentrality (gridGraph s) (i, j) = 4 / ((s : ℝ) ^ 2 - 1) := by
+  rw [normalizedDegreeCentrality_eq, degree_gridGraph_interior hi0 hi1 hj0 hj1, Fintype.card_prod,
+    Fintype.card_fin, Nat.cast_mul, ← sq]
+  norm_num
 
 /-- Global density of the 2D grid $G_{s \times s}$ (`s ≥ 2`, $N = s^2$) equals
 $4 / (s (s + 1))$ (`main.tex:259`). -/

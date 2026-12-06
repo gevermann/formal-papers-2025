@@ -480,4 +480,10 @@ theorem isValidWitness_appendixUX :
   exact verifyAppendixWitness10 rfl rfl rfl (by decide) (by decide) (by decide) (by decide)
     (by decide) omega1 (Or.inl rfl) (by decide) (by decide)
 
+attribute [nolint defsWithUnderscore]
+  appendixSXFirst appendixSXSecond appendixSXMateZ
+  appendixUUFirst appendixUUSecond appendixUUMateZ
+  appendixUWFirst appendixUWSecond appendixUWMateZ
+  appendixUXFirst appendixUXSecond appendixUXMateZ
+
 end Papers.arxiv_2503_10504

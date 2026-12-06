@@ -15,7 +15,7 @@ public import Papers.arxiv_2503_11923.Basic
 /-!
 # Bicolored Directed Cycles with a Chord (Section 1.3)
 
-This module formalizes Section 1.3 (`\label{Scicloconcuerda}`, *Directed cycles with chords*) of
+This module formalizes Section 1.3 (*Directed cycles with chords*) of
 *Bikernels by monochromatic paths* by Dennis J. Diaz-Diaz, Isaías F. de-la-Fuente-Jimenez,
 Teresa I. Hoekstra-Mendoza, Miguel E. Licona-Velázquez, and Victoria Terrones-Segura
 (`arXiv:2503.11923v1`, `main.tex` lines 483–629):
@@ -27,16 +27,16 @@ Teresa I. Hoekstra-Mendoza, Miguel E. Licona-Velázquez, and Victoria Terrones-S
    (`baseTriple`, `baseQuad`, `BicoloredDigraph.IsBaseMono3`, `BicoloredDigraph.IsBaseMono4`), and
    exact bridges to `BicoloredDigraph.IsMonochromaticPath` on `G.baseCycleDigraph`.
 2. **Structural lemmas (Lemmas 4–6)**:
-   - Lemma 4 (`\label{1,2}`): `mem_bikernel_of_cycle_one_two` and
+   - Lemma 4: `mem_bikernel_of_cycle_one_two` and
      `mem_bikernel_of_baseColor_one_two`.
-   - Lemma 5 (`\label{4}`): `no_baseMono4_of_hasBikernel` and
+   - Lemma 5: `no_baseMono4_of_hasBikernel` and
      `baseCycleDigraph_path_length_le_three_of_hasBikernel`.
-   - Lemma 6 (`\label{3uni}`): `unique_baseMono3_and_mem_chord_of_hasBikernel`,
+   - Lemma 6: `unique_baseMono3_and_mem_chord_of_hasBikernel`,
      `chord_of_isBikernel_baseMono3_one`, and `chord_of_isBikernel_baseMono3_two`.
 3. **Characterization theorem (Theorem 9)**: `ChordedCycleCond1`, `ChordedCycleCond2`,
    `chordedCycleCond1_iff_parity`, `odd_of_chordedCycleCond2`, and
    `hasBikernel_iff_chordedCycleCond`.
-4. **Concrete witnesses**: all three panels of Figure `\ref{casos1,2,3}` on `Fin 6`
+4. **Concrete witnesses**: all three panels of Figure 6 on `Fin 6`
    (`fig6Panel1Digraph`, `fig6Panel2Digraph`, `fig6Panel3Digraph`), both color cases of Condition 2
    on `Fin 5` (`fig5Cond2OneDigraph`, `fig5Cond2TwoDigraph`), and a negative `Fin 6` witness
    (`fig6InvalidChordDigraph_not_hasBikernel`).
@@ -61,16 +61,16 @@ Teresa I. Hoekstra-Mendoza, Miguel E. Licona-Velázquez, and Victoria Terrones-S
 ## Source correspondence
 
 - Formalized version: `arXiv:2503.11923v1` (`main.tex`,
-  Section 1.3 `\label{Scicloconcuerda}`, lines 483–629).
-- Lemma 4 (`\label{1,2}`, lines 486–492): `mem_bikernel_of_cycle_one_two`,
+  Section 1.3, lines 483–629).
+- Lemma 4 (lines 486–492): `mem_bikernel_of_cycle_one_two`,
   `mem_bikernel_of_baseColor_one_two`.
-- Lemma 5 (`\label{4}`, lines 494–504): `no_baseMono4_of_hasBikernel`,
+- Lemma 5 (lines 494–504): `no_baseMono4_of_hasBikernel`,
   `baseCycleDigraph_path_length_le_three_of_hasBikernel`.
-- Lemma 6 (`\label{3uni}`, lines 506–523): `unique_baseMono3_and_mem_chord_of_hasBikernel`,
+- Lemma 6 (lines 506–523): `unique_baseMono3_and_mem_chord_of_hasBikernel`,
   `chord_of_isBikernel_baseMono3_one`, `chord_of_isBikernel_baseMono3_two`.
 - Theorem 9 (lines 526–627): `ChordedCycleCond1`, `ChordedCycleCond2`,
   `hasBikernel_iff_chordedCycleCond`.
-- Figure `\ref{casos1,2,3}` (lines 546–606): `fig6Panel1Digraph_witness`,
+- Figure 6 (lines 546–606): `fig6Panel1Digraph_witness`,
   `fig6Panel2Digraph_witness`, `fig6Panel3Digraph_witness`.
 -/
 
@@ -170,21 +170,18 @@ def baseCycleDigraph {n : ℕ} (G : BicoloredDigraph (Fin n)) : BicoloredDigraph
 
 lemma baseCycleDigraph_def {n : ℕ} (G : BicoloredDigraph (Fin n)) :
     G.baseCycleDigraph =
-      ⟨G.arc1 ⊓ Digraph.directedCycle n, G.arc2 ⊓ Digraph.directedCycle n⟩ := by
-  unfold baseCycleDigraph; rfl
+      ⟨G.arc1 ⊓ Digraph.directedCycle n, G.arc2 ⊓ Digraph.directedCycle n⟩ := by rfl
 
 @[simp] theorem baseCycleDigraph_arc1 {n : ℕ} (G : BicoloredDigraph (Fin n)) :
-    G.baseCycleDigraph.arc1 = G.arc1 ⊓ Digraph.directedCycle n := by
-  unfold baseCycleDigraph; rfl
+    G.baseCycleDigraph.arc1 = G.arc1 ⊓ Digraph.directedCycle n := by rfl
 
 @[simp] theorem baseCycleDigraph_arc2 {n : ℕ} (G : BicoloredDigraph (Fin n)) :
-    G.baseCycleDigraph.arc2 = G.arc2 ⊓ Digraph.directedCycle n := by
-  unfold baseCycleDigraph; rfl
+    G.baseCycleDigraph.arc2 = G.arc2 ⊓ Digraph.directedCycle n := by rfl
 
 @[simp] theorem baseCycleDigraph_colorDigraph {n : ℕ} (G : BicoloredDigraph (Fin n))
     (c : ArcColor) :
     G.baseCycleDigraph.colorDigraph c = G.colorDigraph c ⊓ Digraph.directedCycle n := by
-  cases c <;> simp
+  cases c <;> simp [G.colorDigraph_one, G.colorDigraph_two]
 
 /-- The color of the base-cycle arc leaving `i : Fin n`. -/
 noncomputable def baseColor {n : ℕ} (G : BicoloredDigraph (Fin n)) (i : Fin n) : ArcColor := by
@@ -193,8 +190,7 @@ noncomputable def baseColor {n : ℕ} (G : BicoloredDigraph (Fin n)) (i : Fin n)
 lemma baseColor_def {n : ℕ} (G : BicoloredDigraph (Fin n)) (i : Fin n) :
     G.baseColor i =
       (by classical exact if G.arc1.Adj i ⟨(i.val + 1) % n, Nat.mod_lt _ i.pos⟩
-        then .one else .two) := by
-  unfold baseColor; rfl
+        then .one else .two) := by rfl
 
 theorem baseColor_eq_one_iff {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (i : Fin n) :
     G.baseColor i = .one ↔ G.arc1.Adj i (i + 1) := by
@@ -211,13 +207,12 @@ noncomputable def chordColor {n : ℕ} (G : BicoloredDigraph (Fin n)) (a b : Fin
   classical exact if G.arc1.Adj a b then .one else .two
 
 lemma chordColor_def {n : ℕ} (G : BicoloredDigraph (Fin n)) (a b : Fin n) :
-    G.chordColor a b = (by classical exact if G.arc1.Adj a b then .one else .two) := by
-  unfold chordColor; rfl
+    G.chordColor a b = (by classical exact if G.arc1.Adj a b then .one else .two) := by rfl
 
 theorem chordColor_eq_one_iff {n : ℕ} (G : BicoloredDigraph (Fin n)) (a b : Fin n) :
     G.chordColor a b = .one ↔ G.arc1.Adj a b := by
   classical
-  rw [chordColor_def]
+  rw [G.chordColor_def]
   constructor
   · intro h; split_ifs at h with h1; exact h1
   · intro h1; exact ite_eq_left_iff.mpr fun hn ↦ absurd h1 hn
@@ -237,15 +232,13 @@ lemma isChordedCycle_def {n : ℕ} (G : BicoloredDigraph (Fin n)) (a b : Fin n) 
     IsChordedCycle G a b =
       (4 ≤ n ∧ G.IsProperlyBicolored ∧ a ≠ b ∧
         ¬ (Digraph.directedCycle n).Adj a b ∧ ¬ (Digraph.directedCycle n).Adj b a ∧
-        G.toDigraph = Digraph.directedCycle n ⊔ Digraph.ofArcSet {(a, b)}) := by
-  unfold IsChordedCycle; rfl
+        G.toDigraph = Digraph.directedCycle n ⊔ Digraph.ofArcSet {(a, b)}) := by rfl
 
 theorem isChordedCycle_iff {n : ℕ} (G : BicoloredDigraph (Fin n)) (a b : Fin n) :
     IsChordedCycle G a b ↔
       4 ≤ n ∧ G.IsProperlyBicolored ∧ a ≠ b ∧
         ¬ (Digraph.directedCycle n).Adj a b ∧ ¬ (Digraph.directedCycle n).Adj b a ∧
-        G.toDigraph = Digraph.directedCycle n ⊔ Digraph.ofArcSet {(a, b)} := by
-  unfold IsChordedCycle; rfl
+        G.toDigraph = Digraph.directedCycle n ⊔ Digraph.ofArcSet {(a, b)} := by rfl
 
 namespace IsChordedCycle
 
@@ -397,13 +390,11 @@ def IsBaseMono3 {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (i : Fin n) 
 
 lemma isBaseMono3_def {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (i : Fin n)
     (c : ArcColor) :
-    G.IsBaseMono3 i c = (G.baseColor i = c ∧ G.baseColor (i + 1) = c) := by
-  unfold IsBaseMono3; rfl
+    G.IsBaseMono3 i c = (G.baseColor i = c ∧ G.baseColor (i + 1) = c) := by rfl
 
-@[simp] theorem isBaseMono3_iff {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (i : Fin n)
+theorem isBaseMono3_iff {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (i : Fin n)
     (c : ArcColor) :
-    G.IsBaseMono3 i c ↔ G.baseColor i = c ∧ G.baseColor (i + 1) = c := by
-  unfold IsBaseMono3; rfl
+    G.IsBaseMono3 i c ↔ G.baseColor i = c ∧ G.baseColor (i + 1) = c := by rfl
 
 /-- The 4-vertex base-cycle path `(i, i + 1, i + 2, i + 3)` is monochromatic of color `c`. -/
 def IsBaseMono4 {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (i : Fin n) (c : ArcColor) :
@@ -413,14 +404,12 @@ def IsBaseMono4 {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (i : Fin n) 
 lemma isBaseMono4_def {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (i : Fin n)
     (c : ArcColor) :
     G.IsBaseMono4 i c =
-      (G.baseColor i = c ∧ G.baseColor (i + 1) = c ∧ G.baseColor (i + 2) = c) := by
-  unfold IsBaseMono4; rfl
+      (G.baseColor i = c ∧ G.baseColor (i + 1) = c ∧ G.baseColor (i + 2) = c) := by rfl
 
-@[simp] theorem isBaseMono4_iff {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (i : Fin n)
+theorem isBaseMono4_iff {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (i : Fin n)
     (c : ArcColor) :
     G.IsBaseMono4 i c ↔
-      G.baseColor i = c ∧ G.baseColor (i + 1) = c ∧ G.baseColor (i + 2) = c := by
-  unfold IsBaseMono4; rfl
+      G.baseColor i = c ∧ G.baseColor (i + 1) = c ∧ G.baseColor (i + 2) = c := by rfl
 
 end BicoloredDigraph
 
@@ -542,7 +531,7 @@ theorem exists_isBaseMono4_iff_exists_isMonochromaticPath {n : ℕ} [NeZero n]
 
 /-! ### 4. Structural Lemmas 4, 5, and 6 -/
 
-/-- **Lemma 4 (`\label{1,2}`)**: if `(x, y, z)` is a length-2 directed path in the base cycle
+/-- **Lemma 4**: if `(x, y, z)` is a length-2 directed path in the base cycle
 where `(x, y)` has color `1` and `(y, z)` has color `2`, then `y` belongs to every bikernel `B` of
 `G`. -/
 theorem mem_bikernel_of_cycle_one_two {n : ℕ} {G : BicoloredDigraph (Fin n)} {a b : Fin n}
@@ -560,7 +549,7 @@ theorem mem_bikernel_of_cycle_one_two {n : ℕ} {G : BicoloredDigraph (Fin n)} {
   · exact hB.mem_of_isOneSink (hG.isOneSink_of_ne (fun h ↦ hG.chord_ne (h.symm.trans hyb)) hc2)
   · exact hB.mem_of_isTwoSource (hG.isTwoSource_of_ne hyb (by simpa using hc1))
 
-/-- Index form of **Lemma 4 (`\label{1,2}`)**: if `G.baseColor i = .one` and
+/-- Index form of **Lemma 4**: if `G.baseColor i = .one` and
 `G.baseColor (i + 1) = .two`, then `i + 1` belongs to every bikernel `B` of `G`. -/
 theorem mem_bikernel_of_baseColor_one_two {n : ℕ} [NeZero n] {G : BicoloredDigraph (Fin n)}
     {a b : Fin n} (hG : IsChordedCycle G a b) {B : Set (Fin n)} (hB : G.IsBikernel B)
@@ -569,7 +558,7 @@ theorem mem_bikernel_of_baseColor_one_two {n : ℕ} [NeZero n] {G : BicoloredDig
     (directedCycle_adj_add_one (i + 1)) ((G.baseColor_eq_one_iff i).mp h1)
     ((hG.baseColor_eq_two_iff (i + 1)).mp h2)
 
-/-- **Lemma 5 (`\label{4}`)**: if `G` admits a bikernel, then its base cycle contains no
+/-- **Lemma 5**: if `G` admits a bikernel, then its base cycle contains no
 monochromatic 4-vertex path (`i, i + 1, i + 2, i + 3`). -/
 theorem no_baseMono4_of_hasBikernel {n : ℕ} [NeZero n] {G : BicoloredDigraph (Fin n)}
     {a b : Fin n} (hG : IsChordedCycle G a b) (hB : G.HasBikernel) :
@@ -630,7 +619,7 @@ theorem no_baseMono4_of_hasBikernel {n : ℕ} [NeZero n] {G : BicoloredDigraph (
           (.tail (.single hadj01) hadj12)
       · exact hB.not_adj (h0B h0a) (h1B h1a) h01_ne .two hadj01
 
-/-- List-path formulation of **Lemma 5 (`\label{4}`)**: every monochromatic path in the base
+/-- List-path formulation of **Lemma 5**: every monochromatic path in the base
 cycle subdigraph has at most `3` vertices (length `≤ 3`). -/
 theorem baseCycleDigraph_path_length_le_three_of_hasBikernel {n : ℕ} {G : BicoloredDigraph (Fin n)}
     {a b : Fin n} (hG : IsChordedCycle G a b) (hB : G.HasBikernel)
@@ -643,7 +632,7 @@ theorem baseCycleDigraph_path_length_le_three_of_hasBikernel {n : ℕ} {G : Bico
   rw [BicoloredDigraph.isBaseMono4_iff] at hi
   exact no_baseMono4_of_hasBikernel hG hB ⟨i, hi.1.trans hi.2.1.symm, hi.2.1.trans hi.2.2.symm⟩
 
-/-- Sharp color-1 version of the second part of Lemma 6 (`\label{3uni}`): if `(i, i + 1, i + 2)`
+/-- Sharp color-1 version of the second part of Lemma 6: if `(i, i + 1, i + 2)`
 is a color-1 base-cycle path in a chorded cycle admitting a bikernel, then `i + 1 = b` and the
 chord has color `2`. -/
 theorem chord_of_isBikernel_baseMono3_one {n : ℕ} [NeZero n] {G : BicoloredDigraph (Fin n)}
@@ -675,7 +664,7 @@ theorem chord_of_isBikernel_baseMono3_one {n : ℕ} [NeZero n] {G : BicoloredDig
     exact absurd (hB.not_adj (hB.mem_of_isTwoSource hy2s) hzB h12_ne .one hadj12) id
   · rfl
 
-/-- Sharp color-2 version of the second part of Lemma 6 (`\label{3uni}`): if `(i, i + 1, i + 2)`
+/-- Sharp color-2 version of the second part of Lemma 6: if `(i, i + 1, i + 2)`
 is a color-2 base-cycle path in a chorded cycle admitting a bikernel, then `i + 1 = a` and the
 chord has color `1`. -/
 theorem chord_of_isBikernel_baseMono3_two {n : ℕ} [NeZero n] {G : BicoloredDigraph (Fin n)}
@@ -707,7 +696,7 @@ theorem chord_of_isBikernel_baseMono3_two {n : ℕ} [NeZero n] {G : BicoloredDig
   · have hy1s : G.IsOneSink (i + 1) := (hG.isOneSink_iff (i + 1)).mpr ⟨h1, fun _ ↦ hc⟩
     exact absurd (hB.not_adj hxB (hB.mem_of_isOneSink hy1s) h01_ne .two hadj01) id
 
-/-- **Lemma 6 (`\label{3uni}`)**: if `G` has a bikernel, then its base cycle contains at most one
+/-- **Lemma 6**: if `G` has a bikernel, then its base cycle contains at most one
 monochromatic 3-vertex path, and if `(i, i + 1, i + 2)` is one, then `i + 1` is an endpoint of
 the chord `(a, b)`. -/
 theorem unique_baseMono3_and_mem_chord_of_hasBikernel {n : ℕ} [NeZero n]
@@ -874,16 +863,14 @@ lemma chordedCycleCond1_def {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) 
       ((∀ i : Fin n, G.baseColor (i + 1) ≠ G.baseColor i) ∧ Even n ∧
         (G.baseColor (a - 1) = .two ∨ G.baseColor (b - 1) = .two) ∧
         (G.baseColor (a - 1) = .one → G.chordColor a b = .two) ∧
-        (G.baseColor (b - 1) = .one → G.chordColor a b = .one)) := by
-  unfold ChordedCycleCond1; rfl
+        (G.baseColor (b - 1) = .one → G.chordColor a b = .one)) := by rfl
 
 theorem chordedCycleCond1_iff {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (a b : Fin n) :
     ChordedCycleCond1 G a b ↔
       (∀ i : Fin n, G.baseColor (i + 1) ≠ G.baseColor i) ∧ Even n ∧
         (G.baseColor (a - 1) = .two ∨ G.baseColor (b - 1) = .two) ∧
         (G.baseColor (a - 1) = .one → G.chordColor a b = .two) ∧
-        (G.baseColor (b - 1) = .one → G.chordColor a b = .one) := by
-  unfold ChordedCycleCond1; rfl
+        (G.baseColor (b - 1) = .one → G.chordColor a b = .one) := by rfl
 
 /-- Explicit `Bool`-parity characterization of `ChordedCycleCond1`, accommodating either rotation
 (`0`-based even indices having color `1` vs `2`). -/
@@ -964,8 +951,7 @@ lemma chordedCycleCond2_def {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) 
         (∀ z : Fin n, G.baseColor (z - 1) = G.baseColor z → z = y) ∧
         G.baseColor (y - 1) = c ∧ G.baseColor y = c ∧
         (c = .one → b = y ∧ G.chordColor a b = .two) ∧
-        (c = .two → a = y ∧ G.chordColor a b = .one)) := by
-  unfold ChordedCycleCond2; rfl
+        (c = .two → a = y ∧ G.chordColor a b = .one)) := by rfl
 
 theorem chordedCycleCond2_iff {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)) (a b : Fin n) :
     ChordedCycleCond2 G a b ↔
@@ -973,8 +959,7 @@ theorem chordedCycleCond2_iff {n : ℕ} [NeZero n] (G : BicoloredDigraph (Fin n)
         (∀ z : Fin n, G.baseColor (z - 1) = G.baseColor z → z = y) ∧
         G.baseColor (y - 1) = c ∧ G.baseColor y = c ∧
         (c = .one → b = y ∧ G.chordColor a b = .two) ∧
-        (c = .two → a = y ∧ G.chordColor a b = .one) := by
-  unfold ChordedCycleCond2; rfl
+        (c = .two → a = y ∧ G.chordColor a b = .one) := by rfl
 
 /-- Condition 2 forces `n` to be odd (`main.tex` line 609). -/
 theorem odd_of_chordedCycleCond2 {n : ℕ} [NeZero n] {G : BicoloredDigraph (Fin n)} {a b : Fin n}
@@ -1271,21 +1256,21 @@ theorem hasBikernel_iff_chordedCycleCond {n : ℕ} [NeZero n] {G : BicoloredDigr
       · obtain ⟨hay, hch⟩ := hc2 rfl
         exact cond2_two_implies_hasBikernel hG huniq hyp hy hay hch
 
-/-! ### 6. Concrete Witnesses: Figure `\ref{casos1,2,3}`, Condition 2, and Separation -/
+/-! ### 6. Concrete Witnesses: Figure 6, Condition 2, and Separation -/
 
-/-- Panel 1 of Figure `\ref{casos1,2,3}` (`\label{casos1,2,3}`) on `Fin 6`: alternating base cycle
+/-- Panel 1 of Figure 6 on `Fin 6`: alternating base cycle
 with chord `(1, 4)` (even-to-odd in 1-based indexing) of color `2`. -/
 def fig6Panel1Digraph : BicoloredDigraph (Fin 6) :=
   BicoloredDigraph.ofColorFn (Digraph.directedCycle 6 ⊔ Digraph.ofArcSet {(1, 4)})
     fun u v ↦ if u = 1 ∧ v = 4 then .two else if u.val % 2 = 0 then .one else .two
 
-/-- Panel 2 of Figure `\ref{casos1,2,3}` on `Fin 6`: alternating base cycle with chord `(4, 1)`
+/-- Panel 2 of Figure 6 on `Fin 6`: alternating base cycle with chord `(4, 1)`
 (odd-to-even in 1-based indexing) of color `1`. -/
 def fig6Panel2Digraph : BicoloredDigraph (Fin 6) :=
   BicoloredDigraph.ofColorFn (Digraph.directedCycle 6 ⊔ Digraph.ofArcSet {(4, 1)})
     fun u v ↦ if u = 4 ∧ v = 1 then .one else if u.val % 2 = 0 then .one else .two
 
-/-- Panel 3 of Figure `\ref{casos1,2,3}` on `Fin 6`: alternating base cycle with chord `(0, 2)`
+/-- Panel 3 of Figure 6 on `Fin 6`: alternating base cycle with chord `(0, 2)`
 (odd-to-odd in 1-based indexing) of arbitrary color `c`. -/
 def fig6Panel3Digraph (c : ArcColor) : BicoloredDigraph (Fin 6) :=
   BicoloredDigraph.ofColorFn (Digraph.directedCycle 6 ⊔ Digraph.ofArcSet {(0, 2)})
@@ -1353,7 +1338,7 @@ private lemma chordColor_ofColorFn {n : ℕ} (a b : Fin n) (col : Fin n → Fin 
       rw [hc] at h1; cases h1
     · rfl
 
-/-- Verification of Panel 1 of Figure `\ref{casos1,2,3}` on `fig6Panel1Digraph`. -/
+/-- Verification of Panel 1 of Figure 6 on `fig6Panel1Digraph`. -/
 theorem fig6Panel1Digraph_witness :
     IsChordedCycle fig6Panel1Digraph 1 4 ∧
       ChordedCycleCond1 fig6Panel1Digraph 1 4 ∧ fig6Panel1Digraph.HasBikernel := by
@@ -1370,7 +1355,7 @@ theorem fig6Panel1Digraph_witness :
     fin_cases i <;> simp [hbase]
   exact ⟨hG, hcond, (hasBikernel_iff_chordedCycleCond hG).mpr (.inl hcond)⟩
 
-/-- Verification of Panel 2 of Figure `\ref{casos1,2,3}` on `fig6Panel2Digraph`. -/
+/-- Verification of Panel 2 of Figure 6 on `fig6Panel2Digraph`. -/
 theorem fig6Panel2Digraph_witness :
     IsChordedCycle fig6Panel2Digraph 4 1 ∧
       ChordedCycleCond1 fig6Panel2Digraph 4 1 ∧ fig6Panel2Digraph.HasBikernel := by
@@ -1387,7 +1372,7 @@ theorem fig6Panel2Digraph_witness :
     fin_cases i <;> simp [hbase]
   exact ⟨hG, hcond, (hasBikernel_iff_chordedCycleCond hG).mpr (.inl hcond)⟩
 
-/-- Verification of Panel 3 of Figure `\ref{casos1,2,3}` on `fig6Panel3Digraph c` for both
+/-- Verification of Panel 3 of Figure 6 on `fig6Panel3Digraph c` for both
 possible chord colors `c : ArcColor`. -/
 theorem fig6Panel3Digraph_witness (c : ArcColor) :
     IsChordedCycle (fig6Panel3Digraph c) 0 2 ∧

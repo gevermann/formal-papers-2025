@@ -10,7 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_00692.CompleteBridge
+public import PaperLib.Combinatorics.SimpleGraph.ToricPromotion.Basic
+public import PaperLib.Combinatorics.SpectralGraph.BridgeSpectrum
+public import Papers.arxiv_2512_00692.CompleteSumOrder
+import Papers.arxiv_2512_00692.CompleteBridge
+import Papers.arxiv_2512_00692.Basics
+import Papers.arxiv_2512_00692.CompleteSumLaps
+import Papers.arxiv_2512_00692.CompleteSumReturn
 
 /-!
 # Bridge Excursion Simulation, Forced Exit, and Masked Stone-Diagram Rotation
@@ -28,6 +34,9 @@ sums `bridgeJoin S H s₀ h₀` (`arXiv:2512.00692`) under standard Lean axioms:
 
 ## Main declarations
 
+- `Papers.arxiv_2512_00692.toricPromotion_congr_decidable`,
+  `Papers.arxiv_2512_00692.toricOrbitLength_congr_decidable`: `DecidableRel` congruence lemmas
+  for `SimpleGraph.toricPromotion` and `SimpleGraph.toricOrbitLength`.
 - `Papers.arxiv_2512_00692.HasBridgeExcursion`,
   `Papers.arxiv_2512_00692.hasBridgeExcursion_of_isTree`,
   `Papers.arxiv_2512_00692.hasBridgeExcursion_top`

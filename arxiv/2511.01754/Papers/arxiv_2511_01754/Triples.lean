@@ -301,7 +301,7 @@ theorem terminates_iff {lts : Cslib.LTS State Prog} {C : Prog} {s : State} :
     Terminates lts C s ↔ ∃ s', lts.Tr s C s' :=
   Iff.rfl
 
-/-- Corollary 5.5 (`\label{corollaryPwEqualPsU}`, pointwise, constructive) and
+/-- Corollary 5.5 (`main.tex:1501`, pointwise, constructive) and
 Remark 5.7(a):
 for any deterministic execution relation, the strongest precondition `P^s` is equivalent to
 the conjunction of termination `T` and the weakest precondition `P^w`. -/
@@ -323,7 +323,7 @@ theorem strongestPre_iff_terminates_and_weakestPre {lts : Cslib.LTS State Prog} 
   · rintro ⟨⟨s', htr⟩, hpw'⟩
     exact ⟨s', htr, hpw' s' htr⟩
 
-/-- Corollary 5.5 (`\label{corollaryPwEqualPsU}`, set equality form):
+/-- Corollary 5.5 (`main.tex:1501`, set equality form):
 the strongest precondition `P^s` equals the intersection of the weakest precondition `P^w`
 with the set of states in which `C` terminates. -/
 theorem strongestPre_eq_inter_terminates_weakestPre {lts : Cslib.LTS State Prog} {C : Prog}
@@ -337,7 +337,7 @@ theorem strongestPre_eq_inter_terminates_weakestPre {lts : Cslib.LTS State Prog}
   rw [strongestPre_iff_terminates_and_weakestPre hdet hw hs s, and_comm]
   rfl
 
-/-- Corollary 5.6 (`\label{corollaryPwEqualPsIfTerminating}`, pointwise, constructive) and
+/-- Corollary 5.6 (`main.tex:1599`, pointwise, constructive) and
 Remark 5.7(a):
 for deterministic programs terminating on all inputs, weakest preconditions for Hoare logic
 and strongest preconditions for access Hoare logic coincide. -/
@@ -351,7 +351,7 @@ theorem weakestPre_iff_strongestPre_of_terminating {lts : Cslib.LTS State Prog} 
   rw [strongestPre_iff_terminates_and_weakestPre hdet hw hs s]
   exact ⟨fun hpw ↦ ⟨hterm s, hpw⟩, fun h ↦ h.2⟩
 
-/-- Corollary 5.6 (`\label{corollaryPwEqualPsIfTerminating}`, predicate equality form):
+/-- Corollary 5.6 (`main.tex:1599`, predicate equality form):
 for deterministic programs terminating on all inputs, `P^w = P^s`. -/
 theorem weakestPre_eq_strongestPre_of_terminating {lts : Cslib.LTS State Prog} {C : Prog}
     {Q Pw Ps : State → Prop}

@@ -97,6 +97,14 @@ theorem xmss16_scheduled_lifetime_gt_ten_years :
     10 * 8760 < TimeSchedule.fig4Example.remainingCapacity * 4 := by
   decide
 
+/-- In POSIX seconds, the Figure 4 XMSS-16 schedule's `65534` remaining slots of `14400`
+seconds (`240` minutes) each provide `943689600` seconds, strictly exceeding `10` 365-day years
+(`315360000` s; `main.tex:461-466, 522`). -/
+theorem xmss16_fig4_scheduled_lifetime_seconds_gt_ten_years :
+    10 * 365 * 86400 <
+      TimeSchedule.fig4Example.remainingCapacity * TimeSchedule.fig4Example.validityTime := by
+  decide
+
 /-! ### Section 3.1: Certificate Creation-Interval Overlap and Seamless Handover -/
 
 /-- Validity predicate for the `k`-th leaf certificate when certificates are generated every
@@ -162,6 +170,12 @@ theorem default_overlap_duration_eq_two :
     defaultValidityMinutes - defaultCreationIntervalMinutes = 2 := by
   decide
 
+/-- In seconds, the default overlap window equals `120` seconds (`2` minutes;
+`main.tex:456-459`). -/
+theorem default_overlap_duration_seconds_eq :
+    defaultValiditySeconds - defaultCreationIntervalSeconds = defaultOverlapMarginSeconds := by
+  decide
+
 /-- When `createInterval < validDuration ≤ 2 * createInterval`, any two simultaneously valid
 certificates have indices differing by at most `1`, so at most two certificates are valid at
 any instant (`main.tex:456-459`). -/
@@ -183,6 +197,72 @@ theorem overlapCertValid_at_most_two {t₀ createInterval validDuration k₁ k�
     have hmul : (k₁ + 2) * createInterval ≤ k₂ * createInterval :=
       Nat.mul_le_mul_right createInterval hge
     nlinarith
+
+/-- Unification of `TimeSchedule.InSlotWithOverlap` with `overlapCertValid`: an index `i` is
+valid at `t` under `s` with pre-expiry overlap margin `overlapMargin` if and only if
+`s.startIndex ≤ i < s.maxIndex` and `(i - s.startIndex)` satisfies `overlapCertValid` with
+creation interval `s.creationInterval overlapMargin` and validity `s.validityTime`
+(`main.tex:453-459`). -/
+theorem TimeSchedule.inSlotWithOverlap_iff_overlapCertValid (s : TimeSchedule)
+    (overlapMargin i t : ℕ) :
+    s.InSlotWithOverlap overlapMargin i t ↔
+      s.startIndex ≤ i ∧ i < s.maxIndex ∧
+        overlapCertValid s.creationDate (s.creationInterval overlapMargin) s.validityTime
+          (i - s.startIndex) t :=
+  by rfl
+
+/-- Seamless coverage on a `TimeSchedule` with overlap margin `overlapMargin < s.validityTime`:
+every timestamp `t` in `[s.creationDate, s.creationDate + s.remainingCapacity *
+s.creationInterval overlapMargin)` is covered by at least one valid in-bounds XMSS index
+(`main.tex:453-458`). -/
+theorem TimeSchedule.inSlotWithOverlap_seamless_coverage (s : TimeSchedule) {overlapMargin t : ℕ}
+    (hmargin : overlapMargin < s.validityTime) (ht_lo : s.creationDate ≤ t)
+    (ht_hi : t < s.creationDate + s.remainingCapacity * s.creationInterval overlapMargin) :
+    ∃ i, s.InSlotWithOverlap overlapMargin i t := by
+  have hc : 0 < s.creationInterval overlapMargin := by
+    rw [TimeSchedule.creationInterval_eq]
+    omega
+  have hle : s.creationInterval overlapMargin ≤ s.validityTime := Nat.sub_le _ _
+  obtain ⟨k, hk⟩ := overlapCertValid_seamless_coverage hc hle ht_lo
+  have hk_lt : k < s.remainingCapacity := by
+    have hmul : k * s.creationInterval overlapMargin <
+        s.remainingCapacity * s.creationInterval overlapMargin := by
+      have := hk.1
+      omega
+    exact (Nat.mul_lt_mul_right hc).mp hmul
+  refine ⟨s.startIndex + k, Nat.le_add_right _ _, ?_, ?_⟩
+  · rw [TimeSchedule.remainingCapacity_eq] at hk_lt
+    omega
+  · rw [TimeSchedule.overlapSlotEnd_eq, TimeSchedule.overlapSlotStart_eq, Nat.add_sub_cancel_left]
+    exact hk
+
+/-- Under a `TimeSchedule` with pre-expiry overlap margin `2 * overlapMargin ≤ s.validityTime`
+(in particular, the paper's `2`-minute overlap on a `240`-minute validity period), at most two
+consecutive XMSS leaf certificates are simultaneously valid at any timestamp `t`
+(`main.tex:456-459`). -/
+theorem TimeSchedule.inSlotWithOverlap_at_most_two (s : TimeSchedule) {overlapMargin i₁ i₂ t : ℕ}
+    (hmargin : 2 * overlapMargin ≤ s.validityTime)
+    (h₁ : s.InSlotWithOverlap overlapMargin i₁ t)
+    (h₂ : s.InSlotWithOverlap overlapMargin i₂ t) :
+    i₁ ≤ i₂ + 1 ∧ i₂ ≤ i₁ + 1 := by
+  have hbound : s.validityTime ≤ 2 * s.creationInterval overlapMargin := by
+    rw [TimeSchedule.creationInterval_eq]
+    omega
+  have ⟨hk₁, hk₂⟩ := overlapCertValid_at_most_two hbound h₁.2.2 h₂.2.2
+  have hs₁ := h₁.1
+  have hs₂ := h₂.1
+  omega
+
+/-- Even with a nonzero pre-expiry overlap margin, a schedule update signed with `signIdx`
+permanently invalidates every prior certificate (`c.xmssIndex < signIdx`) at every timestamp
+`t'` (`main.tex:574-582`). -/
+theorem TimeSchedule.update_invalidates_prior_cert_withOverlap (s : TimeSchedule)
+    {overlapMargin signIdx t Δ' : ℕ} {c : LeafCert} (hprior : c.xmssIndex < signIdx) (t' : ℕ) :
+    ¬ (s.update signIdx t Δ').InSlotWithOverlap overlapMargin c.xmssIndex t' := by
+  intro hin
+  have hstart : (s.update signIdx t Δ').startIndex ≤ c.xmssIndex := hin.1
+  rw [s.update_startIndex] at hstart
+  omega
 
 /-! ### Section 3.1 & 3.3.2: CRQC Exposure Window Analysis -/
 
@@ -316,7 +396,8 @@ theorem update_invalidates_prior_index (s : TimeSchedule) {signIdx t Δ' j t' : 
     (hj : j ≤ signIdx) :
     ¬ (s.update signIdx t Δ').InSlot j t' := by
   intro hin
-  have hstart : signIdx + 1 ≤ j := hin.1
+  have hstart : (s.update signIdx t Δ').startIndex ≤ j := hin.1
+  rw [s.update_startIndex] at hstart
   omega
 
 /-- **Premature Certificate Invalidation Theorem** (`main.tex:574-582`): any leaf certificate
@@ -340,6 +421,7 @@ theorem schedule_update_saves_keys_iff (s : TimeSchedule) {i k : ℕ}
     (hbound : i + k ≤ s.maxIndex) :
     (s.maxIndex - (i + k) < s.maxIndex - (i + 1) ↔ 1 < k) ∧
     (1 ≤ k → (s.maxIndex - (i + 1)) - (s.maxIndex - (i + k)) = k - 1) := by
+  have _ := s.maxIndex
   constructor
   · omega
   · intro hk

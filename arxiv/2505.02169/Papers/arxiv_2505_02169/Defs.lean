@@ -45,6 +45,7 @@ open scoped ENNReal Topology
 
 /-- Solution predicate for the Zakharov-Shabat system: `n₁' + i ρ n₁ = q n₂` and
 `n₂' - i ρ n₂ = -q n₁` everywhere on `ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsZSSolution (q : ℝ → ℝ) (ρ : ℂ) (n : ℝ → ℂ × ℂ) : Prop :=
   ∀ x : ℝ,
     HasDerivAt (fun t ↦ (n t).1) (-Complex.I * ρ * (n x).1 + (q x : ℂ) * (n x).2) x ∧
@@ -167,6 +168,7 @@ theorem IsZSSolution.eq_of_apply_eq {q : ℝ → ℝ} {ρ : ℂ} {n m : ℝ → 
   sub_eq_zero.mp ((hn.sub hm).eq_zero_of_apply_eq_zero hq (x₀ := x₀) (sub_eq_zero.mpr hx₀) x)
 
 /-- Two-component Wronskian `W[θ; ω] = θ₁ ω₂ - θ₂ ω₁`. -/
+@[nolint defsWithUnderscore]
 def zsWronskian (θ ω : ℂ × ℂ) : ℂ := θ.1 * ω.2 - θ.2 * ω.1
 theorem zsWronskian_def : zsWronskian = fun θ ω ↦ θ.1 * ω.2 - θ.2 * ω.1 := by rfl
 @[simp] theorem zsWronskian_apply (θ ω : ℂ × ℂ) : zsWronskian θ ω = θ.1 * ω.2 - θ.2 * ω.1 := by rfl
@@ -234,6 +236,7 @@ theorem eq_wronskian_comb_of_isZSSolution {q : ℝ → ℝ} {ρ : ℂ} {θ ω η
   rw [eq_wronskian_div_comb_of_isZSSolution hθ hω hη (hW ▸ one_ne_zero) x, hW, div_one, div_one]
 
 /-- Spectral-reflection involution `ñ(ρ, x) = (n₂(-ρ, x), -n₁(-ρ, x))`. -/
+@[nolint defsWithUnderscore]
 def zsTilde (n : ℂ → ℝ → ℂ × ℂ) (ρ : ℂ) (x : ℝ) : ℂ × ℂ := ((n (-ρ) x).2, -(n (-ρ) x).1)
 theorem zsTilde_def : zsTilde = fun n ρ x ↦ ((n (-ρ) x).2, -(n (-ρ) x).1) := by rfl
 @[simp] theorem zsTilde_apply (n : ℂ → ℝ → ℂ × ℂ) (ρ : ℂ) (x : ℝ) :
@@ -257,6 +260,7 @@ theorem isZSSolution_zsTilde_iff {q : ℝ → ℝ} {n : ℂ → ℝ → ℂ × �
 /-! ### 2. Piecewise-`C¹` decaying potentials -/
 
 /-- Real-valued function on `ℝ` that is piecewise `C¹` on every compact interval. -/
+@[nolint defsWithUnderscore]
 def IsPiecewiseC1Real (q : ℝ → ℝ) : Prop := ∀ a b : ℝ, TauCeti.IsPiecewiseC1On q a b
 theorem isPiecewiseC1Real_def :
     IsPiecewiseC1Real = fun q ↦ ∀ a b : ℝ, TauCeti.IsPiecewiseC1On q a b := by rfl

@@ -93,34 +93,33 @@ and `3`-simplices.
 ## Source correspondence
 
 - `5HomologyGroups.tex`
-  (`\label{s:Oriented Simplex}`, lines 138–429):
-  - `\label{d:Permutation of the Vertices of a Simplex}` and `Observation` (lines 141–182):
+  (Section 2, *Oriented Simplex*, lines 138–429):
+  - Definition 2.1 (*Permutation of the Vertices of a Simplex*) and Observation (lines 141–182):
     `SimplexOrdering`, `SimplexOrdering.permute`, `twoZeroOnePerm`.
-  - `Example` (lines 184–193), `\label{d:Even and Odd Permutations of the Vertex Set}` (lines
-    195–211), `\label{eg:Even and Odd Permutations on a 2-Simplex}` (lines 213–242), and
-    `\label{eg:Equivalence of Ordering of Vertices}` (lines 285–289): `cyclicPerm2`,
+  - Example 2.1 (lines 184–193), Definition 2.2 (*Even and Odd Permutations of the Vertex Set*,
+    lines 195–211), Example 2.2 (lines 213–242), and Example 2.4 (lines 285–289): `cyclicPerm2`,
     `swap01Perm2`, `cyclicPerm2_eq_mul_swaps`, `sign_cyclicPerm2`, `sign_swap01Perm2`,
     `refl_equiv_cyclicPerm2`, `not_refl_equiv_swap01Perm2`.
-  - `Algorithm` (lines 244–264) and `Example` (lines 266–278): `even_perm_iff_even_inversions`,
+  - Algorithm 1 (lines 244–264) and Example 2.3 (lines 266–278): `even_perm_iff_even_inversions`,
     `odd_perm_iff_odd_inversions`, `twoZeroOnePerm`, `card_inversions_twoZeroOnePerm`,
     `sign_twoZeroOnePerm`.
-  - `\label{d:Equivalence of Ordering of Vertex}` (lines 280–283),
-    `\label{t:Ordering as an Equivalence Relation}` (lines 291–298), and
-    `\label{d:Orientation of Simplex}` (lines 300–304): `ordering_isEquivalence`,
+  - Definition 2.3 (*Equivalence of Ordering of Vertex*, lines 280–283), Theorem 2.4
+    (*Ordering as an Equivalence Relation*, lines 291–298), and Definition 2.5
+    (*Orientation of Simplex*, lines 300–304): `ordering_isEquivalence`,
     `ordering_equivalence_and_two_orientations`, `ordering_zero_simplex_unique_orientation`,
     `ordering_zero_simplex_not_two_orientations`.
-  - `\label{eg:Orientation of a 2-Simplex}` (lines 305–326): `evenPermClassFin3`,
+  - Example 2.5 (*Orientation of a 2-Simplex*, lines 305–326): `evenPermClassFin3`,
     `oddPermClassFin3`, `mem_alternatingGroup_fin_three_iff`,
     `twoSimplex_natCard_simplexOrientation`, `swap12_not_even`.
-  - `\label{d:Oriented Simplex}` (lines 328–334) and `\label{eg:Oriented 1-Simplex}`
-    (lines 336–369): `orientedEdge01`, `orientedEdge10`, `orientedEdge10_eq_opposite`,
+  - Definition 2.6 (*Oriented Simplex*, lines 328–334) and Example 2.6 (*Oriented 1-Simplex*,
+    lines 336–369): `orientedEdge01`, `orientedEdge10`, `orientedEdge10_eq_opposite`,
     `orientedEdge01_isOpposite_orientedEdge10`,
     `natCard_oneSimplexComplex_orientedSimplex_one`.
-  - `\label{eg:Oriented 2-Simplex}` (lines 371–425): `orientedTriangle012`,
+  - Example 2.7 (*Oriented 2-Simplex*, lines 371–425): `orientedTriangle012`,
     `orientedTriangle120_eq`, `orientedTriangle201_eq`, `orientedTriangle021_eq_opposite`,
     `orientedTriangle210_eq_opposite`, `orientedTriangle102_eq_opposite`,
     `natCard_filledTriangleComplex_orientedSimplex_two`.
-  - `\label{eg:Oriented 3-simplex}` (lines 427–429): `orientedTet0123`, `orientedTet1203_eq`,
+  - Example 2.8 (*Oriented 3-simplex*, lines 427–429): `orientedTet0123`, `orientedTet1203_eq`,
     `orientedTet1023_eq_opposite`, `natCard_tetrahedronComplex_orientedSimplex_three`.
 
 ## Formalization Notes
@@ -129,16 +128,15 @@ and `3`-simplices.
   instead of $(\mathbf{a}_0, \mathbf{a}_1, \mathbf{a}_2)$ in the list of even permutations before
   stating $E$ accurately on line 323; `swap12_not_even` verifies that `Equiv.swap 1 2` has sign
   `-1`.
-- `\label{t:Ordering as an Equivalence Relation}` and `\label{d:Orientation of Simplex}` state
-  that the even-permutation equivalence classes define two orientations of a $p$-simplex without
-  explicitly excluding $p = 0$; a $0$-simplex admits only one ordering and therefore has `1`
-  orientation (`ordering_zero_simplex_unique_orientation`,
+- Theorem 2.4 and Definition 2.5 state that the even-permutation equivalence classes define two
+  orientations of a $p$-simplex without explicitly excluding $p = 0$; a $0$-simplex admits only
+  one ordering and therefore has `1` orientation (`ordering_zero_simplex_unique_orientation`,
   `ordering_zero_simplex_not_two_orientations`).
-- `\label{eg:Oriented 3-simplex}` (line 428) is left as a placeholder in the source manuscript;
+- Example 2.8 (line 428) is left as a placeholder in the source manuscript;
   `orientedTet0123` and its accompanying orientation theorems record the `3`-simplex case.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_03326
 
@@ -199,10 +197,11 @@ theorem odd_perm_iff_odd_inversions {n : ℕ} (f : Equiv.Perm (Fin n)) :
   (Equiv.Perm.odd_card_inversions_iff_sign_eq_neg_one f).symm
 
 /-- The permutation `[2, 0, 1]` on `Fin 3`, sending `0 ↦ 2`, `1 ↦ 0`, `2 ↦ 1`. -/
+@[nolint defsWithUnderscore]
 def twoZeroOnePerm : Equiv.Perm (Fin 3) := (finRotate 3) ^ 2
 
 /-- Definitional equation for `twoZeroOnePerm`. -/
-theorem twoZeroOnePerm_def : twoZeroOnePerm = (finRotate 3) ^ 2 := rfl
+theorem twoZeroOnePerm_def : twoZeroOnePerm = (finRotate 3) ^ 2 := by rfl
 
 /-- `twoZeroOnePerm` sends `0` to `2`. -/
 @[simp]
@@ -252,20 +251,22 @@ end Inversions
 section TwoSimplexPermutations
 
 /-- The identity permutation `(0, 1, 2)` on `Fin 3`. -/
+@[nolint defsWithUnderscore]
 def idPerm2 : Equiv.Perm (Fin 3) := 1
 
 /-- Definitional equation for `idPerm2`. -/
-theorem idPerm2_def : idPerm2 = (1 : Equiv.Perm (Fin 3)) := rfl
+theorem idPerm2_def : idPerm2 = (1 : Equiv.Perm (Fin 3)) := by rfl
 
 /-- Applying `idPerm2` fixes every element of `Fin 3`. -/
 @[simp]
-theorem idPerm2_apply (i : Fin 3) : idPerm2 i = i := rfl
+theorem idPerm2_apply (i : Fin 3) : idPerm2 i = i := by rfl
 
 /-- The `3`-cycle permutation `finRotate 3` on `Fin 3`, sending `0 ↦ 1`, `1 ↦ 2`, `2 ↦ 0`. -/
+@[nolint defsWithUnderscore]
 def cyclicPerm2 : Equiv.Perm (Fin 3) := finRotate 3
 
 /-- Definitional equation for `cyclicPerm2`. -/
-theorem cyclicPerm2_def : cyclicPerm2 = finRotate 3 := rfl
+theorem cyclicPerm2_def : cyclicPerm2 = finRotate 3 := by rfl
 
 /-- `cyclicPerm2` sends `0` to `1`. -/
 @[simp]
@@ -280,10 +281,11 @@ theorem cyclicPerm2_one : cyclicPerm2 1 = 2 := by decide
 theorem cyclicPerm2_two : cyclicPerm2 2 = 0 := by decide
 
 /-- The transposition `(0 1)` on `Fin 3`, giving `(1, 0, 2)`. -/
+@[nolint defsWithUnderscore]
 def swap01Perm2 : Equiv.Perm (Fin 3) := Equiv.swap 0 1
 
 /-- Definitional equation for `swap01Perm2`. -/
-theorem swap01Perm2_def : swap01Perm2 = Equiv.swap (0 : Fin 3) 1 := rfl
+theorem swap01Perm2_def : swap01Perm2 = Equiv.swap (0 : Fin 3) 1 := by rfl
 
 /-- `swap01Perm2` sends `0` to `1`. -/
 @[simp]
@@ -298,10 +300,11 @@ theorem swap01Perm2_one : swap01Perm2 1 = 0 := by decide
 theorem swap01Perm2_two : swap01Perm2 2 = 2 := by decide
 
 /-- The transposition `(1 2)` on `Fin 3`, giving `(0, 2, 1)`. -/
+@[nolint defsWithUnderscore]
 def swap12Perm2 : Equiv.Perm (Fin 3) := Equiv.swap 1 2
 
 /-- Definitional equation for `swap12Perm2`. -/
-theorem swap12Perm2_def : swap12Perm2 = Equiv.swap (1 : Fin 3) 2 := rfl
+theorem swap12Perm2_def : swap12Perm2 = Equiv.swap (1 : Fin 3) 2 := by rfl
 
 /-- `swap12Perm2` fixes `0`. -/
 @[simp]
@@ -316,10 +319,11 @@ theorem swap12Perm2_one : swap12Perm2 1 = 2 := by decide
 theorem swap12Perm2_two : swap12Perm2 2 = 1 := by decide
 
 /-- The transposition `(0 2)` on `Fin 3`, giving `(2, 1, 0)`. -/
+@[nolint defsWithUnderscore]
 def swap02Perm2 : Equiv.Perm (Fin 3) := Equiv.swap 0 2
 
 /-- Definitional equation for `swap02Perm2`. -/
-theorem swap02Perm2_def : swap02Perm2 = Equiv.swap (0 : Fin 3) 2 := rfl
+theorem swap02Perm2_def : swap02Perm2 = Equiv.swap (0 : Fin 3) 2 := by rfl
 
 /-- `swap02Perm2` sends `0` to `2`. -/
 @[simp]
@@ -386,16 +390,18 @@ theorem not_refl_equiv_swap01Perm2 :
   exact swap01Perm2_notMem_alternatingGroup
 
 /-- The three even permutations of `Fin 3`: `1`, `finRotate 3`, and `(finRotate 3) ^ 2`. -/
+@[nolint defsWithUnderscore]
 def evenPermClassFin3 : Finset (Equiv.Perm (Fin 3)) :=
   {1, finRotate 3, (finRotate 3) ^ 2}
 
 /-- Definitional equation for `evenPermClassFin3`. -/
 theorem evenPermClassFin3_def :
     evenPermClassFin3 = ({1, finRotate 3, (finRotate 3) ^ 2} : Finset (Equiv.Perm (Fin 3))) :=
-  rfl
+  by rfl
 
 /-- The three odd permutations of `Fin 3`: `Equiv.swap 1 2`, `Equiv.swap 0 2`, and
 `Equiv.swap 0 1`. -/
+@[nolint defsWithUnderscore]
 def oddPermClassFin3 : Finset (Equiv.Perm (Fin 3)) :=
   {Equiv.swap 1 2, Equiv.swap 0 2, Equiv.swap 0 1}
 
@@ -403,7 +409,7 @@ def oddPermClassFin3 : Finset (Equiv.Perm (Fin 3)) :=
 theorem oddPermClassFin3_def :
     oddPermClassFin3 =
       ({Equiv.swap 1 2, Equiv.swap 0 2, Equiv.swap 0 1} : Finset (Equiv.Perm (Fin 3))) :=
-  rfl
+  by rfl
 
 private lemma perm_fin_three_ext {f g : Equiv.Perm (Fin 3)}
     (h0 : f 0 = g 0) (h1 : f 1 = g 1) (h2 : f 2 = g 2) : f = g :=
@@ -651,6 +657,7 @@ private lemma ofTuple_eq_opposite_of_perm {ι : Type*} [DecidableEq ι]
 /-! #### 4.1 Oriented `1`-simplex on `oneSimplexComplex` -/
 
 /-- The positively oriented `1`-simplex `[0, 1]` on `oneSimplexComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedEdge01 : oneSimplexComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple oneSimplexComplex ![0, 1] (by decide)
     (by rw [mem_oneSimplexComplex_iff]; decide)
@@ -659,7 +666,7 @@ noncomputable def orientedEdge01 : oneSimplexComplex.OrientedSimplex 1 :=
 theorem orientedEdge01_def :
     orientedEdge01 =
       OrientedSimplex.ofTuple oneSimplexComplex ![0, 1] (by decide)
-        (by rw [mem_oneSimplexComplex_iff]; decide) := rfl
+        (by rw [mem_oneSimplexComplex_iff]; decide) := by rfl
 
 /-- The underlying vertex set of `orientedEdge01` is `{0, 1}`. -/
 @[simp]
@@ -668,6 +675,7 @@ theorem orientedEdge01_face : orientedEdge01.face.1.1 = {0, 1} := by
   decide
 
 /-- The oppositely oriented `1`-simplex `[1, 0]` on `oneSimplexComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedEdge10 : oneSimplexComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple oneSimplexComplex ![1, 0] (by decide)
     (by rw [mem_oneSimplexComplex_iff]; decide)
@@ -676,7 +684,7 @@ noncomputable def orientedEdge10 : oneSimplexComplex.OrientedSimplex 1 :=
 theorem orientedEdge10_def :
     orientedEdge10 =
       OrientedSimplex.ofTuple oneSimplexComplex ![1, 0] (by decide)
-        (by rw [mem_oneSimplexComplex_iff]; decide) := rfl
+        (by rw [mem_oneSimplexComplex_iff]; decide) := by rfl
 
 /-- The underlying vertex set of `orientedEdge10` is `{0, 1}`. -/
 @[simp]
@@ -713,6 +721,7 @@ theorem natCard_oneSimplexComplex_orientedSimplex_one :
 /-! #### 4.2 Oriented `2`-simplex on `filledTriangleComplex` -/
 
 /-- The oriented `2`-simplex `[0, 1, 2]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedTriangle012 : filledTriangleComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple filledTriangleComplex ![0, 1, 2] (by decide)
     (by rw [mem_filledTriangleComplex_iff]; decide)
@@ -721,7 +730,7 @@ noncomputable def orientedTriangle012 : filledTriangleComplex.OrientedSimplex 2 
 theorem orientedTriangle012_def :
     orientedTriangle012 =
       OrientedSimplex.ofTuple filledTriangleComplex ![0, 1, 2] (by decide)
-        (by rw [mem_filledTriangleComplex_iff]; decide) := rfl
+        (by rw [mem_filledTriangleComplex_iff]; decide) := by rfl
 
 /-- The underlying vertex set of `orientedTriangle012` is `{0, 1, 2}`. -/
 @[simp]
@@ -730,6 +739,7 @@ theorem orientedTriangle012_face : orientedTriangle012.face.1.1 = {0, 1, 2} := b
   decide
 
 /-- The oriented `2`-simplex `[1, 2, 0]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedTriangle120 : filledTriangleComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple filledTriangleComplex ![1, 2, 0] (by decide)
     (by rw [mem_filledTriangleComplex_iff]; decide)
@@ -738,9 +748,10 @@ noncomputable def orientedTriangle120 : filledTriangleComplex.OrientedSimplex 2 
 theorem orientedTriangle120_def :
     orientedTriangle120 =
       OrientedSimplex.ofTuple filledTriangleComplex ![1, 2, 0] (by decide)
-        (by rw [mem_filledTriangleComplex_iff]; decide) := rfl
+        (by rw [mem_filledTriangleComplex_iff]; decide) := by rfl
 
 /-- The oriented `2`-simplex `[2, 0, 1]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedTriangle201 : filledTriangleComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple filledTriangleComplex ![2, 0, 1] (by decide)
     (by rw [mem_filledTriangleComplex_iff]; decide)
@@ -749,9 +760,10 @@ noncomputable def orientedTriangle201 : filledTriangleComplex.OrientedSimplex 2 
 theorem orientedTriangle201_def :
     orientedTriangle201 =
       OrientedSimplex.ofTuple filledTriangleComplex ![2, 0, 1] (by decide)
-        (by rw [mem_filledTriangleComplex_iff]; decide) := rfl
+        (by rw [mem_filledTriangleComplex_iff]; decide) := by rfl
 
 /-- The oriented `2`-simplex `[0, 2, 1]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedTriangle021 : filledTriangleComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple filledTriangleComplex ![0, 2, 1] (by decide)
     (by rw [mem_filledTriangleComplex_iff]; decide)
@@ -760,9 +772,10 @@ noncomputable def orientedTriangle021 : filledTriangleComplex.OrientedSimplex 2 
 theorem orientedTriangle021_def :
     orientedTriangle021 =
       OrientedSimplex.ofTuple filledTriangleComplex ![0, 2, 1] (by decide)
-        (by rw [mem_filledTriangleComplex_iff]; decide) := rfl
+        (by rw [mem_filledTriangleComplex_iff]; decide) := by rfl
 
 /-- The oriented `2`-simplex `[2, 1, 0]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedTriangle210 : filledTriangleComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple filledTriangleComplex ![2, 1, 0] (by decide)
     (by rw [mem_filledTriangleComplex_iff]; decide)
@@ -771,9 +784,10 @@ noncomputable def orientedTriangle210 : filledTriangleComplex.OrientedSimplex 2 
 theorem orientedTriangle210_def :
     orientedTriangle210 =
       OrientedSimplex.ofTuple filledTriangleComplex ![2, 1, 0] (by decide)
-        (by rw [mem_filledTriangleComplex_iff]; decide) := rfl
+        (by rw [mem_filledTriangleComplex_iff]; decide) := by rfl
 
 /-- The oriented `2`-simplex `[1, 0, 2]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedTriangle102 : filledTriangleComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple filledTriangleComplex ![1, 0, 2] (by decide)
     (by rw [mem_filledTriangleComplex_iff]; decide)
@@ -782,7 +796,7 @@ noncomputable def orientedTriangle102 : filledTriangleComplex.OrientedSimplex 2 
 theorem orientedTriangle102_def :
     orientedTriangle102 =
       OrientedSimplex.ofTuple filledTriangleComplex ![1, 0, 2] (by decide)
-        (by rw [mem_filledTriangleComplex_iff]; decide) := rfl
+        (by rw [mem_filledTriangleComplex_iff]; decide) := by rfl
 
 /-- `[1, 2, 0]` defines the same oriented `2`-simplex as `[0, 1, 2]`. -/
 theorem orientedTriangle120_eq : orientedTriangle120 = orientedTriangle012 := by
@@ -873,6 +887,7 @@ theorem natCard_filledTriangleComplex_orientedSimplex_two :
 /-! #### 4.3 Oriented `3`-simplex on `tetrahedronComplex` -/
 
 /-- The oriented `3`-simplex `[0, 1, 2, 3]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedTet0123 : tetrahedronComplex.OrientedSimplex 3 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 2, 3] (by decide)
     (by rw [mem_tetrahedronComplex_iff]; decide)
@@ -881,7 +896,7 @@ noncomputable def orientedTet0123 : tetrahedronComplex.OrientedSimplex 3 :=
 theorem orientedTet0123_def :
     orientedTet0123 =
       OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 2, 3] (by decide)
-        (by rw [mem_tetrahedronComplex_iff]; decide) := rfl
+        (by rw [mem_tetrahedronComplex_iff]; decide) := by rfl
 
 /-- The underlying vertex set of `orientedTet0123` is `{0, 1, 2, 3}`. -/
 @[simp]
@@ -891,6 +906,7 @@ theorem orientedTet0123_face : orientedTet0123.face.1.1 = {0, 1, 2, 3} := by
 
 /-- The oriented `3`-simplex `[1, 2, 0, 3]` on `tetrahedronComplex`, obtained by applying the
 even `3`-cycle `0 ↦ 1 ↦ 2 ↦ 0` while fixing `3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedTet1203 : tetrahedronComplex.OrientedSimplex 3 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![1, 2, 0, 3] (by decide)
     (by rw [mem_tetrahedronComplex_iff]; decide)
@@ -899,10 +915,11 @@ noncomputable def orientedTet1203 : tetrahedronComplex.OrientedSimplex 3 :=
 theorem orientedTet1203_def :
     orientedTet1203 =
       OrientedSimplex.ofTuple tetrahedronComplex ![1, 2, 0, 3] (by decide)
-        (by rw [mem_tetrahedronComplex_iff]; decide) := rfl
+        (by rw [mem_tetrahedronComplex_iff]; decide) := by rfl
 
 /-- The oriented `3`-simplex `[1, 0, 2, 3]` on `tetrahedronComplex`, obtained by swapping `0` and
 `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedTet1023 : tetrahedronComplex.OrientedSimplex 3 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![1, 0, 2, 3] (by decide)
     (by rw [mem_tetrahedronComplex_iff]; decide)
@@ -911,7 +928,7 @@ noncomputable def orientedTet1023 : tetrahedronComplex.OrientedSimplex 3 :=
 theorem orientedTet1023_def :
     orientedTet1023 =
       OrientedSimplex.ofTuple tetrahedronComplex ![1, 0, 2, 3] (by decide)
-        (by rw [mem_tetrahedronComplex_iff]; decide) := rfl
+        (by rw [mem_tetrahedronComplex_iff]; decide) := by rfl
 
 /-- Applying the even `3`-cycle `(0 1 2)` preserves the orientation of `[0, 1, 2, 3]` on
 `tetrahedronComplex`. -/

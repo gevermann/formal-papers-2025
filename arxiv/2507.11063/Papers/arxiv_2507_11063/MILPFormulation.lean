@@ -36,19 +36,25 @@ Metric for Mixed Integer Programming Instances* (`arXiv:2507.11063v1`).
   $\mathbbm{1}(x_1 \neq x_2)$ and its metric properties.
 - `Papers.arxiv_2507_11063.MILPConstraint`, `Papers.arxiv_2507_11063.MILPObjective`,
   `Papers.arxiv_2507_11063.MILPInstance`, `Papers.arxiv_2507_11063.MILPInstance.feasibleSet`:
-  formal MILP formulation matching `\eqref{MILP_def}` and its feasible set in `Fin n → ℝ`.
+  formal MILP formulation matching Eq. (1) and its feasible set in `Fin n → ℝ`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2507.11063v1`):
-  - Section 3.1 (`\eqref{MILP_def}`, lines 194–212): `MILPConstraint`, `MILPObjective`,
+  - Section 3.1 (Eq. (1), lines 194–212): `MILPConstraint`, `MILPObjective`,
     `MILPInstance`, `MILPInstance.feasibleSet`.
   - Section 3.2 (lines 215–238): `VarClass`, `WeightClass`, `RhsClass`, `WeightVarPair`,
     `classifyWeight`, `classifyRhs`, `classIndicator`.
 
 ## Formalization Notes
 
-None.
+- **Explicit non-emptiness preconditions**: `MILPConstraint.support_nonempty`
+  ($n_i = |\mathbb{N}_i| > 0$), `MILPObjective.support_nonempty` ($n_0 = |\mathbb{N}_0| > 0$), and
+  `MILPInstance.numConstraints_pos` ($m > 0$) make explicit the positivity conditions left implicit
+  in `main.tex` (Eq. (1) and Eq. (2)), which are mathematically required so the normalized empirical
+  proportions $p_c(\hat{w}, \hat{v}, i) = n(\hat{w}, \hat{v}, i) / n_i$ and
+  $p_{\mathbf{P}}(\mathbf{P}, c_i) = m_i / m$ have nonzero denominators and form probability
+  distributions summing to $1$.
 -/
 
 public section
@@ -156,7 +162,7 @@ theorem classifyWeight_eq_posOne_iff (w : ℝ) : classifyWeight w = .posOne ↔ 
   · simp [h2]
 
 /-- A weight is classified as `WeightClass.other` if and only if it equals neither `-1` nor `1`. -/
-@[simp, grind =]
+@[grind =]
 theorem classifyWeight_eq_other_iff (w : ℝ) :
     classifyWeight w = .other ↔ w ≠ -1 ∧ w ≠ 1 := by
   classical
@@ -204,7 +210,7 @@ theorem classifyRhs_eq_one_iff (b : ℝ) : classifyRhs b = .one ↔ b = 1 := by
 
 /-- A right-hand side is classified as `RhsClass.other` if and only if it equals neither `0` nor
 `1`. -/
-@[simp, grind =]
+@[grind =]
 theorem classifyRhs_eq_other_iff (b : ℝ) : classifyRhs b = .other ↔ b ≠ 0 ∧ b ≠ 1 := by
   classical
   unfold classifyRhs
@@ -266,7 +272,7 @@ theorem classIndicator_triangle {α : Type*} [DecidableEq α] (x₁ x₂ x₃ : 
       · subst h13; simp [h12, h23]
       · simp [h12, h23, h13]
 
-/-! ### 3. MILP Formulation (`\eqref{MILP_def}`) -/
+/-! ### 3. MILP Formulation (Eq. (1)) -/
 
 /-- A single linear inequality constraint $c_i : \sum_{j \in \mathbb{N}_i} w_i^j v^j \leq b_i$ of
 a MILP instance over `n` decision variables, with nonempty support $\mathbb{N}_i$ of non-zero
@@ -299,7 +305,7 @@ structure MILPObjective (n : ℕ) where
   weight_ne_zero : ∀ j ∈ support, weight j ≠ 0
 
 /-- A mixed-integer linear programming (MILP) instance $\mathbf{P}$ in the standard inequality
-form `\eqref{MILP_def}` with `numVars` decision variables and `numConstraints` constraints. -/
+form Eq. (1) with `numVars` decision variables and `numConstraints` constraints. -/
 @[ext]
 structure MILPInstance where
   /-- Number $n$ of decision variables. -/
@@ -325,7 +331,8 @@ def evalConstraint (P : MILPInstance) (i : Fin P.numConstraints) (x : Fin P.numV
 /-- Definitional equation for `MILPInstance.evalConstraint`. -/
 theorem evalConstraint_def (P : MILPInstance) (i : Fin P.numConstraints) (x : Fin P.numVars → ℝ) :
     P.evalConstraint i x = ∑ j ∈ (P.constraints i).support, (P.constraints i).weight j * x j := by
-  unfold evalConstraint; rfl
+  unfold evalConstraint
+  exact (rfl : (∑ j ∈ (P.constraints i).support, (P.constraints i).weight j * x j) = _)
 
 /-- Objective value $\sum_{j \in \mathbb{N}_0} w_0^j x_j$ at `x : Fin P.numVars → ℝ`. -/
 def evalObjective (P : MILPInstance) (x : Fin P.numVars → ℝ) : ℝ :=
@@ -334,7 +341,8 @@ def evalObjective (P : MILPInstance) (x : Fin P.numVars → ℝ) : ℝ :=
 /-- Definitional equation for `MILPInstance.evalObjective`. -/
 theorem evalObjective_def (P : MILPInstance) (x : Fin P.numVars → ℝ) :
     P.evalObjective x = ∑ j ∈ P.objective.support, P.objective.weight j * x j := by
-  unfold evalObjective; rfl
+  unfold evalObjective
+  exact (rfl : (∑ j ∈ P.objective.support, P.objective.weight j * x j) = _)
 
 /-- Set of variable indices constrained to take integer values (both `binary` and `integer`). -/
 def integerVarSet (P : MILPInstance) : Set (Fin P.numVars) :=
@@ -343,8 +351,9 @@ def integerVarSet (P : MILPInstance) : Set (Fin P.numVars) :=
 /-- Membership characterization for `MILPInstance.integerVarSet`. -/
 @[simp]
 theorem mem_integerVarSet_iff (P : MILPInstance) (j : Fin P.numVars) :
-    j ∈ P.integerVarSet ↔ P.varClass j = .binary ∨ P.varClass j = .integer :=
-  Iff.rfl
+    j ∈ P.integerVarSet ↔ P.varClass j = .binary ∨ P.varClass j = .integer := by
+  unfold integerVarSet
+  exact (Iff.rfl : (j ∈ {k | P.varClass k = .binary ∨ P.varClass k = .integer}) ↔ _)
 
 /-- Set of variable indices constrained to be binary (`x j ∈ {0, 1}`). -/
 def binaryVarSet (P : MILPInstance) : Set (Fin P.numVars) :=
@@ -353,8 +362,9 @@ def binaryVarSet (P : MILPInstance) : Set (Fin P.numVars) :=
 /-- Membership characterization for `MILPInstance.binaryVarSet`. -/
 @[simp]
 theorem mem_binaryVarSet_iff (P : MILPInstance) (j : Fin P.numVars) :
-    j ∈ P.binaryVarSet ↔ P.varClass j = .binary :=
-  Iff.rfl
+    j ∈ P.binaryVarSet ↔ P.varClass j = .binary := by
+  unfold binaryVarSet
+  exact (Iff.rfl : (j ∈ {k | P.varClass k = .binary}) ↔ _)
 
 /-- The mixed-integer feasible set of `P` in `Fin P.numVars → ℝ`, combining integrality on
 `P.integerVarSet` (via `mixedIntPoints`), `{0, 1}` bounds on `P.binaryVarSet`, and all linear
@@ -369,8 +379,11 @@ theorem mem_feasibleSet_iff (P : MILPInstance) (x : Fin P.numVars → ℝ) :
     x ∈ P.feasibleSet ↔
       x ∈ mixedIntPoints P.integerVarSet ∧
       (∀ j ∈ P.binaryVarSet, x j = 0 ∨ x j = 1) ∧
-      ∀ i : Fin P.numConstraints, P.evalConstraint i x ≤ (P.constraints i).rhs :=
-  Iff.rfl
+      ∀ i : Fin P.numConstraints, P.evalConstraint i x ≤ (P.constraints i).rhs := by
+  unfold feasibleSet
+  exact (Iff.rfl : (x ∈ mixedIntPoints P.integerVarSet ∩
+    {x | (∀ j ∈ P.binaryVarSet, x j = 0 ∨ x j = 1) ∧
+      ∀ i : Fin P.numConstraints, P.evalConstraint i x ≤ (P.constraints i).rhs}) ↔ _)
 
 end MILPInstance
 

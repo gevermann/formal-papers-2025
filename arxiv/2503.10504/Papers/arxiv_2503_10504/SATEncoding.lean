@@ -18,25 +18,33 @@ import Mathlib.Tactic.Ring
 /-!
 # Propositional SAT Encodings and Myrvold Coloured TRP Soundness and Completeness
 
-Propositional CNF encodings, cardinality constraints, clause counts, and soundness/completeness
-equivalences for `arXiv:2503.10504v2` under standard Lean axioms (`SatLit`/`SatClause`/`SatCNF`,
-`impClause`, `cardEqConstraint`, `latinPairwiseCNF`, `directTRPCNF`, `compTRPTernaryCNF`,
-`zhangOrthoCNF`/`zhangPhiSquare`, `MyrvoldSATVar`, and `MyrvoldSATSpec`).
+Propositional CNF encodings, cardinality constraints, Bailleux–Boufkhad totalizer circuits, clause
+counts, and soundness/completeness equivalences for `arXiv:2503.10504v2` under standard Lean axioms
+(`SatLit`/`SatClause`/`SatCNF`, `impClause`, `cardEqConstraint`, `totalizerEqCNF`,
+`latinPairwiseCNF`, `latinTotalizerCNF`, `directTRPCNF`, `compTRPTernaryCNF`,
+`zhangOrthoCNF`/`zhangPhiSquare`, `MyrvoldSATVar`, `MyrvoldSATSpec`, and `myrvoldTotalizerCNF`).
 
 ## Main declarations
 
 - `Papers.«arxiv-2503.10504».SatLit`, `Papers.«arxiv-2503.10504».SatClause`,
   `Papers.«arxiv-2503.10504».SatCNF`, `Papers.«arxiv-2503.10504».impClause`,
-  `Papers.«arxiv-2503.10504».cardEqConstraint`
+  `Papers.«arxiv-2503.10504».cardEqConstraint`,
+  `Papers.«arxiv-2503.10504».totalizerEqCNF`,
+  `Papers.«arxiv-2503.10504».exists_totalizerEqCNF_iff_cardEqConstraint`
 - `Papers.«arxiv-2503.10504».latinPairwiseCNF`, `Papers.«arxiv-2503.10504».length_latinPairwiseCNF`,
-  `Papers.«arxiv-2503.10504».eval_latinPairwiseCNF_iff_existsUnique_latinSquare`
+  `Papers.«arxiv-2503.10504».eval_latinPairwiseCNF_iff_existsUnique_latinSquare`,
+  `Papers.«arxiv-2503.10504».latinTotalizerCNF`,
+  `Papers.«arxiv-2503.10504».exists_latinTotalizerCNF_iff_existsUnique_latinSquare`
 - `Papers.«arxiv-2503.10504».directTRPCNF`, `Papers.«arxiv-2503.10504».compTRPTernaryCNF`,
   `Papers.«arxiv-2503.10504».eval_compTRPTernaryCNF_eq_eval_primary`,
   `Papers.«arxiv-2503.10504».exists_compTRPTernaryCNF_iff_isTRP`
 - `Papers.«arxiv-2503.10504».zhangOrthoCNF`, `Papers.«arxiv-2503.10504».zhangPhiSquare`,
   `Papers.«arxiv-2503.10504».exists_zhangOrthoCNF_iff_orthogonal`
 - `Papers.«arxiv-2503.10504».MyrvoldSATVar`, `Papers.«arxiv-2503.10504».MyrvoldSATSpec`,
-  `Papers.«arxiv-2503.10504».exists_satisfying_myrvoldSATSpec_iff`
+  `Papers.«arxiv-2503.10504».colourCardTotalizerCNF`,
+  `Papers.«arxiv-2503.10504».myrvoldTotalizerCNF`,
+  `Papers.«arxiv-2503.10504».exists_satisfying_myrvoldSATSpec_iff`,
+  `Papers.«arxiv-2503.10504».satisfiable_myrvoldTotalizerCNF_iff`
 
 ## Source correspondence
 - `main-arxiv.tex` (`arXiv:2503.10504v2`): Sections 2.3 (lines
@@ -121,6 +129,448 @@ def cardEqConstraint (vars : List V) (r : ℕ) (σ : V → Bool) : Prop := vars.
 @[simp] lemma cardEqConstraint_iff {vars : List V} {r : ℕ} {σ : V → Bool} :
     cardEqConstraint vars r σ ↔ vars.countP σ = r := by rfl
 end SatAPI
+/-! ### Bailleux–Boufkhad (2003) totalizer CNF cardinality encoding -/
+/-- Auxiliary unary-counter wire identifier `(path, k)` inside a Bailleux–Boufkhad totalizer tree,
+representing `count ≥ k + 1` at the internal node addressed by `path`. -/
+abbrev TotalizerAux : Type := List Bool × ℕ
+
+/-- Binary summation tree over input variables `V` for the Bailleux–Boufkhad totalizer. -/
+inductive TotalizerTree (V : Type*) : Type _
+  | leaf (v : V)
+  | node (left right : TotalizerTree V)
+  deriving DecidableEq, Repr
+
+section Totalizer
+variable {V : Type*}
+
+/-- Leaf variable list of a `TotalizerTree`. -/
+def TotalizerTree.leaves : TotalizerTree V → List V
+  | .leaf v => [v]
+  | .node l r => l.leaves ++ r.leaves
+
+/-- Number of leaves (and unary output wires) of a `TotalizerTree`. -/
+def TotalizerTree.size : TotalizerTree V → ℕ
+  | .leaf _ => 1
+  | .node l r => l.size + r.size
+
+lemma TotalizerTree.size_pos (t : TotalizerTree V) : 0 < t.size := by
+  induction t with
+  | leaf _ => exact Nat.zero_lt_one
+  | node _ _ ihl _ => simp [TotalizerTree.size]; omega
+
+lemma TotalizerTree.size_eq_length_leaves (t : TotalizerTree V) : t.size = t.leaves.length := by
+  induction t with
+  | leaf _ => rfl
+  | node _ _ ihl ihr => simp [TotalizerTree.size, TotalizerTree.leaves, ihl, ihr]
+
+/-- Balanced `TotalizerTree` built from a non-empty variable list `vars`. -/
+def TotalizerTree.ofList : (vars : List V) → vars ≠ [] → TotalizerTree V
+  | [v], _ => .leaf v
+  | v₁ :: v₂ :: rest, _ =>
+    let xs := v₁ :: v₂ :: rest
+    let mid := xs.length / 2
+    .node
+      (ofList (xs.take mid) fun ht ↦ by
+        have hlen := congrArg List.length ht
+        simp only [List.length_take, List.length_nil] at hlen
+        dsimp [mid, xs] at hlen; omega)
+      (ofList (xs.drop mid) fun hd ↦ by
+        have hlen := congrArg List.length hd
+        simp only [List.length_drop, List.length_nil] at hlen
+        dsimp [mid, xs] at hlen; omega)
+termination_by vars => vars.length
+decreasing_by
+  · simp; omega
+  · simp; omega
+
+lemma TotalizerTree.leaves_ofList :
+    ∀ (vars : List V) (h : vars ≠ []), (TotalizerTree.ofList vars h).leaves = vars
+  | [v], h => by simp [TotalizerTree.ofList, TotalizerTree.leaves]
+  | v₁ :: v₂ :: rest, h => by
+    let xs := v₁ :: v₂ :: rest
+    let mid := xs.length / 2
+    rw [TotalizerTree.ofList, TotalizerTree.leaves,
+      TotalizerTree.leaves_ofList (xs.take mid) _, TotalizerTree.leaves_ofList (xs.drop mid) _]
+    exact List.take_append_drop mid xs
+termination_by vars => vars.length
+decreasing_by
+  · simp; omega
+  · simp; omega
+
+/-- Root unary output wire of `t` at 0-based index `k` (encoding `count ≥ k + 1`). -/
+def TotalizerTree.outVar : TotalizerTree V → ℕ → V ⊕ TotalizerAux
+  | .leaf v, _ => .inl v
+  | .node _ _, k => .inr ([], k)
+
+private def liftTotalizerVar (b : Bool) : V ⊕ TotalizerAux → V ⊕ TotalizerAux :=
+  Sum.map id fun (q, k) ↦ (b :: q, k)
+
+private def totalizerMergeLower (l r : TotalizerTree V) : SatCNF (V ⊕ TotalizerAux) :=
+  (List.range (l.size + 1)).flatMap fun i ↦
+    (List.range (r.size + 1)).flatMap fun j ↦
+      if 0 < i + j then
+        let antL := if i = 0 then [] else [.pos (liftTotalizerVar false (l.outVar (i - 1)))]
+        let antR := if j = 0 then [] else [.pos (liftTotalizerVar true (r.outVar (j - 1)))]
+        [impClause (antL ++ antR) [.pos (.inr ([], i + j - 1))]]
+      else []
+
+private def totalizerMergeUpper (l r : TotalizerTree V) : SatCNF (V ⊕ TotalizerAux) :=
+  (List.range (l.size + 1)).flatMap fun i ↦
+    (List.range (r.size + 1)).flatMap fun j ↦
+      if i + j < l.size + r.size then
+        let antL := if i < l.size then [.neg (liftTotalizerVar false (l.outVar i))] else []
+        let antR := if j < r.size then [.neg (liftTotalizerVar true (r.outVar j))] else []
+        [impClause (antL ++ antR) [.neg (.inr ([], i + j))]]
+      else []
+
+/-- Bailleux–Boufkhad unary-adder clauses at an internal node `(l, r)`. -/
+def totalizerMergeCNF (l r : TotalizerTree V) : SatCNF (V ⊕ TotalizerAux) :=
+  totalizerMergeLower l r ++ totalizerMergeUpper l r
+
+/-- Full Bailleux–Boufkhad totalizer circuit CNF for a `TotalizerTree V`. -/
+def TotalizerTree.cnf : TotalizerTree V → SatCNF (V ⊕ TotalizerAux)
+  | .leaf _ => []
+  | .node l r =>
+    l.cnf.mapVars (liftTotalizerVar false) ++
+      r.cnf.mapVars (liftTotalizerVar true) ++
+      totalizerMergeCNF l r
+
+/-- Canonical auxiliary wire assignment `count ≥ k + 1` for `TotalizerTree.cnf`. -/
+def TotalizerTree.auxAssign : TotalizerTree V → (V → Bool) → TotalizerAux → Bool
+  | .leaf _, _, _ => false
+  | .node l r, σ, (q, k) =>
+    match q with
+    | [] => decide (k < l.leaves.countP σ + r.leaves.countP σ)
+    | false :: q' => l.auxAssign σ (q', k)
+    | true :: q' => r.auxAssign σ (q', k)
+
+private lemma comp_liftTotalizerVar_auxAssign (l r : TotalizerTree V) (σ : V → Bool) :
+    (Sum.elim σ ((TotalizerTree.node l r).auxAssign σ) ∘ liftTotalizerVar false =
+        Sum.elim σ (l.auxAssign σ)) ∧
+      (Sum.elim σ ((TotalizerTree.node l r).auxAssign σ) ∘ liftTotalizerVar true =
+        Sum.elim σ (r.auxAssign σ)) := by
+  constructor <;> funext x <;> rcases x with v | ⟨q, k⟩ <;> rfl
+
+private lemma eval_totalizerMergeLower_eq_true_iff (l r : TotalizerTree V)
+    (τ : V ⊕ TotalizerAux → Bool) :
+    (totalizerMergeLower l r).eval τ = true ↔
+      ∀ i ≤ l.size, ∀ j ≤ r.size, 0 < i + j →
+        (i = 0 ∨ τ (liftTotalizerVar false (l.outVar (i - 1))) = true) →
+        (j = 0 ∨ τ (liftTotalizerVar true (r.outVar (j - 1))) = true) →
+        τ (.inr ([], i + j - 1)) = true := by
+  simp only [totalizerMergeLower, SatCNF.eval_flatMap_eq_true, List.mem_range, Nat.lt_succ_iff]
+  refine ⟨fun h i hi j hj hij hi' hj' ↦ ?_, fun h i hi j hj ↦ ?_⟩
+  · have hc := h i hi j hj
+    simp only [hij, ↓reduceIte, SatCNF.eval_cons, SatCNF.eval_nil, Bool.and_true,
+      eval_impClause_eq_true_iff] at hc
+    by_cases hi0 : i = 0 <;> by_cases hj0 : j = 0
+    · omega
+    · subst hi0
+      simp only [↓reduceIte, hj0, List.nil_append, List.mem_singleton, forall_eq,
+        SatLit.eval_pos, exists_eq_left] at hc
+      exact hc (hj'.resolve_left hj0)
+    · subst hj0
+      simp only [hi0, ↓reduceIte, List.append_nil, List.mem_singleton, forall_eq,
+        SatLit.eval_pos, exists_eq_left] at hc
+      exact hc (hi'.resolve_left hi0)
+    · simp only [hi0, ↓reduceIte, hj0, List.mem_append, List.mem_singleton, SatLit.eval_pos,
+        exists_eq_left] at hc
+      exact hc fun a ha ↦ ha.elim (fun e ↦ e ▸ hi'.resolve_left hi0)
+        (fun e ↦ e ▸ hj'.resolve_left hj0)
+  · by_cases hij : 0 < i + j
+    · by_cases hi0 : i = 0 <;> by_cases hj0 : j = 0
+      · omega
+      · simpa [hi0, hj0, Nat.pos_of_ne_zero hj0] using
+          fun hr ↦ h i hi j hj hij (Or.inl hi0) (Or.inr hr)
+      · simpa [hi0, hj0, Nat.pos_of_ne_zero hi0] using
+          fun hl ↦ h i hi j hj hij (Or.inr hl) (Or.inl hj0)
+      · simpa [hij, hi0, hj0] using fun hl hr ↦ h i hi j hj hij (Or.inr hl) (Or.inr hr)
+    · simp [hij]
+
+private lemma eval_totalizerMergeUpper_eq_true_iff (l r : TotalizerTree V)
+    (τ : V ⊕ TotalizerAux → Bool) :
+    (totalizerMergeUpper l r).eval τ = true ↔
+      ∀ i ≤ l.size, ∀ j ≤ r.size, i + j < l.size + r.size →
+        (l.size ≤ i ∨ τ (liftTotalizerVar false (l.outVar i)) = false) →
+        (r.size ≤ j ∨ τ (liftTotalizerVar true (r.outVar j)) = false) →
+        τ (.inr ([], i + j)) = false := by
+  simp only [totalizerMergeUpper, SatCNF.eval_flatMap_eq_true, List.mem_range, Nat.lt_succ_iff]
+  refine ⟨fun h i hi j hj hij hi' hj' ↦ ?_, fun h i hi j hj ↦ ?_⟩
+  · have hc := h i hi j hj
+    simp only [hij, ↓reduceIte, SatCNF.eval_cons, SatCNF.eval_nil, Bool.and_true,
+      eval_impClause_eq_true_iff] at hc
+    by_cases hilt : i < l.size <;> by_cases hjlt : j < r.size
+    · simp only [hilt, ↓reduceIte, hjlt, List.mem_append, List.mem_singleton, SatLit.eval_neg,
+        Bool.not_eq_true', exists_eq_left] at hc
+      exact hc fun a ha ↦ ha.elim
+        (fun e ↦ by simpa [e] using hi'.resolve_left (Nat.not_le.mpr hilt))
+        (fun e ↦ by simpa [e] using hj'.resolve_left (Nat.not_le.mpr hjlt))
+    · simp only [hilt, ↓reduceIte, hjlt, List.append_nil, List.mem_singleton, forall_eq,
+        SatLit.eval_neg, Bool.not_eq_true', exists_eq_left] at hc
+      exact hc (hi'.resolve_left (Nat.not_le.mpr hilt))
+    · simp only [hilt, ↓reduceIte, hjlt, List.nil_append, List.mem_singleton, forall_eq,
+        SatLit.eval_neg, Bool.not_eq_true', exists_eq_left] at hc
+      exact hc (hj'.resolve_left (Nat.not_le.mpr hjlt))
+    · omega
+  · by_cases hij : i + j < l.size + r.size
+    · by_cases hilt : i < l.size <;> by_cases hjlt : j < r.size
+      · simpa [hij, hilt, hjlt] using fun hl hr ↦ h i hi j hj hij (Or.inr hl) (Or.inr hr)
+      · simpa [hij, hilt, hjlt] using
+          fun hl ↦ h i hi j hj hij (Or.inr hl) (Or.inl (Nat.le_of_not_lt hjlt))
+      · simpa [hij, hilt, hjlt] using
+          fun hr ↦ h i hi j hj hij (Or.inl (Nat.le_of_not_lt hilt)) (Or.inr hr)
+      · omega
+    · simp [hij]
+
+lemma eval_totalizerTreeCNF_outVar :
+    ∀ (t : TotalizerTree V) (τ : V ⊕ TotalizerAux → Bool),
+      t.cnf.eval τ = true → ∀ {k : ℕ}, k < t.size →
+        τ (t.outVar k) = decide (k < t.leaves.countP (τ ∘ Sum.inl))
+  | .leaf v, τ, _, k, hk => by
+    have hk0 : k = 0 := Nat.lt_one_iff.mp hk
+    subst hk0
+    cases hσ : τ (.inl v) <;> simp [TotalizerTree.outVar, TotalizerTree.leaves, hσ]
+  | .node l r, τ, h, k, hk => by
+    simp only [TotalizerTree.cnf, totalizerMergeCNF, SatCNF.eval_append, Bool.and_eq_true,
+      SatCNF.eval_mapVars] at h
+    rcases h with ⟨⟨hl, hr⟩, hlow, hupp⟩
+    have ihL : ∀ {m}, m < l.size →
+        τ (liftTotalizerVar false (l.outVar m)) = decide (m < l.leaves.countP (τ ∘ Sum.inl)) :=
+      fun hm ↦ eval_totalizerTreeCNF_outVar l (τ ∘ liftTotalizerVar false) hl hm
+    have ihR : ∀ {m}, m < r.size →
+        τ (liftTotalizerVar true (r.outVar m)) = decide (m < r.leaves.countP (τ ∘ Sum.inl)) :=
+      fun hm ↦ eval_totalizerTreeCNF_outVar r (τ ∘ liftTotalizerVar true) hr hm
+    set c₁ := l.leaves.countP (τ ∘ Sum.inl)
+    set c₂ := r.leaves.countP (τ ∘ Sum.inl)
+    have hc₁ : c₁ ≤ l.size := by rw [l.size_eq_length_leaves]; exact List.countP_le_length
+    have hc₂ : c₂ ≤ r.size := by rw [r.size_eq_length_leaves]; exact List.countP_le_length
+    have hcnt : (TotalizerTree.node l r).leaves.countP (τ ∘ Sum.inl) = c₁ + c₂ := by
+      simp [TotalizerTree.leaves, List.countP_append, c₁, c₂]
+    rw [TotalizerTree.outVar, hcnt]
+    by_cases hlt : k < c₁ + c₂
+    · rw [decide_eq_true hlt]
+      let i := min (k + 1) c₁
+      let j := k + 1 - i
+      have hi : i ≤ l.size := (min_le_right _ _).trans hc₁
+      have hj : j ≤ r.size := by dsimp [i, j]; omega
+      have hij : 0 < i + j := by dsimp [i, j]; omega
+      have hij_eq : i + j - 1 = k := by dsimp [i, j]; omega
+      rw [← hij_eq]
+      refine (eval_totalizerMergeLower_eq_true_iff l r τ).mp hlow i hi j hj hij ?_ ?_
+      · by_cases h0 : i = 0
+        · exact Or.inl h0
+        · right
+          have hilt : i - 1 < l.size := by dsimp [i] at *; omega
+          rw [ihL hilt, decide_eq_true_eq]
+          dsimp [i] at *; omega
+      · by_cases h0 : j = 0
+        · exact Or.inl h0
+        · right
+          have hjlt : j - 1 < r.size := by dsimp [i, j] at *; omega
+          rw [ihR hjlt, decide_eq_true_eq]
+          dsimp [i, j] at *; omega
+    · rw [decide_eq_false hlt]
+      have hk_size : k < l.size + r.size := hk
+      let i := min (k - c₂) l.size
+      let j := k - i
+      have hi : i ≤ l.size := min_le_right _ _
+      have hj : j ≤ r.size := by dsimp [i, j]; omega
+      have hij : i + j < l.size + r.size := by dsimp [i, j]; omega
+      have hij_eq : i + j = k := by dsimp [i, j]; omega
+      rw [← hij_eq]
+      refine (eval_totalizerMergeUpper_eq_true_iff l r τ).mp hupp i hi j hj hij ?_ ?_
+      · by_cases hlt' : i < l.size
+        · right
+          rw [ihL hlt', decide_eq_false_iff_not]
+          dsimp [i] at *; omega
+        · exact Or.inl (Nat.le_of_not_lt hlt')
+      · by_cases hlt' : j < r.size
+        · right
+          rw [ihR hlt', decide_eq_false_iff_not]
+          dsimp [i, j] at *; omega
+        · exact Or.inl (Nat.le_of_not_lt hlt')
+
+lemma eval_totalizerTreeCNF_auxAssign :
+    ∀ (t : TotalizerTree V) (σ : V → Bool),
+      t.cnf.eval (Sum.elim σ (t.auxAssign σ)) = true
+  | .leaf _, _ => rfl
+  | .node l r, σ => by
+    simp only [TotalizerTree.cnf, totalizerMergeCNF, SatCNF.eval_append, Bool.and_eq_true,
+      SatCNF.eval_mapVars]
+    have ⟨hcompL, hcompR⟩ := comp_liftTotalizerVar_auxAssign l r σ
+    have hsubL : Sum.elim σ (l.auxAssign σ) ∘ Sum.inl = σ := rfl
+    have hsubR : Sum.elim σ (r.auxAssign σ) ∘ Sum.inl = σ := rfl
+    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+    · rw [hcompL]; exact eval_totalizerTreeCNF_auxAssign l σ
+    · rw [hcompR]; exact eval_totalizerTreeCNF_auxAssign r σ
+    · rw [eval_totalizerMergeLower_eq_true_iff]
+      intro i hi j hj hij hi' hj'
+      have hic : i ≤ l.leaves.countP σ := by
+        by_cases h0 : i = 0
+        · subst h0; exact Nat.zero_le _
+        · have hL := hi'.resolve_left h0
+          have hi_lt : i - 1 < l.size := by omega
+          have hev := eval_totalizerTreeCNF_outVar l (Sum.elim σ (l.auxAssign σ))
+            (eval_totalizerTreeCNF_auxAssign l σ) hi_lt
+          rw [hsubL] at hev
+          change (Sum.elim σ ((TotalizerTree.node l r).auxAssign σ) ∘ liftTotalizerVar false)
+            (l.outVar (i - 1)) = true at hL
+          rw [hcompL, hev, decide_eq_true_eq] at hL
+          omega
+      have hjc : j ≤ r.leaves.countP σ := by
+        by_cases h0 : j = 0
+        · subst h0; exact Nat.zero_le _
+        · have hR := hj'.resolve_left h0
+          have hj_lt : j - 1 < r.size := by omega
+          have hev := eval_totalizerTreeCNF_outVar r (Sum.elim σ (r.auxAssign σ))
+            (eval_totalizerTreeCNF_auxAssign r σ) hj_lt
+          rw [hsubR] at hev
+          change (Sum.elim σ ((TotalizerTree.node l r).auxAssign σ) ∘ liftTotalizerVar true)
+            (r.outVar (j - 1)) = true at hR
+          rw [hcompR, hev, decide_eq_true_eq] at hR
+          omega
+      simp only [Sum.elim_inr, TotalizerTree.auxAssign, decide_eq_true_eq]
+      omega
+    · rw [eval_totalizerMergeUpper_eq_true_iff]
+      intro i hi j hj hij hi' hj'
+      have hleL : l.leaves.countP σ ≤ l.size := by
+        rw [l.size_eq_length_leaves]; exact List.countP_le_length
+      have hleR : r.leaves.countP σ ≤ r.size := by
+        rw [r.size_eq_length_leaves]; exact List.countP_le_length
+      have hic : l.leaves.countP σ ≤ i := by
+        by_cases hlt : i < l.size
+        · have hL := hi'.resolve_left (Nat.not_le.mpr hlt)
+          have hev := eval_totalizerTreeCNF_outVar l (Sum.elim σ (l.auxAssign σ))
+            (eval_totalizerTreeCNF_auxAssign l σ) hlt
+          rw [hsubL] at hev
+          change (Sum.elim σ ((TotalizerTree.node l r).auxAssign σ) ∘ liftTotalizerVar false)
+            (l.outVar i) = false at hL
+          rw [hcompL, hev, decide_eq_false_iff_not] at hL
+          omega
+        · omega
+      have hjc : r.leaves.countP σ ≤ j := by
+        by_cases hlt : j < r.size
+        · have hR := hj'.resolve_left (Nat.not_le.mpr hlt)
+          have hev := eval_totalizerTreeCNF_outVar r (Sum.elim σ (r.auxAssign σ))
+            (eval_totalizerTreeCNF_auxAssign r σ) hlt
+          rw [hsubR] at hev
+          change (Sum.elim σ ((TotalizerTree.node l r).auxAssign σ) ∘ liftTotalizerVar true)
+            (r.outVar j) = false at hR
+          rw [hcompR, hev, decide_eq_false_iff_not] at hR
+          omega
+        · omega
+      simp only [Sum.elim_inr, TotalizerTree.auxAssign, decide_eq_false_iff_not]
+      omega
+
+/-- Bailleux–Boufkhad (2003) totalizer CNF encoding `∑_{v ∈ vars} v = r`. -/
+def totalizerEqCNF (vars : List V) (r : ℕ) : SatCNF (V ⊕ TotalizerAux) :=
+  match vars with
+  | [] => if r = 0 then [] else [[]]
+  | v :: vs =>
+    if r ≤ (v :: vs).length then
+      let t := TotalizerTree.ofList (v :: vs) (List.cons_ne_nil v vs)
+      t.cnf ++
+        (if 0 < r then [[.pos (t.outVar (r - 1))]] else []) ++
+        (if r < t.size then [[.neg (t.outVar r)]] else [])
+    else [[]]
+
+/-- Soundness and completeness of `totalizerEqCNF`: an assignment `σ : V → Bool` extends to a
+satisfying assignment of `totalizerEqCNF vars r` iff `cardEqConstraint vars r σ`. -/
+theorem exists_totalizerEqCNF_iff_cardEqConstraint (vars : List V) (r : ℕ) (σ : V → Bool) :
+    (∃ aux : TotalizerAux → Bool, (totalizerEqCNF vars r).eval (Sum.elim σ aux) = true) ↔
+      cardEqConstraint vars r σ := by
+  cases vars with
+  | nil =>
+    by_cases hr : r = 0
+    · simp [totalizerEqCNF, hr, cardEqConstraint]
+    · simp [totalizerEqCNF, hr, cardEqConstraint, Ne.symm hr]
+  | cons v vs =>
+    by_cases hle : r ≤ (v :: vs).length
+    · simp only [totalizerEqCNF, hle, ↓reduceIte, cardEqConstraint_iff]
+      set t := TotalizerTree.ofList (v :: vs) (List.cons_ne_nil v vs)
+      have hleaves : t.leaves = v :: vs := TotalizerTree.leaves_ofList _ _
+      have hsize : t.size = (v :: vs).length := by rw [t.size_eq_length_leaves, hleaves]
+      refine ⟨fun ⟨aux, hev⟩ ↦ ?_, fun hcnt ↦ ⟨t.auxAssign σ, ?_⟩⟩
+      · simp only [SatCNF.eval_append, Bool.and_eq_true] at hev
+        rcases hev with ⟨⟨ht, hlow⟩, hupp⟩
+        have hcomp : Sum.elim σ aux ∘ Sum.inl = σ := rfl
+        have hge : r ≤ (v :: vs).countP σ := by
+          by_cases hr0 : 0 < r
+          · simp only [hr0, ↓reduceIte, SatCNF.eval_cons, SatCNF.eval_nil, Bool.and_true,
+              SatClause.eval_cons, SatLit.eval_pos, SatClause.eval_nil, Bool.or_false] at hlow
+            have hlt_size : r - 1 < t.size := by omega
+            have hout := eval_totalizerTreeCNF_outVar t (Sum.elim σ aux) ht hlt_size
+            rw [hcomp, hleaves] at hout
+            rw [hout, decide_eq_true_eq] at hlow
+            omega
+          · omega
+        have hle' : (v :: vs).countP σ ≤ r := by
+          by_cases hrt : r < t.size
+          · simp only [hrt, ↓reduceIte, SatCNF.eval_cons, SatCNF.eval_nil, Bool.and_true,
+              SatClause.eval_cons, SatLit.eval_neg, SatClause.eval_nil, Bool.or_false,
+              Bool.not_eq_true'] at hupp
+            have hout := eval_totalizerTreeCNF_outVar t (Sum.elim σ aux) ht hrt
+            rw [hcomp, hleaves] at hout
+            rw [hout, decide_eq_false_iff_not] at hupp
+            omega
+          · have : (v :: vs).countP σ ≤ (v :: vs).length := List.countP_le_length
+            omega
+        exact le_antisymm hle' hge
+      · have hev := eval_totalizerTreeCNF_auxAssign t σ
+        have hcomp : Sum.elim σ (t.auxAssign σ) ∘ Sum.inl = σ := rfl
+        simp only [SatCNF.eval_append, Bool.and_eq_true]
+        refine ⟨⟨hev, ?_⟩, ?_⟩
+        · by_cases hr0 : 0 < r
+          · have hout := eval_totalizerTreeCNF_outVar t (Sum.elim σ (t.auxAssign σ)) hev
+              (by omega : r - 1 < t.size)
+            rw [hcomp, hleaves, hcnt] at hout
+            simp [hr0, hout, show r - 1 < r by omega]
+          · simp [hr0]
+        · by_cases hrt : r < t.size
+          · have hout := eval_totalizerTreeCNF_outVar t (Sum.elim σ (t.auxAssign σ)) hev hrt
+            rw [hcomp, hleaves, hcnt] at hout
+            simp [hrt, hout]
+          · simp [hrt]
+    · have hcnt : (v :: vs).countP σ ≤ (v :: vs).length := List.countP_le_length
+      have hne : (v :: vs).countP σ ≠ r := by omega
+      simp only [List.length_cons] at hle
+      simp [totalizerEqCNF, hle, cardEqConstraint_iff, hne]
+
+/-- Conjunction of Bailleux–Boufkhad totalizer circuits for a key-indexed family of cardinality
+constraints, with disjoint auxiliary variables tagged by key `id : ι`. -/
+def totalizerFamilyCNF {ι : Type*} (keys : List ι) (f : ι → List V × ℕ) :
+    SatCNF (V ⊕ (ι × TotalizerAux)) :=
+  keys.flatMap fun id ↦ (totalizerEqCNF (f id).1 (f id).2).mapVars (Sum.map _root_.id (id, ·))
+
+/-- Equisatisfiability of `totalizerFamilyCNF keys f` with simultaneous satisfaction of all
+indexed `cardEqConstraint`s. -/
+theorem exists_totalizerFamilyCNF_iff {ι : Type*} (keys : List ι) (f : ι → List V × ℕ)
+    (σ : V → Bool) :
+    (∃ aux : ι × TotalizerAux → Bool,
+        (totalizerFamilyCNF keys f).eval (Sum.elim σ aux) = true) ↔
+      ∀ id ∈ keys, cardEqConstraint (f id).1 (f id).2 σ := by
+  simp only [totalizerFamilyCNF, SatCNF.eval_flatMap_eq_true, SatCNF.eval_mapVars]
+  refine ⟨fun ⟨aux, h⟩ id hid ↦ (exists_totalizerEqCNF_iff_cardEqConstraint _ _ σ).mp
+    ⟨fun a ↦ aux (id, a), by
+      have hev := h id hid
+      have hcomp : Sum.elim σ aux ∘ Sum.map _root_.id (id, ·) =
+          Sum.elim σ (fun a ↦ aux (id, a)) := by
+        ext x; rcases x with v | a <;> rfl
+      rwa [← hcomp]⟩, fun h ↦ ?_⟩
+  classical
+  have hex : ∀ id : ι, ∃ aux : TotalizerAux → Bool,
+      id ∈ keys → (totalizerEqCNF (f id).1 (f id).2).eval (Sum.elim σ aux) = true := fun id ↦
+    if hid : id ∈ keys then
+      let ⟨aux, haux⟩ := (exists_totalizerEqCNF_iff_cardEqConstraint _ _ σ).mpr (h id hid)
+      ⟨aux, fun _ ↦ haux⟩
+    else ⟨fun _ ↦ false, fun h' ↦ absurd h' hid⟩
+  refine ⟨fun ⟨id, a⟩ ↦ (Classical.choose (hex id)) a, fun id hid ↦ ?_⟩
+  have hcomp : Sum.elim σ (fun p : ι × TotalizerAux ↦ (Classical.choose (hex p.1)) p.2) ∘
+      Sum.map _root_.id (id, ·) = Sum.elim σ (Classical.choose (hex id)) := by
+    ext x; rcases x with v | a <;> rfl
+  rw [hcomp]
+  exact Classical.choose_spec (hex id) hid
+end Totalizer
 /-! ### Pairwise Latin square CNF and cardinality equivalence -/
 private lemma eq_of_lt_irrefl {α : Type*} [LinearOrder α] (R : α → α → Prop)
     (hs : ∀ a b, R a b → R b a) (hi : ∀ a b, a < b → ¬ R a b) {x y : α} (h : R x y) : x = y :=
@@ -231,6 +681,48 @@ theorem eval_latinPairwiseCNF_iff_existsUnique_latinSquare (σ : SquareVar n →
   (eval_latinPairwiseCNF_iff_existsUnique_latinSquare (squareAssign L)).mpr
     ⟨L, fun _ _ _ ↦ rfl, fun _ hL' ↦ LatinSquare.ext fun p q ↦
       of_decide_eq_true ((hL' p q (L p q)).symm.trans (decide_eq_true rfl))⟩
+
+/-- Bailleux–Boufkhad totalizer CNF encoding of an `n × n` Latin square via `3 * n ^ 2` unit
+cardinality circuits. -/
+def latinTotalizerCNF (n : ℕ) :
+    SatCNF (SquareVar n ⊕ ((Fin 3 × Fin n × Fin n) × TotalizerAux)) :=
+  totalizerFamilyCNF
+    ((List.finRange 3).flatMap fun c ↦ (List.finRange n).flatMap fun p ↦
+      (List.finRange n).map fun q ↦ (c, p, q))
+    fun (c, p, q) ↦ match c with
+      | 0 => ((List.finRange n).map (p, q, ·), 1)
+      | 1 => ((List.finRange n).map (·, p, q), 1)
+      | 2 => ((List.finRange n).map (p, ·, q), 1)
+
+/-- Equisatisfiability of `latinTotalizerCNF n` with `latinCardSpec n`. -/
+theorem exists_latinTotalizerCNF_iff_latinCardSpec (σ : SquareVar n → Bool) :
+    (∃ aux : (Fin 3 × Fin n × Fin n) × TotalizerAux → Bool,
+        (latinTotalizerCNF n).eval (Sum.elim σ aux) = true) ↔
+      latinCardSpec n σ := by
+  rw [latinTotalizerCNF, exists_totalizerFamilyCNF_iff, latinCardSpec_iff]
+  simp only [List.mem_flatMap, List.mem_map, List.mem_finRange, true_and]
+  refine ⟨fun h p q ↦ ⟨h (0, p, q) (by simp), h (1, p, q) (by simp), h (2, p, q) (by simp)⟩,
+    fun h ⟨c, p, q⟩ _ ↦ ?_⟩
+  fin_cases c
+  · exact (h p q).1
+  · exact (h p q).2.1
+  · exact (h p q).2.2
+
+/-- Equisatisfiability of `latinTotalizerCNF n` with `latinPairwiseCNF n`. -/
+theorem exists_latinTotalizerCNF_iff_eval_latinPairwiseCNF (σ : SquareVar n → Bool) :
+    (∃ aux : (Fin 3 × Fin n × Fin n) × TotalizerAux → Bool,
+        (latinTotalizerCNF n).eval (Sum.elim σ aux) = true) ↔
+      (latinPairwiseCNF n).eval σ = true :=
+  (exists_latinTotalizerCNF_iff_latinCardSpec σ).trans
+    (eval_latinPairwiseCNF_iff_latinCardSpec σ).symm
+
+/-- Soundness and completeness of `latinTotalizerCNF n` for `LatinSquare (Fin n)`. -/
+theorem exists_latinTotalizerCNF_iff_existsUnique_latinSquare (σ : SquareVar n → Bool) :
+    (∃ aux : (Fin 3 × Fin n × Fin n) × TotalizerAux → Bool,
+        (latinTotalizerCNF n).eval (Sum.elim σ aux) = true) ↔
+      ∃! L : LatinSquare (Fin n), ∀ p q r : Fin n, σ (p, q, r) = decide (L p q = r) :=
+  (exists_latinTotalizerCNF_iff_eval_latinPairwiseCNF σ).trans
+    (eval_latinPairwiseCNF_iff_existsUnique_latinSquare σ)
 
 /-! ### Direct TRP, composition TRP, and Zhang orthogonality encodings -/
 /-- Joint indicator assignment on `Bool × SquareVar n` (`false` for `P`, `true` for `Q`). -/
@@ -761,4 +1253,188 @@ theorem exists_satisfying_myrvoldSATSpec_iff (mt₁ mt₂ : MyrvoldType) :
       by rcases hrow0 with hr | hr | hr <;> simpa [rowZeroNormalCNF, σ, hr] using by decide⟩,
       (eval_rowOrderCNF_iff_isRowsSorted hrwP fun _ _ _ ↦ rfl).mpr hsortP⟩,
       (eval_rowOrderCNF_iff_isRowsSorted hrwQ fun _ _ _ ↦ rfl).mpr hsortQ⟩
+
+/-! ### Full Bailleux–Boufkhad totalizer CNF encoding for Myrvold coloured TRPs -/
+
+/-- Identifier for the `52` colour-cardinality constraints in `squareColourCardSpec` for `P`
+and `Q`. -/
+inductive ColourCardId : Type
+  | rowDarkP (i : Fin 10)
+  | rowWhiteP (i : Fin 10)
+  | colDarkP (j : Fin 6)
+  | rowDarkQ (i : Fin 10)
+  | rowWhiteQ (i : Fin 10)
+  | colDarkQ (j : Fin 6)
+  deriving DecidableEq, Repr
+
+private def colourCardKeys : List ColourCardId :=
+  (List.finRange 10).map .rowDarkP ++ (List.finRange 10).map .rowWhiteP ++
+    (List.finRange 6).map .colDarkP ++ (List.finRange 10).map .rowDarkQ ++
+    (List.finRange 10).map .rowWhiteQ ++ (List.finRange 6).map .colDarkQ
+
+private def colourCardConstraint (mt₁ mt₂ : MyrvoldType) :
+    ColourCardId → List MyrvoldSATVar × ℕ
+  | .rowDarkP i => ((List.finRange 6).map (.darkP i ·), 2 * mt₁.sortedRowType i - 2)
+  | .rowWhiteP i => ((List.finRange 4).map (.whiteP i ·), mt₁.sortedRowType i)
+  | .colDarkP j => ((List.finRange 10).map (.darkP · j), 2)
+  | .rowDarkQ i => ((List.finRange 6).map (.darkQ i ·), 2 * mt₂.sortedRowType i - 2)
+  | .rowWhiteQ i => ((List.finRange 4).map (.whiteQ i ·), mt₂.sortedRowType i)
+  | .colDarkQ j => ((List.finRange 10).map (.darkQ · j), 2)
+
+/-- Expanded Bailleux–Boufkhad totalizer CNF for the row-type and column-dark cardinality
+constraints of `(mt₁, mt₂)` (`52` constraints). -/
+def colourCardTotalizerCNF (mt₁ mt₂ : MyrvoldType) :
+    SatCNF (MyrvoldSATVar ⊕ (ColourCardId × TotalizerAux)) :=
+  totalizerFamilyCNF colourCardKeys (colourCardConstraint mt₁ mt₂)
+
+/-- Equisatisfiability of `colourCardTotalizerCNF mt₁ mt₂` with `squareColourCardSpec` on `P` and
+`Q`. -/
+theorem exists_colourCardTotalizerCNF_iff_squareColourCardSpec (mt₁ mt₂ : MyrvoldType)
+    (σ : MyrvoldSATVar → Bool) :
+    (∃ aux : ColourCardId × TotalizerAux → Bool,
+        (colourCardTotalizerCNF mt₁ mt₂).eval (Sum.elim σ aux) = true) ↔
+      squareColourCardSpec mt₁ .whiteP .darkP σ ∧
+        squareColourCardSpec mt₂ .whiteQ .darkQ σ := by
+  rw [colourCardTotalizerCNF, exists_totalizerFamilyCNF_iff]
+  simp only [colourCardKeys, List.mem_append, List.mem_map, List.mem_finRange, true_and]
+  refine ⟨fun h ↦ ⟨⟨fun i ↦ ⟨h (.rowDarkP i) (by left; left; left; left; left; exact ⟨i, rfl⟩),
+      h (.rowWhiteP i) (by left; left; left; left; right; exact ⟨i, rfl⟩)⟩,
+      fun j ↦ h (.colDarkP j) (by left; left; left; right; exact ⟨j, rfl⟩)⟩,
+      ⟨fun i ↦ ⟨h (.rowDarkQ i) (by left; left; right; exact ⟨i, rfl⟩),
+        h (.rowWhiteQ i) (by left; right; exact ⟨i, rfl⟩)⟩,
+        fun j ↦ h (.colDarkQ j) (by right; exact ⟨j, rfl⟩)⟩⟩,
+    fun ⟨hP, hQ⟩ id hid ↦ ?_⟩
+  rcases id with i | i | j | i | i | j
+  · exact (hP.1 i).1
+  · exact (hP.1 i).2
+  · exact hP.2 j
+  · exact (hQ.1 i).1
+  · exact (hQ.1 i).2
+  · exact hQ.2 j
+
+/-- Auxiliary totalizer variables for the full `10 × 10` Myrvold CNF encoding (covering the `300`
+Latin-square unit cardinality circuits for each of `P, Q, Z` and the `52` colour cardinality
+circuits). -/
+abbrev MyrvoldTotalizerAux : Type :=
+  (Fin 3 × (Fin 3 × Fin 10 × Fin 10) × TotalizerAux) ⊕ (ColourCardId × TotalizerAux)
+
+/-- Core Myrvold SAT CNF clauses excluding the Latin-square cardinality clauses. -/
+private def myrvoldCoreCNF (mt₁ mt₂ : MyrvoldType) : SatCNF MyrvoldSATVar :=
+  SatCNF.mapVars (fun ⟨t, i, j, k⟩ ↦ match t with
+      | 0 => .cellP i j k | 1 => .cellQ i j k | 2 => .cellZ i j k) (compTRPTernaryCNF 10) ++
+    squareColourCNF .cellP .whiteP .darkP ++ squareColourCNF .cellQ .whiteQ .darkQ ++
+    colourConsistencyCNF ++ squareSubsquareCNF .cellP ++ squareSubsquareCNF .cellQ ++
+    [[.pos .omegaChoice1, .pos .omegaChoice2]] ++ rowZeroNormalCNF ++ rowOrderCNF mt₁ .cellP ++
+    rowOrderCNF mt₂ .cellQ
+
+private lemma myrvoldCNF_eq_append (mt₁ mt₂ : MyrvoldType) :
+    myrvoldCNF mt₁ mt₂ =
+      SatCNF.mapVars (fun ⟨i, j, k⟩ ↦ .cellP i j k) (latinPairwiseCNF 10) ++
+        SatCNF.mapVars (fun ⟨i, j, k⟩ ↦ .cellQ i j k) (latinPairwiseCNF 10) ++
+        SatCNF.mapVars (fun ⟨i, j, k⟩ ↦ .cellZ i j k) (latinPairwiseCNF 10) ++
+        myrvoldCoreCNF mt₁ mt₂ := by
+  simp [myrvoldCNF, myrvoldCoreCNF, List.append_assoc]
+
+/-- Pure propositional CNF encoding of the full `10 × 10` Myrvold search instance for ordered pair
+`(mt₁, mt₂)`, expanding all Latin-square and colour-cardinality constraints via Bailleux–Boufkhad
+totalizer circuits. -/
+def myrvoldTotalizerCNF (mt₁ mt₂ : MyrvoldType) : SatCNF (MyrvoldSATVar ⊕ MyrvoldTotalizerAux) :=
+  (latinTotalizerCNF 10).mapVars (Sum.map (fun ⟨i, j, k⟩ ↦ .cellP i j k) (fun a ↦ .inl (0, a))) ++
+    (latinTotalizerCNF 10).mapVars
+      (Sum.map (fun ⟨i, j, k⟩ ↦ .cellQ i j k) (fun a ↦ .inl (1, a))) ++
+    (latinTotalizerCNF 10).mapVars
+      (Sum.map (fun ⟨i, j, k⟩ ↦ .cellZ i j k) (fun a ↦ .inl (2, a))) ++
+    (myrvoldCoreCNF mt₁ mt₂).mapVars Sum.inl ++
+    (colourCardTotalizerCNF mt₁ mt₂).mapVars (Sum.map id Sum.inr)
+
+/-- Pointwise equisatisfiability of `MyrvoldSATSpec mt₁ mt₂ σ` with extending `σ` to a satisfying
+assignment of the expanded Bailleux–Boufkhad totalizer CNF `myrvoldTotalizerCNF mt₁ mt₂`. -/
+theorem myrvoldSATSpec_iff_exists_myrvoldTotalizerCNF (mt₁ mt₂ : MyrvoldType)
+    (σ : MyrvoldSATVar → Bool) :
+    MyrvoldSATSpec mt₁ mt₂ σ ↔
+      ∃ aux : MyrvoldTotalizerAux → Bool,
+        (myrvoldTotalizerCNF mt₁ mt₂).eval (Sum.elim σ aux) = true := by
+  rw [myrvoldSATSpec_iff, myrvoldCNF_eq_append]
+  simp only [myrvoldTotalizerCNF, SatCNF.eval_append, Bool.and_eq_true, SatCNF.eval_mapVars]
+  have hL (f : SquareVar 10 → MyrvoldSATVar) (t : Fin 3)
+      (aux : MyrvoldTotalizerAux → Bool) :
+      Sum.elim σ aux ∘ Sum.map f (fun a ↦ .inl (t, a)) =
+        Sum.elim (σ ∘ f) (fun a ↦ aux (.inl (t, a))) := by
+    ext x; rcases x with v | a <;> rfl
+  have hC (aux : MyrvoldTotalizerAux → Bool) :
+      Sum.elim σ aux ∘ Sum.map id Sum.inr = Sum.elim σ (fun a ↦ aux (.inr a)) := by
+    ext x; rcases x with v | a <;> rfl
+  have hcore (aux : MyrvoldTotalizerAux → Bool) : Sum.elim σ aux ∘ Sum.inl = σ := rfl
+  refine ⟨fun ⟨⟨⟨⟨hP, hQ⟩, hZ⟩, hcore_ev⟩, hcardP, hcardQ⟩ ↦ ?_, fun ⟨aux, h⟩ ↦ ?_⟩
+  · obtain ⟨auxP, hauxP⟩ := (exists_latinTotalizerCNF_iff_eval_latinPairwiseCNF
+      (σ ∘ fun ⟨i, j, k⟩ ↦ .cellP i j k)).mpr hP
+    obtain ⟨auxQ, hauxQ⟩ := (exists_latinTotalizerCNF_iff_eval_latinPairwiseCNF
+      (σ ∘ fun ⟨i, j, k⟩ ↦ .cellQ i j k)).mpr hQ
+    obtain ⟨auxZ, hauxZ⟩ := (exists_latinTotalizerCNF_iff_eval_latinPairwiseCNF
+      (σ ∘ fun ⟨i, j, k⟩ ↦ .cellZ i j k)).mpr hZ
+    obtain ⟨auxCol, hauxCol⟩ := (exists_colourCardTotalizerCNF_iff_squareColourCardSpec
+      mt₁ mt₂ σ).mpr ⟨hcardP, hcardQ⟩
+    let aux : MyrvoldTotalizerAux → Bool
+      | .inl (0, a) => auxP a
+      | .inl (1, a) => auxQ a
+      | .inl (2, a) => auxZ a
+      | .inr a => auxCol a
+    refine ⟨aux, ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩⟩
+    · rw [hL _ 0 aux]; exact hauxP
+    · rw [hL _ 1 aux]; exact hauxQ
+    · rw [hL _ 2 aux]; exact hauxZ
+    · rw [hcore]; exact hcore_ev
+    · rw [hC]; exact hauxCol
+  · rcases h with ⟨⟨⟨⟨hP, hQ⟩, hZ⟩, hcore_ev⟩, hCol⟩
+    rw [hL _ 0 aux] at hP
+    rw [hL _ 1 aux] at hQ
+    rw [hL _ 2 aux] at hZ
+    rw [hcore] at hcore_ev
+    rw [hC] at hCol
+    have hP' := (exists_latinTotalizerCNF_iff_eval_latinPairwiseCNF _).mp ⟨_, hP⟩
+    have hQ' := (exists_latinTotalizerCNF_iff_eval_latinPairwiseCNF _).mp ⟨_, hQ⟩
+    have hZ' := (exists_latinTotalizerCNF_iff_eval_latinPairwiseCNF _).mp ⟨_, hZ⟩
+    obtain ⟨hcardP, hcardQ⟩ :=
+      (exists_colourCardTotalizerCNF_iff_squareColourCardSpec mt₁ mt₂ σ).mp ⟨_, hCol⟩
+    exact ⟨⟨⟨⟨hP', hQ'⟩, hZ'⟩, hcore_ev⟩, hcardP, hcardQ⟩
+
+/-- Equisatisfiability of the expanded Bailleux–Boufkhad CNF `myrvoldTotalizerCNF mt₁ mt₂` with
+`MyrvoldSATSpec mt₁ mt₂`. -/
+theorem satisfiable_myrvoldTotalizerCNF_iff_exists_myrvoldSATSpec (mt₁ mt₂ : MyrvoldType) :
+    (myrvoldTotalizerCNF mt₁ mt₂).Satisfiable ↔
+      ∃ σ : MyrvoldSATVar → Bool, MyrvoldSATSpec mt₁ mt₂ σ := by
+  rw [SatCNF.satisfiable_iff]
+  refine ⟨fun ⟨τ, hτ⟩ ↦ ⟨τ ∘ Sum.inl, (myrvoldSATSpec_iff_exists_myrvoldTotalizerCNF mt₁ mt₂ _).mpr
+    ⟨τ ∘ Sum.inr, by
+      have heq : Sum.elim (τ ∘ Sum.inl) (τ ∘ Sum.inr) = τ := by ext x; cases x <;> rfl
+      rwa [heq]⟩⟩,
+    fun ⟨σ, hσ⟩ ↦ let ⟨aux, haux⟩ :=
+      (myrvoldSATSpec_iff_exists_myrvoldTotalizerCNF mt₁ mt₂ σ).mp hσ; ⟨Sum.elim σ aux, haux⟩⟩
+
+/-- Master soundness and completeness of the expanded Bailleux–Boufkhad totalizer CNF
+`myrvoldTotalizerCNF mt₁ mt₂`: it is satisfiable iff there exists a subsquare-consistent coloured
+TRP `(P, Q)` of ordered types `(mt₁, mt₂)` in normal form. -/
+theorem satisfiable_myrvoldTotalizerCNF_iff (mt₁ mt₂ : MyrvoldType) :
+    (myrvoldTotalizerCNF mt₁ mt₂).Satisfiable ↔ ∃ P Q : ColouredSquare,
+      IsColouredTRP P Q ∧ P.HasMyrvoldType mt₁ ∧ Q.HasMyrvoldType mt₂ ∧
+        IsInNormalForm P Q ∧ IsSubsquareConsistent P.sq Q.sq :=
+  (satisfiable_myrvoldTotalizerCNF_iff_exists_myrvoldSATSpec mt₁ mt₂).trans
+    (exists_satisfying_myrvoldSATSpec_iff mt₁ mt₂)
+
+attribute [nolint defsWithUnderscore]
+  instReprMyrvoldSATVar instReprMyrvoldSATVar.repr TotalizerTree.outVar cardEqConstraint
+  totalizerMergeCNF MyrvoldSATSpec SatCNF.eval latinCardSpec instDecidableEqTotalizerTree
+  instDecidableEqTotalizerTree.decEq zhangOrthoCNF instReprTotalizerTree instReprTotalizerTree.repr
+  directTRPCNF squareColourCNF zhangPhiSquare tripleTableAssign instReprColourCardId
+  instReprColourCardId.repr myrvoldTotalizerCNF totalizerFamilyCNF squareAssign myrvoldCNF
+  colourCardTotalizerCNF pairSquareAssign tripleSquareAssign squareSubsquareCNF
+  instDecidableEqColourCardId instDecidableEqColourCardId.decEq latinTotalizerCNF
+  MyrvoldTotalizerAux impClause SatLit.map latinPairwiseCNF SatCNF.Satisfiable
+  TotalizerTree.auxAssign instDecidableEqSatLit instDecidableEqSatLit.decEq instReprSatLit
+  instReprSatLit.repr totalizerEqCNF compTRPRedundantCNF SatCNF.mapVars SatCNF rowZeroNormalCNF
+  colourConsistencyCNF SquareVar TotalizerTree.size TotalizerTree.cnf SatLit.eval
+  TotalizerTree.ofList SatClause instDecidableEqMyrvoldSATVar instDecidableEqMyrvoldSATVar.decEq
+  tableAssign TotalizerTree.leaves compTRPPrimaryCNF SatLit.negate TotalizerAux SatClause.eval
+  compTRPTernaryCNF squareColourCardSpec rowOrderCNF
+
 end Papers.arxiv_2503_10504

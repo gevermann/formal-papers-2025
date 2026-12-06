@@ -71,7 +71,7 @@ None in this foundational definitions module; source discrepancies are documente
 relevant main theorems in downstream modules.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_20535
 
@@ -85,7 +85,8 @@ section HaarMeasure
 variable (p : ℕ) [hp : Fact p.Prime]
 
 /-- The Borel measurable space structure on `ℚ_[p]`, scoped to `Papers.arxiv_2511_20535`. -/
-noncomputable scoped instance instMeasurableSpacePadic : MeasurableSpace ℚ_[p] := borel ℚ_[p]
+noncomputable scoped instance instMeasurableSpacePadic :
+    MeasurableSpace ℚ_[p] := borel ℚ_[p]
 
 /-- `ℚ_[p]` is a Borel space under `instMeasurableSpacePadic`, scoped to
 `Papers.arxiv_2511_20535`. -/
@@ -93,7 +94,7 @@ scoped instance instBorelSpacePadic : BorelSpace ℚ_[p] := ⟨rfl⟩
 
 /-- The compact unit ball `Metric.closedBall (0 : ℚ_[p]) 1` as a positive compact set in `ℚ_[p]`.
 -/
-noncomputable def padicUnitBall : TopologicalSpace.PositiveCompacts ℚ_[p] where
+@[expose] noncomputable def padicUnitBall : TopologicalSpace.PositiveCompacts ℚ_[p] where
   carrier := Metric.closedBall (0 : ℚ_[p]) 1
   isCompact' := isCompact_closedBall (0 : ℚ_[p]) 1
   interior_nonempty' := ⟨0, interior_maximal Metric.ball_subset_closedBall
@@ -106,22 +107,24 @@ theorem padicUnitBall_def :
 
 /-- The additive Haar measure on `ℚ_[p]` normalized so `Metric.closedBall (0 : ℚ_[p]) 1` has
 measure `1`. -/
-noncomputable def padicHaar : Measure ℚ_[p] := Measure.addHaarMeasure (padicUnitBall p)
+@[expose] noncomputable def padicHaar : Measure ℚ_[p] := Measure.addHaarMeasure (padicUnitBall p)
 theorem padicHaar_def : padicHaar p = Measure.addHaarMeasure (padicUnitBall p) := rfl
 
 /-- The normalized product Haar measure on `ℚ_[p] × ℚ_[p]`. -/
-noncomputable def padicPlaneHaar : Measure (ℚ_[p] × ℚ_[p]) := (padicHaar p).prod (padicHaar p)
+@[expose] noncomputable def padicPlaneHaar : Measure (ℚ_[p] × ℚ_[p]) :=
+  (padicHaar p).prod (padicHaar p)
 theorem padicPlaneHaar_def : padicPlaneHaar p = (padicHaar p).prod (padicHaar p) := rfl
 
 /-- `padicHaar p` is an additive Haar measure on `ℚ_[p]`. -/
-instance instIsAddHaarMeasurePadicHaar : (padicHaar p).IsAddHaarMeasure :=
+scoped instance instIsAddHaarMeasurePadicHaar : (padicHaar p).IsAddHaarMeasure :=
   Measure.isAddHaarMeasure_addHaarMeasure (padicUnitBall p)
 /-- `padicHaar p` is a regular measure on `ℚ_[p]`. -/
-instance instRegularPadicHaar : (padicHaar p).Regular := Measure.regular_addHaarMeasure
+scoped instance instRegularPadicHaar : (padicHaar p).Regular := Measure.regular_addHaarMeasure
 /-- `padicHaar p` is sigma-finite on `ℚ_[p]`. -/
-instance instSigmaFinitePadicHaar : SigmaFinite (padicHaar p) := Measure.sigmaFinite_addHaarMeasure
+scoped instance instSigmaFinitePadicHaar : SigmaFinite (padicHaar p) :=
+  Measure.sigmaFinite_addHaarMeasure
 /-- `padicPlaneHaar p` is an additive Haar measure on `ℚ_[p] × ℚ_[p]`. -/
-instance instIsAddHaarMeasurePadicPlaneHaar : (padicPlaneHaar p).IsAddHaarMeasure := by
+scoped instance instIsAddHaarMeasurePadicPlaneHaar : (padicPlaneHaar p).IsAddHaarMeasure := by
   rw [padicPlaneHaar_def]; infer_instance
 
 theorem padicHaar_closedBall_one : padicHaar p (Metric.closedBall (0 : ℚ_[p]) 1) = 1 := by
@@ -369,7 +372,7 @@ section HenonMap
 variable {p : ℕ} [hp : Fact p.Prime]
 
 /-- The $p$-adic Hénon-like map $f_c(x, y) = (x y + c, x)$ on $\mathbb{Q}_p^2$. -/
-noncomputable def henonLikeMap (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) : ℚ_[p] × ℚ_[p] :=
+@[expose] noncomputable def henonLikeMap (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) : ℚ_[p] × ℚ_[p] :=
   (z.1 * z.2 + c, z.1)
 
 theorem henonLikeMap_def (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) :
@@ -382,7 +385,7 @@ theorem henonLikeMap_def (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) :
     (henonLikeMap c z).2 = z.1 := rfl
 
 /-- The forward filled Julia set $\mathcal{K}^+(f_c)$ of points with bounded forward orbit. -/
-def forwardJuliaSet (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def forwardJuliaSet (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z | Bornology.IsBounded (Set.range fun n : ℕ ↦ (henonLikeMap c)^[n] z)}
 theorem forwardJuliaSet_def (c : ℚ_[p]) :
     forwardJuliaSet c =
@@ -474,7 +477,7 @@ theorem henonLikeMap_neg_one_cycle (c : ℚ_[p]) :
   refine ⟨by simp, by simp [Function.iterate_succ_apply'], by simp [Function.iterate_succ_apply']⟩
 
 /-- The single-step backward formula $f_c^{-1}(x, y) = (y, (x - c)/y)$ on $\mathbb{Q}_p^2$. -/
-noncomputable def backwardStep (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) : ℚ_[p] × ℚ_[p] :=
+@[expose] noncomputable def backwardStep (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) : ℚ_[p] × ℚ_[p] :=
   (z.2, (z.1 - c) / z.2)
 
 theorem backwardStep_def (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) :
@@ -520,7 +523,7 @@ theorem existsUnique_henonLikeMap_eq_iff (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) 
 
 /-- The domain $\mathsf{Q} \subset \mathbb{Q}_p^2$ of points having a unique $n$-th preimage
 under `henonLikeMap c` for every $n \in \mathbb{N}$. -/
-def backwardDomain (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def backwardDomain (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z | ∀ n : ℕ, ∃! w, (henonLikeMap c)^[n] w = z}
 theorem backwardDomain_def (c : ℚ_[p]) :
     backwardDomain c = {z | ∀ n : ℕ, ∃! w, (henonLikeMap c)^[n] w = z} := rfl
@@ -649,7 +652,7 @@ theorem neg_one_mem_backwardDomain_iff (c : ℚ_[p]) : (-1, -1) ∈ backwardDoma
     · rw [backwardStep_neg_one_two hc]; norm_num
 
 /-- The backward filled Julia set $\mathcal{K}^-(f_c) \subset \mathsf{Q}$. -/
-def backwardJuliaSet (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def backwardJuliaSet (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c |
     Bornology.IsBounded ((fun n : ℕ ↦ (backwardStep c)^[n] z) '' Set.Ici 1)}
 theorem backwardJuliaSet_def (c : ℚ_[p]) :
@@ -763,7 +766,7 @@ end HenonMap
 section ShiftedFibonacci
 
 /-- The paper's shifted Fibonacci sequence $(F_n)_{n \ge 0}$ with $F_0 = F_1 = 1$. -/
-def paperFib (n : ℕ) : ℕ := Nat.fib (n + 1)
+@[expose] def paperFib (n : ℕ) : ℕ := Nat.fib (n + 1)
 
 theorem paperFib_def (n : ℕ) : paperFib n = Nat.fib (n + 1) := rfl
 @[simp, grind =] theorem paperFib_zero : paperFib 0 = 1 := rfl
@@ -982,7 +985,7 @@ variable {p : ℕ} [Fact p.Prime]
 /-! #### Small-parameter sets (`‖c‖ < 1`, Section 3 & Section 4) -/
 
 /-- Unit-sphere locus `{(x, y) ∈ Q | ‖x‖ = 1 ∧ ‖y‖ = 1}`. -/
-def unitSphereSet (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def unitSphereSet (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | ‖z.1‖ = 1 ∧ ‖z.2‖ = 1}
 theorem unitSphereSet_def (c : ℚ_[p]) :
     unitSphereSet c = {z ∈ backwardDomain c | ‖z.1‖ = 1 ∧ ‖z.2‖ = 1} := rfl
@@ -990,7 +993,7 @@ theorem unitSphereSet_def (c : ℚ_[p]) :
     z ∈ unitSphereSet c ↔ z ∈ backwardDomain c ∧ ‖z.1‖ = 1 ∧ ‖z.2‖ = 1 := Iff.rfl
 
 /-- Parameter-sphere locus `{(x, y) ∈ Q | ‖x‖ = ‖c‖ ∧ ‖y‖ = ‖c‖}`. -/
-def paramSphereSet (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def paramSphereSet (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | ‖z.1‖ = ‖c‖ ∧ ‖z.2‖ = ‖c‖}
 theorem paramSphereSet_def (c : ℚ_[p]) :
     paramSphereSet c = {z ∈ backwardDomain c | ‖z.1‖ = ‖c‖ ∧ ‖z.2‖ = ‖c‖} := rfl
@@ -998,7 +1001,7 @@ theorem paramSphereSet_def (c : ℚ_[p]) :
     z ∈ paramSphereSet c ↔ z ∈ backwardDomain c ∧ ‖z.1‖ = ‖c‖ ∧ ‖z.2‖ = ‖c‖ := Iff.rfl
 
 /-- Small-parameter outer region `{(x, y) ∈ Q | 1 < ‖x‖ ∧ 1 < ‖y‖}`. -/
-def smallParamB (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def smallParamB (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | 1 < ‖z.1‖ ∧ 1 < ‖z.2‖}
 theorem smallParamB_def (c : ℚ_[p]) :
     smallParamB c = {z ∈ backwardDomain c | 1 < ‖z.1‖ ∧ 1 < ‖z.2‖} := rfl
@@ -1006,7 +1009,7 @@ theorem smallParamB_def (c : ℚ_[p]) :
     z ∈ smallParamB c ↔ z ∈ backwardDomain c ∧ 1 < ‖z.1‖ ∧ 1 < ‖z.2‖ := Iff.rfl
 
 /-- Small-parameter inner region `{(x, y) ∈ Q | ‖x‖ < 1 ∧ ‖y‖ < 1} \ paramSphereSet c`. -/
-def smallParamP (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def smallParamP (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | ‖z.1‖ < 1 ∧ ‖z.2‖ < 1} \ paramSphereSet c
 theorem smallParamP_def (c : ℚ_[p]) :
     smallParamP c = {z ∈ backwardDomain c | ‖z.1‖ < 1 ∧ ‖z.2‖ < 1} \ paramSphereSet c := rfl
@@ -1016,7 +1019,7 @@ theorem smallParamP_def (c : ℚ_[p]) :
   simp only [smallParamP_def, Set.mem_sdiff, Set.mem_ofPred_eq, mem_paramSphereSet_iff]; tauto
 
 /-- Complementary small-parameter region in `backwardDomain c`. -/
-def smallParamA (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def smallParamA (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   backwardDomain c \ (smallParamB c ∪ smallParamP c ∪ paramSphereSet c ∪ unitSphereSet c)
 theorem smallParamA_def (c : ℚ_[p]) :
     smallParamA c =
@@ -1030,7 +1033,7 @@ theorem smallParamA_def (c : ℚ_[p]) :
 /-! #### Large-parameter sets (`‖c‖ > 1`) -/
 
 /-- Core invariant box `{(x, y) ∈ Q | ‖x‖ < ‖c‖ ∧ 1 < ‖y‖ < ‖c‖}` for `1 < ‖c‖`. -/
-def largeParamJ0 (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def largeParamJ0 (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | ‖z.1‖ < ‖c‖ ∧ 1 < ‖z.2‖ ∧ ‖z.2‖ < ‖c‖}
 theorem largeParamJ0_def (c : ℚ_[p]) :
     largeParamJ0 c = {z ∈ backwardDomain c | ‖z.1‖ < ‖c‖ ∧ 1 < ‖z.2‖ ∧ ‖z.2‖ < ‖c‖} := rfl
@@ -1038,7 +1041,7 @@ theorem largeParamJ0_def (c : ℚ_[p]) :
     z ∈ largeParamJ0 c ↔ z ∈ backwardDomain c ∧ ‖z.1‖ < ‖c‖ ∧ 1 < ‖z.2‖ ∧ ‖z.2‖ < ‖c‖ := Iff.rfl
 
 /-- Sequence of preimage regions `(J_i)` absorbing into `largeParamJ0 c` for `1 < ‖c‖`. -/
-def largeParamJ (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
+@[expose] def largeParamJ (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
   | 0 => largeParamJ0 c
   | 1 => {z ∈ backwardDomain c | ‖c‖ < ‖z.1‖ ∧ ‖z.2‖ < ‖c‖ ∧ ‖z.2‖ < ‖z.1‖ ∧ ‖z.1‖ < ‖c‖ * ‖z.2‖}
   | 2 => {z ∈ backwardDomain c |
@@ -1084,13 +1087,13 @@ theorem mem_largeParamJ_two_mul_add_four_iff (c : ℚ_[p]) (n : ℕ) (z : ℚ_[p
   simp only [largeParamJ, hne, ↓reduceIte, hdiv, Set.mem_sep_iff]
 
 /-- Union `⋃ i, largeParamJ c i` of all large-parameter invariant regions. -/
-def largeParamJUnion (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) := ⋃ i : ℕ, largeParamJ c i
+@[expose] def largeParamJUnion (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) := ⋃ i : ℕ, largeParamJ c i
 theorem largeParamJUnion_def (c : ℚ_[p]) : largeParamJUnion c = ⋃ i : ℕ, largeParamJ c i := rfl
 @[simp, grind =] theorem mem_largeParamJUnion_iff (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) :
     z ∈ largeParamJUnion c ↔ ∃ i : ℕ, z ∈ largeParamJ c i := Set.mem_iUnion
 
 /-- Initial boundary set `C_0` of the large-parameter partition. -/
-def largeParamC0 (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def largeParamC0 (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | ‖z.1‖ < ‖c‖ ∧ (‖z.2‖ = 1 ∨ ‖z.2‖ = ‖c‖)} ∪
     {z ∈ backwardDomain c | ‖z.1‖ = ‖c‖ ∧ ‖z.2‖ ≤ ‖c‖}
 theorem largeParamC0_def (c : ℚ_[p]) :
@@ -1102,7 +1105,7 @@ theorem largeParamC0_def (c : ℚ_[p]) :
   simp only [largeParamC0_def, Set.mem_union, Set.mem_ofPred_eq]; tauto
 
 /-- Sequence of boundary curve sets `(C_i)` for `1 < ‖c‖`. -/
-def largeParamCSeq (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
+@[expose] def largeParamCSeq (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
   | 0 => largeParamC0 c
   | k + 1 => let n := k / 2
     if Even k then {z ∈ backwardDomain c |
@@ -1133,7 +1136,7 @@ theorem mem_largeParamCSeq_two_mul_add_two_iff (c : ℚ_[p]) (n : ℕ) (z : ℚ_
   simp only [largeParamCSeq, hne, ↓reduceIte, hdiv, Set.mem_sep_iff]
 
 /-- Sequence of boundary curve sets `(D_i)` (empty for `i < 2`) when `1 < ‖c‖`. -/
-def largeParamDSeq (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
+@[expose] def largeParamDSeq (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
   | 0 => ∅
   | 1 => ∅
   | 2 => {z ∈ backwardDomain c | ‖c‖ < ‖z.1‖ ∧ ‖z.1‖ < ‖c‖ ^ 2 ∧ ‖z.2‖ = ‖c‖}
@@ -1171,7 +1174,7 @@ theorem mem_largeParamDSeq_two_mul_add_four_iff (c : ℚ_[p]) (n : ℕ) (z : ℚ
   simp only [largeParamDSeq, hne, ↓reduceIte, hdiv, Set.mem_sep_iff]
 
 /-- Union `⋃ i, largeParamCSeq c i ∪ largeParamDSeq c (i + 2)` of all boundary curve sets. -/
-def largeParamC (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def largeParamC (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   ⋃ i : ℕ, largeParamCSeq c i ∪ largeParamDSeq c (i + 2)
 theorem largeParamC_def (c : ℚ_[p]) :
     largeParamC c = ⋃ i : ℕ, largeParamCSeq c i ∪ largeParamDSeq c (i + 2) := rfl
@@ -1180,7 +1183,7 @@ theorem largeParamC_def (c : ℚ_[p]) :
   simp [largeParamC_def]
 
 /-- Odd-index sub-slices `(B_k)` partitioning the odd regions `largeParamJ c (2 * n + 1)`. -/
-def largeParamBSlice (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
+@[expose] def largeParamBSlice (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
   | 0 => ∅
   | 1 => {z ∈ backwardDomain c |
       ‖c‖ < ‖z.1‖ ∧ ‖z.1‖ < ‖c‖ ^ 2 ∧ ‖c‖⁻¹ * ‖z.1‖ < ‖z.2‖ ∧ ‖z.2‖ < ‖c‖}
@@ -1222,7 +1225,7 @@ theorem mem_largeParamBSlice_two_mul_add_three_iff (c : ℚ_[p]) (n : ℕ) (z : 
   simp only [largeParamBSlice, hne, ↓reduceIte, hdiv, Set.mem_sep_iff]
 
 /-- Even-index sub-slices `(A_k)` partitioning the even regions `largeParamJ c (2 * n + 2)`. -/
-def largeParamASlice (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
+@[expose] def largeParamASlice (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
   | 0 => ∅
   | 1 => {z ∈ backwardDomain c | ‖c‖ < ‖z.1‖ ∧ ‖z.1‖ ≤ ‖c‖ ^ 2 ∧
       ‖c‖ < ‖z.2‖ ∧ ‖z.2‖ < (‖c‖ * ‖z.1‖) ^ ((2 : ℝ)⁻¹)}
@@ -1268,7 +1271,7 @@ theorem mem_largeParamASlice_two_mul_add_four_iff (c : ℚ_[p]) (n : ℕ) (z : �
   simp only [largeParamASlice, hne, ↓reduceIte, hdiv, Set.mem_sep_iff]
 
 /-- Escape region `{(x, y) ∈ Q | ‖x‖ < ‖c‖ ∧ ‖y‖ < 1}` for `1 < ‖c‖`. -/
-def largeParamF (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def largeParamF (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | ‖z.1‖ < ‖c‖ ∧ ‖z.2‖ < 1}
 theorem largeParamF_def (c : ℚ_[p]) :
     largeParamF c = {z ∈ backwardDomain c | ‖z.1‖ < ‖c‖ ∧ ‖z.2‖ < 1} := rfl
@@ -1276,7 +1279,7 @@ theorem largeParamF_def (c : ℚ_[p]) :
     z ∈ largeParamF c ↔ z ∈ backwardDomain c ∧ ‖z.1‖ < ‖c‖ ∧ ‖z.2‖ < 1 := Iff.rfl
 
 /-- Escape region `{(x, y) ∈ Q | ‖x‖ ≤ ‖c‖ ∧ ‖c‖ < ‖y‖}` for `1 < ‖c‖`. -/
-def largeParamG (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def largeParamG (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | ‖z.1‖ ≤ ‖c‖ ∧ ‖c‖ < ‖z.2‖}
 theorem largeParamG_def (c : ℚ_[p]) :
     largeParamG c = {z ∈ backwardDomain c | ‖z.1‖ ≤ ‖c‖ ∧ ‖c‖ < ‖z.2‖} := rfl
@@ -1284,7 +1287,7 @@ theorem largeParamG_def (c : ℚ_[p]) :
     z ∈ largeParamG c ↔ z ∈ backwardDomain c ∧ ‖z.1‖ ≤ ‖c‖ ∧ ‖c‖ < ‖z.2‖ := Iff.rfl
 
 /-- Escape region `{(x, y) ∈ Q | ‖c‖ < ‖x‖ ∧ ‖y‖ ≤ 1}` for `1 < ‖c‖`. -/
-def largeParamH (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def largeParamH (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | ‖c‖ < ‖z.1‖ ∧ ‖z.2‖ ≤ 1}
 theorem largeParamH_def (c : ℚ_[p]) :
     largeParamH c = {z ∈ backwardDomain c | ‖c‖ < ‖z.1‖ ∧ ‖z.2‖ ≤ 1} := rfl
@@ -1292,7 +1295,7 @@ theorem largeParamH_def (c : ℚ_[p]) :
     z ∈ largeParamH c ↔ z ∈ backwardDomain c ∧ ‖c‖ < ‖z.1‖ ∧ ‖z.2‖ ≤ 1 := Iff.rfl
 
 /-- Sequence of escape regions `(M_i)` for `1 < ‖c‖` (empty at `0`). -/
-def largeParamM (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
+@[expose] def largeParamM (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
   | 0 => ∅
   | k + 1 => let n := k / 2
     if Even k then {z ∈ backwardDomain c |
@@ -1330,7 +1333,7 @@ theorem mem_largeParamM_two_mul_add_two_iff (c : ℚ_[p]) (n : ℕ) (z : ℚ_[p]
   simp only [largeParamM, hne, ↓reduceIte, hdiv, Set.mem_sep_iff]
 
 /-- Union `⋃ i ≥ 1, largeParamM c i` of the large-parameter escape sets. -/
-def largeParamMUnion (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) := ⋃ i ∈ Set.Ici 1, largeParamM c i
+@[expose] def largeParamMUnion (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) := ⋃ i ∈ Set.Ici 1, largeParamM c i
 theorem largeParamMUnion_def (c : ℚ_[p]) :
     largeParamMUnion c = ⋃ i ∈ Set.Ici 1, largeParamM c i := rfl
 @[simp, grind =] theorem mem_largeParamMUnion_iff (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) :
@@ -1339,7 +1342,7 @@ theorem largeParamMUnion_def (c : ℚ_[p]) :
 /-! #### Unit-parameter sets (`‖c‖ = 1`) -/
 
 /-- Unit-sphere boundary set `{(x, y) ∈ Q | max ‖x‖ ‖y‖ = 1}` for `‖c‖ = 1`. -/
-def unitParamC0 (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def unitParamC0 (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | max ‖z.1‖ ‖z.2‖ = 1}
 theorem unitParamC0_def (c : ℚ_[p]) :
     unitParamC0 c = {z ∈ backwardDomain c | max ‖z.1‖ ‖z.2‖ = 1} := rfl
@@ -1363,7 +1366,7 @@ theorem unitParamC0_eq_largeParamC0 {c : ℚ_[p]} (hc : ‖c‖ = 1) :
     · exact ⟨hQ, by rw [hx1]; exact max_eq_left hle⟩
 
 /-- Unit-parameter open unit polydisc `{(x, y) ∈ Q | ‖x‖ < 1 ∧ ‖y‖ < 1}`. -/
-def unitParamF (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def unitParamF (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | ‖z.1‖ < 1 ∧ ‖z.2‖ < 1}
 theorem unitParamF_def (c : ℚ_[p]) :
     unitParamF c = {z ∈ backwardDomain c | ‖z.1‖ < 1 ∧ ‖z.2‖ < 1} := rfl
@@ -1371,7 +1374,7 @@ theorem unitParamF_def (c : ℚ_[p]) :
     z ∈ unitParamF c ↔ z ∈ backwardDomain c ∧ ‖z.1‖ < 1 ∧ ‖z.2‖ < 1 := Iff.rfl
 
 /-- Unit-parameter region `{(x, y) ∈ Q | ‖x‖ ≤ 1 ∧ 1 < ‖y‖}`. -/
-def unitParamG (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def unitParamG (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | ‖z.1‖ ≤ 1 ∧ 1 < ‖z.2‖}
 theorem unitParamG_def (c : ℚ_[p]) :
     unitParamG c = {z ∈ backwardDomain c | ‖z.1‖ ≤ 1 ∧ 1 < ‖z.2‖} := rfl
@@ -1379,7 +1382,7 @@ theorem unitParamG_def (c : ℚ_[p]) :
     z ∈ unitParamG c ↔ z ∈ backwardDomain c ∧ ‖z.1‖ ≤ 1 ∧ 1 < ‖z.2‖ := Iff.rfl
 
 /-- Unit-parameter region `{(x, y) ∈ Q | 1 < ‖x‖ ∧ ‖y‖ ≤ 1}`. -/
-def unitParamH (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] def unitParamH (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {z ∈ backwardDomain c | 1 < ‖z.1‖ ∧ ‖z.2‖ ≤ 1}
 theorem unitParamH_def (c : ℚ_[p]) :
     unitParamH c = {z ∈ backwardDomain c | 1 < ‖z.1‖ ∧ ‖z.2‖ ≤ 1} := rfl
@@ -1387,7 +1390,7 @@ theorem unitParamH_def (c : ℚ_[p]) :
     z ∈ unitParamH c ↔ z ∈ backwardDomain c ∧ 1 < ‖z.1‖ ∧ ‖z.2‖ ≤ 1 := Iff.rfl
 
 /-- Sequence of escape regions `(M_i)` for `‖c‖ = 1` (empty at `0`). -/
-def unitParamM (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
+@[expose] def unitParamM (c : ℚ_[p]) : ℕ → Set (ℚ_[p] × ℚ_[p])
   | 0 => ∅
   | 1 => {z ∈ backwardDomain c | 1 < ‖z.1‖ ∧ ‖z.1‖ ≤ ‖z.2‖}
   | 2 => {z ∈ backwardDomain c | 1 < ‖z.2‖ ∧ ‖z.2‖ ^ 2 ≤ ‖z.1‖}
@@ -1426,7 +1429,7 @@ theorem mem_unitParamM_two_mul_add_four_iff (c : ℚ_[p]) (n : ℕ) (z : ℚ_[p]
   simp only [unitParamM, hne, ↓reduceIte, hdiv, Set.mem_sep_iff]
 
 /-- Union `⋃ i ≥ 1, unitParamM c i` of the unit-parameter escape sets. -/
-def unitParamMUnion (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) := ⋃ i ∈ Set.Ici 1, unitParamM c i
+@[expose] def unitParamMUnion (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) := ⋃ i ∈ Set.Ici 1, unitParamM c i
 theorem unitParamMUnion_def (c : ℚ_[p]) :
     unitParamMUnion c = ⋃ i ∈ Set.Ici 1, unitParamM c i := rfl
 @[simp, grind =] theorem mem_unitParamMUnion_iff (c : ℚ_[p]) (z : ℚ_[p] × ℚ_[p]) :

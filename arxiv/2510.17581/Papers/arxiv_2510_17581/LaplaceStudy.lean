@@ -20,9 +20,9 @@ import Mathlib.Analysis.Calculus.FDeriv.Pow
 /-!
 # Case Study 2: Two-Dimensional Laplace Inverse Problem
 
-Formalization of Section 3.2 (`\label{subsec:cs_2}`, `sections/study_cases.tex`) and the
-corresponding Section 6.2 parameter setup (`\label{subsec:lap_pde}`,
-`sections/numerical_results.tex`) of Macedo and Bueno (*An Inexact General Descent Method with
+Formalization of Section 3.2 (`sections/study_cases.tex:78-234`) and the
+corresponding Section 6.2 parameter setup (`sections/numerical_results.tex:180-251`)
+of Macedo and Bueno (*An Inexact General Descent Method with
 Applications in Differential Equation-Constrained Optimization*, `arXiv:2510.17581v1`).
 
 ## Main declarations
@@ -52,15 +52,15 @@ Applications in Differential Equation-Constrained Optimization*, `arXiv:2510.175
 
 ## Source correspondence
 
-Corresponds to `sections/study_cases.tex` (`\label{subsec:cs_2}`,
-`\eqref{eq:bvp_lap}`) and `sections/numerical_results.tex`.
+Corresponds to `sections/study_cases.tex` (Section 3.2, Eq. (7) at `lines 82-88`)
+and `sections/numerical_results.tex` (Section 6.2, `lines 180-251`).
 
 ## Formalization Notes
 
 None for the results in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -71,6 +71,7 @@ namespace Papers.arxiv_2510_17581
 section CaseStudy2
 
 /-- Dirichlet boundary polynomial `f(y; z) = ∑ k, z_k y^k` on the right edge `x = 1` (`∂Ω₄`). -/
+@[expose, nolint defsWithUnderscore]
 def laplaceBoundaryPoly {ℓ : ℕ} (z : EuclideanSpace ℝ (Fin (ℓ + 1))) (y : ℝ) : ℝ :=
   ∑ k : Fin (ℓ + 1), z k * y ^ (k : ℕ)
 
@@ -80,6 +81,7 @@ theorem laplaceBoundaryPoly_def {ℓ : ℕ} (z : EuclideanSpace ℝ (Fin (ℓ + 
 
 /-- Diagonal `(M + 2) × (M + 2)` block `T` of the 2D Laplace finite-difference discretization
 (identity on boundary indices `0` and `M + 1`, and `tridiag(1, -4, 1)` on interior rows). -/
+@[expose, nolint defsWithUnderscore]
 def laplaceDiagBlock (M : ℕ) : Matrix (Fin (M + 2)) (Fin (M + 2)) ℝ :=
   Matrix.of fun i j ↦
     if i.1 = 0 ∨ i.1 = M + 1 then
@@ -112,6 +114,7 @@ theorem laplaceDiagBlock_apply (M : ℕ) (i j : Fin (M + 2)) :
 
 /-- Off-diagonal `(M + 2) × (M + 2)` block `B` of the 2D Laplace discretization (`1` on interior
 diagonal entries `1 ≤ i.1 ≤ M` with `i.1 = j.1`, and `0` elsewhere). -/
+@[expose, nolint defsWithUnderscore]
 def laplaceOffBlock (M : ℕ) : Matrix (Fin (M + 2)) (Fin (M + 2)) ℝ :=
   Matrix.of fun i j ↦
     if 1 ≤ i.1 ∧ i.1 ≤ M ∧ i.1 = j.1 then 1 else 0
@@ -130,6 +133,7 @@ theorem laplaceOffBlock_apply (M : ℕ) (i j : Fin (M + 2)) :
 
 /-- Full `(M + 2)² × (M + 2)²` block-tridiagonal finite-difference matrix `A` for the 2D Laplace
 Dirichlet problem, indexed by row-major pairs `(j, k) : Fin (M + 2) × Fin (M + 2)`. -/
+@[expose, nolint defsWithUnderscore]
 def laplaceStateMatrix (M : ℕ) :
     Matrix (Fin (M + 2) × Fin (M + 2)) (Fin (M + 2) × Fin (M + 2)) ℝ :=
   Matrix.of fun p q ↦
@@ -163,6 +167,7 @@ theorem laplaceStateMatrix_apply (M : ℕ) (p q : Fin (M + 2) × Fin (M + 2)) :
 
 /-- Flattened `Fin ((M + 2) * (M + 2))` version of `laplaceStateMatrix M` obtained by reindexing
 along `finProdFinEquiv.symm`. -/
+@[expose, nolint defsWithUnderscore]
 def laplaceStateMatrixFlat (M : ℕ) :
     Matrix (Fin ((M + 2) * (M + 2))) (Fin ((M + 2) * (M + 2))) ℝ :=
   (laplaceStateMatrix M).submatrix finProdFinEquiv.symm finProdFinEquiv.symm
@@ -175,16 +180,19 @@ theorem laplaceStateMatrixFlat_def (M : ℕ) :
 
 /-- Boundary grid points `(j, k) ∈ Fin (M + 2) × Fin (M + 2)` where `j ∈ {0, M + 1}` or
 `k ∈ {0, M + 1}`. -/
+@[nolint defsWithUnderscore]
 abbrev LaplaceBoundaryIdx (M : ℕ) : Type :=
   { p : Fin (M + 2) × Fin (M + 2) //
     p.1.1 = 0 ∨ p.1.1 = M + 1 ∨ p.2.1 = 0 ∨ p.2.1 = M + 1 }
 
 /-- Canonical embedding of interior `(M × M)` indices into `(M + 2) × (M + 2)` indices. -/
+@[expose, nolint defsWithUnderscore]
 def laplaceInteriorEmbed (M : ℕ) (q : Fin M × Fin M) : Fin (M + 2) × Fin (M + 2) :=
   (⟨q.1.1 + 1, by omega⟩, ⟨q.2.1 + 1, by omega⟩)
 
 /-- Canonical decomposition `(Fin M × Fin M) ⊕ LaplaceBoundaryIdx M ≃ Fin (M + 2) × Fin (M + 2)`
 separating the `M × M` interior nodes from the `4M + 4` boundary nodes. -/
+@[expose, nolint defsWithUnderscore]
 def laplaceSplitEquiv (M : ℕ) :
     (Fin M × Fin M) ⊕ LaplaceBoundaryIdx M ≃ Fin (M + 2) × Fin (M + 2) where
   toFun := Sum.elim (laplaceInteriorEmbed M) Subtype.val
@@ -211,6 +219,7 @@ def laplaceSplitEquiv (M : ℕ) :
 
 /-- Interior-to-boundary coupling block appearing in the upper-right block of `laplaceStateMatrix`
 after splitting into interior and boundary indices. -/
+@[expose, nolint defsWithUnderscore]
 def laplaceBoundaryCoupling (M : ℕ) :
     Matrix (Fin M × Fin M) (LaplaceBoundaryIdx M) ℝ :=
   Matrix.of fun q b ↦ laplaceStateMatrix M (laplaceInteriorEmbed M q) b.1
@@ -353,6 +362,7 @@ theorem laplaceStateMatrixFlat_isUnit (M : ℕ) : IsUnit (laplaceStateMatrixFlat
 /-- Right-hand side vector `b(z) : EuclideanSpace ℝ (Fin (M + 2) × Fin (M + 2))` for the 2D
 Laplace Dirichlet problem: zero everywhere except `j = M + 1` (`∂Ω₄`, `x = 1`), where entry
 `(M + 1, k)` equals `laplaceBoundaryPoly z (odeGridPoint M k)`. -/
+@[expose, nolint defsWithUnderscore]
 def laplaceRhs (ℓ M : ℕ) (z : EuclideanSpace ℝ (Fin (ℓ + 1))) :
     EuclideanSpace ℝ (Fin (M + 2) × Fin (M + 2)) :=
   WithLp.toLp 2 fun p : Fin (M + 2) × Fin (M + 2) ↦
@@ -375,6 +385,7 @@ theorem laplaceRhs_apply (ℓ M : ℕ) (z : EuclideanSpace ℝ (Fin (ℓ + 1)))
 
 /-- Exact discrete 2D Laplace state `u(z) = A⁻¹ *ᵥ b(z)` in
 `EuclideanSpace ℝ (Fin (M + 2) × Fin (M + 2))`. -/
+@[expose, nolint defsWithUnderscore]
 def laplaceExactState (ℓ M : ℕ) (z : EuclideanSpace ℝ (Fin (ℓ + 1))) :
     EuclideanSpace ℝ (Fin (M + 2) × Fin (M + 2)) :=
   WithLp.toLp 2 ((laplaceStateMatrix M)⁻¹ *ᵥ (laplaceRhs ℓ M z).ofLp)
@@ -386,6 +397,7 @@ theorem laplaceExactState_def (ℓ M : ℕ) (z : EuclideanSpace ℝ (Fin (ℓ + 
   rfl
 
 /-- Discrete 2D Laplace state residual `R(z, y) = A *ᵥ y - b(z)`. -/
+@[expose, nolint defsWithUnderscore]
 def laplaceStateResidual (ℓ M : ℕ) (z : EuclideanSpace ℝ (Fin (ℓ + 1)))
     (y : EuclideanSpace ℝ (Fin (M + 2) × Fin (M + 2))) :
     EuclideanSpace ℝ (Fin (M + 2) × Fin (M + 2)) :=
@@ -441,6 +453,7 @@ theorem existsUnique_laplaceExactState_eq_zero (ℓ M : ℕ)
     fun _ hy ↦ eq_laplaceExactState_of_laplaceStateResidual_eq_zero ℓ M z hy⟩
 
 /-- Full-space objective `F(z, y) = ∑ p ∈ idxSet, (y p - uRef p)²` for Case Study 2. -/
+@[expose, nolint defsWithUnderscore]
 def laplaceFullObj (ℓ M : ℕ) (idxSet : Finset (Fin (M + 2) × Fin (M + 2)))
     (uRef : Fin (M + 2) × Fin (M + 2) → ℝ)
     (_z : EuclideanSpace ℝ (Fin (ℓ + 1)))
@@ -454,6 +467,7 @@ theorem laplaceFullObj_def (ℓ M : ℕ) (idxSet : Finset (Fin (M + 2) × Fin (M
     laplaceFullObj ℓ M idxSet uRef z y = ∑ p ∈ idxSet, (y p - uRef p) ^ 2 := rfl
 
 /-- Reduced-space objective `F̃(z) = ∑ p ∈ idxSet, (u_p(z) - uRef p)²` for Case Study 2. -/
+@[expose, nolint defsWithUnderscore]
 def laplaceReducedObj (ℓ M : ℕ) (idxSet : Finset (Fin (M + 2) × Fin (M + 2)))
     (uRef : Fin (M + 2) × Fin (M + 2) → ℝ) (z : EuclideanSpace ℝ (Fin (ℓ + 1))) : ℝ :=
   ∑ p ∈ idxSet, (laplaceExactState ℓ M z p - uRef p) ^ 2
@@ -520,10 +534,12 @@ theorem differentiableAt_laplaceReducedObj (ℓ M : ℕ)
     ((hcomp p).sub (differentiableAt_const _)).pow 2
 
 /-- Section 6.2 reference control vector `z_ref = [0, 1, -1]ᵀ` (`ℓ = 2`). -/
+@[expose, nolint defsWithUnderscore]
 def caseStudy2ZRef : EuclideanSpace ℝ (Fin 3) :=
   !₂[0, 1, -1]
 
 /-- Section 6.2 initial control iterate `z₀ = [0.5, 1.0, 0.25]ᵀ` (`ℓ = 2`). -/
+@[expose, nolint defsWithUnderscore]
 def caseStudy2Z0 : EuclideanSpace ℝ (Fin 3) :=
   !₂[0.5, 1.0, 0.25]
 

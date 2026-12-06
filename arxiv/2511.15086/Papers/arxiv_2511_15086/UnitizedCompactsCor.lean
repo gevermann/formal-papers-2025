@@ -11,10 +11,16 @@ module
 -/
 
 public import PaperLib.Analysis.CStarAlgebra.Calkin
+public import PaperLib.Analysis.CStarAlgebra.Irreducible
 public import PaperLib.RingTheory.TwoSidedIdeal.Prime
-public import Papers.arxiv_2511_15086.UnitizedCompactsThm
+public import Papers.arxiv_2511_15086.Defs
 public import TauCeti.Analysis.CStarAlgebra.Module.Self
 
+import Papers.arxiv_2511_15086.UnitizedCompactsThm
+import Papers.arxiv_2511_15086.CompactAndDichotomy
+import Papers.arxiv_2511_15086.Prime
+import Papers.arxiv_2511_15086.PureStateDichotomy
+import PaperLib.Analysis.CStarAlgebra.Excision
 import PaperLib.Analysis.CStarAlgebra.Prime
 import Mathlib.Analysis.CStarAlgebra.Unitization
 import Mathlib.RingTheory.TwoSidedIdeal.Kernel
@@ -23,11 +29,10 @@ import TauCeti.Topology.Algebra.Ring.TwoSidedIdeal
 /-!
 # Corollary 4.3 and Section 4 $C^*$-Algebra Structural Implications (`arXiv:2511.15086`)
 
-Formalization of Theorem 4.2 (`\label{th5.3}`) on the canonical carrier
-`Unitization ℂ (ContinuousLinearMap.compactTwoSidedIdeal ℂ H)`, Corollary 4.3
-(`\label{Cor:cpt-op}`), the Section 4 structural implications (`elementary → simple → primitive
-→ prime`), and Open Problems 4.4–4.5 from Daptari, Igarashi, Nakamura, and Tanaka
-(`arXiv:2511.15086`).
+Formalization of Theorem 4.2 on the canonical carrier
+`Unitization ℂ (ContinuousLinearMap.compactTwoSidedIdeal ℂ H)`, Corollary 4.3,
+the Section 4 structural implications (`elementary → simple → primitive → prime`),
+and Open Problems 4.4–4.5 from Daptari, Igarashi, Nakamura, and Tanaka (`arXiv:2511.15086`).
 -/
 
 open Filter Set Topology Unitization
@@ -44,6 +49,7 @@ open scoped CompactIdealCarrier
 universe u
 
 /-- Right multiplication action of `(Unitization ℂ (compactTwoSidedIdeal ℂ H))ᵐᵒᵖ` on itself. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instSMulMulOppositeUnitizedCompactIdeal
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] :
     SMul (Unitization ℂ (ContinuousLinearMap.compactTwoSidedIdeal ℂ H))ᵐᵒᵖ
@@ -266,7 +272,7 @@ private noncomputable def unitizationCompactTwoSidedIdealFaithfulIrredRep
       have hsmul : (⟪x, x⟫_ℂ)⁻¹ • (⟪x, x⟫_ℂ • y) ∈ W := W.smul_mem _ hmem
       rwa [smul_smul, inv_mul_cancel₀ (inner_self_ne_zero.mpr hx0), one_smul] at hsmul
 
-/-- **Theorem 4.2 (`\label{th5.3}`)**: Let $\mathcal{H}$ be a nonseparable infinite-dimensional
+/-- **Theorem 4.2**: Let $\mathcal{H}$ be a nonseparable infinite-dimensional
 complex Hilbert space. Then quasi-strong Birkhoff–James orthogonality $\perp_{BJ}^q$ and ordinary
 Birkhoff–James orthogonality $\perp_{BJ}$ are equivalent on the minimal unitization
 $\mathcal{K}(\mathcal{H})^\sim$. -/
@@ -278,7 +284,7 @@ theorem bjEquivQuasiStrong_unitization_compactOperators_of_not_separable
   bjEquivQuasiStrong_of_cstarStarAlgEquiv (unitizationCompactIdealCarrierEquiv (H := H))
     (bjEquivQuasiStrong_unitization_compactIdealCarrier_of_not_separable hsep hH)
 
-/-- **Corollary 4.3 (`\label{Cor:cpt-op}`)**: Let $\mathcal{H}$ be an infinite-dimensional
+/-- **Corollary 4.3**: Let $\mathcal{H}$ be an infinite-dimensional
 complex Hilbert space. Then quasi-strong and ordinary Birkhoff–James orthogonality are
 equivalent on $\mathcal{K}(\mathcal{H})^\sim$ if and only if $\mathcal{H}$ is nonseparable. -/
 theorem bjEquivQuasiStrong_unitization_compactOperators_iff_not_separable
@@ -296,6 +302,7 @@ theorem bjEquivQuasiStrong_unitization_compactOperators_iff_not_separable
 
 /-- A complex $C^*$-algebra `A` is **elementary** if it is $*$-isomorphic to
 $\mathcal{K}(\mathcal{H})$ for some nonzero complex Hilbert space $\mathcal{H}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsElementaryCStarAlgebra (A : Type u) [NonUnitalCStarAlgebra A] : Prop :=
   ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H)
     (_ : CompleteSpace H) (_ : Nontrivial H),
@@ -303,11 +310,13 @@ def IsElementaryCStarAlgebra (A : Type u) [NonUnitalCStarAlgebra A] : Prop :=
 
 /-- A complex $C^*$-algebra `A` is **simple** if it is nontrivial and has no nontrivial closed
 two-sided ideals. -/
+@[expose, nolint defsWithUnderscore]
 def IsSimpleCStarAlgebra (A : Type*) [NonUnitalCStarAlgebra A] : Prop :=
   Nontrivial A ∧ ∀ I : TwoSidedIdeal A, IsClosed (I : Set A) → I = ⊥ ∨ I = ⊤
 
 /-- A complex $C^*$-algebra `A` is **primitive** if it admits a faithful irreducible
 $*$-representation on a complex Hilbert space. -/
+@[expose, nolint defsWithUnderscore]
 def IsPrimitiveCStarAlgebra (A : Type u) [NonUnitalCStarAlgebra A] : Prop :=
   ∃ (H : Type u) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H)
     (π : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)), π.IsIrreducible ∧ Function.Injective π
@@ -366,6 +375,8 @@ theorem isElementaryCStarAlgebra_imp_isSimpleCStarAlgebra {A : Type u} [NonUnita
     refine ⟨-x, I.neg_mem hxI, ?_⟩
     have hneg : f (-x) = -f x := map_neg f x
     change (f (-x)).1 = -(f x).1; rw [hneg]; rfl
+  have : StarOrderedRing (ContinuousLinearMap.compactTwoSidedIdeal ℂ H) :=
+    instStarOrderedRingIdeal (ContinuousLinearMap.compactTwoSidedIdeal ℂ H)
   have hS_mul_left : ∀ (B : H →L[ℂ] H) {T : H →L[ℂ] H}, T ∈ S → B * T ∈ S := by
     rintro B _ ⟨x, hxI, rfl⟩
     have hcont : Continuous (fun y : ContinuousLinearMap.compactTwoSidedIdeal ℂ H ↦ B * y.1) :=
@@ -460,7 +471,7 @@ theorem isSimpleCStarAlgebra_imp_isPrimitiveCStarAlgebra {A : Type u}
   refine ⟨ω.GNS, inferInstance, inferInstance, inferInstance, π, hirr, ?_⟩
   exact (TwoSidedIdeal.ker_eq_bot (f := π)).mp hker_bot
 
-/-- Every primitive $C^*$-algebra is prime (`\cite[II.5.4.6]{Bla06}`). -/
+/-- Every primitive $C^*$-algebra is prime (Blackadar, *Operator Algebras*, II.5.4.6). -/
 theorem isPrimitiveCStarAlgebra_imp_isPrimeRing {A : Type u} [NonUnitalCStarAlgebra A]
     (hprim : IsPrimitiveCStarAlgebra A) : IsPrimeRing A := by
   rcases hprim with ⟨H, _, _, _, π, hirr, hinj⟩
@@ -628,14 +639,14 @@ theorem isPrimitiveCStarAlgebra_unitization_compactOperators {H : Type u}
 
 /-- **Open Problem 4.4** (`arXiv:2511.15086`, Section 4): Does every simple $C^*$-algebra satisfy
 equivalence of quasi-strong and ordinary Birkhoff–James orthogonality? -/
-def SimpleImpliesBJEquivQuasiStrongProblem : Prop :=
+@[expose, nolint defsWithUnderscore] def SimpleImpliesBJEquivQuasiStrongProblem : Prop :=
   ∀ (A : Type u) [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A],
     IsSimpleCStarAlgebra A → BJEquivQuasiStrong A A
 
 /-- **Open Problem 4.5** (`arXiv:2511.15086`, Section 4): Is every $C^*$-algebra on
 which quasi-strong and ordinary Birkhoff–James orthogonality are equivalent necessarily
 primitive? -/
-def BJEquivQuasiStrongImpliesPrimitiveProblem : Prop :=
+@[expose, nolint defsWithUnderscore] def BJEquivQuasiStrongImpliesPrimitiveProblem : Prop :=
   ∀ (A : Type u) [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A],
     BJEquivQuasiStrong A A → IsPrimitiveCStarAlgebra A
 

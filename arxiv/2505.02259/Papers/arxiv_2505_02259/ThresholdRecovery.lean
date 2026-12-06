@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanislav Semenov, "Smooth Integer Encoding
-   via Integral Balance", arXiv:2505.02259, https://arxiv.org/abs/2505.02259. Original paper
+   via Integral Balance", arXiv:2505.02259v1, https://arxiv.org/abs/2505.02259. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,64 +11,64 @@ module
 -/
 
 public import Papers.arxiv_2505_02259.Defs
-public import Papers.arxiv_2505_02259.SeriesConvergence
 
 import Mathlib.Analysis.Real.Pi.Bounds
+import Papers.arxiv_2505_02259.SeriesConvergence
 
 /-!
-# Threshold-Based Integer Recovery, Perturbation Stability, Table 1, and Erratum 2
+# Threshold-Based Integer Recovery, Perturbation Stability, Table 1, and Note 2
 
-Formalizes Sections 4 and 5.4 of `arXiv:2505.02259` under standard Lean axioms: threshold-based
-integer recovery (`IsMinThresholdMatch`), local-minimum near-zero search (`IsLocalMinNearZero`),
-triangle-inequality perturbation stability, bounded-shift (`|N - N₀| ≤ 1`) recovery under an
-amplitude-separation condition, necessity of separation when perturbations are bounded by `ε / 2`,
-the Erratum 2 refutation of small-`ε` local-minimum recovery, exact rational values of `partialSum`
-for `N = 1, ..., 8`, the Section 5.4 benchmark recovery (`δ = 0.2`, `I* = 0.028`, `ε = 0.005`), and
-a joint nonvacuity witness.
+Formalizes Sections 5.1–5.2 and 7.4 of `arXiv:2505.02259v1` under standard Lean axioms:
+threshold-based integer recovery (`IsMinThresholdMatch`), local-minimum near-zero search
+(`IsLocalMinNearZero`), triangle-inequality perturbation stability, bounded-shift (`|N - N₀| ≤ 1`)
+recovery under an amplitude-separation condition, necessity of separation when perturbations are
+bounded by `ε / 2`, the Note 2 refutation of small-`ε` local-minimum recovery, exact rational
+values of `partialSum` for `N = 1, ..., 8`, the Section 7.4 benchmark recovery
+(`δ = 0.2`, `I* = 0.028`, `ε = 0.005`), and a joint nonvacuity witness.
 
 ## Main declarations
 
 - `Papers.arxiv_2505_02259.IsMinThresholdMatch`: minimal positive integer `N ≥ 1` matching
   `|I N - Istar| < ε`.
-- `Papers.arxiv_2505_02259.IsLocalMinNearZero`: Section 4.1 local-minimum near-zero predicate.
+- `Papers.arxiv_2505_02259.IsLocalMinNearZero`: Section 5.1 local-minimum near-zero predicate.
 - `Papers.arxiv_2505_02259.partialSum_one`, ..., `Papers.arxiv_2505_02259.partialSum_eight`:
   exact rational values of `S(1), ..., S(8)`.
 - `Papers.arxiv_2505_02259.no_local_min_abs_integralMap_ge_three`,
-  `Papers.arxiv_2505_02259.empty_local_min_near_zero_small_eps`: Erratum 2 refutation showing
-  that `|I(k)|` has no local minima for `k ≥ 3` and that the Section 4.1 recovery set is empty
+  `Papers.arxiv_2505_02259.empty_local_min_near_zero_small_eps`: Note 2 refutation showing
+  that `|I(k)|` has no local minima for `k ≥ 3` and that the Section 5.1 recovery set is empty
   whenever `ε ≤ δ * √(2π) / 8`.
 - `Papers.arxiv_2505_02259.threshold_perturbation_triangle`,
   `Papers.arxiv_2505_02259.threshold_target_perturbation_triangle`,
   `Papers.arxiv_2505_02259.recovery_shift_le_one_of_separation`,
-  `Papers.arxiv_2505_02259.recovery_shift_large_without_separation`: Section 4.2 triangle-based
+  `Papers.arxiv_2505_02259.recovery_shift_large_without_separation`: Section 5.2 triangle-based
   stability, faithful `±1` shift guarantee under separation, and counterexample without separation.
 - `Papers.arxiv_2505_02259.example_recovery_delta_point_two`,
-  `Papers.arxiv_2505_02259.nonvacuity_threshold_recovery`: Section 5.4 / Table 1 witness
+  `Papers.arxiv_2505_02259.nonvacuity_threshold_recovery`: Section 7.4 / Table 1 witness
   recovering `N = 8` for `δ = 1 / 5`, `I* = 28 / 1000`, `ε = 5 / 1000` and joint stability witness.
 
 ## Source correspondence
 
-Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259`):
+Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259v1`):
 
-- Section 4.1 (`lines 335–344`): `IsLocalMinNearZero`,
+- Section 5.1 (`lines 335–344`): `IsLocalMinNearZero`,
   `no_local_min_abs_integralMap_ge_three`, `empty_local_min_near_zero_small_eps`.
-- Section 4.2 (`lines 345–368`): `threshold_perturbation_triangle`,
+- Section 5.2 (`lines 345–368`): `threshold_perturbation_triangle`,
   `threshold_target_perturbation_triangle`, `recovery_shift_le_one_of_separation`,
   `recovery_shift_large_without_separation`.
-- Section 5.4, Table 1, and Appendix E.2 (`lines 514–556, 1220–1234`): `IsMinThresholdMatch`,
+- Section 7.4, Table 1, and Appendix E.2 (`lines 514–556, 1220–1234`): `IsMinThresholdMatch`,
   `partialSum_one`–`partialSum_eight`, `example_recovery_delta_point_two`,
   `nonvacuity_threshold_recovery`.
 
 ## Formalization Notes
 
-- **Erratum 2 (Section 4.1, `line 339`)**: The paper proposes recovering `N` as the smallest `k`
+- **Note 2 (Section 5.1, `line 339`)**: The paper proposes recovering `N` as the smallest `k`
   such that `|I(k)| < ε` and `|I(k)|` is a local minimum. Because `|I(k)|` is strictly decreasing
-  for all `k ≥ 3` (`no_local_min_abs_integralMap_ge_three`) and `|I(1)| > |I(0)| = 0`, the unique
-  positive local minimum of `|I(k)|` is `k = 2` with `|I(2)| = δ * √(2π) / 8`. Hence for any
-  tolerance `0 < ε ≤ δ * √(2π) / 8`, the recovery set is empty
-  (`empty_local_min_near_zero_small_eps`). Section 5.4 and Appendix E.2 use the minimal threshold
-  crossing `IsMinThresholdMatch` instead.
-- **Section 4.2 (`lines 347–351`)**: Without an explicit separation hypothesis on earlier iterates
+  for all `k ≥ 3` (`no_local_min_abs_integralMap_ge_three`) and `|I(2)| < |I(1)|` (with
+  `|I(1)| > |I(0)| = 0`), the unique positive local minimum of `|I(k)|` is `k = 2` with
+  `|I(2)| = δ * √(2π) / 8`. Hence for any tolerance `0 < ε ≤ δ * √(2π) / 8`, the recovery set
+  is empty (`empty_local_min_near_zero_small_eps`). Section 7.4 and Appendix E.2 use the minimal
+  threshold crossing `IsMinThresholdMatch` instead.
+- **Section 5.2 (`lines 347–351`)**: Without an explicit separation hypothesis on earlier iterates
   and a closeness assumption at `N₀` or `N₀ + 1`, perturbations satisfying `|ΔI k| < ε / 2` can
   shift the minimal threshold match by `2` or more (`recovery_shift_large_without_separation`).
   With the separation hypothesis (`recovery_shift_le_one_of_separation`), the shift is at most `1`.
@@ -81,7 +81,7 @@ namespace Papers.arxiv_2505_02259
 open Filter
 
 /-- `IsMinThresholdMatch I Istar ε N` asserts that `N ≥ 1` is the smallest positive integer
-satisfying `|I N - Istar| < ε`, matching the recovery criterion in Section 5.4 and Appendix E.2. -/
+satisfying `|I N - Istar| < ε`, matching the recovery criterion in Section 7.4 and Appendix E.2. -/
 def IsMinThresholdMatch (I : ℕ → ℝ) (Istar ε : ℝ) (N : ℕ) : Prop :=
   1 ≤ N ∧ |I N - Istar| < ε ∧ ∀ k, 1 ≤ k → k < N → ε ≤ |I k - Istar|
 
@@ -90,14 +90,13 @@ lemma isMinThresholdMatch_def (I : ℕ → ℝ) (Istar ε : ℝ) (N : ℕ) :
       (1 ≤ N ∧ |I N - Istar| < ε ∧ ∀ k, 1 ≤ k → k < N → ε ≤ |I k - Istar|) := by
   rfl
 
-@[simp]
 lemma isMinThresholdMatch_iff (I : ℕ → ℝ) (Istar ε : ℝ) (N : ℕ) :
     IsMinThresholdMatch I Istar ε N ↔
       1 ≤ N ∧ |I N - Istar| < ε ∧ ∀ k, 1 ≤ k → k < N → ε ≤ |I k - Istar| := by
   exact Iff.rfl
 
 /-- `IsLocalMinNearZero I ε k` asserts that `k ≥ 1` satisfies `|I k| < ε` and is a discrete local
-minimum of `|I|` on `ℕ`, matching Section 4.1 (`line 339`). -/
+minimum of `|I|` on `ℕ`, matching Section 5.1 (`line 339`). -/
 def IsLocalMinNearZero (I : ℕ → ℝ) (ε : ℝ) (k : ℕ) : Prop :=
   1 ≤ k ∧ |I k| < ε ∧ |I k| ≤ |I (k - 1)| ∧ |I k| ≤ |I (k + 1)|
 
@@ -106,7 +105,6 @@ lemma isLocalMinNearZero_def (I : ℕ → ℝ) (ε : ℝ) (k : ℕ) :
       (1 ≤ k ∧ |I k| < ε ∧ |I k| ≤ |I (k - 1)| ∧ |I k| ≤ |I (k + 1)|) := by
   rfl
 
-@[simp]
 lemma isLocalMinNearZero_iff (I : ℕ → ℝ) (ε : ℝ) (k : ℕ) :
     IsLocalMinNearZero I ε k ↔
       1 ≤ k ∧ |I k| < ε ∧ |I k| ≤ |I (k - 1)| ∧ |I k| ≤ |I (k + 1)| := by
@@ -224,7 +222,7 @@ theorem local_min_abs_integralMap_eq_two {δ ε : ℝ} (hδ : 0 < δ) {k : ℕ}
   · rfl
   · exact absurd (no_local_min_abs_integralMap_ge_three hδ hk3) (not_lt.mpr hright)
 
-/-- Erratum 2 counterexample (Section 4.1): for every `0 < δ` and every `ε ≤ δ * √(2π) / 8` (in
+/-- Note 2 counterexample (Section 5.1): for every `0 < δ` and every `ε ≤ δ * √(2π) / 8` (in
 particular every tolerance `0 < ε ≤ δ * √(2π) / 8`), there exists no `k : ℕ` satisfying
 `IsLocalMinNearZero (integralMap δ) ε k`. -/
 theorem empty_local_min_near_zero_small_eps {δ ε : ℝ} (hδ : 0 < δ)
@@ -239,7 +237,7 @@ theorem empty_local_min_near_zero_small_eps {δ ε : ℝ} (hδ : 0 < δ)
   rw [habs] at hk
   linarith
 
-/-- Triangle-inequality bound from Section 4.2 (`lines 354–363`): if `|I(N)| < ε / 2` and
+/-- Triangle-inequality bound from Section 5.2 (`lines 354–363`): if `|I(N)| < ε / 2` and
 `|ΔI| < ε / 2`, then `|I(N) + ΔI| < ε`. -/
 theorem threshold_perturbation_triangle {δ ε ΔI : ℝ} {N : ℕ}
     (hI : |integralMap δ N| < ε / 2) (hΔ : |ΔI| < ε / 2) :
@@ -260,7 +258,7 @@ theorem threshold_target_perturbation_triangle {δ Istar ε ΔI : ℝ} {N : ℕ}
     _ < ε / 2 + ε / 2 := add_lt_add hI hΔ
     _ = ε := add_halves ε
 
-/-- Faithful repair of Section 4.2 (`lines 347–351`): under separation `ε + |ΔI k| ≤ |I k - I*|`
+/-- Faithful repair of Section 5.2 (`lines 347–351`): under separation `ε + |ΔI k| ≤ |I k - I*|`
 for `1 ≤ k < N₀ - 1` and closeness `|I k - I*| + |ΔI k| < ε` at either `k = N₀` or `k = N₀ + 1`,
 any minimal threshold match `N` of `k ↦ I k + ΔI k` satisfies `N₀ - 1 ≤ N ∧ N ≤ N₀ + 1`. -/
 theorem recovery_shift_le_one_of_separation
@@ -419,7 +417,7 @@ private lemma example_point_two_early_sep {k : ℕ} (hk1 : 1 ≤ k) (hk8 : k < 8
     rw [abs_of_neg (by linarith)]
     linarith
 
-/-- Section 5.4 / Table 1 concrete recovery benchmark (`lines 514–556`): for `δ = 0.2`, target
+/-- Section 7.4 / Table 1 concrete recovery benchmark (`lines 514–556`): for `δ = 0.2`, target
 `I* = 0.028`, and tolerance `ε = 0.005`, the minimal threshold match is `N = 8`. -/
 theorem example_recovery_delta_point_two :
     IsMinThresholdMatch (integralMap (1 / 5)) (28 / 1000) (5 / 1000) 8 := by
@@ -432,7 +430,7 @@ theorem example_recovery_delta_point_two :
 
 /-- Joint intended-domain nonvacuity witness combining `IsMinThresholdMatch`,
 `threshold_target_perturbation_triangle`, and `recovery_shift_le_one_of_separation` on the
-Section 5.4 benchmark (`δ = 1 / 5`, `I* = 28 / 1000`, `ε = 5 / 1000`, `ΔI = 1 / 1000`, `N = 8`). -/
+Section 7.4 benchmark (`δ = 1 / 5`, `I* = 28 / 1000`, `ε = 5 / 1000`, `ΔI = 1 / 1000`, `N = 8`). -/
 theorem nonvacuity_threshold_recovery :
     ∃ (δ Istar ε ΔI : ℝ) (N : ℕ),
       0 < δ ∧ 0 < ε ∧ |ΔI| < ε / 2 ∧

@@ -57,7 +57,7 @@ Metropolis–Hastings acceptance ratio for models with accelerated failure condi
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2511.15769v1`):
-* `\label{eq: general marginal}`, `\label{eq: general joint}`
+* Eq. (1)–Eq. (3)
   (`main.tex:88-113`): `HasAcceleratedFailureConditionals`,
   `HasAcceleratedFailureConditionals.cond_gt_eq`,
   `hasAcceleratedFailureConditionals_of_cond_gt`,
@@ -65,7 +65,7 @@ Source file: `main.tex` (`arXiv:2511.15769v1`):
   `hasDerivAt_marginalSurvival_snd`.
 * Scale-score function and mixed-partial density (`main.tex:117-140`):
   `afcScaleScore`, `afcJointDensity`, `afcJointMeasure`.
-* `\label{eq: beta(x) general}`, `\label{eq: tau bounds}`
+* Eq. (5), Eq. (7)
   (`main.tex:153-213`): `afcAccel`, `hazardRatio`, `scaledHazard`.
 * Independence-proposal Metropolis–Hastings acceptance ratio (`main.tex:702-721`):
   `mhAcceptRatio`.

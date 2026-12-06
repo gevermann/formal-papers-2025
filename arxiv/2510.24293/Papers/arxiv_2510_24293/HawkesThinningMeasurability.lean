@@ -289,6 +289,7 @@ private instance isFiniteKernel_cfgDisjointCellKernel (𝒳 : Type*) [Measurable
   refine ⟨⟨(((enumNatProd k).2 : ℕ) : ℝ≥0), ENNReal.coe_lt_top, fun μ ↦ ?_⟩⟩
   simp only [cfgDisjointCellKernel, Kernel.coe_mk, Measure.restrict_apply MeasurableSet.univ,
     univ_inter]
+  rw [cfgDisjointCell_def]
   exact (measure_mono sdiff_subset).trans (measure_cfgOpenSublevel_le 𝒳 _ _ μ)
 
 private def truncCfgKernel (𝒳 : Type*) [MeasurableSpace 𝒳] :
@@ -297,29 +298,19 @@ private def truncCfgKernel (𝒳 : Type*) [MeasurableSpace 𝒳] :
 
 private lemma truncCfgKernel_apply {𝒳 : Type*} [MeasurableSpace 𝒳]
     (μ : Measure (ℝ × (𝒳 × ℝ))) :
-    truncCfgKernel 𝒳 μ = truncCfg μ := rfl
+    truncCfgKernel 𝒳 μ = truncCfg μ := by
+  rw [truncCfgKernel, Kernel.sum_apply, truncCfg_def]
+  rfl
 
 private instance isSFiniteKernel_truncCfgKernel (𝒳 : Type*) [MeasurableSpace 𝒳] :
     IsSFiniteKernel (truncCfgKernel 𝒳) :=
   Kernel.isSFiniteKernel_sum
 
 private lemma setIntegral_eq_toReal_setLIntegral_of_nonneg {α : Type*} [MeasurableSpace α]
-    (η : Measure α) {s : Set α} (hs : MeasurableSet s) {g : α → ℝ} (hg : Measurable g)
+    (η : Measure α) {s : Set α} (_hs : MeasurableSet s) {g : α → ℝ} (hg : Measurable g)
     (hg₀ : ∀ x, 0 ≤ g x) :
-    ∫ x in s, g x ∂η = (∫⁻ x in s, ENNReal.ofReal (g x) ∂η).toReal := by
-  by_cases hi : IntegrableOn g s η
-  · have h1 := ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall hg₀)
-    rw [← h1, ENNReal.toReal_ofReal (setIntegral_nonneg hs fun x _ ↦ hg₀ x)]
-  · have htop : (∫⁻ x in s, ENNReal.ofReal (g x) ∂η) = ⊤ := by
-      by_contra hne
-      apply hi
-      refine ⟨hg.aestronglyMeasurable, ?_⟩
-      rw [HasFiniteIntegral]
-      have heq : (∫⁻ x in s, ‖g x‖ₑ ∂η) = ∫⁻ x in s, ENNReal.ofReal (g x) ∂η :=
-        setLIntegral_congr_fun hs fun x _ ↦ Real.eNorm_eq_ofReal (hg₀ x)
-      rw [heq]
-      exact lt_top_iff_ne_top.mpr hne
-    rw [integral_undef hi, htop, ENNReal.toReal_top]
+    ∫ x in s, g x ∂η = (∫⁻ x in s, ENNReal.ofReal (g x) ∂η).toReal :=
+  integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hg₀) hg.aestronglyMeasurable
 
 /-- Joint measurability of `(κ a, t) ↦ hawkesIntensityENN m f (κ a) t` for any s-finite
 kernel `κ` and jointly measurable `f`. -/
@@ -367,6 +358,7 @@ private def hawkesThinStepKernel {α 𝒳 : Type*} [MeasurableSpace α] [Measura
     classical
     have hproj : Measurable (fun p : ℝ × (𝒳 × ℝ) ↦ (p.1, p.2.1)) :=
       measurable_fst.prodMk (measurable_fst.comp measurable_snd)
+    simp_rw [hawkesThinStep_def]
     refine (Measure.measurable_map _ hproj).comp
       (Measure.measurable_of_measurable_coe _ fun E hE ↦ ?_)
     let K : α → (ℝ × (𝒳 × ℝ)) → ℝ≥0∞ := fun a p ↦
@@ -395,7 +387,8 @@ private def hawkesThinStepKernel {α 𝒳 : Type*} [MeasurableSpace α] [Measura
         rw [hawkesAcceptSet_def]
         dsimp only [K, mem_inter_iff, mem_ofPred_eq]
         split_ifs <;> simp_all
-      · exact (measurableSet_lt measurable_const measurable_fst).inter
+      · rw [hawkesAcceptSet_def]
+        exact (measurableSet_lt measurable_const measurable_fst).inter
           ((measurableSet_lt measurable_const (measurable_snd.comp measurable_snd)).inter
             (measurableSet_le (ENNReal.measurable_ofReal.comp (measurable_snd.comp measurable_snd))
               ((measurable_hawkesIntensityENNOfKernel m hf ν).comp
@@ -428,7 +421,8 @@ private instance isSFiniteKernel_hawkesThinStepKernel {α 𝒳 : Type*} [Measura
       Measure.sum_apply _ ((hproj hE).inter _)]
     · refine tsum_congr fun n ↦ ?_
       rw [hawkesThinStep_def, Measure.map_apply hproj hE, Measure.restrict_apply (hproj hE)]
-    · exact (measurableSet_lt measurable_const measurable_fst).inter
+    · rw [hawkesAcceptSet_def]
+      exact (measurableSet_lt measurable_const measurable_fst).inter
         ((measurableSet_lt measurable_const (measurable_snd.comp measurable_snd)).inter
           (measurableSet_le (ENNReal.measurable_ofReal.comp (measurable_snd.comp measurable_snd))
             ((measurable_hawkesIntensityENNOfKernel m hf ν).comp
@@ -448,11 +442,13 @@ private def hawkesThinIterKernel {𝒳 : Type*} [MeasurableSpace 𝒳] (m : ℝ)
 private lemma hawkesThinIterKernel_apply {𝒳 : Type*} [MeasurableSpace 𝒳] (m : ℝ) {f : ℝ × 𝒳 → ℝ}
     (hf : Measurable f) (μ : Measure (ℝ × (𝒳 × ℝ))) :
     ∀ k : ℕ, (hawkesThinIterKernel m hf k).1 μ = hawkesThinIter m f μ k
-  | 0 => rfl
+  | 0 => by
+      change (0 : Measure (ℝ × 𝒳)) = hawkesThinIter m f μ 0
+      exact (hawkesThinIter_zero m f μ).symm
   | k + 1 => by
       change hawkesThinStep m f (truncCfgKernel 𝒳 μ) ((hawkesThinIterKernel m hf k).1 μ) =
-        hawkesThinStep m f (truncCfg μ) (hawkesThinIter m f μ k)
-      rw [hawkesThinIterKernel_apply m hf μ k, truncCfgKernel_apply]
+        hawkesThinIter m f μ (k + 1)
+      rw [hawkesThinIterKernel_apply m hf μ k, truncCfgKernel_apply, hawkesThinIter_succ]
 
 /-- Every Picard thinning iterate `hawkesThinIter m f μ k` is `SFinite`. -/
 theorem sFinite_hawkesThinIter {𝒳 : Type*} [MeasurableSpace 𝒳] (m : ℝ) {f : ℝ × 𝒳 → ℝ}
@@ -779,10 +775,10 @@ private lemma hawkesThinIter_restrict_Iic_of_lt {𝒳 : Type*} [MeasurableSpace 
     (f : ℝ × 𝒳 → ℝ) (μ : Measure (ℝ × (𝒳 × ℝ))) {r q₀ : ℝ} (hrq : r < q₀) :
     ∀ k : ℕ, (hawkesThinIter m f μ k).restrict (Iic r ×ˢ univ) =
       (hawkesThinIter m f (μ.restrict (Iic q₀ ×ˢ univ)) k).restrict (Iic r ×ˢ univ)
-  | 0 => by simp [hawkesThinIter]
+  | 0 => by simp [hawkesThinIter_zero]
   | k + 1 => by
-      simp only [hawkesThinIter]
-      rw [hawkesThinStep_restrict_Iic m f (truncCfg μ) (hawkesThinIter m f μ k) r,
+      rw [hawkesThinIter_succ, hawkesThinIter_succ,
+        hawkesThinStep_restrict_Iic m f (truncCfg μ) (hawkesThinIter m f μ k) r,
         truncCfg_restrict_Iic_of_lt μ hrq,
         hawkesThinIter_restrict_Iic_of_lt m f μ hrq k,
         ← hawkesThinStep_restrict_Iic m f (truncCfg (μ.restrict (Iic q₀ ×ˢ univ)))
@@ -1112,6 +1108,7 @@ theorem measurableSet_hawkesAcceptSet {𝒳 : Type*} [MeasurableSpace 𝒳] (m :
       ENNReal.ofReal p.2.2 ≤ hawkesIntensityENN m f ν p.1} :=
     measurableSet_le (ENNReal.measurable_ofReal.comp (measurable_snd.comp measurable_snd))
       (hlam.comp measurable_fst)
+  rw [hawkesAcceptSet_def]
   exact h1.inter (h2.inter h3)
 
 /-- Joint measurability of `(a, t) ↦ hawkesIntensityOfMeasure m f (κ a) t` for any s-finite

@@ -33,7 +33,8 @@ identities for iterated derivatives of kernels, and the anisotropic modulus of c
 
 * `HasMomentSeries`, `IsKernelOfOrder`, `algMoment`, `eAbsMoment`, `absMoment`.
 * `HasMomentSeries.mono`, `HasMomentSeries.eAbsMoment_lt_top`,
-  `HasMomentSeries.tendsto_tail_uniform`, `HasMomentSeries.of_compactSupport_bounded`.
+  `HasMomentSeries.tendsto_tail_uniform`, `HasMomentSeries.of_tendsto_tail_uniform`,
+  `HasMomentSeries.of_compactSupport_bounded`.
 * `summable_of_eAbsMoment_lt_top`, `tsum_abs_le_absMoment_of_eAbsMoment_lt_top`,
   `eAbsMoment_lt_top_of_le`, `HasMomentSeries.tendstoUniformlyOn_signed`.
 * `tsum_iteratedDeriv_eq_zero`, `algMoment_iteratedDeriv_succ`, `algMoment_iteratedDeriv_const`.
@@ -45,10 +46,15 @@ Corresponds to `main.tex` (Section 1.1, Section 2.1, and Section 3).
 
 ## Formalization Notes
 
-None for the kernel, moment, and modulus-of-continuity declarations formalized in this module.
+`HasMomentSeries` interprets `main.tex`'s "uniformly convergent in ℝ" moment-series condition
+(lines 140–142) as uniform convergence on compact sets (equivalent, given pointwise summability, to
+Remark 1's uniform tail decay `HasMomentSeries.tendsto_tail_uniform` /
+`HasMomentSeries.of_tendsto_tail_uniform`) together with global boundedness
+`BddAbove (Set.range fun x ↦ |g x|)` (equivalent to Remark 1's `M_0(g) < ∞`). See
+`README.md ## Formalization Notes`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal Nat
@@ -58,6 +64,7 @@ namespace Papers.arxiv_2506_02468
 section KernelsAndMoments
 
 /-- Order-`n` moment series condition for a kernel `g : ℝ → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def HasMomentSeries (g : ℝ → ℝ) (n : ℕ) : Prop :=
   (∀ u : ℝ, Summable fun k : ℤ ↦ |u - k| ^ n * |g (u - k)|) ∧
     (∀ K : Set ℝ, IsCompact K → TendstoUniformlyOn
@@ -65,15 +72,19 @@ def HasMomentSeries (g : ℝ → ℝ) (n : ℕ) : Prop :=
       (fun u ↦ ∑' k : ℤ, |u - k| ^ n * |g (u - k)|) Filter.atTop K) ∧
     BddAbove (Set.range fun x ↦ |g x|)
 /-- Kernel of order `n`: `∑_{k ∈ ℤ} χ(u - k) = 1` everywhere and `HasMomentSeries χ n`. -/
+@[expose, nolint defsWithUnderscore]
 def IsKernelOfOrder (χ : ℝ → ℝ) (n : ℕ) : Prop :=
   (∀ u : ℝ, Summable fun k : ℤ ↦ χ (u - k)) ∧
     (∀ u : ℝ, (∑' k : ℤ, χ (u - k)) = 1) ∧ HasMomentSeries χ n
 /-- Discrete algebraic moment `m_r(χ, u) = ∑_{k ∈ ℤ} (k - u)^r χ(u - k)`. -/
+@[nolint defsWithUnderscore]
 def algMoment (χ : ℝ → ℝ) (r : ℕ) (u : ℝ) : ℝ := ∑' k : ℤ, ((k : ℝ) - u) ^ r * χ (u - k)
 /-- Extended discrete absolute moment `sup_u ∑_{k ∈ ℤ} |u - k|^r |χ(u - k)|` in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 def eAbsMoment (χ : ℝ → ℝ) (r : ℕ) : ℝ≥0∞ :=
   ⨆ u : ℝ, ∑' k : ℤ, ENNReal.ofReal (|u - k| ^ r * |χ (u - k)|)
 /-- Real discrete absolute moment `M_r(χ) = (eAbsMoment χ r).toReal`. -/
+@[nolint defsWithUnderscore]
 def absMoment (χ : ℝ → ℝ) (r : ℕ) : ℝ := (eAbsMoment χ r).toReal
 
 /-- Definitional unfolding of `HasMomentSeries`. -/
@@ -89,12 +100,12 @@ theorem isKernelOfOrder_def (χ : ℝ → ℝ) (n : ℕ) : IsKernelOfOrder χ n 
       (∀ u : ℝ, (∑' k : ℤ, χ (u - k)) = 1) ∧ HasMomentSeries χ n := Iff.rfl
 /-- Definitional unfolding of `algMoment`. -/
 theorem algMoment_def (χ : ℝ → ℝ) (r : ℕ) (u : ℝ) :
-    algMoment χ r u = ∑' k : ℤ, ((k : ℝ) - u) ^ r * χ (u - k) := rfl
+    algMoment χ r u = ∑' k : ℤ, ((k : ℝ) - u) ^ r * χ (u - k) := by rfl
 /-- Definitional unfolding of `eAbsMoment`. -/
 theorem eAbsMoment_def (χ : ℝ → ℝ) (r : ℕ) :
-    eAbsMoment χ r = ⨆ u : ℝ, ∑' k : ℤ, ENNReal.ofReal (|u - k| ^ r * |χ (u - k)|) := rfl
+    eAbsMoment χ r = ⨆ u : ℝ, ∑' k : ℤ, ENNReal.ofReal (|u - k| ^ r * |χ (u - k)|) := by rfl
 /-- Definitional unfolding of `absMoment`. -/
-theorem absMoment_def (χ : ℝ → ℝ) (r : ℕ) : absMoment χ r = (eAbsMoment χ r).toReal := rfl
+theorem absMoment_def (χ : ℝ → ℝ) (r : ℕ) : absMoment χ r = (eAbsMoment χ r).toReal := by rfl
 /-- Nonnegativity of `absMoment`. -/
 @[simp] theorem absMoment_nonneg (χ : ℝ → ℝ) (r : ℕ) : 0 ≤ absMoment χ r := ENNReal.toReal_nonneg
 
@@ -336,6 +347,45 @@ theorem HasMomentSeries.tendsto_tail_uniform {g : ℝ → ℝ} {n : ℕ} (hg : H
   exact htsum_tail.trans_lt (tsum_sub_sum_lt_of_dist (hg.1 u') (fun _ ↦ by positivity) s
     (hN₀ N₀ le_rfl u' ⟨sub_nonneg.2 (Int.floor_le u), by linarith [Int.lt_floor_add_one u]⟩))
 
+/-- Converse of `HasMomentSeries.tendsto_tail_uniform`: pointwise summability, uniform tail decay
+on `ℝ`, and global boundedness imply `HasMomentSeries g n`. -/
+theorem HasMomentSeries.of_tendsto_tail_uniform {g : ℝ → ℝ} {n : ℕ}
+    (hsum : ∀ u : ℝ, Summable fun k : ℤ ↦ |u - k| ^ n * |g (u - k)|)
+    (htail : ∀ ε > 0, ∃ W > 0, ∀ w ≥ W, ∀ u : ℝ,
+      (∑' k : ℤ, if w ≤ |u - k| then |u - k| ^ n * |g (u - k)| else 0) < ε)
+    (hbdd : BddAbove (Set.range fun x ↦ |g x|)) :
+    HasMomentSeries g n := by
+  refine ⟨hsum, fun K hK ↦ ?_, hbdd⟩
+  rw [Metric.tendstoUniformlyOn_iff]
+  intro ε hε
+  obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : ℝ)
+  obtain ⟨W, _, hW⟩ := htail ε hε
+  refine Filter.eventually_atTop.2 ⟨Nat.ceil (max R 0 + W), fun N hN u hu ↦ ?_⟩
+  have huR : |u| ≤ max R 0 :=
+    (by simpa [Real.norm_eq_abs] using hR hu : |u| ≤ R).trans (le_max_left _ _)
+  have hNW : max R 0 + W ≤ (N : ℝ) := (Nat.le_ceil _).trans (by exact_mod_cast hN)
+  set s := Finset.Icc (-(N : ℤ)) N
+  have hsum_tail :
+      Summable fun k : ℤ ↦ if W ≤ |u - k| then |u - k| ^ n * |g (u - k)| else 0 :=
+    (hsum u).of_nonneg_of_le (fun _ ↦ by positivity)
+      (fun k ↦ by split_ifs <;> first | exact le_rfl | positivity)
+  have hsum_compl :
+      Summable fun k : ℤ ↦ if k ∉ s then |u - k| ^ n * |g (u - k)| else 0 :=
+    (hsum u).of_nonneg_of_le (fun _ ↦ by positivity)
+      (fun k ↦ by split_ifs <;> first | exact le_rfl | positivity)
+  have hle : (∑' k : ℤ, if k ∉ s then |u - k| ^ n * |g (u - k)| else 0) ≤
+      ∑' k : ℤ, if W ≤ |u - k| then |u - k| ^ n * |g (u - k)| else 0 := by
+    refine hsum_compl.tsum_le_tsum (fun k ↦ ?_) hsum_tail
+    by_cases hk : k ∈ s
+    · simp only [hk, not_true_eq_false, ↓reduceIte]; split_ifs <;> positivity
+    · have hkW : W ≤ |u - k| := by
+        have h1 := abs_sub_abs_le_abs_sub (k : ℝ) u; rw [abs_sub_comm] at h1
+        linarith [abs_gt_of_not_mem_Icc hk]
+      simp only [hk, not_false_eq_true, ↓reduceIte, hkW, le_rfl]
+  rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.2 ((hsum u).sum_le_tsum s fun _ _ ↦ by positivity)),
+    tsum_compl_eq_ite_not (hsum u) s]
+  exact hle.trans_lt (hW W le_rfl u)
+
 /-- Every bounded compactly supported function satisfies `HasMomentSeries` of all orders. -/
 theorem HasMomentSeries.of_compactSupport_bounded {g : ℝ → ℝ} (hg_supp : HasCompactSupport g)
     (hg_bdd : BddAbove (Set.range fun x ↦ |g x|)) (n : ℕ) : HasMomentSeries g n := by
@@ -537,6 +587,7 @@ end KernelsAndMoments
 section ModulusOfContinuity
 
 /-- Anisotropic modulus of continuity `ω(f, δ, γ₁, …, γ_d)` of `f : ℝ × ℝ^d → ℝ`. -/
+@[nolint defsWithUnderscore]
 def modulusOfContinuity {d : ℕ} (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ)
     (δ : ℝ) (γ : Fin d → ℝ) : ℝ :=
   sSup {r : ℝ | ∃ p q : ℝ × EuclideanSpace ℝ (Fin d),
@@ -545,7 +596,7 @@ def modulusOfContinuity {d : ℕ} (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ
 theorem modulusOfContinuity_def {d : ℕ} (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ)
     (δ : ℝ) (γ : Fin d → ℝ) : modulusOfContinuity f δ γ =
     sSup {r : ℝ | ∃ p q : ℝ × EuclideanSpace ℝ (Fin d),
-      |p.1 - q.1| < δ ∧ (∀ i : Fin d, |p.2 i - q.2 i| < γ i) ∧ r = |f p - f q|} := rfl
+      |p.1 - q.1| < δ ∧ (∀ i : Fin d, |p.2 i - q.2 i| < γ i) ∧ r = |f p - f q|} := by rfl
 /-- Nonnegativity of `modulusOfContinuity`. -/
 @[simp] theorem modulusOfContinuity_nonneg {d : ℕ} (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ)
     (δ : ℝ) (γ : Fin d → ℝ) : 0 ≤ modulusOfContinuity f δ γ :=

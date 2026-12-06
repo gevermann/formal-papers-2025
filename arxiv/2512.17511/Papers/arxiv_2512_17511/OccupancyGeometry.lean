@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2512_17511.ConvexFace
 public import Papers.arxiv_2512_17511.OccupancyMixtures
 
 import Mathlib.Tactic.Module
@@ -51,7 +52,7 @@ None (the minor source typo `\alpha \in \mathbb{R}` in Corollary 3.3 line 617 is
 intended dimension `α : Fin d → ℝ` matching `\alpha \in \mathbb{R}^d` in Section 3).
 -/
 
-@[expose] public section
+public section
 
 open AffineSubspace MeasureTheory Set
 
@@ -276,7 +277,8 @@ private lemma isKernelInvariant_sub_iff_characteristicSet {M : AbsorbingMDP X A 
 
 /-- The linear subspace `𝒱(μ)` of `M(X × A)` parallel to `aff{ℱ(μ)}`, consisting of all
 `Q I_{Δ^c}`-invariant finite signed measures `ν` satisfying `-c μ ≤ ν ≤ c μ` for some `c > 0`
-(equation `\eqref{subspace-Affine-F}`). -/
+(Eq. (3.4), `New-arXiv2.tex:586`). -/
+@[expose]
 def occupancyParallelSubspace (M : AbsorbingMDP X A d) (μ : SignedMeasure (X × A))
     (hμ_nn : 0 ≤ μ) :
     Submodule ℝ (SignedMeasure (X × A)) where
@@ -375,7 +377,7 @@ theorem elementary_face [StandardBorelSpace A]
     {μ : SignedMeasure (X × A)} (hμ : μ ∈ signedOccupancySet hM) :
     generatedFace (signedOccupancySet hM) μ =
         {ν ∈ characteristicSet M | ∃ c : ℝ, 1 < c ∧ ν ≤ c • μ} ∧
-      relAlgInterior (generatedFace (signedOccupancySet hM) μ) =
+      Set.intrinsicCore (generatedFace (signedOccupancySet hM) μ) =
         {ν ∈ characteristicSet M | ∃ c : ℝ, 1 < c ∧ (1 / c) • μ ≤ ν ∧ ν ≤ c • μ} ∧
       (affineSpan ℝ (generatedFace (signedOccupancySet hM) μ) : Set (SignedMeasure (X × A))) =
         {γ : SignedMeasure (X × A) |
@@ -405,7 +407,7 @@ theorem elementary_face [StandardBorelSpace A]
       obtain ⟨ε, hε, hleε⟩ := exists_pos_le_div_iff_exists_gt_one_le.mpr ⟨c, hc, hle⟩
       have hnn := (nonneg_add_smul_sub_iff_le hε).mpr hleε
       exact ⟨hνO, ε, hε, (equivalence_occup_measure_two hM hμ hνO hε).mpr hnn⟩
-  have hrai : relAlgInterior (generatedFace (signedOccupancySet hM) μ) =
+  have hrai : Set.intrinsicCore (generatedFace (signedOccupancySet hM) μ) =
       {ν ∈ characteristicSet M | ∃ c : ℝ, 1 < c ∧ (1 / c) • μ ≤ ν ∧ ν ≤ c • μ} := by
     ext ν
     rw [mem_relAlgInterior_generatedFace_iff hconv hμ, hface]
@@ -574,7 +576,7 @@ theorem aff_rai_elementary_face [StandardBorelSpace A]
     {μ : SignedMeasure (X × A)} (hμ : μ ∈ constrainedOccupancySet hM α) :
     generatedFace (constrainedOccupancySet hM α) μ =
         {ν ∈ characteristicSet M | rewardLinearMap M ν = α ∧ ∃ c : ℝ, 1 < c ∧ ν ≤ c • μ} ∧
-      relAlgInterior (generatedFace (constrainedOccupancySet hM α) μ) =
+      Set.intrinsicCore (generatedFace (constrainedOccupancySet hM α) μ) =
         {ν ∈ characteristicSet M |
           rewardLinearMap M ν = α ∧ ∃ c : ℝ, 1 < c ∧ (1 / c) • μ ≤ ν ∧ ν ≤ c • μ} ∧
       (affineSpan ℝ (generatedFace (constrainedOccupancySet hM α) μ) :
@@ -596,7 +598,7 @@ theorem aff_rai_elementary_face [StandardBorelSpace A]
     ext ν
     simp only [mem_inter_iff, mem_ofPred_eq]
     tauto
-  have hrai_α : relAlgInterior (generatedFace (constrainedOccupancySet hM α) μ) =
+  have hrai_α : Set.intrinsicCore (generatedFace (constrainedOccupancySet hM α) μ) =
       {ν ∈ characteristicSet M |
         rewardLinearMap M ν = α ∧ ∃ c : ℝ, 1 < c ∧ (1 / c) • μ ≤ ν ∧ ν ≤ c • μ} := by
     rw [constrainedOccupancySet_def, rewardHyperplane_def,

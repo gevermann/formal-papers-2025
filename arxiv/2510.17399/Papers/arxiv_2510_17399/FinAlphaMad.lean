@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialiang He, Jintao Luo, Shuguo Zhang,
-   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399,
+   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399v1,
    https://arxiv.org/abs/2510.17399. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2510_17399.VitaliAndEdMad
 /-!
 # Nonexistence of Dedekind-Infinite `Fin^α`-MAD Families and Combined Theorem 3
 
-This module completes the formalization of Section 3 of `arXiv:2510.17399` under standard Lean
+This module completes the formalization of Section 3 of `arXiv:2510.17399v1` under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Disjointification along a `FubiniTree`** (`disjointifyIdealSeq`,
@@ -94,7 +94,7 @@ private lemma evalSet_inter_seq_mem_ideal {rootChildren : ℕ → FubiniTree}
     intro z hz
     obtain ⟨s, hs⟩ := mem_evalSet_iff.mp hz
     cases s with
-    | nil => simp [evalRoot_nil] at hs
+    | nil => exact absurd rfl (evalRoot_ne_nil_of_eq_some hs)
     | cons a₀ rest =>
       exact Set.mem_iUnion.mpr ⟨_, (evalRoot_mem_slice hA' w.enum hs).1⟩
   have hinter : E ∩ boolToSet (seq m₀) ∈ ℐ := by
@@ -354,7 +354,7 @@ theorem claim_one_fubiniTree {rootChildren : ℕ → FubiniTree}
   intro x hx
   obtain ⟨s, hs⟩ := mem_evalSet_iff.mp hx
   cases s with
-  | nil => simp [evalRoot_nil] at hs
+  | nil => exact absurd rfl (evalRoot_ne_nil_of_eq_some hs)
   | cons c cs =>
     let k := binCode (c :: cs)
     have hy_eq : ∀ i ≤ 2 * k + 1, y.enum i = (w.enum ∘ seqToIdx (seq (k + 1)).1) i := fun i hi ↦ by

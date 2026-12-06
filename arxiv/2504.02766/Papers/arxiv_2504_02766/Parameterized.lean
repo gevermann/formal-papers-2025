@@ -31,7 +31,7 @@ This module formalizes Sections 3.2–3.4 (`chapters/uncertain_dp.tex:75-346`) o
   `UncertainParamDP A F R`, kernel re-parameterization
   `reparamUncertainDP`, unconditional `kernelTrace`, and binary kernel liftings (`kernelSeries`,
   `kernelParallel`, `kernelUnion`, `kernelInter`) under product-$\sigma$-algebra coincidence
-  (including automatic countable/finite specializations).
+  (together with countable-DP specializations `*Countable`).
 - **Queries with uncertainty and parameterization**: feasibility event measurability
   (`feasibleEvent`), pre-observation success probability (`successProb`), monotonicity in
   resources and antitonicity in functionalities, and comparison between pre- and post-observation
@@ -64,8 +64,8 @@ Compiled source `chapters/uncertain_dp.tex` (`arXiv:2504.02766v1`):
   `reparamDP_paramSeries_apply`.
 - Section 3.3: `deterministicKernel`, `prodKernel_apply_prod`,
   `compKernel_apply`, `UncertainParamDP`, `reparamUncertainDP`, `kernelTrace`, `kernelProdBinary`,
-  `kernelSeries`, `kernelParallel`, `kernelUnion`, `kernelInter`, and deterministic-embedding
-  commutation laws.
+  `kernelSeries`, `kernelParallel`, `kernelUnion`, `kernelInter`, countable-DP specializations, and
+  deterministic-embedding commutation laws.
 - Section 3.4: `feasibleEvent`,
   `measurableSet_feasibleEvent`, `successProb`, `measurable_successProb`,
   `successProb_antitone_functionality`, `successProb_monotone_resource`, `successProb_le_one`,
@@ -80,14 +80,14 @@ this measurability fails; see `Papers.arxiv_2504_02766.Errata` and
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02766
 
 open MeasureTheory MeasurableSpace Order ProbabilityTheory Set
 
 /-- Parameterized design problems from `F` to `R` indexed by parameter set `A`
-(`\label{def:param-dp}`, `uncertain_dp.tex:99-101`). -/
+(Definition 15, `uncertain_dp.tex:99-101`). -/
 abbrev ParamDP (A F R : Type*) [PartialOrder F] [PartialOrder R] :=
   A → DesignProblem F R
 
@@ -100,6 +100,7 @@ variable {A B D F R P Q P₁ Q₁ P₂ Q₂ : Type*}
 
 /-- Re-parameterization of a parameterized design problem `a : ParamDP A F R` along `r : B → A`
 (`uncertain_dp.tex:132-135`). -/
+@[expose]
 def reparamDP (r : B → A) (a : ParamDP A F R) : ParamDP B F R :=
   a ∘ r
 
@@ -121,6 +122,7 @@ theorem reparamDP_comp {C : Type*} (s : C → B) (r : B → A) (a : ParamDP A F 
   rfl
 
 /-- Elementwise series composition of parameterized design problems (`uncertain_dp.tex:104-116`). -/
+@[expose]
 def paramSeries (a : ParamDP A P Q) (b : ParamDP B Q R) : ParamDP (A × B) P R :=
   fun ab ↦ (a ab.1).series (b ab.2)
 
@@ -136,6 +138,7 @@ theorem reparamDP_paramSeries_apply (a : ParamDP A P Q) (b : ParamDP B Q R)
   rfl
 
 /-- Elementwise parallel composition of parameterized design problems (`uncertain_dp.tex:127`). -/
+@[expose]
 def paramParallel (a : ParamDP A P₁ Q₁) (b : ParamDP B P₂ Q₂) :
     ParamDP (A × B) (P₁ × P₂) (Q₁ × Q₂) :=
   fun ab ↦ (a ab.1).parallel (b ab.2)
@@ -146,6 +149,7 @@ theorem paramParallel_apply (a : ParamDP A P₁ Q₁) (b : ParamDP B P₂ Q₂) 
   rfl
 
 /-- Elementwise feedback/trace of a parameterized design problem (`uncertain_dp.tex:127`). -/
+@[expose]
 def paramTrace (a : ParamDP A (P × R) (Q × R)) : ParamDP A P Q :=
   fun x ↦ (a x).trace
 
@@ -155,6 +159,7 @@ theorem paramTrace_apply (a : ParamDP A (P × R) (Q × R)) (x : A) :
   rfl
 
 /-- Elementwise union of parameterized design problems (`uncertain_dp.tex:127`). -/
+@[expose]
 def paramUnion (a : ParamDP A F R) (b : ParamDP B F R) : ParamDP (A × B) F R :=
   fun ab ↦ a ab.1 ⊔ b ab.2
 
@@ -164,6 +169,7 @@ theorem paramUnion_apply (a : ParamDP A F R) (b : ParamDP B F R) (x : A) (y : B)
   rfl
 
 /-- Elementwise intersection of parameterized design problems (`uncertain_dp.tex:127`). -/
+@[expose]
 def paramInter (a : ParamDP A F R) (b : ParamDP B F R) : ParamDP (A × B) F R :=
   fun ab ↦ a ab.1 ⊓ b ab.2
 
@@ -181,7 +187,8 @@ variable {A A' B B' C : Type*}
   [mB : MeasurableSpace B] [mB' : MeasurableSpace B'] [mC : MeasurableSpace C]
 
 /-- Any measurable map `f : A → B` lifts to a deterministic Markov kernel
-`Kernel.deterministic f hf` (`\label{lem:markov-kernel-generalize}`, `uncertain_dp.tex:187-196`). -/
+`Kernel.deterministic f hf` (Lemma 5, `uncertain_dp.tex:187-196`). -/
+@[expose]
 noncomputable def deterministicKernel (f : A → B) (hf : Measurable f) : Kernel A B :=
   Kernel.deterministic f hf
 
@@ -211,14 +218,14 @@ theorem deterministicKernel_apply_of_notMem {f : A → B} {hf : Measurable f} (a
   rw [deterministicKernel_def, Kernel.deterministic_apply' hf a hY, indicator_of_notMem hnot]
 
 /-- Product of Markov kernels on rectangles equals the product of marginal kernel values
-(`\label{def:prod-markov}`, `uncertain_dp.tex:201-217`). -/
+(Definition 18, `uncertain_dp.tex:201-217`). -/
 theorem prodKernel_apply_prod (κ : Kernel A B) [IsMarkovKernel κ]
     (η : Kernel A' B') [IsMarkovKernel η] (a : A) (a' : A') (s : Set B) (t : Set B') :
     (κ.parallelComp η) (a, a') (s ×ˢ t) = κ a s * η a' t :=
   Kernel.parallelComp_apply_prod s t
 
 /-- Composition of Markov kernels marginalizes the intermediate variable via Lebesgue integration
-(`\label{def:compose-markov}`, `uncertain_dp.tex:219-225`). -/
+(Definition 19, `uncertain_dp.tex:219-225`). -/
 theorem compKernel_apply (g : Kernel B C) (f : Kernel A B) (a : A)
     {Z : Set C} (hZ : MeasurableSet Z) :
     (g.comp f) a Z = ∫⁻ b, g b Z ∂(f a) :=
@@ -227,7 +234,7 @@ theorem compKernel_apply (g : Kernel B C) (f : Kernel A B) (a : A)
 end MarkovKernelFoundations
 
 /-- Uncertain parameterized design problems as Markov kernels into `(DesignProblem F R, upperSet)`
-(`\label{def:param-uncertainty-dp}`, `uncertain_dp.tex:237-239`). -/
+(Definition 20, `uncertain_dp.tex:237-239`). -/
 abbrev UncertainParamDP (A F R : Type*) [MeasurableSpace A] [PartialOrder F] [PartialOrder R] :=
   @Kernel A (DesignProblem F R) _ (upperSet (DesignProblem F R))
 
@@ -239,6 +246,7 @@ variable {A B D F R P Q P₁ Q₁ P₂ Q₂ : Type*}
   [PartialOrder P₁] [PartialOrder Q₁] [PartialOrder P₂] [PartialOrder Q₂]
 
 /-- Deterministic embedding of an upper-set measurable parameterized DP into `UncertainParamDP`. -/
+@[expose]
 noncomputable def detUncertainDP [mA : MeasurableSpace A]
     (a : ParamDP A F R) (ha : @Measurable A (DesignProblem F R) mA (upperSet _) a) :
     UncertainParamDP A F R :=
@@ -257,6 +265,7 @@ theorem detUncertainDP_apply [mA : MeasurableSpace A] (a : ParamDP A F R)
 
 /-- Re-parameterization of an uncertain parameterized design problem along a Markov kernel
 `r : Kernel B A` (`uncertain_dp.tex:243-245`). -/
+@[expose]
 noncomputable def reparamUncertainDP [mA : MeasurableSpace A] [mB : MeasurableSpace B]
     (κ : UncertainParamDP A F R) (r : @Kernel B A mB mA) :
     UncertainParamDP B F R :=
@@ -279,6 +288,7 @@ theorem reparamUncertainDP_det [mA : MeasurableSpace A] [mB : MeasurableSpace B]
   exact Kernel.deterministic_comp_deterministic hr ha
 
 /-- Unconditional lifted feedback/trace on uncertain parameterized design problems. -/
+@[expose]
 noncomputable def kernelTrace [mA : MeasurableSpace A]
     (κ : UncertainParamDP A (P × R) (Q × R)) :
     UncertainParamDP A P Q :=
@@ -310,6 +320,7 @@ theorem kernelTrace_det [mA : MeasurableSpace A]
 
 /-- Generic lifting of a product-measurable binary operation `op : DP₁ × DP₂ → DP₃` to
 uncertain parameterized design problems (`uncertain_dp.tex:250-256`). -/
+@[expose]
 noncomputable def kernelProdBinary [mA : MeasurableSpace A] [mB : MeasurableSpace B]
     {DP₁ DP₂ DP₃ : Type*} [PartialOrder DP₁] [PartialOrder DP₂] [PartialOrder DP₃]
     (op : DP₁ × DP₂ → DP₃)
@@ -344,6 +355,7 @@ instance instIsMarkovKernelProdBinary [mA : MeasurableSpace A] [mB : MeasurableS
 
 /-- Lifted series composition for uncertain parameterized design problems under product
 $\sigma$-algebra coincidence (`uncertain_dp.tex:250-256`). -/
+@[expose]
 noncomputable def kernelSeries [mA : MeasurableSpace A] [mB : MeasurableSpace B]
     (hprod : upperSet (DesignProblem P Q × DesignProblem Q R) =
       @Prod.instMeasurableSpace _ _
@@ -354,6 +366,7 @@ noncomputable def kernelSeries [mA : MeasurableSpace A] [mB : MeasurableSpace B]
 
 /-- Lifted parallel composition for uncertain parameterized design problems under product
 $\sigma$-algebra coincidence. -/
+@[expose]
 noncomputable def kernelParallel [mA : MeasurableSpace A] [mB : MeasurableSpace B]
     (hprod : upperSet (DesignProblem P₁ Q₁ × DesignProblem P₂ Q₂) =
       @Prod.instMeasurableSpace _ _
@@ -364,6 +377,7 @@ noncomputable def kernelParallel [mA : MeasurableSpace A] [mB : MeasurableSpace 
 
 /-- Lifted union (`⊔`) for uncertain parameterized design problems under product
 $\sigma$-algebra coincidence. -/
+@[expose]
 noncomputable def kernelUnion [mA : MeasurableSpace A] [mB : MeasurableSpace B]
     (hprod : upperSet (DesignProblem F R × DesignProblem F R) =
       @Prod.instMeasurableSpace _ _
@@ -374,6 +388,7 @@ noncomputable def kernelUnion [mA : MeasurableSpace A] [mB : MeasurableSpace B]
 
 /-- Lifted intersection (`⊓`) for uncertain parameterized design problems under product
 $\sigma$-algebra coincidence. -/
+@[expose]
 noncomputable def kernelInter [mA : MeasurableSpace A] [mB : MeasurableSpace B]
     (hprod : upperSet (DesignProblem F R × DesignProblem F R) =
       @Prod.instMeasurableSpace _ _
@@ -381,6 +396,216 @@ noncomputable def kernelInter [mA : MeasurableSpace A] [mB : MeasurableSpace B]
     (κ : UncertainParamDP A F R) (η : UncertainParamDP B F R) :
     UncertainParamDP (A × B) F R :=
   kernelProdBinary (fun p ↦ p.1 ⊓ p.2) (dp_inter_measurable_prod hprod) κ η
+
+/-- Countable-DP specialization of `kernelSeries`. -/
+@[expose]
+noncomputable def kernelSeriesCountable [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem P Q)] [Countable (DesignProblem Q R)]
+    (κ : UncertainParamDP A P Q) (η : UncertainParamDP B Q R) :
+    UncertainParamDP (A × B) P R :=
+  kernelSeries (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η
+
+theorem kernelSeriesCountable_def [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem P Q)] [Countable (DesignProblem Q R)]
+    (κ : UncertainParamDP A P Q) (η : UncertainParamDP B Q R) :
+    kernelSeriesCountable κ η =
+      kernelSeries (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η :=
+  rfl
+
+/-- Countable-DP specialization of `kernelParallel`. -/
+@[expose]
+noncomputable def kernelParallelCountable [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem P₁ Q₁)] [Countable (DesignProblem P₂ Q₂)]
+    (κ : UncertainParamDP A P₁ Q₁) (η : UncertainParamDP B P₂ Q₂) :
+    UncertainParamDP (A × B) (P₁ × P₂) (Q₁ × Q₂) :=
+  kernelParallel (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η
+
+theorem kernelParallelCountable_def [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem P₁ Q₁)] [Countable (DesignProblem P₂ Q₂)]
+    (κ : UncertainParamDP A P₁ Q₁) (η : UncertainParamDP B P₂ Q₂) :
+    kernelParallelCountable κ η =
+      kernelParallel (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η :=
+  rfl
+
+/-- Countable-DP specialization of `kernelUnion`. -/
+@[expose]
+noncomputable def kernelUnionCountable [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem F R)]
+    (κ : UncertainParamDP A F R) (η : UncertainParamDP B F R) :
+    UncertainParamDP (A × B) F R :=
+  kernelUnion (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η
+
+theorem kernelUnionCountable_def [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem F R)]
+    (κ : UncertainParamDP A F R) (η : UncertainParamDP B F R) :
+    kernelUnionCountable κ η =
+      kernelUnion (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η :=
+  rfl
+
+/-- Countable-DP specialization of `kernelInter`. -/
+@[expose]
+noncomputable def kernelInterCountable [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem F R)]
+    (κ : UncertainParamDP A F R) (η : UncertainParamDP B F R) :
+    UncertainParamDP (A × B) F R :=
+  kernelInter (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η
+
+theorem kernelInterCountable_def [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem F R)]
+    (κ : UncertainParamDP A F R) (η : UncertainParamDP B F R) :
+    kernelInterCountable κ η =
+      kernelInter (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η :=
+  rfl
+
+@[simp]
+theorem kernelProdBinary_apply [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    {DP₁ DP₂ DP₃ : Type*} [PartialOrder DP₁] [PartialOrder DP₂] [PartialOrder DP₃]
+    (op : DP₁ × DP₂ → DP₃)
+    (hop : @Measurable (DP₁ × DP₂) DP₃
+      (@Prod.instMeasurableSpace _ _ (upperSet DP₁) (upperSet DP₂)) (upperSet DP₃) op)
+    (κ : @Kernel A DP₁ mA (upperSet DP₁))
+    (η : @Kernel B DP₂ mB (upperSet DP₂))
+    [hκ : @IsSFiniteKernel A DP₁ mA (upperSet DP₁) κ]
+    [hη : @IsSFiniteKernel B DP₂ mB (upperSet DP₂) η]
+    (a : A) (b : B) {Y : Set DP₃} (hY : MeasurableSet[upperSet DP₃] Y) :
+    kernelProdBinary op hop κ η (a, b) Y =
+      (@Measure.prod DP₁ DP₂ (upperSet DP₁) (upperSet DP₂) (κ a) (η b)) (op ⁻¹' Y) := by
+  let _ : MeasurableSpace DP₁ := upperSet DP₁
+  let _ : MeasurableSpace DP₂ := upperSet DP₂
+  let _ : MeasurableSpace DP₃ := upperSet DP₃
+  dsimp only [kernelProdBinary]
+  rw [Kernel.comp_apply' _ _ (a, b) hY, Kernel.parallelComp_apply]
+  simp_rw [Kernel.deterministic_apply' hop _ hY]
+  have hind : (fun p : DP₁ × DP₂ ↦ Y.indicator (fun _ ↦ (1 : ENNReal)) (op p)) =
+      (op ⁻¹' Y).indicator (fun _ ↦ 1) := by
+    ext p
+    rfl
+  rw [hind, lintegral_indicator (hop hY)]
+  simp
+
+@[simp]
+theorem kernelSeries_apply [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    (hprod : upperSet (DesignProblem P Q × DesignProblem Q R) =
+      @Prod.instMeasurableSpace _ _
+        (upperSet (DesignProblem P Q)) (upperSet (DesignProblem Q R)))
+    (κ : UncertainParamDP A P Q) (η : UncertainParamDP B Q R)
+    [hκ : @IsSFiniteKernel A (DesignProblem P Q) mA (upperSet _) κ]
+    [hη : @IsSFiniteKernel B (DesignProblem Q R) mB (upperSet _) η]
+    (a : A) (b : B) {Y : Set (DesignProblem P R)} (hY : MeasurableSet[upperSet _] Y) :
+    kernelSeries hprod κ η (a, b) Y =
+      (@Measure.prod (DesignProblem P Q) (DesignProblem Q R) (upperSet _) (upperSet _)
+        (κ a) (η b)) { p : DesignProblem P Q × DesignProblem Q R | p.1.series p.2 ∈ Y } := by
+  dsimp only [kernelSeries]
+  exact kernelProdBinary_apply (hκ := hκ) (hη := hη)
+    (fun p : DesignProblem P Q × DesignProblem Q R ↦ p.1.series p.2)
+    (dp_series_measurable_prod hprod) κ η a b hY
+
+@[simp]
+theorem kernelParallel_apply [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    (hprod : upperSet (DesignProblem P₁ Q₁ × DesignProblem P₂ Q₂) =
+      @Prod.instMeasurableSpace _ _
+        (upperSet (DesignProblem P₁ Q₁)) (upperSet (DesignProblem P₂ Q₂)))
+    (κ : UncertainParamDP A P₁ Q₁) (η : UncertainParamDP B P₂ Q₂)
+    [hκ : @IsSFiniteKernel A (DesignProblem P₁ Q₁) mA (upperSet _) κ]
+    [hη : @IsSFiniteKernel B (DesignProblem P₂ Q₂) mB (upperSet _) η]
+    (a : A) (b : B)
+    {Y : Set (DesignProblem (P₁ × P₂) (Q₁ × Q₂))} (hY : MeasurableSet[upperSet _] Y) :
+    kernelParallel hprod κ η (a, b) Y =
+      (@Measure.prod (DesignProblem P₁ Q₁) (DesignProblem P₂ Q₂) (upperSet _) (upperSet _)
+        (κ a) (η b))
+        { p : DesignProblem P₁ Q₁ × DesignProblem P₂ Q₂ | p.1.parallel p.2 ∈ Y } := by
+  dsimp only [kernelParallel]
+  exact kernelProdBinary_apply (hκ := hκ) (hη := hη)
+    (fun p : DesignProblem P₁ Q₁ × DesignProblem P₂ Q₂ ↦ p.1.parallel p.2)
+    (dp_parallel_measurable_prod hprod) κ η a b hY
+
+@[simp]
+theorem kernelUnion_apply [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    (hprod : upperSet (DesignProblem F R × DesignProblem F R) =
+      @Prod.instMeasurableSpace _ _
+        (upperSet (DesignProblem F R)) (upperSet (DesignProblem F R)))
+    (κ : UncertainParamDP A F R) (η : UncertainParamDP B F R)
+    [hκ : @IsSFiniteKernel A (DesignProblem F R) mA (upperSet _) κ]
+    [hη : @IsSFiniteKernel B (DesignProblem F R) mB (upperSet _) η]
+    (a : A) (b : B) {Y : Set (DesignProblem F R)} (hY : MeasurableSet[upperSet _] Y) :
+    kernelUnion hprod κ η (a, b) Y =
+      (@Measure.prod (DesignProblem F R) (DesignProblem F R) (upperSet _) (upperSet _)
+        (κ a) (η b)) { p : DesignProblem F R × DesignProblem F R | p.1 ⊔ p.2 ∈ Y } := by
+  dsimp only [kernelUnion]
+  exact kernelProdBinary_apply (hκ := hκ) (hη := hη)
+    (fun p : DesignProblem F R × DesignProblem F R ↦ p.1 ⊔ p.2)
+    (dp_union_measurable_prod hprod) κ η a b hY
+
+@[simp]
+theorem kernelInter_apply [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    (hprod : upperSet (DesignProblem F R × DesignProblem F R) =
+      @Prod.instMeasurableSpace _ _
+        (upperSet (DesignProblem F R)) (upperSet (DesignProblem F R)))
+    (κ : UncertainParamDP A F R) (η : UncertainParamDP B F R)
+    [hκ : @IsSFiniteKernel A (DesignProblem F R) mA (upperSet _) κ]
+    [hη : @IsSFiniteKernel B (DesignProblem F R) mB (upperSet _) η]
+    (a : A) (b : B) {Y : Set (DesignProblem F R)} (hY : MeasurableSet[upperSet _] Y) :
+    kernelInter hprod κ η (a, b) Y =
+      (@Measure.prod (DesignProblem F R) (DesignProblem F R) (upperSet _) (upperSet _)
+        (κ a) (η b)) { p : DesignProblem F R × DesignProblem F R | p.1 ⊓ p.2 ∈ Y } := by
+  dsimp only [kernelInter]
+  exact kernelProdBinary_apply (hκ := hκ) (hη := hη)
+    (fun p : DesignProblem F R × DesignProblem F R ↦ p.1 ⊓ p.2)
+    (dp_inter_measurable_prod hprod) κ η a b hY
+
+@[simp]
+theorem kernelSeriesCountable_apply [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem P Q)] [Countable (DesignProblem Q R)]
+    (κ : UncertainParamDP A P Q) (η : UncertainParamDP B Q R)
+    [hκ : @IsSFiniteKernel A (DesignProblem P Q) mA (upperSet _) κ]
+    [hη : @IsSFiniteKernel B (DesignProblem Q R) mB (upperSet _) η]
+    (a : A) (b : B) {Y : Set (DesignProblem P R)} (hY : MeasurableSet[upperSet _] Y) :
+    kernelSeriesCountable κ η (a, b) Y =
+      (@Measure.prod (DesignProblem P Q) (DesignProblem Q R) (upperSet _) (upperSet _)
+        (κ a) (η b)) { p : DesignProblem P Q × DesignProblem Q R | p.1.series p.2 ∈ Y } :=
+  kernelSeries_apply (hκ := hκ) (hη := hη)
+    (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η a b hY
+
+@[simp]
+theorem kernelParallelCountable_apply [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem P₁ Q₁)] [Countable (DesignProblem P₂ Q₂)]
+    (κ : UncertainParamDP A P₁ Q₁) (η : UncertainParamDP B P₂ Q₂)
+    [hκ : @IsSFiniteKernel A (DesignProblem P₁ Q₁) mA (upperSet _) κ]
+    [hη : @IsSFiniteKernel B (DesignProblem P₂ Q₂) mB (upperSet _) η]
+    (a : A) (b : B)
+    {Y : Set (DesignProblem (P₁ × P₂) (Q₁ × Q₂))} (hY : MeasurableSet[upperSet _] Y) :
+    kernelParallelCountable κ η (a, b) Y =
+      (@Measure.prod (DesignProblem P₁ Q₁) (DesignProblem P₂ Q₂) (upperSet _) (upperSet _)
+        (κ a) (η b))
+        { p : DesignProblem P₁ Q₁ × DesignProblem P₂ Q₂ | p.1.parallel p.2 ∈ Y } :=
+  kernelParallel_apply (hκ := hκ) (hη := hη)
+    (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η a b hY
+
+@[simp]
+theorem kernelUnionCountable_apply [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem F R)]
+    (κ : UncertainParamDP A F R) (η : UncertainParamDP B F R)
+    [hκ : @IsSFiniteKernel A (DesignProblem F R) mA (upperSet _) κ]
+    [hη : @IsSFiniteKernel B (DesignProblem F R) mB (upperSet _) η]
+    (a : A) (b : B) {Y : Set (DesignProblem F R)} (hY : MeasurableSet[upperSet _] Y) :
+    kernelUnionCountable κ η (a, b) Y =
+      (@Measure.prod (DesignProblem F R) (DesignProblem F R) (upperSet _) (upperSet _)
+        (κ a) (η b)) { p : DesignProblem F R × DesignProblem F R | p.1 ⊔ p.2 ∈ Y } :=
+  kernelUnion_apply (hκ := hκ) (hη := hη)
+    (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η a b hY
+
+@[simp]
+theorem kernelInterCountable_apply [mA : MeasurableSpace A] [mB : MeasurableSpace B]
+    [Countable (DesignProblem F R)]
+    (κ : UncertainParamDP A F R) (η : UncertainParamDP B F R)
+    [hκ : @IsSFiniteKernel A (DesignProblem F R) mA (upperSet _) κ]
+    [hη : @IsSFiniteKernel B (DesignProblem F R) mB (upperSet _) η]
+    (a : A) (b : B) {Y : Set (DesignProblem F R)} (hY : MeasurableSet[upperSet _] Y) :
+    kernelInterCountable κ η (a, b) Y =
+      (@Measure.prod (DesignProblem F R) (DesignProblem F R) (upperSet _) (upperSet _)
+        (κ a) (η b)) { p : DesignProblem F R × DesignProblem F R | p.1 ⊓ p.2 ∈ Y } :=
+  kernelInter_apply (hκ := hκ) (hη := hη)
+    (upperSet_prod_eq_prod_upperSet_of_countable _ _) κ η a b hY
 
 /-- Compatibility of `kernelProdBinary` with deterministic parameterized operations. -/
 theorem kernelProdBinary_det [mA : MeasurableSpace A] [mB : MeasurableSpace B]
@@ -453,6 +678,7 @@ section QueriesUnderUncertainty
 variable {A F R : Type*} [PartialOrder F] [PartialOrder R]
 
 /-- Feasibility event `{ dp : DesignProblem F R | (f, r) ∈ dp }` (`uncertain_dp.tex:330`). -/
+@[expose]
 def feasibleEvent (f : F) (r : R) : Set (DesignProblem F R) :=
   { dp : DesignProblem F R | (f, r) ∈ dp }
 
@@ -473,6 +699,7 @@ theorem measurableSet_feasibleEvent (f : F) (r : R) :
 
 /-- Pre-observation success probability `a_Sys({dp | dp(x_F, x_R)} | d)` for design choice `d : A`
 (`uncertain_dp.tex:330`). -/
+@[expose]
 noncomputable def successProb [mA : MeasurableSpace A]
     (κ : UncertainParamDP A F R) (d : A) (f : F) (r : R) : ENNReal :=
   κ d (feasibleEvent f r)

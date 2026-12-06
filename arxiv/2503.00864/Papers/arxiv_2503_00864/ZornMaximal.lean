@@ -49,7 +49,7 @@ factor subset containing a given basepoint under standard Lean axioms.
 ## Source correspondence
 
 In `Hilbert.tex`:
-- Section 4, `\label{lem: zorn}` (lines 316--359): `IsIsometricToHilbert`,
+- Section 4, Lemma 4.1 (lines 316--359): `IsIsometricToHilbert`,
   `hilbertFactorSubsets`, `isometry_realLinear_of_map_zero`, `isIsometricToHilbert_chain_closure`,
   `isFactorSubset_chain_closure`, `hilbertFactorSubsets_chain_upperBound`, and
   `exists_maximal_hilbertFactorSubset`.

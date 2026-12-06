@@ -25,9 +25,9 @@ import Papers.arxiv_2501_18428.WeakL1Compactness
 import TauCeti.Analysis.Distribution.AELeOfIntegral
 
 /-!
-# Section 5.2 Compactness of `Q¹` Scheme Reconstructions (`\label{prop.compactness}`)
+# Section 5.2 Compactness of `Q¹` Scheme Reconstructions (Proposition 3)
 
-This module formalizes Section 5.2 (Proposition 3, `\label{prop.compactness}`) of `arXiv:2501.18428`
+This module formalizes Section 5.2 (Proposition 3) of `arXiv:2501.18428`
 under standard Lean axioms:
 
 1. `wrapPeriodic`: fundamental-domain projection onto `[-P, P)`, plus finite-measure Zygmund
@@ -44,9 +44,9 @@ under standard Lean axioms:
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* Section 5.2, Proposition 3 (`\label{prop.compactness}`, `\label{mod-continuite}`):
+* Section 5.2, Proposition 3 (Eq. (68)):
   `IsPeriodicLimitRegularity`, `prop_compactness_of_h4`, `prop_compactness`.
-* Remark `\label{rem.constansMP}`: `prop_compactness` carries the `(P ≥ 1, M, N, NT)`-uniform
+* Remark 7: `prop_compactness` carries the `(P ≥ 1, M, N, NT)`-uniform
   constants `unifAlpha` and `unifGEBoundC`.
 
 ## Formalization notes
@@ -580,7 +580,7 @@ private lemma periodic_test_cutoff_eq {P T : ℝ}
     change χ p.1 * ψ p = ψ p
     rw [hχ_one, one_mul]
 
-/-! ### Main Regularity Package and Proposition 3 (`\label{prop.compactness}`) -/
+/-! ### Main Regularity Package and Proposition 3 -/
 
 /-- Complete regularity, boundedness, `L log L`, modulus of continuity, and weak-derivative
 package satisfied by periodic limit triples `(u, ux, ut)` in Proposition 3 and Theorem 2. -/
@@ -657,7 +657,7 @@ theorem IsPeriodicLimitRegularity.mono
   weakDeriv_x := h.weakDeriv_x
   weakDeriv_t := h.weakDeriv_t
 
-/-- **Proposition 3 (`\label{prop.compactness}`)** for general `(H4)` periodic initial data:
+/-- **Proposition 3** for general `(H4)` periodic initial data:
 extracts a subsequence `φ` along which `(q1Ext (φ k))` converges uniformly on all `ℝ × ℝ` to a
 continuous `2 * P`-periodic limit `uLim` satisfying `IsPeriodicLimitRegularity`, and `q1ExtDx`,
 `q1ExtDt` converge weakly in `L¹(I_P × (0, T))` to `uxLim`, `utLim`. -/
@@ -1074,7 +1074,7 @@ theorem prop_compactness_of_h4
       weakDeriv_t := hwd_t },
     hu_unif, fun ψ hψc hψs ↦ ⟨hwx_test ψ hψc hψs, hut_test ψ hψc hψs⟩⟩
 
-/-- **Proposition 3 (`\label{prop.compactness}`, `\label{rem.constansMP}`)**: `(P ≥ 1, M, N, NT)`-
+/-- **Proposition 3 (Remark 7)**: `(P ≥ 1, M, N, NT)`-
 uniform compactness theorem for `(H1)` initial data `v₀` lifted to `periodicInitialData v₀ P`. -/
 theorem prop_compactness
     {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} {M : ℕ}

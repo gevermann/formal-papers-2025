@@ -579,7 +579,7 @@ private theorem eq_nil_of_append_head_isInfix {T : List α} (hT : IsValidText T)
     (hT.getElem_eq_head_iff (by rw [length_slice T hr] at hlen; omega)).mp h1.symm
   exact List.eq_nil_of_length_eq_zero (by omega)
 
-/-- **Observation 1** (`\label{obs:run-break-right-ext}`, `main.tex:183–185`) for every non-sentinel
+/-- **Observation 1** (`main.tex:183–185`) for every non-sentinel
 `c`-right-extension `w` (`c ≠ T[0]`): there exists a `c`-run break `i` with `i' ∈ {i - 1, i}` and
 `(bwtRev T)[i'] = c` such that `lcpRev[i] ≤ textPos T i'` and `w` is a suffix of
 `slice T (textPos T i' - lcpRev[i]) (textPos T i' + 1)`. -/

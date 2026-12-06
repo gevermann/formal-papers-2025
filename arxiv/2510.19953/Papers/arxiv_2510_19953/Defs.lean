@@ -63,6 +63,7 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open scoped ENNReal NNReal InnerProductSpace Gradient
 
 /-- Scoped discrete measurable space on `ℕ+` for probability measures induced by `PMF ℕ+`. -/
+@[nolint defsWithUnderscore]
 scoped instance instMeasurableSpacePNat : MeasurableSpace ℕ+ := ⊤
 
 /-- Every subset of `ℕ+` is measurable under the discrete measurable space. -/
@@ -72,6 +73,7 @@ scoped instance instDiscreteMeasurableSpacePNat : DiscreteMeasurableSpace ℕ+ :
 /-! ### 1. Finite-Difference Quotients, Remainder & Telescoping Terms -/
 
 /-- Forward finite-difference directional quotient `(f (x + μ • v) - f x) / μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def diffQuotient {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x v : EuclideanSpace ℝ (Fin d)) (μ : ℝ) : ℝ :=
   (f (x + μ • v) - f x) / μ
@@ -86,6 +88,7 @@ theorem diffQuotient_apply {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     diffQuotient f x v μ = (f (x + μ • v) - f x) / μ := by rfl
 
 /-- First-order finite-difference remainder `(f (x + μ • v) - f x - μ * ⟪∇ f x, v⟫_ℝ) / μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def diffRemainder {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x v : EuclideanSpace ℝ (Fin d)) (μ : ℝ) : ℝ :=
   (f (x + μ • v) - f x - μ * ⟪∇ f x, v⟫_ℝ) / μ
@@ -146,6 +149,7 @@ theorem abs_diffRemainder_le {d : ℕ} {L : ℝ} {f : EuclideanSpace ℝ (Fin d)
 
 /-- Telescoping conditional expectation target
 `diffQuotient f x v (μ 1) + (diffQuotient f x v (μ (n + 1)) - diffQuotient f x v (μ n)) / p_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def telescopingTerm {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (μ : ℕ+ → ℝ)
     (p : PMF ℕ+) (x : EuclideanSpace ℝ (Fin d)) (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   diffQuotient f x v (μ 1) +
@@ -174,6 +178,7 @@ theorem telescopingTerm_eq_inner_add_diffRemainder {d : ℕ} (f : EuclideanSpace
     diffQuotient_sub_diffQuotient f x v hn1 hn]
 
 /-- Probability-weighted telescoping summand `(p n).toReal * telescopingTerm f μ p x n v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def telescopingSummand {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (μ : ℕ+ → ℝ)
     (p : PMF ℕ+) (x v : EuclideanSpace ℝ (Fin d)) (n : ℕ+) : ℝ :=
   (p n).toReal * telescopingTerm f μ p x n v
@@ -198,6 +203,7 @@ theorem telescopingSummand_eq_of_ne_zero {d : ℕ} (f : EuclideanSpace ℝ (Fin 
 /-! ### 2. Positive PMFs, Perturbation Stepsize Sequences, `varrho` & `varphi` -/
 
 /-- A probability mass function on `ℕ+` assigning strictly positive mass to every `n : ℕ+`. -/
+@[nolint defsWithUnderscore]
 def IsPositivePMF (p : PMF ℕ+) : Prop := ∀ n : ℕ+, p n ≠ 0
 
 theorem isPositivePMF_def (p : PMF ℕ+) : IsPositivePMF p = (∀ n : ℕ+, p n ≠ 0) := by rfl
@@ -240,6 +246,7 @@ theorem tsum_pmf_toReal {α : Type*} (p : PMF α) : ∑' a, (p a).toReal = 1 :=
   (hasSum_pmf_toReal p).tsum_eq
 
 /-- A positive perturbation stepsize sequence `μ : ℕ+ → ℝ` converging to `0` as `n → ∞`. -/
+@[nolint defsWithUnderscore]
 def IsStepsizeSeq (μ : ℕ+ → ℝ) : Prop :=
   (∀ n : ℕ+, 0 < μ n) ∧ Tendsto μ atTop (𝓝 0)
 
@@ -282,6 +289,7 @@ theorem isStepsizeSeq_of_summable {μ : ℕ+ → ℝ} (hpos : ∀ n : ℕ+, 0 < 
   exact congrArg μ hn
 
 /-- Extended nonnegative series `∑' n, ENNReal.ofReal ((μ (n + 1) - μ n)^2 / p_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def varrhoENNReal (μ : ℕ+ → ℝ) (p : PMF ℕ+) : ℝ≥0∞ :=
   ∑' n : ℕ+, ENNReal.ofReal ((μ (n + 1) - μ n) ^ 2 / (p n).toReal)
 
@@ -290,6 +298,7 @@ theorem varrhoENNReal_def (μ : ℕ+ → ℝ) (p : PMF ℕ+) :
   rfl
 
 /-- Variance functional `ϱ = ∑' n, (μ (n + 1) - μ n)^2 / p_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def varrho (μ : ℕ+ → ℝ) (p : PMF ℕ+) : ℝ :=
   ∑' n : ℕ+, (μ (n + 1) - μ n) ^ 2 / (p n).toReal
 
@@ -297,6 +306,7 @@ theorem varrho_def (μ : ℕ+ → ℝ) (p : PMF ℕ+) :
     varrho μ p = ∑' n : ℕ+, (μ (n + 1) - μ n) ^ 2 / (p n).toReal := by rfl
 
 /-- Extended nonnegative series `∑' n, ENNReal.ofReal ((μ n)^2 / p_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def varphiENNReal (μ : ℕ+ → ℝ) (p : PMF ℕ+) : ℝ≥0∞ :=
   ∑' n : ℕ+, ENNReal.ofReal ((μ n) ^ 2 / (p n).toReal)
 
@@ -304,6 +314,7 @@ theorem varphiENNReal_def (μ : ℕ+ → ℝ) (p : PMF ℕ+) :
     varphiENNReal μ p = ∑' n : ℕ+, ENNReal.ofReal ((μ n) ^ 2 / (p n).toReal) := by rfl
 
 /-- Variance functional `φ = ∑' n, (μ n)^2 / p_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def varphi (μ : ℕ+ → ℝ) (p : PMF ℕ+) : ℝ :=
   ∑' n : ℕ+, (μ n) ^ 2 / (p n).toReal
 
@@ -337,6 +348,7 @@ theorem varphiENNReal_eq_ofReal {μ : ℕ+ → ℝ} {p : PMF ℕ+}
 /-- A probability measure `V` on `EuclideanSpace ℝ (Fin d)` has isotropic second moment
 (`𝔼[v v^⊤] = I_d`) when `v` is square-integrable and `∫ ⟪u, v⟫_ℝ * ⟪w, v⟫_ℝ dV = ⟪u, w⟫_ℝ` for
 all `u, w`. -/
+@[nolint defsWithUnderscore]
 def HasIsotropicSecondMoment {d : ℕ} (V : Measure (EuclideanSpace ℝ (Fin d))) : Prop :=
   IsProbabilityMeasure V ∧ MemLp id 2 V ∧
     ∀ u w : EuclideanSpace ℝ (Fin d), ∫ v, ⟪u, v⟫_ℝ * ⟪w, v⟫_ℝ ∂V = ⟪u, w⟫_ℝ
@@ -424,6 +436,7 @@ theorem HasIsotropicSecondMoment.integral_norm_sq {d : ℕ}
 
 /-- Uniform distribution on the sphere of radius `√d` in `EuclideanSpace ℝ (Fin d)`, defined as
 the pushforward of `uniformSphereMeasure` under `u ↦ √d • u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledSphereMeasure (d : ℕ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   (TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin d))).map
     (fun u : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 ↦
@@ -513,6 +526,7 @@ theorem hasIsotropicSecondMoment_scaledSphereMeasure {d : ℕ} [NeZero d] :
 
 /-- Membership in the unbiased directional-derivative estimator family
 `mathscr{P}(f, μ, p, V)` at `x`, parameterized by auxiliary randomness `(Ω, Q)`. -/
+@[nolint defsWithUnderscore]
 def InUnbiasedFamily {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (μ : ℕ+ → ℝ) (p : PMF ℕ+)
     (V : Measure (EuclideanSpace ℝ (Fin d))) (Q : Measure Ω)
@@ -551,6 +565,7 @@ theorem inUnbiasedFamily_iff {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
           ∫ ω, P n v ω ∂Q = telescopingTerm f μ p x n v) := Iff.rfl
 
 /-- Uniform probability measure on `Fin k`, defined as `ProbabilityTheory.uniformOn Set.univ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformFinMeasure (k : ℕ) : Measure (Fin k) :=
   ProbabilityTheory.uniformOn (Set.univ : Set (Fin k))
 
@@ -581,6 +596,7 @@ variable {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (μ : ℕ+ → ℝ) 
   (x : EuclideanSpace ℝ (Fin d))
 
 /-- Four-evaluation estimator `P_4(n, v)` (`Fin 1` auxiliary space). -/
+@[nolint defsWithUnderscore]
 noncomputable def estimatorP4 (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) (_ : Fin 1) : ℝ :=
   telescopingTerm f μ p x n v
 
@@ -597,6 +613,7 @@ theorem integral_estimatorP4 (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) :
 
 /-- Unrescaled selection formula for `P_3(n, v)` matching the literal display formula in the
 source paper via `u ∈ Fin 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rawEstimatorP3 (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) (u : Fin 2) : ℝ :=
   diffQuotient f x v (μ 1) * (u.val : ℝ) +
     ((diffQuotient f x v (μ (n + 1)) - diffQuotient f x v (μ n)) / (p n).toReal) *
@@ -626,6 +643,7 @@ theorem rawEstimatorP3_one (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) :
   simp [rawEstimatorP3_apply]
 
 /-- Unbiased three-evaluation estimator `P_3(n, v) = 2 * rawEstimatorP3` over `Fin 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def estimatorP3 (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) (u : Fin 2) : ℝ :=
   2 * rawEstimatorP3 f μ p x n v u
 
@@ -655,6 +673,7 @@ theorem integral_estimatorP3 (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) :
 
 /-- Unrescaled selection formula for `P_2(n, v)` matching the literal display formula in the
 source paper via `u ∈ Fin 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rawEstimatorP2 (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) (u : Fin 3) : ℝ :=
   (if u.val = 0 then diffQuotient f x v (μ 1) else 0) +
     ((if u.val = 1 then diffQuotient f x v (μ (n + 1)) else 0) -
@@ -687,6 +706,7 @@ theorem rawEstimatorP2_two (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) :
   simp [rawEstimatorP2_apply]
 
 /-- Unbiased two-evaluation estimator `P_2(n, v) = 3 * rawEstimatorP2` over `Fin 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def estimatorP2 (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) (u : Fin 3) : ℝ :=
   3 * rawEstimatorP2 f μ p x n v u
 
@@ -719,6 +739,7 @@ theorem integral_estimatorP2 (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) :
 
 /-- Unrescaled selection formula for `P_1(n, v)` matching the literal display formula in the
 source paper via `u ∈ Fin 4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rawEstimatorP1 (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) (u : Fin 4) : ℝ :=
   ((if u.val = 1 then f (x + μ 1 • v) else 0) - (if u.val = 0 then f x else 0)) / μ 1 +
     (((if u.val = 2 then f (x + μ (n + 1) • v) else 0) - (if u.val = 0 then f x else 0)) /
@@ -763,6 +784,7 @@ theorem rawEstimatorP1_three (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) :
   simp [rawEstimatorP1_apply]
 
 /-- Unbiased single-evaluation estimator `P_1(n, v) = 4 * rawEstimatorP1` over `Fin 4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def estimatorP1 (n : ℕ+) (v : EuclideanSpace ℝ (Fin d)) (u : Fin 4) : ℝ :=
   4 * rawEstimatorP1 f μ p x n v u
 
@@ -805,6 +827,7 @@ end SpecificEstimators
 
 /-- Joint product measure `p.toMeasure.prod (V.prod Q)` on `ℕ+ × EuclideanSpace ℝ (Fin d) × Ω`
 for independent sampling of `n ~ p`, `v ~ V`, and auxiliary randomness `ω ~ Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def estimatorJointMeasure {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (p : PMF ℕ+) (V : Measure (EuclideanSpace ℝ (Fin d))) (Q : Measure Ω) :
     Measure (ℕ+ × EuclideanSpace ℝ (Fin d) × Ω) :=
@@ -829,6 +852,7 @@ instance isFiniteMeasure_estimatorJointMeasure {d : ℕ} {Ω : Type*} [Measurabl
   infer_instance
 
 /-- Squared Euclidean error `‖gHat - ∇ f x‖^2` of a gradient estimate `gHat` at `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradientMSE {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x gHat : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ‖gHat - ∇ f x‖ ^ 2
@@ -855,6 +879,7 @@ theorem gradientMSE_nonneg {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
 /-- Extended nonnegative variance `∫⁻ q, ‖P(n, v, ω) • v - ∇ f x‖₊^2` of a vector gradient
 estimator `P(n, v, ω) • v` under `estimatorJointMeasure p V Q`, allowing `+∞` when the
 estimator fails to be square-integrable. -/
+@[nolint defsWithUnderscore]
 noncomputable def estimatorVarianceENNReal {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (p : PMF ℕ+)
     (V : Measure (EuclideanSpace ℝ (Fin d))) (Q : Measure Ω)
@@ -872,6 +897,7 @@ theorem estimatorVarianceENNReal_def {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Real-valued variance `∫ q, ‖P(n, v, ω) • v - ∇ f x‖^2` of a vector gradient estimator
 `P(n, v, ω) • v` under `estimatorJointMeasure p V Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def estimatorVariance {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (p : PMF ℕ+)
     (V : Measure (EuclideanSpace ℝ (Fin d))) (Q : Measure Ω)
@@ -918,6 +944,7 @@ theorem estimatorVarianceENNReal_eq_ofReal {d : ℕ} {Ω : Type*} [MeasurableSpa
 /-! ### 6. Reverse Tail Stepsize & Canonical Geometric / Zipf Schedules -/
 
 /-- Reverse tail stepsize schedule `μ_n = μ_1 * P(N ≥ n)` associated with a PMF `p` on `ℕ+`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tailStepsize (μ₁ : ℝ) (p : PMF ℕ+) (n : ℕ+) : ℝ :=
   μ₁ * (p.toMeasure).real (Set.Ici n)
 
@@ -1050,6 +1077,7 @@ private theorem hasSum_geometricWeight (c : ℝ) (hc0 : 0 < c) (hc1 : c < 1) :
 
 /-- Geometric probability mass function on `ℕ+` with parameter `c ∈ (0, 1)`, assigning mass
 `(1 - c) * c^(n - 1)` to `n : ℕ+`. -/
+@[nolint defsWithUnderscore]
 noncomputable def geometricPMF (c : ℝ) (hc0 : 0 < c) (hc1 : c < 1) : PMF ℕ+ :=
   ⟨fun n ↦ ENNReal.ofReal ((1 - c) * c ^ ((n : ℕ) - 1)), hasSum_geometricWeight c hc0 hc1⟩
 
@@ -1095,6 +1123,7 @@ theorem toMeasure_geometricPMF (c : ℝ) (hc0 : 0 < c) (hc1 : c < 1) :
   ring
 
 /-- Closed-form geometric perturbation stepsize `μ_n = μ_1 * c^(n - 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def geometricStepsize (μ₁ c : ℝ) (n : ℕ+) : ℝ :=
   μ₁ * c ^ ((n : ℕ) - 1)
 
@@ -1139,6 +1168,7 @@ private theorem hasSum_zipfWeightPNat (s : ℝ) (hs : 1 < s) :
 
 /-- Zipf probability mass function on `ℕ+` with exponent `s > 1`, assigning mass
 `n^(-s) / ζ(s)` to `n : ℕ+`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zipfPMF (s : ℝ) (hs : 1 < s) : PMF ℕ+ :=
   ⟨fun n ↦ TauCeti.Probability.zipfWeight s (n : ℕ), hasSum_zipfWeightPNat s hs⟩
 
@@ -1188,6 +1218,7 @@ theorem map_coe_toMeasure_zipfPMF (s : ℝ) (hs : 1 < s) :
       · rfl
 
 /-- Reverse tail stepsize schedule associated with `zipfPMF s hs`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zipfStepsize (μ₁ s : ℝ) (hs : 1 < s) (n : ℕ+) : ℝ :=
   tailStepsize μ₁ (zipfPMF s hs) n
 

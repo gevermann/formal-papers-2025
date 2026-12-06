@@ -48,6 +48,7 @@ load optimality with a concrete non-degenerate $2$-bus singular-Jacobian converg
   `Papers.arxiv_2504_00783.contDiff_one_moreauEnvMu_powerFlow`.
 - `Papers.arxiv_2504_00783.isMPGNSequence_const_powerFlow`,
   `Papers.arxiv_2504_00783.isMPGNSequence_lineSearch_powerFlow`,
+  `Papers.arxiv_2504_00783.isMPGNSequence_lineSearch_powerFlow_of_dyadic_mem`,
   `Papers.arxiv_2504_00783.powerFlow_mpgn_mismatch_descent`,
   `Papers.arxiv_2504_00783.summable_norm_sub_sq_powerFlow_mpgn`,
   `Papers.arxiv_2504_00783.tendsto_norm_sub_powerFlow_mpgn`,
@@ -61,13 +62,12 @@ load optimality with a concrete non-degenerate $2$-bus singular-Jacobian converg
 
 ## Source correspondence
 
-Anchored to `arXiv:2504.00783v1` (`main.tex`): Section I (`\label{eq:op-form1}`, lines 96–103),
-Section III (`\label{sec:ALG}`, `\label{eq:iter}`, `\label{eq:desc_fct}`, `\label{th:2}`, lines
-195–386), Section IV (`\label{sec:PFA_SIM}`, `\label{eq:objft}`, `\label{eq:opt_pr_f}`, lines
+Anchored to `arXiv:2504.00783v1` (`main.tex`): Section I (Eq. (2), lines 96–103),
+Section III (Eq. (8), Eq. (10), Lemma 4, lines 195–386), Section IV (Eqs. (14)–(15), lines
 432–478), and Section IV-A (lines 479–494).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology VariationalAnalysis Optimization
 open scoped ENNReal NNReal InnerProductSpace Gradient Asymptotics ContDiff
@@ -81,7 +81,7 @@ variable {N : ℕ} (G B : Matrix (Fin N) (Fin N) ℝ) (sR sI : Fin N → ℝ) (u
 
 /-- Sharp box-constrained AC power flow objective
 $f(x) = \|F_{\mathrm{PF}}(x)\| + \delta_{\mathbf{C}}(x)$ on `EuclideanSpace ℝ (Fin (2 * N))`. -/
-noncomputable def powerFlowObjective : EuclideanSpace ℝ (Fin (2 * N)) → EReal :=
+@[expose] noncomputable def powerFlowObjective : EuclideanSpace ℝ (Fin (2 * N)) → EReal :=
   constrainedLSObjective (powerFlowResidual G B sR sI) (powerFlowBox N uMin uMax)
 theorem powerFlowObjective_def : powerFlowObjective G B sR sI uMin uMax =
     constrainedLSObjective (powerFlowResidual G B sR sI) (powerFlowBox N uMin uMax) := rfl
@@ -89,7 +89,7 @@ theorem powerFlowObjective_def : powerFlowObjective G B sR sI uMin uMax =
 /-- Squared box-constrained AC power flow objective
 $f_{\mathrm{sq}}(x) = \|F_{\mathrm{PF}}(x)\|^2 + \delta_{\mathbf{C}}(x)$ on
 `EuclideanSpace ℝ (Fin (2 * N))`. -/
-noncomputable def powerFlowSqObjective : EuclideanSpace ℝ (Fin (2 * N)) → EReal :=
+@[expose] noncomputable def powerFlowSqObjective : EuclideanSpace ℝ (Fin (2 * N)) → EReal :=
   constrainedLSSqObjective (powerFlowResidual G B sR sI) (powerFlowBox N uMin uMax)
 theorem powerFlowSqObjective_def : powerFlowSqObjective G B sR sI uMin uMax =
     constrainedLSSqObjective (powerFlowResidual G B sR sI) (powerFlowBox N uMin uMax) := rfl
@@ -384,7 +384,7 @@ variable {N : ℕ} (G B : Matrix (Fin N) (Fin N) ℝ) (sR sI : Fin N → ℝ)
 
 /-- Canonical strictly positive Lipschitz modulus of `fderiv ℝ (powerFlowResidual G B sR sI)` on
 `powerFlowBox N uMin uMax`. -/
-noncomputable def powerFlowLipConst (uMin uMax : ℝ) : ℝ :=
+@[expose] noncomputable def powerFlowLipConst (uMin uMax : ℝ) : ℝ :=
   (exists_lipschitz_fderiv_powerFlowResidual_on_box G B sR sI uMin uMax).choose
 theorem powerFlowLipConst_def (uMin uMax : ℝ) : powerFlowLipConst G B sR sI uMin uMax =
     (exists_lipschitz_fderiv_powerFlowResidual_on_box G B sR sI uMin uMax).choose := rfl
@@ -548,6 +548,24 @@ theorem isMPGNSequence_lineSearch_powerFlow {uMin uMax L₀ δ M_init : ℝ}
           x₀) :=
   isMPGNSequence_mpgnLineSearchSeq
     (satisfiesMPGNAssumption_powerFlow_of_nonempty G B sR sI ⟨x₀, hx₀⟩) hx₀ hL₀ hδ hM_low hM_high
+
+/-- **Exact-modulus adaptive doubling line-search `MPG-N` constructibility on AC power flow**:
+when a dyadic multiple `(2 : ℝ) ^ K * L₀` lies in `[powerFlowLipConst G B sR sI uMin uMax + δ,
+2 * powerFlowLipConst G B sR sI uMin uMax]`, starting from `M_init = L₀` satisfies
+`IsMPGNSequence` with the unmodified `powerFlowLipConst G B sR sI uMin uMax` (`M k ≤ 2 * L_PF`).
+-/
+theorem isMPGNSequence_lineSearch_powerFlow_of_dyadic_mem {uMin uMax L₀ δ : ℝ}
+    {x₀ : EuclideanSpace ℝ (Fin (2 * N))} (hx₀ : x₀ ∈ powerFlowBox N uMin uMax)
+    (hL₀ : 0 < L₀) (hδ : 0 < δ) {K : ℕ}
+    (hdyadic : (2 : ℝ) ^ K * L₀ ∈
+      Icc (powerFlowLipConst G B sR sI uMin uMax + δ)
+        (2 * powerFlowLipConst G B sR sI uMin uMax)) :
+    IsMPGNSequence (powerFlowResidual G B sR sI) (powerFlowBox N uMin uMax)
+      (powerFlowLipConst G B sR sI uMin uMax) L₀ δ
+      (mpgnLineSearchSeq (powerFlowResidual G B sR sI) (powerFlowBox N uMin uMax) L₀ δ L₀ x₀)
+      (mpgnLineSearchReg (powerFlowResidual G B sR sI) (powerFlowBox N uMin uMax) L₀ δ L₀ x₀) :=
+  isMPGNSequence_mpgnLineSearchSeq_of_dyadic_mem
+    (satisfiesMPGNAssumption_powerFlow_of_nonempty G B sR sI ⟨x₀, hx₀⟩) hx₀ hL₀ hδ hdyadic
 
 end Constructibility
 

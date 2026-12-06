@@ -438,6 +438,9 @@ theorem benchmarkChainFin3_joint_intended_domain_witness :
 
 end BenchmarkArnoldi
 
+attribute [nolint defsWithUnderscore]
+  benchmarkChainFin3 benchmarkInitDistFin3 benchmarkExactAggrFin3 benchmarkInexactAggrFin3
+
 end Papers.arxiv_2508_02078
 end
 end

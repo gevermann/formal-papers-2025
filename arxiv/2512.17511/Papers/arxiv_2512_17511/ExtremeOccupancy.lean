@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ Theorem 3.5).
 
 ## Source correspondence
 
-- Section 4 (`\label{finite-face-equivalence}` line 741, `\label{Main-theorem}` line 763):
+- Section 4 (Theorem 4.3 at `New-arXiv2.tex:741`, Theorem 4.4 at `New-arXiv2.tex:763`):
   `ext(𝒪) = 𝒪_𝔻`.
 
 ## Formalization Notes
@@ -47,7 +47,7 @@ Theorem 3.5).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasurableSpace MeasureTheory Preorder ProbabilityTheory Set
 open scoped ENNReal NNReal ProbabilityTheory Topology

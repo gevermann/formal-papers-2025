@@ -40,7 +40,7 @@ finite `Bernoulli(q_0)` coin-flip runs, the finite-sample error `upsilonTerm` an
 ## Source correspondence
 
 * Section 3.2, Theorem 1 & Corollary 1 (lines 346–365, 400–408).
-* Section 4 (`\eqref{eq:cor-log-bound}`–`\eqref{eq:cor-omega2}`, lines 615–811).
+* Section 4 (Eq. (31)–Eq. (33), lines 615–811).
 
 ## Formalization notes
 

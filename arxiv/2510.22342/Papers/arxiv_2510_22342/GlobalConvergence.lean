@@ -67,7 +67,7 @@ Anchored to `Version1.tex` (`arXiv:2510.22342v1`):
 - `L761–766`: compact tube `S + closedBall 0 D` containment and Hessian
   spectral-norm bound (`IsInthopTrajectory.mem_compact_tube`,
   `exists_hessian_opNorm_bound_on_tube`).
-- `L770–815` (`\label{steplengthlemma}`, `\label{steplengthpf1}`–`\label{steplengthpf5}`):
+- `L770–815` (`Lemma 2`, `Eqs. (4.7)–(4.10)`):
   second-order Taylor upper bound, Armijo margin inequality, and positive step-length lower bound
   (`second_order_taylor_upper_bound`, `IsInthopTrajectory.armijo_margin_ge`,
   `IsInthopTrajectory.min_le_step_length`).
@@ -88,9 +88,9 @@ Anchored to `Version1.tex` (`arXiv:2510.22342v1`):
    on a genuine `IsInthopTrajectory` in `counterexample_grad_ne_zero_not_uniform_lower_bound`; the
    per-step decrease bound only requires `ε ≤ ‖g_k‖` at the single index `k` (as actually used on
    `J_{k, ε}` in `L858–867`).
-2. **Undefined constant `b` in `\label{differencelemma}` (`L823`, `L866–867`) vs `A + 2α + c₁ g̃`
+2. **Undefined constant `b` in `Lemma 3` (`L823`, `L866–867`) vs `A + 2α + c₁ g̃`
    in its proof (`L839–844`), and implicit upper bound on `α_k` in `L866–870`**: The proof of
-   `\label{differencelemma}` establishes denominator `A + 2 α_k + c₁ g̃`, whereas the statement
+   `Lemma 3` establishes denominator `A + 2 α_k + c₁ g̃`, whereas the statement
    prints `(1 + b) A + c₁ g̃` with `b` undefined (`counterexample_differencelemma_undefined_b`),
    and summing uniformly over `J_{k, ε}` in `L866–869` requires `α_k` to be bounded above
    (satisfied whenever interval widths are bounded on compact `S`, while unbounded `α_k = 2 ^ k`
@@ -157,27 +157,32 @@ theorem l2_opNorm_inv_inthopRegHessian_le [NeZero n] {f : EuclideanSpace ℝ (Fi
   rw [inthopRegHessian_def]
   exact l2_opNorm_inv_alphaBBRegHessian_le hpsd (mul_pos hc₁ hgT)
 
-/-- Pointwise search-direction norm bound `‖h.direction k‖ ≤ ‖gradient f (x k)‖ / (c₁ * gTilde)`
-along any INTHOP trajectory in positive dimension. -/
+/-- Pointwise search-direction norm bound
+`‖h.direction k‖ ≤ ‖gradient f (x k)‖ / (c₁ * gTilde k)` along any INTHOP trajectory in positive
+dimension. -/
 theorem IsInthopTrajectory.norm_direction_le_grad_div [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν : ℝ}
-    {x center : ℕ → EuclideanSpace ℝ (Fin n)} {α θ : ℕ → ℝ}
-    (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ) (k : ℕ) :
-    ‖h.direction k‖ ≤ ‖gradient f (x k)‖ / (c₁ * gTilde) := by
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν : ℝ}
+    {x center : ℕ → EuclideanSpace ℝ (Fin n)} {gTilde α θ : ℕ → ℝ}
+    (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ) (k : ℕ) :
+    ‖h.direction k‖ ≤ ‖gradient f (x k)‖ / (c₁ * gTilde k) := by
   rw [h.direction_def]
   exact norm_inthopDirection_inthopRegHessian_le (x k) (h.hessian_posSemidef k) h.c₁_pos
-    h.gTilde_pos
+    (h.gTilde_pos k)
 
-/-- Uniform search-direction norm bound `‖h.direction k‖ ≤ G / (c₁ * gTilde)` whenever
-`∀ k, ‖gradient f (x k)‖ ≤ G`. -/
+/-- Uniform search-direction norm bound `‖h.direction k‖ ≤ G / (c₁ * gMin)` whenever
+`∀ k, ‖gradient f (x k)‖ ≤ G` and `0 < gMin ≤ gTilde k`. -/
 theorem IsInthopTrajectory.norm_direction_le [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν G : ℝ}
-    {x center : ℕ → EuclideanSpace ℝ (Fin n)} {α θ : ℕ → ℝ}
-    (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ)
-    (hG : ∀ k, ‖gradient f (x k)‖ ≤ G) (k : ℕ) :
-    ‖h.direction k‖ ≤ G / (c₁ * gTilde) :=
-  (h.norm_direction_le_grad_div k).trans
-    (div_le_div_of_nonneg_right (hG k) (mul_pos h.c₁_pos h.gTilde_pos).le)
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν G gMin : ℝ}
+    {x center : ℕ → EuclideanSpace ℝ (Fin n)} {gTilde α θ : ℕ → ℝ}
+    (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ)
+    (hG : ∀ k, ‖gradient f (x k)‖ ≤ G) (hgMin : 0 < gMin) (hgT : ∀ k, gMin ≤ gTilde k) (k : ℕ) :
+    ‖h.direction k‖ ≤ G / (c₁ * gMin) := by
+  have h1 : ‖h.direction k‖ ≤ G / (c₁ * gTilde k) :=
+    (h.norm_direction_le_grad_div k).trans
+      (div_le_div_of_nonneg_right (hG k) (mul_pos h.c₁_pos (h.gTilde_pos k)).le)
+  have hG0 : 0 ≤ G := (norm_nonneg _).trans (hG k)
+  have hcg : c₁ * gMin ≤ c₁ * gTilde k := mul_le_mul_of_nonneg_left (hgT k) h.c₁_pos.le
+  exact h1.trans (div_le_div_of_nonneg_left hG0 (mul_pos h.c₁_pos hgMin) hcg)
 
 end DirectionBounds
 
@@ -187,28 +192,27 @@ section CompactTube
 
 variable {n : ℕ}
 
-/-- Every line-search point `x k + θ' • h.direction k` with `θ' ∈ [0, 1]` and every active center
-`center k` lies in the tube `S + Metric.closedBall 0 (G / (c₁ * gTilde))`. -/
+/-- Every line-search point `x k + θ' • h.direction k` with `θ' ∈ [0, θ₀]` and every active center
+`center k` lies in the tube `S + Metric.closedBall 0 (θ₀ * (G / (c₁ * gMin)))`. -/
 theorem IsInthopTrajectory.mem_compact_tube [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν G : ℝ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν G gMin : ℝ}
     {S : Set (EuclideanSpace ℝ (Fin n))} {x center : ℕ → EuclideanSpace ℝ (Fin n)}
-    {α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ)
-    (hx : ∀ k, x k ∈ S) (hG : ∀ k, ‖gradient f (x k)‖ ≤ G) (k : ℕ) :
-    (∀ θ' ∈ Set.Icc (0 : ℝ) 1,
+    {gTilde α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ)
+    (hx : ∀ k, x k ∈ S) (hG : ∀ k, ‖gradient f (x k)‖ ≤ G)
+    (hgMin : 0 < gMin) (hgT : ∀ k, gMin ≤ gTilde k) (k : ℕ) :
+    (∀ θ' ∈ Set.Icc (0 : ℝ) θ₀,
       x k + θ' • h.direction k ∈
-        S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (G / (c₁ * gTilde))) ∧
-      center k ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (G / (c₁ * gTilde)) := by
+        S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (θ₀ * (G / (c₁ * gMin)))) ∧
+      center k ∈
+        S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (θ₀ * (G / (c₁ * gMin))) := by
   have hG0 : 0 ≤ G := (norm_nonneg _).trans (hG 0)
-  have hD0 : 0 ≤ G / (c₁ * gTilde) := div_nonneg hG0 (mul_pos h.c₁_pos h.gTilde_pos).le
+  have hD0 : 0 ≤ θ₀ * (G / (c₁ * gMin)) :=
+    mul_nonneg h.θ₀_pos.le (div_nonneg hG0 (mul_pos h.c₁_pos hgMin).le)
   refine ⟨fun θ' hθ' ↦ ?_, ?_⟩
   · rw [Set.mem_add]
     refine ⟨x k, hx k, θ' • h.direction k, ?_, rfl⟩
     rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_nonneg hθ'.1]
-    calc
-      θ' * ‖h.direction k‖ ≤ 1 * ‖h.direction k‖ :=
-        mul_le_mul_of_nonneg_right hθ'.2 (norm_nonneg _)
-      _ = ‖h.direction k‖ := one_mul _
-      _ ≤ G / (c₁ * gTilde) := h.norm_direction_le hG k
+    exact mul_le_mul hθ'.2 (h.norm_direction_le hG hgMin hgT k) (norm_nonneg _) h.θ₀_pos.le
   · obtain ⟨j, _, hcj⟩ := h.center_mem_prefix k
     rw [Set.mem_add]
     refine ⟨x j, hx j, 0, ?_, by simp [hcj]⟩
@@ -353,25 +357,26 @@ theorem second_order_taylor_upper_bound {f : EuclideanSpace ℝ (Fin n) → ℝ}
   dsimp only [ψ, φ] at hψt
   linarith [show (1 / 2 : ℝ) * A * ‖p‖ ^ 2 * t ^ 2 = (1 / 2 : ℝ) * t ^ 2 * A * ‖p‖ ^ 2 by ring]
 
-/-- Quantitative Armijo margin lower bound along `[0, 1]` for an INTHOP trajectory:
-`(1 - η) * t * (c₁ * gTilde - t * A / (2 * (1 - η))) * ‖h.direction k‖ ^ 2 ≤
+/-- Quantitative Armijo margin lower bound along `[0, θ₀]` for an INTHOP trajectory:
+`(1 - η) * t * (c₁ * gMin - t * A / (2 * (1 - η))) * ‖h.direction k‖ ^ 2 ≤
 f (x k) - f (x k + t • h.direction k) + η * t * ⟪gradient f (x k), h.direction k⟫`. -/
 theorem IsInthopTrajectory.armijo_margin_ge [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν G A : ℝ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν G gMin A : ℝ}
     {S : Set (EuclideanSpace ℝ (Fin n))} {x center : ℕ → EuclideanSpace ℝ (Fin n)}
-    {α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ)
+    {gTilde α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ)
     (hf : ContDiff ℝ 2 f) (hx : ∀ k, x k ∈ S) (hG : ∀ k, ‖gradient f (x k)‖ ≤ G)
-    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (G / (c₁ * gTilde)),
+    (hgMin : 0 < gMin) (hgT : ∀ k, gMin ≤ gTilde k)
+    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (θ₀ * (G / (c₁ * gMin))),
       ‖hessianMatrix f y‖ ≤ A)
-    (k : ℕ) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
-    (1 - η) * t * (c₁ * gTilde - t * A / (2 * (1 - η))) * ‖h.direction k‖ ^ 2 ≤
+    (k : ℕ) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) θ₀) :
+    (1 - η) * t * (c₁ * gMin - t * A / (2 * (1 - η))) * ‖h.direction k‖ ^ 2 ≤
       f (x k) - f (x k + t • h.direction k) + η * t * ⟪gradient f (x k), h.direction k⟫ := by
   set p := h.direction k
   have htaylor := second_order_taylor_upper_bound hf ht.1
-    (fun s hs ↦ (h.mem_compact_tube hx hG k).1 s ⟨hs.1, hs.2.trans ht.2⟩) hA
-  let H := inthopRegHessian f (center k) (α k) c₁ gTilde
+    (fun s hs ↦ (h.mem_compact_tube hx hG hgMin hgT k).1 s ⟨hs.1, hs.2.trans ht.2⟩) hA
+  let H := inthopRegHessian f (center k) (α k) c₁ (gTilde k)
   have hpd : H.PosDef :=
-    posDef_inthopRegHessian (h.hessian_posSemidef k) h.c₁_pos h.gTilde_pos
+    posDef_inthopRegHessian (h.hessian_posSemidef k) h.c₁_pos (h.gTilde_pos k)
   have hHp : H *ᵥ p.ofLp = -(gradient f (x k)).ofLp := by
     rw [show p = inthopDirection f (x k) H from h.direction_def k]
     exact mulVec_inthopDirection (isUnit_iff_ne_zero.mpr hpd.det_pos.ne')
@@ -380,7 +385,7 @@ theorem IsInthopTrajectory.armijo_margin_ge [NeZero n]
       show (gradient f (x k)).ofLp = -(H *ᵥ p.ofLp) by simp [hHp], dotProduct_neg, neg_neg]
   have hH_split : H =
       (hessianMatrix f (center k) + (2 * α k) • (1 : Matrix (Fin n) (Fin n) ℝ)) +
-        (c₁ * gTilde) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
+        (c₁ * gTilde k) • (1 : Matrix (Fin n) (Fin n) ℝ) := by
     dsimp only [H]
     rw [inthopRegHessian_eq_add_smul_one, add_smul, add_assoc]
   have hpsd_quad : 0 ≤ p.ofLp ⬝ᵥ
@@ -388,70 +393,72 @@ theorem IsInthopTrajectory.armijo_margin_ge [NeZero n]
     simpa [star_trivial] using (h.hessian_posSemidef k).dotProduct_mulVec_nonneg p.ofLp
   have hp_sq : p.ofLp ⬝ᵥ p.ofLp = ‖p‖ ^ 2 := by
     rw [← euclidean_inner_eq_dotProduct', real_inner_self_eq_norm_sq]
-  have hcurv : c₁ * gTilde * ‖p‖ ^ 2 ≤ -⟪gradient f (x k), p⟫ := by
+  have hcurv : c₁ * gMin * ‖p‖ ^ 2 ≤ -⟪gradient f (x k), p⟫ := by
     rw [hgp, hH_split, Matrix.add_mulVec, dotProduct_add, Matrix.smul_mulVec, Matrix.one_mulVec,
       dotProduct_smul, smul_eq_mul, hp_sq]
+    have hgm : c₁ * gMin * ‖p‖ ^ 2 ≤ c₁ * gTilde k * ‖p‖ ^ 2 :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hgT k) h.c₁_pos.le) (sq_nonneg _)
     linarith
   have hη_pos : 0 < 1 - η := sub_pos.mpr h.η_lt_one
-  have hmul_curv : (1 - η) * t * (c₁ * gTilde * ‖p‖ ^ 2) ≤
+  have hmul_curv : (1 - η) * t * (c₁ * gMin * ‖p‖ ^ 2) ≤
       -(1 - η) * t * ⟪gradient f (x k), p⟫ := by
     have h := mul_le_mul_of_nonneg_left hcurv (mul_nonneg hη_pos.le ht.1)
     linarith
-  have halg : (1 - η) * t * (c₁ * gTilde - t * A / (2 * (1 - η))) * ‖p‖ ^ 2 =
-      (1 - η) * t * (c₁ * gTilde * ‖p‖ ^ 2) - (1 / 2 : ℝ) * t ^ 2 * A * ‖p‖ ^ 2 := by
+  have halg : (1 - η) * t * (c₁ * gMin - t * A / (2 * (1 - η))) * ‖p‖ ^ 2 =
+      (1 - η) * t * (c₁ * gMin * ‖p‖ ^ 2) - (1 / 2 : ℝ) * t ^ 2 * A * ‖p‖ ^ 2 := by
     have hne : 2 * (1 - η) ≠ 0 := mul_ne_zero two_ne_zero hη_pos.ne'
     field_simp [hne]
   linarith
 
 /-- Uniform positive lower bound on the backtracking Armijo step length along an INTHOP trajectory:
-`min 1 (2 * (1 - η) * c₁ * gTilde / A * ν) ≤ θ k`. -/
+`min θ₀ (2 * (1 - η) * c₁ * gMin / A * ν) ≤ θ k`. -/
 theorem IsInthopTrajectory.min_le_step_length [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν G A : ℝ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν G gMin A : ℝ}
     {S : Set (EuclideanSpace ℝ (Fin n))} {x center : ℕ → EuclideanSpace ℝ (Fin n)}
-    {α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ)
+    {gTilde α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ)
     (hf : ContDiff ℝ 2 f) (hx : ∀ k, x k ∈ S) (hG : ∀ k, ‖gradient f (x k)‖ ≤ G)
-    (hA_pos : 0 < A)
-    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (G / (c₁ * gTilde)),
+    (hgMin : 0 < gMin) (hgT : ∀ k, gMin ≤ gTilde k) (hA_pos : 0 < A)
+    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (θ₀ * (G / (c₁ * gMin))),
       ‖hessianMatrix f y‖ ≤ A)
     (k : ℕ) :
-    min 1 (2 * (1 - η) * c₁ * gTilde / A * ν) ≤ θ k := by
-  by_cases h1 : 1 ≤ θ k
-  · exact (min_le_left _ _).trans h1
-  · push Not at h1
-    have hstep : armijoBacktrackingStep f (gradient f) ν η (x k) (h.direction k) < 1 := by
+    min θ₀ (2 * (1 - η) * c₁ * gMin / A * ν) ≤ θ k := by
+  by_cases h0 : θ₀ ≤ θ k
+  · exact (min_le_left _ _).trans h0
+  · push Not at h0
+    have hstep : backtrackingStep f θ₀ η ν (x k) (h.direction k) < θ₀ := by
       rw [h.direction_def k, ← h.step_eq k]
-      exact h1
-    obtain ⟨ht_le_one, hviol⟩ :=
-      armijoBacktrackingStep_div_nu_gt h.ν_pos h.ν_lt_one hstep
+      exact h0
+    obtain ⟨ht_le, hviol⟩ :=
+      backtrackingStep_div_nu_gt h.θ₀_pos h.ν_pos h.ν_lt_one hstep
     set t := θ k / ν
-    have ht_eq : armijoBacktrackingStep f (gradient f) ν η (x k) (h.direction k) / ν = t := by
+    have ht_eq : backtrackingStep f θ₀ η ν (x k) (h.direction k) / ν = t := by
       rw [h.direction_def k, ← h.step_eq k]
-    rw [ht_eq] at ht_le_one hviol
+    rw [ht_eq] at ht_le hviol
     have hθ_pos : 0 < θ k := by
       rw [h.step_eq k]
-      exact armijoBacktrackingStep_pos h.ν_pos _ _
+      exact backtrackingStep_pos h.θ₀_pos h.ν_pos _ _
     have ht_pos : 0 < t := div_pos hθ_pos h.ν_pos
-    have hmargin := h.armijo_margin_ge hf hx hG hA k ⟨ht_pos.le, ht_le_one⟩
+    have hmargin := h.armijo_margin_ge hf hx hG hgMin hgT hA k ⟨ht_pos.le, ht_le⟩
     have hlt_zero :
-        (1 - η) * t * (c₁ * gTilde - t * A / (2 * (1 - η))) * ‖h.direction k‖ ^ 2 < 0 := by
+        (1 - η) * t * (c₁ * gMin - t * A / (2 * (1 - η))) * ‖h.direction k‖ ^ 2 < 0 := by
       linarith
     have hη_pos : 0 < 1 - η := sub_pos.mpr h.η_lt_one
-    have hfac_neg : c₁ * gTilde - t * A / (2 * (1 - η)) < 0 := by
+    have hfac_neg : c₁ * gMin - t * A / (2 * (1 - η)) < 0 := by
       by_contra hnonneg
       push Not at hnonneg
       have hge : 0 ≤
-          (1 - η) * t * (c₁ * gTilde - t * A / (2 * (1 - η))) * ‖h.direction k‖ ^ 2 :=
+          (1 - η) * t * (c₁ * gMin - t * A / (2 * (1 - η))) * ‖h.direction k‖ ^ 2 :=
         mul_nonneg (mul_nonneg (mul_nonneg hη_pos.le ht_pos.le) hnonneg) (sq_nonneg _)
       linarith
     have h2η_pos : 0 < 2 * (1 - η) := mul_pos zero_lt_two hη_pos
-    have hlt_tA : 2 * (1 - η) * (c₁ * gTilde) < t * A := by
-      have hsub : c₁ * gTilde < t * A / (2 * (1 - η)) := sub_neg.mp hfac_neg
+    have hlt_tA : 2 * (1 - η) * (c₁ * gMin) < t * A := by
+      have hsub : c₁ * gMin < t * A / (2 * (1 - η)) := sub_neg.mp hfac_neg
       have hmul := (lt_div_iff₀ h2η_pos).mp hsub
       linarith
-    have hlt_t : 2 * (1 - η) * c₁ * gTilde / A < t := by
+    have hlt_t : 2 * (1 - η) * c₁ * gMin / A < t := by
       rw [div_lt_iff₀ hA_pos]
       linarith
-    have hlt_θ : 2 * (1 - η) * c₁ * gTilde / A * ν < θ k := by
+    have hlt_θ : 2 * (1 - η) * c₁ * gMin / A * ν < θ k := by
       have hmul := (lt_div_iff₀ h.ν_pos).mp hlt_t
       linarith
     exact (min_le_right _ _).trans hlt_θ.le
@@ -465,144 +472,149 @@ section ObjectiveDecrease
 variable {n : ℕ}
 
 /-- Quantitative per-iteration objective decrease in terms of `‖gradient f (x k)‖ ^ 2`:
-`η * θMin * ‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde) ≤ f (x k) - f (x (k + 1))`. -/
+`η * θMin * ‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde k) ≤ f (x k) - f (x (k + 1))`. -/
 theorem IsInthopTrajectory.objective_decrease_ge_grad_sq [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν G A : ℝ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν G gMin A : ℝ}
     {S : Set (EuclideanSpace ℝ (Fin n))} {x center : ℕ → EuclideanSpace ℝ (Fin n)}
-    {α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ)
+    {gTilde α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ)
     (hf : ContDiff ℝ 2 f) (hx : ∀ k, x k ∈ S) (hG : ∀ k, ‖gradient f (x k)‖ ≤ G)
-    (hA_pos : 0 < A)
-    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (G / (c₁ * gTilde)),
+    (hgMin : 0 < gMin) (hgT : ∀ k, gMin ≤ gTilde k) (hA_pos : 0 < A)
+    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (θ₀ * (G / (c₁ * gMin))),
       ‖hessianMatrix f y‖ ≤ A)
     (k : ℕ) :
-    let θMin := min 1 (2 * (1 - η) * c₁ * gTilde / A * ν)
-    η * θMin * ‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde) ≤
+    let θMin := min θ₀ (2 * (1 - η) * c₁ * gMin / A * ν)
+    η * θMin * ‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde k) ≤
       f (x k) - f (x (k + 1)) := by
   intro θMin
   have harm := h.armijo_le (hf.differentiable (by decide)) k
-  have hstep_ge : θMin ≤ θ k := h.min_le_step_length hf hx hG hA_pos hA k
+  have hstep_ge : θMin ≤ θ k := h.min_le_step_length hf hx hG hgMin hgT hA_pos hA k
   have hθMin_pos : 0 < θMin := by
-    refine lt_min zero_lt_one ?_
+    refine lt_min h.θ₀_pos ?_
     have hη_pos : 0 < 1 - η := sub_pos.mpr h.η_lt_one
     have hc₁ : 0 < c₁ := h.c₁_pos
-    have hgT : 0 < gTilde := h.gTilde_pos
     have hν : 0 < ν := h.ν_pos
     positivity
   have hdot := dotProduct_alphaBBRegHessian_neg_inv_mulVec_le
-    (h.hessian_posSemidef k) (mul_pos h.c₁_pos h.gTilde_pos) (gradient f (x k)).ofLp
+    (h.hessian_posSemidef k) (mul_pos h.c₁_pos (h.gTilde_pos k)) (gradient f (x k)).ofLp
   have hg_sq : (gradient f (x k)).ofLp ⬝ᵥ (gradient f (x k)).ofLp = ‖gradient f (x k)‖ ^ 2 := by
     rw [← euclidean_inner_eq_dotProduct', real_inner_self_eq_norm_sq]
   have hinn_eq : ⟪gradient f (x k), h.direction k⟫ =
       (gradient f (x k)).ofLp ⬝ᵥ
-        (-((alphaBBRegHessian (hessianMatrix f (center k)) (α k) (c₁ * gTilde))⁻¹ *ᵥ
+        (-((alphaBBRegHessian (hessianMatrix f (center k)) (α k) (c₁ * gTilde k))⁻¹ *ᵥ
           (gradient f (x k)).ofLp)) := by
     rw [euclidean_inner_eq_dotProduct', h.direction_def k, inthopDirection_ofLp,
       inthopRegHessian_def]
   rw [← hinn_eq, hg_sq] at hdot
   have hH_le : ‖hessianMatrix f (center k)‖ ≤ A :=
-    hA (center k) (h.mem_compact_tube hx hG k).2
+    hA (center k) (h.mem_compact_tube hx hG hgMin hgT k).2
   have hα0 : 0 ≤ α k := h.α_nonneg k
-  have hcg_pos : 0 < c₁ * gTilde := mul_pos h.c₁_pos h.gTilde_pos
-  have hden1_pos : 0 < ‖hessianMatrix f (center k)‖ + 2 * α k + c₁ * gTilde := by
+  have hcg_pos : 0 < c₁ * gTilde k := mul_pos h.c₁_pos (h.gTilde_pos k)
+  have hden1_pos : 0 < ‖hessianMatrix f (center k)‖ + 2 * α k + c₁ * gTilde k := by
     linarith [norm_nonneg (hessianMatrix f (center k))]
-  have hden_le : ‖hessianMatrix f (center k)‖ + 2 * α k + c₁ * gTilde ≤
-      A + 2 * α k + c₁ * gTilde := by linarith
-  have hdiv_le : ‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde) ≤
-      ‖gradient f (x k)‖ ^ 2 / (‖hessianMatrix f (center k)‖ + 2 * α k + c₁ * gTilde) :=
+  have hden_le : ‖hessianMatrix f (center k)‖ + 2 * α k + c₁ * gTilde k ≤
+      A + 2 * α k + c₁ * gTilde k := by linarith
+  have hdiv_le : ‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde k) ≤
+      ‖gradient f (x k)‖ ^ 2 / (‖hessianMatrix f (center k)‖ + 2 * α k + c₁ * gTilde k) :=
     div_le_div_of_nonneg_left (sq_nonneg _) hden1_pos hden_le
-  have hneg_inner : ‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde) ≤
+  have hneg_inner : ‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde k) ≤
       -⟪gradient f (x k), h.direction k⟫ := by
     rw [neg_div] at hdot
     linarith
   have hθ_pos : 0 < θ k := hθMin_pos.trans_le hstep_ge
-  have h1 : η * θMin * (‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde)) ≤
-      η * θ k * (‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde)) := by
+  have h1 : η * θMin * (‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde k)) ≤
+      η * θ k * (‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde k)) := by
     refine mul_le_mul_of_nonneg_right ?_ (div_nonneg (sq_nonneg _) (by linarith))
     exact mul_le_mul_of_nonneg_left hstep_ge h.η_pos.le
-  have h2 : η * θ k * (‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde)) ≤
+  have h2 : η * θ k * (‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde k)) ≤
       η * θ k * (-⟪gradient f (x k), h.direction k⟫) :=
     mul_le_mul_of_nonneg_left hneg_inner (mul_pos h.η_pos hθ_pos).le
-  linarith [show η * θMin * ‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde) =
-      η * θMin * (‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde)) by ring]
+  linarith [show η * θMin * ‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde k) =
+      η * θMin * (‖gradient f (x k)‖ ^ 2 / (A + 2 * α k + c₁ * gTilde k)) by ring]
 
 /-- Per-iteration sufficient decrease whenever `0 ≤ ε ≤ ‖gradient f (x k)‖`:
-`η * ε ^ 2 * θMin / (A + 2 * α k + c₁ * gTilde) ≤ f (x k) - f (x (k + 1))`. -/
+`η * ε ^ 2 * θMin / (A + 2 * α k + c₁ * gTilde k) ≤ f (x k) - f (x (k + 1))`. -/
 theorem IsInthopTrajectory.objective_decrease_ge [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν G A ε : ℝ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν G gMin A ε : ℝ}
     {S : Set (EuclideanSpace ℝ (Fin n))} {x center : ℕ → EuclideanSpace ℝ (Fin n)}
-    {α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ)
+    {gTilde α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ)
     (hf : ContDiff ℝ 2 f) (hx : ∀ k, x k ∈ S) (hG : ∀ k, ‖gradient f (x k)‖ ≤ G)
-    (hA_pos : 0 < A)
-    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (G / (c₁ * gTilde)),
+    (hgMin : 0 < gMin) (hgT : ∀ k, gMin ≤ gTilde k) (hA_pos : 0 < A)
+    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (θ₀ * (G / (c₁ * gMin))),
       ‖hessianMatrix f y‖ ≤ A)
     {k : ℕ} (hε0 : 0 ≤ ε) (hε : ε ≤ ‖gradient f (x k)‖) :
-    let θMin := min 1 (2 * (1 - η) * c₁ * gTilde / A * ν)
-    η * ε ^ 2 * θMin / (A + 2 * α k + c₁ * gTilde) ≤ f (x k) - f (x (k + 1)) := by
+    let θMin := min θ₀ (2 * (1 - η) * c₁ * gMin / A * ν)
+    η * ε ^ 2 * θMin / (A + 2 * α k + c₁ * gTilde k) ≤ f (x k) - f (x (k + 1)) := by
   intro θMin
-  have hbase := h.objective_decrease_ge_grad_sq hf hx hG hA_pos hA k
+  have hbase := h.objective_decrease_ge_grad_sq hf hx hG hgMin hgT hA_pos hA k
   dsimp only at hbase
   have hθMin_nonneg : 0 ≤ θMin := by
-    refine le_min zero_le_one ?_
+    refine le_min h.θ₀_pos.le ?_
     have hη_pos : 0 < 1 - η := sub_pos.mpr h.η_lt_one
     have hc₁ : 0 < c₁ := h.c₁_pos
-    have hgT : 0 < gTilde := h.gTilde_pos
     have hν : 0 < ν := h.ν_pos
     positivity
   have hsq : ε ^ 2 ≤ ‖gradient f (x k)‖ ^ 2 := sq_le_sq' (by linarith) hε
-  have hden_pos : 0 < A + 2 * α k + c₁ * gTilde := by
-    linarith [h.α_nonneg k, mul_pos h.c₁_pos h.gTilde_pos]
+  have hden_pos : 0 < A + 2 * α k + c₁ * gTilde k := by
+    linarith [h.α_nonneg k, mul_pos h.c₁_pos (h.gTilde_pos k)]
   have hnum : η * ε ^ 2 * θMin ≤ η * θMin * ‖gradient f (x k)‖ ^ 2 := by
     have := mul_le_mul_of_nonneg_left hsq (mul_nonneg h.η_pos.le hθMin_nonneg)
     linarith
   exact (div_le_div_of_nonneg_right hnum hden_pos.le).trans hbase
 
-private lemma mul_eps_sq_thetaMin_nonneg {c₁ gTilde η ν A ε : ℝ}
-    (hc₁ : 0 < c₁) (hgT : 0 < gTilde) (hη0 : 0 < η) (hη1 : η < 1) (hν : 0 < ν) (hA : 0 < A) :
-    0 ≤ η * ε ^ 2 * min 1 (2 * (1 - η) * c₁ * gTilde / A * ν) := by
+private lemma mul_eps_sq_thetaMin_nonneg {c₁ θ₀ gMin η ν A ε : ℝ}
+    (hc₁ : 0 < c₁) (hθ₀ : 0 < θ₀) (hgMin : 0 < gMin) (hη0 : 0 < η) (hη1 : η < 1)
+    (hν : 0 < ν) (hA : 0 < A) :
+    0 ≤ η * ε ^ 2 * min θ₀ (2 * (1 - η) * c₁ * gMin / A * ν) := by
   have hη_pos : 0 < 1 - η := sub_pos.mpr hη1
-  have hθ : 0 ≤ min 1 (2 * (1 - η) * c₁ * gTilde / A * ν) := le_min zero_le_one (by positivity)
+  have hθ : 0 ≤ min θ₀ (2 * (1 - η) * c₁ * gMin / A * ν) := le_min hθ₀.le (by positivity)
   exact mul_nonneg (mul_nonneg hη0.le (sq_nonneg ε)) hθ
 
-/-- Uniform per-iteration decrease when `α k ≤ αMax` and `0 ≤ ε ≤ ‖gradient f (x k)‖`. -/
+/-- Uniform per-iteration decrease when `α k ≤ αMax`, `gTilde k ≤ gMax`, and
+`0 ≤ ε ≤ ‖gradient f (x k)‖`. -/
 theorem IsInthopTrajectory.objective_decrease_ge_of_alpha_le [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν G A αMax ε : ℝ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν G gMin gMax A αMax ε : ℝ}
     {S : Set (EuclideanSpace ℝ (Fin n))} {x center : ℕ → EuclideanSpace ℝ (Fin n)}
-    {α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ)
+    {gTilde α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ)
     (hf : ContDiff ℝ 2 f) (hx : ∀ k, x k ∈ S) (hG : ∀ k, ‖gradient f (x k)‖ ≤ G)
-    (hA_pos : 0 < A)
-    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (G / (c₁ * gTilde)),
+    (hgMin : 0 < gMin) (hgT : ∀ k, gMin ≤ gTilde k) (hA_pos : 0 < A)
+    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (θ₀ * (G / (c₁ * gMin))),
       ‖hessianMatrix f y‖ ≤ A)
-    {k : ℕ} (hα : α k ≤ αMax) (hε0 : 0 ≤ ε) (hε : ε ≤ ‖gradient f (x k)‖) :
-    let θMin := min 1 (2 * (1 - η) * c₁ * gTilde / A * ν)
-    η * ε ^ 2 * θMin / (A + 2 * αMax + c₁ * gTilde) ≤ f (x k) - f (x (k + 1)) := by
+    {k : ℕ} (hα : α k ≤ αMax) (hgMax : gTilde k ≤ gMax)
+    (hε0 : 0 ≤ ε) (hε : ε ≤ ‖gradient f (x k)‖) :
+    let θMin := min θ₀ (2 * (1 - η) * c₁ * gMin / A * ν)
+    η * ε ^ 2 * θMin / (A + 2 * αMax + c₁ * gMax) ≤ f (x k) - f (x (k + 1)) := by
   intro θMin
-  have hbase := h.objective_decrease_ge hf hx hG hA_pos hA hε0 hε
+  have hbase := h.objective_decrease_ge hf hx hG hgMin hgT hA_pos hA hε0 hε
   dsimp only at hbase
-  have hnum_nonneg := mul_eps_sq_thetaMin_nonneg (ε := ε) h.c₁_pos h.gTilde_pos h.η_pos
+  have hnum_nonneg := mul_eps_sq_thetaMin_nonneg (ε := ε) h.c₁_pos h.θ₀_pos hgMin h.η_pos
     h.η_lt_one h.ν_pos hA_pos
-  have hden_pos : 0 < A + 2 * α k + c₁ * gTilde := by
-    linarith [h.α_nonneg k, mul_pos h.c₁_pos h.gTilde_pos]
+  have hden_pos : 0 < A + 2 * α k + c₁ * gTilde k := by
+    linarith [h.α_nonneg k, mul_pos h.c₁_pos (h.gTilde_pos k)]
+  have hc₁_g : c₁ * gTilde k ≤ c₁ * gMax := mul_le_mul_of_nonneg_left hgMax h.c₁_pos.le
   exact (div_le_div_of_nonneg_left hnum_nonneg hden_pos (by linarith)).trans hbase
 
-/-- Per-iteration decrease in the `(1 + b) * A + c₁ * gTilde` form whenever `2 * α k ≤ b * A`. -/
+/-- Per-iteration decrease in the `(1 + b) * A + c₁ * gMax` form whenever `2 * α k ≤ b * A` and
+`gTilde k ≤ gMax`. -/
 theorem IsInthopTrajectory.objective_decrease_ge_of_two_alpha_le [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν G A b ε : ℝ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν G gMin gMax A b ε : ℝ}
     {S : Set (EuclideanSpace ℝ (Fin n))} {x center : ℕ → EuclideanSpace ℝ (Fin n)}
-    {α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ)
+    {gTilde α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ)
     (hf : ContDiff ℝ 2 f) (hx : ∀ k, x k ∈ S) (hG : ∀ k, ‖gradient f (x k)‖ ≤ G)
-    (hA_pos : 0 < A)
-    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (G / (c₁ * gTilde)),
+    (hgMin : 0 < gMin) (hgT : ∀ k, gMin ≤ gTilde k) (hA_pos : 0 < A)
+    (hA : ∀ y ∈ S + Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) (θ₀ * (G / (c₁ * gMin))),
       ‖hessianMatrix f y‖ ≤ A)
-    {k : ℕ} (hb : 2 * α k ≤ b * A) (hε0 : 0 ≤ ε) (hε : ε ≤ ‖gradient f (x k)‖) :
-    let θMin := min 1 (2 * (1 - η) * c₁ * gTilde / A * ν)
-    η * ε ^ 2 * θMin / ((1 + b) * A + c₁ * gTilde) ≤ f (x k) - f (x (k + 1)) := by
+    {k : ℕ} (hb : 2 * α k ≤ b * A) (hgMax : gTilde k ≤ gMax)
+    (hε0 : 0 ≤ ε) (hε : ε ≤ ‖gradient f (x k)‖) :
+    let θMin := min θ₀ (2 * (1 - η) * c₁ * gMin / A * ν)
+    η * ε ^ 2 * θMin / ((1 + b) * A + c₁ * gMax) ≤ f (x k) - f (x (k + 1)) := by
   intro θMin
-  have hbase := h.objective_decrease_ge hf hx hG hA_pos hA hε0 hε
+  have hbase := h.objective_decrease_ge hf hx hG hgMin hgT hA_pos hA hε0 hε
   dsimp only at hbase
-  have hnum_nonneg := mul_eps_sq_thetaMin_nonneg (ε := ε) h.c₁_pos h.gTilde_pos h.η_pos
+  have hnum_nonneg := mul_eps_sq_thetaMin_nonneg (ε := ε) h.c₁_pos h.θ₀_pos hgMin h.η_pos
     h.η_lt_one h.ν_pos hA_pos
-  have hden_pos : 0 < A + 2 * α k + c₁ * gTilde := by
-    linarith [h.α_nonneg k, mul_pos h.c₁_pos h.gTilde_pos]
+  have hden_pos : 0 < A + 2 * α k + c₁ * gTilde k := by
+    linarith [h.α_nonneg k, mul_pos h.c₁_pos (h.gTilde_pos k)]
+  have hc₁_g : c₁ * gTilde k ≤ c₁ * gMax := mul_le_mul_of_nonneg_left hgMax h.c₁_pos.le
   exact (div_le_div_of_nonneg_left hnum_nonneg hden_pos (by linarith)).trans hbase
 
 end ObjectiveDecrease
@@ -615,16 +627,21 @@ variable {n : ℕ}
 
 /-- Global gradient-norm convergence `‖gradient f (x k)‖ → 0` as `k → ∞` for any INTHOP trajectory
 on a `C²` objective whose iterates remain in a compact set `S` with bounded convexification shifts
-`α k ≤ αMax`. -/
+`α k ≤ αMax` and uniformly bounded positive regularization scales `0 < gMin ≤ gTilde k ≤ gMax`. -/
 theorem IsInthopTrajectory.tendsto_grad_norm_zero [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν : ℝ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν : ℝ}
     {S : Set (EuclideanSpace ℝ (Fin n))} {x center : ℕ → EuclideanSpace ℝ (Fin n)}
-    {α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ)
+    {gTilde α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ)
     (hf : ContDiff ℝ 2 f) (hS : IsCompact S) (hx : ∀ k, x k ∈ S)
-    (hα_bdd : ∃ αMax, ∀ k, α k ≤ αMax) :
+    (hα_bdd : ∃ αMax, ∀ k, α k ≤ αMax)
+    (hgT_bdd : ∃ gMin gMax, 0 < gMin ∧ ∀ k, gMin ≤ gTilde k ∧ gTilde k ≤ gMax) :
     Tendsto (fun k ↦ ‖gradient f (x k)‖) atTop (𝓝 0) := by
+  obtain ⟨gMin, gMax, hgMin, hgT_bounds⟩ := hgT_bdd
+  have hgT_lo : ∀ k, gMin ≤ gTilde k := fun k ↦ (hgT_bounds k).1
+  have hgT_hi : ∀ k, gTilde k ≤ gMax := fun k ↦ (hgT_bounds k).2
   obtain ⟨G, _, hG⟩ := exists_grad_norm_bound_of_isCompact (hf.of_le one_le_two) hS hx
-  obtain ⟨_, A, hA_pos, hA⟩ := exists_hessian_opNorm_bound_on_tube hf hS (G / (c₁ * gTilde))
+  obtain ⟨_, A, hA_pos, hA⟩ :=
+    exists_hessian_opNorm_bound_on_tube hf hS (θ₀ * (G / (c₁ * gMin)))
   obtain ⟨αMax, hα⟩ := hα_bdd
   obtain ⟨M, hM⟩ := hS.exists_bound_of_continuousOn hf.continuous.continuousOn
   rw [Metric.tendsto_atTop]
@@ -633,18 +650,18 @@ theorem IsInthopTrajectory.tendsto_grad_norm_zero [NeZero n]
   push Not at hnot
   let J : ℕ → Finset ℕ := fun k ↦
     (Finset.range (k + 1)).filter fun j ↦ ε ≤ ‖gradient f (x j)‖
-  let θMin := min 1 (2 * (1 - η) * c₁ * gTilde / A * ν)
+  let θMin := min θ₀ (2 * (1 - η) * c₁ * gMin / A * ν)
   have hθMin_pos : 0 < θMin := by
-    refine lt_min zero_lt_one ?_
+    refine lt_min h.θ₀_pos ?_
     have hη_pos : 0 < 1 - η := sub_pos.mpr h.η_lt_one
     have hc₁ : 0 < c₁ := h.c₁_pos
-    have hgT : 0 < gTilde := h.gTilde_pos
     have hν : 0 < ν := h.ν_pos
     positivity
   have hαMax0 : 0 ≤ αMax := (h.α_nonneg 0).trans (hα 0)
-  have hden_pos : 0 < A + 2 * αMax + c₁ * gTilde := by
-    linarith [mul_pos h.c₁_pos h.gTilde_pos]
-  let c := η * ε ^ 2 * θMin / (A + 2 * αMax + c₁ * gTilde)
+  have hgMax0 : 0 < gMax := lt_of_lt_of_le hgMin (hgT_lo 0 |>.trans (hgT_hi 0))
+  have hden_pos : 0 < A + 2 * αMax + c₁ * gMax := by
+    linarith [mul_pos h.c₁_pos hgMax0]
+  let c := η * ε ^ 2 * θMin / (A + 2 * αMax + c₁ * gMax)
   have hc_pos : 0 < c := div_pos (mul_pos (mul_pos h.η_pos (sq_pos_of_pos hε)) hθMin_pos) hden_pos
   have hcard_unbdd : ∀ r : ℕ, ∃ k : ℕ, r ≤ (J k).card := by
     intro r
@@ -681,7 +698,8 @@ theorem IsInthopTrajectory.tendsto_grad_norm_zero [NeZero n]
     have hterm_ge : ∀ j ∈ J k, c ≤ f (x j) - f (x (j + 1)) := by
       intro j hj
       simp only [J, Finset.mem_filter] at hj
-      exact h.objective_decrease_ge_of_alpha_le hf hx hG hA_pos hA (hα j) hε.le hj.2
+      exact h.objective_decrease_ge_of_alpha_le hf hx hG hgMin hgT_lo hA_pos hA
+        (hα j) (hgT_hi j) hε.le hj.2
     have hcard_mul : ((J k).card : ℝ) * c ≤ ∑ j ∈ J k, (f (x j) - f (x (j + 1))) := by
       calc
         ((J k).card : ℝ) * c = ∑ _j ∈ J k, c := by simp
@@ -699,15 +717,17 @@ theorem IsInthopTrajectory.tendsto_grad_norm_zero [NeZero n]
   linarith [htele_bound k]
 
 /-- Existence of a stationary accumulation point `xStar ∈ S` (`gradient f xStar = 0`) for any
-INTHOP trajectory on a `C²` objective contained in a compact set `S` with bounded `α k`. -/
+INTHOP trajectory on a `C²` objective contained in a compact set `S` with bounded `α k` and
+uniformly bounded positive `gTilde k`. -/
 theorem IsInthopTrajectory.exists_stationary_clusterPt [NeZero n]
-    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ gTilde η ν : ℝ}
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} {c₁ θ₀ η ν : ℝ}
     {S : Set (EuclideanSpace ℝ (Fin n))} {x center : ℕ → EuclideanSpace ℝ (Fin n)}
-    {α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ gTilde η ν x center α θ)
+    {gTilde α θ : ℕ → ℝ} (h : IsInthopTrajectory f c₁ θ₀ η ν x center gTilde α θ)
     (hf : ContDiff ℝ 2 f) (hS : IsCompact S) (hx : ∀ k, x k ∈ S)
-    (hα_bdd : ∃ αMax, ∀ k, α k ≤ αMax) :
+    (hα_bdd : ∃ αMax, ∀ k, α k ≤ αMax)
+    (hgT_bdd : ∃ gMin gMax, 0 < gMin ∧ ∀ k, gMin ≤ gTilde k ∧ gTilde k ≤ gMax) :
     ∃ xStar ∈ S, MapClusterPt xStar atTop x ∧ gradient f xStar = 0 := by
-  have htend := h.tendsto_grad_norm_zero hf hS hx hα_bdd
+  have htend := h.tendsto_grad_norm_zero hf hS hx hα_bdd hgT_bdd
   have hmap : Filter.map x (atTop : Filter ℕ) ≤ 𝓟 S :=
     Filter.tendsto_principal.mpr (Filter.Eventually.of_forall hx)
   obtain ⟨xStar, hxStar_mem, hclus⟩ := hS.exists_clusterPt hmap
@@ -832,9 +852,10 @@ private lemma isInthopTrajectory_quadFinOne {c₁ gTilde ν : ℝ}
     (hα : ∀ k, 0 ≤ α k)
     (hstep : ∀ k, x (k + 1) = (1 - (1 + 2 * α k + c₁ * gTilde)⁻¹) • x k) :
     IsInthopTrajectory (fun y : EuclideanSpace ℝ (Fin 1) ↦ (1 / 2 : ℝ) * (y 0) ^ 2)
-      c₁ gTilde (1 / 2) ν x (fun _ ↦ x 0) α (fun _ ↦ 1) where
+      c₁ 1 (1 / 2) ν x (fun _ ↦ x 0) (fun _ ↦ gTilde) α (fun _ ↦ 1) where
   c₁_pos := lt_of_lt_of_le zero_lt_one hc₁
-  gTilde_pos := lt_of_lt_of_le zero_lt_one hgT
+  gTilde_pos _ := lt_of_lt_of_le zero_lt_one hgT
+  θ₀_pos := zero_lt_one
   η_pos := by norm_num
   η_lt_one := by norm_num
   ν_pos := hν0
@@ -848,7 +869,9 @@ private lemma isInthopTrajectory_quadFinOne {c₁ gTilde ν : ℝ}
     rw [heq, Matrix.posSemidef_diagonal_iff]
     intro _; linarith [hα k]
   center_mem_prefix k := ⟨0, Nat.zero_le k, rfl⟩
-  step_eq k := (quadFinOne_armijo_unit_step (x k) (x 0) (hα k) hc₁ hgT).symm
+  step_eq k := by
+    rw [backtrackingStep_one_eq_armijoBacktrackingStep]
+    exact (quadFinOne_armijo_unit_step (x k) (x 0) (hα k) hc₁ hgT).symm
   iterate_succ k := by
     have hcg : 1 ≤ c₁ * gTilde := one_le_mul_of_one_le_of_one_le hc₁ hgT
     have hs_pos : 0 < 1 + 2 * α k + c₁ * gTilde := by linarith [hα k]
@@ -867,7 +890,8 @@ theorem counterexample_grad_ne_zero_not_uniform_lower_bound :
     let S : Set (EuclideanSpace ℝ (Fin 1)) := closedBox ![0] ![1]
     let x : ℕ → EuclideanSpace ℝ (Fin 1) := fun k ↦ WithLp.toLp 2 ![(1 / 2 : ℝ) ^ k]
     ContDiff ℝ 2 f ∧ IsCompact S ∧ (∀ k, x k ∈ S) ∧
-      IsInthopTrajectory f 1 1 (1 / 2) (1 / 2) x (fun _ ↦ x 0) (fun _ ↦ 0) (fun _ ↦ 1) ∧
+      IsInthopTrajectory f 1 1 (1 / 2) (1 / 2) x (fun _ ↦ x 0) (fun _ ↦ 1) (fun _ ↦ 0)
+        (fun _ ↦ 1) ∧
       (∀ k, ‖gradient f (x k)‖ ≠ 0) ∧
       ¬ ∃ ε > 0, ∀ k, ε ≤ ‖gradient f (x k)‖ := by
   intro f S x
@@ -876,7 +900,9 @@ theorem counterexample_grad_ne_zero_not_uniform_lower_bound :
     rw [Fin.eq_zero i]
     simp only [x, Matrix.cons_val_zero]
     exact ⟨pow_nonneg (by norm_num) k, pow_le_one₀ (by norm_num) (by norm_num)⟩
-  have htraj : IsInthopTrajectory f 1 1 (1 / 2) (1 / 2) x (fun _ ↦ x 0) (fun _ ↦ 0) (fun _ ↦ 1) :=
+  have htraj :
+      IsInthopTrajectory f 1 1 (1 / 2) (1 / 2) x (fun _ ↦ x 0) (fun _ ↦ 1) (fun _ ↦ 0)
+        (fun _ ↦ 1) :=
     isInthopTrajectory_quadFinOne le_rfl le_rfl (by norm_num) (by norm_num) (fun _ ↦ le_rfl)
       fun k ↦ by
         ext i; rw [Fin.eq_zero i]
@@ -894,6 +920,7 @@ theorem counterexample_grad_ne_zero_not_uniform_lower_bound :
   · rintro ⟨ε, hε, hall⟩
     have htend := htraj.tendsto_grad_norm_zero quadFinOne_contDiff
       (isCompact_closedBox ![0] ![1]) hxS ⟨0, fun _ ↦ le_rfl⟩
+      ⟨1, 1, zero_lt_one, fun _ ↦ ⟨le_rfl, le_rfl⟩⟩
     obtain ⟨k, hk⟩ := (htend.eventually (gt_mem_nhds hε)).exists
     linarith [hall k]
 
@@ -911,7 +938,8 @@ theorem counterexample_differencelemma_undefined_b (b : ℝ) (hb : 0 ≤ b) :
     let θMin : ℝ := min 1 (2 * (1 - (1 / 2 : ℝ)) * 2 * 1 / A * (3 / 4))
     ContDiff ℝ 2 f ∧ IsCompact S ∧ (∀ k, x k ∈ S) ∧
       (∀ y : EuclideanSpace ℝ (Fin 1), ‖hessianMatrix f y‖ ≤ A) ∧
-      IsInthopTrajectory f 2 1 (1 / 2) (3 / 4) x (fun _ ↦ x 0) (fun _ ↦ αVal) (fun _ ↦ 1) ∧
+      IsInthopTrajectory f 2 1 (1 / 2) (3 / 4) x (fun _ ↦ x 0) (fun _ ↦ 1) (fun _ ↦ αVal)
+        (fun _ ↦ 1) ∧
       (1 : ℝ) ≤ ‖gradient f (x 0)‖ ∧
       f (x 0) - f (x 1) < (1 / 2 : ℝ) * (1 : ℝ) ^ 2 * θMin / ((1 + b) * A + 2 * 1) := by
   intro f S αVal γ x A θMin
@@ -932,7 +960,8 @@ theorem counterexample_differencelemma_undefined_b (b : ℝ) (hb : 0 ≤ b) :
     rw [hid]
     exact ContinuousLinearMap.norm_id_le
   have htraj :
-      IsInthopTrajectory f 2 1 (1 / 2) (3 / 4) x (fun _ ↦ x 0) (fun _ ↦ αVal) (fun _ ↦ 1) :=
+      IsInthopTrajectory f 2 1 (1 / 2) (3 / 4) x (fun _ ↦ x 0) (fun _ ↦ 1) (fun _ ↦ αVal)
+        (fun _ ↦ 1) :=
     isInthopTrajectory_quadFinOne (by norm_num) le_rfl (by norm_num) (by norm_num)
       (fun _ ↦ by dsimp [αVal]; linarith) fun k ↦ by
         ext i; rw [Fin.eq_zero i]
@@ -967,7 +996,7 @@ theorem counterexample_unbounded_alpha_no_convergence :
       fun k ↦ WithLp.toLp 2 ![((2 : ℝ) ^ k + 1) / (2 : ℝ) ^ (k + 1)]
     let α : ℕ → ℝ := fun k ↦ (2 : ℝ) ^ k
     ContDiff ℝ 2 f ∧ IsCompact S ∧ x 0 = WithLp.toLp 2 ![1] ∧ (∀ k, x k ∈ S) ∧
-      IsInthopTrajectory f 1 1 (1 / 2) (1 / 2) x (fun _ ↦ x 0) α (fun _ ↦ 1) ∧
+      IsInthopTrajectory f 1 1 (1 / 2) (1 / 2) x (fun _ ↦ x 0) (fun _ ↦ 1) α (fun _ ↦ 1) ∧
       ¬ Tendsto (fun k ↦ ‖gradient f (x k)‖) atTop (𝓝 0) := by
   intro f S x α
   have hx0 : x 0 = WithLp.toLp 2 ![1] := by
@@ -988,7 +1017,8 @@ theorem counterexample_unbounded_alpha_no_convergence :
     rw [Fin.eq_zero i]
     simp only [x, Matrix.cons_val_zero]
     exact ⟨by linarith [(hx_bounds k).1], (hx_bounds k).2⟩
-  have htraj : IsInthopTrajectory f 1 1 (1 / 2) (1 / 2) x (fun _ ↦ x 0) α (fun _ ↦ 1) :=
+  have htraj :
+      IsInthopTrajectory f 1 1 (1 / 2) (1 / 2) x (fun _ ↦ x 0) (fun _ ↦ 1) α (fun _ ↦ 1) :=
     isInthopTrajectory_quadFinOne le_rfl le_rfl (by norm_num) (by norm_num)
       (fun k ↦ pow_nonneg zero_le_two k) fun k ↦ by
         ext i; rw [Fin.eq_zero i]
@@ -1013,6 +1043,7 @@ theorem counterexample_unbounded_alpha_no_convergence :
 /-- Two-dimensional nonconvex double-well objective
 `nonconvexDoubleWell z = (1 / 4) z₀⁴ - (1 / 2) z₀² + (1 / 2) z₁²` on `EuclideanSpace ℝ (Fin 2)`.
 -/
+@[nolint defsWithUnderscore]
 def nonconvexDoubleWell (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 4 : ℝ) * (z 0) ^ 4 - (1 / 2 : ℝ) * (z 0) ^ 2 + (1 / 2 : ℝ) * (z 1) ^ 2
 
@@ -1081,11 +1112,10 @@ theorem nonconvexDoubleWell_trajectory_converges :
     let stepFn : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun z ↦
       let p := inthopDirection nonconvexDoubleWell z
         (inthopRegHessian nonconvexDoubleWell z (1 / 2) 1 1)
-      z + armijoBacktrackingStep nonconvexDoubleWell (gradient nonconvexDoubleWell) (1 / 2)
-        (1 / 4) z p • p
+      z + backtrackingStep nonconvexDoubleWell 1 (1 / 4) (1 / 2) z p • p
     let x : ℕ → EuclideanSpace ℝ (Fin 2) := fun k ↦ stepFn^[k] x₀
     let θ : ℕ → ℝ := fun k ↦
-      armijoBacktrackingStep nonconvexDoubleWell (gradient nonconvexDoubleWell) (1 / 2) (1 / 4)
+      backtrackingStep nonconvexDoubleWell 1 (1 / 4) (1 / 2)
         (x k) (inthopDirection nonconvexDoubleWell (x k)
           (inthopRegHessian nonconvexDoubleWell (x k) (1 / 2) 1 1))
     let S : Set (EuclideanSpace ℝ (Fin 2)) := closedBox ![-2, -2] ![2, 2]
@@ -1093,7 +1123,8 @@ theorem nonconvexDoubleWell_trajectory_converges :
       ¬ ConvexOn ℝ Set.univ nonconvexDoubleWell ∧
       gradient nonconvexDoubleWell (x 0) ≠ 0 ∧
       IsCompact S ∧ (∀ k, x k ∈ S) ∧
-      IsInthopTrajectory nonconvexDoubleWell 1 1 (1 / 4) (1 / 2) x x (fun _ ↦ 1 / 2) θ ∧
+      IsInthopTrajectory nonconvexDoubleWell 1 1 (1 / 4) (1 / 2) x x (fun _ ↦ 1)
+        (fun _ ↦ 1 / 2) θ ∧
       Tendsto (fun k ↦ ‖gradient nonconvexDoubleWell (x k)‖) atTop (𝓝 0) ∧
       (∃ xStar ∈ S, MapClusterPt xStar atTop x ∧ gradient nonconvexDoubleWell xStar = 0) := by
   intro x₀ stepFn x θ S
@@ -1117,9 +1148,11 @@ theorem nonconvexDoubleWell_trajectory_converges :
       rw [h0]; simp
     simp [x₀] at h1
   have htraj :
-      IsInthopTrajectory nonconvexDoubleWell 1 1 (1 / 4) (1 / 2) x x (fun _ ↦ 1 / 2) θ :=
+      IsInthopTrajectory nonconvexDoubleWell 1 1 (1 / 4) (1 / 2) x x (fun _ ↦ 1)
+        (fun _ ↦ 1 / 2) θ :=
     { c₁_pos := zero_lt_one
-      gTilde_pos := zero_lt_one
+      gTilde_pos := fun _ ↦ zero_lt_one
+      θ₀_pos := zero_lt_one
       η_pos := by norm_num
       η_lt_one := by norm_num
       ν_pos := by norm_num
@@ -1157,9 +1190,12 @@ theorem nonconvexDoubleWell_trajectory_converges :
       exact ⟨by nlinarith [sq_nonneg (x k 1 + 2)], by nlinarith [sq_nonneg (x k 1 - 2)]⟩
   have hS_comp : IsCompact S := isCompact_closedBox ![-2, -2] ![2, 2]
   have hα_bdd : ∃ αMax, ∀ k, (fun _ : ℕ ↦ (1 / 2 : ℝ)) k ≤ αMax := ⟨1 / 2, fun _ ↦ le_rfl⟩
+  have hgT_bdd : ∃ gMin gMax, 0 < gMin ∧
+      ∀ k, gMin ≤ (fun _ : ℕ ↦ (1 : ℝ)) k ∧ (fun _ : ℕ ↦ (1 : ℝ)) k ≤ gMax :=
+    ⟨1, 1, zero_lt_one, fun _ ↦ ⟨le_rfl, le_rfl⟩⟩
   exact ⟨contDiff_nonconvexDoubleWell, hnot_conv, hg0, hS_comp, hxS, htraj,
-    htraj.tendsto_grad_norm_zero contDiff_nonconvexDoubleWell hS_comp hxS hα_bdd,
-    htraj.exists_stationary_clusterPt contDiff_nonconvexDoubleWell hS_comp hxS hα_bdd⟩
+    htraj.tendsto_grad_norm_zero contDiff_nonconvexDoubleWell hS_comp hxS hα_bdd hgT_bdd,
+    htraj.exists_stationary_clusterPt contDiff_nonconvexDoubleWell hS_comp hxS hα_bdd hgT_bdd⟩
 
 end CounterexamplesAndWitness
 

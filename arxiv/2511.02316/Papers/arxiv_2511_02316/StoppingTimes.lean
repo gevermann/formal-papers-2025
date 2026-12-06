@@ -205,6 +205,17 @@ def timeT (m : ℕ) : ℕ → (ℕ → ℤ) → ℕ
 @[simp]
 theorem stoppingTimeT_zero (m : ℕ) (s : ℕ → ℤ) : stoppingTimeT m 0 s = (0 : ℕ) := by rfl
 
+theorem stoppingTimeT_succ (m k : ℕ) (s : ℕ → ℤ) :
+    stoppingTimeT m (k + 1) s =
+      match stoppingTimeT m k s with
+      | ⊤ => ⊤
+      | (t : ℕ) =>
+        by
+          classical
+          exact if h : ∃ n : ℕ, t < n ∧ visitedAtLeastCount s m n = k + 1 then
+            (Nat.find h : ℕ)
+          else ⊤ := by rfl
+
 @[simp]
 theorem timeT_zero (m : ℕ) (s : ℕ → ℤ) : timeT m 0 s = 0 := by rfl
 
@@ -350,16 +361,28 @@ theorem eventBTilde_def (m k : ℕ) :
 def eventC (m k : ℕ) : Set (ℕ → ℤ) :=
   {s : ℕ → ℤ | timeT m k s < timeT (m + 1) 1 s}
 
+theorem eventC_def (m k : ℕ) :
+    eventC m k = {s : ℕ → ℤ | timeT m k s < timeT (m + 1) 1 s} := by rfl
+
 /-- Characterization of $C_m^k$ by existence of a time $n$ with $\#\mathcal{K}(n) = k$ and
 $\xi(n) = m$ (Equation (2.6)). -/
 def eventCExists (m k : ℕ) : Set (ℕ → ℤ) :=
   {s : ℕ → ℤ | ∃ n : ℕ, favoriteSiteCount s n = k ∧ maxLocalTime s n = m}
+
+theorem eventCExists_def (m k : ℕ) :
+    eventCExists m k =
+      {s : ℕ → ℤ | ∃ n : ℕ, favoriteSiteCount s n = k ∧ maxLocalTime s n = m} := by rfl
 
 /-- Event $\widetilde{C}_m^j := \{S_n > S_{T_m^{j-1}} \text{ for all } n \in (T_m^{j-1}, T_m^j]\}$
 used in the proof of Theorem 1.1 (Section 3, line 323). -/
 def eventCTilde (m j : ℕ) : Set (ℕ → ℤ) :=
   {s : ℕ → ℤ | ∀ n : ℕ, timeT m (j - 1) s < n → n ≤ timeT m j s →
     s (timeT m (j - 1) s) < s n}
+
+theorem eventCTilde_def (m j : ℕ) :
+    eventCTilde m j =
+      {s : ℕ → ℤ | ∀ n : ℕ, timeT m (j - 1) s < n → n ≤ timeT m j s →
+        s (timeT m (j - 1) s) < s n} := by rfl
 
 /-- Level maximum $\mathcal{G}_m := \sup\{k : T_m^k < T_{m+1}^1\}$ of favorite sites at local-time
 level $m$ (Section 3, line 602). -/
@@ -414,6 +437,9 @@ theorem eventD_def (p : ℝ) (ε : ℝ) (n : ℕ) :
 /-- Predicate that neither $S_i$ nor $S_j$ appears in the open time slice $S_{(i, j)}$. -/
 def notInOpenSlice (s : ℕ → ℤ) (i j : ℕ) : Prop :=
   ∀ k : ℕ, i < k → k < j → s k ≠ s i ∧ s k ≠ s j
+
+theorem notInOpenSlice_def (s : ℕ → ℤ) (i j : ℕ) :
+    notInOpenSlice s i j ↔ ∀ k : ℕ, i < k → k < j → s k ≠ s i ∧ s k ≠ s j := Iff.rfl
 
 /-- Two-parameter thick-point pair counter $\mathrm{F}_{n, \tilde{n}}$ (Section 3, line 488). -/
 def thickPairCountTwo (p : ℝ) (ε : ℝ) (n : ℕ) (nTilde : ℝ) (s : ℕ → ℤ) : ℕ := by

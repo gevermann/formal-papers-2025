@@ -30,9 +30,10 @@ Thiago Matheus Cavalheiro, and Alexandre José Santana,
 2. **Subgroups and observability on $R_{3,\lambda}$ (Subsection 3.4, lines 997–1063)**:
    the six simply connected subgroups $G_1, \dots, G_6 \le R_{3,\lambda}$, the explicit isomorphism
    `AffPlus2R ≃* r3LambdaSubgroupG3 lam` via $(t, x) \mapsto (\lambda^{-1} t, 0, x)$ for
-   $\lambda \ne 0$ (line 1015), the homomorphisms $h : R_{3,\lambda} \to G_i$ (including the
-   corrected target $h(t, x, y) = (t, 0, \beta_3 y)$ into $G_3$), and the complete local and
-   global observability classification across $G_1, \dots, G_6$.
+   $\lambda \ne 0$ (line 1015), the homomorphisms $h : R_{3,\lambda} \to G_i$ (including both
+   $h_1(t, x, y) = (t, 0, \beta_3 y)$ via `r3LambdaHomG3` and the coordinate-swap repair
+   $h_2(t, x, y) = (\lambda^{-1} t, 0, \beta_2 x)$ for $\lambda \ne 0$ via `r3LambdaHomG3'` into
+   $G_3$), and the complete local and global observability classification across $G_1, \dots, G_6$.
 3. **Subgroups and non-observability on $R'_{3,\lambda}$ and $E$
    (Subsection 3.5, lines 1064–1087)**:
    the simply connected subgroups $G_1 = \{0\} \times \mathbb{R}^2$ and
@@ -43,16 +44,13 @@ Thiago Matheus Cavalheiro, and Alexandre José Santana,
 ## Main declarations
 
 * `r3SubgroupG1`, `r3SubgroupG2`, `r3SubgroupG3`, `r3SubgroupG4`, `r3SubgroupG5`,
-  `r3SubgroupG1MulEquiv`, `r3SubgroupG2MulEquiv`, `r3HomG1`, `r3HomG2`, `r3HomG3`, `r3HomG4`,
-  `r3HomG5`, `r3Group_G1_observability`, `r3Group_G2_not_locallyObservable`,
-  `r3Group_G3_G4_G5_not_locallyObservable`: subgroups, homomorphisms, and observability on $R_3$.
+  `r3SubgroupG1MulEquiv`, `r3HomG1`, `r3HomG2`, `r3HomG3`, `r3HomG4`, `r3HomG5`,
+  `r3Group_observability`: subgroups, homomorphisms, and observability on $R_3$.
 * `r3LambdaSubgroupG1`, `r3LambdaSubgroupG2`, `r3LambdaSubgroupG3`, `r3LambdaSubgroupG4`,
   `r3LambdaSubgroupG5`, `r3LambdaSubgroupG6`, `r3LambdaSubgroupG2MulEquiv`,
   `r3LambdaSubgroupG3MulEquiv`, `r3LambdaHomG1`, `r3LambdaHomG2`, `r3LambdaHomG3`,
-  `r3LambdaHomG4`, `r3LambdaHomG5`, `r3LambdaHomG6`, `r3LambdaGroup_G1_not_locallyObservable`,
-  `r3LambdaGroup_G2_observability`, `r3LambdaGroup_G3_observability`,
-  `r3LambdaGroup_G4_G5_G6_not_locallyObservable`: subgroups, homomorphisms, and observability
-  on $R_{3,\lambda}$.
+  `r3LambdaHomG3'`, `r3LambdaHomG4`, `r3LambdaHomG5`, `r3LambdaHomG6`,
+  `r3LambdaGroup_observability`: subgroups, homomorphisms, and observability on $R_{3,\lambda}$.
 * `r3LambdaPrimeSubgroupG1`, `r3LambdaPrimeSubgroupG2`, `eSubgroupG1`, `eSubgroupG2`,
   `r3LambdaPrimeHomG1`, `r3LambdaPrimeHomG2`, `r3LambdaPrimeGroup_not_locallyObservable`,
   `eGroup_not_locallyObservable`: subgroups, homomorphisms, and non-observability on
@@ -63,12 +61,10 @@ Thiago Matheus Cavalheiro, and Alexandre José Santana,
 Anchored to `main.tex` (`arXiv:2503.19899v1`), Subsections 3.3–3.5
 (lines 927–1087):
 * Subsection 3.3 (lines 927–996): `r3SubgroupG1`–`r3SubgroupG5`, `r3HomG1`–`r3HomG5`,
-  `r3Group_G1_observability`, `r3Group_G2_not_locallyObservable`,
-  `r3Group_G3_G4_G5_not_locallyObservable`.
+  `r3Group_observability`.
 * Subsection 3.4 (lines 997–1063): `r3LambdaSubgroupG1`–`r3LambdaSubgroupG6`,
-  `r3LambdaSubgroupG3MulEquiv` (line 1015), `r3LambdaHomG1`–`r3LambdaHomG6`,
-  `r3LambdaGroup_G1_not_locallyObservable`, `r3LambdaGroup_G2_observability`,
-  `r3LambdaGroup_G3_observability`, `r3LambdaGroup_G4_G5_G6_not_locallyObservable`.
+  `r3LambdaSubgroupG3MulEquiv` (line 1015), `r3LambdaHomG1`–`r3LambdaHomG6` and
+  `r3LambdaHomG3'`, `r3LambdaGroup_observability`.
 * Subsection 3.5 (lines 1064–1087): `r3LambdaPrimeSubgroupG1`–`r3LambdaPrimeSubgroupG2`,
   `eSubgroupG1`–`eSubgroupG2`, `r3LambdaPrimeHomG1`–`r3LambdaPrimeHomG2`,
   `r3LambdaPrimeGroup_not_locallyObservable`, `eGroup_not_locallyObservable`.
@@ -77,14 +73,19 @@ Anchored to `main.tex` (`arXiv:2503.19899v1`), Subsections 3.3–3.5
 
 * In `arXiv:2503.19899v1`, Section 3.4.3 (line 1046), for $G_3 = \mathbb{R} \times \{0\} \times
   \mathbb{R} \le R_{3,\lambda}$, the paper writes $h(t, x, y) = (\lambda^{-1} t, \beta_2 x, 0)$,
-  which lands in $G_2$ rather than $G_3$ and is not a homomorphism for $\lambda \ne 1$. The actual
-  homomorphism into $G_3$ is $h(t, x, y) = (t, 0, \beta_3 y)$ (`r3LambdaHomG3`), whose kernel for
-  $\beta_3 \ne 0$ is $\{(t, x, y) \in R_{3,\lambda} : t = y = 0\}$ (`r3LambdaSubgroupG5`),
-  yielding local and global observability if and only if $[\mathcal{D}^*]$ is conjugate to
-  $\begin{bmatrix} a & -b \\ b & a \end{bmatrix}$ with $b \ne 0$ (`r3LambdaGroup_G3_observability`).
+  which lands in $G_2$ rather than $G_3$ and is not a homomorphism for $\lambda \ne 1$. Two valid
+  continuous homomorphism families into $G_3$ are formalized: the coordinate-swap repair
+  $h_2(t, x, y) = (\lambda^{-1} t, 0, \beta_2 x)$ for $\lambda \ne 0$ (`r3LambdaHomG3'`, obtained
+  by composing `r3LambdaHomG2` with the $G_2 \simeq^* \mathrm{Aff}^+_2(\mathbb{R}) \simeq^* G_3$
+  isomorphism of line 1015), whose kernel is $G_6 = \{t = x = 0\}$ for $\beta_2 \ne 0$ and
+  $G_1 = \{t = 0\}$ for $\beta_2 = 0$; and the direct homomorphism
+  $h_1(t, x, y) = (t, 0, \beta_3 y)$ (`r3LambdaHomG3`, valid for all $\lambda \in \mathbb{R}$),
+  whose kernel is $G_5 = \{t = y = 0\}$ for $\beta_3 \ne 0$ and $G_1 = \{t = 0\}$ for
+  $\beta_3 = 0$. `r3LambdaGroup_observability` proves the complete local and global observability
+  classification for both $G_5$ and $G_6$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19899
 
@@ -182,7 +183,9 @@ theorem semidirect_tx_zero_observability (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ)
         _ = (P⁻¹ : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ w := by rw [Matrix.mulVec_mulVec]
         _ = 0 := by rw [hwvec, Matrix.mulVec_zero]
     exact ⟨hloc_iff.mpr htriv, hobs_iff.mpr htriv⟩
-  · rintro a b hb ⟨P, hP⟩
+  · intro a b hb hsim
+    rw [isSimilarGL2_iff] at hsim
+    obtain ⟨P, hP⟩ := hsim
     have htriv : ∀ v : Fin 2 → ℝ,
         (∀ s : ℝ, SemidirectLieGroup3D.mk (θ := θ) 0 (NormedSpace.exp (s • Dstar) *ᵥ v) ∈ K) →
           v = 0 := by
@@ -315,7 +318,9 @@ theorem semidirect_ty_zero_observability (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ)
       have hv1 : v 1 = 0 := by simpa [SemidirectLieGroup3D.y_mk] using hv.1
       rw [hv1, mul_zero])
   refine ⟨?_, ?_, ?_⟩
-  · rintro a b hb ⟨P, hP⟩
+  · intro a b hb hsim
+    rw [isSimilarGL2_iff] at hsim
+    obtain ⟨P, hP⟩ := hsim
     have htriv : ∀ v : Fin 2 → ℝ,
         (∀ s : ℝ, SemidirectLieGroup3D.mk (θ := θ) 0 (NormedSpace.exp (s • Dstar) *ᵥ v) ∈ K) →
           v = 0 := by
@@ -449,6 +454,17 @@ theorem semidirect_ty_zero_observability (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ)
 
 end GeneralFiberCriteria
 
+private lemma semidirect_t_eq_zero_of_mkCoord_zero_mul {θ : Matrix (Fin 2) (Fin 2) ℝ}
+    {α β : ℝ} (h : ¬ (α = 0 ∧ β = 0)) {p : SemidirectLieGroup3D θ}
+    (heq : SemidirectLieGroup3D.mkCoord (θ := θ) 0 (α * p.t) (β * p.t) = 1) : p.t = 0 := by
+  have hx := congrArg SemidirectLieGroup3D.x heq
+  have hy := congrArg SemidirectLieGroup3D.y heq
+  simp only [SemidirectLieGroup3D.x_mkCoord, SemidirectLieGroup3D.y_mkCoord,
+    SemidirectLieGroup3D.x_one, SemidirectLieGroup3D.y_one] at hx hy
+  by_cases hα : α = 0
+  · exact (mul_eq_zero.mp hy).resolve_left (fun hβ ↦ h ⟨hα, hβ⟩)
+  · exact (mul_eq_zero.mp hx).resolve_left hα
+
 /-! ### 2. Subgroups and Observability on $R_3$ (Subsection 3.3, lines 927–996) -/
 
 section R3Observability
@@ -483,23 +499,6 @@ def r3SubgroupG2 : Subgroup R₃Group where
 
 /-- $G_3 = \{0\} \ltimes_\rho (\{0\} \times \mathbb{R}) \le R_3$, isomorphic to $\mathbb{R}$. -/
 def r3SubgroupG3 : Subgroup R₃Group where
-  carrier := {p | p.y = 0 ∧ p.t = 0}
-  mul_mem' {p q} hp hq := by
-    have hp' : p = SemidirectLieGroup3D.mkCoord 0 p.x 0 :=
-      SemidirectLieGroup3D.ext_coord hp.2 rfl hp.1
-    have hq' : q = SemidirectLieGroup3D.mkCoord 0 q.x 0 :=
-      SemidirectLieGroup3D.ext_coord hq.2 rfl hq.1
-    rw [hp', hq', r3Group_mkCoord_mul]
-    simp
-  one_mem' := ⟨rfl, rfl⟩
-  inv_mem' {p} hp := by
-    refine ⟨?_, by simp [SemidirectLieGroup3D.t_inv, hp.2]⟩
-    change p⁻¹.v 1 = 0
-    rw [SemidirectLieGroup3D.v_inv, exp_smul_thetaR3]
-    simp [dotProduct, Fin.sum_univ_two, hp.1]
-
-/-- $G_4 = \{0\} \ltimes_\rho (\mathbb{R} \times \{0\}) \le R_3$, isomorphic to $\mathbb{R}$. -/
-def r3SubgroupG4 : Subgroup R₃Group where
   carrier := {p | p.x = 0 ∧ p.t = 0}
   mul_mem' {p q} hp hq := by
     have hp' : p = SemidirectLieGroup3D.mkCoord 0 0 p.y :=
@@ -514,6 +513,23 @@ def r3SubgroupG4 : Subgroup R₃Group where
     change p⁻¹.v 0 = 0
     rw [SemidirectLieGroup3D.v_inv, exp_smul_thetaR3]
     simp [dotProduct, Fin.sum_univ_two, hp.1, hp.2]
+
+/-- $G_4 = \{0\} \ltimes_\rho (\mathbb{R} \times \{0\}) \le R_3$, isomorphic to $\mathbb{R}$. -/
+def r3SubgroupG4 : Subgroup R₃Group where
+  carrier := {p | p.y = 0 ∧ p.t = 0}
+  mul_mem' {p q} hp hq := by
+    have hp' : p = SemidirectLieGroup3D.mkCoord 0 p.x 0 :=
+      SemidirectLieGroup3D.ext_coord hp.2 rfl hp.1
+    have hq' : q = SemidirectLieGroup3D.mkCoord 0 q.x 0 :=
+      SemidirectLieGroup3D.ext_coord hq.2 rfl hq.1
+    rw [hp', hq', r3Group_mkCoord_mul]
+    simp
+  one_mem' := ⟨rfl, rfl⟩
+  inv_mem' {p} hp := by
+    refine ⟨?_, by simp [SemidirectLieGroup3D.t_inv, hp.2]⟩
+    change p⁻¹.v 1 = 0
+    rw [SemidirectLieGroup3D.v_inv, exp_smul_thetaR3]
+    simp [dotProduct, Fin.sum_univ_two, hp.1]
 
 /-- $G_5 = \mathbb{R} \ltimes_\rho \{0\}^2 \le R_3$, isomorphic to $\mathbb{R}$. -/
 def r3SubgroupG5 : Subgroup R₃Group where
@@ -539,11 +555,11 @@ def r3SubgroupG5 : Subgroup R₃Group where
   simp only [r3SubgroupG1]; rfl
 @[simp] theorem mem_r3SubgroupG2 (p : R₃Group) : p ∈ r3SubgroupG2 ↔ p.t = 0 := by
   simp only [r3SubgroupG2]; rfl
-@[simp] theorem mem_r3SubgroupG3 (p : R₃Group) : p ∈ r3SubgroupG3 ↔ p.y = 0 ∧ p.t = 0 := by
+theorem mem_r3SubgroupG3 (p : R₃Group) : p ∈ r3SubgroupG3 ↔ p.x = 0 ∧ p.t = 0 := by
   simp only [r3SubgroupG3]; rfl
-@[simp] theorem mem_r3SubgroupG4 (p : R₃Group) : p ∈ r3SubgroupG4 ↔ p.x = 0 ∧ p.t = 0 := by
+theorem mem_r3SubgroupG4 (p : R₃Group) : p ∈ r3SubgroupG4 ↔ p.y = 0 ∧ p.t = 0 := by
   simp only [r3SubgroupG4]; rfl
-@[simp] theorem mem_r3SubgroupG5 (p : R₃Group) : p ∈ r3SubgroupG5 ↔ p.x = 0 ∧ p.y = 0 := by
+theorem mem_r3SubgroupG5 (p : R₃Group) : p ∈ r3SubgroupG5 ↔ p.x = 0 ∧ p.y = 0 := by
   simp only [r3SubgroupG5]; rfl
 
 /-- Explicit group isomorphism `AffPlus2R ≃* r3SubgroupG1` (line 943). -/
@@ -555,6 +571,10 @@ def r3SubgroupG1MulEquiv : AffPlus2R ≃* r3SubgroupG1 where
   map_mul' a b := Subtype.ext (by
     simpa [AffPlus2R.t_mul, AffPlus2R.x_mul] using
       (r3Group_mkCoord_mul a.t a.x 0 b.t b.x 0).symm)
+
+@[simp] theorem r3SubgroupG1MulEquiv_apply (tx : AffPlus2R) :
+    ((r3SubgroupG1MulEquiv tx : r3SubgroupG1) : R₃Group) =
+      SemidirectLieGroup3D.mkCoord tx.t tx.x 0 := by rfl
 
 /-- Group homomorphism $R_3 \to G_1$, $h(t, x, y) = (t, \beta_3 y, 0)$ (lines 947–966). -/
 def r3HomG1 (β₃ : ℝ) : R₃Group →* r3SubgroupG1 :=
@@ -574,9 +594,9 @@ def r3HomG1 (β₃ : ℝ) : R₃Group →* r3SubgroupG1 :=
   dsimp [r3HomG1]; rfl
 
 theorem r3HomG1_ker_of_ne_zero {β₃ : ℝ} (hβ : β₃ ≠ 0) :
-    (r3HomG1 β₃).ker = r3SubgroupG3 := by
+    (r3HomG1 β₃).ker = r3SubgroupG4 := by
   ext p
-  simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3SubgroupG3, r3HomG1_apply]
+  simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3SubgroupG4, r3HomG1_apply]
   refine ⟨fun heq ↦ ?_, fun ⟨hy, ht⟩ ↦ SemidirectLieGroup3D.ext_coord ht (by simp [hy]) rfl⟩
   have ht := congrArg SemidirectLieGroup3D.t heq
   have hx := congrArg SemidirectLieGroup3D.x heq
@@ -609,25 +629,20 @@ def r3HomG2 (α₁ β₁ : ℝ) : R₃Group →* r3SubgroupG2 :=
       SemidirectLieGroup3D.mkCoord 0 (α₁ * p.t) (β₁ * p.t) := by
   dsimp [r3HomG2]; rfl
 
-/-- Group homomorphism $R_3 \to G_3$, $h(t, x, y) = (0, \alpha t, 0)$. -/
+theorem r3HomG2_ker (α₁ β₁ : ℝ) :
+    (r3HomG2 α₁ β₁).ker = if α₁ = 0 ∧ β₁ = 0 then ⊤ else r3SubgroupG2 := by
+  split_ifs with h
+  · rcases h with ⟨rfl, rfl⟩; ext p
+    exact iff_of_true (Subtype.ext (SemidirectLieGroup3D.ext_coord rfl (by simp) (by simp)))
+      trivial
+  · ext p
+    simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3SubgroupG2,
+      r3HomG2_apply]
+    exact ⟨fun heq ↦ semidirect_t_eq_zero_of_mkCoord_zero_mul h heq,
+      fun ht ↦ SemidirectLieGroup3D.ext_coord rfl (by simp [ht]) (by simp [ht])⟩
+
+/-- Group homomorphism $R_3 \to G_3$, $h(t, x, y) = (0, 0, \alpha t)$ (line 993). -/
 def r3HomG3 (α : ℝ) : R₃Group →* r3SubgroupG3 :=
-  MonoidHom.codRestrict
-    { toFun := fun p ↦ SemidirectLieGroup3D.mkCoord 0 (α * p.t) 0
-      map_one' := SemidirectLieGroup3D.ext_coord rfl (by simp) rfl
-      map_mul' := fun p q ↦ by
-        conv_lhs => rw [(SemidirectLieGroup3D.mkCoord_t_x_y p).symm,
-          (SemidirectLieGroup3D.mkCoord_t_x_y q).symm]
-        rw [r3Group_mkCoord_mul, r3Group_mkCoord_mul]
-        exact SemidirectLieGroup3D.ext_coord (by simp) (by simp; ring) (by simp) }
-    r3SubgroupG3 (fun _ ↦ ⟨rfl, rfl⟩)
-
-@[simp] theorem r3HomG3_apply (α : ℝ) (p : R₃Group) :
-    ((r3HomG3 α p : r3SubgroupG3) : R₃Group) =
-      SemidirectLieGroup3D.mkCoord 0 (α * p.t) 0 := by
-  dsimp [r3HomG3]; rfl
-
-/-- Group homomorphism $R_3 \to G_4$, $h(t, x, y) = (0, 0, \alpha t)$. -/
-def r3HomG4 (α : ℝ) : R₃Group →* r3SubgroupG4 :=
   MonoidHom.codRestrict
     { toFun := fun p ↦ SemidirectLieGroup3D.mkCoord 0 0 (α * p.t)
       map_one' := SemidirectLieGroup3D.ext_coord rfl rfl (by simp)
@@ -636,12 +651,55 @@ def r3HomG4 (α : ℝ) : R₃Group →* r3SubgroupG4 :=
           (SemidirectLieGroup3D.mkCoord_t_x_y q).symm]
         rw [r3Group_mkCoord_mul, r3Group_mkCoord_mul]
         exact SemidirectLieGroup3D.ext_coord (by simp) (by simp) (by simp; ring) }
+    r3SubgroupG3 (fun _ ↦ ⟨rfl, rfl⟩)
+
+@[simp] theorem r3HomG3_apply (α : ℝ) (p : R₃Group) :
+    ((r3HomG3 α p : r3SubgroupG3) : R₃Group) =
+      SemidirectLieGroup3D.mkCoord 0 0 (α * p.t) := by
+  dsimp [r3HomG3]; rfl
+
+theorem r3HomG3_ker (α : ℝ) :
+    (r3HomG3 α).ker = if α = 0 then ⊤ else r3SubgroupG2 := by
+  split_ifs with h
+  · subst h; ext p
+    exact iff_of_true (Subtype.ext (SemidirectLieGroup3D.ext_coord rfl rfl (by simp))) trivial
+  · ext p
+    simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3SubgroupG2,
+      r3HomG3_apply]
+    refine ⟨fun heq ↦ ?_, fun ht ↦ SemidirectLieGroup3D.ext_coord rfl rfl (by simp [ht])⟩
+    have hy := congrArg SemidirectLieGroup3D.y heq
+    simp only [SemidirectLieGroup3D.y_mkCoord, SemidirectLieGroup3D.y_one] at hy
+    exact (mul_eq_zero.mp hy).resolve_left h
+
+/-- Group homomorphism $R_3 \to G_4$, $h(t, x, y) = (0, \alpha t, 0)$. -/
+def r3HomG4 (α : ℝ) : R₃Group →* r3SubgroupG4 :=
+  MonoidHom.codRestrict
+    { toFun := fun p ↦ SemidirectLieGroup3D.mkCoord 0 (α * p.t) 0
+      map_one' := SemidirectLieGroup3D.ext_coord rfl (by simp) rfl
+      map_mul' := fun p q ↦ by
+        conv_lhs => rw [(SemidirectLieGroup3D.mkCoord_t_x_y p).symm,
+          (SemidirectLieGroup3D.mkCoord_t_x_y q).symm]
+        rw [r3Group_mkCoord_mul, r3Group_mkCoord_mul]
+        exact SemidirectLieGroup3D.ext_coord (by simp) (by simp; ring) (by simp) }
     r3SubgroupG4 (fun _ ↦ ⟨rfl, rfl⟩)
 
 @[simp] theorem r3HomG4_apply (α : ℝ) (p : R₃Group) :
     ((r3HomG4 α p : r3SubgroupG4) : R₃Group) =
-      SemidirectLieGroup3D.mkCoord 0 0 (α * p.t) := by
+      SemidirectLieGroup3D.mkCoord 0 (α * p.t) 0 := by
   dsimp [r3HomG4]; rfl
+
+theorem r3HomG4_ker (α : ℝ) :
+    (r3HomG4 α).ker = if α = 0 then ⊤ else r3SubgroupG2 := by
+  split_ifs with h
+  · subst h; ext p
+    exact iff_of_true (Subtype.ext (SemidirectLieGroup3D.ext_coord rfl (by simp) rfl)) trivial
+  · ext p
+    simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3SubgroupG2,
+      r3HomG4_apply]
+    refine ⟨fun heq ↦ ?_, fun ht ↦ SemidirectLieGroup3D.ext_coord rfl (by simp [ht]) rfl⟩
+    have hx := congrArg SemidirectLieGroup3D.x heq
+    simp only [SemidirectLieGroup3D.x_mkCoord, SemidirectLieGroup3D.x_one] at hx
+    exact (mul_eq_zero.mp hx).resolve_left h
 
 /-- Group homomorphism $R_3 \to G_5$, $h(t, x, y) = (\alpha t, 0, 0)$. -/
 def r3HomG5 (α : ℝ) : R₃Group →* r3SubgroupG5 :=
@@ -660,28 +718,42 @@ def r3HomG5 (α : ℝ) : R₃Group →* r3SubgroupG5 :=
       SemidirectLieGroup3D.mkCoord (α * p.t) 0 0 := by
   dsimp [r3HomG5]; rfl
 
+theorem r3HomG5_ker (α : ℝ) :
+    (r3HomG5 α).ker = if α = 0 then ⊤ else r3SubgroupG2 := by
+  split_ifs with h
+  · subst h; ext p
+    exact iff_of_true (Subtype.ext (SemidirectLieGroup3D.ext_coord (by simp) rfl rfl)) trivial
+  · ext p
+    simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3SubgroupG2,
+      r3HomG5_apply]
+    refine ⟨fun heq ↦ ?_, fun ht ↦ SemidirectLieGroup3D.ext_coord (by simp [ht]) rfl rfl⟩
+    have ht := congrArg SemidirectLieGroup3D.t heq
+    simp only [SemidirectLieGroup3D.t_mkCoord, SemidirectLieGroup3D.t_one] at ht
+    exact (mul_eq_zero.mp ht).resolve_left h
+
 /-- **Subsection 3.3 (`Subgroups of R_3`, lines 927–996)**:
-observability classification on $R_3$ for $G_1$ ($\beta_3 \ne 0$ and $\beta_3 = 0$) and
-non-observability for $G_2, G_3, G_4, G_5$. -/
+observability classification on $R_3$ for $G_1$ ($\beta_3 \ne 0$ giving kernel
+$G_4 = \{t = y = 0\}$, and $\beta_3 = 0$ giving kernel $G_2 = \{t = 0\}$) and non-observability
+for $G_2, G_3, G_4, G_5$. -/
 theorem r3Group_observability (Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 → ℝ) :
     (∀ a b : ℝ, b ≠ 0 → IsSimilarGL2 Dstar (rotScaleMat2 a b) →
-      semidirectIsLocallyObservable thetaR3 Dstar ξ r3SubgroupG3 ∧
-      semidirectIsObservable thetaR3 Dstar ξ r3SubgroupG3) ∧
+      semidirectIsLocallyObservable thetaR3 Dstar ξ r3SubgroupG4 ∧
+      semidirectIsObservable thetaR3 Dstar ξ r3SubgroupG4) ∧
     (∀ (lam mu : ℝ) (P : Matrix.GeneralLinearGroup (Fin 2) ℝ),
       (P : Matrix (Fin 2) (Fin 2) ℝ) * Dstar * (P⁻¹ : Matrix (Fin 2) (Fin 2) ℝ) =
         diagMat2 lam mu →
       (P⁻¹ : Matrix (Fin 2) (Fin 2) ℝ) 1 0 = 0 →
-      ¬ semidirectIsLocallyObservable thetaR3 Dstar ξ r3SubgroupG3) ∧
+      ¬ semidirectIsLocallyObservable thetaR3 Dstar ξ r3SubgroupG4) ∧
     (∀ (lam : ℝ) (P : Matrix.GeneralLinearGroup (Fin 2) ℝ),
       (P : Matrix (Fin 2) (Fin 2) ℝ) * Dstar * (P⁻¹ : Matrix (Fin 2) (Fin 2) ℝ) =
         jordanMat2 lam →
       (P⁻¹ : Matrix (Fin 2) (Fin 2) ℝ) 1 0 = 0 →
-      ¬ semidirectIsLocallyObservable thetaR3 Dstar ξ r3SubgroupG3) ∧
+      ¬ semidirectIsLocallyObservable thetaR3 Dstar ξ r3SubgroupG4) ∧
     (¬ semidirectIsLocallyObservable thetaR3 Dstar ξ r3SubgroupG2) ∧
     (¬ semidirectIsLocallyObservable thetaR3 Dstar ξ ⊤) := by
-  refine ⟨(semidirect_ty_zero_observability thetaR3 Dstar ξ r3SubgroupG3 mem_r3SubgroupG3).1,
-    (semidirect_ty_zero_observability thetaR3 Dstar ξ r3SubgroupG3 mem_r3SubgroupG3).2.1,
-    (semidirect_ty_zero_observability thetaR3 Dstar ξ r3SubgroupG3 mem_r3SubgroupG3).2.2,
+  refine ⟨(semidirect_ty_zero_observability thetaR3 Dstar ξ r3SubgroupG4 mem_r3SubgroupG4).1,
+    (semidirect_ty_zero_observability thetaR3 Dstar ξ r3SubgroupG4 mem_r3SubgroupG4).2.1,
+    (semidirect_ty_zero_observability thetaR3 Dstar ξ r3SubgroupG4 mem_r3SubgroupG4).2.2,
     not_semidirectIsLocallyObservable_of_invariant_line (v := ![0, 1])
       (fun h ↦ one_ne_zero (congrFun h 1)) (fun _ _ ↦ rfl),
     not_semidirectIsLocallyObservable_of_invariant_line (v := ![0, 1])
@@ -760,13 +832,13 @@ def r3LambdaSubgroupG6 (lam : ℝ) : Subgroup (R₃LambdaGroup lam) :=
     p ∈ r3LambdaSubgroupG2 lam ↔ p.y = 0 := by simp only [r3LambdaSubgroupG2]; rfl
 @[simp] theorem mem_r3LambdaSubgroupG3 (lam : ℝ) (p : R₃LambdaGroup lam) :
     p ∈ r3LambdaSubgroupG3 lam ↔ p.x = 0 := by simp only [r3LambdaSubgroupG3]; rfl
-@[simp] theorem mem_r3LambdaSubgroupG4 (lam : ℝ) (p : R₃LambdaGroup lam) :
+theorem mem_r3LambdaSubgroupG4 (lam : ℝ) (p : R₃LambdaGroup lam) :
     p ∈ r3LambdaSubgroupG4 lam ↔ p.y = 0 ∧ p.x = 0 := by
   simp [r3LambdaSubgroupG4, Subgroup.mem_inf]
-@[simp] theorem mem_r3LambdaSubgroupG5 (lam : ℝ) (p : R₃LambdaGroup lam) :
+theorem mem_r3LambdaSubgroupG5 (lam : ℝ) (p : R₃LambdaGroup lam) :
     p ∈ r3LambdaSubgroupG5 lam ↔ p.t = 0 ∧ p.y = 0 := by
   simp [r3LambdaSubgroupG5, Subgroup.mem_inf]
-@[simp] theorem mem_r3LambdaSubgroupG6 (lam : ℝ) (p : R₃LambdaGroup lam) :
+theorem mem_r3LambdaSubgroupG6 (lam : ℝ) (p : R₃LambdaGroup lam) :
     p ∈ r3LambdaSubgroupG6 lam ↔ p.t = 0 ∧ p.x = 0 := by
   simp [r3LambdaSubgroupG6, Subgroup.mem_inf]
 
@@ -779,6 +851,10 @@ def r3LambdaSubgroupG2MulEquiv (lam : ℝ) : AffPlus2R ≃* r3LambdaSubgroupG2 l
   map_mul' a b := Subtype.ext (by
     simpa [AffPlus2R.t_mul, AffPlus2R.x_mul] using
       (r3LambdaGroup_mkCoord_mul lam a.t a.x 0 b.t b.x 0).symm)
+
+@[simp] theorem r3LambdaSubgroupG2MulEquiv_apply (lam : ℝ) (tx : AffPlus2R) :
+    ((r3LambdaSubgroupG2MulEquiv lam tx : r3LambdaSubgroupG2 lam) : R₃LambdaGroup lam) =
+      SemidirectLieGroup3D.mkCoord tx.t tx.x 0 := by rfl
 
 /-- Explicit group isomorphism `AffPlus2R ≃* r3LambdaSubgroupG3 lam` via
 `(t, x) ↦ (λ⁻¹ t, 0, x)` for `λ ≠ 0` (line 1015). -/
@@ -797,6 +873,10 @@ def r3LambdaSubgroupG3MulEquiv {lam : ℝ} (hlam : lam ≠ 0) :
     refine SemidirectLieGroup3D.ext_coord (by simp [mul_add]) (by simp) ?_
     simp [mul_inv_cancel_left₀ hlam])
 
+@[simp] theorem r3LambdaSubgroupG3MulEquiv_apply {lam : ℝ} (hlam : lam ≠ 0) (tx : AffPlus2R) :
+    ((r3LambdaSubgroupG3MulEquiv hlam tx : r3LambdaSubgroupG3 lam) : R₃LambdaGroup lam) =
+      SemidirectLieGroup3D.mkCoord (lam⁻¹ * tx.t) 0 tx.x := by rfl
+
 /-- Group homomorphism $R_{3,\lambda} \to G_1$, $h(t, x, y) = (0, \alpha_1 t, \beta_1 t)$
 (line 1023). -/
 def r3LambdaHomG1 (lam α₁ β₁ : ℝ) : R₃LambdaGroup lam →* r3LambdaSubgroupG1 lam :=
@@ -814,6 +894,19 @@ def r3LambdaHomG1 (lam α₁ β₁ : ℝ) : R₃LambdaGroup lam →* r3LambdaSub
     ((r3LambdaHomG1 lam α₁ β₁ p : r3LambdaSubgroupG1 lam) : R₃LambdaGroup lam) =
       SemidirectLieGroup3D.mkCoord 0 (α₁ * p.t) (β₁ * p.t) := by
   dsimp [r3LambdaHomG1]; rfl
+
+theorem r3LambdaHomG1_ker (lam α₁ β₁ : ℝ) :
+    (r3LambdaHomG1 lam α₁ β₁).ker =
+      if α₁ = 0 ∧ β₁ = 0 then ⊤ else r3LambdaSubgroupG1 lam := by
+  split_ifs with h
+  · rcases h with ⟨rfl, rfl⟩; ext p
+    exact iff_of_true (Subtype.ext (SemidirectLieGroup3D.ext_coord rfl (by simp) (by simp)))
+      trivial
+  · ext p
+    simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3LambdaSubgroupG1,
+      r3LambdaHomG1_apply]
+    exact ⟨fun heq ↦ semidirect_t_eq_zero_of_mkCoord_zero_mul h heq,
+      fun ht ↦ SemidirectLieGroup3D.ext_coord rfl (by simp [ht]) (by simp [ht])⟩
 
 /-- Group homomorphism $R_{3,\lambda} \to G_2$, $h(t, x, y) = (t, \beta_2 x, 0)$ (line 1031). -/
 def r3LambdaHomG2 (lam β₂ : ℝ) : R₃LambdaGroup lam →* r3LambdaSubgroupG2 lam :=
@@ -853,8 +946,9 @@ theorem r3LambdaHomG2_ker_zero (lam : ℝ) :
   have ht := congrArg SemidirectLieGroup3D.t heq
   simpa using ht
 
-/-- Group homomorphism $R_{3,\lambda} \to G_3$, $h(t, x, y) = (t, 0, \beta_3 y)$
-(correcting line 1046). -/
+/-- Direct continuous group homomorphism $R_{3,\lambda} \to G_3$,
+$h_1(t, x, y) = (t, 0, \beta_3 y)$ (valid for all $\lambda \in \mathbb{R}$, with kernel $G_5$ for
+$\beta_3 \ne 0$). -/
 def r3LambdaHomG3 (lam β₃ : ℝ) : R₃LambdaGroup lam →* r3LambdaSubgroupG3 lam :=
   MonoidHom.codRestrict
     { toFun := fun p ↦ SemidirectLieGroup3D.mkCoord p.t 0 (β₃ * p.y)
@@ -883,6 +977,68 @@ theorem r3LambdaHomG3_ker_of_ne_zero {lam β₃ : ℝ} (hβ : β₃ ≠ 0) :
     SemidirectLieGroup3D.t_one, SemidirectLieGroup3D.y_one] at ht hy
   exact ⟨ht, (mul_eq_zero.mp hy).resolve_left hβ⟩
 
+theorem r3LambdaHomG3_ker_zero (lam : ℝ) :
+    (r3LambdaHomG3 lam 0).ker = r3LambdaSubgroupG1 lam := by
+  ext p
+  simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3LambdaSubgroupG1,
+    r3LambdaHomG3_apply]
+  refine ⟨fun heq ↦ ?_, fun ht ↦ SemidirectLieGroup3D.ext_coord ht rfl (by simp)⟩
+  have ht := congrArg SemidirectLieGroup3D.t heq
+  simpa using ht
+
+/-- Second continuous group homomorphism family $R_{3,\lambda} \to G_3$ for $\lambda \ne 0$,
+$h_2(t, x, y) = (\lambda^{-1} t, 0, \beta_2 x)$, obtained by composing `r3LambdaHomG2 lam β₂`
+with $G_2 \simeq^* \mathrm{Aff}^+_2(\mathbb{R}) \simeq^* G_3$ (coordinate-swap repair of
+line 1046). -/
+def r3LambdaHomG3' {lam : ℝ} (hlam : lam ≠ 0) (β₂ : ℝ) :
+    R₃LambdaGroup lam →* r3LambdaSubgroupG3 lam :=
+  MonoidHom.codRestrict
+    { toFun := fun p ↦ SemidirectLieGroup3D.mkCoord (lam⁻¹ * p.t) 0 (β₂ * p.x)
+      map_one' := SemidirectLieGroup3D.ext_coord (by simp) rfl (by simp)
+      map_mul' := fun p q ↦ by
+        conv_lhs => rw [(SemidirectLieGroup3D.mkCoord_t_x_y p).symm,
+          (SemidirectLieGroup3D.mkCoord_t_x_y q).symm]
+        rw [r3LambdaGroup_mkCoord_mul, r3LambdaGroup_mkCoord_mul]
+        refine SemidirectLieGroup3D.ext_coord (by simp [mul_add]) (by simp) ?_
+        simp [mul_inv_cancel_left₀ hlam, mul_add]; ring }
+    (r3LambdaSubgroupG3 lam) (fun _ ↦ rfl)
+
+@[simp] theorem r3LambdaHomG3'_apply {lam : ℝ} (hlam : lam ≠ 0) (β₂ : ℝ) (p : R₃LambdaGroup lam) :
+    ((r3LambdaHomG3' hlam β₂ p : r3LambdaSubgroupG3 lam) : R₃LambdaGroup lam) =
+      SemidirectLieGroup3D.mkCoord (lam⁻¹ * p.t) 0 (β₂ * p.x) := by
+  dsimp [r3LambdaHomG3']; rfl
+
+theorem r3LambdaHomG3'_eq_comp {lam : ℝ} (hlam : lam ≠ 0) (β₂ : ℝ) :
+    r3LambdaHomG3' hlam β₂ =
+      ((r3LambdaSubgroupG3MulEquiv hlam).toMonoidHom.comp
+        (r3LambdaSubgroupG2MulEquiv lam).symm.toMonoidHom).comp
+        (r3LambdaHomG2 lam β₂) :=
+  MonoidHom.ext fun _ ↦ Subtype.ext (SemidirectLieGroup3D.ext_coord rfl rfl rfl)
+
+theorem r3LambdaHomG3'_ker_of_ne_zero {lam : ℝ} (hlam : lam ≠ 0) {β₂ : ℝ} (hβ : β₂ ≠ 0) :
+    (r3LambdaHomG3' hlam β₂).ker = r3LambdaSubgroupG6 lam := by
+  ext p
+  simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3LambdaSubgroupG6,
+    r3LambdaHomG3'_apply]
+  refine ⟨fun heq ↦ ?_, fun ⟨ht, hx⟩ ↦
+    SemidirectLieGroup3D.ext_coord (by simp [ht]) rfl (by simp [hx])⟩
+  have ht := congrArg SemidirectLieGroup3D.t heq
+  have hy := congrArg SemidirectLieGroup3D.y heq
+  simp only [SemidirectLieGroup3D.t_mkCoord, SemidirectLieGroup3D.y_mkCoord,
+    SemidirectLieGroup3D.t_one, SemidirectLieGroup3D.y_one] at ht hy
+  exact ⟨(mul_eq_zero.mp ht).resolve_left (inv_ne_zero hlam),
+    (mul_eq_zero.mp hy).resolve_left hβ⟩
+
+theorem r3LambdaHomG3'_ker_zero {lam : ℝ} (hlam : lam ≠ 0) :
+    (r3LambdaHomG3' hlam 0).ker = r3LambdaSubgroupG1 lam := by
+  ext p
+  simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3LambdaSubgroupG1,
+    r3LambdaHomG3'_apply]
+  refine ⟨fun heq ↦ ?_, fun ht ↦ SemidirectLieGroup3D.ext_coord (by simp [ht]) rfl (by simp)⟩
+  have ht := congrArg SemidirectLieGroup3D.t heq
+  simp only [SemidirectLieGroup3D.t_mkCoord, SemidirectLieGroup3D.t_one] at ht
+  exact (mul_eq_zero.mp ht).resolve_left (inv_ne_zero hlam)
+
 /-- Group homomorphisms $R_{3,\lambda} \to G_4$, $R_{3,\lambda} \to G_5$, $R_{3,\lambda} \to G_6$
 (lines 1048–1063). -/
 def r3LambdaHomG4 (lam α₁ : ℝ) : R₃LambdaGroup lam →* r3LambdaSubgroupG4 lam :=
@@ -901,6 +1057,19 @@ def r3LambdaHomG4 (lam α₁ : ℝ) : R₃LambdaGroup lam →* r3LambdaSubgroupG
       SemidirectLieGroup3D.mkCoord (α₁ * p.t) 0 0 := by
   dsimp [r3LambdaHomG4]; rfl
 
+theorem r3LambdaHomG4_ker (lam α₁ : ℝ) :
+    (r3LambdaHomG4 lam α₁).ker = if α₁ = 0 then ⊤ else r3LambdaSubgroupG1 lam := by
+  split_ifs with h
+  · subst h; ext p
+    exact iff_of_true (Subtype.ext (SemidirectLieGroup3D.ext_coord (by simp) rfl rfl)) trivial
+  · ext p
+    simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3LambdaSubgroupG1,
+      r3LambdaHomG4_apply]
+    refine ⟨fun heq ↦ ?_, fun ht ↦ SemidirectLieGroup3D.ext_coord (by simp [ht]) rfl rfl⟩
+    have ht := congrArg SemidirectLieGroup3D.t heq
+    simp only [SemidirectLieGroup3D.t_mkCoord, SemidirectLieGroup3D.t_one] at ht
+    exact (mul_eq_zero.mp ht).resolve_left h
+
 /-- Group homomorphism $R_{3,\lambda} \to G_5$, $h(t, x, y) = (0, \alpha_1 t, 0)$. -/
 def r3LambdaHomG5 (lam α₁ : ℝ) : R₃LambdaGroup lam →* r3LambdaSubgroupG5 lam :=
   MonoidHom.codRestrict
@@ -918,6 +1087,19 @@ def r3LambdaHomG5 (lam α₁ : ℝ) : R₃LambdaGroup lam →* r3LambdaSubgroupG
       SemidirectLieGroup3D.mkCoord 0 (α₁ * p.t) 0 := by
   dsimp [r3LambdaHomG5]; rfl
 
+theorem r3LambdaHomG5_ker (lam α₁ : ℝ) :
+    (r3LambdaHomG5 lam α₁).ker = if α₁ = 0 then ⊤ else r3LambdaSubgroupG1 lam := by
+  split_ifs with h
+  · subst h; ext p
+    exact iff_of_true (Subtype.ext (SemidirectLieGroup3D.ext_coord rfl (by simp) rfl)) trivial
+  · ext p
+    simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3LambdaSubgroupG1,
+      r3LambdaHomG5_apply]
+    refine ⟨fun heq ↦ ?_, fun ht ↦ SemidirectLieGroup3D.ext_coord rfl (by simp [ht]) rfl⟩
+    have hx := congrArg SemidirectLieGroup3D.x heq
+    simp only [SemidirectLieGroup3D.x_mkCoord, SemidirectLieGroup3D.x_one] at hx
+    exact (mul_eq_zero.mp hx).resolve_left h
+
 /-- Group homomorphism $R_{3,\lambda} \to G_6$, $h(t, x, y) = (0, 0, \alpha_1 t)$. -/
 def r3LambdaHomG6 (lam α₁ : ℝ) : R₃LambdaGroup lam →* r3LambdaSubgroupG6 lam :=
   MonoidHom.codRestrict
@@ -934,6 +1116,19 @@ def r3LambdaHomG6 (lam α₁ : ℝ) : R₃LambdaGroup lam →* r3LambdaSubgroupG
     ((r3LambdaHomG6 lam α₁ p : r3LambdaSubgroupG6 lam) : R₃LambdaGroup lam) =
       SemidirectLieGroup3D.mkCoord 0 0 (α₁ * p.t) := by
   dsimp [r3LambdaHomG6]; rfl
+
+theorem r3LambdaHomG6_ker (lam α₁ : ℝ) :
+    (r3LambdaHomG6 lam α₁).ker = if α₁ = 0 then ⊤ else r3LambdaSubgroupG1 lam := by
+  split_ifs with h
+  · subst h; ext p
+    exact iff_of_true (Subtype.ext (SemidirectLieGroup3D.ext_coord rfl rfl (by simp))) trivial
+  · ext p
+    simp only [MonoidHom.mem_ker, Subtype.ext_iff, Subgroup.coe_one, mem_r3LambdaSubgroupG1,
+      r3LambdaHomG6_apply]
+    refine ⟨fun heq ↦ ?_, fun ht ↦ SemidirectLieGroup3D.ext_coord rfl rfl (by simp [ht])⟩
+    have hy := congrArg SemidirectLieGroup3D.y heq
+    simp only [SemidirectLieGroup3D.y_mkCoord, SemidirectLieGroup3D.y_one] at hy
+    exact (mul_eq_zero.mp hy).resolve_left h
 
 /-- **Subsection 3.4 (`The Subgroups of R_{3,\lambda}`, lines 997–1063)**:
 complete observability classification on $R_{3,\lambda}$ across $G_1, \dots, G_6$. -/
@@ -968,9 +1163,9 @@ theorem r3LambdaGroup_observability (lam : ℝ) (Dstar : Matrix (Fin 2) (Fin 2) 
     (¬ semidirectIsLocallyObservable (thetaR3Lambda lam) Dstar ξ (r3LambdaSubgroupG1 lam)) ∧
     (¬ semidirectIsLocallyObservable (thetaR3Lambda lam) Dstar ξ ⊤) := by
   have hG6 : ∀ p : R₃LambdaGroup lam, p ∈ r3LambdaSubgroupG6 lam ↔ p.x = 0 ∧ p.t = 0 :=
-    fun _ ↦ and_comm
+    fun p ↦ (mem_r3LambdaSubgroupG6 lam p).trans and_comm
   have hG5 : ∀ p : R₃LambdaGroup lam, p ∈ r3LambdaSubgroupG5 lam ↔ p.y = 0 ∧ p.t = 0 :=
-    fun _ ↦ and_comm
+    fun p ↦ (mem_r3LambdaSubgroupG5 lam p).trans and_comm
   obtain ⟨h6_j, h6_r, h6_d⟩ :=
     semidirect_tx_zero_observability (thetaR3Lambda lam) Dstar ξ (r3LambdaSubgroupG6 lam) hG6
   obtain ⟨h5_r, h5_d, h5_j⟩ :=
@@ -1023,7 +1218,7 @@ def r3LambdaPrimeSubgroupG2 (lam : ℝ) : Subgroup (R₃LambdaPrimeGroup lam) wh
 
 @[simp] theorem mem_r3LambdaPrimeSubgroupG1 (lam : ℝ) (p : R₃LambdaPrimeGroup lam) :
     p ∈ r3LambdaPrimeSubgroupG1 lam ↔ p.t = 0 := by simp only [r3LambdaPrimeSubgroupG1]; rfl
-@[simp] theorem mem_r3LambdaPrimeSubgroupG2 (lam : ℝ) (p : R₃LambdaPrimeGroup lam) :
+theorem mem_r3LambdaPrimeSubgroupG2 (lam : ℝ) (p : R₃LambdaPrimeGroup lam) :
     p ∈ r3LambdaPrimeSubgroupG2 lam ↔ p.x = 0 ∧ p.y = 0 := by
   simp only [r3LambdaPrimeSubgroupG2]; rfl
 

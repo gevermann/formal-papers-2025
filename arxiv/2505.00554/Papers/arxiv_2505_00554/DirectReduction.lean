@@ -487,8 +487,7 @@ def directFoldRel (w : F) {q : ℕ} (m : ℕ) (g : MvPolynomial (Fin q) F)
 /-- At `i = 0`, `directFoldRel` is identically the input relation `R`. -/
 theorem directFoldRel_zero_iff (w : F) {q : ℕ} (m : ℕ) (g : MvPolynomial (Fin q) F)
     (f : Fin q → Polynomial F) (claim : DirectClaim F 0) :
-    directFoldRel w m g f 0 claim () ↔ directInputRel w m g f claim () := by
-  rfl
+    directFoldRel w m g f 0 claim () ↔ directInputRel w m g f claim () := by rfl
 
 /-- At `i = m`, `directFoldRel` asserts `claim.s = g(directFold w m (f_k) r)`. -/
 theorem directFoldRel_last_iff (w : F) {q : ℕ} (m : ℕ) (g : MvPolynomial (Fin q) F)

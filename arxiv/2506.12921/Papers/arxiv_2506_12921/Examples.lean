@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sukrit Chakraborty, Prasanta Choudhury,
-   Arindam Mukherjee, "Shortest Paths in a Weighted Simplicial Complex", arXiv:2506.12921,
+   Arindam Mukherjee, "Shortest Paths in a Weighted Simplicial Complex", arXiv:2506.12921v1,
    https://arxiv.org/abs/2506.12921. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ import Mathlib.Tactic.NormNum
 # Worked Paper Examples and Joint Non-Vacuity Witnesses
 
 This file verifies the concrete examples illustrated in Figures 1, 3, 4, and 5 of Chakraborty,
-Choudhury, and Mukherjee, *Shortest Paths in a Weighted Simplicial Complex* (`arXiv:2506.12921`),
+Choudhury, and Mukherjee, *Shortest Paths in a Weighted Simplicial Complex* (`arXiv:2506.12921v1`),
 together with a genuine `2`-cycle witness and an intended-domain joint non-vacuity witness for
-Theorem 3.1:
+Theorem 1:
 
 - **Figure 1** (`fig1Complex`): full `2`-simplex on `Fin 3`, verifying `dimension = 2`.
 - **Figure 3** (`fig3Complex`): `2`-complex on `Fin 5` with three `2`-simplices sharing the edge
@@ -450,7 +450,7 @@ theorem exists_twoCycle :
       decide
     exact List.Nodup.of_map Subtype.val hmap
 
-/-- **Joint non-vacuity witness for Theorem 3.1**: exhibits a concrete
+/-- **Joint non-vacuity witness for Theorem 1 (`main.tex:769`)**: exhibits a concrete
 non-degenerate complete-skeleton weighted `2`-complex (`d = 2`, `7` vertices, `5` weighted
 triangles, finite and infinite distances) jointly satisfying all standing and local hypotheses of
 `algorithm_correct`, `runDijkstra_correct`, and `card_neighborSet_eq_mul_degree`. -/

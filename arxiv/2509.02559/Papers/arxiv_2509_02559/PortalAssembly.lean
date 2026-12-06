@@ -76,7 +76,7 @@ two-interface reinforced masonry portal frame assembly instantiating
 ## Source correspondence
 
 * `paper_05.tex` (`arXiv:2509.02559`), Sections 2–4 and 7.1:
-  `\label{eq:Bi}`, `\label{eq:MCPkin}`–`\label{eq:MCPcomp}`, `\label{eq:stat1}`.
+  Eq. (2), Eqs. (18)–(20), Eq. (21) (`paper_05.tex:220,409–440,474–483`).
 
 ## Formalization notes
 

@@ -40,13 +40,12 @@ segmentwise ML optimization, and three counterexamples to literal Lemma 1 from
   repaired Lemma 1.
 * `Papers.arxiv_2501_11860.lemma1_unquantized_counterexample`,
   `lemma1_missing_eta_counterexample`, `lemma1_unclamped_support_counterexample`: three
-  counterexamples documenting the unquantized-jump gap, omitted `η` in `\eqref{eq:QMAP-v2-Markov}`,
+  counterexamples documenting the unquantized-jump gap, omitted `η` in Eq. (7),
   and unclamped RMS exit from `[x_m, x_M]`.
 
 ## Source correspondence
 
-* Section 3.2, Lemma 1 (`\label{lemma:Markov-QMAP-opt}`, lines 330–339) and Section 4.1
-  (lines 541–573).
+* Section 3.2, Lemma 1 (`main.tex:330-339`) and Section 4.1 (`main.tex:541-573`).
 -/
 
 public section
@@ -731,7 +730,7 @@ theorem nonvacuity_lemma1_markov_quantizedGrid_bridge :
 /-- **Counterexample 1 to literal Lemma 1**: on `b = 1`, `[x_m, x_M] = [1/8, 3/8]`, `n = 2`,
 `Y = (1/4, 3/8)`, and `λ = 10`, all `u ∈ [1/8, 3/8]^2` satisfy `[u_i]_1 = 0` and `N_J([u^2]_1) = 0`,
 so the non-constant sequence `u^* = (1/4, 3/8)` strictly beats every constant sequence `(c, c)` in
-`\eqref{eq:QMAP-Markov-main}` while `\eqref{eq:QMAP-v2-Markov}` selects `k = 0`. -/
+Eq. (5) while Eq. (7) selects `k = 0`. -/
 theorem lemma1_unquantized_counterexample :
     let b : ℕ := 1
     let xm : ℝ := 1 / 8
@@ -814,10 +813,10 @@ theorem lemma1_unquantized_counterexample :
     linarith
 
 /-- **Counterexample 2 to literal Lemma 1**: for `n = 2`, `b = 1` (`M = 2`), `q_0 = 1 / 4`,
-`λ = 2`, and `Y = (1, 50)`, omitting `η` (`λ + 1/b`) in `\eqref{eq:QMAP-v2-Markov}` makes `k = 1`
+`λ = 2`, and `Y = (1, 50)`, omitting `η` (`λ + 1/b`) in Eq. (7) makes `k = 1`
 strictly beat `k = 0`, whereas `k = 0` strictly beats `k = 1` under the exact `k = 2` BD-QMAP jump
 penalty (in both natural and base-2 logarithms) as well as under the literal `η` expression from
-`\eqref{eq:QMAP-Markov-main}`. -/
+Eq. (5). -/
 theorem lemma1_missing_eta_counterexample :
     let _n : ℕ := 2
     let b : ℕ := 1
@@ -940,7 +939,7 @@ theorem lemma1_missing_eta_counterexample :
     linarith
 
 /-- **Counterexample 3 to literal Lemma 1**: for `[x_m, x_M] = [1, 2]`, `n = 1`, and `Y = (4)`,
-the unconstrained segment formula `\eqref{eq:constant-estimator}` yields `√(Y_0^2) = 4 ∉ [1, 2]`
+the unconstrained segment formula Eq. (8) yields `√(Y_0^2) = 4 ∉ [1, 2]`
 with strictly lower unconstrained objective, whereas the constrained BD-QMAP minimizer on `[1, 2]`
 is `2`. -/
 theorem lemma1_unclamped_support_counterexample :

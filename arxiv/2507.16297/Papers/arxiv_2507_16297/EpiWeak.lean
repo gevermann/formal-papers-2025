@@ -100,7 +100,7 @@ In `Epi_convergence_in_distribution.tex` (`arXiv:2507.16297v1`):
   `Papers.arxiv_2507_16297.isContinuitySet_map_toChabautyEpigraph_closedBall_iff`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric ProbabilityTheory Set Topology
 open scoped ENNReal NNReal Topology BoundedContinuousFunction
@@ -602,6 +602,7 @@ private lemma tendsto_epiLSC_of_tendsto_map_toChabautyEpigraph {ι E : Type*}
 
 /-- Countable dense continuity-ball radius set $D(E_0 \times \mathbb{Q}, P \circ \phi^{-1})$
 associated with a probability measure `P` on `(EpiLSC E, τ_e)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def epiGoodBallRadii {E : Type*} [MetricSpace E] [ProperSpace E]
     {E₀ : Set E} (hE₀_count : E₀.Countable) (P : ProbabilityMeasure (EpiLSC E)) : Set ℝ :=
   @goodBallRadii (E × ℝ) Prod.metricSpaceMax inferInstance
@@ -729,7 +730,7 @@ on any proper metric space `E` with countable dense subset `E₀`, let
 `D = epiGoodBallRadii hE₀_count P` on `(E × ℝ, d × u)`. Then `Ps → P` weakly on `(EpiLSC E, τ_e)`
 along an arbitrary filter `l` if and only if
 `Ps i (⋂ j, {infOnSet (closedBall (x j) (r j)) ≤ r j + α j}) →`
-`P (⋂ j, {infOnSet (closedBall (x j) (r j)) ≤ r j + α j})`
+`P (⋂ j, {infOnSet (interior (closedBall (x j) (r j))) ≤ r j + α j})`
 for all `m : ℕ`, `x j ∈ E₀`, `r j ∈ D`, and `α j : ℚ`. -/
 theorem tendsto_epiLSC_iff_forall_ball_le {ι E : Type*} [MetricSpace E] [ProperSpace E]
     {E₀ : Set E} (hE₀_count : E₀.Countable) (hE₀_dense : Dense E₀)
@@ -742,7 +743,7 @@ theorem tendsto_epiLSC_iff_forall_ball_le {ι E : Type*} [MetricSpace E] [Proper
               (⋂ j, {f : EpiLSC E | infOnSet (Metric.closedBall (x j) (r j)) f ≤
                 ((r j + (α j : ℝ) : ℝ) : EReal)})) l
           (𝓝 ((P : Measure (EpiLSC E))
-            (⋂ j, {f : EpiLSC E | infOnSet (Metric.closedBall (x j) (r j)) f ≤
+            (⋂ j, {f : EpiLSC E | infOnSet (interior (Metric.closedBall (x j) (r j))) f ≤
               ((r j + (α j : ℝ) : ℝ) : EReal)}))) := by
   let Q : ProbabilityMeasure (ChabautyCloseds (E × ℝ)) := P.map EpiLSC.toChabautyEpigraph
   let E₁ : Set (E × ℝ) := E₀ ×ˢ range ((↑) : ℚ → ℝ)
@@ -751,6 +752,7 @@ theorem tendsto_epiLSC_iff_forall_ball_le {ι E : Type*} [MetricSpace E] [Proper
   constructor
   · intro hPs m x r α hx hr
     have hPs_top : TendstoTopsoe Ps l P := ProbabilityMeasure.tendsto_iff_tendstoTopsoe.mp hPs
+    rw [← measure_iInter_closedBall_le_eq_interior hE₀_count P x r α hx hr]
     exact tendsto_iInter_infOnSet_le_of_tendstoTopsoe hPs_top
       (fun j ↦ Metric.closedBall (x j) (r j))
       (fun j ↦ isCompact_closedBall (x j) (r j)) (fun j ↦ r j + (α j : ℝ))
@@ -781,6 +783,7 @@ theorem tendsto_epiLSC_iff_forall_ball_le {ι E : Type*} [MetricSpace E] [Proper
         have hx' : ∀ k, x' k ∈ E₀ := fun k ↦ hx _
         have hr' : ∀ k, r' k ∈ epiGoodBallRadii hE₀_count P := fun k ↦ (hpr _).2
         have h_balls_t := h_balls m' x' r' α' hx' hr'
+        rw [← measure_iInter_closedBall_le_eq_interior hE₀_count P x' r' α' hx' hr'] at h_balls_t
         have h_meas : Measurable (EpiLSC.toChabautyEpigraph :
             EpiLSC E → ChabautyCloseds (E × ℝ)) :=
           EpiLSC.continuous_toChabautyEpigraph.measurable
@@ -846,7 +849,7 @@ theorem tendsto_epiLSC_iff_forall_ball_le {ι E : Type*} [MetricSpace E] [Proper
 under the hypotheses of `tendsto_epiLSC_iff_forall_ball_le`, weak convergence `Ps → P` on
 `(EpiLSC E, τ_e)` holds along `l` if and only if
 `Ps i (⋂ j, {r j + α j < infOnSet (closedBall (x j) (r j))}) →`
-`P (⋂ j, {r j + α j < infOnSet (closedBall (x j) (r j))})`
+`P (⋂ j, {r j + α j < infOnSet (interior (closedBall (x j) (r j)))})`
 for all `m : ℕ`, `x j ∈ E₀`, `r j ∈ epiGoodBallRadii hE₀_count P`, and `α j : ℚ`. -/
 theorem tendsto_epiLSC_iff_forall_ball_gt {ι E : Type*} [MetricSpace E] [ProperSpace E]
     {E₀ : Set E} (hE₀_count : E₀.Countable) (hE₀_dense : Dense E₀)
@@ -862,7 +865,7 @@ theorem tendsto_epiLSC_iff_forall_ball_gt {ι E : Type*} [MetricSpace E] [Proper
           (𝓝 ((P : Measure (EpiLSC E))
             (⋂ j, {f : EpiLSC E |
               ((r j + (α j : ℝ) : ℝ) : EReal) <
-                infOnSet (Metric.closedBall (x j) (r j)) f}))) := by
+                infOnSet (interior (Metric.closedBall (x j) (r j))) f}))) := by
   let Q : ProbabilityMeasure (ChabautyCloseds (E × ℝ)) := P.map EpiLSC.toChabautyEpigraph
   let E₁ : Set (E × ℝ) := E₀ ×ˢ range ((↑) : ℚ → ℝ)
   have hE₁_count : E₁.Countable := hE₀_count.prod (countable_range ((↑) : ℚ → ℝ))
@@ -870,6 +873,7 @@ theorem tendsto_epiLSC_iff_forall_ball_gt {ι E : Type*} [MetricSpace E] [Proper
   constructor
   · intro hPs m x r α hx hr
     have hPs_top : TendstoTopsoe Ps l P := ProbabilityMeasure.tendsto_iff_tendstoTopsoe.mp hPs
+    rw [← measure_iInter_gt_closedBall_eq_interior hE₀_count P x r α hx hr]
     exact tendsto_iInter_gt_infOnSet_of_tendstoTopsoe hPs_top
       (fun j ↦ Metric.closedBall (x j) (r j))
       (fun j ↦ isCompact_closedBall (x j) (r j)) (fun j ↦ r j + (α j : ℝ))
@@ -886,6 +890,8 @@ theorem tendsto_epiLSC_iff_forall_ball_gt {ι E : Type*} [MetricSpace E] [Proper
         exact ⟨p j |>.1, αj, hxj, Prod.ext rfl hαj.symm⟩
       choose x α hx hpx using h_ex
       have h_gt_m := h_gt m x r α hx (fun j ↦ (hpr j).2)
+      rw [← measure_iInter_gt_closedBall_eq_interior hE₀_count P x r α hx
+        (fun j ↦ (hpr j).2)] at h_gt_m
       have h_meas : Measurable (EpiLSC.toChabautyEpigraph :
           EpiLSC E → ChabautyCloseds (E × ℝ)) :=
         EpiLSC.continuous_toChabautyEpigraph.measurable
@@ -965,7 +971,7 @@ theorem tendsto_epiLSC_iff_forall_ball_le_vaughan {ι E : Type*}
                   ((r j + (α j : ℝ) : ℝ) : EReal)})) l
           (𝓝 ((P : Measure (EpiLSC E))
             (⋂ j, {f : EpiLSC E |
-              infOnSet (@Metric.closedBall E mE.toPseudoMetricSpace (x j) (r j)) f ≤
+              infOnSet (interior (@Metric.closedBall E mE.toPseudoMetricSpace (x j) (r j))) f ≤
                 ((r j + (α j : ℝ) : ℝ) : EReal)}))) := by
   let mE : MetricSpace E := vaughanMetricSpace E
   have hP : @ProperSpace E mE.toPseudoMetricSpace := properSpace_vaughanMetricSpace E
@@ -998,6 +1004,7 @@ theorem tendstoInDistribution_epiLSC_iff {ι E Ω' : Type*} {Ω : ι → Type*}
     ⟨fun h ↦ h.tendsto, fun h ↦ ⟨hZ, hZ₀, h⟩⟩
   rw [heq, tendsto_epiLSC_iff_forall_ball_gt hE₀_count hE₀_dense (Ps := Ps) (l := l) (P := P₀)]
   refine forall₄_congr fun k x r α ↦ forall₂_congr fun hx hr ↦ ?_
+  rw [← measure_iInter_gt_closedBall_eq_interior hE₀_count P₀ x r α hx hr]
   have hS_meas : MeasurableSet
       (⋂ j : Fin k, {f : EpiLSC E |
         ((r j + (α j : ℝ) : ℝ) : EReal) <
@@ -1083,7 +1090,7 @@ end TheoremSufficient
 
 /-- Discrete `{0, 1}` metric on `Bool` realizing Remark 2's discrete
 two-point compact Hausdorff second-countable space. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def discreteBoolMetricSpace : MetricSpace Bool :=
   @MetricSpace.ofDistTopology Bool ⊥
     (fun a b : Bool ↦ if a = b then 0 else 1)

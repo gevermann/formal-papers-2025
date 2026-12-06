@@ -80,7 +80,7 @@ Loss with Representation Consistency"* (`arXiv:2510.19980v1`,
   `InformationTheory.exists_encoder_prefixMask_mutualInfo_gt`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -102,7 +102,8 @@ def mutualInfoReal {Ω α β : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
 /-- Definitional unfolding of `mutualInfoReal`. -/
 theorem mutualInfoReal_def {Ω α β : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     [MeasurableSpace β] (X : Ω → α) (Y : Ω → β) (P : Measure Ω) :
-    mutualInfoReal X Y P = (mutualInfoRV X Y P).toReal :=
+    mutualInfoReal X Y P = (mutualInfoRV X Y P).toReal := by
+  unfold mutualInfoReal
   rfl
 
 /-- Real-valued mutual information is always nonnegative. -/
@@ -135,13 +136,15 @@ def ibFeasibleSet {Θ : Type*} (I_XZ : Θ → ℝ) (I_c : ℝ) : Set Θ :=
 
 /-- Definitional unfolding of `ibFeasibleSet`. -/
 theorem ibFeasibleSet_def {Θ : Type*} (I_XZ : Θ → ℝ) (I_c : ℝ) :
-    ibFeasibleSet I_XZ I_c = {θ | I_XZ θ ≤ I_c} :=
+    ibFeasibleSet I_XZ I_c = {θ | I_XZ θ ≤ I_c} := by
+  unfold ibFeasibleSet
   rfl
 
 @[simp, grind =]
 theorem mem_ibFeasibleSet_iff {Θ : Type*} (I_XZ : Θ → ℝ) (I_c : ℝ) (θ : Θ) :
-    θ ∈ ibFeasibleSet I_XZ I_c ↔ I_XZ θ ≤ I_c :=
-  Iff.rfl
+    θ ∈ ibFeasibleSet I_XZ I_c ↔ I_XZ θ ≤ I_c := by
+  unfold ibFeasibleSet
+  rfl
 
 /-- Enlarging the information capacity threshold `I_c` enlarges `ibFeasibleSet`. -/
 theorem ibFeasibleSet_mono {Θ : Type*} (I_XZ : Θ → ℝ) {I_c₁ I_c₂ : ℝ} (h : I_c₁ ≤ I_c₂) :
@@ -155,7 +158,8 @@ def ibLagrangian {Θ : Type*} (I_ZY I_XZ : Θ → ℝ) (β : ℝ) (θ : Θ) : �
 
 /-- Definitional unfolding of `ibLagrangian`. -/
 theorem ibLagrangian_def {Θ : Type*} (I_ZY I_XZ : Θ → ℝ) (β : ℝ) (θ : Θ) :
-    ibLagrangian I_ZY I_XZ β θ = I_ZY θ - β * I_XZ θ :=
+    ibLagrangian I_ZY I_XZ β θ = I_ZY θ - β * I_XZ θ := by
+  unfold ibLagrangian
   rfl
 
 /-- Whenever `0 ≤ I_XZ θ`, the Information Bottleneck Lagrangian is antitone in `β`. -/

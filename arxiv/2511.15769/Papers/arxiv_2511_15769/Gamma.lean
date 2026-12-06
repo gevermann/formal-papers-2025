@@ -83,7 +83,7 @@ standard Lean axioms:
 Source file: `main.tex` (`arXiv:2511.15769v1`):
 * Non-increasing density remark (`main.tex:147-149`):
   `gammaDensity_one_half_deriv_neg`, `gamma_half_deriv_neg_exceeds_one_mul_hazard`.
-* Section 7 (`main.tex:577-601`) and `\label{eq: Gamma joint survival}`:
+* Section 7 (`main.tex:577-601`) and Eq. (38):
   `gammaSurvival`, `gammaSurvival_eq_one_sub_lower`, `gammaDensity`, `gammaAccel`,
   `gammaAccel_eq_afcAccel`, `isSmoothLifetimePair_gamma`, `gamma_jointSurvival_formula`,
   `deriv_mul_gammaDensity_one`, `deriv_mul_gammaDensity_one_sign`,
@@ -91,7 +91,7 @@ Source file: `main.tex` (`arXiv:2511.15769v1`):
   `strictMonoOn_afcScaleScore_gammaDensity_one_Ioi`,
   `sInf_afcScaleScore_gammaDensity_one_Ioo`, `sSup_afcScaleScore_gammaDensity_one_Ioi`,
   `hasDerivAt_gammaAccel_one`.
-* Theorem 6 (`\label{thm: gamma}`, `main.tex:1413-1464`):
+* Theorem 6 (`main.tex:1413-1464`):
   `strictMonoOn_scaledHazard_gamma`, `gamma_hazardRatio_bounds_iff`.
 * Appendix A.6 (`main.tex:1213-1269`):
   `gammaJointDensity`, `afcJointDensity_gamma_eq`, `gammaJointDensity_pos`,
@@ -264,7 +264,7 @@ private lemma mul_rpow_sub_one_gamma {u : ℝ} (hu : 0 < u) (s : ℝ) :
     _ = u ^ (1 + (s - 1)) := (Real.rpow_add hu 1 (s - 1)).symm
     _ = u ^ s := by ring_nf
 
-/-- Closed-form joint survival identity `\label{eq: Gamma joint survival}` (`main.tex:588`). -/
+/-- Closed-form joint survival identity Eq. (38) (`main.tex:588`). -/
 theorem gamma_jointSurvival_formula (α : ℝ) {lam : ℝ} (hlam : 0 < lam) {γ : ℝ} (hγ : 0 ≤ γ)
     (ν τ : ℝ) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     gammaSurvival α lam x * gammaSurvival 1 ν (gammaAccel α lam γ ν τ x * y) =
@@ -550,7 +550,7 @@ private lemma upperIncompleteGamma_add_one_sub_mul_pos {lam z : ℝ} (hlam : 0 <
       _ = (t - z) * t ^ (lam - 1) * Real.exp (-t) := by ring
   exact (Real.upperIncompleteGamma_pos hlam (z + 1)).trans_le (hle2.trans hle1)
 
-/-- Theorem 6 (`\label{thm: gamma}`, `main.tex:1413-1464`): for `α > 0` and `lam > 0`, the Gamma
+/-- Theorem 6 (`main.tex:1413-1464`): for `α > 0` and `lam > 0`, the Gamma
 scaled hazard function `ϕ(x) = x h₀(x)` is strictly increasing on `(0, ∞)`. -/
 theorem strictMonoOn_scaledHazard_gamma {α lam : ℝ} (hα : 0 < α) (hlam : 0 < lam) :
     StrictMonoOn

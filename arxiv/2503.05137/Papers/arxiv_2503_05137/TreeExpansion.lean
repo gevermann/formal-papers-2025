@@ -48,16 +48,15 @@ stochastic matrices $P_\varepsilon = (1 - \varepsilon) P + \varepsilon Q$ withou
 
 ## Source correspondence
 
-Corresponds to `main-2.tex` (`\label{prop:Fristorder}` in
-Section 3 and `\label{prop:Fristorder_general}` in Section 4) in the regime without transient
-states.
+Corresponds to `main-2.tex` (Proposition 3.1 in Section 3 and Proposition 4.1 in Section 4)
+in the regime without transient states.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Topology
 open Filter Finset ProbabilityTheory
@@ -253,7 +252,9 @@ private lemma perturbed_exit_entry_eq {P Q : Matrix S S ℝ}
     (v : S) (f : S → S) (ε : ℝ) {x : S} (hx : x ∈ exitVertices D hnoT v f) :
     ((1 - ε) • P + ε • Q) x (f x) = ε * Q x (f x) := by
   have hx' := (mem_exitVertices D hnoT v f x).mp hx
-  simp [(D.isClosedClass (classIdx D hnoT x)).2 x (mem_classes_classIdx D hnoT x) (f x) hx'.2]
+  have hclosed := (isClosedClass_iff P (D.classes (classIdx D hnoT x))).mp
+    (D.isClosedClass (classIdx D hnoT x))
+  simp [hclosed.2 x (mem_classes_classIdx D hnoT x) (f x) hx'.2]
 
 /-- For `ε ∈ [0, 1]`, the perturbed in-arborescence weight is nonnegative and bounded above by
 `ε ^ (exitVertices D hnoT v f).card`. -/
@@ -870,7 +871,8 @@ private lemma classTreeTotal_pos {P : Matrix S S ℝ}
   classical
   rw [classTreeTotal_eq]; obtain ⟨u₀, hu₀⟩ := (D.isClosedClass k).nonempty
   exact Finset.sum_pos'
-    (fun u _ ↦ Matrix.treeWeightSum_nonneg (fun (a b : D.classes k) ↦ hP.nonneg a.1 b.1) u)
+    (fun u _ ↦ Matrix.treeWeightSum_nonneg
+      ((D.isClosedClass k).isStochasticMatrix_classRestriction hP).nonneg u)
     ⟨⟨u₀, hu₀⟩, Finset.mem_univ _, Matrix.treeWeightSum_pos_of_isIrreducible
       ((D.isClosedClass k).isIrreducible_classRestriction hP) ⟨u₀, hu₀⟩⟩
 
@@ -1484,5 +1486,11 @@ theorem tendsto_stationary_via_treeWeightSum {P Q : Matrix S S ℝ}
     hden_pos.ne').congr' heq
 
 end PolynomialExpansionAndLimit
+
+attribute [nolint defsWithUnderscore] classIdx exitVertices MinimalExitArb
+  instFintypeMinimalExitArb MinimalExitArb.exitVertex MinimalExitArb.restrictNonRoot
+  MinimalExitArb.restrictRoot MinimalExitArb.classMap MinimalExitArb.exitTarget
+  NonRootArbData assembleArbFunAux assembleArbFun minimalExitArbEquiv aggMatrixNoT
+  leadingArbCoeff
 
 end Papers.arxiv_2503_05137

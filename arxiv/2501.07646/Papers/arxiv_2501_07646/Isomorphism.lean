@@ -48,10 +48,10 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.07646v2`):
-  - Section 2.7 (`\label{def:iso-subpartition}`, lines 643--741): `mapEquiv`, `SubpartitionIso`,
+  - Section 2.7 (Definitions 17--19, lines 643--741): `mapEquiv`, `SubpartitionIso`,
     `TaikoIsoData`,
     `TaikoIso`, `MiddleLinkIsoData`, `MiddleLinkIso`.
-  - Section 3.2 (`\label{lem:L1-iso}`,
+  - Section 3.2 (Lemma 31 and Corollary 34,
     lines 1065--1151): `TaikoIsoData.toMiddleLinkIsoData`, `TaikoIsoData.middleLinkGraphIso`,
     `TaikoIso.middleLinkIso`, `TaikoIso.isValid_iff`, `SubpartitionIso.isValid_iff`.
 -/
@@ -186,7 +186,8 @@ theorem finsetCongr_mem_cells_mapEquiv_iff (eA : A ≃ A') (eB : B ≃ B')
   rw [hC]; rfl
 
 theorem mapEquiv_refl_apply (P : ProductSubstructure A B) :
-    P.mapEquiv (Equiv.refl A) (Equiv.refl B) = P := by rw [mapEquiv_refl]; rfl
+    P.mapEquiv (Equiv.refl A) (Equiv.refl B) = P := by
+  rw [mapEquiv_refl]; exact OrderIso.refl_apply P
 
 @[simp] theorem mapEquiv_symm (eA : A ≃ A') (eB : B ≃ B') :
     (mapEquiv eA eB).symm = mapEquiv eA.symm eB.symm := by rfl
@@ -727,7 +728,7 @@ theorem isOdd_mapEquiv_iff (eA : A ≃ A') (eB : B ≃ B') (P : ProductSubstruct
 
 theorem isEvenOrOdd_mapEquiv_iff (eA : A ≃ A') (eB : B ≃ B')
     (P : ProductSubstructure A B) : (P.mapEquiv eA eB).IsEvenOrOdd ↔ P.IsEvenOrOdd := by
-  rw [isEvenOrOdd_iff, isEvenOrOdd_iff, isEven_mapEquiv_iff, isOdd_mapEquiv_iff]
+  rw [isEvenOrOdd_iff, isEvenOrOdd_iff, isEven_mapEquiv_iff eA eB P, isOdd_mapEquiv_iff]
 
 theorem isOrientable_mapEquiv_iff (eA : A ≃ A') (eB : B ≃ B')
     (P : ProductSubstructure A B) : (P.mapEquiv eA eB).IsOrientable ↔ P.IsOrientable := by

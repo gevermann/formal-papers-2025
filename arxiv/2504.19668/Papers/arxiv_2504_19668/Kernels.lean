@@ -22,7 +22,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 # Normalized Sinc, Section 4 Test Signals, and Mellin B-Spline Kernels
 
 This module formalizes the normalized sinc kernel, the Section 4 test signals, and the centered
-cardinal and Mellin B-spline kernels from Section 4 (`\label{section4}`, Subsection 4.1) of
+cardinal and Mellin B-spline kernels from Section 4 (Subsection 4.1) of
 Satyaranjan Pradhan and Madan Mohan Soren, *"Weighted approximation By Max-product Kantrovich type
 Exponential Sampling Series"* (`arXiv:2504.19668v1`), together with direct instantiations of
 Theorems 3.1, 3.2, and 3.3 on the Mellin B-spline family:
@@ -43,7 +43,7 @@ Theorems 3.1, 3.2, and 3.3 on the Mellin B-spline family:
    `weightedNorm_maxProdKantorovich_mellinBSpline_three_sub_le`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -54,6 +54,7 @@ namespace Papers.arxiv_2504_19668
 
 /-- The $\pi$-normalized sinc function $\mathrm{sinc}(x) = \sin(\pi x) / (\pi x)$ for $x \ne 0$
 and $1$ at $x = 0$, defined via `Real.sinc (Real.pi * x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizedSinc (x : ℝ) : ℝ := Real.sinc (Real.pi * x)
 
 theorem normalizedSinc_def (x : ℝ) : normalizedSinc x = Real.sinc (Real.pi * x) := by rfl
@@ -215,6 +216,7 @@ private lemma isWeightedLogUnifCont_of_sublinear {h : ℝ → ℝ}
     exact hb z hz
 
 /-- First test function $h_1(z) = e^{-z} \cos(2\pi z)$ from Section 4. -/
+@[nolint defsWithUnderscore]
 noncomputable def testFuncOne (z : ℝ) : ℝ := Real.exp (-z) * Real.cos (2 * Real.pi * z)
 
 theorem testFuncOne_def : testFuncOne = fun z ↦ Real.exp (-z) * Real.cos (2 * Real.pi * z) := by
@@ -251,6 +253,7 @@ theorem isWeightedLogUnifCont_testFuncOne : IsWeightedLogUnifCont testFuncOne :=
 
 /-- Nonnegatively shifted first test function $h_1(z) + 1 = e^{-z}\cos(2\pi z) + 1 \in
 \mathcal{V}^w_+(\mathbb{R}_+)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def testFuncOneShift (z : ℝ) : ℝ := testFuncOne z + 1
 
 /-- `testFuncOneShift` belongs to `𝓥^w_+(ℝ₊)`. -/
@@ -271,6 +274,7 @@ theorem isWeightedLogUnifContNonneg_testFuncOneShift :
     linarith [neg_abs_le (testFuncOne z), abs_testFuncOne_le_one hz.le]
 
 /-- Second test function $h_2(z) = \log(1 + z)$ from Section 4. -/
+@[nolint defsWithUnderscore]
 noncomputable def testFuncTwo (z : ℝ) : ℝ := Real.log (1 + z)
 
 theorem testFuncTwo_def : testFuncTwo = fun z ↦ Real.log (1 + z) := by rfl
@@ -325,6 +329,7 @@ theorem isWeightedLogUnifContNonneg_testFuncTwo : IsWeightedLogUnifContNonneg te
     zero_le_one abs_testFuncTwo_exp_le, fun _ hz ↦ testFuncTwo_nonneg hz⟩
 
 /-- Third test function $h_3(z) = \sin(z) / (1 + z^2)$ from Section 4. -/
+@[nolint defsWithUnderscore]
 noncomputable def testFuncThree (z : ℝ) : ℝ := Real.sin z / (1 + z ^ 2)
 
 theorem testFuncThree_def : testFuncThree = fun z ↦ Real.sin z / (1 + z ^ 2) := by rfl
@@ -361,6 +366,7 @@ theorem isWeightedLogUnifCont_testFuncThree : IsWeightedLogUnifCont testFuncThre
 
 /-- Nonnegatively shifted third test function $h_3(z) + 1 = \sin(z)/(1 + z^2) + 1 \in
 \mathcal{V}^w_+(\mathbb{R}_+)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def testFuncThreeShift (z : ℝ) : ℝ := testFuncThree z + 1
 
 /-- `testFuncThreeShift` belongs to `𝓥^w_+(ℝ₊)`. -/
@@ -385,6 +391,7 @@ theorem isWeightedLogUnifContNonneg_testFuncThreeShift :
 /-- Centered cardinal B-spline $M_n(x)$ of order `n : ℕ` on `ℝ`: `0` at `n = 0`, the open unit-box
 indicator `if |x| < 1 / 2 then 1 else 0` at `n = 1`, and the truncated-power alternating sum of
 degree `n - 1` for `n ≥ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cardinalBSpline (n : ℕ) (x : ℝ) : ℝ :=
   if n = 0 then 0
   else if n = 1 then (if |x| < 1 / 2 then 1 else 0)
@@ -677,6 +684,7 @@ private lemma cardinalBSpline_three_of_ge {x : ℝ} (h0 : 3 / 2 ≤ x) : cardina
   cardinalBSpline_eq_zero_of_le_abs (by decide) (by rw [abs_of_nonneg (by linarith)]; exact h0)
 
 /-- Canonical Mellin B-spline kernel $B_n(z) = M_n(\log z)$ of order `n : ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mellinBSpline (n : ℕ) (z : ℝ) : ℝ := cardinalBSpline n (Real.log z)
 
 theorem mellinBSpline_def (n : ℕ) : mellinBSpline n = fun z ↦ cardinalBSpline n (Real.log z) := by

@@ -56,7 +56,7 @@ and establishes continuity on $[0, \infty)$, nonnegativity, and the volume upper
   $(f, g)$, $H_\Omega(t)$, and `(e:form)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,7 +75,7 @@ private lemma memLp_indicator_one {Ω : Set E} (hΩm : MeasurableSet Ω) (hΩfin
 /-- The **Euclidean heat content** `H_Ω(t)` of a subset `Ω ⊆ E` at time `t ≥ 0`:
 for `t > 0` it is `∫ x in Ω, ∫ y in Ω, K_t(x - y)`, and for `t ≤ 0` it takes the initial
 value `volume.real Ω` (`|Ω|`). -/
-def heatContent (Ω : Set E) (t : ℝ) : ℝ :=
+@[expose] def heatContent (Ω : Set E) (t : ℝ) : ℝ :=
   if 0 < t then ∫ x in Ω, ∫ y in Ω, TauCeti.heatKernel t (x - y) else volume.real Ω
 
 /-- Definitional expansion of `heatContent`. -/
@@ -305,7 +305,7 @@ theorem inner_heatSemigroup_realOperator_two_mul {t : ℝ} (ht : 0 ≤ t)
 
 /-- The indicator function `χ_Ω` bundled in `L²(E)` for a measurable set `Ω` of finite
 measure. -/
-def indicatorLp (Ω : Set E) (hΩm : MeasurableSet Ω) (hΩfin : volume Ω ≠ ⊤) :
+@[expose] def indicatorLp (Ω : Set E) (hΩm : MeasurableSet Ω) (hΩfin : volume Ω ≠ ⊤) :
     Lp ℝ 2 (volume : Measure E) :=
   (memLp_indicator_const 2 hΩm.nullMeasurableSet (1 : ℝ) (Or.inr hΩfin)).toLp
     (Ω.indicator (fun _ ↦ (1 : ℝ)))

@@ -422,11 +422,11 @@ theorem pow_apply (F : GCA G) (n : ℕ) (c : ℤ → G) : F.pow n c = F^[n] c :=
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ, comp_apply, ih, Function.iterate_succ_apply']
+    rw [F.pow_succ, comp_apply, ih, Function.iterate_succ_apply']
 
 theorem pow_add (F : GCA G) (m n : ℕ) : F.pow (m + n) = (F.pow m).comp (F.pow n) := by
   ext c i
-  simp [Function.iterate_add_apply]
+  simp [F.pow_apply, Function.iterate_add_apply]
 
 /-- Conjugating a GCA by a group isomorphism `e : G ≃* H`. -/
 def mapEquiv {H : Type*} [Group H] (e : G ≃* H) (F : GCA G) : GCA H where
@@ -771,8 +771,7 @@ theorem isExpansive_iff (F : GCA G) :
       ∃ (hbij : Function.Bijective F) (ε : ℝ), 0 < ε ∧
         ∀ c c' : ℤ → G, c ≠ c' →
           ∃ n : ℤ, tychonoffDist ((Equiv.ofBijective F hbij ^ n) c)
-            ((Equiv.ofBijective F hbij ^ n) c') > ε := by
-  rfl
+            ((Equiv.ofBijective F hbij ^ n) c') > ε := by rfl
 
 private theorem equiv_zpow_mul (F : GCA G) (hbij : Function.Bijective F) :
     ∀ (k : ℤ) (a b : ℤ → G),

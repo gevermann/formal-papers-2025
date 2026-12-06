@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2503_20137.Defs
-public import Papers.arxiv_2503_20137.RunClassification
 
 /-!
 # Section 3.3 Preliminaries: Generator Polynomials, CRT Decomposition, and Hamming Distance

@@ -18,8 +18,8 @@ public import PaperLib.InformationTheory.QuantumEntropy.Gibbs
 public import PaperLib.LinearAlgebra.TraceNorm.DaySo
 public import Mathlib.Data.EReal.Basic
 public import Papers.arxiv_2501_14340.ClassicalDivergence
-public import Papers.arxiv_2501_14340.OperatorConvexity
 
+import Papers.arxiv_2501_14340.OperatorConvexity
 import TauCeti.Analysis.CStarAlgebra.CStarMatrix
 import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 
@@ -111,7 +111,7 @@ This module formalizes Sections I and II.A of Dimitri Lanier, Julien Béguinot, 
 Corresponds to `paper.tex` (`arXiv:2501.14340v1`):
 - Section I, Definition 2 (Eq. (3), lines 168–178): `IsQuantumChannel`, `IsQuantumFDivergence`,
   `IsQuantumFDivergenceEReal`.
-- Section II.A, Theorem 1 (`\label{theorem:maintheo}`, Eqs. (4)–(17), lines 196–281):
+- Section II.A, Theorem 1 (Eqs. (4)–(17), lines 196–281):
   `maxFDivergence`, `relOp`, `rankOneProj`, `maxDivDistS`, `maxDivDistR`, `maxDivStateS`,
   `maxDivStateR`, `maxDivKrausOp`, `maxDivChannel`, `theorem_maintheo`, `theorem_maintheo_ereal`.
 
@@ -120,7 +120,7 @@ Corresponds to `paper.tex` (`arXiv:2501.14340v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -150,7 +150,7 @@ theorem isQuantumChannel_def {n m : Type*} [Fintype n] [Fintype m]
       (∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) (CStarMatrix n n ℂ)), 0 ≤ M →
         0 ≤ M.map (CStarMatrix.ofMatrixₗ.toLinearMap.comp
           (W.comp CStarMatrix.ofMatrixₗ.symm.toLinearMap))) ∧
-      ∀ ρ : Matrix n n ℂ, (W ρ).trace = ρ.trace := Iff.rfl
+      ∀ ρ : Matrix n n ℂ, (W ρ).trace = ρ.trace := by exact Iff.rfl
 
 /-- The identity linear map on `Matrix n n ℂ` is a quantum channel. -/
 @[simp]
@@ -179,7 +179,7 @@ theorem IsQuantumChannel.comp {n m p : Type*} [Fintype n] [Fintype m] [Fintype p
 /-- On square matrix algebras, `IsQuantumChannel` coincides with `Matrix.IsCPTP`. -/
 theorem isQuantumChannel_iff_isCPTP {n : Type*} [Fintype n]
     (W : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) :
-    IsQuantumChannel W ↔ Matrix.IsCPTP W := Iff.rfl
+    IsQuantumChannel W ↔ Matrix.IsCPTP W := by exact Iff.rfl
 
 /-- Any linear map given by a finite rectangular Kraus operator sum
 `W(ρ) = ∑ s, K_s ρ K_sᴴ` with `∑ s, K_sᴴ K_s = 1` is a quantum channel. -/
@@ -325,7 +325,7 @@ theorem isQuantumFDivergence_def.{u} (f : ℝ → ℝ)
       (∀ {n m : Type u} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
         (W : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ), IsQuantumChannel W →
         ∀ (ρ σ : Matrix n n ℂ), ρ.IsDensityMatrix → σ.IsDensityMatrix →
-          σ.PosDef → (W σ).PosDef → D (W ρ) (W σ) ≤ D ρ σ) := Iff.rfl
+          σ.PosDef → (W σ).PosDef → D (W ρ) (W σ) ≤ D ρ σ) := by exact Iff.rfl
 
 /-- Nonnegativity of a quantum $f$-divergence. -/
 theorem IsQuantumFDivergence.nonneg.{u} {f : ℝ → ℝ}
@@ -386,7 +386,7 @@ theorem isQuantumFDivergenceEReal_def.{u} (f : ℝ → ℝ)
       (∀ {n m : Type u} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
         (W : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ), IsQuantumChannel W →
         ∀ (ρ σ : Matrix n n ℂ), ρ.IsDensityMatrix → σ.IsDensityMatrix →
-          D (W ρ) (W σ) ≤ D ρ σ) := Iff.rfl
+          D (W ρ) (W σ) ≤ D ρ σ) := by exact Iff.rfl
 
 /-- Nonnegativity of an `EReal`-valued quantum $f$-divergence. -/
 theorem IsQuantumFDivergenceEReal.nonneg.{u} {f : ℝ → ℝ}
@@ -431,7 +431,7 @@ noncomputable def maxFDivergence (f : ℝ → ℝ) {n : Type*} [Fintype n] [Deci
 theorem maxFDivergence_def (f : ℝ → ℝ) {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) :
     maxFDivergence f ρ σ =
-      RCLike.re (CFC.sqrt σ * cfc f ((CFC.sqrt σ)⁻¹ * ρ * (CFC.sqrt σ)⁻¹) * CFC.sqrt σ).trace :=
+      RCLike.re (CFC.sqrt σ * cfc f ((CFC.sqrt σ)⁻¹ * ρ * (CFC.sqrt σ)⁻¹) * CFC.sqrt σ).trace := by
   rfl
 
 /-- Rewriting `(CFC.sqrt σ)⁻¹` as `CFC.sqrt σ⁻¹` in `maxFDivergence` for positive definite `σ`. -/
@@ -455,7 +455,7 @@ noncomputable def relOp {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Definitional unfolding of `relOp`. -/
 theorem relOp_def {n : Type*} [Fintype n] [DecidableEq n] (ρ σ : Matrix n n ℂ) :
-    relOp ρ σ = (CFC.sqrt σ)⁻¹ * ρ * (CFC.sqrt σ)⁻¹ := rfl
+    relOp ρ σ = (CFC.sqrt σ)⁻¹ * ρ * (CFC.sqrt σ)⁻¹ := by rfl
 
 /-- `relOp H σ` is Hermitian whenever `H` is Hermitian. -/
 theorem relOp_isHermitian {n : Type*} [Fintype n] [DecidableEq n]
@@ -555,15 +555,15 @@ def rankOneProj {n : Type*} (v : EuclideanSpace ℂ n) : Matrix n n ℂ :=
 
 /-- Definitional unfolding of `rankOneProj`. -/
 theorem rankOneProj_def {n : Type*} (v : EuclideanSpace ℂ n) :
-    rankOneProj v = Matrix.of fun i j ↦ v i * star (v j) := rfl
+    rankOneProj v = Matrix.of fun i j ↦ v i * star (v j) := by rfl
 
 /-- Entrywise evaluation of `rankOneProj v`. -/
 @[simp, grind =]
 theorem rankOneProj_apply {n : Type*} (v : EuclideanSpace ℂ n) (i j : n) :
-    rankOneProj v i j = v i * star (v j) := rfl
+    rankOneProj v i j = v i * star (v j) := by rfl
 
 /-- Every rank-one projector `|v⟩⟨v|` is positive semidefinite. -/
-theorem rankOneProj_posSemidef {n : Type*} [Finite n] (v : EuclideanSpace ℂ n) :
+theorem rankOneProj_posSemidef {n : Type*} (v : EuclideanSpace ℂ n) :
     (rankOneProj v).PosSemidef := by
   have h : rankOneProj v = Matrix.vecMulVec v.ofLp (star v.ofLp) := by ext i j; rfl
   rw [h]; exact Matrix.posSemidef_vecMulVec_self_star v.ofLp
@@ -828,7 +828,7 @@ theorem maxDivDistR_def {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.IsDensityMatrix) (hσ : σ.PosDef) (i : n) :
     maxDivDistR ρ σ hρ hσ i =
       (relOp_posSemidef hρ.posSemidef σ).isHermitian.eigenvalues i *
-        maxDivDistS ρ σ hρ hσ i := rfl
+        maxDivDistS ρ σ hρ hσ i := by rfl
 
 /-- Classical state `s = ∑ i, s_i |u_i⟩⟨u_i|` in the eigenbasis of `σ^{-1/2} ρ σ^{-1/2}`. -/
 noncomputable def maxDivStateS {n : Type*} [Fintype n] [DecidableEq n]
@@ -841,7 +841,7 @@ theorem maxDivStateS_def {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.IsDensityMatrix) (hσ : σ.PosDef) :
     maxDivStateS ρ σ hρ hσ =
       let u := (relOp_posSemidef hρ.posSemidef σ).isHermitian.eigenvectorBasis
-      ∑ i, (maxDivDistS ρ σ hρ hσ i : ℂ) • rankOneProj (u i) := rfl
+      ∑ i, (maxDivDistS ρ σ hρ hσ i : ℂ) • rankOneProj (u i) := by rfl
 
 /-- Classical state `r = ∑ i, r_i |u_i⟩⟨u_i|` in the eigenbasis of `σ^{-1/2} ρ σ^{-1/2}`. -/
 noncomputable def maxDivStateR {n : Type*} [Fintype n] [DecidableEq n]
@@ -854,7 +854,7 @@ theorem maxDivStateR_def {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.IsDensityMatrix) (hσ : σ.PosDef) :
     maxDivStateR ρ σ hρ hσ =
       let u := (relOp_posSemidef hρ.posSemidef σ).isHermitian.eigenvectorBasis
-      ∑ i, (maxDivDistR ρ σ hρ hσ i : ℂ) • rankOneProj (u i) := rfl
+      ∑ i, (maxDivDistR ρ σ hρ hσ i : ℂ) • rankOneProj (u i) := by rfl
 
 /-- Kraus operator `A_i = (1 / √s_i) σ^{1/2} |u_i⟩⟨u_i|` of the optimal reverse channel `V`. -/
 noncomputable def maxDivKrausOp {n : Type*} [Fintype n] [DecidableEq n]
@@ -868,7 +868,7 @@ theorem maxDivKrausOp_def {n : Type*} [Fintype n] [DecidableEq n]
     maxDivKrausOp ρ σ hρ hσ i =
       let u := (relOp_posSemidef hρ.posSemidef σ).isHermitian.eigenvectorBasis
       ((1 / Real.sqrt (maxDivDistS ρ σ hρ hσ i) : ℝ) : ℂ) •
-        (CFC.sqrt σ * rankOneProj (u i)) := rfl
+        (CFC.sqrt σ * rankOneProj (u i)) := by rfl
 
 /-- Optimal reverse quantum channel `V(τ) = ∑ i, A_i τ A_iᴴ` mapping `(r, s)` to `(ρ, σ)`. -/
 noncomputable def maxDivChannel {n : Type*} [Fintype n] [DecidableEq n]
@@ -883,14 +883,14 @@ noncomputable def maxDivChannel {n : Type*} [Fintype n] [DecidableEq n]
 theorem maxDivChannel_def {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.IsDensityMatrix) (hσ : σ.PosDef) :
     ⇑(maxDivChannel ρ σ hρ hσ) =
-      fun τ ↦ ∑ i, maxDivKrausOp ρ σ hρ hσ i * τ * (maxDivKrausOp ρ σ hρ hσ i)ᴴ := rfl
+      fun τ ↦ ∑ i, maxDivKrausOp ρ σ hρ hσ i * τ * (maxDivKrausOp ρ σ hρ hσ i)ᴴ := by rfl
 
 /-- Evaluation of `maxDivChannel ρ σ hρ hσ` on a matrix `τ`. -/
 @[simp, grind =]
 theorem maxDivChannel_apply {n : Type*} [Fintype n] [DecidableEq n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.IsDensityMatrix) (hσ : σ.PosDef) (τ : Matrix n n ℂ) :
     maxDivChannel ρ σ hρ hσ τ =
-      ∑ i, maxDivKrausOp ρ σ hρ hσ i * τ * (maxDivKrausOp ρ σ hρ hσ i)ᴴ := rfl
+      ∑ i, maxDivKrausOp ρ σ hρ hσ i * τ * (maxDivKrausOp ρ σ hρ hσ i)ᴴ := by rfl
 
 /-- Every weight `s_i = ⟨u_i | σ | u_i⟩` is strictly positive when `σ` is positive definite. -/
 theorem maxDivDistS_pos {n : Type*} [Fintype n] [DecidableEq n]

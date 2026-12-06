@@ -70,23 +70,24 @@ vanishing-viscosity limit `u(x) = ∫_{|x|}^1 V(s) ds`.
 
 ## Source correspondence
 
-* `\label{eikonal}` and `\label{vanishingviscosity}` (Section 1): Dirichlet problems for the
-  radially symmetric eikonal equation and its vanishing-viscosity regularization on `B(0, 1)`,
-  together with `Papers.arxiv_2508_13230.isRadiallySymmetricProfile_comp_norm`,
+* Eq. (1.1) (`main.tex:202-210`) and Eq. (1.2) (`main.tex:215-222`, Section 1): Dirichlet problems
+  for the radially symmetric eikonal equation and its vanishing-viscosity regularization on
+  `B(0, 1)`, together with `Papers.arxiv_2508_13230.isRadiallySymmetricProfile_comp_norm`,
   `Papers.arxiv_2508_13230.isRadiallySymmetricProfile_viscousEikonalSol`,
   `Papers.arxiv_2508_13230.isRadiallySymmetricProfile_limitEikonalSol`,
   `Papers.arxiv_2508_13230.lipschitzOnWith_comp_norm_of_lipschitzOnWith_Ico`, and
   `Papers.arxiv_2508_13230.witness_viscousEikonalSol_const_one`.
-* `\label{ODEvanishingviscosity}` (Section 2): `Papers.arxiv_2508_13230.ode_radialViscousSol`.
-* `\label{ODE_p_epsilon}` (Section 2): `Papers.arxiv_2508_13230.hasDerivAt_radialViscousDeriv`,
+* Eq. (2.1) (`main.tex:249-256`, Section 2): `Papers.arxiv_2508_13230.ode_radialViscousSol`.
+* Eq. (2.2) (`main.tex:260-262`, Section 2):
+  `Papers.arxiv_2508_13230.hasDerivAt_radialViscousDeriv`,
   `Papers.arxiv_2508_13230.ode_radialViscousDeriv`,
   `Papers.arxiv_2508_13230.eq_radialViscousDeriv_add_const_of_ode`, and
   `Papers.arxiv_2508_13230.eq_radialViscousDeriv_of_ode_of_tendsto_zero`.
-* `\label{solution_formula}` (Section 2): `Papers.arxiv_2508_13230.radialViscousDeriv`,
+* Eq. (2.3) (`main.tex:334-336`, Section 2): `Papers.arxiv_2508_13230.radialViscousDeriv`,
   `Papers.arxiv_2508_13230.radialViscousDeriv_eq_integratingFactor`,
   `Papers.arxiv_2508_13230.radialViscousSol`, and
   `Papers.arxiv_2508_13230.radialViscousSol_eq_double_integral`.
-* `\label{u(r)}` (Section 2): `Papers.arxiv_2508_13230.radialLimitSol` and
+* Eq. (2.4) (`main.tex:338-340`, Section 2): `Papers.arxiv_2508_13230.radialLimitSol` and
   `Papers.arxiv_2508_13230.limitEikonalSol`.
 * Origin verification and classical PDE on `B(0, 1)` (Section 2):
   `Papers.arxiv_2508_13230.tendsto_slope_viscousEikonalSol_zero`,

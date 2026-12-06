@@ -43,14 +43,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md (Formalization Notes): one-sided normalizer formula (Theorem 4.5) repaired via symmetric conjugation and recovered on torsion/finite groups; Example 1 seven-element lattice is modular and non-distributive."
+  divergences: "See README.md (Formalization Notes): one-sided normalizer formula (Theorem 4.5) repaired via symmetric conjugation and recovered on torsion/finite groups; Example 1 seven-element lattice is modular and non-distributive; Theorem 3.4 makes the paper's implicit 0 != 1 assumption explicit via [Nontrivial L]."
 
 review:
   status: "agent-reviewed"

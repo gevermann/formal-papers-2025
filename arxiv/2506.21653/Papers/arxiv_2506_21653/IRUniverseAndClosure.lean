@@ -29,7 +29,7 @@ finite limit and colimit codes (`IRCode.unit`, `IRCode.prod`, `IRCode.eqCode`, `
 unshifted and outer-successor rank formulas.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -631,12 +631,13 @@ end IRCode
 
 end FiniteLimitsAndColimits
 
-/-! ### 4. Erratum 1 counterexamples: unshifted and outer-successor rank formulas -/
+/-! ### 4. Counterexamples for unshifted and outer-successor syntactic rank formulas -/
 
 section RankCounterexamples
 
-/-- Unshifted syntactic rank matching the omitted `+ 1` formula in `lem:closure-pi-sigma` and
-`lem:rank-closure`: `max (rk u) (⨆ a, rk (B a))` on `Π`/`Σ`/`Quot` and `0` on base codes. -/
+/-- Unshifted syntactic rank matching the omitted `+ 1` formula in Lemma 0.5 and Lemma 0.6
+(`GF1__1_.tex:240–244,340–347`): `max (rk u) (⨆ a, rk (B a))` on `Π`/`Σ`/`Quot` and `0` on base
+codes. -/
 noncomputable def irUnshiftedRank : ZFSet.{u} → Ordinal.{u} :=
   irRankAux _root_.id _root_.id fun _ ↦ 0
 

@@ -24,11 +24,11 @@ import Papers.arxiv_2510_15473.ProcessProperties
 # Section 2.3 & Section 7: Spectral Gaps and Balancing Circuit Corollaries
 
 Formalizes the spectral gap guarantees on connected graphs and the Balancing Circuit corollary
-(`\label{cor:BC}`, Eq. `\eqref{eq:balancing_spectral}`) from Sections 2.3 and 7 of
+(Corollary 2, Eq. (2.3), `Camera-Ready-arXiv-long.tex:756, 2277-2282`) from Sections 2.3 and 7 of
 `arXiv:2510.15473v1`:
 1. Spectral gap strictly below `1` on connected graphs (`symSpectralParam_diffusionMatrix_lt_one`
    and `matrixSpectralParam_covering_lt_one`).
-2. Balancing circuit model (`\label{cor:BC}`, Eq. `\eqref{eq:balancing_spectral}`):
+2. Balancing circuit model (Corollary 2, Eq. (2.3)):
    `IsBalancingCircuitModel.isGoodMatchingSeq`, `corBC_standard`, `corBC_hs`,
    `exists_corBC_standard`, `exists_corBC_hs`.
 
@@ -645,7 +645,7 @@ private lemma bc_time_bound {n K lam : ℝ} {Δ : ℕ} (hn_pos : 0 < n) (hK : 1 
   have hnn : 0 ≤ (Δ : ℝ) * Real.log (K * n) / (1 - lam) := by positivity
   linarith
 
-/-- Corollary `\ref{cor:BC}` (Eq. `\eqref{eq:balancing_spectral}`) for `standardRun` under
+/-- Corollary 2 (Eq. (2.3), `Camera-Ready-arXiv-long.tex:756, 2277-2282`) for `standardRun` under
 explicit large-`n` thresholds. -/
 theorem corBC_standard {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]
     {G : SimpleGraph V} [MeasurableSpace (Subgraph G)] [MeasurableSingletonClass (Subgraph G)]
@@ -688,7 +688,7 @@ theorem corBC_standard {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpa
         mul_le_mul_of_nonneg_left htime hC₀
     _ = C * ((Δ : ℝ) * Real.log (K * n) / (1 - lam)) := by dsimp only [C]; ring
 
-/-- Corollary `\ref{cor:BC}` (Eq. `\eqref{eq:balancing_spectral}`) for `hsRun` under explicit
+/-- Corollary 2 (Eq. (2.3), `Camera-Ready-arXiv-long.tex:756, 2277-2282`) for `hsRun` under explicit
 large-`n` thresholds. -/
 theorem corBC_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T] [MeasurableSpace Ω]
     {G : SimpleGraph V} [MeasurableSpace (Subgraph G)] [MeasurableSingletonClass (Subgraph G)]
@@ -732,7 +732,8 @@ theorem corBC_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T] [Measu
         mul_le_mul_of_nonneg_left htime hC₀
     _ = C * ((Δ : ℝ) * Real.log (K * n) / (1 - lam)) := by dsimp only [C]; ring
 
-/-- Asymptotic `O(...)` statement of Corollary `\ref{cor:BC}` for `standardRun`. -/
+/-- Asymptotic `O(...)` statement of Corollary 2 (`Camera-Ready-arXiv-long.tex:2277-2282`) for
+`standardRun`. -/
 theorem exists_corBC_standard {c : ℝ} (hc0 : 0 < c) :
     ∃ C > 0, ∃ n₀ : ℕ, 16 ≤ n₀ ∧
       ∀ {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]
@@ -765,7 +766,8 @@ theorem exists_corBC_standard {c : ℝ} (hc0 : 0 < c) :
   obtain ⟨hn14, hδ_ll, hδ_dom⟩ := large_n_thresholds_concrete hδ0 hle
   exact corBC_standard hM hlam hs x₀ hK hx₀ hc0 hn14 hδ_ll hδ_dom
 
-/-- Asymptotic `O(...)` statement of Corollary `\ref{cor:BC}` for `hsRun`. -/
+/-- Asymptotic `O(...)` statement of Corollary 2 (`Camera-Ready-arXiv-long.tex:2277-2282`) for
+`hsRun`. -/
 theorem exists_corBC_hs {c : ℝ} (hc0 : 0 < c) :
     ∃ C > 0, ∃ n₀ : ℕ, 16 ≤ n₀ ∧
       ∀ {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T] [MeasurableSpace Ω]

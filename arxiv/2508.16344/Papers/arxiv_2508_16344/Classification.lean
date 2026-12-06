@@ -48,15 +48,15 @@ and explicit joint-satisfiability instantiations for every `m : ℕ`.
 
 ## Source correspondence
 
-- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), `\label{Hclass}`:
-  - `\label{H23SDR}` (lines 933–946), repaired `z = 32` case (`h32_doubleCoset_classification`,
+- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), Section 5:
+  - Theorem 5.1 (lines 933–946), repaired `z = 32` case (`h32_doubleCoset_classification`,
     `h32_doubleCoset_finset_classification`).
-  - Unlabelled Corollary (lines 949–957): global union classification over inequivalent component
+  - Corollary 5.2 (lines 949–957): global union classification over inequivalent component
     codes (`h23_symplecticSO_classification`, `h32_symplecticSO_classification`).
 
 ## Formalization Notes
 
-1. **`\label{H23SDR}` (`arXiv:2508.16344v1`, lines 933–946) for `z = 32`**: The displayed family
+1. **Theorem 5.1 (`arXiv:2508.16344v1`, lines 933–946) for `z = 32`**: The displayed family
    `S_{C_a, C_b} = {a C_a + b σ_i(C_b) | 1 ≤ i ≤ r}` fixes `C_a` and permutes `C_b` across
    `\mathrm{Aut}(C_a) \backslash S_n / \mathrm{Aut}(C_b)`. For `H₃₂`, symplectic
    self-orthogonality depends on `C_b` and coordinate permutations need not preserve the
@@ -64,7 +64,7 @@ and explicit joint-satisfiability instantiations for every `m : ℕ`.
    prove the repaired `H₃₂` theorem fixing `C₂` and permuting `C₁` across
    `\mathrm{Aut}(C₂) \backslash S_{2m} / \mathrm{Aut}(C₁)` (`h32_doubleCoset_classification`,
    `h32_doubleCoset_finset_classification`).
-2. **Unlabelled Section 5 Corollary (`arXiv:2508.16344v1`, lines 949–957)**: Restricting both
+2. **Corollary 5.2 (`arXiv:2508.16344v1`, lines 949–957)**: Restricting both
    `L_a` and `L_b` to symplectic self-orthogonal codes bounds every generated code by cardinality
    `6 ^ m`, omitting symplectic self-orthogonal `H_z`-codes whose unconstrained summand has larger
    cardinality (`ClassificationErrata.lean`, `erratum_sec5_corollary_h23_counterexample` and
@@ -73,7 +73,7 @@ and explicit joint-satisfiability instantiations for every `m : ℕ`.
    unconstrained summand ranges over a complete transversal of all linear codes of length `2 * m`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 
@@ -96,7 +96,7 @@ private lemma perm_eq_assemble_perm_left {z : OrderSixKind} {n : ℕ}
 
 /-- The double-coset family of `H₃₂`-codes `q ↦ a (rep q)(C₁) ⊕ b C₂` indexed by
 `DoubleCoset.Quotient (permAut C₂ : Set _) (permAut C₁ : Set _)`. -/
-def doubleCosetFamilyH32 {n : ℕ} (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n))
+@[expose] def doubleCosetFamilyH32 {n : ℕ} (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n))
     (C₂ : TauCeti.LinearCode (ZMod 3) (Fin n))
     (rep : DoubleCoset.Quotient (permAut C₂ : Set (Equiv.Perm (Fin n)))
       (permAut C₁ : Set (Equiv.Perm (Fin n))) → Equiv.Perm (Fin n))

@@ -160,6 +160,7 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- The Euler-Sombor matrix $ES(G)$ of a finite simple graph $G$, whose $(u, v)$ entry is
 $\sqrt{d_u^2 + d_v^2 + d_u d_v}$ when $u$ and $v$ are adjacent and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def esMatrix : Matrix V V ℝ :=
   G.weightedAdjMatrix eulerSomborWeight
 
@@ -346,6 +347,7 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- The Euler-Sombor eigenvalues $\nu_1(G) \ge \nu_2(G) \ge \dots \ge \nu_n(G)$ of $G$,
 indexed by `Fin (Fintype.card V)` in non-increasing order. -/
+@[nolint defsWithUnderscore]
 noncomputable def esEigenvalues : Fin (Fintype.card V) → ℝ :=
   G.weightedAdjEigenvalues eulerSomborWeight eulerSomborWeight_comm
 
@@ -403,6 +405,7 @@ theorem esEigenvalues_congr {W : Type*} [Fintype W] [DecidableEq W] {H : SimpleG
   e.weightedAdjEigenvalues_eq eulerSomborWeight eulerSomborWeight_comm
 
 /-- The finite set of distinct Euler-Sombor eigenvalues of $G$. -/
+@[nolint defsWithUnderscore]
 noncomputable def distinctEsEigenvalues : Finset ℝ :=
   Finset.univ.image (esEigenvalues G)
 
@@ -424,6 +427,7 @@ theorem distinctEsEigenvalues_congr {W : Type*} [Fintype W] [DecidableEq W] {H :
   exact (finCongr (Fintype.card_congr e.toEquiv)).exists_congr_left
 
 /-- The Euler-Sombor energy $E_{ES}(G) = \sum_{i=1}^n |\nu_i(G)|$ of $G$. -/
+@[nolint defsWithUnderscore]
 noncomputable def esEnergy : ℝ :=
   G.degreeWeightedEnergy eulerSomborWeight
 

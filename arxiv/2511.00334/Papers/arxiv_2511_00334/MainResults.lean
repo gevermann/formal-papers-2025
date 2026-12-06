@@ -48,8 +48,7 @@ integer `m` and every sufficiently large integer `t`, the independence polynomia
 
 ## Source correspondence
 
-Corresponds to `TreeMultipleBLCarXiv.tex`, Theorem
-(`\label{thm:main}`, lines 350–362), and the Introduction (lines 55–60).
+Corresponds to `TreeMultipleBLCarXiv.tex`, Theorem 1 (lines 350–362), and Section 1 (lines 55–60).
 
 ## Formalization Notes
 

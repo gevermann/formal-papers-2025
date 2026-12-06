@@ -56,7 +56,7 @@ Anchored to `problem-statement.tex` (`arXiv:2503.01563v3`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01563
 
@@ -68,7 +68,7 @@ section SteinEpigraph
 
 /-- Epigraph reformulation of a coupled pessimistic linear bilevel problem moving $d^\top y$ into
 an epigraph coupling constraint $\eta - d^\top y \ge 0$ for all $y \in S(x)$. -/
-@[simps -fullyApplied]
+@[expose, simps -fullyApplied]
 def steinEpigraph {ι_x ι_y μ_u μ_c μ_l R : Type*} [Ring R]
     (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l R) (d : ι_y → R) :
     CoupledPessimisticBilevel (ι_x ⊕ Unit) ι_y μ_u (μ_c ⊕ Unit) μ_l R where
@@ -196,7 +196,7 @@ theorem steinEpigraph_isFeasible_iff (P : CoupledPessimisticBilevel ι_x ι_y μ
 
 /-- Pessimistic objective $c^\top x + \sup_{y \in S(x)} d^\top y$ for a coupled pessimistic
 problem whose upper-level objective also depends on follower variables via `d`. -/
-noncomputable def coupledPessimisticWithFollowerObj
+@[expose] noncomputable def coupledPessimisticWithFollowerObj
     (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (d : ι_y → ℝ) (x : ι_x → ℝ) : ℝ :=
   P.c ⬝ᵥ x + sSup ((d ⬝ᵥ ·) '' P.lowerArgmin x)
 
@@ -287,7 +287,7 @@ end SteinEpigraph
 /-- Intended-domain `Fin 2 × Fin 2` rational witness for `CoupledOptimisticBilevel` on
 $X = [0, 1]^2$ with lower-level optimal set $S(x) = \{x_0\} \times [0, 1]$ and coupling constraint
 $x_0 + y_1 \ge 1 / 2$. -/
-def fin2WitnessCoupledOptimistic :
+@[expose] def fin2WitnessCoupledOptimistic :
     CoupledOptimisticBilevel (Fin 2) (Fin 2) (Fin 4) (Fin 1) (Fin 4) ℚ where
   G := Matrix.of fun i j ↦ match i.val, j.val with
     | 0, 0 => 1 | 1, 0 => -1 | 2, 1 => 1 | 3, 1 => -1 | _, _ => 0
@@ -322,7 +322,7 @@ lemma fin2WitnessCoupledOptimistic_def :
 /-- Intended-domain `Fin 2 × Fin 2` rational witness for `UncoupledOptimisticBilevel` on
 $X = [0, 1]^2$ whose lower-level optimal solution set $S(x) = \{x_0\} \times [0, 1]$ is a
 non-singleton segment. -/
-def fin2WitnessUncoupledOptimistic :
+@[expose] def fin2WitnessUncoupledOptimistic :
     UncoupledOptimisticBilevel (Fin 2) (Fin 2) (Fin 4) (Fin 4) ℚ where
   G := fin2WitnessCoupledOptimistic.G
   g := fin2WitnessCoupledOptimistic.g
@@ -346,7 +346,7 @@ lemma fin2WitnessUncoupledOptimistic_def :
 
 /-- Intended-domain `Fin 2 × Fin 2` rational witness for `UncoupledPessimisticBilevel` on
 $X = [0, 1]^2$ with lower-level optimal set $S(x) = \{x_0\} \times [0, 1]$. -/
-def fin2WitnessUncoupledPessimistic :
+@[expose] def fin2WitnessUncoupledPessimistic :
     UncoupledPessimisticBilevel (Fin 2) (Fin 2) (Fin 4) (Fin 4) ℚ where
   G := fin2WitnessCoupledOptimistic.G
   g := fin2WitnessCoupledOptimistic.g
@@ -371,7 +371,7 @@ lemma fin2WitnessUncoupledPessimistic_def :
 /-- Intended-domain `Fin 2 × Fin 2` rational witness for `CoupledPessimisticBilevel` on
 $X = [0, 1]^2$ with lower-level optimal set $S(x) = \{x_0\} \times [0, 1]$ and coupling constraint
 $x_0 + y_1 \ge 1 / 2$ for all $y \in S(x)$. -/
-def fin2WitnessCoupledPessimistic :
+@[expose] def fin2WitnessCoupledPessimistic :
     CoupledPessimisticBilevel (Fin 2) (Fin 2) (Fin 4) (Fin 1) (Fin 4) ℚ where
   G := fin2WitnessCoupledOptimistic.G
   g := fin2WitnessCoupledOptimistic.g

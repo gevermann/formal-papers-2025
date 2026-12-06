@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2502_05744.Convergence
+public import Papers.arxiv_2502_05744.ConvergenceCounterexamples
 public import Papers.arxiv_2502_05744.Effectiveness
 public import Papers.arxiv_2502_05744.FiniteWorld
 public import Papers.arxiv_2502_05744.InductiveProbability
@@ -25,12 +26,12 @@ Umbrella module for the Lean 4 formalization of Ahmet Faruk Saz, Siheng Xiong, a
 
 ## Module Structure and Section Correspondence
 
-- `Papers.«arxiv-2502.05744».FiniteWorld` (Section II.A, Finite World):
+- `Papers.arxiv_2502_05744.FiniteWorld` (Section II.A, Finite World):
   First-order world languages $\mathcal{L}(\mathbf{P}, \mathbf{E})$, Carnap state descriptions
   $\mathbf{s}_i$ in a finite world $\mathbf{W}_F$ ($n = 2^{|\mathbf{P}| \times |\mathbf{E}|^2}$),
   finite-world disjunctive normal form representation over state descriptions (Theorem 1, eq. (2)),
   and the reversed-entailment counterexample.
-- `Papers.«arxiv-2502.05744».InfiniteWorld` (Section II.A, Infinite World):
+- `Papers.arxiv_2502_05744.InfiniteWorld` (Section II.A, Infinite World):
   Unconditional Theorem 2 (Hintikka's distributive normal form in arbitrary / infinite worlds over
   any finite relational first-order language via canonical `FirstOrder.Language.HintikkaCode`),
   Definitions 2–4 (Q-sentences $Q_i(a, b)$, attributive constituents $C_t(x)$, and constituents
@@ -38,7 +39,7 @@ Umbrella module for the Lean 4 formalization of Ahmet Faruk Saz, Siheng Xiong, a
   universal closure, and fixed-depth-2 insufficiency, and the worked example
   $\forall x (\mathrm{Person}(x) \to \exists y (\mathrm{Book}(y) \land \mathrm{Owns}(x, y)))$
   (eqs. (7)–(9)) on a genuine unary/binary signature with countably infinite model realization.
-- `Papers.«arxiv-2502.05744».InductiveProbability` (Sections II.B–C and III.A–C):
+- `Papers.arxiv_2502_05744.InductiveProbability` (Sections II.B–C and III.A–C):
   Carnap–Hintikka inductive logical probability (Definition 5, eq. (10))
   $c(S_i, e) = \frac{l_{S_i} + \lambda(w_{S_i})/w_{S_i}}{l + \lambda(w_{S_i})}$, simplex
   normalization and `PMF` construction, cont-information (Definition 6, eq. (11)), distributed
@@ -46,35 +47,45 @@ Umbrella module for the Lean 4 formalization of Ahmet Faruk Saz, Siheng Xiong, a
   transmission-history exclusion, FOL semantic entailment Bayesian updating with multi-round
   sequential-to-batch equivalence, and terminal hypothesis deduction via state-space entailment
   expansion.
-- `Papers.«arxiv-2502.05744».Convergence` (Section III.D):
+- `Papers.arxiv_2502_05744.GammaRatioAux` (Section III.D, Analytic Helper):
+  Digamma difference bound and monotonicity `antitoneOn_gamma_add_div_rpow_mul_gamma` for real
+  $\alpha \ge 1$.
+- `Papers.arxiv_2502_05744.Convergence` and `Papers.arxiv_2502_05744.ConvergenceCounterexamples`
+  (Section III.D):
   Hintikka's Gamma prior (eq. (16)) and power prior on constituents, Dirichlet-multinomial Gamma
   likelihood (eq. (17)) with Pochhammer closed form and exact $\lambda \to +\infty$ limit to
   uniform sampling likelihood $w^{-l}$, single-step Carnap confirmation recurrence, constituent
   posterior (eq. (18)), Hintikka's PAC error bound (Theorem 3, eq. (19)) proved on both the power
-  prior and the eq. (16) Gamma prior (for $\alpha \in \mathbb{N}$), PAC sample-complexity
-  existence, and asymptotic concentration $P(C^c \mid e_l^c) \to 1$ under both uniform sampling and
-  finite-$\lambda$ linear Gamma likelihood.
-- `Papers.«arxiv-2502.05744».Effectiveness` (Sections III.E–F and IV):
+  prior and the eq. (16) Gamma prior (for all $\alpha \in \mathbb{N}$ and all real
+  $\alpha \in \{0\} \cup [1, \infty)$), PAC sample-complexity existence, asymptotic concentration
+  $P(C^c \mid e_l^c) \to 1$ under both uniform sampling and finite-$\lambda$ linear Gamma
+  likelihood, and sharpness counterexamples (slack $\epsilon$, fractional $\alpha = 1/2$, and
+  finite $\lambda$).
+- `Papers.arxiv_2502_05744.Effectiveness` (Sections III.E–F and IV):
   Theorem 4 (eqs. (20)–(22)) with direct inhabitation of `IsMoreDiscriminativeLikelihood` on
   eq. (17) `constituentGammaLikelihood`, counterexample on normalized eq. (16)
   `constituentGammaPrior 1 3` with strictly contingent messages, semantic uncertainty and Bayes
-  risk dominance (bridged to `PMF`), finite-$\lambda$ Gamma Bayes risk convergence to $0$, and
-  Table I communication-cost savings verification.
+  risk dominance (for uniform non-minimal loss under `IsMoreDiscriminativeLikelihood`, arbitrary
+  non-negative loss under pointwise non-target dominance, and arbitrary monotone non-decreasing
+  width losses including $|w - c|$ under MLRP on eq. (17) linear Gamma likelihood and uniform
+  sampling, plus the non-uniform metric counterexample under bare `IsMoreDiscriminativeLikelihood`),
+  finite-$\lambda$ Gamma Bayes risk convergence to $0$, and Table I communication-cost savings
+  verification.
 
 ## Main declarations
 
-- `Papers.«arxiv-2502.05744».constituentGammaLikelihood_update_eq_mul_carnapConfirmation`:
+- `Papers.arxiv_2502_05744.constituentGammaLikelihood_update_eq_mul_carnapConfirmation`:
   End-to-end bridge connecting the single-observation ratio of the Section III.D Gamma likelihood
   `constituentGammaLikelihood` directly to Section II.B `carnapConfirmation`.
-- `Papers.«arxiv-2502.05744».minimalConstituentContInfo_cont_le_rand`:
+- `Papers.arxiv_2502_05744.minimalConstituentContInfo_cont_le_rand`:
   Under `IsMoreDiscriminativeLikelihood`, DISCD message selection achieves lower or equal
   cont-information $\mathrm{cont}(C^c; e_{j, \mathrm{cont}}) \le
   \mathrm{cont}(C^c; e_{j, \mathrm{rand}})$ on the true minimal constituent $C^c$.
-- `Papers.«arxiv-2502.05744».gammaPrior_gammaLikelihood_discd_dominance`:
+- `Papers.arxiv_2502_05744.gammaPrior_gammaLikelihood_discd_dominance`:
   End-to-end integration of eq. (16) `constituentGammaPrior`, eq. (17) `constituentGammaLikelihood`,
   Theorem 4 (`minimalConstituentPosterior_cont_ge_rand`, `posteriorErrorOdds_cont_le_rand`), and
   Section III.F Bayes risk (`constituentBayesRisk_cont_le_rand`) on the concrete Gamma model.
-- `Papers.«arxiv-2502.05744».finiteWorld_carnapPMF_hypothesisConfirmation_le_one`:
+- `Papers.arxiv_2502_05744.finiteWorld_carnapPMF_hypothesisConfirmation_le_one`:
   End-to-end integration of finite-world `StateDescription.ModelsSentence` with `carnapPMF` and
   `hypothesisConfirmation`, together with existence of an optimal deduced hypothesis in any
   nonempty finite hypothesis set $\mathcal{H}_j$.
@@ -83,18 +94,17 @@ Umbrella module for the Lean 4 formalization of Ahmet Faruk Saz, Siheng Xiong, a
 
 - Formalized version: `arXiv:2502.05744v1` (`main.tex`).
 - Section II.A (Definitions 1–4, Theorems 1–2, eqs. (1)–(9)):
-  `Papers.«arxiv-2502.05744».FiniteWorld` and `Papers.«arxiv-2502.05744».InfiniteWorld`.
-- Sections II.B–C and III.A–C (Definitions 5–6, eqs. (10)–(14) / `\label{c_func}`, `\label{cont1}`,
-  `\label{cont2}`): `Papers.«arxiv-2502.05744».InductiveProbability`.
-- Section III.D (Equations (15)–(19), Theorem 3 / `\label{ProbLoc}`, `\label{eq:prior}`,
-  `\label{eq:likelihood}`, `\label{eq:posterior}`, `\label{PAC_bound}`, `\label{err_bound}`):
-  `Papers.«arxiv-2502.05744».Convergence`.
-- Sections III.E–F and IV (Theorem 4, eqs. (20)–(22) / `\label{thm:cont-informative-revised}`,
-  `\label{eq:posterior-revised}`, `\label{eq:pac_bound_revised}`, Table I `\label{mytable}`):
-  `Papers.«arxiv-2502.05744».Effectiveness`.
+  `Papers.arxiv_2502_05744.FiniteWorld` and `Papers.arxiv_2502_05744.InfiniteWorld`.
+- Sections II.B–C and III.A–C (Definitions 5–6, eqs. (10)–(14)):
+  `Papers.arxiv_2502_05744.InductiveProbability`.
+- Section III.D (Equations (15)–(19), Theorem 3):
+  `Papers.arxiv_2502_05744.GammaRatioAux`, `Papers.arxiv_2502_05744.Convergence`, and
+  `Papers.arxiv_2502_05744.ConvergenceCounterexamples`.
+- Sections III.E–F and IV (Theorem 4, eqs. (20)–(22), Table I):
+  `Papers.arxiv_2502_05744.Effectiveness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_05744
 

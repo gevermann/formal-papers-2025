@@ -57,10 +57,10 @@ bound for the first Dirichlet eigenvalue in Zaihui Gan, Renjin Jiang, and Fanghu
 ## Source correspondence
 
 Corresponds to `BLYK_2025_.tex`:
-* Eq. (1.12), Eqs. (2.2)–(2.3):
+* Eq. (1.12), Eqs. (2.4), (2.8):
   `momentOfInertia_le_half_diam_sq`, `momentOfInertia_ge_ball`, `inertiaRatioJ1_le_ball`,
   `inertiaRatioJ1_ge_inv_sqrt_two_diam`.
-* Eqs. (2.1), Section 2: `unitaryFourier_eq_fourier`, `memLp_unitaryFourier_two`,
+* Section 2 Plancherel identities: `unitaryFourier_eq_fourier`, `memLp_unitaryFourier_two`,
   `unitaryFourier_plancherel`, `integrable_norm_sq_mul_norm_unitaryFourier_sq_of_w1p0`,
   `integral_norm_sq_mul_norm_unitaryFourier_sq_of_w1p0`.
 
@@ -303,7 +303,7 @@ theorem setIntegral_ball_norm_sq {n : ℕ} (hn : 1 ≤ n) {R : ℝ} (hR : 0 ≤ 
     field_simp
 
 /-- Symmetrization lower bound `I(\Omega) \ge \frac{n}{n+2} R_\Omega^2 |\Omega|` on the moment of
-inertia (`BLYK_2025_.tex` Eqs. (1.12) and (2.3)). -/
+inertia (`BLYK_2025_.tex` lines 283 & 448–450, Eq. (2.4)). -/
 theorem momentOfInertia_ge_ball {n : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (hΩ_bd : Bornology.IsBounded (Ω : Set (EuclideanSpace ℝ (Fin n)))) :
@@ -611,7 +611,8 @@ theorem unitaryFourier_plancherel {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → 
     ← Real.rpow_add (by positivity), neg_add_cancel, Real.rpow_zero, one_mul]
 
 /-- Zero-extension of `u \in W^{1,2}_0(\Omega)` to `\mathbb{R}^n` as a complex-valued function. -/
-@[expose] def w1p0ExtendByZero {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
+@[expose, nolint defsWithUnderscore]
+def w1p0ExtendByZero {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (u : TauCeti.W1p0 volume Ω 2) : EuclideanSpace ℝ (Fin n) → ℂ :=
   fun x ↦ ((TauCeti.W1p.value (TauCeti.W1p0.extendByZeroL (Omega := Ω) (Omega' := ⊤)
     le_top u).1 x : ℝ) : ℂ)

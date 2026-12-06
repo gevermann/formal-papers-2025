@@ -42,49 +42,49 @@ vertices `.vert v` and edges `.edge e` into a single topological space generated
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.13968».IsIsolated`, `Papers.«arxiv-2507.13968».p3ExampleGraph`,
-  `Papers.«arxiv-2507.13968».IsWeakHom`, `Papers.«arxiv-2507.13968».exists_isWeakHom_not_hom`:
+* `Papers.arxiv_2507_13968.IsIsolated`, `Papers.arxiv_2507_13968.p3ExampleGraph`,
+  `Papers.arxiv_2507_13968.IsWeakHom`, `Papers.arxiv_2507_13968.exists_isWeakHom_not_hom`:
   isolated vertices, concrete three-vertex path degree example, weak graph homomorphisms
   (egamorphisms), and separation between strong and weak homomorphisms on simple graphs.
-* `Papers.«arxiv-2507.13968».BareRep`, `Papers.«arxiv-2507.13968».bareRepEquivSum`,
-  `Papers.«arxiv-2507.13968».vertSet`, `Papers.«arxiv-2507.13968».edgeRepSet`:
+* `Papers.arxiv_2507_13968.BareRep`, `Papers.arxiv_2507_13968.bareRepEquivSum`,
+  `Papers.arxiv_2507_13968.vertSet`, `Papers.arxiv_2507_13968.edgeRepSet`:
   the bare representation $B(G) = V(G) \sqcup E(G)$ of a simple graph, its equivalence with
   `V ⊕ G.edgeSet`, and its vertex and edge subsets.
-* `Papers.«arxiv-2507.13968».openStar`,
-  `Papers.«arxiv-2507.13968».instTopologicalSpaceBareRep`,
-  `Papers.«arxiv-2507.13968».continuous_bareRep_iff_forall_openStar`,
-  `Papers.«arxiv-2507.13968».starBasis`,
-  `Papers.«arxiv-2507.13968».isTopologicalBasis_starBasis`,
-  `Papers.«arxiv-2507.13968».isOpen_inter_edgeRepSet`,
-  `Papers.«arxiv-2507.13968».isOpen_bareRep_iff`:
+* `Papers.arxiv_2507_13968.openStar`,
+  `Papers.arxiv_2507_13968.instTopologicalSpaceBareRep`,
+  `Papers.arxiv_2507_13968.continuous_bareRep_iff_forall_openStar`,
+  `Papers.arxiv_2507_13968.starBasis`,
+  `Papers.arxiv_2507_13968.isTopologicalBasis_starBasis`,
+  `Papers.arxiv_2507_13968.isOpen_inter_edgeRepSet`,
+  `Papers.arxiv_2507_13968.isOpen_bareRep_iff`:
   open stars, the star topology on $B(G)$, sub-basis continuity characterization, topological
   basis $\{S_G(v)\} \cup \{\{e\}\}$, openness of edge subsets, and vertex-star characterization
   of open sets.
-* `Papers.«arxiv-2507.13968».subgraphBareInclusion`,
-  `Papers.«arxiv-2507.13968».subgraphBareSet`,
-  `Papers.«arxiv-2507.13968».isOpen_iff_exists_subgraph_compl`,
-  `Papers.«arxiv-2507.13968».isClosed_iff_exists_subgraph`,
-  `Papers.«arxiv-2507.13968».isClosedEmbedding_subgraphBareInclusion`,
-  `Papers.«arxiv-2507.13968».compl_openStar_eq_subgraphBareSet_deleteVerts`,
-  `Papers.«arxiv-2507.13968».compl_openStar_petersenGraph_outer_four`:
+* `Papers.arxiv_2507_13968.subgraphBareInclusion`,
+  `Papers.arxiv_2507_13968.subgraphBareSet`,
+  `Papers.arxiv_2507_13968.isOpen_iff_exists_subgraph_compl`,
+  `Papers.arxiv_2507_13968.isClosed_iff_exists_subgraph`,
+  `Papers.arxiv_2507_13968.isClosedEmbedding_subgraphBareInclusion`,
+  `Papers.arxiv_2507_13968.compl_openStar_eq_subgraphBareSet_deleteVerts`,
+  `Papers.arxiv_2507_13968.compl_openStar_petersenGraph_outer_four`:
   canonical closed embedding of `BareRep H.coe` into `BareRep G`, characterizations of open and
   closed subsets via subgraphs of `G`, and complement of an open star as a vertex-deleted subgraph
   (instantiated on `SimpleGraph.petersenGraph`).
-* `Papers.«arxiv-2507.13968».isClosed_singleton_vert`,
-  `Papers.«arxiv-2507.13968».isOpen_singleton_vert_iff_isIsolated`,
-  `Papers.«arxiv-2507.13968».instAlexandrovDiscreteBareRep`,
-  `Papers.«arxiv-2507.13968».nhdsKer_singleton_vert`,
-  `Papers.«arxiv-2507.13968».nhdsKer_singleton_edge`,
-  `Papers.«arxiv-2507.13968».instT0SpaceBareRep`,
-  `Papers.«arxiv-2507.13968».t2Space_bareRep_iff_eq_bot`,
-  `Papers.«arxiv-2507.13968».not_t2Space_bareRep_completeGraph_fin2`:
+* `Papers.arxiv_2507_13968.isClosed_singleton_vert`,
+  `Papers.arxiv_2507_13968.isOpen_singleton_vert_iff_isIsolated`,
+  `Papers.arxiv_2507_13968.instAlexandrovDiscreteBareRep`,
+  `Papers.arxiv_2507_13968.nhdsKer_singleton_vert`,
+  `Papers.arxiv_2507_13968.nhdsKer_singleton_edge`,
+  `Papers.arxiv_2507_13968.instT0SpaceBareRep`,
+  `Papers.arxiv_2507_13968.t2Space_bareRep_iff_eq_bot`,
+  `Papers.arxiv_2507_13968.not_t2Space_bareRep_completeGraph_fin2`:
   singleton vertex openness/closedness, Alexandrov-discrete structure and minimal neighborhoods,
   $T_0$ separation, characterization of Hausdorffness by $G = \bot$, and non-Hausdorffness of
   $B(K_2)$.
-* `Papers.«arxiv-2507.13968».preconnected_iff_preconnectedSpace_bareRep`,
-  `Papers.«arxiv-2507.13968».connected_iff_connectedSpace_bareRep`,
-  `Papers.«arxiv-2507.13968».connected_subgraph_iff_isConnected_subgraphBareSet`,
-  `Papers.«arxiv-2507.13968».connected_induce_iff_isConnected_subgraphBareSet`:
+* `Papers.arxiv_2507_13968.preconnected_iff_preconnectedSpace_bareRep`,
+  `Papers.arxiv_2507_13968.connected_iff_connectedSpace_bareRep`,
+  `Papers.arxiv_2507_13968.connected_subgraph_iff_isConnected_subgraphBareSet`,
+  `Papers.arxiv_2507_13968.connected_induce_iff_isConnected_subgraphBareSet`:
   equivalence between graph connectedness and topological connectedness of $B(G)$ and its
   subgraph specializations.
 
@@ -92,26 +92,27 @@ vertices `.vert v` and edges `.edge e` into a single topological space generated
 
 Corresponds to Sections 2 and 3 (`Main.tex`, lines 77–410):
 
-* Section 2 (`\label{Prelim:sec}`):
-  * Definition 2.3 (isolated vertex) — `IsIsolated`, `isIsolated_iff`,
+* Section 2 (Preliminaries, lines 77–203):
+  * Definition 2.3 (isolated vertex, lines 98–101) — `IsIsolated`, `isIsolated_iff`,
     `isIsolated_iff_incidenceSet_eq_empty`, `isIsolated_iff_degree_eq_zero`.
-  * Example 2.4 (degrees on $P_3$) — `p3ExampleGraph`, `degree_p3ExampleGraph_zero`,
+  * Example 2.4 (degrees on $P_3$, lines 103–107) — `p3ExampleGraph`, `degree_p3ExampleGraph_zero`,
     `degree_p3ExampleGraph_one`, `degree_p3ExampleGraph_two`.
-  * Definition 2.9 & Remark 2.10 (weak graph homomorphisms vs strong homomorphisms) —
+  * Definition 2.9 & Remark 2.10 (weak vs. strong graph homomorphisms, lines 128–134) —
     `IsWeakHom`, `isWeakHom_of_hom`, `exists_isWeakHom_not_hom`.
-  * Remark 2.17 (`\label{ContinuityviaSub-basis}`) — `continuous_bareRep_iff_forall_openStar`.
-* Section 3 (`\label{StarTopo:sec}`):
+  * Remark 2.17 (continuity via sub-basis, lines 182–186) —
+    `continuous_bareRep_iff_forall_openStar`.
+* Section 3 (Star Topology on Bare Representations, lines 205–410):
   * Bare representation $B(G)$, Definition 3.1 (`openStar`), Remark 3.2, Definition 3.3
     (star topology) — `BareRep`, `openStar`, `instTopologicalSpaceBareRep`.
-  * Theorem 3.4 (`\label{BasicProperty}`) — `starBasis`, `isTopologicalBasis_starBasis`,
+  * Theorem 3.4 (basic property, lines 227–240) — `starBasis`, `isTopologicalBasis_starBasis`,
     `isOpen_inter_edgeRepSet`, `isOpen_subset_edgeRepSet`, `isOpen_bareRep_iff`.
-  * Remark 3.5, Figure 1, Theorem 3.6 (`\label{Characterization of Open Sets}`), Corollary 3.7 —
+  * Remark 3.5, Figure 1, Theorem 3.6 (open sets, lines 289–293), Corollary 3.7 —
     `subgraphBareInclusion`, `subgraphBareSet`, `isOpen_iff_exists_subgraph_compl`,
     `isOpen_iff_exists_subgraph_eq_compl`, `isClosed_iff_exists_subgraph`,
     `isClosed_subgraphBareSet`, `isClosedEmbedding_subgraphBareInclusion`,
     `compl_openStar_eq_subgraphBareSet_deleteVerts`,
     `compl_openStar_petersenGraph_outer_four`.
-  * Corollary 3.8 (`\label{IsolatedVertexProperties}`) — `isClosed_singleton_vert`,
+  * Corollary 3.8 (isolated vertex properties, lines 322–331) — `isClosed_singleton_vert`,
     `isOpen_singleton_vert_iff_isIsolated`, `isOpen_singleton_vert_iff_degree_eq_zero`.
   * Remark 3.9 & separation properties (lines 341–359) — `instAlexandrovDiscreteBareRep`,
     `nhdsKer_singleton_vert`, `nhdsKer_singleton_edge`, `instT0SpaceBareRep`,
@@ -122,7 +123,7 @@ Corresponds to Sections 2 and 3 (`Main.tex`, lines 77–410):
     `connected_induce_iff_isConnected_subgraphBareSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_13968
 
@@ -133,12 +134,13 @@ section Preliminaries
 variable {U V W : Type*}
 
 /-- A vertex `v` of a simple graph `G` is **isolated** if its open neighborhood in `G` is empty. -/
+@[nolint defsWithUnderscore]
 def IsIsolated (G : SimpleGraph V) (v : V) : Prop :=
   G.neighborSet v = ∅
 
 /-- Definitional unfolding of `IsIsolated`. -/
 lemma isIsolated_def (G : SimpleGraph V) (v : V) :
-    IsIsolated G v = (G.neighborSet v = ∅) := rfl
+    IsIsolated G v = (G.neighborSet v = ∅) := by rfl
 
 /-- A vertex `v` is isolated in `G` if and only if no vertex is adjacent to `v`. -/
 @[simp, grind =]
@@ -167,12 +169,14 @@ lemma isIsolated_iff_degree_eq_zero {G : SimpleGraph V} {v : V} [Fintype (G.neig
 
 /-- Concrete three-vertex simple graph on `Fin 3` with edges `{0, 1}` and `{0, 2}`, having center
 `0` of degree `2` and leaves `1` and `2` of degree `1`. -/
+@[expose, nolint defsWithUnderscore]
 def p3ExampleGraph : SimpleGraph (Fin 3) where
   Adj u v := (u = 0 ∧ (v = 1 ∨ v = 2)) ∨ (v = 0 ∧ (u = 1 ∨ u = 2))
   symm.symm _ _ h := h.symm
   loopless.irrefl u := by fin_cases u <;> decide
 
 /-- Decidable adjacency instance for `p3ExampleGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelP3ExampleGraphAdj : DecidableRel p3ExampleGraph.Adj := by
   intro u v
   dsimp [p3ExampleGraph]
@@ -200,12 +204,13 @@ theorem degree_p3ExampleGraph_two : p3ExampleGraph.degree 2 = 1 := by decide
 
 /-- A **weak graph homomorphism** (or **egamorphism**) from `G` to `H` is a vertex map `f : V → W`
 sending adjacent vertices either to the same vertex or to adjacent vertices in `H`. -/
+@[nolint defsWithUnderscore]
 def IsWeakHom (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) : Prop :=
   ∀ ⦃u v : V⦄, G.Adj u v → f u = f v ∨ H.Adj (f u) (f v)
 
 /-- Definitional unfolding of `IsWeakHom`. -/
 lemma isWeakHom_def (G : SimpleGraph V) (H : SimpleGraph W) (f : V → W) :
-    IsWeakHom G H f = (∀ ⦃u v : V⦄, G.Adj u v → f u = f v ∨ H.Adj (f u) (f v)) := rfl
+    IsWeakHom G H f = (∀ ⦃u v : V⦄, G.Adj u v → f u = f v ∨ H.Adj (f u) (f v)) := by rfl
 
 /-- Characterization of weak graph homomorphisms. -/
 @[simp, grind =]
@@ -258,6 +263,7 @@ section BareRepCarrier
 variable {V : Type*}
 
 /-- Canonical equivalence between `BareRep G` and the disjoint sum `V ⊕ G.edgeSet`. -/
+@[nolint defsWithUnderscore]
 def bareRepEquivSum (G : SimpleGraph V) : BareRep G ≃ V ⊕ G.edgeSet where
   toFun
     | .vert v => Sum.inl v
@@ -271,29 +277,31 @@ def bareRepEquivSum (G : SimpleGraph V) : BareRep G ≃ V ⊕ G.edgeSet where
 /-- Evaluation of `bareRepEquivSum` on a vertex point. -/
 @[simp, grind =]
 lemma bareRepEquivSum_vert (G : SimpleGraph V) (v : V) :
-    bareRepEquivSum G (.vert v) = Sum.inl v := rfl
+    bareRepEquivSum G (.vert v) = Sum.inl v := by rfl
 
 /-- Evaluation of `bareRepEquivSum` on an edge point. -/
 @[simp, grind =]
 lemma bareRepEquivSum_edge (G : SimpleGraph V) (e : G.edgeSet) :
-    bareRepEquivSum G (.edge e) = Sum.inr e := rfl
+    bareRepEquivSum G (.edge e) = Sum.inr e := by rfl
 
 /-- Evaluation of `(bareRepEquivSum G).symm` on `Sum.inl v`. -/
 @[simp, grind =]
 lemma bareRepEquivSum_symm_inl (G : SimpleGraph V) (v : V) :
-    (bareRepEquivSum G).symm (Sum.inl v) = .vert v := rfl
+    (bareRepEquivSum G).symm (Sum.inl v) = .vert v := by rfl
 
 /-- Evaluation of `(bareRepEquivSum G).symm` on `Sum.inr e`. -/
 @[simp, grind =]
 lemma bareRepEquivSum_symm_inr (G : SimpleGraph V) (e : G.edgeSet) :
-    (bareRepEquivSum G).symm (Sum.inr e) = .edge e := rfl
+    (bareRepEquivSum G).symm (Sum.inr e) = .edge e := by rfl
 
 /-- Decidable equality on `BareRep G` induced by decidable equality on `V`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableEqBareRep [DecidableEq V] (G : SimpleGraph V) :
     DecidableEq (BareRep G) :=
   (bareRepEquivSum G).decidableEq
 
 /-- `Fintype` instance on `BareRep G` for finite graphs with decidable adjacency. -/
+@[nolint defsWithUnderscore]
 instance instFintypeBareRep [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : Fintype (BareRep G) :=
   Fintype.ofEquiv (V ⊕ G.edgeSet) (bareRepEquivSum G).symm
@@ -334,18 +342,20 @@ lemma natCard_bareRep [Finite V] (G : SimpleGraph V) :
   rw [Nat.card_congr (bareRepEquivSum G), Nat.card_sum]
 
 /-- The subset of `BareRep G` consisting of all vertex points. -/
+@[nolint defsWithUnderscore]
 def vertSet (G : SimpleGraph V) : Set (BareRep G) :=
   Set.range BareRep.vert
 
 /-- Definitional unfolding of `vertSet`. -/
-lemma vertSet_def (G : SimpleGraph V) : vertSet G = Set.range BareRep.vert := rfl
+lemma vertSet_def (G : SimpleGraph V) : vertSet G = Set.range BareRep.vert := by rfl
 
 /-- The subset of `BareRep G` consisting of all edge points. -/
+@[nolint defsWithUnderscore]
 def edgeRepSet (G : SimpleGraph V) : Set (BareRep G) :=
   Set.range BareRep.edge
 
 /-- Definitional unfolding of `edgeRepSet`. -/
-lemma edgeRepSet_def (G : SimpleGraph V) : edgeRepSet G = Set.range BareRep.edge := rfl
+lemma edgeRepSet_def (G : SimpleGraph V) : edgeRepSet G = Set.range BareRep.edge := by rfl
 
 /-- Every vertex point `.vert v` belongs to `vertSet G`. -/
 @[simp]
@@ -412,12 +422,13 @@ variable {X V : Type*}
 
 /-- The **open star** $S_G(v)$ centered at a vertex `v : V` in `BareRep G`, consisting of `.vert v`
 together with all edges `.edge e` incident to `v`. -/
+@[nolint defsWithUnderscore]
 def openStar (G : SimpleGraph V) (v : V) : Set (BareRep G) :=
   insert (.vert v) (BareRep.edge '' {e : G.edgeSet | v ∈ e.1})
 
 /-- Definitional unfolding of `openStar`. -/
 lemma openStar_def (G : SimpleGraph V) (v : V) :
-    openStar G v = insert (.vert v) (BareRep.edge '' {e : G.edgeSet | v ∈ e.1}) := rfl
+    openStar G v = insert (.vert v) (BareRep.edge '' {e : G.edgeSet | v ∈ e.1}) := by rfl
 
 /-- A vertex point `.vert u` belongs to `openStar G v` if and only if `u = v`. -/
 @[simp, grind =]
@@ -499,12 +510,14 @@ lemma openStar_inter_openStar_of_not_adj {G : SimpleGraph V} {u v : V}
 
 /-- The **star topology** on `BareRep G`, generated by the family of open stars
 `{openStar G v | v : V}`. -/
+@[nolint defsWithUnderscore]
 instance instTopologicalSpaceBareRep (G : SimpleGraph V) : TopologicalSpace (BareRep G) :=
   TopologicalSpace.generateFrom (Set.range (openStar G))
 
 /-- Definitional characterization of the star topology on `BareRep G` via `generateFrom`. -/
 lemma topologicalSpace_bareRep_eq_generateFrom (G : SimpleGraph V) :
-    instTopologicalSpaceBareRep G = TopologicalSpace.generateFrom (Set.range (openStar G)) := rfl
+    instTopologicalSpaceBareRep G = TopologicalSpace.generateFrom (Set.range (openStar G)) := by
+  rfl
 
 /-- Every open star `openStar G v` is open in the star topology on `BareRep G`. -/
 lemma isOpen_openStar (G : SimpleGraph V) (v : V) : IsOpen (openStar G v) :=
@@ -529,13 +542,15 @@ theorem continuous_bareRep_iff_forall_openStar [TopologicalSpace X] {G : SimpleG
 
 /-- The canonical basis for the star topology on `BareRep G`, consisting of all open stars
 `openStar G v` together with all edge singletons `{.edge e}`. -/
+@[nolint defsWithUnderscore]
 def starBasis (G : SimpleGraph V) : Set (Set (BareRep G)) :=
   Set.range (openStar G) ∪ Set.range (fun e : G.edgeSet ↦ ({.edge e} : Set (BareRep G)))
 
 /-- Definitional unfolding of `starBasis`. -/
 lemma starBasis_def (G : SimpleGraph V) :
     starBasis G =
-      Set.range (openStar G) ∪ Set.range (fun e : G.edgeSet ↦ ({.edge e} : Set (BareRep G))) := rfl
+      Set.range (openStar G) ∪ Set.range (fun e : G.edgeSet ↦ ({.edge e} : Set (BareRep G))) := by
+  rfl
 
 /-- Every subset of `edgeRepSet G` is open in the star topology on `BareRep G`. -/
 theorem isOpen_subset_edgeRepSet {G : SimpleGraph V} {A : Set (BareRep G)}
@@ -627,6 +642,7 @@ lemma subgraph_map_val_mem_edgeSet {G : SimpleGraph V} (H : G.Subgraph) (e : H.c
 
 /-- Canonical injective inclusion of the bare representation `BareRep H.coe` of a subgraph
 `H : G.Subgraph` into `BareRep G`. -/
+@[nolint defsWithUnderscore]
 def subgraphBareInclusion {G : SimpleGraph V} (H : G.Subgraph) :
     BareRep H.coe ↪ BareRep G where
   toFun
@@ -641,21 +657,22 @@ def subgraphBareInclusion {G : SimpleGraph V} (H : G.Subgraph) :
 /-- Evaluation of `subgraphBareInclusion H` on a vertex of `H.coe`. -/
 @[simp, grind =]
 lemma subgraphBareInclusion_vert {G : SimpleGraph V} (H : G.Subgraph) (v : H.verts) :
-    subgraphBareInclusion H (.vert v) = .vert v.1 := rfl
+    subgraphBareInclusion H (.vert v) = .vert v.1 := by rfl
 
 /-- Evaluation of `subgraphBareInclusion H` on an edge of `H.coe`. -/
 @[simp, grind =]
 lemma subgraphBareInclusion_edge {G : SimpleGraph V} (H : G.Subgraph) (e : H.coe.edgeSet) :
     subgraphBareInclusion H (.edge e) =
-      .edge ⟨Sym2.map Subtype.val e.1, subgraph_map_val_mem_edgeSet H e⟩ := rfl
+      .edge ⟨Sym2.map Subtype.val e.1, subgraph_map_val_mem_edgeSet H e⟩ := by rfl
 
 /-- Image of `BareRep H.coe` inside `BareRep G` for a subgraph `H : G.Subgraph`. -/
+@[nolint defsWithUnderscore]
 def subgraphBareSet {G : SimpleGraph V} (H : G.Subgraph) : Set (BareRep G) :=
   Set.range (subgraphBareInclusion H)
 
 /-- Definitional unfolding of `subgraphBareSet`. -/
 lemma subgraphBareSet_def {G : SimpleGraph V} (H : G.Subgraph) :
-    subgraphBareSet H = Set.range (subgraphBareInclusion H) := rfl
+    subgraphBareSet H = Set.range (subgraphBareInclusion H) := by rfl
 
 /-- A vertex point `.vert v` belongs to `subgraphBareSet H` if and only if `v ∈ H.verts`. -/
 @[simp, grind =]

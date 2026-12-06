@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hajrudin Fejzić, "The
    Marcinkiewicz-Zygmund Property for Riemann Differences with Geometric Nodes",
-   arXiv:2507.11463, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
+   arXiv:2507.11463v2, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 
 Formalizes the remaining-root lemma, the main Marcinkiewicz-Zygmund theorem for symmetric
 geometric Riemann differences (`0 < q ≠ 1`), the negative-`q` counterexample and refutation, and
-the two Section 5.2 illustrative examples of `arXiv:2507.11463`.
+the two Section 5.1 illustrative examples of `arXiv:2507.11463v2`.
 
 ## Main declarations
 
@@ -48,17 +48,17 @@ the two Section 5.2 illustrative examples of `arXiv:2507.11463`.
 
 ## Source correspondence
 
-Corresponds to `Th8.tex:806-859` (`arXiv:2507.11463`):
-* Lemma 5.6 (`\label{l99}`, `Th8.tex:806-818`): `symmetric_poly_remaining_roots`,
+Corresponds to `Th11.tex:824-877` (`arXiv:2507.11463v2`):
+* Lemma 22 (`Th11.tex:824-826`): `symmetric_poly_remaining_roots`,
   `symmetric_poly_remaining_roots_swap`, `symmetric_poly_roots_mem_Icc`.
-* Theorem 5.7 (`\label{t99}`, `Th8.tex:819-833`): `theorem_5_7`, `theorem_5_7_counterexample`,
+* Theorem 23 (`Th11.tex:837-843`): `theorem_5_7`, `theorem_5_7_counterexample`,
   `theorem_5_7_literal_false`.
-* Example 5.6 (`Th8.tex:839-852`): `example_5_6`.
-* Example 5.7 (`Th8.tex:854-856`): `example_5_7`.
+* Example 24 (`Th11.tex:857-870`): `example_5_6`.
+* Example 25 (`Th11.tex:872-874`): `example_5_7`.
 
 ## Formalization Notes
 
-* In Theorem 5.7 (`\label{t99}`, `Th8.tex:819-825`), the statement omits the positivity condition
+* In Theorem 23 (`Th11.tex:837-843`), the statement omits the positivity condition
   `0 < q`, retaining only the Section 4 assumption `q ∈ ℝ \ {0, ±1}`. At `q = -2`, `n = 3`,
   `l = 0`, `t = 2`, the nodes `{-1, 1, -2, 4}` satisfy all remaining hypotheses, yet `7` is a
   root of `r⁻` in `criticalAnnulus (-2) 3` and the MZ property fails. Formalized with `0 < q`

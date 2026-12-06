@@ -70,21 +70,20 @@ This module formalizes Section 2 of K. E. Feldman, *Berms without Calibration*
 ## Source correspondence
 
 - `Konstantin_Feldman_Berms_without_Calibration_Very_Final.tex`, Section 2:
-  - ATM-at-expiry swaption, eqs. (213)-(217) (with repaired sign `(- \omega K)^+`).
-  - Theorem 3, eqs. (229)-(243).
-  - Theorem 4, eqs. (252)-(271) and the zero-residual-volatility limit at
-    line 274.
+  - ATM-at-expiry swaption, Eq. (12) (lines 213–217, with repaired sign `(- \omega K)^+`).
+  - Theorem 3, Eqs. (15)–(16) (lines 229–243).
+  - Theorem 4, Eq. (18) (lines 252–271) and the zero-residual-volatility remark at lines 273–274.
 
 ## Formalization Notes
 
-- **Case 1 sign erratum (eq. (216) and line 274)**: In eq. (214)-(215) the relative-strike payoff
-  is `(\omega(R(T_{ex}, T_s, T_e) - \E^{\mathcal{A}}[R(T_s, T_s, T_e) \mid \mathcal{F}_{T_{ex}}]`
+- **ATM-at-expiry sign discrepancy (Eq. (12), line 216; line 274)**: In lines 214–215, the
+  relative-strike payoff is
+  `(\omega(R(T_{ex}, T_s, T_e) - \E^{\mathcal{A}}[R(T_s, T_s, T_e) \mid \mathcal{F}_{T_{ex}}]`
   `- K))^+`. Substituting `R(T_{ex}, T_s, T_e) = \E^{\mathcal{A}}[R(T_s, T_s, T_e) \mid`
   `\mathcal{F}_{T_{ex}}]` gives `(\omega(-K))^+ = max (- \omega K) 0`, rather than `(\omega K)^+`
-  written in eq. (216) and the `σ_x = σ_z` remark at line 274. Theorem 4 (`\label{MRS}`,
-  eq. (254)) itself uses `\Omega(0, K, \cdot, \omega)`, whose `σ → 0^+` limit matches the
-  repaired value `max (- \omega K) 0`. Both the counterexample and repaired identity are proved
-  below.
+  printed at line 216 and in the `σ_x = σ_z` remark at line 274. Theorem 4 (Eq. (18), line 254)
+  itself uses `\Omega(0, K, \cdot, \omega)`, whose `σ → 0^+` limit matches the repaired value
+  `max (- \omega K) 0`. Both the counterexample and repaired identity are proved below.
 -/
 
 namespace Papers.arxiv_2510_15984

@@ -37,8 +37,8 @@ for Section 3.2 of `arXiv:2503.01563v3`.
 
 Anchored to `opt-w-cc-to-opt-wo-cc.tex` (`arXiv:2503.01563v3`,
 2026-05-07):
-- `\label{thm:owcc-to-o-wo-cc}`: `penalizedCoupledOptimistic`, `couplingViolation`,
-  `mem_penalizedCoupledOptimistic_lowerArgmin_iff`,
+- Theorem 3.4 (`opt-w-cc-to-opt-wo-cc.tex:12-38`): `penalizedCoupledOptimistic`,
+  `couplingViolation`, `mem_penalizedCoupledOptimistic_lowerArgmin_iff`,
   `penalizedCoupledOptimistic_isFeasible_of_isCompact`, `penalizedCoupledOptimistic_bitSize_le`.
 
 ## Formalization notes
@@ -46,7 +46,7 @@ Anchored to `opt-w-cc-to-opt-wo-cc.tex` (`arXiv:2503.01563v3`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01563
 
@@ -59,7 +59,7 @@ section PenalizedDef
 /-- Exact-penalty reformulation of a `CoupledOptimisticBilevel` problem `P` into an
 `UncoupledOptimisticBilevel` problem with slack variable `ε ≥ 0` in the lower level and penalty
 `κ * ε` in the upper-level follower objective. -/
-def penalizedCoupledOptimistic {ι_x ι_y μ_u μ_c μ_l R : Type*} [Ring R]
+@[expose] def penalizedCoupledOptimistic {ι_x ι_y μ_u μ_c μ_l R : Type*} [Ring R]
     (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l R) (κ : R) :
     UncoupledOptimisticBilevel ι_x (ι_y ⊕ Unit) μ_u ((μ_c ⊕ μ_l) ⊕ Unit) R where
   G := P.G
@@ -134,7 +134,7 @@ variable {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype ι_x] [Fintype ι_y]
 
 /-- Nonnegative infinity-norm coupling-constraint violation at `(x, y)`:
 $\max(0, \max_{i} (a_i - (Ax)_i - (By)_i))$. -/
-def couplingViolation [Fintype μ_c] (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
+@[expose] def couplingViolation [Fintype μ_c] (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
     (x : ι_x → ℝ) (y : ι_y → ℝ) : ℝ :=
   Finset.univ.fold max 0 fun i : μ_c ↦ P.a i - (P.A *ᵥ x) i - (P.B *ᵥ y) i
 

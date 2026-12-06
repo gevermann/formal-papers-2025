@@ -358,7 +358,7 @@ theorem GCA.reflect_iterate (F : GCA G) (n : ℕ) (c : ℤ → G) :
   | succ n ih =>
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
     ext i
-    rw [GCA.reflect_apply, reflectConfig_involutive, reflectConfig_apply]
+    rw [F.reflect_apply, reflectConfig_involutive, reflectConfig_apply]
 
 theorem GCA.reflect_injective_iff (F : GCA G) :
     Function.Injective F.reflect ↔ Function.Injective F := by

@@ -14,11 +14,10 @@ Lean 4 (`v4.36.0`) formalization of *Chromatic Feature Vectors for 2-Trees: Exac
 
 ## Module Structure
 
-All declarations live in `namespace Papers.arxiv_2512_07120` and are re-exported by `Papers/arxiv_2512_07120.lean`.
+All declarations live in `namespace Papers.arxiv_2512_07120` across the 9 concrete submodules under `Papers/arxiv_2512_07120/`.
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers.arxiv_2512_07120` | Root umbrella re-exporting all 9 submodules |
 | `Papers.arxiv_2512_07120.Defs` | Theta graphs $\Theta_n$, fan graphs $\Phi_n$, `SimpleGraph.IsTwoTree` proofs, bichromatic triangle colorings/partitions, feature vectors $\mathcal{F}(G)$, isomorphism invariance, falling-factorial polynomial identity |
 | `Papers.arxiv_2512_07120.Combinatorics` | `Finpartition` Stirling/Bell bridges, closed forms for $S(n,2), S(n,3), S(n,4)$, signed-top binomial `intChoose`, coefficients $a_{m,t}$, Fibonacci polynomials $F_\ell(x)$, and $A_r$ |
 | `Papers.arxiv_2512_07120.Classical` | Classical chromatic polynomial $X(X-1)(X-2)^{n-2}$ and uniformity for all 2-trees (Proposition 1), sharp repair $r_k^{\text{classic}}(G) = S(n-2, k-2)$, and counterexamples to the printed `main.tex:131–132` formulas |
@@ -50,7 +49,7 @@ All declarations live in `namespace Papers.arxiv_2512_07120` and are re-exported
 | Proposition 8: Total Partition Count (`main.tex:285–291`) | `sum_bichromaticPartitionCount_fanGraph_eq_bell` | $\sum_{k=2}^{n-1} r_k(\Phi_n) = \sum_{t=1}^{n-1} a_{n-1,t} B_t$ ($n \ge 3$) |
 | Corollary 9 (`main.tex:313–320`) | `cor_fan_k2` | $r_2(\Phi_n) = \sum_{t=1}^{n-1} a_{n-1,t} = F_{n+1}$ ($n \ge 3$) |
 | Corollary 10 (`main.tex:353–359`) | `cor_fan_k3_int`, `cor_fan_k3` | $r_3(\Phi_n) = 3 \cdot 2^{n-3} - F_{n+1}$ ($n \ge 3$) |
-| Lemma 11 (`main.tex:383–407`) | `fibPolyEval`, `sum_choose_mul_pow_eq_fibPolyEval`, `sigmaSum_eq_mul_fanPolyA` | Binomial–Fibonacci-polynomial identity and $\Sigma_r = r A_r$ over any `Semiring` |
+| Lemma 11 (`main.tex:383–407`) | `fibPolyEval`, `sum_choose_mul_pow_eq_fibPolyEval`, `sigmaSum_eq_mul_fanPolyA` | Binomial–Fibonacci-polynomial identity and $\Sigma_r = r A_r$ over any `Semiring` for all $m \in \mathbb{N}$ |
 | Definition 6 & Remark 1: $A_r$ and OEIS A390491 (`main.tex:419–429`) | `fanPolyA`, `fanPolyA_at_one`, `fanPolyA_at_two` | $A_1 = F_{m+2}$ (A000045) and $A_2 = 3 \cdot 2^{m-2}$ (A007283) |
 | Corollary 12 (`main.tex:431–438`) | `two_mul_bichromaticPartitionCount_fanGraph_four_int`, `cor_fan_k4` | $r_4(\Phi_n) = \frac{1}{2}(A_3 - 2 A_2 + A_1)$ ($n \ge 4$; integer form holds for $n \ge 3$) |
 | Remark 2: OEIS A390130 & Kotesovec formula (`main.tex:455–470`) | `oeis_A390130_initial_values`, `kotesovec_fanGraph_four` | Initial values $1, 5, 19, 61, 180, 500, 1335, 3459$ and full radical exponential formula for $n \ge 6$ |

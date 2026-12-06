@@ -54,7 +54,7 @@ axioms on Mathlib's `FirstOrder.Language` model-theoretic semantics.
   `modelsSentence_finiteWorldDNF_iff`, `errata_thm1_reversed_entailment_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_05744
 
@@ -67,6 +67,7 @@ universe u v w
 /-- The first-order language $\mathcal{L}(\mathbf{P}, \mathbf{E})$ of a world with binary
 predicates indexed by `P` (of arity $2$) and entity constants indexed by `E` (functions of arity
 $0$). All other function and relation arities are empty. -/
+@[expose, nolint defsWithUnderscore]
 def worldLanguage (P : Type u) (E : Type v) : FirstOrder.Language.{v, u} where
   Functions
     | 0 => E
@@ -79,6 +80,7 @@ def worldLanguage (P : Type u) (E : Type v) : FirstOrder.Language.{v, u} where
 
 /-- An entity constant `a : E` viewed as a first-order term in `worldLanguage P E` with free
 variables in `α`. -/
+@[nolint defsWithUnderscore]
 def entityTerm {P : Type u} {E : Type v} {α : Type*} (a : E) : (worldLanguage P E).Term α :=
   Constants.term (L := worldLanguage P E) a
 
@@ -95,6 +97,7 @@ theorem realize_worldRel₂ {P : Type u} {E : Type v} {M : Type w}
 
 /-- The atomic sentence $R_r(a, b)$ asserting binary predicate `r : P` on entity constants
 `a b : E`. -/
+@[nolint defsWithUnderscore]
 def relAtomSentence {P : Type u} {E : Type v} (r : P) (a b : E) :
     (worldLanguage P E).Sentence :=
   Relations.boundedFormula₂ (L := worldLanguage P E) r (entityTerm a) (entityTerm b)
@@ -102,12 +105,14 @@ def relAtomSentence {P : Type u} {E : Type v} (r : P) (a b : E) :
 /-- Applies a Boolean sign `sign : Bool` (encoding $\delta \in \{+1, -1\}$) to a bounded formula
 `φ`, returning `φ` when `sign = true` ($\delta = +1$) and `φ.not` when `sign = false`
 ($\delta = -1$). -/
+@[nolint defsWithUnderscore]
 def signedBoundedFormula {L : FirstOrder.Language} {α : Type*} {n : ℕ} (sign : Bool)
     (φ : L.BoundedFormula α n) : L.BoundedFormula α n :=
   if sign then φ else φ.not
 
 /-- The signed atomic sentence $\delta_r R_r(a, b)$ with $\delta_r \in \{+1, -1\}$ encoded as
 `sign : Bool`. -/
+@[nolint defsWithUnderscore]
 def signedAtomSentence {P : Type u} {E : Type v} (r : P) (a b : E) (sign : Bool) :
     (worldLanguage P E).Sentence :=
   signedBoundedFormula sign (relAtomSentence r a b)
@@ -138,24 +143,28 @@ theorem realize_signedBoundedFormula_iff_eq_bool {L : FirstOrder.Language} {M : 
 
 /-- Finite conjunction $\bigwedge_{x \in s} f(x)$ of bounded first-order formulas indexed by a
 `Finset`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finsetInfBoundedFormula {L : FirstOrder.Language} {α : Type*} {n : ℕ}
     {ι : Type*} (s : Finset ι) (f : ι → L.BoundedFormula α n) : L.BoundedFormula α n :=
   (s.toList.map f).foldr (· ⊓ ·) ⊤
 
 /-- Finite disjunction $\bigvee_{x \in s} f(x)$ of bounded first-order formulas indexed by a
 `Finset`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finsetSupBoundedFormula {L : FirstOrder.Language} {α : Type*} {n : ℕ}
     {ι : Type*} (s : Finset ι) (f : ι → L.BoundedFormula α n) : L.BoundedFormula α n :=
   (s.toList.map f).foldr (· ⊔ ·) ⊥
 
 /-- Finite conjunction $\bigwedge_{x \in s} f(x)$ of first-order sentences indexed by a
 `Finset`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finsetInfSentence {L : FirstOrder.Language} {ι : Type*}
     (s : Finset ι) (f : ι → L.Sentence) : L.Sentence :=
   finsetInfBoundedFormula s f
 
 /-- Finite disjunction $\bigvee_{x \in s} f(x)$ of first-order sentences indexed by a
 `Finset`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finsetSupSentence {L : FirstOrder.Language} {ι : Type*}
     (s : Finset ι) (f : ι → L.Sentence) : L.Sentence :=
   finsetSupBoundedFormula s f
@@ -195,6 +204,7 @@ theorem realize_finsetSupSentence {L : FirstOrder.Language} {M : Type*} [L.Struc
 /-- A state description $\mathbf{s}_i$ in a world with predicates `P` and entities `E` assigns a
 truth value (sign $\delta_{r, a, b} \in \{+1, -1\}$ represented as `Bool`) to each binary predicate
 `r : P` and ordered pair of entities `(a, b) : E × E`. -/
+@[nolint defsWithUnderscore]
 abbrev StateDescription (P : Type u) (E : Type v) : Type (max u v) :=
   P → E → E → Bool
 
@@ -211,7 +221,7 @@ namespace StateDescription
 /-- The canonical first-order `(worldLanguage P E).Structure E` induced by a state description
 `s`, interpreting each entity constant `a : E` as itself and each binary predicate `r : P` on
 `(a, b)` as `s r a b = true`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def toStructure {P : Type u} {E : Type v} (s : StateDescription P E) :
     (worldLanguage P E).Structure E where
   funMap {n} f _ :=
@@ -227,6 +237,7 @@ def toStructure {P : Type u} {E : Type v} (s : StateDescription P E) :
 
 /-- Satisfaction of a first-order sentence `m` in the grounded structure `s.toStructure` of a state
 description `s`. -/
+@[nolint defsWithUnderscore]
 def ModelsSentence {P : Type u} {E : Type v} (s : StateDescription P E)
     (m : (worldLanguage P E).Sentence) : Prop :=
   @Sentence.Realize (worldLanguage P E) E s.toStructure m
@@ -281,6 +292,7 @@ theorem modelsSentence_signedAtomSentence {P : Type u} {E : Type v} (s : StateDe
 /-- The explicit first-order state-description sentence
 $\mathbf{s} = \bigwedge_{r \in \mathbf{P}} \bigwedge_{a \in \mathbf{E}}
 \bigwedge_{b \in \mathbf{E}} \delta_{s(r, a, b)} R_r(a, b)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stateSentence {P : Type u} {E : Type v} [Fintype P] [Fintype E]
     (s : StateDescription P E) : (worldLanguage P E).Sentence :=
   finsetInfSentence Finset.univ fun r : P ↦
@@ -340,6 +352,7 @@ end StateDescription
 /-- The finite-world disjunctive normal form representation
 $\bigvee_{\mathbf{s}_i \models m} \mathbf{s}_i$ of a first-order sentence `m` as the disjunction of
 all state descriptions satisfying `m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finiteWorldDNF {P : Type u} {E : Type v} [Fintype P] [Fintype E]
     (m : (worldLanguage P E).Sentence) : (worldLanguage P E).Sentence := by
   classical
@@ -364,12 +377,14 @@ theorem modelsSentence_finiteWorldDNF_iff {P : Type u} {E : Type v} [Fintype P] 
 
 /-- The literal reversed entailment condition $m \models \mathbf{s}$, requiring every state
 description `s₀` satisfying `m` to also satisfy `s.stateSentence`. -/
+@[nolint defsWithUnderscore]
 def SentenceEntailsState {P : Type u} {E : Type v} [Fintype P] [Fintype E]
     (m : (worldLanguage P E).Sentence) (s : StateDescription P E) : Prop :=
   ∀ s₀ : StateDescription P E, s₀.ModelsSentence m → s₀.ModelsSentence s.stateSentence
 
 /-- The literal disjunction $\bigvee_{m \models \mathbf{s}_i} \mathbf{s}_i$ formed using the
 reversed entailment direction $m \models \mathbf{s}_i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalFiniteWorldDNF {P : Type u} {E : Type v} [Fintype P] [Fintype E]
     (m : (worldLanguage P E).Sentence) : (worldLanguage P E).Sentence := by
   classical
@@ -378,6 +393,7 @@ noncomputable def literalFiniteWorldDNF {P : Type u} {E : Type v} [Fintype P] [F
     StateDescription.stateSentence
 
 /-- The all-true state description on a world `(P, E)`. -/
+@[nolint defsWithUnderscore]
 def allTrueState (P : Type u) (E : Type v) : StateDescription P E :=
   fun _ _ _ ↦ true
 

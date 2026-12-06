@@ -19,7 +19,7 @@ import Papers.arxiv_2506_14419.SmallEigenvalues
 /-!
 # The Odd Case for Eigenvalues of the Transposition Graph
 
-Complete formalization of Section 3.1 (`The odd case`) of Ku and Xu (`arXiv:2506.14419`) under
+Complete formalization of Section 3.1 (`The odd case`) of Ku and Xu (`arXiv:2506.14419v1`) under
 standard Lean axioms: when $n - a \equiv 1 \pmod{2}$ and $3 \le a \le \lfloor (n - 15) / 3
 \rfloor$ with $n \ge 24$, every integer in $\bigl[\binom{a - 1}{2} + 1, \binom{a}{2}\bigr]$ is
 realized as the total cell content $\rho_\lambda$ of an explicit partition $\lambda \vdash n$
@@ -28,31 +28,31 @@ eigenvalue of $\mathrm{Cay}(S_n, T_n)$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.14419».lemma_odd`, `Papers.«arxiv-2506.14419».exists_partition_odd`
-- `Papers.«arxiv-2506.14419».lemma_odd1`, `Papers.«arxiv-2506.14419».exists_partition_odd1`,
-  `Papers.«arxiv-2506.14419».odd1_boundary_counterexample`,
-  `Papers.«arxiv-2506.14419».odd1_ten_counterexample`
-- `Papers.«arxiv-2506.14419».lemma_odd2`, `Papers.«arxiv-2506.14419».exists_partition_odd2`
-- `Papers.«arxiv-2506.14419».corollary_corodd`,
-  `Papers.«arxiv-2506.14419».exists_partition_corodd`
-- `Papers.«arxiv-2506.14419».lemma_odd3`, `Papers.«arxiv-2506.14419».exists_partition_odd3`
-- `Papers.«arxiv-2506.14419».lemma_odd4`, `Papers.«arxiv-2506.14419».exists_partition_odd4`
-- `Papers.«arxiv-2506.14419».theorem_x1`, `Papers.«arxiv-2506.14419».exists_partition_x1`
+- `Papers.arxiv_2506_14419.lemma_odd`, `Papers.arxiv_2506_14419.exists_partition_odd`
+- `Papers.arxiv_2506_14419.lemma_odd1`, `Papers.arxiv_2506_14419.exists_partition_odd1`,
+  `Papers.arxiv_2506_14419.odd1_boundary_counterexample`,
+  `Papers.arxiv_2506_14419.odd1_ten_counterexample`
+- `Papers.arxiv_2506_14419.lemma_odd2`, `Papers.arxiv_2506_14419.exists_partition_odd2`
+- `Papers.arxiv_2506_14419.corollary_corodd`,
+  `Papers.arxiv_2506_14419.exists_partition_corodd`
+- `Papers.arxiv_2506_14419.lemma_odd3`, `Papers.arxiv_2506_14419.exists_partition_odd3`
+- `Papers.arxiv_2506_14419.lemma_odd4`, `Papers.arxiv_2506_14419.exists_partition_odd4`
+- `Papers.arxiv_2506_14419.theorem_x1`, `Papers.arxiv_2506_14419.exists_partition_x1`
 
 ## Source correspondence
 
 Corresponds to `transposition_eigenvalue_V3.tex`
-(`arXiv:2506.14419`, Section 3.1, lines 209–437):
-- Theorem `\label{x1}` (lines 209–211, 433–437): `theorem_x1`, `exists_partition_x1`.
-- Lemma `\label{odd}` (lines 223–234): `lemma_odd`, `exists_partition_odd`.
-- Lemma `\label{odd1}` (lines 237–248): `lemma_odd1`, `exists_partition_odd1`.
-- Lemma `\label{odd2}` (lines 250–264): `lemma_odd2`, `exists_partition_odd2`.
-- Corollary `\label{corodd}` (lines 268–270): `corollary_corodd`, `exists_partition_corodd`.
-- Lemma `\label{odd3}` & Table 1 (lines 281–302): `lemma_odd3`, `exists_partition_odd3`.
-- Lemma `\label{odd4}` & Table 2 (lines 363–380): `lemma_odd4`, `exists_partition_odd4`.
+(`arXiv:2506.14419v1`, Section 3.1, lines 209–437):
+- Theorem 3.1 (`x1`, lines 209–211, 433–437): `theorem_x1`, `exists_partition_x1`.
+- Lemma 3.1 (`odd`, lines 223–234): `lemma_odd`, `exists_partition_odd`.
+- Lemma 3.2 (`odd1`, lines 237–248): `lemma_odd1`, `exists_partition_odd1`.
+- Lemma 3.3 (`odd2`, lines 250–264): `lemma_odd2`, `exists_partition_odd2`.
+- Corollary 3.1 (`corodd`, lines 268–270): `corollary_corodd`, `exists_partition_corodd`.
+- Lemma 3.4 (`odd3`) & Table 1 (lines 281–302): `lemma_odd3`, `exists_partition_odd3`.
+- Lemma 3.5 (`odd4`) & Table 2 (lines 363–380): `lemma_odd4`, `exists_partition_odd4`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -141,9 +141,9 @@ private theorem exists_bounded_of_parts {n : ℕ} (bs : List PartBlock) {k : ℤ
   exists_partition_bounded_of_blocks bs (validBlocks_of_parts bs hpos hadj hsum)
     hk (boundedParts_imp hpart) hlen
 
-/-! ### 1. Lemma `\label{odd}`: Eigenvalue $\binom{a}{2}$ -/
+/-! ### 1. Lemma 3.1: Eigenvalue $\binom{a}{2}$ -/
 
-/-- Bounded-partition witness for `\label{odd}`: $\bigl(\frac{1}{2}(n - a + 1), a + 1,
+/-- Bounded-partition witness for Lemma 3.1 (`odd`): $\bigl(\frac{1}{2}(n - a + 1), a + 1,
 1 \times \frac{1}{2}(n - a - 3)\bigr) \vdash n$ realizes $\binom{a}{2}$. -/
 theorem exists_partition_odd {n a : ℕ} (hn : 7 ≤ n) (ha1 : 2 ≤ a) (ha2 : a ≤ (n - 1) / 3)
     (hpar : (n - a) % 2 = 1) :
@@ -161,41 +161,65 @@ theorem exists_partition_odd {n a : ℕ} (hn : 7 ≤ n) (ha1 : 2 ≤ a) (ha2 : a
   push_cast
   ring
 
-/-- **Eigenvalue $\binom{a}{2}$ in the odd case** (`\label{odd}`). -/
+/-- **Eigenvalue $\binom{a}{2}$ in the odd case** (Lemma 3.1). -/
 theorem lemma_odd {n a : ℕ} (hn : 7 ≤ n) (ha1 : 2 ≤ a) (ha2 : a ≤ (n - 1) / 3)
     (hpar : (n - a) % 2 = 1) :
     isEigenvalue n (a.choose 2 : ℤ) := by
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_odd hn ha1 ha2 hpar
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-! ### 2. Lemma `\label{odd1}`: Eigenvalue $\binom{a}{2} - 1$ and Boundary Counterexamples -/
+/-! ### 2. Lemma 3.2: Eigenvalue $\binom{a}{2} - 1$ and Boundary Counterexamples -/
 
-/-- Bounded-partition witness for `\label{odd1}` under the sharp upper bound
-$a \le \lfloor (n - 3) / 3 \rfloor$. -/
-theorem exists_partition_odd1 {n a : ℕ} (hn : 9 ≤ n) (ha1 : 2 ≤ a) (ha2 : a ≤ (n - 3) / 3)
-    (hpar : (n - a) % 2 = 1) :
+/-- Bounded-partition witness for Lemma 3.2 (`odd1`, `transposition_eigenvalue_V3.tex:237-242`)
+under the sharp upper bound $a \le \lfloor (n - 1) / 3 \rfloor$ excluding only
+$(n, a) = (10, 3)$. -/
+theorem exists_partition_odd1 {n a : ℕ} (hn : 9 ≤ n) (ha1 : 2 ≤ a) (ha2 : a ≤ (n - 1) / 3)
+    (hpar : (n - a) % 2 = 1) (hne : ¬(n = 10 ∧ a = 3)) :
     ∃ lam : n.Partition,
       lam.totalContent = (a.choose 2 : ℤ) - 1 ∧
         (YoungDiagram.ofPartition lam).rowLen 0 ≤ (n - 1) / 2 ∧
         (YoungDiagram.ofPartition lam).colLen 0 ≤ (n - 1) / 2 := by
-  refine exists_bounded_of_parts
-    [⟨(n - a - 1) / 2, 1⟩, ⟨a + 1, 1⟩, ⟨3, 1⟩, ⟨1, (n - a - 7) / 2⟩]
-    (by simp [posParts]; omega) (by simp [adjParts]; omega) (by simp; omega) ?_
-    (by simp [boundedParts]; omega) (by simp; omega)
-  obtain ⟨q, hq0, hq1⟩ : ∃ q, (n - a - 7) / 2 = q ∧ (n - a - 1) / 2 = q + 3 :=
-    ⟨(n - a - 7) / 2, rfl, by omega⟩
-  simp only [hq0, hq1, blockContentTwoSum_cons, blockContentTwoSum_nil, two_mul_choose_two_sub]
-  push_cast
-  ring
+  by_cases ha3 : a ≤ (n - 3) / 3
+  · refine exists_bounded_of_parts
+      [⟨(n - a - 1) / 2, 1⟩, ⟨a + 1, 1⟩, ⟨3, 1⟩, ⟨1, (n - a - 7) / 2⟩]
+      (by simp [posParts]; omega) (by simp [adjParts]; omega) (by simp; omega) ?_
+      (by simp [boundedParts]; omega) (by simp; omega)
+    obtain ⟨q, hq0, hq1⟩ : ∃ q, (n - a - 7) / 2 = q ∧ (n - a - 1) / 2 = q + 3 :=
+      ⟨(n - a - 7) / 2, rfl, by omega⟩
+    simp only [hq0, hq1, blockContentTwoSum_cons, blockContentTwoSum_nil, two_mul_choose_two_sub]
+    push_cast
+    ring
+  · have hn_eq : n = 3 * a + 1 := by omega
+    have ha4 : 4 ≤ a := by omega
+    rcases (show a = 4 ∨ a = 5 ∨ 6 ≤ a by omega) with rfl | rfl | ha6
+    · refine exists_bounded_of_parts
+        [⟨6, 1⟩, ⟨3, 1⟩, ⟨2, 1⟩, ⟨1, 2⟩]
+        (by simp [posParts]) (by simp [adjParts]) (by simp; omega)
+        (by decide) (by simp [boundedParts]; omega) (by simp; omega)
+    · refine exists_bounded_of_parts
+        [⟨7, 1⟩, ⟨3, 2⟩, ⟨2, 1⟩, ⟨1, 1⟩]
+        (by simp [posParts]) (by simp [adjParts]) (by simp; omega)
+        (by decide) (by simp [boundedParts]; omega) (by simp; omega)
+    · refine exists_bounded_of_parts
+        [⟨a, 1⟩, ⟨a - 1, 1⟩, ⟨5, 1⟩, ⟨3, 1⟩, ⟨1, a - 6⟩]
+        (by simp [posParts]; omega) (by simp [adjParts]; omega) (by simp; omega) ?_
+        (by simp [boundedParts]; omega) (by simp; omega)
+      have e1 : ((a - 1 : ℕ) : ℤ) = (a : ℤ) - 1 := by omega
+      have e2 : ((a - 6 : ℕ) : ℤ) = (a : ℤ) - 6 := by omega
+      simp only [blockContentTwoSum_cons, blockContentTwoSum_nil, Nat.cast_add, Nat.cast_ofNat,
+        Nat.cast_one, Nat.cast_zero, e1, e2, two_mul_choose_two_sub]
+      ring
 
-/-- **Eigenvalue $\binom{a}{2} - 1$ in the odd case** (`\label{odd1}`). -/
-theorem lemma_odd1 {n a : ℕ} (hn : 9 ≤ n) (ha1 : 2 ≤ a) (ha2 : a ≤ (n - 3) / 3)
-    (hpar : (n - a) % 2 = 1) :
+/-- **Eigenvalue $\binom{a}{2} - 1$ in the odd case** (Lemma 3.2 / `odd1`,
+`transposition_eigenvalue_V3.tex:237-242`), sharp on the full range
+$2 \le a \le \lfloor (n - 1) / 3 \rfloor$ except $(n, a) = (10, 3)$. -/
+theorem lemma_odd1 {n a : ℕ} (hn : 9 ≤ n) (ha1 : 2 ≤ a) (ha2 : a ≤ (n - 1) / 3)
+    (hpar : (n - a) % 2 = 1) (hne : ¬(n = 10 ∧ a = 3)) :
     isEigenvalue n ((a.choose 2 : ℤ) - 1) := by
-  obtain ⟨lam, hlam, _, _⟩ := exists_partition_odd1 hn ha1 ha2 hpar
+  obtain ⟨lam, hlam, _, _⟩ := exists_partition_odd1 hn ha1 ha2 hpar hne
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-- **Boundary counterexample to the printed partition in `\label{odd1}` at $(n, a) = (13, 4)$**:
+/-- **Boundary counterexample to the printed partition in Lemma 3.2 at $(n, a) = (13, 4)$**:
 the printed tuple $[4, 5, 3, 1]$ is not weakly decreasing, its sorted partition $[5, 4, 3, 1]
 \vdash 13$ has total content $6 \ne 5 = \binom{4}{2} - 1$, whereas $[6, 3, 2, 1, 1] \vdash 13$
 realizes $5 = \binom{4}{2} - 1$. -/
@@ -222,7 +246,7 @@ theorem odd1_boundary_counterexample :
     have hch : (Nat.choose 4 2 : ℤ) - 1 = 5 := by decide
     exact ⟨hrep, by linarith⟩
 
-/-- **Eigenvalue counterexample to `\label{odd1}` at $(n, a) = (10, 3)$**: all printed hypotheses
+/-- **Eigenvalue counterexample to Lemma 3.2 at $(n, a) = (10, 3)$**: all printed hypotheses
 $9 \le 10$, $2 \le 3 \le \lfloor (10 - 1) / 3 \rfloor$, and $(10 - 3) \bmod 2 = 1$ hold, yet
 $\binom{3}{2} - 1 = 2$ is not an eigenvalue of $\mathrm{Cay}(S_{10}, T_{10})$. -/
 theorem odd1_ten_counterexample :
@@ -233,9 +257,9 @@ theorem odd1_ten_counterexample :
   rw [hch]
   exact not_isEigenvalue_ten_two
 
-/-! ### 3. Lemma `\label{odd2}` & Corollary `\label{corodd}` -/
+/-! ### 3. Lemma 3.3 & Corollary 3.1 -/
 
-/-- Bounded-partition witness for `\label{odd2}`: $\bigl(\frac{1}{2}(n - a + 1 - 2b), a + 1,
+/-- Bounded-partition witness for Lemma 3.3 (`odd2`): $\bigl(\frac{1}{2}(n - a + 1 - 2b), a + 1,
 b + 2, 2 \times (b - 1), 1 \times \frac{1}{2}(n - a - 3 - 4b)\bigr) \vdash n$ realizes
 $\binom{a}{2} - b$. -/
 theorem exists_partition_odd2 {n a b : ℕ} (hn : 17 ≤ n) (ha1 : 4 ≤ a) (ha2 : a ≤ (n + 3) / 5)
@@ -259,14 +283,14 @@ theorem exists_partition_odd2 {n a b : ℕ} (hn : 17 ≤ n) (ha1 : 4 ≤ a) (ha2
   push_cast
   ring
 
-/-- **Eigenvalue $\binom{a}{2} - b$ in the odd case** (`\label{odd2}`). -/
+/-- **Eigenvalue $\binom{a}{2} - b$ in the odd case** (Lemma 3.3). -/
 theorem lemma_odd2 {n a b : ℕ} (hn : 17 ≤ n) (ha1 : 4 ≤ a) (ha2 : a ≤ (n + 3) / 5)
     (hpar : (n - a) % 2 = 1) (hb1 : 2 ≤ b) (hb2 : b + 2 ≤ a) :
     isEigenvalue n ((a.choose 2 : ℤ) - (b : ℤ)) := by
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_odd2 hn ha1 ha2 hpar hb1 hb2
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-- Bounded-partition witness for `\label{corodd}` covering
+/-- Bounded-partition witness for Corollary 3.1 (`corodd`) covering
 $\bigl[\binom{a - 1}{2} + 1, \binom{a}{2}\bigr]$ for $17 \le n$ and
 $3 \le a \le \lfloor (n + 3) / 5 \rfloor$. -/
 theorem exists_partition_corodd {n a : ℕ} (hn : 17 ≤ n) (ha1 : 3 ≤ a) (ha2 : a ≤ (n + 3) / 5)
@@ -286,10 +310,10 @@ theorem exists_partition_corodd {n a : ℕ} (hn : 17 ≤ n) (ha1 : 3 ≤ a) (ha2
   rw [hk_eq]
   rcases (show c = 0 ∨ c = 1 ∨ 2 ≤ c by omega) with rfl | rfl | hc2
   · simpa using exists_partition_odd (by omega) (by omega) (by omega) hpar
-  · simpa using exists_partition_odd1 (by omega) (by omega) (by omega) hpar
+  · simpa using exists_partition_odd1 (by omega) (by omega) (by omega) hpar (by omega)
   · exact exists_partition_odd2 hn (by omega) ha2 hpar hc2 hca
 
-/-- **Interval corollary for small $a$ in the odd case** (`\label{corodd}`). -/
+/-- **Interval corollary for small $a$ in the odd case** (Corollary 3.1). -/
 theorem corollary_corodd {n a : ℕ} (hn : 17 ≤ n) (ha1 : 3 ≤ a) (ha2 : a ≤ (n + 3) / 5)
     (hpar : (n - a) % 2 = 1) {k : ℤ} (hk1 : ((a - 1).choose 2 : ℤ) + 1 ≤ k)
     (hk2 : k ≤ (a.choose 2 : ℤ)) :
@@ -297,7 +321,7 @@ theorem corollary_corodd {n a : ℕ} (hn : 17 ≤ n) (ha1 : 3 ≤ a) (ha2 : a �
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_corodd hn ha1 ha2 hpar hk1 hk2
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-! ### 4. Lemma `\label{odd3}`: Table 1 Partitions ($2 \le c \le b + 1$) -/
+/-! ### 4. Lemma 3.4: Table 1 Partitions ($2 \le c \le b + 1$) -/
 
 private theorem odd3_row1 {n a : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 ≤ a)
     (ha2 : a ≤ (n - 15) / 3) (hpar : (n - a) % 2 = 1) :
@@ -428,7 +452,7 @@ private theorem odd3_row7 {n a : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 ≤ a)
     Nat.cast_one, Nat.cast_zero, e1, e2, e3, two_mul_choose_two_sub]
   ring
 
-/-- Bounded-partition witness for `\label{odd3}` covering $\binom{a}{2} - c$ for
+/-- Bounded-partition witness for Lemma 3.4 (`odd3`) covering $\binom{a}{2} - c$ for
 $2 \le c \le b + 1$ via the 7 rows of Table 1. -/
 theorem exists_partition_odd3 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 ≤ a)
     (ha2 : a ≤ (n - 15) / 3) (hpar : (n - a) % 2 = 1) (hc1 : 2 ≤ c)
@@ -450,7 +474,7 @@ theorem exists_partition_odd3 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 �
   · exact odd3_row6 hn ha1 ha2 hpar
   · exact odd3_row7 hn ha1 ha2 hpar
 
-/-- **Eigenvalues $\binom{a}{2} - c$ for $2 \le c \le b + 1$ in the odd case** (`\label{odd3}`). -/
+/-- **Eigenvalues $\binom{a}{2} - c$ for $2 \le c \le b + 1$ in the odd case** (Lemma 3.4). -/
 theorem lemma_odd3 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 ≤ a)
     (ha2 : a ≤ (n - 15) / 3) (hpar : (n - a) % 2 = 1) (hc1 : 2 ≤ c)
     (hc2 : c ≤ (n - 3 * a - 1) / 2 + 1) :
@@ -458,7 +482,7 @@ theorem lemma_odd3 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 ≤ a)
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_odd3 hn ha1 ha2 hpar hc1 hc2
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-! ### 5. Lemma `\label{odd4}`: Table 2 Partitions ($b + 2 \le c \le a - 2$) -/
+/-! ### 5. Lemma 3.5: Table 2 Partitions ($b + 2 \le c \le a - 2$) -/
 
 private theorem odd4_row1 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 ≤ a)
     (ha2 : a ≤ (n - 11) / 3) (hpar : (n - a) % 2 = 1)
@@ -501,7 +525,7 @@ private theorem odd4_row2 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 ≤ a
     Nat.cast_one, Nat.cast_zero, e1, e2, e3, two_mul_choose_two_sub]
   ring
 
-/-- Bounded-partition witness for `\label{odd4}` covering $\binom{a}{2} - c$ for
+/-- Bounded-partition witness for Lemma 3.5 (`odd4`) covering $\binom{a}{2} - c$ for
 $b + 2 \le c \le a - 2$ via the 2 rows of Table 2. -/
 theorem exists_partition_odd4 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 ≤ a)
     (ha2 : a ≤ (n - 11) / 3) (hpar : (n - a) % 2 = 1)
@@ -515,7 +539,7 @@ theorem exists_partition_odd4 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 �
   · exact odd4_row2 hn ha1 ha2 hpar hc1 hc2 hge
 
 /-- **Eigenvalues $\binom{a}{2} - c$ for $b + 2 \le c \le a - 2$ in the odd case**
-(`\label{odd4}`). -/
+(Lemma 3.5). -/
 theorem lemma_odd4 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 ≤ a)
     (ha2 : a ≤ (n - 11) / 3) (hpar : (n - a) % 2 = 1)
     (hc1 : (n - 3 * a - 1) / 2 + 2 ≤ c) (hc2 : c + 2 ≤ a) :
@@ -523,9 +547,9 @@ theorem lemma_odd4 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 7) / 5 ≤ a)
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_odd4 hn ha1 ha2 hpar hc1 hc2
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-! ### 6. Theorem `\label{x1}`: Main Interval Theorem for the Odd Case -/
+/-! ### 6. Theorem 3.1: Main Interval Theorem for the Odd Case -/
 
-/-- Bounded-partition witness for `\label{x1}`: for $24 \le n$,
+/-- Bounded-partition witness for Theorem 3.1 (`x1`): for $24 \le n$,
 $3 \le a \le \lfloor (n - 15) / 3 \rfloor$, and $n - a \equiv 1 \pmod{2}$, every integer
 $k \in \bigl[\binom{a - 1}{2} + 1, \binom{a}{2}\bigr]$ is realized by a partition $\lambda \vdash n$
 with first row and column height at most $\lfloor (n - 1) / 2 \rfloor$. -/
@@ -552,11 +576,11 @@ theorem exists_partition_x1 {n a : ℕ} (hn : 24 ≤ n) (ha1 : 3 ≤ a) (ha2 : a
       rcases (show c = 0 ∨ c = 1 ∨ (2 ≤ c ∧ c ≤ b + 1) ∨ b + 2 ≤ c by omega) with
         rfl | rfl | ⟨hc1, hc2⟩ | hc1
       · simpa using exists_partition_odd (by omega) (by omega) (by omega) hpar
-      · simpa using exists_partition_odd1 (by omega) (by omega) (by omega) hpar
+      · simpa using exists_partition_odd1 (by omega) (by omega) (by omega) hpar (by omega)
       · exact exists_partition_odd3 hn45 ha_large ha2 hpar hc1 hc2
       · exact exists_partition_odd4 hn45 ha_large (by omega) hpar hc1 hca
 
-/-- **The odd case** (`\label{x1}`): for $24 \le n$ and
+/-- **The odd case** (Theorem 3.1): for $24 \le n$ and
 $3 \le a \le \lfloor (n - 15) / 3 \rfloor$ with $n - a \equiv 1 \pmod{2}$, every integer
 $k \in \bigl[\binom{a - 1}{2} + 1, \binom{a}{2}\bigr]$ is an eigenvalue of
 $\mathrm{Cay}(S_n, T_n)$. -/

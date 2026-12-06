@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Imran Allie, Brandon du Preez, Dean Reagon,
-   Adriana Roux, "Bounds on the propagation radius in power domination", arXiv:2510.02211,
+   Adriana Roux, "Bounds on the propagation radius in power domination", arXiv:2510.02211v2,
    https://arxiv.org/abs/2510.02211. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2510_02211.Preliminaries
 Upper bounds on the propagation radius of connected split graphs in terms of clique number,
 order, and power domination number, formalizing the main results of Section 6 of Imran Allie,
 Brandon du Preez, Dean Reagon, and Adriana Roux,
-*Bounds on the propagation radius in power domination* (`arXiv:2510.02211`). The sharpness family
+*Bounds on the propagation radius in power domination* (`arXiv:2510.02211v2`). The sharpness family
 $S(p, g)$ is formalized in `Papers.arxiv_2510_02211.SplitGraphSharpness`.
 
 ## Main declarations
@@ -50,17 +50,17 @@ $S(p, g)$ is formalized in `Papers.arxiv_2510_02211.SplitGraphSharpness`.
 
 ## Source correspondence
 
-- `\label{rem:split_i_vertex}`:
+- **Remark 6.1** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:948–951`):
   `Papers.arxiv_2510_02211.mem_left_of_isSplitPartition_of_mem_right_of_adj`,
   `Papers.arxiv_2510_02211.closedNeighborSet_subset_of_isSplitPartition_of_mem_right_of_adj`.
-- `\label{lem:optimal_s_clique}`:
+- **Lemma 6.2** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:953–971`):
   `Papers.arxiv_2510_02211.setNeighborSet_right_subset_left_of_isSplitPartition`,
   `Papers.arxiv_2510_02211.exists_isOptimalPowerDominatingSet_subset_setNeighborSet`.
-- `\label{prop:split_clique_bound}`:
+- **Proposition 6.3** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:973–985`):
   `Papers.arxiv_2510_02211.propagationRadius_le_ncard_sdiff_add_one_of_isSplitPartition`,
   `Papers.arxiv_2510_02211.propagationRadius_le_cliqueNum_sub_add_one_of_isSplitPartition`,
   `Papers.arxiv_2510_02211.propagationRadius_le_cliqueNum_sub_add_one_of_isSplit`.
-- `\label{thm:split_graph}`:
+- **Theorem 6.4** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:987–1022`):
   `Papers.arxiv_2510_02211.two_mul_rad_sub_one_add_three_mul_le_of_exists_two_le`,
   `Papers.arxiv_2510_02211.two_mul_rad_sub_one_add_three_mul_le_of_isSplitPartition`,
   `Papers.arxiv_2510_02211.rat_propagationRadius_le_of_isSplitPartition`,
@@ -69,13 +69,14 @@ $S(p, g)$ is formalized in `Papers.arxiv_2510_02211.SplitGraphSharpness`.
 
 ## Formalization Notes
 
-- In `\label{thm:split_graph}` (`arXiv:2510.02211`, lines 980–996), the proof reduces to the case
-  where some vertex of $C$ has at least two neighbors in $I$ by observing that otherwise
-  $\mathrm{rad}_p(G) \le 2$. Under the standing assumptions of Section 6 (connected split graph
-  $G = (C \sqcup I, E)$ with $C, I$ nonempty and $C$ a maximum clique), the bound
-  $\mathrm{rad}_p(G) \le (n - 3\gamma_p(G))/2 + 1$ fails uniquely for $G \cong P_4$:
-  `SimpleGraph.pathGraph 4` has split partition `({1, 2}, {0, 3})` with nonempty parts,
-  `({1, 2}).ncard = 2 = (pathGraph 4).cliqueNum`, `powerDominationNumber = 1`, and
+- In **Theorem 6.4** (`arXiv:2510.02211v2`,
+  `Bounds_on_the_propagation_radius_in_power_domination_v2.tex:987–1022`, lines 1001–1003),
+  the proof reduces to the case where some vertex of $C$ has at least two neighbors in $I$ by
+  observing that otherwise $\mathrm{rad}_p(G) \le 2$. Under the standing assumptions of Section 6
+  (lines 941–942: connected split graph $G = (C \sqcup I, E)$ with $C, I$ nonempty and $C$ a
+  maximum clique), the bound $\mathrm{rad}_p(G) \le (n - 3\gamma_p(G))/2 + 1$ fails uniquely for
+  $G \cong P_4$: `SimpleGraph.pathGraph 4` has split partition `({1, 2}, {0, 3})` with nonempty
+  parts, `({1, 2}).ncard = 2 = (pathGraph 4).cliqueNum`, `powerDominationNumber = 1`, and
   `propagationRadius = 2`, whereas `(4 - 3) / 2 + 1 = 3 / 2 < 2`
   (`Papers.arxiv_2510_02211.erratum_split_graph_pathGraph_four`). For every other connected split
   graph satisfying Section 6's standing assumptions (equivalently `IsEmpty (G ≃g pathGraph 4)`), and
@@ -84,7 +85,7 @@ $S(p, g)$ is formalized in `Papers.arxiv_2510_02211.SplitGraphSharpness`.
   $2(\mathrm{rad}_p(G) - 1) + 3\gamma_p(G) \le |V(G)|$ holds.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_02211
 

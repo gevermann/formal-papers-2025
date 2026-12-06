@@ -21,10 +21,19 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 Defines the abstract canonical anticommutation relation predicate `IsCarFamily`, finite-lattice
 mode operators `modeAnnihilate` / `modeCreate`, and bilinear Hamiltonian diagonalization
-(`(2.14)`–`(2.19)`, `(4.19)`), plus concrete realizations on both the finite Fock Hilbert space
-`FiniteFockSpace I` (bridging `TauCeti`'s exterior algebra creation/contraction operators) and
-the infinite-lattice Hilbert space `FockSpace I := lp (fun _ : Finset I ↦ ℝ) 2` (with bounded
-smeared operators for the Meixner semi-infinite lattice in §3.2).
+(`(2.15)`–`(2.20)`, `(3.15)`–`(3.20)`, `(4.19)`), plus concrete realizations on both the finite
+Fock Hilbert space `FiniteFockSpace I` (bridging `TauCeti`'s exterior algebra
+creation/contraction operators) and the infinite-lattice Hilbert space
+`FockSpace I := lp (fun _ : Finset I ↦ ℝ) 2` (with bounded smeared operators for the Meixner
+semi-infinite lattice in §3.2).
+
+## Formalization Notes
+
+All lattice Hamiltonians and orthogonal eigenfunctions in `arXiv:2502.05455v1` are real-valued.
+The abstract CAR algebra definitions and diagonalization theorems (`IsCarFamily`,
+`fermionHamiltonian_diag`, `fermionHamiltonian_comm_create`, `fermionHamiltonian_comm_annihilate`)
+hold over any `ℝ`-algebra `[Ring A] [Algebra ℝ A]` (including complex operator algebras), while
+the concrete Fock Hilbert spaces `FiniteFockSpace` and `FockSpace` are instantiated over `ℝ`.
 -/
 
 namespace Papers.arxiv_2502_05455
@@ -36,7 +45,7 @@ public section
 noncomputable section
 
 /-- Canonical anticommutation relations `{c_x, c_y†} = δ_{xy}`, `{c_x, c_y} = 0`,
-`{c_x†, c_y†} = 0` (`(2.14)`). -/
+`{c_x†, c_y†} = 0` (`(2.15)`). -/
 structure IsCarFamily {I A : Type*} [DecidableEq I] [Ring A] (c cDag : I → A) : Prop where
   /-- Creation-annihilation anticommutator `{c_x, c_y†} = δ_{xy}`. -/
   anticomm_create_annihilate : ∀ x y, c x * cDag y + cDag y * c x = if x = y then 1 else 0
@@ -46,7 +55,7 @@ structure IsCarFamily {I A : Type*} [DecidableEq I] [Ring A] (c cDag : I → A) 
   anticomm_create : ∀ x y, cDag x * cDag y + cDag y * cDag x = 0
 
 /-- Bilinear spinless fermion Hamiltonian `H_f = ∑_{x, y} c_x† H(x, y) c_y`
-(`(2.15)`, `(3.14)`, `(4.19)`). -/
+(`(2.16)`, `(3.15)`, `(4.19)`). -/
 def fermionHamiltonian {I A : Type*} [Fintype I] [Ring A] [Algebra ℝ A]
     (H : I → I → ℝ) (c cDag : I → A) : A :=
   ∑ x, ∑ y, H x y • (cDag x * c y)
@@ -55,7 +64,7 @@ theorem fermionHamiltonian_def {I A : Type*} [Fintype I] [Ring A] [Algebra ℝ A
     (H : I → I → ℝ) (c cDag : I → A) :
     fermionHamiltonian H c cDag = ∑ x, ∑ y, H x y • (cDag x * c y) := (rfl)
 
-/-- Momentum-space annihilator `ĉ_m = ∑_x Φ_m(x) c_x` (`(2.16)`, `(3.15)`). -/
+/-- Momentum-space annihilator `ĉ_m = ∑_x Φ_m(x) c_x` (`(2.17)`, `(3.16)`). -/
 def modeAnnihilate {I A : Type*} [Fintype I] [AddCommMonoid A] [Module ℝ A]
     (Φ : I → I → ℝ) (c : I → A) (m : I) : A :=
   ∑ x, Φ m x • c x
@@ -64,7 +73,7 @@ theorem modeAnnihilate_def {I A : Type*} [Fintype I] [AddCommMonoid A] [Module �
     (Φ : I → I → ℝ) (c : I → A) (m : I) :
     modeAnnihilate Φ c m = ∑ x, Φ m x • c x := (rfl)
 
-/-- Momentum-space creator `ĉ_m† = ∑_x Φ_m(x) c_x†` (`(2.16)`, `(3.15)`). -/
+/-- Momentum-space creator `ĉ_m† = ∑_x Φ_m(x) c_x†` (`(2.17)`, `(3.16)`). -/
 def modeCreate {I A : Type*} [Fintype I] [AddCommMonoid A] [Module ℝ A]
     (Φ : I → I → ℝ) (cDag : I → A) (m : I) : A :=
   ∑ x, Φ m x • cDag x
@@ -937,13 +946,13 @@ private lemma summable_norm_op_smul_fock {I : Type*} {w : I → ℝ}
   exact mul_le_of_le_one_right (abs_nonneg _) (hop x)
 
 /-- Norm-convergent smeared annihilator `∑' x, w x • fockAnnihilateCLM x`
-for `w ∈ ℓ¹(I)` (`(3.15)`). -/
+for `w ∈ ℓ¹(I)` (`(3.16)`). -/
 def smearedAnnihilate {I : Type*} [LinearOrder I] (w : I → ℝ) :
     FockSpace I →L[ℝ] FockSpace I :=
   ∑' x, w x • fockAnnihilateCLM x
 
 /-- Norm-convergent smeared creator `∑' x, w x • fockCreateCLM x`
-for `w ∈ ℓ¹(I)` (`(3.15)`). -/
+for `w ∈ ℓ¹(I)` (`(3.16)`). -/
 def smearedCreate {I : Type*} [LinearOrder I] (w : I → ℝ) :
     FockSpace I →L[ℝ] FockSpace I :=
   ∑' x, w x • fockCreateCLM x

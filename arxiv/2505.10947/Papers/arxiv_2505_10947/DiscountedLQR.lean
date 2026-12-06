@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2505_10947.Defs
 public import PaperLib.Optimization.Control.Riccati.InfiniteHorizon
+
+import Papers.arxiv_2505_10947.Defs
 
 /-!
 # Discounted LQR: Riccati Equation, Bellman Optimality, and Monotonicity
@@ -40,10 +41,8 @@ under standard Lean axioms on canonical `Mathlib` and `PaperLib` matrix-control 
 ## Source correspondence
 
 Compiled source `main.tex` (`arXiv:2505.10947v1`):
-- `\eqref{eq:optimal_control}`, `\eqref{eq:discounted_are}` (repaired),
-  `\eqref{eq:linear_lqr_closed_loop}`,
-  `\eqref{eq:bellman_discounted}`: `discountedRiccatiStep`, `discountedLqrGain`,
-  `discountedClosedLoop`, `IsStabilizingDiscountedDARE`,
+- Eq. (2), Eq. (5) (repaired), Eq. (6), Eq. (40) (Appendix C): `discountedRiccatiStep`,
+  `discountedLqrGain`, `discountedClosedLoop`, `IsStabilizingDiscountedDARE`,
   `existsUnique_isStabilizingDiscountedDARE`, `le_discountedBellman`, `discountedBellman_eq`,
   `hasSum_discountedStageCost_of_isStabilizingDiscountedDARE`,
   `tsum_discountedStageCost_of_isStabilizingDiscountedDARE`,
@@ -53,9 +52,8 @@ Compiled source `main.tex` (`arXiv:2505.10947v1`):
 ## Formalization Notes
 
 In `main.tex:282, 285`, the printed discounted ARE and optimal feedback gain omit factors of
-$\gamma$ relative to `\eqref{eq:bellman_discounted}` (`main.tex:1317`) and
-`\label{example:scalar_lqr}` (`main.tex:335`). See `README.md#formalization-notes` and
-`Papers/arxiv_2505_10947/ErrataCounterexamples.lean`.
+$\gamma$ relative to Eq. (40) (Appendix C, `main.tex:1317`) and Example 3.3 (`main.tex:335`).
+See `README.md#formalization-notes` and `Papers/arxiv_2505_10947/ErrataCounterexamples.lean`.
 -/
 
 public section

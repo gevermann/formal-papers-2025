@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Urmisha Chatterjee, Karissa Huang,
    Ritabrata Karmakar, B. R. Vinay Kumar, Gábor Lugosi, Nandan Malhotra, Anirban Mandal, Maruf
-   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543 (draft 2026-05-28),
+   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543v2 (draft 2026-05-28),
    https://arxiv.org/abs/2506.21543. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -66,23 +66,24 @@ clique subset `S` of `k` vertices is chosen uniformly from `cliqueSubsets n k`, 
 
 ## Source correspondence
 
-From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543`,
+From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543v2`,
 draft 2026-05-28):
 
-- Section 1 (`[n]` and `E(S)`): `Edge`, `card_edge`, `cliqueSubsets`, `cliqueEdges`,
-  `card_cliqueEdges`.
-- Section 3:
+- Section 1 (`[n]` and `E(S)`, `arxiv_draft_May28_2026.tex:117`):
+  `Edge`, `card_edge`, `cliqueSubsets`, `cliqueEdges`, `card_cliqueEdges`.
+- Section 3 (Equations (1)--(2), `arxiv_draft_May28_2026.tex:188-205`):
   `nullMeasure`, `plantedMeasureGiven`, `altMeasure`, `testRisk`, `optimalTest`.
-- Appendix A.1: `likelihoodRatio`.
-- Section 3.1--3.2 and Section 4.7: `weightMatrix`, `centeredEntry`, `centeredOp`,
-  `isSymmetric_centeredOp`, `inner_centeredOp_eq`, `measurable_opNorm_centeredOp`.
+- Appendix A.1 (Equation (8), `arxiv_draft_May28_2026.tex:611-624`): `likelihoodRatio`.
+- Section 3.1--3.2 and Section 4.7 (`arxiv_draft_May28_2026.tex:254-265,500-538`):
+  `weightMatrix`, `centeredEntry`, `centeredOp`, `isSymmetric_centeredOp`, `inner_centeredOp_eq`,
+  `measurable_opNorm_centeredOp`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal InnerProductSpace RealInnerProductSpace
@@ -96,7 +97,7 @@ namespace Papers.arxiv_2506_21543
 abbrev Edge (n : ℕ) := {p : Fin n × Fin n // p.1 < p.2}
 
 /-- The `k`-element subsets of vertices in `Fin n`. -/
-def cliqueSubsets (n k : ℕ) : Finset (Finset (Fin n)) :=
+@[expose] def cliqueSubsets (n k : ℕ) : Finset (Finset (Fin n)) :=
   (Finset.univ : Finset (Fin n)).powersetCard k
 
 /-- Unfolding identity for `cliqueSubsets`. -/
@@ -120,7 +121,7 @@ theorem cliqueSubsets_nonempty {n k : ℕ} (hk : k ≤ n) : (cliqueSubsets n k).
   exact Nat.choose_pos hk
 
 /-- The finset of edges whose endpoints both belong to `S`. -/
-def cliqueEdges {n : ℕ} (S : Finset (Fin n)) : Finset (Edge n) :=
+@[expose] def cliqueEdges {n : ℕ} (S : Finset (Fin n)) : Finset (Edge n) :=
   Finset.univ.filter (fun e ↦ e.1.1 ∈ S ∧ e.1.2 ∈ S)
 
 /-- Unfolding identity for `cliqueEdges`. -/
@@ -198,7 +199,7 @@ theorem card_edge (n : ℕ) : Fintype.card (Edge n) = n.choose 2 := by
 /-! ### Null and Planted-Clique Graph Measures -/
 
 /-- Null distribution `G(n, P)` of i.i.d. edge weights with marginal law `P`. -/
-noncomputable def nullMeasure (n : ℕ) (P : Measure ℝ) : Measure (Edge n → ℝ) :=
+@[expose] noncomputable def nullMeasure (n : ℕ) (P : Measure ℝ) : Measure (Edge n → ℝ) :=
   Measure.pi fun _ : Edge n ↦ P
 
 /-- Unfolding identity for `nullMeasure`. -/
@@ -226,7 +227,7 @@ instance instIsProbabilityMeasureNullMeasure (n : ℕ) (P : Measure ℝ) [IsProb
 
 /-- Conditional distribution of edge weights given a planted clique on `S`: edges inside
 `cliqueEdges S` are drawn from `Q` and all remaining edges from `P`. -/
-noncomputable def plantedMeasureGiven (P Q : Measure ℝ) {n : ℕ} (S : Finset (Fin n)) :
+@[expose] noncomputable def plantedMeasureGiven (P Q : Measure ℝ) {n : ℕ} (S : Finset (Fin n)) :
     Measure (Edge n → ℝ) :=
   Measure.pi fun e : Edge n ↦ if e ∈ cliqueEdges S then Q else P
 
@@ -266,7 +267,7 @@ instance instIsProbabilityMeasurePlantedMeasureGiven (P Q : Measure ℝ) {n : �
 
 /-- Alternative distribution `G(n, k, P, Q)`: uniform mixture of `plantedMeasureGiven P Q S`
 over all `k`-vertex subsets `S ∈ cliqueSubsets n k`. -/
-noncomputable def altMeasure (n k : ℕ) (P Q : Measure ℝ) : Measure (Edge n → ℝ) :=
+@[expose] noncomputable def altMeasure (n k : ℕ) (P Q : Measure ℝ) : Measure (Edge n → ℝ) :=
   (Nat.choose n k : ℝ≥0∞)⁻¹ • ∑ S ∈ cliqueSubsets n k, plantedMeasureGiven P Q S
 
 /-- Unfolding identity for `altMeasure`. -/
@@ -436,7 +437,7 @@ theorem plantedMeasureGiven_real_preimage_eval (P Q : Measure ℝ) {n : ℕ} (S 
 
 /-- Total risk of a binary hypothesis test `T` between `ℙ₀` and `ℙ₁`, defined as the sum of
 Type I and Type II error probabilities. -/
-noncomputable def testRisk {n : ℕ} (ℙ₀ ℙ₁ : Measure (Edge n → ℝ))
+@[expose] noncomputable def testRisk {n : ℕ} (ℙ₀ ℙ₁ : Measure (Edge n → ℝ))
     (T : (Edge n → ℝ) → Bool) : ℝ :=
   ℙ₀.real {x | T x = true} + ℙ₁.real {x | T x = false}
 
@@ -461,7 +462,8 @@ theorem testRisk_le_two {n : ℕ} (ℙ₀ ℙ₁ : Measure (Edge n → ℝ))
 
 /-- Risk-optimal likelihood-ratio test `T^*` comparing the Radon--Nikodym derivatives of `ℙ₀` and
 `ℙ₁` against the common dominating measure `ℙ₀ + ℙ₁`. -/
-noncomputable def optimalTest {n : ℕ} (ℙ₀ ℙ₁ : Measure (Edge n → ℝ)) (x : Edge n → ℝ) : Bool := by
+@[expose] noncomputable def optimalTest {n : ℕ} (ℙ₀ ℙ₁ : Measure (Edge n → ℝ))
+    (x : Edge n → ℝ) : Bool := by
   classical
   exact decide (ℙ₀.rnDeriv (ℙ₀ + ℙ₁) x < ℙ₁.rnDeriv (ℙ₀ + ℙ₁) x)
 
@@ -518,7 +520,8 @@ theorem measurable_optimalTest {n : ℕ} (ℙ₀ ℙ₁ : Measure (Edge n → �
     simp [hpre]
 
 /-- Likelihood ratio `d(altMeasure n k P Q) / d(nullMeasure n P)` evaluated at `x`. -/
-noncomputable def likelihoodRatio (n k : ℕ) (P Q : Measure ℝ) (x : Edge n → ℝ) : ℝ≥0∞ :=
+@[expose] noncomputable def likelihoodRatio (n k : ℕ) (P Q : Measure ℝ)
+    (x : Edge n → ℝ) : ℝ≥0∞ :=
   (altMeasure n k P Q).rnDeriv (nullMeasure n P) x
 
 /-- Unfolding identity for `likelihoodRatio`. -/
@@ -535,7 +538,7 @@ theorem measurable_likelihoodRatio (n k : ℕ) (P Q : Measure ℝ) :
 
 /-- Symmetric `n × n` adjacency-weight matrix induced by edge weights `x : Edge n → ℝ`, with
 zero diagonal. -/
-def weightMatrix {n : ℕ} (x : Edge n → ℝ) (i j : Fin n) : ℝ :=
+@[expose] def weightMatrix {n : ℕ} (x : Edge n → ℝ) (i j : Fin n) : ℝ :=
   if h₁ : i < j then x ⟨(i, j), h₁⟩
   else if h₂ : j < i then x ⟨(j, i), h₂⟩
   else 0
@@ -574,7 +577,7 @@ theorem weightMatrix_of_gt {n : ℕ} (x : Edge n → ℝ) {i j : Fin n} (h : j <
   simp [weightMatrix, lt_asymm h, h]
 
 /-- Entries of the centered weight matrix `X - μ(J - I)`, subtracting `μ` off the diagonal. -/
-def centeredEntry {n : ℕ} (x : Edge n → ℝ) (μ : ℝ) (i j : Fin n) : ℝ :=
+@[expose] def centeredEntry {n : ℕ} (x : Edge n → ℝ) (μ : ℝ) (i j : Fin n) : ℝ :=
   weightMatrix x i j - if i = j then 0 else μ
 
 /-- Unfolding identity for `centeredEntry`. -/
@@ -613,7 +616,7 @@ theorem centeredEntry_of_ne {n : ℕ} (x : Edge n → ℝ) (μ : ℝ) {i j : Fin
 
 /-- Continuous linear operator on `EuclideanSpace ℝ (Fin n)` induced by the centered weight
 matrix `centeredEntry x μ`. -/
-noncomputable def centeredOp (n : ℕ) (x : Edge n → ℝ) (μ : ℝ) :
+@[expose] noncomputable def centeredOp (n : ℕ) (x : Edge n → ℝ) (μ : ℝ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun y ↦ WithLp.toLp 2 fun i ↦ ∑ j : Fin n, centeredEntry x μ i j * y j

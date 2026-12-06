@@ -67,7 +67,10 @@ structure ZornImaginary where
   /-- Membership in `TauCeti.Octonion.imaginary ℝ` (`trace = 0`). -/
   property : val ∈ TauCeti.Octonion.imaginary ℝ
 
+attribute [nolint defsWithUnderscore] ZornImaginary.val
+
 /-- Embedding of `ZornImaginary` into `PiLp 1 (fun _ : Fin 7 ↦ ℝ)` via `zornCoord`. -/
+@[nolint defsWithUnderscore]
 def zornImagToPiLp (u : ZornImaginary) : PiLp 1 (fun _ : Fin 7 ↦ ℝ) :=
   WithLp.toLp 1 (fun i : Fin 7 ↦ zornCoord u.val i.succ)
 
@@ -93,6 +96,7 @@ theorem zornImagToPiLp_injective : Function.Injective zornImagToPiLp := fun u v 
     exact hu.trans hv.symm
   exact ZornImaginary.ext (zornCoord.injective hfull)
 
+@[nolint defsWithUnderscore]
 instance instNormedAddCommGroupZornImaginary : NormedAddCommGroup ZornImaginary where
   zero := ⟨0, Submodule.zero_mem _⟩
   add u v := ⟨u.val + v.val, Submodule.add_mem _ u.property v.property⟩
@@ -147,6 +151,7 @@ theorem ZornImaginary.val_neg (u : ZornImaginary) : (-u).val = -u.val := by rfl
 @[simp, grind =]
 theorem ZornImaginary.val_sub (u v : ZornImaginary) : (u - v).val = u.val - v.val := by rfl
 
+@[nolint defsWithUnderscore]
 instance instNormedSpaceZornImaginary : NormedSpace ℝ ZornImaginary where
   smul r u := ⟨r • u.val, Submodule.smul_mem _ r u.property⟩
   one_smul u := ZornImaginary.ext (one_smul ℝ u.val)
@@ -170,6 +175,7 @@ instance instNormedSpaceZornImaginary : NormedSpace ℝ ZornImaginary where
 @[simp, grind =]
 theorem ZornImaginary.val_smul (r : ℝ) (u : ZornImaginary) : (r • u).val = r • u.val := by rfl
 
+@[nolint defsWithUnderscore]
 instance instBracketZornImaginary : Bracket ZornImaginary ZornImaginary where
   bracket u v := ⟨u.val * v.val - v.val * u.val, comm_mem_imaginary u.val v.val⟩
 
@@ -178,6 +184,7 @@ instance instBracketZornImaginary : Bracket ZornImaginary ZornImaginary where
 theorem val_lie_zornImaginary (u v : ZornImaginary) :
     ⁅u, v⁆.val = u.val * v.val - v.val * u.val := by rfl
 
+@[nolint defsWithUnderscore]
 instance instNormedMalcevRingZornImaginary : NormedMalcevRing ZornImaginary :=
   @NormedMalcevRing.mk ZornImaginary instNormedAddCommGroupZornImaginary instBracketZornImaginary
     (fun u v w ↦ by
@@ -203,6 +210,7 @@ instance instNormedMalcevRingZornImaginary : NormedMalcevRing ZornImaginary :=
         AltMalcev.toRing_of] at hm
       exact hm)
 
+@[nolint defsWithUnderscore]
 instance instNormedMalcevAlgebraZornImaginary : NormedMalcevAlgebra ℝ ZornImaginary :=
   @NormedMalcevAlgebra.mk ℝ _ ZornImaginary
     instNormedMalcevRingZornImaginary instNormedSpaceZornImaginary
@@ -222,6 +230,7 @@ instance instNormedMalcevAlgebraZornImaginary : NormedMalcevAlgebra ℝ ZornImag
       exact hm)
 
 /-- Split-Fano basis units packaged in `ZornImaginary`. -/
+@[nolint defsWithUnderscore]
 def zornImagUnit (i : Fin 7) : ZornImaginary :=
   ⟨zornImagBasis i, zornImagBasis_mem_imaginary i⟩
 
@@ -235,6 +244,7 @@ private def zornImagValAddHom : ZornImaginary →+ TauCeti.Octonion ℝ where
   map_add' _ _ := rfl
 
 /-- Linear coordinate isomorphism `ZornImaginary ≃ₗ[ℝ] (Fin 7 → ℝ)` in `zornImagBasis`. -/
+@[nolint defsWithUnderscore]
 def zornImagCoord : ZornImaginary ≃ₗ[ℝ] (Fin 7 → ℝ) where
   toFun u i := zornCoord u.val i.succ
   invFun c := ∑ i : Fin 7, c i • zornImagUnit i
@@ -330,6 +340,7 @@ theorem norm_lie_zornImaginary_le (u v : ZornImaginary) :
     _ = 2 * ‖xu‖ * ‖xv‖ := by ring
 
 /-- Explicit `MalcevHom` embedding of `ZornImaginary` into `AltMalcev ZornOctonion`. -/
+@[nolint defsWithUnderscore]
 def zornImaginaryToAlt : MalcevHom ℝ ZornImaginary (AltMalcev ZornOctonion) where
   toFun u := AltMalcev.of ⟨u.val⟩
   map_add' _ _ := rfl
@@ -435,6 +446,7 @@ end ZornImaginaryAlgebra
 section EuclideanCounterexample
 
 /-- Positive-definite Euclidean inner product on `ZornImaginary` in `zornImagBasis`. -/
+@[nolint defsWithUnderscore]
 def zornImagEuclideanInner (u v : ZornImaginary) : ℝ :=
   ∑ i : Fin 7, zornImagCoord u i * zornImagCoord v i
 
@@ -450,6 +462,7 @@ theorem zornImagEuclideanInner_apply (u v : ZornImaginary) :
 
 /-- Squared positive-definite Euclidean norm `‖u‖₂^2 = ∑ i : Fin 7, (zornImagCoord u i) ^ 2`
 on `ZornImaginary`. -/
+@[nolint defsWithUnderscore]
 def zornImagEuclideanNormSq (u : ZornImaginary) : ℝ :=
   ∑ i : Fin 7, (zornImagCoord u i) ^ 2
 

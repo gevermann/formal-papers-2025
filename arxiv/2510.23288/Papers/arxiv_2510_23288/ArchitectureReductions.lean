@@ -18,7 +18,7 @@ public import Papers.arxiv_2510_23288.TorsorCNN
 /-!
 # Homogeneous-Space Mackey Convolutions and Architectural Reductions
 
-Formalization under standard Lean axioms of Section 2.1 (`sec:works`) and Section 4.3
+Formalization under standard Lean axioms of Section 2.1 (`sec:works`) and Remark 4.9 in Section 4.2
 (`rem:reduction`) of Li, Arya, and Ghrist (`arXiv:2510.23288v1`):
 1. Mackey feature fields on $G/H$ (`IsMackeyField`, `MackeySubmodule`), bi-equivariant kernels
    (`IsBiEquivariantKernel`), group cross-correlations (`groupCorr`) and convolutions (`groupConv`),
@@ -38,9 +38,17 @@ Formalization under standard Lean axioms of Section 2.1 (`sec:works`) and Sectio
   and representing arbitrary $G$-equivariant linear maps requires $\kappa(h_2 g h_1) =
   \rho_W(h_2)\,\kappa(g)\,\rho_V(h_1)$ (`groupConv_isMackeyField`, `groupCorr_isMackeyField`,
   `exists_isBiEquivariantKernel_groupCorr`).
+* Section 2.1 (`arXiv:2510.23288v1`, `arXiv_version.tex`, lines 246–254) summarizes $G$-CNNs on
+  homogeneous spaces $G/H$ for Lie groups $G$ in prose. Here `IsMackeyField`,
+  `IsBiEquivariantKernel`, `MackeySubmodule`, and `leftTranslateMackey` hold for arbitrary groups
+  `G` and subgroups `H ≤ G`, while the convolution/cross-correlation operators (`groupCorr`,
+  `groupConv`) and representation theorem (`exists_isBiEquivariantKernel_groupCorr`) are
+  formalized for finite groups `[Fintype G]` over a field with `[NeZero (Fintype.card H : k)]`,
+  where every $G$-equivariant linear map is represented by a pointwise function kernel rather than
+  a distribution.
 -/
 
-@[expose] public section
+public section
 
 universe u x y z₁ z₂
 
@@ -54,7 +62,9 @@ namespace Papers.arxiv_2510_23288
 section Mackey
 
 /-- Left translation `(leftTranslateField g₀ f) g = f (g₀⁻¹ * g)` on functions `G → V`. -/
-def leftTranslateField {G V : Type*} [Group G] (g₀ : G) (f : G → V) : G → V := fun g ↦ f (g₀⁻¹ * g)
+@[expose, nolint defsWithUnderscore]
+def leftTranslateField {G V : Type*} [Group G] (g₀ : G) (f : G → V) : G → V :=
+  fun g ↦ f (g₀⁻¹ * g)
 
 @[simp] theorem leftTranslateField_apply {G V : Type*} [Group G] (g₀ : G) (f : G → V) (g : G) :
     leftTranslateField g₀ f g = f (g₀⁻¹ * g) := rfl
@@ -63,10 +73,12 @@ variable {k G V W : Type*} [CommRing k] [Group G]
   [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
 
 /-- Mackey condition `f (g * h) = ρ h⁻¹ (f g)` for `H ≤ G` and `ρ : Representation k H V`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMackeyField (H : Subgroup G) (ρ : Representation k H V) (f : G → V) : Prop :=
   ∀ (g : G) (h : H), f (g * h) = ρ h⁻¹ (f g)
 
 /-- Bi-equivariance `κ (h₂ * g * h₁) v = ρ_out h₂ (κ g (ρ_in h₁ v))` for `H ≤ G`. -/
+@[expose, nolint defsWithUnderscore]
 def IsBiEquivariantKernel (H : Subgroup G)
     (ρ_in : Representation k H V) (ρ_out : Representation k H W) (κ : G → V →ₗ[k] W) : Prop :=
   ∀ (g : G) (h₁ h₂ : H) (v : V), κ (h₂ * g * h₁) v = ρ_out h₂ (κ g (ρ_in h₁ v))
@@ -78,7 +90,9 @@ theorem leftTranslateField_isMackeyField (H : Subgroup G) (ρ : Representation k
   fun g h ↦ by simp only [leftTranslateField, ← mul_assoc]; exact hf (g₀⁻¹ * g) h
 
 /-- The `k`-submodule of `G → V` consisting of Mackey fields for `(H, ρ)`. -/
-def MackeySubmodule (H : Subgroup G) (ρ : Representation k H V) : Submodule k (G → V) where
+@[expose, nolint defsWithUnderscore]
+def MackeySubmodule (H : Subgroup G) (ρ : Representation k H V) :
+    Submodule k (G → V) where
   carrier := {f : G → V | IsMackeyField H ρ f}
   add_mem' hf₁ hf₂ g h := by simp only [Pi.add_apply, hf₁ g h, hf₂ g h, map_add]
   zero_mem' _ _ := by simp
@@ -88,6 +102,7 @@ def MackeySubmodule (H : Subgroup G) (ρ : Representation k H V) : Submodule k (
     f ∈ MackeySubmodule H ρ ↔ IsMackeyField H ρ f := Iff.rfl
 
 /-- Left translation by `g₀ : G` restricted to `MackeySubmodule H ρ` as a `k`-linear map. -/
+@[expose, nolint defsWithUnderscore]
 def leftTranslateMackey (H : Subgroup G) (ρ : Representation k H V) (g₀ : G) :
     MackeySubmodule H ρ →ₗ[k] MackeySubmodule H ρ where
   toFun f := ⟨leftTranslateField g₀ f.1, leftTranslateField_isMackeyField H ρ g₀ f.2⟩
@@ -99,6 +114,7 @@ def leftTranslateMackey (H : Subgroup G) (ρ : Representation k H V) (g₀ : G) 
     (leftTranslateMackey H ρ g₀ f).1 g = leftTranslateField g₀ f.1 g := rfl
 
 /-- Group cross-correlation `(groupCorr κ f) g = ∑ u : G, κ (g⁻¹ * u) (f u)` on finite `G`. -/
+@[expose, nolint defsWithUnderscore]
 def groupCorr [Fintype G] (κ : G → V →ₗ[k] W) (f : G → V) : G → W :=
     fun g ↦ ∑ u : G, κ (g⁻¹ * u) (f u)
 
@@ -127,6 +143,7 @@ theorem groupCorr_leftTranslate [Fintype G] (κ : G → V →ₗ[k] W) (g₀ : G
     simp [mul_inv_rev, mul_assoc]).symm
 
 /-- Group cross-correlation with a bi-equivariant kernel between Mackey submodules. -/
+@[expose, nolint defsWithUnderscore]
 def groupCorrMackey [Fintype G] (H : Subgroup G)
     (ρ_in : Representation k H V) (ρ_out : Representation k H W)
     (κ : G → V →ₗ[k] W) (hκ : IsBiEquivariantKernel H ρ_in ρ_out κ) :
@@ -269,6 +286,7 @@ variable {k G V W : Type*} [CommRing k] [Group G]
   [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
 
 /-- Group convolution `(groupConv κ f) g = ∑ u : G, κ (u⁻¹ * g) (f u)` on finite `G`. -/
+@[expose, nolint defsWithUnderscore]
 def groupConv [Fintype G] (κ : G → V →ₗ[k] W) (f : G → V) : G → W :=
     fun g ↦ ∑ u : G, κ (u⁻¹ * g) (f u)
 
@@ -401,6 +419,139 @@ theorem section2_1_literal_biEquivariant_groupCorr_eq_zero :
       map_zero, Pi.zero_apply]
   exact ⟨hzero, fun heq ↦ hf_ne (hzero ▸ heq.symm)⟩
 
+private def perm3Cycle : Equiv.Perm (Fin 3) :=
+  Equiv.swap 0 1 * Equiv.swap 1 2
+
+private def perm3Subgroup : Subgroup (Equiv.Perm (Fin 3)) where
+  carrier := {x | x = 1 ∨ x = perm3Cycle ∨ x = perm3Cycle * perm3Cycle}
+  one_mem' := Or.inl rfl
+  mul_mem' := by decide
+  inv_mem' := by decide
+
+private instance : DecidablePred (· ∈ perm3Subgroup) :=
+  fun x ↦ inferInstanceAs (Decidable (x = 1 ∨ x = perm3Cycle ∨ x = perm3Cycle * perm3Cycle))
+
+private def perm3Rep : Representation ℚ perm3Subgroup (Fin 3 → ℚ) where
+  toFun h :=
+    { toFun := fun v i ↦ v (h.1⁻¹ i)
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+  map_one' := by ext v i; simp
+  map_mul' _ _ := by ext v i; simp [mul_inv_rev]
+
+private noncomputable def perm3Kernel :
+    Equiv.Perm (Fin 3) → (Fin 3 → ℚ) →ₗ[ℚ] (Fin 3 → ℚ) :=
+  fun g ↦ if hg : g ∈ perm3Subgroup then perm3Rep ⟨g, hg⟩ else 0
+
+/-- Unconditional non-vacuity witness for `IsMackeyField`, `IsBiEquivariantKernel`, `groupCorr`,
+and `groupConv` on the non-abelian group `Equiv.Perm (Fin 3)` with proper alternating-order-3
+subgroup `H` and non-involution permutation representation `ρ`. -/
+theorem mackey_witness_nontrivial :
+    ∃ (G : Type) (_ : Group G) (_ : Fintype G) (H : Subgroup G) (_ : Fintype H)
+      (ρ : Representation ℚ H (Fin 3 → ℚ))
+      (κ : G → (Fin 3 → ℚ) →ₗ[ℚ] (Fin 3 → ℚ)) (f : MackeySubmodule H ρ),
+      (∃ g₁ g₂ : G, g₁ * g₂ ≠ g₂ * g₁) ∧ H ≠ ⊥ ∧ H ≠ ⊤ ∧
+      (∃ h : H, ρ h ≠ ρ h⁻¹) ∧ κ ≠ 0 ∧ f.1 ≠ 0 ∧
+      IsBiEquivariantKernel H ρ ρ κ ∧
+      IsMackeyField H ρ (groupCorr κ f.1) ∧ groupCorr κ f.1 ≠ 0 ∧
+      IsMackeyField H ρ (groupConv κ f.1) ∧ groupConv κ f.1 ≠ 0 := by
+  let v₀ : Fin 3 → ℚ := fun i ↦ if i = 0 then 1 else 0
+  let f : MackeySubmodule perm3Subgroup perm3Rep := mackeyAtomLinear perm3Subgroup perm3Rep 1 v₀
+  have hnoncomm : Equiv.swap (0 : Fin 3) 1 * Equiv.swap 1 2 ≠
+      Equiv.swap 1 2 * Equiv.swap 0 1 := by decide
+  have hH_ne_bot : perm3Subgroup ≠ ⊥ := fun h ↦ by
+    have : perm3Cycle ∈ (⊥ : Subgroup (Equiv.Perm (Fin 3))) := h ▸ Or.inr (Or.inl rfl)
+    exact (by decide : perm3Cycle ≠ 1) this
+  have hH_ne_top : perm3Subgroup ≠ ⊤ := fun h ↦ by
+    have : Equiv.swap (0 : Fin 3) 1 ∈ perm3Subgroup := h ▸ Subgroup.mem_top _
+    exact (by decide : Equiv.swap (0 : Fin 3) 1 ∉ perm3Subgroup) this
+  have hρ_noninv : perm3Rep ⟨perm3Cycle, Or.inr (Or.inl rfl)⟩ ≠
+      perm3Rep ⟨perm3Cycle, Or.inr (Or.inl rfl)⟩⁻¹ := fun h ↦ by
+    have h1 := congrFun (DFunLike.congr_fun h v₀) 1
+    simp only [perm3Rep, MonoidHom.coe_mk, OneHom.coe_mk, LinearMap.coe_mk, AddHom.coe_mk,
+      perm3Cycle, v₀] at h1
+    exact absurd h1 (by decide)
+  have hκ_ne : perm3Kernel ≠ 0 := fun h ↦ by
+    have h0 : perm3Kernel 1 v₀ 0 = 0 := congrFun (DFunLike.congr_fun (congrFun h 1) v₀) 0
+    have h1 : perm3Kernel 1 v₀ 0 = 1 := by
+      simp only [perm3Kernel, perm3Subgroup.one_mem, ↓reduceDIte, perm3Rep, MonoidHom.coe_mk,
+        OneHom.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, v₀]
+      rfl
+    linarith
+  have hf_ne : f.1 ≠ 0 := fun h ↦ by
+    have h0 : f.1 1 0 = 0 := congrFun (congrFun h 1) 0
+    have h1 : f.1 1 0 = 1 := by
+      change mackeyAtom perm3Subgroup perm3Rep 1 v₀ 1 0 = 1
+      simp only [mackeyAtom, inv_one, one_mul, perm3Subgroup.one_mem, ↓reduceDIte, perm3Rep,
+        MonoidHom.coe_mk, OneHom.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, v₀]
+      rfl
+    linarith
+  have hκ_bieq : IsBiEquivariantKernel perm3Subgroup perm3Rep perm3Rep perm3Kernel := by
+    intro g h₁ h₂ v
+    by_cases hg : g ∈ perm3Subgroup
+    · have hmem : (h₂ : Equiv.Perm (Fin 3)) * g * h₁ ∈ perm3Subgroup :=
+        perm3Subgroup.mul_mem (perm3Subgroup.mul_mem h₂.2 hg) h₁.2
+      simp only [perm3Kernel, hg, hmem, ↓reduceDIte]
+      rw [show (⟨(h₂ : Equiv.Perm (Fin 3)) * g * h₁, hmem⟩ : perm3Subgroup) =
+        h₂ * ⟨g, hg⟩ * h₁ from rfl, map_mul, map_mul]
+      rfl
+    · have hmem : (h₂ : Equiv.Perm (Fin 3)) * g * h₁ ∉ perm3Subgroup := fun h' ↦ hg (by
+        have := perm3Subgroup.mul_mem (perm3Subgroup.mul_mem (perm3Subgroup.inv_mem h₂.2) h')
+          (perm3Subgroup.inv_mem h₁.2)
+        simpa [mul_assoc] using this)
+      simp only [perm3Kernel, hg, hmem, ↓reduceDIte, LinearMap.zero_apply, map_zero]
+  have hcorr_ne : groupCorr perm3Kernel f.1 ≠ 0 := fun h ↦ by
+    have h0 := congrFun (congrFun h 1) 0
+    simp only [groupCorr_def, inv_one, one_mul, Finset.sum_apply, Pi.zero_apply] at h0
+    have hterm : ∀ u : Equiv.Perm (Fin 3),
+        perm3Kernel u (f.1 u) 0 = if u ∈ perm3Subgroup then (1 : ℚ) else 0 := fun u ↦ by
+      by_cases hu : u ∈ perm3Subgroup
+      · have huinv : u⁻¹ ∈ perm3Subgroup := perm3Subgroup.inv_mem hu
+        have hfu : f.1 u = perm3Rep ⟨u⁻¹, huinv⟩ v₀ := by
+          simp [f, mackeyAtomLinear, mackeyAtom, hu]
+        rw [hfu]
+        simp only [perm3Kernel, hu, ↓reduceDIte, perm3Rep, MonoidHom.coe_mk, OneHom.coe_mk,
+          LinearMap.coe_mk, AddHom.coe_mk, v₀]
+        change (if (u⁻¹⁻¹ * u⁻¹) 0 = 0 then (1 : ℚ) else 0) = 1
+        simp
+      · simp [perm3Kernel, hu]
+    simp_rw [hterm] at h0
+    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one,
+      show (Finset.univ.filter (· ∈ perm3Subgroup)).card = 3 by decide] at h0
+    norm_num at h0
+  have hconv_ne : groupConv perm3Kernel f.1 ≠ 0 := fun h ↦ by
+    have h0 := congrFun (congrFun h 1) 0
+    simp only [groupConv_def, mul_one, Finset.sum_apply, Pi.zero_apply] at h0
+    have hterm : ∀ u : Equiv.Perm (Fin 3),
+        perm3Kernel u⁻¹ (f.1 u) 0 =
+          if u ∈ perm3Subgroup then v₀ ((u * u) 0) else 0 := fun u ↦ by
+      by_cases hu : u ∈ perm3Subgroup
+      · have huinv : u⁻¹ ∈ perm3Subgroup := perm3Subgroup.inv_mem hu
+        have hfu : f.1 u = perm3Rep ⟨u⁻¹, huinv⟩ v₀ := by
+          simp [f, mackeyAtomLinear, mackeyAtom, hu]
+        rw [hfu]
+        simp only [perm3Kernel, huinv, ↓reduceDIte, hu, ↓reduceIte, perm3Rep, MonoidHom.coe_mk,
+          OneHom.coe_mk, LinearMap.coe_mk, AddHom.coe_mk]
+        change v₀ ((u⁻¹⁻¹ * u⁻¹⁻¹) 0) = v₀ ((u * u) 0)
+        simp
+      · have huinv : u⁻¹ ∉ perm3Subgroup := fun h' ↦ hu (by simpa using perm3Subgroup.inv_mem h')
+        simp [perm3Kernel, huinv, hu]
+    simp_rw [hterm] at h0
+    have hfilter : Finset.univ.filter (· ∈ perm3Subgroup) =
+        {1, perm3Cycle, perm3Cycle * perm3Cycle} := by
+      ext u; simp [perm3Subgroup]
+    rw [← Finset.sum_filter, hfilter, Finset.sum_insert (by decide),
+      Finset.sum_insert (by decide), Finset.sum_singleton] at h0
+    have he1 : ((1 : Equiv.Perm (Fin 3)) * 1) 0 = 0 := rfl
+    have he2 : (perm3Cycle * perm3Cycle) 0 = 2 := by decide
+    have he3 : (perm3Cycle * perm3Cycle * (perm3Cycle * perm3Cycle)) 0 = 1 := by decide
+    rw [he1, he2, he3] at h0
+    norm_num [v₀] at h0
+  exact ⟨Equiv.Perm (Fin 3), inferInstance, inferInstance, perm3Subgroup, inferInstance,
+    perm3Rep, perm3Kernel, f, ⟨_, _, hnoncomm⟩, hH_ne_bot, hH_ne_top, ⟨_, hρ_noninv⟩,
+    hκ_ne, hf_ne, hκ_bieq, groupCorr_isMackeyField _ _ _ hκ_bieq f.2, hcorr_ne,
+    groupConv_isMackeyField _ _ _ hκ_bieq f.2, hconv_ne⟩
+
 end Mackey
 
 /-! ### Architectural Specializations (`rem:reduction`) -/
@@ -408,6 +559,7 @@ end Mackey
 section Reductions
 
 /-- **$G$-CNN specialization on $G/H$ (`rem:reduction`)**: edge potential valued in `H ≤ G`. -/
+@[nolint defsWithUnderscore]
 abbrev SubgroupPotential {V : Type u} (X : SimpleGraph V) {G : Type x} [Group G] (H : Subgroup G) :
     Type _ :=
   X.EdgePotential H
@@ -544,8 +696,13 @@ end Grid
 
 /-- The planar rotation subgroup $\mathrm{SO}(2) \le \mathrm{SO}(3)$ fixing the third coordinate
 axis, realized as the range of `Matrix.SpecialOrthogonalGroup.stabilizerEmb`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def so2SubgroupSO3 : Subgroup (Matrix.specialOrthogonalGroup (Fin 3) ℝ) :=
   (Matrix.SpecialOrthogonalGroup.stabilizerEmb (by decide : 2 ≤ 3)).range
+
+/-- Definitional characterization of `so2SubgroupSO3`. -/
+theorem so2SubgroupSO3_def :
+    so2SubgroupSO3 = (Matrix.SpecialOrthogonalGroup.stabilizerEmb (by decide : 2 ≤ 3)).range := rfl
 
 private theorem torsorConvLayer_fin3_witness_helper {G : Type*} [Group G]
     (ρ : Representation ℝ G (EuclideanSpace ℝ (Fin 3))) (R : Fin 3 → G) (hR0 : R 0 = 1) (g₀ : G)
@@ -630,6 +787,7 @@ theorem torsorConvLayer_subgroup_witness_nontrivial :
 
 /-- **Gauge-CNN specialization (`rem:reduction`)**: parallel-transport edge potential in
 $\mathrm{SO}(d)$. -/
+@[nolint defsWithUnderscore]
 abbrev SpecialOrthogonalPotential {V : Type u} (X : SimpleGraph V) (d : ℕ) : Type _ :=
   X.EdgePotential (Matrix.specialOrthogonalGroup (Fin d) ℝ)
 
@@ -655,6 +813,7 @@ variable {V : Type u} {X : SimpleGraph V} [X.LocallyFinite] {k : Type y} [Field 
 
 /-- Pointwise evaluation of an edge-dependent Torsor Convolution Layer (`rem:reduction`,
 Footnotes 1–2). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def edgeKernelTorsorConvApply (ψ : X.EdgePotential G)
     (κ : G → F_in →ₗ[k] F_out) (w : EdgeWeight X k) (f_in : V → F_in) (v : V) : F_out := by
   classical
@@ -664,6 +823,7 @@ noncomputable def edgeKernelTorsorConvApply (ψ : X.EdgePotential G)
 
 /-- Edge-dependent Torsor Convolution Layer (`def:torsor_conv_layer`, `rem:reduction` Footnotes
 1–2) as a `k`-linear map `(V → F_in) →ₗ[k] (V → F_out)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def edgeKernelTorsorConvLayer (ψ : X.EdgePotential G)
     (κ : G → F_in →ₗ[k] F_out) (w : EdgeWeight X k) : (V → F_in) →ₗ[k] (V → F_out) where
   toFun := edgeKernelTorsorConvApply ψ κ w
@@ -712,6 +872,30 @@ theorem edgeKernelTorsorConvLayer_gaugeEquivariant (ρ_in : Representation k G F
   · rw [map_smul, map_sum]; congr 1; refine Finset.sum_congr rfl fun u _ ↦ ?_
     rw [show ((ψ.gaugeTransform γ) (neighborDart X v u))⁻¹ =
       (γ v)⁻¹ * (ψ (neighborDart X v u))⁻¹ * γ u.1 by
+      simp [SimpleGraph.EdgePotential.gaugeTransform_apply, mul_inv_rev, mul_assoc],
+      hκ (ψ (neighborDart X v u))⁻¹ (γ u.1) (γ v)⁻¹ (ρ_in (γ u.1)⁻¹ (f_in u.1)),
+      Representation.self_inv_apply, map_smul]
+
+/-- **Subgroup gauge equivariance of edge-kernel Torsor Convolution Layers (`rem:reduction`,
+Footnotes 1–2)** for `H ≤ G`, an `H`-bi-equivariant kernel `κ : G → F_in →ₗ[k] F_out`, and an
+`H`-valued gauge transformation `γ : V → H`. -/
+theorem edgeKernelTorsorConvLayer_subgroup_gaugeEquivariant (H : Subgroup G)
+    (ρ_in : Representation k H F_in) (ρ_out : Representation k H F_out)
+    (ψ : X.EdgePotential G) (κ : G → F_in →ₗ[k] F_out)
+    (hκ : IsBiEquivariantKernel H ρ_in ρ_out κ)
+    (w : EdgeWeight X k) (γ : V → H) (f_in : V → F_in) :
+    edgeKernelTorsorConvLayer (ψ.gaugeTransform (fun v ↦ (γ v : G))) κ w
+        (gaugeTransformFeature ρ_in γ f_in) =
+      gaugeTransformFeature ρ_out γ (edgeKernelTorsorConvLayer ψ κ w f_in) := by
+  classical
+  ext v; simp only [edgeKernelTorsorConvLayer_apply, edgeKernelTorsorConvApply,
+    gaugeTransformFeature_apply]
+  split_ifs
+  · have h1 : (1 : G) = ((γ v)⁻¹ : H) * 1 * (γ v : G) := by simp
+    rw [h1, hκ 1 (γ v) (γ v)⁻¹ (ρ_in (γ v)⁻¹ (f_in v)), Representation.self_inv_apply, ← h1]
+  · rw [map_smul, map_sum]; congr 1; refine Finset.sum_congr rfl fun u _ ↦ ?_
+    rw [show ((ψ.gaugeTransform (fun x ↦ (γ x : G))) (neighborDart X v u))⁻¹ =
+      (((γ v)⁻¹ : H) : G) * (ψ (neighborDart X v u))⁻¹ * (γ u.1 : G) by
       simp [SimpleGraph.EdgePotential.gaugeTransform_apply, mul_inv_rev, mul_assoc],
       hκ (ψ (neighborDart X v u))⁻¹ (γ u.1) (γ v)⁻¹ (ρ_in (γ u.1)⁻¹ (f_in u.1)),
       Representation.self_inv_apply, map_smul]

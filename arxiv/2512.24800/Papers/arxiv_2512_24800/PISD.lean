@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amaresh Mahato, Sampad Das, and Manasi
-   Mandal, "A Study of S-primary Ideals in Commutative Semirings", arXiv:2512.24800,
+   Mandal, "A Study of S-primary Ideals in Commutative Semirings", arXiv:2512.24800v1,
    https://arxiv.org/abs/2512.24800v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.RingTheory.PrincipalIdealDomain
 Characterization and structural properties of `S`-primary ideals, their radicals, and their
 `S`-radicals in principal ideal semidomains (PISDs), together with concrete semiring models
 `(ℕ, gcd, ·)` and `(ℕ, +, ·)`, formalized from Section 3 ("S-Primary ideals in PISD") of
-`main.tex` (`arXiv:2512.24800`) under standard Lean axioms.
+`main.tex` (`arXiv:2512.24800v1`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,29 +53,30 @@ Characterization and structural properties of `S`-primary ideals, their radicals
 
 ## Source correspondence
 
-* `arXiv:2512.24800` (`main.tex`, Section 3, lines 520–691):
+* `arXiv:2512.24800v1` (`main.tex`, Section 3, lines 520–691):
   - PISD preliminaries and prime sets (lines 522–548): `Irreducible.prime_of_pisd`,
     `Ideal.IsPrime.isMaximal_of_pisd`, `exists_irreducible_pow_of_isPrimary_pisd`,
     `pisdPrimes`, `pisdPrimes_def`, `mem_pisdPrimes_iff`, `pisdPrimesMeeting`,
     `pisdPrimesMeeting_def`, `mem_pisdPrimesMeeting_iff`, `mem_pisdPrimesMeeting_iff_exists_dvd`,
     `pisdPrimesMeeting_subset`.
-  - Example (lines 529–531): `GcdNat` (with `GcdNat.zero_val`, `GcdNat.one_val`,
+  - Example 3.1 (lines 529–531): `GcdNat` (with `GcdNat.zero_val`, `GcdNat.one_val`,
     `GcdNat.add_val`, `GcdNat.mul_val`, `GcdNat.pow_val`), `GcdNat.instCommSemiring`,
     `GcdNat.instNontrivial`, `GcdNat.instNoZeroDivisors`, `GcdNat.instIsCancelMulZero`,
     `GcdNat.instIsDomain`, `GcdNat.instIsPrincipalIdealRing`, `GcdNat.dvd_iff`,
     `GcdNat.isUnit_iff`, `GcdNat.irreducible_iff`.
-  - Theorem (lines 549–595): `isSPrimary_iff_exists_irreducible_pow_pisd`,
+  - Theorem 3.3 (lines 549–595): `isSPrimary_iff_exists_irreducible_pow_pisd`,
     `isSPrime_span_mul_irreducible_pisd`, and zero-ideal counterexample
     `not_exists_irreducible_pow_bot_gcdNat`.
-  - Example (lines 597–611): `pisdPrimesMeeting_gcdNat_powers_three`,
+  - Example 3.4 (lines 597–611): `pisdPrimesMeeting_gcdNat_powers_three`,
     `isSPrimary_gcdNat_powers_three_iff`, `isSPrimary_gcdNat_witness`.
-  - Theorem (lines 613–646): `IsSPrimary.isSMaximal_radical_pisd`, together with counterexamples
-    `not_isSMaximal_bot_radical_gcdNat` and `radical_span_nine_mul_twentyfive_gcdNat_ne`.
-  - Proposition (lines 648–665): `pisdSRadical`, `pisdSRadical_def`, `mem_pisdSRadical_iff`,
+  - Theorem 3.5 (lines 613–646): `IsSPrimary.isSMaximal_radical_pisd`, together with
+    counterexamples `not_isSMaximal_bot_radical_gcdNat` and
+    `radical_span_nine_mul_twentyfive_gcdNat_ne`.
+  - Proposition 3.6 (lines 648–665): `pisdSRadical`, `pisdSRadical_def`, `mem_pisdSRadical_iff`,
     `sRadical_span_mul_irreducible_pow`, `pisdSRadical_span_mul_irreducible_pow`,
     `IsSPrimary.isPrime_sRadical_pisd`.
-  - Proposition (lines 666–672): `IsSPrimary.isMaximal_sRadical_pisd`.
-  - Proposition and example (lines 674–691): `IsPrimary.isSKPrimary_of_isSKPrime_radical_pisd`,
+  - Proposition 3.7 (lines 666–672): `IsSPrimary.isMaximal_sRadical_pisd`.
+  - Proposition 3.8 and example (lines 674–691): `IsPrimary.isSKPrimary_of_isSKPrime_radical_pisd`,
     `IsPrimary.isSKPPrimary_of_isSKPrime_radical_pisd`, `oddNatSubmonoid`, `oddNatSubmonoid_def`,
     `mem_oddNatSubmonoid_iff`, `evenGeFourIdeal`, `evenGeFourIdeal_def`,
     `mem_evenGeFourIdeal_iff`, `not_isPrincipalIdealRing_nat`, `evenGeFourIdeal_radical`,
@@ -85,18 +86,18 @@ Characterization and structural properties of `S`-primary ideals, their radicals
 
 ## Formalization notes
 
-* Theorem (`main.tex:552–558`) states that an ideal `A` of a PISD `R` is `S`-primary iff
+* Theorem 3.3 (`main.tex:552–558`) states that an ideal `A` of a PISD `R` is `S`-primary iff
   `A = (v p^n)` with `p ∈ 𝐏 \ 𝐏_S` and `(v) ∩ S ≠ ∅`, omitting `A ≠ ⊥` (assumed in the proof
   at `main.tex:562`). Whenever `0 ∉ S`, `⊥` is `S`-primary, whereas `(v) ∩ S ≠ ∅` forces `v ≠ 0`
   and `p ∈ 𝐏` forces `p ≠ 0`, so `v * p ^ n ≠ 0` in the domain `R`; in `GcdNat` with
   `S = Submonoid.powers ⟨3⟩`, `⊥` is `S`-primary yet has no such representation
   (`not_exists_irreducible_pow_bot_gcdNat`). Hence `isSPrimary_iff_exists_irreducible_pow_pisd`
   includes `(hA0 : A ≠ ⊥)` (and `1 ≤ n` matching positive `n ∈ ℕ`).
-* Theorem (`main.tex:615`) likewise omits `A ≠ ⊥` (assumed tacitly at `main.tex:623`); in
+* Theorem 3.5 (`main.tex:615`) likewise omits `A ≠ ⊥` (assumed tacitly at `main.tex:623`); in
   `GcdNat` with `S = Submonoid.powers ⟨3⟩`, `⊥` is `S`-primary while `⊥.radical = ⊥` is not
   `S`-maximal (`not_isSMaximal_bot_radical_gcdNat`). Hence `IsSPrimary.isSMaximal_radical_pisd`
   includes `(hA0 : A ≠ ⊥)`.
-* Line 625 in the proof of the same theorem (`main.tex:619–646`) claims `\sqrt{(v p^k)} = (v p)`
+* Line 625 in the proof of Theorem 3.5 (`main.tex:619–646`) claims `\sqrt{(v p^k)} = (v p)`
   for `A = (v p^k)`; this fails whenever `v` is not squarefree, for instance `v = 9`, `p = 5`,
   `k = 2` in `GcdNat`, where `(span {⟨9 * 5 ^ 2⟩}).radical = span {⟨15⟩} ≠ span {⟨9 * 5⟩}`
   (`radical_span_nine_mul_twentyfive_gcdNat_ne`). Replacing `(v)` with its radical `(v₀)` yields
@@ -109,7 +110,7 @@ Characterization and structural properties of `S`-primary ideals, their radicals
   fails to be `oddNatSubmonoid`-`k`-primary (`not_isSKPrimary_evenGeFourIdeal_oddNatSubmonoid`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_24800
 
@@ -219,13 +220,13 @@ end PISDArithmetic
 section PISDPrimes
 
 /-- The set `𝐏` of irreducible elements of a commutative semiring `R`. -/
-def pisdPrimes (R : Type*) [CommSemiring R] : Set R := {p : R | Irreducible p}
+@[expose] def pisdPrimes (R : Type*) [CommSemiring R] : Set R := {p : R | Irreducible p}
 
 /-- Definitional expansion of `pisdPrimes`. -/
 theorem pisdPrimes_def (R : Type*) [CommSemiring R] : pisdPrimes R = {p : R | Irreducible p} := rfl
 
 /-- The set `𝐏_S` of irreducible elements `p` of `R` whose principal ideal `(p)` meets `S`. -/
-def pisdPrimesMeeting (R : Type*) [CommSemiring R] (S : Submonoid R) : Set R :=
+@[expose] def pisdPrimesMeeting (R : Type*) [CommSemiring R] (S : Submonoid R) : Set R :=
   {p : R | Irreducible p ∧ ¬ Disjoint (span {p} : Set R) S}
 
 /-- Definitional expansion of `pisdPrimesMeeting`. -/
@@ -238,8 +239,8 @@ variable {R : Type*} [CommSemiring R]
 @[simp, grind =] theorem mem_pisdPrimes_iff {p : R} :
     p ∈ pisdPrimes R ↔ Irreducible p := Iff.rfl
 
-/-- Simplification characterization of membership in `pisdPrimesMeeting`. -/
-@[simp, grind =] theorem mem_pisdPrimesMeeting_iff {S : Submonoid R} {p : R} :
+/-- Equivalence characterization of membership in `pisdPrimesMeeting`. -/
+@[grind =] theorem mem_pisdPrimesMeeting_iff {S : Submonoid R} {p : R} :
     p ∈ pisdPrimesMeeting R S ↔ Irreducible p ∧ ¬ Disjoint (span {p} : Set R) S := Iff.rfl
 
 /-- An irreducible element `p` belongs to `pisdPrimesMeeting R S` iff `p` divides some `s ∈ S`. -/
@@ -774,8 +775,12 @@ theorem sRadical_span_mul_irreducible_pow {S : Submonoid R} {p v : R} {k : ℕ}
   · rw [span_singleton_le_iff_mem, mem_sRadical_iff]
     exact ⟨v * v₀, hs, k, mem_span_singleton.mpr ⟨v₀, by ring⟩⟩
 
-/-- Compatibility alias for `sRadical_span_mul_irreducible_pow`. -/
-abbrev pisdSRadical_span_mul_irreducible_pow := @sRadical_span_mul_irreducible_pow
+/-- Compatibility theorem for `sRadical_span_mul_irreducible_pow`. -/
+theorem pisdSRadical_span_mul_irreducible_pow {S : Submonoid R} {p v : R} {k : ℕ}
+    (hp : p ∈ pisdPrimes R \ pisdPrimesMeeting R S) (hv : ¬ Disjoint (span {v} : Set R) S)
+    (hk : 1 ≤ k) :
+    sRadical S (span ({v * p ^ k} : Set R)) = span {p} :=
+  sRadical_span_mul_irreducible_pow hp hv hk
 
 /-- In a principal ideal semidomain, the `S`-radical of every `S`-primary ideal is a prime
 ideal. -/
@@ -870,7 +875,7 @@ theorem IsPrimary.isSKPPrimary_of_isSKPrime_radical_pisd {R : Type*} [CommSemiri
   ⟨IsPrimary.isSKPrimary_of_isSKPrime_radical_pisd hA hdisj hP, rfl⟩
 
 /-- The multiplicative submonoid `{2n + 1 : n ∈ ℕ}` of odd natural numbers in `(ℕ, +, ·)`. -/
-def oddNatSubmonoid : Submonoid ℕ where
+@[expose] def oddNatSubmonoid : Submonoid ℕ where
   carrier := {n : ℕ | Odd n}
   one_mem' := by decide
   mul_mem' ha hb := ha.mul hb
@@ -882,7 +887,7 @@ theorem oddNatSubmonoid_def : (oddNatSubmonoid : Set ℕ) = {n : ℕ | Odd n} :=
 @[simp, grind =] theorem mem_oddNatSubmonoid_iff {n : ℕ} : n ∈ oddNatSubmonoid ↔ Odd n := Iff.rfl
 
 /-- The ideal `2ℕ \ {2} = {n ∈ ℕ | n = 0 ∨ (2 ∣ n ∧ 4 ≤ n)}` in `(ℕ, +, ·)`. -/
-def evenGeFourIdeal : Ideal ℕ where
+@[expose] def evenGeFourIdeal : Ideal ℕ where
   carrier := {n : ℕ | n = 0 ∨ (2 ∣ n ∧ 4 ≤ n)}
   zero_mem' := Or.inl rfl
   add_mem' {a b} ha hb := by
@@ -903,8 +908,8 @@ def evenGeFourIdeal : Ideal ℕ where
 theorem evenGeFourIdeal_def :
     (evenGeFourIdeal : Set ℕ) = {n : ℕ | n = 0 ∨ (2 ∣ n ∧ 4 ≤ n)} := rfl
 
-/-- Simplification characterization of membership in `evenGeFourIdeal`. -/
-@[simp, grind =] theorem mem_evenGeFourIdeal_iff {n : ℕ} :
+/-- Equivalence characterization of membership in `evenGeFourIdeal`. -/
+@[grind =] theorem mem_evenGeFourIdeal_iff {n : ℕ} :
     n ∈ evenGeFourIdeal ↔ n = 0 ∨ (2 ∣ n ∧ 4 ≤ n) := Iff.rfl
 
 /-- The semiring `(ℕ, +, ·)` is not a principal ideal semidomain (`evenGeFourIdeal` is not
@@ -1007,7 +1012,7 @@ theorem isSPrimary_evenGeFourIdeal_oddNatSubmonoid :
       exact dvd_mul_of_dvd_right h2b 3
 
 /-- In `(ℕ, +, ·)`, `evenGeFourIdeal` is not `oddNatSubmonoid`-`k`-primary, witnessing that the
-conclusion of the PISD proposition (`main.tex:674–676`) fails on `ℕ`. -/
+conclusion of Proposition 3.8 (`main.tex:674–676`) fails on `ℕ`. -/
 theorem not_isSKPrimary_evenGeFourIdeal_oddNatSubmonoid :
     ¬ IsSKPrimary evenGeFourIdeal oddNatSubmonoid :=
   fun h ↦ not_isSubtractive_evenGeFourIdeal h.isSubtractive

@@ -270,7 +270,8 @@ theorem altBucket_eq {U F : Type*} {B : ℕ} (h : BucketedHashScheme U B F)
 
 @[simp] theorem flipEntry_flipEntry {F : Type*} (e : BucketEntry F) :
     flipEntry (flipEntry e) = e := by
-  ext <;> simp [flipEntry]
+  rcases e with ⟨c, f⟩
+  simp [flipEntry]
 
 end BucketedHashScheme
 
@@ -534,8 +535,7 @@ theorem insertWalk_eq {U F : Type*} {B l : ℕ} (h : BucketedHashScheme U B F)
       | none =>
         match T.findEmptyInBucket (h.bucket₂ x) with
         | some j => some (T.setSlot (h.bucket₂ x) j (some ⟨true, h.fp x⟩))
-        | none => evictLoop h pick maxSteps T (h.bucketOf x initSide) ⟨initSide, h.fp x⟩ := by
-  rfl
+        | none => evictLoop h pick maxSteps T (h.bucketOf x initSide) ⟨initSide, h.fp x⟩ := by rfl
 
 end BucketedTable
 
@@ -656,8 +656,8 @@ def ValidPlacement {W l : ℕ} {F : Type*} (T : WindowedTable W l F) : Prop :=
 theorem validPlacement_iff {W l : ℕ} {F : Type*} (T : WindowedTable W l F) :
     T.ValidPlacement ↔
       ∀ (i : Fin (W + l - 1)) (e : WindowEntry l F),
-        T.slots i = some e → e.offset.val ≤ i.val ∧ i.val - e.offset.val < W :=
-  Iff.rfl
+        T.slots i = some e → e.offset.val ≤ i.val ∧ i.val - e.offset.val < W := by
+  constructor <;> intro h i e hi <;> exact h i e hi
 
 /-- An empty windowed table vacuously satisfies `ValidPlacement`. -/
 theorem validPlacement_empty (W l : ℕ) (F : Type*) :
@@ -805,7 +805,8 @@ theorem occupiedCount_setSlot_of_some {W l : ℕ} {F : Type*}
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   by_cases h : i' = i
   · subst h
-    simp [hfull]
+    rw [T.setSlot_same i' (some e), hfull]
+    simp
   · rw [T.setSlot_of_ne h]
 
 /-- Expresses `choiceOffsetCount` as a filter over mapped `(choice, offset)` tags. -/

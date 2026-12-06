@@ -70,16 +70,16 @@ affine-invariant subspaces of $L_2(\mathbb{R}^n)$"* (`arXiv:2504.02445v1`).
 
 ## Source correspondence
 
-* Section 1, Theorem 1 (`\label{thm:main_result_NN}`, lines 142–149) and Section 3 proof
-  (lines 368–374): `neuralNetSet`, `neuralNetSet_eq_pos_width`, `mem_neuralNetSet_toLp_iff`,
+* Section 1, Theorem 1 (`main.tex:142-149`) and Section 3 proof (`main.tex:368-374`):
+  `neuralNetSet`, `neuralNetSet_eq_pos_width`, `mem_neuralNetSet_toLp_iff`,
   `neuralNetSubmodule`, `dense_neuralNetSet`, `topologicalClosure_neuralNetSubmodule_eq_top`, and
   `exists_neuralNet_approx`.
 * Section 1, affine-invariant subspace definition (line 150) and Section 2 note (line 189):
   `compAffineL2`, `affineEquivOfMatrixTrans`, `exists_matrix_trans_eq_affineEquiv`,
   `IsAffineInvariant`, `isAffineInvariant_iff_matrix_trans`,
   `IsAffineInvariant.isTranslationInvariant`, and `IsAffineInvariant.topologicalClosure`.
-* Section 1, Theorem 2 (`\label{thm:main_result}`, lines 152–154) and Section 2 proof
-  (lines 340–358): `affineInvariant_eq_top_or_bot` and `affineInvariantComplex_eq_top_or_bot`.
+* Section 1, Theorem 2 (`main.tex:152-154`) and Section 2 proof (`main.tex:340-358`):
+  `affineInvariant_eq_top_or_bot` and `affineInvariantComplex_eq_top_or_bot`.
 * Section 3, Remark 1 (lines 377–390): `generalNeuralNetSubmodule`,
   `coe_generalNeuralNetSubmodule_eq_neuralNetSet`,
   `dense_generalNeuralNetSubmodule_of_exists_ne_zero`,
@@ -490,14 +490,15 @@ theorem affineInvariant_eq_top_or_bot {n : ℕ}
         (glRatEquiv (glTranspose M) '' A) := by
       have h := hasNoZerosIn_fourierL2Real_compCLEReal (glRatEquiv M) hA_nz
       rwa [adjoint_glRatEquiv] at h
-    exact volume_inter_eq_zero_of_mem_zeroFourierSubspace hE_meas hfM_mem
-      (measurableSet_image_glRatEquiv (glTranspose M) hA_meas) hnz_M
+    exact volume_inter_eq_zero_of_mem_zeroFourierSubspace hE_meas.nullMeasurableSet hfM_mem
+      (measurableSet_image_glRatEquiv (glTranspose M) hA_meas).nullMeasurableSet hnz_M
   have _ : Countable (Matrix.GeneralLinearGroup (Fin n) ℚ) := countable_gl_rat n
   have horbit_inter_null : volume (glRatOrbit A ∩ E) = 0 := by
     rw [glRatOrbit_eq_iUnion_transpose, Set.iUnion_inter]
     exact measure_iUnion_null hME_null
   have hcompl_inter_null : volume ((glRatOrbit A)ᶜ ∩ E) = 0 :=
-    measure_mono_null Set.inter_subset_left (volume_compl_glRatOrbit_eq_zero hA_meas hA_pos)
+    measure_mono_null Set.inter_subset_left
+      (volume_compl_glRatOrbit_eq_zero hA_meas.nullMeasurableSet hA_pos)
   have hE_null : volume E = 0 := by
     have hunion : (glRatOrbit A ∩ E) ∪ ((glRatOrbit A)ᶜ ∩ E) = E := by
       rw [← Set.union_inter_distrib_right, Set.union_compl_self, Set.univ_inter]
@@ -569,14 +570,15 @@ theorem affineInvariantComplex_eq_top_or_bot {n : ℕ}
         (glRatEquiv (glTranspose M) '' A) := by
       have h := hasNoZerosIn_fourier_compCLEComplex (glRatEquiv M) hA_nz
       rwa [adjoint_glRatEquiv] at h
-    exact volume_inter_eq_zero_of_mem_zeroFourierSubspaceComplex hE_meas hgM_mem
-      (measurableSet_image_glRatEquiv (glTranspose M) hA_meas) hnz_M
+    exact volume_inter_eq_zero_of_mem_zeroFourierSubspaceComplex hE_meas.nullMeasurableSet hgM_mem
+      (measurableSet_image_glRatEquiv (glTranspose M) hA_meas).nullMeasurableSet hnz_M
   have _ : Countable (Matrix.GeneralLinearGroup (Fin n) ℚ) := countable_gl_rat n
   have horbit_inter_null : volume (glRatOrbit A ∩ E) = 0 := by
     rw [glRatOrbit_eq_iUnion_transpose, Set.iUnion_inter]
     exact measure_iUnion_null hME_null
   have hcompl_inter_null : volume ((glRatOrbit A)ᶜ ∩ E) = 0 :=
-    measure_mono_null Set.inter_subset_left (volume_compl_glRatOrbit_eq_zero hA_meas hA_pos)
+    measure_mono_null Set.inter_subset_left
+      (volume_compl_glRatOrbit_eq_zero hA_meas.nullMeasurableSet hA_pos)
   have hE_null : volume E = 0 := by
     have hunion : (glRatOrbit A ∩ E) ∪ ((glRatOrbit A)ᶜ ∩ E) = E := by
       rw [← Set.union_inter_distrib_right, Set.union_compl_self, Set.univ_inter]

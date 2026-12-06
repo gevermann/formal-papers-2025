@@ -87,6 +87,7 @@ open Matrix GameTheory Polynomial
 section MatricesAndSpectrum
 
 /-- Striker payoff matrix $A$ for the three-direction penalty shootout (Equation (1)). -/
+@[nolint defsWithUnderscore]
 noncomputable def penaltyMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
   !![0, 4 / 5, 7 / 10; 9 / 10, 0, 1 / 5; 3 / 4, 9 / 20, 0]
 
@@ -105,6 +106,7 @@ lemma penaltyMatrix_def :
 @[simp] theorem penaltyMatrix_22 : penaltyMatrix 2 2 = 0 := by simp [penaltyMatrix]
 
 /-- Goalkeeper payoff matrix $B = -A^T$ for the zero-sum penalty shootout (Equation (2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def penaltyGoalMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
   -penaltyMatrixᵀ
 
@@ -117,6 +119,7 @@ theorem penaltyGoalMatrix_apply (i j : Fin 3) :
   simp [penaltyGoalMatrix]
 
 /-- Symmetric part $A_s = \frac{1}{2}(A + A^T)$ of the striker payoff matrix (Section 4). -/
+@[nolint defsWithUnderscore]
 noncomputable def penaltySymmPart : Matrix (Fin 3) (Fin 3) ℝ :=
   (1 / 2 : ℝ) • (penaltyMatrix + penaltyMatrixᵀ)
 
@@ -369,6 +372,7 @@ section EquilibriumAndUniqueness
 
 /-- Exact interior equilibrium mixed strategy $x^* = [93/185, 78/185, 14/185]^T$ for the
 striker (Section 5). -/
+@[nolint defsWithUnderscore]
 noncomputable def penaltyXStar : Fin 3 → ℝ :=
   ![93 / 185, 78 / 185, 14 / 185]
 
@@ -381,6 +385,7 @@ lemma penaltyXStar_def : penaltyXStar = ![93 / 185, 78 / 185, 14 / 185] := by
 
 /-- Exact interior equilibrium mixed strategy $y^* = [77/185, 51/185, 57/185]^T$ for the
 goalkeeper (Section 5). -/
+@[nolint defsWithUnderscore]
 noncomputable def penaltyYStar : Fin 3 → ℝ :=
   ![77 / 185, 51 / 185, 57 / 185]
 
@@ -392,6 +397,7 @@ lemma penaltyYStar_def : penaltyYStar = ![77 / 185, 51 / 185, 57 / 185] := by
 @[simp] theorem penaltyYStar_2 : penaltyYStar 2 = 57 / 185 := by simp [penaltyYStar]
 
 /-- Exact zero-sum game value $v^* = 807 / 1850 \approx 0.436$ for the striker (Tables 1–2). -/
+@[nolint defsWithUnderscore]
 noncomputable def penaltyGameValue : ℝ :=
   807 / 1850
 
@@ -443,6 +449,7 @@ theorem penalty_isInteriorEquilibrium :
     rw [penaltyGoalMatrix_mulVec_xStar, penalty_expected_payoffs.2]
 
 /-- Componentwise `Fintype` instance for `twoPlayerSpace (Fin 3) (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 local instance instFintypeTwoPlayerSpace3 :
     ∀ b : Bool, Fintype (twoPlayerSpace (Fin 3) (Fin 3) b)
   | true => inferInstanceAs (Fintype (Fin 3))
@@ -698,6 +705,7 @@ theorem erratum_kl_derivative_formula_mismatch :
 /-- Unparenthesized feedback-linearization control formula
 `-x_i (A y)_i + x^T A y - k_i (x_i - x_i^*)` appearing in Equations (12)–(14) of
 `arXiv:2508.12583v1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unparenthesizedFlControl₁ {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (A : Matrix ι₁ ι₂ ℝ) (xStar : ι₁ → ℝ) (k : ι₁ → ℝ)
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) (i : ι₁) : ℝ :=

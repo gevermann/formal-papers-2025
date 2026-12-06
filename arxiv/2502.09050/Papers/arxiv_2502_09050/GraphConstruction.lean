@@ -39,8 +39,9 @@ Recommendation* (`arXiv:2502.09050v1`):
    Hadamard-power adjusted unified graph $\bar{P}_{\mathrm{uni}}$.
 4. **Spectral & Loewner interval guarantees**:
    proves symmetry, entrywise $[0, 1]$ bounds (for real exponents $s \ge 0$), and Loewner-interval
-   $0 \preceq \bar{P}_* \preceq 1$ bounds (for natural exponents $s \ge 1$) for all three views,
-   plus a non-degenerate `Fin 2` witness.
+   $0 \preceq \bar{P}_* \preceq 1$ bounds both for natural exponents $k \ge 1$ and for real
+   exponents $s \ge 1$ (with $s \ge |\mathcal{I}| - 2$ for $\bar{P}_* \succeq 0$ via the
+   FitzGerald–Horn theorem), plus `Fin 2` non-vacuity and $s < 1$ sharpness witnesses.
 
 ## Main declarations
 
@@ -65,10 +66,18 @@ Recommendation* (`arXiv:2502.09050v1`):
   `Papers.arxiv_2502_09050.adjUnifiedItemSim`,
   `Papers.arxiv_2502_09050.adjUnifiedItemSimNat`.
 - **Loewner interval & non-vacuity**:
+  `Papers.arxiv_2502_09050.posSemidef_adjMemberItemSim`,
+  `Papers.arxiv_2502_09050.posSemidef_one_sub_adjMemberItemSim`,
+  `Papers.arxiv_2502_09050.posSemidef_adjGroupItemSim`,
+  `Papers.arxiv_2502_09050.posSemidef_one_sub_adjGroupItemSim`,
+  `Papers.arxiv_2502_09050.posSemidef_adjUnifiedItemSim`,
+  `Papers.arxiv_2502_09050.posSemidef_one_sub_adjUnifiedItemSim`,
   `Papers.arxiv_2502_09050.posSemidef_one_sub_adjMemberItemSimNat`,
   `Papers.arxiv_2502_09050.posSemidef_one_sub_adjGroupItemSimNat`,
   `Papers.arxiv_2502_09050.posSemidef_one_sub_adjUnifiedItemSimNat`,
-  `Papers.arxiv_2502_09050.multiViewGraphConstruction_fin2_witness`.
+  `Papers.arxiv_2502_09050.multiViewGraphConstruction_fin2_witness`,
+  `Papers.arxiv_2502_09050.multiViewGraphConstruction_real_fin2_witness`,
+  `Papers.arxiv_2502_09050.not_posSemidef_one_sub_adjUnifiedItemSim_half_fin2`.
 
 ## Source correspondence
 
@@ -79,7 +88,7 @@ Recommendation* (`arXiv:2502.09050v1`):
   - Section 3.2 (Eqs. (8), (9)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_09050
 
@@ -93,7 +102,7 @@ variable {V : Type*} [Fintype V]
 
 /-- The graph Laplacian $L = D - A$ with $D = \mathrm{diag}(A \mathbf{1})$ for a weighted graph
 with adjacency matrix `A : Matrix V V ℝ`. -/
-def graphLaplacian [DecidableEq V] (A : Matrix V V ℝ) : Matrix V V ℝ :=
+@[expose] def graphLaplacian [DecidableEq V] (A : Matrix V V ℝ) : Matrix V V ℝ :=
   A.outLaplacian
 
 /-- Definitional expansion of `graphLaplacian`. -/
@@ -103,7 +112,7 @@ theorem graphLaplacian_def [DecidableEq V] (A : Matrix V V ℝ) :
 
 /-- The Dirichlet smoothness measure $S(\mathbf{x}) = \sum_{i, j} A_{i, j}(x_i - x_j)^2$ of a
 graph signal `x : V → ℝ` on a weighted graph with adjacency matrix `A`. -/
-def signalSmoothness (A : Matrix V V ℝ) (x : V → ℝ) : ℝ :=
+@[expose] def signalSmoothness (A : Matrix V V ℝ) (x : V → ℝ) : ℝ :=
   A.dirichletSmoothness x
 
 /-- Definitional expansion of `signalSmoothness`. -/
@@ -121,8 +130,8 @@ theorem dotProduct_graphLaplacian_mulVec_eq_half_signalSmoothness [DecidableEq V
 /-- Spectral graph convolution
 $H(L)\mathbf{x} = U \mathrm{diag}(h(\lambda_1), \dots, h(\lambda_{|V|})) U^\top \mathbf{x}$
 of a graph signal `x : V → ℝ` with a spectral filter having frequency response `h : ℝ → ℝ`. -/
-noncomputable def graphFilterConv [DecidableEq V] {L : Matrix V V ℝ} (hL : L.IsHermitian)
-    (h : ℝ → ℝ) (x : V → ℝ) : V → ℝ :=
+@[expose] noncomputable def graphFilterConv [DecidableEq V] {L : Matrix V V ℝ}
+    (hL : L.IsHermitian) (h : ℝ → ℝ) (x : V → ℝ) : V → ℝ :=
   hL.graphConv h x
 
 /-- Definitional expansion of `graphFilterConv`. -/
@@ -151,7 +160,7 @@ variable {U I G : Type*}
 
 /-- Augmented member-level interaction matrix $\hat{R}_u = R_u \,\|\, M^\top$ concatenating
 the member–item matrix `Ru` and transposed member–group matrix `Mᵀ`. -/
-def augMemberInteraction (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) : Matrix U (I ⊕ G) ℝ :=
+@[expose] def augMemberInteraction (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) : Matrix U (I ⊕ G) ℝ :=
   Matrix.of fun u ↦ Sum.elim (Ru u) (Mᵀ u)
 
 /-- Definitional expansion of `augMemberInteraction`. -/
@@ -171,7 +180,7 @@ theorem augMemberInteraction_apply_inr (Ru : Matrix U I ℝ) (M : Matrix G U ℝ
 
 /-- Augmented group-level interaction matrix $\hat{R}_g = R_g \,\|\, M$ concatenating
 the group–item matrix `Rg` and member–group relation matrix `M`. -/
-def augGroupInteraction (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) : Matrix G (I ⊕ U) ℝ :=
+@[expose] def augGroupInteraction (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) : Matrix G (I ⊕ U) ℝ :=
   Matrix.of fun g ↦ Sum.elim (Rg g) (M g)
 
 /-- Definitional expansion of `augGroupInteraction`. -/
@@ -213,7 +222,7 @@ variable {U I G : Type*} [Fintype U] [Fintype I] [Fintype G]
 /-- Canonical individual-recommendation item similarity graph
 $\tilde{P} = \tilde{R}^\top \tilde{R}$ where
 $\tilde{R} = D_{\mathcal{U}}^{-1/2} R D_{\mathcal{I}}^{-1/2}$. -/
-noncomputable def canonicalIndividualItemSim (R : Matrix U I ℝ) : Matrix I I ℝ :=
+@[expose] noncomputable def canonicalIndividualItemSim (R : Matrix U I ℝ) : Matrix I I ℝ :=
   biNormGram R
 
 /-- Definitional expansion of `canonicalIndividualItemSim`. -/
@@ -223,7 +232,7 @@ theorem canonicalIndividualItemSim_def (R : Matrix U I ℝ) :
 
 /-- Bi-normalized augmented member interaction matrix
 $\tilde{R}_u = D_{\mathcal{U}}^{-0.5} \hat{R}_u D_{\mathcal{I}_u}^{-0.5}$. -/
-noncomputable def normAugMemberInteraction (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) :
+@[expose] noncomputable def normAugMemberInteraction (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) :
     Matrix U (I ⊕ G) ℝ :=
   biNormalize (augMemberInteraction Ru M)
 
@@ -234,7 +243,7 @@ theorem normAugMemberInteraction_def (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) 
 
 /-- Bi-normalized augmented group interaction matrix
 $\tilde{R}_g = D_{\mathcal{G}}^{-0.5} \hat{R}_g D_{\mathcal{I}_g}^{-0.5}$. -/
-noncomputable def normAugGroupInteraction (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) :
+@[expose] noncomputable def normAugGroupInteraction (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) :
     Matrix G (I ⊕ U) ℝ :=
   biNormalize (augGroupInteraction Rg M)
 
@@ -244,7 +253,7 @@ theorem normAugGroupInteraction_def (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) :
   rfl
 
 /-- Full augmented member similarity matrix $\tilde{P}_u = \tilde{R}_u^\top \tilde{R}_u$. -/
-noncomputable def augMemberFullSim (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) :
+@[expose] noncomputable def augMemberFullSim (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) :
     Matrix (I ⊕ G) (I ⊕ G) ℝ :=
   biNormGram (augMemberInteraction Ru M)
 
@@ -254,7 +263,7 @@ theorem augMemberFullSim_def (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) :
   rfl
 
 /-- Full augmented group similarity matrix $\tilde{P}_g = \tilde{R}_g^\top \tilde{R}_g$. -/
-noncomputable def augGroupFullSim (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) :
+@[expose] noncomputable def augGroupFullSim (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) :
     Matrix (I ⊕ U) (I ⊕ U) ℝ :=
   biNormGram (augGroupInteraction Rg M)
 
@@ -266,7 +275,8 @@ theorem augGroupFullSim_def (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) :
 /-- Principal item-by-item submatrix
 $\tilde{P}_u^\dagger = \tilde{P}_{u[:|\mathcal{I}|, :|\mathcal{I}|]}$
 extracted from the full augmented member similarity graph. -/
-noncomputable def augMemberItemSim (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) : Matrix I I ℝ :=
+@[expose] noncomputable def augMemberItemSim (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) :
+    Matrix I I ℝ :=
   (augMemberFullSim Ru M).submatrix Sum.inl Sum.inl
 
 /-- Definitional expansion of `augMemberItemSim`. -/
@@ -282,7 +292,8 @@ theorem augMemberItemSim_apply (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) (i₁ 
 /-- Principal item-by-item submatrix
 $\tilde{P}_g^\dagger = \tilde{P}_{g[:|\mathcal{I}|, :|\mathcal{I}|]}$
 extracted from the full augmented group similarity graph. -/
-noncomputable def augGroupItemSim (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) : Matrix I I ℝ :=
+@[expose] noncomputable def augGroupItemSim (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) :
+    Matrix I I ℝ :=
   (augGroupFullSim Rg M).submatrix Sum.inl Sum.inl
 
 /-- Definitional expansion of `augGroupItemSim`. -/
@@ -297,7 +308,7 @@ theorem augGroupItemSim_apply (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) (i₁ i
 
 /-- Hadamard-power adjusted member-view item similarity graph
 $\bar{P}_u = (\tilde{P}_u^\dagger)^{\circ s}$ with real adjustment exponent `s`. -/
-noncomputable def adjMemberItemSim (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) (s : ℝ) :
+@[expose] noncomputable def adjMemberItemSim (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) (s : ℝ) :
     Matrix I I ℝ :=
   (augMemberItemSim Ru M).hadamardPow s
 
@@ -308,12 +319,12 @@ theorem adjMemberItemSim_def (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) (s : ℝ
 
 @[simp]
 theorem adjMemberItemSim_apply (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) (s : ℝ) (i₁ i₂ : I) :
-    adjMemberItemSim Ru M s i₁ i₂ = Real.rpow (augMemberItemSim Ru M i₁ i₂) s :=
+    adjMemberItemSim Ru M s i₁ i₂ = (augMemberItemSim Ru M i₁ i₂) ^ s :=
   rfl
 
 /-- Hadamard-power adjusted group-view item similarity graph
 $\bar{P}_g = (\tilde{P}_g^\dagger)^{\circ s}$ with real adjustment exponent `s`. -/
-noncomputable def adjGroupItemSim (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) (s : ℝ) :
+@[expose] noncomputable def adjGroupItemSim (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) (s : ℝ) :
     Matrix I I ℝ :=
   (augGroupItemSim Rg M).hadamardPow s
 
@@ -324,18 +335,28 @@ theorem adjGroupItemSim_def (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) (s : ℝ)
 
 @[simp]
 theorem adjGroupItemSim_apply (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) (s : ℝ) (i₁ i₂ : I) :
-    adjGroupItemSim Rg M s i₁ i₂ = Real.rpow (augGroupItemSim Rg M i₁ i₂) s :=
+    adjGroupItemSim Rg M s i₁ i₂ = (augGroupItemSim Rg M i₁ i₂) ^ s :=
   rfl
 
 /-- Natural-exponent Hadamard power specialization $\bar{P}_u = (\tilde{P}_u^\dagger)^{\circ k}$. -/
-noncomputable def adjMemberItemSimNat (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) (k : ℕ) :
+@[expose] noncomputable def adjMemberItemSimNat (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) (k : ℕ) :
     Matrix I I ℝ :=
   (augMemberItemSim Ru M).hadamardPowNat k
 
+/-- Definitional expansion of `adjMemberItemSimNat`. -/
+theorem adjMemberItemSimNat_def (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) (k : ℕ) :
+    adjMemberItemSimNat Ru M k = (augMemberItemSim Ru M).hadamardPowNat k :=
+  rfl
+
 /-- Natural-exponent Hadamard power specialization $\bar{P}_g = (\tilde{P}_g^\dagger)^{\circ k}$. -/
-noncomputable def adjGroupItemSimNat (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) (k : ℕ) :
+@[expose] noncomputable def adjGroupItemSimNat (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) (k : ℕ) :
     Matrix I I ℝ :=
   (augGroupItemSim Rg M).hadamardPowNat k
+
+/-- Definitional expansion of `adjGroupItemSimNat`. -/
+theorem adjGroupItemSimNat_def (Rg : Matrix G I ℝ) (M : Matrix G U ℝ) (k : ℕ) :
+    adjGroupItemSimNat Rg M k = (augGroupItemSim Rg M).hadamardPowNat k :=
+  rfl
 
 @[simp]
 theorem adjMemberItemSim_natCast (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) (k : ℕ) :
@@ -359,7 +380,7 @@ variable {U I G : Type*}
 
 /-- Unified interaction matrix $R_{\mathrm{uni}} = [R_g;\, R_u]$ stacking group–item and
 member–item interaction matrices along the item dimension. -/
-def unifiedInteraction (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) : Matrix (G ⊕ U) I ℝ :=
+@[expose] def unifiedInteraction (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) : Matrix (G ⊕ U) I ℝ :=
   Matrix.of (Sum.elim Rg Ru)
 
 /-- Definitional expansion of `unifiedInteraction`. -/
@@ -393,7 +414,7 @@ variable {U I G : Type*} [Fintype U] [Fintype I] [Fintype G]
 /-- Bi-normalized unified interaction matrix
 $\tilde{R}_{\mathrm{uni}} = D_{\mathrm{uni}}^{-0.5} R_{\mathrm{uni}}
 D_{\mathcal{I}_{\mathrm{uni}}}^{-0.5}$. -/
-noncomputable def normUnifiedInteraction (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) :
+@[expose] noncomputable def normUnifiedInteraction (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) :
     Matrix (G ⊕ U) I ℝ :=
   biNormalize (unifiedInteraction Ru Rg)
 
@@ -404,7 +425,8 @@ theorem normUnifiedInteraction_def (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) :
 
 /-- Unadjusted unified item similarity graph
 $\tilde{P}_{\mathrm{uni}} = \tilde{R}_{\mathrm{uni}}^\top \tilde{R}_{\mathrm{uni}}$. -/
-noncomputable def unadjUnifiedItemSim (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) : Matrix I I ℝ :=
+@[expose] noncomputable def unadjUnifiedItemSim (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) :
+    Matrix I I ℝ :=
   biNormGram (unifiedInteraction Ru Rg)
 
 /-- Definitional expansion of `unadjUnifiedItemSim`. -/
@@ -414,7 +436,7 @@ theorem unadjUnifiedItemSim_def (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) :
 
 /-- Hadamard-power adjusted unified item similarity graph
 $\bar{P}_{\mathrm{uni}} = \tilde{P}_{\mathrm{uni}}^{\circ s}$ with real adjustment exponent `s`. -/
-noncomputable def adjUnifiedItemSim (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) (s : ℝ) :
+@[expose] noncomputable def adjUnifiedItemSim (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) (s : ℝ) :
     Matrix I I ℝ :=
   (unadjUnifiedItemSim Ru Rg).hadamardPow s
 
@@ -425,14 +447,19 @@ theorem adjUnifiedItemSim_def (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) (s : �
 
 @[simp]
 theorem adjUnifiedItemSim_apply (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) (s : ℝ) (i₁ i₂ : I) :
-    adjUnifiedItemSim Ru Rg s i₁ i₂ = Real.rpow (unadjUnifiedItemSim Ru Rg i₁ i₂) s :=
+    adjUnifiedItemSim Ru Rg s i₁ i₂ = (unadjUnifiedItemSim Ru Rg i₁ i₂) ^ s :=
   rfl
 
 /-- Natural-exponent Hadamard power specialization
 $\bar{P}_{\mathrm{uni}} = \tilde{P}_{\mathrm{uni}}^{\circ k}$. -/
-noncomputable def adjUnifiedItemSimNat (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) (k : ℕ) :
+@[expose] noncomputable def adjUnifiedItemSimNat (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) (k : ℕ) :
     Matrix I I ℝ :=
   (unadjUnifiedItemSim Ru Rg).hadamardPowNat k
+
+/-- Definitional expansion of `adjUnifiedItemSimNat`. -/
+theorem adjUnifiedItemSimNat_def (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) (k : ℕ) :
+    adjUnifiedItemSimNat Ru Rg k = (unadjUnifiedItemSim Ru Rg).hadamardPowNat k :=
+  rfl
 
 @[simp]
 theorem adjUnifiedItemSim_natCast (Ru : Matrix U I ℝ) (Rg : Matrix G I ℝ) (k : ℕ) :
@@ -505,6 +532,127 @@ theorem adjUnifiedItemSim_mem_Icc {Ru : Matrix U I ℝ} {Rg : Matrix G I ℝ}
     hadamardPow_apply_le_one (biNormGram_apply_nonneg hnonneg _ _)
       (biNormGram_apply_le_one hnonneg _ _) hs⟩
 
+omit [DecidableEq I] in
+private lemma posSemidef_hadamardPow_of_card_sub_two_le
+    {P : Matrix I I ℝ} (hP : P.PosSemidef) (hnonneg : ∀ i j, 0 ≤ P i j) {s : ℝ}
+    (hs0 : 0 ≤ s) (hs : (Fintype.card I : ℝ) - 2 ≤ s) : (P.hadamardPow s).PosSemidef := by
+  let e : Fin (Fintype.card I) ≃ I := (Fintype.equivFin I).symm
+  have hPe : (P.submatrix e e).PosSemidef := hP.submatrix e
+  have hPe_nn : ∀ i j, 0 ≤ (P.submatrix e e) i j := fun i j ↦ hnonneg (e i) (e j)
+  have hpow := (hPe.hadamardPow hPe_nn hs0 hs).submatrix e.symm
+  have heq : ((P.submatrix e e).hadamardPow s).submatrix e.symm e.symm = P.hadamardPow s := by
+    ext i j
+    simp [hadamardPow_submatrix]
+  simpa only [heq] using hpow
+
+omit [Fintype I] in
+private lemma posSemidef_one_sub_hadamardPow_of_one_le [Finite I]
+    {P : Matrix I I ℝ} (hP_symm : P.IsSymm) (hP0 : ∀ i j, 0 ≤ P i j)
+    (hP1 : ∀ i j, P i j ≤ 1) (h1P : (1 - P).PosSemidef) {s : ℝ} (hs : 1 ≤ s) :
+    (1 - P.hadamardPow s).PosSemidef := by
+  have := Fintype.ofFinite I
+  have hHerm : (1 - P.hadamardPow s).IsHermitian :=
+    isHermitian_one.sub (hadamardPow_isHermitian (isHermitian_iff_isSymm.mpr hP_symm) s)
+  refine PosSemidef.of_dotProduct_mulVec_nonneg hHerm fun x ↦ ?_
+  let y : I → ℝ := fun i ↦ |x i|
+  have hy_quad : 0 ≤ star y ⬝ᵥ ((1 - P) *ᵥ y) := h1P.dotProduct_mulVec_nonneg y
+  have hy_le : y ⬝ᵥ (P *ᵥ y) ≤ y ⬝ᵥ y := by
+    simp only [star_trivial, sub_mulVec, one_mulVec, dotProduct_sub, sub_nonneg] at hy_quad
+    exact hy_quad
+  have hxy : y ⬝ᵥ y = x ⬝ᵥ x := by
+    simp only [dotProduct, y, abs_mul_abs_self]
+  have hQ_le : x ⬝ᵥ (P.hadamardPow s *ᵥ x) ≤ y ⬝ᵥ (P *ᵥ y) := by
+    simp only [dotProduct, mulVec, Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
+    have hq0 : 0 ≤ P.hadamardPow s i j := hadamardPow_apply_nonneg (hP0 i j) s
+    have hq_le : P.hadamardPow s i j ≤ P i j := by
+      simpa [hadamardPow_apply] using Real.rpow_le_self_of_le_one (hP0 i j) (hP1 i j) hs
+    have h1 : x i * (P.hadamardPow s i j * x j) ≤ |x i| * (P.hadamardPow s i j * |x j|) := by
+      have hmul : x i * x j ≤ |x i| * |x j| := by
+        calc
+          x i * x j ≤ |x i * x j| := le_abs_self _
+          _ = |x i| * |x j| := abs_mul _ _
+      calc
+        x i * (P.hadamardPow s i j * x j) = P.hadamardPow s i j * (x i * x j) := by ring
+        _ ≤ P.hadamardPow s i j * (|x i| * |x j|) := mul_le_mul_of_nonneg_left hmul hq0
+        _ = |x i| * (P.hadamardPow s i j * |x j|) := by ring
+    have h2 : |x i| * (P.hadamardPow s i j * |x j|) ≤ |x i| * (P i j * |x j|) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hq_le (abs_nonneg _)) (abs_nonneg _)
+    exact h1.trans h2
+  simp only [star_trivial, sub_mulVec, one_mulVec, dotProduct_sub, sub_nonneg]
+  linarith [hQ_le, hy_le, hxy]
+
+/-- Positive semidefiniteness of $\bar{P}_u = (\tilde{P}_u^\dagger)^{\circ s}$ for real
+$s \ge \max(0, |\mathcal{I}| - 2)$ when $R_u, M \ge 0$ (via the FitzGerald–Horn theorem). -/
+theorem posSemidef_adjMemberItemSim {Ru : Matrix U I ℝ} {M : Matrix G U ℝ}
+    (hRu : ∀ u i, 0 ≤ Ru u i) (hM : ∀ g u, 0 ≤ M g u) {s : ℝ}
+    (hs0 : 0 ≤ s) (hs : (Fintype.card I : ℝ) - 2 ≤ s) :
+    (adjMemberItemSim Ru M s).PosSemidef := by
+  have hnonneg := augMemberInteraction_nonneg hRu hM
+  rw [adjMemberItemSim_def]
+  exact posSemidef_hadamardPow_of_card_sub_two_le ((posSemidef_biNormGram _).submatrix Sum.inl)
+    (fun i j ↦ biNormGram_apply_nonneg hnonneg _ _) hs0 hs
+
+/-- Loewner upper bound $1 - \bar{P}_u \succeq 0$ for $\bar{P}_u = (\tilde{P}_u^\dagger)^{\circ s}$
+for every real $s \ge 1$ when $R_u, M \ge 0$. -/
+theorem posSemidef_one_sub_adjMemberItemSim {Ru : Matrix U I ℝ} {M : Matrix G U ℝ}
+    (hRu : ∀ u i, 0 ≤ Ru u i) (hM : ∀ g u, 0 ≤ M g u) {s : ℝ} (hs : 1 ≤ s) :
+    (1 - adjMemberItemSim Ru M s).PosSemidef := by
+  have hnonneg := augMemberInteraction_nonneg hRu hM
+  rw [adjMemberItemSim_def]
+  exact posSemidef_one_sub_hadamardPow_of_one_le (isSymm_augMemberItemSim Ru M)
+    (fun i j ↦ biNormGram_apply_nonneg hnonneg _ _)
+    (fun i j ↦ biNormGram_apply_le_one hnonneg _ _)
+    (posSemidef_one_sub_submatrix (posSemidef_one_sub_biNormGram hnonneg) Sum.inl_injective) hs
+
+/-- Positive semidefiniteness of $\bar{P}_g = (\tilde{P}_g^\dagger)^{\circ s}$ for real
+$s \ge \max(0, |\mathcal{I}| - 2)$ when $R_g, M \ge 0$ (via the FitzGerald–Horn theorem). -/
+theorem posSemidef_adjGroupItemSim {Rg : Matrix G I ℝ} {M : Matrix G U ℝ}
+    (hRg : ∀ g i, 0 ≤ Rg g i) (hM : ∀ g u, 0 ≤ M g u) {s : ℝ}
+    (hs0 : 0 ≤ s) (hs : (Fintype.card I : ℝ) - 2 ≤ s) :
+    (adjGroupItemSim Rg M s).PosSemidef := by
+  have hnonneg := augGroupInteraction_nonneg hRg hM
+  rw [adjGroupItemSim_def]
+  exact posSemidef_hadamardPow_of_card_sub_two_le ((posSemidef_biNormGram _).submatrix Sum.inl)
+    (fun i j ↦ biNormGram_apply_nonneg hnonneg _ _) hs0 hs
+
+/-- Loewner upper bound $1 - \bar{P}_g \succeq 0$ for $\bar{P}_g = (\tilde{P}_g^\dagger)^{\circ s}$
+for every real $s \ge 1$ when $R_g, M \ge 0$. -/
+theorem posSemidef_one_sub_adjGroupItemSim {Rg : Matrix G I ℝ} {M : Matrix G U ℝ}
+    (hRg : ∀ g i, 0 ≤ Rg g i) (hM : ∀ g u, 0 ≤ M g u) {s : ℝ} (hs : 1 ≤ s) :
+    (1 - adjGroupItemSim Rg M s).PosSemidef := by
+  have hnonneg := augGroupInteraction_nonneg hRg hM
+  rw [adjGroupItemSim_def]
+  exact posSemidef_one_sub_hadamardPow_of_one_le (isSymm_augGroupItemSim Rg M)
+    (fun i j ↦ biNormGram_apply_nonneg hnonneg _ _)
+    (fun i j ↦ biNormGram_apply_le_one hnonneg _ _)
+    (posSemidef_one_sub_submatrix (posSemidef_one_sub_biNormGram hnonneg) Sum.inl_injective) hs
+
+/-- Positive semidefiniteness of $\bar{P}_{\mathrm{uni}} = \tilde{P}_{\mathrm{uni}}^{\circ s}$
+for real $s \ge \max(0, |\mathcal{I}| - 2)$ when $R_u, R_g \ge 0$ (via the FitzGerald–Horn
+theorem). -/
+theorem posSemidef_adjUnifiedItemSim {Ru : Matrix U I ℝ} {Rg : Matrix G I ℝ}
+    (hRu : ∀ u i, 0 ≤ Ru u i) (hRg : ∀ g i, 0 ≤ Rg g i) {s : ℝ}
+    (hs0 : 0 ≤ s) (hs : (Fintype.card I : ℝ) - 2 ≤ s) :
+    (adjUnifiedItemSim Ru Rg s).PosSemidef := by
+  have hnonneg := unifiedInteraction_nonneg hRu hRg
+  rw [adjUnifiedItemSim_def]
+  exact posSemidef_hadamardPow_of_card_sub_two_le (posSemidef_biNormGram _)
+    (fun i j ↦ biNormGram_apply_nonneg hnonneg _ _) hs0 hs
+
+/-- Loewner upper bound $1 - \bar{P}_{\mathrm{uni}} \succeq 0$ for
+$\bar{P}_{\mathrm{uni}} = \tilde{P}_{\mathrm{uni}}^{\circ s}$ for every real $s \ge 1$ when
+$R_u, R_g \ge 0$. -/
+theorem posSemidef_one_sub_adjUnifiedItemSim {Ru : Matrix U I ℝ} {Rg : Matrix G I ℝ}
+    (hRu : ∀ u i, 0 ≤ Ru u i) (hRg : ∀ g i, 0 ≤ Rg g i) {s : ℝ} (hs : 1 ≤ s) :
+    (1 - adjUnifiedItemSim Ru Rg s).PosSemidef := by
+  have hnonneg := unifiedInteraction_nonneg hRu hRg
+  rw [adjUnifiedItemSim_def]
+  exact posSemidef_one_sub_hadamardPow_of_one_le (isSymm_unadjUnifiedItemSim Ru Rg)
+    (fun i j ↦ biNormGram_apply_nonneg hnonneg _ _)
+    (fun i j ↦ biNormGram_apply_le_one hnonneg _ _)
+    (posSemidef_one_sub_biNormGram hnonneg) hs
+
 /-- Positive semidefiniteness of $\bar{P}_u = (\tilde{P}_u^\dagger)^{\circ k}$
 for any $k \in \mathbb{N}$. -/
 theorem posSemidef_adjMemberItemSimNat (Ru : Matrix U I ℝ) (M : Matrix G U ℝ) (k : ℕ) :
@@ -576,6 +724,85 @@ theorem multiViewGraphConstruction_fin2_witness :
     posSemidef_one_sub_adjGroupItemSimNat hRg hM (by norm_num),
     posSemidef_adjUnifiedItemSimNat Ru Rg 2,
     posSemidef_one_sub_adjUnifiedItemSimNat hRu hRg (by norm_num)⟩
+
+/-- Concrete non-integer real-exponent witness on `Fin 2`: the same binary interaction matrices
+satisfy $0 \preceq \bar{P}_* \preceq 1$ at $s = 3 / 2$. -/
+theorem multiViewGraphConstruction_real_fin2_witness :
+    let Ru : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), 1], ![1, 0]]
+    let Rg : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), 1], ![0, 1]]
+    let M : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), 1], ![0, 1]]
+    (adjMemberItemSim Ru M (3 / 2)).PosSemidef ∧
+      (1 - adjMemberItemSim Ru M (3 / 2)).PosSemidef ∧
+      (adjGroupItemSim Rg M (3 / 2)).PosSemidef ∧
+      (1 - adjGroupItemSim Rg M (3 / 2)).PosSemidef ∧
+      (adjUnifiedItemSim Ru Rg (3 / 2)).PosSemidef ∧
+      (1 - adjUnifiedItemSim Ru Rg (3 / 2)).PosSemidef := by
+  dsimp only
+  set Ru : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), 1], ![1, 0]]
+  set Rg : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), 1], ![0, 1]]
+  set M : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), 1], ![0, 1]]
+  have hRu : ∀ u i, 0 ≤ Ru u i := fun u i ↦ by fin_cases u <;> fin_cases i <;> norm_num [Ru]
+  have hRg : ∀ g i, 0 ≤ Rg g i := fun g i ↦ by fin_cases g <;> fin_cases i <;> norm_num [Rg]
+  have hM : ∀ g u, 0 ≤ M g u := fun g u ↦ by fin_cases g <;> fin_cases u <;> norm_num [M]
+  exact ⟨posSemidef_adjMemberItemSim hRu hM (by norm_num) (by norm_num),
+    posSemidef_one_sub_adjMemberItemSim hRu hM (by norm_num),
+    posSemidef_adjGroupItemSim hRg hM (by norm_num) (by norm_num),
+    posSemidef_one_sub_adjGroupItemSim hRg hM (by norm_num),
+    posSemidef_adjUnifiedItemSim hRu hRg (by norm_num) (by norm_num),
+    posSemidef_one_sub_adjUnifiedItemSim hRu hRg (by norm_num)⟩
+
+/-- Sharpness witness for `1 ≤ s`: at $s = 1 / 2$ on `Fin 2`, all-ones binary interaction
+matrices $R_u = \mathbf{1}\mathbf{1}^\top$ and $R_g = \mathbf{1}\mathbf{1}^\top$ have strictly
+positive degree matrices $D_{\mathrm{uni}} = 2 I_4$ and $D_{\mathcal{I}_{\mathrm{uni}}} = 4 I_2$
+and yield $\tilde{P}_{\mathrm{uni}} = \frac{1}{2} \mathbf{1}\mathbf{1}^\top$, whose Hadamard
+square root $\bar{P}_{\mathrm{uni}}$ violates $1 - \bar{P}_{\mathrm{uni}} \succeq 0$. -/
+theorem not_posSemidef_one_sub_adjUnifiedItemSim_half_fin2 :
+    let Ru : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ _ ↦ 1
+    let Rg : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ _ ↦ 1
+    ¬ (1 - adjUnifiedItemSim Ru Rg (1 / 2)).PosSemidef := by
+  dsimp only
+  intro hpsd
+  set Ru : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ _ ↦ 1
+  have hquad := hpsd.dotProduct_mulVec_nonneg ![(1 : ℝ), 1]
+  have hentry : ∀ i₁ i₂ : Fin 2,
+      adjUnifiedItemSim Ru Ru (1 / 2) i₁ i₂ = Real.sqrt (1 / 2 : ℝ) := by
+    intro i₁ i₂
+    rw [adjUnifiedItemSim_apply, unadjUnifiedItemSim_def, biNormGram_apply]
+    have hsum : (∑ k : Fin 2 ⊕ Fin 2,
+        biNormalize (unifiedInteraction Ru Ru) k i₁ *
+          biNormalize (unifiedInteraction Ru Ru) k i₂) = (1 / 2 : ℝ) := by
+      have hrow : ∀ k : Fin 2 ⊕ Fin 2, (unifiedInteraction Ru Ru).rowSum k = 2 := by
+        intro k
+        rcases k with g | u <;> simp [Matrix.rowSum, Ru]
+      have hcol : ∀ i : Fin 2, (unifiedInteraction Ru Ru).colSum i = 4 := by
+        intro i
+        simp [Matrix.colSum, Ru]
+        norm_num
+      have hsq : (Real.sqrt 2)⁻¹ * (Real.sqrt 4)⁻¹ * ((Real.sqrt 2)⁻¹ * (Real.sqrt 4)⁻¹) =
+          (1 / 8 : ℝ) := by
+        have h4 : Real.sqrt 4 = 2 := by
+          rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+        rw [h4]
+        calc
+          (Real.sqrt 2)⁻¹ * 2⁻¹ * ((Real.sqrt 2)⁻¹ * 2⁻¹)
+              = ((Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹) * (2⁻¹ * 2⁻¹) := by ring
+          _ = 2⁻¹ * (2⁻¹ * 2⁻¹) := by
+              rw [← mul_inv, Real.mul_self_sqrt (by norm_num)]
+          _ = 1 / 8 := by norm_num
+      have hterm : ∀ k : Fin 2 ⊕ Fin 2,
+          biNormalize (unifiedInteraction Ru Ru) k i₁ *
+            biNormalize (unifiedInteraction Ru Ru) k i₂ = (1 / 8 : ℝ) := by
+        intro k
+        rcases k with g | u <;> simp [biNormalize_apply, hrow, hcol, Ru, hsq]
+      simp_rw [hterm]
+      norm_num
+    rw [hsum, ← Real.sqrt_eq_rpow]
+  have hlt : (1 / 2 : ℝ) < Real.sqrt (1 / 2 : ℝ) :=
+    Real.lt_sqrt_of_sq_lt (by norm_num)
+  simp only [star_trivial, dotProduct, mulVec, Fin.sum_univ_two, Matrix.sub_apply,
+    Matrix.one_apply, ↓reduceIte, zero_ne_one, one_ne_zero, hentry,
+    Matrix.cons_val_zero, Matrix.cons_val_one] at hquad
+  linarith
 
 end SpectralAndLoewnerBounds
 

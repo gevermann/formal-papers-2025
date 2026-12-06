@@ -48,9 +48,10 @@ relative homology infrastructure, all proved under standard Lean axioms:
 6. **Apex Characterization (`ApexCharacterization.lean`)**: incoming inclusion maps and apex
    predicates (`IsApexClass*`, `IsApexRep*`), closed- and open-endpoint obstructions
    (`clm:closed-endpoint`, `clm:open-endpoint`), and `thm:apex-representatives`.
-7. **Four Intervals (`FourIntervals.lean`)**: structure, lazy-reduction simplifications, and apex
-   representative correctness for ordinary (`sec:ordinary`), relative (`sec:relative`), extended
-   open-open (`sec:extended-oo`), and extended closed-closed (`sec:extended-cc`) pairs, along with
+7. **Four Intervals (`FourIntervals.lean`)**: structure (for arbitrary full-rank upper-triangular
+   decompositions `R = DV`), lazy-reduction simplifications, and apex representative correctness for
+   ordinary (`sec:ordinary`), relative (`sec:relative`), extended open-open (`sec:extended-oo`),
+   and extended closed-closed (`sec:extended-cc`) pairs, along with
    `extended_oo_zero_pair_impossible` (proving that in reduced cone persistence `(K̂, {ω})`, no
    degree-`0` extended `(d, b)` pair `(σ, τ̂)` with `maxTime τ < minTime σ` exists, so
    `clm:extended-oo-correct` is non-vacuously realized exclusively in degrees `p = q + 1 ≥ 1`).
@@ -58,7 +59,7 @@ relative homology infrastructure, all proved under standard Lean axioms:
    `x = i + ε ∈ (i, i + 1)`, three-map homology extraction composite `H_{q+1}(K̄ I) → H_q(K_i)`,
    explicit horizontal slice representatives `zigzagSliceRight`/`zigzagSliceLeft`, and odd/even
    compatibility across the input zigzag (`Section 7`).
-9. **Concrete Instantiations & Errata Witnesses (`FiniteComplexes.lean`, `Examples.lean`,
+9. **Concrete Instantiations & Discrepancy Witnesses (`FiniteComplexes.lean`, `Examples.lean`,
    `ErrataExamples.lean`)**: explicit `ℚ` realizations of `fig:prism`, `fig:lifted-cycle`, and the
    single-vertex remark, plus `ℚ`-counterexamples for the four minor statement discrepancies
    documented in [Formalization Notes](#formalization-notes).
@@ -83,7 +84,6 @@ in [Formalization Notes](#formalization-notes).
 
 ### Paper Modules (`Papers/arxiv_2502_17704/`)
 
-- `Papers/arxiv_2502_17704.lean`: umbrella export of all paper modules.
 - `Papers/arxiv_2502_17704/Setup.lean`: `ZigzagDeltaComplex`, prism complex, and slice/retraction
   homology isomorphisms.
 - `Papers/arxiv_2502_17704/ConeFiltration.lean`: cone complex `(K̂, {ω})`, contracting-homotopy

@@ -28,7 +28,7 @@ graphs in `U`, universe-lifting inclusion functors `UniverseSetCat.liftFunctor` 
 `V_ (Cardinal.univ.{0, 1}).ord`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -354,7 +354,7 @@ theorem universeSetProp_mono {U V : ZFSet.{u}} (hUV : U ⊆ V) :
   fun _ hX ↦ hUV hX
 
 /-- Universe-lifting inclusion functor `UniverseSetCat U ⥤ UniverseSetCat V` induced by `U ⊆ V`. -/
-def liftFunctor {U V : ZFSet.{u}} (hUV : U ⊆ V) :
+@[expose] def liftFunctor {U V : ZFSet.{u}} (hUV : U ⊆ V) :
     UniverseSetCat U ⥤ UniverseSetCat V :=
   ObjectProperty.ιOfLE (universeSetProp_mono hUV)
 
@@ -479,7 +479,7 @@ theorem propInU_funs_mem_universe {U : ZFSet.{u}} [IsGrothendieckUniverse U]
 namespace PropInU
 
 /-- Inclusion functor `PropInU U ⥤ PropInU V` induced by `U ⊆ V`. -/
-def liftFunctor {U V : ZFSet.{u}} (hUV : U ⊆ V) : PropInU U ⥤ PropInU V :=
+@[expose] def liftFunctor {U V : ZFSet.{u}} (hUV : U ⊆ V) : PropInU U ⥤ PropInU V :=
   (propInUProp V).lift ((propInUProp U).ι ⋙ UniverseSetCat.liftFunctor hUV)
     fun P ↦ P.property
 

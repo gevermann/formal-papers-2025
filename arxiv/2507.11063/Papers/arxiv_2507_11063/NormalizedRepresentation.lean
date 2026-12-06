@@ -15,7 +15,7 @@ public import Papers.arxiv_2507_11063.MILPFormulation
 /-!
 # Normalized Representation of MILP Instances
 
-This module formalizes the size-normalized representation `\eqref{MILP_compact}` of mixed-integer
+This module formalizes the size-normalized representation Eq. (2) of mixed-integer
 linear programming (MILP) constraints and instances introduced in Section 3.3 of Gwen Maudet and
 Grégoire Danoy, *A Distance Metric for Mixed Integer Programming Instances* (`arXiv:2507.11063v1`),
 on top of the canonical finitely supported probability measure carrier
@@ -26,7 +26,7 @@ on top of the canonical finitely supported probability measure carrier
 - `Papers.arxiv_2507_11063.NormConstraint`: normalized representation
   $((p_c(\hat{w}, \hat{v}, i))_{(\hat{w}, \hat{v})}, t(b_i))$ of a linear constraint in
   `OptimalTransport.FiniteProbMeasure WeightVarPair × RhsClass`.
-- `Papers.arxiv_2507_11063.NormMILPInstance`: normalized MILP instance `\eqref{MILP_compact}`
+- `Papers.arxiv_2507_11063.NormMILPInstance`: normalized MILP instance (Eq. (2))
   consisting of the normalized objective distribution `objDist` and the normalized distribution
   `constraintDist` over structurally unique constraints $\mathbb{M}(\mathbf{P})$.
 - `Papers.arxiv_2507_11063.uniformFinsetMeasure`: uniform finitely supported probability
@@ -34,7 +34,7 @@ on top of the canonical finitely supported probability measure carrier
 - `Papers.arxiv_2507_11063.MILPConstraint.normalize`,
   `Papers.arxiv_2507_11063.MILPObjective.normalize`,
   `Papers.arxiv_2507_11063.MILPInstance.normalize`: normalization maps from raw MILP
-  formulations `\eqref{MILP_def}` to `\eqref{MILP_compact}`, together with exact proportion
+  formulations (Eq. (1)) to normalized representations (Eq. (2)), together with exact proportion
   formulas $p_c(\hat{w}, \hat{v}, i) = n(\hat{w}, \hat{v}, i) / n_i$ and
   $p_{\mathbf{P}}(\mathbf{P}, c_i) = m_i / m$.
 - `Papers.arxiv_2507_11063.MILPConstraint.normalize_replicateVars`,
@@ -45,7 +45,7 @@ on top of the canonical finitely supported probability measure carrier
 ## Source correspondence
 
 - `main.tex` (`arXiv:2507.11063v1`):
-  - Section 3.3 (`\eqref{MILP_compact}`, Table 1, lines 240–288): `NormConstraint`,
+  - Section 3.3 (Eq. (2), Table 1, lines 240–288): `NormConstraint`,
     `NormMILPInstance`, `MILPConstraint.normalize`, `MILPObjective.normalize`,
     `MILPInstance.normalize`.
   - Section 3.4(i)–(ii) (lines 293–295): `MILPConstraint.normalize_replicateVars`,
@@ -62,7 +62,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2507_11063
 
-/-! ### 1. Normalized Constraint and Instance Structures (`\eqref{MILP_compact}`) -/
+/-! ### 1. Normalized Constraint and Instance Structures (Eq. (2)) -/
 
 /-- Normalized representation of a single MILP constraint, consisting of its probability
 distribution $(p_c(\hat{w}, \hat{v}, i))_{(\hat{w}, \hat{v})}$ over weight-variable feature pairs
@@ -75,11 +75,7 @@ structure NormConstraint where
   /-- Discretized class $t(b_i)$ of the constraint's right-hand side. -/
   rhsClass : RhsClass
 
-/-- Classical decidable equality on normalized constraints `NormConstraint`. -/
-noncomputable instance NormConstraint.instDecidableEq : DecidableEq NormConstraint :=
-  Classical.typeDecidableEq _
-
-/-- Normalized representation `\eqref{MILP_compact}` of a MILP instance $\mathbf{P}$, storing
+/-- Normalized representation (Eq. (2)) of a MILP instance $\mathbf{P}$, storing
 the normalized objective weight-variable distribution $p_c(\cdot, \cdot, 0)$ and the empirical
 probability distribution $(p_{\mathbf{P}}(\mathbf{P}, c_i))_{i \in \mathbb{M}(\mathbf{P})}$ over
 structurally unique normalized constraints. -/
@@ -103,7 +99,8 @@ def objNormConstraint (P : NormMILPInstance) : NormConstraint where
 /-- Definitional equation for `NormMILPInstance.objNormConstraint`. -/
 theorem objNormConstraint_def (P : NormMILPInstance) :
     P.objNormConstraint = ⟨P.objDist, .zero⟩ := by
-  unfold objNormConstraint; rfl
+  unfold objNormConstraint
+  exact (rfl : (⟨P.objDist, .zero⟩ : NormConstraint) = _)
 
 /-- The finite set $\mathbb{M}(\mathbf{P})$ of structurally unique normalized constraints in
 `P`. -/
@@ -203,7 +200,6 @@ noncomputable def featurePair {n : ℕ} (varClass : Fin n → VarClass) (weight 
   (classifyWeight (weight j), varClass j)
 
 /-- Definitional equation for `featurePair`. -/
-@[simp]
 theorem featurePair_def {n : ℕ} (varClass : Fin n → VarClass) (weight : Fin n → ℝ)
     (j : Fin n) :
     featurePair varClass weight j = (classifyWeight (weight j), varClass j) := by
@@ -260,7 +256,8 @@ theorem normalize_pairDist_apply {n : ℕ} (c : MILPConstraint n) (varClass : Fi
 @[simp]
 theorem normalize_rhsClass {n : ℕ} (c : MILPConstraint n) (varClass : Fin n → VarClass) :
     (c.normalize varClass).rhsClass = classifyRhs c.rhs := by
-  unfold normalize; rfl
+  unfold MILPConstraint.normalize
+  exact (rfl : classifyRhs c.rhs = _)
 
 end MILPConstraint
 
@@ -285,7 +282,7 @@ end MILPObjective
 
 namespace MILPInstance
 
-/-- Normalized representation `P.normalize : NormMILPInstance` (`\eqref{MILP_compact}`) of a raw
+/-- Normalized representation `P.normalize : NormMILPInstance` (Eq. (2)) of a raw
 MILP instance `P`. -/
 noncomputable def normalize (P : MILPInstance) : NormMILPInstance :=
   have : Nonempty (Fin P.numConstraints) := ⟨⟨0, P.numConstraints_pos⟩⟩
@@ -299,7 +296,8 @@ noncomputable def normalize (P : MILPInstance) : NormMILPInstance :=
 @[simp]
 theorem normalize_objDist (P : MILPInstance) :
     P.normalize.objDist = P.objective.normalize P.varClass := by
-  unfold normalize; rfl
+  unfold MILPInstance.normalize
+  exact (rfl : P.objective.normalize P.varClass = _)
 
 /-- Exact empirical proportion formula $p_{\mathbf{P}}(\mathbf{P}, c) = m_c / m$ for each
 normalized constraint `c` in `P.normalize`. -/
@@ -399,7 +397,7 @@ def MILPInstance.replicateConstraints (P : MILPInstance) (k : ℕ) (hk : 0 < k) 
   constraints idx := P.constraints (finProdFinEquiv.symm idx).1
 
 /-- Section 3.4(ii): replicating every constraint of a MILP instance `k` times (`0 < k`) preserves
-its normalized representation `\eqref{MILP_compact}`. -/
+its normalized representation (Eq. (2)). -/
 theorem MILPInstance.normalize_replicateConstraints (P : MILPInstance) (k : ℕ) (hk : 0 < k) :
     (P.replicateConstraints k hk).normalize = P.normalize := by
   classical

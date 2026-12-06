@@ -44,10 +44,10 @@ namespace Papers.arxiv_2504_09256
 
 /-- A monoid representation `ρ : SM_n →* M_m(R)` is *local* if each `σ_i` acts via
 `I_i ⊕ M_i ⊕ I_{n - i - 2}` with `M_i ∈ GL_k(R)` and each `τ_i` acts via
-`I_i ⊕ N_i ⊕ I_{n - i - 2}` with `N_i ∈ M_k(R)`, where `k = m - n + 2`. -/
+`I_i ⊕ N_i ⊕ I_{n - i - 2}` with `N_i ∈ M_k(R)`, where `k = m + 2 - n`. -/
 def IsLocalSingularBraidMonoidRep {R : Type*} [CommRing R] {m n : ℕ}
     (ρ : SingularBraidMonoid n →* Matrix (Fin m) (Fin m) R) : Prop :=
-  ∃ (k : ℕ) (hk : k = m - n + 2) (hn : n ≤ m + 1)
+  ∃ (k : ℕ) (hk : k = m + 2 - n) (hn : n ≤ m + 1)
     (M : Fin (n - 1) → Matrix.GeneralLinearGroup (Fin k) R)
     (N : Fin (n - 1) → Matrix (Fin k) (Fin k) R),
     ∀ i : Fin (n - 1),
@@ -57,10 +57,10 @@ def IsLocalSingularBraidMonoidRep {R : Type*} [CommRing R] {m n : ℕ}
         generalLocalBlockMatrix m n k i hk i.isLt hn (N i)
 
 /-- A monoid representation `ρ : SM_n →* M_m(R)` is *homogeneous* (local) if all `σ_i` act via
-a single `M ∈ GL_k(R)` and all `τ_i` act via a single `N ∈ M_k(R)` (`k = m - n + 2`). -/
+a single `M ∈ GL_k(R)` and all `τ_i` act via a single `N ∈ M_k(R)` (`k = m + 2 - n`). -/
 def IsHomogeneousSingularBraidMonoidRep {R : Type*} [CommRing R] {m n : ℕ}
     (ρ : SingularBraidMonoid n →* Matrix (Fin m) (Fin m) R) : Prop :=
-  ∃ (k : ℕ) (hk : k = m - n + 2) (hn : n ≤ m + 1)
+  ∃ (k : ℕ) (hk : k = m + 2 - n) (hn : n ≤ m + 1)
     (M : Matrix.GeneralLinearGroup (Fin k) R)
     (N : Matrix (Fin k) (Fin k) R),
     ∀ i : Fin (n - 1),
@@ -79,10 +79,10 @@ theorem IsHomogeneousSingularBraidMonoidRep.isLocalSingularBraidMonoidRep
 
 /-- A group representation `ρ : SB_n →* GL_m(R)` is *local* if each `σ_i` and `τ_i` act via
 `I_i ⊕ M_i ⊕ I_{n - i - 2}` and `I_i ⊕ N_i ⊕ I_{n - i - 2}` for `M_i, N_i ∈ GL_k(R)` with
-`k = m - n + 2`. -/
+`k = m + 2 - n`. -/
 def IsLocalSingularBraidRep {R : Type*} [CommRing R] {m n : ℕ}
     (ρ : SingularBraidGroup n →* Matrix.GeneralLinearGroup (Fin m) R) : Prop :=
-  ∃ (k : ℕ) (hk : k = m - n + 2) (hn : n ≤ m + 1)
+  ∃ (k : ℕ) (hk : k = m + 2 - n) (hn : n ≤ m + 1)
     (M N : Fin (n - 1) → Matrix.GeneralLinearGroup (Fin k) R),
     ∀ i : Fin (n - 1),
       (ρ (SingularBraidGroup.sigma i) : Matrix (Fin m) (Fin m) R) =
@@ -94,7 +94,7 @@ def IsLocalSingularBraidRep {R : Type*} [CommRing R] {m n : ℕ}
 theorem isLocalSingularBraidRep_iff {R : Type*} [CommRing R] {m n : ℕ}
     (ρ : SingularBraidGroup n →* Matrix.GeneralLinearGroup (Fin m) R) :
     IsLocalSingularBraidRep ρ ↔
-      ∃ (k : ℕ) (hk : k = m - n + 2) (hn : n ≤ m + 1)
+      ∃ (k : ℕ) (hk : k = m + 2 - n) (hn : n ≤ m + 1)
         (M N : Fin (n - 1) → Matrix.GeneralLinearGroup (Fin k) R),
         ∀ i : Fin (n - 1),
           (ρ (SingularBraidGroup.sigma i) : Matrix (Fin m) (Fin m) R) =
@@ -104,10 +104,10 @@ theorem isLocalSingularBraidRep_iff {R : Type*} [CommRing R] {m n : ℕ}
   Iff.rfl
 
 /-- A group representation `ρ : SB_n →* GL_m(R)` is *homogeneous* (local) if all `σ_i` act via
-a single `M ∈ GL_k(R)` and all `τ_i` act via a single `N ∈ GL_k(R)` (`k = m - n + 2`). -/
+a single `M ∈ GL_k(R)` and all `τ_i` act via a single `N ∈ GL_k(R)` (`k = m + 2 - n`). -/
 def IsHomogeneousSingularBraidRep {R : Type*} [CommRing R] {m n : ℕ}
     (ρ : SingularBraidGroup n →* Matrix.GeneralLinearGroup (Fin m) R) : Prop :=
-  ∃ (k : ℕ) (hk : k = m - n + 2) (hn : n ≤ m + 1)
+  ∃ (k : ℕ) (hk : k = m + 2 - n) (hn : n ≤ m + 1)
     (M N : Matrix.GeneralLinearGroup (Fin k) R),
     ∀ i : Fin (n - 1),
       (ρ (SingularBraidGroup.sigma i) : Matrix (Fin m) (Fin m) R) =

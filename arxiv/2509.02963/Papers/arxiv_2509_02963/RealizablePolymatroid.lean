@@ -11,9 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2509_02963.BKPartition
+public import PaperLib.AlgebraicGeometry.Variety.ModuleZariski
+public import PaperLib.Topology.Sets.Constructible
 
 import Mathlib.Algebra.CharZero.Infinite
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import PaperLib.AlgebraicGeometry.Variety.Constructible
 
 /-!
 # Realizable Polymatroids, Vector-Space Partitions, Quotients, and Discriminant Remarks
@@ -32,7 +35,9 @@ revision dated 2026-02-14), together with a joint intended-domain non-vacuity wi
   `dualSubspaceStratum`, `dualSubspaceStratum_def`, `mem_dualSubspaceStratum_iff`,
   `dualSubspaceStratum_pairwiseDisjoint`, `iUnion_dualSubspaceStratum_eq_univ`,
   `dualSubspaceStratum_nonempty_of_infinite`, `existsUnique_flat_mem_dualSubspaceStratum`,
-  `eq_dualSubspaceStratum_of_partition`.
+  `eq_dualSubspaceStratum_of_partition`, `dualSubspaceStratum_isLocallyClosed`,
+  `dualSubspaceStratum_isTopConstructible`, `dualSubspaceStratum_isConstructible`,
+  `closure_dualSubspaceStratum_eq`, `dualSubspaceStratum_zariski_partition`.
 - **Section 6.2 — Quotients and realizable contractions**:
   `ofSubspaces_restrict_contract_quotient`, `ofSubspaces_restrict_contract_quotient_general`,
   `ofSubspaces_contract_eq_quotient`, `ofSubspaces_contract_rk_eq_quotient`.
@@ -49,17 +54,19 @@ Corresponds to `260213.tex` (ll. 1005–1164):
   `isIndep_ofSubspaces_iff_exists_linearIndependent`,
   `ofDualSubspaces_eq_ofSubspaces_dualAnnihilator`,
   `ofSubspaces_eq_ofDualSubspaces_dualAnnihilator`.
-- `\label{Lemma. For a point x, I is flat}` (Lemma 6.2), `\label{Lemma. B_F}` (Lemma 6.3),
-  `\label{Proposition. Polymatroid partition of a vector space}` (Proposition 6.4):
+- Lemma 6.2 (`260213.tex`, l. 1035), Lemma 6.3 (`260213.tex`, l. 1046), and
+  Proposition 6.4 (`260213.tex`, l. 1066):
   `ofDualSubspaces_isFlat_pointSet`, `dualSubspaceStratum`, `mem_dualSubspaceStratum_iff`,
   `dualSubspaceStratum_pairwiseDisjoint`, `iUnion_dualSubspaceStratum_eq_univ`,
   `dualSubspaceStratum_nonempty_of_infinite`, `existsUnique_flat_mem_dualSubspaceStratum`,
-  `eq_dualSubspaceStratum_of_partition`.
-- Definition 6.5 & `\label{Proposition. Polymatroid contraction and quotient}` (Proposition 6.6):
+  `eq_dualSubspaceStratum_of_partition`, `dualSubspaceStratum_isLocallyClosed`,
+  `dualSubspaceStratum_isTopConstructible`, `dualSubspaceStratum_isConstructible`,
+  `closure_dualSubspaceStratum_eq`, `dualSubspaceStratum_zariski_partition`.
+- Definition 6.5 & Proposition 6.6 (`260213.tex`, ll. 1089–1112):
   `ofSubspaces_restrict_contract_quotient`, `ofSubspaces_restrict_contract_quotient_general`,
   `ofSubspaces_contract_eq_quotient`, `ofSubspaces_contract_rk_eq_quotient`.
-- `\label{Section. Disctriminants}` (Section 7, ll. 1130–1164):
-  prose remarks interpreting Theorem 1.11, Theorem 5.7 (`BKPartition`), Proposition 6.4
+- Section 7 (`260213.tex`, ll. 1130–1164):
+  prose remarks interpreting Theorem 1.12, Theorem 5.7 (`BKPartition`), Proposition 6.4
   (`dualSubspaceStratum`), and Proposition 6.6 for BK-tuples of Newton polytopes; the recursive
   Birkhoff-poset subsystem substitution step (`ll. 1151–1156`) is formalized at the subspace
   level by `BKPartition.step_ofSubspaces_eq_quotient`,
@@ -71,7 +78,7 @@ None.
 
 namespace Papers.arxiv_2509_02963
 
-@[expose] public section
+public section
 
 open Set Function Polymatroid
 open scoped Matroid
@@ -191,7 +198,7 @@ theorem ofDualSubspaces_isFlat_pointSet {K V α : Type*}
 
 /-- For a dual subspace realization `P = Polymatroid.ofDualSubspaces E hE L hL` and a flat
 `F : P.Flat`, `dualSubspaceStratum E L F` is `{x : V | {i ∈ E | x ∈ L i} = (F : Set α)}`. -/
-def dualSubspaceStratum {K V α : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
+@[expose] def dualSubspaceStratum {K V α : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
     (E : Set α) (L : α → Submodule K V)
     {hE : E.Finite} {hL : ∀ i ∈ E, FiniteDimensional K (V ⧸ L i)}
     (F : (Polymatroid.ofDualSubspaces E hE L hL).Flat) : Set V :=
@@ -366,6 +373,173 @@ theorem eq_dualSubspaceStratum_of_partition {K V α : Type*}
     by_contra hne
     exact (dualSubspaceStratum_pairwiseDisjoint hE L hL hne).le_bot ⟨hSub G hxG, hx⟩
   exact hGF ▸ hxG
+
+private lemma noetherianSpace_zariski {K V : Type*}
+    [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V] :
+    @TopologicalSpace.NoetherianSpace V (Module.zariskiTopology K V) := by
+  let _ : TopologicalSpace V := Module.zariskiTopology K V
+  let _ : TopologicalSpace (Fin (Module.finrank K V) → K) :=
+    AlgebraicGeometry.affineZariskiTopology K (Fin (Module.finrank K V))
+  exact (Module.zariskiHomeomorph (Module.finBasis K V).equivFun).isInducing.noetherianSpace
+
+private lemma isClosed_zariski_submodule {K V : Type*}
+    [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    (W : Submodule K V) :
+    @IsClosed V (Module.zariskiTopology K V) (W : Set V) := by
+  let _ : TopologicalSpace V := Module.zariskiTopology K V
+  let _ : TopologicalSpace (Fin (Module.finrank K V) → K) :=
+    AlgebraicGeometry.affineZariskiTopology K (Fin (Module.finrank K V))
+  let e := Module.finBasis K V
+  let h := Module.zariskiHomeomorph e.equivFun
+  have hpre : (W : Set V) = h ⁻¹' ((W.map e.equivFun.toLinearMap : Submodule K _) : Set _) := by
+    ext x
+    change x ∈ W ↔ e.equivFun x ∈ W.map e.equivFun.toLinearMap
+    exact ⟨fun hx ↦ Submodule.mem_map_of_mem hx, fun ⟨y, hy, hyx⟩ ↦ by
+      have : y = x := e.equivFun.injective hyx
+      exact this ▸ hy⟩
+  rw [hpre]
+  exact (AlgebraicGeometry.isClosed_affineZariski_submodule _).preimage h.continuous
+
+private lemma isIrreducible_zariski_submodule {K V : Type*}
+    [Field K] [Infinite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    (W : Submodule K V) :
+    @_root_.IsIrreducible V (Module.zariskiTopology K V) (W : Set V) := by
+  let _ : TopologicalSpace V := Module.zariskiTopology K V
+  let _ : TopologicalSpace (Fin (Module.finrank K V) → K) :=
+    AlgebraicGeometry.affineZariskiTopology K (Fin (Module.finrank K V))
+  let e := Module.finBasis K V
+  let h := Module.zariskiHomeomorph e.equivFun
+  have hsymm : ∀ y, h.symm y = e.equivFun.symm y := fun _ ↦ rfl
+  have himg : (W : Set V) =
+      h.symm '' ((W.map e.equivFun.toLinearMap : Submodule K _) : Set _) := by
+    ext x
+    simp only [mem_image, SetLike.mem_coe]
+    constructor
+    · intro hx
+      exact ⟨e.equivFun x, Submodule.mem_map_of_mem hx,
+        (hsymm (e.equivFun x)).trans (e.equivFun.symm_apply_apply x)⟩
+    · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
+      rw [hsymm]
+      change e.equivFun.symm (e.equivFun z) ∈ W
+      rwa [e.equivFun.symm_apply_apply]
+  rw [himg]
+  exact (AlgebraicGeometry.isIrreducible_affineZariski_submodule _).image h.symm
+    h.symm.continuous.continuousOn
+
+private lemma dualSubspaceStratum_eq_sdiff_iUnion {K V α : Type*}
+    [Field K] [AddCommGroup V] [Module K V]
+    {E : Set α} (hE : E.Finite) (L : α → Submodule K V)
+    (hL : ∀ i ∈ E, FiniteDimensional K (V ⧸ L i))
+    (F : (Polymatroid.ofDualSubspaces E hE L hL).Flat) :
+    dualSubspaceStratum E L F =
+      ((⨅ i ∈ (F : Set α), L i : Submodule K V) : Set V) \
+        ⋃ (F' : {G : (Polymatroid.ofDualSubspaces E hE L hL).Flat // ¬ G ≤ F}),
+          ((⨅ i ∈ (F'.1 : Set α), L i : Submodule K V) : Set V) := by
+  have hbi : ∀ G : (Polymatroid.ofDualSubspaces E hE L hL).Flat,
+      ((⨅ i ∈ (G : Set α), L i : Submodule K V) : Set V) =
+        ⋂ i ∈ (G : Set α), (L i : Set V) := by
+    intro G; ext x; simp
+  ext x
+  rw [mem_dualSubspaceStratum_iff hE L hL F x, mem_sdiff, mem_sdiff, hbi F]
+  simp only [mem_iUnion, Subtype.exists, exists_prop, hbi]
+
+/-- **Proposition 6.4** (Zariski local closedness): for a finite-dimensional vector space `V`
+over a field `K`, every stratum `dualSubspaceStratum E L F` is locally closed in
+`Module.zariskiTopology K V` (specifically, a difference of two Zariski-closed sets). -/
+theorem dualSubspaceStratum_isLocallyClosed {K V α : Type*}
+    [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    {E : Set α} (hE : E.Finite) (L : α → Submodule K V)
+    (hL : ∀ i ∈ E, FiniteDimensional K (V ⧸ L i))
+    (F : (Polymatroid.ofDualSubspaces E hE L hL).Flat) :
+    @IsLocallyClosed V (Module.zariskiTopology K V) (dualSubspaceStratum E L F) := by
+  let _ : TopologicalSpace V := Module.zariskiTopology K V
+  rw [dualSubspaceStratum_eq_sdiff_iUnion hE L hL F,
+    ← Topology.isClosedDiff_iff_isLocallyClosed, Topology.isClosedDiff_iff]
+  exact ⟨_, _, isClosed_zariski_submodule _,
+    isClosed_iUnion_of_finite fun _ ↦ isClosed_zariski_submodule _, rfl⟩
+
+/-- **Proposition 6.4** (topological constructibility): in `Module.zariskiTopology K V`, every
+stratum `dualSubspaceStratum E L F` belongs to `Topology.constructibleSubalgebra V`. -/
+theorem dualSubspaceStratum_isTopConstructible {K V α : Type*}
+    [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    {E : Set α} (hE : E.Finite) (L : α → Submodule K V)
+    (hL : ∀ i ∈ E, FiniteDimensional K (V ⧸ L i))
+    (F : (Polymatroid.ofDualSubspaces E hE L hL).Flat) :
+    @Topology.IsTopConstructible V (Module.zariskiTopology K V) (dualSubspaceStratum E L F) :=
+  let _ : TopologicalSpace V := Module.zariskiTopology K V
+  (dualSubspaceStratum_isLocallyClosed hE L hL F).isTopConstructible
+
+/-- **Proposition 6.4** (Zariski constructibility): in the Noetherian space
+`(V, Module.zariskiTopology K V)`, every stratum `dualSubspaceStratum E L F` is Zariski
+constructible (`Topology.IsConstructible`). -/
+theorem dualSubspaceStratum_isConstructible {K V α : Type*}
+    [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    {E : Set α} (hE : E.Finite) (L : α → Submodule K V)
+    (hL : ∀ i ∈ E, FiniteDimensional K (V ⧸ L i))
+    (F : (Polymatroid.ofDualSubspaces E hE L hL).Flat) :
+    @Topology.IsConstructible V (Module.zariskiTopology K V) (dualSubspaceStratum E L F) := by
+  let _ : TopologicalSpace V := Module.zariskiTopology K V
+  have : TopologicalSpace.NoetherianSpace V := noetherianSpace_zariski
+  exact Topology.isTopConstructible_iff_isConstructible.mp
+    (dualSubspaceStratum_isTopConstructible hE L hL F)
+
+/-- **Proposition 6.4** (Zariski closure): over an infinite field `K` and a finite-dimensional
+vector space `V`, the Zariski closure of `dualSubspaceStratum E L F` in
+`Module.zariskiTopology K V` equals `⋂ i ∈ (F : Set α), (L i : Set V)`. -/
+theorem closure_dualSubspaceStratum_eq {K V α : Type*}
+    [Field K] [Infinite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    {E : Set α} (hE : E.Finite) (L : α → Submodule K V)
+    (hL : ∀ i ∈ E, FiniteDimensional K (V ⧸ L i))
+    (F : (Polymatroid.ofDualSubspaces E hE L hL).Flat) :
+    @closure V (Module.zariskiTopology K V) (dualSubspaceStratum E L F) =
+      ⋂ i ∈ (F : Set α), (L i : Set V) := by
+  let _ : TopologicalSpace V := Module.zariskiTopology K V
+  let W : Submodule K V := ⨅ i ∈ (F : Set α), L i
+  let Z : Set V := ⋃ (F' : {G : (Polymatroid.ofDualSubspaces E hE L hL).Flat // ¬ G ≤ F}),
+    ((⨅ i ∈ (F'.1 : Set α), L i : Submodule K V) : Set V)
+  have hWeq : (W : Set V) = ⋂ i ∈ (F : Set α), (L i : Set V) := by ext x; simp [W]
+  have hStrat : dualSubspaceStratum E L F = (W : Set V) ∩ Zᶜ := by
+    rw [dualSubspaceStratum_eq_sdiff_iUnion hE L hL F, sdiff_eq]
+  have hWclosed : IsClosed (W : Set V) := isClosed_zariski_submodule W
+  have hWirr : _root_.IsIrreducible (W : Set V) := isIrreducible_zariski_submodule W
+  have hZcopen : IsOpen Zᶜ :=
+    isOpen_compl_iff.mpr (isClosed_iUnion_of_finite fun _ ↦ isClosed_zariski_submodule _)
+  have hne : ((W : Set V) ∩ Zᶜ).Nonempty := by
+    rw [← hStrat]
+    exact dualSubspaceStratum_nonempty_of_infinite hE L hL F
+  rw [← hWeq, hStrat]
+  refine Subset.antisymm (closure_minimal inter_subset_left hWclosed) fun x hxW ↦ ?_
+  rw [_root_.mem_closure_iff]
+  intro U hUopen hxU
+  have hInter : ((W : Set V) ∩ (U ∩ Zᶜ)).Nonempty :=
+    hWirr.isPreirreducible U Zᶜ hUopen hZcopen ⟨x, hxW, hxU⟩ hne
+  simpa [inter_left_comm, inter_assoc] using hInter
+
+/-- **Proposition 6.4** (full Zariski partition): over an infinite field `K` and a
+finite-dimensional vector space `V`, the strata `dualSubspaceStratum E L F` form the unique
+partition of `V` into nonempty Zariski-constructible subsets indexed by the flats `F` of
+`Polymatroid.ofDualSubspaces E hE L hL`, with Zariski closure
+`closure (dualSubspaceStratum E L F) = ⋂ i ∈ (F : Set α), (L i : Set V)`. -/
+theorem dualSubspaceStratum_zariski_partition {K V α : Type*}
+    [Field K] [Infinite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    {E : Set α} (hE : E.Finite) (L : α → Submodule K V)
+    (hL : ∀ i ∈ E, FiniteDimensional K (V ⧸ L i)) :
+    let _ : TopologicalSpace V := Module.zariskiTopology K V
+    let P := Polymatroid.ofDualSubspaces E hE L hL
+    Pairwise (Disjoint on (dualSubspaceStratum E L (hE := hE) (hL := hL))) ∧
+      (⋃ F : P.Flat, dualSubspaceStratum E L F) = Set.univ ∧
+      (∀ F : P.Flat, (dualSubspaceStratum E L F).Nonempty) ∧
+      (∀ F : P.Flat, Topology.IsConstructible (dualSubspaceStratum E L F)) ∧
+      (∀ F : P.Flat,
+        closure (dualSubspaceStratum E L F) = ⋂ i ∈ (F : Set α), (L i : Set V)) ∧
+      (∀ S : P.Flat → Set V, (∀ F, S F ⊆ dualSubspaceStratum E L F) →
+        (⋃ F, S F) = Set.univ → S = dualSubspaceStratum E L (hE := hE) (hL := hL)) :=
+  ⟨dualSubspaceStratum_pairwiseDisjoint hE L hL,
+    iUnion_dualSubspaceStratum_eq_univ hE L hL,
+    fun F ↦ dualSubspaceStratum_nonempty_of_infinite hE L hL F,
+    fun F ↦ dualSubspaceStratum_isConstructible hE L hL F,
+    fun F ↦ closure_dualSubspaceStratum_eq hE L hL F,
+    fun _ hSub hUnion ↦ eq_dualSubspaceStratum_of_partition hE L hL hSub hUnion⟩
 
 end Section6_1
 
@@ -741,6 +915,23 @@ theorem joint_intended_domain_witness :
   obtain ⟨π, _, _⟩ := existsUnique_bkPartition P
   exact ⟨hPBK, hPBK.toIsIndep, hcard, exists_maximal_bkFiltration P, ⟨π⟩,
     fun F ↦ dualSubspaceStratum_nonempty_of_infinite Set.finite_univ vPoset3SubspacesFin3 _ F⟩
+
+private example :
+    let _ : TopologicalSpace (Fin 3 → ℚ) := Module.zariskiTopology ℚ (Fin 3 → ℚ)
+    let Q := Polymatroid.ofDualSubspaces Set.univ Set.finite_univ vPoset3SubspacesFin3
+      (fun _ _ ↦ inferInstance)
+    Pairwise (Disjoint on (dualSubspaceStratum Set.univ vPoset3SubspacesFin3
+      (hE := Set.finite_univ) (hL := fun _ _ ↦ inferInstance))) ∧
+      (⋃ F : Q.Flat, dualSubspaceStratum Set.univ vPoset3SubspacesFin3 F) = Set.univ ∧
+      (∀ F : Q.Flat, (dualSubspaceStratum Set.univ vPoset3SubspacesFin3 F).Nonempty) ∧
+      (∀ F : Q.Flat,
+        Topology.IsConstructible (dualSubspaceStratum Set.univ vPoset3SubspacesFin3 F)) ∧
+      (∀ F : Q.Flat,
+        _root_.closure (dualSubspaceStratum Set.univ vPoset3SubspacesFin3 F) =
+          ⋂ i ∈ (F : Set (Fin 3)), (vPoset3SubspacesFin3 i : Set (Fin 3 → ℚ))) := by
+  have h := dualSubspaceStratum_zariski_partition Set.finite_univ vPoset3SubspacesFin3
+    (fun _ _ ↦ inferInstance)
+  exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1⟩
 
 end NonVacuity
 

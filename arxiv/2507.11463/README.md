@@ -19,19 +19,18 @@ All compiled definitions, intermediate lemmas, theorems, corollaries, Remark 12,
 - **Axiom footprint**: Every declaration in `Papers.arxiv_2507_11463` depends strictly on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Canonical shared carriers**:
   - `PaperLib.Analysis.OrthogonalPolynomials.OrthogonalDerivative` (`Real.HasPeanoDerivAt` and Peano differentiability bridge lemmas).
-  - `PaperLib.Analysis.Real.CauchyFunctional` (`Real.eq_mul_one_of_continuousAt`, `Real.eq_mul_one_of_measurable` for Section 2's Hamel-basis counterexample).
+  - `PaperLib.Analysis.Real.CauchyFunctional` (`Real.eq_mul_one_of_continuousAt`, `Real.eq_mul_one_of_aemeasurable`, `Real.eq_mul_one_of_bddAbove_nullMeasurableSet_volume_pos` for Section 2's Hamel-basis counterexample).
   - `Mathlib`: `Asymptotics.IsLittleO` on `𝓝[≠] 0`, `Lagrange` nodal weights and polynomial interpolation, `Polynomial` / Vieta / `MvPolynomial` Newton identities, `Real.log` / `Real.pi` bounds, and `ContractingWith.fixedPoint` (used to locate the complex root `2.8 < Re z ≤ 3` of `3^z - 3 * 2^z + 3 = 0` in Example 25).
 
 ## Module Overview
 
 | Module | Lines | Summary of Contents |
 | :--- | :--- | :--- |
-| `Papers/arxiv_2507_11463.lean` | 71 | Re-exports all six submodules under `Papers.arxiv_2507_11463`. |
-| `Papers/arxiv_2507_11463/Defs.lean` | 1,050 | `o(h^n)` API along `𝓝[≠] 0`, Peano & Riemann derivatives, `diffOp`/`realDiffOp`, `IsDifferenceOfOrder`, `HasMZProperty`, `criticalAnnulus`, and geometric / symmetric-geometric operators. |
-| `Papers/arxiv_2507_11463/RiemannDiff.lean` | 648 | Eq. (1) Lagrange moments, Peano → Riemann implication, Peano–Riemann MZ equivalence, Examples 1–2, and Lemma 4 rescaling invariance. |
+| `Papers/arxiv_2507_11463/Defs.lean` | 1,079 | `o(h^n)` API along `𝓝[≠] 0`, Peano & Riemann derivatives, `diffOp`/`realDiffOp`, `IsDifferenceOfOrder`, `HasMZProperty`, `criticalAnnulus`, and geometric / symmetric-geometric operators. |
+| `Papers/arxiv_2507_11463/RiemannDiff.lean` | 667 | Eq. (1) Lagrange moments, Peano → Riemann implication, Peano–Riemann MZ equivalence, Examples 1–2, and Lemma 4 rescaling invariance. |
 | `Papers/arxiv_2507_11463/Recurrence.lean` | 649 | Theorems 5–7, Corollary 8 recurrence trichotomy (`|q| > 1` and `0 < |q| < 1`), and Theorem 9 dyadic continuity criterion + disproof. |
 | `Papers/arxiv_2507_11463/GeometricClassification.lean` | 725 | Lemma 10 factorization + disproof, Theorem 11 + disproof, Remark 12, Corollary 13 symmetric classification, and Examples 14–15. |
-| `Papers/arxiv_2507_11463/AlternatingRoots.lean` | 1,125 | Lemma 17, Example 18, Lemma 19 + disproof, Newton-identities uniqueness, Lemma 20 (`alternatingPoly`), and Lemma 21 (`MomentSymmetrySystem`). |
+| `Papers/arxiv_2507_11463/AlternatingRoots.lean` | 1,126 | Lemma 17, Example 18, Lemma 19 + disproof, Newton-identities uniqueness, Lemma 20 (`alternatingPoly`), and Lemma 21 (`MomentSymmetrySystem`). |
 | `Papers/arxiv_2507_11463/MainTheorem.lean` | 977 | Lemma 22 root localization, Theorem 23 (`0 < q ≠ 1`) + disproof, Example 24, and Example 25. |
 
 ## Source Correspondence
@@ -131,5 +130,11 @@ Five minor statement discrepancies were identified while formalizing Hajrudin Fe
 lake build
 lake exe runLinter --no-build
 lake exe module-system Papers.arxiv_2507_11463
-lake exe axioms --module Papers.arxiv_2507_11463
+lake exe axioms \
+  --module Papers.arxiv_2507_11463.Defs \
+  --module Papers.arxiv_2507_11463.RiemannDiff \
+  --module Papers.arxiv_2507_11463.Recurrence \
+  --module Papers.arxiv_2507_11463.GeometricClassification \
+  --module Papers.arxiv_2507_11463.AlternatingRoots \
+  --module Papers.arxiv_2507_11463.MainTheorem
 ```

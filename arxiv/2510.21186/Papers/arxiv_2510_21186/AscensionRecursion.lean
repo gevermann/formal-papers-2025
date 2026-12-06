@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoît Collins, Sho Matsumoto, "Weingarten
-   Calculus with Virtual Isometries", arXiv:2510.21186v1, https://arxiv.org/abs/2510.21186, DOI:
+   Calculus with Virtual Isometries", arXiv:2510.21186v4, https://arxiv.org/abs/2510.21186, DOI:
    https://doi.org/10.3842/SIGMA.2026.077. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,10 +12,10 @@ module
 public import Papers.arxiv_2510_21186.ComplexReflections
 
 /-!
-# Section 3.1: Recursive Formula for Unitary Weingarten Functions (`arXiv:2510.21186v1`)
+# Section 3.1: Recursive Formula for Unitary Weingarten Functions (`arXiv:2510.21186v4`)
 
 This module formalizes Section 3.1 of Benoît Collins and Sho Matsumoto, *"Weingarten Calculus with
-Virtual Isometries"* (`arXiv:2510.21186v1`, *SIGMA* 22 (2026), 077):
+Virtual Isometries"* (`arXiv:2510.21186v4`, *SIGMA* 22 (2026), 077):
 - Class-function convolution identities on $\mathbb{C}[\mathfrak{S}_k]$
   (`permConv_eq_sum_mul_of_isClassFun`, `permConv_comm_of_isClassFun_paper`);
 - **Example 3.2** (`ascensionFun_one` for the identity permutation and
@@ -39,13 +39,13 @@ Virtual Isometries"* (`arXiv:2510.21186v1`, *SIGMA* 22 (2026), 077):
 
 ## Source correspondence
 
-- `CollinsMatsumoto20251024.tex:880-890`: `permConv_eq_sum_mul_of_isClassFun`,
+- `sigma26-077.tex:897-907`: `permConv_eq_sum_mul_of_isClassFun`,
   `permConv_comm_of_isClassFun_paper`.
-- `CollinsMatsumoto20251024.tex:907-917` (Example 3.2): `ascensionFun_one`,
+- `sigma26-077.tex:925-935` (`Example 3.2`): `ascensionFun_one`,
   `ascensionFun_of_fixedCount_eq_zero`.
-- `CollinsMatsumoto20251024.tex:930-936, 981-1046`:
+- `sigma26-077.tex:948-954, 996-1060` (`Theorem 3.3`):
   `weingartenFun_eq_permConv_ascensionFun_apply`, `weingartenFun_eq_permConv_ascensionFun`.
-- `CollinsMatsumoto20251024.tex:946-978`:
+- `sigma26-077.tex:964-994` (`Lemma 3.5`):
   `ascensionFun_eq_sphere_moment`.
 
 ## Formalization Notes
@@ -67,7 +67,7 @@ open scoped BigOperators InnerProductSpace Matrix
 
 /-- Any class function on $\mathfrak{S}_k$ is invariant under inversion because $\sigma$ and
 $\sigma^{-1}$ share the same cycle type and are conjugate
-(`CollinsMatsumoto20251024.tex:884-888`). -/
+(`sigma26-077.tex:900-902`). -/
 theorem permConv_eq_sum_mul_of_isClassFun {k : ℕ} {f₁ : Equiv.Perm (Fin k) → ℂ}
     (hf₁ : ∀ σ τ : Equiv.Perm (Fin k), f₁ (τ * σ * τ⁻¹) = f₁ σ)
     (f₂ : Equiv.Perm (Fin k) → ℂ) (π : Equiv.Perm (Fin k)) :
@@ -79,14 +79,14 @@ theorem permConv_eq_sum_mul_of_isClassFun {k : ℕ} {f₁ : Equiv.Perm (Fin k) �
   rw [← hτ, hf₁ σ τ]
 
 /-- Commutativity $f_1 * f_2 = f_2 * f_1$ for class functions on $\mathfrak{S}_k$
-(`CollinsMatsumoto20251024.tex:889`). -/
+(`sigma26-077.tex:902-907`). -/
 theorem permConv_comm_of_isClassFun_paper {k : ℕ} {f₁ : Equiv.Perm (Fin k) → ℂ}
     (hf₁ : ∀ σ τ : Equiv.Perm (Fin k), f₁ (τ * σ * τ⁻¹) = f₁ σ)
     (f₂ : Equiv.Perm (Fin k) → ℂ) :
     permConv f₁ f₂ = permConv f₂ f₁ :=
   permConv_comm_of_isClassFun hf₁ f₂
 
-/-- **Example 3.2, identity case** (`CollinsMatsumoto20251024.tex:908-912`): for the identity
+/-- **Example 3.2, identity case** (`sigma26-077.tex:926-930`): for the identity
 permutation $e_k \in \mathfrak{S}_k$, $\mathrm{as}_{k,n}(e_k) = \sum_{j=0}^k (-1)^j
 \binom{k}{j} \frac{1}{n^{\uparrow j}}$. -/
 theorem ascensionFun_one (k n : ℕ) :
@@ -99,7 +99,7 @@ theorem ascensionFun_one (k n : ℕ) :
   have hsub : k - (k - j) = j := Nat.sub_sub_self hle
   rw [Nat.add_sub_cancel, hsub, Nat.choose_symm hle]
 
-/-- **Example 3.2, derangement case** (`CollinsMatsumoto20251024.tex:913-916`): if $\sigma \in
+/-- **Example 3.2, derangement case** (`sigma26-077.tex:931-934`): if $\sigma \in
 \mathfrak{S}_k$ has no fixed points (`fixedCount σ = 0`), then
 $\mathrm{as}_{k,n}(\sigma) = (-1)^k / n^{\uparrow k}$. -/
 theorem ascensionFun_of_fixedCount_eq_zero {k : ℕ} (n : ℕ) {σ : Equiv.Perm (Fin k)}
@@ -151,7 +151,7 @@ private lemma integral_sum_finset {ι α : Type*} [MeasurableSpace α] {μ : Mea
     simp_rw [Finset.sum_insert ha]
     rw [integral_add (hf a (Finset.mem_insert_self a s)) (integrable_sum_finset s hs), ih hs]
 
-/-- **Lemma 3.5** (`\label{lem:expression_A}`, `CollinsMatsumoto20251024.tex:946-953`): for
+/-- **Lemma 3.5** (`sigma26-077.tex:964-971`): for
 $1 \le n$, $k \le n$, and $\sigma \in \mathfrak{S}_k$, the ascension function equals the uniform
 unit-sphere expectation $\mathbb{E}[\prod_{i=1}^k (\delta_{i,\sigma(i)} - x_i
 \overline{x_{\sigma(i)}})]$. -/
@@ -353,9 +353,8 @@ private lemma reflection_row_inner_castSucc {d : ℕ}
     Matrix.reflectionMat_apply_last hx j] at hij
   exact eq_sub_of_add_eq hij
 
-/-- **Theorem 3.3, pointwise form** (`\label{thm:recursive}`,
-`CollinsMatsumoto20251024.tex:930-936, 981-1046`): for $1 \le k$, $k + 1 \le n$, and
-$\pi \in \mathfrak{S}_k$,
+/-- **Theorem 3.3, pointwise form** (`sigma26-077.tex:948-954, 996-1060`): for $1 \le k$,
+$k + 1 \le n$, and $\pi \in \mathfrak{S}_k$,
 $\mathrm{Wg}_{k,n}(\pi) = (\mathrm{as}_{k,n} * \mathrm{Wg}_{k,n-1})(\pi)$. -/
 theorem weingartenFun_eq_permConv_ascensionFun_apply {k n : ℕ} (hk : 1 ≤ k) (hkn : k + 1 ≤ n)
     (π : Equiv.Perm (Fin k)) :
@@ -542,7 +541,7 @@ theorem weingartenFun_eq_permConv_ascensionFun_apply {k n : ℕ} (hk : 1 ≤ k) 
   refine Finset.sum_congr rfl fun ρ _ ↦ ?_
   rw [integral_mul_const, ← ascensionFun_eq_sphere_moment hn1 hkn_le ρ]
 
-/-- **Theorem 3.3** (`\label{thm:recursive}`, `CollinsMatsumoto20251024.tex:930-936`): for
+/-- **Theorem 3.3** (`sigma26-077.tex:948-954`): for
 $1 \le k$ and $k + 1 \le n$, $\mathrm{Wg}_{k,n} = \mathrm{as}_{k,n} * \mathrm{Wg}_{k,n-1}$. -/
 theorem weingartenFun_eq_permConv_ascensionFun {k n : ℕ} (hk : 1 ≤ k) (hkn : k + 1 ≤ n) :
     weingartenFun (k := k) (n : ℂ) =

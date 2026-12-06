@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Adela Mihai, Cihan
-   Özgür, "Torqued and Anti-Torqued Vector Fields on Hyperbolic Spaces", arXiv:2504.13514,
+   Özgür, "Torqued and Anti-Torqued Vector Fields on Hyperbolic Spaces", arXiv:2504.13514v1,
    https://arxiv.org/abs/2504.13514. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,12 +12,12 @@ module
 
 public import Papers.arxiv_2504_13514.CurvatureGradient
 public import Papers.arxiv_2504_13514.Hyperboloid
-public import Papers.arxiv_2504_13514.SubmersionFlow
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.Riemannian.Isometry.Basic
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Papers.arxiv_2504_13514.SubmersionFlow
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.LeviCivita
 
@@ -27,20 +27,20 @@ import TauCeti.Geometry.Manifold.Riemannian.Isometry.LeviCivita
 This module completes the global non-existence theory and counterexample classification for
 torqued and anti-torqued vector fields on both canonical models of real hyperbolic space—the upper
 half-space `TauCeti.UpperHalfSpace E` and the hyperboloid `TauCeti.hyperboloid F`—under standard
-Lean axioms, following Aydin, Mihai, and Özgür (`arXiv:2504.13514`).
+Lean axioms, following Aydin, Mihai, and Özgür (`arXiv:2504.13514v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2504.13514».not_isProperTorqued_of_finrank_le_one` and
-  `Papers.«arxiv-2504.13514».upperHalfSpaceHomeomorphModel`: low-dimensional obstruction and
+* `Papers.arxiv_2504_13514.not_isProperTorqued_of_finrank_le_one` and
+  `Papers.arxiv_2504_13514.upperHalfSpaceHomeomorphModel`: low-dimensional obstruction and
   homeomorphism `UpperHalfSpace E ≃ₜ WithLp 2 (E × ℝ)`.
-* `Papers.«arxiv-2504.13514».not_isProperTorqued_upperHalfSpace_of_isProperMap`,
-  `Papers.«arxiv-2504.13514».not_isTorqued_upperHalfSpace_of_isProperMap`,
-  `Papers.«arxiv-2504.13514».not_isAntiTorqued_upperHalfSpace_of_isProperMap`, and matching
+* `Papers.arxiv_2504_13514.not_isProperTorqued_upperHalfSpace_of_isProperMap`,
+  `Papers.arxiv_2504_13514.not_isTorqued_upperHalfSpace_of_isProperMap`,
+  `Papers.arxiv_2504_13514.not_isAntiTorqued_upperHalfSpace_of_isProperMap`, and matching
   counterexamples (`exists_isProperTorqued_upperHalfSpace`,
   `exists_isAntiTorqued_nonconst_upperHalfSpace`,
   `exists_isAntiTorqued_isProperMap_upperHalfSpace_oneDim`) on `UpperHalfSpace`.
-* `Papers.«arxiv-2504.13514».horosphericalIsometry`, `.pullbackIsometry` invariance lemmas, and
+* `Papers.arxiv_2504_13514.horosphericalIsometry`, `.pullbackIsometry` invariance lemmas, and
   transported non-existence and counterexample theorems on `TauCeti.hyperboloid F`.
 
 ## Source correspondence
@@ -79,19 +79,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I (⊤ : ℕ∞) E (fun x : M ↦ TangentSpace I x)]
 
-/-- On any nonempty Riemannian manifold of dimension at most one, no proper torqued vector field
-exists: a nowhere-zero vector field spans each tangent space, so orthogonality of the generating
-1-form to the field forces the 1-form to vanish. -/
-theorem not_isProperTorqued_of_finrank_le_one [Nonempty M] (hdim : Module.finrank ℝ E ≤ 1)
-    {V : Π x : M, TangentSpace I x} {f : M → ℝ} {ω : SmoothForm I M ℝ 1} :
-    ¬ IsProperTorqued V f ω := by
-  intro h
-  obtain ⟨x₀⟩ := ‹Nonempty M›
+/-- On any Riemannian manifold of dimension at most one, the generating 1-form of a torqued vector
+field vanishes identically: a nowhere-zero vector field spans each tangent space, so orthogonality
+forces the 1-form to vanish at every point. -/
+theorem form_eq_zero_of_isTorqued_of_finrank_le_one (hdim : Module.finrank ℝ E ≤ 1)
+    {V : Π x : M, TangentSpace I x} {f : M → ℝ} {ω : SmoothForm I M ℝ 1}
+    (h : IsTorqued V f ω) (x₀ : M) : ω.1 x₀ = 0 := by
   have hfin : Module.finrank ℝ (TangentSpace I x₀) ≤ 1 := by
     rwa [(tangentSpaceCastModel I x₀).toLinearEquiv.finrank_eq]
   have _ : FiniteDimensional ℝ (TangentSpace I x₀) :=
     (tangentSpaceCastModel I x₀).symm.toLinearEquiv.finiteDimensional
-  have hV0 : V x₀ ≠ 0 := h.isProperTorseForming.isTorseForming.ne_zero x₀
+  have hV0 : V x₀ ≠ 0 := h.isTorseForming.ne_zero x₀
   have hspan_dim : Module.finrank ℝ (ℝ ∙ V x₀) = 1 := finrank_span_singleton hV0
   have hle_dim : 1 ≤ Module.finrank ℝ (TangentSpace I x₀) :=
     hspan_dim ▸ Submodule.finrank_le (ℝ ∙ V x₀)
@@ -102,7 +100,28 @@ theorem not_isProperTorqued_of_finrank_le_one [Nonempty M] (hdim : Module.finran
   have horth : inner ℝ (generative ω x₀) (V x₀) = 0 := by rw [inner_generative]; exact h.orth x₀
   rw [← hc, real_inner_smul_left] at horth
   have hc0 : c = 0 := (mul_eq_zero.mp horth).resolve_right (inner_self_ne_zero.mpr hV0)
-  exact h.isProperTorseForming.generative_ne_zero x₀ (by rw [← hc, hc0, zero_smul])
+  exact generative_eq_zero_iff.mp (by rw [← hc, hc0, zero_smul])
+
+/-- On any Riemannian manifold of dimension at most one, no torqued vector field whose generating
+1-form is nonzero at some point exists (without requiring `[Nonempty M]` or pointwise
+nowhere-vanishing). -/
+theorem not_isTorqued_of_finrank_le_one_of_exists_form_ne_zero (hdim : Module.finrank ℝ E ≤ 1)
+    {V : Π x : M, TangentSpace I x} {f : M → ℝ} {ω : SmoothForm I M ℝ 1}
+    (hω : ∃ x : M, ω.1 x ≠ 0) : ¬ IsTorqued V f ω := by
+  intro h
+  obtain ⟨x, hx⟩ := hω
+  exact hx (form_eq_zero_of_isTorqued_of_finrank_le_one hdim h x)
+
+/-- On any nonempty Riemannian manifold of dimension at most one, no proper torqued vector field
+exists: a nowhere-zero vector field spans each tangent space, so orthogonality of the generating
+1-form to the field forces the 1-form to vanish. -/
+theorem not_isProperTorqued_of_finrank_le_one [Nonempty M] (hdim : Module.finrank ℝ E ≤ 1)
+    {V : Π x : M, TangentSpace I x} {f : M → ℝ} {ω : SmoothForm I M ℝ 1} :
+    ¬ IsProperTorqued V f ω := by
+  intro h
+  obtain ⟨x₀⟩ := ‹Nonempty M›
+  exact h.isProperTorseForming.form_ne_zero x₀
+    (form_eq_zero_of_isTorqued_of_finrank_le_one hdim h.isTorqued x₀)
 
 end LowDimensionObstruction
 
@@ -112,6 +131,7 @@ open TauCeti.UpperHalfSpace
 
 /-- Global homeomorphism from `UpperHalfSpace E` onto its model space `WithLp 2 (E × ℝ)` given by
 `(x, t) ↦ (x, log t)` with inverse `(x, s) ↦ (x, exp s)`. -/
+@[nolint defsWithUnderscore]
 def upperHalfSpaceHomeomorphModel (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
     UpperHalfSpace E ≃ₜ WithLp 2 (E × ℝ) where
   toFun x := WithLp.toLp 2 ((x : WithLp 2 (E × ℝ)).fst, Real.log (height x))
@@ -656,6 +676,7 @@ end AmbientConstruction
 
 /-- **Horospherical Riemannian isometry** from `UpperHalfSpace ↥(ℝ ∙ e)ᗮ` onto
 `TauCeti.hyperboloid F` associated to a unit vector `e : F`. -/
+@[nolint defsWithUnderscore]
 def horosphericalIsometry {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     [FiniteDimensional ℝ F] (e : F) (he : ‖e‖ = 1) :
     RiemannianIsometry 𝓘(ℝ, WithLp 2 (↥(ℝ ∙ e)ᗮ × ℝ)) 𝓘(ℝ, F)

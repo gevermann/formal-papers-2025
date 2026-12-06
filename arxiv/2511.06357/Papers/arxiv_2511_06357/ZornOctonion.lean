@@ -59,6 +59,7 @@ section SplitFanoBasis
 
 /-- Standard 7-element split-Fano basis of the imaginary split octonions
 `TauCeti.Octonion.imaginary ℝ` (`main.tex:546–550`, `564–571`, `749–755`). -/
+@[nolint defsWithUnderscore]
 def zornImagBasis : Fin 7 → TauCeti.Octonion ℝ
   | ⟨0, _⟩ => ⟨1, -1, 0, 0⟩
   | ⟨1, _⟩ => ⟨0, 0, ![1, 0, 0], ![1, 0, 0]⟩
@@ -97,6 +98,7 @@ theorem zornImagBasis_five : zornImagBasis 5 = ⟨0, 0, ![0, 1, 0], ![0, -1, 0]�
 theorem zornImagBasis_six : zornImagBasis 6 = ⟨0, 0, ![0, 0, 1], ![0, 0, -1]⟩ := by rfl
 
 /-- Full 8-element split-Fano basis of `TauCeti.Octonion ℝ`, extending `1` by `zornImagBasis`. -/
+@[nolint defsWithUnderscore]
 def zornFullBasis : Fin 8 → TauCeti.Octonion ℝ :=
   Fin.cases 1 zornImagBasis
 
@@ -164,6 +166,7 @@ theorem zornImagBasis_mem_imaginary (i : Fin 7) :
 
 /-- Explicit `ℝ`-linear coordinate isomorphism `TauCeti.Octonion ℝ ≃ₗ[ℝ] (Fin 8 → ℝ)` with
 respect to `zornFullBasis`. -/
+@[nolint defsWithUnderscore]
 def zornCoord : TauCeti.Octonion ℝ ≃ₗ[ℝ] (Fin 8 → ℝ) where
   toFun x
     | ⟨0, _⟩ => (x.a + x.b) / 2
@@ -320,6 +323,9 @@ structure ZornOctonion where
   /-- Underlying split octonion in `TauCeti.Octonion ℝ`. -/
   val : TauCeti.Octonion ℝ
 
+attribute [nolint defsWithUnderscore] ZornOctonion.val
+
+@[nolint defsWithUnderscore]
 instance instNonAssocRingZornOctonion : NonAssocRing ZornOctonion where
   zero := ⟨0⟩
   one := ⟨1⟩
@@ -357,6 +363,7 @@ instance instIsAlternativeZornOctonion : IsAlternative ZornOctonion where
   left_alt x y := ZornOctonion.ext (TauCeti.Octonion.left_alternative x.val y.val)
   right_alt x y := ZornOctonion.ext (TauCeti.Octonion.right_alternative x.val y.val)
 
+@[nolint defsWithUnderscore]
 instance instModuleRealZornOctonion : Module ℝ ZornOctonion where
   smul r x := ⟨r • x.val⟩
   one_smul x := ZornOctonion.ext (one_smul ℝ x.val)
@@ -394,6 +401,7 @@ theorem ZornOctonion.val_mul (x y : ZornOctonion) : (x * y).val = x.val * y.val 
 theorem ZornOctonion.val_smul (r : ℝ) (x : ZornOctonion) : (r • x).val = r • x.val := by rfl
 
 /-- Embedding of `ZornOctonion` into `PiLp 1 (fun _ : Fin 8 ↦ ℝ)` via `zornCoord`. -/
+@[nolint defsWithUnderscore]
 def zornOctonionToPiLp (x : ZornOctonion) : PiLp 1 (fun _ : Fin 8 ↦ ℝ) :=
   WithLp.toLp 1 (zornCoord x.val)
 
@@ -406,9 +414,11 @@ theorem zornOctonionToPiLp_def :
 theorem zornOctonionToPiLp_apply (x : ZornOctonion) :
     zornOctonionToPiLp x = WithLp.toLp 1 (zornCoord x.val) := by rfl
 
+@[nolint defsWithUnderscore]
 instance instNormZornOctonion : Norm ZornOctonion where
   norm x := ‖zornOctonionToPiLp x‖
 
+@[nolint defsWithUnderscore]
 instance instNormedAddCommGroupZornOctonion : NormedAddCommGroup ZornOctonion where
   dist x y := dist (zornOctonionToPiLp x) (zornOctonionToPiLp y)
   edist x y := edist (zornOctonionToPiLp x) (zornOctonionToPiLp y)
@@ -430,6 +440,7 @@ instance instNormedAddCommGroupZornOctonion : NormedAddCommGroup ZornOctonion wh
     rw [hmap]
     exact dist_eq_norm_neg_add _ _
 
+@[nolint defsWithUnderscore]
 instance instNormedSpaceZornOctonion : NormedSpace ℝ ZornOctonion where
   norm_smul_le r x := by
     change ‖WithLp.toLp 1 (zornCoord (r • x.val))‖ ≤ ‖r‖ * ‖zornOctonionToPiLp x‖
@@ -534,6 +545,7 @@ section BaezIdentity
 
 /-- Polar bilinear form `(N(x + y) - N(x) - N(y)) / 2` associated to the split-octonion quadratic
 form `TauCeti.Octonion.norm` (`main.tex:681`, Baez 2002 Eq. (34)). -/
+@[nolint defsWithUnderscore]
 def zornPolar (x y : TauCeti.Octonion ℝ) : ℝ :=
   (TauCeti.Octonion.norm (x + y) - TauCeti.Octonion.norm x - TauCeti.Octonion.norm y) / 2
 

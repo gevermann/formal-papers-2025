@@ -11,8 +11,12 @@ module
 -/
 
 public import Mathlib.Combinatorics.SimpleGraph.Circulant
-public import Papers.arxiv_2512_00692.BridgeIndependence
-public import Papers.arxiv_2512_00692.Corona
+public import PaperLib.Combinatorics.SimpleGraph.ToricPromotion.Basic
+public import PaperLib.Combinatorics.SpectralGraph.BridgeSpectrum
+import Papers.arxiv_2512_00692.Basics
+import Papers.arxiv_2512_00692.BridgeIndependence
+import Papers.arxiv_2512_00692.CompleteSumOrder
+import Papers.arxiv_2512_00692.Corona
 
 /-!
 # Iterative Bridge-Sum Conjecture and Counterexamples for Source Discrepancies
@@ -52,25 +56,27 @@ omissions in the literal source statements, all verified under standard Lean axi
 ## Source correspondence
 
 Corresponds to `OrbitsOfToricPromotionOnBridgeSums.tex`:
-- Section 4.1 (`L643-655`) and `\label{CONJ:InteriveTreeandCompelete}` (`L649-652`):
-  `IsTreeOrComplete`, `IsLinearBridgeChain`, `IsIteratedBridgeChain`,
-  `IterativeTreeCompleteBridgeConjecture`, `all_trees_iterated_bridge_orbitLength`,
-  `single_component_complete_three_counterexample`.
+- Section 4.1 (`OrbitsOfToricPromotionOnBridgeSums.tex:643-655`) and Conjecture 16
+  (`OrbitsOfToricPromotionOnBridgeSums.tex:649-652`): `IsTreeOrComplete`, `IsLinearBridgeChain`,
+  `IsIteratedBridgeChain`, `IterativeTreeCompleteBridgeConjecture`,
+  `all_trees_iterated_bridge_orbitLength`, `single_component_complete_three_counterexample`.
 
 ## Formalization Notes
 
-- `\label{THM: Tree}` (`L130-132`): for the `1`-vertex tree (`m = 1`), the orbit length is `1`
-  rather than `1 * (1 - 1) = 0` (`counterexample_tree_order_one`).
-- `\label{THM:SimpleBridgeTree}` (`L158-161`) and `\label{THM:SimpleBridgeComplete}` (`L163-166`):
-  the prose omits the attachment vertex `s₀ ∈ V_S` and active label `i`; varying `s₀` on
-  `cycleGraph 5` while keeping `(S, m, ϕ, i)` fixed changes the orbit length from `60` to `90`
-  (`m = n = 1`) and from `112` to `168` (`m = n = 3`), and varying `i` on a fixed graph and
-  labeling changes the orbit length from `112` to `168`.
-- Section 4.2 (`L656-670`): the prose defines `V'` as the vertex set of `K` or `T` instead of
-  `V_C`, indexes `n + 1` vertices `ω(0), …, ω(n)` in an `n`-element set, leaves `k` unbound in
-  `∑_{\ell = k}^{n - 2} R_\ell = w_\sigma (m + n - 1)`, and writes `w_\sigma` as a function of
-  the labeling `σ` alone whereas `counterexample_cycle_bridge_active_label` shows the cycle-bridge
-  multiplier `w ∈ {2, 3}` depends on the active label `i` and attachment vertex `s₀` as well.
+- Theorem 2 (`OrbitsOfToricPromotionOnBridgeSums.tex:130-132`): for the `1`-vertex tree (`m = 1`),
+  the orbit length is `1` rather than `1 * (1 - 1) = 0` (`counterexample_tree_order_one`).
+- Theorem 5 (`OrbitsOfToricPromotionOnBridgeSums.tex:158-161`) and Theorem 6
+  (`OrbitsOfToricPromotionOnBridgeSums.tex:163-166`): the prose omits the attachment vertex
+  `s₀ ∈ V_S` and active label `i`; varying `s₀` on `cycleGraph 5` while keeping `(S, m, ϕ, i)`
+  fixed changes the orbit length from `60` to `90` (`m = n = 1`) and from `112` to `168`
+  (`m = n = 3`), and varying `i` on a fixed graph and labeling changes the orbit length from `112`
+  to `168`.
+- Section 4.2 (`OrbitsOfToricPromotionOnBridgeSums.tex:656-670`): the prose defines `V'` as the
+  vertex set of `K` or `T` instead of `V_C`, indexes `n + 1` vertices `ω(0), …, ω(n)` in an
+  `n`-element set, leaves `k` unbound in `∑_{\ell = k}^{n - 2} R_\ell = w_\sigma (m + n - 1)`,
+  and writes `w_\sigma` as a function of the labeling `σ` alone whereas
+  `counterexample_cycle_bridge_active_label` shows the cycle-bridge multiplier `w ∈ {2, 3}` depends
+  on the active label `i` and attachment vertex `s₀` as well.
 -/
 
 public section
@@ -513,7 +519,7 @@ end ListSimulation
 
 /-! ### 3. Counterexamples Documenting Source Discrepancies -/
 
-section SourceErrataCounterexamples
+section DiscrepancyCounterexamples
 
 private lemma isTree_unit_top : (⊤ : SimpleGraph Unit).IsTree :=
   ⟨⟨fun ⟨⟩ ⟨⟩ ↦ Reachable.refl ()⟩, fun _ c hc ↦ absurd (c.adj_snd hc.not_nil) (by simp)⟩
@@ -892,6 +898,6 @@ theorem counterexample_cycle_bridge_active_label :
   · rw [orbitLength_c5_k3_zero, orbitLength_c5_k3_zero_alt]
     decide
 
-end SourceErrataCounterexamples
+end DiscrepancyCounterexamples
 
 end Papers.arxiv_2512_00692

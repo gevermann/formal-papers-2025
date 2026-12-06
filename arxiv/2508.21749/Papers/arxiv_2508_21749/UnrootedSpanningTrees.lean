@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,14 +12,14 @@ module
 -/
 
 public import Papers.arxiv_2508_21749.UnrootedDefs
-public import Papers.arxiv_2508_21749.UnrootedTreeEquiv
+import Papers.arxiv_2508_21749.UnrootedTreeEquiv
 import PaperLib.Combinatorics.SimpleGraph.RootedTree
 import PaperLib.Combinatorics.SimpleGraph.BurningBound
 
 /-!
 # Bounding Displayed Trees per Unrooted Network (`prop:u-num-trees-per-net`)
 
-Formalizes Proposition `prop:u-num-trees-per-net` (`main.tex:1091-1112`, `arXiv:2508.21749`):
+Formalizes Proposition `prop:u-num-trees-per-net` (`main.tex:1138-1159`, `arXiv:2508.21749v3`):
 every unrooted binary phylogenetic network `N : UnrootedNetwork n r` displays at most
 `Nat.choose (n + 3 * r - 3) r ≤ 2 ^ (n + 3 * r - 3)` unrooted binary trees on `n` leaves, by
 injecting displayed trees into spanning trees of `N` (all containing the `n` leaf-incident edges).
@@ -903,7 +903,7 @@ private lemma nat_choose_le_two_pow (m r : ℕ) : m.choose r ≤ 2 ^ m := by
       _ = 2 ^ m := Nat.sum_range_choose m
   · rw [Nat.choose_eq_zero_of_lt (by omega)]; exact Nat.zero_le _
 
-/-- Proposition `prop:u-num-trees-per-net` (`main.tex:1091-1112`, sharp repair guarding
+/-- Proposition `prop:u-num-trees-per-net` (`main.tex:1138-1159`, sharp repair guarding
 `3 ≤ n + 3 * r`): every unrooted binary phylogenetic network `N : UnrootedNetwork n r` with
 `3 ≤ n + 3 * r` displays at most `(n + 3 * r - 3).choose r` trees, and
 `(n + 3 * r - 3).choose r ≤ 2 ^ (n + 3 * r - 3)`. -/

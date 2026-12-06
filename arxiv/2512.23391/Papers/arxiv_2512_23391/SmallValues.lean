@@ -46,10 +46,10 @@ Source file: `GEA-MEL_2-color_even1colr.tex`:
 
 - Eq. `(1.1)`: `F_zero`–`F_six`,
   `overpartitionCount_four`–`overpartitionCount_six`.
-- Definition `\label{def F0-3}`: `F0_zero`–`F0_six`, `F1_zero`–`F1_six`, `F2_zero`, `F3_zero`.
+- Definition 2: `F0_zero`–`F0_six`, `F1_zero`–`F1_six`, `F2_zero`, `F3_zero`.
 - Section 1 (`n = 4` example): `F2_four`, `F3_four`, `pBlue_four_two_four`,
   `pBarBlue_four_two_four`.
-- Eq. `(2.4)` and Section 2 (`n = 4` example): `H_zero`–`H_six`,
+- Eq. `(2.5)` and Section 2 (`n = 4` example): `H_zero`–`H_six`,
   `oddOverpartitionCount_three`–`oddOverpartitionCount_six`.
 - Section 2 (`H_0`–`H_3` definitions): `H0_zero`–`H3_zero`, `H0_one`–`H3_one`.
 

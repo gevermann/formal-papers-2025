@@ -14,8 +14,9 @@ module
 public import PaperLib.GroupTheory.Geometric.WreathProduct.Basic
 public import Mathlib.Algebra.Lie.Ideal
 public import Mathlib.GroupTheory.Finiteness
-public import Mathlib.GroupTheory.SemidirectProduct
 public import Papers.arxiv_2503_21784.InnerCentral
+
+import Mathlib.GroupTheory.SemidirectProduct
 
 /-!
 # Quasi-Inner Graded Derivations and the Finite-Group Ideal Theorem
@@ -25,8 +26,9 @@ DG--algebras via characters on a groupoid"* (`arXiv:2503.21784v6`, `cimart.tex`)
 characters `IsLoopTrivialCharacter`, the submodule `quasiInnerSubmodule` of quasi-inner graded
 derivations, the groupoid vertex-potential characterization, the commutator square identity on `Γ`,
 the unconditional inner Lie ideal `innerDerivationLieIdeal` under even gradings, the sharp
-finite-group ideal theorem `quasiInnerLieIdeal`, and the infinite finitely generated
-wreath-product counterexample `LamplighterZ` refuting `QInnDer ◁ Der` in general.
+finite-group ideal theorem `quasiInnerLieIdeal`, the non-quasi-innerness of central derivations
+(`cimart.tex:490`), and the infinite finitely generated wreath-product counterexample
+`LamplighterZ` refuting `QInnDer ◁ Der` in general.
 
 ## Main declarations
 
@@ -36,7 +38,7 @@ wreath-product counterexample `LamplighterZ` refuting `QInnDer ◁ Der` in gener
   `Papers.«arxiv-2503.21784».innerGradedDerivation_mem_quasiInnerSubmodule`,
   `Papers.«arxiv-2503.21784».gammaCharacter_loop_trivial_iff_potential`,
   `Papers.«arxiv-2503.21784».isLoopTrivialCharacter_iff_exists_potential_of_even`.
-- **Commutator identity, inner ideal, and finite-group Theorem 2.3**:
+- **Commutator identity, inner ideal, and finite-group ideal theorem**:
   `Papers.«arxiv-2503.21784».groupoid_commutator_square_eq`,
   `Papers.«arxiv-2503.21784».isLoopTrivialCharacter_charBracket_altInnerChar`,
   `Papers.«arxiv-2503.21784».commutator_innerGradedDerivation_of_even`,
@@ -44,6 +46,10 @@ wreath-product counterexample `LamplighterZ` refuting `QInnDer ◁ Der` in gener
   `Papers.«arxiv-2503.21784».isLoopTrivialCharacter_eq_sum_altInnerChar_of_finite`,
   `Papers.«arxiv-2503.21784».quasiInnerSubmodule_eq_inner_of_finite`,
   `Papers.«arxiv-2503.21784».quasiInnerLieIdeal`.
+- **Central derivations are not quasi-inner (`cimart.tex:490`)**:
+  `Papers.«arxiv-2503.21784».centralDerivation_not_mem_quasiInnerSubmodule_of_exists_even`,
+  `Papers.«arxiv-2503.21784».centralDerivation_not_mem_quasiInnerSubmodule_of_even`,
+  `Papers.«arxiv-2503.21784».centralDerivation_mem_quasiInnerSubmodule_witness`.
 - **Infinite finitely generated counterexample**:
   `Papers.«arxiv-2503.21784».LamplighterZ`,
   `Papers.«arxiv-2503.21784».group_fg_lamplighterZ`,
@@ -58,6 +64,9 @@ wreath-product counterexample `LamplighterZ` refuting `QInnDer ◁ Der` in gener
   `innerDerivationLieIdeal`.
 - Proposition 3.7 (sharp finite-group statement): `quasiInnerSubmodule_eq_inner_of_finite`,
   `quasiInnerLieIdeal`.
+- Remark after Proposition 3.7 (`cimart.tex:490`):
+  `centralDerivation_not_mem_quasiInnerSubmodule_of_exists_even`,
+  `centralDerivation_not_mem_quasiInnerSubmodule_of_even`.
 - Proposition 3.7 (infinite counterexample): `LamplighterZ`,
   `lamplighterZ_commutator_not_mem_quasiInnerSubmodule`, `quasiInner_not_lieIdeal_on_fg_group`.
 
@@ -74,6 +83,12 @@ wreath-product counterexample `LamplighterZ` refuting `QInnDer ◁ Der` in gener
   writes `(a⁻¹bz, z) ∘ (bz, za) = (bz, az) ∘ (bza⁻¹, z)` with left-to-right composition order, and
   negates the sum expansion of `{χ_d, χ^a}(bz, z)`; in categorical (`≫`) order,
   `groupoid_commutator_square_eq` holds identically and forces `{χ_d, χ^a}(bz, z) = 0`.
+- **Even-degree nonvanishing for central non-quasi-innerness (`cimart.tex:490`)**: Like
+  Proposition 3.5, non-quasi-innerness of `centralDerivation K τ z` holds sharply whenever
+  `∃ g : G, Even (degVal deg g) ∧ τ g ≠ 0` (in particular for any nonzero central derivation
+  under an even grading), whereas if `τ` vanishes on all even-degree elements,
+  `centralDerivation_mem_quasiInnerSubmodule_witness` exhibits a nonzero central derivation lying
+  in `quasiInnerSubmodule K deg`.
 -/
 
 public section
@@ -635,6 +650,58 @@ theorem quasiInnerLieIdeal_eq_innerDerivationLieIdeal [Finite G] (deg : G →* M
   rw [mem_quasiInnerLieIdeal, quasiInnerSubmodule_eq_inner_of_finite heven]
   rfl
 
+/-- **Remark after Proposition 3.7 (`cimart.tex:490`)**: if `τ` is a graded group character,
+`z ∈ Subgroup.center G`, and there exists an even-degree element `g : G` with `τ g ≠ 0`, then
+`centralDerivation K τ z` does not belong to `quasiInnerSubmodule K deg`. -/
+theorem centralDerivation_not_mem_quasiInnerSubmodule_of_exists_even
+    {deg : G →* Multiplicative ℤ} {τ : G → K} {z : G}
+    (hτ : IsGradedGroupCharacter deg τ) (hz : z ∈ Subgroup.center G)
+    (heven : ∃ g : G, Even (degVal deg g) ∧ τ g ≠ 0) :
+    centralDerivation K τ z ∉ quasiInnerSubmodule K deg := by
+  intro hmem
+  rcases mem_quasiInnerSubmodule.mp hmem with ⟨hd, hloop⟩
+  rcases heven with ⟨g, hg_even, hg_ne⟩
+  have hcent : (pos g).2 ∈ Subgroup.centralizer {(⟨pos z⟩ : GammaObj deg).toSigned.2} :=
+    Subgroup.mem_centralizer_singleton_iff.mpr
+      (by rw [commute_iff_eq]; exact Subgroup.mem_center_iff.mp hz g)
+  have hzero := hloop ⟨pos z⟩ (mkLoop ⟨pos z⟩ (pos g) (by rwa [pos_snd]) hcent)
+  have hval := charOfDerivation_centralDerivation_mkLoop hτ hz hg_even
+  exact hg_ne (hval.symm.trans hzero)
+
+/-- Under an even grading, every nonzero central derivation lies outside
+`quasiInnerSubmodule K deg`. -/
+theorem centralDerivation_not_mem_quasiInnerSubmodule_of_even
+    {deg : G →* Multiplicative ℤ} (heven : ∀ g : G, Even (degVal deg g))
+    {τ : G → K} {z : G} (hτ : IsGradedGroupCharacter deg τ) (hz : z ∈ Subgroup.center G)
+    (hne : centralDerivation K τ z ≠ 0) :
+    centralDerivation K τ z ∉ quasiInnerSubmodule K deg := by
+  refine centralDerivation_not_mem_quasiInnerSubmodule_of_exists_even hτ hz ?_
+  by_contra hnone
+  push Not at hnone
+  apply hne
+  refine (MonoidAlgebra.basis G K).ext fun g ↦ ?_
+  rw [MonoidAlgebra.basis_apply, centralDerivation_single_one, hnone g (heven g), single_zero,
+    LinearMap.zero_apply]
+
+variable (K) in
+/-- **Sharpness of the even-degree nonvanishing hypothesis (`cimart.tex:490`)**: over any
+characteristic-zero commutative ring `K`, on `G = Multiplicative ℤ` with `deg = MonoidHom.id`,
+`z = Multiplicative.ofAdd 1`, and `τ g = 1 - (-1)^{|g|} • 1`, `centralDerivation K τ z` is
+nonzero yet belongs to `quasiInnerSubmodule K deg`. -/
+theorem centralDerivation_mem_quasiInnerSubmodule_witness [CharZero K] :
+    let deg : Multiplicative ℤ →* Multiplicative ℤ := MonoidHom.id _
+    let z : Multiplicative ℤ := Multiplicative.ofAdd 1
+    let τ : Multiplicative ℤ → K := fun g ↦ 1 - (degVal deg g).negOnePow • (1 : K)
+    z ∈ Subgroup.center (Multiplicative ℤ) ∧
+      IsGradedGroupCharacter deg τ ∧
+      centralDerivation K τ z ≠ 0 ∧
+      centralDerivation K τ z ∈ quasiInnerSubmodule K deg := by
+  intro deg z τ
+  have hw := centralDerivation_eq_innerPaperDerivation_witness K
+  refine ⟨hw.1, hw.2.1, hw.2.2.2.2.1, ?_⟩
+  rw [hw.2.2.2.2.2]
+  exact innerPaperDerivation_mem_quasiInnerSubmodule deg (pos z)
+
 end CommutatorAndFinite
 
 /-! ### 3. Infinite finitely-generated counterexample (`LamplighterZ := ℤ ≀ ℤ`) -/
@@ -874,8 +941,10 @@ theorem lamplighterQuasiInnerDeriv_mem :
       quasiInnerSubmodule K (1 : LamplighterZ →* Multiplicative ℤ) := by
   refine mem_quasiInnerSubmodule.mpr ⟨(derivationOfCharacter (lampQuasiInnerChar K)).2, ?_⟩
   have hch : charOfDerivation (derivationOfCharacter (lampQuasiInnerChar K)) =
-      lampQuasiInnerChar K :=
-    (derivationEquivCharacter K (1 : LamplighterZ →* Multiplicative ℤ)).apply_symm_apply _
+      lampQuasiInnerChar K := by
+    simpa only [derivationEquivCharacter_apply, derivationEquivCharacter_symm_apply] using
+      (derivationEquivCharacter K (1 : LamplighterZ →* Multiplicative ℤ)).apply_symm_apply
+        (lampQuasiInnerChar K)
   rw [show (⟨lamplighterQuasiInnerDeriv K, (derivationOfCharacter (lampQuasiInnerChar K)).2⟩ :
       paperGradedDerivationSubmodule K (1 : LamplighterZ →* Multiplicative ℤ)) =
       derivationOfCharacter (lampQuasiInnerChar K) from rfl, hch]

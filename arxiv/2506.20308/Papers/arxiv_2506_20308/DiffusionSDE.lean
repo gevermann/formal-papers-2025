@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2506_20308.Defs
+import Papers.arxiv_2506_20308.Defs
 public import PaperLib.Probability.BrownianMotion.BesselProcess
 public import PaperLib.Probability.HypoellipticDiffusion.WienerSpace
 public import PaperLib.Probability.LinearQuadraticGaussian.LinearItoSDE
@@ -77,8 +77,8 @@ theorem isFilteredIndepPreBrownian_multiWiener (κ : Type*) [Fintype κ] :
 
 /-- Filtered-Brownian diffusion SDE solution on `[r₀, r₀ + T₀]` driven by `q` independent
 filtered pre-Brownian coordinates `W : Fin q → ℝ≥0 → Ω → ℝ`:
-`X_t = X_0 + ∫₀^t b(r₀ + r, X_r) dr + ∫₀^t σ(r₀ + r, X_r) dW_r` (`\eqref{eq_sdeXtx}`,
-`\eqref{eq_xtu}`). -/
+`X_t = X_0 + ∫₀^t b(r₀ + r, X_r) dr + ∫₀^t σ(r₀ + r, X_r) dW_r` (Eq. (171),
+Eq. (77)). -/
 structure IsDiffusionSDESolution {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}
     (ℱ : Filtration ℝ≥0 mΩ) (W : Fin q → ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (b : ℝ → Euc d → Euc d) (σ : ℝ → Euc d → Mat d q)

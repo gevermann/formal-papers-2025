@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianjun Jin, Huabing Li, "Boundedness and
-   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335,
+   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v2),
    https://arxiv.org/abs/2505.09335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,11 +22,11 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Endpoint Integral Operator Lemmas and $L^1_\alpha \to L^\infty$, $L^\infty \to L^\infty$ Bounds
 
-This module formalizes the endpoint integral operator characterizations (Lemmas `\ref{ll-1}` and
-`\ref{ll-2}` and their $q = 1$, $q = \infty$ remarks) together with the endpoint boundedness and
-norm theorems for the $p$-adic Hardy--Littlewood--Pólya-type operator $H_{\lambda, \mu, \nu}$
-from $L^1_\alpha$ to $L^\infty$ (Theorem `\ref{th-2}` and Section 4.1) and on $L^\infty$
-(repaired Theorem `\ref{th-5}` and explicit counterexamples to the published version).
+This module formalizes the endpoint integral operator characterizations (Lemmas 2.1 and 2.3 and
+their $q = 1$, $q = \infty$ remarks, Remarks 2.2 and 2.4) together with the endpoint boundedness
+and norm theorems for the $p$-adic Hardy--Littlewood--Pólya-type operator $H_{\lambda, \mu, \nu}$
+from $L^1_\alpha$ to $L^\infty$ (Theorem 1.4 and Section 4.1) and on $L^\infty$ (repaired
+Theorem 1.8 and explicit counterexamples to the published version).
 
 ## Main declarations
 
@@ -39,24 +39,26 @@ from $L^1_\alpha$ to $L^\infty$ (Theorem `\ref{th-2}` and Section 4.1) and on $L
 * `hlp_L1_to_Linf_necessity`, `hlp_bounded_L1_to_Linf_iff`, `hlp_bounded_L1_to_Linf_iff_nu`:
   exact parameter characterization of $H_{\lambda, \mu, \nu} : L^1_\alpha \to L^\infty$.
 * `hlp_bounded_Linf_to_Linf_iff`, `hlp_bounded_Linf_to_Linf_iff_mu`,
-  `hlpOpNorm_Linf_to_Linf_eq`: repaired necessary and sufficient condition and exact operator norm
-  for $H_{\lambda, \mu, \nu} : L^\infty \to L^\infty$.
+  `hlpOpNorm_Linf_to_Linf_eq`, `hlpOpNorm_Linf_to_Linf_eq_explicit`: repaired necessary and
+  sufficient condition and exact operator norm for $H_{\lambda, \mu, \nu} : L^\infty \to L^\infty$.
 * `th5_counterexample_unbounded`, `th5_counterexample_bounded_nonpos_mu`,
   `th5_counterexample_norm_mismatch`: counterexamples disproving the published
   $L^\infty \to L^\infty$ boundedness conditions and norm formula.
 
 ## Source correspondence
 
-* `HLP-p-adic.tex`, Section 2 (`\ref{ll-1}` & Remark, `\ref{ll-2}` & Remark).
-* `HLP-p-adic.tex`, Section 1 (`\ref{th-2}`) and Section 4.1 (unlabelled Lemma and proof of
-  `\ref{th-2}`).
-* `HLP-p-adic.tex`, Section 1 (`\ref{th-5}`) and Section 6 (repaired statement and norm): the
-  source proof applies Lemma `\ref{ll-2}` to $\int_{\mathbb{Q}_p^*} k_{\lambda,\mu,\nu}(x,y)\,dy$
-  instead of $\int_{\mathbb{Q}_p^*} k_{\lambda,\mu,\nu}(x,y)\,dx$, producing the incorrect
-  condition $0 < \nu + 1 < \lambda$ ($0 < \mu < \lambda$) and norm $C_p(\nu, \lambda)$. The sharp
-  condition is $0 < \nu < \lambda$ ($-1 < \mu < \lambda - 1$) with operator norm
-  $C_p(\mu, \lambda)$; see `th5_counterexample_unbounded`,
-  `th5_counterexample_bounded_nonpos_mu`, and `th5_counterexample_norm_mismatch`.
+* `HLP-p-adic.tex`, Section 2 (Lemma 2.1 & Remark 2.2 at `HLP-p-adic.tex:285-297`, Lemma 2.3 &
+  Remark 2.4 at `HLP-p-adic.tex:300-311`).
+* `HLP-p-adic.tex`, Section 1 (Theorem 1.4 at `HLP-p-adic.tex:200-216`) and Section 4.1
+  (Lemma 4.1 and proof of Theorem 1.4 at `HLP-p-adic.tex:681-777`).
+* `HLP-p-adic.tex`, Section 1 (Theorem 1.8 at `HLP-p-adic.tex:260-278`) and Section 6
+  (`HLP-p-adic.tex:889-917`, repaired statement and norm): the source proof applies Lemma 2.3 to
+  $\int_{\mathbb{Q}_p^*} k_{\lambda,\mu,\nu}(x,y)\,dy$ instead of
+  $\int_{\mathbb{Q}_p^*} k_{\lambda,\mu,\nu}(x,y)\,dx$, producing the incorrect condition
+  $0 < \nu + 1 < \lambda$ ($0 < \mu < \lambda$) and norm $C_p(\nu, \lambda)$. The sharp condition
+  is $0 < \nu < \lambda$ ($-1 < \mu < \lambda - 1$) with operator norm $C_p(\mu, \lambda)$; see
+  `th5_counterexample_unbounded`, `th5_counterexample_bounded_nonpos_mu`, and
+  `th5_counterexample_norm_mismatch`.
 -/
 
 public section
@@ -1175,6 +1177,17 @@ theorem hlpOpNorm_Linf_to_Linf_eq {lam mu nu : ℝ}
   rw [eLpNorm_congr_ae hg_ae, eLpNorm_exponent_top aestronglyMeasurable_const,
     eLpNormEssSup_const (hlpKernelConst p mu lam) (padicHaar_ne_zero p),
     ← ofReal_norm, Real.norm_of_nonneg hc_nn, ENNReal.toReal_ofReal hc_nn]
+
+/-- Explicit expanded operator norm formula for $H_{\lambda, \mu, \nu}$ on
+$L^\infty(\mathbb{Q}_p^*)$: when bounded,
+$\|H_{\lambda, \mu, \nu}\|_{L^\infty \to L^\infty} =
+(1 - p^{-1})\bigl(1 + (p^{\mu + 1} - 1)^{-1} + (p^{\lambda - \mu - 1} - 1)^{-1}\bigr)$. -/
+theorem hlpOpNorm_Linf_to_Linf_eq_explicit {lam mu nu : ℝ}
+    (hB : IsHlpBounded p lam mu nu ∞ ∞ 0 0) :
+    hlpOpNorm p lam mu nu ∞ ∞ 0 0 =
+      (1 - (p : ℝ)⁻¹) * (1 + 1 / ((p : ℝ) ^ (mu + 1) - 1) +
+        1 / ((p : ℝ) ^ (lam - mu - 1) - 1)) := by
+  rw [hlpOpNorm_Linf_to_Linf_eq hB, hlpKernelConst_def]
 
 /-- Counterexample showing unboundedness on $L^\infty(\mathbb{Q}_p^*)$ at parameters
 $(\lambda, \mu, \nu) = (3/2, 1, -1/2)$, where $\lambda = \mu + \nu + 1$,

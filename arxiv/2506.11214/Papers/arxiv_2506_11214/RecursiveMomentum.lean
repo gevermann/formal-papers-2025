@@ -49,9 +49,8 @@ with momentum under heavy-tailed noise*, Mathematics of Operations Research, DOI
 ## References
 
 Read against `main.tex` (`arXiv:2506.11214v2`):
-Section 3.3, Remark 4(i)–(ii) (`\label{asp:gen-ave-smth}`, lines 489–494) and
-Theorems 5–6 (`\label{thm:known-rate-rm}`, lines 498–531);
-Section 5.3, Lemmas 15–18 and proofs of Theorems 5–6 (`\label{lem:rec-rm}`, lines 1429–1609).
+Section 3.3, Remark 4(i)–(ii) (lines 489–494) and Theorems 5–6 (lines 498–531);
+Section 5.3, Lemmas 15–18 and proofs of Theorems 5–6 (lines 1429–1609).
 -/
 
 public section

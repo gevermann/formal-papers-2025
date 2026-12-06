@@ -11,6 +11,8 @@ module
 
 public import Papers.arxiv_2512_07837.CartanHoradam
 
+import Papers.arxiv_2512_07837.SequenceAnalysis
+
 /-!
 # Cartan Horadam Spinor Sequences, Spinor Matrices, Conjugates, Binet, and Generating Functions
 
@@ -44,16 +46,21 @@ Binet formulas, and convergent generating functions.
   `cartanPellLucasSpinor_succ_eq`, `cartanJacobsthalSpinor_succ_eq`,
   `cartanJacobsthalLucasSpinor_succ_eq`, `cartanHoradamSpinor_zero`, `cartanHoradamSpinor_one`:
   second-order recurrences and initial spinors.
-- `cartanHoradamSpinor_real_eq_binet`, `cartanHoradamSpinor_real_eq_binet_expanded`,
-  `cartanPellSpinor_eq_binet`, `cartanPellLucasSpinor_eq_binet`,
-  `cartanJacobsthalSpinor_eq_binet`, `cartanJacobsthalLucasSpinor_eq_binet`: Binet formulas for
-  Cartan--Horadam spinor sequences.
-- `summable_smul_cartanHoradamSpinor`, `tsum_smul_cartanHoradamSpinor`,
-  `tsum_cartanHoradamSpinor_mul_pow`, `mul_tsum_cartanHoradamSpinor_mul_pow`,
-  `tsum_cartanFibSpinor_mul_pow`, `tsum_cartanPellSpinor_mul_pow`,
-  `tsum_cartanPellLucasSpinor_mul_pow`, `tsum_cartanJacobsthalSpinor_mul_pow`,
-  `tsum_cartanJacobsthalLucasSpinor_mul_pow`: vector-valued and coordinatewise convergent
-  generating functions.
+- `cartanHoradamSpinor_real_eq_binet`, `cartanHoradamSpinor_eq_binet_of_sq_eq`,
+  `cartanHoradamSpinor_real_eq_binet_expanded`, `cartanPellSpinor_eq_binet`,
+  `cartanPellLucasSpinor_eq_binet`, `cartanJacobsthalSpinor_eq_binet`,
+  `cartanJacobsthalLucasSpinor_eq_binet`: Binet formulas for Cartan--Horadam spinor sequences.
+- `denom_mul_mk_cartanHoradamSpinor`, `summable_smul_cartanHoradamSpinor`,
+  `summable_smul_cartanHoradamSpinor_complex`, `tsum_smul_cartanHoradamSpinor`,
+  `tsum_smul_cartanHoradamSpinor_complex`, `tsum_cartanHoradamSpinor_mul_pow`,
+  `tsum_cartanHoradamSpinor_mul_pow_complex`, `mul_tsum_cartanHoradamSpinor_mul_pow`,
+  `mul_tsum_cartanHoradamSpinor_mul_pow_complex`, `tsum_cartanFibSpinor_mul_pow`,
+  `tsum_cartanFibSpinor_mul_pow_complex`, `tsum_cartanPellSpinor_mul_pow`,
+  `tsum_cartanPellSpinor_mul_pow_complex`, `tsum_cartanPellLucasSpinor_mul_pow`,
+  `tsum_cartanPellLucasSpinor_mul_pow_complex`, `tsum_cartanJacobsthalSpinor_mul_pow`,
+  `tsum_cartanJacobsthalSpinor_mul_pow_complex`, `tsum_cartanJacobsthalLucasSpinor_mul_pow`,
+  `tsum_cartanJacobsthalLucasSpinor_mul_pow_complex`: formal `PowerSeries` and vector-valued and
+  coordinatewise convergent generating functions.
 
 ## Source correspondence
 
@@ -80,15 +87,21 @@ Binet formulas, and convergent generating functions.
   `cartanJacobsthalLucasSpinor_succ_eq`, `cartanHoradamSpinor_zero`,
   `cartanHoradamSpinor_one`, `cartanPellSpinor_zero`..`cartanJacobsthalLucasSpinor_one`.
 - Section 2, Theorem 2.16 (`cartan_horadam.tex`, lines 1061–1188):
-  `cartanHoradamSpinor_real_eq_binet`, `cartanHoradamSpinor_real_eq_binet_expanded`,
-  `cartanPellSpinor_eq_binet`, `cartanPellLucasSpinor_eq_binet`,
-  `cartanJacobsthalSpinor_eq_binet`, `cartanJacobsthalLucasSpinor_eq_binet`.
+  `cartanHoradamSpinor_real_eq_binet`, `cartanHoradamSpinor_eq_binet_of_sq_eq`,
+  `cartanHoradamSpinor_real_eq_binet_expanded`, `cartanPellSpinor_eq_binet`,
+  `cartanPellLucasSpinor_eq_binet`, `cartanJacobsthalSpinor_eq_binet`,
+  `cartanJacobsthalLucasSpinor_eq_binet`.
 - Section 2, Theorem 2.17 (`cartan_horadam.tex`, lines 1191–1255):
-  `summable_smul_cartanHoradamSpinor`, `tsum_smul_cartanHoradamSpinor`,
-  `tsum_cartanHoradamSpinor_mul_pow`, `mul_tsum_cartanHoradamSpinor_mul_pow`,
-  `tsum_cartanFibSpinor_mul_pow`, `tsum_cartanPellSpinor_mul_pow`,
-  `tsum_cartanPellLucasSpinor_mul_pow`, `tsum_cartanJacobsthalSpinor_mul_pow`,
-  `tsum_cartanJacobsthalLucasSpinor_mul_pow`.
+  `denom_mul_mk_cartanHoradamSpinor`, `summable_smul_cartanHoradamSpinor`,
+  `summable_smul_cartanHoradamSpinor_complex`, `tsum_smul_cartanHoradamSpinor`,
+  `tsum_smul_cartanHoradamSpinor_complex`, `tsum_cartanHoradamSpinor_mul_pow`,
+  `tsum_cartanHoradamSpinor_mul_pow_complex`, `mul_tsum_cartanHoradamSpinor_mul_pow`,
+  `mul_tsum_cartanHoradamSpinor_mul_pow_complex`, `tsum_cartanFibSpinor_mul_pow`,
+  `tsum_cartanFibSpinor_mul_pow_complex`, `tsum_cartanPellSpinor_mul_pow`,
+  `tsum_cartanPellSpinor_mul_pow_complex`, `tsum_cartanPellLucasSpinor_mul_pow`,
+  `tsum_cartanPellLucasSpinor_mul_pow_complex`, `tsum_cartanJacobsthalSpinor_mul_pow`,
+  `tsum_cartanJacobsthalSpinor_mul_pow_complex`, `tsum_cartanJacobsthalLucasSpinor_mul_pow`,
+  `tsum_cartanJacobsthalLucasSpinor_mul_pow_complex`.
 
 ## Formalization notes
 
@@ -760,6 +773,30 @@ theorem cartanHoradamSpinor_real_eq_binet (a b : ℝ) {p q : ℝ} (hΔ : 0 < p ^
       smul_eq_mul] <;>
     ring
 
+/-- **Complex-root Binet formula for Cartan--Horadam spinors.** For any nonzero discriminant
+`p ^ 2 + 4 * q ≠ 0` (including negative real discriminant) and `s : ℂ` with
+`s ^ 2 = ((p ^ 2 + 4 * q : ℝ) : ℂ)`, `SCW_n` is given in terms of `((p + s) / 2) ^ n` and
+`((p - s) / 2) ^ n`. -/
+theorem cartanHoradamSpinor_eq_binet_of_sq_eq (a b : ℝ) {p q : ℝ} {s : ℂ}
+    (hΔ : p ^ 2 + 4 * q ≠ 0) (hs_sq : s ^ 2 = ((p ^ 2 + 4 * q : ℝ) : ℂ)) (n : ℕ) :
+    cartanHoradamSpinor a b p q n =
+      ((((p : ℂ) + s) / 2) ^ n) •
+          ((1 / (2 * s)) •
+            ((2 : ℂ) • cartanHoradamSpinor a b p q 1 - (p : ℂ) • cartanHoradamSpinor a b p q 0 +
+              s • cartanHoradamSpinor a b p q 0)) +
+        ((((p : ℂ) - s) / 2) ^ n) •
+          ((1 / (2 * s)) •
+            ((s + (p : ℂ)) • cartanHoradamSpinor a b p q 0 -
+              (2 : ℂ) • cartanHoradamSpinor a b p q 1)) := by
+  have hΔ' : (p : ℂ) ^ 2 + 4 * (q : ℂ) ≠ 0 := by exact_mod_cast hΔ
+  have hs_sq' : s ^ 2 = (p : ℂ) ^ 2 + 4 * (q : ℂ) := by exact_mod_cast hs_sq
+  have h := cartanHoradam_complex_eq_binet (a : ℂ) (b : ℂ) hΔ' hs_sq' n
+  rw [← cartanHoradam_ofReal, ← cartanHoradam_ofReal a b p q 0,
+    ← cartanHoradam_ofReal a b p q 1] at h
+  have hspin := congrArg CartanNumber.toSpinorComplex h
+  simpa only [CartanNumber.toSpinorComplex_ofReal, ← cartanHoradamSpinor_def, map_add, map_sub,
+    map_smul] using hspin
+
 /-- **Expanded Binet formula for Cartan--Horadam spinors.** Gives the explicit polynomial
 coefficients `x_0, y_0, x_1, y_1` in `(a, b, p, q, √(p ^ 2 + 4 * q))`, correcting the coordinate
 expressions in Theorem 2.16 (`cartan_horadam.tex`, lines 1084–1095). -/
@@ -883,25 +920,76 @@ end SpinorBinet
 
 section SpinorGeneratingFunction
 
-private lemma summable_horadam_complex_ofReal (a b p q x : ℝ) (k : ℕ)
-    (hx : |p| * |x| + |q| * |x| ^ 2 < 1) :
-    Summable (fun n : ℕ ↦ ((horadam a b p q (n + k) : ℝ) : ℂ) * (x : ℂ) ^ n) := by
-  have hx' : ‖p‖ * ‖x‖ + ‖q‖ * ‖x‖ ^ 2 < 1 := by simpa [Real.norm_eq_abs] using hx
-  have hsum := Complex.ofRealCLM.summable (summable_horadam_add_mul_pow a b p q x k hx')
-  have hcast :
-      (fun n : ℕ ↦ Complex.ofRealCLM (horadam a b p q (n + k) * x ^ n)) =
-        fun n : ℕ ↦ ((horadam a b p q (n + k) : ℝ) : ℂ) * (x : ℂ) ^ n := by
-    ext n; rw [Complex.ofRealCLM_apply, Complex.ofReal_mul, Complex.ofReal_pow]
-  rwa [hcast] at hsum
+private lemma horadam_ofReal_eq (a b p q : ℝ) (n : ℕ) :
+    ((horadam a b p q n : ℝ) : ℂ) = horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) n := by
+  simpa using horadam_map Complex.ofRealHom a b p q n
 
-private lemma tsum_horadam_complex_ofReal (a b p q x : ℝ) (k : ℕ) :
-    (∑' n : ℕ, ((horadam a b p q (n + k) : ℝ) : ℂ) * (x : ℂ) ^ n) =
-      ((∑' n : ℕ, horadam a b p q (n + k) * x ^ n : ℝ) : ℂ) := by
-  have hcast :
-      (fun n : ℕ ↦ ((horadam a b p q (n + k) : ℝ) : ℂ) * (x : ℂ) ^ n) =
-        fun n : ℕ ↦ ((horadam a b p q (n + k) * x ^ n : ℝ) : ℂ) := by
-    ext n; rw [Complex.ofReal_mul, Complex.ofReal_pow]
-  rw [hcast, Complex.ofReal_tsum]
+private lemma summable_horadam_complex (a b p q : ℝ) (x : ℂ) (k : ℕ)
+    (hx : |p| * ‖x‖ + |q| * ‖x‖ ^ 2 < 1) :
+    Summable (fun n : ℕ ↦ ((horadam a b p q (n + k) : ℝ) : ℂ) * x ^ n) := by
+  have hx' : ‖(p : ℂ)‖ * ‖x‖ + ‖(q : ℂ)‖ * ‖x‖ ^ 2 < 1 := by
+    simpa [Complex.norm_real, Real.norm_eq_abs] using hx
+  simpa only [horadam_ofReal_eq] using
+    summable_horadam_add_mul_pow (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) x k hx'
+
+private lemma tsum_horadam_complex_eq (a b p q : ℝ) (x : ℂ) (k : ℕ)
+    (hx : |p| * ‖x‖ + |q| * ‖x‖ ^ 2 < 1) :
+    (∑' n : ℕ, ((horadam a b p q (n + k) : ℝ) : ℂ) * x ^ n) =
+      (horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) k +
+        (horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (k + 1) -
+          (p : ℂ) * horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) k) * x) /
+        (1 - (p : ℂ) * x - (q : ℂ) * x ^ 2) := by
+  have hx' : ‖(p : ℂ)‖ * ‖x‖ + ‖(q : ℂ)‖ * ‖x‖ ^ 2 < 1 := by
+    simpa [Complex.norm_real, Real.norm_eq_abs] using hx
+  simpa only [horadam_ofReal_eq] using
+    tsum_horadam_add_mul_pow (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) x k hx'
+
+/-- **Complex-variable generating function for `cartanHoradamSpinor` on
+`|p| * ‖x‖ + |q| * ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_cartanHoradamSpinor_mul_pow_complex (a b p q : ℝ) (x : ℂ)
+    (hx : |p| * ‖x‖ + |q| * ‖x‖ ^ 2 < 1) :
+    ![∑' n : ℕ, cartanHoradamSpinor a b p q n 0 * x ^ n,
+      ∑' n : ℕ, cartanHoradamSpinor a b p q n 1 * x ^ n] =
+      (1 - (p : ℂ) * x - (q : ℂ) * x ^ 2)⁻¹ •
+        (cartanHoradamSpinor a b p q 0 +
+          x • (cartanHoradamSpinor a b p q 1 - (p : ℂ) • cartanHoradamSpinor a b p q 0)) := by
+  have hs0 := summable_horadam_complex a b p q x 0 hx
+  have hs1 := summable_horadam_complex a b p q x 1 hx
+  have hs2 := summable_horadam_complex a b p q x 2 hx
+  have hs3 := summable_horadam_complex a b p q x 3 hx
+  have ht0 := tsum_horadam_complex_eq a b p q x 0 hx
+  have ht1 := tsum_horadam_complex_eq a b p q x 1 hx
+  have ht2 := tsum_horadam_complex_eq a b p q x 2 hx
+  have ht3 := tsum_horadam_complex_eq a b p q x 3 hx
+  ext idx
+  fin_cases idx
+  · have hfn : (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 0 * x ^ n) =
+        fun n : ℕ ↦ ((horadam a b p q (n + 0) : ℝ) : ℂ) * x ^ n +
+          (((horadam a b p q (n + 2) : ℝ) : ℂ) * x ^ n +
+            (1 / 2 : ℂ) • (((horadam a b p q (n + 3) : ℝ) : ℂ) * x ^ n)) * Complex.I := by
+      ext n; rw [cartanHoradamSpinor_apply_zero]
+      simp only [Nat.add_zero, Complex.ofReal_add, Complex.ofReal_div, Complex.ofReal_ofNat,
+        smul_eq_mul]
+      ring
+    simp only [Fin.zero_eta, Matrix.cons_val_zero]
+    rw [hfn, hs0.tsum_add ((hs2.add (hs3.const_smul (1 / 2 : ℂ))).mul_right Complex.I),
+      (hs2.add (hs3.const_smul (1 / 2 : ℂ))).tsum_mul_right,
+      hs2.tsum_add (hs3.const_smul (1 / 2 : ℂ)), hs3.tsum_const_smul, ht0, ht2, ht3]
+    simp [horadam_zero, horadam_one, horadam_add_two, div_eq_inv_mul]
+    ring
+  · have hfn : (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 1 * x ^ n) =
+        fun n : ℕ ↦ (((horadam a b p q (n + 2) : ℝ) : ℂ) * x ^ n -
+          (1 / 2 : ℂ) • (((horadam a b p q (n + 3) : ℝ) : ℂ) * x ^ n)) +
+          (((horadam a b p q (n + 1) : ℝ) : ℂ) * x ^ n) * Complex.I := by
+      ext n; rw [cartanHoradamSpinor_apply_one]
+      simp only [Complex.ofReal_sub, Complex.ofReal_div, Complex.ofReal_ofNat, smul_eq_mul]
+      ring
+    simp only [Fin.mk_one, Matrix.cons_val_one]
+    rw [hfn, (hs2.sub (hs3.const_smul (1 / 2 : ℂ))).tsum_add (hs1.mul_right Complex.I),
+      hs2.tsum_sub (hs3.const_smul (1 / 2 : ℂ)), hs3.tsum_const_smul, hs1.tsum_mul_right,
+      ht1, ht2, ht3]
+    simp [horadam_zero, horadam_one, horadam_add_two, div_eq_inv_mul]
+    ring
 
 /-- **Convergent generating function for `cartanHoradamSpinor` on `|p| * |x| + |q| * |x| ^ 2 < 1`.**
 The coordinatewise power series `∑_{n=0}^∞ SCW_n x^n` equals
@@ -914,53 +1002,20 @@ theorem tsum_cartanHoradamSpinor_mul_pow (a b p q x : ℝ)
         (cartanHoradamSpinor a b p q 0 +
           (x : ℂ) • (cartanHoradamSpinor a b p q 1 -
             (p : ℂ) • cartanHoradamSpinor a b p q 0)) := by
-  have hx' : ‖p‖ * ‖x‖ + ‖q‖ * ‖x‖ ^ 2 < 1 := by simpa [Real.norm_eq_abs] using hx
-  have hs0 : Summable (fun n : ℕ ↦ ((horadam a b p q n : ℝ) : ℂ) * (x : ℂ) ^ n) := by
-    simpa using summable_horadam_complex_ofReal a b p q x 0 hx
-  have hs1 := summable_horadam_complex_ofReal a b p q x 1 hx
-  have hs2 := summable_horadam_complex_ofReal a b p q x 2 hx
-  have hs3 := summable_horadam_complex_ofReal a b p q x 3 hx
-  have ht0 : (∑' n : ℕ, ((horadam a b p q n : ℝ) : ℂ) * (x : ℂ) ^ n) =
-      ((∑' n : ℕ, horadam a b p q n * x ^ n : ℝ) : ℂ) := by
-    simpa using tsum_horadam_complex_ofReal a b p q x 0
-  have ht1 := tsum_horadam_complex_ofReal a b p q x 1
-  have ht2 := tsum_horadam_complex_ofReal a b p q x 2
-  have ht3 := tsum_horadam_complex_ofReal a b p q x 3
-  have hreal0 := tsum_horadam_mul_pow a b p q x hx'
-  have hreal1 := tsum_horadam_add_mul_pow a b p q x 1 hx'
-  have hreal2 := tsum_horadam_add_mul_pow a b p q x 2 hx'
-  have hreal3 := tsum_horadam_add_mul_pow a b p q x 3 hx'
-  ext idx
-  fin_cases idx
-  · have hfn : (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 0 * (x : ℂ) ^ n) =
-        fun n : ℕ ↦ ((horadam a b p q n : ℝ) : ℂ) * (x : ℂ) ^ n +
-          (((horadam a b p q (n + 2) : ℝ) : ℂ) * (x : ℂ) ^ n +
-            (1 / 2 : ℂ) • (((horadam a b p q (n + 3) : ℝ) : ℂ) * (x : ℂ) ^ n)) * Complex.I := by
-      ext n
-      rw [cartanHoradamSpinor_apply_zero]
-      simp only [Complex.ofReal_add, Complex.ofReal_div, Complex.ofReal_ofNat, smul_eq_mul]
-      ring
-    simp only [Fin.zero_eta, Matrix.cons_val_zero]
-    rw [hfn, hs0.tsum_add ((hs2.add (hs3.const_smul (1 / 2 : ℂ))).mul_right Complex.I),
-      (hs2.add (hs3.const_smul (1 / 2 : ℂ))).tsum_mul_right,
-      hs2.tsum_add (hs3.const_smul (1 / 2 : ℂ)), hs3.tsum_const_smul,
-      ht0, ht2, ht3, hreal0, hreal2, hreal3]
-    simp [horadam_zero, horadam_one, div_eq_inv_mul]
-    ring
-  · have hfn : (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 1 * (x : ℂ) ^ n) =
-        fun n : ℕ ↦ (((horadam a b p q (n + 2) : ℝ) : ℂ) * (x : ℂ) ^ n -
-          (1 / 2 : ℂ) • (((horadam a b p q (n + 3) : ℝ) : ℂ) * (x : ℂ) ^ n)) +
-          (((horadam a b p q (n + 1) : ℝ) : ℂ) * (x : ℂ) ^ n) * Complex.I := by
-      ext n
-      rw [cartanHoradamSpinor_apply_one]
-      simp only [Complex.ofReal_sub, Complex.ofReal_div, Complex.ofReal_ofNat, smul_eq_mul]
-      ring
-    simp only [Fin.mk_one, Matrix.cons_val_one]
-    rw [hfn, (hs2.sub (hs3.const_smul (1 / 2 : ℂ))).tsum_add (hs1.mul_right Complex.I),
-      hs2.tsum_sub (hs3.const_smul (1 / 2 : ℂ)), hs3.tsum_const_smul, hs1.tsum_mul_right,
-      ht1, ht2, ht3, hreal1, hreal2, hreal3]
-    simp [horadam_zero, horadam_one, div_eq_inv_mul]
-    ring
+  simpa using tsum_cartanHoradamSpinor_mul_pow_complex a b p q (x : ℂ) (by simpa using hx)
+
+/-- Cleared-denominator complex form of `tsum_cartanHoradamSpinor_mul_pow_complex`. -/
+theorem mul_tsum_cartanHoradamSpinor_mul_pow_complex (a b p q : ℝ) (x : ℂ)
+    (hx : |p| * ‖x‖ + |q| * ‖x‖ ^ 2 < 1) :
+    (1 - (p : ℂ) * x - (q : ℂ) * x ^ 2) •
+        ![∑' n : ℕ, cartanHoradamSpinor a b p q n 0 * x ^ n,
+          ∑' n : ℕ, cartanHoradamSpinor a b p q n 1 * x ^ n] =
+      cartanHoradamSpinor a b p q 0 +
+        x • (cartanHoradamSpinor a b p q 1 - (p : ℂ) • cartanHoradamSpinor a b p q 0) := by
+  have hx' : ‖(p : ℂ)‖ * ‖x‖ + ‖(q : ℂ)‖ * ‖x‖ ^ 2 < 1 := by
+    simpa [Complex.norm_real, Real.norm_eq_abs] using hx
+  rw [tsum_cartanHoradamSpinor_mul_pow_complex a b p q x hx, ← mul_smul,
+    mul_inv_cancel₀ (one_sub_ne_zero_of_norm_mul_add_lt_one hx'), one_smul]
 
 /-- Cleared-denominator form of `tsum_cartanHoradamSpinor_mul_pow`. -/
 theorem mul_tsum_cartanHoradamSpinor_mul_pow (a b p q x : ℝ)
@@ -971,53 +1026,74 @@ theorem mul_tsum_cartanHoradamSpinor_mul_pow (a b p q x : ℝ)
       cartanHoradamSpinor a b p q 0 +
         (x : ℂ) • (cartanHoradamSpinor a b p q 1 -
           (p : ℂ) • cartanHoradamSpinor a b p q 0) := by
-  have hx' : ‖p‖ * ‖x‖ + ‖q‖ * ‖x‖ ^ 2 < 1 := by simpa [Real.norm_eq_abs] using hx
-  have hne : ((1 - p * x - q * x ^ 2 : ℝ) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (one_sub_ne_zero_of_norm_mul_add_lt_one hx')
-  rw [tsum_cartanHoradamSpinor_mul_pow a b p q x hx, ← mul_smul, mul_inv_cancel₀ hne, one_smul]
+  simpa using mul_tsum_cartanHoradamSpinor_mul_pow_complex a b p q (x : ℂ) (by simpa using hx)
 
-private lemma summable_cartanHoradamSpinor_coord (a b p q x : ℝ)
-    (hx : |p| * |x| + |q| * |x| ^ 2 < 1) (idx : Fin 2) :
-    Summable (fun n : ℕ ↦ cartanHoradamSpinor a b p q n idx * (x : ℂ) ^ n) := by
-  have hs0 : Summable (fun n : ℕ ↦ ((horadam a b p q n : ℝ) : ℂ) * (x : ℂ) ^ n) := by
-    simpa using summable_horadam_complex_ofReal a b p q x 0 hx
-  have hs1 := summable_horadam_complex_ofReal a b p q x 1 hx
-  have hs2 := summable_horadam_complex_ofReal a b p q x 2 hx
-  have hs3 := summable_horadam_complex_ofReal a b p q x 3 hx
+private lemma summable_cartanHoradamSpinor_coord_complex (a b p q : ℝ) (x : ℂ)
+    (hx : |p| * ‖x‖ + |q| * ‖x‖ ^ 2 < 1) (idx : Fin 2) :
+    Summable (fun n : ℕ ↦ cartanHoradamSpinor a b p q n idx * x ^ n) := by
+  have hs0 := summable_horadam_complex a b p q x 0 hx
+  have hs1 := summable_horadam_complex a b p q x 1 hx
+  have hs2 := summable_horadam_complex a b p q x 2 hx
+  have hs3 := summable_horadam_complex a b p q x 3 hx
   fin_cases idx
-  · change Summable (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 0 * (x : ℂ) ^ n)
-    have hfn : (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 0 * (x : ℂ) ^ n) =
-        fun n : ℕ ↦ ((horadam a b p q n : ℝ) : ℂ) * (x : ℂ) ^ n +
-          (((horadam a b p q (n + 2) : ℝ) : ℂ) * (x : ℂ) ^ n +
-            (1 / 2 : ℂ) • (((horadam a b p q (n + 3) : ℝ) : ℂ) * (x : ℂ) ^ n)) *
-            Complex.I := by
-      ext n
-      rw [cartanHoradamSpinor_apply_zero]
-      simp only [Complex.ofReal_add, Complex.ofReal_div, Complex.ofReal_ofNat, smul_eq_mul]
+  · have hfn : (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 0 * x ^ n) =
+        fun n : ℕ ↦ ((horadam a b p q (n + 0) : ℝ) : ℂ) * x ^ n +
+          (((horadam a b p q (n + 2) : ℝ) : ℂ) * x ^ n +
+            (1 / 2 : ℂ) • (((horadam a b p q (n + 3) : ℝ) : ℂ) * x ^ n)) * Complex.I := by
+      ext n; rw [cartanHoradamSpinor_apply_zero]
+      simp only [Nat.add_zero, Complex.ofReal_add, Complex.ofReal_div, Complex.ofReal_ofNat,
+        smul_eq_mul]
       ring
+    change Summable (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 0 * x ^ n)
     rw [hfn]
     exact hs0.add ((hs2.add (hs3.const_smul (1 / 2 : ℂ))).mul_right Complex.I)
-  · change Summable (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 1 * (x : ℂ) ^ n)
-    have hfn : (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 1 * (x : ℂ) ^ n) =
-        fun n : ℕ ↦ (((horadam a b p q (n + 2) : ℝ) : ℂ) * (x : ℂ) ^ n -
-          (1 / 2 : ℂ) • (((horadam a b p q (n + 3) : ℝ) : ℂ) * (x : ℂ) ^ n)) +
-          (((horadam a b p q (n + 1) : ℝ) : ℂ) * (x : ℂ) ^ n) * Complex.I := by
-      ext n
-      rw [cartanHoradamSpinor_apply_one]
+  · have hfn : (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 1 * x ^ n) =
+        fun n : ℕ ↦ (((horadam a b p q (n + 2) : ℝ) : ℂ) * x ^ n -
+          (1 / 2 : ℂ) • (((horadam a b p q (n + 3) : ℝ) : ℂ) * x ^ n)) +
+          (((horadam a b p q (n + 1) : ℝ) : ℂ) * x ^ n) * Complex.I := by
+      ext n; rw [cartanHoradamSpinor_apply_one]
       simp only [Complex.ofReal_sub, Complex.ofReal_div, Complex.ofReal_ofNat, smul_eq_mul]
       ring
+    change Summable (fun n : ℕ ↦ cartanHoradamSpinor a b p q n 1 * x ^ n)
     rw [hfn]
     exact (hs2.sub (hs3.const_smul (1 / 2 : ℂ))).add (hs1.mul_right Complex.I)
+
+/-- **Complex-variable summability of `∑' n, x ^ n • cartanHoradamSpinor a b p q n` in
+`Fin 2 → ℂ` on `|p| * ‖x‖ + |q| * ‖x‖ ^ 2 < 1`.** -/
+theorem summable_smul_cartanHoradamSpinor_complex (a b p q : ℝ) (x : ℂ)
+    (hx : |p| * ‖x‖ + |q| * ‖x‖ ^ 2 < 1) :
+    Summable (fun n : ℕ ↦ x ^ n • cartanHoradamSpinor a b p q n) := by
+  rw [Pi.summable]
+  intro idx
+  simpa only [Pi.smul_apply, smul_eq_mul, mul_comm (x ^ _)] using
+    summable_cartanHoradamSpinor_coord_complex a b p q x hx idx
 
 /-- **Summability of the vector-valued Cartan--Horadam spinor power series in `Fin 2 → ℂ`
 on `|p| * |x| + |q| * |x| ^ 2 < 1`.** -/
 theorem summable_smul_cartanHoradamSpinor (a b p q x : ℝ)
     (hx : |p| * |x| + |q| * |x| ^ 2 < 1) :
-    Summable (fun n : ℕ ↦ (x : ℂ) ^ n • cartanHoradamSpinor a b p q n) := by
-  rw [Pi.summable]
-  intro idx
-  simpa only [Pi.smul_apply, smul_eq_mul, mul_comm ((x : ℂ) ^ _)] using
-    summable_cartanHoradamSpinor_coord a b p q x hx idx
+    Summable (fun n : ℕ ↦ (x : ℂ) ^ n • cartanHoradamSpinor a b p q n) :=
+  summable_smul_cartanHoradamSpinor_complex a b p q (x : ℂ) (by simpa using hx)
+
+/-- **Complex-variable vector-valued generating function for `cartanHoradamSpinor` in
+`Fin 2 → ℂ` on `|p| * ‖x‖ + |q| * ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_smul_cartanHoradamSpinor_complex (a b p q : ℝ) (x : ℂ)
+    (hx : |p| * ‖x‖ + |q| * ‖x‖ ^ 2 < 1) :
+    (∑' n : ℕ, x ^ n • cartanHoradamSpinor a b p q n) =
+      (1 - (p : ℂ) * x - (q : ℂ) * x ^ 2)⁻¹ •
+        (cartanHoradamSpinor a b p q 0 +
+          x • (cartanHoradamSpinor a b p q 1 - (p : ℂ) • cartanHoradamSpinor a b p q 0)) := by
+  have hs := summable_smul_cartanHoradamSpinor_complex a b p q x hx
+  have hcoord := tsum_cartanHoradamSpinor_mul_pow_complex a b p q x hx
+  ext idx
+  rw [← (Pi.hasSum.mp hs.hasSum idx).tsum_eq]
+  have hmul :
+      (∑' n : ℕ, (x ^ n • cartanHoradamSpinor a b p q n) idx) =
+        ∑' n : ℕ, cartanHoradamSpinor a b p q n idx * x ^ n := by
+    congr 1; ext n; simp [smul_eq_mul, mul_comm]
+  rw [hmul]
+  have hidx := congrFun hcoord idx
+  fin_cases idx <;> simpa using hidx
 
 /-- **Vector-valued generating function for `cartanHoradamSpinor` in `Fin 2 → ℂ` on
 `|p| * |x| + |q| * |x| ^ 2 < 1`.** -/
@@ -1028,17 +1104,24 @@ theorem tsum_smul_cartanHoradamSpinor (a b p q x : ℝ)
         (cartanHoradamSpinor a b p q 0 +
           (x : ℂ) • (cartanHoradamSpinor a b p q 1 -
             (p : ℂ) • cartanHoradamSpinor a b p q 0)) := by
-  have hs := summable_smul_cartanHoradamSpinor a b p q x hx
-  have hcoord := tsum_cartanHoradamSpinor_mul_pow a b p q x hx
-  ext idx
-  rw [← (Pi.hasSum.mp hs.hasSum idx).tsum_eq]
-  have hmul :
-      (∑' n : ℕ, ((x : ℂ) ^ n • cartanHoradamSpinor a b p q n) idx) =
-        ∑' n : ℕ, cartanHoradamSpinor a b p q n idx * (x : ℂ) ^ n := by
-    congr 1; ext n; simp [smul_eq_mul, mul_comm]
-  rw [hmul]
-  have hidx := congrFun hcoord idx
-  fin_cases idx <;> simpa using hidx
+  simpa using tsum_smul_cartanHoradamSpinor_complex a b p q (x : ℂ) (by simpa using hx)
+
+/-- **Complex-variable generating function for Cartan Fibonacci spinors `SCF_n` on
+`‖x‖ + ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_cartanFibSpinor_mul_pow_complex (x : ℂ) (hx : ‖x‖ + ‖x‖ ^ 2 < 1) :
+    ![∑' n : ℕ, cartanFibSpinor n 0 * x ^ n,
+      ∑' n : ℕ, cartanFibSpinor n 1 * x ^ n] =
+      (1 - x - x ^ 2)⁻¹ • ![x + (2 + (3 / 2 : ℂ) * x) * Complex.I, x / 2 + Complex.I] := by
+  have hx' : |(1 : ℝ)| * ‖x‖ + |(1 : ℝ)| * ‖x‖ ^ 2 < 1 := by simpa using hx
+  have h := tsum_cartanHoradamSpinor_mul_pow_complex 0 1 1 1 x hx'
+  have h0 : cartanHoradamSpinor 0 1 1 1 0 = cartanFibSpinor 0 := rfl
+  have h1 : cartanHoradamSpinor 0 1 1 1 1 = cartanFibSpinor 1 := rfl
+  rw [h0, h1, cartanFibSpinor_zero, cartanFibSpinor_one] at h
+  simp only [cartanFibSpinor_def]
+  rw [h]
+  simp only [Complex.ofReal_one, one_mul]
+  refine congrArg (fun v : Fin 2 → ℂ ↦ (1 - x - x ^ 2)⁻¹ • v) ?_
+  ext idx; fin_cases idx <;> simp <;> ring
 
 /-- **Generating function for Cartan Fibonacci spinors `SCF_n` on `|x| + |x| ^ 2 < 1`.** -/
 theorem tsum_cartanFibSpinor_mul_pow (x : ℝ) (hx : |x| + |x| ^ 2 < 1) :
@@ -1047,16 +1130,28 @@ theorem tsum_cartanFibSpinor_mul_pow (x : ℝ) (hx : |x| + |x| ^ 2 < 1) :
       ((1 - x - x ^ 2 : ℝ) : ℂ)⁻¹ •
         ![(x : ℂ) + (2 + (3 / 2 : ℂ) * (x : ℂ)) * Complex.I,
           ((x / 2 : ℝ) : ℂ) + Complex.I] := by
-  have hx' : |(1 : ℝ)| * |x| + |(1 : ℝ)| * |x| ^ 2 < 1 := by simpa using hx
-  have h := tsum_cartanHoradamSpinor_mul_pow 0 1 1 1 x hx'
-  have h0 : cartanHoradamSpinor 0 1 1 1 0 = cartanFibSpinor 0 := rfl
-  have h1 : cartanHoradamSpinor 0 1 1 1 1 = cartanFibSpinor 1 := rfl
-  rw [h0, h1, cartanFibSpinor_zero, cartanFibSpinor_one] at h
-  simp only [cartanFibSpinor_def]
+  simpa [div_eq_inv_mul] using tsum_cartanFibSpinor_mul_pow_complex (x : ℂ) (by simpa using hx)
+
+/-- **Complex-variable generating function for Cartan Pell spinors `SCP_n` on
+`2 * ‖x‖ + ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_cartanPellSpinor_mul_pow_complex (x : ℂ) (hx : 2 * ‖x‖ + ‖x‖ ^ 2 < 1) :
+    ![∑' n : ℕ, cartanPellSpinor n 0 * x ^ n,
+      ∑' n : ℕ, cartanPellSpinor n 1 * x ^ n] =
+      (1 - 2 * x - x ^ 2)⁻¹ •
+        ![x * (1 + 2 * Complex.I) + (9 / 2 : ℂ) * Complex.I, -(1 / 2 : ℂ) + Complex.I] := by
+  have hx' : |(2 : ℝ)| * ‖x‖ + |(1 : ℝ)| * ‖x‖ ^ 2 < 1 := by simpa using hx
+  have h := tsum_cartanHoradamSpinor_mul_pow_complex 0 1 2 1 x hx'
+  have h0 : cartanHoradamSpinor 0 1 2 1 0 = cartanPellSpinor 0 := rfl
+  have h1 : cartanHoradamSpinor 0 1 2 1 1 = cartanPellSpinor 1 := rfl
+  rw [h0, h1, cartanPellSpinor_zero, cartanPellSpinor_one] at h
+  simp only [cartanPellSpinor_def]
   rw [h]
-  simp only [one_mul, Complex.ofReal_one]
-  refine congrArg (fun v : Fin 2 → ℂ ↦ ((1 - x - x ^ 2 : ℝ) : ℂ)⁻¹ • v) ?_
-  ext idx; fin_cases idx <;> simp <;> ring
+  simp only [Complex.ofReal_one, Complex.ofReal_ofNat, one_mul]
+  refine congrArg (fun v : Fin 2 → ℂ ↦ (1 - 2 * x - x ^ 2)⁻¹ • v) ?_
+  ext idx
+  fin_cases idx <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.add_apply,
+      Pi.smul_apply, Pi.sub_apply, smul_eq_mul] <;> ring
 
 /-- **Generating function for Cartan Pell spinors `SCP_n` on `2 * |x| + |x| ^ 2 < 1`.** -/
 theorem tsum_cartanPellSpinor_mul_pow (x : ℝ) (hx : 2 * |x| + |x| ^ 2 < 1) :
@@ -1065,19 +1160,29 @@ theorem tsum_cartanPellSpinor_mul_pow (x : ℝ) (hx : 2 * |x| + |x| ^ 2 < 1) :
       ((1 - 2 * x - x ^ 2 : ℝ) : ℂ)⁻¹ •
         ![(x : ℂ) * (1 + 2 * Complex.I) + (9 / 2 : ℂ) * Complex.I,
           -(1 / 2 : ℂ) + Complex.I] := by
-  have hx' : |(2 : ℝ)| * |x| + |(1 : ℝ)| * |x| ^ 2 < 1 := by simpa using hx
-  have h := tsum_cartanHoradamSpinor_mul_pow 0 1 2 1 x hx'
-  have h0 : cartanHoradamSpinor 0 1 2 1 0 = cartanPellSpinor 0 := rfl
-  have h1 : cartanHoradamSpinor 0 1 2 1 1 = cartanPellSpinor 1 := rfl
-  rw [h0, h1, cartanPellSpinor_zero, cartanPellSpinor_one] at h
-  simp only [cartanPellSpinor_def]
+  simpa using tsum_cartanPellSpinor_mul_pow_complex (x : ℂ) (by simpa using hx)
+
+/-- **Complex-variable generating function for Cartan Pell--Lucas spinors `SCp_n` on
+`2 * ‖x‖ + ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_cartanPellLucasSpinor_mul_pow_complex (x : ℂ) (hx : 2 * ‖x‖ + ‖x‖ ^ 2 < 1) :
+    ![∑' n : ℕ, cartanPellLucasSpinor n 0 * x ^ n,
+      ∑' n : ℕ, cartanPellLucasSpinor n 1 * x ^ n] =
+      (1 - 2 * x - x ^ 2)⁻¹ •
+        ![-3 * x + 2 + (3 * x + 17 / 2) * Complex.I,
+          -x - 1 / 2 + (2 * x + 1) * Complex.I] := by
+  have hx' : |(2 : ℝ)| * ‖x‖ + |(1 : ℝ)| * ‖x‖ ^ 2 < 1 := by simpa using hx
+  have h := tsum_cartanHoradamSpinor_mul_pow_complex 2 1 2 1 x hx'
+  have h0 : cartanHoradamSpinor 2 1 2 1 0 = cartanPellLucasSpinor 0 := rfl
+  have h1 : cartanHoradamSpinor 2 1 2 1 1 = cartanPellLucasSpinor 1 := rfl
+  rw [h0, h1, cartanPellLucasSpinor_zero, cartanPellLucasSpinor_one] at h
+  simp only [cartanPellLucasSpinor_def]
   rw [h]
-  simp only [one_mul]
-  refine congrArg (fun v : Fin 2 → ℂ ↦ ((1 - 2 * x - x ^ 2 : ℝ) : ℂ)⁻¹ • v) ?_
+  simp only [Complex.ofReal_one, Complex.ofReal_ofNat, one_mul]
+  refine congrArg (fun v : Fin 2 → ℂ ↦ (1 - 2 * x - x ^ 2)⁻¹ • v) ?_
   ext idx
   fin_cases idx <;>
     simp only [Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.add_apply,
-      Pi.smul_apply, Pi.sub_apply, smul_eq_mul] <;> push_cast <;> ring
+      Pi.smul_apply, Pi.sub_apply, smul_eq_mul] <;> ring
 
 /-- **Generating function for Cartan Pell--Lucas spinors `SCp_n` on `2 * |x| + |x| ^ 2 < 1`.** -/
 theorem tsum_cartanPellLucasSpinor_mul_pow (x : ℝ) (hx : 2 * |x| + |x| ^ 2 < 1) :
@@ -1086,19 +1191,27 @@ theorem tsum_cartanPellLucasSpinor_mul_pow (x : ℝ) (hx : 2 * |x| + |x| ^ 2 < 1
       ((1 - 2 * x - x ^ 2 : ℝ) : ℂ)⁻¹ •
         ![-3 * (x : ℂ) + 2 + (3 * (x : ℂ) + 17 / 2) * Complex.I,
           -(x : ℂ) - 1 / 2 + (2 * (x : ℂ) + 1) * Complex.I] := by
-  have hx' : |(2 : ℝ)| * |x| + |(1 : ℝ)| * |x| ^ 2 < 1 := by simpa using hx
-  have h := tsum_cartanHoradamSpinor_mul_pow 2 1 2 1 x hx'
-  have h0 : cartanHoradamSpinor 2 1 2 1 0 = cartanPellLucasSpinor 0 := rfl
-  have h1 : cartanHoradamSpinor 2 1 2 1 1 = cartanPellLucasSpinor 1 := rfl
-  rw [h0, h1, cartanPellLucasSpinor_zero, cartanPellLucasSpinor_one] at h
-  simp only [cartanPellLucasSpinor_def]
+  simpa using tsum_cartanPellLucasSpinor_mul_pow_complex (x : ℂ) (by simpa using hx)
+
+/-- **Complex-variable generating function for Cartan Jacobsthal spinors `SCJ_n` on
+`‖x‖ + 2 * ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_cartanJacobsthalSpinor_mul_pow_complex (x : ℂ) (hx : ‖x‖ + 2 * ‖x‖ ^ 2 < 1) :
+    ![∑' n : ℕ, cartanJacobsthalSpinor n 0 * x ^ n,
+      ∑' n : ℕ, cartanJacobsthalSpinor n 1 * x ^ n] =
+      (1 - x - 2 * x ^ 2)⁻¹ • ![x + (3 * x + 5 / 2) * Complex.I, x - 1 / 2 + Complex.I] := by
+  have hx' : |(1 : ℝ)| * ‖x‖ + |(2 : ℝ)| * ‖x‖ ^ 2 < 1 := by simpa using hx
+  have h := tsum_cartanHoradamSpinor_mul_pow_complex 0 1 1 2 x hx'
+  have h0 : cartanHoradamSpinor 0 1 1 2 0 = cartanJacobsthalSpinor 0 := rfl
+  have h1 : cartanHoradamSpinor 0 1 1 2 1 = cartanJacobsthalSpinor 1 := rfl
+  rw [h0, h1, cartanJacobsthalSpinor_zero, cartanJacobsthalSpinor_one] at h
+  simp only [cartanJacobsthalSpinor_def]
   rw [h]
-  simp only [one_mul]
-  refine congrArg (fun v : Fin 2 → ℂ ↦ ((1 - 2 * x - x ^ 2 : ℝ) : ℂ)⁻¹ • v) ?_
+  simp only [Complex.ofReal_one, Complex.ofReal_ofNat, one_mul]
+  refine congrArg (fun v : Fin 2 → ℂ ↦ (1 - x - 2 * x ^ 2)⁻¹ • v) ?_
   ext idx
   fin_cases idx <;>
     simp only [Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.add_apply,
-      Pi.smul_apply, Pi.sub_apply, smul_eq_mul] <;> push_cast <;> ring
+      Pi.smul_apply, Pi.sub_apply, smul_eq_mul] <;> ring
 
 /-- **Generating function for Cartan Jacobsthal spinors `SCJ_n` on `|x| + 2 * |x| ^ 2 < 1`.** -/
 theorem tsum_cartanJacobsthalSpinor_mul_pow (x : ℝ) (hx : |x| + 2 * |x| ^ 2 < 1) :
@@ -1107,19 +1220,29 @@ theorem tsum_cartanJacobsthalSpinor_mul_pow (x : ℝ) (hx : |x| + 2 * |x| ^ 2 < 
       ((1 - x - 2 * x ^ 2 : ℝ) : ℂ)⁻¹ •
         ![(x : ℂ) + (3 * (x : ℂ) + 5 / 2) * Complex.I,
           (x : ℂ) - 1 / 2 + Complex.I] := by
-  have hx' : |(1 : ℝ)| * |x| + |(2 : ℝ)| * |x| ^ 2 < 1 := by simpa using hx
-  have h := tsum_cartanHoradamSpinor_mul_pow 0 1 1 2 x hx'
-  have h0 : cartanHoradamSpinor 0 1 1 2 0 = cartanJacobsthalSpinor 0 := rfl
-  have h1 : cartanHoradamSpinor 0 1 1 2 1 = cartanJacobsthalSpinor 1 := rfl
-  rw [h0, h1, cartanJacobsthalSpinor_zero, cartanJacobsthalSpinor_one] at h
-  simp only [cartanJacobsthalSpinor_def]
+  simpa using tsum_cartanJacobsthalSpinor_mul_pow_complex (x : ℂ) (by simpa using hx)
+
+/-- **Complex-variable generating function for Cartan Jacobsthal--Lucas spinors `SCj_n` on
+`‖x‖ + 2 * ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_cartanJacobsthalLucasSpinor_mul_pow_complex (x : ℂ) (hx : ‖x‖ + 2 * ‖x‖ ^ 2 < 1) :
+    ![∑' n : ℕ, cartanJacobsthalLucasSpinor n 0 * x ^ n,
+      ∑' n : ℕ, cartanJacobsthalLucasSpinor n 1 * x ^ n] =
+      (1 - x - 2 * x ^ 2)⁻¹ •
+        ![2 - x + (7 * x + 17 / 2) * Complex.I,
+          3 / 2 - 3 * x + (4 * x + 1) * Complex.I] := by
+  have hx' : |(1 : ℝ)| * ‖x‖ + |(2 : ℝ)| * ‖x‖ ^ 2 < 1 := by simpa using hx
+  have h := tsum_cartanHoradamSpinor_mul_pow_complex 2 1 1 2 x hx'
+  have h0 : cartanHoradamSpinor 2 1 1 2 0 = cartanJacobsthalLucasSpinor 0 := rfl
+  have h1 : cartanHoradamSpinor 2 1 1 2 1 = cartanJacobsthalLucasSpinor 1 := rfl
+  rw [h0, h1, cartanJacobsthalLucasSpinor_zero, cartanJacobsthalLucasSpinor_one] at h
+  simp only [cartanJacobsthalLucasSpinor_def]
   rw [h]
-  simp only [one_mul]
-  refine congrArg (fun v : Fin 2 → ℂ ↦ ((1 - x - 2 * x ^ 2 : ℝ) : ℂ)⁻¹ • v) ?_
+  simp only [Complex.ofReal_one, Complex.ofReal_ofNat, one_mul]
+  refine congrArg (fun v : Fin 2 → ℂ ↦ (1 - x - 2 * x ^ 2)⁻¹ • v) ?_
   ext idx
   fin_cases idx <;>
     simp only [Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.add_apply,
-      Pi.smul_apply, Pi.sub_apply, smul_eq_mul] <;> push_cast <;> ring
+      Pi.smul_apply, Pi.sub_apply, smul_eq_mul] <;> ring
 
 /-- **Generating function for Cartan Jacobsthal--Lucas spinors `SCj_n` on
 `|x| + 2 * |x| ^ 2 < 1`.** -/
@@ -1129,19 +1252,99 @@ theorem tsum_cartanJacobsthalLucasSpinor_mul_pow (x : ℝ) (hx : |x| + 2 * |x| ^
       ((1 - x - 2 * x ^ 2 : ℝ) : ℂ)⁻¹ •
         ![2 - (x : ℂ) + (7 * (x : ℂ) + 17 / 2) * Complex.I,
           3 / 2 - 3 * (x : ℂ) + (4 * (x : ℂ) + 1) * Complex.I] := by
-  have hx' : |(1 : ℝ)| * |x| + |(2 : ℝ)| * |x| ^ 2 < 1 := by simpa using hx
-  have h := tsum_cartanHoradamSpinor_mul_pow 2 1 1 2 x hx'
-  have h0 : cartanHoradamSpinor 2 1 1 2 0 = cartanJacobsthalLucasSpinor 0 := rfl
-  have h1 : cartanHoradamSpinor 2 1 1 2 1 = cartanJacobsthalLucasSpinor 1 := rfl
-  rw [h0, h1, cartanJacobsthalLucasSpinor_zero, cartanJacobsthalLucasSpinor_one] at h
-  simp only [cartanJacobsthalLucasSpinor_def]
-  rw [h]
-  simp only [one_mul]
-  refine congrArg (fun v : Fin 2 → ℂ ↦ ((1 - x - 2 * x ^ 2 : ℝ) : ℂ)⁻¹ • v) ?_
-  ext idx
-  fin_cases idx <;>
-    simp only [Fin.zero_eta, Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.add_apply,
-      Pi.smul_apply, Pi.sub_apply, smul_eq_mul] <;> push_cast <;> ring
+  simpa using tsum_cartanJacobsthalLucasSpinor_mul_pow_complex (x : ℂ) (by simpa using hx)
+
+/-- **Formal power series generating function for `cartanHoradamSpinor` in `Fin 2 → ℂ⟦X⟧`.**
+Holds unconditionally without any convergence hypothesis. -/
+theorem denom_mul_mk_cartanHoradamSpinor (a b p q : ℝ) :
+    ((1 - Polynomial.C (p : ℂ) * Polynomial.X - Polynomial.C (q : ℂ) * Polynomial.X ^ 2 :
+        Polynomial ℂ) : PowerSeries ℂ) •
+      ![PowerSeries.mk (fun n ↦ cartanHoradamSpinor a b p q n 0),
+        PowerSeries.mk (fun n ↦ cartanHoradamSpinor a b p q n 1)] =
+      ![PowerSeries.C (cartanHoradamSpinor a b p q 0 0) +
+          PowerSeries.X *
+            PowerSeries.C ((cartanHoradamSpinor a b p q 1 -
+              (p : ℂ) • cartanHoradamSpinor a b p q 0) 0),
+        PowerSeries.C (cartanHoradamSpinor a b p q 0 1) +
+          PowerSeries.X *
+            PowerSeries.C ((cartanHoradamSpinor a b p q 1 -
+              (p : ℂ) • cartanHoradamSpinor a b p q 0) 1)] := by
+  have h0 := denom_mul_mk_horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ)
+  have h1 := denom_mul_mk_horadam_add (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) 1
+  have h2 := denom_mul_mk_horadam_add (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) 2
+  have h3 := denom_mul_mk_horadam_add (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) 3
+  refine funext fun idx ↦ ?_
+  fin_cases idx
+  · have hmk :
+        PowerSeries.mk (fun n ↦ cartanHoradamSpinor a b p q n 0) =
+          PowerSeries.mk (horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ)) +
+            (PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 2)) +
+              PowerSeries.C (1 / 2 : ℂ) *
+                PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 3))) *
+              PowerSeries.C Complex.I := by
+      ext n
+      simp [cartanHoradamSpinor_apply_zero, horadam_ofReal_eq, div_eq_inv_mul]
+    simp only [Fin.zero_eta, Pi.smul_apply, Matrix.cons_val_zero, smul_eq_mul]
+    rw [hmk]
+    calc
+      ((1 - Polynomial.C (p : ℂ) * Polynomial.X -
+            Polynomial.C (q : ℂ) * Polynomial.X ^ 2 : Polynomial ℂ) : PowerSeries ℂ) *
+          (PowerSeries.mk (horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ)) +
+            (PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 2)) +
+              PowerSeries.C (1 / 2 : ℂ) *
+                PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 3))) *
+              PowerSeries.C Complex.I)
+        = (((1 - Polynomial.C (p : ℂ) * Polynomial.X -
+              Polynomial.C (q : ℂ) * Polynomial.X ^ 2 : Polynomial ℂ) : PowerSeries ℂ) *
+            PowerSeries.mk (horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ))) +
+          ((((1 - Polynomial.C (p : ℂ) * Polynomial.X -
+                Polynomial.C (q : ℂ) * Polynomial.X ^ 2 : Polynomial ℂ) : PowerSeries ℂ) *
+              PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 2))) +
+            PowerSeries.C (1 / 2 : ℂ) *
+              (((1 - Polynomial.C (p : ℂ) * Polynomial.X -
+                  Polynomial.C (q : ℂ) * Polynomial.X ^ 2 : Polynomial ℂ) : PowerSeries ℂ) *
+                PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 3)))) *
+            PowerSeries.C Complex.I := by ring
+      _ = _ := by
+        rw [h0, h2, h3]
+        simp [cartanHoradamSpinor_apply_zero, horadam_zero, horadam_one, horadam_add_two,
+          Polynomial.coe_C, Polynomial.coe_X, div_eq_inv_mul]
+        ring
+  · have hmk :
+        PowerSeries.mk (fun n ↦ cartanHoradamSpinor a b p q n 1) =
+          (PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 2)) -
+              PowerSeries.C (1 / 2 : ℂ) *
+                PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 3))) +
+            PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 1)) *
+              PowerSeries.C Complex.I := by
+      ext n
+      simp [cartanHoradamSpinor_apply_one, horadam_ofReal_eq, div_eq_inv_mul]
+    simp only [Fin.mk_one, Pi.smul_apply, Matrix.cons_val_one, smul_eq_mul]
+    rw [hmk]
+    calc
+      ((1 - Polynomial.C (p : ℂ) * Polynomial.X -
+            Polynomial.C (q : ℂ) * Polynomial.X ^ 2 : Polynomial ℂ) : PowerSeries ℂ) *
+          ((PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 2)) -
+              PowerSeries.C (1 / 2 : ℂ) *
+                PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 3))) +
+            PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 1)) *
+              PowerSeries.C Complex.I)
+        = ((((1 - Polynomial.C (p : ℂ) * Polynomial.X -
+                Polynomial.C (q : ℂ) * Polynomial.X ^ 2 : Polynomial ℂ) : PowerSeries ℂ) *
+              PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 2))) -
+            PowerSeries.C (1 / 2 : ℂ) *
+              (((1 - Polynomial.C (p : ℂ) * Polynomial.X -
+                  Polynomial.C (q : ℂ) * Polynomial.X ^ 2 : Polynomial ℂ) : PowerSeries ℂ) *
+                PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 3)))) +
+          (((1 - Polynomial.C (p : ℂ) * Polynomial.X -
+                Polynomial.C (q : ℂ) * Polynomial.X ^ 2 : Polynomial ℂ) : PowerSeries ℂ) *
+              PowerSeries.mk (fun n ↦ horadam (a : ℂ) (b : ℂ) (p : ℂ) (q : ℂ) (n + 1))) *
+            PowerSeries.C Complex.I := by ring
+      _ = _ := by
+        rw [h1, h2, h3]
+        simp [cartanHoradamSpinor_apply_one, horadam_zero, horadam_one, horadam_add_two,
+          Polynomial.coe_C, Polynomial.coe_X, div_eq_inv_mul]
+        ring
 
 end SpinorGeneratingFunction
 

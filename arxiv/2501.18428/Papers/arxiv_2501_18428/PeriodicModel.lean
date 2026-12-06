@@ -23,17 +23,17 @@ import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 
 This module formalizes Section 2 of `arXiv:2501.18428`:
 
-1. The periodic cutoff slope `periodicSlopeLP` (`\label{def.LP}`), periodic initial data
-   `periodicInitialData` (`\label{1.initperiod}`), periodic cutoff kernel `periodicKernel`,
-   modified kernel `modifiedPeriodicKernel` (`\label{1.defKP}`), Cesàro–Fejér regularized
-   kernel `cesaroKernel` / `cesaroRealKernel` (`\label{cesaro}`), and distributional periodic
-   PDE predicate `IsDistributionalPeriodicSolution` (`\label{1.equPaux}`).
+1. The periodic cutoff slope `periodicSlopeLP` (Eq. (8)), periodic initial data
+   `periodicInitialData` (Eq. (19)), periodic cutoff kernel `periodicKernel`,
+   modified kernel `modifiedPeriodicKernel` (Eq. (12)), Cesàro–Fejér regularized
+   kernel `cesaroKernel` / `cesaroRealKernel` (Eq. (13)), and distributional periodic
+   PDE predicate `IsDistributionalPeriodicSolution` (Eq. (16)).
 2. Proof that all Fourier coefficients of `cesaroKernel` are nonpositive real numbers
    (`fourierCoeff_cesaroKernel_im`, `fourierCoeff_cesaroKernel_re_nonpos`,
-   `\label{fourier series of kpdelta negative}`).
+   Lemma 1).
 3. Proof that `periodicInitialData` is continuous and satisfies `(H4)` with `P`-uniform `L^∞`,
    `L¹`, total-variation, and `L log L` bounds for `P ≥ 1`
-   (`isPeriodicInitialDataH4_periodicInitialData`, `\label{lem.init.perio.to.nonperiod}`).
+   (`isPeriodicInitialDataH4_periodicInitialData`, Lemma 2).
 
 ## Main declarations
 
@@ -48,16 +48,16 @@ This module formalizes Section 2 of `arXiv:2501.18428`:
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* `\label{def.LP}`, `\label{1.initperiod}`: `periodicSlopeLP`, `periodicInitialData`,
+* Eq. (8), Eq. (19): `periodicSlopeLP`, `periodicInitialData`,
   `periodicInitialDeriv`.
-* `\label{1.defKP}`, `\label{cesaro}`, `\label{1.equPaux}`: `periodicKernel`,
+* Eq. (12), Eq. (13), Eq. (16): `periodicKernel`,
   `modifiedPeriodicKernel`, `cesaroKernel`, `cesaroRealKernel`,
   `IsDistributionalPeriodicSolution`.
-* `\label{fourier series of kpdelta negative}`, `\label{auxcoeffFouriercesaro}`, `\label{2.aux}`:
+* Lemma 1, Eq. (17), Eq. (18):
   `fourierCoeff_cesaroKernel`, `fourierCoeff_modifiedPeriodicKernel_re_nonpos`,
   `fourierCoeff_cesaroKernel_im`, `fourierCoeff_cesaroKernel_re_nonpos`.
-* `\label{lem.init.perio.to.nonperiod}`, `\label{estimationLinP}`, `\label{estimationL1P}`,
-  `\label{estimationLlogLP}`: `periodicInitialData_bound`, `periodicInitialData_l1_bound`,
+* Lemma 2, Eq. (20), Eq. (21),
+  Eq. (22): `periodicInitialData_bound`, `periodicInitialData_l1_bound`,
   `periodicInitialData_llogL_bound`, `hasPeriodicWeakDeriv_periodicInitialData`,
   `isPeriodicInitialDataH4_periodicInitialData`.
 
@@ -75,7 +75,7 @@ namespace Papers.arxiv_2501_18428
 
 /-! ### Periodic Slope, Initial Data, and Modified Fejér–Cesàro Kernel -/
 
-/-- Drift slope `L^P = (v₀ P - v₀ (-P)) / (2 * P)` (`\label{def.LP}`). -/
+/-- Drift slope `L^P = (v₀ P - v₀ (-P)) / (2 * P)` (Eq. (8)). -/
 noncomputable def periodicSlopeLP (v₀ : ℝ → ℝ) (P : ℝ) : ℝ :=
   (v₀ P - v₀ (-P)) / (2 * P)
 
@@ -101,7 +101,7 @@ theorem mul_periodicSlopeLP_le {v₀ dv₀ : ℝ → ℝ} (hv : IsInitialDataH1 
     _ = linftyNormReal v₀ := mul_div_cancel₀ _ hP.ne'
 
 /-- `2 * P`-periodic initial datum `u^P_0` obtained by lifting `v₀ x - L^P x` from `[-P, P)`
-(`\label{1.initperiod}`). -/
+(Eq. (19)). -/
 noncomputable def periodicInitialData (v₀ : ℝ → ℝ) (P : ℝ) : ℝ → ℝ :=
   if hP : 0 < P then
     let _ : Fact (0 < 2 * P) := ⟨by linarith⟩
@@ -176,7 +176,7 @@ theorem periodicInitialDeriv_eq_on_Ico (v₀ dv₀ : ℝ → ℝ) {P : ℝ} (hP 
   let _ : Fact (0 < 2 * P) := ⟨by linarith⟩
   exact AddCircle.liftIco_coe_apply ⟨hx.1, by linarith [hx.2]⟩
 
-/-- `2 * P`-periodic extension `K^P` agreeing with `K` on `(-P, P]` (`\label{1.defKP}`). -/
+/-- `2 * P`-periodic extension `K^P` agreeing with `K` on `(-P, P]` (Eq. (12)). -/
 noncomputable def periodicKernel (K : ℝ → ℝ) (P : ℝ) : AddCircle (2 * P) → ℂ :=
   if hP : 0 < P then
     let _ : Fact (0 < 2 * P) := ⟨by linarith⟩
@@ -214,7 +214,7 @@ theorem kernelTailMass_le_l1NormReal {K : ℝ → ℝ} (hK : Integrable K volume
   exact setIntegral_le_integral hK.abs (Eventually.of_forall fun _ ↦ abs_nonneg _)
 
 /-- Modified `2 * P`-periodic kernel `K^P_M = K^P - (2 / P) * tailMass * F_{2M}`
-(`\label{1.defKP}`). -/
+(Eq. (12)). -/
 noncomputable def modifiedPeriodicKernel (K : ℝ → ℝ) (P : ℝ) (M : ℕ) : AddCircle (2 * P) → ℂ :=
   fun x ↦ periodicKernel K P x -
     ((2 / P * kernelTailMass K P : ℝ) : ℂ) * AddCircle.circleFejerKernel (2 * M) x
@@ -223,7 +223,7 @@ theorem modifiedPeriodicKernel_def (K : ℝ → ℝ) (P : ℝ) (M : ℕ) :
     modifiedPeriodicKernel K P M = fun x ↦ periodicKernel K P x -
       ((2 / P * kernelTailMass K P : ℝ) : ℂ) * AddCircle.circleFejerKernel (2 * M) x := by rfl
 
-/-- Haar-normalized Cesàro mean `σ_M^P = σ_M(K^P_M)` on `AddCircle (2 * P)` (`\label{cesaro}`):
+/-- Haar-normalized Cesàro mean `σ_M^P = σ_M(K^P_M)` on `AddCircle (2 * P)` (Eq. (13)):
 matches `σ_M^P(x) = ∑_{|m| < M} (1 - |m| / M) c_m(K^P_M) e^{i π m x / P}`. -/
 noncomputable def cesaroKernel (K : ℝ → ℝ) (P : ℝ) (M : ℕ) : AddCircle (2 * P) → ℂ :=
   fun x ↦ if hP : 0 < P then
@@ -254,7 +254,7 @@ theorem continuous_cesaroKernel (K : ℝ → ℝ) (P : ℝ) (M : ℕ) :
   · have hfun : cesaroKernel K P M = 0 := by ext x; simp [cesaroKernel, hP]
     rw [hfun]; exact continuous_zero
 
-/-- Real-valued `2 * P`-periodic Cesàro kernel `σ_M^P : ℝ → ℝ` (`\label{cesaro}`). -/
+/-- Real-valued `2 * P`-periodic Cesàro kernel `σ_M^P : ℝ → ℝ` (Eq. (13)). -/
 noncomputable def cesaroRealKernel (K : ℝ → ℝ) (P : ℝ) (M : ℕ) (x : ℝ) : ℝ :=
   (cesaroKernel K P M (x : AddCircle (2 * P))).re
 
@@ -273,7 +273,7 @@ theorem continuous_cesaroRealKernel (K : ℝ → ℝ) (P : ℝ) (M : ℕ) :
     Continuous (cesaroRealKernel K P M) :=
   Complex.continuous_re.comp ((continuous_cesaroKernel K P M).comp continuous_quotient_mk')
 
-/-- Distributional solution of the periodic nonlocal PDE `\label{1.equPaux}`:
+/-- Distributional solution of the periodic nonlocal PDE Eq. (16):
 `∂_t u = (σ_M^P ∗ u) * (∂_x u + L^P)` in `𝓓'(I_P × (0, T))` with `u(·, 0) = u₀`. -/
 structure IsDistributionalPeriodicSolution (P LP T : ℝ) (M : ℕ) (K u₀ : ℝ → ℝ)
     (u ux : ℝ × ℝ → ℝ) : Prop where
@@ -296,7 +296,7 @@ structure IsDistributionalPeriodicSolution (P LP T : ℝ) (M : ℕ) (K u₀ : �
           (ux p + LP) * φ p
 
 /-! ### Lemma 1: Nonpositive Real Fourier Coefficients of `σ_M^P`
-(`\label{fourier series of kpdelta negative}`) -/
+(Lemma 1) -/
 
 theorem integrable_periodicKernel {K : ℝ → ℝ} (hK : Integrable K volume) {P : ℝ}
     [h2P : Fact (0 < 2 * P)] :
@@ -429,7 +429,7 @@ private lemma fourierCoeff_periodicKernel_eq_real {K : ℝ → ℝ} (hK : IsKern
   rw [h_eq_c, hodd, Complex.ofReal_zero, mul_zero, sub_zero, Complex.ofReal_mul, Complex.ofReal_inv,
     Complex.ofReal_mul, Complex.ofReal_ofNat]
 
-/-- Exact Fourier coefficients of `cesaroKernel K P M` (`\label{auxcoeffFouriercesaro}`):
+/-- Exact Fourier coefficients of `cesaroKernel K P M` (Eq. (17)):
 for `|m| < M`, `fourierCoeff (cesaroKernel K P M) m = (1 - |m| / M) * fourierCoeff (K^P_M) m`,
 and `0` for `|m| ≥ M`. -/
 theorem fourierCoeff_cesaroKernel {K : ℝ → ℝ} (_hK : Integrable K volume) {P : ℝ}
@@ -483,7 +483,7 @@ theorem fourierCoeff_cesaroKernel {K : ℝ → ℝ} (_hK : Integrable K volume) 
     simp [hm]
 
 /-- Fourier coefficients of `modifiedPeriodicKernel K P M` for `|m| < M` are real and
-nonpositive (`\label{2.aux}`). -/
+nonpositive (Eq. (18)). -/
 theorem fourierCoeff_modifiedPeriodicKernel_re_nonpos {K : ℝ → ℝ} (hK : IsKernelH2 K)
     {P : ℝ} [h2P : Fact (0 < 2 * P)] {M : ℕ} {m : ℤ} (hm : m ∈ Finset.Ioo (-(M : ℤ)) M) :
     (fourierCoeff (modifiedPeriodicKernel K P M) m).im = 0 ∧
@@ -596,7 +596,7 @@ theorem fourierCoeff_modifiedPeriodicKernel_re_nonpos {K : ℝ → ℝ} (hK : Is
   linarith
 
 /-- Imaginary part of every Fourier coefficient of `cesaroKernel K P M` vanishes under `(H2)`
-(`\label{fourier series of kpdelta negative}`). -/
+(Lemma 1). -/
 theorem fourierCoeff_cesaroKernel_im {K : ℝ → ℝ} (hK : IsKernelH2 K) {P : ℝ}
     [Fact (0 < 2 * P)] (M : ℕ) (m : ℤ) :
     (fourierCoeff (cesaroKernel K P M) m).im = 0 := by
@@ -606,7 +606,7 @@ theorem fourierCoeff_cesaroKernel_im {K : ℝ → ℝ} (hK : IsKernelH2 K) {P : 
   · simp
 
 /-- Real part of every Fourier coefficient of `cesaroKernel K P M` is nonpositive under `(H2)`
-(`\label{fourier series of kpdelta negative}`). -/
+(Lemma 1). -/
 theorem fourierCoeff_cesaroKernel_re_nonpos {K : ℝ → ℝ} (hK : IsKernelH2 K) {P : ℝ}
     [Fact (0 < 2 * P)] (M : ℕ) (m : ℤ) :
     (fourierCoeff (cesaroKernel K P M) m).re ≤ 0 := by
@@ -697,9 +697,9 @@ theorem ofReal_cesaroRealKernel {K : ℝ → ℝ} (hK : IsKernelH2 K) {P : ℝ} 
   · simp [cesaroKernel_im_eq_zero hK hP M]
 
 /-! ### Lemma 2: Uniform `(H4)` Bounds for `periodicInitialData`
-(`\label{lem.init.perio.to.nonperiod}`) -/
+(Lemma 2) -/
 
-/-- `L^∞` bound `\label{estimationLinP}`: `|u^P_0 x| ≤ 2 * linftyNormReal v₀` for `P > 0`, and
+/-- `L^∞` bound Eq. (20): `|u^P_0 x| ≤ 2 * linftyNormReal v₀` for `P > 0`, and
 `linftyNormPer P (periodicInitialData v₀ P) ≤ 2 * linftyNormReal v₀`. -/
 theorem periodicInitialData_bound {v₀ dv₀ : ℝ → ℝ} (hv : IsInitialDataH1 v₀ dv₀)
     {P : ℝ} (hP : 0 < P) (x : ℝ) :
@@ -738,7 +738,7 @@ theorem continuous_periodicInitialData {v₀ dv₀ : ℝ → ℝ} (hv : IsInitia
     continuous_quotient_mk'
   exact (hv.continuous.sub (continuous_const.mul continuous_id)).continuousOn
 
-/-- Monotonicity of `x ↦ u^P_0 x + L^P x` on `[-P, P)` (`\label{lem.init.perio.to.nonperiod}`). -/
+/-- Monotonicity of `x ↦ u^P_0 x + L^P x` on `[-P, P)` (Lemma 2). -/
 theorem periodicInitialData_monotoneOn {v₀ dv₀ : ℝ → ℝ} (hv : IsInitialDataH1 v₀ dv₀)
     {P : ℝ} (hP : 0 < P) :
     MonotoneOn (fun x ↦ periodicInitialData v₀ P x + periodicSlopeLP v₀ P * x) (Ico (-P) P) := by
@@ -747,7 +747,7 @@ theorem periodicInitialData_monotoneOn {v₀ dv₀ : ℝ → ℝ} (hv : IsInitia
   rw [periodicInitialData_eq_on_Ico v₀ hP hx, periodicInitialData_eq_on_Ico v₀ hP hy]
   linarith [hv.mono hxy]
 
-/-- Uniform `L¹(I_P)` bound `\label{estimationL1P}` on `∂_x u^P_0`:
+/-- Uniform `L¹(I_P)` bound Eq. (21) on `∂_x u^P_0`:
 `∫_{[-P, P)} |dv₀ - L^P| ≤ 4 * linftyNormReal v₀`. -/
 theorem periodicInitialData_l1_bound {v₀ dv₀ : ℝ → ℝ} (hv : IsInitialDataH1 v₀ dv₀)
     {P : ℝ} (hP : 0 < P) :
@@ -774,7 +774,7 @@ theorem periodicInitialData_l1_bound {v₀ dv₀ : ℝ → ℝ} (hv : IsInitialD
   rw [hc_val]
   linarith [mul_periodicSlopeLP_le hv hP]
 
-/-- Uniform `L log L(I_P)` bound `\label{estimationLlogLP}` on `∂_x u^P_0` for `P ≥ 1`. -/
+/-- Uniform `L log L(I_P)` bound Eq. (22) on `∂_x u^P_0` for `P ≥ 1`. -/
 theorem periodicInitialData_llogL_bound {v₀ dv₀ : ℝ → ℝ} (hv : IsInitialDataH1 v₀ dv₀)
     {P : ℝ} (hP : 1 ≤ P) :
     MemLlogL (periodicInitialDeriv v₀ dv₀ P) (volume.restrict (Ico (-P) P)) ∧
@@ -904,7 +904,7 @@ theorem hasPeriodicWeakDeriv_periodicInitialData {v₀ dv₀ : ℝ → ℝ}
       rw [periodicInitialDeriv_eq_on_Ico v₀ dv₀ hP ht]
   rw [hcongr_lhs, hd_zero, mul_zero, zero_add, hibp, hg_zero, zero_mul, zero_sub, hcongr_rhs]
 
-/-- **Lemma 2** (`\label{lem.init.perio.to.nonperiod}`): for any `v₀` satisfying `(H1)` and any
+/-- **Lemma 2**: for any `v₀` satisfying `(H1)` and any
 `P ≥ 1`, `periodicInitialData v₀ P` satisfies `(H4)` with `linftyNormPer`, `L¹`, total variation,
 and `L log L` norms bounded uniformly in `P`. -/
 theorem isPeriodicInitialDataH4_periodicInitialData {v₀ dv₀ : ℝ → ℝ}

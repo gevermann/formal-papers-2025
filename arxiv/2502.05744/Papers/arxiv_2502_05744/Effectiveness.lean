@@ -13,6 +13,7 @@ module
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import Papers.arxiv_2502_05744.Convergence
 public import Papers.arxiv_2502_05744.InductiveProbability
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -46,28 +47,38 @@ Deduction of Hypothesis"* (`arXiv:2502.05744v1`), under standard Lean axioms.
   Theorem 4(a) and Theorem 4(b), both pointwise and in expectation under uniform random selection.
 * `expectedLoss`, `zeroOneLoss`, `constituentBayesRisk`, `expectedLoss_pmf_zeroOne_eq_contInfo`,
   `expectedLoss_cont_le_rand`, `constituentBayesRisk_cont_le_rand`,
+  `constituentBayesRisk_le_of_mlrp`, `constituentBayesRisk_gamma_linear_cont_le_rand_of_mono`,
+  `constituentBayesRisk_uniform_cont_le_rand_of_mono`,
+  `errata_sec3f_nonuniform_metric_counterexample`,
   `tendsto_constituentBayesRisk_atTop_zero`,
   `tendsto_constituentBayesRisk_gamma_linear_atTop_zero`: Semantic uncertainty and Bayes risk
-  dominance and convergence to $0$.
+  dominance (for uniform non-minimal loss under `IsMoreDiscriminativeLikelihood`, for general
+  monotone losses under MLRP / eq. (17) linear Gamma likelihood / uniform sampling, and with a
+  counterexample for non-uniform metrics under bare `IsMoreDiscriminativeLikelihood`) and
+  convergence to $0$.
 * `table1_discd1_lt_random1`, `table1_discd2_lt_random2`, `table1_discd1_avg_saving`,
   `table1_discd2_avg_saving`: Arithmetic verification of Section IV, Table I.
 
 ## Source correspondence
 
-* Section III.E, Theorem 4 (`\label{thm:cont-informative-revised}`, Equations (20)–(22)
-  `\label{eq:posterior-revised}`, `\label{eq:pac_bound_revised}`):
+* Section III.E, Theorem 4 and Equations (20)–(22):
   `IsMoreDiscriminativeLikelihood`, `constituentGammaLikelihood_const_isMoreDiscriminative`,
   `constituentGammaLikelihood_linear_isMoreDiscriminative`,
   `minimalConstituentPosterior_cont_ge_rand`, `posteriorErrorOdds_cont_le_rand`,
   `confirmation_max_ge_random_pointwise`, `confirmation_max_ge_uniform_average`.
 * Section III.F, Bayes Risk Analysis: `expectedLoss`, `constituentBayesRisk`,
   `expectedLoss_pmf_zeroOne_eq_contInfo`, `expectedLoss_cont_le_rand`,
-  `constituentBayesRisk_cont_le_rand`, `tendsto_constituentBayesRisk_atTop_zero`,
+  `constituentBayesRisk_cont_le_rand`, `constituentBayesRisk_le_of_mlrp`,
+  `constituentBayesRisk_gamma_linear_cont_le_rand_of_mono`,
+  `constituentBayesRisk_uniform_cont_le_rand_of_mono`,
+  `errata_sec3f_nonuniform_metric_counterexample`,
+  `tendsto_constituentBayesRisk_atTop_zero`,
   `tendsto_constituentBayesRisk_gamma_linear_atTop_zero`.
+* Section IV, Table I: `table1_discd1_lt_random1`,
   `table1_discd2_lt_random2`, `table1_discd1_avg_saving`, `table1_discd2_avg_saving`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_05744
 
@@ -79,6 +90,7 @@ open scoped BigOperators
 `likRand` if both assign positive likelihood to $C^c$, non-negative likelihoods to wider
 constituents $C^{c+i}$, and `likCont` has smaller or equal relative likelihood ratios
 $\frac{P(e \mid C^{c+i})}{P(e \mid C^c)}$ for all $1 \le i \le K - c$. -/
+@[nolint defsWithUnderscore]
 def IsMoreDiscriminativeLikelihood (likCont likRand : ℕ → ℝ) (K c : ℕ) : Prop :=
   0 < likCont c ∧ 0 < likRand c ∧
     ∀ i ∈ Finset.Icc 1 (K - c),
@@ -253,10 +265,12 @@ theorem minimalConstituentPosterior_power_cont_ge_rand {K c : ℕ} {lCont lRand 
   have hprior_c : constituentPowerWeight α K c ≠ 0 :=
     ne_of_gt (constituentPowerWeight_pos α hK hc_pos)
   have hc_real : (0 : ℝ) < (c : ℝ) := by positivity
-  have hlik_rand : uniformSamplingLikelihood lRand c ≠ 0 :=
-    ne_of_gt (Real.rpow_pos_of_pos (inv_pos.mpr hc_real) lRand)
-  have hlik_cont : uniformSamplingLikelihood lCont c ≠ 0 :=
-    ne_of_gt (Real.rpow_pos_of_pos (inv_pos.mpr hc_real) lCont)
+  have hlik_rand : uniformSamplingLikelihood lRand c ≠ 0 := by
+    rw [uniformSamplingLikelihood_def]
+    exact ne_of_gt (Real.rpow_pos_of_pos (inv_pos.mpr hc_real) lRand)
+  have hlik_cont : uniformSamplingLikelihood lCont c ≠ 0 := by
+    rw [uniformSamplingLikelihood_def]
+    exact ne_of_gt (Real.rpow_pos_of_pos (inv_pos.mpr hc_real) lCont)
   rw [minimalConstituentPosterior_eq_inv_one_add_posteriorErrorOdds hcK hprior_c hlik_rand,
     minimalConstituentPosterior_eq_inv_one_add_posteriorErrorOdds hcK hprior_c hlik_cont,
     posteriorErrorOdds_eq_pacBoundSum lRand α hK hc_pos,
@@ -427,11 +441,13 @@ theorem errata_thm4_sentence_confirmation_counterexample :
 /-- The expected loss (Bayes risk)
 $R_P(h^*) = \mathbb{E}_{h \sim P}[L(h, h^*)] = \sum_x P(x) L(x, x^*)$
 of a posterior distribution `dist` over a finite hypothesis or constituent space $\alpha$. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedLoss {α : Type*} [Fintype α] (dist : α → ℝ) (loss : α → α → ℝ)
     (target : α) : ℝ :=
   ∑ x : α, dist x * loss x target
 
 /-- The $0$-$1$ classification loss $L(x, y) = \mathbb{I}[x \ne y]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zeroOneLoss {α : Type*} [DecidableEq α] (x y : α) : ℝ :=
   if x = y then 0 else 1
 
@@ -447,6 +463,7 @@ theorem zeroOneLoss_of_ne {α : Type*} [DecidableEq α] {x y : α} (h : x ≠ y)
 
 /-- The constituent-width indexed Bayes risk
 $\sum_{i=0}^{K-c} \binom{K-c}{i} P(C^{c+i} \mid e_l^c) L(c + i, c)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentBayesRisk (prior likelihood : ℕ → ℝ) (loss : ℕ → ℕ → ℝ)
     (K c : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (K - c + 1),
@@ -577,12 +594,14 @@ theorem constituentBayesRisk_cont_le_rand
     (hloss_const : ∀ i ∈ Finset.Icc 1 (K - c), loss (c + i) c = d₀) :
     constituentBayesRisk prior likCont loss K c ≤
       constituentBayesRisk prior likRand loss K c := by
-  have hE_cont_nonneg : 0 ≤ posteriorErrorOdds prior likCont K c :=
-    Finset.sum_nonneg (fun i hi => mul_nonneg (Nat.cast_nonneg _)
+  have hE_cont_nonneg : 0 ≤ posteriorErrorOdds prior likCont K c := by
+    rw [posteriorErrorOdds_def]
+    exact Finset.sum_nonneg (fun i hi => mul_nonneg (Nat.cast_nonneg _)
       (div_nonneg (mul_nonneg (hprior_nonneg _) (hdisc.2.2 i hi).1)
         (mul_nonneg (hprior_nonneg _) (le_of_lt hdisc.1))))
-  have hE_rand_nonneg : 0 ≤ posteriorErrorOdds prior likRand K c :=
-    Finset.sum_nonneg (fun i hi => mul_nonneg (Nat.cast_nonneg _)
+  have hE_rand_nonneg : 0 ≤ posteriorErrorOdds prior likRand K c := by
+    rw [posteriorErrorOdds_def]
+    exact Finset.sum_nonneg (fun i hi => mul_nonneg (Nat.cast_nonneg _)
       (div_nonneg (mul_nonneg (hprior_nonneg _) (hdisc.2.2 i hi).2.1)
         (mul_nonneg (hprior_nonneg _) (le_of_lt hdisc.2.1))))
   have hden_cont : constituentPosteriorDenom prior likCont K c ≠ 0 := by
@@ -598,6 +617,325 @@ theorem constituentBayesRisk_cont_le_rand
   have hpost := minimalConstituentPosterior_cont_ge_rand hc hprior_nonneg hprior_c hdisc
   exact mul_le_mul_of_nonneg_left (by linarith) hd₀
 
+/-- **Monotone-Loss Bayes Risk Dominance under the Monotone Likelihood Ratio Property (MLRP)**:
+for **any** non-decreasing width loss $i \mapsto L(c + i, c)$ (not necessarily constant on
+non-minimal widths, e.g., $L(w, c) = |w - c|$), if `likCont` has antitone likelihood ratio relative
+to `likRand` across compatible widths $c \le c + i \le c + j \le K$, then DISCD achieves lower or
+equal constituent Bayes risk than random selection. -/
+theorem constituentBayesRisk_le_of_mlrp
+    {prior likCont likRand : ℕ → ℝ} {loss : ℕ → ℕ → ℝ} {K c : ℕ}
+    (hc : c ≤ K)
+    (hprior_nonneg : ∀ w, 0 ≤ prior w)
+    (hlikCont_nonneg : ∀ w, 0 ≤ likCont w)
+    (hlikRand_nonneg : ∀ w, 0 ≤ likRand w)
+    (hden_cont : constituentPosteriorDenom prior likCont K c ≠ 0)
+    (hden_rand : constituentPosteriorDenom prior likRand K c ≠ 0)
+    (hmlrp : ∀ i j, i ≤ j → j ≤ K - c →
+      likCont (c + j) * likRand (c + i) ≤ likCont (c + i) * likRand (c + j))
+    (hloss_mono : Monotone (fun i ↦ loss (c + i) c)) :
+    constituentBayesRisk prior likCont loss K c ≤
+      constituentBayesRisk prior likRand loss K c := by
+  let s := Finset.range (K - c + 1)
+  let p : ℕ → ℝ := fun i ↦
+    (Nat.choose (K - c) i : ℝ) * constituentPosterior prior likCont K c (c + i)
+  let q : ℕ → ℝ := fun i ↦
+    (Nat.choose (K - c) i : ℝ) * constituentPosterior prior likRand K c (c + i)
+  let f : ℕ → ℝ := fun i ↦ loss (c + i) c
+  have hp_sum : ∑ i ∈ s, p i = 1 := sum_choose_mul_constituentPosterior_eq_one hc hden_cont
+  have hq_sum : ∑ i ∈ s, q i = 1 := sum_choose_mul_constituentPosterior_eq_one hc hden_rand
+  have hpq_mlrp : ∀ i ∈ s, ∀ j ∈ s, i ≤ j → p j * q i ≤ p i * q j := by
+    intro i hi j hj hij
+    have hiK : i ≤ K - c := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+    have hjK : j ≤ K - c := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
+    have hci_le : c ≤ c + i ∧ c + i ≤ K := ⟨Nat.le_add_right _ _, by omega⟩
+    have hcj_le : c ≤ c + j ∧ c + j ≤ K := ⟨Nat.le_add_right _ _, by omega⟩
+    have hden_cont_pos : 0 < constituentPosteriorDenom prior likCont K c := by
+      refine lt_of_le_of_ne ?_ hden_cont.symm
+      rw [constituentPosteriorDenom_def]
+      exact Finset.sum_nonneg fun k _ ↦ mul_nonneg (Nat.cast_nonneg _)
+        (mul_nonneg (hprior_nonneg _) (hlikCont_nonneg _))
+    have hden_rand_pos : 0 < constituentPosteriorDenom prior likRand K c := by
+      refine lt_of_le_of_ne ?_ hden_rand.symm
+      rw [constituentPosteriorDenom_def]
+      exact Finset.sum_nonneg fun k _ ↦ mul_nonneg (Nat.cast_nonneg _)
+        (mul_nonneg (hprior_nonneg _) (hlikRand_nonneg _))
+    have hC_nn : 0 ≤ ((Nat.choose (K - c) j : ℝ) * (Nat.choose (K - c) i : ℝ)) *
+        (prior (c + j) * prior (c + i)) /
+        (constituentPosteriorDenom prior likCont K c *
+          constituentPosteriorDenom prior likRand K c) :=
+      div_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+        (mul_nonneg (hprior_nonneg _) (hprior_nonneg _)))
+        (mul_pos hden_cont_pos hden_rand_pos).le
+    have hmul := mul_le_mul_of_nonneg_left (hmlrp i j hij hjK) hC_nn
+    have hpj : p j = (Nat.choose (K - c) j : ℝ) *
+        ((prior (c + j) * likCont (c + j)) / constituentPosteriorDenom prior likCont K c) := by
+      simp [p, constituentPosterior_def, hcj_le]
+    have hpi : p i = (Nat.choose (K - c) i : ℝ) *
+        ((prior (c + i) * likCont (c + i)) / constituentPosteriorDenom prior likCont K c) := by
+      simp [p, constituentPosterior_def, hci_le]
+    have hqi : q i = (Nat.choose (K - c) i : ℝ) *
+        ((prior (c + i) * likRand (c + i)) / constituentPosteriorDenom prior likRand K c) := by
+      simp [q, constituentPosterior_def, hci_le]
+    have hqj : q j = (Nat.choose (K - c) j : ℝ) *
+        ((prior (c + j) * likRand (c + j)) / constituentPosteriorDenom prior likRand K c) := by
+      simp [q, constituentPosterior_def, hcj_le]
+    rw [hpj, hpi, hqi, hqj]
+    linarith [show ((Nat.choose (K - c) j : ℝ) * (Nat.choose (K - c) i : ℝ)) *
+        (prior (c + j) * prior (c + i)) /
+        (constituentPosteriorDenom prior likCont K c *
+          constituentPosteriorDenom prior likRand K c) *
+        (likCont (c + j) * likRand (c + i)) =
+      ((Nat.choose (K - c) j : ℝ) *
+        ((prior (c + j) * likCont (c + j)) / constituentPosteriorDenom prior likCont K c)) *
+      ((Nat.choose (K - c) i : ℝ) *
+        ((prior (c + i) * likRand (c + i)) / constituentPosteriorDenom prior likRand K c)) by ring,
+      show ((Nat.choose (K - c) j : ℝ) * (Nat.choose (K - c) i : ℝ)) *
+        (prior (c + j) * prior (c + i)) /
+        (constituentPosteriorDenom prior likCont K c *
+          constituentPosteriorDenom prior likRand K c) *
+        (likCont (c + i) * likRand (c + j)) =
+      ((Nat.choose (K - c) i : ℝ) *
+        ((prior (c + i) * likCont (c + i)) / constituentPosteriorDenom prior likCont K c)) *
+      ((Nat.choose (K - c) j : ℝ) *
+        ((prior (c + j) * likRand (c + j)) / constituentPosteriorDenom prior likRand K c)) by ring]
+  have hterm_le : ∀ i ∈ s, ∀ j ∈ s, (p j * q i - p i * q j) * (f j - f i) ≤ 0 := by
+    intro i hi j hj
+    rcases le_total i j with hij | hji
+    · exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hpq_mlrp i hi j hj hij))
+        (sub_nonneg.mpr (hloss_mono hij))
+    · exact mul_nonpos_of_nonneg_of_nonpos
+        (sub_nonneg.mpr (by simpa [mul_comm] using hpq_mlrp j hj i hi hji))
+        (sub_nonpos.mpr (hloss_mono hji))
+  have hsum_nonpos : ∑ i ∈ s, ∑ j ∈ s, (p j * q i - p i * q j) * (f j - f i) ≤ 0 :=
+    Finset.sum_nonpos fun i hi ↦ Finset.sum_nonpos fun j hj ↦ hterm_le i hi j hj
+  have hid :
+      ∑ i ∈ s, ∑ j ∈ s, (p j * q i - p i * q j) * (f j - f i) =
+        2 * ((∑ j ∈ s, p j * f j) - ∑ i ∈ s, q i * f i) := by
+    have hsplit : ∀ i j : ℕ, (p j * q i - p i * q j) * (f j - f i) =
+        q i * (p j * f j) - p j * (q i * f i) - p i * (q j * f j) + q j * (p i * f i) := by
+      intro i j; ring
+    simp only [hsplit, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+      ← Finset.sum_mul, hp_sum, hq_sum]
+    ring
+  have hrisk_le : ∑ j ∈ s, p j * f j ≤ ∑ i ∈ s, q i * f i := by linarith
+  simpa only [constituentBayesRisk, s, p, q, f] using hrisk_le
+
+/-- Under the paper's eq. (16) Gamma prior and eq. (17) linear-strength Gamma likelihood
+$\lambda(w) = \lambda_0 w$ ($\lambda_0 > 0$), whenever DISCD accumulates at least as many total
+confirming observations ($\sum_z l_{\mathrm{rand}, z} \le \sum_z l_{\mathrm{cont}, z}$), DISCD
+achieves lower or equal constituent Bayes risk for **every** monotone non-decreasing width loss
+$i \mapsto L(c + i, c)$ (including the metric $L(w, c) = |w - c|$). -/
+theorem constituentBayesRisk_gamma_linear_cont_le_rand_of_mono
+    {loss : ℕ → ℕ → ℝ} {K c : ℕ} {α lam₀ : ℝ} (lCont lRand : Fin c → ℕ)
+    (hα : 0 ≤ α) (hlam₀ : 0 < lam₀) (hc_pos : 1 ≤ c) (hcK : c ≤ K)
+    (hle : ∑ z : Fin c, lRand z ≤ ∑ z : Fin c, lCont z)
+    (hloss_mono : Monotone (fun i ↦ loss (c + i) c)) :
+    constituentBayesRisk (constituentGammaPrior α K)
+        (constituentGammaLikelihood (fun w ↦ lam₀ * (w : ℝ)) c lCont) loss K c ≤
+      constituentBayesRisk (constituentGammaPrior α K)
+        (constituentGammaLikelihood (fun w ↦ lam₀ * (w : ℝ)) c lRand) loss K c := by
+  have hK : 1 ≤ K := le_trans hc_pos hcK
+  have hprior_nn := constituentGammaPrior_nonneg hα hK
+  have hprior_c := constituentGammaPrior_pos hα hK hc_pos
+  have hlik_nn : ∀ (lCounts : Fin c → ℕ) (w : ℕ),
+      0 ≤ constituentGammaLikelihood (fun w' ↦ lam₀ * (w' : ℝ)) c lCounts w := by
+    intro lCounts w
+    rcases Nat.eq_zero_or_pos w with rfl | hw
+    · rw [constituentGammaLikelihood_def]; simp [Real.Gamma_zero]
+    · exact (constituentGammaLikelihood_pos lCounts hw (mul_pos hlam₀ (by positivity))).le
+  have hden_cont : constituentPosteriorDenom (constituentGammaPrior α K)
+      (constituentGammaLikelihood (fun w ↦ lam₀ * (w : ℝ)) c lCont) K c ≠ 0 :=
+    ne_of_gt (constituentPosteriorDenom_pos hprior_nn (hlik_nn lCont) hprior_c
+      (constituentGammaLikelihood_pos lCont hc_pos (mul_pos hlam₀ (by positivity))))
+  have hden_rand : constituentPosteriorDenom (constituentGammaPrior α K)
+      (constituentGammaLikelihood (fun w ↦ lam₀ * (w : ℝ)) c lRand) K c ≠ 0 :=
+    ne_of_gt (constituentPosteriorDenom_pos hprior_nn (hlik_nn lRand) hprior_c
+      (constituentGammaLikelihood_pos lRand hc_pos (mul_pos hlam₀ (by positivity))))
+  refine constituentBayesRisk_le_of_mlrp hcK hprior_nn (hlik_nn lCont) (hlik_nn lRand)
+    hden_cont hden_rand (fun i j hij _ ↦ ?_) hloss_mono
+  have hci : 1 ≤ c + i := Nat.le_add_right_of_le hc_pos
+  have hcj : 1 ≤ c + j := Nat.le_add_right_of_le hc_pos
+  have hlam_ci : 0 < lam₀ * ((c + i : ℕ) : ℝ) := mul_pos hlam₀ (by positivity)
+  have hlam_cj : 0 < lam₀ * ((c + j : ℕ) : ℝ) := mul_pos hlam₀ (by positivity)
+  have hnum_eq : ∀ (lCounts : Fin c → ℕ) (w : ℕ), 1 ≤ w →
+      (∏ z : Fin c, ∏ k ∈ Finset.range (lCounts z), ((k : ℝ) + (lam₀ * (w : ℝ)) / (w : ℝ))) =
+        ∏ z : Fin c, ∏ k ∈ Finset.range (lCounts z), ((k : ℝ) + lam₀) := by
+    intro lCounts w hw
+    refine Finset.prod_congr rfl fun z _ ↦ Finset.prod_congr rfl fun k _ ↦ ?_
+    have hw0 : (w : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hw)
+    rw [mul_div_cancel_right₀ lam₀ hw0]
+  have hcont_i := constituentGammaLikelihood_eq_prod_div_prod
+    (lam := fun w ↦ lam₀ * (w : ℝ)) lCont hci hlam_ci
+  have hcont_j := constituentGammaLikelihood_eq_prod_div_prod
+    (lam := fun w ↦ lam₀ * (w : ℝ)) lCont hcj hlam_cj
+  have hrand_i := constituentGammaLikelihood_eq_prod_div_prod
+    (lam := fun w ↦ lam₀ * (w : ℝ)) lRand hci hlam_ci
+  have hrand_j := constituentGammaLikelihood_eq_prod_div_prod
+    (lam := fun w ↦ lam₀ * (w : ℝ)) lRand hcj hlam_cj
+  rw [hnum_eq lCont (c + i) hci] at hcont_i
+  rw [hnum_eq lCont (c + j) hcj] at hcont_j
+  rw [hnum_eq lRand (c + i) hci] at hrand_i
+  rw [hnum_eq lRand (c + j) hcj] at hrand_j
+  let nCont : ℝ := ∏ z : Fin c, ∏ k ∈ Finset.range (lCont z), ((k : ℝ) + lam₀)
+  let nRand : ℝ := ∏ z : Fin c, ∏ k ∈ Finset.range (lRand z), ((k : ℝ) + lam₀)
+  let dCont : ℕ → ℝ := fun w ↦
+    ∏ m ∈ Finset.range (∑ z : Fin c, lCont z), ((m : ℝ) + lam₀ * (w : ℝ))
+  let dRand : ℕ → ℝ := fun w ↦
+    ∏ m ∈ Finset.range (∑ z : Fin c, lRand z), ((m : ℝ) + lam₀ * (w : ℝ))
+  have hnCont_nn : 0 ≤ nCont := Finset.prod_nonneg fun z _ ↦
+    Finset.prod_nonneg fun k _ ↦ by positivity
+  have hnRand_nn : 0 ≤ nRand := Finset.prod_nonneg fun z _ ↦
+    Finset.prod_nonneg fun k _ ↦ by positivity
+  have hdCont_i : 0 < dCont (c + i) := Finset.prod_pos fun m _ ↦ by positivity
+  have hdCont_j : 0 < dCont (c + j) := Finset.prod_pos fun m _ ↦ by positivity
+  have hdRand_i : 0 < dRand (c + i) := Finset.prod_pos fun m _ ↦ by positivity
+  have hdRand_j : 0 < dRand (c + j) := Finset.prod_pos fun m _ ↦ by positivity
+  have hratio_prod :
+      dCont (c + i) / dCont (c + j) ≤ dRand (c + i) / dRand (c + j) := by
+    simp only [dCont, dRand, ← Finset.prod_div_distrib]
+    refine prod_range_le_of_le_of_le_one hle
+      (fun m ↦ div_nonneg (by positivity) (by positivity)) (fun m ↦ ?_)
+    rw [div_le_one (by positivity)]
+    have hle_cast : ((c + i : ℕ) : ℝ) ≤ ((c + j : ℕ) : ℝ) := by
+      exact_mod_cast Nat.add_le_add_left hij c
+    nlinarith
+  have hdiv : (dCont (c + i) * dRand (c + j)) ≤ (dCont (c + j) * dRand (c + i)) := by
+    rw [div_le_div_iff₀ hdCont_j hdRand_j] at hratio_prod
+    linarith
+  have hcross : (nCont / dCont (c + j)) * (nRand / dRand (c + i)) ≤
+      (nCont / dCont (c + i)) * (nRand / dRand (c + j)) := by
+    have hmul := mul_le_mul_of_nonneg_left hdiv (mul_nonneg hnCont_nn hnRand_nn)
+    rw [div_mul_div_comm, div_mul_div_comm, div_le_div_iff₀
+      (mul_pos hdCont_j hdRand_i) (mul_pos hdCont_i hdRand_j)]
+    linarith
+  simpa only [nCont, nRand, dCont, dRand, hcont_i, hcont_j, hrand_i, hrand_j] using hcross
+
+/-- Under `uniformSamplingLikelihood` and any non-negative prior positive at width $c$, accumulating
+at least as many observations ($l_{\mathrm{rand}} \le l_{\mathrm{cont}}$) yields lower or equal
+constituent Bayes risk for **every** monotone non-decreasing width loss
+$i \mapsto L(c + i, c)$. -/
+theorem constituentBayesRisk_uniform_cont_le_rand_of_mono
+    {prior : ℕ → ℝ} {loss : ℕ → ℕ → ℝ} {K c : ℕ} {lCont lRand : ℝ}
+    (hc_pos : 1 ≤ c) (hcK : c ≤ K)
+    (hprior_nn : ∀ w, 0 ≤ prior w) (hprior_c : 0 < prior c)
+    (hl : lRand ≤ lCont) (hloss_mono : Monotone (fun i ↦ loss (c + i) c)) :
+    constituentBayesRisk prior (uniformSamplingLikelihood lCont) loss K c ≤
+      constituentBayesRisk prior (uniformSamplingLikelihood lRand) loss K c := by
+  have hlik_nn : ∀ l w, 0 ≤ uniformSamplingLikelihood l w := fun l w ↦ by
+    rw [uniformSamplingLikelihood_def]
+    exact Real.rpow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg w)) l
+  have hden_cont : constituentPosteriorDenom prior (uniformSamplingLikelihood lCont) K c ≠ 0 :=
+    ne_of_gt (constituentPosteriorDenom_pos hprior_nn (hlik_nn lCont) hprior_c
+      (by rw [uniformSamplingLikelihood_def]
+          exact Real.rpow_pos_of_pos (inv_pos.mpr (by positivity)) lCont))
+  have hden_rand : constituentPosteriorDenom prior (uniformSamplingLikelihood lRand) K c ≠ 0 :=
+    ne_of_gt (constituentPosteriorDenom_pos hprior_nn (hlik_nn lRand) hprior_c
+      (by rw [uniformSamplingLikelihood_def]
+          exact Real.rpow_pos_of_pos (inv_pos.mpr (by positivity)) lRand))
+  refine constituentBayesRisk_le_of_mlrp hcK hprior_nn (hlik_nn lCont) (hlik_nn lRand)
+    hden_cont hden_rand (fun i j hij _ ↦ ?_) hloss_mono
+  rw [uniformSamplingLikelihood_def, uniformSamplingLikelihood_def,
+    uniformSamplingLikelihood_def, uniformSamplingLikelihood_def]
+  have hci_pos : (0 : ℝ) < ((c + i : ℕ) : ℝ) := by positivity
+  have hcj_pos : (0 : ℝ) < ((c + j : ℕ) : ℝ) := by positivity
+  have hratio_pos : 0 < ((c + i : ℕ) : ℝ) / ((c + j : ℕ) : ℝ) := div_pos hci_pos hcj_pos
+  have hratio_le : ((c + i : ℕ) : ℝ) / ((c + j : ℕ) : ℝ) ≤ 1 := by
+    rw [div_le_one hcj_pos]
+    exact_mod_cast Nat.add_le_add_left hij c
+  have hpow : (((c + i : ℕ) : ℝ) / ((c + j : ℕ) : ℝ)) ^ lCont ≤
+      (((c + i : ℕ) : ℝ) / ((c + j : ℕ) : ℝ)) ^ lRand :=
+    Real.rpow_le_rpow_of_exponent_ge hratio_pos hratio_le hl
+  have hre : ∀ l : ℝ, (((c + j : ℕ) : ℝ)⁻¹) ^ l / (((c + i : ℕ) : ℝ)⁻¹) ^ l =
+      (((c + i : ℕ) : ℝ) / ((c + j : ℕ) : ℝ)) ^ l := fun l ↦ by
+    rw [← Real.div_rpow (inv_nonneg.mpr hcj_pos.le) (inv_nonneg.mpr hci_pos.le)]
+    congr 1; field_simp
+  have hdiv_le :
+      (((c + j : ℕ) : ℝ)⁻¹) ^ lCont / (((c + i : ℕ) : ℝ)⁻¹) ^ lCont ≤
+        (((c + j : ℕ) : ℝ)⁻¹) ^ lRand / (((c + i : ℕ) : ℝ)⁻¹) ^ lRand := by
+    rw [hre lCont, hre lRand]; exact hpow
+  have hden_cont_i : (0 : ℝ) < (((c + i : ℕ) : ℝ)⁻¹) ^ lCont :=
+    Real.rpow_pos_of_pos (inv_pos.mpr hci_pos) lCont
+  have hden_rand_i : (0 : ℝ) < (((c + i : ℕ) : ℝ)⁻¹) ^ lRand :=
+    Real.rpow_pos_of_pos (inv_pos.mpr hci_pos) lRand
+  rw [div_le_div_iff₀ hden_cont_i hden_rand_i] at hdiv_le
+  linarith
+
+/-- Counterexample for Section III.F demonstrating that bare `IsMoreDiscriminativeLikelihood` does
+**not** imply Bayes-risk dominance for general non-uniform distance metrics $L$: on the exact
+normalized eq. (16) Gamma prior `constituentGammaPrior 1 3` ($K = 3, c = 1$) with the canonical
+width metric $L(w_1, w_2) = |w_1 - w_2|$, `likCont` eliminates width $2$ while preserving width $3$,
+so `IsMoreDiscriminativeLikelihood likCont likRand 3 1` holds (and thus Theorem 4(a)–(b) hold), yet
+random selection attains strictly lower Bayes risk ($5/4 < 3/2$). -/
+theorem errata_sec3f_nonuniform_metric_counterexample :
+    let K := 3
+    let c := 1
+    let prior : ℕ → ℝ := constituentGammaPrior 1 K
+    let likCont : ℕ → ℝ := fun w ↦ if w = 2 then 0 else 1
+    let likRand : ℕ → ℝ := fun _ ↦ 1
+    let loss : ℕ → ℕ → ℝ := fun w₁ w₂ ↦ |(w₁ : ℝ) - (w₂ : ℝ)|
+    IsMoreDiscriminativeLikelihood likCont likRand K c ∧
+      minimalConstituentPosterior prior likRand K c <
+        minimalConstituentPosterior prior likCont K c ∧
+      constituentBayesRisk prior likRand loss K c <
+        constituentBayesRisk prior likCont loss K c := by
+  dsimp only
+  have hdisc : IsMoreDiscriminativeLikelihood (fun w ↦ if w = 2 then (0 : ℝ) else 1)
+      (fun _ ↦ 1) 3 1 := by
+    refine ⟨by norm_num, by norm_num, fun i hi ↦ ?_⟩
+    have hi' : i = 1 ∨ i = 2 := by
+      have := Finset.mem_Icc.mp hi; omega
+    rcases hi' with rfl | rfl <;> norm_num
+  have hden : constituentGammaPriorDenom (1 : ℝ) 3 ≠ 0 :=
+    ne_of_gt (constituentGammaPriorDenom_pos (by norm_num) (by decide))
+  have hp1 : constituentGammaWeight 1 3 1 = 1 / 3 := by
+    rw [constituentGammaWeight_one_alpha (by decide) (by decide)]; norm_num
+  have hp2 : constituentGammaWeight 1 3 2 = 2 / 3 := by
+    rw [constituentGammaWeight_one_alpha (by decide) (by decide)]; norm_num
+  have hp3 : constituentGammaWeight 1 3 3 = 1 := by
+    rw [constituentGammaWeight_one_alpha (by decide) (by decide)]; norm_num
+  have hdenom_rand : constituentPosteriorDenom (constituentGammaPrior 1 3) (fun _ ↦ 1) 3 1 =
+      (8 / 3) / constituentGammaPriorDenom 1 3 := by
+    rw [constituentPosteriorDenom_def,
+      show Finset.range (3 - 1 + 1) = ({0, 1, 2} : Finset ℕ) by decide]
+    simp only [Finset.sum_insert (by decide : (0 : ℕ) ∉ ({1, 2} : Finset ℕ)),
+      Finset.sum_insert (by decide : (1 : ℕ) ∉ ({2} : Finset ℕ)), Finset.sum_singleton,
+      constituentGammaPrior_def]
+    norm_num [hp1, hp2, hp3]; ring
+  have hdenom_cont : constituentPosteriorDenom (constituentGammaPrior 1 3)
+      (fun w ↦ if w = 2 then 0 else 1) 3 1 = (4 / 3) / constituentGammaPriorDenom 1 3 := by
+    rw [constituentPosteriorDenom_def,
+      show Finset.range (3 - 1 + 1) = ({0, 1, 2} : Finset ℕ) by decide]
+    simp only [Finset.sum_insert (by decide : (0 : ℕ) ∉ ({1, 2} : Finset ℕ)),
+      Finset.sum_insert (by decide : (1 : ℕ) ∉ ({2} : Finset ℕ)), Finset.sum_singleton,
+      constituentGammaPrior_def]
+    norm_num [hp1, hp3]; ring
+  have hpost_rand : minimalConstituentPosterior (constituentGammaPrior 1 3) (fun _ ↦ 1) 3 1 =
+      1 / 8 := by
+    rw [minimalConstituentPosterior_eq_div _ _ (by decide), hdenom_rand,
+      constituentGammaPrior_def, hp1]
+    field_simp
+  have hpost_cont : minimalConstituentPosterior (constituentGammaPrior 1 3)
+      (fun w ↦ if w = 2 then 0 else 1) 3 1 = 1 / 4 := by
+    rw [minimalConstituentPosterior_eq_div _ _ (by decide), hdenom_cont, constituentGammaPrior_def]
+    norm_num [hp1]; field_simp
+  have hrisk_rand : constituentBayesRisk (constituentGammaPrior 1 3) (fun _ ↦ 1)
+      (fun w₁ w₂ ↦ |(w₁ : ℝ) - (w₂ : ℝ)|) 3 1 = 5 / 4 := by
+    unfold constituentBayesRisk
+    rw [show Finset.range (3 - 1 + 1) = ({0, 1, 2} : Finset ℕ) by decide]
+    simp only [Finset.sum_insert (by decide : (0 : ℕ) ∉ ({1, 2} : Finset ℕ)),
+      Finset.sum_insert (by decide : (1 : ℕ) ∉ ({2} : Finset ℕ)), Finset.sum_singleton,
+      constituentPosterior_def, hdenom_rand, constituentGammaPrior_def]
+    norm_num [hp1, hp2, hp3]; field_simp; norm_num
+  have hrisk_cont : constituentBayesRisk (constituentGammaPrior 1 3)
+      (fun w ↦ if w = 2 then 0 else 1) (fun w₁ w₂ ↦ |(w₁ : ℝ) - (w₂ : ℝ)|) 3 1 = 3 / 2 := by
+    unfold constituentBayesRisk
+    rw [show Finset.range (3 - 1 + 1) = ({0, 1, 2} : Finset ℕ) by decide]
+    simp only [Finset.sum_insert (by decide : (0 : ℕ) ∉ ({1, 2} : Finset ℕ)),
+      Finset.sum_insert (by decide : (1 : ℕ) ∉ ({2} : Finset ℕ)), Finset.sum_singleton,
+      constituentPosterior_def, hdenom_cont, constituentGammaPrior_def]
+    norm_num [hp1, hp3]; field_simp; norm_num
+  refine ⟨hdisc, ?_, ?_⟩ <;> linarith
+
 /-- As $l \to \infty$, the constituent Bayes risk under uniform sampling converges to $0$. -/
 theorem tendsto_constituentBayesRisk_atTop_zero
     {loss : ℕ → ℕ → ℝ} {K c : ℕ} {M : ℝ} (α : ℝ)
@@ -612,8 +950,9 @@ theorem tendsto_constituentBayesRisk_atTop_zero
       Filter.atTop (nhds 0) := by
   have hK : 1 ≤ K := le_trans hc_pos hcK
   have hprior_nonneg := constituentPowerWeight_nonneg α K
-  have hlik_nonneg (l : ℕ) (w : ℕ) : 0 ≤ uniformSamplingLikelihood (l : ℝ) w :=
-    Real.rpow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg w)) (l : ℝ)
+  have hlik_nonneg (l : ℕ) (w : ℕ) : 0 ≤ uniformSamplingLikelihood (l : ℝ) w := by
+    rw [uniformSamplingLikelihood_def]
+    exact Real.rpow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg w)) (l : ℝ)
   have hlow (l : ℕ) :
       0 ≤ constituentBayesRisk
         (constituentPowerWeight α K) (uniformSamplingLikelihood (l : ℝ)) loss K c :=
@@ -628,8 +967,9 @@ theorem tendsto_constituentBayesRisk_atTop_zero
         (constituentPowerWeight α K) (uniformSamplingLikelihood (l : ℝ)) K c) := by
     have hprior_c := constituentPowerWeight_pos α hK hc_pos
     have hc_real : (0 : ℝ) < (c : ℝ) := by positivity
-    have hlik_c : 0 < uniformSamplingLikelihood (l : ℝ) c :=
-      Real.rpow_pos_of_pos (inv_pos.mpr hc_real) (l : ℝ)
+    have hlik_c : 0 < uniformSamplingLikelihood (l : ℝ) c := by
+      rw [uniformSamplingLikelihood_def]
+      exact Real.rpow_pos_of_pos (inv_pos.mpr hc_real) (l : ℝ)
     have hden := ne_of_gt
       (constituentPosteriorDenom_pos (K := K) hprior_nonneg (hlik_nonneg l) hprior_c hlik_c)
     exact constituentBayesRisk_le_mul_one_sub_minimalConstituentPosterior hcK
@@ -694,21 +1034,25 @@ theorem tendsto_constituentBayesRisk_gamma_linear_atTop_zero
 
 /-- Average uplink communication cost (in bits per node) of DISCD-1 ($B = 1$) across the 7
 deduction accuracy thresholds ($40\%, 45\%, 50\%, 55\%, 60\%, 65\%, 70\%$). -/
+@[nolint defsWithUnderscore]
 def table1Discd1Bits : Fin 7 → ℚ :=
   ![709 / 10, 1419 / 10, 3076 / 10, 4023 / 10, 4733 / 10, 5916 / 10, 7809 / 10]
 
 /-- Average uplink communication cost (in bits per node) of Random-1 ($B = 1$) across the 7
 deduction accuracy thresholds ($40\%$ through $70\%$). -/
+@[nolint defsWithUnderscore]
 def table1Random1Bits : Fin 7 → ℚ :=
   ![4023 / 10, 4969 / 10, 5443 / 10, 5916 / 10, 8283 / 10, 8519 / 10, 9466 / 10]
 
 /-- Average uplink communication cost (in bits per node) of DISCD-2 ($B = 2$) across all 8
 deduction accuracy thresholds ($40\%$ through $75\%$). -/
+@[nolint defsWithUnderscore]
 def table1Discd2Bits : Fin 8 → ℚ :=
   ![946 / 10, 1419 / 10, 2129 / 10, 2603 / 10, 2839 / 10, 5679 / 10, 6863 / 10, 8283 / 10]
 
 /-- Average uplink communication cost (in bits per node) of Random-2 ($B = 2$) across all 8
 deduction accuracy thresholds ($40\%$ through $75\%$). -/
+@[nolint defsWithUnderscore]
 def table1Random2Bits : Fin 8 → ℚ :=
   ![3549 / 10, 4496 / 10, 6389 / 10, 7573 / 10, 7809 / 10, 8046 / 10, 8756 / 10, 9466 / 10]
 

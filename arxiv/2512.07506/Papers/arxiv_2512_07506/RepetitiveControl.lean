@@ -12,12 +12,12 @@ module
 
 public import Papers.arxiv_2512_07506.Defs
 public import PaperLib.LinearAlgebra.Matrix.GeneralizedInverse
-public import PaperLib.Optimization.Control.Controllability.Gramian
 public import PaperLib.Optimization.Control.Controllability.Steering
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
+import PaperLib.Optimization.Control.Controllability.Gramian
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
@@ -56,12 +56,12 @@ This module formalizes Section 4 (*Repetitive blocks*) of
 ## Source correspondence
 
 - `main.tex` (`arXiv:2512.07506v1`), Section 4:
-  - Lifted repetitive system `\eqref{lifted_repetitive}`, Definition 3 (`main.tex:406-408`), and
-    bridge lemmas (`main.tex:410`).
-  - Transfer sum `H_b` (`main.tex:417`), minimum-energy problem `\eqref{min_control_lifted2}`, and
-    Lemma 4 (`\label{reachability_repetitive}`, `main.tex:426-431`).
-  - Lemma 5 (`\label{full_H_p}`, `main.tex:442-447`), Lemma 6 (`main.tex:451-456`), necessary
-    dimension condition (`main.tex:479`), and Theorem 2 (`\label{contro_rep}`,
+  - Lifted repetitive system (13) (`main.tex:401-404`), Definition 3 (`Definition 4.1`,
+    `main.tex:406-408`), and bridge lemmas (`main.tex:410`).
+  - Transfer sum `H_b` (`main.tex:417`), minimum-energy problem (14) (`main.tex:420-424`), and
+    Lemma 4 (`Lemma 4.2`, `main.tex:426-431`).
+  - Lemma 5 (`Lemma 4.3`, `main.tex:442-447`), Lemma 6 (`Lemma 4.4`, `main.tex:451-456`),
+    necessary dimension condition (`main.tex:479`), and Theorem 2 (`Theorem 4.5`,
     `main.tex:481-501`).
 -/
 
@@ -270,7 +270,7 @@ section RepetitiveMinEnergy
 
 /-- The closed-form minimum-energy repetitive block coordinate
 `w^* = (H_b S Q)ᵀ ((H_b S Q) (H_b S Q)ᵀ)† (x_f - (A^h)^b x₀)` from Lemma 4
-(`\label{reachability_repetitive}`, `main.tex:429`). -/
+(`Lemma 4.2`, `main.tex:429`). -/
 @[expose] noncomputable def repetitiveMinEnergyCoord {n m k : Type*} [Fintype n] [DecidableEq n]
     [Fintype m] [Fintype k]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (h : ℕ) (Q : Matrix (Fin h × m) k ℝ)
@@ -346,7 +346,7 @@ theorem repetitiveMinEnergyCoord_mulVec_eq {n m k : Type*} [Fintype n] [Decidabl
   rw [← hw₀', Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
     mul_transpose_mul_pinv_mul_self]
 
-/-- **Lemma 4 (`\label{reachability_repetitive}`, `main.tex:426-431`)**:
+/-- **Lemma 4 (`Lemma 4.2`, `main.tex:426-431`)**:
 For `1 ≤ b`, if `x_f - (A^h)^b x₀ ∈ range(H_b S Q)`, then:
 1. `x_f` is reachable from `x₀` in `b` repetitive blocks via `w^* = repetitiveMinEnergyCoord ...`,
    and under charge-balanced inputs when `2 ≤ h` and `IsChargeBalancedKernelBasis Q`;
@@ -414,7 +414,7 @@ theorem repetitive_reachability_and_min_energy {n m k : Type*} [Fintype n] [Deci
     · intro heq
       rw [heq]
 
-/-- Trajectory-and-energy phrasing of Lemma 4 (`\label{reachability_repetitive}`,
+/-- Trajectory-and-energy phrasing of Lemma 4 (`Lemma 4.2`,
 `main.tex:426-431`): under `x_f - (A^h)^b x₀ ∈ range(H_b S Q)`,
 `w^* = repetitiveMinEnergyCoord A B h Q b x₀ x_f` uniquely minimizes the repetitive `(b * h)`-step
 control energy among all constant block coordinates `w` whose lifted trajectory reaches `x_f` in
@@ -614,7 +614,7 @@ private lemma rank_mul_of_isUnit_left {m p : Type*} [Fintype m] [DecidableEq m] 
     _ ≤ ((u : Matrix m m ℝ) * M).rank :=
       (Matrix.rank_mul_le _ _).trans (min_le_right _ _)
 
-/-- **Lemma 5 (`\label{full_H_p}`, `main.tex:442-447`)**: For any `1 ≤ b` and `h : ℕ`, if there is
+/-- **Lemma 5 (`Lemma 4.3`, `main.tex:442-447`)**: For any `1 ≤ b` and `h : ℕ`, if there is
 no eigenvalue `λ ∈ ℂ` of `A` such that `λ^{hb} = 1` and `λ^h ≠ 1`, then
 `rank(H_b S Q) = rank(S Q)`. -/
 theorem rank_repetitiveTransferSum_mul_eq {n m k : Type*} [Fintype n] [DecidableEq n]
@@ -693,7 +693,7 @@ theorem card_le_mul_sub_one_of_repetitive_rank_eq_card {n m : Type*} [Fintype n]
   exact hle
 
 /-- Explicit formula for `S Q` at `h = 2` with the canonical Helmert basis `Q = V_2 ⊗ I_m`:
-`S Q = (1 / √2) (A - I_n) B` (`\eqref{selection_Q}`, `main.tex:498`). -/
+`S Q = (1 / √2) (A - I_n) B` (`(16)`, `main.tex:491-498`). -/
 theorem blockControllabilityMatrix_two_mul_canonical {n m : Type*} [Fintype n] [DecidableEq n]
     [Fintype m] [DecidableEq m] (A : Matrix n n ℝ) (B : Matrix n m ℝ) :
     blockControllabilityMatrix A B 2 * canonicalChargeBalanceBasis 2 m =
@@ -791,7 +791,7 @@ private lemma rank_blockControllabilityMatrix_two_mul_canonical_eq_card {n m : T
     simp [s, e, Matrix.smul_mul]
   rw [hreidx, Matrix.rank_submatrix ((s • (A - 1)) * B) (Equiv.refl n) e, hrank_scaled]
 
-/-- **Theorem 2 (`\label{contro_rep}`, `main.tex:481-483`), arbitrary orthonormal kernel basis**:
+/-- **Theorem 2 (`Theorem 4.5`, `main.tex:481-483`), arbitrary orthonormal kernel basis**:
 For block length `h = 2`, horizon `1 ≤ b`, and any orthonormal kernel basis `Q` of
 `chargeBalanceMatrix 2 m`, suppose:
 1. there is no eigenvalue `λ ∈ ℂ` of `A` with `λ^{2b} = 1` and `λ^2 ≠ 1`,
@@ -823,7 +823,7 @@ theorem repetitive_full_rank_and_controllable_two_of_basis {n m k : Type*} [Fint
     isLiftedRepetitiveControllable_of_rank_eq_card hb hrank_total,
     isChargeBalancedControllable_of_repetitive_rank_eq_card (by omega) hQ hb hrank_total⟩
 
-/-- **Theorem 2 (`\label{contro_rep}`, `main.tex:481-483`)**:
+/-- **Theorem 2 (`Theorem 4.5`, `main.tex:481-483`)**:
 For block length `h = 2` and horizon `1 ≤ b`, suppose:
 1. there is no eigenvalue `λ ∈ ℂ` of `A` with `λ^{2b} = 1` and `λ^2 ≠ 1`,
 2. `1` is not an eigenvalue of `A`, and

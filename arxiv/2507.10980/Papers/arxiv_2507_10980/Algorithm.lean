@@ -23,7 +23,7 @@ import TauCeti.RingTheory.MvPolynomial.Groebner.SPolynomialCompletion
 /-!
 # Section 6: Forward Ideal, Ideal Preservation, Gröbner Basis Hooks, and Refutations
 
-Formalizes Section 6 (`\ref{sec:algorithm}`, `main.tex:870-938`) of `arXiv:2507.10980`:
+Formalizes Section 6 (`main.tex:870-938`) of `arXiv:2507.10980`:
 - Single-step marginalization `dStep` (`d_{ε, a}^{ε^n}`), the forward ideal `forwardIdeal` (`J_p`),
   and the Section 6 algorithm invariants (`AlgorithmInvariants`) and halting condition
   (`AlgorithmHaltingCond`).

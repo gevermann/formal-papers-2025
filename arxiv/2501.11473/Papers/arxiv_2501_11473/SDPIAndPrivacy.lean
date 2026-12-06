@@ -55,7 +55,8 @@ block-channel cascade analysis of `arXiv:2501.11473v1` (Sections I, V, and VI).
   `rldpCascade`, `uniformBlockChannel_rldpCost_eq_top`, `toReal_rldpCascade_apply`,
   `crossChannelGammaMax_rldpCascade`, `crossChannelGammaMin_rldpCascade`,
   `tendsto_crossChannelGammaMax_rldpCascade_atTop`, `tendsto_rldpAmpBound_rldpCascade_atTop`,
-  `tendsto_rldpCost_rldpCascade_atTop`, `strict_privacy_amplification_fig2d`.
+  `tendsto_rldpCost_rldpCascade_atTop`, `rldpCascade_one_ne_formula`,
+  `strict_privacy_amplification_fig2d`.
 
 ## Source correspondence
 
@@ -64,23 +65,23 @@ From `arXiv:2501.11473v1`:
   `maxDiv_pmf_toReal_eq_max_log_ratio`, `tendsto_renyiDiv_row_atTop_eq_max_log_ratio`,
   `exists_finite_rldp_iff_exists_pureDP`, `exists_finite_rldp_iff_exists_pureDP_iff_all_pos`,
   `rldp_finite_subcritical_not_pureDP`, `rldp_pureDP_unreachable_col_counterexample`.
-* `sections/sdpiviapinsker.tex`: `channelOutputSet`,
+* `sections/sdpiviapinsker.tex` (Section V, Corollary 11): `channelOutputSet`,
   `crossChannelRatioSet`, `crossChannelGammaMax`, `crossChannelGammaMin`,
   `crossChannelGammaMax_eq_probRatioMax`, `crossChannelGammaMin_eq_probRatioMin`,
   `crossChannel_fAlpha_sdpi_toReal`, `crossChannel_fAlpha_sdpi`,
   `crossChannel_fAlpha_sdpi_of_input_pos`.
-* `sections/privacyexample.tex` (`\label{sec:RLDPex}`, lines 2–27):
+* `sections/privacyexample.tex` (Section VI, lines 2–27):
   `mechInputSet`, `mechMaxFAlpha`, `rldpAmpBound`, `crossChannelGammaMax_mechInputSet_eq_max`,
   `crossChannelGammaMin_mechInputSet_eq_min`, `mechMaxFAlpha_le_of_isRLDP`,
   `mechMaxFAlpha_eq_of_rldpCost_eq`, `fAlphaDiv_postProcess_le`,
   `rldpCost_postProcess_le_rldpAmpBound`, `rldpCost_postProcess_le_rldpAmpBound_simplex`,
   `rldpCost_postProcess_le_rldpAmpBound_one`.
-* `sections/privacyexample.tex` (`\label{ex:RLDPex}`, lines 75–105):
+* `sections/privacyexample.tex` (Example 12, lines 75–105):
   `rldpCascade`, `uniformBlockChannel_rldpCost_eq_top`, `rldpCascade_pos`,
   `toReal_rldpCascade_apply`, `crossChannelGammaMax_rldpCascade`,
   `crossChannelGammaMin_rldpCascade`, `inv_crossChannelGammaMin_rldpCascade`,
   `crossChannelGammaMax_rldpCascade_one`, `crossChannelGammaMin_rldpCascade_one`,
-  `tendsto_crossChannelGammaMax_rldpCascade_atTop`,
+  `rldpCascade_one_ne_formula`, `tendsto_crossChannelGammaMax_rldpCascade_atTop`,
   `tendsto_crossChannelGammaMin_rldpCascade_atTop`, `tendsto_rldpAmpBound_rldpCascade_atTop`,
   `tendsto_rldpCost_rldpCascade_atTop`, `strict_privacy_amplification_fig2d`.
 
@@ -95,7 +96,7 @@ From `arXiv:2501.11473v1`:
 * `sections/privacyexample.tex` (Example 12, line 93): the literal identity
   $\Gamma_{\max}(Y) = \Gamma_{\min}(Y)^{-1} = 1 + (e^\varepsilon - 1)/k$ requires `2 ≤ m` when
   $\varepsilon > 0$; at $m = 1$ (`crossChannelGammaMax_rldpCascade_one`,
-  `crossChannelGammaMin_rldpCascade_one`), both equal `1`.
+  `crossChannelGammaMin_rldpCascade_one`, `rldpCascade_one_ne_formula`), both equal `1`.
 -/
 
 public section
@@ -340,6 +341,7 @@ end IntroLimitAndFootnote
 section CrossChannelSDPI
 
 /-- Output distribution family $\{P_{Y|X} \circ P_X : P_X \in \mathcal{P}\}$ of `W` on `Pset`. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelOutputSet {X Y : Type*} (W : X → PMF Y) (Pset : Set (PMF X)) :
     Set (PMF Y) := channelOutputPMF W '' Pset
 
@@ -353,6 +355,7 @@ theorem mem_channelOutputSet_iff {X Y : Type*} (W : X → PMF Y) (Pset : Set (PM
     R ∈ channelOutputSet W Pset ↔ ∃ P ∈ Pset, channelOutputPMF W P = R := by rfl
 
 /-- Set of cross-channel output likelihood ratios $Q_Y(y) / P_Y(y)$ with `0 < P_Y(y)`. -/
+@[nolint defsWithUnderscore]
 def crossChannelRatioSet {X Y : Type*} (W : X → PMF Y) (Pset : Set (PMF X)) : Set ℝ :=
   {r : ℝ | ∃ P ∈ Pset, ∃ Q ∈ Pset, ∃ y : Y,
     0 < (channelOutputPMF W P y).toReal ∧
@@ -375,6 +378,7 @@ private lemma crossChannelRatioSet_empty {X Y : Type*} (W : X → PMF Y) :
     crossChannelRatioSet W (∅ : Set (PMF X)) = ∅ := by ext; simp
 
 /-- Cross-channel maximum output likelihood ratio $\Gamma_{\max}(Y)$ across `Pset`. -/
+@[nolint defsWithUnderscore]
 noncomputable def crossChannelGammaMax {X Y : Type*} (W : X → PMF Y) (Pset : Set (PMF X)) : ℝ :=
   sSup (crossChannelRatioSet W Pset)
 
@@ -389,6 +393,7 @@ theorem crossChannelGammaMax_empty {X Y : Type*} (W : X → PMF Y) :
   rw [crossChannelGammaMax_def, crossChannelRatioSet_empty, Real.sSup_empty]
 
 /-- Cross-channel minimum output likelihood ratio $\Gamma_{\min}(Y)$ across `Pset`. -/
+@[nolint defsWithUnderscore]
 noncomputable def crossChannelGammaMin {X Y : Type*} (W : X → PMF Y) (Pset : Set (PMF X)) : ℝ :=
   sInf (crossChannelRatioSet W Pset)
 
@@ -580,6 +585,7 @@ end CrossChannelSDPI
 section RLDPAmplification
 
 /-- Family of input distributions $\{P_{X|W=w} : w \in \mathcal{W}\}$ induced by `M : U → PMF X`. -/
+@[nolint defsWithUnderscore]
 def mechInputSet {U X : Type*} (M : U → PMF X) : Set (PMF X) := Set.range M
 
 /-- Definitional unfolding of `mechInputSet`. -/
@@ -592,6 +598,7 @@ theorem mem_mechInputSet_iff {U X : Type*} (M : U → PMF X) (P : PMF X) :
 
 /-- Maximum pairwise $f_\alpha$-divergence
 $\varepsilon_f = \sup_{w, w'} D_{f_\alpha}(M(w) \Vert M(w'))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mechMaxFAlpha {U X : Type*} [MeasurableSpace X] (α : ℝ) (M : U → PMF X) :
     ℝ≥0∞ := ⨆ w : U, ⨆ w' : U, fAlphaDiv α (M w).toMeasure (M w').toMeasure
 
@@ -613,6 +620,7 @@ theorem mechMaxFAlpha_le_iff {U X : Type*} [MeasurableSpace X] (α : ℝ) (M : U
 
 /-- RLDP post-processing amplification upper-bound function
 $\varphi(\varepsilon_f, \alpha) = (\alpha - 1)^{-1} \log(\eta R g_\alpha^{-1}(\varepsilon_f)+1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rldpAmpBound (η R εf α : ℝ) : ℝ :=
   (α - 1)⁻¹ * Real.log (η * R * fAlphaPinskerInvReal α εf + 1)
 
@@ -896,6 +904,7 @@ private lemma cascadeDenom_pos {m k : ℕ} (hm : 0 < m) (hk : 0 < k) (ε : ℝ) 
 
 /-- Composed post-processing mechanism $Q^{(m,k)}_{Y|X} \circ P^{(m k)}_{X|W}$ cascading
 $\varepsilon$-LDP randomized response on `Fin m × Fin k` with `uniformBlockChannel`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rldpCascade (m k : ℕ) (hm : 0 < m) (hk : 0 < k) (ε : ℝ)
     (w : Fin m × Fin k) : PMF (Fin m × Fin k) :=
   channelOutputPMF (uniformBlockChannel m k hm hk)
@@ -1076,6 +1085,22 @@ theorem crossChannelGammaMin_rldpCascade_one {k : ℕ} [NeZero k] (ε : ℝ) :
   le_antisymm (crossChannelGammaMin_le_one _ hw0)
     (le_csInf ⟨1, one_mem_crossChannelRatioSet _ hw0⟩ fun _ hr ↦
       (rldpCascade_one_ratio_eq_one ε hr).ge)
+
+/-- Single-block (`m = 1`) counterexample to the literal `m > 0` formula of Example 12:
+for any `0 < k` and `0 < ε`, `Γ_max = Γ_min = 1 ≠ 1 + (exp ε - 1) / k`. -/
+theorem rldpCascade_one_ne_formula {k : ℕ} [NeZero k] {ε : ℝ} (hε : 0 < ε) :
+    let W := uniformBlockChannel 1 k zero_lt_one (NeZero.pos k)
+    let M := randResp (X := Fin 1 × Fin k) ε
+    crossChannelGammaMax W (mechInputSet M) = 1 ∧
+      crossChannelGammaMin W (mechInputSet M) = 1 ∧
+      crossChannelGammaMax W (mechInputSet M) ≠ 1 + (Real.exp ε - 1) / (k : ℝ) ∧
+      (crossChannelGammaMin W (mechInputSet M))⁻¹ ≠ 1 + (Real.exp ε - 1) / (k : ℝ) := by
+  have hk_pos : (0 : ℝ) < k := Nat.cast_pos.mpr (NeZero.pos k)
+  have hlt : 1 < 1 + (Real.exp ε - 1) / (k : ℝ) :=
+    lt_add_of_pos_right 1 (div_pos (sub_pos.mpr (Real.one_lt_exp_iff.mpr hε)) hk_pos)
+  refine ⟨crossChannelGammaMax_rldpCascade_one ε, crossChannelGammaMin_rldpCascade_one ε, ?_, ?_⟩
+  · rw [crossChannelGammaMax_rldpCascade_one]; exact hlt.ne
+  · rw [crossChannelGammaMin_rldpCascade_one, inv_one]; exact hlt.ne
 
 private lemma continuousAt_reversePinskerSlope_one (α : ℝ) :
     ContinuousAt (reversePinskerSlope α) 1 := by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2510_19315.ExpTilingHardness
 /-!
 # EXPSPACE-Hardness of B-RASP Non-Emptiness
 
-This module proves Proposition 3 (`prop:hardness`) of `arXiv:2510.19315`:
+This module proves Proposition 6 (`prop:hardness`) of `arXiv:2510.19315v1`:
 - `hasExpTiling_iff_tilingToBRASP_nonempty`: exact equivalence between `HasExpTiling inst` and
   non-emptiness of `tilingToBRASP inst`.
 - `braspNonEmpty_expspaceHard`: `BRASPNonEmpty` is `EXPSPACE`-hard under polynomial-time
@@ -1117,7 +1117,7 @@ theorem hasExpTiling_iff_tilingToBRASP_nonempty (inst : ExpTilingInstance) :
     exact ⟨fun ⟨hn, hfin, _⟩ ↦ absurd ⟨hn, hfin⟩ hvalid,
       fun ⟨w, hw⟩ ↦ (not_mem_language_emptyBRASP w hw).elim⟩
 
-/-- **Proposition 3 (`prop:hardness`)**: the non-emptiness problem for B-RASP programs is
+/-- **Proposition 6 (`prop:hardness`)**: the non-emptiness problem for B-RASP programs is
 `EXPSPACE`-hard under polynomial-time many-one reductions. -/
 theorem braspNonEmpty_expspaceHard :
     PolyTimeHard @Cslib.Complexity.EXPSPACE encBRASP BRASPNonEmpty := by

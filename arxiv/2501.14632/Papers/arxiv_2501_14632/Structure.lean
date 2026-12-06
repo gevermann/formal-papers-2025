@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arash Javan, Ahmad Moussavi, Peter Danchev,
-   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632, https://arxiv.org/abs/2501.14632.
+   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632v1, https://arxiv.org/abs/2501.14632.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ public import Papers.arxiv_2501_14632.Basic
 import TauCeti.RingTheory.LocalRing.Residue
 
 /-!
-# Structure Theory and Main Characterization of Strongly Δ-Tripotent Rings (`arXiv:2501.14632`)
+# Structure Theory and Main Characterization of Strongly Δ-Tripotent Rings (`arXiv:2501.14632v1`)
 
-This module formalizes Section 3 (*The Main Characterization*, lines 518–593) of Arash Javan,
-Ahmad Moussavi, and Peter Danchev, *Generalizing Semi-$n$-Potent Rings* (`arXiv:2501.14632`).
+This module formalizes Section 3 (*The Main Characterization*, `main.tex:518–593`) of Arash Javan,
+Ahmad Moussavi, and Peter Danchev, *Generalizing Semi-$n$-Potent Rings* (`arXiv:2501.14632v1`).
 
 We introduce tripotent rings (`Ring.IsTripotentRing`), subdirect products of copies of `ZMod 3`
 (`Ring.IsSubdirectProductOfZModThree`), and Yaqub rings (`Ring.IsYaqubRing`), proving Jacobson's
@@ -81,27 +81,25 @@ the SDT ring property to idempotent corner rings `he.Corner`.
 
 ## Source correspondence
 
-In `main.tex` (Section 3, lines 518–593):
+In `main.tex` (Section 3, `main.tex:518–593`):
 
-* Proposition (`main.tex`, line 522, `\label{local}`): `Ring.IsSDTRing.isLocalRing_of_isDomain`.
-* Unlabeled Corollary (`main.tex`, line 530):
-  `Ring.IsStronglyTwoNilClean.toIsSDTRing_of_isLocalRing`.
-* `\label{semitrip}` (`main.tex`, line 538): `Ring.IsSemiTripotent.toIsSDTRing_of_isLocalRing`.
-* Tripotent and Yaqub ring definitions & Chen–Sheibani characterization (`main.tex`, line 544):
+* Proposition 3.1 (`main.tex:522`): `Ring.IsSDTRing.isLocalRing_of_isDomain`.
+* Corollary 3.2 (`main.tex:530`): `Ring.IsStronglyTwoNilClean.toIsSDTRing_of_isLocalRing`.
+* Proposition 3.3 (`main.tex:538`): `Ring.IsSemiTripotent.toIsSDTRing_of_isLocalRing`.
+* Tripotent and Yaqub ring definitions & Chen–Sheibani characterization (`main.tex:544`):
   `Ring.IsTripotentRing`, `Ring.IsSubdirectProductOfZModThree`, `Ring.IsYaqubRing`,
   `Ring.isSubdirectProductOfZModThree_iff_isTripotentRing_and_three_eq_zero`,
   `Ring.isYaqubRing_iff_nontrivial_and_isTripotentRing_and_isNilpotent_three`.
-* `\label{boolean and yaqub}` (`main.tex`, line 550, repaired):
+* Theorem 3.4 (`main.tex:550–560`, repaired):
   `Ring.IsSDTRing.quotientJacobsonProdEquiv`, `Ring.IsSDTRing.isTripotentRing_quotient_jacobson`,
   `Ring.IsSDTRing.quotient_jacobson_equiv_prod_boolean_yaqub`,
   `ZMod.boolean_and_yaqub_non_zero_counterexample`.
-* Element annihilators (`main.tex`, line 564): `Ring.elemLeftAnnihilator`,
+* Element annihilators (`main.tex:564`): `Ring.elemLeftAnnihilator`,
   `Ring.elemRightAnnihilator`.
-* `\label{ann}` (`main.tex`, line 570): `Ring.IsSDTRep.leftAnnihilator_subset`,
+* Lemma 3.5 (`main.tex:570`): `Ring.IsSDTRep.leftAnnihilator_subset`,
   `Ring.IsSDTRep.rightAnnihilator_subset`, `Ring.IsSDTRep.annihilator_subset`.
-* Unlabeled corner-element lemma (`main.tex`, line 578):
-  `IsIdempotentElem.isSDTElem_corner_of_isSDTElem`.
-* `\label{corner ring}` (`main.tex`, line 590): `IsIdempotentElem.isSDTRing_corner`.
+* Lemma 3.6 (`main.tex:578`): `IsIdempotentElem.isSDTElem_corner_of_isSDTElem`.
+* Corollary 3.7 (`main.tex:590`): `IsIdempotentElem.isSDTRing_corner`.
 -/
 
 public section

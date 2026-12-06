@@ -12,7 +12,9 @@ module
    original authors is implied.
 -/
 
-public import Papers.arxiv_2501_07646.Isomorphism
+public import Papers.arxiv_2501_07646.MiddleLink
+
+import Papers.arxiv_2501_07646.Isomorphism
 
 /-!
 # Singleton-Cell Invariance, Decreasing Conditions, and Middle-Link Monotonicity
@@ -52,7 +54,7 @@ groups"*, `arXiv:2501.07646v2` under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.07646v2`):
-  - Section 3.1 (`\label{cor:decreasing_girth}`, lines 753--812): `IsDecreasingCondition`,
+  - Section 3.1 (Corollary 21, Definition 22, Lemma 23, lines 753--812): `IsDecreasingCondition`,
     `ugirth_horizAB_restrict_ge`, `hasNoFold_restrict`, `hasNoPattern_restrict`,
     `halfGirth_middleLink_restrict_ge_of_hasNoFold`, `multiMiddleLinkHalfGirth_restrict_ge`,
     `IsValid.mono`, `isDecreasingCondition_isOrientable`, `isDecreasingCondition_satisfiesT2`,
@@ -60,7 +62,7 @@ groups"*, `arXiv:2501.07646v2` under standard Lean axioms.
 
 ## Source discrepancies
 
-- In Section 3.1 (`\label{cor:decreasing_girth}`, lines 768--773), $\mathsf{L}_1$ for
+- In Section 3.1 (Corollary 21, lines 768--773), $\mathsf{L}_1$ for
   $P \subseteq P'$ is treated as a literal subgraph of $\mathsf{L}_1'$. Adding $2$-cells can merge
   horizontal color classes, collapsing a $4$-cycle in $\mathsf{L}_1$ into an acyclic forest in the
   simple graph $\mathsf{L}_1'$ when a fold occurs (`colorMergeSub ≤ colorMergeSup` on
@@ -169,10 +171,10 @@ lemma cells_twoCellSubstructure_def (P : ProductSubstructure A B) :
   rw [cells_twoCellSubstructure, Finset.mem_filter]
 
 theorem twoCellSubstructure_le (P : ProductSubstructure A B) : P.twoCellSubstructure ≤ P :=
-  Finset.filter_subset _ _
+  Finset.filter_subset _ P.cells
 
 theorem isEven_twoCellSubstructure (P : ProductSubstructure A B) : P.twoCellSubstructure.IsEven :=
-  fun _ hC ↦ (Finset.mem_filter.mp hC).2
+  fun _ hC ↦ (P.mem_cells_twoCellSubstructure_iff.mp hC).2
 
 theorem twoCellSubstructure_eq_self_of_isEven {P : ProductSubstructure A B} (h : P.IsEven) :
     P.twoCellSubstructure = P := by

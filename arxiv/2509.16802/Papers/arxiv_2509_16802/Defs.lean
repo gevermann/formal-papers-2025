@@ -11,14 +11,14 @@ module
 -/
 
 public import CslibFrontier.GameTheory.FairDivision.Indivisible.Basic
-public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Topology.Instances.Real.Lemmas
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Basic.NNReal.Defs
+import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Topology.Algebra.Group.Basic
 import Mathlib.Topology.Algebra.Ring.Basic
@@ -509,8 +509,9 @@ theorem piece_eq_Ico {k : ℕ} (P : IntervalPartition k) (j : Fin (P.numCuts + 1
 
 /-- Membership characterization for `IntervalPartition.piece`. -/
 theorem mem_piece {k : ℕ} (P : IntervalPartition k) {j : Fin (P.numCuts + 1)} {x : ℝ} :
-    x ∈ P.piece j ↔ P.cuts j.castSucc ≤ x ∧ x < P.cuts j.succ :=
-  Iff.rfl
+    x ∈ P.piece j ↔ P.cuts j.castSucc ≤ x ∧ x < P.cuts j.succ := by
+  rw [P.piece_eq_Ico]
+  exact Set.mem_Ico
 
 /-- The bundle assigned to color `ℓ : Fin k`, as a disjoint union of half-open intervals. -/
 @[expose]
@@ -525,7 +526,8 @@ theorem bundle_eq_biUnion {k : ℕ} (P : IntervalPartition k) (ℓ : Fin k) :
 /-- Membership characterization for `IntervalPartition.bundle`. -/
 theorem mem_bundle {k : ℕ} (P : IntervalPartition k) {ℓ : Fin k} {x : ℝ} :
     x ∈ P.bundle ℓ ↔ ∃ j : Fin (P.numCuts + 1), P.assign j = ℓ ∧ x ∈ P.piece j := by
-  simp [bundle]
+  rw [P.bundle_eq_biUnion]
+  simp
 
 /-- The number of intervals (including possibly degenerate ones) assigned to bundle `ℓ`. -/
 @[expose]
@@ -536,13 +538,14 @@ def bundleIntervalCount {k : ℕ} (P : IntervalPartition k) (ℓ : Fin k) : ℕ 
 theorem bundleIntervalCount_le_numCuts_add_one {k : ℕ} (P : IntervalPartition k) (ℓ : Fin k) :
     P.bundleIntervalCount ℓ ≤ P.numCuts + 1 := by
   unfold bundleIntervalCount
-  exact le_trans (Finset.card_filter_le _ _) (by simp)
+  simpa using Finset.card_filter_le (Finset.univ : Finset (Fin (P.numCuts + 1)))
+    (fun j ↦ P.assign j = ℓ)
 
 /-- Rewriting `bundleIntervalCount` via an equivalent predicate on interval indices. -/
 theorem bundleIntervalCount_eq_card_of_iff {k : ℕ} (P : IntervalPartition k) (ℓ : Fin k)
     (q : Fin (P.numCuts + 1) → Prop) [DecidablePred q] (hq : ∀ j, P.assign j = ℓ ↔ q j) :
     P.bundleIntervalCount ℓ = (Finset.univ.filter q).card := by
-  unfold bundleIntervalCount
+  change (Finset.univ.filter fun j ↦ P.assign j = ℓ).card = (Finset.univ.filter q).card
   congr 1
   ext j
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -555,7 +558,8 @@ noncomputable def bundleNonDegenCount {k : ℕ} (P : IntervalPartition k) (ℓ :
 /-- The non-degenerate interval count of a bundle never exceeds its total interval count. -/
 theorem bundleNonDegenCount_le_bundleIntervalCount {k : ℕ} (P : IntervalPartition k) (ℓ : Fin k) :
     P.bundleNonDegenCount ℓ ≤ P.bundleIntervalCount ℓ := by
-  unfold bundleNonDegenCount bundleIntervalCount
+  change (Finset.univ.filter fun j ↦ P.assign j = ℓ ∧ P.cuts j.castSucc < P.cuts j.succ).card ≤
+    (Finset.univ.filter fun j ↦ P.assign j = ℓ).card
   apply Finset.card_le_card
   intro j hj
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢

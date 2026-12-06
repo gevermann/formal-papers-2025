@@ -2,25 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zijie Gu, "A Generalization of Diophantine
-   Tuples", arXiv:2508.18550, https://arxiv.org/abs/2508.18550. Original paper copyright (c)
-   2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-- Source: Zijie Gu, "A Generalisation of Diophantine Tuples", arXiv:2508.18550
-  (https://arxiv.org/abs/2508.18550, staged revision dated 2025-12-02).
-- Copyright: Copyright (c) 2025 Zijie Gu. Retained under CC BY 4.0.
-- License: Creative Commons Attribution 4.0 International (CC BY 4.0),
-  https://creativecommons.org/licenses/by/4.0/
-  (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
-- Disclaimer of warranties: Provided without warranties of any kind per CC BY 4.0 Section 5.
-- Adaptation notice: This Lean 4 module is an AI-generated formalization adapted and modified
-  from the source preprint above.
-- Non-endorsement: Nothing herein constitutes or implies endorsement by the original author.
+   Tuples", arXiv:2508.18550 (v2), https://arxiv.org/abs/2508.18550. Original paper copyright
+   (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import PaperLib.AlgebraicGeometry.Variety.AffineZariski
@@ -38,7 +25,7 @@ import TauCeti.RingTheory.Polynomial.GaussLemma
 
 This module formalizes the affine variety dimension bound over algebraically closed fields and the
 dimension and finite-field point-counting bounds for parametric families of univariate polynomials
-specializing to squares in `Zijie Gu, "A Generalisation of Diophantine Tuples", arXiv:2508.18550`.
+specializing to squares in `Zijie Gu, "A Generalisation of Diophantine Tuples", arXiv:2508.18550v2`.
 
 Given an algebraically closed field `K` and a univariate polynomial
 `g : (MvPolynomial (Fin t) K)[X]` whose coefficients depend polynomially on `t` parameters
@@ -53,7 +40,7 @@ for `F`-rational parameter tuples over any finite subfield `F`.
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
+All declarations reside in `namespace Papers.arxiv_2508_18550`:
 
 * `topologicalKrullDim_affineZariski_subspace_le`,
   `topologicalKrullDim_affineZariski_subspace_lt_of_isClosed_of_ssubset_univ`:
@@ -78,11 +65,11 @@ All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
 ## Source correspondence
 
 Source file: `A_Generalization_of_Diophantine_Tuples.tex`
-(`arXiv:2508.18550`, staged revision dated 2025-12-02):
+(`arXiv:2508.18550v2`, staged revision dated 2025-12-02):
 
-* `\label{theoremld}`: `topologicalKrullDim_affineZariski_subspace_le`,
+* Theorem 4.5 (lines 292–295): `topologicalKrullDim_affineZariski_subspace_le`,
   `topologicalKrullDim_affineZariski_subspace_lt_of_isClosed_of_ssubset_univ`.
-* `\label{corld}`: `squareParamLocus`,
+* Corollary 4.6 (lines 297–327): `squareParamLocus`,
   `exists_mvPolynomial_ne_zero_eval_eq_zero_of_mem_squareParamLocus`,
   `topologicalKrullDim_zariskiClosure_squareParamLocus_lt`,
   `card_filter_squareParamLocus_le`,
@@ -99,7 +86,7 @@ Source file: `A_Generalization_of_Diophantine_Tuples.tex`
   `t = 2`, `K = AlgebraicClosure (ZMod 5)`, and `g(l_0, l_1; X) = (l_0 X + 1)(l_1 X + 1)` by
   `infinite_squareParamLocus_counterexample` (diagonal tuples `(c, c)` lie in `A` for
   every `c ∈ K`). In its downstream application in the source proof of
-  `\label{lemma:epsilon-greater-1}`, the parameters `(a_2, ..., a_m)` range over `\mathbb{F}_q ^ t`
+  Lemma 4.4, the parameters `(a_2, ..., a_m)` range over `\mathbb{F}_q ^ t`
   rather than `K ^ t`. We formalize both the geometric dimension bound `dim(zariskiClosure A) < t`
   on `K ^ t` (`topologicalKrullDim_zariskiClosure_squareParamLocus_lt`) and the
   repaired finite-field cardinality bounds on `A ∩ F ^ t`

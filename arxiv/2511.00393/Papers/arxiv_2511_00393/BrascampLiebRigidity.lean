@@ -52,12 +52,12 @@ inequality on integer lattices"* (`arXiv:2511.00393v1`), proved under standard L
 ## Source correspondence
 
 - `Sharp-Gagliardo-Nirenberg-2025-10-30.tex` (`arXiv:2511.00393v1`), Section 1
-  (`\label{thm-BL}`, lines 180–202) and Section 3 (proof of `\label{thm-BL}`,
+  (Theorem 1.2 and Eq. (1.8), lines 180–202) and Section 3 (proof of Theorem 1.2,
   lines 240–317):
-  - Discrete Brascamp–Lieb rigidity (`\label{thm-BL}`, lines 180–188 and
+  - Discrete Brascamp–Lieb rigidity (Theorem 1.2, lines 180–188 and
     249–266, 304–317): `Papers.arxiv_2511_00393.lpNorm_eq_prod_coordMax_rpow_iff`,
     `Papers.arxiv_2511_00393.lpNorm_one_coordMax_smul_indicator_of_eq_pi`.
-  - Discrete Loomis–Whitney inequality and Cartesian-product rigidity (`\label{eq-LM}`,
+  - Discrete Loomis–Whitney inequality and Cartesian-product rigidity (Eq. (1.8),
     lines 198–202): `Papers.arxiv_2511_00393.ncard_pow_le_prod_ncard_coordDrop`,
     `Papers.arxiv_2511_00393.ncard_pow_eq_prod_ncard_coordDrop_iff`,
     `Papers.arxiv_2511_00393.ncard_le_prod_ncard_proj`,
@@ -67,7 +67,7 @@ inequality on integer lattices"* (`arXiv:2511.00393v1`), proved under standard L
 ## Formalization Notes
 
 - In Section 1 (`Sharp-Gagliardo-Nirenberg-2025-10-30.tex`, `arXiv:2511.00393v1`,
-  lines 198–202), substituting $f = \chi_A$ into `\eqref{eq-BL}` is written as
+  lines 198–202), substituting $f = \chi_A$ into Eq. (1.6) is written in Eq. (1.8) as
   $|A|^{n-1} \le \prod_{i=1}^n \pi_i(A)$, whereas Section 2 (line 212) defines
   $\pi_i : \mathbb{Z}^n \to \mathbb{Z}$ as the one-dimensional coordinate projection
   $(z_1, \dots, z_n) \mapsto z_i$. Beyond the omitted cardinality bars around each factor on the
@@ -76,7 +76,7 @@ inequality on integer lattices"* (`arXiv:2511.00393v1`), proved under standard L
   $Q = \{0, 1\}^3 \subseteq \mathbb{Z}^3$
   (`Papers.arxiv_2511_00393.exists_counterexample_loomis_whitney_proj`), $|Q|^{3-1} = 8^2 = 64$
   whereas $\prod_{i=1}^3 |\pi_i(Q)| = 2^3 = 8$. Evaluating `coordMax i (A.indicator 1)` in
-  `\eqref{eq-BL}` instead yields the indicator of the $(n-1)$-dimensional coordinate-omitting
+  Eq. (1.6) instead yields the indicator of the $(n-1)$-dimensional coordinate-omitting
   projection $\widehat{\pi}_i(A) = \mathrm{coordDrop}\;i\;''\;A \subseteq \mathbb{Z}^{n-1}$, giving
   the sharp discrete Loomis–Whitney inequality $|A|^{n-1} \le \prod_{i=1}^n |\widehat{\pi}_i(A)|$
   with equality if and only if $A = \prod_{i=1}^n \pi_i(A)$

@@ -123,9 +123,8 @@ Four local, repairable formula discrepancies in the source paper are documented 
 
 | Module | Contents |
 |:--- |:--- |
-| [`Papers/arxiv_2510_15984.lean`](Papers/arxiv_2510_15984/) | Top-level umbrella importing all five modules |
 | [`Basic.lean`](Papers/arxiv_2510_15984/Basic.lean) | Swaption payoffs, Bachelier formula, bivariate Gaussian density, swap/annuity identities, `numeraireMeasure`, Bayes rule, Theorem 1 |
-| [`Midcurve.lean`](Papers/arxiv_2510_15984/Midcurve.lean) | Section 1 Jacobian simplification, Modelling Assumption 1 (Eq. (7)) and Theorem 2, Gaussian Esscher shifts, implied variance, zero-residual-vol correlation |
+| [`Midcurve.lean`](Papers/arxiv_2510_15984/Midcurve.lean) | Section 1 Jacobian simplification, Modelling Assumption 1 (Eq. (7)) and Theorem 2 (with joint non-vacuity witness), Gaussian Esscher shifts, implied variance, zero-residual-vol correlation |
 | [`RelativeStrike.lean`](Papers/arxiv_2510_15984/RelativeStrike.lean) | Section 2 ATM-at-expiry payoff & sign counterexample, Theorem 3, univariate Bachelier expectation & `σ → 0⁺` limit, Theorem 4 |
 | [`Canary.lean`](Papers/arxiv_2510_15984/Canary.lean) | Section 3 Canary payoff (Eq. (22)), conditional Bachelier reduction (Eq. (23)), Theorem 5, Theorem 6, Corollary 1 (Eqs. (30)–(31)) with `σ_{2e}` repair & counterexample, 3D Gaussian non-vacuity |
 | [`Bermudan.lean`](Papers/arxiv_2510_15984/Bermudan.lean) | Sections 4–5 Bermudan recursion (Eq. (32)), multi-exercise correlation (Eq. (37)), Theorem 7 (Eqs. (38)–(40)) with repaired denominator & counterexample, Theorem 8 (Eqs. (42)–(45)) with Bayes rollback & counterexample, linearisation step, non-vacuity |
@@ -136,7 +135,7 @@ Four local, repairable formula discrepancies in the source paper are documented 
   - Forward-starting swap & payoff decompositions (Eqs. (1), (6)): `annuity_ratio_sub_eq_one`, `forwardSwapRate_eq`, `forwardSwapRate_sub_strike_eq`, `midcurvePayoff_eq`.
   - Numeraire measure and Theorem 1 (Eqs. (2)–(3), Theorem 1, Eq. (9)): `numeraireMeasure`, `isProbabilityMeasure_numeraireMeasure`, `rnDeriv_numeraireMeasure`, `rnDeriv_eq_one_of_deterministic_ratio`, `condExp_numeraireMeasure`.
   - Copula change of variables and Jacobian simplification (Eqs. (4)–(6)): `midcurveCoordMap`, `annuityJacobianMatrix`, `linearisationWeight`, `det_annuityJacobianMatrix_of_annuityRatio`, `hasFDerivAt_midcurveCoordMap`, `det_midcurveCoordFDeriv_of_annuityRatio`.
-  - Modelling Assumption 1 (Eq. (7)) & Theorem 2 (Eq. (10)): `IsLinearisationDeformation`, `midcurve_linearisation_measure_map`, `midcurve_linearisation_valuation`, `midcurve_linearisation_integral_numeraireMeasure`, `midcurve_linearisation_valuation_approx`.
+  - Modelling Assumption 1 (Eq. (7)) & Theorem 2 (Eq. (10)): `IsLinearisationDeformation`, `midcurve_linearisation_measure_map`, `midcurve_linearisation_valuation`, `midcurve_linearisation_integral_numeraireMeasure`, `midcurve_linearisation_valuation_approx`, `midcurve_linearisation_nonvacuity`.
   - Gaussian Esscher Example (Eq. (8)): `exp_mul_gaussianPDFReal_eq`, `gaussianEsscherTilt_eq_gaussianPDFReal`, `integral_gaussianEsscherTilt_eq_one_iff`, `numeraireMeasure_gaussianReal_esscher`.
   - Midcurve implied variance (Eq. (11)): `variance_forwardSwapRate_eq`, `midcurve_implied_variance_clear_denom`.
 - **Section 2 — Swaptions with Relative Strikes**

@@ -763,16 +763,32 @@ theorem range_kSignHom_eq_bot_or_top {n : ℕ} (hn : 3 ≤ n) (k : ℕ) :
     · exact False.elim (hneg hx)
 
 /-- `unitExpCongSym` is multiplicative on `kSignSubgroup n k`. -/
-theorem unitExpCongSym_mul_of_mem_kSignSubgroup {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
+theorem unitExpCongSym_mul_of_mem_kSignSubgroup {n : ℕ} (k : ℕ)
     {u v : (ZMod n)ˣ} (hu : u ∈ kSignSubgroup n k) (hv : v ∈ kSignSubgroup n k) :
     unitExpCongSym (u * v) k = unitExpCongSym u k * unitExpCongSym v k := by
-  have hmul : (((kSignHom hn k ⟨u * v, (kSignSubgroup n k).mul_mem hu hv⟩ : ℤˣ) : ℤ)) =
-      ((kSignHom hn k ⟨u, hu⟩ : ℤˣ) : ℤ) * ((kSignHom hn k ⟨v, hv⟩ : ℤˣ) : ℤ) := by
-    have hmap : kSignHom hn k (⟨u, hu⟩ * ⟨v, hv⟩) =
-        kSignHom hn k ⟨u, hu⟩ * kSignHom hn k ⟨v, hv⟩ :=
-      map_mul (kSignHom hn k) ⟨u, hu⟩ ⟨v, hv⟩
-    exact_mod_cast congr_arg Units.val hmap
-  simpa only [kSignHom_apply_val] using hmul
+  rcases hu with hu1 | huneg
+  · simp [unitExpCongSym_def, mul_pow, hu1]
+  · by_cases h1 : (1 : (ZMod n)ˣ) = -1
+    · have hu1 : u ^ k = 1 := huneg.trans h1.symm
+      have hv1 : v ^ k = 1 := by
+        rcases hv with hv1 | hvneg
+        · exact hv1
+        · exact hvneg.trans h1.symm
+      simp [unitExpCongSym_def, mul_pow, hu1, hv1]
+    · have hu_sym : unitExpCongSym u k = -1 := by
+        simp [unitExpCongSym_def, huneg, Ne.symm h1]
+      rw [hu_sym, neg_one_mul]
+      rcases hv with hv1 | hvneg
+      · have hv_sym : unitExpCongSym v k = 1 := (unitExpCongSym_eq_one_iff v k).mpr hv1
+        have hpow : (u * v) ^ k = -1 := by rw [mul_pow, huneg, hv1, mul_one]
+        have huv_sym : unitExpCongSym (u * v) k = -1 := by
+          simp [unitExpCongSym_def, hpow, Ne.symm h1]
+        rw [hv_sym, huv_sym]
+      · have hv_sym : unitExpCongSym v k = -1 := by
+          simp [unitExpCongSym_def, hvneg, Ne.symm h1]
+        have huv_sym : unitExpCongSym (u * v) k = 1 := by
+          rw [unitExpCongSym_eq_one_iff, mul_pow, huneg, hvneg, neg_mul_neg, one_mul]
+        rw [hv_sym, neg_neg, huv_sym]
 
 /-- For pairwise coprime moduli `m i` (`i ∈ s`), `a ^ k ≡ 1 (mod ∏ i ∈ s, m i)` iff
 `a ^ k ≡ 1 (mod m i)` for all `i ∈ s`. -/

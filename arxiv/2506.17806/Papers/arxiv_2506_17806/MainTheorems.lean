@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arsalan Hojjat Ansari, Olaoluwa Jeremiah
    Omidire, "Convergence of C-Class Enriched Hardy-Rogers Contractions in some Banach Spaces",
-   arXiv:2506.17806, https://arxiv.org/abs/2506.17806. Original paper copyright (c) 2025 the
+   arXiv:2506.17806v1, https://arxiv.org/abs/2506.17806v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -75,7 +75,7 @@ in Some Banach Spaces* (`arXiv:2506.17806`).
     and its specializations.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_17806
 
@@ -567,6 +567,7 @@ section Theorem41
 
 /-- The Schaefer (Krasnoselskii) iteration of parameter $\delta \ge 0$ starting at $u_0$, defined
 recursively by $y_{n+1} = (1 - c) y_n + c f(y_n)$ with $c = \frac{1}{1 + \delta}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def schaeferIterate {B : Type*} [AddCommGroup B] [Module ℝ B] (δ : ℝ) (f : B → B)
     (u₀ : B) (n : ℕ) : B :=
   (averagedMap (1 / (1 + δ)) f)^[n] u₀
@@ -574,20 +575,20 @@ noncomputable def schaeferIterate {B : Type*} [AddCommGroup B] [Module ℝ B] (�
 /-- Unfolding identity for `schaeferIterate`. -/
 lemma schaeferIterate_def {B : Type*} [AddCommGroup B] [Module ℝ B] (δ : ℝ) (f : B → B)
     (u₀ : B) :
-    schaeferIterate δ f u₀ = fun n ↦ (averagedMap (1 / (1 + δ)) f)^[n] u₀ :=
+    schaeferIterate δ f u₀ = fun n ↦ (averagedMap (1 / (1 + δ)) f)^[n] u₀ := by
   rfl
 
 /-- Evaluation formula for `schaeferIterate δ f u₀ n`. -/
 @[simp, grind =]
 lemma schaeferIterate_apply {B : Type*} [AddCommGroup B] [Module ℝ B] (δ : ℝ) (f : B → B)
     (u₀ : B) (n : ℕ) :
-    schaeferIterate δ f u₀ n = (averagedMap (1 / (1 + δ)) f)^[n] u₀ :=
+    schaeferIterate δ f u₀ n = (averagedMap (1 / (1 + δ)) f)^[n] u₀ := by
   rfl
 
 /-- Base step of `schaeferIterate` at $n = 0$. -/
 lemma schaeferIterate_zero {B : Type*} [AddCommGroup B] [Module ℝ B] (δ : ℝ) (f : B → B)
     (u₀ : B) :
-    schaeferIterate δ f u₀ 0 = u₀ :=
+    schaeferIterate δ f u₀ 0 = u₀ := by
   rfl
 
 /-- Inductive step of `schaeferIterate` at $n + 1$. -/
@@ -849,6 +850,7 @@ private lemma isAnsariControlPhi_half : IsAnsariControlPhi (fun t : ℝ ↦ t / 
   (isAnsariControlPhi_const_mul (by norm_num : (0 : ℝ) < 1 / 2)).congr fun t _ ↦ by ring
 
 /-- The first standard basis unit vector $e_0 = (1, 0)$ in $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def e₀ : EuclideanSpace ℝ (Fin 2) :=
   EuclideanSpace.single 0 1
 
@@ -863,6 +865,7 @@ theorem e₀_ne_zero : e₀ ≠ 0 := by
   norm_num at h1
 
 /-- The affine reflection $x \mapsto -x + 2 e_0$ on `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reflectAffine2D : EuclideanSpace ℝ (Fin 2) →ᴬ[ℝ] EuclideanSpace ℝ (Fin 2) :=
   -(ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2))).toContinuousAffineMap +
     ContinuousAffineMap.const ℝ (EuclideanSpace ℝ (Fin 2)) ((2 : ℝ) • e₀)
@@ -871,13 +874,13 @@ noncomputable def reflectAffine2D : EuclideanSpace ℝ (Fin 2) →ᴬ[ℝ] Eucli
 lemma reflectAffine2D_def :
     reflectAffine2D =
       -(ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2))).toContinuousAffineMap +
-        ContinuousAffineMap.const ℝ (EuclideanSpace ℝ (Fin 2)) ((2 : ℝ) • e₀) :=
+        ContinuousAffineMap.const ℝ (EuclideanSpace ℝ (Fin 2)) ((2 : ℝ) • e₀) := by
   rfl
 
 /-- Evaluation formula for `reflectAffine2D x`. -/
 @[simp, grind =]
 lemma reflectAffine2D_apply (x : EuclideanSpace ℝ (Fin 2)) :
-    reflectAffine2D x = -x + (2 : ℝ) • e₀ :=
+    reflectAffine2D x = -x + (2 : ℝ) • e₀ := by
   rfl
 
 /-- The vector $e_0$ is a fixed point of `reflectAffine2D`. -/
@@ -892,8 +895,9 @@ $\varphi(t) = t/2$, and $G(s, t) = s - t$. -/
 theorem isEnrichedHardyRogersCClassContraction_reflectAffine2D :
     IsEnrichedHardyRogersCClassContraction 1 ![1, 0, 0, 0, 0] id (fun t ↦ t / 2)
       (fun s t ↦ s - t) reflectAffine2D := by
-  refine ⟨zero_le_one, unitWeights_nonneg, unitWeights_sum, isAlteringDistance_id,
-    isAnsariControlPhi_half, isCClassFunction_sub, fun u v ↦ ?_⟩
+  refine isEnrichedHardyRogersCClassContraction_iff.mpr
+    ⟨zero_le_one, unitWeights_nonneg, unitWeights_sum, isAlteringDistance_id,
+      isAnsariControlPhi_half, isCClassFunction_sub, fun u v ↦ ?_⟩
   dsimp only [id_eq]
   have hlhs : ‖(1 : ℝ) • (u - v) + (reflectAffine2D u - reflectAffine2D v)‖ = 0 := by
     rw [one_smul, reflectAffine2D_apply, reflectAffine2D_apply]
@@ -952,6 +956,7 @@ theorem fixedPt_reflectAffine2D_eq {u : EuclideanSpace ℝ (Fin 2)}
   existsUnique_fixedPt_reflectAffine2D.unique hu isFixedPt_reflectAffine2D_e₀
 
 /-- The affine dilation $x \mapsto 3x - 2 e_0$ on `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dilateAffine2D : EuclideanSpace ℝ (Fin 2) →ᴬ[ℝ] EuclideanSpace ℝ (Fin 2) :=
   (3 : ℝ) • (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2))).toContinuousAffineMap -
     ContinuousAffineMap.const ℝ (EuclideanSpace ℝ (Fin 2)) ((2 : ℝ) • e₀)
@@ -960,13 +965,13 @@ noncomputable def dilateAffine2D : EuclideanSpace ℝ (Fin 2) →ᴬ[ℝ] Euclid
 lemma dilateAffine2D_def :
     dilateAffine2D =
       (3 : ℝ) • (ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2))).toContinuousAffineMap -
-        ContinuousAffineMap.const ℝ (EuclideanSpace ℝ (Fin 2)) ((2 : ℝ) • e₀) :=
+        ContinuousAffineMap.const ℝ (EuclideanSpace ℝ (Fin 2)) ((2 : ℝ) • e₀) := by
   rfl
 
 /-- Evaluation formula for `dilateAffine2D x`. -/
 @[simp, grind =]
 lemma dilateAffine2D_apply (x : EuclideanSpace ℝ (Fin 2)) :
-    dilateAffine2D x = (3 : ℝ) • x - (2 : ℝ) • e₀ :=
+    dilateAffine2D x = (3 : ℝ) • x - (2 : ℝ) • e₀ := by
   rfl
 
 /-- The vector $e_0$ is a fixed point of `dilateAffine2D`. -/
@@ -998,9 +1003,10 @@ $\psi(t) = t$, $\varphi(t) = t/2$, and $G(s, t) = s - t$. -/
 theorem isEnrichedJungckHardyRogersCClassContraction_dilate_reflect :
     IsEnrichedJungckHardyRogersCClassContraction (1 / 3) ![1, 0, 0, 0, 0] id (fun t ↦ t / 2)
       (fun s t ↦ s - t) dilateAffine2D reflectAffine2D := by
-  refine ⟨by norm_num, unitWeights_nonneg, unitWeights_sum, isAlteringDistance_id,
-    isAnsariControlPhi_half, isCClassFunction_sub, commute_dilateAffine2D_reflectAffine2D,
-    fun u v ↦ ?_⟩
+  refine isEnrichedJungckHardyRogersCClassContraction_iff.mpr
+    ⟨by norm_num, unitWeights_nonneg, unitWeights_sum, isAlteringDistance_id,
+      isAnsariControlPhi_half, isCClassFunction_sub, commute_dilateAffine2D_reflectAffine2D,
+      fun u v ↦ ?_⟩
   dsimp only [id_eq]
   have hlhs : ‖(1 / 3 : ℝ) • (dilateAffine2D u - dilateAffine2D v) +
       (reflectAffine2D u - reflectAffine2D v)‖ = 0 := by
@@ -1040,8 +1046,9 @@ theorem commonFixedPt_dilate_reflect_eq {u : EuclideanSpace ℝ (Fin 2)}
 `EuclideanSpace ℝ (Fin 2)` with $\delta = 1$ and $c = (1/2, 0, 0, 0, 0)$. -/
 theorem isEnrichedHardyRogersContraction_reflectAffine2D :
     IsEnrichedHardyRogersContraction 1 ![1 / 2, 0, 0, 0, 0] reflectAffine2D := by
-  refine ⟨zero_le_one, fun i ↦ by fin_cases i <;> norm_num,
-    by rw [Fin.sum_univ_five]; norm_num, fun u v ↦ ?_⟩
+  refine isEnrichedHardyRogersContraction_iff.mpr
+    ⟨zero_le_one, fun i ↦ by fin_cases i <;> norm_num,
+      by rw [Fin.sum_univ_five]; norm_num, fun u v ↦ ?_⟩
   have hlhs : ‖(1 : ℝ) • (u - v) + (reflectAffine2D u - reflectAffine2D v)‖ = 0 := by
     rw [one_smul, reflectAffine2D_apply, reflectAffine2D_apply]
     have hzero : u - v + (-u + (2 : ℝ) • e₀ - (-v + (2 : ℝ) • e₀)) = 0 := by abel
@@ -1069,8 +1076,9 @@ $c = (1/2, 0, 0, 0, 0)$. -/
 theorem isEnrichedJungckHardyRogersContraction_dilate_reflect :
     IsEnrichedJungckHardyRogersContraction (1 / 3) ![1 / 2, 0, 0, 0, 0]
       dilateAffine2D reflectAffine2D := by
-  refine ⟨by norm_num, fun i ↦ by fin_cases i <;> norm_num,
-    by rw [Fin.sum_univ_five]; norm_num, commute_dilateAffine2D_reflectAffine2D, fun u v ↦ ?_⟩
+  refine isEnrichedJungckHardyRogersContraction_iff.mpr
+    ⟨by norm_num, fun i ↦ by fin_cases i <;> norm_num,
+      by rw [Fin.sum_univ_five]; norm_num, commute_dilateAffine2D_reflectAffine2D, fun u v ↦ ?_⟩
   have hlhs : ‖(1 / 3 : ℝ) • (dilateAffine2D u - dilateAffine2D v) +
       (reflectAffine2D u - reflectAffine2D v)‖ = 0 := by
     rw [dilateAffine2D_apply, dilateAffine2D_apply, reflectAffine2D_apply, reflectAffine2D_apply]
@@ -1094,8 +1102,10 @@ theorem isEnrichedJungckHardyRogersContraction_dilate_reflect :
 theorem existsUnique_commonFixedPt_dilate_reflect_enriched :
     ∃! u : EuclideanSpace ℝ (Fin 2),
       Function.IsFixedPt dilateAffine2D u ∧ Function.IsFixedPt reflectAffine2D u := by
-  have hconv : Convex ℝ (Set.range dilateAffine2D) := by
-    simpa [Set.image_univ] using convex_univ.affine_image dilateAffine2D.toAffineMap
+  have huniv : Set.range dilateAffine2D = Set.univ :=
+    Set.eq_univ_iff_forall.mpr fun y ↦
+      ⟨(1 / 3 : ℝ) • (y + (2 : ℝ) • e₀), by rw [dilateAffine2D_apply, smul_smul]; norm_num⟩
+  have hconv : Convex ℝ (Set.range dilateAffine2D) := huniv ▸ convex_univ
   exact existsUnique_commonFixedPt_of_isEnrichedJungckHardyRogersContraction
     isEnrichedJungckHardyRogersContraction_dilate_reflect
     range_reflectAffine2D_subset_range_dilateAffine2D

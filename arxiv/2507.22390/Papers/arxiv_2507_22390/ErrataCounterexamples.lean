@@ -50,22 +50,22 @@ under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `MOGDM.tex` (`arXiv:2507.22390v1`):
-- Second claim of `\label{theorem_c1}` (line 382):
+- Second claim of Theorem 3.2 (line 382):
   `counterexample_theorem_c1_second_claim_at_anchor`.
-- Non-critical directional descent `\label{Lemma3.4}` (lines 701–740):
+- Non-critical directional descent Theorem 3.4 (lines 701–740):
   `counterexample_theorem_3_4_missing_P2_bound`.
-- Norm gap Eq. (9) (`\label{eq2.2}`, lines 331–335, 980–983):
+- Norm gap Eq. (9) (lines 331–335, 980–983):
   `counterexample_eq2_2_norm_gap_standing`.
-- Superior-basin escape `\label{theorem_3.6}` (lines 967–1050) and Definition 1 `(C3)`
-  (`\label{def_mogdf}`, line 311): `counterexample_theorem_3_6_nonstrict_plateau`,
+- Superior-basin escape Theorem 3.6 (lines 967–1050) and Definition 1 `(C3)`
+  (line 311): `counterexample_theorem_3_6_nonstrict_plateau`,
   `counterexample_theorem_3_6_not_global_weaklyEfficient`.
 
 ## Formalization Notes
 
 All counterexamples satisfy `IsStandingMOGDMSetup θ z0 ℓ` on `EuclideanSpace ℝ (Fin 2)` (`m = 2`):
 1. `counterexample_theorem_c1_second_claim_at_anchor` refutes `mogdf ... zDag < 0` at `z = zDag`
-   in `\label{theorem_c1}` (repaired by `exists_mogdf_lt_zero_of_isWeaklyEfficient`).
-2. `counterexample_theorem_3_4_missing_P2_bound` refutes `\label{Lemma3.4}` for both `c' = 0` and
+   in Theorem 3.2 (repaired by `exists_mogdf_lt_zero_of_isWeaklyEfficient`).
+2. `counterexample_theorem_3_4_missing_P2_bound` refutes Theorem 3.4 for both `c' = 0` and
    `c' > 0` without the `dirPos (idxEq ...)` bound (repaired by
    `isDescentDirection_mogdf_on_basinHat_of_dirPos`).
 3. `counterexample_eq2_2_norm_gap_standing` refutes sufficiency of Eq. (9) for
@@ -73,10 +73,10 @@ All counterexamples satisfy `IsStandingMOGDMSetup θ z0 ℓ` on `EuclideanSpace 
 4. `counterexample_theorem_3_6_nonstrict_plateau` and
    `counterexample_theorem_3_6_not_global_weaklyEfficient` refute arbitrary-radius superior-basin
    escape (and `IsMOGDF`) without strictness of `zDag2` and refute global weak efficiency of `z'`
-   in `\label{theorem_3.6}` (repaired by `exists_localWeaklyEfficient_mogdf_near_better`).
+   in Theorem 3.6 (repaired by `exists_localWeaklyEfficient_mogdf_near_better`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22390
 

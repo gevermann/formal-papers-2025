@@ -60,7 +60,7 @@ open scoped Matrix.Norms.Frobenius
 
 section Discretization
 
-/-- Uniform time partition `t_n = n h` with step size `h = T / N` from `\eqref{eq_timepart}`. -/
+/-- Uniform time partition `t_n = n h` with step size `h = T / N` from Eq. (30). -/
 noncomputable def timeGrid (T : ℝ) (N n : ℕ) : ℝ :=
   (n : ℝ) * (T / (N : ℝ))
 
@@ -82,7 +82,7 @@ theorem timeGrid_succ (T : ℝ) (N n : ℕ) :
     timeGrid T N (n + 1) = timeGrid T N n + T / (N : ℝ) := by
   simp [timeGrid, add_mul]
 
-/-- Single step of the pilot-driven Euler-Maruyama spatial sampling recursion `\eqref{eq_pathX}`. -/
+/-- Single step of the pilot-driven Euler-Maruyama spatial sampling recursion Eq. (31). -/
 noncomputable def emStep {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -106,7 +106,7 @@ theorem emStep_apply {d q : ℕ}
     emStep μ σ vHat h t x z = x + rdmShift μ σ vHat h t x z := by rfl
 
 /-- Discrete-time Euler-Maruyama sample path `X_n` generated from initial state `X₀` and noise
-sequence `ξSeq` according to `\eqref{eq_pathX}`. -/
+sequence `ξSeq` according to Eq. (31). -/
 noncomputable def emPath {Ω : Type*} {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -139,7 +139,7 @@ theorem emPath_succ {Ω : Type*} {d q : ℕ}
         (emPath μ σ vHat T N X₀ ξSeq n ω) (ξSeq (n + 1) ω) := by rfl
 
 /-- Discrete `p`-th moment functional `\mathbb{M}_n^p[\phi]` weighted by the spatial density
-`x ↦ P_{X_n}(x)` of `X_n` on the time partition `t_n = n (T / N)` from `\eqref{eq_defMtp}`. -/
+`x ↦ P_{X_n}(x)` of `X_n` on the time partition `t_n = n (T / N)` from Eq. (84). -/
 noncomputable def momentFunctional {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (ℙ : Measure Ω) (X : ℕ → Ω → EuclideanSpace ℝ (Fin d))
     (T : ℝ) (N n : ℕ) (p : ℝ) (φ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
@@ -154,7 +154,7 @@ theorem momentFunctional_def {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
         |φ (timeGrid T N n) x| ^ p * (MeasureTheory.pdf (X n) ℙ volume x).toReal := by rfl
 
 /-- Time-discretized RDM loss `L_{\mathrm{rdm}, \pi}(\hat{v})` on the uniform partition `t_n` from
-`\eqref{eq_defL2v}`. -/
+Eq. (152). -/
 noncomputable def discreteRdmLoss {Ω Ωξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ωξ]
     {d q : ℕ} (ℙ : Measure Ω) (ℙξ : Measure Ωξ)
     (X : ℕ → Ω → EuclideanSpace ℝ (Fin d)) (ξ : Ωξ → EuclideanSpace ℝ (Fin q))
@@ -187,7 +187,7 @@ end Discretization
 
 section AssumptionsAndConstants
 
-/-- Moment conditions `\eqref{eq_condi_xi}` on a `q`-dimensional random vector `ξ`:
+/-- Moment conditions Eq. (7) on a `q`-dimensional random vector `ξ`:
 zero first and third moments, identity covariance `𝔼[ξ_i ξ_j] = δ_{ij}`, and finite fourth
 mixed absolute moments `𝔼[|ξ_i ξ_j ξ_k ξ_l|] < ∞`. -/
 structure IsRdmNoise {Ω : Type*} [MeasurableSpace Ω] {q : ℕ}
@@ -213,7 +213,7 @@ structure IsRdmNoise {Ω : Type*} [MeasurableSpace Ω] {q : ℕ}
     Integrable (fun ω ↦ |ξ ω i * ξ ω j * ξ ω k * ξ ω l|) ℙ
 
 /-- Polynomial growth exponent `\bar{p} = p_v + 3 p_μ \max(1, p_v) + 3 p_σ \max(2, p_v)` from
-`\eqref{eq_defbarp}`. -/
+Eq. (92). -/
 noncomputable def growthExponentBarP (pv pμ pσ : ℝ) : ℝ :=
   pv + 3 * pμ * max 1 pv + 3 * pσ * max 2 pv
 
@@ -221,7 +221,7 @@ noncomputable def growthExponentBarP (pv pμ pσ : ℝ) : ℝ :=
 theorem growthExponentBarP_apply (pv pμ pσ : ℝ) :
     growthExponentBarP pv pμ pσ = pv + 3 * pμ * max 1 pv + 3 * pσ * max 2 pv := by rfl
 
-/-- Moment order `\bar{m} = \max(2 p_v, 8)` from `\eqref{eq_finite_moment}`. -/
+/-- Moment order `\bar{m} = \max(2 p_v, 8)` from Eq. (88). -/
 noncomputable def momentOrderBarM (pv : ℝ) : ℝ :=
   max (2 * pv) 8
 
@@ -229,7 +229,7 @@ noncomputable def momentOrderBarM (pv : ℝ) : ℝ :=
 theorem momentOrderBarM_apply (pv : ℝ) :
     momentOrderBarM pv = max (2 * pv) 8 := by rfl
 
-/-- Convexity constant `M_{p_v} = \max(1, 3^{p_v - 1})` from `\eqref{eq_defSmu}`. -/
+/-- Convexity constant `M_{p_v} = \max(1, 3^{p_v - 1})` from Eq. (99). -/
 noncomputable def mpvConst (pv : ℝ) : ℝ :=
   max 1 ((3 : ℝ) ^ (pv - 1))
 
@@ -237,7 +237,7 @@ noncomputable def mpvConst (pv : ℝ) : ℝ :=
 theorem mpvConst_apply (pv : ℝ) :
     mpvConst pv = max 1 ((3 : ℝ) ^ (pv - 1)) := by rfl
 
-/-- Noise moment constant `C_ξ` from `\eqref{eq_defCxi}`. -/
+/-- Noise moment constant `C_ξ` from Eq. (101). -/
 noncomputable def noiseConstCxi {Ω : Type*} [MeasurableSpace Ω] {q : ℕ}
     (ℙ : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin q)) (pv : ℝ) : ℝ :=
   (1 + Real.sqrt (∫ ω, ‖ξ ω‖ ^ (2 * pv) ∂ℙ)) *
@@ -251,7 +251,7 @@ theorem noiseConstCxi_def {Ω : Type*} [MeasurableSpace Ω] {q : ℕ}
         (1 + Real.sqrt (∑ i : Fin q, ∑ j : Fin q, ∑ k : Fin q, ∑ l : Fin q,
           ∫ ω, |ξ ω i * ξ ω j * ξ ω k * ξ ω l| ^ 2 ∂ℙ)) := by rfl
 
-/-- Explicit local truncation constant `C_{\mathrm{loc}}` from `\eqref{eq_defCD}`. -/
+/-- Explicit local truncation constant `C_{\mathrm{loc}}` from Eq. (114). -/
 noncomputable def localTruncConst {Ω : Type*} [MeasurableSpace Ω] (d q : ℕ)
     (ℙ : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin q)) (Cg pv : ℝ) : ℝ :=
   6 * (2 : ℝ) ^ 7 * Real.sqrt (d : ℝ) * Cg * (noiseConstCxi ℙ ξ pv) ^ 2 *
@@ -264,7 +264,7 @@ theorem localTruncConst_def {Ω : Type*} [MeasurableSpace Ω] (d q : ℕ)
         (mpvConst pv) ^ 7 * (1 + ((q : ℝ) + (d : ℝ)) * Cg ^ max 2 pv) ^ 6 := by rfl
 
 /-- Stability exponent constant `C_{\mathrm{st2}} = 2 + 24 C_{\mathrm{nl}}^2 + 12 C_f^2` from
-`\eqref{eq_estCh}`. -/
+Eq. (139). -/
 noncomputable def stabilityConst2 (Cnl Cf : ℝ) : ℝ :=
   2 + 24 * Cnl ^ 2 + 12 * Cf ^ 2
 
@@ -272,7 +272,7 @@ noncomputable def stabilityConst2 (Cnl Cf : ℝ) : ℝ :=
 theorem stabilityConst2_apply (Cnl Cf : ℝ) :
     stabilityConst2 Cnl Cf = 2 + 24 * Cnl ^ 2 + 12 * Cf ^ 2 := by rfl
 
-/-- Stability prefactor constant `C_{\mathrm{st1}}` from `\eqref{eq_Cst1}`. -/
+/-- Stability prefactor constant `C_{\mathrm{st1}}` from Eq. (150). -/
 noncomputable def stabilityConst1 (Cloc CEM Cnl Cf : ℝ) : ℝ :=
   let Cst2 := stabilityConst2 Cnl Cf
   max (max (1 + Cst2) (3 * (1 + Cst2))) (96 * Cloc ^ 2 * (1 + CEM) * (1 + Cst2))
@@ -282,7 +282,7 @@ theorem stabilityConst1_def (Cloc CEM Cnl Cf : ℝ) :
       max (max (1 + stabilityConst2 Cnl Cf) (3 * (1 + stabilityConst2 Cnl Cf)))
         (96 * Cloc ^ 2 * (1 + CEM) * (1 + stabilityConst2 Cnl Cf)) := by rfl
 
-/-- Global convergence constant `C_1` from `\eqref{eq_C1C2}`. -/
+/-- Global convergence constant `C_1` from Eq. (157). -/
 noncomputable def convergenceConst1 (Cloc CEM Cnl Cf : ℝ) : ℝ :=
   stabilityConst1 Cloc CEM Cnl Cf * max 1 (2 + 4 * Cloc ^ 2 * (1 + CEM))
 
@@ -290,7 +290,7 @@ theorem convergenceConst1_def (Cloc CEM Cnl Cf : ℝ) :
     convergenceConst1 Cloc CEM Cnl Cf =
       stabilityConst1 Cloc CEM Cnl Cf * max 1 (2 + 4 * Cloc ^ 2 * (1 + CEM)) := by rfl
 
-/-- Global convergence exponent constant `C_2 = C_{\mathrm{st2}}` from `\eqref{eq_C1C2}`. -/
+/-- Global convergence exponent constant `C_2 = C_{\mathrm{st2}}` from Eq. (157). -/
 noncomputable def convergenceConst2 (Cnl Cf : ℝ) : ℝ :=
   stabilityConst2 Cnl Cf
 
@@ -298,7 +298,7 @@ noncomputable def convergenceConst2 (Cnl Cf : ℝ) : ℝ :=
 theorem convergenceConst2_apply (Cnl Cf : ℝ) :
     convergenceConst2 Cnl Cf = stabilityConst2 Cnl Cf := by rfl
 
-/-- Standing regularity, polynomial-growth, and moment conditions (`\label{assum_polygrow}`,
+/-- Standing regularity, polynomial-growth, and moment conditions (Assumption 1,
 repaired on `multiIndexSet24`). -/
 structure PolyGrowthAssumptions {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     (ℙ : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin q))
@@ -318,20 +318,20 @@ structure PolyGrowthAssumptions {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
   pσ_nonneg : 0 ≤ pσ
   /-- Nonnegativity of `p_v`. -/
   pv_nonneg : 0 ≤ pv
-  /-- Polynomial growth of `μ` along `v` and `\hat{v}` (`\eqref{eq_lgrow_mu}`). -/
+  /-- Polynomial growth of `μ` along `v` and `\hat{v}` (Eq. (85)). -/
   growth_μ : ∀ t ∈ Set.Icc 0 T, ∀ x : EuclideanSpace ℝ (Fin d),
     ‖μ t x (v t x)‖ + ‖μ t x (vHat t x)‖ ≤ Cg * (1 + ‖x‖ ^ pμ)
-  /-- Polynomial growth of `σ` along `v` and `\hat{v}` (`\eqref{eq_lgrow_sgm}`). -/
+  /-- Polynomial growth of `σ` along `v` and `\hat{v}` (Eq. (86)). -/
   growth_σ : ∀ t ∈ Set.Icc 0 T, ∀ x : EuclideanSpace ℝ (Fin d),
     ‖σ t x (v t x)‖ + ‖σ t x (vHat t x)‖ ≤ Cg * (1 + ‖x‖ ^ pσ)
   /-- Polynomial growth of mixed derivatives `D^α v` for `α ∈ \mathcal{M}_{2,4}`
-  (`\eqref{eq_polygrow}`). -/
+  (Eq. (87)). -/
   growth_deriv_v : ∀ t ∈ Set.Icc 0 T, ∀ x : EuclideanSpace ℝ (Fin d),
     ∑ α ∈ multiIndexSet24 d, |multiDeriv α v t x| ≤ Cg * (1 + ‖x‖ ^ pv)
-  /-- Basic RDM moment conditions `\eqref{eq_condi_xi}` on `ξ`. -/
+  /-- Basic RDM moment conditions Eq. (7) on `ξ`. -/
   rdm_noise : IsRdmNoise ℙ ξ
   /-- Finite componentwise moments of order `\bar{m} = \max(2 p_v, 8)`
-  (`\eqref{eq_finite_moment}`). -/
+  (Eq. (88)). -/
   integrable_barM : ∀ i : Fin q,
     Integrable (fun ω ↦ |ξ ω i| ^ momentOrderBarM pv) ℙ
 
@@ -350,17 +350,17 @@ structure LipschitzNonlinearAssumptions {d q : ℕ}
   Cf_nonneg : 0 ≤ Cf
   /-- Nonnegativity of `C_{\mathrm{nl}}`. -/
   Cnl_nonneg : 0 ≤ Cnl
-  /-- Lipschitz bound on `μ(t, x, ·)` (`\eqref{eq_lipmu}`). -/
+  /-- Lipschitz bound on `μ(t, x, ·)` (Eq. (116)). -/
   lip_μ : ∀ t ∈ Set.Icc 0 T, ∀ (x : EuclideanSpace ℝ (Fin d)) (y₁ y₂ : ℝ),
     ‖μ t x y₁ - μ t x y₂‖ ≤ Cμ * |y₁ - y₂|
-  /-- Lipschitz bound on `σ(t, x, ·)` in Frobenius norm (`\eqref{eq_lipsgm}`). -/
+  /-- Lipschitz bound on `σ(t, x, ·)` in Frobenius norm (Eq. (117)). -/
   lip_σ : ∀ t ∈ Set.Icc 0 T, ∀ (x : EuclideanSpace ℝ (Fin d)) (y₁ y₂ : ℝ),
     ‖σ t x y₁ - σ t x y₂‖ ≤ Cσ * |y₁ - y₂|
-  /-- Lipschitz bound on `f(t, x, ·)` (`\eqref{eq_lipf}`). -/
+  /-- Lipschitz bound on `f(t, x, ·)` (Eq. (118)). -/
   lip_f : ∀ t ∈ Set.Icc 0 T, ∀ (x : EuclideanSpace ℝ (Fin d)) (y₁ y₂ : ℝ),
     |f t x y₁ - f t x y₂| ≤ Cf * |y₁ - y₂|
   /-- Nonlinearity bound `C_μ |\partial_x v| + C_σ |σ(t, x, y)| |\partial_{xx} v| ≤ C_{\mathrm{nl}}`
-  (`\eqref{eq_defCnl}`). -/
+  (Eq. (119)). -/
   nonlin_bound : ∀ t ∈ Set.Icc 0 T, ∀ (x : EuclideanSpace ℝ (Fin d)) (y : ℝ),
     Cμ * ‖gradX v t x‖ + Cσ * ‖σ t x y‖ * ‖hessianX v t x‖ ≤ Cnl
 
@@ -390,9 +390,9 @@ structure EulerMaruyamaMomentAssumptions {Ω : Type*} [MeasurableSpace Ω] {d q 
   measurable_ξSeq : ∀ n : ℕ, Measurable (ξSeq n)
   /-- Each increment `ξSeq (n + 1)` has law `ξLaw` (`ℙ.map (ξSeq (n + 1)) = ξLaw`). -/
   law_ξSeq : ∀ n < N, Measure.map (ξSeq (n + 1)) ℙ = ξLaw
-  /-- Independence of `ξSeq (n + 1)` from the current state `X_n` in `\eqref{eq_pathX}`. -/
+  /-- Independence of `ξSeq (n + 1)` from the current state `X_n` in Eq. (31). -/
   indep_step : ∀ n < N, IndepFun (emPath μ σ vHat T N X₀ ξSeq n) (ξSeq (n + 1)) ℙ
-  /-- Existence of spatial probability density `P_{X_n}` for `n ≤ N` (`\eqref{eq_defMtp}`). -/
+  /-- Existence of spatial probability density `P_{X_n}` for `n ≤ N` (Eq. (84)). -/
   hasPDF_path : ∀ n ≤ N, HasPDF (emPath μ σ vHat T N X₀ ξSeq n) ℙ volume
   /-- Integrability of `|X_n|^{2 \bar{p}}` for `n ≤ N`. -/
   integrable_moment : ∀ n ≤ N,

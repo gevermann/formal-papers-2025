@@ -1,7 +1,7 @@
-# When Are Standard Graph Products Isomorphic? (`arXiv:2508.04137`)
+# When Are Standard Graph Products Isomorphic? (`arXiv:2508.04137v1`)
 
 Lean 4 (`v4.36.0`) formalization of *When Are Standard Graph Products Isomorphic?* by Priti
-Prasanna Mondal, M. Rajesh Kannan, and Fouzul Atik (`arXiv:2508.04137`). Every preliminary result,
+Prasanna Mondal, M. Rajesh Kannan, and Fouzul Atik (`arXiv:2508.04137v1`). Every preliminary result,
 isomorphism characterization, spectral formula, distance-regularity analysis, and boundary witness
 in the preprint is proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with all paper-specific declarations placed inside
@@ -11,7 +11,7 @@ in the preprint is proved under standard Lean axioms (`propext`, `Classical.choi
 
 The notes below record minor boundary-condition and typographical discrepancies identified while
 formalizing *When Are Standard Graph Products Isomorphic?* by Priti Prasanna Mondal, M. Rajesh
-Kannan, and Fouzul Atik (`arXiv:2508.04137`, submitted 2025-08-06, `main.tex`).
+Kannan, and Fouzul Atik (`arXiv:2508.04137v1`, submitted 2025-08-06, `main.tex`).
 Every note below refers to the compiled preprint (`main.tex`) and is accompanied by
 compiling Lean 4 counterexamples on finite connected simple graphs together with the corresponding
 amended statements.
@@ -20,7 +20,7 @@ amended statements.
 
 ### 1. Single-Vertex (`K₁`) Boundary in Kronecker Connectivity and Cartesian–Kronecker Isomorphism
 
-- **Compiled source locations** (`arXiv:2508.04137`, `main.tex`):
+- **Compiled source locations** (`arXiv:2508.04137v1`, `main.tex`):
   - Section 2, Theorem 2.2 (lines 119–121; citing Weichsel [1962]).
   - Section 3, Theorem 3.1 (lines 221–223).
 - **Note**:
@@ -66,7 +66,7 @@ amended statements.
 
 ### 2. Typographical Variable Mismatches (`k` vs. `s` and `ns + pt` vs. `ns + mt`) in Theorem 2.6
 
-- **Compiled source location** (`arXiv:2508.04137`, `main.tex`):
+- **Compiled source location** (`arXiv:2508.04137v1`, `main.tex`):
   - Section 2, Theorem 2.6 (lines 160–163; citing Indulal [2009, Theorem 2.2]).
 - **Note**:
   Theorem 2.6 introduces $G$ and $H$ on $m$ and $n$ vertices *"with transmission regularity $k$ and
@@ -90,7 +90,7 @@ amended statements.
 
 ### 3. Simple-Graph Order Threshold (`n ≥ 3` vs. `n ≥ 2`) for Cycle Adjacency Eigenvalues
 
-- **Compiled source location** (`arXiv:2508.04137`, `main.tex`):
+- **Compiled source location** (`arXiv:2508.04137v1`, `main.tex`):
   - Section 3, Theorem 3.2 (lines 284–286; citing Bapat [2010]).
 - **Note**:
   Theorem 3.2 states that for $n \ge 2$, the adjacency eigenvalues of the cycle graph $C_n$ are
@@ -115,7 +115,7 @@ amended statements.
 
 ### 4. Order Threshold (`n ≥ 2`, i.e. Odd Cycles of Length `≥ 5`) for Non-Distance-Regularity of `C_{2n+1} □ C_{2n+1}`
 
-- **Compiled source locations** (`arXiv:2508.04137`, `main.tex`):
+- **Compiled source locations** (`arXiv:2508.04137v1`, `main.tex`):
   - Section 3, inline argument following Figure 1 (line 304).
   - Section 3, Remark 3.1 (lines 306–308).
 - **Note**:
@@ -148,7 +148,7 @@ amended statements.
 - **Title**: *When Are Standard Graph Products Isomorphic?*
 - **Author(s)**: Priti Prasanna Mondal, M. Rajesh Kannan, Fouzul Atik
 - **Copyright**: Copyright © 2025 Priti Prasanna Mondal, M. Rajesh Kannan, Fouzul Atik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.04137 (`arXiv:2508.04137`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2508.04137 (`arXiv:2508.04137v1`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -156,7 +156,7 @@ amended statements.
 ## Mathematical Scope
 
 This formalization covers all definitions, preliminary theorems, main characterizations, and
-distance-spectral applications of `arXiv:2508.04137` on `SimpleGraph`:
+distance-spectral applications of `arXiv:2508.04137v1` on `SimpleGraph`:
 
 1. **Four standard graph products**: Cartesian (`SimpleGraph.boxProd`, `G □ H`), Kronecker / direct
    (`SimpleGraph.tensorProd`), strong (`SimpleGraph.strongProd`, `G ⊠ H`), and lexicographic
@@ -202,7 +202,6 @@ distance-regular `3 × 3` rook graph `C₃ □ C₃` on line 304 and Remark 3.1)
 
 | Source section / result (`main.tex`) | Module | Key Lean declarations (`namespace Papers.arxiv_2508_04137`) |
 |:--- |:--- |:--- |
-| Umbrella re-export | `Papers/arxiv_2508_04137.lean` | Re-exports all six submodules below |
 | §2, Theorem 2.1 | `Papers/arxiv_2508_04137/Prelims.lean` | `degree_boxProd_pair`, `degree_tensorProd_pair`, `degree_strongProd_pair`, `degree_lexProd_pair`, `maxDegree_*_eq`, `minDegree_*_eq` |
 | §2, Lemma 2.1 & Theorem 2.2 | `Papers/arxiv_2508_04137/Prelims.lean` | `boxProd_connected_iff`, `tensorProd_connected_iff_exists_odd_isCycle`, `card_connectedComponent_tensorProd_eq_two_of_isBipartite` |
 | §2, Theorem 2.3 & Theorem 2.4 | `Papers/arxiv_2508_04137/Prelims.lean` | `ediam_boxProd_eq`, `diam_boxProd_eq`, `diam_cycleGraph_eq`, `diam_tensorProd_cycleGraph_of_isBipartite`, `diam_tensorProd_cycleGraph_pathGraph`, `diam_tensorProd_cycleGraph_even`, `diam_tensorProd_cycleGraph_odd` |

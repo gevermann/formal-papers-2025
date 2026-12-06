@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Swastik Bhandari, "A Frequency-Based Algorithm for the Maximal Square Problem in Binary Matrices",
-arXiv:2503.18974 (v4, with v1-only extensions from arXiv:2503.18974v1),
+arXiv:2503.18974 (v4, with extensions from the earlier v1 preprint),
 https://arxiv.org/abs/2503.18974. Original paper copyright (c) 2025-2026 Swastik Bhandari,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -12,9 +12,9 @@ endorsement by the original authors is implied. See README.md. -/
 public import Papers.arxiv_2503_18974.Complexity
 
 /-!
-# Three-Dimensional Extension, Figure 1 Trace, and Edge Cases (`arXiv:2503.18974v1` Extensions)
+# Three-Dimensional Extension, Figure 1 Trace, and Edge Cases (`v1` Preprint Extensions)
 
-This module formalizes extensions present in `arXiv:2503.18974v1` (absent from
+This module formalizes extensions present in the earlier `v1` preprint (absent from
 `arXiv:2503.18974v4`):
 1. **Section 6.2 (`v1`, Three-Dimensional Matrix Analysis)**: the depth-continuous frequency matrix
    `depthFreqAt` (`depthFreqPrefix`, Eq. (2)), three-dimensional cubic submatrices
@@ -34,43 +34,43 @@ This module formalizes extensions present in `arXiv:2503.18974v1` (absent from
 ## Main declarations (inside `Papers.arxiv_2503_18974.Matrix`)
 
 - `depthFreqPrefix`, `depthFreqAt`, `le_depthFreqAt_iff`:
-  Definition 1 (`arXiv:2503.18974v1`).
+  Definition 1 (`v1`).
 - `HasCubeOfOnesEndingAt`, `HasCubeOfOnes`, `HasNatSubsquareAtLeast`,
   `HasNatSubsquareAtLeastAny`, `hasNatSubsquareAtLeast_depthFreqAt_iff`,
-  `prop_geometric_structure_detection`: Proposition 1 (`arXiv:2503.18974v1`).
+  `prop_geometric_structure_detection`: Proposition 1 (`v1`).
 - `thresholdSlice`, `dimensional_reduction_endingAt_iff`,
   `dimensional_reduction_iff`, `dimensional_reduction_freqSquareAlg_iff`: Remark 1
-  (`arXiv:2503.18974v1`).
+  (`v1`).
 - `exampleFreqMatrix`, `exampleCubeTensor`, `depthFreqAt_exampleCubeTensor`,
   `exampleCubeTensor_has_cube_2x2x2`, `exampleCubeTensor_not_has_cube_3x3x3`:
-  Example 1 (`arXiv:2503.18974v1`).
+  Example 1 (`v1`).
 - `fig1Matrix`, `fig1Matrix_row0_trace`, `fig1Matrix_row1_trace`,
-  `fig1Matrix_row2_trace`, `fig1Matrix_final`: Figure 1 trace (`arXiv:2503.18974v1`).
+  `fig1Matrix_row2_trace`, `fig1Matrix_final`: Figure 1 trace (`v1`).
 - `allOnesMatrix`, `edgeCase_empty`, `edgeCase_allZeros`,
   `edgeCase_allOnes`, `edgeCase_singleRow`, `edgeCase_singleCol`: Table II
-  edge cases (`arXiv:2503.18974v1`).
+  edge cases (`v1`).
 
-## Source correspondence (`arXiv:2503.18974v1` extensions)
+## Source correspondence (earlier `v1` extensions)
 
-- Section 6.2, Definition 1 / Eq. (2) (`arXiv:2503.18974v1`):
+- Section 6.2, Definition 1 / Eq. (2) (`v1`):
   `depthFreqPrefix`, `depthFreqAt`.
-- Section 6.2, Proposition 1 (`arXiv:2503.18974v1`):
+- Section 6.2, Proposition 1 (`v1`):
   `hasNatSubsquareAtLeast_depthFreqAt_iff`, `prop_geometric_structure_detection`.
-- Section 6.2, Remark 1 (`arXiv:2503.18974v1`):
+- Section 6.2, Remark 1 (`v1`):
   `thresholdSlice`, `dimensional_reduction_endingAt_iff`,
   `dimensional_reduction_iff`, `dimensional_reduction_freqSquareAlg_iff`.
-- Section 6.2, Example 1 / Eqs. (3)–(4) (`arXiv:2503.18974v1`):
+- Section 6.2, Example 1 / Eqs. (3)–(4) (`v1`):
   `exampleFreqMatrix`, `exampleCubeTensor`,
   `depthFreqAt_exampleCubeTensor`, `exampleCubeTensor_has_cube_2x2x2`.
-- Figure 1 (`\label{fig1}`, `arXiv:2503.18974v1`):
+- Figure 1 (`v1`):
   `fig1Matrix`, `fig1Matrix_row0_trace`, `fig1Matrix_row1_trace`,
   `fig1Matrix_row2_trace`, `fig1Matrix_final`.
-- Table II (`\label{tab:detailed_edge_results}`, `arXiv:2503.18974v1`):
+- Table II (`v1`):
   `edgeCase_empty`, `edgeCase_allZeros`, `edgeCase_allOnes`,
   `edgeCase_singleRow`, `edgeCase_singleCol`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_18974
 
@@ -80,7 +80,7 @@ section ThreeDimensionalAnalysis
 
 /-- Depth-continuous frequency matrix prefix over layers $0, \dots, r - 1$ of a 3D binary matrix
 $M \in \{\mathrm{false}, \mathrm{true}\}^{\ell \times m \times n}$. -/
-def depthFreqPrefix {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m) (Fin n) Bool) :
+@[expose] def depthFreqPrefix {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m) (Fin n) Bool) :
     (r : ℕ) → r ≤ ℓ → Matrix (Fin m) (Fin n) ℕ
   | 0, _ => _root_.Matrix.of fun _ _ ↦ 0
   | r + 1, hr =>
@@ -102,7 +102,7 @@ lemma depthFreqPrefix_succ {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m) (Fin 
 
 /-- **Definition 1 (Depth-Continuous Frequency Transformation)**: frequency matrix $f_1^{(d)}$
 at depth layer $d \in \mathrm{Fin}\,\ell$, recording consecutive `true` layers ending at $d$. -/
-def depthFreqAt {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m) (Fin n) Bool) (d : Fin ℓ) :
+@[expose] def depthFreqAt {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m) (Fin n) Bool) (d : Fin ℓ) :
     Matrix (Fin m) (Fin n) ℕ :=
   depthFreqPrefix M (d.1 + 1) d.isLt
 
@@ -173,7 +173,7 @@ theorem le_depthFreqAt_iff {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m) (Fin 
 /-- Predicate asserting that 3D binary matrix $M \in \{\mathrm{false}, \mathrm{true}\}^{\ell \times
 m \times n}$ contains a contiguous $k \times k \times k$ subcube of `true` entries terminating at
 $(d, i, j)$. -/
-def HasCubeOfOnesEndingAt {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m) (Fin n) Bool)
+@[expose] def HasCubeOfOnesEndingAt {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m) (Fin n) Bool)
     (d : Fin ℓ) (i : Fin m) (j : Fin n) (k : ℕ) : Prop :=
   ∃ (hd : k ≤ d.1 + 1) (hh : k ≤ i.1 + 1) (hw : k ≤ j.1 + 1),
     ∀ (dd dr dc : Fin k),
@@ -213,7 +213,7 @@ lemma hasCubeOfOnesEndingAt_zero {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m)
 
 /-- Predicate asserting that 3D binary matrix $M \in \{\mathrm{false}, \mathrm{true}\}^{\ell \times
 m \times n}$ contains some contiguous $k \times k \times k$ subcube of `true` entries. -/
-def HasCubeOfOnes {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m) (Fin n) Bool) (k : ℕ) : Prop :=
+@[expose] def HasCubeOfOnes {ℓ m n : ℕ} (M : Fin ℓ → Matrix (Fin m) (Fin n) Bool) (k : ℕ) : Prop :=
   ∃ (d₀ : Fin (ℓ + 1 - k)) (r₀ : Fin (m + 1 - k)) (c₀ : Fin (n + 1 - k)),
     ∀ (dd dr dc : Fin k),
       M ⟨d₀.1 + dd.1, by omega⟩ ⟨r₀.1 + dr.1, by omega⟩ ⟨c₀.1 + dc.1, by omega⟩ = true
@@ -257,7 +257,7 @@ theorem hasCubeOfOnes_iff_exists_endingAt {ℓ m n k : ℕ}
 
 /-- Predicate asserting that integer matrix $F \in \mathbb{N}^{m \times n}$ contains a contiguous
 $k \times k$ submatrix ending at $(i, j)$ whose entries are all $\ge k$. -/
-def HasNatSubsquareAtLeast {m n : ℕ} (F : Matrix (Fin m) (Fin n) ℕ)
+@[expose] def HasNatSubsquareAtLeast {m n : ℕ} (F : Matrix (Fin m) (Fin n) ℕ)
     (i : Fin m) (j : Fin n) (k : ℕ) : Prop :=
   ∃ (_ : k ≤ i.1 + 1) (_ : k ≤ j.1 + 1),
     ∀ (dr dc : Fin k),
@@ -284,7 +284,7 @@ instance instDecidableHasNatSubsquareAtLeast {m n : ℕ} (F : Matrix (Fin m) (Fi
 
 /-- Unanchored predicate asserting that integer matrix $F \in \mathbb{N}^{m \times n}$ contains
 some contiguous $k \times k$ submatrix with all entries $\ge k$. -/
-def HasNatSubsquareAtLeastAny {m n : ℕ} (F : Matrix (Fin m) (Fin n) ℕ) (k : ℕ) : Prop :=
+@[expose] def HasNatSubsquareAtLeastAny {m n : ℕ} (F : Matrix (Fin m) (Fin n) ℕ) (k : ℕ) : Prop :=
   ∃ (r₀ : Fin (m + 1 - k)) (c₀ : Fin (n + 1 - k)),
     ∀ (dr dc : Fin k), k ≤ F ⟨r₀.1 + dr.1, by omega⟩ ⟨c₀.1 + dc.1, by omega⟩
 
@@ -361,7 +361,7 @@ theorem hasCubeOfOnes_iff_exists_depthFreqAt {ℓ m n k : ℕ}
 
 /-- Binary thresholding of an integer frequency matrix $F \in \mathbb{N}^{m \times n}$ at level
 $k$: entry $(i, j)$ is `true` iff $k \le F_{i, j}$. -/
-def thresholdSlice {m n : ℕ} (F : Matrix (Fin m) (Fin n) ℕ) (k : ℕ) :
+@[expose] def thresholdSlice {m n : ℕ} (F : Matrix (Fin m) (Fin n) ℕ) (k : ℕ) :
     Matrix (Fin m) (Fin n) Bool :=
   _root_.Matrix.of fun i j ↦ decide (k ≤ F i j)
 
@@ -445,7 +445,7 @@ theorem dimensional_reduction_freqSquareAlg_iff {ℓ m n k : ℕ}
     exact le_iff_sq_le_sq.mpr hle
 
 /-- **Example 1**: concrete $3 \times 3$ depth-frequency matrix (Eq. (3)). -/
-def exampleFreqMatrix : Matrix (Fin 3) (Fin 3) ℕ :=
+@[expose] def exampleFreqMatrix : Matrix (Fin 3) (Fin 3) ℕ :=
   _root_.Matrix.of fun i j ↦
     match i.1, j.1 with
     | 0, 0 => 3
@@ -460,7 +460,7 @@ def exampleFreqMatrix : Matrix (Fin 3) (Fin 3) ℕ :=
 
 /-- **Example 1**: concrete $3 \times 3 \times 3$ binary 3D tensor realizing
 `Matrix.exampleFreqMatrix` at depth layer $d = 2$. -/
-def exampleCubeTensor : Fin 3 → Matrix (Fin 3) (Fin 3) Bool :=
+@[expose] def exampleCubeTensor : Fin 3 → Matrix (Fin 3) (Fin 3) Bool :=
   fun d ↦ _root_.Matrix.of fun i j ↦
     match d.1, i.1, j.1 with
     | 0, 0, 0 => true
@@ -518,6 +518,7 @@ section Figure1AndEdgeCases
 
 /-- The $5 \times 5$ binary matrix depicted in Figure 1
 (`algorithm_visualization_corrected.png`). -/
+@[expose]
 def fig1Matrix : Matrix (Fin 5) (Fin 5) Bool :=
   _root_.Matrix.of fun i j ↦
     match i.1, j.1 with
@@ -530,38 +531,35 @@ def fig1Matrix : Matrix (Fin 5) (Fin 5) Bool :=
     | _, _ => true
 
 /-- **Figure 1 (Step 2, After Row 0)**: `freq = [1, 0, 1, 1, 1]`, `foundMaxWidth = 1`,
-`checkMaxWidth = 2`, `checkMaxHeight = 2`, and `counter = 0`. -/
+`checkMaxSideLength = 2`, and `counter = 0`. -/
 theorem fig1Matrix_row0_trace :
     (∀ j : Fin 5,
       (runRowsPrefix fig1Matrix 1 (by omega)).freq j =
         match j.1 with | 0 => 1 | 1 => 0 | _ => 1) ∧
     (runRowsPrefix fig1Matrix 1 (by omega)).foundMaxWidth = 1 ∧
-    (runRowsPrefix fig1Matrix 1 (by omega)).checkMaxWidth = 2 ∧
-    (runRowsPrefix fig1Matrix 1 (by omega)).checkMaxHeight = 2 ∧
+    (runRowsPrefix fig1Matrix 1 (by omega)).checkMaxSideLength = 2 ∧
     (runRowsPrefix fig1Matrix 1 (by omega)).counter = 0 := by
   decide
 
 /-- **Figure 1 (Step 3, After Row 1)**: `freq = [2, 0, 2, 2, 2]`, `foundMaxWidth = 2`,
-`checkMaxWidth = 3`, `checkMaxHeight = 3`, and `counter = 0`. -/
+`checkMaxSideLength = 3`, and `counter = 0`. -/
 theorem fig1Matrix_row1_trace :
     (∀ j : Fin 5,
       (runRowsPrefix fig1Matrix 2 (by omega)).freq j =
         match j.1 with | 0 => 2 | 1 => 0 | _ => 2) ∧
     (runRowsPrefix fig1Matrix 2 (by omega)).foundMaxWidth = 2 ∧
-    (runRowsPrefix fig1Matrix 2 (by omega)).checkMaxWidth = 3 ∧
-    (runRowsPrefix fig1Matrix 2 (by omega)).checkMaxHeight = 3 ∧
+    (runRowsPrefix fig1Matrix 2 (by omega)).checkMaxSideLength = 3 ∧
     (runRowsPrefix fig1Matrix 2 (by omega)).counter = 0 := by
   decide
 
 /-- **Figure 1 (Step 4, After Row 2)**: `freq = [3, 1, 3, 3, 3]`, `foundMaxWidth = 3`,
-`checkMaxWidth = 4`, `checkMaxHeight = 4`, and `counter = 0`. -/
+`checkMaxSideLength = 4`, and `counter = 0`. -/
 theorem fig1Matrix_row2_trace :
     (∀ j : Fin 5,
       (runRowsPrefix fig1Matrix 3 (by omega)).freq j =
         match j.1 with | 0 => 3 | 1 => 1 | _ => 3) ∧
     (runRowsPrefix fig1Matrix 3 (by omega)).foundMaxWidth = 3 ∧
-    (runRowsPrefix fig1Matrix 3 (by omega)).checkMaxWidth = 4 ∧
-    (runRowsPrefix fig1Matrix 3 (by omega)).checkMaxHeight = 4 ∧
+    (runRowsPrefix fig1Matrix 3 (by omega)).checkMaxSideLength = 4 ∧
     (runRowsPrefix fig1Matrix 3 (by omega)).counter = 0 := by
   decide
 
@@ -591,6 +589,7 @@ theorem fig1Matrix_final :
   exact ⟨hSq, hSideAlg, hAreaAlg, hSide, hArea, hDP, hAlg⟩
 
 /-- Binary matrix with all entries `true` (all-ones matrix). -/
+@[expose]
 def allOnesMatrix (m n : ℕ) : Matrix (Fin m) (Fin n) Bool :=
   _root_.Matrix.of fun _ _ ↦ true
 
@@ -599,12 +598,12 @@ lemma allOnesMatrix_apply {m n : ℕ} (i : Fin m) (j : Fin n) :
     allOnesMatrix m n i j = true := rfl
 
 /-- **Table II Edge Case (Empty)**: when $m = 0$ or $n = 0$, both `maximalSquareAreaAlg` and
-`freqSquareAlg` return `0` in $1$ step and `0` queries. -/
+`freqSquareAlg` return `0` in `m + n + 4` initialization/outer-loop steps and `0` queries. -/
 theorem edgeCase_empty {m n : ℕ} (h0 : m = 0 ∨ n = 0) (M : Matrix (Fin m) (Fin n) Bool) :
     maximalSquareAreaAlg M = 0 ∧
     maxSquareArea M = 0 ∧
     (freqSquareAlg m n).run (matrixOracle M) = 0 ∧
-    (freqSquareAlg m n).steps (matrixOracle M) = 1 ∧
+    (freqSquareAlg m n).steps (matrixOracle M) = m + n + 4 ∧
     (freqSquareAlg m n).queries (matrixOracle M) = 0 := by
   have hSide : maxSquareSide M = 0 := by
     have hmin := maxSquareSide_le_min M
@@ -616,8 +615,17 @@ theorem edgeCase_empty {m n : ℕ} (h0 : m = 0 ∨ n = 0) (M : Matrix (Fin m) (F
     rw [maximalSquareAreaAlg_eq_maxSquareArea, hArea]
   have hRun : (freqSquareAlg m n).run (matrixOracle M) = 0 := by
     rw [run_freqSquareAlg, hAreaAlg]
-  have hSteps : (freqSquareAlg m n).steps (matrixOracle M) = 1 := by
-    simp [freqSquareAlg_def, h0]
+  have hSteps : (freqSquareAlg m n).steps (matrixOracle M) = m + n + 4 := by
+    rw [freqSquareAlg_def, _root_.QueryComplexity.OracleAlg.steps_addCost,
+      _root_.QueryComplexity.OracleAlg.steps_mapWithCost]
+    rcases h0 with rfl | rfl
+    · simp [_root_.QueryComplexity.OracleAlg.foldFin_zero]
+    · have hsum : (_root_.QueryComplexity.OracleAlg.foldFin m (freqSquareRowAlg m 0)
+          (initFreqSquareState 0)).steps (matrixOracle M) = m := by
+        rw [_root_.QueryComplexity.OracleAlg.steps_foldFin_eq_sum]
+        simp [steps_freqSquareRowAlg_zero]
+      rw [hsum]
+      omega
   have hQueries : (freqSquareAlg m n).queries (matrixOracle M) = 0 := by
     rw [queries_freqSquareAlg]
     rcases h0 with rfl | rfl <;> simp

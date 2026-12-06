@@ -39,8 +39,10 @@ Sections 1, 2.2, 3.1, 3.2, 4.2, and 5.2).
   `WindowedTable.insertList_no_false_negatives`: successful bounded-walk insertions and
   lookup-and-insert operations in a $(2, l)$ windowed Cuckoo filter preserve `ValidPlacement` and
   guarantee zero false negatives (`main.tex:397-402`, `main.tex:430-436`, `main.tex:633`).
-- `Papers.arxiv_2505_05847.standardBucketTable_fpr_le`, `standardBucket_2_4_fpr_le`: standard
-  $(2, 4)$ bucketed Cuckoo filter FPR bound $8 \cdot 2^{-(k+3)} = 2^{-k}$ (`main.tex:319-320`).
+- `Papers.arxiv_2505_05847.standardBucketTable_fpr_le_of_bijective`,
+  `standardBucketTable_fpr_le`, `standardBucket_2_4_fpr_le`: standard $(2, 4)$ XOR-addressed
+  bucketed Cuckoo filter FPR bound $8 \cdot 2^{-(k+3)} = 2^{-k}$ (`main.tex:319-320`,
+  `main.tex:325-329`).
 - `Papers.arxiv_2505_05847.bucketedTable_fpr_first_le`, `bucketedTable_fpr_second_le`,
   `bucketedTable_fpr_le`, `bucketed_2_4_fpr_le`: exact choice-bit distribution-independent FPR
   bound $4 \cdot 2^{-(k+2)} \cdot (p + (1 - p)) = 2^{-k}$ (`main.tex:386-390`).
@@ -596,12 +598,13 @@ end WindowedTable
 
 /-! ### Core Uniform-Query Counting & Bijection Lemmas -/
 
-private theorem card_filter_bijective_shift {W : ℕ} {F : Type*} [Fintype F]
-    (offset : F → ℕ) (P : Fin W → F → Prop) [DecidablePred fun p : Fin W × F ↦ P p.1 p.2]
-    [DecidablePred fun p : Fin W × F ↦ P (addMod p.1 (offset p.2)) p.2] :
-    (Finset.univ.filter fun p : Fin W × F ↦ P (addMod p.1 (offset p.2)) p.2).card =
-      (Finset.univ.filter fun p : Fin W × F ↦ P p.1 p.2).card := by
-  refine Finset.card_bij (fun p _ ↦ (addMod p.1 (offset p.2), p.2)) ?_ ?_ ?_
+private theorem card_filter_bijective_alt {N : ℕ} {F : Type*} [Fintype F]
+    (alt : F → Fin N → Fin N) (halt : ∀ f : F, Function.Bijective (alt f))
+    (P : Fin N → F → Prop) [DecidablePred fun p : Fin N × F ↦ P p.1 p.2]
+    [DecidablePred fun p : Fin N × F ↦ P (alt p.2 p.1) p.2] :
+    (Finset.univ.filter fun p : Fin N × F ↦ P (alt p.2 p.1) p.2).card =
+      (Finset.univ.filter fun p : Fin N × F ↦ P p.1 p.2).card := by
+  refine Finset.card_bij (fun p _ ↦ (alt p.2 p.1, p.2)) ?_ ?_ ?_
   · intro p hp
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
     exact hp
@@ -610,14 +613,23 @@ private theorem card_filter_bijective_shift {W : ℕ} {F : Type*} [Fintype F]
     rcases p₂ with ⟨w₂, f₂⟩
     simp only [Prod.mk.injEq] at heq
     rcases heq with ⟨hw, rfl⟩
-    have hw' : w₁ = w₂ := (addMod_bijective (offset f₁)).1 hw
+    have hw' : w₁ = w₂ := (halt f₁).1 hw
     exact Prod.ext hw' rfl
   · intro q hq
     rcases q with ⟨w, f⟩
-    refine ⟨(subMod w (offset f), f), ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and, addMod_subMod] at hq ⊢
-      exact hq
-    · simp only [addMod_subMod]
+    rcases (halt f).2 w with ⟨w₀, hw₀⟩
+    refine ⟨(w₀, f), ?_, ?_⟩
+    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq ⊢
+      simpa [hw₀] using hq
+    · simp [hw₀]
+
+private theorem card_filter_bijective_shift {W : ℕ} {F : Type*} [Fintype F]
+    (offset : F → ℕ) (P : Fin W → F → Prop) [DecidablePred fun p : Fin W × F ↦ P p.1 p.2]
+    [DecidablePred fun p : Fin W × F ↦ P (addMod p.1 (offset p.2)) p.2] :
+    (Finset.univ.filter fun p : Fin W × F ↦ P (addMod p.1 (offset p.2)) p.2).card =
+      (Finset.univ.filter fun p : Fin W × F ↦ P p.1 p.2).card :=
+  card_filter_bijective_alt (fun f w ↦ addMod w (offset f))
+    (fun f ↦ addMod_bijective (offset f)) P
 
 private theorem card_filter_single_match_le {W : ℕ} {ι F α : Type*} [Fintype ι] [Fintype F]
     [DecidableEq α] [DecidableEq F]
@@ -684,33 +696,36 @@ private theorem uniform_fin_prod_event_le {N : ℕ} {F : Type*} [Fintype F] [Non
 
 /-! ### Standard Bucketed Cuckoo Filter FPR Bound (§2.2) -/
 
-/-- Exact FPR upper bound for a standard $(2, l)$ bucketed Cuckoo filter without choice bits:
-for any deterministic table `T` and any offset function `offset`, under uniform `(b₁, f)` the false
-positive probability is at most `2 * T.occupiedCount / (B * |F|)` (`main.tex:319-320`). -/
-theorem standardBucketTable_fpr_le {B l : ℕ} {F : Type*} [Fintype F] [Nonempty F] [DecidableEq F]
-    [NeZero B] (T : StandardBucketTable B l F) (offset : F → ℕ) :
+/-- General FPR upper bound for a standard $(2, l)$ bucketed Cuckoo filter without choice bits
+under any fingerprint-indexed family of bijections `alt : F → Fin B → Fin B` (`main.tex:319-320`,
+`main.tex:325-329`): for any deterministic table `T`, under uniform `(b₁, f)` the false positive
+probability is at most `2 * T.occupiedCount / (B * |F|)`. -/
+theorem standardBucketTable_fpr_le_of_bijective {B l : ℕ} {F : Type*}
+    [Fintype F] [Nonempty F] [DecidableEq F] [NeZero B]
+    (T : StandardBucketTable B l F) (alt : F → Fin B → Fin B)
+    (halt : ∀ f : F, Function.Bijective (alt f)) :
     ((uniformOfFintype (Fin B × F)).toOuterMeasure
-      { p | T.query p.1 (addMod p.1 (offset p.2)) p.2 = true }).toReal ≤
+      { p | T.query p.1 (alt p.2 p.1) p.2 = true }).toReal ≤
       2 * (T.occupiedCount : ℝ) / ((B : ℝ) * (Fintype.card F : ℝ)) := by
   classical
   refine uniform_fin_prod_event_le
-    (fun p : Fin B × F ↦ T.query p.1 (addMod p.1 (offset p.2)) p.2 = true) ?_
+    (fun p : Fin B × F ↦ T.query p.1 (alt p.2 p.1) p.2 = true) ?_
   have hcard :
       (Finset.univ.filter fun p : Fin B × F ↦
-        T.query p.1 (addMod p.1 (offset p.2)) p.2 = true).card ≤ 2 * T.occupiedCount := by
+        T.query p.1 (alt p.2 p.1) p.2 = true).card ≤ 2 * T.occupiedCount := by
     have heq :
         (Finset.univ.filter fun p : Fin B × F ↦
-          T.query p.1 (addMod p.1 (offset p.2)) p.2 = true) =
+          T.query p.1 (alt p.2 p.1) p.2 = true) =
         (Finset.univ.filter fun p : Fin B × F ↦
           (∃ j : Fin l, T.slots p.1 j = some p.2) ∨
-          (∃ j : Fin l, T.slots (addMod p.1 (offset p.2)) j = some p.2)) := by
+          (∃ j : Fin l, T.slots (alt p.2 p.1) j = some p.2)) := by
       ext p
       simp [StandardBucketTable.query_eq_true_iff]
     rw [heq]
     have hor := card_filter_or_le
       (fun p : Fin B × F ↦ ∃ j : Fin l, T.slots p.1 j = some p.2)
-      (fun p : Fin B × F ↦ ∃ j : Fin l, T.slots (addMod p.1 (offset p.2)) j = some p.2)
-    have hshift := card_filter_bijective_shift offset
+      (fun p : Fin B × F ↦ ∃ j : Fin l, T.slots (alt p.2 p.1) j = some p.2)
+    have hshift := card_filter_bijective_alt alt halt
       (fun (b : Fin B) (f : F) ↦ ∃ j : Fin l, T.slots b j = some f)
     have hsingle :
         (Finset.univ.filter fun p : Fin B × F ↦ ∃ j : Fin l, T.slots p.1 j = some p.2).card ≤
@@ -735,22 +750,39 @@ theorem standardBucketTable_fpr_le {B l : ℕ} {F : Type*} [Fintype F] [Nonempty
     omega
   exact_mod_cast hcard
 
-/-- Standard $(2, 4)$ bucketed Cuckoo filter with `(k + 3)`-bit fingerprints has FPR at most
-`8 * 2^{-(k + 3)} = 2^{-k}` (`main.tex:319-320`). -/
-theorem standardBucket_2_4_fpr_le {B k : ℕ} [NeZero B]
-    (T : StandardBucketTable B 4 (Fin (2 ^ (k + 3)))) (offset : Fin (2 ^ (k + 3)) → ℕ) :
-    ((uniformOfFintype (Fin B × Fin (2 ^ (k + 3)))).toOuterMeasure
-      { p | T.query p.1 (addMod p.1 (offset p.2)) p.2 = true }).toReal ≤
+/-- Exact FPR upper bound for a standard $(2, l)$ XOR-addressed bucketed Cuckoo filter without
+choice bits (`main.tex:319-320`, `main.tex:325-329`): on `B = 2^β` buckets with second bucket
+`b₂ = b₁ ⊕ h(f)`, for any deterministic table `T` and hash `h : F → Fin (2^β)`, under uniform
+`(b₁, f)` the false positive probability is at most `2 * T.occupiedCount / (2^β * |F|)`. -/
+theorem standardBucketTable_fpr_le {β l : ℕ} {F : Type*}
+    [Fintype F] [Nonempty F] [DecidableEq F]
+    (T : StandardBucketTable (2 ^ β) l F) (h : F → Fin (2 ^ β)) :
+    ((uniformOfFintype (Fin (2 ^ β) × F)).toOuterMeasure
+      { p | T.query p.1 (xorAltFin p.1 (h p.2)) p.2 = true }).toReal ≤
+      2 * (T.occupiedCount : ℝ) / (((2 ^ β : ℕ) : ℝ) * (Fintype.card F : ℝ)) := by
+  have hnz : NeZero (2 ^ β) := ⟨by positivity⟩
+  exact standardBucketTable_fpr_le_of_bijective T (fun f b ↦ xorAltFin b (h f))
+    (fun f ↦ xorAltFin_bijective (h f))
+
+/-- Standard $(2, 4)$ XOR-addressed bucketed Cuckoo filter on `B = 2^β` buckets (`b₂ = b₁ ⊕ h(f)`)
+with `(k + 3)`-bit fingerprints has FPR at most `8 * 2^{-(k + 3)} = 2^{-k}`
+(`main.tex:319-320`, `main.tex:325-329`). -/
+theorem standardBucket_2_4_fpr_le {β k : ℕ}
+    (T : StandardBucketTable (2 ^ β) 4 (Fin (2 ^ (k + 3))))
+    (h : Fin (2 ^ (k + 3)) → Fin (2 ^ β)) :
+    ((uniformOfFintype (Fin (2 ^ β) × Fin (2 ^ (k + 3)))).toOuterMeasure
+      { p | T.query p.1 (xorAltFin p.1 (h p.2)) p.2 = true }).toReal ≤
       1 / (2 : ℝ) ^ k := by
-  have h1 := standardBucketTable_fpr_le T offset
-  have hocc : (T.occupiedCount : ℝ) ≤ (B : ℝ) * 4 := by
+  have h1 := standardBucketTable_fpr_le T h
+  have hocc : (T.occupiedCount : ℝ) ≤ ((2 ^ β : ℕ) : ℝ) * 4 := by
     exact_mod_cast T.occupiedCount_le
-  have hB : (0 : ℝ) < B := Nat.cast_pos.mpr (NeZero.pos B)
+  have hB : (0 : ℝ) < ((2 ^ β : ℕ) : ℝ) := Nat.cast_pos.mpr (by positivity)
   have hpow : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
-  calc ((uniformOfFintype (Fin B × Fin (2 ^ (k + 3)))).toOuterMeasure
-        { p | T.query p.1 (addMod p.1 (offset p.2)) p.2 = true }).toReal
-      ≤ 2 * (T.occupiedCount : ℝ) / ((B : ℝ) * (Fintype.card (Fin (2 ^ (k + 3))) : ℝ)) := h1
-    _ ≤ 2 * ((B : ℝ) * 4) / ((B : ℝ) * ((2 ^ (k + 3) : ℕ) : ℝ)) := by
+  calc ((uniformOfFintype (Fin (2 ^ β) × Fin (2 ^ (k + 3)))).toOuterMeasure
+        { p | T.query p.1 (xorAltFin p.1 (h p.2)) p.2 = true }).toReal
+      ≤ 2 * (T.occupiedCount : ℝ) /
+          (((2 ^ β : ℕ) : ℝ) * (Fintype.card (Fin (2 ^ (k + 3))) : ℝ)) := h1
+    _ ≤ 2 * (((2 ^ β : ℕ) : ℝ) * 4) / (((2 ^ β : ℕ) : ℝ) * ((2 ^ (k + 3) : ℕ) : ℝ)) := by
         simp only [Fintype.card_fin]
         gcongr
     _ = 1 / (2 : ℝ) ^ k := by

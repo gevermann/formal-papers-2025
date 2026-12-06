@@ -21,7 +21,7 @@ import TauCeti.Analysis.Distribution.AELeOfIntegral
 # Full-Space Diagonal Compactness, Positivity, and Kernel Tail Passage (`P_k → ∞`)
 
 This module formalizes the full-space compactness and nonlocal-velocity limit tools for the second
-limit stage (`k → ∞`, `P_k → ∞`) of Proposition 1 (`\label{prop.PMinfty}`, Appendix B of
+limit stage (`k → ∞`, `P_k → ∞`) of Proposition 1 (Appendix B of
 `arXiv:2501.18428`) under standard Lean axioms:
 
 1. `exists_subseq_tendstoUniformlyOn_compact_Icc`: Cantor diagonal Arzelà–Ascoli extraction on all
@@ -37,7 +37,7 @@ limit stage (`k → ∞`, `P_k → ∞`) of Proposition 1 (`\label{prop.PMinfty}
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* Appendix B (`\label{app.proofPMinfty}`), Step 2 (`main.tex` lines 1457–1515):
+* Appendix B, Step 2 (`main.tex` lines 1457–1515):
   `exists_subseq_tendstoUniformlyOn_compact_Icc`,
   `tendstoUniformlyOn_periodicConv_sub_tail_nonlocalConv`.
 

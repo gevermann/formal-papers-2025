@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, "Bounds on the propagation radius
-in power domination", arXiv:2510.02211 (2026-01-20), https://arxiv.org/abs/2510.02211.
+in power domination", arXiv:2510.02211v2 (2026-01-21), https://arxiv.org/abs/2510.02211.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ Excess $\epsilon(S)$ of a power dominating set, the exact complement identity
 $\mathrm{rad}_p(G) = |V(G)| - \epsilon(S)$ for optimal power dominating sets, and the sharp
 piecewise upper bound on $\mathrm{rad}_p(G)$ for finite graphs with minimum degree $\delta(G) \ge 2$
 and power domination number $\gamma_p(G) \ge 2$ in Imran Allie, Brandon du Preez, Dean Reagon, and
-Adriana Roux, *Bounds on the propagation radius in power domination* (`arXiv:2510.02211`).
+Adriana Roux, *Bounds on the propagation radius in power domination* (`arXiv:2510.02211v2`).
 
 ## Main declarations
 
@@ -43,7 +43,8 @@ Adriana Roux, *Bounds on the propagation radius in power domination* (`arXiv:251
 
 ## Source correspondence
 
-- `\label{rem:excess}`: `Papers.arxiv_2510_02211.excess`,
+- **Remark 5.1** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:510–515`):
+  `Papers.arxiv_2510_02211.excess`,
   `Papers.arxiv_2510_02211.IsPowerDominatingSet.one_le_ncard_powerDomSeq_sdiff`,
   `Papers.arxiv_2510_02211.IsPowerDominatingSet.excess_add_propagationRadiusOf_eq_card`,
   `Papers.arxiv_2510_02211.propagationRadiusOf_eq_card_sub_excess`,
@@ -51,7 +52,7 @@ Adriana Roux, *Bounds on the propagation radius in power domination* (`arXiv:251
   `Papers.arxiv_2510_02211.IsOptimalPowerDominatingSet.propagationRadius_eq_card_sub_excess`,
   `Papers.arxiv_2510_02211.IsOptimalPowerDominatingSet.excess_le_of_isMinimumPowerDominatingSet`,
   `Papers.arxiv_2510_02211.isOptimalPowerDominatingSet_iff_forall_excess_le`.
-- `\label{thm:upper_bound_geq_2}`:
+- **Theorem 5.2** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:517–713`):
   `Papers.arxiv_2510_02211.six_le_card_of_two_le_minDegree_of_two_le_powerDominationNumber`,
   `Papers.arxiv_2510_02211.minDegree_add_three_le_card_of_two_le_powerDominationNumber`,
   `Papers.arxiv_2510_02211.powerDominationNumber_add_max_le_card_of_two_lt_powerDominationNumber`,
@@ -63,7 +64,7 @@ Adriana Roux, *Bounds on the propagation radius in power domination* (`arXiv:251
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_02211
 
@@ -85,7 +86,7 @@ noncomputable def excess (G : SimpleGraph V) (S : Set V) : ℕ :=
 lemma excess_def (G : SimpleGraph V) (S : Set V) :
     excess G S =
       ∑ i ∈ Finset.Icc 1 (propagationRadiusOf G S),
-        ((powerDomSeq G S i \ powerDomSeq G S (i - 1)).ncard - 1) := rfl
+        ((powerDomSeq G S i \ powerDomSeq G S (i - 1)).ncard - 1) := by rfl
 
 lemma Iso.excess_image {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) (S : Set V) :
     excess H (e '' S) = excess G S := by

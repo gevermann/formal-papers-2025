@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2510_04083.Preliminaries
+public import Papers.arxiv_2510_04083.ControlCostTrajectory
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -41,7 +42,10 @@ when only the terminal cost matrix `F` is known.
   `Papers.«arxiv-2510.04083».stackedGainSnapshots_def`,
   `Papers.«arxiv-2510.04083».stackedSylvesterSnapshots`,
   `Papers.«arxiv-2510.04083».stackedSylvesterSnapshots_def`,
-  `Papers.«arxiv-2510.04083».eq_neg_inv_mul_stackedSnapshots_of_mem_problem1aSolutions`.
+  `Papers.«arxiv-2510.04083».eq_neg_inv_mul_stackedSnapshots_of_mem_problem1aSolutions`,
+  `Papers.«arxiv-2510.04083».exists_stackedGainSnapshots_rank_eq_of_rowIndep`,
+  `Papers.«arxiv-2510.04083».exists_stackedGainSnapshots_rank_eq_of_isUnit_gramFeedback`,
+  `Papers.«arxiv-2510.04083».exists_stackedGainSnapshots_recovery_of_isUnit_gramFeedback`.
 - `Papers.«arxiv-2510.04083».particularRPosSemidef`,
   `Papers.«arxiv-2510.04083».particularRPosSemidef_def`,
   `Papers.«arxiv-2510.04083».particularRPosSemidef_props_of_feedbackEq`,
@@ -55,28 +59,30 @@ when only the terminal cost matrix `F` is known.
   `Papers.«arxiv-2510.04083».mem_problem1bSolutions_imp_terminal_feedbackEq`,
   `Papers.«arxiv-2510.04083».eq_particularRPosDef_of_mem_problem1bSolutions_of_rank_eq`.
 - `Papers.«arxiv-2510.04083».inverseLQR_pointwise_fin2_witnesses`,
+  `Papers.«arxiv-2510.04083».remark3_7_multiSnapshot_fin2_witness`,
   `Papers.«arxiv-2510.04083».proposition4_rankFB_posDef_counterexample`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2510.04083v1` (`jssc-module.tex`, lines
-347–506 and 1128–1137):
-- `\label{theorem:givenP_findR}` & `\label{equ:matrixR_Ppositivedefinite}`: `particularRPosDef`,
+Corresponds to `arXiv:2510.04083v1` (`jssc-module.tex`, lines 347–506 and 1128–1137):
+- Theorem 3.5 & Eq. (6) (`jssc-module.tex:350-356`): `particularRPosDef`,
   `isSymm_and_neg_posSemidef_mul_mul_of_feedbackEq`,
   `particularRPosDef_props_of_feedbackEq`,
   `posDef_feedbackEq_iff_particularRPosDef_add_mul_transpose_of_rank_eq`,
   `posDef_feedbackEq_iff_particularRPosDef_add_mul_transpose`,
   `posDef_feedbackEq_iff_eq_particularRPosDef_of_rank_eq`.
-- `\label{proposition:GivenFQ_wellposedness}` & `\label{equ:unique_Rmatrix_Kt_fullrank}`:
+- Proposition 3.6 & Eq. (8) (`jssc-module.tex:415-421`):
   `problem1a_wellPosed_of_exists_rank_eq`.
-- `\label{remark:R_time_variant_constant}`: `stackedGainSnapshots`,
-  `stackedSylvesterSnapshots`, `eq_neg_inv_mul_stackedSnapshots_of_mem_problem1aSolutions`.
-- `\label{proposition:solutionR_Ppositivesemi-definite}`, `\label{equ:particular_R1_K_dagger}`,
-  `\label{equ:solution_set_R_positivesemi-definite_P}`, & `\label{appendix:R_P_posisemi}`:
+- Remark 3.7 (`jssc-module.tex:436-438`): `stackedGainSnapshots`,
+  `stackedSylvesterSnapshots`, `eq_neg_inv_mul_stackedSnapshots_of_mem_problem1aSolutions`,
+  `exists_stackedGainSnapshots_rank_eq_of_rowIndep`,
+  `exists_stackedGainSnapshots_rank_eq_of_isUnit_gramFeedback`,
+  `exists_stackedGainSnapshots_recovery_of_isUnit_gramFeedback`.
+- Proposition 3.8, Eq. (9)–(10), & Appendix B (`jssc-module.tex:453-463, 1128-1137`):
   `particularRPosSemidef`, `particularRPosSemidef_props_of_feedbackEq`,
   `isSymm_feedbackEq_iff_particularRPosSemidef_add`,
   `posDef_feedbackEq_iff_particularRPosSemidef_add`.
-- `\label{proposition:GivenFstar_uniqueRstar}`: `rank_mul_eq_card_of_feedbackEq`,
+- Proposition 3.9 & Eq. (11)–(12) (`jssc-module.tex:487-499`): `rank_mul_eq_card_of_feedbackEq`,
   `rank_mul_eq_card_iff_rank_eq_and_posDef`,
   `problem1b_terminal_unique_of_rank_eq`, `problem1b_terminal_iff_of_rank_lt_of_rank_eq`,
   `problem1b_terminal_iff_of_rank_lt_of_rank_lt`,
@@ -84,7 +90,7 @@ Corresponds to `arXiv:2510.04083v1` (`jssc-module.tex`, lines
   `eq_particularRPosDef_of_mem_problem1bSolutions_of_rank_eq`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -217,15 +223,15 @@ private lemma posSemidef_factor_mul_transpose {m k : ℕ}
 
 end PrivateHelpers
 
-/-! ### 2. Pointwise Reconstruction When `P` Is Positive Definite (Theorem 2) -/
+/-! ### 2. Pointwise Reconstruction When `P` Is Positive Definite (Theorem 3.5) -/
 
 section Theorem2
 
 variable {n m : ℕ}
 
 /-- Particular solution `R₀ = -Bᵀ * P * (P * B * K)† * P * B` of `Bᵀ * P = -R * K`
-(`\label{equ:matrixR_Ppositivedefinite}`). -/
-noncomputable def particularRPosDef (B : Matrix (Fin n) (Fin m) ℝ)
+(Eq. (6), `jssc-module.tex:352`). -/
+@[expose] noncomputable def particularRPosDef (B : Matrix (Fin n) (Fin m) ℝ)
     (P : Matrix (Fin n) (Fin n) ℝ) (K : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
   -Bᵀ * P * (P * B * K).pinv * P * B
@@ -565,7 +571,7 @@ theorem posDef_feedbackEq_iff_particularRPosDef_add_mul_transpose_of_rank_eq
           (fun hzero ↦ hWtη_ne (dotProduct_self_eq_zero.mp hzero.symm))
       linarith
 
-/-- **Theorem 2 (`\label{theorem:givenP_findR}`, `\label{equ:matrixR_Ppositivedefinite}`)**:
+/-- **Theorem 3.5 (`jssc-module.tex:350-356`, Eq. (6))**:
 when `P ≻ 0` and `Bᵀ * P = -R_star * K` is consistent for some `R_star ≻ 0`, the positive definite
 solutions `R` of `Bᵀ * P = -R * K` are precisely `R = particularRPosDef B P K + W * Wᵀ` with
 `W ∈ ℝ^{m × (m - r_b)}` of full column rank and `Kᵀ * W = 0`. -/
@@ -583,7 +589,7 @@ theorem posDef_feedbackEq_iff_particularRPosDef_add_mul_transpose
   exact posDef_feedbackEq_iff_particularRPosDef_add_mul_transpose_of_rank_eq hP.posSemidef
     ⟨R_star, hR_star, hEq_star⟩ hStrict.2 R
 
-/-- Full-column-rank specialization (`K.rank = m`) of Theorem 2: when `P ≽ 0`,
+/-- Full-column-rank specialization (`K.rank = m`) of Theorem 3.5: when `P ≽ 0`,
 `Bᵀ * P = -R_star * K` is consistent for some `R_star ≻ 0`, and `K.rank = m`, the unique positive
 definite solution of `Bᵀ * P = -R * K` is `particularRPosDef B P K`. -/
 theorem posDef_feedbackEq_iff_eq_particularRPosDef_of_rank_eq
@@ -622,8 +628,8 @@ section Problem1aPointwise
 
 variable {n m : ℕ}
 
-/-- **Proposition 2 (`\label{proposition:GivenFQ_wellposedness}`,
-`\label{equ:unique_Rmatrix_Kt_fullrank}`)**: if `Q, F ≽ 0`, `K` is continuous on `[t₀, t_f]`,
+/-- **Proposition 3.6 (`jssc-module.tex:415-421`, Eq. (8))**: if `Q, F ≽ 0`, `K` is continuous on
+`[t₀, t_f]`,
 `problem1aSolutions A B Q F K t₀ t_f` is nonempty, and `(K t₁).rank = m` at some
 `t₁ ∈ [t₀, t_f]`, then `B` has full column rank `m`, `backwardSylvesterSol A Q B K F t₀ t_f t₁`
 is positive semidefinite, and `problem1aSolutions A B Q F K t₀ t_f` has a unique element given by
@@ -674,8 +680,8 @@ theorem problem1a_wellPosed_of_exists_rank_eq
     ⟨particularRPosDef B (P t₁) (K t₁), hR₀_mem, huniq⟩, hR₀_mem, huniq⟩
 
 /-- Horizontal concatenation `K_hat = [K(t₁), ..., K(t_s)] : Matrix (Fin m) (Fin s × Fin n) ℝ`
-of feedback snapshots (`\label{remark:R_time_variant_constant}`). -/
-def stackedGainSnapshots {n m s : ℕ}
+of feedback snapshots (Remark 3.7, `jssc-module.tex:436`). -/
+@[expose] def stackedGainSnapshots {n m s : ℕ}
     (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (t : Fin s → ℝ) :
     Matrix (Fin m) (Fin s × Fin n) ℝ :=
   Matrix.of fun r p ↦ K (t p.1) r p.2
@@ -686,8 +692,8 @@ theorem stackedGainSnapshots_def {n m s : ℕ}
     stackedGainSnapshots K t = Matrix.of fun r p ↦ K (t p.1) r p.2 := rfl
 
 /-- Vertical concatenation `P_hat` with `P_hatᵀ = [P(t₁)ᵀ, ..., P(t_s)ᵀ]` of backward Sylvester
-snapshots (`\label{remark:R_time_variant_constant}`). -/
-noncomputable def stackedSylvesterSnapshots {n m s : ℕ}
+snapshots (Remark 3.7, `jssc-module.tex:436`). -/
+@[expose] noncomputable def stackedSylvesterSnapshots {n m s : ℕ}
     (A Q : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (F : Matrix (Fin n) (Fin n) ℝ)
     (t₀ t_f : ℝ) (t : Fin s → ℝ) : Matrix (Fin s × Fin n) (Fin n) ℝ :=
@@ -701,7 +707,7 @@ theorem stackedSylvesterSnapshots_def {n m s : ℕ}
     stackedSylvesterSnapshots A Q B K F t₀ t_f t =
       Matrix.of fun p c ↦ backwardSylvesterSol A Q B K F t₀ t_f (t p.1) p.2 c := rfl
 
-/-- **Remark 2 (`\label{remark:R_time_variant_constant}`)**: if `Q, F ≽ 0`, `K` is continuous on
+/-- **Remark 3.7 (`jssc-module.tex:436-438`)**: if `Q, F ≽ 0`, `K` is continuous on
 `[t₀, t_f]`, and `s` snapshots `t i ∈ [t₀, t_f]` yield a full-row-rank stacked feedback matrix
 `K_hat` (`K_hat.rank = m`), then `K_hat * K_hatᵀ` is invertible and any
 `R ∈ problem1aSolutions A B Q F K t₀ t_f` is uniquely recovered by
@@ -777,9 +783,117 @@ theorem eq_neg_inv_mul_stackedSnapshots_of_mem_problem1aSolutions {s : ℕ}
             rw [hKP_eq']; simp only [Matrix.mul_assoc]
   exact ⟨hunit, hrec, fun R₁ hR₁ R₂ hR₂ ↦ (hrec R₁ hR₁).trans (hrec R₂ hR₂).symm⟩
 
+private lemma exists_stackedGainSnapshots_rank_eq_aux
+    {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {t₀ t_f : ℝ}
+    (hrow : ∀ v : Fin m → ℝ, (∀ t ∈ Set.Icc t₀ t_f, (K t)ᵀ *ᵥ v = 0) → v = 0) :
+    ∀ k : ℕ, ∀ (s : ℕ) (t : Fin s → ℝ),
+      0 < s → (∀ i : Fin s, t i ∈ Set.Icc t₀ t_f) →
+      m - (stackedGainSnapshots K t).rank ≤ k →
+      ∃ (s' : ℕ) (t' : Fin s' → ℝ), 0 < s' ∧ (∀ i : Fin s', t' i ∈ Set.Icc t₀ t_f) ∧
+        (stackedGainSnapshots K t').rank = m := by
+  classical
+  intro k
+  induction k with
+  | zero =>
+    intro s t hs hmem hle
+    have hle_m : (stackedGainSnapshots K t).rank ≤ m :=
+      (stackedGainSnapshots K t).rank_le_card_height.trans (Fintype.card_fin m).le
+    exact ⟨s, t, hs, hmem, le_antisymm hle_m (Nat.le_of_sub_eq_zero (Nat.le_zero.mp hle))⟩
+  | succ k ih =>
+    intro s t hs hmem hle
+    let K_hat := stackedGainSnapshots K t
+    by_cases hfull : K_hat.rank = m
+    · exact ⟨s, t, hs, hmem, hfull⟩
+    · have hle_m : K_hat.rank ≤ m := K_hat.rank_le_card_height.trans (Fintype.card_fin m).le
+      have hker_pos : 0 < Module.finrank ℝ (LinearMap.ker K_hatᵀ.mulVecLin) := by
+        have hdim := K_hatᵀ.mulVecLin.finrank_range_add_finrank_ker
+        rw [← Matrix.rank, rank_transpose, Module.finrank_fintype_fun_eq_card,
+          Fintype.card_fin] at hdim
+        omega
+      have hker_ne : LinearMap.ker K_hatᵀ.mulVecLin ≠ ⊥ := fun hbot ↦ by
+        rw [hbot, finrank_bot] at hker_pos; exact Nat.lt_irrefl 0 hker_pos
+      obtain ⟨v, hv_ker, hv_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker_ne
+      obtain ⟨t_new, ht_new_mem, ht_new_ne⟩ :
+          ∃ t_new ∈ Set.Icc t₀ t_f, (K t_new)ᵀ *ᵥ v ≠ 0 := by
+        by_contra! hzero; exact hv_ne (hrow v hzero)
+      let t' : Fin (s + 1) → ℝ := Fin.snoc t t_new
+      have ht'_mem : ∀ i : Fin (s + 1), t' i ∈ Set.Icc t₀ t_f := fun i ↦
+        Fin.lastCases (by simp [t', Fin.snoc_last, ht_new_mem])
+          (fun j ↦ by simp [t', Fin.snoc_castSucc, hmem j]) i
+      let K_hat' := stackedGainSnapshots K t'
+      have hker_le : LinearMap.ker K_hat'ᵀ.mulVecLin ≤ LinearMap.ker K_hatᵀ.mulVecLin := by
+        intro w hw; rw [LinearMap.mem_ker, mulVecLin_apply] at hw ⊢; ext ⟨i, j⟩
+        simpa [K_hat, K_hat', stackedGainSnapshots, mulVec, dotProduct, transpose_apply,
+          t', Fin.snoc_castSucc] using congrFun hw (i.castSucc, j)
+      have hv_not_ker' : v ∉ LinearMap.ker K_hat'ᵀ.mulVecLin := by
+        intro hv'; rw [LinearMap.mem_ker, mulVecLin_apply] at hv'; apply ht_new_ne; ext j
+        simpa [K_hat', stackedGainSnapshots, mulVec, dotProduct, transpose_apply,
+          t', Fin.snoc_last] using congrFun hv' (Fin.last s, j)
+      have hker_finrank_lt := Submodule.finrank_lt_finrank_of_lt
+        (lt_of_le_of_ne hker_le fun heq ↦ hv_not_ker' (heq ▸ hv_ker))
+      have hrank_lt : K_hat.rank < K_hat'.rank := by
+        have h1 := K_hatᵀ.mulVecLin.finrank_range_add_finrank_ker
+        have h2 := K_hat'ᵀ.mulVecLin.finrank_range_add_finrank_ker
+        rw [← Matrix.rank, rank_transpose, Module.finrank_fintype_fun_eq_card,
+          Fintype.card_fin] at h1 h2
+        omega
+      exact ih (s + 1) t' (Nat.succ_pos s) ht'_mem
+        (by dsimp only [K_hat, K_hat'] at hrank_lt; omega)
+
+/-- **Remark 3.7 (existential finite snapshot sequence, row-independence form)**
+(`jssc-module.tex:436-438`): if `t₀ ≤ t_f` and the rows of `K(t)` are linearly independent over
+`[t₀, t_f]`, then there exists a finite sequence `t : Fin s → ℝ` (`0 < s`) in `[t₀, t_f]` such
+that `stackedGainSnapshots K t` has full row rank `m`. -/
+theorem exists_stackedGainSnapshots_rank_eq_of_rowIndep
+    {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {t₀ t_f : ℝ}
+    (ht_le : t₀ ≤ t_f)
+    (hrow : ∀ v : Fin m → ℝ, (∀ t ∈ Set.Icc t₀ t_f, (K t)ᵀ *ᵥ v = 0) → v = 0) :
+    ∃ (s : ℕ) (t : Fin s → ℝ), 0 < s ∧ (∀ i : Fin s, t i ∈ Set.Icc t₀ t_f) ∧
+      (stackedGainSnapshots K t).rank = m :=
+  exists_stackedGainSnapshots_rank_eq_aux hrow m 1 (fun _ ↦ t₀) Nat.one_pos
+    (fun _ ↦ ⟨le_refl t₀, ht_le⟩) (Nat.sub_le m _)
+
+/-- **Remark 3.7 (existential finite snapshot sequence from `L₁` nonsingularity)**
+(`jssc-module.tex:436-438`): if `t₀ < t_f`, `K` is continuous on `[t₀, t_f]`, and
+`L₁ = gramFeedback K t₀ t_f` is nonsingular, then there exists a finite sequence `t : Fin s → ℝ`
+(`0 < s`) in `[t₀, t_f]` such that `K_hat = stackedGainSnapshots K t` has full row rank `m`. -/
+theorem exists_stackedGainSnapshots_rank_eq_of_isUnit_gramFeedback
+    {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {t₀ t_f : ℝ}
+    (ht : t₀ < t_f) (hK : ContinuousOn K (Set.Icc t₀ t_f))
+    (hL₁ : IsUnit (gramFeedback K t₀ t_f)) :
+    ∃ (s : ℕ) (t : Fin s → ℝ), 0 < s ∧ (∀ i : Fin s, t i ∈ Set.Icc t₀ t_f) ∧
+      (stackedGainSnapshots K t).rank = m :=
+  exists_stackedGainSnapshots_rank_eq_of_rowIndep ht.le
+    ((isUnit_gramFeedback_iff ht hK).mp hL₁)
+
+/-- **Remark 3.7 (full existential + multi-snapshot unique recovery from `L₁` nonsingularity)**
+(`jssc-module.tex:436-438`): if `t₀ < t_f`, `Q, F ≽ 0`, `K` is continuous on `[t₀, t_f]`, and
+`L₁ = gramFeedback K t₀ t_f` is nonsingular, then there exists a finite snapshot sequence
+`t : Fin s → ℝ` (`0 < s`) in `[t₀, t_f]` such that `K_hat = stackedGainSnapshots K t` has full
+row rank `m`, `K_hat * K_hatᵀ` is invertible, and any `R ∈ problem1aSolutions A B Q F K t₀ t_f`
+is uniquely recovered by `R = -((K_hat * K_hatᵀ)⁻¹ * K_hat * P_hat * B)`. -/
+theorem exists_stackedGainSnapshots_recovery_of_isUnit_gramFeedback
+    {A Q F : Matrix (Fin n) (Fin n) ℝ} {B : Matrix (Fin n) (Fin m) ℝ}
+    {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {t₀ t_f : ℝ}
+    (ht : t₀ < t_f) (hQ : Q.PosSemidef) (hF : F.PosSemidef)
+    (hK : ContinuousOn K (Set.Icc t₀ t_f))
+    (hL₁ : IsUnit (gramFeedback K t₀ t_f)) :
+    ∃ (s : ℕ) (t : Fin s → ℝ), 0 < s ∧ (∀ i : Fin s, t i ∈ Set.Icc t₀ t_f) ∧
+      let K_hat := stackedGainSnapshots K t
+      let P_hat := stackedSylvesterSnapshots A Q B K F t₀ t_f t
+      K_hat.rank = m ∧ IsUnit (K_hat * K_hatᵀ) ∧
+        (∀ R ∈ problem1aSolutions A B Q F K t₀ t_f,
+          R = -((K_hat * K_hatᵀ)⁻¹ * K_hat * P_hat * B)) ∧
+        (problem1aSolutions A B Q F K t₀ t_f).Subsingleton := by
+  obtain ⟨s, t, hs, ht_mem, hrank⟩ :=
+    exists_stackedGainSnapshots_rank_eq_of_isUnit_gramFeedback ht hK hL₁
+  obtain ⟨hunit, hrec, hsub⟩ :=
+    eq_neg_inv_mul_stackedSnapshots_of_mem_problem1aSolutions ht.le hQ hF hK ht_mem hrank
+  exact ⟨s, t, hs, ht_mem, hrank, hunit, hrec, hsub⟩
+
 end Problem1aPointwise
 
-/-! ### 4. Reconstruction When `P` Is Positive Semidefinite (Proposition 3 & Appendix B) -/
+/-! ### 4. Reconstruction When `P` Is Positive Semidefinite (Proposition 3.8 & Appendix B) -/
 
 section Proposition3
 
@@ -787,8 +901,8 @@ variable {n m : ℕ}
 
 /-- Particular symmetric solution
 `R₂ = -Bᵀ * P * K† - (K†)ᵀ * P * B + (K†)ᵀ * Kᵀ * Bᵀ * P * K†` of `Bᵀ * P = -R * K` when `P ≽ 0`
-(`\label{equ:particular_R1_K_dagger}`). -/
-noncomputable def particularRPosSemidef (B : Matrix (Fin n) (Fin m) ℝ)
+(Eq. (9), `jssc-module.tex:455`). -/
+@[expose] noncomputable def particularRPosSemidef (B : Matrix (Fin n) (Fin m) ℝ)
     (P : Matrix (Fin n) (Fin n) ℝ) (K : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
   -Bᵀ * P * K.pinv - K.pinvᵀ * P * B + K.pinvᵀ * Kᵀ * Bᵀ * P * K.pinv
@@ -799,7 +913,7 @@ theorem particularRPosSemidef_def (B : Matrix (Fin n) (Fin m) ℝ)
     particularRPosSemidef B P K =
       -Bᵀ * P * K.pinv - K.pinvᵀ * P * B + K.pinvᵀ * Kᵀ * Bᵀ * P * K.pinv := rfl
 
-/-- **Appendix B (`\label{appendix:R_P_posisemi}`)**: when `P ≽ 0` and `Bᵀ * P = -R_star * K` is
+/-- **Appendix B (`jssc-module.tex:1128-1137`)**: when `P ≽ 0` and `Bᵀ * P = -R_star * K` is
 consistent for some `R_star ≻ 0`, `R₂ = particularRPosSemidef B P K` is symmetric and satisfies
 `Bᵀ * P = -R₂ * K`. -/
 theorem particularRPosSemidef_props_of_feedbackEq
@@ -848,7 +962,7 @@ theorem particularRPosSemidef_props_of_feedbackEq
     _ = -(particularRPosSemidef B P K * K) := by rw [hR₂K]
     _ = -(particularRPosSemidef B P K) * K := (Matrix.neg_mul _ _).symm
 
-/-- **Proposition 3 (`\label{proposition:solutionR_Ppositivesemi-definite}`)** — symmetric
+/-- **Proposition 3.8 (`jssc-module.tex:453-463`)** — symmetric
 solution affine parametrization: when `P ≽ 0` and `Bᵀ * P = -R_star * K` is consistent for some
 `R_star ≻ 0`, the symmetric solutions of `Bᵀ * P = -R * K` are precisely
 `R = particularRPosSemidef B P K + Y` with `Y.IsSymm` and `Kᵀ * Y = 0`. -/
@@ -884,7 +998,7 @@ theorem isSymm_feedbackEq_iff_particularRPosSemidef_add
       _ = -((R₂ + Y) * K) := by rw [Matrix.neg_mul, Matrix.add_mul, hYK, add_zero]
       _ = -(R₂ + Y) * K := (Matrix.neg_mul _ _).symm
 
-/-- **Proposition 3 (`\label{equ:solution_set_R_positivesemi-definite_P}`)** — positive definite
+/-- **Proposition 3.8, Eq. (10) (`jssc-module.tex:459`)** — positive definite
 solution set `𝒱_R`: when `P ≽ 0` and `Bᵀ * P = -R_star * K` is consistent for some `R_star ≻ 0`,
 `R ≻ 0 ∧ Bᵀ * P = -R * K ↔
   R ≻ 0 ∧ ∃ Y, Y.IsSymm ∧ Kᵀ * Y = 0 ∧ R = particularRPosSemidef B P K + Y`. -/
@@ -905,14 +1019,14 @@ theorem posDef_feedbackEq_iff_particularRPosSemidef_add
 
 end Proposition3
 
-/-! ### 5. Reconstruction of `R` from Terminal Cost `F` — Problem 1(b) (Proposition 4) -/
+/-! ### 5. Reconstruction of `R` from Terminal Cost `F` — Problem 1(b) (Proposition 3.9) -/
 
 section Proposition4
 
 variable {n m : ℕ}
 
-/-- Rank-deficiency and full-rank characterization for `F * B` in Proposition 4
-(`\label{proposition:GivenFstar_uniqueRstar}`):
+/-- Rank-deficiency and full-rank characterization for `F * B` in Proposition 3.9
+(`jssc-module.tex:487-499`):
 1. In general, `B.rank = m ∧ F.PosDef → (F * B).rank = m`, and
    `(F * B).rank = m → B.rank = m ∧ K_f.rank = m`.
 2. When `m = n`, `(F * B).rank = n ↔ B.rank = n ∧ F.PosDef`. -/
@@ -942,7 +1056,7 @@ theorem rank_mul_eq_card_of_feedbackEq
     exact ⟨hB, hKf⟩
 
 /-- Full-rank equivalence `(F * B).rank = n ↔ B.rank = n ∧ F.PosDef` when `m = n`
-(`\label{proposition:GivenFstar_uniqueRstar}`). -/
+(Proposition 3.9, `jssc-module.tex:487`). -/
 theorem rank_mul_eq_card_iff_rank_eq_and_posDef
     {B F K_f : Matrix (Fin n) (Fin n) ℝ} (hF : F.PosSemidef)
     (hCons : ∃ R_star : Matrix (Fin n) (Fin n) ℝ, R_star.PosDef ∧ Bᵀ * F = -R_star * K_f) :
@@ -955,8 +1069,8 @@ theorem rank_mul_eq_card_iff_rank_eq_and_posDef
     F.rank_eq_card_iff_mulVec_injective.mp (by simpa using hFrank)
   exact ⟨hB, hF.posDef_iff_mulVec_injective.mpr hFinj⟩
 
-/-- **Proposition 4, Case 1 (`\label{proposition:GivenFstar_uniqueRstar}`,
-`\label{equ:Rsolutionspace_F_posi}`)**: when `F ≽ 0`, `Bᵀ * F = -R_star * K_f` is consistent for
+/-- **Proposition 3.9, Case 1 (`jssc-module.tex:487-491`, Eq. (11))**: when `F ≽ 0`, `Bᵀ * F =
+-R_star * K_f` is consistent for
 some `R_star ≻ 0`, and `(F * B).rank = m`, `R = particularRPosDef B F K_f` is the unique positive
 definite solution of `Bᵀ * F = -R * K_f`. -/
 theorem problem1b_terminal_unique_of_rank_eq
@@ -968,8 +1082,8 @@ theorem problem1b_terminal_unique_of_rank_eq
   have hKf := ((rank_mul_eq_card_of_feedbackEq hF hCons).2 hFB).2
   exact posDef_feedbackEq_iff_eq_particularRPosDef_of_rank_eq hF hCons hKf R
 
-/-- **Proposition 4, Case 2 (`\label{proposition:GivenFstar_uniqueRstar}`,
-`\label{equ:solution_space_R_F_psd}`)**: when `F ≽ 0`, `Bᵀ * F = -R_star * K_f` is consistent for
+/-- **Proposition 3.9, Case 2 (`jssc-module.tex:494-497`, Eq. (12))**: when `F ≽ 0`, `Bᵀ * F =
+-R_star * K_f` is consistent for
 some `R_star ≻ 0`, `(F * B).rank < m`, and `K_f.rank = B.rank`, the positive definite solutions `R`
 of `Bᵀ * F = -R * K_f` are precisely `R = particularRPosDef B F K_f + W * Wᵀ` with
 `W ∈ ℝ^{m × (m - r_b)}` of full column rank and `K_fᵀ * W = 0`. -/
@@ -984,7 +1098,7 @@ theorem problem1b_terminal_iff_of_rank_lt_of_rank_eq
         Function.Injective W.mulVec ∧ K_fᵀ * W = 0 ∧ R = particularRPosDef B F K_f + W * Wᵀ :=
   posDef_feedbackEq_iff_particularRPosDef_add_mul_transpose_of_rank_eq hF hCons hKf R
 
-/-- **Proposition 4, Case 3 (`\label{proposition:GivenFstar_uniqueRstar}`)**: when `F ≽ 0`,
+/-- **Proposition 3.9, Case 3 (`jssc-module.tex:498-499`)**: when `F ≽ 0`,
 `Bᵀ * F = -R_star * K_f` is consistent for some `R_star ≻ 0`, `(F * B).rank < m`, and
 `K_f.rank < B.rank`, the positive definite solutions `R` of `Bᵀ * F = -R * K_f` are precisely
 `R = particularRPosSemidef B F K_f + Y` with `R ≻ 0`, `Y.IsSymm`, and `K_fᵀ * Y = 0`. -/
@@ -1040,20 +1154,20 @@ private lemma rank_finTwoProj : (Matrix.of ![![(1 : ℝ), 0], ![0, 0]]).rank = 1
     ext i; fin_cases i <;> simp
   rw [hs, Finset.card_singleton]
 
-/-- Concrete `Fin 2` witnesses verifying Theorem 2 (both full-rank `r_b = 2` and rank-1 `r_b = 1`
-with explicit `W`), Proposition 2 (single-time unique recovery for Problem 1a), Proposition 3
-(`P ≽ 0` affine parametrization), and Proposition 4 (Problem 1b unique and rank-deficient terminal
+/-- Concrete `Fin 2` witnesses verifying Theorem 3.5 (both full-rank `r_b = 2` and rank-1 `r_b = 1`
+with explicit `W`), Proposition 3.6 (single-time unique recovery for Problem 1a), Proposition 3.8
+(`P ≽ 0` affine parametrization), and Proposition 3.9 (Problem 1b unique and rank-deficient terminal
 regimes):
-1. Theorem 2 (`r_b = 2`): `B = I₂`, `P = diag(2, 4)`, `K = diag(-1, -2)` recovers
+1. Theorem 3.5 (`r_b = 2`): `B = I₂`, `P = diag(2, 4)`, `K = diag(-1, -2)` recovers
    `particularRPosDef B P K = 2 • I₂` uniquely.
-2. Theorem 2 (`r_b = 1`): `B = diag(1, 0)`, `P = I₂`, `K = diag(-1, 0)` yields
+2. Theorem 3.5 (`r_b = 1`): `B = diag(1, 0)`, `P = I₂`, `K = diag(-1, 0)` yields
    `particularRPosDef B P K = diag(1, 0)` and `W = [0; 1]` with `Kᵀ * W = 0` and
    `particularRPosDef B P K + W * Wᵀ = I₂`.
-3. Proposition 2: the closed-loop rotation trajectory on `[0, 1]` at `t₁ = 0` uniquely recovers
+3. Proposition 3.6: the closed-loop rotation trajectory on `[0, 1]` at `t₁ = 0` uniquely recovers
    `R = I₂` in `problem1aSolutions`.
-4. Proposition 3: `B = I₂`, `P = diag(1, 0)`, `K = diag(-1, 0)` yields
+4. Proposition 3.8: `B = I₂`, `P = diag(1, 0)`, `K = diag(-1, 0)` yields
    `particularRPosSemidef B P K = diag(1, 0)` and `Y = diag(0, 3)` yields `R = diag(1, 3)`.
-5. Proposition 4: `(F * B).rank = 2` uniquely recovers `R = I₂` in `problem1bSolutions`, while
+5. Proposition 3.9: `(F * B).rank = 2` uniquely recovers `R = I₂` in `problem1bSolutions`, while
    `F = diag(1, 0)` with `B = I₂` and `K_f = diag(-1, 0)` falls in Case 3 (`K_f.rank < B.rank`). -/
 theorem inverseLQR_pointwise_fin2_witnesses :
     let P_pd : Matrix (Fin 2) (Fin 2) ℝ := diagonal ![(2 : ℝ), 4]
@@ -1201,7 +1315,126 @@ theorem inverseLQR_pointwise_fin2_witnesses :
     ⟨hProp4_case1, by rw [Matrix.mul_one, hB₁_rank]; norm_num,
       by rw [hK₁_rank, Matrix.rank_one, Fintype.card_fin]; norm_num⟩⟩
 
-/-- **Counterexample to the rectangular `F ∈ 𝕊ⁿ₊₊` necessity claim in Proposition 4**:
+/-- **Concrete `Fin 2` witness for Remark 3.7 (`jssc-module.tex:436-438`)**:
+with $A = [[0, 0], [-1, 0]]$, $B = I_2$, $Q = 0$, $R = I_2$, and
+$F = \frac{3}{5} [[1, 1], [1, 1]]$ on $[0, 1]$, the optimal gain
+$K(t) = -(3 - t^3/3 - t)^{-1} [t; 1] [t, 1]$ has `(K t).rank = 1 < 2` at **every**
+`t ∈ [0, 1]`, yet `gramFeedback K 0 1` is `IsUnit`, the existential theorem produces a
+full-row-rank snapshot sequence, and `![0, 1]` explicitly recovers `R = I₂`. -/
+theorem remark3_7_multiSnapshot_fin2_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 0], ![-1, 0]]
+    let B : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let Q : Matrix (Fin 2) (Fin 2) ℝ := 0
+    let F : Matrix (Fin 2) (Fin 2) ℝ := (3 / 5 : ℝ) • Matrix.of ![![1, 1], ![1, 1]]
+    let K : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun t ↦
+      -((3 - t ^ 3 / 3 - t)⁻¹ • Matrix.of ![![t ^ 2, t], ![t, 1]])
+    IsGeneratedFeedback A B Q F 1 K 0 1 ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, (K t).rank < 2) ∧
+      IsUnit (gramFeedback K 0 1) ∧
+      (stackedGainSnapshots K ![0, 1]).rank = 2 ∧
+      (∃ (s : ℕ) (t : Fin s → ℝ), 0 < s ∧ (∀ i : Fin s, t i ∈ Set.Icc (0 : ℝ) 1) ∧
+        (stackedGainSnapshots K t).rank = 2) ∧
+      (∀ R ∈ problem1aSolutions A B Q F K 0 1, R = 1) := by
+  intro A B Q F K
+  let d : ℝ → ℝ := fun t ↦ 3 - t ^ 3 / 3 - t
+  let M : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun t ↦ Matrix.of ![![t ^ 2, t], ![t, 1]]
+  let P : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun t ↦ (d t)⁻¹ • M t
+  have hd_pos : ∀ t ∈ Set.Icc (0 : ℝ) 1, 0 < d t := fun t ht ↦ by
+    have h1 : t ^ 3 ≤ 1 := pow_le_one₀ ht.1 ht.2
+    dsimp only [d]; linarith [ht.2]
+  have hd_ne : ∀ t ∈ Set.Icc (0 : ℝ) 1, d t ≠ 0 := fun t ht ↦ (hd_pos t ht).ne'
+  have hF_psd : F.PosSemidef := by
+    let C : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun _ _ ↦ 1
+    have hF_eq : F = (3 / 5 : ℝ) • (C * Cᴴ) := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [F, C, Matrix.mul_apply]
+    rw [hF_eq]
+    exact (posSemidef_self_mul_conjTranspose C).smul (by norm_num : (0 : ℝ) ≤ 3 / 5)
+  have hP_end : P 1 = F := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [P, d, M, F] <;> norm_num
+  have hK_cont : ContinuousOn K (Set.Icc (0 : ℝ) 1) := by
+    have hinv : ContinuousOn (fun t ↦ (d t)⁻¹) (Set.Icc (0 : ℝ) 1) :=
+      ((continuousOn_const.sub ((continuousOn_id.pow 3).div_const 3)).sub
+        continuousOn_id).inv₀ hd_ne
+    have hM : Continuous M := continuous_matrix fun i j ↦ by
+      fin_cases i <;> fin_cases j <;> (dsimp only [M]; fun_prop)
+    exact (hinv.smul hM.continuousOn).neg
+  have hSylv : IsBackwardSylvesterOn A Q B K P 0 1 := by
+    rw [isBackwardSylvesterOn_iff]; intro t ht
+    have h2 : HasDerivAt (fun s : ℝ ↦ s ^ 2) (2 * t) t :=
+      (((hasDerivAt_id t).mul (hasDerivAt_id t)).congr_deriv
+        (by change (1 : ℝ) * t + t * 1 = 2 * t; ring)).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun s ↦ by simp [sq])
+    have h3 : HasDerivAt (fun s : ℝ ↦ s ^ 3 / 3) (t ^ 2) t :=
+      ((((hasDerivAt_id t).mul h2).div_const (3 : ℝ)).congr_deriv
+        (by change (1 * t ^ 2 + t * (2 * t)) / 3 = t ^ 2; ring)).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall fun s ↦ by simp; ring)
+    have hd_deriv : HasDerivAt d (-t ^ 2 - 1) t :=
+      (((hasDerivAt_const t (3 : ℝ)).sub h3).sub (hasDerivAt_id t)).congr_deriv (by ring)
+    have hinv : HasDerivAt (fun s ↦ (d s)⁻¹) ((t ^ 2 + 1) * (d t)⁻¹ ^ 2) t :=
+      (hd_deriv.inv (hd_ne t ht)).congr_deriv (by rw [inv_pow]; ring)
+    let E00 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1, 0], ![0, 0]]
+    let E01 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 1], ![1, 0]]
+    let E11 : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 0], ![0, 1]]
+    open scoped Matrix.Norms.Elementwise in
+    have hm : HasDerivAt M ((2 * t) • E00 + (1 : ℝ) • E01) t :=
+      (((h2.smul_const E00).add ((hasDerivAt_id t).smul_const E01)).add_const
+        E11).congr_of_eventuallyEq (Filter.Eventually.of_forall fun s ↦ by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [M, E00, E01, E11])
+    open scoped Matrix.Norms.Elementwise in
+    refine ((hinv.smul hm).hasDerivWithinAt).congr_deriv ?_
+    have hK_def : K t = -((d t)⁻¹ • M t) := rfl
+    rw [hK_def]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      · simp [-inv_pow, A, B, Q, P, M, E00, E01, Matrix.mul_apply, Fin.sum_univ_two]; ring
+  have hdre : Set.EqOn P (matrixDRESol A B Q 1 F 0 1) (Set.Icc 0 1) :=
+    eqOn_matrixDRESol_of_isBackwardSylvesterOn zero_le_one PosSemidef.zero PosDef.one hF_psd
+      hSylv (fun t _ ↦ by ext i j; fin_cases i <;> fin_cases j <;> simp [B, K, P, M, d]) hP_end
+  have hGen : IsGeneratedFeedback A B Q F 1 K 0 1 := by
+    refine ⟨PosSemidef.zero, hF_psd, PosDef.one, fun t ht ↦ ?_⟩
+    rw [← hdre ht]; ext i j; fin_cases i <;> fin_cases j <;> simp [B, K, P, M, d]
+  have hK_rank_lt : ∀ t ∈ Set.Icc (0 : ℝ) 1, (K t).rank < 2 := fun t _ ↦ by
+    let c : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun i _ ↦ if i = 0 then -(d t)⁻¹ * t else -(d t)⁻¹
+    let r : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ j ↦ if j = 0 then t else 1
+    have hK_eq : K t = c * r := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [K, d, c, r, Matrix.mul_apply]; ring
+    have hc_le : c.rank ≤ 1 := by simpa only [Fintype.card_fin] using c.rank_le_width
+    have hle : (K t).rank ≤ 1 := hK_eq ▸ (rank_mul_le_left c r).trans hc_le
+    omega
+  have hL₁_unit : IsUnit (gramFeedback K 0 1) := by
+    rw [isUnit_gramFeedback_iff zero_lt_one hK_cont]; intro v hv
+    have h0_1 := congrFun (hv 0 ⟨le_refl 0, zero_le_one⟩) 1
+    have h1_0 := congrFun (hv 1 ⟨zero_le_one, le_refl 1⟩) 0
+    simp only [K, mulVec, dotProduct, transpose_apply, Matrix.neg_apply,
+      Fin.sum_univ_two, Pi.zero_apply] at h0_1 h1_0
+    norm_num at h0_1 h1_0
+    have hv1 : v 1 = 0 := by linarith
+    have hv0 : v 0 = 0 := by linarith
+    ext i; fin_cases i <;> assumption
+  have hsnap_rank : (stackedGainSnapshots K ![0, 1]).rank = 2 := by
+    have hinj : Function.Injective (stackedGainSnapshots K ![0, 1])ᵀ.mulVec := by
+      intro v w hvw; rw [← sub_eq_zero]
+      have hsub : (stackedGainSnapshots K ![0, 1])ᵀ *ᵥ (v - w) = 0 := by
+        rw [mulVec_sub, hvw, sub_self]
+      have hz0 := congrFun hsub (0, 1); have hz1 := congrFun hsub (1, 0)
+      simp only [stackedGainSnapshots, K, mulVec, dotProduct, transpose_apply, of_apply,
+        Matrix.neg_apply, Fin.sum_univ_two, cons_val_zero, cons_val_one, Pi.zero_apply] at hz0 hz1
+      norm_num at hz0 hz1
+      have h1 : (v - w) 1 = 0 := by rw [Pi.sub_apply]; linarith
+      have h0 : (v - w) 0 = 0 := by rw [Pi.sub_apply]; linarith
+      ext i; fin_cases i <;> assumption
+    rw [← rank_transpose]
+    have hr := (stackedGainSnapshots K ![0, 1])ᵀ.rank_eq_card_iff_mulVec_injective.mpr hinj
+    simpa only [Fintype.card_fin] using hr
+  obtain ⟨s, t, hs, ht_mem, hrank, _, hrec, _⟩ :=
+    exists_stackedGainSnapshots_recovery_of_isUnit_gramFeedback zero_lt_one PosSemidef.zero
+      hF_psd hK_cont hL₁_unit
+  have hP1a_1 : (1 : Matrix (Fin 2) (Fin 2) ℝ) ∈ problem1aSolutions A B Q F K 0 1 :=
+    (mem_problem1aSolutions_iff_isGeneratedFeedback zero_le_one PosSemidef.zero hF_psd hK_cont).mpr
+      hGen
+  exact ⟨hGen, hK_rank_lt, hL₁_unit, hsnap_rank, ⟨s, t, hs, ht_mem, hrank⟩,
+    fun R hR ↦ (hrec R hR).trans (hrec 1 hP1a_1).symm⟩
+
+/-- **Counterexample to the rectangular `F ∈ 𝕊ⁿ₊₊` necessity claim in Proposition 3.9**:
 for `n = 2`, `m = 1` (`1 ≤ m ≤ n`), `A = 0`, `B = [1; 0]`, `Q = 0`, `F = diag(1, 0) ∈ 𝕊²₊`,
 `R = [1] ∈ 𝕊¹₊₊`, and `K(t) = [-(2 - t)⁻¹, 0]` on `[0, 1]`, all standing LQR assumptions hold
 (`IsGeneratedFeedback A B Q F R K 0 1`) and `(F * B).rank = 1 = m`, yet `¬ F.PosDef`. -/

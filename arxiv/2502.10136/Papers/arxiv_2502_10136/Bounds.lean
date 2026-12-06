@@ -21,44 +21,44 @@ import PaperLib.Combinatorics.GirthRamseyTheory.CycleGirth
 
 Formalizes the radius upper bound, girth lower bound, sufficient condition for attaining
 `rc(G) = rad(G) - 1`, and exact radius capture numbers for cycle graphs from Section 3
-(`\label{sec:bounds}`, excluding `\label{thm:poly}`) of Tanja Dravec, Vesna Iršič Chenoweth,
+(excluding Corollary 5) of Tanja Dravec, Vesna Iršič Chenoweth,
 and Andrej Taranenko, *The radius capture number* (`arXiv:2502.10136`), verified under standard
 Lean axioms.
 
 ## Main declarations
 
 * `Papers.arxiv_2502_10136.isRadiusCaptureWin_radius_sub_one` and
-  `radiusCaptureNumber_le_radius_sub_one`: Theorem establishing $\mathrm{rc}(G) \le
+  `radiusCaptureNumber_le_radius_sub_one`: Theorem 3 establishing $\mathrm{rc}(G) \le
   \mathrm{rad}(G) - 1$ for every
   connected graph `G`.
 * `Papers.arxiv_2502_10136.radius_cycleGraph`,
   `Papers.arxiv_2502_10136.radiusCaptureNumber_cycleGraph_two_mul`, and
   `Papers.arxiv_2502_10136.radiusCaptureNumber_cycleGraph_two_mul_eq_radius_sub_one`: sharpness
-  of `\label{thm:boundRad}` on even cycle graphs $C_{2m}$.
+  of Theorem 3 on even cycle graphs $C_{2m}$.
 * `Papers.arxiv_2502_10136.radiusCaptureNumber_eq_radius_sub_one_of_isStepOrStay`: sufficient
   distance-preservation condition ensuring $\mathrm{rc}(G) = \mathrm{rad}(G) - 1$.
-* `girth_div_two_sub_one_le_radiusCaptureNumber`: Theorem proving $\lfloor g(G) / 2 \rfloor - 1
+* `girth_div_two_sub_one_le_radiusCaptureNumber`: Theorem 6 proving $\lfloor g(G) / 2 \rfloor - 1
   \le \mathrm{rc}(G)$ for every
   connected graph `G`.
 * `Papers.arxiv_2502_10136.girth_cycleGraph`,
   `Papers.arxiv_2502_10136.radiusCaptureNumber_cycleGraph`,
   `Papers.arxiv_2502_10136.radiusCaptureNumber_cycleGraph_eq_girth_div_two_sub_one`, and
   `Papers.arxiv_2502_10136.radiusCaptureNumber_cycleGraph_eq_radius_sub_one`: exact radius
-  capture numbers of cycle graphs $C_n$ showing sharpness of `\label{thm:BoundGirth}` for all
+  capture numbers of cycle graphs $C_n$ showing sharpness of Theorem 6 for all
   $n \ge 4$.
 
 ## Source correspondence
 
 * Section 3 (Bounds and complexity, `main.tex`,
-  lines 123–165, excluding `\label{thm:poly}`):
-  * Theorem (`\label{thm:boundRad}`, lines 127–133): `isRadiusCaptureWin_radius_sub_one`,
+  lines 123–165, excluding Corollary 5):
+  * Theorem 3 (lines 127–133): `isRadiusCaptureWin_radius_sub_one`,
     `radiusCaptureNumber_le_radius_sub_one`.
   * Even-cycle sharpness remark (line 135): `radius_cycleGraph`,
     `radiusCaptureNumber_cycleGraph_two_mul`,
     `radiusCaptureNumber_cycleGraph_two_mul_eq_radius_sub_one`.
   * Sufficient condition for `rc(G) = rad(G) - 1` (line 137):
     `radiusCaptureNumber_eq_radius_sub_one_of_isStepOrStay`.
-  * Theorem (`\label{thm:BoundGirth}`, lines 154–162):
+  * Theorem 6 (lines 154–162):
     `girth_div_two_sub_one_le_radiusCaptureNumber`.
   * Cycle sharpness remark (line 164): `girth_cycleGraph`, `radiusCaptureNumber_cycleGraph`,
     `radiusCaptureNumber_cycleGraph_eq_girth_div_two_sub_one`,
@@ -533,7 +533,7 @@ theorem radiusCaptureNumber_cycleGraph_eq_radius_sub_one {n : ℕ} (hn : 1 ≤ n
         simpa using (radiusCaptureNumber_top (V := Fin 3))
       · exact radiusCaptureNumber_cycleGraph hn4
 
-/-- Sharpness of `\label{thm:boundRad}` on even cycles: for `1 ≤ m`,
+/-- Sharpness of Theorem 3 on even cycles: for `1 ≤ m`,
 `radiusCaptureNumber (cycleGraph (2 * m)) = ((m - 1 : ℕ) : ℕ∞)`. -/
 theorem radiusCaptureNumber_cycleGraph_two_mul {m : ℕ} (hm : 1 ≤ m) :
     radiusCaptureNumber (cycleGraph (2 * m)) = ((m - 1 : ℕ) : ℕ∞) := by
@@ -541,7 +541,7 @@ theorem radiusCaptureNumber_cycleGraph_two_mul {m : ℕ} (hm : 1 ≤ m) :
   rwa [radius_cycleGraph (by omega), Nat.mul_div_right _ (by decide),
     ← Nat.cast_one, ← ENat.natCast_sub] at h
 
-/-- Sharpness of `\label{thm:boundRad}` on even cycles in radius form: for `1 ≤ m`,
+/-- Sharpness of Theorem 3 on even cycles in radius form: for `1 ≤ m`,
 `radiusCaptureNumber (cycleGraph (2 * m)) = (cycleGraph (2 * m)).radius - 1`. -/
 theorem radiusCaptureNumber_cycleGraph_two_mul_eq_radius_sub_one {m : ℕ} (hm : 1 ≤ m) :
     radiusCaptureNumber (cycleGraph (2 * m)) = (cycleGraph (2 * m)).radius - 1 :=

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Urmisha Chatterjee, Karissa Huang,
    Ritabrata Karmakar, B. R. Vinay Kumar, Gábor Lugosi, Nandan Malhotra, Anirban Mandal, Maruf
-   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543 (draft 2026-05-28),
+   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543v2 (draft 2026-05-28),
    https://arxiv.org/abs/2506.21543. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,10 +39,11 @@ condition.
 
 ## Source correspondence
 
-From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543`,
+From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543v2`,
 draft 2026-05-28):
 
-- Section 3.2 and Section 4.6:
+- Section 3.2 (Theorem 3.7, `arxiv_draft_May28_2026.tex:280-284`) and Section 4.6
+  (`arxiv_draft_May28_2026.tex:433-497`):
   - The literal optimal-risk statement (`R(T^*) → 0` when `¬ Q ≪ P` and `k n → ∞`, without
     requiring `k n ≤ n / 2`) is already proved in `RiskAndLikelihood.lean` as
     `tendsto_testRisk_optimalTest_of_not_absolutelyContinuous`.
@@ -53,19 +54,20 @@ draft 2026-05-28):
 
 ## Formalization Notes
 
-In Section 4.6 (`\label{thm:unknown_P_Q}` proof), the argument makes three simplifications that
-are repaired in this formalization:
-1. It claims that `¬ Q ≪ P` guarantees an interval `I` with `P I = 0` and `Q I > 0`, which fails
-   when `P` is supported on `ℚ` and `Q = Unif(0, 1)`; hence `tendsto_testRisk_intervalScanTest`
-   assumes `∃ I : Set ℝ, I.OrdConnected ∧ P I = 0 ∧ 0 < Q.real I`.
-2. In the permutation-counting bound for a fixed interval hitting `m` edges, the factor counting
-   subsets of size `m` inside `E(S)` is omitted, and the union bound over all `S` overcounts
-   small edge supports near `k = n / 2`; `tendsto_typeI_intervalScanTest` avoids both issues by
-   summing directly over `k`-edge sets of vertex support at most `k` and treating `k ≤ n / 6` and
-   `n / 6 < k ≤ n / 2` separately.
-3. In the Type II error bound, using threshold `Q(I) ≥ 1 / k` yields binomial mean `(k - 1) / 2 < k`
-   rather than above `k`; using fixed `q₀ = Q.real I > 0` yields mean `k.choose 2 * q₀ ≫ k` and
-   exponential Hoeffding decay `exp (-c * k^2)`.
+In Section 4.6 (proof of Theorem 3.7, `arxiv_draft_May28_2026.tex:436-494`), the argument makes
+three simplifications that are repaired in this formalization:
+1. It claims (`arxiv_draft_May28_2026.tex:436,486`) that `¬ Q ≪ P` guarantees an interval `I`
+   with `P I = 0` and `Q I > 0`, which fails when `P` is supported on `ℚ` and `Q = Unif(0, 1)`;
+   hence `tendsto_testRisk_intervalScanTest` assumes
+   `∃ I : Set ℝ, I.OrdConnected ∧ P I = 0 ∧ 0 < Q.real I`.
+2. In the permutation-counting bound for a fixed interval hitting `m` edges
+   (`arxiv_draft_May28_2026.tex:467-479`), the factor counting subsets of size `m` inside `E(S)` is
+   omitted, and the union bound over all `S` overcounts small edge supports near `k = n / 2`;
+   `tendsto_typeI_intervalScanTest` avoids both issues by summing directly over `k`-edge sets of
+   vertex support at most `k` and treating `k ≤ n / 6` and `n / 6 < k ≤ n / 2` separately.
+3. In the Type II error bound (`arxiv_draft_May28_2026.tex:487-494`), using threshold `Q(I) ≥ 1 / k`
+   yields binomial mean `(k - 1) / 2 < k` rather than above `k`; using fixed `q₀ = Q.real I > 0`
+   yields mean `k.choose 2 * q₀ ≫ k` and exponential Hoeffding decay `exp (-c * k^2)`.
 -/
 
 public section

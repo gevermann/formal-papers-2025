@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José Luis Castiglioni, Rodolfo C.
    Ertola-Biraben, "Rough sets semantics for the three-valued extension of first-order Priest's
-   da Costa logic", arXiv:2505.09302, https://arxiv.org/abs/2505.09302. Original paper copyright
+   da Costa logic", arXiv:2505.09302v1, https://arxiv.org/abs/2505.09302. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,14 +18,14 @@ public import «Papers».arxiv_2505_09302.ModalDeduction
 /-!
 # Equivalence Translations between `ID₃` and `I□₃` (Section 2.2)
 
-This module formalizes Subsection 2.2 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302`),
+This module formalizes Subsection 2.2 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302v1`),
 establishing syntactic equivalence between the dual-negation calculus $\mathbf{ID_3}$ and the
 modal calculus $\mathbf{I\Box_3}$ via the mutual translations $()^t$ (`Formula.toModal`,
 replacing $D$ by $\neg\Box$) and $()^s$ (`ModalFormula.toFormula`, replacing $\Box$ by $\neg D$):
 
-- **Lemma 3 (`\label{equi}`, `lemma_equi_i`, `lemma_equi_ii`)**: Round-trip interderivability
+- **Lemma 3 (`lemma_equi_i`, `lemma_equi_ii`)**: Round-trip interderivability
   $\alpha \dashv\vdash_D (\alpha^t)^s$ and $\beta \dashv\vdash_\Box (\beta^s)^t$.
-- **Lemma 4 (`\label{HTRANS}`, `lemma_HTRANS_i`, `lemma_HTRANS_ii`)**: Translation of consequence
+- **Lemma 4 (`lemma_HTRANS_i`, `lemma_HTRANS_ii`)**: Translation of consequence
   $\Gamma \vdash_D \alpha \implies \Gamma^t \vdash_\Box \alpha^t$ and
   $\Gamma \vdash_\Box \alpha \implies \Gamma^s \vdash_D \alpha^s$.
 - **Theorem 1 (`Section 2.2`, `thm_translation_equiv_i`, `thm_translation_equiv_ii`)**: Full
@@ -33,7 +33,7 @@ replacing $D$ by $\neg\Box$) and $()^s$ (`ModalFormula.toFormula`, replacing $\B
   $\Gamma \vdash_\Box \alpha \iff \Gamma^s \vdash_D \alpha^s$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_09302
 
@@ -42,7 +42,7 @@ universe u v
 section TranslationEquivalence
 variable {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var] [Infinite Var]
 
-/-- Lemma 3(i) (`\label{equi}`, Section 2.2, line 569): `α ⊣⊢_D (α^t)^s` for every
+/-- Lemma 3(i) (Section 2.2, line 569): `α ⊣⊢_D (α^t)^s` for every
 $\mathbf{ID}_3$-formula `α`. -/
 theorem lemma_equi_i (α : Formula Rel Var) :
     Derives {α} α.toModal.toFormula ∧ Derives {α.toModal.toFormula} α := by
@@ -77,7 +77,7 @@ theorem lemma_equi_i (α : Formula Rel Var) :
   | all x _ ih => exact (prop_SD_iii ih (.all x .here)).symm
   | ex x _ ih => exact (prop_SD_iii ih (.ex x .here)).symm
 
-/-- Lemma 3(ii) (`\label{equi}`, Section 2.2, line 571): `β ⊣⊢_□ (β^s)^t` for every
+/-- Lemma 3(ii) (Section 2.2, line 571): `β ⊣⊢_□ (β^s)^t` for every
 $\mathbf{I\Box_3}$-formula `β`. -/
 theorem lemma_equi_ii (β : ModalFormula Rel Var) :
     ModalDerives {β} β.toFormula.toModal ∧ ModalDerives {β.toFormula.toModal} β := by
@@ -152,14 +152,8 @@ private theorem finDerives_toModal {Δ : List (Formula Rel Var)} {α : Formula R
   | exElim S _ _ ih₁ ih₂ =>
     refine .exElim S ih₁ fun y hy ↦ ?_
     simpa only [Formula.toModal_subst, List.map_cons] using ih₂ y hy
-  | @constDomain Δ x α Q hx _ ih =>
-    have hx' : x ∉ α.toModal.freeVars := by simpa only [Formula.freeVars_toModal] using hx
-    exact .constDomain hx' ih
-  | doubleNegShift _ ih => exact .doubleNegShift ih
-  | dualNegOr _ _ ih₁ ih₂ => exact .negBoxOr ih₁ ih₂
-  | dualNegShift _ ih => exact .negBoxShift ih
 
-/-- Lemma 4(i) (`\label{HTRANS}`, Section 2.2, line 582): `Γ ⊢_D α ⟹ Γ^t ⊢_□ α^t`. -/
+/-- Lemma 4(i) (Section 2.2, line 582): `Γ ⊢_D α ⟹ Γ^t ⊢_□ α^t`. -/
 theorem lemma_HTRANS_i {Γ : Set (Formula Rel Var)} {α : Formula Rel Var}
     (h : Derives Γ α) : ModalDerives (Formula.toModal '' Γ) α.toModal := by
   rcases h with ⟨Δ, hΔ, hd⟩
@@ -246,43 +240,8 @@ private theorem modalFinDerives_toFormula {Δ : List (ModalFormula Rel Var)}
   | exElim S _ _ ih₁ ih₂ =>
     refine .exElim S ih₁ fun y hy ↦ ?_
     simpa only [ModalFormula.toFormula_subst, List.map_cons] using ih₂ y hy
-  | @constDomain Δ x α Q hx _ ih =>
-    have hx' : x ∉ α.toFormula.freeVars := by
-      simpa only [ModalFormula.freeVars_toFormula] using hx
-    exact .constDomain hx' ih
-  | doubleNegShift _ ih => exact .doubleNegShift ih
-  | @negBoxOr Δ₀ α₀ β₀ _ _ ih₁ ih₂ =>
-    have hd₁ : Derives {ψ | ψ ∈ Δ₀.map ModalFormula.toFormula} (.dualNeg α₀.toFormula) :=
-      lemma_DND.mp ⟨Δ₀.map ModalFormula.toFormula, fun _ hφ ↦ hφ, ih₁⟩
-    have hd₂ : Derives {ψ | ψ ∈ Δ₀.map ModalFormula.toFormula} (.dualNeg β₀.toFormula) :=
-      lemma_DND.mp ⟨Δ₀.map ModalFormula.toFormula, fun _ hφ ↦ hφ, ih₂⟩
-    rcases hd₁ with ⟨Δ₁, hΔ₁, hd₁'⟩
-    rcases hd₂ with ⟨Δ₂, hΔ₂, hd₂'⟩
-    have hor : Derives {ψ | ψ ∈ Δ₀.map ModalFormula.toFormula}
-        (.neg (.neg (.dualNeg (.or α₀.toFormula β₀.toFormula)))) :=
-      lemma_DND.mpr ⟨Δ₀.map ModalFormula.toFormula, fun _ hφ ↦ hφ,
-        .dualNegOr (hd₁'.weaken hΔ₁) (hd₂'.weaken hΔ₂)⟩
-    rcases hor with ⟨Δ', hΔ', hor'⟩
-    simpa only [ModalFormula.toFormula_neg, ModalFormula.toFormula_box,
-      ModalFormula.toFormula_or] using hor'.weaken hΔ'
-  | @negBoxShift Δ₀ x α₀ _ ih =>
-    have hall : FinDerives (Δ₀.map ModalFormula.toFormula) (.all x (.dualNeg α₀.toFormula)) := by
-      refine .allIntro ∅ fun y _ ↦ ?_
-      have hd₁ : Derives {ψ | ψ ∈ Δ₀.map ModalFormula.toFormula}
-          (.neg (.neg (.dualNeg (α₀.toFormula.subst x y)))) := by
-        refine ⟨Δ₀.map ModalFormula.toFormula, fun _ hφ ↦ hφ, ?_⟩
-        simpa only [ModalFormula.toFormula_neg, ModalFormula.toFormula_box,
-          Formula.subst_neg, Formula.subst_dualNeg] using FinDerives.allElim (y := y) ih
-      rcases lemma_DND.mp hd₁ with ⟨Δ', hΔ', hd₂'⟩
-      simpa only [Formula.subst_dualNeg] using hd₂'.weaken hΔ'
-    have hex : Derives {ψ | ψ ∈ Δ₀.map ModalFormula.toFormula}
-        (.neg (.neg (.dualNeg (.ex x α₀.toFormula)))) :=
-      lemma_DND.mpr ⟨Δ₀.map ModalFormula.toFormula, fun _ hφ ↦ hφ, .dualNegShift hall⟩
-    rcases hex with ⟨Δ', hΔ', hex'⟩
-    simpa only [ModalFormula.toFormula_neg, ModalFormula.toFormula_box,
-      ModalFormula.toFormula_ex] using hex'.weaken hΔ'
 
-/-- Lemma 4(ii) (`\label{HTRANS}`, Section 2.2, line 584): `Γ ⊢_□ α ⟹ Γ^s ⊢_D α^s`. -/
+/-- Lemma 4(ii) (Section 2.2, line 584): `Γ ⊢_□ α ⟹ Γ^s ⊢_D α^s`. -/
 theorem lemma_HTRANS_ii {Γ : Set (ModalFormula Rel Var)} {α : ModalFormula Rel Var}
     (h : ModalDerives Γ α) : Derives (ModalFormula.toFormula '' Γ) α.toFormula := by
   rcases h with ⟨Δ, hΔ, hd⟩

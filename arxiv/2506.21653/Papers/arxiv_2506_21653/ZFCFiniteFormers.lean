@@ -17,11 +17,12 @@ public import Papers.arxiv_2506_21653.Defs
 
 ZFC set-theoretic API for base types (`zfEmpty`, `zfStar`, `zfNat`, `zfBool`), internal function
 graphs and evaluation (`zfGraph`, `zfGraphPair`, `zfApply`, `zfFuncEquiv`), and finite limits and
-colimits (`ZFSet.prod`, `zfEqualizer`, `zfCoprod`, `zfQuot`, `zfCoequalizer`, `zfPullback`,
-`zfPushout`), with canonical equivalences, cardinal/rank bounds, and Grothendieck universe closure.
+colimits (`ZFSet.prod`, `zfProd_mem_of_isGrothendieckUniverse`, `zfEqualizer`, `zfCoprod`, `zfQuot`,
+`zfCoequalizer`, `zfPullback`, `zfPushout`), with canonical equivalences, cardinal/rank bounds,
+and Grothendieck universe closure.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -86,7 +87,7 @@ theorem zfNat_mem_vonNeumann_ord {κ : Cardinal.{u}} (hκ : κ.IsInaccessible) :
 /-- The two-element ZFC set `{∅, {∅}}` representing booleans. -/
 def zfBool : ZFSet.{u} := {∅, {∅}}
 /-- Unfolding equation for `zfBool`. -/
-theorem zfBool_def : zfBool.{u} = {∅, {∅}} := rfl
+theorem zfBool_def : zfBool.{u} = {∅, {∅}} := by rfl
 /-- Membership characterization for `zfBool`. -/
 @[simp, grind =] theorem mem_zfBool_iff {x : ZFSet.{u}} :
     x ∈ zfBool.{u} ↔ x = ∅ ∨ x = {∅} := by rw [zfBool_def, mem_pair]
@@ -175,10 +176,10 @@ noncomputable def zfFuncEquiv (A B : ZFSet.{u}) : (A → B) ≃ ZFSet.funs A B w
   right_inv g := Subtype.ext (zfGraph_zfApply_eq (mem_funs.1 g.2))
 /-- Forward evaluation of `zfFuncEquiv` as a ZFC graph. -/
 @[simp] theorem zfFuncEquiv_apply (A B : ZFSet.{u}) (f : A → B) :
-    (zfFuncEquiv A B f : ZFSet.{u}) = zfGraph fun a ↦ (f a).1 := rfl
+    (zfFuncEquiv A B f : ZFSet.{u}) = zfGraph fun a ↦ (f a).1 := by rfl
 /-- Inverse evaluation of `zfFuncEquiv` via `zfApply`. -/
 @[simp] theorem zfFuncEquiv_symm_apply (A B : ZFSet.{u}) (g : ZFSet.funs A B) (a : A) :
-    ((zfFuncEquiv A B).symm g a : ZFSet.{u}) = zfApply g.1 a.1 := rfl
+    ((zfFuncEquiv A B).symm g a : ZFSet.{u}) = zfApply g.1 a.1 := by rfl
 
 /-- If `∃ w, ZFSet.pair x w ∈ g`, then `(zfApply g x).rank < g.rank`. -/
 theorem rank_zfApply_lt_of_exists_pair {g x : ZFSet.{u}} (h : ∃ w, ZFSet.pair x w ∈ g) :
@@ -221,7 +222,7 @@ def zfEqualizer (A B : ZFSet.{u}) (f g : A → B) : ZFSet.{u} :=
   A.sep fun a ↦ ∃ ha : a ∈ A, f ⟨a, ha⟩ = g ⟨a, ha⟩
 /-- Unfolding equation for `zfEqualizer`. -/
 theorem zfEqualizer_def (A B : ZFSet.{u}) (f g : A → B) :
-    zfEqualizer A B f g = A.sep fun a ↦ ∃ ha : a ∈ A, f ⟨a, ha⟩ = g ⟨a, ha⟩ := rfl
+    zfEqualizer A B f g = A.sep fun a ↦ ∃ ha : a ∈ A, f ⟨a, ha⟩ = g ⟨a, ha⟩ := by rfl
 /-- Membership characterization for `zfEqualizer`. -/
 @[simp, grind =] theorem mem_zfEqualizer_iff {A B : ZFSet.{u}} {f g : A → B} {a : ZFSet.{u}} :
     a ∈ zfEqualizer A B f g ↔ ∃ ha : a ∈ A, f ⟨a, ha⟩ = g ⟨a, ha⟩ := by
@@ -230,7 +231,8 @@ theorem zfEqualizer_def (A B : ZFSet.{u}) (f g : A → B) :
 /-- Disjoint union `({∅} × A) ∪ ({{∅}} × B)` representing the binary coproduct in ZFC. -/
 def zfCoprod (A B : ZFSet.{u}) : ZFSet.{u} := ZFSet.prod {∅} A ∪ ZFSet.prod {{∅}} B
 /-- Unfolding equation for `zfCoprod`. -/
-theorem zfCoprod_def (A B : ZFSet.{u}) : zfCoprod A B = ZFSet.prod {∅} A ∪ ZFSet.prod {{∅}} B := rfl
+theorem zfCoprod_def (A B : ZFSet.{u}) :
+    zfCoprod A B = ZFSet.prod {∅} A ∪ ZFSet.prod {{∅}} B := by rfl
 /-- Membership characterization for `zfCoprod`. -/
 @[simp, grind =] theorem mem_zfCoprod_iff {A B z : ZFSet.{u}} :
     z ∈ zfCoprod A B ↔ (∃ a ∈ A, z = ZFSet.pair ∅ a) ∨ (∃ b ∈ B, z = ZFSet.pair {∅} b) := by
@@ -261,7 +263,7 @@ noncomputable def zfCoequalizer (R S : ZFSet.{u}) (p q : R → S) : ZFSet.{u} :=
   zfQuot S fun s₁ s₂ ↦ ∃ r : R, p r = s₁ ∧ q r = s₂
 /-- Unfolding equation for `zfCoequalizer`. -/
 theorem zfCoequalizer_def (R S : ZFSet.{u}) (p q : R → S) :
-    zfCoequalizer R S p q = zfQuot S fun s₁ s₂ ↦ ∃ r : R, p r = s₁ ∧ q r = s₂ := rfl
+    zfCoequalizer R S p q = zfQuot S fun s₁ s₂ ↦ ∃ r : R, p r = s₁ ∧ q r = s₂ := by rfl
 /-- Membership characterization for `zfCoequalizer`. -/
 @[simp, grind =] theorem mem_zfCoequalizer_iff {R S : ZFSet.{u}} {p q : R → S} {c : ZFSet.{u}} :
     c ∈ zfCoequalizer R S p q ↔ ∃ s : S, S.sep (fun b ↦ ∃ hb : b ∈ S,
@@ -275,7 +277,7 @@ def zfPullback (A B C : ZFSet.{u}) (f : A → C) (g : B → C) : ZFSet.{u} :=
 /-- Unfolding equation for `zfPullback`. -/
 theorem zfPullback_def (A B C : ZFSet.{u}) (f : A → C) (g : B → C) : zfPullback A B C f g =
     (ZFSet.prod A B).sep fun p ↦ ∃ (a : ZFSet.{u}) (ha : a ∈ A) (b : ZFSet.{u}) (hb : b ∈ B),
-      p = ZFSet.pair a b ∧ f ⟨a, ha⟩ = g ⟨b, hb⟩ := rfl
+      p = ZFSet.pair a b ∧ f ⟨a, ha⟩ = g ⟨b, hb⟩ := by rfl
 /-- Membership characterization for `zfPullback`. -/
 @[simp, grind =] theorem mem_zfPullback_iff {A B C : ZFSet.{u}} {f : A → C} {g : B → C}
     {p : ZFSet.{u}} :
@@ -294,7 +296,8 @@ noncomputable def zfPushout (R A B : ZFSet.{u}) (f : R → A) (g : R → B) : ZF
 theorem zfPushout_def (R A B : ZFSet.{u}) (f : R → A) (g : R → B) :
     zfPushout R A B f g = zfCoequalizer R (zfCoprod A B)
       (fun r ↦ ⟨ZFSet.pair ∅ (f r).1, mem_zfCoprod_iff.2 (Or.inl ⟨_, (f r).2, rfl⟩)⟩)
-      (fun r ↦ ⟨ZFSet.pair {∅} (g r).1, mem_zfCoprod_iff.2 (Or.inr ⟨_, (g r).2, rfl⟩)⟩) := rfl
+      (fun r ↦ ⟨ZFSet.pair {∅} (g r).1, mem_zfCoprod_iff.2 (Or.inr ⟨_, (g r).2, rfl⟩)⟩) := by
+  rfl
 /-- Membership characterization for `zfPushout`. -/
 @[simp, grind =] theorem mem_zfPushout_iff {R A B : ZFSet.{u}} {f : R → A} {g : R → B}
     {c : ZFSet.{u}} :
@@ -319,12 +322,12 @@ noncomputable def zfProdEquiv (A B : ZFSet.{u}) : ZFSet.prod A B ≃ A × B wher
     exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
 /-- Inverse evaluation of `zfProdEquiv`. -/
 @[simp] theorem zfProdEquiv_symm_apply (A B : ZFSet.{u}) (q : A × B) :
-    ((zfProdEquiv A B).symm q : ZFSet.{u}) = ZFSet.pair q.1.1 q.2.1 := rfl
+    ((zfProdEquiv A B).symm q : ZFSet.{u}) = ZFSet.pair q.1.1 q.2.1 := by rfl
 /-- Forward evaluation of `zfProdEquiv` on an ordered pair. -/
 @[simp] theorem zfProdEquiv_apply (A B : ZFSet.{u}) (a : A) (b : B)
     {h : ZFSet.pair a.1 b.1 ∈ ZFSet.prod A B} :
-    zfProdEquiv A B ⟨ZFSet.pair a.1 b.1, h⟩ = (a, b) :=
-  ((zfProdEquiv A B).eq_symm_apply).1 rfl
+    zfProdEquiv A B ⟨ZFSet.pair a.1 b.1, h⟩ = (a, b) := by
+  exact ((zfProdEquiv A B).eq_symm_apply).1 rfl
 /-- Recovering `p.1` from `zfProdEquiv A B p`. -/
 theorem pair_zfProdEquiv_apply (A B : ZFSet.{u}) (p : ZFSet.prod A B) :
     ZFSet.pair (zfProdEquiv A B p).1.1 (zfProdEquiv A B p).2.1 = p.1 := by
@@ -338,11 +341,11 @@ def zfEqualizerEquiv (A B : ZFSet.{u}) (f g : A → B) :
   left_inv _ := rfl; right_inv _ := rfl
 /-- Forward coercion of `zfEqualizerEquiv`. -/
 @[simp] theorem zfEqualizerEquiv_apply (A B : ZFSet.{u}) (f g : A → B)
-    (x : zfEqualizer A B f g) : ((zfEqualizerEquiv A B f g x : A) : ZFSet.{u}) = x.1 := rfl
+    (x : zfEqualizer A B f g) : ((zfEqualizerEquiv A B f g x : A) : ZFSet.{u}) = x.1 := by rfl
 /-- Inverse coercion of `zfEqualizerEquiv`. -/
 @[simp] theorem zfEqualizerEquiv_symm_apply (A B : ZFSet.{u}) (f g : A → B)
     (a : {a : A // f a = g a}) :
-    ((zfEqualizerEquiv A B f g).symm a : ZFSet.{u}) = a.1.1 := rfl
+    ((zfEqualizerEquiv A B f g).symm a : ZFSet.{u}) = a.1.1 := by rfl
 
 /-- Canonical bijection `zfCoprod A B ≃ A ⊕ B`. -/
 noncomputable def zfCoprodEquiv (A B : ZFSet.{u}) : zfCoprod A B ≃ A ⊕ B where
@@ -372,20 +375,20 @@ noncomputable def zfCoprodEquiv (A B : ZFSet.{u}) : zfCoprod A B ≃ A ⊕ B whe
       exact congrArg Sum.inr (Subtype.ext (pair_inj.1 h'.choose_spec.2).2.symm)
 /-- Inverse evaluation of `zfCoprodEquiv` on `Sum.inl`. -/
 @[simp] theorem zfCoprodEquiv_symm_apply_inl (A B : ZFSet.{u}) (a : A) :
-    ((zfCoprodEquiv A B).symm (Sum.inl a) : ZFSet.{u}) = ZFSet.pair ∅ a.1 := rfl
+    ((zfCoprodEquiv A B).symm (Sum.inl a) : ZFSet.{u}) = ZFSet.pair ∅ a.1 := by rfl
 /-- Inverse evaluation of `zfCoprodEquiv` on `Sum.inr`. -/
 @[simp] theorem zfCoprodEquiv_symm_apply_inr (A B : ZFSet.{u}) (b : B) :
-    ((zfCoprodEquiv A B).symm (Sum.inr b) : ZFSet.{u}) = ZFSet.pair {∅} b.1 := rfl
+    ((zfCoprodEquiv A B).symm (Sum.inr b) : ZFSet.{u}) = ZFSet.pair {∅} b.1 := by rfl
 /-- Forward evaluation of `zfCoprodEquiv` on a left-tagged pair. -/
 @[simp] theorem zfCoprodEquiv_apply_inl (A B : ZFSet.{u}) (a : A)
     {h : ZFSet.pair ∅ a.1 ∈ zfCoprod A B} :
-    zfCoprodEquiv A B ⟨ZFSet.pair ∅ a.1, h⟩ = Sum.inl a :=
-  ((zfCoprodEquiv A B).eq_symm_apply).1 rfl
+    zfCoprodEquiv A B ⟨ZFSet.pair ∅ a.1, h⟩ = Sum.inl a := by
+  exact ((zfCoprodEquiv A B).eq_symm_apply).1 rfl
 /-- Forward evaluation of `zfCoprodEquiv` on a right-tagged pair. -/
 @[simp] theorem zfCoprodEquiv_apply_inr (A B : ZFSet.{u}) (b : B)
     {h : ZFSet.pair {∅} b.1 ∈ zfCoprod A B} :
-    zfCoprodEquiv A B ⟨ZFSet.pair {∅} b.1, h⟩ = Sum.inr b :=
-  ((zfCoprodEquiv A B).eq_symm_apply).1 rfl
+    zfCoprodEquiv A B ⟨ZFSet.pair {∅} b.1, h⟩ = Sum.inr b := by
+  exact ((zfCoprodEquiv A B).eq_symm_apply).1 rfl
 
 /-- Canonical bijection `zfQuot A r ≃ Quot r`. -/
 noncomputable def zfQuotEquiv (A : ZFSet.{u}) (r : A → A → Prop) : zfQuot A r ≃ Quot r :=
@@ -412,13 +415,13 @@ noncomputable def zfQuotEquiv (A : ZFSet.{u}) (r : A → A → Prop) : zfQuot A 
 /-- Inverse evaluation of `zfQuotEquiv` as a ZFC equivalence class. -/
 @[simp] theorem zfQuotEquiv_symm_apply (A : ZFSet.{u}) (r : A → A → Prop) (a : A) :
     ((zfQuotEquiv A r).symm (Quot.mk r a) : ZFSet.{u}) =
-      A.sep fun b ↦ ∃ hb : b ∈ A, Relation.EqvGen r a ⟨b, hb⟩ := rfl
+      A.sep fun b ↦ ∃ hb : b ∈ A, Relation.EqvGen r a ⟨b, hb⟩ := by rfl
 /-- Forward evaluation of `zfQuotEquiv` on an equivalence class. -/
 @[simp] theorem zfQuotEquiv_apply (A : ZFSet.{u}) (r : A → A → Prop) (a : A)
     {h : (A.sep fun b ↦ ∃ hb : b ∈ A, Relation.EqvGen r a ⟨b, hb⟩) ∈ zfQuot A r} :
     zfQuotEquiv A r ⟨A.sep fun b ↦ ∃ hb : b ∈ A, Relation.EqvGen r a ⟨b, hb⟩, h⟩ =
-      Quot.mk r a :=
-  ((zfQuotEquiv A r).eq_symm_apply).1 rfl
+      Quot.mk r a := by
+  exact ((zfQuotEquiv A r).eq_symm_apply).1 rfl
 
 /-- Canonical bijection `zfCoequalizer R S p q ≃ Quot fun s₁ s₂ ↦ ∃ r : R, p r = s₁ ∧ q r = s₂`. -/
 noncomputable def zfCoequalizerEquiv (R S : ZFSet.{u}) (p q : R → S) :
@@ -431,15 +434,15 @@ noncomputable def zfCoequalizerEquiv (R S : ZFSet.{u}) (p q : R → S) :
 @[simp] theorem zfCoequalizerEquiv_symm_apply (R S : ZFSet.{u}) (p q : R → S) (s : S) :
     ((zfCoequalizerEquiv R S p q).symm (Quot.mk _ s) : ZFSet.{u}) =
       S.sep fun b ↦ ∃ hb : b ∈ S,
-        Relation.EqvGen (fun s₁ s₂ ↦ ∃ r : R, p r = s₁ ∧ q r = s₂) s ⟨b, hb⟩ := rfl
+        Relation.EqvGen (fun s₁ s₂ ↦ ∃ r : R, p r = s₁ ∧ q r = s₂) s ⟨b, hb⟩ := by rfl
 /-- Forward evaluation of `zfCoequalizerEquiv` on an equivalence class. -/
 theorem zfCoequalizerEquiv_apply_class (R S : ZFSet.{u}) (p q : R → S) (s : S)
     {h : (S.sep fun b ↦ ∃ hb : b ∈ S,
       Relation.EqvGen (fun s₁ s₂ ↦ ∃ r : R, p r = s₁ ∧ q r = s₂) s ⟨b, hb⟩) ∈
         zfCoequalizer R S p q} :
     zfCoequalizerEquiv R S p q ⟨S.sep fun b ↦ ∃ hb : b ∈ S,
-      Relation.EqvGen (fun s₁ s₂ ↦ ∃ r : R, p r = s₁ ∧ q r = s₂) s ⟨b, hb⟩, h⟩ = Quot.mk _ s :=
-  ((zfCoequalizerEquiv R S p q).eq_symm_apply).1 rfl
+      Relation.EqvGen (fun s₁ s₂ ↦ ∃ r : R, p r = s₁ ∧ q r = s₂) s ⟨b, hb⟩, h⟩ = Quot.mk _ s := by
+  exact ((zfCoequalizerEquiv R S p q).eq_symm_apply).1 rfl
 /-- Forward evaluation of `zfCoequalizerEquiv` on an unfolded equivalence class. -/
 @[simp] theorem zfCoequalizerEquiv_apply (R S : ZFSet.{u}) (p q : R → S) (s : S)
     {h : (S.sep fun b ↦ ∃ hb : b ∈ S, Relation.EqvGen
@@ -642,6 +645,68 @@ theorem zfPushout_mem_of_isGrothendieckUniverse {U : ZFSet.{u}} [IsGrothendieckU
   rw [zfPushout_def]
   exact zfCoequalizer_mem_of_isGrothendieckUniverse
     (zfCoprod_mem_of_isGrothendieckUniverse hA hB) _ _
+
+/-- Counterexample to Lemma 0.22(C) (`GF1__1_.tex:1508`): the literal raw relation
+`fun s₁ s₂ ↦ ∃ r : R, p r = s₁ ∧ q r = s₂` is not in general an equivalence relation (it can
+fail reflexivity, symmetry, and transitivity on concrete `ZFSet` maps), justifying the
+`Relation.EqvGen` equivalence closure in `zfCoequalizer`. -/
+theorem rawCoequalizerRel_not_equivalence_counterexamples :
+    (∃ (R S : ZFSet.{u}) (p q : R → S),
+      (¬ ∀ s : S, ∃ r : R, p r = s ∧ q r = s) ∧
+      (¬ ∀ s₁ s₂ : S, (∃ r : R, p r = s₁ ∧ q r = s₂) →
+        ∃ r : R, p r = s₂ ∧ q r = s₁)) ∧
+    (∃ (R S : ZFSet.{u}) (p q : R → S),
+      ¬ ∀ s₁ s₂ s₃ : S,
+        (∃ r : R, p r = s₁ ∧ q r = s₂) →
+        (∃ r : R, p r = s₂ ∧ q r = s₃) →
+        (∃ r : R, p r = s₁ ∧ q r = s₃)) := by
+  have h01 : (∅ : ZFSet.{u}) ≠ ({∅} : ZFSet.{u}) := fun h ↦ by
+    have hm : (∅ : ZFSet.{u}) ∈ ({∅} : ZFSet.{u}) := mem_singleton.2 rfl
+    rw [← h] at hm
+    exact notMem_empty ∅ hm
+  have h12 : ({∅} : ZFSet.{u}) ≠ ({{∅}} : ZFSet.{u}) := fun h ↦ by
+    have hm : (∅ : ZFSet.{u}) ∈ ({∅} : ZFSet.{u}) := mem_singleton.2 rfl
+    rw [h, mem_singleton] at hm
+    exact h01 hm
+  constructor
+  · refine ⟨zfStar.{u}, zfBool.{u},
+      (fun _ ↦ ⟨∅, mem_zfBool_iff.2 (Or.inl rfl)⟩),
+      (fun _ ↦ ⟨{∅}, mem_zfBool_iff.2 (Or.inr rfl)⟩), ?_, ?_⟩
+    · intro href
+      obtain ⟨_, _, hq⟩ := href ⟨∅, mem_zfBool_iff.2 (Or.inl rfl)⟩
+      exact h01 (Subtype.ext_iff.1 hq).symm
+    · intro hsym
+      have hfwd : ∃ r : zfStar.{u},
+          (⟨∅, mem_zfBool_iff.2 (Or.inl rfl)⟩ : zfBool.{u}) =
+            ⟨∅, mem_zfBool_iff.2 (Or.inl rfl)⟩ ∧
+          (⟨{∅}, mem_zfBool_iff.2 (Or.inr rfl)⟩ : zfBool.{u}) =
+            ⟨{∅}, mem_zfBool_iff.2 (Or.inr rfl)⟩ :=
+        ⟨⟨∅, mem_zfStar_iff.2 rfl⟩, rfl, rfl⟩
+      obtain ⟨_, hp, _⟩ := hsym _ _ hfwd
+      exact h01 (Subtype.ext_iff.1 hp)
+  · let S : ZFSet.{u} := ({∅, {∅}, {{∅}}} : ZFSet.{u})
+    have hs0 : (∅ : ZFSet.{u}) ∈ S := by simp [S]
+    have hs1 : ({∅} : ZFSet.{u}) ∈ S := by simp [S]
+    have hs2 : ({{∅}} : ZFSet.{u}) ∈ S := by simp [S]
+    let p : zfBool.{u} → S := fun r ↦
+      @ite _ (r.1 = ∅) (Classical.dec _) ⟨∅, hs0⟩ ⟨{∅}, hs1⟩
+    let q : zfBool.{u} → S := fun r ↦
+      @ite _ (r.1 = ∅) (Classical.dec _) ⟨{∅}, hs1⟩ ⟨{{∅}}, hs2⟩
+    refine ⟨zfBool.{u}, S, p, q, ?_⟩
+    intro htrans
+    have hstep1 : ∃ r : zfBool.{u}, p r = ⟨∅, hs0⟩ ∧ q r = ⟨{∅}, hs1⟩ :=
+      ⟨⟨∅, mem_zfBool_iff.2 (Or.inl rfl)⟩, by simp [p], by simp [q]⟩
+    have hstep2 : ∃ r : zfBool.{u}, p r = ⟨{∅}, hs1⟩ ∧ q r = ⟨{{∅}}, hs2⟩ :=
+      ⟨⟨{∅}, mem_zfBool_iff.2 (Or.inr rfl)⟩, by simp [p, h01.symm], by simp [q, h01.symm]⟩
+    have h13 : ∃ r : zfBool.{u}, p r = ⟨∅, hs0⟩ ∧ q r = ⟨{{∅}}, hs2⟩ :=
+      htrans ⟨∅, hs0⟩ ⟨{∅}, hs1⟩ ⟨{{∅}}, hs2⟩ hstep1 hstep2
+    obtain ⟨r, hp, hq⟩ := h13
+    by_cases hr : r.1 = ∅
+    · simp only [q, hr, ↓reduceIte, Subtype.mk.injEq] at hq
+      exact h12 hq
+    · simp only [p, hr, ↓reduceIte, Subtype.mk.injEq] at hp
+      exact h01 hp.symm
+
 end FiniteLimitsAndColimits
 
 end Papers.arxiv_2506_21653

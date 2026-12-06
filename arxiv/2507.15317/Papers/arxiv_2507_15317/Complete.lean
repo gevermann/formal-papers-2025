@@ -23,14 +23,14 @@ import Mathlib.Data.List.Basic
 This module formalizes Section 4 of Benedek Nagy and Walaa Yasin, "On some Classes of Reversible
 2-head Automata" (`arXiv:2507.15317`):
 
-* **Proposition 1** (`\label{RC&R1}`, `main.tex:369–401`): No complete deterministic (hence no
+* **Proposition 1** (`main.tex:369–401`): No complete deterministic (hence no
   complete reversible) 2-head finite automaton has a simultaneous two-head transition
   `δ(q, (a, b)) ≠ ∅` (`a, b ∈ V`); every RC-2H automaton is 1-limited.
 * **Theorem 8** (`main.tex:408–413`): Every connected component of a finite complete 1-limited
   reversible 2-head automaton over a finite alphabet is strongly connected
   (`complete_reversible_graphReaches_symm`), and under the standing reachability assumption its
   state graph is strongly connected (`complete_reversible_stronglyConnected`).
-* **Lemma 4** (`\label{lem:CCC}`, `main.tex:416–423`): The language
+* **Lemma 4** (`main.tex:416–423`): The language
   `L_{ba} = { b^n a^n, b^{n+1} a^n | n ≥ 0 }` is not accepted by any RC-2H automaton.
 * **Theorem 9** (`main.tex:425–432`): Proper inclusions `2CrevLIN ⊂ 2rev1LIN` and
   `2CrevLIN ⊂ 2revLIN`.
@@ -90,7 +90,7 @@ private lemma exists_one_letter_step_of_isComplete {A : TwoHeadAutomaton V Q}
       have hlen := congrArg List.length hw
       simp at hlen
 
-/-- **Proposition 1** (`\label{RC&R1}`, `main.tex:369–401`):
+/-- **Proposition 1** (`main.tex:369–401`):
 Every complete deterministic 2-head automaton is 1-limited (no transition moves both heads
 simultaneously). -/
 theorem isOneLimited_of_isComplete {A : TwoHeadAutomaton V Q} (hcomp : A.IsComplete) :
@@ -393,7 +393,7 @@ private lemma not_mem_langBA_of_append_b_nonempty {a b : V} (hab : a ≠ b) {w :
         List.cons.injEq] at hrev
       exact hab hrev.1.symm
 
-/-- **Lemma 4** (`\label{lem:CCC}`, `main.tex:416–423`):
+/-- **Lemma 4** (`main.tex:416–423`):
 The language `L_{ba} = { b^n a^n, b^{n+1} a^n | n ≥ 0 }` cannot be accepted by any complete
 reversible 2-head finite automaton (`RC-2H`) over a finite alphabet. -/
 theorem langBA_not_mem_twoCrevLIN [Finite V] {a b : V} (hab : a ≠ b) :

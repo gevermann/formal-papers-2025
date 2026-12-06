@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,19 +21,19 @@ import Mathlib.Tactic.Linarith
 # Fixed-Precision RNN-to-DFA, Finite-Automaton Shortest Words, and Equality Attention
 
 This module formalizes:
-- **Proposition 1 (`prop:rnn-dfa`)**: Every fixed-precision RNN `g : (ℝ^d × Σ) → ℝ^d` with
+- **Proposition 3 (`prop:rnn-dfa`)**: Every fixed-precision RNN `g : (ℝ^d × Σ) → ℝ^d` with
   precision `k` is equivalent to a deterministic finite automaton with `2^(k * d)` states.
 - **Shortest accepted word bounds** for Mathlib `NFA`, `DFA`, and fixed-precision `RealRNN`s.
-- **Lemma 6 (`lem:equality`)**: Construction of a masked UHA layer detecting exact equality of
+- **Lemma 9 (`lem:equality`)**: Construction of a masked UHA layer detecting exact equality of
   dual-rail bit vectors `(b_1, 1 - b_1, ..., b_d, 1 - b_d)` via dot-product attention scores
-  (Appendix A.2 of `arXiv:2510.19315`).
+  (Appendix A.2 of `arXiv:2510.19315v1`).
 -/
 
 public section
 
 namespace Papers.arxiv_2510_19315
 
-/-! ### Proposition 1 (`prop:rnn-dfa`): Fixed-Precision RNNs as Finite Automata -/
+/-! ### Proposition 3 (`prop:rnn-dfa`): Fixed-Precision RNNs as Finite Automata -/
 
 /-- Exact cardinality of the fixed-precision state space `Fin d → Fin k → Bool`. -/
 private theorem card_fixedPrecisionState (d k : ℕ) :
@@ -41,7 +41,7 @@ private theorem card_fixedPrecisionState (d k : ℕ) :
   simp [Fintype.card_fin, ← pow_mul]
 
 /-- The deterministic finite automaton with `2^(k * d)` states representing a bit-level
-`FixedPrecisionRNN` (Proposition 1 / `prop:rnn-dfa` of `arXiv:2510.19315`). -/
+`FixedPrecisionRNN` (Proposition 3 / `prop:rnn-dfa` of `arXiv:2510.19315v1`). -/
 def FixedPrecisionRNN.toDFA {α : Type*} {d k : ℕ} (M : FixedPrecisionRNN α d k) :
     DFA α (Fin d → Fin k → Bool) where
   step := M.step
@@ -50,10 +50,11 @@ def FixedPrecisionRNN.toDFA {α : Type*} {d k : ℕ} (M : FixedPrecisionRNN α d
 
 theorem FixedPrecisionRNN.toDFA_accepts {α : Type*} {d k : ℕ} (M : FixedPrecisionRNN α d k) :
     M.toDFA.accepts = M.language := by
+  cases M
   ext w
   rfl
 
-/-- **Proposition 1 (`prop:rnn-dfa`)**: Every RNN `g : (ℝ^d × α) → ℝ^d` with fixed precision `k`
+/-- **Proposition 3 (`prop:rnn-dfa`)**: Every RNN `g : (ℝ^d × α) → ℝ^d` with fixed precision `k`
 can be represented by a deterministic finite automaton with `2^(k * d)` states. -/
 theorem realRNN_to_dfa {α : Type*} {d k : ℕ} (M : RealRNN α d) (hk : M.HasFixedPrecision k) :
     ∃ A : DFA α (Fin d → Fin k → Bool),
@@ -210,7 +211,7 @@ theorem realRNN_shortest_accepted_word {α : Type*} {d k : ℕ} (M : RealRNN α 
   rw [← hacc] at h ⊢
   simpa [hcard] using dfa_shortest_accepted_word A h
 
-/-! ### Lemma 6 (`lem:equality`): Dual-Rail Equality-Testing Attention Layer -/
+/-! ### Lemma 9 (`lem:equality`): Dual-Rail Equality-Testing Attention Layer -/
 
 /-- Dual-rail rational encoding `(b_0, 1 - b_0, ..., b_{d-1}, 1 - b_{d-1}) ∈ {0, 1}^{2d}` of a
 `d`-bit Boolean vector `b : Fin d → Bool`. -/
@@ -321,8 +322,8 @@ theorem sndAffineMap_eval {r : ℕ} (v a : List ℚ) (hv : v.length = r) (ha : a
     congr 1
     omega
 
-/-- Equality-picking attention layer of width `2 * d` from Lemma 6 (`lem:equality`) of
-`arXiv:2510.19315`: uses `A = B = id` and outputs the attention vector `a_i`. -/
+/-- Equality-picking attention layer of width `2 * d` from Lemma 9 (`lem:equality`) of
+`arXiv:2510.19315v1`: uses `A = B = id` and outputs the attention vector `a_i`. -/
 @[expose] def equalityAttentionLayer (d : ℕ) (m : Mask) (τ : TieBreak) : UHALayer where
   inDim := 2 * d
   outDim := 2 * d
@@ -396,7 +397,7 @@ private theorem dotProd_dualRailVec_eq_iff {d : ℕ} (b₁ b₂ : Fin d → Bool
   rw [hfin]
   exact ⟨fun hx ↦ funext hx, fun hx r ↦ congrFun hx r⟩
 
-/-- **Lemma 6 (`lem:equality`)**: Given a mask predicate `m` and tie-breaking function `τ`,
+/-- **Lemma 9 (`lem:equality`)**: Given a mask predicate `m` and tie-breaking function `τ`,
 `equalityAttentionLayer d m τ` is a well-formed attention layer using `m` and `τ` such that on
 any sequence of dual-rail vectors `v_k = (b_{k,0}, 1 - b_{k,0}, ..., b_{k,d-1}, 1 - b_{k,d-1})`,
 at every position `i` where some unmasked position `j₀` agrees with `b_i`, the layer selects an

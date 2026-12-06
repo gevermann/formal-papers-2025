@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Logarithmic Modulus of Continuity in `L^∞(0, T; L log L(I))`
 
 This module formalizes the logarithmic modulus `logModulus` (`r ↦ 1 / log (1 + 1 / r)` for `r > 0`)
-and Appendix A's space-time modulus-of-continuity lemma (`\label{modulus of continuity}`),
+and Appendix A's space-time modulus-of-continuity lemma (Lemma 10),
 together with specializations to closed intervals `I = [A, B]` of length `≥ h`, to `I = univ` (`ℝ`),
 and to `2 P`-periodic profiles on `[-P, P)`, plus a compiling counterexample showing necessity of
 `h ≤ |I|` on short non-periodic intervals.
@@ -43,7 +43,7 @@ and to `2 P`-periodic profiles on `[-P, P)`, plus a compiling counterexample sho
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* `\label{modulus of continuity}`: `logModulus`,
+* Lemma 10: `logModulus`,
   `setIntegral_abs_le_three_mul_llogLNorm_mul_logModulus`,
   `abs_sub_le_six_mul_logModulus_of_interval`, `abs_sub_le_six_mul_logModulus_Icc`,
   `abs_sub_le_six_mul_logModulus_univ`, `abs_sub_le_six_mul_logModulus_periodic`,
@@ -52,7 +52,7 @@ and to `2 P`-periodic profiles on `[-P, P)`, plus a compiling counterexample sho
 
 ## Formalization notes
 
-* In `\label{modulus of continuity}`, the spatial averaging step averages in `x` over an interval
+* In Lemma 10, the spatial averaging step averages in `x` over an interval
   of length `h` inside `I`; on a bounded interval `I` (or period cell `I_P`) of length `< h`, no
   such subinterval exists and the stated bound fails
   (`modulus_of_continuity_counterexample_short_interval`). When `I` contains an interval of length

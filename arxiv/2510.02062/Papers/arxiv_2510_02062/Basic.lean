@@ -52,7 +52,7 @@ Corresponds to `skolem.tex` (`arXiv:2510.02062v1`):
   `prod_primePowVec_valVec_of_subset`, `projVec`, `projSet`, `projAddMonoidHom`,
   `IsSemilinearSet.projSet`, `emptyTuple`, `topSet0`, `topSet0_eq_univ`,
   `projSet_fin_one_eq_ite`, `basisVec`, `pairVec`, `pairVec_self`.
-- Preliminaries — Graph matchings (`\label{lem:matching}`, lines 134–148):
+- Preliminaries — Graph matchings (Lemma 1, lines 134–148):
   `exists_matching_union`, `exists_matching_coversTop_coversBot`.
 - Definable sets (lines 156–186): `skolemDef`, `skolemDefZero`, `mem_skolemDef_iff_valVec`,
   `mem_skolemDef_iff_valVec_all`, `mem_skolemDefZero_iff_ne_zero`, `mem_skolemDefZero_iff`,

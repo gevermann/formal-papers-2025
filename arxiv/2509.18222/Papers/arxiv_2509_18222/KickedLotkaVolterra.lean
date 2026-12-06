@@ -28,42 +28,42 @@ interaction kicks.
 
 - `Papers.arxiv_2509_18222.kickedLVStep`, `Papers.arxiv_2509_18222.kickedLVStep_def`,
   `Papers.arxiv_2509_18222.kickedLVOrbit`: discrete-time memoryless kicked Lotka–Volterra step
-  map and trajectory $(X_n, Y_n)_{n \ge 0}$ (`\eqref{LVE-X-8}`–`\eqref{LVE-Y-9}`).
+  map and trajectory $(X_n, Y_n)_{n \ge 0}$ (Eqs. (19)–(22)).
 - `Papers.arxiv_2509_18222.kickedLVOrbit_fst_pos`,
   `Papers.arxiv_2509_18222.kickedLVOrbit_snd_pos`,
   `Papers.arxiv_2509_18222.log_kickedLVOrbit_fst_sub_step`,
   `Papers.arxiv_2509_18222.log_kickedLVOrbit_snd_sub_step`,
   `Papers.arxiv_2509_18222.log_kickedLVOrbit_fst_sub_init`,
   `Papers.arxiv_2509_18222.log_kickedLVOrbit_snd_sub_init`: positivity, one-step logarithmic
-  increments, and cumulative kick-sum identities (`\eqref{LVE-X-6}`–`\eqref{LVE-Y-8}`).
+  increments, and cumulative kick-sum identities (Eqs. (15)–(20)).
 - `Papers.arxiv_2509_18222.step_eq_kickedLVStep_of_kickSum`,
   `Papers.arxiv_2509_18222.eq_kickedLVOrbit_of_kickSum`: derivation and uniqueness of the
   discrete-time map from the cumulative kick-sum relations.
 - `Papers.arxiv_2509_18222.kickedLVPreySol`, `Papers.arxiv_2509_18222.kickedLVPredatorSol`:
-  exact continuous-time trajectories (`\eqref{LVE-X-5}`–`\eqref{LVE-Y-5b}`), their `tsum`
-  representations, inter-kick reductions, kick-time left limits (`\eqref{XYn}`), integrated
-  Dirac-kick equations (`\eqref{LVE-X-4}`–`\eqref{LVE-Y-4}`), inter-kick differential equations
-  (`\eqref{LVE-X-2}`–`\eqref{LVE-Y-2}`), and logarithmic jump discontinuities at kick times.
+  exact continuous-time trajectories (Eqs. (10)–(13)), their `tsum`
+  representations, inter-kick reductions, kick-time left limits (Eq. (14)), integrated
+  Dirac-kick equations (Eqs. (7)–(8)), inter-kick differential equations
+  (Eqs. (3)–(4)), and logarithmic jump discontinuities at kick times.
 - `Papers.arxiv_2509_18222.erratum_lve_y_9_sign_counterexample`,
   `Papers.arxiv_2509_18222.erratum_lve_y_9_orbit_counterexample`: concrete counterexamples
-  witnessing the sign misprint in `\eqref{LVE-Y-9}`.
+  witnessing the sign misprint in Eq. (22).
 
 ## Source correspondence
 
 * `Lotka-Volterra_ArXiV_.tex` (`arXiv:2509.18222v1`):
-  - Equations `\eqref{LVE-X-2}`–`\eqref{LVE-Y-3}`: `hasDerivAt_kickedLVPreySol_of_mem_Ioo`,
+  - Equations (3)–(6): `hasDerivAt_kickedLVPreySol_of_mem_Ioo`,
     `hasDerivAt_kickedLVPredatorSol_of_mem_Ioo`, `hasDerivAt_log_kickedLVPreySol_of_mem_Ioo`,
     `hasDerivAt_log_kickedLVPredatorSol_of_mem_Ioo`.
-  - Equations `\eqref{LVE-X-4}`–`\eqref{LVE-Y-4}`:
+  - Equations (7)–(8):
     `log_kickedLVPreySol_eq_integral_kickMeasure`,
     `log_kickedLVPredatorSol_eq_integral_kickMeasure`.
-  - Equations `\eqref{LVE-X-5}`–`\eqref{LVE-Y-5b}` and `\eqref{XYn}`:
+  - Equations (10)–(13) and Eq. (14):
     `kickedLVPreySol`, `kickedLVPredatorSol`, `log_kickedLVPreySol_sub_init_tsum`,
     `log_kickedLVPredatorSol_sub_init_tsum`, `log_kickedLVPreySol_sub_init_of_mem_Ioo`,
     `log_kickedLVPredatorSol_sub_init_of_mem_Ioo`, `tendsto_kickedLVPreySol_nhdsLT_kick`,
     `tendsto_kickedLVPredatorSol_nhdsLT_kick`, `log_kickedLVPreySol_kick_sub_left`,
     `log_kickedLVPredatorSol_kick_sub_left`.
-  - Equations `\eqref{LVE-X-6}`–`\eqref{LVE-Y-9}`:
+  - Equations (15)–(22):
     `kickedLVStep`, `kickedLVOrbit`, `log_kickedLVOrbit_fst_sub_init`,
     `log_kickedLVOrbit_snd_sub_init`, `log_kickedLVOrbit_fst_succ_sub_init`,
     `log_kickedLVOrbit_snd_succ_sub_init`, `log_kickedLVOrbit_fst_sub_step`,
@@ -82,9 +82,10 @@ namespace Papers.arxiv_2509_18222
 /-! ### Discrete-Time Memoryless Kicked Lotka–Volterra Map -/
 
 /-- One-step update map of the memoryless kicked Lotka–Volterra model
-(`\eqref{LVE-X-9}`–`\eqref{LVE-Y-9}` with corrected sign in the predator exponent), advancing
+(Eqs. (21)–(22) with corrected sign in the predator exponent), advancing
 the pre-kick state $(X_n, Y_n)$ at $t = (nT)^-$ to $(X_{n+1}, Y_{n+1})$ at $t = ((n+1)T)^-$
 for $n \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def kickedLVStep (a b c d T : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
   (z.1 * Real.exp ((a - b * z.2) * T), z.2 * Real.exp ((-c + d * z.1) * T))
 
@@ -108,7 +109,8 @@ lemma kickedLVStep_def (a b c d T : ℝ) (z : ℝ × ℝ) :
 Lotka–Volterra model with initial state $(X_0, Y_0) = (x_0, y_0)$ at $t = 0$, pre-first-kick
 state $(X_1, Y_1) = (x_0 e^{aT}, y_0 e^{-cT})$ at $t = T^-$, and kicked recurrence
 $(X_{n+1}, Y_{n+1}) = \mathrm{kickedLVStep}(X_n, Y_n)$ for all $n \ge 1$
-(`\eqref{LVE-X-6}`–`\eqref{LVE-Y-9}`). -/
+(Eqs. (15)–(22)). -/
+@[nolint defsWithUnderscore]
 noncomputable def kickedLVOrbit (a b c d T x₀ y₀ : ℝ) : ℕ → ℝ × ℝ
   | 0 => (x₀, y₀)
   | 1 => (x₀ * Real.exp (a * T), y₀ * Real.exp (-c * T))
@@ -137,7 +139,7 @@ theorem kickedLVOrbit_succ_of_pos (a b c d T x₀ y₀ : ℝ) {n : ℕ} (hn : 1 
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
   exact kickedLVOrbit_add_two a b c d T x₀ y₀ m
 
-/-- Explicit exponential prey recurrence (`\eqref{LVE-X-9}`) for $n \ge 1$. -/
+/-- Explicit exponential prey recurrence (Eq. (21)) for $n \ge 1$. -/
 theorem kickedLVOrbit_fst_succ_of_pos (a b c d T x₀ y₀ : ℝ) {n : ℕ} (hn : 1 ≤ n) :
     (kickedLVOrbit a b c d T x₀ y₀ (n + 1)).1 =
       (kickedLVOrbit a b c d T x₀ y₀ n).1 *
@@ -146,7 +148,7 @@ theorem kickedLVOrbit_fst_succ_of_pos (a b c d T x₀ y₀ : ℝ) {n : ℕ} (hn 
   congr 2
   ring
 
-/-- Explicit exponential predator recurrence (corrected `\eqref{LVE-Y-9}`) for $n \ge 1$. -/
+/-- Explicit exponential predator recurrence (corrected Eq. (22)) for $n \ge 1$. -/
 theorem kickedLVOrbit_snd_succ_of_pos (a b c d T x₀ y₀ : ℝ) {n : ℕ} (hn : 1 ≤ n) :
     (kickedLVOrbit a b c d T x₀ y₀ (n + 1)).2 =
       (kickedLVOrbit a b c d T x₀ y₀ n).2 *
@@ -177,7 +179,7 @@ theorem kickedLVOrbit_snd_pos (a b c d T : ℝ) {x₀ y₀ : ℝ} (hy₀ : 0 < y
       · rw [kickedLVOrbit_succ_of_pos a b c d T x₀ y₀ (by omega), kickedLVStep_snd]
         exact mul_pos ih (Real.exp_pos _)
 
-/-- One-step logarithmic prey difference (`\eqref{LVE-X-8}`) for $n \ge 1$. -/
+/-- One-step logarithmic prey difference (Eq. (19)) for $n \ge 1$. -/
 theorem log_kickedLVOrbit_fst_sub_step (a b c d T : ℝ) {x₀ y₀ : ℝ} (hx₀ : 0 < x₀)
     {n : ℕ} (hn : 1 ≤ n) :
     Real.log (kickedLVOrbit a b c d T x₀ y₀ (n + 1)).1 -
@@ -188,7 +190,7 @@ theorem log_kickedLVOrbit_fst_sub_step (a b c d T : ℝ) {x₀ y₀ : ℝ} (hx�
     Real.log_mul hpos.ne' (Real.exp_pos _).ne', Real.log_exp]
   ring
 
-/-- One-step logarithmic predator difference (`\eqref{LVE-Y-8}`) for $n \ge 1$. -/
+/-- One-step logarithmic predator difference (Eq. (20)) for $n \ge 1$. -/
 theorem log_kickedLVOrbit_snd_sub_step (a b c d T : ℝ) {x₀ y₀ : ℝ} (hy₀ : 0 < y₀)
     {n : ℕ} (hn : 1 ≤ n) :
     Real.log (kickedLVOrbit a b c d T x₀ y₀ (n + 1)).2 -
@@ -199,7 +201,7 @@ theorem log_kickedLVOrbit_snd_sub_step (a b c d T : ℝ) {x₀ y₀ : ℝ} (hy�
     Real.log_mul hpos.ne' (Real.exp_pos _).ne', Real.log_exp]
   ring
 
-/-- Cumulative logarithmic prey equation (`\eqref{LVE-X-7}`) for all $n \ge 1$:
+/-- Cumulative logarithmic prey equation (Eq. (17)) for all $n \ge 1$:
 $\ln X_n - \ln X_0 = a n T - b T \sum_{k=1}^{n-1} Y_k$. -/
 theorem log_kickedLVOrbit_fst_sub_init (a b c d T : ℝ) {x₀ y₀ : ℝ} (hx₀ : 0 < x₀)
     {n : ℕ} (hn : 1 ≤ n) :
@@ -233,7 +235,7 @@ theorem log_kickedLVOrbit_fst_sub_init (a b c d T : ℝ) {x₀ y₀ : ℝ} (hx�
             push_cast
             ring
 
-/-- Cumulative logarithmic prey equation at step $n + 1$ (`\eqref{LVE-X-6}`) for all $n \ge 0$. -/
+/-- Cumulative logarithmic prey equation at step $n + 1$ (Eq. (15)) for all $n \ge 0$. -/
 theorem log_kickedLVOrbit_fst_succ_sub_init (a b c d T : ℝ) {x₀ y₀ : ℝ} (hx₀ : 0 < x₀)
     (n : ℕ) :
     Real.log (kickedLVOrbit a b c d T x₀ y₀ (n + 1)).1 - Real.log x₀ =
@@ -241,7 +243,7 @@ theorem log_kickedLVOrbit_fst_succ_sub_init (a b c d T : ℝ) {x₀ y₀ : ℝ} 
         b * T * ∑ k ∈ Finset.Icc 1 n, (kickedLVOrbit a b c d T x₀ y₀ k).2 := by
   simpa using log_kickedLVOrbit_fst_sub_init a b c d T hx₀ (Nat.succ_pos n)
 
-/-- Cumulative logarithmic predator equation (`\eqref{LVE-Y-7}`) for all $n \ge 1$:
+/-- Cumulative logarithmic predator equation (Eq. (18)) for all $n \ge 1$:
 $\ln Y_n - \ln Y_0 = -c n T + d T \sum_{k=1}^{n-1} X_k$. -/
 theorem log_kickedLVOrbit_snd_sub_init (a b c d T : ℝ) {x₀ y₀ : ℝ} (hy₀ : 0 < y₀)
     {n : ℕ} (hn : 1 ≤ n) :
@@ -275,7 +277,7 @@ theorem log_kickedLVOrbit_snd_sub_init (a b c d T : ℝ) {x₀ y₀ : ℝ} (hy�
             push_cast
             ring
 
-/-- Cumulative logarithmic predator equation at step $n + 1$ (`\eqref{LVE-Y-6}`) for all
+/-- Cumulative logarithmic predator equation at step $n + 1$ (Eq. (16)) for all
 $n \ge 0$. -/
 theorem log_kickedLVOrbit_snd_succ_sub_init (a b c d T : ℝ) {x₀ y₀ : ℝ} (hy₀ : 0 < y₀)
     (n : ℕ) :
@@ -284,8 +286,8 @@ theorem log_kickedLVOrbit_snd_succ_sub_init (a b c d T : ℝ) {x₀ y₀ : ℝ} 
         d * T * ∑ k ∈ Finset.Icc 1 n, (kickedLVOrbit a b c d T x₀ y₀ k).1 := by
   simpa using log_kickedLVOrbit_snd_sub_init a b c d T hy₀ (Nat.succ_pos n)
 
-/-- Step-subtraction derivation of `\eqref{LVE-X-8}`: any sequence $X : \mathbb{N} \to \mathbb{R}$
-satisfying the cumulative kick-sum relation (`\eqref{LVE-X-6}`–`\eqref{LVE-X-7}`) for all
+/-- Step-subtraction derivation of Eq. (19): any sequence $X : \mathbb{N} \to \mathbb{R}$
+satisfying the cumulative kick-sum relation (Eqs. (15)–(17)) for all
 $n \ge 1$ satisfies $\ln X_{n+1} - \ln X_n = a T - b T Y_n$ for all $n \ge 1$. -/
 theorem log_sub_eq_of_kickSum_fst {a b T : ℝ} {X Y : ℕ → ℝ}
     (hX : ∀ n, 1 ≤ n →
@@ -311,8 +313,8 @@ theorem log_sub_eq_of_kickSum_fst {a b T : ℝ} {X Y : ℕ → ℝ}
           push_cast
           ring
 
-/-- Step-subtraction derivation of `\eqref{LVE-Y-8}`: any sequence $Y : \mathbb{N} \to \mathbb{R}$
-satisfying the cumulative kick-sum relation (`\eqref{LVE-Y-6}`–`\eqref{LVE-Y-7}`) for all
+/-- Step-subtraction derivation of Eq. (20): any sequence $Y : \mathbb{N} \to \mathbb{R}$
+satisfying the cumulative kick-sum relation (Eqs. (16)–(18)) for all
 $n \ge 1$ satisfies $\ln Y_{n+1} - \ln Y_n = -c T + d T X_n$ for all $n \ge 1$. -/
 theorem log_sub_eq_of_kickSum_snd {c d T : ℝ} {X Y : ℕ → ℝ}
     (hY : ∀ n, 1 ≤ n →
@@ -338,8 +340,8 @@ theorem log_sub_eq_of_kickSum_snd {c d T : ℝ} {X Y : ℕ → ℝ}
           push_cast
           ring
 
-/-- Derivation of the discrete-time map (`\eqref{LVE-X-9}` and corrected `\eqref{LVE-Y-9}`) from
-the cumulative kick-sum equations (`\eqref{LVE-X-6}`–`\eqref{LVE-Y-7}`) for any positive
+/-- Derivation of the discrete-time map (Eq. (21) and corrected Eq. (22)) from
+the cumulative kick-sum equations (Eqs. (15)–(18)) for any positive
 sequences $X, Y : \mathbb{N} \to (0, \infty)$. -/
 theorem step_eq_kickedLVStep_of_kickSum {a b c d T : ℝ} {X Y : ℕ → ℝ}
     (hXpos : ∀ n, 0 < X n) (hYpos : ∀ n, 0 < Y n)
@@ -363,8 +365,8 @@ theorem step_eq_kickedLVStep_of_kickSum {a b c d T : ℝ} {X Y : ℕ → ℝ}
     exact Real.log_injOn_pos (hYpos (n + 1)) (mul_pos (hYpos n) (Real.exp_pos _)) h1
   exact Prod.ext hx hy
 
-/-- Uniqueness of solutions to the cumulative kick-sum system (`\eqref{LVE-X-6}`–`\eqref{LVE-Y-7}`):
-any positive sequences $(X, Y)$ satisfying `\eqref{LVE-X-6}`–`\eqref{LVE-Y-7}` for all $n \ge 1$
+/-- Uniqueness of solutions to the cumulative kick-sum system (Eqs. (15)–(18)):
+any positive sequences $(X, Y)$ satisfying Eqs. (15)–(18) for all $n \ge 1$
 agree identically with `kickedLVOrbit a b c d T (X 0) (Y 0)`. -/
 theorem eq_kickedLVOrbit_of_kickSum {a b c d T : ℝ} {X Y : ℕ → ℝ}
     (hXpos : ∀ n, 0 < X n) (hYpos : ∀ n, 0 < Y n)
@@ -401,10 +403,11 @@ theorem eq_kickedLVOrbit_of_kickSum {a b c d T : ℝ} {X Y : ℕ → ℝ}
 /-! ### Continuous-Time Exact Solution, Left Limits, and Kick Integral Identities -/
 
 /-- Exact continuous-time prey trajectory $X(t)$ of the periodically kicked Lotka–Volterra model
-(`\eqref{LVE-X-5}`):
+(Eq. (10)):
 $$X(t) = x_0 \exp\!\Bigl(a t - b T \sum_{k=1}^{\lfloor t/T \rfloor} Y_k \, \theta(t - kT)\Bigr),$$
 where $\theta = \mathbf{1}_{[0, \infty)}$ is the Heaviside step function and
 $Y_k = (\mathrm{kickedLVOrbit}\;a\;b\;c\;d\;T\;x_0\;y_0\;k)_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def kickedLVPreySol (a b c d T x₀ y₀ t : ℝ) : ℝ :=
   x₀ * Real.exp (a * t - b * T *
     ∑ k ∈ Finset.Icc 1 (Nat.floor (t / T)),
@@ -421,10 +424,11 @@ lemma kickedLVPreySol_def (a b c d T x₀ y₀ t : ℝ) :
   unfold kickedLVPreySol; rfl
 
 /-- Exact continuous-time predator trajectory $Y(t)$ of the periodically kicked Lotka–Volterra
-model (`\eqref{LVE-Y-5}`):
+model (Eq. (11)):
 $$Y(t) = y_0 \exp\!\Bigl(-c t + d T \sum_{k=1}^{\lfloor t/T \rfloor} X_k \, \theta(t - kT)\Bigr),$$
 where $\theta = \mathbf{1}_{[0, \infty)}$ is the Heaviside step function and
 $X_k = (\mathrm{kickedLVOrbit}\;a\;b\;c\;d\;T\;x_0\;y_0\;k)_1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def kickedLVPredatorSol (a b c d T x₀ y₀ t : ℝ) : ℝ :=
   y₀ * Real.exp (-c * t + d * T *
     ∑ k ∈ Finset.Icc 1 (Nat.floor (t / T)),
@@ -491,7 +495,7 @@ private lemma tsum_heaviside_kick (w : ℕ → ℝ) {T t : ℝ} (hT : 0 < T) :
       exact sub_neg.mpr hlt_t
     rw [indicator_of_notMem hnot, mul_zero]
 
-/-- Infinite-series representation (`\eqref{LVE-X-5}`) of the continuous-time prey trajectory for
+/-- Infinite-series representation (Eq. (10)) of the continuous-time prey trajectory for
 all $T > 0$ and $t \in \mathbb{R}$. -/
 theorem log_kickedLVPreySol_sub_init_tsum (a b c d T : ℝ) {x₀ y₀ : ℝ}
     (hT : 0 < T) (hx₀ : 0 < x₀) (t : ℝ) :
@@ -503,7 +507,7 @@ theorem log_kickedLVPreySol_sub_init_tsum (a b c d T : ℝ) {x₀ y₀ : ℝ}
     tsum_heaviside_kick (fun k ↦ (kickedLVOrbit a b c d T x₀ y₀ k).2) hT]
   ring
 
-/-- Infinite-series representation (`\eqref{LVE-Y-5}`) of the continuous-time predator trajectory
+/-- Infinite-series representation (Eq. (11)) of the continuous-time predator trajectory
 for all $T > 0$ and $t \in \mathbb{R}$. -/
 theorem log_kickedLVPredatorSol_sub_init_tsum (a b c d T : ℝ) {x₀ y₀ : ℝ}
     (hT : 0 < T) (hy₀ : 0 < y₀) (t : ℝ) :
@@ -554,7 +558,7 @@ theorem kickedLVPredatorSol_eq_of_mem_Ico (a b c d T x₀ y₀ : ℝ) {n : ℕ} 
         (-c * t + d * T * ∑ k ∈ Finset.Icc 1 n, (kickedLVOrbit a b c d T x₀ y₀ k).1) := by
   rw [kickedLVPredatorSol_def, sum_heaviside_kick_of_mem_Ico _ hT ht.1 ht.2]
 
-/-- Inter-kick logarithmic prey equation (`\eqref{LVE-X-5b}`) for $t \in (nT, (n+1)T)$. -/
+/-- Inter-kick logarithmic prey equation (Eq. (12)) for $t \in (nT, (n+1)T)$. -/
 theorem log_kickedLVPreySol_sub_init_of_mem_Ioo {a b c d T x₀ y₀ t : ℝ} {n : ℕ}
     (hT : 0 < T) (hx₀ : 0 < x₀) (ht : t ∈ Ioo ((n : ℝ) * T) (((n + 1 : ℕ) : ℝ) * T)) :
     Real.log (kickedLVPreySol a b c d T x₀ y₀ t) - Real.log x₀ =
@@ -563,7 +567,7 @@ theorem log_kickedLVPreySol_sub_init_of_mem_Ioo {a b c d T x₀ y₀ t : ℝ} {n
     Real.log_mul hx₀.ne' (Real.exp_pos _).ne', Real.log_exp]
   ring
 
-/-- Inter-kick logarithmic predator equation (`\eqref{LVE-Y-5b}`) for $t \in (nT, (n+1)T)$. -/
+/-- Inter-kick logarithmic predator equation (Eq. (13)) for $t \in (nT, (n+1)T)$. -/
 theorem log_kickedLVPredatorSol_sub_init_of_mem_Ioo {a b c d T x₀ y₀ t : ℝ} {n : ℕ}
     (hT : 0 < T) (hy₀ : 0 < y₀) (ht : t ∈ Ioo ((n : ℝ) * T) (((n + 1 : ℕ) : ℝ) * T)) :
     Real.log (kickedLVPredatorSol a b c d T x₀ y₀ t) - Real.log y₀ =
@@ -624,7 +628,7 @@ private lemma exp_kickSum_snd_eq (a b c d T x₀ y₀ : ℝ) {k : ℕ} (hk : 1 �
       rw [hexp, Real.exp_add, ← mul_assoc, ih,
         kickedLVOrbit_succ_of_pos a b c d T x₀ y₀ hm, kickedLVStep_snd]
 
-/-- Left-limit characterization (`\eqref{XYn}`) of the prey trajectory at every kick time $kT$
+/-- Left-limit characterization (Eq. (14)) of the prey trajectory at every kick time $kT$
 ($k \ge 1$, $T > 0$): $\lim_{t \to (kT)^-} X(t) = X_k$. -/
 theorem tendsto_kickedLVPreySol_nhdsLT_kick (a b c d T x₀ y₀ : ℝ) {k : ℕ}
     (hk : 1 ≤ k) (hT : 0 < T) :
@@ -652,7 +656,7 @@ theorem tendsto_kickedLVPreySol_nhdsLT_kick (a b c d T x₀ y₀ : ℝ) {k : ℕ
   rw [← exp_kickSum_fst_eq a b c d T x₀ y₀ hk]
   exact (hcont.tendsto.mono_left nhdsWithin_le_nhds).congr' hev.symm
 
-/-- Left-limit characterization (`\eqref{XYn}`) of the predator trajectory at every kick time $kT$
+/-- Left-limit characterization (Eq. (14)) of the predator trajectory at every kick time $kT$
 ($k \ge 1$, $T > 0$): $\lim_{t \to (kT)^-} Y(t) = Y_k$. -/
 theorem tendsto_kickedLVPredatorSol_nhdsLT_kick (a b c d T x₀ y₀ : ℝ) {k : ℕ}
     (hk : 1 ≤ k) (hT : 0 < T) :
@@ -680,7 +684,7 @@ theorem tendsto_kickedLVPredatorSol_nhdsLT_kick (a b c d T x₀ y₀ : ℝ) {k :
   rw [← exp_kickSum_snd_eq a b c d T x₀ y₀ hk]
   exact (hcont.tendsto.mono_left nhdsWithin_le_nhds).congr' hev.symm
 
-/-- Integrated Dirac-kicked prey equation (`\eqref{LVE-X-4}`) on every open inter-kick interval
+/-- Integrated Dirac-kicked prey equation (Eq. (7)) on every open inter-kick interval
 $(nT, (n+1)T)$, integrating the left-limit predator trajectory $Y(\tau - 0)$ against
 `kickMeasure T`. -/
 theorem log_kickedLVPreySol_eq_integral_kickMeasure {a b c d T x₀ y₀ t : ℝ} {n : ℕ}
@@ -699,7 +703,7 @@ theorem log_kickedLVPreySol_eq_integral_kickMeasure {a b c d T x₀ y₀ t : ℝ
   rw [hsum]
   ring
 
-/-- Integrated Dirac-kicked predator equation (`\eqref{LVE-Y-4}`) on every open inter-kick
+/-- Integrated Dirac-kicked predator equation (Eq. (8)) on every open inter-kick
 interval $(nT, (n+1)T)$, integrating the left-limit prey trajectory $X(\tau - 0)$ against
 `kickMeasure T`. -/
 theorem log_kickedLVPredatorSol_eq_integral_kickMeasure {a b c d T x₀ y₀ t : ℝ} {n : ℕ}
@@ -718,7 +722,7 @@ theorem log_kickedLVPredatorSol_eq_integral_kickMeasure {a b c d T x₀ y₀ t :
   rw [hsum]
   ring
 
-/-- Classical differential equation `\eqref{LVE-X-2}` on every open inter-kick interval
+/-- Classical differential equation (3) on every open inter-kick interval
 $(nT, (n+1)T)$, where the Dirac kick comb vanishes: $\frac{dX}{dt}(t) = a X(t)$. -/
 theorem hasDerivAt_kickedLVPreySol_of_mem_Ioo (a b c d T x₀ y₀ : ℝ) {n : ℕ} {t : ℝ}
     (hT : 0 < T) (ht : t ∈ Ioo ((n : ℝ) * T) (((n + 1 : ℕ) : ℝ) * T)) :
@@ -737,7 +741,7 @@ theorem hasDerivAt_kickedLVPreySol_of_mem_Ioo (a b c d T x₀ y₀ : ℝ) {n : �
   rw [kickedLVPreySol_eq_of_mem_Ico a b c d T x₀ y₀ hT ⟨ht.1.le, ht.2⟩]
   exact hd.congr_of_eventuallyEq hev
 
-/-- Classical differential equation `\eqref{LVE-Y-2}` on every open inter-kick interval
+/-- Classical differential equation (4) on every open inter-kick interval
 $(nT, (n+1)T)$, where the Dirac kick comb vanishes: $\frac{dY}{dt}(t) = -c Y(t)$. -/
 theorem hasDerivAt_kickedLVPredatorSol_of_mem_Ioo (a b c d T x₀ y₀ : ℝ) {n : ℕ} {t : ℝ}
     (hT : 0 < T) (ht : t ∈ Ioo ((n : ℝ) * T) (((n + 1 : ℕ) : ℝ) * T)) :
@@ -757,7 +761,7 @@ theorem hasDerivAt_kickedLVPredatorSol_of_mem_Ioo (a b c d T x₀ y₀ : ℝ) {n
   rw [kickedLVPredatorSol_eq_of_mem_Ico a b c d T x₀ y₀ hT ⟨ht.1.le, ht.2⟩]
   exact hd.congr_of_eventuallyEq hev
 
-/-- Logarithmic prey differential equation `\eqref{LVE-X-3}` on $(nT, (n+1)T)$:
+/-- Logarithmic prey differential equation (5) on $(nT, (n+1)T)$:
 $\frac{d}{dt} \ln X(t) = a$. -/
 theorem hasDerivAt_log_kickedLVPreySol_of_mem_Ioo (a b c d T : ℝ) {x₀ y₀ t : ℝ} {n : ℕ}
     (hT : 0 < T) (hx₀ : 0 < x₀) (ht : t ∈ Ioo ((n : ℝ) * T) (((n + 1 : ℕ) : ℝ) * T)) :
@@ -767,7 +771,7 @@ theorem hasDerivAt_log_kickedLVPreySol_of_mem_Ioo (a b c d T : ℝ) {x₀ y₀ t
   convert hd using 1
   field_simp [(kickedLVPreySol_pos a b c d T (y₀ := y₀) hx₀ t).ne']
 
-/-- Logarithmic predator differential equation `\eqref{LVE-Y-3}` on $(nT, (n+1)T)$:
+/-- Logarithmic predator differential equation (6) on $(nT, (n+1)T)$:
 $\frac{d}{dt} \ln Y(t) = -c$. -/
 theorem hasDerivAt_log_kickedLVPredatorSol_of_mem_Ioo (a b c d T : ℝ) {x₀ y₀ t : ℝ} {n : ℕ}
     (hT : 0 < T) (hy₀ : 0 < y₀) (ht : t ∈ Ioo ((n : ℝ) * T) (((n + 1 : ℕ) : ℝ) * T)) :
@@ -841,9 +845,9 @@ theorem log_kickedLVPredatorSol_kick_sub_left (a b c d T : ℝ) {x₀ y₀ : ℝ
           rw [hkick, hleft, hIcc, Finset.sum_insert hnotmem]
           ring
 
-/-! ### Erratum 1: Sign Misprint in `\eqref{LVE-Y-9}` -/
+/-! ### Erratum 1: Sign Misprint in Eq. (22) -/
 
-/-- Counterexample to the sign in `\eqref{LVE-Y-9}` (line 286 of `Lotka-Volterra_ArXiV_.tex`),
+/-- Counterexample to the sign in Eq. (22) (line 286 of `Lotka-Volterra_ArXiV_.tex`),
 which prints $Y_{n+1} = Y_n \exp\{-(d X_n - c) T\}$ instead of
 $Y_{n+1} = Y_n \exp\{(d X_n - c) T\}$: for positive parameters $a = b = c = d = T = 1$ and
 positive state $(X_n, Y_n) = (2, 1)$, the true step update gives $Y_{n+1} = e^1$, whereas the
@@ -855,7 +859,7 @@ theorem erratum_lve_y_9_sign_counterexample :
   have hinj := Real.exp_injective (by simpa using h)
   norm_num at hinj
 
-/-- Orbit-level counterexample to `\eqref{LVE-Y-9}` at step $n = 1$ with positive parameters
+/-- Orbit-level counterexample to Eq. (22) at step $n = 1$ with positive parameters
 $a = b = c = d = T = x_0 = y_0 = 1$: $(X_1, Y_1) = (e^1, e^{-1}) \in (0, \infty)^2$, and
 $Y_2 = e^{e - 2} \neq e^{-e} = Y_1 \exp(-(d X_1 - c) T)$. -/
 theorem erratum_lve_y_9_orbit_counterexample :

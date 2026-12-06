@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2502_11016.Activation
 public import Papers.arxiv_2502_11016.Defs
 public import Papers.arxiv_2502_11016.PermIrreducible
 public import Mathlib.Order.LiminfLimsup
@@ -64,7 +65,7 @@ Corresponds to `document-principal2.tex` (`arXiv:2502.11016v1`),
 Section 3:
 * Standing hypotheses `(H1)`–`(H6*)` (lines 224–265): `SatisfiesH1`–`SatisfiesH6Star` and
   `SatisfiesBoundedH6Star`.
-* Equations (4)–(7) (`\label{def-sup-coef}`, lines 270–287): `aSup`, `bSup`, `cSup`, `aLimsup`,
+* Equations (4)–(7) (lines 270–287): `aSup`, `bSup`, `cSup`, `aLimsup`,
   `bLimsup`,
   `cLimsup`, `dPlus`, `mPlus`, `dHat`, `mHat`, `mPlus_le_mHat`.
 * Hypothesis `(H6†)` (lines 678–684): `SatisfiesH6Dagger`.

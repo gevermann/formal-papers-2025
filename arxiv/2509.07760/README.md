@@ -73,6 +73,12 @@ All counterexamples below satisfy every standing assumption of the paper (finite
   - `Papers.arxiv_2509_07760.lmm_og3_and_bipartite_false_fin8`
 - **Formalization**: `Papers.arxiv_2509_07760.containsCopy_pentagons_of_oddGirth_three` (repaired Lemma 4.7) and `colorable_two_of_isFree_pentagon_of_minOutDegree` / `isBipartite_of_isFree_pentagon_of_minOutDegree` (repaired Theorem 4.11) include explicit looplessness and $N_0 \le |V(D)|$ hypotheses, yielding Theorem 1.4 (`chromaticProfile_pentagons`) in full.
 
+### 7. Directed Pair Density in Section 5 and Lemma 5.1 (`Diregularity`, `main.tex:1517-1530`)
+
+- **Compiled statement**: At `main.tex:1517`, the prose defining pair density $d(A, B)$ writes *"in the undirected case"*, immediately followed by the directed $(\varepsilon, d)$-reduced digraph $R$ (`main.tex:1521-1522`) and the minimum out-degree Diregularity Lemma (Lemma 5.1, `main.tex:1528-1530`).
+- **Note**: Undirected pair density would yield a symmetric reduced graph $R$ rather than the directed reduced digraph required for the minimum out-degree Diregularity Lemma and the directed $T_r[t]$ blow-up embedding in Theorem 1.2.
+- **Formalization**: `Papers.arxiv_2509_07760.reducedDigraph` and `Papers.arxiv_2509_07760.diregularity_minOutDegree` use directed pair density (`Digraph.dirPairDensity`) and directed $\varepsilon$-uniformity (`Digraph.IsDirUniform`), matching the directed reduced digraph $R$ and yielding Theorem 1.2 (`exists_subdigraph_colorable_of_isFree_blowup`).
+
 ## Source & Attribution
 
 - **Title**: *A directed Andrásfai–Erdős–Sós theorem and chromatic profiles of oriented cycles*
@@ -99,19 +105,14 @@ All counterexamples below satisfy every standing assumption of the paper (finite
   the Section 5 stability remark counterexample (`remarkThreePartite` /
   `stability_remark_counterexample`), and formal statements of the three Section 6 open questions
   (`SectionSixQuestion1`, `SectionSixQuestion2`, `SectionSixQuestion3`).
-- **Statement repairs and counterexamples**: Six local statement discrepancies in the source
-  preprint (missing asymptotic `N₀ ≤ n` guards in Equation (1), Corollary 4.5, Lemma 4.7, and
-  Theorem 4.11; the `|X_i| ≥ α' n` layer-size claim in Corollary 4.5 refuted at `k = 2` via
-  Walsh–Hadamard digraphs and Lindsey's lemma; and boundary/parity bounds in Proposition 3.1,
-  Proposition 4.1, and Proposition 4.2) are repaired cleanly and paired with verified counterexamples in
+- **Statement repairs and counterexamples**: Seven local statement discrepancies and notes in the
+  source preprint (missing asymptotic `N₀ ≤ n` guards in Equation (1), Corollary 4.5, Lemma 4.7,
+  and Theorem 4.11; the `|X_i| ≥ α' n` layer-size claim in Corollary 4.5 refuted at `k = 2` via
+  Walsh–Hadamard digraphs and Lindsey's lemma; boundary/parity bounds in Proposition 3.1,
+  Proposition 4.1, and Proposition 4.2; and the Section 5 regularity prose slip) are repaired cleanly
+  and paired with verified counterexamples in
   [`ErrataCounterexamples.lean`](Papers/arxiv_2509_07760/ErrataCounterexamples.lean) and
   `## Formalization Notes`.
-- **Section 5 regularity note**: At `main.tex:1517`, the informal text writes *"in the undirected
-  case"* while defining pair density $d(A, B)$, immediately followed at `main.tex:1521-1522` by the
-  directed $(\varepsilon, d)$-reduced digraph $R$ and at `main.tex:1528-1530` by the minimum
-  out-degree Diregularity Lemma. The formalization uses directed pair density (`Digraph.dirPairDensity`)
-  and directed $\varepsilon$-uniformity (`Digraph.IsDirUniform`), matching the directed reduced
-  digraph $R$ and the intended regularity embedding.
 - **Section 6 background values**: Section 6 cites external values for directed chromatic thresholds
   (Ding et al., Koerts–Moore–Spirkl) and undirected $K_r[t]$-free stability (Alon–Sudakov) solely as
   motivation for three open problems, which are stated as `Prop` definitions in
@@ -121,8 +122,7 @@ All counterexamples below satisfy every standing assumption of the paper (finite
 
 | File | Paper Coverage | Key Declarations (`Papers.arxiv_2509_07760.*`) |
 |:--- |:--- |:--- |
-| [`../arxiv_2509_07760.lean`](Papers/arxiv_2509_07760/) | Root export module | Re-exports all eight sub-modules |
-| [`Defs.lean`](Papers/arxiv_2509_07760/Defs.lean) | §1, §2, §5, §6 defs; Figure 1.1 (*Orientations of $C_5$*), Figure 2.1 (`fig:5-wheel-like`) | `transitiveTournament`, `property_induce_iso`, `property_append_source`, `property_append_sink`, `IsDirChromaticAdmissible`, `chromaticProfile`, `chromaticProfileExact`, `directedChromaticThreshold`, `c5Directed`, `c5OneBack`, `c5TwoBack`, `c5TwoSinkTwoSource`, `IsFiveWheelLike`, `inclusion_exclusion_biInter`, `reducedDigraph`, `SectionSixQuestion1`, `SectionSixQuestion2`, `SectionSixQuestion3` |
+| [`Defs.lean`](Papers/arxiv_2509_07760/Defs.lean) | §1, §2, §5, §6 defs; Figure 1.1 (*Orientations of $C_5$*), Figure 2.1 (`fig:5-wheel-like`) | `transitiveTournament`, `propertyInduceIso`, `property_append_source`, `property_append_sink`, `IsDirChromaticAdmissible`, `chromaticProfile`, `chromaticProfileExact`, `directedChromaticThreshold`, `c5Directed`, `c5OneBack`, `c5TwoBack`, `c5TwoSinkTwoSource`, `IsFiveWheelLike`, `inclusion_exclusion_biInter`, `reducedDigraph`, `SectionSixQuestion1`, `SectionSixQuestion2`, `SectionSixQuestion3` |
 | [`TransitiveTournamentAES.lean`](Papers/arxiv_2509_07760/TransitiveTournamentAES.lean) | §2 (Lemma 2.2, Claim 2.3, Lemma 2.5, Theorem 2.7, Claim 2.10, $G_n^r$) & Theorem 1.1 (`thm:1.1`) | `containsCopy_transitiveTournament_of_isCompleteMultipartite`, `colorable_induce_outNeighborSet`, `containsCopy_transitiveTournament_of_minOutDegree_le`, `colorable_of_isFree_transitiveTournament`, `aesExtremalGraph`, `aesExtremalDigraph`, `chromaticProfileExact_transitiveTournament`, `chromaticProfile_transitiveTournament` |
 | [`DirectedOddCycles.lean`](Papers/arxiv_2509_07760/DirectedOddCycles.lean) | §3 ($A_n$, repaired Proposition 3.1, Lemma 3.2) & Theorem 1.3 (`thm:directed-cycles`) | `aGraph`, `prop_three_one`, `directedCycle_of_minOutDegree_ge`, `chromaticProfile_directedOddCycle`, `chromaticProfileExact_directedTriangle` |
 | [`PentagonPathIntersection.lean`](Papers/arxiv_2509_07760/PentagonPathIntersection.lean) | §4 Part 1 (Construction 3 / Proposition 4.1, Construction 4 / Proposition 4.2, Lemma 4.3, Lemma 4.4, repaired Corollary 4.5) | `bGraph`, `bGraph_c5OneBack_isFree`, `bGraph_minOutDegree`, `bGraph_chromaticNumber`, `blowupC3`, `blowupC3_c5TwoBack_isFree`, `blowupC3_c5TwoSinkTwoSource_isFree`, `blowupC3_minOutDegree`, `blowupC3_chromaticNumber`, `orientedPath_hom_directed`, `dense_family_exists_inter`, `exists_directedPath_layers_of_minOutDegree`, `containsCopy_digraphBlowup_orientedPath_of_minOutDegree` |
@@ -156,5 +156,5 @@ All counterexamples below satisfy every standing assumption of the paper (finite
 lake build
 lake exe runLinter --no-build
 lake exe module-system Papers.arxiv_2509_07760
-lake exe axioms --module Papers.arxiv_2509_07760
+lake exe axioms --root Papers
 ```

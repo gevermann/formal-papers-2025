@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, Tren M.
    J. T. Baltussen, W. P. M. H. Heemels, "Data-Driven Stabilization Using Prior Knowledge on
-   Stabilizability and Controllability", arXiv:2510.25452 (v1),
+   Stabilizability and Controllability", arXiv:2510.25452 (v3),
    https://arxiv.org/abs/2510.25452, DOI: https://doi.org/10.1109/TAC.2026.3740618. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import PaperLib.Optimization.Control.DiscreteH2.PinvSpectral
 # Rank-Deficient State-Space Partition, Sufficiency, and Reduced-Order LMI
 
 This module formalizes the rank-deficient state-space decomposition and stabilization results for
-`arXiv:2510.25452v1` (*Data-Driven Stabilization Using Prior Knowledge on Stabilizability and
+`arXiv:2510.25452v3` (*Data-Driven Stabilization Using Prior Knowledge on Stabilizability and
 Controllability*):
 
 * The row-space decomposition predicate `IsRowSpaceDecomp`, projected future state matrix
@@ -58,14 +58,13 @@ Controllability*):
 ## Source correspondence
 
 Corresponds to `stabilizability.tex`:
-* `\label{eq:def:SXhat_-}`, `\label{eq:def:SXhat_+}` (`stabilizability.tex:562-575`):
+* Eqs. (35) and (36) (`stabilizability.tex:550-563`):
   `IsRowSpaceDecomp`, `rowSpacePlus`, `exists_isRowSpaceDecomp`.
-* `\label{th:3}`, `\label{th:3(a)}`, `\label{th:3(b)}` (`stabilizability.tex:551-560, 794-832`):
+* Theorem 15, parts (a) and (b) (`stabilizability.tex:539-548, 782-820`):
   `SatisfiesRankDeficientRangeCond`, `isPkInformative_sigmaStab_of_range_cond`.
-* `\label{lem:partition_proof}`, `\label{eq:partition_proof}`,
-  `\label{eq:partition_formula_A_11_B1}` (`stabilizability.tex:744-790`):
+* Lemma 17, Eqs. (38) and (39) (`stabilizability.tex:732-778`):
   `exists_rowSpace_partition_of_range_cond`.
-* `\label{prop:K=[K1 K2]}`, `\label{eq:dd_lmi_stab}` (`stabilizability.tex:578-594, 845-907`):
+* Proposition 16 and Eq. (37) (`stabilizability.tex:566-582, 833-891`):
   `exists_lmi_and_isSchurStable_of_range_cond`.
 -/
 

@@ -54,7 +54,7 @@ This module formalizes the two semi-local non-unital commutative rings of order 
 ## Source correspondence
 
 - `codes_of_order_6.tex` (`arXiv:2508.16344v1`),
-  `\label{sec:rings}` (lines 181–266): definitions and tables of `H₂₃` and `H₃₂`, maximal
+  Section 3 (lines 181–266): definitions and tables of `H₂₃` and `H₃₂`, maximal
   two-sided ideals `J_a, J_b`, direct sum `H_z = J_a ⊕ J_b`, and `F_2`/`F_3`-module structures.
 
 ## Formalization Notes
@@ -62,7 +62,7 @@ This module formalizes the two semi-local non-unital commutative rings of order 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 
@@ -196,15 +196,15 @@ theorem natCard_orderSixRing (z : OrderSixKind) : Nat.card (OrderSixRing z) = 6 
 section Elements
 
 /-- Generator `a = (1, 0)` of `OrderSixRing z`. -/
-def a {z : OrderSixKind} : OrderSixRing z := ⟨1, 0⟩
+@[expose] def a {z : OrderSixKind} : OrderSixRing z := ⟨1, 0⟩
 /-- Generator `b = (0, 1)` of `OrderSixRing z`. -/
-def b {z : OrderSixKind} : OrderSixRing z := ⟨0, 1⟩
+@[expose] def b {z : OrderSixKind} : OrderSixRing z := ⟨0, 1⟩
 /-- Element `c = a + b = (1, 1)` of `OrderSixRing z`. -/
-def c {z : OrderSixKind} : OrderSixRing z := a + b
+@[expose] def c {z : OrderSixKind} : OrderSixRing z := a + b
 /-- Element `d = 2 • b = (0, 2)` of `OrderSixRing z`. -/
-def d {z : OrderSixKind} : OrderSixRing z := (2 : ℕ) • b
+@[expose] def d {z : OrderSixKind} : OrderSixRing z := (2 : ℕ) • b
 /-- Element `e = a + 2 • b = (1, 2)` of `OrderSixRing z`. -/
-def e {z : OrderSixKind} : OrderSixRing z := a + (2 : ℕ) • b
+@[expose] def e {z : OrderSixKind} : OrderSixRing z := a + (2 : ℕ) • b
 
 /-- Definitional unfolding of `c`. -/
 lemma c_def {z : OrderSixKind} : (c : OrderSixRing z) = a + b := rfl
@@ -219,20 +219,20 @@ lemma e_def {z : OrderSixKind} : (e : OrderSixRing z) = a + (2 : ℕ) • b := r
 @[simp] lemma snd_a {z : OrderSixKind} : (a : OrderSixRing z).snd = 0 := rfl
 @[simp] lemma fst_b {z : OrderSixKind} : (b : OrderSixRing z).fst = 0 := rfl
 @[simp] lemma snd_b {z : OrderSixKind} : (b : OrderSixRing z).snd = 1 := rfl
-@[simp] lemma fst_c {z : OrderSixKind} : (c : OrderSixRing z).fst = 1 := by cases z <;> decide
-@[simp] lemma snd_c {z : OrderSixKind} : (c : OrderSixRing z).snd = 1 := by cases z <;> decide
-@[simp] lemma fst_d {z : OrderSixKind} : (d : OrderSixRing z).fst = 0 := by cases z <;> decide
-@[simp] lemma snd_d {z : OrderSixKind} : (d : OrderSixRing z).snd = 2 := by cases z <;> decide
-@[simp] lemma fst_e {z : OrderSixKind} : (e : OrderSixRing z).fst = 1 := by cases z <;> decide
-@[simp] lemma snd_e {z : OrderSixKind} : (e : OrderSixRing z).snd = 2 := by cases z <;> decide
+@[simp] lemma fst_c {z : OrderSixKind} : (c (z := z)).fst = 1 := by cases z <;> decide
+@[simp] lemma snd_c {z : OrderSixKind} : (c (z := z)).snd = 1 := by cases z <;> decide
+@[simp] lemma fst_d {z : OrderSixKind} : (d (z := z)).fst = 0 := by cases z <;> decide
+@[simp] lemma snd_d {z : OrderSixKind} : (d (z := z)).snd = 2 := by cases z <;> decide
+@[simp] lemma fst_e {z : OrderSixKind} : (e (z := z)).fst = 1 := by cases z <;> decide
+@[simp] lemma snd_e {z : OrderSixKind} : (e (z := z)).snd = 2 := by cases z <;> decide
 
-@[simp] lemma two_nsmul_a {z : OrderSixKind} : (2 : ℕ) • (a : OrderSixRing z) = 0 := by
+@[simp] lemma two_nsmul_a {z : OrderSixKind} : (2 : ℕ) • a (z := z) = 0 := by
   cases z <;> decide
-@[simp] lemma three_nsmul_b {z : OrderSixKind} : (3 : ℕ) • (b : OrderSixRing z) = 0 := by
+@[simp] lemma three_nsmul_b {z : OrderSixKind} : (3 : ℕ) • b (z := z) = 0 := by
   cases z <;> decide
-@[simp] lemma a_mul_b {z : OrderSixKind} : (a : OrderSixRing z) * b = 0 := by
+@[simp] lemma a_mul_b {z : OrderSixKind} : a (z := z) * b = 0 := by
   cases z <;> ext <;> simp
-@[simp] lemma b_mul_a {z : OrderSixKind} : (b : OrderSixRing z) * a = 0 := by
+@[simp] lemma b_mul_a {z : OrderSixKind} : b (z := z) * a = 0 := by
   cases z <;> ext <;> simp
 @[simp] lemma a_mul_a_h23 : (a : H23) * a = a := by ext <;> simp
 @[simp] lemma b_mul_b_h23 : (b : H23) * b = 0 := by ext <;> simp
@@ -260,53 +260,53 @@ theorem orderSixRing_eq_cases {z : OrderSixKind} (x : OrderSixRing z) :
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by cases z <;> decide)))))
 
 /-- `0 ≠ a` in `OrderSixRing z`. -/
-lemma zero_ne_a {z : OrderSixKind} : (0 : OrderSixRing z) ≠ a := by cases z <;> decide
+lemma zero_ne_a {z : OrderSixKind} : (0 : _) ≠ a (z := z) := by cases z <;> decide
 /-- `0 ≠ b` in `OrderSixRing z`. -/
-lemma zero_ne_b {z : OrderSixKind} : (0 : OrderSixRing z) ≠ b := by cases z <;> decide
+lemma zero_ne_b {z : OrderSixKind} : (0 : _) ≠ b (z := z) := by cases z <;> decide
 /-- `0 ≠ c` in `OrderSixRing z`. -/
-lemma zero_ne_c {z : OrderSixKind} : (0 : OrderSixRing z) ≠ c := by cases z <;> decide
+lemma zero_ne_c {z : OrderSixKind} : (0 : _) ≠ c (z := z) := by cases z <;> decide
 /-- `0 ≠ d` in `OrderSixRing z`. -/
-lemma zero_ne_d {z : OrderSixKind} : (0 : OrderSixRing z) ≠ d := by cases z <;> decide
+lemma zero_ne_d {z : OrderSixKind} : (0 : _) ≠ d (z := z) := by cases z <;> decide
 /-- `0 ≠ e` in `OrderSixRing z`. -/
-lemma zero_ne_e {z : OrderSixKind} : (0 : OrderSixRing z) ≠ e := by cases z <;> decide
+lemma zero_ne_e {z : OrderSixKind} : (0 : _) ≠ e (z := z) := by cases z <;> decide
 /-- `a ≠ b` in `OrderSixRing z`. -/
-lemma a_ne_b {z : OrderSixKind} : (a : OrderSixRing z) ≠ b := by cases z <;> decide
+lemma a_ne_b {z : OrderSixKind} : a (z := z) ≠ b := by cases z <;> decide
 /-- `a ≠ c` in `OrderSixRing z`. -/
-lemma a_ne_c {z : OrderSixKind} : (a : OrderSixRing z) ≠ c := by cases z <;> decide
+lemma a_ne_c {z : OrderSixKind} : a (z := z) ≠ c := by cases z <;> decide
 /-- `a ≠ d` in `OrderSixRing z`. -/
-lemma a_ne_d {z : OrderSixKind} : (a : OrderSixRing z) ≠ d := by cases z <;> decide
+lemma a_ne_d {z : OrderSixKind} : a (z := z) ≠ d := by cases z <;> decide
 /-- `a ≠ e` in `OrderSixRing z`. -/
-lemma a_ne_e {z : OrderSixKind} : (a : OrderSixRing z) ≠ e := by cases z <;> decide
+lemma a_ne_e {z : OrderSixKind} : a (z := z) ≠ e := by cases z <;> decide
 /-- `b ≠ c` in `OrderSixRing z`. -/
-lemma b_ne_c {z : OrderSixKind} : (b : OrderSixRing z) ≠ c := by cases z <;> decide
+lemma b_ne_c {z : OrderSixKind} : b (z := z) ≠ c := by cases z <;> decide
 /-- `b ≠ d` in `OrderSixRing z`. -/
-lemma b_ne_d {z : OrderSixKind} : (b : OrderSixRing z) ≠ d := by cases z <;> decide
+lemma b_ne_d {z : OrderSixKind} : b (z := z) ≠ d := by cases z <;> decide
 /-- `b ≠ e` in `OrderSixRing z`. -/
-lemma b_ne_e {z : OrderSixKind} : (b : OrderSixRing z) ≠ e := by cases z <;> decide
+lemma b_ne_e {z : OrderSixKind} : b (z := z) ≠ e := by cases z <;> decide
 /-- `c ≠ d` in `OrderSixRing z`. -/
-lemma c_ne_d {z : OrderSixKind} : (c : OrderSixRing z) ≠ d := by cases z <;> decide
+lemma c_ne_d {z : OrderSixKind} : c (z := z) ≠ d := by cases z <;> decide
 /-- `c ≠ e` in `OrderSixRing z`. -/
-lemma c_ne_e {z : OrderSixKind} : (c : OrderSixRing z) ≠ e := by cases z <;> decide
+lemma c_ne_e {z : OrderSixKind} : c (z := z) ≠ e := by cases z <;> decide
 /-- `d ≠ e` in `OrderSixRing z`. -/
-lemma d_ne_e {z : OrderSixKind} : (d : OrderSixRing z) ≠ e := by cases z <;> decide
+lemma d_ne_e {z : OrderSixKind} : d (z := z) ≠ e := by cases z <;> decide
 
 /-- The six distinguished elements `0, a, b, c, d, e` of `OrderSixRing z` are pairwise
 distinct. -/
 theorem orderSixRing_pairwise_ne (z : OrderSixKind) :
-    ([(0 : OrderSixRing z), a, b, c, d, e]).Pairwise (· ≠ ·) := by cases z <;> decide
+    ([0, a (z := z), b, c, d, e]).Pairwise (· ≠ ·) := by cases z <;> decide
 
 /-- Complete addition table for `OrderSixRing z` (`H₂₃` and `H₃₂`) on `{0, a, b, c, d, e}`. -/
 theorem orderSixRing_add_table (z : OrderSixKind) :
-    ((a : OrderSixRing z) + a = 0 ∧ (a : OrderSixRing z) + b = c ∧ (a : OrderSixRing z) + c = b ∧
-      (a : OrderSixRing z) + d = e ∧ (a : OrderSixRing z) + e = d) ∧
-    ((b : OrderSixRing z) + a = c ∧ (b : OrderSixRing z) + b = d ∧ (b : OrderSixRing z) + c = e ∧
-      (b : OrderSixRing z) + d = 0 ∧ (b : OrderSixRing z) + e = a) ∧
-    ((c : OrderSixRing z) + a = b ∧ (c : OrderSixRing z) + b = e ∧ (c : OrderSixRing z) + c = d ∧
-      (c : OrderSixRing z) + d = a ∧ (c : OrderSixRing z) + e = 0) ∧
-    ((d : OrderSixRing z) + a = e ∧ (d : OrderSixRing z) + b = 0 ∧ (d : OrderSixRing z) + c = a ∧
-      (d : OrderSixRing z) + d = b ∧ (d : OrderSixRing z) + e = c) ∧
-    ((e : OrderSixRing z) + a = d ∧ (e : OrderSixRing z) + b = a ∧ (e : OrderSixRing z) + c = 0 ∧
-      (e : OrderSixRing z) + d = c ∧ (e : OrderSixRing z) + e = b) := by cases z <;> decide
+    (a (z := z) + a = 0 ∧ a (z := z) + b = c ∧ a (z := z) + c = b ∧
+      a (z := z) + d = e ∧ a (z := z) + e = d) ∧
+    (b (z := z) + a = c ∧ b (z := z) + b = d ∧ b (z := z) + c = e ∧
+      b (z := z) + d = 0 ∧ b (z := z) + e = a) ∧
+    (c (z := z) + a = b ∧ c (z := z) + b = e ∧ c (z := z) + c = d ∧
+      c (z := z) + d = a ∧ c (z := z) + e = 0) ∧
+    (d (z := z) + a = e ∧ d (z := z) + b = 0 ∧ d (z := z) + c = a ∧
+      d (z := z) + d = b ∧ d (z := z) + e = c) ∧
+    (e (z := z) + a = d ∧ e (z := z) + b = a ∧ e (z := z) + c = 0 ∧
+      e (z := z) + d = c ∧ e (z := z) + e = b) := by cases z <;> decide
 
 /-- Complete multiplication table for `H₂₃` on `{0, a, b, c, d, e}`. -/
 theorem orderSixRing_mul_table_h23 :
@@ -540,7 +540,7 @@ instance instModuleZModThreeIdealB (z : OrderSixKind) : Module (ZMod 3) (idealB 
   zero_smul _ := Subtype.ext (OrderSixRing.ext rfl (zero_mul _))
 
 /-- Natural `ZMod 2`-linear isomorphism `idealA z ≃ₗ[ZMod 2] ZMod 2`. -/
-def idealALinearEquiv (z : OrderSixKind) : idealA z ≃ₗ[ZMod 2] ZMod 2 where
+@[expose] def idealALinearEquiv (z : OrderSixKind) : idealA z ≃ₗ[ZMod 2] ZMod 2 where
   toFun r := r.1.fst; invFun u := ⟨⟨u, 0⟩, mem_idealA_iff.mpr rfl⟩
   left_inv r := Subtype.ext (OrderSixRing.ext rfl (mem_idealA_iff.mp r.2).symm)
   right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
@@ -551,7 +551,7 @@ def idealALinearEquiv (z : OrderSixKind) : idealA z ≃ₗ[ZMod 2] ZMod 2 where
     ((idealALinearEquiv z).symm u : OrderSixRing z) = ⟨u, 0⟩ := rfl
 
 /-- Natural `ZMod 3`-linear isomorphism `idealB z ≃ₗ[ZMod 3] ZMod 3`. -/
-def idealBLinearEquiv (z : OrderSixKind) : idealB z ≃ₗ[ZMod 3] ZMod 3 where
+@[expose] def idealBLinearEquiv (z : OrderSixKind) : idealB z ≃ₗ[ZMod 3] ZMod 3 where
   toFun r := r.1.snd; invFun v := ⟨⟨0, v⟩, mem_idealB_iff.mpr rfl⟩
   left_inv r := Subtype.ext (OrderSixRing.ext (mem_idealB_iff.mp r.2).symm rfl)
   right_inv _ := rfl; map_add' _ _ := rfl; map_smul' _ _ := rfl
@@ -562,7 +562,7 @@ def idealBLinearEquiv (z : OrderSixKind) : idealB z ≃ₗ[ZMod 3] ZMod 3 where
     ((idealBLinearEquiv z).symm v : OrderSixRing z) = ⟨0, v⟩ := rfl
 
 /-- In `H₂₃`, `idealA .h23` is isomorphic as a ring to `ZMod 2`. -/
-def idealARingEquiv : idealA .h23 ≃+* ZMod 2 where
+@[expose] def idealARingEquiv : idealA .h23 ≃+* ZMod 2 where
   toFun r := r.1.fst; invFun u := ⟨⟨u, 0⟩, mem_idealA_iff.mpr rfl⟩
   left_inv r := Subtype.ext (OrderSixRing.ext rfl (mem_idealA_iff.mp r.2).symm)
   right_inv _ := rfl; map_mul' _ _ := rfl; map_add' _ _ := rfl
@@ -572,7 +572,7 @@ def idealARingEquiv : idealA .h23 ≃+* ZMod 2 where
     (idealARingEquiv.symm u : H23) = ⟨u, 0⟩ := rfl
 
 /-- In `H₃₂`, `idealB .h32` is isomorphic as a ring to `ZMod 3`. -/
-def idealBRingEquiv : idealB .h32 ≃+* ZMod 3 where
+@[expose] def idealBRingEquiv : idealB .h32 ≃+* ZMod 3 where
   toFun r := r.1.snd; invFun v := ⟨⟨0, v⟩, mem_idealB_iff.mpr rfl⟩
   left_inv r := Subtype.ext (OrderSixRing.ext (mem_idealB_iff.mp r.2).symm rfl)
   right_inv _ := rfl; map_mul' _ _ := rfl; map_add' _ _ := rfl

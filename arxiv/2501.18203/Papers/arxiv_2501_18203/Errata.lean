@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203, https://arxiv.org/abs/2501.18203. Original paper
+   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 # Genuine-Carrier Counterexamples for Formalization Notes
 
 Formalizes compiling genuine-carrier counterexamples under standard Lean axioms for the compiled
-mathematical discrepancies in Chen, Li, Wang, and Ye (`arXiv:2501.18203`, `IISE-Trans.tex`):
+mathematical discrepancies in Chen, Li, Wang, and Ye (`arXiv:2501.18203v1`, `IISE-Trans.tex`):
 
 1. **Note 1 (`erratumInvertedThetaCAP`, `erratum_invertedThetaCAP_not_mem`)**: using the
    printed inverted advertising cost `θ_i = ((C + 1)^2 / 2) c_i` in the Appendix C reduction maps
@@ -59,8 +59,8 @@ mathematical discrepancies in Chen, Li, Wang, and Ye (`arXiv:2501.18203`, `IISE-
 ## Source correspondence
 
 Corresponds to `## Formalization Notes` in `Papers/arxiv_2501_18203/README.md` and
-`IISE-Trans.tex` (`arXiv:2501.18203`): Appendix C (Proposition 1
-proof), Section 4.1 (Proposition 2), and Section 4.2 (Proposition 4).
+`IISE-Trans.tex` (`arXiv:2501.18203v1`): Appendix C (`IISE-Trans.tex:1202–1301`), Section 4.1
+(`IISE-Trans.tex:449–479`), and Section 4.2 (`IISE-Trans.tex:523–529`).
 -/
 
 public section
@@ -82,7 +82,18 @@ def erratumInvertedThetaCAP : CAPInstance where
   targetNum := 2 * 7 * 7
   targetDen := 8 * 8
 
-/-- Erratum 1: `[5, 5, 2, 2]` is a `posPartitionLanguage` yes-instance, yet with the printed
+/-- Definitional unfolding of `erratumInvertedThetaCAP`. -/
+lemma erratumInvertedThetaCAP_def :
+    erratumInvertedThetaCAP =
+      { items := [5, 5, 2, 2].map fun c ↦
+          { u1 := c, u2 := 2 * c, r1 := 1, r2 := 3, thetaNum := 64 * c }
+        u01 := 1
+        u02 := 2
+        thetaDen := 2
+        targetNum := 2 * 7 * 7
+        targetDen := 8 * 8 } := by rfl
+
+/-- Note 1: `[5, 5, 2, 2]` is a `posPartitionLanguage` yes-instance, yet with the printed
 inverted advertising cost `θ_i = ((C + 1)^2 / 2) c_i`, `erratumInvertedThetaCAP ∉ capLanguage`. -/
 theorem erratum_invertedThetaCAP_not_mem :
     [5, 5, 2, 2] ∈ Computability.posPartitionLanguage ∧ erratumInvertedThetaCAP ∉ capLanguage := by
@@ -148,7 +159,18 @@ def erratumPrintedTargetCAP : CAPInstance where
   targetNum := 2 * 5 * 5 - 2 * 5
   targetDen := 36
 
-/-- Erratum 2: `[4, 3, 3]` is a `posPartitionLanguage` no-instance, yet with the printed target
+/-- Definitional unfolding of `erratumPrintedTargetCAP`. -/
+lemma erratumPrintedTargetCAP_def :
+    erratumPrintedTargetCAP =
+      { items := [4, 3, 3].map fun c ↦
+          { u1 := c, u2 := 2 * c, r1 := 1, r2 := 3, thetaNum := 2 * c }
+        u01 := 1
+        u02 := 2
+        thetaDen := 36
+        targetNum := 2 * 5 * 5 - 2 * 5
+        targetDen := 36 } := by rfl
+
+/-- Note 2: `[4, 3, 3]` is a `posPartitionLanguage` no-instance, yet with the printed target
 `K = (2 C^2 - 2 C) / (C + 1)^2`, `erratumPrintedTargetCAP ∈ capLanguage` via `![1, 0, 0]`. -/
 theorem erratum_printedTargetCAP_false_positive :
     [4, 3, 3] ∉ Computability.posPartitionLanguage ∧ erratumPrintedTargetCAP ∈ capLanguage := by
@@ -174,14 +196,14 @@ theorem erratum_printedTargetCAP_false_positive :
     simp only [hsum_v]
     norm_num [erratumPrintedTargetCAP]
 
-/-- Erratum 3: at `C = 5` and `z = 6 > C`, the derivative of `capReducedF 5` is strictly negative
+/-- Note 3: at `C = 5` and `z = 6 > C`, the derivative of `capReducedF 5` is strictly negative
 (contradicting the sign stated for `z > C` in Appendix C). -/
 theorem erratum_capReducedF_deriv_neg_at_6 :
     HasDerivAt (capReducedF 5) (2 / (1 + 6 : ℝ) ^ 2 - 2 / (5 + 1 : ℝ) ^ 2) 6 ∧
       2 / (1 + 6 : ℝ) ^ 2 - 2 / (5 + 1 : ℝ) ^ 2 < 0 :=
   ⟨hasDerivAt_capReducedF 5 6 (by norm_num), capReducedF_deriv_neg (by norm_num) (by norm_num)⟩
 
-/-! ### Erratum 4a: Proposition 2 Without `RHat ≥ 0` -/
+/-! ### Note 5a: Proposition 2 Without `RHat ≥ 0` -/
 
 /-- Valid-domain `JDPEW` instance with strictly positive economic parameters and
 `RHat M 0 = -1 < 0`: three contracts `{0}`, `{1}`, `{0, 1}` over two subsystems, one customer
@@ -203,6 +225,26 @@ noncomputable def erratumNegRHatParams : JDPEWParams (Fin 3) (Fin 1) (Fin 2) (Fi
   failCost := fun _ _ ↦ 2
   disc := fun _ ↦ 1
   theta := 1
+
+/-- Definitional unfolding of `erratumNegRHatParams`. -/
+lemma erratumNegRHatParams_def :
+    erratumNegRHatParams =
+      { incl := fun i k ↦
+          match i.1, k.1 with
+          | 0, 0 => 1
+          | 0, 1 => 0
+          | 1, 0 => 0
+          | 1, 1 => 1
+          | _, _ => 1
+        lam := fun _ ↦ 1
+        val := fun _ _ ↦ 11
+        u0 := fun _ ↦ 10
+        initPrice := fun _ _ ↦ 1
+        beta := fun _ ↦ 1
+        failProb := fun _ _ ↦ 1
+        failCost := fun _ _ ↦ 2
+        disc := fun _ ↦ 1
+        theta := 1 } := by rfl
 
 /-- `erratumNegRHatParams` satisfies all standing `JDPEW` domain hypotheses (`HasValidDomain`). -/
 theorem erratumNegRHatParams_hasValidDomain : erratumNegRHatParams.HasValidDomain where
@@ -234,23 +276,41 @@ theorem erratumNegRHatParams_RHat_neg : RHat erratumNegRHatParams 0 = -1 := by
     linarith
 
 /-- Design `A` for `erratumNegRHatParams`: offer the two single-subsystem contracts `{0, 1}`. -/
-def erratumNegX_A : Fin 3 → Fin 1 → ℝ := fun i _ ↦ if i.1 = 2 then 0 else 1
+def erratumNegXA : Fin 3 → Fin 1 → ℝ := fun i _ ↦ if i.1 = 2 then 0 else 1
+
+/-- Definitional unfolding of `erratumNegXA`. -/
+lemma erratumNegXA_def : erratumNegXA = fun i _ ↦ if i.1 = 2 then (0 : ℝ) else 1 := by rfl
 
 /-- Advertising vector for design `A` (`{0, 1}`). -/
-def erratumNegY_A : Fin 3 → ℝ := fun i ↦ if i.1 = 2 then 0 else 1
+def erratumNegYA : Fin 3 → ℝ := fun i ↦ if i.1 = 2 then 0 else 1
+
+/-- Definitional unfolding of `erratumNegYA`. -/
+lemma erratumNegYA_def : erratumNegYA = fun i ↦ if i.1 = 2 then (0 : ℝ) else 1 := by rfl
 
 /-- Design `B` for `erratumNegRHatParams`: offer the single full-bundle contract `{2}`. -/
-def erratumNegX_B : Fin 3 → Fin 1 → ℝ := fun i _ ↦ if i.1 = 2 then 1 else 0
+def erratumNegXB : Fin 3 → Fin 1 → ℝ := fun i _ ↦ if i.1 = 2 then 1 else 0
+
+/-- Definitional unfolding of `erratumNegXB`. -/
+lemma erratumNegXB_def : erratumNegXB = fun i _ ↦ if i.1 = 2 then (1 : ℝ) else 0 := by rfl
 
 /-- Advertising vector for design `B` (`{2}`). -/
-def erratumNegY_B : Fin 3 → ℝ := fun i ↦ if i.1 = 2 then 1 else 0
+def erratumNegYB : Fin 3 → ℝ := fun i ↦ if i.1 = 2 then 1 else 0
+
+/-- Definitional unfolding of `erratumNegYB`. -/
+lemma erratumNegYB_def : erratumNegYB = fun i ↦ if i.1 = 2 then (1 : ℝ) else 0 := by rfl
 
 /-- Unique feasible SOS1 discount matrix for `erratumNegRHatParams`. -/
 def erratumNegZ : Fin 3 → Fin 1 → ℝ := fun _ _ ↦ 1
 
+/-- Definitional unfolding of `erratumNegZ`. -/
+lemma erratumNegZ_def : erratumNegZ = fun _ _ ↦ (1 : ℝ) := by rfl
+
 /-- Bundle price matrix induced by `erratumNegZ` on `erratumNegRHatParams`. -/
 noncomputable def erratumNegP : Fin 3 → Fin 1 → ℝ :=
   bundlePrice erratumNegRHatParams erratumNegZ
+
+/-- Definitional unfolding of `erratumNegP`. -/
+lemma erratumNegP_def : erratumNegP = bundlePrice erratumNegRHatParams erratumNegZ := by rfl
 
 private lemma erratumNeg_pricing_feasible :
     IsPricingFeasible erratumNegRHatParams erratumNegZ erratumNegP := by
@@ -266,24 +326,24 @@ private lemma erratumNeg_pricing_feasible :
         erratumNegZ, Fin.sum_univ_two]
 
 private lemma erratumNeg_A_feasible :
-    IsJDPEWFeasible erratumNegRHatParams erratumNegX_A erratumNegY_A erratumNegZ erratumNegP := by
+    IsJDPEWFeasible erratumNegRHatParams erratumNegXA erratumNegYA erratumNegZ erratumNegP := by
   rw [isJDPEWFeasible_iff, isDesignFeasible_iff]
   refine ⟨⟨fun i j ↦ ?_, fun k j ↦ ?_, fun i ↦ ?_, fun i j ↦ ?_⟩, erratumNeg_pricing_feasible⟩
-  · fin_cases i <;> fin_cases j <;> norm_num [erratumNegX_A, erratumNegY_A]
+  · fin_cases i <;> fin_cases j <;> norm_num [erratumNegXA, erratumNegYA]
   · fin_cases k <;> fin_cases j <;>
-      norm_num [erratumNegRHatParams, erratumNegX_A, Fin.sum_univ_three]
-  · fin_cases i <;> simp [erratumNegY_A, isBinary_iff]
-  · fin_cases i <;> fin_cases j <;> simp [erratumNegX_A, isBinary_iff]
+      norm_num [erratumNegRHatParams, erratumNegXA, Fin.sum_univ_three]
+  · fin_cases i <;> simp [erratumNegYA, isBinary_iff]
+  · fin_cases i <;> fin_cases j <;> simp [erratumNegXA, isBinary_iff]
 
 private lemma erratumNeg_B_feasible :
-    IsJDPEWFeasible erratumNegRHatParams erratumNegX_B erratumNegY_B erratumNegZ erratumNegP := by
+    IsJDPEWFeasible erratumNegRHatParams erratumNegXB erratumNegYB erratumNegZ erratumNegP := by
   rw [isJDPEWFeasible_iff, isDesignFeasible_iff]
   refine ⟨⟨fun i j ↦ ?_, fun k j ↦ ?_, fun i ↦ ?_, fun i j ↦ ?_⟩, erratumNeg_pricing_feasible⟩
-  · fin_cases i <;> fin_cases j <;> norm_num [erratumNegX_B, erratumNegY_B]
+  · fin_cases i <;> fin_cases j <;> norm_num [erratumNegXB, erratumNegYB]
   · fin_cases k <;> fin_cases j <;>
-      norm_num [erratumNegRHatParams, erratumNegX_B, Fin.sum_univ_three]
-  · fin_cases i <;> simp [erratumNegY_B, isBinary_iff]
-  · fin_cases i <;> fin_cases j <;> simp [erratumNegX_B, isBinary_iff]
+      norm_num [erratumNegRHatParams, erratumNegXB, Fin.sum_univ_three]
+  · fin_cases i <;> simp [erratumNegYB, isBinary_iff]
+  · fin_cases i <;> fin_cases j <;> simp [erratumNegXB, isBinary_iff]
 
 private lemma erratumNeg_misocpObj_eq {X : Fin 3 → Fin 1 → ℝ} {y : Fin 3 → ℝ}
     {Z : Fin 3 → Fin 1 → ℝ} {P : Fin 3 → Fin 1 → ℝ} {t w : Fin 1 → ℝ}
@@ -300,30 +360,30 @@ private lemma erratumNeg_misocpObj_eq {X : Fin 3 → Fin 1 → ℝ} {y : Fin 3 �
   norm_num [VHat_def, PHat_def, CHat_def, erratumNegRHatParams, Fin.sum_univ_two]
   ring
 
-/-- Erratum 4a: on `erratumNegRHatParams` (`HasValidDomain`, `RHat 0 = -1 < 0`), design `A`
+/-- Note 5a: on `erratumNegRHatParams` (`HasValidDomain`, `RHat 0 = -1 < 0`), design `A`
 together with the strictly slack cone variables `t 0 = 1/10`, `w 0 = 30` (`t 0 * w 0 = 3 > 1`) is
-globally optimal for `JDPEW-MISOCP` (value `1`), yet `(erratumNegX_A, erratumNegY_A, erratumNegZ,
+globally optimal for `JDPEW-MISOCP` (value `1`), yet `(erratumNegXA, erratumNegYA, erratumNegZ,
 erratumNegP)` is NOT optimal for `JDPEW` (beaten by design `B`: `-7/3 > -8/3`). -/
 theorem erratum_prop2_fails_without_RHat_nonneg :
     erratumNegRHatParams.HasValidDomain ∧
     RHat erratumNegRHatParams 0 < 0 ∧
     (∃ t w s g o,
       IsJDPEWMISOCPOptimal erratumNegRHatParams
-        erratumNegX_A erratumNegY_A erratumNegZ erratumNegP t w s g o ∧
+        erratumNegXA erratumNegYA erratumNegZ erratumNegP t w s g o ∧
       1 < t 0 * w 0) ∧
     ¬ IsJDPEWOptimal erratumNegRHatParams
-        erratumNegX_A erratumNegY_A erratumNegZ erratumNegP := by
+        erratumNegXA erratumNegYA erratumNegZ erratumNegP := by
   let tA : Fin 1 → ℝ := fun _ ↦ 1 / 10
   let wA : Fin 1 → ℝ := fun _ ↦ 30
-  let sA : Fin 3 → Fin 1 → Fin 1 → ℝ := fun i j h ↦ erratumNegZ i h * erratumNegX_A i j
-  let gA : Fin 3 → Fin 1 → ℝ := fun i j ↦ (1 / 10 : ℝ) * erratumNegX_A i j
+  let sA : Fin 3 → Fin 1 → Fin 1 → ℝ := fun i j h ↦ erratumNegZ i h * erratumNegXA i j
+  let gA : Fin 3 → Fin 1 → ℝ := fun i j ↦ (1 / 10 : ℝ) * erratumNegXA i j
   let oA : Fin 3 → Fin 1 → Fin 1 → ℝ := fun i j h ↦ sA i j h * (1 / 10 : ℝ)
   have htL : tLower erratumNegRHatParams 0 = 1 / 54 := by
     norm_num [tLower_def, VHat_def, erratumNegRHatParams, Fin.sum_univ_three, Fin.sum_univ_two]
   have htU : tUpper erratumNegRHatParams 0 = 1 / 10 := by
     norm_num [tUpper_def, erratumNegRHatParams]
   have hfeasA : IsJDPEWMISOCPFeasible erratumNegRHatParams
-      erratumNegX_A erratumNegY_A erratumNegZ erratumNegP tA wA sA gA oA := by
+      erratumNegXA erratumNegYA erratumNegZ erratumNegP tA wA sA gA oA := by
     rw [isJDPEWMISOCPFeasible_iff]
     refine ⟨erratumNeg_A_feasible, fun j ↦ ?_, fun i j h ↦ ?_, fun j ↦ ?_, fun i j ↦ ?_,
       fun i j h ↦ ?_⟩
@@ -332,24 +392,24 @@ theorem erratum_prop2_fails_without_RHat_nonneg :
       norm_num [wA, tA]
     · fin_cases i <;> fin_cases j <;> fin_cases h <;>
         rw [isBilinearMcCormickNonneg_iff] <;>
-        norm_num [erratumNegX_A, erratumNegZ, sA]
+        norm_num [erratumNegXA, erratumNegZ, sA]
     · fin_cases j
-      norm_num [wA, VHat_def, PHat_def, erratumNegRHatParams, erratumNegX_A, erratumNegZ, sA,
+      norm_num [wA, VHat_def, PHat_def, erratumNegRHatParams, erratumNegXA, erratumNegZ, sA,
         Fin.sum_univ_three, Fin.sum_univ_two]
     · obtain rfl : j = 0 := Subsingleton.elim j 0
       fin_cases i <;>
         rw [isBilinearMcCormick_iff, htL, htU] <;>
-        norm_num [erratumNegX_A, tA, gA]
+        norm_num [erratumNegXA, tA, gA]
     · obtain rfl : j = 0 := Subsingleton.elim j 0
       obtain rfl : h = 0 := Subsingleton.elim h 0
       fin_cases i <;>
         rw [isBilinearMcCormick_iff, htL, htU] <;>
-        norm_num [erratumNegX_A, erratumNegZ, sA, tA, oA]
-  have hvalA : jdpewMISOCPObj erratumNegRHatParams erratumNegY_A tA gA oA = 1 := by
+        norm_num [erratumNegXA, erratumNegZ, sA, tA, oA]
+  have hvalA : jdpewMISOCPObj erratumNegRHatParams erratumNegYA tA gA oA = 1 := by
     rw [erratumNeg_misocpObj_eq hfeasA]
-    norm_num [erratumNegX_A, erratumNegY_A, tA]
+    norm_num [erratumNegXA, erratumNegYA, tA]
   have hoptA : IsJDPEWMISOCPOptimal erratumNegRHatParams
-      erratumNegX_A erratumNegY_A erratumNegZ erratumNegP tA wA sA gA oA := by
+      erratumNegXA erratumNegYA erratumNegZ erratumNegP tA wA sA gA oA := by
     rw [isJDPEWMISOCPOptimal_iff]
     refine ⟨hfeasA, fun X' y' Z' P' t' w' s' g' o' hf' ↦ ?_⟩
     rw [hvalA, erratumNeg_misocpObj_eq hf']
@@ -370,28 +430,28 @@ theorem erratum_prop2_fails_without_RHat_nonneg :
     · have hX2y2 : X' 2 0 ≤ y' 2 := hD.1 2 0
       nlinarith
   have hnot_opt : ¬ IsJDPEWOptimal erratumNegRHatParams
-      erratumNegX_A erratumNegY_A erratumNegZ erratumNegP := by
+      erratumNegXA erratumNegYA erratumNegZ erratumNegP := by
     intro hopt
     have hle := (isJDPEWOptimal_iff.mp hopt).2
-      erratumNegX_B erratumNegY_B erratumNegZ erratumNegP erratumNeg_B_feasible
-    have hobjA : jdpewObj erratumNegRHatParams erratumNegX_A erratumNegY_A erratumNegP =
+      erratumNegXB erratumNegYB erratumNegZ erratumNegP erratumNeg_B_feasible
+    have hobjA : jdpewObj erratumNegRHatParams erratumNegXA erratumNegYA erratumNegP =
         -(8 / 3 : ℝ) := by
       simp only [jdpewObj_def, choiceProb_def, choiceDenom_def, prefWeight_def, VHat_def, PHat_def,
         CHat_def, erratumNegP, bundlePrice_def, discountFactor_def, Fin.sum_univ_three,
         Fin.sum_univ_two, Fin.sum_univ_one]
-      norm_num [erratumNegRHatParams, erratumNegX_A, erratumNegY_A, erratumNegZ]
-    have hobjB : jdpewObj erratumNegRHatParams erratumNegX_B erratumNegY_B erratumNegP =
+      norm_num [erratumNegRHatParams, erratumNegXA, erratumNegYA, erratumNegZ]
+    have hobjB : jdpewObj erratumNegRHatParams erratumNegXB erratumNegYB erratumNegP =
         -(7 / 3 : ℝ) := by
       simp only [jdpewObj_def, choiceProb_def, choiceDenom_def, prefWeight_def, VHat_def, PHat_def,
         CHat_def, erratumNegP, bundlePrice_def, discountFactor_def, Fin.sum_univ_three,
         Fin.sum_univ_two, Fin.sum_univ_one]
-      norm_num [erratumNegRHatParams, erratumNegX_B, erratumNegY_B, erratumNegZ]
+      norm_num [erratumNegRHatParams, erratumNegXB, erratumNegYB, erratumNegZ]
     linarith
   refine ⟨erratumNegRHatParams_hasValidDomain, ?_, ⟨tA, wA, sA, gA, oA, hoptA, ?_⟩, hnot_opt⟩
   · rw [erratumNegRHatParams_RHat_neg]; norm_num
   · norm_num [tA, wA]
 
-/-! ### Erratum 4b: Proposition 2 Without `prefWeight ≥ 0` -/
+/-! ### Note 5b: Proposition 2 Without `prefWeight ≥ 0` -/
 
 /-- `JDPEW` instance violating `prefWeight ≥ 0` (`prefWeight = -1`), while retaining a strictly
 positive choice denominator `choiceDenom = 1 > 0` and positive margin `RHat = 2 > 0`. -/
@@ -407,7 +467,21 @@ noncomputable def erratumNegPrefParams : JDPEWParams (Fin 1) (Fin 1) (Fin 1) (Fi
   disc := fun _ ↦ 1
   theta := 0
 
-/-- Erratum 4b: without `prefWeight ≥ 0`, `erratumNegPrefParams` admits a `JDPEW`-feasible point
+/-- Definitional unfolding of `erratumNegPrefParams`. -/
+lemma erratumNegPrefParams_def :
+    erratumNegPrefParams =
+      { incl := fun _ _ ↦ 1
+        lam := fun _ ↦ 1
+        val := fun _ _ ↦ 1
+        u0 := fun _ ↦ 2
+        initPrice := fun _ _ ↦ 2
+        beta := fun _ ↦ 1
+        failProb := fun _ _ ↦ 0
+        failCost := fun _ _ ↦ 0
+        disc := fun _ ↦ 1
+        theta := 0 } := by rfl
+
+/-- Note 5b: without `prefWeight ≥ 0`, `erratumNegPrefParams` admits a `JDPEW`-feasible point
 with `choiceDenom > 0`, yet `JDPEW-MISOCP` is completely infeasible (since `w 0 = 1` forces
 `t 0 ≥ 1`, contradicting the McCormick upper bound `t 0 ≤ tUpper 0 = 1/2`). -/
 theorem erratum_misocp_infeasible_of_neg_prefWeight :
@@ -452,11 +526,11 @@ theorem erratum_misocp_infeasible_of_neg_prefWeight :
     rw [hw1, one_mul] at hcone
     linarith
 
-/-! ### Erratum 5: Proposition 4 Omitting Feasibility Constraints in Parts (a) and (b) -/
+/-! ### Note 6: Proposition 4 Omitting Feasibility Constraints in Parts (a) and (b) -/
 
 /-- Concrete `HasTightConicDomain` multi-tier (`m = 2`), multi-subsystem (`w = 2`, `n = 3`),
 two-tier discount (`d = (1, 9/10)`) instance (identical in parameters to `sampleParams`) used as
-the genuine-carrier witness for Erratum 5. -/
+the genuine-carrier witness for Note 6. -/
 noncomputable def erratumProp4Params : JDPEWParams (Fin 3) (Fin 2) (Fin 2) (Fin 2) where
   incl := fun i k ↦
     match i.1, k.1 with
@@ -474,6 +548,26 @@ noncomputable def erratumProp4Params : JDPEWParams (Fin 3) (Fin 2) (Fin 2) (Fin 
   failCost := fun _ j ↦ if j.1 = 0 then 200 else 400
   disc := fun h ↦ if h.1 = 0 then 1 else 9 / 10
   theta := 5
+
+/-- Definitional unfolding of `erratumProp4Params`. -/
+lemma erratumProp4Params_def :
+    erratumProp4Params =
+      { incl := fun i k ↦
+          match i.1, k.1 with
+          | 0, 0 => 1
+          | 0, 1 => 0
+          | 1, 0 => 0
+          | 1, 1 => 1
+          | _, _ => 1
+        lam := fun _ ↦ 1 / 2
+        val := fun _ j ↦ if j.1 = 0 then 20 else 30
+        u0 := fun j ↦ if j.1 = 0 then 100 else 50
+        initPrice := fun _ j ↦ if j.1 = 0 then 100 else 200
+        beta := fun j ↦ if j.1 = 0 then 1 / 20 else 1 / 50
+        failProb := fun _ _ ↦ 1 / 10
+        failCost := fun _ j ↦ if j.1 = 0 then 200 else 400
+        disc := fun h ↦ if h.1 = 0 then 1 else 9 / 10
+        theta := 5 } := by rfl
 
 /-- `erratumProp4Params` satisfies all standing and tight-conic domain hypotheses
 (`HasTightConicDomain`). -/
@@ -518,6 +612,16 @@ noncomputable def erratumProp4Init : ITSState (Fin 3) (Fin 2) (Fin 2) :=
    Z0,
    bundlePrice erratumProp4Params Z0⟩
 
+/-- Definitional unfolding of `erratumProp4Init`. -/
+lemma erratumProp4Init_def :
+    erratumProp4Init =
+      (let Z0 : Fin 3 → Fin 2 → ℝ := fun i h ↦
+        if i.1 = 2 then (if h.1 = 1 then 1 else 0) else (if h.1 = 0 then 1 else 0)
+      ⟨fun i _ ↦ if i.1 = 2 then 1 else 0,
+       fun i ↦ if i.1 = 2 then 1 else 0,
+       Z0,
+       bundlePrice erratumProp4Params Z0⟩) := by rfl
+
 private lemma erratumProp4Init_feasible :
     IsJDPEWFeasible erratumProp4Params
       erratumProp4Init.X erratumProp4Init.y erratumProp4Init.Z erratumProp4Init.P := by
@@ -539,7 +643,7 @@ private lemma erratumProp4Init_feasible :
       norm_num [erratumProp4Init, bundlePrice_def, PHat_def, discountFactor_def,
         erratumProp4Params, Fin.sum_univ_two]
 
-/-- Erratum 5 (Proposition 4, part (b)): on the `HasTightConicDomain` witness `erratumProp4Params`,
+/-- Note 6 (Proposition 4, part (b)): on the `HasTightConicDomain` witness `erratumProp4Params`,
 for every feasible `(X, y, Z, P)`, keeping `X' := X` and dropping advertising to `y' := 0`
 satisfies the raw binary conditions yet strictly improves `jdpewObj` (by at least `θ = 5`). -/
 theorem erratum_prop4_part_b_requires_feasibility
@@ -577,6 +681,12 @@ pricing-feasible `(Z, P)` at every design-feasible `X`. -/
 noncomputable def erratumSampleHighP : Fin 3 → Fin 2 → ℝ := fun i j ↦
   if j.1 = 0 then 200 * subsysCount erratumProp4Params i
   else 750 * subsysCount erratumProp4Params i
+
+/-- Definitional unfolding of `erratumSampleHighP`. -/
+lemma erratumSampleHighP_def :
+    erratumSampleHighP = fun i j ↦
+      if j.1 = 0 then 200 * subsysCount erratumProp4Params i
+      else 750 * subsysCount erratumProp4Params i := by rfl
 
 private lemma erratumProp4_group_strict_lt {X : Fin 3 → Fin 2 → ℝ} {y : Fin 3 → ℝ}
     {Z : Fin 3 → Fin 2 → ℝ} {P : Fin 3 → Fin 2 → ℝ}
@@ -689,7 +799,7 @@ private lemma erratumProp4_group_strict_lt {X : Fin 3 → Fin 2 → ℝ} {y : Fi
             choiceDenom erratumProp4Params erratumSampleHighP X 1 :=
           div_le_div_of_nonneg_left hnum'_pos.le hden'_pos hden_le
 
-/-- Erratum 5 (Proposition 4, part (a)): on the `HasTightConicDomain` witness `erratumProp4Params`,
+/-- Note 6 (Proposition 4, part (a)): on the `HasTightConicDomain` witness `erratumProp4Params`,
 for every feasible `(X, y, Z, P)`, `erratumSampleHighP` is nonnegative and strictly improves
 `jdpewObj` over `(Z, P)` without violating raw binary/nonnegativity domains (violating the
 bundle-pricing linking constraint Eq. (8)). -/
@@ -711,7 +821,7 @@ theorem erratum_prop4_part_a_requires_feasibility
     simp only [Fin.sum_univ_two, hlam]
     linarith
 
-/-- Concrete stabilized ITS witness for Erratum 5: on `erratumProp4Params`
+/-- Concrete stabilized ITS witness for Note 6: on `erratumProp4Params`
 (`HasTightConicDomain`), the ITS trajectory initialized at `erratumProp4Init` stabilizes in
 finitely many steps to a block-optimal iterate `s* := itsIterate erratumProp4Params
 erratumProp4Init N` for which both unguarded inequalities of Proposition 4(a) and 4(b) fail when

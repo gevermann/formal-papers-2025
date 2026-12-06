@@ -11,8 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2512_13631.Convergence
-public import Papers.arxiv_2512_13631.Defs
-public import Papers.arxiv_2512_13631.SpectralDiff
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -33,6 +31,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2512_13631.Defs
+import Papers.arxiv_2512_13631.SpectralDiff
 import Papers.arxiv_2512_13631.StabilityWitness
 
 /-!

@@ -57,7 +57,7 @@ with both adjunctions.
 - `Papers.arxiv_2503_20024.readerTMonad`, `Papers.arxiv_2503_20024.readerTMonad_haskell_step1`,
   `Papers.arxiv_2503_20024.readerTMonad_μ_eq_monadBind`,
   `Papers.arxiv_2503_20024.readerTMonadIso`,
-  `Papers.arxiv_2503_20024.readerTMonadIso_nat_option`,
+  `Papers.arxiv_2503_20024.readerTMonadIsoNatOption`,
   `Papers.arxiv_2503_20024.readerTMonad_nat_option_witness`: translation along `envAdj`, the
   Haskell `join`/`bind` derivation, the `MonadIso` with `ofTypeMonad (ReaderT E m)`, and a
   concrete `ReaderT Nat Option` witness.
@@ -864,28 +864,28 @@ theorem readerTMonad_μ_eq_monadBind (T : Monad (Type u)) (τ : T.RightStrength)
     exact hrhs.symm
 
 /-- Concrete witness of `readerTMonadIso` instantiated at `E = ℕ` and `m = Option`. -/
-def readerTMonadIso_nat_option :
+def readerTMonadIsoNatOption :
     readerTMonad ℕ (ofTypeMonad Option) ≅ ofTypeMonad (ReaderT ℕ Option) :=
   readerTMonadIso ℕ Option
 
 /-- Concrete non-vacuity witness on `ReaderT ℕ Option`: running `monadBind` on
 `readerTMonad ℕ (ofTypeMonad Option)` matches `ReaderT ℕ Option` bind via
-`readerTMonadIso_nat_option` on failure (`0`) and success (`5`). -/
+`readerTMonadIsoNatOption` on failure (`0`) and success (`5`). -/
 theorem readerTMonad_nat_option_witness :
     let step : (readerTMonad ℕ (ofTypeMonad Option)).obj ℕ :=
       (↾fun e : ℕ ↦ if e = 0 then none else some (e + 1) : ℕ ⟶ Option ℕ)
     let cont : ℕ → (readerTMonad ℕ (ofTypeMonad Option)).obj Bool :=
       fun a ↦ (↾fun e : ℕ ↦ some (decide (a < 2 * e)) : ℕ ⟶ Option Bool)
     let bound := monadBind (readerTMonad ℕ (ofTypeMonad Option)) step cont
-    (readerTMonadIso_nat_option.hom.app Bool bound).run 0 = none ∧
-      (readerTMonadIso_nat_option.hom.app Bool bound).run 5 = some true ∧
-      (readerTMonadIso_nat_option.hom.app Bool bound).run 5 =
-        (((readerTMonadIso_nat_option.hom.app ℕ step >>=
-          fun a ↦ readerTMonadIso_nat_option.hom.app Bool (cont a)) :
+    (readerTMonadIsoNatOption.hom.app Bool bound).run 0 = none ∧
+      (readerTMonadIsoNatOption.hom.app Bool bound).run 5 = some true ∧
+      (readerTMonadIsoNatOption.hom.app Bool bound).run 5 =
+        (((readerTMonadIsoNatOption.hom.app ℕ step >>=
+          fun a ↦ readerTMonadIsoNatOption.hom.app Bool (cont a)) :
           ReaderT ℕ Option Bool).run 5) := by
   intro step cont bound
   have hev : ∀ e : ℕ,
-      (readerTMonadIso_nat_option.hom.app Bool bound).run e =
+      (readerTMonadIsoNatOption.hom.app Bool bound).run e =
         (step.hom e >>= fun a ↦ (cont a).hom e) := fun e ↦ by
     let h0 : ℕ ⟶ Option (ℕ ⟶ Option Bool) :=
       (readerTMonad ℕ (ofTypeMonad Option)).map (↾cont) step

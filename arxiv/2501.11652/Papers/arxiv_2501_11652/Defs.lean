@@ -45,8 +45,8 @@ equations with reflection and piecewise constant arguments on `[-T, T]` and `[a,
 ## Source correspondence
 
 Formalized from `arXiv:2501.11652v2` (`Artigo-reflection-piecewise-periodico-v2.tex`), Section 2
-(compiled lines 132–246, including equations `\label{a1}`,
-Definition 2.1 / `\label{d1}`, Definition 2.2, and Remark 2.3) and Section 3 equation `\label{b1}`
+(compiled lines 132–246, including Eq. (2.1),
+Definition 2.1, Definition 2.2, and Remark 2.3) and Section 3 Eq. (3.1)
 (lines 253–258).
 
 ## Formalization Notes

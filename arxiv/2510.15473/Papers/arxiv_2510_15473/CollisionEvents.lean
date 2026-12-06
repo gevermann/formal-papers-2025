@@ -222,7 +222,8 @@ theorem card_ge_poly14_of_le_log {V : Type*} [Fintype V]
   have hpos : (0 : ℝ) < (Fintype.card V : ℝ) := by positivity
   exact (real_exp_ge_poly14 hn).trans_eq (Real.exp_log hpos)
 
-/-- For `|V|` with `10^14 ≤ log |V|`, the Hoeffding exponent from `cl:good` is `≤ |V|⁻⁵`. -/
+/-- For `|V|` with `10^14 ≤ log |V|`, the Hoeffding exponent from Claim 1
+(`Camera-Ready-arXiv-long.tex:1723-1730`) is `≤ |V|⁻⁵`. -/
 theorem collision_exp_le {V : Type*} [Fintype V]
     (hn : 10 ^ 14 ≤ Real.log (Fintype.card V : ℝ)) :
     2 * Real.exp (-((1 / (2 * Real.log (Fintype.card V : ℝ) ^ 4) -
@@ -515,7 +516,8 @@ theorem indep_processFiltration_future {V Ω : Type*} [Fintype V] [DecidableEq V
             ⟨s.1, Nat.lt_succ_of_le s.2⟩))).comp measurable_snd)
     exact MeasurableSpace.comap_mono hm.comap_le
 
-/-- Probability lower bound for `gammaGlobal` (`\label{lem:Gamma:GL}`, part 1). -/
+/-- Probability lower bound for `gammaGlobal` (Lemma 10, `Camera-Ready-arXiv-long.tex:1424-1438`,
+part 1). -/
 theorem prob_gammaGlobal_ge {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]
     {G : SimpleGraph V} {M : ℕ → Ω → Subgraph G} (hM : ∀ t ω, (M t ω).IsMatching)
     {τg τl : ℕ} {P : Measure Ω} [IsProbabilityMeasure P]
@@ -527,7 +529,8 @@ theorem prob_gammaGlobal_ge {V Ω : Type*} [Fintype V] [DecidableEq V] [Measurab
     (rowDistSqUniform_matrixProd_antitone (fun s ↦ M s ω) (fun s ↦ hM s ω) u ht).trans (hω u)
   exact h1.trans (measureReal_mono hsub)
 
-/-- Probability lower bound for `gammaLocal` (`\label{lem:Gamma:GL}`, part 2). -/
+/-- Probability lower bound for `gammaLocal` (Lemma 10, `Camera-Ready-arXiv-long.tex:1424-1438`,
+part 2). -/
 theorem prob_gammaLocal_ge {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]
     {G : SimpleGraph V} {M : ℕ → Ω → Subgraph G} {τg τl : ℕ} {P : Measure Ω}
     (hmarg : IsMarginallyGoodMatchingSeq M τg τl P)

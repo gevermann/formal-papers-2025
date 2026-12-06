@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, "Automatic boundedness of
-   some operators between ordered and topological vector spaces", arXiv:2505.02200,
+   some operators between ordered and topological vector spaces", arXiv:2505.02200v2,
    https://arxiv.org/abs/2505.02200. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,9 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 /-!
 # Order-to-Topology Continuous Operators into Banach Spaces with Dual Topologies
 
-Formalization of Proposition 2.15 and Corollaries 1 and 2 to Proposition 2.15
-from Emelyanov (`arXiv:2505.02200`, Section 2), together with a counterexample showing that the
-positive cone of the normal ordered Banach space `X` must be closed in Proposition 2.15 and its
-Corollary 1:
+Formalization of Proposition 2.15 and Corollaries 2.16 and 2.17 from Emelyanov
+(`arXiv:2505.02200v2`, Section 2), together with a counterexample showing that the positive cone
+of the normal ordered Banach space `X` must be closed in Proposition 2.15 and Corollary 2.16:
 
 - Every order-to-topology continuous linear operator from a normal ordered Banach space `X` with
   a closed cone into a Banach space `(Y, τ)` equipped with a dual topology is order-to-norm
@@ -48,16 +47,16 @@ Corollary 1:
 
 ## Source correspondence
 
-- Proposition 2.15 (`\label{last}`, `autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 336–351):
-  repaired with closedness of `{x : X | 0 ≤ x}`.
-- Corollary 1 to Proposition 2.15 (`\label{cor 1 to last}`, lines 353–355): repaired with
+- Proposition 2.15 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 336–351): repaired with
   closedness of `{x : X | 0 ≤ x}`.
-- Corollary 2 to Proposition 2.15 (`\label{cor 2 to last}`, lines 360–362): holds as stated
+- Corollary 2.16 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 353–355): repaired with
+  closedness of `{x : X | 0 ≤ x}`.
+- Corollary 2.17 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 360–362): holds as stated
   (since closedness of the generating normal cone is assumed).
 
 ## Formalization Notes
 
-- In Proposition 2.15 and Corollary 1, the source omits
+- In Proposition 2.15 and Corollary 2.16, the source omits
   closedness of the positive cone `X_+` when invoking Aliprantis–Tourky Theorem 2.23 (`y_n ↓ 0`).
   Both statements require `IsClosed {x : X | 0 ≤ x}`, as witnessed by
   `exists_normal_obs_isOrderToTopContinuous_not_isOrderToTopBounded`.
@@ -343,7 +342,7 @@ end PropositionLast
 section UnclosedConeCounterexample
 
 /-- Counterexample showing that closedness of the positive cone `X_+` cannot be omitted in
-Proposition 2.15 or Corollary 1: on the Banach space
+Proposition 2.15 or Corollary 2.16: on the Banach space
 `X = lp (fun _ : ℕ ↦ ℝ) 1` ordered by the non-closed normal cone `{0} ∪ {x : X | ∀ n, 0 < x n}`,
 there exists an `ℝ`-linear functional `T : X →ₗ[ℝ] ℝ` into the Banach space `ℝ` that is both
 order-to-norm continuous and order-to-weak continuous (into `WeakSpace ℝ ℝ`), yet fails to be

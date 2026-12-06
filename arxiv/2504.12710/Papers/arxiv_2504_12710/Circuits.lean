@@ -534,8 +534,7 @@ theorem size_nil {d N : ℕ} [NeZero d] : size ([] : QuditCircuit d N) = 0 := by
 
 @[simp]
 theorem size_cons {d N : ℕ} [NeZero d] (L : QuditLayer d N) (C : QuditCircuit d N) :
-    size (L :: C) = L.gates.length + size C := by
-  simp [size]
+    size (L :: C) = L.gates.length + size C := by rfl
 
 @[simp]
 theorem size_append {d N : ℕ} [NeZero d] (C₁ C₂ : QuditCircuit d N) :
@@ -547,8 +546,7 @@ theorem sumCount_nil {d N : ℕ} [NeZero d] : sumCount ([] : QuditCircuit d N) =
 
 @[simp]
 theorem sumCount_cons {d N : ℕ} [NeZero d] (L : QuditLayer d N) (C : QuditCircuit d N) :
-    sumCount (L :: C) = L.sumCount + sumCount C := by
-  simp [sumCount]
+    sumCount (L :: C) = L.sumCount + sumCount C := by rfl
 
 @[simp]
 theorem sumCount_append {d N : ℕ} [NeZero d] (C₁ C₂ : QuditCircuit d N) :
@@ -560,8 +558,7 @@ theorem singleCount_nil {d N : ℕ} [NeZero d] : singleCount ([] : QuditCircuit 
 
 @[simp]
 theorem singleCount_cons {d N : ℕ} [NeZero d] (L : QuditLayer d N) (C : QuditCircuit d N) :
-    singleCount (L :: C) = L.singleCount + singleCount C := by
-  simp [singleCount]
+    singleCount (L :: C) = L.singleCount + singleCount C := by rfl
 
 @[simp]
 theorem singleCount_append {d N : ℕ} [NeZero d] (C₁ C₂ : QuditCircuit d N) :

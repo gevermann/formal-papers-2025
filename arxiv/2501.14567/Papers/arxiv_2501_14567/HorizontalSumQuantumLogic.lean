@@ -104,6 +104,7 @@ private def horizontalSumStateFun {I : Type*} {L : I → Type*}
 
 /-- Glued finitely additive probability state on a horizontal sum `HorizontalSum L` of
 orthomodular lattices induced by a family of summand states `m : ∀ i, OrthoProbMeasure (L i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def horizontalSumOrthoProb {I : Type*} {L : I → Type*}
     [∀ i, OrthomodularLattice (L i)] [∀ i, Nontrivial (L i)]
     (m : ∀ i, OrthoProbMeasure (L i)) : OrthoProbMeasure (HorizontalSum L) where
@@ -389,11 +390,13 @@ private lemma finite_horizontalSum_of_finite {I : Type*} {L : I → Type*}
 
 /-- Finite non-Boolean orthomodular lattice obtained as the horizontal sum of two copies of
 `Set (Fin 4)`. -/
+@[nolint defsWithUnderscore]
 abbrev finiteNonBooleanQuantumLogic : Type :=
   HorizontalSum (fun _ : Bool ↦ Set (Fin 4))
 
 /-- Glued non-strictly-positive finitely additive state on `finiteNonBooleanQuantumLogic`
 obtained from `finFourSplitProb`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finiteNonBooleanQuantumProb : OrthoProbMeasure finiteNonBooleanQuantumLogic :=
   horizontalSumOrthoProb (fun _ : Bool ↦ toOrthoProbMeasure finFourSplitProb)
 
@@ -447,10 +450,12 @@ theorem finiteNonBooleanQuantumProb_nontriviallyCCC :
 
 /-- Horizontal sum of `I`-many copies of the countable rational half-open interval Boolean algebra
 `ratIntervalSubalgebra`. -/
+@[nolint defsWithUnderscore]
 abbrev ratQuantumLogic (I : Type*) : Type _ :=
   HorizontalSum (fun _ : I ↦ ratIntervalSubalgebra)
 
 /-- Glued strictly positive finitely additive probability state on `ratQuantumLogic I`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ratQuantumProb (I : Type*) : OrthoProbMeasure (ratQuantumLogic I) :=
   horizontalSumOrthoProb (fun _ : I ↦ toOrthoProbMeasure ratIntervalProb)
 

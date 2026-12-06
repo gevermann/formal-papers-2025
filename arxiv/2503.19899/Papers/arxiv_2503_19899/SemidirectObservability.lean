@@ -22,7 +22,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 # Observability and Fiber Conjugation for Semidirect Drift Flows
 
 This module formalizes the general observability definitions, fiber reduction criteria, and
-$\mathrm{GL}_2(\mathbb{R})$-conjugation invariance (`\label{conjugflows}`, eq. (7)) for drift
+$\mathrm{GL}_2(\mathbb{R})$-conjugation invariance (Eq. (8), line 447) for drift
 vector fields $\mathcal{X}(t, v) = (\mathcal{D}^* v + \Lambda_t \xi)$ on the simply connected
 three-dimensional semidirect Lie groups $\mathbb{R} \ltimes_\rho \mathbb{R}^2$ in Section 3
 (lines 390–475) of Victor Ayala, Thiago Matheus Cavalheiro, and Alexandre José Santana,
@@ -43,17 +43,17 @@ three-dimensional semidirect Lie groups $\mathbb{R} \ltimes_\rho \mathbb{R}^2$ i
   for any subgroup $K \le \{t = 0\}$ closed under fiber scaling to triviality of the
   $e^{s\mathcal{D}^*}$-invariant subspace inside $K$.
 * `exp_smul_conj_mulVec`: fiber $\mathrm{GL}_2(\mathbb{R})$-conjugation identity
-  $e^{s(P\mathcal{D}^*P^{-1})}(Pv) = P(e^{s\mathcal{D}^*}v)$ (`\label{conjugflows}`, eq. (7)).
+  $e^{s(P\mathcal{D}^*P^{-1})}(Pv) = P(e^{s\mathcal{D}^*}v)$ (Eq. (8), line 447).
 * `not_semidirectIsLocallyObservable_of_invariant_line`: failure of local observability whenever
   $K$ contains a nontrivial $e^{s\mathcal{D}^*}$-invariant line $\{0\} \times \mathbb{R}v$.
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2503.19899v1`), Section 3
-(lines 390–475), including equation `(7)`.
+(lines 390–475), including Eq. (8) (line 447).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19899
 
@@ -82,7 +82,8 @@ def semidirectLinearFlow (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 →
 @[simp]
 theorem semidirectLinearFlow_apply (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 → ℝ)
     (hcomm : Commute Dstar θ) (s : ℝ) (p : SemidirectLieGroup3D θ) :
-    semidirectLinearFlow θ Dstar ξ hcomm s p = semidirectFlowMap θ Dstar ξ s p := rfl
+    semidirectLinearFlow θ Dstar ξ hcomm s p = semidirectFlowMap θ Dstar ξ s p := by
+  rw [LinearFlow.apply_def]; rfl
 
 /-- Two-sided indistinguishability set
 `I = {p ∈ G : φ_s(p) ∈ K ∀ s ∈ ℝ}` for the drift flow `semidirectFlowMap θ Dstar ξ`. -/
@@ -104,6 +105,14 @@ def semidirectIsLocallyObservable (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : 
       cosetProj K (semidirectFlowMap θ Dstar ξ s x₁) ≠
         cosetProj K (semidirectFlowMap θ Dstar ξ s x₂)
 
+theorem semidirectIsLocallyObservable_def (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 → ℝ)
+    (K : Subgroup (SemidirectLieGroup3D θ)) :
+    semidirectIsLocallyObservable θ Dstar ξ K ↔
+      ∀ x₁ : SemidirectLieGroup3D θ, ∀ᶠ x₂ in 𝓝 x₁,
+        x₂ ≠ x₁ → ∃ s : ℝ, 0 ≤ s ∧
+          cosetProj K (semidirectFlowMap θ Dstar ξ s x₁) ≠
+            cosetProj K (semidirectFlowMap θ Dstar ξ s x₂) := Iff.rfl
+
 /-- Global observability of the drift flow `semidirectFlowMap θ Dstar ξ` modulo a subgroup
 `K ≤ SemidirectLieGroup3D θ`. -/
 def semidirectIsObservable (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 → ℝ)
@@ -112,6 +121,14 @@ def semidirectIsObservable (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 �
     ∃ s : ℝ, 0 ≤ s ∧
       cosetProj K (semidirectFlowMap θ Dstar ξ s x₁) ≠
         cosetProj K (semidirectFlowMap θ Dstar ξ s x₂)
+
+theorem semidirectIsObservable_def (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 → ℝ)
+    (K : Subgroup (SemidirectLieGroup3D θ)) :
+    semidirectIsObservable θ Dstar ξ K ↔
+      ∀ x₁ x₂ : SemidirectLieGroup3D θ, x₂ ≠ x₁ →
+        ∃ s : ℝ, 0 ≤ s ∧
+          cosetProj K (semidirectFlowMap θ Dstar ξ s x₁) ≠
+            cosetProj K (semidirectFlowMap θ Dstar ξ s x₂) := Iff.rfl
 
 theorem semidirectIsObservable.isLocallyObservable
     {θ Dstar : Matrix (Fin 2) (Fin 2) ℝ} {ξ : Fin 2 → ℝ}
@@ -125,15 +142,20 @@ theorem semidirectIsObservable.isLocallyObservable
 theorem semidirectIsLocallyObservable_iff_linearFlow (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ)
     (ξ : Fin 2 → ℝ) (hcomm : Commute Dstar θ) (K : Subgroup (SemidirectLieGroup3D θ)) :
     semidirectIsLocallyObservable θ Dstar ξ K ↔
-      (semidirectLinearFlow θ Dstar ξ hcomm).IsLocallyObservable K :=
-  forall_congr' fun _ ↦ Filter.eventually_iff_exists_mem
+      (semidirectLinearFlow θ Dstar ξ hcomm).IsLocallyObservable K := by
+  rw [LinearFlow.isLocallyObservable_def]
+  simp_rw [LinearFlow.isLocallyObservableAt_def, semidirectLinearFlow_apply]
+  exact forall_congr' fun _ ↦ Filter.eventually_iff_exists_mem
 
 /-- When `[D^*, θ] = 0`, `semidirectIsObservable` coincides with
 `(semidirectLinearFlow ...).IsObservable`. -/
 theorem semidirectIsObservable_iff_linearFlow (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ)
     (ξ : Fin 2 → ℝ) (hcomm : Commute Dstar θ) (K : Subgroup (SemidirectLieGroup3D θ)) :
     semidirectIsObservable θ Dstar ξ K ↔
-      (semidirectLinearFlow θ Dstar ξ hcomm).IsObservable K := Iff.rfl
+      (semidirectLinearFlow θ Dstar ξ hcomm).IsObservable K := by
+  rw [LinearFlow.isObservable_def]
+  simp_rw [LinearFlow.isObservableAt_def, semidirectLinearFlow_apply]
+  rfl
 
 /-- Along any fixed height `t`, `φ_s(t, v₁) * φ_s(t, v₂)⁻¹ = (0, exp(s • Dstar) *ᵥ (v₁ - v₂))`
 identically, independent of whether `Dstar` commutes with `θ`. -/
@@ -295,7 +317,7 @@ theorem semidirectIsObservable_iff_of_subset_t_eq_zero
     Matrix.mulVec_smul]
   exact hscale (-1) _ (hscale (δ / 2) _ (hv s))
 
-/-- Fiber $\mathrm{GL}_2(\mathbb{R})$-conjugation identity (`\label{conjugflows}`, eq. (7)):
+/-- Fiber $\mathrm{GL}_2(\mathbb{R})$-conjugation identity (Eq. (8), line 447):
 for $P \in \mathrm{GL}_2(\mathbb{R})$,
 $e^{s(P \mathcal{D}^* P^{-1})}(P v) = P (e^{s\mathcal{D}^*} v)$. -/
 theorem exp_smul_conj_mulVec (P : Matrix.GeneralLinearGroup (Fin 2) ℝ)

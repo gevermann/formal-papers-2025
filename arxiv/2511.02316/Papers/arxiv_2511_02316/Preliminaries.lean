@@ -12,7 +12,6 @@ module
 
 public import PaperLib.Probability.RandomWalk.ReflectionPrinciple.Ballot
 public import Papers.arxiv_2511_02316.StoppingTimes
-import all Papers.arxiv_2511_02316.Defs
 
 /-!
 # Section 2 Preliminaries: Escape Probabilities, Binomial Return Bounds, and Local Time Laws
@@ -184,7 +183,8 @@ private lemma centralBinom_le_four_pow (k : ℕ) : (k.centralBinom : ℝ) ≤ 4 
 
 theorem prob_walk_return_zero_le_sqrt_pow (p : unitInterval) (n : ℕ) :
     (walkLaw0 p).real {s : ℕ → ℤ | s n = 0} ≤ (Real.sqrt (4 * (p : ℝ) * qParam p)) ^ n := by
-  have h1 : 0 ≤ (p : ℝ) := p.2.1; have h2 : 0 ≤ qParam p := sub_nonneg.mpr p.2.2
+  have h1 : 0 ≤ (p : ℝ) := p.2.1
+  have h2 : 0 ≤ qParam p := by rw [qParam_apply]; exact sub_nonneg.mpr p.2.2
   rcases Nat.even_or_odd' n with ⟨k, rfl | rfl⟩
   · rw [prob_walk_return_zero_even, pow_mul, Real.sq_sqrt (by positivity),
       show 4 * (p : ℝ) * qParam p = 4 * ((p : ℝ) * qParam p) by ring,
@@ -331,8 +331,13 @@ theorem gammaSeq_one (p : unitInterval) : gammaSeq p 1 = 1 := by
 
 /-- **Lemma 2.1** (monotonicity $\gamma(1) \ge \gamma(2) \ge \cdots$,
 `Hu-Song-Zhou-11-4.tex:150-151`). -/
-theorem gammaSeq_antitone (p : unitInterval) : Antitone (fun n : ℕ ↦ gammaSeq p (n + 1)) :=
-  fun _ _ hmn ↦ measureReal_mono (fun _ hs i hi1 hin ↦ hs i hi1 (by omega)) (measure_ne_top _ _)
+theorem gammaSeq_antitone (p : unitInterval) : Antitone (fun n : ℕ ↦ gammaSeq p (n + 1)) := by
+  intro _ _ hmn
+  dsimp only
+  rw [gammaSeq_def, gammaSeq_def]
+  refine measureReal_mono (fun _ hs ↦ ?_) (measure_ne_top _ _)
+  rw [noReturnBeforeEvent_def, Set.mem_ofPred_eq] at hs ⊢
+  exact fun i hi1 hin ↦ hs i hi1 (by omega)
 
 theorem gammaSeq_antitone_on_Ici (p : unitInterval) {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
     gammaSeq p n ≤ gammaSeq p m := by
@@ -345,7 +350,10 @@ theorem gammaParam_le_gammaSeq {p : unitInterval}
     (hp : 1 / 2 < (p : ℝ)) (hp1 : (p : ℝ) < 1) (n : ℕ) :
     gammaParam p ≤ gammaSeq p n := by
   rw [← prob_noReturnEver_eq_gammaParam hp hp1, gammaSeq_def]
-  exact measureReal_mono (fun s hs i hi1 _ ↦ hs i hi1) (measure_ne_top (walkLaw0 p) _)
+  refine measureReal_mono (fun s hs ↦ ?_) (measure_ne_top (walkLaw0 p) _)
+  rw [noReturnEverEvent_def, Set.mem_ofPred_eq] at hs
+  rw [noReturnBeforeEvent_def, Set.mem_ofPred_eq]
+  exact fun i hi1 _ ↦ hs i hi1
 
 /-- **Lemma 2.1** ($\lim_{n \to \infty} \gamma(n) = \gamma$). -/
 theorem tendsto_gammaSeq {p : unitInterval}
@@ -355,14 +363,17 @@ theorem tendsto_gammaSeq {p : unitInterval}
     ext s; simp only [Set.mem_iInter, noReturnBeforeEvent_def, noReturnEverEvent_def,
       Set.mem_ofPred_eq]
     exact ⟨fun h i hi ↦ h (i + 1) i hi (Nat.lt_succ_self i), fun h _ i hi _ ↦ h i hi⟩
-  have hanti : Antitone noReturnBeforeEvent := fun _ _ hmn _ hs i hi1 him ↦
-    hs i hi1 (lt_of_lt_of_le him hmn)
+  have hanti : Antitone noReturnBeforeEvent := by
+    intro _ _ hmn _ hs
+    rw [noReturnBeforeEvent_def, Set.mem_ofPred_eq] at hs ⊢
+    exact fun i hi1 him ↦ hs i hi1 (lt_of_lt_of_le him hmn)
   rw [← prob_noReturnEver_eq_gammaParam hp hp1, ← hInter]
   have ht := tendsto_measure_iInter_atTop
     (fun n ↦ (measurableSet_noReturnBeforeEvent n).nullMeasurableSet) hanti
     ⟨0, measure_ne_top (walkLaw0 p) _⟩
-  rw [show gammaSeq p = fun n ↦ (walkLaw0 p (noReturnBeforeEvent n)).toReal from rfl,
-    measureReal_def]
+  have hgamma : gammaSeq p = fun n ↦ (walkLaw0 p (noReturnBeforeEvent n)).toReal := by
+    funext n; rw [gammaSeq_def, measureReal_def]
+  rw [hgamma]
   exact (ENNReal.tendsto_toReal (measure_ne_top (walkLaw0 p) _)).comp ht
 
 private lemma hittingAfter_one_eq_succ_iff (s : ℕ → ℤ) (k : ℕ) :
@@ -455,7 +466,8 @@ private lemma prob_first_return_zero_eq (p : unitInterval) {k : ℕ} (hk : 0 < k
 private lemma prob_first_return_zero_le (p : unitInterval) {m : ℕ} (hm : 1 ≤ m) :
     (walkLaw0 p).real {s | hittingAfter (fun j s ↦ s j) {0} 1 s = (m : WithTop ℕ)} ≤
       4 / (m : ℝ) ^ (3 / 2 : ℝ) * (Real.sqrt (4 * (p : ℝ) * qParam p)) ^ m := by
-  have h1 : 0 ≤ (p : ℝ) := p.2.1; have h2 : 0 ≤ qParam p := sub_nonneg.mpr p.2.2
+  have h1 : 0 ≤ (p : ℝ) := p.2.1
+  have h2 : 0 ≤ qParam p := by rw [qParam_apply]; exact sub_nonneg.mpr p.2.2
   have h4pq_nonneg : 0 ≤ 4 * (p : ℝ) * qParam p := by positivity
   rcases eq_or_lt_of_le hm with rfl | hm2
   · have hpre : {s : ℕ → ℤ | hittingAfter (fun j s ↦ s j) {0} 1 s = ((1 : ℕ) : WithTop ℕ)} =
@@ -528,7 +540,11 @@ theorem gammaSeq_sub_gammaParam_le {p : unitInterval}
   have h4pq_lt : 4 * (p : ℝ) * qParam p < 1 := four_mul_p_mul_qParam_lt_one (ne_of_gt hp)
   set r : ℝ := Real.sqrt (4 * (p : ℝ) * qParam p); have hr_pos : 0 < r := Real.sqrt_pos.mpr h4pq_pos
   have hr_lt : r < 1 := by rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt h4pq_pos.le h4pq_lt
-  have hsub_ever : noReturnEverEvent ⊆ noReturnBeforeEvent n := fun s hs i hi1 _ ↦ hs i hi1
+  have hsub_ever : noReturnEverEvent ⊆ noReturnBeforeEvent n := by
+    intro s hs
+    rw [noReturnEverEvent_def, Set.mem_ofPred_eq] at hs
+    rw [noReturnBeforeEvent_def, Set.mem_ofPred_eq]
+    exact fun i hi1 _ ↦ hs i hi1
   rw [abs_of_nonneg (sub_nonneg.mpr (gammaParam_le_gammaSeq hp hp1 n)), gammaSeq_def,
     ← prob_noReturnEver_eq_gammaParam hp hp1,
     ← measureReal_sdiff hsub_ever measurableSet_noReturnEverEvent (measure_ne_top (walkLaw0 p) _)]
@@ -536,6 +552,7 @@ theorem gammaSeq_sub_gammaParam_le {p : unitInterval}
       ⋃ k : ℕ, {s : ℕ → ℤ |
         hittingAfter (fun j s ↦ s j) {0} 1 s = ((n + k : ℕ) : WithTop ℕ)} := by
     rintro s ⟨hbefore, hnot_ever⟩
+    rw [noReturnBeforeEvent_def, Set.mem_ofPred_eq] at hbefore
     have hne_top : hittingAfter (fun j s ↦ s j) {0} 1 s ≠ ⊤ := by
       rw [ne_eq, hittingAfter_eq_top_iff]; simpa [noReturnEverEvent_def] using hnot_ever
     obtain ⟨m, hm⟩ := WithTop.ne_top_iff_exists.mp hne_top
@@ -933,8 +950,10 @@ private lemma twoSiteEvent_step_le (p : unitInterval) (x : ℤ) {z : ℤ}
     have himg_sub : (fun m : ℕ ↦ m + t) '' S_y ⊆ {n : ℕ | s n = y} := by
       rintro _ ⟨m, ⟨_, hm⟩, rfl⟩; simpa [twoSiteShift, stoppedValue, ← ht, untopA_coe] using hm
     have himg_fin : ((fun m : ℕ ↦ m + t) '' S_y).Finite := hfin_y.subset himg_sub
-    have hcard_img : ((fun m : ℕ ↦ m + t) '' S_y).ncard = totalLocalTimeNat (twoSiteShift z s) y :=
-      Set.ncard_image_of_injective S_y hinj
+    have hcard_img :
+        ((fun m : ℕ ↦ m + t) '' S_y).ncard = totalLocalTimeNat (twoSiteShift z s) y := by
+      rw [totalLocalTimeNat_def]
+      exact Set.ncard_image_of_injective S_y hinj
     have hnot_before (i : ℕ) (hi1 : 1 ≤ i) (hit : i < t) : s i ≠ y := by
       intro hsiy
       have hmem : s i ∈ ({0, z} : Set ℤ) := by
@@ -952,8 +971,8 @@ private lemma twoSiteEvent_step_le (p : unitInterval) (x : ℤ) {z : ℤ}
         · refine Set.mem_insert_of_mem t ⟨i - t, ⟨by omega, ?_⟩, Nat.sub_add_cancel hti⟩
           simpa [twoSiteShift, stoppedValue, ← ht, untopA_coe, Nat.sub_add_cancel hti] using hsiy
       calc totalLocalTimeNat s y
-          ≤ (insert t ((fun m : ℕ ↦ m + t) '' S_y)).ncard :=
-            Set.ncard_le_ncard hsub (himg_fin.insert t)
+          ≤ (insert t ((fun m : ℕ ↦ m + t) '' S_y)).ncard := by
+            rw [totalLocalTimeNat_def]; exact Set.ncard_le_ncard hsub (himg_fin.insert t)
         _ ≤ ((fun m : ℕ ↦ m + t) '' S_y).ncard + 1 := Set.ncard_insert_le _ _
         _ = totalLocalTimeNat (twoSiteShift z s) y + 1 := by rw [hcard_img]
     · have hsub : {i : ℕ | 0 < i ∧ s i = y} ⊆ (fun m : ℕ ↦ m + t) '' S_y := by
@@ -966,7 +985,8 @@ private lemma twoSiteEvent_step_le (p : unitInterval) (x : ℤ) {z : ℤ}
         refine ⟨i - t, ⟨by omega, ?_⟩, Nat.sub_add_cancel hti.le⟩
         simpa [twoSiteShift, stoppedValue, ← ht, untopA_coe, Nat.sub_add_cancel hti.le] using hsiy
       calc totalLocalTimeNat s y
-          ≤ ((fun m : ℕ ↦ m + t) '' S_y).ncard := Set.ncard_le_ncard hsub himg_fin
+          ≤ ((fun m : ℕ ↦ m + t) '' S_y).ncard := by
+            rw [totalLocalTimeNat_def]; exact Set.ncard_le_ncard hsub himg_fin
         _ = totalLocalTimeNat (twoSiteShift z s) y + 0 := by rw [hcard_img, add_zero]
   have hb0 := hbound_site 0 (Or.inl rfl) hfin0; have hbz := hbound_site z (Or.inr rfl) hfinz
   have hite_le : (if s t = 0 then 1 else 0) + (if s t = z then 1 else 0) ≤ 1 := by

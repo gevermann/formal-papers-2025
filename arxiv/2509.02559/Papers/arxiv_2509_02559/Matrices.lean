@@ -367,7 +367,7 @@ theorem flowDiffMatrix_def (M : MasonryAssembly nb ni nr nc) :
 /-- Decomposition $\mathbf{N} = \widetilde{\mathbf{N}} + \Delta\mathbf{N}$. -/
 theorem flowMatrix_eq_dilatancyMatrix_add_flowDiffMatrix (M : MasonryAssembly nb ni nr nc) :
     flowMatrix M = dilatancyMatrix M + flowDiffMatrix M := by
-  rw [flowDiffMatrix_def, add_sub_cancel]
+  rw [flowDiffMatrix_def M, add_sub_cancel]
 
 @[simp, grind =] theorem flowMatrix_addReinforcement (M : MasonryAssembly nb ni nr nc)
     (r : Reinforcement ni) : flowMatrix (M.addReinforcement r) = flowMatrix M := by rfl
@@ -650,7 +650,7 @@ theorem localReinfRow_dotProduct_eq_compat (M : MasonryAssembly nb ni nr nc)
       contactBasisVec p (M.interfaces i).halfLength ⬝ᵥ
         fun c ↦ (compatMatrix M *ᵥ U) (i, c) := by
   classical
-  rw [localReinfRow_eq_compat_transpose_contactBasisVec, dotProduct_comm,
+  rw [localReinfRow_eq_compat_transpose_contactBasisVec M, dotProduct_comm,
     Matrix.dotProduct_transpose_mulVec, dotProduct, Fintype.sum_prod_type, Finset.sum_comm]
   simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]; rfl
 

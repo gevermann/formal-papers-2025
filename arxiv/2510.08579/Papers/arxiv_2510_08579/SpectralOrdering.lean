@@ -12,11 +12,13 @@ module
 public import PaperLib.Analysis.Matrix.Perturbation
 public import Papers.arxiv_2510_08579.Defs
 
+import Papers.arxiv_2510_08579.SpectralDisjointDisks
+
 /-!
 # Spectral Matrix Ordering via $2 \times 2$ Discriminants and Generalized Gershgorin Disks
 
-This module formalizes Section `\label{sec:An Example for 2 by 2 Matrix and a Conjecture}` and
-Section `\label{sec:Spctral Ordering via Generalized Gershgorin Theorem}` of Shih-Yu Chang,
+This module formalizes Section 3.1 (2×2 matrix example) and
+Section 3.2 (Spectral Ordering via Generalized Gershgorin Theorem) of Shih-Yu Chang,
 *Spectral and Nilpotent Matrix Orderings: Comparison and Applications in Dynamic Systems*
 (`arXiv:2510.08579v1`, `OperatorCompare_SNO_v3.tex`,
 lines 252–551), proved under standard Lean axioms:
@@ -30,7 +32,7 @@ lines 252–551), proved under standard Lean axioms:
    disk formula**:
    constructive $3 \times 3$ counterexample `not_forall_eigenvalue_mem_furtatDisk` showing that
    the entrywise sum-of-products radius formula $\sum_{j \ne i} |a_{ij}|^\gamma |a_{ji}|^{1-\gamma}$
-   in `\label{thm:Generalized Gershgorin Circle}` (`furtatRadius`) fails to contain all eigenvalues
+   in Theorem 1 (`furtatRadius`) fails to contain all eigenvalues
    at $\gamma = 1/2$, endpoint agreement `furtatRadius_one` and `furtatRadius_zero` with
    `Matrix.ostrowskiRadius` at $\gamma \in \{0, 1\}$, and Ostrowski's product-of-sums disk
    localization `eigenvalue_mem_ostrowskiDisk` on `Matrix.ostrowskiRadius`.
@@ -41,13 +43,17 @@ lines 252–551), proved under standard Lean axioms:
    dominance $\lambda_k(A) \le_{\mathrm{lex}} \mu_k(B)$ at $\gamma = 1$, $3 \times 3$
    strict-real-separation counterexample `not_spectralWeakLe_of_unseparated_ostrowskiDisks`
    refuting both $\lambda_k(A) \le_{\mathrm{lex}} \mu_k(B)$ and `SpectralWeakLe A B` at
-   $\gamma = 1$, the repaired global disk separation theorem
-   `spectralWeakLe_of_ostrowskiDisk_global_sep` and literal tie-breaker corollary
-   `spectralWeakLe_of_ostrowskiDisk_paper_sep`, and the non-diagonal complex witness
-   `ostrowskiDisk_global_sep_witness`.
+   $\gamma = 1$, and two complementary repairs:
+   - global all-pairs disk separation (allowing overlapping disks within `A` and within `B`:
+     `spectralWeakLe_of_ostrowskiDisk_global_sep`, `spectralWeakLe_of_ostrowskiDisk_paper_sep`,
+     and `ostrowskiDisk_global_sep_witness`), and
+   - pairwise-disjoint-disk matching-index separation (allowing interleaved spectra between `A` and
+     `B` via `SpectralDisjointDisks`:
+     `spectralWeakLe_of_ostrowskiDisk_disjoint_matching_sep`,
+     `spectralWeakLe_of_ostrowskiDisk_disjoint_paper_sep`, and
+     `ostrowskiDisk_disjoint_matching_sep_witness`).
 
-Perturbation bounds under entrywise uncertainty (Section
-`\label{sec:Spctral Ordering under Uncertainty}`) are formalized in
+Perturbation bounds under entrywise uncertainty (Section 3.3) are formalized in
 `Papers.arxiv_2510_08579.SpectralPerturbation`.
 
 ## Main declarations
@@ -65,28 +71,32 @@ Perturbation bounds under entrywise uncertainty (Section
   `Papers.arxiv_2510_08579.not_spectralWeakLe_of_unseparated_ostrowskiDisks`,
   `Papers.arxiv_2510_08579.spectralWeakLe_of_ostrowskiDisk_global_sep`,
   `Papers.arxiv_2510_08579.spectralWeakLe_of_ostrowskiDisk_paper_sep`,
-  `Papers.arxiv_2510_08579.ostrowskiDisk_global_sep_witness`.
+  `Papers.arxiv_2510_08579.ostrowskiDisk_global_sep_witness`,
+  `Papers.arxiv_2510_08579.spectralWeakLe_of_ostrowskiDisk_disjoint_matching_sep`,
+  `Papers.arxiv_2510_08579.spectralWeakLe_of_ostrowskiDisk_disjoint_paper_sep`,
+  `Papers.arxiv_2510_08579.ostrowskiDisk_disjoint_matching_sep_witness`.
 
 ## Source correspondence
 
 Corresponds to `OperatorCompare_SNO_v3.tex`:
-* Section `\label{sec:An Example for 2 by 2 Matrix and a Conjecture}` (Eqs. `\eqref{eq:major-top}`–
-  `\eqref{eq:gap-cond}`): `lexSqrt`, `eq_lexSqrt_of_sq_eq`, `trace2`, `det2`, `disc2`,
+* Section 3.1 (Eqs. (8)–(11)): `lexSqrt`, `eq_lexSqrt_of_sq_eq`, `trace2`, `det2`, `disc2`,
   `lambdaMax2`, `lambdaMin2`, `sortedEigenvalues_fin2_eq`, `spectralWeakLe_fin2_iff`.
-* Theorem `\label{thm:Generalized Gershgorin Circle}`: `furtatRadius`, `furtatRadius_one`,
+* Theorem 1 (Generalized Gershgorin Circle Theorem): `furtatRadius`, `furtatRadius_one`,
   `furtatRadius_zero`, `not_forall_eigenvalue_mem_furtatDisk`, `eigenvalue_mem_ostrowskiDisk`
   (via `Matrix.ostrowskiRadius` from `PaperLib.Analysis.Matrix.Perturbation`).
-* Lemma `\label{lma:sum keep lex order}`: `Papers.arxiv_2510_08579.lexLe_add` (in `Defs`).
-* Theorem `\label{thm:Spectral Ordering Conditions}`
-  (`\eqref{eq1:thm:Spectral Ordering Conditions}`): `diagCenterGe`, `diagSortPerm`,
+* Lemma 1: `Papers.arxiv_2510_08579.lexLe_add` (in `Defs`).
+* Theorem 2 (Spectral Ordering Conditions, Eq. (13)): `diagCenterGe`, `diagSortPerm`,
   `sortedDiagCenters`, `not_forall_eigenvalue_lexLe_of_unseparated_ostrowskiDisks`,
   `not_spectralWeakLe_of_unseparated_ostrowskiDisks`,
   `spectralWeakLe_of_ostrowskiDisk_global_sep`, `spectralWeakLe_of_ostrowskiDisk_paper_sep`,
-  `ostrowskiDisk_global_sep_witness`.
+  `ostrowskiDisk_global_sep_witness`,
+  `spectralWeakLe_of_ostrowskiDisk_disjoint_matching_sep`,
+  `spectralWeakLe_of_ostrowskiDisk_disjoint_paper_sep`,
+  `ostrowskiDisk_disjoint_matching_sep_witness`.
 
 ## Formalization Notes
 
-* In `\label{thm:Generalized Gershgorin Circle}` (lines 345–356 of `OperatorCompare_SNO_v3.tex`),
+* In Theorem 1 (lines 345–356 of `OperatorCompare_SNO_v3.tex`),
   the disk radius is written as the entrywise sum-of-products formula
   $\sum_{j \ne i} |a_{ij}|^\gamma |a_{ji}|^{1-\gamma}$. For the $3 \times 3$ cyclic permutation
   matrix at $\gamma = 1/2$, every summand $|a_{ij}|^{1/2} |a_{ji}|^{1/2}$ vanishes so all disks
@@ -94,7 +104,7 @@ Corresponds to `OperatorCompare_SNO_v3.tex`:
   (`not_forall_eigenvalue_mem_furtatDisk`). Ostrowski's theorem uses the product of row and column
   sums $(\sum_{j \ne i} |a_{ij}|)^\gamma (\sum_{j \ne i} |a_{ji}|)^{1-\gamma}$
   (`Matrix.ostrowskiRadius`, `eigenvalue_mem_ostrowskiDisk`).
-* In `\label{thm:Spectral Ordering Conditions}` (lines 452–500 of `OperatorCompare_SNO_v3.tex`),
+* In Theorem 2 (lines 452–500 of `OperatorCompare_SNO_v3.tex`),
   assuming disk separation only at matching sorted-center indices $k = 1, \dots, n$ allows multiple
   eigenvalues of $A$ to cluster in a higher disk while eigenvalues of $B$ cluster in a lower disk,
   even under strict real-part separation $\mathrm{Re}(c_A^{(k)}) + r_{A,k} <
@@ -103,9 +113,14 @@ Corresponds to `OperatorCompare_SNO_v3.tex`:
   `not_forall_eigenvalue_lexLe_of_unseparated_ostrowskiDisks` refutes
   $\lambda_2(A) \le_{\mathrm{lex}} \mu_2(B)$, and for $3 \times 3$ matrices,
   `not_spectralWeakLe_of_unseparated_ostrowskiDisks` refutes both
-  $\lambda_2(A) \le_{\mathrm{lex}} \mu_2(B)$ and `SpectralWeakLe A B`. Requiring global disk
-  separation between all row/column indices of $A$ and $B$ restores both conclusions
-  (`spectralWeakLe_of_ostrowskiDisk_global_sep`, `spectralWeakLe_of_ostrowskiDisk_paper_sep`).
+  $\lambda_2(A) \le_{\mathrm{lex}} \mu_2(B)$ and `SpectralWeakLe A B`. Two complementary repairs
+  restore both conclusions: (1) global all-pairs disk separation
+  (`spectralWeakLe_of_ostrowskiDisk_global_sep`, `spectralWeakLe_of_ostrowskiDisk_paper_sep`),
+  which allows overlapping disks within `A` and within `B`, and (2) pairwise disjointness of the
+  Ostrowski disks within `A` and within `B` together with the paper's matching-index separation
+  (`spectralWeakLe_of_ostrowskiDisk_disjoint_matching_sep`,
+  `spectralWeakLe_of_ostrowskiDisk_disjoint_paper_sep`), which allows interleaved spectra between
+  `A` and `B`.
 -/
 
 public section
@@ -1071,5 +1086,191 @@ theorem ostrowskiDisk_global_sep_witness :
       exact lexLe_of_re_lt (by simp [A, B]; norm_num)
   obtain ⟨hpoint, hweak⟩ := spectralWeakLe_of_ostrowskiDisk_global_sep A B hγ hsep
   exact ⟨hγ, hsep, hpoint, hweak⟩
+
+
+/-- **Pairwise-Disjoint Generalized Gershgorin Spectral Ordering (matching-index repair)**:
+if `γ ∈ Set.Icc 0 1`, the closed Ostrowski disks of `A` are pairwise disjoint, the closed
+Ostrowski disks of `B` are pairwise disjoint, and the sorted-center matching-index disk separation
+`lexLe (sortedDiagCenters A k + A.ostrowskiRadius γ (diagSortPerm A k))
+(sortedDiagCenters B k - B.ostrowskiRadius γ (diagSortPerm B k))` holds for every `k : Fin n`,
+then `lexLe (sortedEigenvalues A k) (sortedEigenvalues B k)` for every `k : Fin n`, and
+consequently `SpectralWeakLe A B`. Unlike `spectralWeakLe_of_ostrowskiDisk_global_sep`, this
+repair allows interleaved spectra between `A` and `B`. -/
+theorem spectralWeakLe_of_ostrowskiDisk_disjoint_matching_sep {n : ℕ}
+    (A B : Matrix (Fin n) (Fin n) ℂ) {γ : ℝ} (hγ : γ ∈ Set.Icc 0 1)
+    (hdisjA : ∀ i j : Fin n, i ≠ j →
+      A.ostrowskiRadius γ i + A.ostrowskiRadius γ j < ‖A i i - A j j‖)
+    (hdisjB : ∀ i j : Fin n, i ≠ j →
+      B.ostrowskiRadius γ i + B.ostrowskiRadius γ j < ‖B i i - B j j‖)
+    (hsep : ∀ k : Fin n,
+      lexLe (sortedDiagCenters A k + A.ostrowskiRadius γ (diagSortPerm A k))
+        (sortedDiagCenters B k - B.ostrowskiRadius γ (diagSortPerm B k))) :
+    (∀ k : Fin n, lexLe (sortedEigenvalues A k) (sortedEigenvalues B k)) ∧
+      SpectralWeakLe A B := by
+  obtain ⟨α, hα_ball, hα_roots⟩ :=
+    multiset_roots_eq_map_of_pairwise_disjoint_ostrowskiDisk A hγ hdisjA
+  obtain ⟨β, hβ_ball, hβ_roots⟩ :=
+    multiset_roots_eq_map_of_pairwise_disjoint_ostrowskiDisk B hγ hdisjB
+  let a : Fin n → ℂ := fun k ↦ α (diagSortPerm A k)
+  let b : Fin n → ℂ := fun k ↦ β (diagSortPerm B k)
+  have ha_roots : Multiset.map a Finset.univ.val = A.charpoly.roots := by
+    rw [← hα_roots]
+    change Multiset.map (α ∘ diagSortPerm A) Finset.univ.val = Multiset.map α Finset.univ.val
+    rw [← Multiset.map_map,
+      show Multiset.map (diagSortPerm A) Finset.univ.val = Finset.univ.val from
+        congrArg Finset.val (Finset.map_univ_equiv (diagSortPerm A))]
+  have hb_roots : Multiset.map b Finset.univ.val = B.charpoly.roots := by
+    rw [← hβ_roots]
+    change Multiset.map (β ∘ diagSortPerm B) Finset.univ.val = Multiset.map β Finset.univ.val
+    rw [← Multiset.map_map,
+      show Multiset.map (diagSortPerm B) Finset.univ.val = Finset.univ.val from
+        congrArg Finset.val (Finset.map_univ_equiv (diagSortPerm B))]
+  have hle : ∀ k : Fin n, lexLe (a k) (b k) := fun k ↦ by
+    have h1 : lexLe (a k) (sortedDiagCenters A k + A.ostrowskiRadius γ (diagSortPerm A k)) :=
+      lexLe_ostrowski_right_of_mem_disk (hα_ball (diagSortPerm A k))
+    have h2 : lexLe (sortedDiagCenters B k - B.ostrowskiRadius γ (diagSortPerm B k)) (b k) :=
+      ostrowski_left_lexLe_of_mem_disk (hβ_ball (diagSortPerm B k))
+    exact lexLe_trans h1 (lexLe_trans (hsep k) h2)
+  have hpoint := forall_sortedEigenvalues_lexLe_of_multiset_map_lexLe ha_roots hb_roots hle
+  exact ⟨hpoint, spectralWeakLe_iff.mpr (weakMajorizes_of_forall_lexLe hpoint)⟩
+
+/-- **Pairwise-Disjoint Generalized Gershgorin Spectral Ordering under Literal Imaginary
+Tie-Breaker**: if `γ ∈ Set.Icc 0 1`, the Ostrowski disks of `A` and of `B` are each pairwise
+disjoint, and every matching sorted-center index `k : Fin n` satisfies either strict real-part
+separation `(sortedDiagCenters A k).re + A.ostrowskiRadius γ (diagSortPerm A k) <
+(sortedDiagCenters B k).re - B.ostrowskiRadius γ (diagSortPerm B k)` or real-part equality
+together with `(sortedDiagCenters A k).im + A.ostrowskiRadius γ (diagSortPerm A k) ≤
+(sortedDiagCenters B k).im - B.ostrowskiRadius γ (diagSortPerm B k)`, then
+`lexLe (sortedEigenvalues A k) (sortedEigenvalues B k)` for every `k : Fin n`, and consequently
+`SpectralWeakLe A B`. -/
+theorem spectralWeakLe_of_ostrowskiDisk_disjoint_paper_sep {n : ℕ}
+    (A B : Matrix (Fin n) (Fin n) ℂ) {γ : ℝ} (hγ : γ ∈ Set.Icc 0 1)
+    (hdisjA : ∀ i j : Fin n, i ≠ j →
+      A.ostrowskiRadius γ i + A.ostrowskiRadius γ j < ‖A i i - A j j‖)
+    (hdisjB : ∀ i j : Fin n, i ≠ j →
+      B.ostrowskiRadius γ i + B.ostrowskiRadius γ j < ‖B i i - B j j‖)
+    (hsep : ∀ k : Fin n,
+      (sortedDiagCenters A k).re + A.ostrowskiRadius γ (diagSortPerm A k) <
+          (sortedDiagCenters B k).re - B.ostrowskiRadius γ (diagSortPerm B k) ∨
+        ((sortedDiagCenters A k).re + A.ostrowskiRadius γ (diagSortPerm A k) =
+            (sortedDiagCenters B k).re - B.ostrowskiRadius γ (diagSortPerm B k) ∧
+          (sortedDiagCenters A k).im + A.ostrowskiRadius γ (diagSortPerm A k) ≤
+            (sortedDiagCenters B k).im - B.ostrowskiRadius γ (diagSortPerm B k))) :
+    (∀ k : Fin n, lexLe (sortedEigenvalues A k) (sortedEigenvalues B k)) ∧
+      SpectralWeakLe A B := by
+  refine spectralWeakLe_of_ostrowskiDisk_disjoint_matching_sep A B hγ hdisjA hdisjB fun k ↦ ?_
+  have hrA : 0 ≤ A.ostrowskiRadius γ (diagSortPerm A k) := A.ostrowskiRadius_nonneg γ _
+  have hrB : 0 ≤ B.ostrowskiRadius γ (diagSortPerm B k) := B.ostrowskiRadius_nonneg γ _
+  rw [lexLe_iff]
+  simp only [Complex.add_re, Complex.sub_re, Complex.ofReal_re,
+    Complex.add_im, Complex.sub_im, Complex.ofReal_im, add_zero, sub_zero]
+  rcases hsep k with hlt | ⟨heq, him⟩
+  · exact Or.inl hlt
+  · exact Or.inr ⟨heq, by linarith⟩
+
+/-- Concrete non-diagonal $2 \times 2$ interleaved-spectra witness for
+`spectralWeakLe_of_ostrowskiDisk_disjoint_matching_sep` at `γ = 1 / 2`: both matrices have
+pairwise-disjoint Ostrowski disks and satisfy matching-index separation (while global all-pairs
+separation fails because disk `0` of `A` lies to the right of disk `1` of `B`), concluding
+`lexLe (sortedEigenvalues A k) (sortedEigenvalues B k)` and `SpectralWeakLe A B`. -/
+theorem ostrowskiDisk_disjoint_matching_sep_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![10, 1 / 2], ![1 / 2, 0]]
+    let B : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of ![![13, 1 / 2], ![1 / 2, 3]]
+    (1 / 2 : ℝ) ∈ Set.Icc 0 1 ∧
+      (∀ i j : Fin 2, i ≠ j →
+        A.ostrowskiRadius (1 / 2) i + A.ostrowskiRadius (1 / 2) j < ‖A i i - A j j‖) ∧
+      (∀ i j : Fin 2, i ≠ j →
+        B.ostrowskiRadius (1 / 2) i + B.ostrowskiRadius (1 / 2) j < ‖B i i - B j j‖) ∧
+      (∀ k : Fin 2,
+        lexLe (sortedDiagCenters A k + A.ostrowskiRadius (1 / 2) (diagSortPerm A k))
+          (sortedDiagCenters B k - B.ostrowskiRadius (1 / 2) (diagSortPerm B k))) ∧
+      ¬ (∀ i j : Fin 2,
+        lexLe (A i i + A.ostrowskiRadius (1 / 2) i)
+          (B j j - B.ostrowskiRadius (1 / 2) j)) ∧
+      (∀ k : Fin 2, lexLe (sortedEigenvalues A k) (sortedEigenvalues B k)) ∧
+      SpectralWeakLe A B := by
+  intro A B
+  have hγ : (1 / 2 : ℝ) ∈ Set.Icc 0 1 := by constructor <;> norm_num
+  have h12 : ‖(1 / 2 : ℂ)‖ = 1 / 2 := by
+    rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; rfl,
+      Complex.norm_real, Real.norm_of_nonneg (by norm_num)]
+  have hradA : ∀ i : Fin 2, A.ostrowskiRadius (1 / 2) i = 1 / 2 := fun i ↦ by
+    fin_cases i
+    · change A.ostrowskiRadius (1 / 2) 0 = 1 / 2
+      rw [ostrowskiRadius_fin2_zero]
+      change ‖(1 / 2 : ℂ)‖ ^ (1 / 2 : ℝ) * ‖(1 / 2 : ℂ)‖ ^ (1 - 1 / 2 : ℝ) = 1 / 2
+      rw [h12, ← Real.rpow_add (by norm_num)]; norm_num
+    · change A.ostrowskiRadius (1 / 2) 1 = 1 / 2
+      rw [ostrowskiRadius_fin2_one]
+      change ‖(1 / 2 : ℂ)‖ ^ (1 / 2 : ℝ) * ‖(1 / 2 : ℂ)‖ ^ (1 - 1 / 2 : ℝ) = 1 / 2
+      rw [h12, ← Real.rpow_add (by norm_num)]; norm_num
+  have hradB : ∀ j : Fin 2, B.ostrowskiRadius (1 / 2) j = 1 / 2 := fun j ↦ by
+    fin_cases j
+    · change B.ostrowskiRadius (1 / 2) 0 = 1 / 2
+      rw [ostrowskiRadius_fin2_zero]
+      change ‖(1 / 2 : ℂ)‖ ^ (1 / 2 : ℝ) * ‖(1 / 2 : ℂ)‖ ^ (1 - 1 / 2 : ℝ) = 1 / 2
+      rw [h12, ← Real.rpow_add (by norm_num)]; norm_num
+    · change B.ostrowskiRadius (1 / 2) 1 = 1 / 2
+      rw [ostrowskiRadius_fin2_one]
+      change ‖(1 / 2 : ℂ)‖ ^ (1 / 2 : ℝ) * ‖(1 / 2 : ℂ)‖ ^ (1 - 1 / 2 : ℝ) = 1 / 2
+      rw [h12, ← Real.rpow_add (by norm_num)]; norm_num
+  have hdisjA : ∀ i j : Fin 2, i ≠ j →
+      A.ostrowskiRadius (1 / 2) i + A.ostrowskiRadius (1 / 2) j < ‖A i i - A j j‖ := by
+    intro i j hij
+    rw [hradA i, hradA j]
+    fin_cases i <;> fin_cases j <;> simp at hij
+    · change (1 / 2 : ℝ) + 1 / 2 < ‖A 0 0 - A 1 1‖
+      have h10 : ‖A 0 0 - A 1 1‖ = 10 := by
+        change ‖(10 : ℂ) - 0‖ = 10
+        rw [sub_zero, Complex.norm_ofNat]
+      rw [h10]; norm_num
+    · change (1 / 2 : ℝ) + 1 / 2 < ‖A 1 1 - A 0 0‖
+      have h10 : ‖A 1 1 - A 0 0‖ = 10 := by
+        change ‖(0 : ℂ) - 10‖ = 10
+        rw [zero_sub, norm_neg, Complex.norm_ofNat]
+      rw [h10]; norm_num
+  have hdisjB : ∀ i j : Fin 2, i ≠ j →
+      B.ostrowskiRadius (1 / 2) i + B.ostrowskiRadius (1 / 2) j < ‖B i i - B j j‖ := by
+    intro i j hij
+    rw [hradB i, hradB j]
+    fin_cases i <;> fin_cases j <;> simp at hij
+    · change (1 / 2 : ℝ) + 1 / 2 < ‖B 0 0 - B 1 1‖
+      have h10 : ‖B 0 0 - B 1 1‖ = 10 := by
+        change ‖(13 : ℂ) - 3‖ = 10
+        rw [show (13 : ℂ) - 3 = (10 : ℂ) by norm_num, Complex.norm_ofNat]
+      rw [h10]; norm_num
+    · change (1 / 2 : ℝ) + 1 / 2 < ‖B 1 1 - B 0 0‖
+      have h10 : ‖B 1 1 - B 0 0‖ = 10 := by
+        change ‖(3 : ℂ) - 13‖ = 10
+        rw [show (3 : ℂ) - 13 = -(10 : ℂ) by norm_num, norm_neg, Complex.norm_ofNat]
+      rw [h10]; norm_num
+  have hpermA : diagSortPerm A = 1 :=
+    (eq_diagSortPerm_of_rel A 1 fun {k₁ k₂} hk ↦ by
+      fin_cases k₁ <;> fin_cases k₂ <;> simp at hk
+      rw [diagCenterGe_iff]
+      exact Or.inl (lexLt_of_re_lt (by change (0 : ℂ).re < (10 : ℂ).re; norm_num))).symm
+  have hpermB : diagSortPerm B = 1 :=
+    (eq_diagSortPerm_of_rel B 1 fun {k₁ k₂} hk ↦ by
+      fin_cases k₁ <;> fin_cases k₂ <;> simp at hk
+      rw [diagCenterGe_iff]
+      exact Or.inl (lexLt_of_re_lt (by change (3 : ℂ).re < (13 : ℂ).re; norm_num))).symm
+  have hsep : ∀ k : Fin 2,
+      lexLe (sortedDiagCenters A k + A.ostrowskiRadius (1 / 2) (diagSortPerm A k))
+        (sortedDiagCenters B k - B.ostrowskiRadius (1 / 2) (diagSortPerm B k)) := by
+    intro k
+    rw [sortedDiagCenters_def, sortedDiagCenters_def, hpermA, hpermB]
+    simp only [Equiv.Perm.one_apply, hradA, hradB]
+    fin_cases k <;> exact lexLe_of_re_lt (by simp [A, B]; norm_num)
+  have hnot_global : ¬ (∀ i j : Fin 2,
+      lexLe (A i i + A.ostrowskiRadius (1 / 2) i)
+        (B j j - B.ostrowskiRadius (1 / 2) j)) := by
+    intro h
+    have hre := re_le_of_lexLe (h 0 1)
+    rw [hradA 0, hradB 1] at hre
+    simp [A, B] at hre
+    norm_num at hre
+  obtain ⟨hpoint, hweak⟩ :=
+    spectralWeakLe_of_ostrowskiDisk_disjoint_matching_sep A B hγ hdisjA hdisjB hsep
+  exact ⟨hγ, hdisjA, hdisjB, hsep, hnot_global, hpoint, hweak⟩
 
 end Papers.arxiv_2510_08579

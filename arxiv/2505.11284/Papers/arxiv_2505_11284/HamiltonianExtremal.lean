@@ -39,11 +39,10 @@ sub-Riemannian structures `(M, 𝒟, g)`:
 ## Source correspondence
 
 - `main.tex`:
-  - Section 1 (`\label{eq:non-degenerate-assumption}`, `main.tex:59–62`):
+  - Section 1 (Eq. (1.1), `main.tex:59–62`):
     `Papers.«arxiv-2505.11284».IsNonDegenerateAbnormalAt`,
     `Papers.«arxiv-2505.11284».IsNonDegenerateAbnormalLiftAt`.
-  - Section 2 (`\label{eq:ham-equations}`, `\label{eq:ham-vec-field}`,
-    `\label{eq:normal_Hamiltonian}`, `main.tex:248–295, 336`):
+  - Section 2 (Eq. (2.8), Eq. (2.9), Eq. (2.10), `main.tex:248–295, 336`):
     `Papers.«arxiv-2505.11284».SolvesHamiltonEquationsOn`,
     `Papers.«arxiv-2505.11284».normalKineticHamiltonian`,
     `Papers.«arxiv-2505.11284».unsquaredNormalHamiltonian`,

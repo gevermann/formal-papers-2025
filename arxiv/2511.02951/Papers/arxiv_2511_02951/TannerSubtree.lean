@@ -10,9 +10,12 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Basic
-public import Papers.arxiv_2511_02951.StabilizerCSS
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import TauCeti.InformationTheory.Coding.GeneratorParityCheck
+public import TauCeti.InformationTheory.Hamming
 
 /-!
 # Tanner Graphs, Belief Propagation, Redundant Subtree Layering, and MBBP-LD Decoding
@@ -73,24 +76,24 @@ Rabeti and Mahdavifar, *List Decoding and New Bicycle Code Constructions for Qua
 - `MAin_file.tex`:
   - Section II.B Eqs. (2)–(3) (lines 373–384): `tannerGraph`, `channelLLR`, `bpCheckToVar`,
     `bpVarToCheck`, `bpPosteriorLLR`, `bpHardDecision`, `SatisfiesSyndrome`.
-  - Section III.A Eq. (5) & Fig. `\label{fig:tree-mbbp}` & Remark 2 (lines 450–523, 606–608):
+  - Section III.A Eq. (5) & Fig. 1 & Remark 2 (lines 450–523, 606–608):
     `subtreeSubmatrix`, `extendedParityCheck`, `checkedBy_extendedParityCheck`,
     `generatedBy_extendedParityCheck`, `satisfiesSyndrome_extendedParityCheck_iff`.
-  - Algorithm 1 `\label{alg:mbbp-decoder}` & Section III.B (lines 524–547, 613–638):
+  - Algorithm 1 & Section III.B (lines 524–547, 613–638):
     `candidateFreq`, `fwsScore`, `fwsScore_denom_pos`, `fwsDecision`, `fwsDecision_nil`,
     `fwsDecision_mem`, `fwsScore_le_fwsScore_fwsDecision`, `mbbpCandidateList`, `mbbpDecode`,
     `mbbpDecode_satisfiesSyndrome`.
-  - Algorithm 2 `\label{alg:subtree}` & Lemma 2 `\label{lem:subtree-size}` & Section V.B
-    (lines 548–597, 836–841): `coveredVars`, `IsCheckSubtree`, `IsMaximalCheckSubtree`,
-    `card_coveredVars_of_isCheckSubtree`, `subtree_size_bound_nat`, `subtree_size_bound_real`,
-    `subtree_size_bound_gb_weight_six`, `extendedParityCheck_rows_bound_gb_weight_six`.
+  - Algorithm 2 & Lemma 2 & Section V.B (lines 548–597, 836–841): `coveredVars`,
+    `IsCheckSubtree`, `IsMaximalCheckSubtree`, `card_coveredVars_of_isCheckSubtree`,
+    `subtree_size_bound_nat`, `subtree_size_bound_real`, `subtree_size_bound_gb_weight_six`,
+    `extendedParityCheck_rows_bound_gb_weight_six`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,6 +114,7 @@ variable [Zero F] [DecidableEq F]
 
 /-- The variable-node neighborhood $N(c) = \{v \in V_v : H_{c,v} \neq 0\}$ of a check node
 $c \in V_c$ in the Tanner graph of $H$ (Section II.B, line 374). -/
+@[expose]
 def checkNeighbors [Fintype Vv] (H : Matrix Vc Vv F) (c : Vc) : Finset Vv :=
   Finset.univ.filter (fun v ↦ H c v ≠ 0)
 
@@ -148,6 +152,7 @@ theorem sum_card_checkNeighbors_eq_sum_card_varNeighbors [Fintype Vc] [Fintype V
 omit [DecidableEq F] in
 /-- The bipartite Tanner graph $\mathcal{G} = (V_c \cup V_v, E)$ of a parity-check matrix $H$,
 modeled on the disjoint union `Vc ⊕ Vv` (Section II.B, line 374). -/
+@[expose]
 def tannerGraph (H : Matrix Vc Vv F) : SimpleGraph (Vc ⊕ Vv) where
   Adj x y :=
     match x, y with
@@ -188,11 +193,12 @@ theorem not_tannerGraph_adj_inr_inr (H : Matrix Vc Vv F) (v₁ v₂ : Vv) :
 
 /-- A parity-check matrix $H$ (and its Tanner graph) is check-regular of degree $w$ if every
 check node $c \in V_c$ is adjacent to exactly $w$ variable nodes (Lemma 2, line 576). -/
+@[expose]
 def IsCheckRegular [Fintype Vv] (H : Matrix Vc Vv F) (w : ℕ) : Prop :=
   ∀ c : Vc, (checkNeighbors H c).card = w
 
 /-- Unfolding lemma for `IsCheckRegular`. -/
-@[simp, grind =]
+@[grind =]
 theorem isCheckRegular_iff [Fintype Vv] (H : Matrix Vc Vv F) (w : ℕ) :
     IsCheckRegular H w ↔ ∀ c : Vc, (checkNeighbors H c).card = w := Iff.rfl
 
@@ -220,6 +226,7 @@ variable {F Vc Vv : Type*} [Zero F] [DecidableEq F]
 
 /-- Initial channel log-likelihood ratio $\mu = \log\frac{1 - p}{p}$ for physical error
 probability $p$ (Section II.B, line 375). -/
+@[expose]
 def channelLLR (p : ℝ) : ℝ :=
   Real.log ((1 - p) / p)
 
@@ -242,6 +249,7 @@ theorem channelLLR_pos_of_lt_half {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1 / 2) :
 
 /-- Real inverse hyperbolic tangent $\tanh^{-1}(x) = \frac{1}{2}\log\frac{1 + x}{1 - x}$ used in
 the BP check-to-variable update (Eq. (2), line 378). -/
+@[expose]
 def atanhReal (x : ℝ) : ℝ :=
   (1 / 2 : ℝ) * Real.log ((1 + x) / (1 - x))
 
@@ -306,6 +314,7 @@ theorem bpHardDecision_of_neg {m_post : Vv → ℝ} {v : Vv} (h : m_post v < 0) 
 
 /-- Syndrome satisfaction (convergence) predicate: an estimated error vector $e$ converges under
 parity-check matrix $H$ and measured syndrome $s$ when $H e = s$ (Section II.B, line 383). -/
+@[expose]
 def SatisfiesSyndrome {R : Type*} [Semiring R] [Fintype Vv]
     (H : Matrix Vc Vv R) (s : Vc → R) (e : Vv → R) : Prop :=
   H *ᵥ e = s
@@ -333,6 +342,7 @@ variable {F Vc Vv : Type*}
 
 /-- The local submatrix $H_t$ of $H$ formed by the check rows in $t \subseteq V_c$
 (Section III.A, line 452). -/
+@[expose]
 def subtreeSubmatrix (H : Matrix Vc Vv F) (t : Finset Vc) : Matrix t Vv F :=
   H.submatrix Subtype.val id
 
@@ -347,6 +357,7 @@ theorem subtreeSubmatrix_apply (H : Matrix Vc Vv F) (t : Finset Vc) (c : t) (v :
 
 /-- The extended parity-check matrix $H^{(t)} = \begin{bmatrix} H \\ H_t \end{bmatrix}$ obtained by
 appending the redundant subtree submatrix $H_t$ to $H$ (Eq. (5), line 454). -/
+@[expose]
 def extendedParityCheck (H : Matrix Vc Vv F) (t : Finset Vc) :
     Matrix (Vc ⊕ t) Vv F :=
   Matrix.fromRows H (subtreeSubmatrix H t)
@@ -437,6 +448,7 @@ variable {F Vc Vv : Type*} [Zero F] [DecidableEq F] [Fintype Vv] [DecidableEq Vc
 
 /-- The set of variable nodes $N(t) = \bigcup_{c \in t} N(c) \subseteq V_v$ covered by a collection
 $t$ of check nodes in the Tanner graph of $H$ (Algorithm 2 & Proof of Lemma 2, lines 573, 593). -/
+@[expose]
 def coveredVars (H : Matrix Vc Vv F) (t : Finset Vc) : Finset Vv :=
   t.biUnion (checkNeighbors H)
 
@@ -467,7 +479,7 @@ theorem coveredVars_insert (H : Matrix Vc Vv F) (c' : Vc) (t : Finset Vc) :
   Finset.biUnion_insert
 
 /-- Inductive characterization of a check-node subtree $t \subseteq V_c$ generated by Algorithm 2
-(`\label{alg:subtree}`, lines 548–572 and proof of Lemma 2, lines 588–596):
+(lines 548–572 and proof of Lemma 2, lines 588–596):
 - `single`: a root check node $\{c\}$ forms an initial 1-check subtree (line 558).
 - `insert`: an unvisited check node $c' \notin t$ can be added to $t$ without forming a cycle iff
   it is adjacent to the existing subtree via **exactly one** shared variable node in
@@ -546,8 +558,7 @@ theorem subtree_size_bound_real {H : Matrix Vc Vv F} {w : ℕ}
   rw [le_div_iff₀ hw_pos]
   linarith
 
-/-- **Lemma 2 Specialization to Weight-6 Generalized Bicycle Codes** (`\label{lem:subtree-size}`,
-Eq. (7), lines 581–585):
+/-- **Lemma 2 Specialization to Weight-6 Generalized Bicycle Codes** (Eq. (7), lines 581–585):
 For $w = 6$ generalized bicycle (GB) codes where $|V_v| = 2|V_c|$, any subtree $t \in \mathcal{T}$
 generated by Algorithm 2 satisfies
 $|t| \le \frac{2|V_c| - 1}{5} \le 0.4\,|V_c|$. -/
@@ -597,11 +608,12 @@ theorem subtree_size_bound_of_acyclic_incidence {H : Matrix Vc Vv F} {w : ℕ}
 /-- A check subtree $t \subseteq V_c$ is **maximal** (Section III.A, line 450 & Algorithm 2) if no
 additional check node $c' \notin t$, together with its adjacent variable nodes, can be included via
 a single shared variable node without forming a cycle. -/
+@[expose]
 def IsMaximalCheckSubtree (H : Matrix Vc Vv F) (t : Finset Vc) : Prop :=
   IsCheckSubtree H t ∧ ∀ c' : Vc, c' ∉ t → (checkNeighbors H c' ∩ coveredVars H t).card ≠ 1
 
 /-- Unfolding lemma for `IsMaximalCheckSubtree`. -/
-@[simp, grind =]
+@[grind =]
 theorem isMaximalCheckSubtree_iff (H : Matrix Vc Vv F) (t : Finset Vc) :
     IsMaximalCheckSubtree H t ↔
       IsCheckSubtree H t ∧
@@ -617,6 +629,7 @@ variable {Vv : Type*}
 
 /-- Auxiliary selector choosing the highest-scoring candidate from `best :: rest` under scoring
 function `score`. -/
+@[expose]
 def argmaxListAux (score : (Vv → ZMod 2) → ℝ) :
     (Vv → ZMod 2) → List (Vv → ZMod 2) → (Vv → ZMod 2)
   | best, [] => best
@@ -669,9 +682,8 @@ private lemma le_score_argmaxListAux_of_mem (score : (Vv → ZMod 2) → ℝ) (b
         · exact ih e (List.mem_cons_of_mem e hx_rest)
         · exact ih best (List.mem_cons_of_mem best hx_rest)
 
-/-- Candidate list construction phase of **Algorithm 1** (`\label{alg:mbbp-decoder}`,
-lines 531–540), filtering the parallel decoder outputs `(e_t, converged_t)` to those that converged.
--/
+/-- Candidate list construction phase of **Algorithm 1** (lines 531–540), filtering the parallel
+decoder outputs `(e_t, converged_t)` to those that converged. -/
 def mbbpCandidateList (outputs : List ((Vv → ZMod 2) × Bool)) : List (Vv → ZMod 2) :=
   (outputs.filter (fun p ↦ p.2)).map Prod.fst
 
@@ -689,6 +701,7 @@ variable {Vv : Type*} [Fintype Vv]
 
 /-- Frequency $|\{e' \in \mathcal{L} : e' = e\}|$ of a candidate error vector $e$ in the candidate
 list $\mathcal{L}$ (Section III.B, line 631). -/
+@[expose]
 def candidateFreq (L : List (Vv → ZMod 2)) (e : Vv → ZMod 2) : ℕ :=
   L.count e
 
@@ -710,6 +723,7 @@ theorem candidateFreq_pos_iff {L : List (Vv → ZMod 2)} {e : Vv → ZMod 2} :
 /-- Frequency-Weighted Scoring (FWS) objective
 $\mathrm{score}_{\mathrm{FWS}}(\mathcal{L}, e) = \frac{|\{e' \in \mathcal{L} : e' = e\}|}
 {w_H(e) + 1}$ (Section III.B, line 631). -/
+@[expose]
 def fwsScore (L : List (Vv → ZMod 2)) (e : Vv → ZMod 2) : ℝ :=
   (candidateFreq L e : ℝ) / ((hammingNorm e : ℝ) + 1)
 
@@ -764,6 +778,7 @@ theorem fwsScore_lt_of_hammingNorm_lt {L : List (Vv → ZMod 2)} {e₁ e₂ : Vv
 Selects $\arg\max_{e \in \mathcal{L}} \frac{|\{e' \in \mathcal{L} : e' = e\}|}{w_H(e) + 1}$ when
 $\mathcal{L}$ is nonempty, and returns the all-zero error vector $0$ if no decoder converges
 ($\mathcal{L} = \emptyset$, line 637). -/
+@[expose]
 def fwsDecision (L : List (Vv → ZMod 2)) : Vv → ZMod 2 :=
   match L with
   | [] => 0
@@ -800,6 +815,7 @@ theorem fwsScore_le_fwsScore_fwsDecision {L : List (Vv → ZMod 2)} {e : Vv → 
 
 /-- Complete **MBBP-LD Decoder** via Decision-Maker $f_{\mathrm{DM}}^{\mathrm{FWS}}$
 (**Algorithm 1**, lines 524–547). -/
+@[expose]
 def mbbpDecode (outputs : List ((Vv → ZMod 2) × Bool)) : Vv → ZMod 2 :=
   fwsDecision (mbbpCandidateList outputs)
 
@@ -823,6 +839,7 @@ theorem mbbpDecode_satisfiesSyndrome {Vc : Type*} (H : Matrix Vc Vv (ZMod 2))
 /-- Stopping-threshold termination condition for MBBP-LD (Remark 2, line 608 & Section V.B,
 line 842): decoding terminates once the fraction of converged parallel decoders reaches
 $\tau \in (0, 1]$. -/
+@[expose]
 def ReachesStoppingThreshold (totalDecoders convergedDecoders : ℕ) (τ : ℝ) : Prop :=
   τ * (totalDecoders : ℝ) ≤ (convergedDecoders : ℝ)
 

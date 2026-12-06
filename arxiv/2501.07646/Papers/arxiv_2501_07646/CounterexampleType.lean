@@ -13,7 +13,8 @@ module
 -/
 
 public import Papers.arxiv_2501_07646.Isomorphism
-public import Papers.arxiv_2501_07646.MiddleLinkBound
+
+import Papers.arxiv_2501_07646.MiddleLinkBound
 
 /-!
 # Counterexample Product Structures of Type $(m, n)$ and Transpose Symmetry
@@ -23,9 +24,9 @@ exchanging the support sets $A$ and $B$ on structures, orientations, and middle 
 transport invariance of `IsCounterexampleStructure`, the type-`(m, n)` existence predicate
 `HasCounterexampleOfType`, and degenerate boundary cases `1 × 1`, `0 × n`, `m × 0`, `1 × n`
 (`n ≥ 2`), and `m × 1` (`m ≥ 2`), following Section 1 and
-Section 4 (`\label{thm:noexampletypemn}`, lines 1372--1374) of Manisha Garg and Igor Mineyev,
-*"On zero-divisors and units in group rings of torsion-free CAT(0) groups"*, `arXiv:2501.07646v2`
-under standard Lean axioms.
+Section 4 (Definition 40, lines 1372--1374; Theorem 2, lines 166--168) of Manisha Garg and
+Igor Mineyev, *"On zero-divisors and units in group rings of torsion-free CAT(0) groups"*,
+`arXiv:2501.07646v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,10 +52,10 @@ under standard Lean axioms.
 
 ## Source discrepancies
 
-- In Section 4 (lines 1372--1374) and `\label{thm:noexampletypemn}` (lines 166--168), the
+- In Section 4 (Definition 40, lines 1372--1374) and Theorem 2 (lines 166--168), the
   definition of a counterexample of type $(m, n)$ requires a full even-or-odd partition of
   $A \times B$ satisfying $\mathsf{T}_1$--$\mathsf{T}_4$ without repeating the support-size
-  assumption $m, n \ge 2$ stated in `\label{thm:27}` (line 637). Under the literal positive-integer
+  assumption $m, n \ge 2$ stated in Theorem 16 (line 637). Under the literal positive-integer
   definition, the degenerate $1 \times 1$ singleton structure `singletonOddPartition` satisfies
   `HasCounterexampleOfType 1 1` (while Lean's empty `Fin 0` type also satisfies
   `HasCounterexampleOfType 0 n` and `HasCounterexampleOfType m 0`, though `main.tex` line 207
@@ -80,8 +81,8 @@ def IsCounterexampleStructure (P : ProductSubstructure A B) : Prop :=
 lemma isCounterexampleStructure_def (P : ProductSubstructure A B) :
     P.IsCounterexampleStructure = (P.IsFullPartition ∧ P.IsEvenOrOdd ∧ P.IsValid) := by rfl
 
-@[simp, grind =] theorem isCounterexampleStructure_iff {P : ProductSubstructure A B} :
-    P.IsCounterexampleStructure ↔ P.IsFullPartition ∧ P.IsEvenOrOdd ∧ P.IsValid := .rfl
+@[grind =] theorem isCounterexampleStructure_iff {P : ProductSubstructure A B} :
+    P.IsCounterexampleStructure ↔ P.IsFullPartition ∧ P.IsEvenOrOdd ∧ P.IsValid := by rfl
 
 private lemma disjoint_map_of_disjoint {α β : Type*} (f : α ↪ β) {s t : Finset α}
     (h : Disjoint s t) : Disjoint (s.map f) (t.map f) := by

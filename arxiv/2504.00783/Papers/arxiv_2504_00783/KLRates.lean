@@ -61,13 +61,12 @@ everywhere-singular Jacobians for both rate regimes in `arXiv:2504.00783v1`.
 
 ## Source correspondence
 
-Anchored to `arXiv:2504.00783v1` (`main.tex`): Section II (`\label{def:kl}`, `\label{eq:kl}`,
-lines 175–186), Section III-A (`\label{eq:desc_fct}`, `\label{th:2}`, lines 292–386), Section III-B
-(`\label{Thm:kl}`, lines 395–430), and Section IV (`\label{sec:PFA_SIM}`, `\label{eq:opt_pr_f}`,
-lines 432–478).
+Anchored to `arXiv:2504.00783v1` (`main.tex`): Section II (Definition 2 and Eq. (6), lines 175–186),
+Section III-A (Eq. (10) and Lemma 4, lines 292–386), Section III-B (Theorem 2, lines 395–430), and
+Section IV (Eq. (15), lines 432–478).
 -/
 
-@[expose] public section
+public section
 open Filter Set Topology VariationalAnalysis Optimization
 open scoped ENNReal NNReal InnerProductSpace Asymptotics
 namespace Papers.arxiv_2504_00783
@@ -76,7 +75,7 @@ namespace Papers.arxiv_2504_00783
 
 section LimitSetTopology
 /-- Subsequential limit-point set $\Omega(x_0)$ of `x : ℕ → E` along strictly increasing `φ`. -/
-def mpgnLimitSet {E : Type*} [TopologicalSpace E] (x : ℕ → E) : Set E :=
+@[expose] def mpgnLimitSet {E : Type*} [TopologicalSpace E] (x : ℕ → E) : Set E :=
   {xBar : E | ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (fun t ↦ x (φ t)) atTop (𝓝 xBar)}
 theorem mpgnLimitSet_def {E : Type*} [TopologicalSpace E] (x : ℕ → E) : mpgnLimitSet x =
     {xBar : E | ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (fun t ↦ x (φ t)) atTop (𝓝 xBar)} := rfl

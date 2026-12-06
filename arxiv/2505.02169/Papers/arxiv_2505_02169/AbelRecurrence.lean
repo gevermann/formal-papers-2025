@@ -45,6 +45,7 @@ open scoped ENNReal Topology
 /-! ### 1. Definitions `(501)–(520)` of the Abel recurrent integrals -/
 
 /-- First right Abel recurrent integral sequence `J_{1,n}(x)` defined in `(501)` and `(520)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sppsRightJ1 (Q : ℝ → ℂ) (x : ℝ) : ℕ → ℂ
   | 0 => 0
   | n + 1 => sppsRightJ1 Q x n -
@@ -67,6 +68,7 @@ theorem sppsRightJ1_def : sppsRightJ1 = fun Q x ↦ Nat.rec 0 fun n prev ↦
           schrRightSPPSCoeff Q t n := by rfl
 
 /-- Second right Abel recurrent integral sequence `J_{2,n}(x)` defined in `(506)` and `(520)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sppsRightJ2 (Q : ℝ → ℂ) (x : ℝ) : ℕ → ℂ
   | 0 => 0
   | n + 1 => sppsRightJ2 Q x n -
@@ -91,6 +93,7 @@ theorem sppsRightJ2_def : sppsRightJ2 = fun Q x ↦ Nat.rec 0 fun n prev ↦
           schrRightSPPSCoeff Q t n := by rfl
 
 /-- First left Abel recurrent integral sequence `I_{1,n}(x)` defined in `(511)` and `(520)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sppsLeftI1 (Q : ℝ → ℂ) (x : ℝ) : ℕ → ℂ
   | 0 => 0
   | n + 1 => sppsLeftI1 Q x n +
@@ -113,6 +116,7 @@ theorem sppsLeftI1_def : sppsLeftI1 = fun Q x ↦ Nat.rec 0 fun n prev ↦
           schrLeftSPPSCoeff Q t n := by rfl
 
 /-- Second left Abel recurrent integral sequence `I_{2,n}(x)` defined in `(517)` and `(520)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sppsLeftI2 (Q : ℝ → ℂ) (x : ℝ) : ℕ → ℂ
   | 0 => 0
   | n + 1 => sppsLeftI2 Q x n +

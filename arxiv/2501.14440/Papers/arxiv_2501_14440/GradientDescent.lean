@@ -51,7 +51,7 @@ for linear Graph Neural Networks* (`arXiv:2501.14440v1`):
 ## Source correspondence
 
 Corresponds to `A07_paper1.tex` (`arXiv:2501.14440v1`):
-- Section 5 (`\label{sec:grad_desc}`, lines 682–787): Theorem 5.1: `gradDescent_convergence`.
+- Section 5 (lines 682–787): Theorem 5.1: `gradDescent_convergence`.
 - Section 5 (lines 793–795): Remark 5.2: `relativeLoss_lt_of_log_lt`,
   `gradDescent_iter_complexity`.
 -/
@@ -441,7 +441,7 @@ theorem gradDescent_convergence
   · have hrk := hxStar_rate k; dsimp only at hrk; rw [hxs_eq k] at hrk
     simpa [mul_comm η α] using hrk
 
-/-- Theorem 5.1 (`\label{thm:grad_desc}`, literal `W₁(0) = 0` specialization): when the first
+/-- Theorem 5.1 (`A07_paper1.tex:686–696`, literal `W₁(0) = 0` specialization): when the first
 layer is initialized at `W₀ 0 = 0`, `relativeLoss X S ι Y W₀ = ‖Y‖_F² / m - optimalTrainingLoss`,
 and full-rank upper layers `W₀ j.succ` with `minSingularValue (W₀ (Fin.last H))` sufficiently large
 ensure that for every sufficiently small stepsize `η ∈ Set.Ioo 0 η₀`, gradient descent stays

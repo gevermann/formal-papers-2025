@@ -38,12 +38,10 @@ statistical cutoff and cell-edge rate-decay characterizations.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.10838v1`), Section 2 Equations (7)–(9)
-  (`\label{eqn:lagrangian_function}`, `\label{eqn:dual_function}`, `\label{eqn:dual_problem}`),
-  Section 3 interchangeability decomposition, Section 3.1 Equation (10)
-  (`\label{eqn:p_subproblem}`), Theorem 1 (`\label{thr:p_theorem}`, Equation (11)
-  `\label{eqn:p_solution}`), Section 3.2 Equation (12) (`\label{eqn:t_subproblem}`), and
-  Section 4 cutoff/limit analysis.
+- `main.tex` (`arXiv:2507.10838v1`), Section 2 Equations (7)–(9) (`main.tex:166-183`),
+  Section 3 interchangeability decomposition (`main.tex:190-193`), Section 3.1 Equation (10)
+  (`main.tex:200-203`), Theorem 1 and Equation (11) (`main.tex:205-213`), Section 3.2 Equation (12)
+  (`main.tex:220-223`), and Section 4 cutoff/limit analysis (`main.tex:308, 351`).
   See `README.md#formalization-notes` for the $t \ge 0$ domain clarification on Equation (11).
 -/
 
@@ -245,7 +243,7 @@ theorem optimalPolicy_le_cap (α t μ σSq : ℝ) :
   rw [optimalPolicy_def]
   exact min_le_right _ _
 
-/-- **Theorem 1 (Optimal Resource Policy, `\label{thr:p_theorem}`, Equation (11))**:
+/-- **Theorem 1 (Optimal Resource Policy, `main.tex:205-213`, Equation (11))**:
 For $\alpha > 0$, $\mu > 0$, $\sigma^2 > 0$, and $t \ge 0$, `optimalPolicy α t μ σSq` is
 nonnegative and globally maximizes `policySubObj α t μ σSq` over $p \ge 0$. -/
 theorem optimalPolicy_is_maximizer {α t μ σSq p : ℝ} (hα : 0 < α) (hμ : 0 < μ) (hσ : 0 < σSq)

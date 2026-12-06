@@ -40,8 +40,9 @@ This formalization directly reuses the following upstream `Cslib` and `CslibFron
 ## Main Formalized Results
 
 All public declarations live in `namespace Papers.arxiv_2506_08225` (with internal DC3 helper
-subroutines in `namespace Papers.arxiv_2506_08225.DC3`) and are re-exported by
-`Papers/arxiv_2506_08225.lean`. Zero-based indices `0 ≤ i < n` correspond to the paper's
+subroutines in `namespace Papers.arxiv_2506_08225.DC3`) across the modules under
+`Papers/arxiv_2506_08225/` (following the `SLPR`/`SBPR`/`SAPR` formulation in `main.tex`).
+Zero-based indices `0 ≤ i < n` correspond to the paper's
 one-based indices `1 ≤ i ≤ n`, with `T[0]` representing the unique smallest leading sentinel `$`.
 
 | Source item (`main.tex`) | Lean declaration(s) in `Papers.arxiv_2506_08225` | Summary |
@@ -57,7 +58,7 @@ one-based indices `1 ≤ i ≤ n`, with `T[0]` representing the unique smallest 
 | Lemma 1 (`main.tex:207–211`) | `lem_rm_from_left_aBelow`, `lem_rm_from_left_bAbove` | Exact `lcs` characterization via `argmin LCP_r` on `[i - a, i]` and `[j + 1, j + b + 1]` (for `x ≠ 0`). |
 | Observation 2 (`main.tex:221–223`) | `obs_right_max_from_left` | Run breaks strictly left of `i - a` cannot yield a longer common suffix with `T[1..x]`. |
 | Observation 3 (`main.tex:230–232`) | `obs_right_max_from_right` | Run breaks strictly right of `i + b + 1` cannot yield a longer common suffix with `T[1..x]`. |
-| Definitions `SBPR`, `SAPR`, `SLPR` (`main.tex:240–254`) | `sbpr`, `sapr`, `slpr`, `maxArgmin`, `maxArgmaxPair` | Formal definitions of the `SBPR`, `SAPR`, and `SLPR` arrays. |
+| Definitions 6–7 (`SBPR`, `SAPR`, `SLPR`, `main.tex:240–254`) | `sbpr`, `sapr`, `slpr`, `maxArgmin`, `maxArgmaxPair` | Formal definitions of the `SBPR`, `SAPR`, and `SLPR` arrays. |
 | Corollary 1 (`main.tex:246–248`) | `corollary_slpr` | `T[x - LCP_r[j]..x]` at `j = SLPR[bwt(x)]` is the longest right-extension suffixing `T[1..x]` (for `x ≠ 0`). |
 | Algorithm 1 (`main.tex:266–289`) | `algSlprM`, `getElem_algSlprM`, `time_algSlprM_le`, `words_algSlprM` | Repaired 3-pass linear-time computation of `SLPR` (`≤ 6n + 3` steps, `3n + 3` words). |
 | Linear preprocessing (`main.tex:329, 344–349, 412–417`) | `dc3M`, `saRevM`, `preprocM`, `time_preprocM_le`, `words_preprocM_le` | End-to-end verified Kärkkäinen–Sanders DC3 suffix array (`dc3M`), Kasai LCP, `BWT_r`, monotone-stack `PSV`/`NSV`, and `SLPR` (`≤ 145n + 8σ + 16` steps, `≤ 107n + 4σ + 16` words). |
@@ -71,7 +72,6 @@ one-based indices `1 ≤ i ≤ n`, with `T[0]` representing the unique smallest 
 
 ## Module Structure
 
-- `Papers/arxiv_2506_08225.lean` — Top-level entry module re-exporting all submodules.
 - `Papers/arxiv_2506_08225/Defs.lean` — Texts, effective alphabets, substrings, `lcs`, right-maximality, Definitions 1–3, `saRev`/`lcpRev`/`bwtRev`, `textPos`/`bwtPos`, `psv`/`nsv`/`box`, and run breaks.
 - `Papers/arxiv_2506_08225/SuffixientTheory.lean` — `bwtRev_eq_bwtLast_reverse`, Observation 1, supermaximal-extension characterization, and minimality of `smallestSuffixientSet`.
 - `Papers/arxiv_2506_08225/SlprBasic.lean` — `IsABelow`, `IsBAbove`, `sbpr`, `sapr`, `slpr`, Lemma 1, Observations 2–3, and Corollary 1.

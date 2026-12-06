@@ -156,7 +156,7 @@ def hcOrderEquiv (hn : 1 ≤ nRes) : Fin (5 * nRes + 2) ≃ ProteinAtom nRes whe
   simp [hcOrderEquiv]; omega
 
 /-- Total number of modeled atoms in a protein chain of `nRes ≥ 1` residues is `5 * nRes + 2`
-(Table 2 `\label{sec:5:tab:instances}`). -/
+(Table 1, `2026_jogo.tex:1099-1126`). -/
 theorem card_proteinAtom (hn : 1 ≤ nRes) : Fintype.card (ProteinAtom nRes) = 5 * nRes + 2 := by
   simpa using Fintype.card_congr (hcOrderEquiv hn).symm
 
@@ -187,10 +187,10 @@ theorem backboneOmega_mem_Ioc (x : ProteinAtom nRes → EuclideanSpace ℝ (Fin 
     (r : Fin nRes) (hr : 1 ≤ r.val) : backboneOmega x r hr ∈ Set.Ioc (-Real.pi) Real.pi :=
   torsionAngle_mem_Ioc _ _ _ _
 
-/-! ### Law-of-Cosines Strict Triangle Inequality Lemma (`\label{sec:4:eq:sti}`) -/
+/-! ### Law-of-Cosines Strict Triangle Inequality Lemma (`2026_jogo.tex:999`) -/
 
 /-- Positive side lengths `d₁, d₂` and `0 ≤ d₃` satisfying `d₃² = d₁² + d₂² - 2 d₁ d₂ cos θ` at
-`θ ∈ (0, π)` satisfy `0 < d₃` and `StrictTriangleInequalities d₁ d₂ d₃` (`\label{sec:4:eq:sti}`). -/
+`θ ∈ (0, π)` satisfy `0 < d₃` and `StrictTriangleInequalities d₁ d₂ d₃` (`2026_jogo.tex:999`). -/
 theorem strictTriangleInequalities_of_law_of_cosines {d₁ d₂ d₃ θ : ℝ}
     (hd₁ : 0 < d₁) (hd₂ : 0 < d₂) (hd₃ : 0 ≤ d₃) (hθ : θ ∈ Set.Ioo 0 Real.pi)
     (hLaw : d₃ ^ 2 = d₁ ^ 2 + d₂ ^ 2 - 2 * d₁ * d₂ * Real.cos θ) :
@@ -656,9 +656,9 @@ theorem hcOrder_isIDDGPOrder (hn : 1 ≤ nRes)
 
 /-! ### Search-Tree Path Reduction & Section 4.3 PDB Instance Interval Bounds -/
 
-/-- Per-residue search-tree path count in `iBP` / `iABP` (`\label{sec:4:fig:full_tree}`). -/
+/-- Per-residue search-tree path count in `iBP` / `iABP` (Figure 7, `2026_jogo.tex:1008-1013`). -/
 def iabpResidueTreePaths (nSamples : ℕ) : ℕ := (2 * nSamples) * 2 * 1 * (2 * nSamples) * 2
-/-- Per-residue search-tree path count in `iTBP` (`\label{sec:4:fig:tree_LCI}`). -/
+/-- Per-residue search-tree path count in `iTBP` (Figure 8, `2026_jogo.tex:1016-1021`). -/
 def itbpResidueTreePaths (nSamples : ℕ) : ℕ := (2 * nSamples) * 1 * 1 * (2 * nSamples) * 1
 
 /-- Chirality and peptide planarity reduce per-residue paths to `1/4` (Section 4.2). -/
@@ -687,11 +687,15 @@ theorem vdwRadius_pos (el : AtomElement) : 0 < vdwRadius el := by cases el <;> n
 /-- Natural van der Waals distance threshold `vdWr(u) + vdWr(v)` (Section 4.3). -/
 noncomputable def naturalVdWThreshold (u v : ProteinAtom nRes) : ℝ :=
   vdwRadius u.element + vdwRadius v.element
-/-- Interval width `ε_{d_{i,j}}` (Section 4.3). -/
-noncomputable def pdbDistWidth (u v : ProteinAtom nRes) : ℝ :=
-  if u.residueIndex ≤ v.residueIndex + 1 ∧ v.residueIndex ≤ u.residueIndex + 1 then 1 else 2
-theorem pdbDistWidth_pos (u v : ProteinAtom nRes) : 0 < pdbDistWidth u v := by
-  unfold pdbDistWidth; split_ifs <;> norm_num
+/-- Interval width `ε_{d_{i,j}}` parameterized by `(epsShort, epsLong)` (Section 4.3):
+`epsShort` when `u` and `v` belong to the same or adjacent residues, and `epsLong` otherwise. -/
+def pdbDistWidth (epsShort epsLong : ℝ) (u v : ProteinAtom nRes) : ℝ :=
+  if u.residueIndex ≤ v.residueIndex + 1 ∧ v.residueIndex ≤ u.residueIndex + 1 then
+    epsShort
+  else epsLong
+theorem pdbDistWidth_pos {epsShort epsLong : ℝ} (hs : 0 < epsShort) (hl : 0 < epsLong)
+    (u v : ProteinAtom nRes) : 0 < pdbDistWidth epsShort epsLong u v := by
+  unfold pdbDistWidth; split_ifs <;> assumption
 /-- Admissible tenths `m ∈ {1, ..., 10}` with `(m / 10) * vdW₀ < d` (Section 4.3). -/
 noncomputable def adaptiveVdWTenths (vdW₀ d : ℝ) : Finset ℕ := by
   classical exact (Finset.Icc 1 10).filter fun m ↦ ((m : ℝ) / 10) * vdW₀ < d

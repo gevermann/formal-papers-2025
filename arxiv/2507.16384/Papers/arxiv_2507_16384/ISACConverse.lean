@@ -55,12 +55,12 @@ and Appendix C of *Typicality with Feedback* (`arXiv:2507.16384v1`), under stand
 ## Source correspondence
 
 In `main.tex` (`arXiv:2507.16384v1`):
-- Conditions `\eqref{ISACcond1}`–`\eqref{ISACcond3}` and $\mathcal{D}_{n,m}$, $\Delta_{n,m}$
+- Conditions `(ISACcond1)`–`(ISACcond3)` and `\mathcal{D}_{n,m}`, `\Delta_{n,m}`
   (`main.tex:448-452, 469, 480`): `isacTypicalSet`, `isacTypicalProb`.
-- Lower bound `\eqref{eq:upper_bound_Delta}` (`main.tex:483-510`): `delta_lower_bound`.
+- Lower bound `eq:upper_bound_Delta` (`main.tex:483-510`): `delta_lower_bound`.
 - Expurgated PMFs (`main.tex:461, 473-479`): `expurgatedCondPMF`, `expurgatedJointPMF`,
   `expurgatedJointPMF_decoder_eq`.
-- Appendix C (`\label{app:ineqR}`, eq. `\eqref{eq:ISACravantlimite}`, `main.tex:772-801`):
+- Appendix C (`app:ineqR`, eq. `eq:ISACravantlimite`, `main.tex:772-801`):
   `tildeYAvgPMF`, `rate_fano_upper_bound`.
 
 ## Formalization Notes
@@ -88,6 +88,7 @@ section TypicalSet
 3. `|tripleEmpType (isacInputSeq C m y) y s a b c -
       empType (isacInputSeq C m y) a * (pS c).toReal * (W c a b).toReal| ≤ μ`
    for all `(a, b, c) : X × Y × S`. -/
+@[nolint defsWithUnderscore]
 def isacTypicalSet {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X] [DecidableEq Y]
     [DecidableEq S] (pS : PMF S) (W : S → DiscreteChannel X Y) (d : S → S → ℝ) {n M : ℕ}
     (C : ISACCode X Y S n M) (D μ : ℝ) (m : Fin M) :
@@ -113,11 +114,12 @@ theorem mem_isacTypicalSet_iff {X Y S : Type*} [Fintype Y] [Fintype S] [Decidabl
         ∀ (a : X) (b : Y) (c : S),
           |tripleEmpType (isacInputSeq C m y) y s a b c -
             empType (isacInputSeq C m y) a * (pS c).toReal * (W c a b).toReal| ≤ μ := by
-  rw [isacTypicalSet]
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  exact show (s, y) ∈ isacTypicalSet pS W d C D μ m ↔ _ from by
+    rw [isacTypicalSet]; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- Conditional probability `\Delta_{n,m} = P((S^n, Y^n) \in \mathcal{D}_{n,m} \mid M = m)`
 (`main.tex:480`). -/
+@[nolint defsWithUnderscore]
 def isacTypicalProb {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X] [DecidableEq Y]
     [DecidableEq S] (pS : PMF S) (W : S → DiscreteChannel X Y) (d : S → S → ℝ) {n M : ℕ}
     (C : ISACCode X Y S n M) (D μ : ℝ) (m : Fin M) : ℝ :=
@@ -128,7 +130,7 @@ theorem isacTypicalProb_nonneg {X Y S : Type*} [Fintype Y] [Fintype S] [Decidabl
     [DecidableEq Y] [DecidableEq S] (pS : PMF S) (W : S → DiscreteChannel X Y)
     (d : S → S → ℝ) {n M : ℕ} (C : ISACCode X Y S n M) (D μ : ℝ) (m : Fin M) :
     0 ≤ isacTypicalProb pS W d C D μ m :=
-  Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
+  Finset.sum_nonneg (s := isacTypicalSet pS W d C D μ m) fun _ _ ↦ ENNReal.toReal_nonneg
 
 /-- `isacTypicalProb` is at most `1`. -/
 theorem isacTypicalProb_le_one {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X]
@@ -325,6 +327,7 @@ private lemma sum_expurgatedCond_weight_eq_one {X Y S : Type*} [Fintype Y] [Fint
 
 /-- Expurgated conditional distribution `P_{\tilde{S}^n, \tilde{Y}^n \mid \tilde{M} = m}`
 (`main.tex:473-479`) obtained by conditioning `isacCondPMF pS W C m` on `isacTypicalSet`. -/
+@[nolint defsWithUnderscore]
 def expurgatedCondPMF {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X] [DecidableEq Y]
     [DecidableEq S] (pS : PMF S) (W : S → DiscreteChannel X Y) (d : S → S → ℝ) {n M : ℕ}
     (C : ISACCode X Y S n M) (D μ : ℝ) (m : Fin M)
@@ -346,7 +349,8 @@ theorem expurgatedCondPMF_apply {X Y S : Type*} [Fintype Y] [Fintype S] [Decidab
       ENNReal.ofReal
         ((if sy ∈ isacTypicalSet pS W d C D μ m then (isacCondPMF pS W C m sy).toReal else 0) /
           isacTypicalProb pS W d C D μ m) := by
-  rw [expurgatedCondPMF, PMF.ofFintype_apply]
+  exact show expurgatedCondPMF pS W d C D μ m hΔ sy = _ from by
+    rw [expurgatedCondPMF, PMF.ofFintype_apply]
 
 /-- Real-valued pointwise evaluation of `expurgatedCondPMF`. -/
 theorem toReal_expurgatedCondPMF_apply {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X]
@@ -356,12 +360,13 @@ theorem toReal_expurgatedCondPMF_apply {X Y S : Type*} [Fintype Y] [Fintype S] [
     (expurgatedCondPMF pS W d C D μ m hΔ sy).toReal =
       (if sy ∈ isacTypicalSet pS W d C D μ m then (isacCondPMF pS W C m sy).toReal else 0) /
         isacTypicalProb pS W d C D μ m := by
-  rw [expurgatedCondPMF_apply, ENNReal.toReal_ofReal]
+  rw [expurgatedCondPMF_apply pS W d C D μ m hΔ sy, ENNReal.toReal_ofReal]
   exact div_nonneg (by split_ifs <;> [exact ENNReal.toReal_nonneg; exact le_rfl]) hΔ.le
 
 /-- Expurgated joint distribution `P_{\tilde{M}, \tilde{S}^n, \tilde{Y}^n}`
 (`main.tex:461, 473-479`) with `\tilde{M}` uniform on `goodMessages pS W d C D η` and conditional
 trajectory distribution `expurgatedCondPMF`. -/
+@[nolint defsWithUnderscore]
 def expurgatedJointPMF {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X] [DecidableEq Y]
     [DecidableEq S] (pS : PMF S) (W : S → DiscreteChannel X Y) (d : S → S → ℝ) {n M : ℕ}
     (C : ISACCode X Y S n M) (D η μ : ℝ) (hG : (goodMessages pS W d C D η).Nonempty)
@@ -402,7 +407,8 @@ theorem toReal_expurgatedJointPMF_apply {X Y S : Type*} [Fintype Y] [Fintype S] 
     (expurgatedJointPMF pS W d C D η μ hG hΔ (m, s, y)).toReal =
       ((goodMessages pS W d C D η).card : ℝ)⁻¹ *
         (expurgatedCondPMF pS W d C D μ m.1 (hΔ m.1 m.2) (s, y)).toReal := by
-  rw [expurgatedJointPMF_apply, ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast]
+  rw [expurgatedJointPMF_apply pS W d C D η μ hG hΔ m s y,
+    ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast]
 
 /-- First-coordinate marginal of `expurgatedJointPMF` is uniform over `goodMessages`. -/
 theorem expurgatedJointPMF_map_fst {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X]
@@ -435,7 +441,7 @@ theorem expurgatedJointPMF_mem_isacTypicalSet {X Y S : Type*} [Fintype Y] [Finty
     (s, y) ∈ isacTypicalSet pS W d C D μ m.1 := by
   by_contra hnot
   apply hne
-  rw [expurgatedJointPMF_apply, expurgatedCondPMF_apply,
+  rw [expurgatedJointPMF_apply pS W d C D η μ hG hΔ, expurgatedCondPMF_apply,
     ite_eq_right_iff.mpr fun h ↦ False.elim (hnot h), zero_div, ENNReal.ofReal_zero, mul_zero]
 
 /-- On every `(m, s, y)` with `expurgatedJointPMF ... (m, s, y) ≠ 0`, exact decoding
@@ -463,6 +469,7 @@ end ExpurgatedDistribution
 section AppendixCRateBound
 
 /-- Marginal PMF of the `i`-th channel output `\tilde{Y}_i` under `expurgatedJointPMF`. -/
+@[nolint defsWithUnderscore]
 def tildeYCoordPMF {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X] [DecidableEq Y]
     [DecidableEq S] (pS : PMF S) (W : S → DiscreteChannel X Y) (d : S → S → ℝ) {n M : ℕ}
     (C : ISACCode X Y S n M) (D η μ : ℝ) (hG : (goodMessages pS W d C D η).Nonempty)
@@ -548,6 +555,7 @@ private lemma sum_tildeYAvgWeight_eq_one {X Y S : Type*} [Fintype Y] [Fintype S]
 
 /-- Time-averaged output distribution `P_{\tilde{Y}_{T_n}}` (`main.tex:666, 797`) where `T_n` is
 uniform over `Fin n` (`0 < n`) and independent of `(\tilde{M}, \tilde{S}^n, \tilde{Y}^n)`. -/
+@[nolint defsWithUnderscore]
 def tildeYAvgPMF {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X] [DecidableEq Y]
     [DecidableEq S] (pS : PMF S) (W : S → DiscreteChannel X Y) (d : S → S → ℝ) {n M : ℕ}
     (hn : 0 < n) (C : ISACCode X Y S n M) (D η μ : ℝ)

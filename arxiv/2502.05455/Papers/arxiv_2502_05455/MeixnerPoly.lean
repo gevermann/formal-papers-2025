@@ -189,9 +189,13 @@ theorem meixnerWeight_pos {n : ℕ} {β : ℝ} (hβ : 0 < β) {c : Fin n → ℝ
 theorem meixnerWeight_nonneg {n : ℕ} {β : ℝ} (hβ : 0 < β) {c : Fin n → ℝ}
     (hc : ∀ i, 0 ≤ c i) (hc_sum : ∑ i, c i < 1) (x : Fin n → ℕ) :
     0 ≤ meixnerWeight β c x := by
-  rw [meixnerWeight_eq_negativeMultinomialWeightReal hβ hc]
-  exact TauCeti.Probability.negativeMultinomialWeightReal_nonneg hβ.le
-    (sub_pos.2 hc_sum).le _ x
+  rw [meixnerWeight_def]
+  have := ascPochhammer_pos (∑ i, x i) β hβ
+  have : 0 ≤ ∏ i, c i ^ x i := Finset.prod_nonneg fun i _ ↦ pow_nonneg (hc i) _
+  have : 0 ≤ ∏ i, ((x i).factorial : ℝ) :=
+    Finset.prod_nonneg fun i _ ↦ Nat.cast_nonneg _
+  have : 0 ≤ (1 - ∑ i, c i) ^ β := Real.rpow_nonneg (sub_pos.2 hc_sum).le β
+  positivity
 
 theorem hasSum_meixnerWeight {n : ℕ} {β : ℝ} (hβ : 0 < β) {c : Fin n → ℝ}
     (hc : ∀ i, 0 ≤ c i) (hc_sum : ∑ i, c i < 1) : HasSum (meixnerWeight β c) 1 := by

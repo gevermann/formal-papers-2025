@@ -20,7 +20,6 @@ functions.
 
 ## Module Structure
 
-- `Papers/arxiv_2509_16802.lean`: umbrella module re-exporting all paper modules.
 - `Papers/arxiv_2509_16802/Defs.lean`: core definitions (`Valuation`, `HasBoundedMarginals`,
   `IsAdditiveValuation`, `IsMonotoneValuation`, `multilinearExtension`, `probSimplex`,
   `colorClass`, `IsFractionalColoring`, `fracColorVec`, `nonIntegralCoords`,
@@ -28,7 +27,7 @@ functions.
   `IsContinuousIntervalSetFn`, `transferImbalance`, `coloringTransferDiscrepancy`,
   `transferDiscrepancy`, `IsEnvyFreeWithPayments`, `IsEnvyFreeable`,
   `MaximizesWelfareOverPerms`, `envyWeight`, `walkWeight`, `cycleWeight`,
-  `HasNoPositiveCycle`), reusing `Cslib.GameTheory.FairDivision.Indivisible.BundleAllocation`.
+  `HasNoPositiveCycle`), reusing `CslibFrontier.GameTheory.FairDivision.Indivisible.Basic`.
 - `Papers/arxiv_2509_16802/SemiSimplicial.lean` through `Papers/arxiv_2509_16802/Volovikov.lean`:
   self-contained proof of Volovikov's theorem (`volovikov_wordComplex_two`,
   `volovikov_wordComplex_odd`) on the bounded-multiplicity word complex `wordSimplicialSet` for
@@ -72,7 +71,7 @@ functions.
 
 ## Formalization Notes
 
-- **Theorem 3 (`thm:Jojic`, `main.tex:374`, `arXiv:2509.16802`)**: The second bullet of
+- **Theorem 3 (`thm:Jojic`, `main.tex:374`, `arXiv:2509.16802v1`)**: The second bullet of
   Theorem 3 states that each bundle contains *fewer than* `⌊n(k - 1)/k⌋ + 1` intervals, whereas
   the paper's own application on `main.tex:392` uses the non-strict bound *at most*
   `⌊n(k - 1)/k⌋ + 1 ≤ n`. The strict inequality does not hold in general: for `n = 2` and
@@ -84,3 +83,16 @@ functions.
   powers `k` and is proved in `Papers.arxiv_2509_16802.jojic_necklace_splitting`; all
   downstream results (`nonadditive_discrepancy`, `consensus_halving_transfer_discrepancy`,
   `subsidy_prime_power_bound`) follow without change.
+- **Corollary 1 (`cor:consensushalving`, `main.tex:106-108, 464, 488-504`, `arXiv:2509.16802v1`)**:
+  `consensus_halving_transfer_discrepancy` instantiates the asymptotic `O(√(n log n))` bound as
+  `4 * √(n * log(2 * n))` (valid for all `n : ℕ` and matching `O(√(n log n))` for `n ≥ 2`),
+  because at `n = 1` a bare `C * √(n * log n)` vanishes (`log 1 = 0`) whereas a single agent with
+  one item (`v({0}) = 1`, `v(∅) = 0`) has `2`-color transfer-discrepancy `1`. Note also that the
+  antisymmetrized transfer valuation `signedTransferVal` has marginals bounded by `2` rather than
+  `1` (when a single-item flip reverses the sign between `S` and `Sᶜ`, each side has transfer
+  imbalance at most `1`, so `|v'(S') - v'(S)| ≤ 2`), which cancels against the factor of `2` in
+  `|v'(S) - v'(Sᶜ)| = 2 * T_v(S, Sᶜ)` via `nonadditive_discrepancy_scaled` with `L = 2`.
+- **Lemma 5 (`lem:subsidydiscrepancy`, `main.tex:533-538`, `arXiv:2509.16802v1`)**:
+  `subsidy_bounded_by_discrepancy` carries the explicit standing domain hypothesis `0 < n`, which
+  is required for `[n]`-colorings and `disc(V, n)` (`main.tex:232-239`) to be nonempty and for
+  complete allocations of nonempty item sets to exist.

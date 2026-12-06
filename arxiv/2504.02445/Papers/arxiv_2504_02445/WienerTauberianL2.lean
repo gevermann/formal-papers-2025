@@ -83,13 +83,13 @@ $L_2(\mathbb{R}^n)$ by Probst and Schneider (`arXiv:2504.02445v1`):
 
 ## Source correspondence
 
-* Section 2, `\label{thm:wtt}` and translation-invariance definition (lines 179–190 of
+* Section 2, Theorem 3 and translation-invariance definition (lines 179–190 of
   `main.tex`): `IsTranslationInvariant`, `zeroFourierSubspace`,
   `exists_measurableSet_eq_zeroFourierSubspace`, and
   `exists_measurableSet_eq_zeroFourierSubspaceComplex`.
 * Section 2, convention "has no zeros in $E$" (lines 327–330 of `main.tex`): `HasNoZerosIn`,
   `hasNoZerosIn_def`, `hasNoZerosIn_iff_forall_rep`, and `hasNoZerosIn_iff_ae`.
-* Section 2, `\label{lemma:crisp}` (lines 331–336 of `main.tex`):
+* Section 2, Lemma 8 (lines 331–336 of `main.tex`):
   `volume_inter_eq_zero_of_mem_zeroFourierSubspace` and
   `volume_inter_eq_zero_of_mem_zeroFourierSubspaceComplex`.
 * Section 2, Fourier Plancherel nonvanishing, linear change-of-variables equation (lines 340–346),
@@ -941,33 +941,33 @@ theorem exists_measurableSet_pos_hasNoZerosIn_fourierL2Real {n : ℕ}
       MeasurableSet A ∧ 0 < volume A ∧ HasNoZerosIn (fourierL2Real f) A :=
   exists_measurableSet_pos_hasNoZerosIn (fourierL2Real_eq_zero_iff.not.2 hf)
 
-/-- If $f \in \mathcal{U}_{\mathbb{C}}(E)$ for measurable $E$ and $\widehat{f}$ has no zeros in a
-measurable set $M$, then $\mathcal{L}^n(M \cap E) = 0$. -/
+/-- If $f \in \mathcal{U}_{\mathbb{C}}(E)$ for Lebesgue measurable $E$ and $\widehat{f}$ has no
+zeros in a Lebesgue measurable set $M$, then $\mathcal{L}^n(M \cap E) = 0$. -/
 theorem volume_inter_eq_zero_of_mem_zeroFourierSubspaceComplex {n : ℕ}
-    {E : Set (EuclideanSpace ℝ (Fin n))} (hE : MeasurableSet E)
+    {E : Set (EuclideanSpace ℝ (Fin n))} (hE : NullMeasurableSet E volume)
     {f : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))}
     (hf : f ∈ zeroFourierSubspaceComplex E)
-    {M : Set (EuclideanSpace ℝ (Fin n))} (hM : MeasurableSet M)
+    {M : Set (EuclideanSpace ℝ (Fin n))} (hM : NullMeasurableSet M volume)
     (hnz : HasNoZerosIn (𝓕 f : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) M) :
     volume (M ∩ E) = 0 := by
-  have hME : MeasurableSet (M ∩ E) := hM.inter hE
-  have hzero : ∀ᵐ x ∂volume.restrict (M ∩ E),
+  have _ := hM.inter hE
+  have hzero : ∀ᵐ x ∂volume, x ∈ M ∩ E →
       (𝓕 f : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) x = 0 :=
-    (ae_restrict_iff' hME).2 ((mem_zeroFourierSubspaceComplex.1 hf).mono fun x hx hxME ↦ hx hxME.2)
-  have hne : ∀ᵐ x ∂volume.restrict (M ∩ E),
+    (mem_zeroFourierSubspaceComplex.1 hf).mono fun x hx hxME ↦ hx hxME.2
+  have hne : ∀ᵐ x ∂volume, x ∈ M ∩ E →
       (𝓕 f : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))) x ≠ 0 :=
-    (ae_restrict_iff' hME).2 ((hasNoZerosIn_iff_ae.1 hnz).mono fun x hx hxME ↦ hx hxME.1)
-  have hfalse : ∀ᵐ _ ∂volume.restrict (M ∩ E), False := by
-    filter_upwards [hzero, hne] with x h₁ h₂; exact h₂ h₁
-  rw [← Measure.restrict_apply_univ (M ∩ E)]
-  simpa using ae_iff.1 hfalse
+    (hasNoZerosIn_iff_ae.1 hnz).mono fun x hx hxME ↦ hx hxME.1
+  have hnot : ∀ᵐ x ∂volume, x ∉ M ∩ E := by
+    filter_upwards [hzero, hne] with x h₁ h₂ hxME
+    exact h₂ hxME (h₁ hxME)
+  simpa using ae_iff.1 hnot
 
-/-- If $f \in \mathcal{U}(E)$ for measurable $E$ and $\widehat{f}$ has no zeros in a measurable set
-$M$, then $\mathcal{L}^n(M \cap E) = 0$. -/
+/-- If $f \in \mathcal{U}(E)$ for Lebesgue measurable $E$ and $\widehat{f}$ has no zeros in a
+Lebesgue measurable set $M$, then $\mathcal{L}^n(M \cap E) = 0$. -/
 theorem volume_inter_eq_zero_of_mem_zeroFourierSubspace {n : ℕ}
-    {E : Set (EuclideanSpace ℝ (Fin n))} (hE : MeasurableSet E)
+    {E : Set (EuclideanSpace ℝ (Fin n))} (hE : NullMeasurableSet E volume)
     {f : Lp ℝ 2 (volume : Measure (EuclideanSpace ℝ (Fin n)))} (hf : f ∈ zeroFourierSubspace E)
-    {M : Set (EuclideanSpace ℝ (Fin n))} (hM : MeasurableSet M)
+    {M : Set (EuclideanSpace ℝ (Fin n))} (hM : NullMeasurableSet M volume)
     (hnz : HasNoZerosIn (fourierL2Real f) M) :
     volume (M ∩ E) = 0 :=
   volume_inter_eq_zero_of_mem_zeroFourierSubspaceComplex hE hf hM hnz

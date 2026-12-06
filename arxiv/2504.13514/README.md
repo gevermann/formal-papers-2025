@@ -1,25 +1,28 @@
-# Torqued and Anti-Torqued Vector Fields on Hyperbolic Spaces (`arXiv:2504.13514`)
+# Torqued and Anti-Torqued Vector Fields on Hyperbolic Spaces (`arXiv:2504.13514v1`)
 
 Lean 4 formalization of *Torqued and anti-torqued vector fields on hyperbolic spaces* by Muhittin
-Evren Aydin, Adela Mihai, and Cihan Özgür (`arXiv:2504.13514`, 2025-06-12), verified under standard
+Evren Aydin, Adela Mihai, and Cihan Özgür (`arXiv:2504.13514v1`, 2025-06-12), verified under standard
 Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`), with zero external megatheorems and
 zero open-conjecture hypotheses. All results in Sections 1–3 and all local curvature, gradient,
 and submersion-flow steps in Section 4 are formalized faithfully; however, the literal global
-non-existence statements of Section 4 (`torq-hyp-nonexis` and `anti-hyp-nonexis`) omit properness
-of the conformal scalar (`IsProperMap f`, plus `n ≥ 2` in `anti-hyp-nonexis`) and are formally
-refuted by smooth global counterexamples on both hyperbolic models (`## Formalization Notes`), alongside sharp
-repaired non-existence theorems proved under those hypotheses.
+non-existence statements of Section 4 (Theorem 4.1, `torq-hyp-nonexis`, and Theorem 4.2,
+`anti-hyp-nonexis`) omit properness of the conformal scalar (`IsProperMap f`, plus `n ≥ 2` in
+Theorem 4.2) and are formally refuted by smooth global counterexamples on both hyperbolic models
+(`## Formalization Notes`), alongside sharp repaired non-existence theorems proved under those
+hypotheses.
 
 ## Formalization Notes
 
 Source: Muhittin Evren Aydin, Adela Mihai, and Cihan Özgür, *Torqued and anti-torqued vector fields
-on hyperbolic spaces*, `arXiv:2504.13514` (`Manuscript-Aydin-Mihai-Ozgur.tex`,
+on hyperbolic spaces*, `arXiv:2504.13514v1` (`Manuscript-Aydin-Mihai-Ozgur.tex`,
 staged version dated 2025-06-12).
 
-All results in Sections 1–3 hold as stated. Below we record two statement discrepancies in Section 4
-concerning compactness of level sets on non-compact hyperbolic space `ℍⁿ` (and the one-dimensional
-boundary case `n = 1` in Theorem 4.2), together with their compiling counterexamples and sharp
-repairs on both canonical models `TauCeti.UpperHalfSpace E` and `TauCeti.hyperboloid F`.
+All results in Sections 1–3 hold as stated under the standing convention that manifolds are nonempty
+(see Note 3 below for the pointwise vs. open-subset readings of properness). Below we record two
+statement discrepancies in Section 4 concerning compactness of level sets on non-compact hyperbolic
+space `ℍⁿ` (and the one-dimensional boundary case `n = 1` in Theorem 4.2), together with their
+compiling counterexamples and sharp repairs on both canonical models `TauCeti.UpperHalfSpace E` and
+`TauCeti.hyperboloid F`, followed by the Section 1 / Section 3 convention notes.
 
 ---
 
@@ -111,6 +114,37 @@ repairs on both canonical models `TauCeti.UpperHalfSpace E` and `TauCeti.hyperbo
 
 ---
 
+### 3. Section 1, Proposition 3.2 (label `torq-nonconst`, `Manuscript-Aydin-Mihai-Ozgur.tex:85,208`), and Proposition 3.6 (label `tors-cons`, `Manuscript-Aydin-Mihai-Ozgur.tex:347`)
+
+- **Pointwise vs. open-subset properness**: Line 85 defines *proper* torse-forming vector fields
+  first as having nowhere-zero generating form $\omega$ and conformal scalar $f$, and then adds
+  that there is no open subset of $M$ on which $\omega$ and $f$ are identically zero.
+  `IsProperTorseForming` adopts the pointwise nowhere-zero reading (`∀ x, f x ≠ 0` and
+  `∀ x, ω.1 x ≠ 0`), matching the pointwise verification in Example 3.1 (`Manuscript-Aydin-Mihai-Ozgur.tex:196–201`),
+  while our constant-length characterizations also cover the weaker open-subset and existential
+  readings (and non-proper torse-forming fields):
+  - **Proposition 3.2 (`torq-nonconst`)**: `eq_zero_of_isTorqued_const_norm` shows that constant
+    length forces `f` and `ω` to vanish identically everywhere; hence `not_const_norm_of_isProperTorqued`
+    (pointwise proper), `not_const_norm_of_isTorqued_nonvanish_opens` (no nonempty open subset where
+    `f` and `ω` both vanish identically), and `not_const_norm_of_isTorqued_exists_ne_zero` (merely
+    `∃ x, f x ≠ 0 ∨ ω.1 x ≠ 0`) all hold.
+  - **Proposition 3.6 (`tors-cons`)**: `generative_eq_of_isTorseForming_const_norm`,
+    `not_linearIndependent_of_isTorseForming_const_norm`, and
+    `eq_antiTorqued_of_isTorseForming_norm_eq_one` hold for arbitrary torse-forming vector fields
+    of constant length without properness; `isAntiTorqued_of_isTorseForming_norm_eq_one` and
+    `isAntiTorqued_of_isProperTorseForming_norm_eq_one` yield `IsAntiTorqued V f` when `f` is
+    nowhere zero.
+- **Explicit `[Nonempty M]` binder**: Because Lean quantifies over arbitrary manifold types
+  `M : Type*` (and universal statements over `Empty` hold vacuously), `[Nonempty M]` is made
+  explicit in global non-existence theorems on arbitrary manifolds (`not_const_norm_of_isProperTorqued`,
+  `not_forall_norm_eq_of_isProperTorqued`, `not_const_norm_of_isTorqued_nonvanish_opens`,
+  `not_isUnitGeodesic_of_isProperTorqued`, `not_isProperTorqued_of_finrank_le_one`), reflecting
+  the standing differential-geometric convention that $M$ is nonempty. The pointwise/existential
+  variants `not_const_norm_of_isTorqued_exists_ne_zero` and
+  `not_isTorqued_of_finrank_le_one_of_exists_form_ne_zero` omit `[Nonempty M]`.
+
+---
+
 ### Minor Proof-Display Notes (No Statement Modification Required)
 
 - **Equation `(8)` (label `local`, lines 413–415)**: Prints $\mathcal{T}(\varphi_t(p)) = f(p) + t$ for
@@ -133,10 +167,10 @@ repairs on both canonical models `TauCeti.UpperHalfSpace E` and `TauCeti.hyperbo
 - **Title**: *Torqued and Anti-Torqued Vector Fields on Hyperbolic Spaces*
 - **Author(s)**: Muhittin Evren Aydin, Adela Mihai, Cihan Özgür
 - **Copyright**: Copyright © 2025 Muhittin Evren Aydin, Adela Mihai, Cihan Özgür (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.13514 (`arXiv:2504.13514`, 2025-06-12); arXiv math.DG (2025)
+- **Source**: https://arxiv.org/abs/2504.13514 (`arXiv:2504.13514v1`, 2025-06-12); arXiv math.DG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Refuted Key Results
 
@@ -144,7 +178,7 @@ Both terminal non-existence theorems in Section 4 are formally refuted as litera
 standard Lean axioms only) and amended on both `TauCeti.UpperHalfSpace` and
 `TauCeti.hyperboloid`:
 
-- **Theorem 4.1 (`torq-hyp-nonexis`, `Manuscript-Aydin-Mihai-Ozgur.tex:364`, `arXiv:2504.13514`)**:
+- **Theorem 4.1 (`torq-hyp-nonexis`, `Manuscript-Aydin-Mihai-Ozgur.tex:364`, `arXiv:2504.13514v1`)**:
   Refuted by `Papers.arxiv_2504_13514.exists_isProperTorqued_upperHalfSpace_real` (on `ℍ²`),
   `Papers.arxiv_2504_13514.exists_isProperTorqued_upperHalfSpace` (all `n ≥ 2`),
   `Papers.arxiv_2504_13514.exists_isProperTorqued_hyperboloid_fin2` (on `ℍ²`), and
@@ -159,7 +193,7 @@ standard Lean axioms only) and amended on both `TauCeti.UpperHalfSpace` and
   `torq-hyp-nonexis` is a terminal theorem in Section 4; all intermediate curvature, gradient,
   submersion, and flow results and the amended theorems under `IsProperMap f` are formalized.
 
-- **Theorem 4.2 (`anti-hyp-nonexis`, `Manuscript-Aydin-Mihai-Ozgur.tex:448`, `arXiv:2504.13514`)**:
+- **Theorem 4.2 (`anti-hyp-nonexis`, `Manuscript-Aydin-Mihai-Ozgur.tex:448`, `arXiv:2504.13514v1`)**:
   Refuted by `Papers.arxiv_2504_13514.exists_isAntiTorqued_nonconst_upperHalfSpace_real`,
   `Papers.arxiv_2504_13514.exists_isAntiTorqued_nonconst_upperHalfSpace`,
   `Papers.arxiv_2504_13514.exists_isAntiTorqued_nonconst_hyperboloid_fin2`, and
@@ -189,12 +223,16 @@ the upper half-space model `TauCeti.UpperHalfSpace E` and the Lorentzian hyperbo
     proper torse-forming, concircular, recurrent, torqued, proper torqued, anti-torqued, and unit
     geodesic vector fields, and restriction along open submanifolds (`TorseForming.lean`).
   - Constant-length characterizations on arbitrary smooth Riemannian manifolds: Proposition 3.2
-    (`not_const_norm_of_isProperTorqued`), Proposition 3.5
-    (`isUnitGeodesic_of_isAntiTorqued_const_norm`), the geodesic-potential remark
+    (`eq_zero_of_isTorqued_const_norm`, `not_const_norm_of_isProperTorqued`,
+    `not_const_norm_of_isTorqued_nonvanish_opens`, `not_const_norm_of_isTorqued_exists_ne_zero`),
+    Proposition 3.5 (`isUnitGeodesic_of_isAntiTorqued_const_norm`), the geodesic-potential remark
     (`IsTorqued.covariantDerivative_self_eq`,
     `leviCivitaConnection_self_ne_zero_of_isProperTorqued`), and Proposition 3.6
-    (`generative_eq_of_isProperTorseForming_const_norm`,
+    (`generative_eq_of_isTorseForming_const_norm`,
+    `generative_eq_of_isProperTorseForming_const_norm`,
+    `not_linearIndependent_of_isTorseForming_const_norm`,
     `not_linearIndependent_of_isProperTorseForming_const_norm`,
+    `isAntiTorqued_of_isTorseForming_norm_eq_one`,
     `isAntiTorqued_of_isProperTorseForming_norm_eq_one`).
   - Analytic Riemannian manifold structure, Lorentzian Gauss formula
     (`mvfderiv_hyperboloidAmbientTangent_eq`), concircular projected fields
@@ -224,10 +262,9 @@ the upper half-space model `TauCeti.UpperHalfSpace E` and the Lorentzian hyperbo
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv-2504.13514.lean` | Umbrella export of all modules for `arXiv:2504.13514` |
-| `Papers/arxiv-2504.13514/TorseForming.lean` | Metric duality, torse-forming/torqued/anti-torqued definitions, Propositions 3.2, 3.5, 3.6, and open-submanifold restrictions |
-| `Papers/arxiv-2504.13514/Hyperboloid.lean` | Induced Riemannian metric and Lorentzian Gauss formula on `TauCeti.hyperboloid E`, concircular projections, and Examples 3.1 and 3.4 |
-| `Papers/arxiv-2504.13514/UpperHalfSpace.lean` | Global orthonormal frame and Example 3.3 on `TauCeti.UpperHalfSpace E`, plus explicit global counterexample fields for Section 4 |
-| `Papers/arxiv-2504.13514/CurvatureGradient.lean` | Levi-Civita curvature expansions, closedness of dual/generating 1-forms, bounded-norm completeness, Riccati ODE lemma, and `∇f` formulas for `n ≥ 2` |
-| `Papers/arxiv-2504.13514/SubmersionFlow.lean` | Submersion regularity, normalized gradient `T = ‖∇f‖⁻² ∇f`, Escape-Lemma completeness under `IsProperMap f`, product flow homeomorphism `ℝ × Σ_{x₀} ≃ₜ M`, and Euclidean complement-of-ball obstruction |
-| `Papers/arxiv-2504.13514/NonExistence.lean` | Pullback invariance along Riemannian isometries, `horosphericalIsometry`, amended Theorems 4.1 and 4.2 under `IsProperMap f`, and global counterexamples on both models |
+| `Papers/arxiv_2504_13514/TorseForming.lean` | Metric duality, torse-forming/torqued/anti-torqued definitions, Propositions 3.2, 3.5, 3.6, and open-submanifold restrictions |
+| `Papers/arxiv_2504_13514/Hyperboloid.lean` | Induced Riemannian metric and Lorentzian Gauss formula on `TauCeti.hyperboloid E`, concircular projections, and Examples 3.1 and 3.4 |
+| `Papers/arxiv_2504_13514/UpperHalfSpace.lean` | Global orthonormal frame and Example 3.3 on `TauCeti.UpperHalfSpace E`, plus explicit global counterexample fields for Section 4 |
+| `Papers/arxiv_2504_13514/CurvatureGradient.lean` | Levi-Civita curvature expansions, closedness of dual/generating 1-forms, bounded-norm completeness, Riccati ODE lemma, and `∇f` formulas for `n ≥ 2` |
+| `Papers/arxiv_2504_13514/SubmersionFlow.lean` | Submersion regularity, normalized gradient `T = ‖∇f‖⁻² ∇f`, Escape-Lemma completeness under `IsProperMap f`, product flow homeomorphism `ℝ × Σ_{x₀} ≃ₜ M`, and Euclidean complement-of-ball obstruction |
+| `Papers/arxiv_2504_13514/NonExistence.lean` | Pullback invariance along Riemannian isometries, `horosphericalIsometry`, amended Theorems 4.1 and 4.2 under `IsProperMap f`, and global counterexamples on both models |

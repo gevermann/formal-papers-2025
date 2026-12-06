@@ -32,7 +32,7 @@ from Section 2.1.1 of *Typicality with Feedback* (`arXiv:2507.16384v1`).
 
 In `main.tex` (`arXiv:2507.16384v1`):
 - Stage 2 (`main.tex:320-331`): `treeSuccessProb_le_optimalStrategy_of_isWellOrdered`.
-- Lemma `\label{lem:optimal}` (`main.tex:199-206`):
+- Lemma 2 (`main.tex:199-206`):
   `optimalStrategy_maximizes_feedbackExceedProb`.
 -/
 

@@ -66,7 +66,7 @@ Section 3 of Ayala, Cavalheiro, and Santana (`arXiv:2503.19899v1`).
   `not_isNilpotent_*LieAlg`).
 * `arXiv:2503.19899v1`, Section 3.1 (lines 334–343): Lie derivations via $[\mathcal{D}^*, \theta]
   = 0$ (`isLieDerivation_semidirectLinearEnd_iff`, `existsUnique_semidirectLieDerivation`).
-* `arXiv:2503.19899v1`, Section 3.2 (lines 393–395 and 486–506, including `\label{formsofD}`):
+* `arXiv:2503.19899v1`, Section 3.2 (lines 393–395 and 486–506, including Eq. (10)):
   $\mathfrak{r}_2(\mathbb{R})$ (`R2LieAlg2D`) and planar $\mathrm{GL}_2(\mathbb{R})$ conjugacy
   classes (`IsSimilarGL2`, `not_isSimilarGL2_diagMat2_rotScaleMat2`,
   `not_isSimilarGL2_diagMat2_jordanMat2`).
@@ -76,7 +76,7 @@ Section 3 of Ayala, Cavalheiro, and Santana (`arXiv:2503.19899v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19899
 
@@ -89,81 +89,82 @@ noncomputable section
 
 /-- Planar $2 \times 2$ real diagonal matrix with diagonal entries `lam` and `mu`. -/
 def diagMat2 (lam mu : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![lam, 0], ![0, mu]]
-theorem diagMat2_def (lam mu : ℝ) : diagMat2 lam mu = Matrix.of ![![lam, 0], ![0, mu]] := rfl
-@[simp, grind =] theorem diagMat2_zero_zero (lam mu : ℝ) : diagMat2 lam mu 0 0 = lam := rfl
-@[simp, grind =] theorem diagMat2_zero_one (lam mu : ℝ) : diagMat2 lam mu 0 1 = 0 := rfl
-@[simp, grind =] theorem diagMat2_one_zero (lam mu : ℝ) : diagMat2 lam mu 1 0 = 0 := rfl
-@[simp, grind =] theorem diagMat2_one_one (lam mu : ℝ) : diagMat2 lam mu 1 1 = mu := rfl
+theorem diagMat2_def (lam mu : ℝ) : diagMat2 lam mu = Matrix.of ![![lam, 0], ![0, mu]] := by rfl
+@[simp, grind =] theorem diagMat2_zero_zero (lam mu : ℝ) : diagMat2 lam mu 0 0 = lam := by rfl
+@[simp, grind =] theorem diagMat2_zero_one (lam mu : ℝ) : diagMat2 lam mu 0 1 = 0 := by rfl
+@[simp, grind =] theorem diagMat2_one_zero (lam mu : ℝ) : diagMat2 lam mu 1 0 = 0 := by rfl
+@[simp, grind =] theorem diagMat2_one_one (lam mu : ℝ) : diagMat2 lam mu 1 1 = mu := by rfl
 
 /-- Planar $2 \times 2$ upper Jordan block with eigenvalue `lam` and superdiagonal `1`. -/
 def jordanMat2 (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![lam, 1], ![0, lam]]
-theorem jordanMat2_def (lam : ℝ) : jordanMat2 lam = Matrix.of ![![lam, 1], ![0, lam]] := rfl
-@[simp, grind =] theorem jordanMat2_zero_zero (lam : ℝ) : jordanMat2 lam 0 0 = lam := rfl
-@[simp, grind =] theorem jordanMat2_zero_one (lam : ℝ) : jordanMat2 lam 0 1 = 1 := rfl
-@[simp, grind =] theorem jordanMat2_one_zero (lam : ℝ) : jordanMat2 lam 1 0 = 0 := rfl
-@[simp, grind =] theorem jordanMat2_one_one (lam : ℝ) : jordanMat2 lam 1 1 = lam := rfl
+theorem jordanMat2_def (lam : ℝ) : jordanMat2 lam = Matrix.of ![![lam, 1], ![0, lam]] := by rfl
+@[simp, grind =] theorem jordanMat2_zero_zero (lam : ℝ) : jordanMat2 lam 0 0 = lam := by rfl
+@[simp, grind =] theorem jordanMat2_zero_one (lam : ℝ) : jordanMat2 lam 0 1 = 1 := by rfl
+@[simp, grind =] theorem jordanMat2_one_zero (lam : ℝ) : jordanMat2 lam 1 0 = 0 := by rfl
+@[simp, grind =] theorem jordanMat2_one_one (lam : ℝ) : jordanMat2 lam 1 1 = lam := by rfl
 
 /-- Planar $2 \times 2$ lower Jordan block with eigenvalue `lam` and subdiagonal `1`. -/
 def lowerJordanMat2 (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![lam, 0], ![1, lam]]
 theorem lowerJordanMat2_def (lam : ℝ) :
-    lowerJordanMat2 lam = Matrix.of ![![lam, 0], ![1, lam]] := rfl
-@[simp, grind =] theorem lowerJordanMat2_zero_zero (lam : ℝ) : lowerJordanMat2 lam 0 0 = lam := rfl
-@[simp, grind =] theorem lowerJordanMat2_zero_one (lam : ℝ) : lowerJordanMat2 lam 0 1 = 0 := rfl
-@[simp, grind =] theorem lowerJordanMat2_one_zero (lam : ℝ) : lowerJordanMat2 lam 1 0 = 1 := rfl
-@[simp, grind =] theorem lowerJordanMat2_one_one (lam : ℝ) : lowerJordanMat2 lam 1 1 = lam := rfl
+    lowerJordanMat2 lam = Matrix.of ![![lam, 0], ![1, lam]] := by rfl
+@[simp, grind =] theorem lowerJordanMat2_zero_zero (lam : ℝ) :
+    lowerJordanMat2 lam 0 0 = lam := by rfl
+@[simp, grind =] theorem lowerJordanMat2_zero_one (lam : ℝ) : lowerJordanMat2 lam 0 1 = 0 := by rfl
+@[simp, grind =] theorem lowerJordanMat2_one_zero (lam : ℝ) : lowerJordanMat2 lam 1 0 = 1 := by rfl
+@[simp, grind =] theorem lowerJordanMat2_one_one (lam : ℝ) : lowerJordanMat2 lam 1 1 = lam := by rfl
 
 /-- Planar $2 \times 2$ rotation-scaling matrix with diagonal `a` and skew part `b`. -/
 def rotScaleMat2 (a b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![a, -b], ![b, a]]
-theorem rotScaleMat2_def (a b : ℝ) : rotScaleMat2 a b = Matrix.of ![![a, -b], ![b, a]] := rfl
-@[simp, grind =] theorem rotScaleMat2_zero_zero (a b : ℝ) : rotScaleMat2 a b 0 0 = a := rfl
-@[simp, grind =] theorem rotScaleMat2_zero_one (a b : ℝ) : rotScaleMat2 a b 0 1 = -b := rfl
-@[simp, grind =] theorem rotScaleMat2_one_zero (a b : ℝ) : rotScaleMat2 a b 1 0 = b := rfl
-@[simp, grind =] theorem rotScaleMat2_one_one (a b : ℝ) : rotScaleMat2 a b 1 1 = a := rfl
+theorem rotScaleMat2_def (a b : ℝ) : rotScaleMat2 a b = Matrix.of ![![a, -b], ![b, a]] := by rfl
+@[simp, grind =] theorem rotScaleMat2_zero_zero (a b : ℝ) : rotScaleMat2 a b 0 0 = a := by rfl
+@[simp, grind =] theorem rotScaleMat2_zero_one (a b : ℝ) : rotScaleMat2 a b 0 1 = -b := by rfl
+@[simp, grind =] theorem rotScaleMat2_one_zero (a b : ℝ) : rotScaleMat2 a b 1 0 = b := by rfl
+@[simp, grind =] theorem rotScaleMat2_one_one (a b : ℝ) : rotScaleMat2 a b 1 1 = a := by rfl
 
 /-- Structure matrix $\theta = \mathrm{diag}(0, 1)$ of $\mathfrak{r}_2$. -/
 def thetaR2 : Matrix (Fin 2) (Fin 2) ℝ := diagMat2 0 1
-theorem thetaR2_def : thetaR2 = diagMat2 0 1 := rfl
-@[simp, grind =] theorem thetaR2_zero_zero : thetaR2 0 0 = 0 := rfl
-@[simp, grind =] theorem thetaR2_zero_one : thetaR2 0 1 = 0 := rfl
-@[simp, grind =] theorem thetaR2_one_zero : thetaR2 1 0 = 0 := rfl
-@[simp, grind =] theorem thetaR2_one_one : thetaR2 1 1 = 1 := rfl
+theorem thetaR2_def : thetaR2 = diagMat2 0 1 := by rfl
+@[simp, grind =] theorem thetaR2_zero_zero : thetaR2 0 0 = 0 := by rfl
+@[simp, grind =] theorem thetaR2_zero_one : thetaR2 0 1 = 0 := by rfl
+@[simp, grind =] theorem thetaR2_one_zero : thetaR2 1 0 = 0 := by rfl
+@[simp, grind =] theorem thetaR2_one_one : thetaR2 1 1 = 1 := by rfl
 
 /-- Structure matrix $\theta = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ of $\mathfrak{r}_3$. -/
 def thetaR3 : Matrix (Fin 2) (Fin 2) ℝ := jordanMat2 1
-theorem thetaR3_def : thetaR3 = jordanMat2 1 := rfl
-@[simp, grind =] theorem thetaR3_zero_zero : thetaR3 0 0 = 1 := rfl
-@[simp, grind =] theorem thetaR3_zero_one : thetaR3 0 1 = 1 := rfl
-@[simp, grind =] theorem thetaR3_one_zero : thetaR3 1 0 = 0 := rfl
-@[simp, grind =] theorem thetaR3_one_one : thetaR3 1 1 = 1 := rfl
+theorem thetaR3_def : thetaR3 = jordanMat2 1 := by rfl
+@[simp, grind =] theorem thetaR3_zero_zero : thetaR3 0 0 = 1 := by rfl
+@[simp, grind =] theorem thetaR3_zero_one : thetaR3 0 1 = 1 := by rfl
+@[simp, grind =] theorem thetaR3_one_zero : thetaR3 1 0 = 0 := by rfl
+@[simp, grind =] theorem thetaR3_one_one : thetaR3 1 1 = 1 := by rfl
 
 /-- Structure matrix $\theta = \mathrm{diag}(1, \lambda)$ of $\mathfrak{r}_{3,\lambda}$. -/
 def thetaR3Lambda (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := diagMat2 1 lam
-theorem thetaR3Lambda_def (lam : ℝ) : thetaR3Lambda lam = diagMat2 1 lam := rfl
-@[simp, grind =] theorem thetaR3Lambda_zero_zero (lam : ℝ) : thetaR3Lambda lam 0 0 = 1 := rfl
-@[simp, grind =] theorem thetaR3Lambda_zero_one (lam : ℝ) : thetaR3Lambda lam 0 1 = 0 := rfl
-@[simp, grind =] theorem thetaR3Lambda_one_zero (lam : ℝ) : thetaR3Lambda lam 1 0 = 0 := rfl
-@[simp, grind =] theorem thetaR3Lambda_one_one (lam : ℝ) : thetaR3Lambda lam 1 1 = lam := rfl
+theorem thetaR3Lambda_def (lam : ℝ) : thetaR3Lambda lam = diagMat2 1 lam := by rfl
+@[simp, grind =] theorem thetaR3Lambda_zero_zero (lam : ℝ) : thetaR3Lambda lam 0 0 = 1 := by rfl
+@[simp, grind =] theorem thetaR3Lambda_zero_one (lam : ℝ) : thetaR3Lambda lam 0 1 = 0 := by rfl
+@[simp, grind =] theorem thetaR3Lambda_one_zero (lam : ℝ) : thetaR3Lambda lam 1 0 = 0 := by rfl
+@[simp, grind =] theorem thetaR3Lambda_one_one (lam : ℝ) : thetaR3Lambda lam 1 1 = lam := by rfl
 
 /-- Structure matrix $\theta = \begin{bmatrix} \lambda & -1 \\ 1 & \lambda \end{bmatrix}$ of
 $\mathfrak{r}'_{3,\lambda}$. -/
 def thetaR3LambdaPrime (lam : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := rotScaleMat2 lam 1
-theorem thetaR3LambdaPrime_def (lam : ℝ) : thetaR3LambdaPrime lam = rotScaleMat2 lam 1 := rfl
+theorem thetaR3LambdaPrime_def (lam : ℝ) : thetaR3LambdaPrime lam = rotScaleMat2 lam 1 := by rfl
 @[simp, grind =] theorem thetaR3LambdaPrime_zero_zero (lam : ℝ) :
-    thetaR3LambdaPrime lam 0 0 = lam := rfl
+    thetaR3LambdaPrime lam 0 0 = lam := by rfl
 @[simp, grind =] theorem thetaR3LambdaPrime_zero_one (lam : ℝ) :
-    thetaR3LambdaPrime lam 0 1 = -1 := rfl
+    thetaR3LambdaPrime lam 0 1 = -1 := by rfl
 @[simp, grind =] theorem thetaR3LambdaPrime_one_zero (lam : ℝ) :
-    thetaR3LambdaPrime lam 1 0 = 1 := rfl
+    thetaR3LambdaPrime lam 1 0 = 1 := by rfl
 @[simp, grind =] theorem thetaR3LambdaPrime_one_one (lam : ℝ) :
-    thetaR3LambdaPrime lam 1 1 = lam := rfl
+    thetaR3LambdaPrime lam 1 1 = lam := by rfl
 
 /-- Structure matrix $\theta = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ of $\mathfrak{e}$. -/
-def thetaE : Matrix (Fin 2) (Fin 2) ℝ := rotScaleMat2 0 1
-theorem thetaE_def : thetaE = rotScaleMat2 0 1 := rfl
-@[simp, grind =] theorem thetaE_zero_zero : thetaE 0 0 = 0 := rfl
-@[simp, grind =] theorem thetaE_zero_one : thetaE 0 1 = -1 := rfl
-@[simp, grind =] theorem thetaE_one_zero : thetaE 1 0 = 1 := rfl
-@[simp, grind =] theorem thetaE_one_one : thetaE 1 1 = 0 := rfl
+@[expose] def thetaE : Matrix (Fin 2) (Fin 2) ℝ := thetaR3LambdaPrime 0
+theorem thetaE_def : thetaE = rotScaleMat2 0 1 := by rfl
+@[simp, grind =] theorem thetaE_zero_zero : thetaE 0 0 = 0 := by rfl
+@[simp, grind =] theorem thetaE_zero_one : thetaE 0 1 = -1 := by rfl
+@[simp, grind =] theorem thetaE_one_zero : thetaE 1 0 = 1 := by rfl
+@[simp, grind =] theorem thetaE_one_one : thetaE 1 1 = 0 := by rfl
 
 private theorem mat2_ext {A B : Matrix (Fin 2) (Fin 2) ℝ}
     (h00 : A 0 0 = B 0 0) (h01 : A 0 1 = B 0 1)
@@ -358,9 +359,9 @@ def IsSimilarGL2 (A B : Matrix (Fin 2) (Fin 2) ℝ) : Prop :=
 
 theorem isSimilarGL2_def (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     IsSimilarGL2 A B =
-      ∃ P : Matrix.GeneralLinearGroup (Fin 2) ℝ, P.val * A * P⁻¹.val = B := rfl
+      ∃ P : Matrix.GeneralLinearGroup (Fin 2) ℝ, P.val * A * P⁻¹.val = B := by rfl
 
-@[simp, grind =] theorem isSimilarGL2_iff {A B : Matrix (Fin 2) (Fin 2) ℝ} :
+@[grind =] theorem isSimilarGL2_iff {A B : Matrix (Fin 2) (Fin 2) ℝ} :
     IsSimilarGL2 A B ↔
       ∃ P : Matrix.GeneralLinearGroup (Fin 2) ℝ, P.val * A * P⁻¹.val = B := Iff.rfl
 
@@ -502,12 +503,12 @@ theorem not_isSimilarGL2_diagMat2_jordanMat2 (lam mu ν : ℝ) :
 
 /-- The two-dimensional non-abelian affine Lie algebra $\mathfrak{r}_2(\mathbb{R})$ on `ℝ × ℝ`,
 with Lie bracket $[(t, x), (s, y)] = (0, t y - s x)$. -/
-def R2LieAlg2D : Type := ℝ × ℝ
+@[expose] def R2LieAlg2D : Type := ℝ × ℝ
 
 namespace R2LieAlg2D
 
 /-- Coordinate equivalence `R2LieAlg2D ≃ ℝ × ℝ`. -/
-def toProd : R2LieAlg2D ≃ ℝ × ℝ := Equiv.refl _
+@[expose] def toProd : R2LieAlg2D ≃ ℝ × ℝ := Equiv.refl _
 /-- Construct an element of `R2LieAlg2D` from coordinates `(t, x)`. -/
 def mk (t x : ℝ) : R2LieAlg2D := toProd.symm (t, x)
 /-- First coordinate of an element of `R2LieAlg2D`. -/
@@ -515,10 +516,10 @@ def t (p : R2LieAlg2D) : ℝ := (toProd p).1
 /-- Second coordinate of an element of `R2LieAlg2D`. -/
 def x (p : R2LieAlg2D) : ℝ := (toProd p).2
 
-theorem mk_def (t x : ℝ) : mk t x = toProd.symm (t, x) := rfl
-@[simp, grind =] theorem t_mk (a b : ℝ) : (mk a b).t = a := rfl
-@[simp, grind =] theorem x_mk (a b : ℝ) : (mk a b).x = b := rfl
-@[simp, grind =] theorem toProd_mk (a b : ℝ) : toProd (mk a b) = (a, b) := rfl
+theorem mk_def (t x : ℝ) : mk t x = toProd.symm (t, x) := by rfl
+@[simp, grind =] theorem t_mk (a b : ℝ) : (mk a b).t = a := by rfl
+@[simp, grind =] theorem x_mk (a b : ℝ) : (mk a b).x = b := by rfl
+@[simp, grind =] theorem toProd_mk (a b : ℝ) : toProd (mk a b) = (a, b) := by rfl
 
 @[ext] theorem ext {p q : R2LieAlg2D} (ht : p.t = q.t) (hx : p.x = q.x) : p = q :=
   toProd.injective (Prod.ext ht hx)
@@ -531,19 +532,21 @@ instance : Module ℝ R2LieAlg2D :=
 /-- Affine Lie bracket `⁅p, q⁆ = (0, p.t * q.x - q.t * p.x)` on `R2LieAlg2D`. -/
 instance : Bracket R2LieAlg2D R2LieAlg2D := ⟨fun p q ↦ mk 0 (p.t * q.x - q.t * p.x)⟩
 
-@[simp, grind =] theorem t_zero : (0 : R2LieAlg2D).t = 0 := rfl
-@[simp, grind =] theorem x_zero : (0 : R2LieAlg2D).x = 0 := rfl
-@[simp, grind =] theorem t_add (p q : R2LieAlg2D) : (p + q).t = p.t + q.t := rfl
-@[simp, grind =] theorem x_add (p q : R2LieAlg2D) : (p + q).x = p.x + q.x := rfl
-@[simp, grind =] theorem t_sub (p q : R2LieAlg2D) : (p - q).t = p.t - q.t := rfl
-@[simp, grind =] theorem x_sub (p q : R2LieAlg2D) : (p - q).x = p.x - q.x := rfl
-@[simp, grind =] theorem t_neg (p : R2LieAlg2D) : (-p).t = -p.t := rfl
-@[simp, grind =] theorem x_neg (p : R2LieAlg2D) : (-p).x = -p.x := rfl
-@[simp, grind =] theorem t_smul (c : ℝ) (p : R2LieAlg2D) : (c • p).t = c * p.t := rfl
-@[simp, grind =] theorem x_smul (c : ℝ) (p : R2LieAlg2D) : (c • p).x = c * p.x := rfl
-@[simp, grind =] theorem lie_def (p q : R2LieAlg2D) : ⁅p, q⁆ = mk 0 (p.t * q.x - q.t * p.x) := rfl
-@[simp, grind =] theorem t_lie (p q : R2LieAlg2D) : ⁅p, q⁆.t = 0 := rfl
-@[simp, grind =] theorem x_lie (p q : R2LieAlg2D) : ⁅p, q⁆.x = p.t * q.x - q.t * p.x := rfl
+@[simp, grind =] theorem t_zero : (0 : R2LieAlg2D).t = 0 := by rfl
+@[simp, grind =] theorem x_zero : (0 : R2LieAlg2D).x = 0 := by rfl
+@[simp, grind =] theorem t_add (p q : R2LieAlg2D) : (p + q).t = p.t + q.t := by rfl
+@[simp, grind =] theorem x_add (p q : R2LieAlg2D) : (p + q).x = p.x + q.x := by rfl
+@[simp, grind =] theorem t_sub (p q : R2LieAlg2D) : (p - q).t = p.t - q.t := by rfl
+@[simp, grind =] theorem x_sub (p q : R2LieAlg2D) : (p - q).x = p.x - q.x := by rfl
+@[simp, grind =] theorem t_neg (p : R2LieAlg2D) : (-p).t = -p.t := by rfl
+@[simp, grind =] theorem x_neg (p : R2LieAlg2D) : (-p).x = -p.x := by rfl
+@[simp, grind =] theorem t_smul (c : ℝ) (p : R2LieAlg2D) : (c • p).t = c * p.t := by rfl
+@[simp, grind =] theorem x_smul (c : ℝ) (p : R2LieAlg2D) : (c • p).x = c * p.x := by rfl
+@[grind =] theorem lie_def (p q : R2LieAlg2D) :
+    ⁅p, q⁆ = mk 0 (p.t * q.x - q.t * p.x) := by rfl
+@[simp, grind =] theorem t_lie (p q : R2LieAlg2D) : ⁅p, q⁆.t = 0 := by rfl
+@[simp, grind =] theorem x_lie (p q : R2LieAlg2D) :
+    ⁅p, q⁆.x = p.t * q.x - q.t * p.x := by rfl
 
 /-- `R2LieAlg2D` is a Lie ring under `⁅p, q⁆ = (0, p.t * q.x - q.t * p.x)`. -/
 instance : LieRing R2LieAlg2D where
@@ -606,7 +609,7 @@ def thetaLieDerivation (θ : Matrix (Fin 2) (Fin 2) ℝ) :
   leibniz' u v := by rw [pi2_lie_eq_zero u v, map_zero, pi2_lie_eq_zero, pi2_lie_eq_zero, sub_zero]
 
 @[simp, grind =] theorem thetaLieDerivation_apply (θ : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) :
-    thetaLieDerivation θ v = θ *ᵥ v := rfl
+    thetaLieDerivation θ v = θ *ᵥ v := by rfl
 
 /-- Lie algebra homomorphism `ℝ →ₗ⁅ℝ⁆ LieDerivation ℝ (Fin 2 → ℝ) (Fin 2 → ℝ)` sending `1 : ℝ`
 to `v ↦ θ *ᵥ v`. -/
@@ -625,7 +628,7 @@ def thetaLieDerivationHom (θ : Matrix (Fin 2) (Fin 2) ℝ) :
     simp only [Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul]; ring
 
 @[simp, grind =] theorem thetaLieDerivationHom_apply (θ : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ)
-    (v : Fin 2 → ℝ) : thetaLieDerivationHom θ t v = t • (θ *ᵥ v) := rfl
+    (v : Fin 2 → ℝ) : thetaLieDerivationHom θ t v = t • (θ *ᵥ v) := by rfl
 
 /-- The three-dimensional semidirect-sum real Lie algebra
 $\mathfrak{g}_\theta = \mathbb{R} \ltimes_\theta \mathbb{R}^2$. -/
@@ -652,9 +655,9 @@ def semidirectInr (θ : Matrix (Fin 2) (Fin 2) ℝ) : ℝ →ₗ⁅ℝ⁆ Semidi
   LieAlgebra.SemiDirectSum.inr (thetaLieDerivationHom θ)
 
 @[simp, grind =] theorem semidirectInl_apply (θ : Matrix (Fin 2) (Fin 2) ℝ) (v : Fin 2 → ℝ) :
-    semidirectInl θ v = ⟨v, 0⟩ := rfl
+    semidirectInl θ v = ⟨v, 0⟩ := by rfl
 @[simp, grind =] theorem semidirectInr_apply (θ : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) :
-    semidirectInr θ t = ⟨0, t⟩ := rfl
+    semidirectInr θ t = ⟨0, t⟩ := by rfl
 
 /-- Explicit Lie bracket formula in `SemidirectLieAlg3D θ`:
 `⁅⟨u, s⟩, ⟨v, t⟩⁆ = ⟨s • (θ *ᵥ v) - t • (θ *ᵥ u), 0⟩`. -/
@@ -874,7 +877,7 @@ def semidirectLinearEnd (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 2 → 
 
 @[simp, grind =] theorem semidirectLinearEnd_apply (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ)
     (ξ : Fin 2 → ℝ) (z : SemidirectLieAlg3D θ) :
-    semidirectLinearEnd θ Dstar ξ z = ⟨Dstar *ᵥ z.left + z.right • ξ, 0⟩ := rfl
+    semidirectLinearEnd θ Dstar ξ z = ⟨Dstar *ᵥ z.left + z.right • ξ, 0⟩ := by rfl
 
 /-- `semidirectLinearEnd θ Dstar ξ` acts on `semidirectInl θ v` by left multiplication by
 `Dstar`. -/
@@ -925,7 +928,7 @@ def mkSemidirectLieDerivation (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ)
 
 @[simp, grind =] theorem mkSemidirectLieDerivation_apply (θ Dstar : Matrix (Fin 2) (Fin 2) ℝ)
     (hcomm : Commute Dstar θ) (ξ : Fin 2 → ℝ) (z : SemidirectLieAlg3D θ) :
-    mkSemidirectLieDerivation θ Dstar hcomm ξ z = ⟨Dstar *ᵥ z.left + z.right • ξ, 0⟩ := rfl
+    mkSemidirectLieDerivation θ Dstar hcomm ξ z = ⟨Dstar *ᵥ z.left + z.right • ξ, 0⟩ := by rfl
 
 /-- Every derivation of `SemidirectLieAlg3D θ` (for any non-nilpotent `θ`) is uniquely of the form
 `mkSemidirectLieDerivation θ Dstar hcomm ξ` with `Commute Dstar θ`. -/

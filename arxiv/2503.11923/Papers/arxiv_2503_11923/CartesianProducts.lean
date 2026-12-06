@@ -17,27 +17,26 @@ public import PaperLib.Combinatorics.Digraph.BoxProduct
 # Cartesian Products of Bicolored Digraphs, Paths, and Cycles
 
 This module formalizes the Cartesian product results from the second half of Section 1.1
-(`Paths, cycles and products`, `\label{Sec1}`) of *Bikernels by monochromatic paths* by Dennis J.
+(`Paths, cycles and products`) of *Bikernels by monochromatic paths* by Dennis J.
 Diaz-Diaz, Isaías F. de-la-Fuente-Jimenez, Teresa I. Hoekstra-Mendoza, Miguel E. Licona-Velázquez,
-and Victoria Terrones-Segura (`arXiv:2503.11923v1`), covering Definition 4, Theorem 2
-(`\label{prodge}`), Figure 4 (`\label{c4}`), Theorem 3 (`\label{prodtray}`), Corollary 1
-(`\label{monociclo}`), and Theorem 4 under standard Lean axioms:
+and Victoria Terrones-Segura (`arXiv:2503.11923v1`), covering Definition 4, Theorem 2,
+Figure 4, Theorem 3, Corollary 1, and Theorem 4 under standard Lean axioms:
 
 1. **Cartesian box product of bicolored digraphs (Definition 4)**: binary `BicoloredDigraph.boxProd`
    reusing canonical `Digraph.boxProd`, proper-bicoloring and equivalence preservation, the
    `n`-ary product `bicoloredBoxProdPi`, and the `Fin 2` equivalence bridge
-   `boxProd_iso_bicoloredBoxProdPi_fin2`.
-2. **Product bikernel theorem (Theorem 2, `\label{prodge}`)**: `IsBikernel.boxProd`,
+   `boxProdIsoBicoloredBoxProdPiFin2`.
+2. **Product bikernel theorem (Theorem 2)**: `IsBikernel.boxProd`,
    `HasBikernel.boxProd`, and the finite-family generalizations `IsBikernel.bicoloredBoxProdPi`
    and `HasBikernel.bicoloredBoxProdPi`.
-3. **Monochromatic cycle products (Figure 4, `\label{c4}`)**: `monochromaticCycle`, the general
+3. **Monochromatic cycle products (Figure 4)**: `monochromaticCycle`, the general
    diagonal bikernel theorem for `2 ≤ n`, and the concrete `4 × 4` witness
    `fig4Digraph_isProperlyBicolored_and_isBikernel`.
-4. **Products of directed paths (Theorem 3, `\label{prodtray}`)**: exact equivalence
+4. **Products of directed paths (Theorem 3)**: exact equivalence
    `(bicoloredBoxProdPi G).HasBikernel ↔ ∀ i, (G i).HasBikernel` for finite families of directed
    paths (`orientedPath_bicoloredBoxProdPi_hasBikernel_iff`), its `Fin n` specialization, its
    `Iso`-transferred form, and its binary `boxProd` corollary.
-5. **Products of monochromatic and general directed cycles (Corollary 1, `\label{monociclo}`, and
+5. **Products of monochromatic and general directed cycles (Corollary 1 and
    Theorem 4)**: `monochromaticCycle_boxProd_hasBikernel_iff` and
    `directedCycle_boxProd_hasBikernel_iff`, together with their `Iso`-transferred forms.
 
@@ -47,7 +46,7 @@ and Victoria Terrones-Segura (`arXiv:2503.11923v1`), covering Definition 4, Theo
 - `Papers.«arxiv-2503.11923».BicoloredDigraph.IsProperlyBicolored.boxProd`
 - `Papers.«arxiv-2503.11923».bicoloredBoxProdPi`
 - `Papers.«arxiv-2503.11923».BicoloredDigraph.IsProperlyBicolored.bicoloredBoxProdPi`
-- `Papers.«arxiv-2503.11923».boxProd_iso_bicoloredBoxProdPi_fin2`
+- `Papers.«arxiv-2503.11923».boxProdIsoBicoloredBoxProdPiFin2`
 - `Papers.«arxiv-2503.11923».BicoloredDigraph.IsBikernel.boxProd`
 - `Papers.«arxiv-2503.11923».BicoloredDigraph.HasBikernel.boxProd`
 - `Papers.«arxiv-2503.11923».BicoloredDigraph.IsBikernel.bicoloredBoxProdPi`
@@ -67,19 +66,19 @@ and Victoria Terrones-Segura (`arXiv:2503.11923v1`), covering Definition 4, Theo
   lines 273–334, and `C4_2.pdf`).
 - Section 1.1, Definition 4 (lines 274–284): `BicoloredDigraph.boxProd`, `bicoloredBoxProdPi`,
   `BicoloredDigraph.IsProperlyBicolored.boxProd`,
-  `BicoloredDigraph.IsProperlyBicolored.bicoloredBoxProdPi`, `boxProd_iso_bicoloredBoxProdPi_fin2`.
-- Section 1.1, Theorem 2 (`\label{prodge}`, lines 285–294): `BicoloredDigraph.IsBikernel.boxProd`,
+  `BicoloredDigraph.IsProperlyBicolored.bicoloredBoxProdPi`, `boxProdIsoBicoloredBoxProdPiFin2`.
+- Section 1.1, Theorem 2 (lines 285–294): `BicoloredDigraph.IsBikernel.boxProd`,
   `BicoloredDigraph.HasBikernel.boxProd`, `BicoloredDigraph.IsBikernel.bicoloredBoxProdPi`,
   `BicoloredDigraph.HasBikernel.bicoloredBoxProdPi`.
-- Section 1.1, Figure 4 (`\label{c4}`, lines 298–303, `C4_2.pdf`): `monochromaticCycle`,
+- Section 1.1, Figure 4 (lines 298–303, `C4_2.pdf`): `monochromaticCycle`,
   `monochromaticCycle_boxProd_isBikernel`, `fig4Digraph`, `fig4Bikernel`,
   `fig4Digraph_isProperlyBicolored_and_isBikernel`.
-- Section 1.1, Theorem 3 (`\label{prodtray}`, lines 306–315):
+- Section 1.1, Theorem 3 (lines 306–315):
   `orientedPath_bicoloredBoxProdPi_hasBikernel_iff`,
   `orientedPath_bicoloredBoxProdPi_fin_hasBikernel_iff`,
   `orientedPath_bicoloredBoxProdPi_hasBikernel_iff_of_iso`,
   `orientedPath_boxProd_hasBikernel_iff`, `orientedPath_boxProd_hasBikernel_iff_of_iso`.
-- Section 1.1, Corollary 1 (`\label{monociclo}`, lines 318–320):
+- Section 1.1, Corollary 1 (lines 318–320):
   `monochromaticCycle_boxProd_hasBikernel_iff`,
   `monochromaticCycle_boxProd_hasBikernel_iff_of_iso`.
 - Section 1.1, Theorem 4 (lines 322–334): `BicoloredDigraph.IsMonochromaticColor`,
@@ -106,21 +105,18 @@ def boxProd (G : BicoloredDigraph V) (H : BicoloredDigraph W) : BicoloredDigraph
   arc2 := G.arc2.boxProd H.arc2
 
 lemma boxProd_def (G : BicoloredDigraph V) (H : BicoloredDigraph W) :
-    G.boxProd H = ⟨G.arc1.boxProd H.arc1, G.arc2.boxProd H.arc2⟩ := by
-  unfold boxProd; rfl
+    G.boxProd H = ⟨G.arc1.boxProd H.arc1, G.arc2.boxProd H.arc2⟩ := by rfl
 
 @[simp] theorem boxProd_arc1 (G : BicoloredDigraph V) (H : BicoloredDigraph W) :
-    (G.boxProd H).arc1 = G.arc1.boxProd H.arc1 := by
-  unfold boxProd; rfl
+    (G.boxProd H).arc1 = G.arc1.boxProd H.arc1 := by rfl
 
 @[simp] theorem boxProd_arc2 (G : BicoloredDigraph V) (H : BicoloredDigraph W) :
-    (G.boxProd H).arc2 = G.arc2.boxProd H.arc2 := by
-  unfold boxProd; rfl
+    (G.boxProd H).arc2 = G.arc2.boxProd H.arc2 := by rfl
 
 @[simp] theorem boxProd_colorDigraph (G : BicoloredDigraph V) (H : BicoloredDigraph W)
     (c : ArcColor) :
     (G.boxProd H).colorDigraph c = (G.colorDigraph c).boxProd (H.colorDigraph c) := by
-  cases c <;> simp
+  rcases G with ⟨_, _⟩; rcases H with ⟨_, _⟩; cases c <;> simp
 
 @[simp] theorem boxProd_toDigraph (G : BicoloredDigraph V) (H : BicoloredDigraph W) :
     (G.boxProd H).toDigraph = G.toDigraph.boxProd H.toDigraph := by
@@ -154,6 +150,7 @@ theorem IsProperlyBicolored.boxProd {G : BicoloredDigraph V} {H : BicoloredDigra
 /-- Swapping coordinates commutes with `BicoloredDigraph.boxProd` via `Equiv.prodComm`. -/
 theorem boxProd_mapEquiv_prodComm (G : BicoloredDigraph V) (H : BicoloredDigraph W) :
     (G.boxProd H).mapEquiv (Equiv.prodComm V W) = H.boxProd G := by
+  rcases G with ⟨_, _⟩; rcases H with ⟨_, _⟩
   ext p q <;> simp [Digraph.mapEquiv_adj] <;> tauto
 
 /-- `BicoloredDigraph.boxProd` is equivariant under vertex equivalences. -/
@@ -161,6 +158,7 @@ theorem mapEquiv_boxProd (G : BicoloredDigraph V) (H : BicoloredDigraph W)
     (e₁ : V ≃ V') (e₂ : W ≃ W') :
     (G.mapEquiv e₁).boxProd (H.mapEquiv e₂) =
       (G.boxProd H).mapEquiv (Equiv.prodCongr e₁ e₂) := by
+  rcases G with ⟨_, _⟩; rcases H with ⟨_, _⟩
   ext p q <;> simp [Digraph.mapEquiv_adj]
 
 theorem boxProd_comm_hasBikernel_iff (G : BicoloredDigraph V) (H : BicoloredDigraph W) :
@@ -183,26 +181,23 @@ lemma bicoloredBoxProdPi_def {ι : Type*} {V : ι → Type*}
     (G : ∀ i, BicoloredDigraph (V i)) :
     bicoloredBoxProdPi G =
       ⟨⟨fun x y ↦ ∃ i, (G i).arc1.Adj (x i) (y i) ∧ ∀ j ≠ i, x j = y j⟩,
-        ⟨fun x y ↦ ∃ i, (G i).arc2.Adj (x i) (y i) ∧ ∀ j ≠ i, x j = y j⟩⟩ := by
-  unfold bicoloredBoxProdPi; rfl
+        ⟨fun x y ↦ ∃ i, (G i).arc2.Adj (x i) (y i) ∧ ∀ j ≠ i, x j = y j⟩⟩ := by rfl
 
-@[simp] theorem bicoloredBoxProdPi_arc1_adj {ι : Type*} {V : ι → Type*}
+theorem bicoloredBoxProdPi_arc1_adj {ι : Type*} {V : ι → Type*}
     (G : ∀ i, BicoloredDigraph (V i)) (x y : ∀ i, V i) :
     (bicoloredBoxProdPi G).arc1.Adj x y ↔
-      ∃ i, (G i).arc1.Adj (x i) (y i) ∧ ∀ j ≠ i, x j = y j := by
-  unfold bicoloredBoxProdPi; rfl
+      ∃ i, (G i).arc1.Adj (x i) (y i) ∧ ∀ j ≠ i, x j = y j := by rfl
 
-@[simp] theorem bicoloredBoxProdPi_arc2_adj {ι : Type*} {V : ι → Type*}
+theorem bicoloredBoxProdPi_arc2_adj {ι : Type*} {V : ι → Type*}
     (G : ∀ i, BicoloredDigraph (V i)) (x y : ∀ i, V i) :
     (bicoloredBoxProdPi G).arc2.Adj x y ↔
-      ∃ i, (G i).arc2.Adj (x i) (y i) ∧ ∀ j ≠ i, x j = y j := by
-  unfold bicoloredBoxProdPi; rfl
+      ∃ i, (G i).arc2.Adj (x i) (y i) ∧ ∀ j ≠ i, x j = y j := by rfl
 
-@[simp] theorem bicoloredBoxProdPi_colorDigraph_adj {ι : Type*} {V : ι → Type*}
+theorem bicoloredBoxProdPi_colorDigraph_adj {ι : Type*} {V : ι → Type*}
     (G : ∀ i, BicoloredDigraph (V i)) (c : ArcColor) (x y : ∀ i, V i) :
     ((bicoloredBoxProdPi G).colorDigraph c).Adj x y ↔
       ∃ i, ((G i).colorDigraph c).Adj (x i) (y i) ∧ ∀ j ≠ i, x j = y j := by
-  cases c <;> simp
+  cases c <;> simp [bicoloredBoxProdPi_arc1_adj, bicoloredBoxProdPi_arc2_adj]
 
 theorem bicoloredBoxProdPi_toDigraph_adj {ι : Type*} {V : ι → Type*}
     (G : ∀ i, BicoloredDigraph (V i)) (x y : ∀ i, V i) :
@@ -308,7 +303,7 @@ theorem boxProd_mapEquiv_bicoloredBoxProdPi_fin2 {V : Fin 2 → Type*}
 
 /-- Digraph isomorphism between the binary box product `(G 0).boxProd (G 1)` and the `Fin 2`
 product `bicoloredBoxProdPi G`. -/
-def boxProd_iso_bicoloredBoxProdPi_fin2 {V : Fin 2 → Type*}
+def boxProdIsoBicoloredBoxProdPiFin2 {V : Fin 2 → Type*}
     (G : ∀ i : Fin 2, BicoloredDigraph (V i)) :
     ((G 0).boxProd (G 1)).toDigraph.Iso (bicoloredBoxProdPi G).toDigraph where
   toEquiv := fin2ProdEquiv V
@@ -324,7 +319,7 @@ def boxProd_iso_bicoloredBoxProdPi_fin2 {V : Fin 2 → Type*}
 
 end NaryBoxProd
 
-/-! ### 2. Theorem 2 (`\label{prodge}`): Bikernels of Cartesian Products -/
+/-! ### 2. Theorem 2: Bikernels of Cartesian Products -/
 
 namespace BicoloredDigraph
 
@@ -369,7 +364,7 @@ private lemma reflTransGen_boxProd_right (D₁ : Digraph V) (D₂ : Digraph W)
   | @tail a b _ hab ih =>
     exact ih.tail ((Digraph.boxProd_adj D₁ D₂ (x, a) (x, b)).mpr (.inr ⟨rfl, hab⟩))
 
-/-- Theorem 2 (`\label{prodge}`): if `K_G` is a bikernel of `G` and `K_H` is a bikernel of `H`,
+/-- Theorem 2: if `K_G` is a bikernel of `G` and `K_H` is a bikernel of `H`,
 then `K_G ×ˢ K_H` is a bikernel of `G.boxProd H`. -/
 theorem IsBikernel.boxProd {G : BicoloredDigraph V} {H : BicoloredDigraph W}
     {K_G : Set V} {K_H : Set W} (hG : G.IsBikernel K_G) (hH : H.IsBikernel K_H) :
@@ -436,7 +431,7 @@ theorem IsBikernel.boxProd {G : BicoloredDigraph V} {H : BicoloredDigraph W}
     exact ⟨(p, q), ⟨hp, hq⟩,
       (Relation.reflTransGen_iff_eq_or_transGen.mp hr).resolve_left hne.symm⟩
 
-/-- Theorem 2 (`\label{prodge}`): if `G` and `H` both have a bikernel, then `G.boxProd H` has a
+/-- Theorem 2: if `G` and `H` both have a bikernel, then `G.boxProd H` has a
 bikernel. -/
 theorem HasBikernel.boxProd {G : BicoloredDigraph V} {H : BicoloredDigraph W}
     (hG : G.HasBikernel) (hH : H.HasBikernel) : (G.boxProd H).HasBikernel := by
@@ -497,7 +492,7 @@ private lemma reflTransGen_bicoloredBoxProdPi_of_coords {ι : Type*} [Finite ι]
       simpa [has] using h a
   simpa using hs Finset.univ
 
-/-- Theorem 2 (`\label{prodge}`), finite-family form: if each `B i` is a bikernel of `G i`, then
+/-- Theorem 2, finite-family form: if each `B i` is a bikernel of `G i`, then
 `Set.pi Set.univ B` is a bikernel of `bicoloredBoxProdPi G`. -/
 theorem IsBikernel.bicoloredBoxProdPi {ι : Type*} [Finite ι] {V : ι → Type*}
     {G : ∀ i, BicoloredDigraph (V i)} {B : ∀ i, Set (V i)}
@@ -554,7 +549,7 @@ theorem IsBikernel.bicoloredBoxProdPi {ι : Type*} [Finite ι] {V : ι → Type*
     exact ⟨b, fun i _ ↦ hb i,
       (Relation.reflTransGen_iff_eq_or_transGen.mp hr).resolve_left hne.symm⟩
 
-/-- Theorem 2 (`\label{prodge}`), finite-family existence form. -/
+/-- Theorem 2, finite-family existence form. -/
 theorem HasBikernel.bicoloredBoxProdPi {ι : Type*} [Finite ι] {V : ι → Type*}
     {G : ∀ i, BicoloredDigraph (V i)} (hG : ∀ i, (G i).HasBikernel) :
     (bicoloredBoxProdPi G).HasBikernel := by
@@ -566,7 +561,7 @@ end ProductBikernel
 
 end BicoloredDigraph
 
-/-! ### 3. Monochromatic Cycles and Figure 4 (`\label{c4}`) -/
+/-! ### 3. Monochromatic Cycles and Figure 4 -/
 
 section MonochromaticCycles
 
@@ -654,7 +649,7 @@ private lemma directedCycle_transGen_of_ne {n : ℕ} (hn : 1 ≤ n) {i j : Fin n
   have hr := hfin ▸ directedCycle_reflTransGen_add n k hn i
   exact (Relation.reflTransGen_iff_eq_or_transGen.mp hr).resolve_left hne.symm
 
-/-- Figure 4 (`\label{c4}`), general `n ≥ 2` diagonal bikernel: the box product of a monochromatic
+/-- Figure 4, general `n ≥ 2` diagonal bikernel: the box product of a monochromatic
 `n`-cycle of color `1` and a monochromatic `n`-cycle of color `2` admits the diagonal as a
 bikernel. -/
 theorem monochromaticCycle_boxProd_isBikernel {n : ℕ} (hn : 2 ≤ n) :
@@ -732,14 +727,14 @@ theorem monochromaticCycle_boxProd_isBikernel_two_one {n : ℕ} (hn : 2 ≤ n) :
     simp [eq_comm]
   rwa [himg] at hmap
 
-/-- The `4 × 4` torus product `C₄ □ C₄` of Figure 4 (`\label{c4}`, `C4_2.pdf`). -/
+/-- The `4 × 4` torus product `C₄ □ C₄` of Figure 4 (`C4_2.pdf`). -/
 def fig4Digraph : BicoloredDigraph (Fin 4 × Fin 4) :=
   (monochromaticCycle 4 .one).boxProd (monochromaticCycle 4 .two)
 
-/-- The 4 diagonal gray vertices of Figure 4 (`\label{c4}`, `C4_2.pdf`). -/
+/-- The 4 diagonal gray vertices of Figure 4 (`C4_2.pdf`). -/
 def fig4Bikernel : Set (Fin 4 × Fin 4) := {p | p.1 = p.2}
 
-/-- Verification of Figure 4 (`\label{c4}`): `fig4Digraph` is properly bicolored and `fig4Bikernel`
+/-- Verification of Figure 4: `fig4Digraph` is properly bicolored and `fig4Bikernel`
 is a bikernel by monochromatic paths. -/
 theorem fig4Digraph_isProperlyBicolored_and_isBikernel :
     fig4Digraph.IsProperlyBicolored ∧ fig4Digraph.IsBikernel fig4Bikernel :=
@@ -748,7 +743,7 @@ theorem fig4Digraph_isProperlyBicolored_and_isBikernel :
 
 end MonochromaticCycles
 
-/-! ### 4. Theorem 3 (`\label{prodtray}`): Cartesian Products of Directed Paths -/
+/-! ### 4. Theorem 3: Cartesian Products of Directed Paths -/
 
 section PathProducts
 
@@ -772,7 +767,7 @@ private lemma bicoloredBoxProdPi_isTwoSource {ι : Type*} {V : ι → Type*}
   obtain ⟨i, hi, _⟩ := hy
   exact (BicoloredDigraph.isTwoSource_iff (G i) (x i)).mp (hx i) (y i) hi
 
-/-- Theorem 3 (`\label{prodtray}`): a finite Cartesian product of properly bicolored directed paths
+/-- Theorem 3: a finite Cartesian product of properly bicolored directed paths
 `Digraph.orientedPath (len i)` (`1 ≤ len i`) has a bikernel if and only if every factor has a
 bikernel. -/
 theorem orientedPath_bicoloredBoxProdPi_hasBikernel_iff {ι : Type*} [Finite ι]
@@ -864,7 +859,7 @@ theorem orientedPath_bicoloredBoxProdPi_hasBikernel_iff {ι : Type*} [Finite ι]
         hne_p .one (by simpa using hadj_p)
   · exact BicoloredDigraph.HasBikernel.bicoloredBoxProdPi
 
-/-- Theorem 3 (`\label{prodtray}`), `Fin n` specialization (`1 ≤ n`). -/
+/-- Theorem 3, `Fin n` specialization (`1 ≤ n`). -/
 theorem orientedPath_bicoloredBoxProdPi_fin_hasBikernel_iff {n : ℕ} (_hn : 1 ≤ n)
     {len : Fin n → ℕ} (hlen : ∀ i, 1 ≤ len i)
     {G : ∀ i : Fin n, BicoloredDigraph (Fin (len i))}
@@ -873,7 +868,7 @@ theorem orientedPath_bicoloredBoxProdPi_fin_hasBikernel_iff {n : ℕ} (_hn : 1 �
     (bicoloredBoxProdPi G).HasBikernel ↔ ∀ i, (G i).HasBikernel :=
   orientedPath_bicoloredBoxProdPi_hasBikernel_iff hlen hG hprop
 
-/-- Theorem 3 (`\label{prodtray}`), transferred along digraph isomorphisms
+/-- Theorem 3, transferred along digraph isomorphisms
 `e i : (G i).toDigraph.Iso (Digraph.orientedPath (len i))`. -/
 theorem orientedPath_bicoloredBoxProdPi_hasBikernel_iff_of_iso {ι : Type*} [Finite ι]
     {V : ι → Type*} {len : ι → ℕ} (hlen : ∀ i, 1 ≤ len i)
@@ -899,7 +894,7 @@ theorem orientedPath_bicoloredBoxProdPi_hasBikernel_iff_of_iso {ι : Type*} [Fin
   refine hiff.trans (forall_congr' fun i ↦ ?_)
   exact BicoloredDigraph.mapEquiv_hasBikernel_iff (G i) (e i).toEquiv
 
-/-- Binary specialization of Theorem 3 (`\label{prodtray}`): a Cartesian product of two properly
+/-- Binary specialization of Theorem 3: a Cartesian product of two properly
 bicolored directed paths has a bikernel iff both paths have a bikernel. -/
 theorem orientedPath_boxProd_hasBikernel_iff {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     {G : BicoloredDigraph (Fin m)} {H : BicoloredDigraph (Fin n)}
@@ -938,7 +933,7 @@ theorem orientedPath_boxProd_hasBikernel_iff {m n : ℕ} (hm : 1 ≤ m) (hn : 1 
   · exact h1
   · exact absurd hk (by omega)
 
-/-- Binary `Iso`-transferred form of Theorem 3 (`\label{prodtray}`). -/
+/-- Binary `Iso`-transferred form of Theorem 3. -/
 theorem orientedPath_boxProd_hasBikernel_iff_of_iso {V₁ V₂ : Type*} {m n : ℕ}
     (hm : 1 ≤ m) (hn : 1 ≤ n) {G : BicoloredDigraph V₁} {H : BicoloredDigraph V₂}
     (e₁ : G.toDigraph.Iso (Digraph.orientedPath m))
@@ -968,7 +963,7 @@ theorem orientedPath_boxProd_hasBikernel_iff_of_iso {V₁ V₂ : Type*} {m n : �
 
 end PathProducts
 
-/-! ### 5. Corollary 1 (`\label{monociclo}`) and Theorem 4: Products of Directed Cycles -/
+/-! ### 5. Corollary 1 and Theorem 4: Products of Directed Cycles -/
 
 namespace BicoloredDigraph
 
@@ -980,12 +975,10 @@ def IsMonochromaticColor (G : BicoloredDigraph V) (c : ArcColor) : Prop :=
   G.colorDigraph c.other = ⊥
 
 lemma isMonochromaticColor_def (G : BicoloredDigraph V) (c : ArcColor) :
-    G.IsMonochromaticColor c = (G.colorDigraph c.other = ⊥) := by
-  unfold IsMonochromaticColor; rfl
+    G.IsMonochromaticColor c = (G.colorDigraph c.other = ⊥) := by rfl
 
 @[simp] theorem isMonochromaticColor_iff (G : BicoloredDigraph V) (c : ArcColor) :
-    G.IsMonochromaticColor c ↔ G.colorDigraph c.other = ⊥ := by
-  unfold IsMonochromaticColor; rfl
+    G.IsMonochromaticColor c ↔ G.colorDigraph c.other = ⊥ := by rfl
 
 theorem isMonochromaticColor_iff_forall_adj {G : BicoloredDigraph V}
     (hprop : G.IsProperlyBicolored) (c : ArcColor) :
@@ -1030,7 +1023,7 @@ theorem isMonochromaticColor_iff_forall_adj {G : BicoloredDigraph V}
 
 theorem mapEquiv_isMonochromaticColor_iff (G : BicoloredDigraph V) (e : V ≃ W) (c : ArcColor) :
     (G.mapEquiv e).IsMonochromaticColor c ↔ G.IsMonochromaticColor c := by
-  simp only [isMonochromaticColor_iff, mapEquiv_colorDigraph]
+  simp only [G.isMonochromaticColor_iff, isMonochromaticColor_iff, mapEquiv_colorDigraph]
   constructor
   · intro h
     ext u v
@@ -1205,7 +1198,7 @@ private lemma eq_of_monochromaticCycle_boxProd_hasBikernel {m n : ℕ}
       right_inv := fun i ↦ ((hrow (g i)).choose_spec.2 i (hg_mem i)).symm }
   simpa using Fintype.card_congr e.symm
 
-/-- Corollary 1 (`\label{monociclo}`): the Cartesian product of two monochromatic directed cycles
+/-- Corollary 1: the Cartesian product of two monochromatic directed cycles
 of lengths `m, n ≥ 2` has a bikernel if and only if they have the same length and opposite colors.
 -/
 theorem monochromaticCycle_boxProd_hasBikernel_iff {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
@@ -1233,7 +1226,7 @@ theorem monochromaticCycle_boxProd_hasBikernel_iff {m n : ℕ} (hm : 2 ≤ m) (h
         ⟨_, monochromaticCycle_boxProd_isBikernel_two_one hm⟩
     · exact (hne rfl).elim
 
-/-- Corollary 1 (`\label{monociclo}`), general isomorphism-transferred form on arbitrary vertex
+/-- Corollary 1, general isomorphism-transferred form on arbitrary vertex
 types. -/
 theorem monochromaticCycle_boxProd_hasBikernel_iff_of_iso {V₁ V₂ : Type*} {m n : ℕ}
     (hm : 2 ≤ m) (hn : 2 ≤ n) {G₁ : BicoloredDigraph V₁} {G₂ : BicoloredDigraph V₂}

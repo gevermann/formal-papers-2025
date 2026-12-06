@@ -123,6 +123,7 @@ variable {X T : Type*} [Fintype T] [Nonempty T]
 /-- Single-query softmax surrogate regret
 $\hat{Y}_x(t_x^*) - \sum_{t \in \mathcal{T}} \mathrm{softmax}_\tau(z)_t \hat{Y}_x(t)$ at query
 `x` and pre-softmax logit vector `z : T → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def instanceSoftmaxRegret (τ : ℝ) (Y : X → T → ℝ) (x : X) (z : T → ℝ) : ℝ :=
   optimalUtility Y x - simplexUtility (Y x) (tempSoftmax τ z)
 
@@ -179,6 +180,7 @@ variable {X T : Type*} [Fintype T] [Nonempty T]
 /-- Jacobian entry $\frac{\partial \, \mathrm{softmax}_\tau(z)_t}{\partial z_s} =
 \tau^{-1} \mathrm{softmax}_\tau(z)_t (\delta_{t,s} - \mathrm{softmax}_\tau(z)_s)$ of the
 temperature-scaled softmax map `tempSoftmax τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tempSoftmaxJacobian [DecidableEq T] (τ : ℝ) (z : T → ℝ) (t s : T) : ℝ :=
   τ⁻¹ * (tempSoftmax τ z).weights t * ((if t = s then 1 else 0) - (tempSoftmax τ z).weights s)
 
@@ -245,6 +247,7 @@ theorem hasDerivAt_tempSoftmax_update [DecidableEq T] (τ : ℝ) (z : T → ℝ)
 /-- Gradient coordinate $\frac{\partial}{\partial z_s} \langle \hat{Y}_x,
 \mathrm{softmax}_\tau(z) \rangle = \tau^{-1} \mathrm{softmax}_\tau(z)_s (\hat{Y}_x(s) -
 \langle \hat{Y}_x, \mathrm{softmax}_\tau(z) \rangle)$ of the softmax-weighted utility. -/
+@[nolint defsWithUnderscore]
 noncomputable def softmaxUtilityGrad (τ : ℝ) (Yx z : T → ℝ) (s : T) : ℝ :=
   τ⁻¹ * (tempSoftmax τ z).weights s * (Yx s - simplexUtility Yx (tempSoftmax τ z))
 
@@ -306,6 +309,7 @@ variable {X T : Type*} [Fintype T] [Nonempty T]
 
 /-- One step of gradient descent with learning rate `η` on the single-instance softmax surrogate
 regret (equivalently gradient ascent on `simplexUtility Yx (tempSoftmax τ ·)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def softmaxGradStep (τ η : ℝ) (Yx z : T → ℝ) : T → ℝ :=
   fun t ↦ z t + η * softmaxUtilityGrad τ Yx z t
 
@@ -319,6 +323,7 @@ lemma softmaxGradStep_apply (τ η : ℝ) (Yx z : T → ℝ) (t : T) :
   rfl
 
 /-- `k`-step iterate of `softmaxGradStep τ η Yx` starting from initial logits `z₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def softmaxGradIter (τ η : ℝ) (Yx z₀ : T → ℝ) (k : ℕ) : T → ℝ :=
   (softmaxGradStep τ η Yx)^[k] z₀
 
@@ -339,6 +344,7 @@ lemma softmaxGradIter_succ (τ η : ℝ) (Yx z₀ : T → ℝ) (k : ℕ) :
 
 /-- One step of gradient descent with learning rate `η` on the `n`-sample empirical objective
 `softmaxSurrogateRegret τ x Y` over unconstrained tabular logit policies `f : X → T → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalSoftmaxGradStep (τ η : ℝ) {n : ℕ} (x : Fin n → X) (Y : X → T → ℝ)
     (f : X → T → ℝ) : X → T → ℝ :=
   fun q t ↦ f q t + η * (n : ℝ)⁻¹ *
@@ -408,6 +414,7 @@ theorem hasDerivAt_softmaxSurrogateRegret_update [DecidableEq X] [DecidableEq T]
   exact hsum
 
 /-- `k`-step iterate of `empiricalSoftmaxGradStep τ η x Y` starting from initial policy `f₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalSoftmaxGradIter (τ η : ℝ) {n : ℕ} (x : Fin n → X) (Y : X → T → ℝ)
     (f₀ : X → T → ℝ) (k : ℕ) : X → T → ℝ :=
   (empiricalSoftmaxGradStep τ η x Y)^[k] f₀

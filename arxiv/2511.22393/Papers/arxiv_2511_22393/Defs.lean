@@ -56,11 +56,13 @@ APIs under standard Lean axioms for Julian Haddad, C. Hugo Jiménez, and Rafael 
   `closedBall_zero_subset_interior_of_lt_inradius`: bridges for canonical convex bodies,
   origin-symmetric convex bodies, and Euclidean inradius in `ℝⁿ`.
 * `hyperplane`, `IsAffineHyperplane`, `IsStrictlyConvexBody`: hyperplanes, supporting-hyperplane
-  characterizations via `TauCeti.PDE.IsSupportingHyperplane`, strict convexity, and the Hahn–Banach
+  characterizations via `TauCeti.PDE.IsSupportingHyperplane`,
+  `inter_eq_frontier_inter_of_isSupportingHyperplane`, strict convexity, and the Hahn–Banach
   equivalence with `StrictConvex ℝ L`.
-* `sectionVolume`, `sectionCentroid`: `(n - 1)`-dimensional Euclidean Hausdorff section volumes and
-  centroids, their isometric bridge to `(ℝ ∙ x)ᗮ`, and `GrunbaumQuestion`,
-  `barycentricSectionCount`, `loewnerMinBarycentricSections`, and `BarkerLarmanQuestion`.
+* `supportFun_neg_of_symm`, `sectionVolume`, `sectionCentroid`: evenness of support functions of
+  symmetric bodies, `(n - 1)`-dimensional Euclidean Hausdorff section volumes and centroids, their
+  isometric bridge to `(ℝ ∙ x)ᗮ`, and `GrunbaumQuestion`, `barycentricSectionCount`,
+  `loewnerMinBarycentricSections`, and `BarkerLarmanQuestion`.
 * `orthProj`, `IsSphereC1`, `radialSphereExtend`, `sphereGradient`, `IsSphereCriticalPoint`:
   orthogonal projection onto `x^⊥`, `C^1` sphere functions, and Riemannian gradient on `S^{n-1}`.
 * `supportContactPoint`, `IsStrictlyConvexBody.contDiffOn_supportFun`,
@@ -69,10 +71,10 @@ APIs under standard Lean axioms for Julian Haddad, C. Hugo Jiménez, and Rafael 
 
 ## Source correspondence
 
-* Introduction (`main_2.tex`, lines 59–137): convex bodies, centroids, Questions 1–3 (`quest_grun`,
-  `quest_low`, `quest_bar`), strict convexity, and inradius.
+* Introduction (`main_2.tex`, lines 59–137): convex bodies, centroids, Questions 1–3, strict
+  convexity, and inradius.
 * Section 1 (`main_2.tex`, lines 147–157, 184, 276, 290–298): `C^1` functions and Riemannian
-  gradient on `S^{n-1}` (`eq_def_crit`), hyperplanes `H_{t,x}`, and support-function regularity.
+  gradient on `S^{n-1}` (Eq. (1)), hyperplanes `H_{t,x}`, and support-function regularity.
 -/
 
 public section

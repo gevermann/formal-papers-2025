@@ -16,10 +16,10 @@ public import Papers.arxiv_2508_11869.WolfeContraction
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Case-2 Counterexamples for Proposition 1 and DR-GD Net Under Wolfe Line Search
+# Counterexamples for Proposition 1 and DR-GD Net Under Wolfe Line Search
 
 Compiling counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
-disproving the unconditioned Proposition 1 claim (`\label{prop:convergence}`, `main.tex:320-324`),
+disproving the unconditioned Proposition 1 claim (`prop:convergence`, `main.tex:320-324`),
 its zero-initialized DR-GD Net emulation, and the literal Algorithm 3 initialization
 `drgdNetInit c b 1` (`alg:network`, `main.tex:335, 365-366`) in Xiong et al., *Solving Quadratic
 Programs via Deep Unrolled Douglas-Rachford Splitting* (`arXiv:2508.11869v1`):
@@ -48,8 +48,8 @@ Programs via Deep Unrolled Douglas-Rachford Splitting* (`arXiv:2508.11869v1`):
 
 ## Source correspondence
 
-- `main.tex`, Section 4 (`\label{prop:convergence}`, lines
-  320–324; `alg:network`, lines 331–366) and Appendix A (lines 920–1018).
+- `main.tex`, Section 4 (`prop:convergence`, lines 320–324; `alg:network`, lines 331–366)
+  and Appendix A (lines 920–1018).
 -/
 
 public section

@@ -18,8 +18,8 @@ public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 /-!
 # Structural Properties and Basic Characterizations of $\mathbf{W}_p$ Graphs
 
-This module formalizes Sections 1 and 2 of Hoang, Levit, and Mandrescu (`arXiv:2509.03847`,
-`WpGraphs_Sep_03.tex`, lines 64–299) on canonical `SimpleGraph` carriers under standard Lean
+This module formalizes Sections 1 and 2 of Hoang, Levit, and Mandrescu (`arXiv:2509.03847v1`,
+`WpGraphs_Sep_03.tex:64-299`) on canonical `SimpleGraph` carriers under standard Lean
 axioms:
 
 1. **Critical edges, $\alpha$-critical graphs, local triangle-freeness, and monotone differential**:
@@ -30,8 +30,8 @@ axioms:
 2. **Fundamental structural properties of well-covered and $\mathbf{W}_p$ graphs**:
    - Recursive single-vertex localization characterization (`lemma_CP88a`) and independent-set
      localization stability (`lemma_CP88b`).
-   - Commutativity $(G_S)_T \simeq_g G_{S \cup T} \simeq_g (G_T)_S$ (`lemma_commutativity`,
-     `lemma_commutativity_symm`).
+   - Commutativity $(G_S)_T \simeq_g G_{S \cup T} \simeq_g (G_T)_S$ (`lemmaCommutativity`,
+     `lemmaCommutativitySymm`).
    - Full 4-way equivalence for when $G - v$ remains well-covered (`theorem_G_minus_v`).
    - Full equivalences for $\mathbf{W}_2$ (`theorem_th12`, `theorem_th12_a_iff_e`) with boundary
      witness $K_2$ (`not_forall_localizeVertex_isWpGraph_two_top_fin_two`).
@@ -52,8 +52,8 @@ axioms:
   `isCriticalEdge_iff_indepNum_edgeLocalize_eq_sub_one`.
 * `IsAlphaCritical`, `LocallyTriangleFree`, `LocallyTriangleFree.of_cliqueFree_three`,
   `IsMonotoneDifferential`.
-* `lemma_CP88a`, `lemma_CP88b`, `disjoint_setClosedNeighborSet_symm`, `lemma_commutativity`,
-  `lemma_commutativity_symm`, `theorem_G_minus_v`, `theorem_th12`, `theorem_th12_a_iff_e`,
+* `lemma_CP88a`, `lemma_CP88b`, `disjoint_setClosedNeighborSet_symm`, `lemmaCommutativity`,
+  `lemmaCommutativitySymm`, `theorem_G_minus_v`, `theorem_th12`, `theorem_th12_a_iff_e`,
   `not_forall_localizeVertex_isWpGraph_two_top_fin_two`, `theorem_lem_equiv_a`,
   `theorem_lem_equiv_b`, `theorem_lem_equiv`, `not_theorem_lem_equiv_b_card_lt_sub_one`,
   `lemma_lem_key_a_le`, `lemma_lem_key_a_eq`, `lemma_lem_key_b`, `theorem_th1_a`,
@@ -61,30 +61,31 @@ axioms:
 
 ## Source correspondence
 
-Formalizes `WpGraphs_Sep_03.tex`, `\label{sec0}` and
-`\label{sec1}` (lines 64–299):
-- `\label{CP88a}`: `Papers.arxiv_2509_03847.lemma_CP88a`
-- `\label{CP88b}`: `Papers.arxiv_2509_03847.lemma_CP88b`
-- `\label{commutativity}`: `Papers.arxiv_2509_03847.lemma_commutativity`,
-  `lemma_commutativity_symm`
-- `\label{thm_G-v}`: `Papers.arxiv_2509_03847.theorem_G_minus_v`
-- `\label{th12}`: `Papers.arxiv_2509_03847.theorem_th12`, `theorem_th12_a_iff_e`
-- `\label{lem_equiv}`: `Papers.arxiv_2509_03847.theorem_lem_equiv_a`, `theorem_lem_equiv_b`,
-  `theorem_lem_equiv`
-- `\label{lem_key}`: `Papers.arxiv_2509_03847.lemma_lem_key_a_le`, `lemma_lem_key_a_eq`,
-  `lemma_lem_key_b`
-- `\label{th1}`: `Papers.arxiv_2509_03847.theorem_th1_a`, `theorem_th1_b`, `theorem_th1`
-- `\label{key2}`: `Papers.arxiv_2509_03847.lemma_key2_a`, `lemma_key2_b`
+Formalizes Section 1 (`WpGraphs_Sep_03.tex:64-138`) and Section 2 (`WpGraphs_Sep_03.tex:140-299`):
+- Lemma 2.1 (`WpGraphs_Sep_03.tex:147-151`): `Papers.arxiv_2509_03847.lemma_CP88a`
+- Lemma 2.2 (`WpGraphs_Sep_03.tex:156-160`): `Papers.arxiv_2509_03847.lemma_CP88b`
+- Lemma 2.3 (`WpGraphs_Sep_03.tex:163-170`): `Papers.arxiv_2509_03847.lemmaCommutativity`,
+  `lemmaCommutativitySymm`
+- Theorem 2.4 (`WpGraphs_Sep_03.tex:189-204`): `Papers.arxiv_2509_03847.theorem_G_minus_v`
+- Theorem 2.5 (`WpGraphs_Sep_03.tex:212-229`): `Papers.arxiv_2509_03847.theorem_th12`,
+  `theorem_th12_a_iff_e`
+- Theorem 2.6 (`WpGraphs_Sep_03.tex:234-245`): `Papers.arxiv_2509_03847.theorem_lem_equiv_a`,
+  `theorem_lem_equiv_b`, `theorem_lem_equiv`
+- Lemma 2.7 (`WpGraphs_Sep_03.tex:255-267`): `Papers.arxiv_2509_03847.lemma_lem_key_a_le`,
+  `lemma_lem_key_a_eq`, `lemma_lem_key_b`
+- Theorem 2.8 (`WpGraphs_Sep_03.tex:270-281`): `Papers.arxiv_2509_03847.theorem_th1_a`,
+  `theorem_th1_b`, `theorem_th1`
+- Lemma 2.9 (`WpGraphs_Sep_03.tex:286-298`): `Papers.arxiv_2509_03847.lemma_key2_a`, `lemma_key2_b`
 
 ## Formalization Notes
 
-Theorem `\label{th12}` part `(e)` omits $\alpha(G) > 1$ (disproved on $K_2$ by
-`not_forall_localizeVertex_isWpGraph_two_top_fin_two`), and Theorem `\label{lem_equiv}` part `(b)`
-omits $|V(G)| \ge p - 1$ (disproved on $K_2$ at $p = 4$ by
+Theorem 2.5 part `(e)` (`WpGraphs_Sep_03.tex:226-227`) omits $\alpha(G) > 1$ (disproved on $K_2$ by
+`not_forall_localizeVertex_isWpGraph_two_top_fin_two`), and Theorem 2.6 part `(b)`
+(`WpGraphs_Sep_03.tex:241-243`) omits $|V(G)| \ge p - 1$ (disproved on $K_2$ at $p = 4$ by
 `not_theorem_lem_equiv_b_card_lt_sub_one`); see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_03847
 
@@ -97,7 +98,7 @@ section Predicates
 variable {V : Type*}
 
 /-- An edge `ab` of `G` is *critical* if `G.Adj a b` and $\alpha(G - ab) > \alpha(G)$. -/
-def IsCriticalEdge (G : SimpleGraph V) (a b : V) : Prop :=
+@[expose] def IsCriticalEdge (G : SimpleGraph V) (a b : V) : Prop :=
   G.Adj a b ∧ G.indepNum < (G.deleteEdges {s(a, b)}).indepNum
 
 theorem isCriticalEdge_def (G : SimpleGraph V) (a b : V) :
@@ -294,7 +295,7 @@ theorem isCriticalEdge_iff_indepNum_edgeLocalize_eq_sub_one [Finite V] {G : Simp
     exact ⟨hab, by omega⟩
 
 /-- A simple graph `G` is *$\alpha$-critical* if every edge of `G` is critical. -/
-def IsAlphaCritical (G : SimpleGraph V) : Prop :=
+@[expose] def IsAlphaCritical (G : SimpleGraph V) : Prop :=
   ∀ ⦃a b : V⦄, G.Adj a b → IsCriticalEdge G a b
 
 theorem isAlphaCritical_def (G : SimpleGraph V) :
@@ -303,7 +304,7 @@ theorem isAlphaCritical_def (G : SimpleGraph V) :
 
 /-- A simple graph `G` is *locally triangle-free* if for every vertex `x`, the localized graph
 $G_x = G - N_G[x]$ is triangle-free. -/
-def LocallyTriangleFree (G : SimpleGraph V) : Prop :=
+@[expose] def LocallyTriangleFree (G : SimpleGraph V) : Prop :=
   ∀ x : V, (G.localizeVertex x).CliqueFree 3
 
 theorem locallyTriangleFree_def (G : SimpleGraph V) :
@@ -324,7 +325,7 @@ theorem LocallyTriangleFree.of_cliqueFree_three {G : SimpleGraph V} (h : G.Cliqu
 
 /-- A finite simple graph `G` has *monotone differential* on $\mathrm{Ind}(G)$ if
 $\partial(A) \le \partial(B)$ whenever $A \subseteq B$ and $B$ is independent in `G`. -/
-def IsMonotoneDifferential [Finite V] (G : SimpleGraph V) : Prop :=
+@[expose] def IsMonotoneDifferential [Finite V] (G : SimpleGraph V) : Prop :=
   ∀ ⦃A B : Finset V⦄, G.IsIndepSet (B : Set V) → A ⊆ B → G.differential A ≤ G.differential B
 
 theorem isMonotoneDifferential_def [Finite V] (G : SimpleGraph V) :
@@ -369,7 +370,7 @@ theorem disjoint_setClosedNeighborSet_symm {G : SimpleGraph V} {S T : Set V}
 
 /-- If $S, T \subseteq V(G)$ satisfy $N_G[S] \cap T = \emptyset$, then
 $(G_S)_T \simeq_g G_{S \cup T}$. -/
-def lemma_commutativity {G : SimpleGraph V} {S T : Set V}
+def lemmaCommutativity {G : SimpleGraph V} {S T : Set V}
     (hST : Disjoint (G.setClosedNeighborSet S) T) :
     (G.localize S).localize {x : {y : V // y ∈ (G.setClosedNeighborSet S)ᶜ} | x.1 ∈ T} ≃g
       G.localize (S ∪ T) :=
@@ -377,7 +378,7 @@ def lemma_commutativity {G : SimpleGraph V} {S T : Set V}
 
 /-- Symmetric commutativity of localization: $(G_S)_T \simeq_g (G_T)_S$ whenever
 $N_G[S] \cap T = \emptyset$. -/
-def lemma_commutativity_symm {G : SimpleGraph V} {S T : Set V}
+def lemmaCommutativitySymm {G : SimpleGraph V} {S T : Set V}
     (hST : Disjoint (G.setClosedNeighborSet S) T) :
     (G.localize S).localize {x : {y : V // y ∈ (G.setClosedNeighborSet S)ᶜ} | x.1 ∈ T} ≃g
       (G.localize T).localize {x : {y : V // y ∈ (G.setClosedNeighborSet T)ᶜ} | x.1 ∈ S} := by

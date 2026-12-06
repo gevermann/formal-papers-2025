@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Spatial Asymptotics of Separable CEV Solutions
 
 Formalization of the spatial large-$x$ asymptotic behavior of the separable CEV solutions
-`cevSeparableSol` (`\eqref{sep}`) across the subcritical ($0 \le \alpha < 1$) and supercritical
+`cevSeparableSol` (Eq. (10)) across the subcritical ($0 \le \alpha < 1$) and supercritical
 ($\alpha > 1$) regimes from Section 3 of Ekaterina A. Ladykova and Olga S. Rozanova,
 *On non-uniqueness in the option valuation problem* (`arXiv:2501.18721v1`):
 

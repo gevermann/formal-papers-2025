@@ -11,12 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2509_16802.Defs
-public import Papers.arxiv_2509_16802.JojicNecklace
 public import Mathlib.Algebra.IsPrimePow
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Probability.Independence.Basic
 
+import Papers.arxiv_2509_16802.JojicNecklace
 import CslibFrontier.Probability.BoundedDifferences
 import CslibFrontier.Probability.PMF.Event
 import CslibFrontier.Probability.PMF.Union
@@ -41,7 +41,7 @@ Formalizes Section 2.1 (`lem:McDiarmid`) and Section 3 (`lem:rounding`, `thm:mai
 - `randomized_rounding_discrepancy`: randomized rounding of a balanced fractional `k`-coloring with
   at most `t` non-integral coordinates per color (`lem:rounding`, `main.tex:282-296`), using
   `CslibFrontier.Probability.BoundedDifferences`.
-- `nonadditive_discrepancy` (`thm:main` / `thm:mainintro`, `main.tex:125-130, 273-278`) and its
+- `nonadditive_discrepancy` (`thm:main` / `thm:mainintro`, `main.tex:90-96, 273-278`) and its
   rescaled form `nonadditive_discrepancy_scaled` (`main.tex:274` footnote).
 -/
 
@@ -52,6 +52,19 @@ namespace Papers.arxiv_2509_16802
 open scoped BigOperators
 
 /-! ### 1. Uniform Two-Sided McDiarmid Inequality (`lem:McDiarmid`) -/
+
+private theorem mcdiarmid_inequality_zero {Ω : Type*} {α : Fin 0 → Type*}
+    [MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P]
+    {X : ∀ i : Fin 0, Ω → α i} {f : (∀ i, α i) → ℝ} {L a : ℝ} :
+    P.real {ω | a ≤ |f (fun i ↦ X i ω) - ∫ ω', f (fun i ↦ X i ω') ∂P|} ≤
+      2 * Real.exp (-2 * a ^ 2 / (((0 : ℕ) : ℝ) * L ^ 2)) := by
+  simp only [Nat.cast_zero, zero_mul, div_zero, Real.exp_zero, mul_one]
+  have hle1 : P.real {ω | a ≤ |f (fun i ↦ X i ω) - ∫ ω', f (fun i ↦ X i ω') ∂P|} ≤ 1 := by
+    calc P.real {ω | a ≤ |f (fun i ↦ X i ω) - ∫ ω', f (fun i ↦ X i ω') ∂P|}
+        ≤ P.real Set.univ := MeasureTheory.measureReal_mono (Set.subset_univ _)
+      _ = 1 := by
+          rw [MeasureTheory.measureReal_def, MeasureTheory.measure_univ, ENNReal.toReal_one]
+  linarith
 
 /-- **Uniform two-sided McDiarmid inequality** (`lem:McDiarmid`, `main.tex:246-264`), recalled from
 `TauCeti.Probability.McDiarmid.Independent`. -/
@@ -65,15 +78,8 @@ theorem mcdiarmid_inequality {t : ℕ} {Ω : Type*} {α : Fin t → Type*}
     {a : ℝ} (ha : 0 ≤ a) :
     P.real {ω | a ≤ |f (fun i ↦ X i ω) - ∫ ω', f (fun i ↦ X i ω') ∂P|} ≤
       2 * Real.exp (-2 * a ^ 2 / ((t : ℝ) * L ^ 2)) := by
-  by_cases ht0 : t = 0
-  · subst ht0
-    simp only [Nat.cast_zero, zero_mul, div_zero, Real.exp_zero, mul_one]
-    have hle1 : P.real {ω | a ≤ |f (fun i ↦ X i ω) - ∫ ω', f (fun i ↦ X i ω') ∂P|} ≤ 1 := by
-      calc P.real {ω | a ≤ |f (fun i ↦ X i ω) - ∫ ω', f (fun i ↦ X i ω') ∂P|}
-          ≤ P.real Set.univ := MeasureTheory.measureReal_mono (Set.subset_univ _)
-        _ = 1 := by
-            rw [MeasureTheory.measureReal_def, MeasureTheory.measure_univ, ENNReal.toReal_one]
-    linarith
+  rcases Nat.eq_zero_or_pos t with rfl | ht_pos
+  · exact mcdiarmid_inequality_zero
   have hL : 0 ≤ L := by
     have hΩ : (Set.univ : Set Ω).Nonempty :=
       Set.nonempty_iff_ne_empty.mpr fun h ↦ by
@@ -81,7 +87,7 @@ theorem mcdiarmid_inequality {t : ℕ} {Ω : Type*} {α : Fin t → Type*}
         rw [h, MeasureTheory.measure_empty] at h1
         exact zero_ne_one h1
     obtain ⟨ω₀, _⟩ := hΩ
-    have h0 := hbd ⟨0, Nat.pos_of_ne_zero ht0⟩ (fun j ↦ X j ω₀) (fun j ↦ X j ω₀) fun _ _ ↦ rfl
+    have h0 := hbd ⟨0, ht_pos⟩ (fun j ↦ X j ω₀) (fun j ↦ X j ω₀) fun _ _ ↦ rfl
     simpa only [sub_self, abs_zero] using h0
   have htau := hindep.measureReal_abs_sub_integral_ge_le_of_bounded_differences
     (fun i ↦ (hX i).aemeasurable) f hf (fun _ ↦ Real.toNNReal L)
@@ -669,7 +675,7 @@ theorem nonadditive_discrepancy_scaled {M : Type*} [Fintype M] [DecidableEq M]
         mul_le_mul_of_nonneg_left h1 hL
     _ = 4 * L * Real.sqrt ((n : ℝ) * Real.log ((n * k : ℕ) : ℝ)) := by ring
 
-/-- **Informal-introduction statement of the main theorem** (`thm:mainintro`, `main.tex:125-130`):
+/-- **Informal-introduction statement of the main theorem** (`thm:mainintro`, `main.tex:90-96`):
 for any prime power `k` and `n` valuations with marginals bounded by `1`,
 `disc(V, k) ≤ 4 * √(n * log(n * k))`. -/
 theorem main_intro_discrepancy {M : Type*} [Fintype M] [DecidableEq M]

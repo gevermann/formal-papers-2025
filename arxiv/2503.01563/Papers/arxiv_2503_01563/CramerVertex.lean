@@ -42,19 +42,20 @@ axioms.
 
 Anchored to `opt-w-cc-to-opt-wo-cc.tex` and
 `opt-wo-cc-to-pess-wo-cc.tex` (`arXiv:2503.01563v3`, 2026-05-07):
-- `\label{thm:owcc-to-o-wo-cc}`: `exists_basic_dual_certificate_of_ineq_bddBelow`,
+- Theorem 3.4 (`opt-w-cc-to-opt-wo-cc.tex:12-38`): `exists_basic_dual_certificate_of_ineq_bddBelow`,
   `natAbs_det_le_factorial_mul_pow`, `natAbs_det_le_two_pow_sq_mul_pow`,
   `exists_int_ratio_of_isBasicFeasible_int`,
   `exists_int_ratio_primal_optimal_of_ineq_bddBelow_int`.
-- `\label{lemma:henke-penalized-eps-version}`, `\label{thm:opt-wo-cc-to-pess-wo-cc}`:
-  basic dual certificates and Cramer bounds for exact coupling-constraint penalization.
+- Lemma 3.6 (`opt-wo-cc-to-pess-wo-cc.tex:100-115`), Theorem 3.8
+  (`opt-wo-cc-to-pess-wo-cc.tex:143-151`): basic dual certificates and Cramer bounds for exact
+  coupling-constraint penalization.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01563
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 
 This module constructs the explicit finite-grid translation `uhatToLTL : UHAT → LTLRecognizer`
 from Appendix A.3 of Pascal Bergsträßer, Ryan Cotterell, and Anthony W. Lin, *Transformers are
-Inherently Succinct* (`arXiv:2510.19315`), proving:
+Inherently Succinct* (`arXiv:2510.19315v1`), proving:
 
 * Exact language equivalence `language_uhatToLTL` for every well-formed `UHAT` across all six
   `(Mask, TieBreak)` combinations and ReLU layers.
@@ -91,7 +91,7 @@ with respect to query vector `u`. -/
   LTLFormula.bigOr ((prev.filter fun p ↦ decide (A.score u a ≤ A.score u p.1)).map Prod.snd)
 
 /-- Attention-layer LTL formula `φ_v^{ℓ+1}` for a single output vector `v`, implementing all six
-`(Mask, TieBreak)` cases of Appendix A.3 of `arXiv:2510.19315`. -/
+`(Mask, TieBreak)` cases of Appendix A.3 of `arXiv:2510.19315v1`. -/
 @[expose] def uhatAttnFormula (prev : List (List ℚ × LTLFormula ℕ)) (A : UHALayer)
     (v : List ℚ) : LTLFormula ℕ :=
   let zeroVec := List.replicate A.inDim (0 : ℚ)
@@ -184,7 +184,9 @@ theorem uhatAttnFormula_strictFuture_rightmost (prev : List (List ℚ × LTLForm
         (prev.filter fun q ↦ decide (A.outMap.eval (p.1 ++ q.1) = v)).map fun q ↦
           p.2.and ((disjScoreLt prev A p.1 q.1).since
             (q.2.and (disjScoreGt prev A p.1 q.1).past.neg)))) := by
-  simp [uhatAttnFormula, hm, ht]
+  have hM : A.mask = .strictFuture := hm
+  have hT : A.tieBreak = .rightmost := ht
+  simp [uhatAttnFormula, hM, hT]
 
 /-- Case expansion of `uhatAttnFormula` for `strictFuture` masking and `leftmost` tie-breaking. -/
 theorem uhatAttnFormula_strictFuture_leftmost (prev : List (List ℚ × LTLFormula ℕ))
@@ -197,7 +199,9 @@ theorem uhatAttnFormula_strictFuture_leftmost (prev : List (List ℚ × LTLFormu
         (prev.filter fun q ↦ decide (A.outMap.eval (p.1 ++ q.1) = v)).map fun q ↦
           p.2.and (((q.2.and (disjScoreGe prev A p.1 q.1).past.neg).past).and
             (disjScoreGt prev A p.1 q.1).past.neg))) := by
-  simp [uhatAttnFormula, hm, ht]
+  have hM : A.mask = .strictFuture := hm
+  have hT : A.tieBreak = .leftmost := ht
+  simp [uhatAttnFormula, hM, hT]
 
 /-- Case expansion of `uhatAttnFormula` for `strictPast` masking and `leftmost` tie-breaking. -/
 theorem uhatAttnFormula_strictPast_leftmost (prev : List (List ℚ × LTLFormula ℕ))
@@ -210,7 +214,9 @@ theorem uhatAttnFormula_strictPast_leftmost (prev : List (List ℚ × LTLFormula
         (prev.filter fun q ↦ decide (A.outMap.eval (p.1 ++ q.1) = v)).map fun q ↦
           p.2.and ((disjScoreLt prev A p.1 q.1).untilOp
             (q.2.and (disjScoreGt prev A p.1 q.1).future.neg)))) := by
-  simp [uhatAttnFormula, hm, ht]
+  have hM : A.mask = .strictPast := hm
+  have hT : A.tieBreak = .leftmost := ht
+  simp [uhatAttnFormula, hM, hT]
 
 /-- Case expansion of `uhatAttnFormula` for `strictPast` masking and `rightmost` tie-breaking. -/
 theorem uhatAttnFormula_strictPast_rightmost (prev : List (List ℚ × LTLFormula ℕ))
@@ -223,7 +229,9 @@ theorem uhatAttnFormula_strictPast_rightmost (prev : List (List ℚ × LTLFormul
         (prev.filter fun q ↦ decide (A.outMap.eval (p.1 ++ q.1) = v)).map fun q ↦
           p.2.and (((q.2.and (disjScoreGe prev A p.1 q.1).future.neg).future).and
             (disjScoreGt prev A p.1 q.1).future.neg))) := by
-  simp [uhatAttnFormula, hm, ht]
+  have hM : A.mask = .strictPast := hm
+  have hT : A.tieBreak = .rightmost := ht
+  simp [uhatAttnFormula, hM, hT]
 
 /-- Case expansion of `uhatAttnFormula` for `none` masking and `rightmost` tie-breaking. -/
 theorem uhatAttnFormula_none_rightmost (prev : List (List ℚ × LTLFormula ℕ))
@@ -247,7 +255,9 @@ theorem uhatAttnFormula_none_rightmost (prev : List (List ℚ × LTLFormula ℕ)
           p.2.and (((disjScoreGt prev A p.1 q.1).past.neg).and
             (((q.2.and (disjScoreGe prev A p.1 q.1).future.neg).future).and
               (disjScoreGt prev A p.1 q.1).future.neg))))) := by
-  simp [uhatAttnFormula, hm, ht]
+  have hM : A.mask = .none := hm
+  have hT : A.tieBreak = .rightmost := ht
+  simp [uhatAttnFormula, hM, hT]
 
 /-- Case expansion of `uhatAttnFormula` for `none` masking and `leftmost` tie-breaking. -/
 theorem uhatAttnFormula_none_leftmost (prev : List (List ℚ × LTLFormula ℕ))
@@ -271,7 +281,9 @@ theorem uhatAttnFormula_none_leftmost (prev : List (List ℚ × LTLFormula ℕ))
           p.2.and (((disjScoreGe prev A p.1 q.1).past.neg).and
             ((disjScoreLt prev A p.1 q.1).untilOp
               (q.2.and (disjScoreGt prev A p.1 q.1).future.neg)))))) := by
-  simp [uhatAttnFormula, hm, ht]
+  have hM : A.mask = .none := hm
+  have hT : A.tieBreak = .leftmost := ht
+  simp [uhatAttnFormula, hM, hT]
 
 /-- Single-layer table update mapping `{(u, φ_u^ℓ)}` to `{(v, φ_v^{ℓ+1})}` over grid `F`. -/
 @[expose] def uhatLayerStep (F : List ℚ) (prev : List (List ℚ × LTLFormula ℕ))
@@ -305,7 +317,7 @@ theorem uhatAttnFormula_none_leftmost (prev : List (List ℚ × LTLFormula ℕ))
 /-- Length of the initial layer-0 formula table equals `(vecGrid F T.embDim).length`. -/
 theorem length_uhatInitTable (T : UHAT) (F : List ℚ) :
     (uhatInitTable T F).length = (vecGrid F T.embDim).length := by
-  simp [uhatInitTable]
+  cases T; simp [uhatInitTable]
 
 /-- Membership characterization for `uhatInitTable T F`. -/
 theorem mem_uhatInitTable_iff (T : UHAT) (F : List ℚ) (p : List ℚ × LTLFormula ℕ) :
@@ -313,14 +325,14 @@ theorem mem_uhatInitTable_iff (T : UHAT) (F : List ℚ) (p : List ℚ × LTLForm
       ∃ v ∈ vecGrid F T.embDim,
         (v, LTLFormula.bigOr (((List.range T.alphSize).filter fun a ↦
           decide (T.emb.getD a (List.replicate T.embDim 0) = v)).map LTLFormula.atom)) = p := by
-  simp [uhatInitTable]
+  cases T; simp [uhatInitTable]
 
 /-- Final LTL formula extracted from the last-layer table via `⟨T.accept, v⟩ > 0`. -/
 @[expose] def uhatFinalFormula (T : UHAT) (tbl : List (List ℚ × LTLFormula ℕ)) : LTLFormula ℕ :=
   LTLFormula.bigOr ((tbl.filter fun p ↦ decide (0 < dotProd T.accept p.1)).map Prod.snd)
 
-/-- Explicit translation from a `UHAT` to an equivalent `LTLRecognizer` (Proposition 9,
-`prop:UHAT-LTL` of `arXiv:2510.19315`). Malformed inputs map to the empty recognizer `⊥`. -/
+/-- Explicit translation from a `UHAT` to an equivalent `LTLRecognizer` (Proposition 12,
+`prop:UHAT-LTL` of `arXiv:2510.19315v1`). Malformed inputs map to the empty recognizer `⊥`. -/
 @[expose] def uhatToLTL (T : UHAT) : LTLRecognizer :=
   if T.isWellFormed then
     let F := uhatValueGrid T
@@ -348,10 +360,10 @@ theorem uhatToLTL_of_isWellFormed_false {T : UHAT} (h : T.isWellFormed = false) 
   simp [uhatToLTL, h]
 
 theorem uhatToLTL_alphSize (T : UHAT) : (uhatToLTL T).alphSize = T.alphSize := by
-  unfold uhatToLTL; split_ifs <;> rfl
+  cases T; unfold uhatToLTL; split_ifs <;> rfl
 
 theorem uhatToLTL_outputPos (T : UHAT) : (uhatToLTL T).outputPos = T.outputPos := by
-  unfold uhatToLTL; split_ifs <;> rfl
+  cases T; unfold uhatToLTL; split_ifs <;> rfl
 
 /-! ### Semantic Equivalence Proof for All Six `(Mask, TieBreak)` Cases -/
 
@@ -1352,7 +1364,7 @@ private theorem isFutureOnly_disjScore {prev : List (List ℚ × LTLFormula ℕ)
     exact hprev p hp
 
 /-- Strict-future leftmost UHATs translate into the `P`-only LTL fragment (remark after
-Proposition 9 in `arXiv:2510.19315`). -/
+Proposition 12 in `arXiv:2510.19315v1`). -/
 theorem isPastOnly_uhatToLTL_of_strictFutureLeftmost (T : UHAT)
     (hMT : T.UsesOnlyMaskTie .strictFuture .leftmost) :
     (uhatToLTL T).formula.IsPastOnly := by
@@ -1406,7 +1418,7 @@ theorem isPastOnly_uhatToLTL_of_strictFutureLeftmost (T : UHAT)
   · trivial
 
 /-- Strict-past rightmost UHATs translate into the `F`-only LTL fragment (remark after
-Proposition 9 in `arXiv:2510.19315`). -/
+Proposition 12 in `arXiv:2510.19315v1`). -/
 theorem isFutureOnly_uhatToLTL_of_strictPastRightmost (T : UHAT)
     (hMT : T.UsesOnlyMaskTie .strictPast .rightmost) :
     (uhatToLTL T).formula.IsFutureOnly := by

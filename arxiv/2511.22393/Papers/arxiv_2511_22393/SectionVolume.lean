@@ -70,16 +70,16 @@ Lusternik-Schnirelmann category"* (`arXiv:2511.22393v1`).
 
 ## Formalization notes
 
-* In `\label{lem_differentiability}` (`main_2.tex`, line 186), the displayed partial derivative
+* In Lemma 8 (`main_2.tex`, line 186), the displayed partial derivative
   with respect to `t` of `V(t, x) = vol_n({y ∈ K : ⟪y, x⟫ ≥ t})` omits a minus sign and should
   read `∂V/∂t (t, x) = -vol_{n-1}(K ∩ H_{t, x})`, matching the first-order expansion in the proof
-  (`main_2.tex`, line 252) and the chain-rule sign in `\label{cor_derivative}` (`main_2.tex`,
+  (`main_2.tex`, line 252) and the chain-rule sign in Corollary 9 (`main_2.tex`,
   line 269). This is formalized with the minus sign in
   `hasDerivAt_halfspaceVolume_left_of_isConvexBody` and witnessed by
   `not_hasDerivAt_halfspaceVolume_left_pos_of_isConvexBody`.
-* In `\label{cor_derivative}` (`main_2.tex`, lines 264–270), `C^1` regularity of `V_{K, h}` on
+* In Corollary 9 (`main_2.tex`, lines 264–270), `C^1` regularity of `V_{K, h}` on
   `S^{n-1}` requires the interior-slice condition `∀ v ∈ S^{n-1}, 0 < V_{K, h}(v) < vol_n(K)` from
-  `\label{lem_differentiability}` (and does not require positivity `h > 0`), formalized in
+  Lemma 8 (and does not require positivity `h > 0`), formalized in
   `isSphereC1_cappedVolume_of_isConvexBody` and `sphereGradient_cappedVolume_of_isConvexBody`.
 -/
 

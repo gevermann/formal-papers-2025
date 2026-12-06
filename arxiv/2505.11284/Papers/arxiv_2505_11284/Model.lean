@@ -54,9 +54,8 @@ parameterized model family `(M, 𝒟_b, g_{a,α})` and reference abnormal curve 
 
 ## Source correspondence
 
-- `main.tex` Section 1 (`\label{eq:manifold}`,
-  `\label{eq:horvfintro}`, `\label{eq:distribution}`, `\label{eq:gammaintro}`,
-  `\label{eq:metricaintro}`): `Papers.«arxiv-2505.11284».modelBaseOpens`,
+- `main.tex` Section 1 (Eq. (1.2), Eq. (1.3), Eq. (1.4), Eq. (1.5),
+  Eq. (1.7)): `Papers.«arxiv-2505.11284».modelBaseOpens`,
   `Papers.«arxiv-2505.11284».modelManifoldOpens`, `Papers.«arxiv-2505.11284».modelPsi`,
   `Papers.«arxiv-2505.11284».modelFrame`, `Papers.«arxiv-2505.11284».IsSmoothAlpha`,
   `Papers.«arxiv-2505.11284».modelPhi`, `Papers.«arxiv-2505.11284».modelMetric`,
@@ -248,8 +247,8 @@ theorem subRiemannianLengthOn_modelGamma (a : ℕ) (α : ℝ → ℝ) (t₁ t₂
 theorem witnesses_verticalInvariant_and_mixedPartial :
     (IsVerticalInvariantOn modelBaseOpens (modelPsi 2) ∧
       ¬ IsVerticalInvariantOn modelBaseOpens (fun x : ℝ × ℝ × ℝ ↦ x.2.2)) ∧
-    (SatisfiesMixedPartialConditionOn modelBaseOpens (fun _ : ℝ × ℝ × ℝ ↦ (1 : ℝ)) ∧
-      ¬ SatisfiesMixedPartialConditionOn modelBaseOpens (fun _ : ℝ × ℝ × ℝ ↦ (0 : ℝ))) := by
+    (SatisfiesMixedPartialConditionOn modelBaseOpens (fun x : ℝ × ℝ × ℝ ↦ x.1) ∧
+      ¬ SatisfiesMixedPartialConditionOn modelBaseOpens (fun _ : ℝ × ℝ × ℝ ↦ (1 : ℝ))) := by
   refine ⟨⟨isVerticalInvariantOn_modelPsi 2, fun h ↦ ?_⟩, ⟨?_, fun h ↦ ?_⟩⟩
   · rw [isVerticalInvariantOn_iff] at h
     have h0 := h (0, 0, 0) (modelGamma_mem_modelManifoldOpens ⟨by norm_num, by norm_num⟩)
@@ -258,9 +257,14 @@ theorem witnesses_verticalInvariant_and_mixedPartial :
     rw [hd.deriv] at h0
     norm_num at h0
   · rw [satisfiesMixedPartialConditionOn_iff]
-    exact fun x _ ↦ ⟨0, 0, by norm_num⟩
+    refine fun x _ ↦ ⟨1, 0, le_rfl, ?_⟩
+    simp only [Function.iterate_zero, id_eq, Function.iterate_one, partialX1_apply]
+    have hd : HasDerivAt (fun s : ℝ ↦ s) 1 x.1 := hasDerivAt_id x.1
+    rw [hd.deriv]
+    norm_num
   · rw [satisfiesMixedPartialConditionOn_iff] at h
-    obtain ⟨n, m, hnm⟩ := h (0, 0, 0) (modelGamma_mem_modelManifoldOpens ⟨by norm_num, by norm_num⟩)
+    obtain ⟨n, m, hn, hnm⟩ :=
+      h (0, 0, 0) (modelGamma_mem_modelManifoldOpens ⟨by norm_num, by norm_num⟩)
     have h01 : ∀ k (f : (ℝ × ℝ × ℝ) → ℝ), (∀ y, f y = 0) → ∀ y, (partialX1^[k] f) y = 0 := by
       intro k
       induction k with
@@ -281,7 +285,11 @@ theorem witnesses_verticalInvariant_and_mixedPartial :
         have hz : (fun s : ℝ ↦ (partialX2^[k] f) (y.1, s, y.2.2)) = fun _ ↦ 0 :=
           funext fun s ↦ ih f hf (y.1, s, y.2.2)
         rw [hz, deriv_const]
-    exact hnm (h02 m _ (fun y ↦ h01 n _ (fun _ ↦ rfl) y) _)
+    rcases Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn) with ⟨k, rfl⟩
+    have hp1 : partialX1 (fun _ : ℝ × ℝ × ℝ ↦ (1 : ℝ)) = fun _ ↦ 0 := by
+      funext y; rw [partialX1_apply, deriv_const]
+    rw [Function.iterate_succ_apply, hp1] at hnm
+    exact hnm (h02 m _ (fun y ↦ h01 k _ (fun _ ↦ rfl) y) _)
 
 /-- Positive and negative witnesses on `[Nontrivial]` carriers for horizontal curves, smooth
 horizontal metrics, and `IsSmoothAlpha`. -/

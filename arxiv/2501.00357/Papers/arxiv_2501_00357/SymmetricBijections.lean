@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shuzhen Lv, Philip B. Zhang, "Joint
    equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal shadings",
-   arXiv:2501.00357, https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2501.00357 (v3), https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -17,10 +17,11 @@ import Mathlib.Tactic.FinCases
 # Bijective Joint Equidistributions for Symmetric `(123, 321)` Shading Pairs (`S1`–`S18`)
 
 Bijective joint-equidistribution proofs for symmetric `(123, 321)` mesh-pattern pairs `S1`–`S18`
-from Sections 2.1 and 2.2 of Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357`,
-`mesh_pattern_123_321-r2.tex` lines 466–738):
-- `\label{sub-sy-cr}`: `complementPerm`, `reversePerm`, `isJointEquidistributed_pairS1`..`pairS8`.
-- `\label{sub-dir-bijections}`, `\label{Nr.15-fig}`: dihedral reductions, mutual exclusivity
+from Subsections 2.1 and 2.2 of Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357v3`,
+`mesh_pattern_123_321-v3.tex`, lines 471–743):
+- Subsection 2.1 (lines 471–510): `complementPerm`, `reversePerm`,
+  `isJointEquidistributed_pairS1`..`pairS8`.
+- Subsection 2.2 and Figure 2 (lines 512–743): dihedral reductions, mutual exclusivity
   `meshCount_fst_eq_zero_or_snd_eq_zero_symPair_sub2`, `swapMapS9`, `swapMapS11`, `interiorPerm`,
   `swapMapS13`, `swapMapS17`, `isJointEquidistributed_pairS9`..`pairS18`, and
   `isJointEquidistributed_symPair_of_lt_18`.

@@ -49,17 +49,17 @@ standard Lean axioms.
 ## Source correspondence
 
 From `arXiv:2504.13533v2` (`SESGv2.tex`, Sections 2 and 4):
-* Definition `\label{fformdef}` (`\label{find2}`, `\label{find3}`) ->
+* Definition 2.2 (Eq. (2.7), Eq. (2.8)) ->
   `sliceWeight`, `reducedForm`.
-* Definition `\label{gapdefinition}` -> `reducedGap`.
-* Equations `\label{pgdef}`, `\label{pg2}`, `\label{wgdef}`, `\label{difform}`, `\label{SIMCAS}`
+* Eq. (2.10) -> `reducedGap`.
+* Eqs. (2.16), (2.17), (2.18), (2.19), (2.20)
   -> `weightedProjOp`, `avgWeight`, `inner_weightedProjOp_self_eq`,
   `reducedForm_eq_avgWeight_sub_weightedProjOp`, `reducedForm_zero_eq`, `reducedForm_one_eq`.
-* Lemma `\label{projL}` (`\label{proj2}`) -> `inner_weightedProjOp_le`.
-* Lemma `\label{weight}` (`\label{wlb1}`) -> `avgWeight_bounds`.
-* Lemma `\label{comp1}` (`\label{com}`) -> `rpow_one_add_ge_quadratic`.
-* Equations `\label{WELOBND}`, `\label{wabnd1B}`, `\label{wabnd1}`, `\label{wabnd2}`,
-  `\label{Dtodef}` and Remark `\label{GTREM}` -> `polyWeight`, `polyAvgWeight`,
+* Lemma 4.2 (Eq. (4.3)) -> `inner_weightedProjOp_le`.
+* Lemma 4.4 (Eq. (4.8)) -> `avgWeight_bounds`.
+* Lemma 4.5 (Eq. (4.10)) -> `rpow_one_add_ge_quadratic`.
+* Eqs. (4.11), (4.12), (4.13), (4.14),
+  Eq. (4.15) and Remark 4.6 -> `polyWeight`, `polyAvgWeight`,
   `polyWeightedProjOp`, `polyReducedForm`, `reducedForm_ge_polyReducedForm`,
   `le_reducedGap_of_polyReducedForm`.
 -/
@@ -258,7 +258,7 @@ end PrivateHelpers
 section WeightsAndProjection
 
 /-- The single-coordinate jump weight `w^{(γ)}_N(η) = ((N - η) / (N - 1)) ^ γ`
-(Definition `\label{fformdef}`, equation `\label{find3}`). -/
+(Definition 2.2, Eq. (2.8)). -/
 def sliceWeight (γ : ℝ) (N : ℕ) (η : ℝ) : ℝ :=
   (((N : ℝ) - η) / ((N : ℝ) - 1)) ^ γ
 
@@ -310,7 +310,7 @@ theorem ae_abs_sliceWeight_le {γ : ℝ} (hγ : 0 ≤ γ) {N : ℕ} (hN : 2 ≤ 
   rw [abs_of_nonneg (sliceWeight_nonneg hN hIcc.2)]
   exact sliceWeight_le_ratio hγ hN hIcc.1 hIcc.2
 
-/-- The averaged weight `W^{(γ)}(η) = (1 / N) ∑_k w^{(γ)}_N(η_k)` (equation `\label{wgdef}`). -/
+/-- The averaged weight `W^{(γ)}(η) = (1 / N) ∑_k w^{(γ)}_N(η_k)` (Eq. (2.18)). -/
 def avgWeight (γ : ℝ) (N : ℕ) (η : EuclideanSpace ℝ (Fin N)) : ℝ :=
   (1 / (N : ℝ)) * ∑ k : Fin N, sliceWeight γ N (η k)
 
@@ -356,7 +356,7 @@ theorem avgWeight_nonneg {γ : ℝ} {N : ℕ} (hN : 2 ≤ N) {η : EuclideanSpac
     (Finset.sum_nonneg fun k _ ↦ sliceWeight_nonneg hN (coord_mem_Icc hη k).2)
 
 /-- The weighted coordinate projection operator
-`P^{(γ)} = (1 / N) ∑_k w^{(γ)}_N(η_k) P_k` on `H_{N,1}` (equation `\label{pgdef}`). -/
+`P^{(γ)} = (1 / N) ∑_k w^{(γ)}_N(η_k) P_k` on `H_{N,1}` (Eq. (2.16)). -/
 def weightedProjOp (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : 0 ≤ γ) :
     EnergySpace N 1 →L[ℝ] EnergySpace N 1 :=
   avgMulProjOp N (sliceWeight γ N) (((N : ℝ) / ((N : ℝ) - 1)) ^ γ) (ratio_rpow_nonneg hN)
@@ -378,7 +378,7 @@ theorem inner_weightedProjOp_eq (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : 0 ≤
   inner_avgMulProjOp_eq N (sliceWeight γ N) _ (ratio_rpow_nonneg hN)
     (measurable_sliceWeight γ N) (ae_abs_sliceWeight_le hγ hN) f g
 
-/-- Diagonal quadratic form of `P^{(γ)}` (equation `\label{pg2}`). -/
+/-- Diagonal quadratic form of `P^{(γ)}` (Eq. (2.17)). -/
 theorem inner_weightedProjOp_self_eq (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : 0 ≤ γ)
     (f : EnergySpace N 1) :
     ⟪f, weightedProjOp γ N hN hγ f⟫_ℝ =
@@ -430,7 +430,7 @@ end WeightsAndProjection
 section ReducedFormAndGap
 
 /-- The bilinear reduced Dirichlet form `G_{γ,N}(f, g)` on `EnergySpace N 1`
-(Definition `\label{fformdef}`, equation `\label{find2}`). -/
+(Definition 2.2, Eq. (2.7)). -/
 def reducedForm (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : 0 ≤ γ) (f g : EnergySpace N 1) : ℝ :=
   (1 / (N : ℝ)) * ∑ k : Fin N,
     ⟪f - coordProjOp N k f,
@@ -453,7 +453,7 @@ theorem reducedForm_def (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : 0 ≤ γ) (f 
     Lp.coeFn_sub g (coordProjOp N k g)] with η hηf hηg
   simp only [Pi.sub_apply] at hηf hηg; rw [hηf, hηg]; ring
 
-/-- Diagonal quadratic form representation of `G_{γ,N}(f, f)` (equation `\label{find2}`). -/
+/-- Diagonal quadratic form representation of `G_{γ,N}(f, f)` (Eq. (2.7)). -/
 theorem reducedForm_self_eq (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : 0 ≤ γ) (f : EnergySpace N 1) :
     reducedForm γ N hN hγ f f =
       (1 / (N : ℝ)) * ∑ k : Fin N,
@@ -508,7 +508,7 @@ theorem reducedForm_smul_right (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : 0 ≤ 
   rw [reducedForm_symm, reducedForm_smul_left, reducedForm_symm]
 
 /-- Difference representation `G_{γ,N}(f, f) = ∫ W^{(γ)} f^2 dσ_N - ⟪f, P^{(γ)} f⟫`
-(equation `\label{difform}`). -/
+(Eq. (2.19)). -/
 theorem reducedForm_eq_avgWeight_sub_weightedProjOp (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : 0 ≤ γ)
     (f : EnergySpace N 1) :
     reducedForm γ N hN hγ f f =
@@ -519,7 +519,7 @@ theorem reducedForm_eq_avgWeight_sub_weightedProjOp (γ : ℝ) (N : ℕ) (hN : 2
       (measurable_sliceWeight γ N) (ae_abs_sliceWeight_le hγ hN) f]
   rfl
 
-/-- At `γ = 0`, `G_{0,N}(f, f) = ⟪f, f - P^{(0)} f⟫` (equation `\label{SIMCAS}`). -/
+/-- At `γ = 0`, `G_{0,N}(f, f) = ⟪f, f - P^{(0)} f⟫` (Eq. (2.20)). -/
 theorem reducedForm_zero_eq (N : ℕ) (hN : 2 ≤ N) (f : EnergySpace N 1) :
     reducedForm 0 N hN le_rfl f f = ⟪f, f - weightedProjOp 0 N hN le_rfl f⟫_ℝ := by
   rw [reducedForm_eq_avgWeight_sub_weightedProjOp, inner_sub_right]; congr 1
@@ -530,7 +530,7 @@ theorem reducedForm_zero_eq (N : ℕ) (hN : 2 ≤ N) (f : EnergySpace N 1) :
     _ = ‖f‖ ^ 2 := (norm_sq_eq_integral_sq f).symm
     _ = ⟪f, f⟫_ℝ := (real_inner_self_eq_norm_sq f).symm
 
-/-- At `γ = 1`, `G_{1,N}(f, f) = ⟪f, f - P^{(1)} f⟫` (equation `\label{SIMCAS}`). -/
+/-- At `γ = 1`, `G_{1,N}(f, f) = ⟪f, f - P^{(1)} f⟫` (Eq. (2.20)). -/
 theorem reducedForm_one_eq (N : ℕ) (hN : 2 ≤ N) (f : EnergySpace N 1) :
     reducedForm 1 N hN zero_le_one f f = ⟪f, f - weightedProjOp 1 N hN zero_le_one f⟫_ℝ := by
   rw [reducedForm_eq_avgWeight_sub_weightedProjOp, inner_sub_right]; congr 1
@@ -608,7 +608,7 @@ theorem exists_unit_orth_constOne {N : ℕ} (hN : 2 ≤ N) :
   · rw [real_inner_smul_left, horth_g, mul_zero]
 
 /-- The spectral gap `Γ_{γ,N}` of the reduced Dirichlet form `G_{γ,N}`
-(Definition `\label{gapdefinition}`). -/
+(Eq. (2.10)). -/
 def reducedGap (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : 0 ≤ γ) : ℝ :=
   sInf { reducedForm γ N hN hγ f f |
     (f : EnergySpace N 1) (_ : ‖f‖ = 1) (_ : ⟪f, constOne N 1⟫_ℝ = 0) }
@@ -682,7 +682,7 @@ end ReducedFormAndGap
 
 section ComparisonLemmas
 
-/-- Lemma `\label{projL}` (equation `\label{proj2}`): for `2 ≤ N`, `γ ∈ [0, 1]`, and all
+/-- Lemma 4.2 (Eq. (4.3)): for `2 ≤ N`, `γ ∈ [0, 1]`, and all
 `f ∈ H_{N,1}`, `⟪f, P^{(γ)} f⟫ ≤ (N / (N - 1)) ^ γ * ⟪f, P^{(0)} f⟫`. -/
 theorem inner_weightedProjOp_le {γ : ℝ} {N : ℕ} (hN : 2 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) (f : EnergySpace N 1) :
@@ -706,7 +706,7 @@ theorem inner_weightedProjOp_le {γ : ℝ} {N : ℕ} (hN : 2 ≤ N)
   rw [sliceWeight_zero_exponent, one_mul]
   exact mul_le_mul_of_nonneg_right (sliceWeight_le_ratio hγ.1 hN hIcc.1 hIcc.2) (sq_nonneg _)
 
-/-- Lemma `\label{weight}` (equation `\label{wlb1}`): for `2 ≤ N`, `γ ∈ [0, 1]`, and
+/-- Lemma 4.4 (Eq. (4.8)): for `2 ≤ N`, `γ ∈ [0, 1]`, and
 `η ∈ S_{N,1}`, `((N - 1) / N) ^ (1 - γ) ≤ W^{(γ)}(η) ≤ 1`. -/
 theorem avgWeight_bounds {γ : ℝ} {N : ℕ} (hN : 2 ≤ N) (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
     {η : EuclideanSpace ℝ (Fin N)} (hη : η ∈ energySimplex N 1) :
@@ -759,7 +759,7 @@ theorem avgWeight_bounds {γ : ℝ} {N : ℕ} (hN : 2 ≤ N) (hγ : γ ∈ Set.I
     rw [hbase, Real.one_rpow] at hjen
     simpa only [avgWeight_def, sliceWeight_def] using hjen
 
-/-- Lemma `\label{comp1}` (equation `\label{com}`): for `0 < γ < 1` and `-1 < x`,
+/-- Lemma 4.5 (Eq. (4.10)): for `0 < γ < 1` and `-1 < x`,
 `1 + γ * x - (1 - γ) * x ^ 2 ≤ (1 + x) ^ γ`. -/
 theorem rpow_one_add_ge_quadratic {γ x : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) (hx : -1 < x) :
     1 + γ * x - (1 - γ) * x ^ 2 ≤ (1 + x) ^ γ := by
@@ -894,7 +894,7 @@ theorem rpow_one_add_ge_quadratic {γ x : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) (
         linarith
   dsimp only [φ] at hgoal; linarith
 
-/-- Closed-interval extension of Lemma `\label{comp1}` to all `γ ∈ [0, 1]` and `-1 ≤ x`. -/
+/-- Closed-interval extension of Lemma 4.5 to all `γ ∈ [0, 1]` and `-1 ≤ x`. -/
 theorem rpow_one_add_ge_quadratic_Icc {γ x : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) (hx : -1 ≤ x) :
     1 + γ * x - (1 - γ) * x ^ 2 ≤ (1 + x) ^ γ := by
   rcases eq_or_lt_of_le hγ.1 with rfl | hγ0
@@ -913,7 +913,7 @@ section PolynomialForm
 
 /-- The quadratic polynomial lower-bound weight
 `m_N^{(γ)}(η) = 1 + γ ((1 - η)/(N - 1)) - (1 - γ) ((1 - η)/(N - 1))^2`
-(equation `\label{WELOBND}`). -/
+(Eq. (4.11)). -/
 def polyWeight (γ : ℝ) (N : ℕ) (η : ℝ) : ℝ :=
   1 + γ * ((1 - η) / ((N : ℝ) - 1)) - (1 - γ) * ((1 - η) / ((N : ℝ) - 1)) ^ 2
 
@@ -930,7 +930,7 @@ theorem measurable_polyWeight (γ : ℝ) (N : ℕ) : Measurable (polyWeight γ N
     funext (polyWeight_def γ N)
   rw [h]; fun_prop
 
-/-- Factorization of `m_N^{(γ)}(η)` from Section 4 (`SESGv2.tex`, following `\label{WELOBND}`). -/
+/-- Factorization of `m_N^{(γ)}(η)` from Section 4 (`SESGv2.tex`, following Eq. (4.11)). -/
 theorem polyWeight_factor (γ : ℝ) (N : ℕ) (η : ℝ) :
     polyWeight γ N η =
       (1 - (1 - γ) * ((1 - η) / ((N : ℝ) - 1))) * (((1 - η) / ((N : ℝ) - 1)) + 1) := by
@@ -966,7 +966,7 @@ theorem polyWeight_nonneg {γ : ℝ} {N : ℕ} (hN : 2 ≤ N) (hγ : γ ∈ Set.
   exact mul_nonneg h1 h2f
 
 /-- Pointwise comparison `m_N^{(γ)}(η) ≤ w^{(γ)}_N(η)` on `[0, N]`
-(equation `\label{WELOBND}`). -/
+(Eq. (4.11)). -/
 theorem polyWeight_le_sliceWeight {γ : ℝ} {N : ℕ} (hN : 2 ≤ N) (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
     {η : ℝ} (hη : η ∈ Set.Icc (0 : ℝ) N) : polyWeight γ N η ≤ sliceWeight γ N η := by
   have h2 : (2 : ℝ) ≤ N := Nat.cast_le.mpr hN
@@ -1008,7 +1008,7 @@ theorem ae_abs_polyWeight_le {γ : ℝ} {N : ℕ} (hN : 2 ≤ N) (hγ : γ ∈ S
   exact polyWeight_le_ratio hN hγ hIcc
 
 /-- The averaged polynomial weight `W̃^{(γ)}(η) = (1 / N) ∑_k m_N^{(γ)}(η_k)`
-(equation `\label{wabnd1}`). -/
+(Eq. (4.13)). -/
 def polyAvgWeight (γ : ℝ) (N : ℕ) (η : EuclideanSpace ℝ (Fin N)) : ℝ :=
   (1 / (N : ℝ)) * ∑ k : Fin N, polyWeight γ N (η k)
 
@@ -1025,7 +1025,7 @@ theorem measurable_polyAvgWeight (γ : ℝ) (N : ℕ) : Measurable (polyAvgWeigh
   exact measurable_const.mul (Finset.measurable_sum _ fun k _ ↦
     (measurable_polyWeight γ N).comp (PiLp.continuous_apply 2 _ k).measurable)
 
-/-- Exact identity for `W̃^{(γ)}` on `S_{N,1}` (equation `\label{wabnd1}`):
+/-- Exact identity for `W̃^{(γ)}` on `S_{N,1}` (Eq. (4.13)):
 `W̃^{(γ)}(η) = 1 - ((1 - γ) / (N - 1)^2) * ((1 / N) ∑_k (η_k^2 - 1))`. -/
 theorem polyAvgWeight_eq_sum_sq (γ : ℝ) {N : ℕ} (hN : 2 ≤ N)
     {η : EuclideanSpace ℝ (Fin N)} (hη : η ∈ energySimplex N 1) :
@@ -1054,7 +1054,7 @@ theorem polyAvgWeight_eq_sum_sq (γ : ℝ) {N : ℕ} (hN : 2 ≤ N)
       mul_zero, add_zero, hquad]
   rw [hterm]; field_simp [hN0]
 
-/-- Lower bound `1 - (1 - γ) / (N - 1) ≤ W̃^{(γ)}(η)` on `S_{N,1}` (equation `\label{wabnd1}`). -/
+/-- Lower bound `1 - (1 - γ) / (N - 1) ≤ W̃^{(γ)}(η)` on `S_{N,1}` (Eq. (4.13)). -/
 theorem polyAvgWeight_ge {γ : ℝ} {N : ℕ} (hN : 2 ≤ N) (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
     {η : EuclideanSpace ℝ (Fin N)} (hη : η ∈ energySimplex N 1) :
     1 - (1 - γ) / ((N : ℝ) - 1) ≤ polyAvgWeight γ N η := by
@@ -1103,7 +1103,7 @@ theorem polyAvgWeight_nonneg {γ : ℝ} {N : ℕ} (hN : 2 ≤ N) (hγ : γ ∈ S
     (Finset.sum_nonneg fun k _ ↦ polyWeight_nonneg hN hγ (coord_mem_Icc hη k))
 
 /-- The polynomial weighted projection operator
-`P̃^{(γ)} = (1 / N) ∑_k m_N^{(γ)}(η_k) P_k` on `H_{N,1}` (equation `\label{wabnd2}`). -/
+`P̃^{(γ)} = (1 / N) ∑_k m_N^{(γ)}(η_k) P_k` on `H_{N,1}` (Eq. (4.14)). -/
 def polyWeightedProjOp (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
     EnergySpace N 1 →L[ℝ] EnergySpace N 1 :=
   avgMulProjOp N (polyWeight γ N) (((N : ℝ) / ((N : ℝ) - 1)) ^ γ) (ratio_rpow_nonneg hN)
@@ -1155,7 +1155,7 @@ theorem polyWeightedProjOp_constOne (γ : ℝ) (N : ℕ) (hN : 2 ≤ N)
     (Filter.Eventually.of_forall fun η ↦ (polyAvgWeight_def γ N η).symm)
 
 /-- The bilinear polynomial reduced Dirichlet form
-`G̃_{γ,N}(f, g) = ∫ W̃^{(γ)} f g dσ_N - ⟪f, P̃^{(γ)} g⟫` (equation `\label{Dtodef}`). -/
+`G̃_{γ,N}(f, g) = ∫ W̃^{(γ)} f g dσ_N - ⟪f, P̃^{(γ)} g⟫` (Eq. (4.15)). -/
 def polyReducedForm (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
     (f g : EnergySpace N 1) : ℝ :=
   ∫ η, polyAvgWeight γ N η * (f η * g η) ∂uniformSimplexMeasure N 1 -
@@ -1235,7 +1235,7 @@ theorem polyReducedForm_smul_right (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : γ
     polyReducedForm γ N hN hγ f (c • g) = c * polyReducedForm γ N hN hγ f g := by
   rw [polyReducedForm_symm, polyReducedForm_smul_left, polyReducedForm_symm]
 
-/-- Sum-of-integrals representation of `G̃_{γ,N}(f, f)` (equation `\label{wabnd1B}` RHS). -/
+/-- Sum-of-integrals representation of `G̃_{γ,N}(f, f)` (Eq. (4.12) RHS). -/
 theorem polyReducedForm_self_eq_sum_integral (γ : ℝ) (N : ℕ) (hN : 2 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) (f : EnergySpace N 1) :
     polyReducedForm γ N hN hγ f f =
@@ -1258,7 +1258,7 @@ theorem polyReducedForm_nonneg (γ : ℝ) (N : ℕ) (hN : 2 ≤ N) (hγ : γ ∈
     with η hη
   exact mul_nonneg (polyWeight_nonneg hN hγ (coord_mem_Icc hη k)) (sq_nonneg _)
 
-/-- Form comparison `G̃_{γ,N}(f, f) ≤ G_{γ,N}(f, f)` (equation `\label{wabnd1B}`). -/
+/-- Form comparison `G̃_{γ,N}(f, f) ≤ G_{γ,N}(f, f)` (Eq. (4.12)). -/
 theorem reducedForm_ge_polyReducedForm {γ : ℝ} {N : ℕ} (hN : 2 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) (f : EnergySpace N 1) :
     polyReducedForm γ N hN hγ f f ≤ reducedForm γ N hN hγ.1 f f := by
@@ -1283,7 +1283,7 @@ theorem reducedForm_ge_polyReducedForm {γ : ℝ} {N : ℕ} (hN : 2 ≤ N)
   exact mul_le_mul_of_nonneg_right
     (polyWeight_le_sliceWeight hN hγ (coord_mem_Icc hη k)) (sq_nonneg _)
 
-/-- Remark `\label{GTREM}`: any spectral gap lower bound for `G̃_{γ,N}` yields the same lower
+/-- Remark 4.6: any spectral gap lower bound for `G̃_{γ,N}` yields the same lower
 bound for `Γ_{γ,N}`. -/
 theorem le_reducedGap_of_polyReducedForm {γ : ℝ} {N : ℕ} (hN : 2 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) {c : ℝ}

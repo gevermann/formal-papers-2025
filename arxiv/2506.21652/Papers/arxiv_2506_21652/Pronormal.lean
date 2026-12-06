@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iffat Jahan, Ananya Manas, "Pronormal
-   L-subgroups of an L-group", arXiv:2506.21652, https://arxiv.org/abs/2506.21652, DOI:
+   L-subgroups of an L-group", arXiv:2506.21652 (v1), https://arxiv.org/abs/2506.21652, DOI:
    https://doi.org/10.5391/IJFIS.2024.24.1.61. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,16 +17,17 @@ public import PaperLib.GroupTheory.LatticeSubgroup.Nilpotent
 public import PaperLib.GroupTheory.LatticeSubgroup.Pronormal
 
 /-!
-# Pronormal $L$-Subgroups and Normality in `arXiv:2506.21652`
+# Pronormal $L$-Subgroups and Normality in `arXiv:2506.21652v1`
 
 Formalization of Sections 3 and 4 (excluding the two concrete finite examples) of Iffat Jahan and
-Ananya Manas, *"Pronormal $L$-subgroups of an $L$-group"* (`arXiv:2506.21652`), proved in Lean with
-standard axioms:
+Ananya Manas, *"Pronormal $L$-subgroups of an $L$-group"* (`arXiv:2506.21652v1`), proved in Lean
+with standard Lean axioms:
 
 1. **Pronormal $L$-subgroups (Section 3)**:
    - Level-subgroup characterization of $L$-point conjugates (`lvl_conj`).
    - Characterization of pronormality for characteristic $L$-subgroups over a nontrivial frame
-     (`ofSubgroup_isPronormalIn`, `ofSubgroup_isPronormalIn_iff`).
+     (`ofSubgroup_isPronormalIn`, `ofSubgroup_isPronormalIn_iff`, and sharpness
+     `ofSubgroup_isPronormalIn_of_subsingleton`).
    - Compatibility of conjugation and level subsets with group homomorphisms (`hom_conj`,
      `hom_conj_mem`, `hom_lev`, `hom_lev_subgroup`), preservation of pronormality under surjective
      homomorphisms when the ambient $L$-group satisfies the sup-property (`hom_prn`), and level
@@ -54,6 +55,7 @@ standard axioms:
 - `Papers.arxiv_2506_21652.lvl_conj`,
   `Papers.arxiv_2506_21652.ofSubgroup_isPronormalIn`,
   `Papers.arxiv_2506_21652.ofSubgroup_isPronormalIn_iff`,
+  `Papers.arxiv_2506_21652.ofSubgroup_isPronormalIn_of_subsingleton`,
   `Papers.arxiv_2506_21652.hom_conj`, `Papers.arxiv_2506_21652.hom_conj_mem`,
   `Papers.arxiv_2506_21652.hom_lev`, `Papers.arxiv_2506_21652.hom_lev_subgroup`,
   `Papers.arxiv_2506_21652.hom_prn`, `Papers.arxiv_2506_21652.lev_prn`.
@@ -74,40 +76,51 @@ standard axioms:
 
 ## Source correspondence
 
-Formalizes Sections 3 and 4 of
-`Pronormal_L-subgroups_of_an_L-group.tex`:
-- Section 3: `lvl_conj`.
-- Section 3 (characteristic subgroup pronormality characterization):
-  `ofSubgroup_isPronormalIn`, `ofSubgroup_isPronormalIn_iff`.
-- Section 3:
-  `hom_conj`, `hom_conj_mem`, `hom_lev`, `hom_lev_subgroup`, `hom_prn`, `lev_prn`.
-- Section 4: `nor_conj`, `nor_conj_eq_of_tip_eq`, `nor_prn`.
-- Section 4: `defn_norm1_isNormalIn`,
-  `defn_norm1_largest`, `isNormalIn_iff_normalizer_eq`, `oneSidedNormalizerCand`,
-  `def_norm_counterexample`, `def_norm_symm`, `def_norm_symm_point`,
-  `def_norm_of_isOfFinOrder`, `def_norm_of_finite`.
-- Section 4: `prn_norm`,
-  `conj_prod`, `conj_prod_of_comm`, `conj_prod_normal`, `prn_setp`.
-- Section 4 (maximal $L$-subgroups are pronormal): `max_prn`.
-- Section 4: `con_nc`, `prn_subgp`,
-  `subprn`.
-- Section 4: `subnormal`, `chain_nc`, `chain_nc_of_normal_chain`, `nil_subnormal`,
-  `nil_norprn`.
+Formalizes Sections 3 and 4 of `Pronormal_L-subgroups_of_an_L-group.tex`:
+- Theorem 3.2 (lines 232–234): `lvl_conj`.
+- Theorem 3.4 (lines 246–248): `ofSubgroup_isPronormalIn`, `ofSubgroup_isPronormalIn_iff`,
+  `ofSubgroup_isPronormalIn_of_subsingleton`.
+- Lemma 3.5 (lines 334–337): `hom_conj`, `hom_conj_mem`.
+- Lemma 3.6 (lines 339–343): `hom_lev`, `hom_lev_subgroup`.
+- Theorem 3.7 (lines 345–347): `hom_prn`.
+- Theorem 3.8 (lines 381–384): `lev_prn`.
+- Lemma 4.1 (lines 424–427): `nor_conj`, `nor_conj_eq_of_tip_eq`.
+- Theorem 4.2 (lines 429–431): `nor_prn`.
+- Definition 4.4 (lines 481–486): `defn_norm1_isNormalIn`, `defn_norm1_largest`,
+  `isNormalIn_iff_normalizer_eq`.
+- Theorem 4.5 (lines 490–493): `oneSidedNormalizerCand`, `def_norm_counterexample`,
+  `def_norm_symm`, `def_norm_symm_point`, `def_norm_of_isOfFinOrder`, `def_norm_of_finite`.
+- Theorem 4.6 (lines 495–497): `prn_norm`.
+- Lemma 4.7 (lines 533–537): `conj_prod`, `conj_prod_of_comm`, `conj_prod_normal`.
+- Theorem 4.8 (lines 539–541): `prn_setp`.
+- Theorem 4.10 (lines 604–606): `max_prn`.
+- Lemma 4.13 (lines 644–647): `con_nc`.
+- Lemma 4.14 (lines 664–667): `prn_subgp`.
+- Theorem 4.15 (lines 669–671): `subprn`.
+- Lemma 4.19 (lines 736–739): `subnormal`.
+- Lemma 4.20 (lines 741–746): `chain_nc`, `chain_nc_of_normal_chain`.
+- Theorem 4.21 (lines 750–752): `nil_subnormal`.
+- Corollary 4.22 (lines 756–758): `nil_norprn`.
 
 ## Formalization Notes
 
-- `\label{def_norm}` claims that `⋃ { a_z ∈ μ | η^{a_z} ⊆ η }` equals the coset normalizer
-  `LSubgroup.normalizer η μ` (and defines an $L$-subgroup of `μ`) for an arbitrary group `G`.
-  On infinite groups with elements of infinite order, this one-sided supremum need not be
-  inversion-invariant (hence need not be an $L$-subgroup) and can strictly exceed
-  `LSubgroup.normalizer η μ`; see `def_norm_counterexample` on `Equiv.Perm ℤ`. The sharp
-  repairs are the two-sided conjugate characterization `def_norm_symm` for arbitrary groups and
-  the one-sided recovery `def_norm_of_isOfFinOrder` / `def_norm_of_finite` on torsion or finite
-  groups. Downstream results (`prn_norm` and `max_prn`) hold unconditionally over any frame using
-  the coset normalizer `LSubgroup.normalizer`.
+- Theorem 3.4 (`Pronormal_L-subgroups_of_an_L-group.tex:246–248`) implicitly assumes `0 ≠ 1` in
+  `L` (using `1 > 0` in the proof at lines 260–261); this is made explicit via `[Nontrivial L]`
+  in `ofSubgroup_isPronormalIn_iff` and shown necessary for the `1_H` pronormal in `1_K` → `H`
+  pronormal in `K` direction (Theorem 3.4 `⇐`) in `ofSubgroup_isPronormalIn_of_subsingleton`.
+- Theorem 4.5 (`Pronormal_L-subgroups_of_an_L-group.tex:490–493`) claims that
+  `⋃ { a_z ∈ μ | η^{a_z} ⊆ η }` equals the coset normalizer `LSubgroup.normalizer η μ` (and
+  defines an $L$-subgroup of `μ`) for an arbitrary group `G`. On infinite groups with elements of
+  infinite order, this one-sided supremum need not be inversion-invariant (hence need not be an
+  $L$-subgroup) and can strictly exceed `LSubgroup.normalizer η μ`; see
+  `def_norm_counterexample` on `Equiv.Perm ℤ`. The sharp repairs are the two-sided conjugate
+  characterization `def_norm_symm` for arbitrary groups and the one-sided recovery
+  `def_norm_of_isOfFinOrder` / `def_norm_of_finite` on torsion or finite groups. Downstream
+  results (`prn_norm` and `max_prn`) hold unconditionally over any frame using the coset
+  normalizer `LSubgroup.normalizer`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_21652
 
@@ -150,6 +163,18 @@ theorem ofSubgroup_isPronormalIn_iff {G L : Type*} [Group G] [Order.Frame L] [No
     (LSubgroup.ofSubgroup (L := L) H).IsPronormalIn (LSubgroup.ofSubgroup K) ↔
       H.IsPronormalIn K :=
   LSubgroup.ofSubgroup_isPronormalIn_iff hHK
+
+/-- Sharpness of `[Nontrivial L]` in `ofSubgroup_isPronormalIn_iff`: over any trivial complete
+lattice (`Subsingleton L`, where `0 = 1`), `LSubgroup.ofSubgroup S` equals `⊤` for every subgroup
+`S`, so `LSubgroup.ofSubgroup H` is unconditionally pronormal in `LSubgroup.ofSubgroup K` even
+when `H` is not pronormal in `K`. -/
+theorem ofSubgroup_isPronormalIn_of_subsingleton {G L : Type*} [Group G] [CompleteLattice L]
+    [Subsingleton L] (H K : Subgroup G) :
+    (LSubgroup.ofSubgroup (L := L) H).IsPronormalIn (LSubgroup.ofSubgroup K) := by
+  have heq : ∀ S : Subgroup G, LSubgroup.ofSubgroup (L := L) S = ⊤ := fun S ↦
+    LSubgroup.ext (funext fun _ ↦ Subsingleton.elim _ _)
+  rw [heq H, heq K]
+  exact LSubgroup.isPronormalIn_self ⊤
 
 /-- Homomorphic images over a frame commute with $L$-point conjugation:
 `(η.conjPt a z).map f = (η.map f).conjPt a (f z)`. (Generalizes the source statement by
@@ -247,7 +272,7 @@ theorem isNormalIn_iff_normalizer_eq {G L : Type*} [Group G] [Order.Frame L]
 corresponding to `⋃ { a_z ∈ μ | η^{a_z} ⊆ η }`. On torsion and finite groups it equals
 `LSubgroup.normalizer η μ`, whereas on infinite non-torsion groups it can fail to be an
 $L$-subgroup. -/
-def oneSidedNormalizerCand {G L : Type*} [Group G] [CompleteLattice L]
+@[expose] def oneSidedNormalizerCand {G L : Type*} [Group G] [CompleteLattice L]
     (η μ : LSubgroup G L) (x : G) : L :=
   ⨆ a ∈ {a : L | a ≤ μ x ∧ η.conjPt a x ≤ η}, a
 
@@ -283,7 +308,7 @@ theorem oneSidedNormalizerCand_eq_iSup_point {G L : Type*} [Group G] [CompleteLa
       exact bot_le
 
 /-- Pointwise stabilizer in `Equiv.Perm ℤ` of the non-positive integers `{n : ℤ | n ≤ 0}`. -/
-def permIntFixNonpos : Subgroup (Equiv.Perm ℤ) where
+@[expose] def permIntFixNonpos : Subgroup (Equiv.Perm ℤ) where
   carrier := {σ : Equiv.Perm ℤ | ∀ n : ℤ, n ≤ 0 → σ n = n}
   mul_mem' hσ hτ n hn := by
     rw [Equiv.Perm.mul_apply, hτ n hn, hσ n hn]

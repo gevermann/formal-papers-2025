@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shuzhen Lv, Philip B. Zhang, "Joint
    equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal shadings",
-   arXiv:2501.00357, https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2501.00357 (v3), https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -19,7 +19,8 @@ import Mathlib.Tactic.FinCases
 
 Dihedral equidistributions linking the minus-antipodal `(123, 321)` mesh pattern pairs `A25`–`A32`,
 together with exact largest-element slot-insertion transition formulas for both components of
-`pairA25` from Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357`, `mesh_pattern_123_321-r2.tex`).
+`pairA25` from Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357v3`,
+`mesh_pattern_123_321-v3.tex`).
 
 ## Main declarations
 
@@ -33,8 +34,8 @@ together with exact largest-element slot-insertion transition formulas for both 
 
 ## Source correspondence
 
-Corresponds to `mesh_pattern_123_321-r2.tex` (`arXiv:2501.00357`,
-lines 1353–1386) in the proof of `\label{thm-pairs-A25-32}`.
+Corresponds to `mesh_pattern_123_321-v3.tex` (`arXiv:2501.00357v3`, lines 1358–1390) in the proof
+of Theorem 6.
 
 ## Formalization Notes
 

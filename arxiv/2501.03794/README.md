@@ -4,10 +4,11 @@
 
 - **Title**: *Several facts about Theodor Wittstein, Gaetano Balducci, and some expressions of the net single premiums under their mortality assumption*
 - **Author(s)**: Andrius Grigutis, Eglė Matulevičiūtė, and Mindaugas Venckevičius
-- **Source**: https://arxiv.org/abs/2501.03794
-- **Source Paper License**: CC0-1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
-- **Copyright**: Dedicated to the public domain under CC0-1.0.
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source work. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
+- **Source**: https://arxiv.org/abs/2501.03794 (`arXiv:2501.03794v1`); DOI: https://doi.org/10.1007/s13385-025-00433-8
+- **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source work (`standard Lean axioms`: `propext`, `Classical.choice`, `Quot.sound`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 Lean 4 formalization of:
 
@@ -17,9 +18,9 @@ Lean 4 formalization of:
 
 ## Scope
 
-- **Domain guards**: Stand-alone closed-form $\mathrm{Ei}(\cdot)$ integral evaluations (`Lemmas.lean`), Proposition 3's $m = 1, 2$ closed forms for $T_x \nu^{T_x}$, and the zero-mortality $\mathrm{Ei}(\cdot)$ limit theorems carry the hypothesis `i ≠ 0` (equivalently $\delta = \log(1 + i) \ne 0$) so that arguments of $\mathrm{Ei}$ stay strictly away from its pole at $0$. Propositions 1, 4, and 6 hold for all `i > -1` because their $m \delta$ prefactor vanishes at $i = 0$, reducing those formulas to pure survival and time identities.
+- **Domain guards**: Stand-alone closed-form $\mathrm{Ei}(\cdot)$ integral evaluations (`Lemmas.lean`), Proposition 3's $m = 1, 2$ closed forms for $T_x \nu^{T_x}$, and the zero-mortality $\mathrm{Ei}(\cdot)$ limit theorems carry `i ≠ 0` (equivalently $\delta = \log(1 + i) \ne 0$) so that arguments of $\mathrm{Ei}$ stay strictly away from its pole at $0$ (whereas Propositions 1, 4, and 6 hold for all `i > -1` because their $m \delta$ prefactor vanishes at $i = 0$). Balducci–UDD discount dominance carries `0 ≤ i` (so $\nu \le 1$), and Balducci interpolation/denominator formulas require `0 < oneYrSurv` ($p_{x+k} > 0$), matching the source paper's standing positivity assumption $s(u) > 0$.
 - **Source statement repairs**: Four statement discrepancies in `arXiv:2501.03794v1` are formalized in their corrected mathematical form (`Interpolation.lean`, `Moments.lean`, `Subannual.lean`), accompanied by compiling counterexamples on genuine interpolated probability spaces in [`Errata.lean`](Papers/arxiv_2501_03794/Errata.lean) and detailed documentation in `## Formalization Notes`.
-- **Numerical examples**: Section 3's two illustrative mortality tables (linear survival table and discrete Weibull distribution) are formalized with concrete probability measures, joint satisfaction of all proposition hypotheses, exact closed-form moment identities, infinite-horizon limits, and Balducci–UDD dominance inequalities; the paper's 6-digit floating-point decimal approximations (`\approx`) are not evaluated numerically.
+- **Numerical examples**: Section 3's two illustrative mortality tables (linear survival table and discrete Weibull distribution) are formalized with concrete probability measures, joint satisfaction of all theorem hypotheses, exact closed-form moment identities, infinite-horizon limits for Propositions 1–6, and Balducci–UDD dominance inequalities; the paper's 6-digit floating-point decimal approximations (`\approx`) in Section 3 tables are not evaluated numerically.
 
 ## Mathematical Overview
 
@@ -33,20 +34,19 @@ Using canonical Lebesgue-density probability spaces (`uddTableMeasure` and `bald
 - **Dominance & Wittstein's identity** (Section 1 & Section 4): Balducci expectations dominate UDD expectations for piecewise antitone (or differentiable non-increasing) payoffs—in particular for the discount factor $\nu^{T_x}$ when $i \ge 0$—and are dominated by UDD for piecewise monotone (or differentiable non-decreasing) payoffs. Wittstein's identity ${}_{1-t}q_{x+t} = q_x (1 - t)/(1 - t q_x)$ is proved to characterize UDD (when $s(m) > 0 \implies s(m+1) > 0$), whereas Balducci satisfies ${}_{1-t}q_{x+t} = (1 - t) q_x$.
 - **Annual & deferred net single premium moments** (Section 2, Propositions 1–4 & Remarks 1–5): closed-form formulas for $\mathbb{E}[\nu^{m T_x} \mathbbm{1}_{\{l \le T_x < l+n\}}]$, $\mathbb{E}[T_x^m \mathbbm{1}_{\{l \le T_x < l+n\}}]$ (plus $m = 0, 1, 2$), $\mathbb{E}[(T_x \nu^{T_x})^m \mathbbm{1}_{\{l \le T_x < l+n\}}]$ (plus $m = 1, 2$), and $\mathbb{E}[(\lfloor T_x + 1 \rfloor \nu^{T_x})^m \mathbbm{1}_{\{l \le T_x < l+n\}}]$, together with whole-life ($n \to \infty$) limits, boundary asymptotics as $p_{x+k} \to 0$ or $q_{x+k} \to 0^+$, and the alternating series expansion of $\mathrm{Ei}(-z)$.
 - **Sub-annual fractional moments** (Section 2, Propositions 5–6 & Remark 6): repaired $m$-th moments of $\nu^{(\lfloor T_x j \rfloor + 1)/j}$, $(\lfloor T_x j \rfloor + 1)/j$, and $\lfloor j T_x + 1 \rfloor \nu^{T_x}$ over $[l + n_1/j,\, n + l + n_1/j)$, infinite-horizon limits, and small-mortality asymptotics.
-- **Illustrative tables** (Section 3, Examples 1–2): full instantiations of the linear table $s(k) = (100 - k)/100$ ($k \le 100$) and the discrete Weibull table $s(k) = \exp(-(k/50)^3)$, verifying joint consistency of all theorem hypotheses and applying the main moment and dominance results.
+- **Illustrative tables** (Section 3, Examples 1–2): full instantiations of the linear table $s(k) = (100 - k)/100$ ($k \le 100$) and the discrete Weibull table $s(k) = \exp(-(k/50)^3)$, verifying joint consistency of all theorem hypotheses and applying the main moment and dominance results across Propositions 1–6.
 
 ## Module Structure
 
 | Module | Source correspondence (`sn-article.tex`) | Contents |
 |:--- |:--- |:--- |
-| [`Papers/arxiv-2501.03794.lean`](Papers/arxiv_2501_03794/) | Entire paper | Umbrella module re-exporting all formalization modules |
-| [`Defs.lean`](Papers/arxiv_2501_03794/Defs.lean) | Sections 1, 2, 5 | Survival functions, `condAtAge`, `futureLifetime`, `IsUDDInterpolated`, `IsBalducciInterpolated`, `IsDiscreteSurvivalTable`, discount and $\mathrm{Ei}$-difference definitions |
-| [`Lemmas.lean`](Papers/arxiv_2501_03794/Lemmas.lean) | Section 1, Section 4 (`lem:spec_int`, `lem:j_times`, `lem:no_greater`) | Closed-form Balducci $\mathrm{Ei}$ integrals, sub-annual survival decrements, Balducci–UDD dominance inequalities |
-| [`Interpolation.lean`](Papers/arxiv_2501_03794/Interpolation.lean) | Section 1 (`UDD`, `Balducci`, `cond_dens_*`, `expectation`, `FM_*`) | `uddTableMeasure`, `balducciTableMeasure`, fractional-age derivatives, force-of-mortality monotonicity, expectation-density bridges, Wittstein's identity |
-| [`Moments.lean`](Papers/arxiv_2501_03794/Moments.lean) | Section 2 (Propositions 1–4, Remarks 1–5, eq. (approx)) | Moments of $\nu^{T_x}$, $T_x$, $T_x \nu^{T_x}$, $\lfloor T_x + 1 \rfloor \nu^{T_x}$, infinite-horizon limits, boundary limits, $\mathrm{Ei}(-z)$ series |
-| [`Subannual.lean`](Papers/arxiv_2501_03794/Subannual.lean) | Section 2 (`intervals`, Propositions 5–6, Remark 6) | Sub-annual interval partitions, repaired $j$-thly payable and $j$-thly increasing moments, $n \to \infty$ limits, `balducciSubEiDiff` limit |
-| [`Examples.lean`](Papers/arxiv_2501_03794/Examples.lean) | Section 3 (Examples 1–2, `Weibul`) | Linear and discrete Weibull survival tables, joint hypothesis checks, exact moment evaluations, limits, Balducci–UDD comparison |
-| [`Errata.lean`](Papers/arxiv_2501_03794/Errata.lean) | Section 1 (lines 170–173), Section 2 (Remark 5, Props 5–6), Section 3 (Ex 2) | Compiling counterexamples on genuine `balducciTableMeasure` and `uddTableMeasure` spaces for all four statement discrepancies |
+| [`Defs.lean`](Papers/arxiv_2501_03794/Defs.lean) | Sections 1–2, 5 (Eqs. (1)–(3), (7)–(10)) | Survival functions, `condAtAge`, `futureLifetime`, `IsUDDInterpolated`, `IsBalducciInterpolated`, `IsDiscreteSurvivalTable`, discount and $\mathrm{Ei}$-difference definitions |
+| [`Lemmas.lean`](Papers/arxiv_2501_03794/Lemmas.lean) | Section 1, Section 4 (Lemmas 1–3, Eqs. (4)–(6), (29)–(31)) | Closed-form Balducci $\mathrm{Ei}$ integrals, sub-annual survival decrements, Balducci–UDD dominance inequalities |
+| [`Interpolation.lean`](Papers/arxiv_2501_03794/Interpolation.lean) | Section 1, Section 4 (Eqs. (1)–(2), Force of Mortality, Lemma 1) | `uddTableMeasure`, `balducciTableMeasure`, fractional-age derivatives, force-of-mortality monotonicity, expectation-density bridges, Wittstein's identity |
+| [`Moments.lean`](Papers/arxiv_2501_03794/Moments.lean) | Section 2 (Propositions 1–4, Remarks 1–5, Eqs. (11)–(19)) | Moments of $\nu^{T_x}$, $T_x$, $T_x \nu^{T_x}$, $\lfloor T_x + 1 \rfloor \nu^{T_x}$, infinite-horizon limits, boundary limits, $\mathrm{Ei}(-z)$ series |
+| [`Subannual.lean`](Papers/arxiv_2501_03794/Subannual.lean) | Section 2 (Propositions 5–6, Remark 6, Eqs. (20)–(27)) | Sub-annual interval partitions, repaired $j$-thly payable and $j$-thly increasing moments, $n \to \infty$ limits, `balducciSubEiDiff` limit |
+| [`Examples.lean`](Papers/arxiv_2501_03794/Examples.lean) | Section 3 (Examples 1–2, Eq. (28), Propositions 1–6) | Linear and discrete Weibull survival tables, joint hypothesis checks, exact moment evaluations, infinite-horizon limits, Balducci–UDD comparison |
+| [`Errata.lean`](Papers/arxiv_2501_03794/Errata.lean) | Section 1 (`sn-article.tex:170–173`), Section 2 (Remark 5, Props 5–6), Section 3 (Ex 2) | Compiling counterexamples on genuine `balducciTableMeasure` and `uddTableMeasure` spaces for all four statement discrepancies |
 
 ## Formalization Notes
 
@@ -75,7 +75,7 @@ The notes below record the four statement discrepancies identified during formal
 - **Source location**: `sn-article.tex`, `arXiv:2501.03794v1`, Section 2, Proposition 5 (line 379), and Section 3, Example 2 (line 545).
 - **Note**: In Proposition 5's displayed formula, the first term sums over $l \le k \le n + l - 1$ with the inner sum restricted to $n_1 \le d \le j - 1$ for every $k$:
   $$\frac{1}{j} \sum_{k=l}^{n+l-1} \sum_{d=n_1}^{j-1} \cdots$$
-  For $n \ge 2$ and $n_1 \ge 1$, the sub-annual intervals $[k + d/j,\, k + (d+1)/j)$ with $0 \le d < n_1$ also lie inside $[l + n_1/j,\, n + l + n_1/j)$ on all intermediate years $l + 1 \le k \le n + l - 1$, so omitting them makes the printed right-hand side strictly smaller than $\mathbb{E}\bigl[(\nu^{([T_x j]+1)/j})^m \mathbbm{1}_{\{l*n_1 \le T_x < n + l*n_1\}}\bigr]$. In addition, positivity of one-year survival probabilities $p_{x+k} > 0$ (for $l \le k < n + l$, and for $k = n + l$ when $n_1 \ne 0$) is required for Balducci interpolation and the sub-annual denominators.
+  For $n \ge 2$ and $n_1 \ge 1$, the sub-annual intervals $[k + d/j,\, k + (d+1)/j)$ with $0 \le d < n_1$ also lie inside $[l + n_1/j,\, n + l + n_1/j)$ (denoted $l*n_1 \le T_x < n + l*n_1$ in the source) on all intermediate years $l + 1 \le k \le n + l - 1$, so omitting them makes the printed right-hand side strictly smaller than the true expectation $\mathbb{E}\bigl[(\nu^{(\lfloor T_x j \rfloor + 1)/j})^m \mathbbm{1}_{\{l + n_1/j \le T_x < n + l + n_1/j\}}\bigr]$. In Example 2 (`sn-article.tex:545`), the printed decimal approximations (`0.125392` and `0.0313064`) likewise reflect this omission, whereas the repaired limit is given by `Papers.arxiv_2501_03794.ex2_prop5_tendsto`. In addition, positivity of one-year survival probabilities $p_{x+k} > 0$ (for $l \le k < n + l$, and for $k = n + l$ when $n_1 \ne 0$) is required for Balducci interpolation and the sub-annual denominators.
 - **Counterexamples ([`Errata.lean`](Papers/arxiv_2501_03794/Errata.lean))**:
   - `Papers.arxiv_2501_03794.prop5_printed_lt_expectation_of_pos`: proves strict inequality between `prop5PrintedSum` and the true expectation whenever $n \ge 2$, $1 \le n_1 < j$, and survival/mortality probabilities are positive.
   - `Papers.arxiv_2501_03794.prop5_printed_linear_counterexample`: concrete strict inequality on the linear survival table ($x = 0$, $i = 1/20$, $l = 0$, $n = 2$, $j = 2$, $n_1 = 1$, $m = 1$).
@@ -92,6 +92,7 @@ The notes below record the four statement discrepancies identified during formal
   1. Both double sums over $l \le k \le n + l - 1$ restrict the inner sum to $n_1 \le d \le j - 1$ for every $k$, omitting $0 \le d < n_1$ on intermediate years $l + 1 \le k \le n + l - 1$ (which already yields a strict deficit at $i = 0$, where all exponential-integral terms vanish).
   2. In the final boundary exponential-integral sum (line 405), the index range is printed as $\sum_{d=n_1}^{j-1}$ instead of $\sum_{d=0}^{n_1-1}$, and the discount exponent prints an unbound index $q_{x+k}$ instead of $q_{x+n+l}$.
   3. When $n_1 \ne 0$, the final partial year $[n + l,\, n + l + n_1/j)$ also requires $p_{x+n+l} > 0$ and $q_{x+n+l} > 0$ (which are not covered by $l \le k \le n + l - 1$).
+  Similarly, in Example 2 (`sn-article.tex:547–548`), the printed decimal approximations (`10.1107` and `114.207`) differ from the true infinite-horizon limits (`Papers.arxiv_2501_03794.ex2_prop6_tendsto`).
 - **Counterexamples ([`Errata.lean`](Papers/arxiv_2501_03794/Errata.lean))**:
   - `Papers.arxiv_2501_03794.prop6_printed_intermediate_counterexample`: on the linear survival table at $i = 0$ (eliminating exponential-integral terms), $l = 0$, $n = 2$, $j = 2$, $n_1 = 1$, $m = 1$, `prop6PrintedSum` is strictly less than the true expectation.
   - `Papers.arxiv_2501_03794.prop6_printed_boundary_ei_counterexample`: on the linear survival table at $n = 1$ (no intermediate years), $l = 0$, $j = 3$, $n_1 = 1$, $m = 1$, $i = 1/20$, even with the unbound $q_{x+k}$ disambiguated to $q_{x+n+l}$, `prop6PrintedSum` is strictly less than the true expectation.

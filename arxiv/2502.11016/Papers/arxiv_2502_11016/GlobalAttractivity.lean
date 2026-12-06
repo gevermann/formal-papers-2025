@@ -47,7 +47,7 @@ Theorem 3.4 of `arXiv:2502.11016v1`:
 ## Source correspondence
 
 Corresponds to `document-principal2.tex` (`arXiv:2502.11016v1`),
-Section 3, Theorem 3.4 (`\label{teo-principal}`, lines 541–599).
+Section 3, Theorem 3.4 (lines 541–599).
 
 ## Formalization Notes
 

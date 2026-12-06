@@ -46,16 +46,16 @@ spectral decomposition, and general analytical solution from Section 4 of Volody
 - `Papers.arxiv_2510_26427.matM`, `matM1`, `matM1_rank`, `lift9To12`, `matM2`: $12 \times 12$
   evolution matrix $\mathcal{M}$, rank-$3$ constraint matrix $\mathcal{M}_1$, and reduced
   $9 \times 9$ system matrix $\mathcal{M}_2$.
-- `Papers.arxiv_2510_26427.matM2_charpoly`, `vecH1`–`vecH9`, `torusGeneralSolution9`,
-  `torusGeneralSolution9_solves_ode`, `torusGeneralSolution9_complete`: characteristic polynomial,
-  eigenbasis, and complete analytical general solution on $C(T)$.
+- `Papers.arxiv_2510_26427.matM2_charpoly`, `matM2_det_sub_smul_one`, `vecH1`–`vecH9`,
+  `torusGeneralSolution9`, `torusGeneralSolution9_solves_ode`, `torusGeneralSolution9_complete`:
+  characteristic polynomial, eigenbasis, and complete analytical general solution on $C(T)$.
 
 ## Source correspondence
 
-- `Maxwell_arxiv.tex`, Section 4 (`\label{4.10}`–`\label{4.21}`).
+- `Maxwell_arxiv.tex`, Section 4, Eqs. (4.10)–(4.21) (`Maxwell_arxiv.tex:760–940`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_26427
 
@@ -64,10 +64,10 @@ combinatorial torus $C(T)$. -/
 abbrev TorusIdx := ZMod 2 × ZMod 2
 
 /-- Forward shift $\tau_1$ modulo $2$ along the first torus coordinate. -/
-def tauT1 (p : TorusIdx) : TorusIdx := (p.1 + 1, p.2)
+@[expose] def tauT1 (p : TorusIdx) : TorusIdx := (p.1 + 1, p.2)
 
 /-- Forward shift $\tau_2$ modulo $2$ along the second torus coordinate. -/
-def tauT2 (p : TorusIdx) : TorusIdx := (p.1, p.2 + 1)
+@[expose] def tauT2 (p : TorusIdx) : TorusIdx := (p.1, p.2 + 1)
 
 @[simp] theorem tauT1_apply (p : TorusIdx) : tauT1 p = (p.1 + 1, p.2) := rfl
 @[simp] theorem tauT2_apply (p : TorusIdx) : tauT2 p = (p.1, p.2 + 1) := rfl
@@ -154,25 +154,25 @@ instance : Module ℝ TorusForm1 where
 
 /-- Quotient projection $\mathbb{Z}^2 \to \mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z}$
 implementing the boundary identifications of $C(T)$. -/
-def gridToTorus (p : Grid2) : TorusIdx := ((p.1 : ZMod 2), (p.2 : ZMod 2))
+@[expose] def gridToTorus (p : Grid2) : TorusIdx := ((p.1 : ZMod 2), (p.2 : ZMod 2))
 
 @[simp] theorem gridToTorus_apply (p : Grid2) :
     gridToTorus p = ((p.1 : ZMod 2), (p.2 : ZMod 2)) := rfl
 
 /-- Periodic lift of a torus $0$-form to $K^0(2)$. -/
-def torusToForm2D0 : TorusForm0 →ₗ[ℝ] Form2D0 where
+@[expose] def torusToForm2D0 : TorusForm0 →ₗ[ℝ] Form2D0 where
   toFun H p := H (gridToTorus p)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- Periodic lift of a torus $1$-form to $K^1(2)$. -/
-def torusToForm2D1 : TorusForm1 →ₗ[ℝ] Form2D1 where
+@[expose] def torusToForm2D1 : TorusForm1 →ₗ[ℝ] Form2D1 where
   toFun E := ⟨fun p => E.c1 (gridToTorus p), fun p => E.c2 (gridToTorus p)⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- Periodic lift of a torus $2$-form to $K^2(2)$. -/
-def torusToForm2D2 : TorusForm2 →ₗ[ℝ] Form2D2 where
+@[expose] def torusToForm2D2 : TorusForm2 →ₗ[ℝ] Form2D2 where
   toFun B p := B (gridToTorus p)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -189,7 +189,8 @@ def torusToForm2D2 : TorusForm2 →ₗ[ℝ] Form2D2 where
 @[simp] theorem torusToForm2D2_apply (B : TorusForm2) (p : Grid2) :
     torusToForm2D2 B p = B (gridToTorus p) := rfl
 
-/-- Verification of the boundary identifications on $C(T)$ (`\label{4.10}`). -/
+/-- Verification of the boundary identifications on $C(T)$
+(Eq. (4.10), `Maxwell_arxiv.tex:760–763`). -/
 theorem torus_boundary_identifications (H : TorusForm0) (E : TorusForm1) :
     (torusToForm2D0 H (1, 1) = torusToForm2D0 H (3, 1) ∧
      torusToForm2D0 H (1, 1) = torusToForm2D0 H (1, 3) ∧
@@ -203,13 +204,13 @@ theorem torus_boundary_identifications (H : TorusForm0) (E : TorusForm1) :
   refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩⟩ <;> rfl
 
 /-- Discrete exterior derivative $d^c : K^0(T) \to K^1(T)$. -/
-def dcTorus0 : TorusForm0 →ₗ[ℝ] TorusForm1 where
+@[expose] def dcTorus0 : TorusForm0 →ₗ[ℝ] TorusForm1 where
   toFun H := ⟨fun p => H (tauT1 p) - H p, fun p => H (tauT2 p) - H p⟩
   map_add' H₁ H₂ := by ext <;> simp <;> ring
   map_smul' r H := by ext <;> simp <;> ring
 
 /-- Discrete exterior derivative $d^c : K^1(T) \to K^2(T)$. -/
-def dcTorus1 : TorusForm1 →ₗ[ℝ] TorusForm2 where
+@[expose] def dcTorus1 : TorusForm1 →ₗ[ℝ] TorusForm2 where
   toFun E p := (E.c2 (tauT1 p) - E.c2 p) - (E.c1 (tauT2 p) - E.c1 p)
   map_add' E₁ E₂ := by ext p; simp; ring
   map_smul' r E := by ext p; simp; ring
@@ -252,19 +253,19 @@ noncomputable def cochainComplexTorus : CochainComplex (ModuleCat ℝ) ℕ :=
         rfl)
 
 /-- Discrete Hodge star $\ast : K^0(T) \to K^2(T)$ on the combinatorial torus. -/
-def starTorus0 : TorusForm0 →ₗ[ℝ] TorusForm2 where
+@[expose] def starTorus0 : TorusForm0 →ₗ[ℝ] TorusForm2 where
   toFun H := H
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- Discrete Hodge star $\ast : K^1(T) \to K^1(T)$ on the combinatorial torus. -/
-def starTorus1 : TorusForm1 →ₗ[ℝ] TorusForm1 where
+@[expose] def starTorus1 : TorusForm1 →ₗ[ℝ] TorusForm1 where
   toFun E := ⟨fun p => -E.c2 (tauT2 p), fun p => E.c1 (tauT1 p)⟩
   map_add' E₁ E₂ := by ext <;> simp; ring
   map_smul' r E := by ext <;> simp
 
 /-- Discrete Hodge star $\ast : K^2(T) \to K^0(T)$ on the combinatorial torus. -/
-def starTorus2 : TorusForm2 →ₗ[ℝ] TorusForm0 where
+@[expose] def starTorus2 : TorusForm2 →ₗ[ℝ] TorusForm0 where
   toFun B p := B (tauT1 (tauT2 p))
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -307,16 +308,16 @@ theorem torusToForm2D_star1 (E : TorusForm1) :
       zmod2_sub_one]
 
 /-- Pointwise time derivative on $K^0(T)$. -/
-noncomputable def dtTorus0 (H : ℝ → TorusForm0) (t : ℝ) : TorusForm0 :=
+@[expose] noncomputable def dtTorus0 (H : ℝ → TorusForm0) (t : ℝ) : TorusForm0 :=
   fun p => deriv (fun s => H s p) t
 
 /-- Pointwise time derivative on $K^1(T)$. -/
-noncomputable def dtTorus1 (E : ℝ → TorusForm1) (t : ℝ) : TorusForm1 where
+@[expose] noncomputable def dtTorus1 (E : ℝ → TorusForm1) (t : ℝ) : TorusForm1 where
   c1 p := deriv (fun s => (E s).c1 p) t
   c2 p := deriv (fun s => (E s).c2 p) t
 
 /-- Pointwise time derivative on $K^2(T)$. -/
-noncomputable def dtTorus2 (B : ℝ → TorusForm2) (t : ℝ) : TorusForm2 :=
+@[expose] noncomputable def dtTorus2 (B : ℝ → TorusForm2) (t : ℝ) : TorusForm2 :=
   fun p => deriv (fun s => B s p) t
 
 @[simp] theorem dtTorus0_apply (H : ℝ → TorusForm0) (t : ℝ) (p : TorusIdx) :
@@ -332,14 +333,14 @@ noncomputable def dtTorus2 (B : ℝ → TorusForm2) (t : ℝ) : TorusForm2 :=
     dtTorus2 B t p = deriv (fun s => B s p) t := rfl
 
 /-- Semi-discrete Maxwell's equations on the combinatorial torus $C(T)$
-(`\label{4.11}`–`\label{4.13}`). -/
+(Eqs. (4.11)–(4.13), `Maxwell_arxiv.tex:795–818`). -/
 structure IsSemiDiscreteMaxwellTorus (E : ℝ → TorusForm1) (H : ℝ → TorusForm0)
     (D : ℝ → TorusForm1) (B : ℝ → TorusForm2) (J : ℝ → TorusForm1) (Q : ℝ → TorusForm2) : Prop where
-  /-- Faraday's law on $C(T)$ (`\label{4.11}`). -/
+  /-- Faraday's law on $C(T)$ (Eq. (4.11), `Maxwell_arxiv.tex:795–800`). -/
   faraday : ∀ t, dcTorus1 (E t) = -dtTorus2 B t
-  /-- Ampère's law on $C(T)$ (`\label{4.13}`). -/
+  /-- Ampère's law on $C(T)$ (Eq. (4.13), `Maxwell_arxiv.tex:809–818`). -/
   ampere : ∀ t, dcTorus0 (H t) = dtTorus1 D t + J t
-  /-- Electric Gauss's law on $C(T)$ (`\label{4.12}`). -/
+  /-- Electric Gauss's law on $C(T)$ (Eq. (4.12), `Maxwell_arxiv.tex:802–807`). -/
   gaussElectric : ∀ t, dcTorus1 (D t) = Q t
 
 /-- Pack $(E, H) \in K^1(T) \times K^0(T)$ into the $12$-component column vector
@@ -360,7 +361,7 @@ def packEH (E : TorusForm1) (H : TorusForm0) : Fin 12 → ℝ
   | 11 => H (0, 0)
 
 /-- Unpack a $12$-component state vector into $(E, H) \in K^1(T) \times K^0(T)$. -/
-def unpackEH (x : Fin 12 → ℝ) : TorusForm1 × TorusForm0 :=
+@[expose] def unpackEH (x : Fin 12 → ℝ) : TorusForm1 × TorusForm0 :=
   (⟨fun p => match p with
       | (1, 1) => x 0
       | (0, 1) => x 1
@@ -390,6 +391,7 @@ theorem packEH_eq (E : TorusForm1) (H : TorusForm0) :
     packEH E H = ![E.c1 (1, 1), E.c1 (0, 1), E.c2 (1, 0), E.c2 (1, 1),
       E.c1 (1, 0), E.c1 (0, 0), E.c2 (0, 0), E.c2 (0, 1),
       H (1, 1), H (0, 1), H (1, 0), H (0, 0)] := by
+  cases E
   ext i
   fin_cases i <;> rfl
 
@@ -406,7 +408,7 @@ theorem unpackEH_snd (x : Fin 12 → ℝ) (p : TorusIdx) :
       | (1, 1) => x 8 | (0, 1) => x 9 | (1, 0) => x 10 | (0, 0) => x 11 := rfl
 
 /-- The $12 \times 12$ evolution matrix $\mathcal{M}$ in
-$\frac{d}{dt}[EH]^\top = \mathcal{M} [EH]^\top$ (`\label{4.18}`). -/
+$\frac{d}{dt}[EH]^\top = \mathcal{M} [EH]^\top$ (Eq. (4.18), `Maxwell_arxiv.tex:865–867`). -/
 def matM : Matrix (Fin 12) (Fin 12) ℝ :=
   ![![0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 1],
     ![0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 1, 0],
@@ -421,15 +423,17 @@ def matM : Matrix (Fin 12) (Fin 12) ℝ :=
     ![1, 0, 1, 0, -1, 0, -1, 0, 0, 0, 0, 0],
     ![0, 1, -1, 0, 0, -1, 1, 0, 0, 0, 0, 0]]
 
-/-- The $4 \times 8$ Gauss-constraint matrix $\mathcal{M}_1$ (`\label{4.19}`). -/
-def matM1 : Matrix (Fin 4) (Fin 8) ℝ :=
+/-- The $4 \times 8$ Gauss-constraint matrix $\mathcal{M}_1$
+(Eq. (4.19), `Maxwell_arxiv.tex:869–871`). -/
+@[expose] def matM1 : Matrix (Fin 4) (Fin 8) ℝ :=
   ![![1, -1, -1, 1, 0, 0, 0, 0],
     ![-1, 1, 0, 0, 0, 0, -1, 1],
     ![0, 0, 1, -1, 1, -1, 0, 0],
     ![0, 0, 0, 0, -1, 1, 1, -1]]
 
-/-- The $4 \times 12$ extension of $\mathcal{M}_1$ acting on $[EH]^\top$ (`\label{4.19}`). -/
-def matM1Ext : Matrix (Fin 4) (Fin 12) ℝ :=
+/-- The $4 \times 12$ extension of $\mathcal{M}_1$ acting on $[EH]^\top$
+(Eq. (4.19), `Maxwell_arxiv.tex:869–871`). -/
+@[expose] def matM1Ext : Matrix (Fin 4) (Fin 12) ℝ :=
   ![![1, -1, -1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
     ![-1, 1, 0, 0, 0, 0, -1, 1, 0, 0, 0, 0],
     ![0, 0, 1, -1, 1, -1, 0, 0, 0, 0, 0, 0],
@@ -450,7 +454,7 @@ theorem matM1Ext_eq :
 /-- Equivalence between the charge-free natural-unit ($\varepsilon_0 = \mu_0 = 1$, $Q = 0$, $J = 0$)
 torus Maxwell system and the matrix differential-algebraic system
 $\frac{d}{dt}[EH]^\top = \mathcal{M}[EH]^\top$, $\mathcal{M}_1[EH]^\top = 0$
-(`\label{4.16}`–`\label{4.19}`). -/
+(Eqs. (4.16)–(4.19), `Maxwell_arxiv.tex:833–871`). -/
 theorem maxwellTorus_iff_matrix_ode {E D : ℝ → TorusForm1} {H : ℝ → TorusForm0}
     {B : ℝ → TorusForm2} (hD : ∀ t, D t = starTorus1 (E t))
     (hB : ∀ t, B t = starTorus0 (H t)) :
@@ -697,11 +701,11 @@ theorem matM1_rank : matM1.rank = 3 := by
   exact le_antisymm hle hge
 
 /-- Linear embedding $\mathbb{R}^9 \to \mathbb{R}^{12}$ parameterizing the kernel of
-$\mathcal{M}_1$ via `\label{4.20}`:
+$\mathcal{M}_1$ via Eq. (4.20) (`Maxwell_arxiv.tex:910–914`):
 $E^1_{1,1} = E^1_{2,1} - E^2_{2,2} + E^2_{2,1}$,
 $E^2_{1,2} = E^2_{1,1} - E^2_{2,2} + E^2_{2,1}$,
 $E^1_{1,2} = E^1_{2,2} + E^2_{2,2} - E^2_{2,1}$. -/
-def lift9To12 : (Fin 9 → ℝ) →ₗ[ℝ] (Fin 12 → ℝ) where
+@[expose] def lift9To12 : (Fin 9 → ℝ) →ₗ[ℝ] (Fin 12 → ℝ) where
   toFun y := ![y 0 - y 3 + y 4, y 0, y 1 - y 3 + y 4, y 1, y 2 + y 3 - y 4,
     y 2, y 3, y 4, y 5, y 6, y 7, y 8]
   map_add' y z := by
@@ -715,7 +719,8 @@ theorem lift9To12_apply (y : Fin 9 → ℝ) :
     lift9To12 y = ![y 0 - y 3 + y 4, y 0, y 1 - y 3 + y 4, y 1, y 2 + y 3 - y 4,
       y 2, y 3, y 4, y 5, y 6, y 7, y 8] := rfl
 
-/-- Exact parameterization of the constraint $\mathcal{M}_1 [EH]^\top = 0$ (`\label{4.20}`). -/
+/-- Exact parameterization of the constraint $\mathcal{M}_1 [EH]^\top = 0$
+(Eq. (4.20), `Maxwell_arxiv.tex:910–914`). -/
 theorem ker_matM1Ext_iff (x : Fin 12 → ℝ) :
     matM1Ext.mulVec x = 0 ↔ ∃ y : Fin 9 → ℝ, x = lift9To12 y := by
   constructor
@@ -733,7 +738,8 @@ theorem ker_matM1Ext_iff (x : Fin 12 → ℝ) :
     fin_cases r <;>
       simp [matM1Ext, lift9To12, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] <;> ring
 
-/-- The reduced $9 \times 9$ system matrix $\mathcal{M}_2$ (`\label{4.21}`). -/
+/-- The reduced $9 \times 9$ system matrix $\mathcal{M}_2$
+(Eq. (4.21), `Maxwell_arxiv.tex:917–940`). -/
 def matM2 : Matrix (Fin 9) (Fin 9) ℝ :=
   ![![0, 0, 0, 0, 0, -1, 0, 1, 0],
     ![0, 0, 0, 0, 0, 0, 0, 1, -1],
@@ -746,7 +752,8 @@ def matM2 : Matrix (Fin 9) (Fin 9) ℝ :=
     ![1, -1, -1, 2, -1, 0, 0, 0, 0]]
 
 /-- Intertwining $\mathcal{M} \cdot \mathrm{lift}(y) = \mathrm{lift}(\mathcal{M}_2 \cdot y)$
-reducing the $12$-equation system `\label{4.18}` to the $9$-equation system `\label{4.21}`. -/
+reducing the $12$-equation system Eq. (4.18) (`Maxwell_arxiv.tex:865–867`) to the $9$-equation
+system Eq. (4.21) (`Maxwell_arxiv.tex:917–919`). -/
 theorem matM_mulVec_lift9To12 (y : Fin 9 → ℝ) :
     matM.mulVec (lift9To12 y) = lift9To12 (matM2.mulVec y) := by
   ext i
@@ -772,11 +779,12 @@ noncomputable def vecH5 : Fin 9 → ℝ := ![-1 / 2, 1 / 2, 1 / 2, -1 / 2, -1 / 
 
 /-- Vector $\mathbf{h}_5^{\mathrm{paper}} = [-1/2, 1/2, 1/2, -1/2, -1/2, -1, 0, 0, 0]^\top$ as
 printed in `Maxwell_arxiv.tex:956` (with $0$ instead of $1$ in the ninth coordinate). -/
-noncomputable def vecH5_paper : Fin 9 → ℝ := ![-1 / 2, 1 / 2, 1 / 2, -1 / 2, -1 / 2, -1, 0, 0, 0]
+noncomputable def vecH5Paper : Fin 9 → ℝ := ![-1 / 2, 1 / 2, 1 / 2, -1 / 2, -1 / 2, -1, 0, 0, 0]
 
 /-- Eigenvector $\mathbf{h}_6 = [1/2, 1/2, -1/2, -1/2, -1/2, 0, -1, 1, 0]^\top$ for
 $\lambda = 2$. -/
-noncomputable def vecH6 : Fin 9 → ℝ := ![1 / 2, 1 / 2, -1 / 2, -1 / 2, -1 / 2, 0, -1, 1, 0]
+@[expose] noncomputable def vecH6 : Fin 9 → ℝ :=
+  ![1 / 2, 1 / 2, -1 / 2, -1 / 2, -1 / 2, 0, -1, 1, 0]
 
 theorem vecH6_eq : vecH6 = ![1 / 2, 1 / 2, -1 / 2, -1 / 2, -1 / 2, 0, -1, 1, 0] := rfl
 
@@ -817,16 +825,16 @@ theorem matM2_mulVec_vecH5 : matM2.mulVec vecH5 = (-2 : ℝ) • vecH5 := by
     simp [matM2, vecH5, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] <;>
     norm_num
 
-/-- Counterexample showing `vecH5_paper` (`Maxwell_arxiv.tex:956`) is not an eigenvector of
+/-- Counterexample showing `vecH5Paper` (`Maxwell_arxiv.tex:956`) is not an eigenvector of
 $\mathcal{M}_2$ for $\lambda = -2$: entry $8$ (the ninth coordinate) gives $-2 \neq 0$. -/
 theorem vecH5_paper_not_eigenvector :
-    matM2.mulVec vecH5_paper ≠ (-2 : ℝ) • vecH5_paper ∧
-      (matM2.mulVec vecH5_paper) 8 = -2 ∧ ((-2 : ℝ) • vecH5_paper) 8 = 0 := by
-  have h08 : vecH5_paper 8 = 0 := by simp [vecH5_paper]
-  have h8a : (matM2.mulVec vecH5_paper) 8 = -2 := by
-    simp [matM2, vecH5_paper, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
+    matM2.mulVec vecH5Paper ≠ (-2 : ℝ) • vecH5Paper ∧
+      (matM2.mulVec vecH5Paper) 8 = -2 ∧ ((-2 : ℝ) • vecH5Paper) 8 = 0 := by
+  have h08 : vecH5Paper 8 = 0 := by simp [vecH5Paper]
+  have h8a : (matM2.mulVec vecH5Paper) 8 = -2 := by
+    simp [matM2, vecH5Paper, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
     norm_num
-  have h8b : ((-2 : ℝ) • vecH5_paper) 8 = 0 := by simp [h08]
+  have h8b : ((-2 : ℝ) • vecH5Paper) 8 = 0 := by simp [h08]
   refine ⟨fun h => ?_, h8a, h8b⟩
   have h8 := congr_fun h 8
   rw [h8a, h8b] at h8
@@ -930,9 +938,10 @@ private theorem invBasisMat_mul_matM2_mul_basisMat :
     invBasisMat * (matM2 * basisMat) = blockDiagM2 := by
   rw [matM2_mul_basisMat, ← Matrix.mul_assoc, invBasisMat_mul_basisMat, Matrix.one_mul]
 
-/-- Characteristic polynomial of $\mathcal{M}_2$:
-$\det(\lambda I - \mathcal{M}_2) = \lambda^3 (\lambda - 2)^2 (\lambda + 2)^2 (\lambda^2 + 8)$
-(up to sign $(-1)^9 = -1$ with $\det(\mathcal{M}_2 - \lambda I)$ in `Maxwell_arxiv.tex:944`). -/
+/-- Monic characteristic polynomial of $\mathcal{M}_2$ in Mathlib's
+$\det(\lambda I - \mathcal{M}_2)$ convention: $\det(\lambda I - \mathcal{M}_2) =
+\lambda^3 (\lambda - 2)^2 (\lambda + 2)^2 (\lambda^2 + 8)$ (see `matM2_det_sub_smul_one` for the
+paper's $\det(\mathcal{M}_2 - \lambda I)$ convention in `Maxwell_arxiv.tex:944`). -/
 theorem matM2_charpoly :
     matM2.charpoly =
       Polynomial.X ^ 3 * (Polynomial.X - Polynomial.C 2) ^ 2 *
@@ -969,8 +978,32 @@ theorem matM2_charpoly :
     simp
   rw [hd7, hb2]
 
+/-- Characteristic polynomial of $\mathcal{M}_2$ in the paper's $\det(\mathcal{M}_2 - \lambda I)$
+convention (`Maxwell_arxiv.tex:942–945`, where $\mathcal{M}_3$ is a typographical slip for
+$\mathcal{M}_2$):
+$\det(\mathcal{M}_2 - \lambda I) =
+-\lambda^3 (\lambda - 2)^2 (\lambda + 2)^2 (\lambda^2 + 8)$. -/
+theorem matM2_det_sub_smul_one :
+    (matM2.map Polynomial.C -
+      (Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin 9) (Fin 9) (Polynomial ℝ))).det =
+      -(Polynomial.X ^ 3 * (Polynomial.X - Polynomial.C 2) ^ 2 *
+        (Polynomial.X + Polynomial.C 2) ^ 2 * (Polynomial.X ^ 2 + Polynomial.C 8)) := by
+  have hneg :
+      matM2.map Polynomial.C -
+        (Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin 9) (Fin 9) (Polynomial ℝ)) =
+        -Matrix.charmatrix matM2 := by
+    ext i j
+    by_cases hij : i = j
+    · subst hij
+      simp [Matrix.charmatrix, Matrix.scalar_apply]
+    · simp [Matrix.charmatrix, Matrix.scalar_apply, hij]
+  rw [hneg, Matrix.det_neg, Fintype.card_fin]
+  have hchar : (Matrix.charmatrix matM2).det = matM2.charpoly := rfl
+  rw [hchar, matM2_charpoly, show (-1 : Polynomial ℝ) ^ 9 = -1 by norm_num, neg_one_mul]
+
 /-- General nine-parameter analytical solution $[\tilde{E}H]^\top(t)$ of
-$\frac{d}{dt}[\tilde{E}H]^\top = \mathcal{M}_2 [\tilde{E}H]^\top$ (`\label{4.21}`). -/
+$\frac{d}{dt}[\tilde{E}H]^\top = \mathcal{M}_2 [\tilde{E}H]^\top$
+(Eq. (4.21), `Maxwell_arxiv.tex:917–919`). -/
 noncomputable def torusGeneralSolution9 (c : Fin 9 → ℝ) (t : ℝ) : Fin 9 → ℝ :=
   c 0 • vecH1 + c 1 • vecH2 + c 2 • vecH3 +
     (c 3 * Real.exp (-2 * t)) • vecH4 +
@@ -990,8 +1023,8 @@ noncomputable def torusGeneralSolution9 (c : Fin 9 → ℝ) (t : ℝ) : Fin 9 �
   simp [torusGeneralSolution9]
 
 /-- General nine-parameter analytical solution $[EH]^\top(t)$ of the full $12$-component
-combinatorial torus system (`\label{4.18}`–`\label{4.20}`). -/
-noncomputable def torusGeneralSolution12 (c : Fin 9 → ℝ) (t : ℝ) : Fin 12 → ℝ :=
+combinatorial torus system (Eqs. (4.18)–(4.20), `Maxwell_arxiv.tex:865–914`). -/
+@[expose] noncomputable def torusGeneralSolution12 (c : Fin 9 → ℝ) (t : ℝ) : Fin 12 → ℝ :=
   lift9To12 (torusGeneralSolution9 c t)
 
 @[simp] theorem torusGeneralSolution12_apply (c : Fin 9 → ℝ) (t : ℝ) :
@@ -1381,5 +1414,17 @@ theorem torusPaperOscillatory_not_solution (c8 c9 : ℝ) (hne : c8 ≠ c9) :
   intro heq
   apply hne
   linarith
+
+attribute [nolint defsWithUnderscore] TorusIdx tauT1 tauT2 TorusForm0
+  TorusForm1.c1 TorusForm1.c2 TorusForm2
+  instZeroTorusForm1 instAddTorusForm1 instNegTorusForm1 instSubTorusForm1
+  instSMulNatTorusForm1 instSMulIntTorusForm1 instSMulRealTorusForm1
+  instAddCommGroupTorusForm1 instModuleRealTorusForm1
+  gridToTorus torusToForm2D0 torusToForm2D1 torusToForm2D2
+  dcTorus0 dcTorus1 cochainComplexTorus starTorus0 starTorus1 starTorus2
+  dtTorus0 dtTorus1 dtTorus2 packEH unpackEH
+  matM matM1 matM1Ext lift9To12 matM2
+  vecH1 vecH2 vecH3 vecH4 vecH5 vecH5Paper vecH6 vecH7 vecH8 vecH9
+  vecHBasis basisMat invBasisMat torusGeneralSolution9 torusGeneralSolution12
 
 end Papers.arxiv_2510_26427

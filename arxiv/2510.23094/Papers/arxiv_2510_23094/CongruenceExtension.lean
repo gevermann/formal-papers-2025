@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaohao Liu, Heyan Wang, Wenjuan Chen, "The
-   completeness and congruences of quasi-Boolean algebras", arXiv:2510.23094,
+   completeness and congruences of quasi-Boolean algebras", arXiv:2510.23094v1,
    https://arxiv.org/abs/2510.23094. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,14 +10,15 @@ module
 -/
 
 public import Mathlib.Order.BooleanSubalgebra
-public import Mathlib.Order.SymmDiff
 public import Papers.arxiv_2510_23094.Preliminaries
+
+import Mathlib.Order.SymmDiff
 
 /-!
 # Subalgebras and the Congruence Extension Property of Quasi-Boolean Algebras
 
 This module formalizes the first part of Section 5 (lines 548–624) of Xiaohao Liu, Heyan Wang, and
-Wenjuan Chen, *The completeness and congruences of quasi-Boolean algebras* (`arXiv:2510.23094`),
+Wenjuan Chen, *The completeness and congruences of quasi-Boolean algebras* (`arXiv:2510.23094v1`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -56,19 +57,19 @@ under standard Lean axioms.
 ## Source correspondence
 
 * Section 5 intro (lines 550–553): `QBSubalgebra`, `QBCon.restrict`, `HasCEP`.
-* Lemma 5.1 (`\label{B CEP}`, lines 555–557): `booleanExtendCon`,
+* Lemma 5.1 (lines 555–557): `booleanExtendCon`,
   `booleanAlgebra_exists_congruence_extension`, `booleanSubalgebra_exists_congruence_extension`,
   `hasCEP_booleanVariety`.
-* Lemma 5.2 (`\label{Lemma 5}`, lines 561–567): `flatExtendCon`,
+* Lemma 5.2 (lines 561–567): `flatExtendCon`,
   `flat_exists_congruence_extension`, `hasCEP_flatVariety`.
-* Lemma 5.3 (`\label{Lemma 6}`, lines 570–576): `quotChiConOf`, `quotTauConOf`,
+* Lemma 5.3 (lines 570–576): `quotChiConOf`, `quotTauConOf`,
   `comap_subdirectEmbedding_quotChiConOf_prod_quotTauConOf`, `exists_quotChi_quotTau_congruences`.
-* Lemma 5.4 (`\label{Lemma 7}`, lines 578–584): `chiCon_restrict`, `tauCon_restrict`.
-* Lemma 5.5 (`\label{Lem subalgebra}`, lines 586–592): `quotChiSubalgebraEmbedding`,
+* Lemma 5.4 (lines 578–584): `chiCon_restrict`, `tauCon_restrict`.
+* Lemma 5.5 (lines 586–592): `quotChiSubalgebraEmbedding`,
   `quotChiSubalgebra`, `quotTauSubalgebraEmbedding`, `quotTauSubalgebra`.
-* Theorem 5.1 (`\label{QB CEP}`, lines 594–601): `qbExtendCon`, `qb_exists_congruence_extension`,
+* Theorem 5.1 (lines 594–601): `qbExtendCon`, `qb_exists_congruence_extension`,
   `hasCEP_qbVariety`.
-* Example 5.1 (`\label{Example E}`, lines 606–623): `qb4SubalgebraQB6`, `quotChiQB6IsoQB2`,
+* Example 5.1 (lines 606–623): `qb4SubalgebraQB6`, `quotChiQB6IsoQB2`,
   `quotTauQB6IsoF5`, `qb6EmbeddingQB2ProdF5`, `example51Theta1Prime`, `example51Theta2Prime`,
   `example51ExtendedCon`, `example51ProdCon_restrict`.
 
@@ -77,7 +78,7 @@ under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23094
 
@@ -263,13 +264,13 @@ instance instQuasiBooleanAlgebra (S : QBSubalgebra Q) : QuasiBooleanAlgebra S wh
   compl_compl _ := Subtype.ext (QuasiBooleanAlgebra.compl_compl _)
 
 /-- Canonical `QB`-embedding of a subalgebra `S` into its ambient algebra `Q`. -/
-def subtype (S : QBSubalgebra Q) : QBEmbedding S Q :=
+@[expose] def subtype (S : QBSubalgebra Q) : QBEmbedding S Q :=
   ⟨⟨Subtype.val, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩, Subtype.coe_injective⟩
 
 @[simp, grind =] theorem subtype_apply (S : QBSubalgebra Q) (x : S) : S.subtype x = (x : Q) := rfl
 
 /-- Canonical `QB`-embedding between nested subalgebras `S₁ ≤ S₂`. -/
-def inclusion {S₁ S₂ : QBSubalgebra Q} (h : S₁ ≤ S₂) : QBEmbedding S₁ S₂ :=
+@[expose] def inclusion {S₁ S₂ : QBSubalgebra Q} (h : S₁ ≤ S₂) : QBEmbedding S₁ S₂ :=
   ⟨⟨Set.inclusion h, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩, Set.inclusion_injective h⟩
 
 @[simp, grind =] theorem coe_inclusion_apply {S₁ S₂ : QBSubalgebra Q} (h : S₁ ≤ S₂) (x : S₁) :
@@ -277,7 +278,7 @@ def inclusion {S₁ S₂ : QBSubalgebra Q} (h : S₁ ≤ S₂) : QBEmbedding S�
 
 variable (Q) in
 /-- Canonical `QB`-isomorphism between `(⊤ : QBSubalgebra Q)` and `Q`. -/
-def topIso : QBIso (⊤ : QBSubalgebra Q) Q :=
+@[expose] def topIso : QBIso (⊤ : QBSubalgebra Q) Q :=
   ⟨Equiv.Set.univ Q, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩
 
 @[simp, grind =] theorem topIso_apply (x : (⊤ : QBSubalgebra Q)) : topIso Q x = (x : Q) := rfl
@@ -297,14 +298,14 @@ theorem isIrregular_iff_coe {S : QBSubalgebra Q} {x : S} : IsIrregular x ↔ IsI
 
 /-- A subalgebra `S` is flat if and only if the ambient quasi-Boolean algebra `Q` is flat. -/
 theorem isFlat_iff_ambient (S : QBSubalgebra Q) : IsFlat S ↔ IsFlat Q := by
-  rw [isFlat_iff, isFlat_iff, Subtype.ext_iff, val_top, val_bot]
+  rw [isFlat_iff, isFlat_iff, Subtype.ext_iff, S.val_top, S.val_bot]
 
 /-- Every subalgebra of a flat quasi-Boolean algebra is flat. -/
 theorem isFlat_of_isFlat (S : QBSubalgebra Q) (hQ : IsFlat Q) : IsFlat S :=
   (S.isFlat_iff_ambient).mpr hQ
 
 /-- Direct product of two subalgebras as a subalgebra of `Q₁ × Q₂`. -/
-def prod {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
+@[expose] def prod {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
     (S₁ : QBSubalgebra Q₁) (S₂ : QBSubalgebra Q₂) : QBSubalgebra (Q₁ × Q₂) where
   carrier := (S₁ : Set Q₁) ×ˢ (S₂ : Set Q₂)
   sup_mem' hx hy := ⟨S₁.sup_mem hx.1 hy.1, S₂.sup_mem hx.2 hy.2⟩
@@ -317,7 +318,7 @@ def prod {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q�
     p ∈ S₁.prod S₂ ↔ p.1 ∈ S₁ ∧ p.2 ∈ S₂ := Iff.rfl
 
 /-- Canonical `QB`-isomorphism between `S₁ × S₂` and `S₁.prod S₂`. -/
-def prodIso {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
+@[expose] def prodIso {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
     (S₁ : QBSubalgebra Q₁) (S₂ : QBSubalgebra Q₂) : QBIso (S₁ × S₂) (S₁.prod S₂) :=
   ⟨⟨fun p ↦ ⟨(p.1.1, p.2.1), p.1.2, p.2.2⟩, fun q ↦ (⟨q.1.1, q.2.1⟩, ⟨q.1.2, q.2.2⟩),
     fun _ ↦ rfl, fun _ ↦ rfl⟩, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩
@@ -369,7 +370,7 @@ theorem symmDiff_mem (S : QBSubalgebra B) {x y : B} (hx : x ∈ S) (hy : y ∈ S
     ((x ∆ y : S) : B) = (x : B) ∆ (y : B) := rfl
 
 /-- Convert a `QBSubalgebra B` of a Boolean algebra `B` to a Mathlib `BooleanSubalgebra B`. -/
-def toBooleanSubalgebra (S : QBSubalgebra B) : _root_.BooleanSubalgebra B where
+@[expose] def toBooleanSubalgebra (S : QBSubalgebra B) : _root_.BooleanSubalgebra B where
   carrier := S
   supClosed' _ hx _ hy := S.sup_mem hx hy; infClosed' _ hx _ hy := S.inf_mem hx hy
   compl_mem' hx := S.compl_mem hx; bot_mem' := S.bot_mem
@@ -383,7 +384,7 @@ end Boolean
 end QBSubalgebra
 
 /-- Convert a Mathlib `BooleanSubalgebra B` to a `QBSubalgebra B`. -/
-def BooleanSubalgebra.toQBSubalgebra {B : Type*} [BooleanAlgebra B]
+@[expose] def BooleanSubalgebra.toQBSubalgebra {B : Type*} [BooleanAlgebra B]
     (L : _root_.BooleanSubalgebra B) : QBSubalgebra B :=
   ⟨L, L.sup_mem, L.inf_mem, L.compl_mem, L.bot_mem⟩
 
@@ -394,7 +395,7 @@ def BooleanSubalgebra.toQBSubalgebra {B : Type*} [BooleanAlgebra B]
     x ∈ BooleanSubalgebra.toQBSubalgebra L ↔ x ∈ L := Iff.rfl
 
 /-- Canonical `QB`-embedding of a `BooleanSubalgebra B` into `B`. -/
-def BooleanSubalgebra.qbSubtype {B : Type*} [BooleanAlgebra B]
+@[expose] def BooleanSubalgebra.qbSubtype {B : Type*} [BooleanAlgebra B]
     (L : _root_.BooleanSubalgebra B) : QBEmbedding L B :=
   ⟨⟨Subtype.val, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩, Subtype.coe_injective⟩
 
@@ -403,7 +404,7 @@ def BooleanSubalgebra.qbSubtype {B : Type*} [BooleanAlgebra B]
 
 /-- Canonical `QB`-isomorphism between a `BooleanSubalgebra B` and its `QBSubalgebra B`
 counterpart. -/
-def BooleanSubalgebra.isoToQBSubalgebra {B : Type*} [BooleanAlgebra B]
+@[expose] def BooleanSubalgebra.isoToQBSubalgebra {B : Type*} [BooleanAlgebra B]
     (L : _root_.BooleanSubalgebra B) : QBIso L (BooleanSubalgebra.toQBSubalgebra L) :=
   ⟨Equiv.refl _, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩
 
@@ -414,7 +415,7 @@ def BooleanSubalgebra.isoToQBSubalgebra {B : Type*} [BooleanAlgebra B]
 
 /-- Order isomorphism between `QBSubalgebra B` and Mathlib's `BooleanSubalgebra B` on any Boolean
 algebra `B`. -/
-def QBSubalgebra.orderIsoBooleanSubalgebra (B : Type*) [BooleanAlgebra B] :
+@[expose] def QBSubalgebra.orderIsoBooleanSubalgebra (B : Type*) [BooleanAlgebra B] :
     QBSubalgebra B ≃o _root_.BooleanSubalgebra B where
   toFun := QBSubalgebra.toBooleanSubalgebra; invFun := BooleanSubalgebra.toQBSubalgebra
   left_inv _ := QBSubalgebra.ext fun _ ↦ Iff.rfl
@@ -422,7 +423,7 @@ def QBSubalgebra.orderIsoBooleanSubalgebra (B : Type*) [BooleanAlgebra B] :
   map_rel_iff' := Iff.rfl
 
 /-- The regular elements $\mathscr{R}(Q)$ of `Q` bundled as a `QBSubalgebra Q`. -/
-def regularQBSubalgebra (Q : Type*) [QuasiBooleanAlgebra Q] : QBSubalgebra Q :=
+@[expose] def regularQBSubalgebra (Q : Type*) [QuasiBooleanAlgebra Q] : QBSubalgebra Q :=
   ⟨regularSet Q, fun _ _ ↦ isRegular_sup _ _, fun _ _ ↦ isRegular_inf _ _,
     fun hx ↦ hx.compl, isRegular_bot⟩
 
@@ -432,7 +433,7 @@ def regularQBSubalgebra (Q : Type*) [QuasiBooleanAlgebra Q] : QBSubalgebra Q :=
     x ∈ regularQBSubalgebra Q ↔ IsRegular x := Iff.rfl
 
 /-- Canonical `QB`-isomorphism between `regularQBSubalgebra Q` and `RegularSubalgebra Q`. -/
-def regularQBSubalgebraIso (Q : Type*) [QuasiBooleanAlgebra Q] :
+@[expose] def regularQBSubalgebraIso (Q : Type*) [QuasiBooleanAlgebra Q] :
     QBIso (regularQBSubalgebra Q) (RegularSubalgebra Q) :=
   ⟨⟨fun x ↦ ⟨x.1, x.2⟩, fun x ↦ ⟨x.val, x.property⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩,
     fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩
@@ -445,7 +446,7 @@ section Subalgebra
 variable {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
 
 /-- Preimage of a subalgebra along a `QB`-homomorphism. -/
-def comapSubalgebra (f : QBHom Q₁ Q₂) (S : QBSubalgebra Q₂) : QBSubalgebra Q₁ where
+@[expose] def comapSubalgebra (f : QBHom Q₁ Q₂) (S : QBSubalgebra Q₂) : QBSubalgebra Q₁ where
   carrier := f ⁻¹' S
   sup_mem' hx hy := by change f (_ ⊔ _) ∈ S; rw [f.map_sup]; exact S.sup_mem hx hy
   inf_mem' hx hy := by change f (_ ⊓ _) ∈ S; rw [f.map_inf]; exact S.inf_mem hx hy
@@ -456,7 +457,7 @@ def comapSubalgebra (f : QBHom Q₁ Q₂) (S : QBSubalgebra Q₂) : QBSubalgebra
     x ∈ f.comapSubalgebra S ↔ f x ∈ S := Iff.rfl
 
 /-- The range of a `QB`-homomorphism `f : QBHom Q₁ Q₂` as a subalgebra of `Q₂`. -/
-def rangeSubalgebra (f : QBHom Q₁ Q₂) : QBSubalgebra Q₂ where
+@[expose] def rangeSubalgebra (f : QBHom Q₁ Q₂) : QBSubalgebra Q₂ where
   carrier := Set.range f
   sup_mem' := by rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩; exact ⟨x ⊔ y, f.map_sup x y⟩
   inf_mem' := by rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩; exact ⟨x ⊓ y, f.map_inf x y⟩
@@ -475,7 +476,7 @@ instance instDecidableMemRangeSubalgebra [Fintype Q₁] [DecidableEq Q₂] (f : 
   fun _ ↦ Fintype.decidableExistsFintype
 
 /-- Restriction of the codomain of a `QB`-homomorphism `f` to its range subalgebra. -/
-def rangeRestrict (f : QBHom Q₁ Q₂) : QBHom Q₁ f.rangeSubalgebra :=
+@[expose] def rangeRestrict (f : QBHom Q₁ Q₂) : QBHom Q₁ f.rangeSubalgebra :=
   ⟨fun x ↦ ⟨f x, ⟨x, rfl⟩⟩, fun x y ↦ Subtype.ext (f.map_sup x y),
     fun x y ↦ Subtype.ext (f.map_inf x y), fun x ↦ Subtype.ext (f.map_compl x),
     Subtype.ext f.map_bot⟩
@@ -490,7 +491,7 @@ end QBHom
 
 /-- Any `QB`-embedding `e : QBEmbedding Q₁ Q₂` induces a `QB`-isomorphism onto its range
 subalgebra `e.toQBHom.rangeSubalgebra`. -/
-noncomputable def QBEmbedding.equivRange {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁]
+@[expose] noncomputable def QBEmbedding.equivRange {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁]
     [QuasiBooleanAlgebra Q₂] (e : QBEmbedding Q₁ Q₂) : QBIso Q₁ e.toQBHom.rangeSubalgebra :=
   QBIso.ofBijective (f := e.toQBHom.rangeRestrict)
     ⟨fun _ _ h ↦ e.injective (congrArg Subtype.val h), e.toQBHom.surjective_rangeRestrict⟩
@@ -507,7 +508,7 @@ variable {Q Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q] [QuasiBooleanAlgebra Q₁
   [QuasiBooleanAlgebra Q₂]
 
 /-- Restriction $\theta^{\mathbf{D}} \cap D_0^2$ of a congruence `θ` on `Q` to a subalgebra `S`. -/
-def restrict (S : QBSubalgebra Q) (θ : QBCon Q) : QBCon S := θ.comap S.subtype.toQBHom
+@[expose] def restrict (S : QBSubalgebra Q) (θ : QBCon Q) : QBCon S := θ.comap S.subtype.toQBHom
 
 theorem restrict_def (S : QBSubalgebra Q) (θ : QBCon Q) :
     θ.restrict S = θ.comap S.subtype.toQBHom := rfl
@@ -518,9 +519,9 @@ theorem restrict_eq_iff {S : QBSubalgebra Q} {θ : QBCon Q} {θ₀ : QBCon S} :
   ⟨fun h _ _ ↦ h ▸ Iff.rfl, fun h ↦ QBCon.ext h⟩
 
 @[simp] theorem restrict_bot (S : QBSubalgebra Q) : (⊥ : QBCon Q).restrict S = ⊥ :=
-  QBCon.ext fun _ _ ↦ Subtype.ext_iff.symm
+  QBCon.ext fun _ _ ↦ by rw [restrict_apply S]; exact Subtype.ext_iff.symm
 @[simp] theorem restrict_top (S : QBSubalgebra Q) : (⊤ : QBCon Q).restrict S = ⊤ :=
-  QBCon.ext fun _ _ ↦ Iff.rfl
+  QBCon.ext fun _ _ ↦ by rw [restrict_apply S]; rfl
 @[simp] theorem restrict_inf (S : QBSubalgebra Q) (θ₁ θ₂ : QBCon Q) :
     (θ₁ ⊓ θ₂).restrict S = θ₁.restrict S ⊓ θ₂.restrict S := rfl
 
@@ -536,7 +537,7 @@ end QBCon
 
 /-- Order isomorphism between congruence lattices `QBCon Q₁` and `QBCon Q₂` induced by a
 `QB`-isomorphism `e : QBIso Q₁ Q₂`. -/
-def QBIso.conEquiv {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
+@[expose] def QBIso.conEquiv {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
     (e : QBIso Q₁ Q₂) : QBCon Q₁ ≃o QBCon Q₂ where
   toFun θ := θ.comap e.symm.toQBHom; invFun θ := θ.comap e.toQBHom
   left_inv θ := by ext x y; simp
@@ -559,7 +560,7 @@ theorem QBIso.conEquiv_apply_map_iff {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q�
 /-- A class of quasi-Boolean algebras specified by `P` has the congruence extension property (CEP)
 if for every algebra `D` satisfying `P`, every subalgebra `D₀` of `D`, and every congruence `θ₀` on
 `D₀`, there exists a congruence `θ` on `D` whose restriction `θ.restrict D₀` equals `θ₀`. -/
-def HasCEP (P : ∀ (Q : Type u) [QuasiBooleanAlgebra Q], Prop) : Prop :=
+@[expose] def HasCEP (P : ∀ (Q : Type u) [QuasiBooleanAlgebra Q], Prop) : Prop :=
   ∀ (D : Type u) [QuasiBooleanAlgebra D], P D →
     ∀ (D₀ : QBSubalgebra D) (θ₀ : QBCon D₀), ∃ θ : QBCon D, θ.restrict D₀ = θ₀
 
@@ -607,8 +608,8 @@ private theorem symmDiff_inf_le_sup_symmDiff {α : Type*} [BooleanAlgebra α] (x
 /-- Explicit least congruence on a Boolean algebra `B` extending a congruence `θ₀` on a subalgebra
 `B₀`, relating `x` and `y` iff `x ∆ y` is bounded by some element `a ∈ B₀` in the `⊥`-class of
 `θ₀`. -/
-def booleanExtendCon {B : Type u} [BooleanAlgebra B] (B₀ : QBSubalgebra B) (θ₀ : QBCon B₀) :
-    QBCon B where
+@[expose] def booleanExtendCon {B : Type u} [BooleanAlgebra B]
+    (B₀ : QBSubalgebra B) (θ₀ : QBCon B₀) : QBCon B where
   r x y := ∃ a : B₀, θ₀ a ⊥ ∧ x ∆ y ≤ (a : B)
   iseqv := by
     refine ⟨fun x ↦ ⟨⊥, θ₀.refl ⊥, by simp⟩,
@@ -686,8 +687,8 @@ section FlatCEP
 
 /-- Explicit congruence $\theta' = \theta_0 \cup \Delta_F$ on a flat quasi-Boolean algebra `F`
 extending a congruence `θ₀` on a subalgebra `F₀`. -/
-def flatExtendCon {F : Type u} [QuasiBooleanAlgebra F] (hF : IsFlat F) (F₀ : QBSubalgebra F)
-    (θ₀ : QBCon F₀) : QBCon F where
+@[expose] def flatExtendCon {F : Type u} [QuasiBooleanAlgebra F] (hF : IsFlat F)
+    (F₀ : QBSubalgebra F) (θ₀ : QBCon F₀) : QBCon F where
   r x y := (∃ (hx : x ∈ F₀) (hy : y ∈ F₀), θ₀ ⟨x, hx⟩ ⟨y, hy⟩) ∨ x = y
   iseqv := by
     refine ⟨fun _ ↦ Or.inr rfl,
@@ -755,7 +756,7 @@ private theorem sup_self_of_inf_eq (x y : Q) :
 
 /-- The Boolean quotient congruence $\theta_1$ on $\mathbf{Q}/\chi$ associated to `θ : QBCon Q`,
 relating `x/χ` and `y/χ` iff `θ (x ⊔ x) (y ⊔ y)`. -/
-def quotChiConOf (θ : QBCon Q) : QBCon (QuotChi Q) where
+@[expose] def quotChiConOf (θ : QBCon Q) : QBCon (QuotChi Q) where
   r := _root_.Quotient.lift₂ (fun x y ↦ θ (x ⊔ x) (y ⊔ y)) (by
     intro _ _ _ _ hx hy
     exact propext <| by rw [chiCon_iff_sup_self.mp hx, chiCon_iff_sup_self.mp hy])
@@ -832,7 +833,7 @@ private theorem tauFactorRel_wd_left {θ : QBCon Q} {x x' y : Q} (hx : tauCon Q 
 /-- The flat quotient congruence $\theta_2$ on $\mathbf{Q}/\tau$ associated to `θ : QBCon Q`,
 relating `x/τ` and `y/τ` iff `θ x y` or both `x` and `y` are `θ`-congruent to their regular
 projections `x ⊔ x` and `y ⊔ y`. -/
-def quotTauConOf (θ : QBCon Q) : QBCon (QuotTau Q) where
+@[expose] def quotTauConOf (θ : QBCon Q) : QBCon (QuotTau Q) where
   r := _root_.Quotient.lift₂ (fun x y ↦ θ x y ∨ (θ x (x ⊔ x) ∧ θ y (y ⊔ y))) (by
     intro _ _ _ _ hx hy
     refine propext ((tauFactorRel_wd_left hx).trans ?_)
@@ -924,7 +925,7 @@ variable {Q : Type u} [QuasiBooleanAlgebra Q]
 
 /-- Canonical `QB`-embedding `θ₀.Quotient → θ.Quotient` induced whenever a congruence `θ` on `Q`
 restricts to `θ₀` on a subalgebra `Q₀`. -/
-def QBCon.quotientSubalgebraEmbedding (Q₀ : QBSubalgebra Q) {θ : QBCon Q} {θ₀ : QBCon Q₀}
+@[expose] def QBCon.quotientSubalgebraEmbedding (Q₀ : QBSubalgebra Q) {θ : QBCon Q} {θ₀ : QBCon Q₀}
     (h : θ.restrict Q₀ = θ₀) : QBEmbedding θ₀.Quotient θ.Quotient where
   toQBHom := θ₀.lift (θ.mkQuot.comp Q₀.subtype.toQBHom) (by
     intro _ _ hxy; exact QBCon.mkQuot_eq_iff.mpr ((QBCon.restrict_eq_iff.mp h _ _).mpr hxy))
@@ -939,7 +940,8 @@ def QBCon.quotientSubalgebraEmbedding (Q₀ : QBSubalgebra Q) {θ : QBCon Q} {θ
 
 /-- Canonical `QB`-embedding of $\mathbf{Q}_0/\chi^{\mathbf{Q}_0}$ into
 $\mathbf{Q}/\chi^{\mathbf{Q}}$ for any subalgebra `Q₀` of `Q`. -/
-def quotChiSubalgebraEmbedding (Q₀ : QBSubalgebra Q) : QBEmbedding (QuotChi Q₀) (QuotChi Q) :=
+@[expose] def quotChiSubalgebraEmbedding (Q₀ : QBSubalgebra Q) :
+    QBEmbedding (QuotChi Q₀) (QuotChi Q) :=
   QBCon.quotientSubalgebraEmbedding Q₀ (chiCon_restrict Q₀)
 
 @[simp, grind =] theorem quotChiSubalgebraEmbedding_mkQuot (Q₀ : QBSubalgebra Q) (x : Q₀) :
@@ -947,12 +949,12 @@ def quotChiSubalgebraEmbedding (Q₀ : QBSubalgebra Q) : QBEmbedding (QuotChi Q�
 
 /-- Image of $\mathbf{Q}_0/\chi^{\mathbf{Q}_0}$ as a subalgebra of $\mathbf{Q}/\chi^{\mathbf{Q}}$.
 -/
-def quotChiSubalgebra (Q₀ : QBSubalgebra Q) : QBSubalgebra (QuotChi Q) :=
+@[expose] def quotChiSubalgebra (Q₀ : QBSubalgebra Q) : QBSubalgebra (QuotChi Q) :=
   (quotChiSubalgebraEmbedding Q₀).toQBHom.rangeSubalgebra
 
 /-- Canonical `QB`-isomorphism between $\mathbf{Q}_0/\chi^{\mathbf{Q}_0}$ and
 `quotChiSubalgebra Q₀`. -/
-noncomputable def quotChiSubalgebraIso (Q₀ : QBSubalgebra Q) :
+@[expose] noncomputable def quotChiSubalgebraIso (Q₀ : QBSubalgebra Q) :
     QBIso (QuotChi Q₀) (quotChiSubalgebra Q₀) := (quotChiSubalgebraEmbedding Q₀).equivRange
 
 @[simp, grind =] theorem coe_quotChiSubalgebraIso_apply (Q₀ : QBSubalgebra Q) (q : QuotChi Q₀) :
@@ -960,7 +962,8 @@ noncomputable def quotChiSubalgebraIso (Q₀ : QBSubalgebra Q) :
 
 /-- Canonical `QB`-embedding of $\mathbf{Q}_0/\tau^{\mathbf{Q}_0}$ into
 $\mathbf{Q}/\tau^{\mathbf{Q}}$ for any subalgebra `Q₀` of `Q`. -/
-def quotTauSubalgebraEmbedding (Q₀ : QBSubalgebra Q) : QBEmbedding (QuotTau Q₀) (QuotTau Q) :=
+@[expose] def quotTauSubalgebraEmbedding (Q₀ : QBSubalgebra Q) :
+    QBEmbedding (QuotTau Q₀) (QuotTau Q) :=
   QBCon.quotientSubalgebraEmbedding Q₀ (tauCon_restrict Q₀)
 
 @[simp, grind =] theorem quotTauSubalgebraEmbedding_mkQuot (Q₀ : QBSubalgebra Q) (x : Q₀) :
@@ -968,12 +971,12 @@ def quotTauSubalgebraEmbedding (Q₀ : QBSubalgebra Q) : QBEmbedding (QuotTau Q�
 
 /-- Image of $\mathbf{Q}_0/\tau^{\mathbf{Q}_0}$ as a subalgebra of $\mathbf{Q}/\tau^{\mathbf{Q}}$.
 -/
-def quotTauSubalgebra (Q₀ : QBSubalgebra Q) : QBSubalgebra (QuotTau Q) :=
+@[expose] def quotTauSubalgebra (Q₀ : QBSubalgebra Q) : QBSubalgebra (QuotTau Q) :=
   (quotTauSubalgebraEmbedding Q₀).toQBHom.rangeSubalgebra
 
 /-- Canonical `QB`-isomorphism between $\mathbf{Q}_0/\tau^{\mathbf{Q}_0}$ and
 `quotTauSubalgebra Q₀`. -/
-noncomputable def quotTauSubalgebraIso (Q₀ : QBSubalgebra Q) :
+@[expose] noncomputable def quotTauSubalgebraIso (Q₀ : QBSubalgebra Q) :
     QBIso (QuotTau Q₀) (quotTauSubalgebra Q₀) := (quotTauSubalgebraEmbedding Q₀).equivRange
 
 @[simp, grind =] theorem coe_quotTauSubalgebraIso_apply (Q₀ : QBSubalgebra Q) (q : QuotTau Q₀) :
@@ -982,7 +985,7 @@ noncomputable def quotTauSubalgebraIso (Q₀ : QBSubalgebra Q) :
 /-- Congruence extension on any quasi-Boolean algebra `Q` obtained by decomposing `θ₀ : QBCon Q₀`
 onto `QuotChi Q₀ × QuotTau Q₀`, extending on the Boolean factor `QuotChi Q` and the flat factor
 `QuotTau Q`, and pulling back along `subdirectEmbedding Q`. -/
-noncomputable def qbExtendCon (Q₀ : QBSubalgebra Q) (θ₀ : QBCon Q₀) : QBCon Q :=
+@[expose] noncomputable def qbExtendCon (Q₀ : QBSubalgebra Q) (θ₀ : QBCon Q₀) : QBCon Q :=
   let θ₁' : QBCon (QuotChi Q) :=
     booleanExtendCon (quotChiSubalgebra Q₀) ((quotChiSubalgebraIso Q₀).conEquiv (quotChiConOf θ₀))
   let θ₂' : QBCon (QuotTau Q) :=
@@ -1040,7 +1043,7 @@ section Example51
 
 /-- The four-element subalgebra $\{0, a, b, 1\}$ of $\mathbf{6}$, realized as the range of
 `qb4EmbeddingQB6`. -/
-def qb4SubalgebraQB6 : QBSubalgebra QB6 := qb4EmbeddingQB6.toQBHom.rangeSubalgebra
+@[expose] def qb4SubalgebraQB6 : QBSubalgebra QB6 := qb4EmbeddingQB6.toQBHom.rangeSubalgebra
 
 /-- Decidable membership in `qb4SubalgebraQB6`. -/
 instance instDecidableMemQB4SubalgebraQB6 : DecidablePred (· ∈ qb4SubalgebraQB6) :=
@@ -1055,7 +1058,7 @@ theorem coe_qb4SubalgebraQB6 : (qb4SubalgebraQB6 : Set QB6) = {.zero, .a, .b, .o
   ext x; simp [mem_qb4SubalgebraQB6_iff]
 
 /-- Computable `QB`-isomorphism between `QB4` and `qb4SubalgebraQB6`. -/
-def qb4IsoSubalgebraQB6 : QBIso QB4 qb4SubalgebraQB6 where
+@[expose] def qb4IsoSubalgebraQB6 : QBIso QB4 qb4SubalgebraQB6 where
   toEquiv :=
     { toFun := fun x ↦ ⟨qb4EmbeddingQB6 x, ⟨x, rfl⟩⟩
       invFun := fun y ↦ match y.1 with
@@ -1078,7 +1081,7 @@ theorem cloud_one_qb6 : cloud (QB6.one) = {.f, .b, .one} := by
   ext x; rw [mem_cloud_iff]; cases x <;> decide
 
 /-- Explicit `QB`-isomorphism $\mathbf{6}/\chi \cong \mathbf{2}$ (`Bool`). -/
-def quotChiQB6IsoBool : QBIso (QuotChi QB6) Bool where
+@[expose] def quotChiQB6IsoBool : QBIso (QuotChi QB6) Bool where
   toFun := _root_.Quotient.lift (fun | .zero | .a | .e => false | .f | .b | .one => true) (by
     intro x y h; change chiCon QB6 x y at h; rw [chiCon_iff_sup_self] at h
     cases x <;> cases y <;> cases h <;> rfl)
@@ -1093,11 +1096,11 @@ def quotChiQB6IsoBool : QBIso (QuotChi QB6) Bool where
   map_bot' := rfl
 
 /-- Explicit `QB`-isomorphism $\mathbf{6}/\chi \cong \mathbf{2}$ (`QB2`). -/
-def quotChiQB6IsoQB2 : QBIso (QuotChi QB6) QB2 := quotChiQB6IsoBool.trans qb2IsoBool.symm
+@[expose] def quotChiQB6IsoQB2 : QBIso (QuotChi QB6) QB2 := quotChiQB6IsoBool.trans qb2IsoBool.symm
 
 /-- Explicit `QB`-isomorphism $\mathbf{6}/\tau \cong \mathbf{F}_5$, identifying $0/\tau = \{0, 1\}$
 with `0` and the complementary irregular pairs $(a, b)$ and $(e, f)$ with $(g, i)$ and $(h, j)$. -/
-def quotTauQB6IsoF5 : QBIso (QuotTau QB6) F5 where
+@[expose] def quotTauQB6IsoF5 : QBIso (QuotTau QB6) F5 where
   toFun := _root_.Quotient.lift
     (fun | .zero | .one => F5.zero | .a => .g | .e => .h | .b => .i | .f => .j) (by
       intro x y h; change tauCon QB6 x y at h; rw [tauCon_iff] at h
@@ -1116,17 +1119,17 @@ def quotTauQB6IsoF5 : QBIso (QuotTau QB6) F5 where
   map_bot' := rfl
 
 /-- Explicit subdirect `QB`-embedding of $\mathbf{6}$ into $\mathbf{2} \times \mathbf{F}_5$. -/
-def qb6EmbeddingQB2ProdF5 : QBEmbedding QB6 (QB2 × F5) :=
+@[expose] def qb6EmbeddingQB2ProdF5 : QBEmbedding QB6 (QB2 × F5) :=
   (subdirectEmbedding QB6).trans (QBIso.prodCongr quotChiQB6IsoQB2 quotTauQB6IsoF5).toQBEmbedding
 
 /-- Canonical `QB`-embedding of $\mathbf{F}_3$ into $\mathbf{F}_5$ sending `(0, c, d)` to
 `(0, g, i)`. -/
-def f3EmbeddingF5 : QBEmbedding F3 F5 where
+@[expose] def f3EmbeddingF5 : QBEmbedding F3 F5 where
   toQBHom := ⟨fun | .zero => .zero | .c => .g | .d => .i, by decide, by decide, by decide, rfl⟩
   inj' x y h := by cases x <;> cases y <;> cases h <;> rfl
 
 /-- Subalgebra $\{0, g, i\} \cong \mathbf{F}_3$ inside $\mathbf{F}_5$. -/
-def f3SubalgebraF5 : QBSubalgebra F5 := f3EmbeddingF5.toQBHom.rangeSubalgebra
+@[expose] def f3SubalgebraF5 : QBSubalgebra F5 := f3EmbeddingF5.toQBHom.rangeSubalgebra
 
 /-- Compatibility of `qb4EmbeddingQB6` and `qb6EmbeddingQB2ProdF5` with `qb4EmbeddingQB2ProdF3`
 and `f3EmbeddingF5`. -/
@@ -1154,7 +1157,7 @@ theorem quotChiSubalgebra_qb4SubalgebraQB6_eq_top :
 
 /-- `QB`-isomorphism $\mathbf{4}/\chi^{\mathbf{4}} \cong \mathbf{6}/\chi^{\mathbf{6}}$ induced by
 the inclusion $\mathbf{4} \le \mathbf{6}$. -/
-noncomputable def quotChiQB4SubalgebraIsoQuotChiQB6 :
+@[expose] noncomputable def quotChiQB4SubalgebraIsoQuotChiQB6 :
     QBIso (QuotChi qb4SubalgebraQB6) (QuotChi QB6) :=
   QBIso.ofBijective (f := (quotChiSubalgebraEmbedding qb4SubalgebraQB6).toQBHom)
     ⟨(quotChiSubalgebraEmbedding qb4SubalgebraQB6).injective, fun q ↦ by
@@ -1164,7 +1167,7 @@ noncomputable def quotChiQB4SubalgebraIsoQuotChiQB6 :
 
 /-- In the concrete congruence extension of $\theta = \nabla_{\mathbf{4}}$, the Boolean quotient
 factor $\theta_1'$ on $\mathbf{6}/\chi^{\mathbf{6}}$ is $\nabla$. -/
-noncomputable def example51Theta1Prime : QBCon (QuotChi QB6) :=
+@[expose] noncomputable def example51Theta1Prime : QBCon (QuotChi QB6) :=
   booleanExtendCon (quotChiSubalgebra qb4SubalgebraQB6)
     ((quotChiSubalgebraIso qb4SubalgebraQB6).conEquiv (quotChiConOf (⊤ : QBCon qb4SubalgebraQB6)))
 
@@ -1178,7 +1181,7 @@ noncomputable def example51Theta1Prime : QBCon (QuotChi QB6) :=
 /-- In the concrete congruence extension of $\theta = \nabla_{\mathbf{4}}$, the flat quotient
 factor $\theta_2' = \theta_2 \cup \{\langle e, e \rangle, \langle f, f \rangle\}$ on
 $\mathbf{6}/\tau^{\mathbf{6}}$. -/
-noncomputable def example51Theta2Prime : QBCon (QuotTau QB6) :=
+@[expose] noncomputable def example51Theta2Prime : QBCon (QuotTau QB6) :=
   flatExtendCon (isFlat_quotTau QB6) (quotTauSubalgebra qb4SubalgebraQB6)
     ((quotTauSubalgebraIso qb4SubalgebraQB6).conEquiv (quotTauConOf (⊤ : QBCon qb4SubalgebraQB6)))
 
@@ -1214,7 +1217,7 @@ theorem example51Theta2Prime_mkQuot_iff (x y : QB6) :
 
 /-- The congruence on $\mathbf{6}$ extending $\nabla_{\mathbf{4}}$ constructed by the subdirect
 extension procedure. -/
-noncomputable def example51ExtendedCon : QBCon QB6 := qbExtendCon qb4SubalgebraQB6 ⊤
+@[expose] noncomputable def example51ExtendedCon : QBCon QB6 := qbExtendCon qb4SubalgebraQB6 ⊤
 
 /-- Explicit characterization of `example51ExtendedCon` on $\mathbf{6}$: `x` and `y` are related
 iff both belong to $\{0, a, b, 1\}$ or `x = y`. -/
@@ -1239,7 +1242,7 @@ theorem example51ExtendedCon_restrict_and_ne_top :
 /-- Product congruence $\theta_1' \times \theta_2'$ transported to $\mathbf{2} \times \mathbf{F}_5$,
 whose restriction to the subalgebra $\mathbf{2} \times \mathbf{F}_3$ recovers
 $\nabla_{\mathbf{2}} \times \nabla_{\mathbf{F}_3}$. -/
-noncomputable def example51ProdCon : QBCon (QB2 × F5) :=
+@[expose] noncomputable def example51ProdCon : QBCon (QB2 × F5) :=
   (quotChiQB6IsoQB2.conEquiv example51Theta1Prime).prod
     (quotTauQB6IsoF5.conEquiv example51Theta2Prime)
 

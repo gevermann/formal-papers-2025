@@ -32,9 +32,9 @@ axioms.
 ## Source correspondence
 
 Read against `arxiv_submission.tex` (`arXiv:2510.19933v1`):
-* Lemma `\ref{lemma:aligned_momentum_error}` (Appendix B.4, lines 970–1026):
+* Lemma 3 (Appendix B.4, lines 970–1026):
   `momentum_error_time_varying_le`.
-* Lemma `\ref{thm:general_stochastic_bound}` (Appendix B.4, lines 1030–1073):
+* Lemma 4 (Appendix B.4, lines 1030–1073):
   `stochastic_general_convergence_bound`.
 -/
 

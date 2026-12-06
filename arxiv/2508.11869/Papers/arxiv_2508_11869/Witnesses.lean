@@ -23,15 +23,16 @@ Joint non-vacuity witnesses on intended-domain, non-degenerate instances for Xio
 *Solving Quadratic Programs via Deep Unrolled Douglas-Rachford Splitting* (`arXiv:2508.11869v1`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Conic QP and DR-GD Wolfe witness (`exists_nontrivial_conicQP_drgd_witness`)**:
+1. **Conic QP and DR-GD Wolfe witness (`exists_nontrivial_conicQP_drgd_witness`,
+   `exists_nontrivial_proposition1_conditional_witness`)**:
    explicit strictly convex conic QP with active inequality constraint ($n = m = 1$, $P = [1]$,
    $A = [1]$, $c = [-1]$, $b = [1/2]$, $c_1 = 1/4$, $c_2 = 9/10$, $\eta^k \equiv 1/10$) jointly
    satisfying $P \succ 0$, KKT optimality, global primal optimality, the monotone inclusion
-   (`eq:inclusion`), the Wolfe conditions (`eq:line_search1`, `eq:line_search2`), Lemma 3's
+   (`eq:inclusion`), the Wolfe conditions (`eq:line_search1`, `eq:line_search2`), Lemma 4's
    step-size bound $\eta^k \le 1 / L_{\mathrm{op}}^2$, convergence $u^k \to (x^*, y^*)$, summable
-   shadow increments, and summable resolvent errors on non-stationary Algorithm 1 and Algorithm 2
-   trajectories.
-2. **Lemma 3 common-fixed-point witness (`exists_nontrivial_lemma3_witness`)**:
+   shadow increments, summable resolvent errors, and conditional Proposition 1 & Algorithm 3
+   convergence on non-stationary Algorithm 1 and Algorithm 2 trajectories.
+2. **Lemma 4 common-fixed-point witness (`exists_nontrivial_lemma3_witness`)**:
    non-stationary trajectory ($n = 2$, $m = 1$, $P = \mathrm{diag}(3, 0)$, $A = 0$, $c = (-1, 0)$,
    $b = 0$, $\eta^k \equiv 1/16$) satisfying $\eta^k \le 1 / L_{\mathrm{op}}^2$ with common
    fixed point $w^* = (1/3, 0, 0)$ across all $k$, witnessing `lemma3_summable_step_norm_sq` and
@@ -44,6 +45,7 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 ## Main declarations
 
 - `Papers.arxiv_2508_11869.exists_nontrivial_conicQP_drgd_witness`
+- `Papers.arxiv_2508_11869.exists_nontrivial_proposition1_conditional_witness`
 - `Papers.arxiv_2508_11869.exists_nontrivial_lemma3_witness`
 - `Papers.arxiv_2508_11869.exists_nontrivial_boundedQP_portfolio_witness`
 
@@ -140,7 +142,7 @@ private lemma wolfe_witness1_ineq (a b : ℝ) :
 /-- Jointly verified non-degenerate conic QP witness ($n = 1, m = 1$, $P = [1] \succ 0$,
 $c = [-1]$, $A = [1]$, $b = [1/2]$, $c_1 = 1/4$, $c_2 = 9/10$, $\eta^k \equiv 1/10$) with
 active inequality constraint $x^* = 1/2, s^* = 0, y^* = 1/2$, jointly satisfying $P \succ 0$,
-KKT, primal optimality, the monotone inclusion, Wolfe line search, Lemma 3's step-size bound,
+KKT, primal optimality, the monotone inclusion, Wolfe line search, Lemma 4's step-size bound,
 iterate convergence $u^k \to (x^*, y^*)$, summable shadow increments, and summable resolvent
 errors on non-stationary Algorithm 1 and Algorithm 2 trajectories. -/
 theorem exists_nontrivial_conicQP_drgd_witness :
@@ -472,7 +474,48 @@ theorem exists_nontrivial_conicQP_drgd_witness :
     hnonstat, hkkt, hopt, hinc, by norm_num [c₁], by norm_num [c₁], by norm_num [c₂],
     by norm_num [c₂], hη_bd, hwolfe, hu_tendsto, hw_sum, herr_sum⟩
 
-/-- Joint non-vacuity witness for Lemma 3 (`lem:conv_repl`, `lemma3_summable_step_norm_sq` and
+/-- Non-vacuity witness for `proposition1_convergence_of_summable_diff` and
+`drgdNet_zeroInit_convergence_of_summable_diff` on the strictly positive-definite conic QP from
+`exists_nontrivial_conicQP_drgd_witness`. -/
+theorem exists_nontrivial_proposition1_conditional_witness :
+    ∃ (P : Matrix (Fin 1) (Fin 1) ℝ) (A : Matrix (Fin 1) (Fin 1) ℝ)
+      (c b : EuclideanSpace ℝ (Fin 1)) (c₁ c₂ : ℝ) (η : ℕ → ℝ),
+      P.PosSemidef ∧ P.PosDef ∧
+      0 < c₁ ∧ c₁ < c₂ ∧ c₂ < 1 ∧ (∀ k, 0 < η k) ∧
+      (∃ u₀ : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1),
+        -(kktLinOp P A u₀ + kktVec c b) ∈ Optimization.normalCone (kktCone 1 1) u₀) ∧
+      (∀ k, SatisfiesWolfeConditions P A c b
+        (drgdSeq P A c b η k).w (drgdSeq P A c b η k).uTilde c₁ c₂ (η k)) ∧
+      Summable (fun k ↦ ‖(drgdSeq P A c b η (k + 1)).w - (drgdSeq P A c b η k).w‖) ∧
+      (drgdSeq P A c b η 1).w ≠ (drgdSeq P A c b η 0).w ∧
+      (∃ uStar,
+        -(kktLinOp P A uStar + kktVec c b) ∈ Optimization.normalCone (kktCone 1 1) uStar ∧
+        Tendsto (fun k ↦ (drgdSeq P A c b η k).u) atTop (𝓝 uStar) ∧
+        Tendsto (fun L ↦ colMatrixToVec
+            ((drgdNetEmulateRunFrom P A c b η ⟨0, 0, 0⟩ L).u * (1 : Matrix (Fin 1) (Fin 1) ℝ)))
+          atTop (𝓝 uStar)) := by
+  obtain ⟨P, A, c, b, xStar, _, yStar, c₁, c₂, η, hP, hP_posDef, _, _, _, hnonstat,
+    _, _, hinc, hc₁, hc₁h, hh2c₂, hc₂, hη_bd, hwolfe, _, hw_sum, _⟩ :=
+    exists_nontrivial_conicQP_drgd_witness
+  have hc₁₂ : c₁ < c₂ := lt_trans hc₁h hh2c₂
+  have hη : ∀ k, 0 < η k := fun k ↦ (hη_bd k).1
+  have hsol : ∃ u₀ : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1),
+      -(kktLinOp P A u₀ + kktVec c b) ∈ Optimization.normalCone (kktCone 1 1) u₀ :=
+    ⟨kktJoin xStar yStar, hinc⟩
+  obtain ⟨uStar, hinc', _, _, hu, _, _⟩ :=
+    proposition1_convergence_of_summable_diff hP A c b hc₁ hc₁₂ hc₂ hη hsol hwolfe hw_sum
+  obtain ⟨uStarNet, _, _, _, huNet⟩ :=
+    drgdNet_zeroInit_convergence_of_summable_diff hP A c b hc₁ hc₁₂ hc₂ hη hsol hwolfe hw_sum
+  have huniq : uStarNet = uStar := tendsto_nhds_unique huNet (by
+    have hemu : (fun L ↦ colMatrixToVec
+        ((drgdNetEmulateRunFrom P A c b η ⟨0, 0, 0⟩ L).u * (1 : Matrix (Fin 1) (Fin 1) ℝ))) =
+        fun L ↦ (drgdSeq P A c b η L).u := by
+      ext L idx; exact congrArg (fun v ↦ v idx) (drgdNet_zeroInit_emulates_drgdSeq P A c b η L)
+    simpa only [hemu] using hu)
+  exact ⟨P, A, c, b, c₁, c₂, η, hP, hP_posDef, hc₁, hc₁₂, hc₂, hη, hsol, hwolfe, hw_sum,
+    hnonstat, ⟨uStar, hinc', hu, huniq ▸ huNet⟩⟩
+
+/-- Joint non-vacuity witness for Lemma 4 (`lem:conv_repl`, `lemma3_summable_step_norm_sq` and
 `lemma3_tendsto_step_zero`) on a non-stationary trajectory: $n = 2$, $m = 1$,
 $P = \mathrm{diag}(3, 0)$, $A = 0$, $c = (-1, 0)$, $b = 0$, $\eta^k \equiv 1/16 =
 1/L_{\mathrm{op}}^2$, with $\tilde{u}^1(\mathrm{inl}\,0) = 1/4 \ne 0$ and common fixed point

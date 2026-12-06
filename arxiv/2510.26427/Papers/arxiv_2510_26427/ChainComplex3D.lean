@@ -50,8 +50,8 @@ Maxwell's equations in three and two dimensions* (`arXiv:2510.26427v1`).
 
 ## Source correspondence
 
-- `Maxwell_arxiv.tex`, Section 2 (`\label{2.1}`–`\label{2.16}`)
-  and Section 3 (`\label{3.21}`–`\label{3.22}`).
+- `Maxwell_arxiv.tex`, Section 2, Eqs. (2.1), (2.5)–(2.6), (2.14)–(2.16)
+  (`Maxwell_arxiv.tex:157–356`) and Section 3, Eqs. (3.21)–(3.22) (`Maxwell_arxiv.tex:570–580`).
 -/
 
 public section
@@ -246,22 +246,22 @@ noncomputable def pair3 : Chain3D3 →ₗ[ℝ] Form3D3 →ₗ[ℝ] ℝ :=
   simp [pair0, basisX, evalGridFn]
 
 @[simp] theorem pair1_basisE1 (p : Grid3) (A : Form3D1) : pair1 (basisE1 p) A = A.c1 p := by
-  simp [pair1, basisE1, evalForm1]
+  cases A; simp [pair1, basisE1, evalForm1]
 
 @[simp] theorem pair1_basisE2 (p : Grid3) (A : Form3D1) : pair1 (basisE2 p) A = A.c2 p := by
-  simp [pair1, basisE2, evalForm1]
+  cases A; simp [pair1, basisE2, evalForm1]
 
 @[simp] theorem pair1_basisE3 (p : Grid3) (A : Form3D1) : pair1 (basisE3 p) A = A.c3 p := by
-  simp [pair1, basisE3, evalForm1]
+  cases A; simp [pair1, basisE3, evalForm1]
 
 @[simp] theorem pair2_basisE12 (p : Grid3) (B : Form3D2) : pair2 (basisE12 p) B = B.c12 p := by
-  simp [pair2, basisE12, evalForm2]
+  cases B; simp [pair2, basisE12, evalForm2]
 
 @[simp] theorem pair2_basisE13 (p : Grid3) (B : Form3D2) : pair2 (basisE13 p) B = B.c13 p := by
-  simp [pair2, basisE13, evalForm2]
+  cases B; simp [pair2, basisE13, evalForm2]
 
 @[simp] theorem pair2_basisE23 (p : Grid3) (B : Form3D2) : pair2 (basisE23 p) B = B.c23 p := by
-  simp [pair2, basisE23, evalForm2]
+  cases B; simp [pair2, basisE23, evalForm2]
 
 @[simp] theorem pair3_basisV (p : Grid3) (Ψ : Form3D3) : pair3 (basisV p) Ψ = Ψ p := by
   simp [pair3, basisV, evalGridFn]
@@ -311,7 +311,7 @@ theorem pair3_volumeChain_eq_evalVolume (N S M : ℕ) (Ψ : Form3D3) :
 /-- Pairing with $\partial V$ equals `evalBoundary2 N S M`. -/
 theorem pair2_bdry3_volumeChain_eq_evalBoundary2 (N S M : ℕ) (B : Form3D2) :
     pair2 (bdry3 (volumeChain N S M)) B = evalBoundary2 N S M B := by
-  rw [← pair3_dc2, pair3_volumeChain_eq_evalVolume, evalVolume_dc2]
+  rw [← pair3_dc2 (volumeChain N S M) B, pair3_volumeChain_eq_evalVolume, evalVolume_dc2]
 
 /-- Discrete integration by parts
 $(d^c \Phi, \Omega)_V = \langle \partial V, \Phi \cup \ast \Omega \rangle +
@@ -537,5 +537,10 @@ theorem dc1_potential1OfClosed2 {B : Form3D2} (hB : dc2 B = 0) :
 /-- Discrete Poincaré lemma in degree $2$: every $d^c$-closed discrete $2$-form is $d^c$-exact. -/
 theorem discrete_poincare_2 {B : Form3D2} (hB : dc2 B = 0) : ∃ A : Form3D1, dc1 A = B :=
   ⟨potential1OfClosed2 B, dc1_potential1OfClosed2 hB⟩
+
+attribute [nolint defsWithUnderscore] Chain3D0 Chain3D1 Chain3D2 Chain3D3
+  basisX basisE1 basisE2 basisE3 basisE12 basisE13 basisE23 basisV
+  bdry1 bdry2 bdry3 chainComplex3D pair0 pair1 pair2 pair3
+  volumeChain intSum potential0OfClosed1 potential1OfClosed2
 
 end Papers.arxiv_2510_26427

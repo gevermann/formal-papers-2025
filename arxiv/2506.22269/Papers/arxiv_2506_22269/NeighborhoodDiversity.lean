@@ -3,22 +3,24 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michal Dvořák, Dušan Knop, Michal Opler,
    Jan Pokorný, Ondřej Suchý, Krisztina Szilágyi, "Density of Traceable Graphs",
-   arXiv:2506.22269, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
+   arXiv:2506.22269v1, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.ExtremalGraphTheory.HamiltonianExtremal
 public import PaperLib.Combinatorics.StructuralDecomposition.NeighborhoodDiversity
-public import Papers.arxiv_2506_22269.Preliminaries
+public import Mathlib.Basic.Real.Basic
 
+import Papers.arxiv_2506_22269.Preliminaries
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Edge Density of Traceable Graphs with Bounded Neighborhood Diversity
 
-This module formalizes Theorems 7 and 8 of *Density of Traceable Graphs* (`arXiv:2506.22269`,
+This module formalizes Theorems 7 and 8 of *Density of Traceable Graphs* (`arXiv:2506.22269v1`,
 Section 3):
 
 1. `lower_bound_nd` (`thm:lower_bound_nd`, Theorem 7): every traceable finite graph `G` on
@@ -35,8 +37,8 @@ Section 3):
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{thm:lower_bound_nd}` (L290–312, Theorem 7): `lower_bound_nd`.
-  - `\label{thm:upper_bound_nd}` (L314–319, Theorem 8): `upper_bound_nd`.
+  - `thm:lower_bound_nd` (L290–312, Theorem 7): `lower_bound_nd`.
+  - `thm:upper_bound_nd` (L314–319, Theorem 8): `upper_bound_nd`.
 
 ## Formalization notes
 
@@ -130,7 +132,7 @@ private lemma card_cross_neighbors_of_isIndepSet_isChain {V : Type*} [Fintype V]
     simpa using hw.2
   omega
 
-/-- **Theorem 7** (`thm:lower_bound_nd`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 7** (`thm:lower_bound_nd`, `arXiv:2506.22269v1`, Section 3):
 Every traceable finite simple graph `G` on `n ≥ 2` vertices has at least
 `n^2 / (4 * G.neighborhoodDiversity)` edges. -/
 theorem lower_bound_nd {V : Type*} [Fintype V] [DecidableEq V]
@@ -647,7 +649,7 @@ private lemma ndUpperGraph_card_edgeFinset_le {d k : ℕ} (hk : 2 ≤ k) :
     exact Nat.mul_le_mul_left _ hc_filter
   exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by omega))
 
-/-- **Theorem 8** (`thm:upper_bound_nd`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 8** (`thm:upper_bound_nd`, `arXiv:2506.22269v1`, Section 3):
 For every `d ≥ 1` and infinitely many `n`, there exists a traceable graph `G` on `n` vertices
 with neighborhood diversity at most `2 * d` and at most `2 * n^2 / d` edges. -/
 theorem upper_bound_nd (d : ℕ) (hd : 1 ≤ d) (N : ℕ) :

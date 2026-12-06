@@ -26,17 +26,17 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Formalizes Sections 4.2–4.3 (second part) of `arXiv:2510.15473v1`:
 1. Generalized $L^2$ potential monotonicity (`theorem32_new_one`, `theorem32_new_two`).
 2. Repaired Hoeffding concentration bound for convex combinations of loads
-   (`chernoffBound_standard`, `chernoffBound_hs`, `\label{ChernoffBound}` with repaired `κ ≤ δ`).
+   (`chernoffBound_standard`, `chernoffBound_hs`, Lemma 6 with repaired `κ ≤ δ`).
 3. Discrepancy bound after a `(K, 1)`-smoothing sequence (`disc32_standard`, `disc32_hs`).
 
 All proofs use standard Lean axioms only.
 
 ## Formalization Notes
 
-* `\label{ChernoffBound}` (`Camera-Ready-arXiv-long.tex:1098-1108`) omits `κ ≤ δ`; we require
+* Lemma 6 (`Camera-Ready-arXiv-long.tex:1098-1108`) omits `κ ≤ δ`; we require
   `κ ≤ δ` in `chernoffBound_standard` and `chernoffBound_hs` (see `Errata.lean` for the `Fin 3`
   counterexample without `κ ≤ δ`).
-* `\label{cor:disc32}` (`Camera-Ready-arXiv-long.tex:1110-1118`) is proved using
+* Corollary 1 (`Camera-Ready-arXiv-long.tex:1111-1118`) is proved using
   `δ = Real.sqrt (12 * Real.log n) + 1 / 2` (matching the `+ 1` term in `\sqrt{48 \log n} + 1`),
   which holds for all `n ≥ 1`.
 -/
@@ -163,7 +163,7 @@ private lemma potential_mono_of_le {V : Type*} [Fintype V] [DecidableEq V]
     rw [show s₁ + d + 1 - 1 = s₁ + d by omega] at hstep
     rw [← add_assoc]
     linarith
-/-- First $L^2$ potential bound (`\label{lem:theorem32_new}`, part 1). -/
+/-- First $L^2$ potential bound (Lemma 8, `Camera-Ready-arXiv-long.tex:1151-1166`, part 1). -/
 theorem theorem32_new_one {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     (M : ℕ → Subgraph G) (hM : ∀ s, (M s).IsMatching) (a : V → ℝ)
     (ha_sum : ∑ k : V, a k = 1) {t₁ t : ℕ} (ht : t₁ ≤ t) :
@@ -219,7 +219,7 @@ theorem theorem32_new_one {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGra
     linarith [show (0 : ℝ) ≤ (Fintype.card V : ℝ)⁻¹ by positivity]
   linarith
 
-/-- Second $L^2$ potential bound (`\label{lem:theorem32_new}`, part 2). -/
+/-- Second $L^2$ potential bound (Lemma 8, `Camera-Ready-arXiv-long.tex:1151-1166`, part 2). -/
 theorem theorem32_new_two {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     (M : ℕ → Subgraph G) (hM : ∀ s, (M s).IsMatching) (a : V → ℝ)
     (ha_sum : ∑ k : V, a k = 1) {t₁ t : ℕ} (ht : t₁ ≤ t) :

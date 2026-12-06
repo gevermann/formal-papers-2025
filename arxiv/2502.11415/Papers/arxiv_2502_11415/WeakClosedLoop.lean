@@ -36,34 +36,40 @@ solvability (`arXiv:2502.11415v1`, Section IV).
 - `LQSystem.stateTraj_norm_sq_bound`, `LQSystem.stateTraj_diff_norm_sq_bound`,
   `LQSystem.tendsto_perturbedState_sup`: state trajectory bounds and uniform convergence.
 - `LQSystem.weakClosedLoopOptimalGain`, `LQSystem.weakClosedLoopOptimal_of_openLoopSolvable`,
-  `LQSystem.openLoopSolvable_iff_weakClosedLoopSolvable`: Theorem 4.
+  `LQSystem.openLoopSolvable_iff_weakClosedLoopSolvable`,
+  `LQSystem.openLoopSolvable_iff_weakClosedLoopSolvable_fullHorizon`,
+  `LQSystem.openLoopSolvable_iff_weakClosedLoopSolvable_prefix`: Theorem 4.
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2502.11415v1`), Section IV:
-- $H_\varepsilon(t, l)$ & $\Lambda^\varepsilon_t$: `LQSystem.stateProdMat`,
+Compiled source `main.tex` (`arXiv:2502.11415v1`), Section IV (`main.tex:919-1092`):
+- $H_\varepsilon(t, l)$ & $\Lambda^\varepsilon_t$ (Eq. `(40)`): `LQSystem.stateProdMat`,
   `LQSystem.perturbedStateProdMat`, `LQSystem.perturbedLambda`,
   `LQSystem.tendsto_perturbedLambda_frobenius`.
-- Lemma 5: `LQSystem.tendsto_perturbedGain_on_invertible`.
-- State bounds & uniform convergence: `LQSystem.stateTraj_norm_sq_bound`,
+- Lemma 5 (`main.tex:928-935`, Eq. `(39)`): `LQSystem.tendsto_perturbedGain_on_invertible`.
+- State bounds & uniform convergence (Eqs. `(42)`–`(43)`): `LQSystem.stateTraj_norm_sq_bound`,
   `LQSystem.stateTraj_diff_norm_sq_bound`, `LQSystem.tendsto_perturbedState_sup`.
-- Theorem 4: `LQSystem.weakClosedLoopOptimalGain`,
+- Theorem 4 (`main.tex:1021-1024`): `LQSystem.weakClosedLoopOptimalGain`,
   `LQSystem.weakClosedLoopOptimal_of_openLoopSolvable`,
-  `LQSystem.openLoopSolvable_iff_weakClosedLoopSolvable`.
+  `LQSystem.openLoopSolvable_iff_weakClosedLoopSolvable`,
+  `LQSystem.openLoopSolvable_iff_weakClosedLoopSolvable_fullHorizon`,
+  `LQSystem.openLoopSolvable_iff_weakClosedLoopSolvable_prefix`.
 
 ## Formalization notes
 
-In Lemma 5, the proof in `main.tex` invokes a local lower bound $|H_\varepsilon(t - 1, 0)|^2 \ge
-1/3$ from $H_\varepsilon(-1, 0) = I$ across blocks covering $\tilde{\mathbb{N}}$. In discrete
-time, $K^\varepsilon_t$ converges on every subset $\tilde{\mathbb{N}}$ where $H^*(t - 1, 0)$ is
-invertible (in particular $\tilde{\mathbb{N}} = \{0\}$), whereas $K^\varepsilon_t$ can diverge at
-steps $t \ge 1$ where $H^*(t - 1, 0)$ is singular; using the Moore–Penrose pseudoinverse
-$K^*_t = \Lambda^*_t (H^*(t - 1, 0))^+$ in Theorem 4 restores $u^*_t = K^*_t x^*_t$
-unconditionally across all $\tilde{\mathbb{N}} \subseteq \mathbb{N}$. See
-`README.md#formalization-notes` and `Papers/arxiv_2502_11415/Examples.lean`.
+In Lemma 5 (`main.tex:928-1017`), the proof invokes a local lower bound
+$|H_\varepsilon(t - 1, 0)|^2 \ge 1/3$ from $H_\varepsilon(-1, 0) = I$ across blocks covering
+$\tilde{\mathbb{N}}$. In discrete time, $K^\varepsilon_t$ converges on every subset
+$\tilde{\mathbb{N}}$ where $H^*(t - 1, 0)$ is invertible (in particular $\tilde{\mathbb{N}} =
+\{0\}$), whereas $K^\varepsilon_t$ can diverge at steps $t \ge 1$ where $H^*(t - 1, 0)$ is
+singular; using the Moore–Penrose pseudoinverse $K^*_t = \Lambda^*_t (H^*(t - 1, 0))^+$ in
+Theorem 4 restores $u^*_t = K^*_t x^*_t$ unconditionally across all
+$\tilde{\mathbb{N}} \subseteq \mathbb{N}$ (in particular the full horizon $\{t \mid t < N\}$ and
+the prefix $\{0, \dots, m_0\}$ with $m_0 \le N - 2$). See `README.md#formalization-notes` and
+`Papers/arxiv_2502_11415/Examples.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Topology
 open scoped Matrix
@@ -222,6 +228,7 @@ variable {n m : Type*} [Fintype n] [Fintype m] {N : ℕ}
 /-- Two-parameter closed-loop transition product
 $H(t, l) = \prod_{i=l}^t (A_i + B_i K_i)$ for $t \ge l$, and $H(t, l) = I$ for $t < l$
 (Section IV). -/
+@[expose]
 def stateProdMat [DecidableEq n] (sys : LQSystem n m N) (K : ℕ → Matrix m n ℝ) :
     ℕ → ℕ → Matrix n n ℝ
   | 0, l => if 0 < l then 1 else sys.A 0 + sys.B 0 * K 0
@@ -232,14 +239,25 @@ def stateProdMat [DecidableEq n] (sys : LQSystem n m N) (K : ℕ → Matrix m n 
 theorem stateProdMat_of_lt [DecidableEq n] (sys : LQSystem n m N) (K : ℕ → Matrix m n ℝ)
     {t l : ℕ} (htl : t < l) : sys.stateProdMat K t l = 1 := by
   cases t with
-  | zero => simp [stateProdMat, htl]
-  | succ t => simp [stateProdMat, htl]
+  | zero =>
+    rw [show sys.stateProdMat K 0 l = if 0 < l then 1 else sys.A 0 + sys.B 0 * K 0 from rfl]
+    simp [htl]
+  | succ t =>
+    rw [show sys.stateProdMat K (t + 1) l =
+        if t + 1 < l then 1
+        else (sys.A (t + 1) + sys.B (t + 1) * K (t + 1)) * sys.stateProdMat K t l
+      from rfl]
+    simp [htl]
 
 theorem stateProdMat_succ_of_le [DecidableEq n] (sys : LQSystem n m N) (K : ℕ → Matrix m n ℝ)
     {t l : ℕ} (hlt : l ≤ t + 1) :
     sys.stateProdMat K (t + 1) l =
       (sys.A (t + 1) + sys.B (t + 1) * K (t + 1)) * sys.stateProdMat K t l := by
-  simp [stateProdMat, Nat.not_lt.mpr hlt]
+  rw [show sys.stateProdMat K (t + 1) l =
+      if t + 1 < l then 1
+      else (sys.A (t + 1) + sys.B (t + 1) * K (t + 1)) * sys.stateProdMat K t l
+    from rfl]
+  simp [Nat.not_lt.mpr hlt]
 
 theorem closedLoopTransition_succ_eq_stateProdMat [DecidableEq n] (sys : LQSystem n m N)
     (K : ℕ → Matrix m n ℝ) (t : ℕ) :
@@ -256,6 +274,7 @@ noncomputable def perturbedStateProdMat [DecidableEq n] [DecidableEq m] (sys : L
 
 /-- Composite perturbed feedback operator $\Lambda^\varepsilon_t = K^\varepsilon_t
 H_\varepsilon(t - 1, 0)$ (Section IV). -/
+@[expose]
 noncomputable def perturbedLambda [DecidableEq n] [DecidableEq m] (sys : LQSystem n m N)
     (ε : ℝ) (t : ℕ) : Matrix m n ℝ :=
   sys.perturbedGain ε t * sys.closedLoopTransition (sys.perturbedGain ε) t
@@ -307,8 +326,8 @@ noncomputable def perturbedTransitionLimit [DecidableEq n] [DecidableEq m]
     sys.A t * sys.perturbedTransitionLimit hsol t +
       sys.B t * sys.perturbedLambdaLimit hsol t
 
-/-- **Eq. `(26)` & open-loop optimality of $\Lambda^*$**: Under open-loop solvability,
-$\Lambda^\varepsilon_t \to \Lambda^*_t$ in Frobenius $L^2(\mathbb{N}_N; \mathbb{R}^{m \times n})$
+/-- **Eq. `(40)` & open-loop optimality of $\Lambda^*$**: Under open-loop solvability,
+$\Lambda^\varepsilon_t \to \Lambda^*_t$ in Frobenius $L^2(\mathbb{N}; \mathbb{R}^{m \times n})$
 as $\varepsilon \to 0^+$, and for every initial state $x_0$, $u^*_t(x_0) = \Lambda^*_t x_0$
 ($t < N$) is an open-loop optimal control for Problem (LQ). -/
 theorem tendsto_perturbedLambda_frobenius [DecidableEq n] [DecidableEq m] (sys : LQSystem n m N)
@@ -475,7 +494,7 @@ theorem tendsto_perturbedGain_on_invertible [DecidableEq n] [DecidableEq m] (sys
       (x := (sys.perturbedLambdaLimit hsol t * (sys.perturbedTransitionLimit hsol t)⁻¹) i j))
   simpa only [sq] using hdiff.mul hdiff
 
-/-- **Eq. `(29)`**: Uniform quadratic energy bound on the state trajectory over $t \le N$:
+/-- **Eq. `(42)`**: Uniform quadratic energy bound on the state trajectory over $t \le N$:
 there exists $L > 0$ depending only on the system coefficients such that
 $|x_t|^2 \le L \left(|x_0|^2 + \sum_{s=0}^{N-1} |u_s|^2\right)$ for all $t \le N$. -/
 theorem stateTraj_norm_sq_bound (sys : LQSystem n m N) :
@@ -578,7 +597,7 @@ theorem stateTraj_norm_sq_bound (sys : LQSystem n m N) :
       (Finset.sum_nonneg fun k _ ↦ dotProduct_self_star_nonneg (u k))
   nlinarith [pow_pos (by linarith : 0 < M) N]
 
-/-- **Eq. `(30)`**: Perturbed-to-optimal state deviation bound
+/-- Perturbed-to-optimal state deviation bound (`main.tex:1060-1061`):
 $|x^\varepsilon_t - x^*_t|^2 \le L \sum_{s=0}^{N-1} |u^\varepsilon_s - u^*_s|^2$ for all
 $t \le N$. -/
 theorem stateTraj_diff_norm_sq_bound [DecidableEq m] (sys : LQSystem n m N) :
@@ -598,7 +617,7 @@ theorem stateTraj_diff_norm_sq_bound [DecidableEq m] (sys : LQSystem n m N) :
   rw [hdiff]
   simpa using hbound 0 (sys.perturbedControl ε x₀ - ustar) t ht
 
-/-- **Eq. `(31)`**: Under open-loop solvability, the perturbed state trajectory $x^\varepsilon_t$
+/-- **Eq. `(43)`**: Under open-loop solvability, the perturbed state trajectory $x^\varepsilon_t$
 converges uniformly over $t \le N$ to $x^*_t = H^*(t - 1, 0) x_0$ as $\varepsilon \to 0^+$. -/
 theorem tendsto_perturbedState_sup [DecidableEq n] [DecidableEq m] (sys : LQSystem n m N)
     (hsol : sys.IsOpenLoopSolvable) (x₀ : n → ℝ) :
@@ -746,7 +765,7 @@ theorem weakClosedLoopOptimal_of_openLoopSolvable [DecidableEq n] [DecidableEq m
       have hmin := hopt_all x₀ u
       change sys.cost x₀ ustar ≤ sys.cost x₀ u at hmin
       linarith
-    -- Minimal L²-norm property of ustar from Eq. (23)
+    -- Minimal L²-norm property of ustar from Eq. (36)
     have hnorm_le : ∑ s ∈ Finset.range N, ustar s ⬝ᵥ ustar s ≤
         ∑ s ∈ Finset.range N, utilde s ⬝ᵥ utilde s := by
       have hlam := (sys.tendsto_perturbedLambda_frobenius hsol).1
@@ -839,6 +858,21 @@ theorem openLoopSolvable_iff_weakClosedLoopSolvable (sys : LQSystem n m N) (Ntil
   rcases ((sys.isWeakClosedLoopOptimal_iff_forall_control Ntilde Kstar vstar).mp hopt x₀) with
     ⟨ustar, _, hop⟩
   exact ⟨ustar, hop⟩
+
+/-- **Theorem 4 (Full horizon $\mathbb{N} = \{0, \dots, N - 1\}$)**: Problem (LQ) is open-loop
+solvable if and only if it is weakly closed-loop solvable on the full horizon `{t | t < N}`
+(`main.tex:1022`). -/
+theorem openLoopSolvable_iff_weakClosedLoopSolvable_fullHorizon (sys : LQSystem n m N) :
+    sys.IsOpenLoopSolvable ↔ sys.IsWeakClosedLoopSolvable {t | t < N} :=
+  sys.openLoopSolvable_iff_weakClosedLoopSolvable {t | t < N}
+
+/-- **Theorem 4 (Prefix $\tilde{\mathbb{N}} = \{0, \dots, m_0\}$, $m_0 \le N - 2$)**:
+specialization of `openLoopSolvable_iff_weakClosedLoopSolvable` to the nonempty horizon prefix
+`Set.Iic m₀ ⊆ {t | t < N}` of `main.tex:191`. -/
+theorem openLoopSolvable_iff_weakClosedLoopSolvable_prefix (sys : LQSystem n m N)
+    {m₀ : ℕ} (_hm₀ : m₀ + 2 ≤ N) :
+    sys.IsOpenLoopSolvable ↔ sys.IsWeakClosedLoopSolvable (Set.Iic m₀) :=
+  sys.openLoopSolvable_iff_weakClosedLoopSolvable (Set.Iic m₀)
 
 end LQSystem
 

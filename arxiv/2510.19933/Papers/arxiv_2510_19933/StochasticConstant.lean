@@ -45,20 +45,20 @@ Hilbert spaces, formalized under standard Lean axioms.
 ## Source correspondence
 
 Read against `arxiv_submission.tex` (`arXiv:2510.19933v1`):
-* Lemma `\ref{lemma:inexact_momentum_error_main}` (lines 266–273, Appendix B.3 lines 719–785):
+* Lemma 1 (lines 266–273, Appendix B.3 lines 719–785):
   `momentum_error_one_step_repaired_le`, `momentum_error_one_step_const_le`,
   `momentum_error_unrolled_const_le`.
-* Theorem `\ref{thm:stochastic}` (lines 280–287, Appendix B.3 lines 787–859):
+* Theorem 2 (lines 280–287, Appendix B.3 lines 787–859):
   `stochastic_avg_grad_norm_const_le`, `stochastic_avg_grad_norm_const_appendix_le`.
-* Corollary `\ref{cor:stochastic_optimal_rate}` (lines 295–309, Appendix B.3 lines 852–959):
+* Corollary 3 (lines 295–309, Appendix B.3 lines 852–959):
   `stochasticOptimalAlpha`, `stochasticOptimalGamma`, `stochastic_optimal_appendix_bound_eq`,
   `stochastic_avg_grad_norm_optimal_appendix_le`, `stochasticMainAlpha`, `stochasticMainGamma`,
   `stochastic_avg_grad_norm_optimal_main_le`. For time-varying step sizes, the literal display in
-  Lemma `\ref{lemma:inexact_momentum_error_main}` writes step index $k$ rather than the previous
-  step index in the gradient-drift term (documented in `Papers/arxiv-2510.19933/Errata.lean` and
-  `README.md#formalization-notes`); `momentum_error_one_step_repaired_le` proves the repaired
-  time-varying bound, while `momentum_error_one_step_const_le` and
-  `momentum_error_unrolled_const_le` establish both constant-parameter bounds.
+  Lemma 1 writes step index $k$ rather than the previous step index in the gradient-drift term
+  (documented in `Papers/arxiv_2510_19933/Errata.lean` and `README.md#formalization-notes`);
+  `momentum_error_one_step_repaired_le` proves the repaired time-varying bound, while
+  `momentum_error_one_step_const_le` and `momentum_error_unrolled_const_le` establish both
+  constant-parameter bounds.
 -/
 
 public section

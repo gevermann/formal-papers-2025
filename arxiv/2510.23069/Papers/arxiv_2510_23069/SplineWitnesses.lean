@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laura Rinaldi, Alvise Sommariva, Marco
    Vianello, "Effective numerical integration on complex shaped elements by discrete signed
-   measures", arXiv:2510.23069, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
+   measures", arXiv:2510.23069v1, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -49,10 +49,13 @@ measures* (arXiv:2510.23069) under standard Lean axioms.
 
 ## Formalization Notes
 
-None.
+* Because exact numerical vertex and knot coordinates for `\Omega_1` and `\Omega_2` live only in
+  external `.eps` figures and MATLAB/Python scripts absent from `main_arxiv.tex:305–310`,
+  `omega1Witness` and `omega2Witness` instantiate explicit non-degenerate witness elements matching
+  the compiled TeX side counts, spline degrees, and (non)convexity descriptions.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -218,7 +221,7 @@ def omega1T : Fin 6 → ℝ := fun i ↦ (i : ℝ)
 /-- Polynomial degree bounds `[1, 1, 1, 3, 1]` on the five boundary arcs of `omega1Witness`. -/
 def omega1Delta : Fin 5 → ℕ := ![1, 1, 1, 3, 1]
 /-- Number of spline panels `[1, 1, 1, 2, 1]` per arc of `omega1Witness`. -/
-def omega1M : Fin 5 → ℕ := ![1, 1, 1, 2, 1]
+@[expose] def omega1M : Fin 5 → ℕ := ![1, 1, 1, 2, 1]
 
 /-- Panel subpartitions for the five boundary arcs of `omega1Witness`. -/
 def omega1S : (k : Fin 5) → Fin (omega1M k + 1) → ℝ
@@ -861,7 +864,7 @@ def omega2T : Fin 8 → ℝ := fun i ↦ (i : ℝ)
 /-- Polynomial degree bounds `[1, 1, 1, 1, 3, 1, 1]` on the seven arcs of `omega2Witness`. -/
 def omega2Delta : Fin 7 → ℕ := ![1, 1, 1, 1, 3, 1, 1]
 /-- Number of spline panels (`1` per arc) for `omega2Witness`. -/
-def omega2M : Fin 7 → ℕ := fun _ ↦ 1
+@[expose] def omega2M : Fin 7 → ℕ := fun _ ↦ 1
 /-- Single-panel subpartitions `[k, k + 1]` for the seven arcs of `omega2Witness`. -/
 def omega2S : (k : Fin 7) → Fin (omega2M k + 1) → ℝ :=
   fun k ↦ ![((k : ℕ) : ℝ), ((k : ℕ) + 1 : ℝ)]

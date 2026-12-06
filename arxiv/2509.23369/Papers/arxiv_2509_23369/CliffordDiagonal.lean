@@ -43,7 +43,7 @@ Formalization of the Clifford-algebra diagonal basis classification (Proposition
   `cliffordComplexZeroOneEquiv`, `cliffordComplexZeroOneRealEquiv`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_23369
 

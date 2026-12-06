@@ -36,14 +36,14 @@ convergence, and 3D joint intended-domain non-vacuity under standard Lean axioms
 
 ## Source correspondence
 
-* Section 4 & Appendix B (`main.tex`, lines 314–347, 479–647,
-  `arXiv:2502.17615v1`): `\label{theo:conv_theo}`,
+* Section 4 & Appendix C (`main.tex`, lines 314–347, 479–647,
+  `arXiv:2502.17615v1`): Theorem 2,
   Remark 2 (lines 340–344),
-  `\label{eq:rec_cond_2_raw}`.
+  Eq. (15).
 
 ## Formalization Notes
 
-* `\label{theo:conv_theo}` (`main.tex:316, 324`) requires `IsLeadingUnitEigenvector` and
+* Theorem 2 (`main.tex:316, 324`) requires `IsLeadingUnitEigenvector` and
   `IsHemisphereAligned`, sets $m_1 = \mathcal{F}_1$ (`convRate`), and separates
   `workerContractionSup ... < 1` from `workerContractionMax`. See `README.md#formalization-notes`.
 -/

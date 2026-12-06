@@ -84,7 +84,7 @@ Anchored to `example_paper.tex`:
   strictly positive $1 + \mathrm{ELU}$ integrand.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped NNReal RealInnerProductSpace Gradient Matrix Matrix.Norms.L2Operator
@@ -116,6 +116,7 @@ private lemma convexOn_eps_norm_sq (n : ℕ) {ε : ℝ} (hε : 0 ≤ ε) :
   exact (convexOn_sum_sq_fin n).smul hε
 
 /-- Unsmoothed ICNN Lyapunov candidate `V(x) = ICNN(x) - ICNN(0) + ε ‖x‖²`. -/
+@[expose, nolint defsWithUnderscore]
 def icnnCandidate (σ : ℝ → ℝ) (ε : ℝ) (x : EuclideanSpace ℝ (Fin nIn)) : ℝ :=
   (net.evalScalar σ x.ofLp - net.evalScalar σ 0) + ε * ‖x‖ ^ 2
 theorem icnnCandidate_def (σ : ℝ → ℝ) (ε : ℝ) : icnnCandidate net σ ε =
@@ -125,6 +126,7 @@ theorem icnnCandidate_def (σ : ℝ → ℝ) (ε : ℝ) : icnnCandidate net σ �
     icnnCandidate net σ ε x = (net.evalScalar σ x.ofLp - net.evalScalar σ 0) + ε * ‖x‖ ^ 2 := rfl
 
 /-- Smoothed ICNN Lyapunov candidate `V(x) = σ(ICNN(x) - ICNN(0)) + ε ‖x‖²`. -/
+@[expose, nolint defsWithUnderscore]
 def icnnSmoothLyapunov (σ : ℝ → ℝ) (ε : ℝ) (x : EuclideanSpace ℝ (Fin nIn)) : ℝ :=
   σ (net.evalScalar σ x.ofLp - net.evalScalar σ 0) + ε * ‖x‖ ^ 2
 theorem icnnSmoothLyapunov_def (σ : ℝ → ℝ) (ε : ℝ) : icnnSmoothLyapunov net σ ε =
@@ -232,6 +234,7 @@ variable (M : EuclideanSpace ℝ (Fin d) → Matrix (Fin r) (Fin d) ℝ)
 
 /-- Quadratic-form neural Lyapunov candidate
 `V(x) = (x - x*)ᵀ M(x)ᵀ M(x) (x - x*) = ∑ i, ((M x *ᵥ (x - x*).ofLp) i)²`. -/
+@[expose, nolint defsWithUnderscore]
 def quadNlcLyapunov (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin r, ((M x *ᵥ (x - xStar).ofLp) i) ^ 2
 theorem quadNlcLyapunov_def :
@@ -274,6 +277,7 @@ variable (A : TauCeti.Neuromanifold.MLPSpec ℝ (L + 1)) (θ : A.Parameters)
 
 /-- Reshapes the `r * d`-dimensional output of an MLP `A : MLPSpec ℝ (L + 1)` into an `r × d`
 matrix `M(x)` for Quad-NLC Lyapunov parameterizations. -/
+@[expose, nolint defsWithUnderscore]
 def mlpMatrix (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin r) (Fin d) ℝ :=
   Matrix.of fun i j ↦
     A.realize θ (x.ofLp ∘ Fin.cast hin) (Fin.cast hout.symm (finProdFinEquiv (i, j)))
@@ -318,6 +322,7 @@ end QuadNLCLyapunov
 section UMNNClassK
 
 /-- Scalar Exponential Linear Unit `ELU(x) = x` for `x ≥ 0` and `exp(x) - 1` for `x < 0`. -/
+@[expose, nolint defsWithUnderscore]
 def realElu (x : ℝ) : ℝ := if 0 ≤ x then x else Real.exp x - 1
 theorem realElu_def : realElu = fun x : ℝ ↦ if 0 ≤ x then x else Real.exp x - 1 := rfl
 @[simp, grind =] theorem realElu_apply (x : ℝ) :
@@ -357,6 +362,7 @@ theorem one_add_realElu_pos (x : ℝ) : 0 < 1 + realElu x := by
 
 /-- Unconstrained Monotonic Neural Network (UMNN) class-$\mathcal{K}$ integral
 `α(x) = ∫ s in 0..x, q(s)`. -/
+@[expose, nolint defsWithUnderscore]
 def umnnClassK (q : ℝ → ℝ) (x : ℝ) : ℝ := ∫ s in (0 : ℝ)..x, q s
 theorem umnnClassK_def (q : ℝ → ℝ) : umnnClassK q = fun x ↦ ∫ s in (0 : ℝ)..x, q s := rfl
 theorem umnnClassK_apply (q : ℝ → ℝ) (x : ℝ) : umnnClassK q x = ∫ s in (0 : ℝ)..x, q s := rfl
@@ -450,6 +456,7 @@ section UMNNNetwork
 variable {k : ℕ} (d : Fin (k + 3) → ℕ)
 
 /-- Depth-`(k + 2)` ReLU MLP specification used for the UMNN integrand network. -/
+@[expose, nolint defsWithUnderscore]
 def umnnIntegrandSpec : TauCeti.Neuromanifold.MLPSpec ℝ (k + 2) where
   width := d
   activation _ := Real.relu
@@ -463,6 +470,7 @@ variable (hd0 : d 0 = 1) (hdlast : d (Fin.last (k + 2)) = 1)
   (θ : (umnnIntegrandSpec d).Parameters)
 
 /-- UMNN integrand `q(s) = 1 + ELU(MLP(s))` built from `umnnIntegrandSpec d`. -/
+@[expose, nolint defsWithUnderscore]
 def umnnIntegrandNet (s : ℝ) : ℝ :=
   1 + realElu
     ((umnnIntegrandSpec d).realize θ ((fun _ : Fin 1 ↦ s) ∘ Fin.cast hd0) (Fin.cast hdlast.symm 0))
@@ -556,6 +564,7 @@ variable (A : TauCeti.Neuromanifold.MLPSpec ℝ (L + 1)) (θ : A.Parameters)
   (xStar : EuclideanSpace ℝ (Fin d))
 
 /-- Diagonal-factored neural controller `u(x) = diag(x - x*) NN(x)` vanishing at `x*`. -/
+@[expose, nolint defsWithUnderscore]
 def controlNetDiag (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i : Fin d ↦
     (x.ofLp i - xStar.ofLp i) * A.realize θ (x.ofLp ∘ Fin.cast hin) (Fin.cast hout.symm i)
@@ -569,6 +578,7 @@ theorem controlNetDiag_def : controlNetDiag A θ hin hout xStar = fun x ↦ With
 theorem controlNetDiag_self : controlNetDiag A θ hin hout xStar xStar = 0 := by ext i; simp
 
 /-- Difference-parameterized neural controller `u(x) = NN(x) - NN(x*)` vanishing at `x*`. -/
+@[expose, nolint defsWithUnderscore]
 def controlNetSub (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2
     (A.realize θ (x.ofLp ∘ Fin.cast hin) ∘ Fin.cast hout.symm -
@@ -590,6 +600,7 @@ section MLPBounds
 variable (A : TauCeti.Neuromanifold.MLPSpec ℝ (L + 1)) (θ : A.Parameters)
 
 /-- Global Lipschitz bound `(∏ i, ‖W_i‖₊) * (∏ j, K_act j)` for an `MLPSpec ℝ (L + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def mlpGlobalLip (K_act : Fin L → ℝ≥0) : ℝ≥0 :=
   (∏ i : Fin (L + 1), ‖(θ i).1‖₊) * (∏ j : Fin L, K_act j)
 theorem mlpGlobalLip_def (K_act : Fin L → ℝ≥0) :
@@ -772,6 +783,7 @@ theorem lipschitzWith_controlNetSub (hin : A.width 0 = d) (hout : A.width (Fin.l
 end MLPBounds
 
 /-- Spectral-norm regularization loss `L_lip = ∑ i, ‖W_i‖²`. -/
+@[expose, nolint defsWithUnderscore]
 def spectralRegLoss (A : TauCeti.Neuromanifold.MLPSpec ℝ L) (θ : A.Parameters) : ℝ :=
   ∑ i : Fin L, ‖(θ i).1‖ ^ 2
 theorem spectralRegLoss_def (A : TauCeti.Neuromanifold.MLPSpec ℝ L) (θ : A.Parameters) :
@@ -829,6 +841,7 @@ section TrainingLosses
 variable {d N M Ma L : ℕ} {U : Type*}
 
 /-- Inverse UMNN integrand loss `M⁻¹ ∑ i, (q (s i))⁻¹`. -/
+@[expose, nolint defsWithUnderscore]
 def invIntegrandLoss (q : ℝ → ℝ) (s : Fin M → ℝ) : ℝ := (M : ℝ)⁻¹ * ∑ i : Fin M, (q (s i))⁻¹
 theorem invIntegrandLoss_def (q : ℝ → ℝ) (s : Fin M → ℝ) :
     invIntegrandLoss q s = (M : ℝ)⁻¹ * ∑ i : Fin M, (q (s i))⁻¹ := rfl
@@ -855,6 +868,7 @@ theorem invIntegrandLoss_le_inv_of_lower_bound (hM : 0 < M) {q : ℝ → ℝ}
     _ = δ⁻¹ := by rw [← mul_assoc, inv_mul_cancel₀ hMpos.ne', one_mul]
 
 /-- Event triggering-time loss `M⁻¹ ∑ i, (t1 (x i))⁻¹`. -/
+@[expose, nolint defsWithUnderscore]
 def eventLoss (t1 : EuclideanSpace ℝ (Fin d) → ℝ) (x : Fin M → EuclideanSpace ℝ (Fin d)) : ℝ :=
   (M : ℝ)⁻¹ * ∑ i : Fin M, (t1 (x i))⁻¹
 theorem eventLoss_def (t1 : EuclideanSpace ℝ (Fin d) → ℝ)
@@ -876,6 +890,7 @@ variable (V : EuclideanSpace ℝ (Fin d) → ℝ)
   (u : EuclideanSpace ℝ (Fin d) → U)
 
 /-- Discrete stabilization loss `N⁻¹ ∑ i, max 0 (⟪∇V (x i), f (x i) (u (x i))⟫ + V (x i))`. -/
+@[expose, nolint defsWithUnderscore]
 def stabLoss (x : Fin N → EuclideanSpace ℝ (Fin d)) : ℝ :=
   (N : ℝ)⁻¹ * ∑ i : Fin N, max 0 (⟪∇ V (x i), f (x i) (u (x i))⟫ + V (x i))
 theorem stabLoss_def (x : Fin N → EuclideanSpace ℝ (Fin d)) : stabLoss V f u x =
@@ -890,6 +905,7 @@ theorem stabLoss_nonneg (x : Fin N → EuclideanSpace ℝ (Fin d)) : 0 ≤ stabL
 
 /-- Monte Carlo stabilization loss
 `N⁻¹ ∑ i, max 0 (⟪∇V (x i), f (x i) (u (x i))⟫ + α ‖x i‖)`. -/
+@[expose, nolint defsWithUnderscore]
 def mcStabLoss (α : ℝ → ℝ) (x : Fin N → EuclideanSpace ℝ (Fin d)) : ℝ :=
   (N : ℝ)⁻¹ * ∑ i : Fin N, max 0 (⟪∇ V (x i), f (x i) (u (x i))⟫ + α ‖x i‖)
 theorem mcStabLoss_def (α : ℝ → ℝ) (x : Fin N → EuclideanSpace ℝ (Fin d)) : mcStabLoss V f u α x =
@@ -907,6 +923,7 @@ section CompositeLosses
 variable (A : TauCeti.Neuromanifold.MLPSpec ℝ L) (θ : A.Parameters)
 
 /-- Warmup objective `L_stab + λ₁ L_lip` for pre-training Neural ETC-PI. -/
+@[expose, nolint defsWithUnderscore]
 def warmupLoss (x : Fin N → EuclideanSpace ℝ (Fin d)) (lam1 : ℝ) : ℝ :=
   stabLoss V f u x + lam1 * spectralRegLoss A θ
 theorem warmupLoss_def (x : Fin N → EuclideanSpace ℝ (Fin d)) (lam1 : ℝ) :
@@ -920,6 +937,7 @@ theorem warmupLoss_nonneg (x : Fin N → EuclideanSpace ℝ (Fin d)) {lam1 : ℝ
   add_nonneg (stabLoss_nonneg V f u x) (mul_nonneg hlam1 (spectralRegLoss_nonneg A θ))
 
 /-- Path-integral training objective `L_stab + λ₁ L_lip + λ₂ L_event`. -/
+@[expose, nolint defsWithUnderscore]
 def pathIntegralLoss (t1 : EuclideanSpace ℝ (Fin d) → ℝ)
     (xStab : Fin N → EuclideanSpace ℝ (Fin d))
     (xEvent : Fin M → EuclideanSpace ℝ (Fin d)) (lam1 lam2 : ℝ) : ℝ :=
@@ -955,6 +973,7 @@ theorem warmupLoss_le_pathIntegralLoss {t1 : EuclideanSpace ℝ (Fin d) → ℝ}
   exact le_add_of_nonneg_right (mul_nonneg hlam2 (eventLoss_nonneg ht1))
 
 /-- Monte Carlo training objective `mcStabLoss + λ₁ L_lip + λ₂ L_{α⁻¹}`. -/
+@[expose, nolint defsWithUnderscore]
 def monteCarloLoss (α q : ℝ → ℝ) (xStab : Fin N → EuclideanSpace ℝ (Fin d))
     (sSample : Fin Ma → ℝ) (lam1 lam2 : ℝ) : ℝ :=
   mcStabLoss V f u α xStab + lam1 * spectralRegLoss A θ + lam2 * invIntegrandLoss q sSample

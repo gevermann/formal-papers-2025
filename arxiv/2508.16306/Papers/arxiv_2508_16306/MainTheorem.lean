@@ -46,25 +46,28 @@ non-Gaussian two-dimensional distribution under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`, Theorem 3.1 (,
-  lines 206–216), Corollary 3.2 (, lines 224–227), and Section A.4
-  (, lines 1082–1153).
+* `main.tex`, Theorem 3.1 (lines 206–216), Corollary 3.2 (lines 224–227), and Section A.4
+  (lines 1082–1153).
 
 ## Formalization Notes
 
-* Theorem 3.1 (, lines 206–216): at `d = 1`, `K > log(1/δ) + T`
+* Theorem 3.1 (`main.tex`, lines 206–216): at `d = 1`, `K > log(1/δ) + T`
   only guarantees `c < 1` rather than `c < 1/2`, so the literal `d = 1` statement fails (refuted
-  in `TheoremCounterexample.exists_counterexample_main_theorem_dim_one`); `0 < δ ≤ 1` is also
-  required for the early-stopping regime `δ = (1 - c)^M ≤ 1` (line 1110). Formalized verbatim for
-  `d ≥ 2` (`main_theorem_non_smooth`) and in repaired form `max 2 d * (log(1/δ) + T) < K` for
-  `1 ≤ d` (`exists_stepSchedule_klDiv_le`).
-* Lemma A.18 (, lines 960–993): uses the exact
+  in `TheoremCounterexample.exists_counterexample_main_theorem_dim_one`); `δ < T` is required
+  for a valid grid `0 < δ = t_0 < ... < t_{K+1} = T` (line 209), and `0 < δ ≤ 1` is implicitly
+  assumed by `δ = (1 - c)^M ≤ 1` (line 1110). Formalized verbatim for `d ≥ 2`
+  (`main_theorem_non_smooth`) and in repaired form `max 2 d * (log(1/δ) + T) < K` for `1 ≤ d`
+  (`exists_stepSchedule_klDiv_le`).
+* Lemma A.18 (`main.tex`, lines 960–993): uses the exact
   `e^{2 h'_k}` factor from `SpatialBounds.rescaled_discretization_error_bound` via
   `DiscretizationAggregation.sum_step_discretization_le`.
-* Corollary 3.2 (, lines 224–227): setting `T = log((d + m_2) / ε_score)`
+* Corollary 3.2 (`main.tex`, lines 224–227): setting `T = log((d + m_2) / ε_score)`
   requires the sharp `(d + m_2) e^{-2T}` forward-OU KL bound (`KLDecomposition.lean`) rather than
   the `(d + m_2) e^{-T}` bound displayed in Theorem 3.1, and
-  `K = Θ(d (log(1/δ) + T)^{3/2} / ε_score)`.
+  `K = Θ(d (log(1/δ) + T)^{3/2} / ε_score)` (repairing `d (log(1/δ))^{3/2} / ε_score` at line 226
+  and `d log^{3/2}(T/δ) / ε` at line 338), with explicit boundary guards `e * ε_score ≤ d + m_2`
+  (`T ≥ 1`) and `0 < δ < 1` (`δ < T`, `δ ≤ 1`), plus `2 ≤ d` and `ε_score ≤ 1` in
+  `exists_iteration_complexity_klDiv_le`.
 -/
 
 public section
@@ -330,8 +333,8 @@ theorem exists_stepSchedule_klDiv_le :
     mul_le_mul_of_nonneg_left hexp_le (by linarith [Nat.cast_nonneg (α := ℝ) d])
   exact mul_le_mul_of_nonneg_left (by linarith) hC0.le
 
-/-- **Theorem 3.1 (, `main.tex`, lines 206–216, exact `d ≥ 2`
-form)**: there exists an absolute constant `C > 0` such that for every dimension `d ≥ 2`, number
+/-- **Theorem 3.1 (`main.tex`, lines 206–216, exact `d ≥ 2` form)**:
+there exists an absolute constant `C > 0` such that for every dimension `d ≥ 2`, number
 of steps `K`, early-stopping cutoff `0 < δ ≤ 1`, and terminal time `T ≥ 1` with `δ < T` and
 `K > d (log(1/δ) + T)`, there exist `c ∈ (0, 1 / 2)` and a valid discretization grid
 `0 < δ = t_0 < ... < t_{K+1} = T` satisfying `h_k = c min(1, t_k)` such that for every
@@ -363,10 +366,12 @@ theorem main_theorem_non_smooth :
 
 /-! ### Corollary 3.2: Iteration Complexity for `Õ(ε_score^2)` KL Error -/
 
-/-- **Corollary 3.2 (, `main.tex`, lines 224–227)**: choosing terminal time
-`T = log((d + m₂) / ε_score)` (`≥ 1`) and `K ≥ d (log(1/δ) + T)^{3/2} / ε_score` (with
+/-- **Corollary 3.2 (`main.tex`, lines 224–227)**: choosing terminal time
+`T = log((d + m₂) / ε_score)` (with `e * ε_score ≤ d + m₂` so `T ≥ 1`, and `0 < δ < 1` so
+`δ < T` and `δ ≤ 1`) and `K ≥ d (log(1/δ) + T)^{3/2} / ε_score` (with
 `max 2 d * (log(1/δ) + T) < K`) yields `KL(p_{t_1} ‖ p̂_{t_1}) ≤ C * log((d + m₂) / ε_score) *
-ε_score² = Õ(ε_score²)` for an absolute constant `C > 0`. -/
+ε_score² = Õ(ε_score²)` for an absolute constant `C > 0`, using the sharp `(d + m₂) e^{-2T}`
+initialization bound (`KLDecomposition.lean`). -/
 theorem corollary_iteration_complexity :
     ∃ C > 0, ∀ {d K : ℕ}, 1 ≤ d →
       ∀ {δ εScore m₂ : ℝ},

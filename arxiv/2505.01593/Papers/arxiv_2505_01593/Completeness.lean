@@ -56,15 +56,15 @@ infinite-context counterexample demonstrating why finiteness cannot be omitted f
   - Subformula closure and atomic mappings (lines 2096–2105): `IsAtomicMapping`,
     `exists_atomicMapping`, `exists_atomicMapping_of_finite`.
   - Simulation base $\mathcal{U}$ (lines 2111–2494): `IsSimulationRule`, `simulationBase`.
-  - Simulation lemma (`lemma:simulationbase`, line 2527): `simulationBase_supports_iff`.
-  - Completeness Theorem (line 2669): `besCompleteness_of_atomicMapping`,
+  - Simulation lemma (Lemma 7, `sn-article.tex:2527`): `simulationBase_supports_iff`.
+  - Completeness Theorem (Theorem 4, `sn-article.tex:2669`): `besCompleteness_of_atomicMapping`,
     `besCompleteness_of_countable`, `besCompleteness`, `nd2IntDerives_besCompleteness`,
     `besValid_completeness`.
 
 ## Formalization Notes
 
-- In `sn-article.tex` §2.5 (Completeness Theorem, line 2669,
-  `arXiv:2505.01593`), the theorem states $\Gamma; \Delta \Vdash^* \phi \implies
+- In `sn-article.tex` §2.5 (Theorem 4, line 2669,
+  `arXiv:2505.01593v1`), the theorem states $\Gamma; \Delta \Vdash^* \phi \implies
   \Gamma; \Delta \vdash^*_{\mathsf{N2Int}^*} \phi$ without assuming finiteness of $\Gamma$ and
   $\Delta$ (or that infinitely many atoms lie outside $(\Gamma \cup \Delta \cup \{\phi\})^{Sub}$).
   Even over the countably infinite atom type $\mathbb{N}$, taking
@@ -76,7 +76,7 @@ infinite-context counterexample demonstrating why finiteness cannot be omitted f
   `Δ.Finite`, and `[Infinite At]` (generalized in `besCompleteness_of_countable`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01593
 
@@ -94,7 +94,7 @@ def IsAtomicMapping {At : Type u} (S : Set (Formula At)) (α : Formula At → At
 /-- Definitional unfolding of `IsAtomicMapping`. -/
 lemma isAtomicMapping_def {At : Type u} (S : Set (Formula At)) (α : Formula At → At) :
     IsAtomicMapping S α =
-      (Set.InjOn α S ∧ ∀ p : At, Formula.atom p ∈ S → α (.atom p) = p) := rfl
+      (Set.InjOn α S ∧ ∀ p : At, Formula.atom p ∈ S → α (.atom p) = p) := by rfl
 
 /-- Characterization of `IsAtomicMapping`. -/
 @[simp, grind =] lemma isAtomicMapping_iff {At : Type u} {S : Set (Formula At)}
@@ -321,7 +321,7 @@ def simulationBase {At : Type u} (S : Set (Formula At)) (α : Formula At → At)
 
 /-- Definitional unfolding of `simulationBase`. -/
 lemma simulationBase_def {At : Type u} (S : Set (Formula At)) (α : Formula At → At) :
-    simulationBase S α = {R | IsSimulationRule S α R} := rfl
+    simulationBase S α = {R | IsSimulationRule S α R} := by rfl
 
 /-- Membership characterization for `simulationBase`. -/
 @[simp, grind =] lemma mem_simulationBase_iff {At : Type u} {S : Set (Formula At)}
@@ -370,11 +370,13 @@ private lemma atomicDerives_of_baseEntails_pos_singleton {At : Type u} {B : Base
     (h : baseEntails B s {φ} ∅ (.atom p)) :
     AtomicDerives B s {a} ∅ p := by
   refine baseEntails_atom_iff_atomicDerives.mp ?_
+  rw [baseEntails_iff]
   intro C hBC hC _
   have hCa : AtomicDerives C .pos ∅ ∅ a :=
     (baseSupports_pos_atom C a).mp (hC _ ⟨a, Set.mem_singleton a, rfl⟩)
   have hCφ : baseSupports C .pos φ := (ih hBC).mpr hCa
-  exact h C hBC (fun _ hmem ↦ by subst hmem; exact hCφ) (fun _ hmem ↦ False.elim hmem)
+  exact baseEntails_iff.mp h C hBC
+    (fun _ hmem ↦ by subst hmem; exact hCφ) (fun _ hmem ↦ False.elim hmem)
 
 private lemma atomicDerives_of_baseEntails_neg_singleton {At : Type u} {B : Base At}
     {s : Sign} {φ : Formula At} {p a : At}
@@ -382,11 +384,13 @@ private lemma atomicDerives_of_baseEntails_neg_singleton {At : Type u} {B : Base
     (h : baseEntails B s ∅ {φ} (.atom p)) :
     AtomicDerives B s ∅ {a} p := by
   refine baseEntails_atom_iff_atomicDerives.mp ?_
+  rw [baseEntails_iff]
   intro C hBC _ hC
   have hCa : AtomicDerives C .neg ∅ ∅ a :=
     (baseSupports_neg_atom C a).mp (hC _ ⟨a, Set.mem_singleton a, rfl⟩)
   have hCφ : baseSupports C .neg φ := (ih hBC).mpr hCa
-  exact h C hBC (fun _ hmem ↦ False.elim hmem) (fun _ hmem ↦ by subst hmem; exact hCφ)
+  exact baseEntails_iff.mp h C hBC
+    (fun _ hmem ↦ False.elim hmem) (fun _ hmem ↦ by subst hmem; exact hCφ)
 
 /-- Simulation lemma: over a subformula-closed set `S` with atomic mapping `α`, in every
 extension `B` of `simulationBase S α`, bilateral base support of `φ ∈ S` coincides with atomic
@@ -417,15 +421,17 @@ theorem simulationBase_supports_iff {At : Type u} [DecidableEq At]
     | neg =>
       constructor
       · intro _
-        exact AtomicDerives.ofAxiom (hB (IsSimulationRule.botIntroNeg hφ)) rfl
-      · intro _; trivial
+        exact AtomicDerives.ofAxiom (hB (IsSimulationRule.botIntroNeg hφ))
+          (AtomicRule.isAxiom_iff.mpr rfl)
+      · intro _; simp
   | top =>
     cases s with
     | pos =>
       constructor
       · intro _
-        exact AtomicDerives.ofAxiom (hB (IsSimulationRule.topIntroPos hφ)) rfl
-      · intro _; trivial
+        exact AtomicDerives.ofAxiom (hB (IsSimulationRule.topIntroPos hφ))
+          (AtomicRule.isAxiom_iff.mpr rfl)
+      · intro _; simp
     | neg =>
       constructor
       · intro h
@@ -458,11 +464,13 @@ theorem simulationBase_supports_iff {At : Type u} [DecidableEq At]
         have hC := (baseSupports_neg_and_iff_baseEntails B φ ψ).mp h B Set.Subset.rfl
           (α (φ.and ψ))
         refine (baseSupports_neg_atom B (α (φ.and ψ))).mp (hC.2 ?_ ?_)
-        · intro C hBC _ hCφ
+        · rw [baseEntails_iff]
+          intro C hBC _ hCφ
           have hder := (ih₁ (hB.trans hBC) hφ').mp (hCφ φ rfl)
           exact (baseSupports_neg_atom C (α (φ.and ψ))).mpr
             (apply_unary_simRule (hB.trans hBC (IsSimulationRule.andIntroNegL hφ)) rfl hder)
-        · intro C hBC _ hCψ
+        · rw [baseEntails_iff]
+          intro C hBC _ hCψ
           have hder := (ih₂ (hB.trans hBC) hψ').mp (hCψ ψ rfl)
           exact (baseSupports_neg_atom C (α (φ.and ψ))).mpr
             (apply_unary_simRule (hB.trans hBC (IsSimulationRule.andIntroNegR hφ)) rfl hder)
@@ -492,11 +500,13 @@ theorem simulationBase_supports_iff {At : Type u} [DecidableEq At]
         have hC := (baseSupports_pos_or_iff_baseEntails B φ ψ).mp h B Set.Subset.rfl
           (α (φ.or ψ))
         refine (baseSupports_pos_atom B (α (φ.or ψ))).mp (hC.1 ?_ ?_)
-        · intro C hBC hCφ _
+        · rw [baseEntails_iff]
+          intro C hBC hCφ _
           have hder := (ih₁ (hB.trans hBC) hφ').mp (hCφ φ rfl)
           exact (baseSupports_pos_atom C (α (φ.or ψ))).mpr
             (apply_unary_simRule (hB.trans hBC (IsSimulationRule.orIntroPosL hφ)) rfl hder)
-        · intro C hBC hCψ _
+        · rw [baseEntails_iff]
+          intro C hBC hCψ _
           have hder := (ih₂ (hB.trans hBC) hψ').mp (hCψ ψ rfl)
           exact (baseSupports_pos_atom C (α (φ.or ψ))).mpr
             (apply_unary_simRule (hB.trans hBC (IsSimulationRule.orIntroPosR hφ)) rfl hder)
@@ -537,6 +547,7 @@ theorem simulationBase_supports_iff {At : Type u} [DecidableEq At]
       · intro h
         have hsub : AtomicDerives B .pos {α φ} ∅ (α ψ) := by
           refine baseEntails_atom_iff_atomicDerives.mp ?_
+          rw [baseEntails_iff]
           intro C hBC hC _
           have hCφ : AtomicDerives C .pos ∅ ∅ (α φ) :=
             (baseSupports_pos_atom C (α φ)).mp (hC _ ⟨α φ, Set.mem_singleton (α φ), rfl⟩)
@@ -544,7 +555,9 @@ theorem simulationBase_supports_iff {At : Type u} [DecidableEq At]
             (baseSupports_pos_imp B φ ψ).mp h C hBC ((ih₁ (hB.trans hBC) hφ').mpr hCφ)
           exact (baseSupports_pos_atom C (α ψ)).mpr ((ih₂ (hB.trans hBC) hψ').mp hCψ)
         exact apply_unary_simRule (hB (IsSimulationRule.impIntroPos hφ)) rfl hsub
-      · intro h C hBC hCφ
+      · intro h
+        rw [baseSupports_pos_imp]
+        intro C hBC hCφ
         have hder := (ih₁ (hB.trans hBC) hφ').mp hCφ
         have himp := h.mono hBC Set.Subset.rfl Set.Subset.rfl
         exact (ih₂ (hB.trans hBC) hψ').mpr
@@ -582,6 +595,7 @@ theorem simulationBase_supports_iff {At : Type u} [DecidableEq At]
       · intro h
         have hsub : AtomicDerives B .neg ∅ {α ψ} (α φ) := by
           refine baseEntails_atom_iff_atomicDerives.mp ?_
+          rw [baseEntails_iff]
           intro C hBC _ hC
           have hCψ : AtomicDerives C .neg ∅ ∅ (α ψ) :=
             (baseSupports_neg_atom C (α ψ)).mp (hC _ ⟨α ψ, Set.mem_singleton (α ψ), rfl⟩)
@@ -589,7 +603,9 @@ theorem simulationBase_supports_iff {At : Type u} [DecidableEq At]
             (baseSupports_neg_coimp B φ ψ).mp h C hBC ((ih₂ (hB.trans hBC) hψ').mpr hCψ)
           exact (baseSupports_neg_atom C (α φ)).mpr ((ih₁ (hB.trans hBC) hφ').mp hCφ)
         exact apply_unary_simRule (hB (IsSimulationRule.coimpIntroNeg hφ)) rfl hsub
-      · intro h C hBC hCψ
+      · intro h
+        rw [baseSupports_neg_coimp]
+        intro C hBC hCψ
         have hder := (ih₂ (hB.trans hBC) hψ').mp hCψ
         have hco := h.mono hBC Set.Subset.rfl Set.Subset.rfl
         exact (ih₁ (hB.trans hBC) hφ').mpr
@@ -727,8 +743,14 @@ private lemma nd2IntStarDerives_of_simulationTree {At : Type u} [DecidableEq At]
       (simDecode S α '' t.proofAssumps) (simDecode S α '' t.refutAssumps)
       (simDecode S α t.concl) := by
   induction t using AtomicTree.recOn' with
-  | assumePos p => exact .assumePos ⟨p, by simp, rfl⟩
-  | assumeNeg p => exact .assumeNeg ⟨p, by simp, rfl⟩
+  | assumePos p =>
+    simp only [AtomicTree.concl_assumePos, AtomicTree.conclSign_assumePos,
+      AtomicTree.proofAssumps_assumePos, AtomicTree.refutAssumps_assumePos]
+    exact .assumePos ⟨p, by simp, rfl⟩
+  | assumeNeg p =>
+    simp only [AtomicTree.concl_assumeNeg, AtomicTree.conclSign_assumeNeg,
+      AtomicTree.proofAssumps_assumeNeg, AtomicTree.refutAssumps_assumeNeg]
+    exact .assumeNeg ⟨p, by simp, rfl⟩
   | rule R children ih =>
     have hR : IsSimulationRule S α R := (AtomicTree.isDeductionIn_rule _ _ _).mp ht |>.1
     cases hR with
@@ -1000,6 +1022,7 @@ theorem besCompleteness_of_atomicMapping {At : Type u} [DecidableEq At] {s : Sig
   have hχmem : χ ∈ S := Formula.subset_subformulaClosure _ (Or.inr rfl)
   have hUat :
       baseEntails U s (Formula.atom '' (α '' Γ)) (Formula.atom '' (α '' Δ)) (.atom (α χ)) := by
+    rw [baseEntails_iff]
     intro C hUC hCΓ hCΔ
     have hCφ : ∀ φ ∈ Γ, baseSupports C .pos φ := by
       intro φ hφ
@@ -1011,10 +1034,12 @@ theorem besCompleteness_of_atomicMapping {At : Type u} [DecidableEq At] {s : Sig
       have hat : AtomicDerives C .neg ∅ ∅ (α ψ) :=
         (baseSupports_neg_atom C (α ψ)).mp (hCΔ _ ⟨α ψ, ⟨ψ, hψ, rfl⟩, rfl⟩)
       exact (simulationBase_supports_iff hS hα hUC (hΔsub hψ)).mpr hat
-    have hCχ : baseSupports C s χ := hent U C hUC hCφ hCψ
+    have hCχ : baseSupports C s χ := baseEntails_iff.mp (besEntails_iff.mp hent U) C hUC hCφ hCψ
     exact (baseSupports_atom_iff C s (α χ)).mpr
       ((simulationBase_supports_iff hS hα hUC hχmem).mp hCχ)
-  obtain ⟨t, ht, hconcl, hsign, hp, hr⟩ := baseEntails_atom_iff_atomicDerives.mp hUat
+  have hder := baseEntails_atom_iff_atomicDerives.mp hUat
+  rw [atomicDerives_iff] at hder
+  obtain ⟨t, ht, hconcl, hsign, hp, hr⟩ := hder
   have hd := nd2IntStarDerives_of_simulationTree hS hα.injOn ht
   rw [hconcl, hsign, simDecode_apply hα.injOn hχmem] at hd
   refine hd.mono ?_ ?_
@@ -1101,7 +1126,7 @@ end Completeness
 
 /-! ### Infinite-Context Counterexample to Unrestricted Completeness -/
 
-section InfiniteContextErratum
+section InfiniteContextCounterexample
 
 /-- Over `ℕ`, taking `Γ = Δ = Set.range Formula.atom` and `χ = .bot` gives a counterexample to
 unrestricted completeness: `Γ; Δ ⊩^+ ⊥` holds semantically by the falsum support clause, whereas
@@ -1112,7 +1137,10 @@ theorem completeness_infinite_counterexample :
       ¬ ND2IntStarDerives .pos
         (Set.range Formula.atom) (Set.range Formula.atom) (.bot : Formula ℕ) := by
   constructor
-  · intro B C _ hΓ hΔ
+  · rw [besEntails_iff]
+    intro B
+    rw [baseEntails_iff]
+    intro C _ hΓ hΔ
     rw [baseSupports_pos_bot]
     intro p
     exact ⟨hΓ _ ⟨p, rfl⟩, hΔ _ ⟨p, rfl⟩⟩
@@ -1121,9 +1149,11 @@ theorem completeness_infinite_counterexample :
     let Vneg : ℕ → UpperSet Unit := fun _ ↦ ⟨Set.univ, fun _ _ _ h ↦ h⟩
     have hbot : kripkeForces Vpos Vneg .pos () (.bot : Formula ℕ) :=
       kripkeForces_of_nd2IntStarDerives Vpos Vneg hder
-        (fun _ ⟨p, hp⟩ ↦ by subst hp; exact Set.mem_univ _)
-        (fun _ ⟨p, hp⟩ ↦ by subst hp; exact Set.mem_univ _)
-    exact hbot
+        (fun _ ⟨p, hp⟩ ↦ by
+          subst hp; exact (kripkeForces_pos_atom Vpos Vneg () p).mpr (Set.mem_univ _))
+        (fun _ ⟨p, hp⟩ ↦ by
+          subst hp; exact (kripkeForces_neg_atom Vpos Vneg () p).mpr (Set.mem_univ _))
+    exact (kripkeForces_pos_bot Vpos Vneg ()).mp hbot
 
 /-- No atomic mapping exists on the subformula closure of
 `Set.range Formula.atom ∪ Set.range Formula.atom ∪ {Formula.bot}` over `ℕ`, pinpointing why the
@@ -1146,6 +1176,6 @@ theorem no_atomicMapping_all_atoms :
   have hcontra : Formula.atom (α .bot) = Formula.bot := hα.injOn hat hbot heq
   cases hcontra
 
-end InfiniteContextErratum
+end InfiniteContextCounterexample
 
 end Papers.arxiv_2505_01593

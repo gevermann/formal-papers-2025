@@ -33,8 +33,9 @@ require modification.
   `PaperErrata.erratum1_printed_modMints_counterexample`,
   `PaperErrata.erratum1_printed_reductions_imp_counterexample`,
   `PaperErrata.erratum1_printed_correspondence_counterexample`: refutations on `φ = 0 → 0`
-  showing that the printed implication clauses of `main.tex:210` fail `\label{lem:mints}`,
-  `\label{lem:mod-mints}`, `\label{lem:reductions}` (item 3), and `\label{lem:correspondence}`.
+  showing that the printed implication clauses of `main.tex:210` fail Lemma 2 (`main.tex:221–227`),
+  Lemma 4 (`main.tex:256–261`), Lemma 5 (`main.tex:273–282`, item 3), and Lemma 6
+  (`main.tex:318–323`).
 - `PaperErrata.erratum2_mints_botSubst_counterexample`,
   `PaperErrata.exists_erratum2_mints_botSubst_counterexample`: counterexample
   `φ = (0 → ⊥) → (0 → 1)` satisfying `BotOnlyImpConsequent` (`main.tex:202`) where repaired
@@ -42,24 +43,23 @@ require modification.
 - `PaperErrata.erratum3_correspondence_compound_counterexample`,
   `PaperErrata.exists_erratum3_correspondence_compound_counterexample`,
   `PaperErrata.erratum3_correspondence_bot_counterexample`,
-  `PaperErrata.exists_erratum3_correspondence_bot_counterexample`: counterexamples for
-  `\label{lem:correspondence}` (`main.tex:318–323`) when an unrestricted base `B` asserts `♭(0 ∧ 1)`
-  or `♭⊥`.
+  `PaperErrata.exists_erratum3_correspondence_bot_counterexample`: counterexamples for Lemma 6
+  (`main.tex:318–323`) when an unrestricted base `B` asserts `♭(0 ∧ 1)` or `♭⊥`.
 
 ## Source correspondence
 
 - `main.tex`:
   - Line 210 (`printedImpClauses`): `PaperErrata.erratum1_*`.
-  - Lines 202 and 223–225 (`\label{lem:mints}`): `IntFormula.substBot`,
+  - Lines 202 and 223–225 (Lemma 2): `IntFormula.substBot`,
     `IntFormula.BotOnlyImpConsequent`, `PaperErrata.erratum2_*`.
-  - Lines 318–323 (`\label{lem:correspondence}`): `PaperErrata.erratum3_*`.
+  - Lines 318–323 (Lemma 6): `PaperErrata.erratum3_*`.
 
 ## Formalization notes
 
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -75,7 +75,7 @@ variable {P : Type u}
 
 /-- Syntactic replacement `φ[r/⊥]` substituting basic sentence `var r` for every occurrence of
 `⊥` in `φ`. -/
-def substBot (r : P) : IntFormula P → IntFormula P
+@[expose] def substBot (r : P) : IntFormula P → IntFormula P
   | .var p => .var p
   | .bot => .var r
   | .and φ ψ => (substBot r φ).and (substBot r ψ)
@@ -106,7 +106,7 @@ def substBot (r : P) : IntFormula P → IntFormula P
 
 /-- Syntactic condition that `⊥` occurs in `φ` only as the consequent of an implication
 `χ → ⊥`. -/
-def BotOnlyImpConsequent : IntFormula P → Prop
+@[expose] def BotOnlyImpConsequent : IntFormula P → Prop
   | .var _ => True
   | .bot => False
   | .and φ ψ => BotOnlyImpConsequent φ ∧ BotOnlyImpConsequent ψ
@@ -178,7 +178,8 @@ section PrintedDefinitions
 variable {P : Type u}
 
 /-- Unamended printed implication clauses `{ (♭φ₁ ∧ ♭φ₂) → ♭φ₂, ♭φ₁ → ♭φ₂ }`. -/
-def printedImpClauses (flat : IntFormula P → P) (φ₁ φ₂ : IntFormula P) : Set (IntFormula P) :=
+@[expose] def printedImpClauses (flat : IntFormula P → P) (φ₁ φ₂ : IntFormula P) :
+    Set (IntFormula P) :=
   { ((IntFormula.var (flat φ₁)).and (.var (flat φ₂))).imp (.var (flat φ₂)),
     (IntFormula.var (flat φ₁)).imp (.var (flat φ₂)) }
 
@@ -190,7 +191,7 @@ lemma printedImpClauses_def (flat : IntFormula P → P) (φ₁ φ₂ : IntFormul
 
 /-- Complex-subformula clause set using the unamended implication clauses
 `printedImpClauses`. -/
-def printedMintsComplexClauses (flat : IntFormula P → P) (X : Set P) :
+@[expose] def printedMintsComplexClauses (flat : IntFormula P → P) (X : Set P) :
     IntFormula P → Set (IntFormula P)
   | .var _ | .bot => ∅
   | .imp φ₁ φ₂ => printedImpClauses flat φ₁ φ₂
@@ -232,7 +233,7 @@ lemma printedMintsComplexClauses_imp (flat : IntFormula P → P) (X : Set P)
 
 /-- Full Mints clausal system `M_X` using the unamended implication clauses
 `printedImpClauses`. -/
-def printedMintsClauses (flat : IntFormula P → P) (Ξ : List (IntFormula P)) (y : P) :
+@[expose] def printedMintsClauses (flat : IntFormula P → P) (Ξ : List (IntFormula P)) (y : P) :
     Set (IntFormula P) :=
   (⋃ χ ∈ Ξ, printedMintsComplexClauses flat {x | ∃ ψ ∈ Ξ, flat ψ = x} χ) ∪
     { ((IntFormula.conjFormulas (Ξ.map (fun ψ ↦ IntFormula.var (flat ψ)))).and (.var y)).imp
@@ -251,7 +252,7 @@ lemma printedMintsClauses_def (flat : IntFormula P → P) (Ξ : List (IntFormula
 
 /-- Modified Mints clausal system `N` using the unamended implication clauses
 `printedImpClauses`. -/
-def printedModMintsClauses (flat : IntFormula P → P) (Ξ : Set (IntFormula P)) :
+@[expose] def printedModMintsClauses (flat : IntFormula P → P) (Ξ : Set (IntFormula P)) :
     Set (IntFormula P) :=
   (⋃ χ ∈ Ξ, printedMintsComplexClauses flat Set.univ χ) ∪
     { θ | ∃ x : P, θ = (IntFormula.var (flat .bot)).imp (.var x) }

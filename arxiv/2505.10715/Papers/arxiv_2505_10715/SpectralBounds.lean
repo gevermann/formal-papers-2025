@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.Matrix.HermitianInverse
 public import Papers.arxiv_2505_10715.Posterior
 
 import PaperLib.Analysis.Matrix.RayleighBound
@@ -46,14 +47,13 @@ Formalization of Section 2.2.2 (`content/02_methods.tex`, Eq. 9) and Appendix 5.
     `dasp_inv_precision_sub_norm_eq_zero_iff` (prose line 131).
 * `content/appendix.tex`, Section 5.2 (`\subsection{Bounds}`, lines 96–300):
   - Extremal local scales (line 107): `daspMaxScale`, `daspMinScale`.
-  - Reverse three-factor spectral norm inequality (`\label{eq:reverse_inequality}`, line 132):
+  - Reverse three-factor spectral norm inequality (Eq. (28), line 132):
     `l2_opNorm_mul_three_ge`.
-  - Resolvent identity (`\label{eq:bound_resolvent}`, line 158): `daspPrecision_one_sub_eq_neg`,
+  - Resolvent identity (Eq. (31), line 158): `daspPrecision_one_sub_eq_neg`,
     `daspPrecision_inv_sub_inv_one_eq`.
-  - Upper spectral norm bound (`\label{eq:upper_bound_middle}`, line 175 and
-    `\label{eq:upper_bound_left_right}`, line 205): `dasp_inv_precision_sub_upper_bound`.
-  - Lower spectral norm bound (`\label{eq:lower_reverse_ineq}`, line 230, line 279, and
-    `\label{eq:lower_bound_middle}`, line 288):
+  - Upper spectral norm bound (Eq. (32), line 175 and Eq. (34), line 205):
+    `dasp_inv_precision_sub_upper_bound`.
+  - Lower spectral norm bound (Eq. (36), line 230, line 279, and Eq. (40), line 288):
     `dasp_inv_precision_sub_lower_bound`.
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ Formalization of Section 2.2.2 (`content/02_methods.tex`, Eq. 9) and Appendix 5.
   and cancels upon taking Euclidean operator norms. See `README.md#formalization-notes`, Item 5.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10715
 
@@ -170,7 +170,8 @@ theorem daspMaxScale_pos {lam : κ → ℝ} (hlam : ∀ i, 0 < lam i) :
 
 private lemma l2_opNorm_daspScaleMatrix_le {lam : κ → ℝ} (hlam : ∀ i, 0 < lam i) :
     ‖daspScaleMatrix lam‖ ≤ daspMaxScale lam := by
-  have hpsd : (daspScaleMatrix lam).PosSemidef :=
+  rw [daspScaleMatrix_def]
+  have hpsd : (Matrix.diagonal lam).PosSemidef :=
     Matrix.PosSemidef.diagonal fun i ↦ (hlam i).le
   rw [hpsd.l2_opNorm_eq_maxEigenvalue, Matrix.IsHermitian.maxEigenvalue_def]
   exact Matrix.eigenvalues₀_zero_diagonal_le fun i ↦ le_daspMaxScale i
@@ -344,12 +345,16 @@ theorem dasp_inv_precision_sub_lower_bound (X : Matrix ι κ ℝ)
     simpa only [daspCov_def, one_pow, mul_one, one_smul] using
       posDef_daspCov one_ne_zero one_ne_zero hlam_ne hΩ
   have hDΩD_min : lmin ^ 2 * ω_min ≤ hDΩD_pd.isHermitian.minEigenvalue := by
+    have hdiag_pd : (Matrix.diagonal lam * Ω * Matrix.diagonal lam).PosDef := by
+      simpa only [daspScaleMatrix_def] using hDΩD_pd
+    have hcongr : hDΩD_pd.isHermitian.minEigenvalue = hdiag_pd.isHermitian.minEigenvalue :=
+      Matrix.IsHermitian.minEigenvalue_congr (by simp only [daspScaleMatrix_def]) _ _
     dsimp only [ω_min]
-    rw [Matrix.IsHermitian.minEigenvalue_eq_eigenvalues₀_last,
+    rw [hcongr, Matrix.IsHermitian.minEigenvalue_eq_eigenvalues₀_last,
       Matrix.IsHermitian.minEigenvalue_eq_eigenvalues₀_last]
     exact hΩ.posSemidef.sq_mul_eigenvalues₀_last_le_diagonal_mul_mul_diagonal
       (d := lam) (c := lmin) hlmin_pos.le
-      (fun i ↦ (daspMinScale_le i).trans (le_abs_self _)) hDΩD_pd.posSemidef
+      (fun i ↦ (daspMinScale_le i).trans (le_abs_self _)) hdiag_pd.posSemidef
   have hPΩ_pd : ((daspScaleMatrix lam)⁻¹ * Ω⁻¹ * (daspScaleMatrix lam)⁻¹).PosDef := by
     rw [← inv_daspScale_mul_mul hlam_ne (isUnit_iff_ne_zero.mpr hΩ.det_pos.ne')]
     exact hDΩD_pd.inv

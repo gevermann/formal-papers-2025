@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749v3, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,6 +13,9 @@ module
 
 public import Papers.arxiv_2508_21749.RootedLowerBound
 public import Papers.arxiv_2508_21749.UnrootedLowerBound
+public import Papers.arxiv_2508_21749.UnrootedNetworks
+import Papers.arxiv_2508_21749.RootedTreeEquiv
+import Papers.arxiv_2508_21749.UnrootedTreeEquiv
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -21,18 +24,18 @@ import Mathlib.Tactic.FinCases
 Formalizes explicit counterexamples to local mathematical discrepancies in `main.tex`
 (`arXiv:2508.21749v3`), together with joint non-vacuity witnesses for the main lower bounds and
 asymptotic corollaries:
-1. `erratum_obs_num_trees_counterexample`: refutes `obs:num-trees` (`main.tex:823-836`) when the
+1. `erratum_obs_num_trees_counterexample`: refutes `obs:num-trees` (`main.tex:873-885`) when the
    implicit hypothesis `t ≤ (2 * n - 3)‼` is omitted (`n = 5`, `t = 106`).
-2. `erratum_obs_u_num_trees_counterexample`: refutes `obs:u-num-trees` (`main.tex:939-952`) when
+2. `erratum_obs_u_num_trees_counterexample`: refutes `obs:u-num-trees` (`main.tex:984-996`) when
    the implicit hypothesis `t ≤ (2 * n - 5)‼` is omitted (`n = 6`, `t = 106`).
 3. `erratum_prop_u_num_networks_arbitrary_spanning_tree`: constructs an explicit `8`-vertex
    leaf-connecting unrooted network (`n = 2`, `r = 3`) and an arbitrary spanning tree `T_s` with a
    nontrivial leaf- and `T_s`-fixing automorphism that permutes non-tree edges, witnessing the
-   gap in Claim (a) of `prop:u-num-networks` (`main.tex:1061-1064`) resolved in
+   gap in Claim (a) of `prop:u-num-networks` (`main.tex:1106-1108`) resolved in
    `UnrootedNetworks.lean` by using a canonical Trémaux spanning tree `canonTremaux`.
 4. `erratum_prop_u_num_trees_per_net_two_leaves`: witnesses the single-edge tree `K₂` at
    `n = 2`, `r = 0`, which has `1 < 2` leaf-incident edge and displays `1 > 2⁻¹` tree
-   (`main.tex:1091-1112`).
+   (`main.tex:1138-1159`).
 5. Joint non-vacuity witnesses for `thm_r_bound`, `thm_u_r_bound`, `cor_t_const`,
    `cor_t_below_log`, `cor_t_log`, `cor_sub_root_log_trees_unrooted`,
    `cor_sublog_trees_unrooted`, and `cor_log_trees_unrooted`.
@@ -49,7 +52,7 @@ namespace Papers.arxiv_2508_21749
 
 section TreeSetCountCounterexamples
 
-/-- Counterexample to Observation 8 (`obs:num-trees`, `main.tex:823-836`) without
+/-- Counterexample to Observation 8 (`obs:num-trees`, `main.tex:873-885`) without
 `t ≤ (2 * n - 3)‼`: at `n = 5` and `t = 106`, there are `0` `t`-element subsets of
 `RootedTree 5`, strictly less than `(5 / 2) ^ (106 * 5) / 106 ^ 106`. -/
 theorem erratum_obs_num_trees_counterexample :
@@ -67,7 +70,7 @@ theorem erratum_obs_num_trees_counterexample :
   rw [hcard, Nat.cast_zero]
   positivity
 
-/-- Counterexample to Observation 13 (`obs:u-num-trees`, `main.tex:939-952`) without
+/-- Counterexample to Observation 13 (`obs:u-num-trees`, `main.tex:984-996`) without
 `t ≤ (2 * n - 5)‼`: at `n = 6` and `t = 106`, there are `0` `t`-element subsets of
 `UnrootedTree 6`, strictly less than `((6 - 1) / 2) ^ (106 * (6 - 1)) / 106 ^ 106`. -/
 theorem erratum_obs_u_num_trees_counterexample :
@@ -223,7 +226,7 @@ private lemma ceNetRaw_isLeafConnecting : ceNetRaw.IsLeafConnecting := by
   · exact ⟨0, 1, by decide, by decide, w₄, hw₄_p, h4⟩
 
 /-- Counterexample to the arbitrary spanning-tree rigidity step in Claim (a) of Proposition 14
-(`prop:u-num-networks`, `main.tex:1061-1064`): on an `8`-vertex leaf-connecting unrooted network
+(`prop:u-num-networks`, `main.tex:1106-1108`): on an `8`-vertex leaf-connecting unrooted network
 (`n = 2`, `r = 3`), there exist a spanning tree `T_s` and a leaf-preserving network automorphism
 `iso` fixing `T_s` edgewise while permuting non-tree edges. -/
 theorem erratum_prop_u_num_networks_arbitrary_spanning_tree :
@@ -303,7 +306,7 @@ private lemma k2Raw_reticCount : k2Raw.reticCount = 0 := by
   classical
   rw [k2Raw.reticCount_eq, hcard, hdec]
 
-/-- Counterexample to Proposition 15 (`prop:u-num-trees-per-net`, `main.tex:1091-1112`) at
+/-- Counterexample to Proposition 15 (`prop:u-num-trees-per-net`, `main.tex:1138-1159`) at
 `n = 2`, `r = 0`: the single-edge tree `K₂` (`UnrootedNetwork 2 0`) has only `1 < 2`
 leaf-incident edge and displays `1` tree on `2` leaves, strictly exceeding
 `(2 : ℝ) ^ ((2 : ℤ) + 3 * 0 - 3) = 1 / 2`. -/

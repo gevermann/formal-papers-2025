@@ -29,17 +29,17 @@ Fermat's Two Squares Theorem and Størmer numbers from Sections 1 and 2 of
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.03030».fermat_two_squares_iff`,
-  `Papers.«arxiv-2511.03030».fermat_two_squares_unique`: repaired Fermat's Two Squares Theorem
+- `Papers.arxiv_2511_03030.fermat_two_squares_iff`,
+  `Papers.arxiv_2511_03030.fermat_two_squares_unique`: repaired Fermat's Two Squares Theorem
   with explicit `p = 2` and ordering guards, plus concrete counterexample lemmas for the
   unguarded statement.
-- `Papers.«arxiv-2511.03030».IsPrimeOneModFour`: primes `p ≡ 1 [MOD 4]`.
-- `Papers.«arxiv-2511.03030».IsStormerPair`, `Papers.«arxiv-2511.03030».existsUnique_stormerPair`:
+- `Papers.arxiv_2511_03030.IsPrimeOneModFour`: primes `p ≡ 1 [MOD 4]`.
+- `Papers.arxiv_2511_03030.IsStormerPair`, `Papers.arxiv_2511_03030.existsUnique_stormerPair`:
   Størmer pairs `(p, x₀)` and existence/uniqueness of the Størmer number of `p`.
-- `Papers.«arxiv-2511.03030».stormerFun`, `Papers.«arxiv-2511.03030».stormerSet`: the Størmer
+- `Papers.arxiv_2511_03030.stormerFun`, `Papers.arxiv_2511_03030.stormerSet`: the Størmer
   function `S : ℙ_{4n+1} → ℕ` (totalized by `0` off `IsPrimeOneModFour`) and the set `𝕊`.
-- `Papers.«arxiv-2511.03030».conwayGuyStormerSet`,
-  `Papers.«arxiv-2511.03030».IsConwayGuyCond`: the Conway–Guy Størmer set `insert 1 𝕊` and its
+- `Papers.arxiv_2511_03030.conwayGuyStormerSet`,
+  `Papers.arxiv_2511_03030.IsConwayGuyCond`: the Conway–Guy Størmer set `insert 1 𝕊` and its
   largest-prime-factor predicate.
 
 ## Source correspondence
@@ -48,10 +48,10 @@ Fermat's Two Squares Theorem and Størmer numbers from Sections 1 and 2 of
   - Section 1, Theorem 1.1 (L88–95): `fermat_two_squares_iff`, `fermat_two_squares_unique`,
     `fermat_two_squares_two_unique`, `fermat_two_squares_erratum_two`,
     `fermat_two_squares_erratum_five`.
-  - Section 2, Definition 2.1 (`\label{Definition of Stormer number}`, L181–192):
+  - Section 2, Definition 2.1 (L181–192):
     `IsPrimeOneModFour`, `IsStormerPair`, `stormerFun`, `stormerSet`.
   - Section 2, Remark 2.1 (L196–198): `conwayGuyStormerSet`, `IsConwayGuyCond`.
-  - Section 2, Remark 2.2 (`\label{S-1}`, L247–261):
+  - Section 2, Remark 2.2 (L247–261):
     `not_exists_sq_eq_neg_one_of_mod_four_eq_three`,
     `two_least_residue_solutions_sq_eq_neg_one`, `stormer_eq_half_iff`,
     `stormer_lt_half_of_five_lt`.
@@ -252,7 +252,7 @@ theorem isPrimeOneModFour_def (p : ℕ) :
   rfl
 
 /-- Characterization of `IsPrimeOneModFour`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPrimeOneModFour_iff {p : ℕ} :
     IsPrimeOneModFour p ↔ p.Prime ∧ p % 4 = 1 :=
   isPrimeOneModFour_def p
@@ -307,7 +307,7 @@ theorem isStormerPair_def (p x₀ : ℕ) :
   rfl
 
 /-- Characterization of `IsStormerPair`. -/
-@[simp, grind =]
+@[grind =]
 theorem isStormerPair_iff {p x₀ : ℕ} :
     IsStormerPair p x₀ ↔
       IsPrimeOneModFour p ∧ 1 < x₀ ∧ 2 * x₀ + 1 ≤ p ∧ (x₀ : ZMod p) ^ 2 = -1 :=
@@ -635,7 +635,7 @@ theorem stormerSet_def : stormerSet = {x₀ | ∃ p, IsStormerPair p x₀} := by
   rfl
 
 /-- Membership in `stormerSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_stormerSet_iff {x₀ : ℕ} : x₀ ∈ stormerSet ↔ ∃ p, IsStormerPair p x₀ := by
   rw [stormerSet_def]
   rfl
@@ -716,7 +716,7 @@ theorem isConwayGuyCond_def (n : ℕ) :
   rfl
 
 /-- Characterization of `IsConwayGuyCond`. -/
-@[simp, grind =]
+@[grind =]
 theorem isConwayGuyCond_iff {n : ℕ} :
     IsConwayGuyCond n ↔
       1 ≤ n ∧ ∃ p, p.Prime ∧ p ∣ n ^ 2 + 1 ∧ 2 * n ≤ p ∧

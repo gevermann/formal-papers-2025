@@ -1,6 +1,6 @@
 # Fast Convex Optimization via Inertial Systems with Asymptotically Vanishing Viscosity and Hessian-Driven Damping
 
-Lean 4 formalization of the continuous-time inertial differential equations and discrete accelerated gradient and proximal-gradient algorithms studied by Zepeng Wang and Juan Peypouquet (`arXiv:2506.21730`).
+Lean 4 formalization of the continuous-time inertial differential equations and discrete accelerated gradient and proximal-gradient algorithms studied by Zepeng Wang and Juan Peypouquet (`arXiv:2506.21730v1`).
 
 ## Source & Attribution
 
@@ -10,11 +10,11 @@ Lean 4 formalization of the continuous-time inertial differential equations and 
 - **Source**: https://arxiv.org/abs/2506.21730 (`arXiv:2506.21730v1`, staged source dated `2025-07-17`; `arXiv math.OC`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original preprint is licensed without warranties of any kind, as set forth in Section 5 of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 files (`Papers/arxiv_2506_21730.lean` and `Papers/arxiv_2506_21730/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from the source preprint by translating and verifying its mathematical definitions, statements, and proofs in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 files (`Papers/arxiv_2506_21730/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from the source preprint by translating and verifying its mathematical definitions, statements, and proofs in Lean 4. No endorsement by, or affiliation with, the original authors or copyright holders is implied. See LICENSE.
 
 ## Mathematical Scope
 
-Every theorem, proposition, lemma, corollary, and remark across Sections 1–4 of the compiled preprint (`main.tex`, lines 1–841) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every theorem, proposition, lemma, corollary, and quantitative remark across Sections 1–4 of the compiled preprint (`main.tex`, lines 1–841; excluding historical literature-context remarks at `main.tex:242-246` and `main.tex:603-605`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All definitions and convergence theorems are stated in full infinite-dimensional generality on an arbitrary real Hilbert space `{H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]` inside `namespace Papers.arxiv_2506_21730`:
 
@@ -47,7 +47,7 @@ Four minor statement discrepancies in `main.tex` (`arXiv:2506.21730v1`, `2025-07
 4. **Boundary stepsize `s = 1 / L` in Theorem 4.4 (`main.tex:740,749`, `arXiv:2506.21730v1`)**:
    Line 740 permits `0 < s ≤ 1 / L`, while line 749 defines `K` as the largest integer satisfying `μ s (1 - s L) (K - 1)² - 2α (K - 1) - α² ≤ 0` and lines 769–773 divide by `μ s (1 - s L) > 0`. At `s = 1 / L`, `μ s (1 - s L) = 0`, so every integer `K` satisfies `-2α (K - 1) - α² ≤ 0` (when `K ≥ 1`) and no largest integer exists, as witnessed by `Papers.arxiv_2506_21730.erratum_apmPL_no_largest_int_at_inv_L`. The strict condition `0 < s < 1 / L` (matching Theorem 4.5, line 786) is used in `Papers.arxiv_2506_21730.isGreatest_apmPLTurnIndex`, `Papers.arxiv_2506_21730.apm_suboptimality_le_of_isSubdiffPL`, `Papers.arxiv_2506_21730.apm_suboptimality_succ_le_of_isSubdiffPL`, and `Papers.arxiv_2506_21730.apm_suboptimality_isLittleO_of_isSubdiffPL`.
 
-In addition, three standard mathematical conventions from the source text are made explicit in the Lean signatures: (i) line 238 of Theorem 2.2 invokes `‖∇f(x)‖² ≤ 2L (f(x) - f*)` from Section 1's standing `L`-Lipschitz gradient assumption (`TauCeti.HasLipschitzGrad L f (gradient f)`), which is passed explicitly in `avdh_tendsto_rpow_mul_sub_zero` and `avdh_suboptimality_isLittleO_of_isPolyakLojasiewicz` (while convexity on line 200 is omitted as unused); (ii) Section 1's standing assumption `S := argmin(f) ≠ ∅` and `f* = min(f)` is written `IsLeast (Set.range f) fStar` in Section 3.3 and generalized to `IsGLB (Set.range f) fStar` where attainment is not used; and (iii) in Theorem 3.2 (line 445), `[1 + μ h² (2 - γ)]^{K - 1}` is written using integer `zpow` `^ ((K : ℤ) - 1)` so `K = 0` holds without natural-number subtraction truncation (and unused `μ < L` on line 438 is omitted).
+In addition, standard mathematical conventions and totalization guards from the source text are made explicit in the Lean signatures: (i) line 238 of Theorem 2.2 invokes `‖∇f(x)‖² ≤ 2L (f(x) - f*)` from Section 1's standing `L`-Lipschitz gradient assumption (`TauCeti.HasLipschitzGrad L f (gradient f)`), which is passed explicitly in `avdh_tendsto_rpow_mul_sub_zero` and `avdh_suboptimality_isLittleO_of_isPolyakLojasiewicz` (while convexity on line 200 is omitted as unused); (ii) Section 1's standing assumption `S := argmin(f) ≠ ∅` and `f* = min(f)` is written `IsLeast (Set.range f) fStar` in Section 3.3 and generalized to `IsGLB (Set.range f) fStar` where attainment is not used; (iii) in Theorem 3.2 (line 445), `[1 + μ h² (2 - γ)]^{K - 1}` is written using integer `zpow` `^ ((K : ℤ) - 1)` so `K = 0` holds without natural-number subtraction truncation (and unused `μ < L` on line 438 is omitted); (iv) in Section 4 (`ProximalAlgorithmsPL.lean` and `ProximalAlgorithmsStrong.lean`), `g (y 1) ≠ ⊤` (resp. `g (x 1) ≠ ⊤`) guards `TauCeti.compositeObj f g` against `EReal.toReal ⊤ = 0` outside the effective domain of `g`, and Section 4's nonempty minimizer assumption (line 617) is witnessed explicitly by `xStar` (`hmin`, `hFStar`); (v) in Proposition 2.1 (`hasDerivAt_avdhEnergy` / `deriv_avdhEnergy`), `1 + ω ≠ 0` explicitly guards the `1 + ω` denominators while unused sign assumptions on `α, β, γ, η` are omitted; (vi) in Proposition 3.1 (`agmEnergy_succ_sub_le`), `0 < α` and `0 ≤ γ` make Section 1/3's standing parameter signs explicit; and (vii) in Theorem 4.4, both the `y_k` bound derived in the proof (lines 764, 768, `apm_suboptimality_le_of_isSubdiffPL`) and the printed `y_{k+1}` bound (line 742, `apm_suboptimality_succ_le_of_isSubdiffPL`) are formalized.
 
 ## Section-to-Module Mapping
 
@@ -70,5 +70,5 @@ From the repository root, build, lint, and audit the axioms and module boundarie
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system Papers.arxiv_2506_21730
+lake exe module-system Papers.arxiv_2506_21730
 ```

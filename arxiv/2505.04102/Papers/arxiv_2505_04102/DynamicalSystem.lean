@@ -11,12 +11,12 @@ module
 -/
 
 public import PaperLib.Analysis.ODE.GlobalRay
-public import PaperLib.Analysis.ODE.LyapunovComparison
 public import Papers.arxiv_2505_04102.Preliminaries
 public import TauCeti.Analysis.ODE.GlobalSolution
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import PaperLib.Analysis.ODE.LyapunovComparison
 
 /-!
 # Continuous-Time Tseng Dynamical System for Quasi-Variational Inequalities
@@ -74,7 +74,7 @@ gives norm decay `exp ((Λ / 2) * t)` rather than `exp (Λ * t)`. Theorem 3.2 is
 sharp non-vacuous decay constant `tsengContDecayRate`.
 -/
 
-@[expose] public section
+public section
 
 open Filter intervalIntegral MeasureTheory Metric Real Set
 open scoped NNReal Pointwise RealInnerProductSpace Topology
@@ -88,7 +88,7 @@ section EqDefs
 variable {H : Type*} [NormedAddCommGroup H]
 
 /-- An equilibrium point `x_star` of the autonomous system `ẋ = T(x)` satisfies `T x_star = 0`. -/
-def IsEquilibrium (T : H → H) (x_star : H) : Prop :=
+@[expose] def IsEquilibrium (T : H → H) (x_star : H) : Prop :=
   T x_star = 0
 
 /-- Definitional equality for `IsEquilibrium`. -/
@@ -110,7 +110,7 @@ variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 for every `ε > 0`, there exists `δ > 0` such that every `x₀ ∈ ball x_star δ` admits a global
 forward ODE solution `x` on `[0, ∞)` with `x 0 = x₀` satisfying `x t ∈ ball x_star ε` for all
 `t > 0`. -/
-def IsStableEquilibrium (T : H → H) (x_star : H) : Prop :=
+@[expose] def IsStableEquilibrium (T : H → H) (x_star : H) : Prop :=
   IsEquilibrium T x_star ∧
     ∀ ε > 0, ∃ δ > 0, ∀ x₀ ∈ Metric.ball x_star δ,
       ∃ x : ℝ → H, ODE.IsGlobalODESolutionIci (fun _ ↦ T) x₀ x ∧
@@ -129,7 +129,7 @@ theorem isStableEquilibrium_def (T : H → H) (x_star : H) :
 there exist `ε > 0`, `k > 0`, and `δ > 0` such that every global forward ODE solution `x`
 starting in `ball x_star ε` satisfies `‖x t - x_star‖ ≤ k * ‖x 0 - x_star‖ * Real.exp (-δ * t)`
 for all `t ≥ 0`. -/
-def IsExponentiallyStableEquilibrium (T : H → H) (x_star : H) : Prop :=
+@[expose] def IsExponentiallyStableEquilibrium (T : H → H) (x_star : H) : Prop :=
   IsEquilibrium T x_star ∧
     ∃ ε > 0, ∃ k > 0, ∃ δ > 0,
       ∀ (x₀ : H) (x : ℝ → H), x₀ ∈ Metric.ball x_star ε →
@@ -153,7 +153,7 @@ section TsengDynamicalField
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
 /-- Auxiliary projected midpoint `y(x) = P_{K x}(x - λ • F x)` in Tseng's QVI vector field. -/
-noncomputable def tsengMidpoint (K : H → Set H) (hne : ∀ x, (K x).Nonempty)
+@[expose] noncomputable def tsengMidpoint (K : H → Set H) (hne : ∀ x, (K x).Nonempty)
     (hclosed : ∀ x, IsClosed (K x)) (hconv : ∀ x, Convex ℝ (K x)) (F : H → H)
     (lam : ℝ) (x : H) : H :=
   proj (K x) (hne x) (hclosed x) (hconv x) (x - lam • F x)
@@ -168,7 +168,7 @@ theorem tsengMidpoint_def (K : H → Set H) (hne : ∀ x, (K x).Nonempty)
 
 /-- Tseng's QVI dynamical-system vector field
 `f(x) = y(x) + λ • (F x - F (y x)) - x` with `y(x) = P_{K x}(x - λ • F x)`. -/
-noncomputable def tsengField (K : H → Set H) (hne : ∀ x, (K x).Nonempty)
+@[expose] noncomputable def tsengField (K : H → Set H) (hne : ∀ x, (K x).Nonempty)
     (hclosed : ∀ x, IsClosed (K x)) (hconv : ∀ x, Convex ℝ (K x)) (F : H → H)
     (lam : ℝ) (x : H) : H :=
   let y := tsengMidpoint K hne hclosed hconv F lam x
@@ -204,9 +204,8 @@ theorem tsengField_eq_zero_iff {K : H → Set H} (hne : ∀ x, (K x).Nonempty)
         _ = (lam * L) * ‖x - y‖ := by ring
     have hxy0 : ‖x - y‖ = 0 := by nlinarith [norm_nonneg (x - y)]
     have hyx : y = x := (sub_eq_zero.mp (norm_eq_zero.mp hxy0)).symm
-    exact (Optimization.isQuasiVariationalInequalitySol_iff_hilbertProjection_eq (hne x)
-      (hclosed x).isComplete (hconv x) hlam).mpr hyx
-  · have hyx : y = x := (lemma1_qvi_iff_proj_eq hne hclosed hconv F x).mp hqvi lam hlam
+    exact (lemma1_qvi_iff_proj_eq hne hclosed hconv F x hlam).mpr hyx
+  · have hyx : y = x := (lemma1_qvi_iff_proj_eq hne hclosed hconv F x hlam).mp hqvi
     rw [tsengField_def]
     change y + lam • (F x - F y) - x = 0
     rw [hyx]
@@ -338,7 +337,7 @@ theorem thm32_hyp_unsatisfiable [Nontrivial H] {L ρ l lam : ℝ} {F : H → H}
 `c = ((1 - λ * L) * (λ * ρ)) / (1 - λ * L + λ * ρ) - l * √(1 - 2 * λ * ρ + λ ^ 2 * L ^ 2)`.
 When `0 < λ * L < 1` and `0 < tsengContDecayRate L ρ l λ`, Tseng's QVI vector field satisfies
 `⟪x - x*, f x⟫ ≤ -c * ‖x - x*‖ ^ 2`. -/
-noncomputable def tsengContDecayRate (L ρ l lam : ℝ) : ℝ :=
+@[expose] noncomputable def tsengContDecayRate (L ρ l lam : ℝ) : ℝ :=
   ((1 - lam * L) * (lam * ρ)) / (1 - lam * L + lam * ρ) -
     l * Real.sqrt (1 - 2 * lam * ρ + lam ^ 2 * L ^ 2)
 
@@ -490,10 +489,81 @@ theorem thm32_inner_tsengField_le [CompleteSpace H] {K : H → Set H} (hne : ∀
   rw [hsplit_field, inner_add_right, tsengContDecayRate_def]
   linarith
 
-/-- Repaired exponential convergence of Tseng's QVI dynamical system: if `x*` solves `QVI(K, F)`,
-`0 < λ`, `λ * L < 1`, and `0 < c := tsengContDecayRate L ρ l λ`, then every forward global ODE
-solution `x` satisfies `‖x t - x*‖ ≤ ‖x₀ - x*‖ * Real.exp (-c * t)` for all `t ≥ 0` and converges
-to `x*` as `t → ∞`. -/
+private lemma existsUnique_qvi_of_tsengContDecayRate_pos [CompleteSpace H] {K : H → Set H}
+    (hne : ∀ x, (K x).Nonempty) (hclosed : ∀ x, IsClosed (K x)) (hconv : ∀ x, Convex ℝ (K x))
+    {F : H → H} {L ρ l lam : ℝ} (hLip : IsLipschitzOp L F) (hStrong : IsStronglyMonotoneOp ρ F)
+    (hK_lip : ∀ x y z,
+      ‖proj (K x) (hne x) (hclosed x) (hconv x) z -
+          proj (K y) (hne y) (hclosed y) (hconv y) z‖ ≤ l * ‖x - y‖)
+    (hlam : 0 < lam) (hlamL : lam * L < 1) (hc_pos : 0 < tsengContDecayRate L ρ l lam) :
+    ∃! x_star : H, IsQVISol K F x_star := by
+  rcases subsingleton_or_nontrivial H with hsub | hnt
+  · refine ⟨0, ⟨?_, fun y _ ↦ ?_⟩, fun y _ ↦ Subsingleton.elim y 0⟩
+    · obtain ⟨a, ha⟩ := hne 0
+      simpa [Subsingleton.elim (0 : H) a] using ha
+    · rw [Subsingleton.elim y 0, sub_self, inner_zero_right]
+  · have hρL : ρ ≤ L := strongMonotonicity_le_lipschitz hLip hStrong
+    have hl : 0 ≤ l := by
+      obtain ⟨a, b, hab⟩ := exists_pair_ne H
+      have hnorm : 0 < ‖a - b‖ := norm_sub_pos_iff.mpr hab
+      exact nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hK_lip a b 0)) hnorm
+    have hl_lt : l < 1 / (L / ρ) := by
+      by_contra hge
+      push Not at hge
+      have hL : 0 < L := hLip.1
+      have hρ : 0 < ρ := hStrong.1
+      set t : ℝ := lam * L
+      set u : ℝ := lam * ρ
+      have ht_pos : 0 < t := mul_pos hlam hL
+      have ht_lt : t < 1 := hlamL
+      have hu_pos : 0 < u := mul_pos hlam hρ
+      have hu_le : u ≤ t := mul_le_mul_of_nonneg_left hρL hlam.le
+      have h1u_pos : 0 < 1 - u := by linarith
+      have hrad_ge : (1 - u) ^ 2 ≤ 1 - 2 * lam * ρ + lam ^ 2 * L ^ 2 := by
+        have : 1 - 2 * lam * ρ + lam ^ 2 * L ^ 2 - (1 - u) ^ 2 = (t - u) * (t + u) := by
+          dsimp only [t, u]
+          ring
+        nlinarith
+      have hsqrt_ge : 1 - u ≤ Real.sqrt (1 - 2 * lam * ρ + lam ^ 2 * L ^ 2) :=
+        Real.le_sqrt_of_sq_le hrad_ge
+      have hinv_eq : 1 / (L / ρ) = u / t := by
+        dsimp only [t, u]
+        field_simp
+      have hl_ge : u / t ≤ l := hinv_eq ▸ hge
+      have hprod_ge : (u / t) * (1 - u) ≤
+          l * Real.sqrt (1 - 2 * lam * ρ + lam ^ 2 * L ^ 2) :=
+        mul_le_mul hl_ge hsqrt_ge h1u_pos.le hl
+      have hc' : l * Real.sqrt (1 - 2 * lam * ρ + lam ^ 2 * L ^ 2) <
+          ((1 - t) * u) / (1 - t + u) := by
+        have := hc_pos
+        rw [tsengContDecayRate_def] at this
+        dsimp only [t, u]
+        linarith
+      have hlt_frac : (u / t) * (1 - u) < ((1 - t) * u) / (1 - t + u) :=
+        lt_of_le_of_lt hprod_ge hc'
+      have h1tu_pos : 0 < 1 - t + u := by linarith
+      have hmul_lt : u * (1 - u) * (1 - t + u) < (1 - t) * u * t := by
+        have h1 := (mul_lt_mul_iff_of_pos_right (mul_pos ht_pos h1tu_pos)).mpr hlt_frac
+        have eq1 : (u / t) * (1 - u) * (t * (1 - t + u)) = u * (1 - u) * (1 - t + u) := by
+          field_simp
+        have eq2 : ((1 - t) * u) / (1 - t + u) * (t * (1 - t + u)) = (1 - t) * u * t := by
+          field_simp
+        linarith
+      have hdiff_pos : 0 < u * ((1 - t) ^ 2 + u * (t - u)) := by
+        have hpos_in : 0 < (1 - t) ^ 2 + u * (t - u) := by
+          nlinarith [sq_pos_of_pos (sub_pos.mpr ht_lt),
+            mul_nonneg hu_pos.le (sub_nonneg.mpr hu_le)]
+        exact mul_pos hu_pos hpos_in
+      have hid : u * (1 - u) * (1 - t + u) - (1 - t) * u * t =
+          u * ((1 - t) ^ 2 + u * (t - u)) := by
+        ring
+      linarith
+    exact remark2_existsUnique_qvi hne hclosed hconv hLip hStrong hρL hl hl_lt hK_lip
+
+/-- Repaired exponential convergence of Tseng's QVI dynamical system: if `0 < λ`, `λ * L < 1`,
+and `0 < c := tsengContDecayRate L ρ l λ`, then `QVI(K, F)` has a unique solution `x*`, and
+every forward global ODE solution `x` satisfies `‖x t - x*‖ ≤ ‖x₀ - x*‖ * Real.exp (-c * t)`
+for all `t ≥ 0` and converges to `x*` as `t → ∞`. -/
 theorem thm32_exp_converges [CompleteSpace H] {K : H → Set H} (hne : ∀ x, (K x).Nonempty)
     (hclosed : ∀ x, IsClosed (K x)) (hconv : ∀ x, Convex ℝ (K x)) {F : H → H}
     {L ρ l lam : ℝ} (hLip : IsLipschitzOp L F) (hStrong : IsStronglyMonotoneOp ρ F)
@@ -502,11 +572,16 @@ theorem thm32_exp_converges [CompleteSpace H] {K : H → Set H} (hne : ∀ x, (K
           proj (K y) (hne y) (hclosed y) (hconv y) z‖ ≤ l * ‖x - y‖)
     (hlam : 0 < lam) (hlamL : lam * L < 1)
     (hc_pos : 0 < tsengContDecayRate L ρ l lam)
-    {x_star : H} (hx_sol : IsQVISol K F x_star) {x₀ : H} {x : ℝ → H}
+    {x₀ : H} {x : ℝ → H}
     (hx_ode : ODE.IsGlobalODESolutionIci (fun _ ↦ tsengField K hne hclosed hconv F lam) x₀ x) :
-    (∀ t : ℝ, 0 ≤ t →
+    ∃ x_star : H,
+      IsQVISol K F x_star ∧
+      (∀ y : H, IsQVISol K F y → y = x_star) ∧
+      (∀ t : ℝ, 0 ≤ t →
         ‖x t - x_star‖ ≤ ‖x₀ - x_star‖ * Real.exp (-tsengContDecayRate L ρ l lam * t)) ∧
       Filter.Tendsto x Filter.atTop (𝓝 x_star) := by
+  obtain ⟨x_star, hx_sol, huniq⟩ := existsUnique_qvi_of_tsengContDecayRate_pos hne hclosed hconv
+    hLip hStrong hK_lip hlam hlamL hc_pos
   let c := tsengContDecayRate L ρ l lam
   let V : ℝ → ℝ := fun s ↦ ‖x s - x_star‖ ^ 2
   let V' : ℝ → ℝ := fun s ↦ 2 * inner ℝ (x s - x_star) (tsengField K hne hclosed hconv F lam (x s))
@@ -529,12 +604,13 @@ theorem thm32_exp_converges [CompleteSpace H] {K : H → Set H} (hne : ∀ x, (K
     have hlyap := ODE.quadraticLyapunov_exp_decay (a := 0) (c₁ := 1) (c₂ := 1) (c₃ := 2 * c)
       one_pos one_pos (by linarith) hV_cont hV_deriv
       (fun s _ ↦ by simp [V]) (fun s _ ↦ by simp [V]) hV_dec ht
-    have hnorm : ‖x t - x_star‖ ≤ 1 * ‖x 0 - x_star‖ * Real.exp (-(2 * c / (2 * 1)) * (t - 0)) := by
+    have hnorm : ‖x t - x_star‖ ≤
+        1 * ‖x 0 - x_star‖ * Real.exp (-(2 * c / (2 * 1)) * (t - 0)) := by
       simpa only [div_one, Real.sqrt_one] using hlyap.2
     rw [hx_ode.apply_zero, one_mul, sub_zero] at hnorm
     have heq : -(2 * c / (2 * 1)) * t = -c * t := by ring
     rwa [heq] at hnorm
-  refine ⟨hbound, ?_⟩
+  refine ⟨x_star, hx_sol, huniq, hbound, ?_⟩
   rw [tendsto_iff_norm_sub_tendsto_zero]
   have hlim : Filter.Tendsto (fun t : ℝ ↦ ‖x₀ - x_star‖ * Real.exp (-c * t)) Filter.atTop
       (𝓝 (‖x₀ - x_star‖ * 0)) := by
@@ -561,8 +637,10 @@ theorem thm32_exponentiallyStable [CompleteSpace H] {K : H → Set H} (hne : ∀
     1, one_pos, 1, one_pos, tsengContDecayRate L ρ l lam, hc_pos, ?_⟩
   intro x₀ x _ hx_ode t ht
   rw [one_mul, hx_ode.apply_zero]
-  exact (thm32_exp_converges hne hclosed hconv hLip hStrong hK_lip hlam hlamL hc_pos hx_sol
-    hx_ode).1 t ht
+  obtain ⟨x_star', _, huniq, hbound, _⟩ :=
+    thm32_exp_converges hne hclosed hconv hLip hStrong hK_lip hlam hlamL hc_pos hx_ode
+  obtain rfl := huniq x_star hx_sol
+  exact hbound t ht
 
 /-- Lyapunov stability of `x_star` for Tseng's QVI dynamical system. -/
 theorem thm32_stable [CompleteSpace H] {K : H → Set H} (hne : ∀ x, (K x).Nonempty)
@@ -580,8 +658,10 @@ theorem thm32_stable [CompleteSpace H] {K : H → Set H} (hne : ∀ x, (K x).Non
   obtain ⟨x, hx_ode, -⟩ := thm31_existsUnique_globalODESolutionIci hne hclosed hconv hLip hStrong
     hl hlam hK_lip x₀
   refine ⟨x, hx_ode, fun t ht ↦ ?_⟩
-  have hdec := (thm32_exp_converges hne hclosed hconv hLip hStrong hK_lip hlam hlamL hc_pos hx_sol
-    hx_ode).1 t ht.le
+  obtain ⟨x_star', _, huniq, hbound, _⟩ :=
+    thm32_exp_converges hne hclosed hconv hLip hStrong hK_lip hlam hlamL hc_pos hx_ode
+  obtain rfl := huniq x_star hx_sol
+  have hdec := hbound t ht.le
   have hexp_le : Real.exp (-tsengContDecayRate L ρ l lam * t) ≤ 1 := by
     rw [Real.exp_le_one_iff]
     nlinarith
@@ -670,15 +750,17 @@ theorem thm32_nontrivial_witness :
   refine ⟨hc_pos, x_star, hx_sol, hne, hclosed, hconv, hexp, fun x₀ ↦ ?_⟩
   obtain ⟨x, hx_ode, -⟩ := thm31_existsUnique_globalODESolutionIci hne hclosed hconv hLip hStrong
     (by norm_num : (0 : ℝ) ≤ 1 / 10) (by norm_num : (0 : ℝ) < 1 / 4) hK_lip x₀
-  have hconv_x := thm32_exp_converges hne hclosed hconv hLip hStrong hK_lip
-    (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num : (1 / 4 : ℝ) * 3 < 1) hc_pos hx_sol hx_ode
-  exact ⟨x, hx_ode, hconv_x.1, hconv_x.2⟩
+  obtain ⟨x_star', _, huniq, hbound, htend⟩ := thm32_exp_converges hne hclosed hconv hLip hStrong
+    hK_lip (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num : (1 / 4 : ℝ) * 3 < 1) hc_pos hx_ode
+  obtain rfl := huniq x_star hx_sol
+  exact ⟨x, hx_ode, hbound, htend⟩
 
 /-- Convergence of the time-rescaled Tseng dynamical system: for any continuous nonnegative scaling
-`α : ℝ → ℝ` on `[0, ∞)` with `∫ s in (0 : ℝ)..t, α s → ∞` as `t → ∞`, any global forward
-solution `x` of `ẋ(t) = α(t) • tsengField ... (x(t))` exists uniquely on `[0, ∞)` and satisfies
-`‖x t - x*‖ ≤ ‖x₀ - x*‖ * Real.exp (-c * ∫ s in (0 : ℝ)..t, α s)` for all `t ≥ 0`, hence
-converges to `x*`. -/
+`α : ℝ → ℝ` on `[0, ∞)` with `∫ s in (0 : ℝ)..t, α s → ∞` as `t → ∞`, `QVI(K, F)` has a unique
+solution `x*`, the rescaled system `ẋ(t) = α(t) • tsengField ... (x(t))` admits a unique global
+forward solution on `[0, ∞)`, and every global forward solution `x` satisfies
+`‖x t - x*‖ ≤ ‖x₀ - x*‖ * Real.exp (-c * ∫ s in (0 : ℝ)..t, α s)` for all `t ≥ 0` and converges
+to `x*`. -/
 theorem remark3_rescaled_tseng_converges [CompleteSpace H] {K : H → Set H}
     (hne : ∀ x, (K x).Nonempty) (hclosed : ∀ x, IsClosed (K x)) (hconv : ∀ x, Convex ℝ (K x))
     {F : H → H} {L ρ l lam : ℝ} (hLip : IsLipschitzOp L F) (hStrong : IsStronglyMonotoneOp ρ F)
@@ -688,16 +770,27 @@ theorem remark3_rescaled_tseng_converges [CompleteSpace H] {K : H → Set H}
           proj (K y) (hne y) (hclosed y) (hconv y) z‖ ≤ l * ‖x - y‖)
     (hlam : 0 < lam) (hlamL : lam * L < 1)
     (hc_pos : 0 < tsengContDecayRate L ρ l lam)
-    {x_star : H} (hx_sol : IsQVISol K F x_star) {α : ℝ → ℝ}
+    {α : ℝ → ℝ}
     (hα_cont : ContinuousOn α (Set.Ici 0)) (hα_nonneg : ∀ t ∈ Set.Ici (0 : ℝ), 0 ≤ α t)
     (hα_div : Filter.Tendsto (fun t : ℝ ↦ ∫ s in (0 : ℝ)..t, α s) Filter.atTop Filter.atTop)
     (x₀ : H) :
-    ∃ x : ℝ → H,
-      ODE.IsGlobalODESolutionIci (fun t u ↦ α t • tsengField K hne hclosed hconv F lam u) x₀ x ∧
-      (∀ t : ℝ, 0 ≤ t →
-        ‖x t - x_star‖ ≤
-          ‖x₀ - x_star‖ * Real.exp (-tsengContDecayRate L ρ l lam * ∫ s in (0 : ℝ)..t, α s)) ∧
-      Filter.Tendsto x Filter.atTop (𝓝 x_star) := by
+    ∃ x_star : H,
+      IsQVISol K F x_star ∧
+      (∀ y : H, IsQVISol K F y → y = x_star) ∧
+      (∃ x : ℝ → H,
+        ODE.IsGlobalODESolutionIci (fun t u ↦ α t • tsengField K hne hclosed hconv F lam u) x₀ x ∧
+        ∀ y : ℝ → H,
+          ODE.IsGlobalODESolutionIci
+            (fun t u ↦ α t • tsengField K hne hclosed hconv F lam u) x₀ y →
+          Set.EqOn y x (Set.Ici 0)) ∧
+      (∀ x : ℝ → H,
+        ODE.IsGlobalODESolutionIci (fun t u ↦ α t • tsengField K hne hclosed hconv F lam u) x₀ x →
+        (∀ t : ℝ, 0 ≤ t →
+          ‖x t - x_star‖ ≤
+            ‖x₀ - x_star‖ * Real.exp (-tsengContDecayRate L ρ l lam * ∫ s in (0 : ℝ)..t, α s)) ∧
+        Filter.Tendsto x Filter.atTop (𝓝 x_star)) := by
+  obtain ⟨x_star, hx_sol, huniq⟩ := existsUnique_qvi_of_tsengContDecayRate_pos hne hclosed hconv
+    hLip hStrong hK_lip hlam hlamL hc_pos
   let c := tsengContDecayRate L ρ l lam
   let M : ℝ := (1 + lam * L) * (1 + thetaConst L ρ l lam)
   let f : ℝ → H → H := fun t u ↦ α t • tsengField K hne hclosed hconv F lam u
@@ -717,7 +810,7 @@ theorem remark3_rescaled_tseng_converges [CompleteSpace H] {K : H → Set H}
         ≤ α t * ((1 + lam * L) * (1 + thetaConst L ρ l lam) * ‖u - v‖) :=
           mul_le_mul_of_nonneg_left hvf (hα_nonneg t ht)
       _ = α t * ((1 + lam * L) * (1 + thetaConst L ρ l lam)) * ‖u - v‖ := by ring
-  obtain ⟨x, hx_ode, -⟩ := ODE.existsUnique_isGlobalODESolutionIci hL_cont hf_cont hf_lip x₀
+  obtain ⟨x, hx_ode, hx_uniq⟩ := ODE.existsUnique_isGlobalODESolutionIci hL_cont hf_cont hf_lip x₀
   let A : ℝ → ℝ := fun t ↦ ∫ s in (0 : ℝ)..t, α s
   let V : ℝ → ℝ := fun t ↦ ‖x t - x_star‖ ^ 2
   let V' : ℝ → ℝ := fun t ↦ 2 * inner ℝ (x t - x_star) (f t (x t))
@@ -831,7 +924,11 @@ theorem remark3_rescaled_tseng_converges [CompleteSpace H] {K : H → Set H}
     rw [mul_zero] at hlim
     exact squeeze_zero' (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
       (Filter.eventually_ge_atTop (0 : ℝ) |>.mono fun t ht ↦ hnorm_bound t ht) hlim
-  exact ⟨x, hx_ode, hnorm_bound, htend⟩
+  refine ⟨x_star, hx_sol, huniq, ⟨x, hx_ode, hx_uniq⟩, fun y hy_ode ↦ ?_⟩
+  have heq_on : Set.EqOn y x (Set.Ici 0) := hx_uniq y hy_ode
+  refine ⟨fun t ht ↦ ?_, htend.congr' (Filter.eventually_ge_atTop (0 : ℝ) |>.mono fun t ht ↦
+    (heq_on ht).symm)⟩
+  simpa only [heq_on ht] using hnorm_bound t ht
 
 end Theorem32AndRemark3
 

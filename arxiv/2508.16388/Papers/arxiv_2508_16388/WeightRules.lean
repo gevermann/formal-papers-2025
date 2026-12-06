@@ -11,11 +11,11 @@ module
 -/
 
 public import Mathlib.Algebra.BigOperators.Intervals
-public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Arrow-Chasing Weight Rules in Pascal's Triangle
@@ -55,10 +55,10 @@ weight propagation.
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for paper-level errata.
+None in this module; see `README.md#formalization-notes` for paper-level notes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16388
 
@@ -91,12 +91,14 @@ def rowWeightStep {R : Type*} [Add R] (a : ℕ → R) (k : ℕ) : R :=
 
 /-- Unfolding lemma for `rowWeightStep`. -/
 theorem rowWeightStep_def {R : Type*} [Add R] (a : ℕ → R) (k : ℕ) :
-    rowWeightStep a k = a k + a (k + 1) :=
+    rowWeightStep a k = a k + a (k + 1) := by
+  unfold rowWeightStep
   rfl
 
 @[simp]
 theorem rowWeightStep_apply {R : Type*} [Add R] (a : ℕ → R) (k : ℕ) :
-    rowWeightStep a k = a k + a (k + 1) :=
+    rowWeightStep a k = a k + a (k + 1) := by
+  unfold rowWeightStep
   rfl
 
 /-- Applying the additive weight rule `rowWeightStep` moves a weighted row sum in row `n + 1` to an
@@ -213,7 +215,8 @@ def colSubtractiveStep {R : Type*} [Ring R] (a : ℕ → R) (k : ℕ) : R :=
 
 /-- Unfolding lemma for `colSubtractiveStep`. -/
 theorem colSubtractiveStep_def {R : Type*} [Ring R] (a : ℕ → R) (k : ℕ) :
-    colSubtractiveStep a k = (if k = 0 then 0 else a (k - 1)) - a k :=
+    colSubtractiveStep a k = (if k = 0 then 0 else a (k - 1)) - a k := by
+  unfold colSubtractiveStep
   rfl
 
 @[simp]

@@ -17,20 +17,19 @@ public import PaperLib.CategoryTheory.HigherDimensional.DoubleCategory
 /-!
 # Double Categories, Augmentations, and Bikernels (Section 2)
 
-This module formalizes Section 2 (`\label{cat}`) of *Bikernels by monochromatic paths* by
+This module formalizes Section 2 of *Bikernels by monochromatic paths* by
 Dennis J. Diaz-Diaz, Isaías F. de-la-Fuente-Jimenez, Teresa I. Hoekstra-Mendoza, Miguel E.
 Licona-Velázquez, and Victoria Terrones-Segura (`arXiv:2503.11923v1`), proving every claim under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib` and
 `PaperLib` carriers:
 
-1. **Categories and the category `BiGra` (Definition 7, `\label{deficat}`)**:
+1. **Categories and the category `BiGra` (Definition 7)**:
    - Reuses canonical `CategoryTheory.Category` and `CategoryTheory.SmallCategory`, proving that
      every category induces a reflexive and transitive reachability digraph `catToDigraph`.
    - Defines color-preserving bicolored digraph morphisms `BicoloredDigraph.Hom` and equips `BiGra`
      with `CategoryTheory.Category BiGra`, instantiated with concrete morphisms on `fig1Digraph`,
      `noBikernelFig3Digraph`, and explicit bicolored grids.
-2. **Small double categories and their four underlying categories (Definition 8,
-   `\label{doblesmall}`)**:
+2. **Small double categories and their four underlying categories (Definition 8)**:
    - Reuses canonical `CategoryTheory.StrictDoubleCategory` and constructs all four category
      structures of Definition 8: the vertical category `D`, the horizontal category `HorCat D`,
      the vertical square category `HorSqObj D` (under `vCompSq`), and the horizontal square
@@ -64,10 +63,10 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical 
 ## Source correspondence
 
 - Formalized version: `arXiv:2503.11923v1` (`main.tex`).
-- Section 2, Definition 7 (`\label{deficat}`, lines 632–642): `catToDigraph`,
+- Section 2, Definition 7 (lines 632–642): `catToDigraph`,
   `BicoloredDigraph.Hom`, `BiGra`, `instCategoryBiGra`, `fig1BiGra`, `fig3BiGra`,
   `biGra_witness_laws`.
-- Section 2, Definition 8 (`\label{doblesmall}`, lines 644–667): `HorCat`, `HorSqObj`, `HorSqHom`,
+- Section 2, Definition 8 (lines 644–667): `HorCat`, `HorSqObj`, `HorSqHom`,
   `VerSqObj`, `VerSqHom`, `strictDoubleToBicoloredDigraph`.
 - Section 2, Definition 9 (lines 670–676): `IsUniquePairAugmentation`, `IsPointedAugmentation`,
   `IsLiteralAugmentation`.
@@ -157,12 +156,10 @@ def id (G : BicoloredDigraph V) : Hom G G where
   map_arc2 _ _ h := h
 
 theorem id_def (G : BicoloredDigraph V) :
-    id G = ⟨_root_.id, fun _ _ h ↦ h, fun _ _ h ↦ h⟩ := by
-  unfold id; rfl
+    id G = ⟨_root_.id, fun _ _ h ↦ h, fun _ _ h ↦ h⟩ := by rfl
 
 @[simp]
-theorem id_toFun (G : BicoloredDigraph V) (v : V) : (id G).toFun v = v := by
-  unfold id; rfl
+theorem id_toFun (G : BicoloredDigraph V) (v : V) : (id G).toFun v = v := by rfl
 
 /-- Diagrammatic composition of bicolored digraph morphisms. -/
 def comp (f : Hom G H) (g : Hom H K) : Hom G K where
@@ -173,19 +170,22 @@ def comp (f : Hom G H) (g : Hom H K) : Hom G K where
 theorem comp_def (f : Hom G H) (g : Hom H K) :
     comp f g = ⟨fun v ↦ g.toFun (f.toFun v),
       fun _ _ h ↦ g.map_arc1 (f.map_arc1 h),
-      fun _ _ h ↦ g.map_arc2 (f.map_arc2 h)⟩ := by
-  unfold comp; rfl
+      fun _ _ h ↦ g.map_arc2 (f.map_arc2 h)⟩ := by rfl
 
 @[simp]
 theorem comp_toFun (f : Hom G H) (g : Hom H K) (v : V) :
-    (comp f g).toFun v = g.toFun (f.toFun v) := by
-  unfold comp; rfl
+    (comp f g).toFun v = g.toFun (f.toFun v) := by rfl
 
-theorem id_comp (f : Hom G H) : comp (id G) f = f := by ext v; simp
-theorem comp_id (f : Hom G H) : comp f (id H) = f := by ext v; simp
+theorem id_comp (f : Hom G H) : comp (id G) f = f := by
+  rcases f with ⟨_, _, _⟩; ext v; simp
+
+theorem comp_id (f : Hom G H) : comp f (id H) = f := by
+  rcases f with ⟨_, _, _⟩; ext v; simp
+
 theorem comp_assoc {Z : Type u'} {L : BicoloredDigraph Z}
     (f : Hom G H) (g : Hom H K) (h : Hom K L) :
-    comp (comp f g) h = comp f (comp g h) := by ext v; simp
+    comp (comp f g) h = comp f (comp g h) := by
+  rcases f with ⟨_, _, _⟩; rcases g with ⟨_, _, _⟩; rcases h with ⟨_, _, _⟩; ext v; simp
 
 /-- Every morphism of bicolored digraphs preserves arcs of any `ArcColor`. -/
 theorem map_colorDigraph (f : Hom G H) (c : ArcColor) {u v : V}
@@ -208,13 +208,11 @@ def toColorDigraphHom (f : Hom G H) (c : ArcColor) :
   map_rel' h := f.map_colorDigraph c h
 
 theorem toColorDigraphHom_def (f : Hom G H) (c : ArcColor) :
-    f.toColorDigraphHom c = ⟨f.toFun, fun h ↦ f.map_colorDigraph c h⟩ := by
-  unfold toColorDigraphHom; rfl
+    f.toColorDigraphHom c = ⟨f.toFun, fun h ↦ f.map_colorDigraph c h⟩ := by rfl
 
 @[simp]
 theorem toColorDigraphHom_apply (f : Hom G H) (c : ArcColor) (v : V) :
-    f.toColorDigraphHom c v = f.toFun v := by
-  unfold toColorDigraphHom; rfl
+    f.toColorDigraphHom c v = f.toFun v := by rfl
 
 /-- Induced `Digraph.Hom` on the underlying uncolored digraphs. -/
 def toDigraphHom (f : Hom G H) : G.toDigraph.Hom H.toDigraph where
@@ -222,12 +220,10 @@ def toDigraphHom (f : Hom G H) : G.toDigraph.Hom H.toDigraph where
   map_rel' h := f.map_toDigraph h
 
 theorem toDigraphHom_def (f : Hom G H) :
-    f.toDigraphHom = ⟨f.toFun, fun h ↦ f.map_toDigraph h⟩ := by
-  unfold toDigraphHom; rfl
+    f.toDigraphHom = ⟨f.toFun, fun h ↦ f.map_toDigraph h⟩ := by rfl
 
 @[simp]
-theorem toDigraphHom_apply (f : Hom G H) (v : V) : f.toDigraphHom v = f.toFun v := by
-  unfold toDigraphHom; rfl
+theorem toDigraphHom_apply (f : Hom G H) (v : V) : f.toDigraphHom v = f.toFun v := by rfl
 
 /-- Monochromatic reachability pushes forward along color-preserving morphisms. -/
 theorem map_transGen (f : Hom G H) (c : ArcColor) {u v : V}
@@ -1160,13 +1156,7 @@ theorem squareDouble_poset2_not_hasBikernel :
       simp [Poset2.toNat] at hbad
 
 /-- Empty category with no objects, used to verify necessity of `[Nonempty D]` in Theorem 10. -/
-inductive EmptyCat : Type
-
-/-- Small category structure on `EmptyCat`. -/
-instance instSmallCategoryEmptyCat : SmallCategory EmptyCat where
-  Hom x _ := nomatch x
-  id x := nomatch x
-  comp {x} _ _ := nomatch x
+abbrev EmptyCat : Type := Discrete Empty
 
 /-- Empty double category witness: `SquareDouble EmptyCat` satisfies `IsUniquePairAugmentation ∅`
 vacuously yet has no bikernel, showing `[Nonempty D]` is strictly necessary in Theorem 10. -/
@@ -1176,12 +1166,12 @@ theorem squareDouble_empty_uniquePairAugmentation_not_hasBikernel :
   constructor
   · rw [isUniquePairAugmentation_iff]
     intro d
-    exact nomatch d.as
+    exact Empty.elim d.as.as
   · rw [BicoloredDigraph.hasBikernel_iff]
     rintro ⟨B, hB⟩
     rw [BicoloredDigraph.isBikernel_iff] at hB
     rcases hB with ⟨⟨d, _⟩, -⟩
-    exact nomatch d.as
+    exact Empty.elim d.as.as
 
 end Witnesses
 

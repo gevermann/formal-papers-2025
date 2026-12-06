@@ -333,7 +333,7 @@ section GateauxMain
 variable (𝕜 : Type*) [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
   [NormedSpace.IsNumericalRadiusNorm 𝕜 X] {d : ℕ} {p : ℝ} [Fact (1 < p)]
 
-/-- **Theorem 4.1 (`\label{th-04}`, characterization of Gâteaux differentiability)**:
+/-- **Theorem 4.1 (characterization of Gâteaux differentiability)**:
 When `dim X < ∞` (`[FiniteDimensional 𝕜 X]`, `[Nontrivial X]`, `[NeZero d]`) and `T ≠ 0`,
 `w_p(·)` is Gâteaux differentiable at `T` if and only if there exists `(x₀, x₀*) ∈ Π` with
 `x₀ ∈ E_X` and `x₀* ∈ E_{X*}` such that `M_{w_p(T)} = {(μ x₀, star μ x₀*) | ‖μ‖ = 1}`. -/
@@ -516,7 +516,7 @@ theorem isGateauxDiffAt_iff_attainingSet_eq_orbit [FiniteDimensional 𝕜 X]
       (by rw [convexHull_singleton]; exact Set.subsingleton_singleton)
       (convexHull_mono hB_sub)
 
-/-- **Theorem 4.1 (`\label{th-04}`, Gâteaux derivative formula)**:
+/-- **Theorem 4.1 (Gâteaux derivative formula)**:
 When `T ≠ 0`, `w_p(·)` is Gâteaux differentiable at `T`, and `(x₀, x₀*) ∈ Π`
 generates the attaining orbit `M_{w_p(T)} = {(μ x₀, star μ x₀*) | ‖μ‖ = 1}`, for every
 `S : JointNumRadTuple 𝕜 X d p`,
@@ -561,7 +561,7 @@ theorem gateauxDeriv_eq_of_isGateauxDiffAt
   simp only [f₀, smul_apply, rankOneTupleFunctional_apply, smul_eq_mul, Finset.mul_sum, map_sum,
     RCLike.re_ofReal_mul]
 
-/-- **Corollary 4.2 (`\label{cor-06}`, Gâteaux derivative on a Hilbert space)**:
+/-- **Corollary 4.2 (Gâteaux derivative on a Hilbert space)**:
 When `H` is a Hilbert space, `w_p(·)` is Gâteaux differentiable
 at `T`, and `x₀ : H` with `‖x₀‖ = 1` generates
 `M_{w_p(T)} = {(μ x₀, star μ (innerSL 𝕜 x₀)) | ‖μ‖ = 1}`, for every

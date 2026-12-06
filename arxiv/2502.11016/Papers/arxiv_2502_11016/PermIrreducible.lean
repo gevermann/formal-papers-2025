@@ -48,15 +48,15 @@ Finite-dimensional matrix preliminaries on `Matrix (Fin n) (Fin n) ℝ` correspo
 ## Source correspondence
 
 Corresponds to `document-principal2.tex` (`arXiv:2502.11016v1`),
-Section 2 (`\label{preliminaries}`, lines 144–173):
+Section 2 (lines 144–173):
 * Definition 2.1 (lines 144–150):
   `isMMatrix_fin_iff_isZMatrix_and_forall_principalMinor_nonneg`,
   `isNonsingularMMatrix_fin_iff_isZMatrix_and_forall_principalMinor_pos`.
-* Theorem 2.2 (`\label{teorema-B+P-1}`, Berman–Plemmons Theorem 4.4.6, lines 153–157):
+* Theorem 2.1 (Berman–Plemmons Theorem 4.4.6, lines 153–157):
   `isMMatrix_fin_iff_row_mul_transpose`.
-* Definition 2.3 (Berman–Plemmons Definition 2.1.2, lines 159–168): `IsPermReducible`,
+* Definition 2.2 (Berman–Plemmons Definition 2.1.2, lines 159–168): `IsPermReducible`,
   `IsPermIrreducible`, and bridges to `Matrix.IsBlockReducible` / `Matrix.IsBlockIrreducible`.
-* Theorem 2.4 (`\label{teo-smmi}`, Berman–Plemmons Theorem 6.4.16, lines 171–173):
+* Theorem 2.2 (Berman–Plemmons Theorem 6.4.16, lines 171–173):
   `exists_pos_mulVec_eq_zero_of_isPermIrreducible_of_two_le`,
   `exists_pos_mul_transpose_of_isPermIrreducible_of_two_le`,
   `exists_pos_mulVec_eq_zero_of_isPermIrreducible`.

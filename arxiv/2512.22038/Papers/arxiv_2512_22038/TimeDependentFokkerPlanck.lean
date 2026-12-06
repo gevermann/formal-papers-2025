@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wataru Nozawa, "Mean-Field Analysis and Optimal
-   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038,
+   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038v1,
    https://arxiv.org/abs/2512.22038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -29,7 +29,7 @@ diffusion `Σ(μ_t)` under standard Lean axioms (`propext`, `Classical.choice`, 
   `hasDerivAt_bivariateGaussianDensity_ouTimeDep`,
   `hasDerivAt_bivariateGaussianDensity_mckeanVlasov`: pointwise Fokker–Planck PDE closure for any
   Lyapunov-ODE covariance trajectory, for time-dependent OU diffusion, and for the nonlinear
-  McKean–Vlasov system (`\eqref{eq:fp}`, Proposition `\ref{prop:gaussianity_ct}`).
+  McKean–Vlasov system (Eq. (30), Proposition A.2).
 * `exists_mckeanVlasov_gaussian_pde_witness`,
   `exists_ouTimeDep_nonconst_gaussian_pde_witness`: non-degenerate joint-hypothesis witnesses.
 -/
@@ -181,7 +181,7 @@ theorem ouTimeDepDuhamelCov_const (θ σ_ρ κ σ₀ t : ℝ) :
 /-- For constant rating diffusion `σ_X ≡ σ₀`, `ouTimeDepCov` coincides with `ouCov`. -/
 theorem ouTimeDepCov_const (θ σ_ρ κ σ₀ : ℝ) (S₀ : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) :
     ouTimeDepCov θ σ_ρ κ (fun _ ↦ σ₀) S₀ t = ouCov θ σ_ρ κ σ₀ S₀ t := by
-  rw [ouTimeDepCov_def, ouTimeDepDuhamelCov_const]; rfl
+  rw [ouTimeDepCov_def, ouTimeDepDuhamelCov_const, ouCov_def]
 
 /-- Symmetry of `ouTimeDepDuhamelCov` for every diffusion schedule `σ_X` and time `t`. -/
 theorem ouTimeDepDuhamelCov_isSymm (θ σ_ρ κ : ℝ) (σ_X : ℝ → ℝ) (t : ℝ) :
@@ -304,7 +304,7 @@ theorem ouTimeDepTransitionMeasure_multivariateGaussian (θ σ_ρ κ : ℝ) {σ_
       ext i
       have h : (E.toEuclideanLin m₀).ofLp = E *ᵥ m₀.ofLp := by
         simpa only [Matrix.toLin'_apply] using Matrix.ofLp_toLpLin (p := 2) (q := 2) E m₀
-      exact congrFun h i] using
+      rw [ouMean_def]; exact congrFun h i] using
       TauCeti.Probability.map_affine_multivariateGaussian m₀ hS₀ E 0]
   refine Measure.ext_of_charFun ?_; ext ξ
   rw [charFun_conv, charFun_multivariateGaussian (by simpa only
@@ -360,6 +360,7 @@ private theorem differentiableAt_bivariateGaussianDensity_params
         (hy_e i).mul ((hinv_e i j).mul (hy_e j))
     exact hsum.congr_of_eventuallyEq (Eventually.of_forall fun p ↦ by
       simp only [dotProduct, Matrix.mulVec, Finset.mul_sum])
+  simp only [bivariateGaussianDensity_def]
   exact ((hsqrt_inv.const_mul (2 * Real.pi)⁻¹).mul ((hQ.const_mul (-(1 / 2 : ℝ))).exp))
 
 /-- General Lyapunov-ODE to Fokker–Planck PDE closure for any differentiable mean and

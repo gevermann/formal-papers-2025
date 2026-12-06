@@ -15,7 +15,7 @@ public import Papers.arxiv_2505_01593.Base
 /-!
 # Naive Bilateral Base-Extension Semantics and Counterexamples
 
-Naive bilateral base-extension support and entailment relations (`def:naive`) obtained by
+Naive bilateral base-extension support and entailment relations (Definition 18) obtained by
 restricting the clauses for $\bot (+)$, $\top (-)$, $\lor (+)$, and $\land (-)$ to single-sign
 atomic conditions, together with atomic support-derivability equivalence and all four failure
 counterexamples of Proposition 2 (`sn-article.tex` §2.3).
@@ -27,8 +27,7 @@ counterexamples of Proposition 2 (`sn-article.tex` §2.3).
 - `Papers.arxiv_2505_01593.naiveBaseEntails`, `Papers.arxiv_2505_01593.naiveBesEntails`:
   naive material entailment in a base and logical entailment across all bases.
 - `Papers.arxiv_2505_01593.naiveBaseEntails_atom_iff_atomicDerives`: equivalence of naive atomic
-  entailment and bilateral atomic derivability (`lemma:atomicsupportiffderivability` adapted to
-  the naive semantics).
+  entailment and bilateral atomic derivability (Lemma 1 adapted to the naive semantics).
 - `Papers.arxiv_2505_01593.not_naiveBesEntails_bot_neg`,
   `Papers.arxiv_2505_01593.not_naiveBesEntails_top_pos`,
   `Papers.arxiv_2505_01593.exists_base_naive_or_elim_neg_counterexample`,
@@ -44,17 +43,18 @@ counterexamples of Proposition 2 (`sn-article.tex` §2.3).
 
 - `sn-article.tex` §2.3 ("On the adequate representation of
   semantic conditions by syntactic rules", lines 1706–1903):
-  - `def:naive`: `naiveBaseSupports`, `naiveBaseEntails`, `naiveBesEntails`.
-  - `lemma:atomicsupportiffderivability` (naive atomic support):
+  - Definition 18 (`sn-article.tex:1711`): `naiveBaseSupports`, `naiveBaseEntails`,
+    `naiveBesEntails`.
+  - Lemma 1 (`sn-article.tex:1451`, naive atomic support):
     `naiveBaseEntails_atom_iff_atomicDerives`.
-  - Proposition 2 (items 1–4, lines 1739–1903): `not_naiveBesEntails_bot_neg`,
+  - Proposition 2 (items 1–4, `sn-article.tex:1739–1903`): `not_naiveBesEntails_bot_neg`,
     `not_naiveBesEntails_top_pos`, `exists_base_naive_or_elim_neg_counterexample`,
     `exists_base_naive_and_elim_pos_counterexample`.
 
 ## Formalization Notes
 
 - In `sn-article.tex` (§2.3, proof of Proposition 2, item 4,
-  line 1849, `arXiv:2505.01593`), the left premise of the refutation rule $R1 - s$ is printed
+  line 1849, `arXiv:2505.01593v1`), the left premise of the refutation rule $R1 - s$ is printed
   with conclusion atom $r$ rather than $s$. Under that literal reading (`andLiteralCounterBase`),
   naive refutation support for $p \land q$ fails whenever $p \neq r$
   (`not_naiveBaseSupports_andLiteralCounterBase`). Replacing the left premise atom $r$ by $s$
@@ -62,7 +62,7 @@ counterexamples of Proposition 2 (`sn-article.tex` §2.3).
   item 3) yields `exists_base_naive_and_elim_pos_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01593
 
@@ -86,14 +86,14 @@ private lemma forall₂_two {α β : Type*} {P : α → β → Prop} {a b : α} 
       cases hnil
       exact ⟨_, _, rfl, ha, hb⟩
 
-/-! ### Naive Bilateral Support and Entailment (`def:naive`) -/
+/-! ### Naive Bilateral Support and Entailment (Definition 18) -/
 
 section NaiveSemantics
 
 /-- Naive bilateral base-extension support relation $\Vdash^s_{\mathcal{B}} \varphi$
-(`def:naive`): matches the standard bilateral validity clauses (`def:bilateralvalidity`) except
-for replacing $\bot (+)$, $\top (-)$, $\lor (+)$, and $\land (-)$ by the naive clauses
-$(N\ \bot +)$, $(N\ \top -)$, $(N\lor +)$, and $(N\land -)$. -/
+(Definition 18, `sn-article.tex:1711`): matches the standard bilateral validity clauses
+(Definition 17) except for replacing $\bot (+)$, $\top (-)$, $\lor (+)$, and $\land (-)$ by the
+naive clauses $(N\ \bot +)$, $(N\ \top -)$, $(N\lor +)$, and $(N\land -)$. -/
 def naiveBaseSupports {At : Type u} : (B : Base At) → Sign → Formula At → Prop
   | B, .pos, .atom p => AtomicDerives B .pos ∅ ∅ p
   | B, .neg, .atom p => AtomicDerives B .neg ∅ ∅ p
@@ -334,7 +334,7 @@ lemma naiveBaseEntails_def {At : Type u} (B : Base At) (s : Sign)
       ∀ C : Base At, B ⊆ C →
         (∀ φ ∈ Γ, naiveBaseSupports C .pos φ) →
         (∀ ψ ∈ Δ, naiveBaseSupports C .neg ψ) →
-        naiveBaseSupports C s χ := rfl
+        naiveBaseSupports C s χ := by rfl
 
 /-- Characterization of `naiveBaseEntails`. -/
 @[simp, grind =] lemma naiveBaseEntails_iff {At : Type u} {B : Base At} {s : Sign}
@@ -367,7 +367,7 @@ def naiveBesEntails {At : Type u} (s : Sign)
 /-- Definitional unfolding of `naiveBesEntails`. -/
 lemma naiveBesEntails_def {At : Type u} (s : Sign)
     (Γ Δ : Set (Formula At)) (χ : Formula At) :
-    naiveBesEntails s Γ Δ χ = ∀ B : Base At, naiveBaseEntails B s Γ Δ χ := rfl
+    naiveBesEntails s Γ Δ χ = ∀ B : Base At, naiveBaseEntails B s Γ Δ χ := by rfl
 
 /-- Characterization of `naiveBesEntails`. -/
 @[simp, grind =] lemma naiveBesEntails_iff {At : Type u} {s : Sign}
@@ -379,7 +379,7 @@ lemma naiveBesEntails_def {At : Type u} (s : Sign)
         naiveBaseSupports C s χ := Iff.rfl
 
 /-- Equivalence between naive atomic material entailment and bilateral atomic derivability
-(`lemma:atomicsupportiffderivability` for the naive semantics). -/
+(Lemma 1 adapted for the naive semantics). -/
 theorem naiveBaseEntails_atom_iff_atomicDerives {At : Type u} {B : Base At} {s : Sign}
     {Γ Δ : Set At} {p : At} :
     naiveBaseEntails B s (Formula.atom '' Γ) (Formula.atom '' Δ) (.atom p) ↔
@@ -723,7 +723,7 @@ theorem exists_base_naive_and_elim_pos_counterexample {At : Type u} {p q r : At}
             Set.notMem_empty q⟩⟩
         exact False.elim (hΔ hq_in_tree)
 
-/-! ### Source Erratum Witness (`andLiteralCounterBase`) -/
+/-! ### Literal Premise Witness (`andLiteralCounterBase`) -/
 
 /-- Literal refutation rule `R1 - s` where the left premise concludes `r` instead of `s`. -/
 def andLiteralRule1 {At : Type u} (s p q r : At) : AtomicRule At :=

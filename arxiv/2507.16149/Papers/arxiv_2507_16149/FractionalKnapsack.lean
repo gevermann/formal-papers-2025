@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabine Münch, Stephen Raach, "An Exact
-   Solver for Submodular Knapsack Problems", arXiv:2507.16149, https://arxiv.org/abs/2507.16149.
+   Solver for Submodular Knapsack Problems", arXiv:2507.16149v1, https://arxiv.org/abs/2507.16149.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,13 +18,14 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
 import Mathlib.Order.Bounds.OrderIso
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
 # Fractional and Integer Knapsack Relaxations, Greedy Ordering, and Basic Pruning
 
 This module formalizes Section 2.1 of Sabine Münch and Stephen Raach, *An Exact Solver for
-Maximizing a Submodular Function Subject to a Knapsack Constraint* (`arXiv:2507.16149`,
+Maximizing a Submodular Function Subject to a Knapsack Constraint* (`arXiv:2507.16149v1`,
 `main.tex:167-325`).
 
 ## Main definitions
@@ -1064,5 +1065,12 @@ theorem pruning_sound_of_kv_le {T : BasicSearchTree inst} {S : Finset ι} {sStar
   exact (inst.val_union_le_kv hS hXsub hXwt).trans hprune
 
 end SKMInstance
+
+attribute [nolint defsWithUnderscore]
+  insertDesc sortDesc finsetSortDesc IsFracFeasible fracKnapsackVals fracKnapsackVal
+  IsGreedyList IsGreedyOrderRel criticalIndex greedyFracSol
+  SKMInstance.linRelaxVal SKMInstance.fkv SKMInstance.IsGreedyListAt
+  SKMInstance.IsGreedyOrderAt SKMInstance.greedyListAt SKMInstance.intKnapsackSubsets
+  SKMInstance.kv
 
 end Papers.arxiv_2507_16149

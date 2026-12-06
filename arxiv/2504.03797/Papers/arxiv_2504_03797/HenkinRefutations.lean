@@ -41,8 +41,8 @@ paper's two core claims about `F`:
   `Papers.arxiv_2504_03797.termRel`,
   `Papers.arxiv_2504_03797.lem_equiv_relation`,
   `Papers.arxiv_2504_03797.termSetoid`,
-  `Papers.arxiv_2504_03797.TermQuotModel`: formalization of `\label{def:henkin-construction}` and
-  `\label{lem:equiv-relation}`.
+  `Papers.arxiv_2504_03797.TermQuotModel`: formalization of Definition 0.5 and
+  Lemma 0.7.
 * `Papers.arxiv_2504_03797.termEvalHom`,
   `Papers.arxiv_2504_03797.termEvalHom_mk`: sound syntactic-to-semantic evaluation map when `M`
   models `T*`.
@@ -59,10 +59,10 @@ paper's two core claims about `F`:
 
 * `main.tex`:
   - Section 1.1–1.2 (`L88-99`, `L142-174`), Section 3.1 (`L504-555`), Section 4.4 (`L794-808`),
-    Definition `\label{def:henkin-construction}` (`L1417-1429`), Lemma `\label{lem:equiv-relation}`
+    Definition 0.5 (`L1417-1429`), Lemma 0.7
     (`L1440-1449`): `lem_equiv_relation`, `TermQuotModel`, `IsOneStepHenkinMaximal`,
     `one_step_henkin_not_model_false`, `henkin_functor_morphisms_false`.
-  - Remark `\label{rem:syntax-semantics}` (`L1532-1535`): `termEvalHom`, `termEvalHom_mk`.
+  - Remark 0.16 (`L1532-1535`): `termEvalHom`, `termEvalHom_mk`.
 
 ## Formalization Notes
 
@@ -99,7 +99,7 @@ lemma realize_closedTermLift {L' : Language.{u, v}} {M : Type w} [L'.Structure M
   congr 1
 
 /-- Provable equality relation `t ~_T s ↔ T' ⊢ t = s` on closed terms
-(`\label{def:henkin-construction}`, `main.tex:1440-1449`). -/
+(Definition 0.5, `main.tex:1440-1449`). -/
 @[expose] def termRel {L' : Language.{u, v}} (T' : L'.Theory) (t s : L'.Term Empty) : Prop :=
   Theory.Provable T' ((closedTermLift t).bdEqual (closedTermLift s))
 
@@ -255,7 +255,7 @@ end TermQuotModel
 
 /-- Whenever a nonempty structure `M` models the expanded theory `T'`, evaluating closed term
 representatives in `M` (`[t] ↦ ⟦t⟧_M`) yields a well-defined `L'`-homomorphism
-`TermQuotModel T' →[L'] M` (`\label{rem:syntax-semantics}`, `main.tex:660-666, 1532-1535`). -/
+`TermQuotModel T' →[L'] M` (Remark 0.16, `main.tex:660-666, 1532-1535`). -/
 noncomputable def termEvalHom {L' : Language.{u, v}} (T' : L'.Theory) (M : Type w)
     [L'.Structure M] [M ⊨ T'] [Nonempty M] : TermQuotModel T' →[L'] M where
   toFun x := x.out.realize default

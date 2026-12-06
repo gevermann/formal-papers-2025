@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikram Singh, Min Sun, "An Algorithm to
    Solve Cardinality Constrained Quadratic Optimization Problem with an Application to the Best
-   Subset Selection in Regression", arXiv:2504.04043, https://arxiv.org/abs/2504.04043, DOI:
+   Subset Selection in Regression", arXiv:2504.04043v1, https://arxiv.org/abs/2504.04043, DOI:
    https://doi.org/10.14736/kyb-2026-3-0373. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,10 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2504_04043.ProblemFormulation
+public import PaperLib.LinearAlgebra.TensorProduct.ModeProduct
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Householder
-public import PaperLib.LinearAlgebra.TensorProduct.Rank
 public import PaperLib.Optimization.NonlinearProgramming.OrthantQuadraticProgram.Equicorrelated
 
+import PaperLib.LinearAlgebra.TensorProduct.Rank
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -26,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of Sequential Feature Swapping (SFS), thin-QR ordinary least-squares lower bounds
 and column-drop updates, and the adaptive initial box, synthetic test problems, and performance
-metrics from Sections 4.1, 4.2, and 5 of Singh and Sun (`arXiv:2504.04043`), carried out under
+metrics from Sections 4.1, 4.2, and 5 of Singh and Sun (`arXiv:2504.04043v1`), carried out under
 standard Lean axioms.
 
 ## Main declarations
@@ -44,11 +45,14 @@ standard Lean axioms.
   `Papers.arxiv_2504_04043.multipleOlsEstimate_eq_thinQR`,
   `Papers.arxiv_2504_04043.exists_thinQR_olsEstimate`,
   `Papers.arxiv_2504_04043.dropCol`, `Papers.arxiv_2504_04043.exists_thinQR_dropCol`,
+  `Papers.arxiv_2504_04043.sInf_olsObjective_univ_eq_thinQR`,
+  `Papers.arxiv_2504_04043.sInf_olsObjective_erase_eq_thinQR_dropCol`,
   `Papers.arxiv_2504_04043.subsetBoxMin_bss_univ_eq_olsObjective`,
   `Papers.arxiv_2504_04043.subsetBoxMin_bss_erase_eq_olsObjective_dropCol`,
+  `Papers.arxiv_2504_04043.subsetBoxMin_bss_univ_adaptiveBox_eq_olsObjective`,
   `Papers.arxiv_2504_04043.subsetBoxMin_flagTwo_eq_parent`: thin-QR OLS formula, column-drop
-  submatrix and thin-QR update, box-constrained `lb f(·)` bridges, and active-set invariance of
-  flag-2 child boxes.
+  submatrix and thin-QR update, unconstrained and box-constrained `lb f(·)` bridges, and
+  active-set invariance of flag-2 child boxes.
 - `Papers.arxiv_2504_04043.adaptiveBoxMaxAbs`, `Papers.arxiv_2504_04043.adaptiveBoxLb`,
   `Papers.arxiv_2504_04043.adaptiveBoxUb`, `Papers.arxiv_2504_04043.synthCovMatrix`,
   `Papers.arxiv_2504_04043.exampleOneBeta`, `Papers.arxiv_2504_04043.exampleTwoBeta`,
@@ -69,8 +73,9 @@ From `main.tex`:
 - Section 4.2 (Thin-QR `lb f(·)` and column drop): `card_le_of_mulVec_injective`,
   `thin_qr_transpose_mul_eq`, `thin_qr_isUnit_det_R`, `multipleOlsEstimate_eq_thinQR`,
   `exists_thinQR_olsEstimate`, `dropCol`, `injective_mulVec_dropCol`, `exists_thinQR_dropCol`,
+  `sInf_olsObjective_univ_eq_thinQR`, `sInf_olsObjective_erase_eq_thinQR_dropCol`,
   `subsetBoxMin_bss_univ_eq_olsObjective`, `subsetBoxMin_bss_erase_eq_olsObjective_dropCol`,
-  `subsetBoxMin_flagTwo_eq_parent`.
+  `subsetBoxMin_bss_univ_adaptiveBox_eq_olsObjective`, `subsetBoxMin_flagTwo_eq_parent`.
 - Section 5.1 (Initial box): `adaptiveBoxMaxAbs`, `adaptiveBoxLb`, `adaptiveBoxUb`,
   `zero_mem_adaptiveBox`, `mem_adaptiveBox_self`, `adaptiveBox_strict_zero_mem`.
 - Section 5.2 (Synthetic covariance, SNR, Examples 1–3): `synthCovMatrix`,
@@ -82,17 +87,26 @@ From `main.tex`:
 
 ## Formalization Notes
 
-In Section 4.2 of `arXiv:2504.04043`, the column-drop update states
-$Q_1 \in \mathbb{R}^{(p - 1) \times (p - 1)}$; for the product $Q_1^{\mathsf{T}} X_1 = R_1$
-with $X_1 \in \mathbb{R}^{n \times (p - 1)}$ to be conformable and yield the OLS estimate, the
-thin-QR factor has corrected dimension $Q_1 \in \mathbb{R}^{n \times (p - 1)}$ with orthonormal
-columns (`exists_thinQR_dropCol`). In addition, $Q^{\mathsf{T}} X = R$ alone does not determine
-$X$ when $n > p$; the full thin-QR relation $X = Q R$ (from which $Q^{\mathsf{T}} X = R$ follows)
-is required for $R^{-1} Q^{\mathsf{T}} y$ to equal the OLS estimator
-(`multipleOlsEstimate_eq_thinQR`).
+- In Section 4.2 of `arXiv:2504.04043v1` (lines 273–275), the column-drop update states
+  $Q_1 \in \mathbb{R}^{(p - 1) \times (p - 1)}$; for the product $Q_1^{\mathsf{T}} X_1 = R_1$
+  with $X_1 \in \mathbb{R}^{n \times (p - 1)}$ to be conformable and yield the OLS estimate, the
+  thin-QR factor has corrected dimension $Q_1 \in \mathbb{R}^{n \times (p - 1)}$ with orthonormal
+  columns (`exists_thinQR_dropCol`). In addition, $Q^{\mathsf{T}} X = R$ alone does not determine
+  $X$ when $n > p$; the full thin-QR relation $X = Q R$ (from which $Q^{\mathsf{T}} X = R$ follows)
+  is required for $R^{-1} Q^{\mathsf{T}} y$ to equal the OLS estimator
+  (`multipleOlsEstimate_eq_thinQR`).
+- For unconstrained OLS subproblems (matching Section 5.1, line 338), `lb f(·)` equals the
+  thin-QR OLS objective unconditionally (`sInf_olsObjective_univ_eq_thinQR`,
+  `sInf_olsObjective_erase_eq_thinQR_dropCol`). For the box-constrained lower bound `subsetBoxMin`
+  over $B$ (Section 4, lines 233–234), equality with the unconstrained thin-QR OLS objective
+  holds automatically on `Finset.univ` for the adaptive initial box
+  (`subsetBoxMin_bss_univ_adaptiveBox_eq_olsObjective`) and in general requires the unconstrained
+  OLS estimate to lie in the box (`hbox` in `subsetBoxMin_bss_univ_eq_olsObjective` and
+  `subsetBoxMin_bss_erase_eq_olsObjective_dropCol`; see `thinQR_dropCol_box_counterexample` in
+  `ErrataAndWitnesses`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -171,13 +185,16 @@ noncomputable def sfsGain (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (lb 
 
 lemma sfsGain_def (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (lb ub : κ → ℝ) (I : Finset κ) :
     sfsGain Q q c lb ub I =
-      fun s ↦ subsetBoxMin Q q c lb ub (I.erase s) - subsetBoxMin Q q c lb ub I := rfl
+      fun s ↦ subsetBoxMin Q q c lb ub (I.erase s) - subsetBoxMin Q q c lb ub I := by
+  funext s
+  simp [sfsGain]
 
 @[simp, grind =]
 lemma sfsGain_apply (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (lb ub : κ → ℝ)
     (I : Finset κ) (s : κ) :
     sfsGain Q q c lb ub I s =
-      subsetBoxMin Q q c lb ub (I.erase s) - subsetBoxMin Q q c lb ub I := rfl
+      subsetBoxMin Q q c lb ub (I.erase s) - subsetBoxMin Q q c lb ub I := by
+  simp [sfsGain]
 
 /-- Removing a predictor `s` from `I` cannot decrease `subsetBoxMin` when `0 ∈ boxSet lb ub`, so
 `sfsGain Q q c lb ub I s ≥ 0`. -/
@@ -196,13 +213,16 @@ noncomputable def sfsReduction (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ)
 
 lemma sfsReduction_def (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (lb ub : κ → ℝ) (I : Finset κ) :
     sfsReduction Q q c lb ub I =
-      fun s ↦ subsetBoxMin Q q c lb ub I - subsetBoxMin Q q c lb ub (insert s I) := rfl
+      fun s ↦ subsetBoxMin Q q c lb ub I - subsetBoxMin Q q c lb ub (insert s I) := by
+  funext s
+  simp [sfsReduction]
 
 @[simp, grind =]
 lemma sfsReduction_apply (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (lb ub : κ → ℝ)
     (I : Finset κ) (s : κ) :
     sfsReduction Q q c lb ub I s =
-      subsetBoxMin Q q c lb ub I - subsetBoxMin Q q c lb ub (insert s I) := rfl
+      subsetBoxMin Q q c lb ub I - subsetBoxMin Q q c lb ub (insert s I) := by
+  simp [sfsReduction]
 
 /-- Adding a predictor `s` to `I` cannot increase `subsetBoxMin` when `0 ∈ boxSet lb ub`, so
 `sfsReduction Q q c lb ub I s ≥ 0`. -/
@@ -222,7 +242,8 @@ noncomputable def sfsDropIndex (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ)
 lemma sfsDropIndex_def (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (lb ub : κ → ℝ)
     (I : Finset κ) (hI : I.Nonempty) :
     sfsDropIndex Q q c lb ub I hI =
-      Classical.choose (I.exists_min_image (sfsGain Q q c lb ub I) hI) := rfl
+      Classical.choose (I.exists_min_image (sfsGain Q q c lb ub I) hI) := by
+  simp [sfsDropIndex]
 
 /-- The SFS drop index `sfsDropIndex Q q c lb ub I hI` belongs to the active support `I`. -/
 theorem sfsDropIndex_mem (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (lb ub : κ → ℝ)
@@ -245,7 +266,8 @@ noncomputable def sfsPickIndex (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ)
 lemma sfsPickIndex_def (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (lb ub : κ → ℝ)
     (I : Finset κ) (hC : (Finset.univ \ I).Nonempty) :
     sfsPickIndex Q q c lb ub I hC =
-      Classical.choose ((Finset.univ \ I).exists_max_image (sfsReduction Q q c lb ub I) hC) := rfl
+      Classical.choose ((Finset.univ \ I).exists_max_image (sfsReduction Q q c lb ub I) hC) := by
+  simp [sfsPickIndex]
 
 /-- The SFS pick index `sfsPickIndex Q q c lb ub I hC` lies in the complement `Finset.univ \ I`. -/
 theorem sfsPickIndex_mem (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (lb ub : κ → ℝ)
@@ -296,7 +318,9 @@ lemma sfsStep_def (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (lb ub : κ 
             some (insert i (I.erase j))
           else none
         else none
-      else none := rfl
+      else none := by
+  unfold sfsStep
+  rfl
 
 /-- Characterization of an improving SFS transition `sfsStep Q q c lb ub I = some I'`: both `I` and
 `Finset.univ \ I` are nonempty, `I'` swaps `sfsDropIndex` for `sfsPickIndex`, and `subsetBoxMin`
@@ -575,11 +599,13 @@ def dropCol {n p' : ℕ} (X : Matrix (Fin n) (Fin (p' + 1)) ℝ) (η : Fin (p' +
     Matrix (Fin n) (Fin p') ℝ := X.submatrix id (Fin.succAbove η)
 
 lemma dropCol_def {n p' : ℕ} (X : Matrix (Fin n) (Fin (p' + 1)) ℝ) (η : Fin (p' + 1)) :
-    dropCol X η = X.submatrix id (Fin.succAbove η) := rfl
+    dropCol X η = X.submatrix id (Fin.succAbove η) := by
+  simp [dropCol]
 
 @[simp, grind =]
 lemma dropCol_apply {n p' : ℕ} (X : Matrix (Fin n) (Fin (p' + 1)) ℝ) (η : Fin (p' + 1))
-    (i : Fin n) (j : Fin p') : dropCol X η i j = X i (η.succAbove j) := rfl
+    (i : Fin n) (j : Fin p') : dropCol X η i j = X i (η.succAbove j) := by
+  simp [dropCol]
 
 /-- Multiplying `X` by `Fin.insertNth η 0 β` equals multiplying `dropCol X η` by `β`. -/
 theorem mulVec_insertNth_zero_eq_dropCol {n p' : ℕ} (X : Matrix (Fin n) (Fin (p' + 1)) ℝ)
@@ -621,8 +647,63 @@ theorem exists_thinQR_dropCol {n p' : ℕ} {X : Matrix (Fin n) (Fin (p' + 1)) �
         ProbabilityTheory.multipleOlsEstimate (dropCol X η) y = R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y) :=
   exists_thinQR_olsEstimate (injective_mulVec_dropCol hX η) y
 
-/-- When the unconstrained OLS estimate $R^{-1} Q^{\mathsf{T}} y$ lies in `boxSet lb ub`,
-`subsetBoxMin` on `Finset.univ` equals the OLS objective at $R^{-1} Q^{\mathsf{T}} y$. -/
+/-- Unconditional unconstrained OLS lower bound on `Finset.univ` via thin QR (§4.2/§5.1):
+without any box restriction, $\inf_{\beta} \|y - X \beta\|_2^2$ equals the OLS objective at
+$R^{-1} Q^{\mathsf{T}} y$. -/
+theorem sInf_olsObjective_univ_eq_thinQR {n p : ℕ} {X Q : Matrix (Fin n) (Fin p) ℝ}
+    {R : Matrix (Fin p) (Fin p) ℝ} (hX : Function.Injective X.mulVec) (hQ : Q.IsOrthonormalCols)
+    (hR : IsUnit R.det) (hQR : X = Q * R) (y : Fin n → ℝ) :
+    sInf (Set.range (ProbabilityTheory.olsObjective X y)) =
+      ProbabilityTheory.olsObjective X y (R⁻¹ *ᵥ (Qᵀ *ᵥ y)) := by
+  have hest : R⁻¹ *ᵥ (Qᵀ *ᵥ y) = ProbabilityTheory.multipleOlsEstimate X y :=
+    (multipleOlsEstimate_eq_thinQR hX hQ hR hQR y).symm
+  have hunitX : IsUnit (ProbabilityTheory.gramMatrix X).det :=
+    (ProbabilityTheory.isUnit_det_gramMatrix_iff_injective X).mpr hX
+  refine le_antisymm ?_ ?_
+  · exact csInf_le ⟨0, fun _ ⟨β, hβ⟩ ↦ hβ ▸ ProbabilityTheory.olsObjective_nonneg X y β⟩
+      ⟨R⁻¹ *ᵥ (Qᵀ *ᵥ y), rfl⟩
+  · refine le_csInf ⟨ProbabilityTheory.olsObjective X y (R⁻¹ *ᵥ (Qᵀ *ᵥ y)),
+      ⟨R⁻¹ *ᵥ (Qᵀ *ᵥ y), rfl⟩⟩ ?_
+    rintro _ ⟨β, rfl⟩
+    rw [hest]
+    exact ProbabilityTheory.olsObjective_multipleOlsEstimate_le hunitX y β
+
+/-- Unconditional unconstrained OLS lower bound after dropping column `η` via thin QR
+(§4.2/§5.1): without any box restriction, $\inf_{\beta : \beta_\eta = 0} \|y - X \beta\|_2^2$
+equals the reduced OLS objective at $R_1^{-1} Q_1^{\mathsf{T}} y$. -/
+theorem sInf_olsObjective_erase_eq_thinQR_dropCol {n p' : ℕ}
+    {X : Matrix (Fin n) (Fin (p' + 1)) ℝ} (hX : Function.Injective X.mulVec) (η : Fin (p' + 1))
+    {Q₁ : Matrix (Fin n) (Fin p') ℝ} {R₁ : Matrix (Fin p') (Fin p') ℝ}
+    (hQ₁ : Q₁.IsOrthonormalCols) (hR₁ : IsUnit R₁.det) (hQR₁ : dropCol X η = Q₁ * R₁)
+    (y : Fin n → ℝ) :
+    sInf (ProbabilityTheory.olsObjective X y '' {β | β η = 0}) =
+      ProbabilityTheory.olsObjective (dropCol X η) y (R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y)) := by
+  let β₁ : Fin p' → ℝ := R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y)
+  let βhat : Fin (p' + 1) → ℝ := Fin.insertNth η (0 : ℝ) β₁
+  have hmem : βhat ∈ ({β : Fin (p' + 1) → ℝ | β η = 0}) := by simp [βhat]
+  have hval : ProbabilityTheory.olsObjective X y βhat =
+      ProbabilityTheory.olsObjective (dropCol X η) y β₁ :=
+    olsObjective_insertNth_zero_eq_dropCol X η y β₁
+  have hX₁ : Function.Injective (dropCol X η).mulVec := injective_mulVec_dropCol hX η
+  have hunit₁ : IsUnit (ProbabilityTheory.gramMatrix (dropCol X η)).det :=
+    (ProbabilityTheory.isUnit_det_gramMatrix_iff_injective (dropCol X η)).mpr hX₁
+  have hest : β₁ = ProbabilityTheory.multipleOlsEstimate (dropCol X η) y :=
+    (multipleOlsEstimate_eq_thinQR hX₁ hQ₁ hR₁ hQR₁ y).symm
+  refine le_antisymm ?_ ?_
+  · rw [← hval]
+    exact csInf_le ⟨0, fun _ ⟨β, _, hβ⟩ ↦ hβ ▸ ProbabilityTheory.olsObjective_nonneg X y β⟩
+      ⟨βhat, hmem, rfl⟩
+  · refine le_csInf ⟨ProbabilityTheory.olsObjective X y βhat, ⟨βhat, hmem, rfl⟩⟩ ?_
+    rintro _ ⟨γ, hγη, rfl⟩
+    have hγ_eq : γ = Fin.insertNth η (0 : ℝ) (Fin.removeNth η γ) :=
+      Fin.eq_insertNth_iff.mpr ⟨hγη, rfl⟩
+    rw [hγ_eq, olsObjective_insertNth_zero_eq_dropCol,
+      ← multipleOlsEstimate_eq_thinQR hX₁ hQ₁ hR₁ hQR₁ y]
+    exact ProbabilityTheory.olsObjective_multipleOlsEstimate_le hunit₁ y (Fin.removeNth η γ)
+
+/-- When the unconstrained OLS estimate $R^{-1} Q^{\mathsf{T}} y$ lies in `boxSet lb ub` (a
+mathematically necessary condition for arbitrary boxes $B$), `subsetBoxMin` on `Finset.univ` equals
+the OLS objective at $R^{-1} Q^{\mathsf{T}} y$. -/
 theorem subsetBoxMin_bss_univ_eq_olsObjective {n p : ℕ} {X Q : Matrix (Fin n) (Fin p) ℝ}
     {R : Matrix (Fin p) (Fin p) ℝ} (hX : Function.Injective X.mulVec) (hQ : Q.IsOrthonormalCols)
     (hR : IsUnit R.det) (hQR : X = Q * R) (y : Fin n → ℝ) {lb ub : Fin p → ℝ}
@@ -642,14 +723,15 @@ theorem subsetBoxMin_bss_univ_eq_olsObjective {n p : ℕ} {X Q : Matrix (Fin n) 
     exact ProbabilityTheory.olsObjective_multipleOlsEstimate_le hunitX y β
   rw [subsetBoxMin_eq_of_isMinOn _ _ _ hmem hmin, ccqoObj_bss_eq_olsObjective]
 
-/-- When `0 ∈ boxSet lb ub` and the reduced OLS estimate $R_1^{-1} Q_1^{\mathsf{T}} y$ lies in
-the restricted box for `dropCol X η`, `subsetBoxMin` on `Finset.univ.erase η` equals the reduced
-OLS objective at $R_1^{-1} Q_1^{\mathsf{T}} y$. -/
+/-- When `0 ∈ [lb η, ub η]` and the reduced OLS estimate $R_1^{-1} Q_1^{\mathsf{T}} y$ lies in
+the restricted box for `dropCol X η` (a condition proved necessary even on the Section 5.1 adaptive
+box in `thinQR_dropCol_box_counterexample`), `subsetBoxMin` on `Finset.univ.erase η` equals the
+reduced OLS objective at $R_1^{-1} Q_1^{\mathsf{T}} y$. -/
 theorem subsetBoxMin_bss_erase_eq_olsObjective_dropCol {n p' : ℕ}
     {X : Matrix (Fin n) (Fin (p' + 1)) ℝ} (hX : Function.Injective X.mulVec) (η : Fin (p' + 1))
     {Q₁ : Matrix (Fin n) (Fin p') ℝ} {R₁ : Matrix (Fin p') (Fin p') ℝ}
     (hQ₁ : Q₁.IsOrthonormalCols) (hR₁ : IsUnit R₁.det) (hQR₁ : dropCol X η = Q₁ * R₁)
-    (y : Fin n → ℝ) {lb ub : Fin (p' + 1) → ℝ} (h0 : (0 : Fin (p' + 1) → ℝ) ∈ boxSet lb ub)
+    (y : Fin n → ℝ) {lb ub : Fin (p' + 1) → ℝ} (h0η : lb η ≤ 0 ∧ 0 ≤ ub η)
     (hbox : R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y) ∈ boxSet (fun j ↦ lb (η.succAbove j)) (fun j ↦ ub (η.succAbove j))) :
     subsetBoxMin (bssQ X) (bssq X y) (bssc y) lb ub (Finset.univ.erase η) =
       ProbabilityTheory.olsObjective (dropCol X η) y (R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y)) := by
@@ -659,7 +741,7 @@ theorem subsetBoxMin_bss_erase_eq_olsObjective_dropCol {n p' : ℕ}
     rw [mem_subBoxSet_iff, mem_boxSet_iff]
     refine ⟨fun k ↦ ?_, fun k hk ↦ ?_⟩
     · rcases Fin.eq_self_or_eq_succAbove η k with rfl | ⟨j, rfl⟩
-      · simp only [βhat, Fin.insertNth_apply_same]; exact (zero_mem_boxSet_iff lb ub).mp h0 k
+      · simp only [βhat, Fin.insertNth_apply_same]; exact h0η
       · simp only [βhat, Fin.insertNth_apply_succAbove]; exact (mem_boxSet_iff _ _ β₁).mp hbox j
     · have hkη : k = η := by
         by_contra hne; exact hk (Finset.mem_erase.mpr ⟨hne, Finset.mem_univ k⟩)
@@ -718,8 +800,8 @@ noncomputable def adaptiveBoxMaxAbs (βHat : κ → ℝ) : ℝ :=
 
 lemma adaptiveBoxMaxAbs_def (βHat : κ → ℝ) :
     adaptiveBoxMaxAbs βHat =
-      if h : (Finset.univ : Finset κ).Nonempty then Finset.univ.sup' h fun i ↦ |βHat i| else 0 :=
-  rfl
+      if h : (Finset.univ : Finset κ).Nonempty then Finset.univ.sup' h fun i ↦ |βHat i| else 0 := by
+  simp [adaptiveBoxMaxAbs]
 
 /-- On a nonempty finite index type `κ`, `adaptiveBoxMaxAbs βHat` equals `Finset.univ.sup'` of
 `fun i ↦ |βHat i|`. -/
@@ -755,11 +837,14 @@ noncomputable def adaptiveBoxLb (τ : ℝ) (βHat : κ → ℝ) (i : κ) : ℝ :
   -τ * adaptiveBoxMaxAbs βHat - |βHat i|
 
 lemma adaptiveBoxLb_def (τ : ℝ) (βHat : κ → ℝ) :
-    adaptiveBoxLb τ βHat = fun i ↦ -τ * adaptiveBoxMaxAbs βHat - |βHat i| := rfl
+    adaptiveBoxLb τ βHat = fun i ↦ -τ * adaptiveBoxMaxAbs βHat - |βHat i| := by
+  funext i
+  simp [adaptiveBoxLb]
 
 @[simp, grind =]
 lemma adaptiveBoxLb_apply (τ : ℝ) (βHat : κ → ℝ) (i : κ) :
-    adaptiveBoxLb τ βHat i = -τ * adaptiveBoxMaxAbs βHat - |βHat i| := rfl
+    adaptiveBoxLb τ βHat i = -τ * adaptiveBoxMaxAbs βHat - |βHat i| := by
+  simp [adaptiveBoxLb]
 
 /-- Upper coordinate bound $|\hat{\beta}_i| + \tau m$ of the adaptive initial box with
 enlargement factor $\tau$ around $\hat{\beta}$. -/
@@ -767,11 +852,14 @@ noncomputable def adaptiveBoxUb (τ : ℝ) (βHat : κ → ℝ) (i : κ) : ℝ :
   |βHat i| + τ * adaptiveBoxMaxAbs βHat
 
 lemma adaptiveBoxUb_def (τ : ℝ) (βHat : κ → ℝ) :
-    adaptiveBoxUb τ βHat = fun i ↦ |βHat i| + τ * adaptiveBoxMaxAbs βHat := rfl
+    adaptiveBoxUb τ βHat = fun i ↦ |βHat i| + τ * adaptiveBoxMaxAbs βHat := by
+  funext i
+  simp [adaptiveBoxUb]
 
 @[simp, grind =]
 lemma adaptiveBoxUb_apply (τ : ℝ) (βHat : κ → ℝ) (i : κ) :
-    adaptiveBoxUb τ βHat i = |βHat i| + τ * adaptiveBoxMaxAbs βHat := rfl
+    adaptiveBoxUb τ βHat i = |βHat i| + τ * adaptiveBoxMaxAbs βHat := by
+  simp [adaptiveBoxUb]
 
 /-- The adaptive initial box is symmetric around the origin:
 `adaptiveBoxLb τ βHat i = -adaptiveBoxUb τ βHat i`. -/
@@ -807,6 +895,21 @@ theorem adaptiveBox_strict_zero_mem {τ : ℝ} (hτ : 0 < τ) {βHat : κ → �
   rw [adaptiveBoxLb_apply, adaptiveBoxUb_apply]
   constructor <;> linarith
 
+/-- On the Section 5.1 adaptive initial box `[adaptiveBoxLb τ βHat, adaptiveBoxUb τ βHat]` with
+`τ ≥ 0` and `βHat = R⁻¹ *ᵥ (Qᵀ *ᵥ y)` (so `βHat` automatically lies inside the adaptive box),
+`subsetBoxMin` on `Finset.univ` equals the thin-QR OLS objective unconditionally without a separate
+`hbox` hypothesis. -/
+theorem subsetBoxMin_bss_univ_adaptiveBox_eq_olsObjective {n p : ℕ}
+    {X Q : Matrix (Fin n) (Fin p) ℝ} {R : Matrix (Fin p) (Fin p) ℝ}
+    (hX : Function.Injective X.mulVec) (hQ : Q.IsOrthonormalCols) (hR : IsUnit R.det)
+    (hQR : X = Q * R) (y : Fin n → ℝ) {τ : ℝ} (hτ : 0 ≤ τ) :
+    let βHat : Fin p → ℝ := R⁻¹ *ᵥ (Qᵀ *ᵥ y)
+    subsetBoxMin (bssQ X) (bssq X y) (bssc y)
+      (adaptiveBoxLb τ βHat) (adaptiveBoxUb τ βHat) Finset.univ =
+      ProbabilityTheory.olsObjective X y βHat := by
+  intro βHat
+  exact subsetBoxMin_bss_univ_eq_olsObjective hX hQ hR hQR y (mem_adaptiveBox_self hτ βHat)
+
 end AdaptiveInitialBox
 
 section SyntheticCovariance
@@ -819,7 +922,8 @@ noncomputable def synthCovMatrix (p : ℕ) : Matrix (Fin p) (Fin p) ℝ :=
   OrthantQuadraticProgram.equicorrMatrix p (4 / 5 : ℝ)
 
 lemma synthCovMatrix_def (p : ℕ) :
-    synthCovMatrix p = OrthantQuadraticProgram.equicorrMatrix p (4 / 5 : ℝ) := rfl
+    synthCovMatrix p = OrthantQuadraticProgram.equicorrMatrix p (4 / 5 : ℝ) := by
+  simp [synthCovMatrix]
 
 @[simp, grind =]
 lemma synthCovMatrix_apply (p : ℕ) (i j : Fin p) :
@@ -861,10 +965,13 @@ def exampleOneIdx (p k₀ : ℕ) (hk₀ : k₀ ≤ p) (hp : 0 < k₀) (j : Fin k
 lemma exampleOneIdx_def (p k₀ : ℕ) (hk₀ : k₀ ≤ p) (hp : 0 < k₀) :
     exampleOneIdx p k₀ hk₀ hp = fun j ↦
       ⟨j.1 * p / k₀,
-        Nat.div_lt_of_lt_mul (Nat.mul_lt_mul_of_pos_right j.2 (lt_of_lt_of_le hp hk₀))⟩ := rfl
+        Nat.div_lt_of_lt_mul (Nat.mul_lt_mul_of_pos_right j.2 (lt_of_lt_of_le hp hk₀))⟩ := by
+  funext j
+  simp [exampleOneIdx]
 
 lemma exampleOneIdx_val (p k₀ : ℕ) (hk₀ : k₀ ≤ p) (hp : 0 < k₀) (j : Fin k₀) :
-    (exampleOneIdx p k₀ hk₀ hp j : ℕ) = j.1 * p / k₀ := rfl
+    (exampleOneIdx p k₀ hk₀ hp j : ℕ) = j.1 * p / k₀ := by
+  simp [exampleOneIdx]
 
 /-- The index map `exampleOneIdx p k₀ hk₀ hp` is strictly increasing on `Fin k₀`. -/
 theorem exampleOneIdx_strictMono (p k₀ : ℕ) (hk₀ : k₀ ≤ p) (hp : 0 < k₀) :
@@ -891,12 +998,15 @@ def exampleOneBeta (p k₀ : ℕ) (hk₀ : k₀ ≤ p) (hp : 0 < k₀) (i : Fin 
 
 lemma exampleOneBeta_def (p k₀ : ℕ) (hk₀ : k₀ ≤ p) (hp : 0 < k₀) :
     exampleOneBeta p k₀ hk₀ hp =
-      fun i ↦ if ∃ j : Fin k₀, exampleOneIdx p k₀ hk₀ hp j = i then 1 else 0 := rfl
+      fun i ↦ if ∃ j : Fin k₀, exampleOneIdx p k₀ hk₀ hp j = i then 1 else 0 := by
+  funext i
+  simp [exampleOneBeta]
 
 @[simp, grind =]
 lemma exampleOneBeta_apply (p k₀ : ℕ) (hk₀ : k₀ ≤ p) (hp : 0 < k₀) (i : Fin p) :
     exampleOneBeta p k₀ hk₀ hp i =
-      if ∃ j : Fin k₀, exampleOneIdx p k₀ hk₀ hp j = i then 1 else 0 := rfl
+      if ∃ j : Fin k₀, exampleOneIdx p k₀ hk₀ hp j = i then 1 else 0 := by
+  simp [exampleOneBeta]
 
 /-- Every selected coordinate `exampleOneIdx p k₀ hk₀ hp j` of `exampleOneBeta` takes value `1`. -/
 theorem exampleOneBeta_at_idx (p k₀ : ℕ) (hk₀ : k₀ ≤ p) (hp : 0 < k₀) (j : Fin k₀) :
@@ -923,11 +1033,14 @@ def exampleTwoBeta (p k₀ : ℕ) (i : Fin p) : ℝ :=
   if i.1 < k₀ then 1 else 0
 
 lemma exampleTwoBeta_def (p k₀ : ℕ) :
-    exampleTwoBeta p k₀ = fun i : Fin p ↦ if i.1 < k₀ then 1 else 0 := rfl
+    exampleTwoBeta p k₀ = fun i : Fin p ↦ if i.1 < k₀ then 1 else 0 := by
+  funext i
+  simp [exampleTwoBeta]
 
 @[simp, grind =]
 lemma exampleTwoBeta_apply (p k₀ : ℕ) (i : Fin p) :
-    exampleTwoBeta p k₀ i = if i.1 < k₀ then 1 else 0 := rfl
+    exampleTwoBeta p k₀ i = if i.1 < k₀ then 1 else 0 := by
+  simp [exampleTwoBeta]
 
 /-- When `k₀ ≤ p`, the benchmark vector `exampleTwoBeta p k₀` has exact sparsity `k₀`. -/
 theorem l0Norm_exampleTwoBeta (p k₀ : ℕ) (hk₀ : k₀ ≤ p) :
@@ -952,11 +1065,14 @@ def exampleThreeBeta {p : ℕ} (S : Finset (Fin p)) (w : Fin p → ℕ) (i : Fin
   if i ∈ S then (w i : ℝ) else 0
 
 lemma exampleThreeBeta_def {p : ℕ} (S : Finset (Fin p)) (w : Fin p → ℕ) :
-    exampleThreeBeta S w = fun i ↦ if i ∈ S then (w i : ℝ) else 0 := rfl
+    exampleThreeBeta S w = fun i ↦ if i ∈ S then (w i : ℝ) else 0 := by
+  funext i
+  simp [exampleThreeBeta]
 
 @[simp, grind =]
 lemma exampleThreeBeta_apply {p : ℕ} (S : Finset (Fin p)) (w : Fin p → ℕ) (i : Fin p) :
-    exampleThreeBeta S w i = if i ∈ S then (w i : ℝ) else 0 := rfl
+    exampleThreeBeta S w i = if i ∈ S then (w i : ℝ) else 0 := by
+  simp [exampleThreeBeta]
 
 /-- Any `exampleThreeBeta S w` whose weights on `S` satisfy `1 ≤ w i ≤ 5` has sparsity
 `S.card`. -/
@@ -1025,12 +1141,15 @@ noncomputable def snrValue {ι κ : Type*} [Fintype ι] [Fintype κ] (X : Matrix
   (∑ i : ι, (X *ᵥ β0) i ^ 2) / σ ^ 2
 
 lemma snrValue_def {ι κ : Type*} [Fintype ι] [Fintype κ] (X : Matrix ι κ ℝ) (β0 : κ → ℝ) :
-    snrValue X β0 = fun σ ↦ (∑ i : ι, (X *ᵥ β0) i ^ 2) / σ ^ 2 := rfl
+    snrValue X β0 = fun σ ↦ (∑ i : ι, (X *ᵥ β0) i ^ 2) / σ ^ 2 := by
+  funext σ
+  simp [snrValue]
 
 @[simp, grind =]
 lemma snrValue_apply {ι κ : Type*} [Fintype ι] [Fintype κ] (X : Matrix ι κ ℝ)
     (β0 : κ → ℝ) (σ : ℝ) :
-    snrValue X β0 σ = (∑ i : ι, (X *ᵥ β0) i ^ 2) / σ ^ 2 := rfl
+    snrValue X β0 σ = (∑ i : ι, (X *ᵥ β0) i ^ 2) / σ ^ 2 := by
+  simp [snrValue]
 
 /-- The signal-to-noise ratio `snrValue X β0 σ` is always nonnegative. -/
 theorem snrValue_nonneg {ι κ : Type*} [Fintype ι] [Fintype κ] (X : Matrix ι κ ℝ)
@@ -1051,10 +1170,13 @@ theorem snrValue_pos {ι κ : Type*} [Fintype ι] [Fintype κ] {X : Matrix ι κ
 /-- Dolan–Moré performance ratio $r_{p, s} = t / t_{\min}$. -/
 noncomputable def perfRatio (t tMin : ℝ) : ℝ := t / tMin
 
-lemma perfRatio_def (t : ℝ) : perfRatio t = fun tMin ↦ t / tMin := rfl
+lemma perfRatio_def (t : ℝ) : perfRatio t = fun tMin ↦ t / tMin := by
+  funext tMin
+  simp [perfRatio]
 
 @[simp, grind =]
-lemma perfRatio_apply (t tMin : ℝ) : perfRatio t tMin = t / tMin := rfl
+lemma perfRatio_apply (t tMin : ℝ) : perfRatio t tMin = t / tMin := by
+  simp [perfRatio]
 
 /-- When `0 < tMin ≤ t`, the Dolan–Moré performance ratio `perfRatio t tMin` is at least `1`. -/
 theorem one_le_perfRatio {t tMin : ℝ} (htMin : 0 < tMin) (hle : tMin ≤ t) :
@@ -1072,11 +1194,14 @@ theorem one_le_perfRatio_inf' {α : Type*} {S : Finset α} (hS : S.Nonempty) (t 
 noncomputable def relGapPct (fTilde fStar : ℝ) : ℝ := ((fTilde - fStar) / fStar) * 100
 
 lemma relGapPct_def (fTilde : ℝ) :
-    relGapPct fTilde = fun fStar ↦ ((fTilde - fStar) / fStar) * 100 := rfl
+    relGapPct fTilde = fun fStar ↦ ((fTilde - fStar) / fStar) * 100 := by
+  funext fStar
+  simp [relGapPct]
 
 @[simp, grind =]
 lemma relGapPct_apply (fTilde fStar : ℝ) :
-    relGapPct fTilde fStar = ((fTilde - fStar) / fStar) * 100 := rfl
+    relGapPct fTilde fStar = ((fTilde - fStar) / fStar) * 100 := by
+  simp [relGapPct]
 
 /-- When `0 < fStar ≤ fTilde`, the relative gap percentage `relGapPct fTilde fStar` is
 nonnegative. -/

@@ -239,58 +239,57 @@ theorem lemma1_tauMinus_unrepaired_counterexample :
 
 /-! ### Symmetric Angular Interval Union -/
 
-/-- Reflection symmetry `-t ∈ torsionIntervalSet p q dSet ↔ t ∈ torsionIntervalSet p q dSet`. -/
-theorem neg_mem_torsionIntervalSet_iff (p q : ℝ) (dSet : Set ℝ) (t : ℝ) :
+/-- Away from the cut `{±π}`, reflection symmetry `-t ∈ torsionIntervalSet p q dSet ↔
+t ∈ torsionIntervalSet p q dSet` holds. -/
+theorem neg_mem_torsionIntervalSet_iff {p q : ℝ} {dSet : Set ℝ} {t : ℝ}
+    (ht1 : t ≠ -Real.pi) (ht2 : t ≠ Real.pi) :
     -t ∈ torsionIntervalSet p q dSet ↔ t ∈ torsionIntervalSet p q dSet := by
   simp only [mem_torsionIntervalSet_iff, tauMinus_eq_neg_tauPlus]
-  constructor <;> rintro ⟨d, hd, hIcc, hEq | hEq⟩
+  constructor <;> rintro ⟨d, hd, hIcc, ⟨hEq, _⟩ | hEq⟩
   · exact ⟨d, hd, hIcc, Or.inr (neg_inj.mp hEq)⟩
-  · exact ⟨d, hd, hIcc, Or.inl (by linarith)⟩
+  · exact ⟨d, hd, hIcc, Or.inl ⟨by linarith, ht1⟩⟩
   · exact ⟨d, hd, hIcc, Or.inr (by linarith)⟩
-  · exact ⟨d, hd, hIcc, Or.inl (by linarith)⟩
+  · exact ⟨d, hd, hIcc, Or.inl ⟨by linarith, fun h ↦ ht2 (by linarith)⟩⟩
 
-/-- Whenever `-π ∈ torsionIntervalSet p q dSet`, symmetry implies
-`π ∈ torsionIntervalSet p q dSet`. -/
+/-- Vacuously, `-π ∈ torsionIntervalSet p q dSet` implies `π ∈ torsionIntervalSet p q dSet`
+since `-π ∉ torsionIntervalSet p q dSet`. -/
 theorem pi_mem_torsionIntervalSet_of_neg_pi_mem {p q : ℝ} {dSet : Set ℝ}
     (h : -Real.pi ∈ torsionIntervalSet p q dSet) :
     Real.pi ∈ torsionIntervalSet p q dSet :=
-  (neg_mem_torsionIntervalSet_iff p q dSet Real.pi).mp h
+  (neg_pi_notMem_torsionIntervalSet p q dSet h).elim
 
 /-- Every angle in `torsionIntervalSet p q dSet` lies in `[-π, π]`. -/
 theorem torsionIntervalSet_subset_Icc (p q : ℝ) (dSet : Set ℝ) :
-    torsionIntervalSet p q dSet ⊆ Set.Icc (-Real.pi) Real.pi := by
-  intro t ht
-  rcases (mem_torsionIntervalSet_iff p q dSet t).mp ht with ⟨d, _, _, rfl | rfl⟩
-  · rw [tauMinus_def]
-    exact ⟨by linarith [Real.arccos_le_pi ((p - d ^ 2) / (2 * q))],
-      by linarith [Real.arccos_nonneg ((p - d ^ 2) / (2 * q)), Real.pi_pos]⟩
-  · rw [tauPlus_def]
-    exact ⟨by linarith [Real.arccos_nonneg ((p - d ^ 2) / (2 * q)), Real.pi_pos],
-      Real.arccos_le_pi _⟩
+    torsionIntervalSet p q dSet ⊆ Set.Icc (-Real.pi) Real.pi :=
+  Set.Subset.trans (torsionIntervalSet_subset_Ioc p q dSet) Set.Ioc_subset_Icc_self
 
-/-- Closed-form decomposition of `torsionIntervalSet p q (Set.Icc dLo dHi)` into two symmetric
-closed angular subintervals when `0 < 2 * q ≤ p` and `[dLo, dHi] ⊆ [√(p - 2q), √(p + 2q)]`. -/
+/-- Closed-form decomposition of `torsionIntervalSet p q (Set.Icc dLo dHi)` into
+`([-tauPlus p q dHi, -tauPlus p q dLo] \ {-π}) ∪ [tauPlus p q dLo, tauPlus p q dHi]` when
+`0 < 2 * q ≤ p` and `[dLo, dHi] ⊆ [√(p - 2q), √(p + 2q)]`
+(Proposition 2, `2026_jogo.tex:313-345`). -/
 theorem torsionIntervalSet_eq_union_Icc {p q dLo dHi : ℝ} (hq : 0 < 2 * q) (hpq : 2 * q ≤ p)
     (hd : dLo ≤ dHi)
     (hSub : Set.Icc dLo dHi ⊆ Set.Icc (Real.sqrt (p - 2 * q)) (Real.sqrt (p + 2 * q))) :
     torsionIntervalSet p q (Set.Icc dLo dHi) =
-      Set.Icc (-tauPlus p q dHi) (-tauPlus p q dLo) ∪
+      (Set.Icc (-tauPlus p q dHi) (-tauPlus p q dLo) \ {-Real.pi}) ∪
         Set.Icc (tauPlus p q dLo) (tauPlus p q dHi) := by
   have hSplit : torsionIntervalSet p q (Set.Icc dLo dHi) =
-      (tauMinus p q '' Set.Icc dLo dHi) ∪ (tauPlus p q '' Set.Icc dLo dHi) := by
-    ext t; simp only [mem_torsionIntervalSet_iff, Set.mem_union, Set.mem_image]
+      ((tauMinus p q '' Set.Icc dLo dHi) \ {-Real.pi}) ∪ (tauPlus p q '' Set.Icc dLo dHi) := by
+    ext t
+    simp only [mem_torsionIntervalSet_iff, Set.mem_union, Set.mem_sdiff, Set.mem_singleton_iff,
+      Set.mem_image]
     constructor
-    · rintro ⟨d, hdMem, _, rfl | rfl⟩
-      · exact Or.inl ⟨d, hdMem, rfl⟩
-      · exact Or.inr ⟨d, hdMem, rfl⟩
-    · rintro (⟨d, hdMem, rfl⟩ | ⟨d, hdMem, rfl⟩)
-      · exact ⟨d, hdMem, hSub hdMem, Or.inl rfl⟩
+    · rintro ⟨d, hdMem, _, ⟨hEq, hNe⟩ | hEq⟩
+      · exact Or.inl ⟨⟨d, hdMem, hEq.symm⟩, hNe⟩
+      · exact Or.inr ⟨d, hdMem, hEq.symm⟩
+    · rintro (⟨⟨d, hdMem, rfl⟩, hNe⟩ | ⟨d, hdMem, rfl⟩)
+      · exact ⟨d, hdMem, hSub hdMem, Or.inl ⟨rfl, hNe⟩⟩
       · exact ⟨d, hdMem, hSub hdMem, Or.inr rfl⟩
   rw [hSplit, tauMinus_image_Icc hq hpq hd hSub, tauPlus_image_Icc hq hpq hd hSub,
     tauMinus_eq_neg_tauPlus, tauMinus_eq_neg_tauPlus]
 
-/-- Exact-distance form of the symmetric angular interval decomposition for positive exact
-distances `dwv, dvu, dwu, dzv, dzw` satisfying strict triangle inequalities. -/
+/-- Exact-distance form of the symmetric angular interval decomposition in `(-π, π]` for positive
+exact distances `dwv, dvu, dwu, dzv, dzw` satisfying strict triangle inequalities. -/
 theorem torsionIntervalSet_dist_eq_union_Icc {dwv dvu dwu dzv dzw dLo dHi : ℝ}
     (hdwv : 0 < dwv) (hdvu : 0 < dvu) (hdwu : 0 < dwu) (hdzv : 0 < dzv) (hdzw : 0 < dzw)
     (hTriU : StrictTriangleInequalities dwv dvu dwu)
@@ -302,10 +301,10 @@ theorem torsionIntervalSet_dist_eq_union_Icc {dwv dvu dwu dzv dzw dLo dHi : ℝ}
           2 * torsionParamQ dwv dvu dwu dzv dzw))) :
     torsionIntervalSet (torsionParamP dwv dvu dwu dzv dzw)
         (torsionParamQ dwv dvu dwu dzv dzw) (Set.Icc dLo dHi) =
-      Set.Icc (-tauPlus (torsionParamP dwv dvu dwu dzv dzw)
+      (Set.Icc (-tauPlus (torsionParamP dwv dvu dwu dzv dzw)
           (torsionParamQ dwv dvu dwu dzv dzw) dHi)
         (-tauPlus (torsionParamP dwv dvu dwu dzv dzw)
-          (torsionParamQ dwv dvu dwu dzv dzw) dLo) ∪
+          (torsionParamQ dwv dvu dwu dzv dzw) dLo) \ {-Real.pi}) ∪
       Set.Icc (tauPlus (torsionParamP dwv dvu dwu dzv dzw)
           (torsionParamQ dwv dvu dwu dzv dzw) dLo)
         (tauPlus (torsionParamP dwv dvu dwu dzv dzw)
@@ -525,18 +524,18 @@ theorem sphere_inter_sphere_inter_shell_eq {dzv dzw : ℝ}
     have hcos : (p - ‖xz - xu‖ ^ 2) / (2 * q) = Real.cos τ := by
       rw [div_eq_iff hq.ne']; linarith
     have hτMem := torsionAngle_mem_Ioc xu xv xw xz
-    have hbranch : τ = tauMinus p q ‖xz - xu‖ ∨ τ = tauPlus p q ‖xz - xu‖ := by
+    have hbranch : (τ = tauMinus p q ‖xz - xu‖ ∧ τ ≠ -Real.pi) ∨ τ = tauPlus p q ‖xz - xu‖ := by
       rcases le_or_gt 0 τ with hτ0 | hτNeg
       · right; rw [tauPlus_def, hcos, Real.arccos_cos hτ0 hτMem.2]
-      · left; rw [tauMinus_def, hcos, ← Real.cos_neg τ,
-          Real.arccos_cos (by linarith) (by linarith [hτMem.1]), neg_neg]
+      · left; exact ⟨by rw [tauMinus_def, hcos, ← Real.cos_neg τ,
+          Real.arccos_cos (by linarith) (by linarith [hτMem.1]), neg_neg], ne_of_gt hτMem.1⟩
     exact ⟨τ, (mem_torsionIntervalSet_iff p q dzu τ).mpr ⟨‖xz - xu‖, hxu, ⟨hdLo, hdHi⟩, hbranch⟩,
       hxzEq⟩
   · rintro ⟨τ, hτ, rfl⟩
     rcases (mem_torsionIntervalSet_iff p q dzu τ).mp hτ with ⟨d, hdMem, hdIcc, hbranch⟩
     have hcIcc := mem_Icc_neg_one_one_of_mem_sqrt_Icc hq hpq hdIcc
     have hcos : Real.cos τ = (p - d ^ 2) / (2 * q) := by
-      rcases hbranch with rfl | rfl
+      rcases hbranch with ⟨rfl, _⟩ | rfl
       · rw [tauMinus_def, Real.cos_neg, Real.cos_arccos hcIcc.1 hcIcc.2]
       · rw [tauPlus_def, Real.cos_arccos hcIcc.1 hcIcc.2]
     have hsq : ‖torsionCirclePoint xu xv xw dzv dzw τ - xu‖ ^ 2 = d ^ 2 := by
@@ -563,10 +562,30 @@ theorem sphere_inter_sphere_inter_shell_Icc_eq {dzv dzw dLo dHi : ℝ}
           2 * torsionParamQ ‖xw - xv‖ ‖xu - xv‖ ‖xu - xw‖ dzv dzw))) :
     Metric.sphere xw dzw ∩ Metric.sphere xv dzv ∩ sphericalShell xu (Set.Icc dLo dHi) =
       torsionArcMinus xu xv xw dzv dzw dLo dHi ∪ torsionArcPlus xu xv xw dzv dzw dLo dHi := by
+  have hq := two_mul_torsionParamQ_pos (radialDist_ref_pos hnc) hr
+  have hpq := two_mul_torsionParamQ_le_torsionParamP ‖xw - xv‖ ‖xu - xv‖ ‖xu - xw‖ dzv dzw
   rw [sphere_inter_sphere_inter_shell_eq hnc hdzv hdzw hr,
-    torsionIntervalSet_eq_union_Icc (two_mul_torsionParamQ_pos (radialDist_ref_pos hnc) hr)
-      (two_mul_torsionParamQ_le_torsionParamP _ _ _ _ _) hd hSub,
-    Set.image_union, ← torsionArcMinus_def, ← torsionArcPlus_def]
+    torsionIntervalSet_eq_union_Icc hq hpq hd hSub, Set.image_union, torsionArcMinus_def,
+    torsionArcPlus_def]
+  dsimp only
+  set p := torsionParamP ‖xw - xv‖ ‖xu - xv‖ ‖xu - xw‖ dzv dzw
+  set q := torsionParamQ ‖xw - xv‖ ‖xu - xv‖ ‖xu - xw‖ dzv dzw
+  ext y; simp only [Set.mem_union, Set.mem_image, Set.mem_sdiff, Set.mem_singleton_iff]
+  constructor
+  · rintro (⟨t, ⟨ht, _⟩, rfl⟩ | h)
+    · exact Or.inl ⟨t, ht, rfl⟩
+    · exact Or.inr h
+  · rintro (⟨t, ht, rfl⟩ | h)
+    · by_cases htPi : t = -Real.pi
+      · subst htPi
+        have hTauLe : tauPlus p q dLo ≤ tauPlus p q dHi :=
+          (strictMonoOn_tauPlus hq hpq).monotoneOn (hSub ⟨le_rfl, hd⟩) (hSub ⟨hd, le_rfl⟩) hd
+        have hHiEq : tauPlus p q dHi = Real.pi :=
+          le_antisymm (by rw [tauPlus_def]; exact Real.arccos_le_pi _) (by linarith [ht.1])
+        refine Or.inr ⟨Real.pi, ⟨hHiEq ▸ hTauLe, hHiEq.ge⟩, ?_⟩
+        exact (torsionCirclePoint_neg_pi_eq_pi xu xv xw dzv dzw).symm
+      · exact Or.inl ⟨t, ⟨ht, htPi⟩, rfl⟩
+    · exact Or.inr h
 
 /-- `planeReflect xu xv xw` is an involution when `{xu, xv, xw}` is not collinear. -/
 theorem planeReflect_involutive

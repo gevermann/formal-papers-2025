@@ -34,24 +34,27 @@ steady-state average AoI, errata separations, and end-to-end renewal-reward conv
 * `paCycleSampleMeasure`, `expectedInterArrivalSlots`, `secondMomentInterArrivalSlots`,
   `printedSecondMomentInterArrivalSlots`, `integral_paCycleSlots_eq_expectedInterArrivalSlots`,
   `integral_sq_paCycleSlots_eq_secondMomentInterArrivalSlots`: single-cycle moments and Eq. (16).
-* `averageAoI`, `prop1QuotientAverageAoI`, `printedBraceTypoAverageAoI`,
-  `averageAoIFromMoments_eq_averageAoI`, `averageAoI_lt_prop1QuotientAverageAoI`,
-  `printedBraceTypoAverageAoI_lt_prop1QuotientAverageAoI`,
-  `averageAoI_lt_printedBraceTypoAverageAoI`: closed-form average AoI and Eq. (17) separations.
+* `averageAoI`, `prop1QuotientAverageAoI`, `printedBraceTypoAverageAoI`, `extendedAverageAoI`,
+  `extendedProp1QuotientAverageAoI`, `averageAoIFromMoments_eq_averageAoI`,
+  `averageAoI_lt_prop1QuotientAverageAoI`, `printedBraceTypoAverageAoI_lt_prop1QuotientAverageAoI`,
+  `averageAoI_lt_printedBraceTypoAverageAoI`: closed-form average AoI, extended-real objectives,
+  and Eq. (17) separations.
 * `paRenewalSampleMeasure`, `paCycleSlotsSeq`, `ae_tendsto_paRenewalRate`,
   `ae_tendsto_paIntervalIntegral_staircaseAoI_div`,
   `tendsto_integral_paIntervalIntegral_staircaseAoI_div`: multi-cycle renewal limits in
-  `namespace Papers.«arxiv-2511.05947»`.
+  `namespace Papers.arxiv_2511_05947`.
 
 ## Source correspondence
 
-* `\label{App_Pro1}`, `\label{app_eq1}`, `\label{app_eq2}`, `\label{app_eq5}` (Eqs. (A.1)–(A.2),
-  (A.5)): `paChargingSlotsMeasure`, `paTxAttemptsMeasure`, stopping-time bridges, and moments.
-* `\label{pro1}`, `\label{ES_eq1}`, `\label{ES_eq2}`, `\label{app_eq4}`, `\label{app_eq6}`
-  (Eqs. (15)–(16), (A.4), (A.6)): `expectedInterArrivalSlots`, `secondMomentInterArrivalSlots`,
-  `printedSecondMomentInterArrivalSlots`, and Bochner integral identities.
-* `\label{aoi_eq3}`, `\label{aoi_ave}`, `\label{the_eq1}` (Eqs. (12)–(17)): `averageAoI`,
-  `prop1QuotientAverageAoI`, `printedBraceTypoAverageAoI`, separations, and renewal limits.
+* Appendix A, Eqs. (A.1)–(A.2), (A.5) (`AoI_PA_WPCN.tex:450-470,498-503`):
+  `paChargingSlotsMeasure`, `paTxAttemptsMeasure`, stopping-time bridges, and moments.
+* §III Proposition 1, Eqs. (15)–(16), and Appendix A, Eqs. (A.4), (A.6)
+  (`AoI_PA_WPCN.tex:340-356,487-514`): `expectedInterArrivalSlots`,
+  `secondMomentInterArrivalSlots`, `printedSecondMomentInterArrivalSlots`, and Bochner integral
+  identities.
+* §III, Eqs. (12)–(17) and Theorem 2 (`AoI_PA_WPCN.tex:295-311,362-373`): `averageAoI`,
+  `extendedAverageAoI`, `prop1QuotientAverageAoI`, `extendedProp1QuotientAverageAoI`,
+  `printedBraceTypoAverageAoI`, separations, and renewal limits.
 -/
 
 public section
@@ -66,6 +69,7 @@ open scoped ENNReal NNReal
 /-! ### 1. PA-Assisted WPCN Specialization of Charging Slots $T$ and Transmission Attempts $M$ -/
 
 /-- Charging duration law $T$ at PA position $x_p$, specializing `chargingSlotsMeasure`. -/
+@[nolint defsWithUnderscore]
 def paChargingSlotsMeasure (β B_max η_eh P_w η Δ_T x_p x_u y_u h_w : ℝ) : Measure ℕ :=
   chargingSlotsMeasure (requiredLosSlots B_max η_eh P_w η Δ_T x_p x_u y_u h_w)
     (losProb β x_p x_u y_u h_w)
@@ -145,6 +149,7 @@ theorem hasLaw_firstFullChargeSlot_paChargingSlotsMeasure
     h_prob
 
 /-- Single-slot transmission success probability bundled in `unitInterval` for $\beta \ge 0$. -/
+@[nolint defsWithUnderscore]
 def txSuccessProbUnitInterval {β : ℝ} (hβ : 0 ≤ β)
     (B_max η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : unitInterval :=
   ⟨txSuccessProb β B_max η D B Δ_T σ_sq x_p x_u y_u h_w,
@@ -182,6 +187,7 @@ theorem txSuccessProbUnitInterval_ne_zero {β : ℝ} (hβ : 0 ≤ β)
     (by simpa [coe_txSuccessProbUnitInterval] using congrArg Subtype.val h)
 
 /-- Transmission attempt count law $M$ at PA position $x_p$, specializing `txAttemptsMeasure`. -/
+@[nolint defsWithUnderscore]
 def paTxAttemptsMeasure {β : ℝ} (hβ : 0 ≤ β)
     (B_max η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : Measure ℕ :=
   txAttemptsMeasure (txSuccessProbUnitInterval hβ B_max η D B Δ_T σ_sq x_p x_u y_u h_w)
@@ -244,6 +250,7 @@ theorem hasLaw_firstTxSuccessSlot_paTxAttemptsMeasure
 /-! ### 2. First and Second Moments of Inter-Reception Slots $S$ -/
 
 /-- Canonical joint probability measure on `(ℕ → ℕ) × ℕ` for one inter-reception cycle at $x_p$. -/
+@[nolint defsWithUnderscore]
 def paCycleSampleMeasure {β : ℝ} (hβ : 0 ≤ β)
     (B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : Measure ((ℕ → ℕ) × ℕ) :=
   chargingCycleSampleMeasure (requiredLosSlots B_max η_eh P_w η Δ_T x_p x_u y_u h_w)
@@ -269,6 +276,7 @@ theorem isProbabilityMeasure_paCycleSampleMeasure {β : ℝ} (hβ : 0 ≤ β)
 
 /-- Closed-form expected inter-reception slot count $\mathbb{E}[S] = (p + K) / (p p_{\mathrm{s}})$.
 -/
+@[nolint defsWithUnderscore]
 def expectedInterArrivalSlots (β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : ℝ :=
   (losProb β x_p x_u y_u h_w + (requiredLosSlots B_max η_eh P_w η Δ_T x_p x_u y_u h_w : ℝ)) /
     (losProb β x_p x_u y_u h_w * txSuccessProb β B_max η D B Δ_T σ_sq x_p x_u y_u h_w)
@@ -316,6 +324,7 @@ theorem integral_paCycleSlots_eq_expectedInterArrivalSlots {β : ℝ} (hβ : 0 �
       (txSuccessProbUnitInterval_ne_zero hβ hd)
 
 /-- True closed-form second raw moment $\mathbb{E}[S^2]$ of the inter-reception slot count. -/
+@[nolint defsWithUnderscore]
 def secondMomentInterArrivalSlots (β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : ℝ :=
   let p := losProb β x_p x_u y_u h_w
   let K : ℝ := requiredLosSlots B_max η_eh P_w η Δ_T x_p x_u y_u h_w
@@ -348,6 +357,7 @@ theorem integral_sq_paCycleSlots_eq_secondMomentInterArrivalSlots {β : ℝ} (h�
       (txSuccessProbUnitInterval_ne_zero hβ hd)
 
 /-- Printed second-moment expression using $\mathbb{E}[T^2]$ in place of $\mathrm{Var}(T)$. -/
+@[nolint defsWithUnderscore]
 def printedSecondMomentInterArrivalSlots
     (β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : ℝ :=
   let p := losProb β x_p x_u y_u h_w
@@ -398,6 +408,7 @@ theorem secondMomentInterArrivalSlots_lt_printedSecondMomentInterArrivalSlots
 /-! ### 3. Closed-Form Steady-State Average AoI and Errata Separations -/
 
 /-- True closed-form steady-state average AoI $\bar{A}(x_p)$ from the compound moments. -/
+@[nolint defsWithUnderscore]
 def averageAoI (β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : ℝ :=
   let p := losProb β x_p x_u y_u h_w
   let K : ℝ := requiredLosSlots B_max η_eh P_w η Δ_T x_p x_u y_u h_w
@@ -463,6 +474,7 @@ theorem averageAoIFromMoments_integrals_eq_averageAoI {β : ℝ} (hβ : 0 ≤ β
     averageAoIFromMoments_eq_averageAoI β η_eh P_w hΔ hd]
 
 /-- Algebraic average AoI quotient obtained from `printedSecondMomentInterArrivalSlots`. -/
+@[nolint defsWithUnderscore]
 def prop1QuotientAverageAoI (β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : ℝ :=
   let p := losProb β x_p x_u y_u h_w
   let K : ℝ := requiredLosSlots B_max η_eh P_w η Δ_T x_p x_u y_u h_w
@@ -530,6 +542,7 @@ theorem averageAoI_lt_prop1QuotientAverageAoI
 
 /-- Literally typeset Eq. (17) expression with $p_{\mathrm{s}}(x_p)$ inside the exponential brace.
 -/
+@[nolint defsWithUnderscore]
 def printedBraceTypoAverageAoI (β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : ℝ :=
   let p := losProb β x_p x_u y_u h_w
   let K : ℝ := requiredLosSlots B_max η_eh P_w η Δ_T x_p x_u y_u h_w
@@ -623,10 +636,78 @@ theorem averageAoI_lt_printedBraceTypoAverageAoI
       K ^ 2 / (p * (p + K)) := by ring
   exact mul_lt_mul_of_pos_left (by linarith) (by positivity)
 
+/-- Extended-real steady-state average AoI $\bar{A}(x_p) \in \overline{\mathbb{R}}$, equal to
+`(averageAoI ... : EReal)` inside the effective transmission region $d(x_p) \le d_{\max}$ and
+`⊤` ($+\infty$) outside where $p_{\mathrm{s}}(x_p) = 0$. -/
+@[nolint defsWithUnderscore]
+def extendedAverageAoI (β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : EReal :=
+  if paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq then
+    (averageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : EReal)
+  else ⊤
+
+/-- Unfolding definition of `extendedAverageAoI`. -/
+theorem extendedAverageAoI_def (β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) :
+    extendedAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w =
+      if paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq then
+        (averageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : EReal)
+      else ⊤ := by rfl
+
+/-- Inside $d(x_p) \le d_{\max}$, `extendedAverageAoI` equals `(averageAoI ... : EReal)`. -/
+theorem extendedAverageAoI_eq_coe {B_max η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ}
+    (β η_eh P_w : ℝ)
+    (hd : paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq) :
+    extendedAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w =
+      (averageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : EReal) :=
+  ite_eq_left_iff.mpr fun h ↦ absurd hd h
+
+/-- Outside $d(x_p) \le d_{\max}$ (where $p_{\mathrm{s}}(x_p) = 0$), `extendedAverageAoI` equals
+`⊤`. -/
+theorem extendedAverageAoI_eq_top {B_max η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ}
+    (β η_eh P_w : ℝ)
+    (hd : maxEffectiveDist B_max η D B Δ_T σ_sq < paIotDist x_p x_u y_u h_w) :
+    extendedAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w = ⊤ :=
+  ite_eq_right_iff.mpr fun h ↦ absurd h hd.not_ge
+
+/-- Extended-real Proposition 1 quotient average AoI in $\overline{\mathbb{R}}$, equal to
+`(prop1QuotientAverageAoI ... : EReal)` inside $d(x_p) \le d_{\max}$ and `⊤` outside where
+$p_{\mathrm{s}}(x_p) = 0$. -/
+@[nolint defsWithUnderscore]
+def extendedProp1QuotientAverageAoI
+    (β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : EReal :=
+  if paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq then
+    (prop1QuotientAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : EReal)
+  else ⊤
+
+/-- Unfolding definition of `extendedProp1QuotientAverageAoI`. -/
+theorem extendedProp1QuotientAverageAoI_def
+    (β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) :
+    extendedProp1QuotientAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w =
+      if paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq then
+        (prop1QuotientAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : EReal)
+      else ⊤ := by rfl
+
+/-- Inside $d(x_p) \le d_{\max}$, `extendedProp1QuotientAverageAoI` equals
+`(prop1QuotientAverageAoI ... : EReal)`. -/
+theorem extendedProp1QuotientAverageAoI_eq_coe
+    {B_max η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ} (β η_eh P_w : ℝ)
+    (hd : paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq) :
+    extendedProp1QuotientAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w =
+      (prop1QuotientAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : EReal) :=
+  ite_eq_left_iff.mpr fun h ↦ absurd hd h
+
+/-- Outside $d(x_p) \le d_{\max}$ (where $p_{\mathrm{s}}(x_p) = 0$),
+`extendedProp1QuotientAverageAoI` equals `⊤`. -/
+theorem extendedProp1QuotientAverageAoI_eq_top
+    {B_max η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ} (β η_eh P_w : ℝ)
+    (hd : maxEffectiveDist B_max η D B Δ_T σ_sq < paIotDist x_p x_u y_u h_w) :
+    extendedProp1QuotientAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w = ⊤ :=
+  ite_eq_right_iff.mpr fun h ↦ absurd h hd.not_ge
+
 /-! ### 4. Multi-Cycle PA-WPCN Renewal Process and End-to-End Convergence -/
 
 /-- Canonical i.i.d. multi-cycle probability measure `Measure.infinitePi` of `paCycleSampleMeasure`.
 -/
+@[nolint defsWithUnderscore]
 def paRenewalSampleMeasure {β : ℝ} (hβ : 0 ≤ β)
     (B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : Measure (ℕ → (ℕ → ℕ) × ℕ) :=
   Measure.infinitePi fun _ : ℕ ↦
@@ -648,6 +729,7 @@ theorem isProbabilityMeasure_paRenewalSampleMeasure {β : ℝ} (hβ : 0 ≤ β)
   rw [paRenewalSampleMeasure_def]; infer_instance
 
 /-- Sequence of natural-valued inter-reception slot counts $S_n(\omega)$ across renewal cycles. -/
+@[nolint defsWithUnderscore]
 def paCycleSlotsSeq (n : ℕ) (ω : ℕ → (ℕ → ℕ) × ℕ) : ℕ :=
   canonicalCycleSlotsNat (ω n)
 

@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Path Independent Sets and Complement Block Counting (`arXiv:2512.07120`, Section 5)
 
 This module develops independent sets on paths $P_m$, their maximal contiguous complement blocks,
-the Fibonacci count $F_{m+2}$, and Lemma (`lem:binary_encoding`, `main.tex:260–266`) proving that
+the Fibonacci count $F_{m+2}$, and Lemma 6 (`lem:binary_encoding`, `main.tex:260–266`) proving that
 the number of independent sets on $P_m$ with `t` complement blocks equals `fanBlockCount m t`.
 
 ## Main definitions
@@ -41,7 +41,7 @@ the number of independent sets on $P_m$ with `t` complement blocks equals `fanBl
   `complBlockCount m S`.
 * `card_pathIndepSets_of_card_eq`: $r$-element independent sets on $P_L$ number
   $\binom{L + 1 - r}{r}$.
-* `card_pathIndepSets_complBlockCount_eq`: Lemma (`lem:binary_encoding`, `main.tex:260–266`).
+* `card_pathIndepSets_complBlockCount_eq`: Lemma 6 (`lem:binary_encoding`, `main.tex:260–266`).
 -/
 
 public section
@@ -917,7 +917,7 @@ private lemma complBlockCount_shift_right {m : ℕ} (hm : 2 ≤ m) (T : Finset (
           omega)
         exact hba ▸ hb
 
-/-- **Lemma (Independent Set Block Counting)** (`lem:binary_encoding`, `main.tex:260–266`):
+/-- **Lemma 6 (Independent Set Block Counting)** (`lem:binary_encoding`, `main.tex:260–266`):
 for integers `1 ≤ m` and `1 ≤ t ≤ m`, the number of independent sets on $P_m$ whose complement
 has exactly `t` maximal contiguous blocks equals $a_{m,t}$ (`fanBlockCount m t`). -/
 theorem card_pathIndepSets_complBlockCount_eq {m t : ℕ} (hm : 1 ≤ m) (ht1 : 1 ≤ t) :

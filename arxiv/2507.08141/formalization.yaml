@@ -23,7 +23,8 @@ sources:
     year: 2025
     url: "https://arxiv.org/abs/2507.08141"
     source_category: "arxiv"
-    arxiv: "2507.08141v1"
+    arxiv: "2507.08141"
+    arxiv_version: "v1"
     language: "en"
 
 classification:
@@ -47,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

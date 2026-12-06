@@ -511,7 +511,8 @@ theorem extendZero_apply_of_mem (A : FiniteTree Γ) (f : A.carrier → ℕ)
     {w : FreeMonoid Γ} (hw : w ∈ A.carrier) :
     extendZero A f w = f ⟨w, hw⟩ := by
   classical
-  simp [extendZero, hw]
+  change (if hw' : w ∈ A.carrier then f ⟨w, hw'⟩ else 0) = _
+  simp [hw]
 
 /-- The finite set of all decompositions `β : A → ℕ` with `β x ≤ α x` for all `x ∈ A`. -/
 noncomputable def subMultisets (A : FiniteTree Γ) (α : FreeMonoid Γ → ℕ) :

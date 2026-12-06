@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,9 +22,9 @@ instance `binaryCounterTiling n` (for every `n > 0`) is solvable (`hasExpTiling_
 and forces every valid `2^n`-tiling to have height at least `2^(2^n) + 1`
 (`binaryCounter_height_ge`).
 
-This provides the concrete `2^n`-tiling family used in the proof of Theorems 11 and 13
-(`thm:ltl-succinct`, `thm:automata-succinct`) and Corollary 14 (RNN succinctness) of
-`arXiv:2510.19315`, with constant tile-set size independent of `n`.
+This provides the concrete `2^n`-tiling family used in the proof of Theorems 14 and 16
+(`thm:ltl-succinct`, `thm:automata-succinct`) and Corollary 17 (RNN succinctness) of
+`arXiv:2510.19315v1`, with constant tile-set size independent of `n`.
 -/
 
 public section

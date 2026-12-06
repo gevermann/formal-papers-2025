@@ -52,7 +52,7 @@ self-dual, and symplectic LCD linear codes of even length `2 * m`.
 
 ## Source correspondence
 
-- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), `\label{sec:1}`
+- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), Section 2
   (lines 118–165): symplectic inner products on binary and ternary vector spaces (`symplecticDot`,
   `symplecticDot_zmodTwo`, `symplecticDot_eq_dotProduct_sub`), symplectic duals
   (`symplecticDual`), and symplectic self-orthogonal, self-dual, and LCD codes
@@ -63,7 +63,7 @@ self-dual, and symplectic LCD linear codes of even length `2 * m`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 
@@ -77,11 +77,11 @@ section SympSplit
 variable {m : ℕ} {R : Type*}
 
 /-- The first `m` coordinates `v 0, ..., v (m - 1)` of a vector `v : Fin (2 * m) → R`. -/
-def sympLeft (v : Fin (2 * m) → R) : Fin m → R :=
+@[expose] def sympLeft (v : Fin (2 * m) → R) : Fin m → R :=
   fun i ↦ v ⟨i.1, by omega⟩
 
 /-- The last `m` coordinates `v m, ..., v (2 * m - 1)` of a vector `v : Fin (2 * m) → R`. -/
-def sympRight (v : Fin (2 * m) → R) : Fin m → R :=
+@[expose] def sympRight (v : Fin (2 * m) → R) : Fin m → R :=
   fun i ↦ v ⟨m + i.1, by omega⟩
 
 /-- Definitional unfolding of `sympLeft`. -/
@@ -165,7 +165,7 @@ section SymplecticDot
 
 /-- The standard symplectic inner product on `Fin (2 * m) → R` over a non-unital commutative
 ring `R`: `∑ i, (sympLeft x i * sympRight y i - sympRight x i * sympLeft y i)`. -/
-def symplecticDot (m : ℕ) (R : Type*) [NonUnitalCommRing R] (x y : Fin (2 * m) → R) : R :=
+@[expose] def symplecticDot (m : ℕ) (R : Type*) [NonUnitalCommRing R] (x y : Fin (2 * m) → R) : R :=
   ∑ i : Fin m, (sympLeft x i * sympRight y i - sympRight x i * sympLeft y i)
 
 /-- Definitional unfolding of `symplecticDot`. -/
@@ -297,7 +297,7 @@ end SymplecticDotCommRing
 section SymplecticBilin
 
 /-- The symplectic inner product on `Fin (2 * m) → R` packaged as a `LinearMap.BilinForm`. -/
-def symplecticBilin (m : ℕ) (R : Type*) [CommRing R] :
+@[expose] def symplecticBilin (m : ℕ) (R : Type*) [CommRing R] :
     BilinForm R (Fin (2 * m) → R) :=
   LinearMap.mk₂ R (symplecticDot m R)
     symplecticDot_add_left symplecticDot_smul_left
@@ -388,7 +388,7 @@ variable {m : ℕ} {R : Type*} [CommRing R]
 
 /-- The symplectic dual of a linear code `C` of length `2 * m` over a commutative ring `R`:
 the orthogonal complement of `C` with respect to `symplecticBilin m R`. -/
-def symplecticDual (C : TauCeti.LinearCode R (Fin (2 * m))) :
+@[expose] def symplecticDual (C : TauCeti.LinearCode R (Fin (2 * m))) :
     TauCeti.LinearCode R (Fin (2 * m)) :=
   (symplecticBilin m R).orthogonal C
 
@@ -443,7 +443,7 @@ theorem le_symplecticDual_comm {C D : TauCeti.LinearCode R (Fin (2 * m))} :
   · exact (mem_symplecticDual'.mp (h hy)) x hx
 
 /-- A linear code `C` is symplectic self-orthogonal when `C ≤ symplecticDual C`. -/
-def IsSymplecticSelfOrthogonal (C : TauCeti.LinearCode R (Fin (2 * m))) : Prop :=
+@[expose] def IsSymplecticSelfOrthogonal (C : TauCeti.LinearCode R (Fin (2 * m))) : Prop :=
   C ≤ symplecticDual C
 
 /-- Definitional unfolding of `IsSymplecticSelfOrthogonal`. -/
@@ -481,7 +481,7 @@ theorem IsSymplecticSelfOrthogonal.mono {C D : TauCeti.LinearCode R (Fin (2 * m)
   hCD.trans (hD.le_symplecticDual.trans (symplecticDual_antitone hCD))
 
 /-- A linear code `C` is symplectic self-dual when `C = symplecticDual C`. -/
-def IsSymplecticSelfDual (C : TauCeti.LinearCode R (Fin (2 * m))) : Prop :=
+@[expose] def IsSymplecticSelfDual (C : TauCeti.LinearCode R (Fin (2 * m))) : Prop :=
   C = symplecticDual C
 
 /-- Definitional unfolding of `IsSymplecticSelfDual`. -/
@@ -512,7 +512,7 @@ theorem IsSymplecticSelfDual.symplecticDual_eq {C : TauCeti.LinearCode R (Fin (2
 
 /-- A linear code `C` is symplectic LCD (linear code with complementary dual) when
 `Disjoint C (symplecticDual C)`. -/
-def IsSymplecticLCD (C : TauCeti.LinearCode R (Fin (2 * m))) : Prop :=
+@[expose] def IsSymplecticLCD (C : TauCeti.LinearCode R (Fin (2 * m))) : Prop :=
   Disjoint C (symplecticDual C)
 
 /-- Definitional unfolding of `IsSymplecticLCD`. -/

@@ -13,11 +13,12 @@ public import PaperLib.Analysis.OperatorSpace.Defs
 public import Papers.arxiv_2510_08579.Defs
 
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Stability Class, Solution Norm Envelope, and Asymptotic Dominance
 
-This module formalizes the first half of Section `\label{sec:SNO Applications}` of Shih-Yu Chang,
+This module formalizes the first half of Section 5 (SNO Applications) of Shih-Yu Chang,
 *Spectral and Nilpotent Matrix Orderings: Comparison and Applications in Dynamic Systems*
 (`arXiv:2510.08579v1`, `OperatorCompare_SNO_v3.tex`,
 lines 819–960):
@@ -35,6 +36,13 @@ lines 819–960):
    $\alpha(A_1) \ne \alpha(A_2)$ under `SpectralWeakLt A₁ A₂`, the $2 \times 2$ diagonal example,
    and a $2 \times 2$ counterexample showing that `SpectralWeakLt A₁ A₂` with equal spectral
    abscissa $\alpha(A_1) = \alpha(A_2)$ need not yield eventual strict dominance.
+3. **General induced matrix norms and monotonic vector norms** (`ComplexVectorNorm`,
+   `ComplexVectorNorm.IsMonotonic`, `inducedMatNorm`, `inducedSolutionNormEnvelope`,
+   `isLeast_inducedSolutionNormEnvelope`,
+   `tendsto_inducedSolutionNormEnvelope_zero_of_inStabilityClass`,
+   `asymptotic_dominance_of_inducedNorm`): extends Definition 4 and
+   Theorem 4 from `Matrix.l2OpNorm` to arbitrary induced matrix norms on `ℂ^n`
+   (including all monotonic vector norms).
 
 ## Main declarations
 
@@ -55,26 +63,54 @@ lines 819–960):
   `Papers.arxiv_2510_08579.asymptotic_dominance_witness`,
   `Papers.arxiv_2510_08579.not_asymptotic_dominance_of_spectralWeakLt_eq_abscissa`,
   `Papers.arxiv_2510_08579.example_diagonal_asymptotic`.
+* `Papers.arxiv_2510_08579.ComplexVectorNorm`,
+  `Papers.arxiv_2510_08579.ComplexVectorNorm.IsMonotonic`,
+  `Papers.arxiv_2510_08579.ComplexVectorNorm.isMonotonic_iff`,
+  `Papers.arxiv_2510_08579.ComplexVectorNorm.l2`,
+  `Papers.arxiv_2510_08579.ComplexVectorNorm.l2_apply`,
+  `Papers.arxiv_2510_08579.ComplexVectorNorm.isMonotonic_l2`,
+  `Papers.arxiv_2510_08579.inducedMatNorm`,
+  `Papers.arxiv_2510_08579.inducedMatNorm_mulVec_le`,
+  `Papers.arxiv_2510_08579.inducedMatNorm_le_of_mulVec_le`,
+  `Papers.arxiv_2510_08579.isLeast_inducedMatNorm`,
+  `Papers.arxiv_2510_08579.inducedSolutionNormEnvelope`,
+  `Papers.arxiv_2510_08579.inducedSolutionNormEnvelope_def`,
+  `Papers.arxiv_2510_08579.isLeast_inducedSolutionNormEnvelope`,
+  `Papers.arxiv_2510_08579.tendsto_inducedSolutionNormEnvelope_zero_of_inStabilityClass`,
+  `Papers.arxiv_2510_08579.asymptotic_dominance_of_inducedNorm`.
 
 ## Source correspondence
 
 Corresponds to `OperatorCompare_SNO_v3.tex`,
-Section `\label{sec:SNO Applications}`:
-* `\label{def:Stability Class}`: `InStabilityClass`, `pos_of_inStabilityClass`.
-* `\label{def:Strict SNO Stability Ordering}`: `StabLt`.
-* `\label{def:Solution Norm Envelope}`: `solutionNormEnvelope`,
+Section 5 (SNO Applications):
+* Definition 2 (Stability Class): `InStabilityClass`, `pos_of_inStabilityClass`.
+* Definition 3 (Strict SNO Stability Ordering): `StabLt`.
+* Definition 4 (Solution Norm Envelope): `solutionNormEnvelope`,
   `solutionNormEnvelope_eq_l2_opNorm`, `solutionNormEnvelope_nonneg`,
   `continuous_solutionNormEnvelope`, `norm_toEuclideanLin_exp_le_solutionNormEnvelope`,
-  `isLeast_solutionNormEnvelope`, `tendsto_solutionNormEnvelope_zero_of_inStabilityClass`.
-* `\label{thm:asymptotic}`: `tendsto_solutionNormEnvelope_lt_of_spectralAbscissa_lt`,
+  `isLeast_solutionNormEnvelope`, `tendsto_solutionNormEnvelope_zero_of_inStabilityClass`,
+  `ComplexVectorNorm`, `ComplexVectorNorm.IsMonotonic`, `inducedMatNorm`,
+  `isLeast_inducedMatNorm`, `inducedSolutionNormEnvelope`,
+  `isLeast_inducedSolutionNormEnvelope`,
+  `tendsto_inducedSolutionNormEnvelope_zero_of_inStabilityClass`.
+* Theorem 4 (Asymptotic Dominance): `tendsto_solutionNormEnvelope_lt_of_spectralAbscissa_lt`,
   `tendsto_solutionNormEnvelope_lt_of_spectralWeakLt_of_ne`,
   `asymptotic_dominance_of_spectralWeakLt_of_spectralAbscissa_ne`,
-  `asymptotic_dominance_witness`, `not_asymptotic_dominance_of_spectralWeakLt_eq_abscissa`.
-* Example (Diagonal Matrices): `example_diagonal_asymptotic`.
+  `asymptotic_dominance_witness`, `not_asymptotic_dominance_of_spectralWeakLt_eq_abscissa`,
+  `asymptotic_dominance_of_inducedNorm`.
+* Example 1 (Diagonal Matrices): `example_diagonal_asymptotic`.
 
 ## Formalization Notes
 
-* In `\label{thm:asymptotic}` (Step 4, lines 929–933 of `OperatorCompare_SNO_v3.tex`), the proof
+* In Definition 4 (line 856) and Theorem 5 (line 1023), the
+  paper considers a matrix norm induced by a monotonic vector norm ("e.g., the $\ell^2$ norm").
+  `solutionNormEnvelope` specializes this choice to `Matrix.l2OpNorm` (which is unitarily
+  invariant, as needed in `TransientDominance` for `IsUnitaryJordan` peak comparisons), while
+  `inducedSolutionNormEnvelope` and `asymptotic_dominance_of_inducedNorm` (together with
+  `transient_eventual_dominance_of_inducedNorm` in `TransientDominance`) establish the
+  generalized results for arbitrary induced matrix norms (`ComplexVectorNorm`, including all
+  `ComplexVectorNorm.IsMonotonic`).
+* In Theorem 4 (Step 4, lines 929–933 of `OperatorCompare_SNO_v3.tex`), the proof
   asserts that when `SpectralWeakLt A₁ A₂` holds with equal spectral abscissas
   `A₁.spectralAbscissa = A₂.spectralAbscissa`, the remaining eigenvalue sums yield a strictly
   smaller polynomial prefactor so `Γ_{A₁}(t) < Γ_{A₂}(t)` for large `t`. For
@@ -86,7 +122,7 @@ Section `\label{sec:SNO Applications}`:
 public section
 
 open Filter NormedSpace Set
-open scoped Matrix.Norms.L2Operator Polynomial Topology
+open scoped Matrix Matrix.Norms.L2Operator Polynomial Topology
 
 namespace Papers.arxiv_2510_08579
 
@@ -459,5 +495,433 @@ theorem example_diagonal_asymptotic :
   refine ⟨hw, henv₁, henv₂, fun t ht ↦ ?_⟩
   rw [henv₁ t ht.le, henv₂ t ht.le, Real.exp_lt_one_iff]
   linarith
+
+/-! ### 3. General Induced Matrix Norms and Monotonic Vector Norms -/
+
+/-- A positive-definite complex vector norm on `Fin n → ℂ`. -/
+structure ComplexVectorNorm (n : ℕ) where
+  /-- Underlying norm functional. -/
+  toFun : (Fin n → ℂ) → ℝ
+  /-- Zero maps to zero. -/
+  map_zero' : toFun 0 = 0
+  /-- Subadditivity (triangle inequality). -/
+  add_le' : ∀ x y : Fin n → ℂ, toFun (x + y) ≤ toFun x + toFun y
+  /-- Complex homogeneity. -/
+  smul' : ∀ (c : ℂ) (x : Fin n → ℂ), toFun (c • x) = ‖c‖ * toFun x
+  /-- Positive definiteness. -/
+  eq_zero_of_apply_eq_zero' : ∀ x : Fin n → ℂ, toFun x = 0 → x = 0
+
+instance instFunLikeComplexVectorNorm {n : ℕ} :
+    FunLike (ComplexVectorNorm n) (Fin n → ℂ) ℝ where
+  coe ν := ν.toFun
+  coe_injective := by
+    rintro ⟨f₁, _, _, _, _⟩ ⟨f₂, _, _, _, _⟩ h
+    cases h
+    rfl
+
+namespace ComplexVectorNorm
+
+@[simp]
+theorem map_zero {n : ℕ} (ν : ComplexVectorNorm n) : ν 0 = 0 :=
+  ν.map_zero'
+
+theorem map_add_le {n : ℕ} (ν : ComplexVectorNorm n) (x y : Fin n → ℂ) :
+    ν (x + y) ≤ ν x + ν y :=
+  ν.add_le' x y
+
+theorem map_smul {n : ℕ} (ν : ComplexVectorNorm n) (c : ℂ) (x : Fin n → ℂ) :
+    ν (c • x) = ‖c‖ * ν x :=
+  ν.smul' c x
+
+@[simp]
+theorem map_neg {n : ℕ} (ν : ComplexVectorNorm n) (x : Fin n → ℂ) :
+    ν (-x) = ν x := by
+  have h : (-x : Fin n → ℂ) = (-1 : ℂ) • x := by ext i; simp
+  rw [h, ν.map_smul, norm_neg, norm_one, one_mul]
+
+theorem nonneg {n : ℕ} (ν : ComplexVectorNorm n) (x : Fin n → ℂ) :
+    0 ≤ ν x := by
+  have h : (0 : ℝ) ≤ ν x + ν (-x) := by
+    calc (0 : ℝ) = ν 0 := ν.map_zero.symm
+      _ = ν (x + (-x)) := by rw [add_neg_cancel]
+      _ ≤ ν x + ν (-x) := ν.map_add_le x (-x)
+  rw [ν.map_neg] at h
+  linarith
+
+theorem eq_zero_of_apply_eq_zero {n : ℕ} (ν : ComplexVectorNorm n) {x : Fin n → ℂ}
+    (hx : ν x = 0) : x = 0 :=
+  ν.eq_zero_of_apply_eq_zero' x hx
+
+/-- A complex vector norm `ν` on `Fin n → ℂ` is **monotonic** (Horn & Johnson, Def. 5.5.10) if
+entrywise modulus dominance `‖x i‖ ≤ ‖y i‖` for all `i` implies `ν x ≤ ν y`. -/
+def IsMonotonic {n : ℕ} (ν : ComplexVectorNorm n) : Prop :=
+  ∀ x y : Fin n → ℂ, (∀ i : Fin n, ‖x i‖ ≤ ‖y i‖) → ν x ≤ ν y
+
+/-- Characterization of `ComplexVectorNorm.IsMonotonic`. -/
+theorem isMonotonic_iff {n : ℕ} {ν : ComplexVectorNorm n} :
+    ν.IsMonotonic ↔ ∀ x y : Fin n → ℂ, (∀ i : Fin n, ‖x i‖ ≤ ‖y i‖) → ν x ≤ ν y := by
+  rfl
+
+/-- The Euclidean `ℓ²` vector norm on `Fin n → ℂ` packaged as a `ComplexVectorNorm`. -/
+noncomputable def l2 (n : ℕ) : ComplexVectorNorm n where
+  toFun x := ‖WithLp.toLp 2 x‖
+  map_zero' := by simp
+  add_le' x y := norm_add_le (WithLp.toLp 2 x) (WithLp.toLp 2 y)
+  smul' c x := by
+    change ‖c • WithLp.toLp 2 x‖ = ‖c‖ * ‖WithLp.toLp 2 x‖
+    exact norm_smul c (WithLp.toLp 2 x)
+  eq_zero_of_apply_eq_zero' x hx := by
+    have h0 : WithLp.toLp 2 x = 0 := norm_eq_zero.mp hx
+    exact congrArg WithLp.ofLp h0
+
+/-- Evaluation of `ComplexVectorNorm.l2 n` on `x : Fin n → ℂ`. -/
+theorem l2_apply (n : ℕ) (x : Fin n → ℂ) : l2 n x = ‖WithLp.toLp 2 x‖ := by
+  rfl
+
+/-- The Euclidean `ℓ²` vector norm is monotonic. -/
+theorem isMonotonic_l2 (n : ℕ) : (l2 n).IsMonotonic := by
+  intro x y hxy
+  simp only [l2, DFunLike.coe]
+  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+  refine Real.sqrt_le_sqrt (Finset.sum_le_sum fun i _ ↦ ?_)
+  exact sq_le_sq' (by linarith [norm_nonneg (x i), norm_nonneg (y i)]) (hxy i)
+
+end ComplexVectorNorm
+
+private def WithComplexVectorNorm {n : ℕ} (_ν : ComplexVectorNorm n) : Type :=
+  Fin n → ℂ
+
+private instance instAddCommGroupWithComplexVectorNorm {n : ℕ} (ν : ComplexVectorNorm n) :
+    AddCommGroup (WithComplexVectorNorm ν) :=
+  (inferInstance : AddCommGroup (Fin n → ℂ))
+
+private instance instModuleWithComplexVectorNorm {n : ℕ} (ν : ComplexVectorNorm n) :
+    Module ℂ (WithComplexVectorNorm ν) :=
+  (inferInstance : Module ℂ (Fin n → ℂ))
+
+private instance instNormedAddCommGroupWithComplexVectorNorm {n : ℕ} (ν : ComplexVectorNorm n) :
+    NormedAddCommGroup (WithComplexVectorNorm ν) :=
+  { toAddCommGroup := instAddCommGroupWithComplexVectorNorm ν
+    norm := fun x ↦ ν x
+    dist := fun x y ↦ ν (x - y)
+    dist_self := fun x ↦ by
+      have h0 : (x : Fin n → ℂ) - x = 0 := sub_self _
+      exact (congrArg ν h0).trans ν.map_zero
+    dist_comm := fun x y ↦ by
+      have hneg : (x : Fin n → ℂ) - y = -(y - x) := (neg_sub _ _).symm
+      exact (congrArg ν hneg).trans (ν.map_neg _)
+    dist_triangle := fun x y z ↦ by
+      have hsub : (x : Fin n → ℂ) - z = (x - y) + (y - z) := by abel
+      exact (congrArg ν hsub).trans_le (ν.map_add_le _ _)
+    edist_dist := fun x y ↦ (ENNReal.ofReal_eq_coe_nnreal (ν.nonneg _)).symm
+    dist_eq := fun x y ↦ by
+      have hneg : (x : Fin n → ℂ) - y = -(-x + y) := by
+        rw [neg_add', neg_neg, sub_eq_add_neg, add_comm]
+      exact (congrArg ν hneg).trans (ν.map_neg _)
+    eq_of_dist_eq_zero := fun h ↦ sub_eq_zero.mp (ν.eq_zero_of_apply_eq_zero h) }
+
+private instance instNormedSpaceWithComplexVectorNorm {n : ℕ} (ν : ComplexVectorNorm n) :
+    NormedSpace ℂ (WithComplexVectorNorm ν) where
+  norm_smul_le c x := by
+    have hsmul : ((c • x : WithComplexVectorNorm ν) : Fin n → ℂ) = c • (x : Fin n → ℂ) := rfl
+    change ν (c • (x : Fin n → ℂ)) ≤ ‖c‖ * ν (x : Fin n → ℂ)
+    exact (ν.map_smul c x).le
+
+private def toWithComplexVectorNorm {n : ℕ} (ν : ComplexVectorNorm n) :
+    (Fin n → ℂ) ≃ₗ[ℂ] WithComplexVectorNorm ν where
+  toFun x := x
+  invFun x := x
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+private instance instFiniteDimensionalWithComplexVectorNorm {n : ℕ} (ν : ComplexVectorNorm n) :
+    FiniteDimensional ℂ (WithComplexVectorNorm ν) :=
+  (toWithComplexVectorNorm ν).finiteDimensional
+
+private noncomputable def toComplexNormCLM {n : ℕ} (ν : ComplexVectorNorm n)
+    (M : Matrix (Fin n) (Fin n) ℂ) :
+    WithComplexVectorNorm ν →L[ℂ] WithComplexVectorNorm ν :=
+  ((toWithComplexVectorNorm ν).toLinearMap.comp
+    ((Matrix.mulVecLin M).comp (toWithComplexVectorNorm ν).symm.toLinearMap)).toContinuousLinearMap
+
+/-- Matrix operator norm induced by a complex vector norm `ν : ComplexVectorNorm n`. -/
+noncomputable def inducedMatNorm {n : ℕ} (ν : ComplexVectorNorm n)
+    (M : Matrix (Fin n) (Fin n) ℂ) : ℝ :=
+  ‖toComplexNormCLM ν M‖
+
+/-- Submultiplicativity of `inducedMatNorm ν` with respect to matrix-vector multiplication. -/
+theorem inducedMatNorm_mulVec_le {n : ℕ} (ν : ComplexVectorNorm n)
+    (M : Matrix (Fin n) (Fin n) ℂ) (x : Fin n → ℂ) :
+    ν (M *ᵥ x) ≤ inducedMatNorm ν M * ν x := by
+  change ‖toComplexNormCLM ν M (toWithComplexVectorNorm ν x)‖ ≤
+    ‖toComplexNormCLM ν M‖ * ‖toWithComplexVectorNorm ν x‖
+  exact ContinuousLinearMap.le_opNorm _ _
+
+/-- Operator-norm upper bound criterion for `inducedMatNorm ν`. -/
+theorem inducedMatNorm_le_of_mulVec_le {n : ℕ} (ν : ComplexVectorNorm n)
+    (M : Matrix (Fin n) (Fin n) ℂ) {C : ℝ} (hC : 0 ≤ C)
+    (hbound : ∀ x : Fin n → ℂ, ν (M *ᵥ x) ≤ C * ν x) :
+    inducedMatNorm ν M ≤ C := by
+  refine ContinuousLinearMap.opNorm_le_bound (toComplexNormCLM ν M) hC fun x ↦ ?_
+  exact hbound x
+
+/-- `inducedMatNorm ν M` is nonnegative. -/
+@[simp]
+theorem inducedMatNorm_nonneg {n : ℕ} (ν : ComplexVectorNorm n) (M : Matrix (Fin n) (Fin n) ℂ) :
+    0 ≤ inducedMatNorm ν M :=
+  norm_nonneg _
+
+/-- `inducedMatNorm ν M` is the least nonnegative constant `C` satisfying
+`ν (M *ᵥ x) ≤ C * ν x` for all `x : Fin n → ℂ`. -/
+theorem isLeast_inducedMatNorm {n : ℕ} (ν : ComplexVectorNorm n) (M : Matrix (Fin n) (Fin n) ℂ) :
+    IsLeast {C : ℝ | 0 ≤ C ∧ ∀ x : Fin n → ℂ, ν (M *ᵥ x) ≤ C * ν x}
+      (inducedMatNorm ν M) :=
+  ⟨⟨inducedMatNorm_nonneg ν M, fun x ↦ inducedMatNorm_mulVec_le ν M x⟩,
+    fun _ ⟨hC, hbound⟩ ↦ inducedMatNorm_le_of_mulVec_le ν M hC hbound⟩
+
+/-- Subadditivity of `inducedMatNorm ν`. -/
+theorem inducedMatNorm_add_le {n : ℕ} (ν : ComplexVectorNorm n) (M N : Matrix (Fin n) (Fin n) ℂ) :
+    inducedMatNorm ν (M + N) ≤ inducedMatNorm ν M + inducedMatNorm ν N := by
+  have hadd : toComplexNormCLM ν (M + N) = toComplexNormCLM ν M + toComplexNormCLM ν N := by
+    ext x
+    simp [toComplexNormCLM, toWithComplexVectorNorm]
+  change ‖toComplexNormCLM ν (M + N)‖ ≤ ‖toComplexNormCLM ν M‖ + ‖toComplexNormCLM ν N‖
+  rw [hadd]
+  exact norm_add_le _ _
+
+/-- Positive norm equivalence between `inducedMatNorm ν` and `Matrix.l2OpNorm` on
+`Matrix (Fin n) (Fin n) ℂ`. -/
+theorem exists_pos_equiv_l2OpNorm {n : ℕ} (ν : ComplexVectorNorm n) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
+      ∀ M : Matrix (Fin n) (Fin n) ℂ,
+        c * Matrix.l2OpNorm M ≤ inducedMatNorm ν M ∧
+        inducedMatNorm ν M ≤ C * Matrix.l2OpNorm M := by
+  let eL : EuclideanSpace ℂ (Fin n) →L[ℂ] WithComplexVectorNorm ν :=
+    ⟨((toWithComplexVectorNorm ν).toLinearMap.comp
+      (WithLp.linearEquiv 2 ℂ (Fin n → ℂ)).toLinearMap),
+      LinearMap.continuous_of_finiteDimensional _⟩
+  let eL_inv : WithComplexVectorNorm ν →L[ℂ] EuclideanSpace ℂ (Fin n) :=
+    ⟨((WithLp.linearEquiv 2 ℂ (Fin n → ℂ)).symm.toLinearMap.comp
+      (toWithComplexVectorNorm ν).symm.toLinearMap),
+      LinearMap.continuous_of_finiteDimensional _⟩
+  let C : ℝ := max (‖eL‖ * ‖eL_inv‖) 1
+  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  refine ⟨C⁻¹, C, inv_pos.mpr hC, hC, fun M ↦ ?_⟩
+  let T₂ : EuclideanSpace ℂ (Fin n) →L[ℂ] EuclideanSpace ℂ (Fin n) :=
+    (Matrix.toEuclideanLin M).toContinuousLinearMap
+  have hcomp₁ : toComplexNormCLM ν M = eL.comp (T₂.comp eL_inv) := by
+    ext x
+    rfl
+  have hcomp₂ : T₂ = eL_inv.comp ((toComplexNormCLM ν M).comp eL) := by
+    ext x
+    rfl
+  have hle_C : ‖eL‖ * ‖eL_inv‖ ≤ C := le_max_left _ _
+  have hub : inducedMatNorm ν M ≤ C * Matrix.l2OpNorm M := by
+    change ‖toComplexNormCLM ν M‖ ≤ C * Matrix.l2OpNorm M
+    rw [hcomp₁, Matrix.l2OpNorm_def]
+    calc ‖eL.comp (T₂.comp eL_inv)‖
+        ≤ ‖eL‖ * ‖T₂.comp eL_inv‖ := ContinuousLinearMap.opNorm_comp_le _ _
+      _ ≤ ‖eL‖ * (‖T₂‖ * ‖eL_inv‖) :=
+          mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _)
+      _ = (‖eL‖ * ‖eL_inv‖) * ‖T₂‖ := by ring
+      _ ≤ C * ‖T₂‖ := mul_le_mul_of_nonneg_right hle_C (norm_nonneg _)
+  have hlb : C⁻¹ * Matrix.l2OpNorm M ≤ inducedMatNorm ν M := by
+    have h2 : Matrix.l2OpNorm M ≤ C * inducedMatNorm ν M := by
+      change Matrix.l2OpNorm M ≤ C * ‖toComplexNormCLM ν M‖
+      rw [Matrix.l2OpNorm_def]
+      calc ‖T₂‖ = ‖eL_inv.comp ((toComplexNormCLM ν M).comp eL)‖ := by rw [← hcomp₂]
+        _ ≤ ‖eL_inv‖ * ‖(toComplexNormCLM ν M).comp eL‖ := ContinuousLinearMap.opNorm_comp_le _ _
+        _ ≤ ‖eL_inv‖ * (‖toComplexNormCLM ν M‖ * ‖eL‖) :=
+            mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le _ _) (norm_nonneg _)
+        _ = (‖eL‖ * ‖eL_inv‖) * ‖toComplexNormCLM ν M‖ := by ring
+        _ ≤ C * ‖toComplexNormCLM ν M‖ := mul_le_mul_of_nonneg_right hle_C (norm_nonneg _)
+    calc C⁻¹ * Matrix.l2OpNorm M
+        ≤ C⁻¹ * (C * inducedMatNorm ν M) := mul_le_mul_of_nonneg_left h2 (inv_nonneg.mpr hC.le)
+      _ = inducedMatNorm ν M := by rw [← mul_assoc, inv_mul_cancel₀ hC.ne', one_mul]
+  exact ⟨hlb, hub⟩
+
+/-- The **solution norm envelope** $\Gamma_A^{\nu}(t) = \|e^{tA}\|_\nu$ for an arbitrary induced
+matrix norm `inducedMatNorm ν`. -/
+noncomputable def inducedSolutionNormEnvelope {n : ℕ} (ν : ComplexVectorNorm n)
+    (A : Matrix (Fin n) (Fin n) ℂ) (t : ℝ) : ℝ :=
+  inducedMatNorm ν (NormedSpace.exp (t • A))
+
+/-- Definitional expansion of `inducedSolutionNormEnvelope`. -/
+theorem inducedSolutionNormEnvelope_def {n : ℕ} (ν : ComplexVectorNorm n)
+    (A : Matrix (Fin n) (Fin n) ℂ) (t : ℝ) :
+    inducedSolutionNormEnvelope ν A t = inducedMatNorm ν (NormedSpace.exp (t • A)) := by
+  rfl
+
+/-- `inducedSolutionNormEnvelope ν A t` is nonnegative. -/
+@[simp]
+theorem inducedSolutionNormEnvelope_nonneg {n : ℕ} (ν : ComplexVectorNorm n)
+    (A : Matrix (Fin n) (Fin n) ℂ) (t : ℝ) :
+    0 ≤ inducedSolutionNormEnvelope ν A t :=
+  inducedMatNorm_nonneg ν _
+
+/-- `t ↦ inducedSolutionNormEnvelope ν A t` is continuous on `ℝ`. -/
+theorem continuous_inducedSolutionNormEnvelope {n : ℕ} (ν : ComplexVectorNorm n)
+    (A : Matrix (Fin n) (Fin n) ℂ) :
+    Continuous (inducedSolutionNormEnvelope ν A) := by
+  obtain ⟨_, C, _, _, hequiv⟩ := exists_pos_equiv_l2OpNorm ν
+  rw [Metric.continuous_iff]
+  intro t₀ ε hε
+  have hcont : Continuous (fun t : ℝ ↦ NormedSpace.exp ((t : ℂ) • A)) :=
+    (differentiable_exp_smul_const ℂ A).continuous.comp Complex.continuous_ofReal
+  obtain ⟨δ, hδ, hball⟩ := Metric.continuous_iff.mp hcont t₀ (ε / C) (div_pos hε ‹0 < C›)
+  refine ⟨δ, hδ, fun t ht ↦ ?_⟩
+  have hdiff :
+      |inducedSolutionNormEnvelope ν A t - inducedSolutionNormEnvelope ν A t₀| ≤
+        inducedMatNorm ν (NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) := by
+    have h1 : inducedSolutionNormEnvelope ν A t ≤
+        inducedMatNorm ν (NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) +
+          inducedSolutionNormEnvelope ν A t₀ := by
+      calc inducedSolutionNormEnvelope ν A t
+          = inducedMatNorm ν ((NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) +
+              NormedSpace.exp (t₀ • A)) := by
+            rw [inducedSolutionNormEnvelope_def]
+            congr 1
+            abel
+        _ ≤ inducedMatNorm ν (NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) +
+              inducedSolutionNormEnvelope ν A t₀ := inducedMatNorm_add_le ν _ _
+    have h2 : inducedSolutionNormEnvelope ν A t₀ ≤
+        inducedMatNorm ν (NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) +
+          inducedSolutionNormEnvelope ν A t := by
+      have hneg : inducedMatNorm ν (-(NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A))) =
+          inducedMatNorm ν (NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) := by
+        have hclm : toComplexNormCLM ν (-(NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A))) =
+            -toComplexNormCLM ν (NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) := by
+          ext x; simp [toComplexNormCLM, toWithComplexVectorNorm]
+        change ‖toComplexNormCLM ν _‖ = ‖toComplexNormCLM ν _‖
+        rw [hclm, norm_neg]
+      calc inducedSolutionNormEnvelope ν A t₀
+          = inducedMatNorm ν (-(NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) +
+              NormedSpace.exp (t • A)) := by
+            rw [inducedSolutionNormEnvelope_def]
+            congr 1
+            abel
+        _ ≤ inducedMatNorm ν (-(NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A))) +
+              inducedSolutionNormEnvelope ν A t := inducedMatNorm_add_le ν _ _
+        _ = inducedMatNorm ν (NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) +
+              inducedSolutionNormEnvelope ν A t := by rw [hneg]
+    exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
+  have hdist := hball t ht
+  rw [dist_eq_norm, real_smul_matrix, real_smul_matrix, norm_eq_l2OpNorm] at hdist
+  have hbd : inducedMatNorm ν (NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) < ε := by
+    calc inducedMatNorm ν (NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A))
+        ≤ C * Matrix.l2OpNorm (NormedSpace.exp (t • A) - NormedSpace.exp (t₀ • A)) :=
+          (hequiv _).2
+      _ < C * (ε / C) := mul_lt_mul_of_pos_left hdist ‹0 < C›
+      _ = ε := mul_div_cancel₀ _ ‹0 < C›.ne'
+  exact lt_of_le_of_lt hdiff hbd
+
+/-- On `Set.Ici (0 : ℝ)`, `t ↦ inducedSolutionNormEnvelope ν A t` is the pointwise smallest
+continuous upper bound of `t ↦ inducedMatNorm ν (NormedSpace.exp (t • A))`. -/
+theorem isLeast_inducedSolutionNormEnvelope {n : ℕ} (ν : ComplexVectorNorm n)
+    (A : Matrix (Fin n) (Fin n) ℂ) :
+    IsLeast
+      {g : Set.Ici (0 : ℝ) → ℝ |
+        Continuous g ∧ ∀ t : Set.Ici (0 : ℝ), inducedMatNorm ν (NormedSpace.exp (t.1 • A)) ≤ g t}
+      (fun t : Set.Ici (0 : ℝ) ↦ inducedSolutionNormEnvelope ν A t.1) := by
+  refine ⟨⟨(continuous_inducedSolutionNormEnvelope ν A).comp continuous_subtype_val,
+    fun t ↦ le_rfl⟩, ?_⟩
+  rintro g ⟨_, hg⟩ t
+  exact hg t
+
+/-- If `A ∈ InStabilityClass`, then `inducedSolutionNormEnvelope ν A t → 0` as `t → +∞` for any
+induced matrix norm `ν`. -/
+theorem tendsto_inducedSolutionNormEnvelope_zero_of_inStabilityClass {n : ℕ}
+    (ν : ComplexVectorNorm n) {A : Matrix (Fin n) (Fin n) ℂ} (h : InStabilityClass A) :
+    Tendsto (inducedSolutionNormEnvelope ν A) atTop (𝓝 0) := by
+  obtain ⟨_, C, _, hC, hequiv⟩ := exists_pos_equiv_l2OpNorm ν
+  have hdec : Tendsto (fun t : ℝ ↦ C * solutionNormEnvelope A t) atTop (𝓝 0) := by
+    simpa using (tendsto_solutionNormEnvelope_zero_of_inStabilityClass h).const_mul C
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hdec
+    (fun t ↦ inducedSolutionNormEnvelope_nonneg ν A t)
+    (fun t ↦ (hequiv (NormedSpace.exp (t • A))).2)
+
+/-- If `0 < n` and `A₁.spectralAbscissa < A₂.spectralAbscissa`, then for any vector norm
+`ν : ComplexVectorNorm n`, there exists `T > 0` such that
+`inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t` for all `t > T`. -/
+theorem tendsto_inducedSolutionNormEnvelope_lt_of_spectralAbscissa_lt {n : ℕ} (hn : 0 < n)
+    (ν : ComplexVectorNorm n) {A₁ A₂ : Matrix (Fin n) (Fin n) ℂ}
+    (hα : A₁.spectralAbscissa < A₂.spectralAbscissa) :
+    ∃ T > 0, ∀ t > T, inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t := by
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  obtain ⟨c, C, hc, hC, hequiv⟩ := exists_pos_equiv_l2OpNorm ν
+  let μ : ℝ := (A₁.spectralAbscissa + A₂.spectralAbscissa) / 2
+  have hμ₁ : A₁.spectralAbscissa < μ := by dsimp [μ]; linarith
+  have hμ₂ : μ < A₂.spectralAbscissa := by dsimp [μ]; linarith
+  have hlim := Matrix.tendsto_inv_mul_log_l2_opNorm_exp_atTop A₁
+  obtain ⟨T₀, hT₀⟩ := eventually_atTop.mp (hlim.eventually (Iio_mem_nhds hμ₁))
+  let T₁ : ℝ := max (max T₀ 1) (Real.log (C / c) / (A₂.spectralAbscissa - μ) + 1)
+  have hT₁ : 0 < T₁ := lt_of_lt_of_le zero_lt_one ((le_max_right _ _).trans (le_max_left _ _))
+  refine ⟨T₁, hT₁, fun t ht ↦ ?_⟩
+  have ht1 : 1 < t := lt_of_le_of_lt ((le_max_right _ _).trans (le_max_left _ _)) ht
+  have ht0 : 0 < t := lt_trans zero_lt_one ht1
+  have htT₀ : T₀ ≤ t := ((le_max_left _ _).trans (le_max_left _ _)).trans ht.le
+  have hlow₁ : Real.exp (t * A₁.spectralAbscissa) ≤ ‖NormedSpace.exp ((t : ℂ) • A₁)‖ :=
+    Matrix.exp_smul_spectralAbscissa_le_l2_opNorm_exp A₁ ht0.le
+  have hpos₁ : 0 < ‖NormedSpace.exp ((t : ℂ) • A₁)‖ := lt_of_lt_of_le (Real.exp_pos _) hlow₁
+  have hlog₁ : Real.log ‖NormedSpace.exp ((t : ℂ) • A₁)‖ < t * μ := by
+    have hm := mul_lt_mul_of_pos_left (hT₀ t htT₀) ht0
+    rwa [← mul_assoc, mul_inv_cancel₀ ht0.ne', one_mul] at hm
+  have hub₁ : solutionNormEnvelope A₁ t < Real.exp (t * μ) := by
+    rw [solutionNormEnvelope_eq_l2_opNorm, ← real_smul_matrix]
+    have h1 := Real.exp_lt_exp.mpr hlog₁
+    rwa [Real.exp_log hpos₁] at h1
+  have hlb₂ : Real.exp (t * A₂.spectralAbscissa) ≤ solutionNormEnvelope A₂ t := by
+    rw [solutionNormEnvelope_eq_l2_opNorm, ← real_smul_matrix]
+    exact Matrix.exp_smul_spectralAbscissa_le_l2_opNorm_exp A₂ ht0.le
+  have hgap : Real.log (C / c) < t * (A₂.spectralAbscissa - μ) := by
+    have hdiff : 0 < A₂.spectralAbscissa - μ := sub_pos.mpr hμ₂
+    have ht_gt : Real.log (C / c) / (A₂.spectralAbscissa - μ) < t := by
+      have h2 := lt_of_le_of_lt (le_max_right _ _) ht
+      linarith
+    exact (div_lt_iff₀ hdiff).mp ht_gt
+  have hexp_gap : C * Real.exp (t * μ) < c * Real.exp (t * A₂.spectralAbscissa) := by
+    have hratio : C / c < Real.exp (t * (A₂.spectralAbscissa - μ)) := by
+      calc C / c = Real.exp (Real.log (C / c)) := (Real.exp_log (div_pos hC hc)).symm
+        _ < Real.exp (t * (A₂.spectralAbscissa - μ)) := Real.exp_lt_exp.mpr hgap
+    have hmul : C < c * Real.exp (t * (A₂.spectralAbscissa - μ)) := by
+      simpa [mul_comm] using (div_lt_iff₀ hc).mp hratio
+    calc C * Real.exp (t * μ)
+        < (c * Real.exp (t * (A₂.spectralAbscissa - μ))) * Real.exp (t * μ) :=
+          mul_lt_mul_of_pos_right hmul (Real.exp_pos _)
+      _ = c * (Real.exp (t * (A₂.spectralAbscissa - μ)) * Real.exp (t * μ)) := by ring
+      _ = c * Real.exp (t * A₂.spectralAbscissa) := by
+          rw [← Real.exp_add, show t * (A₂.spectralAbscissa - μ) + t * μ =
+            t * A₂.spectralAbscissa by ring]
+  calc inducedSolutionNormEnvelope ν A₁ t
+      ≤ C * solutionNormEnvelope A₁ t := (hequiv _).2
+    _ < C * Real.exp (t * μ) := mul_lt_mul_of_pos_left hub₁ hC
+    _ < c * Real.exp (t * A₂.spectralAbscissa) := hexp_gap
+    _ ≤ c * solutionNormEnvelope A₂ t := mul_le_mul_of_nonneg_left hlb₂ hc.le
+    _ ≤ inducedSolutionNormEnvelope ν A₂ t := (hequiv _).1
+
+/-- **Asymptotic Dominance for arbitrary induced matrix norms (including monotonic vector norms)**:
+if `A₁, A₂ ∈ InStabilityClass`, `SpectralWeakLt A₁ A₂`, and
+`A₁.spectralAbscissa ≠ A₂.spectralAbscissa`, then for any vector norm `ν : ComplexVectorNorm n`
+(in particular any `ν.IsMonotonic`), both `inducedSolutionNormEnvelope ν A₁` and
+`inducedSolutionNormEnvelope ν A₂` decay to `0` as `t → +∞` and there exists `T > 0` such that
+`inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t` for all `t > T`. -/
+theorem asymptotic_dominance_of_inducedNorm {n : ℕ} (ν : ComplexVectorNorm n)
+    {A₁ A₂ : Matrix (Fin n) (Fin n) ℂ}
+    (h₁ : InStabilityClass A₁) (h₂ : InStabilityClass A₂)
+    (hw : SpectralWeakLt A₁ A₂) (hα : A₁.spectralAbscissa ≠ A₂.spectralAbscissa) :
+    Tendsto (inducedSolutionNormEnvelope ν A₁) atTop (𝓝 0) ∧
+      Tendsto (inducedSolutionNormEnvelope ν A₂) atTop (𝓝 0) ∧
+      (∃ T > 0, ∀ t > T,
+        inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t) := by
+  have hn : 0 < n := pos_of_inStabilityClass h₁
+  have hw_le : SpectralWeakLe A₁ A₂ :=
+    spectralWeakLe_iff.mpr (strictWeakMajorizes_iff.mp (spectralWeakLt_iff.mp hw)).1
+  have hle : A₁.spectralAbscissa ≤ A₂.spectralAbscissa :=
+    spectralAbscissa_le_of_spectralWeakLe hn hw_le
+  exact ⟨tendsto_inducedSolutionNormEnvelope_zero_of_inStabilityClass ν h₁,
+    tendsto_inducedSolutionNormEnvelope_zero_of_inStabilityClass ν h₂,
+    tendsto_inducedSolutionNormEnvelope_lt_of_spectralAbscissa_lt hn ν (lt_of_le_of_ne hle hα)⟩
 
 end Papers.arxiv_2510_08579

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ekaterina A. Ladykova, Olga S. Rozanova,
-   "On non-uniqueness in the option valuation problem", arXiv:2501.18721,
+   "On non-uniqueness in the option valuation problem", arXiv:2501.18721 (v1),
    https://arxiv.org/abs/2501.18721. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,12 +27,12 @@ valuation problem* (`arXiv:2501.18721v1`):
    $\alpha > 1$ (Heston--Loewenstein--Willard).
 2. **One-parameter bubble continuum `cevCallFamily`** (Section 7, `main.tex` L456--462): infinitely
    many distinct `IsCEVClosedCauchySol σ α T (callPayoff K)` solutions for every $\alpha > 1$,
-   satisfying the traditional boundary conditions `\eqref{BC_opt}` (`HasOptionBoundaryLimitsIoi`)
+   satisfying the traditional boundary conditions Eq. (4) (`HasOptionBoundaryLimitsIoi`)
    whenever $c > 0$, while `cevConvolutionClosedCall` stays uniformly bounded at fixed $t > 0$
-   and violates `\eqref{BC_opt}`.
+   and violates Eq. (4).
 3. **Selection criteria** (Section 7, `main.tex` L463--467): put-call parity against bounded put
    solutions (`cevCallFamily_one_eq_putCallParity`, `cev_call_eq_of_putCallParity_of_one_le`,
-   `cev_put_eq_cevConvolutionCauchy_of_bounded`) and selection via `\eqref{SolE}` / sublinear
+   `cev_put_eq_cevConvolutionCauchy_of_bounded`) and selection via Eq. (9) / sublinear
    difference (`cev_eq_cevConvolutionClosedCall_of_sublinear_diff`).
 
 ## Main declarations
@@ -255,7 +255,7 @@ theorem cevConvolutionClosedCall_bdd_of_pos_time {σ α K t x : ℝ}
     exact ⟨hpos, hupper⟩
 
 /-- For $\sigma > 0$, $\alpha > 1$, and $K \ge 0$, `cevConvolutionClosedCall σ α K` stays bounded
-at $x = +\infty$ for every fixed $t > 0$ and therefore does not satisfy `\eqref{BC_opt}`
+at $x = +\infty$ for every fixed $t > 0$ and therefore does not satisfy Eq. (4)
 (`HasOptionBoundaryLimitsIoi`). -/
 theorem not_hasOptionBoundaryLimitsIoi_cevConvolutionClosedCall {σ α K : ℝ}
     (hσ : 0 < σ) (hα : 1 < α) (hK : 0 ≤ K) :
@@ -268,7 +268,7 @@ theorem not_hasOptionBoundaryLimitsIoi_cevConvolutionClosedCall {σ α K : ℝ}
   exact not_lt_of_ge (cevConvolutionClosedCall_bdd_of_pos_time hσ hα hK one_pos hx2.le).2 hx1
 
 /-- For $\sigma > 0$, $\alpha > 1$, $K \ge 0$, and every strictly positive parameter $c > 0$,
-`cevCallFamily σ α K c` satisfies the traditional option boundary conditions `\eqref{BC_opt}`
+`cevCallFamily σ α K c` satisfies the traditional option boundary conditions Eq. (4)
 ($U(t, 0^+) = 0$ and $U(t, +\infty) = +\infty$ for all $t > 0$). -/
 theorem cevCallFamily_hasOptionBoundaryLimitsIoi {σ α K c : ℝ}
     (hσ : 0 < σ) (hα : 1 < α) (hK : 0 ≤ K) (hc : 0 < c) :
@@ -319,9 +319,9 @@ theorem cevCallFamily_hasOptionBoundaryLimitsIoi {σ α K c : ℝ}
 /-- **Section 7 Call-Option Non-Uniqueness Synthesis (`main.tex` L456--468)**: for all
 $\sigma > 0$, $\alpha > 1$ (covering both $1 < \alpha \le 3/2$ and $\alpha > 3/2$), $K \ge 0$, and
 $T > 0$, there exist strictly ordered closed-half-line call-option CEV Cauchy solutions $U_0, U_1,
-U_2$ where $U_1$ and $U_2$ both satisfy the traditional option boundary conditions `\eqref{BC_opt}`,
-and $(U_1(t, x) - U_0(t, x)) / x \to 1$ as $x \to +\infty$ (falling outside the sublinear
-uniqueness class `\eqref{sublin}`). -/
+U_2$ where $U_1$ and $U_2$ both satisfy the traditional option boundary conditions Eq. (4),
+and $(U_1(t, x) - U_0(t, x)) / x \to 1$ as $x \to +\infty$ (falling outside the Section 5.3
+sublinear uniqueness class). -/
 theorem cev_call_nonuniqueness_of_one_lt {σ α K T : ℝ}
     (hσ : 0 < σ) (hα : 1 < α) (hK : 0 ≤ K) (_hT : 0 < T) :
     let U₀ := cevConvolutionClosedCall σ α K
@@ -435,7 +435,7 @@ theorem cev_put_eq_cevConvolutionCauchy_of_bounded {σ α T K M : ℝ} {P : ℝ 
         ht_pos hx (hΦ_cont.aestronglyMeasurable measurableSet_Ioi) hΦ_bd
   exact (abs_sub _ _).trans (add_le_add (hP_bd t ht x hx) hC_bd)
 
-/-- **Selection by `\eqref{SolE}` (`main.tex` L465--467)**: for $\sigma > 0$, $\alpha > 1$, and
+/-- **Selection by Eq. (9) (`main.tex` L465--467)**: for $\sigma > 0$, $\alpha > 1$, and
 $K \ge 0$, any closed-half-line call-option CEV Cauchy solution whose difference from
 `cevConvolutionClosedCall σ α K` has uniformly sublinear growth (in particular, is uniformly
 bounded on $[0, T] \times (0, \infty)$) coincides everywhere on $[0, T] \times [0, \infty)$ with

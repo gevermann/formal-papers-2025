@@ -47,7 +47,7 @@ edge decompositions, and the piecewise linear edge bound $f(n)$ for `arxiv:2507.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_11860
 
@@ -60,21 +60,27 @@ section QuasiDoubleStar
 abbrev QuasiDoubleStarVertex (h k : ℕ) := Fin 3 ⊕ Fin h ⊕ Fin k
 
 /-- Spine vertex `v₁` of $W_{h,k}$. -/
+@[expose]
 def qdsV1 (h k : ℕ) : QuasiDoubleStarVertex h k := Sum.inl 0
 
 /-- Spine middle vertex `v₂` of $W_{h,k}$. -/
+@[expose]
 def qdsV2 (h k : ℕ) : QuasiDoubleStarVertex h k := Sum.inl 1
 
 /-- Spine vertex `v₃` of $W_{h,k}$. -/
+@[expose]
 def qdsV3 (h k : ℕ) : QuasiDoubleStarVertex h k := Sum.inl 2
 
 /-- The `i`-th leaf attached to `v₁` in $W_{h,k}$. -/
+@[expose]
 def qdsLeft {h k : ℕ} (i : Fin h) : QuasiDoubleStarVertex h k := Sum.inr (Sum.inl i)
 
 /-- The `j`-th leaf attached to `v₃` in $W_{h,k}$. -/
+@[expose]
 def qdsRight {h k : ℕ} (j : Fin k) : QuasiDoubleStarVertex h k := Sum.inr (Sum.inr j)
 
 /-- Adjacency predicate of the quasi-double star $W_{h,k}$. -/
+@[expose]
 def quasiDoubleStarAdj (h k : ℕ) (u v : QuasiDoubleStarVertex h k) : Prop :=
   (u = qdsV1 h k ∧ v = qdsV2 h k) ∨ (u = qdsV2 h k ∧ v = qdsV1 h k) ∨
   (u = qdsV2 h k ∧ v = qdsV3 h k) ∨ (u = qdsV3 h k ∧ v = qdsV2 h k) ∨
@@ -103,6 +109,7 @@ instance instDecidableRelQuasiDoubleStarAdj (h k : ℕ) :
 
 /-- The quasi-double star $W_{h,k} = P_3(h, 0, k)$ obtained from a path $v_1 v_2 v_3$ by
 attaching `h` leaves to $v_1$ and `k` leaves to $v_3$. -/
+@[expose]
 def quasiDoubleStar (h k : ℕ) : SimpleGraph (QuasiDoubleStarVertex h k) where
   Adj := quasiDoubleStarAdj h k
   symm := ⟨fun _ _ huv ↦ by
@@ -337,6 +344,7 @@ section EdgeAndComponentAPI
 variable {V : Type*}
 
 /-- The finset of edges of `G` with one endpoint in `S` and the other in `T`. -/
+@[expose]
 def betweenEdgeFinset [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (S T : Finset V) : Finset (Sym2 V) :=
   G.edgeFinset.filter fun e ↦ ∃ u ∈ S, ∃ v ∈ T, e = s(u, v)
@@ -597,6 +605,7 @@ lemma ncard_induce_erase_edgeSet_add_degree [Fintype V] (G : SimpleGraph V)
   omega
 
 /-- The closed neighborhood $N[x] = \{x\} \cup N(x)$ as a `Finset`. -/
+@[expose]
 def closedNeighFinset [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (x : V) : Finset V :=
   insert x (G.neighborFinset x)
@@ -618,6 +627,7 @@ lemma card_closedNeighFinset [Fintype V] [DecidableEq V] (G : SimpleGraph V) [De
   simp [mem_neighborFinset]
 
 /-- The second neighborhood $N_2(x) = \{y \in V \mid \mathrm{dist}_G(x, y) = 2\}$. -/
+@[expose]
 noncomputable def secondNeighFinset [Fintype V] (G : SimpleGraph V) (x : V) : Finset V := by
   classical
   exact Finset.univ.filter fun y ↦ G.edist x y = 2
@@ -647,6 +657,7 @@ lemma disjoint_closedNeighFinset_secondNeighFinset [Fintype V] [DecidableEq V]
   · exact hy2.2.1 hadj
 
 /-- The union $S[xy] = N[x] \cup N(y)$ around an edge `xy`. -/
+@[expose]
 def edgeNeighUnion [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (x y : V) : Finset V :=
   closedNeighFinset G x ∪ G.neighborFinset y
@@ -656,6 +667,7 @@ lemma edgeNeighUnion_def [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decida
     edgeNeighUnion G x y = closedNeighFinset G x ∪ G.neighborFinset y := rfl
 
 /-- The common neighborhood $S_{xy} = N(x) \cap N(y)$ of `x` and `y`. -/
+@[expose]
 def commonNeigh [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (x y : V) : Finset V :=
   G.neighborFinset x ∩ G.neighborFinset y
@@ -665,6 +677,7 @@ lemma commonNeigh_def [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decidable
     commonNeigh G x y = G.neighborFinset x ∩ G.neighborFinset y := rfl
 
 /-- The private neighborhood $S_x = N(x) \setminus N[y]$ of `x` relative to `y`. -/
+@[expose]
 def leftPrivateNeigh [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (x y : V) : Finset V :=
   G.neighborFinset x \ closedNeighFinset G y
@@ -674,6 +687,7 @@ lemma leftPrivateNeigh_def [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Deci
     leftPrivateNeigh G x y = G.neighborFinset x \ closedNeighFinset G y := rfl
 
 /-- The private neighborhood $S_y = N(y) \setminus N[x]$ of `y` relative to `x`. -/
+@[expose]
 def rightPrivateNeigh [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (x y : V) : Finset V :=
   G.neighborFinset y \ closedNeighFinset G x
@@ -800,6 +814,7 @@ lemma card_edgeNeighUnion_eq [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   omega
 
 /-- A `p`-`q` edge `xy` in `G` has `G.Adj x y` and end degrees `{p, q}`. -/
+@[expose]
 def IsPQEdge [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (x y : V) (p q : ℕ) : Prop :=
   G.Adj x y ∧ ((G.degree x = p ∧ G.degree y = q) ∨ (G.degree x = q ∧ G.degree y = p))
 
@@ -811,6 +826,7 @@ lemma isPQEdge_iff [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- A `p`-`l`-`q`-path `xyz` in `G` is a $3$-vertex path `x - y - z` with degrees
 `d(x) = p`, `d(y) = l`, `d(z) = q`. -/
+@[expose]
 def IsPQLPath [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (x y z : V) (p l q : ℕ) : Prop :=
   G.Adj x y ∧ G.Adj y z ∧ x ≠ z ∧ G.degree x = p ∧ G.degree y = l ∧ G.degree z = q
@@ -823,6 +839,7 @@ lemma isPQLPath_iff [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- A `p`-`q` star with center `x` in `G` has `d(x) = p` and every neighbor of `x` of degree
 `q`. -/
+@[expose]
 def IsPQStar [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (x : V) (p q : ℕ) : Prop :=
   G.degree x = p ∧ ∀ y ∈ G.neighborFinset x, G.degree y = q
 
@@ -831,6 +848,7 @@ lemma isPQStar_iff [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] {x : V} 
   Iff.rfl
 
 /-- The finset $V_i = \{v \in V(G) \mid d(v) = i\}$ of degree-`i` vertices. -/
+@[expose]
 def degreeLayer [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (i : ℕ) : Finset V :=
   Finset.univ.filter fun v ↦ G.degree v = i
 
@@ -897,6 +915,7 @@ section TargetBound
 - $\frac{3(h+k)}{h+k+2} n$ when $3 \le h + k \le 5$;
 - $\frac{5}{2} n$ when $h + k = 6$;
 - $\frac{17}{6} n$ when $h = 2$ and $k = 5$ (and uniformly $\frac{3(h+k)}{h+k+2}n$ otherwise). -/
+@[expose]
 noncomputable def targetEdgeBound (h k n : ℕ) : ℝ :=
   if h + k ≤ 5 then (3 * ((h + k : ℕ) : ℝ) / ((h + k + 2 : ℕ) : ℝ)) * (n : ℝ)
   else if h + k = 6 then (5 / 2 : ℝ) * (n : ℝ)

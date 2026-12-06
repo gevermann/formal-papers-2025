@@ -10,23 +10,25 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.PopoviciuVariance
+public import Mathlib.Probability.Moments.Variance
 public import Papers.arxiv_2512_05526.CredalDecisions
 public import Papers.arxiv_2512_05526.IntervalMeasures
 
 import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 import Mathlib.Topology.Ultrafilter
+import PaperLib.Probability.PopoviciuVariance
 
 /-!
 # General Interval Credal Sets, Variance Decomposition, and IDEC Decision Rule
 
 This module formalizes general-space credal-set closedness and convexity for intervals of measures,
-Section 5.2 (Categorical variance uncertainty decomposition `\eqref{decomp-simpl}`,
-`\eqref{var-cat}`, and the Example `\label{ex-int-meas}` entropy comparison), Section 5.3's sharp
-coverage theorem for `\eqref{eq_d}`, and Section 5.4 (uniform Categorical variance and Algorithm 2
-`\label{algo-2}` together with its Popoviciu and boundary repairs) of Caprio, Manchingal, and
-Cuzzolin, *Credal and Interval Deep Evidential Classifications* (`arXiv:2512.05526v1`).
+Section 5.2 (Categorical variance uncertainty decomposition, Eqs. (10)–(11), and the §5.1 Example
+entropy comparison at `aoas-sample.tex:805-817`), Section 5.3's sharp coverage theorem for the `d*`
+equation (`aoas-sample.tex:851-857`), and Section 5.4 (uniform Categorical variance and Algorithm 2
+at `aoas-sample.tex:879-925` together with its Popoviciu and boundary repairs) of Caprio,
+Manchingal, and Cuzzolin, *Credal and Interval Deep Evidential Classifications*
+(`arXiv:2512.05526v1`).
 
 ## Main declarations
 
@@ -39,11 +41,12 @@ Cuzzolin, *Credal and Interval Deep Evidential Classifications* (`arXiv:2512.055
 * `Papers.arxiv_2512_05526.catIndex`, `Papers.arxiv_2512_05526.variance_catIndex_eq`,
   `Papers.arxiv_2512_05526.variance_catIndex_le_popoviciu`,
   `Papers.arxiv_2512_05526.variance_catIndex_eq_popoviciu_iff`: Categorical label variance
-  `\eqref{var-cat}` and sharp Popoviciu maximum `(k - 1)^2 / 4` via `PopoviciuVariance`.
+  (`aoas-sample.tex:811-813`) and sharp Popoviciu maximum `(k - 1)^2 / 4` via
+  `PopoviciuVariance`.
 * `Papers.arxiv_2512_05526.idecAU`, `Papers.arxiv_2512_05526.idecTU`,
   `Papers.arxiv_2512_05526.idecEU`, `Papers.arxiv_2512_05526.idecTU_eq_idecAU_add_idecEU`,
   `Papers.arxiv_2512_05526.exInt_entropy_gt_and_scaled_neg`: variance-based uncertainty
-  decomposition `\eqref{decomp-simpl}` and scaled-density negative entropy verification.
+  decomposition (`aoas-sample.tex:806-808`) and scaled-density negative entropy verification.
 * `Papers.arxiv_2512_05526.uniformSimplex`,
   `Papers.arxiv_2512_05526.variance_catIndex_uniformSimplex`,
   `Papers.arxiv_2512_05526.repairedDStar`, `Papers.arxiv_2512_05526.repairedHDR`,
@@ -54,21 +57,21 @@ Cuzzolin, *Credal and Interval Deep Evidential Classifications* (`arXiv:2512.055
 
 ## Source correspondence
 
-* `aoas-sample.tex` (`arXiv:2512.05526v1`): Proposition `\label{prop-cred-int}`, Section 5.2
-  (`\eqref{decomp-simpl}`, `\eqref{var-cat}`, `aoas-sample.tex:814`), Section 5.3 (`\eqref{eq_d}`),
-  and Section 5.4 (`\label{algo-2}`, `aoas-sample.tex:920-925`).
+* `aoas-sample.tex` (`arXiv:2512.05526v1`): Proposition 5.2 (`aoas-sample.tex:730-734`),
+  Section 5.2 (Eqs. (10)–(11), `aoas-sample.tex:805-817`), Section 5.3 (`aoas-sample.tex:851-857`),
+  and Section 5.4 (Algorithm 2, `aoas-sample.tex:879-925`).
 
 ## Formalization Notes
 
 Algorithm 2 (`aoas-sample.tex:907, 920-922`) assumes `Cat(1 / k)` maximizes variance,
-`\eqref{eq_d}` (`aoas-sample.tex:851-857`) is unsolvable when `cov = 1` (`0 < γ < 1`) or at
-`γ = 1`, and `\eqref{aug_reg}` (`aoas-sample.tex:845-851`) fails at the boundary values
-`γ ∈ {0, 1}` permitted by `ihdr-def` and Algorithm 2 (`γ ∈ [0, 1]`). These are repaired here
+the `d*` equation (`aoas-sample.tex:851-857`) is unsolvable when `cov = 1` (`0 < γ < 1`) or at
+`γ = 1`, and the augmented HDR definition (`aoas-sample.tex:845-851`) fails at the boundary values
+`γ ∈ {0, 1}` permitted by Definition 4.2 and Algorithm 2 (`γ ∈ [0, 1]`). These are repaired here
 (`repairedDStar`, `repairedHDR`, `idecPopoviciuMaxVar`, `idecDecideRepaired`) and formally refuted
 on normalizing-flow and boundary witnesses in `Papers/arxiv_2512_05526/ErrataAndWitnesses.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -550,9 +553,10 @@ theorem isCredalSet_intervalOfDensityMeasures (μ : Measure Y) {ℓ u : Y → �
     (hℓ0 : ∀ y, 0 ≤ ℓ y) (hlu : ∀ y, ℓ y ≤ u y) (hℓ_m : Measurable ℓ) (hu_m : Measurable u)
     (hu_int : Integrable u μ) (hℓ_pos : 0 < ∫ z, ℓ z ∂μ) :
     IsCredalSet (intervalOfDensityMeasures μ ℓ u) :=
-  ⟨fun _ hP ↦ isProbabilityMeasure_of_mem_intervalOfDensityMeasures hℓ0 hP,
-    isClosed_eventFun_image_intervalOfDensityMeasures μ hℓ0 hlu hℓ_m hu_m hu_int hℓ_pos,
-    convex_eventFun_image_intervalOfDensityMeasures hℓ0 hu_int⟩
+  isCredalSet_iff.mpr
+    ⟨fun _ hP ↦ isProbabilityMeasure_of_mem_intervalOfDensityMeasures hℓ0 hP,
+      isClosed_eventFun_image_intervalOfDensityMeasures μ hℓ0 hlu hℓ_m hu_m hu_int hℓ_pos,
+      convex_eventFun_image_intervalOfDensityMeasures hℓ0 hu_int⟩
 
 /-- On any measurable space `(Y, μ)` with `0 ≤ ℓ ≤ u`, `ℓ, u` measurable, `u` integrable, and
 `0 < ∫ z, ℓ z ∂μ`, `intervalOfDensityMeasures μ ℓ u` forms a credal set whose lower and upper
@@ -582,10 +586,10 @@ section CategoricalVariance
 def catIndex {k : ℕ} (j : Fin k) : ℝ := (j : ℝ) + 1
 
 /-- Definitional unfolding of `catIndex`. -/
-lemma catIndex_def {k : ℕ} (j : Fin k) : catIndex j = (j : ℝ) + 1 := rfl
+lemma catIndex_def {k : ℕ} (j : Fin k) : catIndex j = (j : ℝ) + 1 := by rfl
 
 /-- Pointwise evaluation of `catIndex`. -/
-@[simp, grind =] lemma catIndex_apply {k : ℕ} (j : Fin k) : catIndex j = (j : ℝ) + 1 := rfl
+@[simp, grind =] lemma catIndex_apply {k : ℕ} (j : Fin k) : catIndex j = (j : ℝ) + 1 := by rfl
 
 /-- Every `catIndex j` (`j : Fin k`) lies in `[1, k]`. -/
 lemma catIndex_mem_Icc {k : ℕ} (j : Fin k) :
@@ -714,7 +718,7 @@ def idecAU (π : StdSimplex ℝ≥0 (Fin k)) : ℝ :=
 omit [MeasurableSingletonClass (Fin k)] in
 /-- Definitional unfolding of `idecAU`. -/
 lemma idecAU_def (π : StdSimplex ℝ≥0 (Fin k)) :
-    idecAU π = Var[catIndex; categoricalMeasure π] := rfl
+    idecAU π = Var[catIndex; categoricalMeasure π] := by rfl
 
 /-- Variance-based total uncertainty $\mathrm{TU}[\mathcal{I}(\ell, (1+d)\ell)] =
 \mathbb{V}[(1+d)\tilde{Y}]$ under `categoricalMeasure π`. -/
@@ -724,7 +728,7 @@ def idecTU (π : StdSimplex ℝ≥0 (Fin k)) (d : ℝ) : ℝ :=
 omit [MeasurableSingletonClass (Fin k)] in
 /-- Definitional unfolding of `idecTU`. -/
 lemma idecTU_def (π : StdSimplex ℝ≥0 (Fin k)) (d : ℝ) :
-    idecTU π d = Var[(1 + d) • (catIndex : Fin k → ℝ); categoricalMeasure π] := rfl
+    idecTU π d = Var[(1 + d) • (catIndex : Fin k → ℝ); categoricalMeasure π] := by rfl
 
 /-- Variance-based epistemic uncertainty $\mathrm{EU}[\mathcal{I}(\ell, (1+d)\ell)] =
 \mathbb{V}[(1+d)\tilde{Y}] - \mathbb{V}[\tilde{Y}]$ under `categoricalMeasure π`. -/
@@ -734,7 +738,7 @@ def idecEU (π : StdSimplex ℝ≥0 (Fin k)) (d : ℝ) : ℝ :=
 omit [MeasurableSingletonClass (Fin k)] in
 /-- Definitional unfolding of `idecEU`. -/
 lemma idecEU_def (π : StdSimplex ℝ≥0 (Fin k)) (d : ℝ) :
-    idecEU π d = idecTU π d - idecAU π := rfl
+    idecEU π d = idecTU π d - idecAU π := by rfl
 
 omit [MeasurableSingletonClass (Fin k)] in
 /-- Additive variance-based uncertainty decomposition `idecTU π d = idecAU π + idecEU π d`. -/
@@ -839,7 +843,7 @@ theorem exInt_entropy_gt_and_scaled_neg :
   have hH_gt : 122 / 100 < shannonEntropyBase2 (categoricalMeasure exIntSimplex) := by
     rw [shannonEntropyBase2_categoricalMeasure, Fin.sum_univ_four]
     have hd_val : (1 + exIntD) = 258 / 100 := by
-      have : exIntD = 158 / 100 := rfl
+      have : exIntD = 158 / 100 := exIntD_def
       linarith
     have h0 : (exIntSimplex.weights 0 : ℝ) = 7 / 10 := by
       have h := exInt_upper_eq 0
@@ -901,7 +905,8 @@ def uniformSimplex (k : ℕ) [NeZero k] : StdSimplex ℝ≥0 (Fin k) :=
 
 /-- Every coordinate of `uniformSimplex k` equals `(k : ℝ)⁻¹`. -/
 @[simp] lemma uniformSimplex_weights (k : ℕ) [NeZero k] (j : Fin k) :
-    ((uniformSimplex k).weights j : ℝ) = (k : ℝ)⁻¹ := rfl
+    ((uniformSimplex k).weights j : ℝ) = (k : ℝ)⁻¹ :=
+  funToSimplex_weights _ _ _ j
 
 private lemma sum_range_add_one (k : ℕ) :
     (∑ j ∈ Finset.range k, ((j : ℝ) + 1)) = (k : ℝ) * ((k : ℝ) + 1) / 2 := by
@@ -940,7 +945,7 @@ def idecUniformMaxVar (k : ℕ) (d : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `idecUniformMaxVar`. -/
 lemma idecUniformMaxVar_def (k : ℕ) (d : ℝ) :
-    idecUniformMaxVar k d = (1 + d) ^ 2 * ((k : ℝ) + 1) * ((k : ℝ) - 1) / 12 := rfl
+    idecUniformMaxVar k d = (1 + d) ^ 2 * ((k : ℝ) + 1) * ((k : ℝ) - 1) / 12 := by rfl
 
 /-- `idecUniformMaxVar k d` coincides with `idecTU (uniformSimplex k) d`. -/
 theorem idecUniformMaxVar_eq_idecTU (k : ℕ) [NeZero k] [MeasurableSpace (Fin k)]
@@ -956,7 +961,7 @@ def idecPopoviciuMaxVar (k : ℕ) (d : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `idecPopoviciuMaxVar`. -/
 lemma idecPopoviciuMaxVar_def (k : ℕ) (d : ℝ) :
-    idecPopoviciuMaxVar k d = (1 + d) ^ 2 * ((k : ℝ) - 1) ^ 2 / 4 := rfl
+    idecPopoviciuMaxVar k d = (1 + d) ^ 2 * ((k : ℝ) - 1) ^ 2 / 4 := by rfl
 
 end UniformCategoricalVariance
 
@@ -1051,7 +1056,7 @@ lemma maxSmallerSubsetMass_def {Y : Type*} [Fintype Y] (π : StdSimplex ℝ≥0 
     (R_star : Finset Y) :
     maxSmallerSubsetMass π R_star =
       Finset.univ.sup' Finset.univ_nonempty fun T : Finset Y ↦
-        if T.card < R_star.card then ∑ j ∈ T, (π.weights j : ℝ) else 0 := rfl
+        if T.card < R_star.card then ∑ j ∈ T, (π.weights j : ℝ) else 0 := by rfl
 
 private lemma maxSmallerSubsetMass_lt_one {Y : Type*} [Fintype Y] [DecidableEq Y]
     [MeasurableSpace Y] [MeasurableSingletonClass Y] (π : StdSimplex ℝ≥0 Y) {γ : ℝ}
@@ -1112,7 +1117,7 @@ lemma repairedDStar_def {Y : Type*} [Fintype Y] [DecidableEq Y]
         if cov < 1 then optimalDStar γ cov
         else if m < 1 - γ then 0
         else optimalDStar γ ((1 + m) / 2)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- `repairedDStar π γ` agrees with `optimalDStar γ cov` whenever `0 < γ < 1` and `cov < 1`. -/
 theorem repairedDStar_eq_optimalDStar {Y : Type*} [Fintype Y] [DecidableEq Y]
@@ -1175,7 +1180,7 @@ lemma repairedHDR_def {Y : Type*} [Fintype Y] [DecidableEq Y]
           Finset.univ.filter fun T : Finset Y ↦ 1 - γ ≤ ∑ j ∈ T, (π.weights j : ℝ)
         if hfeas : feasible.Nonempty then
           (feasible.exists_min_image Finset.card hfeas).choose
-        else Finset.univ := rfl
+        else Finset.univ := by rfl
 
 /-- `repairedHDR π γ` agrees with `augHDR π γ` whenever `0 < γ < 1`. -/
 theorem repairedHDR_eq_augHDR {Y : Type*} [Fintype Y] [DecidableEq Y]
@@ -1337,7 +1342,7 @@ lemma idecDecideNaive_def (π : StdSimplex ℝ≥0 (Fin k)) (ε γ : ℝ) :
       let d := optimalDStar γ cov
       if idecUniformMaxVar k d - idecTU π d ≥ ε then .predict (augHDR π γ)
       else if (1 + d) ^ (-2 : ℤ) ≥ 1 / 2 then .abstainAU
-      else .abstainEU := rfl
+      else .abstainEU := by rfl
 
 /-- Repaired IDEC decision rule using the sharp Popoviciu variance bound
 `idecPopoviciuMaxVar k d`, `repairedDStar π γ`, and `repairedHDR π γ`. -/
@@ -1355,7 +1360,7 @@ lemma idecDecideRepaired_def (π : StdSimplex ℝ≥0 (Fin k)) (ε γ : ℝ) :
       let d := repairedDStar π γ
       if idecPopoviciuMaxVar k d - idecTU π d ≥ ε then .predict (repairedHDR π γ)
       else if (1 + d) ^ (-2 : ℤ) ≥ 1 / 2 then .abstainAU
-      else .abstainEU := rfl
+      else .abstainEU := by rfl
 
 /-- Nonnegativity of the Popoviciu variance gap `idecPopoviciuMaxVar k d - idecTU π d`
 for every `π : StdSimplex ℝ≥0 (Fin k)` (which fails for `idecUniformMaxVar`). -/

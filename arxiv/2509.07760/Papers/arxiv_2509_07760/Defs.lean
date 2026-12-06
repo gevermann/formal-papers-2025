@@ -42,7 +42,7 @@ Canonical carrier definitions and foundational API lemmas for the formalization 
 
 ## Main declarations
 
-- `transitiveTournament`, `property_induce_iso`, `property_induce_subset`,
+- `transitiveTournament`, `propertyInduceIso`, `property_induce_subset`,
   `property_append_source`, `property_append_sink`: transitive tournaments `T_r` and Property
   (i)–(ii).
 - `IsDirChromaticAdmissible`, `chromaticProfile`, `IsDirChromaticAdmissibleExact`,
@@ -63,7 +63,7 @@ Canonical carrier definitions and foundational API lemmas for the formalization 
 - `main.tex` (`arXiv:2509.07760`):
   - Section 1 (Equation (1), Figure 1.1 *Orientations of `C_5`*): `chromaticProfile`,
     `chromaticProfileExact`, `c5Directed`, `c5OneBack`, `c5TwoBack`, `c5TwoSinkTwoSource`.
-  - Section 2 (Property 2.1, Lemma 2.4, Figure 2.1): `transitiveTournament`, `property_induce_iso`,
+  - Section 2 (Property 2.1, Lemma 2.4, Figure 2.1): `transitiveTournament`, `propertyInduceIso`,
     `property_induce_subset`, `property_append_source`, `property_append_sink`,
     `inclusion_exclusion_biInter`, `IsFiveWheelLike`.
   - Section 5 (Lemma 5.1): `reducedDigraph`.
@@ -122,7 +122,7 @@ theorem transitiveTournament_isOriented (r : ℕ) : (transitiveTournament r).IsO
 
 /-- Property (i): every vertex-induced subdigraph of `T_r` is isomorphic to `T_k` where `k` is
 the cardinality of the induced subset. -/
-noncomputable def property_induce_iso (r : ℕ) (S : Finset (Fin r)) :
+noncomputable def propertyInduceIso (r : ℕ) (S : Finset (Fin r)) :
     (transitiveTournament S.card).Iso ((transitiveTournament r).induce (S : Set (Fin r))) where
   toEquiv := (S.orderIsoOfFin rfl).toEquiv
   map_rel_iff' {i j} := by
@@ -130,7 +130,7 @@ noncomputable def property_induce_iso (r : ℕ) (S : Finset (Fin r)) :
     exact (S.orderIsoOfFin rfl).lt_iff_lt
 
 theorem property_induce_iso_apply (r : ℕ) (S : Finset (Fin r)) (i : Fin S.card) :
-    ((property_induce_iso r S i : (S : Set (Fin r))) : Fin r) = S.orderIsoOfFin rfl i := by
+    ((propertyInduceIso r S i : (S : Set (Fin r))) : Fin r) = S.orderIsoOfFin rfl i := by
   rfl
 
 /-- Property (i) for host subdigraphs: if `D[S]` contains a copy of `T_k` with `S.card = k` and
@@ -332,15 +332,18 @@ theorem isDirChromaticAdmissible_one {W : Type*} (H : Digraph W) (k : ℕ) :
   · omega
   · exact (not_loopless_minOutDegree_ge_succ hloop (by simpa using hdeg)).elim
 
+section
+universe u
+
 /-- Bridge from `IsDirChromaticAdmissible` on `Fin n` to arbitrary `[Fintype V]` types. -/
-theorem IsDirChromaticAdmissible.colorable_of_fintype {W V : Type*} [Fintype V]
+theorem IsDirChromaticAdmissible.colorable_of_fintype {W : Type*}
     {H : Digraph W} {k : ℕ} {d : ℝ} (hd : IsDirChromaticAdmissible H k d) :
-    ∃ N₀ : ℕ, ∀ (D : Digraph V),
+    ∃ N₀ : ℕ, ∀ {V : Type u} [Fintype V] (D : Digraph V),
       N₀ ≤ Fintype.card V → D.IsLoopless → H.IsFree D →
       d * (Fintype.card V : ℝ) ≤ (D.minOutDegree : ℝ) →
       D.toSimpleGraphInclusive.Colorable k := by
   obtain ⟨N₀, hN₀⟩ := hd
-  refine ⟨N₀, fun D hcard hloop hfree hdeg ↦ ?_⟩
+  refine ⟨N₀, fun {V} _ D hcard hloop hfree hdeg ↦ ?_⟩
   let e : V ≃ Fin (Fintype.card V) := Fintype.equivFin V
   let φ : D.Iso (D.mapEquiv e) := D.isoMapEquiv e
   have hfree' : H.IsFree (D.mapEquiv e) := fun h ↦ hfree ((φ.containsCopy_iff_right).mpr h)
@@ -367,6 +370,8 @@ theorem IsDirChromaticAdmissible.colorable_of_fintype {W V : Type*} [Fintype V]
         intro u v
         simp [Digraph.toSimpleGraphInclusive, SimpleGraph.fromRel_adj] }
   exact (SimpleGraph.colorable_congr hGiso).mpr hcol
+
+end
 
 /-- The directed chromatic profile `δ⁺_χ(H, k)` of a digraph `H` (asymptotic formulation,
 requiring `n ≥ N₀` for some `N₀`). -/

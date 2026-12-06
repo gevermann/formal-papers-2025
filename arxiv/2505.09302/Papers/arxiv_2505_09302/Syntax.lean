@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José Luis Castiglioni, Rodolfo C.
    Ertola-Biraben, "Rough sets semantics for the three-valued extension of first-order Priest's
-   da Costa logic", arXiv:2505.09302, https://arxiv.org/abs/2505.09302. Original paper copyright
+   da Costa logic", arXiv:2505.09302v1, https://arxiv.org/abs/2505.09302. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,13 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Notation.Pi.Defs
 public import Mathlib.Data.Fin.Basic
-public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.PNat.Notation
-public import Mathlib.Data.Set.Insert
-public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mathlib.Data.Fintype.EquivFin
 
 
 /-!
@@ -41,18 +38,18 @@ $\mathbf{I}\Box_3$, and by extended Henkin witness types in completeness proofs)
 
 ## Main declarations
 
-- `Papers.«arxiv-2505.09302».Formula`, `Formula.top`, `Formula.imp`, `Formula.biimp`,
+- `Papers.arxiv_2505_09302.Formula`, `Formula.top`, `Formula.imp`, `Formula.biimp`,
   `Formula.freeVars`, `Formula.allVars`, `Formula.IsClosed`, `Formula.subst`, `Formula.mapVars`,
   `Formula.ReplaceSpec`.
-- `Papers.«arxiv-2505.09302».ModalFormula`, `ModalFormula.top`, `ModalFormula.imp`,
+- `Papers.arxiv_2505_09302.ModalFormula`, `ModalFormula.top`, `ModalFormula.imp`,
   `ModalFormula.biimp`, `ModalFormula.freeVars`, `ModalFormula.allVars`, `ModalFormula.subst`,
   `ModalFormula.ReplaceSpec`.
-- `Papers.«arxiv-2505.09302».Formula.toModal`, `Papers.«arxiv-2505.09302».ModalFormula.toFormula`.
+- `Papers.arxiv_2505_09302.Formula.toModal`, `Papers.arxiv_2505_09302.ModalFormula.toFormula`.
 
 ## Source correspondence
 
 - `Rough_sets_semantics_for_a_three-valued_logic.tex`
-  (`arXiv:2505.09302`):
+  (`arXiv:2505.09302v1`):
   - Section 1 (lines 74–77): language of $\mathbf{ID}_3$ over denumerable variables `ℕ` and
     nonempty positive-arity relation letters `Rel : ℕ+ → Type*`.
   - Section 2 (lines 329–340): defined conditional `Formula.imp`, biconditional `Formula.biimp`, and
@@ -62,7 +59,7 @@ $\mathbf{I}\Box_3$, and by extended Henkin witness types in completeness proofs)
   - Section 2.2 (lines 555–563): translations `Formula.toModal` and `ModalFormula.toFormula`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_09302
 
@@ -74,6 +71,7 @@ section FreshVar
 
 /-- Choose a fresh variable not belonging to a finite set `s : Finset Var` whenever `Var` is
 infinite. -/
+@[expose]
 noncomputable def freshVar {Var : Type v} [Infinite Var] (s : Finset Var) : Var :=
   (Infinite.exists_notMem_finset s).choose
 
@@ -84,6 +82,7 @@ theorem freshVar_notMem {Var : Type v} [Infinite Var] (s : Finset Var) :
 
 /-- Variant of `Function.update` for variable environments or assignments, denoted `e^{u/x}` in the
 paper (`Section 3.2`, line 689 and `Section 4`, line 774). -/
+@[expose]
 def varVariant {Var : Type*} {U : Type*} [DecidableEq Var] (e : Var → U) (x : Var) (u : U) :
     Var → U :=
   Function.update e x u
@@ -138,13 +137,13 @@ variable {Rel : ℕ+ → Type u} {Var : Type v}
 instance instInhabited : Inhabited (Formula Rel Var) := ⟨.bot⟩
 
 /-- Syntactic verum `⊤ := ¬⊥`. -/
-def top : Formula Rel Var := .neg .bot
+@[expose] def top : Formula Rel Var := .neg .bot
 
 /-- Definitional formula for `Formula.top`. -/
 theorem top_def : (top : Formula Rel Var) = .neg .bot := rfl
 
 /-- Defined intuitionistic conditional `α → β := ¬(α ∧ ¬β) ∧ (Dα ∨ β)` (Section 2, line 329). -/
-def imp (α β : Formula Rel Var) : Formula Rel Var :=
+@[expose] def imp (α β : Formula Rel Var) : Formula Rel Var :=
   .and (.neg (.and α (.neg β))) (.or (.dualNeg α) β)
 
 /-- Definitional formula for `Formula.imp`. -/
@@ -153,7 +152,7 @@ theorem imp_def (α β : Formula Rel Var) :
   rfl
 
 /-- Defined biconditional `α ↔ β := (α → β) ∧ (β → α)` (Section 2, line 329). -/
-def biimp (α β : Formula Rel Var) : Formula Rel Var :=
+@[expose] def biimp (α β : Formula Rel Var) : Formula Rel Var :=
   .and (α.imp β) (β.imp α)
 
 /-- Definitional formula for `Formula.biimp`. -/
@@ -162,7 +161,7 @@ theorem biimp_def (α β : Formula Rel Var) :
   rfl
 
 /-- Structural size of a formula, invariant under variable renaming. -/
-def size : Formula Rel Var → ℕ
+@[expose] def size : Formula Rel Var → ℕ
   | .bot => 1
   | .rel _ _ _ => 1
   | .and α β => α.size + β.size + 1
@@ -191,7 +190,7 @@ theorem size_pos (φ : Formula Rel Var) : 0 < φ.size := by
   cases φ <;> simp [size]
 
 /-- Map a function `f : Var → Var'` across all variable occurrences (free and bound). -/
-def mapVars {Var' : Type*} (f : Var → Var') : Formula Rel Var → Formula Rel Var'
+@[expose] def mapVars {Var' : Type*} (f : Var → Var') : Formula Rel Var → Formula Rel Var'
   | .bot => .bot
   | .rel n r args => .rel n r (fun i ↦ f (args i))
   | .and α β => .and (α.mapVars f) (β.mapVars f)
@@ -265,12 +264,12 @@ inductive ReplaceSpec (α β : Formula Rel Var) : Formula Rel Var → Formula Re
       ReplaceSpec α β γ γ' → ReplaceSpec α β (.ex x γ) (.ex x γ')
 
 /-- Iterated dual negation `D^k φ` (for positive/negative modality chains, line 305). -/
-def iterDualNeg : ℕ → Formula Rel Var → Formula Rel Var
+@[expose] def iterDualNeg : ℕ → Formula Rel Var → Formula Rel Var
   | 0, φ => φ
   | k + 1, φ => .dualNeg (iterDualNeg k φ)
 
 /-- Iterated intuitionistic negation `¬^k φ`. -/
-def iterNeg : ℕ → Formula Rel Var → Formula Rel Var
+@[expose] def iterNeg : ℕ → Formula Rel Var → Formula Rel Var
   | 0, φ => φ
   | k + 1, φ => .neg (iterNeg k φ)
 
@@ -284,11 +283,42 @@ def iterNeg : ℕ → Formula Rel Var → Formula Rel Var
 
 end Core
 
+end Formula
+
+/-- Elementary modality in $\mathbf{ID}_3$: intuitionistic negation `¬` or dual negation `D`
+(for arbitrary modality strings `M` in `Section 2`, line 305). -/
+inductive Modality : Type
+  /-- Intuitionistic negation `¬`. -/
+  | neg : Modality
+  /-- Dual intuitionistic negation `D`. -/
+  | dualNeg : Modality
+  deriving DecidableEq, Repr
+
+namespace Formula
+
+section ModalityStrings
+variable {Rel : ℕ+ → Type u} {Var : Type v}
+
+/-- Apply a list `M : List Modality` of modalities from left to right to a formula `φ`. -/
+@[expose] def applyModalities (M : List Modality) (φ : Formula Rel Var) : Formula Rel Var :=
+  M.foldr (fun m ψ ↦ match m with | .neg => .neg ψ | .dualNeg => .dualNeg ψ) φ
+
+@[simp] theorem applyModalities_nil (φ : Formula Rel Var) :
+    applyModalities ([] : List Modality) φ = φ := rfl
+
+@[simp] theorem applyModalities_cons_neg (M : List Modality) (φ : Formula Rel Var) :
+    applyModalities (.neg :: M) φ = .neg (applyModalities M φ) := rfl
+
+@[simp] theorem applyModalities_cons_dualNeg (M : List Modality) (φ : Formula Rel Var) :
+    applyModalities (.dualNeg :: M) φ = .dualNeg (applyModalities M φ) := rfl
+
+end ModalityStrings
+
 section Vars
 variable {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
 
 /-- Finite set of all free variable occurrences in a formula. -/
-def freeVars : Formula Rel Var → Finset Var
+@[expose] def freeVars : Formula Rel Var → Finset Var
   | .bot => ∅
   | .rel _ _ args => Finset.univ.image args
   | .and α β => α.freeVars ∪ β.freeVars
@@ -321,10 +351,10 @@ theorem freeVars_imp (α β : Formula Rel Var) :
   simp [imp]
 
 /-- A formula is closed (a sentence) if it has no free variables. -/
-def IsClosed (φ : Formula Rel Var) : Prop := φ.freeVars = ∅
+@[expose] def IsClosed (φ : Formula Rel Var) : Prop := φ.freeVars = ∅
 
 /-- Finite set of all variables (free or bound) occurring in a formula. -/
-def allVars : Formula Rel Var → Finset Var
+@[expose] def allVars : Formula Rel Var → Finset Var
   | .bot => ∅
   | .rel _ _ args => Finset.univ.image args
   | .and α β => α.allVars ∪ β.allVars
@@ -420,7 +450,7 @@ theorem mapVars_congr_allVars {Var' : Type*} {f g : Var → Var'} {φ : Formula 
 
 /-- Capture-avoiding single-variable substitution `φ[y/x]`, renaming bound binders via `freshVar`
 when necessary whenever `[Infinite Var]`. -/
-noncomputable def subst [Infinite Var] (x y : Var) : Formula Rel Var → Formula Rel Var
+@[expose] noncomputable def subst [Infinite Var] (x y : Var) : Formula Rel Var → Formula Rel Var
   | .bot => .bot
   | .rel n r args => .rel n r (fun i ↦ if args i = x then y else args i)
   | .and α β => .and (α.subst x y) (β.subst x y)
@@ -715,11 +745,11 @@ variable {Rel : ℕ+ → Type u} {Var : Type v}
 instance instInhabited : Inhabited (ModalFormula Rel Var) := ⟨.bot⟩
 
 /-- Syntactic verum `⊤ := ¬⊥`. -/
-def top : ModalFormula Rel Var := .neg .bot
+@[expose] def top : ModalFormula Rel Var := .neg .bot
 
 /-- Defined conditional `α → β := ¬(α ∧ ¬β) ∧ (¬□α ∨ β)` in $\mathbf{I}\Box_3$
 (Section 2.1, line 392). -/
-def imp (α β : ModalFormula Rel Var) : ModalFormula Rel Var :=
+@[expose] def imp (α β : ModalFormula Rel Var) : ModalFormula Rel Var :=
   .and (.neg (.and α (.neg β))) (.or (.neg (.box α)) β)
 
 /-- Definitional formula for `ModalFormula.imp`. -/
@@ -729,11 +759,11 @@ theorem imp_def (α β : ModalFormula Rel Var) :
 
 /-- Defined biconditional `α ↔ β := (α → β) ∧ (β → α)` in $\mathbf{I}\Box_3$
 (Section 2.1, line 392). -/
-def biimp (α β : ModalFormula Rel Var) : ModalFormula Rel Var :=
+@[expose] def biimp (α β : ModalFormula Rel Var) : ModalFormula Rel Var :=
   .and (α.imp β) (β.imp α)
 
 /-- Structural size of a modal formula. -/
-def size : ModalFormula Rel Var → ℕ
+@[expose] def size : ModalFormula Rel Var → ℕ
   | .bot => 1
   | .rel _ _ _ => 1
   | .and α β => α.size + β.size + 1
@@ -744,7 +774,7 @@ def size : ModalFormula Rel Var → ℕ
   | .ex _ α => α.size + 1
 
 /-- Map a function `f : Var → Var'` across all variable occurrences in a modal formula. -/
-def mapVars {Var' : Type*} (f : Var → Var') : ModalFormula Rel Var → ModalFormula Rel Var'
+@[expose] def mapVars {Var' : Type*} (f : Var → Var') : ModalFormula Rel Var → ModalFormula Rel Var'
   | .bot => .bot
   | .rel n r args => .rel n r (fun i ↦ f (args i))
   | .and α β => .and (α.mapVars f) (β.mapVars f)
@@ -826,6 +856,7 @@ section Vars
 variable {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
 
 /-- Finite set of free variables in a modal formula. -/
+@[expose]
 def freeVars : ModalFormula Rel Var → Finset Var
   | .bot => ∅
   | .rel _ _ args => Finset.univ.image args
@@ -851,6 +882,7 @@ def freeVars : ModalFormula Rel Var → Finset Var
     (ModalFormula.ex x α).freeVars = α.freeVars.erase x := rfl
 
 /-- Finite set of all variables (free or bound) occurring in a modal formula. -/
+@[expose]
 def allVars : ModalFormula Rel Var → Finset Var
   | .bot => ∅
   | .rel _ _ args => Finset.univ.image args
@@ -934,6 +966,7 @@ theorem mapVars_congr_allVars {Var' : Type*} {f g : Var → Var'} {φ : ModalFor
       (ih fun v hv ↦ h v (Finset.mem_insert_of_mem hv))
 
 /-- Capture-avoiding substitution `φ[y/x]` on modal formulas. -/
+@[expose]
 noncomputable def subst [Infinite Var] (x y : Var) :
     ModalFormula Rel Var → ModalFormula Rel Var
   | .bot => .bot
@@ -1104,6 +1137,44 @@ theorem freeVars_subst_subset [Infinite Var] (x y : Var) (φ : ModalFormula Rel 
     · exact Finset.mem_insert_of_mem (Finset.mem_erase.mpr
         ⟨hvx, Finset.mem_erase.mpr ⟨hv.1, hvα⟩⟩)
 
+/-- Substituting for a variable `x ∉ φ.freeVars` leaves `φ` completely unchanged. -/
+theorem subst_eq_self_of_notMem_freeVars [Infinite Var] {x : Var} (y : Var)
+    {φ : ModalFormula Rel Var} (hx : x ∉ φ.freeVars) : φ.subst x y = φ := by
+  induction φ with
+  | bot => simp
+  | rel n r args =>
+    simp only [subst_rel]
+    congr 1; funext i
+    split_ifs with hix
+    · exfalso; exact hx (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, hix⟩)
+    · rfl
+  | and α β h₁ h₂ =>
+    simp only [freeVars_and, Finset.mem_union, not_or] at hx
+    simp [h₁ hx.1, h₂ hx.2]
+  | or α β h₁ h₂ =>
+    simp only [freeVars_or, Finset.mem_union, not_or] at hx
+    simp [h₁ hx.1, h₂ hx.2]
+  | neg α h => rw [subst_neg, h hx]
+  | box α h => rw [subst_box, h hx]
+  | all z α h =>
+    rw [subst]
+    split_ifs with hzx hzy
+    · rfl
+    · exfalso
+      simp only [freeVars_all, Finset.mem_erase, not_and] at hx
+      exact hx (Ne.symm hzx) hzy.2
+    · simp only [freeVars_all, Finset.mem_erase, not_and] at hx
+      exact congrArg (ModalFormula.all z) (h (hx (Ne.symm hzx)))
+  | ex z α h =>
+    rw [subst]
+    split_ifs with hzx hzy
+    · rfl
+    · exfalso
+      simp only [freeVars_ex, Finset.mem_erase, not_and] at hx
+      exact hx (Ne.symm hzx) hzy.2
+    · simp only [freeVars_ex, Finset.mem_erase, not_and] at hx
+      exact congrArg (ModalFormula.ex z) (h (hx (Ne.symm hzx)))
+
 end Vars
 
 end ModalFormula
@@ -1115,6 +1186,7 @@ variable {Rel : ℕ+ → Type u} {Var : Type v}
 
 /-- Translation `()^t : 𝔉_D → 𝔉_□` replacing every occurrence of `D` by `¬□`
 (Section 2.2, line 561). -/
+@[expose]
 def Formula.toModal : Formula Rel Var → ModalFormula Rel Var
   | .bot => .bot
   | .rel n r args => .rel n r args
@@ -1127,6 +1199,7 @@ def Formula.toModal : Formula Rel Var → ModalFormula Rel Var
 
 /-- Translation `()^s : 𝔉_□ → 𝔉_D` replacing every occurrence of `□` by `¬D`
 (Section 2.2, line 562). -/
+@[expose]
 def ModalFormula.toFormula : ModalFormula Rel Var → Formula Rel Var
   | .bot => .bot
   | .rel n r args => .rel n r args

@@ -45,7 +45,7 @@ canonical `Mathlib` and `PaperLib` carriers:
 ## Source correspondence
 
 Compiled source `main.tex` (`arXiv:2505.10947v1`):
-- `\label{example:scalar_lqr}` (`main.tex:331-338`) and Example 4.7 (`main.tex:441-445`):
+- Example 3.3 (`main.tex:331-338`) and Example 4.7 (`main.tex:441-445`):
   `scalarA`, `scalarB`, `scalarC`, `scalarR`, `scalarUndiscountedP`, `scalarDiscountedP`,
   `scalar_lqr_stabilizable`, `scalar_lqr_detectable`, `scalar_lqr_discounted_dare`,
   `scalar_lqr_undiscounted_dare`, `scalar_lqr_gain_eq`, `scalar_lqr_schurStable_iff`,

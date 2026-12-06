@@ -36,7 +36,7 @@ and Remark 4.4 of `arXiv:2501.11652v2`) on the concrete periodic kernels `reflPi
 (`\overline{H}_{m, M}`), `reflGreen` (`\overline{G}_m`), `secondOrderGreen` (`G_m`, order `n = 2`),
 `simplePieceGreen` (`H_{m, M}`), and `simpleGreen` (`G_m`). It also bridges
 `IsReflPiecewiseSolution` to the classical-piecewise solution space `Ω^1` and establishes the
-guarded-vs-unguarded `\label{igualdadM}` discrepancy.
+guarded-vs-unguarded Eq. (4.10) discrepancy.
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ guarded-vs-unguarded `\label{igualdadM}` discrepancy.
   `\overline{H}_{m, M}` and `H_{m, M}`.
 - `Papers.arxiv_2501_11652.igualdadM_unguarded_discrepancy`: guarded `IsGLB` at
   `T = 1, m = π / 6, M_bar = 0, M₀ = (π / 12) * (-1 + √3)` (`M₀ ∉ S_guarded`) vs. failure of
-  the unguarded infimum `\eqref{igualdadM}` due to negative solutions `M ≤ -2`.
+  the unguarded infimum Eq. (4.10) due to negative solutions `M ≤ -2`.
 
 ## Source correspondence
 
@@ -68,7 +68,7 @@ Sections 4.1–4.2 (lines 489–765), Remark 4.4 (lines 830–832), and Section 
 
 ## Formalization Notes
 
-In `\label{igualdadM}` (lines 705–713), omitting the lower guard `M > \overline{M}` admits
+In Eq. (4.10) (lines 705–713), omitting the lower guard `M > \overline{M}` admits
 unboundedly negative fixed points (`M ≤ -2` at `T = 1, m = π / 6, s = 1 / 2`), whereas adding
 `M > \overline{M} = 0` yields `IsGLB S_guarded M₀` with `M₀ = (π / 12) * (-1 + √3) ∉ S_guarded`
 (`igualdadM_unguarded_discrepancy`). Verified under standard Lean axioms.
@@ -1183,7 +1183,7 @@ theorem simplePieceGreen_strictAnti_in_M_of_neg {T m M₀ M₁ : ℝ} (hT : 0 < 
     (continuousAt_simplePieceGreen_snd_off_pt hst)
     (continuousAt_simplePieceGreen_varRHS hT hT1 hmM₁ ht hs hst) hH₁_neg hH₀_neg
 
-/-! ### Guarded vs. unguarded `\label{igualdadM}` discrepancy -/
+/-! ### Guarded vs. unguarded Eq. (4.10) discrepancy -/
 
 private lemma integral_reflGreen_mul_reflPieceGreen_one {m M t s : ℝ}
     (hm : ∀ k : ℤ, m ≠ k * Real.pi / 1) (ht : t ∈ Icc (-1 : ℝ) 1) :
@@ -1198,7 +1198,7 @@ private lemma integral_reflGreen_mul_reflPieceGreen_one {m M t s : ℝ}
   rw [hcongr, intervalIntegral.integral_mul_const, integral_reflGreen_eq_inv zero_lt_one hm ht]
   ring
 
-/-- Counterexample and guarded repair for `\label{igualdadM}` at `T = 1, m = π / 6, M_bar = 0`,
+/-- Counterexample and guarded repair for Eq. (4.10) at `T = 1, m = π / 6, M_bar = 0`,
 `M₀ = (π / 12) * (-1 + √3)`:
 1. `reflPieceGreen 1 (π / 6) M` is strictly positive on `[-1, 1]^2` for all `M ∈ (0, M₀]`.
 2. With the lower guard `0 < M`, `M₀` is the exact `IsGLB` of

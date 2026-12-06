@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, Tren M.
    J. T. Baltussen, W. P. M. H. Heemels, "Data-Driven Stabilization Using Prior Knowledge on
-   Stabilizability and Controllability", arXiv:2510.25452 (v1),
+   Stabilizability and Controllability", arXiv:2510.25452 (v3),
    https://arxiv.org/abs/2510.25452, DOI: https://doi.org/10.1109/TAC.2026.3740618. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 /-!
 # Controllability as Prior Knowledge for Data-Driven Stabilization
 
-This module formalizes Section III of `arXiv:2510.25452v1` (*Data-Driven Stabilization Using
+This module formalizes Section III of `arXiv:2510.25452v3` (*Data-Driven Stabilization Using
 Prior Knowledge on Stabilizability and Controllability*), proving that prior knowledge of
 controllability (`SigmaCont`) provides no advantage over no prior knowledge for data-driven
 state-feedback stabilization under standard Lean axioms:
@@ -60,15 +60,15 @@ state-feedback stabilization under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `controllability.tex`:
-* `\label{lem:cont_direct}` (`controllability.tex:40-53`):
+* Lemma 7 (`controllability.tex:40-53`):
   `isControllable_add_smul_except_finite`, `finite_not_isControllable_add_smul`.
-* `\label{lem:horn_2.4.P10}` (`controllability.tex:57-60`):
+* Lemma 8 (`controllability.tex:57-60`):
   `charpoly_eq_iff_trace_pow_eq_le`, `roots_charpoly_eq_iff_trace_pow_eq`.
-* `\label{lem:A+delta*B}` (`controllability.tex:64-79`):
+* Lemma 9 (`controllability.tex:64-70`):
   `isNilpotent_and_forall_isSchurStable_add_smul`.
-* `\label{th:1}` (`controllability.tex:5-13, 87-103`):
+* Theorem 5 (`controllability.tex:5-13, 78-84`):
   `isSchurStable_of_forall_mem_sigmaD_inter_sigmaCont`, `isPkInformative_sigmaCont_iff`.
-* `\label{ex:2}`, `\label{fig:1}` (`controllability.tex:18-36`):
+* Example 6 and Figure 1 (`controllability.tex:18-36`):
   `ex2Xminus`, `ex2Uminus`, `ex2Xplus`, `ex2_mem_sigmaD_iff`, `ex2_mem_sigmaCont_iff`,
   `ex2_not_mem_sigmaCont_iff`, `ex2_sigmaD_sdiff_sigmaCont`, `ex2_not_isInformative`,
   `ex2_not_isPkInformative`, `ex2_isSchurStable_red_point_of_forall_mem_sigmaD_inter_sigmaCont`.

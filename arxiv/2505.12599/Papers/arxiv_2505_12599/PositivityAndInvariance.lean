@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Zhou, Shu Liu, Xinzhe Zuo, Wuchen Li,
-   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599,
+   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599v3,
    https://arxiv.org/abs/2505.12599. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,8 +16,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Normalizing-Constant Invariance and Strict Positivity of Accelerated MCMC
 
-This module formalizes under standard Lean axioms Sections 4.1–4.2, Table 2 row 1, and Appendix D
-(lines 1146–1175) of `arXiv:2505.12599`: scaling and exact normalizing-constant (`Z`) invariance
+This module formalizes under standard Lean axioms Sections 4.1–4.2, Table 2 row 1, and Appendix E
+(lines 1544–1573) of `arXiv:2505.12599v3`: scaling and exact normalizing-constant (`Z`) invariance
 under Metropolis–Hastings transition rates, the general barrier-kernel positivity theorem
 preventing finite-time boundary hitting, Examples 1 & 2 (`log-Fisher` and `con-Fisher`), and an
 explicit closed-form `Chi-squared` trajectory crossing below zero.
@@ -30,7 +30,7 @@ explicit closed-form `Chi-squared` trajectory crossing below zero.
   `onsagerMatrix_mhRateMatrix_klGenerator_of_ne`, `logFisherInfo_mhRateMatrix_smul_pos`,
   `gradLogFisherInfo_mhRateMatrix_smul_pos`, `isAMCMCSol_logFisher_mhRateMatrix_smul_pos`,
   `amcmcJumpGenerator_mhRateMatrix_klGenerator_smul_pos`, `freeEnergy_sub_neg_log_eq_discreteKLDiv`.
-* **Section 4.2 barrier-kernel positivity (`thm:positivity`), Examples 1 & 2, and sign crossing**:
+* **Section 4.2 barrier-kernel positivity (Theorem 5), Examples 1 & 2, and sign crossing**:
   `IsBarrierPairKernel`, `pairKernelPotential`, `pairKernelPotential_nonneg`,
   `exists_pos_lower_bound_of_isBarrierPairKernel`, `uniform_positivity_of_hamiltonian_le`,
   `amcmc_uniform_positivity`, `pos_at_endpoint_of_uniform_positivity`, `logFisherPairKernel`,
@@ -41,10 +41,10 @@ explicit closed-form `Chi-squared` trajectory crossing below zero.
 
 ## Source correspondence
 
-`main.tex`:
-* Section 4.1 (`\label{sub:normalizing}`, lines 499–509) and Figures 4–5 captions (lines 920, 943).
-* Section 4.2 (`\label{sub:positivity}`, Examples 1–2, Table 2 row 1,
-  lines 511–537) and Appendix D (lines 1146–1175).
+`main.tex` (`arXiv:2505.12599v3`):
+* Section 4.1 (lines 535–545) and Figures 4, 8, 9, 10 captions (lines 1060, 1180, 1270, 1652).
+* Section 4.2 (Theorem 5, Examples 1–2, Table 2 row 1, lines 547–572) and Appendix E (proof of
+  Theorem 5, lines 1544–1573).
 
 ## Formalization Notes
 
@@ -114,7 +114,7 @@ theorem onsagerMatrix_mhRateMatrix_klGenerator_smul_pos {Z : ℝ} (hZ : 0 < Z)
   congr 2; ext i j
   exact edgeWeight_mul_stateMobility_klGenerator_smul_pos hZ hπ hp q i j
 
-/-- Off-diagonal closed form of the `KL` / `log-Fisher` Onsager matrix matching `main.tex` line 508:
+/-- Off-diagonal closed form of the `KL` / `log-Fisher` Onsager matrix matching `main.tex` line 544:
 $K_{ij}(p) = -Q^{\mathrm{MH}}_{ij}\frac{p_i - p_j(\pi_i/\pi_j)}{\log((\pi_j/\pi_i)(p_i/p_j))}$
 whenever $i \ne j$ and $p_i/\pi_i \ne p_j/\pi_j$. -/
 theorem onsagerMatrix_mhRateMatrix_klGenerator_of_ne {π p : V → ℝ} (q : Matrix V V ℝ)
@@ -222,8 +222,8 @@ theorem amcmcJumpGenerator_mhRateMatrix_klGenerator_smul_pos {Z : ℝ} (hZ : 0 <
   simp only [Matrix.of_apply]
   rw [edgeWeight_mul_stateMobility_klGenerator_smul_pos hZ hπ hp q i j]
 
-/-- Variational free-energy identity (`main.tex` Figures 4–5 captions, lines 920 and 943): for
-$p \in \mathbb{P}(V)$, $\pi > 0$, and $Z > 0$,
+/-- Variational free-energy identity (`main.tex` Figures 4, 8, 9, 10 captions, lines 1060, 1180,
+1270, and 1652): for $p \in \mathbb{P}(V)$, $\pi > 0$, and $Z > 0$,
 $\sum_i p_i \log\frac{p_i}{Z \pi_i} - (-\log Z) = \mathrm{D}_{\mathrm{KL}}(p \| \pi)$. -/
 theorem freeEnergy_sub_neg_log_eq_discreteKLDiv {π p : V → ℝ}
     (hp : ProbabilityTheory.IsProbDist p) (hπ : ∀ i, 0 < π i) {Z : ℝ} (hZ : 0 < Z) :
@@ -243,16 +243,17 @@ theorem freeEnergy_sub_neg_log_eq_discreteKLDiv {π p : V → ℝ}
 
 end NormalizingConstantInvariance
 
-/-! ### 2. Barrier-kernel positivity (`thm:positivity`), Examples 1–2, and sign crossing -/
+/-! ### 2. Barrier-kernel positivity (Theorem 5), Examples 1–2, and sign crossing -/
 
 section PositivityAndBarrierKernels
 variable {V : Type*}
 
-/-- Barrier pair-kernel hypothesis of Theorem `thm:positivity` (`main.tex` lines 518–523): a family
+/-- Barrier pair-kernel hypothesis of Theorem 5 (`main.tex` lines 551–562): a family
 $F : \mathbb{R} \to \mathbb{R} \to \mathbb{R}$ (writing `F r₀ r` for $F_{r_0}(r)$) on $(0, \infty)$
 that is nonnegative with unique zero at $r = r_0$, blows up to $+\infty$ as $r \to 0^+$, is
 strictly decreasing on $(0, r_0]$, and is strictly increasing in $r_0 > 0$ at any fixed
 $r \in (0, r_0]$. -/
+@[nolint defsWithUnderscore]
 def IsBarrierPairKernel (F : ℝ → ℝ → ℝ) : Prop :=
   (∀ r₀ > 0, ∀ r > 0, 0 ≤ F r₀ r ∧ (F r₀ r = 0 ↔ r = r₀)) ∧
     (∀ r₀ > 0, Filter.Tendsto (F r₀) (nhdsWithin 0 (Set.Ioi 0)) Filter.atTop) ∧
@@ -276,7 +277,8 @@ lemma isBarrierPairKernel_def (F : ℝ → ℝ → ℝ) :
         ∀ r₀ > 0, ∀ r₁ > r₀, ∀ r ∈ Set.Ioc 0 r₀, F r₀ r < F r₁ r := by rfl
 
 /-- Pairwise kernel potential $\mathcal{U}(p) = \frac{1}{4}\sum_{i, j \in V}
-F_{p_i/\pi_i}(p_j/\pi_j)\,\omega_{ij}$ of Theorem `thm:positivity`. -/
+F_{p_i/\pi_i}(p_j/\pi_j)\,\omega_{ij}$ of Theorem 5. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairKernelPotential [Fintype V] (F : ℝ → ℝ → ℝ) (ω : Matrix V V ℝ)
     (π p : V → ℝ) : ℝ :=
   (1 / 4 : ℝ) * ∑ i, ∑ j, F (p i / π i) (p j / π j) * ω i j
@@ -330,8 +332,8 @@ private lemma exists_relPow_of_reflTransGen {r : V → V → Prop} {x y : V}
 section FintypePositivity
 variable [Fintype V]
 
-/-- **Theorem `thm:positivity` (core uniform sublevel lower bound, `main.tex` lines 515–526 and
-1146–1175)**: given $\pi \in \mathbb{P}_+(V)$, an irreducible Markov generator $Q$, a barrier pair
+/-- **Theorem 5 (core uniform sublevel lower bound, `main.tex` lines 551–562 and
+1544–1573)**: given $\pi \in \mathbb{P}_+(V)$, an irreducible Markov generator $Q$, a barrier pair
 kernel $F$, and any energy bound $C \in \mathbb{R}$, there exists $\varepsilon > 0$ depending only
 on $(\pi, Q, F, C)$ such that every $p \in \mathbb{P}_+(V)$ with
 `pairKernelPotential F (edgeWeight π Q) π p ≤ C` satisfies $p_i > \varepsilon$ for all $i \in V$.
@@ -492,7 +494,7 @@ theorem pos_at_endpoint_of_uniform_positivity {p : ℝ → V → ℝ} {T ε : �
   · exact lt_of_lt_of_le (half_lt_self hε) (hle i)
   · exact lt_trans (half_lt_self hε) (hbound t ⟨ht.1, hlt⟩ i)
 
-/-- **Theorem `thm:positivity` (damped Hamiltonian trajectory form, `main.tex` lines 515–526)**:
+/-- **Theorem 5 (damped Hamiltonian trajectory form, `main.tex` lines 551–562)**:
 for any `IsAMCMCSol` trajectory on a convex interval $s \subseteq [0, \infty)$ containing $0$ with
 $p(0) \in \mathbb{P}_+(V)$ and $\gamma(t) \ge 0$, if $\Theta$ is symmetric and off-diagonally
 nonnegative on positive states and chain-rule differentiable along with
@@ -600,7 +602,8 @@ theorem amcmc_uniform_positivity [DecidableEq V] {π : V → ℝ} {Q : Matrix V 
 /-! #### 2.1 Example 1: `log-Fisher` pair kernel and trajectory uniform positivity -/
 
 /-- Pair kernel $F_{r_0}(r) = (\log r_0 - \log r)(r_0 - r)$ of the `log-Fisher` potential
-(`main.tex` Example 1, lines 528–530). -/
+(`main.tex` Example 1, lines 564–566). -/
+@[nolint defsWithUnderscore]
 noncomputable def logFisherPairKernel (r₀ r : ℝ) : ℝ :=
   (Real.log r₀ - Real.log r) * (r₀ - r)
 
@@ -633,7 +636,7 @@ private lemma sub_log_mul_sub_eq_zero_iff {x y : ℝ} (hx : 0 < x) (hy : 0 < y) 
   · exact Real.log_injOn_pos hx hy (sub_eq_zero.mp hlog)
   · exact sub_eq_zero.mp hlin
 
-/-- **Example 1 (`main.tex` lines 528–530 and 536)**: `logFisherPairKernel` satisfies all four
+/-- **Example 1 (`main.tex` lines 564–566 and 572)**: `logFisherPairKernel` satisfies all four
 conditions of `IsBarrierPairKernel`. -/
 theorem isBarrierPairKernel_logFisherPairKernel : IsBarrierPairKernel logFisherPairKernel := by
   refine ⟨fun r₀ hr₀ r hr ↦ ⟨sub_log_mul_sub_nonneg hr₀ hr,
@@ -701,7 +704,8 @@ theorem logFisher_uniform_positivity [DecidableEq V] {π : V → ℝ} {Q : Matri
 /-! #### 2.2 Example 2: `con-Fisher` squared-log pair kernel and trajectory uniform positivity -/
 
 /-- Squared-logarithmic pair kernel $F_{r_0}(r) = (\log r_0 - \log r)^2 \theta$ of the `con-Fisher`
-potential (`main.tex` Example 2, lines 532–534). -/
+potential (`main.tex` Example 2, lines 568–570). -/
+@[nolint defsWithUnderscore]
 noncomputable def sqLogPairKernel (θ r₀ r : ℝ) : ℝ :=
   (Real.log r₀ - Real.log r) ^ 2 * θ
 
@@ -713,7 +717,7 @@ lemma sqLogPairKernel_def (θ r₀ r : ℝ) :
 @[simp, grind =] lemma sqLogPairKernel_apply (θ r₀ r : ℝ) :
     sqLogPairKernel θ r₀ r = (Real.log r₀ - Real.log r) ^ 2 * θ := by rfl
 
-/-- **Example 2 (`main.tex` lines 532–534 and 536)**: for every $\theta > 0$,
+/-- **Example 2 (`main.tex` lines 568–570 and 572)**: for every $\theta > 0$,
 `sqLogPairKernel θ` satisfies all four conditions of `IsBarrierPairKernel`. -/
 theorem isBarrierPairKernel_sqLogPairKernel {θ : ℝ} (hθ : 0 < θ) :
     IsBarrierPairKernel (sqLogPairKernel θ) := by
@@ -752,7 +756,7 @@ theorem pairKernelPotential_sqLogPairKernel_one (ω : Matrix V V ℝ) (π p : V 
 
 /-- Uniform strict positivity along any `con-Fisher` trajectory on a convex time domain
 $s \subseteq [0, \infty)$ containing $0$ with $p(0) \in \mathbb{P}_+(V)$ and general symmetric
-off-diagonally positive mobility matrix $\Theta$ (`main.tex` Example 2, lines 532–536). -/
+off-diagonally positive mobility matrix $\Theta$ (`main.tex` Example 2, lines 568–572). -/
 theorem conFisher_uniform_positivity [DecidableEq V] {π : V → ℝ} {Q Θ : Matrix V V ℝ}
     {γ : ℝ → ℝ} {p ψ : ℝ → V → ℝ} {s : Set ℝ}
     (hs : Convex ℝ s) (h0 : (0 : ℝ) ∈ s) (ht_nn : ∀ t ∈ s, 0 ≤ t)
@@ -822,7 +826,7 @@ end FintypePositivity
 
 /-! #### 2.3 Explicit `Fin 2` `Chi-squared` trajectory violating strict positivity -/
 
-/-- Closed-form `Fin 2` witness (`main.tex` Table 2 row 1 and line 513): on the reversible
+/-- Closed-form `Fin 2` witness (`main.tex` Table 2 row 1 and line 549): on the reversible
 two-state Markov chain with uniform target $\pi = (\frac{1}{2}, \frac{1}{2})$, irreducible
 generator $Q = \begin{bmatrix} -1 & 1 \\ 1 & -1 \end{bmatrix}$, positive damping $\gamma = 3$, and
 strictly positive initial distribution $p(0) = (\frac{1}{2}, \frac{1}{2})$, there exists a global

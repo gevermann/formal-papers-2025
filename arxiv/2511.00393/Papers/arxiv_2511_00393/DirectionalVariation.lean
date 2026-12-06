@@ -44,11 +44,11 @@ multidimensional coordinate-slice propagation characterizing signed cuboid indic
 
 Yongjie Shi and Chengjie Yu, *Sharp Gagliardo-Nirenberg inequality and logarithmic Sobolev
 inequality on integer lattices*, `arXiv:2511.00393v1`
-(`Sharp-Gagliardo-Nirenberg-2025-10-30.tex`, Section 3, proof of `\label{thm-G-N}`, lines
+(`Sharp-Gagliardo-Nirenberg-2025-10-30.tex`, Section 3, proof of Theorem 1.1, lines
 333–369):
-* `\label{eq-f}` (lines 334–348): `two_mul_eq_sum_Ico_sub_add_sum_Ico_sub`,
+* Eq. (3.14) (lines 334–348): `two_mul_eq_sum_Ico_sub_add_sum_Ico_sub`,
   `abs_le_half_integral_abs_sub_succ`, `iSup_abs_le_half_integral_abs_sub_succ`.
-* `\label{eq-|f|}` and `\label{eq-abs-f}` (lines 354–369):
+* Eq. (3.15) and Eq. (3.16) (lines 354–369):
   `integral_abs_sub_succ_indicator_Icc`, `eq_smul_indicator_Icc_of_abs_eq_half_integral`,
   `eq_smul_indicator_pi_Icc_of_slice_eq`.
 

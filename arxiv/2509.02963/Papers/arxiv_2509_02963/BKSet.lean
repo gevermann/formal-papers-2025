@@ -57,30 +57,26 @@ compatibility by BK-sets together with the upper-interval order isomorphism on b
 ## Source correspondence
 
 Corresponds to `260213.tex`:
-- `\label{Theorem. Independent in polymatroid iff idependent in matroid}` (and l. 251):
+- Theorem 1.1 & Corollary 1.2 (`260213.tex`, ll. 226–254):
   `isIndep_iff_inducedMatroid_eq_freeOn`, `isIndep_iff_forall_inducedMatroid_isFlat`,
   `IsIndep.inducedMatroidFlatOrderIso`, `IsIndepSet.inducedMatroid_indep`,
   `isIndepSet_iff_inducedMatroid_indep`.
-- `\label{Proposition. Dependent in polymatroid dependent in matroid}` (and l. 280):
+- Proposition 1.3 & Corollary 1.4 (`260213.tex`, ll. 256–283):
   `isDepSet_iff_inducedMatroid_dep`, `isDep_iff_inducedMatroid_dep`,
   `inducedMatroid_dep_of_defect_lt_zero`, `exists_subset_defect_lt_zero_of_inducedMatroid_dep`.
-- `\label{Lemma. In essential, f(E)=00003Df(E=00005Ca)}`,
-  `\label{Lemma. Circuits have negative defect}`, `\label{Lemma. C=00005Ce is a BK-set}`,
-  `\label{Corollary. Defect of circuits is -1}`:
+- Lemma 1.5, Lemma 1.6, Lemma 1.7, and Corollary 1.8 (`260213.tex`, ll. 287–329):
   `IsEssential.rk_eq_rk_sdiff_singleton`, `IsEssentialSet.rk_eq_rk_sdiff_singleton`,
   `inducedMatroid_defect_lt_zero_of_isCircuit`, `inducedMatroid_isEssentialSet_of_isCircuit`,
   `inducedMatroid_isBKSet_sdiff_singleton_of_isCircuit`,
   `inducedMatroid_defect_eq_neg_one_of_isCircuit`.
-- `\label{Proposition. Oxley Circuits}`, `\label{Lemma. Value of f equal}`,
-  `\label{Lemma. Basis change}`, `\label{Theorem. Basis have the same defect}` (and l. 383):
+- Proposition 1.9, Lemma 1.10, Lemma 1.11, Theorem 1.12, and Corollary 1.13
+  (`260213.tex`, ll. 333–385):
   `existsUnique_isCircuit_subset_insert`, `existsUnique_isCircuit_subset_insert'`,
   `rk_eq_rk_insert_of_inducedMatroid_indep_dep`, `defect_eq_defect_insert_sdiff_of_isBase`,
   `inducedMatroid_defect_nonneg_of_isBase`, `inducedMatroid_defect_eq_of_isBase`,
   `inducedMatroid_rk_eq_of_isBase`.
-- `\label{Lemma. The union and intersection of BK-sets are BK-sets}`,
-  `\label{Corollary. Distributice lattice of BK-subsets}`, Remark 1.16 (`260213.tex`, ll. 409–413),
-  `\label{Lemma. Ecah basis contains a BK-set}`,
-  `\label{Theorem. Each basis contains a unique maxamal BK-subtuple}`:
+- Lemma 1.14, Corollary 1.15, Remark 1.16 (`260213.tex`, ll. 409–413), Lemma 1.17, and
+  Theorem 1.18 (`260213.tex`, ll. 389–437):
   `IsIndepSet.isBKSet_inter`, `IsIndepSet.isBKSet_union`, `IsIndep.isBKSet_inter`,
   `IsIndep.isBKSet_union`, `BKSet.instLattice`, `BKSet.instDistribLattice`, `BKSet.instOrderTop`,
   `BKSet.instBoundedOrder`, `isIndep_restrict_of_isBase`,
@@ -88,8 +84,7 @@ Corresponds to `260213.tex`:
   `exists_nonempty_isBKSet_subset_of_isBase_of_forall_rk_pos`, `lemma_1_17_counterexample`,
   `maxBKInBase`, `maxBKInBase_isBKSet`, `isGreatest_maxBKInBase`,
   `existsUnique_maximal_isBKSet_subset_of_isBase`.
-- `\label{Lemma. Contraction by BK does not change defect}` (and l. 766),
-  `\label{Proposition. Polymatroid contraction by BK}`, Remark 4.5 (`260213.tex`, ll. 799–803):
+- Lemma 4.2, Corollary 4.3, Proposition 4.4, and Remark 4.5 (`260213.tex`, ll. 757–803):
   `IsBKSet.contract_defect_eq_defect_union`, `IsBKSet.contract_defect_sdiff_eq_defect`,
   `lemma_4_2_counterexample`, `IsBKSet.contract_isBKSet_iff`,
   `IsBKSet.contractBKSetOrderIso`, `IsBKSet.contract_inducedMatroid`, `IsIndep.contract`,
@@ -99,26 +94,23 @@ Corresponds to `260213.tex`:
 
 Two statement refinements in the compiled source are accompanied by sharp repaired theorems and
 realizable subspace counterexamples over `ℚ`:
-1. In `\label{Lemma. Ecah basis contains a BK-set}` (Lemma 1.17, `260213.tex` l. 416), when all
-   circuits of `P.inducedMatroid` are loops (`P.rk {e} = 0`), the unique circuit in `insert e B`
-   (`e ∈ P.E \ B`) is `{e}`, giving `C \ {e} = ∅`; every basis contains a nonempty BK-subset
-   whenever `IsDep (P.delete {e ∈ P.E | P.rk {e} = 0})`
-   (`exists_nonempty_isBKSet_subset_of_isBase`,
+1. In Lemma 1.17 (`260213.tex`, l. 416), when all circuits of `P.inducedMatroid` are loops
+   (`P.rk {e} = 0`), the unique circuit in `insert e B` (`e ∈ P.E \ B`) is `{e}`, giving
+   `C \ {e} = ∅`; every basis contains a nonempty BK-subset whenever
+   `IsDep (P.delete {e ∈ P.E | P.rk {e} = 0})` (`exists_nonempty_isBKSet_subset_of_isBase`,
    `exists_nonempty_isBKSet_subset_of_isBase_of_forall_rk_pos`, counterexample
-   `lemma_1_17_counterexample`), while
-   `\label{Theorem. Each basis contains a unique maxamal BK-subtuple}`
+   `lemma_1_17_counterexample`), while Theorem 1.18
    (`existsUnique_maximal_isBKSet_subset_of_isBase`) holds unconditionally.
-2. In `\label{Lemma. Contraction by BK does not change defect}` (Lemma 4.2, `260213.tex` l. 758),
-   for a BK-set `K` and `I ⊆ P.E \ K`, `(P.contract K).defect I = P.defect (I ∪ K)`
-   (`IsBKSet.contract_defect_eq_defect_union`, and
+2. In Lemma 4.2 (`260213.tex`, l. 758), for a BK-set `K` and `I ⊆ P.E \ K`,
+   `(P.contract K).defect I = P.defect (I ∪ K)` (`IsBKSet.contract_defect_eq_defect_union`, and
    `(P.contract K).defect (J \ K) = P.defect J` for `K ⊆ J ⊆ P.E` in
-   `IsBKSet.contract_defect_sdiff_eq_defect`), with counterexample
-   `lemma_4_2_counterexample` to `(P.contract K).defect I = P.defect I`.
+   `IsBKSet.contract_defect_sdiff_eq_defect`), with counterexample `lemma_4_2_counterexample` to
+   `(P.contract K).defect I = P.defect I`.
 -/
 
 namespace Papers.arxiv_2509_02963
 
-@[expose] public section
+public section
 
 open Set Function Polymatroid
 open scoped Matroid
@@ -159,7 +151,7 @@ theorem isIndep_iff_forall_inducedMatroid_isFlat (P : Polymatroid α) :
 
 /-- When `P` is an independent polymatroid, `P.inducedMatroid.Flat` is order isomorphic to the
 Boolean algebra `Set P.E` of all subsets of `P.E`. -/
-noncomputable def IsIndep.inducedMatroidFlatOrderIso (P : Polymatroid α) [IsIndep P] :
+@[expose] noncomputable def IsIndep.inducedMatroidFlatOrderIso (P : Polymatroid α) [IsIndep P] :
     P.inducedMatroid.Flat ≃o Set P.E where
   toFun F := Subtype.val ⁻¹' (F : Set α)
   invFun S := ⟨Subtype.val '' S,
@@ -532,7 +524,7 @@ theorem lemma_1_17_counterexample :
   · have : P.defect {(1 : Fin 2)} = 0 := hKBK.defect_eq_zero; omega
 
 /-- The union `⋃₀ {K | K ⊆ B ∧ IsBKSet P K}` of all BK-sets of `P` contained in `B`. -/
-noncomputable def maxBKInBase (P : Polymatroid α) (B : Set α) : Set α :=
+@[expose] noncomputable def maxBKInBase (P : Polymatroid α) (B : Set α) : Set α :=
   ⋃₀ {K | K ⊆ B ∧ IsBKSet P K}
 
 /-- Unfolded definition of `maxBKInBase`. -/
@@ -727,7 +719,7 @@ theorem IsBKSet.contract_isBKSet_iff {K I : Set α} (hK : IsBKSet P K) (hI : I �
 
 /-- Order isomorphism between the bundled BK-sets of `P.contract K` and the bundled BK-sets of `P`
 containing `⟨K, hK⟩`. -/
-def IsBKSet.contractBKSetOrderIso {K : Set α} (hK : IsBKSet P K) :
+@[expose] def IsBKSet.contractBKSetOrderIso {K : Set α} (hK : IsBKSet P K) :
     BKSet (P.contract K) ≃o {L : BKSet P // (⟨K, hK⟩ : BKSet P) ≤ L} where
   toFun I := ⟨⟨(I : Set α) ∪ K,
     (hK.contract_isBKSet_iff (contract_ground P K ▸ I.subset_ground)).mp I.isBKSet⟩,

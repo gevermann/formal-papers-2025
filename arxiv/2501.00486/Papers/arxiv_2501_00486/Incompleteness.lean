@@ -173,12 +173,14 @@ theorem relContext_def (N : NonStandardModel.{u, v} S) (P : S.Rel) (w : N.World)
     N.relContext P w =
       @dite _ (P = S.eqRel) (Classical.propDecidable (P = S.eqRel))
         (fun _ ↦ N.toFrame.diagRelExtension)
-        (fun h ↦ Frame.Tuple.setToRelExtension (N.interpRel ⟨P, h⟩ w)) := by
-  classical rfl
+        (fun h ↦ Frame.Tuple.setToRelExtension (N.interpRel ⟨P, h⟩ w)) := by rfl
 
 @[simp] theorem relContext_eqRel (N : NonStandardModel.{u, v} S) (w : N.World) :
     N.relContext S.eqRel w = N.toFrame.diagRelExtension := by
-  classical unfold relContext; simp
+  classical
+  change (if h : S.eqRel = S.eqRel then N.toFrame.diagRelExtension
+    else Frame.Tuple.setToRelExtension (N.interpRel ⟨S.eqRel, h⟩ w)) = N.toFrame.diagRelExtension
+  simp
 
 /-- For $P \neq {=}$, `N.relContext P w` is the bundled uniform-arity extension of
 `N.interpRel ⟨P, h⟩ w`. -/
@@ -186,7 +188,8 @@ theorem relContext_of_ne (N : NonStandardModel.{u, v} S) {P : S.Rel} (h : P ≠ 
     (w : N.World) :
     N.relContext P w = Frame.Tuple.setToRelExtension (N.interpRel ⟨P, h⟩ w) := by
   classical
-  unfold relContext
+  change (if h' : P = S.eqRel then N.toFrame.diagRelExtension
+    else Frame.Tuple.setToRelExtension (N.interpRel ⟨P, h'⟩ w)) = _
   split_ifs with heq
   · exact absurd heq h
   · rfl
@@ -202,7 +205,7 @@ theorem relSet_def (N : NonStandardModel.{u, v} S) (P : S.Rel) (w : N.World) :
 
 @[simp] theorem relSet_eqRel (N : NonStandardModel.{u, v} S) (w : N.World) :
     N.relSet S.eqRel w = N.toFrame.diagRelSet := by
-  rw [relSet_def, relContext_eqRel, Frame.val_diagRelExtension]
+  rw [N.relSet_def, N.relContext_eqRel, Frame.val_diagRelExtension]
 
 /-- For $P \neq {=}$, `N.relSet P w` is the image under `Tuple.toList` of `N.interpRel ⟨P, h⟩ w`. -/
 theorem relSet_of_ne (N : NonStandardModel.{u, v} S) {P : S.Rel} (h : P ≠ S.eqRel) (w : N.World) :
@@ -233,12 +236,15 @@ def evalTerm (N : NonStandardModel.{u, v} S) (w : N.World) (X : N.toFrame.RelExt
 @[simp] theorem evalTerm_var (N : NonStandardModel.{u, v} S) (w : N.World)
     (X : N.toFrame.RelExtension) (v : Valuation N.toFrame S) (x : S.Var) :
     N.evalTerm w X v (Term.var x) = (v x).castSort (Term.sort_var x).symm := by
-  unfold evalTerm; rw [Term.recOnTerm_var]
+  unfold evalTerm
+  rw [Term.recOnTerm_var (motive := fun t ↦ N.toFrame.Elem t.sort)]
 
 @[simp] theorem evalTerm_const (N : NonStandardModel.{u, v} S) (w : N.World)
     (X : N.toFrame.RelExtension) (v : Valuation N.toFrame S) (c : S.Const) :
-    N.evalTerm w X v (Term.const c) = (N.interpConst c w X).castSort (Term.sort_const c).symm := by
-  unfold evalTerm; rw [Term.recOnTerm_const]
+    N.evalTerm w X v (Term.const c) =
+      (N.interpConst c w X).castSort (Term.sort_const c).symm := by
+  unfold evalTerm
+  rw [Term.recOnTerm_const (motive := fun t ↦ N.toFrame.Elem t.sort)]
 
 @[simp] theorem evalTerm_app (N : NonStandardModel.{u, v} S) (w : N.World)
     (X : N.toFrame.RelExtension) (v : Valuation N.toFrame S) (f : S.Func)
@@ -247,13 +253,15 @@ def evalTerm (N : NonStandardModel.{u, v} S) (w : N.World) (X : N.toFrame.RelExt
     N.evalTerm w X v (Term.app f args hargs) =
       (N.interpFunc f w X (fun i ↦ (N.evalTerm w X v (args i)).ofLE (hargs i))).castSort
         (Term.sort_app f args hargs).symm := by
-  unfold evalTerm; rw [Term.recOnTerm_app]
+  unfold evalTerm
+  rw [Term.recOnTerm_app (motive := fun t ↦ N.toFrame.Elem t.sort)]
 
 /-- Underlying domain congruence of `NonStandardModel.evalTerm` across equal terms. -/
 theorem evalTerm_val_congr (N : NonStandardModel.{u, v} S) (w : N.World)
     (X : N.toFrame.RelExtension) (v : Valuation N.toFrame S) {t₁ t₂ : Term S} (h : t₁ = t₂) :
     (N.evalTerm w X v t₁).1 = (N.evalTerm w X v t₂).1 := by
-  subst h; rfl
+  cases h
+  exact congrArg Subtype.val (rfl : N.evalTerm w X v t₁ = N.evalTerm w X v t₁)
 
 /-- Updating `v` at a variable `x` not occurring in `t` leaves the non-standard extension of `t`
 unchanged. -/
@@ -268,7 +276,7 @@ theorem evalTerm_update_of_not_mem_vars (N : NonStandardModel.{u, v} S) (w : N.W
   | const _ => simp
   | app _ _ _ ih =>
     simp only [Term.mem_vars_app, not_exists] at hx
-    simp only [evalTerm_app]
+    simp only [N.evalTerm_app]
     congr 1; congr 1; funext i
     rw [ih i (hx i)]
 
@@ -301,7 +309,7 @@ theorem satisfies_rel (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valuati
     N.Satisfies w v (Formula.rel P args hargs) ↔
       List.ofFn (fun i ↦ (N.evalTerm w (N.relContext P w) v (args i)).1) ∈ N.relSet P w := by
   unfold Satisfies
-  rw [Formula.recOnFormula_rel]
+  rw [Formula.recOnFormula_rel (motive := fun _ ↦ N.World → Valuation N.toFrame S → Prop)]
 
 /-- For a non-equality relation symbol $P \neq {=}$, non-standard satisfaction of
 $P(t_1, \dots, t_n)$ holds if and only if the coerced tuple of context-evaluated term extensions
@@ -325,14 +333,14 @@ theorem satisfies_neg (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valuati
     (φ : Formula S) :
     N.Satisfies w v φ.neg ↔ ¬ N.Satisfies w v φ := by
   unfold Satisfies
-  rw [Formula.recOnFormula_neg]
+  rw [Formula.recOnFormula_neg (motive := fun _ ↦ N.World → Valuation N.toFrame S → Prop)]
 
 @[simp]
 theorem satisfies_conj (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valuation N.toFrame S)
     (φ ψ : Formula S) :
     N.Satisfies w v (φ.conj ψ) ↔ N.Satisfies w v φ ∧ N.Satisfies w v ψ := by
   unfold Satisfies
-  rw [Formula.recOnFormula_conj]
+  rw [Formula.recOnFormula_conj (motive := fun _ ↦ N.World → Valuation N.toFrame S → Prop)]
 
 @[simp]
 theorem satisfies_knows (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valuation N.toFrame S)
@@ -343,7 +351,7 @@ theorem satisfies_knows (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valua
           (N.toFrame.toAgent ((N.evalTerm w N.toFrame.emptyRelExtension v s).castSort hs)) →
         N.Satisfies w' v φ := by
   unfold Satisfies
-  rw [Formula.recOnFormula_knows]
+  rw [Formula.recOnFormula_knows (motive := fun _ ↦ N.World → Valuation N.toFrame S → Prop)]
 
 @[simp]
 theorem satisfies_all (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valuation N.toFrame S)
@@ -351,7 +359,7 @@ theorem satisfies_all (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valuati
     N.Satisfies w v (Formula.all x φ) ↔
       ∀ d : N.toFrame.Elem (S.varSort x), N.Satisfies w (v.update x d) φ := by
   unfold Satisfies
-  rw [Formula.recOnFormula_all]
+  rw [Formula.recOnFormula_all (motive := fun _ ↦ N.World → Valuation N.toFrame S → Prop)]
 
 @[simp]
 theorem satisfies_eqTerm (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valuation N.toFrame S)
@@ -360,7 +368,8 @@ theorem satisfies_eqTerm (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valu
       (N.evalTerm w N.toFrame.diagRelExtension v t).1 =
         (N.evalTerm w N.toFrame.diagRelExtension v s).1 := by
   have hlen : (S.relArgSorts S.eqRel).length = 2 := by simp
-  rw [Formula.eqTerm_def, satisfies_rel, relContext_eqRel, relSet_eqRel, ns_list_ofFn_len_two hlen]
+  rw [Formula.eqTerm_def, N.satisfies_rel, N.relContext_eqRel, N.relSet_eqRel,
+    ns_list_ofFn_len_two hlen]
   simpa using Frame.pair_mem_diagRelSet
 
 @[simp]
@@ -369,7 +378,7 @@ theorem satisfies_neTerm (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valu
     N.Satisfies w v (Formula.neTerm t s) ↔
       (N.evalTerm w N.toFrame.diagRelExtension v t).1 ≠
         (N.evalTerm w N.toFrame.diagRelExtension v s).1 := by
-  rw [Formula.neTerm_def, satisfies_neg, satisfies_eqTerm]
+  rw [Formula.neTerm_def, N.satisfies_neg, N.satisfies_eqTerm]
 
 @[simp]
 theorem satisfies_imp (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valuation N.toFrame S)
@@ -384,7 +393,7 @@ theorem satisfies_ex (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valuatio
     (x : S.Var) (φ : Formula S) :
     N.Satisfies w v (Formula.ex x φ) ↔
       ∃ d : N.toFrame.Elem (S.varSort x), N.Satisfies w (v.update x d) φ := by
-  rw [Formula.ex_def, satisfies_neg, satisfies_all]
+  rw [Formula.ex_def, N.satisfies_neg, N.satisfies_all]
   simp only [satisfies_neg, Classical.not_forall, Classical.not_not]
 
 @[simp]
@@ -394,7 +403,7 @@ theorem satisfies_unaryRel (N : NonStandardModel.{u, v} S) (w : N.World)
     N.Satisfies w v (Formula.unaryRel P t hP ht) ↔
       [(N.evalTerm w (N.relContext P w) v t).1] ∈ N.relSet P w := by
   have hlen : (S.relArgSorts P).length = 1 := by simp [hP]
-  rw [Formula.unaryRel_def, satisfies_rel, ns_list_ofFn_len_one hlen]
+  rw [Formula.unaryRel_def, N.satisfies_rel, ns_list_ofFn_len_one hlen]
 
 /-- Characterization of `NonStandardModel.satisfies_unaryRel` directly in terms of
 `N.interpRel`. -/
@@ -587,8 +596,7 @@ def IsNonStandardValid {S : Signature.{u}} (φ : Formula S) : Prop :=
 theorem isNonStandardValid_def {S : Signature.{u}} (φ : Formula S) :
     Formula.IsNonStandardValid.{u, v} φ ↔
       ∀ (N : NonStandardModel.{u, v} S) (w : N.World) (v : Valuation N.toFrame S),
-        N.Satisfies w v φ := by
-  rfl
+        N.Satisfies w v φ := by rfl
 
 /-- Every formula valid in the non-standard semantics is valid in standard TML-semantics, since
 every standard model embeds conservatively into a non-standard model. -/

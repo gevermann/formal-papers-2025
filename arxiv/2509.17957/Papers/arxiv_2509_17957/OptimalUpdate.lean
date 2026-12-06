@@ -10,8 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import PaperLib.Analysis.GibbsMeasuresAs.LogSumExp
 public import Papers.arxiv_2509_17957.Model
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Analytical Optimal Variational Posterior for Linear Affective Utility
@@ -33,8 +38,12 @@ Albarracin, *On the Variational Costs of Changing Our Minds* (`arXiv:2509.17957v
   `q^\star(s)` on full-support priors and likelihoods.
 - `Papers.arxiv_2509_17957.isProbDist_optimalPosterior`: verification that `q^\star` lies on
   the probability simplex.
+- `Papers.arxiv_2509_17957.hasDerivAt_lagrangian_update`: partial derivative of `lagrangian` with
+  respect to coordinate `q(s)` (Appendix A, Eq. 9).
 - `Papers.arxiv_2509_17957.lagrangian_stationarity_optimalPosterior`: first-order stationarity
-  of the augmented Lagrangian at `q^\star`.
+  of the augmented Lagrangian `lagrangian` at `q^\star` via `HasDerivAt` and `deriv`.
+- `Papers.arxiv_2509_17957.eq_optimalPosterior_of_lagrangian_stationarity`: derivation of
+  `q^\star` and Lagrange multiplier `\eta` from `lagrangian` stationarity on the simplex.
 - `Papers.arxiv_2509_17957.linearMotivatedObjective_eq_log_partition_sub_klDiv`: exact
   variational identity
   `\mathcal{F}[q, o] = \lambda \log Z(o) - \lambda D_{\mathrm{KL}}[q \,\|\, q^\star]`.
@@ -51,8 +60,8 @@ Albarracin, *On the Variational Costs of Changing Our Minds* (`arXiv:2509.17957v
 
 - `main.tex` (`arXiv:2509.17957v1`):
   - Section 3: `\lambda \to \infty` limit and Bayesian special case.
-  - Appendix A: ,
-    , partition function `Z(o)`, and .
+  - Appendix A: augmented Lagrangian (Eq. 8), stationarity (Eqs. 9–11),
+    partition function `Z(o)` (Eq. 12), and closed-form optimal posterior (Eq. 13).
 
 ## Formalization Notes
 
@@ -83,26 +92,12 @@ lemma boltzmannWeight_def (p lik c : S → ℝ) (alpha lam : ℝ) (s : S) :
       else p s * Real.exp ((c s + alpha * Real.log (lik s)) / lam) := by
   rw [boltzmannWeight]
 
-/-- Evaluation lemma for `boltzmannWeight`. -/
-@[simp]
-lemma boltzmannWeight_apply (p lik c : S → ℝ) (alpha lam : ℝ) (s : S) :
-    boltzmannWeight p lik c alpha lam s =
-      if p s = 0 ∨ (0 < alpha ∧ lik s = 0) then 0
-      else p s * Real.exp ((c s + alpha * Real.log (lik s)) / lam) := by
-  rw [boltzmannWeight]
-
 /-- Normalizing partition function `Z(o) = \sum_{s' \in S} w(s')`. -/
 noncomputable def partitionFunction [Fintype S] (p lik c : S → ℝ) (alpha lam : ℝ) : ℝ :=
   ∑ s, boltzmannWeight p lik c alpha lam s
 
 /-- Unfolding lemma for `partitionFunction`. -/
 lemma partitionFunction_def [Fintype S] (p lik c : S → ℝ) (alpha lam : ℝ) :
-    partitionFunction p lik c alpha lam = ∑ s, boltzmannWeight p lik c alpha lam s := by
-  rw [partitionFunction]
-
-/-- Evaluation lemma for `partitionFunction`. -/
-@[simp]
-lemma partitionFunction_apply [Fintype S] (p lik c : S → ℝ) (alpha lam : ℝ) :
     partitionFunction p lik c alpha lam = ∑ s, boltzmannWeight p lik c alpha lam s := by
   rw [partitionFunction]
 
@@ -113,13 +108,6 @@ noncomputable def optimalPosterior [Fintype S] (p lik c : S → ℝ) (alpha lam 
 
 /-- Unfolding lemma for `optimalPosterior`. -/
 lemma optimalPosterior_def [Fintype S] (p lik c : S → ℝ) (alpha lam : ℝ) (s : S) :
-    optimalPosterior p lik c alpha lam s =
-      boltzmannWeight p lik c alpha lam s / partitionFunction p lik c alpha lam := by
-  rw [optimalPosterior]
-
-/-- Evaluation lemma for `optimalPosterior`. -/
-@[simp]
-lemma optimalPosterior_apply [Fintype S] (p lik c : S → ℝ) (alpha lam : ℝ) (s : S) :
     optimalPosterior p lik c alpha lam s =
       boltzmannWeight p lik c alpha lam s / partitionFunction p lik c alpha lam := by
   rw [optimalPosterior]
@@ -136,13 +124,6 @@ lemma lagrangian_def [Fintype S] (c : S → ℝ) (alpha lam : ℝ) (q p lik : S 
       linearMotivatedObjective c alpha lam q p lik + eta * (1 - ∑ s, q s) := by
   rw [lagrangian]
 
-/-- Evaluation lemma for `lagrangian`. -/
-@[simp]
-lemma lagrangian_apply [Fintype S] (c : S → ℝ) (alpha lam : ℝ) (q p lik : S → ℝ) (eta : ℝ) :
-    lagrangian c alpha lam q p lik eta =
-      linearMotivatedObjective c alpha lam q p lik + eta * (1 - ∑ s, q s) := by
-  rw [lagrangian]
-
 end Definitions
 
 section AnalyticalSolution
@@ -155,7 +136,7 @@ lemma boltzmannWeight_of_pos {p lik : S → ℝ} (c : S → ℝ) (alpha lam : �
     (hp : 0 < p s) (hlik : 0 < lik s) :
     boltzmannWeight p lik c alpha lam s =
       p s * Real.exp ((c s + alpha * Real.log (lik s)) / lam) := by
-  rw [boltzmannWeight_apply]
+  rw [boltzmannWeight_def]
   split_ifs with h
   · exfalso
     rcases h with hp0 | ⟨_, hl0⟩
@@ -167,7 +148,7 @@ lemma boltzmannWeight_of_pos {p lik : S → ℝ} (c : S → ℝ) (alpha lam : �
 lemma boltzmannWeight_nonneg {p : S → ℝ} (lik c : S → ℝ) (alpha lam : ℝ) {s : S}
     (hp : 0 ≤ p s) :
     0 ≤ boltzmannWeight p lik c alpha lam s := by
-  rw [boltzmannWeight_apply]
+  rw [boltzmannWeight_def]
   split_ifs
   · exact le_rfl
   · exact mul_nonneg hp (Real.exp_pos _).le
@@ -176,7 +157,7 @@ lemma boltzmannWeight_nonneg {p : S → ℝ} (lik c : S → ℝ) (alpha lam : �
 lemma boltzmannWeight_pos_iff {p lik : S → ℝ} (c : S → ℝ) (alpha lam : ℝ) {s : S}
     (hp : 0 ≤ p s) (hlik : 0 ≤ lik s) :
     0 < boltzmannWeight p lik c alpha lam s ↔ 0 < p s ∧ (alpha ≤ 0 ∨ 0 < lik s) := by
-  rw [boltzmannWeight_apply]
+  rw [boltzmannWeight_def]
   split_ifs with hzero
   · simp only [lt_irrefl, false_iff, not_and_or, not_lt, not_or, not_le]
     rcases hzero with hp0 | ⟨ha, hl0⟩
@@ -192,14 +173,14 @@ lemma boltzmannWeight_pos_iff {p lik : S → ℝ} (c : S → ℝ) (alpha lam : �
       exact Or.inr (lt_of_le_of_ne hlik (Ne.symm (hcond ha)))
 
 /-- On full-support priors and likelihoods, `optimalPosterior` equals the explicit ratio in
-Equation `(12)`. -/
+Equation (13). -/
 theorem optimalPosterior_eq_explicit_of_pos [Fintype S]
     {p lik : S → ℝ} (c : S → ℝ) (alpha lam : ℝ)
     (hp : ∀ s, 0 < p s) (hlik : ∀ s, 0 < lik s) (s : S) :
     optimalPosterior p lik c alpha lam s =
       p s * Real.exp (lam⁻¹ * (c s + alpha * Real.log (lik s))) /
         ∑ s', p s' * Real.exp (lam⁻¹ * (c s' + alpha * Real.log (lik s'))) := by
-  rw [optimalPosterior_apply, partitionFunction_apply,
+  rw [optimalPosterior_def, partitionFunction_def,
     boltzmannWeight_of_pos c alpha lam (hp s) (hlik s)]
   have hden : (∑ s', boltzmannWeight p lik c alpha lam s') =
       ∑ s', p s' * Real.exp (lam⁻¹ * (c s' + alpha * Real.log (lik s'))) :=
@@ -216,10 +197,10 @@ theorem isProbDist_optimalPosterior [Fintype S]
     IsProbDist (optimalPosterior p lik c alpha lam) := by
   rw [isProbDist_iff]
   refine ⟨fun s ↦ ?_, ?_⟩
-  · rw [optimalPosterior_apply]
+  · rw [optimalPosterior_def]
     exact div_nonneg (boltzmannWeight_nonneg lik c alpha lam (hp s)) hZ.le
-  · simp only [optimalPosterior_apply]
-    rw [← Finset.sum_div, ← partitionFunction_apply, div_self hZ.ne']
+  · simp only [optimalPosterior_def]
+    rw [← Finset.sum_div, ← partitionFunction_def, div_self hZ.ne']
 
 /-- Bridge to `Finset.softmax`: on full-support priors and likelihoods, `optimalPosterior`
 coincides with `Finset.univ.softmax` of the effective log-potential
@@ -230,7 +211,7 @@ theorem optimalPosterior_eq_softmax_of_pos [Fintype S]
     optimalPosterior p lik c alpha lam =
       Finset.univ.softmax (fun s ↦ Real.log (p s) + (c s + alpha * Real.log (lik s)) / lam) := by
   ext s
-  rw [optimalPosterior_apply, partitionFunction_apply, Finset.softmax_apply,
+  rw [optimalPosterior_def, partitionFunction_def, Finset.softmax_apply,
     boltzmannWeight_of_pos c alpha lam (hp s) (hlik s)]
   have hexp : ∀ s', Real.exp (Real.log (p s') + (c s' + alpha * Real.log (lik s')) / lam) =
       p s' * Real.exp ((c s' + alpha * Real.log (lik s')) / lam) := fun s' ↦ by
@@ -240,44 +221,203 @@ theorem optimalPosterior_eq_softmax_of_pos [Fintype S]
   exact Finset.sum_congr rfl fun s' _ ↦ by
     rw [boltzmannWeight_of_pos c alpha lam (hp s') (hlik s'), hexp s']
 
-/-- First-order stationarity of the augmented Lagrangian ( and
-): for `\lambda \ne 0`, `Z > 0`, and positive `p(s), \ell(s) > 0`, setting
-`\eta = \lambda (\log Z - 1)` satisfies both the exponentiated form and the stationarity
-equation `c_s + \alpha \log \ell(s) - \lambda(1 + \log(q^\star(s)/p(s))) - \eta = 0`. -/
-theorem lagrangian_stationarity_optimalPosterior [Fintype S]
+/-- Partial derivative of the augmented Lagrangian `lagrangian` with respect to coordinate `q(s)`
+(Appendix A, Eq. 9): for `0 < q s` and `0 < p s`, the coordinate perturbation
+`t ↦ lagrangian c alpha lam (Function.update q s t) p lik eta` has derivative
+`c s + alpha * Real.log (lik s) - lam * (1 + Real.log (q s / p s)) - eta` at `q s`. -/
+theorem hasDerivAt_lagrangian_update [Fintype S] [DecidableEq S]
+    (c : S → ℝ) (alpha lam : ℝ) {q p : S → ℝ} (lik : S → ℝ) (eta : ℝ)
+    {s : S} (hq : 0 < q s) (hp : 0 < p s) :
+    HasDerivAt
+      (fun t ↦ lagrangian c alpha lam (Function.update q s t) p lik eta)
+      (c s + alpha * Real.log (lik s) - lam * (1 + Real.log (q s / p s)) - eta)
+      (q s) := by
+  let rest : ℝ :=
+    (∑ s' ∈ Finset.univ.erase s, c s' * q s') +
+      alpha * (∑ s' ∈ Finset.univ.erase s, q s' * Real.log (lik s')) -
+      lam * (∑ s' ∈ Finset.univ.erase s, q s' * Real.log (q s' / p s')) +
+      eta * (1 - ∑ s' ∈ Finset.univ.erase s, q s')
+  have hdecomp : (fun t : ℝ ↦ lagrangian c alpha lam (Function.update q s t) p lik eta) =
+      fun t : ℝ ↦
+        (c s + alpha * Real.log (lik s) - eta) * t - lam * (t * Real.log (t / p s)) + rest := by
+    funext t
+    rw [lagrangian_def, linearMotivatedObjective_def, linearAffectiveUtility_def,
+      expectedLogLikelihood_def, discreteKLDiv_eq_sum]
+    have h1 : (∑ s', c s' * Function.update q s t s') =
+        c s * t + ∑ s' ∈ Finset.univ.erase s, c s' * q s' := by
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ s), Function.update_self]
+      congr 1
+      exact Finset.sum_congr rfl fun s' hs' ↦ by
+        rw [Function.update_of_ne (Finset.mem_erase.mp hs').1]
+    have h2 : (∑ s', Function.update q s t s' * Real.log (lik s')) =
+        t * Real.log (lik s) + ∑ s' ∈ Finset.univ.erase s, q s' * Real.log (lik s') := by
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ s), Function.update_self]
+      congr 1
+      exact Finset.sum_congr rfl fun s' hs' ↦ by
+        rw [Function.update_of_ne (Finset.mem_erase.mp hs').1]
+    have h3 : (∑ s', Function.update q s t s' * Real.log (Function.update q s t s' / p s')) =
+        t * Real.log (t / p s) +
+          ∑ s' ∈ Finset.univ.erase s, q s' * Real.log (q s' / p s') := by
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ s), Function.update_self]
+      congr 1
+      exact Finset.sum_congr rfl fun s' hs' ↦ by
+        rw [Function.update_of_ne (Finset.mem_erase.mp hs').1]
+    have h4 : (∑ s', Function.update q s t s') = t + ∑ s' ∈ Finset.univ.erase s, q s' := by
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ s), Function.update_self]
+      congr 1
+      exact Finset.sum_congr rfl fun s' hs' ↦ by
+        rw [Function.update_of_ne (Finset.mem_erase.mp hs').1]
+    rw [h1, h2, h3, h4]
+    dsimp only [rest]
+    ring
+  rw [hdecomp]
+  have hlin : HasDerivAt (fun t : ℝ ↦ (c s + alpha * Real.log (lik s) - eta) * t)
+      (c s + alpha * Real.log (lik s) - eta) (q s) := by
+    simpa using (hasDerivAt_id (q s)).const_mul (c s + alpha * Real.log (lik s) - eta)
+  have hdiv : HasDerivAt (fun t : ℝ ↦ t / p s) (1 / p s) (q s) := by
+    simpa using (hasDerivAt_id (q s)).div_const (p s)
+  have hlog : HasDerivAt (fun t : ℝ ↦ Real.log (t / p s)) ((1 / p s) / (q s / p s)) (q s) :=
+    hdiv.log (div_pos hq hp).ne'
+  have hmul_id : HasDerivAt (fun t : ℝ ↦ t * Real.log (t / p s))
+      (1 * Real.log (q s / p s) + q s * ((1 / p s) / (q s / p s))) (q s) :=
+    (hasDerivAt_id (q s)).mul hlog
+  have hmul_eq : 1 * Real.log (q s / p s) + q s * ((1 / p s) / (q s / p s)) =
+      1 + Real.log (q s / p s) := by
+    field_simp [hq.ne', hp.ne']
+    ring
+  rw [hmul_eq] at hmul_id
+  have hkl : HasDerivAt (fun t : ℝ ↦ lam * (t * Real.log (t / p s)))
+      (lam * (1 + Real.log (q s / p s))) (q s) :=
+    hmul_id.const_mul lam
+  have htot := (hlin.sub hkl).add (hasDerivAt_const (q s) rest)
+  have hderiv_eq : (c s + alpha * Real.log (lik s) - eta) -
+      lam * (1 + Real.log (q s / p s)) + 0 =
+      c s + alpha * Real.log (lik s) - lam * (1 + Real.log (q s / p s)) - eta := by ring
+  rw [hderiv_eq] at htot
+  exact htot
+
+/-- Coordinate partial derivative `deriv` of `lagrangian` with respect to `q(s)`
+(Appendix A, Eq. 9). -/
+theorem deriv_lagrangian_update [Fintype S] [DecidableEq S]
+    (c : S → ℝ) (alpha lam : ℝ) {q p : S → ℝ} (lik : S → ℝ) (eta : ℝ)
+    {s : S} (hq : 0 < q s) (hp : 0 < p s) :
+    deriv (fun t ↦ lagrangian c alpha lam (Function.update q s t) p lik eta) (q s) =
+      c s + alpha * Real.log (lik s) - lam * (1 + Real.log (q s / p s)) - eta :=
+  (hasDerivAt_lagrangian_update c alpha lam lik eta hq hp).deriv
+
+/-- First-order stationarity of the augmented Lagrangian (Appendix A, Eqs. 8–10):
+for `\lambda \ne 0`, `Z > 0`, and positive `p(s), \ell(s) > 0`, setting
+`\eta = \lambda (\log Z - 1)` yields `\partial \mathcal{L} / \partial q(s) = 0` at `q^\star`
+(via `HasDerivAt` and `deriv` of `lagrangian`), as well as the exponentiated form and explicit
+stationarity identity. -/
+theorem lagrangian_stationarity_optimalPosterior [Fintype S] [DecidableEq S]
     {p lik : S → ℝ} (c : S → ℝ) {alpha lam : ℝ} (hlam : lam ≠ 0)
     (hZ : 0 < partitionFunction p lik c alpha lam)
     {s : S} (hp : 0 < p s) (hlik : 0 < lik s) :
+    let qStar := optimalPosterior p lik c alpha lam
     let eta := lam * (Real.log (partitionFunction p lik c alpha lam) - 1)
-    optimalPosterior p lik c alpha lam s =
-        p s * Real.exp ((c s + alpha * Real.log (lik s) - eta) / lam - 1) ∧
-      c s + alpha * Real.log (lik s) -
-          lam * (1 + Real.log (optimalPosterior p lik c alpha lam s / p s)) - eta = 0 := by
-  intro eta
-  have hq : optimalPosterior p lik c alpha lam s =
+    HasDerivAt (fun t ↦ lagrangian c alpha lam (Function.update qStar s t) p lik eta)
+        0 (qStar s) ∧
+      deriv (fun t ↦ lagrangian c alpha lam (Function.update qStar s t) p lik eta)
+        (qStar s) = 0 ∧
+      qStar s = p s * Real.exp ((c s + alpha * Real.log (lik s) - eta) / lam - 1) ∧
+      c s + alpha * Real.log (lik s) - lam * (1 + Real.log (qStar s / p s)) - eta = 0 := by
+  intro qStar eta
+  have hq : qStar s =
       p s * Real.exp ((c s + alpha * Real.log (lik s)) / lam) /
         partitionFunction p lik c alpha lam := by
-    rw [optimalPosterior_apply, boltzmannWeight_of_pos c alpha lam hp hlik]
-  have hratio : optimalPosterior p lik c alpha lam s / p s =
+    dsimp only [qStar]
+    rw [optimalPosterior_def, boltzmannWeight_of_pos c alpha lam hp hlik]
+  have hq_pos : 0 < qStar s := by
+    rw [hq]
+    exact div_pos (mul_pos hp (Real.exp_pos _)) hZ
+  have hratio : qStar s / p s =
       Real.exp ((c s + alpha * Real.log (lik s)) / lam) /
         partitionFunction p lik c alpha lam := by
     rw [hq, mul_div_assoc, mul_div_cancel_left₀ _ hp.ne']
-  have hlog : Real.log (optimalPosterior p lik c alpha lam s / p s) =
+  have hlog : Real.log (qStar s / p s) =
       (c s + alpha * Real.log (lik s)) / lam -
         Real.log (partitionFunction p lik c alpha lam) := by
     rw [hratio, Real.log_div (Real.exp_pos _).ne' hZ.ne', Real.log_exp]
-  refine ⟨?_, ?_⟩
-  · have hexp_arg : (c s + alpha * Real.log (lik s) - eta) / lam - 1 =
-        (c s + alpha * Real.log (lik s)) / lam -
-          Real.log (partitionFunction p lik c alpha lam) := by
-      dsimp only [eta]
-      field_simp [hlam]
-      ring
-    rw [hq, hexp_arg, Real.exp_sub, Real.exp_log hZ, mul_div_assoc]
-  · rw [hlog]
+  have hstat_rhs : c s + alpha * Real.log (lik s) - lam * (1 + Real.log (qStar s / p s)) - eta =
+      0 := by
+    rw [hlog]
     dsimp only [eta]
     field_simp [hlam]
     ring
+  have hderiv : HasDerivAt
+      (fun t ↦ lagrangian c alpha lam (Function.update qStar s t) p lik eta) 0 (qStar s) := by
+    have h := hasDerivAt_lagrangian_update c alpha lam lik eta hq_pos hp
+    rwa [hstat_rhs] at h
+  refine ⟨hderiv, hderiv.deriv, ?_, hstat_rhs⟩
+  have hexp_arg : (c s + alpha * Real.log (lik s) - eta) / lam - 1 =
+      (c s + alpha * Real.log (lik s)) / lam -
+        Real.log (partitionFunction p lik c alpha lam) := by
+    dsimp only [eta]
+    field_simp [hlam]
+    ring
+  rw [hq, hexp_arg, Real.exp_sub, Real.exp_log hZ, mul_div_assoc]
+
+/-- Derivation of the closed-form optimal posterior from augmented Lagrangian stationarity
+(Appendix A, Eqs. 9–13): if a normalized full-support distribution `q` and Lagrange multiplier
+`eta` satisfy `\partial \mathcal{L} / \partial q(s) = 0` at every `s \in S` for `\lambda \ne 0`,
+then `\eta = \lambda (\log Z - 1)` and `q = optimalPosterior p lik c alpha lam`. -/
+theorem eq_optimalPosterior_of_lagrangian_stationarity [Fintype S] [DecidableEq S]
+    {p lik q : S → ℝ} (c : S → ℝ) {alpha lam : ℝ} (hlam : lam ≠ 0)
+    (hp : ∀ s, 0 < p s) (hlik : ∀ s, 0 < lik s)
+    (hq : ∀ s, 0 < q s) (hq_sum : ∑ s, q s = 1) {eta : ℝ}
+    (hstat : ∀ s, HasDerivAt
+      (fun t ↦ lagrangian c alpha lam (Function.update q s t) p lik eta) 0 (q s)) :
+    eta = lam * (Real.log (partitionFunction p lik c alpha lam) - 1) ∧
+      q = optimalPosterior p lik c alpha lam := by
+  have hq_exp : ∀ s, q s = boltzmannWeight p lik c alpha lam s * Real.exp (-eta / lam - 1) := by
+    intro s
+    have hd := (hstat s).unique (hasDerivAt_lagrangian_update c alpha lam lik eta (hq s) (hp s))
+    have hlog : Real.log (q s / p s) =
+        (c s + alpha * Real.log (lik s)) / lam + (-eta / lam - 1) := by
+      have hmul : lam * Real.log (q s / p s) =
+          c s + alpha * Real.log (lik s) - lam - eta := by linarith
+      have hdiv := congrArg (· / lam) hmul
+      rw [mul_div_cancel_left₀ _ hlam] at hdiv
+      rw [hdiv]
+      field_simp [hlam]
+      ring
+    have hratio : q s / p s = Real.exp ((c s + alpha * Real.log (lik s)) / lam) *
+        Real.exp (-eta / lam - 1) := by
+      rw [← Real.exp_log (div_pos (hq s) (hp s)), hlog, Real.exp_add]
+    rw [boltzmannWeight_of_pos c alpha lam (hp s) (hlik s)]
+    have hq_eq : q s = p s * (q s / p s) := (mul_div_cancel₀ _ (hp s).ne').symm
+    rw [hq_eq, hratio, mul_assoc]
+  have hsum_eq : 1 = partitionFunction p lik c alpha lam * Real.exp (-eta / lam - 1) := by
+    calc
+      (1 : ℝ) = ∑ s, q s := hq_sum.symm
+      _ = ∑ s, boltzmannWeight p lik c alpha lam s * Real.exp (-eta / lam - 1) :=
+        Finset.sum_congr rfl fun s _ ↦ hq_exp s
+      _ = (∑ s, boltzmannWeight p lik c alpha lam s) * Real.exp (-eta / lam - 1) :=
+        (Finset.sum_mul _ _ _).symm
+      _ = partitionFunction p lik c alpha lam * Real.exp (-eta / lam - 1) := by
+        rw [partitionFunction_def]
+  have hZ_pos : 0 < partitionFunction p lik c alpha lam := by
+    by_contra hle
+    push Not at hle
+    have hnonneg : 0 ≤ partitionFunction p lik c alpha lam := by
+      rw [partitionFunction_def]
+      exact Finset.sum_nonneg fun s _ ↦ boltzmannWeight_nonneg lik c alpha lam (hp s).le
+    have hZ0 : partitionFunction p lik c alpha lam = 0 := le_antisymm hle hnonneg
+    rw [hZ0, zero_mul] at hsum_eq
+    exact one_ne_zero hsum_eq
+  have hexp_inv : Real.exp (-eta / lam - 1) = (partitionFunction p lik c alpha lam)⁻¹ := by
+    exact eq_inv_of_mul_eq_one_right hsum_eq.symm
+  have heta : eta = lam * (Real.log (partitionFunction p lik c alpha lam) - 1) := by
+    have hlog_eq := congrArg Real.log hexp_inv
+    rw [Real.log_exp, Real.log_inv] at hlog_eq
+    have hmul := congrArg (lam * ·) hlog_eq
+    have hlhs : lam * (-eta / lam - 1) = -eta - lam := by
+      field_simp [hlam]
+    linarith
+  refine ⟨heta, ?_⟩
+  ext s
+  rw [hq_exp s, hexp_inv, optimalPosterior_def, div_eq_mul_inv]
 
 /-- Exact variational decomposition identity for linear affective utility: for every normalized
 distribution `q` supported on `{s | boltzmannWeight p lik c alpha lam s ≠ 0}`,
@@ -294,7 +434,7 @@ theorem linearMotivatedObjective_eq_log_partition_sub_klDiv [Fintype S]
         lam * discreteKLDiv q (optimalPosterior p lik c alpha lam) := by
   set Z := partitionFunction p lik c alpha lam
   set qStar := optimalPosterior p lik c alpha lam
-  rw [linearMotivatedObjective_apply, linearAffectiveUtility_apply, expectedLogLikelihood_apply,
+  rw [linearMotivatedObjective_def, linearAffectiveUtility_def, expectedLogLikelihood_def,
     discreteKLDiv_eq_sum, discreteKLDiv_eq_sum]
   have hlogZ : lam * Real.log Z = ∑ s, q s * (lam * Real.log Z) := by
     rw [← Finset.sum_mul, hq_sum, one_mul]
@@ -312,7 +452,7 @@ theorem linearMotivatedObjective_eq_log_partition_sub_klDiv [Fintype S]
     obtain ⟨hps_pos, hlik_cond⟩ := (boltzmannWeight_pos_iff c alpha lam (hp s) (hlik s)).mp hw_pos
     have hw_eq : boltzmannWeight p lik c alpha lam s =
         p s * Real.exp ((c s + alpha * Real.log (lik s)) / lam) := by
-      rw [boltzmannWeight_apply]
+      rw [boltzmannWeight_def]
       split_ifs with h
       · exfalso
         rcases h with hp0 | ⟨ha, hl0⟩
@@ -352,7 +492,7 @@ theorem linearMotivatedObjective_le_optimalPosterior [Fintype S]
   have hqStar_dist := isProbDist_optimalPosterior c alpha lam hp hZ
   have hqStar_supp : ∀ s, boltzmannWeight p lik c alpha lam s = 0 →
       optimalPosterior p lik c alpha lam s = 0 := fun s hs ↦ by
-    rw [optimalPosterior_apply, hs, zero_div]
+    rw [optimalPosterior_def, hs, zero_div]
   rw [linearMotivatedObjective_eq_log_partition_sub_klDiv c hlam.ne' hp hlik hZ
         hq.sum_eq_one hq_supp,
       linearMotivatedObjective_eq_log_partition_sub_klDiv c hlam.ne' hp hlik hZ
@@ -360,7 +500,7 @@ theorem linearMotivatedObjective_le_optimalPosterior [Fintype S]
       discreteKLDiv_self, mul_zero, sub_zero, sub_le_self_iff]
   refine mul_nonneg hlam.le (discreteKLDiv_nonneg hq.nonneg hqStar_dist.nonneg
     hq.sum_eq_one hqStar_dist.sum_eq_one fun s hs ↦ ?_)
-  rw [optimalPosterior_apply, div_eq_zero_iff] at hs
+  rw [optimalPosterior_def, div_eq_zero_iff] at hs
   rcases hs with hw0 | hZ0
   · exact hq_supp s hw0
   · exact absurd hZ0 hZ.ne'
@@ -424,7 +564,7 @@ theorem linearMotivatedObjective_eq_optimalPosterior_iff [Fintype S]
   have hqStar_dist := isProbDist_optimalPosterior c alpha lam hp hZ
   have hqStar_supp : ∀ s, boltzmannWeight p lik c alpha lam s = 0 →
       optimalPosterior p lik c alpha lam s = 0 := fun s hs ↦ by
-    rw [optimalPosterior_apply, hs, zero_div]
+    rw [optimalPosterior_def, hs, zero_div]
   rw [linearMotivatedObjective_eq_log_partition_sub_klDiv c hlam.ne' hp hlik hZ
         hq.sum_eq_one hq_supp,
       linearMotivatedObjective_eq_log_partition_sub_klDiv c hlam.ne' hp hlik hZ
@@ -434,7 +574,7 @@ theorem linearMotivatedObjective_eq_optimalPosterior_iff [Fintype S]
   rcases h with hlam0 | hkl0
   · exact absurd hlam0 hlam.ne'
   · refine eq_of_discreteKLDiv_eq_zero hq hqStar_dist (fun s hs ↦ ?_) hkl0
-    rw [optimalPosterior_apply, div_eq_zero_iff] at hs
+    rw [optimalPosterior_def, div_eq_zero_iff] at hs
     rcases hs with hw0 | hZ0
     · exact hq_supp s hw0
     · exact absurd hZ0 hZ.ne'
@@ -451,7 +591,7 @@ theorem optimalPosterior_eq_bayes_of_const_valence [Fintype S]
     rw [boltzmannWeight_of_pos c lam lam (hp s') (hlik s'), hc s', add_div,
       mul_div_cancel_left₀ _ hlam.ne', Real.exp_add, Real.exp_log (hlik s')]
     ring
-  rw [optimalPosterior_apply, partitionFunction_apply, hterm s]
+  rw [optimalPosterior_def, partitionFunction_def, hterm s]
   have hden : (∑ s', boltzmannWeight p lik c lam lam s') =
       Real.exp (c₀ / lam) * ∑ s', p s' * lik s' := by
     rw [Finset.mul_sum]
@@ -491,12 +631,12 @@ theorem tendsto_optimalPosterior_atTop [Fintype S]
         exact (hw a).add ih
     have huniv := hsum Finset.univ
     simp only [hp_dist.sum_eq_one] at huniv
-    simpa [partitionFunction_apply] using huniv
+    simpa [partitionFunction_def] using huniv
   have hdiv_tendsto := (hw s).div hZ one_ne_zero
   have hfun_eq : (fun lam : ℝ ↦ optimalPosterior p lik c alpha lam s) =
       ((fun lam : ℝ ↦ boltzmannWeight p lik c alpha lam s) /
         fun lam : ℝ ↦ partitionFunction p lik c alpha lam) :=
-    funext fun lam ↦ optimalPosterior_apply p lik c alpha lam s
+    funext fun lam ↦ optimalPosterior_def p lik c alpha lam s
   rw [hfun_eq]
   simpa using hdiv_tendsto
 

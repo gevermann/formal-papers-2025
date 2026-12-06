@@ -68,7 +68,7 @@ Parametric Dynamical Systems with Time-Varying Inputs"* (`arXiv:2505.00473v2`).
 
 ## Source correspondence
 
-* Section 3.1 (`\label{sec:dataprep}`, `\label{eq:tft_data}`, `\label{eq:motft_data}`):
+* Section 3.1 (Eqs. (2)–(3)):
   `TemporalTable`, `SpatioTemporalTable`, `reshapeToSpatioTemporal`, `reshapeToTemporal`,
   `datasetReshapeEquiv`, `spatioTemporalRowCount`, `spatioTemporalColCount`.
 * Section 3.2 (Eqs. (4)–(5)): `scaledDotProductScores`, `maskedSoftmaxRow`,
@@ -76,20 +76,20 @@ Parametric Dynamical Systems with Time-Varying Inputs"* (`arXiv:2505.00473v2`).
   `causalBlockMask`, `blockMaskedAttention`, `blockMaskedAttention_block_eq_zero_of_lt`,
   `blockMaskedAttention_block_pos_of_le`, `sum_row_blockMaskedAttention`,
   `linearCausalBlockMask_singleOutput_eq`.
-* Section 3.3 (`\label{eq:maeloss}`, Theorem 3.1, `\label{eq:qloss}`, Eqs. (8)–(10), and
-  `\label{eq:mseloss}` commented out in v2): `posPart`, `quantilePinball`,
+* Section 3.3 (Eqs. (6)–(10), Theorem 3.1, and the commented-out MSE loss formula in v2):
+  `posPart`, `quantilePinball`,
   `quantilePinball_half_cases`, `quantilePinball_half_eq`, `stepL1Error`, `stepL2Error`,
   `maeDatasetLoss`, `quantileDatasetLoss`, `mseDatasetLoss`, `quantileDatasetLoss_half_eq`,
   `quantileDatasetLoss_half_eq_single_output`, `mseDatasetLoss_le_maeDatasetLoss`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_00473
 
 /-! ### Section 3.1: Spatio-Temporal Dataset Reshaping -/
 
-/-- A multi-output temporal dataset in the standard TFT layout (`\label{eq:tft_data}`), storing
+/-- A multi-output temporal dataset in the standard TFT layout (Eq. (2)), storing
 `np` parameter samples, `nT` time steps, `nI` external inputs, `p` static parameters, and `no`
 simultaneous outputs per `(parameter, time)` pair. -/
 @[ext]
@@ -103,7 +103,7 @@ structure TemporalTable (np nT nI p no : ℕ) where
   /-- Multi-output responses $y_l(t_k, \boldsymbol{\mu}^m)$. -/
   outputs : Fin np → Fin nT → Fin no → ℝ
 
-/-- A flattened spatio-temporal dataset in the SE-TFT layout (`\label{eq:motft_data}`), where
+/-- A flattened spatio-temporal dataset in the SE-TFT layout (Eq. (3)), where
 each `(parameter, time)` row is duplicated `no` times so all `no` outputs occupy a single scalar
 output column across `np * nT * no` rows. -/
 @[ext]
@@ -119,22 +119,26 @@ structure SpatioTemporalTable (np nT nI p no : ℕ) where
 
 /-- Row-index bijection $((m, k), l) \simeq \mathrm{Fin}(n_p n_T n_o)$ flattening parameter index
 `m`, time index `k`, and output-channel index `l` in lexicographic order. -/
+@[expose]
 def spatioTemporalRowEquiv (np nT no : ℕ) :
     (Fin np × Fin nT) × Fin no ≃ Fin (np * nT * no) :=
   (finProdFinEquiv.prodCongr (Equiv.refl (Fin no))).trans finProdFinEquiv
 
-/-- Total row count $n_p n_T n_o$ of the reshaped SE-TFT dataset (`\label{eq:motft_data}`). -/
+/-- Total row count $n_p n_T n_o$ of the reshaped SE-TFT dataset (Eq. (3)). -/
+@[expose]
 def spatioTemporalRowCount (np nT no : ℕ) : ℕ :=
   np * nT * no
 
-/-- Total column count $4 + n_I + p$ of the reshaped SE-TFT dataset (`\label{eq:motft_data}`):
+/-- Total column count $4 + n_I + p$ of the reshaped SE-TFT dataset (Eq. (3)):
 sample counter, parameter ID, time instant, `nI` inputs, `p` parameters, and 1 scalar output. -/
+@[expose]
 def spatioTemporalColCount (nI p : ℕ) : ℕ :=
   4 + nI + p
 
 /-- Reshape a multi-output `TemporalTable` into a single-output-column
 `SpatioTemporalTable` by duplicating `(time, inputs, params)` across the `no` output channels
-(`\label{eq:motft_data}`). -/
+(Eq. (3)). -/
+@[expose]
 def reshapeToSpatioTemporal {np nT nI p no : ℕ}
     (T : TemporalTable np nT nI p no) : SpatioTemporalTable np nT nI p no where
   timeGrid := T.timeGrid
@@ -145,6 +149,7 @@ def reshapeToSpatioTemporal {np nT nI p no : ℕ}
     T.outputs idx.1.1 idx.1.2 idx.2
 
 /-- Inverse reshaping recovering the multi-output `TemporalTable` from a `SpatioTemporalTable`. -/
+@[expose]
 def reshapeToTemporal {np nT nI p no : ℕ}
     (S : SpatioTemporalTable np nT nI p no) : TemporalTable np nT nI p no where
   timeGrid := S.timeGrid
@@ -157,6 +162,7 @@ lemma reshapeToSpatioTemporal_apply {np nT nI p no : ℕ}
     (T : TemporalTable np nT nI p no) (m : Fin np) (k : Fin nT) (l : Fin no) :
     (reshapeToSpatioTemporal T).scalarOutput (spatioTemporalRowEquiv np nT no ((m, k), l)) =
       T.outputs m k l := by
+  cases T
   simp [reshapeToSpatioTemporal]
 
 @[simp]
@@ -166,8 +172,9 @@ lemma reshapeToTemporal_apply {np nT nI p no : ℕ}
       S.scalarOutput (spatioTemporalRowEquiv np nT no ((m, k), l)) :=
   rfl
 
-/-- Lossless bijection between TFT multi-output datasets (`\label{eq:tft_data}`) and SE-TFT
-reshaped spatio-temporal datasets (`\label{eq:motft_data}`). -/
+/-- Lossless bijection between TFT multi-output datasets (Eq. (2)) and SE-TFT
+reshaped spatio-temporal datasets (Eq. (3)). -/
+@[expose]
 def datasetReshapeEquiv (np nT nI p no : ℕ) :
     TemporalTable np nT nI p no ≃ SpatioTemporalTable np nT nI p no where
   toFun := reshapeToSpatioTemporal
@@ -181,6 +188,7 @@ def datasetReshapeEquiv (np nT nI p no : ℕ) :
 
 /-- Scaled dot-product attention score matrix $\boldsymbol{Q} \boldsymbol{K}^T / \sqrt{d_k}$
 for queries `Q` and keys `K` of width `dk`. -/
+@[expose]
 noncomputable def scaledDotProductScores {M dk : ℕ}
     (Q K : Matrix (Fin M) (Fin dk) ℝ) : Matrix (Fin M) (Fin M) ℝ :=
   (1 / Real.sqrt (dk : ℝ)) • (Q * K.transpose)
@@ -188,6 +196,7 @@ noncomputable def scaledDotProductScores {M dk : ℕ}
 /-- Masked softmax weight at column `j` for a row score vector `scores` and unmasked support
 `mask : Finset α`: entries outside `mask` are masked to `0`, while entries inside `mask`
 receive `mask.softmax scores j`. -/
+@[expose]
 noncomputable def maskedSoftmaxRow {α : Type*} [DecidableEq α]
     (mask : Finset α) (scores : α → ℝ) (j : α) : ℝ :=
   if j ∈ mask then mask.softmax scores j else 0
@@ -244,6 +253,7 @@ theorem sum_maskedSoftmaxRow {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- Masked attention weight matrix $\boldsymbol{A}(\boldsymbol{Q}, \boldsymbol{K})$ obtained by
 applying row-wise masked softmax to $\boldsymbol{Q}\boldsymbol{K}^T / \sqrt{d_k}$. -/
+@[expose]
 noncomputable def maskedAttentionMatrix {M dk : ℕ}
     (rowMask : Fin M → Finset (Fin M))
     (Q K : Matrix (Fin M) (Fin dk) ℝ) : Matrix (Fin M) (Fin M) ℝ :=
@@ -251,6 +261,7 @@ noncomputable def maskedAttentionMatrix {M dk : ℕ}
 
 /-- Self-attention output $\mathrm{Attention}(\boldsymbol{Q}, \boldsymbol{K}, \boldsymbol{V})
 = \boldsymbol{A}(\boldsymbol{Q}, \boldsymbol{K}) \boldsymbol{V}$ (Eq. (4)). -/
+@[expose]
 noncomputable def selfAttentionOutput {M dv : ℕ}
     (A : Matrix (Fin M) (Fin M) ℝ) (V : Matrix (Fin M) (Fin dv) ℝ) :
     Matrix (Fin M) (Fin dv) ℝ :=
@@ -259,6 +270,7 @@ noncomputable def selfAttentionOutput {M dv : ℕ}
 /-- Interpretable multi-head attention weight matrix
 $\overline{\boldsymbol{A}} = \frac{1}{n_h} \sum_{h=1}^{n_h} \boldsymbol{A}_h$ obtained by
 averaging `nh` masked self-attention weight matrices (Eq. (5)). -/
+@[expose]
 noncomputable def interpretableMultiHeadAttention {M dk nh : ℕ}
     (rowMask : Fin M → Finset (Fin M))
     (Q K : Fin nh → Matrix (Fin M) (Fin dk) ℝ) : Matrix (Fin M) (Fin M) ℝ :=
@@ -266,6 +278,7 @@ noncomputable def interpretableMultiHeadAttention {M dk nh : ℕ}
 
 /-- Standard scalar causal mask $\{j \in \mathrm{Fin}\, M \mid j \le i\}$ preventing future
 positions $j > i$ from influencing position $i$. -/
+@[expose]
 def causalScalarMask (M : ℕ) (i : Fin M) : Finset (Fin M) :=
   Finset.univ.filter fun j ↦ j ≤ i
 
@@ -275,12 +288,14 @@ lemma self_mem_causalScalarMask {M : ℕ} (i : Fin M) :
 
 /-- Spatio-temporal index bijection $\mathrm{Fin}\, n_t \times \mathrm{Fin}\, n_o \simeq
 \mathrm{Fin}(n_t n_o)$ pairing time index $t_i$ and output index $k$. -/
+@[expose]
 def spatioTemporalIndexEquiv (nt no : ℕ) : Fin nt × Fin no ≃ Fin (nt * no) :=
   finProdFinEquiv
 
 /-- Block-wise causal mask for SE-TFT: for a query at time $t_i$ and any output channel, all
 keys $(t_j, l)$ with $t_j \le t_i$ are unmasked, while all future time blocks $t_i < t_j$
 are masked out. -/
+@[expose]
 def causalBlockMask (nt no : ℕ) (i : Fin nt) : Finset (Fin nt × Fin no) :=
   Finset.univ.filter fun p ↦ p.1 ≤ i
 
@@ -293,6 +308,7 @@ lemma self_mem_causalBlockMask {nt no : ℕ} (i : Fin nt) (k : Fin no) :
   simp [causalBlockMask]
 
 /-- Linearized block-wise causal mask on $\mathrm{Fin}(n_t n_o)$. -/
+@[expose]
 def linearCausalBlockMask (nt no : ℕ) (r : Fin (nt * no)) : Finset (Fin (nt * no)) :=
   (causalBlockMask nt no ((spatioTemporalIndexEquiv nt no).symm r).1).map
     (spatioTemporalIndexEquiv nt no).toEmbedding
@@ -305,6 +321,7 @@ lemma mem_linearCausalBlockMask_iff {nt no : ℕ} (i j : Fin nt) (k l : Fin no) 
 /-- Block-wise masked interpretable multi-head attention weight matrix
 $\widetilde{\boldsymbol{A}} \in \mathbb{R}^{(n_t n_o) \times (n_t n_o)}$ of SE-TFT
 (Section 3.2). -/
+@[expose]
 noncomputable def blockMaskedAttention {nt no dk nh : ℕ}
     (Q K : Fin nh → Matrix (Fin (nt * no)) (Fin dk) ℝ) :
     Matrix (Fin (nt * no)) (Fin (nt * no)) ℝ :=
@@ -420,6 +437,7 @@ theorem linearCausalBlockMask_singleOutput_eq (nt : ℕ) (i : Fin nt) :
 /-! ### Section 3.3: Quantile, MAE, and MSE Loss Functions (Theorem 3.1) -/
 
 /-- Positive-part rectifier $(z)_+ = \max(0, z)$ (Section 3.3). -/
+@[expose]
 def posPart (z : ℝ) : ℝ :=
   max 0 z
 
@@ -436,6 +454,7 @@ lemma posPart_nonneg (z : ℝ) : 0 ≤ posPart z :=
 
 /-- Scalar pinball (quantile) loss
 $\mathcal{Q}(y, \tilde{y}, q) = q (y - \tilde{y})_+ + (1 - q)(\tilde{y} - y)_+$ (Eq. (8)). -/
+@[expose]
 def quantilePinball (y yHat q : ℝ) : ℝ :=
   q * posPart (y - yHat) + (1 - q) * posPart (yHat - y)
 
@@ -477,11 +496,13 @@ theorem quantilePinball_half_eq (y yHat : ℝ) :
 
 /-- Step-wise $\ell^1$ error $\|\boldsymbol{y} - \tilde{\boldsymbol{y}}\|_1$ evaluated on
 Mathlib's canonical `WithLp 1 (Fin no → ℝ)` (`PiLp 1`) carrier. -/
+@[expose]
 noncomputable def stepL1Error {no : ℕ} (y yHat : Fin no → ℝ) : ℝ :=
   ‖WithLp.toLp 1 (y - yHat)‖
 
 /-- Step-wise $\ell^2$ error $\|\boldsymbol{y} - \tilde{\boldsymbol{y}}\|_2$ evaluated on
 Mathlib's canonical `EuclideanSpace ℝ (Fin no)` (`WithLp 2`) carrier. -/
+@[expose]
 noncomputable def stepL2Error {no : ℕ} (y yHat : Fin no → ℝ) : ℝ :=
   ‖(WithLp.toLp 2 (y - yHat) : EuclideanSpace ℝ (Fin no))‖
 
@@ -525,7 +546,8 @@ theorem stepL2Error_le_stepL1Error {no : ℕ} (y yHat : Fin no → ℝ) :
 /-- Dataset $L_1$-norm MAE loss
 $\mathcal{L}_{MAE} = \sum_{s \in \Omega} \sum_{i \in I}
 \frac{\|\boldsymbol{y}_s(t_i) - \tilde{\boldsymbol{y}}_s(t_i)\|_1}
-{n_\Omega n_{p_{\mathrm{train}}} n_\tau}$ (`\label{eq:maeloss}`). -/
+{n_\Omega n_{p_{\mathrm{train}}} n_\tau}$ (Eq. (6)). -/
+@[expose]
 noncomputable def maeDatasetLoss {ι κ : Type*} {no : ℕ}
     (Ω : Finset ι) (forecastIdx : Finset κ)
     (yTrue yPred : ι → κ → Fin no → ℝ)
@@ -536,7 +558,8 @@ noncomputable def maeDatasetLoss {ι κ : Type*} {no : ℕ}
 /-- Dataset quantile loss
 $\mathcal{L}_{q} = \sum_{s \in \Omega} \sum_{i \in I} \sum_{j=1}^{n_o}
 \frac{\mathcal{Q}(y_{s,j}(t_i), \tilde{y}_{s,j}(t_i), q)}
-{n_\Omega n_{p_{\mathrm{train}}} n_\tau n_o}$ (`\label{eq:qloss}`). -/
+{n_\Omega n_{p_{\mathrm{train}}} n_\tau n_o}$ (Eq. (7)). -/
+@[expose]
 noncomputable def quantileDatasetLoss {ι κ : Type*} {no : ℕ}
     (Ω : Finset ι) (forecastIdx : Finset κ)
     (yTrue yPred : ι → κ → Fin no → ℝ)
@@ -548,7 +571,8 @@ noncomputable def quantileDatasetLoss {ι κ : Type*} {no : ℕ}
 /-- Dataset $L_2$-norm MSE loss
 $\mathcal{L}_{MSE} = \sum_{s \in \Omega} \sum_{i \in I}
 \frac{\|\boldsymbol{y}_s(t_i) - \tilde{\boldsymbol{y}}_s(t_i)\|_2}
-{n_\Omega n_{p_{\mathrm{train}}} n_\tau}$ (`\label{eq:mseloss}`, commented out in v2). -/
+{n_\Omega n_{p_{\mathrm{train}}} n_\tau}$ (Section 3.3, commented out in v2). -/
+@[expose]
 noncomputable def mseDatasetLoss {ι κ : Type*} {no : ℕ}
     (Ω : Finset ι) (forecastIdx : Finset κ)
     (yTrue yPred : ι → κ → Fin no → ℝ)
@@ -557,8 +581,8 @@ noncomputable def mseDatasetLoss {ι κ : Type*} {no : ℕ}
     stepL2Error (yTrue s i) (yPred s i) / ((nOmega : ℝ) * nPTrain * nTau)
 
 /-- **Theorem 3.1 (Multi-output general form)**: for any output dimension $n_o$, the quantile
-loss at $q = 0.5$ (`\label{eq:qloss}`) is proportional to the $L_1$-norm MAE loss
-(`\label{eq:maeloss}`): $\mathcal{L}_{q=0.5} = \frac{1}{2 n_o} \mathcal{L}_{MAE}$. -/
+loss at $q = 0.5$ (Eq. (7)) is proportional to the $L_1$-norm MAE loss
+(Eq. (6)): $\mathcal{L}_{q=0.5} = \frac{1}{2 n_o} \mathcal{L}_{MAE}$. -/
 theorem quantileDatasetLoss_half_eq {ι κ : Type*} {no : ℕ}
     (Ω : Finset ι) (forecastIdx : Finset κ)
     (yTrue yPred : ι → κ → Fin no → ℝ)
@@ -587,7 +611,7 @@ theorem quantileDatasetLoss_half_eq_single_output {ι κ : Type*}
   norm_num
 
 /-- Comparison bound $\mathcal{L}_{MSE} \le \mathcal{L}_{MAE}$ between the $L_2$-norm loss
-(`\label{eq:mseloss}`) and the $L_1$-norm loss (`\label{eq:maeloss}`). -/
+(Section 3.3, commented out in v2) and the $L_1$-norm loss (Eq. (6)). -/
 theorem mseDatasetLoss_le_maeDatasetLoss {ι κ : Type*} {no : ℕ}
     (Ω : Finset ι) (forecastIdx : Finset κ)
     (yTrue yPred : ι → κ → Fin no → ℝ)

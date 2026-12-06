@@ -158,6 +158,7 @@ theorem not_isNontriviallyCommonCauseComplete_of_finite_of_strictPos [Finite B]
 
 /-- The null order ideal `{x : B | p x = 0}` of measure-zero elements of a probability measure `p`
 on a Boolean algebra `B`. -/
+@[nolint defsWithUnderscore]
 def nullIdeal (p : ProbMeasure B) : Order.Ideal B where
   carrier := {x : B | p x = 0}
   lower' {_ _} hxy hy := le_antisymm ((p.mono hxy).trans_eq hy) (p.nonneg _)
@@ -191,6 +192,7 @@ lemma map_eq_of_symmDiff_mem_nullIdeal (p : ProbMeasure B) {x y : B}
 
 /-- Reduced probability measure on the quotient Boolean algebra `(nullIdeal p).BooleanQuotient`
 (`B / nullIdeal p`) obtained by descending `p` modulo measure-zero symmetric differences. -/
+@[nolint defsWithUnderscore]
 def quotientProbMeasure (p : ProbMeasure B) : ProbMeasure (nullIdeal p).BooleanQuotient where
   toFun := Quotient.lift p fun _ _ hxy ↦ map_eq_of_symmDiff_mem_nullIdeal p hxy
   map_bot' := p.map_bot
@@ -254,6 +256,7 @@ section FiniteCounterexample
 `(1/2, 1/2, 0, 0)` to `(0, 1, 2, 3)`. The two null points `2` and `3` split each atom of mass `1/2`
 into a four-element equivalence class, making `finFourSplitProb` nontrivially common cause complete
 despite finiteness of `Set (Fin 4)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finFourSplitProb : ProbMeasure (Set (Fin 4)) :=
   ProbMeasure.ofWeights (fun i : Fin 4 ↦ if i.val < 2 then 1 / 2 else 0)
     (fun i ↦ by split_ifs <;> norm_num)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladislav Trifonov, Ivan Oseledets,
    Ekaterina Muravleva, "Spectral Analysis of the Weighted Frobenius Objective",
-   arXiv:2509.16783, https://arxiv.org/abs/2509.16783. Original paper copyright (c) 2025 the
+   arXiv:2509.16783v1, https://arxiv.org/abs/2509.16783. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 # Triangular Preconditioner Factorizations, Hutchinson Trace Estimation, and CG Convergence
 
 This module connects Sections 1–4 of Vladislav Trifonov, Ivan Oseledets, and Ekaterina
-Muravleva, *Spectral Analysis of the Weighted Frobenius Objective* (`arXiv:2509.16783`) to
+Muravleva, *Spectral Analysis of the Weighted Frobenius Objective* (`arXiv:2509.16783v1`) to
 lower-triangular Cholesky / IC(0) factorizations `P = L * Lᵀ`, variational existence over closed
 structured preconditioner classes, directional factor gradients, Gaussian Hutchinson stochastic
 trace estimation (single-probe and mini-batch) of both Frobenius objectives, and spectral
@@ -55,7 +55,7 @@ conditioning and Conjugate Gradient convergence guarantees for the preconditione
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2509.16783»`:
+All declarations live in `namespace Papers.arxiv_2509_16783`:
 
 - `isUnit_of_isLowerTriangular_diag_pos`, `posDef_mul_transpose_of_isLowerTriangular_diag_pos`,
   `spectral_decomposition_choleskyFactor`, `posDef_icFactor_mul_transpose`,
@@ -83,10 +83,12 @@ All declarations live in `namespace Papers.«arxiv-2509.16783»`:
 ## Source correspondence
 
 - `IEEE-conference-template-062824.tex`:
-  - Section 1 (`\label{eq:unweighted-frobenius}`, `\label{eq:weighted-frobenius}`),
-    Section 2 (`\label{lem:spectral-objectives}`), Section 3 (IC(0) triangular factorizations,
-    factor gradient updates, and Gaussian Hutchinson estimation), and Section 4 (spectral
-    conditioning of `P⁻¹ * A` and Conjugate Gradient convergence).
+  - Section 1, Eq. (1)–(2) (`IEEE-conference-template-062824.tex:77-87`),
+    Section 2, Lemma 2.1 (`IEEE-conference-template-062824.tex:99-130`),
+    Section 3 (`IEEE-conference-template-062824.tex:150-192`: IC(0) triangular factorizations,
+    factor gradient updates, and Gaussian Hutchinson estimation), and
+    Section 4 (`IEEE-conference-template-062824.tex:194-238`: spectral conditioning of `P⁻¹ * A`
+    and Conjugate Gradient convergence).
 -/
 
 public section

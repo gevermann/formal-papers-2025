@@ -74,6 +74,7 @@ open scoped ENNReal
 
 /-- Extended-real joint cumulative distribution function of the Dirac probability measure on
 `Fin 2 → ℝ` concentrated at `(-1, -1)`. -/
+@[nolint defsWithUnderscore]
 def diracNegOneJointCdf (x : Fin 2 → EReal) : ℝ :=
   (Measure.dirac (fun _ : Fin 2 ↦ (-1 : ℝ))).real
     {ω : Fin 2 → ℝ | ∀ i : Fin 2, (ω i : EReal) ≤ x i}
@@ -172,6 +173,7 @@ theorem def4_swapped_out_of_domain_at_zero {d : ℕ} (hd : 2 ≤ d)
 
 /-- Extended `[0, ∞]`-valued exponential/independence Archimedean generator
 `φ(0) = ∞`, `φ(u) = -log u` for `u ∈ (0, 1]`. -/
+@[nolint defsWithUnderscore]
 def expExtendedGen (u : unitInterval) : ℝ≥0∞ :=
   if (u : ℝ) = 0 then ⊤ else ENNReal.ofReal (strictLaplaceInv expLaplaceGen u)
 

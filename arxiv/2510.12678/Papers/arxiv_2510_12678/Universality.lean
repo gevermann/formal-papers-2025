@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Herbert Spohn, "The Popkov-Schütz two-lane
-   lattice gas: Universality for general jump rates", arXiv:2510.12678 (v1),
+   lattice gas: Universality for general jump rates", arXiv:2510.12678 (v2),
    https://arxiv.org/abs/2510.12678. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2510_12678.Expansion
 # Universality Classes, Coupled Burgers Normal Form, and Symmetries
 
 Formalizes Section 4 (*Summary and discussions*) of Herbert Spohn, *The Popkov-Schütz two-lane
-lattice gas: Universality for general jump rates* (`arXiv:2510.12678v1`):
+lattice gas: Universality for general jump rates* (`arXiv:2510.12678v2`):
 
 1. Orthogonal rotation by `\pi/4` and diagonal dilation transforming the stationary second-order
    current `(j_{\eta,2}, j_{\zeta,2})` into the coupled Burgers flux `(21)` and, upon rescaling,
@@ -79,6 +79,7 @@ public section
 /-! ### Orthogonal rotation by `\pi/4` and dilation to coupled Burgers equations `(21)`–`(23)` -/
 
 /-- Orthogonal rotation by `\pi/4` mapping `(u, v)` to `((u + v)/\sqrt{2}, (u - v)/\sqrt{2})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rotPiFour (x y : ℝ) : ℝ × ℝ :=
   ((x + y) / Real.sqrt 2, (x - y) / Real.sqrt 2)
 
@@ -124,6 +125,7 @@ theorem currentEtaQuad_sub_currentZetaQuad {q : ℝ} (hq : -1 < q) (a ε κ : �
   ring
 
 /-- Nonlinear flux component `2 \phi_1 \phi_2` of the first coupled Burgers equation `(21)`. -/
+@[nolint defsWithUnderscore]
 def burgers21Flux1 (φ₁ φ₂ : ℝ) : ℝ := 2 * φ₁ * φ₂
 
 lemma burgers21Flux1_def (φ₁ φ₂ : ℝ) : burgers21Flux1 φ₁ φ₂ = 2 * φ₁ * φ₂ := by
@@ -131,6 +133,7 @@ lemma burgers21Flux1_def (φ₁ φ₂ : ℝ) : burgers21Flux1 φ₁ φ₂ = 2 * 
 
 /-- Nonlinear flux component `\phi_1^2 + (2 - (1 + q)^{-1/2})\phi_2^2` of the second coupled
 Burgers equation `(21)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def burgers21Flux2 (q φ₁ φ₂ : ℝ) : ℝ :=
   φ₁ ^ 2 + (2 - 1 / Real.sqrt (1 + q)) * φ₂ ^ 2
 
@@ -139,20 +142,40 @@ lemma burgers21Flux2_def (q φ₁ φ₂ : ℝ) :
   unfold burgers21Flux2; rfl
 
 /-- First rotated-and-dilated continuum field `\phi_1` from `(21)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dilatedField1 (a q ε κ : ℝ) : ℝ :=
-  -(a / 2) * Real.sqrt (Real.sqrt (1 + q)) * (ε + κ)
+  (a / 2) * Real.sqrt (Real.sqrt (1 + q)) * (ε + κ)
 
 lemma dilatedField1_def (a q ε κ : ℝ) :
-    dilatedField1 a q ε κ = -(a / 2) * Real.sqrt (Real.sqrt (1 + q)) * (ε + κ) := by
+    dilatedField1 a q ε κ = (a / 2) * Real.sqrt (Real.sqrt (1 + q)) * (ε + κ) := by
   unfold dilatedField1; rfl
 
 /-- Second rotated-and-dilated continuum field `\phi_2` from `(21)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dilatedField2 (a ε κ : ℝ) : ℝ :=
-  -(a / 2) * (ε - κ)
+  (a / 2) * (ε - κ)
 
 lemma dilatedField2_def (a ε κ : ℝ) :
-    dilatedField2 a ε κ = -(a / 2) * (ε - κ) := by
+    dilatedField2 a ε κ = (a / 2) * (ε - κ) := by
   unfold dilatedField2; rfl
+
+/-- Explicit expression of the dilated fields `(dilatedField1, dilatedField2)` as a positive
+diagonal rescaling of the `\pi/4`-rotated coordinates `rotPiFour \epsilon \kappa`. -/
+theorem dilatedField_eq_rotPiFour (a q ε κ : ℝ) :
+    dilatedField1 a q ε κ =
+        (a / 2) * Real.sqrt (Real.sqrt (1 + q)) * Real.sqrt 2 * (rotPiFour ε κ).1 ∧
+      dilatedField2 a ε κ = (a / 2) * Real.sqrt 2 * (rotPiFour ε κ).2 := by
+  have h2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+  rw [dilatedField1_def, dilatedField2_def, rotPiFour_def]
+  constructor <;> dsimp only <;> field_simp [h2]
+
+/-- Evenness of the coupled Burgers flux `(21)` under simultaneous sign reversal
+`(\phi_1, \phi_2) \mapsto (-\phi_1, -\phi_2)`. -/
+theorem burgers21Flux_neg (q φ₁ φ₂ : ℝ) :
+    burgers21Flux1 (-φ₁) (-φ₂) = burgers21Flux1 φ₁ φ₂ ∧
+      burgers21Flux2 q (-φ₁) (-φ₂) = burgers21Flux2 q φ₁ φ₂ := by
+  simp only [burgers21Flux1_def, burgers21Flux2_def]
+  constructor <;> ring
 
 /-- Rotation by `\pi/4` followed by diagonal dilation maps the stationary second-order current
 vector `(j_{\eta,2}, j_{\zeta,2})` directly onto the coupled Burgers nonlinearity `(21)`. -/
@@ -174,6 +197,7 @@ theorem rotated_dilated_eq_burgers21 {q : ℝ} (hq : -1 < q) (a ε κ : ℝ) :
     linear_combination -((a / 2) ^ 2 * (ε + κ) ^ 2) * hsq
 
 /-- Cyclic Burgers coupling parameter `X(q) = \sqrt{1 + q} / (2\sqrt{1 + q} - 1)` from `(23)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def couplingX (q : ℝ) : ℝ :=
   Real.sqrt (1 + q) / (2 * Real.sqrt (1 + q) - 1)
 
@@ -182,6 +206,7 @@ lemma couplingX_def (q : ℝ) :
   unfold couplingX; rfl
 
 /-- Nonlinear flux component `2 X \psi_1 \psi_2` of the rescaled cyclic Burgers equation `(22)`. -/
+@[nolint defsWithUnderscore]
 def burgers22Flux1 (X ψ₁ ψ₂ : ℝ) : ℝ := 2 * X * ψ₁ * ψ₂
 
 lemma burgers22Flux1_def (X ψ₁ ψ₂ : ℝ) : burgers22Flux1 X ψ₁ ψ₂ = 2 * X * ψ₁ * ψ₂ := by
@@ -189,6 +214,7 @@ lemma burgers22Flux1_def (X ψ₁ ψ₂ : ℝ) : burgers22Flux1 X ψ₁ ψ₂ = 
 
 /-- Nonlinear flux component `X \psi_1^2 + \psi_2^2` of the rescaled cyclic Burgers equation
 `(22)`. -/
+@[nolint defsWithUnderscore]
 def burgers22Flux2 (X ψ₁ ψ₂ : ℝ) : ℝ := X * ψ₁ ^ 2 + ψ₂ ^ 2
 
 lemma burgers22Flux2_def (X ψ₁ ψ₂ : ℝ) : burgers22Flux2 X ψ₁ ψ₂ = X * ψ₁ ^ 2 + ψ₂ ^ 2 := by
@@ -378,10 +404,32 @@ theorem generalStationaryRates_quad_universal {q : ℝ} (hq : -1 < q) (hq0 : q �
   rw [hq_eq, ha] at h
   exact h
 
+/-- All members of the four-parameter stationary family `generalStationaryRates` share the exact
+same second-order Taylor expansion `currentEtaQuad 1 q` around half-filling for all `q > -1`
+(including the uncorrelated point `q = 0`). -/
+theorem generalStationaryRates_taylor2 {q : ℝ} (hq : -1 < q)
+    (αT βT γT δT : ℝ) (hαT : 0 ≤ αT) (hβT : 0 ≤ βT) (hγT : 0 ≤ γT) (hδT : 0 ≤ δT) :
+    let r := generalStationaryRates q hq αT βT γT δT hαT hβT hγT hδT
+    (fun p : ℝ × ℝ =>
+      currentEta r q (1 / 2 + p.1) (1 / 2 + p.2) - currentEta r q (1 / 2) (1 / 2) -
+        currentEtaQuad 1 q p.1 p.2)
+      =O[nhds (0 : ℝ × ℝ)] (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 3) := by
+  have h1q : 0 < 1 + q := by linarith
+  have hq_eq : qParam (Real.log (1 + q)) = q := by
+    rw [qParam_def, Real.exp_log h1q]
+    ring
+  have hstat := generalStationaryRates_isStationary q hq αT βT γT δT hαT hβT hγT hδT
+  have ha := generalStationaryRates_aRate q hq αT βT γT δT hαT hβT hγT hδT
+  have h := currentEta_taylor2_stationary
+    (generalStationaryRates q hq αT βT γT δT hαT hβT hγT hδT) (Real.log (1 + q)) hstat
+  rw [hq_eq, ha] at h
+  exact h
+
 /-! ### Microscopic vs. emergent macroscopic particle-hole symmetry -/
 
 /-- Microscopic particle-hole plus lane-exchange symmetry condition `\alpha = \beta` and
 `\tilde{\alpha} = \tilde{\beta}` from Section 4. -/
+@[nolint defsWithUnderscore]
 def IsParticleHoleSymmetric (r : JumpRates) : Prop :=
   r.α = r.β ∧ r.αTilde = r.βTilde
 
@@ -446,12 +494,30 @@ theorem burgers22_particleHole_symmetry (X ψ₁ ψ₂ : ℝ) :
   simp only [burgers22Flux1_def, burgers22Flux2_def]
   constructor <;> ring
 
-/-- Equivalently, in density perturbation coordinates `(\epsilon, \kappa)`, the stationary
-second-order currents satisfy `j_{\eta,2}(\kappa, \epsilon) = -j_{\zeta,2}(\epsilon, \kappa)` for
-all `a, q, \epsilon, \kappa` (corresponding to `\phi_1 \mapsto -\phi_1` with `\phi_2` fixed). -/
+/-- Reflection symmetry of the reduced stationary second-order currents:
+`j_{\eta,2}(\kappa, \epsilon) = -j_{\zeta,2}(\epsilon, \kappa)` for all `a, q, \epsilon, \kappa`. -/
 theorem currentEtaQuad_swap_eq_neg_currentZetaQuad (a q ε κ : ℝ) :
     currentEtaQuad a q κ ε = -currentZetaQuad a q ε κ := by
   rw [currentZetaQuad_def]
+  ring
+
+/-- In rotated-and-dilated continuum coordinates `(dilatedField1, dilatedField2)`, microscopic
+particle-hole exchange plus lane swap `(\epsilon, \kappa) \mapsto (-\kappa, -\epsilon)` acts
+exact-for-exact as `\phi_1 \mapsto -\phi_1` with `\phi_2` fixed. -/
+theorem dilatedField_particleHole_symm (a q ε κ : ℝ) :
+    dilatedField1 a q (-κ) (-ε) = -dilatedField1 a q ε κ ∧
+      dilatedField2 a (-κ) (-ε) = dilatedField2 a ε κ := by
+  simp only [dilatedField1_def, dilatedField2_def]
+  constructor <;> ring
+
+/-- Equivalently, in density perturbation coordinates `(\epsilon, \kappa)`, particle-hole plus
+lane-exchange transformation `(\epsilon, \kappa) \mapsto (-\kappa, -\epsilon)` (corresponding to
+`\phi_1 \mapsto -\phi_1` with `\phi_2` fixed) satisfies
+`j_{\eta,2}(-\kappa, -\epsilon) = -j_{\zeta,2}(\epsilon, \kappa)` for all
+`a, q, \epsilon, \kappa`. -/
+theorem currentEtaQuad_particleHole_neg_swap (a q ε κ : ℝ) :
+    currentEtaQuad a q (-κ) (-ε) = -currentZetaQuad a q ε κ := by
+  rw [currentZetaQuad_def, currentEtaQuad_def, currentEtaQuad_def]
   ring
 
 end

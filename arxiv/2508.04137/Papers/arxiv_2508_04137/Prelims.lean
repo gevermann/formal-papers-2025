@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Priti Prasanna Mondal, M. Rajesh Kannan,
-   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137,
+   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137v1,
    https://arxiv.org/abs/2508.04137. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 # Section 2 Preliminaries: Degrees, Connectivity, Diameter, and Adjacency Spectra of Graph Products
 
 This module formalizes all Section 2 preliminary results from *When Are Standard Graph Products
-Isomorphic?* (`arXiv:2508.04137`) under standard Lean axioms, assembling degree formulas,
+Isomorphic?* (`arXiv:2508.04137v1`) under standard Lean axioms, assembling degree formulas,
 connectivity criteria, diameter formulas, and real adjacency spectra for the four standard graph
 products: Cartesian (`boxProd`, `□`), Kronecker/direct (`tensorProd`), strong (`strongProd`, `⊠`),
 and lexicographic (`lexProd`).
@@ -64,18 +64,19 @@ and lexicographic (`lexProd`).
 ## Source correspondence
 
 Corresponds to Section 2 (`Some preliminary results`) of `main.tex`:
-- `\label{degProd}`: `degree_boxProd_pair`, `degree_tensorProd_pair`, `degree_strongProd_pair`,
-  `degree_lexProd_pair`, together with `maxDegree_*` and `minDegree_*` extremal degree lemmas.
-- `\label{connecCert}`: `boxProd_connected_iff`.
-- `\label{connecKron}`: `tensorProd_connected_iff_exists_odd_isCycle`,
+- Theorem 2.1 (`main.tex:102–111`): `degree_boxProd_pair`, `degree_tensorProd_pair`,
+  `degree_strongProd_pair`, `degree_lexProd_pair`, together with `maxDegree_*` and `minDegree_*`
+  extremal degree lemmas.
+- Lemma 2.1 (`main.tex:114–116`): `boxProd_connected_iff`.
+- Theorem 2.2 (`main.tex:119–121`): `tensorProd_connected_iff_exists_odd_isCycle`,
   `card_connectedComponent_tensorProd_eq_two_of_isBipartite`,
   `fintype_card_connectedComponent_tensorProd_eq_two_of_isBipartite`.
-- `\label{diamCart}`: `ediam_boxProd_eq`, `diam_boxProd_eq`, and `diam_cycleGraph_eq`.
-- `\label{diamKron}`: `diam_tensorProd_cycleGraph_of_isBipartite`,
+- Theorem 2.3 (`main.tex:124–126`): `ediam_boxProd_eq`, `diam_boxProd_eq`, and `diam_cycleGraph_eq`.
+- Theorem 2.4 (`main.tex:129–143`): `diam_tensorProd_cycleGraph_of_isBipartite`,
   `diam_tensorProd_cycleGraph_pathGraph`, `diam_tensorProd_cycleGraph_even`,
   `diam_tensorProd_cycleGraph_odd_self`, `diam_tensorProd_cycleGraph_odd_gt`,
   `diam_tensorProd_cycleGraph_odd_lt`, `diam_tensorProd_cycleGraph_odd`.
-- `\label{specCart}`: `charpoly_eq_prod_of_eigenvectorBasis`,
+- Theorem 2.5 (`main.tex:148–155`): `charpoly_eq_prod_of_eigenvectorBasis`,
   `roots_charpoly_of_eigenvectorBasis`, `roots_charpoly_of_orthonormalEigenbasis`,
   `roots_charpoly_adjMatrix_boxProd`, `roots_charpoly_adjMatrix_tensorProd`,
   `toFinset_roots_charpoly_adjMatrix_boxProd`, `toFinset_roots_charpoly_adjMatrix_tensorProd`,
@@ -84,10 +85,11 @@ Corresponds to Section 2 (`Some preliminary results`) of `main.tex`:
 
 ## Formalization Notes
 
-None.
+Theorem 2.2 (`main.tex:119–121`) requires nontrivial vertex sets `[Nontrivial V₁] [Nontrivial V₂]`
+(excluding single-vertex `K₁`; see `Errata.lean` and `README.md` §1 under Formalization Notes).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04137
 
@@ -377,6 +379,7 @@ private lemma diam_pathGraph (n : ℕ) : (pathGraph n).diam = n - 1 := by
       exact hlen.trans (hw.symm ▸ dist_le_diam hfin)
 
 /-- Circular shortest-path distance on `Fin n`: `min (j - i).val (i - j).val`. -/
+@[expose, nolint defsWithUnderscore]
 def cycleDist (n : ℕ) (i j : Fin n) : ℕ := min (j - i).val (i - j).val
 
 lemma cycleDist_def (n : ℕ) (i j : Fin n) :

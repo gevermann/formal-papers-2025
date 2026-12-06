@@ -30,8 +30,6 @@ counterexamples and sharp repaired formulations in [Formalization Notes](#formal
 
 ## Module Map
 
-- [`Papers/arxiv_2502_08304.lean`](Papers/arxiv_2502_08304/): top-level umbrella module re-exporting
-  all eight leaf modules.
 - [`Defs.lean`](Papers/arxiv_2502_08304/Defs.lean): Section 1 definitions (`eulerSomborWeight`, `eulerSomborIndex`,
   `esMatrix`, `esEigenvalues`, `distinctEsEigenvalues`, `esEnergy`), edge-sum bridges to
   `SimpleGraph.somborIndex`, `SimpleGraph.forgottenIndex`, and `SimpleGraph.secondZagrebIndex`,
@@ -77,8 +75,8 @@ under standard Lean axioms.
 
 ### 1. Cycle-graph order hypothesis $n \ge 3$ in Lemma 2.3 and Corollary 3.3
 
-- **Source location**: Section 2, Lemma 2.3 (`\label{3}`, `main.tex` lines 107–109) and Section 3,
-  Corollary 3.3 (`\label{7}`, `main.tex` lines 135–138).
+- **Source location**: Section 2, Lemma 2.3 (`main.tex` lines 107–109) and Section 3,
+  Corollary 3.3 (`main.tex` lines 135–138).
 - **Statement discrepancy**: Lemma 2.3 states that for $n \ge 2$, the adjacency eigenvalues of
   $C_n$ are $2 \cos(2\pi i / n)$ ($i = 1, \dots, n$), and Corollary 3.3 states without an explicit
   order bound (unlike Corollary 4.3 on line 367, which specifies $n \ge 3$) that the Euler-Sombor
@@ -87,8 +85,8 @@ under standard Lean axioms.
   maximum degree at most $1$ and therefore adjacency eigenvalues in $[-1, 1]$; in particular, at
   $n = 2$ the formula gives $\{-2, 2\}$ (and $\{-4\sqrt{3}, 4\sqrt{3}\}$ for $ES(C_2)$), whereas
   `SimpleGraph.cycleGraph 2` ($K_2$) has adjacency eigenvalues $\{-1, 1\}$ and Euler-Sombor
-  eigenvalues $\{-\sqrt{3}, \sqrt{3}\}$. (In addition, the trigonometric list $2\cos(2\pi i / n)$
-  is unordered rather than non-increasing.)
+  eigenvalues $\{-\sqrt{3}, \sqrt{3}\}$ (and similarly for $n \le 1$, `cycleGraph 1` has no edges).
+  (In addition, the trigonometric list $2\cos(2\pi i / n)$ is unordered rather than non-increasing.)
 - **Counterexamples & repaired statements**: `counterexample_lemma_3_cycleGraph_two`,
   `counterexample_lemma_3_order_two_general`, and `counterexample_cor_7_cycleGraph_two` in
   `Papers/arxiv_2502_08304/CycleStarSpectra.lean` refute the $n = 2$ specialization (and show no
@@ -97,8 +95,8 @@ under standard Lean axioms.
 
 ### 2. Converse of the distinct-eigenvalue product characterization for $s \ge 3$ (Lemmas 3.8 and 3.9)
 
-- **Source location**: Section 3, Lemma 3.8 (`\label{30}`, `main.tex` lines 222–228, citing Liu
-  and Shiu 2015) and Lemma 3.9 (`\label{31}`, `main.tex` lines 231–237).
+- **Source location**: Section 3, Lemma 3.8 (`main.tex` lines 222–228, citing Liu
+  and Shiu 2015) and Lemma 3.9 (`main.tex` lines 231–237).
 - **Statement discrepancy**: Lemma 3.8 states that an $n \times n$ ($n \ge 2$) irreducible
   nonnegative real symmetric matrix $A$ with Perron eigenvalue $\alpha_1$ and unit Perron-Frobenius
   eigenvector $\mathbf{x}$ has $s$ ($2 \le s \le n$) distinct eigenvalues if and only if there
@@ -126,7 +124,7 @@ under standard Lean axioms.
 
 ### 3. Walks versus vertex-simple paths in Lemma 3.13
 
-- **Source location**: Section 3, Lemma 3.13 (`\label{18}`, `main.tex` lines 280–282).
+- **Source location**: Section 3, Lemma 3.13 (`main.tex` lines 280–282).
 - **Statement discrepancy**: Lemma 3.13 states that the $(i, j)$ entry of $(A(G))^k$ equals the
   number of different "paths" of length $k$ between vertices $i$ and $j$. Under standard modern
   graph-theoretic terminology (in which paths are vertex-simple walks `SimpleGraph.Walk.IsPath`),
@@ -156,3 +154,18 @@ under standard Lean axioms.
   full singular-value subadditivity inequality `sum_singularValues_add_le`, and the exact orthogonal
   positive-semidefinite equality characterization `sum_singularValues_add_eq_iff` are proved in
   `Papers/arxiv_2502_08304/Energy.lean`.
+
+### 5. Minor index and proof-sketch notes (Lemma 2.2, Theorem 3.6, and Theorem 4.8)
+
+- **Lemma 2.2 (`main.tex` line 105)**: The zero-eigenvalue index range is printed as
+  $\lambda_2 = \lambda_3 = \dots = \lambda_{m+n-2} = 0$, omitting $\lambda_{m+n-1} = 0$ (corrected
+  in the proof of Theorem 3.4 at `main.tex` line 148); `RegularCompleteSpectra.lean` proves the
+  exact multiplicity $m + n - 2$ and all indices $0 < i < m + n - 1$.
+- **Theorem 3.6 (`main.tex` line 184)**: The proof writes `= r(FI+SZ)` at the end of an inequality
+  chain; `sum_esEigenvalues_sq_le_deg_mul_of_regular` (`SpectralBounds.lean`) establishes the valid
+  inequality $\sum_{i=1}^n \nu_i(G)^2 \le r(FI(G) + SZ(G))$ using $2 \le r$ for connected
+  $r$-regular graphs of order $n \ge 3$.
+- **Theorem 4.8 (`main.tex` lines 418–456)**: The stated bound $E_{ES}(P_n) \le \sqrt{12}\, E(P_n) +
+  2(\sqrt{7} - \sqrt{12})$ ($n \ge 4$) holds as written and is proved in `esEnergy_pathGraph_le`
+  (`PathEnergy.lean`) via variational trace duality rather than the triangle-inequality sketch in
+  `main.tex` lines 450–455 (which would yield $+4(\sqrt{12} - \sqrt{7})$).

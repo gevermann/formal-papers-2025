@@ -88,7 +88,7 @@ theorem spatialLaplacian_apply {q : ℕ} (F : EuclideanSpace ℝ (Fin q) → ℝ
     spatialLaplacian F z = ∑ i : Fin q, spatialPartial i (spatialPartial i F) z := by rfl
 
 /-- Directional derivative `(u^\top \partial_z) G(z) = \sum_i u_i \partial_{z_i} G(z)` from
-`\eqref{eq_taylor}`. -/
+Eq. (6). -/
 noncomputable def dirDeriv {q : ℕ} (u : EuclideanSpace ℝ (Fin q))
     (G : EuclideanSpace ℝ (Fin q) → ℝ) (z : EuclideanSpace ℝ (Fin q)) : ℝ :=
   ∑ i : Fin q, u i * spatialPartial i G z
@@ -246,7 +246,7 @@ private lemma taylor_unit_lagrange {n : ℕ} {g : ℝ → ℝ} (hg : ContDiff �
       simp [div_eq_inv_mul]
   rw [hsum] at hrem; simpa using hrem
 
-/-- Pointwise fourth-order Taylor expansion at `0` along `√h u` (`\eqref{eq_taylor}`). -/
+/-- Pointwise fourth-order Taylor expansion at `0` along `√h u` (Eq. (6)). -/
 theorem taylor_four_pointwise {q : ℕ} {F : EuclideanSpace ℝ (Fin q) → ℝ} (hF : ContDiff ℝ 4 F)
     {h : ℝ} (hh : 0 ≤ h) (u : EuclideanSpace ℝ (Fin q)) :
     ∃ c ∈ Set.Ioo (0 : ℝ) 1,
@@ -277,7 +277,7 @@ theorem taylor_four_pointwise {q : ℕ} {F : EuclideanSpace ℝ (Fin q) → ℝ}
   push_cast at hrem
   linarith
 
-/-- Fourth-order Taylor RDM expansion bound (`\eqref{eq_taylor}`, `\eqref{eq_rdo_expa}`). -/
+/-- Fourth-order Taylor RDM expansion bound (Eq. (6), Eq. (8)). -/
 theorem taylor_rdm_laplacian_bound {Ω : Type*} [MeasurableSpace Ω] {q : ℕ}
     {P : Measure Ω} {ξ : Ω → EuclideanSpace ℝ (Fin q)} (hξ : IsRdmNoise P ξ)
     {F : EuclideanSpace ℝ (Fin q) → ℝ} (hF : ContDiff ℝ 4 F) {M : ℝ}
@@ -372,7 +372,7 @@ theorem taylor_rdm_laplacian_bound {Ω : Type*} [MeasurableSpace Ω] {q : ℕ}
     hξ.integrable_fourth p.1 p.2.1 p.2.2.1 p.2.2.2]
   simp only [Idx4, Fintype.sum_prod_type]
 
-/-- Divided-by-`h` `O(h)` form of `\eqref{eq_rdo_expa}`. -/
+/-- Divided-by-`h` `O(h)` form of Eq. (8). -/
 theorem rdm_laplacian_error_bound {Ω : Type*} [MeasurableSpace Ω] {q : ℕ}
     {P : Measure Ω} {ξ : Ω → EuclideanSpace ℝ (Fin q)} (hξ : IsRdmNoise P ξ)
     {F : EuclideanSpace ℝ (Fin q) → ℝ} (hF : ContDiff ℝ 4 F) {M : ℝ}
@@ -614,7 +614,7 @@ end BasicExpansion
 
 section ConvectionDiffusion
 
-/-- Shifted auxiliary function `V(s, z) = v(t + s, x + s • μ₀ + σ₀ z)` from `\eqref{eq_defVsz}`. -/
+/-- Shifted auxiliary function `V(s, z) = v(t + s, x + s • μ₀ + σ₀ z)` from Eq. (10). -/
 noncomputable def shiftedAuxV {d q : ℕ}
     (v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
     (t : ℝ) (x μ₀ : EuclideanSpace ℝ (Fin d)) (σ₀ : Matrix (Fin d) (Fin q) ℝ)
@@ -632,7 +632,7 @@ theorem shiftedAuxV_apply {d q : ℕ} (v : ℝ → EuclideanSpace ℝ (Fin d) �
     shiftedAuxV v t x μ₀ σ₀ s z = v (t + s) (x + s • μ₀ + σ₀.toEuclideanLin z) := by rfl
 
 /-- Evaluation of `shiftedAuxV` at `(h, √h z)` with pilot coefficients recovers the shifted PDE
-argument in `\eqref{eq_rdo}` (`\eqref{eq_defVsz}`). -/
+argument in Eq. (15) (Eq. (10)). -/
 theorem shiftedAuxV_eq_rdmShift {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -643,7 +643,7 @@ theorem shiftedAuxV_eq_rdmShift {d q : ℕ}
   simp [shiftedAuxV_apply, rdmShift_apply, add_assoc]
 
 /-- First-order chain-rule identity `\partial_s V(0, 0) = (\partial_t + μ₀^\top \partial_x) v(t, x)`
-(`\eqref{eq1_expandV}`). -/
+(Eq. (12)). -/
 theorem deriv_shiftedAuxV_zero {d q : ℕ} {v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     {t : ℝ} {x : EuclideanSpace ℝ (Fin d)}
     (hv : DifferentiableAt ℝ (Function.uncurry v) (t, x))
@@ -676,7 +676,7 @@ theorem deriv_shiftedAuxV_zero {d q : ℕ} {v : ℝ → EuclideanSpace ℝ (Fin 
   rw [hcomp.deriv, hT, hX, ← L.map_add]; congr 1; ext <;> simp
 
 /-- Second-order chain-rule identity `\Delta_z V(0, 0) = \mathrm{Tr}(σ₀ σ₀^\top \partial_{xx} v)`
-(`\eqref{eq2_expandV}`). -/
+(Eq. (13)). -/
 theorem spatialLaplacian_shiftedAuxV_zero {d q : ℕ} {v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
     {t : ℝ} (hv : ContDiff ℝ 2 (v t)) (x μ₀ : EuclideanSpace ℝ (Fin d))
     (σ₀ : Matrix (Fin d) (Fin q) ℝ) :
@@ -820,7 +820,7 @@ private lemma stein_ibp_stdGaussian {d : ℕ} {g : EuclideanSpace ℝ (Fin d) �
   rw [hibp, ← integral_neg]; congr 1; ext s; simp [u', u, φ]; ring
 
 /-- Gaussian-smoothed function `v_θ(x) = 𝔼_{ξ ∼ N(0, I_d)}[ψ(x + √h ξ)]` from Remark 3
-(`\eqref{eq_stein}`). -/
+(Eq. (16)). -/
 noncomputable def gaussianSmoothed {d : ℕ}
     (ψ : EuclideanSpace ℝ (Fin d) → ℝ) (h : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ z, ψ (x + Real.sqrt h • z) ∂(stdGaussian (EuclideanSpace ℝ (Fin d)))
@@ -874,7 +874,7 @@ private lemma spatialPartial_gaussianSmoothed_eq {d : ℕ}
     ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single i 1)
   simpa [eval_i, F', spatialPartial_apply] using (eval_i.integral_comp_comm hF'_int).symm
 
-/-- First-order Stein identity `\eqref{eq_stein}` for Gaussian-smoothed functions (Remark 3):
+/-- First-order Stein identity Eq. (16) for Gaussian-smoothed functions (Remark 3):
 `\partial_{x_i} v_θ(x) = 𝔼[(ξ_i / √h) ψ(x + √h ξ)]`. -/
 theorem stein_grad_gaussianSmoothed {d : ℕ} {ψ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hψ : ContDiff ℝ 1 ψ) {B₀ B₁ : ℝ}
@@ -920,7 +920,7 @@ theorem stein_grad_gaussianSmoothed {d : ℕ} {ψ : EuclideanSpace ℝ (Fin d) �
     rw [← integral_const_mul]; congr 1; ext z; rw [hg_part z]; field_simp [hsh]
   rw [hl, hibp, ← integral_const_mul]; congr 1; ext z; dsimp only [g]; field_simp [hsh]
 
-/-- Second-order Stein identity `\eqref{eq_stein}` for Gaussian-smoothed functions (Remark 3):
+/-- Second-order Stein identity Eq. (16) for Gaussian-smoothed functions (Remark 3):
 `\partial_{x_i} \partial_{x_j} v_θ(x) = 𝔼[((ξ_i ξ_j - δ_{ij}) / h) ψ(x + √h ξ)]`. -/
 theorem stein_hessian_gaussianSmoothed {d : ℕ} {ψ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hψ : ContDiff ℝ 2 ψ) {B₀ B₁ B₂ : ℝ}

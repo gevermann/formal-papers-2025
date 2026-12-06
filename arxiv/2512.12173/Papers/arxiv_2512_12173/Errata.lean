@@ -37,10 +37,17 @@ of Quadratic Functions in a Fifth Order KdV-Type Equation" (`arXiv:2512.12173v1`
   $v = -[4 - 11 m(1 - m)]\gamma\eta^4$ fails `IsTravellingWaveODESol` at $y = 0$.
 - `Papers.arxiv_2512_12173.counterexample_eq36_velocity_sign`: Solution XVI with printed
   $v = -[4 - 11 m(1 - m)]\gamma\eta^4$ fails `IsTravellingWaveODESol` at $y = 0$.
+- `Papers.arxiv_2512_12173.counterexample_solII_velocity_sign`: Solution II at $k = 1/4$
+  ($m = 1/16$) solves the ODE/PDE with $\alpha, \beta < 0 < \gamma$, yet $v > 0$, refuting the
+  prose sign remark (`quadsup3.tex:155-156`) for small $m$.
+- `Papers.arxiv_2512_12173.counterexample_solV_velocity_sign`: Solution V at $k = 7/8$
+  ($m = 49/64 > 1/2$) solves the ODE/PDE with $\alpha, \beta, \gamma > 0$, yet $v < 0$, refuting
+  the prose sign remark (`quadsup3.tex:195-196`) for $m \le (24\sqrt{3} - 32)/11$.
 
 ## Source correspondence
 
-- `quadsup3.tex`, Eqs.,,,, and.
+- `quadsup3.tex`, Eqs. (3), (12), (14), (26), and (36), and Section 2 sign remarks
+  (`quadsup3.tex:155-156`, `quadsup3.tex:195-196`).
 -/
 
 public section
@@ -310,5 +317,63 @@ theorem counterexample_eq36_velocity_sign :
   rw [hI] at hres
   have hRe := congr_arg Complex.re hres
   norm_num at hRe
+
+/-- Counterexample to the Section 2 sign remark for Solution II (`quadsup3.tex:155-156`):
+at $k = 1/4$ ($m = 1/16$), $A = 1$, $\eta = 1$, $\gamma = 1$, $\alpha = -360$, $\beta = -85/8$,
+$v = 1451/256$, Solution II solves the travelling-wave ODE and fifth-order KdV PDE with
+$\alpha, \beta < 0 < \gamma$, yet $v > 0$ (same sign as $\gamma$, contradicting $v \gamma < 0$). -/
+theorem counterexample_solII_velocity_sign :
+    let k : ℝ := 1 / 4
+    let A : ℝ := 1
+    let η : ℝ := 1
+    let α : ℝ := -360
+    let β : ℝ := -85 / 8
+    let γ : ℝ := 1
+    let v : ℝ := 1451 / 256
+    k ^ 2 < 1 ∧
+      IsSolIIParams (α : ℂ) (β : ℂ) (γ : ℂ) A k η v ∧
+      IsTravellingWaveODESol (α : ℂ) (β : ℂ) (γ : ℂ) η v (solutionII A k) ∧
+      IsFifthOrderKdVSol (α : ℂ) (β : ℂ) (γ : ℂ)
+        (travellingWaveProfile (solutionII A k) η v) ∧
+      α * γ < 0 ∧ β * γ < 0 ∧ 0 < v * γ := by
+  dsimp only
+  have hk : ((1 / 4 : ℝ) ^ 2) < 1 := by norm_num
+  have hp : IsSolIIParams ((-360 : ℝ) : ℂ) ((-85 / 8 : ℝ) : ℂ) ((1 : ℝ) : ℂ)
+      1 (1 / 4) 1 (1451 / 256) := by
+    rw [isSolIIParams_iff]
+    dsimp only
+    refine ⟨?_, ?_, ?_⟩ <;> (push_cast; norm_num)
+  exact ⟨hk, hp, isTravellingWaveODESol_solutionII hk hp, isFifthOrderKdVSol_solutionII hk hp,
+    by norm_num, by norm_num, by norm_num⟩
+
+/-- Counterexample to the Section 2 sign remark for Solution V (`quadsup3.tex:195-196`):
+even for $m > 1/2$, taking $k = 7/8$ ($m = 49/64$), $A = 1$, $\eta = 1$, $\gamma = 1$,
+$\alpha = 360$, $\beta = 395/32$, $v = -35029/4096$, Solution V solves the travelling-wave ODE
+and fifth-order KdV PDE with $\alpha, \beta, \gamma > 0$, yet $v < 0$ (opposite sign to $\gamma$,
+contradicting $0 < v \gamma$). -/
+theorem counterexample_solV_velocity_sign :
+    let k : ℝ := 7 / 8
+    let A : ℝ := 1
+    let η : ℝ := 1
+    let α : ℝ := 360
+    let β : ℝ := 395 / 32
+    let γ : ℝ := 1
+    let v : ℝ := -35029 / 4096
+    k ^ 2 < 1 ∧
+      1 / 2 < k ^ 2 ∧
+      IsSolVParams (α : ℂ) (β : ℂ) (γ : ℂ) A k η v ∧
+      IsTravellingWaveODESol (α : ℂ) (β : ℂ) (γ : ℂ) η v (solutionV A k) ∧
+      IsFifthOrderKdVSol (α : ℂ) (β : ℂ) (γ : ℂ)
+        (travellingWaveProfile (solutionV A k) η v) ∧
+      0 < α * γ ∧ 0 < β * γ ∧ v * γ < 0 := by
+  dsimp only
+  have hk : ((7 / 8 : ℝ) ^ 2) < 1 := by norm_num
+  have hp : IsSolVParams ((360 : ℝ) : ℂ) ((395 / 32 : ℝ) : ℂ) ((1 : ℝ) : ℂ)
+      1 (7 / 8) 1 (-35029 / 4096) := by
+    rw [isSolVParams_iff]
+    dsimp only
+    refine ⟨?_, ?_, ?_⟩ <;> (push_cast; norm_num)
+  exact ⟨hk, by norm_num, hp, isTravellingWaveODESol_solutionV hk hp,
+    isFifthOrderKdVSol_solutionV hk hp, by norm_num, by norm_num, by norm_num⟩
 
 end Papers.arxiv_2512_12173

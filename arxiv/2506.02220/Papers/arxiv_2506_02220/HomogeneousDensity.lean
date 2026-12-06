@@ -45,7 +45,7 @@ This module establishes Proposition 2.1 of the paper: the pushforward density fo
 
 ## Source correspondence
 
-- `main.tex` (`\label{prop: density on homogeneous spaces}`):
+- `main.tex` (Proposition 2.1, lines 169-186):
   `lintegral_gram_withDensity_eq_symmetricLebesgue`,
   `integral_gram_withDensity_eq_symmetricLebesgue`,
   `integral_withDensity_gram_eq_symmetricLebesgue`.

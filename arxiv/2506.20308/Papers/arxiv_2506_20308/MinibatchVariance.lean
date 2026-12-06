@@ -27,20 +27,20 @@ import Mathlib.Probability.Independence.Integration
 This module formalizes the normalized sampling density `\tilde{p}`, the mini-batch strong-form
 and minimax RDM estimators, and the strong-form unbiasedness, exact variance decomposition, and
 asymptotic `\mathcal{O}(1 / M)` variance bound from Appendix B (`sec_variance`) and
-`\eqref{eq_varLrdm}` (Section 2.3) of `arXiv:2506.20308v1` under standard Lean axioms. Minimax
+Eq. (21) (Section 2.3) of `arXiv:2506.20308v1` under standard Lean axioms. Minimax
 variance formulas and finite-space variance counterexamples are proved in `MinimaxVariance.lean`.
 
 ## Main declarations
 
 - `Papers.arxiv_2506_20308.normalizedWeightPdf`, `rdmLoss_eq_mul_normalizedWeightPdf`: normalized
-  density `\tilde{p}(t, x) = p(t, x) / (T - h)` (`\eqref{eq_def_bar_p}`).
+  density `\tilde{p}(t, x) = p(t, x) / (T - h)` (Eq. (161)).
 - `Papers.arxiv_2506_20308.residualCondMean`, `residualCondVar`: conditional mean `\mu(t, x)`
   and conditional variance `\sigma^2(t, x)` of the RDM residual.
 - `Papers.arxiv_2506_20308.strongRdmPointEstimator`, `strongMiniBatchRdmLoss`,
   `strongRdmSampleFamily`: split-sample strong-form RDM mini-batch estimator
-  (`\eqref{eq_Lrdm_mini}`–`\eqref{eq_defRmk}`).
+  (Eqs. (158)–(160)).
 - `Papers.arxiv_2506_20308.minimaxSampleVec`, `minimaxMiniBatchSqEstimator`,
-  `minimaxSampleFamily`: split-sample minimax Galerkin estimator (`\eqref{eq_hatL}`).
+  `minimaxSampleFamily`: split-sample minimax Galerkin estimator (Eq. (167)).
 - `Papers.arxiv_2506_20308.strongMiniBatchRdmLoss_integral_eq`,
   `strongMiniBatchRdmLoss_integral_eq_rdmLoss_div`: unbiasedness of `\hat{L}_{\mathrm{rdm}}`.
 - `Papers.arxiv_2506_20308.strongMiniBatchRdmLoss_variance_eq`,
@@ -77,7 +77,7 @@ local notation:max "Mat" m:max n:max => Matrix (Fin m) (Fin n) ℝ
 section DensityAndEstimators
 
 /-- Normalized sampling density `\tilde{p}(t, x) = p(t, x) / (T - h)` on `[0, T - h] × ℝ^d`
-(`\eqref{eq_def_bar_p}`). -/
+(Eq. (161)). -/
 noncomputable def normalizedWeightPdf {d : ℕ} (p : ℝ → Euc d → ℝ) (T h : ℝ)
     (t : ℝ) (x : Euc d) : ℝ := p t x / (T - h)
 
@@ -100,7 +100,7 @@ theorem normalizedWeightPdf_integral_eq_one {d : ℕ} {p : ℝ → Euc d → ℝ
   simp_rw [normalizedWeightPdf_apply, div_eq_mul_inv, integral_mul_const]
   rw [hNorm, mul_inv_cancel₀ hTh.ne']
 
-/-- Probability density normalization for `\tilde{p}` (`\eqref{eq_def_bar_p}`). -/
+/-- Probability density normalization for `\tilde{p}` (Eq. (161)). -/
 theorem normalizedWeightPdf_isProbDensity {d : ℕ} {p : ℝ → Euc d → ℝ} {T h : ℝ}
     (hTh : 0 < T - h) (hp : ∀ t ∈ Set.Icc 0 (T - h), ∀ x : Euc d, 0 ≤ p t x)
     (hNorm : ∫ t in Set.Icc 0 (T - h), ∫ x : Euc d, p t x = T - h) :
@@ -109,7 +109,7 @@ theorem normalizedWeightPdf_isProbDensity {d : ℕ} {p : ℝ → Euc d → ℝ} 
   ⟨fun t ht x ↦ normalizedWeightPdf_nonneg hTh.le (hp t ht x),
     normalizedWeightPdf_integral_eq_one hTh hNorm⟩
 
-/-- Relation between the continuous RDM loss `\eqref{eq_Lrdm}` and the `\tilde{p}`-weighted
+/-- Relation between the continuous RDM loss Eq. (20) and the `\tilde{p}`-weighted
 expectation. -/
 theorem rdmLoss_eq_mul_normalizedWeightPdf {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     (P : Measure Ω) (ξ : Ω → Euc q) (μ : ℝ → Euc d → ℝ → Euc d)
@@ -167,7 +167,7 @@ theorem residualCondVar_apply {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     residualCondVar P ξ μ σ f h vHat t x =
       Var[fun ω ↦ rdmResidual μ σ f h vHat t x (ξ ω); P] := by rfl
 
-/-- Split-sample point estimator `R_m^2` from `\eqref{eq_defRmk}` and `\eqref{eq_defRnm}`. -/
+/-- Split-sample point estimator `R_m^2` from Eq. (160) and Eq. (159). -/
 noncomputable def strongRdmPointEstimator {Ω : Type*} {d q : ℕ}
     (μ : ℝ → Euc d → ℝ → Euc d) (σ : ℝ → Euc d → ℝ → Mat d q)
     (f : ℝ → Euc d → ℝ → ℝ) (h : ℝ) (vHat : ℝ → Euc d → ℝ)
@@ -201,7 +201,7 @@ theorem strongRdmPointEstimator_apply {Ω : Type*} {d q : ℕ}
           rdmResidual μ σ f h vHat (tSamp m ω) (xSamp m ω) (ξSamp m (K + k) ω)) := by rfl
 
 /-- Mini-batch strong-form RDM loss estimator `\hat{L}_{\mathrm{rdm}}(\hat{v})` from
-`\eqref{eq_Lrdm_mini}`. -/
+Eq. (158). -/
 noncomputable def strongMiniBatchRdmLoss {Ω : Type*} {d q : ℕ}
     (μ : ℝ → Euc d → ℝ → Euc d) (σ : ℝ → Euc d → ℝ → Mat d q)
     (f : ℝ → Euc d → ℝ → ℝ) (h : ℝ) (vHat : ℝ → Euc d → ℝ)
@@ -276,7 +276,7 @@ theorem minimaxSampleVec_apply {Ω : Type*} {d q r : ℕ}
       rdmResidual μ σ f h vHat (tSamp m ω) (xSamp m ω) (ξSamp m 0 ω) •
         ρ (tSamp m ω) (xSamp m ω) := by rfl
 
-/-- Split-sample minimax estimator `|\hat{L}(\hat{v}, \rho)|^2` from `\eqref{eq_hatL}`. -/
+/-- Split-sample minimax estimator `|\hat{L}(\hat{v}, \rho)|^2` from Eq. (167). -/
 noncomputable def minimaxMiniBatchSqEstimator {Ω : Type*} {d q r : ℕ}
     (μ : ℝ → Euc d → ℝ → Euc d) (σ : ℝ → Euc d → ℝ → Mat d q)
     (f : ℝ → Euc d → ℝ → ℝ) (h : ℝ) (vHat : ℝ → Euc d → ℝ) (ρ : ℝ → Euc d → Euc r)
@@ -948,7 +948,7 @@ theorem strongMiniBatchRdmLoss_integral_eq_rdmLoss_div {p : ℝ → Euc d → �
   · simp [ht]
 
 include hT hX hξ hR hIndep hIdTX hIdξ hM hK in
-/-- Variance reduction across the `M` spatial points (`\eqref{eq_VarLrdm}`). -/
+/-- Variance reduction across the `M` spatial points (Eq. (162)). -/
 theorem strongMiniBatchRdmLoss_variance_eq_div
     (hMem4 : MemLp (fun ω ↦ rdmResidual μ σ f h vHat (tSamp 0 ω) (xSamp 0 ω) (ξSamp 0 0 ω)) 4 P) :
     Var[strongMiniBatchRdmLoss μ σ f h vHat tSamp xSamp ξSamp M K; P] =
@@ -992,7 +992,7 @@ theorem strongMiniBatchRdmLoss_variance_eq_div
   field_simp [hM0]
 
 include hT hX hξ hR hIndep hIdTX hIdξ hM hK in
-/-- Law of total variance for `R_1^2` given `(t_1, x_1)` (`\eqref{eq_decompVar}`). -/
+/-- Law of total variance for `R_1^2` given `(t_1, x_1)` (Eq. (163)). -/
 theorem strongRdmPointEstimator_variance_decomp
     (hMem4 : MemLp (fun ω ↦ rdmResidual μ σ f h vHat (tSamp 0 ω) (xSamp 0 ω) (ξSamp 0 0 ω)) 4 P) :
     Var[strongRdmPointEstimator μ σ f h vHat tSamp xSamp ξSamp K 0; P] =
@@ -1007,7 +1007,7 @@ theorem strongRdmPointEstimator_variance_decomp
 
 include hT hX hξ hξRef hR hIndep hIdTX hIdξ hM hK in
 /-- Conditional mean variance term `\mathrm{Var}(\mathbb{E}[R_1^2 \mid t_1, x_1]) =
-\mathrm{Var}(\mu(t_1, x_1)^2)` (`\eqref{eq_VarE}`). -/
+\mathrm{Var}(\mu(t_1, x_1)^2)` (Eq. (164)). -/
 theorem strongRdmPointEstimator_variance_condExp_eq
     (hMem2 : MemLp (fun ω ↦ rdmResidual μ σ f h vHat (tSamp 0 ω) (xSamp 0 ω) (ξSamp 0 0 ω)) 2 P) :
     Var[condExpGiven (fun ω ↦ (tSamp 0 ω, xSamp 0 ω))
@@ -1017,7 +1017,7 @@ theorem strongRdmPointEstimator_variance_condExp_eq
   exact variance_congr (rawSplit_condExp hT hX hξ hξRef hR hIndep hIdTX hIdξ hM hK hMem2 hM)
 
 include hT hX hξ hξRef hR hIndep hIdTX hIdξ hM hK in
-/-- Repaired exact conditional variance formula (`\eqref{eq_Evar}`):
+/-- Repaired exact conditional variance formula (Eq. (165)):
 `\mathrm{Var}(R_1^2 \mid t_1, x_1) = 2 \mu(t_1, x_1)^2 \sigma^2(t_1, x_1) / K +
 \sigma^4(t_1, x_1) / K^2`. -/
 theorem strongRdmPointEstimator_condVar_ae_eq
@@ -1044,7 +1044,7 @@ theorem strongRdmPointEstimator_condVar_ae_eq
   ring
 
 include hT hX hξ hξRef hR hIndep hIdTX hIdξ hM hK in
-/-- Repaired exact total variance formula (`\eqref{eq_VarLrdm_final}`):
+/-- Repaired exact total variance formula (Eq. (166)):
 `\mathrm{Var}(\hat{L}_{\mathrm{rdm}}(\hat{v})) = \frac{1}{M} (\mathrm{Var}(\mu(W_1)^2) +
 \frac{2}{K} \mathbb{E}[\mu(W_1)^2 \sigma^2(W_1)] + \frac{1}{K^2} \mathbb{E}[\sigma^4(W_1)])`. -/
 theorem strongMiniBatchRdmLoss_variance_eq
@@ -1094,7 +1094,7 @@ theorem strongMiniBatchRdmLoss_variance_eq
   simp only [f₁, f₂, integral_const_mul]; ring
 
 include hT hX hξ hξRef hR hIndep hIdTX hIdξ hM hK in
-/-- Asymptotic `\mathcal{O}(1 / M)` variance upper bound (`\eqref{eq_varLrdm}`) for `1 ≤ M` and
+/-- Asymptotic `\mathcal{O}(1 / M)` variance upper bound (Eq. (21)) for `1 ≤ M` and
 `1 ≤ K`. -/
 theorem strongMiniBatchRdmLoss_variance_le
     (hMem4 : MemLp (fun ω ↦ rdmResidual μ σ f h vHat (tSamp 0 ω) (xSamp 0 ω) (ξSamp 0 0 ω)) 4 P) :

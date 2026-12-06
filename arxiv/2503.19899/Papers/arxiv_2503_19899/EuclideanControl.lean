@@ -110,7 +110,7 @@ Anchored to `main.tex` (`arXiv:2503.19899v1`), Section 1
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19899
 
@@ -178,7 +178,7 @@ noncomputable def euclideanControlTrajectory [Fintype m] (A : Matrix n n ℝ) (B
 theorem euclideanControlTrajectory_def [Fintype m] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (x₀ : n → ℝ) (u : ℝ → m → ℝ) (t : ℝ) :
     euclideanControlTrajectory A B x₀ u t =
-      Matrix.linearVariationOfConstants A (fun τ ↦ B *ᵥ u τ) 0 x₀ t := rfl
+      Matrix.linearVariationOfConstants A (fun τ ↦ B *ᵥ u τ) 0 x₀ t := by rfl
 
 /-- At initial time $t = 0$, `Matrix.euclideanControlTrajectory` returns the initial state
 $x_0$. -/
@@ -293,11 +293,11 @@ def LinearIndistinguishable (A : Matrix n n ℝ) (C : Matrix l n ℝ) (x₀ x₁
 /-- Defining condition for `Matrix.LinearIndistinguishable`. -/
 theorem linearIndistinguishable_def (A : Matrix n n ℝ) (C : Matrix l n ℝ) (x₀ x₁ : n → ℝ) :
     LinearIndistinguishable A C x₀ x₁ =
-      (∀ t : ℝ, 0 ≤ t → (C * NormedSpace.exp (t • A)) *ᵥ (x₁ - x₀) = 0) := rfl
+      (∀ t : ℝ, 0 ≤ t → (C * NormedSpace.exp (t • A)) *ᵥ (x₁ - x₀) = 0) := by rfl
 
 /-- Characterization of `Matrix.LinearIndistinguishable` via $(C e^{t A})(x_1 - x_0) = 0$ for all
 $t \ge 0$. -/
-@[simp, grind =]
+@[grind =]
 theorem linearIndistinguishable_iff {A : Matrix n n ℝ} {C : Matrix l n ℝ} {x₀ x₁ : n → ℝ} :
     LinearIndistinguishable A C x₀ x₁ ↔
       ∀ t : ℝ, 0 ≤ t → (C * NormedSpace.exp (t • A)) *ᵥ (x₁ - x₀) = 0 := Iff.rfl
@@ -383,7 +383,7 @@ def indistinguishableOriginSubmodule (A : Matrix n n ℝ) (C : Matrix l n ℝ) :
 /-- Underlying carrier set of `Matrix.indistinguishableOriginSubmodule`. -/
 theorem indistinguishableOriginSubmodule_def (A : Matrix n n ℝ) (C : Matrix l n ℝ) :
     (indistinguishableOriginSubmodule A C : Set (n → ℝ)) =
-      {x : n → ℝ | LinearIndistinguishable A C 0 x} := rfl
+      {x : n → ℝ | LinearIndistinguishable A C 0 x} := by rfl
 
 /-- Membership characterization of `Matrix.indistinguishableOriginSubmodule`. -/
 @[simp, grind =]
@@ -396,7 +396,7 @@ their difference $x_1 - x_0$ lies in `Matrix.indistinguishableOriginSubmodule A 
 theorem linearIndistinguishable_iff_sub_mem {A : Matrix n n ℝ} {C : Matrix l n ℝ}
     {x₀ x₁ : n → ℝ} :
     LinearIndistinguishable A C x₀ x₁ ↔ x₁ - x₀ ∈ indistinguishableOriginSubmodule A C := by
-  simp
+  simp [linearIndistinguishable_iff]
 
 /-- Continuous-time kernel-intersection formula for the origin indistinguishability class:
 $I(0) = \bigcap_{t \ge 0} \ker(C e^{t A})$. -/
@@ -404,7 +404,7 @@ theorem coe_indistinguishableOriginSubmodule_eq_iInter (A : Matrix n n ℝ) (C :
     (indistinguishableOriginSubmodule A C : Set (n → ℝ)) =
       ⋂ t ≥ (0 : ℝ), (LinearMap.ker (C * NormedSpace.exp (t • A)).mulVecLin : Set (n → ℝ)) := by
   ext x
-  simp
+  simp [linearIndistinguishable_iff]
 
 private lemma exp_smul_mulVec_mem_unobservableSubmodule {A : Matrix n n ℝ} {C : Matrix l n ℝ}
     {y : n → ℝ} (hy : y ∈ unobservableSubmodule A C) (t : ℝ) :
@@ -527,7 +527,7 @@ def IsEuclideanObservable (A : Matrix n n ℝ) (C : Matrix l n ℝ) : Prop :=
 
 /-- Defining proposition for `Matrix.IsEuclideanObservable`. -/
 theorem isEuclideanObservable_def (A : Matrix n n ℝ) (C : Matrix l n ℝ) :
-    IsEuclideanObservable A C = (indistinguishableOriginSubmodule A C = ⊥) := rfl
+    IsEuclideanObservable A C = (indistinguishableOriginSubmodule A C = ⊥) := by rfl
 
 /-- Characterization of `Matrix.IsEuclideanObservable` as triviality of
 `Matrix.indistinguishableOriginSubmodule`. -/

@@ -41,14 +41,14 @@ regularized Goemans-Williamson semidefinite program (SDP) over `Matrix.elliptope
 
 ## Source correspondence
 
-- `main.tex` (`\label{prop: uniqueness of f_beta maximizer}`):
+- `main.tex` (Proposition 3.1, Equation (10), lines 307-313):
   `strictConcaveOn_log_det_posDef`, `existsUnique_gwRegularized_maximizer`, `gwMaximizer`,
   `strictLowerMaximizer`.
-- `main.tex` (`\label{thm: characterization of free energy}`):
+- `main.tex` (Theorem 2, lines 94-106):
   `gwOptimalValue_zero_eq_zero`, `gwMaximizer_zero_eq_one`.
-- `main.tex` (`\label{prop: laplace method}`):
+- `main.tex` (Proposition 3.2, line 454):
   `gwRegularizedObj_strictLower_quadratic_bounds`.
-- `main.tex` (`\label{eqn: concentration with rate WTS 2}`):
+- `main.tex` (Theorem 3, Equation (5), lines 120-124):
   `tendsto_trace_mul_gwMaximizer_atTop`.
 -/
 
@@ -774,7 +774,7 @@ theorem gwRegularizedObj_strictLower_quadratic_bounds {k : ℕ} (β : ℝ)
 
 /-! ### Zero-Temperature Limit of the Regularized SDP Maximizer -/
 
-/-- **Zero-temperature limit (`\label{eqn: concentration with rate WTS 2}`)**: As `β → ∞`,
+/-- **Zero-temperature limit (Equation (5), `main.tex:120-124`)**: As `β → ∞`,
 `tr(A * S⋆_β)` converges to the unregularized Goemans-Williamson SDP optimal value
 `gwMaxCutValue A`. -/
 theorem tendsto_trace_mul_gwMaximizer_atTop {k : ℕ} (A : Matrix (Fin k) (Fin k) ℝ) :

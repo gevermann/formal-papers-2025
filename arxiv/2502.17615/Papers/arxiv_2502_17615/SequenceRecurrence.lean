@@ -38,12 +38,12 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Appendix B.1 (`main.tex`, lines 520–580, `arXiv:2502.17615v1`):
-  `\label{lem:ub_seq_conv}`, and lines 576–579
-  (matching `\label{eq:conv_form}`; `ub_seq_conv` omits global monotonicity/positivity on
+* Appendix C.1 (`main.tex`, lines 520–580, `arXiv:2502.17615v1`):
+  Lemma 3, and lines 576–579
+  (matching Eq. (9); `ub_seq_conv` omits global monotonicity/positivity on
   $\hat{s}$ since $\hat{s}_{k+1} \ge s_k \ge s_{k'} \ge 1$ follows from `s` and `h_inter`).
-* Appendix B.3 (`main.tex`, lines 694–801, `arXiv:2502.17615v1`):
-  `\label{sec:proof_ub_seq_conv}` and `\label{lem:Bk_evolve}`.
+* Appendix C.3 (`main.tex`, lines 694–801, `arXiv:2502.17615v1`):
+  Appendix C.3 and Lemma 5.
 
 ## Formalization Notes
 

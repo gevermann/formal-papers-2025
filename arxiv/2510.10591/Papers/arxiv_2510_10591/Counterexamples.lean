@@ -196,6 +196,7 @@ private lemma integral_expNegInv_pos {a : ℝ} (ha : 0 < a) :
 
 /-- Symmetric two-well stretched-exponential density `t ↦ exp(-1 / min(|t|, |t - 4|))` on `ℝ`
 (extended continuously by `0` at `t = 0` and `t = 4`). -/
+@[nolint defsWithUnderscore]
 noncomputable def twoWellDensity (t : ℝ) : ℝ := expNegInv (min |t| |t - 4|)
 
 /-- Unfolding formula for `twoWellDensity` on `ℝ`. -/
@@ -205,6 +206,7 @@ theorem twoWellDensity_def (t : ℝ) :
 
 /-- Borel measure on `ℝ` with Lebesgue density `twoWellDensity`, exhibiting stretched-exponential
 small-ball decay of order `exp(-1 / r)` around both `0` and `4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoWellMeasure : MeasureTheory.Measure ℝ :=
   MeasureTheory.volume.withDensity (fun t ↦ ENNReal.ofReal (twoWellDensity t))
 
@@ -220,6 +222,7 @@ theorem twoWellMeasure_apply {s : Set ℝ} (hs : MeasurableSet s) :
   withDensity_apply _ hs
 
 /-- The two-point subset `{0, 4} ⊆ ℝ` of well centers for `twoWellMeasure`. -/
+@[nolint defsWithUnderscore]
 def twoWellSet : Set ℝ := {0, 4}
 
 /-- Unfolding formula for `twoWellSet`. -/
@@ -393,6 +396,7 @@ private lemma conformalBall_eq_ball_of_eq_zero_on_closedBall {U : ℝ → ℝ} (
 
 /-- Locally uniformly continuous potential `t ↦ max 0 (|t| - 6)` on `ℝ`, globally nonconstant yet
 identically zero on `[-6, 6]`. -/
+@[nolint defsWithUnderscore]
 def bumpPotential (t : ℝ) : ℝ :=
   max 0 (|t| - 6)
 
@@ -475,6 +479,7 @@ private lemma asymFactor_of_abs_sub_four_le_one {t : ℝ} (ht : |t - 4| ≤ 1) :
 /-- Asymmetric conformal potential `-log (1 - (1 / 2) * max 0 (1 - |(|t - 4| - 1)|))` on `ℝ`,
 which vanishes identically on `(-∞, 2]` and at `4`, while varying linearly at first order around
 `4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def asymPotential (t : ℝ) : ℝ :=
   -Real.log (1 - (1 / 2 : ℝ) * max 0 (1 - |(|t - 4| - 1)|))
 
@@ -690,6 +695,7 @@ private lemma tendsto_twoWell_asymPotential_ball_ratio :
 
 /-- Conformal Onsager–Machlup functional for `(ℝ, e^{-asymPotential} d₀, twoWellMeasure)` on
 `twoWellSet = {0, 4}`, taking the value `1 / 4` at `0` and `0` at `4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def asymOM (t : ℝ) : ℝ := if t < 2 then 1 / 4 else 0
 
 /-- Unfolding formula for `asymOM`. -/
@@ -756,6 +762,7 @@ theorem not_isOnsagerMachlupWith_twoWell_asymPotential_zero :
 
 /-- Discontinuous potential on `EuclideanSpace ℝ (Fin 1)` given by `x ↦ -|x 0|⁻¹` away from the
 origin and `0` at the origin. -/
+@[nolint defsWithUnderscore]
 noncomputable def singularPotential (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   if x 0 = 0 then 0 else -|x 0|⁻¹
 

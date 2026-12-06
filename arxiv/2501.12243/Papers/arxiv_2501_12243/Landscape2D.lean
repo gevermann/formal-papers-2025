@@ -99,7 +99,7 @@ Corresponds to `FOCUS.tex` (`arXiv:2501.12243v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_12243
 
@@ -109,7 +109,7 @@ section RotatedCoords
 
 /-- First rotated coordinate `u = x cos θ + y sin θ` in the frame rotated counter-clockwise
 by `θ` from `(x, y)` (so `(x, y) = (u cos θ - v sin θ, u sin θ + v cos θ)`). -/
-noncomputable def rotU (θ x y : ℝ) : ℝ :=
+@[expose] noncomputable def rotU (θ x y : ℝ) : ℝ :=
   x * Real.cos θ + y * Real.sin θ
 
 /-- Definitional unfolding of `rotU`. -/
@@ -122,7 +122,7 @@ theorem rotU_apply (θ x y : ℝ) :
     rotU θ x y = x * Real.cos θ + y * Real.sin θ := rfl
 
 /-- Second rotated coordinate `v = -x sin θ + y cos θ` orthogonal to `rotU θ x y`. -/
-noncomputable def rotV (θ x y : ℝ) : ℝ :=
+@[expose] noncomputable def rotV (θ x y : ℝ) : ℝ :=
   -x * Real.sin θ + y * Real.cos θ
 
 /-- Definitional unfolding of `rotV`. -/
@@ -208,7 +208,7 @@ theorem rotV_zero (x y : ℝ) : rotV 0 x y = y := by
   simp [rotV_apply]
 
 /-- Orthogonal coordinate rotation on `EuclideanSpace ℝ (Fin 2)` by angle `θ`. -/
-noncomputable def rotEquiv (θ : ℝ) :
+@[expose] noncomputable def rotEquiv (θ : ℝ) :
     EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) where
   toFun z := !₂[rotU θ (z 0) (z 1), rotV θ (z 0) (z 1)]
   invFun w := !₂[w 0 * Real.cos θ - w 1 * Real.sin θ, w 0 * Real.sin θ + w 1 * Real.cos θ]
@@ -273,7 +273,7 @@ section TwoDimLandscape
 
 /-- Two-dimensional narrowing-valley loss `L(x, y) = (a / 2) * u^2 * v^2 - c * u`, where
 `(u, v) = (rotU θ x y, rotV θ x y)`. -/
-noncomputable def toyLoss (a c θ x y : ℝ) : ℝ :=
+@[expose] noncomputable def toyLoss (a c θ x y : ℝ) : ℝ :=
   (a / 2) * (rotU θ x y) ^ 2 * (rotV θ x y) ^ 2 - c * (rotU θ x y)
 
 /-- Definitional unfolding of `toyLoss`. -/
@@ -288,7 +288,7 @@ theorem toyLoss_apply (a c θ x y : ℝ) :
       (a / 2) * (rotU θ x y) ^ 2 * (rotV θ x y) ^ 2 - c * (rotU θ x y) := rfl
 
 /-- Two-dimensional narrowing-valley loss on `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def toyLossVec (a c θ : ℝ) (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def toyLossVec (a c θ : ℝ) (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   toyLoss a c θ (z 0) (z 1)
 
 /-- Definitional unfolding of `toyLossVec`. -/
@@ -301,7 +301,7 @@ theorem toyLossVec_apply (a c θ : ℝ) (z : EuclideanSpace ℝ (Fin 2)) :
     toyLossVec a c θ z = toyLoss a c θ (z 0) (z 1) := rfl
 
 /-- Canonical 2D narrowing-valley benchmark loss (`a = 10`, `c = 1 / 10`, `θ = π / 6`). -/
-noncomputable def canonicalToyLoss (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def canonicalToyLoss (z : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   toyLossVec 10 (1 / 10) (Real.pi / 6) z
 
 /-- Definitional unfolding of `canonicalToyLoss`. -/
@@ -455,7 +455,7 @@ theorem gradient_toyLossVec_ne_zero {a c θ : ℝ} {z : EuclideanSpace ℝ (Fin 
     exact hc hu_eq.symm
 
 /-- Unit direction `(-sin θ, cos θ)` orthogonal to the valley floor `(cos θ, sin θ)`. -/
-noncomputable def orthDir (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def orthDir (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[-Real.sin θ, Real.cos θ]
 
 /-- Definitional unfolding of `orthDir`. -/
@@ -548,7 +548,7 @@ section Metrics
 
 /-- Relative test-loss improvement of Signum over Adam,
 `I_Signum = (L_Adam - L_Signum) / L_Adam`. -/
-noncomputable def signumImprovement (LAdam LSignum : ℝ) : ℝ :=
+@[expose] noncomputable def signumImprovement (LAdam LSignum : ℝ) : ℝ :=
   (LAdam - LSignum) / LAdam
 
 /-- Definitional unfolding of `signumImprovement`. -/
@@ -578,7 +578,7 @@ theorem signumImprovement_neg_iff {LAdam LSignum : ℝ} (hAdam : 0 < LAdam) :
 
 /-- Effective thermodynamic free energy `F = E - Θ * S` of stochastic optimization dynamics,
 where `E` is the loss (energy), `Θ` is effective temperature, and `S` is entropy. -/
-noncomputable def freeEnergy (E Θ S : ℝ) : ℝ :=
+@[expose] noncomputable def freeEnergy (E Θ S : ℝ) : ℝ :=
   E - Θ * S
 
 /-- Definitional unfolding of `freeEnergy`. -/

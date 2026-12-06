@@ -115,6 +115,7 @@ theorem linearIndependent_zsTilde_zsJostPsi {q : ℝ → ℝ} (hq_cont : Continu
     (by rw [zsWronskian_zsTilde_zsJostPsi hq_cont hq_int r 0]; exact one_ne_zero)
 
 /-- Scattering coefficient `a(ρ) = W[φ(ρ, 0); ψ(ρ, 0)]` for `ρ` in the closed upper half-plane. -/
+@[nolint defsWithUnderscore]
 noncomputable def scatteringA (q : ℝ → ℝ) (ρ : ℂ) : ℂ :=
   zsWronskian (zsJostPhi q ρ 0) (zsJostPsi q ρ 0)
 theorem scatteringA_def :
@@ -136,6 +137,7 @@ theorem scatteringA_neg_star (q : ℝ → ℝ) (ρ : ℂ) :
   simp [zsWronskian_apply]
 
 /-- Scattering coefficient `b(ρ) = W[ψ̃(ρ, 0); φ(ρ, 0)]` for real spectral parameter `ρ ∈ ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scatteringB (q : ℝ → ℝ) (ρ : ℝ) : ℂ :=
   zsWronskian (zsTilde (zsJostPsi q) ρ 0) (zsJostPhi q ρ 0)
 theorem scatteringB_def :
@@ -207,6 +209,7 @@ theorem norm_scatteringA_sq_add_norm_scatteringB_sq {q : ℝ → ℝ} (hq_cont :
   rw [hbf, hφ, hψ, mul_one]
 
 /-- Reflection coefficient `R(ρ) = b(ρ) / a(ρ)` for `ρ ∈ ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reflectionCoeff (q : ℝ → ℝ) (ρ : ℝ) : ℂ := scatteringB q ρ / scatteringA q ρ
 theorem reflectionCoeff_def :
     reflectionCoeff = fun q ρ ↦ scatteringB q ρ / scatteringA q ρ := by rfl
@@ -214,12 +217,14 @@ theorem reflectionCoeff_def :
     reflectionCoeff q ρ = scatteringB q ρ / scatteringA q ρ := by rfl
 
 /-- Transmission coefficient `T(ρ) = 1 / a(ρ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transmissionCoeff (q : ℝ → ℝ) (ρ : ℂ) : ℂ := (scatteringA q ρ)⁻¹
 theorem transmissionCoeff_def : transmissionCoeff = fun q ρ ↦ (scatteringA q ρ)⁻¹ := by rfl
 @[simp] theorem transmissionCoeff_apply (q : ℝ → ℝ) (ρ : ℂ) :
     transmissionCoeff q ρ = (scatteringA q ρ)⁻¹ := by rfl
 
 /-- Discrete eigenvalue predicate in the open upper half-plane: `Im ρ > 0` and `a(ρ) = 0`. -/
+@[nolint defsWithUnderscore]
 def IsZSEigenvalue (q : ℝ → ℝ) (ρ : ℂ) : Prop := 0 < ρ.im ∧ scatteringA q ρ = 0
 theorem isZSEigenvalue_def : IsZSEigenvalue = fun q ρ ↦ 0 < ρ.im ∧ scatteringA q ρ = 0 := by rfl
 @[simp] theorem isZSEigenvalue_iff {q : ℝ → ℝ} {ρ : ℂ} :
@@ -231,6 +236,7 @@ theorem isZSEigenvalue_neg_star_iff {q : ℝ → ℝ} {ρ : ℂ} :
   rw [isZSEigenvalue_iff, isZSEigenvalue_iff, scatteringA_neg_star, star_eq_zero]; simp
 
 /-- Norming constant `c(ρ)` linking `φ(ρ, x) = c(ρ) ψ(ρ, x)` when `a(ρ) = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normingConstant (q : ℝ → ℝ) (ρ : ℂ) : ℂ :=
   if (zsJostPsi q ρ 0).1 ≠ 0 then (zsJostPhi q ρ 0).1 / (zsJostPsi q ρ 0).1
   else (zsJostPhi q ρ 0).2 / (zsJostPsi q ρ 0).2
@@ -301,6 +307,8 @@ structure DiscreteEigenpair where
   /-- Norming constant `c(ρ_m)` at `ρ_m`. -/
   norming : ℂ
 
+attribute [nolint defsWithUnderscore] DiscreteEigenpair.eigenvalue DiscreteEigenpair.norming
+
 /-- Zakharov-Shabat scattering data `SD = {a(ρ), b(ρ) (ρ ∈ ℝ); {(ρ_m, c(ρ_m))}}` satisfying
 real-axis unitarity and upper half-plane discrete spectrum conditions. -/
 @[ext]
@@ -318,7 +326,11 @@ structure ScatteringData where
   /-- Every norming constant is nonzero. -/
   norming_ne_zero : ∀ p ∈ discrete, p.norming ≠ 0
 
+attribute [nolint defsWithUnderscore]
+  ScatteringData.coeffA ScatteringData.coeffB ScatteringData.discrete
+
 /-- Direct Zakharov-Shabat scattering data associated to a continuous `L¹` real potential `q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def directScatteringData (q : ℝ → ℝ) (hq_cont : Continuous q)
     (hq_int : Integrable q volume) : ScatteringData where
   coeffA := fun r : ℝ ↦ scatteringA q r

@@ -17,35 +17,35 @@ import Mathlib.Analysis.PSeries
 /-!
 # Discrete Multidimensional `GL_d(ℝ)` Hausdorff Operators (Remark 1)
 
-Formalization of Remark 1 (`\label{discr}`) from A. R. Mirotin, *Boundedness of Hausdorff-type
-operators with two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`), together with exact
-operator-norm equality and harmonic-series sharpness witnesses.
+Formalization of Remark 1 (`Bdd_Lq_Lp_arXiv.tex:314-324`) from A. R. Mirotin, *Boundedness of
+Hausdorff-type operators with two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`),
+together with exact operator-norm equality and harmonic-series sharpness witnesses.
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».discreteMatrixHausdorffOp`,
-  `Papers.«arxiv-2506.14333».discreteMatrixHausdorffOp_def`,
-  `Papers.«arxiv-2506.14333».discreteMatrixHausdorffOp_apply`,
-  `Papers.«arxiv-2506.14333».discreteMatrixHausdorffOp_eq_hausdorffOneVarOp`.
-* `Papers.«arxiv-2506.14333».agreesWeaklyWith_glMulVec`,
-  `Papers.«arxiv-2506.14333».hausdorffOneVarNorm_count_glMulVec_eq`,
-  `Papers.«arxiv-2506.14333».discreteMatrixHausdorffOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_discreteMatrixHausdorffOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_discreteMatrixHausdorffOpCLM_of_ae_eq`,
-  `Papers.«arxiv-2506.14333».norm_discreteMatrixHausdorffOpCLM_le`.
-* `Papers.«arxiv-2506.14333».norm_discreteMatrixHausdorffOpCLM_one_eq`,
-  `Papers.«arxiv-2506.14333».discreteMatrixHausdorffOpCLM_twoPow_norm_eq`,
-  `Papers.«arxiv-2506.14333».discreteMatrixHausdorffOp_harmonic_sharpness`.
+* `Papers.arxiv_2506_14333.discreteMatrixHausdorffOp`,
+  `Papers.arxiv_2506_14333.discreteMatrixHausdorffOp_def`,
+  `Papers.arxiv_2506_14333.discreteMatrixHausdorffOp_apply`,
+  `Papers.arxiv_2506_14333.discreteMatrixHausdorffOp_eq_hausdorffOneVarOp`.
+* `Papers.arxiv_2506_14333.agreesWeaklyWith_glMulVec`,
+  `Papers.arxiv_2506_14333.hausdorffOneVarNorm_count_glMulVec_eq`,
+  `Papers.arxiv_2506_14333.discreteMatrixHausdorffOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_discreteMatrixHausdorffOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_discreteMatrixHausdorffOpCLM_of_ae_eq`,
+  `Papers.arxiv_2506_14333.norm_discreteMatrixHausdorffOpCLM_le`.
+* `Papers.arxiv_2506_14333.norm_discreteMatrixHausdorffOpCLM_one_eq`,
+  `Papers.arxiv_2506_14333.discreteMatrixHausdorffOpCLM_twoPow_norm_eq`,
+  `Papers.arxiv_2506_14333.discreteMatrixHausdorffOp_harmonic_sharpness`.
 
 ## Source correspondence
 
-* Section 2, Remark 1 (`\label{discr}`): `discreteMatrixHausdorffOp`, `agreesWeaklyWith_glMulVec`,
-  `hausdorffOneVarNorm_count_glMulVec_eq`, `discreteMatrixHausdorffOpCLM`,
-  `norm_discreteMatrixHausdorffOpCLM_one_eq`, `discreteMatrixHausdorffOpCLM_twoPow_norm_eq`, and
-  `discreteMatrixHausdorffOp_harmonic_sharpness`.
+* Section 2, Remark 1 (`Bdd_Lq_Lp_arXiv.tex:314-324`): `discreteMatrixHausdorffOp`,
+  `agreesWeaklyWith_glMulVec`, `hausdorffOneVarNorm_count_glMulVec_eq`,
+  `discreteMatrixHausdorffOpCLM`, `norm_discreteMatrixHausdorffOpCLM_one_eq`,
+  `discreteMatrixHausdorffOpCLM_twoPow_norm_eq`, and `discreteMatrixHausdorffOp_harmonic_sharpness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_14333
 
@@ -57,6 +57,7 @@ section DiscreteMatrixOperators
 /-- Discrete Hausdorff-type operator associated with a sequence `φ : ℤ → ℂ` and invertible
 matrices `A : ℤ → GL_d(ℝ)` acting on `f : (Fin d → ℝ) → ℂ` by
 `x ↦ ∑' k : ℤ, φ k * f ((A k).val.mulVec x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteMatrixHausdorffOp {d : ℕ} (φ : ℤ → ℂ)
     (A : ℤ → Matrix.GeneralLinearGroup (Fin d) ℝ) (f : (Fin d → ℝ) → ℂ) (x : Fin d → ℝ) : ℂ :=
   ∑' k : ℤ, φ k * f ((A k).val.mulVec x)
@@ -64,29 +65,26 @@ noncomputable def discreteMatrixHausdorffOp {d : ℕ} (φ : ℤ → ℂ)
 /-- Function-level defining equation for `discreteMatrixHausdorffOp`. -/
 theorem discreteMatrixHausdorffOp_def {d : ℕ} (φ : ℤ → ℂ)
     (A : ℤ → Matrix.GeneralLinearGroup (Fin d) ℝ) (f : (Fin d → ℝ) → ℂ) :
-    discreteMatrixHausdorffOp φ A f = fun x ↦ ∑' k : ℤ, φ k * f ((A k).val.mulVec x) :=
+    discreteMatrixHausdorffOp φ A f = fun x ↦ ∑' k : ℤ, φ k * f ((A k).val.mulVec x) := by
   rfl
 
 /-- Pointwise evaluation of `discreteMatrixHausdorffOp`. -/
 @[simp, grind =]
 theorem discreteMatrixHausdorffOp_apply {d : ℕ} (φ : ℤ → ℂ)
     (A : ℤ → Matrix.GeneralLinearGroup (Fin d) ℝ) (f : (Fin d → ℝ) → ℂ) (x : Fin d → ℝ) :
-    discreteMatrixHausdorffOp φ A f x = ∑' k : ℤ, φ k * f ((A k).val.mulVec x) :=
+    discreteMatrixHausdorffOp φ A f x = ∑' k : ℤ, φ k * f ((A k).val.mulVec x) := by
   rfl
 
 /-- Identification of `discreteMatrixHausdorffOp` with `hausdorffOneVarOp` over
-`(ℤ, Measure.count)`. -/
+`(ℤ, Measure.count)` for summable slices. -/
 theorem discreteMatrixHausdorffOp_eq_hausdorffOneVarOp {d : ℕ} (φ : ℤ → ℂ)
-    (A : ℤ → Matrix.GeneralLinearGroup (Fin d) ℝ) (f : (Fin d → ℝ) → ℂ) (x : Fin d → ℝ) :
+    (A : ℤ → Matrix.GeneralLinearGroup (Fin d) ℝ) (f : (Fin d → ℝ) → ℂ) (x : Fin d → ℝ)
+    (hs : Summable (fun k : ℤ ↦ φ k * f ((A k).val.mulVec x))) :
     discreteMatrixHausdorffOp φ A f x =
       hausdorffOneVarOp φ (fun k x ↦ (A k).val.mulVec x) Measure.count f x := by
   simp only [discreteMatrixHausdorffOp_apply, hausdorffOneVarOp_apply, smul_eq_mul]
-  by_cases hs : Summable (fun k : ℤ ↦ φ k * f ((A k).val.mulVec x))
-  · rw [integral_countable (integrable_count_iff.mpr hs.norm)]
-    exact tsum_congr fun k ↦ by simp [measureReal_def]
-  · have hnint : ¬ Integrable (fun k : ℤ ↦ φ k * f ((A k).val.mulVec x)) Measure.count :=
-      fun hint ↦ hs (Summable.of_norm (integrable_count_iff.mp hint))
-    rw [integral_undef hnint, tsum_eq_zero_of_not_summable hs]
+  rw [integral_countable (integrable_count_iff.mpr hs.norm)]
+  exact tsum_congr fun k ↦ by simp [measureReal_def]
 
 /-- A sequence of invertible matrices `A : ℤ → GL_d(ℝ)` agrees weakly with `volume` on
 `Fin d → ℝ` via the determinant modulus `k ↦ |Matrix.det (A k).val|`. -/
@@ -116,6 +114,7 @@ theorem hausdorffOneVarNorm_count_glMulVec_eq {d : ℕ} (φ : ℤ → ℂ)
 /-- Bundled bounded `ℂ`-linear discrete matrix Hausdorff operator on
 `Lp ℂ p (volume : Measure (Fin d → ℝ))` for `1 ≤ p ≤ ∞` whenever the weighted `ℓ¹` norm over `ℤ`
 is finite. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteMatrixHausdorffOpCLM {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {φ : ℤ → ℂ} {A : ℤ → Matrix.GeneralLinearGroup (Fin d) ℝ}
     (hφ_fin : hausdorffOneVarNorm φ Measure.count (fun k ↦ |Matrix.det (A k).val|) p < ⊤) :
@@ -131,12 +130,17 @@ theorem coeFn_discreteMatrixHausdorffOpCLM {d : ℕ} {p : ℝ≥0∞} [Fact (1 �
     (hφ_fin : hausdorffOneVarNorm φ Measure.count (fun k ↦ |Matrix.det (A k).val|) p < ⊤)
     (f : Lp ℂ p (volume : Measure (Fin d → ℝ))) :
     discreteMatrixHausdorffOpCLM hφ_fin f =ᵐ[volume] discreteMatrixHausdorffOp φ A f := by
-  have hcoe := coeFn_hausdorffOneVarOpCLM (Measurable.of_discrete : Measurable φ)
-    (measurable_uncurry_add_eval_of_measurable
-      (A := fun k : ℤ ↦ glMulVecContinuousAddEquiv (A k)) Measurable.of_discrete)
+  have hA_meas : Measurable (Function.uncurry fun k (x : Fin d → ℝ) ↦ (A k).val.mulVec x) :=
+    measurable_uncurry_add_eval_of_measurable
+      (A := fun k : ℤ ↦ glMulVecContinuousAddEquiv (A k)) Measurable.of_discrete
+  have hcoe := coeFn_hausdorffOneVarOpCLM (Measurable.of_discrete : Measurable φ) hA_meas
     (agreesWeaklyWith_glMulVec A) hφ_fin f
-  exact hcoe.trans
-    (ae_of_all volume fun x ↦ (discreteMatrixHausdorffOp_eq_hausdorffOneVarOp φ A f x).symm)
+  have hint := ae_integrable_hausdorffOneVarOp (Fact.out : 1 ≤ p)
+    (Measurable.of_discrete : Measurable φ) hA_meas (agreesWeaklyWith_glMulVec A) hφ_fin
+    (Lp.memLp f)
+  filter_upwards [hcoe, hint] with x hx_eq hx_int
+  exact hx_eq.trans (discreteMatrixHausdorffOp_eq_hausdorffOneVarOp φ A f x
+    (Summable.of_norm (integrable_count_iff.mp hx_int))).symm
 
 /-- Almost-everywhere representative of `discreteMatrixHausdorffOpCLM` evaluated against any
 `volume`-a.e. equal function `g : (Fin d → ℝ) → ℂ`. -/
@@ -146,12 +150,17 @@ theorem coeFn_discreteMatrixHausdorffOpCLM_of_ae_eq {d : ℕ} {p : ℝ≥0∞} [
     {f : Lp ℂ p (volume : Measure (Fin d → ℝ))} {g : (Fin d → ℝ) → ℂ}
     (hfg : (f : (Fin d → ℝ) → ℂ) =ᵐ[volume] g) :
     discreteMatrixHausdorffOpCLM hφ_fin f =ᵐ[volume] discreteMatrixHausdorffOp φ A g := by
+  have hA_meas : Measurable (Function.uncurry fun k (x : Fin d → ℝ) ↦ (A k).val.mulVec x) :=
+    measurable_uncurry_add_eval_of_measurable
+      (A := fun k : ℤ ↦ glMulVecContinuousAddEquiv (A k)) Measurable.of_discrete
   have hcoe := coeFn_hausdorffOneVarOpCLM_of_ae_eq (Measurable.of_discrete : Measurable φ)
-    (measurable_uncurry_add_eval_of_measurable
-      (A := fun k : ℤ ↦ glMulVecContinuousAddEquiv (A k)) Measurable.of_discrete)
-    (agreesWeaklyWith_glMulVec A) hφ_fin hfg
-  exact hcoe.trans
-    (ae_of_all volume fun x ↦ (discreteMatrixHausdorffOp_eq_hausdorffOneVarOp φ A g x).symm)
+    hA_meas (agreesWeaklyWith_glMulVec A) hφ_fin hfg
+  have hint := ae_integrable_hausdorffOneVarOp (Fact.out : 1 ≤ p)
+    (Measurable.of_discrete : Measurable φ) hA_meas (agreesWeaklyWith_glMulVec A) hφ_fin
+    ((Lp.memLp f).ae_eq hfg)
+  filter_upwards [hcoe, hint] with x hx_eq hx_int
+  exact hx_eq.trans (discreteMatrixHausdorffOp_eq_hausdorffOneVarOp φ A g x
+    (Summable.of_norm (integrable_count_iff.mp hx_int))).symm
 
 /-- Operator norm bound for `discreteMatrixHausdorffOpCLM`. -/
 theorem norm_discreteMatrixHausdorffOpCLM_le {d : ℕ} {p : ℝ≥0∞} [Fact (1 ≤ p)]

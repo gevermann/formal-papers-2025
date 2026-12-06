@@ -28,25 +28,28 @@ under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.03030».tridiagContinuantMatrix`,
-  `Papers.«arxiv-2511.03030».det_tridiagContinuantMatrix`: the tridiagonal continuant matrix
+- `Papers.arxiv_2511_03030.tridiagContinuantMatrix`,
+  `Papers.arxiv_2511_03030.det_tridiagContinuantMatrix`: the tridiagonal continuant matrix
   and the proof that its determinant equals `GenContFract.continuant q`.
-- `Papers.«arxiv-2511.03030».continuant_reverse`,
-  `Papers.«arxiv-2511.03030».det_tridiagContinuantMatrix_reverse`: Euler reversal symmetry for
+- `Papers.arxiv_2511_03030.continuant_reverse`,
+  `Papers.arxiv_2511_03030.det_tridiagContinuantMatrix_reverse`: Euler reversal symmetry for
   continuants and tridiagonal continuant determinants.
-- `Papers.«arxiv-2511.03030».euclidQuotients`,
-  `Papers.«arxiv-2511.03030».continuant_euclidQuotients_gcd`,
-  `Papers.«arxiv-2511.03030».continuant_tail_euclidQuotients_gcd`,
-  `Papers.«arxiv-2511.03030».continuant_euclidQuotients`,
-  `Papers.«arxiv-2511.03030».continuant_tail_euclidQuotients`,
-  `Papers.«arxiv-2511.03030».continuant_eq_of_canonical`: Euclidean algorithm partial quotients,
+- `Papers.arxiv_2511_03030.euclidQuotients`,
+  `Papers.arxiv_2511_03030.continuant_euclidQuotients_gcd`,
+  `Papers.arxiv_2511_03030.continuant_tail_euclidQuotients_gcd`,
+  `Papers.arxiv_2511_03030.continuant_euclidQuotients`,
+  `Papers.arxiv_2511_03030.continuant_tail_euclidQuotients`,
+  `Papers.arxiv_2511_03030.continuant_eq_of_canonical`: Euclidean algorithm partial quotients,
   continuant reconstruction of `s / gcd s r` and `r / gcd s r`, and uniqueness of canonical
   simple continuants.
-- `Papers.«arxiv-2511.03030».smith_palindromic_continuant`,
-  `Papers.«arxiv-2511.03030».palindromic_continuant_sum_two_squares`,
-  `Papers.«arxiv-2511.03030».smith_fermat_two_squares`: Smith's palindromic continuant theorem,
-  sum-of-squares splitting identity, and constructive existence of two squares (`p ≡ 1 [MOD 4]`).
-- `Papers.«arxiv-2511.03030».example_smith_13`: explicit verification of Smith's `p = 13`
+- `Papers.arxiv_2511_03030.isStormerPair_of_palindromic_continuant`,
+  `Papers.arxiv_2511_03030.smith_palindromic_continuant`,
+  `Papers.arxiv_2511_03030.palindromic_continuant_sum_two_squares`,
+  `Papers.arxiv_2511_03030.smith_fermat_two_squares`: Smith's palindromic continuant theorem
+  (including derivation of the Størmer-pair congruence `x₀ ^ 2 ≡ -1 [ZMOD p]` from any
+  palindromic continuant representation), sum-of-squares splitting identity, and constructive
+  existence of two squares (`p ≡ 1 [MOD 4]`).
+- `Papers.arxiv_2511_03030.example_smith_13`: explicit verification of Smith's `p = 13`
   calculation (`13 = [2, 1, 1, 2] = 3 ^ 2 + 2 ^ 2`).
 
 ## Source correspondence
@@ -61,8 +64,8 @@ under standard Lean axioms.
     `continuant_euclidQuotients`, `continuant_tail_euclidQuotients`, `continuant_eq_of_canonical`,
     `euclid_continuant_erratum_coprime`.
   - Smith's palindromic continuant and sum-of-squares theorem (L143–157):
-    `smith_palindromic_continuant`, `palindromic_continuant_sum_two_squares`,
-    `smith_fermat_two_squares`.
+    `isStormerPair_of_palindromic_continuant`, `smith_palindromic_continuant`,
+    `palindromic_continuant_sum_two_squares`, `smith_fermat_two_squares`.
   - Worked example `p = 13` (L158–169): `example_smith_13`, `example_smith_13_erratum_mod`,
     `example_smith_13_erratum_sq`.
 -/
@@ -680,17 +683,71 @@ private lemma two_mul_dropLast_add_one_le {L : List ℕ} (hL : 2 ≤ L.length)
   rw [hK_L]
   omega
 
+/-- Any `x₀` satisfying `1 < x₀ ≤ (p - 1) / 2` and admitting a palindromic continuant
+representation `p = K(q ++ q.reverse)` and `x₀ = K((q ++ q.reverse).tail)` for a nonempty list
+`q : List ℕ` satisfies `IsStormerPair p x₀` (in particular, `x₀ ^ 2 ≡ -1 [ZMOD p]`). -/
+theorem isStormerPair_of_palindromic_continuant {p x₀ : ℕ} (hp : IsPrimeOneModFour p)
+    (hx₀_gt : 1 < x₀) (hx₀_le : x₀ ≤ (p - 1) / 2)
+    (hq : ∃ q : List ℕ, q ≠ [] ∧
+      let pal := q ++ q.reverse
+      p = GenContFract.continuant pal ∧ x₀ = GenContFract.continuant pal.tail) :
+    IsStormerPair p x₀ := by
+  rcases hq with ⟨q, hq_ne, hp_eq, hx₀_eq⟩
+  rcases List.exists_cons_of_ne_nil hq_ne with ⟨a, m, rfl⟩
+  let mid : List ℕ := m ++ m.reverse
+  have hpal_eq : (a :: m) ++ (a :: m).reverse = a :: mid ++ [a] := by
+    simp [mid, List.append_assoc]
+  have htail_eq : ((a :: m) ++ (a :: m).reverse).tail = mid ++ [a] := by
+    rw [hpal_eq]
+    rfl
+  have hdrop_rev : (a :: mid).reverse = mid ++ [a] := by
+    simp [mid, List.append_assoc]
+  have hK_drop : GenContFract.continuant (a :: mid) = x₀ := by
+    rw [← GenContFract.continuant_reverse, hdrop_rev, ← htail_eq]
+    exact hx₀_eq.symm
+  let f : ℕ →+* ℤ := Nat.castRingHom ℤ
+  have hcas := GenContFract.continuant_mul_sub_mul (f a) (mid.map f) (f a)
+  have h1 : GenContFract.continuant (f a :: mid.map f ++ [f a]) = (p : ℤ) := by
+    have hmap : (((a :: m) ++ (a :: m).reverse).map f) = f a :: mid.map f ++ [f a] := by
+      rw [hpal_eq]
+      simp
+    rw [← hmap, ← GenContFract.map_continuant f, ← hp_eq]
+    rfl
+  have h2 : GenContFract.continuant (f a :: mid.map f) = (x₀ : ℤ) := by
+    have hmap : ((a :: mid).map f) = f a :: mid.map f := by simp
+    rw [← hmap, ← GenContFract.map_continuant f, hK_drop]
+    rfl
+  have h3 : GenContFract.continuant (mid.map f ++ [f a]) = (x₀ : ℤ) := by
+    have hmap : ((((a :: m) ++ (a :: m).reverse).tail).map f) = mid.map f ++ [f a] := by
+      rw [htail_eq]
+      simp
+    rw [← hmap, ← GenContFract.map_continuant f, ← hx₀_eq]
+    rfl
+  have hlen : (mid.map f).length = 2 * m.length := by
+    simp [mid, two_mul]
+  have hpow : (-1 : ℤ) ^ (mid.map f).length = 1 := by
+    rw [hlen, pow_mul, neg_one_sq, one_pow]
+  rw [h1, h2, h3, hpow] at hcas
+  have hdvd_int : (p : ℤ) ∣ (x₀ : ℤ) ^ 2 + 1 := by
+    refine ⟨GenContFract.continuant (mid.map f), ?_⟩
+    linarith
+  have hdvd : p ∣ x₀ ^ 2 + 1 := by
+    exact_mod_cast hdvd_int
+  exact isStormerPair_iff_half_dvd.mpr ⟨hp, hx₀_gt, hx₀_le, hdvd⟩
+
 /-- **Smith's Palindromic Continuant Theorem**: for every prime `p ≡ 1 [MOD 4]`, there exists a
-unique `x₀` such that `(p, x₀)` is a Størmer pair and `p = K(q ++ q.reverse)` and
-`x₀ = K((q ++ q.reverse).tail)` for a nonempty list `q` of positive integers. -/
+unique `x₀` satisfying `1 < x₀ ≤ (p - 1) / 2` such that `p = K(q ++ q.reverse)` and
+`x₀ = K((q ++ q.reverse).tail)` for a nonempty list `q` of positive integers; by
+`isStormerPair_of_palindromic_continuant`, this unique `x₀` is the Størmer number of `p`. -/
 theorem smith_palindromic_continuant {p : ℕ} (hp : IsPrimeOneModFour p) :
-    ∃! x₀ : ℕ, IsStormerPair p x₀ ∧
+    ∃! x₀ : ℕ, 1 < x₀ ∧ x₀ ≤ (p - 1) / 2 ∧
       ∃ q : List ℕ, q ≠ [] ∧ (∀ c ∈ q, 1 ≤ c) ∧
         let pal := q ++ q.reverse
         p = GenContFract.continuant pal ∧ x₀ = GenContFract.continuant pal.tail := by
   let x₀ := stormerFun p
   have hx₀ : IsStormerPair p x₀ := stormerFun_spec hp
   have hx₀_gt1 : 1 < x₀ := hx₀.one_lt
+  have hx₀_le : x₀ ≤ (p - 1) / 2 := stormerFun_le_half hp
   have hx₀_pos : 0 < x₀ := zero_lt_one.trans hx₀_gt1
   have hx₀_lt : x₀ < p := hx₀.lt_prime
   have h2x₀ : 2 * x₀ + 1 ≤ p := hx₀.two_mul_add_one_le
@@ -824,12 +881,14 @@ theorem smith_palindromic_continuant {p : ℕ} (hp : IsPrimeOneModFour p) :
       have hsub : L.length - (k + 1) = k + 1 := by omega
       rw [hsub]
     rw [hq_rev, List.take_append_drop]
-  refine ⟨x₀, ⟨hx₀, q, hq_ne, hq_pos, ?_⟩, ?_⟩
+  refine ⟨x₀, ⟨hx₀_gt1, hx₀_le, q, hq_ne, hq_pos, ?_⟩, ?_⟩
   · dsimp only
     rw [hpal]
     exact ⟨hKp.symm, hKx.symm⟩
-  · rintro z ⟨hz, _⟩
-    exact ((existsUnique_stormerPair hp).unique hz hx₀)
+  · rintro z ⟨hz_gt, hz_le, q', hq'_ne, _, hp_eq', hz_eq'⟩
+    have hz : IsStormerPair p z :=
+      isStormerPair_of_palindromic_continuant hp hz_gt hz_le ⟨q', hq'_ne, hp_eq', hz_eq'⟩
+    exact (existsUnique_stormerPair hp).unique hz hx₀
 
 /-- **Smith's Palindromic Sum-of-Squares Identity**: for any nonempty list `q : List ℕ`,
 `K(q ++ q.reverse) = K(q) ^ 2 + K(q.dropLast) ^ 2`. -/
@@ -860,7 +919,7 @@ theorem palindromic_continuant_sum_two_squares {q : List ℕ} (hq : q ≠ []) :
 is the sum of two positive squares. -/
 theorem smith_fermat_two_squares {p : ℕ} (hp : IsPrimeOneModFour p) :
     ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ p = a ^ 2 + b ^ 2 := by
-  obtain ⟨_, ⟨_, q, hq, hq_pos, hp_eq, _⟩, _⟩ := smith_palindromic_continuant hp
+  obtain ⟨_, ⟨_, _, q, hq, hq_pos, hp_eq, _⟩, _⟩ := smith_palindromic_continuant hp
   refine ⟨GenContFract.continuant q, GenContFract.continuant q.dropLast, ?_, ?_, ?_⟩
   · exact GenContFract.continuant_pos hq_pos
   · refine GenContFract.continuant_pos fun c hc ↦ ?_

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Zhou, Shu Liu, Xinzhe Zuo, Wuchen Li,
-   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599,
+   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599v3,
    https://arxiv.org/abs/2505.12599. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,17 +46,15 @@ and Euclidean-gradient definitions for the `KL`, `log-Fisher`, and `con-Fisher` 
 
 ## Source correspondence
 
-`main.tex`:
-* Introduction (`\eqref{eq:fisher-general}`, lines 98–133): general Fisher
-  damped Hamiltonian ODE and summary comparison of `Chi-squared`, `KL`, `log-Fisher`, and
-  `con-Fisher`.
-* Section 3 (`\label{sec:acceleration}`, lines 341–418): block skew-symmetric Hamiltonian dynamics
-  (`\eqref{eq:AMH-matrix}`), graphical Hamiltonian (`\eqref{eq: Ham-func}`), energy dissipation
-  (`\eqref{eq:Decay-Hamiltonian}`), total mass conservation, coordinatewise aMCMC ODE system
-  (`\eqref{eq:NODE}`, `\eqref{eq:NODE_1}`, `\eqref{eq:NODE_2}`), stationary-point characterization,
-  and momentum-parameterized forward master jump-rate matrix $\bar{Q}^r_\psi$
-  (`\eqref{eq:Kolmogorov-Ham}`, `\eqref{eq:AMH-jump}`).
-* Sections 3.2–3.4 (`\label{sub:KL}`, lines 440–495):
+`main.tex` (`arXiv:2505.12599v3`):
+* Introduction (Eq. (1), lines 100–143): general Fisher damped Hamiltonian ODE and summary
+  comparison of `Chi-squared`, `KL`, `log-Fisher`, and `con-Fisher`.
+* Section 3 (lines 356–442): block skew-symmetric Hamiltonian dynamics (Eq. (19), line 360),
+  graphical Hamiltonian (Eq. (20), line 379), energy dissipation (Eq. (22), line 397), total mass
+  conservation, coordinatewise aMCMC ODE system (Eq. (21), Eqs. (21a)–(21b), lines 386–391),
+  stationary-point characterization, and momentum-parameterized forward master jump-rate matrix
+  $\bar{Q}^r_\psi$ (Eqs. (23)–(24), lines 410–423).
+* Sections 3.2–3.4 (lines 485–531):
   `KL`, `log-Fisher`, and `con-Fisher` potential functionals and partial-derivative operators.
 
 ## Formalization Notes
@@ -77,6 +75,7 @@ variable {V : Type*} [Fintype V]
 
 /-- Graphical kinetic energy $\frac{1}{2}\,\psi \cdot (\mathbb{K}(\omega, \Theta(p))\,\psi)$
 associated with edge weights $\omega$ and state-dependent mobility $\Theta(p)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def kineticEnergy (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix V V ℝ)
     (p ψ : V → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (ψ ⬝ᵥ (onsagerMatrix ω (Θ p) *ᵥ ψ))
@@ -103,6 +102,7 @@ theorem kineticEnergy_nonneg {ω : Matrix V V ℝ} {Θ : (V → ℝ) → Matrix 
 
 /-- Graphical Hamiltonian $\mathcal{H}(p, \psi) = \frac{1}{2}\,\psi \cdot
 (\mathbb{K}(\omega, \Theta(p))\,\psi) + \mathcal{U}(p)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def graphHamiltonian (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix V V ℝ)
     (U : (V → ℝ) → ℝ) (p ψ : V → ℝ) : ℝ :=
   kineticEnergy ω Θ p ψ + U p
@@ -289,6 +289,7 @@ ODE system:
 $\dot{p}_i(t) = (\psi(t) \mathbin{{}_v*} \mathbb{K}(\omega, \Theta(p(t))))_i$ and
 $\dot{\psi}_i(t) = -\gamma(t)\psi_i(t) - \frac{1}{2}\sum_{j \ne i} \omega_{ij}\,
 \mathrm{d\Theta}(p(t))_{ij}\,(\psi_i(t) - \psi_j(t))^2 - \nabla_p\mathcal{U}(p(t))_i$. -/
+@[nolint defsWithUnderscore]
 def IsAMCMCSol [DecidableEq V] (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix V V ℝ)
     (dΘ : (V → ℝ) → V → V → ℝ) (gradU : (V → ℝ) → V → ℝ) (γ : ℝ → ℝ)
     (p ψ : ℝ → V → ℝ) (s : Set ℝ) : Prop :=
@@ -704,12 +705,14 @@ section JumpGenerator
 variable {V : Type*}
 
 /-- Positive part $x_+ = \max(x, 0)$ of a real number. -/
+@[nolint defsWithUnderscore]
 def posPart (x : ℝ) : ℝ := max x 0
 
 /-- Definitional expansion of `posPart`. -/
 lemma posPart_def (x : ℝ) : posPart x = max x 0 := by rfl
 
 /-- Negative part $x_- = -\min(x, 0) = \max(-x, 0)$ of a real number. -/
+@[nolint defsWithUnderscore]
 def negPart (x : ℝ) : ℝ := -min x 0
 
 /-- Definitional expansion of `negPart`. -/
@@ -739,6 +742,7 @@ variable [Fintype V]
 
 /-- Momentum-parameterized forward master jump-rate matrix $\bar{Q}^r_\psi(p, \psi)$, defined as the
 row-sum-zero projection of $(i, j) \mapsto \omega_{ij} \Theta_{ij}(p) (\psi_j - \psi_i)_+ / p_i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def amcmcJumpGenerator (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix V V ℝ)
     (p ψ : V → ℝ) : Matrix V V ℝ :=
   rowZeroProj (Matrix.of fun i j ↦ ω i j * Θ p i j * posPart (ψ j - ψ i) / p i)
@@ -756,7 +760,7 @@ $(\bar{Q}^r_\psi)_{ij} = \omega_{ij} \Theta_{ij}(p) (\psi_j - \psi_i)_+ / p_i$. 
   rw [amcmcJumpGenerator_def]
   exact rowZeroProj_of_ne _ hij
 
-/-- Diagonal entries of `amcmcJumpGenerator` matching `\eqref{eq:AMH-jump}`:
+/-- Diagonal entries of `amcmcJumpGenerator` matching Eq. (24):
 $(\bar{Q}^r_\psi)_{ii} = -\sum_{j \ne i} \omega_{ij} \Theta_{ij}(p) (\psi_i - \psi_j)_- / p_i$. -/
 theorem amcmcJumpGenerator_diag [DecidableEq V] (ω : Matrix V V ℝ)
     (Θ : (V → ℝ) → Matrix V V ℝ) (p ψ : V → ℝ) (i : V) :
@@ -839,6 +843,7 @@ variable {V : Type*}
 
 /-- Ambient Euclidean partial derivative $\nabla_p \mathrm{D}_{\mathrm{KL}}(p \| \pi)_i =
 \log(p_i / \pi_i) + 1$ of `InformationTheory.discreteKLDiv p π` at $p_i, \pi_i > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradKlDiv (π p : V → ℝ) : V → ℝ :=
   fun i ↦ Real.log (p i / π i) + 1
 
@@ -853,6 +858,7 @@ lemma gradKlDiv_def (π p : V → ℝ) :
 /-- Gauge-normalized KL score $\log(p_i / \pi_i)$ appearing in the KL momentum equation (partial
 derivative of the simplex-equivalent normalized KL divergence
 $\sum_i (p_i \log(p_i / \pi_i) - p_i + \pi_i)$). -/
+@[nolint defsWithUnderscore]
 noncomputable def gradNormalizedKlDiv (π p : V → ℝ) : V → ℝ :=
   fun i ↦ Real.log (p i / π i)
 
@@ -870,6 +876,7 @@ variable [Fintype V]
 /-- General relative Fisher information
 $\mathrm{I}_f(p \| \pi) = \frac{1}{4}\sum_{i, j \in V} \omega_{ij}\,\Theta_{ij}(p)\,
 (f'(p_i / \pi_i) - f'(p_j / \pi_j))^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def generalFisherInfo (f : ℝ → ℝ) (ω : Matrix V V ℝ)
     (Θ : (V → ℝ) → Matrix V V ℝ) (π p : V → ℝ) : ℝ :=
   (1 / 4 : ℝ) * ∑ i, ∑ j, ω i j * Θ p i j * (deriv f (p i / π i) - deriv f (p j / π j)) ^ 2
@@ -884,6 +891,7 @@ lemma generalFisherInfo_def (f : ℝ → ℝ) (ω : Matrix V V ℝ) (Θ : (V →
 /-- Relative Fisher information with logarithmic mean (`log-Fisher` potential):
 $\mathrm{I}(p \| \pi) = \frac{1}{4}\sum_{i, j \in V} \omega_{ij}
 (\log(p_i / \pi_i) - \log(p_j / \pi_j))(p_i / \pi_i - p_j / \pi_j)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def logFisherInfo (ω : Matrix V V ℝ) (π p : V → ℝ) : ℝ :=
   (1 / 4 : ℝ) * ∑ i, ∑ j, ω i j *
     (Real.log (p i / π i) - Real.log (p j / π j)) * (p i / π i - p j / π j)
@@ -921,6 +929,7 @@ theorem logFisherInfo_eq_generalFisherInfo {ω : Matrix V V ℝ} {π p : V → �
 $\nabla_p \mathrm{I}(p \| \pi)_i = \frac{1}{2\pi_i}\sum_{j \ne i} \omega_{ij}
 \bigl[\log\bigl(\frac{\pi_j p_i}{\pi_i p_j}\bigr) + 1 -
 \bigl(\frac{\pi_j p_i}{\pi_i p_j}\bigr)^{-1}\bigr]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradLogFisherInfo [DecidableEq V] (ω : Matrix V V ℝ) (π p : V → ℝ) : V → ℝ :=
   fun i ↦ (1 / (2 * π i)) * ∑ j ∈ Finset.univ.erase i,
     ω i j * (Real.log ((π j * p i) / (π i * p j)) + 1 - ((π j * p i) / (π i * p j))⁻¹)
@@ -941,6 +950,7 @@ lemma gradLogFisherInfo_def [DecidableEq V] (ω : Matrix V V ℝ) (π p : V → 
 /-- Relative Fisher information with constant activation (`con-Fisher` potential):
 $\mathrm{I}_{\mathrm{con}}(p \| \pi) = \frac{1}{4}\sum_{i, j \in V} \omega_{ij}\,\Theta_{ij}
 (\log(p_i / \pi_i) - \log(p_j / \pi_j))^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def conFisherInfo (ω Θ : Matrix V V ℝ) (π p : V → ℝ) : ℝ :=
   (1 / 4 : ℝ) * ∑ i, ∑ j, ω i j * Θ i j * (Real.log (p i / π i) - Real.log (p j / π j)) ^ 2
 
@@ -954,6 +964,7 @@ lemma conFisherInfo_def (ω Θ : Matrix V V ℝ) (π p : V → ℝ) :
 $\nabla_p \mathrm{I}_{\mathrm{con}}(p \| \pi)_i =
 \frac{1}{p_i}\sum_{j \ne i} \omega_{ij}\,\Theta_{ij}\,
 \log\bigl(\frac{\pi_j p_i}{\pi_i p_j}\bigr)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradConFisherInfo [DecidableEq V] (ω Θ : Matrix V V ℝ) (π p : V → ℝ) : V → ℝ :=
   fun i ↦ (1 / p i) * ∑ j ∈ Finset.univ.erase i,
     ω i j * Θ i j * Real.log ((π j * p i) / (π i * p j))

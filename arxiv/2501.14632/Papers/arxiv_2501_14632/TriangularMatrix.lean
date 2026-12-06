@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arash Javan, Ahmad Moussavi, Peter Danchev,
-   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632, https://arxiv.org/abs/2501.14632.
+   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632v1, https://arxiv.org/abs/2501.14632.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,27 +23,28 @@ import Mathlib.RingTheory.ZMod.LocalRing
 import TauCeti.RingTheory.LocalRing.Residue
 
 /-!
-# Strongly Δ-Tripotent Triangular Matrix Rings (`arXiv:2501.14632`)
+# Strongly Δ-Tripotent Triangular Matrix Rings (`arXiv:2501.14632v1`)
 
 This module formalizes the triangular matrix ring results of Section 4 (*Triangular Matrix Rings*,
-lines 594–920) of Arash Javan, Ahmad Moussavi, and Peter Danchev,
-*Generalizing Semi-$n$-Potent Rings* (`arXiv:2501.14632`):
+`main.tex:594–920`) of Arash Javan, Ahmad Moussavi, and Peter Danchev,
+*Generalizing Semi-$n$-Potent Rings* (`arXiv:2501.14632v1`):
 
-1. **Triviality of tripotents in local rings with `2 ∈ U(R)` (`\label{trivial tripotent}`)**:
+1. **Triviality of tripotents in local rings with `2 ∈ U(R)` (Lemma 4.1, `main.tex:602–608`)**:
    in any local ring `R` with `IsUnit (2 : R)`, every tripotent element `e` (`e ^ 3 = e`) equals
    `0`, `1`, or `-1` (`IsLocalRing.eq_zero_or_one_or_neg_one_of_isTripotentElem`).
-2. **Generalized Workhorse Lemma (`\label{lemma 2.19}`)**:
+2. **Generalized Workhorse Lemma (Lemma 4.2, `main.tex:612–745`)**:
    for a ring `R` with `2` invertible (in particular, any local ring with `IsUnit (2 : R)`),
    `n ≥ 2`, and upper-triangular matrices `A, E : Matrix (Fin n) (Fin n) R` satisfying
    `(E ^ 3 - E) p q = 0` and `(A * E - E * A) p q = 0` for all `(p, q) ≠ (0, ⊤)` with corner
    entries `E 0 0, E ⊤ ⊤ ∈ {1, -1, 0}`, we characterize `E ^ 3 = E` and `A * E = E * A` across
    all nine diagonal corner pairs `(i)`–`(w)` (`Matrix.upperTriangularSubring.tripotent_workhorse`).
-3. **Diagonal tripotent lifting (`\label{there ex tri}`)**:
+3. **Diagonal tripotent lifting (Lemma 4.3, `main.tex:753–759`)**:
    over a local ring `R` with `IsUnit (2 : R)`, any diagonal family `eDiag : Fin n → R` of
    tripotents that is constant on pairs `i < j` where `Ring.leftMulSubRightMul (A.1 i i) (A.1 j j)`
    is not surjective lifts to a commuting tripotent `E : Matrix.upperTriangularSubring (Fin n) R`
    (`Matrix.upperTriangularSubring.exists_tripotent_commute_of_diag`).
-4. **Main characterization of SDT triangular matrix rings (`\label{local}`, `n > 2`)**:
+4. **Main characterization of SDT triangular matrix rings (Theorem 4.4, `main.tex:763–858`,
+   `n > 2`)**:
    for a local ring `R` and `n > 2`, `Matrix.upperTriangularSubring (Fin n) R` is an SDT ring if
    and only if either:
    - `(2.1)` `R` is bleached and `Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 2)`, or
@@ -51,7 +52,7 @@ lines 594–920) of Arash Javan, Ahmad Moussavi, and Peter Danchev,
      `a, b : R` with `a - 1 ∈ Ring.deltaSubring R` and `b + 1 ∈ Ring.deltaSubring R`,
      `Ring.leftMulSubRightMul a b` is surjective
    (`IsLocalRing.isSDTRing_upperTriangularSubring_iff`).
-5. **`2 × 2` triangular matrices over SDT domains (`Example`, l. 862–920)**:
+5. **`2 × 2` triangular matrices over SDT domains (Example 4.5, `main.tex:862–920`)**:
    for any integral domain `R` that is an SDT ring, `Matrix.upperTriangularSubring (Fin 2) R` is
    an SDT ring (`CommRing.isSDTRing_upperTriangularSubring_two_of_isDomain`).
 
@@ -75,21 +76,21 @@ lines 594–920) of Arash Javan, Ahmad Moussavi, and Peter Danchev,
 
 ## Source correspondence
 
-In `main.tex` (Section 4, lines 594–920):
+In `main.tex` (Section 4, `main.tex:594–920`):
 
-* `\label{trivial tripotent}` (l. 602–608):
+* Lemma 4.1 (`main.tex:602–608`):
   `IsLocalRing.eq_zero_or_one_or_neg_one_of_isTripotentElem`.
-* `\label{lemma 2.19}` (l. 612–745): `Matrix.upperTriangularSubring.tripotent_workhorse`.
-* `\label{there ex tri}` (l. 753–759):
+* Lemma 4.2 (`main.tex:612–745`): `Matrix.upperTriangularSubring.tripotent_workhorse`.
+* Lemma 4.3 (`main.tex:753–759`):
   `Matrix.upperTriangularSubring.exists_tripotent_commute_of_diag`.
-* `\label{local}` (l. 763–858):
+* Theorem 4.4 (`main.tex:763–858`):
   `IsLocalRing.isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_two`,
   `IsLocalRing.isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_three`,
   `IsLocalRing.isSDTRing_upperTriangularSubring_iff`.
-* Unlabeled `Example` (l. 862–920): `CommRing.isSDTRing_upperTriangularSubring_two_of_isDomain`.
+* Example 4.5 (`main.tex:862–920`): `CommRing.isSDTRing_upperTriangularSubring_two_of_isDomain`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_14632
 
@@ -140,7 +141,7 @@ theorem eq_zero_or_one_or_neg_one_of_isTripotentElem {R : Type*} [Ring R] [IsLoc
 
 end IsLocalRing
 
-/-! ### 2. Generalized Workhorse Lemma (`\label{lemma 2.19}`) and Diagonal Tripotent Lifting -/
+/-! ### 2. Generalized Workhorse Lemma (Lemma 4.2, `main.tex:612–745`) and Lifting -/
 
 namespace Matrix.upperTriangularSubring
 
@@ -234,10 +235,10 @@ private lemma sub_eq_of_two_mul_sub {u2 : Rˣ} (hu2 : (u2 : R) = 2) {x y : R}
   have h0 : 2 * (x - y) = 0 := by rw [mul_sub, h, sub_self]
   exact sub_eq_zero.mp (cancel_two_of_isUnit hu2 h0)
 
-/-- **Generalized Workhorse Lemma** (`\label{lemma 2.19}`): let `R` be a ring with `2 = (u2 : R)`
-invertible (in particular, any local ring with `2 ∈ U(R)`), `n ≥ 2`, and `A, E : Matrix (Fin n)
-(Fin n) R` upper-triangular matrices satisfying `(E ^ 3 - E) p q = 0` and `(A * E - E * A) p q = 0`
-for all `(p, q) ≠ (0, ⊤)`. Writing `S = ∑ k ∈ Ioo 0 ⊤, E 0 k * E k ⊤`,
+/-- **Generalized Workhorse Lemma** (Lemma 4.2, `main.tex:612–745`): let `R` be a ring with
+`2 = (u2 : R)` invertible (in particular, any local ring with `2 ∈ U(R)`), `n ≥ 2`, and
+`A, E : Matrix (Fin n) (Fin n) R` upper-triangular matrices satisfying `(E ^ 3 - E) p q = 0` and
+`(A * E - E * A) p q = 0` for all `(p, q) ≠ (0, ⊤)`. Writing `S = ∑ k ∈ Ioo 0 ⊤, E 0 k * E k ⊤`,
 `SF = ∑ i ∈ Ioo 0 ⊤, ∑ k ∈ Ioo 0 ⊤, E 0 i * E i k * E k ⊤`, and
 `T = ∑ k ∈ Ioo 0 ⊤, (E 0 k * A k ⊤ - A 0 k * E k ⊤)`, all nine corner cases `(i)`–`(w)` for
 `(E 0 0, E ⊤ ⊤) ∈ {1, -1, 0}²` hold. -/
@@ -1158,7 +1159,7 @@ private lemma upper_cube_sub_eq_of_lt {n : ℕ} {A E E' : Matrix (Fin n) (Fin n)
   exact ⟨by rw [Matrix.sub_apply, Matrix.sub_apply, hE3, hagree i j hij],
     by rw [Matrix.sub_apply, Matrix.sub_apply, hAE, hEA]⟩
 
-/-- **Diagonal tripotent lifting** (`\label{there ex tri}`): over a local ring `R` with
+/-- **Diagonal tripotent lifting** (Lemma 4.3, `main.tex:753–759`): over a local ring `R` with
 `IsUnit (2 : R)`, given `A : upperTriangularSubring (Fin n) R` and a diagonal template
 `eDiag : Fin n → R` of tripotents in `R` such that `eDiag i = eDiag j` whenever `i < j` and
 `Ring.leftMulSubRightMul (A.1 i i) (A.1 j j)` is not surjective, there exists a commuting

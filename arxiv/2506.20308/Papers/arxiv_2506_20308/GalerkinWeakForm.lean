@@ -64,7 +64,7 @@ local notation:max "Mat" m:max n:max => Matrix (Fin m) (Fin n) ℝ
 
 section GalerkinWeakForm
 
-/-- Smooth bounded vector test space `\mathcal{T}` on `[0, T] × ℝ^d` (`\eqref{eq_defrho}`). -/
+/-- Smooth bounded vector test space `\mathcal{T}` on `[0, T] × ℝ^d` (Eq. (41)). -/
 structure IsSmoothBoundedTest {d r : ℕ} (T : ℝ) (ρ : ℝ → Euc d → Euc r) : Prop where
   /-- Joint `C^\infty` smoothness of `\rho` on `ℝ × ℝ^d`. -/
   smooth : ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry ρ)
@@ -72,14 +72,14 @@ structure IsSmoothBoundedTest {d r : ℕ} (T : ℝ) (ρ : ℝ → Euc d → Euc 
   bounded : ∃ B : ℝ, 0 ≤ B ∧ ∀ t ∈ Set.Icc 0 T, ∀ x : Euc d, ‖ρ t x‖ ≤ B
 
 /-- Candidate space `\mathcal{V}` of `C^{2,4}` functions with `\hat{v}(T, ·) = g`
-(`\eqref{eq1_defV}`). -/
+(Eq. (45)). -/
 structure IsTerminalCandidate {d : ℕ} (T : ℝ) (g : Euc d → ℝ) (vHat : ℝ → Euc d → ℝ) : Prop where
   /-- Parabolic `C^{2,4}` regularity on `[0, T] × ℝ^d`. -/
   reg : IsC24On T vHat
   /-- Exact terminal value `\hat{v}(T, x) = g(x)`. -/
   terminal_eq : ∀ x : Euc d, vHat T x = g x
 
-/-- Continuous Galerkin weak-form vector functional `L(\hat{v}, \rho)` (`\eqref{eq_minmax}`). -/
+/-- Continuous Galerkin weak-form vector functional `L(\hat{v}, \rho)` (Eq. (44)). -/
 noncomputable def galerkinLoss {Ω : Type*} [MeasurableSpace Ω] {d q r : ℕ} (P : Measure Ω)
     (X : ℝ → Ω → Euc d) (ξ : Ω → Euc q) (μ : ℝ → Euc d → ℝ → Euc d)
     (σ : ℝ → Euc d → ℝ → Mat d q) (f : ℝ → Euc d → ℝ → ℝ) (T h : ℝ)
@@ -116,7 +116,7 @@ theorem indepFun_hasPDF_prod {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ} {P : 
       ((measurable_pdf ξ P volume).comp measurable_snd)).aemeasurable (hmap.trans hprod)
 
 /-- Joint PDF factorization `P_{(X_t, \xi)}(x, z) = P_{X_t}(x) P_\xi(z)` a.e.
-(`\eqref{eq_jointpdf}`). -/
+(Eq. (42)). -/
 theorem joint_pdf_ae_eq_mul {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ} {P : Measure Ω}
     [IsFiniteMeasure P] {X_t : Ω → Euc d} {ξ : Ω → Euc q}
     (hPDF_X : HasPDF X_t P volume) (hPDF_ξ : HasPDF ξ P volume) (hIndep : IndepFun X_t ξ P) :
@@ -127,7 +127,7 @@ theorem joint_pdf_ae_eq_mul {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ} {P : M
   exact (MeasureTheory.pdf.indepFun_iff_pdf_prod_eq_pdf_mul_pdf
     (X := X_t) (Y := ξ) (μ := volume) (ν := volume)).mp hIndep
 
-/-- Spatial-noise Fubini identity for a fixed time `t` (`\eqref{eq_intERdt}`). -/
+/-- Spatial-noise Fubini identity for a fixed time `t` (Eq. (43)). -/
 theorem galerkin_slice_expectation_eq {Ω : Type*} [MeasurableSpace Ω] {d q r : ℕ} {P : Measure Ω}
     [IsProbabilityMeasure P] {X_t : Ω → Euc d} {ξ : Ω → Euc q}
     (hPDF_X : HasPDF X_t P volume) (hPDF_ξ : HasPDF ξ P volume) (hIndep : IndepFun X_t ξ P)
@@ -176,8 +176,8 @@ theorem galerkin_slice_expectation_eq {Ω : Type*} [MeasurableSpace Ω] {d q r :
     _ = ∫ ω, rdmResidual μ σ f h v t (X_t ω) (ξ ω) • ρ t (X_t ω) ∂P :=
         integral_map (hX.prodMk hξ) hΦm.aestronglyMeasurable
 
-/-- Time-integrated Galerkin weak formulation equivalence (`\eqref{eq_intERdt}`,
-`\eqref{eq_minmax}`). -/
+/-- Time-integrated Galerkin weak formulation equivalence (Eq. (43),
+Eq. (44)). -/
 theorem galerkinLoss_eq_weak_form {Ω : Type*} [MeasurableSpace Ω] {d q r : ℕ} {P : Measure Ω}
     [IsProbabilityMeasure P] {X : ℝ → Ω → Euc d} {ξ : Ω → Euc q}
     (hPDF_ξ : HasPDF ξ P volume) {T h : ℝ}
@@ -289,7 +289,7 @@ private lemma batchVecSum_expectation {Ω : Type*} [MeasurableSpace Ω] {d q r M
   have hMne : (M₀.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hM₀.card_pos.ne'
   congr 1; push_cast; field_simp [hMne]
 
-/-- Mini-batch Galerkin vector estimator `L(\hat{v}, \rho; \mathbb{A})` (`\eqref{eq_defL}`). -/
+/-- Mini-batch Galerkin vector estimator `L(\hat{v}, \rho; \mathbb{A})` (Eq. (48)). -/
 noncomputable def miniBatchGalerkinVec {Ω : Type*} {d q r M : ℕ}
     (XPath : Fin M → ℕ → Ω → Euc d) (ξPath : Fin M → ℕ → Ω → Euc q)
     (μ : ℝ → Euc d → ℝ → Euc d) (σ : ℝ → Euc d → ℝ → Mat d q) (f : ℝ → Euc d → ℝ → ℝ)
@@ -356,8 +356,8 @@ theorem miniBatchGalerkinVec_indepFun
     (fun n ↦ measurable_rdmResidual_smul hμ hσ hf hv hρ (T / (N : ℝ)) (timeGrid T N n))
     hIndep hDisj
 
-/-- Disjoint mini-batch inner-product factorization (`\eqref{eq_approxG2}`,
-`\eqref{eq_defA1A2}`). -/
+/-- Disjoint mini-batch inner-product factorization (Eq. (47),
+Eq. (49)). -/
 theorem miniBatchGalerkinVec_inner_unbiased
     (hMX : ∀ m n, Measurable (XPath m n)) (hMξ : ∀ m n, Measurable (ξPath m n))
     (hμ : ∀ t, Measurable (Function.uncurry (μ t)))
@@ -418,7 +418,7 @@ theorem miniBatchGalerkinVec_fullTime_unbiased
 
 end DisjointGalerkin
 
-/-- Terminal-enforcing approximator `v_\theta(t, x)` from `\eqref{eq_netv}`. -/
+/-- Terminal-enforcing approximator `v_\theta(t, x)` from Eq. (50). -/
 noncomputable def terminalEnforcedApprox {d : ℕ} (T : ℝ) (N : ℕ)
     (φ : ℝ → Euc d → ℝ) (g : Euc d → ℝ) (t : ℝ) (x : Euc d) : ℝ :=
   if t ≤ timeGrid T N (N - 1) then φ t x else g x
@@ -439,7 +439,7 @@ theorem terminalEnforcedApprox_timeGrid_of_lt {d : ℕ} {T : ℝ} {N n : ℕ} (h
       (div_nonneg hT (Nat.cast_nonneg N))
   rw [terminalEnforcedApprox_apply, ite_eq_left_iff.mpr fun h ↦ absurd hgrid h]
 
-/-- Exact terminal condition `v_\theta(T, x) = g(x)` for `0 < T` and `0 < N` (`\eqref{eq_netv}`). -/
+/-- Exact terminal condition `v_\theta(T, x) = g(x)` for `0 < T` and `0 < N` (Eq. (50)). -/
 theorem terminalEnforcedApprox_at_terminal {d : ℕ} {T : ℝ} {N : ℕ} (hT : 0 < T) (hN : 0 < N)
     (φ : ℝ → Euc d → ℝ) (g : Euc d → ℝ) (x : Euc d) :
     terminalEnforcedApprox T N φ g T x = g x := by
@@ -460,7 +460,7 @@ theorem momentFunctional_terminalEnforcedApprox_eq_zero {Ω : Type*} [Measurable
   simp_rw [hv, terminalEnforcedApprox_at_terminal hT hN, sub_self]
   simp
 
-/-- Multiscale scaling layer `\Lambda(y)_i = (1 + i c) y_i` from `\eqref{eq_defLamb}`. -/
+/-- Multiscale scaling layer `\Lambda(y)_i = (1 + i c) y_i` from Eq. (52). -/
 noncomputable def multiscaleScaleLayer {r : ℕ} (c : ℝ) (y : Euc r) : Euc r :=
   WithLp.toLp 2 fun i : Fin r ↦ (1 + (i : ℝ) * c) * y i
 
@@ -469,7 +469,7 @@ theorem multiscaleScaleLayer_apply {r : ℕ} (c : ℝ) (y : Euc r) (i : Fin r) :
     multiscaleScaleLayer c y i = (1 + (i : ℝ) * c) * y i := by rfl
 
 /-- Multiscale sinusoidal test network `\rho_\eta(t, x) = \sin(\Lambda(W_1 t + W_2 x + b))`
-from `\eqref{eq_defrhonet}`. -/
+from Eq. (51). -/
 noncomputable def multiscaleTestNet {d r : ℕ} (W₁ : Euc r) (W₂ : Mat r d) (b : Euc r) (c : ℝ)
     (t : ℝ) (x : Euc d) : Euc r :=
   let z := multiscaleScaleLayer c (t • W₁ + W₂.toEuclideanLin x + b)

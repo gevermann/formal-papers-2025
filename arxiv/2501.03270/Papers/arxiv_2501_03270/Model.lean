@@ -27,7 +27,7 @@ $Y(t)$ of Mitov and Yanev (arXiv:2501.03270v1, Sections 2–3):
 - Kolmogorov backward equation `(1)` and Sevastyanov–Yanev generating functional `(2)`,
 - Scale functions $V(x)$, $W(y)$ (`(4)`), immigrant tail scale $\Psi(x)$ and generalized inverse
   $\overleftarrow{\Psi}(y)$ (`(6)`), and kernel $q(t; s)$ (`(7)`–`(8)`),
-- Change-of-variables identity `(9)` and Proposition 3.1 (`\label{proposition}`, eq. `(9)`).
+- Change-of-variables identity `(9)` and Proposition 3.1 (Section 3, eq. `(9)`).
 -/
 
 public section
@@ -715,7 +715,7 @@ theorem intervalIntegral_q_eq (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR) 
     rw [continuousBranchingPGF_zero_time h.hμ ν s, intervalIntegral.integral_same]
   simpa [Function.comp_apply, h0, φ, ψ] using h_ftc
 
-/-- **Proposition 3.1** (`\label{proposition}`, eq. `(9)` `\label{QDeltas}`):
+/-- **Proposition 3.1** (Section 3, eq. `(9)`):
 When $Q = \int_0^\infty q(u)\,\mathrm{d}u < \infty$, the integral
 $\Delta(s) = \int_0^\infty q(u; s)\,\mathrm{d}u$ converges for every $s \in [0, 1]$ and satisfies
 $$\Delta(s) = \int_s^1 \frac{1 - g(u)}{\mu (f(u) - u)}\,\mathrm{d}u, \qquad

@@ -61,7 +61,7 @@ In `IEEE-conference-template-062824.tex` (`arXiv:2511.03063v1`):
   `binaryTsallisEntropy_eq_zero_iff`, `binaryTsallisEntropy_pos_iff`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -73,10 +73,11 @@ namespace Papers.arxiv_2511_03063
 /-! ### 1. Expected heterozygosity -/
 
 /-- Expected biallelic heterozygosity $H_e(p) = 2p(1 - p)$ for allele frequency $p$. -/
+@[nolint defsWithUnderscore]
 def binaryHeterozygosity (p : ℝ) : ℝ := 2 * p * (1 - p)
 
 /-- Definitional unfolding of `binaryHeterozygosity`. -/
-lemma binaryHeterozygosity_def (p : ℝ) : binaryHeterozygosity p = 2 * p * (1 - p) := rfl
+lemma binaryHeterozygosity_def (p : ℝ) : binaryHeterozygosity p = 2 * p * (1 - p) := by rfl
 
 /-- Polynomial identity $H_e(p) = 1 - p^2 - (1 - p)^2$ from Eq. (1). -/
 theorem binaryHeterozygosity_eq_one_sub_sq (p : ℝ) :
@@ -127,11 +128,12 @@ theorem binaryHeterozygosity_le_half (p : ℝ) : binaryHeterozygosity p ≤ 1 / 
 
 /-- Natural-base Shannon entropy $H(\mathrm{Bern}(p))$ of a biallelic locus with allele frequency
 $p$, defined via `InformationTheory.finiteShannonEntropy` on `ProbabilityTheory.binaryPrior p`. -/
+@[nolint defsWithUnderscore]
 def binaryShannonEntropy (p : ℝ) : ℝ := finiteShannonEntropy (binaryPrior p)
 
 /-- Definitional unfolding of `binaryShannonEntropy`. -/
 lemma binaryShannonEntropy_def (p : ℝ) :
-    binaryShannonEntropy p = finiteShannonEntropy (binaryPrior p) := rfl
+    binaryShannonEntropy p = finiteShannonEntropy (binaryPrior p) := by rfl
 
 /-- Explicit logarithmic formula $H(\mathrm{Bern}(p)) = -p \log p - (1 - p) \log(1 - p)$. -/
 theorem binaryShannonEntropy_eq_neg_log (p : ℝ) :
@@ -188,11 +190,12 @@ theorem binaryShannonEntropy_eq_zero_iff {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 
 /-- Biallelic Tsallis entropy $S_q(\mathrm{Bern}(p))$ of order $q \in \mathbb{R}$ for allele
 frequency $p$, defined via `InformationTheory.tsallisEntropy` on
 `ProbabilityTheory.binaryPrior p`. -/
+@[nolint defsWithUnderscore]
 def binaryTsallisEntropy (q p : ℝ) : ℝ := tsallisEntropy q (binaryPrior p)
 
 /-- Definitional unfolding of `binaryTsallisEntropy`. -/
 lemma binaryTsallisEntropy_def (q p : ℝ) :
-    binaryTsallisEntropy q p = tsallisEntropy q (binaryPrior p) := rfl
+    binaryTsallisEntropy q p = tsallisEntropy q (binaryPrior p) := by rfl
 
 /-- At $q = 1$, $S_1(\mathrm{Bern}(p)) = H(\mathrm{Bern}(p))$. -/
 @[simp, grind =] theorem binaryTsallisEntropy_one (p : ℝ) :

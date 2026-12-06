@@ -10,9 +10,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2503_03421.BinaryCodes
-public import Papers.arxiv_2503_03421.QaryCodes
+public import PaperLib.Combinatorics.SimpleGraph.UnitGraph
+public import PaperLib.InformationTheory.Coding.GraphIncidence
 
+import Papers.arxiv_2503_03421.Preliminaries
+import Papers.arxiv_2503_03421.Structure
+import Papers.arxiv_2503_03421.BinaryCodes
+import Papers.arxiv_2503_03421.QaryCodes
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Data.Fintype.Pi
 import Mathlib.LinearAlgebra.Dimension.Constructions
@@ -48,7 +52,7 @@ namespace Papers.arxiv_2503_03421
 
 open SimpleGraph Matrix Submodule
 
-@[expose] public section
+public section
 
 section GraphIsoTransfer
 

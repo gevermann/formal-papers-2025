@@ -14,19 +14,19 @@ public import Papers.arxiv_2504_21319.CompleteGraph
 /-!
 # Refined Enumeration of Uprooted Spanning Trees in $K_n$ and Identities
 
-Formalizes Section 3.2 of Deepthi–Kumar (`arXiv:2504.21319`), together
-with the resulting identities from Section 2 and Remark 3.3:
+Formalizes Section 4 of Deepthi–Kumar (`arXiv:2504.21319v2`), together
+with the resulting identities from Section 2 and Remark 4.4:
 1. Partition $\mathcal{T}_{n-k} = \coprod_{j=1}^{n-k-1} \mathcal{T}_{n-k}^j$ by highest child
    (`card_uprootedSpanningTreeAt_top_eq_sum_maxChild`).
 2. Subgraphs $G_{n-k}^j = K_n \setminus \{e_{n-k,v} : n-k-j+1 \le v \le n, v \ne n-k\}$
    (`graphKnRefined`), bijection $\mathcal{T}_{n-k}^j \simeq \mathrm{SPT}(G_{n-k}^j; e)$
-   (`uprootedSpanningTreeWithMaxChildTopEquivWithEdge`), and Theorem 3.2
+   (`uprootedSpanningTreeWithMaxChildTopEquivWithEdge`), and Theorem 4.1
    (`card_uprootedSpanningTreeWithMaxChild_top`).
-3. Proposition 3.3 (`sum_refined_uprooted_kn`, `\label{prop:refinement}` / `\label{eq:prop5.2}`),
+3. Proposition 4.2 (`sum_refined_uprooted_kn`, Equation (4.3)),
    double-sum identity (`double_sum_refined_uprooted_kn`), divided
-   identities (`\label{eq:rmrk1}`–`\label{eq:rmrk3}`), parametric identity
-   (`parametric_identity_kn`), Proposition 3.4
-   (`identity_kn_divided`, `identity_kmn_divided`), and Remark 3.3
+   identities (Equations (4.5)–(4.7)), parametric identity
+   (`parametric_identity_kn`), Proposition 4.3
+   (`identity_kn_divided`, `identity_kmn_divided`), and Remark 4.4
    (`card_uprootedSpanningTree_top` giving $|\mathcal{U}_{K_n}| = (n-1)^{n-1}$).
 
 ## Main declarations
@@ -34,29 +34,29 @@ with the resulting identities from Section 2 and Remark 3.3:
 - `card_uprootedSpanningTreeAt_top_eq_sum_maxChild`
 - `graphKnRefined`, `uprootedSpanningTreeWithMaxChildTopEquivWithEdge`
 - `card_uprootedSpanningTreeWithMaxChild_top`, `card_uprootedSpanningTreeWithMaxChild_top_nat`
-  (Theorem 3.2)
-- `sum_refined_uprooted_kn` (Proposition 3.3)
+  (Theorem 4.1)
+- `sum_refined_uprooted_kn` (Proposition 4.2)
 - `double_sum_refined_uprooted_kn`
 - `parametric_identity_kn`
-- `identity_kn_divided`, `identity_kmn_divided` (Proposition 3.4)
+- `identity_kn_divided`, `identity_kmn_divided` (Proposition 4.3)
 - `identity_refined_divided`
 - `sum_uprootedSpanningTreeAt_top_eq`, `card_uprootedSpanningTree_top`
 
 ## Source correspondence
 
-Corresponds to Section 3.2 and `\label{eq:identity1}` of
+Corresponds to Section 4 and Equation (2.1) of
 `main.tex`:
-- `\label{eq:Tj}`: `card_uprootedSpanningTreeAt_top_eq_sum_maxChild`.
-- `\label{eq:SPTj}`: `graphKnRefined`, `uprootedSpanningTreeWithMaxChildTopEquivWithEdge`.
-- Theorem 3.2: `card_uprootedSpanningTreeWithMaxChild_top`,
+- Equation (4.1): `card_uprootedSpanningTreeAt_top_eq_sum_maxChild`.
+- Equation (4.2): `graphKnRefined`, `uprootedSpanningTreeWithMaxChildTopEquivWithEdge`.
+- Theorem 4.1: `card_uprootedSpanningTreeWithMaxChild_top`,
   `card_uprootedSpanningTreeWithMaxChild_top_nat`.
-- Proposition 3.3: `sum_refined_uprooted_kn`.
-- `\label{eq:sumrefine}`: `double_sum_refined_uprooted_kn`.
-- `\label{eq:rmrk1}`–`\label{eq:rmrk3}`: `identity_kn_divided`, `identity_kmn_divided`,
+- Proposition 4.2 and Equation (4.3): `sum_refined_uprooted_kn`.
+- Equation (4.4): `double_sum_refined_uprooted_kn`.
+- Equations (4.5)–(4.7): `identity_kn_divided`, `identity_kmn_divided`,
   `identity_refined_divided`.
-- `\label{eq:induction_a}` and Proposition 3.4:
+- Equation (4.8) and Proposition 4.3:
   `parametric_identity_kn`, `identity_kn_divided`, `identity_kmn_divided`.
-- `\label{eq:identity1}` and Remark 3.3: `sum_uprootedSpanningTreeAt_top_eq`,
+- Equation (2.1) and Remark 4.4: `sum_uprootedSpanningTreeAt_top_eq`,
   `card_uprootedSpanningTree_top`.
 
 ## Formalization Notes
@@ -64,7 +64,7 @@ Corresponds to Section 3.2 and `\label{eq:identity1}` of
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Matrix Polynomial SimpleGraph
 open scoped BigOperators
@@ -84,7 +84,7 @@ private instance instFiniteUprootedMaxChild {V : Type*} [Finite V] [Preorder V]
     (G : SimpleGraph V) (r c₀ : V) : Finite (UprootedSpanningTreeWithMaxChild G r c₀) :=
   Finite.of_injective Subtype.val Subtype.val_injective
 
-/-! ### 1. Highest-Child Decomposition and Theorem 3.2 -/
+/-! ### 1. Highest-Child Decomposition and Theorem 4.1 -/
 
 section RefinedKn
 
@@ -133,6 +133,7 @@ theorem card_uprootedSpanningTreeAt_top_eq_sum_maxChild {n k : ℕ} (hn : 2 ≤ 
 
 /-- The subgraph $G_{n-k}^j = K_n \setminus \{e_{n-k,v} : n-k-j+1 \le v \le n, v \ne n-k\}$
 (0-indexed with root `r = ⟨n - 1 - k, _⟩` and highest child `c₀ = ⟨n - 1 - k - j, _⟩`). -/
+@[expose]
 def graphKnRefined (n k j : ℕ) (hkj : k + j < n) : SimpleGraph (Fin n) :=
   (⊤ : SimpleGraph (Fin n)).deleteEdges
     {e : Sym2 (Fin n) | ∃ v : Fin n,
@@ -480,7 +481,7 @@ private lemma reducedEdgeWeightedLapMatrix_graphKnRefined_eq {n k j : ℕ} (hj :
     simp only [hne, hab, hand_false, ↓reduceIte, hadj_g]
     ring
 
-/-- **Theorem 3.2**: for $n \ge 3$, $0 \le k \le n - 2$, and
+/-- **Theorem 4.1**: for $n \ge 2$, $0 \le k \le n - 2$, and
 $1 \le j \le n - k - 1$, the number of uprooted spanning trees of $K_n$ with root $n - k$ and
 highest child $n - k - j$ satisfies
 $|\mathcal{T}_{n-k}^j| = n^{n - k - j - 2}\, (n - 1)^{k + j - 2}\, (2n - k - j - 1)$. -/
@@ -646,7 +647,7 @@ theorem card_uprootedSpanningTreeWithMaxChild_top {n k j : ℕ} (hj : 1 ≤ j) (
   generalize P = p, Q = q
   ring_nf
 
-/-- Natural-number form of **Theorem 3.2** in the interior range
+/-- Natural-number form of **Theorem 4.1** in the interior range
 $k + j \ge 2$ and $k + j + 2 \le n$. -/
 theorem card_uprootedSpanningTreeWithMaxChild_top_nat {n k j : ℕ} (hj : 1 ≤ j)
     (hkj1 : 2 ≤ k + j) (hkj2 : k + j + 2 ≤ n) :
@@ -668,11 +669,11 @@ theorem card_uprootedSpanningTreeWithMaxChild_top_nat {n k j : ℕ} (hj : 1 ≤ 
 
 end RefinedKn
 
-/-! ### 2. Combinatorial Identities (Propositions 3.3–3.4 and Remark 3.3) -/
+/-! ### 2. Combinatorial Identities (Propositions 4.2–4.3 and Remark 4.4) -/
 
 section Identities
 
-/-- **Proposition 3.3**: for $n \ge 2$ and
+/-- **Proposition 4.2**: for $n \ge 2$ and
 $0 \le k \le n - 1$,
 $(n - 1 - k)\, n^{n - 2 - k}\, (n - 1)^{k - 1} =
 \sum_{j=1}^{n - k - 1} n^{n - k - j - 2}\, (n - 1)^{k + j - 2}\, (2n - k - j - 1)$. -/
@@ -734,7 +735,7 @@ theorem parametric_identity_kn {F : Type*} [Field F] [CharZero F] {a : F}
     field_simp [ha0, ha1']
     ring
 
-/-- **Proposition 3.4(1)**: for $n \ge 2$,
+/-- **Proposition 4.3(1)**: for $n \ge 2$,
 $n - 1 = \sum_{k=0}^{n-1} \left(\frac{n}{n - 1}\right)^{n - 2 - k}
 \left(1 - \frac{k}{n - 1}\right)$. -/
 theorem identity_kn_divided {n : ℕ} (hn : 2 ≤ n) :
@@ -791,7 +792,7 @@ theorem double_sum_refined_uprooted_kn {n : ℕ} (hn : 2 ≤ n) :
   rw [sum_uprootedSpanningTreeAt_top_eq hn]
   exact Finset.sum_congr rfl fun k hk ↦ sum_refined_uprooted_kn hn (Finset.mem_range.mp hk)
 
-/-- **Remark 3.3 (Uprooted spanning trees of $K_n$ via the Matrix-Tree Theorem)**: for $n \ge 2$,
+/-- **Remark 4.4 (Uprooted spanning trees of $K_n$ via the Matrix-Tree Theorem)**: for $n \ge 2$,
 $|\mathcal{U}_{K_n}| = (n - 1)^{n - 1}$. -/
 theorem card_uprootedSpanningTree_top {n : ℕ} (hn : 2 ≤ n) :
     Nat.card (UprootedSpanningTree (⊤ : SimpleGraph (Fin n))) = (n - 1) ^ (n - 1) := by
@@ -825,7 +826,7 @@ theorem card_uprootedSpanningTree_top {n : ℕ} (hn : 2 ≤ n) :
     exact card_uprootedSpanningTreeAt_top hn (Finset.mem_range.mp hk)
   exact_mod_cast hq
 
-/-- **Proposition 3.4(2)**: for $n \ge 2$ and
+/-- **Proposition 4.3(2)**: for $n \ge 2$ and
 $m \ge 1$,
 $m = \sum_{j=1}^m \left(\frac{n - 1}{n}\right)^{j - 1} \left(\frac{m + n - j}{n}\right)$. -/
 theorem identity_kmn_divided {m n : ℕ} (hm : 1 ≤ m) (hn : 2 ≤ n) :

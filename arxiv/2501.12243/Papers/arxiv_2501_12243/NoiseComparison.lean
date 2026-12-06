@@ -10,7 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_12243.Optimizer
+public import PaperLib.Optimization.FirstOrder.Adam
+public import PaperLib.Optimization.FirstOrder.SignMomentum
 public import Mathlib.Probability.Moments.Variance
 
 import Mathlib.Tactic.Positivity
@@ -47,14 +48,14 @@ step size.
 ## Source correspondence
 
 Corresponds to `FOCUS.tex` (`arXiv:2501.12243v1`), Section 2.2
-(`\label{sec:toy}`, eqs. (2)–(3) and multiplicative-noise analysis).
+(lines 171–225, eqs. (2)–(3) and multiplicative-noise analysis).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_12243
 

@@ -25,8 +25,8 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 Constructs a tree decomposition whose bags induce connected subgraphs of bounded intrinsic
 diameter (`BoundedDiamTreeDecomp`) for every finite connected outerplanar graph, matching the
-tree-of-faces structure used in Section 5.1 (`\label{sec:outerplanar}`,
-`main.tex`, line 395) of Tanja Dravec, Vesna Iršič Chenoweth, and
+tree-of-faces structure used in Section 5.1
+(`main.tex`, line 395) of Tanja Dravec, Vesna Iršič Chenoweth, and
 Andrej Taranenko, *The radius capture number* (`arXiv:2502.10136`), verified under standard Lean
 axioms.
 
@@ -39,7 +39,7 @@ axioms.
 * `Papers.arxiv_2502_10136.bridgeUnion` and
   `Papers.arxiv_2502_10136.isTree_bridgeUnion`: joining two trees along a single bridge edge
   preserves `IsTree`.
-* `Papers.arxiv_2502_10136.BoundedDiamTreeDecomp.glue_separator`: gluing bounded-diameter tree
+* `Papers.arxiv_2502_10136.BoundedDiamTreeDecomp.glueSeparator`: gluing bounded-diameter tree
   decompositions across a separator contained in one bag on each side.
 * `Papers.arxiv_2502_10136.exists_boundedDiamTreeDecomp_of_isOuterplanar`: every finite
   connected outerplanar graph admits a `BoundedDiamTreeDecomp` of diameter bound
@@ -47,7 +47,7 @@ axioms.
 
 ## Source correspondence
 
-* Section 5.1 (`\label{sec:outerplanar}`, `main.tex:395`):
+* Section 5.1 (`main.tex:395`):
   `BoundedDiamTreeDecomp`, `exists_boundedDiamTreeDecomp_of_isOuterplanar`.
 
 ## Formalization Notes
@@ -317,7 +317,7 @@ private lemma edist_induce_eq_of_eq {G : SimpleGraph V} {A B : Set V} (hAB : A =
 /-- **Separator gluing for bounded-diameter tree decompositions**: if `S₁ ∪ S₂ = Set.univ`, no
 edge of `G` joins `S₁ \ S₂` to `S₂ \ S₁`, `S₁ ∩ S₂` is nonempty, and `S₁ ∩ S₂` lies inside some
 bag `t₁` of `D₁` and some bag `t₂` of `D₂`, then `G` admits a `BoundedDiamTreeDecomp G R`. -/
-noncomputable def BoundedDiamTreeDecomp.glue_separator {G : SimpleGraph V} {R : ℕ}
+noncomputable def BoundedDiamTreeDecomp.glueSeparator {G : SimpleGraph V} {R : ℕ}
     {S₁ S₂ : Set V} (D₁ : BoundedDiamTreeDecomp (G.induce S₁) R)
     (D₂ : BoundedDiamTreeDecomp (G.induce S₂) R)
     (hcov : S₁ ∪ S₂ = Set.univ)
@@ -638,7 +638,7 @@ private lemma exists_boundedDiamTreeDecomp_of_isOuterplanar_aux :
         have hv₂ : v ∈ S₂ := (Set.ext_iff.mp hint v |>.mpr rfl).2
         obtain ⟨t₁, ht₁⟩ := D₁.isTreeDecomp.exists_mem_of_vertex ⟨v, hv₁⟩
         obtain ⟨t₂, ht₂⟩ := D₂.isTreeDecomp.exists_mem_of_vertex ⟨v, hv₂⟩
-        refine ⟨(D₁.mono hR₁).glue_separator (D₂.mono hR₂) hcov hnc' ⟨v, hv₁, hv₂⟩ t₁ t₂ ?_ ?_⟩
+        refine ⟨(D₁.mono hR₁).glueSeparator (D₂.mono hR₂) hcov hnc' ⟨v, hv₁, hv₂⟩ t₁ t₂ ?_ ?_⟩
         · intro x hx; rw [hint, Set.mem_singleton_iff] at hx; exact ⟨⟨v, hv₁⟩, ht₁, hx.symm⟩
         · intro x hx; rw [hint, Set.mem_singleton_iff] at hx; exact ⟨⟨v, hv₂⟩, ht₂, hx.symm⟩
       · push Not at hcut
@@ -754,7 +754,7 @@ private lemma exists_boundedDiamTreeDecomp_of_isOuterplanar_aux :
             D₁.isTreeDecomp.exists_bag_of_adj (u := ⟨a, ha₁⟩) (v := ⟨b, hb₁⟩) hab_adj
           obtain ⟨t₂, ht₂a, ht₂b⟩ :=
             D₂.isTreeDecomp.exists_bag_of_adj (u := ⟨a, ha₂⟩) (v := ⟨b, hb₂⟩) hab_adj
-          refine ⟨(D₁.mono hR₁).glue_separator (D₂.mono hR₂) hcov hnc ⟨a, ha₁, ha₂⟩ t₁ t₂ ?_ ?_⟩
+          refine ⟨(D₁.mono hR₁).glueSeparator (D₂.mono hR₂) hcov hnc ⟨a, ha₁, ha₂⟩ t₁ t₂ ?_ ?_⟩
           · intro x hx
             rw [hint, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
             rcases hx with hxa | hxb

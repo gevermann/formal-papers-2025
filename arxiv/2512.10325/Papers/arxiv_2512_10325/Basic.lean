@@ -55,7 +55,7 @@ problems `F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)`.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace
 
@@ -69,6 +69,7 @@ variable {n m k : ℕ}
 
 /-- The quadratic residual energy `φ(x) = (1 / 2) * ‖F x‖ ^ 2` of a forward map
 `F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def residualEnergy (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (1 / 2 : ℝ) * ‖F x‖ ^ 2
@@ -129,6 +130,7 @@ theorem residualEnergy_lt_iff (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace
 
 /-- The linear span of the columns `p₁, ..., pₖ` of a probe matrix `P : Matrix (Fin n) (Fin k) ℝ`
 inside `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 def probeSubspace (P : Matrix (Fin n) (Fin k) ℝ) : Submodule ℝ (EuclideanSpace ℝ (Fin n)) :=
   Submodule.span ℝ (Set.range fun j : Fin k ↦ WithLp.toLp 2 (P.col j))
 
@@ -153,6 +155,7 @@ theorem toEuclideanLin_mem_probeSubspace (P : Matrix (Fin n) (Fin k) ℝ)
 
 /-- The residual-difference matrix `B ∈ ℝ^{m × k}` whose `j`-th column is
 `F(x + p_j) - F(x)`, where `p_j` is the `j`-th column of `P`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def residualDiffMatrix (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) (P : Matrix (Fin n) (Fin k) ℝ) :
     Matrix (Fin m) (Fin k) ℝ :=
@@ -173,6 +176,7 @@ theorem residualDiffMatrix_col (F : EuclideanSpace ℝ (Fin n) → EuclideanSpac
   rfl
 
 /-- The affine residual surrogate `F(x) + B w` on weight vector `w : EuclideanSpace ℝ (Fin k)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def probeSurrogate (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) (P : Matrix (Fin n) (Fin k) ℝ)
     (w : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin m) :=
@@ -201,6 +205,7 @@ variable {m k : ℕ}
 
 /-- The ridge-regularized minimal-residual objective
 `Ψ(w) = (1 / 2) * ‖r + B w‖ ^ 2 + (lam / 2) * ‖w‖ ^ 2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ridgeObjective (r : EuclideanSpace ℝ (Fin m)) (B : Matrix (Fin m) (Fin k) ℝ)
     (lam : ℝ) (w : EuclideanSpace ℝ (Fin k)) : ℝ :=
   (1 / 2 : ℝ) * ‖r + B.toEuclideanLin w‖ ^ 2 + (lam / 2 : ℝ) * ‖w‖ ^ 2
@@ -228,6 +233,7 @@ theorem ridgeObjective_zero (r : EuclideanSpace ℝ (Fin m)) (B : Matrix (Fin m)
 
 /-- The ridge-regularized recombination weight vector
 `w* = -(Bᵀ B + lam I)⁻¹ Bᵀ r = (B.tikhonovMatrix lam).toEuclideanLin (-r)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ridgeWeights (r : EuclideanSpace ℝ (Fin m)) (B : Matrix (Fin m) (Fin k) ℝ)
     (lam : ℝ) : EuclideanSpace ℝ (Fin k) :=
   (B.tikhonovMatrix lam).toEuclideanLin (-r)
@@ -331,6 +337,7 @@ variable {n m k : ℕ}
 
 /-- The residual-dependent ridge regularisation schedule
 `λ(r) = max(β ‖r‖₂², ε)` (Eq. 10 / Algorithm 1). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ridgeSchedule (beta eps : ℝ) (r : EuclideanSpace ℝ (Fin m)) : ℝ :=
   max (beta * ‖r‖ ^ 2) eps
 
@@ -356,6 +363,7 @@ theorem ridgeSchedule_pos (beta : ℝ) {eps : ℝ} (heps : 0 < eps)
 
 /-- One deterministic RSES state update `x ↦ x + P w*`, where `B = residualDiffMatrix F x P`,
 `lam = ridgeSchedule beta eps (F x)`, and `w* = ridgeWeights (F x) B lam`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rsesStep (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (beta eps : ℝ) (x : EuclideanSpace ℝ (Fin n)) (P : Matrix (Fin n) (Fin k) ℝ) :
     EuclideanSpace ℝ (Fin n) :=
@@ -380,6 +388,7 @@ theorem rsesStep_sub_mem_probeSubspace (F : EuclideanSpace ℝ (Fin n) → Eucli
 
 /-- Multi-step RSES rollout (Algorithm 1) driven by a sequence of probe matrices
 `P : ℕ → Matrix (Fin n) (Fin k) ℝ`, halting (freezing the iterate) once `‖F x_t‖ < tol`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rsesIterate (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (beta eps tol : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (P : ℕ → Matrix (Fin n) (Fin k) ℝ) : ℕ → EuclideanSpace ℝ (Fin n)
@@ -417,6 +426,7 @@ theorem rsesIterate_eq_of_norm_lt (F : EuclideanSpace ℝ (Fin n) → EuclideanS
     simp [ih, htol]
 
 /-- Best-so-far iterate among `0 ≤ t ≤ T` minimizing `‖F x_t‖` (Algorithm 1, line 11). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rsesBestIterate (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (beta eps tol : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (P : ℕ → Matrix (Fin n) (Fin k) ℝ) : ℕ → EuclideanSpace ℝ (Fin n)

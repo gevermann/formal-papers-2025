@@ -9,21 +9,22 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Comp
-public import Mathlib.Analysis.Calculus.Deriv.Inv
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Papers.arxiv_2508_10282.ConditionalMixture
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Section III (Part 2): The Conditional Regret-Capacity Theorem (Theorem 1)
 
 This module formalizes the support-dominance lemma, perturbation derivative, and **Theorem 1**
-(`\label{thm:cond-rc}`) of Marco Bondaschi and Michael Gastpar, *"The Conditional Regret-Capacity
-Theorem for Batch Universal Prediction"* (`arXiv:2508.10282v1`):
+of Marco Bondaschi and Michael Gastpar, *"The Conditional Regret-Capacity Theorem for Batch
+Universal Prediction"* (`arXiv:2508.10282v1`):
 
 * Perturbed prior $\tilde{w}_t = (1-t)w^* + t\delta_{\tilde{\theta}}$ (Eq. (19)), perturbation
   function $f(t) = I_{\tilde{w}_t}(\theta; Y \mid X^n)$ (Eq. (20)), support dominance of the
@@ -41,7 +42,7 @@ Theorem for Batch Universal Prediction"* (`arXiv:2508.10282v1`):
   outside strictly positive families).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,7 +94,7 @@ def perturbedPrior (wStar : Measure Θ) (θTilde : Θ) (t : ℝ) : Measure Θ :=
 
 theorem perturbedPrior_def (wStar : Measure Θ) (θTilde : Θ) (t : ℝ) :
     perturbedPrior wStar θTilde t =
-      ENNReal.ofReal (1 - t) • wStar + ENNReal.ofReal t • Measure.dirac θTilde := rfl
+      ENNReal.ofReal (1 - t) • wStar + ENNReal.ofReal t • Measure.dirac θTilde := by rfl
 
 omit [Fintype X] [Nonempty X] in
 @[simp]
@@ -525,11 +526,12 @@ theorem maxBatchRegretENN_condMixturePredictor_eq [MeasurableSpace X] [Measurabl
     (hbatch_pos : ∀ θ x, iidBatchPMF n (p θ) x ≠ 0 → 0 < priorBatchProb n p wStar x) :
     maxBatchRegretENN p (condMixturePredictor n p wStar) = condMutualInfoENN n p wStar := by
   refine le_antisymm ?_ ?_
-  · exact iSup_le
+  · rw [maxBatchRegretENN_def]
+    exact iSup_le
       (batchRegretENN_condMixturePredictor_le_of_isMax hp_meas wStar hmax hbatch_pos)
   · exact condMutualInfoENN_le_maxBatchRegretENN hp_meas wStar (condMixturePredictor n p wStar)
 
-/-- **Theorem 1 (The Conditional Regret-Capacity Theorem, `\label{thm:cond-rc}`)**:
+/-- **Theorem 1 (The Conditional Regret-Capacity Theorem)**:
 Let $X$ be a finite discrete alphabet, $\mathcal{P} = \{p_\theta : \theta \in \Theta\}$ a
 measurable parametric class of distributions on $X$, and $w^*$ a prior probability distribution on
 $\Theta$ achieving the maximal conditional mutual information
@@ -582,7 +584,7 @@ def uniformBoolPMF : PMF Bool :=
     exact h ▸ hasSum_fintype _⟩
 
 @[simp]
-theorem uniformBoolPMF_apply (b : Bool) : uniformBoolPMF b = 2⁻¹ := rfl
+theorem uniformBoolPMF_apply (b : Bool) : uniformBoolPMF b = 2⁻¹ := by rfl
 
 theorem uniformBoolPMF_toReal (b : Bool) : (uniformBoolPMF b).toReal = 2⁻¹ := by
   simp [uniformBoolPMF_apply]
@@ -611,7 +613,7 @@ def twoPointBinaryFamily (θ : Bool) : PMF Bool :=
 theorem twoPointBinaryFamily_def (θ : Bool) :
     twoPointBinaryFamily θ =
       if θ then bernoulliBoolPMF (1 / 4) (by norm_num) (by norm_num)
-      else bernoulliBoolPMF (3 / 4) (by norm_num) (by norm_num) := rfl
+      else bernoulliBoolPMF (3 / 4) (by norm_num) (by norm_num) := by rfl
 
 theorem twoPointBinaryFamily_pos (θ y : Bool) :
     0 < (twoPointBinaryFamily θ y).toReal := by
@@ -628,17 +630,18 @@ theorem twoPointBinaryFamily_not_not_toReal (θ y : Bool) :
 def boolNotEquiv : Bool ≃ Bool := ⟨not, not, Bool.not_not, Bool.not_not⟩
 
 @[simp]
-theorem boolNotEquiv_apply (b : Bool) : boolNotEquiv b = !b := rfl
+theorem boolNotEquiv_apply (b : Bool) : boolNotEquiv b = !b := by rfl
 
 /-- Bitwise negation involution on $n$-tuples `Fin n → Bool`. -/
 def flipBoolSeq (n : ℕ) : (Fin n → Bool) ≃ (Fin n → Bool) :=
   Equiv.piCongrRight fun _ ↦ boolNotEquiv
 
 @[simp]
-theorem flipBoolSeq_apply (n : ℕ) (x : Fin n → Bool) (i : Fin n) : flipBoolSeq n x i = !x i := rfl
+theorem flipBoolSeq_apply (n : ℕ) (x : Fin n → Bool) (i : Fin n) :
+    flipBoolSeq n x i = !x i := by rfl
 
 @[simp]
-theorem flipBoolSeq_symm (n : ℕ) : (flipBoolSeq n).symm = flipBoolSeq n := rfl
+theorem flipBoolSeq_symm (n : ℕ) : (flipBoolSeq n).symm = flipBoolSeq n := by rfl
 
 theorem iidBatchPMF_twoPointBinaryFamily_flip (n : ℕ) (θ : Bool) (x : Fin n → Bool) :
     (iidBatchPMF n (twoPointBinaryFamily (!θ)) (flipBoolSeq n x)).toReal =

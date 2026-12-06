@@ -36,41 +36,41 @@ The rank-one outer product $(x, 1)(x, 1)^\top$ is represented using Mathlib's ca
 `InnerProductSpace.rankOne ℝ (featureVec x) (featureVec x)`
 (`Mathlib.Analysis.InnerProductSpace.LinearMap`).
 Concrete softplus instantiation, global $L_\beta$-smoothness non-vacuity, and the Equation (3.4)
-counterexample live in `Papers.«arxiv-2512.22055».SoftplusSurrogate`.
+counterexample live in `Papers.arxiv_2512_22055.SoftplusSurrogate`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2512.22055».surrogateModel` and `surrogateLoss`: Smooth surrogate one-neuron model
+* `Papers.arxiv_2512_22055.surrogateModel` and `surrogateLoss`: Smooth surrogate one-neuron model
   $f_\beta(x; \theta) = \sigma_\beta(w x + b)$ and squared-error loss
   $\mathcal{L}_\beta(\theta) = \frac{1}{2}(f_\beta(x; \theta) - y)^2$, together with pointwise
   convergence to `oneNeuronModel` and `reluLoss`.
-* `Papers.«arxiv-2512.22055».hasGradientAt_surrogateLoss` and `gradient_surrogateLoss`: Exact
+* `Papers.arxiv_2512_22055.hasGradientAt_surrogateLoss` and `gradient_surrogateLoss`: Exact
   surrogate gradient $\nabla \mathcal{L}_\beta(\theta) = (\sigma_\beta(s(\theta)) - y)
   \sigma_\beta'(s(\theta)) (x, 1)$.
-* `Papers.«arxiv-2512.22055».norm_rankOne_featureVec`, `surrogateHessianCoeff`,
+* `Papers.arxiv_2512_22055.norm_rankOne_featureVec`, `surrogateHessianCoeff`,
   `hasFDerivAt_gradient_surrogateLoss`, `fderiv_gradient_surrogateLoss`, and
   `norm_fderiv_gradient_surrogateLoss`: Exact Fréchet derivative of $\nabla \mathcal{L}_\beta$
   via `InnerProductSpace.rankOne` and its operator norm
   $\|\nabla^2 \mathcal{L}_\beta(\theta)\| = |(\sigma_\beta'(s))^2 + (\sigma_\beta(s) - y)
   \sigma_\beta''(s)| \, \|(x, 1)\|^2$.
-* `Papers.«arxiv-2512.22055».hessian_norm_lower_bound_of_nonneg` and
+* `Papers.arxiv_2512_22055.hessian_norm_lower_bound_of_nonneg` and
   `hessian_norm_lower_bound_of_abs_deriv_le_one`: Lower bounds on
   $\|\nabla^2 \mathcal{L}_\beta(\theta)\|$ in terms of $|(\sigma_\beta(s) - y)\sigma_\beta''(s)|$.
-* `Papers.«arxiv-2512.22055».norm_fderiv_gradient_surrogateLoss_le`: Classical smooth calculus
+* `Papers.arxiv_2512_22055.norm_fderiv_gradient_surrogateLoss_le`: Classical smooth calculus
   bound $\|\nabla^2 \mathcal{L}_\beta(\theta)\| \le L_\beta$ whenever $\nabla \mathcal{L}_\beta$ is
   globally $L_\beta$-Lipschitz.
-* `Papers.«arxiv-2512.22055».exists_abs_second_deriv_ge_second_diff`,
+* `Papers.arxiv_2512_22055.exists_abs_second_deriv_ge_second_diff`,
   `eventually_exists_second_deriv_ge_of_tendsto_relu`, and
   `exists_tendsto_zero_and_second_deriv_atTop`: Quantitative second-difference mean-value bound and
   curvature concentration $\sup_{|u| < r} |\sigma_\beta''(u)| \to \infty$ near the kink $u = 0$.
-* `Papers.«arxiv-2512.22055».tendsto_surrogate_lipschitz_atTop_nat`,
+* `Papers.arxiv_2512_22055.tendsto_surrogate_lipschitz_atTop_nat`,
   `tendsto_surrogate_lipschitz_atTop_real`, and
-  `tendsto_surrogate_lipschitz_atTop_of_tendsto`: Proposition 1 (`\label{prop:surrogate-diverges}`),
+  `tendsto_surrogate_lipschitz_atTop_of_tendsto`: Proposition 1,
   proving $L_\beta \to +\infty$ for smooth surrogates converging pointwise to ReLU.
 
 ## Source correspondence
 
-* Section 3.3 (`\label{subsec:surrogates}`, lines 276–319):
+* Section 3.3 (lines 276–319):
   - Surrogate model and loss (line 283): `surrogateModel`, `surrogateLoss`,
     `tendsto_surrogateModel`, `tendsto_surrogateLoss`.
   - Surrogate gradient and Hessian formulas (lines 287–298): `hasGradientAt_surrogateLoss`,
@@ -78,7 +78,7 @@ counterexample live in `Papers.«arxiv-2512.22055».SoftplusSurrogate`.
     `fderiv_gradient_surrogateLoss`, `norm_fderiv_gradient_surrogateLoss`.
   - Operator norm of $(x, 1)(x, 1)^\top$ (line 307): `norm_rankOne_featureVec`,
     `norm_rankOne_featureVec_eq`.
-  - Equation (3.4) (`\label{eq:hess-lower}`, lines 301–306):
+  - Equation (3.4) (lines 301–306):
     `hessian_norm_lower_bound_of_nonneg`, `hessian_norm_lower_bound_of_abs_deriv_le_one`.
   - Curvature concentration near $u = 0$ and Hessian blow-up (lines 309–317):
     `exists_abs_second_deriv_ge_second_diff`,
@@ -87,7 +87,7 @@ counterexample live in `Papers.«arxiv-2512.22055».SoftplusSurrogate`.
     `tendsto_surrogate_at_seq_zero`, `tendsto_hessian_norm_atTop_seq`.
   - Classical Hessian bound under global $L_\beta$-smoothness (line 318):
     `norm_fderiv_gradient_surrogateLoss_le`.
-  - Proposition 1 (`\label{prop:surrogate-diverges}`, lines 281–284):
+  - Proposition 1 (lines 281–284):
     `tendsto_surrogate_lipschitz_atTop_nat`, `tendsto_surrogate_lipschitz_atTop_real`,
     `tendsto_surrogate_lipschitz_atTop_of_tendsto`.
 -/

@@ -27,11 +27,11 @@ import Mathlib.MeasureTheory.Integral.Prod
 Formalizes Section 3.2 and space-time regularity/IBP infrastructure of `arXiv:2501.18428` under
 standard Lean axioms:
 
-1. Discrete time slope `discreteTimeSlope` (`\label{def.tau}`) and upwind formula
+1. Discrete time slope `discreteTimeSlope` (Eq. (59)) and upwind formula
    `discreteTimeSlope_eq_of_schemeStep`.
-2. `Q¹` space-time extension `q1Ext` (`\label{defQ1ext}`), piecewise spatial derivative
-   `q1ExtDx` (`\label{uepsilonx}`), and piecewise temporal derivative `q1ExtDt`
-   (`\label{decompo.patuPeps}`), with periodicity, cell formulas, grid interpolation, global
+2. `Q¹` space-time extension `q1Ext` (Eq. (35)), piecewise spatial derivative
+   `q1ExtDx` (Eq. (57)), and piecewise temporal derivative `q1ExtDt`
+   (Eq. (60)), with periodicity, cell formulas, grid interpolation, global
    `L^∞` bound, continuity, and `exists_cell_time_of_mem_Icc`.
 3. Measurability, integrability, `HasDerivAt`, FTC identities (`q1Ext_sub_eq_integral_q1ExtDx`,
    `q1Ext_sub_eq_integral_q1ExtDt`), and space-time integration by parts
@@ -67,7 +67,7 @@ private lemma sum_range_zmod' {n : ℕ} [NeZero n] {α : Type*} [AddCommMonoid �
   intro a ha b hb h; rw [Finset.mem_range] at ha hb
   have hv := congrArg ZMod.val h; rwa [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] at hv
 
-/-- Discrete time slope `τ_i^{P, n + 1/2} = (u^{n+1}_i - u^n_i) / Δt` (`\label{def.tau}`). -/
+/-- Discrete time slope `τ_i^{P, n + 1/2} = (u^{n+1}_i - u^n_i) / Δt` (Eq. (59)). -/
 noncomputable def discreteTimeSlope (T : ℝ) (N NT : ℕ)
     (u : Fin (NT + 1) → ZMod (2 * N) → ℝ) (n : ℕ) (i : ZMod (2 * N)) : ℝ :=
   if 0 < NT then
@@ -92,7 +92,7 @@ theorem discreteTimeSlope_of_lt {T : ℝ} {N NT : ℕ}
   simp only [discreteTimeSlope_def, ite_eq_left_iff.mpr fun h ↦ (h hNT).elim]
   congr 2 <;> exact congrArg (u · i) (Fin.ext (by dsimp; omega))
 
-/-- Upwind decomposition `\label{tau in theta}` of `discreteTimeSlope` from `schemeStepEq`. -/
+/-- Upwind decomposition Eq. (61) of `discreteTimeSlope` from `schemeStepEq`. -/
 theorem discreteTimeSlope_eq_of_schemeStep {T P LP : ℝ} {K : ℝ → ℝ} {M N NT : ℕ}
     {u : Fin (NT + 1) → ZMod (2 * N) → ℝ} (n : Fin NT)
     (hstep : schemeStepEq T P LP K M N NT (u n.castSucc) (u n.succ)) (i : ZMod (2 * N)) :
@@ -111,7 +111,7 @@ theorem discreteTimeSlope_eq_of_schemeStep {T P LP : ℝ} {K : ℝ → ℝ} {M N
 
 /-! ### `Q¹` Bilinear Space-Time Extension and Piecewise Derivatives -/
 
-/-- `Q¹` bilinear space-time extension of a discrete grid function `u` (`\label{defQ1ext}`). -/
+/-- `Q¹` bilinear space-time extension of a discrete grid function `u` (Eq. (35)). -/
 noncomputable def q1Ext (P T : ℝ) (N NT : ℕ)
     (u : Fin (NT + 1) → ZMod (2 * N) → ℝ) (x t : ℝ) : ℝ :=
   if h : 0 < P ∧ 0 < T ∧ 0 < N ∧ 0 < NT then
@@ -140,7 +140,7 @@ theorem q1Ext_def (P T : ℝ) (N NT : ℕ) (u : Fin (NT + 1) → ZMod (2 * N) �
         rt * (rx * u_r1 + (1 - rx) * u_l1) + (1 - rt) * (rx * u_r0 + (1 - rx) * u_l0)
       else 0 := by rfl
 
-/-- Piecewise spatial derivative `∂_x u^{P,ε}_M` (`\label{uepsilonx}`). -/
+/-- Piecewise spatial derivative `∂_x u^{P,ε}_M` (Eq. (57)). -/
 noncomputable def q1ExtDx (P T : ℝ) (N NT : ℕ)
     (u : Fin (NT + 1) → ZMod (2 * N) → ℝ) (x t : ℝ) : ℝ :=
   if h : 0 < P ∧ 0 < T ∧ 0 < N ∧ 0 < NT then
@@ -163,7 +163,7 @@ theorem q1ExtDx_def (P T : ℝ) (N NT : ℕ) (u : Fin (NT + 1) → ZMod (2 * N) 
           (1 - rt) * discreteGrad P N (u ⟨n, Nat.lt_succ_of_lt hn⟩) (k : ZMod (2 * N))
       else 0 := by rfl
 
-/-- Piecewise temporal derivative `∂_t u^{P,ε}_M` (`\label{decompo.patuPeps}`). -/
+/-- Piecewise temporal derivative `∂_t u^{P,ε}_M` (Eq. (60)). -/
 noncomputable def q1ExtDt (P T : ℝ) (N NT : ℕ)
     (u : Fin (NT + 1) → ZMod (2 * N) → ℝ) (x t : ℝ) : ℝ :=
   if 0 < P ∧ 0 < T ∧ 0 < N ∧ 0 < NT then
@@ -298,7 +298,7 @@ private lemma linInterpT_cell_eq {T : ℝ} (hT : 0 < T) {NT : ℕ} (hNT : 0 < NT
       rw [hfl, Int.toNat_natCast]; exact min_eq_right (by omega)
     simp only [hm]
 
-/-- Exact bilinear cell formula (`\label{defQ1ext}`) for `q1Ext` on every closed grid cell
+/-- Exact bilinear cell formula (Eq. (35)) for `q1Ext` on every closed grid cell
 `[k Δx, (k + 1) Δx] × [n Δt, (n + 1) Δt]`. -/
 theorem q1Ext_cell_eq {P T : ℝ} (hP : 0 < P) (hT : 0 < T) {N NT : ℕ}
     (hN : 0 < N) (hNT : 0 < NT) (u : Fin (NT + 1) → ZMod (2 * N) → ℝ)
@@ -324,7 +324,7 @@ theorem q1Ext_cell_eq {P T : ℝ} (hP : 0 < P) (hT : 0 < T) {N NT : ℕ}
   rw [ht_eq, linInterpX_cell_eq hP hN (u ⟨n + 1, Nat.succ_lt_succ hn⟩) hx,
     linInterpX_cell_eq hP hN (u ⟨n, Nat.lt_succ_of_lt hn⟩) hx]
 
-/-- Exact piecewise-linear-in-`t` cell formula (`\label{uepsilonx}`) for `q1ExtDx`. -/
+/-- Exact piecewise-linear-in-`t` cell formula (Eq. (57)) for `q1ExtDx`. -/
 theorem q1ExtDx_cell_eq {P T : ℝ} (hP : 0 < P) (hT : 0 < T) {N NT : ℕ}
     (hN : 0 < N) (hNT : 0 < NT) (u : Fin (NT + 1) → ZMod (2 * N) → ℝ)
     {k : ℤ} {n : ℕ} (hn : n < NT) {x t : ℝ}
@@ -341,7 +341,7 @@ theorem q1ExtDx_cell_eq {P T : ℝ} (hP : 0 < P) (hT : 0 < T) {N NT : ℕ}
   rw [q1ExtDx_def, dite_eq_left ⟨hP, hT, hN, hNT⟩]; dsimp only; rw [hfl]
   exact linInterpT_cell_eq hT hNT (fun m ↦ discreteGrad P N (u m) (k : ZMod (2 * N))) hn ht
 
-/-- Exact piecewise-linear-in-`x` cell formula (`\label{decompo.patuPeps}`) for `q1ExtDt`. -/
+/-- Exact piecewise-linear-in-`x` cell formula (Eq. (60)) for `q1ExtDt`. -/
 theorem q1ExtDt_cell_eq {P T : ℝ} (hP : 0 < P) (hT : 0 < T) {N NT : ℕ}
     (hN : 0 < N) (hNT : 0 < NT) (u : Fin (NT + 1) → ZMod (2 * N) → ℝ)
     {k : ℤ} {n : ℕ} (hn : n < NT) {x t : ℝ}

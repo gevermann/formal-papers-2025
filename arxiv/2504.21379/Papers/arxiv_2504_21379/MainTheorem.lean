@@ -25,23 +25,23 @@ import TauCeti.Probability.Distributions.Dirac
 
 Main theoretical and algorithmic results from Andreas Anastasiou and Piotr Fryzlewicz,
 *"Non-parametric multiple change-point detection"* (`arXiv:2504.21379`):
-1. Universal threshold constants `C₁_const = 132`, `C_under_const = 400`,
-   `C₂_const = 1 / √6 - 4 / 400`.
+1. Universal threshold constants `C₁Const = 132`, `CUnderConst = 400`,
+   `C₂Const = 1 / √6 - 4 / 400`.
 2. Finite-sample probability bound `npid_finiteSample_consistency` for arbitrary `T ≥ 13`, `N ≥ 1`,
    `3 * lam ≤ δ_T`, combining `GoodEmpiricalEvent`, Assumption `(A1)`, and left/right peeling.
 3. Asymptotic consistency: `consistency_theorem` (repaired Theorem 1 with growing `N(T)`,
    `3 * λ_T ≤ δ_T`, uniform signal condition, and `N(T) exp(-d_T c_min² / 16384) → 0`),
    `consistency_theorem_fixed_N` (unrestricted `d_T → ∞` when `N` is fixed), and
    `consistency_theorem_no_cp` (`N = 0` homogeneous null case).
-4. Section 3.1 initial schedule bound `npid_initial_schedule_length_le` (`≤ 2 K`), Section 2.2
+4. Section 3.1 initial schedule bound `npid_initial_schedule_length_le` (`≤ 2 K`), Section 2.3
    solution-path & profile-BIC properties, and Section 3.3 sparse quantile grid monotonicity.
 5. Joint intended-domain non-vacuity witness `exists_nontrivial_npid_consistency_witness` with
    `N = 2`, `δ = 10⁸`, `T = 3 * 10⁸`, `L_∞` mean-dominant norm, and success probability `> 1 / 2`.
 
 ## Main declarations
 
-* `Papers.arxiv_2504_21379.C₁_const`, `C₁_const_def`, `C_under_const`, `C_under_const_def`,
-  `C₂_const`, `C₂_const_def`
+* `Papers.arxiv_2504_21379.C₁Const`, `C₁_const_def`, `CUnderConst`, `C_under_const_def`,
+  `C₂Const`, `C₂_const_def`
 * `Papers.arxiv_2504_21379.npid_finiteSample_consistency`
 * `Papers.arxiv_2504_21379.consistency_theorem`,
   `Papers.arxiv_2504_21379.consistency_theorem_fixed_N`,
@@ -55,22 +55,23 @@ Main theoretical and algorithmic results from Andreas Anastasiou and Piotr Fryzl
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2504.21379`):
-  * Theorem 1 (`\label{consistency_theorem}`, `\eqref{constants}`):
-    `C₁_const`, `C_under_const`, `C₂_const`, `npid_finiteSample_consistency`,
+* `main_arxiv.tex` (`arXiv:2504.21379v1`):
+  * Theorem 1 (`main_arxiv.tex:461–470`) and Supplement §S3 Eq. (S35) (`main_arxiv.tex:1662`):
+    `C₁Const`, `CUnderConst`, `C₂Const`, `npid_finiteSample_consistency`,
     `consistency_theorem`, `consistency_theorem_fixed_N`, `consistency_theorem_no_cp`.
-  * Section 3.1: `npid_initial_schedule_length_le`.
-  * Section 2.2 (`\eqref{orderedcpts}`, `\eqref{BIC}`, `\eqref{S_T}`):
+  * Section 3.1 (`main_arxiv.tex:607`): `npid_initial_schedule_length_le`.
+  * Section 2.3 Eqs. (12)–(14) (`main_arxiv.tex:503–520`):
     `solutionPath_perm` .. `npidBic_nonneg`.
-  * Section 3.3 (`\eqref{horizontal100}`): `sparseGrid_mono`, `sparseGrid_mem_Icc`.
+  * Section 3.3 Eq. (15) (`main_arxiv.tex:678`): `sparseGrid_mono`, `sparseGrid_mem_Icc`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` and `Papers/arxiv_2504_21379/Errata.lean` for
-discrepancies regarding `λ_T < δ_T` vs `λ_T ≤ δ_T / 3` and growing-`N(T)` uniformity.
+See `README.md#formalization-notes`, `Papers/arxiv_2504_21379/ErrataIsolation.lean`, and
+`Papers/arxiv_2504_21379/Errata.lean` for discrepancies regarding `λ_T < δ_T` vs `λ_T ≤ δ_T / 3`
+and growing-`N(T)` uniformity.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,39 +84,40 @@ namespace Papers.arxiv_2504_21379
 
 section ConsistencyTheory
 
-/-- Universal lower threshold constant `C₁ = 132 > 4` (`\eqref{constants}`). -/
-def C₁_const : ℝ := 132
+/-- Universal lower threshold constant `C₁ = 132 > 4`
+(Supplement §S3 Eq. (S35), `main_arxiv.tex:1662`). -/
+@[expose] def C₁Const : ℝ := 132
 
-/-- Definitional identity `C₁_const = 132`. -/
-theorem C₁_const_def : C₁_const = 132 := rfl
+/-- Definitional identity `C₁Const = 132`. -/
+theorem C₁_const_def : C₁Const = 132 := rfl
 
 /-- Universal Assumption `(A1)` minimum signal constant `\underline{C} = 400`
-(`\eqref{constants}`). -/
-def C_under_const : ℝ := 400
+(Supplement §S3 Eq. (S35), `main_arxiv.tex:1662`). -/
+@[expose] def CUnderConst : ℝ := 400
 
-/-- Definitional identity `C_under_const = 400`. -/
-theorem C_under_const_def : C_under_const = 400 := rfl
+/-- Definitional identity `CUnderConst = 400`. -/
+theorem C_under_const_def : CUnderConst = 400 := rfl
 
 /-- Universal upper threshold constant `C₂ = 1 / √6 - 4 / \underline{C}`
-(`\eqref{constants}`). -/
-def C₂_const : ℝ := 1 / √6 - 4 / C_under_const
+(Supplement §S3 Eq. (S35), `main_arxiv.tex:1662`). -/
+@[expose] def C₂Const : ℝ := 1 / √6 - 4 / CUnderConst
 
-/-- Definitional identity `C₂_const = 1 / √6 - 4 / C_under_const`. -/
-theorem C₂_const_def : C₂_const = 1 / √6 - 4 / C_under_const := rfl
+/-- Definitional identity `C₂Const = 1 / √6 - 4 / CUnderConst`. -/
+theorem C₂_const_def : C₂Const = 1 / √6 - 4 / CUnderConst := rfl
 
-/-- `4 < C₁_const`. -/
-theorem C₁_const_gt_four : 4 < C₁_const := by
-  rw [C₁_const]
+/-- `4 < C₁Const`. -/
+theorem C₁_const_gt_four : 4 < C₁Const := by
+  rw [C₁Const]
   norm_num
 
-/-- `0 < C_under_const`. -/
-theorem C_under_const_pos : 0 < C_under_const := by
-  rw [C_under_const]
+/-- `0 < CUnderConst`. -/
+theorem C_under_const_pos : 0 < CUnderConst := by
+  rw [CUnderConst]
   norm_num
 
-/-- `0 < C₂_const`. -/
-theorem C₂_const_pos : 0 < C₂_const := by
-  rw [C₂_const, C_under_const]
+/-- `0 < C₂Const`. -/
+theorem C₂_const_pos : 0 < C₂Const := by
+  rw [C₂Const, CUnderConst]
   have h6_pos : (0 : ℝ) < √6 := Real.sqrt_pos.mpr (by norm_num)
   have hlt : √6 < 100 := by
     have hsq : (√6) ^ 2 < (100 : ℝ) ^ 2 := by
@@ -125,9 +127,9 @@ theorem C₂_const_pos : 0 < C₂_const := by
   have hdiv : (1 : ℝ) / 100 < 1 / √6 := one_div_lt_one_div_of_lt h6_pos hlt
   linarith
 
-/-- Non-emptiness of the admissible threshold interval: `C₁_const < C₂_const * C_under_const`. -/
-theorem C₁_const_lt_C₂_mul_C_under : C₁_const < C₂_const * C_under_const := by
-  rw [C₁_const, C₂_const, C_under_const]
+/-- Non-emptiness of the admissible threshold interval: `C₁Const < C₂Const * CUnderConst`. -/
+theorem C₁_const_lt_C₂_mul_C_under : C₁Const < C₂Const * CUnderConst := by
+  rw [C₁Const, C₂Const, CUnderConst]
   have h6_pos : (0 : ℝ) < √6 := Real.sqrt_pos.mpr (by norm_num)
   have hlt : 136 * √6 < 400 := by
     have hsq : (136 * √6) ^ 2 < (400 : ℝ) ^ 2 := by
@@ -168,7 +170,7 @@ private lemma measureReal_compl_union_ge {Ω : Type*} [MeasurableSpace Ω] (P : 
 
 /-- **Finite-Sample NPID Consistency Bound (`1 ≤ N`):**
 Under `IsPiecewiseLaw`, `13 ≤ T`, `1 ≤ N`, `1 ≤ lam`, `3 * lam ≤ minSpacing N r`,
-`C_under_const * √(log T) ≤ minSignalStrength`, threshold `C₁_const √(log T) ≤ zeta < C₂_const m_T`,
+`CUnderConst * √(log T) ≤ minSignalStrength`, threshold `C₁Const √(log T) ≤ zeta < C₂Const m_T`,
 and `524288 ≤ d * C_tilde j ^ 2`, `npidSorted` recovers `N` change-points localized within
 `d * (gamma j)^2` with probability at least
 `1 - (2/T + ∑ P(sig fail) + ∑ 8 exp(-d C_tilde_j² / 16384))`. -/
@@ -180,9 +182,9 @@ theorem npid_finiteSample_consistency {Ω : Type*} [MeasurableSpace Ω] {P : Mea
     (L : MeanDominantNorm (Fin T)) {C_tilde gamma : ℕ → ℝ} {zeta d : ℝ}
     (hCpos : ∀ j, 1 ≤ j → j ≤ N → 0 < C_tilde j)
     (hgpos : ∀ j, 1 ≤ j → j ≤ N → 0 < gamma j)
-    (hA1 : C_under_const * √(Real.log T) ≤ minSignalStrength N hN r C_tilde gamma)
-    (hzeta : C₁_const * √(Real.log T) ≤ zeta ∧
-      zeta < C₂_const * minSignalStrength N hN r C_tilde gamma)
+    (hA1 : CUnderConst * √(Real.log T) ≤ minSignalStrength N hN r C_tilde gamma)
+    (hzeta : C₁Const * √(Real.log T) ≤ zeta ∧
+      zeta < C₂Const * minSignalStrength N hN r C_tilde gamma)
     (hd_pos : 0 < d)
     (hpeel_cond : ∀ j, 1 ≤ j → j ≤ N → 524288 ≤ d * (C_tilde j) ^ 2) :
     1 - (2 / (T : ℝ) +
@@ -218,7 +220,7 @@ theorem npid_finiteSample_consistency {Ω : Type*} [MeasurableSpace Ω] {P : Mea
         · exfalso
           apply hω_not
           have hzeta132 : 132 * √(Real.log T) ≤ zeta := by
-            simpa only [C₁_const] using hzeta.1
+            simpa only [C₁Const] using hzeta.1
           have hsig_ok : ∀ j, 1 ≤ j → j ≤ N →
               0 < C_tilde j ∧ 0 < gamma j ∧
               C_tilde j / gamma j ≤ L (fun i ↦ segJump segDist j (X (i.val + 1) ω)) ∧
@@ -229,20 +231,20 @@ theorem npid_finiteSample_consistency {Ω : Type*} [MeasurableSpace Ω] {P : Mea
             let m_j : ℝ := C_tilde j * √(min (segSpacing r j) (segSpacing r (j + 1)) : ℝ) / gamma j
             have hm_le : minSignalStrength N hN r C_tilde gamma ≤ m_j :=
               minSignalStrength_le hN r C_tilde gamma hj1 hjN
-            have hm_log : C_under_const * √(Real.log T) ≤ m_j := hA1.trans hm_le
-            have h4_le : 4 * √(Real.log T) ≤ (4 / C_under_const) * minSignalStrength N hN r
+            have hm_log : CUnderConst * √(Real.log T) ≤ m_j := hA1.trans hm_le
+            have h4_le : 4 * √(Real.log T) ≤ (4 / CUnderConst) * minSignalStrength N hN r
                 C_tilde gamma := by
-              have hC_ne : C_under_const ≠ 0 := C_under_const_pos.ne'
-              have h4nn : (0 : ℝ) ≤ 4 / C_under_const :=
+              have hC_ne : CUnderConst ≠ 0 := C_under_const_pos.ne'
+              have h4nn : (0 : ℝ) ≤ 4 / CUnderConst :=
                 div_nonneg (by norm_num) C_under_const_pos.le
               linarith [mul_le_mul_of_nonneg_left hA1 h4nn,
-                show (4 / C_under_const) * (C_under_const * √(Real.log T)) =
+                show (4 / CUnderConst) * (CUnderConst * √(Real.log T)) =
                     4 * √(Real.log T) by
                   field_simp [hC_ne]]
             have h6_pos : (0 : ℝ) < √6 := Real.sqrt_pos.mpr (by norm_num)
-            have hC2_le : C₂_const * minSignalStrength N hN r C_tilde gamma ≤
+            have hC2_le : C₂Const * minSignalStrength N hN r C_tilde gamma ≤
                 m_j / √6 - 4 * √(Real.log T) := by
-              rw [C₂_const, sub_mul, div_mul_eq_mul_div, one_mul]
+              rw [C₂Const, sub_mul, div_mul_eq_mul_div, one_mul]
               have hdiv6 : minSignalStrength N hN r C_tilde gamma / √6 ≤ m_j / √6 :=
                 div_le_div_of_nonneg_right hm_le h6_pos.le
               linarith
@@ -326,8 +328,8 @@ theorem npid_finiteSample_consistency {Ω : Type*} [MeasurableSpace Ω] {P : Mea
 /-- **Repaired Asymptotic Consistency Theorem:**
 When `T n → ∞`, `1 ≤ N n`, `1 ≤ lam n` with `3 * lam n ≤ minSpacing (N n) (r n)`, uniform positive
 signal constant `c_min ≤ C_tilde n j`, uniform Assumption `(A1)` signal concentration and magnitude
-bound `C_under_const * √(log (T n)) ≤ minSignalStrength`, admissible threshold
-`C₁_const √(log (T n)) ≤ zeta n < C₂_const minSignalStrength`, and `d n → ∞` fast enough that
+bound `CUnderConst * √(log (T n)) ≤ minSignalStrength`, admissible threshold
+`C₁Const √(log (T n)) ≤ zeta n < C₂Const minSignalStrength`, and `d n → ∞` fast enough that
 `N n * exp(-(d n * c_min^2) / 16384) → 0`, `npidSorted` is consistent in count and localization. -/
 theorem consistency_theorem {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     {P : ∀ n, Measure (Ω n)} [∀ n, IsProbabilityMeasure (P n)]
@@ -344,12 +346,12 @@ theorem consistency_theorem {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
       (P n).real {ω | L n (fun i ↦ segJump (segDist n) j (X n (i.val + 1) ω)) <
         C_tilde n j / gamma n j}) atTop (𝓝 0))
     (hA1_sig : ∀ᶠ n in atTop, ∀ hN' : 1 ≤ N n,
-      C_under_const * √(Real.log (T n)) ≤
+      CUnderConst * √(Real.log (T n)) ≤
         minSignalStrength (N n) hN' (r n) (C_tilde n) (gamma n))
     {zeta : ℕ → ℝ}
     (hzeta : ∀ᶠ n in atTop, ∀ hN' : 1 ≤ N n,
-      C₁_const * √(Real.log (T n)) ≤ zeta n ∧
-        zeta n < C₂_const * minSignalStrength (N n) hN' (r n) (C_tilde n) (gamma n))
+      C₁Const * √(Real.log (T n)) ≤ zeta n ∧
+        zeta n < C₂Const * minSignalStrength (N n) hN' (r n) (C_tilde n) (gamma n))
     {d : ℕ → ℝ} (hd : Tendsto d atTop atTop)
     (hdN : Tendsto (fun n ↦ (N n : ℝ) * Real.exp (-(d n * c_min ^ 2) / 16384))
       atTop (𝓝 0)) :
@@ -444,12 +446,12 @@ theorem consistency_theorem_fixed_N {Ω : ℕ → Type*} [∀ n, MeasurableSpace
       (P n).real {ω | L n (fun i ↦ segJump (segDist n) j (X n (i.val + 1) ω)) <
         C_tilde j / gamma n j}) atTop (𝓝 0))
     (hA1_sig : ∀ᶠ n in atTop,
-      C_under_const * √(Real.log (T n)) ≤
+      CUnderConst * √(Real.log (T n)) ≤
         minSignalStrength N hN (r n) C_tilde (gamma n))
     {zeta : ℕ → ℝ}
     (hzeta : ∀ᶠ n in atTop,
-      C₁_const * √(Real.log (T n)) ≤ zeta n ∧
-        zeta n < C₂_const * minSignalStrength N hN (r n) C_tilde (gamma n))
+      C₁Const * √(Real.log (T n)) ≤ zeta n ∧
+        zeta n < C₂Const * minSignalStrength N hN (r n) C_tilde (gamma n))
     {d : ℕ → ℝ} (hd : Tendsto d atTop atTop) :
     Tendsto (fun n ↦ (P n).real {ω |
       (npidSorted (fun t ↦ X n t ω) (T n) (lam n) (zeta n) (L n)).length = N ∧
@@ -523,7 +525,7 @@ theorem consistency_theorem_no_cp {Ω : ℕ → Type*} [∀ n, MeasurableSpace (
 
 end ConsistencyTheory
 
-/-! ### 2. Algorithmic Properties (§3.1, §2.2, §3.3) -/
+/-! ### 2. Algorithmic Properties (§3.1, §2.3, §3.3) -/
 
 section AlgorithmicProperties
 
@@ -681,7 +683,7 @@ private lemma solutionPathAux_perm (X : ℕ → ℝ) (T : ℕ) (L : MeanDominant
     refine List.Perm.trans ?_ (hres.append_right acc)
     exact List.perm_middle
 
-/-- **Section 2.2 Permutation Property (`\eqref{orderedcpts}`):** `solutionPath X T L S`
+/-- **Section 2.3 Permutation Property (Eq. (12), `main_arxiv.tex:503`):** `solutionPath X T L S`
 is a permutation of the input change-point list `S`. -/
 theorem solutionPath_perm (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T)) (S : List ℕ) :
     (solutionPath X T L S).Perm S := by
@@ -751,7 +753,7 @@ private lemma mul_log_nonpos_of_mem_Icc {f : ℝ} (hf0 : 0 ≤ f) (hf1 : f ≤ 1
   · exact mul_nonpos_of_nonneg_of_nonpos hf0 (Real.log_nonpos hf0 hf1)
 
 /-- Nonpositivity of the integrated empirical profile log-likelihood `profileLogLik`
-(`\eqref{S_T}`). -/
+(Eq. (14), `main_arxiv.tex:516`). -/
 theorem profileLogLik_nonpos (X : ℕ → ℝ) (T : ℕ) (pts : List ℕ) :
     profileLogLik X T pts ≤ 0 := by
   rw [profileLogLik_def]
@@ -767,11 +769,12 @@ theorem profileLogLik_nonpos (X : ℕ → ℝ) (T : ℕ) (pts : List ℕ) :
   have hcoeff : 0 ≤ ((p.2 - p.1 : ℕ) : ℝ) / ((l : ℝ) * ((T - l : ℕ) : ℝ)) := by positivity
   exact mul_nonpos_of_nonneg_of_nonpos hcoeff (add_nonpos h1 h2)
 
-/-- BIC evaluation at the empty model `j = 0` (`\eqref{BIC}`). -/
+/-- BIC evaluation at the empty model `j = 0` (Eq. (13), `main_arxiv.tex:511`). -/
 theorem npidBic_zero (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T)) (S : List ℕ)
     (pT : ℝ) :
     npidBic X T L S pT 0 = -profileLogLik X T [0, T] := by
-  simp [npidBic_def]
+  rw [npidBic_def X T L S pT 0]
+  simp
 
 /-- Nonnegativity of `npidBic` whenever `0 ≤ pT`. -/
 theorem npidBic_nonneg (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T)) (S : List ℕ)
@@ -831,7 +834,7 @@ private lemma sparseGrid_endpoints_le (X : ℕ → ℝ) (T : ℕ) :
     simpa only [hord, List.headD_cons] using h1
 
 /-- Monotonicity of the §3.3 sparse quantile grid `sparseGrid X T Q j` in `j`
-(`\eqref{horizontal100}`). -/
+(Eq. (15), `main_arxiv.tex:678`). -/
 theorem sparseGrid_mono (X : ℕ → ℝ) (T Q : ℕ) {j₁ j₂ : ℕ} (hjj : j₁ ≤ j₂) :
     sparseGrid X T Q j₁ ≤ sparseGrid X T Q j₂ := by
   rw [sparseGrid_def, sparseGrid_def]
@@ -844,7 +847,7 @@ theorem sparseGrid_mono (X : ℕ → ℝ) (T Q : ℕ) {j₁ j₂ : ℕ} (hjj : j
   have hQ : (0 : ℝ) ≤ ((Q + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
   gcongr
 
-/-- Order-statistic bracketing for the §3.3 sparse quantile grid (`\eqref{horizontal100}`):
+/-- Order-statistic bracketing for the §3.3 sparse quantile grid (Eq. (15), `main_arxiv.tex:678`):
 when `j ≤ Q + 1`, `X_t ∈ [X_{[1]}, X_{[T]}]` and `l_j ∈ [X_{[1]}, X_{[T]}]`. -/
 theorem sparseGrid_mem_Icc (X : ℕ → ℝ) {T Q j : ℕ} (hj : j ≤ Q + 1) :
     sparseGrid X T Q 0 ≤ sparseGrid X T Q j ∧
@@ -954,7 +957,7 @@ private def witX (t : ℕ) (ω : Fin witT → Bool) : ℝ :=
 /-- **Joint Intended-Domain Non-Vacuity Witness:**
 With `N = 2`, `δ = 10^8`, `T = 3 * 10^8`, `r = [0, δ, 2δ, 3δ]`, `lam = 1`, probability space
 `Fin T → Bool` under `Measure.pi`, laws `Dirac 0`, `(1/2)(Dirac 0 + Dirac 1)`, `Dirac 1`,
-`L = lInfMeanDominantNorm (Fin T)`, `zeta = C₁_const * √(log T)`, and `d = 2097152`,
+`L = lInfMeanDominantNorm (Fin T)`, `zeta = C₁Const * √(log T)`, and `d = 2097152`,
 every hypothesis of `npid_finiteSample_consistency` holds simultaneously and NPID succeeds with
 probability strictly greater than `1 / 2`. -/
 theorem exists_nontrivial_npid_consistency_witness :
@@ -964,9 +967,9 @@ theorem exists_nontrivial_npid_consistency_witness :
       IsPiecewiseLaw P X T N r segDist ∧ 13 ≤ T ∧ 1 ≤ N ∧ 1 ≤ lam ∧ 3 * lam ≤ minSpacing N r ∧
       (∀ j, 1 ≤ j → j ≤ N → 0 < C_tilde j) ∧ (∀ j, 1 ≤ j → j ≤ N → 0 < gamma j) ∧
       (∀ hN' : 1 ≤ N,
-        C_under_const * √(Real.log T) ≤ minSignalStrength N hN' r C_tilde gamma ∧
-        C₁_const * √(Real.log T) ≤ zeta ∧
-        zeta < C₂_const * minSignalStrength N hN' r C_tilde gamma) ∧
+        CUnderConst * √(Real.log T) ≤ minSignalStrength N hN' r C_tilde gamma ∧
+        C₁Const * √(Real.log T) ≤ zeta ∧
+        zeta < C₂Const * minSignalStrength N hN' r C_tilde gamma) ∧
       0 < d ∧ (d : ℝ) < (minSpacing N r : ℝ) ∧
       (1 / 2 : ℝ) < P.real {ω | (npidSorted (fun t ↦ X t ω) T lam zeta L).length = N ∧
         ∀ j, 1 ≤ j → j ≤ N →
@@ -986,7 +989,7 @@ theorem exists_nontrivial_npid_consistency_witness :
   let L : MeanDominantNorm (Fin witT) := lInfMeanDominantNorm (Fin witT)
   let C_tilde : ℕ → ℝ := fun _ ↦ 1 / 2
   let gamma : ℕ → ℝ := fun _ ↦ 1
-  let zeta : ℝ := C₁_const * √(Real.log witT)
+  let zeta : ℝ := C₁Const * √(Real.log witT)
   let d : ℝ := 2097152
   have hpart : IsChangePointPartition witT witN witr := by
     refine ⟨by simp [witr], by simp [witr, witN, witT], fun k _ ↦ ?_⟩
@@ -1127,13 +1130,13 @@ theorem exists_nontrivial_npid_consistency_witness :
   have hlog_nn : 0 ≤ √(Real.log witT) := Real.sqrt_nonneg _
   have hN1 : 1 ≤ witN := by rw [hN_val]; norm_num
   have hA1_sig :
-      C_under_const * √(Real.log witT) ≤ minSignalStrength witN hN1 witr C_tilde gamma := by
-    rw [hms_eq hN1, C_under_const]
+      CUnderConst * √(Real.log witT) ≤ minSignalStrength witN hN1 witr C_tilde gamma := by
+    rw [hms_eq hN1, CUnderConst]
     linarith
-  have hzeta_lt : zeta < C₂_const * minSignalStrength witN hN1 witr C_tilde gamma := by
-    rw [hms_eq hN1, C₂_const, C_under_const]
+  have hzeta_lt : zeta < C₂Const * minSignalStrength witN hN1 witr C_tilde gamma := by
+    rw [hms_eq hN1, C₂Const, CUnderConst]
     dsimp only [zeta]
-    rw [C₁_const]
+    rw [C₁Const]
     have h6_lt : √6 < 3 := by
       have hsq : √6 ^ 2 < (3 : ℝ) ^ 2 := by rw [Real.sq_sqrt (by norm_num)]; norm_num
       nlinarith [Real.sqrt_nonneg 6]

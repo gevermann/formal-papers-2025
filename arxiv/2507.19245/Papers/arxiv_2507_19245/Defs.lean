@@ -66,6 +66,7 @@ variable {State : Type u} {M : Type v}
 `r : M → M → Prop` and measure `μ : State → M` if every non-fixed step strictly improves the
 measure: `phi x ≠ x → r (μ (phi x)) (μ x)`. When `WellFounded r`, this formalizes the condition
 of having no infinite strictly descending sequence under `μ` (`main.tex:223, 237`). -/
+@[nolint defsWithUnderscore]
 def IsProgressive (phi : State → State) (r : M → M → Prop) (μ : State → M) : Prop :=
   ∀ x : State, phi x ≠ x → r (μ (phi x)) (μ x)
 
@@ -82,6 +83,7 @@ theorem IsProgressive.step {phi : State → State} {r : M → M → Prop} {μ : 
 /-- A transformation `phi : State → State` is *pairwise contractive* with respect to a binary
 discrepancy `d : State → State → M` and relation `r : M → M → Prop` if `r (d (phi x) (phi y))
 (d x y)` whenever `x ≠ y` (`main.tex:105, 136, 139, 227`). -/
+@[nolint defsWithUnderscore]
 def IsPairwiseContractive (phi : State → State) (r : M → M → Prop)
     (d : State → State → M) : Prop :=
   ∀ x y : State, x ≠ y → r (d (phi x) (phi y)) (d x y)
@@ -124,6 +126,7 @@ section OrdinalIteration
 /-- An ordinal-indexed family `X : Ordinal.{u} → State` is an *ordinal iteration* of `phi` from
 initial state `x₀` if `X 0 = x₀` and `X (α + 1) = phi (X α)` for every ordinal `α`
 (`main.tex:103, 214-219`). -/
+@[nolint defsWithUnderscore]
 def IsOrdinalIter {State : Type*} (phi : State → State) (x₀ : State)
     (X : Ordinal.{u} → State) : Prop :=
   X 0 = x₀ ∧ ∀ α : Ordinal.{u}, X (α + 1) = phi (X α)
@@ -158,6 +161,7 @@ theorem IsOrdinalIter.natCast {State : Type*} {phi : State → State} {x₀ : St
 
 /-- Eventual-constancy limit compatibility of `X` at a limit ordinal `o`: if `X` is eventually
 constant equal to `x` below `o`, then `X o = x`. -/
+@[nolint defsWithUnderscore]
 def IsEventualLimitAt {State : Type*} (X : Ordinal.{u} → State) (o : Ordinal.{u}) : Prop :=
   ∀ x : State, (∃ β < o, ∀ γ, β ≤ γ → γ < o → X γ = x) → X o = x
 
@@ -169,6 +173,7 @@ theorem IsEventualLimitAt.eq {State : Type*} {X : Ordinal.{u} → State} {o : Or
 
 /-- Accumulation / stabilization predicate `Stable(x)` from Section 4 (`main.tex:221`):
 `∃ Ω, ∀ β ≥ Ω, X β = x`. -/
+@[nolint defsWithUnderscore]
 def IsStableIter {State : Type*} (X : Ordinal.{u} → State) (x : State) : Prop :=
   ∃ Ω : Ordinal.{u}, ∀ β : Ordinal.{u}, Ω ≤ β → X β = x
 
@@ -190,6 +195,7 @@ private theorem eventual_limit_unique {State : Type*} {o : Ordinal.{u}}
 /-- Discrete transfinite iteration of `phi : State → State` from `x₀ : State` indexed by
 `Ordinal.{u}`: applies `phi` at successors and takes the unique eventual-constant limit at limit
 ordinals whenever one exists (`main.tex:103, 214-219`). -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteTransfiniteIter {State : Type*} (phi : State → State) (x₀ : State)
     (o : Ordinal.{u}) : State := by
   classical
@@ -245,6 +251,7 @@ theorem discreteTransfiniteIter_isEventualLimitAt {State : Type*} (phi : State �
 
 /-- Order-theoretic transfinite iteration on a `CompleteLattice`, taking `⨆ β : Set.Iio o, X β`
 at limit ordinals (`main.tex:103, 105`). -/
+@[nolint defsWithUnderscore]
 noncomputable def latticeTransfiniteIter {State : Type*} [CompleteLattice State]
     (phi : State → State) (x₀ : State) (o : Ordinal.{u}) : State :=
   Ordinal.limitRecOn o x₀ (fun _ prev ↦ phi prev)
@@ -281,6 +288,7 @@ theorem latticeTransfiniteIter_isOrdinalIter {State : Type*} [CompleteLattice St
 /-- Chain-complete transfinite iteration on a `ChainCompletePartialOrder`, taking `cSup` of the
 preceding chain at limit ordinals whenever `{ X β | β < o }` is a nonempty chain
 (`main.tex:103, 105`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cpoTransfiniteIter {State : Type*} [ChainCompletePartialOrder State]
     (phi : State → State) (x₀ : State) (o : Ordinal.{u}) : State := by
   classical
@@ -329,6 +337,7 @@ theorem cpoTransfiniteIter_isOrdinalIter {State : Type*} [ChainCompletePartialOr
 /-- Topological transfinite iteration on a `TopologicalSpace`, taking the limit along the
 order-directed net `β : Set.Iio o` at every limit ordinal `o` whenever a limit exists
 (`main.tex:103, 218`). -/
+@[nolint defsWithUnderscore]
 noncomputable def topologicalTransfiniteIter {State : Type*} [TopologicalSpace State]
     (phi : State → State) (x₀ : State) (o : Ordinal.{u}) : State := by
   classical
@@ -410,6 +419,7 @@ inductive Step : TreeOrd → TreeOrd → Prop
   | lim (f : ℕ → TreeOrd) (n : ℕ) : Step (f n) (lim f)
 
 /-- Strict well-founded order on `TreeOrd`, defined as the transitive closure of `Step`. -/
+@[nolint defsWithUnderscore]
 def LT : TreeOrd → TreeOrd → Prop :=
   Relation.TransGen Step
 
@@ -427,12 +437,14 @@ def ofNat : ℕ → TreeOrd
   | n + 1 => succ (ofNat n)
 
 /-- The canonical representation of the first infinite ordinal `ω` in `TreeOrd`. -/
+@[nolint defsWithUnderscore]
 def omega : TreeOrd :=
   lim ofNat
 
 /-- Denotation of a Brouwer tree ordinal into Mathlib's `Ordinal.{0}`. Using `⨆ n, (f n).toOrdinal
 + 1` at limit nodes guarantees strict monotonicity even on non-strictly-increasing sequences while
 preserving `omega.toOrdinal = Ordinal.omega0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toOrdinal : TreeOrd → Ordinal.{0}
   | zero => 0
   | succ a => a.toOrdinal + 1
@@ -474,6 +486,7 @@ section GameEquilibria
 
 /-- Single-agent semantic game equilibrium from Section 4 (`main.tex:229`):
 `Equilibrium(x)` holds iff `phi x = x`, i.e., `Function.IsFixedPt phi x`. -/
+@[nolint defsWithUnderscore]
 def IsSemanticEquilibrium {State : Type*} (phi : State → State) (x : State) : Prop :=
   Function.IsFixedPt phi x
 
@@ -484,6 +497,7 @@ theorem isSemanticEquilibrium_iff {State : Type*} {phi : State → State} {x : S
 
 /-- Two-player best-response equilibrium from Section 4 (`main.tex:229`): a pair `(xA, xB)` with
 `xA = pA xB` and `xB = pB xA`. -/
+@[nolint defsWithUnderscore]
 def IsTwoPlayerEquilibrium {A B : Type*} (pA : B → A) (pB : A → B) (p : A × B) : Prop :=
   p.1 = pA p.2 ∧ p.2 = pB p.1
 
@@ -494,6 +508,7 @@ theorem isTwoPlayerEquilibrium_iff {A B : Type*} {pA : B → A} {pB : A → B} {
 
 /-- Joint best-response update operator on `A × B` associated with two player response maps `pA`
 and `pB` (`main.tex:229`). -/
+@[nolint defsWithUnderscore]
 def twoPlayerJointStep {A B : Type*} (pA : B → A) (pB : A → B) (p : A × B) : A × B :=
   (pA p.2, pB p.1)
 
@@ -506,6 +521,7 @@ theorem twoPlayerJointStep_mk {A B : Type*} (pA : B → A) (pB : A → B) (xA : 
 /-- Complete semantic equilibrium of a two-layer nested semantic game (`main.tex:131, 135-137`):
 a pair `(x, y)` solving both the outer equation `phiExt x y = x` and the inner sub-game
 equilibrium equation `inner x y = y`. -/
+@[nolint defsWithUnderscore]
 def IsCompleteSemanticEquilibrium {S T : Type*} (phiExt : S → T → S) (inner : S → T → T)
     (p : S × T) : Prop :=
   phiExt p.1 p.2 = p.1 ∧ inner p.1 p.2 = p.2
@@ -518,6 +534,7 @@ theorem isCompleteSemanticEquilibrium_iff {S T : Type*} {phiExt : S → T → S}
 
 /-- The unique inner sub-game equilibrium `y*(x)` for context `x : S`, given Condition (1) of
 Theorem 3.1 (`main.tex:131, 136`). -/
+@[nolint defsWithUnderscore]
 noncomputable def subgameEquilibrium {S T : Type*} (inner : S → T → T)
     (hSub : ∀ x : S, ∃! y : T, Function.IsFixedPt (inner x) y) (x : S) : T :=
   Classical.choose (hSub x).exists
@@ -537,6 +554,7 @@ theorem subgameEquilibrium_eq {S T : Type*} (inner : S → T → T)
 
 /-- The reduced global transformation `Φ(x) = φ_ext(x, y*(x))` obtained by integrating each unique
 inner sub-game equilibrium into the outer update rule (`main.tex:131, 135-137`). -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedGlobalOp {S T : Type*} (phiExt : S → T → S) (inner : S → T → T)
     (hSub : ∀ x : S, ∃! y : T, Function.IsFixedPt (inner x) y) (x : S) : S :=
   phiExt x (subgameEquilibrium inner hSub x)

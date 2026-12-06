@@ -716,7 +716,7 @@ theorem section25_sum_identity {n : ℕ} (hcard : Fintype.card V = n) {calls : L
 
 end Fintype
 
-/-- **Errata witness for `main.tex:147` (`arXiv:2506.17804v1`)**: On $n = 5$ dons, the valid
+/-- **Counterexample witness for `main.tex:147` (`arXiv:2506.17804v1`)**: On $n = 5$ dons, the valid
 no-self-gossip schedule `calls = [s(0, 1), s(1, 2), s(3, 4), s(2, 4), s(1, 3)]` of length
 $m = 2n - 5 = 5$ has total gossip $N = 22 < 25$, so the actual sum
 $\sum_v (d_v + (n - a_v) + (n - b_v)) = 2m + 2(n^2 - N) = 16$ differs from the printed expression

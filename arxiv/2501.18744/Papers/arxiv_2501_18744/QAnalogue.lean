@@ -37,8 +37,10 @@ under standard Lean axioms.
   `Papers.arxiv_2501_18744.qAnalogCoeff_zero`, `Papers.arxiv_2501_18744.qAnalogCoeff_of_pos`,
   `Papers.arxiv_2501_18744.qAnalogCoeff_eq_sum_partition`,
   `Papers.arxiv_2501_18744.qAnalogCoeff_eq_sum_partition_toFinset`,
+  `Papers.arxiv_2501_18744.qBinom_sub_one_add_of_pos`,
   `Papers.arxiv_2501_18744.qAnalogCoeff_congr`, `Papers.arxiv_2501_18744.map_qAnalogCoeff`.
-- `Papers.arxiv_2501_18744.tendsto_qBinom_nhds_one`,
+- `Papers.arxiv_2501_18744.tendsto_qBinom_nhds_one_choose`,
+  `Papers.arxiv_2501_18744.tendsto_qBinom_nhds_one`,
   `Papers.arxiv_2501_18744.tendsto_qAnalogCoeff_nhds_one`,
   `Papers.arxiv_2501_18744.tendsto_qAnalogCoeff_nhds_one_of_qFactorSeries`.
 - `Papers.arxiv_2501_18744.mk_qAnalogCoeff_eq_genFun`,
@@ -57,21 +59,26 @@ under standard Lean axioms.
 Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron, *"On the $q$-factorization of
 power series"* (arXiv:2501.18744v2),
 `PowerSeriesFactorizations-Revision-2.tex`, Section 6 (lines
-421–451): $q \to 1$ limits (`tendsto_qBinom_nhds_one`, `tendsto_qAnalogCoeff_nhds_one`), Eq.
-`\eqref{gf_identity_sum_over_partitions}` (`mk_qAnalogCoeff_eq_genFun`,
-`tsum_qAnalogCoeff_mul_pow_eq_tsum_sigma`), and Theorem 6.1 `\label{analogue}` with `\eqref{expand}`
-(`mk_qBinom_mul_qPochhammer_eq_one`, `tprod_inv_qPochhammer_eq_mk_qAnalogCoeff`,
+421–451): $q \to 1$ limits (`tendsto_qBinom_nhds_one`, `tendsto_qAnalogCoeff_nhds_one`), Eq. (6.1)
+(`mk_qAnalogCoeff_eq_genFun`, `tsum_qAnalogCoeff_mul_pow_eq_tsum_sigma`), and Theorem 6.1 with Eq.
+(6.2) (`mk_qBinom_mul_qPochhammer_eq_one`, `tprod_inv_qPochhammer_eq_mk_qAnalogCoeff`,
 `theorem_six_one_complex`, `theorem_six_one_real`). Writing `a i + m_i - 1` agrees with
 `a i - 1 + m_i` for $a_i \ge 1$ while avoiding $\mathbb{N}$-subtraction truncation at $a_i = 0$.
 
 ## Formalization Notes
 
-In the proof of Theorem 6.1 (`\label{analogue}`, line 450 of
-`PowerSeriesFactorizations-Revision-2.tex`), the text prints the substitution
-$z \mapsto z^{a_n} q^{-1}$ into $\sum_{k=0}^{\infty} (qz)^k \binom{a - 1 + k}{k}_q = (qz; q)_a^{-1}$
-instead of $z \mapsto z^n q^{-1}$: at $n = 1$, $a_1 = 2$, $q = z = 1/2$, the printed substitution
-produces $(z^{a_1}; q)_{a_1} = 21/32 \ne 3/8 = (z^1; q)_{a_1}$
-(`theorem_six_one_proof_subst_typo_counterexample`).
+1. In Section 6 (`PowerSeriesFactorizations-Revision-2.tex:423–443`, Theorem 6.1), the statement
+   writes $a_n \ge 0$ while forming Gaussian binomial coefficients $\binom{a_i - 1 + m_i}{m_i}_q$
+   and finite $q$-Pochhammer symbols $(z^n; q)_{a_n}$ (cf. Section 7, Question 5), and defines
+   $r_q(n)$ for $|q| < 1$. Accordingly, `qAnalogCoeff` and Theorem 6.1 explicitly type the exponent
+   sequence as `a : ℕ → ℕ` and state analytic convergence on
+   $\lVert q \rVert < 1, \lVert z \rVert < 1$.
+2. In the proof of Theorem 6.1 (`PowerSeriesFactorizations-Revision-2.tex:450`), the text prints
+   the substitution $z \mapsto z^{a_n} q^{-1}$ into
+   $\sum_{k=0}^{\infty} (qz)^k \binom{a - 1 + k}{k}_q = (qz; q)_a^{-1}$ instead of
+   $z \mapsto z^n q^{-1}$: at $n = 1$, $a_1 = 2$, $q = z = 1/2$, the printed substitution produces
+   $(z^{a_1}; q)_{a_1} = 21/32 \ne 3/8 = (z^1; q)_{a_1}$
+   (`theorem_six_one_proof_subst_typo_counterexample`).
 -/
 
 public section

@@ -25,12 +25,12 @@ This module formalizes Sections 4.2–4.3 and Appendix A of Im, Delahaye, Fridov
 
 - The overloaded sector-time set $\mathcal{O}(\mathbf{x})$ and potential function $\Phi(\mathbf{x})$
   (`overloadedPairs`, `potentialFn`), together with Theorem 2
-  (`\label{thm:potential-fixed}`: exact potential property whenever $\mathcal{O}$ is invariant)
-  and Lemma 1 (`\label{lem:kappa-one}`: unconditional exact potential game for $\kappa = 1$).
+  (`main.tex:231-254`: exact potential property whenever $\mathcal{O}$ is invariant)
+  and Lemma 1 (`main.tex:260-265`: unconditional exact potential game for $\kappa = 1$).
 - The newly overloaded sector-time set $\mathcal{O}_f(\mathbf{x}, \mathbf{x}'_i)$, the
   no-new-overload restriction (`IsNoNewOverload`, Definition 4),
   admissible local action sets (`admissibleActionSet`, `admissibleActionFinset`), and
-  Lemma 2 (`\label{lem:monotone}`: strict subset decrease $\mathcal{O}(\mathbf{x}'_i) \subsetneq
+  Lemma 2 (`main.tex:297-308`: strict subset decrease $\mathcal{O}(\mathbf{x}'_i) \subsetneq
   \mathcal{O}(\mathbf{x})$ whenever $\mathcal{O}$ changes).
 
 ## Main declarations
@@ -87,8 +87,9 @@ section PotentialFunction
 
 variable {M F T : Type*} [Fintype M] [DecidableEq M] [Fintype F] [Fintype T]
 
-/-- Equation (9): set `O(x) = {(i, τ) ∈ M × T | ℓ_i^τ(x) > 0}` of overloaded sector-time pairs
+/-- Equation (13): set `O(x) = {(i, τ) ∈ M × T | ℓ_i^τ(x) > 0}` of overloaded sector-time pairs
 under joint schedule `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def overloadedPairs (m : AirspaceOverloadModel M F T) (x : F → ℝ) :
     Finset (M × T) :=
   by classical
@@ -99,10 +100,12 @@ noncomputable def overloadedPairs (m : AirspaceOverloadModel M F T) (x : F → �
 theorem mem_overloadedPairs_iff (m : AirspaceOverloadModel M F T) {x : F → ℝ} {p : M × T} :
     p ∈ m.overloadedPairs x ↔ 0 < m.binOverload p.1 p.2 x := by
   classical
-  simp only [overloadedPairs, Finset.mem_filter, Finset.mem_univ, true_and]
+  change p ∈ Finset.univ.filter (fun p : M × T ↦ 0 < m.binOverload p.1 p.2 x) ↔ _
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
-/-- Equation (10): potential function
+/-- Equation (14): potential function
 `Φ(x) = κ ∑_{i ∈ M} L_i(x) + (1 - κ) ∑_{(i, τ) ∈ O(x)} C_{ii}^τ(x) Δτ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def potentialFn (m : AirspaceOverloadModel M F T) (κ : ℝ) (x : F → ℝ) : ℝ :=
   κ * ∑ i : M, m.cumulativeOverload i x +
     (1 - κ) * ∑ p ∈ m.overloadedPairs x, m.occupancyContrib p.1 p.1 p.2 x * m.binLength
@@ -111,15 +114,16 @@ noncomputable def potentialFn (m : AirspaceOverloadModel M F T) (κ : ℝ) (x : 
 theorem potentialFn_def (m : AirspaceOverloadModel M F T) (κ : ℝ) (x : F → ℝ) :
     m.potentialFn κ x =
       κ * ∑ i : M, m.cumulativeOverload i x +
-        (1 - κ) * ∑ p ∈ m.overloadedPairs x, m.occupancyContrib p.1 p.1 p.2 x * m.binLength := by
-  rfl
+        (1 - κ) * ∑ p ∈ m.overloadedPairs x,
+          m.occupancyContrib p.1 p.1 p.2 x * m.binLength :=
+  by rfl
 
 /-- When `κ = 1`, the potential function simplifies to total system-wide cumulative overload
 `Φ(x) = ∑_{i ∈ M} L_i(x)`. -/
 @[simp]
 theorem potentialFn_one (m : AirspaceOverloadModel M F T) (x : F → ℝ) :
     m.potentialFn 1 x = ∑ i : M, m.cumulativeOverload i x := by
-  simp only [potentialFn_def, one_mul, sub_self, zero_mul, add_zero]
+  simp only [m.potentialFn_def, one_mul, sub_self, zero_mul, add_zero]
 
 /-- When `O(x'_i) = O(x)`, the change in sector `j`'s cumulative overload under a unilateral
 deviation by agent `i` equals `∑_{τ : (j, τ) ∈ O(x)} (C_{ij}^τ(x'_i) - C_{ij}^τ(x)) Δτ`. -/
@@ -245,7 +249,7 @@ theorem agentCost_sub_eq_potentialFn_sub_of_overloadedPairs_eq
   rw [hcost, hpot, hdiag, hL i]
   ring
 
-/-- Theorem 2 (`\label{thm:potential-fixed}`, global `GameTheory.IsExactPotential` form): if the
+/-- Theorem 2 (`main.tex:231-254`, global `GameTheory.IsExactPotential` form): if the
 overloaded sector-time set is invariant under all unilateral deviations, `-potentialFn κ` is an
 exact potential for `agentUtility κ`. -/
 theorem isExactPotential_agentUtility_of_overloadedPairs_invariant
@@ -260,7 +264,7 @@ theorem isExactPotential_agentUtility_of_overloadedPairs_invariant
     (hO (agentProfileEquiv m.owner y) i a)
   linarith
 
-/-- Theorem 2 (`\label{thm:potential-fixed}`, constrained `GameTheory.IsExactPotentialOn` form):
+/-- Theorem 2 (`main.tex:231-254`, constrained `GameTheory.IsExactPotentialOn` form):
 if the overloaded sector-time set is invariant under feasible unilateral deviations on `∏ i, A_i`,
 `-potentialFn κ` is an exact potential on `m.agentFeasibleSet`. -/
 theorem isExactPotentialOn_agentUtility_of_overloadedPairs_invariant
@@ -283,9 +287,9 @@ theorem isExactPotential_agentUtility_one (m : AirspaceOverloadModel M F T) :
     GameTheory.IsExactPotential (m.agentUtility 1)
       (fun y ↦ -m.potentialFn 1 (agentProfileEquiv m.owner y)) := by
   intro y i a
-  simp only [agentUtility_def, agentProfileEquiv_update, agentCost_one, potentialFn_one]
+  simp only [m.agentUtility_def, agentProfileEquiv_update, m.agentCost_one, m.potentialFn_one]
 
-/-- Lemma 1 (`\label{lem:kappa-one}`, constrained form): when `κ = 1`, `-potentialFn 1` is an
+/-- Lemma 1 (`main.tex:260-265`, constrained form): when `κ = 1`, `-potentialFn 1` is an
 unconditional exact potential for `agentUtility 1` on `∏ i, A_i`. -/
 theorem isExactPotentialOn_agentUtility_one (m : AirspaceOverloadModel M F T) :
     GameTheory.IsExactPotentialOn m.agentFeasibleSet (m.agentUtility 1)
@@ -298,9 +302,10 @@ section NoNewOverloadAndMonotonicity
 
 variable {M F T : Type*} [Fintype M] [DecidableEq M] [Fintype F] [Fintype T]
 
-/-- Equation (11): set `O_f(x, x'_i) = {(j, τ) ∈ M × T | ℓ_j^τ(x) = 0 ∧ ℓ_j^τ(x'_i) > 0}` of
+/-- Equation (15): set `O_f(x, x'_i) = {(j, τ) ∈ M × T | ℓ_j^τ(x) = 0 ∧ ℓ_j^τ(x'_i) > 0}` of
 sector-time pairs that were previously feasible (`ℓ_j^τ(x) = 0`) and become overloaded after
 unilateral deviation `x'_i(a)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def newOverloadedPairs (m : AirspaceOverloadModel M F T) (x : F → ℝ) (i : M)
     (a : AgentAction m.owner i) : Finset (M × T) :=
   by classical
@@ -314,10 +319,13 @@ theorem mem_newOverloadedPairs_iff (m : AirspaceOverloadModel M F T) {x : F → 
     p ∈ m.newOverloadedPairs x i a ↔
       m.binOverload p.1 p.2 x = 0 ∧ 0 < m.binOverload p.1 p.2 (unilateralUpdate m.owner x i a) := by
   classical
-  simp only [newOverloadedPairs, Finset.mem_filter, Finset.mem_univ, true_and]
+  change p ∈ Finset.univ.filter (fun p : M × T ↦
+    m.binOverload p.1 p.2 x = 0 ∧ 0 < m.binOverload p.1 p.2 (unilateralUpdate m.owner x i a)) ↔ _
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- Definition 4: unilateral action `a` satisfies the no-new-overload
 restriction at `x` if `O_f(x, x'_i(a)) = ∅`. -/
+@[nolint defsWithUnderscore]
 noncomputable def IsNoNewOverload (m : AirspaceOverloadModel M F T) (x : F → ℝ) (i : M)
     (a : AgentAction m.owner i) : Prop :=
   m.newOverloadedPairs x i a = ∅
@@ -325,8 +333,7 @@ noncomputable def IsNoNewOverload (m : AirspaceOverloadModel M F T) (x : F → �
 /-- Definitional equality for `IsNoNewOverload`. -/
 theorem isNoNewOverload_def (m : AirspaceOverloadModel M F T) (x : F → ℝ) (i : M)
     (a : AgentAction m.owner i) :
-    m.IsNoNewOverload x i a = (m.newOverloadedPairs x i a = ∅) := by
-  rfl
+    m.IsNoNewOverload x i a = (m.newOverloadedPairs x i a = ∅) := by rfl
 
 /-- Logical characterization of `IsNoNewOverload`: no previously feasible sector-time pair
 becomes overloaded. -/
@@ -353,12 +360,13 @@ theorem isNoNewOverload_iff (m : AirspaceOverloadModel M F T) {x : F → ℝ} {i
 @[simp]
 theorem isNoNewOverload_restrictAction (m : AirspaceOverloadModel M F T) (x : F → ℝ) (i : M) :
     m.IsNoNewOverload x i (restrictAction m.owner x i) := by
-  rw [isNoNewOverload_iff]
+  rw [m.isNoNewOverload_iff]
   intro j τ h0
   simpa only [unilateralUpdate_restrictAction] using h0
 
 /-- Set of admissible actions `A_i^{adm}(x)` for agent `i` at profile `x` induced by
 Definition 4: actions in `A_i` satisfying `IsNoNewOverload m x i a`. -/
+@[nolint defsWithUnderscore]
 def admissibleActionSet (m : AirspaceOverloadModel M F T) (x : F → ℝ) (i : M) :
     Set (AgentAction m.owner i) :=
   {a ∈ m.agentFeasibleSet i | m.IsNoNewOverload x i a}
@@ -367,10 +375,10 @@ def admissibleActionSet (m : AirspaceOverloadModel M F T) (x : F → ℝ) (i : M
 @[simp]
 theorem mem_admissibleActionSet_iff (m : AirspaceOverloadModel M F T) {x : F → ℝ} {i : M}
     {a : AgentAction m.owner i} :
-    a ∈ m.admissibleActionSet x i ↔ a ∈ m.agentFeasibleSet i ∧ m.IsNoNewOverload x i a := by
-  rfl
+    a ∈ m.admissibleActionSet x i ↔ a ∈ m.agentFeasibleSet i ∧ m.IsNoNewOverload x i a := by rfl
 
 /-- Finite set of all admissible local actions for agent `i` at profile `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissibleActionFinset (m : AirspaceOverloadModel M F T)
     (x : F → ℝ) (i : M) : Finset (AgentAction m.owner i) :=
   by classical
@@ -384,7 +392,7 @@ theorem mem_admissibleActionFinset_iff (m : AirspaceOverloadModel M F T)
     a ∈ m.admissibleActionFinset x i ↔ a ∈ m.admissibleActionSet x i := by
   classical
   simp only [admissibleActionFinset, Finset.mem_filter, Fintype.mem_piFinset,
-    mem_admissibleActionSet_iff, mem_agentFeasibleSet_iff]
+    m.mem_admissibleActionSet_iff, m.mem_agentFeasibleSet_iff]
 
 /-- Whenever `x ∈ A^n`, agent `i`'s current restriction `restrictAction m.owner x i` belongs to
 `admissibleActionFinset m x i`, so the admissible set is nonempty. -/

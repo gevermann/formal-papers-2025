@@ -122,6 +122,7 @@ common cause of `a` and `b` if `a, b, c` are pairwise distinct, both `c` and `c�
 positive probability, `c` and `cᶜ` screen off `a` from `b` (`p(a ⊓ b | c) = p(a | c) * p(b | c)`
 and `p(a ⊓ b | cᶜ) = p(a | cᶜ) * p(b | cᶜ)`), and `c` raises the conditional probability of both
 `a` and `b` (`p(a | cᶜ) < p(a | c)` and `p(b | cᶜ) < p(b | c)`). -/
+@[nolint defsWithUnderscore]
 def IsCommonCause (p : ProbMeasure B) (a b c : B) : Prop :=
   a ≠ b ∧ c ≠ a ∧ c ≠ b ∧
     0 < p c ∧ 0 < p cᶜ ∧
@@ -225,6 +226,7 @@ theorem map_lt_one_and_lt_one_of_cov_pos (p : ProbMeasure B) {a b : B} (hcov : 0
 
 /-- Common cause completeness (CCC): every pair of distinct positively correlated events in `B`
 admits a Reichenbach common cause in `B`. -/
+@[nolint defsWithUnderscore]
 def IsCommonCauseComplete (p : ProbMeasure B) : Prop :=
   ∀ ⦃a b : B⦄, a ≠ b → 0 < p.cov a b → ∃ c : B, IsCommonCause p a b c
 
@@ -241,6 +243,7 @@ lemma isCommonCauseComplete_iff (p : ProbMeasure B) :
 
 /-- Trivial common cause completeness: no pair of distinct events in `B` has strictly positive
 covariance (`p.cov a b ≤ 0` for all `a ≠ b`). -/
+@[nolint defsWithUnderscore]
 def IsTriviallyCommonCauseComplete (p : ProbMeasure B) : Prop :=
   ∀ ⦃a b : B⦄, a ≠ b → p.cov a b ≤ 0
 
@@ -269,6 +272,7 @@ theorem IsTriviallyCommonCauseComplete.isCommonCauseComplete {p : ProbMeasure B}
 
 /-- Nontrivial common cause completeness: `(B, p)` is common cause complete and admits at least one
 pair of distinct positively correlated events. -/
+@[nolint defsWithUnderscore]
 def IsNontriviallyCommonCauseComplete (p : ProbMeasure B) : Prop :=
   IsCommonCauseComplete p ∧ ¬ IsTriviallyCommonCauseComplete p
 
@@ -352,6 +356,7 @@ theorem condProb_eq_and_lt_of_le_inf (p : ProbMeasure B) {a b c : B}
 
 /-- Reichenbach target probability `(p (a ⊓ b) - p a * p b) / (1 + p (a ⊓ b) - p a - p b)` for a
 sub-intersection common cause `c ≤ a ⊓ b` of positively correlated events `a` and `b`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reichenbachTarget (p : ProbMeasure B) (a b : B) : ℝ :=
   (p (a ⊓ b) - p a * p b) / (1 + p (a ⊓ b) - p a - p b)
 

@@ -54,11 +54,11 @@ parameters for nonlinear model reduction methods* by Silke Glas and Benjamin Ung
 ## Source correspondence
 
 * `GlaU25.tex` (`arXiv:2501.03853v1`):
-  * Eq. `\eqref{eqn:IVP}`: `ParametricIVP`, `ParametricIVP.IsSolutionOn`.
-  * Eq. `\eqref{eqn:ROM}`: `IsErrorFreeSurrogate`, `petrovGalerkinLinearROM`,
+  * Section 2, Eq. (1) (`GlaU25.tex:101-107`): `ParametricIVP`, `ParametricIVP.IsSolutionOn`.
+  * Section 2, Eq. (2) (`GlaU25.tex:109-119`): `IsErrorFreeSurrogate`, `petrovGalerkinLinearROM`,
     `petrovGalerkinNonlinearROM`.
-  * Eq. `\eqref{eqn:projectionProperty}`: `HasPointProjection`.
-  * Eq. `\eqref{eqn:IVP:timeExtended}`: `packExt`, `extendedVectorField`, `extendedIVP`,
+  * Section 2, Eq. (3) (`GlaU25.tex:128-131`): `HasPointProjection`.
+  * Section 3, Eq. (4) (`GlaU25.tex:144-163`): `packExt`, `extendedVectorField`, `extendedIVP`,
     `extendedIVP_isSolutionOn_iff`, `extCanonicalMatrix`.
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ parameters for nonlinear model reduction methods* by Silke Glas and Benjamin Ung
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_03853
 
@@ -82,7 +82,7 @@ def l2NormSq {m : ℕ} (v : Fin m → ℝ) : ℝ :=
 
 /-- Definitional expansion of `l2NormSq`. -/
 theorem l2NormSq_def {m : ℕ} (v : Fin m → ℝ) :
-    l2NormSq v = ∑ i : Fin m, v i ^ 2 := rfl
+    l2NormSq v = ∑ i : Fin m, v i ^ 2 := by rfl
 
 /-- Bridge between `l2NormSq` and `NumericalAnalysis.l2GridNorm`. -/
 @[grind =]
@@ -129,6 +129,7 @@ namespace ParametricIVP
 
 /-- Predicate asserting that `x(t; μ)` solves the parametric IVP on parameter set `P` and time
 domain `I` (with `ivp.t0 ∈ I`). -/
+@[expose]
 def IsSolutionOn {n p : ℕ} (ivp : ParametricIVP n p) (P : Set (Fin p → ℝ)) (I : Set ℝ)
     (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)) : Prop :=
   ivp.t0 ∈ I ∧
@@ -145,7 +146,7 @@ theorem isSolutionOn_def {n p : ℕ} (ivp : ParametricIVP n p) (P : Set (Fin p �
   Iff.rfl
 
 /-- Characterization of `ParametricIVP.IsSolutionOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSolutionOn_iff {n p : ℕ} (ivp : ParametricIVP n p) (P : Set (Fin p → ℝ)) (I : Set ℝ)
     (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)) :
     ivp.IsSolutionOn P I x ↔
@@ -158,6 +159,7 @@ end ParametricIVP
 
 /-- Predicate asserting that a reduced-order model `rom` of dimension `r` together with a decoder
 `φ : ℝ^r → ℝ^n` yields an error-free surrogate for `x` on `(P, I)`. -/
+@[expose]
 def IsErrorFreeSurrogate {n r p : ℕ} (ivp : ParametricIVP n p) (rom : ParametricIVP r p)
     (φ : (Fin r → ℝ) → (Fin n → ℝ)) (P : Set (Fin p → ℝ)) (I : Set ℝ)
     (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)) : Prop :=
@@ -176,7 +178,7 @@ theorem isErrorFreeSurrogate_def {n r p : ℕ} (ivp : ParametricIVP n p) (rom : 
   Iff.rfl
 
 /-- Characterization of `IsErrorFreeSurrogate`. -/
-@[simp, grind =]
+@[grind =]
 theorem isErrorFreeSurrogate_iff {n r p : ℕ} (ivp : ParametricIVP n p) (rom : ParametricIVP r p)
     (φ : (Fin r → ℝ) → (Fin n → ℝ)) (P : Set (Fin p → ℝ)) (I : Set ℝ)
     (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)) :
@@ -188,6 +190,7 @@ theorem isErrorFreeSurrogate_iff {n r p : ℕ} (ivp : ParametricIVP n p) (rom : 
 
 /-- The point projection property `ρ ∘ φ = id` for an encoder `ρ : ℝ^n → ℝ^r` and decoder
 `φ : ℝ^r → ℝ^n`. -/
+@[expose]
 def HasPointProjection {n r : ℕ} (ρ : (Fin n → ℝ) → (Fin r → ℝ))
     (φ : (Fin r → ℝ) → (Fin n → ℝ)) : Prop :=
   ∀ z : Fin r → ℝ, ρ (φ z) = z
@@ -218,23 +221,23 @@ def petrovGalerkinLinearROM {n r p : ℕ} (ivp : ParametricIVP n p)
 theorem petrovGalerkinLinearROM_def {n r p : ℕ} (ivp : ParametricIVP n p)
     (V W : Matrix (Fin n) (Fin r) ℝ) :
     petrovGalerkinLinearROM ivp V W =
-      ⟨ivp.t0, fun t z μ ↦ Wᵀ *ᵥ ivp.f t (V *ᵥ z) μ, fun μ ↦ Wᵀ *ᵥ ivp.x0 μ⟩ :=
+      ⟨ivp.t0, fun t z μ ↦ Wᵀ *ᵥ ivp.f t (V *ᵥ z) μ, fun μ ↦ Wᵀ *ᵥ ivp.x0 μ⟩ := by
   rfl
 
 @[simp, grind =]
 theorem petrovGalerkinLinearROM_t0 {n r p : ℕ} (ivp : ParametricIVP n p)
     (V W : Matrix (Fin n) (Fin r) ℝ) :
-    (petrovGalerkinLinearROM ivp V W).t0 = ivp.t0 := rfl
+    (petrovGalerkinLinearROM ivp V W).t0 = ivp.t0 := by rfl
 
 @[simp, grind =]
 theorem petrovGalerkinLinearROM_f {n r p : ℕ} (ivp : ParametricIVP n p)
     (V W : Matrix (Fin n) (Fin r) ℝ) (t : ℝ) (z : Fin r → ℝ) (μ : Fin p → ℝ) :
-    (petrovGalerkinLinearROM ivp V W).f t z μ = Wᵀ *ᵥ ivp.f t (V *ᵥ z) μ := rfl
+    (petrovGalerkinLinearROM ivp V W).f t z μ = Wᵀ *ᵥ ivp.f t (V *ᵥ z) μ := by rfl
 
 @[simp, grind =]
 theorem petrovGalerkinLinearROM_x0 {n r p : ℕ} (ivp : ParametricIVP n p)
     (V W : Matrix (Fin n) (Fin r) ℝ) (μ : Fin p → ℝ) :
-    (petrovGalerkinLinearROM ivp V W).x0 μ = Wᵀ *ᵥ ivp.x0 μ := rfl
+    (petrovGalerkinLinearROM ivp V W).x0 μ = Wᵀ *ᵥ ivp.x0 μ := by rfl
 
 /-- If `x` solves `ivp` and stays in the column space of `V`, and `(V, W)` is a biorthogonal
 pair (`Wᵀ * V = 1`), then `petrovGalerkinLinearROM ivp V W` yields an error-free surrogate. -/
@@ -272,25 +275,25 @@ noncomputable def petrovGalerkinNonlinearROM {n r p : ℕ} (ivp : ParametricIVP 
 theorem petrovGalerkinNonlinearROM_def {n r p : ℕ} (ivp : ParametricIVP n p)
     (ρ : (Fin n → ℝ) → (Fin r → ℝ)) (φ : (Fin r → ℝ) → (Fin n → ℝ)) :
     petrovGalerkinNonlinearROM ivp ρ φ =
-      ⟨ivp.t0, fun t z μ ↦ fderiv ℝ ρ (φ z) (ivp.f t (φ z) μ), fun μ ↦ ρ (ivp.x0 μ)⟩ :=
+      ⟨ivp.t0, fun t z μ ↦ fderiv ℝ ρ (φ z) (ivp.f t (φ z) μ), fun μ ↦ ρ (ivp.x0 μ)⟩ := by
   rfl
 
 @[simp, grind =]
 theorem petrovGalerkinNonlinearROM_t0 {n r p : ℕ} (ivp : ParametricIVP n p)
     (ρ : (Fin n → ℝ) → (Fin r → ℝ)) (φ : (Fin r → ℝ) → (Fin n → ℝ)) :
-    (petrovGalerkinNonlinearROM ivp ρ φ).t0 = ivp.t0 := rfl
+    (petrovGalerkinNonlinearROM ivp ρ φ).t0 = ivp.t0 := by rfl
 
 @[simp, grind =]
 theorem petrovGalerkinNonlinearROM_f {n r p : ℕ} (ivp : ParametricIVP n p)
     (ρ : (Fin n → ℝ) → (Fin r → ℝ)) (φ : (Fin r → ℝ) → (Fin n → ℝ))
     (t : ℝ) (z : Fin r → ℝ) (μ : Fin p → ℝ) :
     (petrovGalerkinNonlinearROM ivp ρ φ).f t z μ =
-      fderiv ℝ ρ (φ z) (ivp.f t (φ z) μ) := rfl
+      fderiv ℝ ρ (φ z) (ivp.f t (φ z) μ) := by rfl
 
 @[simp, grind =]
 theorem petrovGalerkinNonlinearROM_x0 {n r p : ℕ} (ivp : ParametricIVP n p)
     (ρ : (Fin n → ℝ) → (Fin r → ℝ)) (φ : (Fin r → ℝ) → (Fin n → ℝ)) (μ : Fin p → ℝ) :
-    (petrovGalerkinNonlinearROM ivp ρ φ).x0 μ = ρ (ivp.x0 μ) := rfl
+    (petrovGalerkinNonlinearROM ivp ρ φ).x0 μ = ρ (ivp.x0 μ) := by rfl
 
 /-- If `x` solves `ivp` on `(P, I)`, `ρ` is differentiable along `x`, and `φ (ρ (x t μ)) = x t μ`
 on `(P, I)`, then `petrovGalerkinNonlinearROM ivp ρ φ` with decoder `φ` yields an error-free
@@ -327,13 +330,13 @@ def tpParam {p : ℕ} (y : Fin (1 + p) → ℝ) : Fin p → ℝ :=
   fun j ↦ y ⟨1 + j.1, by omega⟩
 
 theorem packTP_def {p : ℕ} (t : ℝ) (μ : Fin p → ℝ) :
-    packTP t μ = fun i ↦ if h : i.1 = 0 then t else μ ⟨i.1 - 1, by omega⟩ := rfl
+    packTP t μ = fun i ↦ if h : i.1 = 0 then t else μ ⟨i.1 - 1, by omega⟩ := by rfl
 
 theorem tpTime_def {p : ℕ} (y : Fin (1 + p) → ℝ) :
-    tpTime y = y ⟨0, by omega⟩ := rfl
+    tpTime y = y ⟨0, by omega⟩ := by rfl
 
 theorem tpParam_def {p : ℕ} (y : Fin (1 + p) → ℝ) :
-    tpParam y = fun j ↦ y ⟨1 + j.1, by omega⟩ := rfl
+    tpParam y = fun j ↦ y ⟨1 + j.1, by omega⟩ := by rfl
 
 @[simp, grind =]
 theorem tpTime_packTP {p : ℕ} (t : ℝ) (μ : Fin p → ℝ) :
@@ -377,7 +380,7 @@ theorem packTP_smul {p : ℕ} (c t : ℝ) (μ : Fin p → ℝ) :
 theorem contDiff_packTP {p : ℕ} :
     ContDiff ℝ (⊤ : ℕ∞) (fun q : ℝ × (Fin p → ℝ) ↦ packTP q.1 q.2) := by
   refine contDiff_pi.mpr fun i ↦ ?_
-  dsimp only [packTP_def]
+  simp only [packTP_def]
   split_ifs
   · exact contDiff_fst
   · exact (contDiff_apply ℝ (fun _ ↦ ℝ) _).comp contDiff_snd
@@ -412,16 +415,16 @@ theorem packExt_def {n p : ℕ} (t : ℝ) (x : Fin n → ℝ) (μ : Fin p → �
     packExt t x μ = fun i ↦
       if h0 : i.1 = 0 then t
       else if h1 : i.1 < 1 + n then x ⟨i.1 - 1, by omega⟩
-      else μ ⟨i.1 - (1 + n), by omega⟩ := rfl
+      else μ ⟨i.1 - (1 + n), by omega⟩ := by rfl
 
 theorem extTime_def {n p : ℕ} (z : Fin (1 + n + p) → ℝ) :
-    extTime z = z ⟨0, by omega⟩ := rfl
+    extTime z = z ⟨0, by omega⟩ := by rfl
 
 theorem extState_def {n p : ℕ} (z : Fin (1 + n + p) → ℝ) :
-    extState z = fun j ↦ z ⟨1 + j.1, by omega⟩ := rfl
+    extState z = fun j ↦ z ⟨1 + j.1, by omega⟩ := by rfl
 
 theorem extParam_def {n p : ℕ} (z : Fin (1 + n + p) → ℝ) :
-    extParam z = fun k ↦ z ⟨1 + n + k.1, by omega⟩ := rfl
+    extParam z = fun k ↦ z ⟨1 + n + k.1, by omega⟩ := by rfl
 
 @[simp, grind =]
 theorem extTime_packExt {n p : ℕ} (t : ℝ) (x : Fin n → ℝ) (μ : Fin p → ℝ) :
@@ -449,7 +452,7 @@ theorem packExt_eta {n p : ℕ} (z : Fin (1 + n + p) → ℝ) :
     packExt (extTime z) (extState z) (extParam z) = z := by
   ext i
   rcases i with ⟨m, hm⟩
-  dsimp only [packExt_def, extTime_def, extState_def, extParam_def]
+  simp only [packExt_def, extTime_def, extState_def, extParam_def]
   split_ifs with h0 h1
   · exact congrArg z (Fin.ext (by dsimp; omega))
   · exact congrArg z (Fin.ext (by dsimp; omega))
@@ -459,7 +462,7 @@ theorem packExt_eta {n p : ℕ} (z : Fin (1 + n + p) → ℝ) :
 theorem packExt_zero {n p : ℕ} :
     packExt (0 : ℝ) (0 : Fin n → ℝ) (0 : Fin p → ℝ) = 0 := by
   ext i
-  dsimp only [packExt_def, Pi.zero_apply]
+  simp only [packExt_def, Pi.zero_apply]
   split_ifs <;> rfl
 
 theorem packExt_sub {n p : ℕ} (t₁ t₂ : ℝ) (x₁ x₂ : Fin n → ℝ) (μ₁ μ₂ : Fin p → ℝ) :
@@ -494,7 +497,7 @@ theorem hasDerivWithinAt_packExt {n p : ℕ} {t : ℝ → ℝ} {x : ℝ → Fin 
     HasDerivWithinAt (fun r ↦ packExt (t r) (x r) (μ r)) (packExt t' x' μ') I s := by
   rw [hasDerivWithinAt_pi]
   intro i
-  dsimp only [packExt_def]
+  simp only [packExt_def]
   split_ifs
   · exact ht
   · exact (hasDerivWithinAt_pi.mp hx) _
@@ -506,7 +509,7 @@ theorem contDiff_packExt_comp {n p : ℕ} {E : Type*} [NormedAddCommGroup E] [No
     (ht : ContDiff ℝ k t) (hx : ContDiff ℝ k x) (hμ : ContDiff ℝ k μ) :
     ContDiff ℝ k (fun e ↦ packExt (t e) (x e) (μ e)) := by
   refine contDiff_pi.mpr fun i ↦ ?_
-  dsimp only [packExt_def]
+  simp only [packExt_def]
   split_ifs
   · exact ht
   · exact (contDiff_apply ℝ (fun _ ↦ ℝ) _).comp hx
@@ -522,7 +525,7 @@ def extendedVectorField {n p : ℕ}
 theorem extendedVectorField_def {n p : ℕ}
     (f : ℝ → (Fin n → ℝ) → (Fin p → ℝ) → (Fin n → ℝ))
     (z : Fin (1 + n + p) → ℝ) :
-    extendedVectorField f z = packExt 1 (f (extTime z) (extState z) (extParam z)) 0 := rfl
+    extendedVectorField f z = packExt 1 (f (extTime z) (extState z) (extParam z)) 0 := by rfl
 
 @[simp, grind =]
 theorem extendedVectorField_packExt {n p : ℕ}
@@ -541,20 +544,20 @@ def extendedIVP {n p : ℕ} (ivp : ParametricIVP n p) : ParametricIVP (1 + n + p
 theorem extendedIVP_def {n p : ℕ} (ivp : ParametricIVP n p) :
     extendedIVP ivp =
       ⟨ivp.t0, fun _ z _ ↦ extendedVectorField ivp.f z,
-        fun μ ↦ packExt ivp.t0 (ivp.x0 μ) μ⟩ := rfl
+        fun μ ↦ packExt ivp.t0 (ivp.x0 μ) μ⟩ := by rfl
 
 @[simp, grind =]
 theorem extendedIVP_t0 {n p : ℕ} (ivp : ParametricIVP n p) :
-    (extendedIVP ivp).t0 = ivp.t0 := rfl
+    (extendedIVP ivp).t0 = ivp.t0 := by rfl
 
 @[simp, grind =]
 theorem extendedIVP_f {n p : ℕ} (ivp : ParametricIVP n p)
     (t : ℝ) (z : Fin (1 + n + p) → ℝ) (μ : Fin p → ℝ) :
-    (extendedIVP ivp).f t z μ = extendedVectorField ivp.f z := rfl
+    (extendedIVP ivp).f t z μ = extendedVectorField ivp.f z := by rfl
 
 @[simp, grind =]
 theorem extendedIVP_x0 {n p : ℕ} (ivp : ParametricIVP n p) (μ : Fin p → ℝ) :
-    (extendedIVP ivp).x0 μ = packExt ivp.t0 (ivp.x0 μ) μ := rfl
+    (extendedIVP ivp).x0 μ = packExt ivp.t0 (ivp.x0 μ) μ := by rfl
 
 /-- Equivalence between solving the parametric IVP and solving the autonomous extended IVP via
 `z(t; μ) = [t, x(t; μ), μ]ᵀ`. -/
@@ -604,7 +607,7 @@ theorem extCanonicalMatrix_def (n p : ℕ) :
     extCanonicalMatrix n p = Matrix.of fun i j ↦
       if i.1 = 0 ∧ j.1 = 0 then 1
       else if 1 + n ≤ i.1 ∧ 1 ≤ j.1 ∧ i.1 - (1 + n) = j.1 - 1 then 1
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Applying `(extCanonicalMatrix n p)ᵀ` to an extended state `packExt t x μ` extracts the
 time–parameter coordinates `packTP t μ`. -/

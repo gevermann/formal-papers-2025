@@ -44,25 +44,25 @@ schedule `λ_t = max(β ‖r_t‖₂², ε)`:
 ## Source correspondence
 
 - `main.tex`:
-  - Eq. (30): `ridgeWeights_eq_neg_mul` (`Basic.lean`).
-  - Eq. (32) & line 521: `ridgeFilter_le_inv_two_sqrt`,
+  - Eq. (40) (`eq:w_star_closed`, `main.tex:508`): `ridgeWeights_eq_neg_mul` (`Basic.lean`).
+  - Eq. (42) (`eq:operator_norm`, `main.tex:517`) & line 521: `ridgeFilter_le_inv_two_sqrt`,
     `l2_opNorm_ridgeOperator_le`, `exists_matrix_l2_opNorm_ridgeOperator_eq`.
-  - Eq. (33): `norm_ridgeWeights_le`,
+  - Eq. (43) (`eq:w_bound`, `main.tex:522`): `norm_ridgeWeights_le`,
     `exists_matrix_vec_norm_ridgeWeights_eq`.
-  - Eqs. (34)–(36): `norm_ridgeWeights_le_of_ge_mul_norm_sq`,
+  - Eqs. (44)–(46) (`main.tex:531–542`): `norm_ridgeWeights_le_of_ge_mul_norm_sq`,
     `norm_ridgeWeights_ridgeSchedule_le`, `min_ridgeSchedule_bound_of_ge_sqrt_div`,
     `min_ridgeSchedule_bound_of_le_sqrt_div`.
 
 ## Formalization Notes
 
-- In Eq. (32) (, `main.tex:519`), the paper writes
+- In Eq. (42) (`eq:operator_norm`, `main.tex:519`), the paper writes
   `‖(Bᵀ B + λ I)⁻¹ Bᵀ‖₂ = max_{σ ≥ 0} σ / (σ² + λ)` for a fixed matrix `B`. For a fixed `B`,
   the operator norm equals the maximum over the singular values of `B` (for example `0` when
   `B = 0`, see `ridgeOperator_zero_eq_zero`), while `1 / (2 √λ)` is the sharp upper bound over
   all matrices `B` (`l2_opNorm_ridgeOperator_le` and `exists_matrix_l2_opNorm_ridgeOperator_eq`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace
 
@@ -73,6 +73,7 @@ namespace Papers.arxiv_2512_10325
 section ScalarFilter
 
 /-- The Tikhonov singular-value filter factor `f_λ(σ) = σ / (σ² + λ)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ridgeFilter (lam sigma : ℝ) : ℝ :=
   sigma / (sigma ^ 2 + lam)
 
@@ -298,8 +299,8 @@ theorem norm_ridgeWeights_le (r : EuclideanSpace ℝ (Fin m)) (B : Matrix (Fin m
           (norm_nonneg r)
     _ = ‖r‖ / (2 * Real.sqrt lam) := by ring
 
-/-- **Eq. (35).** Whenever `0 < lam`, `0 < beta`, and `lam ≥ beta * ‖r‖ ^ 2`, the ridge weight norm
-is uniformly bounded independent of `B` and `‖r‖`:
+/-- **Eq. (44) (`main.tex:532`).** Whenever `0 < lam`, `0 < beta`, and `lam ≥ beta * ‖r‖ ^ 2`, the
+ridge weight norm is uniformly bounded independent of `B` and `‖r‖`:
 `‖ridgeWeights r B lam‖ ≤ 1 / (2 * Real.sqrt beta)`. -/
 theorem norm_ridgeWeights_le_of_ge_mul_norm_sq (r : EuclideanSpace ℝ (Fin m))
     (B : Matrix (Fin m) (Fin k) ℝ) {lam beta : ℝ} (hlam : 0 < lam) (hbeta : 0 < beta)
@@ -318,7 +319,7 @@ theorem norm_ridgeWeights_le_of_ge_mul_norm_sq (r : EuclideanSpace ℝ (Fin m))
     nlinarith
   exact h1.trans h2
 
-/-- **Eq. (37) (`eq:lambda_final`).** Under the adaptive schedule
+/-- **Eq. (46) (`main.tex:541`, cf. `eq:lambda_final`).** Under the adaptive schedule
 `lam = ridgeSchedule beta eps r = max (beta * ‖r‖ ^ 2) eps` with `0 < beta` and `0 < eps`,
 `‖ridgeWeights r B (ridgeSchedule beta eps r)‖ ≤
   min (1 / (2 * Real.sqrt beta)) (‖r‖ / (2 * Real.sqrt eps))`. -/

@@ -26,7 +26,7 @@ exponential ABC restriction `L^2 d η^2 T ≤ 1` is
 2. An intended-domain joint non-vacuity witness on a two-point stochastic quadratic model in
    `EuclideanSpace ℝ (Fin 2)` verifying all hypotheses and bounds of `lemma_2_repaired_p4`,
    `lemma_2_repaired_p3`, `cor_sgd_convergence_repaired_p4`, and `cor_sgd_convergence_repaired_p3`.
-3. The unified top-level statements of `\label{thm:unbiased}` and `\label{thm:variance}` (repaired).
+3. The unified top-level statements of Theorem 2.3 and Theorem 3.1 (repaired).
 
 ## Main declarations
 
@@ -37,8 +37,8 @@ exponential ABC restriction `L^2 d η^2 T ≤ 1` is
 * `Papers.arxiv_2510_19953.exists_joint_stochastic_zoo_sgd_witness`: intended-domain joint
   non-vacuity witness on a two-point stochastic quadratic model in `EuclideanSpace ℝ (Fin 2)`.
 * `Papers.arxiv_2510_19953.thm_unbiased`,
-  `Papers.arxiv_2510_19953.thm_variance_repaired`: unified statements of `\label{thm:unbiased}`
-  and the repaired `\label{thm:variance}`.
+  `Papers.arxiv_2510_19953.thm_variance_repaired`: unified statements of Theorem 2.3
+  and the repaired Theorem 3.1.
 
 ## Source correspondence
 
@@ -68,7 +68,7 @@ namespace Papers.arxiv_2510_19953
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped ENNReal NNReal InnerProductSpace Gradient
 
-/-! ### 1. Counterexample to Unguarded `\label{cor:sgd-convergence}` & Joint Non-Vacuity Witness -/
+/-! ### 1. Counterexample to Unguarded Corollary 3.5 & Joint Non-Vacuity Witness -/
 
 section CounterexampleAndWitness
 
@@ -184,7 +184,7 @@ private lemma quadratic_div_eight_sgd_step_moment {μ₁ : ℝ} (hμ₁ : 0 < μ
   ring
 
 /-- Genuine-carrier counterexample to the literal BC convergence corollary
-(`\label{cor:sgd-convergence}` and `\label{sec:convergence-proof-appendix}`) in
+(Corollary 3.5 and Corollary D.1) in
 `arXiv:2510.19953v1`: on `EuclideanSpace ℝ (Fin 2)` (`d = 2`) with `F _ y = ‖y‖ ^ 2 / 8`
 (`L = 1 / 4`), `x₀ = EuclideanSpace.single 0 4`, `p = geometricPMF (1 / 4)`,
 `μ = tailStepsize (1 / 10) p`, and stepsize `η = 8 = 1 / (L ^ 2 * d)` (satisfying
@@ -595,11 +595,11 @@ theorem exists_joint_stochastic_zoo_sgd_witness :
 
 end CounterexampleAndWitness
 
-/-! ### 2. Unified Statements for `\label{thm:unbiased}` & `\label{thm:variance}` -/
+/-! ### 2. Unified Statements for Theorem 2.3 & Theorem 3.1 -/
 
 section CombinedTheorems
 
-/-- Unified unbiasedness theorem (`\label{thm:unbiased}` and `\label{thm:unbiased-appendix}`):
+/-- Unified unbiasedness theorem (Theorem 2.3 and Theorem B.7):
 for any estimator `P ∈ InUnbiasedFamily f μ p V Q x`,
 (a) `P` is an unbiased estimator of the directional derivative `lineDeriv ℝ f x v = ⟪∇ f x, v⟫_ℝ`
     for `V`-almost every direction `v`; and
@@ -619,7 +619,7 @@ theorem thm_unbiased {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
           ∫ v, (∫ n, (∫ ω, P n v ω ∂Q) ∂p.toMeasure) • v ∂V = ∇ f x) :=
   ⟨thm_unbiased_directional hP, fun hV ↦ thm_unbiased_gradient hP hV⟩
 
-/-- Unified variance theorem (`\label{thm:variance}` and `\label{thm:variance-appendix}`, repaired):
+/-- Unified variance theorem (Theorem 3.1 and Theorem C.1, repaired):
 under `ContDiff ℝ 2 f`, `HasLipschitzGrad L f (∇ f)`, positive summable `μ`, positive `p`, and
 `V = scaledSphereMeasure d`:
 (a) if `f x ≠ 0` (in particular whenever `(Optimization.hessianMatrix f x).PosDef ∧ f x ≠ 0`),

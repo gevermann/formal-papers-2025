@@ -66,6 +66,29 @@ def defaultOverlapMarginMinutes : ℕ := 2
 def defaultCreationIntervalMinutes : ℕ :=
   defaultValidityMinutes - defaultOverlapMarginMinutes
 
+/-- Default leaf-certificate validity period of four hours expressed in POSIX seconds
+(`240 * 60 = 14400` s; `main.tex:145, 522, 529`). -/
+@[expose]
+def defaultValiditySeconds : ℕ :=
+  60 * defaultValidityMinutes
+
+/-- Default two-minute pre-expiry overlap margin expressed in seconds (`120` s;
+`main.tex:456-459`). -/
+@[expose]
+def defaultOverlapMarginSeconds : ℕ :=
+  60 * defaultOverlapMarginMinutes
+
+/-- Default certificate creation interval expressed in seconds (`238 * 60 = 14280` s;
+`main.tex:456-459`). -/
+@[expose]
+def defaultCreationIntervalSeconds : ℕ :=
+  60 * defaultCreationIntervalMinutes
+
+/-- Figure 4 example creation POSIX timestamp (`1751720001` s; `fig:schedule`,
+`main.tex:522`). -/
+@[expose]
+def fig4CreationDate : ℕ := 1751720001
+
 /-- Proposed threshold of `10` dummy signatures above which a schedule update is preferred
 over dummy-signature catch-up (`main.tex:698-700`). -/
 @[expose]
@@ -77,15 +100,16 @@ theorem dummyCatchUpThreshold_eq : dummyCatchUpThreshold = 10 := rfl
 /-- Signed time-schedule structure binding XMSS leaf indices to fixed validity time slots
 (`fig:schedule`, `main.tex:516-540`).
 
-`creationDate` is the starting POSIX timestamp, `validityTime` is the slot duration (in the
-same time unit as timestamps), `startIndex` is the XMSS index of the first leaf certificate
-under this schedule (initially `2`, since index `0` signs the CA and index `1` signs the
-initial schedule), and `maxIndex` is the exclusive upper bound `2 ^ h` on XMSS indices. -/
+`creationDate` is the starting POSIX timestamp (in seconds) and `validityTime` is the slot
+duration in the same time unit (converted from Figure 4's minute-valued field via
+`TimeSchedule.ofMinutes`). `startIndex` is the XMSS index of the first leaf certificate under this
+schedule (initially `2`, since index `0` signs the CA and index `1` signs the initial schedule),
+and `maxIndex` is the exclusive upper bound `2 ^ h` on XMSS indices. -/
 @[ext]
 structure TimeSchedule where
   /-- Starting POSIX timestamp of the schedule (`Creation Date`, `main.tex:520`). -/
   creationDate : ℕ
-  /-- Duration of each validity interval (`Validity Time`, `main.tex:520`). -/
+  /-- Duration of each validity interval in timestamp units (`Validity Time`, `main.tex:520`). -/
   validityTime : ℕ
   /-- First XMSS leaf index allocated to leaf certificates (`Current Index`, `main.tex:520`). -/
   startIndex : ℕ
@@ -94,6 +118,15 @@ structure TimeSchedule where
   deriving DecidableEq, Repr
 
 namespace TimeSchedule
+
+/-- Construct a uniform-seconds `TimeSchedule` from a POSIX-seconds `creationDate` and a
+minute-denominated `validityMinutes` (`fig:schedule`, `main.tex:522, 528-529`). -/
+@[expose]
+def ofMinutes (creationDate validityMinutes startIndex maxIndex : ℕ) : TimeSchedule :=
+  { creationDate := creationDate
+    validityTime := 60 * validityMinutes
+    startIndex := startIndex
+    maxIndex := maxIndex }
 
 /-- Well-formedness predicate for a `TimeSchedule`: positive slot duration and starting index
 not exceeding `maxIndex`. -/
@@ -126,6 +159,25 @@ def slotStart (s : TimeSchedule) (i : ℕ) : ℕ :=
 def slotEnd (s : TimeSchedule) (i : ℕ) : ℕ :=
   s.slotStart i + s.validityTime
 
+/-- Effective certificate creation interval `s.validityTime - overlapMargin` when new certificates
+are generated `overlapMargin` time units before the prior certificate expires
+(`main.tex:453-459`). -/
+@[expose]
+def creationInterval (s : TimeSchedule) (overlapMargin : ℕ) : ℕ :=
+  s.validityTime - overlapMargin
+
+/-- Inclusive validity start (`notBefore`) of XMSS index `i` under schedule `s` with pre-expiry
+overlap margin `overlapMargin` (`main.tex:453-459`). -/
+@[expose]
+def overlapSlotStart (s : TimeSchedule) (overlapMargin i : ℕ) : ℕ :=
+  s.creationDate + (i - s.startIndex) * s.creationInterval overlapMargin
+
+/-- Exclusive validity end (`notAfter`) of XMSS index `i` under schedule `s` with pre-expiry
+overlap margin `overlapMargin` (`main.tex:453-459`). -/
+@[expose]
+def overlapSlotEnd (s : TimeSchedule) (overlapMargin i : ℕ) : ℕ :=
+  s.overlapSlotStart overlapMargin i + s.validityTime
+
 /-- End of the entire schedule horizon `s.creationDate + s.remainingCapacity * s.validityTime`. -/
 @[expose]
 def horizonEnd (s : TimeSchedule) : ℕ :=
@@ -135,6 +187,14 @@ def horizonEnd (s : TimeSchedule) : ℕ :=
 @[expose]
 def InSlot (s : TimeSchedule) (i t : ℕ) : Prop :=
   s.startIndex ≤ i ∧ i < s.maxIndex ∧ s.slotStart i ≤ t ∧ t < s.slotEnd i
+
+/-- Predicate asserting that timestamp `t` falls in the validity window of XMSS index `i` under
+schedule `s` with pre-expiry overlap margin `overlapMargin` (`main.tex:453-459`).
+At `overlapMargin = 0`, this reduces exactly to `s.InSlot i t`. -/
+@[expose]
+def InSlotWithOverlap (s : TimeSchedule) (overlapMargin i t : ℕ) : Prop :=
+  s.startIndex ≤ i ∧ i < s.maxIndex ∧
+    s.overlapSlotStart overlapMargin i ≤ t ∧ t < s.overlapSlotEnd overlapMargin i
 
 /-- Predicate asserting that `t` is at or after schedule creation and `i` is the exact
 in-bounds scheduled XMSS index for `t` (`main.tex:511-514`). -/
@@ -152,16 +212,18 @@ def update (s : TimeSchedule) (signIdx newCreationDate newValidityTime : ℕ) : 
     startIndex := signIdx + 1
     maxIndex := s.maxIndex }
 
-/-- Concrete example schedule from Figure 4 (`fig:schedule`, `main.tex:522`): creation date
-`1751720001`, validity time `240` minutes, starting index `2`, max index `65536`. -/
+/-- Concrete example schedule from Figure 4 (`fig:schedule`, `main.tex:522, 528-529`): POSIX
+creation timestamp `1751720001` s, `240` minutes (`14400` s) validity time, starting index `2`,
+max index `65536`. -/
 @[expose]
 def fig4Example : TimeSchedule :=
-  { creationDate := 1751720001
-    validityTime := defaultValidityMinutes
-    startIndex := 2
-    maxIndex := xmssTotalLeaves xmss16Height }
+  ofMinutes fig4CreationDate defaultValidityMinutes 2 (xmssTotalLeaves xmss16Height)
 
 instance (s : TimeSchedule) (i t : ℕ) : Decidable (s.InSlot i t) :=
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _))
+
+instance (s : TimeSchedule) (overlapMargin i t : ℕ) :
+    Decidable (s.InSlotWithOverlap overlapMargin i t) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _))
 
 instance (s : TimeSchedule) (i t : ℕ) : Decidable (s.IndexMatchesTime i t) :=
@@ -187,29 +249,53 @@ theorem update_startIndex (s : TimeSchedule) (i t Δ : ℕ) :
 theorem update_maxIndex (s : TimeSchedule) (i t Δ : ℕ) :
     (s.update i t Δ).maxIndex = s.maxIndex := rfl
 
+/-- Remaining certificate capacity equals `s.maxIndex - s.startIndex`. -/
+theorem remainingCapacity_eq (s : TimeSchedule) :
+    s.remainingCapacity = s.maxIndex - s.startIndex := rfl
+
+/-- Slot offset at timestamp `t` equals `(t - s.creationDate) / s.validityTime`. -/
+theorem slotOfTime_eq (s : TimeSchedule) (t : ℕ) :
+    s.slotOfTime t = (t - s.creationDate) / s.validityTime := rfl
+
+/-- Scheduled XMSS index at timestamp `t` equals `s.startIndex + s.slotOfTime t`. -/
+theorem scheduledIndex_eq (s : TimeSchedule) (t : ℕ) :
+    s.scheduledIndex t = s.startIndex + s.slotOfTime t := rfl
+
+/-- Start timestamp of index `i` equals `s.creationDate + (i - s.startIndex) * s.validityTime`. -/
+theorem slotStart_eq (s : TimeSchedule) (i : ℕ) :
+    s.slotStart i = s.creationDate + (i - s.startIndex) * s.validityTime := rfl
+
+/-- End timestamp of index `i` equals `s.slotStart i + s.validityTime`. -/
+theorem slotEnd_eq (s : TimeSchedule) (i : ℕ) :
+    s.slotEnd i = s.slotStart i + s.validityTime := rfl
+
+/-- Horizon end equals `s.creationDate + s.remainingCapacity * s.validityTime`. -/
+theorem horizonEnd_eq (s : TimeSchedule) :
+    s.horizonEnd = s.creationDate + s.remainingCapacity * s.validityTime := rfl
+
 /-- Slot duration between `slotStart` and `slotEnd` equals `s.validityTime`. -/
 @[simp]
 theorem slotEnd_sub_slotStart (s : TimeSchedule) (i : ℕ) :
     s.slotEnd i - s.slotStart i = s.validityTime := by
-  simp [slotEnd]
+  rw [s.slotEnd_eq, Nat.add_sub_cancel_left]
 
 /-- At the starting index `s.startIndex`, `slotStart` equals `s.creationDate`. -/
 @[simp]
 theorem slotStart_startIndex (s : TimeSchedule) :
     s.slotStart s.startIndex = s.creationDate := by
-  simp [slotStart]
+  rw [s.slotStart_eq, Nat.sub_self, Nat.zero_mul, Nat.add_zero]
 
 /-- At `s.creationDate`, the slot offset is `0`. -/
 @[simp]
 theorem slotOfTime_creationDate (s : TimeSchedule) :
     s.slotOfTime s.creationDate = 0 := by
-  simp [slotOfTime]
+  rw [s.slotOfTime_eq, Nat.sub_self, Nat.zero_div]
 
 /-- At `s.creationDate`, the scheduled index equals `s.startIndex`. -/
 @[simp]
 theorem scheduledIndex_creationDate (s : TimeSchedule) :
     s.scheduledIndex s.creationDate = s.startIndex := by
-  simp [scheduledIndex]
+  rw [s.scheduledIndex_eq, s.slotOfTime_creationDate, Nat.add_zero]
 
 /-- The slot offset is monotone in the timestamp `t`. -/
 @[gcongr]
@@ -240,41 +326,58 @@ theorem update_isWellFormed (s : TimeSchedule) {signIdx t Δ : ℕ}
 theorem fig4Example_isWellFormed : fig4Example.IsWellFormed := by
   exact ⟨by decide, by decide⟩
 
-/-- Remaining certificate capacity equals `s.maxIndex - s.startIndex`. -/
-theorem remainingCapacity_eq (s : TimeSchedule) :
-    s.remainingCapacity = s.maxIndex - s.startIndex := rfl
-
-/-- Slot offset at timestamp `t` equals `(t - s.creationDate) / s.validityTime`. -/
-theorem slotOfTime_eq (s : TimeSchedule) (t : ℕ) :
-    s.slotOfTime t = (t - s.creationDate) / s.validityTime := rfl
-
-/-- Scheduled XMSS index at timestamp `t` equals `s.startIndex + s.slotOfTime t`. -/
-theorem scheduledIndex_eq (s : TimeSchedule) (t : ℕ) :
-    s.scheduledIndex t = s.startIndex + s.slotOfTime t := rfl
-
-/-- Start timestamp of index `i` equals `s.creationDate + (i - s.startIndex) * s.validityTime`. -/
-theorem slotStart_eq (s : TimeSchedule) (i : ℕ) :
-    s.slotStart i = s.creationDate + (i - s.startIndex) * s.validityTime := rfl
-
-/-- End timestamp of index `i` equals `s.slotStart i + s.validityTime`. -/
-theorem slotEnd_eq (s : TimeSchedule) (i : ℕ) :
-    s.slotEnd i = s.slotStart i + s.validityTime := rfl
-
-/-- Horizon end equals `s.creationDate + s.remainingCapacity * s.validityTime`. -/
-theorem horizonEnd_eq (s : TimeSchedule) :
-    s.horizonEnd = s.creationDate + s.remainingCapacity * s.validityTime := rfl
-
 /-- Characterization of `TimeSchedule.InSlot`. -/
 theorem inSlot_iff (s : TimeSchedule) (i t : ℕ) :
     s.InSlot i t ↔
       s.startIndex ≤ i ∧ i < s.maxIndex ∧ s.slotStart i ≤ t ∧ t < s.slotEnd i :=
-  Iff.rfl
+  by rfl
+
+/-- Characterization of `TimeSchedule.InSlotWithOverlap`. -/
+theorem inSlotWithOverlap_iff (s : TimeSchedule) (overlapMargin i t : ℕ) :
+    s.InSlotWithOverlap overlapMargin i t ↔
+      s.startIndex ≤ i ∧ i < s.maxIndex ∧
+        s.overlapSlotStart overlapMargin i ≤ t ∧ t < s.overlapSlotEnd overlapMargin i :=
+  by rfl
+
+/-- With zero overlap margin, `creationInterval` equals `s.validityTime`. -/
+@[simp]
+theorem creationInterval_zero (s : TimeSchedule) :
+    s.creationInterval 0 = s.validityTime := rfl
+
+/-- With zero overlap margin, `overlapSlotStart` equals `s.slotStart`. -/
+@[simp]
+theorem overlapSlotStart_zero (s : TimeSchedule) (i : ℕ) :
+    s.overlapSlotStart 0 i = s.slotStart i := rfl
+
+/-- With zero overlap margin, `overlapSlotEnd` equals `s.slotEnd`. -/
+@[simp]
+theorem overlapSlotEnd_zero (s : TimeSchedule) (i : ℕ) :
+    s.overlapSlotEnd 0 i = s.slotEnd i := rfl
+
+/-- With zero overlap margin, `InSlotWithOverlap` reduces to `InSlot`. -/
+theorem inSlotWithOverlap_zero_iff (s : TimeSchedule) (i t : ℕ) :
+    s.InSlotWithOverlap 0 i t ↔ s.InSlot i t :=
+  by rfl
+
+/-- Effective creation interval equals `s.validityTime - overlapMargin`. -/
+theorem creationInterval_eq (s : TimeSchedule) (overlapMargin : ℕ) :
+    s.creationInterval overlapMargin = s.validityTime - overlapMargin := rfl
+
+/-- Overlap slot start equals `s.creationDate + (i - s.startIndex) * s.creationInterval
+overlapMargin`. -/
+theorem overlapSlotStart_eq (s : TimeSchedule) (overlapMargin i : ℕ) :
+    s.overlapSlotStart overlapMargin i =
+      s.creationDate + (i - s.startIndex) * s.creationInterval overlapMargin := rfl
+
+/-- Overlap slot end equals `s.overlapSlotStart overlapMargin i + s.validityTime`. -/
+theorem overlapSlotEnd_eq (s : TimeSchedule) (overlapMargin i : ℕ) :
+    s.overlapSlotEnd overlapMargin i = s.overlapSlotStart overlapMargin i + s.validityTime := rfl
 
 /-- Characterization of `TimeSchedule.IndexMatchesTime`. -/
 theorem indexMatchesTime_iff (s : TimeSchedule) (i t : ℕ) :
     s.IndexMatchesTime i t ↔
       s.creationDate ≤ t ∧ i = s.scheduledIndex t ∧ i < s.maxIndex :=
-  Iff.rfl
+  by rfl
 
 end TimeSchedule
 
@@ -353,6 +456,17 @@ def ofSchedule (s : TimeSchedule) (i : ℕ) (pk : List Bool) (trueTime : ℕ) : 
     subjectPubKey := pk
     issueTime := trueTime }
 
+/-- Construct a scheduled leaf certificate for XMSS index `i` under schedule `s` with pre-expiry
+overlap margin `overlapMargin` at physical issuance time `trueTime` (`main.tex:453-459`). -/
+@[expose]
+def ofScheduleWithOverlap (s : TimeSchedule) (overlapMargin i : ℕ) (pk : List Bool)
+    (trueTime : ℕ) : LeafCert :=
+  { xmssIndex := i
+    notBefore := s.overlapSlotStart overlapMargin i
+    notAfter := s.overlapSlotEnd overlapMargin i
+    subjectPubKey := pk
+    issueTime := trueTime }
+
 /-- An expired certificate is not valid at `t`. -/
 theorem not_isValidAt_of_isExpiredAt {c : LeafCert} {t : ℕ} (h : c.IsExpiredAt t) :
     ¬ c.IsValidAt t := by
@@ -369,12 +483,30 @@ theorem not_isValidAt_of_isNotYetValidAt {c : LeafCert} {t : ℕ} (h : c.IsNotYe
 @[simp]
 theorem validityDuration_ofSchedule (s : TimeSchedule) (i : ℕ) (pk : List Bool) (t : ℕ) :
     (ofSchedule s i pk t).validityDuration = s.validityTime := by
-  simp [ofSchedule, validityDuration, TimeSchedule.slotEnd]
+  simp [ofSchedule, validityDuration, s.slotEnd_eq]
+
+/-- An overlap-scheduled certificate also has nominal validity duration `s.validityTime`. -/
+@[simp]
+theorem validityDuration_ofScheduleWithOverlap (s : TimeSchedule) (overlapMargin i : ℕ)
+    (pk : List Bool) (t : ℕ) :
+    (ofScheduleWithOverlap s overlapMargin i pk t).validityDuration = s.validityTime := by
+  simp [ofScheduleWithOverlap, validityDuration, s.overlapSlotEnd_eq]
+
+/-- At zero overlap margin, `ofScheduleWithOverlap` equals `ofSchedule`. -/
+@[simp]
+theorem ofScheduleWithOverlap_zero (s : TimeSchedule) (i : ℕ) (pk : List Bool) (t : ℕ) :
+    ofScheduleWithOverlap s 0 i pk t = ofSchedule s i pk t := rfl
 
 /-- XMSS leaf index of a scheduled leaf certificate. -/
 @[simp]
 theorem ofSchedule_xmssIndex (s : TimeSchedule) (i : ℕ) (pk : List Bool) (t : ℕ) :
     (ofSchedule s i pk t).xmssIndex = i := rfl
+
+/-- XMSS leaf index of an overlap-scheduled leaf certificate. -/
+@[simp]
+theorem ofScheduleWithOverlap_xmssIndex (s : TimeSchedule) (overlapMargin i : ℕ)
+    (pk : List Bool) (t : ℕ) :
+    (ofScheduleWithOverlap s overlapMargin i pk t).xmssIndex = i := rfl
 
 /-- `notBefore` timestamp of a scheduled leaf certificate. -/
 @[simp]
@@ -402,7 +534,7 @@ theorem exposureWindow_eq (c : LeafCert) :
 /-- Characterization of `LeafCert.IsCRQCSafe`. -/
 theorem isCRQCSafe_iff (c : LeafCert) (crqcBreakTime : ℕ) :
     c.IsCRQCSafe crqcBreakTime ↔ c.exposureWindow < crqcBreakTime :=
-  Iff.rfl
+  by rfl
 
 end LeafCert
 

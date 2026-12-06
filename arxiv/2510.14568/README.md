@@ -6,7 +6,7 @@ Lean 4 (`v4.36.0`) formalization of Niccolo' Castronuovo, Alberto Dennunzio, and
 Every compiled definition, lemma, theorem, corollary, remark/observation, algorithm, and example in
 `main.tex` is formalized unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero megatheorem axioms, and
-genuinely computable decision procedures (`decomposition`, `decideInjective`, `decideExpansive`,
+genuinely computable decision procedures (`decideInjective`, `decideExpansive`,
 `decideExpansiveAbelian`, `decideExpansiveSimpleProd`, and their `Decidable` instances).
 
 ## Source & Attribution
@@ -30,8 +30,8 @@ and the algebraic characterization and mixing criterion for linear cellular auto
 
 ## Main Results & Source Mapping
 
-All public declarations live in `namespace Papers.arxiv_2510_14568` and are exported via
-`Papers/arxiv_2510_14568.lean`. Note that Appendix A of `main.tex`
+All public declarations live in `namespace Papers.arxiv_2510_14568` across the modules in
+`Papers/arxiv_2510_14568/`. Note that Appendix A of `main.tex`
 (lines 1203–1389) is enclosed in `\begin{comment}...\end{comment}` and is not part of the compiled
 document; the main body contains 17 core statements (5 definitions, 3 lemmas, 7 theorems,
 1 corollary, 1 algorithm) plus 2 remarks/observations and 1 example, all formalized below.
@@ -78,7 +78,6 @@ In addition to `exists_injective_transitive_not_expansive` (Example 1 on `(ℤ/2
 
 ## Module Structure
 
-- `Papers/arxiv_2510_14568.lean`: root export module importing all 13 submodules.
 - `Papers/arxiv_2510_14568/Defs.lean`: shift, Tychonoff distance, `GCA`, `LocalGCA`,
   Curtis–Hedlund–Lyndon, Definitions 1, 2, and 4, fully invariant subgroups, invariantly simple
   groups.
@@ -102,8 +101,9 @@ In addition to `exists_injective_transitive_not_expansive` (Example 1 on `(ℤ/2
   invariantly simple groups as direct powers of finite simple groups.
 - `Papers/arxiv_2510_14568/SimpleProducts.lean`: structure theorem for injective GCAs on products
   of isomorphic finite non-abelian simple groups, Definition 5, Equation `(Delta)`, and Theorem 5.
-- `Papers/arxiv_2510_14568/Decomposition.lean`: computable `CosetGroup`, Algorithm 1
-  (`decomposition`), Theorem 4 (`rem`), Theorem 6 (`espimplicatrans`), and Observation / Remark 2.
+- `Papers/arxiv_2510_14568/Decomposition.lean`: computable `CosetGroup` and
+  `LocalGCA.quotientCoset`, Algorithm 1 (`decomposition`), Theorem 4 (`rem`), Theorem 6
+  (`espimplicatrans`), and Observation / Remark 2.
 - `Papers/arxiv_2510_14568/CompLaurent.lean`: computable sparse Laurent polynomials (`CompLaurent`),
   computable characteristic polynomial and order/degree tests, and computable abelian invariantly
   simple decision procedures.
@@ -116,6 +116,5 @@ In addition to `exists_injective_transitive_not_expansive` (Example 1 on `(ℤ/2
   `TauCeti.Algebra.Polynomial.Laurent.Coeff`.
 - **Mathlib**: finite and simple groups (`Subgroup`, `QuotientGroup`, `IsSimpleGroup`,
   `alternatingGroup`, `MulAut`, `orderOf`), Laurent polynomials and formal Laurent/power series
-  (`LaurentPolynomial`, `LaurentSeries`, `PowerSeries`, `Matrix.charpoly`, `ZMod`), colex ordering
-  (`Mathlib.Combinatorics.Colex`), and product/discrete topology (`DiscreteTopology`,
-  `CompactSpace`).
+  (`LaurentPolynomial`, `LaurentSeries`, `PowerSeries`, `Matrix.charpoly`, `ZMod`), and
+  product/discrete topology (`DiscreteTopology`, `CompactSpace`).

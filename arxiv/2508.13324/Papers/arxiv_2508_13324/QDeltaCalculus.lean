@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leandro Lyra Braga Dognini, Constantino
-   Tsallis, "Generalized Algebra Grounded on Nonadditive Entropies", arXiv:2508.13324,
-   https://arxiv.org/abs/2508.13324, DOI: https://doi.org/10.1063/5.0297601. Original paper
+   Tsallis, "Generalized Algebra Grounded on Nonadditive Entropies", arXiv:2508.13324v2,
+   https://arxiv.org/abs/2508.13324v2, DOI: https://doi.org/10.1063/5.0297601. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,12 +23,12 @@ import PaperLib.Data.EReal.Scaling
 import TauCeti.Data.EReal.Operations
 
 /-!
-# $(q, \delta)$-Deformed Calculus (`arXiv:2508.13324`, Section 2 and Appendix)
+# $(q, \delta)$-Deformed Calculus (`arXiv:2508.13324v2`, Section 2 and Appendix)
 
 This module formalizes the $(q, \delta)$-generalized logarithm $\ln_{q,\delta}$, exponential
 $\exp_{q,\delta}$, product $\otimes_{q,\delta}$, and sum $\oplus_{q,\delta}$ on $[0, \infty]$
-and $[-\infty, \infty]$ from Section 2 (`\label{sec2}`) and the Appendix (`\label{appx}`) of
-Dognini and Tsallis (`arXiv:2508.13324`), built directly on `EReal.signedPow` and
+and $[-\infty, \infty]$ from Section 2 (`main.tex:177–396`) and the Appendix (`main.tex:518–650`)
+of Dognini and Tsallis (`arXiv:2508.13324v2`), built directly on `EReal.signedPow` and
 `InformationTheory.{qLog, qExp, qProd}`.
 
 ## Main declarations
@@ -62,33 +62,32 @@ Dognini and Tsallis (`arXiv:2508.13324`), built directly on `EReal.signedPow` an
 
 ## Source correspondence
 
-From `main.tex` (`main.tex:171`; Section 2 `sec2`, lines 176–390;
-Appendix `appx`, lines 512–646):
-- Eqs. (13)–(16) (`main.tex:178–216, 513–526`):
-  - `main.tex:178–182`: `qdLog`, `qdLog_def`, `qdLog_one_one`, reductions.
-  - `main.tex:192–198`: `range_qdLog_eq_Ici`, `range_qdLog_eq_univ`, `range_qdLog_eq_Iic`.
-  - `eqImgEquivalence` (`main.tex:200–202, 513–526`): `mem_range_qdLog_iff`.
-  - `main.tex:204–216`: `qdExp`, `qdExp_def`, `qdExp_qdLog`, `qdLog_qdExp`, `qdExp_mul_qdExp`.
-  - Nonadditivity display (`main.tex:218–225`): `qdLog_mul`, `exists_qdLog_mul_ne_add`.
-- Eqs. (17)–(23) (`main.tex:228–296, 527–593`):
-  - `eqQDProduct` (`main.tex:228–244`): `qdProd`, `qdProd_def`, `qdLog_qdProd`,
+From `main.tex` (`main.tex:172`; Section 2, lines 177–396; Appendix, lines 518–650):
+- Eqs. (13)–(16) (`main.tex:179–217, 519–531`):
+  - `main.tex:179–183`: `qdLog`, `qdLog_def`, `qdLog_one_one`, reductions.
+  - `main.tex:193–199`: `range_qdLog_eq_Ici`, `range_qdLog_eq_univ`, `range_qdLog_eq_Iic`.
+  - Eq. (15) (`main.tex:201–203, 519–531`): `mem_range_qdLog_iff`.
+  - `main.tex:205–217`: `qdExp`, `qdExp_def`, `qdExp_qdLog`, `qdLog_qdExp`, `qdExp_mul_qdExp`.
+  - Nonadditivity display (`main.tex:219–226`): `qdLog_mul`, `exists_qdLog_mul_ne_add`.
+- Eqs. (17)–(23) (`main.tex:228–297, 533–599`):
+  - Eqs. (17)–(18) (`main.tex:228–245`): `qdProd`, `qdProd_def`, `qdLog_qdProd`,
     `mem_range_add_qdLog_iff`.
-  - `generalizedProduct` (`main.tex:246–264, 527–546`): `qdProd_one_left_eq`, `qdProd_of_lt_one`,
-    `qdProd_of_one_lt_of_mem_range`, `qdLog_qdProd_of_nonneg` (`main.tex:257`), `qdProd_exp_add`.
-  - `eqQDProductNeutral` (`main.tex:266–270, 548–563`): `qdProd_comm`, `qdProd_one_left`,
+  - Eq. (19) (`main.tex:247–265, 533–552`): `qdProd_one_left_eq`, `qdProd_of_lt_one`,
+    `qdProd_of_one_lt_of_mem_range`, `qdLog_qdProd_of_nonneg` (`main.tex:258`), `qdProd_exp_add`.
+  - Eq. (20) (`main.tex:268–270, 554–569`): `qdProd_comm`, `qdProd_one_left`,
     `qdProd_one_right`.
-  - `eqQDProductZero` (`main.tex:272–276, 565–593`): `qdProd_zero_right`, `qdProd_zero_left`.
-  - `conditionsProductAssoc` (`main.tex:279–290`): `qdProd_assoc_of_mem_range`.
-- Eqs. (24)–(32) (`main.tex:299–386, 595–644`):
-  - `generalizedSum` (`main.tex:299–313`): `qdSum`, `qdSum_def`, `qdSumAux`, `qdSumAux_def`,
-    `qdSumAux_one_one` (`main.tex:305`), `qdSumAux_one_right` (`main.tex:307`).
-  - `eqQDSumEquivalence` (`main.tex:315–317`): `mem_range_qdSumAux_iff`.
-  - `eqQDSumExplicit` (`main.tex:319–328, 595–612`): `qdSum_one_left_eq`, `qdSum_of_lt_one`,
-    `qdSum_of_one_lt_of_mem_range`, `exp_qdLog_qdSum`, `exp_qdLog_qdSum_of_nonneg` (`main.tex:326`).
-  - `eqQDSumNeutral` (`main.tex:330–334, 614–644`): `qdSum_comm`,
+  - Eq. (21) (`main.tex:272–277, 571–599`): `qdProd_zero_right`, `qdProd_zero_left`.
+  - Eq. (22) (`main.tex:280–291`): `qdProd_assoc_of_mem_range`.
+- Eqs. (24)–(30) (`main.tex:300–390, 601–650`):
+  - Eqs. (24)–(25) (`main.tex:300–314`): `qdSum`, `qdSum_def`, `qdSumAux`, `qdSumAux_def`,
+    `qdSumAux_one_one` (`main.tex:306`), `qdSumAux_one_right` (`main.tex:308`).
+  - Eq. (26) (`main.tex:316–318`): `mem_range_qdSumAux_iff`.
+  - Eq. (27) (`main.tex:320–329, 601–618`): `qdSum_one_left_eq`, `qdSum_of_lt_one`,
+    `qdSum_of_one_lt_of_mem_range`, `exp_qdLog_qdSum`, `exp_qdLog_qdSum_of_nonneg` (`main.tex:327`).
+  - Eq. (28) (`main.tex:331–335, 620–650`): `qdSum_comm`,
     `qdSum_zero_right_of_one_le`, `qdSum_zero_left_of_one_le`, `qdSum_zero_right_of_lt_one`.
-  - `conditionsSumAssoc` (`main.tex:336–351`): `qdSum_assoc_of_mem_range`.
-  - `conditionsSumDistributive` (`main.tex:360–377`, and `main.tex:171` for $\delta = 1$):
+  - Eq. (29) (`main.tex:337–352`): `qdSum_assoc_of_mem_range`.
+  - Eq. (30) (`main.tex:361–378`, and `main.tex:172` for $\delta = 1$):
     `qdProd_qdSum_distrib_of_mem_range`, `qdSum_qdProd_distrib_of_mem_range`,
     `qProd_qdSum_one_right_distrib_of_mem_range`.
 
@@ -98,23 +97,24 @@ Several formulas in `main.tex` require side conditions or
 signed-power adjustments on the extended half-line; each source divergence is documented by a
 counterexample and proved in sharp repaired form:
 
-- **Outer signed power in exponential multiplication** (`main.tex:209–216`): The exponential
+- **Outer signed power in exponential multiplication** (`main.tex:210–217`): The exponential
   multiplication identity omits the sign-preserving marker `|\cdot|_\pm^\delta` on the outer
   exponent, printing `(\dots)^\delta`. At `(q, δ, x, y) = (2, 2, -1, 0)`, all range hypotheses
   hold yet `(qdExp 2 2 (-1)) * (qdExp 2 2 0) = 1 / 2 ≠ ⊤ = qdExp 2 2 ((-1)^2)`
   (`erratum_qdExp_mul_qdExp_unsigned_pow_witness`). Restored in `qdExp_mul_qdExp` using
   `.signedPow δ`.
-- **Range condition in the $(q, \delta)$-product bracket formula** (`main.tex:251, 537`): The
-  bracket formula in `\label{generalizedProduct}` diverges for `q > 1` outside the
+- **Range condition in the $(q, \delta)$-product bracket formula** (`main.tex:252, 543`): The
+  bracket formula in Eq. (19) diverges for `q > 1` outside the
   `ln_{q,δ}`-range because `0^{1/(1-q)} = ⊤ ≠ 0`. Counterexample at `(q, δ, x, y) = (2, 1, 3, 3)`
   (`erratum_qdProd_bracket_of_one_lt_witness`); repaired under the range condition in
   `qdProd_of_one_lt_of_mem_range`.
-- **Range condition in the $(q, \delta)$-sum bracket formula** (`main.tex:320, 601–608`): The
-  bracket formula in `\label{eqQDSumExplicit}` diverges for `q > 1` when `h_{q,δ}(x, y)` leaves
-  the `ln_{q,δ}`-range. Counterexample at `(q, δ, x, y) = (2, 1, 2, 2)`
+- **Range condition in the $(q, \delta)$-sum bracket formula** (`main.tex:321, 607–614`): The
+  bracket formula in Eq. (27) diverges for `q > 1` when `h_{q,δ}(x, y)` leaves
+  the `ln_{q,δ}`-range (and Appendix `main.tex:609` also drops the outer exponent `1/(1-q)`).
+  Counterexample at `(q, δ, x, y) = (2, 1, 2, 2)`
   (`erratum_qdSum_bracket_of_one_lt_witness`); repaired under the range condition in
   `qdSum_of_one_lt_of_mem_range`.
-- **Entropic nonadditivity quantifier** (`main.tex:223–225`): Universal nonadditivity
+- **Entropic nonadditivity quantifier** (`main.tex:220–226`): Universal nonadditivity
   `\ln_{q,δ}(xy) ≠ \ln_{q,δ} x + \ln_{q,δ} y` fails at `x = 1` (`qdLog_one_mul`), at
   `(q, δ) = (1, 2)` with `(2, 1/2)` (`erratum_qdLog_mul_eq_add_one_two`), and even for
   `x, y > 1` at `(q, δ) = (0, 1/2)` with `(3, 3)` (`erratum_qdLog_mul_eq_add_zero_half`).
@@ -122,7 +122,7 @@ counterexample and proved in sharp repaired form:
   `(1, ∞)^2`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -137,22 +137,27 @@ section CoreDefs
 
 /-- The $(q, \delta)$-logarithm $\ln_{q,\delta} : [0, \infty] \to [-\infty, \infty]$, defined
 for $q, \delta \in \mathbb{R}$ as $|\ln_q z|_\pm^\delta$. -/
+@[nolint defsWithUnderscore]
 def qdLog (q δ : ℝ) (z : ℝ≥0∞) : EReal :=
   (qLog q z).signedPow δ
 
 /-- Definitional unfolding of `qdLog`. -/
-lemma qdLog_def (q δ : ℝ) (z : ℝ≥0∞) : qdLog q δ z = (qLog q z).signedPow δ := rfl
+lemma qdLog_def (q δ : ℝ) (z : ℝ≥0∞) : qdLog q δ z = (qLog q z).signedPow δ := by
+  unfold qdLog; rfl
 
 /-- The $(q, \delta)$-exponential $\exp_{q,\delta} : [-\infty, \infty] \to [0, \infty]$,
 defined as $\exp_q(|z|_\pm^{1/\delta})$. -/
+@[nolint defsWithUnderscore]
 def qdExp (q δ : ℝ) (z : EReal) : ℝ≥0∞ :=
   qExp q (z.signedPow δ⁻¹)
 
 /-- Definitional unfolding of `qdExp`. -/
-lemma qdExp_def (q δ : ℝ) (z : EReal) : qdExp q δ z = qExp q (z.signedPow δ⁻¹) := rfl
+lemma qdExp_def (q δ : ℝ) (z : EReal) : qdExp q δ z = qExp q (z.signedPow δ⁻¹) := by
+  unfold qdExp; rfl
 
 /-- The $(q, \delta)$-product $x \otimes_{q,\delta} y = \exp_{q,\delta}(\ln_{q,\delta} x +
 \ln_{q,\delta} y)$ when the sum lies in $\mathrm{range}(\ln_{q,\delta})$, and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 def qdProd (q δ : ℝ) (x y : ℝ≥0∞) : ℝ≥0∞ :=
   @ite ℝ≥0∞ (qdLog q δ x + qdLog q δ y ∈ Set.range (qdLog q δ)) (Classical.propDecidable _)
     (qdExp q δ (qdLog q δ x + qdLog q δ y)) 0
@@ -161,19 +166,23 @@ def qdProd (q δ : ℝ) (x y : ℝ≥0∞) : ℝ≥0∞ :=
 lemma qdProd_def (q δ : ℝ) (x y : ℝ≥0∞) :
     qdProd q δ x y =
       @ite ℝ≥0∞ (qdLog q δ x + qdLog q δ y ∈ Set.range (qdLog q δ)) (Classical.propDecidable _)
-        (qdExp q δ (qdLog q δ x + qdLog q δ y)) 0 := rfl
+        (qdExp q δ (qdLog q δ x + qdLog q δ y)) 0 := by
+  unfold qdProd; rfl
 
 /-- Auxiliary $(q, \delta)$-sum kernel $h_{q,\delta}(x, y) = \ln(\exp(\ln_{q,\delta} x) +
 \exp(\ln_{q,\delta} y))$. -/
+@[nolint defsWithUnderscore]
 def qdSumAux (q δ : ℝ) (x y : ℝ≥0∞) : EReal :=
   ENNReal.log (EReal.exp (qdLog q δ x) + EReal.exp (qdLog q δ y))
 
 /-- Definitional unfolding of `qdSumAux`. -/
 lemma qdSumAux_def (q δ : ℝ) (x y : ℝ≥0∞) :
-    qdSumAux q δ x y = ENNReal.log (EReal.exp (qdLog q δ x) + EReal.exp (qdLog q δ y)) := rfl
+    qdSumAux q δ x y = ENNReal.log (EReal.exp (qdLog q δ x) + EReal.exp (qdLog q δ y)) := by
+  unfold qdSumAux; rfl
 
 /-- The $(q, \delta)$-sum $x \oplus_{q,\delta} y = \exp_{q,\delta}(h_{q,\delta}(x, y))$ when
 $h_{q,\delta}(x, y) \in \mathrm{range}(\ln_{q,\delta})$, and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 def qdSum (q δ : ℝ) (x y : ℝ≥0∞) : ℝ≥0∞ :=
   @ite ℝ≥0∞ (qdSumAux q δ x y ∈ Set.range (qdLog q δ)) (Classical.propDecidable _)
     (qdExp q δ (qdSumAux q δ x y)) 0
@@ -182,7 +191,8 @@ def qdSum (q δ : ℝ) (x y : ℝ≥0∞) : ℝ≥0∞ :=
 lemma qdSum_def (q δ : ℝ) (x y : ℝ≥0∞) :
     qdSum q δ x y =
       @ite ℝ≥0∞ (qdSumAux q δ x y ∈ Set.range (qdLog q δ)) (Classical.propDecidable _)
-        (qdExp q δ (qdSumAux q δ x y)) 0 := rfl
+        (qdExp q δ (qdSumAux q δ x y)) 0 := by
+  unfold qdSum; rfl
 
 /-- Evaluation of `qdProd` when $\ln_{q,\delta} x + \ln_{q,\delta} y$ lies in the range of
 $\ln_{q,\delta}$. -/
@@ -346,7 +356,7 @@ private lemma zero_le_one_add_iff_neg_one_le (x : EReal) :
     rw [← EReal.coe_one, EReal.coe_add_top]
     simp
 
-/-- Exact range equivalence (`\label{eqImgEquivalence}`): for all $q \in \mathbb{R}$,
+/-- Exact range equivalence (Eq. (15), `main.tex:201–203`): for all $q \in \mathbb{R}$,
 $\delta > 0$, and $z \in [-\infty, \infty]$,
 $z \in \mathrm{range}(\ln_{q,\delta}) \iff 0 \le 1 + |1 - q|_\pm^\delta z$. -/
 theorem mem_range_qdLog_iff (q : ℝ) {δ : ℝ} (hδ : 0 < δ) (z : EReal) :
@@ -555,7 +565,7 @@ private lemma qLog_add_mul_eq_qLog_mul_of_mem {q : ℝ} {a b : ℝ≥0∞}
         have hbtop := (ENNReal.toReal_pos_iff.mp hb).2
         exact (qLog_mul_of_pos_of_lt_top ha0 hatop hb0 hbtop).symm
 
-/-- Multiplication identity for $\exp_{q,\delta}$ (`main.tex:209–216`): for $\delta > 0$ and
+/-- Multiplication identity for $\exp_{q,\delta}$ (`main.tex:210–217`): for $\delta > 0$ and
 $x, y, \bigl(|x|_\pm^{1/\delta} + |y|_\pm^{1/\delta} + (1 - q)|xy|_\pm^{1/\delta}\bigr)_\pm^\delta
 \in \mathrm{range}(\ln_{q,\delta})$,
 $\exp_{q,\delta}(x) \exp_{q,\delta}(y) = \exp_{q,\delta}\bigl((|x|_\pm^{1/\delta} +
@@ -582,7 +592,7 @@ theorem qdExp_mul_qdExp {q δ : ℝ} (hδ : 0 < δ) {x y : EReal}
     EReal.signedPow_signedPow_inv _ hδ, EReal.signedPow_signedPow_inv _ hδ,
     qLog_add_mul_eq_qLog_mul_of_mem hmem, qExp_qLog]
 
-/-- **Counterexample to the unsigned outer power** (`main.tex:209–216`): replacing the outer signed
+/-- **Counterexample to the unsigned outer power** (`main.tex:210–217`): replacing the outer signed
 power $|\cdot|_\pm^\delta$ in the exponential multiplication formula by the printed unsigned power
 $(\cdot)^\delta$ fails even when all range hypotheses hold. At $(q, \delta, x, y) = (2, 2, -1, 0)$,
 all three expressions lie in $\mathrm{range}(\ln_{2,2}) = [-\infty, 1]$, yet
@@ -830,7 +840,7 @@ $y \in [0, \infty]$. -/
     exact ⟨y, rfl⟩
   rw [qdProd_of_mem hmem, qdLog_one_right, zero_add, qdExp_qdLog hδ]
 
-/-- Right neutral element $x \otimes_{q,\delta} 1 = x$ (`\label{eqQDProductNeutral}`) for all
+/-- Right neutral element $x \otimes_{q,\delta} 1 = x$ (Eq. (20), `main.tex:268–270`) for all
 $\delta > 0$ and $x \in [0, \infty]$. -/
 @[simp, grind =] theorem qdProd_one_right {q δ : ℝ} (hδ : 0 < δ) (x : ℝ≥0∞) :
     qdProd q δ x 1 = x := by
@@ -855,7 +865,7 @@ theorem qdLog_qdProd {q δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
     qdLog q δ (qdProd q δ x y) = qdLog q δ x + qdLog q δ y := by
   rw [qdProd_of_mem h, qdLog_qdExp hδ h]
 
-/-- Range membership criterion (`\label{eqQDProduct}`): for $\delta > 0$,
+/-- Range membership criterion (Eq. (18), `main.tex:241–245`): for $\delta > 0$,
 $\ln_{q,\delta} x + \ln_{q,\delta} y \in \mathrm{range}(\ln_{q,\delta}) \iff
 0 \le 1 + |1 - q|_\pm^\delta (\ln_{q,\delta} x + \ln_{q,\delta} y)$. -/
 theorem mem_range_add_qdLog_iff {q δ : ℝ} (hδ : 0 < δ) (x y : ℝ≥0∞) :
@@ -863,7 +873,7 @@ theorem mem_range_add_qdLog_iff {q δ : ℝ} (hδ : 0 < δ) (x y : ℝ≥0∞) :
       0 ≤ 1 + ((1 - q : ℝ) : EReal).signedPow δ * (qdLog q δ x + qdLog q δ y) :=
   mem_range_qdLog_iff q hδ (qdLog q δ x + qdLog q δ y)
 
-/-- Explicit logarithm law for $\otimes_{q,\delta}$ (`main.tex:257`): for $\delta > 0$ and
+/-- Explicit logarithm law for $\otimes_{q,\delta}$ (`main.tex:258`): for $\delta > 0$ and
 $x, y \in [0, \infty]$ with $0 \le 1 + |1 - q|_\pm^\delta (\ln_{q,\delta} x + \ln_{q,\delta} y)$,
 $\ln_{q,\delta}(x \otimes_{q,\delta} y) = \ln_{q,\delta} x + \ln_{q,\delta} y$. -/
 theorem qdLog_qdProd_of_nonneg {q δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
@@ -901,7 +911,7 @@ private lemma bracket_eq_zero_of_lt_one_of_not_mem {q δ : ℝ} (hq : q < 1) (h�
     ← EReal.coe_one, ← EReal.coe_neg, ← EReal.coe_add, add_neg_cancel, EReal.coe_zero,
     EReal.toENNReal_zero, ENNReal.zero_rpow_of_pos (inv_pos.mpr (sub_pos.mpr hq))]
 
-/-- Explicit $(q, \delta)$-product formula at $q = 1$ (`\label{generalizedProduct}`):
+/-- Explicit $(q, \delta)$-product formula at $q = 1$ (Eq. (19), `main.tex:247–255`):
 for $\delta > 0$ and $x, y \in [0, \infty]$,
 $x \otimes_{1,\delta} y =
 \exp\bigl((|\ln x|_\pm^\delta + |\ln y|_\pm^\delta)_\pm^{\delta^{-1}}\bigr)$. -/
@@ -913,7 +923,7 @@ theorem qdProd_one_left_eq {δ : ℝ} (hδ : 0 < δ) (x y : ℝ≥0∞) :
     trivial
   rw [qdProd_of_mem hmem, qdLog_one_left, qdLog_one_left, qdExp_one_left]
 
-/-- Explicit bracket formula for $\otimes_{q,\delta}$ when $q < 1$ (`\label{generalizedProduct}`),
+/-- Explicit bracket formula for $\otimes_{q,\delta}$ when $q < 1$ (Eq. (19), `main.tex:247–255`),
 valid unconditionally on $[0, \infty]$. -/
 theorem qdProd_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) (x y : ℝ≥0∞) :
     qdProd q δ x y =
@@ -923,7 +933,7 @@ theorem qdProd_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) (x y : ℝ≥0
   · rw [qdProd_of_mem hmem, qdExp_eq_bracket_of_ne_one_of_mem hq.ne hδ hmem]
   · rw [qdProd_of_not_mem hmem, bracket_eq_zero_of_lt_one_of_not_mem hq hδ hmem]
 
-/-- Explicit bracket formula for $\otimes_{q,\delta}$ when $q > 1$ (`\label{generalizedProduct}`),
+/-- Explicit bracket formula for $\otimes_{q,\delta}$ when $q > 1$ (Eq. (19), `main.tex:247–255`),
 valid under the range condition
 $\ln_{q,\delta} x + \ln_{q,\delta} y \in \mathrm{range}(\ln_{q,\delta})$. -/
 theorem qdProd_of_one_lt_of_mem_range {q δ : ℝ} (hq : 1 < q) (hδ : 0 < δ) {x y : ℝ≥0∞}
@@ -933,7 +943,7 @@ theorem qdProd_of_one_lt_of_mem_range {q δ : ℝ} (hq : 1 < q) (hδ : 0 < δ) {
         (qdLog q δ x + qdLog q δ y)) 0 - 1).signedPow δ⁻¹).toENNReal) ^ (1 - q)⁻¹ := by
   rw [qdProd_of_mem h, qdExp_eq_bracket_of_ne_one_of_mem hq.ne' hδ h]
 
-/-- **Counterexample to the unguarded $(q, \delta)$-product bracket formula** (`main.tex:251, 537`):
+/-- **Counterexample to the unguarded $(q, \delta)$-product bracket formula** (`main.tex:252, 543`):
 for $q = 2 > 1$, $\delta = 1$, $x = y = 3$,
 $\ln_{2,1}(3) + \ln_{2,1}(3) = 4/3 \notin \mathrm{range}(\ln_{2,1}) = [-\infty, 1]$, so
 $3 \otimes_{2,1} 3 = 0$, whereas the printed bracket formula evaluates to $0^{-1} = \top \ne 0$. -/
@@ -968,7 +978,7 @@ theorem erratum_qdProd_bracket_of_one_lt_witness :
   rw [hbr, hprod]
   exact ENNReal.top_ne_zero
 
-/-- Right multiplication by $0$ (`\label{eqQDProductZero}`): for $\delta > 0$ and
+/-- Right multiplication by $0$ (Eq. (21), `main.tex:272–277`): for $\delta > 0$ and
 $x \in [0, \infty]$, $x \otimes_{q,\delta} 0 =
 \bigl(1 + |(x^{1-q} - 1)^\delta - 1|_\pm^{\delta^{-1}}\bigr)^{1/(1-q)}$ if $q < 1$ and $1 < x$,
 and $0$ otherwise. -/
@@ -1035,7 +1045,7 @@ theorem qdProd_zero_right {q δ : ℝ} (hδ : 0 < δ) (x : ℝ≥0∞) :
         EReal.coe_add_top, EReal.toENNReal_top,
         ENNReal.top_rpow_of_neg (inv_neg''.mpr (sub_neg.mpr hgt))]
 
-/-- Left multiplication by $0$ (`\label{eqQDProductZero}`): for $\delta > 0$ and
+/-- Left multiplication by $0$ (Eq. (21), `main.tex:272–277`): for $\delta > 0$ and
 $y \in [0, \infty]$, $0 \otimes_{q,\delta} y$ agrees with $y \otimes_{q,\delta} 0$. -/
 theorem qdProd_zero_left {q δ : ℝ} (hδ : 0 < δ) (y : ℝ≥0∞) :
     qdProd q δ 0 y =
@@ -1045,8 +1055,8 @@ theorem qdProd_zero_left {q δ : ℝ} (hδ : 0 < δ) (y : ℝ≥0∞) :
       else 0 := by
   rw [qdProd_comm, qdProd_zero_right hδ]
 
-/-- Conditional associativity of $\otimes_{q,\delta}$ (`\label{conditionsProductAssoc}`):
-for $\delta > 0$ and $x, y, z \in [0, \infty]$, if all four sums in `main.tex:280` lie in
+/-- Conditional associativity of $\otimes_{q,\delta}$ (Eq. (22), `main.tex:280–282`):
+for $\delta > 0$ and $x, y, z \in [0, \infty]$, if all four sums in `main.tex:281` lie in
 $\mathrm{range}(\ln_{q,\delta})$, then $(x \otimes_{q,\delta} y) \otimes_{q,\delta} z =
 x \otimes_{q,\delta} (y \otimes_{q,\delta} z)$. -/
 theorem qdProd_assoc_of_mem_range {q δ : ℝ} (hδ : 0 < δ) {x y z : ℝ≥0∞}
@@ -1069,14 +1079,14 @@ section QDSum
     rw [qdSumAux_def, qdSumAux_def, add_comm]
   rw [qdSum_def, qdSum_def, haux]
 
-/-- Classical kernel specialization $h_{1,1}(x, y) = \ln(x + y)$ (`main.tex:305`). -/
+/-- Classical kernel specialization $h_{1,1}(x, y) = \ln(x + y)$ (`main.tex:306`). -/
 @[grind =] theorem qdSumAux_one_one (x y : ℝ≥0∞) :
     qdSumAux 1 1 x y = ENNReal.log (x + y) := by
   rw [qdSumAux_def, qdLog_one_right_exp, qdLog_one_right_exp, qLog_one, qLog_one,
     ENNReal.exp_log, ENNReal.exp_log]
 
 /-- Single-parameter kernel reduction $h_{q,1}(x, y) = \ln(\exp(\ln_q x) + \exp(\ln_q y))$
-(`main.tex:307`). -/
+(`main.tex:308`). -/
 @[simp, grind =] theorem qdSumAux_one_right (q : ℝ) (x y : ℝ≥0∞) :
     qdSumAux q 1 x y = ENNReal.log (EReal.exp (qLog q x) + EReal.exp (qLog q y)) := by
   rw [qdSumAux_def, qdLog_one_right_exp, qdLog_one_right_exp]
@@ -1088,7 +1098,7 @@ section QDSum
     trivial
   rw [qdSum_of_mem hmem, qdSumAux_one_one, qdExp_one_right_exp, qExp_one, ENNReal.exp_log]
 
-/-- Range membership criterion (`\label{eqQDSumEquivalence}`): for $\delta > 0$,
+/-- Range membership criterion (Eq. (26), `main.tex:316–318`): for $\delta > 0$,
 $h_{q,\delta}(x, y) \in \mathrm{range}(\ln_{q,\delta}) \iff
 0 \le 1 + |1 - q|_\pm^\delta h_{q,\delta}(x, y)$. -/
 theorem mem_range_qdSumAux_iff {q δ : ℝ} (hδ : 0 < δ) (x y : ℝ≥0∞) :
@@ -1103,7 +1113,7 @@ theorem qdLog_qdSum {q δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
     qdLog q δ (qdSum q δ x y) = qdSumAux q δ x y := by
   rw [qdSum_of_mem h, qdLog_qdExp hδ h]
 
-/-- Exponential identity (`main.tex:326`):
+/-- Exponential identity (`main.tex:327`):
 $\exp(\ln_{q,\delta}(x \oplus_{q,\delta} y)) = \exp(\ln_{q,\delta} x) + \exp(\ln_{q,\delta} y)$
 for $\delta > 0$ when $h_{q,\delta}(x, y) \in \mathrm{range}(\ln_{q,\delta})$. -/
 theorem exp_qdLog_qdSum {q δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
@@ -1112,7 +1122,7 @@ theorem exp_qdLog_qdSum {q δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
       EReal.exp (qdLog q δ x) + EReal.exp (qdLog q δ y) := by
   rw [qdLog_qdSum hδ h, qdSumAux_def, ENNReal.exp_log]
 
-/-- Explicit exponential identity for $\oplus_{q,\delta}$ (`main.tex:326`): for $\delta > 0$ and
+/-- Explicit exponential identity for $\oplus_{q,\delta}$ (`main.tex:327`): for $\delta > 0$ and
 $x, y \in [0, \infty]$ with $0 \le 1 + |1 - q|_\pm^\delta h_{q,\delta}(x, y)$,
 $\exp(\ln_{q,\delta}(x \oplus_{q,\delta} y)) = \exp(\ln_{q,\delta} x) + \exp(\ln_{q,\delta} y)$. -/
 theorem exp_qdLog_qdSum_of_nonneg {q δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
@@ -1121,7 +1131,7 @@ theorem exp_qdLog_qdSum_of_nonneg {q δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
       EReal.exp (qdLog q δ x) + EReal.exp (qdLog q δ y) :=
   exp_qdLog_qdSum hδ ((mem_range_qdSumAux_iff hδ x y).mpr h)
 
-/-- Explicit $(q, \delta)$-sum formula at $q = 1$ (`\label{eqQDSumExplicit}`): for $\delta > 0$
+/-- Explicit $(q, \delta)$-sum formula at $q = 1$ (Eq. (27), `main.tex:320–324`): for $\delta > 0$
 and $x, y \in [0, \infty]$, $x \oplus_{1,\delta} y =
 \exp\bigl((\ln(\exp|\ln x|_\pm^\delta + \exp|\ln y|_\pm^\delta))_\pm^{\delta^{-1}}\bigr)$. -/
 theorem qdSum_one_left_eq {δ : ℝ} (hδ : 0 < δ) (x y : ℝ≥0∞) :
@@ -1132,7 +1142,7 @@ theorem qdSum_one_left_eq {δ : ℝ} (hδ : 0 < δ) (x y : ℝ≥0∞) :
     trivial
   rw [qdSum_of_mem hmem, qdSumAux_def, qdLog_one_left, qdLog_one_left, qdExp_one_left]
 
-/-- Explicit bracket formula for $\oplus_{q,\delta}$ when $q < 1$ (`\label{eqQDSumExplicit}`),
+/-- Explicit bracket formula for $\oplus_{q,\delta}$ when $q < 1$ (Eq. (27), `main.tex:320–324`),
 valid unconditionally on $[0, \infty]$. -/
 theorem qdSum_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) (x y : ℝ≥0∞) :
     qdSum q δ x y =
@@ -1142,7 +1152,7 @@ theorem qdSum_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) (x y : ℝ≥0�
   · rw [qdSum_of_mem hmem, qdExp_eq_bracket_of_ne_one_of_mem hq.ne hδ hmem]
   · rw [qdSum_of_not_mem hmem, bracket_eq_zero_of_lt_one_of_not_mem hq hδ hmem]
 
-/-- Explicit bracket formula for $\oplus_{q,\delta}$ when $q > 1$ (`\label{eqQDSumExplicit}`),
+/-- Explicit bracket formula for $\oplus_{q,\delta}$ when $q > 1$ (Eq. (27), `main.tex:320–324`),
 valid under the range condition $h_{q,\delta}(x, y) \in \mathrm{range}(\ln_{q,\delta})$. -/
 theorem qdSum_of_one_lt_of_mem_range {q δ : ℝ} (hq : 1 < q) (hδ : 0 < δ) {x y : ℝ≥0∞}
     (h : qdSumAux q δ x y ∈ Set.range (qdLog q δ)) :
@@ -1152,7 +1162,7 @@ theorem qdSum_of_one_lt_of_mem_range {q δ : ℝ} (hq : 1 < q) (hδ : 0 < δ) {x
   rw [qdSum_of_mem h, qdExp_eq_bracket_of_ne_one_of_mem hq.ne' hδ h]
 
 /-- **Counterexample to the unguarded $(q, \delta)$-sum bracket formula**
-(`main.tex:320, 601–608`, line `603`): for $q = 2 > 1$, $\delta = 1$, $x = y = 2$,
+(`main.tex:321, 607–614`, line `609`): for $q = 2 > 1$, $\delta = 1$, $x = y = 2$,
 $h_{2,1}(2, 2) = \ln 2 + 1/2 > 1$, so $h_{2,1}(2, 2) \notin \mathrm{range}(\ln_{2,1})$ and
 $2 \oplus_{2,1} 2 = 0$, whereas the printed bracket formula returns $0^{-1} = \top \ne 0$. -/
 theorem erratum_qdSum_bracket_of_one_lt_witness :
@@ -1200,7 +1210,7 @@ theorem erratum_qdSum_bracket_of_one_lt_witness :
   rw [hbr, hsum]
   exact ENNReal.top_ne_zero
 
-/-- Right neutral element for $q \ge 1$ (`\label{eqQDSumNeutral}`): for $q \ge 1$, $\delta > 0$,
+/-- Right neutral element for $q \ge 1$ (Eq. (28), `main.tex:331–335`): for $q \ge 1$, $\delta > 0$,
 and $x \in [0, \infty]$, $x \oplus_{q,\delta} 0 = x$. -/
 theorem qdSum_zero_right_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) (x : ℝ≥0∞) :
     qdSum q δ x 0 = x := by
@@ -1215,14 +1225,14 @@ theorem qdSum_zero_right_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) (x
     exact ⟨x, rfl⟩
   rw [qdSum_of_mem hmem, haux, qdExp_qdLog hδ]
 
-/-- Left neutral element for $q \ge 1$ (`\label{eqQDSumNeutral}`): for $q \ge 1$, $\delta > 0$,
+/-- Left neutral element for $q \ge 1$ (Eq. (28), `main.tex:331–335`): for $q \ge 1$, $\delta > 0$,
 and $x \in [0, \infty]$, $0 \oplus_{q,\delta} x = x$. -/
 theorem qdSum_zero_left_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) (x : ℝ≥0∞) :
     qdSum q δ 0 x = x := by
   rw [qdSum_comm, qdSum_zero_right_of_one_le hq hδ]
 
 /-- Explicit value of $x \oplus_{q,\delta} 0$ for $q < 1$ and $\delta > 0$
-(`\label{eqQDSumNeutral}`):
+(Eq. (28), `main.tex:331–335`):
 $x \oplus_{q,\delta} 0 = \bigl(1 + \bigl|[1 + |1 - q|_\pm^\delta \ln(\exp(\ln_{q,\delta} x) +
 \exp(-(1 - q)^{-\delta}))]_+ - 1\bigr|_\pm^{\delta^{-1}}\bigr)^{1/(1-q)}$. -/
 theorem qdSum_zero_right_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) (x : ℝ≥0∞) :
@@ -1234,7 +1244,7 @@ theorem qdSum_zero_right_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) (x :
   rw [qdSum_of_lt_one hq hδ, qdSumAux_def, qdLog_zero_of_lt_one hq]
 
 /-- Explicit value of $0 \oplus_{q,\delta} y$ for $q < 1$ and $\delta > 0$
-(`\label{eqQDSumNeutral}`): agrees with $y \oplus_{q,\delta} 0$. -/
+(Eq. (28), `main.tex:331–335`): agrees with $y \oplus_{q,\delta} 0$. -/
 theorem qdSum_zero_left_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) (y : ℝ≥0∞) :
     qdSum q δ 0 y =
       ((1 + (max (1 + ((1 - q : ℝ) : EReal).signedPow δ *
@@ -1243,8 +1253,8 @@ theorem qdSum_zero_left_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) (y : 
         (1 - q)⁻¹ := by
   rw [qdSum_comm, qdSum_zero_right_of_lt_one hq hδ]
 
-/-- Conditional associativity of $\oplus_{q,\delta}$ (`\label{conditionsSumAssoc}`):
-for $\delta > 0$ and $x, y, z \in [0, \infty]$, if all four sums in `main.tex:337` lie in
+/-- Conditional associativity of $\oplus_{q,\delta}$ (Eq. (29), `main.tex:337–339`):
+for $\delta > 0$ and $x, y, z \in [0, \infty]$, if all four sums in `main.tex:338` lie in
 $\mathrm{range}(\ln_{q,\delta})$, then $(x \oplus_{q,\delta} y) \oplus_{q,\delta} z =
 x \oplus_{q,\delta} (y \oplus_{q,\delta} z)$. -/
 theorem qdSum_assoc_of_mem_range {q δ : ℝ} (hδ : 0 < δ) {x y z : ℝ≥0∞}
@@ -1257,8 +1267,8 @@ theorem qdSum_assoc_of_mem_range {q δ : ℝ} (hδ : 0 < δ) {x y z : ℝ≥0∞
     exp_qdLog_qdSum hδ h2, exp_qdLog_qdSum hδ h3, add_assoc]
 
 /-- Left distributivity of $\otimes_{q,\delta}$ over $\oplus_{q,\delta}$
-(`\label{conditionsSumDistributive}`): for $\delta > 0$ and $x, y, z \in [0, \infty]$, under the
-five range conditions of `main.tex:361`,
+(Eq. (30), `main.tex:361–364`): for $\delta > 0$ and $x, y, z \in [0, \infty]$, under the
+five range conditions of `main.tex:362–363`,
 $x \otimes_{q,\delta} (y \oplus_{q,\delta} z) =
 (x \otimes_{q,\delta} y) \oplus_{q,\delta} (x \otimes_{q,\delta} z)$. -/
 theorem qdProd_qdSum_distrib_of_mem_range {q δ : ℝ} (hδ : 0 < δ) {x y z : ℝ≥0∞}
@@ -1273,7 +1283,7 @@ theorem qdProd_qdSum_distrib_of_mem_range {q δ : ℝ} (hδ : 0 < δ) {x y z : �
     ENNReal.log_mul_add, EReal.log_exp]
 
 /-- Right distributivity of $\otimes_{q,\delta}$ over $\oplus_{q,\delta}$
-(`\label{conditionsSumDistributive}`): for $\delta > 0$ and $x, y, z \in [0, \infty]$, under the
+(Eq. (30), `main.tex:361–364`): for $\delta > 0$ and $x, y, z \in [0, \infty]$, under the
 five range conditions,
 $(x \oplus_{q,\delta} y) \otimes_{q,\delta} z =
 (x \otimes_{q,\delta} z) \oplus_{q,\delta} (y \otimes_{q,\delta} z)$. -/
@@ -1293,7 +1303,7 @@ theorem qdSum_qdProd_distrib_of_mem_range {q δ : ℝ} (hδ : 0 < δ) {x y z : �
   exact qdProd_qdSum_distrib_of_mem_range hδ h1' h2' h3' h4 h5'
 
 /-- Borges–da Costa (2022) left distributivity of $\otimes_q = \otimes_{q,1}$ over
-$\oplus_{q,1}$ (`main.tex:171`, `conditionsSumDistributive` at $\delta = 1$): for
+$\oplus_{q,1}$ (`main.tex:172`, Eq. (30) at $\delta = 1$): for
 $x, y, z \in [0, \infty]$ satisfying the five $\mathrm{range}(\ln_q)$ conditions,
 $x \otimes_q (y \oplus_{q,1} z) = (x \otimes_q y) \oplus_{q,1} (x \otimes_q z)$. -/
 theorem qProd_qdSum_one_right_distrib_of_mem_range {q : ℝ} {x y z : ℝ≥0∞}

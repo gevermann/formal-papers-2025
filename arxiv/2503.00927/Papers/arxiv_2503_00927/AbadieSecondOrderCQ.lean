@@ -12,14 +12,15 @@ module
 
 public import Papers.arxiv_2503_00927.Preliminaries
 
+import PaperLib.Optimization.VariationalAnalysis.SecondOrderTaylor
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # Abadie Second-Order Constraint Qualification (`arXiv:2503.00927`, Section 3.1)
 
-Formalizes the constrained $C^{1,1}$ vector optimization problem `\eqref{problem}` (`(VOP)`) and
+Formalizes the constrained $C^{1,1}$ vector optimization problem `(VOP)` (`main.tex:275-280`) and
 Section 3.1 of N. V. Tuyen (*On second-order Karush--Kuhn--Tucker optimality conditions for
-$C^{1,1}$ vector optimization problems*, `arXiv:2503.00927`):
+$C^{1,1}$ vector optimization problems*, `arXiv:2503.00927v1`):
 
 - The feasible set `feasibleSet g = {x | ∀ i, g x i ≤ 0}`, active index set `activeIndices g xBar`,
   and directional active index set `dirActiveIndices g xBar u`.
@@ -31,23 +32,24 @@ $C^{1,1}$ vector optimization problems*, `arXiv:2503.00927`):
 - Linearized second-order directional pairs `F2`, `F2Minus`, `G2`, `G2Minus`, and second-order
   linearized tangent sets `L2` ($L^2(X; \bar{x}, u)$) and `L2Minus` ($L^{2-}(X; \bar{x}, u)$),
   including `L2 ⊆ L2Minus`.
-- **Proposition 3.1 (`\ref{lemma1}`)**: `secondOrderTangent_subset_L2Minus`
+- **Proposition 3.1 (`main.tex:321-324`)**: `secondOrderTangent_subset_L2Minus`
   ($T^2(X; \bar{x}, u) \subseteq L^{2-}(X; \bar{x}, u)$).
-- **Definition 3.2 (`\ref{ASOCQ}`)**: Abadie second-order constraint qualification
+- **Definition 3.2 (`main.tex:365-369`)**: Abadie second-order constraint qualification
   `SatisfiesASOCQ` ($L^2(X; \bar{x}, u) \subseteq T^2(X; \bar{x}, u)$), and Remark 3.3
   specialization `u = 0` recovering the first-order Abadie constraint qualification `SatisfiesACQ`
   (`{v | ∀ i ∈ I(xBar), ⟪∇g_i(xBar), v⟫ ≤ 0} ⊆ T(X; xBar)`).
-- **Theorem 3.4 (`\ref{Pro-3.4}`)**: `satisfiesASOCQ_of_exists_strict_secondOrder_dir` — if
+- **Theorem 3.4 (`main.tex:373-380`)**: `satisfiesASOCQ_of_exists_strict_secondOrder_dir` — if
   $\langle \nabla g_i(\bar{x}), w \rangle + \langle \zeta^{*i}, u \rangle < 0$ for
   $i \in I(\bar{x}; u)$ has a solution $w$, then `(ASCQ)` holds at $\bar{x}$ with respect to $u$.
 
 ## Source correspondence
 
-- Section 3 (`main.tex`, lines 272–425): `(VOP)`, Section 3.1,
-  Proposition `\ref{lemma1}`, Definition `\ref{ASOCQ}`, Remark 3.3, Theorem `\ref{Pro-3.4}`.
+- Section 3 (`main.tex:272-425`): `(VOP)`, Section 3.1, Proposition 3.1 (`main.tex:321-324`),
+  Definition 3.2 (`main.tex:365-369`), Remark 3.3 (`main.tex:370-371`), Theorem 3.4
+  (`main.tex:373-380`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology InnerProductSpace Pointwise
@@ -57,10 +59,12 @@ namespace Papers.arxiv_2503_00927
 section LexOrder
 
 /-- Lexicographic weak order `a ≦_lex b` on `ℝ × ℝ` (`a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2 ≤ b.2)`). -/
+@[expose, nolint defsWithUnderscore]
 def lexLE (a b : ℝ × ℝ) : Prop :=
   a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2 ≤ b.2)
 
 /-- Lexicographic strict order `a <_lex b` on `ℝ × ℝ` (`a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2 < b.2)`). -/
+@[expose, nolint defsWithUnderscore]
 def lexLT (a b : ℝ × ℝ) : Prop :=
   a.1 < b.1 ∨ (a.1 = b.1 ∧ a.2 < b.2)
 
@@ -102,6 +106,7 @@ end LexOrder
 section ProblemData
 
 /-- Feasible set `X = {x ∈ ℝⁿ | ∀ i, g x i ≤ 0}` of `(VOP)`. -/
+@[expose, nolint defsWithUnderscore]
 def feasibleSet {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i, g x i ≤ 0}
@@ -111,6 +116,7 @@ lemma mem_feasibleSet_iff {n p : ℕ} {g : EuclideanSpace ℝ (Fin n) → Fin p 
     {x : EuclideanSpace ℝ (Fin n)} : x ∈ feasibleSet g ↔ ∀ i, g x i ≤ 0 := Iff.rfl
 
 /-- Active constraint index set `I(xBar) = {i | g xBar i = 0}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def activeIndices {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar : EuclideanSpace ℝ (Fin n)) : Finset (Fin p) :=
   Finset.univ.filter fun i ↦ g xBar i = 0
@@ -122,6 +128,7 @@ lemma mem_activeIndices_iff {n p : ℕ} {g : EuclideanSpace ℝ (Fin n) → Fin 
   simp [activeIndices]
 
 /-- Directionally active index set `I(xBar; u) = {i ∈ I(xBar) | ⟪∇g_i(xBar), u⟫ = 0}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirActiveIndices {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar u : EuclideanSpace ℝ (Fin n)) : Finset (Fin p) :=
   (activeIndices g xBar).filter fun i ↦ ⟪gradient (fun x ↦ g x i) xBar, u⟫_ℝ = 0
@@ -138,6 +145,7 @@ lemma dirActiveIndices_subset {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fi
   Finset.filter_subset _ _
 
 /-- Extremal maximum inner product `max {⟪ξ, u⟫ | ξ ∈ ∂²φ(xBar)(u)} = ⟪ξ*, u⟫`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maxSecondOrderInner {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (φ : H → ℝ) (xBar u : H) : ℝ :=
   sSup ((fun ξ : H ↦ ⟪ξ, u⟫_ℝ) ''
@@ -151,6 +159,7 @@ lemma maxSecondOrderInner_def {H : Type*} [NormedAddCommGroup H]
           (gradient φ xBar) u) := rfl
 
 /-- Extremal minimum inner product `min {⟪ξ, u⟫ | ξ ∈ ∂²φ(xBar)(u)} = ⟪ξ_*, u⟫`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def minSecondOrderInner {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (φ : H → ℝ) (xBar u : H) : ℝ :=
   sInf ((fun ξ : H ↦ ⟪ξ, u⟫_ℝ) ''
@@ -237,6 +246,7 @@ lemma minSecondOrderInner_zero {H : Type*} [NormedAddCommGroup H] [InnerProductS
   rw [← hξ, inner_zero_right]
 
 /-- Second-order pair `F²_l(u, v) = (⟪∇f_l(xBar), u⟫, ⟪∇f_l(xBar), v⟫ + max_{∂²f_l} ⟨·, u⟩)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def F2 {n m : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (xBar u v : EuclideanSpace ℝ (Fin n)) (l : Fin m) : ℝ × ℝ :=
   (⟪gradient (fun x ↦ f x l) xBar, u⟫_ℝ,
@@ -249,6 +259,7 @@ lemma F2_def {n m : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
        ⟪gradient (fun x ↦ f x l) xBar, v⟫_ℝ + maxSecondOrderInner (fun x ↦ f x l) xBar u) := rfl
 
 /-- Second-order pair `G²_i(u, v) = (⟪∇g_i(xBar), u⟫, ⟪∇g_i(xBar), v⟫ + max_{∂²g_i} ⟨·, u⟩)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def G2 {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar u v : EuclideanSpace ℝ (Fin n)) (i : Fin p) : ℝ × ℝ :=
   (⟪gradient (fun x ↦ g x i) xBar, u⟫_ℝ,
@@ -262,6 +273,7 @@ lemma G2_def {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
 
 /-- Lower second-order pair
 `F^{2-}_l(u, v) = (⟪∇f_l(xBar), u⟫, ⟪∇f_l(xBar), v⟫ + min_{∂²f_l} ⟨·, u⟩)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def F2Minus {n m : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (xBar u v : EuclideanSpace ℝ (Fin n)) (l : Fin m) : ℝ × ℝ :=
   (⟪gradient (fun x ↦ f x l) xBar, u⟫_ℝ,
@@ -269,6 +281,7 @@ noncomputable def F2Minus {n m : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m 
 
 /-- Lower second-order pair
 `G^{2-}_i(u, v) = (⟪∇g_i(xBar), u⟫, ⟪∇g_i(xBar), v⟫ + min_{∂²g_i} ⟨·, u⟩)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def G2Minus {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar u v : EuclideanSpace ℝ (Fin n)) (i : Fin p) : ℝ × ℝ :=
   (⟪gradient (fun x ↦ g x i) xBar, u⟫_ℝ,
@@ -276,12 +289,14 @@ noncomputable def G2Minus {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p 
 
 /-- Second-order upper linearized cone
 `L²(X; xBar, u) = {v | ∀ i ∈ I(xBar), G²_i(u, v) ≦_lex (0, 0)}`. -/
+@[expose, nolint defsWithUnderscore]
 def L2 {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar u : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {v | ∀ i ∈ activeIndices g xBar, lexLE (G2 g xBar u v i) (0, 0)}
 
 /-- Second-order lower linearized cone `L^{2-}(X; xBar, u) =
 {v | ∀ i ∈ I(xBar), G^{2-}_i(u, v) ≦_lex (0, 0)}`. -/
+@[expose, nolint defsWithUnderscore]
 def L2Minus {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar u : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {v | ∀ i ∈ activeIndices g xBar, lexLE (G2Minus g xBar u v i) (0, 0)}
@@ -382,7 +397,7 @@ lemma exists_secondOrderTaylor_upper_step {H : Type*} [NormedAddCommGroup H]
   have h2 : ⟪gradient φ x, t • u⟫_ℝ = t * ⟪gradient φ x, u⟫_ℝ := inner_smul_right _ _ _
   linarith
 
-/-- **Proposition 3.1 (`\ref{lemma1}`)**: For any `xBar ∈ X` and `u ∈ ℝⁿ`,
+/-- **Proposition 3.1 (`main.tex:321-324`)**: For any `xBar ∈ X` and `u ∈ ℝⁿ`,
 `T²(X; xBar, u) ⊆ L^{2-}(X; xBar, u)`. -/
 theorem secondOrderTangent_subset_L2Minus {n p : ℕ}
     {g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ}
@@ -528,15 +543,17 @@ theorem secondOrderTangent_subset_L2Minus {n p : ℕ}
   have hmin_le := minSecondOrderInner_le_of_mem (hg i) hζBar_mem
   linarith
 
-/-- **Definition 3.2 (`\ref{ASOCQ}`)**: `xBar ∈ feasibleSet g` satisfies the Abadie second-order
-constraint qualification `(ASCQ)` with respect to direction `u` if
+/-- **Definition 3.2 (`main.tex:365-369`)**: `xBar ∈ feasibleSet g` satisfies the Abadie
+second-order constraint qualification `(ASCQ)` with respect to direction `u` if
 `L²(X; xBar, u) ⊆ T²(X; xBar, u)`. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesASOCQ {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar u : EuclideanSpace ℝ (Fin n)) : Prop :=
   L2 g xBar u ⊆ VariationalAnalysis.secondOrderTangentSet (feasibleSet g) xBar u
 
 /-- First-order Abadie constraint qualification `(ACQ)` at `xBar`:
 `{v | ∀ i ∈ I(xBar), ⟪∇g_i(xBar), v⟫ ≤ 0} ⊆ T(X; xBar)`. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesACQ {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   {v | ∀ i ∈ activeIndices g xBar, ⟪gradient (fun x ↦ g x i) xBar, v⟫_ℝ ≤ 0} ⊆
@@ -559,7 +576,7 @@ theorem satisfiesASOCQ_zero_iff_satisfiesACQ {n p : ℕ}
       (feasibleSet g) xBar
   rw [SatisfiesASOCQ, SatisfiesACQ, hL2, hT2]
 
-/-- **Theorem 3.4 (`\ref{Pro-3.4}`)**: If there exists `wBar : EuclideanSpace ℝ (Fin n)` solving
+/-- **Theorem 3.4 (`main.tex:373-380`)**: If there exists `wBar : EuclideanSpace ℝ (Fin n)` solving
 `⟪∇g_i(xBar), wBar⟫ + max_{∂²g_i} ⟨·, u⟩ < 0` for all `i ∈ I(xBar; u)`, then `(ASCQ)` holds at
 `xBar` with respect to `u`. -/
 theorem satisfiesASOCQ_of_exists_strict_secondOrder_dir {n p : ℕ}

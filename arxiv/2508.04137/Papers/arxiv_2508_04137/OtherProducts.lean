@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Priti Prasanna Mondal, M. Rajesh Kannan,
-   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137,
+   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137v1,
    https://arxiv.org/abs/2508.04137. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -58,17 +58,16 @@ arbitrary finite `H` whenever `G` is connected on `[Nontrivial V]`.
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 3 (`\section{Main Results}`,
-lines 312–385):
-* `\label{cart-strong}` (lines 313–318): `isEmpty_iso_boxProd_strongProd`,
+Corresponds to `main.tex`, Section 3 (`Main Results`, lines 312–385):
+* Theorem 3.4 (`main.tex:313–318`): `isEmpty_iso_boxProd_strongProd`,
   `not_nonempty_iso_boxProd_strongProd`.
-* Unlabeled Cartesian–Lexicographic theorem (lines 321–327): `isEmpty_iso_boxProd_lexProd`,
+* Theorem 3.5 (`main.tex:321–327`): `isEmpty_iso_boxProd_lexProd`,
   `not_nonempty_iso_boxProd_lexProd`, `not_nonempty_iso_boxProd_lexProd_swap`.
-* Unlabeled Kronecker–Strong theorem (lines 330–339): `isEmpty_iso_tensorProd_strongProd`,
+* Theorem 3.6 (`main.tex:330–339`): `isEmpty_iso_tensorProd_strongProd`,
   `not_nonempty_iso_tensorProd_strongProd`.
-* `\label{kron-lexi}` (lines 342–351): `isEmpty_iso_tensorProd_lexProd`,
+* Theorem 3.7 (`main.tex:342–351`): `isEmpty_iso_tensorProd_lexProd`,
   `not_nonempty_iso_tensorProd_lexProd`.
-* `\label{lexi-strong}` (lines 354–385): `strongProdLexProdIsoOfTop`,
+* Theorem 3.8 (`main.tex:354–385`): `strongProdLexProdIsoOfTop`,
   `strongProdLexProdIsoOfTop_apply`, `strongProdLexProdIsoOfTop_symm_apply`,
   `nonempty_iso_strongProd_lexProd_iff`.
 
@@ -77,7 +76,7 @@ lines 312–385):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04137
 
@@ -292,6 +291,7 @@ section StrongVsLexicographic
 /-- Explicit graph isomorphism `G ⊠ ⊤ ≃g G.lexProd ⊤` given by the identity map `(u, w) ↦ (u, w)`
 on `V × W`, valid for arbitrary vertex types `V` and `W` and any simple graph `G : SimpleGraph V`.
 -/
+@[expose, nolint defsWithUnderscore]
 def strongProdLexProdIsoOfTop {V W : Type*} (G : SimpleGraph V) :
     G ⊠ (⊤ : SimpleGraph W) ≃g G.lexProd (⊤ : SimpleGraph W) where
   toEquiv := Equiv.refl (V × W)

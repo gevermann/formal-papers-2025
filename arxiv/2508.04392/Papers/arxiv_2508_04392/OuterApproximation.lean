@@ -22,9 +22,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Outer Functions and Approximate Kolmogorov Superposition (Section 3.3)
 
-Formalization of the sampled data flow `\eqref{flowmap-A1}`, the piecewise-`S` outer functions
-`g_q` (`\eqref{qj2g01-A}`), the approximate Kolmogorov superposition `f_N` (Definition 3.1
-`Defn:Outer01`, `\eqref{0fx-KA-form-B00}`), global `C²`-smoothness of `g_q` and `f_N` (Remark 3.2
+Formalization of the sampled data flow (Eq. (3.38)), the piecewise-`S` outer functions
+`g_q` (Eq. (3.39)), the approximate Kolmogorov superposition `f_N` (Definition 3.1
+`Defn:Outer01`, Eq. (3.40)), global `C²`-smoothness of `g_q` and `f_N` (Remark 3.2
 `S-g-remakr`), and the same-row piece lookup and oscillation bounds underlying Section 4 of
 *Explicit Construction of Approximate Kolmogorov Superpositions with C2 Smoothness*
 (`arXiv:2508.04392v1`) under standard Lean axioms.
@@ -34,21 +34,21 @@ Formalization of the sampled data flow `\eqref{flowmap-A1}`, the piecewise-`S` o
 * `clampedShapeS`, `clampedShapeS_contDiff`: globally `C²`-smooth unit-clamped transition of
   `shapeS` on `ℝ`.
 * `sampledVal`, `sampleSeq`: sampled function values `b_q^j = f(c_q^j) / N` and their row-major
-  sequence `B_q` (`\eqref{flowmap-A1}`).
+  sequence `B_q` (Eq. (3.38)).
 * `outerFun`, `outerFun_eq_on_piece`, `outerFun_unique_on_Icc`, `outerFun_contDiff`: outer function
-  `g_q` (`\eqref{qj2g01-A}`, Definition 3.1, Remark 3.2).
+  `g_q` (Eq. (3.39), Definition 3.1, Remark 3.2).
 * `approxKST`, `approxKST_contDiff`: approximate Kolmogorov superposition `f_N` (Definition 3.1).
 * `exists_abscissa_piece`, `abs_div_sub_outerFun_le_left`, `abs_div_sub_outerFun_le_right`,
   `exists_same_row_piece_of_mem_hypercube`: piece-lookup and oscillation lemmas for Section 4.
 
 ## Source correspondence
 
-* `\eqref{flowmap-A1}`, Definition 3.1 (`Defn:Outer01`, `\eqref{qj2g01-A}`,
-  `\eqref{0fx-KA-form-B00}`): `sampledVal`, `sampleSeq`, `outerFun`, `outerFun_eq_on_piece`,
+* Eq. (3.38), Definition 3.1 (`Defn:Outer01`, Eq. (3.39),
+  Eq. (3.40)): `sampledVal`, `sampleSeq`, `outerFun`, `outerFun_eq_on_piece`,
   `approxKST`.
 * Remark 3.2 (`S-g-remakr`): `outerFun_contDiff`, `outerFun_contDiffOn`, `approxKST_contDiff`,
   `approxKST_contDiffOn`.
-* Proof of Theorem 4.1 (`\eqref{Nsquare2}`, `\eqref{Nsquare2-00}`) and Algorithm 1 Lines 8–13:
+* Proof of Theorem 4.1 (Eq. (4.5), Eq. (4.8)) and Algorithm 1 Lines 8–13:
   `exists_abscissa_piece`, `abs_div_sub_outerFun_le_left`, `abs_div_sub_outerFun_le_right`,
   `exists_same_row_piece_of_mem_hypercube`.
 
@@ -82,6 +82,7 @@ theorem shapeS_one_sub (z : ℝ) : shapeS (1 - z) = 1 - shapeS z := by
 
 /-- Unit-clamped trigonometric transition equal to `0` on `(-∞, 0]`, `shapeS` on `[0, 1]`, and `1`
 on `[1, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def clampedShapeS (z : ℝ) : ℝ :=
   if z ≤ 0 then 0 else if 1 ≤ z then 1 else shapeS z
 
@@ -283,7 +284,8 @@ theorem clampedShapeS_contDiff : ContDiff ℝ 2 clampedShapeS := by
 
 /-! ### Sampled data `B_q`, outer functions `g_q`, and `approxKST` (Definition 3.1) -/
 
-/-- Sampled value `b_q^j = f(c_q^j) / N` at the hypercube center `c_q^j` (`\eqref{flowmap-A1}`). -/
+/-- Sampled value `b_q^j = f(c_q^j) / N` at the hypercube center `c_q^j` (Eq. (3.38)). -/
+@[nolint defsWithUnderscore]
 noncomputable def sampledVal {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (N q : ℕ)
     (j : Fin d → ℤ) : ℝ :=
   f (hypercubeCenter N q j) / (N : ℝ)
@@ -297,7 +299,8 @@ theorem sampledVal_apply {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (N q
     (j : Fin d → ℤ) :
     sampledVal f N q j = f (hypercubeCenter N q j) / (N : ℝ) := by rfl
 
-/-- Row-major sampled-value sequence `B_q` on `Fin ((N + 1) ^ d)` (`\eqref{flowmap-A1}`). -/
+/-- Row-major sampled-value sequence `B_q` on `Fin ((N + 1) ^ d)` (Eq. (3.38)). -/
+@[nolint defsWithUnderscore]
 noncomputable def sampleSeq (d N : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (q : ℕ)
     (k : Fin ((N + 1) ^ d)) : ℝ :=
   sampledVal f N q (rowMajorTuple d N k)
@@ -311,7 +314,8 @@ theorem sampleSeq_apply (d N : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (q 
     sampleSeq d N f q k = sampledVal f N q (rowMajorTuple d N k) := by rfl
 
 /-- Outer function `g_q : ℝ → ℝ` constructed by piecewise-`shapeS` interpolation of `(A_q, B_q)`
-(`Definition 3.1`, `\eqref{qj2g01-A}`). -/
+(Definition 3.1, Eq. (3.39)). -/
+@[nolint defsWithUnderscore]
 noncomputable def outerFun (d N : ℕ) (ν : ℝ) (lam : Fin d → ℝ)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (q : ℕ) (t : ℝ) : ℝ :=
   sampleSeq d N f q ⟨0, pow_pos (Nat.succ_pos N) d⟩ +
@@ -368,8 +372,9 @@ theorem outerFun_contDiffOn (d N : ℕ) (ν : ℝ) (lam : Fin d → ℝ)
     ContDiffOn ℝ 2 (outerFun d N ν lam f q) (Icc 0 1) :=
   (outerFun_contDiff d N ν lam f q).contDiffOn
 
-/-- Approximate Kolmogorov superposition `f_N(x) = ∑_{q=1}^N g_q(Ψ_q(x; λ*))` (`Definition 3.1`,
-`\eqref{0fx-KA-form-B00}`). -/
+/-- Approximate Kolmogorov superposition `f_N(x) = ∑_{q=1}^N g_q(Ψ_q(x; λ*))` (Definition 3.1,
+Eq. (3.40)). -/
+@[nolint defsWithUnderscore]
 noncomputable def approxKST (d N : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ q ∈ Finset.Icc 1 N,
@@ -407,7 +412,7 @@ theorem approxKST_contDiffOn {d N : ℕ} (hN : 2 ≤ N) (f : EuclideanSpace ℝ 
     ContDiffOn ℝ 2 (approxKST d N f) (unitCube d) :=
   (approxKST_contDiff hN f).contDiffOn
 
-/-! ### Exact piece evaluation `\eqref{qj2g01-A}`, uniqueness, and oscillation bounds -/
+/-! ### Exact piece evaluation (Eq. (3.39)), uniqueness, and oscillation bounds -/
 
 private lemma telescope_fin_lt {M : ℕ} (s : Fin (M + 1) → ℝ) (m : ℕ) (hm : m ≤ M) :
     s ⟨0, Nat.succ_pos M⟩ +
@@ -428,7 +433,7 @@ private lemma telescope_fin_lt {M : ℕ} (s : Fin (M + 1) → ℝ) (m : ℕ) (hm
     have hprev := ih (by omega)
     linarith
 
-/-- **Definition 3.1 (`\eqref{qj2g01-A}`)**: when `abscissaSeq` is strictly increasing, on every
+/-- **Definition 3.1 (Eq. (3.39))**: when `abscissaSeq` is strictly increasing, on every
 piece `[τ_k, τ_{k + 1}]` the outer function `outerFun` equals
 `s_k + (s_{k + 1} - s_k) * shapeS ((t - τ_k) / (τ_{k + 1} - τ_k))`. -/
 theorem outerFun_eq_on_piece {d N q : ℕ} {ν : ℝ} {lam : Fin d → ℝ}
@@ -583,7 +588,7 @@ theorem exists_abscissa_piece {d N q : ℕ} {ν : ℝ} {lam : Fin d → ℝ}
   rw [abscissaSeq_last hN, hsum]
   exact ht.2
 
-/-- Uniqueness of `outerFun` on `[0, 1]`: any function agreeing with `\eqref{qj2g01-A}` on every
+/-- Uniqueness of `outerFun` on `[0, 1]`: any function agreeing with Eq. (3.39) on every
 piece `[τ_k, τ_{k + 1}]` coincides with `outerFun` on `[0, 1]`. -/
 theorem outerFun_unique_on_Icc {d N q : ℕ} {ν : ℝ} {lam : Fin d → ℝ}
     (hd : 1 ≤ d) (hN : 1 ≤ N) (hmono : StrictMono (abscissaSeq d N ν lam q))
@@ -600,7 +605,7 @@ theorem outerFun_unique_on_Icc {d N q : ℕ} {ν : ℝ} {lam : Fin d → ℝ}
   rcases exists_abscissa_piece hd hN hsum ht with ⟨k, hk, hmem⟩
   rw [hg k hk hmem, outerFun_eq_on_piece hmono f hk hmem]
 
-/-- Left-endpoint oscillation bound (`\eqref{Nsquare2}` / `\eqref{Nsquare2-00}`): for
+/-- Left-endpoint oscillation bound (Eq. (4.5) / Eq. (4.8)): for
 `t ∈ [τ_k, τ_{k + 1}]`, `|f(x)/N - g_q(t)| ≤ |f(x) - f(c_q^{j^{(k)}})| / N + |s_{k+1} - s_k|`. -/
 theorem abs_div_sub_outerFun_le_left {d N q : ℕ} {ν : ℝ} {lam : Fin d → ℝ}
     (hN : 1 ≤ N) (hmono : StrictMono (abscissaSeq d N ν lam q))

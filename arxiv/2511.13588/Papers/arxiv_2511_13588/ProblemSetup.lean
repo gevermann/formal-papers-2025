@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Agustin Castellano, Shijie Pan, Enrique
-   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v1),
+   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v2),
    https://arxiv.org/abs/2511.13588. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,50 +21,51 @@ import Mathlib.Tactic.Linarith
 # Problem Setup, Conservative Erosion, and Trajectory Bounds
 
 Formalizes Sections 2 and 3 (and the trajectory perturbation bounds of Appendix A) of
-*Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v1`).
+*Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v2`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.13588».erodedSet`: the $\varepsilon$-erosion
+- `Papers.arxiv_2511_13588.erodedSet`: the $\varepsilon$-erosion
   $\mathbb{X}_{-\varepsilon} = \mathbb{X} \ominus \mathbb{B}_\varepsilon$ defined via
   `Set.pontryaginDiff`.
-- `Papers.«arxiv-2511.13588».IsFiniteAdmissible`,
-  `Papers.«arxiv-2511.13588».IsInfAdmissible`: admissible open-loop control sequences for the
+- `Papers.arxiv_2511_13588.IsFiniteAdmissible`,
+  `Papers.arxiv_2511_13588.IsInfAdmissible`: admissible open-loop control sequences for the
   original and conservative MPC problems.
-- `Papers.«arxiv-2511.13588».optCostFin`, `Papers.«arxiv-2511.13588».optCostInf`,
-  `Papers.«arxiv-2511.13588».conservativeCostFin`,
-  `Papers.«arxiv-2511.13588».conservativeCostInf`: optimal cost-to-go functionals in `ℝ≥0∞`.
-- `Papers.«arxiv-2511.13588».IsEquilibriumOrigin`,
-  `Papers.«arxiv-2511.13588».IsLipschitzDynamics`,
-  `Papers.«arxiv-2511.13588».IsStationaryBellman`,
-  `Papers.«arxiv-2511.13588».IsShrunkFeasible`,
-  `Papers.«arxiv-2511.13588».IsPerturbLipschitz`,
-  `Papers.«arxiv-2511.13588».IsValueLipschitz`: standing structural assumptions.
-- `Papers.«arxiv-2511.13588».norm_dynamics_le`: origin-equilibrium norm bound
+- `Papers.arxiv_2511_13588.optCostFin`, `Papers.arxiv_2511_13588.optCostInf`,
+  `Papers.arxiv_2511_13588.conservativeCostFin`,
+  `Papers.arxiv_2511_13588.conservativeCostInf`: optimal cost-to-go functionals in `ℝ≥0∞`.
+- `Papers.arxiv_2511_13588.IsEquilibriumOrigin`,
+  `Papers.arxiv_2511_13588.IsLipschitzDynamics`,
+  `Papers.arxiv_2511_13588.IsStationaryBellman`,
+  `Papers.arxiv_2511_13588.IsShrunkFeasible`,
+  `Papers.arxiv_2511_13588.IsPerturbLipschitz`,
+  `Papers.arxiv_2511_13588.IsValueLipschitz`: standing structural assumptions.
+- `Papers.arxiv_2511_13588.norm_dynamics_le`: origin-equilibrium norm bound
   (`eq:bound-dist-to-origin`).
-- `Papers.«arxiv-2511.13588».norm_stateRollout_sub_le`: trajectory perturbation bound
+- `Papers.arxiv_2511_13588.norm_stateRollout_sub_le`: trajectory perturbation bound
   (`eq:bread-and-butter`).
-- `Papers.«arxiv-2511.13588».conservativeCostInf_lipschitz_of_invariant`: repaired sufficient
+- `Papers.arxiv_2511_13588.conservativeCostInf_lipschitz_of_invariant`: repaired sufficient
   condition for value-function Lipschitzness in the control-invariant regime.
 
 ## Source correspondence
 
-- `\label{eq:og-prob}` (`main.tex:120-129`): `optCostFin`, `optCostInf`.
-- `\label{assn:lipschitz-dynamics}` (`main.tex:139-148`): `IsLipschitzDynamics`.
-- `\label{assn:stationarity}`, `\label{eq:bellman}` (`main.tex:150-156`): `IsStationaryBellman`.
-- `\label{eq:conservative-prob}` (`main.tex:180-193`): `erodedSet`, `conservativeCostFin`,
+- Eq. (1) (`eq:og-prob`, `main.tex:162-172`): `optCostFin`, `optCostInf`.
+- Assumption 1 (`assn:lipschitz-dynamics`, `main.tex:181-190`): `IsLipschitzDynamics`.
+- Assumption 2 & Eq. (3) (`assn:stationarity`, `eq:bellman`, `main.tex:192-199`):
+  `IsStationaryBellman`.
+- Eq. (4) (`eq:conservative-prob`, `main.tex:223-235`): `erodedSet`, `conservativeCostFin`,
   `conservativeCostInf`.
-- `\label{assn:shrunk-feasible}` (`main.tex:194-196`): `IsShrunkFeasible`.
-- `\label{assn:J-locally-lipschitz}` (`main.tex:198-211`): `IsPerturbLipschitz`,
+- Assumption 3 (`assn:shrunk-feasible`, `main.tex:236-238`): `IsShrunkFeasible`.
+- Assumption 4 (`assn:J-locally-lipschitz`, `main.tex:240-260`): `IsPerturbLipschitz`,
   `IsValueLipschitz`.
-- Proposition 1 (`main.tex:216-221`): `conservativeCostInf_lipschitz_of_invariant`.
-- `\label{eq:bound-dist-to-origin}` (`main.tex:670-674`): `norm_dynamics_le`.
-- `\label{eq:bread-and-butter}` (`main.tex:707-712`): `norm_stateRollout_sub_le`,
+- Proposition 1 (`main.tex:265-270`): `conservativeCostInf_lipschitz_of_invariant`.
+- Eq. (9) (`eq:bound-dist-to-origin`, `main.tex:698-701`): `norm_dynamics_le`.
+- Eq. (10) (`eq:bread-and-butter`, `main.tex:734-740`): `norm_stateRollout_sub_le`,
   `norm_dynamics_sub_same_control_le`.
 
 ## Formalization notes
 
-Proposition 1 (`main.tex:216-221`) requires an invariance or feasibility-preservation assumption
+Proposition 1 (`main.tex:265-270`) requires an invariance or feasibility-preservation assumption
 on the conservative constraint set; see `README.md#formalization-notes` and
 `LipschitzErrata.lean`.
 -/
@@ -85,6 +86,7 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 /-- The $\varepsilon$-erosion
 $\mathbb{X}_{-\varepsilon} = \mathbb{X} \ominus \mathbb{B}_\varepsilon$ of a state constraint set
 `X : Set E`, defined via `Set.pontryaginDiff` with `Metric.closedBall 0 ε`. -/
+@[nolint defsWithUnderscore]
 def erodedSet (X : Set E) (ε : ℝ) : Set E :=
   Set.pontryaginDiff X (Metric.closedBall (0 : E) ε)
 
@@ -131,6 +133,7 @@ variable {E U : Type*}
 
 /-- Closed-loop discrete-time state trajectory generated by a stationary policy `π : E → U` under
 autonomous dynamics `f : E → U → E`. -/
+@[nolint defsWithUnderscore]
 def policyRollout (f : E → U → E) (π : E → U) (x₀ : E) : ℕ → E
   | 0 => x₀
   | k + 1 => f (policyRollout f π x₀ k) (π (policyRollout f π x₀ k))
@@ -167,6 +170,7 @@ theorem policyRollout_eq_stateRollout (f : E → U → E) (π : E → U) (x₀ :
   | succ k ih => simp only [policyRollout_succ, Dynamics.stateRollout_succ, ih]
 
 /-- Infinite-horizon discounted cost-to-go of a stationary policy `π : E → U` in `ℝ`. -/
+@[nolint defsWithUnderscore]
 def policyCost (f : E → U → E) (c : E → U → ℝ) (γ : ℝ) (π : E → U) (x₀ : E) : ℝ :=
   ∑' t : ℕ, γ ^ t * c (policyRollout f π x₀ t) (π (policyRollout f π x₀ t))
 
@@ -191,6 +195,7 @@ theorem policyCost_eq_bellman (f : E → U → E) (c : E → U → ℝ) (γ : �
 
 /-- Admissibility of a finite-horizon control sequence `u : ℕ → U` for horizon `T ≥ 1` starting
 from `x₀`: inputs lie in `U_set` for `t < T` and intermediate states `1 ≤ t < T` lie in `S`. -/
+@[nolint defsWithUnderscore]
 def IsFiniteAdmissible (f : E → U → E) (S : Set E) (U_set : Set U) (T : ℕ) (x₀ : E)
     (u : ℕ → U) : Prop :=
   1 ≤ T ∧ (∀ t < T, u t ∈ U_set) ∧
@@ -207,6 +212,7 @@ lemma isFiniteAdmissible_iff {f : E → U → E} {S : Set E} {U_set : Set U} {T 
 
 /-- Admissibility of an infinite-horizon control sequence `u : ℕ → U` starting from `x₀`:
 all inputs lie in `U_set` and all future states `t ≥ 1` lie in `S`. -/
+@[nolint defsWithUnderscore]
 def IsInfAdmissible (f : E → U → E) (S : Set E) (U_set : Set U) (x₀ : E) (u : ℕ → U) : Prop :=
   (∀ t : ℕ, u t ∈ U_set) ∧ (∀ t : ℕ, Dynamics.stateRollout (fun _ ↦ f) x₀ u (t + 1) ∈ S)
 
@@ -218,6 +224,7 @@ lemma isInfAdmissible_iff {f : E → U → E} {S : Set E} {U_set : Set U} {x₀ 
   rfl
 
 /-- Finite-horizon discounted trajectory cost in `ℝ≥0∞` (allowing `+∞` terminal cost `F`). -/
+@[nolint defsWithUnderscore]
 def trajCostFin (f : E → U → E) (c : E → U → ℝ) (F : E → ℝ≥0∞) (γ : ℝ) (T : ℕ) (x₀ : E)
     (u : ℕ → U) : ℝ≥0∞ :=
   (∑ t ∈ Finset.range T,
@@ -234,6 +241,7 @@ theorem trajCostFin_def (f : E → U → E) (c : E → U → ℝ) (F : E → ℝ
   rfl
 
 /-- Infinite-horizon discounted trajectory cost in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 def trajCostInf (f : E → U → E) (c : E → U → ℝ) (γ : ℝ) (x₀ : E) (u : ℕ → U) : ℝ≥0∞ :=
   ∑' t : ℕ, ENNReal.ofReal (γ ^ t * c (Dynamics.stateRollout (fun _ ↦ f) x₀ u t) (u t))
 
@@ -244,6 +252,7 @@ theorem trajCostInf_def (f : E → U → E) (c : E → U → ℝ) (γ : ℝ) (x�
   rfl
 
 /-- Optimal finite-horizon cost-to-go `J(x₀)` for Problem (1) in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 def optCostFin (f : E → U → E) (c : E → U → ℝ) (F : E → ℝ≥0∞) (γ : ℝ) (X : Set E) (U_set : Set U)
     (T : ℕ) (x₀ : E) : ℝ≥0∞ :=
   sInf {v : ℝ≥0∞ | ∃ u, IsFiniteAdmissible f X U_set T x₀ u ∧ v = trajCostFin f c F γ T x₀ u}
@@ -257,6 +266,7 @@ theorem optCostFin_def (f : E → U → E) (c : E → U → ℝ) (F : E → ℝ�
   rfl
 
 /-- Optimal infinite-horizon cost-to-go `J(x₀)` for Problem (1) in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 def optCostInf (f : E → U → E) (c : E → U → ℝ) (γ : ℝ) (X : Set E) (U_set : Set U)
     (x₀ : E) : ℝ≥0∞ :=
   sInf {v : ℝ≥0∞ | ∃ u, IsInfAdmissible f X U_set x₀ u ∧ v = trajCostInf f c γ x₀ u}
@@ -294,6 +304,7 @@ variable {E U : Type*} [SeminormedAddCommGroup E]
 
 /-- Conservative finite-horizon cost-to-go `J(x₀, ε)` for Problem (4) with state constraint
 `erodedSet X ε`. -/
+@[nolint defsWithUnderscore]
 def conservativeCostFin (f : E → U → E) (c : E → U → ℝ) (F : E → ℝ≥0∞) (γ : ℝ) (X : Set E)
     (U_set : Set U) (T : ℕ) (ε : ℝ) (x₀ : E) : ℝ≥0∞ :=
   optCostFin f c F γ (erodedSet X ε) U_set T x₀
@@ -307,6 +318,7 @@ theorem conservativeCostFin_def (f : E → U → E) (c : E → U → ℝ) (F : E
 
 /-- Conservative infinite-horizon cost-to-go `J(x₀, ε)` for Problem (4) with state constraint
 `erodedSet X ε`. -/
+@[nolint defsWithUnderscore]
 def conservativeCostInf (f : E → U → E) (c : E → U → ℝ) (γ : ℝ) (X : Set E) (U_set : Set U)
     (ε : ℝ) (x₀ : E) : ℝ≥0∞ :=
   optCostInf f c γ (erodedSet X ε) U_set x₀
@@ -444,9 +456,10 @@ section SimpleAssumptions
 
 variable {E U : Type*}
 
-/-- **Stationary Bellman relation** (`assn:stationarity` and `eq:bellman`, `main.tex:150-156`):
+/-- **Stationary Bellman relation** (`assn:stationarity` and `eq:bellman`, `main.tex:192-199`):
 a stationary policy `πStar : E → U` maps `X` into `U_set`, keeps transitions inside target set
 `S`, and satisfies `J x = c x (πStar x) + γ * J (f x (πStar x))` for all `x ∈ X`. -/
+@[nolint defsWithUnderscore]
 def IsStationaryBellman (f : E → U → E) (c : E → U → ℝ) (γ : ℝ) (X S : Set E) (U_set : Set U)
     (J : E → ℝ) (πStar : E → U) : Prop :=
   ∀ x ∈ X, πStar x ∈ U_set ∧ f x (πStar x) ∈ S ∧
@@ -461,8 +474,9 @@ lemma isStationaryBellman_iff {f : E → U → E} {c : E → U → ℝ} {γ : �
         J x = c x (πStar x) + γ * J (f x (πStar x)) := by
   rfl
 
-/-- **Perturbation Lipschitz bound in `ε`** (`assn:J-lip-1`, `main.tex:200-203`):
+/-- **Perturbation Lipschitz bound in `ε`** (`assn:J-lip-1`, `main.tex:245-248`):
 `0 < L` and `J_ε x₀ - J_0 x₀ ≤ L * ε` for all `x₀ ∈ X`. -/
+@[nolint defsWithUnderscore]
 def IsPerturbLipschitz (J_ε J_0 : E → ℝ) (X : Set E) (ε L : ℝ) : Prop :=
   0 < L ∧ ∀ x₀ ∈ X, J_ε x₀ - J_0 x₀ ≤ L * ε
 
@@ -478,9 +492,10 @@ section ShrunkAssumption
 
 variable {E U : Type*} [SeminormedAddCommGroup E]
 
-/-- **Feasibility of the shrunk problem** (`assn:shrunk-feasible`, `main.tex:194-196`):
+/-- **Feasibility of the shrunk problem** (`assn:shrunk-feasible`, `main.tex:236-238`):
 `0 < ε` and for every `x₀ ∈ X`, there exists an infinite-horizon conservative-admissible control
 sequence keeping future states in `erodedSet X ε`. -/
+@[nolint defsWithUnderscore]
 def IsShrunkFeasible (f : E → U → E) (X : Set E) (U_set : Set U) (ε : ℝ) : Prop :=
   0 < ε ∧ ∀ x₀ ∈ X, ∃ u : ℕ → U, IsInfAdmissible f (erodedSet X ε) U_set x₀ u
 
@@ -498,7 +513,8 @@ section ValueLipschitzAssumption
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- **Lipschitz continuity of the conservative cost-to-go in `x`** (`assn:J-lip-2`,
-`main.tex:205-208`): `0 < L_J` and `J_ε x₀ - J_ε x₀' ≤ L_J * ‖x₀ - x₀'‖` for all `x₀, x₀' ∈ X`. -/
+`main.tex:250-253`): `0 < L_J` and `J_ε x₀ - J_ε x₀' ≤ L_J * ‖x₀ - x₀'‖` for all `x₀, x₀' ∈ X`. -/
+@[nolint defsWithUnderscore]
 def IsValueLipschitz (J_ε : E → ℝ) (X : Set E) (L_J : ℝ) : Prop :=
   0 < L_J ∧ ∀ x₀ ∈ X, ∀ x₀' ∈ X, J_ε x₀ - J_ε x₀' ≤ L_J * ‖x₀ - x₀'‖
 
@@ -522,7 +538,8 @@ section AssumptionsAndTrajectoryBounds
 
 variable {E U : Type*} [NormedAddCommGroup E] [NormedAddCommGroup U]
 
-/-- **Equilibrium at the origin** (`main.tex:133`): `0 ∈ X`, `0 ∈ U_set`, and `f 0 0 = 0`. -/
+/-- **Equilibrium at the origin** (`main.tex:175`): `0 ∈ X`, `0 ∈ U_set`, and `f 0 0 = 0`. -/
+@[nolint defsWithUnderscore]
 def IsEquilibriumOrigin (f : E → U → E) (X : Set E) (U_set : Set U) : Prop :=
   (0 : E) ∈ X ∧ (0 : U) ∈ U_set ∧ f 0 0 = 0
 
@@ -532,8 +549,9 @@ lemma isEquilibriumOrigin_iff {f : E → U → E} {X : Set E} {U_set : Set U} :
     IsEquilibriumOrigin f X U_set ↔ (0 : E) ∈ X ∧ (0 : U) ∈ U_set ∧ f 0 0 = 0 := by
   rfl
 
-/-- **Lipschitz dynamics assumption** (`assn:lipschitz-dynamics`, `main.tex:139-148`):
+/-- **Lipschitz dynamics assumption** (`assn:lipschitz-dynamics`, `main.tex:181-190`):
 `0 ≤ L_f`, `0 ≤ L_u`, and `‖f x u - f x' u'‖ ≤ L_f * ‖x - x'‖ + L_u * ‖u - u'‖` on `X × U_set`. -/
+@[nolint defsWithUnderscore]
 def IsLipschitzDynamics (f : E → U → E) (X : Set E) (U_set : Set U) (L_f L_u : ℝ) : Prop :=
   0 ≤ L_f ∧ 0 ≤ L_u ∧
     ∀ x ∈ X, ∀ x' ∈ X, ∀ u ∈ U_set, ∀ u' ∈ U_set,
@@ -548,7 +566,7 @@ lemma isLipschitzDynamics_iff {f : E → U → E} {X : Set E} {U_set : Set U} {L
           ‖f x u - f x' u'‖ ≤ L_f * ‖x - x'‖ + L_u * ‖u - u'‖ := by
   rfl
 
-/-- **Proposition 5 (`eq:bound-dist-to-origin`, `main.tex:670-674`)**:
+/-- **Eq. (9) (`eq:bound-dist-to-origin`, `main.tex:699-701`)**:
 for all `x ∈ X` and `u ∈ U_set`, `‖f x u‖ ≤ L_f * ‖x‖ + L_u * ‖u‖`. -/
 theorem norm_dynamics_le {f : E → U → E} {X : Set E} {U_set : Set U} {L_f L_u : ℝ}
     (heq : IsEquilibriumOrigin f X U_set) (hlip : IsLipschitzDynamics f X U_set L_f L_u)
@@ -557,10 +575,10 @@ theorem norm_dynamics_le {f : E → U → E} {X : Set E} {U_set : Set U} {L_f L_
   have h := hlip.2.2 x hx 0 heq.1 u hu 0 heq.2.1
   simpa [heq.2.2] using h
 
-/-- **Trajectory perturbation bound (`eq:bread-and-butter`, `main.tex:707-708`)**:
+/-- **Trajectory perturbation bound (`eq:bread-and-butter`, `main.tex:734-736`)**:
 for trajectories staying in `X` with controls in `U_set` up to step `t`,
 `‖x_t - x'_t‖ ≤ L_f ^ t * ‖x₀ - x₀'‖ + L_u * ∑ l ∈ range t, L_f ^ (t - 1 - l) * ‖u l - u' l‖`.
-(Corrects the typo `L_f^k` to `L_f^t` in `main.tex:707`.) -/
+(Corrects the typo `L_f^k` to `L_f^t` in `main.tex:735`.) -/
 theorem norm_stateRollout_sub_le {f : E → U → E} {X : Set E} {U_set : Set U} {L_f L_u : ℝ}
     (hlip : IsLipschitzDynamics f X U_set L_f L_u) {x₀ x₀' : E} {u u' : ℕ → U} (t : ℕ)
     (hx : ∀ s < t, Dynamics.stateRollout (fun _ ↦ f) x₀ u s ∈ X)
@@ -617,7 +635,7 @@ theorem norm_stateRollout_sub_le {f : E → U → E} {X : Set E} {U_set : Set U}
     rw [hsum_congr, hsplit, mul_add]
     linarith [hstep, hmul]
 
-/-- One-step specialization (`main.tex:711`) under the same control `u`:
+/-- One-step specialization (`main.tex:738-740`) under the same control `u`:
 `‖f x₀ u - f x₀' u‖ ≤ L_f * ‖x₀ - x₀'‖`. -/
 theorem norm_dynamics_sub_same_control_le {f : E → U → E} {X : Set E} {U_set : Set U}
     {L_f L_u : ℝ} (hlip : IsLipschitzDynamics f X U_set L_f L_u) {x₀ x₀' : E} (hx₀ : x₀ ∈ X)
@@ -626,7 +644,7 @@ theorem norm_dynamics_sub_same_control_le {f : E → U → E} {X : Set E} {U_set
   have h := hlip.2.2 x₀ hx₀ x₀' hx₀' u hu u hu
   simpa using h
 
-/-- **Repaired Proposition 1 (`main.tex:216-221`)**:
+/-- **Repaired Proposition 1 (`main.tex:265-270`)**:
 In the forward-invariant regime where every state in `X` mapped under any control in `U_set`
 remains in `erodedSet X ε` (so any control sequence admissible from `x₀'` remains admissible from
 `x₀`), if `c` is `L_c`-Lipschitz in `x` (`0 < L_c`), `0 ≤ γ`, and `γ * max L_f L_u < 1`, then

@@ -71,22 +71,22 @@ Adaptive Masking Loss with Representation Consistency"* (`arXiv:2510.19980v1`).
 
 `neurips_2025.tex` (`arXiv:2510.19980v1`):
 
-* Section 3 (`\label{Analysis}`), lines 190–191: `Optimization.historyWindow`,
+* Section 3 (lines 190–191): `Optimization.historyWindow`,
   `Optimization.futureWindow`, `Optimization.historyWindow_time_lt_futureWindow_time`,
   `Optimization.frobenius_norm_sq_historyWindow_add_futureWindow_le`.
-* Section 3.1 (`\label{Truncation}`), Equation (1) (lines 204–211) & line 213:
+* Section 3.1, Equation (1) (lines 204–211) & line 213:
   `Optimization.prefixMask`, `Optimization.prefixMaskLinearMap`,
   `Optimization.prefixMaskContinuousLinearMap`, `Optimization.maskedRowFinset`,
   `Optimization.retainedRowFinset`, `Optimization.card_retainedRowFinset_48_5`, and Frobenius
   projection lemmas.
-* Section 3.1 (`\label{Truncation}`), Equation (2) (lines 213–216):
+* Section 3.1, Equation (2) (lines 213–216):
   `Optimization.expectedMaskedSqError`, `Optimization.expectedMaskedSqErrorENNReal`,
   `Optimization.empiricalMaskedSqError`, `Optimization.exists_isMinOn_maskCandidates`,
   `Optimization.exists_optimalMaskLen_expectedENNReal`,
   `Optimization.exists_optimalMaskLen_expected`, `Optimization.exists_optimalMaskLen_empirical`,
   `Optimization.minMaskedError`, `Optimization.minMaskedError_lt_unmasked_iff`.
-* Section 3.1 Table 1 (`\label{tab:rq2_results}`, lines 220, 298), Section 4.1 (lines 484, 497),
-  and Section 4.3 Table 4 (`\label{tab:amrc_ratio}`, lines 699, 728):
+* Section 3.1 Table 1 (lines 220, 298), Section 4.1 (lines 484, 497),
+  and Section 4.3 Table 4 (lines 699, 728):
   `Optimization.defaultInputLength`, `Optimization.defaultMaskSampleCount`,
   `Optimization.defaultPredictionHorizons`, `Optimization.sampleMSE`, `Optimization.sampleMAE`,
   `Optimization.reducedSampleCount`, `Optimization.maskReductionRatio`,
@@ -94,7 +94,7 @@ Adaptive Masking Loss with Representation Consistency"* (`arXiv:2510.19980v1`).
   `Optimization.exists_prefixMask_error_reduction_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_19980.Optimization
 
@@ -117,13 +117,15 @@ def historyWindow {T L D : ℕ} (t : ℕ) (ht : L ≤ t) (htT : t ≤ T)
 theorem historyWindow_def {T L D : ℕ} (t : ℕ) (ht : L ≤ t) (htT : t ≤ T)
     (X : Matrix (Fin T) (Fin D) ℝ) :
     historyWindow t ht htT X =
-      Matrix.of fun (i : Fin L) (j : Fin D) ↦ X ⟨t - L + i.1, by omega⟩ j :=
+      Matrix.of fun (i : Fin L) (j : Fin D) ↦ X ⟨t - L + i.1, by omega⟩ j := by
+  unfold historyWindow
   rfl
 
 @[simp, grind =]
 theorem historyWindow_apply {T L D : ℕ} (t : ℕ) (ht : L ≤ t) (htT : t ≤ T)
     (X : Matrix (Fin T) (Fin D) ℝ) (i : Fin L) (j : Fin D) :
-    historyWindow t ht htT X i j = X ⟨t - L + i.1, by omega⟩ j :=
+    historyWindow t ht htT X i j = X ⟨t - L + i.1, by omega⟩ j := by
+  unfold historyWindow
   rfl
 
 /-- Future target horizon window of length `H` starting at timestep `t`, extracting rows
@@ -134,13 +136,15 @@ def futureWindow {T H D : ℕ} (t : ℕ) (htH : t + H ≤ T)
 
 theorem futureWindow_def {T H D : ℕ} (t : ℕ) (htH : t + H ≤ T)
     (X : Matrix (Fin T) (Fin D) ℝ) :
-    futureWindow t htH X = Matrix.of fun (i : Fin H) (j : Fin D) ↦ X ⟨t + i.1, by omega⟩ j :=
+    futureWindow t htH X = Matrix.of fun (i : Fin H) (j : Fin D) ↦ X ⟨t + i.1, by omega⟩ j := by
+  unfold futureWindow
   rfl
 
 @[simp, grind =]
 theorem futureWindow_apply {T H D : ℕ} (t : ℕ) (htH : t + H ≤ T)
     (X : Matrix (Fin T) (Fin D) ℝ) (i : Fin H) (j : Fin D) :
-    futureWindow t htH X i j = X ⟨t + i.1, by omega⟩ j :=
+    futureWindow t htH X i j = X ⟨t + i.1, by omega⟩ j := by
+  unfold futureWindow
   rfl
 
 /-- Every timestep index in the historical window `t - L + i` strictly precedes every timestep
@@ -199,10 +203,10 @@ theorem frobenius_norm_sq_historyWindow_add_futureWindow_eq {L H D : ℕ}
   rfl
 
 /-- Default historical input window length `L = 48` used in the benchmark configuration. -/
-def defaultInputLength : ℕ := 48
+@[expose] def defaultInputLength : ℕ := 48
 
 /-- Default stochastic mask sample cardinality `m = 12` used in Adaptive Masking Loss. -/
-def defaultMaskSampleCount : ℕ := 12
+@[expose] def defaultMaskSampleCount : ℕ := 12
 
 /-- Standard multivariate forecasting horizons evaluated in the benchmark experiments. -/
 def defaultPredictionHorizons : List ℕ := [48, 72, 96, 120, 144, 168, 192]
@@ -216,13 +220,15 @@ def prefixMask {L D : ℕ} (k : ℕ) (X : Matrix (Fin L) (Fin D) ℝ) :
   Matrix.of fun (i : Fin L) (j : Fin D) ↦ if (i : ℕ) < k then 0 else X i j
 
 theorem prefixMask_def {L D : ℕ} (k : ℕ) (X : Matrix (Fin L) (Fin D) ℝ) :
-    prefixMask k X = Matrix.of fun (i : Fin L) (j : Fin D) ↦ if (i : ℕ) < k then 0 else X i j :=
+    prefixMask k X = Matrix.of fun (i : Fin L) (j : Fin D) ↦ if (i : ℕ) < k then 0 else X i j := by
+  unfold prefixMask
   rfl
 
 @[simp, grind =]
 theorem prefixMask_apply {L D : ℕ} (k : ℕ) (X : Matrix (Fin L) (Fin D) ℝ)
     (i : Fin L) (j : Fin D) :
-    prefixMask k X i j = if (i : ℕ) < k then 0 else X i j :=
+    prefixMask k X i j = if (i : ℕ) < k then 0 else X i j := by
+  unfold prefixMask
   rfl
 
 theorem prefixMask_apply_of_lt {L D : ℕ} {k : ℕ} (X : Matrix (Fin L) (Fin D) ℝ)
@@ -299,12 +305,14 @@ theorem prefixMaskLinearMap_def (L D k : ℕ) :
     prefixMaskLinearMap L D k =
       { toFun := prefixMask k
         map_add' := prefixMask_add k
-        map_smul' := prefixMask_smul k } :=
+        map_smul' := prefixMask_smul k } := by
+  unfold prefixMaskLinearMap
   rfl
 
 @[simp, grind =]
 theorem prefixMaskLinearMap_apply (L D k : ℕ) (X : Matrix (Fin L) (Fin D) ℝ) :
-    prefixMaskLinearMap L D k X = prefixMask k X :=
+    prefixMaskLinearMap L D k X = prefixMask k X := by
+  unfold prefixMaskLinearMap
   rfl
 
 /-! ### Masked and Retained Timestep Index Sets -/
@@ -314,7 +322,8 @@ def maskedRowFinset (L k : ℕ) : Finset (Fin L) :=
   Finset.univ.filter fun i : Fin L ↦ (i : ℕ) < k
 
 theorem maskedRowFinset_def (L k : ℕ) :
-    maskedRowFinset L k = Finset.univ.filter fun i : Fin L ↦ (i : ℕ) < k :=
+    maskedRowFinset L k = Finset.univ.filter fun i : Fin L ↦ (i : ℕ) < k := by
+  unfold maskedRowFinset
   rfl
 
 @[simp, grind =]
@@ -327,7 +336,8 @@ def retainedRowFinset (L k : ℕ) : Finset (Fin L) :=
   Finset.univ.filter fun i : Fin L ↦ k ≤ (i : ℕ)
 
 theorem retainedRowFinset_def (L k : ℕ) :
-    retainedRowFinset L k = Finset.univ.filter fun i : Fin L ↦ k ≤ (i : ℕ) :=
+    retainedRowFinset L k = Finset.univ.filter fun i : Fin L ↦ k ≤ (i : ℕ) := by
+  unfold retainedRowFinset
   rfl
 
 @[simp, grind =]
@@ -450,13 +460,16 @@ noncomputable def prefixMaskContinuousLinearMap (L D k : ℕ) :
 theorem prefixMaskContinuousLinearMap_def (L D k : ℕ) :
     prefixMaskContinuousLinearMap L D k =
       LinearMap.mkContinuous (prefixMaskLinearMap L D k) 1 (fun X ↦ by
-        simpa only [prefixMaskLinearMap_apply, one_mul] using frobenius_norm_prefixMask_le k X) :=
+        simpa only [prefixMaskLinearMap_apply, one_mul] using
+          frobenius_norm_prefixMask_le k X) := by
+  unfold prefixMaskContinuousLinearMap
   rfl
 
 @[simp, grind =]
 theorem prefixMaskContinuousLinearMap_apply (L D k : ℕ)
     (X : Matrix (Fin L) (Fin D) ℝ) :
-    prefixMaskContinuousLinearMap L D k X = prefixMask k X :=
+    prefixMaskContinuousLinearMap L D k X = prefixMask k X := by
+  unfold prefixMaskContinuousLinearMap
   rfl
 
 /-- Prefix masking is continuous with respect to the Frobenius norm topology. -/
@@ -476,7 +489,8 @@ noncomputable def sqFrobError {H D : ℕ} (Yhat Y : Matrix (Fin H) (Fin D) ℝ) 
   ‖Yhat - Y‖ ^ 2
 
 theorem sqFrobError_def {H D : ℕ} (Yhat Y : Matrix (Fin H) (Fin D) ℝ) :
-    sqFrobError Yhat Y = ‖Yhat - Y‖ ^ 2 :=
+    sqFrobError Yhat Y = ‖Yhat - Y‖ ^ 2 := by
+  unfold sqFrobError
   rfl
 
 /-- Mean Squared Error (MSE) between an `H × D` forecast matrix `Yhat` and ground truth `Y`. -/
@@ -484,7 +498,8 @@ noncomputable def sampleMSE {H D : ℕ} (Yhat Y : Matrix (Fin H) (Fin D) ℝ) : 
   (1 / ((H * D : ℕ) : ℝ)) * ‖Yhat - Y‖ ^ 2
 
 theorem sampleMSE_def {H D : ℕ} (Yhat Y : Matrix (Fin H) (Fin D) ℝ) :
-    sampleMSE Yhat Y = (1 / ((H * D : ℕ) : ℝ)) * ‖Yhat - Y‖ ^ 2 :=
+    sampleMSE Yhat Y = (1 / ((H * D : ℕ) : ℝ)) * ‖Yhat - Y‖ ^ 2 := by
+  unfold sampleMSE
   rfl
 
 /-- Mean Absolute Error (MAE) between an `H × D` forecast matrix `Yhat` and ground truth `Y`. -/
@@ -493,7 +508,8 @@ noncomputable def sampleMAE {H D : ℕ} (Yhat Y : Matrix (Fin H) (Fin D) ℝ) : 
 
 theorem sampleMAE_def {H D : ℕ} (Yhat Y : Matrix (Fin H) (Fin D) ℝ) :
     sampleMAE Yhat Y =
-      (1 / ((H * D : ℕ) : ℝ)) * ∑ i : Fin H, ∑ j : Fin D, |Yhat i j - Y i j| :=
+      (1 / ((H * D : ℕ) : ℝ)) * ∑ i : Fin H, ∑ j : Fin D, |Yhat i j - Y i j| := by
+  unfold sampleMAE
   rfl
 
 theorem sqFrobError_nonneg {H D : ℕ} (Yhat Y : Matrix (Fin H) (Fin D) ℝ) :
@@ -610,7 +626,8 @@ theorem expectedMaskedSqError_def {Ω : Type*} [MeasurableSpace Ω] {L H D : ℕ
     (X : Ω → Matrix (Fin L) (Fin D) ℝ)
     (Y : Ω → Matrix (Fin H) (Fin D) ℝ)
     (P : MeasureTheory.Measure Ω) (k : ℕ) :
-    expectedMaskedSqError f X Y P k = ∫ ω, ‖f (prefixMask k (X ω)) - Y ω‖ ^ 2 ∂P :=
+    expectedMaskedSqError f X Y P k = ∫ ω, ‖f (prefixMask k (X ω)) - Y ω‖ ^ 2 ∂P := by
+  unfold expectedMaskedSqError
   rfl
 
 theorem expectedMaskedSqError_nonneg {Ω : Type*} [MeasurableSpace Ω] {L H D : ℕ}
@@ -637,7 +654,8 @@ theorem expectedMaskedSqErrorENNReal_def {Ω : Type*} [MeasurableSpace Ω] {L H 
     (Y : Ω → Matrix (Fin H) (Fin D) ℝ)
     (P : MeasureTheory.Measure Ω) (k : ℕ) :
     expectedMaskedSqErrorENNReal f X Y P k =
-      ∫⁻ ω, ‖f (prefixMask k (X ω)) - Y ω‖ₑ ^ 2 ∂P :=
+      ∫⁻ ω, ‖f (prefixMask k (X ω)) - Y ω‖ₑ ^ 2 ∂P := by
+  unfold expectedMaskedSqErrorENNReal
   rfl
 
 /-- When the squared prediction error is `P`-integrable, `ENNReal.ofReal` of the Bochner
@@ -693,7 +711,8 @@ theorem empiricalMaskedSqError_def {n L H D : ℕ}
     (X : Fin n → Matrix (Fin L) (Fin D) ℝ)
     (Y : Fin n → Matrix (Fin H) (Fin D) ℝ) (k : ℕ) :
     empiricalMaskedSqError f X Y k =
-      (1 / (n : ℝ)) * ∑ i : Fin n, ‖f (prefixMask k (X i)) - Y i‖ ^ 2 :=
+      (1 / (n : ℝ)) * ∑ i : Fin n, ‖f (prefixMask k (X i)) - Y i‖ ^ 2 := by
+  unfold empiricalMaskedSqError
   rfl
 
 theorem empiricalMaskedSqError_nonneg {n L H D : ℕ}
@@ -781,7 +800,8 @@ noncomputable def minMaskedError {L : ℕ} (hL : 1 ≤ L) (E : ℕ → ℝ) : �
 theorem minMaskedError_def {L : ℕ} (hL : 1 ≤ L) (E : ℕ → ℝ) :
     minMaskedError hL E =
       ((Finset.Icc 1 L).image E).min'
-        ⟨E 1, Finset.mem_image_of_mem E (Finset.mem_Icc.mpr ⟨le_rfl, hL⟩)⟩ :=
+        ⟨E 1, Finset.mem_image_of_mem E (Finset.mem_Icc.mpr ⟨le_rfl, hL⟩)⟩ := by
+  unfold minMaskedError
   rfl
 
 theorem minMaskedError_le {L : ℕ} (hL : 1 ≤ L) (E : ℕ → ℝ)
@@ -822,7 +842,8 @@ theorem reducedSampleCount_def {n : ℕ} (unmaskedErr : Fin n → ℝ)
     reducedSampleCount unmaskedErr maskedErr L = by
       classical
       exact (Finset.univ.filter fun i : Fin n ↦
-        ∃ k ∈ Finset.Icc 1 L, maskedErr i k < unmaskedErr i).card :=
+        ∃ k ∈ Finset.Icc 1 L, maskedErr i k < unmaskedErr i).card := by
+  unfold reducedSampleCount
   rfl
 
 theorem reducedSampleCount_eq_card_filter {n : ℕ} (unmaskedErr : Fin n → ℝ)
@@ -851,7 +872,8 @@ noncomputable def maskReductionRatio {n : ℕ} (unmaskedErr : Fin n → ℝ)
 theorem maskReductionRatio_def {n : ℕ} (unmaskedErr : Fin n → ℝ)
     (maskedErr : Fin n → ℕ → ℝ) (L : ℕ) :
     maskReductionRatio unmaskedErr maskedErr L =
-      100 * (reducedSampleCount unmaskedErr maskedErr L : ℝ) / (n : ℝ) :=
+      100 * (reducedSampleCount unmaskedErr maskedErr L : ℝ) / (n : ℝ) := by
+  unfold maskReductionRatio
   rfl
 
 theorem maskReductionRatio_nonneg {n : ℕ} (unmaskedErr : Fin n → ℝ)

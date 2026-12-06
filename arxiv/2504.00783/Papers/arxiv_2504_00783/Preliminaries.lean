@@ -57,13 +57,12 @@ subdifferential / Kurdyka–Łojasiewicz (`KL`) geometry for `arXiv:2504.00783v1
 
 ## Source correspondence
 
-Anchored to `arXiv:2504.00783v1` (`main.tex`): Section I (`\label{eq:non_lin_pb}`,
-`\label{eq:op-form1}`, lines 83–103), Section II (`\label{sec:N_P}`, `\label{eq:lipsh_descn}`,
-`\label{eq:levset}`, `\label{def:kl}`, `\label{eq:kl}`, lines 122–186), and Section III
-(`\label{eq:op_prb_ours}`, `\label{eq:ass1}`, lines 195–211, 316–323).
+Anchored to `arXiv:2504.00783v1` (`main.tex`): Section I (Eqs. (1)–(2), lines 83–103), Section II
+(Eq. (4) and Eq. (5), Definition 1, Definition 2 with Eq. (6), lines 122–186), and Section III
+(Eq. (7), Assumption 1, Lemma 3, lines 195–211, 316–323).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology VariationalAnalysis Optimization
 open scoped ENNReal NNReal InnerProductSpace Gradient
@@ -73,10 +72,11 @@ section OperatorNorms
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Quadratic seminorm $\langle D x, x \rangle^{1/2}$ induced by `D : E →L[ℝ] E`. -/
-noncomputable def operatorNorm (D : E →L[ℝ] E) (x : E) : ℝ := Real.sqrt ⟪D x, x⟫_ℝ
+@[expose] noncomputable def operatorNorm (D : E →L[ℝ] E) (x : E) : ℝ := Real.sqrt ⟪D x, x⟫_ℝ
 theorem operatorNorm_def (D : E →L[ℝ] E) (x : E) : operatorNorm D x = Real.sqrt ⟪D x, x⟫_ℝ := rfl
 /-- Conjugate quadratic dual seminorm $\langle g, D^{-1} g \rangle^{1/2}$ via `DInv : E →L[ℝ] E`. -/
-noncomputable def operatorDualNorm (DInv : E →L[ℝ] E) (g : E) : ℝ := Real.sqrt ⟪g, DInv g⟫_ℝ
+@[expose] noncomputable def operatorDualNorm (DInv : E →L[ℝ] E) (g : E) : ℝ :=
+  Real.sqrt ⟪g, DInv g⟫_ℝ
 theorem operatorDualNorm_def (DInv : E →L[ℝ] E) (g : E) :
     operatorDualNorm DInv g = Real.sqrt ⟪g, DInv g⟫_ℝ := rfl
 /-- When `D` is the identity operator, `operatorNorm` reduces to the Euclidean norm `‖x‖`. -/
@@ -136,7 +136,7 @@ private lemma ereal_add_ne_bot {a b : EReal} (ha : a ≠ ⊥) (hb : b ≠ ⊥) :
 private lemma ereal_coe_sq_ne_top (r : ℝ) : (r : EReal) ^ 2 ≠ ⊤ :=
   EReal.coe_pow r 2 ▸ EReal.coe_ne_top (r ^ 2)
 /-- Sharp constrained nonlinear least-squares objective `f(x) = ‖F(x)‖ + δ_C(x) : EReal`. -/
-noncomputable def constrainedLSObjective (F : E → W) (C : Set E) (x : E) : EReal :=
+@[expose] noncomputable def constrainedLSObjective (F : E → W) (C : Set E) (x : E) : EReal :=
   (‖F x‖ : EReal) + charIndicator C x
 theorem constrainedLSObjective_def (F : E → W) (C : Set E) (x : E) :
     constrainedLSObjective F C x = (‖F x‖ : EReal) + charIndicator C x := rfl
@@ -157,7 +157,7 @@ theorem constrainedLSObjective_nonneg (F : E → W) (C : Set E) (x : E) :
   by_cases hx : x ∈ C <;> [rw [constrainedLSObjective_of_mem hx];
     rw [constrainedLSObjective_of_notMem hx]] <;> simp [hx]
 /-- Squared constrained least-squares objective `f_sq(x) = ‖F(x)‖ ^ 2 + δ_C(x) : EReal`. -/
-noncomputable def constrainedLSSqObjective (F : E → W) (C : Set E) (x : E) : EReal :=
+@[expose] noncomputable def constrainedLSSqObjective (F : E → W) (C : Set E) (x : E) : EReal :=
   (‖F x‖ ^ 2 : EReal) + charIndicator C x
 theorem constrainedLSSqObjective_def (F : E → W) (C : Set E) (x : E) :
     constrainedLSSqObjective F C x = (‖F x‖ ^ 2 : EReal) + charIndicator C x := rfl
@@ -224,7 +224,7 @@ theorem isMinOn_constrainedLSObjective_iff_isMinOn_constrainedLSSqObjective {xSt
 end Objectives
 section ClassicalSteps
 /-- One Newton–Raphson update `x - J⁻¹(F x)` at `x : E` for `F : E → W` with `J : E ≃L[ℝ] W`. -/
-def newtonRaphsonStep {E W : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def newtonRaphsonStep {E W : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
     [SeminormedAddCommGroup W] [NormedSpace ℝ W] (F : E → W) (x : E) (J : E ≃L[ℝ] W) : E :=
   x - J.symm (F x)
 theorem newtonRaphsonStep_def {E W : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
@@ -234,7 +234,7 @@ section PGD
 variable {E W : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   [NormedAddCommGroup W] [InnerProductSpace ℝ W] [CompleteSpace W]
 /-- One projected gradient descent update `Π_C(x - α • (fderiv ℝ F x)† (F x))`. -/
-noncomputable def pgdStep (F : E → W) (C : Set E) (α : ℝ) (x : E) : E :=
+@[expose] noncomputable def pgdStep (F : E → W) (C : Set E) (α : ℝ) (x : E) : E :=
   Optimization.metricProj C (x - α • (ContinuousLinearMap.adjoint (fderiv ℝ F x)) (F x))
 theorem pgdStep_def (F : E → W) (C : Set E) (α : ℝ) (x : E) : pgdStep F C α x =
     Optimization.metricProj C (x - α • (ContinuousLinearMap.adjoint (fderiv ℝ F x)) (F x)) := rfl
@@ -244,7 +244,7 @@ section LipschitzJacobian
 variable {E W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup W] [NormedSpace ℝ W] {L_F : ℝ} {F : E → W} {C : Set E}
 /-- Global Fréchet differentiability of `F` and `L_F`-Lipschitz `fderiv ℝ F` on `C`. -/
-def IsLipschitzJacobianOn (L_F : ℝ) (F : E → W) (C : Set E) : Prop :=
+@[expose] def IsLipschitzJacobianOn (L_F : ℝ) (F : E → W) (C : Set E) : Prop :=
   0 ≤ L_F ∧ Differentiable ℝ F ∧ ∀ x ∈ C, ∀ y ∈ C, ‖fderiv ℝ F x - fderiv ℝ F y‖ ≤ L_F * ‖x - y‖
 theorem isLipschitzJacobianOn_def (L_F : ℝ) (F : E → W) (C : Set E) :
     IsLipschitzJacobianOn L_F F C = (0 ≤ L_F ∧ Differentiable ℝ F ∧
@@ -261,7 +261,7 @@ theorem IsLipschitzJacobianOn.mono {L_F' : ℝ} {C' : Set E} (h : IsLipschitzJac
     (hL : L_F ≤ L_F') (hC : C' ⊆ C) : IsLipschitzJacobianOn L_F' F C' := ⟨h.1.trans hL, h.2.1,
   fun x hx y hy ↦ (h.2.2 x (hC hx) y (hC hy)).trans (mul_le_mul_of_nonneg_right hL (norm_nonneg _))⟩
 /-- Standing assumptions for the Modified Projected Gauss–Newton (`MPG-N`) method. -/
-def SatisfiesMPGNAssumption (L_F : ℝ) (F : E → W) (C : Set E) : Prop :=
+@[expose] def SatisfiesMPGNAssumption (L_F : ℝ) (F : E → W) (C : Set E) : Prop :=
   IsClosed C ∧ Convex ℝ C ∧ IsLipschitzJacobianOn L_F F C ∧
     ∃ xStar ∈ C, constrainedLSObjective F C xStar > ⊥
 theorem satisfiesMPGNAssumption_def (L_F : ℝ) (F : E → W) (C : Set E) :
@@ -339,7 +339,7 @@ theorem toReal_constrainedLSObjective_le_linearized (hconv : Convex ℝ C)
 end LipschitzJacobian
 
 /-- The sublevel set `{x | h x ≤ h x₀}` of an extended-real functional `h : E → EReal` at `x₀`. -/
-def sublevelSet {E : Type*} (h : E → EReal) (x₀ : E) : Set E := {x | h x ≤ h x₀}
+@[expose] def sublevelSet {E : Type*} (h : E → EReal) (x₀ : E) : Set E := {x | h x ≤ h x₀}
 theorem sublevelSet_def {E : Type*} (h : E → EReal) (x₀ : E) :
     sublevelSet h x₀ = {x | h x ≤ h x₀} := rfl
 @[simp, grind =] theorem mem_sublevelSet_iff {E : Type*} {h : E → EReal} {x₀ x : E} :
@@ -347,17 +347,17 @@ theorem sublevelSet_def {E : Type*} (h : E → EReal) (x₀ : E) :
 section ProxMoreauDefs
 variable {E : Type*} [NormedAddCommGroup E]
 /-- The `μ`-parameterized Moreau–Yosida resolvent set of `h : E → EReal` at `x : E`. -/
-noncomputable def moreauResolventMu (μ : ℝ) (h : E → EReal) (x : E) : Set E :=
+@[expose] noncomputable def moreauResolventMu (μ : ℝ) (h : E → EReal) (x : E) : Set E :=
   TauCeti.moreauYosidaResolvent h (Real.toNNReal μ⁻¹) x
 theorem moreauResolventMu_def (μ : ℝ) (h : E → EReal) (x : E) :
     moreauResolventMu μ h x = TauCeti.moreauYosidaResolvent h (Real.toNNReal μ⁻¹) x := rfl
 /-- The `μ`-parameterized proximal operator `prox_{μ h}(x)` of `h : E → EReal` at `x : E`. -/
-noncomputable def proxMu (μ : ℝ) (h : E → EReal) (x : E) : E :=
+@[expose] noncomputable def proxMu (μ : ℝ) (h : E → EReal) (x : E) : E :=
   TauCeti.proximalMap h (Real.toNNReal μ⁻¹) x
 theorem proxMu_def (μ : ℝ) (h : E → EReal) (x : E) :
     proxMu μ h x = TauCeti.proximalMap h (Real.toNNReal μ⁻¹) x := rfl
 /-- The `μ`-parameterized real Moreau envelope `h_μ(x)` of `h : E → EReal` at `x : E`. -/
-noncomputable def moreauEnvMu (μ : ℝ) (h : E → EReal) (x : E) : ℝ :=
+@[expose] noncomputable def moreauEnvMu (μ : ℝ) (h : E → EReal) (x : E) : ℝ :=
   TauCeti.moreauEnvelope h (Real.toNNReal μ⁻¹) x
 theorem moreauEnvMu_def (μ : ℝ) (h : E → EReal) (x : E) :
     moreauEnvMu μ h x = TauCeti.moreauEnvelope h (Real.toNNReal μ⁻¹) x := rfl
@@ -388,7 +388,7 @@ end ProxMoreauDefs
 section WeakConvexityEReal
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Extended-real `μ`-weak convexity: `x ↦ h x + (μ / 2) * ‖x‖ ^ 2` has convex real epigraph. -/
-def IsWeaklyConvexEReal (μ : ℝ) (h : E → EReal) : Prop :=
+@[expose] def IsWeaklyConvexEReal (μ : ℝ) (h : E → EReal) : Prop :=
   Convex ℝ {p : E × ℝ | h p.1 + (((μ / 2) * ‖p.1‖ ^ 2 : ℝ) : EReal) ≤ (p.2 : EReal)}
 theorem isWeaklyConvexEReal_def (μ : ℝ) (h : E → EReal) : IsWeaklyConvexEReal μ h =
     Convex ℝ {p : E × ℝ | h p.1 + (((μ / 2) * ‖p.1‖ ^ 2 : ℝ) : EReal) ≤ (p.2 : EReal)} := rfl
@@ -714,7 +714,7 @@ section HilbertSubdifferentials
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   {f : E → EReal}
 /-- Riesz-identified Fréchet (regular) subdifferential $\widehat{\partial} f(x) \subseteq E$. -/
-def hilbertFrechetSubdiff (f : E → EReal) (x : E) : Set E :=
+@[expose] def hilbertFrechetSubdiff (f : E → EReal) (x : E) : Set E :=
   {g | InnerProductSpace.toDual ℝ E g ∈ frechetSubdiff f x}
 theorem hilbertFrechetSubdiff_def (f : E → EReal) (x : E) :
     hilbertFrechetSubdiff f x = {g | InnerProductSpace.toDual ℝ E g ∈ frechetSubdiff f x} := rfl
@@ -726,7 +726,7 @@ theorem mem_hilbertFrechetSubdiff_iff_eventually {x g : E} :
   rw [hilbertFrechetSubdiff_def, mem_ofPred_eq, mem_frechetSubdiff_iff]
   simp only [InnerProductSpace.toDual_apply_apply]
 /-- Riesz-identified Mordukhovich (limiting) subdifferential $\partial f(x) \subseteq E$. -/
-def hilbertLimitingSubdiff (f : E → EReal) (x : E) : Set E :=
+@[expose] def hilbertLimitingSubdiff (f : E → EReal) (x : E) : Set E :=
   {g | InnerProductSpace.toDual ℝ E g ∈ limitingSubdiff f x}
 theorem hilbertLimitingSubdiff_def (f : E → EReal) (x : E) :
     hilbertLimitingSubdiff f x = {g | InnerProductSpace.toDual ℝ E g ∈ limitingSubdiff f x} := rfl
@@ -897,12 +897,12 @@ section SubdiffSlopeAndKL
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   {f : E → EReal}
 /-- Real infimal norm `inf_{g ∈ ∂f(x)} ‖g‖` of `hilbertLimitingSubdiff f x`. -/
-noncomputable def subdiffDistZero (f : E → EReal) (x : E) : ℝ :=
+@[expose] noncomputable def subdiffDistZero (f : E → EReal) (x : E) : ℝ :=
   sInf (norm '' hilbertLimitingSubdiff f x)
 theorem subdiffDistZero_def (f : E → EReal) (x : E) :
     subdiffDistZero f x = sInf (norm '' hilbertLimitingSubdiff f x) := rfl
 /-- Extended-real minimal-norm subgradient slope `S_f(x) : EReal` (`⊤` when `∂f(x) = ∅`). -/
-noncomputable def subdiffSlope (f : E → EReal) (x : E) : EReal :=
+@[expose] noncomputable def subdiffSlope (f : E → EReal) (x : E) : EReal :=
   @dite EReal (hilbertLimitingSubdiff f x).Nonempty (Classical.propDecidable _)
     (fun _ ↦ ((subdiffDistZero f x : ℝ) : EReal)) (fun _ ↦ ⊤)
 theorem subdiffSlope_def (f : E → EReal) (x : E) :
@@ -940,7 +940,7 @@ theorem zero_mem_hilbertLimitingSubdiff_iff_subdiffDistZero_eq_zero {x : E}
     ⟨0, forall_mem_image.2 fun _ _ ↦ norm_nonneg _⟩ (hne.image norm)).1 hlt
   exact ⟨g, hg, by simpa [dist_zero_left] using hrg⟩
 /-- Kurdyka–Łojasiewicz (`KL`) property of `f` on compact `Ω` at constant level `fStar`. -/
-def HasKLPropertyOn (f : E → EReal) (Ω : Set E) (fStar δ ε q σ_q : ℝ) : Prop :=
+@[expose] def HasKLPropertyOn (f : E → EReal) (Ω : Set E) (fStar δ ε q σ_q : ℝ) : Prop :=
   TauCeti.IsProper f ∧ LowerSemicontinuous f ∧ IsCompact Ω ∧ (∀ z ∈ Ω, f z = (fStar : EReal)) ∧
     0 < δ ∧ 0 < ε ∧ 0 < q ∧ 0 < σ_q ∧ ∀ x, (∃ z ∈ Ω, ‖x - z‖ ≤ δ) → (fStar : EReal) < f x →
       f x < ((fStar + ε : ℝ) : EReal) → (hilbertLimitingSubdiff f x).Nonempty →

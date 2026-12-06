@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,7 +65,7 @@ This module formalizes the Markov control model and occupancy-measure framework 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasurableSpace MeasureTheory Preorder ProbabilityTheory Set
 open scoped ENNReal NNReal ProbabilityTheory Topology
@@ -120,7 +120,7 @@ instance instIsProbabilityMeasureInitial (M : AbsorbingMDP X A d) :
   M.isProbabilityMeasure_initial
 
 /-- The set `A(x) = {a ∈ A : (x, a) ∈ K}` of admissible actions in state `x`. -/
-def AbsorbingMDP.admissibleAt (M : AbsorbingMDP X A d) (x : X) : Set A :=
+@[expose] def AbsorbingMDP.admissibleAt (M : AbsorbingMDP X A d) (x : X) : Set A :=
   {a : A | (x, a) ∈ M.admissible}
 
 /-- Definitional unfolding of `AbsorbingMDP.admissibleAt`. -/
@@ -130,7 +130,7 @@ lemma AbsorbingMDP.admissibleAt_def (M : AbsorbingMDP X A d) (x : X) :
 /-- Membership characterization for `AbsorbingMDP.admissibleAt`. -/
 @[simp, grind =]
 lemma AbsorbingMDP.mem_admissibleAt_iff (M : AbsorbingMDP X A d) (x : X) (a : A) :
-    a ∈ M.admissibleAt x ↔ (x, a) ∈ M.admissible := Iff.rfl
+    a ∈ M.admissibleAt x ↔ (x, a) ∈ M.admissible := by rfl
 
 /-- For every state `x`, `M.admissibleAt x` is measurable. -/
 lemma AbsorbingMDP.measurableSet_admissibleAt (M : AbsorbingMDP X A d) (x : X) :
@@ -152,7 +152,7 @@ abbrev History (X A : Type*) (n : ℕ) : Type _ :=
   ((i : Finset.Iic n) → X) × ((i : Finset.Iio n) → A)
 
 /-- The current state `x_n` of a history `h_n = (x_0, a_0, ..., x_n) ∈ H_n`. -/
-def History.currentState {X A : Type*} {n : ℕ} (h : History X A n) : X :=
+@[expose] def History.currentState {X A : Type*} {n : ℕ} (h : History X A n) : X :=
   h.1 ⟨n, Finset.mem_Iic.mpr le_rfl⟩
 
 /-- Definitional unfolding of `History.currentState`. -/
@@ -194,6 +194,7 @@ instance instIsMarkovKernelStationary (M : AbsorbingMDP X A d) (φ : StationaryP
   φ.isMarkovKernel
 
 /-- Every randomized stationary policy induces a history-dependent policy in `Π`. -/
+@[expose]
 noncomputable def StationaryPolicy.toPolicy {M : AbsorbingMDP X A d} (φ : StationaryPolicy M) :
     Policy M where
   kernel n := φ.kernel.comap History.currentState (measurable_currentState n)
@@ -217,7 +218,7 @@ structure DeterministicPolicy (M : AbsorbingMDP X A d) where
 
 /-- Every deterministic stationary policy defines a randomized stationary policy via Dirac
 measures `x ↦ δ_{φ(x)}`. -/
-noncomputable def DeterministicPolicy.toStationaryPolicy {M : AbsorbingMDP X A d}
+@[expose] noncomputable def DeterministicPolicy.toStationaryPolicy {M : AbsorbingMDP X A d}
     (φ : DeterministicPolicy M) : StationaryPolicy M where
   kernel := Kernel.deterministic φ.selector φ.measurable
   isMarkovKernel := inferInstance
@@ -231,7 +232,7 @@ lemma DeterministicPolicy.toStationaryPolicy_def {M : AbsorbingMDP X A d}
     φ.toStationaryPolicy.kernel = Kernel.deterministic φ.selector φ.measurable := rfl
 
 /-- Every deterministic stationary policy defines an admissible policy in `Π`. -/
-noncomputable def DeterministicPolicy.toPolicy {M : AbsorbingMDP X A d}
+@[expose] noncomputable def DeterministicPolicy.toPolicy {M : AbsorbingMDP X A d}
     (φ : DeterministicPolicy M) : Policy M :=
   φ.toStationaryPolicy.toPolicy
 
@@ -240,6 +241,7 @@ lemma DeterministicPolicy.toPolicy_def {M : AbsorbingMDP X A d} (φ : Determinis
     φ.toPolicy = φ.toStationaryPolicy.toPolicy := rfl
 
 /-- Predicate stating that `w : Fin p → ℝ` belongs to the standard simplex `S_p`. -/
+@[expose]
 def IsSimplexWeight {p : ℕ} (w : Fin p → ℝ) : Prop :=
   (∀ i : Fin p, 0 ≤ w i) ∧ ∑ i : Fin p, w i = 1
 
@@ -257,7 +259,7 @@ structure ChatteringPolicy (M : AbsorbingMDP X A d) (p : ℕ) where
 
 /-- The stochastic kernel `Φ(da | x) = ∑_{i} β_i(x) δ_{φ_i(x)}(da)` associated to a chattering
 stationary policy `Φ ∈ ℂ_p`. -/
-noncomputable def ChatteringPolicy.kernel {M : AbsorbingMDP X A d} {p : ℕ}
+@[expose] noncomputable def ChatteringPolicy.kernel {M : AbsorbingMDP X A d} {p : ℕ}
     (Φ : ChatteringPolicy M p) : Kernel X A where
   toFun x :=
     ∑ i : Fin p, ENNReal.ofReal (Φ.weights x i) • Measure.dirac ((Φ.selectors i).selector x)
@@ -307,7 +309,7 @@ lemma ChatteringPolicy.kernel_apply {M : AbsorbingMDP X A d} {p : ℕ}
   rw [smul_apply, smul_eq_mul, Measure.dirac_apply' _ hs]
 
 /-- Every chattering stationary policy `Φ ∈ ℂ_p` defines a randomized stationary policy in `𝕊`. -/
-noncomputable def ChatteringPolicy.toStationaryPolicy {M : AbsorbingMDP X A d} {p : ℕ}
+@[expose] noncomputable def ChatteringPolicy.toStationaryPolicy {M : AbsorbingMDP X A d} {p : ℕ}
     (Φ : ChatteringPolicy M p) : StationaryPolicy M where
   kernel := Φ.kernel
   isMarkovKernel := by
@@ -333,7 +335,7 @@ lemma ChatteringPolicy.toStationaryPolicy_def {M : AbsorbingMDP X A d} {p : ℕ}
     Φ.toStationaryPolicy.kernel = Φ.kernel := rfl
 
 /-- Every chattering stationary policy `Φ ∈ ℂ_p` defines an admissible policy in `Π`. -/
-noncomputable def ChatteringPolicy.toPolicy {M : AbsorbingMDP X A d} {p : ℕ}
+@[expose] noncomputable def ChatteringPolicy.toPolicy {M : AbsorbingMDP X A d} {p : ℕ}
     (Φ : ChatteringPolicy M p) : Policy M :=
   Φ.toStationaryPolicy.toPolicy
 
@@ -350,7 +352,7 @@ variable {X A : Type*} [MeasurableSpace X] [TopologicalSpace A] [MeasurableSpace
   [BorelSpace A] [CompactSpace A] {d : ℕ}
 
 /-- Initial history `h_0 = (x)` built from an initial state `x : X`. -/
-def stateToHistoryZero (x : X) : History X A 0 :=
+@[expose] def stateToHistoryZero (x : X) : History X A 0 :=
   (fun _ ↦ x, fun i ↦ absurd i.2 (Finset.notMem_empty i.1))
 
 omit [MeasurableSpace X] [TopologicalSpace A] [MeasurableSpace A] [BorelSpace A] [CompactSpace A] in
@@ -366,6 +368,7 @@ lemma measurable_stateToHistoryZero : Measurable (stateToHistoryZero (X := X) (A
 
 /-- Combine a state-action prefix `(x_0, a_0), ..., (x_n, a_n)` and next state `x_{n+1}` into
 a history `h_{n+1} ∈ H_{n+1}`. -/
+@[expose]
 def prefixToHistory (n : ℕ) (w : (i : Finset.Iic n) → X × A) (x' : X) : History X A (n + 1) :=
   (fun i ↦ if h : i.1 ≤ n then (w ⟨i.1, Finset.mem_Iic.mpr h⟩).1 else x',
    fun i ↦ (w ⟨i.1, Finset.mem_Iic.mpr (Nat.lt_succ_iff.mp (Finset.mem_Iio.mp i.2))⟩).2)
@@ -392,6 +395,7 @@ lemma measurable_prefixToHistory (n : ℕ) :
     exact measurable_snd.comp ((measurable_pi_apply _).comp measurable_fst)
 
 /-- Initial distribution on `X × A` induced by `η` and `π_0`. -/
+@[expose]
 noncomputable def initStateAction (M : AbsorbingMDP X A d) (π : Policy M) : Measure (X × A) :=
   M.initial ⊗ₘ (π.kernel 0).comap stateToHistoryZero measurable_stateToHistoryZero
 
@@ -408,7 +412,7 @@ instance instIsProbabilityMeasureInitStateAction (M : AbsorbingMDP X A d) (π : 
   infer_instance
 
 /-- One-step transition kernel from `(X × A)^{≤ n}` to `X × A` under `Q` and `π_{n+1}`. -/
-noncomputable def stepKernel (M : AbsorbingMDP X A d) (π : Policy M) (n : ℕ) :
+@[expose] noncomputable def stepKernel (M : AbsorbingMDP X A d) (π : Policy M) (n : ℕ) :
     Kernel ((i : Finset.Iic n) → X × A) (X × A) :=
   (M.transition.comap (fun w : (i : Finset.Iic n) → X × A ↦ w ⟨n, Finset.mem_Iic.mpr le_rfl⟩)
       (measurable_pi_apply _)) ⊗ₖ
@@ -441,7 +445,7 @@ instance instIsMarkovKernelStepKernel (M : AbsorbingMDP X A d) (π : Policy M) (
 
 /-- Strategic probability measure `ℙ_π` on canonical trajectories `Ω = ℕ → X × A`, constructed via
 Ionescu-Tulcea (`Kernel.trajMeasure`). -/
-noncomputable def strategicMeasure (M : AbsorbingMDP X A d) (π : Policy M) :
+@[expose] noncomputable def strategicMeasure (M : AbsorbingMDP X A d) (π : Policy M) :
     Measure (ℕ → X × A) :=
   Kernel.trajMeasure (initStateAction M π) (stepKernel M π)
 
@@ -454,8 +458,17 @@ instance instIsProbabilityMeasureStrategicMeasure (M : AbsorbingMDP X A d) (π :
   dsimp [strategicMeasure]
   infer_instance
 
+/-- The joint distribution of `(frestrictLe n ω, ω (n + 1))` under `strategicMeasure M π` is
+`(strategicMeasure M π).map (frestrictLe n) ⊗ₘ stepKernel M π n`. -/
+lemma strategicMeasure_map_frestrictLe_succ (M : AbsorbingMDP X A d) (π : Policy M) (n : ℕ) :
+    (strategicMeasure M π).map (fun ω : ℕ → X × A ↦ (frestrictLe n ω, ω (n + 1))) =
+      (strategicMeasure M π).map (frestrictLe n) ⊗ₘ stepKernel M π n := by
+  rw [strategicMeasure_def M π]
+  exact Kernel.map_frestrictLe_trajMeasure_compProd_eq_map_trajMeasure.symm
+
 /-- First hitting time `T_Δ(ω) = inf {t ∈ ℕ : X_t(ω) ∈ Δ}` in `ℕ∞` (with `⊤` when `Δ` is never
 entered). -/
+@[expose]
 noncomputable def absorbingTime (M : AbsorbingMDP X A d) (ω : ℕ → X × A) : ℕ∞ :=
   sInf {n : ℕ∞ | ∃ t : ℕ, n = t ∧ (ω t).1 ∈ M.absorbingSet}
 
@@ -489,11 +502,13 @@ lemma measurableSet_natCast_lt_absorbingTime (M : AbsorbingMDP X A d) (t : ℕ) 
 
 /-- A control model `M` is `Δ`-absorbing when `𝔼_π[T_Δ] = ∑_{t=0}^∞ ℙ_π{T_Δ > t} < ∞` for every
 admissible policy `π ∈ Π`. -/
+@[expose]
 def IsAbsorbing (M : AbsorbingMDP X A d) : Prop :=
   ∀ π : Policy M, (∑' t : ℕ, strategicMeasure M π {ω | (t : ℕ∞) < absorbingTime M ω}) < ⊤
 
 /-- A control model `M` is uniformly `Δ`-absorbing when it is `Δ`-absorbing and the tail sums
 `sup_{π ∈ Π} ∑_{t=n}^∞ ℙ_π{T_Δ > t}` converge to `0` as `n → ∞`. -/
+@[expose]
 def IsUniformlyAbsorbing (M : AbsorbingMDP X A d) : Prop :=
   IsAbsorbing M ∧
     Tendsto (fun n : ℕ ↦
@@ -502,6 +517,7 @@ def IsUniformlyAbsorbing (M : AbsorbingMDP X A d) : Prop :=
 
 /-- The occupancy measure `μ_π` of an admissible policy `π ∈ Π` on `X × A`:
 `μ_π(Γ) = ∑_{t=0}^∞ ℙ_π({T_Δ > t} ∩ {(X_t, A_t) ∈ Γ})`. -/
+@[expose]
 noncomputable def occupancyMeasure (M : AbsorbingMDP X A d) (π : Policy M) : Measure (X × A) :=
   Measure.sum fun t : ℕ ↦
     ((strategicMeasure M π).restrict {ω | (t : ℕ∞) < absorbingTime M ω}).map (fun ω ↦ ω t)
@@ -519,7 +535,7 @@ lemma occupancyMeasure_apply (M : AbsorbingMDP X A d) (π : Policy M) {Γ : Set 
     occupancyMeasure M π Γ =
       ∑' t : ℕ, strategicMeasure M π
         ({ω | (t : ℕ∞) < absorbingTime M ω} ∩ (fun ω ↦ ω t) ⁻¹' Γ) := by
-  rw [occupancyMeasure, Measure.sum_apply _ hΓ]
+  rw [occupancyMeasure_def M π, Measure.sum_apply _ hΓ]
   refine tsum_congr fun t ↦ ?_
   rw [Measure.map_apply (measurable_pi_apply t) hΓ,
     Measure.restrict_apply (hΓ.preimage (measurable_pi_apply t)), Set.inter_comm]
@@ -537,16 +553,19 @@ lemma isFiniteMeasure_occupancyMeasure {M : AbsorbingMDP X A d} (hM : IsAbsorbin
   ⟨by rw [occupancyMeasure_univ]; exact hM π⟩
 
 /-- The set `𝒪 = {μ_π : π ∈ Π}` of all occupancy measures. -/
+@[expose]
 noncomputable def occupancySet (M : AbsorbingMDP X A d) : Set (Measure (X × A)) :=
   Set.range (occupancyMeasure M)
 
 /-- The set `𝒪_Λ = {μ_π : π ∈ Λ}` of occupancy measures generated by a subset `Λ ⊆ Π`. -/
+@[expose]
 noncomputable def occupancySetOn (M : AbsorbingMDP X A d) (Λ : Set (Policy M)) :
     Set (Measure (X × A)) :=
   occupancyMeasure M '' Λ
 
 /-- The signed occupancy set `{μ_π.toSignedMeasure : π ∈ Π} ⊆ SignedMeasure (X × A)` for an
 absorbing control model. -/
+@[expose]
 noncomputable def signedOccupancySet {M : AbsorbingMDP X A d} (hM : IsAbsorbing M) :
     Set (SignedMeasure (X × A)) :=
   Set.range fun π : Policy M ↦
@@ -555,6 +574,7 @@ noncomputable def signedOccupancySet {M : AbsorbingMDP X A d} (hM : IsAbsorbing 
 
 /-- A stationary policy `γ ∈ 𝕊` is a finite mixture of `n` deterministic stationary policies
 (`γ ∈ 𝔽_n`) if `μ_γ = ∑_{j=1}^n α_j μ_{γ_j}` for some `γ_j ∈ 𝔻` and `(α_1, ..., α_n) ∈ S_n`. -/
+@[expose]
 def IsFiniteMixtureOfOrder {M : AbsorbingMDP X A d} (hM : IsAbsorbing M)
     (n : ℕ) (γ : StationaryPolicy M) : Prop :=
   ∃ (α : Fin n → ℝ) (φ : Fin n → DeterministicPolicy M),
@@ -569,6 +589,7 @@ def IsFiniteMixtureOfOrder {M : AbsorbingMDP X A d} (hM : IsAbsorbing M)
 
 /-- A stationary policy `γ ∈ 𝕊` is a finite mixture of deterministic stationary policies (`γ ∈ 𝔽`)
 if `γ ∈ 𝔽_n` for some `n ≥ 1`. -/
+@[expose]
 def IsFiniteMixture {M : AbsorbingMDP X A d} (hM : IsAbsorbing M)
     (γ : StationaryPolicy M) : Prop :=
   ∃ n : ℕ, 0 < n ∧ IsFiniteMixtureOfOrder hM n γ
@@ -579,7 +600,7 @@ variable {α : Type*} [MeasurableSpace α]
 
 /-- Integration of a real-valued function against a finite signed measure via Jordan
 decomposition `∫ f dν := ∫ f dν^+ - ∫ f dν^-`. -/
-noncomputable def signedIntegral (ν : SignedMeasure α) (f : α → ℝ) : ℝ :=
+@[expose] noncomputable def signedIntegral (ν : SignedMeasure α) (f : α → ℝ) : ℝ :=
   ∫ x, f x ∂ν.toJordanDecomposition.posPart - ∫ x, f x ∂ν.toJordanDecomposition.negPart
 
 /-- Definitional unfolding of `signedIntegral`. -/
@@ -644,6 +665,7 @@ end SignedOperators
 
 /-- Linear action `ν ↦ ν Q` of a Markov kernel `Q : Kernel (X × A) X` on finite signed measures,
 defined via Jordan decomposition `ν = ν^+ - ν^-` by `(Q ∘ₘ ν^+) - (Q ∘ₘ ν^-)`. -/
+@[expose]
 noncomputable def signedKernelComp (Q : Kernel (X × A) X) [IsMarkovKernel Q]
     (ν : SignedMeasure (X × A)) : SignedMeasure X :=
   (Q ∘ₘ ν.toJordanDecomposition.posPart).toSignedMeasure -
@@ -689,6 +711,7 @@ lemma signedKernelComp_toSignedMeasure (Q : Kernel (X × A) X) [IsMarkovKernel Q
   ring
 
 /-- `signedKernelComp Q` is `ℝ`-linear on `SignedMeasure (X × A)`. -/
+@[expose]
 noncomputable def signedKernelCompLinear (Q : Kernel (X × A) X) [IsMarkovKernel Q] :
     SignedMeasure (X × A) →ₗ[ℝ] SignedMeasure X where
   toFun := signedKernelComp Q
@@ -712,12 +735,13 @@ noncomputable def signedKernelCompLinear (Q : Kernel (X × A) X) [IsMarkovKernel
 
 /-- A finite signed measure `ϑ ∈ M(X × A)` is `Q I_{Δ^c}`-invariant when
 `ϑ^X = (ϑ Q) I_{Δ^c}`. -/
+@[expose]
 def IsKernelInvariant (M : AbsorbingMDP X A d) (ϑ : SignedMeasure (X × A)) : Prop :=
   ϑ.map Prod.fst = (signedKernelComp M.transition ϑ).restrict M.absorbingSetᶜ
 
 /-- Set `𝒞` of nonnegative finite signed measures solving the characteristic equations:
 `ν ≥ 0`, `ν(K^c) = 0`, and `ν^X = (η + ν Q) I_{Δ^c}`. -/
-def characteristicSet (M : AbsorbingMDP X A d) : Set (SignedMeasure (X × A)) :=
+@[expose] def characteristicSet (M : AbsorbingMDP X A d) : Set (SignedMeasure (X × A)) :=
   {ν : SignedMeasure (X × A) |
     0 ≤ ν ∧ ν M.admissibleᶜ = 0 ∧
       ν.map Prod.fst =
@@ -733,7 +757,7 @@ lemma characteristicSet_def (M : AbsorbingMDP X A d) :
               M.absorbingSetᶜ} := rfl
 
 /-- Linear reward functional `ν ↦ ν(r) = ∫ r dν ∈ ℝ^d` on `SignedMeasure (X × A)`. -/
-noncomputable def rewardLinearMap (M : AbsorbingMDP X A d) :
+@[expose] noncomputable def rewardLinearMap (M : AbsorbingMDP X A d) :
     SignedMeasure (X × A) →ₗ[ℝ] (Fin d → ℝ) where
   toFun ν k := signedIntegral ν (fun p ↦ M.reward p k)
   map_add' ν₁ ν₂ := by
@@ -754,14 +778,173 @@ noncomputable def rewardLinearMap (M : AbsorbingMDP X A d) :
 lemma rewardLinearMap_apply (M : AbsorbingMDP X A d) (ν : SignedMeasure (X × A)) (k : Fin d) :
     rewardLinearMap M ν k = signedIntegral ν (fun p ↦ M.reward p k) := rfl
 
-/-- Performance vector `ℛ(π) = ∫_{X × A} r(x, a) μ_π(dx, da) ∈ ℝ^d` of an admissible policy
-`π ∈ Π`. -/
-noncomputable def performanceVec {M : AbsorbingMDP X A d} (hM : IsAbsorbing M)
+/-- Performance vector `ℛ(π) = 𝔼_π[∑_{t=0}^∞ r(X_t, A_t)] ∈ ℝ^d` of an admissible policy
+`π ∈ Π` (Definition 2.10). -/
+noncomputable def performanceVec {M : AbsorbingMDP X A d} (_hM : IsAbsorbing M)
     (π : Policy M) : Fin d → ℝ :=
-  have : IsFiniteMeasure (occupancyMeasure M π) := isFiniteMeasure_occupancyMeasure hM π
-  rewardLinearMap M (occupancyMeasure M π).toSignedMeasure
+  fun k ↦ ∫ ω, ∑' t : ℕ, M.reward (ω t) k ∂strategicMeasure M π
+
+private lemma strategicMeasure_absorbingSet_not_exit_step (M : AbsorbingMDP X A d)
+    (π : Policy M) (t : ℕ) :
+    strategicMeasure M π
+      {ω : ℕ → X × A | (ω t).1 ∈ M.absorbingSet ∧ (ω (t + 1)).1 ∉ M.absorbingSet} = 0 := by
+  let S₁ : Set ((i : Finset.Iic t) → X × A) :=
+    {w | (w ⟨t, Finset.mem_Iic.mpr le_rfl⟩).1 ∈ M.absorbingSet}
+  let S₂ : Set (X × A) := M.absorbingSetᶜ ×ˢ Set.univ
+  have hS₁ : MeasurableSet S₁ :=
+    M.measurableSet_absorbingSet.preimage (measurable_fst.comp (measurable_pi_apply _))
+  have hS₂ : MeasurableSet S₂ := M.measurableSet_absorbingSet.compl.prod MeasurableSet.univ
+  have hpre : {ω : ℕ → X × A | (ω t).1 ∈ M.absorbingSet ∧ (ω (t + 1)).1 ∉ M.absorbingSet} =
+      (fun ω : ℕ → X × A ↦ (frestrictLe t ω, ω (t + 1))) ⁻¹' (S₁ ×ˢ S₂) := by
+    ext ω; simp [S₁, S₂, frestrictLe]
+  rw [hpre, ← Measure.map_apply (by fun_prop) (hS₁.prod hS₂),
+    strategicMeasure_map_frestrictLe_succ, Measure.compProd_apply (hS₁.prod hS₂)]
+  refine lintegral_eq_zero_of_ae_eq_zero (ae_of_all _ fun w ↦ ?_)
+  by_cases hw : w ∈ S₁
+  · have hpre_w : Prod.mk w ⁻¹' (S₁ ×ˢ S₂) = S₂ := by
+      ext p; simp [hw]
+    dsimp only
+    rw [hpre_w, stepKernel_def, Kernel.compProd_apply hS₂]
+    have hinner : ∀ x' : X,
+        ((π.kernel (t + 1)).comap
+          (fun p : ((i : Finset.Iic t) → X × A) × X ↦ prefixToHistory t p.1 p.2)
+          (measurable_prefixToHistory t) (w, x'))
+          (Prod.mk x' ⁻¹' S₂) = M.absorbingSetᶜ.indicator 1 x' := by
+      intro x'
+      by_cases hx' : x' ∈ M.absorbingSetᶜ
+      · have hpre_x : Prod.mk x' ⁻¹' S₂ = Set.univ := by ext a; simp [S₂, hx']
+        rw [hpre_x, Set.indicator_of_mem hx', Pi.one_apply, measure_univ]
+      · have hpre_x : Prod.mk x' ⁻¹' S₂ = ∅ := by ext a; simp [S₂, hx']
+        rw [hpre_x, Set.indicator_of_notMem hx', measure_empty]
+    simp_rw [hinner]
+    rw [lintegral_indicator_one M.measurableSet_absorbingSet.compl, Kernel.comap_apply,
+      Pi.zero_apply, prob_compl_eq_zero_iff M.measurableSet_absorbingSet]
+    exact M.transition_absorbingSet_of_mem _ hw _
+  · have hpre_w : Prod.mk w ⁻¹' (S₁ ×ˢ S₂) = ∅ := by
+      ext p; simp [hw]
+    simp [hpre_w]
+
+private lemma signedIntegral_toSignedMeasure_eq_integral_of_bounded
+    {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsFiniteMeasure μ]
+    {f : α → ℝ} (hf : Measurable f) {B : ℝ} (hB : ∀ x, |f x| ≤ B) :
+    signedIntegral μ.toSignedMeasure f = ∫ x, f x ∂μ := by
+  have hmeas : μ.toSignedMeasure.toJordanDecomposition.posPart =
+      μ + μ.toSignedMeasure.toJordanDecomposition.negPart := by
+    ext s hs
+    have heq := congrArg (fun ξ : SignedMeasure α ↦ ξ s)
+      μ.toSignedMeasure.toSignedMeasure_toJordanDecomposition
+    simp only [Measure.toSignedMeasure_apply, JordanDecomposition.toSignedMeasure, sub_apply,
+      Measure.real_def, hs, ↓reduceIte] at heq
+    rw [← ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ s) (measure_ne_top _ s)]
+    simp only [add_apply]
+    rw [ENNReal.toReal_add (measure_ne_top _ s) (measure_ne_top _ s)]
+    linarith
+  have hint : ∀ (ν : Measure α) [IsFiniteMeasure ν], Integrable f ν := fun ν _ ↦
+    Integrable.of_bound hf.aestronglyMeasurable B (ae_of_all _ fun x ↦ by
+      rw [Real.norm_eq_abs]; exact hB x)
+  rw [signedIntegral, hmeas, integral_add_measure (hint _) (hint _)]
+  ring
+
+/-- Equivalence between the path-sum expectation definition of `performanceVec` (Definition 2.10)
+and the occupancy-measure integral `∫_{X × A} r(x, a) μ_π(dx, da)` for any `Δ`-absorbing model. -/
+theorem performanceVec_eq_rewardLinearMap {M : AbsorbingMDP X A d} (hM : IsAbsorbing M)
+    (π : Policy M) :
+    performanceVec hM π =
+      (have : IsFiniteMeasure (occupancyMeasure M π) := isFiniteMeasure_occupancyMeasure hM π
+       rewardLinearMap M (occupancyMeasure M π).toSignedMeasure) := by
+  let _ : IsFiniteMeasure (occupancyMeasure M π) := isFiniteMeasure_occupancyMeasure hM π
+  have hstay_null : strategicMeasure M π
+      (⋃ t : ℕ, {ω : ℕ → X × A | (ω t).1 ∈ M.absorbingSet ∧
+        (ω (t + 1)).1 ∉ M.absorbingSet}) = 0 :=
+    measure_iUnion_null (strategicMeasure_absorbingSet_not_exit_step M π)
+  have hae_stay : ∀ᵐ ω ∂strategicMeasure M π,
+      ∀ t : ℕ, (ω t).1 ∈ M.absorbingSet → (ω (t + 1)).1 ∈ M.absorbingSet := by
+    rw [ae_iff]
+    convert hstay_null using 2
+    ext ω
+    simp
+  have hae_mono : ∀ᵐ ω ∂strategicMeasure M π,
+      ∀ k t : ℕ, k ≤ t → (ω k).1 ∈ M.absorbingSet → (ω t).1 ∈ M.absorbingSet := by
+    filter_upwards [hae_stay] with ω hstay k t hkt hk
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hkt
+    induction m with
+    | zero => simpa using hk
+    | succ m ihm => exact hstay (k + m) (ihm (Nat.le_add_right k m))
+  obtain ⟨B, hB⟩ := M.bounded_reward
+  let B' : ℝ := max B 0
+  have hB' : ∀ p : X × A, ∀ k : Fin d, |M.reward p k| ≤ B' := fun p k ↦
+    ((Real.norm_eq_abs _).symm.trans_le ((norm_le_pi_norm (M.reward p) k).trans (hB p))).trans
+      (le_max_left B 0)
+  ext k
+  let f : ℕ → (ℕ → X × A) → ℝ := fun t ω ↦
+    {ω : ℕ → X × A | (t : ℕ∞) < absorbingTime M ω}.indicator (fun ω ↦ M.reward (ω t) k) ω
+  have hae_eq : (fun ω ↦ ∑' t : ℕ, M.reward (ω t) k) =ᵐ[strategicMeasure M π]
+      fun ω ↦ ∑' t : ℕ, f t ω := by
+    filter_upwards [hae_mono] with ω hmono
+    congr 1 with t
+    by_cases ht : (t : ℕ∞) < absorbingTime M ω
+    · simp [f, ht]
+    · have hnot : ¬ ∀ j ≤ t, (ω j).1 ∉ M.absorbingSet := by
+        rwa [← natCast_lt_absorbingTime_iff]
+      push Not at hnot
+      obtain ⟨j, hjt, hj⟩ := hnot
+      have hωt : (ω t).1 ∈ M.absorbingSet := hmono j t hjt hj
+      have hr0 : M.reward (ω t) k = 0 := by
+        have := congrFun (M.reward_of_mem_absorbingSet _ hωt (ω t).2) k
+        simpa using this
+      simp [f, ht, hr0]
+  have hf_meas : ∀ t : ℕ, Measurable (f t) := fun t ↦
+    ((measurable_pi_apply k).comp (M.measurable_reward.comp (measurable_pi_apply t))).indicator
+      (measurableSet_natCast_lt_absorbingTime M t)
+  have htsum_enorm : (∑' t : ℕ, ∫⁻ ω, ‖f t ω‖ₑ ∂strategicMeasure M π) ≠ ⊤ := by
+    have hle : (∑' t : ℕ, ∫⁻ ω, ‖f t ω‖ₑ ∂strategicMeasure M π) ≤
+        ENNReal.ofReal B' *
+          ∑' t : ℕ, strategicMeasure M π {ω | (t : ℕ∞) < absorbingTime M ω} := by
+      rw [← ENNReal.tsum_mul_left]
+      refine tsum_le_tsum fun t ↦ ?_
+      have hpt : ∀ ω : ℕ → X × A, ‖f t ω‖ₑ ≤
+          {ω : ℕ → X × A | (t : ℕ∞) < absorbingTime M ω}.indicator
+            (fun _ ↦ ENNReal.ofReal B') ω := by
+        intro ω
+        by_cases ht : (t : ℕ∞) < absorbingTime M ω
+        · have hmem : ω ∈ {ω : ℕ → X × A | (t : ℕ∞) < absorbingTime M ω} := ht
+          dsimp only [f]
+          rw [Set.indicator_of_mem hmem, Set.indicator_of_mem hmem, Real.eNorm_eq_ofReal_abs]
+          exact ENNReal.ofReal_le_ofReal (hB' (ω t) k)
+        · simp [f, ht]
+      refine (lintegral_mono hpt).trans ?_
+      rw [lintegral_indicator (measurableSet_natCast_lt_absorbingTime M t), lintegral_const,
+        Measure.restrict_apply_univ, mul_comm]
+    exact (lt_of_le_of_lt hle (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hM π))).ne
+  have hint_tsum : (∫ ω, ∑' t : ℕ, f t ω ∂strategicMeasure M π) =
+      ∑' t : ℕ, ∫ ω, f t ω ∂strategicMeasure M π :=
+    integral_tsum (fun t ↦ (hf_meas t).aestronglyMeasurable) htsum_enorm
+  have hstep : ∀ t : ℕ, (∫ ω, f t ω ∂strategicMeasure M π) =
+      ∫ p, M.reward p k ∂(((strategicMeasure M π).restrict
+        {ω | (t : ℕ∞) < absorbingTime M ω}).map (fun ω ↦ ω t)) := by
+    intro t
+    have hrew_meas : Measurable (fun p : X × A ↦ M.reward p k) :=
+      (measurable_pi_apply k).comp M.measurable_reward
+    rw [integral_indicator (measurableSet_natCast_lt_absorbingTime M t),
+      integral_map (measurable_pi_apply t).aemeasurable hrew_meas.aestronglyMeasurable]
+  have hrew_meas : Measurable (fun p : X × A ↦ M.reward p k) :=
+    (measurable_pi_apply k).comp M.measurable_reward
+  have hrk_int : Integrable (fun p : X × A ↦ M.reward p k) (occupancyMeasure M π) :=
+    Integrable.of_bound hrew_meas.aestronglyMeasurable B' (ae_of_all _ fun p ↦ by
+      rw [Real.norm_eq_abs]; exact hB' p k)
+  have hsum_occ : (∑' t : ℕ, ∫ p, M.reward p k ∂(((strategicMeasure M π).restrict
+      {ω | (t : ℕ∞) < absorbingTime M ω}).map (fun ω ↦ ω t))) =
+      ∫ p, M.reward p k ∂occupancyMeasure M π := by
+    rw [occupancyMeasure_def] at hrk_int ⊢
+    exact (hasSum_integral_measure hrk_int).tsum_eq
+  rw [performanceVec, integral_congr_ae hae_eq, hint_tsum]
+  simp_rw [hstep]
+  rw [hsum_occ, rewardLinearMap_apply]
+  exact (signedIntegral_toSignedMeasure_eq_integral_of_bounded (occupancyMeasure M π)
+    hrew_meas (fun p ↦ hB' p k)).symm
 
 /-- Constrained signed hyperplane `ℋ(r, α) = {ν ∈ M(X × A) : ν(r) = α}`. -/
+@[expose]
 def rewardHyperplane (M : AbsorbingMDP X A d) (α : Fin d → ℝ) : Set (SignedMeasure (X × A)) :=
   {ν : SignedMeasure (X × A) | rewardLinearMap M ν = α}
 
@@ -770,7 +953,7 @@ lemma rewardHyperplane_def (M : AbsorbingMDP X A d) (α : Fin d → ℝ) :
     rewardHyperplane M α = {ν : SignedMeasure (X × A) | rewardLinearMap M ν = α} := rfl
 
 /-- Constrained signed occupancy set `𝒪(r, α) = 𝒪 ∩ ℋ(r, α)`. -/
-noncomputable def constrainedOccupancySet {M : AbsorbingMDP X A d} (hM : IsAbsorbing M)
+@[expose] noncomputable def constrainedOccupancySet {M : AbsorbingMDP X A d} (hM : IsAbsorbing M)
     (α : Fin d → ℝ) : Set (SignedMeasure (X × A)) :=
   signedOccupancySet hM ∩ rewardHyperplane M α
 

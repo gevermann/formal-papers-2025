@@ -803,4 +803,6 @@ theorem stochastic_apTransmitPower_nonvacuous :
     hGmdNC, hWcNC, hWdNC, hRawPos, hStochUnit, hIndepMain, hIndepPairX,
     hZeroMeanX, hUnitX, hUnitWd, hPower⟩
 
+attribute [nolint defsWithUnderscore] localZFVecStochastic muExp
+
 end Papers.arxiv_2510_12406

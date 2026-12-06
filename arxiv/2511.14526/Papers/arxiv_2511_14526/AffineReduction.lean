@@ -33,15 +33,14 @@ Nádor (*A note on embracing exchange sequences in oriented matroids*, arXiv:251
 
 ## Source correspondence
 
-Source file `simplex.tex`: Section 1.2 (`\label{sec:our}`, lines
-229–233) and Section 2 (`\label{sec:directed}`, line 295).
+Source file `simplex.tex`: Section 1.2 (lines 229–233) and Section 2 (line 295).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14526
 
@@ -53,6 +52,7 @@ section AffineReduction
 
 /-- Ground set `insert none (some '' (A ∪ B))` in `Option (EuclideanSpace ℝ (Fin d))` separating
 the origin token `none` even when `0 ∈ A ∪ B`. -/
+@[expose, nolint defsWithUnderscore]
 def embracingAffineGround {d : ℕ} (A B : Set (EuclideanSpace ℝ (Fin d))) :
     Set (Option (EuclideanSpace ℝ (Fin d))) := insert none (some '' (A ∪ B))
 
@@ -71,7 +71,9 @@ theorem embracingAffineGround_finite {d : ℕ} {A B : Set (EuclideanSpace ℝ (F
   ((hA.union hB).image some).insert none
 
 /-- Point valuation `Option.elim 0 id` mapping `none ↦ 0` and `some x ↦ x`. -/
-def embracingAffineVal {d : ℕ} : Option (EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin d) :=
+@[expose, nolint defsWithUnderscore]
+def embracingAffineVal {d : ℕ} :
+    Option (EuclideanSpace ℝ (Fin d)) → EuclideanSpace ℝ (Fin d) :=
   fun x ↦ x.elim 0 id
 
 /-- Unfolded definition of `embracingAffineVal`. -/
@@ -88,6 +90,7 @@ theorem embracingAffineVal_def {d : ℕ} :
 /-- The canonical finite affine signed-circuit oriented matroid on
 `Option (EuclideanSpace ℝ (Fin d))` associated with finite sets `A, B ⊆ EuclideanSpace ℝ (Fin d)`
 and origin token `none`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def embracingAffineMatroid {d : ℕ} (A B : Set (EuclideanSpace ℝ (Fin d)))
     (hA : A.Finite) (hB : B.Finite) : SignedMatroid (Option (EuclideanSpace ℝ (Fin d))) :=
   affineSignedMatroid ℝ embracingAffineVal (embracingAffineGround A B)

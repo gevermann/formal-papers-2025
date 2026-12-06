@@ -42,8 +42,9 @@ Formalizes the linear-time (`O(k)` and `O(n)`) and polynomial-time Word RAM comp
 
 ## Main results
 
-* `Papers.arxiv_2509_26426.simpleKCycleSchedule_computesListInTime`: exact `≤ 20k + 31`
-  instruction Word RAM bound computing the full `Algorithm 1` broadcast schedule.
+* `Papers.arxiv_2509_26426.simpleKCycleSchedule_computesListInTime`: exact `≤ 22k + 32`
+  instruction Word RAM bound computing the full `Algorithm 1` broadcast schedule (with
+  redundant second calls suppressed to `0`).
 * `Papers.arxiv_2509_26426.simpleKCycleSchedule_uniformComputableListInPolyTime`: uniform
   Word RAM polynomial-time list computation under transdichotomous word size `w ≥ logWidth 3 n`.
 * `Papers.arxiv_2509_26426.simpleKCycleTime_uniformComputableInO_numCycles` and
@@ -138,18 +139,27 @@ def broadcastTimeResult (I : SimpleKCycleInput) : ℕ :=
   simpleKCycleTime I.graph I.originator
 
 /-- The pair `(firstCall, secondCall)` of `1`-indexed call times made by `v_c` to cycle `i` in
-`Algorithm 1`, with `0` denoting a skipped first call (`none`) for the originator's own cycle. -/
+`Algorithm 1`, with `0` denoting a skipped first call (`none`) for the originator's own cycle
+or a suppressed second call (`none`) when the cycle has no remaining uninformed vertices at the
+candidate second call time. -/
 @[expose]
 def cycleCallPair (I : SimpleKCycleInput) (i : ℕ) : ℕ × ℕ :=
-  match I.originator with
-  | .center => simpleKCycleCenterCalls I.graph.numCycles i
-  | .cycle m p =>
-      let d := min (p.val + 1) (I.graph.cycleLen m - p.val)
-      let c := simpleKCycleCycleCalls I.graph.numCycles d m.val i
-      (c.1.getD 0, c.2)
+  if h : i < I.numCycles then
+    let l := I.graph.cycleLen ⟨i, h⟩
+    match I.originator with
+    | .center =>
+        let c := simpleKCycleCenterCallsExact I.graph.numCycles i l
+        (c.1, c.2.getD 0)
+    | .cycle m p =>
+        let d := min (p.val + 1) (I.graph.cycleLen m - p.val)
+        let c := simpleKCycleCycleCallsExact I.graph.numCycles d m.val i l
+        (c.1.getD 0, c.2.getD 0)
+  else (0, 0)
 
 /-- The flat `2k`-word schedule output of `Algorithm 1`:
-`[firstCall_0, secondCall_0, …, firstCall_{k-1}, secondCall_{k-1}]`. -/
+`[firstCall_0, secondCall_0, …, firstCall_{k-1}, secondCall_{k-1}]`, with `0` encoding a
+skipped first call on the originator's cycle or a suppressed second call when no uninformed
+vertices remain in that cycle. -/
 @[expose]
 def scheduleWords (I : SimpleKCycleInput) : List ℕ :=
   (List.range I.numCycles).flatMap fun i ↦
@@ -398,8 +408,8 @@ private abbrev rKm1 : Fin 16 := 15
 /-! ### Program 1: Linear-Time Word RAM Computation of the Full `Algorithm 1` Schedule -/
 
 /-- Setup phase of `simpleKCycleScheduleCode`: loads `[k, isCycle, m, p]`, computes
-`d = dist(u, v_c)` in `O(1)` instructions, writes the length header `2k` at address `out = 5 + k`,
-and initializes the loop pointer and counter. -/
+`d = dist(u, v_c)` and `k - 1` in `O(1)` instructions, writes the length header `2k` at address
+`out = 5 + k`, and initializes the loop pointer and counter. -/
 def scheduleSetupCode : Code .standard 16 :=
   ram[
     rOne ← #1;
@@ -426,6 +436,7 @@ def scheduleSetupCode : Code .standard 16 :=
       ]
     ];
     rT4 ← rD + rK;
+    rKm1 ← rK - rOne;
     rOut ← rFive + rK;
     rT1 ← rK + rK;
     *rOut ← rT1;
@@ -433,25 +444,50 @@ def scheduleSetupCode : Code .standard 16 :=
     rI ← #0
   ]
 
-/-- Loop body of `simpleKCycleScheduleCode`: emits the pair `(firstCall_i, secondCall_i)` for
-cycle `i` in `O(1)` instructions and advances `rPtr` by `2` and `rI` by `1`. -/
+/-- Loop body of `simpleKCycleScheduleCode`: reads `l_i = mem (5 + i)`, emits `(firstCall_i,
+secondCall_i)` for cycle `i` (suppressing the second call to `0` when no uninformed vertices
+remain at the candidate second call time) in `O(1)` instructions, and advances `rPtr` by `2`
+and `rI` by `1`. -/
 def scheduleBodyCode : Code .standard 16 :=
   ram[
+    rT2 ← rFive + rI;
+    rT3 ← *rT2;
     if rFlag = rZero then [
       rT1 ← rI + rOne;
-      rT2 ← rT4 + rT1
+      if rK < rT3 then [
+        rT2 ← rT4 + rT1
+      ] else [
+        rT2 ← #0
+      ]
     ] else [
       if rI < rM then [
-        rT3 ← rD + rI;
-        rT1 ← rT3 + rOne
+        rT2 ← rD + rI;
+        rT1 ← rT2 + rOne;
+        if rKm1 < rT3 then [
+          rT2 ← rT4 + rI
+        ] else [
+          rT2 ← #0
+        ]
       ] else [
         if rI = rM then [
-          rT1 ← #0
+          rT1 ← #0;
+          rT2 ← rT3 - rD;
+          rT3 ← rT4 + rM;
+          rT3 ← rT3 - rTwo;
+          if rT3 < rT2 then [
+            rT2 ← rT4 + rI
+          ] else [
+            rT2 ← #0
+          ]
         ] else [
-          rT1 ← rD + rI
+          rT1 ← rD + rI;
+          if rK < rT3 then [
+            rT2 ← rT4 + rI
+          ] else [
+            rT2 ← #0
+          ]
         ]
-      ];
-      rT2 ← rT4 + rI
+      ]
     ];
     *rPtr ← rT1;
     rPtr ← rPtr + rOne;
@@ -462,7 +498,7 @@ def scheduleBodyCode : Code .standard 16 :=
 
 /-- Structured standard-basis Word RAM program implementing `Algorithm 1` (`SIMPLE-K-CYCLE`):
 outputs the complete `2k`-word broadcast call schedule at memory address `rOut = 5 + k` in
-`O(k) ⊆ O(n)` instructions. -/
+`O(k) ⊆ O(n)` instructions, suppressing redundant second calls to `0`. -/
 def simpleKCycleScheduleCode : Code .standard 16 :=
   Code.seq scheduleSetupCode (Code.loop (.lt rI rK) scheduleBodyCode)
 
@@ -477,6 +513,7 @@ private structure ScheduleInv (I : SimpleKCycleInput) (j : ℕ) (y : Data 16) : 
   hM : y.regs rM = I.originCycleIdx
   hD : y.regs rD = I.originDist
   hDK : y.regs rT4 = I.originDist + I.numCycles
+  hKm1 : y.regs rKm1 = I.numCycles - 1
   hOut : y.regs rOut = 5 + I.numCycles
   hPtr : y.regs rPtr = 5 + I.numCycles + 1 + 2 * j
   hOne : y.regs rOne = 1
@@ -486,12 +523,14 @@ private structure ScheduleInv (I : SimpleKCycleInput) (j : ℕ) (y : Data 16) : 
   hI : y.regs rI = j
   hHeader : y.mem (5 + I.numCycles) = 2 * I.numCycles
   hPrefix : ∀ idx < 2 * j, y.mem (5 + I.numCycles + 1 + idx) = I.scheduleWords.getD idx 0
+  hInputMem : ∀ idx < I.numCycles, y.mem (5 + idx) = (Data.init I.encode : Data 16).mem (5 + idx)
 
 private theorem exec_scheduleSetup (I : SimpleKCycleInput) {w : ℕ} (hw : I.FitsWidth w) :
-    ∃ y, ExecWithin w scheduleSetupCode (.init I.encode) y 28 ∧ ScheduleInv I 0 y := by
+    ∃ y, ExecWithin w scheduleSetupCode (.init I.encode) y 29 ∧ ScheduleInv I 0 y := by
   have hfit : Fits w (4 * I.maxCoord + 16) := hw
   have hmem := I.init_mem_header (r := 16)
   have hmc : I.maxCoord = I.numCycles + I.maxCycleLen := rfl
+  have hk_pos : 1 ≤ I.numCycles := I.graph.numCycles_pos
   rcases horig : I.originator with _ | ⟨m, p⟩
   · have hflag : I.isCycleFlag = 0 := by simp [SimpleKCycleInput.isCycleFlag, horig]
     have hm0 : I.originCycleIdx = 0 := by simp [SimpleKCycleInput.originCycleIdx, horig]
@@ -503,6 +542,9 @@ private theorem exec_scheduleSetup (I : SimpleKCycleInput) {w : ℕ} (hw : I.Fit
     constructor <;>
       first
       | (intro idx hidx; omega)
+      | (intro idx hidx
+         simp only [Data.set_mem, Data.write_mem]
+         exact Function.update_of_ne (by omega) _ _)
       | (wram_simp [hmem.1, hmem.2.1, hmem.2.2.1, hmem.2.2.2, hflag, hm0, hp0, hd0]; done)
       | (wram_simp [hmem.1, hmem.2.1, hmem.2.2.1, hmem.2.2.2, hflag, hm0, hp0, hd0]; omega)
   · have hflag : I.isCycleFlag = 1 := by simp [SimpleKCycleInput.isCycleFlag, horig]
@@ -523,6 +565,9 @@ private theorem exec_scheduleSetup (I : SimpleKCycleInput) {w : ℕ} (hw : I.Fit
       constructor <;>
         first
         | (intro idx hidx; omega)
+        | (intro idx hidx
+           simp only [Data.set_mem, Data.write_mem]
+           exact Function.update_of_ne (by omega) _ _)
         | (wram_simp [hmem.1, hmem.2.1, hmem.2.2.1, hmem.2.2.2, hflag, hm_eq, hp_eq, hlm_mem,
             hd_val]; done)
         | (wram_simp [hmem.1, hmem.2.1, hmem.2.2.1, hmem.2.2.2, hflag, hm_eq, hp_eq, hlm_mem,
@@ -535,6 +580,9 @@ private theorem exec_scheduleSetup (I : SimpleKCycleInput) {w : ℕ} (hw : I.Fit
       constructor <;>
         first
         | (intro idx hidx; omega)
+        | (intro idx hidx
+           simp only [Data.set_mem, Data.write_mem]
+           exact Function.update_of_ne (by omega) _ _)
         | (wram_simp [hmem.1, hmem.2.1, hmem.2.2.1, hmem.2.2.2, hflag, hm_eq, hp_eq, hlm_mem,
             hd_val]; done)
         | (wram_simp [hmem.1, hmem.2.1, hmem.2.2.1, hmem.2.2.2, hflag, hm_eq, hp_eq, hlm_mem,
@@ -542,16 +590,20 @@ private theorem exec_scheduleSetup (I : SimpleKCycleInput) {w : ℕ} (hw : I.Fit
 
 private theorem exec_scheduleBody (I : SimpleKCycleInput) {w : ℕ} (hw : I.FitsWidth w)
     {j : ℕ} {y : Data 16} (hinv : ScheduleInv I j y) (hj : j < I.numCycles) :
-    ∃ z, ExecWithin w scheduleBodyCode y z 18 ∧
+    ∃ z, ExecWithin w scheduleBodyCode y z 20 ∧
       ScheduleInv I (j + 1) z ∧ z.regs rI = j + 1 := by
   have hfit : Fits w (4 * I.maxCoord + 16) := hw
   have hmc : I.maxCoord = I.numCycles + I.maxCycleLen := rfl
+  have hk_pos : 1 ≤ I.numCycles := I.graph.numCycles_pos
   have hd_le : I.originDist ≤ I.maxCycleLen := by
     rcases horig : I.originator with _ | ⟨m, p⟩
     · simp [SimpleKCycleInput.originDist, horig]
     · simp only [SimpleKCycleInput.originDist, horig]
       have hlm := I.cycleLen_le_maxCycleLen m
       omega
+  have hlj_mem : y.mem (5 + j) = I.graph.cycleLen ⟨j, hj⟩ :=
+    (hinv.hInputMem j hj).trans (I.init_mem_cycleLen hj)
+  have hlj_le : I.graph.cycleLen ⟨j, hj⟩ ≤ I.maxCycleLen := I.cycleLen_le_maxCycleLen ⟨j, hj⟩
   have hpair := I.getD_scheduleWords hj
   have hmem_step : ∀ (t1 t2 : ℕ),
       t1 = I.scheduleWords.getD (2 * j) 0 →
@@ -559,9 +611,10 @@ private theorem exec_scheduleBody (I : SimpleKCycleInput) {w : ℕ} (hw : I.Fits
       let m' := Function.update (Function.update y.mem (5 + I.numCycles + 1 + 2 * j) t1)
           (5 + I.numCycles + 1 + 2 * j + 1) t2
       m' (5 + I.numCycles) = 2 * I.numCycles ∧
-        ∀ idx < 2 * (j + 1), m' (5 + I.numCycles + 1 + idx) = I.scheduleWords.getD idx 0 := by
+        (∀ idx < 2 * (j + 1), m' (5 + I.numCycles + 1 + idx) = I.scheduleWords.getD idx 0) ∧
+        (∀ idx < I.numCycles, m' (5 + idx) = (Data.init I.encode : Data 16).mem (5 + idx)) := by
     intro t1 t2 ht1 ht2 m'
-    refine ⟨?_, ?_⟩
+    refine ⟨?_, ?_, ?_⟩
     · simp only [m']
       rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
       exact hinv.hHeader
@@ -577,111 +630,257 @@ private theorem exec_scheduleBody (I : SimpleKCycleInput) {w : ℕ} (hw : I.Fits
           rw [Function.update_self, ht1]
         · rw [Function.update_of_ne (by omega)]
           exact hinv.hPrefix idx (by omega)
+    · intro idx hidx
+      simp only [m']
+      rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
+      exact hinv.hInputMem idx hidx
   rcases horig : I.originator with _ | ⟨m, p⟩
   · have hflag : I.isCycleFlag = 0 := by simp [SimpleKCycleInput.isCycleFlag, horig]
     have hd0 : I.originDist = 0 := by simp [SimpleKCycleInput.originDist, horig]
     have ht1 : j + 1 = I.scheduleWords.getD (2 * j) 0 := by
-      rw [hpair.1]; simp only [SimpleKCycleInput.cycleCallPair, horig, simpleKCycleCenterCalls_fst]
-    have ht2 : I.originDist + I.numCycles + (j + 1) = I.scheduleWords.getD (2 * j + 1) 0 := by
-      rw [hpair.2, hd0]
-      simp only [SimpleKCycleInput.cycleCallPair, horig, simpleKCycleCenterCalls_snd,
-        SimpleKCycleInput.numCycles]
-      omega
-    have hms := hmem_step (j + 1) (I.originDist + I.numCycles + (j + 1)) ht1 ht2
-    apply WP.exists_execWithin
-    dsimp [scheduleBodyCode]
-    wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-      hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag]
-    wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-      hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag]
-    constructor <;>
-      first
-      | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-          hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader, hflag]; done)
-      | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-          hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader, hflag]; omega)
-      | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2 idx hidx)
+      rw [hpair.1]
+      simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj), horig]
+      rfl
+    by_cases hgt : I.numCycles < I.graph.cycleLen ⟨j, hj⟩
+    · have ht2 : I.originDist + I.numCycles + (j + 1) = I.scheduleWords.getD (2 * j + 1) 0 := by
+        rw [hpair.2, hd0]
+        have hgt' : I.graph.numCycles < I.graph.cycleLen ⟨j, hj⟩ := hgt
+        simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj), horig,
+          simpleKCycleCenterCallsExact_snd_of_gt hgt', Option.getD_some]
+        dsimp only [SimpleKCycleInput.numCycles]
+        omega
+      have hms := hmem_step (j + 1) (I.originDist + I.numCycles + (j + 1)) ht1 ht2
+      apply WP.exists_execWithin
+      dsimp [scheduleBodyCode]
+      wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut, hinv.hPtr,
+        hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hlj_mem, hgt]
+      wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut, hinv.hPtr,
+        hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hlj_mem]
+      constructor <;>
+        first
+        | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+            hflag, hlj_mem]; done)
+        | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+            hflag, hlj_mem]; omega)
+        | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.1 idx hidx)
+        | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.2 idx hidx)
+    · have ht2 : 0 = I.scheduleWords.getD (2 * j + 1) 0 := by
+        rw [hpair.2]
+        have hle' : I.graph.cycleLen ⟨j, hj⟩ ≤ I.graph.numCycles := by
+          change ¬ I.graph.numCycles < I.graph.cycleLen ⟨j, hj⟩ at hgt
+          omega
+        simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj), horig,
+          simpleKCycleCenterCallsExact_snd_of_le hle']
+        rfl
+      have hms := hmem_step (j + 1) 0 ht1 ht2
+      apply WP.exists_execWithin
+      dsimp [scheduleBodyCode]
+      wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut, hinv.hPtr,
+        hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hlj_mem, hgt]
+      wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut, hinv.hPtr,
+        hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hlj_mem]
+      constructor <;>
+        first
+        | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+            hflag, hlj_mem]; done)
+        | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+            hflag, hlj_mem]; omega)
+        | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.1 idx hidx)
+        | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.2 idx hidx)
   · have hflag : I.isCycleFlag = 1 := by simp [SimpleKCycleInput.isCycleFlag, horig]
     have hm_eq : I.originCycleIdx = m.val := by simp [SimpleKCycleInput.originCycleIdx, horig]
     have hd_eq : I.originDist = min (p.val + 1) (I.graph.cycleLen m - p.val) := by
       simp [SimpleKCycleInput.originDist, horig]
-    have ht2 : I.originDist + I.numCycles + j = I.scheduleWords.getD (2 * j + 1) 0 := by
-      rw [hpair.2, hd_eq]
-      simp only [SimpleKCycleInput.cycleCallPair, horig, simpleKCycleCycleCalls_snd,
-        SimpleKCycleInput.numCycles]
+    have hd_le_lm : I.originDist ≤ I.graph.cycleLen m := by
+      rw [hd_eq]; have := p.isLt; omega
     by_cases hjm : j < m.val
     · have ht1 : I.originDist + j + 1 = I.scheduleWords.getD (2 * j) 0 := by
         rw [hpair.1, hd_eq]
-        simp only [SimpleKCycleInput.cycleCallPair, horig, simpleKCycleCycleCalls_fst_of_lt hjm,
-          Option.getD_some]
-      have hms := hmem_step (I.originDist + j + 1) (I.originDist + I.numCycles + j) ht1 ht2
-      apply WP.exists_execWithin
-      dsimp [scheduleBodyCode]
-      wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-        hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq]
-      wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-        hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq]
-      constructor <;>
-        first
-        | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-            hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader, hflag, hm_eq];
-            done)
-        | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-            hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader, hflag, hm_eq];
-            omega)
-        | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2 idx hidx)
-    · by_cases heq : j = m.val
-      · have ht1 : 0 = I.scheduleWords.getD (2 * j) 0 := by
-          rw [hpair.1, heq]
-          simp only [SimpleKCycleInput.cycleCallPair, horig, simpleKCycleCycleCalls_fst_of_eq,
-            Option.getD_none]
-        have hms := hmem_step 0 (I.originDist + I.numCycles + j) ht1 ht2
+        simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj), horig,
+          simpleKCycleCycleCallsExact_of_lt hjm]
+        rfl
+      by_cases hgt : I.numCycles - 1 < I.graph.cycleLen ⟨j, hj⟩
+      · have ht2 : I.originDist + I.numCycles + j = I.scheduleWords.getD (2 * j + 1) 0 := by
+          rw [hpair.2, hd_eq]
+          simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj), horig,
+            simpleKCycleCycleCallsExact_of_lt hjm]
+          dsimp only [SimpleKCycleInput.numCycles] at hgt ⊢
+          simp [hgt]
+        have hms := hmem_step (I.originDist + j + 1) (I.originDist + I.numCycles + j) ht1 ht2
         apply WP.exists_execWithin
         dsimp [scheduleBodyCode]
-        wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-          hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq]
-        wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-          hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq]
+        wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+          hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq, hlj_mem,
+          hgt]
+        wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+          hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq, hlj_mem]
         constructor <;>
           first
-          | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-              hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader, hflag, hm_eq];
-              done)
-          | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-              hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader, hflag, hm_eq];
-              omega)
-          | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2 idx hidx)
-      · have hgt : m.val < j := by omega
+          | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+              hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+              hflag, hm_eq, hlj_mem]; done)
+          | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+              hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+              hflag, hm_eq, hlj_mem]; omega)
+          | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.1 idx hidx)
+          | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.2 idx hidx)
+      · have ht2 : 0 = I.scheduleWords.getD (2 * j + 1) 0 := by
+          rw [hpair.2]
+          simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj), horig,
+            simpleKCycleCycleCallsExact_of_lt hjm]
+          dsimp only [SimpleKCycleInput.numCycles] at hgt ⊢
+          simp [hgt]
+        have hms := hmem_step (I.originDist + j + 1) 0 ht1 ht2
+        apply WP.exists_execWithin
+        dsimp [scheduleBodyCode]
+        wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+          hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq, hlj_mem,
+          hgt]
+        wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+          hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq, hlj_mem]
+        constructor <;>
+          first
+          | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+              hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+              hflag, hm_eq, hlj_mem]; done)
+          | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+              hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+              hflag, hm_eq, hlj_mem]; omega)
+          | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.1 idx hidx)
+          | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.2 idx hidx)
+    · by_cases heq : j = m.val
+      · have hd_pos : 1 ≤ I.originDist := by
+          rw [hd_eq]; have := p.isLt; omega
+        have ht1 : 0 = I.scheduleWords.getD (2 * j) 0 := by
+          rw [hpair.1]
+          simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj), horig]
+          simp only [heq, simpleKCycleCycleCallsExact_of_eq, Option.getD_none]
+        by_cases hgt :
+            I.originDist + I.numCycles + m.val - 2 < I.graph.cycleLen ⟨j, hj⟩ - I.originDist
+        · have ht2 : I.originDist + I.numCycles + j = I.scheduleWords.getD (2 * j + 1) 0 := by
+            rw [hpair.2]
+            simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj),
+              horig]
+            simp only [heq, simpleKCycleCycleCallsExact_of_eq]
+            simp only [← heq, ← hd_eq, SimpleKCycleInput.numCycles] at hgt ⊢
+            simp [hgt]
+          have hms := hmem_step 0 (I.originDist + I.numCycles + j) ht1 ht2
+          apply WP.exists_execWithin
+          dsimp [scheduleBodyCode]
+          wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq,
+            hlj_mem, hgt]
+          wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq,
+            hlj_mem]
+          constructor <;>
+            first
+            | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+                hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+                hflag, hm_eq, hlj_mem]; done)
+            | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+                hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+                hflag, hm_eq, hlj_mem]; omega)
+            | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.1 idx hidx)
+            | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.2 idx hidx)
+        · have ht2 : 0 = I.scheduleWords.getD (2 * j + 1) 0 := by
+            rw [hpair.2]
+            simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj),
+              horig]
+            simp only [heq, simpleKCycleCycleCallsExact_of_eq]
+            simp only [← heq, ← hd_eq, SimpleKCycleInput.numCycles] at hgt ⊢
+            simp [hgt]
+          have hms := hmem_step 0 0 ht1 ht2
+          apply WP.exists_execWithin
+          dsimp [scheduleBodyCode]
+          wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq,
+            hlj_mem, hgt]
+          wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq,
+            hlj_mem]
+          constructor <;>
+            first
+            | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+                hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+                hflag, hm_eq, hlj_mem]; done)
+            | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+                hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+                hflag, hm_eq, hlj_mem]; omega)
+            | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.1 idx hidx)
+            | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.2 idx hidx)
+      · have hgt_m : m.val < j := by omega
         have ht1 : I.originDist + j = I.scheduleWords.getD (2 * j) 0 := by
           rw [hpair.1, hd_eq]
-          simp only [SimpleKCycleInput.cycleCallPair, horig, simpleKCycleCycleCalls_fst_of_gt hgt,
-            Option.getD_some]
-        have hms := hmem_step (I.originDist + j) (I.originDist + I.numCycles + j) ht1 ht2
-        apply WP.exists_execWithin
-        dsimp [scheduleBodyCode]
-        wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-          hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq]
-        wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-          hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq]
-        constructor <;>
-          first
-          | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-              hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader, hflag, hm_eq];
-              done)
-          | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hOut, hinv.hPtr,
-              hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader, hflag, hm_eq];
-              omega)
-          | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2 idx hidx)
+          simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj), horig,
+            simpleKCycleCycleCallsExact_of_gt hgt_m]
+          rfl
+        by_cases hgt : I.numCycles < I.graph.cycleLen ⟨j, hj⟩
+        · have ht2 : I.originDist + I.numCycles + j = I.scheduleWords.getD (2 * j + 1) 0 := by
+            rw [hpair.2, hd_eq]
+            simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj),
+              horig, simpleKCycleCycleCallsExact_of_gt hgt_m]
+            dsimp only [SimpleKCycleInput.numCycles] at hgt ⊢
+            simp [hgt]
+          have hms := hmem_step (I.originDist + j) (I.originDist + I.numCycles + j) ht1 ht2
+          apply WP.exists_execWithin
+          dsimp [scheduleBodyCode]
+          wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq,
+            hlj_mem, hgt]
+          wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq,
+            hlj_mem]
+          constructor <;>
+            first
+            | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+                hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+                hflag, hm_eq, hlj_mem]; done)
+            | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+                hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+                hflag, hm_eq, hlj_mem]; omega)
+            | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.1 idx hidx)
+            | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.2 idx hidx)
+        · have ht2 : 0 = I.scheduleWords.getD (2 * j + 1) 0 := by
+            rw [hpair.2]
+            simp only [SimpleKCycleInput.cycleCallPair, dite_eq_left_of_eq_true (eq_true hj),
+              horig, simpleKCycleCycleCallsExact_of_gt hgt_m]
+            dsimp only [SimpleKCycleInput.numCycles] at hgt ⊢
+            simp [hgt]
+          have hms := hmem_step (I.originDist + j) 0 ht1 ht2
+          apply WP.exists_execWithin
+          dsimp [scheduleBodyCode]
+          wram_exec [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq,
+            hlj_mem, hgt]
+          wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+            hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hflag, hm_eq,
+            hlj_mem]
+          constructor <;>
+            first
+            | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+                hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+                hflag, hm_eq, hlj_mem]; done)
+            | (wram_simp [hinv.hK, hinv.hFlag, hinv.hM, hinv.hD, hinv.hDK, hinv.hKm1, hinv.hOut,
+                hinv.hPtr, hinv.hOne, hinv.hZero, hinv.hTwo, hinv.hFive, hinv.hI, hinv.hHeader,
+                hflag, hm_eq, hlj_mem]; omega)
+            | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.1 idx hidx)
+            | (intro idx hidx; simp only [Data.set_mem, Data.write_mem]; exact hms.2.2 idx hidx)
 
 /-- Structured Word RAM execution theorem for `simpleKCycleScheduleCode`: computes the full
-`2k`-word `Algorithm 1` broadcast schedule in at most `20 * k + 30` instructions. -/
+`2k`-word `Algorithm 1` broadcast schedule (with suppressed second calls encoded as `0`) in at
+most `22 * k + 31` instructions. -/
 theorem exec_simpleKCycleScheduleCode (I : SimpleKCycleInput) {w : ℕ} (hw : I.FitsWidth w) :
-    ∃ y, ExecWithin w simpleKCycleScheduleCode (.init I.encode) y (20 * I.numCycles + 30) ∧
+    ∃ y, ExecWithin w simpleKCycleScheduleCode (.init I.encode) y (22 * I.numCycles + 31) ∧
       outputList y.mem (y.regs rOut) = I.scheduleWords ∧
       Fits w (y.regs rOut + I.scheduleWords.length) := by
   obtain ⟨y0, he0, hinv0⟩ := exec_scheduleSetup I hw
   obtain ⟨yf, hef, hinvf, _⟩ := ExecWithin.loop_count
-    (index := rI) (limit := rK) (body := scheduleBodyCode) (N := I.numCycles) (T := 18)
+    (index := rI) (limit := rK) (body := scheduleBodyCode) (N := I.numCycles) (T := 20)
     (ScheduleInv I)
     (fun y h ↦ h.hK)
     (fun y h hlt ↦ by
@@ -702,10 +901,10 @@ theorem exec_simpleKCycleScheduleCode (I : SimpleKCycleInput) {w : ℕ} (hw : I.
     exact hw.of_le (by dsimp only [SimpleKCycleInput.maxCoord]; omega)
 
 /-- `simpleKCycleScheduleProgram` computes the full `Algorithm 1` schedule in at most
-`20 * k + 31` instructions at every `FitsWidth` word size. -/
+`22 * k + 32` instructions at every `FitsWidth` word size. -/
 theorem simpleKCycleSchedule_computesListInTime :
     simpleKCycleScheduleProgram.ComputesListInTime (fun _ ↦ SimpleKCycleInput.encode)
-      (fun I _ ↦ 20 * I.numCycles + 31) SimpleKCycleInput.FitsWidth
+      (fun I _ ↦ 22 * I.numCycles + 32) SimpleKCycleInput.FitsWidth
       SimpleKCycleInput.scheduleWords :=
   simpleKCycleScheduleCode.computesListInTime_program rOut fun I _ hw _ ↦
     exec_simpleKCycleScheduleCode I hw
@@ -715,7 +914,7 @@ under the transdichotomous word-size assumption `w ≥ logWidth 3 n`. -/
 theorem simpleKCycleSchedule_uniformComputableListInPolyTime :
     UniformComputableListInPolyTime .standard SimpleKCycleInput.scheduleWords
       (fun _ ↦ SimpleKCycleInput.encode) SimpleKCycleInput.numVertices := by
-  refine ⟨fun n ↦ 20 * n + 31, by fun_prop, 3, by omega, 16, simpleKCycleScheduleProgram, ?_,
+  refine ⟨fun n ↦ 22 * n + 32, by fun_prop, 3, by omega, 16, simpleKCycleScheduleProgram, ?_,
     SimpleKCycleInput.inputAdmissible_logWidth⟩
   exact simpleKCycleSchedule_computesListInTime.mono
     (fun I _ ↦ by dsimp only; have := I.numCycles_lt_numVertices; omega)

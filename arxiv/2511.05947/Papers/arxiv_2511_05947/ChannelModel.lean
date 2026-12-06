@@ -24,51 +24,54 @@ and §IV).
 
 ## Main declarations
 
-* `Papers.«arxiv-2511.05947».feedPoint`, `Papers.«arxiv-2511.05947».paLocation`,
-  `Papers.«arxiv-2511.05947».iotLocation`, and `Papers.«arxiv-2511.05947».paIotDist`: 3D
+* `Papers.arxiv_2511_05947.feedPoint`, `Papers.arxiv_2511_05947.paLocation`,
+  `Papers.arxiv_2511_05947.iotLocation`, and `Papers.arxiv_2511_05947.paIotDist`: 3D
   coordinates of the waveguide feed point, pinching antenna, and IoT device in
   `EuclideanSpace ℝ (Fin 3)`, together with the closed-form Euclidean distance
-  `Papers.«arxiv-2511.05947».paIotDist_eq_sqrt`, its square
-  `Papers.«arxiv-2511.05947».paIotDist_sq`, and strict distance minimization at
-  `Papers.«arxiv-2511.05947».closestWaveguidePos`.
-* `Papers.«arxiv-2511.05947».losProb`, `Papers.«arxiv-2511.05947».antennaGainFactor`,
-  `Papers.«arxiv-2511.05947».losChannelPowerGain`, `Papers.«arxiv-2511.05947».nlosChannelPowerGain`,
-  `Papers.«arxiv-2511.05947».channelCoeff`, and `Papers.«arxiv-2511.05947».channelPowerGain`:
+  `Papers.arxiv_2511_05947.paIotDist_eq_sqrt`, its square
+  `Papers.arxiv_2511_05947.paIotDist_sq`, and strict distance minimization at
+  `Papers.arxiv_2511_05947.closestWaveguidePos`.
+* `Papers.arxiv_2511_05947.losProb`, `Papers.arxiv_2511_05947.antennaGainFactor`,
+  `Papers.arxiv_2511_05947.losChannelPowerGain`, `Papers.arxiv_2511_05947.nlosChannelPowerGain`,
+  `Papers.arxiv_2511_05947.channelCoeff`, and `Papers.arxiv_2511_05947.channelPowerGain`:
   exponential LoS existence probability, free-space directional channel power gain, and
   Bernoulli-gated channel model.
-* `Papers.«arxiv-2511.05947».harvestedEnergy`, `Papers.«arxiv-2511.05947».losHarvestedEnergy`,
-  `Papers.«arxiv-2511.05947».IsFullChargeSlot`, and `Papers.«arxiv-2511.05947».requiredLosSlots`:
+* `Papers.arxiv_2511_05947.harvestedEnergy`, `Papers.arxiv_2511_05947.losHarvestedEnergy`,
+  `Papers.arxiv_2511_05947.IsFullChargeSlot`, and `Papers.arxiv_2511_05947.requiredLosSlots`:
   linear energy harvesting per time slot, full-charge slot condition, and required LoS charging
   slot count `⌈B_max * d(x_p)^2 / (η_eh * P_w * η * Δ_T)⌉₊`, together with the Bernoulli
-  characterization `Papers.«arxiv-2511.05947».isFullChargeSlot_bernoulli_iff`.
-* `Papers.«arxiv-2511.05947».achievableThroughput`, `Papers.«arxiv-2511.05947».rateThreshold`,
-  `Papers.«arxiv-2511.05947».maxEffectiveDist`, `Papers.«arxiv-2511.05947».txSuccessProb`,
-  `Papers.«arxiv-2511.05947».achievableThroughput_one_ge_iff_paIotDist_le`, and
-  `Papers.«arxiv-2511.05947».measureReal_achievableThroughput_ge_eq_txSuccessProb`: Shannon
+  characterization `Papers.arxiv_2511_05947.isFullChargeSlot_bernoulli_iff`.
+* `Papers.arxiv_2511_05947.achievableThroughput`, `Papers.arxiv_2511_05947.rateThreshold`,
+  `Papers.arxiv_2511_05947.maxEffectiveDist`, `Papers.arxiv_2511_05947.txSuccessProb`,
+  `Papers.arxiv_2511_05947.achievableThroughput_one_ge_iff_paIotDist_le`, and
+  `Papers.arxiv_2511_05947.measureReal_achievableThroughput_ge_eq_txSuccessProb`: Shannon
   achievable throughput, effective transmission range threshold, closed-form transmission success
   probability, and its monotonicity in blockage density `β` and PA-to-device distance.
 
 ## Source correspondence
 
-* `\label{system}` (§II.A): `feedPoint`, `paLocation`, `iotLocation`, `closestWaveguidePos`,
-  `paIotDist_closestWaveguidePos_le`, `paIotDist_closestWaveguidePos_lt_of_ne`.
-* `\label{h_eq1}` (Eq. (1)): `losProb`, `losProb_pos`, `losProb_le_one`, `losProb_lt_one`,
-  `losProb_antitone_beta`, `losProb_le_of_dist_le`, `losProb_lt_of_dist_lt`.
-* `\label{d_eq1}` (Eq. (2)): `paIotDist`, `paIotDist_eq_sqrt`, `paIotDist_sq`.
-* `\label{h_eq2}` (Eq. (3)): `antennaGainFactor`, `losChannelPowerGain`, `nlosChannelPowerGain`.
-* `\label{h_eq3}` (Eq. (4)): `channelCoeff`, `channelPowerGain`,
+* §II.A (`AoI_PA_WPCN.tex:123-135`): `feedPoint`, `paLocation`, `iotLocation`,
+  `closestWaveguidePos`, `paIotDist_closestWaveguidePos_le`,
+  `paIotDist_closestWaveguidePos_lt_of_ne`.
+* §II.B, Eq. (1) (`AoI_PA_WPCN.tex:141-144`): `losProb`, `losProb_pos`, `losProb_le_one`,
+  `losProb_lt_one`, `losProb_antitone_beta`, `losProb_le_of_dist_le`, `losProb_lt_of_dist_lt`.
+* §II.B, Eq. (2) (`AoI_PA_WPCN.tex:146-149`): `paIotDist`, `paIotDist_eq_sqrt`, `paIotDist_sq`.
+* §II.B, Eq. (3) (`AoI_PA_WPCN.tex:152-155`): `antennaGainFactor`, `losChannelPowerGain`,
+  `nlosChannelPowerGain`.
+* §II.B, Eq. (4) (`AoI_PA_WPCN.tex:162-165`): `channelCoeff`, `channelPowerGain`,
   `channelCoeff_sq_eq_channelPowerGain`, `channelPowerGain_eq_mul_of_bernoulli`.
-* `\label{eh_eq1}` (Eq. (5)): `harvestedEnergy`, `losHarvestedEnergy`, `losHarvestedEnergy_eq_div`.
-* `\label{eh_eq2}` (Eq. (6)): `IsFullChargeSlot`, `requiredLosSlots`,
+* §II.C, Eq. (5) (`AoI_PA_WPCN.tex:179-182`): `harvestedEnergy`, `losHarvestedEnergy`,
+  `losHarvestedEnergy_eq_div`.
+* §II.C, Eq. (6) (`AoI_PA_WPCN.tex:188-191`): `IsFullChargeSlot`, `requiredLosSlots`,
   `requiredLosSlots_eq_ceil_div_losHarvestedEnergy`, `isFullChargeSlot_bernoulli_iff`.
-* `\label{data_trans_eq1}` (Eq. (7)): `achievableThroughput`, `achievableThroughput_zero`,
+* §II.C, Eq. (7) (`AoI_PA_WPCN.tex:208-211`): `achievableThroughput`, `achievableThroughput_zero`,
   `achievableThroughput_one`.
-* `\label{suc_pro}`, `\label{data_trans_eq2}`, `\label{data_trans_eq3}` (Eqs. (8)–(9)):
+* §II.C, Theorem 1 and Eqs. (8)–(9) (`AoI_PA_WPCN.tex:214-248`):
   `rateThreshold`, `maxEffectiveDist`, `maxEffectiveDist_mono_B_max`, `txSuccessProb`,
   `txSuccessProb_eq_zero_iff`, `achievableThroughput_one_ge_iff_paIotDist_le`,
   `measureReal_achievableThroughput_ge_eq_txSuccessProb`.
-* `\label{ps_vs_xp}` (§IV, Fig. 3 monotonicity observations): `txSuccessProb_pos_iff`,
-  `txSuccessProb_antitone_beta`, `txSuccessProb_le_of_dist_le`,
+* §IV, Fig. 3 monotonicity observations (`AoI_PA_WPCN.tex:319-321,413-416`):
+  `txSuccessProb_pos_iff`, `txSuccessProb_antitone_beta`, `txSuccessProb_le_of_dist_le`,
   `txSuccessProb_le_closestWaveguidePos`.
 -/
 
@@ -84,6 +87,7 @@ open MeasureTheory Real Set
 
 /-- Three-dimensional position $L_{\mathrm{FP}} = (0, 0, h_w)$ of the waveguide feed point in
 `EuclideanSpace ℝ (Fin 3)` at height $h_w$. -/
+@[nolint defsWithUnderscore]
 def feedPoint (h_w : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![0, 0, h_w]
 
@@ -93,6 +97,7 @@ theorem feedPoint_def (h_w : ℝ) : feedPoint h_w = WithLp.toLp 2 ![0, 0, h_w] :
 
 /-- Three-dimensional position $L_{\mathrm{PA}} = (x_p, 0, h_w)$ of the pinching antenna along the
 waveguide aligned with the $x$-axis at height $h_w$. -/
+@[nolint defsWithUnderscore]
 def paLocation (x_p h_w : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![x_p, 0, h_w]
 
@@ -102,6 +107,7 @@ theorem paLocation_def (x_p h_w : ℝ) : paLocation x_p h_w = WithLp.toLp 2 ![x_
 
 /-- Three-dimensional position $L_{\mathrm{IoTD}} = (x_u, y_u, 0)$ of the IoT device on the ground
 plane $z = 0$. -/
+@[nolint defsWithUnderscore]
 def iotLocation (x_u y_u : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![x_u, y_u, 0]
 
@@ -111,6 +117,7 @@ theorem iotLocation_def (x_u y_u : ℝ) : iotLocation x_u y_u = WithLp.toLp 2 ![
 
 /-- Euclidean distance $d(x_p) = \|L_{\mathrm{PA}} - L_{\mathrm{IoTD}}\|_2$ between the pinching
 antenna at $(x_p, 0, h_w)$ and the IoT device at $(x_u, y_u, 0)$. -/
+@[nolint defsWithUnderscore]
 def paIotDist (x_p x_u y_u h_w : ℝ) : ℝ :=
   dist (paLocation x_p h_w) (iotLocation x_u y_u)
 
@@ -181,6 +188,7 @@ theorem paIotDist_user_lt_of_ne {x_p x_u : ℝ} (hne : x_p ≠ x_u) (y_u h_w : �
 
 /-- Projection of the IoT device's $x$-coordinate $x_u$ onto the waveguide interval $[0, L]$,
 defined as $\max(0, \min(L, x_u))$. -/
+@[nolint defsWithUnderscore]
 def closestWaveguidePos (L x_u : ℝ) : ℝ :=
   max 0 (min L x_u)
 
@@ -261,6 +269,7 @@ theorem paIotDist_closestWaveguidePos_lt_of_ne {L x_p x_u : ℝ} (hx : x_p ∈ S
 
 /-- Probability $\Pr(\gamma(t) = 1) = e^{-\beta d(x_p)^2}$ that a direct line-of-sight (LoS) link
 exists between the pinching antenna and the IoT device under blockage density parameter $\beta$. -/
+@[nolint defsWithUnderscore]
 def losProb (β x_p x_u y_u h_w : ℝ) : ℝ :=
   Real.exp (-β * paIotDist x_p x_u y_u h_w ^ 2)
 
@@ -277,9 +286,10 @@ theorem losProb_pos (β x_p x_u y_u h_w : ℝ) :
 /-- For nonnegative blockage density $\beta \ge 0$, the LoS existence probability is at most $1$. -/
 theorem losProb_le_one {β : ℝ} (hβ : 0 ≤ β) (x_p x_u y_u h_w : ℝ) :
     losProb β x_p x_u y_u h_w ≤ 1 := by
-  rw [losProb, Real.exp_le_one_iff]
-  have hd : 0 ≤ paIotDist x_p x_u y_u h_w ^ 2 := sq_nonneg _
-  nlinarith
+  rw [losProb, ← Real.exp_zero]
+  apply Real.exp_le_exp.mpr
+  rw [paIotDist_sq]
+  nlinarith [sq_nonneg (x_p - x_u), sq_nonneg y_u, sq_nonneg h_w]
 
 /-- For strictly positive blockage density $\beta > 0$ and nonzero waveguide height $h_w \ne 0$,
 the LoS existence probability is strictly less than $1$. -/
@@ -321,6 +331,7 @@ theorem losProb_lt_of_dist_lt {β x_p₁ x_p₂ x_u y_u h_w : ℝ} (hβ : 0 < β
 
 /-- Free-space antenna gain constant $\eta = \left(\frac{c}{4\pi f_c}\right)^2$ parameterized by
 the speed of light $c$ and carrier frequency $f_c$. -/
+@[nolint defsWithUnderscore]
 def antennaGainFactor (c f_c : ℝ) : ℝ :=
   (c / (4 * Real.pi * f_c)) ^ 2
 
@@ -339,6 +350,7 @@ theorem antennaGainFactor_pos {c f_c : ℝ} (hc : c ≠ 0) (hf : f_c ≠ 0) :
 
 /-- Free-space directional LoS channel power gain $|h_{\mathrm{LoS}}(t, x_p)|^2 = \eta / d(x_p)^2$.
 -/
+@[nolint defsWithUnderscore]
 def losChannelPowerGain (η x_p x_u y_u h_w : ℝ) : ℝ :=
   η / paIotDist x_p x_u y_u h_w ^ 2
 
@@ -355,6 +367,7 @@ theorem losChannelPowerGain_pos {η h_w : ℝ} (hη : 0 < η) (hh : h_w ≠ 0) (
 
 /-- Non-line-of-sight (NLoS) channel power gain $|h_{\mathrm{NLoS}}(t, x_p)|^2 = 0$, neglected
 relative to the directional LoS path. -/
+@[nolint defsWithUnderscore]
 def nlosChannelPowerGain : ℝ :=
   0
 
@@ -364,6 +377,7 @@ theorem nlosChannelPowerGain_def : nlosChannelPowerGain = 0 := by
 
 /-- Channel coefficient $h(t, x_p) = \gamma(t) h_{\mathrm{LoS}}(t, x_p)$ under probabilistic LoS
 blockage indicator $\gamma(t)$. -/
+@[nolint defsWithUnderscore]
 def channelCoeff (γ h_los : ℝ) : ℝ :=
   γ * h_los
 
@@ -373,6 +387,7 @@ theorem channelCoeff_def (γ h_los : ℝ) : channelCoeff γ h_los = γ * h_los :
 
 /-- Channel power gain $|h(t, x_p)|^2 = \gamma(t)^2 |h_{\mathrm{LoS}}(t, x_p)|^2$ under LoS
 indicator $\gamma(t)$. -/
+@[nolint defsWithUnderscore]
 def channelPowerGain (γ η x_p x_u y_u h_w : ℝ) : ℝ :=
   γ ^ 2 * losChannelPowerGain η x_p x_u y_u h_w
 
@@ -411,6 +426,7 @@ theorem channelPowerGain_eq_mul_of_bernoulli {γ : ℝ} (hγ : γ = 0 ∨ γ = 1
 
 /-- Harvested energy $E(t, x_p) = \eta_{\mathrm{eh}} P_w |h(t, x_p)|^2 \Delta_T$ of the IoT device
 in a single time slot under the linear energy harvesting model. -/
+@[nolint defsWithUnderscore]
 def harvestedEnergy (η_eh P_w Δ_T γ η x_p x_u y_u h_w : ℝ) : ℝ :=
   η_eh * P_w * channelPowerGain γ η x_p x_u y_u h_w * Δ_T
 
@@ -422,6 +438,7 @@ theorem harvestedEnergy_def (η_eh P_w Δ_T γ η x_p x_u y_u h_w : ℝ) :
 
 /-- Harvested energy $E_{\mathrm{LoS}}(x_p) = \eta_{\mathrm{eh}} P_w |h_{\mathrm{LoS}}(t, x_p)|^2
 \Delta_T$ of the IoT device in an unblocked LoS time slot. -/
+@[nolint defsWithUnderscore]
 def losHarvestedEnergy (η_eh P_w Δ_T η x_p x_u y_u h_w : ℝ) : ℝ :=
   η_eh * P_w * losChannelPowerGain η x_p x_u y_u h_w * Δ_T
 
@@ -465,6 +482,7 @@ theorem losHarvestedEnergy_pos {η_eh P_w Δ_T η h_w : ℝ} (hη_eh : 0 < η_eh
 /-- Full-charge slot predicate: slot $k$ is the exact slot at which the cumulative harvested energy
 reaches or exceeds capacitor capacity $B_{\max}$, i.e.
 $\sum_{i=1}^{k-1} E(i) < B_{\max} \le \sum_{i=1}^{k} E(i)$. -/
+@[nolint defsWithUnderscore]
 def IsFullChargeSlot (E : ℕ → ℝ) (B_max : ℝ) (k : ℕ) : Prop :=
   (∑ i ∈ Finset.Ico 1 k, E i) < B_max ∧ B_max ≤ ∑ i ∈ Finset.Icc 1 k, E i
 
@@ -477,6 +495,7 @@ theorem isFullChargeSlot_iff (E : ℕ → ℝ) (B_max : ℝ) (k : ℕ) :
 
 /-- Number of LoS charging time slots $K(x_p) = \lceil B_{\max} d(x_p)^2 / (\eta_{\mathrm{eh}} P_w
 \eta \Delta_T) \rceil$ needed to fully charge a capacitor of capacity $B_{\max}$. -/
+@[nolint defsWithUnderscore]
 def requiredLosSlots (B_max η_eh P_w η Δ_T x_p x_u y_u h_w : ℝ) : ℕ :=
   ⌈B_max * paIotDist x_p x_u y_u h_w ^ 2 / (η_eh * P_w * η * Δ_T)⌉₊
 
@@ -576,6 +595,7 @@ theorem isFullChargeSlot_bernoulli_iff {γ : ℕ → ℝ} (hγ : ∀ i, γ i = 0
 /-- Achievable uplink throughput
 $R(t, x_p) = B \Delta_T \log_2\left(1 + \frac{B_{\max} |h(t, x_p)|^2}{\Delta_T \sigma^2}\right)$
 in time slot $t$. -/
+@[nolint defsWithUnderscore]
 def achievableThroughput (B Δ_T B_max σ_sq γ η x_p x_u y_u h_w : ℝ) : ℝ :=
   B * Δ_T * Real.logb 2 (1 + B_max * channelPowerGain γ η x_p x_u y_u h_w / (Δ_T * σ_sq))
 
@@ -603,6 +623,7 @@ theorem achievableThroughput_one (B Δ_T B_max σ_sq η x_p x_u y_u h_w : ℝ) :
 
 /-- Normalized target spectral efficiency threshold $\theta = D / (B \Delta_T)$ for transmitting a
 packet of size $D$ over bandwidth $B$ and slot duration $\Delta_T$. -/
+@[nolint defsWithUnderscore]
 def rateThreshold (D B Δ_T : ℝ) : ℝ :=
   D / (B * Δ_T)
 
@@ -614,6 +635,7 @@ theorem rateThreshold_def (D B Δ_T : ℝ) :
 /-- Maximum effective PA-to-IoT distance
 $d_{\max} = \sqrt{\frac{B_{\max} \eta}{(2^\theta - 1) \Delta_T \sigma^2}}$ within which an LoS
 transmission satisfies the packet throughput requirement $R \ge D$. -/
+@[nolint defsWithUnderscore]
 def maxEffectiveDist (B_max η D B Δ_T σ_sq : ℝ) : ℝ :=
   √(B_max * η / ((2 ^ rateThreshold D B Δ_T - 1) * Δ_T * σ_sq))
 
@@ -626,6 +648,7 @@ theorem maxEffectiveDist_def (B_max η D B Δ_T σ_sq : ℝ) :
 /-- Closed-form probability of successful packet transmission
 $p_{\mathrm{s}}(x_p) = e^{-\beta d(x_p)^2} \cdot \mathbb{I}(d(x_p) \le d_{\max})$ in a single
 time slot. -/
+@[nolint defsWithUnderscore]
 def txSuccessProb (β B_max η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) : ℝ :=
   if paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq then
     losProb β x_p x_u y_u h_w

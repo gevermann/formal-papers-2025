@@ -42,9 +42,11 @@ Subsection 2.1 of James Tian, *Random Operator-Valued Kernels and Moment Dilatio
   have expectation `K`.
 * `Papers.arxiv_2508_10321.empiricalKernel`,
   `Papers.arxiv_2508_10321.isRandomPDKernel_empiricalKernel`,
-  `Papers.arxiv_2508_10321.meanKernel_empiricalKernel`, and
+  `Papers.arxiv_2508_10321.meanKernel_empiricalKernel`,
+  `Papers.arxiv_2508_10321.tendsto_empiricalKernel_ae`, and
   `Papers.arxiv_2508_10321.tendsto_inner_empiricalKernel_ae` (**Proposition 6**, asymptotic
-  part): `k̄_m(·, s, t) → K(s, t)` almost surely as `m → ∞` in the weak operator topology.
+  part): `k̄_m(·, s, t) → K(s, t)` almost surely as `m → ∞` in operator norm and in the weak
+  operator topology.
 -/
 
 public section
@@ -384,45 +386,35 @@ theorem meanKernel_empiricalKernel {P : Measure Ω} [IsProbabilityMeasure P]
   rw [Finset.sum_const, Finset.card_range,
     ← Nat.cast_smul_eq_nsmul (R := ℂ) m, smul_smul, inv_mul_cancel₀ hm_ne, one_smul]
 
-/-- **Proposition 6 (`prop:6`, strong law in the weak operator topology)**: on the infinite
-product space `(ℕ → Ω, P^{⊗ ℕ})`, for all `s, t ∈ X` and `a, b ∈ H`,
-`⟨a, k̄_m(·, s, t) b⟩ → ⟨a, K(s, t) b⟩` almost surely as `m → ∞`. -/
-theorem tendsto_inner_empiricalKernel_ae {P : Measure Ω} [IsProbabilityMeasure P]
+/-- **Proposition 6 (`prop:6`, strong law in operator norm)**: on the infinite product space
+`(ℕ → Ω, P^{⊗ ℕ})`, for all `s, t ∈ X`,
+`k̄_m(·, s, t) → K(s, t)` almost surely as `m → ∞` in operator norm. -/
+theorem tendsto_empiricalKernel_ae {P : Measure Ω} [IsProbabilityMeasure P]
     {k : Ω → X → X → (H →L[ℂ] H)} (hk : IsRandomPDKernel P k)
-    (s t : X) (a b : H) :
+    (s t : X) :
     ∀ᵐ ω ∂(Measure.infinitePi (fun _ : ℕ ↦ P)),
-      Tendsto (fun m : ℕ ↦ ⟪a, empiricalKernel k m ω s t b⟫_ℂ) atTop
-        (𝓝 ⟪a, meanKernel P k s t b⟫_ℂ) := by
+      Tendsto (fun m : ℕ ↦ empiricalKernel k m ω s t) atTop
+        (𝓝 (meanKernel P k s t)) := by
   classical
+  let _ : MeasurableSpace (H →L[ℂ] H) := borel (H →L[ℂ] H)
+  have _ : BorelSpace (H →L[ℂ] H) := ⟨rfl⟩
   let μ : Measure (ℕ → Ω) := Measure.infinitePi (fun _ : ℕ ↦ P)
-  let f : Ω → ℂ := fun ω₀ ↦ ⟪a, k ω₀ s t b⟫_ℂ
-  have hf_int : Integrable f P :=
-    (innerSL ℂ a).integrable_comp ((hk.integrable s t).apply_continuousLinearMap b)
-  let Yre : ℕ → (ℕ → Ω) → ℝ := fun r ω ↦ (f (ω r)).re
-  let Yim : ℕ → (ℕ → Ω) → ℝ := fun r ω ↦ (f (ω r)).im
-  have hfre_int : Integrable (fun ω₀ ↦ (f ω₀).re) P := Complex.reCLM.integrable_comp hf_int
-  have hfim_int : Integrable (fun ω₀ ↦ (f ω₀).im) P := Complex.imCLM.integrable_comp hf_int
-  have hYre_int : Integrable (Yre 0) μ :=
-    (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) 0).integrable_comp_of_integrable hfre_int
-  have hYim_int : Integrable (Yim 0) μ :=
-    (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) 0).integrable_comp_of_integrable hfim_int
+  let f : Ω → (H →L[ℂ] H) := fun ω₀ ↦ k ω₀ s t
+  have hf_meas : Measurable f := (hk.stronglyMeasurable s t).measurable
+  let Y : ℕ → (ℕ → Ω) → (H →L[ℂ] H) := fun r ω ↦ f (ω r)
+  have hY_int : Integrable (Y 0) μ :=
+    (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) 0).integrable_comp_of_integrable
+      (hk.integrable s t)
   have hcoord_ident (r : ℕ) :
       IdentDistrib (fun ω : ℕ → Ω ↦ ω r) (fun ω : ℕ → Ω ↦ ω 0) μ μ :=
     ⟨(measurable_pi_apply r).aemeasurable, (measurable_pi_apply 0).aemeasurable,
       (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) r).map_eq.trans
         (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) 0).map_eq.symm⟩
-  have hYre_ident (r : ℕ) : IdentDistrib (Yre r) (Yre 0) μ μ := by
-    change IdentDistrib ((fun ω₀ ↦ (f ω₀).re) ∘ (fun ω : ℕ → Ω ↦ ω r))
-      ((fun ω₀ ↦ (f ω₀).re) ∘ (fun ω : ℕ → Ω ↦ ω 0)) μ μ
+  have hY_ident (r : ℕ) : IdentDistrib (Y r) (Y 0) μ μ := by
+    change IdentDistrib (f ∘ fun ω : ℕ → Ω ↦ ω r) (f ∘ fun ω : ℕ → Ω ↦ ω 0) μ μ
     exact (hcoord_ident r).comp_of_aemeasurable
       (by rw [(measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) r).map_eq]
-          exact hfre_int.aemeasurable)
-  have hYim_ident (r : ℕ) : IdentDistrib (Yim r) (Yim 0) μ μ := by
-    change IdentDistrib ((fun ω₀ ↦ (f ω₀).im) ∘ (fun ω : ℕ → Ω ↦ ω r))
-      ((fun ω₀ ↦ (f ω₀).im) ∘ (fun ω : ℕ → Ω ↦ ω 0)) μ μ
-    exact (hcoord_ident r).comp_of_aemeasurable
-      (by rw [(measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) r).map_eq]
-          exact hfim_int.aemeasurable)
+          exact hf_meas.aemeasurable)
   have h_indep_coord : ∀ {i j : ℕ}, i ≠ j →
       (fun ω : ℕ → Ω ↦ ω i) ⟂ᵢ[μ] (fun ω : ℕ → Ω ↦ ω j) := by
     intro i j hij
@@ -450,63 +442,40 @@ theorem tendsto_inner_empiricalKernel_ae {P : Measure Ω} [IsProbabilityMeasure 
         ((hA.preimage (measurable_pi_apply iS)).inter
           (hB.preimage (measurable_pi_apply jS))).nullMeasurableSet]
     exact h1
-  have hYre_indep : Pairwise (Function.onFun (· ⟂ᵢ[μ] ·) Yre) := by
+  have hY_indep : Pairwise (Function.onFun (· ⟂ᵢ[μ] ·) Y) := by
     intro i j hij
-    change ((fun ω₀ ↦ (f ω₀).re) ∘ (fun ω : ℕ → Ω ↦ ω i)) ⟂ᵢ[μ]
-      ((fun ω₀ ↦ (f ω₀).re) ∘ (fun ω : ℕ → Ω ↦ ω j))
+    change (f ∘ fun ω : ℕ → Ω ↦ ω i) ⟂ᵢ[μ] (f ∘ fun ω : ℕ → Ω ↦ ω j)
     refine (h_indep_coord hij).comp₀
       (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) i).aemeasurable
       (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) j).aemeasurable ?_ ?_
     · rw [(measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) i).map_eq]
-      exact hfre_int.aemeasurable
+      exact hf_meas.aemeasurable
     · rw [(measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) j).map_eq]
-      exact hfre_int.aemeasurable
-  have hYim_indep : Pairwise (Function.onFun (· ⟂ᵢ[μ] ·) Yim) := by
-    intro i j hij
-    change ((fun ω₀ ↦ (f ω₀).im) ∘ (fun ω : ℕ → Ω ↦ ω i)) ⟂ᵢ[μ]
-      ((fun ω₀ ↦ (f ω₀).im) ∘ (fun ω : ℕ → Ω ↦ ω j))
-    refine (h_indep_coord hij).comp₀
-      (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) i).aemeasurable
-      (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) j).aemeasurable ?_ ?_
-    · rw [(measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) i).map_eq]
-      exact hfim_int.aemeasurable
-    · rw [(measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) j).map_eq]
-      exact hfim_int.aemeasurable
-  have hSLLN_re := strong_law_ae Yre hYre_int hYre_indep hYre_ident
-  have hSLLN_im := strong_law_ae Yim hYim_int hYim_indep hYim_ident
-  have hmean_eq : ⟪a, meanKernel P k s t b⟫_ℂ = ∫ ω, f (ω 0) ∂μ := by
-    let L : (H →L[ℂ] H) →L[ℂ] ℂ := (innerSL ℂ a).comp (ContinuousLinearMap.apply ℂ H b)
-    have hL : ⟪a, meanKernel P k s t b⟫_ℂ = L (meanKernel P k s t) := rfl
-    rw [hL, meanKernel_apply, ← L.integral_comp_comm (hk.integrable s t)]
-    exact (integral_comp_measurePreserving
-      (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) 0) hf_int.aestronglyMeasurable).symm
-  have hf0_int : Integrable (fun ω : ℕ → Ω ↦ f (ω 0)) μ :=
-    (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) 0).integrable_comp_of_integrable hf_int
-  have hmean_re : μ[Yre 0] = (⟪a, meanKernel P k s t b⟫_ℂ).re := by
-    rw [hmean_eq, ← Complex.reCLM_apply, ← Complex.reCLM.integral_comp_comm hf0_int]
-    rfl
-  have hmean_im : μ[Yim 0] = (⟪a, meanKernel P k s t b⟫_ℂ).im := by
-    rw [hmean_eq, ← Complex.imCLM_apply, ← Complex.imCLM.integral_comp_comm hf0_int]
-    rfl
-  filter_upwards [hSLLN_re, hSLLN_im] with ω hre him
-  rw [hmean_re] at hre
-  rw [hmean_im] at him
-  have hre' : Tendsto (fun m : ℕ ↦ (⟪a, empiricalKernel k m ω s t b⟫_ℂ).re) atTop
-      (𝓝 (⟪a, meanKernel P k s t b⟫_ℂ).re) := by
-    refine hre.congr fun m ↦ ?_
-    simp only [empiricalKernel_apply, smul_apply, sum_apply, inner_smul_right, inner_sum,
-      ← Complex.ofReal_natCast, ← Complex.ofReal_inv, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, sub_zero, Complex.re_sum, smul_eq_mul, Yre, f]
-  have him' : Tendsto (fun m : ℕ ↦ (⟪a, empiricalKernel k m ω s t b⟫_ℂ).im) atTop
-      (𝓝 (⟪a, meanKernel P k s t b⟫_ℂ).im) := by
-    refine him.congr fun m ↦ ?_
-    simp only [empiricalKernel_apply, smul_apply, sum_apply, inner_smul_right, inner_sum,
-      ← Complex.ofReal_natCast, ← Complex.ofReal_inv, Complex.mul_im, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, add_zero, Complex.im_sum, smul_eq_mul, Yim, f]
-  have hcomb := (Complex.continuous_ofReal.continuousAt.tendsto.comp hre').add
-    ((Complex.continuous_ofReal.continuousAt.tendsto.comp him').mul_const Complex.I)
-  rw [Complex.re_add_im] at hcomb
-  exact hcomb.congr fun m ↦ Complex.re_add_im _
+      exact hf_meas.aemeasurable
+  have hSLLN := strong_law_ae Y hY_int hY_indep hY_ident
+  have hmean_eq : μ[Y 0] = meanKernel P k s t := by
+    rw [meanKernel_apply]
+    exact integral_comp_measurePreserving
+      (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ P) 0)
+      (hk.integrable s t).aestronglyMeasurable
+  filter_upwards [hSLLN] with ω hω
+  rw [hmean_eq] at hω
+  refine hω.congr fun m ↦ ?_
+  rw [empiricalKernel_apply, ← Complex.ofReal_natCast, ← Complex.ofReal_inv]
+  exact (IsScalarTower.algebraMap_smul ℂ ((m : ℝ)⁻¹) _).symm
+
+/-- **Proposition 6 (`prop:6`, strong law in the weak operator topology)**: on the infinite
+product space `(ℕ → Ω, P^{⊗ ℕ})`, for all `s, t ∈ X`, almost surely
+`⟨a, k̄_m(·, s, t) b⟩ → ⟨a, K(s, t) b⟩` simultaneously for all `a, b ∈ H` as `m → ∞`. -/
+theorem tendsto_inner_empiricalKernel_ae {P : Measure Ω} [IsProbabilityMeasure P]
+    {k : Ω → X → X → (H →L[ℂ] H)} (hk : IsRandomPDKernel P k)
+    (s t : X) :
+    ∀ᵐ ω ∂(Measure.infinitePi (fun _ : ℕ ↦ P)), ∀ a b : H,
+      Tendsto (fun m : ℕ ↦ ⟪a, empiricalKernel k m ω s t b⟫_ℂ) atTop
+        (𝓝 ⟪a, meanKernel P k s t b⟫_ℂ) := by
+  filter_upwards [tendsto_empiricalKernel_ae hk s t] with ω hω a b
+  let L : (H →L[ℂ] H) →L[ℂ] ℂ := (innerSL ℂ a).comp (ContinuousLinearMap.apply ℂ H b)
+  exact L.continuous.continuousAt.tendsto.comp hω
 
 end EmpiricalAveraging
 

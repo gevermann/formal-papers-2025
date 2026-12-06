@@ -10,7 +10,6 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Combinatorics.Colex
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Powerset
 public import Papers.arxiv_2510_14568.GroupSubshift
@@ -28,9 +27,8 @@ import Mathlib.Tactic.Linarith
 Formalizes:
 - A computable finite quotient group `CosetGroup H` and computable quotient local rule
   `LocalGCA.quotientCoset` (with zero `Classical.choice`).
-- **Algorithm 1 (`Decomposition`, `main.tex:1017-1032`)** as a computable recursive function
-  `decomposition` decomposing any local GCA on a finite linearly ordered group into invariantly
-  simple components.
+- **Algorithm 1 (`Decomposition`, `main.tex:1017-1032`)** as a recursive function `decomposition`
+  decomposing any local GCA on a finite group into invariantly simple components.
 - **Theorem 4 (`rem`, `main.tex:1043-1054`)**: `decomposition_invariantlySimple`,
   `decomposition_injective_iff`, and `decomposition_isExpansive_iff`.
 - **Theorem 6 (`espimplicatrans`, `main.tex:1096-1116`)** and **Remark 2 (`main.tex:1120-1122`)**:
@@ -42,7 +40,7 @@ Formalizes:
 - `LocalGCA.quotientCoset`: computable local rule for the quotient GCA on `CosetGroup H`.
 - `properFullyInvariantFinsets`: computable finset of all proper nontrivial fully invariant
   subgroups of a finite group `G`.
-- `GCAComponent`, `decomposition` (**Algorithm 1**, `main.tex:1017-1032`): computable decomposition
+- `GCAComponent`, `decomposition` (**Algorithm 1**, `main.tex:1017-1032`): recursive decomposition
   of a finite-group local GCA into invariantly simple components.
 
 ## Main results
@@ -133,11 +131,6 @@ instance instFintypeCosetGroup (H : Subgroup G) [DecidablePred (· ∈ H)] :
       Finset.mem_image.mpr ⟨g, Finset.mem_univ g, hg.symm⟩
     refine ⟨⟨C.carrier, hmem⟩, Finset.mem_attach _ _, ?_⟩
     exact CosetGroup.ext rfl
-
-instance instLinearOrderCosetGroup [LinearOrder G] (H : Subgroup G) [DecidablePred (· ∈ H)] :
-    LinearOrder (CosetGroup H) :=
-  LinearOrder.lift' (fun C : CosetGroup H ↦ toColex C.carrier)
-    (fun _ _ h ↦ CosetGroup.ext (toColex.injective h))
 
 private theorem coset_biUnion_eq {H : Subgroup G} [DecidablePred (· ∈ H)] [H.Normal] (a b : G) :
     ((leftCosetFinset H a).biUnion fun x ↦ (leftCosetFinset H b).image (x * ·)) =
@@ -574,8 +567,6 @@ structure GCAComponent.{u} (ρ : ℕ) where
   [fintypeInst : Fintype carrier]
   /-- DecidableEq instance on `G_i`. -/
   [decEqInst : DecidableEq carrier]
-  /-- LinearOrder instance on `G_i`. -/
-  [linOrdInst : LinearOrder carrier]
   /-- The local GCA on `G_i` with radius `ρ`. -/
   localGCA : LocalGCA carrier ρ
 
@@ -589,26 +580,15 @@ instance instDecidableEqGCAComponent.{u} {ρ : ℕ} (c : GCAComponent.{u} ρ) :
     DecidableEq c.carrier :=
   c.decEqInst
 
-instance instLinearOrderGCAComponent.{u} {ρ : ℕ} (c : GCAComponent.{u} ρ) :
-    LinearOrder c.carrier :=
-  c.linOrdInst
-
-/-- **Algorithm 1 (`Decomposition`, `main.tex:1017-1032`)**: computable recursive decomposition of a
+/-- **Algorithm 1 (`Decomposition`, `main.tex:1017-1032`)**: recursive decomposition of a
 local GCA `(L, G)` into a list of local GCAs on invariantly simple groups by splitting along a
 proper nontrivial fully invariant subgroup `H` into `(L̃, G / H)` and `(L̄, H)`. -/
-def decomposition.{u} {G : Type u} [Group G] [Fintype G] [DecidableEq G] [LinearOrder G]
+noncomputable def decomposition.{u} {G : Type u} [Group G] [Fintype G] [DecidableEq G]
     {ρ : ℕ} (L : LocalGCA G ρ) : List (GCAComponent.{u} ρ) :=
   let FIs := properFullyInvariantFinsets G
   if h : FIs.Nonempty then
-    let S : Finset G := ofColex ((FIs.image toColex).min' (h.image toColex))
-    have hSmem : S ∈ FIs := by
-      have hmin := Finset.min'_mem (FIs.image toColex) (h.image toColex)
-      rcases Finset.mem_image.mp hmin with ⟨T, hT, hTeq⟩
-      have hST : S = T := by
-        dsimp only [S]
-        rw [← hTeq]
-        exact Equiv.symm_apply_apply toColex T
-      rwa [hST]
+    let S : Finset G := Classical.choose h
+    have hSmem : S ∈ FIs := Classical.choose_spec h
     have hS : IsProperFullyInvariantFinset S := (Finset.mem_filter.mp hSmem).2
     let H := finsetToSubgroup S hS.one_mem hS.mul_mem hS.inv_mem
     have hnorm : H.Normal := normal_finsetToSubgroup hS
@@ -629,7 +609,7 @@ termination_by Fintype.card G
 /-- Auxiliary induction lemma proving all three properties of **Theorem 4** (`rem`, `main.tex:1043`)
 simultaneously by strong induction on `Fintype.card G`. -/
 private theorem decomposition_spec_aux.{u} :
-    ∀ (N : ℕ) {G : Type u} [Group G] [Fintype G] [DecidableEq G] [LinearOrder G],
+    ∀ (N : ℕ) {G : Type u} [Group G] [Fintype G] [DecidableEq G],
       Fintype.card G = N → ∀ {ρ : ℕ} (L : LocalGCA G ρ),
         (∀ comp ∈ decomposition L, IsInvariantlySimple comp.carrier) ∧
         (Function.Injective L.toGCA ↔
@@ -639,20 +619,13 @@ private theorem decomposition_spec_aux.{u} :
   intro N
   induction N using Nat.strong_induction_on with
   | ind N ih =>
-    intro G _ _ _ _ hcard ρ L
+    intro G _ _ _ hcard ρ L
     rw [decomposition]
     dsimp only
     split_ifs with h
     · set FIs := properFullyInvariantFinsets G
-      set S : Finset G := ofColex ((FIs.image toColex).min' (h.image toColex))
-      have hSmem : S ∈ FIs := by
-        have hmin := Finset.min'_mem (FIs.image toColex) (h.image toColex)
-        rcases Finset.mem_image.mp hmin with ⟨T, hT, hTeq⟩
-        have hST : S = T := by
-          dsimp only [S]
-          rw [← hTeq]
-          exact Equiv.symm_apply_apply toColex T
-        rwa [hST]
+      set S : Finset G := Classical.choose h
+      have hSmem : S ∈ FIs := Classical.choose_spec h
       have hS : IsProperFullyInvariantFinset S := (Finset.mem_filter.mp hSmem).2
       let H := finsetToSubgroup S hS.one_mem hS.mul_mem hS.inv_mem
       have hnorm : H.Normal := normal_finsetToSubgroup hS
@@ -726,14 +699,14 @@ private theorem decomposition_spec_aux.{u} :
 /-- Every component returned by `decomposition L` is defined on an invariantly simple group
 (`main.tex:1035`). -/
 theorem decomposition_invariantlySimple.{u} {G : Type u} [Group G] [Fintype G] [DecidableEq G]
-    [LinearOrder G] {ρ : ℕ} (L : LocalGCA G ρ) :
+    {ρ : ℕ} (L : LocalGCA G ρ) :
     ∀ comp ∈ decomposition L, IsInvariantlySimple comp.carrier :=
   (decomposition_spec_aux (Fintype.card G) rfl L).1
 
 /-- `L.toGCA` is injective if and only if every component returned by `decomposition L` is
 injective (`main.tex:1035`). -/
 theorem decomposition_injective_iff.{u} {G : Type u} [Group G] [Fintype G] [DecidableEq G]
-    [LinearOrder G] {ρ : ℕ} (L : LocalGCA G ρ) :
+    {ρ : ℕ} (L : LocalGCA G ρ) :
     Function.Injective L.toGCA ↔
       ∀ comp ∈ decomposition L, Function.Injective comp.localGCA.toGCA :=
   (decomposition_spec_aux (Fintype.card G) rfl L).2.1
@@ -741,7 +714,7 @@ theorem decomposition_injective_iff.{u} {G : Type u} [Group G] [Fintype G] [Deci
 /-- **Theorem 4** (`main.tex:1043-1051`, `rem`): a local GCA `L` on a finite group `G` is expansive
 if and only if every component in `decomposition L` is expansive. -/
 theorem decomposition_isExpansive_iff.{u} {G : Type u} [Group G] [Fintype G] [DecidableEq G]
-    [LinearOrder G] {ρ : ℕ} (L : LocalGCA G ρ) :
+    {ρ : ℕ} (L : LocalGCA G ρ) :
     L.toGCA.IsExpansive ↔
       ∀ comp ∈ decomposition L, comp.localGCA.toGCA.IsExpansive :=
   (decomposition_spec_aux (Fintype.card G) rfl L).2.2

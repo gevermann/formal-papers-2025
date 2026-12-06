@@ -12,6 +12,12 @@ module
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
 public import Papers.arxiv_2508_10245.ThreeDimBasis
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Theorem 2 (Part I): Trivariate Degree Machinery and Coordinate-$m_1$ Recurrence (Degree 11)

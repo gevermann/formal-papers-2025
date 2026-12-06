@@ -18,8 +18,8 @@ public import Papers.arxiv_2502_16928.Prerequisites
 /-!
 # Mod-Mod Representations of C-Recursive Sequences
 
-This module formalizes Section 1 (`\label{SectionIntroduction}`, rational generating function to
-div-mod bridge) and Section 3 (`\label{SectionApplications}`) of Mihai Prunescu and
+This module formalizes Section 1 (`main.tex:80–126`, rational generating function to
+div-mod bridge) and Section 3 (`main.tex:197–258`) of Mihai Prunescu and
 Joseph M. Shunia, *On modular representations of C-recursive integer sequences*
 (`arXiv:2502.16928v1`), under standard Lean axioms.
 
@@ -47,19 +47,21 @@ Joseph M. Shunia, *On modular representations of C-recursive integer sequences*
   integer C-recursive sequences `t : ℕ → ℤ` via geometric shift `s n = t n + h ^ (n + 1)`.
 * `Papers.arxiv_2502_16928.exists_modMod_fib`,
   `Papers.arxiv_2502_16928.exists_modMod_mersenne`,
-  `Papers.arxiv_2502_16928.exists_shift_pow_succ_modMod_lucasU_oscillating`: concrete
-  non-degenerate witnesses on Fibonacci, Mersenne, and oscillating Lucas sequences.
+  `Papers.arxiv_2502_16928.exists_shift_pow_succ_modMod_lucasU_oscillating`,
+  `Papers.arxiv_2502_16928.theoApplication_zero_counterexample`: non-degenerate witnesses and
+  necessity counterexample for Theorem 3.1 / Corollary 3.1.
 
 ## Source correspondence
 
-* `\label{SectionIntroduction}` (lines 91–105): `isCFinite_rat_of_genFun`,
+* Section 1 (`main.tex:91–105`): `isCFinite_rat_of_genFun`,
   `isCFinite_complex_of_genFun`, `genFunRadius_pos_of_genFun`,
   `eval_mul_genFunEval_eq_of_lt_genFunRadius`, `leadingCoeff_reflect_pos_of_genFun`,
   `leadingCoeff_reflect_denom_pos`, `exists_divMod_of_rational_genFun`.
-* `\label{TheoApplication}` (Section 3): `exists_ge_modMod_of_eventually_divMod`,
-  `exists_modMod_of_coeff_zero_neg`, `exists_modMod_of_coeff_zero_pos`.
-* `\label{CorOneFormula}` (Section 3): `exists_ge_modMod_one_formula`.
-* `\label{oscillant}` (Section 3): `exists_shift_pow_succ_modMod_of_int_genFun`.
+* Theorem 3.1 (Section 3, `main.tex:199–213`): `exists_ge_modMod_of_eventually_divMod`,
+  `exists_modMod_of_coeff_zero_neg`, `exists_modMod_of_coeff_zero_pos`,
+  `theoApplication_zero_counterexample`.
+* Corollary 3.1 (Section 3, `main.tex:238–247`): `exists_ge_modMod_one_formula`.
+* Remark 3.1 (Section 3, `main.tex:249–252`): `exists_shift_pow_succ_modMod_of_int_genFun`.
 -/
 
 public section
@@ -1057,7 +1059,7 @@ theorem exists_ge_modMod_one_formula {t : ℕ → ℕ} {A B : ℤ[X]} {d : ℕ} 
     (fun e he n hn ↦ (hdiv e he n hn).2.2.1) (fun e he n hn ↦ (hdiv e he n hn).2.2.2) c
   exact ⟨e, (le_max_left c 2).trans he, hform⟩
 
-/-! ### 4. Extension to arbitrary integer C-recursive sequences (`\label{oscillant}`) -/
+/-! ### 4. Extension to arbitrary integer C-recursive sequences (Remark 3.1, `main.tex:249–252`) -/
 
 private theorem geom_shift_powerSeries_mul (h : ℤ) :
     ((1 - Polynomial.C h * Polynomial.X : ℤ[X]) : ℤ⟦X⟧) *
@@ -1430,5 +1432,37 @@ theorem exists_shift_pow_succ_modMod_lucasU_oscillating :
   obtain ⟨h, s, e, hh1, he2, habs, hscast, _, hmod⟩ :=
     exists_shift_pow_succ_modMod_of_int_genFun hB0 hAdeg hBdeg hgen hα
   exact ⟨ht1, ht4, h, s, e, hh1, he2, habs, hscast, hmod⟩
+
+/-- Necessity of `t ≠ 0` when `0 < (reflect d B).coeff 0` in Theorem 3.1 / Corollary 3.1:
+for `t ≡ 0`, `A = 0`, `B = 1 + X`, `d = 1`, the div-mod formula holds for all `c ≥ 2, n ≥ 1` while
+the `α_d > 0` mod-mod formula fails at `n = 1` for every `e`. -/
+theorem theoApplication_zero_counterexample :
+    let t : ℕ → ℕ := fun _ ↦ 0
+    let A : ℤ[X] := 0
+    let B : ℤ[X] := 1 + Polynomial.X
+    0 < B.coeff 0 ∧ A.degree < (1 : WithBot ℕ) ∧ B.degree = (1 : WithBot ℕ) ∧
+      (B : ℤ⟦X⟧) * PowerSeries.mk (fun n ↦ (t n : ℤ)) = (A : ℤ⟦X⟧) ∧
+      0 < (Polynomial.reflect 1 B).coeff 0 ∧
+      (∀ c : ℕ, 2 ≤ c → ∀ n : ℕ, 1 ≤ n →
+        (t n : ℤ) = ⌊(((c : ℤ) ^ (n ^ 2) *
+            Polynomial.eval ((c : ℤ) ^ n) (Polynomial.reflect 1 A) : ℤ) : ℚ) /
+            ((Polynomial.eval ((c : ℤ) ^ n) (Polynomial.reflect 1 B) : ℤ) : ℚ)⌋ %
+          (c : ℤ) ^ n) ∧
+      ¬ ∃ e : ℕ, ∀ n : ℕ, 1 ≤ n →
+        (t n : ℚ) = -1 + (1 / (((Polynomial.reflect 1 B).coeff 0 : ℤ) : ℚ)) *
+          ((((-(e : ℤ) ^ (n ^ 2) * Polynomial.eval ((e : ℤ) ^ n) (Polynomial.reflect 1 A)) %
+              Polynomial.eval ((e : ℤ) ^ n) (Polynomial.reflect 1 B)) %
+              (e : ℤ) ^ n : ℤ) : ℚ) := by
+  dsimp only
+  have hBdeg : (1 + Polynomial.X : ℤ[X]).degree = (1 : WithBot ℕ) := by compute_degree!
+  have hreflB : (Polynomial.reflect 1 (1 + Polynomial.X : ℤ[X])).coeff 0 = 1 := by
+    rw [Polynomial.coeff_reflect, Polynomial.revAt_zero]
+    simp [Polynomial.coeff_one, coeff_X]
+  have hgen : ((1 + Polynomial.X : ℤ[X]) : ℤ⟦X⟧) *
+      PowerSeries.mk (fun _ ↦ (0 : ℤ)) = ((0 : ℤ[X]) : ℤ⟦X⟧) := by
+    have hmk : PowerSeries.mk (fun _ ↦ (0 : ℤ)) = 0 := by ext; simp
+    simp [hmk]
+  refine ⟨by simp, by simp, hBdeg, hgen, by omega, fun c _ n _ ↦ by simp, ?_⟩
+  rintro ⟨e, he⟩; have h1 := he 1 le_rfl; simp at h1
 
 end Papers.arxiv_2502_16928

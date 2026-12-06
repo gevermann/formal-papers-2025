@@ -65,7 +65,7 @@ section LocallyUniformContinuous
 
 /-- A map `f : X → Y` between uniform spaces is *locally uniformly continuous* if every point of
 `X` admits a neighborhood on which `f` is uniformly continuous. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsLocallyUniformContinuous {X Y : Type*} [UniformSpace X] [UniformSpace Y] (f : X → Y) : Prop :=
   ∀ x : X, ∃ s ∈ 𝓝 x, UniformContinuousOn f s
 
@@ -251,7 +251,7 @@ end PseudoEMetric
 
 /-- Midpoint concatenation of two curves on `[0, 1]`, traversing `γ₁` at double speed on
 `[0, 1 / 2]` and `γ₂` at double speed on `[1 / 2, 1]`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def concatCurve {X : Type*} (γ₁ γ₂ : ℝ → X) (t : ℝ) : X :=
   if t ≤ 1 / 2 then γ₁ (2 * t) else γ₂ (2 * t - 1)
 
@@ -347,7 +347,7 @@ private lemma dist_le_integral_metricDerivative {γ : ℝ → X} {a b : ℝ}
 
 /-- A curve `γ : ℝ → X` is an *absolutely continuous joining curve* from `x` to `y` on `[0, 1]`
 if it is absolutely continuous on `[0, 1]` and satisfies `γ 0 = x` and `γ 1 = y`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsACJoining (γ : ℝ → X) (x y : X) : Prop :=
   AbsolutelyContinuousOnInterval γ 0 1 ∧ γ 0 = x ∧ γ 1 = y
 
@@ -440,7 +440,7 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- The *conformal path length* of a curve `γ : ℝ → X` under a potential `U : X → ℝ`, given by
 `∫₀¹ e^{-U(γ(t))} |γ'|(t) dt`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def conformalPathLength (U : X → ℝ) (γ : ℝ → X) : ℝ :=
   ∫ t in (0 : ℝ)..1, Real.exp (-U (γ t)) * (TauCeti.metricDerivative γ t).toReal
 
@@ -528,7 +528,7 @@ theorem conformalPathLength_concat {U : X → ℝ} (hU : Continuous U) {γ₁ γ
 /-- The *conformal distance* `d = e^{-U} d₀` between `x` and `y`, defined as the infimum of the
 weighted path lengths `conformalPathLength U γ` over all absolutely continuous curves `γ` on
 `[0, 1]` joining `x` to `y`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def conformalDist (U : X → ℝ) (x y : X) : ℝ :=
   sInf {L : ℝ | ∃ γ, IsACJoining γ x y ∧ conformalPathLength U γ = L}
 
@@ -539,7 +539,7 @@ theorem conformalDist_def (U : X → ℝ) (x y : X) :
 
 /-- The open *conformal ball* of radius `r` centered at `x` for the conformal distance
 `conformalDist U`, matching Mathlib's `Metric.ball` convention `{y | d(y, x) < r}`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def conformalBall (U : X → ℝ) (x : X) (r : ℝ) : Set X :=
   {y : X | conformalDist U y x < r}
 
@@ -896,7 +896,7 @@ theorem eq_of_conformalDist_eq_zero {U : X → ℝ} (hU : Continuous U) {x y : X
 /-- The conformally reweighted `MetricSpace X` structure associated with `U : X → ℝ` on a geodesic
 metric space, constructed via `MetricSpace.ofDistTopology` so that its underlying
 `TopologicalSpace X` coincides definitionally with the ambient topology. -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def conformalMetricSpace {U : X → ℝ} (hU : Continuous U) : MetricSpace X :=
   MetricSpace.ofDistTopology (conformalDist U) (conformalDist_self U) (conformalDist_comm U)
     (conformalDist_triangle hU) (isOpen_iff_conformalDist hU)

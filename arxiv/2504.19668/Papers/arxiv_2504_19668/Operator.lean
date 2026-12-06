@@ -10,9 +10,9 @@ module
    and proofs translated and formalized in Lean 4; no endorsement by the original authors is
    implied. See README.md. -/
 
-public import Papers.arxiv_2504_19668.WeightedSpaces
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import Papers.arxiv_2504_19668.WeightedSpaces
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Linarith
@@ -35,35 +35,35 @@ Exponential Sampling Series"* (`arXiv:2504.19668v1`).
 - `discreteAbsMoment`, `HasFiniteDiscreteMoment`, `discreteAbsMoment_nonneg`,
   `abs_kernel_mul_rpow_le_discreteAbsMoment`, `discreteAbsMoment_le`: discrete absolute moment
   `m_κ(ϰ)` and condition `(ϰ₁)`.
-- `hasFiniteDiscreteMoment_of_le`, `discreteAbsMoment_le_add_of_le`: Lemma 2.3 (`\label{lma1}`).
-- `abs_kernel_le_of_lt_abs_sub_log`, `kernel_tail_decay`: Lemma 2.4 (`\label{lma2}`).
+- `hasFiniteDiscreteMoment_of_le`, `discreteAbsMoment_le_add_of_le`: Lemma 2.3.
+- `abs_kernel_le_of_lt_abs_sub_log`, `kernel_tail_decay`: Lemma 2.4.
 - `kernelIccInf`, `kernelIccInf_le_sSup_Icc`, `kernelIccInf_le_sSup_univ`,
-  `kernelIccInf_le_sSup_abs_univ`: condition `(ϰ₂)` and Lemma 2.5 (`\label{lma3}`).
+  `kernelIccInf_le_sSup_abs_univ`: condition `(ϰ₂)` and Lemma 2.5.
 - `discreteAlgMoment`: discrete algebraic moment `𝓐_k(ϰ, s)`.
 - `intervalIndexSet`, `maxProdKantorovichOn`, `maxProdKantorovich`, `linearKantorovich`:
   Definition 2.6 and linear Kantorovich exponential sampling operator.
 - `maxProdKantorovichOn_mono`, `maxProdKantorovichOn_add_le`,
   `abs_maxProdKantorovichOn_sub_le`, `maxProdKantorovichOn_const_mul`,
-  `maxProdKantorovichOn_const`, `maxProdKantorovich_const`: Lemma 2.7 (`\label{lma5}`).
+  `maxProdKantorovichOn_const`, `maxProdKantorovich_const`: Lemma 2.7.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.19668v1`, `\label{section2}`):
+Corresponds to `main.tex` (`arXiv:2504.19668v1`, Section 2):
 - Kernel conditions `(ϰ₁)` and `(ϰ₂)` (`main.tex` lines 194--199).
-- Lemma 2.3 (`\label{lma1}`, `main.tex` lines 201--211): `hasFiniteDiscreteMoment_of_le`,
+- Lemma 2.3 (`main.tex` lines 201--211): `hasFiniteDiscreteMoment_of_le`,
   `discreteAbsMoment_le_add_of_le`.
-- Lemma 2.4 (`\label{lma2}`, `main.tex` lines 212--223): `abs_kernel_le_of_lt_abs_sub_log`,
+- Lemma 2.4 (`main.tex` lines 212--223): `abs_kernel_le_of_lt_abs_sub_log`,
   `kernel_tail_decay`.
-- Lemma 2.5 (`\label{lma3}`, `main.tex` lines 224--236): `kernelIccInf_le_sSup_Icc`,
+- Lemma 2.5 (`main.tex` lines 224--236): `kernelIccInf_le_sSup_Icc`,
   `kernelIccInf_le_sSup_univ`.
 - Definition 2.6 (`main.tex` lines 238--240): `intervalIndexSet`, `maxProdKantorovichOn`,
   `maxProdKantorovich`.
-- Lemma 2.7 (`\label{lma5}`, `main.tex` lines 242--257): `maxProdKantorovichOn_mono`,
+- Lemma 2.7 (`main.tex` lines 242--257): `maxProdKantorovichOn_mono`,
   `maxProdKantorovichOn_add_le`, `abs_maxProdKantorovichOn_sub_le`,
   `maxProdKantorovichOn_const_mul`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -74,12 +74,14 @@ namespace Papers.arxiv_2504_19668
 
 /-- Discrete absolute moment of order `κ` of a kernel `ϰ : ℝ → ℝ`:
 `sup_{s > 0} sup_{j ∈ ℤ} |ϰ(e^{-j} s)| * |j - log s|^κ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteAbsMoment (ϰ : ℝ → ℝ) (κ : ℝ) : ℝ :=
   sSup { y : ℝ | ∃ s : ℝ, 0 < s ∧
     y = sSup (range fun j : ℤ ↦ |ϰ (Real.exp (-j) * s)| * |(j : ℝ) - Real.log s| ^ κ) }
 
 /-- Condition `(ϰ₁)` of order `κ`: uniform boundedness of `|ϰ(e^{-j} s)| * |j - log s|^κ`
 over all `s > 0` and `j : ℤ`. -/
+@[expose, nolint defsWithUnderscore]
 def HasFiniteDiscreteMoment (ϰ : ℝ → ℝ) (κ : ℝ) : Prop :=
   ∃ C : ℝ, ∀ s > 0, ∀ j : ℤ, |ϰ (Real.exp (-j) * s)| * |(j : ℝ) - Real.log s| ^ κ ≤ C
 
@@ -210,6 +212,7 @@ theorem kernel_tail_decay {ϰ : ℝ → ℝ} {κ : ℝ} (hκ_pos : 0 < κ)
 /-! ### Condition `(ϰ₂)`, Lemma 2.5, and algebraic moments `𝓐_k(ϰ, s)` -/
 
 /-- Infimum `ζ_ϰ = inf_{z ∈ [1, e]} ϰ(z)` from kernel condition `(ϰ₂)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def kernelIccInf (ϰ : ℝ → ℝ) : ℝ :=
   sInf (ϰ '' Icc 1 (Real.exp 1))
 
@@ -292,6 +295,7 @@ theorem kernelIccInf_le_sSup_abs_univ {ϰ : ℝ → ℝ}
     (le_abs_self _).trans (le_csSup hbdd_above ⟨j, rfl⟩))
 
 /-- Discrete algebraic moment `𝓐_k(ϰ, s) = sup_{j ∈ ℤ} ϰ(e^{-j} s) * (j - log s)^k` of order `k`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def discreteAlgMoment (ϰ : ℝ → ℝ) (k : ℕ) (s : ℝ) : ℝ :=
   sSup (range fun j : ℤ ↦ ϰ (Real.exp (-j) * s) * ((j : ℝ) - Real.log s) ^ k)
 
@@ -309,11 +313,13 @@ theorem discreteAlgMoment_zero (ϰ : ℝ → ℝ) (s : ℝ) :
 /-! ### Definition 2.6 and Lemma 2.7: Max-product Kantorovich exponential sampling operator -/
 
 /-- Index set `𝕀_m = { j ∈ ℤ | ⌈m * log a⌉ ≤ j ∧ j ≤ ⌊m * log b⌋ - 1 }` from Definition 2.6. -/
+@[expose, nolint defsWithUnderscore]
 def intervalIndexSet (a b m : ℝ) : Set ℤ :=
   { j : ℤ | ⌈m * Real.log a⌉ ≤ j ∧ j ≤ ⌊m * Real.log b⌋ - 1 }
 
 /-- Max-product Kantorovich exponential sampling operator `𝓜^ϰ_m(h, z)` over an index set
 `Λ : Set ℤ` (Definition 2.6). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxProdKantorovichOn (Λ : Set ℤ) (ϰ h : ℝ → ℝ) (m z : ℝ) : ℝ :=
   (sSup ((fun j : ℤ ↦ ϰ (Real.exp (-j) * z ^ m) *
       (m * ∫ v in (j : ℝ) / m..((j : ℝ) + 1) / m, h (Real.exp v))) '' Λ)) /
@@ -321,6 +327,7 @@ noncomputable def maxProdKantorovichOn (Λ : Set ℤ) (ϰ h : ℝ → ℝ) (m z 
 
 /-- Global max-product Kantorovich exponential sampling operator `𝓜^ϰ_m(h, z)` on `(0, ∞)`
 (`Λ = Set.univ`). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxProdKantorovich (ϰ h : ℝ → ℝ) (m z : ℝ) : ℝ :=
   maxProdKantorovichOn univ ϰ h m z
 
@@ -329,6 +336,7 @@ theorem maxProdKantorovich_def (ϰ h : ℝ → ℝ) (m z : ℝ) :
     maxProdKantorovich ϰ h m z = maxProdKantorovichOn univ ϰ h m z := by rfl
 
 /-- Linear Kantorovich exponential sampling series `I^ϰ_m(h, z)` for comparison in Theorem 3.4. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearKantorovich (ϰ h : ℝ → ℝ) (m z : ℝ) : ℝ :=
   ∑' j : ℤ, ϰ (Real.exp (-j) * z ^ m) *
     (m * ∫ v in (j : ℝ) / m..((j : ℝ) + 1) / m, h (Real.exp v))

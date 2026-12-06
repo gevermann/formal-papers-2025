@@ -83,13 +83,13 @@ quantum $f$-divergence and its data processing inequality under standard Lean ax
 - Section I, Definition 2 (i): `exists_orthonormalBasis_eigenvectors_of_commute`,
   `exists_unitary_diagonal_of_commute`.
 - Section II.B, Eqs. (18)–(19) (lines 348–362) and Appendix,
-  Eqs. (57)–(59) (`\label{eq:identity2}`, lines 795–823):
+  Lemma 1 and Eqs. (57)–(59) (lines 795–823):
   `trace_aeval_mul_comm_of_commute`, `simCFCLeft`, `simCFCRight`, `simCFCLeft_polynomial`,
   `simCFCRight_polynomial`, `trace_cfc_mul_simCFCLeft_mul_cfc`,
   `trace_inv_mul_simCFCLeft_mul_self`, `trace_mul_simCFCLeft_eq_trace_mul_simCFCRight`,
   `trace_mul_simCFCLeft_eq_trace_sqrt_mul_cfc_mul_sqrt`.
 - Section II.C, Eqs. (28)–(29) (lines 421–426) and Appendix,
-  Eqs. (60)–(61) (lines 825–838): `IsOperatorConvex`, `isOperatorConvex_iff_convexOn`,
+  Lemma 2 and Eqs. (60)–(61) (lines 825–838): `IsOperatorConvex`, `isOperatorConvex_iff_convexOn`,
   `IsOperatorConvex.cfc_sum_le`, `hansen_pedersen_operator_jensen`, `lem_opconvex`.
 - Section II.B.2 / Section III.A ($f(x) = x^2 - 1$ and $(x - 1)^2$):
   `isOperatorConvex_affine`, `isOperatorConvex_sq`, `isOperatorConvex_sq_sub_one`,
@@ -97,8 +97,8 @@ quantum $f$-divergence and its data processing inequality under standard Lean ax
 
 ## Formalization Notes
 
-- Appendix `\label{lem:identity}` is stated in the paper for arbitrary normal operators $A, B$
-  and arbitrary functions $f, g, h : \mathbb{C} \to \mathbb{C}$ by assuming $A B$ admits an
+- Appendix Lemma 1 (`paper.tex:795–816`) is stated in the paper for arbitrary normal operators
+  $A, B$ and arbitrary functions $f, g, h : \mathbb{C} \to \mathbb{C}$ by assuming $A B$ admits an
   orthonormal eigenbasis with nonnegative eigenvalues and satisfies $f(A B) = P(A B)$ for a
   Lagrange interpolant on its eigenvalues. This fails in general since the product of two normal
   (even Hermitian) matrices need not be normal, have nonnegative eigenvalues, or be diagonalizable

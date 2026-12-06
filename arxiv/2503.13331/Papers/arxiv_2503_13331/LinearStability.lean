@@ -43,11 +43,11 @@ covering:
   its discrete Fourier modal decomposition along wavenumbers `w = 2 π l / N` (`l = 0, …, N - 1`),
   yielding the `2 × 2` modal Jacobian `fourierModeMatrix`.
 - The modal characteristic polynomial `\lambda^2 - [\gamma + 1 - 2 J (1 - \cos w) - K_0] \lambda
-  + \gamma = 0` (`\label{eq-linear-chara}`) and explicit eigenvalue branches `\lambda_w^{\pm}`.
+  + \gamma = 0` (Eq. (6)) and explicit eigenvalue branches `\lambda_w^{\pm}`.
 - Modulus bounds across all Fourier modes for `0 < γ < 1`, `K₀ > 0`, and `J ≥ 0`:
   `‖\lambda_w^+‖ < 1` uniformly in `w`, `‖\lambda_w^-‖ ≤ ‖\lambda_\pi^-‖`, and the critical
   period-doubling transition `\lambda_\pi^- = -1 ↔ K₀ = K₀^* = -4 J + 2 (γ + 1)`
-  (`\label{eq-linear-critical}`), realized at mode index `l = N / 2` for even `N > 0`.
+  (critical stability curve), realized at mode index `l = N / 2` for even `N > 0`.
 - Strict linear stability (`‖\lambda_w^{\pm}‖ < 1` for all `w`) when `K₀ < K₀^*` and linear
   instability (`\mathrm{Re}(\lambda_\pi^-) < -1`, `‖\lambda_\pi^-‖ > 1`) when `K₀ > K₀^*`.
 - The derivative and `A → -∞` asymptotics of the real negative eigenvalue branch
@@ -70,6 +70,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 - `Papers.«arxiv-2503.13331».modeTraceParam`, `Papers.«arxiv-2503.13331».det_fourierModeMatrix`,
   `Papers.«arxiv-2503.13331».trace_fourierModeMatrix`,
   `Papers.«arxiv-2503.13331».det_scalar_sub_fourierModeMatrix`,
+  `Papers.«arxiv-2503.13331».det_scalar_sub_fourierModeMatrix_complex`,
   `Papers.«arxiv-2503.13331».modeDiscriminant`, `Papers.«arxiv-2503.13331».modeEigenvaluePlus`,
   `Papers.«arxiv-2503.13331».modeEigenvalueMinus`: modal characteristic equation and eigenvalues.
 - `Papers.«arxiv-2503.13331».norm_modeEigenvalue_of_disc_nonpos`,
@@ -93,12 +94,15 @@ From `mainArxiv2.tex` (Appendix B, Linear stability analysis for the coupled sys
   `linearizedCoupledStepReal`, `linearizedCoupledStepCLM`, `hasFDerivAt_coupledRotorMapLift_zero`,
   `linearizedCoupledStep_ofReal`, `linearizedCoupledStep`, `fourierModeFreq`, `fourierModeMatrix`,
   `linearizedCoupledStep_fourier_mode`.
-- Characteristic equation `\label{eq-linear-chara}` and eigenvalues `\lambda_w^{\pm}`:
+- Modal characteristic equation (Eq. (6)) and eigenvalues `\lambda_w^{\pm}`:
   `modeTraceParam`, `det_fourierModeMatrix`, `trace_fourierModeMatrix`,
-  `det_scalar_sub_fourierModeMatrix`, `modeDiscriminant`, `modeEigenvaluePlus`,
-  `modeEigenvalueMinus`, `modeEigenvaluePlus_is_root`, `modeEigenvalueMinus_is_root`,
+  `det_scalar_sub_fourierModeMatrix`, `det_scalar_sub_fourierModeMatrix_complex`,
+  `modeDiscriminant`, `modeEigenvaluePlus`, `modeEigenvalueMinus`,
+  `modeEigenvaluePlus_is_root`, `modeEigenvalueMinus_is_root`,
+  `det_scalar_sub_fourierModeMatrix_modeEigenvaluePlus`,
+  `det_scalar_sub_fourierModeMatrix_modeEigenvalueMinus`,
   `modeEigenvaluePlus_add_minus`, `modeEigenvaluePlus_mul_minus`.
-- Modal stability bounds and critical boundary `\label{eq-linear-critical}`:
+- Modal stability bounds and critical boundary `K₀* = -4 J + 2 (γ + 1)` (Eq. (4)):
   `norm_modeEigenvalue_of_disc_nonpos`, `norm_modeEigenvaluePlus_lt_one`,
   `norm_modeEigenvalueMinus_le_pi`, `modeEigenvalueMinus_pi_eq_neg_one_iff`,
   `linear_stability_subcritical`, `linear_instability_supercritical`, `fourierModeFreq_half_eq_pi`.
@@ -565,6 +569,18 @@ theorem det_scalar_sub_fourierModeMatrix (γ K₀ J w μ : ℝ) :
     Matrix.diagonal_apply_ne (fun _ : Fin 2 ↦ μ) (by decide : (1 : Fin 2) ≠ 0)]
   ring
 
+/-- Complex characteristic polynomial `det(μ I - M(w)) = μ^2 - A(w) μ + γ` for `μ : ℂ`. -/
+theorem det_scalar_sub_fourierModeMatrix_complex (γ K₀ J w : ℝ) (μ : ℂ) :
+    (Matrix.scalar (Fin 2) μ - (fourierModeMatrix γ K₀ J w).map Complex.ofReal).det =
+      μ ^ 2 - (modeTraceParam γ K₀ J w : ℂ) * μ + (γ : ℂ) := by
+  rw [fourierModeMatrix_def, modeTraceParam_def, Matrix.det_fin_two]
+  simp only [Matrix.sub_apply, Matrix.scalar_apply, Matrix.map_apply, Matrix.of_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Matrix.diagonal_apply_eq,
+    Matrix.diagonal_apply_ne (fun _ : Fin 2 ↦ μ) (by decide : (0 : Fin 2) ≠ 1),
+    Matrix.diagonal_apply_ne (fun _ : Fin 2 ↦ μ) (by decide : (1 : Fin 2) ≠ 0)]
+  push_cast
+  ring
+
 /-- Discriminant `D(w) = A(w)^2 - 4 γ` of the modal characteristic quadratic. -/
 noncomputable def modeDiscriminant (γ K₀ J w : ℝ) : ℝ :=
   (modeTraceParam γ K₀ J w) ^ 2 - 4 * γ
@@ -738,6 +754,20 @@ theorem modeEigenvalueMinus_is_root (γ K₀ J w : ℝ) :
     ((1 / 2 : ℂ) * (A - Δ)) ^ 2 - A * ((1 / 2 : ℂ) * (A - Δ)) + (γ : ℂ)
       = (1 / 4 : ℂ) * (Δ ^ 2 - (A ^ 2 - 4 * (γ : ℂ))) := by ring
     _ = 0 := by rw [modeDiscriminantBranch_sq]; ring
+
+/-- `modeEigenvaluePlus γ K₀ J w` is a root of `det (λ I - M(w)) = 0` over `ℂ`. -/
+theorem det_scalar_sub_fourierModeMatrix_modeEigenvaluePlus (γ K₀ J w : ℝ) :
+    (Matrix.scalar (Fin 2) (modeEigenvaluePlus γ K₀ J w) -
+      (fourierModeMatrix γ K₀ J w).map Complex.ofReal).det = 0 := by
+  rw [det_scalar_sub_fourierModeMatrix_complex]
+  exact modeEigenvaluePlus_is_root γ K₀ J w
+
+/-- `modeEigenvalueMinus γ K₀ J w` is a root of `det (λ I - M(w)) = 0` over `ℂ`. -/
+theorem det_scalar_sub_fourierModeMatrix_modeEigenvalueMinus (γ K₀ J w : ℝ) :
+    (Matrix.scalar (Fin 2) (modeEigenvalueMinus γ K₀ J w) -
+      (fourierModeMatrix γ K₀ J w).map Complex.ofReal).det = 0 := by
+  rw [det_scalar_sub_fourierModeMatrix_complex]
+  exact modeEigenvalueMinus_is_root γ K₀ J w
 
 /-- Vieta sum identity `λ_w^+ + λ_w^- = A(w)`. -/
 theorem modeEigenvaluePlus_add_minus (γ K₀ J w : ℝ) :

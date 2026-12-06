@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arash Javan, Ahmad Moussavi, Peter Danchev,
-   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632, https://arxiv.org/abs/2501.14632.
+   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632v1, https://arxiv.org/abs/2501.14632.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ public import PaperLib.RingTheory.Idempotents.UniquelyClean
 public import PaperLib.RingTheory.Jacobson.DeltaSubring
 
 /-!
-# Strongly Δ-Tripotent Rings: Foundations and Basic Properties (`arXiv:2501.14632`)
+# Strongly Δ-Tripotent Rings: Foundations and Basic Properties (`arXiv:2501.14632v1`)
 
 This module formalizes Sections 1 and 2 (excluding skew-polynomial extensions) of Arash Javan,
-Ahmad Moussavi, and Peter Danchev, *Generalizing Semi-$n$-Potent Rings* (`arXiv:2501.14632`).
+Ahmad Moussavi, and Peter Danchev, *Generalizing Semi-$n$-Potent Rings* (`arXiv:2501.14632v1`).
 
 For an associative unital ring `R` (not assumed commutative), an element `e : R` is *tripotent*
 (`IsTripotentElem e`) if `e ^ 3 = e`. An element `a : R` admits a *strongly Δ-tripotent* (SDT)
@@ -48,9 +48,10 @@ record strongly `2`-nil-clean (`Ring.IsStronglyTwoNilClean`) and semi-tripotent
   and counterexample when the ambient SDT assumption is omitted.
 * `IsTripotentElem.isUnit_one_sub_sq_add`, `IsTripotentElem.isUnit_one_sub_sq_sub`,
   `IsTripotentElem.mem_deltaSubring_lemma_one`, `Ring.IsSDTRing.mem_deltaSubring_of_sq_mem`,
-  `Ring.IsSDTRing.sub_pow_three_mem_deltaSubring`, `Polynomial.not_isSDTRing`:
+  `Ring.IsSDTRing.sub_pow_three_mem_deltaSubring`, `Polynomial.not_isSDTRing`,
+  `Polynomial.subsingleton_counterexample`:
   Δ-closure properties of tripotents, square-root closure in `Δ(R)`, `a - a ^ 3 ∈ Δ(R)`, and
-  non-SDT witness `Polynomial R`.
+  non-SDT witness `Polynomial R` (with `ZMod 1` subsingleton counterexample).
 * `Ring.IsSDTRing.isReduced_quotient_jacobson`, `Ring.IsSDTRing.six_mem_jacobson`,
   `Ring.IsSDTRing.isUnit_two_iff_three_mem_jacobson`,
   `Ring.IsSDTRing.isUnit_three_iff_two_mem_jacobson`,
@@ -70,33 +71,35 @@ record strongly `2`-nil-clean (`Ring.IsStronglyTwoNilClean`) and semi-tripotent
 
 In `main.tex` (Sections 1 and 2):
 
-* Main definition (l. 243): `IsTripotentElem`, `Ring.IsSDTRep`, `Ring.IsSDTElem`,
+* Main definition (`main.tex:243`): `IsTripotentElem`, `Ring.IsSDTRep`, `Ring.IsSDTElem`,
   `Ring.IsSDTRing`, `Ring.IsStronglyTwoNilClean`, `Ring.IsSemiTripotent`.
-* `\label{lemma 0}`(1): `Pi.isSDTRing_iff`, `Pi.instIsSDTRing`.
-* `\label{lemma 0}`(2) (repaired): `Ring.IsSDTRing.quotient_of_le_jacobson`,
+* Lemma 2.1(1) (`main.tex:254`): `Pi.isSDTRing_iff`, `Pi.instIsSDTRing`.
+* Lemma 2.1(2) (`main.tex:256`, repaired): `Ring.IsSDTRing.quotient_of_le_jacobson`,
   `Int.not_isSDTRing`, `Int.lemma_zero_part_two_counterexample`.
-* `\label{lemma 1}`: `IsTripotentElem.isUnit_one_sub_sq_add`,
+* Lemma 2.2 (`main.tex:261–263`): `IsTripotentElem.isUnit_one_sub_sq_add`,
   `IsTripotentElem.isUnit_one_sub_sq_sub`, `IsTripotentElem.mem_deltaSubring_lemma_one` (and
   component dot-lemmas).
-* `\label{lemma 2}`: `Ring.IsSDTElem.mem_deltaSubring_of_sq_mem`,
+* Lemma 2.3 (`main.tex:269–271`): `Ring.IsSDTElem.mem_deltaSubring_of_sq_mem`,
   `Ring.IsSDTRing.mem_deltaSubring_of_sq_mem`.
-* `\label{lemma 3}`: `Ring.IsSDTRing.sub_pow_three_mem_deltaSubring`.
-* `\label{example 1}`: `Polynomial.not_isSDTRing`.
-* `\label{lemma 4}`: `Ring.IsSDTRing.isReduced_quotient_jacobson`.
-* `\label{lemma 5}`: `Ring.IsSDTRing.six_mem_jacobson`.
-* `\label{cor 1}`: `Ring.IsSDTRing.isUnit_two_iff_three_mem_jacobson`,
+* Lemma 2.4 (`main.tex:277–279`): `Ring.IsSDTRing.sub_pow_three_mem_deltaSubring`.
+* Example 2.5 (`main.tex:321–323`): `Polynomial.not_isSDTRing`,
+  `Polynomial.subsingleton_counterexample`.
+* Lemma 2.9 (`main.tex:380–382`): `Ring.IsSDTRing.isReduced_quotient_jacobson`.
+* Lemma 2.10 (`main.tex:425–427`): `Ring.IsSDTRing.six_mem_jacobson`.
+* Corollary 2.11 (`main.tex:443–449`): `Ring.IsSDTRing.isUnit_two_iff_three_mem_jacobson`,
   `Ring.IsSDTRing.isUnit_three_iff_two_mem_jacobson`,
   `Ring.IsSDTRing.isUnit_two_three_jacobson_iff`.
-* `\label{pro 3}`: `Ring.IsSDTRing.deltaSubring_eq_jacobson_of_isUnit_two`.
-* `\label{pro 4}`: `Ring.IsSDTRing.isSDIElem_of_isUnit_three`,
+* Proposition 2.12 (`main.tex:457–459`): `Ring.IsSDTRing.deltaSubring_eq_jacobson_of_isUnit_two`.
+* Proposition 2.13 (`main.tex:470–472`): `Ring.IsSDTRing.isSDIElem_of_isUnit_three`,
   `Ring.IsSDTRing.isSDIRing_of_isUnit_three`.
-* SDI definition & unlabeled lemma (l. 480–492): `Ring.IsSDIRep`, `Ring.IsSDIElem`,
+* SDI definition & Lemma 2.14 (`main.tex:480–492`): `Ring.IsSDIRep`, `Ring.IsSDIElem`,
   `Ring.IsSDIRing`, `Ring.IsSDIRing.toIsSDTRing`, `Ring.IsSDIRing.toIsDeltaURing`.
-* `\label{sum unit}`: `Ring.isDeltaURing_iff_sum_units_and_eq`.
-* `\label{cor 2}`: `Ring.isUniquelyCleanRing_iff_isSDIRing_and_isIdempotentCentral`.
+* Lemma 2.15 (`main.tex:494–496`): `Ring.isDeltaURing_iff_sum_units_and_eq`.
+* Corollary 2.16 (`main.tex:504–510`):
+  `Ring.isUniquelyCleanRing_iff_isSDIRing_and_isIdempotentCentral`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_14632
 
@@ -107,7 +110,7 @@ open Ring Polynomial
 section Tripotent
 
 /-- An element `e` of a monoid `M` is *tripotent* if `e ^ 3 = e`. -/
-def IsTripotentElem {M : Type*} [Monoid M] (e : M) : Prop :=
+@[expose] def IsTripotentElem {M : Type*} [Monoid M] (e : M) : Prop :=
   e ^ 3 = e
 
 /-- Definitional equality for `IsTripotentElem`. -/
@@ -206,7 +209,7 @@ variable {R : Type*} [Ring R]
 
 /-- A pair `(e, d)` gives a *strongly Δ-tripotent* (SDT) representation of `a : R` if `e` is
 tripotent, `d ∈ Ring.deltaSubring R`, `Commute e d`, and `a = e + d`. -/
-def IsSDTRep (a e d : R) : Prop :=
+@[expose] def IsSDTRep (a e d : R) : Prop :=
   IsTripotentElem e ∧ d ∈ deltaSubring R ∧ Commute e d ∧ a = e + d
 
 /-- Definitional equality for `Ring.IsSDTRep`. -/
@@ -222,7 +225,7 @@ theorem isSDTRep_iff {a e d : R} :
 
 /-- An element `a : R` is *strongly Δ-tripotent* (an SDT element) if it admits an SDT
 representation `a = e + d`. -/
-def IsSDTElem (a : R) : Prop :=
+@[expose] def IsSDTElem (a : R) : Prop :=
   ∃ e d : R, IsSDTRep a e d
 
 /-- Definitional equality for `Ring.IsSDTElem`. -/
@@ -253,7 +256,7 @@ theorem isSDTRing_iff : IsSDTRing R ↔ ∀ a : R, IsSDTElem a :=
 
 /-- A pair `(e, d)` gives a *strongly Δ-idempotent* (SDI) representation of `a : R` if `e` is
 idempotent, `d ∈ Ring.deltaSubring R`, `Commute e d`, and `a = e + d`. -/
-def IsSDIRep (a e d : R) : Prop :=
+@[expose] def IsSDIRep (a e d : R) : Prop :=
   IsIdempotentElem e ∧ d ∈ deltaSubring R ∧ Commute e d ∧ a = e + d
 
 /-- Definitional equality for `Ring.IsSDIRep`. -/
@@ -269,7 +272,7 @@ theorem isSDIRep_iff {a e d : R} :
 
 /-- An element `a : R` is *strongly Δ-idempotent* (an SDI element) if it admits an SDI
 representation `a = e + d`. -/
-def IsSDIElem (a : R) : Prop :=
+@[expose] def IsSDIElem (a : R) : Prop :=
   ∃ e d : R, IsSDIRep a e d
 
 /-- Definitional equality for `Ring.IsSDIElem`. -/
@@ -905,6 +908,12 @@ theorem not_isSDTRing {R : Type*} [Ring R] [Nontrivial R] :
     simp [coeff_one]
   rw [hlhs, hrhs, neg_eq_zero] at hc
   exact hg_ne (leadingCoeff_eq_zero.mp hc)
+
+/-- Necessity of `[Nontrivial R]` in `Polynomial.not_isSDTRing` (Example 2.5, `main.tex:321–323`):
+on the subsingleton ring `ZMod 1`, `Polynomial (ZMod 1)` is also subsingleton and hence vacuously
+an SDT ring. -/
+theorem subsingleton_counterexample : Ring.IsSDTRing (Polynomial (ZMod 1)) :=
+  inferInstance
 
 end Polynomial
 

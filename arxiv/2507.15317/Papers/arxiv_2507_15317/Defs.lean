@@ -525,12 +525,12 @@ lemma reachable_iff_graphReaches {A : TwoHeadAutomaton V Q} {q : Q} :
 /-- `swapHeads` is an involution. -/
 @[simp]
 lemma swapHeads_swapHeads (A : TwoHeadAutomaton V Q) : A.swapHeads.swapHeads = A := by
-  ext <;> rfl
+  cases A; rfl
 
 /-- `compl` is an involution. -/
 @[simp]
 lemma compl_compl (A : TwoHeadAutomaton V Q) : A.compl.compl = A := by
-  ext <;> simp [compl]
+  cases A; simp [compl]
 
 /-- Full-configuration reversal involution `(u, q, w, v) ↦ (v.reverse, q, w.reverse, u.reverse)`
 used to conjugate `A.ConfigStep` and `A.swapHeads.ConfigStep`. -/
@@ -544,7 +544,7 @@ def reverseConfig (c : Config V Q) : Config V Q where
 /-- `reverseConfig` is an involution. -/
 @[simp]
 lemma reverseConfig_reverseConfig (c : Config V Q) : reverseConfig (reverseConfig c) = c := by
-  ext <;> simp [reverseConfig]
+  cases c; simp [reverseConfig]
 
 /-- `reverseConfig` is injective. -/
 lemma reverseConfig_injective : Function.Injective (reverseConfig (V := V) (Q := Q)) :=
@@ -750,29 +750,25 @@ def twoCrevLIN (V : Type*) : Set (Language V) :=
 lemma mem_twoDetLIN_iff {V : Type*} {L : Language V} :
     L ∈ twoDetLIN V ↔
       ∃ (Q : Type) (_ : Finite Q) (A : TwoHeadAutomaton V Q),
-        A.IsDeterministic ∧ A.accepts = L :=
-  Iff.rfl
+        A.IsDeterministic ∧ A.accepts = L := by rfl
 
 /-- Membership in `twoRevLIN`. -/
 lemma mem_twoRevLIN_iff {V : Type*} {L : Language V} :
     L ∈ twoRevLIN V ↔
       ∃ (Q : Type) (_ : Finite Q) (A : TwoHeadAutomaton V Q),
-        A.IsReversible ∧ A.accepts = L :=
-  Iff.rfl
+        A.IsReversible ∧ A.accepts = L := by rfl
 
 /-- Membership in `twoRev1LIN`. -/
 lemma mem_twoRev1LIN_iff {V : Type*} {L : Language V} :
     L ∈ twoRev1LIN V ↔
       ∃ (Q : Type) (_ : Finite Q) (A : TwoHeadAutomaton V Q),
-        A.IsReversibleOneLimited ∧ A.accepts = L :=
-  Iff.rfl
+        A.IsReversibleOneLimited ∧ A.accepts = L := by rfl
 
 /-- Membership in `twoCrevLIN`. -/
 lemma mem_twoCrevLIN_iff {V : Type*} {L : Language V} :
     L ∈ twoCrevLIN V ↔
       ∃ (Q : Type) (_ : Finite Q) (A : TwoHeadAutomaton V Q),
-        A.IsReversibleComplete ∧ A.accepts = L :=
-  Iff.rfl
+        A.IsReversibleComplete ∧ A.accepts = L := by rfl
 
 /-! ### Linear and Left Deterministic Linear Grammars (`ContextFreeGrammar`) -/
 

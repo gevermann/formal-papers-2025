@@ -37,7 +37,7 @@ marginals), moments, covariance, correlation range `[-\sqrt{6}/\pi, 0]`, `ν →
 
 ## Source correspondence (`main.tex`, `arXiv:2511.15769v1`)
 
-* `\label{eq: Weibull joint survival}` (`main.tex:411-425`): `weibullSurvival`, `weibullDensity`,
+* Eq. (22) (`main.tex:411-425`): `weibullSurvival`, `weibullDensity`,
   `isSmoothLifetimePair_weibull`, `isProbabilityMeasure_weibullJointMeasure`,
   `jointSurvival_weibullJointMeasure`, `hasAcceleratedFailureConditionals_weibullJointMeasure`,
   `fst_weibullJointMeasure_eq`, `hasLaw_fst_weibullJointMeasure`, `snd_weibullJointMeasure_eq`,

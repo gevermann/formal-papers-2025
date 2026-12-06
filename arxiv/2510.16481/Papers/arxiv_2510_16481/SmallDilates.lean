@@ -11,15 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2510_16481.IntegerCharacterization
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 import PaperLib.Data.Rat.DyadicUnit
+import PaperLib.LinearAlgebra.AffineSpace.SubspaceCardinality
+import PaperLib.LinearAlgebra.FiniteDimensional.GaussianBinomialBounds
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Small and Intermediate Dilates of the Hadamard Polytope
 
-Formalization of the small- and intermediate-dilate bounds (`\label{thm1}`, Cases 1 and 2)
+Formalization of the small- and intermediate-dilate bounds (Theorem 1, Cases 1 and 2)
 from `arXiv:2510.16481` (`main.tex`, lines 200–206 and 311–366):
 
 1. **Exponent and linear-subspace integer points**: `hadamardExponent`, `hadamardExponent_def`,
@@ -60,7 +63,7 @@ from `arXiv:2510.16481` (`main.tex`, lines 200–206 and 311–366):
 
 ## Source correspondence
 
-`main.tex`, Section 2, lines 200–206 (`\label{thm1}`, Cases 1–2)
+`main.tex`, Section 2, lines 200–206 (Theorem 1, Cases 1–2)
 and lines 311–366 (exponent definition, dyadic uniqueness, sum injectivity, and Case 1–2 proofs).
 
 ## Formalization Notes
@@ -68,7 +71,7 @@ and lines 311–366 (exponent definition, dyadic uniqueness, sum injectivity, an
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16481
 
@@ -85,6 +88,7 @@ section ExponentAndLinearPoints
 
 /-- The Hadamard exponent $\exp(v) = \dim(\mathrm{supp}(v)^\perp)$ of a vector
 $v \in \mathbb{R}^{2^m}$ (`main.tex`, line 317). -/
+@[nolint defsWithUnderscore]
 noncomputable def hadamardExponent (m : ℕ) (v : EuclideanSpace ℝ (Fin m → ZMod 2)) : ℕ :=
   Module.finrank (ZMod 2) (dotOrthogonal (Submodule.span (ZMod 2) (coordSupp v)))
 
@@ -92,7 +96,7 @@ noncomputable def hadamardExponent (m : ℕ) (v : EuclideanSpace ℝ (Fin m → 
 theorem hadamardExponent_def (m : ℕ) (v : EuclideanSpace ℝ (Fin m → ZMod 2)) :
     hadamardExponent m v =
       Module.finrank (ZMod 2) (dotOrthogonal (Submodule.span (ZMod 2) (coordSupp v))) :=
-  rfl
+  by rfl
 
 /-- The Hadamard exponent of `linearSubspacePoint W` equals `Module.finrank (ZMod 2) W`. -/
 @[simp]
@@ -312,7 +316,7 @@ theorem eq_of_sum_eq_of_injOn_hadamardExponent {m : ℕ}
 
 end DyadicUniquenessAndInjectivity
 
-/-! ### Small dilates (`\label{thm1}`, Case 1: `main.tex`, lines 205 and 312–360) -/
+/-! ### Small dilates (Theorem 1, Case 1: `main.tex`, lines 205 and 312–360) -/
 
 section Case1SmallDilates
 
@@ -321,11 +325,12 @@ private lemma logb_two_pow_nat (m : ℕ) : Real.logb 2 (2 ^ m) = (m : ℝ) := by
 
 /-- Explicit exponent sequence `k_j = (m + 2 - d) / 2 + j` for `j : Fin d` used in the Case 1
 subspace family (`main.tex`, line 325). -/
+@[nolint defsWithUnderscore]
 def case1Exp (m d : ℕ) (j : Fin d) : ℕ := (m + 2 - d) / 2 + j.1
 
 /-- Definitional unfolding of `case1Exp`. -/
 theorem case1Exp_def (m d : ℕ) (j : Fin d) :
-    case1Exp m d j = (m + 2 - d) / 2 + j.1 := rfl
+    case1Exp m d j = (m + 2 - d) / 2 + j.1 := by rfl
 
 private lemma case1Exp_injective (m d : ℕ) : Function.Injective (case1Exp m d) := by
   intro j₁ j₂ hEq
@@ -451,7 +456,7 @@ private lemma case1_prod_le_hadamardIntCard (m d : ℕ) :
   rw [← hfam_card, ← htarget_card]
   exact hcard_le
 
-/-- **Small-dilate lower bound (`\label{thm1}`, Case 1: `main.tex`, lines 205 and 312–360)**
+/-- **Small-dilate lower bound (Theorem 1, Case 1: `main.tex`, lines 205 and 312–360)**
 in `Real.logb 2` form: for all `m, d : ℕ` with `d ≤ Real.logb 2 (2 ^ m) / 4`,
 `(2 ^ m : ℝ) ^ ((3 / 16 : ℝ) * d * Real.logb 2 (2 ^ m)) ≤ hadamardIntCard m d`. -/
 theorem thm1_case1_small_dilates {m d : ℕ}
@@ -496,7 +501,7 @@ theorem thm1_case1_small_dilates {m d : ℕ}
     rw [hlhs_eq]
     exact hprod.trans hcard_real
 
-/-- **Small-dilate lower bound (`\label{thm1}`, Case 1: `main.tex`, lines 205 and 312–360)**
+/-- **Small-dilate lower bound (Theorem 1, Case 1: `main.tex`, lines 205 and 312–360)**
 in natural-logarithm form: for all `m, d : ℕ` with `d ≤ Real.log (2 ^ m) / 4`,
 `(2 ^ m : ℝ) ^ ((3 / (16 * Real.log 2)) * d * Real.log (2 ^ m)) ≤ hadamardIntCard m d`. -/
 theorem thm1_case1_small_dilates_log {m d : ℕ}
@@ -519,7 +524,7 @@ theorem thm1_case1_small_dilates_log {m d : ℕ}
 
 end Case1SmallDilates
 
-/-! ### Intermediate dilates (`\label{thm1}`, Case 2: `main.tex`, lines 206 and 360–366) -/
+/-! ### Intermediate dilates (Theorem 1, Case 2: `main.tex`, lines 206 and 360–366) -/
 
 section Case2IntermediateDilates
 
@@ -531,7 +536,7 @@ private lemma two_pow_le_hadamardIntCard_one (m : ℕ) : 2 ^ m ≤ hadamardIntCa
       (fun _ _ ↦ Nat.zero_le _) (Finset.mem_range.mpr (Nat.succ_pos m))
   simpa using h0
 
-/-- **Intermediate-dilate lower bound (`\label{thm1}`, Case 2: `main.tex`, lines 206 and 360–366)**
+/-- **Intermediate-dilate lower bound (Theorem 1, Case 2: `main.tex`, lines 206 and 360–366)**
 in `Real.logb 2` form: for all `m, d : ℕ` with
 `Real.logb 2 (2 ^ m) / 4 ≤ d ≤ (Real.logb 2 (2 ^ m)) ^ (3 / 2)`,
 `(2 ^ m : ℝ) ^ ((3 / 112 : ℝ) * (Real.logb 2 (2 ^ m)) ^ 2) ≤ hadamardIntCard m d`. -/
@@ -587,7 +592,7 @@ theorem thm1_case2_intermediate_dilates {m d : ℕ}
       _ ≤ (hadamardIntCard m d₀ : ℝ) := hcase1
       _ ≤ (hadamardIntCard m d : ℝ) := by exact_mod_cast hadamardIntCard_mono m hd₀_le_d
 
-/-- **Intermediate-dilate lower bound (`\label{thm1}`, Case 2: `main.tex`, lines 206 and 360–366)**
+/-- **Intermediate-dilate lower bound (Theorem 1, Case 2: `main.tex`, lines 206 and 360–366)**
 in natural-logarithm form: for all `m, d : ℕ` with
 `Real.log (2 ^ m) / 4 ≤ d ≤ (Real.log (2 ^ m)) ^ (3 / 2)`,
 `(2 ^ m : ℝ) ^ ((3 / (128 * Real.log 2)) * (Real.log (2 ^ m)) ^ 2) ≤ hadamardIntCard m d`. -/

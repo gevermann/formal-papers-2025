@@ -57,7 +57,7 @@ repaired formal statement.
        `tetrahedronComplex.orientedBoundaries 1` has no single generator and admits no additive
        group isomorphism onto `tetrahedronComplex.orientedBoundaries 2`.
    - **Amended formalization**: `Papers.arxiv_2511_03326.tetrahedron_boundaries2_eq_zsmul`,
-     `Papers.arxiv_2511_03326.tetrahedron_boundaries2_equiv_int`, and
+     `Papers.arxiv_2511_03326.tetrahedronBoundaries2EquivInt`, and
      `Papers.arxiv_2511_03326.tetFaceBoundary1_cyclic` in `Papers/arxiv_2511_03326/Homology.lean`.
 
 3. **Unrestricted dimension in Theorem 2.4 and Definition 2.5 (lines 291–304)**
@@ -124,8 +124,7 @@ repaired formal statement.
 | Section 3 (*Group of Oriented $p$-chains*, lines 431–829) | [`Chains.lean`](Papers/arxiv_2511_03326/Chains.lean) | Abelian group and free `ℤ`-module structure of `C_p(K)`, orientation-choice bases, universal mapping property, tetrahedron chain examples, triangle basis, and `kroneckerDelta`/full-family dependence counterexamples |
 | Section 4 (*Boundary Operator*, lines 830–1096) | [`Boundary.lean`](Papers/arxiv_2511_03326/Boundary.lean) | Alternating-sum `∂_p` (`p ≥ 1`) and trivial `p ≤ 0` convention, ordering independence, antisymmetry, homomorphism property, `1`-/ `2`-/`3`-simplex boundaries, and `∂_{p-1} ∘ ∂_p = 0` |
 | Section 5 (*Homology Groups*, lines 1098–1330) | [`Homology.lean`](Papers/arxiv_2511_03326/Homology.lean) | Cycles `Z_p(K)`, boundaries `B_p(K) ≤ Z_p(K)`, well-defined `H_p(K) = Z_p(K)/B_p(K)`, `1`- and `2`-cycles, filled-triangle and tetrahedron boundary analyses, and `H_0(⊥)`, `H_1(∂Δ²)`, `H_2(∂Δ³)` witnesses |
-| Section 6.1 (*Algorithm & Boundary of Triangle*, lines 1332–1472) | [`Computations.lean`](Papers/arxiv_2511_03326/Computations.lean) | Finite-complex algorithm (finiteness, basis, `{-1, 0, 1}` matrix, kernel/cycles, finitely generated direct-sum decomposition, linear-order invariance) and triangle boundary (`H_1 ≃+ ℤ`, `H_0 ≃+ ℤ`, `H_{≥2} = 0`) |
+| Section 6.1 (*Algorithm & Boundary of Triangle*, lines 1332–1472) | [`Computations.lean`](Papers/arxiv_2511_03326/Computations.lean) | Finite-complex algorithm (finiteness, basis, `{-1, 0, 1}` matrix, kernel/cycles, invariant-factor direct-sum decomposition, linear-order invariance) and triangle boundary (`H_1 ≃+ ℤ`, `H_0 ≃+ ℤ`, `H_{≥2} = 0`) |
 | Section 6.1 (*Boundary of Square*, lines 1474–1580) | [`SquareBoundary.lean`](Papers/arxiv_2511_03326/SquareBoundary.lean) | Oriented basis equivalences, `4 × 4` boundary matrix `[∂₁]`, cycle subgroup characterization, `H_1 ≃+ ℤ`, and `H_0 ≃+ ℤ` |
 | Section 6.1 (*Triangulated Boundary of Square*, lines 1582–1743) | [`TriangulatedSquare.lean`](Papers/arxiv_2511_03326/TriangulatedSquare.lean) | Diagonal subdivision, `∂₂` images and independence, `4 × 5` matrix `[∂₁]`, rank-nullity checks (`rank C₁ = 5`, `rank ker ∂₁ = 2`, `rank im ∂₁ = 3`, `rank im ∂₂ = 2`), `H_1 = 0`, `H_0 ≃+ ℤ`, and `H_2 = 0` |
 | Section 6.2 (*Subcomplex Carrying & Homologous Chains*, lines 1767–1830) | [`HomologousChains.lean`](Papers/arxiv_2511_03326/HomologousChains.lean) | Subcomplex carrying criterion and two-edge example, homologous and null-homologous chains, and filled-triangle vs. hollow-triangle witnesses |
-| Top-level export | [`../arxiv_2511_03326.lean`](Papers/arxiv_2511_03326/) | Re-exports all modules of the formalization |

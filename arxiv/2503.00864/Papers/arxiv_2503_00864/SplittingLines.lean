@@ -53,7 +53,7 @@ Hilbert space.
 ## Source correspondence
 
 In `Hilbert.tex`:
-- Subsection 3.3, `\label{prop: mainprop}` (lines 263--312): `IsConstSpeedLine`,
+- Subsection 3.3, Proposition 3.2 (lines 263--312): `IsConstSpeedLine`,
   `cauchySchwarz_threePoint_eq`, `isConstSpeedLine_fst_snd_of_withLpTwo`,
   `eq_speed_of_bdd_dist`, `dist_fst_eq_sub_of_isometry_withLpTwo`,
   `IsFactorSubset.proj_isSplittingLine_or_singleton`.

@@ -11,7 +11,9 @@ module
 -/
 
 public import Mathlib.FieldTheory.RatFunc.AsPolynomial
-public import Papers.arxiv_2512_12346.FiniteQSeries
+public import PaperLib.Analysis.MacdonaldPolynomialsAt.QPochhammer
+
+import Papers.arxiv_2512_12346.FiniteQSeries
 
 /-!
 # Rational Function Identity for Finite Glaisher q-Series

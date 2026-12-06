@@ -30,29 +30,28 @@ counterexample holds simultaneously with every hypothesis of Proposition 1.
 
 ## Main declarations
 
-* `Papers.«arxiv-2512.22055».softplus`: Transparent abbreviation for `Real.scaledSoftplus`.
-* `Papers.«arxiv-2512.22055».contDiff_softplus`, `deriv_softplus`, `abs_deriv_softplus_le_one`,
+* `Papers.arxiv_2512_22055.softplus`: Transparent abbreviation for `Real.scaledSoftplus`.
+* `Papers.arxiv_2512_22055.contDiff_softplus`, `deriv_softplus`, `abs_deriv_softplus_le_one`,
   `deriv_deriv_softplus`, `iteratedDeriv_two_softplus_zero`, and `tendsto_softplus_relu`: Calculus
   and convergence properties recalled from `Real.scaledSoftplus`.
-* `Papers.«arxiv-2512.22055».abs_surrogateHessianCoeff_softplus_le` and
+* `Papers.arxiv_2512_22055.abs_surrogateHessianCoeff_softplus_le` and
   `isGloballyGradLipschitzWith_surrogateLoss_softplus`: Uniform Hessian bound and explicit global
   $L_\beta$-smoothness of the softplus surrogate loss for every $\beta > 0$.
-* `Papers.«arxiv-2512.22055».exists_softplus_witness_prop1`: Joint non-vacuity witness showing
+* `Papers.arxiv_2512_22055.exists_softplus_witness_prop1`: Joint non-vacuity witness showing
   that all hypotheses of Proposition 1 (`tendsto_surrogate_lipschitz_atTop_real`) hold
   simultaneously on `softplus`, with $L_\beta \to +\infty$.
-* `Papers.«arxiv-2512.22055».tendsto_softplus_lipschitz_atTop`: Instantiation of Proposition 1 on
+* `Papers.arxiv_2512_22055.tendsto_softplus_lipschitz_atTop`: Instantiation of Proposition 1 on
   the softplus surrogate family.
-* `Papers.«arxiv-2512.22055».exists_softplus_counterexample_eq_hess_lower`: Counterexample on
-  `softplus` showing that the literal lower bound Equation (3.4) (`\label{eq:hess-lower}`) fails
+* `Papers.arxiv_2512_22055.exists_softplus_counterexample_eq_hess_lower`: Counterexample on
+  `softplus` showing that the literal lower bound Equation (3.4) fails
   when $(\sigma_\beta(s) - y)\sigma_\beta''(s) < 0$ cancels against $(\sigma_\beta'(s))^2$, even
   under all standing hypotheses of Proposition 1 (including global $L_\beta$-smoothness).
 
 ## Source correspondence
 
-* Section 3.3 (`\label{subsec:surrogates}`, line 279, `\label{prop:surrogate-diverges}`,
-  `\label{eq:hess-lower}`): `softplus`, `isGloballyGradLipschitzWith_surrogateLoss_softplus`,
-  `exists_softplus_witness_prop1`, `tendsto_softplus_lipschitz_atTop`,
-  `exists_softplus_counterexample_eq_hess_lower`.
+* Section 3.3 (lines 279–319, Proposition 1, Equation (3.4)): `softplus`,
+  `isGloballyGradLipschitzWith_surrogateLoss_softplus`, `exists_softplus_witness_prop1`,
+  `tendsto_softplus_lipschitz_atTop`, `exists_softplus_counterexample_eq_hess_lower`.
 -/
 
 public section
@@ -301,7 +300,7 @@ theorem exists_softplus_witness_prop1 {x y : ℝ} (hx : x ≠ 0) (hy : y ≠ 0) 
 /-! ### Verified Counterexample to Equation (3.4) Under All Standing Hypotheses -/
 
 /-- Counterexample on the `softplus` surrogate family showing that the literal lower bound
-Equation (3.4) (`\label{eq:hess-lower}`),
+Equation (3.4),
 $\|\nabla^2 \mathcal{L}_\beta(\theta)\| \ge |(\sigma_\beta(s(\theta)) - y)
 \sigma_\beta''(s(\theta))| \, \|(x, 1)\|^2$, fails under all standing hypotheses of Proposition 1
 (including global $L_\beta$-smoothness) when $(\sigma_\beta(s) - y)\sigma_\beta''(s) < 0$ cancels

@@ -16,6 +16,8 @@ public import PaperLib.Optimization.Control.ZeroOrderHold
 public import PaperLib.Optimization.Convex.QuasiconvexBisection.Bisection
 public import Papers.arxiv_2511_07711.PolytopeAndExamples
 
+import Mathlib.Tactic.Linter.Style
+
 /-!
 # Spacecraft Rendezvous Dynamics, ZOH Discretization, and Time-Horizon Bisection
 
@@ -60,15 +62,15 @@ Formalizes Section 5 of `main.tex`
 ## Source correspondence
 
 `main.tex` (`arXiv:2511.07711v1`, Section 5):
-- Section 5 (, eqs. (436)–(468)): `keplerAngularMomentum`,
+- Section 5 (`main.tex:436-468`): `keplerAngularMomentum`,
   `keplerOrbitalRadius`, `keplerTrueAnomalyRate`, `yaStateMatrix`, `yaInputMatrix`,
   `yaPair_isControllable`, `yaStateMatrix_continuousOn`, `rendezvousInputSet_satisfies_A1`.
-- Section 5.A (, , eqs. (481)–(566)):
+- Section 5.A (Problem 4, `main.tex:481-566`):
   `zohAugmentedStateMat`, `zohAugmentedInputMat`, `IsDiscreteMayerCpAdmissible`,
   `bisectionRun`, `pointDiscretenessDistance`, `avgDiscretenessDistance`.
-- Section 5.B: `rendezvousInitState`,
+- Section 5.B (`main.tex:574`): `rendezvousInitState`,
   `rendezvousInitState_mem_box`, `rendezvous_bisection_nine_steps`.
-- Section 5.C: `rendezvousBoxStateSet`.
+- Section 5.C (`main.tex:614`): `rendezvousBoxStateSet`.
 
 ## Formalization notes
 
@@ -78,7 +80,7 @@ Formalizes Section 5 of `main.tex`
   zero-characterization.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_07711
 
@@ -91,6 +93,7 @@ section YamanakaAnkersen
 
 /-- Specific orbital angular momentum $h = \sqrt{\mu a (1 - e^2)}$ of a Keplerian orbit with
 gravitational parameter $\mu$, semimajor axis $a$, and eccentricity $e$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def keplerAngularMomentum (μGrav a e : ℝ) : ℝ :=
   Real.sqrt (μGrav * a * (1 - e ^ 2))
 
@@ -100,6 +103,7 @@ theorem keplerAngularMomentum_def (μGrav a e : ℝ) :
 
 /-- Instantaneous orbital radius $r_c(\nu) = \frac{a(1 - e^2)}{1 + e\cos\nu}$ of the chief
 spacecraft at true anomaly $\nu$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def keplerOrbitalRadius (a e ν : ℝ) : ℝ :=
   a * (1 - e ^ 2) / (1 + e * Real.cos ν)
 
@@ -122,6 +126,7 @@ lemma keplerOrbitalRadius_pos {a e : ℝ} (ha : 0 < a) (he : |e| < 1) (ν : ℝ)
   exact div_pos (mul_pos ha (sub_pos.mpr he_sq)) (by linarith [abs_lt.mp hcos])
 
 /-- True anomaly rate $\dot{\nu} = h / r_c^2$ of the chief spacecraft. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def keplerTrueAnomalyRate (μGrav a e ν : ℝ) : ℝ :=
   keplerAngularMomentum μGrav a e / (keplerOrbitalRadius a e ν) ^ 2
 
@@ -132,6 +137,7 @@ theorem keplerTrueAnomalyRate_def (μGrav a e ν : ℝ) :
 
 /-- Yamanaka–Ankersen $6 \times 6$ relative motion state matrix $A(t)$ in the Hill frame
 (radial, along-track, cross-track position and velocity). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def yaStateMatrix (νDot νDDot μGrav rc : ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
   Matrix.of fun i j ↦
     if i.1 = 0 ∧ j.1 = 3 then 1
@@ -180,6 +186,7 @@ lemma yaStateMatrix_apply (νDot νDDot μGrav rc : ℝ) (i j : Fin 6) :
 
 /-- Yamanaka–Ankersen $6 \times 3$ thruster acceleration input matrix $B = \begin{bmatrix} 0 \\
 I_3 \end{bmatrix}$. -/
+@[expose, nolint defsWithUnderscore]
 def yaInputMatrix : Matrix (Fin 6) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i.1 = j.1 + 3 then 1 else 0
 
@@ -305,7 +312,8 @@ lemma rendezvousInputSet_minCost_le (u : EuclideanSpace ℝ (Fin 3)) :
   boxInputSet_minCost_le 3 (1 / 20) u
 
 /-- Initial-condition box $\mathcal{X}_0 = \{x \in \mathbb{R}^6 : \|r\|_\infty \le 500,\,
-\|v\|_\infty \le 5\}$ from Section 5.C (, line 614). -/
+\|v\|_\infty \le 5\}$ from Section 5.C (`main.tex:614`). -/
+@[expose, nolint defsWithUnderscore]
 def rendezvousBoxStateSet : Set (EuclideanSpace ℝ (Fin 6)) :=
   {x | (∀ i : Fin 3, |x ⟨i.1, by omega⟩| ≤ 500) ∧ (∀ i : Fin 3, |x (Fin.natAdd 3 i)| ≤ 5)}
 
@@ -317,7 +325,8 @@ theorem rendezvousBoxStateSet_def :
           (∀ i : Fin 3, |x (Fin.natAdd 3 i)| ≤ 5)} := rfl
 
 /-- Nominal rendezvous initial state $r_0 = [-100, -500, -100]\,\mathrm{m}$,
-$v_0 = [0, 0, 0]\,\mathrm{m/s}$ from Section 5.B (, line 574). -/
+$v_0 = [0, 0, 0]\,\mathrm{m/s}$ from Section 5.B (`main.tex:574`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rendezvousInitState : EuclideanSpace ℝ (Fin 6) :=
   WithLp.toLp 2 ![-100, -500, -100, 0, 0, 0]
 
@@ -339,7 +348,8 @@ end YamanakaAnkersen
 section DiscreteTimeZOH
 
 /-- Augmented $(n + 1) \times (n + 1)$ state matrix $\hat{A} = \begin{bmatrix} A & 0 \\ 0 & 0
-\end{bmatrix}$ from eq. (225). -/
+\end{bmatrix}$ (`main.tex:225`). -/
+@[expose, nolint defsWithUnderscore]
 def augmentedStateMatrix {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.of fun i j ↦
@@ -356,7 +366,8 @@ theorem augmentedStateMatrix_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
         else 0 := rfl
 
 /-- Augmented $(n + 1) \times (m + 1)$ input matrix $\hat{B} = \begin{bmatrix} B & 0 \\ 0 & 1
-\end{bmatrix}$ from eq. (228). -/
+\end{bmatrix}$ (`main.tex:228`). -/
+@[expose, nolint defsWithUnderscore]
 def augmentedInputMatrix {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ) :
     Matrix (Fin (n + 1)) (Fin (m + 1)) ℝ :=
   Matrix.of fun i j ↦
@@ -374,6 +385,7 @@ theorem augmentedInputMatrix_def {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ) :
 
 /-- Zero-order hold discrete-time augmented state transition matrix $\hat{A}_k =
 \exp(\hat{A}(t_k)\Delta t)$ via `Dynamics.zohStateMat`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def zohAugmentedStateMat {n : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (tk Δt : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Dynamics.zohStateMat (augmentedStateMatrix (A tk)) Δt
@@ -386,6 +398,7 @@ theorem zohAugmentedStateMat_def {n : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) �
 /-- Zero-order hold discrete-time augmented input matrix $\hat{B}_k =
 \left(\int_0^{\Delta t} \exp(\hat{A}(t_k)\tau)\,d\tau\right)\hat{B}(t_k)$ via
 `Dynamics.zohInputMat`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def zohAugmentedInputMat {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (tk Δt : ℝ) :
     Matrix (Fin (n + 1)) (Fin (m + 1)) ℝ :=
@@ -410,11 +423,14 @@ lemma zohAugmentedStateMat_inv {n : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ
   Dynamics.zohStateMat_inv _ Δt
 
 /-- Stacking $(x, x_c) \in \mathbb{R}^n \times \mathbb{R}$ into `Fin (n + 1) → ℝ`. -/
+@[nolint defsWithUnderscore]
 def packAugmentedVec {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (xc : ℝ) : Fin (n + 1) → ℝ :=
   fun i ↦ if hi : i.1 < n then x ⟨i.1, hi⟩ else xc
 
 /-- Admissibility for the Discrete-time Mayer-form Convex Problem (`prob:CP_Mayer_discrete`,
-eqs. (489)–(495)) on an $N$-step uniform grid with $\Delta t = t_f / N$ and $t_k = k \Delta t$. -/
+Eqs. (13a)–(13e), `main.tex:488-496`) on an $N$-step uniform grid with $\Delta t = t_f / N$ and
+$t_k = k \Delta t$. -/
+@[nolint defsWithUnderscore]
 def IsDiscreteMayerCpAdmissible {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (Uset : Finset (EuclideanSpace ℝ (Fin m)))
     (hU : Uset.Nonempty) (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ) (N : ℕ)
@@ -430,6 +446,7 @@ def IsDiscreteMayerCpAdmissible {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) 
           zohAugmentedInputMat A B ((k : ℝ) * Δt) Δt *ᵥ packAugmentedVec (uSeq k) (μSeq k)
 
 /-- Feasibility of Problem 4 (`prob:CP_Mayer_discrete`) at time horizon $t_f$. -/
+@[nolint defsWithUnderscore]
 def IsDiscreteMayerCpFeasible {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (Uset : Finset (EuclideanSpace ℝ (Fin m)))
     (hU : Uset.Nonempty) (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ) (N : ℕ)
@@ -438,6 +455,7 @@ def IsDiscreteMayerCpFeasible {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) �
     IsDiscreteMayerCpAdmissible A B Uset hU ψ tf N xInit xf xSeq xcSeq uSeq μSeq
 
 /-- Global optimality for Problem 4 (`prob:CP_Mayer_discrete`), minimizing $x_{c,N}$. -/
+@[nolint defsWithUnderscore]
 def IsDiscreteMayerCpOptimal {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (Uset : Finset (EuclideanSpace ℝ (Fin m)))
     (hU : Uset.Nonempty) (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ) (N : ℕ)
@@ -460,15 +478,18 @@ open PaperLib
 /-- One step of the outer bisection loop (`fig:bisection`): evaluates `feasible` at the midpoint
 $t_{\mathrm{mid}} = (t_\ell + t_u) / 2$ and sets $t_u \leftarrow t_{\mathrm{mid}}$ if feasible or
 $t_\ell \leftarrow t_{\mathrm{mid}}$ otherwise, via `Optimization.bisectionStep`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev bisectionStep (feasible : ℝ → Prop) (bounds : ℝ × ℝ) : ℝ × ℝ :=
   Optimization.bisectionStep feasible bounds
 
 /-- $k$ iterations of the outer bisection loop starting from $(t_{\min}, t_{\max})$, via
 `Optimization.bisectionIter`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev bisectionRun (feasible : ℝ → Prop) (k : ℕ) (tMin tMax : ℝ) : ℝ × ℝ :=
   Optimization.bisectionIter feasible tMin tMax k
 
 /-- Output horizon $t_f^* = t_u^{(k)}$ returned by `bisectionRun`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bisectionOutput (feasible : ℝ → Prop) (k : ℕ) (tMin tMax : ℝ) : ℝ :=
   (bisectionRun feasible k tMin tMax).2
 
@@ -558,7 +579,8 @@ end BisectionAlgorithm
 section DiscretenessMetrics
 
 /-- Pointwise Euclidean distance $d(u) = \min_{\zeta \in \mathcal{U}} \|u - \zeta\|_2$ from a
-relaxed control vector $u$ to the discrete input set $\mathcal{U}$ (eq. (564)). -/
+relaxed control vector $u$ to the discrete input set $\mathcal{U}$ (`main.tex:564`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pointDiscretenessDistance {U : Type*} [NormedAddCommGroup U]
     (Uset : Finset U) (hU : Uset.Nonempty) (u : U) : ℝ :=
   Uset.inf' hU (fun ζ ↦ ‖u - ζ‖)
@@ -594,7 +616,8 @@ theorem pointDiscretenessDistance_eq_zero_iff {U : Type*} [NormedAddCommGroup U]
       _ = 0 := by simp
 
 /-- Normalized average discreteness distance $\bar{d}(u) = \frac{1}{N} \sum_{k=0}^N
-\frac{d(u_k)}{u_{\max}}$ from eq. (565). -/
+\frac{d(u_k)}{u_{\max}}$ (`main.tex:565`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def avgDiscretenessDistance {U : Type*} [NormedAddCommGroup U]
     (Uset : Finset U) (hU : Uset.Nonempty) (uMax : ℝ) (N : ℕ) (uSeq : ℕ → U) : ℝ :=
   ((Finset.range (N + 1)).sum fun k ↦ pointDiscretenessDistance Uset hU (uSeq k) / uMax) / (N : ℝ)

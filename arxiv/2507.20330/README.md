@@ -9,8 +9,11 @@ Sections 1–2 documented with counterexamples and adjusted formulations in `## 
 
 ## Formalization Notes
 
-See `## Formalization Notes` for details on the two repairable constant discrepancies in Sections 1–2 of
-`arXiv:2507.20330v1`:
+Two repairable numerical constant discrepancies were identified in Sections 1–2 of
+`arXiv:2507.20330v1` (`BLYK_2025_.tex`). Both arise from elementary constant evaluations, admit
+sharp closed-form repairs proved under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`), and leave the qualitative and asymptotic conclusions of the paper intact. Section 3
+(Theorem 1.3, Theorem 3.1, and Corollary 1.4) contains no discrepancies.
 
 1. **Eq. (1.12)**: In dimension $n \ge 2$, the sharp diameter bound on
    $I(\Omega)$ is $\frac{n}{2(n+1)}\,\mathrm{diam}(\Omega)^2\,|\Omega|$ (`momentOfInertia_le_jung_diam_sq`)
@@ -24,14 +27,6 @@ See `## Formalization Notes` for details on the two repairable constant discrepa
    $\frac{n(n+2)}{96}$ in `repairedDirichletImprovementConst` restores Theorem 1.1 and Theorem 2.8
    for all $n \ge 3$, while $n = 2$, Theorem 2.4, Corollary 2.7, Corollary 1.2, and all Section 3
    Neumann results hold verbatim.
-
-This document records two repairable numerical constant discrepancies identified during the Lean 4
-formalization of Zaihui Gan, Renjin Jiang, and Fanghua Lin, *Improved Berezin-Li-Yau inequality and
-Kröger inequality and consequences* (`arXiv:2507.20330v1`, `BLYK_2025_.tex`). Both items arise from
-elementary constant evaluations in Sections 1–2, admit sharp closed-form repairs proved under
-standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and leave the qualitative and
-asymptotic conclusions of the paper intact. Section 3 (Theorem 1.3, Theorem 3.1, and Corollary 1.4)
-contains no discrepancies.
 
 ---
 
@@ -144,12 +139,11 @@ contains no discrepancies.
 - **Source**: https://arxiv.org/abs/2507.20330 (`arXiv:2507.20330v1`); arXiv math.SP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Module Architecture
 
-All declarations reside in `namespace Papers.arxiv_2507_20330` and are re-exported by the
-umbrella module `Papers/arxiv-2507.20330.lean`:
+All declarations reside in `namespace Papers.arxiv_2507_20330` across the following modules:
 
 1. `Defs.lean`: Unit-ball volume `unitBallVolume`, moment of inertia `momentOfInertia`, inertia
    ratio `inertiaRatioJ1`, paper and amended constants `dirichletImprovementConst` and
@@ -167,7 +161,7 @@ umbrella module `Papers/arxiv-2507.20330.lean`:
 6. `ImprovedBerezinLiYauSharp.lean`: Sharp implicit-shift Riesz-mean bound (`Theorem 2.4`), strict
    improvement over classical Berezin–Li–Yau (`Remark 2.5`), Stirling/Gamma asymptotic estimates
    (`Remark 2.6`), and the line-962 / Eq. (1.14) prefactor counterexamples.
-7. `ImprovedBerezinLiYau.lean`: Explicit planar quartic bound (`Eq. (2.14)`), explicit improved
+7. `ImprovedBerezinLiYau.lean`: Explicit planar quartic bound (`Eq. (2.12)`), explicit improved
    Berezin–Li–Yau inequality (`Theorem 1.1`), Melas-type eigenvalue lower bounds (`Corollary 2.7`),
    explicit Pólya eigenvalue intervals (`Theorem 2.8`), and infinitude of Pólya Dirichlet
    eigenvalues for $n \ge 3$ (`Corollary 1.2`).
@@ -189,14 +183,14 @@ umbrella module `Papers/arxiv-2507.20330.lean`:
 | Corollary 1.2 (lines 327–332) | `infinitely_many_dirichlet_polya` | `ImprovedBerezinLiYau.lean` |
 | Theorem 1.3, Eq. (1.17) (lines 357–364, 1154–1248) | `improved_kroger_riesz_mean` | `ImprovedKroger.lean` |
 | Corollary 1.4 (lines 366–373, 1294–1296) | `infinitely_many_neumann_polya`, `infinitely_many_neumann_polya_eigenvalue` | `NeumannPolya.lean` |
-| Eqs. (2.2)–(2.3) (lines 444–452) | `momentOfInertia_ge_ball`, `inertiaRatioJ1_le_ball` | `GeometryAndSpectral.lean` |
+| Eqs. (1.12), (2.4), (2.8) (lines 286–288, 448–450, 694–696) | `momentOfInertia_ge_ball`, `inertiaRatioJ1_le_ball` | `GeometryAndSpectral.lean` |
 | Lemma 2.1 (lines 465–515) | `schwarzSymmetrization_memLp_and_grad_eLpNorm_le_of_tendsto_zero`, `dirichletSpectralFourierDensity_symmetrization_memLp_and_grad_le`, `exists_dirichletSpectralFourierDensity_lemma_2_1` | `SpectralFourierDensity.lean` |
 | Lemma 2.2 (lines 518–580) | `radial_integration_by_parts_bound` | `SymmetrizationAndCalculus.lean` |
 | Lemma 2.3 (lines 583–654) | `exists_unique_bathtub_shift`, `bathtub_integral_le` | `SymmetrizationAndCalculus.lean` |
-| Eqs. (2.8)–(2.12) | `dirichletVariationalEigenvalue_one_ge_weyl`, `four_mul_gamma_rpow_mul_inertiaRatioJ1_lt_sqrt`, `dirichletSpectralFourierDensity_le`, `norm_gradient_dirichletSpectralFourierDensity_le`, `integral_sub_norm_sq_mul_dirichletSpectralFourierDensity` | `SpectralPreliminaries.lean`, `SpectralFourierDensity.lean` |
+| Eqs. (2.5), (2.7), (2.9)–(2.10) (lines 430, 452–454, 674–707) | `dirichletVariationalEigenvalue_one_ge_weyl`, `four_mul_gamma_rpow_mul_inertiaRatioJ1_lt_sqrt`, `dirichletSpectralFourierDensity_le`, `norm_gradient_dirichletSpectralFourierDensity_le`, `integral_sub_norm_sq_mul_dirichletSpectralFourierDensity` | `SpectralPreliminaries.lean`, `SpectralFourierDensity.lean` |
 | Theorem 2.4 (lines 658–722) | `improved_berezin_li_yau_sharp` | `ImprovedBerezinLiYauSharp.lean` |
 | Remark 2.5 & Eq. (1.7) (lines 253, 723–742) | `improved_berezin_li_yau_strict_lt_classical`, `classical_berezin_li_yau` | `ImprovedBerezinLiYauSharp.lean` |
-| Eq. (2.14) (lines 800–801) | `improved_berezin_li_yau_dim_two_quartic` | `ImprovedBerezinLiYau.lean` |
+| Eq. (2.12) (lines 799–802) | `improved_berezin_li_yau_dim_two_quartic` | `ImprovedBerezinLiYau.lean` |
 | Line-962 integral & prefactor counterexamples (lines 960–962) | `integral_sub_sqrt_mul_eq_one_div_48`, `counterexample_line962_integral_five_div_48`, `counterexample_dirichlet1_not_le_dirichlet2_paper_const` | `ImprovedBerezinLiYauSharp.lean` |
 | Remark 2.6 (lines 994–1004) | `dirichletGammaFactor_gt_one`, `tendsto_dirichletGammaFactor_atTop` | `ImprovedBerezinLiYauSharp.lean` |
 | Corollary 2.7 (lines 1008–1014) | `dirichlet_eigenvalue_lower_bound_improved`, `dirichlet_eigenvalue_counting_improvement_repaired`, `dirichlet_eigenvalue_dim_two_melas_improved` | `ImprovedBerezinLiYau.lean` |

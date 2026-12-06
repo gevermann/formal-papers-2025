@@ -38,32 +38,32 @@ The scalar ReLU activation is wired directly to the canonical shared carrier `Re
 
 ## Main declarations
 
-* `Papers.«arxiv-2512.22055».relu`: Transparent abbreviation for `Real.relu`, the scalar ReLU
+* `Papers.arxiv_2512_22055.relu`: Transparent abbreviation for `Real.relu`, the scalar ReLU
   activation $\sigma(u) = \max(0, u)$.
-* `Papers.«arxiv-2512.22055».vecRelu`: Coordinatewise ReLU on $\mathbb{R}^m$.
-* `Papers.«arxiv-2512.22055».twoLayerReluModel`: Two-layer parameterized ReLU network
+* `Papers.arxiv_2512_22055.vecRelu`: Coordinatewise ReLU on $\mathbb{R}^m$.
+* `Papers.arxiv_2512_22055.twoLayerReluModel`: Two-layer parameterized ReLU network
   $f(x; \theta) = W_2 \sigma(W_1 x)$.
-* `Papers.«arxiv-2512.22055».gradientUpdateMap` and `gradientTrajectory`: Gradient descent update
+* `Papers.arxiv_2512_22055.gradientUpdateMap` and `gradientTrajectory`: Gradient descent update
   operator $T(\theta) = \theta - \eta \nabla \mathcal{L}(\theta)$ and trajectory recursion
   $\theta_{t+1} = \theta_t - \eta \nabla \mathcal{L}(\theta_t)$.
-* `Papers.«arxiv-2512.22055».param2D`, `featureVec`, `preActivation`, `activationBoundary`,
+* `Papers.arxiv_2512_22055.param2D`, `featureVec`, `preActivation`, `activationBoundary`,
   `activeRegion`, and `inactiveRegion`: Parameter vectors $\theta = (w, b) \in \mathbb{R}^2$,
   augmented feature vector $(x, 1)$, affine pre-activation $s(\theta) = w x + b$, and the three
   activation regimes $\{s = 0\}$, $\{s > 0\}$, $\{s < 0\}$.
-* `Papers.«arxiv-2512.22055».oneNeuronModel` and `reluLoss`: The one-neuron ReLU model
+* `Papers.arxiv_2512_22055.oneNeuronModel` and `reluLoss`: The one-neuron ReLU model
   $f(x; \theta) = \sigma(w x + b)$ and squared loss
   $\mathcal{L}(\theta) = \frac{1}{2}(f(x; \theta) - y)^2$.
-* `Papers.«arxiv-2512.22055».IsGloballyGradLipschitzWith`: Global $L$-smoothness proxy
+* `Papers.arxiv_2512_22055.IsGloballyGradLipschitzWith`: Global $L$-smoothness proxy
   $\|\nabla \mathcal{L}(\theta) - \nabla \mathcal{L}(\theta')\| \le L \|\theta - \theta'\|$.
 
 ## Source correspondence
 
 * Section 2 (Setup and Notation, lines 145–163): `relu`, `vecRelu`, `twoLayerReluModel`,
   `gradientUpdateMap`, `gradientTrajectory`.
-* Section 3.1 (`\label{subsec:setting}`, lines 167–193):
-  - Equation (3.1) (`\label{eq:model-1d}`): `oneNeuronModel`.
-  - Equation (3.2) (`\label{eq:loss}`): `reluLoss`.
-  - Equation (3.3) (`\label{eq:L-smooth}`): `IsGloballyGradLipschitzWith`.
+* Section 3.1 (lines 167–193):
+  - Equation (3.1): `oneNeuronModel`.
+  - Equation (3.2): `reluLoss`.
+  - Equation (3.3): `IsGloballyGradLipschitzWith`.
 -/
 
 public section

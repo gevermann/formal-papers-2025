@@ -69,8 +69,12 @@ Anchored to `main.tex` (`arXiv:2511.13770v1`):
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` and `SelfPrioritization.lean` for
-Theorem 1.
+`AirspaceOverloadModel` makes explicit the standing discrete-bin and action-set regularity
+assumptions implicit in Section 3 (`main.tex:73-112`): positive bin length `Δτ > 0`
+(`binLength_pos`), inter-bin separation `|τ₁ - τ₂| ≥ Δτ` for distinct bins (`binSpacing`),
+ordered nominal entry/exit times `e_{fi}(0) ≤ q_{fi}(0)` (`entryTime_le_exitTime`, with equality on
+non-traversed sectors), and nonemptiness of `actionSet` (`actionSet_nonempty`). See
+`README.md#formalization-notes` and `SelfPrioritization.lean` for Theorem 1.
 -/
 
 public section
@@ -111,6 +115,11 @@ structure AirspaceOverloadModel (M F T : Type*) [Fintype M] [Fintype F] [Fintype
   /-- The discrete departure-time action set is nonempty. -/
   actionSet_nonempty : actionSet.Nonempty
 
+attribute [nolint defsWithUnderscore]
+  AirspaceOverloadModel.owner AirspaceOverloadModel.binTime AirspaceOverloadModel.binLength
+  AirspaceOverloadModel.capacity AirspaceOverloadModel.entryTime AirspaceOverloadModel.exitTime
+  AirspaceOverloadModel.actionSet
+
 end ModelStructure
 
 section AgentProfilesBasic
@@ -119,10 +128,12 @@ variable {M F : Type*}
 
 /-- Local departure-delay vector `x_i ∈ A^{n_i}` for agent `i`, indexed by flights assigned to
 agent `i`. -/
+@[nolint defsWithUnderscore]
 abbrev AgentAction (owner : F → M) (i : M) : Type _ :=
   {f : F // owner f = i} → ℝ
 
 /-- Restriction of a joint flight-delay profile `x : F → ℝ` to agent `i`'s assigned flights. -/
+@[nolint defsWithUnderscore]
 def restrictAction (owner : F → M) (x : F → ℝ) (i : M) : AgentAction owner i :=
   fun f ↦ x f.1
 
@@ -140,6 +151,7 @@ theorem restrictAction_apply (owner : F → M) (x : F → ℝ) (i : M)
 
 /-- Canonical equivalence `∏ i, A_i ≃ (F → ℝ)` identifying tuples of per-agent flight schedules
 with joint flight schedules. -/
+@[nolint defsWithUnderscore]
 def agentProfileEquiv (owner : F → M) : (∀ i : M, AgentAction owner i) ≃ (F → ℝ) where
   toFun y f := y (owner f) ⟨f, rfl⟩
   invFun x i := restrictAction owner x i
@@ -171,6 +183,7 @@ variable {M F : Type*} [DecidableEq M]
 
 /-- Unilateral update `x'_i(a) = (x_1, ..., a, ..., x_m)` replacing agent `i`'s flight delays
 by `a` while leaving all other agents' flight delays unchanged. -/
+@[nolint defsWithUnderscore]
 def unilateralUpdate (owner : F → M) (x : F → ℝ) (i : M) (a : AgentAction owner i) : F → ℝ :=
   fun f ↦ if h : owner f = i then a ⟨f, h⟩ else x f
 
@@ -250,6 +263,7 @@ theorem binTime_injective (m : AirspaceOverloadModel M F T) : Function.Injective
   linarith [m.binLength_pos]
 
 /-- Feasible action set `A_i = A^{n_i}` for agent `i`. -/
+@[nolint defsWithUnderscore]
 def agentFeasibleSet (m : AirspaceOverloadModel M F T) (i : M) :
     Set (AgentAction m.owner i) :=
   Set.pi Set.univ (fun _ ↦ (m.actionSet : Set ℝ))
@@ -259,9 +273,11 @@ def agentFeasibleSet (m : AirspaceOverloadModel M F T) (i : M) :
 theorem mem_agentFeasibleSet_iff (m : AirspaceOverloadModel M F T) {i : M}
     {a : AgentAction m.owner i} :
     a ∈ m.agentFeasibleSet i ↔ ∀ f : {f : F // m.owner f = i}, a f ∈ m.actionSet := by
-  simp only [agentFeasibleSet, Set.mem_pi, Set.mem_univ, Finset.mem_coe, forall_const]
+  change a ∈ Set.pi Set.univ (fun _ ↦ (m.actionSet : Set ℝ)) ↔ _
+  simp only [Set.mem_pi, Set.mem_univ, Finset.mem_coe, forall_const]
 
 /-- Feasible joint profile set `A^n` across all flights. -/
+@[nolint defsWithUnderscore]
 def jointFeasibleSet (m : AirspaceOverloadModel M F T) : Set (F → ℝ) :=
   Set.pi Set.univ (fun _ ↦ (m.actionSet : Set ℝ))
 
@@ -269,7 +285,8 @@ def jointFeasibleSet (m : AirspaceOverloadModel M F T) : Set (F → ℝ) :=
 @[simp]
 theorem mem_jointFeasibleSet_iff (m : AirspaceOverloadModel M F T) {x : F → ℝ} :
     x ∈ m.jointFeasibleSet ↔ ∀ f : F, x f ∈ m.actionSet := by
-  simp only [jointFeasibleSet, Set.mem_pi, Set.mem_univ, Finset.mem_coe, forall_const]
+  change x ∈ Set.pi Set.univ (fun _ ↦ (m.actionSet : Set ℝ)) ↔ _
+  simp only [Set.mem_pi, Set.mem_univ, Finset.mem_coe, forall_const]
 
 /-- A joint profile belongs to `jointFeasibleSet` iff its per-agent tuple belongs to
 `Set.pi Set.univ m.agentFeasibleSet`. -/
@@ -281,32 +298,33 @@ theorem symm_mem_pi_agentFeasibleSet_iff (m : AirspaceOverloadModel M F T) {x : 
   exact ⟨fun h f ↦ h (m.owner f) ⟨f, rfl⟩, fun h _ f ↦ h f.1⟩
 
 /-- Shifted entry time `e_{fi}(x_f) = e_{fi}(0) + x_f` under departure adjustment `x_f`. -/
+@[nolint defsWithUnderscore]
 def shiftedEntryTime (m : AirspaceOverloadModel M F T) (f : F) (i : M) (xf : ℝ) : ℝ :=
   m.entryTime f i + xf
 
 /-- Definitional equality for `shiftedEntryTime`. -/
 theorem shiftedEntryTime_def (m : AirspaceOverloadModel M F T) (f : F) (i : M) (xf : ℝ) :
-    m.shiftedEntryTime f i xf = m.entryTime f i + xf := by
-  rfl
+    m.shiftedEntryTime f i xf = m.entryTime f i + xf := by rfl
 
 /-- Shifted exit time `q_{fi}(x_f) = q_{fi}(0) + x_f` under departure adjustment `x_f`. -/
+@[nolint defsWithUnderscore]
 def shiftedExitTime (m : AirspaceOverloadModel M F T) (f : F) (i : M) (xf : ℝ) : ℝ :=
   m.exitTime f i + xf
 
 /-- Definitional equality for `shiftedExitTime`. -/
 theorem shiftedExitTime_def (m : AirspaceOverloadModel M F T) (f : F) (i : M) (xf : ℝ) :
-    m.shiftedExitTime f i xf = m.exitTime f i + xf := by
-  rfl
+    m.shiftedExitTime f i xf = m.exitTime f i + xf := by rfl
 
 /-- Departure-time shifts preserve sector dwell time `q_{fi}(x_f) - e_{fi}(x_f)`. -/
 theorem shiftedExitTime_sub_shiftedEntryTime (m : AirspaceOverloadModel M F T)
     (f : F) (i : M) (xf : ℝ) :
     m.shiftedExitTime f i xf - m.shiftedEntryTime f i xf =
       m.exitTime f i - m.entryTime f i := by
-  simp only [shiftedExitTime_def, shiftedEntryTime_def]
+  rw [m.shiftedExitTime_def, m.shiftedEntryTime_def]
   ring
 
 /-- Set `S_f` of sectors traversed by flight `f` (sectors with strictly positive dwell time). -/
+@[nolint defsWithUnderscore]
 noncomputable def traversedSectors (m : AirspaceOverloadModel M F T) (f : F) : Finset M :=
   by classical exact Finset.univ.filter (fun i : M ↦ m.entryTime f i < m.exitTime f i)
 
@@ -315,7 +333,8 @@ noncomputable def traversedSectors (m : AirspaceOverloadModel M F T) (f : F) : F
 theorem mem_traversedSectors_iff (m : AirspaceOverloadModel M F T) {f : F} {i : M} :
     i ∈ m.traversedSectors f ↔ m.entryTime f i < m.exitTime f i := by
   classical
-  simp only [traversedSectors, Finset.mem_filter, Finset.mem_univ, true_and]
+  change i ∈ Finset.univ.filter (fun i : M ↦ m.entryTime f i < m.exitTime f i) ↔ _
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- A flight that does not traverse sector `i` (`entryTime f i = exitTime f i`) never occupies
 sector `i` at any time bin. -/
@@ -334,6 +353,7 @@ section OccupancyAndOverload
 variable {M F T : Type*} [Fintype M] [DecidableEq M] [Fintype F] [Fintype T]
 
 /-- Finset `F_i` of flights assigned to agent `i`. -/
+@[nolint defsWithUnderscore]
 def flightsOf (m : AirspaceOverloadModel M F T) (i : M) : Finset F :=
   Finset.univ.filter (fun f ↦ m.owner f = i)
 
@@ -341,7 +361,8 @@ def flightsOf (m : AirspaceOverloadModel M F T) (i : M) : Finset F :=
 @[simp]
 theorem mem_flightsOf_iff (m : AirspaceOverloadModel M F T) {i : M} {f : F} :
     f ∈ m.flightsOf i ↔ m.owner f = i := by
-  simp only [flightsOf, Finset.mem_filter, Finset.mem_univ, true_and]
+  change f ∈ Finset.univ.filter (fun f ↦ m.owner f = i) ↔ _
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- The sets `{F_i}_{i ∈ M}` are pairwise disjoint. -/
 theorem pairwiseDisjoint_flightsOf (m : AirspaceOverloadModel M F T) :
@@ -356,9 +377,10 @@ theorem pairwiseDisjoint_flightsOf (m : AirspaceOverloadModel M F T) :
 theorem biUnion_flightsOf [DecidableEq F] (m : AirspaceOverloadModel M F T) :
     Finset.univ.biUnion m.flightsOf = Finset.univ := by
   ext f
-  simp only [Finset.mem_biUnion, Finset.mem_univ, mem_flightsOf_iff, true_and, exists_eq']
+  simp only [Finset.mem_biUnion, Finset.mem_univ, m.mem_flightsOf_iff, true_and, exists_eq']
 
 /-- Integer count of flights scheduled by agent `j` present in sector `i` at time bin `τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def occupancyCount (m : AirspaceOverloadModel M F T) (j i : M) (τ : T)
     (x : F → ℝ) : ℕ :=
   by classical
@@ -372,24 +394,24 @@ theorem occupancyCount_def (m : AirspaceOverloadModel M F T) (j i : M) (τ : T) 
       by classical
       exact ((m.flightsOf j).filter (fun f ↦
         m.shiftedEntryTime f i (x f) ≤ m.binTime τ ∧
-          m.binTime τ < m.shiftedExitTime f i (x f))).card := by
-  rfl
+          m.binTime τ < m.shiftedExitTime f i (x f))).card := by rfl
 
 /-- Contribution `C_{ji}^τ(x)` of flights scheduled by agent `j` to the occupancy of sector `i`
 at time bin `τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def occupancyContrib (m : AirspaceOverloadModel M F T) (j i : M) (τ : T)
     (x : F → ℝ) : ℝ :=
   (m.occupancyCount j i τ x : ℝ)
 
 /-- Definitional equality for `occupancyContrib`. -/
 theorem occupancyContrib_def (m : AirspaceOverloadModel M F T) (j i : M) (τ : T) (x : F → ℝ) :
-    m.occupancyContrib j i τ x = (m.occupancyCount j i τ x : ℝ) := by
-  rfl
+    m.occupancyContrib j i τ x = (m.occupancyCount j i τ x : ℝ) := by rfl
 
 /-- Occupancy contributions are always nonnegative. -/
 theorem occupancyContrib_nonneg (m : AirspaceOverloadModel M F T) (j i : M) (τ : T) (x : F → ℝ) :
-    0 ≤ m.occupancyContrib j i τ x :=
-  Nat.cast_nonneg _
+    0 ≤ m.occupancyContrib j i τ x := by
+  rw [m.occupancyContrib_def]
+  exact Nat.cast_nonneg _
 
 /-- Equation (5): a unilateral deviation by agent `i` leaves `C_{jk}^τ` unchanged for all
 `j ≠ i` and all `k ∈ M`. -/
@@ -405,76 +427,77 @@ theorem occupancyContrib_unilateralUpdate_of_ne (m : AirspaceOverloadModel M F T
   simp only [unilateralUpdate_apply_of_ne m.owner x i a hne]
 
 /-- Integer total occupancy of sector `i` at time bin `τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalOccupancyCount (m : AirspaceOverloadModel M F T) (i : M) (τ : T)
     (x : F → ℝ) : ℕ :=
   ∑ j : M, m.occupancyCount j i τ x
 
 /-- Definitional equality for `totalOccupancyCount`. -/
 theorem totalOccupancyCount_def (m : AirspaceOverloadModel M F T) (i : M) (τ : T) (x : F → ℝ) :
-    m.totalOccupancyCount i τ x = ∑ j : M, m.occupancyCount j i τ x := by
-  rfl
+    m.totalOccupancyCount i τ x = ∑ j : M, m.occupancyCount j i τ x := by rfl
 
 /-- Real-valued total occupancy `∑_{j ∈ M} C_{ji}^τ(x)` of sector `i` at time bin `τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalOccupancy (m : AirspaceOverloadModel M F T) (i : M) (τ : T)
     (x : F → ℝ) : ℝ :=
   ∑ j : M, m.occupancyContrib j i τ x
 
 /-- Definitional equality for `totalOccupancy`. -/
 theorem totalOccupancy_def (m : AirspaceOverloadModel M F T) (i : M) (τ : T) (x : F → ℝ) :
-    m.totalOccupancy i τ x = ∑ j : M, m.occupancyContrib j i τ x := by
-  rfl
+    m.totalOccupancy i τ x = ∑ j : M, m.occupancyContrib j i τ x := by rfl
 
 /-- `totalOccupancy` equals the real cast of `totalOccupancyCount`. -/
 theorem totalOccupancy_eq_natCast (m : AirspaceOverloadModel M F T) (i : M) (τ : T) (x : F → ℝ) :
     m.totalOccupancy i τ x = (m.totalOccupancyCount i τ x : ℝ) := by
-  simp only [totalOccupancy_def, totalOccupancyCount_def, occupancyContrib_def, Nat.cast_sum]
+  simp only [m.totalOccupancy_def, m.totalOccupancyCount_def, m.occupancyContrib_def, Nat.cast_sum]
 
 /-- Integer overload `(totalOccupancyCount i τ x - D_i)` of sector `i` at time bin `τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def binOverloadCount (m : AirspaceOverloadModel M F T) (i : M) (τ : T)
     (x : F → ℝ) : ℕ :=
   m.totalOccupancyCount i τ x - m.capacity i
 
 /-- Definitional equality for `binOverloadCount`. -/
 theorem binOverloadCount_def (m : AirspaceOverloadModel M F T) (i : M) (τ : T) (x : F → ℝ) :
-    m.binOverloadCount i τ x = m.totalOccupancyCount i τ x - m.capacity i := by
-  rfl
+    m.binOverloadCount i τ x = m.totalOccupancyCount i τ x - m.capacity i := by rfl
 
 /-- Instantaneous overload `ℓ_i^τ(x) = max(0, ∑_{j ∈ M} C_{ji}^τ(x) - D_i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def binOverload (m : AirspaceOverloadModel M F T) (i : M) (τ : T) (x : F → ℝ) : ℝ :=
   max 0 (m.totalOccupancy i τ x - (m.capacity i : ℝ))
 
 /-- Definitional equality for `binOverload`. -/
 theorem binOverload_def (m : AirspaceOverloadModel M F T) (i : M) (τ : T) (x : F → ℝ) :
-    m.binOverload i τ x = max 0 (m.totalOccupancy i τ x - (m.capacity i : ℝ)) := by
-  rfl
+    m.binOverload i τ x = max 0 (m.totalOccupancy i τ x - (m.capacity i : ℝ)) := by rfl
 
 /-- `binOverload` equals the real cast of `binOverloadCount`. -/
 theorem binOverload_eq_natCast (m : AirspaceOverloadModel M F T) (i : M) (τ : T) (x : F → ℝ) :
     m.binOverload i τ x = (m.binOverloadCount i τ x : ℝ) := by
-  rw [binOverload_def, totalOccupancy_eq_natCast, binOverloadCount_def]
-  by_cases hle : m.totalOccupancyCount i τ x ≤ m.capacity i
+  rw [m.binOverload_def, m.totalOccupancy_eq_natCast, m.binOverloadCount_def]
+  rcases le_total (m.totalOccupancyCount i τ x) (m.capacity i) with hle | hle
   · have hsub : (m.totalOccupancyCount i τ x : ℝ) - (m.capacity i : ℝ) ≤ 0 :=
       sub_nonpos.mpr (Nat.cast_le.mpr hle)
-    rw [max_eq_left hsub, Nat.sub_eq_zero_of_le hle, Nat.cast_zero]
-  · push Not at hle
-    have hsub : 0 ≤ (m.totalOccupancyCount i τ x : ℝ) - (m.capacity i : ℝ) :=
-      sub_nonneg.mpr (Nat.cast_le.mpr hle.le)
-    rw [max_eq_right hsub, Nat.cast_sub hle.le]
+    have hzero : m.totalOccupancyCount i τ x - m.capacity i = 0 := by omega
+    rw [max_eq_left hsub, hzero, Nat.cast_zero]
+  · have hsub : 0 ≤ (m.totalOccupancyCount i τ x : ℝ) - (m.capacity i : ℝ) :=
+      sub_nonneg.mpr (Nat.cast_le.mpr hle)
+    rw [max_eq_right hsub, Nat.cast_sub hle]
 
 /-- Instantaneous overload `ℓ_i^τ(x)` is always nonnegative. -/
 theorem binOverload_nonneg (m : AirspaceOverloadModel M F T) (i : M) (τ : T) (x : F → ℝ) :
-    0 ≤ m.binOverload i τ x :=
-  le_max_left 0 _
+    0 ≤ m.binOverload i τ x := by
+  rw [m.binOverload_def]
+  exact le_max_left 0 _
 
 /-- Positive overload: `ℓ_i^τ(x) > 0` iff total occupancy strictly exceeds `D_i`. -/
 theorem binOverload_pos_iff (m : AirspaceOverloadModel M F T) (i : M) (τ : T) (x : F → ℝ) :
     0 < m.binOverload i τ x ↔ (m.capacity i : ℝ) < m.totalOccupancy i τ x := by
-  simp only [binOverload_def, lt_max_iff, lt_irrefl, sub_pos, false_or]
+  simp only [m.binOverload_def, lt_max_iff, lt_irrefl, sub_pos, false_or]
 
 /-- Zero overload: `ℓ_i^τ(x) = 0` iff total occupancy is at most `D_i`. -/
 theorem binOverload_eq_zero_iff (m : AirspaceOverloadModel M F T) (i : M) (τ : T) (x : F → ℝ) :
     m.binOverload i τ x = 0 ↔ m.totalOccupancy i τ x ≤ (m.capacity i : ℝ) := by
-  simp only [binOverload_def, max_eq_left_iff, sub_nonpos]
+  simp only [m.binOverload_def, max_eq_left_iff, sub_nonpos]
 
 /-- Explicit formula for `ℓ_i^τ(x)` when sector `i` is overloaded at bin `τ`. -/
 theorem binOverload_of_pos (m : AirspaceOverloadModel M F T) {i : M} {τ : T} {x : F → ℝ}
@@ -488,17 +511,17 @@ theorem binOverload_of_pos (m : AirspaceOverloadModel M F T) {i : M} {τ : T} {x
 theorem one_le_binOverload_of_pos (m : AirspaceOverloadModel M F T) {i : M} {τ : T} {x : F → ℝ}
     (hpos : 0 < m.binOverload i τ x) :
     1 ≤ m.binOverload i τ x := by
-  rw [binOverload_eq_natCast] at hpos ⊢
+  rw [m.binOverload_eq_natCast] at hpos ⊢
   exact Nat.one_le_cast.mpr (Nat.cast_pos.mp hpos)
 
 /-- Equation (3): cumulative overload `L_i(x) = ∑_{τ ∈ T} ℓ_i^τ(x) Δτ` in sector `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cumulativeOverload (m : AirspaceOverloadModel M F T) (i : M) (x : F → ℝ) : ℝ :=
   ∑ τ : T, m.binOverload i τ x * m.binLength
 
 /-- Definitional equality for `cumulativeOverload`. -/
 theorem cumulativeOverload_def (m : AirspaceOverloadModel M F T) (i : M) (x : F → ℝ) :
-    m.cumulativeOverload i x = ∑ τ : T, m.binOverload i τ x * m.binLength := by
-  rfl
+    m.cumulativeOverload i x = ∑ τ : T, m.binOverload i τ x * m.binLength := by rfl
 
 /-- Cumulative overload `L_i(x)` is always nonnegative. -/
 theorem cumulativeOverload_nonneg (m : AirspaceOverloadModel M F T) (i : M) (x : F → ℝ) :
@@ -515,13 +538,13 @@ theorem cumulativeOverload_eq_zero_iff (m : AirspaceOverloadModel M F T) (i : M)
 
 /-- Equation (4): a joint profile `x` is feasible if total cumulative overload across all sectors
 is zero. -/
+@[nolint defsWithUnderscore]
 noncomputable def IsFeasible (m : AirspaceOverloadModel M F T) (x : F → ℝ) : Prop :=
   ∑ i : M, m.cumulativeOverload i x = 0
 
 /-- Definitional equality for `IsFeasible`. -/
 theorem isFeasible_def (m : AirspaceOverloadModel M F T) (x : F → ℝ) :
-    m.IsFeasible x = (∑ i : M, m.cumulativeOverload i x = 0) := by
-  rfl
+    m.IsFeasible x = (∑ i : M, m.cumulativeOverload i x = 0) := by rfl
 
 /-- `IsFeasible m x` holds if and only if every sector has zero cumulative overload. -/
 @[simp]
@@ -531,16 +554,16 @@ theorem isFeasible_iff (m : AirspaceOverloadModel M F T) {x : F → ℝ} :
     Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ m.cumulativeOverload_nonneg i x]
   simp only [Finset.mem_univ, forall_const]
 
-/-- Equation (6): agent `i`'s cost function
+/-- Equation (9): agent `i`'s cost function
 `J_i(x) = L_i(x) + κ ∑_{j ∈ M \ {i}} L_j(x)` parameterized by cooperativeness `κ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def agentCost (m : AirspaceOverloadModel M F T) (κ : ℝ) (i : M) (x : F → ℝ) : ℝ :=
   m.cumulativeOverload i x + κ * ∑ j ∈ Finset.univ.erase i, m.cumulativeOverload j x
 
 /-- Definitional equality for `agentCost`. -/
 theorem agentCost_def (m : AirspaceOverloadModel M F T) (κ : ℝ) (i : M) (x : F → ℝ) :
     m.agentCost κ i x =
-      m.cumulativeOverload i x + κ * ∑ j ∈ Finset.univ.erase i, m.cumulativeOverload j x := by
-  rfl
+      m.cumulativeOverload i x + κ * ∑ j ∈ Finset.univ.erase i, m.cumulativeOverload j x := by rfl
 
 /-- Alternate decomposition `J_i(x) = (1 - κ) L_i(x) + κ ∑_{j ∈ M} L_j(x)`. -/
 theorem agentCost_eq_one_sub_mul_add_sum (m : AirspaceOverloadModel M F T)
@@ -556,11 +579,12 @@ theorem agentCost_eq_one_sub_mul_add_sum (m : AirspaceOverloadModel M F T)
 @[simp]
 theorem agentCost_one (m : AirspaceOverloadModel M F T) (i : M) (x : F → ℝ) :
     m.agentCost 1 i x = ∑ j : M, m.cumulativeOverload j x := by
-  rw [agentCost_eq_one_sub_mul_add_sum]
+  rw [m.agentCost_eq_one_sub_mul_add_sum]
   ring
 
 /-- Negated cost utility `u_i(y) = -J_i(agentProfileEquiv y)` on `∏ i, A_i`, bridging cost
 minimization to `GameTheory` utility maximization. -/
+@[nolint defsWithUnderscore]
 noncomputable def agentUtility (m : AirspaceOverloadModel M F T) (κ : ℝ)
     (i : M) (y : ∀ j : M, AgentAction m.owner j) : ℝ :=
   -m.agentCost κ i (agentProfileEquiv m.owner y)
@@ -568,8 +592,7 @@ noncomputable def agentUtility (m : AirspaceOverloadModel M F T) (κ : ℝ)
 /-- Definitional equality for `agentUtility`. -/
 theorem agentUtility_def (m : AirspaceOverloadModel M F T) (κ : ℝ)
     (i : M) (y : ∀ j : M, AgentAction m.owner j) :
-    m.agentUtility κ i y = -m.agentCost κ i (agentProfileEquiv m.owner y) := by
-  rfl
+    m.agentUtility κ i y = -m.agentCost κ i (agentProfileEquiv m.owner y) := by rfl
 
 /-- Constrained best response in `GameTheory.IsBestResponseOn` corresponds to minimizing
 `agentCost` over `S i`. -/
@@ -581,7 +604,7 @@ theorem isBestResponseOn_agentUtility_iff (m : AirspaceOverloadModel M F T) (κ 
       a ∈ S i ∧ ∀ b ∈ S i,
         m.agentCost κ i (unilateralUpdate m.owner x i a) ≤
           m.agentCost κ i (unilateralUpdate m.owner x i b) := by
-  simp only [GameTheory.isBestResponseOn_iff, agentUtility_def,
+  simp only [GameTheory.isBestResponseOn_iff, m.agentUtility_def,
     ← agentProfileEquiv_symm_unilateralUpdate, Equiv.apply_symm_apply, neg_le_neg_iff]
 
 /-- Constrained pure Nash equilibrium in `GameTheory.IsNashEquilibriumOn` corresponds to no
@@ -593,7 +616,7 @@ theorem isNashEquilibriumOn_agentUtility_iff (m : AirspaceOverloadModel M F T) (
       (∀ i : M, restrictAction m.owner x i ∈ S i) ∧
         ∀ i : M, ∀ a ∈ S i,
           m.agentCost κ i x ≤ m.agentCost κ i (unilateralUpdate m.owner x i a) := by
-  simp only [GameTheory.isNashEquilibriumOn_iff, agentProfileEquiv_symm_apply, agentUtility_def,
+  simp only [GameTheory.isNashEquilibriumOn_iff, agentProfileEquiv_symm_apply, m.agentUtility_def,
     ← agentProfileEquiv_symm_unilateralUpdate, Equiv.apply_symm_apply, neg_le_neg_iff]
 
 end OccupancyAndOverload

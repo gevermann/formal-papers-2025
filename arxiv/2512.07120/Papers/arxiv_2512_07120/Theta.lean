@@ -28,9 +28,9 @@ import Mathlib.Tactic.Ring
 # Theta Graphs: Chromatic Features via Stirling Numbers (`arXiv:2512.07120`, Section 4)
 
 This module formalizes all results of Section 4 of `arXiv:2512.07120` (`main.tex:150–227`) for
-theta graphs $\Theta_n$ (`thetaGraph n`), including Theorem 1 (`thm:theta`), Algorithm 1
-(`alg:theta`), the Bell-number total partition count (Corollary, `main.tex:209–215`), and the
-small-$k$ explicit formulas (Corollary, `main.tex:219–227`), together with the boundary
+theta graphs $\Theta_n$ (`thetaGraph n`), including Theorem 2 (`thm:theta`), Algorithm 1
+(`alg:theta`), the Bell-number total partition count (Corollary 3, `main.tex:209–215`), and the
+small-$k$ explicit formulas (Corollary 4, `main.tex:219–227`), together with the boundary
 counterexample at $n = 3$ for $r_{n-1}(\Theta_n) = 1$.
 
 ## Main definitions
@@ -40,15 +40,15 @@ counterexample at $n = 3$ for $r_{n-1}(\Theta_n) = 1$.
 
 ## Main results
 
-* `bichromaticPartitionCount_thetaGraph`: exact piecewise formula (`thm:theta`,
+* `bichromaticPartitionCount_thetaGraph`: exact piecewise formula (Theorem 2, `thm:theta`,
   `main.tex:154–166`) for $r_k(\Theta_n)$ ($n \ge 3$): $0$ for $k = 1$ or $k \ge n$,
   $2^{n-2} + 1$ for $k = 2$, and $S(n - 2, k - 1)$ for $3 \le k \le n - 1$.
 * `computeThetaFeatureVector_eq`: correctness of Algorithm 1 (`alg:theta`).
 * `sum_bichromaticPartitionCount_thetaGraph_eq_bell`: total partition count
-  $\sum_{k=2}^{n-1} r_k(\Theta_n) = 2^{n-2} + B_{n-2}$ (`main.tex:209–215`).
+  $\sum_{k=2}^{n-1} r_k(\Theta_n) = 2^{n-2} + B_{n-2}$ (Corollary 3, `main.tex:209–215`).
 * `bichromaticPartitionCount_thetaGraph_three`, `bichromaticPartitionCount_thetaGraph_four`,
   `bichromaticPartitionCount_thetaGraph_sub_one`: closed forms for $k = 3, 4, n - 1$
-  (`main.tex:219–227`), with `cor_theta_sub_one_counterexample_three` witnessing that
+  (Corollary 4, `main.tex:219–227`), with `cor_theta_sub_one_counterexample_three` witnessing that
   $r_{n-1}(\Theta_n) = 1$ requires $n \ge 4$.
 -/
 
@@ -118,18 +118,18 @@ theorem isBichromaticTrianglePartition_thetaGraph_iff (n : ℕ)
 
 end ThetaStructure
 
-/-! ### 2. Theorem 1: Exact Chromatic Feature Vector for $\Theta_n$ -/
+/-! ### 2. Theorem 2: Exact Chromatic Feature Vector for $\Theta_n$ -/
 
 section ThetaTheorem
 
-/-- Case `k = 1` of Theorem 1 (`thm:theta`): $r_1(\Theta_n) = 0$ for `3 ≤ n`. -/
+/-- Case `k = 1` of Theorem 2 (`thm:theta`): $r_1(\Theta_n) = 0$ for `3 ≤ n`. -/
 theorem bichromaticPartitionCount_thetaGraph_one {n : ℕ} (hn : 3 ≤ n) :
     bichromaticPartitionCount (thetaGraph n) 1 = 0 :=
   bichromaticPartitionCount_one_eq_zero_of_triangle
     (u := .inl false) (v := .inl true) (w := .inr ⟨0, by omega⟩)
     (by simp) (by simp) (by simp)
 
-/-- Case `k ≥ n` of Theorem 1 (`thm:theta`): $r_k(\Theta_n) = 0$ for `3 ≤ n ≤ k`. -/
+/-- Case `k ≥ n` of Theorem 2 (`thm:theta`): $r_k(\Theta_n) = 0$ for `3 ≤ n ≤ k`. -/
 theorem bichromaticPartitionCount_thetaGraph_of_ge {n k : ℕ} (hn : 3 ≤ n) (hk : n ≤ k) :
     bichromaticPartitionCount (thetaGraph n) k = 0 :=
   bichromaticPartitionCount_eq_zero_of_ge_card_of_triangle
@@ -241,7 +241,7 @@ private lemma thetaTwoPartOfSubset_parts {n : ℕ} (S : Finset (Fin (n - 2))) :
         insert (.inl true) ((Finset.univ \ S).map (inrEmb n))} :
         Finset (Finset (Bool ⊕ Fin (n - 2)))) := rfl
 
-/-- Case `k = 2` of Theorem 1 (`thm:theta`, `main.tex:160`):
+/-- Case `k = 2` of Theorem 2 (`thm:theta`, `main.tex:160`):
 for `3 ≤ n`, $r_2(\Theta_n) = 2^{n - 2} + 1$. -/
 theorem bichromaticPartitionCount_thetaGraph_two {n : ℕ} (hn : 3 ≤ n) :
     bichromaticPartitionCount (thetaGraph n) 2 = 2 ^ (n - 2) + 1 := by
@@ -480,7 +480,7 @@ theorem bichromaticPartitionCount_thetaGraph_two {n : ℕ} (hn : 3 ≤ n) :
   change All.card = 2 ^ (n - 2) + 1
   rw [hsplit, hDiff, hSame]
 
-/-- Case `3 ≤ k ≤ n - 1` of Theorem 1 (`thm:theta`, `main.tex:161`):
+/-- Case `3 ≤ k ≤ n - 1` of Theorem 2 (`thm:theta`, `main.tex:161`):
 for `3 ≤ k`, $r_k(\Theta_n) = S(n - 2, k - 1)$ (which also vanishes when `k ≥ n`). -/
 theorem bichromaticPartitionCount_thetaGraph_ge_three {n k : ℕ} (hk : 3 ≤ k) :
     bichromaticPartitionCount (thetaGraph n) k = (n - 2).stirlingSecond (k - 1) := by
@@ -729,7 +729,7 @@ theorem bichromaticPartitionCount_thetaGraph_ge_three {n k : ℕ} (hk : 3 ≤ k)
         · have hsrest : s ∈ rest := Finset.mem_erase.mpr ⟨h1, hs⟩
           exact Or.inr ⟨pullback s, ⟨s, hsrest, rfl⟩, hmap_pull s hsrest⟩
 
-/-- **Theorem 1** (`thm:theta`, `main.tex:154–166`): for every theta graph $\Theta_n$ with
+/-- **Theorem 2** (`thm:theta`, `main.tex:154–166`): for every theta graph $\Theta_n$ with
 `3 ≤ n`, the chromatic feature vector under the bichromatic triangle constraint satisfies
 $r_1(\Theta_n) = 0$, $r_2(\Theta_n) = 2^{n-2} + 1$, $r_k(\Theta_n) = S(n - 2, k - 1)$ for
 $3 \le k \le n - 1$, and $r_k(\Theta_n) = 0$ for $k \ge n$. -/
@@ -785,7 +785,7 @@ theorem computeThetaFeatureVector_eq {n : ℕ} (hn : 3 ≤ n) (i : Fin n) :
   rw [bichromaticPartitionCount_thetaGraph hn (i.1 + 1)]
   simp
 
-/-- **Corollary 1 (Part 1)** (`main.tex:209–215`): sum decomposition of proper partitions of
+/-- **Corollary 3 (Part 1)** (`main.tex:209–215`): sum decomposition of proper partitions of
 $\Theta_n$ across $2 \le k \le n - 1$. -/
 theorem sum_bichromaticPartitionCount_thetaGraph {n : ℕ} (hn : 3 ≤ n) :
     ∑ k ∈ Finset.Icc 2 (n - 1), bichromaticPartitionCount (thetaGraph n) k =
@@ -801,7 +801,7 @@ theorem sum_bichromaticPartitionCount_thetaGraph {n : ℕ} (hn : 3 ≤ n) :
   have hk3 : 3 ≤ k := (Finset.mem_Icc.mp hk).1
   exact bichromaticPartitionCount_thetaGraph_ge_three hk3
 
-/-- **Corollary 1 (Part 2)** (`main.tex:209–215`): the total number of bichromatic partitions
+/-- **Corollary 3 (Part 2)** (`main.tex:209–215`): the total number of bichromatic partitions
 of $\Theta_n$ (`3 ≤ n`) equals $2^{n - 2} + B_{n - 2}$. -/
 theorem sum_bichromaticPartitionCount_thetaGraph_eq_bell {n : ℕ} (hn : 3 ≤ n) :
     ∑ k ∈ Finset.Icc 2 (n - 1), bichromaticPartitionCount (thetaGraph n) k =
@@ -837,7 +837,7 @@ theorem sum_bichromaticPartitionCount_thetaGraph_eq_bell {n : ℕ} (hn : 3 ≤ n
       Nat.stirlingSecond_succ_zero, Nat.stirlingSecond_one_right, zero_add]
   rw [hsum_shift, hbell_split, add_assoc]
 
-/-- **Corollary 2, $k = 3$** (`main.tex:222`): for `3 ≤ n`,
+/-- **Corollary 4, $k = 3$** (`main.tex:222`): for `3 ≤ n`,
 $r_3(\Theta_n) = S(n - 2, 2) = 2^{n - 3} - 1$. -/
 theorem bichromaticPartitionCount_thetaGraph_three {n : ℕ} (hn : 3 ≤ n) :
     bichromaticPartitionCount (thetaGraph n) 3 = (n - 2).stirlingSecond 2 ∧
@@ -847,7 +847,7 @@ theorem bichromaticPartitionCount_thetaGraph_three {n : ℕ} (hn : 3 ≤ n) :
   refine ⟨h1, ?_⟩
   rw [h1, stirlingSecond_two (by omega), show n - 2 - 1 = n - 3 by omega]
 
-/-- **Corollary 2, $k = 4$** (`main.tex:223`): for `3 ≤ n`,
+/-- **Corollary 4, $k = 4$** (`main.tex:223`): for `3 ≤ n`,
 $r_4(\Theta_n) = S(n - 2, 3) = \frac{1}{2}(3^{n - 3} - 2^{n - 2} + 1)$. -/
 theorem bichromaticPartitionCount_thetaGraph_four {n : ℕ} (hn : 3 ≤ n) :
     bichromaticPartitionCount (thetaGraph n) 4 = (n - 2).stirlingSecond 3 ∧
@@ -858,7 +858,7 @@ theorem bichromaticPartitionCount_thetaGraph_four {n : ℕ} (hn : 3 ≤ n) :
   refine ⟨h1, ?_⟩
   rw [h1, stirlingSecond_three_rat (by omega), show n - 2 - 1 = n - 3 by omega]
 
-/-- **Corollary 2, $k = n - 1$** (`main.tex:224`, sharp boundary `4 ≤ n`):
+/-- **Corollary 4, $k = n - 1$** (`main.tex:224`, sharp boundary `4 ≤ n`):
 for `4 ≤ n`, $r_{n - 1}(\Theta_n) = S(n - 2, n - 2) = 1$. -/
 theorem bichromaticPartitionCount_thetaGraph_sub_one {n : ℕ} (hn : 4 ≤ n) :
     bichromaticPartitionCount (thetaGraph n) (n - 1) = (n - 2).stirlingSecond (n - 2) ∧
@@ -869,7 +869,7 @@ theorem bichromaticPartitionCount_thetaGraph_sub_one {n : ℕ} (hn : 4 ≤ n) :
     rwa [show n - 1 - 1 = n - 2 by omega] at h
   exact ⟨h1, h1.trans (Nat.stirlingSecond_self (n - 2))⟩
 
-/-- Boundary counterexample at `n = 3` for Corollary 2 (`main.tex:224`):
+/-- Boundary counterexample at `n = 3` for Corollary 4 (`main.tex:224`):
 for `n = 3`, $k = n - 1 = 2$, so $r_{3 - 1}(\Theta_3) = r_2(\Theta_3) = 3 \ne 1 = S(1, 1)$. -/
 theorem cor_theta_sub_one_counterexample_three :
     bichromaticPartitionCount (thetaGraph 3) (3 - 1) = 3 ∧

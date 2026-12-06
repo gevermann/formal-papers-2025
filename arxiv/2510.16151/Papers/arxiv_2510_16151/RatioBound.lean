@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aida Abiad, Cristina Dalfó, Miquel Àngel
-   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151,
+   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151v1,
    https://arxiv.org/abs/2510.16151, DOI: https://doi.org/10.1109/tit.2025.3628011. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -131,6 +131,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The minimum value `min_{i ≥ 1} p(λ_i)` of `p` over the non-principal adjacency eigenvalues
 of a nontrivial finite simple graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minNonPrincipalEval [Nontrivial V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (p : ℝ[X]) : ℝ :=
   (Finset.univ.filter (fun i : Fin (Fintype.card V) ↦ 0 < i.val)).inf'
@@ -681,6 +682,7 @@ theorem isMinorPolyFeasible_iff_dividedDiff [Nonempty V] (G : SimpleGraph V)
 
 /-- Bijection between `IsMinorPolyFeasible G k p` and divided-difference feasible vectors
 for `k < numDistinctEigenvalues G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def isMinorPolyFeasibleEquivDividedDiff [Nonempty V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {k : ℕ} (hk : k < numDistinctEigenvalues G) :
     { p : ℝ[X] // IsMinorPolyFeasible G k p } ≃
@@ -1056,6 +1058,7 @@ theorem isMinorPolynomial_two {G : SimpleGraph V} [DecidableRel G.Adj] {δ : ℕ
 
 /-- Kavi–Newman threshold `T^* = -(δ^2 + δ * θ_d - 2 * n_t) / (δ * (θ_d + 1))` for the `3`-minor
 polynomial of a regular graph with common triangle count `n_t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kaviNewmanThreshold [Nonempty V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (δ n_t : ℕ) : ℝ :=
   let θd := distinctEigenvalues G

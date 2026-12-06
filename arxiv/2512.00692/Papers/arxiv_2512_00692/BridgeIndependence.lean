@@ -10,8 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_00692.CompleteBridge
+public import PaperLib.Combinatorics.SimpleGraph.ToricPromotion.Basic
+public import PaperLib.Combinatorics.SpectralGraph.BridgeSpectrum
+import Papers.arxiv_2512_00692.CompleteBridge
 import Papers.arxiv_2512_00692.BridgeSimulation
+import Papers.arxiv_2512_00692.CompleteSumOrder
+import Papers.arxiv_2512_00692.Basics
 
 /-!
 # Bridge-Sum Label Independence and Explicit Orbit Lengths
@@ -44,25 +48,28 @@ under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `OrbitsOfToricPromotionOnBridgeSums.tex`:
-- `\label{THM:SimpleBridgeTree}` (L158-161, proof L348-350):
-  `simple_bridge_tree_orbitLength_eq`, `simple_bridge_tree_orbitLength_dependsOnlyOn`.
-- `\label{THM:SimpleBridgeComplete}` (L163-166, proof L468-471):
-  `simple_bridge_complete_orbitLength_eq`, `simple_bridge_complete_orbitLength_dependsOnlyOn`.
-- `\label{THM:completebridgecomplete}` (L172-176, proof L486-496):
-  `complete_bridge_complete_orbitLength`.
-- `\label{THM:TreeBridgeComplete}` (L178-181, proof L510-520):
-  `tree_bridge_complete_orbitLength`.
+- Theorem 5 (`OrbitsOfToricPromotionOnBridgeSums.tex:158-161`, proof
+  `OrbitsOfToricPromotionOnBridgeSums.tex:348-350`): `simple_bridge_tree_orbitLength_eq`,
+  `simple_bridge_tree_orbitLength_dependsOnlyOn`.
+- Theorem 6 (`OrbitsOfToricPromotionOnBridgeSums.tex:163-166`, proof
+  `OrbitsOfToricPromotionOnBridgeSums.tex:468-471`): `simple_bridge_complete_orbitLength_eq`,
+  `simple_bridge_complete_orbitLength_dependsOnlyOn`.
+- Theorem 7 (`OrbitsOfToricPromotionOnBridgeSums.tex:172-176`, proof
+  `OrbitsOfToricPromotionOnBridgeSums.tex:486-496`): `complete_bridge_complete_orbitLength`.
+- Theorem 8 (`OrbitsOfToricPromotionOnBridgeSums.tex:178-181`, proof
+  `OrbitsOfToricPromotionOnBridgeSums.tex:510-520`): `tree_bridge_complete_orbitLength`.
 
 ## Formalization Notes
 
-- Theorems `\label{THM:SimpleBridgeTree}` (L158-161) and `\label{THM:SimpleBridgeComplete}`
-  (L163-166) omit the bridge attachment vertex `s₀` on `S` (and `i` in prose, though `(σ, i)` is
-  written) from the list of invariant parameters; on an asymmetric or non-vertex-transitive `S`
-  with fixed restricted labeling `φ`, varying `s₀` changes the orbit length (for instance, `C_5`
-  bridged with a `1`-vertex tree/complete graph at `s₀ = 0` versus `s₀ = 1` under
-  `σ = (0, 2, 1, 3, 4, 5)` and `i = 5` yields orbit lengths `60` versus `90`). Fixing `s₀ : V_S`
-  makes both theorems hold unconditionally for all finite simple graphs `S` (even disconnected) and
-  all initial states `x` (even when the coin starts in `T` or `K`).
+- Theorem 5 (`OrbitsOfToricPromotionOnBridgeSums.tex:158-161`) and Theorem 6
+  (`OrbitsOfToricPromotionOnBridgeSums.tex:163-166`) omit the bridge attachment vertex `s₀` on `S`
+  (and `i` in prose, though `(σ, i)` is written) from the list of invariant parameters; even on a
+  connected vertex-transitive graph `S` (such as `C_5`), once the restricted labeling `φ` is fixed,
+  varying `s₀` changes the orbit length (for instance, `C_5` bridged with a `1`-vertex
+  tree/complete graph at `s₀ = 0` versus `s₀ = 1` under `σ = (0, 2, 1, 3, 4, 5)` and `i = 5` yields
+  orbit lengths `60` versus `90`). Fixing `s₀ : V_S` makes both theorems hold unconditionally for
+  all finite simple graphs `S` (even disconnected) and all initial states `x` (even when the coin
+  starts in `T` or `K`).
 -/
 
 public section
@@ -279,7 +286,17 @@ private lemma bridge_excursion_orbitLength_le_of_coin_inl {V_S V₁ V₂ : Type*
     eq_cyc_of_iterate_orderList_eq G₀₁ hord₁
   have hswap_eq := sum_inr_swapCount_eq_of_cyc S z₁ hz₁ hG₀₁_cyc s₀ p₁ (e_R.symm p₂)
   have hhit_eq : hitCount S s₀ p₁ z₁ j = hitCount S s₀ p₂ z₂ j := by
-    rw [hitCount_eq_card_filter, hitCount_eq_card_filter, hswap_eq]
+    rw [hitCount_eq_card_filter, hitCount_eq_card_filter]
+    have hswap_eq' :
+        ((Finset.range j).filter fun r ↦
+            ((S ⊕g (⊥ : SimpleGraph V₁)).toricPromotion^[r] z₁).coin = .inl s₀ ∧
+              ((S ⊕g (⊥ : SimpleGraph V₁)).toricPromotion^[r] z₁).nextCoin = .inr p₁).card =
+          ((Finset.range j).filter fun r ↦
+            ((S ⊕g (⊥ : SimpleGraph V₁)).toricPromotion^[r] z₁).coin = .inl s₀ ∧
+              ((S ⊕g (⊥ : SimpleGraph V₁)).toricPromotion^[r] z₁).nextCoin =
+                .inr (e_R.symm p₂)).card := by
+      convert hswap_eq
+    rw [hswap_eq']
     congr 1
     ext r
     simp only [Finset.mem_filter, Finset.mem_range]

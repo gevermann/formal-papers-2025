@@ -42,8 +42,11 @@ Mathlib's `convexHull`/`extremePoints`/Krein–Milman theorems and `TauCeti`'s
   `Papers.arxiv_2512_05526.predictiveCredalSet`:
   convex hulls of probability measures, Krein–Milman representation
   `𝓟 = credalHull (extremeMeasures 𝓟)` for FGCSs, normalizing-flow likelihood FGCS, and
-  `posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet` updating likelihood
-  mixtures into `predictiveCredalSet = Conv({Cat(π'_s)}_{s=1}^S)`.
+  `posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet`,
+  `exists_mem_likelihoodCredalSet_posteriorPredictive_eq`, and
+  `mem_predictiveCredalSet_iff_exists_mem_likelihoodCredalSet` showing exact equivalence
+  between likelihood mixtures in `likelihoodCredalSet` and
+  `predictiveCredalSet = Conv({Cat(π'_s)}_{s=1}^S)`.
 
 ## Source correspondence
 
@@ -54,14 +57,16 @@ Mathlib's `convexHull`/`extremePoints`/Krein–Milman theorems and `TauCeti`'s
   `extremeMeasures`, `mem_extremeMeasures_iff_not_convexComb`, `IsFGCS`, `credalHull`,
   `likelihoodFun`, `likelihoodCredalSet`, `predictiveCredalSet`, `predictiveCredalSet_isFGCS`,
   `extremeMeasures_predictiveCredalSet_subset`,
-  `posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet`.
+  `posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet`,
+  `exists_mem_likelihoodCredalSet_posteriorPredictive_eq`,
+  `mem_predictiveCredalSet_iff_exists_mem_likelihoodCredalSet`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,11 +84,11 @@ def eventFun [MeasurableSpace Y] (P : Measure Y) (A : Set Y) : ℝ := P.real A
 
 /-- Definitional unfolding of `eventFun`. -/
 lemma eventFun_def [MeasurableSpace Y] (P : Measure Y) :
-    eventFun P = fun A ↦ P.real A := rfl
+    eventFun P = fun A ↦ P.real A := by rfl
 
 /-- Pointwise evaluation of `eventFun`. -/
 @[simp, grind =] lemma eventFun_apply [MeasurableSpace Y] (P : Measure Y) (A : Set Y) :
-    eventFun P A = P.real A := rfl
+    eventFun P A = P.real A := by rfl
 
 /-- Any finite measures agreeing on `eventFun` are equal. -/
 theorem eventFun_inj_of_isFiniteMeasure [MeasurableSpace Y]
@@ -99,11 +104,11 @@ def measureToFun [MeasurableSpace Y] (P : Measure Y) (j : Y) : ℝ := P.real {j}
 
 /-- Definitional unfolding of `measureToFun`. -/
 lemma measureToFun_def [MeasurableSpace Y] (P : Measure Y) :
-    measureToFun P = fun j ↦ P.real {j} := rfl
+    measureToFun P = fun j ↦ P.real {j} := by rfl
 
 /-- Pointwise evaluation of `measureToFun`. -/
 @[simp, grind =] lemma measureToFun_apply [MeasurableSpace Y] (P : Measure Y) (j : Y) :
-    measureToFun P j = P.real {j} := rfl
+    measureToFun P j = P.real {j} := by rfl
 
 /-- Every coordinate of `measureToFun P` is nonnegative. -/
 lemma measureToFun_nonneg [MeasurableSpace Y] (P : Measure Y) (j : Y) :
@@ -152,7 +157,7 @@ def funToSimplex [Fintype Y] (p : Y → ℝ) (hp0 : ∀ j, 0 ≤ p j) (hp1 : ∑
 
 /-- Weight coordinate of `funToSimplex`. -/
 @[simp] lemma funToSimplex_weights [Fintype Y] (p : Y → ℝ) (hp0 : ∀ j, 0 ≤ p j)
-    (hp1 : ∑ j, p j = 1) (j : Y) : ((funToSimplex p hp0 hp1).weights j : ℝ) = p j := rfl
+    (hp1 : ∑ j, p j = 1) (j : Y) : ((funToSimplex p hp0 hp1).weights j : ℝ) = p j := by rfl
 
 /-- Measure `∑ j, ENNReal.ofReal (p j) • Measure.dirac j` induced by weights `p : Y → ℝ`. -/
 def funToMeasure [Fintype Y] [MeasurableSpace Y] (p : Y → ℝ) : Measure Y :=
@@ -160,7 +165,7 @@ def funToMeasure [Fintype Y] [MeasurableSpace Y] (p : Y → ℝ) : Measure Y :=
 
 /-- Definitional unfolding of `funToMeasure`. -/
 lemma funToMeasure_def [Fintype Y] [MeasurableSpace Y] (p : Y → ℝ) :
-    funToMeasure p = ∑ j, ENNReal.ofReal (p j) • Measure.dirac j := rfl
+    funToMeasure p = ∑ j, ENNReal.ofReal (p j) • Measure.dirac j := by rfl
 
 /-- Singleton measure of `funToMeasure p` at `{j}`. -/
 @[simp] lemma funToMeasure_singleton [Fintype Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
@@ -205,11 +210,11 @@ def simplexSet (Y : Type*) [Fintype Y] : Set (Y → ℝ) :=
 
 /-- Definitional unfolding of `simplexSet`. -/
 lemma simplexSet_def (Y : Type*) [Fintype Y] :
-    simplexSet Y = { p : Y → ℝ | (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1 } := rfl
+    simplexSet Y = { p : Y → ℝ | (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1 } := by rfl
 
 /-- Membership characterization for `simplexSet`. -/
-@[simp, grind =] lemma mem_simplexSet_iff [Fintype Y] {p : Y → ℝ} :
-    p ∈ simplexSet Y ↔ (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1 := Iff.rfl
+lemma mem_simplexSet_iff [Fintype Y] {p : Y → ℝ} :
+    p ∈ simplexSet Y ↔ (∀ j, 0 ≤ p j) ∧ ∑ j, p j = 1 := by rfl
 
 /-- `simplexSet Y` is convex. -/
 lemma convex_simplexSet (Y : Type*) [Fintype Y] : Convex ℝ (simplexSet Y) := by
@@ -373,19 +378,20 @@ def IsCredalSet {Y : Type*} [MeasurableSpace Y] (𝓟 : Set (Measure Y)) : Prop 
 lemma isCredalSet_def {Y : Type*} [MeasurableSpace Y] (𝓟 : Set (Measure Y)) :
     IsCredalSet 𝓟 =
       ((∀ P ∈ 𝓟, IsProbabilityMeasure P) ∧ IsClosed (eventFun '' 𝓟) ∧
-        Convex ℝ (eventFun '' 𝓟)) := rfl
+        Convex ℝ (eventFun '' 𝓟)) := by rfl
 
 /-- Characterization of `IsCredalSet`. -/
-@[simp, grind =] lemma isCredalSet_iff {Y : Type*} [MeasurableSpace Y]
+lemma isCredalSet_iff {Y : Type*} [MeasurableSpace Y]
     {𝓟 : Set (Measure Y)} :
     IsCredalSet 𝓟 ↔ (∀ P ∈ 𝓟, IsProbabilityMeasure P) ∧ IsClosed (eventFun '' 𝓟) ∧
-      Convex ℝ (eventFun '' 𝓟) := Iff.rfl
+      Convex ℝ (eventFun '' 𝓟) := by rfl
 
 /-- Every element of a credal set is a probability measure. -/
 lemma IsCredalSet.isProbabilityMeasure {Y : Type*} [MeasurableSpace Y]
     {𝓟 : Set (Measure Y)} (h𝓟 : IsCredalSet 𝓟) {P : Measure Y} (hP : P ∈ 𝓟) :
-    IsProbabilityMeasure P :=
-  h𝓟.1 P hP
+    IsProbabilityMeasure P := by
+  rw [isCredalSet_iff] at h𝓟
+  exact h𝓟.1 P hP
 
 /-- The set of extreme elements `ex 𝓟` of `𝓟 : Set (Measure Y)`: measures in `𝓟` whose
 event-probability functions are extreme points of `eventFun '' 𝓟`. -/
@@ -396,18 +402,19 @@ def extremeMeasures {Y : Type*} [MeasurableSpace Y] (𝓟 : Set (Measure Y)) :
 /-- Definitional unfolding of `extremeMeasures`. -/
 lemma extremeMeasures_def {Y : Type*} [MeasurableSpace Y] (𝓟 : Set (Measure Y)) :
     extremeMeasures 𝓟 =
-      { P ∈ 𝓟 | eventFun P ∈ (eventFun '' 𝓟).extremePoints ℝ } := rfl
+      { P ∈ 𝓟 | eventFun P ∈ (eventFun '' 𝓟).extremePoints ℝ } := by rfl
 
 /-- Membership characterization for `extremeMeasures`. -/
-@[simp, grind =] lemma mem_extremeMeasures_iff {Y : Type*} [MeasurableSpace Y]
+lemma mem_extremeMeasures_iff {Y : Type*} [MeasurableSpace Y]
     {𝓟 : Set (Measure Y)} {P : Measure Y} :
-    P ∈ extremeMeasures 𝓟 ↔ P ∈ 𝓟 ∧ eventFun P ∈ (eventFun '' 𝓟).extremePoints ℝ :=
-  Iff.rfl
+    P ∈ extremeMeasures 𝓟 ↔ P ∈ 𝓟 ∧ eventFun P ∈ (eventFun '' 𝓟).extremePoints ℝ := by rfl
 
 /-- Every extreme measure of `𝓟` belongs to `𝓟`. -/
 lemma extremeMeasures_subset {Y : Type*} [MeasurableSpace Y] (𝓟 : Set (Measure Y)) :
-    extremeMeasures 𝓟 ⊆ 𝓟 :=
-  fun _ h ↦ h.1
+    extremeMeasures 𝓟 ⊆ 𝓟 := by
+  intro P h
+  rw [mem_extremeMeasures_iff] at h
+  exact h.1
 
 /-- `eventFun '' extremeMeasures 𝓟 = (eventFun '' 𝓟).extremePoints ℝ`. -/
 lemma eventFun_image_extremeMeasures {Y : Type*} [MeasurableSpace Y]
@@ -428,12 +435,12 @@ def IsFGCS {Y : Type*} [MeasurableSpace Y] (𝓟 : Set (Measure Y)) : Prop :=
 
 /-- Definitional unfolding of `IsFGCS`. -/
 lemma isFGCS_def {Y : Type*} [MeasurableSpace Y] (𝓟 : Set (Measure Y)) :
-    IsFGCS 𝓟 = (IsCredalSet 𝓟 ∧ (extremeMeasures 𝓟).Finite) := rfl
+    IsFGCS 𝓟 = (IsCredalSet 𝓟 ∧ (extremeMeasures 𝓟).Finite) := by rfl
 
 /-- Characterization of `IsFGCS`. -/
-@[simp, grind =] lemma isFGCS_iff {Y : Type*} [MeasurableSpace Y]
+lemma isFGCS_iff {Y : Type*} [MeasurableSpace Y]
     {𝓟 : Set (Measure Y)} :
-    IsFGCS 𝓟 ↔ IsCredalSet 𝓟 ∧ (extremeMeasures 𝓟).Finite := Iff.rfl
+    IsFGCS 𝓟 ↔ IsCredalSet 𝓟 ∧ (extremeMeasures 𝓟).Finite := by rfl
 
 /-- Convex hull `Conv(S)` of a set of probability measures `S : Set (Measure Y)`, realized in
 `Measure Y`. -/
@@ -444,19 +451,20 @@ def credalHull {Y : Type*} [MeasurableSpace Y] (S : Set (Measure Y)) :
 /-- Definitional unfolding of `credalHull`. -/
 lemma credalHull_def {Y : Type*} [MeasurableSpace Y] (S : Set (Measure Y)) :
     credalHull S = { P : Measure Y | IsProbabilityMeasure P ∧
-      eventFun P ∈ convexHull ℝ (eventFun '' S) } := rfl
+      eventFun P ∈ convexHull ℝ (eventFun '' S) } := by rfl
 
 /-- Membership characterization for `credalHull`. -/
-@[simp, grind =] lemma mem_credalHull_iff {Y : Type*} [MeasurableSpace Y]
+lemma mem_credalHull_iff {Y : Type*} [MeasurableSpace Y]
     {S : Set (Measure Y)} {P : Measure Y} :
-    P ∈ credalHull S ↔ IsProbabilityMeasure P ∧ eventFun P ∈ convexHull ℝ (eventFun '' S) :=
-  Iff.rfl
+    P ∈ credalHull S ↔ IsProbabilityMeasure P ∧ eventFun P ∈ convexHull ℝ (eventFun '' S) := by rfl
 
 /-- Every probability measure in `S` belongs to `credalHull S`. -/
 lemma subset_credalHull {Y : Type*} [MeasurableSpace Y] {S : Set (Measure Y)}
     (hprob : ∀ P ∈ S, IsProbabilityMeasure P) :
-    S ⊆ credalHull S := fun P hP ↦
-  ⟨hprob P hP, subset_convexHull ℝ (eventFun '' S) ⟨P, hP, rfl⟩⟩
+    S ⊆ credalHull S := by
+  intro P hP
+  rw [mem_credalHull_iff]
+  exact ⟨hprob P hP, subset_convexHull ℝ (eventFun '' S) ⟨P, hP, rfl⟩⟩
 
 end BasicCredalDefs
 
@@ -787,7 +795,7 @@ def likelihoodFun [Fintype Y] (c : Y → ℝ) (π : EuclideanSpace ℝ Y) : ℝ 
 
 /-- Definitional unfolding of `likelihoodFun`. -/
 lemma likelihoodFun_def [Fintype Y] (c : Y → ℝ) (π : EuclideanSpace ℝ Y) :
-    likelihoodFun c π = ∏ j, π j ^ c j := rfl
+    likelihoodFun c π = ∏ j, π j ^ c j := by rfl
 
 /-- Normalizing-flow likelihood convex hull $\mathcal{P}_{\mathrm{lik}} =
 \mathrm{Conv}(\{\pi \mapsto \prod_j \pi_j^{n_{s,j}^{\mathrm{virt}}}\}_{s})$. -/
@@ -798,7 +806,7 @@ def likelihoodCredalSet {ι : Type*} [Fintype Y] (n : Y → ℝ) (q : ι → Y �
 /-- Definitional unfolding of `likelihoodCredalSet`. -/
 lemma likelihoodCredalSet_def {ι : Type*} [Fintype Y] (n : Y → ℝ) (q : ι → Y → ℝ) :
     likelihoodCredalSet n q =
-      convexHull ℝ (Set.range fun s ↦ likelihoodFun (virtualCounts n (q s))) := rfl
+      convexHull ℝ (Set.range fun s ↦ likelihoodFun (virtualCounts n (q s))) := by rfl
 
 /-- Updating the uniform Dirichlet prior `dirichletMeasure uniformDirichletPrior` with likelihood
 `s` produces `dirichletMeasure (posteriorParams uniformDirichletPrior (virtualCounts n (q s)))`. -/
@@ -832,7 +840,7 @@ def predictiveCredalSet {ι : Type*} [Fintype Y] [Nonempty Y] [MeasurableSpace Y
 lemma predictiveCredalSet_def {ι : Type*} [Fintype Y] [Nonempty Y] [MeasurableSpace Y]
     (n : Y → ℝ) (q : ι → Y → ℝ) (hn : ∀ j, 0 ≤ n j) (hq : ∀ s j, 0 ≤ q s j) :
     predictiveCredalSet n q hn hq =
-      credalHull (Set.range fun s ↦ nfPredictiveMeasure hn (hq s)) := rfl
+      credalHull (Set.range fun s ↦ nfPredictiveMeasure hn (hq s)) := by rfl
 
 /-- Every `predictiveCredalSet` over a finite ensemble index type `ι` is an FGCS. -/
 theorem predictiveCredalSet_isFGCS {ι : Type*} [Finite ι] [Fintype Y] [Nonempty Y]
@@ -867,14 +875,80 @@ theorem extremeMeasures_predictiveCredalSet_nonempty {ι : Type*} [Finite ι] [N
       (by rintro _ ⟨s, rfl⟩; dsimp only; rw [nfPredictiveMeasure_def]; infer_instance)
       ⟨Classical.arbitrary ι, rfl⟩⟩
 
-/-- Updating the uniform Dirichlet prior with any likelihood mixture `L ∈ likelihoodCredalSet n q`
-produces a posterior whose predictive expectation distribution belongs to `predictiveCredalSet`. -/
-theorem posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet
-    {ι : Type*} [Fintype Y] [Nonempty Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
-    {n : Y → ℝ} {q : ι → Y → ℝ} (hn : ∀ j, 0 ≤ n j) (hq : ∀ s j, 0 ≤ q s j)
-    {L : EuclideanSpace ℝ Y → ℝ} (hL : L ∈ likelihoodCredalSet n q) :
-    funToMeasure (fun j ↦ ∫ π, π j ∂(dirichletMeasure uniformDirichletPrior).weighted
-      (fun π ↦ Real.toNNReal (L π))) ∈ predictiveCredalSet n q hn hq := by
+private noncomputable def likelihoodNormConst {ι Y : Type*} [Fintype Y]
+    (n : Y → ℝ) (q : ι → Y → ℝ) (s : ι) : ℝ≥0∞ :=
+  ∫⁻ π, (Real.toNNReal (likelihoodFun (virtualCounts n (q s)) π) : ℝ≥0∞)
+    ∂dirichletMeasure uniformDirichletPrior
+
+private lemma likelihoodFun_ae_bounds {ι Y : Type*} [Fintype Y]
+    {n : Y → ℝ} {q : ι → Y → ℝ} (hn : ∀ j, 0 ≤ n j) (hq : ∀ s j, 0 ≤ q s j) (s : ι) :
+    ∀ᵐ π ∂dirichletMeasure uniformDirichletPrior,
+      0 < likelihoodFun (virtualCounts n (q s)) π ∧
+        likelihoodFun (virtualCounts n (q s)) π ≤ 1 := by
+  let μ : Measure (EuclideanSpace ℝ Y) := dirichletMeasure uniformDirichletPrior
+  have hae_pos : ∀ᵐ π ∂μ, ∀ j, 0 < π j := ae_pos_dirichletMeasure
+  have hae_sum : ∀ᵐ π ∂μ, ∑ j, π j = 1 := ae_sum_eq_one_dirichletMeasure
+  filter_upwards [hae_pos, hae_sum] with π hpos hsum
+  have hunit : ∀ j, 0 < π j ∧ π j ≤ 1 := fun j ↦ by
+    refine ⟨hpos j, ?_⟩
+    rw [← hsum]
+    exact Finset.single_le_sum (fun l _ ↦ (hpos l).le) (Finset.mem_univ j)
+  dsimp only [likelihoodFun]
+  constructor
+  · exact Finset.prod_pos fun j _ ↦ Real.rpow_pos_of_pos (hunit j).1 _
+  · exact Finset.prod_le_one₀ (fun j _ ↦ Real.rpow_nonneg (hunit j).1.le _)
+      fun j _ ↦ Real.rpow_le_one (hunit j).1.le (hunit j).2 (virtualCounts_nonneg hn (hq s) j)
+
+private lemma likelihoodNormConst_pos_ne_top {ι Y : Type*} [Fintype Y] [Nonempty Y]
+    {n : Y → ℝ} {q : ι → Y → ℝ} (hn : ∀ j, 0 ≤ n j) (hq : ∀ s j, 0 ≤ q s j) (s : ι) :
+    0 < likelihoodNormConst n q s ∧ likelihoodNormConst n q s ≠ ⊤ ∧
+      0 < (likelihoodNormConst n q s).toReal := by
+  let μ : Measure (EuclideanSpace ℝ Y) := dirichletMeasure uniformDirichletPrior
+  have hμ_prob : IsProbabilityMeasure μ :=
+    isProbabilityMeasure_dirichletMeasure uniformDirichletPrior_pos
+  let w_gen : EuclideanSpace ℝ Y → ℝ≥0 :=
+    fun π ↦ Real.toNNReal (likelihoodFun (virtualCounts n (q s)) π)
+  have hm_w : Measurable w_gen := by
+    have hm_L : Measurable (likelihoodFun (virtualCounts n (q s))) := by
+      unfold likelihoodFun
+      fun_prop
+    exact hm_L.real_toNNReal
+  have hbounds := likelihoodFun_ae_bounds hn hq s
+  have hpos : 0 < likelihoodNormConst n q s := by
+    by_contra hle
+    have hzero : likelihoodNormConst n q s = 0 := le_antisymm (not_lt.mp hle) bot_le
+    have hae0 : (fun π ↦ (w_gen π : ℝ≥0∞)) =ᵐ[μ] 0 :=
+      (lintegral_eq_zero_iff hm_w.coe_nnreal_ennreal).mp hzero
+    have hbot : ∀ᵐ π ∂μ, False := by
+      filter_upwards [hae0, hbounds] with π h0 hpos'
+      have hne : (w_gen π : ℝ≥0∞) ≠ 0 := by
+        simp only [w_gen, ne_eq, ENNReal.coe_eq_zero, Real.toNNReal_eq_zero]
+        exact not_le.mpr hpos'.1
+      exact hne h0
+    have hμ0 : μ = 0 := by simpa using hbot
+    have h0 := congrArg (fun ν : Measure (EuclideanSpace ℝ Y) ↦ ν Set.univ) hμ0
+    rw [measure_univ] at h0
+    simp at h0
+  have hne_top : likelihoodNormConst n q s ≠ ⊤ := by
+    have hle : likelihoodNormConst n q s ≤ ∫⁻ _ : EuclideanSpace ℝ Y, 1 ∂μ := by
+      refine lintegral_mono_ae ?_
+      filter_upwards [hbounds] with π hπ
+      exact ENNReal.coe_le_one_iff.mpr (Real.toNNReal_le_iff_le_coe.mpr hπ.2)
+    rw [lintegral_const, measure_univ, mul_one] at hle
+    exact ne_top_of_le_ne_top ENNReal.one_ne_top hle
+  exact ⟨hpos, hne_top, ENNReal.toReal_pos hpos.ne' hne_top⟩
+
+private lemma posteriorPredictive_convexComb_eq {ι κ Y : Type*} [Fintype Y] [Nonempty Y]
+    [Fintype κ] {n : Y → ℝ} {q : ι → Y → ℝ} (hn : ∀ j, 0 ≤ n j) (hq : ∀ s j, 0 ≤ q s j)
+    {β : κ → ℝ} (hβ0 : ∀ i, 0 ≤ β i) (hβ1 : ∑ i, β i = 1) (idx : κ → ι)
+    {L : EuclideanSpace ℝ Y → ℝ}
+    (hL_eval : ∀ π, L π = ∑ i, β i * likelihoodFun (virtualCounts n (q (idx i))) π) :
+    let Z_tot := ∑ i, β i * (likelihoodNormConst n q (idx i)).toReal
+    0 < Z_tot ∧
+      ∀ j, ∫ π, π j ∂(dirichletMeasure uniformDirichletPrior).weighted
+        (fun π ↦ Real.toNNReal (L π)) =
+        ∑ i, (β i * (likelihoodNormConst n q (idx i)).toReal / Z_tot) *
+          ((nfPredictiveSimplex hn (hq (idx i))).weights j : ℝ) := by
   classical
   let μ : Measure (EuclideanSpace ℝ Y) := dirichletMeasure uniformDirichletPrior
   have hμ_prob : IsProbabilityMeasure μ :=
@@ -892,38 +966,13 @@ theorem posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet
     dsimp only [L_gen, likelihoodFun]
     fun_prop
   have hm_w : ∀ s, Measurable (w_gen s) := fun s ↦ (hm_L s).real_toNNReal
-  have hL_ae_bounds : ∀ s, ∀ᵐ π ∂μ, 0 < L_gen s π ∧ L_gen s π ≤ 1 := fun s ↦ by
-    filter_upwards [hae_unit] with π hπ
-    dsimp only [L_gen, likelihoodFun]
-    constructor
-    · exact Finset.prod_pos fun j _ ↦ Real.rpow_pos_of_pos (hπ j).1 _
-    · exact Finset.prod_le_one₀ (fun j _ ↦ Real.rpow_nonneg (hπ j).1.le _)
-        fun j _ ↦ Real.rpow_le_one (hπ j).1.le (hπ j).2 (virtualCounts_nonneg hn (hq s) j)
-  let Z : ι → ℝ≥0∞ := fun s ↦ ∫⁻ π, (w_gen s π : ℝ≥0∞) ∂μ
-  have hZ_pos : ∀ s, 0 < Z s := fun s ↦ by
-    by_contra hle
-    have hzero : Z s = 0 := le_antisymm (not_lt.mp hle) bot_le
-    have hae0 : (fun π ↦ (w_gen s π : ℝ≥0∞)) =ᵐ[μ] 0 :=
-      (lintegral_eq_zero_iff (hm_w s).coe_nnreal_ennreal).mp hzero
-    have hbot : ∀ᵐ π ∂μ, False := by
-      filter_upwards [hae0, hL_ae_bounds s] with π h0 hpos
-      have hne : (w_gen s π : ℝ≥0∞) ≠ 0 := by
-        simp only [w_gen, ne_eq, ENNReal.coe_eq_zero, Real.toNNReal_eq_zero]
-        exact not_le.mpr hpos.1
-      exact hne h0
-    have hμ0 : μ = 0 := by simpa using hbot
-    have h0 := congrArg (fun ν : Measure (EuclideanSpace ℝ Y) ↦ ν Set.univ) hμ0
-    rw [measure_univ] at h0
-    simp at h0
-  have hZ_ne_top : ∀ s, Z s ≠ ⊤ := fun s ↦ by
-    have hle : Z s ≤ ∫⁻ _ : EuclideanSpace ℝ Y, 1 ∂μ := by
-      refine lintegral_mono_ae ?_
-      filter_upwards [hL_ae_bounds s] with π hπ
-      exact ENNReal.coe_le_one_iff.mpr (Real.toNNReal_le_iff_le_coe.mpr hπ.2)
-    rw [lintegral_const, measure_univ, mul_one] at hle
-    exact ne_top_of_le_ne_top ENNReal.one_ne_top hle
+  have hL_ae_bounds : ∀ s, ∀ᵐ π ∂μ, 0 < L_gen s π ∧ L_gen s π ≤ 1 :=
+    fun s ↦ likelihoodFun_ae_bounds hn hq s
+  let Z : ι → ℝ≥0∞ := fun s ↦ likelihoodNormConst n q s
+  have hZ_pos : ∀ s, 0 < Z s := fun s ↦ (likelihoodNormConst_pos_ne_top hn hq s).1
+  have hZ_ne_top : ∀ s, Z s ≠ ⊤ := fun s ↦ (likelihoodNormConst_pos_ne_top hn hq s).2.1
   have hZ_real_pos : ∀ s, 0 < (Z s).toReal :=
-    fun s ↦ ENNReal.toReal_pos (hZ_pos s).ne' (hZ_ne_top s)
+    fun s ↦ (likelihoodNormConst_pos_ne_top hn hq s).2.2
   have h_eval_int : ∀ s j,
       ∫ π, (w_gen s π : ℝ) * π j ∂μ =
         (Z s).toReal * ((nfPredictiveSimplex hn (hq s)).weights j : ℝ) := fun s j ↦ by
@@ -936,14 +985,6 @@ theorem posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet
     change ((nfPredictiveSimplex hn (hq s)).weights j : ℝ) =
       (Z s).toReal⁻¹ * ∫ π, (w_gen s π : ℝ) * π j ∂μ at hmean
     rw [hmean, ← mul_assoc, mul_inv_cancel₀ (hZ_real_pos s).ne', one_mul]
-  rw [likelihoodCredalSet_def, mem_convexHull_iff_exists_fintype] at hL
-  obtain ⟨κ, _, β, g_fun, hβ0, hβ1, hg_range, hL_eq⟩ := hL
-  choose idx hidx using fun i ↦ hg_range i
-  have hL_eval : ∀ π, L π = ∑ i, β i * L_gen (idx i) π := fun π ↦ by
-    have h := congrFun hL_eq π
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
-    rw [← h]
-    exact Finset.sum_congr rfl fun i _ ↦ by rw [← hidx i]
   let wL : EuclideanSpace ℝ Y → ℝ≥0 := fun π ↦ Real.toNNReal (L π)
   have hm_wL : Measurable wL := by
     have hmL : Measurable L := by
@@ -971,6 +1012,7 @@ theorem posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet
           (hm_w (idx i)).coe_nnreal_ennreal]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [lintegral_const_mul _ (hm_w (idx i)).coe_nnreal_ennreal]
+    rfl
   have hZ_tot_ne_top : Z_tot ≠ ⊤ := by
     rw [hZ_tot_eq, ENNReal.sum_ne_top]
     intro i _
@@ -1022,38 +1064,61 @@ theorem posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet
         rw [abs_of_nonneg (hπ j).1.le]
         exact (hπ j).2
       simpa using mul_le_mul h1 h2 (abs_nonneg _) zero_le_one
-  let p_post : Y → ℝ := fun j ↦ ∫ π, π j ∂(μ.weighted wL)
-  have hp_post_eq : ∀ j, p_post j =
-      ∑ i, (β i * (Z (idx i)).toReal / Z_tot.toReal) *
-        ((nfPredictiveSimplex hn (hq (idx i))).weights j : ℝ) := fun j ↦ by
-    dsimp only [p_post]
-    rw [Measure.integral_weighted hm_wL.aemeasurable]
-    simp only [NNReal.smul_def, smul_eq_mul]
-    have hae_integrand : (fun π ↦ (wL π : ℝ) * π j) =ᵐ[μ]
-        fun π ↦ ∑ i, β i * ((w_gen (idx i) π : ℝ) * π j) := by
-      filter_upwards [hwL_real_ae] with π hπ
-      rw [hπ, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ ↦ mul_assoc _ _ _
-    rw [integral_congr_ae hae_integrand,
-      integral_finsetSum (Finset.univ : Finset κ)
-        (f := fun i π ↦ β i * ((w_gen (idx i) π : ℝ) * π j))
-        fun i _ ↦ (hint_prod (idx i) j).const_mul _]
-    simp_rw [integral_const_mul, h_eval_int]
-    change Z_tot.toReal⁻¹ * ∑ i, β i * ((Z (idx i)).toReal *
-        ((nfPredictiveSimplex hn (hq (idx i))).weights j : ℝ)) = _
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    ring
-  let α : κ → ℝ := fun i ↦ β i * (Z (idx i)).toReal / Z_tot.toReal
+  refine ⟨hZ_tot_real_eq ▸ hZ_tot_real_pos, fun j ↦ ?_⟩
+  rw [← hZ_tot_real_eq]
+  change ∫ π, π j ∂μ.weighted wL = _
+  rw [Measure.integral_weighted hm_wL.aemeasurable]
+  simp only [NNReal.smul_def, smul_eq_mul]
+  have hae_integrand : (fun π ↦ (wL π : ℝ) * π j) =ᵐ[μ]
+      fun π ↦ ∑ i, β i * ((w_gen (idx i) π : ℝ) * π j) := by
+    filter_upwards [hwL_real_ae] with π hπ
+    rw [hπ, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun i _ ↦ mul_assoc _ _ _
+  rw [integral_congr_ae hae_integrand,
+    integral_finsetSum (Finset.univ : Finset κ)
+      (f := fun i π ↦ β i * ((w_gen (idx i) π : ℝ) * π j))
+      fun i _ ↦ (hint_prod (idx i) j).const_mul _]
+  simp_rw [integral_const_mul, h_eval_int]
+  change Z_tot.toReal⁻¹ * ∑ i, β i * ((Z (idx i)).toReal *
+      ((nfPredictiveSimplex hn (hq (idx i))).weights j : ℝ)) = _
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  ring
+
+/-- Updating the uniform Dirichlet prior with any likelihood mixture `L ∈ likelihoodCredalSet n q`
+produces a posterior whose predictive expectation distribution belongs to `predictiveCredalSet`. -/
+theorem posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet
+    {ι : Type*} [Fintype Y] [Nonempty Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
+    {n : Y → ℝ} {q : ι → Y → ℝ} (hn : ∀ j, 0 ≤ n j) (hq : ∀ s j, 0 ≤ q s j)
+    {L : EuclideanSpace ℝ Y → ℝ} (hL : L ∈ likelihoodCredalSet n q) :
+    funToMeasure (fun j ↦ ∫ π, π j ∂(dirichletMeasure uniformDirichletPrior).weighted
+      (fun π ↦ Real.toNNReal (L π))) ∈ predictiveCredalSet n q hn hq := by
+  rw [likelihoodCredalSet_def, mem_convexHull_iff_exists_fintype] at hL
+  obtain ⟨κ, _, β, g_fun, hβ0, hβ1, hg_range, hL_eq⟩ := hL
+  choose idx hidx using fun i ↦ hg_range i
+  have hL_eval : ∀ π, L π = ∑ i, β i * likelihoodFun (virtualCounts n (q (idx i))) π :=
+    fun π ↦ by
+      have h := congrFun hL_eq π
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at h
+      rw [← h]
+      exact Finset.sum_congr rfl fun i _ ↦ by rw [← hidx i]
+  obtain ⟨hZ_tot_pos, hp_post_eq⟩ := posteriorPredictive_convexComb_eq hn hq hβ0 hβ1 idx hL_eval
+  let Z_tot := ∑ i, β i * (likelihoodNormConst n q (idx i)).toReal
+  let α : κ → ℝ := fun i ↦ β i * (likelihoodNormConst n q (idx i)).toReal / Z_tot
   have hα0 : ∀ i, 0 ≤ α i := fun i ↦
-    div_nonneg (mul_nonneg (hβ0 i) (hZ_real_pos (idx i)).le) hZ_tot_real_pos.le
+    div_nonneg (mul_nonneg (hβ0 i) (likelihoodNormConst_pos_ne_top hn hq (idx i)).2.2.le)
+      hZ_tot_pos.le
   have hα1 : ∑ i, α i = 1 := by
-    simp only [α, ← Finset.sum_div, ← hZ_tot_real_eq]
-    exact div_self hZ_tot_real_pos.ne'
+    simp only [α, ← Finset.sum_div]
+    exact div_self hZ_tot_pos.ne'
+  let p_post : Y → ℝ := fun j ↦
+    ∫ π, π j ∂(dirichletMeasure uniformDirichletPrior).weighted (fun π ↦ Real.toNNReal (L π))
   have hp0 : ∀ j, 0 ≤ p_post j := fun j ↦ by
+    dsimp only [p_post]
     rw [hp_post_eq j]
     exact Finset.sum_nonneg fun i _ ↦ mul_nonneg (hα0 i) (NNReal.coe_nonneg _)
   have hp1 : ∑ j, p_post j = 1 := by
+    dsimp only [p_post]
     simp_rw [hp_post_eq]
     rw [Finset.sum_comm]
     calc
@@ -1061,8 +1126,7 @@ theorem posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet
         = ∑ i, α i * ∑ j, ((nfPredictiveSimplex hn (hq (idx i))).weights j : ℝ) :=
           Finset.sum_congr rfl fun i _ ↦ (Finset.mul_sum _ _ _).symm
       _ = ∑ i, α i * 1 :=
-          Finset.sum_congr rfl fun i _ ↦ by
-            rw [StdSimplex.sum_coe_weights]
+          Finset.sum_congr rfl fun i _ ↦ by rw [StdSimplex.sum_coe_weights]
       _ = 1 := by simpa using hα1
   rw [predictiveCredalSet_def, mem_credalHull_iff_measureToFun (by
     rintro _ ⟨s, rfl⟩; dsimp only; rw [nfPredictiveMeasure_def]; infer_instance)]
@@ -1074,6 +1138,99 @@ theorem posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, nfPredictiveMeasure_def,
     measureToFun_categoricalMeasure]
   exact (hp_post_eq j).symm
+
+/-- Converse surjectivity: every predictive distribution `P ∈ predictiveCredalSet n q hn hq` arises
+by updating the uniform Dirichlet prior with some likelihood mixture `L ∈ likelihoodCredalSet n q`.
+-/
+theorem exists_mem_likelihoodCredalSet_posteriorPredictive_eq
+    {ι : Type*} [Fintype Y] [Nonempty Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
+    {n : Y → ℝ} {q : ι → Y → ℝ} (hn : ∀ j, 0 ≤ n j) (hq : ∀ s j, 0 ≤ q s j)
+    {P : Measure Y} (hP : P ∈ predictiveCredalSet n q hn hq) :
+    ∃ L ∈ likelihoodCredalSet n q,
+      funToMeasure (fun j ↦ ∫ π, π j ∂(dirichletMeasure uniformDirichletPrior).weighted
+        (fun π ↦ Real.toNNReal (L π))) = P := by
+  rw [predictiveCredalSet_def, mem_credalHull_iff_measureToFun (by
+    rintro _ ⟨s, rfl⟩; dsimp only; rw [nfPredictiveMeasure_def]; infer_instance)] at hP
+  obtain ⟨hP_prob, hP_hull⟩ := hP
+  rw [mem_convexHull_iff_exists_fintype] at hP_hull
+  obtain ⟨κ, _, α, g_fun, hα0, hα1, hg_range, hP_eq⟩ := hP_hull
+  have h_ex : ∀ i, ∃ s : ι, measureToFun (nfPredictiveMeasure hn (hq s)) = g_fun i := fun i ↦ by
+    obtain ⟨Q, ⟨s, rfl⟩, hQs⟩ := hg_range i
+    exact ⟨s, hQs⟩
+  choose idx hidx using h_ex
+  let D : ℝ := ∑ i, α i / (likelihoodNormConst n q (idx i)).toReal
+  have hD_pos : 0 < D := by
+    have hex : ∃ i₀ : κ, 0 < α i₀ := by
+      by_contra hno
+      push Not at hno
+      have h0 : ∑ i, α i = 0 := Finset.sum_eq_zero fun i _ ↦ le_antisymm (hno i) (hα0 i)
+      linarith
+    obtain ⟨i₀, hi₀⟩ := hex
+    have hZ0 := (likelihoodNormConst_pos_ne_top hn hq (idx i₀)).2.2
+    refine lt_of_lt_of_le (div_pos hi₀ hZ0) ?_
+    exact Finset.single_le_sum (fun i _ ↦
+      div_nonneg (hα0 i) (likelihoodNormConst_pos_ne_top hn hq (idx i)).2.2.le) (Finset.mem_univ i₀)
+  let β : κ → ℝ := fun i ↦ (α i / (likelihoodNormConst n q (idx i)).toReal) / D
+  have hβ0 : ∀ i, 0 ≤ β i := fun i ↦
+    div_nonneg (div_nonneg (hα0 i) (likelihoodNormConst_pos_ne_top hn hq (idx i)).2.2.le)
+      hD_pos.le
+  have hβ1 : ∑ i, β i = 1 := by
+    simp only [β, ← Finset.sum_div]
+    exact div_self hD_pos.ne'
+  let L : EuclideanSpace ℝ Y → ℝ :=
+    fun π ↦ ∑ i, β i * likelihoodFun (virtualCounts n (q (idx i))) π
+  have hL_mem : L ∈ likelihoodCredalSet n q := by
+    rw [likelihoodCredalSet_def, mem_convexHull_iff_exists_fintype]
+    refine ⟨κ, inferInstance, β, fun i ↦ likelihoodFun (virtualCounts n (q (idx i))),
+      hβ0, hβ1, fun i ↦ ⟨idx i, rfl⟩, ?_⟩
+    ext π
+    simp [L]
+  obtain ⟨_, hp_post_eq⟩ := posteriorPredictive_convexComb_eq hn hq hβ0 hβ1 idx fun _ ↦ rfl
+  let Z_tot := ∑ i, β i * (likelihoodNormConst n q (idx i)).toReal
+  have hZ_tot_eq : Z_tot = D⁻¹ := by
+    dsimp only [Z_tot, β]
+    calc
+      ∑ i, (α i / (likelihoodNormConst n q (idx i)).toReal / D) *
+          (likelihoodNormConst n q (idx i)).toReal
+        = ∑ i, α i / D := Finset.sum_congr rfl fun i _ ↦ by
+            have hZi : (likelihoodNormConst n q (idx i)).toReal ≠ 0 :=
+              (likelihoodNormConst_pos_ne_top hn hq (idx i)).2.2.ne'
+            field_simp [hZi]
+      _ = (∑ i, α i) / D := (Finset.sum_div _ _ _).symm
+      _ = D⁻¹ := by rw [hα1, one_div]
+  refine ⟨L, hL_mem, ?_⟩
+  have hp_eq_measure :
+      (fun j ↦ ∫ π, π j ∂(dirichletMeasure uniformDirichletPrior).weighted
+        (fun π ↦ Real.toNNReal (L π))) = measureToFun P := by
+    ext j
+    rw [hp_post_eq j]
+    have hj := congrFun hP_eq j
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hj
+    rw [← hj]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hZi : (likelihoodNormConst n q (idx i)).toReal ≠ 0 :=
+      (likelihoodNormConst_pos_ne_top hn hq (idx i)).2.2.ne'
+    have hcoeff : β i * (likelihoodNormConst n q (idx i)).toReal / Z_tot = α i := by
+      rw [hZ_tot_eq]
+      dsimp only [β]
+      field_simp [hZi, hD_pos.ne']
+    rw [hcoeff, ← measureToFun_categoricalMeasure, ← nfPredictiveMeasure_def, hidx i]
+  rw [hp_eq_measure, funToMeasure_measureToFun P]
+
+/-- Exact characterization of `predictiveCredalSet`: `P` belongs to `predictiveCredalSet n q hn hq`
+if and only if `P` is the Dirichlet posterior predictive expectation distribution for some
+likelihood mixture `L ∈ likelihoodCredalSet n q`. -/
+theorem mem_predictiveCredalSet_iff_exists_mem_likelihoodCredalSet
+    {ι : Type*} [Fintype Y] [Nonempty Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
+    {n : Y → ℝ} {q : ι → Y → ℝ} (hn : ∀ j, 0 ≤ n j) (hq : ∀ s j, 0 ≤ q s j)
+    {P : Measure Y} :
+    P ∈ predictiveCredalSet n q hn hq ↔
+      ∃ L ∈ likelihoodCredalSet n q,
+        funToMeasure (fun j ↦ ∫ π, π j ∂(dirichletMeasure uniformDirichletPrior).weighted
+          (fun π ↦ Real.toNNReal (L π))) = P :=
+  ⟨exists_mem_likelihoodCredalSet_posteriorPredictive_eq hn hq,
+    fun ⟨_, hL, hEq⟩ ↦
+      hEq ▸ posteriorPredictive_mem_predictiveCredalSet_of_mem_likelihoodCredalSet hn hq hL⟩
 
 end LikelihoodAndPredictiveCredal
 

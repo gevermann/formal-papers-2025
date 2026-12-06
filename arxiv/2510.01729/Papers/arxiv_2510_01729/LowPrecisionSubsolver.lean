@@ -18,8 +18,8 @@ public import Papers.arxiv_2510_01729.LowPrecisionSubsolverCore
 This module proves the low-scale coordinate certificate (`subsolver_t_lo_cert`), the low-scale
 iteration bound (`subsolver_bound_t_lo`), and the full complexity and correctness guarantee
 (`subsolverMaxSteps_le`, `subsolver_guarantee`) for Algorithm 2 (`\subsolver(A, b, \epsilon, M)`)
-of Ene–Nguyen–Vladu (`arXiv:2510.01729v1`). Algorithm 2 definitions, invariant, Case-1/3 lemmas,
-and the `T_hi` counterexample/repair live in `Papers.«arxiv-2510.01729».LowPrecisionSubsolverCore`.
+of Ene–Nguyen–Vladu (`arXiv:2510.01729v1`). Algorithm 2 definitions, invariant, Case 1/3 lemmas,
+and the `T_hi` counterexample/repair live in `Papers.arxiv_2510_01729.LowPrecisionSubsolverCore`.
 
 ## Main declarations
 
@@ -27,10 +27,10 @@ and the `T_hi` counterexample/repair live in `Papers.«arxiv-2510.01729».LowPre
 - **Complexity and guarantee**: `subsolverBound`, `subsolverMaxSteps`, `subsolverMaxSteps_le`,
   `subsolver_guarantee`.
 
-## Source correspondence and errata
+## Source correspondence and notes
 
 - `low-precision.tex:63-105` and `omitted-proofs.tex:217-226, 315-408`.
-- **Errata**: `omitted-proofs.tex:333` (`\label{lem-t-lo-cert}`) writes `x_i^(t)` instead of
+- **Notes**: `omitted-proofs.tex:333` (Lemma D.7) writes `x_i^(t)` instead of
   `|x_i^(t)|`; `subsolver_t_lo_cert` bounds `|x_i^(t)|` directly.
 -/
 
@@ -175,7 +175,7 @@ private lemma t_lo_coord_abs {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ
     linarith [mul_nonneg (by linarith : 0 ≤ 1 + ε / 2)
       (Real.sqrt_nonneg (r i ^ (q - 1) / lpNormVec q r ^ (q - 1)))]
 
-/-- Low-scale coordinate certificate (`\label{lem-t-lo-cert}`, `omitted-proofs.tex:315-362`). -/
+/-- Low-scale coordinate certificate (Lemma D.7, `omitted-proofs.tex:315-362`). -/
 theorem subsolver_t_lo_cert {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     (hn : 0 < n) {p ε M : ℝ} (hp : 1 < p) (hε : 0 < ε) (hM : 0 < M)
     {T_pre : ℕ} (h_enter : lpNormVec (p / (p - 1)) (subsolverIterR A b p ε M T_pre) ≤ 1 / ε)
@@ -324,7 +324,7 @@ theorem subsolver_t_lo_cert {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
   rw [show (T'_lo.card : ℝ) * ε ^ ((q + 1) / 2) / 2 = ε ^ ((q + 1) / 2) * (T'_lo.card / 2) by ring,
     ← hexp_eq, Real.rpow_add hε, Real.rpow_one]
   ring_nf; exact le_rfl
-/-- Low-scale iteration bound (`\label{lem:bound-t-lo}`, `omitted-proofs.tex:217-219, 366-408`)
+/-- Low-scale iteration bound (Lemma D.5, `omitted-proofs.tex:217-219, 366-408`)
 using `prod_lb_formal`. -/
 theorem subsolver_bound_t_lo {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     (hn : 0 < n) {p ε M : ℝ} (hp : 1 < p) (hε : 0 < ε) (hε1 : ε < 1) (hM : 0 < M)
@@ -823,7 +823,7 @@ private lemma loSet_card_le_bound {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d �
             hlog_pos.le
       _ ≤ _ := by nlinarith
 
-/-- Final convergence and correctness guarantee for Algorithm 2 (`\label{lem:final-time}`,
+/-- Final convergence and correctness guarantee for Algorithm 2 (Lemma D.6,
 `omitted-proofs.tex:222-226`). -/
 theorem subsolver_guarantee {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     (hn : 0 < n) {p ε M : ℝ} (hp : 1 < p) (hε : 0 < ε) (hε_hi : ε ≤ (Real.sqrt 5 - 1) / 2)

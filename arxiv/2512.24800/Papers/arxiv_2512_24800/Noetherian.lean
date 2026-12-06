@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amaresh Mahato, Sampad Das, and Manasi
-   Mandal, "A Study of S-primary Ideals in Commutative Semirings", arXiv:2512.24800,
+   Mandal, "A Study of S-primary Ideals in Commutative Semirings", arXiv:2512.24800v1,
    https://arxiv.org/abs/2512.24800v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,8 +12,8 @@ module
 
 public import Papers.arxiv_2512_24800.Defs
 public import TauCeti.RingTheory.GrothendieckRing
-public import Mathlib.GroupTheory.MonoidLocalization.GrothendieckGroup
 
+import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Logic.Encodable.Basic
 import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
 import Mathlib.RingTheory.Localization.Ideal
@@ -35,10 +35,10 @@ The first three decomposition results (`IsSKIrreducible.isSKPrimary`,
 additively cancellative, yoked, commutative `S`-Noetherian semirings, generalizing the paper's
 `IsZerosumfree` setting (`[IsZerosumfree R]` is unused and omitted via `omit [IsZerosumfree R] in`,
 while the `ℕ` witnesses satisfy all paper hypotheses including `IsZerosumfree ℕ`). Moreover,
-`exists_finset_isSPrime_inf_eq_radical` (`Corollary`, `main.tex:265–267`) holds unconditionally for
-every commutative `S`-Noetherian semiring without `[IsCancelAdd R]`, `[IsZerosumfree R]`, or
-`[IsYoked R]`. Counterexamples for Lemma 1, the line 218 proof gap, and the non-cancellative
-Existence Theorem live in `Counterexamples.lean`.
+`exists_finset_isSPrime_inf_eq_radical` (`Corollary 1.9`, `main.tex:265–267`) holds unconditionally
+for every commutative `S`-Noetherian semiring without `[IsCancelAdd R]`, `[IsZerosumfree R]`, or
+`[IsYoked R]`. Counterexamples for Lemma 1.5, the line 218 proof gap, and the non-cancellative
+Theorem 1.8 live in `Counterexamples.lean`.
 
 ## Main declarations
 
@@ -57,17 +57,17 @@ Existence Theorem live in `Counterexamples.lean`.
 
 ## Source correspondence
 
-* `arXiv:2512.24800` (`main.tex`):
-  - Lemma 1 (`\label{1}`, lines 159–170): `IsSNoetherian.forall_isSStationary`,
+* `arXiv:2512.24800v1` (`main.tex`):
+  - Lemma 1.5 (lines 159–170): `IsSNoetherian.forall_isSStationary`,
     `isSNoetherian_of_forall_isSMaximalIn`, `IsSNoetherian.forall_isSMaximalIn`,
     `isSNoetherian_iff_forall_isSMaximalIn_of_comm`, `isSNoetherian_tfae`,
     `isSNoetherian_iff_forall_isSStationary`, `isSNoetherian_iff_forall_isSMaximalIn`.
-  - Theorem 2 (`\label{2}`, lines 198–200): `IsSKIrreducible.isSKPrimary`,
+  - Theorem 1.6 (lines 198–200): `IsSKIrreducible.isSKPrimary`,
     `isSKIrreducible_isSKPrimary_witness_nat`.
-  - Theorem (Existence of `S`-`k`-primary decomposition, lines 242–259):
+  - Theorem 1.8 (Existence of `S`-`k`-primary decomposition, lines 242–259):
     `exists_finset_isSKIrreducible_inf_eq`, `exists_finset_isSKPrimary_inf_eq`,
     `exists_finset_isSKPrimary_witness_nat`.
-  - Corollary (lines 265–267): `exists_finset_isSKPrime_inf_eq_radical`,
+  - Corollary 1.9 (lines 265–267): `exists_finset_isSKPrime_inf_eq_radical`,
     `exists_finset_isSPrime_inf_eq_radical`.
   - Counterexamples (`Papers/arxiv_2512_24800/Counterexamples.lean`):
     `exists_forall_isSStationary_not_isSNoetherian`,
@@ -76,7 +76,7 @@ Existence Theorem live in `Counterexamples.lean`.
 
 ## Formalization notes
 
-* Lemma 1 (lines 159–170): `(1) → (2)` and `(3) → (1)` hold for every semiring `R` and
+* Lemma 1.5 (lines 159–170): `(1) → (2)` and `(3) → (1)` hold for every semiring `R` and
   submonoid `S`, and for every commutative semiring `R`, `(1) → (3)` and `(1) ↔ (3)` hold
   unconditionally without countability (`IsSNoetherian.forall_isSMaximalIn`,
   `isSNoetherian_iff_forall_isSMaximalIn_of_comm`) via localization at `S`. For general
@@ -85,11 +85,11 @@ Existence Theorem live in `Counterexamples.lean`.
   (`not_exists_uniform_ideal_of_not_isSMaximalIn_mvPolynomial` in `Defs.lean`), and for
   uncountable `S` the `(2) → (1)` and `(2) → (3)` implications fail even over commutative rings
   (`exists_forall_isSStationary_not_isSNoetherian` in `Counterexamples.lean`).
-* Theorem 2 proof (line 218): `k`-closure does not distribute over intersections in general
+* Theorem 1.6 proof (line 218): `k`-closure does not distribute over intersections in general
   additively cancellative, zerosumfree, yoked commutative semirings
   (`exists_not_subtractiveClosure_inf_eq_of_isYoked` in `Counterexamples.lean`), and
   `s * (I ⊓ J) ⊆ A` need not imply `s * (I.subtractiveClosure ⊓ J.subtractiveClosure) ⊆ A`;
-  Theorem 2 and the existence decompositions are proved instead via the Grothendieck ring bridge
+  Theorem 1.6 and the existence decompositions are proved instead via the Grothendieck ring bridge
   (`GrothendieckRing`), maximum colon ideals, and localization.
 * `IsZerosumfree` generalization and necessity of standing hypotheses (lines 198–200, 242–267):
   `IsSKIrreducible.isSKPrimary`, `exists_finset_isSKPrimary_inf_eq`, and
@@ -97,15 +97,15 @@ Existence Theorem live in `Counterexamples.lean`.
   `S`-Noetherian semirings, generalizing the paper's `IsZerosumfree` setting (`[IsZerosumfree R]`
   is unused and omitted via `omit [IsZerosumfree R] in`, while the `ℕ` witnesses
   `isSKIrreducible_isSKPrimary_witness_nat` and `exists_finset_isSKPrimary_witness_nat` satisfy
-  all paper hypotheses including `IsZerosumfree ℕ`). Conversely, the Existence Theorem
+  all paper hypotheses including `IsZerosumfree ℕ`). Conversely, Theorem 1.8
   (`main.tex:242–244`) fails without additive cancellation and yokedness even for a finite
   zerosumfree commutative semiring (`not_exists_finset_isSKPrimary_inf_eq_of_not_isCancelAdd` in
-  `Counterexamples.lean`), whereas `exists_finset_isSPrime_inf_eq_radical` (`Corollary`,
+  `Counterexamples.lean`), whereas `exists_finset_isSPrime_inf_eq_radical` (`Corollary 1.9`,
   `main.tex:265–267`) holds unconditionally for every commutative `S`-Noetherian semiring without
   `[IsCancelAdd R]`, `[IsZerosumfree R]`, or `[IsYoked R]`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_24800
 
@@ -157,13 +157,13 @@ private lemma isNoetherianRing_localization_of_isSNoetherian {R' : Type*} [CommS
     rw [hy_repr]
     exact Ideal.mul_mem_left _ _ hmap_mem
 
-/-! ### Lemma 1: Characterizations of `S`-Noetherian semirings -/
+/-! ### Lemma 1.5: Characterizations of `S`-Noetherian semirings -/
 
 section Lemma1
 
 variable {R : Type*} [Semiring R]
 
-/-- **(1) → (2) of Lemma 1**: In an `S`-Noetherian semiring, every ascending chain of ideals is
+/-- **(1) → (2) of Lemma 1.5**: In an `S`-Noetherian semiring, every ascending chain of ideals is
 `S`-stationary. -/
 theorem IsSNoetherian.forall_isSStationary {S : Submonoid R} [IsSNoetherian R S]
     (f : ℕ →o Ideal R) : IsSStationary S f := by
@@ -179,7 +179,7 @@ theorem IsSNoetherian.forall_isSStationary {S : Submonoid R} [IsSNoetherian R S]
     f.monotone (Finset.le_sup (Finset.mem_attach t ⟨y, hy⟩)) (hidx ⟨y, hy⟩)
   exact hspan (hmul x (Submodule.mem_iSup_of_directed f f.monotone.directed_le |>.mpr ⟨k, hx⟩))
 
-/-- **(3) → (1) of Lemma 1**: If every nonempty collection of ideals has an `S`-maximal element,
+/-- **(3) → (1) of Lemma 1.5**: If every nonempty collection of ideals has an `S`-maximal element,
 then `R` is `S`-Noetherian. -/
 theorem isSNoetherian_of_forall_isSMaximalIn (S : Submonoid R)
     (hmax : ∀ F : Set (Ideal R), F.Nonempty → ∃ M ∈ F, IsSMaximalIn M S F) :
@@ -253,7 +253,7 @@ section Lemma1TFAE
 
 variable {R : Type*} [Semiring R]
 
-/-- **Lemma 1**: For a semiring `R` and countable submonoid `S`, `S`-Noetherianity,
+/-- **Lemma 1.5**: For a semiring `R` and countable submonoid `S`, `S`-Noetherianity,
 `S`-stationarity of all ascending chains of ideals, and existence of `S`-maximal elements in every
 nonempty family of ideals are equivalent. -/
 theorem isSNoetherian_tfae (S : Submonoid R) [Countable S] :
@@ -280,7 +280,7 @@ end Lemma1TFAE
 
 section Lemma1Comm
 
-/-- **Unconditional (1) → (3) of Lemma 1 for commutative semirings**: In any
+/-- **Unconditional (1) → (3) of Lemma 1.5 for commutative semirings**: In any
 `S`-Noetherian commutative semiring (without countability of `S`), every nonempty family of ideals
 contains an `S`-maximal element. -/
 theorem IsSNoetherian.forall_isSMaximalIn {R : Type*} [CommSemiring R] {S : Submonoid R}
@@ -346,7 +346,7 @@ theorem IsSNoetherian.forall_isSMaximalIn {R : Type*} [CommSemiring R] {S : Subm
   rw [heq_mul]
   exact hspan_M (s * x) (hmul x hxC)
 
-/-- **Unconditional (1) ↔ (3) of Lemma 1 for commutative semirings**: A commutative
+/-- **Unconditional (1) ↔ (3) of Lemma 1.5 for commutative semirings**: A commutative
 semiring `R` is `S`-Noetherian (for any submonoid `S`, without countability) if and only if every
 nonempty collection of ideals of `R` has an `S`-maximal element. -/
 theorem isSNoetherian_iff_forall_isSMaximalIn_of_comm (R : Type*) [CommSemiring R]
@@ -684,7 +684,7 @@ end GrothendieckRing
 
 end GrothendieckRingBridge
 
-/-! ### Theorem 2, existence of `S`-`k`-primary decomposition, and radical corollary -/
+/-! ### Theorem 1.6, Theorem 1.8, and Corollary 1.9 -/
 
 section SemiringColonHelpers
 
@@ -997,7 +997,7 @@ section MainDecompTheorems
 variable {R : Type*} [CommSemiring R] [IsCancelAdd R] [IsZerosumfree R] [IsYoked R]
 
 omit [IsZerosumfree R] in
-/-- **Theorem 2**: In all additively cancellative, yoked, commutative
+/-- **Theorem 1.6**: In all additively cancellative, yoked, commutative
 `S`-Noetherian semirings, every `S`-`k`-irreducible ideal is `S`-`k`-primary. This generalizes
 the paper's `IsZerosumfree` setting (`[IsZerosumfree R]` is unused and omitted via
 `omit [IsZerosumfree R] in`), while `isSKIrreducible_isSKPrimary_witness_nat` witnesses all paper
@@ -1011,9 +1011,9 @@ theorem IsSKIrreducible.isSKPrimary {S : Submonoid R} [IsSNoetherian R S] {A : I
       ((GrothendieckRing.isSKIrreducible_iff_map hA.isSubtractive S).mp hA))
 
 omit [IsZerosumfree R] in
-/-- **Existence of `S`-`k`-primary decomposition**: In all additively cancellative, yoked,
-commutative `S`-Noetherian semirings, every `k`-ideal `I` disjoint from `S` is a nonempty finite
-intersection of `S`-`k`-primary ideals. This generalizes the paper's `IsZerosumfree` setting
+/-- **Theorem 1.8 (Existence of `S`-`k`-primary decomposition)**: In all additively cancellative,
+yoked, commutative `S`-Noetherian semirings, every `k`-ideal `I` disjoint from `S` is a nonempty
+finite intersection of `S`-`k`-primary ideals. This generalizes the paper's `IsZerosumfree` setting
 (`[IsZerosumfree R]` is unused and omitted via `omit [IsZerosumfree R] in`), while
 `exists_finset_isSKPrimary_witness_nat` witnesses all paper hypotheses including
 `IsZerosumfree ℕ`. -/
@@ -1024,11 +1024,11 @@ theorem exists_finset_isSKPrimary_inf_eq {S : Submonoid R} [IsSNoetherian R S] {
   exact ⟨t, ht_ne, ht_inf, fun Q hQ ↦ (ht_irr Q hQ).isSKPrimary⟩
 
 omit [IsZerosumfree R] in
-/-- **Corollary (lines 265–267, `S`-`k`-prime form)**: In all additively cancellative, yoked,
-commutative `S`-Noetherian semirings, for every `k`-ideal `I` disjoint from `S`, `I.radical` is
-a nonempty finite intersection of `S`-`k`-prime ideals, generalizing the paper's `IsZerosumfree`
-setting (`[IsZerosumfree R]` is unused and omitted via `omit [IsZerosumfree R] in`, while `ℕ`
-witnesses satisfy all paper hypotheses including `IsZerosumfree ℕ`). -/
+/-- **Corollary 1.9 (`S`-`k`-prime form, `main.tex:265–267`)**: In all additively cancellative,
+yoked, commutative `S`-Noetherian semirings, for every `k`-ideal `I` disjoint from `S`,
+`I.radical` is a nonempty finite intersection of `S`-`k`-prime ideals, generalizing the paper's
+`IsZerosumfree` setting (`[IsZerosumfree R]` is unused and omitted via `omit [IsZerosumfree R] in`,
+while `ℕ` witnesses satisfy all paper hypotheses including `IsZerosumfree ℕ`). -/
 theorem exists_finset_isSKPrime_inf_eq_radical {S : Submonoid R} [IsSNoetherian R S] {I : Ideal R}
     (hI : I.IsSubtractive) (hdisj : Disjoint (I : Set R) S) :
     ∃ t : Finset (Ideal R), t.Nonempty ∧ t.inf id = I.radical ∧ ∀ P ∈ t, IsSKPrime P S := by
@@ -1054,7 +1054,7 @@ end MainDecompTheorems
 
 section SPrimeRadicalDecomp
 
-/-- **Corollary (lines 265–267)**: In any commutative `S`-Noetherian semiring `R` (without
+/-- **Corollary 1.9 (`main.tex:265–267`)**: In any commutative `S`-Noetherian semiring `R` (without
 assuming `[IsCancelAdd R]`, `[IsZerosumfree R]`, or `[IsYoked R]`), for every `k`-ideal `I`
 disjoint from `S`, `I.radical` is a nonempty finite intersection of `S`-prime ideals. -/
 theorem exists_finset_isSPrime_inf_eq_radical {R : Type*} [CommSemiring R] {S : Submonoid R}
@@ -1244,7 +1244,7 @@ private lemma isNoetherianRing_nat : IsNoetherianRing ℕ := by
 private lemma isSNoetherian_nat (S : Submonoid ℕ) : IsSNoetherian ℕ S :=
   @IsNoetherianRing.to_isSNoetherian ℕ _ isNoetherianRing_nat S
 
-/-- Non-degenerate witness on `ℕ` for Theorem 2: `Ideal.span {12}` is
+/-- Non-degenerate witness on `ℕ` for Theorem 1.6: `Ideal.span {12}` is
 `(Submonoid.powers 2)`-`k`-irreducible and hence `(Submonoid.powers 2)`-`k`-primary. -/
 theorem isSKIrreducible_isSKPrimary_witness_nat :
     IsSKIrreducible (span {(12 : ℕ)}) (Submonoid.powers 2) ∧
@@ -1253,9 +1253,9 @@ theorem isSKIrreducible_isSKPrimary_witness_nat :
   exact ⟨isSKIrreducible_powers_two_span_twelve_nat,
     isSKIrreducible_powers_two_span_twelve_nat.isSKPrimary⟩
 
-/-- Non-degenerate witness on `ℕ` for the `S`-`k`-primary decomposition existence theorem:
-`Ideal.span {60}` is a subtractive ideal disjoint from `Submonoid.powers 2` admitting a nonempty
-finite intersection of `(Submonoid.powers 2)`-`k`-primary ideals. -/
+/-- Non-degenerate witness on `ℕ` for Theorem 1.8: `Ideal.span {60}` is a subtractive ideal
+disjoint from `Submonoid.powers 2` admitting a nonempty finite intersection of
+`(Submonoid.powers 2)`-`k`-primary ideals. -/
 theorem exists_finset_isSKPrimary_witness_nat :
     (span {(60 : ℕ)}).IsSubtractive ∧
       Disjoint (span {(60 : ℕ)} : Set ℕ) (Submonoid.powers 2) ∧

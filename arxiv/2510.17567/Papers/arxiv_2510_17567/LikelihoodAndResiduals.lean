@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Maximum Likelihood Log-Likelihood and Quantile Residuals
 
-This module formalizes Section 3.4 ("Estimation", Equation 14 `\label{MOBXIImle}`,
+This module formalizes Section 3.4 ("Estimation", Equation 14,
 lines 304–312 of `artigo_MOBXII-G.tex`) and Section 6.3 ("COVID-19 data", unlabelled display at
 line 604) of Ferreira and Cordeiro (`arXiv:2510.17567v1`):
 
@@ -43,7 +43,7 @@ line 604) of Ferreira and Cordeiro (`arXiv:2510.17567v1`):
 
 ## Source correspondence
 
-* `\label{MOBXIImle}` (Equation 14, lines 307–308) in
+* Section 3.4, Equation 14 (lines 307–308) in
   `artigo_MOBXII-G.tex`: `mobxiiSampleLogLik`,
   `mobxiiSampleLogLikExpanded`, `mobxiiSampleLogLik_eq_expanded`.
 * Section 6.3 (unlabelled display, line 604) in
@@ -52,7 +52,7 @@ line 604) of Ferreira and Cordeiro (`arXiv:2510.17567v1`):
 
 ## Formalization notes
 
-* In Equation (14) (`\label{MOBXIImle}`, lines 307–308 of `artigo_MOBXII-G.tex`), the printed
+* In Equation (14) (lines 307–308 of `artigo_MOBXII-G.tex`), the printed
   display omits the baseline log-density sum $\sum_{i=1}^n \log g(x_i)$ and prints the coefficient
   of the final sum as $-1$ rather than $-(\lambda + 1)$ (see `Errata.lean` for a concrete
   counterexample on `kumaraswamyMeasure 1 1`).
@@ -65,15 +65,17 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2510_17567
 
-/-! ### Section 3.4: Maximum Likelihood Log-Likelihood (Equation 14, `\label{MOBXIImle}`) -/
+/-! ### Section 3.4: Maximum Likelihood Log-Likelihood (Equation 14) -/
 
 /-- True i.i.d. sample log-likelihood $\ell(\bm{\theta}) = \sum_{i=1}^n \log f(x_i)$ for the
 MOBXII-G family. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiSampleLogLik (G g : ℝ → ℝ) (τ lam : ℝ) {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, Real.log (mobxiiPdf G g τ lam (x i))
 
 /-- Expanded i.i.d. MOBXII-G sample log-likelihood restoring $+\sum_{i=1}^n \log g(x_i)$ and
 $-(\lambda + 1)$ on the final logarithmic sum. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiSampleLogLikExpanded (G g : ℝ → ℝ) (τ lam : ℝ) {n : ℕ}
     (x : Fin n → ℝ) : ℝ :=
   (n : ℝ) * (τ * Real.log 2 + Real.log τ + Real.log lam) +
@@ -84,9 +86,10 @@ noncomputable def mobxiiSampleLogLikExpanded (G g : ℝ → ℝ) (τ lam : ℝ) 
     (lam + 1) * ∑ i : Fin n, Real.log (1 + (2 * G (x i) /
       (2 - G (x i) * (1 + G (x i)))) ^ τ)
 
-/-- The printed expression in Equation (14) (`\label{MOBXIImle}`, lines 307–308 of
+/-- The printed expression in Equation (14) (lines 307–308 of
 `artigo_MOBXII-G.tex`), which omits $\sum_{i=1}^n \log g(x_i)$ and prints $-1$ in place of
 $-(\lambda + 1)$ on the final logarithmic sum. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiSampleLogLikPaperPrinted (G : ℝ → ℝ) (τ lam : ℝ) {n : ℕ}
     (x : Fin n → ℝ) : ℝ :=
   (n : ℝ) * (τ * Real.log 2 + Real.log τ + Real.log lam) +
@@ -189,6 +192,7 @@ theorem mobxiiSampleLogLikExpanded_sub_paperPrinted (G g : ℝ → ℝ) (τ lam 
 /-- Quantile residual $qr_i = \Phi^{-1}(F_Z(\hat{z}_i))$ for the LMOBXIIW regression model, where
 $\Phi^{-1} = \mathrm{ProbabilityTheory.stdNormalQuantile}$ and
 $\hat{z}_i = (y_i - \bm{v}_i^\top \hat{\bm{\eta}})/\hat{\sigma}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lmobxiiwQuantileResidual {p : ℕ} (y : ℝ) (v η : Fin p → ℝ)
     (τ lam σ : ℝ) : ℝ :=
   stdNormalQuantile (stdLmobxiiwCdf τ lam (lmobxiiwResidual y v η σ))

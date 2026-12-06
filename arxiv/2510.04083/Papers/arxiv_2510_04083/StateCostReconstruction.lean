@@ -27,29 +27,27 @@ This module formalizes Section 4 (Part 2) of `arXiv:2510.04083v1`
 (LMI) reconstructions of the state cost matrix `Q` and terminal cost matrix `F` when the control
 cost matrix `R ≻ 0` and feedback gain trajectory `K(t)` are given:
 
-1. **Particular DRE decomposition (`\label{lemma:Pt_representation_by_R}`,
-   `\label{equ:GivenR_vectorYt}`)**: `particularP0`, `terminalF0`, `residualG`, and
+1. **Particular DRE decomposition (Lemma 4.4, Eq. (23), `jssc-module.tex:692-705`)**:
+`particularP0`, `terminalF0`, `residualG`, and
    `dre_sub_particularP0_props`, showing that `Y(t) = P(t) - P₀(t)` is symmetric, satisfies
    `Y'(t) = -Aᵀ Y(t) - Y(t) A - Q - G(t)` with terminal value `Y(t_f) = F - F₀`, and satisfies
    `Bᵀ Y(t) = 0` on `[t₀, t_f]`.
-2. **Higher-order derivative trajectory relations (`\label{equ:nsquare_derivatives_Yt}`,
-   `\label{equ:nsquare_derivatives_Yt_dn}`, `\label{equ:nsquare_derivatives_Yt_f}`)**:
+2. **Higher-order derivative trajectory relations (Eqs. (26)–(28), `jssc-module.tex:743-751`)**:
    `obsResidualVec` (`g(t)`) and the linear algebraic constraints relating `(F - F₀).vech`,
    `Q.vech`, and `g(t_f)` via `kroneckerObsHDup` and `kroneckerObsNDup`.
 3. **Analytical recovery for Problem 2(a) under controllability
-   (`\label{theorem:GivenRstar_QFstar_unique}`, `\label{equ:Qstar_RFgiven_ABcontrol}`,
-   `\label{equ:Fstar_RQgiven_ABcontrol}`)**: `recoveredQOfControllable`,
+   (Theorem 4.5, Eqs. (24)–(25), `jssc-module.tex:711-727`)**: `recoveredQOfControllable`,
    `recoveredFTildeOfControllable`, `recoveredFOfControllable`, and singleton uniqueness of
    `problem2aQSolutions` and `problem2aFSolutions`.
 4. **LMI solution-space characterization for uncontrollable systems
-   (`\label{proposition:GivenRstar_QFstar_notunique}`)**:
+   (Proposition 4.6, `jssc-module.tex:791-819`)**:
    `mem_problem2aQSolutions_iff_exists_span_ker` and `mem_problem2aFSolutions_iff_exists_span_ker`.
-5. **Joint reconstruction of `(Q, F)` from `R` alone (`\label{proposition:P2b_onlyR_given}` &
-   Remark 3)**: `obsUQ`, `obsMQ`, `obsSQ`, `recoveredQOnlyR`,
+5. **Joint reconstruction of `(Q, F)` from `R` alone (Proposition 4.7 & Remark 4.8,
+`jssc-module.tex:831-869`)**: `obsUQ`, `obsMQ`, `obsSQ`, `recoveredQOnlyR`,
    `problem2bSolutions_eq_singleton_of_injective_obsMQ`, and
    `mem_problem2bSolutions_imp_exists_span_ker_obsMQ`.
 6. **Concrete `Fin 2` witnesses**: controllable and uncontrollable `Fin 2` systems verifying
-   Lemma 4, Theorem 4, Proposition 6, and Proposition 7.
+   Lemma 4.4, Theorem 4.5, Proposition 4.6, and Proposition 4.7.
 
 ## Main declarations
 
@@ -73,27 +71,25 @@ cost matrix `R ≻ 0` and feedback gain trajectory `K(t)` are given:
 
 Corresponds to `arXiv:2510.04083v1`
 (`jssc-module.tex`, lines 680–870):
-- `\label{lemma:Pt_representation_by_R}`, `\label{equ:GivenR_vectorYt}`: `particularP0`,
+- Lemma 4.4, Eq. (23) (`jssc-module.tex:692-705`): `particularP0`,
   `terminalF0`, `residualG`, `dre_sub_particularP0_props`.
-- `\label{equ:nsquare_derivatives_Yt}`, `\label{equ:nsquare_derivatives_Yt_dn}`,
-  `\label{equ:nsquare_derivatives_Yt_f}`: `obsResidualVec`,
+- Eqs. (26)–(28) (`jssc-module.tex:743-751`): `obsResidualVec`,
   `kroneckerObsHDup_mulVec_vech_add_kroneckerObsNDup_mulVec_vech_add_obsResidualVec_eq_zero_on`,
   and its terminal evaluation at `t_f`.
-- `\label{theorem:GivenRstar_QFstar_unique}`, `\label{equ:Qstar_RFgiven_ABcontrol}`,
-  `\label{equ:Fstar_RQgiven_ABcontrol}`: `recoveredQOfControllable`,
+- Theorem 4.5, Eqs. (24)–(25) (`jssc-module.tex:711-727`): `recoveredQOfControllable`,
   `recoveredFTildeOfControllable`, `recoveredFOfControllable`,
   `eq_recoveredQOfControllable_and_problem2aQSolutions_eq_singleton`,
   `eq_recoveredFOfControllable_and_problem2aFSolutions_eq_singleton`.
-- `\label{proposition:GivenRstar_QFstar_notunique}`, `\label{equ:GivenRF_DQplus_not_unique}`,
-  `\label{equ:GivenRQ_DFplus_not_unique}`: `mem_problem2aQSolutions_iff_exists_span_ker`,
+- Proposition 4.6, Eqs. (32), (35) (`jssc-module.tex:791-819`):
+  `mem_problem2aQSolutions_iff_exists_span_ker`,
   `mem_problem2aFSolutions_iff_exists_span_ker`.
-- `\label{proposition:P2b_onlyR_given}`, `\label{equ:MQ_UQ_expression}`,
-  `\label{equ:GivenR_only_Qstar_unique}`: `obsUQ`, `obsMQ`, `obsSQ`, `recoveredQOnlyR`,
+- Proposition 4.7, Eqs. (38)–(39) (`jssc-module.tex:831-844`): `obsUQ`, `obsMQ`, `obsSQ`,
+  `recoveredQOnlyR`,
   `obsMQ_mulVec_vech_eq_obsSQ`, `problem2bSolutions_eq_singleton_of_injective_obsMQ`,
   `mem_problem2bSolutions_imp_exists_span_ker_obsMQ`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory Set
 open scoped Kronecker Matrix Topology
@@ -190,15 +186,15 @@ private lemma normalEq_solve_of_injective {α β : Type*} [Fintype α] [Fintype 
 
 end PrivateHelpers
 
-/-! ### 1. Particular DRE Solution and Residual Trajectory (Lemma 4) -/
+/-! ### 1. Particular DRE Solution and Residual Trajectory (Lemma 4.4) -/
 
 section Lemma4
 
 variable {n m : ℕ}
 
 /-- Particular matrix `P₀ = -Kᵀ * R * (R * K * B)† * R * K` satisfying `Bᵀ * P₀ = -R * K`
-(`\label{lemma:Pt_representation_by_R}`). -/
-noncomputable def particularP0 (B : Matrix (Fin n) (Fin m) ℝ)
+(Lemma 4.4, `jssc-module.tex:692`). -/
+@[expose] noncomputable def particularP0 (B : Matrix (Fin n) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (K : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   -(Kᵀ * R * (R * K * B).pinv * R * K)
@@ -214,8 +210,8 @@ theorem particularP0_apply (B : Matrix (Fin n) (Fin m) ℝ)
     particularP0 B R K i j = (-(Kᵀ * R * (R * K * B).pinv * R * K)) i j := rfl
 
 /-- Terminal particular matrix `F₀ = particularP0 B R K_f`
-(`\label{lemma:Pt_representation_by_R}`). -/
-noncomputable def terminalF0 (B : Matrix (Fin n) (Fin m) ℝ)
+(Lemma 4.4, `jssc-module.tex:692`). -/
+@[expose] noncomputable def terminalF0 (B : Matrix (Fin n) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (K_f : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   particularP0 B R K_f
@@ -231,8 +227,8 @@ theorem terminalF0_apply (B : Matrix (Fin n) (Fin m) ℝ)
     terminalF0 B R K_f i j = particularP0 B R K_f i j := rfl
 
 /-- Residual forcing matrix `G(t) = Aᵀ * P₀(t) + P₀(t) * A + P₀(t) * B * K(t) + P₀_dot(t)`
-(`\label{lemma:Pt_representation_by_R}`). -/
-noncomputable def residualG (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+(Lemma 4.4, `jssc-module.tex:692`). -/
+@[expose] noncomputable def residualG (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (K : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (P₀_dot : ℝ → Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Aᵀ * particularP0 B R (K t) + particularP0 B R (K t) * A +
@@ -294,7 +290,7 @@ private lemma particularP0_isSymm_and_mul_eq {B : Matrix (Fin n) (Fin m) ℝ}
     rw [h1, hMMpinv, Matrix.neg_mul]
   exact ⟨hP₀_symm, hBtP₀⟩
 
-/-- **Lemma 4 (`\label{lemma:Pt_representation_by_R}`, `\label{equ:GivenR_vectorYt}`)**:
+/-- **Lemma 4.4 (`jssc-module.tex:692-705`, Eq. (23))**:
 if `t₀ ≤ t_f`, `IsGeneratedFeedback A B Q F R K t₀ t_f`, and `P₀_dot` is the derivative of
 `t ↦ particularP0 B R (K t)` within `Set.Icc t₀ t_f`, then the residual matrix trajectory
 `Y t := matrixDRESol A B Q R F t₀ t_f t - particularP0 B R (K t)` satisfies:
@@ -347,9 +343,9 @@ section HigherOrderTrajectory
 
 variable {n m : ℕ}
 
-/-- Stacked residual forcing vector `g(t)` (`\label{theorem:GivenRstar_QFstar_unique}`):
+/-- Stacked residual forcing vector `g(t)` (Theorem 4.5, `jssc-module.tex:711`):
 `g_0(t) = 0` and `g_k(t) = -∑_{i=0}^{k-1} \tilde{B}^T (\tilde{A}^T)^i vec(G^{(k-1-i)}(t))`. -/
-def obsResidualVec (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def obsResidualVec (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (G_deriv : ℕ → ℝ → Matrix (Fin n) (Fin n) ℝ) (t : ℝ) :
     Fin (n * n + 1) × (Fin n × Fin m) → ℝ :=
   fun ⟨k, c⟩ ↦
@@ -475,7 +471,7 @@ private lemma iter_deriv_forced_ode {p q : Type*} [Fintype p] [DecidableEq p]
       (fun τ hτ ↦ funext fun _ ↦ hdφ_Ioo hτ) ht_mem
     exact congrFun hres ()
 
-/-- **Vectorized higher-order trajectory relation (`\label{equ:nsquare_derivatives_Yt}`)**:
+/-- **Vectorized higher-order trajectory relation (Eq. (26), `jssc-module.tex:743`)**:
 for `t₀ < t_f` and `IsGeneratedFeedback A B Q F R K t₀ t_f`, if
 `G_deriv 0 = residualG A B R K P₀_dot` and `G_deriv (j + 1)` is the derivative of `G_deriv j`
 within `Set.Icc t₀ t_f` for `j < n * n`, then
@@ -529,7 +525,7 @@ theorem kroneckerObsH_mulVec_add_kroneckerObsN_mulVec_add_obsResidualVec_eq_zero
         Finset.sum_neg_distrib]
   rw [hH_row, hN_row, obsResidualVec_apply]; simpa [y, w, sub_eq_add_neg, add_assoc] using hk
 
-/-- **Half-vectorized higher-order trajectory relation (`\label{equ:nsquare_derivatives_Yt_dn}`)**:
+/-- **Half-vectorized higher-order trajectory relation (Eq. (27), `jssc-module.tex:747`)**:
 for all `t ∈ Set.Icc t₀ t_f`,
 `kroneckerObsHDup A B *ᵥ (Y t).vech + kroneckerObsNDup A B *ᵥ Q.vech +`
 `obsResidualVec A B G_deriv t = 0`. -/
@@ -559,7 +555,7 @@ theorem kroneckerObsHDup_mulVec_vech_add_kroneckerObsNDup_mulVec_vech_add_obsRes
     Matrix.duplicationMatrix_mulVec_vech hQ_symm]
   exact hvec t ht_mem
 
-/-- **Terminal higher-order trajectory relation (`\label{equ:nsquare_derivatives_Yt_f}`)**:
+/-- **Terminal higher-order trajectory relation (Eq. (28), `jssc-module.tex:751`)**:
 `kroneckerObsHDup A B *ᵥ (F - terminalF0 B R (K t_f)).vech +`
 `kroneckerObsNDup A B *ᵥ Q.vech + obsResidualVec A B G_deriv t_f = 0`. -/
 theorem
@@ -582,15 +578,15 @@ theorem
 
 end HigherOrderTrajectory
 
-/-! ### 3. Analytical Reconstruction for Problem 2(a) Under Controllability (Theorem 4) -/
+/-! ### 3. Analytical Reconstruction for Problem 2(a) Under Controllability (Theorem 4.5) -/
 
 section Theorem4
 
 variable {n m : ℕ}
 
 /-- Explicit state-cost reconstruction `Q` from `(R, F)` under controllability
-(`\label{equ:Qstar_RFgiven_ABcontrol}`). -/
-noncomputable def recoveredQOfControllable
+(Eq. (24), `jssc-module.tex:717`). -/
+@[expose] noncomputable def recoveredQOfControllable
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (K_f : Matrix (Fin m) (Fin n) ℝ)
     (F : Matrix (Fin n) (Fin n) ℝ)
@@ -613,7 +609,7 @@ theorem recoveredQOfControllable_def
             (kroneckerObsHDup A B *ᵥ (F - terminalF0 B R K_f).vech + g_tf))) := rfl
 
 /-- Equivalence of `recoveredQOfControllable` with `vecLinearEquiv.symm (D_n *ᵥ ...)`
-(`\label{equ:Qstar_RFgiven_ABcontrol}`). -/
+(Eq. (24), `jssc-module.tex:717`). -/
 theorem recoveredQOfControllable_eq_vecLinearEquiv_symm
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (K_f : Matrix (Fin m) (Fin n) ℝ)
@@ -627,8 +623,8 @@ theorem recoveredQOfControllable_eq_vecLinearEquiv_symm
   rw [recoveredQOfControllable_def, Matrix.vecLinearEquiv_symm_duplicationMatrix_mulVec]
 
 /-- Explicit terminal-cost residual `\tilde{F} = F - F₀` from `(R, Q)` under controllability
-(`\label{equ:Fstar_RQgiven_ABcontrol}`). -/
-noncomputable def recoveredFTildeOfControllable
+(Eq. (25), `jssc-module.tex:723`). -/
+@[expose] noncomputable def recoveredFTildeOfControllable
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ)
     (g_tf : Fin (n * n + 1) × (Fin n × Fin m) → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
@@ -647,7 +643,7 @@ theorem recoveredFTildeOfControllable_def
           ((kroneckerObsHDup A B)ᵀ *ᵥ (kroneckerObsNDup A B *ᵥ Q.vech + g_tf))) := rfl
 
 /-- Equivalence of `recoveredFTildeOfControllable` with `vecLinearEquiv.symm (D_n *ᵥ ...)`
-(`\label{equ:Fstar_RQgiven_ABcontrol}`). -/
+(Eq. (25), `jssc-module.tex:723`). -/
 theorem recoveredFTildeOfControllable_eq_vecLinearEquiv_symm
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ)
@@ -659,8 +655,8 @@ theorem recoveredFTildeOfControllable_eq_vecLinearEquiv_symm
   rw [recoveredFTildeOfControllable_def, Matrix.vecLinearEquiv_symm_duplicationMatrix_mulVec]
 
 /-- Explicit terminal-cost reconstruction `F = F₀ + \tilde{F}` from `(R, Q)` under controllability
-(`\label{equ:Fstar_RQgiven_ABcontrol}`). -/
-noncomputable def recoveredFOfControllable
+(Eq. (25), `jssc-module.tex:723`). -/
+@[expose] noncomputable def recoveredFOfControllable
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (K_f : Matrix (Fin m) (Fin n) ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ)
@@ -677,7 +673,7 @@ theorem recoveredFOfControllable_def
       terminalF0 B R K_f + recoveredFTildeOfControllable A B Q g_tf := rfl
 
 /-- Equivalence of `recoveredFOfControllable` with `F₀ - vecLinearEquiv.symm (D_n *ᵥ ...)`
-(`\label{equ:Fstar_RQgiven_ABcontrol}`). -/
+(Eq. (25), `jssc-module.tex:723`). -/
 theorem recoveredFOfControllable_eq_vecLinearEquiv_symm
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (K_f : Matrix (Fin m) (Fin n) ℝ)
@@ -704,8 +700,8 @@ private lemma injective_kroneckerObsNDup_mulVec_of_isControllable
   simpa only [← coe_mulVecLin, ← LinearMap.ker_eq_bot, ker_kroneckerObsNDup_eq] using
     (injective_kroneckerCtrlMatrix_transpose_mul_duplicationMatrix_iff A B).mpr hctrl
 
-/-- **Theorem 4, Part 1 (`\label{theorem:GivenRstar_QFstar_unique}`,
-`\label{equ:Qstar_RFgiven_ABcontrol}`)**: when `(A, B)` is controllable, `t₀ < t_f`, `K` is
+/-- **Theorem 4.5, Part 1 (`jssc-module.tex:711-721`, Eq. (24))**: when `(A, B)` is controllable,
+`t₀ < t_f`, `K` is
 continuous on `[t₀, t_f]`, and `(Q, F) ∈ problem2bSolutions A B R K t₀ t_f`, the state cost `Q`
 is uniquely recovered as `recoveredQOfControllable A B R (K t_f) F (obsResidualVec A B G_deriv t_f)`
 and `problem2aQSolutions A B R F K t₀ t_f = {Q}`. -/
@@ -740,8 +736,8 @@ theorem eq_recoveredQOfControllable_and_problem2aQSolutions_eq_singleton
   rw [← Matrix.symmOfVech_vech (isGeneratedFeedback_iff.mp hGen).1.isHermitian.isSymm, hvech,
     Matrix.symmOfVech_neg, recoveredQOfControllable_def]
 
-/-- **Theorem 4, Part 2 (`\label{theorem:GivenRstar_QFstar_unique}`,
-`\label{equ:Fstar_RQgiven_ABcontrol}`)**: when `(A, B)` is controllable, `t₀ < t_f`, `K` is
+/-- **Theorem 4.5, Part 2 (`jssc-module.tex:722-727`, Eq. (25))**: when `(A, B)` is controllable,
+`t₀ < t_f`, `K` is
 continuous on `[t₀, t_f]`, and `(Q, F) ∈ problem2bSolutions A B R K t₀ t_f`, the terminal cost `F`
 is uniquely recovered as `recoveredFOfControllable A B R (K t_f) Q (obsResidualVec A B G_deriv t_f)`
 and `problem2aFSolutions A B R Q K t₀ t_f = {F}`. -/
@@ -783,7 +779,7 @@ theorem eq_recoveredFOfControllable_and_problem2aFSolutions_eq_singleton
 
 end Theorem4
 
-/-! ### 4. LMI Solution-Space Characterization for Uncontrollable Systems (Proposition 6) -/
+/-! ### 4. LMI Solution-Space Characterization for Uncontrollable Systems (Proposition 4.6) -/
 
 section Proposition6
 
@@ -827,8 +823,8 @@ private lemma mem_add_symmOfVech_span_iff
     simp only [δ, Finset.sum_apply, Pi.smul_apply, Pi.sub_apply, Pi.add_apply, smul_eq_mul,
       sub_mul, Finset.sum_sub_distrib] at h0 ⊢; linarith
 
-/-- **Proposition 6, Part 1 (`\label{proposition:GivenRstar_QFstar_notunique}`,
-`\label{equ:GivenRF_DQplus_not_unique}`)**: when `Γ : Fin r → HalfVecIdx (Fin n) → ℝ` spans
+/-- **Proposition 4.6, Part 1 (`jssc-module.tex:791-805`, Eqs. (32)–(34))**: when `Γ : Fin r →
+HalfVecIdx (Fin n) → ℝ` spans
 `LinearMap.ker ((kroneckerCtrlMatrix A B)ᵀ * duplicationMatrix ℝ (Fin n)).mulVecLin`,
 `(Q₁, F₁) ∈ problem2bSolutions A B R K t₀ t_f`, and `q` solves
 `kroneckerObsNDup A B *ᵥ q = -(kroneckerObsHDup A B *ᵥ (F₁ - terminalF0 B R (K t_f)).vech) -`
@@ -874,8 +870,8 @@ theorem mem_problem2aQSolutions_iff_exists_span_ker
       (isGeneratedFeedback_iff.mp hGen₁).1.isHermitian.isSymm
       hQ_psd.isHermitian.isSymm hspan hdiff).mpr ⟨α, hQ_eq⟩
 
-/-- **Proposition 6, Part 2 (`\label{proposition:GivenRstar_QFstar_notunique}`,
-`\label{equ:GivenRQ_DFplus_not_unique}`)**: when `Γ : Fin r → HalfVecIdx (Fin n) → ℝ` spans
+/-- **Proposition 4.6, Part 2 (`jssc-module.tex:806-819`, Eqs. (35)–(37))**: when `Γ : Fin r →
+HalfVecIdx (Fin n) → ℝ` spans
 `LinearMap.ker ((kroneckerCtrlMatrix A B)ᵀ * duplicationMatrix ℝ (Fin n)).mulVecLin`,
 `(Q₁, F₁) ∈ problem2bSolutions A B R K t₀ t_f`, and `f` solves
 `kroneckerObsHDup A B *ᵥ f = -(kroneckerObsNDup A B *ᵥ Q₁.vech) - obsResidualVec A B G_deriv t_f`,
@@ -932,7 +928,7 @@ theorem mem_problem2aFSolutions_iff_exists_span_ker
 
 end Proposition6
 
-/-! ### 5. Joint Reconstruction of `(Q, F)` from `R` Alone (Proposition 7 & Remark 3) -/
+/-! ### 5. Joint Reconstruction of `(Q, F)` from `R` Alone (Proposition 4.7 & Remark 4.8) -/
 
 section Proposition7
 
@@ -940,8 +936,8 @@ variable {n m : ℕ}
 
 /-- Auxiliary operator
 `U_Q = \tilde{H} \tilde{A}^T D_n (\tilde{H}_{d_n}^T \tilde{H}_{d_n})^{-1} \tilde{H}_{d_n}^T`
-(`\label{equ:MQ_UQ_expression}`). -/
-noncomputable def obsUQ (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
+(Eq. (38), `jssc-module.tex:833`). -/
+@[expose] noncomputable def obsUQ (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
     Matrix (Fin (n * n + 1) × (Fin n × Fin m)) (Fin (n * n + 1) × (Fin n × Fin m)) ℝ :=
   let H := kroneckerObsH A B
   let H_dn := kroneckerObsHDup A B
@@ -961,8 +957,8 @@ theorem obsUQ_apply (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m)
         ((kroneckerObsHDup A B)ᵀ * kroneckerObsHDup A B)⁻¹ * (kroneckerObsHDup A B)ᵀ) i j := rfl
 
 /-- Coefficient matrix `M_Q = U_Q * \tilde{N}_{d_n} + \tilde{H}_{d_n}` governing `Q.vech` when only
-`R` is given (`\label{equ:MQ_UQ_expression}`). -/
-noncomputable def obsMQ (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
+`R` is given (Eq. (38), `jssc-module.tex:833`). -/
+@[expose] noncomputable def obsMQ (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
     Matrix (Fin (n * n + 1) × (Fin n × Fin m)) (HalfVecIdx (Fin n)) ℝ :=
   obsUQ A B * kroneckerObsNDup A B + kroneckerObsHDup A B
 
@@ -976,8 +972,8 @@ theorem obsMQ_apply (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m)
     obsMQ A B i j = (obsUQ A B * kroneckerObsNDup A B + kroneckerObsHDup A B) i j := rfl
 
 /-- Right-hand side vector `S_Q = -U_Q g(t_f) - \tilde{H} vec(G(t_f)) + \dot{g}(t_f)`
-(`\label{proposition:P2b_onlyR_given}`). -/
-noncomputable def obsSQ (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+(Proposition 4.7, `jssc-module.tex:831`). -/
+@[expose] noncomputable def obsSQ (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (G_tf : Matrix (Fin n) (Fin n) ℝ)
     (g_tf g_dot_tf : Fin (n * n + 1) × (Fin n × Fin m) → ℝ) :
     Fin (n * n + 1) × (Fin n × Fin m) → ℝ :=
@@ -999,7 +995,8 @@ theorem obsSQ_apply (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m)
       (-obsUQ A B *ᵥ g_tf - kroneckerObsH A B *ᵥ G_tf.vec + g_dot_tf) i := rfl
 
 /-- Explicit state-cost reconstruction `Q = symmOfVech ((M_Qᵀ * M_Q)⁻¹ *ᵥ (M_Qᵀ *ᵥ S_Q))` when
-only `R` is given (`\label{equ:GivenR_only_Qstar_unique}`). -/
+only `R` is given (Eq. (39), `jssc-module.tex:840`). -/
+@[expose]
 noncomputable def recoveredQOnlyR (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (G_tf : Matrix (Fin n) (Fin n) ℝ)
     (g_tf g_dot_tf : Fin (n * n + 1) × (Fin n × Fin m) → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
@@ -1017,7 +1014,7 @@ theorem recoveredQOnlyR_def (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n)
           ((obsMQ A B)ᵀ *ᵥ obsSQ A B G_tf g_tf g_dot_tf)) := rfl
 
 /-- Equivalence of `recoveredQOnlyR` with `vecLinearEquiv.symm (D_n *ᵥ ...)`
-(`\label{equ:GivenR_only_Qstar_unique}`). -/
+(Eq. (39), `jssc-module.tex:840`). -/
 theorem recoveredQOnlyR_eq_vecLinearEquiv_symm
     (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (G_tf : Matrix (Fin n) (Fin n) ℝ)
@@ -1028,7 +1025,7 @@ theorem recoveredQOnlyR_eq_vecLinearEquiv_symm
           ((obsMQ A B)ᵀ *ᵥ obsSQ A B G_tf g_tf g_dot_tf))) := by
   rw [recoveredQOnlyR_def, Matrix.vecLinearEquiv_symm_duplicationMatrix_mulVec]
 
-/-- **Linear system `M_Q *ᵥ Q.vech = S_Q` (`\label{equ:MQ_SQ_unique_Q}`)**: when `(A, B)` is
+/-- **Linear system `M_Q *ᵥ Q.vech = S_Q` (Eq. (40), `jssc-module.tex:858`)**: when `(A, B)` is
 controllable, `t₀ < t_f`, and `(Q, F) ∈ problem2bSolutions A B R K t₀ t_f`, `Q.vech` satisfies
 `obsMQ A B *ᵥ Q.vech = obsSQ A B (G_deriv 0 t_f) (obsResidualVec A B G_deriv t_f) g_dot_tf`. -/
 theorem obsMQ_mulVec_vech_eq_obsSQ
@@ -1113,8 +1110,7 @@ theorem obsMQ_mulVec_vech_eq_obsSQ
   simp only [H, H_dn, N_dn, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Pi.zero_apply] at hi ⊢
   linarith
 
-/-- **Proposition 7 (`\label{proposition:P2b_onlyR_given}`,
-`\label{equ:GivenR_only_Qstar_unique}`)**: when `(A, B)` is controllable,
+/-- **Proposition 4.7 (`jssc-module.tex:831-844`, Eq. (39))**: when `(A, B)` is controllable,
 `Function.Injective (obsMQ A B).mulVec`, `t₀ < t_f`, `K` is continuous on `[t₀, t_f]`, and
 `HasDerivWithinAt (obsResidualVec A B G_deriv) g_dot_tf (Set.Icc t₀ t_f) t_f`, any
 `(Q, F) ∈ problem2bSolutions A B R K t₀ t_f` satisfies
@@ -1159,7 +1155,7 @@ theorem problem2bSolutions_eq_singleton_of_injective_obsMQ
   exact ⟨hQ'_eq, by rw [(eq_recoveredFOfControllable_and_problem2aFSolutions_eq_singleton
     ht hctrl hK hP₀_deriv hG0 hG_deriv hQF').1, hQ'_eq, ← hF_eq]⟩
 
-/-- **Remark 3 (`\label{proposition:P2b_onlyR_given}`)**: when `(A, B)` is controllable and
+/-- **Remark 4.8 (Proposition 4.7, `jssc-module.tex:831`)**: when `(A, B)` is controllable and
 `ξ : Fin s → HalfVecIdx (Fin n) → ℝ` spans `LinearMap.ker (obsMQ A B).mulVecLin`, for any
 particular solution `q` of
 `obsMQ A B *ᵥ q = obsSQ A B (G_deriv 0 t_f) (obsResidualVec A B G_deriv t_f) g_dot_tf`, every
@@ -1291,7 +1287,7 @@ private lemma injective_obsMQ_one {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   rw [hw0, mulVec_zero, mulVec_zero, neg_zero] at hDv
   exact Matrix.mulVec_duplicationMatrix_injective (hDv.trans (mulVec_zero D_n).symm)
 
-/-- **Controllable `Fin 2` witness for Lemma 4, Theorem 4, and Proposition 7**:
+/-- **Controllable `Fin 2` witness for Lemma 4.4, Theorem 4.5, and Proposition 4.7**:
 for `A = [[0, 1], [-1, 0]]`, `B = I₂`, `R = I₂`, `(Q, F) = (0, I₂)`, and
 `K(t) = -(2 - t)⁻¹ • I₂` on `[0, 1]`, `particularP0 B R (K t) = (2 - t)⁻¹ • I₂`, `Y t = 0`,
 `residualG = 0`, `obsMQ A B` has injective `mulVec`, `Q` and `F` match `recoveredQOfControllable`,
@@ -1396,11 +1392,11 @@ theorem controllable_stateCostReconstruction_fin2_witness :
     zero_lt_one hctrl hinjMQ hCont hP₀_deriv rfl hG_deriv hg_deriv hQF
   exact ⟨hP₀_eq, hY0, hinjMQ, hQ_thm4, hF_prop7, hQ_prop7, hset_prop7⟩
 
-/-- **Uncontrollable `Fin 2` witness for Proposition 6**:
+/-- **Uncontrollable `Fin 2` witness for Proposition 4.6**:
 for `A = 0`, `B = diag(1, 0)`, `R = I₂`, `(Q₁, F₁) = (0, 0)`, and `K(t) = 0` on `[0, 1]`,
 `Γ 0 = diag(0, 1).vech` spans
 `LinearMap.ker ((kroneckerCtrlMatrix A B)ᵀ * duplicationMatrix ℝ (Fin 2)).mulVecLin`,
-Proposition 6 characterizes `problem2aQSolutions` and `problem2aFSolutions` as the positive
+Proposition 4.6 characterizes `problem2aQSolutions` and `problem2aFSolutions` as the positive
 semidefinite matrices in `{ symmOfVech (α 0 • Γ 0) }`, and both `0` and `diag(0, 1) ≠ 0` belong to
 `problem2aQSolutions A B R F₁ K 0 1`. -/
 theorem uncontrollable_stateCostReconstruction_fin2_witness :

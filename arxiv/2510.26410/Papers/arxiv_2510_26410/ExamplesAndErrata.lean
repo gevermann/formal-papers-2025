@@ -12,18 +12,18 @@ module
 
 public import PaperLib.Combinatorics.SimpleGraph.FeedbackVertexSet
 public import PaperLib.Combinatorics.SimpleGraph.LocalClique
-public import Papers.arxiv_2510_26410.ClassicalCorollaries
 public import Papers.arxiv_2510_26410.Defs
 public import Papers.arxiv_2510_26410.InverseCliqueBounds
-public import Papers.arxiv_2510_26410.LocalTuranDegree
-public import Papers.arxiv_2510_26410.LocalizedWilfAndAC
-public import Papers.arxiv_2510_26410.MainSpectralTuran
 public import Papers.arxiv_2510_26410.MultipartiteDefs
-public import Papers.arxiv_2510_26410.WeightedMotzkinStraus
 
 import PaperLib.Combinatorics.SpectralGraph.MultipartiteSpectrum
 import PaperLib.Combinatorics.SpectralGraph.SpectralRadius
 import PaperLib.Combinatorics.WeightedSpectrum.DegreeWeighted
+import Papers.arxiv_2510_26410.ClassicalCorollaries
+import Papers.arxiv_2510_26410.LocalTuranDegree
+import Papers.arxiv_2510_26410.LocalizedWilfAndAC
+import Papers.arxiv_2510_26410.MainSpectralTuran
+import Papers.arxiv_2510_26410.WeightedMotzkinStraus
 import Mathlib.Combinatorics.SimpleGraph.CompleteMultipartite
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Tactic.FieldSimp
@@ -64,7 +64,8 @@ Formalizes:
   `sum_inv_edgeCliqueNum_twoMatchingsGraph`, `sharpness_thm_lowerbound_ce_components`.
 - **Section 3**: `k3UnionK2`, `erratum_generalized_ms_eq_counterexample`,
   `erratum_weighted_ms_eq_counterexample`, `erratum_weighted_ms_proof_step_counterexample`,
-  `erratum_thm_main_zero_weight_counterexample`, `erratum_empty_edge_set_counterexample`.
+  `erratum_thm_main_zero_weight_counterexample`, `erratum_empty_edge_set_counterexample`,
+  `erratum_empty_vertex_set_chromatic_counterexample`.
 
 ## Source correspondence
 
@@ -90,12 +91,15 @@ section ExampleOneOne
 
 /-- The complete 3-partite graph on `Fin 5` with parts `{0}`, `{1, 2}`, and `{3, 4}`
 (`fig:example-graph`). -/
-@[expose] def exampleGraph : SimpleGraph (Fin 5) where
+@[expose, nolint defsWithUnderscore]
+def exampleGraph : SimpleGraph (Fin 5) where
   Adj u v := (![0, 1, 1, 2, 2] : Fin 5 → Fin 3) u ≠ ![0, 1, 1, 2, 2] v
   symm := ⟨fun _ _ h ↦ h.symm⟩
   loopless := ⟨fun _ h ↦ h rfl⟩
 
-instance : DecidableRel exampleGraph.Adj := fun u v ↦ by
+/-- Decidable adjacency for `exampleGraph`. -/
+@[nolint defsWithUnderscore]
+scoped instance instDecidableRelExampleGraphAdj : DecidableRel exampleGraph.Adj := fun u v ↦ by
   dsimp [exampleGraph]; infer_instance
 
 theorem exampleGraph_def :
@@ -110,7 +114,8 @@ theorem exampleGraph_adj (u v : Fin 5) :
 
 /-- Symmetric edge weights from the weighted complete 3-partite example (`fig:example-graph`) of
 `arXiv:2510.26410`. -/
-@[expose] noncomputable def exampleWeight (u v : Fin 5) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def exampleWeight (u v : Fin 5) : ℝ :=
   if (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) then 1
   else if (u = 0 ∧ v = 2) ∨ (u = 2 ∧ v = 0) then Real.sqrt 2
   else if (u = 0 ∧ (v = 3 ∨ v = 4)) ∨ ((u = 3 ∨ u = 4) ∧ v = 0) then Real.sqrt 6 / 2
@@ -150,7 +155,8 @@ theorem exampleWeight_ne_zero (u v : Fin 5) (h : exampleGraph.Adj u v) :
 
 /-- Extremal vector `w = 3^(1/4) (1, √3/3, √6/3, √2/2, √2/2)^T` for `exampleGraph`
 (`fig:example-graph`). -/
-@[expose] noncomputable def exampleExtremalVec : Fin 5 → ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def exampleExtremalVec : Fin 5 → ℝ :=
   Real.sqrt (Real.sqrt 3) •
     ![1, Real.sqrt 3 / 3, Real.sqrt 6 / 3, Real.sqrt 2 / 2, Real.sqrt 2 / 2]
 
@@ -475,7 +481,8 @@ theorem joint_witness_lem_property_p :
 
 /-- Two disjoint edges (`2 K₂`) on `Fin 4`, testing tightness of the component-count
 correction in `thm_lowerbound_ce_components`. -/
-@[expose] def twoMatchingsGraph : SimpleGraph (Fin 4) where
+@[expose, nolint defsWithUnderscore]
+def twoMatchingsGraph : SimpleGraph (Fin 4) where
   Adj a b := (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0) ∨ (a = 2 ∧ b = 3) ∨ (a = 3 ∧ b = 2)
   symm := ⟨fun _ _ hab ↦ by
     rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp⟩
@@ -483,7 +490,10 @@ correction in `thm_lowerbound_ce_components`. -/
     rcases ha with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
       exact absurd (h1.symm.trans h2) (by decide)⟩
 
-instance : DecidableRel twoMatchingsGraph.Adj := fun a b ↦ by
+/-- Decidable adjacency for `twoMatchingsGraph`. -/
+@[nolint defsWithUnderscore]
+scoped instance instDecidableRelTwoMatchingsGraphAdj :
+    DecidableRel twoMatchingsGraph.Adj := fun a b ↦ by
   dsimp [twoMatchingsGraph]; infer_instance
 
 /-- `twoMatchingsGraph` (`2 K₂`) has no isolated vertices. -/
@@ -568,12 +578,15 @@ end JointNonVacuity
 section SourceErrata
 
 /-- Disjoint union `K_3 ⊔ K_2` on `Fin 5` (`{0, 1, 2}` induces `K_3`, `{3, 4}` induces `K_2`). -/
-@[expose] def k3UnionK2 : SimpleGraph (Fin 5) where
+@[expose, nolint defsWithUnderscore]
+def k3UnionK2 : SimpleGraph (Fin 5) where
   Adj u v := u ≠ v ∧ ((u.1 < 3 ∧ v.1 < 3) ∨ (3 ≤ u.1 ∧ 3 ≤ v.1))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp (fun ⟨a, b⟩ ↦ ⟨b, a⟩) (fun ⟨a, b⟩ ↦ ⟨b, a⟩)⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
-instance : DecidableRel k3UnionK2.Adj := fun u v ↦ by
+/-- Decidable adjacency for `k3UnionK2`. -/
+@[nolint defsWithUnderscore]
+scoped instance instDecidableRelK3UnionK2Adj : DecidableRel k3UnionK2.Adj := fun u v ↦ by
   dsimp [k3UnionK2]; infer_instance
 
 theorem k3UnionK2_def :
@@ -837,6 +850,31 @@ theorem erratum_empty_edge_set_counterexample :
     obtain ⟨v, hv⟩ := hP.1 ⟨1, by omega⟩
     exact absurd (hP.2.2.2.2 h01 hu hv) (by simp)
   exact ⟨h1, h2, h3, h4, SimpleGraph.cliqueNum_bot (Fin 2)⟩
+
+/-- **Empty vertex set counterexample (`coro:weighted-Edwards-Elphick`,
+`coro:weighted-Cvetkovic`)**: on `Empty`, `χ(⊥) = 0` while the totalized left-hand sides both
+evaluate to `1 + 0 / 0 = 1`, showing `[Nonempty V]` is strictly necessary. -/
+theorem erratum_empty_vertex_set_chromatic_counterexample :
+    let G : SimpleGraph Empty := ⊥
+    let w : Empty → Empty → ℝ := fun _ _ ↦ 0
+    ‖G.edgeWeightedAdjMatrix w‖ ^ 2 ≤
+        2 * ∑ e ∈ G.edgeFinset, Sym2.lift ⟨w, fun _ _ ↦ rfl⟩ e ∧
+      ¬ (1 + weightedSpectralRadius G w ^ 2 /
+          (‖G.edgeWeightedAdjMatrix w‖ ^ 2 - weightedSpectralRadius G w ^ 2) ≤
+        (G.chromaticNumber.toNat : ℝ)) ∧
+      ¬ (1 + weightedSpectralRadius G w /
+          ((Fintype.card Empty : ℝ) - weightedSpectralRadius G w) ≤
+        (G.chromaticNumber.toNat : ℝ)) := by
+  intro G w
+  have hA0 : G.edgeWeightedAdjMatrix w = 0 := by ext a; exact Empty.elim a
+  have hrad0 : weightedSpectralRadius G w = 0 := by
+    rw [weightedSpectralRadius_def, hA0, Matrix.realSpectralRadius_zero]
+  have hempty : G.edgeFinset = ∅ := by
+    ext e; induction e using Sym2.ind with | _ a _ => exact Empty.elim a
+  refine ⟨?_, ?_, ?_⟩
+  · simp [hA0, hempty]
+  · simp [hA0, hrad0]
+  · simp [hrad0]
 
 end SourceErrata
 

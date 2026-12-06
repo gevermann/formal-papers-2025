@@ -3,24 +3,26 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michal Dvořák, Dušan Knop, Michal Opler,
    Jan Pokorný, Ondřej Suchý, Krisztina Szilágyi, "Density of Traceable Graphs",
-   arXiv:2506.22269, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
+   arXiv:2506.22269v1, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.ExtremalGraphTheory.HamiltonianExtremal
 public import PaperLib.Combinatorics.StructuralDecomposition.ShrubDepth
-public import Papers.arxiv_2506_22269.NeighborhoodDiversity
-public import Papers.arxiv_2506_22269.Preliminaries
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
+import Papers.arxiv_2506_22269.NeighborhoodDiversity
+import Papers.arxiv_2506_22269.Preliminaries
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Edge Density of Traceable Graphs with Bounded Shrub-Depth
 
-This module formalizes Theorems 13 and 14 of *Density of Traceable Graphs* (`arXiv:2506.22269`,
+This module formalizes Theorems 13 and 14 of *Density of Traceable Graphs* (`arXiv:2506.22269v1`,
 Section 3):
 
 1. `lower_bound_sd` (`thm:lower_bound_sd`, Theorem 13): every traceable finite graph `G` on
@@ -39,10 +41,10 @@ Section 3):
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{thm:lower_bound_sd}` (L396–428, Theorem 13): `lower_bound_sd` (handling
+  - `thm:lower_bound_sd` (L396–428, Theorem 13): `lower_bound_sd` (handling
     single-vertex run segments and odd run counts `ℓ`, where `⌊ℓ / 2⌋ ≥ ℓ / 3`, via the sharper
     inductive constant `1 / (8 * m)`).
-  - `\label{thm:upper_bound_sd}` (L430–492, Theorem 14): `upper_bound_sd`.
+  - `thm:upper_bound_sd` (L430–492, Theorem 14): `upper_bound_sd`.
 
 ## Formalization notes
 
@@ -843,7 +845,7 @@ private theorem lower_bound_sd_aux.{u} (d : ℕ) (hd : 1 ≤ d) :
     · exact lower_bound_sd_step hd' hm hn hham M huniq
         (fun S _ _ _ hcardS hhamS hsdS ↦ ih hm hcardS hhamS hsdS)
 
-/-- **Theorem 13** (`thm:lower_bound_sd`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 13** (`thm:lower_bound_sd`, `arXiv:2506.22269v1`, Section 3):
 Every traceable finite simple graph `G` on `n ≥ 2` vertices admitting a `(d, m)`-tree-model
 (`1 ≤ d`, `2 ≤ m`) has at least `(1 / (16 * m)) * n ^ (1 + 1 / (2 ^ d - 1))` edges. -/
 theorem lower_bound_sd {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
@@ -1265,7 +1267,7 @@ private lemma induce_prefix_of_hasHamiltonianPath {V : Type*} [Fintype V] [Decid
     simpa [Finset.card_map] using Finset.card_le_card hsub
   exact ⟨G0, instDec, hham_G0, hsd_G0, hedge_le⟩
 
-/-- **Theorem 14** (`thm:upper_bound_sd`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 14** (`thm:upper_bound_sd`, `arXiv:2506.22269v1`, Section 3):
 For every `d ≥ 1` and infinitely many `n`, there exists a traceable graph `G` on `n` vertices
 admitting a `(d, 2 ^ (d - 1))`-tree-model and having at most
 `2 ^ (2 * d + 2) * n ^ (1 + 1 / (2 ^ d - 1))` edges. -/

@@ -58,9 +58,9 @@ instantiations of Theorems 1–6 for `arXiv:2506.11214v2` (`arXiv:2506.11214`, D
 ## References
 
 Read against `main.tex` (`arXiv:2506.11214v2`): Section 1
-(`\label{as-Lip}`, lines 122–124); Section 2, Remark 1 (lines 227–233); Section 3.1,
+(Eq. (4), lines 122–124); Section 2, Remark 1 (lines 227–233); Section 3.1,
 Theorems 1–2 (lines 281–313); Section 3.2, Theorems 3–4 (lines 372–417); Section 3.3, Remark 4(i)
-(lines 489–493) & Theorems 5–6 (lines 498–531); Section 4.1 (`\label{subsec:df}`, lines 545–555).
+(lines 489–493) & Theorems 5–6 (lines 498–531); Section 4.1 (lines 545–555).
 
 ## Formalization notes
 

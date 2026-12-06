@@ -4,7 +4,7 @@
 
 ### 1. Propositions 1 and 2 (`prop:istctrl_1`, `prop:istctrl_2`): Sign of the Instantaneous Feedback Control Ratio
 
-- **Source location (`arXiv:2511.10214v1`)**:
+- **Source location (`arXiv:2511.10214v2`)**:
   - Section 3.1, Proposition 1, equations `eq:Bk_strategy1_h` and `eq:Bk_strategy1` (`book_chapter_plasmi.tex`, lines 318 and 334).
   - Section 3.2, Proposition 2, equations `eq:Bk_strategy2_h` and `eq:Bk_strategy2` (`book_chapter_plasmi.tex`, lines 381 and 396).
 - **Statement in source**:
@@ -22,7 +22,7 @@
 
 ### 2. Proposition 1 (`prop:istctrl_1`, `eq:terms_in_B`): Cell-Mean vs. Particle-Averaged Coefficients
 
-- **Source location (`arXiv:2511.10214v1`)**:
+- **Source location (`arXiv:2511.10214v2`)**:
   - Section 3.1, Proposition 1, equation `eq:terms_in_B` (`book_chapter_plasmi.tex`, lines 321–330).
 - **Statement in source**:
   In the cell-level coefficients $\mathcal{R}_{v,k}^{N,n}, \mathcal{R}_{r,k}^{N,n}, \mathcal{S}_{v,k}^{N,n}, \mathcal{S}_{r,k}^{N,n}$ of `eq:terms_in_B`, the mean centrifugal drift is written $(\bar{v}_{\theta,k}^n)^2 / \bar{r}_k^n$ and the denominator curvature terms are written $\mathcal{S}_{v,k}^{N,n} = h(\alpha_v + \beta_v)(\bar{v}_{\theta,k}^n)^2$ and $\mathcal{S}_{r,k}^{N,n} = h^2(\alpha_r + \beta_r)(\bar{v}_{\theta,k}^n)^2$.
@@ -38,31 +38,33 @@
 
 ### 3. One-Step Predictive Dynamics (`eq:explicit_dinamics`): Time-Step Factor on Magnetic Force Terms
 
-- **Source location (`arXiv:2511.10214v1`)**:
-  - Section 3.1, equation `eq:explicit_dinamics` (`book_chapter_plasmi.tex`, lines 286–287), compared with `eq:char_curves_polar` (`book_chapter_plasmi.tex`, lines 228–229) and `eq:scaling`, `eq:terms_in_B` (`book_chapter_plasmi.tex`, lines 314, 327–328).
+- **Source location (`arXiv:2511.10214v2`)**:
+  - Section 3.1, equation `eq:explicit_dinamics` (`book_chapter_plasmi.tex`, lines 286–287), compared with `eq:char_curves_polar` (`book_chapter_plasmi.tex`, lines 228–229) and `eq:scaling`, `eq:terms_in_B`, `eq:scaling_new`, `eq:terms_in_B_strategy2` (`book_chapter_plasmi.tex`, lines 314, 327–328, 377, 389–390).
 - **Statement in source**:
   In `eq:explicit_dinamics`, the velocity updates are written
   $$v_{r_m}^{n+1} = v_{r_m}^n + h \frac{(v_{\theta_m}^n)^2}{r_m^n} + v_{\theta_m}^n B_k + h E_{r_m}^n, \qquad v_{\theta_m}^{n+1} = v_{\theta_m}^n + h \frac{v_{\theta_m}^n v_r^n}{r_m^n} - v_{r_m}^n B_k + h E_{\theta_m}^n,$$
-  omitting the time-step factor $h$ in front of $v_{\theta_m}^n B_k$ and $-v_{r_m}^n B_k$.
+  omitting the time-step factor $h$ in front of $v_{\theta_m}^n B_k$ and $-v_{r_m}^n B_k$ (and using a positive Coriolis sign; see Note 4).
 - **Explanation of discrepancy**:
-  In the characteristic ODE system `eq:char_curves_polar`, $\dot{v}_r = E_r + v_\theta(B + v_\theta/r)$ and $\dot{v}_\theta = E_\theta - v_r(B + v_\theta/r)$, so a forward Euler step of size $h$ multiplies the magnetic Lorentz force by $h$ ($h v_{\theta_m}^n B_k$ and $-h v_{r_m}^n B_k$). With this factor of $h$ included, applying the parameter scaling $\alpha_r \to \alpha_r/h$, $\beta_r \to \beta_r/h$, $\gamma \to \gamma h$ (`eq:scaling` / `eq:scaling_new`) gives every quadratic and linear term in $\mathcal{J}_k^{N,h}$ and $\mathcal{J}^{h,N}$ a common factor of $h^2$, yielding $\gamma + \mathcal{S}_v + \mathcal{S}_r$ with $\mathcal{S}_v = h(\alpha_v + \beta_v)v_\theta^2$ and $\mathcal{S}_r = h^2(\alpha_r + \beta_r)v_\theta^2$ and recovering the $h \to 0^+$ limits `eq:Bk_strategy1` and `eq:Bk_strategy2`.
+  In the characteristic ODE system `eq:char_curves_polar`, $\dot{v}_r = E_r + v_\theta(B + v_\theta/r)$ and $\dot{v}_\theta = E_\theta - v_r(B + v_\theta/r)$, so a forward Euler step of size $h$ multiplies the magnetic Lorentz force by $h$ ($h v_{\theta_m}^n B_k$ and $-h v_{r_m}^n B_k$). With this factor of $h$ included, applying the parameter scaling $\alpha_r \to \alpha_r/h$, $\beta_r \to \beta_r/h$, $\gamma \to \gamma h$ (`eq:scaling` / `eq:scaling_new`) gives every quadratic and linear term in $\mathcal{J}_k^{N,h}$ and $\mathcal{J}^{h,N}$ a common factor of $h^2$, yielding $\gamma + \mathcal{S}_v + \mathcal{S}_r$ with $\mathcal{S}_v = h(\alpha_v + \beta_v)v_\theta^2$ and $\mathcal{S}_r = h^2(\alpha_r + \beta_r)v_\theta^2$ and recovering the $h \to 0^+$ limits `eq:Bk_strategy1` and `eq:Bk_strategy2`. By contrast, minimizing the `eq:scaling_new`-rescaled cost along the literal unscaled-step dynamics `explicitPredictiveStepPaper` yields the altered denominator $h\gamma + (\alpha_v+\beta_v)v_\theta^2 + h(\alpha_r+\beta_r)v_\theta^2$ (`strategyTwoControlPaperDyn`).
 - **Lean counterexample**:
-  `Papers.arxiv_2511_10214.erratum_explicit_dynamics_step_factor` (`Errata.lean`) verifies at $h = 1/2$, $r = 1$, $v_r = 0$, $v_\theta = 1$, $\alpha_v = 1$, $\gamma = 1$, $\hat{v}_r = 1$ that the consistent Euler step achieves strict minimum cost $1/24$ at $B^* = 1/3$ versus $11/256$ at $B = 1/4$.
+  `Papers.arxiv_2511_10214.erratum_explicit_dynamics_step_factor` (`Errata.lean`) verifies at $h = 1/2$, $r = 1$, $v_r = 0$, $v_\theta = 1$, $\alpha_v = 1$, $\gamma = 2$, $\hat{v}_r = 1$, $M = 10$ that the consistent Euler minimizer `strategyTwoControl = 1/5` strictly beats the unscaled-step minimizer `strategyTwoControlPaperDyn = 1/4` on `strategyTwoParticleCostScaled` ($1/20 < 13/256$), while `1/4` uniquely minimizes the unscaled-step objective `strategyTwoParticleCostScaledPaperDyn` ($1/32 < 13/400$).
 
-### 4. Polar Vlasov Equation (`eq:vlasov_poisson`): Sign of the Angular Coriolis Term
+### 4. Polar Vlasov Equation (`eq:vlasov_poisson`) and Predictive Step (`eq:explicit_dinamics`): Sign of the Angular Coriolis Term
 
-- **Source location (`arXiv:2511.10214v1`)**:
-  - Section 2, equation `eq:vlasov_poisson` (`book_chapter_plasmi.tex`, lines 172–176), compared with Section 2.1, equation `eq:char_curves_polar` (`book_chapter_plasmi.tex`, lines 228–229).
+- **Source location (`arXiv:2511.10214v2`)**:
+  - Section 2, equation `eq:vlasov_poisson` (`book_chapter_plasmi.tex`, lines 172–176), and Section 3.1, equation `eq:explicit_dinamics` (`book_chapter_plasmi.tex`, line 287), compared with Section 2.1, equations `eq:char_curves_polar` (`book_chapter_plasmi.tex`, lines 228–229) and `eq:PIC_scheme` (`book_chapter_plasmi.tex`, line 241).
 - **Statement in source**:
-  In `eq:vlasov_poisson`, the inertial velocity-drift vector is written $+\frac{v_\theta}{r}\begin{bmatrix} v_\theta \\ v_r \end{bmatrix}$, whereas the characteristic equations `eq:char_curves_polar` write $\dot{v}_r = E_r + v_\theta(B + v_\theta/r)$ and $\dot{v}_\theta = E_\theta - v_r(B + v_\theta/r)$.
+  In `eq:vlasov_poisson`, the inertial velocity-drift vector is written $+\frac{v_\theta}{r}\begin{bmatrix} v_\theta \\ v_r \end{bmatrix}$, and `eq:explicit_dinamics` writes $+h\frac{v_{\theta_m}^n v_r^n}{r_m^n}$ in $v_{\theta_m}^{n+1}$, whereas the characteristic equations `eq:char_curves_polar` write $\dot{v}_r = E_r + v_\theta(B + v_\theta/r)$ and $\dot{v}_\theta = E_\theta - v_r(B + v_\theta/r)$ (and `eq:PIC_scheme` writes $-h v_{r_m}^{n+1} \frac{v_{\theta_m}^n}{r_m^n}$).
 - **Explanation of discrepancy**:
-  Differentiating $v_x = v_r \cos\theta - v_\theta \sin\theta$ and $v_y = v_r \sin\theta + v_\theta \cos\theta$ (`eq:polar_coords_velocity`) with $\dot{\theta} = v_\theta / r$ produces the centrifugal acceleration $+v_\theta^2 / r$ in the radial equation and the Coriolis acceleration $-v_r v_\theta / r$ in the angular equation, matching `eq:char_curves_polar` rather than $+v_\theta v_r / r$.
+  Differentiating $v_x = v_r \cos\theta - v_\theta \sin\theta$ and $v_y = v_r \sin\theta + v_\theta \cos\theta$ (`eq:polar_coords_velocity`) with $\dot{\theta} = v_\theta / r$ produces the centrifugal acceleration $+v_\theta^2 / r$ in the radial equation and the Coriolis acceleration $-v_r v_\theta / r$ in the angular equation, matching `eq:char_curves_polar` rather than $+v_\theta v_r / r$. Accordingly, `explicitPredictiveStep` (`PolarDynamics.lean`) uses `- h * (p.vθ * p.vr / p.r)` in `vθ1`, matching the forward Euler discretization of `polarCharacteristicRHS` (`explicitPredictiveStep_vel_eq_euler`).
 - **Lean counterexample**:
   In `Papers/arxiv_2511_10214/Errata.lean` (`Papers.arxiv_2511_10214.erratum_vlasov_coriolis_sign_counterexample`), at $r = 1 > 0$, $\theta = 0$, $v_r = 1 \neq 0$, $v_\theta = 1 \neq 0$, and $E_r = E_\theta = B = 0$, the characteristic acceleration `polarCharacteristicRHS 0 0 0 ⟨1, 0, 1, 1⟩` equals $(1, -1)$ (matching zero Cartesian acceleration via `polarVel_lorentz_eq`), whereas $(v_\theta^2/r, v_\theta v_r/r) = (1, 1) \neq (1, -1)$.
 
 ### 5. Minor Typographical Symbol Slips
 
+- In `eq:explicit_dinamics` (`book_chapter_plasmi.tex`, line 287), $v_r^n$ omits the particle subscript $m$ of $v_{r_m}^n$.
 - In `eq:discr_J_strategy1` (`book_chapter_plasmi.tex`, line 299), the target radial coordinate is written $\hat{y}_k$ in place of $\hat{r}_k$ (defined in line 295 as $\hat{\psi}_{\mathrm{r},k} = \hat{r}_k$ and used in Proposition 1, line 325).
+- In `eq:Bk_strategy1` (`book_chapter_plasmi.tex`, line 340), $\bar{r}_{r,k}(t)$ has a duplicated subscript $r$ for $\bar{r}_k(t)$.
 - In `eq:terms_in_B_strategy2` (`book_chapter_plasmi.tex`, line 387), $h v_{\_m}^n$ omits the subscript $r$ of $h v_{r_m}^n$.
 - In `eq:Bk_strategy2` (`book_chapter_plasmi.tex`, line 396), the continuous-time particle control is denoted $B_k(t)$ on the left-hand side while the right-hand side is indexed by particle $m$.
 
@@ -71,14 +73,14 @@
 - **Title**: *Control strategies for magnetized plasma: a polar coordinates framework*
 - **Author(s)**: Federica Ferrarese
 - **Copyright**: Copyright © 2025 Federica Ferrarese (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.10214 (`arXiv:2511.10214v1`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2511.10214 (`arXiv:2511.10214v2`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes the mathematical definitions, coordinate transformations, Particle-In-Cell (PIC) discretizations, instantaneous optimal control derivations (Propositions 1 and 2), continuous-time limits ($h \to 0^+$), interpolation operators, and diagnostic energy functionals of `arXiv:2511.10214v1` (`book_chapter_plasmi.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This directory formalizes the mathematical definitions, coordinate transformations, Particle-In-Cell (PIC) discretizations, instantaneous optimal control derivations (Propositions 1 and 2), continuous-time limits ($h \to 0^+$), interpolation operators, and diagnostic energy functionals of `arXiv:2511.10214v2` (`book_chapter_plasmi.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 (`PolarDynamics.lean`, `BoxQuadraticOpt.lean`)**:
   - Polar-to-Cartesian position and velocity frame transformations (`eq:polar_coords`, `eq:polar_coords_velocity`), orthogonality/isometry of the polar velocity basis, inverse radial/angular velocity recovery, and the kinematic time-derivative chain rule.
@@ -101,8 +103,8 @@ This directory formalizes the mathematical definitions, coordinate transformatio
 | Section 2 (`eq:polar_coords`, `eq:polar_coords_velocity`) | `Papers/arxiv_2511_10214/PolarDynamics.lean` | `polarPos`, `polarPos_eq_polarCoord_symm`, `polarPos_sq_norm`, `polarVel`, `polarVel_sq_norm`, `polarVel_inv_radial`, `polarVel_inv_angular`, `hasDerivAt_polarPos` |
 | Section 2.1 (`eq:char_curves_polar`, `eq:PIC_scheme`) | `Papers/arxiv_2511_10214/PolarDynamics.lean` | `PolarParticle`, `polarCharacteristicRHS`, `polarVel_lorentz_eq`, `semiImplicitPICStep`, `semiImplicitPICStep_satisfies_scheme`, `semiImplicitPICStep_unique` |
 | Section 2 & 3 (`ℙ_{[-M,M]}`, `eq:mean_quantities`, `eq:m_sigma`) | `Papers/arxiv_2511_10214/BoxQuadraticOpt.lean` | `boxProj`, `boxProj_eq_max_min`, `boxProj_tendsto`, `isMinOn_quadratic_boxProj`, `unique_minimizer_quadratic_boxProj`, `cellMean`, `cellVariance` |
-| Section 3.1 (`eq:explicit_dinamics`) | `Papers/arxiv_2511_10214/PolarDynamics.lean` | `explicitPredictiveStep`, `explicitVrDrift`, `explicitVrStep_affine`, `explicitRStep_affine` |
+| Section 3.1 (`eq:explicit_dinamics`) | `Papers/arxiv_2511_10214/PolarDynamics.lean` | `explicitPredictiveStep`, `explicitPredictiveStep_vel_eq_euler`, `explicitVrDrift`, `explicitVrStep_affine`, `explicitRStep_affine` |
 | Section 3.1 (`prop:istctrl_1`, `eq:Bk_strategy1_h`, `eq:terms_in_B`, `eq:Bk_strategy1`) | `Papers/arxiv_2511_10214/StrategyOne.lean` | `strategyOneCostScaled`, `strategyOneControlExact`, `strategyOneCostScaled_eq_quadratic`, `strategyOne_isMinOn`, `strategyOne_unique_minimizer`, `strategyOne_uniform_cell_eq`, `strategyOneControlCont`, `strategyOne_tendsto_continuous` |
 | Section 3.2 (`prop:istctrl_2`, `eq:Bk_strategy2_h`, `eq:terms_in_B_strategy2`, `eq:Bk_strategy2`, `eq:Bk_strategy2_interp`) | `Papers/arxiv_2511_10214/StrategyTwo.lean` | `strategyTwoParticleCostScaled`, `strategyTwoTotalCostScaled`, `strategyTwoControl`, `strategyTwo_isMinOn`, `strategyTwo_unique_minimizer`, `strategyTwoControlCont`, `strategyTwo_tendsto_continuous`, `piecewiseCellInterp`, `piecewiseCellInterp_mem_Icc`, `cellMeanInterp`, `cellMeanInterp_mem_Icc` |
 | Section 4 (`eq:diocotron`, `eq:rho0`, `eq:energy`, `eq:mass_boundary`, `eq:electric_energy`) | `Papers/arxiv_2511_10214/PolarDynamics.lean`, `BoxQuadraticOpt.lean`, `StrategyTwo.lean` | `diocotronInitialSpatialDensity`, `diocotronInitialDensity`, `boundaryDensity`, `boundaryMeanVel`, `boundaryThermalEnergy`, `centralElectricEnergy`, `benchmark_diocotron_joint_nonvacuity` |
-| Source discrepancies (Propositions 1–2, `eq:explicit_dinamics` & `eq:vlasov_poisson`) | `Papers/arxiv_2511_10214/Errata.lean` | `erratum_prop1_sign_counterexample`, `erratum_prop1_cell_variance_counterexample`, `erratum_prop2_sign_counterexample`, `erratum_vlasov_coriolis_sign_counterexample`, `erratum_explicit_dynamics_step_factor` |
+| Source discrepancies (Propositions 1–2, `eq:explicit_dinamics` & `eq:vlasov_poisson`) | `Papers/arxiv_2511_10214/Errata.lean` | `erratum_prop1_sign_counterexample`, `erratum_prop1_cell_variance_counterexample`, `erratum_prop2_sign_counterexample`, `erratum_vlasov_coriolis_sign_counterexample`, `explicitPredictiveStepPaper`, `strategyTwoParticleCostScaledPaperDyn`, `strategyTwoControlPaperDyn`, `erratum_explicit_dynamics_step_factor` |

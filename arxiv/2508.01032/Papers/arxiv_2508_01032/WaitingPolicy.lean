@@ -39,7 +39,7 @@ Formalizes Extension 2 ("Waiting before Time Windows' Lower Bounds", Section 3.3
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_01032
 
@@ -50,7 +50,7 @@ open Finset MeasureTheory ProbabilityTheory Set
 section RecursiveStartTimes
 
 /-- Stop lower bound at index `r` (`0` at depot `r = 0` or out of range, `l ⟨r - 1, _⟩` else). -/
-def stopLower {m : ℕ} (l : Fin m → ℝ) (r : ℕ) : ℝ :=
+@[expose] def stopLower {m : ℕ} (l : Fin m → ℝ) (r : ℕ) : ℝ :=
   if h : 0 < r ∧ r ≤ m then l ⟨r - 1, by omega⟩ else 0
 lemma stopLower_def {m : ℕ} (l : Fin m → ℝ) (r : ℕ) :
     stopLower l r = if h : 0 < r ∧ r ≤ m then l ⟨r - 1, by omega⟩ else 0 := rfl
@@ -62,7 +62,7 @@ lemma stopLower_def {m : ℕ} (l : Fin m → ℝ) (r : ℕ) :
   simp [stopLower_def, h]
 
 /-- Step travel time at index `j` (`arcTimes ⟨j, _⟩` for `j < m`, `0` otherwise). -/
-def stepArcTime {m : ℕ} (arcTimes : Fin m → ℝ) (j : ℕ) : ℝ :=
+@[expose] def stepArcTime {m : ℕ} (arcTimes : Fin m → ℝ) (j : ℕ) : ℝ :=
   if h : j < m then arcTimes ⟨j, h⟩ else 0
 lemma stepArcTime_def {m : ℕ} (arcTimes : Fin m → ℝ) (j : ℕ) :
     stepArcTime arcTimes j = if h : j < m then arcTimes ⟨j, h⟩ else 0 := rfl
@@ -71,7 +71,7 @@ lemma stepArcTime_def {m : ℕ} (arcTimes : Fin m → ℝ) (j : ℕ) :
   simp [stepArcTime_def, hj]
 
 /-- Candidate service start time at step `k` restarting from `stopLower l r` at stop `r`. -/
-def recStartBranch {m : ℕ} (arcTimes l : Fin m → ℝ) (k r : ℕ) : ℝ :=
+@[expose] def recStartBranch {m : ℕ} (arcTimes l : Fin m → ℝ) (k r : ℕ) : ℝ :=
   stopLower l r + ∑ j ∈ Finset.Ico r k, stepArcTime arcTimes j
 lemma recStartBranch_def {m : ℕ} (arcTimes l : Fin m → ℝ) (k r : ℕ) :
     recStartBranch arcTimes l k r =
@@ -81,7 +81,7 @@ lemma recStartBranch_def {m : ℕ} (arcTimes l : Fin m → ℝ) (k r : ℕ) :
   simp [recStartBranch_def]
 
 /-- Recursive actual service start time `T^k` at step `k` (`0` at depot `k = 0`). -/
-def recStartTime {m : ℕ} (arcTimes l : Fin m → ℝ) : ℕ → ℝ
+@[expose] def recStartTime {m : ℕ} (arcTimes l : Fin m → ℝ) : ℕ → ℝ
   | 0 => 0
   | k + 1 =>
     if hk : k < m then max (recStartTime arcTimes l k + arcTimes ⟨k, hk⟩) (l ⟨k, hk⟩)
@@ -184,13 +184,13 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {D : Digraph V} [DecidableRel D
   {depot : V} {x : NetworkArc D → ℝ} {y : Customer depot → NetworkArc D → ℝ}
 
 /-- The `j`-th forward arc along the Hamiltonian cycle of `h : IsRouteFlow D depot x y`. -/
-noncomputable def cycleArc (h : IsRouteFlow D depot x y) (j : Fin (Fintype.card V - 1)) :
-    NetworkArc D :=
+@[expose] noncomputable def cycleArc (h : IsRouteFlow D depot x y)
+    (j : Fin (Fintype.card V - 1)) : NetworkArc D :=
   let σ := h.oneFactorPerm
   ⟨((σ^[j.val]) depot, σ ((σ^[j.val]) depot)), h.isOneFactor_oneFactorPerm _⟩
 
 /-- Travel times along the `Fintype.card V - 1` forward arcs of the Hamiltonian cycle. -/
-noncomputable def cycleArcTimes (h : IsRouteFlow D depot x y)
+@[expose] noncomputable def cycleArcTimes (h : IsRouteFlow D depot x y)
     (t : EuclideanSpace ℝ (NetworkArc D)) (j : Fin (Fintype.card V - 1)) : ℝ :=
   t.ofLp (cycleArc h j)
 @[simp] theorem cycleArcTimes_apply (h : IsRouteFlow D depot x y)
@@ -283,7 +283,7 @@ end RecursiveStartTimes
 section ExpectedWaitingCost
 
 /-- Expected waiting-policy service time window cost `a_w (u - l) + a_u E[(T - u)^+]`. -/
-noncomputable def waitingWindowCost {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] noncomputable def waitingWindowCost {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (T : Ω → ℝ) (w : TimeWindowWeights) (l u : ℝ) : ℝ :=
   w.aW * (u - l) + w.aU * stochTardiness P T u
 lemma waitingWindowCost_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (T : Ω → ℝ)
@@ -294,7 +294,7 @@ lemma waitingWindowCost_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (
     waitingWindowCost P T w l u = w.aW * (u - l) + w.aU * stochTardiness P T u := rfl
 
 /-- Total expected waiting-policy window cost across all `m` customers along a route. -/
-noncomputable def waitingTotalCost {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] noncomputable def waitingTotalCost {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     {m : ℕ} (arcTimes : Ω → Fin m → ℝ) (w : Fin m → TimeWindowWeights) (l u : Fin m → ℝ) : ℝ :=
   ∑ k : Fin m,
     waitingWindowCost P (fun ω ↦ recStartTime (arcTimes ω) l k.val.succ) (w k) (l k) (u k)
@@ -428,7 +428,7 @@ end ExpectedWaitingCost
 section LinearizedWaitingSAA
 
 /-- Primal feasibility of `(l, u, T, v)` for the linearized waiting SAA LP (`eq:SM_ext`). -/
-def IsWaitingSAAPrimalFeasible {m Q : ℕ} (arcTimes : Fin Q → Fin m → ℝ)
+@[expose] def IsWaitingSAAPrimalFeasible {m Q : ℕ} (arcTimes : Fin Q → Fin m → ℝ)
     (l u : Fin m → ℝ) (T v : Fin m → Fin Q → ℝ) : Prop :=
   (∀ k, IsWindowFeasible (l k) (u k)) ∧ (∀ k q, 0 ≤ v k q) ∧
   (∀ k q, T k q - u k ≤ v k q) ∧
@@ -447,7 +447,7 @@ lemma isWaitingSAAPrimalFeasible_def {m Q : ℕ} (arcTimes : Fin Q → Fin m →
         (∀ k q, ∀ r ≤ k.val + 1, recStartBranch (arcTimes q) l (k.val + 1) r ≤ T k q) := .rfl
 
 /-- Objective function of the linearized waiting SAA LP (`eq:SM_obj_ext`). -/
-noncomputable def waitingSAAPrimalObj {m Q : ℕ} (w : Fin m → TimeWindowWeights)
+@[expose] noncomputable def waitingSAAPrimalObj {m Q : ℕ} (w : Fin m → TimeWindowWeights)
     (l u : Fin m → ℝ) (v : Fin m → Fin Q → ℝ) : ℝ :=
   ∑ k : Fin m, ((w k).aW * (u k - l k) + ((w k).aU / (Q : ℝ)) * ∑ q : Fin Q, v k q)
 lemma waitingSAAPrimalObj_def {m Q : ℕ} (w : Fin m → TimeWindowWeights)
@@ -466,7 +466,7 @@ theorem waitingSAAPrimalObj_nonneg {m Q : ℕ} {arcTimes : Fin Q → Fin m → �
       (Finset.sum_nonneg fun q _ ↦ hf.2.1 k q))
 
 /-- Nonlinear sample average waiting tardiness objective in `(l, u)`. -/
-noncomputable def waitingSAACost {m Q : ℕ} (arcTimes : Fin Q → Fin m → ℝ)
+@[expose] noncomputable def waitingSAACost {m Q : ℕ} (arcTimes : Fin Q → Fin m → ℝ)
     (w : Fin m → TimeWindowWeights) (l u : Fin m → ℝ) : ℝ :=
   ∑ k : Fin m, ((w k).aW * (u k - l k) +
     (w k).aU * saaTardiness (fun q ↦ recStartTime (arcTimes q) l (k.val + 1)) (u k))
@@ -639,7 +639,7 @@ section MultiVehicleVRP
 
 /-- Multi-vehicle capacitated VRP feasible route family over vehicle set `H` and cutset demand
 function `γ : Finset (Customer depot) → ℝ` (`Integrated.tex:28-39`). -/
-def IsMultiVehicleRouteFlow {V H : Type*} [Fintype V] [DecidableEq V] [Fintype H]
+@[expose] def IsMultiVehicleRouteFlow {V H : Type*} [Fintype V] [DecidableEq V] [Fintype H]
     (D : Digraph V) [DecidableRel D.Adj] (depot : V) (γ : Finset (Customer depot) → ℝ)
     (x : H → NetworkArc D → ℝ) (y : H → Customer depot → NetworkArc D → ℝ) : Prop :=
   (∀ h a, x h a = 0 ∨ x h a = 1) ∧ (∀ h k a, 0 ≤ y h k a) ∧
@@ -743,21 +743,21 @@ end MultiVehicleVRP
 section Witnesses
 
 /-- Sample weights for the 2-customer, 2-sample waiting SAA witness. -/
-noncomputable def waitingWitnessWeights : Fin 2 → TimeWindowWeights := fun _ ↦
+@[expose] noncomputable def waitingWitnessWeights : Fin 2 → TimeWindowWeights := fun _ ↦
   { aW := 1 / 4, aL := 1, aU := 1 / 2
     aW_pos := by norm_num, aL_pos := by norm_num, aU_pos := by norm_num
     aW_le_one := by norm_num, aL_le_one := by norm_num, aU_le_one := by norm_num }
 
 /-- Two-sample arc travel times (`![1, 2]` and `![4, 1]`) for the waiting SAA witness. -/
-noncomputable def waitingWitnessArcTimes : Fin 2 → Fin 2 → ℝ | 0 => ![1, 2] | 1 => ![4, 1]
+@[expose] noncomputable def waitingWitnessArcTimes : Fin 2 → Fin 2 → ℝ | 0 => ![1, 2] | 1 => ![4, 1]
 /-- Lower bounds `![2, 0]` forcing waiting in sample 0 at customer 1. -/
-noncomputable def waitingWitnessL : Fin 2 → ℝ := ![2, 0]
+@[expose] noncomputable def waitingWitnessL : Fin 2 → ℝ := ![2, 0]
 /-- Upper bounds `![3, 4]` for the waiting SAA witness. -/
-noncomputable def waitingWitnessU : Fin 2 → ℝ := ![3, 4]
+@[expose] noncomputable def waitingWitnessU : Fin 2 → ℝ := ![3, 4]
 /-- Exact waiting service start times `T k q` for the waiting SAA witness. -/
-noncomputable def waitingWitnessT : Fin 2 → Fin 2 → ℝ | 0 => ![2, 4] | 1 => ![4, 5]
+@[expose] noncomputable def waitingWitnessT : Fin 2 → Fin 2 → ℝ | 0 => ![2, 4] | 1 => ![4, 5]
 /-- Exact tardiness slacks `v k q` for the waiting SAA witness. -/
-noncomputable def waitingWitnessV : Fin 2 → Fin 2 → ℝ | 0 => ![0, 1] | 1 => ![0, 1]
+@[expose] noncomputable def waitingWitnessV : Fin 2 → Fin 2 → ℝ | 0 => ![0, 1] | 1 => ![0, 1]
 
 /-- Concrete 2-customer, 2-sample waiting SAA witness verifying `recStartTime_eq_sup`,
 `IsWaitingSAAPrimalFeasible`, objective equivalence, and a negative slack non-tautology check. -/

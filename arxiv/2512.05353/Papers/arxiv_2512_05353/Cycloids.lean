@@ -62,8 +62,7 @@ This module formalizes the arc-length and stability results of Irving and Patel
   `arcLength_lag_strictMono_on_falling_flank`, `arcLength_peak_window_lt_trough_window`.
 - `Gerstnerarx.tex:12461-12683` (Section 7): `rolling_pure_iff`, `rolling_slipping_iff`,
   `rolling_skidding_iff`, `arcLength_gerstnerSurfacePos`, `rolling_mode_cycle_lengths_iff`.
-- `\label{arclength}`, `\label{arclenellip}`
-  (`Gerstnerarx.tex:12826-13123`): `arcLength_trochoidCurve_period_shift`,
+- Eqs. (24)–(27) (`Gerstnerarx.tex:12826-13123`): `arcLength_trochoidCurve_period_shift`,
   `arcLength_trochoidCurve_eq_arclength`, `arcLength_trochoidCurve_eq_arclen3`,
   `arcLength_cycloid`, `arcLength_trochoidCurve_eq_arclenellip`,
   `arcLength_trochoidCurve_eq_ellipticEParam`, `arcLength_trochoidCurve_eq_legendreEc`.
@@ -71,7 +70,7 @@ This module formalizes the arc-length and stability results of Irving and Patel
   `arcLength_trochoidCurve_eq_of_system`, `arcLength_trochoidCurve_eq_of_dual`,
   `equal_arcLength_fig8_instance`, `equal_arcLength_fig8_two_cycles`,
   `equal_arcLength_reduced_cond_counterexample`, `equal_arcLength_reduced_cond_witness`.
-- `\label{stability}`, `\label{stabgeom}` (`Gerstnerarx.tex:14142-14260`, Section 8):
+- Eqs. (29)–(30) (`Gerstnerarx.tex:14142-14260`, Section 8):
   `wavelength`, `steepnessRatio_eq_speed_ratio`, `steepnessRatio_gt_one_iff_particle_faster`,
   `steepnessRatio_eq_mul_two_pi_div_wavelength`,
   `steepnessRatio_gt_one_iff_height_gt_wavelength_div_pi`.
@@ -415,7 +414,7 @@ theorem arcLength_trochoidCurve_period_shift {r G ω b : ℝ} (hω : 0 < ω) (t�
     rw [deriv_trochoidCurve, deriv_trochoidCurve, harg, Real.cos_add_two_pi, Real.sin_add_two_pi]
   simpa only [zero_add] using hper.intervalIntegral_add_eq t₀ 0
 
-/-- Full-cycle arc-length integral (`\label{arclength}`, `Gerstnerarx.tex:12874-12886`):
+/-- Full-cycle arc-length integral (Eq. (24), `Gerstnerarx.tex:12874-12886`):
 `L = ω ∫₀^{2π/ω} √(r² + 1 / G² - (2 r / G) cos(ω t)) dt`. -/
 theorem arcLength_trochoidCurve_eq_arclength {r G ω b : ℝ} (hω : 0 < ω) :
     Manifold.curveArcLength (trochoidCurve r G ω b) 0 (2 * Real.pi / ω) =
@@ -425,7 +424,7 @@ theorem arcLength_trochoidCurve_eq_arclength {r G ω b : ℝ} (hω : 0 < ω) :
   rw [curveArcLength_trochoidCurve_eq_intervalIntegral hT, ← intervalIntegral.integral_const_mul]
   exact intervalIntegral.integral_congr fun t _ ↦ norm_deriv_trochoidCurve hω
 
-/-- Half-angle full-cycle integral (`\label{arclen3}`, `Gerstnerarx.tex:12929-12952`):
+/-- Half-angle full-cycle integral (Eq. (25), `Gerstnerarx.tex:12929-12952`):
 `L = 2 r ∫₀^π √(1 + 1 / (r G)² - 2 / (r G) + (4 / (r G)) sin² T) dT`. -/
 theorem arcLength_trochoidCurve_eq_arclen3 {r G ω b : ℝ}
     (hr : 0 < r) (hG : 0 < G) (hω : 0 < ω) :
@@ -459,7 +458,7 @@ theorem arcLength_trochoidCurve_eq_arclen3 {r G ω b : ℝ}
   rw [hint]
   linear_combination 2 * r * hsub
 
-/-- Exact arc length of a cycloidal wave cycle (`\label{arclencyc}`, `Gerstnerarx.tex:12982-13031`):
+/-- Exact arc length of a cycloidal wave cycle (Eq. (26), `Gerstnerarx.tex:12982-13031`):
 when `r * G = 1`, `L = 8 * r`. -/
 theorem arcLength_cycloid {r G ω b : ℝ}
     (hr : 0 < r) (hG : 0 < G) (hω : 0 < ω) (hrG : r * G = 1) :
@@ -478,9 +477,9 @@ theorem arcLength_cycloid {r G ω b : ℝ}
   rw [hcongr, integral_sin, Real.cos_zero, Real.cos_pi]
   ring
 
-/-- Non-cycloidal elliptic integral reduction (`\label{arclenellip}`,
-`Gerstnerarx.tex:13093-13123`): when `r * G ≠ 1`, setting `h = r * G`, `Q = 1 - 2 / h + 1 / h ^ 2`,
-and `m = -(4 / h) / Q`, `L = 2 * r * √Q * ∫₀^π √(1 - m sin² T) dT`. -/
+/-- Non-cycloidal elliptic integral reduction (Eq. (27), `Gerstnerarx.tex:13093-13123`): when
+`r * G ≠ 1`, setting `h = r * G`, `Q = 1 - 2 / h + 1 / h ^ 2`, and `m = -(4 / h) / Q`,
+`L = 2 * r * √Q * ∫₀^π √(1 - m sin² T) dT`. -/
 theorem arcLength_trochoidCurve_eq_arclenellip {r G ω b : ℝ}
     (hr : 0 < r) (hG : 0 < G) (hω : 0 < ω) (hrG : r * G ≠ 1) :
     let h := r * G
@@ -804,7 +803,7 @@ theorem wavelength_def (G : ℝ) : wavelength G = 2 * Real.pi / G := by rfl
 @[simp, grind =]
 theorem wavelength_apply (G : ℝ) : wavelength G = 2 * Real.pi / G := by rfl
 
-/-- Steepness ratio equals speed ratio (`\label{stability}`, `Gerstnerarx.tex:14175-14185`):
+/-- Steepness ratio equals speed ratio (Eq. (29), `Gerstnerarx.tex:14175-14185`):
 for `0 < r`, `0 < G`, and `ω ≠ 0`, `r * G = ‖D‖ / ‖P‖`. -/
 theorem steepnessRatio_eq_speed_ratio {r G ω b t : ℝ}
     (hr : 0 < r) (hG : 0 < G) (hω : ω ≠ 0) :
@@ -820,14 +819,14 @@ theorem steepnessRatio_gt_one_iff_particle_faster {r G ω b t : ℝ}
     1 < r * G ↔ ‖wavePhaseVelocity G ω‖ < ‖particleVelocity r G ω b t‖ :=
   (rolling_slipping_iff hr hG hω).symm
 
-/-- Steepness ratio in terms of wavelength (`\label{stabgeom}`, `Gerstnerarx.tex:14254-14260`):
+/-- Steepness ratio in terms of wavelength (Eq. (30), `Gerstnerarx.tex:14254-14260`):
 `r * (2 π / λ) = r * G` for `G ≠ 0`. -/
 theorem steepnessRatio_eq_mul_two_pi_div_wavelength {G : ℝ} (r : ℝ) (hG : G ≠ 0) :
     r * (2 * Real.pi / wavelength G) = r * G := by
   rw [wavelength_apply]
   field_simp [Real.pi_pos.ne', hG]
 
-/-- Geometric instability threshold (`\label{stabgeom}`, `Gerstnerarx.tex:14254-14260`):
+/-- Geometric instability threshold (Eq. (30), `Gerstnerarx.tex:14254-14260`):
 for `0 < G`, `1 < r * G ↔ wavelength G / π < 2 * r` (wave height `2 r` exceeds `λ / π`). -/
 theorem steepnessRatio_gt_one_iff_height_gt_wavelength_div_pi {r G : ℝ} (hG : 0 < G) :
     1 < r * G ↔ wavelength G / Real.pi < 2 * r := by

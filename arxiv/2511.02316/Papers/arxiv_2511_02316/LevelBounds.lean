@@ -12,8 +12,6 @@ module
 
 public import Mathlib.Probability.Martingale.BorelCantelli
 public import Papers.arxiv_2511_02316.LevelEvents
-import all Papers.arxiv_2511_02316.Defs
-import all Papers.arxiv_2511_02316.StoppingTimes
 
 /-!
 # Theorem 1.2 Level Upper and Lower Bounds
@@ -73,7 +71,9 @@ theorem timeT_gap_ge_half_on_eventK {p : unitInterval} (hp : 1 / 2 < (p : ℝ)) 
       (by rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp]; ring)
   have hn₀_lt_Tm1 : n₀ < timeT m 1 s := by
     have hmax_lt : maxLocalTime s n₀ < m := by
-      have hD₀ := (hKm_mem n₀ hexp_le_n₀).1.2
+      have hD₀' := (hKm_mem n₀ hexp_le_n₀).1
+      rw [eventD_def, Set.mem_ofPred_eq] at hD₀'
+      have hD₀ := hD₀'.2
       have hdiv : B₀ / (1 - (1 + ε' / 2) / 2) < (m : ℝ) := lt_of_le_of_lt (Nat.le_ceil _) (by
         exact_mod_cast lt_of_lt_of_le (Nat.lt_succ_self _) (le_trans (le_max_right _ _) hmM₀))
       have hB₀_lt : B₀ < (1 - (1 + ε' / 2) / 2) * (m : ℝ) := by
@@ -95,7 +95,8 @@ theorem timeT_gap_ge_half_on_eventK {p : unitInterval} (hp : 1 / 2 < (p : ℝ)) 
   have hTj1_le_Tk1 : timeT m (j + 1) s ≤ timeT m (k + 1) s := (eq_or_lt_of_le hjk).elim
     (fun e ↦ e ▸ le_rfl)
     (fun h ↦ (timeT_strictMono_of_nonempty hm1 hne (Nat.succ_lt_succ h) le_rfl).le)
-  have hTk1_lt_Tnext : timeT m (k + 1) s < timeT (m + 1) 1 s := hCk1
+  have hTk1_lt_Tnext : timeT m (k + 1) s < timeT (m + 1) 1 s := by
+    rwa [eventC_def, Set.mem_ofPred_eq] at hCk1
   have hgap_ge : (m : ℝ) / 2 ≤ (timeT m (j + 1) s : ℝ) - (timeT m j s : ℝ) := by
     by_contra! hlt_gap
     have hTj1_le_n' : timeT m (j + 1) s ≤ timeT m j s + m / 2 := by
@@ -116,7 +117,9 @@ theorem timeT_gap_ge_half_on_eventK {p : unitInterval} (hp : 1 / 2 < (p : ℝ)) 
       rw [locL_def] at heq; exact heq.symm.le.trans (localTime_mono s _ hTj1_le_n')
     exact false_of_close_thick_hits_on_E hp hp1 hε'1 (hM' m (le_trans (le_max_left _ _) hmM₀))
       (visitedAtLeastFinset_timeT_step hm1 hne hj1 (by omega)).1 hTj_lt_Tj1 (by linarith)
-      (locL_ne_of_lt hm1 hne hj1 (Nat.lt_succ_self j) (by omega))
+      (by
+        rw [← locL_def m j s, ← locL_def m (j + 1) s]
+        exact locL_ne_of_lt hm1 hne hj1 (Nat.lt_succ_self j) (by omega))
       (hexp_le_Tm1.trans (by exact_mod_cast hT1_le_Tj))
       ((by exact_mod_cast (by omega : timeT m j s ≤ timeT (m + 1) 1 s) :
         (timeT m j s : ℝ) ≤ (timeT (m + 1) 1 s : ℝ)).trans hTnext_le)
@@ -135,8 +138,11 @@ theorem timeT_gap_ge_half_on_eventK {p : unitInterval} (hp : 1 / 2 < (p : ℝ)) 
     have := hloc_j.symm.le.trans (localTime_mono s _ (by omega : timeT m j s ≤ n - 1))
     omega
   obtain ⟨heq1, _, _⟩ := timeT_eq_sInf_and_count_eq (by omega : 1 ≤ m + 1) hne1
-  have hle1 : timeT (m + 1) 1 s ≤ n := heq1 ▸ Nat.sInf_le
-    (Finset.card_pos.mpr ⟨s (timeT m j s), (mem_visitedAtLeastFinset_iff (by omega)).mpr hloc_n⟩)
+  have hle1 : timeT (m + 1) 1 s ≤ n := by
+    refine heq1 ▸ Nat.sInf_le ?_
+    rw [Set.mem_ofPred_eq, visitedAtLeastCount_def]
+    exact Finset.card_pos.mpr
+      ⟨s (timeT m j s), (mem_visitedAtLeastFinset_iff (by omega)).mpr hloc_n⟩
   omega
 
 private theorem stoppingTimeT_succ_of_eq_coe' {m k t : ℕ} {s : ℕ → ℤ}
@@ -145,7 +151,7 @@ private theorem stoppingTimeT_succ_of_eq_coe' {m k t : ℕ} {s : ℕ → ℤ}
       classical
       exact if h : ∃ n : ℕ, t < n ∧ visitedAtLeastCount s m n = k + 1 then
         ((Nat.find h : ℕ) : WithTop ℕ) else ⊤ := by
-  change (match stoppingTimeT m k s with | ⊤ => ⊤ | (t : ℕ) => _) = _; rw [ht]; rfl
+  rw [stoppingTimeT_succ, ht]; rfl
 
 private theorem stoppingTimeT_eq_of_eqOn_Iic' {m k N : ℕ} {s₁ s₂ : ℕ → ℤ}
     (h : ∀ n ≤ N, s₁ n = s₂ n) (hle : stoppingTimeT m k s₁ ≤ (N : WithTop ℕ)) :
@@ -329,8 +335,10 @@ theorem prob_maxFavAtLevel_gt_inter_eventK_le {p : unitInterval} (hp : 1 / 2 < (
         C * (m : ℝ) ^ (-(1 + ε)) ∧
       C * (m : ℝ) ^ (-(1 + ε)) ≤ C * (m : ℝ) ^ (-(1 + ε / 2)) := by
   have hp0 : 0 < (p : ℝ) := by linarith
-  have hγ_pos : 0 < 1 - 2 * qParam p := gammaParam_pos hp
-  have hγ_lt : 1 - 2 * qParam p < 1 := gammaParam_lt_one hp1
+  have hγ_pos : 0 < 1 - 2 * qParam p := by
+    simpa only [gammaParam_apply, qParam_apply] using gammaParam_pos hp
+  have hγ_lt : 1 - 2 * qParam p < 1 := by
+    simpa only [gammaParam_apply, qParam_apply] using gammaParam_lt_one hp1
   have h4pq_pos := four_mul_p_mul_qParam_pos hp0 hp1
   have h4pq_lt := four_mul_p_mul_qParam_lt_one (ne_of_gt hp)
   have hden_pos : 0 < 1 - Real.sqrt (4 * (p : ℝ) * qParam p) :=
@@ -371,7 +379,9 @@ theorem prob_maxFavAtLevel_gt_inter_eventK_le {p : unitInterval} (hp : 1 / 2 < (
       (hs m hm1 (I + 1)) (hs (m + 1) (by omega) 1) ⟨hC, hKm⟩ j h1 h2
   have hgamma_le : gammaSeq p ⌈(m : ℝ) / 2⌉₊ ≤ (1 - 2 * qParam p) + a := by
     have hsub : noReturnBeforeEvent ⌈(m : ℝ) / 2⌉₊ ⊆
-        noReturnEverEvent ∪ {s : ℕ → ℤ | ∃ n : ℕ, (m : ℝ) / 2 ≤ (n : ℝ) ∧ s n = 0} := fun s hs ↦ by
+        noReturnEverEvent ∪ {s : ℕ → ℤ | ∃ n : ℕ, (m : ℝ) / 2 ≤ (n : ℝ) ∧ s n = 0} := by
+      intro s hs
+      rw [noReturnBeforeEvent_def, Set.mem_ofPred_eq] at hs
       by_cases he : s ∈ noReturnEverEvent
       · exact Or.inl he
       · right; simp only [noReturnEverEvent_def, Set.mem_ofPred_eq, not_forall, not_not] at he
@@ -380,7 +390,8 @@ theorem prob_maxFavAtLevel_gt_inter_eventK_le {p : unitInterval} (hp : 1 / 2 < (
         exact ⟨n, (Nat.le_ceil _).trans (by exact_mod_cast hle), hsn⟩
     have h1 := (measureReal_mono (μ := walkLaw0 p) hsub (measure_ne_top _ _)).trans
       (measureReal_union_le _ _)
-    rw [← gammaSeq_def, prob_noReturnEver_eq_gammaParam hp hp1] at h1
+    rw [← gammaSeq_def, prob_noReturnEver_eq_gammaParam hp hp1, gammaParam_apply,
+      ← qParam_apply (p : ℝ)] at h1
     exact h1.trans (add_le_add le_rfl (prob_return_after_half_le hp hp1))
   have hpart1 : (walkLaw0 p).real
       ({s : ℕ → ℤ | I < maxFavAtLevel m s} ∩ eventK p ε' m) ≤ ((1 - 2 * qParam p) + a) ^ I := by
@@ -389,28 +400,31 @@ theorem prob_maxFavAtLevel_gt_inter_eventK_le {p : unitInterval} (hp : 1 / 2 < (
       rw [measureReal_def, gammaSeq_def, measureReal_def, ← ENNReal.toReal_pow]
       exact ENNReal.toReal_mono (ENNReal.pow_ne_top (measure_ne_top _ _))
         ((measure_mono_ae hae_sub).trans (walkLaw0_iInter_gapNoReturnEvent_le hp hp1 hm1 I))
-    exact h1.trans (pow_le_pow_left₀ measureReal_nonneg hgamma_le I)
+    have hgs_nn : 0 ≤ gammaSeq p ⌈(m : ℝ) / 2⌉₊ := by
+      rw [gammaSeq_def]; exact measureReal_nonneg
+    exact h1.trans (pow_le_pow_left₀ hgs_nn hgamma_le I)
   have hpart2 : ((1 - 2 * qParam p) + a) ^ I ≤ C * (m : ℝ) ^ (-(1 + ε)) := by
     have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm1
     have hlogm_nn : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast hm1)
     have hγ_pow : (1 - 2 * qParam p) ^ I ≤ (1 - 2 * qParam p)⁻¹ * (m : ℝ) ^ (-(1 + ε)) := by
       rw [← Real.rpow_natCast]
-      refine (Real.rpow_le_rpow_of_exponent_ge hγ_pos hγ_lt.le
-        (Nat.sub_one_lt_floor _).le).trans_eq ?_
+      have hsub_lt : (1 + ε) * thetaParam p * Real.log (m : ℝ) - 1 < (I : ℝ) := by
+        dsimp only [I]; rw [upperThresholdI_def]; exact Nat.sub_one_lt_floor _
+      refine (Real.rpow_le_rpow_of_exponent_ge hγ_pos hγ_lt.le hsub_lt.le).trans_eq ?_
       rw [Real.rpow_sub hγ_pos, Real.rpow_one, div_eq_inv_mul,
         Real.rpow_def_of_pos hγ_pos, Real.rpow_def_of_pos hm_pos]
-      congr 2; rw [thetaParam_def]
-      change Real.log (1 - 2 * qParam p) *
-        ((1 + ε) * (-1 / Real.log (1 - 2 * qParam p)) * Real.log (m : ℝ)) =
-        Real.log (m : ℝ) * -(1 + ε)
-      calc Real.log (1 - 2 * qParam p) *
-            ((1 + ε) * (-1 / Real.log (1 - 2 * qParam p)) * Real.log (m : ℝ))
-          = (Real.log (1 - 2 * qParam p) / Real.log (1 - 2 * qParam p)) *
+      congr 2; rw [thetaParam_def, gammaParam_apply, qParam_apply]
+      calc Real.log (1 - 2 * (1 - (p : ℝ))) *
+            ((1 + ε) * (-1 / Real.log (1 - 2 * (1 - (p : ℝ)))) * Real.log (m : ℝ))
+          = (Real.log (1 - 2 * (1 - (p : ℝ))) / Real.log (1 - 2 * (1 - (p : ℝ)))) *
               (Real.log (m : ℝ) * -(1 + ε)) := by ring
         _ = Real.log (m : ℝ) * -(1 + ε) := by
-            rw [div_self (Real.log_neg hγ_pos hγ_lt).ne, one_mul]
-    have hI_le : (I : ℝ) ≤ (1 + ε) * thetaParam p * (m : ℝ) :=
-      (Nat.floor_le (by positivity)).trans (mul_le_mul_of_nonneg_left
+            have hneg : Real.log (1 - 2 * (1 - (p : ℝ))) ≠ 0 := by
+              rw [← qParam_apply (p : ℝ)]; exact (Real.log_neg hγ_pos hγ_lt).ne
+            rw [div_self hneg, one_mul]
+    have hI_le : (I : ℝ) ≤ (1 + ε) * thetaParam p * (m : ℝ) := by
+      dsimp only [I]; rw [upperThresholdI_def]
+      exact (Nat.floor_le (by positivity)).trans (mul_le_mul_of_nonneg_left
         ((Real.log_le_sub_one_of_pos hm_pos).trans (by linarith)) (by positivity))
     have ha_eq : a = r4 ^ m / (1 - Real.sqrt (4 * (p : ℝ) * qParam p)) := by
       dsimp only [a, r4]; congr 1; rw [← Real.rpow_natCast, ← Real.rpow_mul h4pq_pos.le]; ring_nf
@@ -748,7 +762,8 @@ private theorem stoppingTimeT_one_mono {m₁ m₂ : ℕ} (hm₁ : 1 ≤ m₁) (h
   cases ht₂ : stoppingTimeT m₂ 1 s with
   | top => exact le_top
   | coe t₂ =>
-    have hsucc₂ := stoppingTimeT_succ_of_eq_coe' (m := m₂) (k := 0) (t := 0) (s := s) rfl
+    have hsucc₂ := stoppingTimeT_succ_of_eq_coe' (m := m₂) (k := 0) (t := 0) (s := s)
+      (stoppingTimeT_zero m₂ s)
     rw [ht₂] at hsucc₂
     by_cases hex₂ : ∃ n : ℕ, 0 < n ∧ visitedAtLeastCount s m₂ n = 1
     · rw [dite_eq_left hex₂] at hsucc₂
@@ -759,8 +774,9 @@ private theorem stoppingTimeT_one_mono {m₁ m₂ : ℕ} (hm₁ : 1 ≤ m₁) (h
       have hz_m₁ : z ∈ visitedAtLeastFinset s m₁ t₂ :=
         (mem_visitedAtLeastFinset_iff hm₁).mpr
           (le_trans h ((mem_visitedAtLeastFinset_iff (by omega)).mp hz))
-      have hne₁ : {n : ℕ | 1 ≤ visitedAtLeastCount s m₁ n}.Nonempty :=
-        ⟨t₂, Finset.card_pos.mpr ⟨z, hz_m₁⟩⟩
+      have hpos₁ : 1 ≤ visitedAtLeastCount s m₁ t₂ := by
+        rw [visitedAtLeastCount_def]; exact Finset.card_pos.mpr ⟨z, hz_m₁⟩
+      have hne₁ : {n : ℕ | 1 ≤ visitedAtLeastCount s m₁ n}.Nonempty := ⟨t₂, hpos₁⟩
       obtain ⟨hval₁, _⟩ := sInf_apply_eq_of_unit_step
         (visitedAtLeastCount_zero s m₁) (fun n ↦ visitedAtLeastCount_succ_le hm₁) hne₁
       set t₁ := sInf {n : ℕ | 1 ≤ visitedAtLeastCount s m₁ n}
@@ -768,10 +784,10 @@ private theorem stoppingTimeT_one_mono {m₁ m₂ : ℕ} (hm₁ : 1 ≤ m₁) (h
         by_contra! h0; have : t₁ = 0 := by omega
         rw [this, visitedAtLeastCount_zero] at hval₁; omega
       have hex₁ : ∃ n : ℕ, 0 < n ∧ visitedAtLeastCount s m₁ n = 1 := ⟨t₁, ht₁_pos, hval₁⟩
-      rw [stoppingTimeT_succ_of_eq_coe' (m := m₁) (k := 0) (t := 0) rfl, dite_eq_left hex₁]
+      rw [stoppingTimeT_succ_of_eq_coe' (m := m₁) (k := 0) (t := 0) (stoppingTimeT_zero m₁ s),
+        dite_eq_left hex₁]
       exact WithTop.coe_le_coe.mpr
-        (le_trans (Nat.find_min' hex₁ ⟨ht₁_pos, hval₁⟩)
-          (Nat.sInf_le (Finset.card_pos.mpr ⟨z, hz_m₁⟩)))
+        (le_trans (Nat.find_min' hex₁ ⟨ht₁_pos, hval₁⟩) (Nat.sInf_le hpos₁))
     · rw [dite_eq_right hex₂] at hsucc₂; exact absurd hsucc₂ WithTop.coe_ne_top
 
 private theorem stoppingTimeT_mono_k (m : ℕ) {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
@@ -820,7 +836,7 @@ private theorem iInter_eventCTilde_from_two_subset_eventC {m k : ℕ} (hm : 1 �
         have hfin_pred : visitedAtLeastFinset s m (t₁ - 1) = visitedAtLeastFinset s m t₀ := by
           refine (Finset.eq_of_subset_of_card_le (visitedAtLeastFinset_mono (by omega)) ?_).symm
           have h2 := hlt_j1 (t₁ - 1) (by omega)
-          change visitedAtLeastCount s m (t₁ - 1) ≤ visitedAtLeastCount s m t₀; omega
+          rw [← visitedAtLeastCount_def, ← visitedAtLeastCount_def]; omega
         have hCT : ∀ n : ℕ, t₀ < n → n ≤ t₁ → s t₀ < s n := by
           simp only [Set.mem_iInter, Set.mem_Icc, eventCTilde_def, Set.mem_ofPred_eq] at hs
           simpa using hs (j + 1) ⟨by omega, hj1⟩
@@ -910,7 +926,8 @@ private theorem walkLaw0_inter_eventCFin_ge {p : unitInterval} (hp : 1 / 2 < (p 
     (hA : MeasurableSet[(isStoppingTime_stoppingTimeT m 1).measurableSpace] A) :
     (1 - 2 * qParam p) ^ r * (walkLaw0 p).real A ≤ (walkLaw0 p).real (A ∩ eventCFin m r) := by
   have hp0 : 0 < (p : ℝ) := by linarith
-  have hγ_pos : 0 < 1 - 2 * qParam p := gammaParam_pos hp
+  have hγ_pos : 0 < 1 - 2 * qParam p := by
+    simpa only [gammaParam_apply, qParam_apply] using gammaParam_pos hp
   have hEm : MeasurableSet {w : ℕ → ℤ | ∀ n : ℕ, 1 ≤ n → w 0 < w n} := by
     rw [show {w : ℕ → ℤ | ∀ n : ℕ, 1 ≤ n → w 0 < w n} =
       ⋂ (n : ℕ) (_ : 1 ≤ n), {w : ℕ → ℤ | w 0 < w n} by ext w; simp]
@@ -940,6 +957,7 @@ private theorem walkLaw0_inter_eventCFin_ge {p : unitInterval} (hp : 1 / 2 < (p 
           (hne (m + 1) (by omega) 1) hsCT
         refine ⟨hsA, ?_, ?_⟩
         · rw [Set.mem_ofPred_eq, hst m hm r, hst (m + 1) (by omega) 1]
+          rw [eventC_def, Set.mem_ofPred_eq] at hC
           exact WithTop.coe_lt_coe.mpr hC
         · rw [Set.mem_ofPred_eq, hst (m + 1) (by omega) 1]; exact WithTop.coe_ne_top
       have h1 : ENNReal.ofReal ((1 - 2 * qParam p) ^ (r - 1)) * walkLaw0 p A ≤
@@ -951,7 +969,9 @@ private theorem walkLaw0_inter_eventCFin_ge {p : unitInterval} (hp : 1 / 2 < (p 
         ← measureReal_def] at hreal
       have hpow_le : (1 - 2 * qParam p) ^ r ≤ (1 - 2 * qParam p) ^ (r - 1) := by
         rw [show r = (r - 1) + 1 by omega, pow_succ]
-        exact mul_le_of_le_one_right (pow_nonneg hγ_pos.le _) (gammaParam_lt_one hp1).le
+        have hγ_le1 : 1 - 2 * qParam p ≤ 1 := by
+          simpa only [gammaParam_apply, qParam_apply] using (gammaParam_lt_one hp1).le
+        exact mul_le_of_le_one_right (pow_nonneg hγ_pos.le _) hγ_le1
       exact (mul_le_mul_of_nonneg_right hpow_le measureReal_nonneg).trans hreal
     intro d
     induction d with
@@ -1062,8 +1082,10 @@ theorem ae_frequently_eventC_lowerThresholdJ {p : unitInterval} (hp : 1 / 2 < (p
     (hp1 : (p : ℝ) < 1) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     ∀ᵐ s ∂walkLaw0 p, ∃ᶠ m in atTop, s ∈ eventC m (lowerThresholdJ p ε m) := by
   have hp0 : 0 < (p : ℝ) := by linarith
-  have hγ_pos : 0 < 1 - 2 * qParam p := gammaParam_pos hp
-  have hγ_lt : 1 - 2 * qParam p < 1 := gammaParam_lt_one hp1
+  have hγ_pos : 0 < 1 - 2 * qParam p := by
+    simpa only [gammaParam_apply, qParam_apply] using gammaParam_pos hp
+  have hγ_lt : 1 - 2 * qParam p < 1 := by
+    simpa only [gammaParam_apply, qParam_apply] using gammaParam_lt_one hp1
   let S : ℕ → Set (ℕ → ℤ)
     | 0 => ∅
     | k + 1 => eventCFin (k + 1) (lowerThresholdJ p ε (k + 1))
@@ -1080,8 +1102,9 @@ theorem ae_frequently_eventC_lowerThresholdJ {p : unitInterval} (hp : 1 / 2 < (p
     have hk_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos k)
     have hk1 : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_le_succ (Nat.zero_le k)
     have hJ_le : (lowerThresholdJ p ε (k + 1) : ℝ) ≤
-        (1 - ε) * thetaParam p * Real.log ((k + 1 : ℕ) : ℝ) :=
-      Nat.floor_le
+        (1 - ε) * thetaParam p * Real.log ((k + 1 : ℕ) : ℝ) := by
+      rw [lowerThresholdJ_def]
+      exact Nat.floor_le
         (mul_nonneg (mul_nonneg (by linarith) (thetaParam_pos hp hp1).le) (Real.log_nonneg hk1))
     have hpow_ge : ((k + 1 : ℕ) : ℝ) ^ (-(1 - ε)) ≤
         (1 - 2 * qParam p) ^ (lowerThresholdJ p ε (k + 1)) := by
@@ -1089,9 +1112,8 @@ theorem ae_frequently_eventC_lowerThresholdJ {p : unitInterval} (hp : 1 / 2 < (p
       refine le_trans (le_of_eq ?_) (Real.rpow_le_rpow_of_exponent_ge hγ_pos hγ_lt.le hJ_le)
       rw [Real.rpow_def_of_pos hk_pos, Real.rpow_def_of_pos hγ_pos]; congr 1
       have hne := (Real.log_neg hγ_pos hγ_lt).ne
-      rw [thetaParam_def]; change Real.log ((k + 1 : ℕ) : ℝ) * -(1 - ε) =
-        Real.log (1 - 2 * qParam p) *
-          ((1 - ε) * (-1 / Real.log (1 - 2 * qParam p)) * Real.log ((k + 1 : ℕ) : ℝ))
+      rw [thetaParam_def, gammaParam_apply, qParam_apply]
+      rw [show (1 - 2 * (1 - (p : ℝ))) = 1 - 2 * qParam p by rw [qParam_apply]]
       field_simp [hne]
     have h1 : (1 / ((k + 1 : ℕ) : ℝ)) ≤ ((k + 1 : ℕ) : ℝ) ^ (-(1 - ε)) := by
       rw [one_div, ← Real.rpow_neg_one]
@@ -1112,6 +1134,7 @@ theorem ae_frequently_eventC_lowerThresholdJ {p : unitInterval} (hp : 1 / 2 < (p
   have hlt := hmS.1
   rw [Set.mem_ofPred_eq, hst (k + 1) (by omega) (lowerThresholdJ p ε (k + 1)),
     hst (k + 2) (by omega) 1] at hlt
+  rw [eventC_def, Set.mem_ofPred_eq]
   exact WithTop.coe_lt_coe.mp hlt
 
 /-- **Theorem 1.2 Lower Bound (`B_m^{J_m}` i.o.)** (`Hu-Song-Zhou-11-4.tex:707-710`). -/

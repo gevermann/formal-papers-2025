@@ -82,7 +82,7 @@ private lemma taylor_unit_lagrange {n : ℕ} {g : ℝ → ℝ} (hg : ContDiff �
       simp [div_eq_inv_mul]
   rw [hsum] at hrem; simpa using hrem
 
-/-- Pointwise third-order Taylor expansion at `0` along `√h u` (`\eqref{eq_taylor2}`). -/
+/-- Pointwise third-order Taylor expansion at `0` along `√h u` (Eq. (177)). -/
 theorem taylor_three_pointwise {q : ℕ} {F : EuclideanSpace ℝ (Fin q) → ℝ} (hF : ContDiff ℝ 3 F)
     {h : ℝ} (hh : 0 ≤ h) (u : EuclideanSpace ℝ (Fin q)) :
     ∃ c ∈ Set.Ioo (0 : ℝ) 1,
@@ -112,7 +112,7 @@ theorem taylor_three_pointwise {q : ℕ} {F : EuclideanSpace ℝ (Fin q) → ℝ
   linarith
 
 /-- Random difference approximation `𝔼[(v(t, x + √h ξ) / √h) ξ]` to `\partial_x v(t, x)` from
-`\eqref{eq_rdm_grad_v}`. -/
+Eq. (180). -/
 noncomputable def rdmGradApprox {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (P : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin d))
     (h : ℝ) (v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -134,7 +134,7 @@ theorem rdmGradApprox_apply {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
       ∫ ω, (v t (x + Real.sqrt h • ξ ω) / Real.sqrt h) • ξ ω ∂P := by rfl
 
 /-- Debiased random difference approximation `𝔼[(\langle ξ, \bar{ξ}\rangle / h) v(t, x + √h ξ)
-v(t, x + √h \bar{ξ})]` to `‖\partial_x v(t, x)‖^2` from `\eqref{eq_rdm_grad2}`. -/
+v(t, x + √h \bar{ξ})]` to `‖\partial_x v(t, x)‖^2` from Eq. (181). -/
 noncomputable def rdmQuadGradApprox {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (P : Measure Ω) (ξ ξBar : Ω → EuclideanSpace ℝ (Fin d))
     (h : ℝ) (v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -159,7 +159,7 @@ theorem rdmQuadGradApprox_apply {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
         v t (x + Real.sqrt h • ξ ω) * v t (x + Real.sqrt h • ξBar ω) ∂P := by rfl
 
 /-- Coordinatewise `O(h)` gradient approximation bound for `F ∈ C^3(ℝ^q)`
-(`\eqref{eq_rdm_grad}`). -/
+(Eq. (179)). -/
 theorem rdm_grad_function_bound {Ω : Type*} [MeasurableSpace Ω] {q : ℕ}
     {P : Measure Ω} {ξ : Ω → EuclideanSpace ℝ (Fin q)} (hξ : IsRdmNoise P ξ)
     {F : EuclideanSpace ℝ (Fin q) → ℝ} (hF : ContDiff ℝ 3 F) {M : ℝ}
@@ -271,7 +271,7 @@ theorem rdm_grad_function_bound {Ω : Type*} [MeasurableSpace Ω] {q : ℕ}
   simp only [Idx3, Fintype.sum_prod_type]
 
 /-- `O(h)` Euclidean error bound for the RDM gradient approximation `rdmGradApprox`
-(`\eqref{eq_rdm_grad_v}`). -/
+(Eq. (180)). -/
 theorem norm_rdmGradApprox_sub_le {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     {P : Measure Ω} {ξ : Ω → EuclideanSpace ℝ (Fin d)} (hξ : IsRdmNoise P ξ)
     {v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ} {t : ℝ} (hv : ContDiff ℝ 3 (v t)) {M : ℝ}
@@ -335,7 +335,7 @@ theorem norm_rdmGradApprox_sub_le {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
   exact (hcoord i).2
 
 /-- Debiasing factorization `rdmQuadGradApprox = \langle rdmGradApprox ξ, rdmGradApprox \bar{ξ}
-\rangle` for independent `ξ, \bar{ξ}` (`\eqref{eq_rdm_grad2}`). -/
+\rangle` for independent `ξ, \bar{ξ}` (Eq. (181)). -/
 theorem rdmQuadGradApprox_eq_inner {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     {P : Measure Ω} {ξ ξBar : Ω → EuclideanSpace ℝ (Fin d)}
     (hξ : IsRdmNoise P ξ) (hξBar : IsRdmNoise P ξBar) (hindep : IndepFun ξ ξBar P)
@@ -392,7 +392,7 @@ theorem rdmQuadGradApprox_eq_inner {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
   · rw [← hp2]; exact integral_congr_ae (ae_of_all _ fun ω ↦ by simp [φ]; ring)
 
 /-- `O(h)` error bound for the debiased RDM quadratic gradient approximation `rdmQuadGradApprox`
-(`\eqref{eq_rdm_grad2}`). -/
+(Eq. (181)). -/
 theorem abs_rdmQuadGradApprox_sub_norm_sq_le {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     {P : Measure Ω} {ξ ξBar : Ω → EuclideanSpace ℝ (Fin d)}
     (hξ : IsRdmNoise P ξ) (hξBar : IsRdmNoise P ξBar) (hindep : IndepFun ξ ξBar P)

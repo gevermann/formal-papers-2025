@@ -10,9 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2511_15086.CompactAndDichotomy
+public import Papers.arxiv_2511_15086.Defs
 public import Papers.arxiv_2511_15086.UnitizedCompacts
 
+import Papers.arxiv_2511_15086.CompactAndDichotomy
 import PaperLib.Analysis.CStarAlgebra.Prime
 import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -21,14 +22,14 @@ import Mathlib.Analysis.SpecificLimits.Normed
 # Equivalence of $\perp_{BJ}^q$ and $\perp_{BJ}$ on $\mathcal{K}(\mathcal{H})^\sim$ for
 Nonseparable $\mathcal{H}$
 
-Main proof of Theorem 4.2 (`\label{th5.3}`) on the canonical carrier `Unitization ℂ
+Main proof of Theorem 4.2 on the canonical carrier `Unitization ℂ
 (CompactIdealCarrier H)` for Daptari, Igarashi, Nakamura, and Tanaka (`arXiv:2511.15086`).
 -/
 
 open Filter Set Topology Unitization
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_15086
 
@@ -1087,7 +1088,7 @@ private lemma exists_state_apply_eq_one_apply_eq_zero {C : Type*}
   refine ⟨StrongDual.toWeakDual f,
     TauCeti.mem_stateSpace_iff_norm_eq_one_and_map_one.mpr ⟨hf_norm_eq, hf1⟩, hfa, hfb⟩
 
-/-- **Theorem 4.2 (`\label{th5.3}`) on `Unitization ℂ (CompactIdealCarrier H)`**: for every
+/-- **Theorem 4.2 on `Unitization ℂ (CompactIdealCarrier H)`**: for every
 nonseparable infinite-dimensional complex Hilbert space $\mathcal{H}$, quasi-strong and ordinary
 Birkhoff–James orthogonality coincide on `Unitization ℂ (CompactIdealCarrier H)`. -/
 theorem bjEquivQuasiStrong_unitization_compactIdealCarrier_of_not_separable

@@ -9,9 +9,11 @@ module
    and proofs translated and formalized in Lean 4; no endorsement by the original authors is
    implied. See README.md. -/
 
+public import Mathlib.RingTheory.PowerSeries.Basic
 public import Papers.arxiv_2512_07837.CartanAlgebra
-public import Papers.arxiv_2512_07837.SequenceAnalysis
 public import Papers.arxiv_2512_07837.Sequences
+
+import Papers.arxiv_2512_07837.SequenceAnalysis
 
 /-!
 # Cartan Horadam Numbers, Specializations, Binet Formulas, and Generating Functions
@@ -49,10 +51,12 @@ and convergent generating functions.
   `cartanPell_real_eq_binet`, `cartanJacobsthal_real_eq_binet`,
   `cartanPellLucas_real_eq_binet`, `cartanPellCompanion_real_eq_binet`,
   `cartanJacobsthalLucas_real_eq_binet`: Binet formulas.
-- `mul_tsum_cartanHoradam_mul_pow`, `tsum_cartanHoradam_mul_pow`,
-  `tsum_cartanPell_mul_pow`, `tsum_cartanJacobsthal_mul_pow`,
-  `tsum_cartanPellLucas_mul_pow`, `tsum_cartanJacobsthalLucas_mul_pow`: convergent generating
-  functions.
+- `denom_mul_mk_cartanHoradam`, `mul_tsum_cartanHoradam_mul_pow`,
+  `tsum_cartanHoradam_mul_pow`, `tsum_cartanPell_mul_pow`, `tsum_cartanPell_mul_pow_complex`,
+  `tsum_cartanJacobsthal_mul_pow`, `tsum_cartanJacobsthal_mul_pow_complex`,
+  `tsum_cartanPellLucas_mul_pow`, `tsum_cartanPellLucas_mul_pow_complex`,
+  `tsum_cartanJacobsthalLucas_mul_pow`, `tsum_cartanJacobsthalLucas_mul_pow_complex`:
+  formal `PowerSeries` and convergent generating functions.
 
 ## Source correspondence
 
@@ -82,9 +86,12 @@ and convergent generating functions.
   `cartanHoradam_complex_eq_binet`, `cartanPell_real_eq_binet`, `cartanJacobsthal_real_eq_binet`,
   `cartanPellLucas_real_eq_binet`, `cartanPellCompanion_real_eq_binet`,
   `cartanJacobsthalLucas_real_eq_binet`.
-- Section 2, Theorem 2.12 (`cartan_horadam.tex`, lines 645–693): `mul_tsum_cartanHoradam_mul_pow`,
-  `tsum_cartanHoradam_mul_pow`, `tsum_cartanPell_mul_pow`, `tsum_cartanJacobsthal_mul_pow`,
-  `tsum_cartanPellLucas_mul_pow`, `tsum_cartanJacobsthalLucas_mul_pow`.
+- Section 2, Theorem 2.12 (`cartan_horadam.tex`, lines 645–693): `denom_mul_mk_cartanHoradam`,
+  `mul_tsum_cartanHoradam_mul_pow`, `tsum_cartanHoradam_mul_pow`,
+  `tsum_cartanPell_mul_pow`, `tsum_cartanPell_mul_pow_complex`,
+  `tsum_cartanJacobsthal_mul_pow`, `tsum_cartanJacobsthal_mul_pow_complex`,
+  `tsum_cartanPellLucas_mul_pow`, `tsum_cartanPellLucas_mul_pow_complex`,
+  `tsum_cartanJacobsthalLucas_mul_pow`, `tsum_cartanJacobsthalLucas_mul_pow_complex`.
 
 ## Formalization notes
 
@@ -883,6 +890,126 @@ theorem tsum_cartanJacobsthalLucas_mul_pow (x : ℝ) (hx : |x| + 2 * |x| ^ 2 < 1
     tsum_cartanHoradam_real_eq (jacobsthalLucasSeq_def ℝ) ⟨2, 1, 5, 7⟩ ⟨1, 5, 7, 17⟩
       ⟨-1, 4, 2, 10⟩ (cartanJacobsthalLucas_zero ℝ) (cartanJacobsthalLucas_one ℝ)
       (by ext <;> simp <;> norm_num) x (by simpa [Real.norm_eq_abs] using hx)
+
+/-- **Formal power series generating function for `cartanHoradam` in `CartanNumber R⟦X⟧`.**
+Over any commutative ring `R` (without any convergence hypothesis), multiplying the coordinatewise
+generating series of `cartanHoradam a b p q` by `1 - p X - q X^2` yields
+`CW_0 + X • (CW_1 - p • CW_0)`. -/
+theorem denom_mul_mk_cartanHoradam {R : Type*} [CommRing R] (a b p q : R) :
+    ((1 - Polynomial.C p * Polynomial.X - Polynomial.C q * Polynomial.X ^ 2 : Polynomial R) :
+        PowerSeries R) •
+      (⟨PowerSeries.mk (horadam a b p q),
+        PowerSeries.mk (fun n ↦ horadam a b p q (n + 1)),
+        PowerSeries.mk (fun n ↦ horadam a b p q (n + 2)),
+        PowerSeries.mk (fun n ↦ horadam a b p q (n + 3))⟩ :
+          CartanNumber (PowerSeries R)) =
+      CartanNumber.map (PowerSeries.C : R →+* PowerSeries R) (cartanHoradam a b p q 0) +
+        (PowerSeries.X : PowerSeries R) •
+          CartanNumber.map (PowerSeries.C : R →+* PowerSeries R)
+            (cartanHoradam a b p q 1 - p • cartanHoradam a b p q 0) := by
+  have h0 := denom_mul_mk_horadam a b p q
+  have h1 := denom_mul_mk_horadam_add a b p q 1
+  have h2 := denom_mul_mk_horadam_add a b p q 2
+  have h3 := denom_mul_mk_horadam_add a b p q 3
+  apply QuaternionAlgebra.CartanNumber.ext <;>
+    simp only [QuaternionAlgebra.CartanNumber.re_cartanSMul,
+      QuaternionAlgebra.CartanNumber.imI_cartanSMul,
+      QuaternionAlgebra.CartanNumber.imJ_cartanSMul,
+      QuaternionAlgebra.CartanNumber.imK_cartanSMul,
+      QuaternionAlgebra.CartanNumber.re_cartanAdd,
+      QuaternionAlgebra.CartanNumber.imI_cartanAdd,
+      QuaternionAlgebra.CartanNumber.imJ_cartanAdd,
+      QuaternionAlgebra.CartanNumber.imK_cartanAdd,
+      QuaternionAlgebra.CartanNumber.re_cartanNumberMap,
+      QuaternionAlgebra.CartanNumber.imI_cartanNumberMap,
+      QuaternionAlgebra.CartanNumber.imJ_cartanNumberMap,
+      QuaternionAlgebra.CartanNumber.imK_cartanNumberMap,
+      QuaternionAlgebra.CartanNumber.re_cartanSub,
+      QuaternionAlgebra.CartanNumber.imI_cartanSub,
+      QuaternionAlgebra.CartanNumber.imJ_cartanSub,
+      QuaternionAlgebra.CartanNumber.imK_cartanSub,
+      re_cartanHoradam, imI_cartanHoradam, imJ_cartanHoradam, imK_cartanHoradam, smul_eq_mul]
+  · rw [h0]
+    simp only [horadam_zero, horadam_one, Polynomial.coe_add, Polynomial.coe_sub, Polynomial.coe_C,
+      Polynomial.coe_mul, Polynomial.coe_X, map_sub, map_mul]
+    ring
+  · rw [h1]
+    simp only [Nat.zero_add, Nat.reduceAdd, horadam_zero, horadam_one, Polynomial.coe_add,
+      Polynomial.coe_sub, Polynomial.coe_C, Polynomial.coe_mul, Polynomial.coe_X, map_sub,
+      map_mul, horadam_add_two]
+    ring
+  · rw [h2]
+    simp only [Nat.zero_add, Nat.reduceAdd, horadam_zero, horadam_one, Polynomial.coe_add,
+      Polynomial.coe_sub, Polynomial.coe_C, Polynomial.coe_mul, Polynomial.coe_X, map_sub,
+      map_mul, horadam_add_two]
+    ring
+  · rw [h3]
+    simp only [Nat.zero_add, Nat.reduceAdd, horadam_zero, horadam_one, Polynomial.coe_add,
+      Polynomial.coe_sub, Polynomial.coe_C, Polynomial.coe_mul, Polynomial.coe_X, map_sub,
+      map_mul, horadam_add_two]
+    ring
+
+private lemma tsum_cartanHoradam_complex_eq {a b p q : ℂ} {s : ℕ → ℂ}
+    (hs : ∀ n, s n = horadam a b p q n) (q0 q1 d : CartanNumber ℂ)
+    (h0 : cartanHoradam a b p q 0 = q0) (h1 : cartanHoradam a b p q 1 = q1)
+    (hd : q1 - p • q0 = d) (x : ℂ) (hx : ‖p‖ * ‖x‖ + ‖q‖ * ‖x‖ ^ 2 < 1) :
+    (⟨∑' n : ℕ, s n * x ^ n, ∑' n : ℕ, s (n + 1) * x ^ n,
+      ∑' n : ℕ, s (n + 2) * x ^ n, ∑' n : ℕ, s (n + 3) * x ^ n⟩ : CartanNumber ℂ) =
+      (1 - p * x - q * x ^ 2)⁻¹ • (q0 + x • d) := by
+  have h := tsum_cartanHoradam_mul_pow a b p q x hx
+  simpa only [hs, h0, h1, hd] using h
+
+/-- **Complex generating function for Cartan Pell numbers `CP_n` on
+`2 * ‖x‖ + ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_cartanPell_mul_pow_complex (x : ℂ) (hx : 2 * ‖x‖ + ‖x‖ ^ 2 < 1) :
+    (⟨∑' n : ℕ, pellSeq ℂ n * x ^ n,
+      ∑' n : ℕ, pellSeq ℂ (n + 1) * x ^ n,
+      ∑' n : ℕ, pellSeq ℂ (n + 2) * x ^ n,
+      ∑' n : ℕ, pellSeq ℂ (n + 3) * x ^ n⟩ : CartanNumber ℂ) =
+      (1 - 2 * x - x ^ 2)⁻¹ • (⟨0, 1, 2, 5⟩ + x • ⟨1, 0, 1, 2⟩) := by
+  simpa only [one_mul] using
+    tsum_cartanHoradam_complex_eq (pellSeq_def ℂ) ⟨0, 1, 2, 5⟩ ⟨1, 2, 5, 12⟩ ⟨1, 0, 1, 2⟩
+      (cartanPell_zero ℂ) (cartanPell_one ℂ) (by ext <;> simp <;> norm_num) x
+      (by simpa using hx)
+
+/-- **Complex generating function for Cartan Jacobsthal numbers `CJ_n` on
+`‖x‖ + 2 * ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_cartanJacobsthal_mul_pow_complex (x : ℂ) (hx : ‖x‖ + 2 * ‖x‖ ^ 2 < 1) :
+    (⟨∑' n : ℕ, jacobsthalSeq ℂ n * x ^ n,
+      ∑' n : ℕ, jacobsthalSeq ℂ (n + 1) * x ^ n,
+      ∑' n : ℕ, jacobsthalSeq ℂ (n + 2) * x ^ n,
+      ∑' n : ℕ, jacobsthalSeq ℂ (n + 3) * x ^ n⟩ : CartanNumber ℂ) =
+      (1 - x - 2 * x ^ 2)⁻¹ • (⟨0, 1, 1, 3⟩ + x • ⟨1, 0, 2, 2⟩) := by
+  simpa only [one_mul] using
+    tsum_cartanHoradam_complex_eq (jacobsthalSeq_def ℂ) ⟨0, 1, 1, 3⟩ ⟨1, 1, 3, 5⟩ ⟨1, 0, 2, 2⟩
+      (cartanJacobsthal_zero ℂ) (cartanJacobsthal_one ℂ) (by ext <;> simp <;> norm_num) x
+      (by simpa using hx)
+
+/-- **Complex generating function for Cartan Pell--Lucas numbers `Cp_n` on
+`2 * ‖x‖ + ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_cartanPellLucas_mul_pow_complex (x : ℂ) (hx : 2 * ‖x‖ + ‖x‖ ^ 2 < 1) :
+    (⟨∑' n : ℕ, pellLucasSeq ℂ n * x ^ n,
+      ∑' n : ℕ, pellLucasSeq ℂ (n + 1) * x ^ n,
+      ∑' n : ℕ, pellLucasSeq ℂ (n + 2) * x ^ n,
+      ∑' n : ℕ, pellLucasSeq ℂ (n + 3) * x ^ n⟩ : CartanNumber ℂ) =
+      (1 - 2 * x - x ^ 2)⁻¹ • (⟨2, 1, 4, 9⟩ + x • ⟨-3, 2, 1, 4⟩) := by
+  simpa only [one_mul] using
+    tsum_cartanHoradam_complex_eq (pellLucasSeq_def ℂ) ⟨2, 1, 4, 9⟩ ⟨1, 4, 9, 22⟩ ⟨-3, 2, 1, 4⟩
+      (cartanPellLucas_zero ℂ) (cartanPellLucas_one ℂ) (by ext <;> simp <;> norm_num) x
+      (by simpa using hx)
+
+/-- **Complex generating function for Cartan Jacobsthal--Lucas numbers `Cj_n` on
+`‖x‖ + 2 * ‖x‖ ^ 2 < 1`.** -/
+theorem tsum_cartanJacobsthalLucas_mul_pow_complex (x : ℂ) (hx : ‖x‖ + 2 * ‖x‖ ^ 2 < 1) :
+    (⟨∑' n : ℕ, jacobsthalLucasSeq ℂ n * x ^ n,
+      ∑' n : ℕ, jacobsthalLucasSeq ℂ (n + 1) * x ^ n,
+      ∑' n : ℕ, jacobsthalLucasSeq ℂ (n + 2) * x ^ n,
+      ∑' n : ℕ, jacobsthalLucasSeq ℂ (n + 3) * x ^ n⟩ : CartanNumber ℂ) =
+      (1 - x - 2 * x ^ 2)⁻¹ • (⟨2, 1, 5, 7⟩ + x • ⟨-1, 4, 2, 10⟩) := by
+  simpa only [one_mul] using
+    tsum_cartanHoradam_complex_eq (jacobsthalLucasSeq_def ℂ) ⟨2, 1, 5, 7⟩ ⟨1, 5, 7, 17⟩
+      ⟨-1, 4, 2, 10⟩ (cartanJacobsthalLucas_zero ℂ) (cartanJacobsthalLucas_one ℂ)
+      (by ext <;> simp <;> norm_num) x (by simpa using hx)
 
 end CartanGeneratingFunction
 

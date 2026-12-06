@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aida Abiad, Cristina Dalfó, Miquel Àngel
-   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151,
+   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151v1,
    https://arxiv.org/abs/2510.16151, DOI: https://doi.org/10.1109/tit.2025.3628011. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -39,7 +39,7 @@ namespace Papers.arxiv_2510_16151
 section CoxeterDefinition
 
 /-- The `28`-vertex cubic distance-regular Coxeter graph on `Fin 7 × Fin 4`. -/
-@[expose] def coxeterGraph : SimpleGraph (Fin 7 × Fin 4) where
+@[expose, nolint defsWithUnderscore] def coxeterGraph : SimpleGraph (Fin 7 × Fin 4) where
   Adj u v :=
     (u.2 = v.2 ∧ u.2 = 0 ∧ (u.1 - v.1 = 1 ∨ v.1 - u.1 = 1)) ∨
     (u.2 = v.2 ∧ u.2 = 1 ∧ (u.1 - v.1 = 2 ∨ v.1 - u.1 = 2)) ∨
@@ -58,6 +58,7 @@ section CoxeterDefinition
     all_goals simp_all⟩
 
 /-- Decidability of adjacency in `coxeterGraph`. -/
+@[nolint defsWithUnderscore]
 instance : DecidableRel coxeterGraph.Adj := fun u v ↦
   inferInstanceAs (Decidable
     ((u.2 = v.2 ∧ u.2 = 0 ∧ (u.1 - v.1 = 1 ∨ v.1 - u.1 = 1)) ∨

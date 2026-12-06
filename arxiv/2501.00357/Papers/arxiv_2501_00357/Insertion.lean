@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shuzhen Lv, Philip B. Zhang, "Joint
    equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal shadings",
-   arXiv:2501.00357, https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2501.00357 (v3), https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -35,8 +35,8 @@ preserves planar mesh boxes at old positions `s.succAbove q'` and places `s` int
 
 ## Source correspondence
 
-* Slot-insertion decompositions in `arXiv:2501.00357` (`mesh_pattern_123_321-r2.tex`): Sections
-  2.3, 2.4, and 3.2.
+* Slot-insertion decompositions in `arXiv:2501.00357v3` (`mesh_pattern_123_321-v3.tex`,
+  lines 746–1510): Subsections 2.3, 2.4, and 3.2.
 
 ## Formalization Notes
 None.

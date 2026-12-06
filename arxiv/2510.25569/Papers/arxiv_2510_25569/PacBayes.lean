@@ -230,6 +230,23 @@ theorem classical_pacBayes_kl {D : Measure Z} [IsProbabilityMeasure D]
   rw [div_lt_iff₀ hmR] at hlt
   linarith
 
+/-- **Theorem 2 (Seeger–Maurer PAC-Bayes-kl bound, `1 - δ` probability form,
+`theo:classical_kl`, `main.tex:805-810`)**: with probability at least `1 - δ` over `S ∼ D^m`,
+every posterior `Q` with `KL(Q ‖ P) < ∞` satisfies the PAC-Bayes-kl bound. -/
+theorem classical_pacBayes_kl_prob {D : Measure Z} [IsProbabilityMeasure D]
+    {ℓ : H → Z → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
+    (hℓ01 : ∀ h' z, ℓ h' z ∈ Icc (0 : ℝ) 1) {m : ℕ} (hm : 0 < m)
+    (P : Measure H) [IsProbabilityMeasure P] {δ : ℝ} (hδ : 0 < δ) :
+    ENNReal.ofReal (1 - δ) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | ∀ Q : Measure H, IsProbabilityMeasure Q → klDiv Q P ≠ ⊤ →
+        binaryKL (∫ h', empiricalRisk ℓ S h' ∂Q) (stochasticRisk ℓ D Q) ≤
+          ((klDiv Q P).toReal + Real.log (2 * √m / δ)) / m} := by
+  have hge := prob_compl_ge_one_sub_of_le (μ := Measure.pi (fun _ : Fin m => D)) hδ.le
+    (classical_pacBayes_kl (D := D) hℓ hℓ01 hm P hδ)
+  refine hge.trans (measure_mono fun S hS Q hQ hQP => ?_)
+  by_contra hnot
+  exact hS ⟨Q, hQ, hQP, lt_of_not_ge hnot⟩
+
 end ClassicalPACBayes
 
 section ConditionalPACBayes
@@ -751,6 +768,86 @@ theorem conditional_pacBayes {D : Measure Z} [IsProbabilityMeasure D]
         ENNReal.ofReal δ :=
   ⟨conditional_pacBayes_correct hℓ hℓ01 h hpos0 hm P hδ,
    conditional_pacBayes_error hℓ hℓ01 h hpos1 hm P hδ⟩
+
+/-- **Theorem 1, general event `1 - δ` form (`prop:conditional_PB`, `main.tex:313-322`)**:
+with probability at least `1 - δ` over `S ∼ D^m`, every posterior `Q` with `KL(Q ‖ P) < ∞`
+satisfies `m_A(S) · kl(𝔼_Q L_{S_A} ‖ 𝔼_{D[|A]} 𝔼_Q ℓ) ≤ KL(Q ‖ P) + log(2√m / δ)`. -/
+theorem conditional_pacBayes_event_prob {D : Measure Z} [IsProbabilityMeasure D]
+    {ℓ : H → Z → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
+    (hℓ01 : ∀ h' z, ℓ h' z ∈ Icc (0 : ℝ) 1) {A : Set Z} (hAm : MeasurableSet A) (hA0 : D A ≠ 0)
+    {m : ℕ} (hm : 0 < m) (P : Measure H) [IsProbabilityMeasure P] {δ : ℝ} (hδ : 0 < δ) :
+    ENNReal.ofReal (1 - δ) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | ∀ Q : Measure H, IsProbabilityMeasure Q → klDiv Q P ≠ ⊤ →
+        (condCount A S : ℝ) * binaryKL (∫ h', condEmpiricalRisk ℓ A S h' ∂Q)
+          (∫ z, pointwiseStochasticRisk ℓ Q z ∂(D[|A])) ≤
+            (klDiv Q P).toReal + Real.log (2 * √m / δ)} := by
+  have hge := prob_compl_ge_one_sub_of_le (μ := Measure.pi (fun _ : Fin m => D)) hδ.le
+    (conditional_pacBayes_event (D := D) hℓ hℓ01 hAm hA0 hm P hδ)
+  refine hge.trans (measure_mono fun S hS Q hQ hQP => ?_)
+  by_contra hnot
+  exact hS ⟨Q, hQ, hQP, lt_of_not_ge hnot⟩
+
+/-- **Theorem 1, part 1 (`1 - δ` form on `b_D^Q(h)`, `prop:conditional_PB`,
+`main.tex:316`)**: with probability at least `1 - δ` over `S ∼ D^m`, whenever `m_{(h, 0)} > 0`,
+every posterior `Q` with `KL(Q ‖ P) < ∞` satisfies the conditional `b_D^Q(h)` bound. -/
+theorem conditional_pacBayes_correct_prob {D : Measure Z} [IsProbabilityMeasure D]
+    {ℓ : H → Z → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
+    (hℓ01 : ∀ h' z, ℓ h' z ∈ Icc (0 : ℝ) 1) (h : H)
+    (hpos0 : D (correctSet ℓ h) ≠ 0) {m : ℕ} (hm : 0 < m)
+    (P : Measure H) [IsProbabilityMeasure P] {δ : ℝ} (hδ : 0 < δ) :
+    ENNReal.ofReal (1 - δ) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | 0 < condCount (correctSet ℓ h) S →
+        ∀ Q : Measure H, IsProbabilityMeasure Q → klDiv Q P ≠ ⊤ →
+          binaryKL (empiricalCorrectCondRisk ℓ S Q h) (correctCondRisk ℓ D Q h) ≤
+            ((klDiv Q P).toReal + Real.log (2 * √m / δ)) /
+              condCount (correctSet ℓ h) S} := by
+  have hge := prob_compl_ge_one_sub_of_le (μ := Measure.pi (fun _ : Fin m => D)) hδ.le
+    (conditional_pacBayes_correct (D := D) hℓ hℓ01 h hpos0 hm P hδ)
+  refine hge.trans (measure_mono fun S hS hc Q hQ hQP => ?_)
+  by_contra hnot
+  exact hS ⟨hc, Q, hQ, hQP, lt_of_not_ge hnot⟩
+
+/-- **Theorem 1, part 2 (`1 - δ` form on `c_D^Q(h)`, `prop:conditional_PB`,
+`main.tex:317`)**: with probability at least `1 - δ` over `S ∼ D^m`, whenever `m_{(h, 1)} > 0`,
+every posterior `Q` with `KL(Q ‖ P) < ∞` satisfies the conditional `c_D^Q(h)` bound. -/
+theorem conditional_pacBayes_error_prob {D : Measure Z} [IsProbabilityMeasure D]
+    {ℓ : H → Z → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
+    (hℓ01 : ∀ h' z, ℓ h' z ∈ Icc (0 : ℝ) 1) (h : H)
+    (hpos1 : D (errorSet ℓ h) ≠ 0) {m : ℕ} (hm : 0 < m)
+    (P : Measure H) [IsProbabilityMeasure P] {δ : ℝ} (hδ : 0 < δ) :
+    ENNReal.ofReal (1 - δ) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | 0 < condCount (errorSet ℓ h) S →
+        ∀ Q : Measure H, IsProbabilityMeasure Q → klDiv Q P ≠ ⊤ →
+          binaryKL (empiricalErrorCondRisk ℓ S Q h) (errorCondRisk ℓ D Q h) ≤
+            ((klDiv Q P).toReal + Real.log (2 * √m / δ)) /
+              condCount (errorSet ℓ h) S} := by
+  have hge := prob_compl_ge_one_sub_of_le (μ := Measure.pi (fun _ : Fin m => D)) hδ.le
+    (conditional_pacBayes_error (D := D) hℓ hℓ01 h hpos1 hm P hδ)
+  refine hge.trans (measure_mono fun S hS hc Q hQ hQP => ?_)
+  by_contra hnot
+  exact hS ⟨hc, Q, hQ, hQP, lt_of_not_ge hnot⟩
+
+/-- **Theorem 1 (`1 - δ` combined statement, `prop:conditional_PB`, `main.tex:313-322`)**:
+both conditional PAC-Bayes-kl bounds hold individually with probability at least `1 - δ`. -/
+theorem conditional_pacBayes_prob {D : Measure Z} [IsProbabilityMeasure D]
+    {ℓ : H → Z → ℝ} (hℓ : Measurable (Function.uncurry ℓ))
+    (hℓ01 : ∀ h' z, ℓ h' z ∈ Icc (0 : ℝ) 1) (h : H)
+    (hpos0 : D (correctSet ℓ h) ≠ 0) (hpos1 : D (errorSet ℓ h) ≠ 0)
+    {m : ℕ} (hm : 0 < m) (P : Measure H) [IsProbabilityMeasure P] {δ : ℝ} (hδ : 0 < δ) :
+    ENNReal.ofReal (1 - δ) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | 0 < condCount (correctSet ℓ h) S →
+        ∀ Q : Measure H, IsProbabilityMeasure Q → klDiv Q P ≠ ⊤ →
+          binaryKL (empiricalCorrectCondRisk ℓ S Q h) (correctCondRisk ℓ D Q h) ≤
+            ((klDiv Q P).toReal + Real.log (2 * √m / δ)) /
+              condCount (correctSet ℓ h) S} ∧
+    ENNReal.ofReal (1 - δ) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | 0 < condCount (errorSet ℓ h) S →
+        ∀ Q : Measure H, IsProbabilityMeasure Q → klDiv Q P ≠ ⊤ →
+          binaryKL (empiricalErrorCondRisk ℓ S Q h) (errorCondRisk ℓ D Q h) ≤
+            ((klDiv Q P).toReal + Real.log (2 * √m / δ)) /
+              condCount (errorSet ℓ h) S} :=
+  ⟨conditional_pacBayes_correct_prob hℓ hℓ01 h hpos0 hm P hδ,
+   conditional_pacBayes_error_prob hℓ hℓ01 h hpos1 hm P hδ⟩
 
 end ConditionalPACBayes
 

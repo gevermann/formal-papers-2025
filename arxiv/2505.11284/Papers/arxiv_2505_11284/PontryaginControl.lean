@@ -24,8 +24,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Supporting analytical lemmas, smooth compactly supported extensions, normal kinetic Hamiltonian
 derivatives, constant-curve normality, and regular augmented control-system bounds used in the
-proof of **Theorem 2.2 (Pontryagin Maximum Principle)** (`\label{thm:pmp}`,
-`main.tex:270–286`) in `Papers/arxiv-2505.11284/Pontryagin.lean`.
+proof of **Theorem 2.2 (Pontryagin Maximum Principle)** (`main.tex:270–286`) in
+`Papers/arxiv_2505_11284/Pontryagin.lean`.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ proof of **Theorem 2.2 (Pontryagin Maximum Principle)** (`\label{thm:pmp}`,
 
 ## Source correspondence
 
-- `main.tex` Section 2 (`\label{thm:pmp}`, `main.tex:270–286`):
+- `main.tex` Section 2 (`main.tex:270–286`):
   analytical infrastructure supporting `Papers.«arxiv-2505.11284».Pontryagin`.
 -/
 

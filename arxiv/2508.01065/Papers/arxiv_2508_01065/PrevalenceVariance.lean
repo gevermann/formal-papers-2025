@@ -65,19 +65,19 @@ Kearsley (`arXiv:2508.01065v1`).
 
 ## Source correspondence
 
-- `sec:background` (line 178) and Eq. (5) (`\label{eq:vardef}`, line 180) and `sec:bounds`,
+- `sec:background` (line 178) and Eq. (5) (line 180) and `sec:bounds`,
   Eqs. (10)–(12) (lines 249–258): `empiricalBinFreq`, `prevalenceEstimator`,
   `weightedEstimatorVariance`, `estimatorVariance`, `tendsto_estimatorVariance_atTop`,
   `tendsto_weightedEstimatorVariance_atTop`.
-- `sec:bounds`, Eqs. (14)–(17) (`\label{eq:totalvar}`, lines 271–288):
+- `sec:bounds`, Eqs. (14)–(17) (lines 271–288):
   `empiricalBinFreq_cond_expectation`, `prevalenceEstimator_unbiased`,
   `law_of_total_variance_prevalence`, `multinomial_freq_variance`.
-- Lemma 1 (`\label{lem:var}`, `\label{eq:varinequality}`, lines 261–324, Eqs. 13, 18–21):
+- Lemma 1 (lines 261–324, Eqs. 13, 18–21):
   `cond_bin_residual_sq_eq`, `cond_bin_residual_sq_le`, `variance_bound`.
 - Corollary 1 (lines 327–332, Eq. 24): `weighted_variance_bound`,
   `weighted_variance_sq_bound_counterexample`.
-- Corollary 2 (`\label{eq:tightinequality}`, lines 340–355, Eq. 25): `symmetric_variance_bound`.
-- Remark 8 (`\label{rem:useful}`, lines 357–366, Eqs. 27a–27b): `epsRhoMaxGeneral`,
+- Corollary 2 (lines 340–355, Eq. 25): `symmetric_variance_bound`.
+- Remark 8 (lines 357–366, Eqs. 27a–27b): `epsRhoMaxGeneral`,
   `epsRhoMaxSymm`, `epsSigmaGeneral`, `epsSigmaSymm`, `epsRhoMaxSymm_eq_div_card`,
   `epsSigmaGeneral_eq`, `epsSigmaSymm_eq`.
 -/
@@ -115,16 +115,19 @@ private lemma integral_finset_sum' {Ω α : Type*} [MeasurableSpace Ω] {μ : Me
 
 /-- Sample space of two-stage class and domain counts: `ω.1 j` is the true count of class `j`,
 and `ω.2 k i` is the number of class-`k` samples falling into decision domain `D_i`. -/
+@[nolint defsWithUnderscore]
 abbrev SampleCounts (ι : Type*) :=
   (ι → ℕ) × (ι → ι → ℕ)
 
 /-- Finite set of non-negative integer count vectors on `ι` summing to `n` (using classical
 decidable equality to match `TauCeti.Probability.multinomialMeasure`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev sampleAntidiag (ι : Type*) [Fintype ι] (n : ℕ) : Finset (ι → ℕ) := by
   classical
   exact Finset.piAntidiag Finset.univ n
 
 /-- Column `k` of a left-stochastic matrix `P` viewed as an element of `Convexity.StdSimplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def colSimplex {ι : Type*} [Fintype ι]
     {P : Matrix ι ι ℝ} (hP : IsLeftStochastic P) (k : ι) :
     Convexity.StdSimplex NNReal ι where
@@ -149,6 +152,7 @@ lemma coe_colSimplex_weights {ι : Type*} [Fintype ι]
 
 /-- Conditional law of domain bin counts `Z = (Z_k)_{k ∈ ι}` given true class counts `m`, where
 each `Z_k` is drawn independently from `multinomialMeasure (m k) (colSimplex hP k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condBinMeasure {ι : Type*} [Fintype ι] [DecidableEq ι]
     {P : Matrix ι ι ℝ} (hP : IsLeftStochastic P) (m : ι → ℕ) : Measure (ι → ι → ℕ) :=
   ∑ Z ∈ Fintype.piFinset (fun k : ι ↦ sampleAntidiag ι (m k)),
@@ -215,6 +219,7 @@ private lemma integral_condBinMeasure {ι E : Type*} [Fintype ι] [DecidableEq �
 
 /-- Joint two-stage multinomial probability measure on `SampleCounts ι` for sample size `s`,
 true prevalence `q`, and confusion matrix `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sampleMeasure {ι : Type*} [Fintype ι] [DecidableEq ι]
     (s : ℕ) {q : ι → ℝ} (hq : IsPrevalence q)
     {P : Matrix ι ι ℝ} (hP : IsLeftStochastic P) : Measure (SampleCounts ι) :=
@@ -290,6 +295,7 @@ private lemma integral_sampleMeasure_fst {ι : Type*} [Fintype ι] [DecidableEq 
   simp
 
 /-- Empirical class frequency `q̃_j = m_j / s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalClassFreq {ι : Type*} (s : ℕ) (ω : SampleCounts ι) (j : ι) : ℝ :=
   (ω.1 j : ℝ) / (s : ℝ)
 
@@ -305,6 +311,7 @@ lemma empiricalClassFreq_apply {ι : Type*} (s : ℕ) (ω : SampleCounts ι) (j 
   rfl
 
 /-- Empirical decision-domain frequency `q̂_bin,i = (1 / s) ∑_k Z_{k,i}` (Section 3, Eq. 10). -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalBinFreq {ι : Type*} [Fintype ι]
     (s : ℕ) (ω : SampleCounts ι) (i : ι) : ℝ :=
   (∑ k, ω.2 k i : ℝ) / (s : ℝ)
@@ -321,6 +328,7 @@ lemma empiricalBinFreq_apply {ι : Type*} [Fintype ι] (s : ℕ) (ω : SampleCou
   rfl
 
 /-- Plug-in prevalence estimator `q̂ = P⁻¹ q̂_bin` (Section 3, Eq. 15). -/
+@[nolint defsWithUnderscore]
 noncomputable def prevalenceEstimator {ι : Type*} [Fintype ι] [DecidableEq ι]
     (P : Matrix ι ι ℝ) (s : ℕ) (ω : SampleCounts ι) : ι → ℝ :=
   P⁻¹ *ᵥ empiricalBinFreq s ω
@@ -339,6 +347,7 @@ lemma prevalenceEstimator_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
   rfl
 
 /-- Weighted estimator variance `σ²(A) = E[(q̂ - q)ᵀ A (q̂ - q)]` (Section 2, Eq. 5). -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedEstimatorVariance {ι : Type*} [Fintype ι] [DecidableEq ι]
     (P A : Matrix ι ι ℝ) (q : ι → ℝ) (s : ℕ) (hq : IsPrevalence q) (hP : IsLeftStochastic P) :
     ℝ :=
@@ -354,6 +363,7 @@ lemma weightedEstimatorVariance_def {ι : Type*} [Fintype ι] [DecidableEq ι]
   rfl
 
 /-- Unweighted estimator variance `σ²(I) = E[‖q̂ - q‖_2^2]` (Section 3, Eq. 15). -/
+@[nolint defsWithUnderscore]
 noncomputable def estimatorVariance {ι : Type*} [Fintype ι] [DecidableEq ι]
     (P : Matrix ι ι ℝ) (q : ι → ℝ) (s : ℕ) (hq : IsPrevalence q) (hP : IsLeftStochastic P) :
     ℝ :=
@@ -1205,6 +1215,7 @@ theorem symmetric_variance_bound {ι : Type*} [Fintype ι] [DecidableEq ι] [Non
   field_simp
 
 /-- General excess uncertainty `ε_{ρ_max}` due to class overlap (Remark 8, Eq. 27a). -/
+@[nolint defsWithUnderscore]
 noncomputable def epsRhoMaxGeneral {ι : Type*} [Fintype ι] [Nonempty ι]
     (P : Matrix ι ι ℝ) (s : ℕ) : ℝ :=
   (2 * (Fintype.card ι : ℝ) * maxGershgorinRadius P -
@@ -1221,6 +1232,7 @@ lemma epsRhoMaxGeneral_def {ι : Type*} [Fintype ι] [Nonempty ι]
   rfl
 
 /-- Symmetric-matrix excess uncertainty `ϵ_{ρ_max}` due to class overlap (Remark 8, Eq. 27a). -/
+@[nolint defsWithUnderscore]
 noncomputable def epsRhoMaxSymm {ι : Type*} [Fintype ι] [Nonempty ι]
     (P : Matrix ι ι ℝ) (s : ℕ) : ℝ :=
   (2 * maxGershgorinRadius P -
@@ -1237,6 +1249,7 @@ lemma epsRhoMaxSymm_def {ι : Type*} [Fintype ι] [Nonempty ι]
   rfl
 
 /-- General total variance upper bound `ε_σ` (Remark 8, Eq. 27b). -/
+@[nolint defsWithUnderscore]
 noncomputable def epsSigmaGeneral {ι : Type*} [Fintype ι] [Nonempty ι]
     (P : Matrix ι ι ℝ) (q : ι → ℝ) (s : ℕ) : ℝ :=
   epsRhoMaxGeneral P s + ∑ j, q j * (1 - q j) / (s : ℝ)
@@ -1248,6 +1261,7 @@ lemma epsSigmaGeneral_def {ι : Type*} [Fintype ι] [Nonempty ι]
   rfl
 
 /-- Symmetric-matrix total variance upper bound `ϵ_σ` (Remark 8, Eq. 27b). -/
+@[nolint defsWithUnderscore]
 noncomputable def epsSigmaSymm {ι : Type*} [Fintype ι] [Nonempty ι]
     (P : Matrix ι ι ℝ) (q : ι → ℝ) (s : ℕ) : ℝ :=
   epsRhoMaxSymm P s + ∑ j, q j * (1 - q j) / (s : ℝ)

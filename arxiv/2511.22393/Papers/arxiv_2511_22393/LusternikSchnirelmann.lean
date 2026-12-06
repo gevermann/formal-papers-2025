@@ -46,7 +46,7 @@ antipodal pairs `{x_i, -x_i}` of critical points on `S^{n-1}`.
 
 ## Source correspondence
 
-* Section 1 (`main_2.tex`, lines 156–168, `thm_LS`): Lusternik–Schnirelmann theorem for even `C^1`
+* Section 1 (`main_2.tex`, lines 156–168, Theorem 7): Lusternik–Schnirelmann theorem for even `C^1`
   functions on `S^{n-1}` (Rabinowitz, *Rocky Mountain J. Math.* **3** (1973), 161–202).
 -/
 

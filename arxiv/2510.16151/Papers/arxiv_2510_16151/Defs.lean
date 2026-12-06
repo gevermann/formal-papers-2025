@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aida Abiad, Cristina Dalfó, Miquel Àngel
-   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151,
+   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151v1,
    https://arxiv.org/abs/2510.16151, DOI: https://doi.org/10.1109/tit.2025.3628011. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Girth
 
 Core predicates, spectral indexing, minor/Shannon polynomial feasibility and optimality,
 Lovász primal formulations, and Haemers matrix-fitting definitions for Abiad–Dalfó–Fiol
-(`arXiv:2510.16151`).
+(`arXiv:2510.16151v1`).
 -/
 
 public section
@@ -49,6 +49,7 @@ variable {V : Type*} [Fintype V]
 /-- A finite simple graph `G` is `k`-partially distance-regular if it is nonempty, connected, and
 for all `i, j, l ≤ k`, the intersection count `|S_i(u) ∩ S_j(v)|` depends only on `i, j, l`
 for vertices `u, v` at distance `l`. -/
+@[nolint defsWithUnderscore]
 def IsPartiallyDistanceRegular (G : SimpleGraph V) (k : ℕ) : Prop :=
   Nonempty V ∧ G.Connected ∧
     ∀ i j l : ℕ, i ≤ k → j ≤ k → l ≤ k →
@@ -104,6 +105,7 @@ section DistinctSpectrum
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The finite set of distinct real adjacency eigenvalues of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def distinctEigenvalueFinset (G : SimpleGraph V) [DecidableRel G.Adj] :
     Finset ℝ :=
   ((G.adjMatrix ℝ).charpoly).roots.toFinset
@@ -121,6 +123,7 @@ theorem mem_distinctEigenvalueFinset_iff {G : SimpleGraph V} [DecidableRel G.Adj
     ← Multiset.count_pos, G.count_spectrumMultiset_eq_eigenvalueMultiplicity]
 
 /-- The number of distinct real eigenvalues of `G` (equal to `d + 1` in the paper). -/
+@[nolint defsWithUnderscore]
 noncomputable def numDistinctEigenvalues (G : SimpleGraph V) [DecidableRel G.Adj] : ℕ :=
   (distinctEigenvalueFinset G).card
 
@@ -146,6 +149,7 @@ theorem one_le_numDistinctEigenvalues [Nonempty V] (G : SimpleGraph V) [Decidabl
 
 /-- The distinct real eigenvalues `θ_0 > θ_1 > ⋯ > θ_d` of `G` indexed in strictly
 decreasing order. -/
+@[nolint defsWithUnderscore]
 noncomputable def distinctEigenvalues (G : SimpleGraph V) [DecidableRel G.Adj] :
     Fin (numDistinctEigenvalues G) → ℝ :=
   fun i ↦ (distinctEigenvalueFinset G).orderEmbOfFin (numDistinctEigenvalues_def G).symm i.rev
@@ -394,13 +398,14 @@ theorem distinctEigenvalues_zero_eq_degree [Nonempty V] {G : SimpleGraph V} [Dec
 
 end DistinctSpectrum
 
-/-! ### 3. Minor Polynomials and Linear Program `\eqref{LP-minor-f}` (§3.1) -/
+/-! ### 3. Minor Polynomials and Linear Program Eq. (2) (§3.1) -/
 
 section MinorPolynomials
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The objective value `Ψ(p) = tr(p(A)) = ∑ m_i p(θ_i)` of a polynomial `p` on `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minorPolyTrace (G : SimpleGraph V) [DecidableRel G.Adj] (p : ℝ[X]) : ℝ :=
   (Polynomial.aeval (G.adjMatrix ℝ) p).trace
 
@@ -435,8 +440,9 @@ theorem minorPolyTrace_one (G : SimpleGraph V) [DecidableRel G.Adj] :
     minorPolyTrace G 1 = (Fintype.card V : ℝ) := by
   simp [minorPolyTrace_def]
 
-/-- Feasibility for the minor-polynomial linear program `\eqref{LP-minor-f}` of degree `k`:
+/-- Feasibility for the minor-polynomial linear program Eq. (2) of degree `k`:
 `deg p ≤ k`, `p(θ_0) = 1`, and `p(θ_i) ≥ 0` on the entire spectrum. -/
+@[nolint defsWithUnderscore]
 def IsMinorPolyFeasible (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (p : ℝ[X]) : Prop :=
   Nonempty V ∧ p.natDegree ≤ k ∧
     (∀ [Nonempty V], p.eval (distinctEigenvalues G ⟨0, one_le_numDistinctEigenvalues G⟩) = 1) ∧
@@ -469,8 +475,9 @@ theorem IsMinorPolyFeasible.eval_nonneg {G : SimpleGraph V} [DecidableRel G.Adj]
     0 ≤ p.eval (distinctEigenvalues G i) :=
   hp.2.2.2 i
 
-/-- A `k`-minor polynomial `f_k` of `G` is a feasible solution to `\eqref{LP-minor-f}` minimizing
+/-- A `k`-minor polynomial `f_k` of `G` is a feasible solution to Eq. (2) minimizing
 `tr(p(A))` among all `k`-minor feasible polynomials. -/
+@[nolint defsWithUnderscore]
 def IsMinorPolynomial (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (f : ℝ[X]) : Prop :=
   IsMinorPolyFeasible G k f ∧
     ∀ p : ℝ[X], IsMinorPolyFeasible G k p → minorPolyTrace G f ≤ minorPolyTrace G p
@@ -483,6 +490,7 @@ theorem isMinorPolynomial_def (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
   Iff.rfl
 
 /-- Explicit `1`-minor polynomial `(x - θ_d) / (θ_0 - θ_d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minorPolyOne (θ₀ θd : ℝ) : ℝ[X] :=
   Polynomial.C ((θ₀ - θd)⁻¹) * (Polynomial.X - Polynomial.C θd)
 
@@ -504,6 +512,7 @@ theorem eval_minorPolyOne (θ₀ θd x : ℝ) :
     Polynomial.eval_X, Polynomial.eval_C, div_eq_inv_mul]
 
 /-- Explicit `2`-minor polynomial `(x - a)(x - b) / ((θ_0 - a)(θ_0 - b))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minorPolyTwo (θ₀ a b : ℝ) : ℝ[X] :=
   Polynomial.C (((θ₀ - a) * (θ₀ - b))⁻¹) *
     ((Polynomial.X - Polynomial.C a) * (Polynomial.X - Polynomial.C b))
@@ -534,6 +543,7 @@ theorem eval_minorPolyTwo (θ₀ a b x : ℝ) :
 
 /-- Explicit `3`-minor candidate polynomial `(x - a)(x - b)(x - c) / ((θ_0 - a)(θ_0 - b)(θ_0 - c))`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def minorPolyThree (θ₀ a b c : ℝ) : ℝ[X] :=
   Polynomial.C (((θ₀ - a) * (θ₀ - b) * (θ₀ - c))⁻¹) *
     ((Polynomial.X - Polynomial.C a) * (Polynomial.X - Polynomial.C b) *
@@ -571,6 +581,7 @@ theorem eval_minorPolyThree (θ₀ a b c x : ℝ) :
   ring
 
 /-- Hoffman polynomial `H(x)` normalized so `H(θ_0) = n` and `H(θ_i) = 0` for `i ≥ 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hoffmanPoly (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ[X] :=
   (Fintype.card V : ℝ) •
     Polynomial.C ((∏ i ∈ Finset.univ.filter (fun i : Fin (numDistinctEigenvalues G) ↦ 0 < i.val),
@@ -646,6 +657,7 @@ theorem natDegree_hoffmanPoly_le (G : SimpleGraph V) [DecidableRel G.Adj] :
     simp [h0]
 
 /-- Ratio-type closed-form upper bound `H_1 = n * (-θ_d) / (δ - θ_d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hoffmanRatioBound (n : ℕ) (δ θd : ℝ) : ℝ :=
   (n : ℝ) * (-θd) / (δ - θd)
 
@@ -656,6 +668,7 @@ theorem hoffmanRatioBound_def (n : ℕ) (δ θd : ℝ) :
 
 /-- Ratio-type closed-form upper bound `H_2 = n * (δ + θ_i θ_{i-1}) / ((δ - θ_i)(δ - θ_{i-1}))`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def ratioBoundTwo (n : ℕ) (δ a b : ℝ) : ℝ :=
   (n : ℝ) * (δ + a * b) / ((δ - a) * (δ - b))
 
@@ -664,7 +677,8 @@ theorem ratioBoundTwo_def (n : ℕ) (δ a b : ℝ) :
     ratioBoundTwo n δ a b = (n : ℝ) * (δ + a * b) / ((δ - a) * (δ - b)) := by
   rfl
 
-/-- Ratio-type closed-form upper bound `H_3` from Kavi–Newman (`eq:Sha-G3`). -/
+/-- Ratio-type closed-form upper bound `H_3` from Kavi–Newman (Eq. (6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def ratioBoundThree (n n_t : ℕ) (δ a b c : ℝ) : ℝ :=
   (n : ℝ) * (2 * (n_t : ℝ) - δ * (a + b + c) - a * b * c) /
     ((δ - a) * (δ - b) * (δ - c))
@@ -686,6 +700,7 @@ variable {V : Type*}
 
 /-- The primal Lovász matrix set: symmetric `V × V` real matrices with `A_{uu} = 1` and
 `A_{uv} = 1` whenever `¬ G.Adj u v`. -/
+@[nolint defsWithUnderscore]
 def LovaszPrimalSet (G : SimpleGraph V) : Set (Matrix V V ℝ) :=
   { A : Matrix V V ℝ | A.IsSymm ∧ (∀ u : V, A u u = 1) ∧ ∀ u v : V, ¬ G.Adj u v → A u v = 1 }
 
@@ -711,6 +726,7 @@ section HaemersAndShannonPoly
 
 /-- A matrix `B : Matrix V V F` fits a graph `G` (`B ∝ G`) if every diagonal entry `B i i` is
 nonzero and `B i j = 0` whenever `i ≠ j` and `¬ G.Adj i j`. -/
+@[nolint defsWithUnderscore]
 def FitsGraph {V F : Type*} [Zero F] (G : SimpleGraph V) (B : Matrix V V F) : Prop :=
   (∀ i : V, B i i ≠ 0) ∧ ∀ i j : V, i ≠ j → ¬ G.Adj i j → B i j = 0
 
@@ -730,6 +746,7 @@ theorem FitsGraph.apply_eq_zero {V F : Type*} [Zero F] {G : SimpleGraph V} {B : 
   hB.2 i j hne hnadj
 
 /-- Haemers minimum rank `R_F(G) = min_{B ∝ G} rank(B)` over a field `F`. -/
+@[nolint defsWithUnderscore]
 noncomputable def haemersMinRank {V : Type*} (F : Type*) [Fintype V] [Field F]
     (G : SimpleGraph V) : ℕ :=
   sInf { r : ℕ | ∃ B : Matrix V V F, FitsGraph G B ∧ B.rank = r }
@@ -741,6 +758,7 @@ theorem haemersMinRank_def {V : Type*} (F : Type*) [Fintype V] [Field F] (G : Si
 
 /-- Polynomial rank-type upper bound for `G^k`:
 `min { rank(p(A)) | deg p ≤ k, ∀ i, p(A)_{ii} ≠ 0 }`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyRankBound {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) : ℕ :=
   sInf { r : ℕ | ∃ p : ℝ[X], p.natDegree ≤ k ∧
@@ -757,6 +775,7 @@ theorem polyRankBound_def {V : Type*} [Fintype V] [DecidableEq V]
   rfl
 
 /-- Monic polynomial `∏ i ∈ I, (X - C θ_i)` vanishing on a subset `I` of distinct eigenvalues. -/
+@[nolint defsWithUnderscore]
 noncomputable def monicSubsetPoly {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (I : Finset (Fin (numDistinctEigenvalues G))) : ℝ[X] :=
@@ -791,6 +810,7 @@ theorem natDegree_monicSubsetPoly_le {V : Type*} [Fintype V] [DecidableEq V]
   simp
 
 /-- Trace `T_I = ∑_j m_j p_I(θ_j)` of `monicSubsetPoly G I` evaluated at `A(G)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def monicSubsetTrace {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (I : Finset (Fin (numDistinctEigenvalues G))) : ℝ :=
@@ -815,8 +835,9 @@ theorem monicSubsetTrace_eq_minorPolyTrace {V : Type*} [Fintype V] [DecidableEq 
     monicSubsetTrace G I = minorPolyTrace G (monicSubsetPoly G I) := by
   rw [monicSubsetTrace_def, minorPolyTrace_eq_sum]
 
-/-- Feasibility in the Shannon polynomial MILP `\eqref{MILP-Shannon-poly}`:
+/-- Feasibility in the Shannon polynomial MILP Eq. (13):
 `I` has size `k`, `s = γ • ∏_{i ∈ I} (X - θ_i)`, and `∑_j m_j s(θ_j) = 1`. -/
+@[nolint defsWithUnderscore]
 def IsShannonPolyFeasible {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
     (I : Finset (Fin (numDistinctEigenvalues G))) (s : ℝ[X]) : Prop :=
@@ -838,8 +859,9 @@ theorem isShannonPolyFeasible_def {V : Type*} [Fintype V] [DecidableEq V]
             s.eval (distinctEigenvalues G j) = 1 :=
   Iff.rfl
 
-/-- An optimal Shannon polynomial `s_k` solves `\eqref{MILP-Shannon-poly}` by maximizing
+/-- An optimal Shannon polynomial `s_k` solves Eq. (13) by maximizing
 `∑_{i ∈ I} m_i` over all feasible `(I, s)`. -/
+@[nolint defsWithUnderscore]
 def IsShannonPolynomial {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ)
     (I : Finset (Fin (numDistinctEigenvalues G))) (s : ℝ[X]) : Prop :=

@@ -58,7 +58,7 @@ In `IEEE-conference-template-062824.tex` (`arXiv:2511.03063v1`):
   `tsallisFStat_one_eq_shannonDifferentiation`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,16 +74,17 @@ variable {ι : Type*}
 /-- Joint allele–population probability mass vector $\rho(a, k) = w_k \cdot \mathrm{Bern}(p_k)(a)$
 on `Fin 2 × ι` for population weights $w : \iota \to \mathbb{R}$ and allele frequencies
 $p : \iota \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def allelePopDist (w p : ι → ℝ) (z : Fin 2 × ι) : ℝ :=
   w z.2 * binaryPrior (p z.2) z.1
 
 /-- Definitional unfolding of `allelePopDist`. -/
 lemma allelePopDist_def (w p : ι → ℝ) (z : Fin 2 × ι) :
-    allelePopDist w p z = w z.2 * binaryPrior (p z.2) z.1 := rfl
+    allelePopDist w p z = w z.2 * binaryPrior (p z.2) z.1 := by rfl
 
 /-- Evaluation of `allelePopDist` on a pair `(a, k)`. -/
 @[simp, grind =] lemma allelePopDist_apply (w p : ι → ℝ) (a : Fin 2) (k : ι) :
-    allelePopDist w p (a, k) = w k * binaryPrior (p k) a := rfl
+    allelePopDist w p (a, k) = w k * binaryPrior (p k) a := by rfl
 
 /-- `allelePopDist w p` is a probability distribution on `Fin 2 × ι` whenever $w \in \Delta(\iota)$
 and $p_k \in [0, 1]$ for all $k$. -/
@@ -98,6 +99,7 @@ theorem isProbDist_allelePopDist [Fintype ι] {w p : ι → ℝ} (hw : IsProbDis
   exact hw.sum_eq_one
 
 /-- Joint allele–population probability measure on `Fin 2 × ι` associated with `(w, p)`. -/
+@[nolint defsWithUnderscore]
 def allelePopMeasure [Fintype ι] [MeasurableSpace ι] {w p : ι → ℝ} (hw : IsProbDist w)
     (hp : ∀ k, p k ∈ Set.Icc (0 : ℝ) 1) : Measure (Fin 2 × ι) :=
   (isProbDist_allelePopDist hw hp).toPMF.toMeasure

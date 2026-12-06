@@ -187,6 +187,25 @@ theorem deterministicRisk_le_two_mul_stochasticRisk {ℓ : H → Z → ℝ}
 
 end GeneralRelation
 
+/-- Converts an outer-measure failure-event upper bound `μ B ≤ ENNReal.ofReal δ` (`0 ≤ δ`) into
+a lower bound `ENNReal.ofReal (1 - δ) ≤ μ Bᶜ`, requiring no measurability hypothesis on `B`. -/
+theorem prob_compl_ge_one_sub_of_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {B : Set Ω} {δ : ℝ} (hδ : 0 ≤ δ)
+    (hB : μ B ≤ ENNReal.ofReal δ) :
+    ENNReal.ofReal (1 - δ) ≤ μ Bᶜ := by
+  rcases le_or_gt 1 δ with hδ1 | hδ1
+  · rw [ENNReal.ofReal_of_nonpos (sub_nonpos.mpr hδ1)]
+    exact zero_le
+  · have h1eq : (1 : ℝ≥0∞) = ENNReal.ofReal (1 - δ) + ENNReal.ofReal δ := by
+      rw [← ENNReal.ofReal_add (sub_nonneg.mpr hδ1.le) hδ, sub_add_cancel, ENNReal.ofReal_one]
+    have huniv : ENNReal.ofReal (1 - δ) + ENNReal.ofReal δ ≤ μ Bᶜ + ENNReal.ofReal δ := by
+      calc ENNReal.ofReal (1 - δ) + ENNReal.ofReal δ
+          = μ Set.univ := by rw [← h1eq, measure_univ]
+        _ = μ (Bᶜ ∪ B) := by rw [Set.compl_union_self]
+        _ ≤ μ Bᶜ + μ B := measure_union_le _ _
+        _ ≤ μ Bᶜ + ENNReal.ofReal δ := add_le_add le_rfl hB
+    exact ENNReal.le_of_add_le_add_right ENNReal.ofReal_ne_top huniv
+
 section TripleBounds
 
 variable {H Z : Type*} [MeasurableSpace H] [MeasurableSpace Z]
@@ -244,6 +263,38 @@ theorem triple_bound_single_compl {ℓ : H → Z → ℝ}
         add_le_add (add_le_add h1 h2) h3
     _ = ENNReal.ofReal (δ₁ + δ₂ + δ₃) := by
         rw [← ENNReal.ofReal_add hδ₁ hδ₂, ← ENNReal.ofReal_add (add_nonneg hδ₁ hδ₂) hδ₃]
+
+/-- **Corollary 1 (Triple bound — Single hypothesis, `1 - δ` form without measurability,
+`cor:triple-single`, `main.tex:326-339`)**: derives the `1 - (δ₁ + δ₂ + δ₃)` bound directly from
+the failure-probability bounds without measurability assumptions. -/
+theorem triple_bound_single_of_compl {ℓ : H → Z → ℝ}
+    (hℓ : Measurable (Function.uncurry ℓ))
+    (hℓ01 : ∀ h' z, ℓ h' z ∈ Icc (0 : ℝ) 1)
+    (D : Measure Z) [IsProbabilityMeasure D]
+    (h : H) (hbin : ∀ z, ℓ h z = 0 ∨ ℓ h z = 1)
+    {m : ℕ} {δ₁ δ₂ δ₃ : ℝ}
+    (hδ₁ : 0 ≤ δ₁) (hδ₂ : 0 ≤ δ₂) (hδ₃ : 0 ≤ δ₃)
+    (LBound bBound cBound : (Fin m → Z) → Measure H → ℝ)
+    (h1 : Measure.pi (fun _ : Fin m => D)
+      {S | ∃ Q : Measure H, IsProbabilityMeasure Q ∧ LBound S Q < stochasticRisk ℓ D Q} ≤
+        ENNReal.ofReal δ₁)
+    (h2 : Measure.pi (fun _ : Fin m => D)
+      {S | ∃ Q : Measure H, IsProbabilityMeasure Q ∧ correctCondRisk ℓ D Q h < bBound S Q} ≤
+        ENNReal.ofReal δ₂)
+    (h3 : Measure.pi (fun _ : Fin m => D)
+      {S | ∃ Q : Measure H, IsProbabilityMeasure Q ∧ errorCondRisk ℓ D Q h < cBound S Q} ≤
+        ENNReal.ofReal δ₃)
+    (h4 : ∀ S (Q : Measure H), IsProbabilityMeasure Q → bBound S Q < cBound S Q) :
+    ENNReal.ofReal (1 - (δ₁ + δ₂ + δ₃)) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | ∀ Q : Measure H, IsProbabilityMeasure Q →
+        deterministicRisk ℓ D h ≤
+          (LBound S Q - bBound S Q) / (cBound S Q - bBound S Q)} := by
+  have hbad := triple_bound_single_compl hℓ hℓ01 D h hbin hδ₁ hδ₂ hδ₃ LBound bBound cBound
+    h1 h2 h3 h4
+  have hge := prob_compl_ge_one_sub_of_le (by linarith) hbad
+  refine hge.trans (measure_mono fun S hS Q hQ => ?_)
+  by_contra hnot
+  exact hS ⟨Q, hQ, lt_of_not_ge hnot⟩
 
 /-- **Corollary 1 (Triple bound — Single hypothesis, `cor:triple-single`, `main.tex:326-339`)**:
 given three simultaneous PAC-Bayes bounds holding with probabilities at least `1 - δ₁`, `1 - δ₂`,

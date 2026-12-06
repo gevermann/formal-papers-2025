@@ -13,9 +13,9 @@ module
 
 public import Papers.arxiv_2505_10688.MixedSystem
 public import Papers.arxiv_2505_10688.Preliminaries
-public import PaperLib.Dynamics.IteratedFunctionSystem.MixedInfinite
 public import PaperLib.Dynamics.IteratedFunctionSystem.InfiniteProjection
 public import PaperLib.Dynamics.IteratedFunctionSystem.PostCriticallyFinite
+import PaperLib.Dynamics.IteratedFunctionSystem.MixedInfinite
 import PaperLib.Topology.MetricSpace.LipschitzSeminorm
 
 /-!
@@ -105,7 +105,7 @@ associated with a mixed possibly infinite iterated function system"* (`arXiv:250
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10688
 
@@ -117,7 +117,7 @@ open scoped NNReal Topology
 section SymbolicHelpers
 
 /-- Dropping the first `n` symbols of an infinite code `α : CodeSpace Θ`. -/
-def codeDrop {Θ : Type*} (α : CodeSpace Θ) (n : ℕ) : CodeSpace Θ :=
+@[expose] def codeDrop {Θ : Type*} (α : CodeSpace Θ) (n : ℕ) : CodeSpace Θ :=
   CodeSpace.ofSeq (Dynamics.seqShift^[n] α.toSeq)
 
 /-- Definitional unfolding of `codeDrop`. -/
@@ -159,7 +159,7 @@ lemma codePrefix_add {Θ : Type*} (α : CodeSpace Θ) (n k : ℕ) :
 /-- Number of initial symbols up to and including the last left letter `.inl i` of
 `α : CodeSpace (I ⊕ J)`: `0` if `α` has no left letters (or infinitely many), and
 `1 + max {n | (α.toSeq n).isLeft}` when `α` has finitely many (at least one) left letters. -/
-noncomputable def lastILen {I J : Type*} (α : CodeSpace (I ⊕ J)) : ℕ :=
+@[expose] noncomputable def lastILen {I J : Type*} (α : CodeSpace (I ⊕ J)) : ℕ :=
   @dite ℕ
     (Set.Finite {n : ℕ | (α.toSeq n).isLeft} ∧ {n : ℕ | (α.toSeq n).isLeft}.Nonempty)
     (Classical.propDecidable _)
@@ -428,7 +428,7 @@ section LimitMapAndUniformConvergence
 
 /-- The canonical pointwise limit map $a_\alpha : X \to X$ associated with a mixed IIFS `f` and an
 infinite code `α : CodeSpace (I ⊕ J)`. -/
-noncomputable def limitMap {I J X : Type*} [MetricSpace X] [CompleteSpace X]
+@[expose] noncomputable def limitMap {I J X : Type*} [MetricSpace X] [CompleteSpace X]
     {f : I ⊕ J → X → X} (hf : IsMIIFS f) (α : CodeSpace (I ⊕ J)) (x : X) : X :=
   (prop_3_1 hf α x).choose
 

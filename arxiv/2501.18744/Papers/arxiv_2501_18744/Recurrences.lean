@@ -42,10 +42,10 @@ over commutative $\mathbb{Q}$-algebras $A$.
 Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 *"On the $q$-factorization of power series"* (arXiv:2501.18744v2),
 `PowerSeriesFactorizations-Revision-2.tex`:
-- Eq. `\eqref{rgivena}` (1.2): `andrews_recurrence`, `qFactorSeries_eq_qProdSeries_iff_andrews`.
-- Eq. `\eqref{agivenr}` (1.3): `bressoudD`, `bressoud_recurrence`,
+- Eq. (1.2) (lines 78–80): `andrews_recurrence`, `qFactorSeries_eq_qProdSeries_iff_andrews`.
+- Eq. (1.3) (lines 83–86): `bressoudD`, `bressoud_recurrence`,
   `qFactorSeries_eq_qProdSeries_iff_bressoud`.
-- Eq. `\eqref{seriesBproductA}` (4.1), (4.2), and `\eqref{AfromB}` (4.3):
+- Eq. (4.1), (4.2), and Eq. (4.3) (lines 250–261):
   `logOf_qProdSeries`, `coeff_logOf_qProdSeries`, `qLogSeries_eq_logOf_qProdSeries_iff`,
   `moebius_inversion_eq_mul_exponent`.
 
@@ -54,7 +54,7 @@ Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_18744
 
@@ -67,7 +67,7 @@ open scoped BigOperators PowerSeries
 section DivisorSumsAndMoebius
 
 /-- Weighted divisor sum $\sum_{d \mid j} d \cdot a_d$; `a 0` is never inspected. -/
-def divisorWeightedSum {A : Type*} [Semiring A] (a : ℕ → A) (j : ℕ) : A :=
+@[expose] def divisorWeightedSum {A : Type*} [Semiring A] (a : ℕ → A) (j : ℕ) : A :=
   ∑ d ∈ j.divisors, (d : A) * a d
 
 /-- Definition lemma for `divisorWeightedSum`. -/

@@ -80,7 +80,7 @@ counterexample from Section 2.
   `TNorm.not_continuous_nilpotentMin`, `ProbabilityTheory.isWeaklyLeftContinuousOp_drastic`,
   `ProbabilityTheory.not_isLeftContinuousOp_drastic`, and
   `ProbabilityTheory.tnormClosedNilpotentMin_half_ne_iSup`.
-* Definition 2.4 and Proposition 2.5 (`\label{L0 implies cont}`, `main.tex`, lines 663–674):
+* Definition 2.4 and Proposition 2.5 (`main.tex`, lines 663–674):
   `ProbabilityTheory.IsTConormPreOp` and `ProbabilityTheory.continuous_of_isTConormPreOp_zero_id`.
 * `(LS)`, `(LCS)`, t-conorms, and exponential–logarithmic duality (`main.tex`, lines 676–702):
   `ProbabilityTheory.SatisfiesLS`, `ProbabilityTheory.SatisfiesLCS`, `ProbabilityTheory.IsTConorm`,
@@ -111,7 +111,7 @@ counterexample from Section 2.
 * Corollary 2.9 (`main.tex`, lines 726–729):
   `ProbabilityTheory.satisfiesLS_iff_forall_block_orderedOpIso_tconormAdd` and
   `ProbabilityTheory.satisfiesLCS_iff_forall_block_orderedOpIso_tconormAdd`.
-* Definition 2.10 and Proposition 2.11 (`\label{tauTL A}`, `main.tex`, lines 732–744):
+* Definition 2.10 and Proposition 2.11 (`main.tex`, lines 732–744):
   `ProbabilityTheory.tauOp`, `ProbabilityTheory.tauAddOp`, `ProbabilityTheory.tauOp_monotone`,
   `ProbabilityTheory.tauOp_top`, `ProbabilityTheory.tauOp_mono_args`, and
   `Papers.arxiv_2510_26439.tauOp_monotone_and_top_and_mono_args`.

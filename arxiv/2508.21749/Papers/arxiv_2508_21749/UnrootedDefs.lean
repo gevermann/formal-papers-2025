@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -44,11 +44,12 @@ tree-display relation (`Displays`), and reticulation-padding monotonicity for `3
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2508.21749`):
-  - Section 2 (`main.tex:351-358`, `395-430`): unrooted phylogenetic networks, binary networks,
+- `main.tex` (`arXiv:2508.21749v3`):
+  - Section 2 (`main.tex:390-398, 423-485`): unrooted phylogenetic networks, binary networks,
     leaf labellings, isomorphisms, subdivisions, and displaying.
-  - Section 4 (`main.tex:924-968`): reticulation number `r(N) = |E| - |V| + 1`, leaf-connecting
-    unrooted networks, and existence of displaying networks with additional reticulations.
+  - Section 4 (`main.tex:969-972, 1008-1018`): reticulation number `r(N) = |E| - |V| + 1`,
+    leaf-connecting unrooted networks, and existence of displaying networks with additional
+    reticulations.
 
 ## Formalization Notes
 
@@ -150,8 +151,9 @@ noncomputable def reticCount (N : RawUnrootedNetwork n V) : ℕ := by
 
 /-- Expression of `N.reticCount` for an arbitrary `Fintype N.adj.edgeSet` instance. -/
 theorem reticCount_eq (N : RawUnrootedNetwork n V) [Fintype N.adj.edgeSet] :
-    N.reticCount = #N.adj.edgeFinset + 1 - Fintype.card V := by
-  classical rw [reticCount]; congr!
+    N.reticCount = #N.adj.edgeFinset + 1 - Fintype.card V :=
+  show N.reticCount = #N.adj.edgeFinset + 1 - Fintype.card V from by
+    classical rw [reticCount]; congr!
 
 /-- Every concrete unrooted network has at least two vertices. -/
 theorem two_le_card_vertices (N : RawUnrootedNetwork n V) : 2 ≤ Fintype.card V := by
@@ -247,7 +249,7 @@ def IsLeafConnecting (N : RawUnrootedNetwork n V) : Prop :=
 lemma isLeafConnecting_def (N : RawUnrootedNetwork n V) :
     N.IsLeafConnecting ↔ ∀ e ∈ N.adj.edgeSet, ∃ x y : V,
       N.leafLab x ≠ 0 ∧ N.leafLab y ≠ 0 ∧ ∃ p : N.adj.Walk x y, p.IsPath ∧ e ∈ p.edges :=
-  Iff.rfl
+  by rfl
 
 private lemma exists_leaf_in_sector (N : RawUnrootedNetwork n V) (hT : N.adj.IsTree)
     {u v : V} (huv : N.adj.Adj u v) : ∃ y : V, N.leafLab y ≠ 0 ∧ hT.IsAncestor u v y := by
@@ -615,7 +617,7 @@ lemma displays_def {n : ℕ} {V W : Type*} [Fintype V] [Fintype W]
       (∀ ⦃u v : W⦄ (h : T.adj.Adj u v) (z : V), z ∈ mid h → N.leafLab z = 0 ∧ z ∉ Set.range ι) ∧
       (∀ ⦃u₁ v₁ u₂ v₂ : W⦄ (h₁ : T.adj.Adj u₁ v₁) (h₂ : T.adj.Adj u₂ v₂),
         s(u₁, v₁) ≠ s(u₂, v₂) → (mid h₁).Disjoint (mid h₂)) :=
-  Iff.rfl
+  by rfl
 
 /-- Every concrete unrooted network displays itself. -/
 theorem Displays.refl {n : ℕ} {V : Type*} [Fintype V] (N : RawUnrootedNetwork n V) :
@@ -707,7 +709,7 @@ def LeafConnectingNetwork.Displays {n r : ℕ} (N : LeafConnectingNetwork n r)
   N.toUnrootedNetwork.Displays T
 
 lemma LeafConnectingNetwork.displays_def {n r : ℕ} (N : LeafConnectingNetwork n r)
-    (T : UnrootedTree n) : N.Displays T ↔ N.toUnrootedNetwork.Displays T := Iff.rfl
+    (T : UnrootedTree n) : N.Displays T ↔ N.toUnrootedNetwork.Displays T := by rfl
 
 theorem LeafConnectingNetwork.displays_ofRaw_iff {n r : ℕ} {V W : Type*} [Fintype V] [Fintype W]
     {N : RawUnrootedNetwork n V} (hr : N.reticCount = r) (hlc : N.IsLeafConnecting)

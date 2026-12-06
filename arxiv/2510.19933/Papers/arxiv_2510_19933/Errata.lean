@@ -36,25 +36,25 @@ interior LMO inexactness $\delta_k = 1/4 \in (0, 1)$ with $\hat{d}^k \ne d^k$.
 * `Papers.«arxiv-2510.19933».LiteralTimeVaryingMomentumBound`,
   `Papers.«arxiv-2510.19933».not_literalTimeVaryingMomentumBound`: formal statement and
   strictly-interior stochastic counterexample refuting the literal time-varying reading of the
-  one-step momentum error bound in Lemma 1 (`\label{lemma:inexact_momentum_error_main}`). The sharp
+  one-step momentum error bound in Lemma 1. The sharp
   repaired one-step and unrolled bounds are proved in `StochasticConstant.lean`
   (`momentum_error_one_step_repaired_le`) and `StochasticTimeVarying.lean`
   (`momentum_error_time_varying_le`).
 * `Papers.«arxiv-2510.19933».LiteralLine1108MomentumSumBound`,
   `Papers.«arxiv-2510.19933».not_literalLine1108MomentumSumBound`: formal statement and
   strictly-interior stochastic counterexample refuting the literal non-asymptotic intermediate
-  momentum sum inequality at line 1108 of the proof of Theorem 4
-  (`\label{thm:time_varying_rate_final}`). The sharp repaired non-asymptotic bound retaining the
+  momentum sum inequality at line 1108 of the proof of Theorem 4.
+  The sharp repaired non-asymptotic bound retaining the
   $5 \gamma \rho \sigma / \alpha$ initial-error term is proved in `PolynomialSchedule.lean`
   (`repaired_momentum_sum_poly_schedule_le`).
 
 ## Source correspondence
 
 Read against `arxiv_submission.tex` (`arXiv:2510.19933v1`):
-* Lemma 1 (`\label{lemma:inexact_momentum_error_main}`, Section 3.2, lines 266–273):
+* Lemma 1 (Section 3.2, lines 266–273):
   `LiteralTimeVaryingMomentumBound`, `not_literalTimeVaryingMomentumBound`.
-* Theorem 4 (`\label{thm:time_varying_rate_final}`, Appendix B.4 intermediate display inequality
-  at line 1108): `LiteralLine1108MomentumSumBound`, `not_literalLine1108MomentumSumBound`.
+* Theorem 4 (Appendix B.4 intermediate display inequality at line 1108):
+  `LiteralLine1108MomentumSumBound`, `not_literalLine1108MomentumSumBound`.
 -/
 
 public section

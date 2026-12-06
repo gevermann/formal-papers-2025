@@ -11,14 +11,15 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2508_07939.ErrorFunctionLemmas
 public import PaperLib.Analysis.SpecialFunctions.HyperbolicSecant
 public import PaperLib.Analysis.SpecialFunctions.InverseSecant
 public import PaperLib.Analysis.SpecialFunctions.LambertW
 public import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Integral
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 
+import Papers.arxiv_2508_07939.ErrorFunctionLemmas
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv

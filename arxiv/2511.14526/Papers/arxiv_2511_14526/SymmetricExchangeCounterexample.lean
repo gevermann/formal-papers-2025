@@ -42,9 +42,9 @@ statement discrepancies.
 
 Source file: `simplex.tex`:
 
-- Section 1.1 (`\label{sec:not}`, line 220):
+- Section 1.1 (line 220):
   `symmDiff_ncard_ne_one_of_isBase`, `erratum2_no_symmDiff_ncard_eq_one_seq`.
-- Section 3 (`\label{ex:symmetric}`, lines 311–313):
+- Section 3 (Example 3.2, lines 311–313):
   `IsExample32CircleConfig.eq_mid_of_isEmbracingSymmExchangeStep`,
   `IsExample32CircleConfig.eq_start_of_isEmbracingSymmExchangeStep_mid`,
   `IsExample32CircleConfig.not_exists_isEmbracingSymmExchangeSeq`,
@@ -54,7 +54,7 @@ Source file: `simplex.tex`:
 
 ## Formalization Notes
 
-1. Example 3.2 (`\label{ex:symmetric}`, lines 311–313): The literal wording assumes only that
+1. Example 3.2 (Section 3, lines 311–313): The literal wording assumes only that
    `A = {u, v, w}` and `B = {x, y, z}` are `0`-embracing simplices in clockwise order
    `u, x, y, v, w, z` on the unit circle with `-w` between `u` and `x`, omitting `u ≠ -v ∧ y ≠ -z`
    (automatic for interior `0`). For `u = (3/5, 4/5)`, `x = (12/13, -5/13)`,
@@ -67,7 +67,7 @@ Source file: `simplex.tex`:
    witnessed in rank `1` on `Fin 3` (`erratum2_no_symmDiff_ncard_eq_one_seq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14526
 
@@ -375,27 +375,36 @@ private lemma strictAnti_fin6 (f : Fin 6 → ℝ) (h01 : f 1 < f 0) (h12 : f 2 <
   exact hrec (j.1 - i.1 - 1) (by omega)
 
 /-- First vertex `u = (5/13, 12/13)` of the rational Pythagorean counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def pythU : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![5 / 13, 12 / 13]
 /-- Second vertex `x = (12/13, -5/13)` of the rational Pythagorean counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def pythX : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![12 / 13, -5 / 13]
 /-- Third vertex `y = (5/13, -12/13)` of the rational Pythagorean counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def pythY : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![5 / 13, -12 / 13]
 /-- Fourth vertex `v = (0, -1)` of the rational Pythagorean counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def pythV : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![0, -1]
 /-- Fifth vertex `w = (-1, 0)` of the rational Pythagorean counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def pythW : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-1, 0]
 /-- Sixth vertex `z = (-4/5, 3/5)` of the rational Pythagorean counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def pythZ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-4 / 5, 3 / 5]
 
 /-- Left simplex `A = {pythU, pythV, pythW}` of the rational Pythagorean counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def pythagoreanCounterexampleA : Set (EuclideanSpace ℝ (Fin 2)) :=
   {pythU, pythV, pythW}
 
 /-- Right simplex `B = {pythX, pythY, pythZ}` of the rational Pythagorean counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def pythagoreanCounterexampleB : Set (EuclideanSpace ℝ (Fin 2)) :=
   {pythX, pythY, pythZ}
 
 /-- Ground set `insert 0 (A ∪ B)` of the rational Pythagorean counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def pythagoreanCounterexampleGround : Set (EuclideanSpace ℝ (Fin 2)) :=
   insert 0 (pythagoreanCounterexampleA ∪ pythagoreanCounterexampleB)
 
@@ -502,24 +511,33 @@ end PythagoreanRefutation
 section Erratum1Witness
 
 /-- First vertex `u = (3/5, 4/5)` of the Erratum 1 witness (`v = -u`). -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1U : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3 / 5, 4 / 5]
 /-- Second vertex `x = (12/13, -5/13)` of the Erratum 1 witness. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1X : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![12 / 13, -5 / 13]
 /-- Third vertex `y = (5/13, -12/13)` of the Erratum 1 witness (`z = -y`). -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1Y : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![5 / 13, -12 / 13]
 /-- Fourth vertex `v = (-3/5, -4/5) = -erratum1U` of the Erratum 1 witness. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1V : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-3 / 5, -4 / 5]
 /-- Fifth vertex `w = (-1, 0)` of the Erratum 1 witness. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1W : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-1, 0]
 /-- Sixth vertex `z = (-5/13, 12/13) = -erratum1Y` of the Erratum 1 witness. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1Z : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-5 / 13, 12 / 13]
 
 /-- Left simplex `A = {erratum1U, erratum1V, erratum1W}` of the Erratum 1 witness. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1A : Set (EuclideanSpace ℝ (Fin 2)) := {erratum1U, erratum1V, erratum1W}
 /-- Right simplex `B = {erratum1X, erratum1Y, erratum1Z}` of the Erratum 1 witness. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1B : Set (EuclideanSpace ℝ (Fin 2)) := {erratum1X, erratum1Y, erratum1Z}
 
 /-- Ground set `insert 0 (erratum1A ∪ erratum1B)` of the Erratum 1 witness. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1Ground : Set (EuclideanSpace ℝ (Fin 2)) :=
   insert 0 (erratum1A ∪ erratum1B)
 

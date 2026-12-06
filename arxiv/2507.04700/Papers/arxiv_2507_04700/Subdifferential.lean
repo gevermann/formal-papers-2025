@@ -31,9 +31,12 @@ Formalization of Section 3 (Theorem 3.1 and Corollaries 3.2–3.4) of Arpita Mal
 * `Papers.arxiv_2507_04700.supportingSet_zero_ne_convexHull_subdiffGeneratorSet`:
   counterexample showing Theorem 3.1 fails at `T = 0`.
 * `Papers.arxiv_2507_04700.dirConeSet`, `Papers.arxiv_2507_04700.rightGateaux_eq_sSup_dirCone`,
-  `Papers.arxiv_2507_04700.leftGateaux_eq_sInf_dirCone` (Corollary 3.2).
+  `Papers.arxiv_2507_04700.isGreatest_rightGateaux_dirCone`,
+  `Papers.arxiv_2507_04700.leftGateaux_eq_sInf_dirCone`,
+  `Papers.arxiv_2507_04700.isLeast_leftGateaux_dirCone` (Corollary 3.2).
 * `Papers.arxiv_2507_04700.supportingSet_p2`, `Papers.arxiv_2507_04700.rightGateaux_p2`,
-  `Papers.arxiv_2507_04700.leftGateaux_p2` (Corollary 3.3).
+  `Papers.arxiv_2507_04700.isGreatest_rightGateaux_p2`, `Papers.arxiv_2507_04700.leftGateaux_p2`,
+  `Papers.arxiv_2507_04700.isLeast_leftGateaux_p2` (Corollary 3.3).
 * `Papers.arxiv_2507_04700.supportingSet_fin_one` (Corollary 3.4).
 * `Papers.arxiv_2507_04700.supportingSet_witness`: non-degenerate joint-hypothesis witness
   on `EuclideanSpace ℂ (Fin 2)` with `d = 2` and `p = 2`.
@@ -44,8 +47,10 @@ Read against `subdiff.tex` (Section 3, lines 302–388):
 * Lines 306–332: `subdiffGeneratorSet`,
   `supportingSet_eq_convexHull_subdiffGeneratorSet`.
 * Lines 335–357: `dirConeSet`, `rightGateaux_eq_sSup_dirCone`,
-  `leftGateaux_eq_sInf_dirCone`.
-* Lines 361–376: `supportingSet_p2`, `rightGateaux_p2`, `leftGateaux_p2`.
+  `isGreatest_rightGateaux_dirCone`, `leftGateaux_eq_sInf_dirCone`,
+  `isLeast_leftGateaux_dirCone`.
+* Lines 361–376: `supportingSet_p2`, `rightGateaux_p2`, `isGreatest_rightGateaux_p2`,
+  `leftGateaux_p2`, `isLeast_leftGateaux_p2`.
 * Lines 381–388: `supportingSet_fin_one`.
 
 ## Formalization notes
@@ -303,7 +308,8 @@ variable (𝕜 : Type*) [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [Normed
 /-- The generating set `B` of extreme-point rank-one tuple functionals in Theorem 3.1:
 `(‖T‖ ^ (p - 1))⁻¹ • (star (x*(T_1 x)) ‖x*(T_1 x)‖^{p-2} x* ⊗ x, ...,
 star (x*(T_d x)) ‖x*(T_d x)‖^{p-2} x* ⊗ x)` for `(x, x*) ∈ M_{w_p}(T)`, `x ∈ E_X`, `x* ∈ E_{X*}`. -/
-@[expose] noncomputable def subdiffGeneratorSet (T : JointNumRadTuple 𝕜 X d p) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def subdiffGeneratorSet (T : JointNumRadTuple 𝕜 X d p) :
     Set (StrongDual 𝕜 (JointNumRadTuple 𝕜 X d p)) :=
   {f | ∃ (x : X) (xStar : StrongDual 𝕜 X) (hxx : (x, xStar) ∈ attainingSet 𝕜 T),
     x ∈ unitBallExt 𝕜 X ∧ xStar ∈ dualUnitBallExt 𝕜 X ∧
@@ -540,7 +546,7 @@ theorem supportingSet_zero_ne_convexHull_subdiffGeneratorSet :
 /-- The directional cone set `C_p(T, S)` of Corollary 3.2:
 `{ ∑_i Re(conj(x*(T_i x)) ‖x*(T_i x)‖^{p-2} x*(S_i x)) | (x, x*) ∈ M_{w_p(T)}, x ∈ E_X,
 x* ∈ E_{X*} }`. -/
-@[expose] def dirConeSet (T S : JointNumRadTuple 𝕜 X d p) : Set ℝ :=
+@[expose, nolint defsWithUnderscore] def dirConeSet (T S : JointNumRadTuple 𝕜 X d p) : Set ℝ :=
   {μ | ∃ (x : X) (xStar : StrongDual 𝕜 X),
     (x, xStar) ∈ attainingSet 𝕜 T ∧ x ∈ unitBallExt 𝕜 X ∧ xStar ∈ dualUnitBallExt 𝕜 X ∧
     μ = ∑ i : Fin d, RCLike.re (star (xStar (T.toTuple i x)) *
@@ -590,7 +596,7 @@ private lemma re_supportingSet_image_eq [FiniteDimensional 𝕜 X] [Nontrivial X
   rw [supportingSet_eq_convexHull_subdiffGeneratorSet 𝕜 hT, L.image_convexHull]
   exact congrArg (convexHull ℝ) (re_subdiffGeneratorSet_image 𝕜)
 
-/-- **Corollary 3.2 (`\label{cor-02}`, right-hand Gâteaux derivative)**: When `dim X < ∞`
+/-- **Corollary 3.2 (right-hand Gâteaux derivative)**: When `dim X < ∞`
 and `T ≠ 0`, `G_+(T, S) = w_p(T)^{-(p-1)} sup C_p(T, S)`. -/
 theorem rightGateaux_eq_sSup_dirCone [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
     {T : JointNumRadTuple 𝕜 X d p} (hT : T ≠ 0) (S : JointNumRadTuple 𝕜 X d p) :
@@ -600,7 +606,15 @@ theorem rightGateaux_eq_sSup_dirCone [FiniteDimensional 𝕜 X] [Nontrivial X] [
   exact rightGateaux_eq_mul_sSup_of_image_eq 𝕜 hT hTp1_pos
     (re_supportingSet_image_eq 𝕜 hT S)
 
-/-- **Corollary 3.2 (`\label{cor-02}`, left-hand Gâteaux derivative)**: When `dim X < ∞`
+/-- **Corollary 3.2 (attainment of right-hand Gâteaux derivative)**: When
+`dim X < ∞` and `T ≠ 0`, `G_+(T, S)` is attained as the greatest element of
+`w_p(T)^{-(p-1)} * C_p(T, S)`. -/
+theorem isGreatest_rightGateaux_dirCone [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
+    {T : JointNumRadTuple 𝕜 X d p} (hT : T ≠ 0) (S : JointNumRadTuple 𝕜 X d p) :
+    IsGreatest (((‖T‖ ^ (p - 1))⁻¹ * ·) '' dirConeSet 𝕜 T S) (rightGateaux 𝕜 T S) :=
+  isGreatest_of_image_eq 𝕜 hT (re_supportingSet_image_eq 𝕜 hT S)
+
+/-- **Corollary 3.2 (left-hand Gâteaux derivative)**: When `dim X < ∞`
 and `T ≠ 0`, `G_-(T, S) = w_p(T)^{-(p-1)} inf C_p(T, S)`. -/
 theorem leftGateaux_eq_sInf_dirCone [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
     {T : JointNumRadTuple 𝕜 X d p} (hT : T ≠ 0) (S : JointNumRadTuple 𝕜 X d p) :
@@ -610,7 +624,15 @@ theorem leftGateaux_eq_sInf_dirCone [FiniteDimensional 𝕜 X] [Nontrivial X] [N
   exact leftGateaux_eq_mul_sInf_of_image_eq 𝕜 hT hTp1_pos
     (re_supportingSet_image_eq 𝕜 hT S)
 
-/-- **Corollary 3.3 (`\label{cor-03}`, subdifferential for `p = 2`)**: When `dim X < ∞`
+/-- **Corollary 3.2 (attainment of left-hand Gâteaux derivative)**: When
+`dim X < ∞` and `T ≠ 0`, `G_-(T, S)` is attained as the least element of
+`w_p(T)^{-(p-1)} * C_p(T, S)`. -/
+theorem isLeast_leftGateaux_dirCone [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
+    {T : JointNumRadTuple 𝕜 X d p} (hT : T ≠ 0) (S : JointNumRadTuple 𝕜 X d p) :
+    IsLeast (((‖T‖ ^ (p - 1))⁻¹ * ·) '' dirConeSet 𝕜 T S) (leftGateaux 𝕜 T S) :=
+  isLeast_of_image_eq 𝕜 hT (re_supportingSet_image_eq 𝕜 hT S)
+
+/-- **Corollary 3.3 (subdifferential for `p = 2`)**: When `dim X < ∞`
 and `T ≠ 0` in `(L(X)^d, w_2(·))`,
 `J_{w_2}(T) = co { w_2(T)^{-1} (conj(x*(T_1 x)) x* ⊗ x, ..., conj(x*(T_d x)) x* ⊗ x) | ... }`. -/
 theorem supportingSet_p2 [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
@@ -631,7 +653,7 @@ theorem supportingSet_p2 [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
   have h1 : (2 : ℝ) - 1 = 1 := by norm_num
   simp [h1]
 
-/-- **Corollary 3.3 (`\label{cor-03}`, right-hand Gâteaux derivative for `p = 2`)**. -/
+/-- **Corollary 3.3 (right-hand Gâteaux derivative for `p = 2`)**. -/
 theorem rightGateaux_p2 [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
     {T : JointNumRadTuple 𝕜 X d 2} (hT : T ≠ 0) (S : JointNumRadTuple 𝕜 X d 2) :
     let _ : Fact (1 < (2 : ℝ)) := ⟨by norm_num⟩
@@ -647,7 +669,31 @@ theorem rightGateaux_p2 [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
   ext μ
   simp [dirConeSet_def]
 
-/-- **Corollary 3.3 (`\label{cor-03}`, left-hand Gâteaux derivative for `p = 2`)**. -/
+/-- **Corollary 3.3 (attainment of right-hand Gâteaux derivative for
+`p = 2`)**. -/
+theorem isGreatest_rightGateaux_p2 [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
+    {T : JointNumRadTuple 𝕜 X d 2} (hT : T ≠ 0) (S : JointNumRadTuple 𝕜 X d 2) :
+    let _ : Fact (1 < (2 : ℝ)) := ⟨by norm_num⟩
+    IsGreatest ((‖T‖⁻¹ * ·) '' {μ | ∃ (x : X) (xStar : StrongDual 𝕜 X),
+      (x, xStar) ∈ attainingSet 𝕜 T ∧ x ∈ unitBallExt 𝕜 X ∧ xStar ∈ dualUnitBallExt 𝕜 X ∧
+      μ = ∑ i : Fin d, RCLike.re (star (xStar (T.toTuple i x)) * xStar (S.toTuple i x))})
+      (rightGateaux 𝕜 T S) := by
+  intro _
+  have hgr := isGreatest_rightGateaux_dirCone 𝕜 hT S
+  have h1 : (2 : ℝ) - 1 = 1 := by norm_num
+  rw [h1, Real.rpow_one] at hgr
+  have hset :
+      ((‖T‖⁻¹ * ·) '' {μ | ∃ (x : X) (xStar : StrongDual 𝕜 X),
+        (x, xStar) ∈ attainingSet 𝕜 T ∧ x ∈ unitBallExt 𝕜 X ∧ xStar ∈ dualUnitBallExt 𝕜 X ∧
+        μ = ∑ i : Fin d, RCLike.re (star (xStar (T.toTuple i x)) * xStar (S.toTuple i x))}) =
+      ((‖T‖⁻¹ * ·) '' dirConeSet 𝕜 T S) := by
+    congr 1
+    ext μ
+    simp [dirConeSet_def]
+  rw [hset]
+  exact hgr
+
+/-- **Corollary 3.3 (left-hand Gâteaux derivative for `p = 2`)**. -/
 theorem leftGateaux_p2 [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
     {T : JointNumRadTuple 𝕜 X d 2} (hT : T ≠ 0) (S : JointNumRadTuple 𝕜 X d 2) :
     let _ : Fact (1 < (2 : ℝ)) := ⟨by norm_num⟩
@@ -662,6 +708,30 @@ theorem leftGateaux_p2 [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
   congr 2
   ext μ
   simp [dirConeSet_def]
+
+/-- **Corollary 3.3 (attainment of left-hand Gâteaux derivative for
+`p = 2`)**. -/
+theorem isLeast_leftGateaux_p2 [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
+    {T : JointNumRadTuple 𝕜 X d 2} (hT : T ≠ 0) (S : JointNumRadTuple 𝕜 X d 2) :
+    let _ : Fact (1 < (2 : ℝ)) := ⟨by norm_num⟩
+    IsLeast ((‖T‖⁻¹ * ·) '' {μ | ∃ (x : X) (xStar : StrongDual 𝕜 X),
+      (x, xStar) ∈ attainingSet 𝕜 T ∧ x ∈ unitBallExt 𝕜 X ∧ xStar ∈ dualUnitBallExt 𝕜 X ∧
+      μ = ∑ i : Fin d, RCLike.re (star (xStar (T.toTuple i x)) * xStar (S.toTuple i x))})
+      (leftGateaux 𝕜 T S) := by
+  intro _
+  have hle := isLeast_leftGateaux_dirCone 𝕜 hT S
+  have h1 : (2 : ℝ) - 1 = 1 := by norm_num
+  rw [h1, Real.rpow_one] at hle
+  have hset :
+      ((‖T‖⁻¹ * ·) '' {μ | ∃ (x : X) (xStar : StrongDual 𝕜 X),
+        (x, xStar) ∈ attainingSet 𝕜 T ∧ x ∈ unitBallExt 𝕜 X ∧ xStar ∈ dualUnitBallExt 𝕜 X ∧
+        μ = ∑ i : Fin d, RCLike.re (star (xStar (T.toTuple i x)) * xStar (S.toTuple i x))}) =
+      ((‖T‖⁻¹ * ·) '' dirConeSet 𝕜 T S) := by
+    congr 1
+    ext μ
+    simp [dirConeSet_def]
+  rw [hset]
+  exact hle
 
 private lemma supportingSet_fin_one_aux [FiniteDimensional 𝕜 X] [Nontrivial X]
     {T₁ : JointNumRadTuple 𝕜 X 1 p} (hT₁ : T₁ ≠ 0) :
@@ -726,7 +796,7 @@ private lemma supportingSet_fin_one_aux [FiniteDimensional 𝕜 X] [Nontrivial X
           dsimp only [c1, c2]; rw [← hcoeff_eq]
       _ = c1 * (a * c2 * b) := by ring
 
-/-- **Corollary 3.4 (`\label{cor-10}`, single operator `d = 1`)**: When `dim X < ∞` and
+/-- **Corollary 3.4 (single operator `d = 1`)**: When `dim X < ∞` and
 `w(T) ≠ 0`, `J_w(T) = co { w(T)^{-1} conj(x*(Tx)) x* ⊗ x | (x, x*) ∈ Π, x ∈ E_X, x* ∈ E_{X*},
 |x*(Tx)| = w(T) }`. -/
 theorem supportingSet_fin_one [FiniteDimensional 𝕜 X] [Nontrivial X]

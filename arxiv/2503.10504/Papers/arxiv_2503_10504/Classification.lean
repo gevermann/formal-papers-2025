@@ -32,6 +32,7 @@ types for `10 × 10` Latin squares under standard Lean axioms.
 - `Papers.«arxiv-2503.10504».exists_normalForm_witness_of_satisfiablePairType`
 - `Papers.«arxiv-2503.10504».exists_ordered_normalForm_of_satisfiablePairType`
 - `Papers.«arxiv-2503.10504».myrvold_ordered_sat_classification`
+- `Papers.«arxiv-2503.10504».myrvold_totalizer_sat_classification`
 - `Papers.«arxiv-2503.10504».myrvold_pairType_classification`
 - `Papers.«arxiv-2503.10504».myrvold_vx_omega_dichotomy`
 - `Papers.«arxiv-2503.10504».not_exists_mutualTRP_triple_of_not_satisfiablePairType`
@@ -40,13 +41,11 @@ types for `10 × 10` Latin squares under standard Lean axioms.
 ## Source correspondence
 
 - `main-arxiv.tex` (`arXiv:2503.10504v2`):
-  - Section 1 (`\label{sec:intro}`), Section 2.2 (`\label{sec:trans_rep_types}`), Section 4
-    (`\label{sec:encoding}`), Section 5 (`\label{sec:results}`, lines 1282–1340), Section 6
-    (`\label{Conclusion}`), and Appendix (`\label{sec:appendix}`):
+  - Section 1, Section 2.2, Section 4, Section 5 (lines 1282–1340), Section 6, and Appendix:
     `exists_normalForm_witness_of_satisfiablePairType`,
     `exists_ordered_normalForm_of_satisfiablePairType`,
-    `myrvold_ordered_sat_classification`, `myrvold_pairType_classification`,
-    `myrvold_vx_omega_dichotomy`,
+    `myrvold_ordered_sat_classification`, `myrvold_totalizer_sat_classification`,
+    `myrvold_pairType_classification`, `myrvold_vx_omega_dichotomy`,
     `not_exists_mutualTRP_triple_of_not_satisfiablePairType`,
     `not_exists_orthogonal_triple_of_not_satisfiablePairType`.
 -/
@@ -145,6 +144,22 @@ theorem myrvold_ordered_sat_classification (mt₁ mt₂ : MyrvoldType) :
     exact exists_ordered_normalForm_of_satisfiablePairType
       (isSatisfiablePairType_of_isColouredTRP hTRP
         (hasMyrvoldPairType_iff.mpr ⟨mt₁, mt₂, rfl, hP, hQ⟩))
+
+/-- Pure-CNF Bailleux–Boufkhad totalizer classification for ordered pair `(mt₁, mt₂)`:
+`IsSatisfiablePairType s(mt₁, mt₂)` holds iff `(myrvoldTotalizerCNF mt₁ mt₂).Satisfiable`,
+iff `MyrvoldSATSpec mt₁ mt₂` is satisfiable, iff there exists a normal-form subsquare-consistent
+coloured TRP of types `(mt₁, mt₂)`. -/
+theorem myrvold_totalizer_sat_classification (mt₁ mt₂ : MyrvoldType) :
+    (IsSatisfiablePairType s(mt₁, mt₂) ↔ (myrvoldTotalizerCNF mt₁ mt₂).Satisfiable) ∧
+      ((myrvoldTotalizerCNF mt₁ mt₂).Satisfiable ↔
+        ∃ σ : MyrvoldSATVar → Bool, MyrvoldSATSpec mt₁ mt₂ σ) ∧
+      ((myrvoldTotalizerCNF mt₁ mt₂).Satisfiable ↔
+        ∃ P Q : ColouredSquare,
+          IsColouredTRP P Q ∧ P.HasMyrvoldType mt₁ ∧ Q.HasMyrvoldType mt₂ ∧
+            IsInNormalForm P Q ∧ IsSubsquareConsistent P.sq Q.sq) := by
+  have heq := satisfiable_myrvoldTotalizerCNF_iff_exists_myrvoldSATSpec mt₁ mt₂
+  have hord := myrvold_ordered_sat_classification mt₁ mt₂
+  exact ⟨hord.1.trans heq.symm, heq, heq.trans hord.2.1⟩
 
 /-- Complete unordered `28`-case Myrvold pair-type classification: for every
 `p : MyrvoldPairType`, `IsSatisfiablePairType p` holds iff the corresponding SAT instance

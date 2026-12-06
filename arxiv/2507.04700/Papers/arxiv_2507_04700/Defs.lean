@@ -123,6 +123,7 @@ theorem conjExponent_conjExponent {p : ℝ} (hp : 1 < p) :
   (Real.HolderConjugate.conjExponent hp).symm.conjExponent_eq
 
 /-- The finite `ℓ^p` norm `(∑ i : Fin d, ‖x i‖ ^ p) ^ (1 / p)` on `Fin d → 𝕜`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lpNorm {𝕜 : Type*} [Norm 𝕜] {d : ℕ} (p : ℝ) (x : Fin d → 𝕜) : ℝ :=
   (∑ i : Fin d, ‖x i‖ ^ p) ^ (1 / p)
 
@@ -241,6 +242,7 @@ theorem isCompact_sphere_lpNorm {𝕜 : Type*} [RCLike 𝕜] {d : ℕ} {p : ℝ}
     (isClosed_eq (continuous_lpNorm (by linarith)) continuous_const) hsub
 
 /-- Dual `ℓ^p`-attaining coordinate vector `fun i ↦ star (α i) * ‖α i‖ ^ (q - 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualLpConjVec {𝕜 : Type*} [RCLike 𝕜] {d : ℕ} (p : ℝ) (α : Fin d → 𝕜) :
     Fin d → 𝕜 :=
   fun i ↦ star (α i) * ((‖α i‖ ^ (Real.conjExponent p - 2) : ℝ) : 𝕜)
@@ -303,6 +305,7 @@ section UnitDuality
 variable (𝕜 : Type*) [RCLike 𝕜] (X : Type*) [SeminormedAddCommGroup X] [NormedSpace 𝕜 X]
 
 /-- The set `Π = {(x, x*) ∈ X × X* | ‖x‖ = 1 ∧ ‖x*‖ = 1 ∧ x* x = 1}` of normalized dual pairs. -/
+@[nolint defsWithUnderscore]
 def piSet : Set (X × StrongDual 𝕜 X) :=
   {uv | ‖uv.1‖ = 1 ∧ ‖uv.2‖ = 1 ∧ uv.2 uv.1 = 1}
 
@@ -372,6 +375,7 @@ theorem mem_piSet_innerProductSpace_iff {H : Type*} [NormedAddCommGroup H] [Inne
   rw [mem_piSet_iff_dualitySet, NormedSpace.dualitySet_eq_singleton_innerSL, mem_singleton_iff]
 
 /-- The extreme points `E_X` of the closed unit ball `B_X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitBallExt : Set X :=
   let _ : Module ℝ X := Module.compHom X (algebraMap ℝ 𝕜)
   (Metric.closedBall (0 : X) 1).extremePoints ℝ
@@ -393,6 +397,7 @@ theorem unitBallExt_eq_extremePoints [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜
   rw [unitBallExt_def, hmod]
 
 /-- The extreme points `E_{X*}` of the dual closed unit ball `B_{X*}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualUnitBallExt : Set (StrongDual 𝕜 X) :=
   let _ : Module ℝ (StrongDual 𝕜 X) := Module.compHom (StrongDual 𝕜 X) (algebraMap ℝ 𝕜)
   (Metric.closedBall (0 : StrongDual 𝕜 X) 1).extremePoints ℝ
@@ -404,6 +409,7 @@ theorem dualUnitBallExt_def :
   unfold dualUnitBallExt; rfl
 
 /-- The exposed points of the closed unit ball `B_X` via Mathlib's `Set.exposedPoints`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitBallExposed : Set X :=
   let _ : Module ℝ X := Module.compHom X (algebraMap ℝ 𝕜)
   (Metric.closedBall (0 : X) 1).exposedPoints ℝ
@@ -554,6 +560,7 @@ section JointNumericalRadius
 variable (𝕜 : Type*) [RCLike 𝕜] {X : Type*} [SeminormedAddCommGroup X] [NormedSpace 𝕜 X] {d : ℕ}
 
 /-- The joint numerical radius `w_p(T)` of a `d`-tuple `T : Fin d → (X →L[𝕜] X)` for `1 < p < ∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jointNumericalRadius (p : ℝ) (T : Fin d → (X →L[𝕜] X)) : ℝ :=
   sSup {lpNorm p (fun i : Fin d ↦ uv.2 (T i uv.1)) | uv ∈ piSet 𝕜 X}
 
@@ -778,6 +785,8 @@ structure JointNumRadTuple (𝕜 X : Type*) [Semiring 𝕜] [AddCommMonoid X] [M
   /-- The underlying `d`-tuple of continuous linear operators. -/
   toTuple : Fin d → (X →L[𝕜] X)
 
+attribute [nolint defsWithUnderscore] JointNumRadTuple.toTuple
+
 namespace JointNumRadTuple
 
 section Algebraic
@@ -785,6 +794,7 @@ section Algebraic
 variable {𝕜 X : Type*} [CommRing 𝕜] [AddCommGroup X] [Module 𝕜 X] [TopologicalSpace X]
   {d : ℕ} {p : ℝ}
 
+@[nolint defsWithUnderscore]
 instance instAddCommGroup [IsTopologicalAddGroup X] :
     AddCommGroup (JointNumRadTuple 𝕜 X d p) where
   zero := ⟨0⟩
@@ -809,6 +819,7 @@ instance instAddCommGroup [IsTopologicalAddGroup X] :
   sub_eq_add_neg a b :=
     JointNumRadTuple.ext (funext fun i ↦ sub_eq_add_neg (a.toTuple i) (b.toTuple i))
 
+@[nolint defsWithUnderscore]
 instance instSMul {R : Type*} [Monoid R] [DistribMulAction R X] [SMulCommClass 𝕜 R X]
     [ContinuousConstSMul R X] : SMul R (JointNumRadTuple 𝕜 X d p) :=
   ⟨fun c T ↦ ⟨c • T.toTuple⟩⟩
@@ -825,6 +836,7 @@ instance instSMul {R : Type*} [Monoid R] [DistribMulAction R X] [SMulCommClass �
     [ContinuousConstSMul R X] (c : R) (T : JointNumRadTuple 𝕜 X d p) :
     (c • T).toTuple = c • T.toTuple := rfl
 
+@[nolint defsWithUnderscore]
 instance instModule [IsTopologicalAddGroup X] [ContinuousConstSMul 𝕜 X] :
     Module 𝕜 (JointNumRadTuple 𝕜 X d p) where
   one_smul a := JointNumRadTuple.ext (funext fun i ↦ one_smul 𝕜 (a.toTuple i))
@@ -836,6 +848,7 @@ instance instModule [IsTopologicalAddGroup X] [ContinuousConstSMul 𝕜 X] :
 
 /-- Canonical `𝕜`-linear equivalence between `JointNumRadTuple 𝕜 X d p` and
 `Fin d → (X →L[𝕜] X)`. -/
+@[nolint defsWithUnderscore]
 def toTupleLinearEquiv [IsTopologicalAddGroup X] [ContinuousConstSMul 𝕜 X] :
     JointNumRadTuple 𝕜 X d p ≃ₗ[𝕜] (Fin d → (X →L[𝕜] X)) where
   toFun := JointNumRadTuple.toTuple
@@ -852,6 +865,7 @@ section RealRestriction
 variable {𝕜 X : Type*} [RCLike 𝕜] [AddCommGroup X] [Module 𝕜 X] [TopologicalSpace X]
   [IsTopologicalAddGroup X] [ContinuousConstSMul 𝕜 X] {d : ℕ} {p : ℝ}
 
+@[nolint defsWithUnderscore]
 instance instSMulReal : SMul ℝ (JointNumRadTuple 𝕜 X d p) :=
   ⟨fun r T ↦ (algebraMap ℝ 𝕜 r) • T⟩
 
@@ -859,6 +873,7 @@ omit [IsTopologicalAddGroup X] in
 theorem real_smul_def (r : ℝ) (T : JointNumRadTuple 𝕜 X d p) :
     r • T = (algebraMap ℝ 𝕜 r) • T := rfl
 
+@[nolint defsWithUnderscore]
 instance instModuleReal : Module ℝ (JointNumRadTuple 𝕜 X d p) :=
   Module.compHom (JointNumRadTuple 𝕜 X d p) (algebraMap ℝ 𝕜)
 
@@ -879,6 +894,7 @@ instance instFiniteDimensional [FiniteDimensional 𝕜 X] :
   LinearEquiv.finiteDimensional
     (toTupleLinearEquiv (X := X) (d := d) (p := p)).symm
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNorm : Norm (JointNumRadTuple 𝕜 X d p) where
   norm T := jointNumericalRadius 𝕜 p T.toTuple
 
@@ -899,16 +915,19 @@ theorem normedCore [NormedSpace.IsNumericalRadiusNorm 𝕜 X] [Fact (1 < p)] :
     rw [norm_def, norm_def, norm_def, toTuple_add]
     exact jointNumericalRadius_add_le 𝕜 (by linarith [Fact.out (p := 1 < p)]) _ _
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedAddCommGroup [NormedSpace.IsNumericalRadiusNorm 𝕜 X]
     [Fact (1 < p)] :
     NormedAddCommGroup (JointNumRadTuple 𝕜 X d p) :=
   NormedAddCommGroup.ofCore normedCore
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedSpace [NormedSpace.IsNumericalRadiusNorm 𝕜 X]
     [Fact (1 < p)] :
     NormedSpace 𝕜 (JointNumRadTuple 𝕜 X d p) :=
   NormedSpace.ofCore normedCore
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedSpaceReal [NormedSpace.IsNumericalRadiusNorm 𝕜 X]
     [Fact (1 < p)] :
     NormedSpace ℝ (JointNumRadTuple 𝕜 X d p) where
@@ -927,6 +946,7 @@ variable (𝕜 : Type*) [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [Normed
   [NormedSpace.IsNumericalRadiusNorm 𝕜 X] {d : ℕ} {p : ℝ} [Fact (1 < p)]
 
 /-- Underlying `𝕜`-linear map of `rankOneTupleFunctional`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rankOneTupleLinearMap (α : Fin d → 𝕜) (x : X)
     (xStar : StrongDual 𝕜 X) : JointNumRadTuple 𝕜 X d p →ₗ[𝕜] 𝕜 where
   toFun T := ∑ i : Fin d, α i * xStar (T.toTuple i x)
@@ -969,6 +989,7 @@ theorem norm_rankOneTupleLinearMap_le (α : Fin d → 𝕜) {x : X} {xStar : Str
 
 /-- The rank-one tuple functional `(α_1 x* ⊗ x, ..., α_d x* ⊗ x) ∈ (JointNumRadTuple 𝕜 X d p)*`
 for `(x, x*) ∈ piSet 𝕜 X`, evaluating at `T = (T_1, ..., T_d)` to `∑ i, α_i * x* (T_i x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rankOneTupleFunctional (α : Fin d → 𝕜) {x : X} {xStar : StrongDual 𝕜 X}
     (hxx : (x, xStar) ∈ piSet 𝕜 X) :
     StrongDual 𝕜 (JointNumRadTuple 𝕜 X d p) where
@@ -1031,6 +1052,7 @@ theorem norm_rankOneTupleFunctional_eq_one {α : Fin d → 𝕜}
 
 /-- The subdifferential set `J_{w_p}(T) = {f ∈ S_{Z*} | f(T) = w_p(T)}` of supporting linear
 functionals at `T : JointNumRadTuple 𝕜 X d p`. -/
+@[nolint defsWithUnderscore]
 def supportingSet (T : JointNumRadTuple 𝕜 X d p) :
     Set (StrongDual 𝕜 (JointNumRadTuple 𝕜 X d p)) :=
   {f | ‖f‖ = 1 ∧ f T = (‖T‖ : 𝕜)}
@@ -1080,6 +1102,7 @@ variable (𝕜 : Type*) [RCLike 𝕜] {X : Type*} [SeminormedAddCommGroup X] [No
 
 /-- The joint numerical-radius attaining set
 `M_{w_p(T)} = {(x, x*) ∈ Π | lpNorm p (fun i ↦ x* (T_i x)) = w_p(T)}`. -/
+@[nolint defsWithUnderscore]
 def attainingSet (T : JointNumRadTuple 𝕜 X d p) : Set (X × StrongDual 𝕜 X) :=
   {uv ∈ piSet 𝕜 X | lpNorm p (fun i : Fin d ↦ uv.2 (T.toTuple i uv.1)) = ‖T‖}
 
@@ -1115,6 +1138,7 @@ theorem isBirkhoffOrthogonal_submodule_iff
     simpa using hS1 1
 
 /-- Right-hand Gâteaux derivative `G_+(T, S)` of `w_p(·)` at `T` in direction `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rightGateaux (T S : JointNumRadTuple 𝕜 X d p) : ℝ :=
   NormedSpace.normTangentPos T S
 
@@ -1130,6 +1154,7 @@ theorem tendsto_rightGateaux (T S : JointNumRadTuple 𝕜 X d p) :
   exact NormedSpace.tendsto_norm_sub_div_nhdsGT_zero T S
 
 /-- Left-hand Gâteaux derivative `G_-(T, S)` of `w_p(·)` at `T` in direction `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def leftGateaux (T S : JointNumRadTuple 𝕜 X d p) : ℝ :=
   NormedSpace.normTangentNeg T S
 
@@ -1145,6 +1170,7 @@ theorem tendsto_leftGateaux (T S : JointNumRadTuple 𝕜 X d p) :
   exact NormedSpace.tendsto_norm_sub_div_nhdsLT_zero T S
 
 /-- Gâteaux differentiability of `w_p(·)` at `T : JointNumRadTuple 𝕜 X d p`. -/
+@[nolint defsWithUnderscore]
 def IsGateauxDiffAt (T : JointNumRadTuple 𝕜 X d p) : Prop :=
   ∀ S : JointNumRadTuple 𝕜 X d p, rightGateaux 𝕜 T S = leftGateaux 𝕜 T S
 
@@ -1154,6 +1180,7 @@ theorem isGateauxDiffAt_def (T : JointNumRadTuple 𝕜 X d p) :
   unfold IsGateauxDiffAt; rfl
 
 /-- The Gâteaux derivative `G(T, S)` of `w_p(·)` at `T` in direction `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gateauxDeriv (T S : JointNumRadTuple 𝕜 X d p) : ℝ :=
   rightGateaux 𝕜 T S
 
@@ -1343,6 +1370,70 @@ theorem leftGateaux_eq_mul_sInf_of_image_eq {T S : JointNumRadTuple 𝕜 X d p} 
       _ = μ := by field_simp [hc.ne']
   rw [hsInf_eq, himg, sInf_convexHull_real (hne_s.image _) hbdd_img,
     sInf_mul_image_of_nonneg hc.le hne_s hbdd_s]
+
+private lemma mem_of_mem_convexHull_of_upperBound {A : Set ℝ} {M : ℝ}
+    (hmem : M ∈ convexHull ℝ A) (hub : ∀ y ∈ A, y ≤ M) : M ∈ A := by
+  rw [mem_convexHull_iff_exists_fintype] at hmem
+  obtain ⟨ι, _, w, z, hw_nn, hw_sum, hz_mem, hz_eq⟩ := hmem
+  have hsum_zero : ∑ i : ι, w i * (M - z i) = 0 := by
+    have hlin : ∑ i : ι, w i * (M - z i) =
+        (∑ i : ι, w i) * M - ∑ i : ι, w i • z i := by
+      simp only [smul_eq_mul, mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
+    rw [hlin, hw_sum, hz_eq, one_mul, sub_self]
+  have hterm_nn : ∀ i ∈ (Finset.univ : Finset ι), 0 ≤ w i * (M - z i) := fun i _ ↦
+    mul_nonneg (hw_nn i) (sub_nonneg.mpr (hub _ (hz_mem i)))
+  obtain ⟨i₀, _, hi₀_ne⟩ := Finset.exists_ne_zero_of_sum_ne_zero (by rw [hw_sum]; exact one_ne_zero)
+  have hi₀_zero : w i₀ * (M - z i₀) = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg hterm_nn).mp hsum_zero i₀ (Finset.mem_univ i₀)
+  have hz_eq_M : z i₀ = M := by
+    rcases mul_eq_zero.mp hi₀_zero with hw0 | hsub0
+    · exact absurd hw0 hi₀_ne
+    · linarith
+  exact hz_eq_M ▸ hz_mem i₀
+
+private lemma mem_of_mem_convexHull_of_lowerBound {A : Set ℝ} {m : ℝ}
+    (hmem : m ∈ convexHull ℝ A) (hlb : ∀ y ∈ A, m ≤ y) : m ∈ A := by
+  rw [mem_convexHull_iff_exists_fintype] at hmem
+  obtain ⟨ι, _, w, z, hw_nn, hw_sum, hz_mem, hz_eq⟩ := hmem
+  have hsum_zero : ∑ i : ι, w i * (z i - m) = 0 := by
+    have hlin : ∑ i : ι, w i * (z i - m) =
+        (∑ i : ι, w i • z i) - (∑ i : ι, w i) * m := by
+      simp only [smul_eq_mul, mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
+    rw [hlin, hw_sum, hz_eq, one_mul, sub_self]
+  have hterm_nn : ∀ i ∈ (Finset.univ : Finset ι), 0 ≤ w i * (z i - m) := fun i _ ↦
+    mul_nonneg (hw_nn i) (sub_nonneg.mpr (hlb _ (hz_mem i)))
+  obtain ⟨i₀, _, hi₀_ne⟩ := Finset.exists_ne_zero_of_sum_ne_zero (by rw [hw_sum]; exact one_ne_zero)
+  have hi₀_zero : w i₀ * (z i₀ - m) = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg hterm_nn).mp hsum_zero i₀ (Finset.mem_univ i₀)
+  have hz_eq_m : z i₀ = m := by
+    rcases mul_eq_zero.mp hi₀_zero with hw0 | hsub0
+    · exact absurd hw0 hi₀_ne
+    · linarith
+  exact hz_eq_m ▸ hz_mem i₀
+
+/-- Attainment characterization for `rightGateaux 𝕜 T S` when the real parts of `supportingSet 𝕜 T`
+evaluated at `S` equal `convexHull ℝ A`. -/
+theorem isGreatest_of_image_eq {T S : JointNumRadTuple 𝕜 X d p} (hT : T ≠ 0)
+    {A : Set ℝ}
+    (himg : (fun f : StrongDual 𝕜 (JointNumRadTuple 𝕜 X d p) ↦ RCLike.re (f S)) ''
+      supportingSet 𝕜 T = convexHull ℝ A) :
+    IsGreatest A (rightGateaux 𝕜 T S) := by
+  have hgr := isGreatest_rightGateaux 𝕜 hT S
+  have hub : ∀ y ∈ A, y ≤ rightGateaux 𝕜 T S := fun y hy ↦
+    hgr.2 (himg ▸ subset_convexHull ℝ A hy)
+  exact ⟨mem_of_mem_convexHull_of_upperBound (himg ▸ hgr.1) hub, hub⟩
+
+/-- Attainment characterization for `leftGateaux 𝕜 T S` when the real parts of `supportingSet 𝕜 T`
+evaluated at `S` equal `convexHull ℝ A`. -/
+theorem isLeast_of_image_eq {T S : JointNumRadTuple 𝕜 X d p} (hT : T ≠ 0)
+    {A : Set ℝ}
+    (himg : (fun f : StrongDual 𝕜 (JointNumRadTuple 𝕜 X d p) ↦ RCLike.re (f S)) ''
+      supportingSet 𝕜 T = convexHull ℝ A) :
+    IsLeast A (leftGateaux 𝕜 T S) := by
+  have hle := isLeast_leftGateaux 𝕜 hT S
+  have hlb : ∀ y ∈ A, leftGateaux 𝕜 T S ≤ y := fun y hy ↦
+    hle.2 (himg ▸ subset_convexHull ℝ A hy)
+  exact ⟨mem_of_mem_convexHull_of_lowerBound (himg ▸ hle.1) hlb, hlb⟩
 
 end Gateaux
 

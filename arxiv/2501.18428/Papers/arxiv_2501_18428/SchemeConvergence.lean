@@ -19,16 +19,16 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Papers.arxiv_2501_18428.WeakL1Compactness
 
 /-!
-# Section 5.3 Limit Identification and Theorem 2 (`\label{convergence in periodic}`)
+# Section 5.3 Limit Identification and Theorem 2
 
-Formalizes the second half of Section 5.3 (`\label{sec.identi}`) and Theorem 2
-(`\label{convergence in periodic}`) of `arXiv:2501.18428` under standard Lean axioms, building on
+Formalizes the second half of Section 5.3 and Theorem 2
+of `arXiv:2501.18428` under standard Lean axioms, building on
 `SchemeVelocity.lean`:
 
 1. Spatial shift-product cancellation `integral_shift_thetaPW_prod` and
    `tendsto_integral_scheme_AB_sub_zero` (`A_m - B_m → 0`).
 2. Distributional periodic PDE limit identification
-   `isDistributionalPeriodicSolution_of_compactness_h4` (`\label{1.equPaux}`).
+   `isDistributionalPeriodicSolution_of_compactness_h4` (Eq. (16)).
 3. **Theorem 2** (`convergence_in_periodic_of_h4`, `convergence_in_periodic`), explicit refining
    mesh sequence (`exists_refining_mesh_seq`), and `(P ≥ 1, M)`-uniform periodic existence
    (`exists_distributional_periodic_solution`).
@@ -36,10 +36,9 @@ Formalizes the second half of Section 5.3 (`\label{sec.identi}`) and Theorem 2
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* Section 5.3 (`\label{sec.identi}`, `\label{decompo.conv}`): `integral_shift_thetaPW_prod`,
+* Section 5.3 (Eq. (70)): `integral_shift_thetaPW_prod`,
   `tendsto_integral_scheme_AB_sub_zero`, `isDistributionalPeriodicSolution_of_compactness_h4`.
-* Theorem 2 (`\label{convergence in periodic}`, `\label{first property}`–`\label{mod.cont.period}`),
-  Remark `\label{rem.constansMP}`, Section 4.1 (`\label{sec.numsch}`):
+* Theorem 2 (Eq. (36)–Eq. (39)), Remark 7, Section 3.1:
   `convergence_in_periodic_of_h4`, `exists_refining_mesh_seq`, `convergence_in_periodic`,
   `exists_distributional_periodic_solution`.
 
@@ -56,7 +55,7 @@ open scoped ENNReal NNReal Real
 
 namespace Papers.arxiv_2501_18428
 
-/-! ### Limit Identification (`\label{sec.identi}`) & Theorem 2 (`\label{convergence in periodic}`)
+/-! ### Limit Identification (Section 5.3) & Theorem 2
 -/
 
 private lemma abs_thetaPW_add_LP_le_sup {P T LP : ℝ} (hP : 0 < P) (hT : 0 < T)
@@ -555,8 +554,8 @@ private lemma tendsto_integral_scheme_AB_sub_zero
     _ = ε / 2 := by dsimp only [δ]; field_simp [hscale_pos.ne']
     _ < ε := half_lt_self hε
 
-/-- Passage to the limit in the distributional periodic PDE (`\label{1.equPaux}`) from the
-compactness package `IsPeriodicLimitRegularity` (`\label{sec.identi}`). -/
+/-- Passage to the limit in the distributional periodic PDE (Eq. (16)) from the
+compactness package `IsPeriodicLimitRegularity` (Section 5.3). -/
 theorem isDistributionalPeriodicSolution_of_compactness_h4
     {T P LP C_mod : ℝ} {K u₀ du₀ : ℝ → ℝ} {M : ℕ}
     (hK : IsKernelH2 K) (h3 : IsPeriodicParamsH3 P M)
@@ -857,9 +856,9 @@ theorem isDistributionalPeriodicSolution_of_compactness_h4
   simp_rw [← velCont_def]
   exact heq_rhs
 
-/-- **Theorem 2 (`\label{convergence in periodic}`)** for general `(H4)` periodic initial data:
+/-- **Theorem 2** for general `(H4)` periodic initial data:
 from any refining mesh sequence satisfying `(delta t)` and `(delta t over delta x)`, extracts a
-convergent subsequence to a distributional solution `uLim` of `\label{1.equPaux}` with full
+convergent subsequence to a distributional solution `uLim` of Eq. (16) with full
 `L^∞`, `L log L`, and `logModulus` regularity. -/
 theorem convergence_in_periodic_of_h4
     {T P LP : ℝ} {K u₀ du₀ : ℝ → ℝ} {M : ℕ}
@@ -977,7 +976,7 @@ theorem exists_refining_mesh_seq {T P LP : ℝ} (hP : 0 < P) (hT : 0 < T)
         _ < (NT m : ℝ) / NT m := div_lt_div_of_pos_right hr3 hNT_pos
         _ = 1 := div_self hNT_pos.ne'
 
-/-- **Theorem 2 (`\label{convergence in periodic}`, `\label{rem.constansMP}`)**:
+/-- **Theorem 2 (Remark 7)**:
 `(P ≥ 1, M)`-uniform convergence of the scheme for `(H1)` full-space initial data `v₀` lifted to
 `periodicInitialData v₀ P`, yielding `IsDistributionalPeriodicSolution` and
 `IsPeriodicLimitRegularity` with constants `unifAlpha` and `unifGEBoundC` independent of
@@ -1024,7 +1023,7 @@ theorem convergence_in_periodic
     (h4GEBoundDt_le_unifGEBoundDt (K := K) hv hP hT)
     (h4GEBoundC_le_unifGEBoundC (K := K) hv hP hT), hpde, hunif, hweak⟩
 
-/-- Existence of a distributional solution `uLim` to `\label{1.equPaux}` satisfying
+/-- Existence of a distributional solution `uLim` to Eq. (16) satisfying
 `IsPeriodicLimitRegularity` with `(P ≥ 1, M)`-uniform constants `unifAlpha` and
 `unifGEBoundC`, constructed via Theorem 1 and Theorem 2 (`main.tex` lines 407, 1445). -/
 theorem exists_distributional_periodic_solution

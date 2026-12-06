@@ -15,12 +15,13 @@ module
      from the source preprint above. No endorsement by the original authors is implied. -/
 
 public import PaperLib.Probability.PointProcess.ClarkOcone.Basic
-public import PaperLib.Probability.PointProcess.DifferenceCalculus
-public import Papers.arxiv_2510_24293.HawkesThinningMeasurability
+public import Papers.arxiv_2510_24293.HawkesThinning
 public import TauCeti.Probability.PointProcess.Poisson.Basic
 
-import PaperLib.Probability.PointProcess.ClarkOcone.ItoIsometry
 import Mathlib.MeasureTheory.Integral.Prod
+import PaperLib.Probability.PointProcess.ClarkOcone.ItoIsometry
+import PaperLib.Probability.PointProcess.DifferenceCalculus
+import Papers.arxiv_2510_24293.HawkesThinningMeasurability
 import TauCeti.Probability.PointProcess.Poisson.IntegerValued
 
 /-!
@@ -266,8 +267,9 @@ private lemma ae_integral_hawkesLiftedIntegrand_eq
         · rw [norm_zero]
           exact indicator_nonneg (fun _ _ ↦ le_max_right C 0) yz
       rw [integral_prod _ hinner_int]
-      have hlam_nn : 0 ≤ hawkesIntensityCfg m f (𝒩 ω) s :=
-        hawkesIntensityOfMeasure_nonneg hm hf₀ _ s
+      have hlam_nn : 0 ≤ hawkesIntensityCfg m f (𝒩 ω) s := by
+        rw [hawkesIntensityCfg_def]
+        exact hawkesIntensityOfMeasure_nonneg hm hf₀ _ s
       have hinner_x (x : 𝒳) :
           (∫ z in Ioi (0 : ℝ), U ((s, (x, z)), 𝒩 ω)) =
             g (s, x) * hawkesIntensityOfMeasure m f (N.pointMeasure ω) s := by
@@ -590,13 +592,16 @@ private lemma integral_integral_Ioc_mul_intensity_eq [IsProbabilityMeasure P]
       refine mul_le_mul_of_nonneg_right ?_ zero_le
       rw [Real.eNorm_eq_ofReal_abs]
       refine ENNReal.ofReal_le_ofReal ?_
-      by_cases hgi : Integrable (fun x ↦ g (s, x)) Q
-      · calc |∫ x, g (s, x) ∂Q| ≤ ∫ x, |g (s, x)| ∂Q := abs_integral_le_integral_abs
-          _ ≤ ∫ _ : 𝒳, max C 0 ∂Q :=
-                integral_mono hgi.norm (integrable_const _) fun x ↦
-                  (hC s x).trans (le_max_left C 0)
-          _ = max C 0 := by simp
-      · rw [integral_undef hgi, abs_zero]; exact le_max_right C 0
+      have hgi : Integrable (fun x ↦ g (s, x)) Q :=
+        (integrable_const (max C 0)).mono'
+          (hg.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable
+          (Eventually.of_forall fun x ↦ by
+            simpa [Real.norm_eq_abs] using (hC s x).trans (le_max_left C 0))
+      calc |∫ x, g (s, x) ∂Q| ≤ ∫ x, |g (s, x)| ∂Q := abs_integral_le_integral_abs
+        _ ≤ ∫ _ : 𝒳, max C 0 ∂Q :=
+              integral_mono hgi.norm (integrable_const _) fun x ↦
+                (hC s x).trans (le_max_left C 0)
+        _ = max C 0 := by simp
     have houter_le : (∫⁻ ω, (∫⁻ s in Ioc (0 : ℝ) T,
         ‖(∫ x, g (s, x) ∂Q) * hawkesIntensityCfg m f (𝒩 ω) s‖ₑ) ∂P) ≤
         ENNReal.ofReal (max C 0) * ∫⁻ ω, (∫⁻ s in Ioc (0 : ℝ) T,

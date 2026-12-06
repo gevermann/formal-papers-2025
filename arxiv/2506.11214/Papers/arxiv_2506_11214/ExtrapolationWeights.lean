@@ -68,15 +68,14 @@ Research, DOI `10.1287/moor.2025.1081`), proved under standard Lean axioms.
 ## References
 
 Read against `main.tex` (`arXiv:2506.11214v2`):
-- Section 3.2, Remark 3(i) (`\label{pth-lss}`, lines 419–440):
+- Section 3.2, Remark 3(i), Eq. (33) (lines 419–440):
   `vandermondeExtrapMatrix`, `vandermondeExtrapCond_iff_mulVec`.
-- Section 5.2, Weierstrass product inequalities (`\label{W-ineq}`, lines 1027–1029):
+- Section 5.2, Weierstrass product inequalities (lines 1027–1029):
   `one_sub_sum_le_prod_one_sub`, `prod_one_sub_le_inv_one_add_sum`, `weierstrass_prod_Icc`.
-- Section 5.2, Lemma 8 (`\label{lem:inf-prod-tool}`, lines 1033–1068):
+- Section 5.2, Lemma 8 (lines 1033–1068):
   `tendsto_prod_Icc_erase_one_sub_sq_div_sq`, `hasProd_one_sub_sq_div_sq_ne`,
   `tprod_one_sub_sq_div_sq_ne`, `half_le_prod_Icc_erase_abs_sq_div_sq_sub_one`.
-- Section 5.2, Lemma 9 (`\label{lem:ppt-thetakt}`,
-  lines 1072–1167):
+- Section 5.2, Lemma 9 (lines 1072–1167):
   `vandermondeExtrapCond_memExtrap`, `sum_memExtrapTheta_eq`, `sum_memExtrapTheta_gt`,
   `sum_memExtrapTheta_lt`, `sumThetaInUnit_memExtrap`, `abs_memExtrapTheta_le`,
   `memExtrapTheta_properties`.
@@ -701,7 +700,7 @@ private theorem extrapBasisPoly_eval_one (q : ℕ) (γBase : ℕ → ℝ) (k t :
   exact (div_eq_inv_mul _ _).symm
 
 /-- The reciprocal-square schedule `(γ_{k,t}, θ_{k,t})` satisfies the Vandermonde linear system
-`\eqref{pth-lss}`. -/
+(Eq. (33)). -/
 theorem vandermondeExtrapCond_memExtrap {q : ℕ} (hq : 1 ≤ q) {γBase : ℕ → ℝ}
     (hγ : ∀ k : ℕ, 0 < γBase k ∧ γBase k ≤ 1 / 2) :
     VandermondeExtrapCond q (memExtrapGamma γBase) (memExtrapTheta q γBase) := by

@@ -15,7 +15,7 @@ public import Papers.arxiv_2502_11016.Example41
 /-!
 # Numerical Example 4.2: Unbounded Delays, Unbounded Activations, and Singular Irreducible `𝓜⁺`
 
-Formalization of Section 4, Example 4.2 (`\label{fig:modelacaox}`, lines 808–888) of
+Formalization of Section 4, Example 4.2 (Figure 2, lines 808–888) of
 `arXiv:2502.11016v1`:
 
 1. Unbounded sublinear activation `actMaxTanhLinear u = max (Real.tanh |u|) (u - 1 / 10)`: proof

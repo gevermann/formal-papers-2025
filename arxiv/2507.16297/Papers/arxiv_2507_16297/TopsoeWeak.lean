@@ -84,7 +84,7 @@ axioms, and arbitrary-filter product-measure and Slutsky theorems.
     `Papers.arxiv_2507_16297.TendstoInDistribution.prodMk_of_ae_const`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set BoundedContinuousFunction ProbabilityTheory
 open scoped Topology ENNReal NNReal
@@ -98,6 +98,7 @@ section TendstoTopsoe
 /-- Topsøe weak convergence of probability measures on an arbitrary topological space:
 `μs` converges to `μ` along `l` if `(μ : Measure Y) O ≤ l.liminf (fun i ↦ (μs i : Measure Y) O)`
 for every open set `O`. -/
+@[expose, nolint defsWithUnderscore]
 def TendstoTopsoe {ι Y : Type*} [TopologicalSpace Y] [MeasurableSpace Y]
     (μs : ι → ProbabilityMeasure Y) (l : Filter ι) (μ : ProbabilityMeasure Y) : Prop :=
   ∀ O : Set Y, IsOpen O → (μ : Measure Y) O ≤ l.liminf fun i ↦ (μs i : Measure Y) O
@@ -826,7 +827,7 @@ theorem tendstoTopsoe_dirac_inv_add_one_real :
 
 /-- The Sierpinski topology on `Fin 2` in which `1` is open and `0` is closed
 (open sets are `∅`, `{1}`, and `Set.univ`). -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def sierpinskiFinTwo : TopologicalSpace (Fin 2) where
   IsOpen s := (0 : Fin 2) ∈ s → s = Set.univ
   isOpen_univ _ := rfl

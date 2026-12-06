@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laura Rinaldi, Alvise Sommariva, Marco
    Vianello, "Effective numerical integration on complex shaped elements by discrete signed
-   measures", arXiv:2510.23069, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
+   measures", arXiv:2510.23069v1, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -54,12 +54,14 @@ counterexample refutes the literal paper statement in full generality.
 
 ## Source correspondence
 
-* `main_arxiv.tex` (Section 2, lines 196-260):
-  - `errest`: `prop_errest_repaired`, `prop_errest_repaired_of_compactSpace`,
-    `prop_errest_coeff_one_of_mtilde_eq`, `prop_errest_coeff_one_of_mem_poly`,
-    `exists_counterexample_prop_errest_coeff_one`, `not_prop_errest_coeff_one`.
-  - Remark 2: `remark2_disjoint_supports`.
-  - Remark 3 (`dom`): `remark3_dom_dominating_terms`, `remark3_dom_quadratic_residual`.
+* `main_arxiv.tex` (`arXiv:2510.23069v1`, Section 2, lines 201–260):
+  - Proposition 2.1, Eq. (7) (L216–245): `prop_errest_repaired`,
+    `prop_errest_repaired_of_compactSpace`, `prop_errest_coeff_one_of_mtilde_eq`,
+    `prop_errest_coeff_one_of_mem_poly`, `exists_counterexample_prop_errest_coeff_one`,
+    `not_prop_errest_coeff_one`.
+  - Remark 2.2 (L201–210): `remark2_disjoint_supports`.
+  - Remark 2.3, Eq. (8) (L247–260): `remark3_dom_dominating_terms`,
+    `remark3_dom_quadratic_residual`.
 
 ## Formalization Notes
 
@@ -72,7 +74,7 @@ counterexample refutes the literal paper statement in full generality.
   bound with `2 * E_n(f; B)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

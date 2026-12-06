@@ -27,7 +27,7 @@ Machine-checked counterexample on genuine `IsPiecewiseLaw` product-Bernoulli mod
 growing-`N(T)` vs arbitrary `d(T) → ∞` discrepancy in Theorem 1 of compiled
 `main_arxiv.tex` (`arXiv:2504.21379`):
 
-Theorem 1 (`\label{consistency_theorem}`, line 461; with line 459 explicitly allowing `N` to grow
+Theorem 1 (`main_arxiv.tex:461–470`; with line 459 explicitly allowing `N` to grow
 up to `T / δ_T - 1`) asserts that Assumption `(A1)` implies localization within
 `d(T) * γ_{j,T}^2` uniformly over all `j = 1, ..., N(T)` for any `d(T) → ∞`. With
 `δ(n) = 4^(n+2)`, `m(n) = 4^(2(n+2))`, `N(n) = 2 m(n)`, alternating laws `Dirac 0` and
@@ -47,14 +47,14 @@ See `Papers/arxiv_2504_21379/ErrataIsolation.lean` for Erratum 1 (`λ_T < δ_T` 
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2504.21379`, lines 459–468).
+* `main_arxiv.tex` (`arXiv:2504.21379v1`, lines 459–468).
 
 ## Formalization Notes
 
 Documents and witnesses Erratum 2 in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,7 +113,7 @@ private lemma ennreal_one_sub_one_quarter : (1 : ℝ≥0∞) - 1 / 4 = 3 / 4 := 
     _ = 3 / 4 := ENNReal.add_sub_cancel_left (by finiteness)
 
 /-- Probability measure instance on each coordinate law `err2CoordMeasure n i`. -/
-instance instIsProbabilityMeasureErr2Coord (n : ℕ) (i : Fin (err2T n)) :
+scoped instance instIsProbabilityMeasureErr2Coord (n : ℕ) (i : Fin (err2T n)) :
     IsProbabilityMeasure (err2CoordMeasure n i) := by
   dsimp only [err2CoordMeasure]
   split_ifs
@@ -124,7 +124,7 @@ instance instIsProbabilityMeasureErr2Coord (n : ℕ) (i : Fin (err2T n)) :
     exact ennreal_one_quarter_add_three_quarters
 
 /-- Product probability measure instance on `err2P n`. -/
-instance instIsProbabilityMeasureErr2P (n : ℕ) : IsProbabilityMeasure (err2P n) := by
+scoped instance instIsProbabilityMeasureErr2P (n : ℕ) : IsProbabilityMeasure (err2P n) := by
   dsimp only [err2P]
   infer_instance
 

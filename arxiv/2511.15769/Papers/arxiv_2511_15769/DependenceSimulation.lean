@@ -24,6 +24,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Papers.arxiv_2511_15769.JointMeasure
 import TauCeti.MeasureTheory.Measure.WithDensity
 import TauCeti.Probability.Cdf.Density
 import TauCeti.Probability.Distributions.MultivariateT.Marginal
@@ -32,7 +33,7 @@ import TauCeti.Probability.Distributions.MultivariateT.Marginal
 # Survival Hoeffding Covariance, Quadrant Dependence, Student-$t$ Copula, and Simulation
 
 This module proves the positive-quadrant survival Hoeffding covariance integral, quadrant
-dependence and covariance sign/independence properties (`\label{thm: cov(x, y)}`,
+dependence and covariance sign/independence properties (Theorem 1,
 `main.tex:161-183`), the bivariate Student-$t$ copula construction, copula density
 $c = \partial_u \partial_v C$, Sklar joint-density and quantile-simulation laws (Section 8.1.1,
 Steps 1–3, `main.tex:616-660`), copula quantile-simulation moment and correlation identities, and
@@ -42,6 +43,7 @@ independence-proposal Metropolis–Hastings acceptance / log-acceptance identiti
 ## Main declarations
 
 * `Papers.arxiv_2511_15769.covariance_eq_iteratedIntegral_afc`
+* `Papers.arxiv_2511_15769.covariance_eq_iteratedIntegral_afc_of_nqd`
 * `Papers.arxiv_2511_15769.isNegQuadrantDepFun_of_afc_monotone`
 * `Papers.arxiv_2511_15769.isPosQuadrantDepFun_of_afc_antitone`
 * `Papers.arxiv_2511_15769.covariance_nonpos_of_afc_monotone`
@@ -72,11 +74,11 @@ independence-proposal Metropolis–Hastings acceptance / log-acceptance identiti
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2511.15769v1`):
-* `\label{thm: cov(x, y)}` and survival Hoeffding proof (`main.tex:161-183`):
-  `covariance_eq_iteratedIntegral_afc`, `isNegQuadrantDepFun_of_afc_monotone`,
-  `isPosQuadrantDepFun_of_afc_antitone`, `covariance_nonpos_of_afc_monotone`,
-  `covariance_nonneg_of_afc_antitone`, `covariance_sign_of_afc_deriv`,
-  `indepFun_and_covariance_eq_zero_of_afc_const`.
+* Theorem 1 and survival Hoeffding proof (`main.tex:161-183`):
+  `covariance_eq_iteratedIntegral_afc`, `covariance_eq_iteratedIntegral_afc_of_nqd`,
+  `isNegQuadrantDepFun_of_afc_monotone`, `isPosQuadrantDepFun_of_afc_antitone`,
+  `covariance_nonpos_of_afc_monotone`, `covariance_nonneg_of_afc_antitone`,
+  `covariance_sign_of_afc_deriv`, `indepFun_and_covariance_eq_zero_of_afc_const`.
 * Section 8.1.1 Step 1 (`main.tex:616-640`): `corrMat2`, `bivariateTMeasure`, `bivariateTPDFReal`,
   `hasBivariatePDF_bivariateTMeasure`, `studentTCopula`, `studentTCopula_eq_jointCdf_quantile`,
   `studentTCopulaMeasure`, `sklarCopula_studentTCopulaMeasure`, `studentTCopulaDensity`,
@@ -211,6 +213,37 @@ theorem covariance_eq_iteratedIntegral_afc {Ω : Type*} [MeasurableSpace Ω]
   refine setIntegral_congr_fun measurableSet_Ioi fun y hy ↦ ?_
   simp [F, mem_Ioi.mp hx, mem_Ioi.mp hy]
 
+/-- Positive-quadrant survival Hoeffding covariance integral for negatively quadrant dependent
+`L¹` AFC pairs (`main.tex:179-181`, `389-390`, `534-535`). -/
+theorem covariance_eq_iteratedIntegral_afc_of_nqd {Ω : Type*} [MeasurableSpace Ω]
+    {X Y : Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P] {S₀ S₁ β : ℝ → ℝ}
+    (h : HasAcceleratedFailureConditionals X Y P S₀ S₁ β)
+    (hX : Integrable X P) (hY : Integrable Y P) (hNQD : IsNegQuadrantDepFun X Y P)
+    (hS₀_zero : Tendsto S₀ (𝓝[>] 0) (𝓝 1)) (hβ_zero : Tendsto β (𝓝[>] 0) (𝓝 (β 0)))
+    (hβ0_pos : 0 < β 0) (hS₁_cont : ContinuousOn S₁ (Ioi 0)) :
+    cov[X, Y; P] = ∫ x in Ioi 0, ∫ y in Ioi 0, S₀ x * (S₁ (β x * y) - S₁ (β 0 * y)) := by
+  have hraw := h; rw [hasAcceleratedFailureConditionals_iff] at hraw
+  let π := P.map (fun ω ↦ (X ω, Y ω))
+  have : IsProbabilityMeasure π := isProbabilityMeasure_map_of_measurable (hraw.1.prodMk hraw.2.1)
+  refine covariance_eq_iteratedIntegral_afc_of_survival_le h hX hY (fun x _ y _ ↦ ?_)
+    hS₀_zero hβ_zero hβ0_pos hS₁_cont
+  have hnqd := (isNegQuadrantDep_iff_jointSurvival.mp
+    ((isNegQuadrantDepFun_iff_map hraw.1.aemeasurable hraw.2.1.aemeasurable).mp hNQD)) x y
+  have h1 : jointSurvival π x y = P.real {ω | x < X ω ∧ y < Y ω} := by
+    rw [jointSurvival_def, Measure.real, Measure.real,
+      Measure.map_apply (hraw.1.prodMk hraw.2.1) (measurableSet_Ioi.prod measurableSet_Ioi)]; rfl
+  have h2 : 1 - cdf π.fst x = P.real {ω | x < X ω} := by
+    rw [Measure.fst, Measure.map_map measurable_fst (hraw.1.prodMk hraw.2.1), ← survivalFun_def,
+      survivalFun_eq_measureReal_Ioi, Measure.real, Measure.real,
+      Measure.map_apply (measurable_fst.comp (hraw.1.prodMk hraw.2.1)) measurableSet_Ioi]; rfl
+  have h3 : 1 - cdf π.snd y = P.real {ω | y < Y ω} := by
+    rw [Measure.snd, Measure.map_map measurable_snd (hraw.1.prodMk hraw.2.1), ← survivalFun_def,
+      survivalFun_eq_measureReal_Ioi, Measure.real, Measure.real,
+      Measure.map_apply (measurable_snd.comp (hraw.1.prodMk hraw.2.1)) measurableSet_Ioi]; rfl
+  rw [h1, h2, h3] at hnqd
+  simpa [Measure.real, ENNReal.ofReal_mul measureReal_nonneg,
+    ENNReal.ofReal_toReal (measure_ne_top P _)] using ENNReal.ofReal_le_ofReal hnqd
+
 /-- Non-decreasing acceleration `β` on `[0, ∞)` induces negative quadrant dependence
 `IsNegQuadrantDepFun X Y P`. -/
 theorem isNegQuadrantDepFun_of_afc_monotone {Ω : Type*} [MeasurableSpace Ω]
@@ -280,7 +313,7 @@ theorem isPosQuadrantDepFun_of_afc_antitone {Ω : Type*} [MeasurableSpace Ω]
     exact mul_nonneg hS0_nn (sub_nonneg.mpr hS1_ge)
   · simp [hxy]
 
-/-- First implication of `\label{thm: cov(x, y)}` (`main.tex:161-174`): non-decreasing `β` on
+/-- First implication of Theorem 1 (`main.tex:161-174`): non-decreasing `β` on
 `[0, ∞)` implies `cov[X, Y; P] ≤ 0`. -/
 theorem covariance_nonpos_of_afc_monotone {Ω : Type*} [MeasurableSpace Ω]
     {X Y : Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P] {S₀ S₁ β : ℝ → ℝ}
@@ -296,7 +329,7 @@ theorem covariance_nonpos_of_afc_monotone {Ω : Type*} [MeasurableSpace Ω]
   (isNegQuadrantDepFun_of_afc_monotone h hS₀_zero hβ_zero hβ0_pos hS₁_anti hS₁_cont
     hβ_mono).covariance_nonpos hX hY
 
-/-- Second implication of `\label{thm: cov(x, y)}` (`main.tex:161-174`): non-increasing positive
+/-- Second implication of Theorem 1 (`main.tex:161-174`): non-increasing positive
 `β` on `[0, ∞)` implies `0 ≤ cov[X, Y; P]`. -/
 theorem covariance_nonneg_of_afc_antitone {Ω : Type*} [MeasurableSpace Ω]
     {X Y : Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P] {S₀ S₁ β : ℝ → ℝ}
@@ -312,7 +345,7 @@ theorem covariance_nonneg_of_afc_antitone {Ω : Type*} [MeasurableSpace Ω]
   (isPosQuadrantDepFun_of_afc_antitone h hS₀_zero hβ_zero hβ_pos hS₁_anti hS₁_cont
     hβ_anti).covariance_nonneg hX hY
 
-/-- Derivative formulation of `\label{thm: cov(x, y)}` (`main.tex:161-174`):
+/-- Derivative formulation of Theorem 1 (`main.tex:161-174`):
 `β' ≥ 0` on `(0, ∞)` implies `cov[X, Y; P] ≤ 0`, and `β' ≤ 0` on `(0, ∞)` implies
 `0 ≤ cov[X, Y; P]`. -/
 theorem covariance_sign_of_afc_deriv {Ω : Type*} [MeasurableSpace Ω]
@@ -354,7 +387,7 @@ theorem covariance_sign_of_afc_deriv {Ω : Type*} [MeasurableSpace Ω]
     exact covariance_nonneg_of_afc_antitone h hX hY hS₀_zero hβ_zero hβ_pos hS₁_anti hS₁_cont
       hanti
 
-/-- Constant-acceleration case from the proof of `\label{thm: cov(x, y)}` (`main.tex:182`): if
+/-- Constant-acceleration case from the proof of Theorem 1 (`main.tex:182`): if
 `β(x) = c > 0` for all `x ≥ 0`, then `X` and `Y` are independent (`X ⟂ᵢ[P] Y`) and
 `cov[X, Y; P] = 0`. -/
 theorem indepFun_and_covariance_eq_zero_of_afc_const {Ω : Type*} [MeasurableSpace Ω]

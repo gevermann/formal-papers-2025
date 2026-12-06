@@ -94,10 +94,15 @@ lines 453–689) of Bogdan-Cristian Anghelina, Radu Miculescu, and Alexandru Mih
 
 ## Formalization Notes
 
-None.
+In the normal-form representation `Sigma0 I J` ($\beta_0 \gamma_1 \beta_1 \dots \gamma_n \beta_n$
+with $\beta_0 \in \{\lambda\} \cup \Lambda_1(I \cup J)$), when $\beta_0 = \lambda$ (`head = []`)
+and a right-alphabet letter $j \in J$ is prepended (`prependCode (.inr j)`), the single-letter
+word `[.inr j]` does not end in $I$ and thus does not lie in `Lambda1 I J`; instead, `prependCode`
+absorbs $j$ into the first right code $\gamma_1$ via `tau j γ₁` (`prependCode_inr_of_head_eq_nil`),
+preserving the canonical alternating structure and the equivariance identity of Proposition 4.3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10688
 
@@ -111,7 +116,7 @@ section OrbitOperators
 /-- The IFS orbit $\mathcal{O}_{\mathcal{F}}(B)$ of a subset `B : Set X` under a map family
 `f : Θ → X → X`, defined as the union over word lengths `n : ℕ` of the closures of all length-`n`
 word images `wordMap f w '' B`. -/
-def orbitSet {Θ X : Type*} [TopologicalSpace X] (f : Θ → X → X) (B : Set X) : Set X :=
+@[expose] def orbitSet {Θ X : Type*} [TopologicalSpace X] (f : Θ → X → X) (B : Set X) : Set X :=
   Dynamics.ifsOrbit f B
 
 /-- Definitional unfolding of `orbitSet`. -/
@@ -119,7 +124,7 @@ lemma orbitSet_def {Θ X : Type*} [TopologicalSpace X] (f : Θ → X → X) (B :
     orbitSet f B = Dynamics.ifsOrbit f B := rfl
 
 /-- Membership characterization for `orbitSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_orbitSet_iff {Θ X : Type*} [TopologicalSpace X] {f : Θ → X → X} {B : Set X} {y : X} :
     y ∈ orbitSet f B ↔
       ∃ n : ℕ, y ∈ closure (⋃ w ∈ Dynamics.wordsOfLength Θ n, wordMap f w '' B) := by
@@ -127,7 +132,7 @@ lemma mem_orbitSet_iff {Θ X : Type*} [TopologicalSpace X] {f : Θ → X → X} 
 
 /-- The IFS point orbit $\mathcal{O}_{\mathcal{F}}(x)$ of a seed point `x : X` under a map family
 `f : Θ → X → X`. -/
-def orbitPoint {Θ X : Type*} [TopologicalSpace X] (f : Θ → X → X) (x : X) : Set X :=
+@[expose] def orbitPoint {Θ X : Type*} [TopologicalSpace X] (f : Θ → X → X) (x : X) : Set X :=
   Dynamics.ifsPointOrbit f x
 
 /-- Definitional unfolding of `orbitPoint`. -/
@@ -158,7 +163,7 @@ section OIIFSAndMIIFS
 /-- An orbital possibly infinite iterated function system (oIIFS) with contraction factor `r < 1`:
 a bounded IIFS that is equi-uniformly continuous on bounded sets and satisfies `LipschitzOnWith r`
 along every point orbit. -/
-def IsOIIFSWith {I X : Type*} [MetricSpace X] (r : ℝ≥0) (f : I → X → X) : Prop :=
+@[expose] def IsOIIFSWith {I X : Type*} [MetricSpace X] (r : ℝ≥0) (f : I → X → X) : Prop :=
   Dynamics.IsOrbitalIIFSWith r f
 
 /-- Definitional unfolding of `IsOIIFSWith`. -/
@@ -167,7 +172,7 @@ lemma isOIIFSWith_def {I X : Type*} [MetricSpace X] (r : ℝ≥0) (f : I → X �
 
 /-- Characterization of `IsOIIFSWith` in terms of `IsIIFS`, equi-uniform continuity on bounded
 sets, and orbital Lipschitz contraction bounds. -/
-@[simp, grind =]
+@[grind =]
 lemma isOIIFSWith_iff {I X : Type*} [MetricSpace X] {r : ℝ≥0} {f : I → X → X} :
     IsOIIFSWith r f ↔
       IsIIFS f ∧ Dynamics.IsEquiUniformlyContinuousOnBounded f ∧ r < 1 ∧
@@ -176,7 +181,7 @@ lemma isOIIFSWith_iff {I X : Type*} [MetricSpace X] {r : ℝ≥0} {f : I → X �
   simp only [orbitPoint_def]
 
 /-- Factor-independent orbital possibly infinite iterated function system (oIIFS) predicate. -/
-def IsOIIFS {I X : Type*} [MetricSpace X] (f : I → X → X) : Prop :=
+@[expose] def IsOIIFS {I X : Type*} [MetricSpace X] (f : I → X → X) : Prop :=
   Dynamics.IsOrbitalIIFS f
 
 /-- Definitional unfolding of `IsOIIFS`. -/
@@ -184,7 +189,7 @@ lemma isOIIFS_def {I X : Type*} [MetricSpace X] (f : I → X → X) :
     IsOIIFS f = Dynamics.IsOrbitalIIFS f := rfl
 
 /-- Characterization of `IsOIIFS` by existence of a contraction factor `r : ℝ≥0`. -/
-@[simp, grind =]
+@[grind =]
 lemma isOIIFS_iff {I X : Type*} [MetricSpace X] {f : I → X → X} :
     IsOIIFS f ↔ ∃ r : ℝ≥0, IsOIIFSWith r f := by
   rw [isOIIFS_def, Dynamics.isOrbitalIIFS_iff]
@@ -224,7 +229,7 @@ lemma IsOIIFS.isIIFS {I X : Type*} [MetricSpace X] {f : I → X → X} (hf : IsO
 over disjoint index types `I` and `J`: a bounded IIFS of nonexpansive maps whose left branches
 `f (.inl i)` are globally `r`-Lipschitz and whose right branches `f (.inr j)` are `r`-Lipschitz on
 every closed right point orbit `closure (orbitPoint (f ∘ Sum.inr) x)`. -/
-def IsMIIFSWith {I J X : Type*} [MetricSpace X] (r : ℝ≥0) (f : I ⊕ J → X → X) : Prop :=
+@[expose] def IsMIIFSWith {I J X : Type*} [MetricSpace X] (r : ℝ≥0) (f : I ⊕ J → X → X) : Prop :=
   Dynamics.IsMixedIIFSWith r f
 
 /-- Definitional unfolding of `IsMIIFSWith`. -/
@@ -232,7 +237,7 @@ lemma isMIIFSWith_def {I J X : Type*} [MetricSpace X] (r : ℝ≥0) (f : I ⊕ J
     IsMIIFSWith r f = Dynamics.IsMixedIIFSWith r f := rfl
 
 /-- Characterization of `IsMIIFSWith`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMIIFSWith_iff {I J X : Type*} [MetricSpace X] {r : ℝ≥0} {f : I ⊕ J → X → X} :
     IsMIIFSWith r f ↔
       IsIIFS f ∧ r < 1 ∧ (∀ k : I ⊕ J, LipschitzWith 1 (f k)) ∧
@@ -258,7 +263,7 @@ theorem isMIIFSWith_iff_lipschitzSeminorm {I J X : Type*} [MetricSpace X] {r : �
 
 /-- Factor-independent mixed possibly infinite iterated function system (mIIFS) predicate over
 disjoint index types `I` and `J`. -/
-def IsMIIFS {I J X : Type*} [MetricSpace X] (f : I ⊕ J → X → X) : Prop :=
+@[expose] def IsMIIFS {I J X : Type*} [MetricSpace X] (f : I ⊕ J → X → X) : Prop :=
   Dynamics.IsMixedIIFS f
 
 /-- Definitional unfolding of `IsMIIFS`. -/
@@ -266,7 +271,7 @@ lemma isMIIFS_def {I J X : Type*} [MetricSpace X] (f : I ⊕ J → X → X) :
     IsMIIFS f = Dynamics.IsMixedIIFS f := rfl
 
 /-- Characterization of `IsMIIFS` by existence of a contraction factor `r : ℝ≥0`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMIIFS_iff {I J X : Type*} [MetricSpace X] {f : I ⊕ J → X → X} :
     IsMIIFS f ↔ ∃ r : ℝ≥0, IsMIIFSWith r f := by
   rw [isMIIFS_def, Dynamics.isMixedIIFS_iff]
@@ -317,7 +322,7 @@ variable {I J X : Type*} [MetricSpace X] [CompleteSpace X] [Nonempty (I ⊕ J)]
 
 /-- The factor-independent pointwise attractor $A_x \in CB(X)$ of a mixed IIFS `f` at seed point
 `x : X`. -/
-noncomputable def pointAttractor {f : I ⊕ J → X → X} (hf : IsMIIFS f) (x : X) :
+@[expose] noncomputable def pointAttractor {f : I ⊕ J → X → X} (hf : IsMIIFS f) (x : X) :
     Metric.ClosedBoundeds X :=
   Dynamics.mixedPointAttractor (Dynamics.isMixedIIFS_iff.mp hf).choose_spec x
 
@@ -335,7 +340,7 @@ theorem pointAttractor_eq_mixedPointAttractor {r : ℝ≥0} {f : I ⊕ J → X �
 
 /-- The factor-independent closed-bounded attractor $A_B \in CB(X)$ of a mixed IIFS `f` for an
 initial closed-bounded set `B : Metric.ClosedBoundeds X`. -/
-noncomputable def setAttractor {f : I ⊕ J → X → X} (hf : IsMIIFS f)
+@[expose] noncomputable def setAttractor {f : I ⊕ J → X → X} (hf : IsMIIFS f)
     (B : Metric.ClosedBoundeds X) : Metric.ClosedBoundeds X :=
   Dynamics.mixedAttractor (Dynamics.isMixedIIFS_iff.mp hf).choose_spec B
 
@@ -413,7 +418,7 @@ section SubsystemsAndOrbitJ
 
 /-- The right-subsystem orbit $\mathcal{O}_J(B) = \mathcal{O}_{\mathcal{S}_J}(B)$ of a subset
 `B : Set X`. -/
-def orbitJ {I J X : Type*} [TopologicalSpace X] (f : I ⊕ J → X → X) (B : Set X) : Set X :=
+@[expose] def orbitJ {I J X : Type*} [TopologicalSpace X] (f : I ⊕ J → X → X) (B : Set X) : Set X :=
   orbitSet (f ∘ Sum.inr) B
 
 /-- Definitional unfolding of `orbitJ`. -/
@@ -472,7 +477,7 @@ end SubsystemsAndOrbitJ
 section OrbitRadius
 
 /-- Pointwise orbit radius $N_x$ of a mixed system `f : I ⊕ J → X → X` at `x : X`. -/
-noncomputable def pointRadius {I J X : Type*} [PseudoMetricSpace X]
+@[expose] noncomputable def pointRadius {I J X : Type*} [PseudoMetricSpace X]
     (f : I ⊕ J → X → X) (x : X) : ℝ :=
   Dynamics.mixedPointRadius f x
 
@@ -497,7 +502,7 @@ theorem pointRadius_eq_max {I J X : Type*} [MetricSpace X] [Nonempty (I ⊕ J)]
     orbitPoint_def, orbitJ_def, orbitSet_def, Dynamics.ifsPointOrbit_eq]
 
 /-- Uniform orbit radius $N_B = \sup_{x \in B} N_x$ of a mixed system `f` on `B : Set X`. -/
-noncomputable def radiusNB {I J X : Type*} [PseudoMetricSpace X]
+@[expose] noncomputable def radiusNB {I J X : Type*} [PseudoMetricSpace X]
     (f : I ⊕ J → X → X) (B : Set X) : ℝ :=
   Dynamics.mixedSetRadius f B
 
@@ -551,7 +556,7 @@ lemma CodeSpace.toSeq_tau_succ {Θ : Type*} (i : Θ) (α : CodeSpace Θ) (n : �
 
 /-- Left-symbol count $n_I(\alpha) \in \mathbb{N} \cup \{\infty\}$ of an infinite code
 `α : CodeSpace (I ⊕ J)`, equal to the cardinality of `{n : ℕ | (α.toSeq n).isLeft}`. -/
-noncomputable def countI {I J : Type*} (α : CodeSpace (I ⊕ J)) : ENat :=
+@[expose] noncomputable def countI {I J : Type*} (α : CodeSpace (I ⊕ J)) : ENat :=
   Set.encard {n : ℕ | (α.toSeq n).isLeft}
 
 /-- Definitional unfolding of `countI`. -/
@@ -607,7 +612,7 @@ theorem countI_tau_eq_top_iff {I J : Type*} (k : I ⊕ J) (α : CodeSpace (I ⊕
   | inr j => simp [countI_tau_inr]
 
 /-- Number of left letters from `I` occurring in a finite word `w : FiniteWord (I ⊕ J)`. -/
-def finiteCountI {I J : Type*} (w : FiniteWord (I ⊕ J)) : ℕ :=
+@[expose] def finiteCountI {I J : Type*} (w : FiniteWord (I ⊕ J)) : ℕ :=
   w.countP Sum.isLeft
 
 /-- Definitional unfolding of `finiteCountI`. -/
@@ -661,7 +666,7 @@ lemma finiteCountI_codePrefix_succ {I J : Type*} (α : CodeSpace (I ⊕ J)) (n :
     simp [ha]
 
 /-- The set $\Lambda_1(I \cup J)$ of finite words over `I ⊕ J` ending with a letter from `I`. -/
-def Lambda1 (I J : Type*) : Set (FiniteWord (I ⊕ J)) :=
+@[expose] def Lambda1 (I J : Type*) : Set (FiniteWord (I ⊕ J)) :=
   {w | w.getLast?.elim false Sum.isLeft = true}
 
 /-- Definitional unfolding of `Lambda1`. -/
@@ -669,7 +674,7 @@ lemma Lambda1_def (I J : Type*) :
     Lambda1 I J = {w : FiniteWord (I ⊕ J) | w.getLast?.elim false Sum.isLeft = true} := rfl
 
 /-- The set $\Lambda_2(I \cup J)$ of finite words over `I ⊕ J` starting with a letter from `I`. -/
-def Lambda2 (I J : Type*) : Set (FiniteWord (I ⊕ J)) :=
+@[expose] def Lambda2 (I J : Type*) : Set (FiniteWord (I ⊕ J)) :=
   {w | w.head?.elim false Sum.isLeft = true}
 
 /-- Definitional unfolding of `Lambda2`. -/
@@ -678,7 +683,7 @@ lemma Lambda2_def (I J : Type*) :
 
 /-- The set $\Lambda_3(I \cup J) = \Lambda_1(I \cup J) \cap \Lambda_2(I \cup J)$ of finite words
 over `I ⊕ J` starting and ending with letters from `I`. -/
-def Lambda3 (I J : Type*) : Set (FiniteWord (I ⊕ J)) :=
+@[expose] def Lambda3 (I J : Type*) : Set (FiniteWord (I ⊕ J)) :=
   Lambda1 I J ∩ Lambda2 I J
 
 /-- Definitional unfolding of `Lambda3`. -/
@@ -803,16 +808,16 @@ lemma mem_Lambda2_append_of_mem {I J : Type*} {u : FiniteWord (I ⊕ J)}
   exact cons_inl_mem_Lambda2 i (v ++ w)
 
 /-- Membership characterization for `Lambda3`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_Lambda3_iff {I J : Type*} {w : FiniteWord (I ⊕ J)} :
     w ∈ Lambda3 I J ↔ w ∈ Lambda1 I J ∧ w ∈ Lambda2 I J := Iff.rfl
 
 lemma nil_notMem_Lambda3 {I J : Type*} : ([] : FiniteWord (I ⊕ J)) ∉ Lambda3 I J := by
-  simp
+  simp [mem_Lambda3_iff]
 
 lemma singleton_inl_mem_Lambda3 {I J : Type*} (i : I) :
     ([.inl i] : FiniteWord (I ⊕ J)) ∈ Lambda3 I J := by
-  simp
+  simp [mem_Lambda3_iff]
 
 /-- Every word in `Lambda3 I J` is nonempty. -/
 lemma Lambda3.ne_nil {I J : Type*} {w : FiniteWord (I ⊕ J)} (hw : w ∈ Lambda3 I J) :
@@ -862,14 +867,14 @@ theorem Sigma0.ext {I J : Type*} {σ₁ σ₂ : Sigma0 I J}
   rfl
 
 /-- Single-block constructor for `Sigma0 I J` representing $\beta_0 \gamma \beta_1$ ($n = 1$). -/
-def Sigma0.ofSingle {I J : Type*} (β₀ : FiniteWord (I ⊕ J))
+@[expose] def Sigma0.ofSingle {I J : Type*} (β₀ : FiniteWord (I ⊕ J))
     (hβ₀ : β₀ = [] ∨ β₀ ∈ Lambda1 I J) (γ : CodeSpace J) (β₁ : FiniteWord (I ⊕ J))
     (hβ₁ : β₁ = [] ∨ β₁ ∈ Lambda2 I J) : Sigma0 I J :=
   ⟨β₀, hβ₀, γ, .last β₁ hβ₁⟩
 
 /-- The set $\Sigma_1(I, J) = \{\alpha \in \Lambda(I \cup J) \mid n_I(\alpha) = \infty\}$ of
 infinite codes containing infinitely many left letters from `I`. -/
-def Sigma1 (I J : Type*) : Set (CodeSpace (I ⊕ J)) :=
+@[expose] def Sigma1 (I J : Type*) : Set (CodeSpace (I ⊕ J)) :=
   {α : CodeSpace (I ⊕ J) | countI α = ⊤}
 
 /-- Definitional unfolding of `Sigma1`. -/
@@ -889,7 +894,7 @@ abbrev SigmaCode (I J : Type*) : Type _ := Sigma0 I J ⊕ Sigma1Code I J
 
 /-- Shift-prepend map $\mathbf{\tau}_k$ on `SigmaCode I J` for `k : I ⊕ J`, extending `tau k` on
 `Sigma1Code I J` and prepending `k` to the leading block of `Sigma0 I J`. -/
-def prependCode {I J : Type*} (k : I ⊕ J) (α : SigmaCode I J) : SigmaCode I J :=
+@[expose] def prependCode {I J : Type*} (k : I ⊕ J) (α : SigmaCode I J) : SigmaCode I J :=
   match α, k with
   | .inr β, k => .inr ⟨tau k β.1, (countI_tau_eq_top_iff k β.1).mpr β.2⟩
   | .inl σ, .inl i =>
@@ -952,7 +957,7 @@ section PointAttractorProperties
 variable {I J X : Type*} [MetricSpace X] [CompleteSpace X] [Nonempty (I ⊕ J)]
 
 /-- The point-attractor map $g : X \to CB(X)$ sending `x` to `pointAttractor hf x`. -/
-noncomputable def gPointAttractor {f : I ⊕ J → X → X} (hf : IsMIIFS f) (x : X) :
+@[expose] noncomputable def gPointAttractor {f : I ⊕ J → X → X} (hf : IsMIIFS f) (x : X) :
     Metric.ClosedBoundeds X :=
   pointAttractor hf x
 

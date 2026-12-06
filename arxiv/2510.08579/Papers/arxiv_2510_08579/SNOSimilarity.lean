@@ -16,7 +16,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 /-!
 # SNO Antisymmetry up to Similarity and Literal-Order Counterexamples
 
-This module completes Section `\label{sec:Review Spectral and Nilpotent Ordering}` of Shih-Yu Chang,
+This module completes Section 2 (Review Spectral and Nilpotent Ordering) of Shih-Yu Chang,
 *Spectral and Nilpotent Matrix Orderings: Comparison and Applications in Dynamic Systems*
 (`arXiv:2510.08579v1`, `OperatorCompare_SNO_v3.tex`, lines 149–237):
 
@@ -37,16 +37,15 @@ This module completes Section `\label{sec:Review Spectral and Nilpotent Ordering
 ## Source correspondence
 
 Corresponds to `OperatorCompare_SNO_v3.tex`,
-Section `\label{sec:Review Spectral and Nilpotent Ordering}` (`\label{def: SNO}`,
-`\label{eq3: def: SNO}`–`\label{eq4: def: SNO}`).
+Section 2 (Review Spectral and Nilpotent Ordering; Definition 1, Eqs. (4)–(5)).
 
 ## Formalization Notes
 
-* In `\label{def: SNO}`, the literal existential clause defining `≼_N` allows `m_k(X₁) = m_k(X₂)`
+* In Definition 1, the literal existential clause defining `≼_N` allows `m_k(X₁) = m_k(X₂)`
   at an earlier eigenvalue while later eigenvalue partitions disagree, so `NilpotentOrderLiteral`
   fails antisymmetry up to similarity (`not_nilpotentOrderLiteral_antisymm_isSimilar`). Moreover,
-  `\label{eq3: def: SNO}` writes non-strict `≼_w` rather than `≺_w` before the equal-spectrum
-  tie-breaker `\label{eq4: def: SNO}`, so `SNOLiteralLe` also fails similarity antisymmetry
+  Eq. (4) writes non-strict `≼_w` rather than `≺_w` before the equal-spectrum
+  tie-breaker Eq. (5), so `SNOLiteralLe` also fails similarity antisymmetry
   (`not_snoLiteralLe_antisymm_isSimilar`). Replacing `≼_w` with `≺_w` and `NilpotentOrderLiteral`
   with `NilpotentLexLe` yields `SNOLe`, which is antisymmetric up to similarity
   (`snoLe_antisymm_isSimilar`).
@@ -323,7 +322,7 @@ theorem not_snoLiteralLe_antisymm_isSimilar :
 
 /-- Concrete witness that `NilpotentLt` (and hence `NilpotentOrderLiteral`) compares Jordan
 partitions across unequal algebraic multiplicities (`m₁ ≠ m₂`) and unequal distinct-eigenvalue
-counts (`K₁ ≠ K₂`), matching `\label{eq1: dom ordering}` and footnotes 2–3 of `\label{def: SNO}`:
+counts (`K₁ ≠ K₂`), matching Eq. (1) and footnotes 2–3 of Definition 1:
 for `A = diag(2, 1, 0)` and `B = diag(J₂(2), 0)`, `A` has partition `(1)` of `1` at `λ₁ = 2`
 while `B` has partition `(2)` of `2` at `λ₁ = 2`, giving `NilpotentLt A B` at `k = 0`. -/
 theorem nilpotentLt_unequal_multiplicity_witness :

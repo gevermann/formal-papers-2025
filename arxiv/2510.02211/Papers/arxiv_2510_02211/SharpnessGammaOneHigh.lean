@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, "Bounds on the propagation radius
-in power domination", arXiv:2510.02211 (2026-01-20), https://arxiv.org/abs/2510.02211.
+in power domination", arXiv:2510.02211v2 (2026-01-21), https://arxiv.org/abs/2510.02211.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ Sharpness constructions $G(3, k)$ and $G(\delta, k)$ ($\delta \ge 4$) showing th
 integer $\delta \ge 2$ there exist infinitely many graphs of order $n$ and minimum degree $\delta$
 attaining $\mathrm{rad}_p(G) = n - \delta - 1$, formalizing Cases 2 and 4, Figures 3 and 4, and
 the main sharpness theorem of Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux,
-*Bounds on the propagation radius in power domination* (`arXiv:2510.02211`).
+*Bounds on the propagation radius in power domination* (`arXiv:2510.02211v2`).
 
 ## Main declarations
 
@@ -56,19 +56,21 @@ the main sharpness theorem of Imran Allie, Brandon du Preez, Dean Reagon, and Ad
 
 ## Source correspondence
 
-- `\label{thm_upperboundexample}`:
+- **Theorem 3.5** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:225–444`):
   `Papers.arxiv_2510_02211.infinite_sharp_graphs_of_two_le_minDegree`,
   `Papers.arxiv_2510_02211.propagationRadius_g3Graph_eq_card_sub_minDegree_sub_one`,
   `Papers.arxiv_2510_02211.propagationRadius_gDeltaGraph_eq_card_sub_minDegree_sub_one`.
-- `\label{fig:g_3_example}`: `Papers.arxiv_2510_02211.g3Graph`.
-- `\label{fig:g_4_example}`: `Papers.arxiv_2510_02211.gDeltaGraph`.
+- **Figure 3** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:295–351`):
+  `Papers.arxiv_2510_02211.g3Graph`.
+- **Figure 4** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:361–441`):
+  `Papers.arxiv_2510_02211.gDeltaGraph`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_02211
 
@@ -223,7 +225,7 @@ theorem card_g3Vertex (k : ℕ) : Fintype.card (G3Vertex k) = 3 * k + 2 := by
   simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]; omega
 
 /-- Adjacency relation of $G(3, k)$ (`0`-indexed `i : Fin k` and `j : Fin 3`). -/
-def g3Adj (k : ℕ) : G3Vertex k → G3Vertex k → Prop
+@[expose] def g3Adj (k : ℕ) : G3Vertex k → G3Vertex k → Prop
   | .x, .y | .y, .x => True
   | .x, .grid i _ | .grid i _, .x | .y, .grid i _ | .grid i _, .y => i.1 = 0
   | .grid i₁ j₁, .grid i₂ j₂ =>
@@ -255,7 +257,7 @@ instance instDecidableRelG3Adj (k : ℕ) : DecidableRel (g3Adj k) := fun a b ↦
   cases a <;> cases b <;> dsimp only [g3Adj] <;> infer_instance
 
 /-- The sharpness graph $G(3, k)$ on `G3Vertex k` for minimum degree $\delta = 3$. -/
-def g3Graph (k : ℕ) : SimpleGraph (G3Vertex k) where
+@[expose] def g3Graph (k : ℕ) : SimpleGraph (G3Vertex k) where
   Adj := g3Adj k
   symm := ⟨fun a b h ↦ by
     cases a <;> cases b <;> simp_all only [g3Adj_x_y, g3Adj_y_x, g3Adj_x_x, g3Adj_y_y,
@@ -268,7 +270,7 @@ def g3Graph (k : ℕ) : SimpleGraph (G3Vertex k) where
 
 lemma g3Graph_def (k : ℕ) :
     g3Graph k = { Adj := g3Adj k, symm := (g3Graph k).symm, loopless := (g3Graph k).loopless } :=
-  rfl
+  by rfl
 
 /-- Decidability of adjacency in `g3Graph k`. -/
 instance instDecidableRelG3GraphAdj (k : ℕ) : DecidableRel (g3Graph k).Adj :=
@@ -520,7 +522,7 @@ theorem card_gDeltaVertex (δ k : ℕ) :
   simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]; ring
 
 /-- Adjacency relation of $G(\delta, k)$ (`0`-indexed `i : Fin k` and `j : Fin (δ - 2)`). -/
-def gDeltaAdj (δ k : ℕ) : GDeltaVertex δ k → GDeltaVertex δ k → Prop
+@[expose] def gDeltaAdj (δ k : ℕ) : GDeltaVertex δ k → GDeltaVertex δ k → Prop
   | .grid i₁ j₁, .grid i₂ j₂ =>
       (i₁ = i₂ ∧ j₁ ≠ j₂) ∨
         (i₁.1 + 1 = i₂.1 ∧ (j₁ = j₂ ∨ j₂.1 + 1 = j₁.1)) ∨
@@ -572,7 +574,7 @@ instance instDecidableRelGDeltaAdj (δ k : ℕ) : DecidableRel (gDeltaAdj δ k) 
   cases a <;> cases b <;> dsimp only [gDeltaAdj] <;> infer_instance
 
 /-- The sharpness graph $G(\delta, k)$ on `GDeltaVertex δ k` for minimum degree $\delta \ge 4$. -/
-def gDeltaGraph (δ k : ℕ) : SimpleGraph (GDeltaVertex δ k) where
+@[expose] def gDeltaGraph (δ k : ℕ) : SimpleGraph (GDeltaVertex δ k) where
   Adj := gDeltaAdj δ k
   symm := ⟨fun a b h ↦ by
     cases a <;> cases b <;> simp_all only [gDeltaAdj_u_v, gDeltaAdj_v_u, gDeltaAdj_u_x,
@@ -590,7 +592,7 @@ lemma gDeltaGraph_def (δ k : ℕ) :
     gDeltaGraph δ k =
       { Adj := gDeltaAdj δ k
         symm := (gDeltaGraph δ k).symm
-        loopless := (gDeltaGraph δ k).loopless } := rfl
+        loopless := (gDeltaGraph δ k).loopless } := by rfl
 
 /-- Decidability of adjacency in `gDeltaGraph δ k`. -/
 instance instDecidableRelGDeltaGraphAdj (δ k : ℕ) : DecidableRel (gDeltaGraph δ k).Adj :=
@@ -629,12 +631,12 @@ def gDeltaRevIso (δ k : ℕ) : gDeltaGraph δ k ≃g gDeltaGraph δ k where
           Fin.ext_iff, Fin.val_rev, ne_eq]
         omega
 
-@[simp] lemma gDeltaRevIso_u (δ k : ℕ) : gDeltaRevIso δ k .u = .x := rfl
-@[simp] lemma gDeltaRevIso_v (δ k : ℕ) : gDeltaRevIso δ k .v = .y := rfl
-@[simp] lemma gDeltaRevIso_x (δ k : ℕ) : gDeltaRevIso δ k .x = .u := rfl
-@[simp] lemma gDeltaRevIso_y (δ k : ℕ) : gDeltaRevIso δ k .y = .v := rfl
+@[simp] lemma gDeltaRevIso_u (δ k : ℕ) : gDeltaRevIso δ k .u = .x := by rfl
+@[simp] lemma gDeltaRevIso_v (δ k : ℕ) : gDeltaRevIso δ k .v = .y := by rfl
+@[simp] lemma gDeltaRevIso_x (δ k : ℕ) : gDeltaRevIso δ k .x = .u := by rfl
+@[simp] lemma gDeltaRevIso_y (δ k : ℕ) : gDeltaRevIso δ k .y = .v := by rfl
 @[simp] lemma gDeltaRevIso_grid (δ k : ℕ) (i : Fin k) (j : Fin (δ - 2)) :
-    gDeltaRevIso δ k (.grid i j) = .grid i.rev j.rev := rfl
+    gDeltaRevIso δ k (.grid i j) = .grid i.rev j.rev := by rfl
 
 private lemma delta_le_degree_grid {δ k : ℕ} (hδ : 4 ≤ δ) (i : Fin k) (j : Fin (δ - 2))
     (a b c : GDeltaVertex δ k) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)

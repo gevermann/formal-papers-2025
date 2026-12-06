@@ -49,14 +49,19 @@ of:
     `kla_assoc_settlement_invariance_of_compatible`), and weak reinforcement monotonicity and strict
     capacity increase (`addReinforcement_assocKLA_strict_increase_of_pos_opening`).
 - **Concrete benchmarks (Section 7 scope note)**:
-  - The exact block/joint vertex coordinates for the seven-block trilithon (`figures/trilite.jpg`)
-    and 23-block arch (`figures/arch.jpg`) in Section 7 reside in raster figures omitted from the
-    staged LaTeX source bundle, so those specific numerical solver tables are not reproduced
-    numerically.
+  - Section 7 (`paper_05.tex:660–883`) consists of numerical LP-solver case studies for a
+    seven-block trilithon (`figures/trilite.jpg`) and a 23-block masonry arch
+    (`figures/arch.jpg`). Both figures are present in `.source/figures/`, though the Section 7.2
+    arch specification omits the friction coefficient $\mu$, unit live-load scale, and exact
+    impost-vs-voussoir angular partition, and Section 7.1 exhibits minor internal numerical
+    discrepancies (see `## Formalization Notes` below). Accordingly, the floating-point solver
+    tables are not reproduced numerically.
   - Instead, [`TwoBlockWall.lean`](Papers/arxiv_2509_02559/TwoBlockWall.lean),
-    [`ErrataWitnesses.lean`](Papers/arxiv_2509_02559/ErrataWitnesses.lean), [`PortalAssembly.lean`](Papers/arxiv_2509_02559/PortalAssembly.lean),
+    [`ErrataWitnesses.lean`](Papers/arxiv_2509_02559/ErrataWitnesses.lean),
+    [`PortalAssembly.lean`](Papers/arxiv_2509_02559/PortalAssembly.lean),
     [`InclinedVoussoir.lean`](Papers/arxiv_2509_02559/InclinedVoussoir.lean),
-    [`TwoBlockExamples.lean`](Papers/arxiv_2509_02559/TwoBlockExamples.lean), and [`PortalExamples.lean`](Papers/arxiv_2509_02559/PortalExamples.lean)
+    [`TwoBlockExamples.lean`](Papers/arxiv_2509_02559/TwoBlockExamples.lean), and
+    [`PortalExamples.lean`](Papers/arxiv_2509_02559/PortalExamples.lean)
     verify all theorems on concrete nondegenerate polygonal assemblies: the parametric two-block wall
     (`twoBlockWall`), a 3-block 2-interface portal frame (`portalFrame`), and a `3-4-5` inclined
     quadrilateral voussoir pair (`inclinedVoussoirPair`), establishing closed-form capacities,
@@ -80,27 +85,26 @@ of:
 | Sections 5, 6 | [`TPEAndWeakReinf.lean`](Papers/arxiv_2509_02559/TPEAndWeakReinf.lean) | Iterative `TPE` fixed-point theorems, attainment and collapse sharpness, settlement invariance, weak reinforcement monotonicity and strict strengthening |
 | Sections 4, 6 | [`TwoBlockExamples.lean`](Papers/arxiv_2509_02559/TwoBlockExamples.lean) | Closed-form capacities, rocking-to-sliding switch, symmetric `SLA1` force optimization, duality/monotonicity, and rigid-vs-weak contrast on `twoBlockWall` |
 | Sections 5–7 | [`PortalExamples.lean`](Papers/arxiv_2509_02559/PortalExamples.lean) | Rocking-to-sliding switch, `TPE` distortion/support-settlement sharpness, settlement invariance, and non-associative MCP/KLA/TPE/SLA1 correspondence on `portalFrame` |
-| Umbrella | [`../arxiv-2509.02559.lean`](Papers/arxiv_2509_02559/) | Public re-export of all twelve submodules |
 
 ## Formalization Notes
 
-Two Section 4.1 formulations in `paper_05.tex` (`arXiv:2509.02559v1`)
-admit concrete counterexamples on nondegenerate masonry assemblies satisfying all standing
-assumptions, together with sharp repairs and full downstream proofs:
+Two Section 4.1 formulations in `paper_05.tex` (`arXiv:2509.02559v1`) admit concrete counterexamples
+on nondegenerate masonry assemblies satisfying all standing assumptions, together with sharp repairs
+and full downstream proofs, and two benign clarifications/scope notes apply to Sections 4.2–7:
 
-1. **Unilateral tension lower bound in `SLA1`** (`paper_05.tex`,
-   lines 375–380 `\label{eq:R}`, line 426 `\label{eq:MCPeq}`, and lines 480–485 `\label{eq:stat1}`,
-   `arXiv:2509.02559v1`): While the surrounding prose states that reinforcements act only in
-   tension ($\mathbf{0} \le \mathbf{R}$, line 485), line 379 states that Coulomb admissibility
+1. **Unilateral tension lower bound in `SLA1`** (`paper_05.tex:375–380` Eq. (16),
+   `paper_05.tex:426` Eq. (19c), and `paper_05.tex:476–485` Eq. (21), `arXiv:2509.02559v1`): While
+   the surrounding prose states that reinforcements act only in tension ($\mathbf{0} \le \mathbf{R}$,
+   `paper_05.tex:485`), `paper_05.tex:379` states that Coulomb admissibility
    $\mathbf{N}^{\mathrm{T}}\mathbf{X} \le \mathbf{0}$ and $\mathbf{R} - \mathbf{1}R_y \le \mathbf{0}$
    already imply non-compression, and Eqs. (16), (19c), and (21c) display only the upper bound
    $\mathbf{R} - \mathbf{1}R_y \le \mathbf{0}$. Under the `SLA1` objective
    $\lambda - \frac{\alpha}{N_R R_y}\sum_{i=1}^{N_R} R_i$ with $\alpha > 0$, negative forces
    $R_i < 0$ can strictly improve the objective when the joint carries normal compression.
    - **Witness**: `Papers.arxiv_2509_02559.twoBlockWall_unilateralSLA1_right_max` in
-     [`ErrataWitnesses.lean`](Papers/arxiv_2509_02559/ErrataWitnesses.lean) proves that on `twoBlockWall 2 _ 2 0 10` with
-     reinforcement `(0, .right)`, dead weight `-2`, unit horizontal live load `+1`, and
-     `α = 1 / 10`, every unilaterally admissible solution
+     [`ErrataWitnesses.lean`](Papers/arxiv_2509_02559/ErrataWitnesses.lean) proves that on
+     `twoBlockWall 2 _ 2 0 10` with reinforcement `(0, .right)`, dead weight `-2`, unit horizontal
+     live load `+1`, and `α = 1 / 10`, every unilaterally admissible solution
      (`Papers.arxiv_2509_02559.IsUnilateralSLA1Feasible`, enforcing `0 ≤ R`) satisfies
      `sla1Objective ≤ 2` (attained at `λ = 2`, `R = 0`), whereas literal
      `Papers.arxiv_2509_02559.IsSLA1Feasible` (without `0 ≤ R`) admits `λ = 2`, `R = -1` with
@@ -112,21 +116,21 @@ assumptions, together with sharp repairs and full downstream proofs:
      `Papers.arxiv_2509_02559.unilateralSLA1_reinfSum_min_of_optimal`.
 
 2. **Interface admissibility offset $\widehat{\mathbf{R}}$ in `SLA2`**
-   (`paper_05.tex`, lines 498–544 `\label{eq:leftR}`, `arXiv:2509.02559v1`): When
-   absorbing reinforcement forces $\mathbf{R}$ into the total interface resultant traction
+   (`paper_05.tex:498–544`, Eqs. (23)–(27), `arXiv:2509.02559v1`): When absorbing reinforcement
+   forces $\mathbf{R}$ into the total interface resultant traction
    $\mathbf{X}^{\mathrm{tot}} = \mathbf{X} + \mathbf{W}(\mathbf{R})$, a unit tensile force at
    extremity $p \in \{\pm 1\}$ of interface $i$ yields
    $\mathbf{N}_i^{\mathrm{T}} [0, 1, p\rho_i]^{\mathrm{T}} = [1, \mu, \mu, \rho_i(1 + p), \rho_i(1 - p)]^{\mathrm{T}}$
    (`Papers.arxiv_2509_02559.localFlowMatAt_transpose_contactBasisVec`), shifting all five Coulomb
-   rows rather than only the two moment–normal rows (components `3` and `4`). Equations (23)–(26)
-   set the first three components of $\widehat{\mathbf{R}}_i$ to $0$, forbidding net tensile
-   resultant normal force $N_i^{\mathrm{tot}} \in (0, R_y]$ and omitting the reinforcement-induced
-   frictional clamping shift $\mu R_y$.
+   rows rather than only the two moment–normal rows (components `3` and `4`). Eqs. (23)–(26) set
+   the first three components of $\widehat{\mathbf{R}}_i$ to $0$, forbidding net tensile resultant
+   normal force $N_i^{\mathrm{tot}} \in (0, R_y]$ and omitting the reinforcement-induced frictional
+   clamping shift $\mu R_y$.
    - **Witness**: `Papers.arxiv_2509_02559.twoBlockWall_paperSLA2_strictly_below_sla1` in
-     [`ErrataWitnesses.lean`](Papers/arxiv_2509_02559/ErrataWitnesses.lean) proves that on `twoBlockWall 2 _ 1 0 10` with
-     reinforcement `(0, .left)`, dead weight `-2`, and unit horizontal live load `+1`, both
-     `Papers.arxiv_2509_02559.IsUnilateralSLA1Feasible` and repaired
-     `Papers.arxiv_2509_02559.IsSLA2Feasible` attain optimal collapse multiplier `λ = 12`,
+     [`ErrataWitnesses.lean`](Papers/arxiv_2509_02559/ErrataWitnesses.lean) proves that on
+     `twoBlockWall 2 _ 1 0 10` with reinforcement `(0, .left)`, dead weight `-2`, and unit
+     horizontal live load `+1`, both `Papers.arxiv_2509_02559.IsUnilateralSLA1Feasible` and
+     repaired `Papers.arxiv_2509_02559.IsSLA2Feasible` attain optimal collapse multiplier `λ = 12`,
      whereas every solution of literal `Papers.arxiv_2509_02559.IsPaperSLA2Feasible` satisfies
      `λ ≤ 2`.
    - **Repair**: `Papers.arxiv_2509_02559.exactReinfAdmissibilityOffset` defines
@@ -139,10 +143,31 @@ assumptions, together with sharp repairs and full downstream proofs:
      (`Papers.arxiv_2509_02559.kla_assoc_sla2_strong_duality_of_feasible`) whenever
      `0 ≤ M.frictionCoeff` and `0 ≤ M.reinforcementYield`.
 
+3. **Explicit support constraints and nonnegativity hypotheses in `KLA` and `TPE`**
+   (`paper_05.tex:308` Eq. (10), `paper_05.tex:569–605` Eqs. (29)–(31), and
+   `paper_05.tex:616–626` Eqs. (32)–(33)): Eqs. (31) and (33) omit the support constraint
+   $\mathbf{D}\mathbf{U} - \mathbf{u} = \mathbf{0}$ (Eq. (10)) from their displayed constraint lists
+   even though Eq. (29) includes $\mathbf{u}^{\mathrm{T}}\mathbf{V}$ and Eq. (31) assumes
+   $\mathbf{D}\mathbf{U} = \mathbf{0}$. `Papers.arxiv_2509_02559.IsKLAIterFeasible` and
+   `Papers.arxiv_2509_02559.IsTPEIterFeasible` include `M.constraintMat *ᵥ U - u = 0` explicitly,
+   and downstream MCP recovery and monotonicity theorems state the physical standing hypotheses
+   `0 ≤ M.frictionCoeff`, `0 ≤ M.dilatancyCoeff`, `0 ≤ M.reinforcementYield`, and vanishing
+   interface distortions on reinforced joints explicitly.
+
+4. **Section 7 numerical case studies** (`paper_05.tex:660–883`): In Section 7.1, the horizontal
+   live loads drawn in `figures/trilite.jpg` (`0.08, 0.16, 0.24` on the pier blocks and `0.8` on the
+   lintel) differ by density/area scaling factors from `paper_05.tex:669` ($\omega = (y+0.4)/8$
+   times block mass), and `paper_05.tex:681` states $\alpha = 0.1 \approx \lambda_0 / 25$
+   ($\lambda_0 \approx 2.5$) whereas `paper_05.tex:687` and `figures/trilite_kin.jpg` report
+   $\lambda_0 = 3.85$. In Section 7.2 (`figures/arch.jpg`), the friction coefficient $\mu$, unit
+   live-load scale, and impost-vs-voussoir angular discretization are not stated in prose, and
+   Table 3 lists `R_7 = 69.993` vs. `R_4 = 69.933`. Closed-form rational analyses in
+   `TwoBlockExamples.lean`, `PortalExamples.lean`, and `InclinedVoussoir.lean` verify all
+   qualitative Section 7 phenomena under standard Lean axioms.
+
 ## Verification
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake env .lake/build/bin/module-system 'Papers.arxiv_2509_02559'
+python3 .lake/packages/PaperLib/scripts/pre_commit.py
 ```

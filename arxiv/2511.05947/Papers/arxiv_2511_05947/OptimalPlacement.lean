@@ -16,48 +16,66 @@ public import Papers.arxiv_2511_05947.AverageAoI
 # Optimal PA Placement, Monotonicity, and Section IV Benchmark
 
 This module formalizes the one-dimensional pinching-antenna (PA) placement optimization problem
-(Eq. (18), `\label{aoi_eq6}`), analytical monotonicity properties in blockage density $\beta$,
-capacitor capacity $B_{\max}$, and PA-to-device distance $d(x_p)$ (§IV, Figs. 4–5), and concrete
-Section IV benchmark verifications and errata counterexamples for `arXiv:2511.05947v1` under
-standard Lean axioms.
+(Eq. (18), `AoI_PA_WPCN.tex:386-391`), analytical monotonicity properties in blockage density
+$\beta$, capacitor capacity $B_{\max}$, and PA-to-device distance $d(x_p)$ (§IV, Figs. 4–5), and
+concrete Section IV benchmark verifications and discrepancy counterexamples for `arXiv:2511.05947v1`
+under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2511.05947».IsOptimalPAPosition`: 1D PA placement optimality predicate on $[0, L]$.
-* `Papers.«arxiv-2511.05947».requiredLosSlots_monotone_B_max`,
-  `Papers.«arxiv-2511.05947».requiredLosSlots_le_of_dist_le`,
-  `Papers.«arxiv-2511.05947».averageAoI_monotone_beta`,
-  `Papers.«arxiv-2511.05947».prop1QuotientAverageAoI_monotone_beta`,
-  `Papers.«arxiv-2511.05947».averageAoI_monotone_B_max`,
-  `Papers.«arxiv-2511.05947».prop1QuotientAverageAoI_monotone_B_max`,
-  `Papers.«arxiv-2511.05947».averageAoI_le_of_dist_le`,
-  `Papers.«arxiv-2511.05947».averageAoI_lt_of_dist_lt`, and
-  `Papers.«arxiv-2511.05947».prop1QuotientAverageAoI_le_of_dist_le`: monotonicity and strict
+* `Papers.arxiv_2511_05947.IsOptimalPAPosition`,
+  `Papers.arxiv_2511_05947.effectiveWaveguideDomain`,
+  `Papers.arxiv_2511_05947.IsOptimalEffectivePAPosition`, and
+  `Papers.arxiv_2511_05947.IsOptimalPAPositionEReal`: 1D PA placement optimality predicates on
+  $[0, L]$, on the effective feasible domain $\{x_p \in [0, L] \mid d(x_p) \le d_{\max}\}$, and
+  for extended-real objectives on $[0, L]$.
+* `Papers.arxiv_2511_05947.requiredLosSlots_monotone_B_max`,
+  `Papers.arxiv_2511_05947.requiredLosSlots_le_of_dist_le`,
+  `Papers.arxiv_2511_05947.averageAoI_monotone_beta`,
+  `Papers.arxiv_2511_05947.extendedAverageAoI_monotone_beta`,
+  `Papers.arxiv_2511_05947.prop1QuotientAverageAoI_monotone_beta`,
+  `Papers.arxiv_2511_05947.averageAoI_monotone_B_max`,
+  `Papers.arxiv_2511_05947.prop1QuotientAverageAoI_monotone_B_max`,
+  `Papers.arxiv_2511_05947.averageAoI_le_of_dist_le`,
+  `Papers.arxiv_2511_05947.averageAoI_lt_of_dist_lt`,
+  `Papers.arxiv_2511_05947.extendedAverageAoI_le_of_dist_le`,
+  `Papers.arxiv_2511_05947.extendedAverageAoI_lt_of_dist_lt`, and
+  `Papers.arxiv_2511_05947.prop1QuotientAverageAoI_le_of_dist_le`: monotonicity and strict
   distance monotonicity of the steady-state average AoI.
-* `Papers.«arxiv-2511.05947».isOptimalPAPosition_closestWaveguidePos_averageAoI`,
-  `Papers.«arxiv-2511.05947».isOptimalPAPosition_unique_closestWaveguidePos_averageAoI`, and
-  `Papers.«arxiv-2511.05947».isOptimalPAPosition_closestWaveguidePos_prop1QuotientAverageAoI`:
+* `Papers.arxiv_2511_05947.isOptimalPAPositionEReal_closestWaveguidePos_extendedAverageAoI`,
+  `Papers.arxiv_2511_05947.isOptimalPAPositionEReal_unique_closestWaveguidePos_extendedAverageAoI`,
+  `Papers.arxiv_2511_05947.isOptimalEffectivePAPosition_closestWaveguidePos_averageAoI`,
+  `Papers.arxiv_2511_05947.isOptimalEffectivePAPosition_unique_closestWaveguidePos_averageAoI`,
+  `Papers.arxiv_2511_05947.isOptimalPAPosition_closestWaveguidePos_averageAoI`,
+  `Papers.arxiv_2511_05947.isOptimalPAPosition_unique_closestWaveguidePos_averageAoI`, and
+  `Papers.arxiv_2511_05947.isOptimalPAPosition_closestWaveguidePos_prop1QuotientAverageAoI`:
   global optimality and strict uniqueness of `closestWaveguidePos L x_u` on $[0, L]$.
-* `Papers.«arxiv-2511.05947».benchmark_paIotDist_le_maxEffectiveDist`,
-  `Papers.«arxiv-2511.05947».benchmark_isOptimalPAPosition_averageAoI`,
-  `Papers.«arxiv-2511.05947».benchmark_isOptimalPAPosition_unique_averageAoI`,
-  `Papers.«arxiv-2511.05947».benchmark_ae_tendsto_paIntervalIntegral_staircaseAoI_div`,
-  `Papers.«arxiv-2511.05947».benchmark_erratum_secondMomentInterArrivalSlots`,
-  `Papers.«arxiv-2511.05947».benchmark_erratum_averageAoI`, and
-  `Papers.«arxiv-2511.05947».benchmark_erratum_eq14_lhs`: Section IV benchmark instantiations and
-  compiling errata counterexamples.
+* `Papers.arxiv_2511_05947.benchmark_paIotDist_le_maxEffectiveDist`,
+  `Papers.arxiv_2511_05947.benchmark_isOptimalPAPosition_averageAoI`,
+  `Papers.arxiv_2511_05947.benchmark_isOptimalPAPosition_unique_averageAoI`,
+  `Papers.arxiv_2511_05947.benchmark_ae_tendsto_paIntervalIntegral_staircaseAoI_div`,
+  `Papers.arxiv_2511_05947.benchmark_erratum_secondMomentInterArrivalSlots`,
+  `Papers.arxiv_2511_05947.benchmark_erratum_averageAoI`, and
+  `Papers.arxiv_2511_05947.benchmark_erratum_eq14_lhs`: Section IV benchmark instantiations and
+  compiling discrepancy counterexamples.
 
 ## Source correspondence
 
-* `\label{aoi_eq6}` (§III, Eq. (18)): `IsOptimalPAPosition`,
+* §III, Eq. (18) (`AoI_PA_WPCN.tex:386-391`) and §IV (`AoI_PA_WPCN.tex:416,437-441`):
+  `IsOptimalPAPosition`, `effectiveWaveguideDomain`, `IsOptimalEffectivePAPosition`,
+  `IsOptimalPAPositionEReal`, `isOptimalPAPositionEReal_closestWaveguidePos_extendedAverageAoI`,
+  `isOptimalPAPositionEReal_unique_closestWaveguidePos_extendedAverageAoI`,
+  `isOptimalEffectivePAPosition_closestWaveguidePos_averageAoI`,
+  `isOptimalEffectivePAPosition_unique_closestWaveguidePos_averageAoI`,
   `isOptimalPAPosition_closestWaveguidePos_averageAoI`,
   `isOptimalPAPosition_unique_closestWaveguidePos_averageAoI`,
   `isOptimalPAPosition_closestWaveguidePos_prop1QuotientAverageAoI`.
-* `\label{result}`, `\label{AoI_vs_beta}`, `\label{AoI_xp_Bmax}` (§IV, Figs. 4–5):
+* §IV, Figs. 4–5 (`AoI_PA_WPCN.tex:323-335,396-441`):
   `averageAoI_monotone_beta`, `averageAoI_monotone_B_max`, `averageAoI_le_of_dist_le`,
-  `averageAoI_lt_of_dist_lt`, Section IV benchmark parameters, and
+  `averageAoI_lt_of_dist_lt`, `extendedAverageAoI_le_of_dist_le`,
+  `extendedAverageAoI_lt_of_dist_lt`, Section IV benchmark parameters, and
   `benchmark_isOptimalPAPosition_averageAoI`.
-* `\label{aoi_eq5}`, `\label{ES_eq2}`, `\label{the_eq1}` (Eqs. (14), (16), (17)):
+* Eqs. (14), (16), (17) (`AoI_PA_WPCN.tex:309,350-351,367-368`):
   `benchmark_erratum_secondMomentInterArrivalSlots`, `benchmark_erratum_averageAoI`,
   `benchmark_erratum_eq14_lhs`.
 -/
@@ -75,6 +93,7 @@ open scoped ENNReal NNReal
 
 /-- Optimal pinching-antenna position predicate along a waveguide of length $L$: $x_p^* \in [0, L]$
 minimizes the objective $f$ over $[0, L]$. -/
+@[nolint defsWithUnderscore]
 def IsOptimalPAPosition (L : ℝ) (f : ℝ → ℝ) (x_star : ℝ) : Prop :=
   x_star ∈ Set.Icc 0 L ∧ ∀ x_p ∈ Set.Icc 0 L, f x_star ≤ f x_p
 
@@ -84,6 +103,52 @@ theorem isOptimalPAPosition_iff (L : ℝ) (f : ℝ → ℝ) (x_star : ℝ) :
     IsOptimalPAPosition L f x_star ↔
       x_star ∈ Set.Icc 0 L ∧ ∀ x_p ∈ Set.Icc 0 L, f x_star ≤ f x_p :=
   Iff.rfl
+
+/-- Effective feasible waveguide domain $\{x_p \in [0, L] \mid d(x_p) \le d_{\max}\}$ on which the
+packet transmission success probability $p_{\mathrm{s}}(x_p)$ is strictly positive. -/
+@[nolint defsWithUnderscore]
+def effectiveWaveguideDomain (L B_max η D B Δ_T σ_sq x_u y_u h_w : ℝ) : Set ℝ :=
+  {x_p ∈ Set.Icc 0 L | paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq}
+
+/-- Unfolding definition of `effectiveWaveguideDomain`. -/
+theorem effectiveWaveguideDomain_def (L B_max η D B Δ_T σ_sq x_u y_u h_w : ℝ) :
+    effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w =
+      {x_p ∈ Set.Icc 0 L | paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq} := by
+  rfl
+
+/-- Equivalence characterization of membership in `effectiveWaveguideDomain`. -/
+theorem mem_effectiveWaveguideDomain_iff (L B_max η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ) :
+    x_p ∈ effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w ↔
+      x_p ∈ Set.Icc 0 L ∧ paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq := by
+  exact Iff.rfl
+
+/-- Optimal pinching-antenna position predicate restricted to the effective feasible waveguide
+domain $\{x_p \in [0, L] \mid d(x_p) \le d_{\max}\}$. -/
+@[nolint defsWithUnderscore]
+def IsOptimalEffectivePAPosition
+    (L B_max η D B Δ_T σ_sq x_u y_u h_w : ℝ) (f : ℝ → ℝ) (x_star : ℝ) : Prop :=
+  x_star ∈ effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w ∧
+    ∀ x_p ∈ effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w, f x_star ≤ f x_p
+
+/-- Equivalence characterization of `IsOptimalEffectivePAPosition`. -/
+theorem isOptimalEffectivePAPosition_iff
+    (L B_max η D B Δ_T σ_sq x_u y_u h_w : ℝ) (f : ℝ → ℝ) (x_star : ℝ) :
+    IsOptimalEffectivePAPosition L B_max η D B Δ_T σ_sq x_u y_u h_w f x_star ↔
+      x_star ∈ effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w ∧
+        ∀ x_p ∈ effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w, f x_star ≤ f x_p := by
+  exact Iff.rfl
+
+/-- Optimal pinching-antenna position predicate along a waveguide $[0, L]$ for an extended-real
+objective `f : ℝ → EReal` (taking value `⊤` outside $d(x_p) \le d_{\max}$). -/
+@[nolint defsWithUnderscore]
+def IsOptimalPAPositionEReal (L : ℝ) (f : ℝ → EReal) (x_star : ℝ) : Prop :=
+  x_star ∈ Set.Icc 0 L ∧ ∀ x_p ∈ Set.Icc 0 L, f x_star ≤ f x_p
+
+/-- Equivalence characterization of `IsOptimalPAPositionEReal`. -/
+theorem isOptimalPAPositionEReal_iff (L : ℝ) (f : ℝ → EReal) (x_star : ℝ) :
+    IsOptimalPAPositionEReal L f x_star ↔
+      x_star ∈ Set.Icc 0 L ∧ ∀ x_p ∈ Set.Icc 0 L, f x_star ≤ f x_p := by
+  exact Iff.rfl
 
 private lemma aoi_core_ratio_decomp {p K : ℝ} (hp : p ≠ 0) (hpK : p + K ≠ 0) :
     K * (1 - p) / (p * (p + K)) + (p + K) * (2 - p) / p ^ 2 =
@@ -433,39 +498,206 @@ theorem isOptimalPAPosition_closestWaveguidePos_prop1QuotientAverageAoI
     prop1QuotientAverageAoI_le_of_dist_le hβ hB hΔ hden
       (paIotDist_closestWaveguidePos_le hx y_u h_w) (heff x_p hx)⟩
 
-/-! ### 2. Section IV Numerical Benchmark Verification and Errata Counterexamples -/
+/-- Increasing the blockage density parameter $\beta$ increases `extendedAverageAoI` across all
+PA positions (with no restriction to the effective transmission range). -/
+theorem extendedAverageAoI_monotone_beta
+    {β₁ β₂ B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w : ℝ}
+    (hβ₁ : 0 ≤ β₁) (hβ : β₁ ≤ β₂) (hΔ : 0 ≤ Δ_T) :
+    extendedAverageAoI β₁ B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w ≤
+      extendedAverageAoI β₂ B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w := by
+  by_cases hd : paIotDist x_p x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq
+  · rw [extendedAverageAoI_eq_coe β₁ η_eh P_w hd, extendedAverageAoI_eq_coe β₂ η_eh P_w hd]
+    exact_mod_cast averageAoI_monotone_beta hβ₁ hβ hΔ hd
+  · rw [extendedAverageAoI_eq_top β₂ η_eh P_w (lt_of_not_ge hd)]
+    exact le_top
+
+/-- A PA position closer to the IoT device achieves at most as large an `extendedAverageAoI` across
+the entire waveguide (taking value `⊤` outside $d(x_p) \le d_{\max}$). -/
+theorem extendedAverageAoI_le_of_dist_le
+    {β B_max η_eh P_w η D B Δ_T σ_sq x_p₁ x_p₂ x_u y_u h_w : ℝ}
+    (hβ : 0 ≤ β) (hB : 0 ≤ B_max) (hΔ : 0 ≤ Δ_T) (hden : 0 ≤ η_eh * P_w * η * Δ_T)
+    (hd : paIotDist x_p₁ x_u y_u h_w ≤ paIotDist x_p₂ x_u y_u h_w) :
+    extendedAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p₁ x_u y_u h_w ≤
+      extendedAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p₂ x_u y_u h_w := by
+  by_cases hd₂ : paIotDist x_p₂ x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq
+  · have hd₁ : paIotDist x_p₁ x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq :=
+      le_trans hd hd₂
+    rw [extendedAverageAoI_eq_coe β η_eh P_w hd₁, extendedAverageAoI_eq_coe β η_eh P_w hd₂]
+    exact_mod_cast averageAoI_le_of_dist_le hβ hB hΔ hden hd hd₂
+  · rw [extendedAverageAoI_eq_top β η_eh P_w (lt_of_not_ge hd₂)]
+    exact le_top
+
+/-- When $\beta > 0$, $\Delta_T > 0$, and the closer position $x_{p,1}$ lies within the effective
+transmission range $d(x_{p,1}) \le d_{\max}$, a strictly closer PA position achieves a strictly
+smaller `extendedAverageAoI` (even if $x_{p,2}$ lies outside $d_{\max}$). -/
+theorem extendedAverageAoI_lt_of_dist_lt
+    {β B_max η_eh P_w η D B Δ_T σ_sq x_p₁ x_p₂ x_u y_u h_w : ℝ}
+    (hβ : 0 < β) (hB : 0 ≤ B_max) (hΔ : 0 < Δ_T) (hden : 0 ≤ η_eh * P_w * η * Δ_T)
+    (hd : paIotDist x_p₁ x_u y_u h_w < paIotDist x_p₂ x_u y_u h_w)
+    (hd₁ : paIotDist x_p₁ x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq) :
+    extendedAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p₁ x_u y_u h_w <
+      extendedAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p₂ x_u y_u h_w := by
+  rw [extendedAverageAoI_eq_coe β η_eh P_w hd₁]
+  by_cases hd₂ : paIotDist x_p₂ x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq
+  · rw [extendedAverageAoI_eq_coe β η_eh P_w hd₂]
+    exact_mod_cast averageAoI_lt_of_dist_lt hβ hB hΔ hden hd hd₂
+  · rw [extendedAverageAoI_eq_top β η_eh P_w (lt_of_not_ge hd₂)]
+    exact EReal.coe_lt_top _
+
+/-- A PA position closer to the IoT device achieves at most as large an
+`extendedProp1QuotientAverageAoI` across the entire waveguide. -/
+theorem extendedProp1QuotientAverageAoI_le_of_dist_le
+    {β B_max η_eh P_w η D B Δ_T σ_sq x_p₁ x_p₂ x_u y_u h_w : ℝ}
+    (hβ : 0 ≤ β) (hB : 0 ≤ B_max) (hΔ : 0 ≤ Δ_T) (hden : 0 ≤ η_eh * P_w * η * Δ_T)
+    (hd : paIotDist x_p₁ x_u y_u h_w ≤ paIotDist x_p₂ x_u y_u h_w) :
+    extendedProp1QuotientAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p₁ x_u y_u h_w ≤
+      extendedProp1QuotientAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p₂ x_u y_u h_w := by
+  by_cases hd₂ : paIotDist x_p₂ x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq
+  · have hd₁ : paIotDist x_p₁ x_u y_u h_w ≤ maxEffectiveDist B_max η D B Δ_T σ_sq :=
+      le_trans hd hd₂
+    rw [extendedProp1QuotientAverageAoI_eq_coe β η_eh P_w hd₁,
+      extendedProp1QuotientAverageAoI_eq_coe β η_eh P_w hd₂]
+    exact_mod_cast prop1QuotientAverageAoI_le_of_dist_le hβ hB hΔ hden hd hd₂
+  · rw [extendedProp1QuotientAverageAoI_eq_top β η_eh P_w (lt_of_not_ge hd₂)]
+    exact le_top
+
+/-- Whenever the effective feasible domain $\{x_p \in [0, L] \mid d(x_p) \le d_{\max}\}$ is
+nonempty, the projected position `closestWaveguidePos L x_u` belongs to it. -/
+theorem closestWaveguidePos_mem_effectiveWaveguideDomain
+    {L B_max η D B Δ_T σ_sq x_u y_u h_w : ℝ} (hL : 0 ≤ L)
+    (hne : (effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w).Nonempty) :
+    closestWaveguidePos L x_u ∈
+      effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w := by
+  rcases hne with ⟨x₀, hx₀⟩
+  exact ⟨closestWaveguidePos_mem_Icc hL x_u,
+    le_trans (paIotDist_closestWaveguidePos_le hx₀.1 y_u h_w) hx₀.2⟩
+
+/-- Whenever the effective feasible domain $\{x_p \in [0, L] \mid d(x_p) \le d_{\max}\}$ is
+nonempty, `closestWaveguidePos L x_u` minimizes `averageAoI` over that effective domain. -/
+theorem isOptimalEffectivePAPosition_closestWaveguidePos_averageAoI
+    {L β B_max η_eh P_w η D B Δ_T σ_sq x_u y_u h_w : ℝ}
+    (hL : 0 ≤ L) (hβ : 0 ≤ β) (hB : 0 ≤ B_max) (hΔ : 0 ≤ Δ_T) (hden : 0 ≤ η_eh * P_w * η * Δ_T)
+    (hne : (effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w).Nonempty) :
+    IsOptimalEffectivePAPosition L B_max η D B Δ_T σ_sq x_u y_u h_w
+      (fun x_p ↦ averageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w)
+      (closestWaveguidePos L x_u) :=
+  ⟨closestWaveguidePos_mem_effectiveWaveguideDomain hL hne, fun _ hx ↦
+    averageAoI_le_of_dist_le hβ hB hΔ hden
+      (paIotDist_closestWaveguidePos_le hx.1 y_u h_w) hx.2⟩
+
+/-- Whenever $\beta > 0$, $\Delta_T > 0$, and the effective feasible domain is nonempty,
+`closestWaveguidePos L x_u` is the unique minimizer of `averageAoI` on that domain. -/
+theorem isOptimalEffectivePAPosition_unique_closestWaveguidePos_averageAoI
+    {L β B_max η_eh P_w η D B Δ_T σ_sq x_u y_u h_w x_star : ℝ}
+    (hL : 0 ≤ L) (hβ : 0 < β) (hB : 0 ≤ B_max) (hΔ : 0 < Δ_T) (hden : 0 ≤ η_eh * P_w * η * Δ_T)
+    (hne : (effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w).Nonempty)
+    (hopt : IsOptimalEffectivePAPosition L B_max η D B Δ_T σ_sq x_u y_u h_w
+      (fun x_p ↦ averageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w) x_star) :
+    x_star = closestWaveguidePos L x_u := by
+  by_contra hne_pos
+  have hlt := averageAoI_lt_of_dist_lt hβ hB hΔ hden
+    (paIotDist_closestWaveguidePos_lt_of_ne hopt.1.1 hne_pos y_u h_w) hopt.1.2
+  have hle := hopt.2 (closestWaveguidePos L x_u)
+    (closestWaveguidePos_mem_effectiveWaveguideDomain hL hne)
+  linarith
+
+/-- Whenever the effective feasible domain $\{x_p \in [0, L] \mid d(x_p) \le d_{\max}\}$ is
+nonempty, `closestWaveguidePos L x_u` minimizes `prop1QuotientAverageAoI` over that domain. -/
+theorem isOptimalEffectivePAPosition_closestWaveguidePos_prop1QuotientAverageAoI
+    {L β B_max η_eh P_w η D B Δ_T σ_sq x_u y_u h_w : ℝ}
+    (hL : 0 ≤ L) (hβ : 0 ≤ β) (hB : 0 ≤ B_max) (hΔ : 0 ≤ Δ_T) (hden : 0 ≤ η_eh * P_w * η * Δ_T)
+    (hne : (effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w).Nonempty) :
+    IsOptimalEffectivePAPosition L B_max η D B Δ_T σ_sq x_u y_u h_w
+      (fun x_p ↦ prop1QuotientAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w)
+      (closestWaveguidePos L x_u) :=
+  ⟨closestWaveguidePos_mem_effectiveWaveguideDomain hL hne, fun _ hx ↦
+    prop1QuotientAverageAoI_le_of_dist_le hβ hB hΔ hden
+      (paIotDist_closestWaveguidePos_le hx.1 y_u h_w) hx.2⟩
+
+/-- Over the entire waveguide $[0, L]$ ($L \ge 0$), with no assumption restricting $[0, L]$ inside
+$d_{\max}$, `closestWaveguidePos L x_u` is an optimal pinching-antenna position minimizing
+`extendedAverageAoI` (Eq. (18), `AoI_PA_WPCN.tex:388`). -/
+theorem isOptimalPAPositionEReal_closestWaveguidePos_extendedAverageAoI
+    {L β B_max η_eh P_w η D B Δ_T σ_sq x_u y_u h_w : ℝ}
+    (hL : 0 ≤ L) (hβ : 0 ≤ β) (hB : 0 ≤ B_max) (hΔ : 0 ≤ Δ_T) (hden : 0 ≤ η_eh * P_w * η * Δ_T) :
+    IsOptimalPAPositionEReal L
+      (fun x_p ↦ extendedAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w)
+      (closestWaveguidePos L x_u) :=
+  ⟨closestWaveguidePos_mem_Icc hL x_u, fun _ hx ↦
+    extendedAverageAoI_le_of_dist_le hβ hB hΔ hden
+      (paIotDist_closestWaveguidePos_le hx y_u h_w)⟩
+
+/-- Whenever $\beta > 0$, $\Delta_T > 0$, and at least one position in $[0, L]$ lies in the
+effective transmission range $d(x_p) \le d_{\max}$, `closestWaveguidePos L x_u` is the unique
+optimal pinching-antenna position on $[0, L]$ minimizing `extendedAverageAoI`. -/
+theorem isOptimalPAPositionEReal_unique_closestWaveguidePos_extendedAverageAoI
+    {L β B_max η_eh P_w η D B Δ_T σ_sq x_u y_u h_w x_star : ℝ}
+    (hL : 0 ≤ L) (hβ : 0 < β) (hB : 0 ≤ B_max) (hΔ : 0 < Δ_T) (hden : 0 ≤ η_eh * P_w * η * Δ_T)
+    (hne : (effectiveWaveguideDomain L B_max η D B Δ_T σ_sq x_u y_u h_w).Nonempty)
+    (hopt : IsOptimalPAPositionEReal L
+      (fun x_p ↦ extendedAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w)
+      x_star) :
+    x_star = closestWaveguidePos L x_u := by
+  by_contra hne_pos
+  have hc : paIotDist (closestWaveguidePos L x_u) x_u y_u h_w ≤
+      maxEffectiveDist B_max η D B Δ_T σ_sq :=
+    (closestWaveguidePos_mem_effectiveWaveguideDomain hL hne).2
+  have hlt := extendedAverageAoI_lt_of_dist_lt hβ hB hΔ hden
+    (paIotDist_closestWaveguidePos_lt_of_ne hopt.1 hne_pos y_u h_w) hc
+  have hle := hopt.2 (closestWaveguidePos L x_u) (closestWaveguidePos_mem_Icc hL x_u)
+  exact absurd hle hlt.not_ge
+
+/-- Over the entire waveguide $[0, L]$ ($L \ge 0$), with no assumption restricting $[0, L]$ inside
+$d_{\max}$, `closestWaveguidePos L x_u` minimizes `extendedProp1QuotientAverageAoI`. -/
+theorem isOptimalPAPositionEReal_closestWaveguidePos_extendedProp1QuotientAverageAoI
+    {L β B_max η_eh P_w η D B Δ_T σ_sq x_u y_u h_w : ℝ}
+    (hL : 0 ≤ L) (hβ : 0 ≤ β) (hB : 0 ≤ B_max) (hΔ : 0 ≤ Δ_T) (hden : 0 ≤ η_eh * P_w * η * Δ_T) :
+    IsOptimalPAPositionEReal L
+      (fun x_p ↦ extendedProp1QuotientAverageAoI β B_max η_eh P_w η D B Δ_T σ_sq x_p x_u y_u h_w)
+      (closestWaveguidePos L x_u) :=
+  ⟨closestWaveguidePos_mem_Icc hL x_u, fun _ hx ↦
+    extendedProp1QuotientAverageAoI_le_of_dist_le hβ hB hΔ hden
+      (paIotDist_closestWaveguidePos_le hx y_u h_w)⟩
+
+/-! ### 2. Section IV Numerical Benchmark Verification and Discrepancy Counterexamples -/
 
 /-- Waveguide length $L = 35\text{ m}$ in the Section IV numerical benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkWaveguideLength : ℝ := 35
 
 /-- Unfolding definition of `benchmarkWaveguideLength`. -/
 theorem benchmarkWaveguideLength_def : benchmarkWaveguideLength = 35 := by rfl
 
 /-- Waveguide height $h_w = 10\text{ m}$ in the Section IV numerical benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkWaveguideHeight : ℝ := 10
 
 /-- Unfolding definition of `benchmarkWaveguideHeight`. -/
 theorem benchmarkWaveguideHeight_def : benchmarkWaveguideHeight = 10 := by rfl
 
 /-- IoT device $x$-coordinate $x_u = 10\text{ m}$ in the Section IV numerical benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkUserX : ℝ := 10
 
 /-- Unfolding definition of `benchmarkUserX`. -/
 theorem benchmarkUserX_def : benchmarkUserX = 10 := by rfl
 
 /-- IoT device $y$-coordinate $y_u = 3\text{ m}$ in the Section IV numerical benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkUserY : ℝ := 3
 
 /-- Unfolding definition of `benchmarkUserY`. -/
 theorem benchmarkUserY_def : benchmarkUserY = 3 := by rfl
 
 /-- Time-slot duration $\Delta_T = 1\text{ s}$ in the Section IV numerical benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkSlotDuration : ℝ := 1
 
 /-- Unfolding definition of `benchmarkSlotDuration`. -/
 theorem benchmarkSlotDuration_def : benchmarkSlotDuration = 1 := by rfl
 
 /-- Speed of light $c = 3 \times 10^8\text{ m/s}$ used in the Section IV numerical benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkSpeedOfLight : ℝ := 300000000
 
 /-- Unfolding definition of `benchmarkSpeedOfLight`. -/
@@ -473,6 +705,7 @@ theorem benchmarkSpeedOfLight_def : benchmarkSpeedOfLight = 300000000 := by rfl
 
 /-- Carrier frequency $f_c = 28\text{ GHz} = 28 \times 10^9\text{ Hz}$ in the Section IV numerical
 benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkCarrierFreq : ℝ := 28000000000
 
 /-- Unfolding definition of `benchmarkCarrierFreq`. -/
@@ -480,6 +713,7 @@ theorem benchmarkCarrierFreq_def : benchmarkCarrierFreq = 28000000000 := by rfl
 
 /-- Free-space antenna gain factor $\eta = (c / (4\pi f_c))^2$ in the Section IV numerical
 benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkAntennaGain : ℝ :=
   antennaGainFactor benchmarkSpeedOfLight benchmarkCarrierFreq
 
@@ -489,6 +723,7 @@ theorem benchmarkAntennaGain_def :
   rfl
 
 /-- Transmit power $P_w = 10\text{ W}$ in the Section IV numerical benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkTransmitPower : ℝ := 10
 
 /-- Unfolding definition of `benchmarkTransmitPower`. -/
@@ -496,6 +731,7 @@ theorem benchmarkTransmitPower_def : benchmarkTransmitPower = 10 := by rfl
 
 /-- Energy conversion efficiency $\eta_{\mathrm{eh}} = 0.7$ in the Section IV numerical benchmark.
 -/
+@[nolint defsWithUnderscore]
 def benchmarkEhEfficiency : ℝ := 7 / 10
 
 /-- Unfolding definition of `benchmarkEhEfficiency`. -/
@@ -503,18 +739,21 @@ theorem benchmarkEhEfficiency_def : benchmarkEhEfficiency = 7 / 10 := by rfl
 
 /-- Capacitor capacity $B_{\max} = 2^{-5}\text{ J} = 1 / 32\text{ J}$ in the Section IV numerical
 benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkBatteryCapacity : ℝ := 1 / 32
 
 /-- Unfolding definition of `benchmarkBatteryCapacity`. -/
 theorem benchmarkBatteryCapacity_def : benchmarkBatteryCapacity = 1 / 32 := by rfl
 
 /-- Packet data size $D = 1000\text{ bits}$ in the Section IV numerical benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkDataSize : ℝ := 1000
 
 /-- Unfolding definition of `benchmarkDataSize`. -/
 theorem benchmarkDataSize_def : benchmarkDataSize = 1000 := by rfl
 
 /-- System bandwidth $B = 1000\text{ Hz}$ in the Section IV numerical benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkBandwidth : ℝ := 1000
 
 /-- Unfolding definition of `benchmarkBandwidth`. -/
@@ -522,12 +761,14 @@ theorem benchmarkBandwidth_def : benchmarkBandwidth = 1000 := by rfl
 
 /-- Noise power $\sigma^2 = -120\text{ dBm} = 10^{-15}\text{ W}$ in the Section IV numerical
 benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkNoisePower : ℝ := 1 / 1000000000000000
 
 /-- Unfolding definition of `benchmarkNoisePower`. -/
 theorem benchmarkNoisePower_def : benchmarkNoisePower = 1 / 1000000000000000 := by rfl
 
 /-- LoS blockage density parameter $\beta = 10^{-4}$ in the Section IV numerical benchmark. -/
+@[nolint defsWithUnderscore]
 def benchmarkBlockageParam : ℝ := 1 / 10000
 
 /-- Unfolding definition of `benchmarkBlockageParam`. -/

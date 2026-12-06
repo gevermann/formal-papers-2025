@@ -27,41 +27,41 @@ noisy-channel coding theorem from Section 2 of El Mahdi Mouloua and Essaid Moham
 
 ## Main declarations
 
-- `Papers.«arxiv-2512.05316».bsc_infoCapacity`,
-  `Papers.«arxiv-2512.05316».bsc_infoCapacity_logb_form`,
-  `Papers.«arxiv-2512.05316».bsc_channelCapacityBase_two`,
-  `Papers.«arxiv-2512.05316».bsc_uniform_mutualInfo_eq_capacity`: capacity of the binary symmetric
+- `Papers.arxiv_2512_05316.bsc_infoCapacity`,
+  `Papers.arxiv_2512_05316.bsc_infoCapacity_logb_form`,
+  `Papers.arxiv_2512_05316.bsc_channelCapacityBase_two`,
+  `Papers.arxiv_2512_05316.bsc_uniform_mutualInfo_eq_capacity`: capacity of the binary symmetric
   channel $C = 1 - H_2(p) = 1 + p \log_2 p + (1 - p) \log_2 (1 - p)$ and attainment by the
   uniform binary input distribution for all $p \in [0, 1]$.
-- `Papers.«arxiv-2512.05316».isMLDecoder_iff_toReal`,
-  `Papers.«arxiv-2512.05316».isMLDecoder_dmcExtend_iff_toReal`,
-  `Papers.«arxiv-2512.05316».mlDecoder`,
-  `Papers.«arxiv-2512.05316».isMLDecoder_mlDecoder`: real-valued characterizations of
+- `Papers.arxiv_2512_05316.isMLDecoder_iff_toReal`,
+  `Papers.arxiv_2512_05316.isMLDecoder_dmcExtend_iff_toReal`,
+  `Papers.arxiv_2512_05316.mlDecoder`,
+  `Papers.arxiv_2512_05316.isMLDecoder_mlDecoder`: real-valued characterizations of
   `InformationTheory.IsMLDecoder` and canonical maximum likelihood decoder construction for any
   channel `W : α → PMF β` and nonempty codebook `c : Fin M → α`.
-- `Papers.«arxiv-2512.05316».channelDecodingProb`,
-  `Papers.«arxiv-2512.05316».channelDecodingProb_eq_sum_joint`,
-  `Papers.«arxiv-2512.05316».isMLDecoder_le_channelDecodingProb_uniform`,
-  `Papers.«arxiv-2512.05316».correctDecodingProb`,
-  `Papers.«arxiv-2512.05316».correctDecodingProb_eq_one_sub_avgBlockError`,
-  `Papers.«arxiv-2512.05316».correctDecodingProb_eq_sum_posterior`,
-  `Papers.«arxiv-2512.05316».correctDecodingProb_eq_channelDecodingProb`,
-  `Papers.«arxiv-2512.05316».isMLDecoder_le_correctDecodingProb`,
-  `Papers.«arxiv-2512.05316».isMLDecoder_avgBlockError_le`: general channel decoding probability
+- `Papers.arxiv_2512_05316.channelDecodingProb`,
+  `Papers.arxiv_2512_05316.channelDecodingProb_eq_sum_joint`,
+  `Papers.arxiv_2512_05316.isMLDecoder_le_channelDecodingProb_uniform`,
+  `Papers.arxiv_2512_05316.correctDecodingProb`,
+  `Papers.arxiv_2512_05316.correctDecodingProb_eq_one_sub_avgBlockError`,
+  `Papers.arxiv_2512_05316.correctDecodingProb_eq_sum_posterior`,
+  `Papers.arxiv_2512_05316.correctDecodingProb_eq_channelDecodingProb`,
+  `Papers.arxiv_2512_05316.isMLDecoder_le_correctDecodingProb`,
+  `Papers.arxiv_2512_05316.isMLDecoder_avgBlockError_le`: general channel decoding probability
   $P_{\mathcal{D}} = \sum_j \varphi_j \varphi_{\sigma(j), j}$, block-code correct decoding
   probability, and optimality of maximum likelihood decoding.
-- `Papers.«arxiv-2512.05316».toReal_dmcExtend_bsc_apply`,
-  `Papers.«arxiv-2512.05316».isMLDecoder_bsc_iff_min_hammingDist`,
-  `Papers.«arxiv-2512.05316».isMLDecoder_bsc_finset_iff_min_hammingDist`,
-  `Papers.«arxiv-2512.05316».isMLDecoder_bsc_iff_max_hammingDist`,
-  `Papers.«arxiv-2512.05316».isMLDecoder_bsc_of_max_hammingDist`: $n$-letter BSC transition law
+- `Papers.arxiv_2512_05316.toReal_dmcExtend_bsc_apply`,
+  `Papers.arxiv_2512_05316.isMLDecoder_bsc_iff_min_hammingDist`,
+  `Papers.arxiv_2512_05316.isMLDecoder_bsc_finset_iff_min_hammingDist`,
+  `Papers.arxiv_2512_05316.isMLDecoder_bsc_iff_max_hammingDist`,
+  `Papers.arxiv_2512_05316.isMLDecoder_bsc_of_max_hammingDist`: $n$-letter BSC transition law
   $(1 - p)^{n - d_H(u, v)} p^{d_H(u, v)}$ and Hamming-distance characterizations of maximum
   likelihood decoding for $0 < p < 1/2$ (nearest codeword) and $1/2 < p < 1$ (farthest codeword).
-- `Papers.«arxiv-2512.05316».shannon_noisyChannel_coding_ml`,
-  `Papers.«arxiv-2512.05316».shannon_noisyChannel_coding_bsc_ml`,
-  `Papers.«arxiv-2512.05316».shannon_noisyChannel_coding_bsc_ml_base2`,
-  `Papers.«arxiv-2512.05316».bsc_quarter_coding_hypotheses_nonvacuous`,
-  `Papers.«arxiv-2512.05316».bsc_three_quarters_coding_hypotheses_nonvacuous`: Shannon's
+- `Papers.arxiv_2512_05316.shannon_noisyChannel_coding_ml`,
+  `Papers.arxiv_2512_05316.shannon_noisyChannel_coding_bsc_ml`,
+  `Papers.arxiv_2512_05316.shannon_noisyChannel_coding_bsc_ml_base2`,
+  `Papers.arxiv_2512_05316.bsc_quarter_coding_hypotheses_nonvacuous`,
+  `Papers.arxiv_2512_05316.bsc_three_quarters_coding_hypotheses_nonvacuous`: Shannon's
   noisy-channel coding theorem with injective encoders and maximum likelihood decoders for general
   channels and for $\mathrm{BSC}(p)$ across all $p \in [0, 1]$, with concrete positive-rate
   witnesses at $p = 1/4$ and $p = 3/4$.
@@ -91,6 +91,11 @@ In `Lecture_note.tex` (`arXiv:2512.05316v1`):
    crossover probability to $0 < p < 1/2$; for $1/2 < p < 1$, likelihood strictly increases with
    Hamming distance and maximum likelihood decoding selects the farthest codeword instead (while at
    $p = 0$, $p = 1/2$, and $p = 1$, ties occur among zero-likelihood or equal-likelihood codewords).
+4. Section 2 (`Lecture_note.tex:147-149`) asks for a code of length $n$ and "rate $R$" for all
+   sufficiently large $n$; for discrete $(n, M)$ block codes, exact equality $\log_2(M)/n = R$
+   fails whenever $2^{nR} \notin \mathbb{N}$ (see `ErrataCounterexamples.lean`), so
+   `shannon_noisyChannel_coding_ml` and `shannon_noisyChannel_coding_bsc_ml` use the standard
+   discrete block-code rate inequality `R ≤ Real.logb 2 M / (n : ℝ)`.
 -/
 
 public section

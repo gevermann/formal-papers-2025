@@ -13,8 +13,9 @@ no endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Probability.ProbabilisticMetric.Archimedean
-public import PaperLib.Probability.ProbabilisticMetric.TriangleConvolution
 public import PaperLib.Probability.ProbabilisticMetric.TriangleFunction
+
+import PaperLib.Probability.ProbabilisticMetric.TriangleConvolution
 
 /-!
 # Sufficiency of Conditions for $\tau_{T, L}$ to Be a Triangle Function (`arXiv:2510.26439v1`)
@@ -66,12 +67,12 @@ function on $\Delta^+$?"* (`arXiv:2510.26439v1`, Section 3):
 
 ## Source correspondence
 
-* `\label{Lem A}` (`main.tex`, lines 997–1019):
+* Lemma 3.4 (`main.tex`, lines 997–1019):
   `Papers.arxiv_2510_26439.exists_eq_and_tauOp_le_of_lt`.
-* `\label{suff proo}` (`main.tex`, lines 1022–1126, Part I):
+* Proposition 3.5 (`main.tex`, lines 1022–1126, Part I):
   `Papers.arxiv_2510_26439.mapsIntoDistanceDistribution_tauOp_of_isArchimedean`,
   `Papers.arxiv_2510_26439.isRawTriangleFunction_tauOp_of_isArchimedean`.
-* `\label{suff proo}` (`main.tex`, lines 1022–1126, combined with `(LCS)` restored):
+* Proposition 3.5 (`main.tex`, lines 1022–1126, combined with `(LCS)` restored):
   `Papers.arxiv_2510_26439.isRawTriangleFunction_tauOp_of_archimedean_or_leftContinuous`.
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federica Ferrarese, "Control strategies for
-   magnetized plasma: a polar coordinates framework", arXiv:2511.10214 (v1),
+   magnetized plasma: a polar coordinates framework", arXiv:2511.10214 (v2),
    https://arxiv.org/abs/2511.10214. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ minimizer of a strictly convex quadratic `u ↦ (1 / 2) * A * u^2 + C * u + D` (
 `Set.Icc (-M) M`, and formalizes the empirical cell moments and macroscopic boundary thermal and
 central electric energies of Section 2 and Section 4 of
 F. Ferrarese, *Control strategies for magnetized plasma: a polar coordinates framework*,
-`arXiv:2511.10214v1`.
+`arXiv:2511.10214v2`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ F. Ferrarese, *Control strategies for magnetized plasma: a polar coordinates fra
   `boundaryDensity`, `boundaryMeanVel`, `boundaryThermalEnergy`, `centralElectricEnergy`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_10214
 
@@ -60,7 +60,7 @@ noncomputable def boxProj (M : ℝ) (hM : 0 ≤ M) (x : ℝ) : ℝ :=
   (Set.projIcc (-M) M (by linarith) x : ℝ)
 
 theorem boxProj_def (M : ℝ) (hM : 0 ≤ M) (x : ℝ) :
-    boxProj M hM x = (Set.projIcc (-M) M (by linarith) x : ℝ) :=
+    boxProj M hM x = (Set.projIcc (-M) M (by linarith) x : ℝ) := by
   rfl
 
 /-- Clamping representation `ℙ_{[-M, M]}(x) = max (-M) (min M x)`. -/
@@ -197,7 +197,7 @@ noncomputable def cellMean {ι : Type*} (S : Finset ι) (x : ι → ℝ) : ℝ :
   (∑ i ∈ S, x i) / (S.card : ℝ)
 
 theorem cellMean_def {ι : Type*} (S : Finset ι) (x : ι → ℝ) :
-    cellMean S x = (∑ i ∈ S, x i) / (S.card : ℝ) :=
+    cellMean S x = (∑ i ∈ S, x i) / (S.card : ℝ) := by
   rfl
 
 /-- Empirical cell variance `(1 / |S|) ∑_{i ∈ S} (x i - mean)^2` (`eq:m_sigma`). -/
@@ -255,6 +255,10 @@ theorem centralElectricEnergy_nonneg {ι : Type*} (particles : Finset ι) (inCen
   have hsum : 0 ≤ ∑ m ∈ particles.filter (fun m ↦ inCenter m), ((E m).1 ^ 2 + (E m).2 ^ 2) :=
     Finset.sum_nonneg fun _ _ ↦ by positivity
   positivity
+
+attribute [nolint defsWithUnderscore]
+  boxProj cellMean cellVariance boundaryDensity boundaryMeanVel
+  boundaryThermalEnergy centralElectricEnergy
 
 end Papers.arxiv_2511_10214
 end

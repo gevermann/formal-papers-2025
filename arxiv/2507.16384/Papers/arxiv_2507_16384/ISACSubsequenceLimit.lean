@@ -28,8 +28,8 @@ Section 3 of *Typicality with Feedback* (`arXiv:2507.16384v1`), under standard L
   `expurgatedAvgInputType` ($\bar{p}_{X,n}$) and `expurgatedAvgTripleType` ($\bar{p}_{XYS,n}$)
   under the expurgated joint law `expurgatedJointPMF`, with uniform $\mu$-closeness
   `abs_expurgatedAvgTripleType_sub_le` to $\bar{p}_{X,n}(x) P_S(s) P_{Y \mid X, S}(y \mid x, s)$.
-- **Conditional output entropy lower bound and Lemma 3 (`\label{lemm4}`,
-  `main.tex:525-533, 805-910`)**: `condEntropyRVReal_tildeY_ge` establishing the finite-blocklength
+- **Conditional output entropy lower bound and Lemma 3 (`main.tex:525-533, 805-910`)**:
+  `condEntropyRVReal_tildeY_ge` establishing the finite-blocklength
   lower bound on $\frac{1}{n} H(\tilde{Y}^n \mid \tilde{M})$, and `lemma3_subsequence_limit`
   extracting a convergent subsequence $(n_i)_{i \ge 1}$ and input law $P_X$ via Bolzano–Weierstrass
   compactness.
@@ -45,11 +45,9 @@ Section 3 of *Typicality with Feedback* (`arXiv:2507.16384v1`), under standard L
 ## Source correspondence
 
 In `main.tex` (`arXiv:2507.16384v1`):
-- Appendix D (`\label{proof:lemma3}`, eqs. `\eqref{eq:upper}`, `\eqref{eq:lower}`,
-  `\eqref{eq:last}`, `\eqref{eq:2p}`, `main.tex:805-910`): `expurgatedAvgInputType`,
+- Appendix D (`main.tex:805-910`): `expurgatedAvgInputType`,
   `expurgatedAvgTripleType`, `condEntropyRVReal_tildeY_ge`.
-- Lemma 3 (`\label{lemm4}`, eqs. `\eqref{eq:tildeISACcond2}`, `\eqref{H}`, `main.tex:525-533`):
-  `lemma3_subsequence_limit`.
+- Lemma 3 (`main.tex:525-533`): `lemma3_subsequence_limit`.
 
 ## Formalization Notes
 
@@ -84,7 +82,8 @@ private lemma toReal_map_snd_prod {α β : Type*} [Fintype α] [Finite β]
 section AvgEmpiricalTypes
 
 /-- Time-averaged input empirical distribution `\bar{p}_{X, n}(x)` (`main.tex:821-824`). -/
-@[expose] def expurgatedAvgInputType {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X]
+@[expose, nolint defsWithUnderscore]
+def expurgatedAvgInputType {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X]
     [DecidableEq Y] [DecidableEq S] (pS : PMF S) (W : S → DiscreteChannel X Y)
     (d : S → S → ℝ) {n M : ℕ} (C : ISACCode X Y S n M) (D η μ : ℝ)
     (hG : (goodMessages pS W d C D η).Nonempty)
@@ -114,7 +113,7 @@ theorem expurgatedAvgInputType_nonneg {X Y S : Type*} [Fintype Y] [Fintype S] [D
     (hΔ : ∀ m ∈ goodMessages pS W d C D η, 0 < isacTypicalProb pS W d C D μ m)
     (x : X) :
     0 ≤ expurgatedAvgInputType pS W d C D η μ hG hΔ x := by
-  rw [expurgatedAvgInputType_def]
+  rw [expurgatedAvgInputType_def pS W d C D η μ hG hΔ x]
   refine Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ ?_
   exact mul_nonneg ENNReal.toReal_nonneg (empType_nonneg _ _)
 
@@ -153,7 +152,8 @@ theorem sum_expurgatedAvgInputType_eq_one {X Y S : Type*} [Fintype X] [Fintype Y
 /-- Time-averaged triple empirical law
 `P_{\tilde{X}_{T_n}, \tilde{Y}_{T_n}, \tilde{S}_{T_n}}(x, y, s)` under `expurgatedJointPMF`
 (`main.tex:810-814`). -/
-@[expose] def expurgatedAvgTripleType {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X]
+@[expose, nolint defsWithUnderscore]
+def expurgatedAvgTripleType {X Y S : Type*} [Fintype Y] [Fintype S] [DecidableEq X]
     [DecidableEq Y] [DecidableEq S] (pS : PMF S) (W : S → DiscreteChannel X Y)
     (d : S → S → ℝ) {n M : ℕ} (C : ISACCode X Y S n M) (D η μ : ℝ)
     (hG : (goodMessages pS W d C D η).Nonempty)
@@ -183,7 +183,7 @@ theorem expurgatedAvgTripleType_nonneg {X Y S : Type*} [Fintype Y] [Fintype S] [
     (hΔ : ∀ m ∈ goodMessages pS W d C D η, 0 < isacTypicalProb pS W d C D μ m)
     (xys : X × Y × S) :
     0 ≤ expurgatedAvgTripleType pS W d C D η μ hG hΔ xys := by
-  rw [expurgatedAvgTripleType_def]
+  rw [expurgatedAvgTripleType_def pS W d C D η μ hG hΔ xys]
   refine Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ ?_
   exact mul_nonneg ENNReal.toReal_nonneg (empType_nonneg _ _)
 
@@ -733,7 +733,7 @@ theorem condEntropyRVReal_tildeY_ge {X Y S : Type*} [Fintype X] [Fintype Y] [Fin
               pmfShannonEntropyReal
                 ((expurgatedCondPMF pS W d C D μ m.1 (hΔ m.1 m.2)).map Prod.snd)) := by ring
 
-/-- **Lemma 3 (`\label{lemm4}`, `main.tex:525-533`)**: for sequences of blocklengths, codes,
+/-- **Lemma 3 (`main.tex:525-533`)**: for sequences of blocklengths, codes,
 distortion thresholds `D_n`, and typicality tolerances `μ_n → 0` with `n μ_n^2 → ∞`, there exist
 a strictly increasing subsequence `φ : ℕ → ℕ` and an input distribution `pX : PMF X` such that
 `expurgatedAvgTripleType` converges to `(pX x).toReal * (pS s).toReal * (W s x y).toReal` and

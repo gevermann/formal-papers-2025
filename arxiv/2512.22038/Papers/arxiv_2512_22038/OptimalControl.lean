@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wataru Nozawa, "Mean-Field Analysis and Optimal
-   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038,
+   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038v1,
    https://arxiv.org/abs/2512.22038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ Formalization of admissible policies, induced accuracy dynamics, discounted net 
 compiled-source boundary witnesses, the repaired separation principle (for both positive initial
 accuracy and degenerate `r₀ = 0` initialization), kinetic trajectory equivalence, and Section 4.1
 and 4.3 numerical benchmarks for Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a
-Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`).
+Dynamic Rating and Matchmaking System* (`arXiv:2512.22038v1`).
 
 ## Main declarations
 
@@ -51,11 +51,11 @@ Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`).
 ## Source correspondence
 
 * `main_1225.tex`:
-  * Section 3.1 (`\ref{def:admissible}`, `\eqref{eq:reduced_dynamics_31}`, `\eqref{eq:mfc_problem}`,
-    `\ref{rem:welldefined_noncompact}`, lines 513–547): `IsAdmissibleLiteral`, `IsPosScalePolicy`,
-    `inducedAccuracy`, `discountedWelfare`, `partialWelfare`, `discountedValueSum`,
-    `discountedTerm_le_delta_pow`, `partialWelfare_le_discountedValueSum`.
-  * Section 3.3 (`\ref{cor:separation}`, `\ref{rem:separation}`, lines 755–839): `optGainSeq`,
+  * Section 3.1 (Definition 3.1, Eqs. (11)–(12), Remark 3.2, lines 513–547):
+    `IsAdmissibleLiteral`, `IsPosScalePolicy`, `inducedAccuracy`, `discountedWelfare`,
+    `partialWelfare`, `discountedValueSum`, `discountedTerm_le_delta_pow`,
+    `partialWelfare_le_discountedValueSum`.
+  * Section 3.4 (Corollary 3.9, Remark 3.10, lines 755–839): `optGainSeq`,
     `optScaleSeq`, `optMatchingPolicy`, `partialWelfare_le_separated`,
     `discountedWelfare_le_separated`, `hybridOptKSeq`, `hybridOptScaleSeq`,
     `partialWelfare_le_hybridSeparated`, `discountedWelfare_le_hybridSeparated`.
@@ -65,26 +65,26 @@ Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`).
 ## Formalization Notes
 
 In `main_1225.tex`:
-* Definition `\ref{def:admissible}` (lines 513–518) requires `\sigma_0 = 0` alongside
-  `r_0 \in [0, 1)`, whereas Theorem `\ref{thm:invariance}` and Corollary `\ref{cor:separation}`
-  (lines 761–818) evaluate `(K^*(r_0), \sigma^*(r_0))` with `\sigma^*(r_0) = r_0 > 0` at `t = 0`.
-  When `r_0 \in (0, 1)`, no literal `IsAdmissibleLiteral` policy attains `\sigma^*(r_0)` at `t = 0`
-  (`not_attained_benchmark_of_isAdmissibleLiteral`). Conversely, when `r_0 = 0`, no positive-scale
-  pair `(K, \sigma) \in (0, \infty)^2` attains `\Phi(0)` or maximizes the one-step transition on
-  `(0, \infty)^2` (`no_oneStep_maximizer_at_zero_of_pos_scale`). Both boundary cases are repaired
-  via Formulation A (`r_0 \in (0, 1)` over positive-scale policies) and Formulation B (`r_0 = 0`
-  over literal policies with `\sigma_0 = 0`).
-* In the proof of Corollary `\ref{cor:separation}` (lines 798–808), `r_{t+1} \le \Phi(r_t)` holds
-  in absolute value `|r_{t+1}| \le \Phi(r_t)` (`r_t` can become negative, witnessed by
+* Definition 3.1 (lines 513–518) requires `\sigma_0 = 0` alongside `r_0 \in [0, 1)`, whereas
+  Theorem 3.3 and Corollary 3.9 (lines 761–818) evaluate `(K^*(r_0), \sigma^*(r_0))` with
+  `\sigma^*(r_0) = r_0 > 0` at `t = 0`. When `r_0 \in (0, 1)`, no literal `IsAdmissibleLiteral`
+  policy attains `\sigma^*(r_0)` at `t = 0` (`not_attained_benchmark_of_isAdmissibleLiteral`).
+  Conversely, when `r_0 = 0`, no positive-scale pair `(K, \sigma) \in (0, \infty)^2` attains
+  `\Phi(0)` or maximizes the one-step transition on `(0, \infty)^2`
+  (`no_oneStep_maximizer_at_zero_of_pos_scale`). Both boundary cases are repaired via Formulation A
+  (`r_0 \in (0, 1)` over positive-scale policies) and Formulation B (`r_0 = 0` over literal
+  policies with `\sigma_0 = 0`).
+* In the proof of Corollary 3.9 (lines 798–808), `r_{t+1} \le \Phi(r_t)` holds in absolute value
+  `|r_{t+1}| \le \Phi(r_t)` (`r_t` can become negative, witnessed by
   `inducedAccuracy_negative_step_witness`), and the induction bound is
   `|r_t| \le \Phi^[t](r_0)` (`abs_inducedAccuracy_le_iterate_invariantPhi`).
-* Remark `\ref{rem:welldefined_noncompact}` (lines 541–543) bounds `J(\pi)` above using
-  `\eta_t r_t^2 \le 1` and `C(\eta_t) \ge 0`; if `\sum_t \delta^t C(\eta_t) = +\infty`, the
-  infinite sum diverges to `-\infty` unless restricted to finite-cost policies or formulated via
-  finite-horizon partial sums (`partialWelfare_le_discountedValueSum`).
+* Remark 3.2 (lines 541–543) bounds `J(\pi)` above using `\eta_t r_t^2 \le 1` and
+  `C(\eta_t) \ge 0`; if `\sum_t \delta^t C(\eta_t) = +\infty`, the infinite sum diverges to
+  `-\infty` unless restricted to finite-cost policies or formulated via finite-horizon partial
+  sums (`partialWelfare_le_discountedValueSum`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22038.MeanFieldRating
 
@@ -93,9 +93,9 @@ open scoped Topology
 
 /-! ### Admissible Policies and Induced Accuracy Dynamics -/
 
-/-- Literal admissibility predicate from Definition `def:admissible`: initial dispersion
-`σ 0 = 0`, positive update gains `K t > 0`, positive subsequent dispersions `σ (t + 1) > 0`, and
-matching intensities `η t ∈ [0, 1)`. -/
+/-- Literal admissibility predicate from Definition 3.1: initial dispersion `σ 0 = 0`, positive
+update gains `K t > 0`, positive subsequent dispersions `σ (t + 1) > 0`, and matching intensities
+`η t ∈ [0, 1)`. -/
 def IsAdmissibleLiteral (K σ η : ℕ → ℝ) : Prop :=
   σ 0 = 0 ∧ ∀ t, 0 < K t ∧ 0 < σ (t + 1) ∧ η t ∈ Ico (0 : ℝ) 1
 
@@ -103,14 +103,14 @@ def IsAdmissibleLiteral (K σ η : ℕ → ℝ) : Prop :=
 theorem isAdmissibleLiteral_def (K σ η : ℕ → ℝ) :
     IsAdmissibleLiteral K σ η ↔
       σ 0 = 0 ∧ ∀ t, 0 < K t ∧ 0 < σ (t + 1) ∧ η t ∈ Ico (0 : ℝ) 1 :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Equivalence characterization of `IsAdmissibleLiteral`. -/
 @[simp, grind =]
 theorem isAdmissibleLiteral_iff (K σ η : ℕ → ℝ) :
     IsAdmissibleLiteral K σ η ↔
       σ 0 = 0 ∧ ∀ t, 0 < K t ∧ 0 < σ (t + 1) ∧ η t ∈ Ico (0 : ℝ) 1 :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Under `IsAdmissibleLiteral`, initial dispersion vanishes: `σ 0 = 0`. -/
 theorem IsAdmissibleLiteral.sigma_zero {K σ η : ℕ → ℝ} (h : IsAdmissibleLiteral K σ η) :
@@ -132,12 +132,12 @@ def IsPosScalePolicy (K σ η : ℕ → ℝ) : Prop :=
 
 /-- Definitional characterization of `IsPosScalePolicy`. -/
 theorem isPosScalePolicy_def (K σ η : ℕ → ℝ) :
-    IsPosScalePolicy K σ η ↔ ∀ t, 0 < K t ∧ 0 < σ t ∧ η t ∈ Ico (0 : ℝ) 1 := Iff.rfl
+    IsPosScalePolicy K σ η ↔ ∀ t, 0 < K t ∧ 0 < σ t ∧ η t ∈ Ico (0 : ℝ) 1 := by exact Iff.rfl
 
 /-- Equivalence characterization of `IsPosScalePolicy`. -/
 @[simp, grind =]
 theorem isPosScalePolicy_iff (K σ η : ℕ → ℝ) :
-    IsPosScalePolicy K σ η ↔ ∀ t, 0 < K t ∧ 0 < σ t ∧ η t ∈ Ico (0 : ℝ) 1 := Iff.rfl
+    IsPosScalePolicy K σ η ↔ ∀ t, 0 < K t ∧ 0 < σ t ∧ η t ∈ Ico (0 : ℝ) 1 := by exact Iff.rfl
 
 /-- Under `IsPosScalePolicy`, update gains are strictly positive at every period `t`. -/
 theorem IsPosScalePolicy.gain_pos {K σ η : ℕ → ℝ} (h : IsPosScalePolicy K σ η) (t : ℕ) :
@@ -158,13 +158,13 @@ noncomputable def inducedAccuracy (lam β : ℝ) (K σ η : ℕ → ℝ) (r₀ :
 /-- Evaluation of `inducedAccuracy` at `t = 0`. -/
 @[simp, grind =]
 theorem inducedAccuracy_zero (lam β : ℝ) (K σ η : ℕ → ℝ) (r₀ : ℝ) :
-    inducedAccuracy lam β K σ η r₀ 0 = r₀ := rfl
+    inducedAccuracy lam β K σ η r₀ 0 = r₀ := by rfl
 
 /-- Recursive step of `inducedAccuracy` at `t + 1`. -/
 @[simp, grind =]
 theorem inducedAccuracy_succ (lam β : ℝ) (K σ η : ℕ → ℝ) (r₀ : ℝ) (t : ℕ) :
     inducedAccuracy lam β K σ η r₀ (t + 1) =
-      transitionPsi lam β (inducedAccuracy lam β K σ η r₀ t) (K t) (η t) (σ t) := rfl
+      transitionPsi lam β (inducedAccuracy lam β K σ η r₀ t) (K t) (η t) (σ t) := by rfl
 
 /-- Forward invariance of `[0, 1)` along iterates of `invariantPhi lam β` for all `lam ∈ [0, 1]`
 and `β : ℝ`. -/
@@ -302,13 +302,13 @@ theorem inducedAccuracy_negative_step_witness :
 noncomputable def discountedTerm (C : ℝ → ℝ) (δ : ℝ) (r η : ℕ → ℝ) (t : ℕ) : ℝ :=
   δ ^ t * instNetUtility C (r t) (η t)
 theorem discountedTerm_def (C : ℝ → ℝ) (δ : ℝ) (r η : ℕ → ℝ) (t : ℕ) :
-    discountedTerm C δ r η t = δ ^ t * instNetUtility C (r t) (η t) := rfl
+    discountedTerm C δ r η t = δ ^ t * instNetUtility C (r t) (η t) := by rfl
 
 /-- Finite-horizon discounted net welfare partial sum up to horizon `T`. -/
 noncomputable def partialWelfare (C : ℝ → ℝ) (δ : ℝ) (r η : ℕ → ℝ) (T : ℕ) : ℝ :=
   ∑ t ∈ Finset.range T, discountedTerm C δ r η t
 theorem partialWelfare_def (C : ℝ → ℝ) (δ : ℝ) (r η : ℕ → ℝ) (T : ℕ) :
-    partialWelfare C δ r η T = ∑ t ∈ Finset.range T, discountedTerm C δ r η t := rfl
+    partialWelfare C δ r η T = ∑ t ∈ Finset.range T, discountedTerm C δ r η t := by rfl
 
 @[simp, grind =] theorem partialWelfare_zero (C : ℝ → ℝ) (δ : ℝ) (r η : ℕ → ℝ) :
     partialWelfare C δ r η 0 = 0 := by
@@ -322,13 +322,13 @@ theorem partialWelfare_def (C : ℝ → ℝ) (δ : ℝ) (r η : ℕ → ℝ) (T 
 noncomputable def discountedWelfare (C : ℝ → ℝ) (δ : ℝ) (r η : ℕ → ℝ) : ℝ :=
   ∑' t : ℕ, discountedTerm C δ r η t
 theorem discountedWelfare_def (C : ℝ → ℝ) (δ : ℝ) (r η : ℕ → ℝ) :
-    discountedWelfare C δ r η = ∑' t : ℕ, discountedTerm C δ r η t := rfl
+    discountedWelfare C δ r η = ∑' t : ℕ, discountedTerm C δ r η t := by rfl
 
 /-- Infinite-horizon discounted value envelope sum `∑' t, δ^t V(r_t)`. -/
 noncomputable def discountedValueSum (C : ℝ → ℝ) (δ : ℝ) (r : ℕ → ℝ) : ℝ :=
   ∑' t : ℕ, δ ^ t * valueEnvelope C (r t)
 theorem discountedValueSum_def (C : ℝ → ℝ) (δ : ℝ) (r : ℕ → ℝ) :
-    discountedValueSum C δ r = ∑' t : ℕ, δ ^ t * valueEnvelope C (r t) := rfl
+    discountedValueSum C δ r = ∑' t : ℕ, δ ^ t * valueEnvelope C (r t) := by rfl
 
 /-- Upper bound `valueEnvelope C r ≤ r ^ 2` under any admissible sorting cost. -/
 theorem IsAdmissibleSortingCost.valueEnvelope_le_sq {C : ℝ → ℝ}
@@ -566,13 +566,13 @@ theorem no_oneStep_maximizer_at_zero_of_pos_scale {lam β η : ℝ} (hlam : 0 < 
 noncomputable def optGainSeq (lam β r₀ : ℝ) (t : ℕ) : ℝ :=
   kalmanGainStar β ((invariantPhi lam β)^[t] r₀)
 theorem optGainSeq_def (lam β r₀ : ℝ) (t : ℕ) :
-    optGainSeq lam β r₀ t = kalmanGainStar β ((invariantPhi lam β)^[t] r₀) := rfl
+    optGainSeq lam β r₀ t = kalmanGainStar β ((invariantPhi lam β)^[t] r₀) := by rfl
 
 /-- Optimal separated rating dispersion sequence `σ_t^* = σ^*(Φ^[t] r₀)`. -/
 noncomputable def optScaleSeq (lam β r₀ : ℝ) (t : ℕ) : ℝ :=
   optimalScaleStar ((invariantPhi lam β)^[t] r₀)
 theorem optScaleSeq_def (lam β r₀ : ℝ) (t : ℕ) :
-    optScaleSeq lam β r₀ t = optimalScaleStar ((invariantPhi lam β)^[t] r₀) := rfl
+    optScaleSeq lam β r₀ t = optimalScaleStar ((invariantPhi lam β)^[t] r₀) := by rfl
 
 @[simp, grind =] theorem optScaleSeq_apply (lam β r₀ : ℝ) (t : ℕ) :
     optScaleSeq lam β r₀ t = (invariantPhi lam β)^[t] r₀ := by
@@ -763,7 +763,8 @@ theorem abs_transitionPsi_eq_invariantPhi_iff_of_pos {lam : ℝ} (hlam : 0 < lam
           lam ^ 2 * transitionNum r K η r ^ 2 / preScalingVar β r K η r by ring])
     have hKeq := (sq_transitionNum_div_preScalingVar_eq_iff_optKForSigma β K hσ
       ⟨hr.1.le, hr.2⟩ hη).mp hratio
-    rw [optKForSigma_self hr.1.ne'] at hKeq; exact ⟨hKeq, hσr⟩
+    rw [optKForSigma_self hr.1.ne'] at hKeq
+    exact ⟨hKeq, hσr.trans (optimalScaleStar_apply r).symm⟩
   · rw [hK, hσ_eq, transitionPsi_kalmanGainStar_optimalScaleStar lam β hr' η,
       abs_of_nonneg (invariantPhi_nonneg hlam.le β r)]
 
@@ -938,9 +939,9 @@ noncomputable def hybridOptKSeq (lam β : ℝ) : ℕ → ℝ
   | 0 => 1
   | t + 1 => kalmanGainStar β ((invariantPhi lam β)^[t + 1] 0)
 
-@[simp, grind =] theorem hybridOptKSeq_zero (lam β : ℝ) : hybridOptKSeq lam β 0 = 1 := rfl
+@[simp, grind =] theorem hybridOptKSeq_zero (lam β : ℝ) : hybridOptKSeq lam β 0 = 1 := by rfl
 @[simp, grind =] theorem hybridOptKSeq_succ (lam β : ℝ) (t : ℕ) :
-    hybridOptKSeq lam β (t + 1) = kalmanGainStar β ((invariantPhi lam β)^[t + 1] 0) := rfl
+    hybridOptKSeq lam β (t + 1) = kalmanGainStar β ((invariantPhi lam β)^[t + 1] 0) := by rfl
 
 /-- Hybrid optimal rating dispersion sequence for `r₀ = 0` under literal `IsAdmissibleLiteral`:
 `0` at `t = 0` and `optimalScaleStar (Φ^[t] 0)` for `t ≥ 1`. -/
@@ -948,9 +949,10 @@ noncomputable def hybridOptScaleSeq (lam β : ℝ) : ℕ → ℝ
   | 0 => 0
   | t + 1 => optimalScaleStar ((invariantPhi lam β)^[t + 1] 0)
 
-@[simp, grind =] theorem hybridOptScaleSeq_zero (lam β : ℝ) : hybridOptScaleSeq lam β 0 = 0 := rfl
+@[simp, grind =] theorem hybridOptScaleSeq_zero (lam β : ℝ) : hybridOptScaleSeq lam β 0 = 0 :=
+  by rfl
 @[simp, grind =] theorem hybridOptScaleSeq_succ (lam β : ℝ) (t : ℕ) :
-    hybridOptScaleSeq lam β (t + 1) = optimalScaleStar ((invariantPhi lam β)^[t + 1] 0) := rfl
+    hybridOptScaleSeq lam β (t + 1) = optimalScaleStar ((invariantPhi lam β)^[t + 1] 0) := by rfl
 
 /-- The hybrid separated policy from `r₀ = 0` satisfies literal `IsAdmissibleLiteral` whenever
 `lam ∈ (0, 1]` and `C` is admissible. -/
@@ -997,7 +999,8 @@ theorem discountedWelfare_hybridSeparated_eq {C : ℝ → ℝ} (hC : IsAdmissibl
       discountedValueSum C δ (fun t ↦ (invariantPhi lam β)^[t] 0) := by
   rw [discountedWelfare_def, discountedValueSum_def]
   congr 1; ext t
-  rw [discountedTerm_def, inducedAccuracy_hybridSeparated hlam β, optMatchingPolicy_utility_eq]
+  rw [discountedTerm_def, inducedAccuracy_hybridSeparated hlam β,
+    optMatchingPolicy_utility_eq C hC]
 
 /-- Finite-horizon global optimality of `(hybridOptKSeq, hybridOptScaleSeq, optMatchingPolicy)`
 over ALL `IsAdmissibleLiteral` policies starting from `r₀ = 0`. -/
@@ -1048,13 +1051,15 @@ theorem tendsto_inducedAccuracy_hybridSeparated {lam β : ℝ} (hlam : lam ∈ I
 
 private lemma boltzmannTrajectory_zero_eq (lam β : ℝ) (K η σ_seq : ℕ → ℝ)
     (f₀ : Measure (ℝ × ℝ)) :
-    boltzmannTrajectory lam β K η σ_seq f₀ 0 = f₀ := rfl
+    boltzmannTrajectory lam β K η σ_seq f₀ 0 = f₀ :=
+  boltzmannTrajectory_zero lam β K η σ_seq f₀
 
 private lemma boltzmannTrajectory_succ_eq (lam β : ℝ) (K η σ_seq : ℕ → ℝ)
     (f₀ : Measure (ℝ × ℝ)) (t : ℕ) :
     boltzmannTrajectory lam β K η σ_seq f₀ (t + 1) =
       boltzmannStep lam β (K t) (η t) (σ_seq (t + 1))
-        (boltzmannTrajectory lam β K η σ_seq f₀ t) := rfl
+        (boltzmannTrajectory lam β K η σ_seq f₀ t) :=
+  boltzmannTrajectory_succ lam β K η σ_seq f₀ t
 
 /-- Exact skill-rating correlation of a centered bivariate Gaussian
 `bivariateGaussian (bivariateGaussianCov 1 r σ)` with `|r| ≤ 1` and `0 < σ`. -/
@@ -1227,15 +1232,21 @@ theorem suboptimal_fixed_scale_diverges_benchmark :
       Real.sq_sqrt hv0.le, Real.sq_sqrt hv9.le, transitionNum_def, transitionNum_def,
       preScalingVar_def, preScalingVar_def] at hsq
     norm_num at hsq
+  have hf₁ : f₁ = boltzmannStep (99 / 100) 1 (1 / 10) 0 1 f₀ := by
+    simp only [f₁, boltzmannTrajectory_succ_eq, boltzmannTrajectory_zero_eq, K, η₀, σ]
+  have hg₁ : g₁ = boltzmannStep (99 / 100) 1 (1 / 10) (9 / 10) 1 f₀ := by
+    simp only [g₁, boltzmannTrajectory_succ_eq, boltzmannTrajectory_zero_eq, K, η₉, σ]
   have hcorr_f :
       cov[Prod.fst, Prod.snd; f₁] / (Real.sqrt Var[Prod.fst; f₁] * Real.sqrt Var[Prod.snd; f₁]) =
-        transitionPsi (99 / 100) 1 (1 / 10) (1 / 10) 0 1 :=
-    corr_boltzmannStep zero_le_one ⟨by norm_num, by norm_num⟩ (fun h ↦ by norm_num at h)
+        transitionPsi (99 / 100) 1 (1 / 10) (1 / 10) 0 1 := by
+    rw [hf₁]
+    exact corr_boltzmannStep zero_le_one ⟨by norm_num, by norm_num⟩ (fun h ↦ by norm_num at h)
       ⟨by norm_num, by norm_num⟩ (by norm_num) ⟨le_rfl, one_pos⟩ one_pos
   have hcorr_g :
       cov[Prod.fst, Prod.snd; g₁] / (Real.sqrt Var[Prod.fst; g₁] * Real.sqrt Var[Prod.snd; g₁]) =
-        transitionPsi (99 / 100) 1 (1 / 10) (1 / 10) (9 / 10) 1 :=
-    corr_boltzmannStep zero_le_one ⟨by norm_num, by norm_num⟩ (fun h ↦ by norm_num at h)
+        transitionPsi (99 / 100) 1 (1 / 10) (1 / 10) (9 / 10) 1 := by
+    rw [hg₁]
+    exact corr_boltzmannStep zero_le_one ⟨by norm_num, by norm_num⟩ (fun h ↦ by norm_num at h)
       ⟨by norm_num, by norm_num⟩ (by norm_num) ⟨by norm_num, by norm_num⟩ one_pos
   have hcorr_ne : cov[Prod.fst, Prod.snd; f₁] /
         (Real.sqrt Var[Prod.fst; f₁] * Real.sqrt Var[Prod.snd; f₁]) ≠
@@ -1268,7 +1279,8 @@ theorem section41_boltzmannTrajectory :
     (fun _ ↦ rfl) (fun _ ↦ one_pos) t
   have hr_abs : |inducedAccuracy (99 / 100) 1 K σ η 0 t| < 1 := abs_lt.mpr hmain.2.1
   have hcorr := corr_bivariateGaussianCov ⟨hmain.2.1.1.le, hmain.2.1.2.le⟩ one_pos
-  refine ⟨hmain.1, ⟨_, bivariateGaussianCov_one_posSemidef hr_abs.le 1, hmain.1⟩, hr_abs, ?_⟩
+  refine ⟨hmain.1, (isCenteredBivariateGaussian_iff _).mpr
+    ⟨_, bivariateGaussianCov_one_posSemidef hr_abs.le 1, hmain.1⟩, hr_abs, ?_⟩
   rw [hmain.1]; exact hcorr
 
 end Papers.arxiv_2512_22038.MeanFieldRating

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,8 +26,8 @@ structural lemmas. Main declarations: `ShapePos`, `shapeRawNetwork`, `toRawRoote
 `exists_twoChildren_of_reticCount_zero`, `not_reachable_both_children`, `ofRawRootedTree`,
 `ofRootedTree`, `rootedTreeEquivPhylogeneticTree`, `card_rootedTree`.
 
-Source: `main.tex` (`arXiv:2508.21749`), Section 2 (`359-429`)
-and Section 3 (`520-540`). Errata: None.
+Source: `main.tex` (`arXiv:2508.21749v3`), Section 2 (`399-485`)
+and Section 3 (`585-628`).
 -/
 
 public section

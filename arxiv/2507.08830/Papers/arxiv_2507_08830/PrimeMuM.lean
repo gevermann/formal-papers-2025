@@ -50,8 +50,9 @@ consolidation on stranded positions:
    - `isPPosition_mumCompoundDigraph_iff`: under compound consolidation, a position `H` is a
      P-position if and only if `H.prodZMod = 1`.
    - `isPPosition_mumFullDigraph_iff_of_invariant`: under literal turn-consuming consolidation,
-     `IsPPosition` agrees with `prodZMod = 1` on any forward-invariant subset whose non-unit
-     positions all contain a heap strictly greater than `p` (and globally for `p = 2`).
+     `IsPPosition` agrees with `prodZMod = 1` on any forward-invariant subset containing no
+     stranded positions (including globally for `p = 2` and `p = 3`, and on `{H | H.1.card ≤ 1}`
+     for every prime `p`).
 5. **Worked example and consolidation counterexamples (`p = 5`)**:
    - `example_three_five_mod_five`: formalizes the worked game `{6, 6, 6} → {6, 6, 2} → {6, 3, 2}`
      and the stranded consolidation `{2, 2, 2} → {6}` (compound) vs `{2, 2, 2} → {8} → {6}`
@@ -86,7 +87,10 @@ consolidation on stranded positions:
 - `winning_to_losing`, `winning_to_losing_full`, `winning_to_losing_compound`
 - `losing_to_winning`, `losing_to_winning_full`, `losing_to_winning_compound`
 - `isPPosition_mumCompoundDigraph_iff`, `isNPosition_mumCompoundDigraph_iff`
-- `isPPosition_mumFullDigraph_iff_of_invariant`, `isPPosition_mumFullDigraph_two_iff`
+- `winning_to_losing_full_of_not_isStranded`, `isPPosition_mumFullDigraph_iff_of_invariant`,
+  `isPPosition_mumFullDigraph_two_iff`, `isPPosition_mumFullDigraph_three_iff`,
+  `isPPosition_mumFullDigraph_iff_of_card_le_one`,
+  `isPPosition_mumFullDigraph_iff_of_invariant_nonvacuity`
 - `example_three_five_mod_five`, `example_two_two_two_all_sub_moves_prod_four`,
   `erratum_two_two_isPPosition`, `erratum_two_three_isNPosition`,
   `erratum_consolidation_passes_winning_state`,
@@ -123,7 +127,7 @@ consolidation on stranded positions:
 
 namespace Papers.arxiv_2507_08830
 
-@[expose] public section
+public section
 
 open Function
 
@@ -131,7 +135,7 @@ open Function
 
 /-- A multiset `H` of natural numbers is a valid MuM position for modulus `p` if every heap is
 at least `1` and not divisible by `p`. -/
-def IsValidMuMPos (p : ℕ) (H : Multiset ℕ) : Prop :=
+@[expose] def IsValidMuMPos (p : ℕ) (H : Multiset ℕ) : Prop :=
   ∀ h ∈ H, 1 ≤ h ∧ ¬ p ∣ h
 
 /-- Definitional unfolding of `IsValidMuMPos`. -/
@@ -236,7 +240,7 @@ theorem val_injective (p : ℕ) : Function.Injective (fun H : MuMPos p ↦ H.1) 
   fun _ _ h ↦ MuMPos.ext h
 
 /-- The product of all heap sizes in `H : MuMPos p`, reduced modulo `p`. -/
-def prodZMod {p : ℕ} (H : MuMPos p) : ZMod p :=
+@[expose] def prodZMod {p : ℕ} (H : MuMPos p) : ZMod p :=
   (H.1.prod : ZMod p)
 
 end MuMPos
@@ -261,7 +265,7 @@ theorem prodZMod_ne_zero {p : ℕ} [Fact p.Prime] (H : MuMPos p) : H.prodZMod �
 /-- Legal single-heap subtraction relation on multisets for modulus `p`: `H'` is obtained from `H`
 by choosing `h ∈ H` and `1 ≤ r < p` with `r < h` and `¬ p ∣ (h - r)`, and replacing `h` with
 `h - r`. -/
-def MuMSubRel (p : ℕ) (H H' : Multiset ℕ) : Prop :=
+@[expose] def MuMSubRel (p : ℕ) (H H' : Multiset ℕ) : Prop :=
   ∃ h ∈ H, ∃ r : ℕ, 1 ≤ r ∧ r < p ∧ r < h ∧ ¬ p ∣ (h - r) ∧ H' = (h - r) ::ₘ (H.erase h)
 
 /-- Definitional unfolding of `MuMSubRel`. -/
@@ -277,7 +281,7 @@ theorem IsValidMuMPos.of_mumSubRel {p : ℕ} {H H' : Multiset ℕ} (hH : IsValid
   exact (hH.erase _).cons (by omega) hndvd
 
 /-- The game digraph on `MuMPos p` whose arcs are legal single-heap subtraction moves. -/
-def mumSubDigraph (p : ℕ) : Digraph (MuMPos p) where
+@[expose] def mumSubDigraph (p : ℕ) : Digraph (MuMPos p) where
   Adj H H' := MuMSubRel p H.1 H'.1
 
 /-- Adjacency characterization for `mumSubDigraph`. -/
@@ -324,7 +328,7 @@ theorem mumSubDigraph_isOutLocallyFinite (p : ℕ) :
 
 /-- A valid MuM position `H` is *stranded* if `H.prodZMod ≠ 1`, every heap in `H` is strictly
 smaller than `p`, and no legal subtraction move from `H` reaches a position with `prodZMod = 1`. -/
-def IsStranded (p : ℕ) (H : MuMPos p) : Prop :=
+@[expose] def IsStranded (p : ℕ) (H : MuMPos p) : Prop :=
   H.prodZMod ≠ 1 ∧ (∀ h ∈ H.1, h < p) ∧ (∀ H', (mumSubDigraph p).Adj H H' → H'.prodZMod ≠ 1)
 
 /-- Definitional unfolding of `IsStranded`. -/
@@ -367,7 +371,7 @@ theorem two_le_card_of_isStranded {p : ℕ} [hp : Fact p.Prime] {H : MuMPos p}
 
 /-- The game digraph for MuM with literal turn-consuming product consolidation: from a stranded
 position `H`, a player may spend a turn replacing `H` with the singleton `{H.1.prod}`. -/
-def mumFullDigraph (p : ℕ) : Digraph (MuMPos p) where
+@[expose] def mumFullDigraph (p : ℕ) : Digraph (MuMPos p) where
   Adj H H' := (mumSubDigraph p).Adj H H' ∨ (IsStranded p H ∧ H'.1 = {H.1.prod})
 
 /-- Adjacency characterization for `mumFullDigraph`. -/
@@ -412,7 +416,7 @@ theorem mumFullDigraph_isOutLocallyFinite (p : ℕ) :
 /-- The game digraph for MuM with repaired compound consolidation: from a stranded position `H`,
 a player consolidates `H` to `Hc` with `Hc.1 = {H.1.prod}` and immediately performs a legal
 subtraction move from `Hc` to `H'`. -/
-def mumCompoundDigraph (p : ℕ) : Digraph (MuMPos p) where
+@[expose] def mumCompoundDigraph (p : ℕ) : Digraph (MuMPos p) where
   Adj H H' :=
     (mumSubDigraph p).Adj H H' ∨
       (IsStranded p H ∧ ∃ Hc : MuMPos p, Hc.1 = {H.1.prod} ∧ (mumSubDigraph p).Adj Hc H')
@@ -629,21 +633,37 @@ theorem isPPosition_mumCompoundDigraph_iff {p : ℕ} [hp : Fact p.Prime] (H : Mu
 theorem isNPosition_mumCompoundDigraph_iff {p : ℕ} [Fact p.Prime] (H : MuMPos p) :
     (mumCompoundDigraph p).IsNPosition (mumCompoundDigraph_wellFounded_flip p) H ↔
       H.prodZMod ≠ 1 := by
-  rw [Digraph.isNPosition_iff_not_isPPosition, isPPosition_mumCompoundDigraph_iff]
+  rw [Digraph.isNPosition_iff_not_isPPosition, isPPosition_mumCompoundDigraph_iff H]
+
+/-- If `p` is prime, `H.prodZMod ≠ 1`, and `H` is not stranded, then there is a legal move in
+`mumFullDigraph p` from `H` to a position `H'` with `H'.prodZMod = 1`. -/
+theorem winning_to_losing_full_of_not_isStranded {p : ℕ} [Fact p.Prime] {H : MuMPos p}
+    (hP : H.prodZMod ≠ 1) (hns : ¬ IsStranded p H) :
+    ∃ H', (mumFullDigraph p).Adj H H' ∧ H'.prodZMod = 1 := by
+  by_cases hgt : ∃ h ∈ H.1, p < h
+  · exact winning_to_losing_full hP hgt
+  · have hlt : ∀ h ∈ H.1, h < p := by
+      intro h hh
+      have hle : h ≤ p := not_lt.mp fun hlt' ↦ hgt ⟨h, hh, hlt'⟩
+      have hne : h ≠ p := fun heq ↦ H.2.not_dvd hh (heq ▸ dvd_refl p)
+      omega
+    by_contra hnone
+    apply hns
+    exact ⟨hP, hlt, fun H' hadj hP' ↦ hnone ⟨H', .inl hadj, hP'⟩⟩
 
 /-- **Relative Berge Kernel (Turn-Consuming Consolidation).** On any forward-invariant subset `D`
-of `MuMPos p` in which every position with `H.prodZMod ≠ 1` has at least one heap strictly greater
-than `p`, `IsPPosition` in `mumFullDigraph p` agrees with `H.prodZMod = 1`. -/
+of `MuMPos p` containing no stranded positions, `IsPPosition` in `mumFullDigraph p` agrees with
+`H.prodZMod = 1`. -/
 theorem isPPosition_mumFullDigraph_iff_of_invariant {p : ℕ} [Fact p.Prime]
     {D : Set (MuMPos p)}
     (hD : ∀ ⦃H H' : MuMPos p⦄, H ∈ D → (mumFullDigraph p).Adj H H' → H' ∈ D)
-    (hgt : ∀ ⦃H : MuMPos p⦄, H ∈ D → H.prodZMod ≠ 1 → ∃ h ∈ H.1, p < h)
+    (hns : ∀ ⦃H : MuMPos p⦄, H ∈ D → ¬ IsStranded p H)
     {H : MuMPos p} (hH : H ∈ D) :
     (mumFullDigraph p).IsPPosition (mumFullDigraph_wellFounded_flip p) H ↔
       H.prodZMod = 1 :=
   Digraph.isPPosition_iff_of_invariant (mumFullDigraph_wellFounded_flip p) hD
     (fun _ _ _ hP hadj ↦ losing_to_winning_full hP hadj)
-    (fun _ hXD hP ↦ winning_to_losing_full hP (hgt hXD hP)) hH
+    (fun _ hXD hP ↦ winning_to_losing_full_of_not_isStranded hP (hns hXD)) hH
 
 private lemma prod_zmod_two_eq_one (M : Multiset ℕ) (hM : IsValidMuMPos 2 M) :
     (M.prod : ZMod 2) = 1 := by
@@ -667,8 +687,153 @@ theorem isPPosition_mumFullDigraph_two_iff (H : MuMPos 2) :
       H.prodZMod = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine isPPosition_mumFullDigraph_iff_of_invariant (D := Set.univ)
-    (fun _ _ _ _ ↦ Set.mem_univ _) (fun X _ hP ↦ ?_) (Set.mem_univ H)
-  exact absurd (prod_zmod_two_eq_one X.1 X.2) hP
+    (fun _ _ _ _ ↦ Set.mem_univ _) (fun X _ hstr ↦ ?_) (Set.mem_univ H)
+  exact hstr.1 (prod_zmod_two_eq_one X.1 X.2)
+
+private lemma not_isStranded_three (H : MuMPos 3) : ¬ IsStranded 3 H := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  rintro ⟨hP, hlt, hno⟩
+  have h2mem : (2 : ℕ) ∈ H.1 := by
+    by_contra h2
+    have hall1 : ∀ h ∈ H.1, h = 1 := by
+      intro h hh
+      have h1 := H.2.pos hh
+      have hlt3 := hlt h hh
+      have hne2 : h ≠ 2 := fun heq ↦ h2 (heq ▸ hh)
+      omega
+    apply hP
+    rw [prodZMod_def, Multiset.prod_eq_one hall1, Nat.cast_one]
+  let H' : MuMPos 3 := ⟨1 ::ₘ (H.1.erase 2),
+    (H.2.erase 2).cons le_rfl Nat.prime_three.not_dvd_one⟩
+  have hadj : (mumSubDigraph 3).Adj H H' :=
+    ⟨2, h2mem, 1, le_rfl, by decide, by decide, by decide, rfl⟩
+  have hH_prod : H.prodZMod = (2 : ZMod 3) * H'.prodZMod := by
+    conv_lhs =>
+      rw [prodZMod_def, ← Multiset.cons_erase h2mem, Multiset.prod_cons, Nat.cast_mul]
+    rw [prodZMod_mk, Multiset.prod_cons, Nat.cast_mul, Nat.cast_one, one_mul, Nat.cast_ofNat]
+  have hne0 : H.prodZMod ≠ 0 := prodZMod_ne_zero H
+  have hval_lt : H.prodZMod.val < 3 := ZMod.val_lt H.prodZMod
+  have hval2 : H.prodZMod.val = 2 := by
+    rcases (by omega : H.prodZMod.val = 0 ∨ H.prodZMod.val = 1 ∨ H.prodZMod.val = 2) with
+      h0 | h1 | h2
+    · exact absurd (by rw [← ZMod.natCast_zmod_val H.prodZMod, h0]; rfl) hne0
+    · exact absurd (by rw [← ZMod.natCast_zmod_val H.prodZMod, h1]; rfl) hP
+    · exact h2
+  have hH2 : H.prodZMod = 2 := by
+    rw [← ZMod.natCast_zmod_val H.prodZMod, hval2]
+    rfl
+  have hmul : (2 : ZMod 3) * H'.prodZMod = (2 : ZMod 3) * 1 := by
+    rw [mul_one, ← hH_prod, hH2]
+  have h2ne0 : (2 : ZMod 3) ≠ 0 := by
+    rw [ne_eq, ← Nat.cast_two, ZMod.natCast_eq_zero_iff]
+    decide
+  exact hno H' hadj (mul_left_cancel₀ h2ne0 hmul)
+
+/-- For modulus `p = 3`, no position is stranded, so `IsPPosition` in `mumFullDigraph 3` agrees
+globally with `H.prodZMod = 1`. -/
+theorem isPPosition_mumFullDigraph_three_iff (H : MuMPos 3) :
+    (mumFullDigraph 3).IsPPosition (mumFullDigraph_wellFounded_flip 3) H ↔
+      H.prodZMod = 1 := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  exact isPPosition_mumFullDigraph_iff_of_invariant (D := Set.univ)
+    (fun _ _ _ _ ↦ Set.mem_univ _) (fun X _ ↦ not_isStranded_three X) (Set.mem_univ H)
+
+private lemma card_le_one_invariant {p : ℕ} [Fact p.Prime] :
+    ∀ ⦃H H' : MuMPos p⦄, H.1.card ≤ 1 → (mumFullDigraph p).Adj H H' → H'.1.card ≤ 1 := by
+  intro H H' hcard hadj
+  rcases hadj with hsub | ⟨hstr, _⟩
+  · rwa [mumSubDigraph_card_eq hsub]
+  · have h2 := two_le_card_of_isStranded hstr
+    omega
+
+/-- For any prime modulus `p`, positions with at most one heap form a forward-invariant
+non-stranded subset of `mumFullDigraph p`, so `IsPPosition` agrees with `H.prodZMod = 1`. -/
+theorem isPPosition_mumFullDigraph_iff_of_card_le_one {p : ℕ} [Fact p.Prime]
+    {H : MuMPos p} (hcard : H.1.card ≤ 1) :
+    (mumFullDigraph p).IsPPosition (mumFullDigraph_wellFounded_flip p) H ↔
+      H.prodZMod = 1 :=
+  isPPosition_mumFullDigraph_iff_of_invariant (D := {X : MuMPos p | X.1.card ≤ 1})
+    (fun _ _ hX hadj ↦ card_le_one_invariant hX hadj)
+    (fun X (hX : X.1.card ≤ 1) hstr ↦ absurd (two_le_card_of_isStranded hstr) (by omega))
+    hcard
+
+/-- **Non-Vacuity of `isPPosition_mumFullDigraph_iff_of_invariant`.** For every prime `p ≥ 3`,
+`D = {H : MuMPos p | H.1.card ≤ 1}` satisfies the hypotheses of
+`isPPosition_mumFullDigraph_iff_of_invariant` and contains both a non-sink P-position `{p + 1}`
+and a non-sink N-position `{2}`. -/
+theorem isPPosition_mumFullDigraph_iff_of_invariant_nonvacuity {p : ℕ} [hp : Fact p.Prime]
+    (hp3 : 3 ≤ p) :
+    let D : Set (MuMPos p) := {H | H.1.card ≤ 1}
+    (∀ ⦃H H' : MuMPos p⦄, H ∈ D → (mumFullDigraph p).Adj H H' → H' ∈ D) ∧
+    (∀ ⦃H : MuMPos p⦄, H ∈ D → ¬ IsStranded p H) ∧
+    ∃ Hₚ Hₙ : MuMPos p,
+      Hₚ ∈ D ∧ Hₙ ∈ D ∧
+      Hₚ.1 = {p + 1} ∧ Hₙ.1 = {2} ∧
+      ¬ (mumFullDigraph p).IsSink Hₚ ∧
+      ¬ (mumFullDigraph p).IsSink Hₙ ∧
+      (mumFullDigraph p).IsPPosition (mumFullDigraph_wellFounded_flip p) Hₚ ∧
+      (mumFullDigraph p).IsNPosition (mumFullDigraph_wellFounded_flip p) Hₙ := by
+  refine ⟨fun _ _ hH hadj ↦ card_le_one_invariant hH hadj,
+    fun X (hH : X.1.card ≤ 1) hstr ↦ absurd (two_le_card_of_isStranded hstr) (by omega), ?_⟩
+  have hndvd_p1 : ¬ p ∣ (p + 1) := by
+    intro hd
+    have h1 : p ∣ 1 := (Nat.dvd_add_right (dvd_refl p)).mp hd
+    exact hp.out.not_dvd_one h1
+  have hndvd_2 : ¬ p ∣ 2 := fun hd ↦ by
+    have hle := Nat.le_of_dvd (by decide) hd
+    omega
+  let Hₚ : MuMPos p := ⟨{p + 1}, isValidMuMPos_singleton.mpr ⟨by omega, hndvd_p1⟩⟩
+  let Hₙ : MuMPos p := ⟨{2}, isValidMuMPos_singleton.mpr ⟨by decide, hndvd_2⟩⟩
+  let H₁ : MuMPos p := ⟨{1}, isValidMuMPos_singleton.mpr ⟨le_rfl, hp.out.not_dvd_one⟩⟩
+  have hHp_card : Hₚ.1.card ≤ 1 := by simp [Hₚ]
+  have hHn_card : Hₙ.1.card ≤ 1 := by simp [Hₙ]
+  have hHp_nsink : ¬ (mumFullDigraph p).IsSink Hₚ := by
+    intro hsink
+    have hadj : (mumSubDigraph p).Adj Hₚ Hₙ := by
+      refine ⟨p + 1, Multiset.mem_singleton_self _, p - 1, by omega, by omega, by omega, ?_, ?_⟩
+      · have hsub : (p + 1) - (p - 1) = 2 := by omega
+        rwa [hsub]
+      · have hsub : (p + 1) - (p - 1) = 2 := by omega
+        have her : ({p + 1} : Multiset ℕ).erase (p + 1) = 0 :=
+          Multiset.erase_cons_head (p + 1) 0
+        change ({2} : Multiset ℕ) = ((p + 1) - (p - 1)) ::ₘ ({p + 1} : Multiset ℕ).erase (p + 1)
+        rw [hsub, her]
+        rfl
+    exact hsink Hₙ (.inl hadj)
+  have hHn_nsink : ¬ (mumFullDigraph p).IsSink Hₙ := by
+    intro hsink
+    have hadj : (mumSubDigraph p).Adj Hₙ H₁ := by
+      refine ⟨2, Multiset.mem_singleton_self _, 1, le_rfl, by omega, by decide, ?_, ?_⟩
+      · exact hp.out.not_dvd_one
+      · have her : ({2} : Multiset ℕ).erase 2 = 0 := Multiset.erase_cons_head 2 0
+        change ({1} : Multiset ℕ) = (2 - 1) ::ₘ ({2} : Multiset ℕ).erase 2
+        rw [her]
+        rfl
+    exact hsink H₁ (.inl hadj)
+  have hHp_prod : Hₚ.prodZMod = 1 := by
+    rw [prodZMod_def]
+    simp [Hₚ]
+  have hHn_prod : Hₙ.prodZMod ≠ 1 := by
+    intro heq
+    rw [prodZMod_def] at heq
+    simp only [Hₙ, Multiset.prod_singleton, Nat.cast_ofNat] at heq
+    have h1 : ((1 : ℕ) : ZMod p) = 0 := by
+      rw [Nat.cast_one]
+      have h21 : (2 : ZMod p) = 1 + 1 := by ring
+      rw [h21] at heq
+      have heq' : (1 : ZMod p) + 1 = 1 + 0 := by
+        rw [add_zero]
+        exact heq
+      exact add_left_cancel heq'
+    rw [ZMod.natCast_eq_zero_iff] at h1
+    exact hp.out.not_dvd_one h1
+  have hHp_P : (mumFullDigraph p).IsPPosition (mumFullDigraph_wellFounded_flip p) Hₚ :=
+    (isPPosition_mumFullDigraph_iff_of_card_le_one hHp_card).mpr hHp_prod
+  have hHn_N : (mumFullDigraph p).IsNPosition (mumFullDigraph_wellFounded_flip p) Hₙ := by
+    rw [Digraph.isNPosition_iff_not_isPPosition,
+      isPPosition_mumFullDigraph_iff_of_card_le_one hHn_card]
+    exact hHn_prod
+  exact ⟨Hₚ, Hₙ, hHp_card, hHn_card, rfl, rfl, hHp_nsink, hHn_nsink, hHp_P, hHn_N⟩
 
 /-! ### 5. Worked example and turn-consuming consolidation counterexamples (`p = 5`) -/
 
@@ -1068,7 +1233,7 @@ theorem isPPosition_subGame_iff (k h : ℕ) :
 
 /-- The translated single-heap subtraction game on `{h : ℕ // 1 ≤ h}` with terminal position `1`
 and legal reductions in `{1, ..., k}`. -/
-def translatedSubDigraph (k : ℕ) : Digraph {h : ℕ // 1 ≤ h} where
+@[expose] def translatedSubDigraph (k : ℕ) : Digraph {h : ℕ // 1 ≤ h} where
   Adj u v := v.1 < u.1 ∧ u.1 - v.1 ∈ Set.Icc 1 k
 
 /-- Adjacency characterization for `translatedSubDigraph`. -/
@@ -1095,7 +1260,7 @@ theorem translatedSubDigraph_isOutLocallyFinite (k : ℕ) :
 
 /-- The offset isomorphism `h ↦ h - 1` from `translatedSubDigraph k` (terminal `1`) to
 `Combinatorics.subtractionDigraph (Set.Icc 1 k)` (terminal `0`). -/
-def translatedSubDigraphIso (k : ℕ) :
+@[expose] def translatedSubDigraphIso (k : ℕ) :
     (translatedSubDigraph k).Iso (Combinatorics.subtractionDigraph (Set.Icc 1 k)) where
   toFun h := h.1 - 1
   invFun n := ⟨n + 1, Nat.succ_pos n⟩
@@ -1156,6 +1321,10 @@ theorem isPPosition_translatedSubDigraph_iff_mod_eq_one {k : ℕ} (hk : 0 < k)
       (Nat.div_add_mod h.1 (k + 1)).symm
     have hsub : h.1 - 1 = (k + 1) * (h.1 / (k + 1)) := by omega
     rw [hsub, Nat.mul_mod_right]
+
+attribute [nolint defsWithUnderscore]
+  IsValidMuMPos MuMPos.val instInhabitedMuMPos MuMPos.prodZMod MuMSubRel mumSubDigraph
+  IsStranded mumFullDigraph mumCompoundDigraph translatedSubDigraph translatedSubDigraphIso
 
 end
 

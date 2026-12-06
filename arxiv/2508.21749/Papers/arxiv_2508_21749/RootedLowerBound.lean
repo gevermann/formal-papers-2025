@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,14 +11,15 @@ module
    original authors is implied. See README.md.
 -/
 
-
-public import Papers.arxiv_2508_21749.Bounds
 public import Papers.arxiv_2508_21749.RootedDefs
-public import Papers.arxiv_2508_21749.RootedAugment
-public import Papers.arxiv_2508_21749.RootedTreeEquiv
-public import Papers.arxiv_2508_21749.RootedNetworks
-public import Papers.arxiv_2508_21749.RootedSwitching
 public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Papers.arxiv_2508_21749.Bounds
+import Papers.arxiv_2508_21749.RootedAugment
+import Papers.arxiv_2508_21749.RootedTreeEquiv
+import Papers.arxiv_2508_21749.RootedNetworks
+import Papers.arxiv_2508_21749.RootedSwitching
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Choose.Basic
@@ -26,10 +27,11 @@ import Mathlib.Data.Nat.Choose.Basic
 /-!
 # Rooted Network Reticulation Lower Bound and Corollaries
 
-Formalizes the sharp repair of `obs:num-trees` (`obs_num_trees`), Theorem `thm:r-bound`
-(`minRootedRetic`, `thm_r_bound`, `thm_r_bound_isBigO`), and Corollaries `cor:t-const`
-(`cor_t_const`), `cor:t-below-log` (`cor_t_below_log`), and `cor:t-log` (`cor_t_log`) from
-Section 3 (`main.tex:823-916`, `arXiv:2508.21749`).
+Formalizes the sharp repair of Observation 8 (`obs:num-trees`, `obs_num_trees`), Theorem 9
+(`thm:r-bound`, `minRootedRetic`, `minRootedRetic_isLeast`, `thm_r_bound`, `thm_r_bound_exists`,
+`thm_r_bound_isBigO`, `thm_r_bound_lower_isBigO`), and Corollaries 10–12 (`cor:t-const` /
+`cor_t_const`, `cor:t-below-log` / `cor_t_below_log`, `cor:t-log` / `cor_t_log`) from Section 3
+(`main.tex:873-961`, `arXiv:2508.21749v3`).
 -/
 
 public section
@@ -58,7 +60,7 @@ theorem nat_choose_ge_div_pow {M k : ℕ} (hk1 : 1 ≤ k) (hkM : k ≤ M) :
   exact_mod_cast Nat.le_of_mul_le_mul_right
     (hprod.trans_eq (by ring) : M ^ k * k ! ≤ k ^ k * M.choose k * k !) (Nat.factorial_pos k)
 
-/-- Sharp repair of Observation `obs:num-trees` (`main.tex:823-836`): for `n ≥ 5` and
+/-- Sharp repair of Observation 8 (`obs:num-trees`, `main.tex:873-885`): for `n ≥ 5` and
 `1 ≤ t ≤ (2 * n - 3)‼`, the number of `t`-element sets of rooted trees on `n` leaves is
 `((2n - 3)‼).choose t ≥ ((2n - 3)‼ / t)^t > (n / 2)^(t * n) / t^t`. -/
 theorem obs_num_trees {n t : ℕ} (hn : 5 ≤ n) (ht : 1 ≤ t) (ht_le : t ≤ (2 * n - 3)‼) : by
@@ -102,7 +104,18 @@ theorem minRootedRetic_le {n t : ℕ} (hn : 2 ≤ n) (ht : 1 ≤ t) :
     minRootedRetic n t ≤ (t - 1) * n := by
   classical exact Nat.sInf_le fun _ hS ↦ trivialRootedNetwork_exists hn ht _ hS.le
 
-private lemma exists_treeSet_ge_minRootedRetic {n t : ℕ} (hn : 2 ≤ n)
+/-- `minRootedRetic n t` is the least integer `r` such that every `t`-element set of rooted trees
+on `n` leaves is displayed by some rooted binary network with `r` reticulations (`n ≥ 2, t ≥ 1`). -/
+theorem minRootedRetic_isLeast {n t : ℕ} (hn : 2 ≤ n) (ht : 1 ≤ t) :
+    IsLeast {r : ℕ | ∀ S : Finset (RootedTree n), S.card = t →
+      ∃ N : RootedNetwork n r, ∀ T ∈ S, N.Displays T} (minRootedRetic n t) := by
+  classical
+  exact ⟨fun S hS ↦ minRootedRetic_spec hn ht S hS, fun _ hr ↦ Nat.sInf_le hr⟩
+
+/-- Existential characterization of `minRootedRetic n t` when `t ≤ (2 * n - 3)‼` (`n ≥ 2`):
+there exists a `t`-element set `S` of rooted trees that no network with fewer than
+`minRootedRetic n t` reticulations displays. -/
+theorem exists_treeSet_ge_minRootedRetic {n t : ℕ} (hn : 2 ≤ n)
     (ht_le : t ≤ (2 * n - 3)‼) : ∃ S : Finset (RootedTree n), S.card = t ∧
       ∀ r (N : RootedNetwork n r), (∀ T ∈ S, N.Displays T) → minRootedRetic n t ≤ r := by
   classical
@@ -132,7 +145,7 @@ private lemma factorial_pred_mul_pow_lt {r : ℕ} (hr : 1 ≤ r) :
       (by positivity) (by positivity)
   all_goals norm_num [Nat.factorial]
 
-/-- Theorem `thm:r-bound` (`main.tex:840-885`): for all `n ≥ 6` and `t ≥ 1`, `minRootedRetic n t`
+/-- Theorem 9 (`thm:r-bound`, `main.tex:889-933`): for all `n ≥ 6` and `t ≥ 1`, `minRootedRetic n t`
 exceeds `((t - 1)n lg n - 6tn - t lg t) / (lg n + t + lg t)`, and the gap from `(t - 1)n` is at
 most `9 * n * t^2 / (lg n + t)`. -/
 theorem thm_r_bound {n t : ℕ} (hn : 6 ≤ n) (ht : 1 ≤ t) :
@@ -236,7 +249,21 @@ theorem thm_r_bound {n t : ℕ} (hn : 6 ≤ n) (ht : 1 ≤ t) :
     exact (div_le_div_of_nonneg_right (by linarith) hden_pos.le).trans
       (div_le_div_of_nonneg_left (by positivity) hden1_pos (by linarith))
 
-/-- Asymptotic `O(n * t^2 / (lg n + t))` error bound in `thm:r-bound` (`main.tex:849`). -/
+/-- Existential form of Theorem 9 (`thm:r-bound`, `main.tex:889-933`): for all `n ≥ 6` and
+`1 ≤ t ≤ (2 * n - 3)‼`, there exists a `t`-element set of rooted trees on `n` leaves whose
+displaying networks all have strictly more than
+`((t - 1)n lg n - 6tn - t lg t) / (lg n + t + lg t)` reticulations. -/
+theorem thm_r_bound_exists {n t : ℕ} (hn : 6 ≤ n) (ht : 1 ≤ t) (ht_le : t ≤ (2 * n - 3)‼) :
+    ∃ S : Finset (RootedTree n), S.card = t ∧
+      ∀ r (N : RootedNetwork n r), (∀ T ∈ S, N.Displays T) →
+        ((t - 1 : ℝ) * n * Real.logb 2 n - 6 * t * n - t * Real.logb 2 t) /
+          (Real.logb 2 n + t + Real.logb 2 t) < r := by
+  obtain ⟨S, hS, hmin⟩ := exists_treeSet_ge_minRootedRetic (by omega) ht_le
+  refine ⟨S, hS, fun r N hdisp ↦ ?_⟩
+  exact (thm_r_bound hn ht).1.trans_le (Nat.cast_le.mpr (hmin r N hdisp))
+
+/-- Asymptotic `O(n * t^2 / (lg n + t))` error bound in Theorem 9 (`thm:r-bound`,
+`main.tex:897, 930`). -/
 theorem thm_r_bound_isBigO :
     (fun p : ℕ × ℕ ↦ ((p.2 : ℝ) - 1) * p.1 - (minRootedRetic p.1 p.2 : ℝ)) =O[atTop ×ˢ atTop]
       (fun p : ℕ × ℕ ↦ (p.1 : ℝ) * (p.2 : ℝ) ^ 2 / (Real.logb 2 p.1 + p.2)) := by
@@ -254,6 +281,35 @@ theorem thm_r_bound_isBigO :
     show 9 * ((n : ℝ) * (t : ℝ) ^ 2 / (Real.logb 2 n + t)) =
       9 * ((n : ℝ) * (t : ℝ) ^ 2) / (Real.logb 2 n + t) by ring]
   linarith [hrb.1, hrb.2]
+
+/-- Asymptotic `∈ (t - 1)n - O(n * t^2 / (lg n + t))` membership of the explicit lower-bound
+expression in Theorem 9 (`thm:r-bound`, `main.tex:897`). -/
+theorem thm_r_bound_lower_isBigO :
+    (fun p : ℕ × ℕ ↦ ((p.2 : ℝ) - 1) * p.1 -
+      (((p.2 : ℝ) - 1) * p.1 * Real.logb 2 p.1 - 6 * p.2 * p.1 - p.2 * Real.logb 2 p.2) /
+        (Real.logb 2 p.1 + p.2 + Real.logb 2 p.2)) =O[atTop ×ˢ atTop]
+      (fun p : ℕ × ℕ ↦ (p.1 : ℝ) * (p.2 : ℝ) ^ 2 / (Real.logb 2 p.1 + p.2)) := by
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨9, ((eventually_ge_atTop 6).prod_mk (eventually_ge_atTop 1)).mono fun ⟨n, t⟩ ⟨hn, ht⟩ ↦
+      ?_⟩
+  dsimp only at hn ht ⊢
+  have hlogn : 0 < Real.logb 2 n :=
+    Real.logb_pos (by norm_num) (by exact_mod_cast (by omega : 1 < n))
+  have hlogt : 0 ≤ Real.logb 2 t := Real.logb_nonneg (by norm_num) (by exact_mod_cast ht)
+  have hden : 0 < Real.logb 2 n + t + Real.logb 2 t := by positivity
+  have hdiff_nn : 0 ≤ ((t : ℝ) - 1) * n -
+      (((t : ℝ) - 1) * n * Real.logb 2 n - 6 * t * n - t * Real.logb 2 t) /
+        (Real.logb 2 n + t + Real.logb 2 t) := by
+    rw [show ((t : ℝ) - 1) * n - ((t - 1 : ℝ) * n * Real.logb 2 n - 6 * t * n -
+        t * Real.logb 2 t) / (Real.logb 2 n + t + Real.logb 2 t) =
+      (((t : ℝ) - 1) * n * (t + Real.logb 2 t) + 6 * t * n + t * Real.logb 2 t) /
+        (Real.logb 2 n + t + Real.logb 2 t) by field_simp; ring]
+    have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
+    positivity
+  rw [Real.norm_of_nonneg hdiff_nn, Real.norm_of_nonneg (by positivity),
+    show 9 * ((n : ℝ) * (t : ℝ) ^ 2 / (Real.logb 2 n + t)) =
+      9 * ((n : ℝ) * (t : ℝ) ^ 2) / (Real.logb 2 n + t) by ring]
+  exact (thm_r_bound hn ht).2
 
 private lemma tendsto_logb2_atTop : Tendsto (fun n : ℕ ↦ Real.logb 2 n) atTop atTop := by
   simpa only [Real.logb, Function.comp_def] using
@@ -297,8 +353,8 @@ private lemma eventually_display_sub_err {t : ℕ → ℕ}
     refine ⟨∅, by simp [ht0], fun r _ _ ↦ ?_⟩; simp [rootedErr, ht0]
     linarith [show (0 : ℝ) ≤ n from Nat.cast_nonneg _, show (0 : ℝ) ≤ r from Nat.cast_nonneg _]
 
-/-- Corollary `cor:t-const` (`main.tex:888-893`): if `t = o(√(lg n))`, there exists a sequence of
-tree sets of size `t n` requiring `(t n - 1) * n - o(n)` reticulations. -/
+/-- Corollary 10 (`cor:t-const`, `main.tex:936-940`): if `t = o(√(lg n))`, there exists a
+sequence of tree sets of size `t n` requiring `(t n - 1) * n - o(n)` reticulations. -/
 theorem cor_t_const {t : ℕ → ℕ}
     (ht : (fun n ↦ (t n : ℝ)) =o[atTop] fun n ↦ Real.sqrt (Real.logb 2 n)) :
     ∃ err : ℕ → ℝ, err =o[atTop] (fun n ↦ (n : ℝ)) ∧
@@ -327,8 +383,8 @@ theorem cor_t_const {t : ℕ → ℕ}
       _ = c * (n : ℝ) := by field_simp
   · dsimp only [rootedErr]; rw [ite_eq_right ht1, norm_zero]; positivity
 
-/-- Corollary `cor:t-below-log` (`main.tex:897-902`): if `t = o(lg n)`, there exists a sequence of
-tree sets of size `t n` requiring `(t n - 1) * n - o(t n * n)` reticulations. -/
+/-- Corollary 11 (`cor:t-below-log`, `main.tex:944-948`): if `t = o(lg n)`, there exists a
+sequence of tree sets of size `t n` requiring `(t n - 1) * n - o(t n * n)` reticulations. -/
 theorem cor_t_below_log {t : ℕ → ℕ}
     (ht : (fun n ↦ (t n : ℝ)) =o[atTop] fun n ↦ Real.logb 2 n) :
     ∃ err : ℕ → ℝ, err =o[atTop] (fun n ↦ (t n : ℝ) * n) ∧
@@ -349,9 +405,10 @@ theorem cor_t_below_log {t : ℕ → ℕ}
       _ = c * ((t n : ℝ) * n) := by field_simp
   · dsimp only [rootedErr]; rw [ite_eq_right ht1, norm_zero]; positivity
 
-/-- Corollary `cor:t-log` (`main.tex:906-916`): for any constant `c > 0` and `t n = ⌊c * lg n⌋₊`,
-tree sets of size `t n` require `> ((c lg n - 1) n lg n - O(n lg n)) / ((c + 1) lg n + o(lg n))`
-reticulations, hence `> (c / (c + 1) - ε) * n * lg n` eventually, with `c / (c + 1) → 1`. -/
+/-- Corollary 12 (`cor:t-log`, `main.tex:952-961`): for any constant `c > 0` and
+`t n = ⌊c * lg n⌋₊`, tree sets of size `t n` require
+`> ((c lg n - 1) n lg n - O(n lg n)) / ((c + 1) lg n + o(lg n))` reticulations, hence
+`> (c / (c + 1) - ε) * n * lg n` eventually, with `c / (c + 1) → 1`. -/
 theorem cor_t_log {c : ℝ} (hc : 0 < c) :
     let t : ℕ → ℕ := fun n ↦ ⌊c * Real.logb 2 n⌋₊
     (∃ (numErr denErr : ℕ → ℝ),

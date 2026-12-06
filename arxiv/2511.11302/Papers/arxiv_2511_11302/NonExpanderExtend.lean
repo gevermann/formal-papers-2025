@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junqing Cai, Guanghui Wang, Yun Wang,
    Zhiwei Zhang, "Ore-type condition for antidirected Hamilton cycles in oriented graphs",
-   arXiv:2511.11302, https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
+   arXiv:2511.11302 (v2), https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -45,7 +45,7 @@ oriented graphs* (`arXiv:2511.11302`):
 
 - `arXiv:2511.11302`
   `Ore-type_condition_for_antidirected_Hamilton_cycles_in_oriented_graphs.tex`:
-  - Section 4 (`\label{THM:non-expander-case}`, lines 849–867):
+  - Section 4 (Theorem 4.1, lines 849–867):
     `glue_altPath_orientedPath_to_antidirectedCycle`,
     `extend_odd_altPath_covering_D_subset`, `extend_even_altPath_covering_B_subset`.
 

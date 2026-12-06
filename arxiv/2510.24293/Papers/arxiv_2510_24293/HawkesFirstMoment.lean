@@ -15,18 +15,19 @@ module
      from the source preprint above. No endorsement by the original authors is implied. -/
 
 public import Papers.arxiv_2510_24293.HawkesMeanIntensity
-public import Papers.arxiv_2510_24293.ScalingAsymptotics
 
 import Mathlib.MeasureTheory.Integral.Prod
+import Papers.arxiv_2510_24293.HawkesThinningMeasurability
+import Papers.arxiv_2510_24293.ScalingAsymptotics
 
 /-!
 # First-Moment Volterra Equation and Renewal Scaling for Marked Hawkes Counts
 
 Derives the first-moment compensator formula `(3.11)` / `(3.15)` for $\mathbb{E}[N(t, A)]$,
-establishes the Volterra convolution equation of Lemma 3.1 (`\label{lem:0}`, `(3.10)`), solves
-it explicitly via the resolvent in Lemma 3.2 (`\label{lem:1}`, `(3.14)`), and proves uniform
-first-moment functional LLN scaling in Lemma 3.3 (`\label{lem:2}`, `(3.16)`) and Remark 3.4
-(`\label{Lem2-lambda}`, `(3.19)`) of `arXiv:2510.24293v1` (Section 3).
+establishes the Volterra convolution equation of Lemma 3.1 (`(3.10)`), solves
+it explicitly via the resolvent in Lemma 3.2 (`(3.13)`), and proves uniform
+first-moment functional LLN scaling in Lemma 3.3 (`(3.15)`–`(3.17)`) and Remark 3.4
+(`(3.18)`) of `arXiv:2510.24293v1` (Section 3).
 
 ## Main declarations
 
@@ -34,21 +35,21 @@ first-moment functional LLN scaling in Lemma 3.3 (`\label{lem:2}`, `(3.16)`) and
   `IsMarkedHawkesThinning.integral_count_eq_Q_mul_integral_intensity`:
   integrability and compensator identity
   $\mathbb{E}[N(t, A)] = Q(A) \int_0^t \mathbb{E}[\lambda(s)]\,ds$.
-- `IsMarkedHawkesThinning.integral_count_eq_volterra`: Lemma 3.1 (`\label{lem:0}`, `(3.10)`).
-- `IsMarkedHawkesThinning.integral_count_eq_resolvent`: Lemma 3.2 (`\label{lem:1}`, `(3.14)`).
+- `IsMarkedHawkesThinning.integral_count_eq_volterra`: Lemma 3.1 (`(3.10)`).
+- `IsMarkedHawkesThinning.integral_count_eq_resolvent`: Lemma 3.2 (`(3.13)`).
 - `IsMarkedHawkesThinning.tendsto_sSup_inv_mul_integral_count_sub`:
-  Lemma 3.3 (`\label{lem:2}`, `(3.16)`).
+  Lemma 3.3 (`(3.15)`–`(3.17)`).
 - `IsMarkedHawkesThinning.tendsto_sSup_inv_mul_integral_intensity_sub`:
-  Remark 3.4 (`\label{Lem2-lambda}`, `(3.19)`).
+  Remark 3.4 (`(3.18)`).
 
 ## Source correspondence
 
 `arXiv:2510.24293v1`, Section 3:
 - `(3.11)` / `(3.15)`: `integral_count_eq_Q_mul_integral_intensity`.
-- Lemma 3.1 (`\label{lem:0}`, `(3.10)`): `integral_count_eq_volterra`.
-- Lemma 3.2 (`\label{lem:1}`, `(3.14)`): `integral_count_eq_resolvent`.
-- Lemma 3.3 (`\label{lem:2}`, `(3.16)`): `tendsto_sSup_inv_mul_integral_count_sub`.
-- Remark 3.4 (`\label{Lem2-lambda}`, `(3.19)`): `tendsto_sSup_inv_mul_integral_intensity_sub`.
+- Lemma 3.1 (`(3.10)`): `integral_count_eq_volterra`.
+- Lemma 3.2 (`(3.13)`): `integral_count_eq_resolvent`.
+- Lemma 3.3 (`(3.15)`–`(3.17)`): `tendsto_sSup_inv_mul_integral_count_sub`.
+- Remark 3.4 (`(3.18)`): `tendsto_sSup_inv_mul_integral_intensity_sub`.
 
 ## Formalization Notes
 
@@ -315,7 +316,7 @@ theorem integral_count_eq_Q_mul_integral_intensity [IsProbabilityMeasure P]
       Q.real A * ∫ s in Ioc 0 t, ∫ ω, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s ∂P :=
   (h.integrable_and_integral_count_eq_Q_mul_integral_intensity hm hf hf₀ hbdd hFi hFlt hA ht).2
 
-/-- **Lemma 3.1** (`\label{lem:0}`, `(3.10)`): Volterra convolution equation for the expected
+/-- **Lemma 3.1** (`(3.10)`): Volterra convolution equation for the expected
 marked count $\mathbb{E}[N(t, A)] = Q(A) t m + \int_0^t F(t - s) \mathbb{E}[N(s, A)] ds$ for
 $t \ge 0$. -/
 theorem integral_count_eq_volterra [IsProbabilityMeasure P]
@@ -393,7 +394,7 @@ theorem integral_count_eq_volterra [IsProbabilityMeasure P]
                       (hF₀ (u - s) (sub_nonneg.mpr hs.2)))]
                     exact mul_le_mul
                       (h.integral_hawkesIntensity_le hm hf hf₀ ⟨B₀, hB'⟩ hFi hFlt s)
-                      (hawkesMeanKernel_le_of_bdd hB₀ hB' _)
+                      (hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB' _)
                       (hF₀ (u - s) (sub_nonneg.mpr hs.2))
                       (mul_nonneg hm (add_nonneg zero_le_one
                         (setIntegral_nonneg measurableSet_Ici fun r _ ↦
@@ -401,7 +402,7 @@ theorem integral_count_eq_volterra [IsProbabilityMeasure P]
                 (integrableOn_const (hs := measure_Icc_lt_top.ne)) measurableSet_Icc
                 fun s hs ↦ mul_le_mul
                   (h.integral_hawkesIntensity_le hm hf hf₀ ⟨B₀, hB'⟩ hFi hFlt s)
-                  (hawkesMeanKernel_le_of_bdd hB₀ hB' _)
+                  (hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB' _)
                   (hF₀ (u - s) (sub_nonneg.mpr hs.2))
                   (mul_nonneg hm (add_nonneg zero_le_one
                     (setIntegral_nonneg measurableSet_Ici fun r _ ↦
@@ -416,7 +417,7 @@ theorem integral_count_eq_volterra [IsProbabilityMeasure P]
                   (setIntegral_nonneg measurableSet_Ici fun r _ ↦ hawkesResolvent_nonneg Q f r))))
   have hF_bnd : ∀ s ∈ Icc 0 t, |F s| ≤ B₀ := fun s hs ↦ by
     rw [abs_of_nonneg (hF₀ s hs.1)]
-    exact hawkesMeanKernel_le_of_bdd hB₀ hB' s
+    exact hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB' s
   have hassoc1 := halfLineConv_assoc (measurable_const (a := (1 : ℝ))) ⟨1, fun _ _ ↦ by simp⟩
     (measurable_hawkesMeanKernel hf) ⟨B₀, hF_bnd⟩ (helam_int t) (le_rfl : t ≤ t)
   have hassoc2 := halfLineConv_assoc (measurable_hawkesMeanKernel hf) ⟨B₀, hF_bnd⟩
@@ -457,7 +458,7 @@ theorem integral_count_eq_volterra [IsProbabilityMeasure P]
     rw [h.integral_count_eq_Q_mul_integral_intensity hm hf hf₀ ⟨B₀, hB'⟩ hFi hFlt hA hs.1]
     ring
 
-/-- **Lemma 3.2** (`\label{lem:1}`, `(3.14)`): Explicit resolvent formula for the expected marked
+/-- **Lemma 3.2** (`(3.13)`): Explicit resolvent formula for the expected marked
 count $\mathbb{E}[N(t, A)] = Q(A) (t m + m \int_0^t s R(t - s) ds)$ for $t \ge 0$. -/
 theorem integral_count_eq_resolvent [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] [MeasurableSpace.CountablyGenerated 𝒳]
@@ -553,7 +554,7 @@ theorem integral_count_eq_resolvent [IsProbabilityMeasure P]
     setIntegral_Icc_setIntegral_Icc_sub_eq
       ((integrableOn_hawkesResolvent_Ici hf hf₀ hFi hFlt).mono_set Icc_subset_Ici_self)]
 
-/-- **Lemma 3.3** (`\label{lem:2}`, `(3.16)`): Uniform first-moment functional LLN scaling
+/-- **Lemma 3.3** (`(3.15)`–`(3.17)`): Uniform first-moment functional LLN scaling
 $\lim_{T \to \infty} \sup_{v \in [0, b]}
 |T^{-1} \mathbb{E}[N(Tv, A)] - v m Q(A) (\|R\|_{L^1} + 1)| = 0$
 for every $b \ge 0$. -/
@@ -580,7 +581,7 @@ theorem tendsto_sSup_inv_mul_integral_count_sub [IsProbabilityMeasure P]
   rw [h.integral_count_eq_resolvent hm hf hf₀ hbdd hFi hFlt hA
     (mul_nonneg hT.le hv.1)]
 
-/-- **Remark 3.4** (`\label{Lem2-lambda}`, `(3.19)`): Equivalent cumulative mean-intensity form
+/-- **Remark 3.4** (`(3.18)`): Equivalent cumulative mean-intensity form
 $\lim_{T \to \infty} \sup_{v \in [0, b]}
 |T^{-1} \int_0^{Tv} \mathbb{E}[\lambda(t)] dt - v m (\|R\|_{L^1} + 1)| = 0$
 for every $b \ge 0$. -/

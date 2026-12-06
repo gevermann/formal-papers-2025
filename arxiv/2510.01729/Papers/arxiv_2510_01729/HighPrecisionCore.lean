@@ -23,7 +23,7 @@ This module formalizes the core definitions, residual bridges, outer loop, rank-
 equivalence, subsolver linear-solve bounds, and Case 1 / Case 2 contraction bounds for Algorithm 3
 of Ene–Nguyen–Vladu (`arXiv:2510.01729v1`). The full inductive invariant (`high_prec_invariant`),
 Theorem 1.2 (`thm_high_precision`, `thm_high_precision_of_two_le`), and the `Fin 3` witness live
-in `Papers.«arxiv-2510.01729».HighPrecision`.
+in `Papers.arxiv_2510_01729.HighPrecision`.
 
 ## Main declarations
 
@@ -46,12 +46,12 @@ in `Papers.«arxiv-2510.01729».HighPrecision`.
     `highPrecAugRhs`, `highPrecTheta`, `highPrecResTarget`, `highPrecStep`, `highPrecLoop`,
     `runHighPrec`.
   - `high-precision.tex:146-151`: `highPrec_schur_solve_eq`.
-  - `omitted-proofs.tex:738-807` (parts of `\label{lem:high-prec-invariant}`):
+  - `omitted-proofs.tex:738-807` (parts of Lemma E.2):
     `highPrec_init_invariant`, `highPrec_case1_bound`, `highPrec_case2_bound`.
 - Note on `omitted-proofs.tex:773-779`: implicitly assumes `a > 0` when raising `a^p`;
   `highPrec_case1_bound` splits on `a ≤ 0`, `0 < a ≤ 1`, and `1 < a`.
 - Note on `omitted-proofs.tex:444` (missing factor `16p`): handled in
-  `Papers.«arxiv-2510.01729».HighPrecision`.
+  `Papers.arxiv_2510_01729.HighPrecision`.
 -/
 
 public section
@@ -257,14 +257,14 @@ theorem highPrecRes_eq {p : ℝ} (hp : 0 < p) (x Δ : Fin n → ℝ) :
     ring
   rw [hgrad, hwt]
 
-/-- Lower decrement bound (`omitted-proofs.tex:749`, eq. `(\ref{eq:res-prop1})`). -/
+/-- Lower decrement bound (`omitted-proofs.tex:749`, Eq. (6)). -/
 theorem highPrecRes_le_sub {p : ℝ} (hp : 2 ≤ p) (x Δ : Fin n → ℝ) :
     highPrecRes p x Δ ≤ lpNormVec p x ^ p - lpNormVec p (x - (1 / p) • Δ) ^ p := by
   have hp0 : 0 < p := by linarith
   simpa only [highPrecRes_def, Optimization.lpPowerSum_def, ← lpNormVec_rpow_eq_sum hp0] using
     Optimization.lpResidual_le_sub hp x Δ
 
-/-- Upper decrement bound (`omitted-proofs.tex:750`, eq. `(\ref{eq:res-prop2})`). -/
+/-- Upper decrement bound (`omitted-proofs.tex:750`, Eq. (7)). -/
 theorem sub_le_mul_highPrecRes {p : ℝ} (hp : 2 ≤ p) (x Δ : Fin n → ℝ) :
     lpNormVec p x ^ p - lpNormVec p (x - (16 : ℝ) • Δ) ^ p ≤ (16 * p) * highPrecRes p x Δ := by
   have hp0 : 0 < p := by linarith

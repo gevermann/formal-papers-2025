@@ -28,12 +28,16 @@ headline theorem and custom predicate in `Papers.arxiv_2507_19245`, including:
 * `nonvacuity_lattice_stabilizes_strictly_omega_add_one`: a monotone operator on the complete
   lattice `Set (Option ℕ)` whose transfinite iteration fails to stabilize at every finite stage
   and at `Ordinal.omega0`, stabilizing for the first time strictly at `Ordinal.omega0 + 1`.
+* `nonvacuity_cpo_stabilizes_strictly_omega_add_one`: an inflationary operator on the
+  `ChainCompletePartialOrder` `Set (Option ℕ)` stabilizing strictly at `Ordinal.omega0 + 1`.
+* `nonvacuity_semantic_convergence_game_nat`: nontrivial discrete pairwise-contractive nested
+  semantic game on `ℕ × ℕ` witnessing `semantic_convergence_game_theorem`.
 * `nonvacuity_nested_banach_game`: coupled affine two-layer Banach game on `ℝ × ℝ` converging
   at `Ordinal.omega0` to the unique complete semantic equilibrium `(3 / 8, 1 / 8)`.
 * `nonvacuity_potential_game_convergence`: a 2-player coordination `Cslib.GameTheory.CostGame`
   with exact potential and deterministic improvement dynamics converging from a non-Nash profile.
-* `nonvacuity_lambek_nat_initial_algebra`: concrete initial algebra `ℕ` for `X ↦ PUnit ⊕ X`
-  instantiating Lambek's Lemma `PUnit ⊕ ℕ ≅ ℕ`.
+* `nonvacuity_lambek_nat_initial_algebra`: concrete initial algebra `ℕ` for `X ↦ Option X`
+  instantiating Lambek's Lemma `Option ℕ ≅ ℕ`.
 -/
 
 public section
@@ -112,6 +116,7 @@ theorem nonvacuity_metric_banach_strictly_omega :
 /-- Monotone operator on `Set (Option ℕ)` whose transfinite iteration from `∅` requires
 `Ordinal.omega0 + 1` steps to stabilize: inserts `some 0`, shifts `some n` to `some (n + 1)`, and
 inserts `none` only once every `some n` is present. -/
+@[nolint defsWithUnderscore]
 def omegaSuccOp : Set (Option ℕ) →o Set (Option ℕ) where
   toFun s :=
     { x | match x with
@@ -264,9 +269,177 @@ theorem nonvacuity_lattice_stabilizes_strictly_omega_add_one :
     exact hmono
   exact ⟨hnat, hnotFin, hω, hnotω, hω1, hlfp, hfixω1, hStab⟩
 
+/-- Inflationary operator on `Set (Option ℕ)` built from `omegaSuccOp`: its CPO transfinite
+iteration from `⊥` agrees stage-by-stage with `latticeTransfiniteIter omegaSuccOp ⊥` and
+stabilizes strictly at `Ordinal.omega0 + 1`. -/
+@[nolint defsWithUnderscore]
+def omegaSuccInflOp (s : Set (Option ℕ)) : Set (Option ℕ) :=
+  s ∪ omegaSuccOp s
+
+/-- `omegaSuccInflOp` is inflationary (`∀ s, s ≤ omegaSuccInflOp s`). -/
+theorem omegaSuccInflOp_inflationary (s : Set (Option ℕ)) : s ≤ omegaSuccInflOp s :=
+  Set.subset_union_left
+
+/-- Unconditional intended-domain witness for `cpoTransfiniteIter_stabilizes_of_inflationary` on
+the `ChainCompletePartialOrder` `Set (Option ℕ)`, failing to stabilize at every finite stage
+`n : ℕ` and at `Ordinal.omega0` and stabilizing strictly at `Ordinal.omega0 + 1`. -/
+theorem nonvacuity_cpo_stabilizes_strictly_omega_add_one :
+    let Y := cpoTransfiniteIter.{0} omegaSuccInflOp ⊥
+    (∀ n : ℕ, Y (n : Ordinal.{0}) = { x : Option ℕ | ∃ k < n, x = some k }) ∧
+      (∀ n : ℕ, ¬ Function.IsFixedPt omegaSuccInflOp (Y (n : Ordinal.{0}))) ∧
+      Y Ordinal.omega0 = { x : Option ℕ | ∃ k : ℕ, x = some k } ∧
+      ¬ Function.IsFixedPt omegaSuccInflOp (Y Ordinal.omega0) ∧
+      Y (Ordinal.omega0 + 1) = Set.univ ∧
+      Function.IsFixedPt omegaSuccInflOp (Y (Ordinal.omega0 + 1)) ∧
+      IsStableIter Y Set.univ := by
+  let X := latticeTransfiniteIter.{0} omegaSuccOp ⊥
+  let Y := cpoTransfiniteIter.{0} omegaSuccInflOp ⊥
+  have hXY : ∀ α : Ordinal.{0}, Y α = X α := by
+    intro α
+    induction α using Ordinal.limitRecOn with
+    | zero =>
+      simp [X, Y]
+    | add_one γ ih =>
+      have hle : X γ ≤ omegaSuccOp (X γ) := by
+        have h1 : X (γ + 1) = omegaSuccOp (X γ) :=
+          latticeTransfiniteIter_add_one (⇑omegaSuccOp) ⊥ γ
+        rw [← h1]
+        exact latticeTransfiniteIter_monotone omegaSuccOp (Order.le_succ γ)
+      rw [show Y (γ + 1) = omegaSuccInflOp (Y γ) from
+        cpoTransfiniteIter_add_one omegaSuccInflOp ⊥ γ]
+      rw [show X (γ + 1) = omegaSuccOp (X γ) from
+        latticeTransfiniteIter_add_one (⇑omegaSuccOp) ⊥ γ]
+      rw [ih, omegaSuccInflOp, Set.union_eq_right.mpr hle]
+    | limit o ho ih =>
+      have hne : (Set.range (fun β : Set.Iio o ↦ Y β.1)).Nonempty :=
+        ⟨Y 0, ⟨⟨0, ho.bot_lt⟩, rfl⟩⟩
+      have hmono := cpoTransfiniteIter_monotone_of_inflationary.{0} omegaSuccInflOp_inflationary
+        (⊥ : Set (Option ℕ))
+      have hch : IsChain (· ≤ ·) (Set.range (fun β : Set.Iio o ↦ Y β.1)) := by
+        rintro _ ⟨β₁, rfl⟩ _ ⟨β₂, rfl⟩ _
+        rcases le_total β₁.1 β₂.1 with h12 | h21
+        · exact Or.inl (hmono h12)
+        · exact Or.inr (hmono h21)
+      have hcpo : Y o = ChainCompletePartialOrder.cSup
+          ⟨Set.range (fun β : Set.Iio o ↦ Y β.1), hne, hch⟩ :=
+        cpoTransfiniteIter_limit omegaSuccInflOp ⊥ ho hne hch
+      have hlat : X o = ⨆ β : Set.Iio o, X β.1 :=
+        latticeTransfiniteIter_limit (⇑omegaSuccOp) ⊥ ho
+      rw [hcpo, hlat]
+      change sSup (Set.range (fun β : Set.Iio o ↦ Y β.1)) = ⨆ β : Set.Iio o, X β.1
+      rw [sSup_range]
+      exact iSup_congr fun β ↦ ih β.1 β.2
+  have hXY_fun : cpoTransfiniteIter.{0} omegaSuccInflOp ⊥ =
+      latticeTransfiniteIter.{0} omegaSuccOp ⊥ := funext hXY
+  obtain ⟨hnat, hnotFin, hω, hnotω, hω1, _, _, hStab⟩ :=
+    nonvacuity_lattice_stabilizes_strictly_omega_add_one
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro n
+    rw [hXY_fun, hnat n]
+  · intro n hfix
+    have hle : X (n : Ordinal.{0}) ≤ omegaSuccOp (X (n : Ordinal.{0})) := by
+      have h1 : X ((n : Ordinal.{0}) + 1) = omegaSuccOp (X (n : Ordinal.{0})) :=
+        latticeTransfiniteIter_add_one (⇑omegaSuccOp) ⊥ (n : Ordinal.{0})
+      rw [← h1]
+      exact latticeTransfiniteIter_monotone omegaSuccOp (Order.le_succ _)
+    have hfix' : Function.IsFixedPt omegaSuccOp (X (n : Ordinal.{0})) := by
+      change omegaSuccOp (X (n : Ordinal.{0})) = X (n : Ordinal.{0})
+      have h1 : omegaSuccInflOp (cpoTransfiniteIter.{0} omegaSuccInflOp ⊥ (n : Ordinal.{0})) =
+          cpoTransfiniteIter.{0} omegaSuccInflOp ⊥ (n : Ordinal.{0}) := hfix.eq
+      rw [hXY_fun] at h1
+      change omegaSuccInflOp (X (n : Ordinal.{0})) = X (n : Ordinal.{0}) at h1
+      rw [omegaSuccInflOp, Set.union_eq_right.mpr hle] at h1
+      exact h1
+    exact hnotFin n hfix'
+  · rw [hXY_fun, hω]
+  · intro hfix
+    have hle : X Ordinal.omega0 ≤ omegaSuccOp (X Ordinal.omega0) := by
+      have h1 : X (Ordinal.omega0 + 1) = omegaSuccOp (X Ordinal.omega0) :=
+        latticeTransfiniteIter_add_one (⇑omegaSuccOp) ⊥ Ordinal.omega0
+      rw [← h1]
+      exact latticeTransfiniteIter_monotone omegaSuccOp (Order.le_succ _)
+    have hfix' : Function.IsFixedPt omegaSuccOp (X Ordinal.omega0) := by
+      change omegaSuccOp (X Ordinal.omega0) = X Ordinal.omega0
+      have h1 : omegaSuccInflOp (cpoTransfiniteIter.{0} omegaSuccInflOp ⊥ Ordinal.omega0) =
+          cpoTransfiniteIter.{0} omegaSuccInflOp ⊥ Ordinal.omega0 := hfix.eq
+      rw [hXY_fun] at h1
+      change omegaSuccInflOp (X Ordinal.omega0) = X Ordinal.omega0 at h1
+      rw [omegaSuccInflOp, Set.union_eq_right.mpr hle] at h1
+      exact h1
+    exact hnotω hfix'
+  · rw [hXY_fun, hω1]
+  · rw [hXY_fun, hω1]
+    change omegaSuccInflOp Set.univ = Set.univ
+    rw [omegaSuccInflOp, Set.univ_union]
+  · rw [hXY_fun]
+    exact hStab
+
 end ConcreteFixedPointWitnesses
 
 section ConcreteGameAndCategoryWitnesses
+
+/-- Unconditional intended-domain witness for `semantic_convergence_game_theorem` (discrete
+pairwise-contractive form of Theorem 3.1) on `ℕ × ℕ`: nontrivial inner sub-game
+`inner x y = if y ≤ x then x else (x + y) / 2` and outer update `phiExt _ y = y / 2` yield a
+unique complete semantic equilibrium `(0, 0)` reached from `x₀ = 7` at finite stage `3`. -/
+theorem nonvacuity_semantic_convergence_game_nat :
+    let phiExt : ℕ → ℕ → ℕ := fun _ y ↦ y / 2
+    let inner : ℕ → ℕ → ℕ := fun x y ↦ if y ≤ x then x else (x + y) / 2
+    ∃ hSub : ∀ x : ℕ, ∃! y : ℕ, Function.IsFixedPt (inner x) y,
+      IsPairwiseContractive (reducedGlobalOp phiExt inner hSub) (· < ·) max ∧
+      IsCompleteSemanticEquilibrium phiExt inner (0, 0) ∧
+      (∀ p : ℕ × ℕ, IsCompleteSemanticEquilibrium phiExt inner p → p = (0, 0)) ∧
+      discreteTransfiniteIter.{0} (reducedGlobalOp phiExt inner hSub) 7 (3 : Ordinal.{0}) = 0 := by
+  let phiExt : ℕ → ℕ → ℕ := fun _ y ↦ y / 2
+  let inner : ℕ → ℕ → ℕ := fun x y ↦ if y ≤ x then x else (x + y) / 2
+  have hSub : ∀ x : ℕ, ∃! y : ℕ, Function.IsFixedPt (inner x) y := by
+    intro x
+    refine ⟨x, ?_, fun y hy ↦ ?_⟩
+    · change (if x ≤ x then x else (x + x) / 2) = x
+      simp
+    · change (if y ≤ x then x else (x + y) / 2) = y at hy
+      by_cases hle : y ≤ x
+      · simp [hle] at hy
+        exact hy.symm
+      · simp [hle] at hy
+        omega
+  have hsubEq : ∀ x : ℕ, subgameEquilibrium inner hSub x = x := by
+    intro x
+    exact (subgameEquilibrium_eq inner hSub (y := x)
+      (by change (if x ≤ x then x else _) = x; simp)).symm
+  have hred : ∀ x : ℕ, reducedGlobalOp phiExt inner hSub x = x / 2 := by
+    intro x
+    rw [reducedGlobalOp_apply, hsubEq x]
+  have hContr : IsPairwiseContractive (reducedGlobalOp phiExt inner hSub) (· < ·) max := by
+    rw [isPairwiseContractive_iff]
+    intro x y hxy
+    rw [hred x, hred y]
+    omega
+  refine ⟨hSub, hContr, ?_, ?_, ?_⟩
+  · rw [isCompleteSemanticEquilibrium_iff]
+    exact ⟨rfl, by simp⟩
+  · rintro ⟨x, y⟩ hp
+    obtain ⟨hxfix, hy⟩ := (isCompleteSemanticEquilibrium_iff_reduced hSub).mp hp
+    rw [hsubEq x] at hy
+    have hx : x / 2 = x := by
+      have h1 : reducedGlobalOp phiExt inner hSub x = x := hxfix.eq
+      rwa [hred x] at h1
+    have hx0 : x = 0 := by omega
+    subst hx0
+    exact Prod.ext rfl hy
+  · have hstep : ∀ n : ℕ,
+        (reducedGlobalOp phiExt inner hSub)^[n] 7 = (fun k : ℕ ↦ k / 2)^[n] 7 := by
+      intro n
+      induction n with
+      | zero => rfl
+      | succ n ih =>
+        rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, hred]
+    have h3 : discreteTransfiniteIter.{0} (reducedGlobalOp phiExt inner hSub) 7
+        ((3 : ℕ) : Ordinal.{0}) = (reducedGlobalOp phiExt inner hSub)^[3] 7 :=
+      discreteTransfiniteIter_natCast _ 7 3
+    rw [Nat.cast_ofNat] at h3
+    rw [h3, hstep 3]
+    decide
 
 /-- Unconditional intended-domain witness for `semantic_convergence_game_nested_banach` on
 `ℝ × ℝ`: inner sub-game `inner x y = (x + y) / 4` and outer update `phiExt x y = (x + y + 1) / 4`
@@ -338,15 +511,18 @@ theorem nonvacuity_nested_banach_game :
 
 /-- Concrete 2-player coordination `Cslib.GameTheory.CostGame`: both players pay `0` on `(0, 0)`,
 `1` on `(1, 1)`, and `3` when miscoordinated (`main.tex:117, 260`). -/
+@[nolint defsWithUnderscore]
 def coordinationGame : Cslib.GameTheory.CostGame (Fin 2) (fun _ ↦ Fin 2) where
   cost _ s := if s 0 = s 1 then (if s 0 = 0 then 0 else 1) else 3
 
 /-- Exact potential for `coordinationGame`. -/
+@[nolint defsWithUnderscore]
 def coordinationPotential (s : Fin 2 → Fin 2) : ℝ :=
   if s 0 = s 1 then (if s 0 = 0 then 0 else 1) else 3
 
 /-- Deterministic best-response improvement rule for `coordinationGame`: keeps coordinated
 profiles fixed and updates player `0` to match player `1` on miscoordinated profiles. -/
+@[nolint defsWithUnderscore]
 def coordinationImprove (s : Fin 2 → Fin 2) : Fin 2 → Fin 2 :=
   if s 0 = s 1 then s else Function.update s 0 (s 1)
 
@@ -432,10 +608,11 @@ section LambekWitness
 
 open CategoryTheory
 
-/-- The polynomial endofunctor `F(X) = PUnit ⊕ X` on `Type 0`. -/
-@[expose] def natStepFunctor : Type 0 ⥤ Type 0 where
-  obj X := PUnit ⊕ X
-  map f := TypeCat.ofHom (Sum.map id f)
+/-- The polynomial endofunctor `F(X) = Option X` on `Type 0`. -/
+@[expose, nolint defsWithUnderscore]
+def natStepFunctor : Type 0 ⥤ Type 0 where
+  obj X := Option X
+  map f := TypeCat.ofHom (Option.map f)
   map_id X := by
     ext x
     cases x <;> rfl
@@ -444,41 +621,39 @@ open CategoryTheory
     cases x <;> rfl
 
 /-- The canonical initial `natStepFunctor`-algebra carried by `ℕ`. -/
-@[expose] def natInitialAlgebra : Endofunctor.Algebra natStepFunctor where
+@[expose, nolint defsWithUnderscore]
+def natInitialAlgebra : Endofunctor.Algebra natStepFunctor where
   a := ℕ
   str := TypeCat.ofHom fun
-    | Sum.inl PUnit.unit => 0
-    | Sum.inr n => n + 1
+    | none => 0
+    | some n => n + 1
 
 /-- Unconditional intended-domain witness for `lambekInitialAlgebraIso`: `ℕ` is an initial
-`(PUnit ⊕ ·)`-algebra in `Type 0`, yielding the Lambek isomorphism `PUnit ⊕ ℕ ≅ ℕ`. -/
+`Option`-algebra in `Type 0`, yielding the Lambek isomorphism `Option ℕ ≅ ℕ`. -/
 theorem nonvacuity_lambek_nat_initial_algebra :
     ∃ (hInit : Limits.IsInitial natInitialAlgebra),
-      (lambekInitialAlgebraIso hInit).hom (Sum.inl PUnit.unit) = (0 : ℕ) ∧
-      (∀ n : ℕ, (lambekInitialAlgebraIso hInit).hom (Sum.inr n) = n + 1) := by
+      (lambekInitialAlgebraIso hInit).hom none = (0 : ℕ) ∧
+      (∀ n : ℕ, (lambekInitialAlgebraIso hInit).hom (some n) = n + 1) := by
   have hInit : Limits.IsInitial natInitialAlgebra :=
     Limits.IsInitial.ofUniqueHom
       (fun B ↦
         { f := TypeCat.ofHom fun n ↦
-            Nat.rec (B.str (Sum.inl PUnit.unit)) (fun _ acc ↦ B.str (Sum.inr acc)) n
+            Nat.rec (B.str none) (fun _ acc ↦ B.str (some acc)) n
           h := by
             ext x
             cases x with
-            | inl u =>
-              cases u
-              rfl
-            | inr n =>
-              rfl })
+            | none => rfl
+            | some n => rfl })
       (fun B m ↦ by
         apply Endofunctor.Algebra.ext
         ext n
         induction n with
         | zero =>
-          have h0 := congrArg (fun g : PUnit ⊕ ℕ ⟶ B.a ↦ g (Sum.inl PUnit.unit)) m.h
+          have h0 := congrArg (fun g : Option ℕ ⟶ B.a ↦ g none) m.h
           exact h0.symm
         | succ n ih =>
-          have hs := congrArg (fun g : PUnit ⊕ ℕ ⟶ B.a ↦ g (Sum.inr n)) m.h
-          exact hs.symm.trans (congrArg (fun k ↦ B.str (Sum.inr k)) ih))
+          have hs := congrArg (fun g : Option ℕ ⟶ B.a ↦ g (some n)) m.h
+          exact hs.symm.trans (congrArg (fun k ↦ B.str (some k)) ih))
   refine ⟨hInit, ?_, ?_⟩
   · rw [lambekInitialAlgebraIso_hom]
     rfl

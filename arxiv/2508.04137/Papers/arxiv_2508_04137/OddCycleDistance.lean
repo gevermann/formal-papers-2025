@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Priti Prasanna Mondal, M. Rajesh Kannan,
-   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137,
+   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137v1,
    https://arxiv.org/abs/2508.04137. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,9 +12,9 @@ module
 
 public import PaperLib.Combinatorics.SimpleGraph.DistanceRegular
 public import Papers.arxiv_2508_04137.DistanceSpectrum
-public import Papers.arxiv_2508_04137.Prelims
 
 import Papers.arxiv_2508_04137.CartKron
+import Papers.arxiv_2508_04137.Prelims
 
 /-!
 # Distance Spectra and Non-Distance-Regularity of Odd-Cycle Products
@@ -22,7 +22,7 @@ import Papers.arxiv_2508_04137.CartKron
 This module formalizes the odd-cycle distance eigenvalue bounds, the Kronecker square distance
 spectrum of odd cycles, the non-distance-regularity of `C_5 □ C_5`, `C_{2n+1} □ C_{2n+1}`, and
 `C_m ⊗ C_m`, and the distinct distance eigenvalue counts answering Atik–Panigrahi's question from
-*When Are Standard Graph Products Isomorphic?* (`arXiv:2508.04137`) under standard Lean axioms.
+*When Are Standard Graph Products Isomorphic?* (`arXiv:2508.04137v1`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,26 +41,27 @@ spectrum of odd cycles, the non-distance-regularity of `C_5 □ C_5`, `C_{2n+1} 
 ## Source correspondence
 
 Corresponds to Section 3 of `main.tex`:
-- Lemma `\label{CnKCn}` (lines 287–293): `distEigenvalues_cycleGraph_odd_zero_eq`,
+- Theorem 3.3 (`main.tex:287–293`): `distEigenvalues_cycleGraph_odd_zero_eq`,
   `distEigenvalues_cycleGraph_odd_one_lt_zero`, and
   `roots_charpoly_distanceMatrix_tensorProd_cycleGraph_odd`.
-- Section 3 (line 304, Figure 1): `neighborSphereCount_boxProd_cycleGraph_five`,
+- Section 3 (`main.tex:304`, Figure 1): `neighborSphereCount_boxProd_cycleGraph_five`,
   `not_isDistanceRegular_boxProd_cycleGraph_five`, `neighborSphereCount_boxProd_cycleGraph_odd`,
   `not_isDistanceRegular_boxProd_cycleGraph_odd`, and
-  `not_isDistanceRegular_tensorProd_cycleGraph_odd`. The general argument for
-  `C_{2n+1} □ C_{2n+1}` extends the `C_5 □ C_5` witness under the threshold `n ≥ 2` (`2n + 1 ≥ 5`),
-  where the vertex `(1, 3)` (`(0, 2)` in zero-based indexing) has distance `2` from `(1, 1)`
-  (`(0, 0)`), whereas `C_3 □ C_3` is the Hamming graph `H(2, 3)` and is distance-regular.
-- Remark `\label{iso}` (lines 306–308):
+  `not_isDistanceRegular_tensorProd_cycleGraph_odd`.
+- Remark 3.1 (`main.tex:306–308`):
   `card_toFinset_roots_charpoly_distanceMatrix_cycleGraph_odd`,
   `card_toFinset_roots_charpoly_distanceMatrix_tensorProd_cycleGraph_odd`, and `remark_iso_family`.
 
 ## Formalization Notes
 
-None.
+The general non-distance-regularity argument for `C_{2n+1} □ C_{2n+1}` (`main.tex:304`) and the
+infinite family in Remark 3.1 (`main.tex:306–308`) require the threshold `n ≥ 2` (`2n + 1 ≥ 5`),
+where `(1, 3)` (`(0, 2)` in zero-based indexing) has distance `2` from `(1, 1)` (`(0, 0)`),
+whereas `C_3 □ C_3 ≃g C_3 ⊗ C_3` is the distance-regular Hamming graph `H(2, 3)` (verified in
+`Errata.lean` and documented in `README.md` §4 under Formalization Notes).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04137
 

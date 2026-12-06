@@ -57,7 +57,7 @@ smoothness indicators `I_k` (`0 ≤ k ≤ R - r₀`).
 ## Source correspondence
 
 * `BMZ18.tex`, Section 1 (line 126) and Section 3
-  (`\label{sec:extr}`, lines 272–311): uniform stencil and closest index `j_0` (lines 272–277),
+  (lines 272–311): uniform stencil and closest index `j_0` (lines 272–277),
   substencil polynomials `p_k` and smoothness indicators `I_k` (lines 278–283), least-squares
   polynomial `p` (lines 285–288), critical exponent `c_s` (line 302), global average weight `ω`
   (lines 293–295), and blended extrapolation `u_* = ω p(x_*) + (1 - ω) u_{j_0}` (line 305, written
@@ -75,7 +75,7 @@ smoothness indicators `I_k` (`0 ≤ k ≤ R - r₀`).
   `"degree at most r_0"` and fixing `i = k` yields `substencilPoly` (`existsUnique_substencilPoly`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Polynomial
 
@@ -88,7 +88,7 @@ def uniformStencilNode (R : ℕ) (x₀ h : ℝ) (j : Fin (R + 1)) : ℝ := x₀ 
 
 /-- Definitional formula for `uniformStencilNode`. -/
 theorem uniformStencilNode_def (R : ℕ) (x₀ h : ℝ) (j : Fin (R + 1)) :
-    uniformStencilNode R x₀ h j = x₀ + (j : ℝ) * h := rfl
+    uniformStencilNode R x₀ h j = x₀ + (j : ℝ) * h := by unfold uniformStencilNode; rfl
 
 /-- Evaluating `uniformStencilNode` at `0` yields the left endpoint `x₀`. -/
 @[simp, grind =]
@@ -129,7 +129,7 @@ def IsClosestStencilIndex {R : ℕ} (x : Fin (R + 1) → ℝ) (xStar : ℝ) (j�
 theorem isClosestStencilIndex_def {R : ℕ} (x : Fin (R + 1) → ℝ) (xStar : ℝ) (j₀ : Fin (R + 1)) :
     IsClosestStencilIndex x xStar j₀ ↔ ∀ j : Fin (R + 1), |x j₀ - xStar| ≤ |x j - xStar| := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isClosestStencilIndex_iff {R : ℕ} {x : Fin (R + 1) → ℝ} {xStar : ℝ} {j₀ : Fin (R + 1)} :
     IsClosestStencilIndex x xStar j₀ ↔ ∀ j : Fin (R + 1), |x j₀ - xStar| ≤ |x j - xStar| := Iff.rfl
 
@@ -145,13 +145,14 @@ noncomputable def closestStencilIndex :
 /-- Base-case characterization of `closestStencilIndex` on a single-node stencil `Fin 1`. -/
 @[simp, grind =]
 theorem closestStencilIndex_zero (x : Fin 1 → ℝ) (xStar : ℝ) :
-    closestStencilIndex x xStar = 0 := rfl
+    closestStencilIndex x xStar = 0 := by unfold closestStencilIndex; rfl
 
 /-- Recursive characterization of `closestStencilIndex` on `Fin (R + 2)`. -/
 theorem closestStencilIndex_succ (R : ℕ) (x : Fin (R + 2) → ℝ) (xStar : ℝ) :
     closestStencilIndex x xStar =
       let jPrev := (closestStencilIndex (fun i : Fin (R + 1) ↦ x i.castSucc) xStar).castSucc
-      if |x jPrev - xStar| ≤ |x (Fin.last (R + 1)) - xStar| then jPrev else Fin.last (R + 1) := rfl
+      if |x jPrev - xStar| ≤ |x (Fin.last (R + 1)) - xStar| then jPrev else Fin.last (R + 1) := by
+  conv_lhs => unfold closestStencilIndex
 
 /-- `closestStencilIndex x xStar` always minimizes `j ↦ |x j - xStar|` over the stencil. -/
 theorem isClosestStencilIndex_closestStencilIndex {R : ℕ} (x : Fin (R + 1) → ℝ) (xStar : ℝ) :
@@ -252,11 +253,11 @@ def substencilIndex {R r₀ : ℕ} (hr₀ : r₀ ≤ R) (k : Fin (R - r₀ + 1))
 
 /-- Definitional formula for `substencilIndex`. -/
 theorem substencilIndex_def {R r₀ : ℕ} (hr₀ : r₀ ≤ R) (k : Fin (R - r₀ + 1)) (j : Fin (r₀ + 1)) :
-    substencilIndex hr₀ k j = ⟨k.1 + j.1, by omega⟩ := rfl
+    substencilIndex hr₀ k j = ⟨k.1 + j.1, by omega⟩ := by unfold substencilIndex; rfl
 
 @[simp, grind =]
 theorem val_substencilIndex {R r₀ : ℕ} (hr₀ : r₀ ≤ R) (k : Fin (R - r₀ + 1)) (j : Fin (r₀ + 1)) :
-    (substencilIndex hr₀ k j : ℕ) = k.1 + j.1 := rfl
+    (substencilIndex hr₀ k j : ℕ) = k.1 + j.1 := by unfold substencilIndex; rfl
 
 /-- `substencilIndex hr₀ k` is injective in the local node index `j`. -/
 theorem injective_substencilIndex {R r₀ : ℕ} (hr₀ : r₀ ≤ R) (k : Fin (R - r₀ + 1)) :
@@ -270,12 +271,14 @@ def substencilNode (R r₀ : ℕ) (hr₀ : r₀ ≤ R) (x₀ h : ℝ) (k : Fin (
 /-- Definitional formula for `substencilNode`. -/
 theorem substencilNode_def (R r₀ : ℕ) (hr₀ : r₀ ≤ R) (x₀ h : ℝ) (k : Fin (R - r₀ + 1))
     (j : Fin (r₀ + 1)) :
-    substencilNode R r₀ hr₀ x₀ h k j = uniformStencilNode R x₀ h (substencilIndex hr₀ k j) := rfl
+    substencilNode R r₀ hr₀ x₀ h k j = uniformStencilNode R x₀ h (substencilIndex hr₀ k j) := by
+  unfold substencilNode; rfl
 
 @[simp, grind =]
 theorem substencilNode_apply (R r₀ : ℕ) (hr₀ : r₀ ≤ R) (x₀ h : ℝ) (k : Fin (R - r₀ + 1))
     (j : Fin (r₀ + 1)) :
-    substencilNode R r₀ hr₀ x₀ h k j = x₀ + ((k.1 + j.1 : ℕ) : ℝ) * h := rfl
+    substencilNode R r₀ hr₀ x₀ h k j = x₀ + ((k.1 + j.1 : ℕ) : ℝ) * h := by
+  unfold substencilNode uniformStencilNode substencilIndex; rfl
 
 /-- For `0 < h`, `substencilNode R r₀ hr₀ x₀ h k` is injective. -/
 theorem injective_substencilNode (R r₀ : ℕ) (hr₀ : r₀ ≤ R) (x₀ : ℝ) {h : ℝ} (hh : 0 < h)
@@ -293,7 +296,8 @@ theorem substencilPoly_def (R r₀ : ℕ) (hr₀ : r₀ ≤ R) (x₀ h : ℝ) (u
     (k : Fin (R - r₀ + 1)) :
     substencilPoly R r₀ hr₀ x₀ h u k =
       Lagrange.interpolate Finset.univ (substencilNode R r₀ hr₀ x₀ h k)
-        (fun j ↦ u (substencilIndex hr₀ k j)) := rfl
+        (fun j ↦ u (substencilIndex hr₀ k j)) := by
+  unfold substencilPoly; rfl
 
 private theorem mem_degreeLE_iff_degree_lt_succ {p : ℝ[X]} {n : ℕ} :
     p ∈ Polynomial.degreeLE ℝ n ↔ p.degree < ((n + 1 : ℕ) : WithBot ℕ) := by
@@ -492,7 +496,8 @@ theorem smoothnessIndicator_def (R r r₀ : ℕ) (hr₀ : r₀ ≤ R) (x₀ h : 
     (k : Fin (R - r₀ + 1)) : smoothnessIndicator R r r₀ hr₀ x₀ h u k =
       (1 / (r : ℝ)) * ∑ ℓ ∈ Finset.Icc 1 r₀, ∫ x in x₀..(x₀ + (r : ℝ) * h),
         h ^ (2 * ℓ - 1) *
-          (iteratedDeriv ℓ (fun t ↦ (substencilPoly R r₀ hr₀ x₀ h u k).eval t) x) ^ 2 := rfl
+          (iteratedDeriv ℓ (fun t ↦ (substencilPoly R r₀ hr₀ x₀ h u k).eval t) x) ^ 2 := by
+  unfold smoothnessIndicator; rfl
 
 /-- Formal-derivative integral formula for `smoothnessIndicator` via `Polynomial.derivative^[ℓ]`. -/
 theorem smoothnessIndicator_eq_sum_derivative (R r r₀ : ℕ) (hr₀ : r₀ ≤ R) (x₀ h : ℝ)
@@ -865,7 +870,8 @@ def leastSquaresResidualSq {R : ℕ} (x u : Fin (R + 1) → ℝ) (q : ℝ[X]) : 
 
 /-- Definitional formula for `leastSquaresResidualSq`. -/
 theorem leastSquaresResidualSq_def {R : ℕ} (x u : Fin (R + 1) → ℝ) (q : ℝ[X]) :
-    leastSquaresResidualSq x u q = ∑ i : Fin (R + 1), (q.eval (x i) - u i) ^ 2 := rfl
+    leastSquaresResidualSq x u q = ∑ i : Fin (R + 1), (q.eval (x i) - u i) ^ 2 := by
+  unfold leastSquaresResidualSq; rfl
 
 /-- `leastSquaresResidualSq` is always nonnegative. -/
 theorem leastSquaresResidualSq_nonneg {R : ℕ} (x u : Fin (R + 1) → ℝ) (q : ℝ[X]) :
@@ -883,7 +889,7 @@ theorem isLeastSquaresPoly_def {R : ℕ} (r : ℕ) (x u : Fin (R + 1) → ℝ) (
       ∀ q ∈ Polynomial.degreeLE ℝ r, leastSquaresResidualSq x u p ≤ leastSquaresResidualSq x u q :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isLeastSquaresPoly_iff {R : ℕ} {r : ℕ} {x u : Fin (R + 1) → ℝ} {p : ℝ[X]} :
     IsLeastSquaresPoly r x u p ↔ p ∈ Polynomial.degreeLE ℝ r ∧
       ∀ q ∈ Polynomial.degreeLE ℝ r, leastSquaresResidualSq x u p ≤ leastSquaresResidualSq x u q :=
@@ -895,11 +901,13 @@ def stencilVandermonde {R : ℕ} (r : ℕ) (x : Fin (R + 1) → ℝ) :
 
 /-- Definitional formula for `stencilVandermonde`. -/
 theorem stencilVandermonde_def {R : ℕ} (r : ℕ) (x : Fin (R + 1) → ℝ) :
-    stencilVandermonde r x = Matrix.of fun i (m : Fin (r + 1)) ↦ (x i) ^ (m : ℕ) := rfl
+    stencilVandermonde r x = Matrix.of fun i (m : Fin (r + 1)) ↦ (x i) ^ (m : ℕ) := by
+  unfold stencilVandermonde; rfl
 
 @[simp, grind =]
 theorem stencilVandermonde_apply {R : ℕ} (r : ℕ) (x : Fin (R + 1) → ℝ) (i : Fin (R + 1))
-    (m : Fin (r + 1)) : stencilVandermonde r x i m = (x i) ^ (m : ℕ) := rfl
+    (m : Fin (r + 1)) : stencilVandermonde r x i m = (x i) ^ (m : ℕ) := by
+  unfold stencilVandermonde; rfl
 
 /-- Canonical discrete least-squares polynomial of degree at most `r` on stencil `x`, constructed
 from the normal-equation solution `c = ((Vᵀ * V)⁻¹ * Vᵀ) *ᵥ u`. -/
@@ -910,7 +918,8 @@ noncomputable def leastSquaresPoly {R : ℕ} (r : ℕ) (x u : Fin (R + 1) → �
 /-- Definitional formula for `leastSquaresPoly`. -/
 theorem leastSquaresPoly_def {R : ℕ} (r : ℕ) (x u : Fin (R + 1) → ℝ) :
     leastSquaresPoly r x u = let V := stencilVandermonde r x; let c := ((Vᵀ * V)⁻¹ * Vᵀ) *ᵥ u
-      ∑ m : Fin (r + 1), Polynomial.C (c m) * Polynomial.X ^ (m : ℕ) := rfl
+      ∑ m : Fin (r + 1), Polynomial.C (c m) * Polynomial.X ^ (m : ℕ) := by
+  unfold leastSquaresPoly; rfl
 
 private noncomputable def coeffsToPoly {r : ℕ} (c : Fin (r + 1) → ℝ) : ℝ[X] :=
   ∑ m : Fin (r + 1), Polynomial.C (c m) * Polynomial.X ^ (m : ℕ)
@@ -1165,7 +1174,7 @@ theorem leastSquaresPoly_uniformStencilNode_eval_affine {R r : ℕ} (hr : r ≤ 
 /-! ### 5. Global Average Weight and Blended Extrapolation -/
 
 /-- Critical accuracy exponent `c_s := max(r₀ - s, 0)` near an `s`-th order derivative zero. -/
-def critOrder (r₀ s : ℕ) : ℤ := max ((r₀ : ℤ) - (s : ℤ)) 0
+@[expose] def critOrder (r₀ s : ℕ) : ℤ := max ((r₀ : ℤ) - (s : ℤ)) 0
 
 /-- Definitional formula for `critOrder`. -/
 theorem critOrder_def (r₀ s : ℕ) : critOrder r₀ s = max ((r₀ : ℤ) - (s : ℤ)) 0 := rfl
@@ -1188,7 +1197,8 @@ noncomputable def globalAverageWeight {M : ℕ} (I : Fin M → ℝ) : ℝ :=
 
 /-- Definitional formula for `globalAverageWeight`. -/
 theorem globalAverageWeight_def {M : ℕ} (I : Fin M → ℝ) :
-    globalAverageWeight I = ((M : ℝ) ^ 2) / ((∑ k : Fin M, I k) * (∑ k : Fin M, (I k)⁻¹)) := rfl
+    globalAverageWeight I = ((M : ℝ) ^ 2) / ((∑ k : Fin M, I k) * (∑ k : Fin M, (I k)⁻¹)) := by
+  unfold globalAverageWeight; rfl
 
 /-- Exact pairwise dispersion identity for `(∑_k I_k) * (∑_k I_k⁻¹)`. -/
 theorem globalAverageWeight_denom_eq_sq_add_dispersion {M : ℕ} {I : Fin M → ℝ}
@@ -1316,7 +1326,8 @@ noncomputable def stencilGlobalWeight (R r r₀ : ℕ) (hr₀ : r₀ ≤ R) (x�
 /-- Definitional formula for `stencilGlobalWeight`. -/
 theorem stencilGlobalWeight_def (R r r₀ : ℕ) (hr₀ : r₀ ≤ R) (x₀ h : ℝ) (u : Fin (R + 1) → ℝ) :
     stencilGlobalWeight R r r₀ hr₀ x₀ h u =
-      globalAverageWeight (smoothnessIndicator R r r₀ hr₀ x₀ h u) := rfl
+      globalAverageWeight (smoothnessIndicator R r r₀ hr₀ x₀ h u) := by
+  unfold stencilGlobalWeight; rfl
 
 /-- Blended high-order / closest-node boundary extrapolation operator
 `u_* = ω * p(x_*) + (1 - ω) * u_{j₀}`. -/
@@ -1332,7 +1343,8 @@ theorem weightedExtrapolation_def (R r r₀ : ℕ) (hr₀ : r₀ ≤ R) (x₀ h 
     weightedExtrapolation R r r₀ hr₀ x₀ h u xStar =
       let ω := stencilGlobalWeight R r r₀ hr₀ x₀ h u
       ω * (leastSquaresPoly r (uniformStencilNode R x₀ h) u).eval xStar +
-        (1 - ω) * u (closestStencilIndex (uniformStencilNode R x₀ h) xStar) := rfl
+        (1 - ω) * u (closestStencilIndex (uniformStencilNode R x₀ h) xStar) := by
+  unfold weightedExtrapolation; rfl
 
 /-- Exact scale and translation invariance of `stencilGlobalWeight` for `0 < h`. -/
 theorem stencilGlobalWeight_eq_zero_one (R r r₀ : ℕ) (hr₀ : r₀ ≤ R) (x₀ : ℝ) {h : ℝ}

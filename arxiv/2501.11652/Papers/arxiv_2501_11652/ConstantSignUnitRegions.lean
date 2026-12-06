@@ -9,7 +9,6 @@ module
    and proofs translated and formalized in Lean 4; no endorsement by the original authors is
    implied. See README.md. -/
 
-public import Papers.arxiv_2501_11652.Defs
 public import Papers.arxiv_2501_11652.SecondOrderGreen
 public import Papers.arxiv_2501_11652.ReflectionGreen
 public import Papers.arxiv_2501_11652.PeriodicPiecewise
@@ -19,6 +18,7 @@ public import Papers.arxiv_2501_11652.ConstantSignUnitMin
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2501_11652.Defs
 import Papers.arxiv_2501_11652.ReflectionGreenSign
 
 /-!
@@ -29,7 +29,7 @@ constant-sign parameter regions of `\overline{H}_{m, M}` for `T ∈ (0, 1]` (Sec
 `arXiv:2501.11652v2`, `Artigo-reflection-piecewise-periodico-v2.tex`, lines 1842–1968). Verified
 under standard Lean axioms.
 
-## Formalization Notes and boundary notes
+## Formalization Notes
 
 - Lines 1889–1910: the open curve `-m < M < (1/2) m (-1 + cot(m T))` characterizes uniform strict
   positivity `∃ c > 0, c ≤ \overline{H}_{m, M}` (pointwise positivity holds up to `M ≤

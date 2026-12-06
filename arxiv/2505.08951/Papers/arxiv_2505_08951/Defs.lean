@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sara Asensio, Yuval Filmus, Ignacio
-   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951,
-   https://arxiv.org/abs/2505.08951, DOI: https://doi.org/10.1002/jgt.70034. Original paper
+   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951v2,
+   https://arxiv.org/abs/2505.08951v2, DOI: https://doi.org/10.1002/jgt.70034. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Combinatorics.BooleanFunction.Tribes
 
 This module sets up the core graph-theoretic definitions, partition structures, and coordinate-block
 summation lifts for Sara Asensio, Yuval Filmus, Ignacio García-Marco, and Kolja Knauer,
-*Sensitivity and Hamming Graphs* (`arXiv:2505.08951`):
+*Sensitivity and Hamming Graphs* (`arXiv:2505.08951v2`):
 
 1. **Graph sensitivity $\sigma(G)$ and exact hypercube evaluation**: `graphSensitivity`, induced
    degree isomorphism invariance, and $\sigma(Q_n) = \lceil \sqrt{n} \rceil$ (`n ≥ 1`).
@@ -57,7 +57,7 @@ summation lifts for Sara Asensio, Yuval Filmus, Ignacio García-Marco, and Kolja
 
 Sections 1–2 of `main2.tex`: `main2.tex:67-83` (graph sensitivity,
 $\sigma(Q_n) = \lceil \sqrt{n} \rceil$, $m$-part partitions, $\Delta(\Pi)$, and $\iota(\Pi)$) and
-`main2.tex:320-333` (`\label{lm:lifting}` coordinate-block summation lift).
+`main2.tex:320-333` (Lemma 2.3 coordinate-block summation lift).
 -/
 
 public section
@@ -212,13 +212,11 @@ noncomputable def equivColoring (n m : ℕ) :
 
 @[simp, grind =]
 lemma equivColoring_apply {n m : ℕ} (P : HammingPartition n m) (x : Fin n → Fin m) :
-    equivColoring n m P x = P.toColoring x := by
-  rfl
+    equivColoring n m P x = P.toColoring x := by rfl
 
 @[simp, grind =]
 lemma equivColoring_symm_apply {n m : ℕ} (c : (Fin n → Fin m) → Fin m) :
-    (equivColoring n m).symm c = ofColoring c := by
-  rfl
+    (equivColoring n m).symm c = ofColoring c := by rfl
 
 /-- The cardinalities of the $m$ parts of `P : HammingPartition n m` sum to $m^n$. -/
 @[simp]
@@ -238,8 +236,7 @@ noncomputable def maxDegree {n m : ℕ} (P : HammingPartition n m) : ℕ := by
 /-- Definitional expansion of `HammingPartition.maxDegree`. -/
 theorem maxDegree_def {n m : ℕ} (P : HammingPartition n m) :
     P.maxDegree = (Finset.univ : Finset (Fin m)).sup fun i ↦
-      ((uniformHammingGraph n m).induce (P.parts i : Set (Fin n → Fin m))).maxDegree := by
-  rfl
+      ((uniformHammingGraph n m).induce (P.parts i : Set (Fin n → Fin m))).maxDegree := by rfl
 
 theorem maxDegree_le_iff {n m d : ℕ} {P : HammingPartition n m} :
     P.maxDegree ≤ d ↔ ∀ i : Fin m,
@@ -270,13 +267,12 @@ def imbalance {n m : ℕ} (P : HammingPartition n m) : ℕ :=
 
 /-- Definitional expansion of `HammingPartition.imbalance`. -/
 theorem imbalance_def {n m : ℕ} (P : HammingPartition n m) :
-    P.imbalance = ∑ i : Fin m, Int.natAbs (((P.parts i).card : ℤ) - (m : ℤ) ^ (n - 1)) := by
-  rfl
+    P.imbalance = ∑ i : Fin m, Int.natAbs (((P.parts i).card : ℤ) - (m : ℤ) ^ (n - 1)) := by rfl
 
 /-- Real-cast expansion of `HammingPartition.imbalance` as $\sum_i ||V_i| - m^{n-1}|$. -/
 theorem imbalance_cast_real {n m : ℕ} (P : HammingPartition n m) :
     (P.imbalance : ℝ) = ∑ i : Fin m, |((P.parts i).card : ℝ) - (m : ℝ) ^ (n - 1)| := by
-  rw [imbalance_def, Nat.cast_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [imbalance_def P, Nat.cast_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]; push_cast; rfl
 
 /-- Twice the total deficit of parts below $m^{n-1}$ equals `P.imbalance` when `1 ≤ n`. -/
@@ -415,8 +411,7 @@ def liftPartition (n : ℕ) {n' m : ℕ} (hm : 1 ≤ m)
 @[simp, grind =]
 lemma liftPartition_parts (n : ℕ) {n' m : ℕ} (hm : 1 ≤ m)
     (P' : HammingPartition n' m) (i : Fin m) :
-    (liftPartition n hm P').parts i = liftSubgraph n hm (P'.parts i) := by
-  rfl
+    (liftPartition n hm P').parts i = liftSubgraph n hm (P'.parts i) := by rfl
 
 private lemma hammingLiftMap_eq_pivot_add {n n' m : ℕ} (hm : 1 ≤ m) [NeZero m] (hnn' : n' ≤ n)
     (x : Fin n → Fin m) (r : Fin n') :

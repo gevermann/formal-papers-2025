@@ -53,29 +53,29 @@ axioms on `EuclideanSpace ℝ (Fin 2)` and `EuclideanSpace ℝ (Fin 3)`.
 
 ## Source correspondence
 
-- `\label{gerstner2D}` (`Gerstnerarx.tex:585-647`): `gerstnerSurface`,
+- Figure 1 (`Gerstnerarx.tex:585-647`): `gerstnerSurface`,
   `gerstnerSurface_crossSection_eq`, `gerstnerSurface_y_zero_proj`.
-- `\label{xandy}` (`Gerstnerarx.tex:1191-1363`): `gerstnerOrbitRadius`, `gerstnerParticlePos`,
+- Eq. (1) (`Gerstnerarx.tex:1191-1363`): `gerstnerOrbitRadius`, `gerstnerParticlePos`,
   `dist_gerstnerParticlePos_center`, `hasDerivAt_gerstnerParticlePos`,
   `deriv_gerstnerParticlePos`, `gerstnerParticlePos_counterclockwise`.
-- `\label{phillips}` (`Gerstnerarx.tex:1419-2172`): `phillipsDotPos`, `phillipsLattice_card`,
+- Figure 3 (`Gerstnerarx.tex:1419-2172`): `phillipsDotPos`, `phillipsLattice_card`,
   `phillipsDotPos_zero_eq`, `hasDerivAt_phillipsDotPos`, `norm_deriv_phillipsDotPos`,
   `phillipsDotPos_phase_diag`, `phillipsDotPos_wave_propagation`.
-- `\label{frontX}`, `\label{pfrontvel}`
-  (`Gerstnerarx.tex:2310-2607`): `phaseFrontPos`, `gerstnerSurfacePos_eq_phaseFrontPos_of_phase`,
+- Eqs. (2)–(5) (`Gerstnerarx.tex:2310-2607`): `phaseFrontPos`,
+  `gerstnerSurfacePos_eq_phaseFrontPos_of_phase`,
   `gerstnerSurfacePos_eq_phaseFrontPos_iff_of_le_one`, `phaseFrontPos_line_eq`,
   `hasDerivAt_phaseFrontPos`, `wavePhaseVelocity`.
-- `\label{instvel}` (`Gerstnerarx.tex:2941-3021`): `particleVelocity`,
+- Eq. (6) (`Gerstnerarx.tex:2941-3021`): `particleVelocity`,
   `hasDerivAt_gerstnerSurfacePos`, `particleVelocity_eq_coord_form`, `norm_particleVelocity`,
   `particleVelocity_at_peak`, `particleVelocity_at_trough`.
-- `\label{relvel}`, Remark & Figure 4 (`Gerstnerarx.tex:3164-3674, 4644-4656`): `relVelocity`,
+- Eq. (7), Remark, and Figure 4 (`Gerstnerarx.tex:3164-3674, 4644-4656`): `relVelocity`,
   `relVelocity_eq`, `horizSigns_opposite_iff`, `horizSigns_opposite_all_theta_iff`,
   `relVelocity_x_pos_of_curtate`.
-- `\label{relspeed}` & Section 3 spacing (`Gerstnerarx.tex:3880-4553`): `norm_relVelocity`,
+- Eq. (8) & Section 3 spacing (`Gerstnerarx.tex:3880-4553`): `norm_relVelocity`,
   `norm_relVelocity_strictAnti_in_height`, `trochoid_lower_half_wider_than_upper_half`,
   `phillipsNeighborDistSq_peak_lt_trough`, `phillipsNeighborDistSq_peak_lt_trough_iff`,
   `phillipsNeighborDistSq_peak_gt_trough_counterexample`.
-- `\label{relvelint}`, `\label{beginatpeak}` & `Gerstnerarx.tex:11129`: `waveFramePos`,
+- Eqs. (19)–(20) & `Gerstnerarx.tex:11129`: `waveFramePos`,
   `hasDerivAt_waveFramePos`, `trochoidFromOrbit`, `trochoidCurve`,
   `trochoidCurve_eq_waveFramePos`, `trochoidCurve_zero_eq_fixed_add_shift`,
   `trochoidCurve_zero_ne_fixed_sub_shift_counterexample`.
@@ -85,7 +85,7 @@ axioms on `EuclideanSpace ℝ (Fin 2)` and `EuclideanSpace ℝ (Fin 3)`.
 - `Gerstnerarx.tex:4524-4553`: adjacent-dot peak vs. trough Euclidean closeness requires
   `0 < Real.sin G` (satisfied e.g. for `0 < G < π` in Figure 2, but false for `G = 3 * π / 2`).
 - `Gerstnerarx.tex:11129`: prose Galilean coordinate formula writes `x - ω t / G` instead of
-  `x + ω t / G`, whereas `\label{beginatpeak}` (`Gerstnerarx.tex:11108`) has `+ ω t / G`.
+  `x + ω t / G`, whereas Eq. (20) (`Gerstnerarx.tex:11106-11117`) has `+ ω t / G`.
 -/
 
 public section
@@ -685,7 +685,7 @@ theorem relVelocity_apply_one (r G ω b t : ℝ) :
   simp only [PiLp.sub_apply, particleVelocity_apply_one, wavePhaseVelocity_apply_one]
   ring
 
-/-- Explicit vector formula for `relVelocity` matching `\label{relvel}`. -/
+/-- Explicit vector formula for `relVelocity` matching Eq. (7). -/
 theorem relVelocity_eq (r G ω b t : ℝ) :
     relVelocity r G ω b t =
       !₂[ω * (1 / G - r * Real.sin (ω * t + G * b)), ω * (r * Real.cos (ω * t + G * b))] := by

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José Luis Castiglioni, Rodolfo C.
    Ertola-Biraben, "Rough sets semantics for the three-valued extension of first-order Priest's
-   da Costa logic", arXiv:2505.09302, https://arxiv.org/abs/2505.09302. Original paper copyright
+   da Costa logic", arXiv:2505.09302v1, https://arxiv.org/abs/2505.09302. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,8 +13,10 @@ module
 
 public import Mathlib.SetTheory.Ordinal.Basic
 public import Mathlib.SetTheory.Cardinal.Regular
-public import «Papers».arxiv_2505_09302.Soundness
-public import «Papers».arxiv_2505_09302.HenkinTransport
+public import «Papers».arxiv_2505_09302.DeductionBase
+import «Papers».arxiv_2505_09302.Deduction
+import «Papers».arxiv_2505_09302.Soundness
+import «Papers».arxiv_2505_09302.HenkinTransport
 
 /-!
 # Regular Cardinal Enumeration and Henkin Step Lemmas for $\mathbf{ID}_3$
@@ -23,16 +25,16 @@ This module provides the cardinality/enumeration infrastructure (`Stage`, `HVar`
 and single-step Henkin–Hasenjaeger consistency lemmas (`IsPairConsistent`,
 `two_node_refutation_separation`, `isPairConsistent_step_right`, `isPairConsistent_step_ex_lem`,
 `isPairConsistent_step_dualNeg_all_lem`, `isPairConsistent_step_all_lem`) used to construct the
-canonical two-node Kripke model in `Papers.«arxiv-2505.09302».Completeness`.
+canonical two-node Kripke model in `Papers.arxiv_2505_09302.Completeness`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2505.09302».Stage`, `Papers.«arxiv-2505.09302».HVar`,
-  `Papers.«arxiv-2505.09302».enumFormula`, `Papers.«arxiv-2505.09302».lemSet`,
-  `Papers.«arxiv-2505.09302».IsPairConsistent`,
-  `Papers.«arxiv-2505.09302».isPairConsistent_step_ex_lem`,
-  `Papers.«arxiv-2505.09302».isPairConsistent_step_dualNeg_all_lem`,
-  `Papers.«arxiv-2505.09302».isPairConsistent_step_all_lem`.
+- `Papers.arxiv_2505_09302.Stage`, `Papers.arxiv_2505_09302.HVar`,
+  `Papers.arxiv_2505_09302.enumFormula`, `Papers.arxiv_2505_09302.lemSet`,
+  `Papers.arxiv_2505_09302.IsPairConsistent`,
+  `Papers.arxiv_2505_09302.isPairConsistent_step_ex_lem`,
+  `Papers.arxiv_2505_09302.isPairConsistent_step_dualNeg_all_lem`,
+  `Papers.arxiv_2505_09302.isPairConsistent_step_all_lem`.
 
 ## Source correspondence
 
@@ -40,7 +42,7 @@ canonical two-node Kripke model in `Papers.«arxiv-2505.09302».Completeness`.
   (`arXiv:2505.09302v1`, Section 5, Corollary, line 995).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_09302
 
@@ -61,11 +63,11 @@ abbrev BaseAtom (Rel : ℕ+ → Type u) (Var : Type v) : Type (max u v) :=
   ULift.{u} Var ⊕ SigAtom.{u, v} Rel
 
 /-- Infinite cardinal bounding the base language size. -/
-noncomputable def baseCard (Rel : ℕ+ → Type u) (Var : Type v) : Cardinal.{max u v} :=
+@[expose] noncomputable def baseCard (Rel : ℕ+ → Type u) (Var : Type v) : Cardinal.{max u v} :=
   max ℵ₀ #(BaseAtom.{u, v} Rel Var)
 
 /-- Regular successor cardinal `succ (baseCard Rel Var)` indexing Henkin witness stages. -/
-noncomputable def regCard (Rel : ℕ+ → Type u) (Var : Type v) : Cardinal.{max u v} :=
+@[expose] noncomputable def regCard (Rel : ℕ+ → Type u) (Var : Type v) : Cardinal.{max u v} :=
   Order.succ (baseCard.{u, v} Rel Var)
 
 /-- Well-ordered transfinite stage type of cardinality `regCard Rel Var`. -/
@@ -327,7 +329,7 @@ theorem nonempty_stage_equiv_formula (Rel : ℕ+ → Type u) (Var : Type v) :
   exact Cardinal.eq.mp ((mk_stage Rel Var).trans hform.symm)
 
 /-- Bijection enumerating all `HVar`-formulas along the regular well-ordered type `Stage`. -/
-noncomputable def enumFormula (Rel : ℕ+ → Type u) (Var : Type v) :
+@[expose] noncomputable def enumFormula (Rel : ℕ+ → Type u) (Var : Type v) :
     Stage.{u, v} Rel Var ≃ Formula Rel (HVar.{u, v} Rel Var) :=
   Classical.choice (nonempty_stage_equiv_formula Rel Var)
 
@@ -340,13 +342,13 @@ section SeparationLemmas
 variable {Rel : ℕ+ → Type u} {Var : Type*} [DecidableEq Var] [Infinite Var]
 
 /-- Finite right-associated disjunction of a list of formulas (`[] ↦ ⊥`). -/
-def bigOr : List (Formula Rel Var) → Formula Rel Var
+@[expose] def bigOr : List (Formula Rel Var) → Formula Rel Var
   | [] => .bot
   | [ψ] => ψ
   | ψ :: rest => .or ψ (bigOr rest)
 
 /-- Finite right-associated conjunction of a list of formulas (`[] ↦ ⊤`). -/
-def bigAnd : List (Formula Rel Var) → Formula Rel Var
+@[expose] def bigAnd : List (Formula Rel Var) → Formula Rel Var
   | [] => Formula.top
   | [ψ] => ψ
   | ψ :: rest => .and ψ (bigAnd rest)
@@ -358,7 +360,7 @@ inductive LemAxiom (Rel : ℕ+ → Type u) (Var : Type*) : Formula Rel Var → P
   | all (x : Var) {φ : Formula Rel Var} : LemAxiom Rel Var φ → LemAxiom Rel Var (.all x φ)
 
 /-- Set of universally closed excluded-middle instances valid at node `1/2`. -/
-def lemSet (Rel : ℕ+ → Type u) (Var : Type*) : Set (Formula Rel Var) :=
+@[expose] def lemSet (Rel : ℕ+ → Type u) (Var : Type*) : Set (Formula Rel Var) :=
   {φ | LemAxiom Rel Var φ}
 
 lemma lemSet.em {Rel : ℕ+ → Type u} {Var : Type*} (ψ : Formula Rel Var) :
@@ -738,7 +740,7 @@ variable {Rel : ℕ+ → Type u} {Var : Type*} [DecidableEq Var] [Infinite Var]
 
 /-- Pairwise disjunctive consistency `(L, R)`: no finite disjunction of elements of `R` is
 derivable from `L`. -/
-def IsPairConsistent (L R : Set (Formula Rel Var)) : Prop :=
+@[expose] def IsPairConsistent (L R : Set (Formula Rel Var)) : Prop :=
   ∀ D : List (Formula Rel Var), (∀ ψ ∈ D, ψ ∈ R) → ¬ Derives L (bigOr D)
 
 lemma isPairConsistent_singleton_iff {L : Set (Formula Rel Var)} {α : Formula Rel Var} :

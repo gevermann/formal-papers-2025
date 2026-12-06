@@ -75,7 +75,7 @@ transformations classifying potential network $G$-torsors up to isomorphism.
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u x y z
 
@@ -92,6 +92,7 @@ variable {V : Type u} {X : SimpleGraph V} {G : Type x} [Group G]
 
 /-- A vertex assignment `g : V → G` is group-synchronized with respect to an edge potential `ψ`
 if `g d.fst = ψ d * g d.snd` for every dart `d : X.Dart`. -/
+@[expose, nolint defsWithUnderscore]
 def IsGroupSynchronized (ψ : X.EdgePotential G) (g : V → G) : Prop :=
   ∀ d : X.Dart, g d.fst = ψ d * g d.snd
 
@@ -123,6 +124,7 @@ theorem isGroupSynchronized_symm_edge (ψ : X.EdgePotential G) (g : V → G) {u 
 
 /-- An edge potential `ψ` is consistent if it admits at least one group-synchronized vertex
 assignment `g : V → G`. -/
+@[expose, nolint defsWithUnderscore]
 def IsConsistentPotential (ψ : X.EdgePotential G) : Prop :=
   ∃ g : V → G, IsGroupSynchronized ψ g
 
@@ -147,6 +149,7 @@ section
 variable {V : Type u} {X : SimpleGraph V} {G : Type x} [Group G]
 
 /-- Ordered product of edge potential values along a graph walk `p : X.Walk u v`. -/
+@[expose, nolint defsWithUnderscore]
 def walkPotential (ψ : X.EdgePotential G) : ∀ {u v : V}, X.Walk u v → G
   | _, _, .nil => 1
   | u, _, .cons h p => ψ ⟨(u, _), h⟩ * walkPotential ψ p
@@ -296,10 +299,12 @@ end WalkHolonomy
 section PlanarRotation
 
 /-- The planar special orthogonal group $\mathrm{SO}(2) = \mathrm{SO}(2, \mathbb{R})$. -/
+@[nolint defsWithUnderscore]
 abbrev PlanarRotationGroup : Type := Matrix.specialOrthogonalGroup (Fin 2) ℝ
 
 /-- The planar rotation by angle `θ` as an element of `PlanarRotationGroup`, delegating to
 `Matrix.SpecialOrthogonalGroup.so2Rotation`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev planarRotation (θ : ℝ) : PlanarRotationGroup :=
   Matrix.SpecialOrthogonalGroup.so2Rotation θ
 
@@ -365,6 +370,7 @@ theorem existsUnique_planarRotation_Ioc (g : PlanarRotationGroup) :
       · linarith [huniq_lt θ hmem (lt_of_not_ge h0) hθ]
 
 /-- Bijection between angles in `Set.Ioc (-Real.pi) Real.pi` and `PlanarRotationGroup`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def planarRotationIocEquiv : Set.Ioc (-Real.pi) Real.pi ≃ PlanarRotationGroup :=
   Equiv.ofBijective (fun θ ↦ planarRotation θ.1)
     ⟨fun θ₁ θ₂ h ↦ by
@@ -382,6 +388,7 @@ noncomputable def planarRotationIocEquiv : Set.Ioc (-Real.pi) Real.pi ≃ Planar
 
 /-- The $\mathrm{SO}(2)$ edge potential induced by vertex angles `θ : V → ℝ`, assigning to
 each dart from `u` to `v` the relative rotation `planarRotation (θ u - θ v)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def planarRotationPotential {V : Type u} (X : SimpleGraph V) (θ : V → ℝ) :
     X.EdgePotential PlanarRotationGroup where
   toFun d := planarRotation (θ d.fst - θ d.snd)
@@ -402,6 +409,7 @@ theorem planarRotationPotential_isConsistent {V : Type u} (X : SimpleGraph V) (�
   ⟨fun v ↦ planarRotation (θ v), planarRotationPotential_isGroupSynchronized X θ⟩
 
 /-- Concrete angle assignment on `Fin 3` with angles `0`, `π / 3`, and `π / 2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def planarWitnessAngles : Fin 3 → ℝ
   | 0 => 0
   | 1 => Real.pi / 3
@@ -413,6 +421,7 @@ noncomputable def planarWitnessAngles : Fin 3 → ℝ
 
 /-- Concrete non-degenerate $\mathrm{SO}(2)$ edge potential on `completeGraph (Fin 3)` induced
 by the angles `0`, `π / 3`, and `π / 2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def planarWitnessPotential :
     (SimpleGraph.completeGraph (Fin 3)).EdgePotential PlanarRotationGroup :=
   planarRotationPotential (SimpleGraph.completeGraph (Fin 3)) planarWitnessAngles
@@ -442,6 +451,7 @@ theorem planarWitnessPotential_isConsistent : IsConsistentPotential planarWitnes
 /-- Concrete frustrated $\mathrm{SO}(2)$ edge potential on `completeGraph (Fin 3)` assigning
 rotation angle `π / 3` around the oriented 3-cycle `0 → 1 → 2 → 0`, yielding total cycle
 holonomy `planarRotation Real.pi ≠ 1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def planarFrustratedPotential :
     (SimpleGraph.completeGraph (Fin 3)).EdgePotential PlanarRotationGroup :=
   let angle (u v : Fin 3) : ℝ :=
@@ -495,6 +505,7 @@ variable {V : Type u} {X : SimpleGraph V} {k : Type y} {G : Type x} {F : Type z}
 /-- Given a linear representation `ρ : Representation k G F` and an edge potential `ψ`,
 a feature assignment `f : V → F` is feature-synchronized if `f d.fst = ρ (ψ d) (f d.snd)`
 for every dart `d : X.Dart`. -/
+@[expose, nolint defsWithUnderscore]
 def IsFeatureSynchronized (ρ : Representation k G F) (ψ : X.EdgePotential G) (f : V → F) : Prop :=
   ∀ d : X.Dart, f d.fst = ρ (ψ d) (f d.snd)
 
@@ -522,6 +533,7 @@ theorem isFeatureSynchronized_symm_edge (ρ : Representation k G F) (ψ : X.Edge
 
 /-- The `k`-submodule of `V → F` consisting of all feature-synchronized vertex assignments
 for `(ρ, ψ)`. -/
+@[expose, nolint defsWithUnderscore]
 def FeatureSyncSubmodule (ρ : Representation k G F) (ψ : X.EdgePotential G) :
     Submodule k (V → F) where
   carrier := {f : V → F | IsFeatureSynchronized ρ ψ f}
@@ -553,6 +565,7 @@ variable {V : Type u} {X : SimpleGraph V} {k : Type y} {G : Type x} {F : Type z}
 
 /-- Gauge transformation of vertex features `f : V → F` by `γ : V → G`, sending `v` to
 `ρ (γ v)⁻¹ (f v)`. -/
+@[expose, nolint defsWithUnderscore]
 def gaugeTransformFeature (ρ : Representation k G F) (γ : V → G) (f : V → F) : V → F :=
   fun v ↦ ρ (γ v)⁻¹ (f v)
 
@@ -580,10 +593,14 @@ end GaugeTransformFeature
 
 /-- The standard defining representation of `PlanarRotationGroup` ($\mathrm{SO}(2)$) on
 `Fin 2 → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def planarStandardRep : Representation ℝ PlanarRotationGroup (Fin 2 → ℝ) where
   toFun g := Matrix.mulVecLin (g : Matrix (Fin 2) (Fin 2) ℝ)
   map_one' := by ext x i; simp
   map_mul' g₁ g₂ := by ext x i; simp
+
+@[simp] theorem planarStandardRep_apply (g : PlanarRotationGroup) (x : Fin 2 → ℝ) :
+    planarStandardRep g x = Matrix.mulVec (g : Matrix (Fin 2) (Fin 2) ℝ) x := rfl
 
 /-- Concrete nontrivial (`≠ 0`) feature-synchronized assignment for `planarStandardRep` and
 `planarWitnessPotential` on `completeGraph (Fin 3)`. -/
@@ -615,9 +632,11 @@ section
 variable {V : Type u} {X : SimpleGraph V} {G : Type x} [Group G]
 
 /-- Morphisms of network `G`-torsors over a graph `X` (`SimpleGraph.NetworkTorsor.Hom`). -/
+@[nolint defsWithUnderscore]
 abbrev NetworkTorsorHom (P₁ P₂ : X.NetworkTorsor G) : Type _ := SimpleGraph.NetworkTorsor.Hom P₁ P₂
 
 /-- Isomorphisms of network `G`-torsors over a graph `X` (`SimpleGraph.NetworkTorsor.Iso`). -/
+@[nolint defsWithUnderscore]
 abbrev NetworkTorsorIso (P₁ P₂ : X.NetworkTorsor G) : Type _ := SimpleGraph.NetworkTorsor.Iso P₁ P₂
 
 /-- Explicit verification that `ψ.networkTorsor` satisfies the network `G`-torsor conditions:
@@ -636,6 +655,7 @@ theorem networkTorsorFromPotential_isNetworkGTorsor (ψ : X.EdgePotential G) :
 
 /-- Oriented network `G`-torsor `ψ.orientedNetworkTorsor o` induced by an edge potential `ψ`
 and a choice of edge orientation `o : X.DartOrientation` (`def:network-torsor-from-potential`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev orientedNetworkTorsor (ψ : X.EdgePotential G) (o : X.DartOrientation) :
     X.NetworkTorsor G := ψ.orientedNetworkTorsor o
 
@@ -654,11 +674,17 @@ theorem orientedNetworkTorsor_isNetworkGTorsor (ψ : X.EdgePotential G) (o : X.D
    fun v e hv p g ↦ (orientedNetworkTorsor ψ o).res_rightAction v e hv p g⟩
 
 /-- Canonical isomorphism between `orientedNetworkTorsor ψ o` and `ψ.networkTorsor`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def orientedNetworkTorsorIso (ψ : X.EdgePotential G) (o : X.DartOrientation) :
     NetworkTorsorIso (orientedNetworkTorsor ψ o) ψ.networkTorsor := ψ.orientedNetworkTorsorIso o
 
+/-- Definitional characterization of `orientedNetworkTorsorIso`. -/
+theorem orientedNetworkTorsorIso_def (ψ : X.EdgePotential G) (o : X.DartOrientation) :
+    orientedNetworkTorsorIso ψ o = ψ.orientedNetworkTorsorIso o := rfl
+
 /-- Canonical bijection between global sections of `ψ.networkTorsor` and group-synchronized
 assignments for `ψ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def potentialTorsorSectionEquivSync (ψ : X.EdgePotential G) :
     ψ.networkTorsor.Section ≃ {g : V → G // IsGroupSynchronized ψ g} :=
   ψ.networkTorsorSectionEquivSync.trans
@@ -675,6 +701,7 @@ noncomputable def potentialTorsorSectionEquivSync (ψ : X.EdgePotential G) :
 
 /-- Two edge potentials `ψ₁` and `ψ₂` on `X` are gauge-equivalent if there exists `γ : V → G`
 relating them via `ψ₂ = ψ₁.gaugeTransform γ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsGaugeEquivalent (ψ₁ ψ₂ : X.EdgePotential G) : Prop := ∃ γ : V → G, ψ₂ = ψ₁.gaugeTransform γ
 /-- Definitional characterization of `IsGaugeEquivalent`. -/
 theorem isGaugeEquivalent_def (ψ₁ ψ₂ : X.EdgePotential G) :

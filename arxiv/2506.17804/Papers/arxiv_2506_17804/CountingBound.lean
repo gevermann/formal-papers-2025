@@ -578,7 +578,7 @@ theorem totalGossip_le_optimalGossipCount_of_le_two_mul_sub_six {n m : ℕ}
 
 end Fintype
 
-/-- **Errata witness for `main.tex:108` (`arXiv:2506.17804v1`)**: In Section 2.4, with
+/-- **Counterexample witness for `main.tex:108` (`arXiv:2506.17804v1`)**: In Section 2.4, with
 $m = 2n - 2 - m'$ and $4 \le m' \le n - 1$, the printed display
 `$-m'^2 + (n + 3)m' - 4(n + 1) = (m' - 4)(n + 1 - m')$` fails at $(n, m', m) = (6, 5, 5)$: the
 true difference $2n^2 - 2\sum_{j=1}^{m'-1} j - (n(m + 2) + 2m) = (m' - 4)(n - 1 - m')$ equals $0$,

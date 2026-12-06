@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Succinctness Separations and Non-Vacuity Witnesses (Section 5)
 
-This module proves the three succinctness separations from Section 5 of `arXiv:2510.19315`,
+This module proves the three succinctness separations from Section 5 of `arXiv:2510.19315v1`,
 together with unconditional non-degenerate joint-hypothesis witnesses for the paper's core
 carriers and decision problems:
 
@@ -36,12 +36,12 @@ carriers and decision problems:
 
 ## Main results
 
-* `uhat_expMoreSuccinct_ltl`: **Theorem 11 (`thm:ltl-succinct`)** — UHATs can be exponentially
+* `uhat_expMoreSuccinct_ltl`: **Theorem 14 (`thm:ltl-succinct`)** — UHATs can be exponentially
   more succinct than LTL.
 * `uhat_doubleExpMoreSuccinct_nfa`, `uhat_doubleExpMoreSuccinct_dfa`:
-  **Theorem 13 (`thm:automata-succinct`)** — UHATs can be doubly exponentially more succinct than
+  **Theorem 16 (`thm:automata-succinct`)** — UHATs can be doubly exponentially more succinct than
   finite automata (both NFAs and DFAs).
-* `uhat_expMoreSuccinct_rnn`: **Corollary 14** — UHATs can be exponentially more succinct than
+* `uhat_expMoreSuccinct_rnn`: **Corollary 17** — UHATs can be exponentially more succinct than
   fixed-precision RNNs (with precision included in unary in the size measure).
 * Unconditional non-degenerate witnesses (`witness_uhatNonEmpty`, `witness_braspNonEmpty`,
   `witness_expTilingProblem`, `witness_ltlFragments`, `witness_fixedPrecisionRNN`,
@@ -75,7 +75,7 @@ structure SizedDFA where
   dfa : DFA (Fin alphSize) (Fin numStates)
 
 /-- A fixed-precision `RealRNN` over `Fin alphSize` with hidden state dimension `dim` and fixed
-precision `prec` bits (Section 2.4–2.5 of `arXiv:2510.19315`). -/
+precision `prec` bits (Section 2.4–2.5 of `arXiv:2510.19315v1`). -/
 structure SizedFixedPrecisionRNN where
   /-- Alphabet size `|Σ|`. -/
   alphSize : ℕ
@@ -99,7 +99,7 @@ private theorem binaryCounterUHAT_linear_size :
   have h1 : C ≤ C * n := Nat.le_mul_of_pos_right C hn
   nlinarith
 
-/-! ### Theorem 11 (`thm:ltl-succinct`): UHAT vs. LTL -/
+/-! ### Theorem 14 (`thm:ltl-succinct`): UHAT vs. LTL -/
 
 /-- Shared asymptotic choice of counter bit-width `n ≥ 2` where a sub-exponential function `f`
 satisfies `f (uhatSize (binaryCounterUHAT n)) ≤ 2 ^ (n / 2)`. -/
@@ -125,7 +125,7 @@ private theorem binaryCounterUHAT_subExp_bound {f : ℕ → ℕ} (hf : IsSubExpT
   exact ⟨n, le_max_right N₀ 2,
     hfm.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hexp)⟩
 
-/-- **Theorem 11 (`thm:ltl-succinct`)**: UHATs can be exponentially more succinct than LTL. -/
+/-- **Theorem 14 (`thm:ltl-succinct`)**: UHATs can be exponentially more succinct than LTL. -/
 theorem uhat_expMoreSuccinct_ltl :
     ExpMoreSuccinct UHAT.WellFormed (fun R : LTLRecognizer ↦ 0 < R.alphSize)
       uhatSize ltlSize UHAT.alphSize LTLRecognizer.alphSize
@@ -160,9 +160,9 @@ theorem uhat_expMoreSuccinct_ltl :
     (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hpowLe
   exact lt_of_lt_of_le hfmLt (hnodes.trans (nodeCount_le_ltlSize R))
 
-/-! ### Theorem 13 (`thm:automata-succinct`): UHAT vs. Finite Automata (NFA & DFA) -/
+/-! ### Theorem 16 (`thm:automata-succinct`): UHAT vs. Finite Automata (NFA & DFA) -/
 
-/-- **Theorem 13 (`thm:automata-succinct`), NFA form**: UHATs can be doubly exponentially more
+/-- **Theorem 16 (`thm:automata-succinct`), NFA form**: UHATs can be doubly exponentially more
 succinct than nondeterministic finite automata. -/
 theorem uhat_doubleExpMoreSuccinct_nfa :
     DoubleExpMoreSuccinct UHAT.WellFormed (fun _ : SizedNFA ↦ True)
@@ -217,7 +217,7 @@ theorem uhat_doubleExpMoreSuccinct_nfa :
   have hLenEq : w₂.length = w₁.length := List.length_map _
   omega
 
-/-- **Theorem 13 (`thm:automata-succinct`), DFA form**: UHATs can be doubly exponentially more
+/-- **Theorem 16 (`thm:automata-succinct`), DFA form**: UHATs can be doubly exponentially more
 succinct than deterministic finite automata. -/
 theorem uhat_doubleExpMoreSuccinct_dfa :
     DoubleExpMoreSuccinct UHAT.WellFormed (fun _ : SizedDFA ↦ True)
@@ -229,9 +229,9 @@ theorem uhat_doubleExpMoreSuccinct_dfa :
   let B : SizedNFA := ⟨A.alphSize, A.numStates, A.dfa.toNFA⟩
   exact hNFA B hα trivial (fun w ↦ by simpa [B, A.dfa.toNFA_correct] using hlang w)
 
-/-! ### Corollary 14 (L752–754): UHAT vs. Fixed-Precision RNNs -/
+/-! ### Corollary 17 (L752–754): UHAT vs. Fixed-Precision RNNs -/
 
-/-- **Corollary 14 (L752–754)**: UHATs can be exponentially more succinct than fixed-precision
+/-- **Corollary 17 (L752–754)**: UHATs can be exponentially more succinct than fixed-precision
 RNNs (where precision `k` is included in unary as part of the RNN size measure `d + k`, per
 Section 2.5). -/
 theorem uhat_expMoreSuccinct_rnn :
@@ -257,7 +257,7 @@ theorem uhat_expMoreSuccinct_rnn :
     have h4 : ((f (uhatSize (binaryCounterUHAT n)) ^ 2 : ℕ) : ℝ) ≤ ((2 ^ n : ℕ) : ℝ) := by
       simpa [Nat.cast_pow] using h2.trans h3.le
     exact Nat.cast_le.mp h4
-  -- By Proposition 1 (`realRNN_shortest_accepted_word`), `M` accepts a word of length `< 2^(k*d)`.
+  -- By Proposition 3 (`realRNN_shortest_accepted_word`), `M` accepts a word of length `< 2^(k*d)`.
   obtain ⟨w₀, hw₀⟩ := binaryCounterUHAT_nonempty n hnPos
   have hMne : M.rnn.language.Nonempty := ⟨w₀.map (Fin.cast hα.symm), (hlang w₀).mp hw₀⟩
   obtain ⟨w₁, hw₁, hw₁Len⟩ := realRNN_shortest_accepted_word M.rnn M.hasFixedPrecision hMne

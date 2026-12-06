@@ -10,7 +10,7 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 public import Papers.arxiv_2502_12365.MPSU
 
 /-!
@@ -24,22 +24,21 @@ covering the single-PA-per-user closed-form ergodic rate, Maclaurin-series repre
 ## Main declarations
 
 - `Papers.arxiv_2502_12365.instRateSPSU`, `ergodicRateSPSU`, `theorem_ergodicRateSPSU`:
-  Theorem 2, closed-form SPSU ergodic rate (eq. 25).
+  Theorem 2, closed-form SPSU ergodic rate (eq. 27).
 - `Papers.arxiv_2502_12365.ergodicRateSPSUSeries`, `corollary_ergodicRateSPSU_series`:
-  Corollary 2, convergent series expansion for `h > D`
-  (eq. 26 and Appendix C).
+  Corollary 2, convergent series expansion for `h > D` (eq. 28 and Appendix C).
 - `Papers.arxiv_2502_12365.ergodicRateSPSUHighSNR`, `corollary_ergodicRateSPSU_highSNR`:
-  Corollary 3, high-SNR asymptotic rate (eq. 27).
+  Corollary 3, high-SNR asymptotic rate (eq. 29).
 - `Papers.arxiv_2502_12365.ergodicSumRateMPSU`, `ergodicSumRateSPSU`,
   `proposition_mpsu_gt_spsu_sumRate`: Proposition 5,
-  strict ergodic sum-rate superiority of MPSU over SPSU for `N ≥ 1` (eq. 28).
+  strict ergodic sum-rate superiority of MPSU over SPSU for `N ≥ 1` (eq. 30).
 - `Papers.arxiv_2502_12365.proposition_highSNRSlope_SPSU`: Proposition 6, high-SNR slope `1 / I`
-  (eq. 29).
+  (eq. 31).
 
 ## Source correspondence
 
 Compiled source: `Perform_PA_LoS.tex` (`arXiv:2502.12365v1`,
-Section III-B, equations `(23)`–`(29)`, and Appendix C).
+Section III-B, equations `(25)`–`(31)` at `Perform_PA_LoS.tex:387-468`, and Appendix C).
 
 ## Formalization Notes
 
@@ -55,7 +54,7 @@ open Filter MeasureTheory Set Topology
 /-! ### Theorem 2: SPSU Ergodic Rate -/
 
 /-- Instantaneous achievable rate `(1 / I) log_2(1 + γ P_i / (y_{ui}^2 + h^2))` of user `i` in
-the SPSU scenario (Equation `(24)`). -/
+the SPSU scenario (Equation `(26)`, `Perform_PA_LoS.tex:392`). -/
 noncomputable def instRateSPSU (I : ℕ) (gamma P h y : ℝ) : ℝ :=
   (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / (y ^ 2 + h ^ 2))
 
@@ -65,7 +64,7 @@ theorem instRateSPSU_def (I : ℕ) (gamma P h y : ℝ) :
   unfold instRateSPSU
   rfl
 
-/-- Equation `(25)`: closed-form ergodic rate `R_{i,PAs}` of
+/-- Equation `(27)` (`Perform_PA_LoS.tex:402`): closed-form ergodic rate `R_{i,PAs}` of
 user `i` in the SPSU scenario. -/
 noncomputable def ergodicRateSPSU (I : ℕ) (gamma P D h : ℝ) : ℝ :=
   (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / (D ^ 2 + h ^ 2)) +
@@ -73,7 +72,16 @@ noncomputable def ergodicRateSPSU (I : ℕ) (gamma P D h : ℝ) : ℝ :=
       (Real.sqrt (h ^ 2 + gamma * P) * Real.arctan (D / Real.sqrt (h ^ 2 + gamma * P)) -
         h * Real.arctan (D / h))
 
-/-- **Theorem 2** (`\label{theorem1: OMA_Mul_PA}`, Equation `(25)`):
+theorem ergodicRateSPSU_def (I : ℕ) (gamma P D h : ℝ) :
+    ergodicRateSPSU I gamma P D h =
+      (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / (D ^ 2 + h ^ 2)) +
+        (2 / ((I : ℝ) * D * Real.log 2)) *
+          (Real.sqrt (h ^ 2 + gamma * P) * Real.arctan (D / Real.sqrt (h ^ 2 + gamma * P)) -
+            h * Real.arctan (D / h)) := by
+  unfold ergodicRateSPSU
+  rfl
+
+/-- **Theorem 2** (`Perform_PA_LoS.tex:400-411`, Equation `(27)`):
 under uniform floor placement `y_{ui} ~ Uniform(0, D)`, the ergodic rate
 `𝔼{instRateSPSU I gamma P h y_{ui}}` equals `ergodicRateSPSU I gamma P D h`. -/
 theorem theorem_ergodicRateSPSU {I : ℕ} (hI : 0 < I) {gamma P D h : ℝ} (hgamma : 0 ≤ gamma)
@@ -99,16 +107,30 @@ theorem theorem_ergodicRateSPSU {I : ℕ} (hI : 0 < I) {gamma P D h : ℝ} (hgam
 /-! ### Corollary 2: Series Representation for `h > D` (Appendix C) -/
 
 /-- General term `( (-1)^k * D^(2k) / (2k + 1) ) * ((h^2 + γ P)^(-k) - h^(-2k))` in Equation
-`(26)`. -/
+`(28)` (`Perform_PA_LoS.tex:417`). -/
 noncomputable def spsuSeriesTerm (gamma P D h : ℝ) (k : ℕ) : ℝ :=
   ((-1 : ℝ) ^ k * D ^ (2 * k) / ((2 * k + 1 : ℕ) : ℝ)) *
     (1 / (h ^ 2 + gamma * P) ^ k - 1 / h ^ (2 * k))
 
-/-- Equation `(26)`: infinite series expression for SPSU ergodic rate
+theorem spsuSeriesTerm_def (gamma P D h : ℝ) (k : ℕ) :
+    spsuSeriesTerm gamma P D h k =
+      ((-1 : ℝ) ^ k * D ^ (2 * k) / ((2 * k + 1 : ℕ) : ℝ)) *
+        (1 / (h ^ 2 + gamma * P) ^ k - 1 / h ^ (2 * k)) := by
+  unfold spsuSeriesTerm
+  rfl
+
+/-- Equation `(28)` (`Perform_PA_LoS.tex:417`): infinite series expression for SPSU ergodic rate
 when `h > D`. -/
 noncomputable def ergodicRateSPSUSeries (I : ℕ) (gamma P D h : ℝ) : ℝ :=
   (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / (D ^ 2 + h ^ 2)) +
     (2 / ((I : ℝ) * Real.log 2)) * ∑' k : ℕ, spsuSeriesTerm gamma P D h k
+
+theorem ergodicRateSPSUSeries_def (I : ℕ) (gamma P D h : ℝ) :
+    ergodicRateSPSUSeries I gamma P D h =
+      (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / (D ^ 2 + h ^ 2)) +
+        (2 / ((I : ℝ) * Real.log 2)) * ∑' k : ℕ, spsuSeriesTerm gamma P D h k := by
+  unfold ergodicRateSPSUSeries
+  rfl
 
 private theorem hasSum_sqrt_mul_arctan_div {D A : ℝ} (hD : 0 < D) (hA : D < A) :
     HasSum (fun k : ℕ => (-1 : ℝ) ^ k / ((2 * k + 1 : ℕ) : ℝ) * (D ^ (2 * k + 1) / A ^ (2 * k)))
@@ -126,7 +148,7 @@ private theorem hasSum_sqrt_mul_arctan_div {D A : ℝ} (hD : 0 < D) (hA : D < A)
     ring
   rwa [heq] at hs
 
-/-- **Corollary 2** (`\label{Corro1_OMA_Mul_PA_approx}`, Equation `(26)`, Appendix C):
+/-- **Corollary 2** (`Perform_PA_LoS.tex:415-426`, Equation `(28)`, Appendix C):
 under `0 < D < h`, `γ ≥ 0`, and `P ≥ 0`, the exact SPSU ergodic rate equals the Maclaurin series
 `ergodicRateSPSUSeries I gamma P D h`. -/
 theorem corollary_ergodicRateSPSU_series {I : ℕ} (hI : 0 < I) {gamma P D h : ℝ}
@@ -164,14 +186,22 @@ theorem corollary_ergodicRateSPSU_series {I : ℕ} (hI : 0 < I) {gamma P D h : �
 
 /-! ### Corollary 3 and Propositions 5–6: High-SNR Limit, MPSU/SPSU Comparison, and Slope -/
 
-/-- Equation `(27)`: high-SNR asymptotic approximation `\bar{R}_{i,PAs}` of
-the SPSU ergodic rate. -/
+/-- Equation `(29)` (`Perform_PA_LoS.tex:432`): high-SNR asymptotic approximation `\bar{R}_{i,PAs}`
+of the SPSU ergodic rate. -/
 noncomputable def ergodicRateSPSUHighSNR (I : ℕ) (gamma P D h : ℝ) : ℝ :=
   (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / (D ^ 2 + h ^ 2)) +
     2 / ((I : ℝ) * Real.log 2) -
     2 * h / ((I : ℝ) * D * Real.log 2) * Real.arctan (D / h)
 
-/-- **Corollary 3** (`\label{corro2}`, Equation `(27)`):
+theorem ergodicRateSPSUHighSNR_def (I : ℕ) (gamma P D h : ℝ) :
+    ergodicRateSPSUHighSNR I gamma P D h =
+      (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / (D ^ 2 + h ^ 2)) +
+        2 / ((I : ℝ) * Real.log 2) -
+        2 * h / ((I : ℝ) * D * Real.log 2) * Real.arctan (D / h) := by
+  unfold ergodicRateSPSUHighSNR
+  rfl
+
+/-- **Corollary 3** (`Perform_PA_LoS.tex:430-441`, Equation `(29)`):
 as `P_i → ∞`, `R_{i,PAs}(P_i) - \bar{R}_{i,PAs}(P_i) → 0`. -/
 theorem corollary_ergodicRateSPSU_highSNR {I : ℕ} (hI : 0 < I) {gamma D h : ℝ}
     (hgamma : 0 < gamma) (hD : 0 < D) (hh : 0 < h) :
@@ -194,17 +224,37 @@ theorem corollary_ergodicRateSPSU_highSNR {I : ℕ} (hI : 0 < I) {gamma D h : �
 noncomputable def ergodicSumRateMPSU (I N : ℕ) (gamma P D h : ℝ) : ℝ :=
   (I : ℝ) * ergodicRateMPSU I N gamma P D h
 
+theorem ergodicSumRateMPSU_def (I N : ℕ) (gamma P D h : ℝ) :
+    ergodicSumRateMPSU I N gamma P D h = (I : ℝ) * ergodicRateMPSU I N gamma P D h := by
+  unfold ergodicSumRateMPSU
+  rfl
+
 /-- Equal-power SPSU ergodic sum rate `∑_{i=1}^I R_{i,PAs} = I * ergodicRateSPSU`. -/
 noncomputable def ergodicSumRateSPSU (I : ℕ) (gamma P D h : ℝ) : ℝ :=
   (I : ℝ) * ergodicRateSPSU I gamma P D h
+
+theorem ergodicSumRateSPSU_def (I : ℕ) (gamma P D h : ℝ) :
+    ergodicSumRateSPSU I gamma P D h = (I : ℝ) * ergodicRateSPSU I gamma P D h := by
+  unfold ergodicSumRateSPSU
+  rfl
 
 /-- General multi-user MPSU ergodic sum rate `∑ i : Fin I, ergodicRateMPSU I N gamma (P i) D h`. -/
 noncomputable def multiUserSumRateMPSU {I : ℕ} (N : ℕ) (gamma D h : ℝ) (P : Fin I → ℝ) : ℝ :=
   ∑ i : Fin I, ergodicRateMPSU I N gamma (P i) D h
 
+theorem multiUserSumRateMPSU_def {I : ℕ} (N : ℕ) (gamma D h : ℝ) (P : Fin I → ℝ) :
+    multiUserSumRateMPSU N gamma D h P = ∑ i : Fin I, ergodicRateMPSU I N gamma (P i) D h := by
+  unfold multiUserSumRateMPSU
+  rfl
+
 /-- General multi-user SPSU ergodic sum rate `∑ i : Fin I, ergodicRateSPSU I gamma (P i) D h`. -/
 noncomputable def multiUserSumRateSPSU {I : ℕ} (gamma D h : ℝ) (P : Fin I → ℝ) : ℝ :=
   ∑ i : Fin I, ergodicRateSPSU I gamma (P i) D h
+
+theorem multiUserSumRateSPSU_def {I : ℕ} (gamma D h : ℝ) (P : Fin I → ℝ) :
+    multiUserSumRateSPSU gamma D h P = ∑ i : Fin I, ergodicRateSPSU I gamma (P i) D h := by
+  unfold multiUserSumRateSPSU
+  rfl
 
 /-- Monotonicity of `c ↦ √(h^2 + c) * arctan(D / √(h^2 + c))` in `c ≥ 0` for `D > 0, h > 0`,
 which yields strict positivity of the full integral difference between MPSU and SPSU without
@@ -294,7 +344,7 @@ theorem strictMono_sqrt_mul_arctan_div {D h : ℝ} (hD : 0 < D) (hh : 0 < h) :
   exact strictMonoOn_of_deriv_pos (convex_Icc c₁ c₂) hcont hpos_deriv
     (left_mem_Icc.mpr hlt.le) (right_mem_Icc.mpr hlt.le) hlt
 
-/-- **Proposition 5** (`\label{propo4new_MPSU_SPSU compare}`, Equation `(28)`):
+/-- **Proposition 5** (`Perform_PA_LoS.tex:449-461`, Equation `(30)`):
 when `N ≥ 1`, `P_i > 0`, `γ > 0`, `D > 0`, and `h > 0`, the MPSU ergodic sum rate strictly
 exceeds the SPSU ergodic sum rate (both for equal user powers and for arbitrary positive user power
 profiles `P : Fin I → ℝ`). -/
@@ -345,7 +395,7 @@ theorem proposition_mpsu_gt_spsu_multiUserSumRate {I N : ℕ} (hI : 0 < I) (hN :
   unfold ergodicSumRateMPSU ergodicSumRateSPSU at hsingle
   exact lt_of_mul_lt_mul_left hsingle (by positivity)
 
-/-- **Proposition 6** (`\label{high-SNR slope SPSU}`, Equation `(29)`):
+/-- **Proposition 6** (`Perform_PA_LoS.tex:464-472`, Equation `(31)`):
 the high-SNR slope `Λ_{i,PAs} = lim_{P_i → ∞} R_{i,PAs} / log_2(1 + P_i / σ^2)` equals `1 / I`. -/
 theorem proposition_highSNRSlope_SPSU {I : ℕ} (hI : 0 < I)
     {gamma D h sigma : ℝ} (hgamma : 0 < gamma) (hD : 0 < D) (hh : 0 < h) (hsigma : 0 < sigma) :

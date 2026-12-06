@@ -79,7 +79,7 @@ radial potential `example56RHS` in dimensions `n = 1` and `n = 3`.
 
 Corresponds to `main.tex` (`arXiv:2508.13230v1`, Section 5,
 Example 5.6, lines 666–726 and `figure_0.tex`, `figure_2.tex`, `figure_3.tex`):
-* Piecewise right-hand side `f(x)` (lines 670–683, `figure_0.tex`) and `\label{eikonal5}`
+* Piecewise right-hand side `f(x)` (lines 670–683, `figure_0.tex`) and Eq. (5.4)
   (lines 685–692): `example56RHS`, `example56RHS_eq_abs_abs_sub_half`, `example56RHS_nonneg`,
   `example56RHS_even`, `lipschitzWith_example56RHS`, `continuous_example56RHS`,
   `zeroSet_example56RHS`.

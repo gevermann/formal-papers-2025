@@ -79,6 +79,7 @@ public section
 
 /-- Payer (`\omega = 1`) or receiver (`\omega = -1`) swaption intrinsic payoff
 `(\omega (R - K))^+ = \max(\omega (R - K), 0)`. -/
+@[nolint defsWithUnderscore]
 def swaptionPayoff (ω K R : ℝ) : ℝ :=
   max (ω * (R - K)) 0
 
@@ -109,6 +110,7 @@ theorem swaptionPayoff_neg_one (K R : ℝ) :
   simp [swaptionPayoff_apply]
 
 /-- Standard normal cumulative distribution function `\Phi(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdNormalCDF (x : ℝ) : ℝ :=
   ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x
 
@@ -118,6 +120,7 @@ theorem stdNormalCDF_def (x : ℝ) :
   with_unfolding_all rfl
 
 /-- Standard normal probability density function `\phi(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdNormalPDF (x : ℝ) : ℝ :=
   ProbabilityTheory.gaussianPDFReal 0 1 x
 
@@ -153,6 +156,7 @@ theorem stdNormalCDF_le_one (x : ℝ) : stdNormalCDF x ≤ 1 := by
 /-- Undiscounted Bachelier option price
 `\Omega(F, K, \sigma, \omega) =
   \omega(F - K)\Phi(\omega(F - K)/\sigma) + \sigma\phi((F - K)/\sigma)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bachelierPrice (F K σ ω : ℝ) : ℝ :=
   ω * (F - K) * stdNormalCDF (ω * (F - K) / σ) + σ * stdNormalPDF ((F - K) / σ)
 
@@ -178,6 +182,7 @@ theorem bachelierPrice_put_call_parity (F K σ : ℝ) :
 /-- Bivariate Gaussian probability density with means `\mu_1, \mu_2`, standard deviations
 `\sigma_1, \sigma_2 > 0`, and correlation `\rho \in (-1, 1)`, expressed via
 `ProbabilityTheory.bivariateStdGaussianPDF`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bivariateGaussianPDF (μ₁ μ₂ σ₁ σ₂ ρ x y : ℝ) : ℝ :=
   ProbabilityTheory.bivariateStdGaussianPDF ((x - μ₁) / σ₁) ((y - μ₂) / σ₂) ρ / (σ₁ * σ₂)
 
@@ -423,6 +428,7 @@ theorem midcurvePayoff_eq {A_ex_e A_ex_s A_s_e R_ex_e R_ex_s R_s_e K ω : ℝ}
 
 /-- Probability measure induced by a nonnegative unit-expectation Radon-Nikodym density `Z`
 (such as the normalized numeraire ratio `(A_1(T) / A_1(t)) / (A_0(T) / A_0(t))`). -/
+@[nolint defsWithUnderscore]
 noncomputable def numeraireMeasure {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (Z : Ω → ℝ) : Measure Ω :=
   P.withDensity (fun ω ↦ ENNReal.ofReal (Z ω))

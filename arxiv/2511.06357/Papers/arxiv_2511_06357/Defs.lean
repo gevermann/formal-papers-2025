@@ -47,7 +47,7 @@ Shifts* (`arXiv:2511.06357v1`), under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2511.06357v1`), Section 2
-  (`\label{sec:functional}`, lines 134–153, 185–200): Malcev algebra identity, speciality embedding
+  (`main.tex:134–153, 185–200`): Malcev algebra identity, speciality embedding
   into an alternative algebra, bounded adjoint estimate `‖ad_x‖ ≤ B ‖x‖`, and Catalan BCH radius
   `ρ = 1 / (4 K B)`.
 
@@ -199,6 +199,7 @@ private instance instSMulCommClassULift {R : Type w} {A : Type v} [Semiring R]
 /-- A Malcev `R`-algebra `M` is *special* (`main.tex:144–153`, `185–193`) if it embeds via an
 injective `MalcevHom` into the commutator Malcev algebra `AltMalcev A` of a non-unital alternative
 `R`-algebra `A`. -/
+@[nolint defsWithUnderscore]
 def IsSpecialMalcev (R : Type u) (M : Type v) [CommRing R] [MalcevRing M] [MalcevAlgebra R M] :
     Prop :=
   ∃ (A : Type (max u v)) (_ : NonUnitalNonAssocRing A) (_ : IsAlternative A) (_ : Module R A)
@@ -260,13 +261,18 @@ theorem IsSpecialMalcev.of_injective {R : Type u} {M N : Type v} [CommRing R]
 underlying `AddCommGroup` (`main.tex:141`). -/
 class NormedMalcevRing (𝔤 : Type*) extends NormedAddCommGroup 𝔤, MalcevRing 𝔤
 
+attribute [nolint defsWithUnderscore] NormedMalcevRing.toMalcevRing
+
 /-- Diamond-free normed Malcev `𝕜`-algebra combining `NormedSpace 𝕜 𝔤` and `MalcevAlgebra 𝕜 𝔤`
 over the same underlying `Module 𝕜 𝔤` (`main.tex:141`). -/
 class NormedMalcevAlgebra (𝕜 : Type*) [NormedField 𝕜] (𝔤 : Type*) [NormedMalcevRing 𝔤]
     extends NormedSpace 𝕜 𝔤, MalcevAlgebra 𝕜 𝔤
 
+attribute [nolint defsWithUnderscore] NormedMalcevAlgebra.toMalcevAlgebra
+
 /-- Any normed non-unital alternative ring `A` equips `AltMalcev A` with a canonical
 `NormedMalcevRing` structure. -/
+@[nolint defsWithUnderscore]
 instance instNormedMalcevRingAltMalcev (A : Type*) [NonUnitalNormedRing A] [IsAlternative A] :
     NormedMalcevRing (AltMalcev A) :=
   @NormedMalcevRing.mk (AltMalcev A) (inferInstanceAs (NormedAddCommGroup A))
@@ -285,6 +291,7 @@ theorem norm_altMalcev_toRing {A : Type*} [NonUnitalNormedRing A] [IsAlternative
 
 /-- Any normed non-unital alternative `𝕜`-algebra `A` equips `AltMalcev A` with a canonical
 `NormedMalcevAlgebra 𝕜` structure. -/
+@[nolint defsWithUnderscore]
 instance instNormedMalcevAlgebraAltMalcev (𝕜 A : Type*) [NormedField 𝕜] [NonUnitalNormedRing A]
     [IsAlternative A] [NormedSpace 𝕜 A] [IsScalarTower 𝕜 A A] [SMulCommClass 𝕜 A A] :
     NormedMalcevAlgebra 𝕜 (AltMalcev A) :=
@@ -305,6 +312,7 @@ theorem bracketConst_nonneg_of_nontrivial {𝔤 : Type*} [NormedAddCommGroup �
 
 /-- Continuous adjoint operator `ad_x(y) = ⁅x, y⁆` on a normed Malcev `𝕜`-algebra with bracket
 continuity estimate `‖⁅x, y⁆‖ ≤ B * ‖x‖ * ‖y‖`. -/
+@[nolint defsWithUnderscore]
 def malcevAdCLM (𝕜 : Type*) {𝔤 : Type*} [NormedField 𝕜] [NormedMalcevRing 𝔤]
     [NormedMalcevAlgebra 𝕜 𝔤] {B : ℝ} (hB : ∀ x y : 𝔤, ‖⁅x, y⁆‖ ≤ B * ‖x‖ * ‖y‖)
     (x : 𝔤) : 𝔤 →L[𝕜] 𝔤 :=
@@ -324,7 +332,7 @@ theorem malcevAdCLM_apply (𝕜 : Type*) {𝔤 : Type*} [NormedField 𝕜] [Norm
     [NormedMalcevAlgebra 𝕜 𝔤] {B : ℝ} (hB : ∀ x y : 𝔤, ‖⁅x, y⁆‖ ≤ B * ‖x‖ * ‖y‖) (x y : 𝔤) :
     malcevAdCLM 𝕜 hB x y = ⁅x, y⁆ := by rfl
 
-/-- Operator norm bound `‖ad_x‖ ≤ B * ‖x‖` (`\label{lem:completeness}`, `main.tex:200`). -/
+/-- Operator norm bound `‖ad_x‖ ≤ B * ‖x‖` (Lemma 2.2, `main.tex:200`). -/
 theorem norm_malcevAdCLM_le (𝕜 : Type*) {𝔤 : Type*} [NontriviallyNormedField 𝕜]
     [NormedMalcevRing 𝔤] [NormedMalcevAlgebra 𝕜 𝔤] {B : ℝ}
     (hB0 : 0 ≤ B) (hB : ∀ x y : 𝔤, ‖⁅x, y⁆‖ ≤ B * ‖x‖ * ‖y‖) (x : 𝔤) :
@@ -335,6 +343,7 @@ theorem norm_malcevAdCLM_le (𝕜 : Type*) {𝔤 : Type*} [NontriviallyNormedFie
 
 /-- The Catalan Baker–Campbell–Hausdorff convergence radius `ρ = 1 / (4 * K * B)`
 (`main.tex:132`, `479`, `868`). -/
+@[nolint defsWithUnderscore]
 def bchRadius (K B : ℝ) : ℝ := 1 / (4 * K * B)
 
 /-- Definitional unfolding of `bchRadius`. -/

@@ -420,22 +420,21 @@ theorem onePoly_dTreeAt_eq_oneHom_dTree [Fintype Γ] (A : PKAAutomaton Γ S) (T 
 theorem lem_dna_dTree_linear [Fintype Γ] (A : PKAAutomaton Γ S) (T : FiniteTree Γ)
     (m : FreeMonoid Γ →₀ ℕ) (a b : ℝ) (p q : MvPolynomial S ℝ) :
     A.dTree T m (a • p + b • q) = a • A.dTree T m p + b • A.dTree T m q := by
-  simp only [dTree, map_add, map_smul, MvPolynomial.coeff_smul, AddMonoidAlgebra.coeff_add,
-    Finsupp.add_apply]
+  simp only [A.dTree_eq_coeff T, map_add, map_smul, MvPolynomial.coeff_smul,
+    AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
 
 /-- **Lemma `lem:dna` (`main.tex:694`, product rule for `d_A^m`)**. -/
 theorem lem_dna_dTree_mul [Fintype Γ] [DecidableEq (FreeMonoid Γ)] (A : PKAAutomaton Γ S)
     (T : FiniteTree Γ) (m : FreeMonoid Γ →₀ ℕ) (p q : MvPolynomial S ℝ) :
     A.dTree T m (p * q) =
       ∑ kl ∈ Finset.antidiagonal m, A.dTree T kl.1 p * A.dTree T kl.2 q := by
-  simp only [dTree, map_mul, MvPolynomial.coeff_mul]
+  simp only [A.dTree_eq_coeff T, map_mul, MvPolynomial.coeff_mul]
 
 /-- **Lemma `lem:dna` (`main.tex:695`, scalar rule at `m = 0` for `d_A^m`)**. -/
 theorem lem_dna_dTree_C_zero [Fintype Γ] (A : PKAAutomaton Γ S) (T : FiniteTree Γ) (r : ℝ) :
     A.dTree T 0 (MvPolynomial.C r) = MvPolynomial.C r := by
-  unfold dTree
-  rw [← MvPolynomial.algebraMap_eq, AlgHom.commutes, AlgHom.commutes, MvPolynomial.algebraMap_eq,
-    MvPolynomial.sumAlgEquiv_C_inl]
+  rw [A.dTree_eq_coeff T, ← MvPolynomial.algebraMap_eq, AlgHom.commutes, AlgHom.commutes,
+    MvPolynomial.algebraMap_eq, MvPolynomial.sumAlgEquiv_C_inl]
   simp
 
 /-- **Lemma `lem:dna` (`main.tex:696`, scalar rule at `m ≠ 0` for `d_A^m`)**. -/
@@ -443,9 +442,8 @@ theorem lem_dna_dTree_C_ne_zero [Fintype Γ] (A : PKAAutomaton Γ S) (T : Finite
     {m : FreeMonoid Γ →₀ ℕ} (hm : m ≠ 0) (r : ℝ) :
     A.dTree T m (MvPolynomial.C r) = 0 := by
   classical
-  unfold dTree
-  rw [← MvPolynomial.algebraMap_eq, AlgHom.commutes, AlgHom.commutes, MvPolynomial.algebraMap_eq,
-    MvPolynomial.sumAlgEquiv_C_inl, MvPolynomial.coeff_C]
+  rw [A.dTree_eq_coeff T, ← MvPolynomial.algebraMap_eq, AlgHom.commutes, AlgHom.commutes,
+    MvPolynomial.algebraMap_eq, MvPolynomial.sumAlgEquiv_C_inl, MvPolynomial.coeff_C]
   simp only [hm.symm, ↓reduceIte]
 
 /-- **Lemma `lem:dna` (`main.tex:698`, linearity for `d_{A, x}^m`)**. -/
@@ -453,7 +451,7 @@ theorem lem_dna_dTreeAt_linear [Fintype Γ] (A : PKAAutomaton Γ S) (T : FiniteT
     (x : FreeMonoid Γ) (m : FreeMonoid Γ →₀ ℕ) (a b : ℝ) (p q : MvPolynomial S ℝ) :
     A.dTreeAt T x m (a • p + b • q) = a • A.dTreeAt T x m p + b • A.dTreeAt T x m q := by
   classical
-  simp only [dTreeAt, lem_dna_dTree_linear, map_add, map_smul]
+  simp only [dTreeAt, A.lem_dna_dTree_linear T, map_add, map_smul]
 
 /-- **Lemma `lem:dna` (`main.tex:698`, product rule for `d_{A, x}^m`)**. -/
 theorem lem_dna_dTreeAt_mul [Fintype Γ] [DecidableEq (FreeMonoid Γ)] (A : PKAAutomaton Γ S)
@@ -461,14 +459,14 @@ theorem lem_dna_dTreeAt_mul [Fintype Γ] [DecidableEq (FreeMonoid Γ)] (A : PKAA
     A.dTreeAt T x m (p * q) =
       ∑ kl ∈ Finset.antidiagonal m, A.dTreeAt T x kl.1 p * A.dTreeAt T x kl.2 q := by
   classical
-  simp only [dTreeAt, lem_dna_dTree_mul, map_sum, map_mul]
+  simp only [dTreeAt, A.lem_dna_dTree_mul T, map_sum, map_mul]
 
 /-- **Lemma `lem:dna` (`main.tex:698`, scalar rule at `m = 0` for `d_{A, x}^m`)**. -/
 theorem lem_dna_dTreeAt_C_zero [Fintype Γ] (A : PKAAutomaton Γ S) (T : FiniteTree Γ)
     (x : FreeMonoid Γ) (r : ℝ) :
     A.dTreeAt T x 0 (MvPolynomial.C r) = MvPolynomial.C r := by
   classical
-  simp only [dTreeAt, lem_dna_dTree_C_zero, MvPolynomial.aeval_C]
+  simp only [dTreeAt, A.lem_dna_dTree_C_zero T, MvPolynomial.aeval_C]
   rfl
 
 /-- **Lemma `lem:dna` (`main.tex:698`, scalar rule at `m ≠ 0` for `d_{A, x}^m`)**. -/
@@ -912,7 +910,8 @@ theorem multisetMonom_apply_of_mem (T : FiniteTree Γ) (α : FreeMonoid Γ → �
     {w : FreeMonoid Γ} (hw : w ∈ T.carrier) :
     multisetMonom T α w = α w := by
   classical
-  simp [multisetMonom, hw]
+  change (Finsupp.onFinset T.carrier (fun w ↦ if w ∈ T.carrier then α w else 0) _) w = _
+  simp [hw]
 
 /-- `SignedMultisetMeasure.dirac α * SignedMultisetMeasure.dirac β = dirac (α + β)`. -/
 private lemma signedDirac_mul [Finite Γ] (α β : FreeMonoid Γ → ℕ) :
@@ -1227,20 +1226,16 @@ theorem lem_Adetermined_poly [Fintype Γ] [Fintype S] (A : PKAAutomaton Γ S)
     oneHom Γ S (embedInr Γ S (A.dTree T (multisetMonom T β) p)) =
       (A.semHom (embedPoly Γ S p)).toSignedMeasure (cylinderSet T β) := by
   classical
-  have hsem_eq : A.semHom (embedPoly Γ S p) =
-      A.semHom (A.structTree T (embedPoly Γ S p)) := by
-    have h := DFunLike.congr_fun (A.lem_iteratestruct T) (embedPoly Γ S p)
-    exact h.symm
-  rw [hsem_eq]
-  conv_rhs => rw [A.structTree_eq_sum_dTree T p]
+  have hsem_eq : A.semHom (embedPoly Γ S p) = A.semHom (A.structTree T (embedPoly Γ S p)) :=
+    (DFunLike.congr_fun (A.lem_iteratestruct T) (embedPoly Γ S p)).symm
+  rw [hsem_eq]; conv_rhs => rw [A.structTree_eq_sum_dTree T p]
   change _ = (A.semHom.toAlgHom _).toSignedMeasure (cylinderSet T β)
   rw [map_sum, SignedMultisetMeasure.toSignedMeasure_sum]
   have hsum_apply : ∀ (F : Finset (FreeMonoid Γ →₀ ℕ))
       (f : (FreeMonoid Γ →₀ ℕ) → SignedMultisetMeasure Γ),
       (∑ m ∈ F, (f m).toSignedMeasure) (cylinderSet T β) =
         ∑ m ∈ F, (f m).toSignedMeasure (cylinderSet T β) := by
-    intro F f
-    induction F using Finset.induction_on with
+    intro F f; induction F using Finset.induction_on with
     | empty => simp
     | insert a F ha ih => simp [Finset.sum_insert ha, ih]
   rw [hsum_apply]
@@ -1256,67 +1251,49 @@ theorem lem_Adetermined_poly [Fintype Γ] [Fintype S] (A : PKAAutomaton Γ S)
     rw [map_mul, MRAlgHom.coe_toAlgHom, A.semHom_monomEps m,
       SignedMultisetMeasure.mul_apply_cylinderSet]
     have hz : zeroOnTree T (A.semHom (embedInr Γ S (A.dTree T m p))) :=
-      zeroOnTree_semHom_dTree A T (A.dTree T m p)
-        (fun w s hws ↦ A.dTree_vars_boundary T m p hws)
+      zeroOnTree_semHom_dTree A T (A.dTree T m p) (fun w s hws ↦ A.dTree_vars_boundary T m p hws)
     have h0_mem : (0 : T.carrier → ℕ) ∈ SignedMultisetMeasure.subMultisets T β := by
-      rw [SignedMultisetMeasure.mem_subMultisets_iff]
-      intro w
-      exact Nat.zero_le _
+      rw [SignedMultisetMeasure.mem_subMultisets_iff]; intro _; exact Nat.zero_le _
     rw [Finset.sum_eq_single (0 : T.carrier → ℕ)]
-    · have hcz :
-          cylinderSet T (SignedMultisetMeasure.extendZero T (0 : T.carrier → ℕ)) =
-            cylinderSet T 0 := by
-        ext α; simp only [mem_cylinderSet_iff]
-        refine forall₂_congr fun w hw ↦ ?_; simp [hw]
-      have hcb :
-          cylinderSet T
-              (SignedMultisetMeasure.extendZero T (fun w ↦ β w.1 - (0 : T.carrier → ℕ) w)) =
-            cylinderSet T β := by
-        ext α; simp only [mem_cylinderSet_iff]
-        refine forall₂_congr fun w hw ↦ ?_; simp [hw]
+    · have hcz : cylinderSet T (SignedMultisetMeasure.extendZero T (0 : T.carrier → ℕ)) =
+          cylinderSet T 0 := by
+        ext α; simp only [mem_cylinderSet_iff]; exact forall₂_congr fun w hw ↦ by simp [hw]
+      have hcb : cylinderSet T
+            (SignedMultisetMeasure.extendZero T (fun w ↦ β w.1 - (0 : T.carrier → ℕ) w)) =
+          cylinderSet T β := by
+        ext α; simp only [mem_cylinderSet_iff]; exact forall₂_congr fun w hw ↦ by simp [hw]
       rw [hcz, hcb, zeroOnTree_apply_zero_eq_univ T hz,
         SignedMultisetMeasure.toSignedMeasure_dirac]
       have hval_eval : (A.semHom (embedInr Γ S (A.dTree T m p))).toSignedMeasure Set.univ =
           oneHom Γ S (embedInr Γ S (A.dTree T m p)) := by
-        have h := DFunLike.congr_fun A.evalUniv_comp_semHom (embedInr Γ S (A.dTree T m p))
-        simpa [MRAlgHom.comp_apply, evalUniv_apply] using h
+        simpa [MRAlgHom.comp_apply, evalUniv_apply] using
+          DFunLike.congr_fun A.evalUniv_comp_semHom (embedInr Γ S (A.dTree T m p))
       rw [hval_eval]
       have hm_supp : ∀ w ∈ m.support, w ∈ T.carrier :=
         A.dTree_monom_support T m p (MvPolynomial.mem_support_iff.mp hm)
       have hmem_iff : (fun w ↦ m w) ∈ cylinderSet T β ↔ m = multisetMonom T β := by
         rw [mem_cylinderSet_iff]
-        constructor
-        · intro h
-          ext w
-          by_cases hw : w ∈ T.carrier
-          · rw [multisetMonom_apply_of_mem T β hw]
-            exact h w hw
-          · have h1 : m w = 0 := by
-              by_contra hne
-              exact hw (hm_supp w (Finsupp.mem_support_iff.mpr hne))
-            have h2 : multisetMonom T β w = 0 := by
-              by_contra hne
-              exact hw (multisetMonom_support_subset T β w (Finsupp.mem_support_iff.mpr hne))
-            rw [h1, h2]
-        · rintro rfl w hw
-          exact multisetMonom_apply_of_mem T β hw
+        refine ⟨fun h ↦ ?_, fun h w hw ↦ h ▸ multisetMonom_apply_of_mem T β hw⟩
+        ext w; by_cases hw : w ∈ T.carrier
+        · rw [multisetMonom_apply_of_mem T β hw]; exact h w hw
+        · have h1 : m w = 0 := by_contra fun hne ↦ hw (hm_supp w (Finsupp.mem_support_iff.mpr hne))
+          have h2 : multisetMonom T β w = 0 :=
+            by_contra fun hne ↦ hw (multisetMonom_support_subset T β w
+              (Finsupp.mem_support_iff.mpr hne))
+          rw [h1, h2]
       by_cases hmeq : m = multisetMonom T β
-      · subst hmeq
-        simp only [↓reduceIte]
+      · subst hmeq; simp only [↓reduceIte]
         rw [VectorMeasure.dirac_apply_of_mem (measurableSet_cylinderSet T β)
           (hmem_iff.mpr rfl), mul_one]
       · simp only [hmeq, ↓reduceIte]
         rw [VectorMeasure.dirac_apply_of_notMem (mt hmem_iff.mp hmeq), mul_zero]
     · intro δ _ hδ0
-      have hex : ∃ w : T.carrier, δ w ≠ 0 := by
-        by_contra hall
-        push Not at hall
-        exact hδ0 (funext hall)
+      have hex : ∃ w : T.carrier, δ w ≠ 0 :=
+        by_contra fun hall ↦ by push Not at hall; exact hδ0 (funext hall)
       obtain ⟨⟨w, hw⟩, hδw⟩ := hex
       rw [hz (SignedMultisetMeasure.extendZero T δ) ⟨w, hw, by simp [hw, hδw]⟩, zero_mul]
     · intro hnot; exact absurd h0_mem hnot
-  rw [Finset.sum_congr rfl hterm]
-  simp only [Finset.sum_ite_eq', supp]
+  rw [Finset.sum_congr rfl hterm]; simp only [Finset.sum_ite_eq', supp]
   split_ifs with hmem
   · rfl
   · have hd0 : A.dTree T (multisetMonom T β) p = 0 := by
@@ -1331,8 +1308,7 @@ theorem lem_Adetermined [Fintype Γ] [Fintype S] (A : PKAAutomaton Γ S)
     oneHom Γ S (embedInr Γ S (A.dTree T (multisetMonom T β) (MvPolynomial.X s))) =
       (A.semSigned s).toSignedMeasure (cylinderSet T β) := by
   have h := A.lem_Adetermined_poly T β (MvPolynomial.X s)
-  rw [embedPoly_X, A.semHom_X_inr, map_one, AlgHom.one_apply] at h
-  exact h
+  rw [embedPoly_X, A.semHom_X_inr, map_one, AlgHom.one_apply] at h; exact h
 
 /-- Semantics of a finite-support signed measure `μ ∈ 𝒮(ℕ^S)` via `φ_S^{-1}` (`main.tex:847`). -/
 noncomputable def semMeasure [Fintype Γ] [Fintype S] (A : PKAAutomaton Γ S)
@@ -1342,8 +1318,8 @@ noncomputable def semMeasure [Fintype Γ] [Fintype S] (A : PKAAutomaton Γ S)
 /-- Semantic expansion of `A.semMeasure μ` via `A.semHom` and `phiEquiv`. -/
 theorem semMeasure_eq [Fintype Γ] [Fintype S] (A : PKAAutomaton Γ S)
     (μ : FiniteSupportSignedMeasure S) :
-    A.semMeasure μ = A.semHom (embedPoly Γ S ((FiniteSupportSignedMeasure.phiEquiv S).symm μ)) := by
-  rfl
+    A.semMeasure μ = A.semHom (embedPoly Γ S ((FiniteSupportSignedMeasure.phiEquiv S).symm μ)) :=
+  by rfl
 
 /-- `A.semMeasure` respects subtraction of finite-support signed measures. -/
 theorem semMeasure_sub [Fintype Γ] [Fintype S] (A : PKAAutomaton Γ S)
@@ -1376,25 +1352,17 @@ theorem thm_necandsuf [Fintype Γ] [Nonempty Γ] [Fintype S] (A : PKAAutomaton �
     rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
       A.onePoly_dTreeAt_eq_oneHom_dTree T x m p]
     have hm_eq : m = multisetMonom T (fun w ↦ m w) := by
-      ext w
-      by_cases hw : w ∈ T.carrier
+      ext w; by_cases hw : w ∈ T.carrier
       · rw [multisetMonom_apply_of_mem T _ hw]
-      · have h1 : m w = 0 := by
-          by_contra hne
-          exact hw (hm w (Finsupp.mem_support_iff.mpr hne))
-        have h2 : multisetMonom T (fun u ↦ m u) w = 0 := by
-          by_contra hne
-          exact hw (multisetMonom_support_subset T _ w (Finsupp.mem_support_iff.mpr hne))
+      · have h1 : m w = 0 := by_contra fun hne ↦ hw (hm w (Finsupp.mem_support_iff.mpr hne))
+        have h2 : multisetMonom T (fun u ↦ m u) w = 0 := by_contra fun hne ↦
+          hw (multisetMonom_support_subset T _ w (Finsupp.mem_support_iff.mpr hne))
         rw [h1, h2]
     rw [hm_eq, A.lem_Adetermined_poly T (fun w ↦ m w) p, hdiff, heq, sub_self,
       SignedMultisetMeasure.toSignedMeasure_zero]
     rfl
-  · intro hall
-    apply sub_eq_zero.mp
-    rw [← hdiff]
-    apply SignedMultisetMeasure.ext
-    apply signedMeasure_ext_cylinderSet
-    intro T β
+  · intro hall; apply sub_eq_zero.mp; rw [← hdiff]
+    apply SignedMultisetMeasure.ext; apply signedMeasure_ext_cylinderSet; intro T β
     rw [SignedMultisetMeasure.toSignedMeasure_zero]
     obtain ⟨x, hx⟩ := T.boundary_nonempty
     have hker := hall T x hx (multisetMonom T β) (multisetMonom_support_subset T β)
@@ -1404,5 +1372,93 @@ theorem thm_necandsuf [Fintype Γ] [Nonempty Γ] [Fintype S] (A : PKAAutomaton �
     exact hker
 
 end PKAAutomaton
+
+/-- **Necessity of `[Nonempty Γ]` in Theorem `thm:necandsuf` (`main.tex:845-852`)**:
+when `Γ` is empty (`IsEmpty Γ`), `∂{ε} = ∅`, so the quantification over `x ∈ ∂T` on `T = {ε}` is
+vacuous while `T = ∅` only inspects `𝟏(p) = 0`. For `A` over `Empty` and `Bool` with
+`θ(false) = 1` and `θ(true) = ε`, the `d_{T, x}^m(p) ∈ ker 𝟏` condition holds for `μ = δ_{false}`
+and `ν = δ_{true}`, yet `⟦μ⟧ ≠ ⟦ν⟧`. -/
+theorem thm_necandsuf_empty_counterexample :
+    ∃ (A : PKAAutomaton Empty Bool) (μ ν : FiniteSupportSignedMeasure Bool),
+      (∀ (T : FiniteTree Empty) (x : FreeMonoid Empty), x ∈ T.boundary →
+        ∀ (m : FreeMonoid Empty →₀ ℕ), (∀ w ∈ m.support, w ∈ T.carrier) →
+          A.dTreeAt T x m ((FiniteSupportSignedMeasure.phiEquiv Bool).symm (μ - ν)) ∈
+            RingHom.ker (onePoly Bool).toRingHom) ∧
+      A.semMeasure μ ≠ A.semMeasure ν := by
+  classical
+  let A : PKAAutomaton Empty Bool :=
+    { step := fun b ↦ if b then MvPolynomial.X none else 1
+      coeff_nonneg := fun b m ↦ by
+        cases b <;> simp only [Bool.false_eq_true, ↓reduceIte, MvPolynomial.coeff_one,
+          MvPolynomial.coeff_X] <;> split_ifs <;> norm_num
+      eval_one := fun b ↦ by cases b <;> simp }
+  let μ := FiniteSupportSignedMeasure.phiEquiv Bool (MvPolynomial.X false)
+  let ν := FiniteSupportSignedMeasure.phiEquiv Bool (MvPolynomial.X true)
+  let p : MvPolynomial Bool ℝ := MvPolynomial.X false - MvPolynomial.X true
+  have hp : (FiniteSupportSignedMeasure.phiEquiv Bool).symm (μ - ν) = p := by
+    rw [map_sub]; simp only [μ, ν, AlgEquiv.symm_apply_apply]; rfl
+  refine ⟨A, μ, ν, ?_, ?_⟩
+  · intro T x hx m hm; rw [hp]
+    have h1_notMem : (1 : FreeMonoid Empty) ∉ T.carrier := fun h1 ↦
+      ((FiniteTree.isBoundary_iff T x).mp ((T.mem_boundary_iff x).mp hx)).1
+        (Subsingleton.elim x 1 ▸ h1)
+    have hT : T = FiniteTree.empty := by ext w; simp [Subsingleton.elim w 1, h1_notMem]
+    subst hT; obtain rfl : x = 1 := Subsingleton.elim x 1
+    obtain rfl : m = 0 := Finsupp.ext fun w ↦ by
+      by_contra hne; exact absurd (hm w (Finsupp.mem_support_iff.mpr hne)) (by simp)
+    have hcomp :
+        (MvPolynomial.sumAlgEquiv ℝ (FreeMonoid Empty) (FreeMonoid Empty × Bool)).toAlgHom.comp
+          (embedPoly Empty Bool) =
+        (IsScalarTower.toAlgHom ℝ (MvPolynomial (FreeMonoid Empty × Bool) ℝ)
+          (MvPolynomial (FreeMonoid Empty) (MvPolynomial (FreeMonoid Empty × Bool) ℝ))).comp
+          (MvPolynomial.rename fun s : Bool ↦ ((1 : FreeMonoid Empty), s)) :=
+      MvPolynomial.algHom_ext fun s ↦ by simp
+    have hd0 : A.dTree FiniteTree.empty 0 p =
+        MvPolynomial.rename (fun s : Bool ↦ ((1 : FreeMonoid Empty), s)) p := by
+      rw [A.dTree_eq_coeff, A.structTree_empty, AlgHom.id_apply]
+      change ((MvPolynomial.sumAlgEquiv ℝ (FreeMonoid Empty)
+        (FreeMonoid Empty × Bool)).toAlgHom.comp (embedPoly Empty Bool) p).coeff 0 = _
+      rw [DFunLike.congr_fun hcomp p]
+      change (MvPolynomial.C (MvPolynomial.rename
+        (fun s : Bool ↦ ((1 : FreeMonoid Empty), s)) p) :
+        MvPolynomial (FreeMonoid Empty) (MvPolynomial (FreeMonoid Empty × Bool) ℝ)).coeff 0 = _
+      simp
+    have hd_empty : A.dTreeAt FiniteTree.empty 1 0 p = p := by
+      rw [A.dTreeAt_eq_aeval, hd0]
+      exact DFunLike.congr_fun (MvPolynomial.algHom_ext (R := ℝ) (A := MvPolynomial Bool ℝ)
+        fun s ↦ by simp : ((MvPolynomial.aeval _).comp (MvPolynomial.rename _)) = AlgHom.id ℝ _) p
+    rw [hd_empty, RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]; simp [p]
+  · intro hsem; let T : FiniteTree Empty := FiniteTree.singletonOne
+    have h1_mem : (1 : FreeMonoid Empty) ∈ (FiniteTree.empty : FiniteTree Empty).boundary := by
+      simp [FiniteTree.boundary_empty]
+    have hst : A.structTree T = A.structHom := by
+      have hT_eq : (FiniteTree.empty : FiniteTree Empty).insert 1 h1_mem = T := by
+        ext w; simp [T, FiniteTree.mem_insert_iff]
+      rw [← hT_eq, A.structTree_insert FiniteTree.empty h1_mem, A.structTree_empty, AlgHom.comp_id]
+      apply MvPolynomial.algHom_ext; rintro (w | ⟨w, s⟩)
+      · simp
+      · conv_lhs => rw [(one_mul w).symm]
+        rw [partialEvalFS_X_inr_of_mem (pairwisePrefixIncomparable_singleton 1) _ rfl w s]; simp
+    have hval := A.lem_Adetermined_poly T 0 p
+    have hdiff : A.semHom (embedPoly Empty Bool p) = A.semMeasure μ - A.semMeasure ν := by
+      rw [← A.semMeasure_sub μ ν, A.semMeasure_eq, hp]
+    rw [hdiff, hsem, sub_self, SignedMultisetMeasure.toSignedMeasure_zero] at hval
+    have hm0 : PKAAutomaton.multisetMonom T (0 : FreeMonoid Empty → ℕ) = 0 :=
+      Finsupp.ext fun w ↦ by
+        rw [PKAAutomaton.multisetMonom_apply_of_mem T 0 (by simp [T, Subsingleton.elim w 1])]; rfl
+    have hstruct_p : A.structTree T (embedPoly Empty Bool p) =
+        1 - MvPolynomial.X (Sum.inl (1 : FreeMonoid Empty)) := by
+      rw [hst]
+      change A.structHom
+        (embedPoly Empty Bool (MvPolynomial.X false - MvPolynomial.X true)) = _
+      simp only [map_sub, embedPoly_X, PKAAutomaton.structHom_X_inr_one,
+        PKAAutomaton.struct_eq_embedStep]
+      dsimp [A]; simp [PKAAutomaton.embedStep_X_none]
+    have hd_T : A.dTree T (PKAAutomaton.multisetMonom T 0) p = 1 := by
+      rw [hm0, A.dTree_eq_coeff, hstruct_p, map_sub, map_one, MvPolynomial.sumAlgEquiv_X_inl,
+        AddMonoidAlgebra.coeff_sub]
+      simp [MvPolynomial.coeff_X]
+    rw [hd_T] at hval; change oneHom Empty Bool (embedInr Empty Bool 1) = 0 at hval
+    simp only [map_one] at hval; norm_num at hval
 
 end Papers.arxiv_2507_10980

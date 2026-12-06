@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,14 +11,16 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_21749.Bounds
 public import Papers.arxiv_2508_21749.UnrootedDefs
-public import Papers.arxiv_2508_21749.UnrootedTreeEquiv
-public import Papers.arxiv_2508_21749.UnrootedReduction
-public import Papers.arxiv_2508_21749.UnrootedNetworks
-public import Papers.arxiv_2508_21749.UnrootedSpanningTrees
-public import Papers.arxiv_2508_21749.RootedLowerBound
 public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Papers.arxiv_2508_21749.Bounds
+import Papers.arxiv_2508_21749.UnrootedTreeEquiv
+import Papers.arxiv_2508_21749.UnrootedReduction
+import Papers.arxiv_2508_21749.UnrootedNetworks
+import Papers.arxiv_2508_21749.UnrootedSpanningTrees
+import Papers.arxiv_2508_21749.RootedLowerBound
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Choose.Basic
@@ -26,13 +28,14 @@ import Mathlib.Data.Nat.Choose.Basic
 /-!
 # Unrooted Network Reticulation Lower Bound and Corollaries
 
-Formalizes the sharp repair of `obs:u-num-trees` (`obs_u_num_trees`), pair-counting corollary
-`cor:u-num-net-tree-pairs` (`cor_u_num_net_tree_pairs`), Theorem `thm:u-r-bound`
-(`minUnrootedRetic`, `thm_u_r_bound`, `thm_u_r_bound_isBigO`), and Corollaries
-`cor:sub-root-log-trees-unrooted` (`cor_sub_root_log_trees_unrooted`),
-`cor:sublog-trees-unrooted` (`cor_sublog_trees_unrooted`), and
-`cor:log-trees-unrooted` (`cor_log_trees_unrooted`) from Section 4
-(`main.tex:939-952, 1113-1208`, `arXiv:2508.21749`).
+Formalizes the sharp repair of Observation 13 (`obs:u-num-trees`, `obs_u_num_trees`),
+pair-counting Corollary 16 (`cor:u-num-net-tree-pairs`, `cor_u_num_net_tree_pairs`,
+`cor_u_num_net_tree_pairs_one`), Theorem 17 (`thm:u-r-bound`, `minUnrootedRetic`,
+`minUnrootedRetic_isLeast`, `thm_u_r_bound`, `thm_u_r_bound_exists`, `thm_u_r_bound_isBigO`,
+`thm_u_r_bound_lower_isBigO`), and Corollaries 18–20 (`cor:sub-root-log-trees-unrooted` /
+`cor_sub_root_log_trees_unrooted`, `cor:sublog-trees-unrooted` / `cor_sublog_trees_unrooted`,
+`cor:log-trees-unrooted` / `cor_log_trees_unrooted`) from Section 4
+(`main.tex:984-996, 1161-1253`, `arXiv:2508.21749v3`).
 -/
 
 public section
@@ -46,7 +49,7 @@ namespace Papers.arxiv_2508_21749
 
 section UnrootedPairsAndSets
 
-/-- Sharp repair of Observation `obs:u-num-trees` (`main.tex:939-952`): for `n ≥ 6` and
+/-- Sharp repair of Observation 13 (`obs:u-num-trees`, `main.tex:984-996`): for `n ≥ 6` and
 `1 ≤ t ≤ (2 * n - 5)‼`, the number of `t`-element sets of unrooted trees on `n` leaves is
 `((2n - 5)‼).choose t ≥ ((2n - 5)‼ / t)^t > ((n - 1) / 2)^(t * (n - 1)) / t^t`. -/
 theorem obs_u_num_trees {n t : ℕ} (hn : 6 ≤ n) (ht : 1 ≤ t) (ht_le : t ≤ (2 * n - 5)‼) : by
@@ -72,7 +75,7 @@ theorem obs_u_num_trees {n t : ℕ} (hn : 6 ≤ n) (ht : 1 ≤ t) (ht_le : t ≤
   rw [mul_comm t (n - 1), pow_mul]
   exact (div_lt_div_of_pos_right hpow_lt (by positivity)).trans_le hpow
 
-/-- Corollary `cor:u-num-net-tree-pairs` (`main.tex:1113-1125`, sharp `r ≥ 2` repair): for
+/-- Corollary 16 (`cor:u-num-net-tree-pairs`, `main.tex:1161-1175`, sharp `r ≥ 2` repair): for
 `n, t ≥ 1` and `r ≥ 2`, the number of pairs `(N, T)` with `N ∈ 𝒩^u_{n,r}` displaying all `t` trees
 in `T` is at most `2^((t + 2) * (n + 3r - 3)) * n! * (r - 2)!`. -/
 theorem cor_u_num_net_tree_pairs {n t r : ℕ} (hn : 1 ≤ n) (ht : 1 ≤ t) (hr : 2 ≤ r) : by
@@ -193,7 +196,19 @@ theorem minUnrootedRetic_le {n t : ℕ} (hn : 3 ≤ n) (ht : 1 ≤ t) :
     minUnrootedRetic n t ≤ (t - 1) * n := by
   classical exact Nat.sInf_le fun _ hS ↦ trivialUnrootedNetwork_exists hn ht _ hS.le
 
-private lemma exists_treeSet_ge_minUnrootedRetic {n t : ℕ} (hn : 3 ≤ n)
+/-- `minUnrootedRetic n t` is the least integer `r` such that every `t`-element set of unrooted
+trees on `n` leaves is displayed by some unrooted binary network with `r` reticulations
+(`n ≥ 3, t ≥ 1`). -/
+theorem minUnrootedRetic_isLeast {n t : ℕ} (hn : 3 ≤ n) (ht : 1 ≤ t) :
+    IsLeast {r : ℕ | ∀ S : Finset (UnrootedTree n), S.card = t →
+      ∃ N : UnrootedNetwork n r, ∀ T ∈ S, N.Displays T} (minUnrootedRetic n t) := by
+  classical
+  exact ⟨fun S hS ↦ minUnrootedRetic_spec hn ht S hS, fun _ hr ↦ Nat.sInf_le hr⟩
+
+/-- Existential characterization of `minUnrootedRetic n t` when `t ≤ (2 * n - 5)‼` (`n ≥ 3`):
+there exists a `t`-element set `S` of unrooted trees that no network with fewer than
+`minUnrootedRetic n t` reticulations displays. -/
+theorem exists_treeSet_ge_minUnrootedRetic {n t : ℕ} (hn : 3 ≤ n)
     (ht_le : t ≤ (2 * n - 5)‼) : ∃ S : Finset (UnrootedTree n), S.card = t ∧
       ∀ r (N : UnrootedNetwork n r), (∀ T ∈ S, N.Displays T) → minUnrootedRetic n t ≤ r := by
   classical
@@ -223,7 +238,7 @@ private lemma factorial_sub_two_mul_pow_lt {r : ℕ} (hr : 2 ≤ r) :
       (by positivity) (by positivity)
   all_goals norm_num [Nat.factorial]
 
-/-- Theorem `thm:u-r-bound` (`main.tex:1126-1176`): for all `n ≥ 6` and `t ≥ 1`,
+/-- Theorem 17 (`thm:u-r-bound`, `main.tex:1181-1222`): for all `n ≥ 6` and `t ≥ 1`,
 `minUnrootedRetic n t` exceeds
 `((t - 1)n lg n - t(8n + lg n + lg t - 1)) / (lg n + 3t + lg t)`,
 and the gap from `(t - 1)n` is at most `14 * n * t^2 / (lg n + t)`. -/
@@ -410,7 +425,22 @@ theorem thm_u_r_bound {n t : ℕ} (hn : 6 ≤ n) (ht : 1 ≤ t) :
     exact (div_le_div_of_nonneg_right (by linarith) hden_pos.le).trans
       (div_le_div_of_nonneg_left (by positivity) hden1_pos (by linarith))
 
-/-- Asymptotic `O(n * t^2 / (lg n + t))` error bound in `thm:u-r-bound` (`main.tex:1135`). -/
+/-- Existential form of Theorem 17 (`thm:u-r-bound`, `main.tex:1181-1222`): for all `n ≥ 6` and
+`1 ≤ t ≤ (2 * n - 5)‼`, there exists a `t`-element set of unrooted trees on `n` leaves whose
+displaying networks all have strictly more than
+`((t - 1)n lg n - t(8n + lg n + lg t - 1)) / (lg n + 3t + lg t)` reticulations. -/
+theorem thm_u_r_bound_exists {n t : ℕ} (hn : 6 ≤ n) (ht : 1 ≤ t) (ht_le : t ≤ (2 * n - 5)‼) :
+    ∃ S : Finset (UnrootedTree n), S.card = t ∧
+      ∀ r (N : UnrootedNetwork n r), (∀ T ∈ S, N.Displays T) →
+        ((t - 1 : ℝ) * n * Real.logb 2 n -
+            t * (8 * n + Real.logb 2 n + Real.logb 2 t - 1)) /
+          (Real.logb 2 n + 3 * t + Real.logb 2 t) < r := by
+  obtain ⟨S, hS, hmin⟩ := exists_treeSet_ge_minUnrootedRetic (by omega) ht_le
+  refine ⟨S, hS, fun r N hdisp ↦ ?_⟩
+  exact (thm_u_r_bound hn ht).1.trans_le (Nat.cast_le.mpr (hmin r N hdisp))
+
+/-- Asymptotic `O(n * t^2 / (lg n + t))` error bound in Theorem 17 (`thm:u-r-bound`,
+`main.tex:1190, 1219`). -/
 theorem thm_u_r_bound_isBigO :
     (fun p : ℕ × ℕ ↦ ((p.2 : ℝ) - 1) * p.1 - (minUnrootedRetic p.1 p.2 : ℝ)) =O[atTop ×ˢ atTop]
       (fun p : ℕ × ℕ ↦ (p.1 : ℝ) * (p.2 : ℝ) ^ 2 / (Real.logb 2 p.1 + p.2)) := by
@@ -428,6 +458,41 @@ theorem thm_u_r_bound_isBigO :
     show 14 * ((n : ℝ) * (t : ℝ) ^ 2 / (Real.logb 2 n + t)) =
       14 * ((n : ℝ) * (t : ℝ) ^ 2) / (Real.logb 2 n + t) by ring]
   linarith [hrb.1, hrb.2]
+
+/-- Asymptotic `∈ (t - 1)n - O(n * t^2 / (lg n + t))` membership of the explicit lower-bound
+expression in Theorem 17 (`thm:u-r-bound`, `main.tex:1190`). -/
+theorem thm_u_r_bound_lower_isBigO :
+    (fun p : ℕ × ℕ ↦ ((p.2 : ℝ) - 1) * p.1 -
+      (((p.2 : ℝ) - 1) * p.1 * Real.logb 2 p.1 -
+          p.2 * (8 * p.1 + Real.logb 2 p.1 + Real.logb 2 p.2 - 1)) /
+        (Real.logb 2 p.1 + 3 * p.2 + Real.logb 2 p.2)) =O[atTop ×ˢ atTop]
+      (fun p : ℕ × ℕ ↦ (p.1 : ℝ) * (p.2 : ℝ) ^ 2 / (Real.logb 2 p.1 + p.2)) := by
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨14, ((eventually_ge_atTop 6).prod_mk (eventually_ge_atTop 1)).mono fun ⟨n, t⟩ ⟨hn, ht⟩ ↦
+      ?_⟩
+  dsimp only at hn ht ⊢
+  have hlogn : 0 < Real.logb 2 n :=
+    Real.logb_pos (by norm_num) (by exact_mod_cast (by omega : 1 < n))
+  have hlogt : 0 ≤ Real.logb 2 t := Real.logb_nonneg (by norm_num) (by exact_mod_cast ht)
+  have hden : 0 < Real.logb 2 n + 3 * t + Real.logb 2 t := by positivity
+  have hdiff_nn : 0 ≤ ((t : ℝ) - 1) * n -
+      (((t : ℝ) - 1) * n * Real.logb 2 n -
+          t * (8 * n + Real.logb 2 n + Real.logb 2 t - 1)) /
+        (Real.logb 2 n + 3 * t + Real.logb 2 t) := by
+    rw [show ((t : ℝ) - 1) * n - ((t - 1 : ℝ) * n * Real.logb 2 n -
+          t * (8 * n + Real.logb 2 n + Real.logb 2 t - 1)) /
+        (Real.logb 2 n + 3 * t + Real.logb 2 t) =
+      (((t : ℝ) - 1) * n * (3 * t + Real.logb 2 t) +
+          t * (8 * n + Real.logb 2 n + Real.logb 2 t - 1)) /
+        (Real.logb 2 n + 3 * t + Real.logb 2 t) by field_simp; ring]
+    have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
+    have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (by omega : 1 ≤ n)
+    have hterm : 0 ≤ 8 * (n : ℝ) + Real.logb 2 n + Real.logb 2 t - 1 := by linarith
+    positivity
+  rw [Real.norm_of_nonneg hdiff_nn, Real.norm_of_nonneg (by positivity),
+    show 14 * ((n : ℝ) * (t : ℝ) ^ 2 / (Real.logb 2 n + t)) =
+      14 * ((n : ℝ) * (t : ℝ) ^ 2) / (Real.logb 2 n + t) by ring]
+  exact (thm_u_r_bound hn ht).2
 
 private lemma tendsto_logb2_atTop_u : Tendsto (fun n : ℕ ↦ Real.logb 2 n) atTop atTop := by
   simpa only [Real.logb, Function.comp_def] using
@@ -480,7 +545,7 @@ private lemma eventually_display_sub_err_unrooted {t : ℕ → ℕ}
     refine ⟨∅, by simp [ht0], fun r _ _ ↦ ?_⟩; simp [unrootedErr, ht0]
     linarith [show (0 : ℝ) ≤ n from Nat.cast_nonneg _, show (0 : ℝ) ≤ r from Nat.cast_nonneg _]
 
-/-- Corollary `cor:sub-root-log-trees-unrooted` (`main.tex:1179-1184`): if `t = o(√(lg n))`,
+/-- Corollary 18 (`cor:sub-root-log-trees-unrooted`, `main.tex:1227-1231`): if `t = o(√(lg n))`,
 there exists a sequence of unrooted tree sets of size `t n` requiring `(t n - 1) * n - o(n)`
 reticulations. -/
 theorem cor_sub_root_log_trees_unrooted {t : ℕ → ℕ}
@@ -512,8 +577,8 @@ theorem cor_sub_root_log_trees_unrooted {t : ℕ → ℕ}
       _ = c * (n : ℝ) := by field_simp
   · dsimp only [unrootedErr]; rw [ite_eq_right ht1, norm_zero]; positivity
 
-/-- Corollary `cor:sublog-trees-unrooted` (`main.tex:1188-1193`): if `t = o(lg n)`, there exists a
-sequence of unrooted tree sets of size `t n` requiring `(t n - 1) * n - o(t n * n)`
+/-- Corollary 19 (`cor:sublog-trees-unrooted`, `main.tex:1235-1239`): if `t = o(lg n)`, there
+exists a sequence of unrooted tree sets of size `t n` requiring `(t n - 1) * n - o(t n * n)`
 reticulations. -/
 theorem cor_sublog_trees_unrooted {t : ℕ → ℕ}
     (ht : (fun n ↦ (t n : ℝ)) =o[atTop] fun n ↦ Real.logb 2 n) :
@@ -536,7 +601,7 @@ theorem cor_sublog_trees_unrooted {t : ℕ → ℕ}
       _ = c * ((t n : ℝ) * n) := by field_simp
   · dsimp only [unrootedErr]; rw [ite_eq_right ht1, norm_zero]; positivity
 
-/-- Corollary `cor:log-trees-unrooted` (`main.tex:1197-1208`): for any constant `c > 0` and
+/-- Corollary 20 (`cor:log-trees-unrooted`, `main.tex:1243-1253`): for any constant `c > 0` and
 `t n = ⌊c * lg n⌋₊`, unrooted tree sets of size `t n` require
 `> ((c lg n - 1) n lg n - O(n lg n)) / ((3c + 1) lg n + o(lg n))` reticulations, hence
 `> (c / (3c + 1) - ε) * n * lg n` eventually, with `c / (3c + 1) → 1 / 3`. -/

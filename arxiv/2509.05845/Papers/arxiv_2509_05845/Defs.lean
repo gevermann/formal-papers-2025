@@ -12,7 +12,6 @@ module
 public import PaperLib.Combinatorics.SimpleGraph.ChromaticCycles
 public import Mathlib.Combinatorics.SimpleGraph.Circulant
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Generalized Circular Chord Graphs and Window Automata
@@ -49,8 +48,8 @@ paired-window transfer-matrix state spaces and operators.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2509.05845`:
-- Section 1 (`\label{def:gcc}`, lines 72, 79–88): `localCircularChordGraph`, `circularChordGraph`,
+Corresponds to `arXiv:2509.05845v1`:
+- Section 1 (Definition 1.1, lines 72, 79–88): `localCircularChordGraph`, `circularChordGraph`,
   `chromaticCount`, `threeColorCount`, `circularChordTranslate`,
   `exists_iso_circularChordGraph_apply_eq`.
 - Section 3 (lines 125–135, 210–223): `LegalWindow`, `singleWindowStep`, `singleWindowMatrix`,
@@ -680,6 +679,10 @@ theorem pairedShiftMatrix_apply (k q : ℕ) (p p' : PairedWindow k q) :
 /-- The half-turn swap involution `(w, w') ↦ (w', w)` on `PairedWindow k q`. -/
 def pairedSwap {k q : ℕ} (p : PairedWindow k q) : PairedWindow k q :=
   ⟨p.snd, p.fst, fun j ↦ (p.compat j).symm⟩
+
+/-- Unfolding lemma for `pairedSwap`. -/
+theorem pairedSwap_def {k q : ℕ} (p : PairedWindow k q) :
+    pairedSwap p = ⟨p.snd, p.fst, fun j ↦ (p.compat j).symm⟩ := by rfl
 
 @[simp]
 theorem pairedSwap_fst {k q : ℕ} (p : PairedWindow k q) : (pairedSwap p).fst = p.snd := by rfl

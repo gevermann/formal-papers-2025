@@ -75,13 +75,20 @@ counterexamples for Theorem 2.2 live in `Papers.arxiv_2509_25880.Counterexamples
    - `[NoMaxOrder T]`: on `Fin 2`, a closed two-element context can admit a constant iterator while
      failing determinability because `|Set.Ici 0| = 2 ≠ 1 = |Set.Ici 1|`
      (`Papers.arxiv_2509_25880.not_isDeterminable_fin2Witness` in `Counterexamples.lean`).
-   - `[IsSuccArchimedean T]`: without successor-archimedeanity (e.g., on two copies of $\mathbb{N}$
-     in lexicographic order), upper rays `Set.Ici t` need not be mutually order-isomorphic.
+   - `[IsSuccArchimedean T]`: without successor-archimedeanity (e.g., on
+     `Papers.arxiv_2509_25880.TwoCopyInt`, two copies of $\mathbb{Z}$ in lexicographic order), upper
+     rays `Set.Ici t` need not be mutually order-isomorphic
+     (`twoCopyIntConstContext_not_isDeterminable` in `Counterexamples.lean`).
    - Trajectory prefix-limit closure `Papers.arxiv_2509_25880.IsPrefixClosed`: the inductive
      argument only constructs consistent finite-prefix approximations up to `Order.succ^[n] t`;
      passing to a limit trajectory in `Ω` requires prefix-limit closure
      (`Papers.arxiv_2509_25880.not_isDeterminable_prefixUnclosedWitness` in
      `Counterexamples.lean`).
+3. **Determinism remark (line 99)**: `Papers.arxiv_2509_25880.IsDeterministic` formalizes the
+   literal unique-future condition `(futureSet Ω ω t).Subsingleton` for all non-minimum `t`
+   (`¬ IsBot t`) directly without conjoining `Papers.arxiv_2509_25880.IsDeterminable`;
+   `Papers.arxiv_2509_25880.aliceBobContext_not_isDeterministic` refutes determinism under both
+   conventions.
 -/
 
 public section

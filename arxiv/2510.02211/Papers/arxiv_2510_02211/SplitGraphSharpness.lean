@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Imran Allie, Brandon du Preez, Dean Reagon,
-   Adriana Roux, "Bounds on the propagation radius in power domination", arXiv:2510.02211,
+   Adriana Roux, "Bounds on the propagation radius in power domination", arXiv:2510.02211v2,
    https://arxiv.org/abs/2510.02211. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ the split-graph upper bound $\mathrm{rad}_p(G) \le (n - 3\gamma_p(G))/2 + 1$ for
 of positive integers $p = \mathrm{rad}_p \ge 1$ and $g = \gamma_p \ge 1$, formalizing the
 sharpness construction and Figure 9 of Section 6 in Imran Allie,
 Brandon du Preez, Dean Reagon, and Adriana Roux, *Bounds on the propagation radius in power
-domination* (`arXiv:2510.02211`).
+domination* (`arXiv:2510.02211v2`).
 
 ## Main declarations
 
@@ -39,7 +39,9 @@ domination* (`arXiv:2510.02211`).
 
 ## Source correspondence
 
-- `\label{fig:split_graph_sharp}` and sharpness of `\label{thm:split_graph}`:
+- **Figure 9** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:1024–1066`) and
+  sharpness of **Theorem 6.4**
+  (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:1068–1073`):
   `Papers.arxiv_2510_02211.SplitSharpVertex`, `Papers.arxiv_2510_02211.splitSharpAdj`,
   `Papers.arxiv_2510_02211.splitSharpGraph`, `Papers.arxiv_2510_02211.splitSharpClique`,
   `Papers.arxiv_2510_02211.splitSharpIndep`, `Papers.arxiv_2510_02211.card_splitSharpVertex`,
@@ -55,7 +57,7 @@ domination* (`arXiv:2510.02211`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_02211
 
@@ -100,7 +102,7 @@ lemma splitSharpAdj_def (p g : ℕ) (u v : SplitSharpVertex p g) :
       | .inr (.inr (.inl i')), .inl (.inl i) => i = i'
       | .inl (.inr j), .inr (.inr (.inr j')) => j = j' ∨ j.1 + 1 = j'.1
       | .inr (.inr (.inr j')), .inl (.inr j) => j = j' ∨ j.1 + 1 = j'.1
-      | _, _ => False := rfl
+      | _, _ => False := by rfl
 
 lemma splitSharpAdj_symm {p g : ℕ} {u v : SplitSharpVertex p g}
     (h : splitSharpAdj p g u v) : splitSharpAdj p g v u := by
@@ -118,7 +120,7 @@ def splitSharpGraph (p g : ℕ) : SimpleGraph (SplitSharpVertex p g) where
   symm := ⟨fun _ _ h ↦ splitSharpAdj_symm h⟩
   loopless := ⟨fun u h ↦ splitSharpAdj_irrefl u h⟩
 
-lemma splitSharpGraph_def (p g : ℕ) : (splitSharpGraph p g).Adj = splitSharpAdj p g := rfl
+lemma splitSharpGraph_def (p g : ℕ) : (splitSharpGraph p g).Adj = splitSharpAdj p g := by rfl
 
 @[simp, grind =]
 lemma splitSharpGraph_adj {p g : ℕ} (u v : SplitSharpVertex p g) :
@@ -128,7 +130,7 @@ lemma splitSharpGraph_adj {p g : ℕ} (u v : SplitSharpVertex p g) :
 def splitSharpClique (p g : ℕ) : Set (SplitSharpVertex p g) := Sum.inl '' Set.univ
 
 lemma splitSharpClique_def (p g : ℕ) :
-    splitSharpClique p g = Sum.inl '' Set.univ := rfl
+    splitSharpClique p g = Sum.inl '' Set.univ := by rfl
 
 @[simp, grind =]
 lemma mem_splitSharpClique {p g : ℕ} (v : SplitSharpVertex p g) :
@@ -140,7 +142,7 @@ lemma mem_splitSharpClique {p g : ℕ} (v : SplitSharpVertex p g) :
 def splitSharpIndep (p g : ℕ) : Set (SplitSharpVertex p g) := Sum.inr '' Set.univ
 
 lemma splitSharpIndep_def (p g : ℕ) :
-    splitSharpIndep p g = Sum.inr '' Set.univ := rfl
+    splitSharpIndep p g = Sum.inr '' Set.univ := by rfl
 
 @[simp, grind =]
 lemma mem_splitSharpIndep {p g : ℕ} (v : SplitSharpVertex p g) :
@@ -153,7 +155,7 @@ def splitSharpOptSet (p g : ℕ) : Set (SplitSharpVertex p g) :=
   Set.range fun i : Fin g ↦ .inl (.inl i)
 
 lemma splitSharpOptSet_def (p g : ℕ) :
-    splitSharpOptSet p g = Set.range fun i : Fin g ↦ .inl (.inl i) := rfl
+    splitSharpOptSet p g = Set.range fun i : Fin g ↦ .inl (.inl i) := by rfl
 
 @[simp, grind =]
 lemma mem_splitSharpOptSet {p g : ℕ} (v : SplitSharpVertex p g) :

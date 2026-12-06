@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2508_15736.BirthDeathTransitions
+public import Papers.arxiv_2508_15736.FormanAndTopology
 
 /-!
 # Verified Source Discrepancy Counterexamples for `arXiv:2508.15736v1`
@@ -19,8 +20,8 @@ Formal counterexamples on genuine `AbstractSimplicialComplex` and `IsDiscreteMor
 under standard Lean axioms for Chong Zheng, *Connecting Discrete Morse Functions via Birth-Death
 Transitions* (`arXiv:2508.15736v1`; see `README.md#formalization-notes`):
 `section3_cardinalityOnly_not_chainMap`, `section3_cardinalityOnly_not_criticalSubset`,
-`lemma32_and_lemma33_literal_counterexamples`, `lemma37_converse_false`,
-`prop55_iso_step_asymmetry`.
+`lemma32_and_lemma33_literal_counterexamples`, `lemma33_eq3_eq5_literal_counterexamples`,
+`lemma37_converse_false`, `prop55_iso_step_asymmetry`, `theorem56_infinite_false`.
 -/
 
 public section
@@ -794,5 +795,280 @@ theorem prop55_iso_step_asymmetry :
   exact ⟨V₁, V₂, f₁, f₂, hf₁, hf₂, rfl, rfl, hchain, fun q ↦ ⟨invMap q, hinv q⟩, hiso,
     finrank_one d₂₃ hcr1_1, finrank_one d₁₂ hcr2_1, hg1_zero, fun hbij ↦ by
       have ⟨_, hx⟩ := hbij.2 (Finsupp.single d₂₃ 1); simpa [hg1_zero] using congrArg (· d₂₃) hx⟩
+
+/-- **Counterexamples to literal Lemma 3.3 Equations `(3)` and `(5)`**:
+- **(Eq `(3)`)**: On `Δ²` with `({0}, {0, 1})`, `σ₀₂ = {0, 2}` has `n^{U₁}(σ₀₂, σ̃) = -1 ≠ 0`,
+  refuting both the literal `+ k • ... n^{U₂}` formula and the `+` sign variant with `n^{U₁}`.
+- **(Eq `(5)`)**: On `Δ²` with `({0, 2}, {0, 1, 2})`, summing over `α ∈ Cr₁(V₁)` using
+  `n^{V₂}(α̃, α)` gives `0 ≠ ∂_1^{V₂}(α̃)`. -/
+theorem lemma33_eq3_eq5_literal_counterexamples :
+    let D2 : AbstractSimplicialComplex (Fin 3) := ⊤
+    let q₀₁ : D2.PrimitiveVectorField :=
+      ⟨⟨{0}, by decide⟩, ⟨{0, 1}, by decide⟩, by decide, by decide⟩
+    let U₁ := DiscreteGradientField.singleton q₀₁; let U₂ : D2.DiscreteGradientField := ⊥
+    let bd₀ : BirthDeathPair D2 U₁ U₂ 0 := ⟨q₀₁,
+      (DiscreteGradientField.singleton_pairs q₀₁).symm ▸ Set.mem_singleton _,
+      (D2.bot_pairs).symm ▸ Set.notMem_empty _,
+      by rw [DiscreteGradientField.singleton_pairs, D2.bot_pairs]; ext x; simp, by decide⟩
+    let p₀₂ : D2.PrimitiveVectorField :=
+      ⟨⟨{0, 2}, by decide⟩, ⟨{0, 1, 2}, by decide⟩, by decide, by decide⟩
+    let V₁ := DiscreteGradientField.singleton p₀₂; let V₂ : D2.DiscreteGradientField := ⊥
+    let bd₂ : BirthDeathPair D2 V₁ V₂ 1 := ⟨p₀₂,
+      (DiscreteGradientField.singleton_pairs p₀₂).symm ▸ Set.mem_singleton _,
+      (D2.bot_pairs).symm ▸ Set.notMem_empty _,
+      by rw [DiscreteGradientField.singleton_pairs, D2.bot_pairs]; ext x; simp, by decide⟩
+    (∃ σ₀₂ : D2.CriticalCell U₁ 1, σ₀₂.1.1.1 = {0, 2} ∧
+      D2.upDownCoeff ℚ U₁ σ₀₂.1 bd₀.upperCell = -1 ∧
+      (let _ := Fintype.ofFinite (D2.CriticalCell U₁ 0)
+      ((D2.morseBoundaryLinear ℚ U₁ 0 (Finsupp.single σ₀₂ 1)).mapDomain bd₀.liftCrit +
+        D2.upDownCoeff ℚ U₁ σ₀₂.1 bd₀.upperCell •
+          (bd₀.sign ℚ • Finsupp.single bd₀.lowerCrit (1 : ℚ) +
+            ∑ α : D2.CriticalCell U₁ 0,
+              (bd₀.sign ℚ * D2.downUpCoeff ℚ U₂ bd₀.lowerCell α.1) •
+                Finsupp.single (bd₀.liftCrit α) (1 : ℚ))) ≠
+        D2.morseBoundaryLinear ℚ U₂ 0 (Finsupp.single (bd₀.liftCrit σ₀₂) 1)) ∧
+      (let _ := Fintype.ofFinite (D2.CriticalCell U₁ 0)
+      ((D2.morseBoundaryLinear ℚ U₁ 0 (Finsupp.single σ₀₂ 1)).mapDomain bd₀.liftCrit +
+        D2.upDownCoeff ℚ U₁ σ₀₂.1 bd₀.upperCell •
+          (bd₀.sign ℚ • Finsupp.single bd₀.lowerCrit (1 : ℚ) +
+            ∑ α : D2.CriticalCell U₁ 0,
+              (bd₀.sign ℚ * D2.downUpCoeff ℚ U₁ bd₀.lowerCell α.1) •
+                Finsupp.single (bd₀.liftCrit α) (1 : ℚ))) ≠
+        D2.morseBoundaryLinear ℚ U₂ 0 (Finsupp.single (bd₀.liftCrit σ₀₂) 1))) ∧
+    ((let _ := Fintype.ofFinite (D2.CriticalCell V₁ 1)
+      ∑ α : D2.CriticalCell V₁ 1, D2.upDownCoeff ℚ V₂ bd₂.lowerCell α.1 •
+        (D2.morseBoundaryLinear ℚ V₁ 0 (Finsupp.single α 1)).mapDomain bd₂.liftCrit) = 0 ∧
+      D2.morseBoundaryLinear ℚ V₂ 0 (Finsupp.single bd₂.lowerCrit 1) ≠ 0) := by
+  intro D2 q₀₁ U₁ U₂ bd₀ p₀₂ V₁ V₂ bd₂
+  let _ := Fintype.ofFinite (D2.CriticalCell U₁ 0)
+  let _ := Fintype.ofFinite (D2.CriticalCell V₁ 1)
+  let σ₀₂ : D2.CriticalCell U₁ 1 := ⟨⟨⟨{0, 2}, by decide⟩, by decide⟩,
+    sing_crit_ne q₀₁ rfl rfl (by decide) (by decide)⟩
+  have h0l : bd₀.lowerCell.1.1 = {0} := congrArg Subtype.val bd₀.lowerCell_val
+  have h0u : bd₀.upperCell.1.1 = {0, 1} := congrArg Subtype.val bd₀.upperCell_val
+  have hup02 : D2.upDownCoeff ℚ U₁ σ₀₂.1 bd₀.upperCell = -1 := by
+    rw [upDown_ne_lift (V := U₁) (σ := σ₀₂.1) (τ := bd₀.upperCell) (va := bd₀.lowerCell)
+        (vb := ⟨⟨{2}, by decide⟩, by decide⟩) ℚ (by decide : (0 : Fin 3) < 2) rfl
+        (fun h ↦ (by decide : ({0, 2} : Finset (Fin 3)) ≠ {0, 1}) (h.trans h0u)) h0l rfl
+        (sing_neq q₀₁ (·.upper) (by decide)) (bd_mem bd₀),
+      D2.downUpFlow_single_eq_self_of_not_lower ℚ U₁ (sing_neq q₀₁ (·.lower)
+        (s := ⟨{2}, by decide⟩) (by simp [q₀₁])),
+      flow_sing ℚ q₀₁ bd₀.lowerCell_val.symm bd₀.upperCell_val.symm, step0_pair ℚ
+        (γ := ⟨⟨{1}, by decide⟩, by decide⟩) (β := bd₀.upperCell) (b := 1) (by decide) h0l
+        rfl h0u (bd_mem bd₀), inc_pair ℚ bd₀.lowerCell (by decide : (0 : Fin 3) < 1) h0u]
+    simp only [Finsupp.add_apply, cell_val, h0l]; norm_cast
+  have heq3 (c : D2.CriticalCell U₁ 0 → ℚ) :
+      ((D2.morseBoundaryLinear ℚ U₁ 0 (Finsupp.single σ₀₂ 1)).mapDomain bd₀.liftCrit +
+        D2.upDownCoeff ℚ U₁ σ₀₂.1 bd₀.upperCell •
+          (bd₀.sign ℚ • Finsupp.single bd₀.lowerCrit (1 : ℚ) +
+            ∑ α : D2.CriticalCell U₁ 0,
+              (bd₀.sign ℚ * c α) • Finsupp.single (bd₀.liftCrit α) (1 : ℚ))) ≠
+        D2.morseBoundaryLinear ℚ U₂ 0 (Finsupp.single (bd₀.liftCrit σ₀₂) 1) := by
+    intro h
+    have hc := congrArg (fun f : D2.MorseChain ℚ U₂ 0 ↦ f bd₀.lowerCrit) h
+    have hm1 : ((D2.morseBoundaryLinear ℚ U₁ 0 (Finsupp.single σ₀₂ 1)).mapDomain bd₀.liftCrit)
+        bd₀.lowerCrit = 0 :=
+      Finsupp.mapDomain_of_notMem_range _ _ fun ⟨α, hα⟩ ↦ bd₀.liftCrit_ne_lowerCrit α hα
+    have hsum : (∑ α : D2.CriticalCell U₁ 0,
+        ((bd₀.sign ℚ * c α) • Finsupp.single (bd₀.liftCrit α) (1 : ℚ))) bd₀.lowerCrit = 0 := by
+      simp only [Finsupp.finsetSum_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+      exact Finset.sum_eq_zero fun α _ ↦ by
+        rw [Finsupp.single_eq_of_ne (bd₀.liftCrit_ne_lowerCrit α).symm, mul_zero]
+    have hs : bd₀.sign ℚ = -1 := by
+      rw [BirthDeathPair.sign_def, inc_pair ℚ bd₀.lowerCell (a := (0 : Fin 3)) (b := 1)
+        (by decide) h0u, h0l]; norm_cast
+    have hm2 : (D2.morseBoundaryLinear ℚ U₂ 0 (Finsupp.single (bd₀.liftCrit σ₀₂) 1))
+        bd₀.lowerCrit = -1 := by
+      rw [D2.morseBoundaryLinear_single_apply, D2.morseBoundaryCoeff_def, bd₀.liftCrit_coe,
+        bd₀.lowerCrit_val, bcell_pair ℚ (by decide : (0 : Fin 3) < 2) rfl
+          bd₀.lowerCell ⟨⟨{2}, by decide⟩, by decide⟩ h0l rfl, map_sub,
+        D2.downUpFlow_single_eq_self_of_not_lower ℚ U₂ (fun _ hm ↦ (D2.bot_pairs ▸ hm).elim),
+        D2.downUpFlow_single_eq_self_of_not_lower ℚ U₂ (fun _ hm ↦ (D2.bot_pairs ▸ hm).elim)]
+      simp only [Finsupp.sub_apply, cell_val, h0l]
+      norm_cast
+    simp only [Finsupp.add_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+      Finsupp.single_eq_same, mul_one, hup02, hs, hm1, hm2] at hc
+    rw [Finsupp.finsetSum_apply] at hc
+    have hsum' : (∑ x : D2.CriticalCell U₁ 0,
+        ((-(1 : ℚ) * c x) • Finsupp.single (bd₀.liftCrit x) (1 : ℚ)) bd₀.lowerCrit) = 0 :=
+      Finset.sum_eq_zero fun α _ ↦ by
+        simp [Finsupp.single_eq_of_ne (bd₀.liftCrit_ne_lowerCrit α).symm]
+    rw [hsum'] at hc
+    norm_num at hc
+  have hup0 : ∀ α : D2.CriticalCell V₁ 1, D2.upDownCoeff ℚ V₂ bd₂.lowerCell α.1 = 0 := fun α ↦ by
+    rw [D2.upDownCoeff_eq_ite_of_not_upper ℚ V₂ (fun _ hm ↦ (D2.bot_pairs ▸ hm).elim),
+      ite_eq_right fun h : bd₂.lowerCell = α.1 ↦ bd₂.not_isCritical_fst_lower
+        (bd₂.lowerCell_val ▸ (congrArg (fun x : D2.RealizationCell 1 ↦ x.1) h.symm) ▸ α.2)]
+  have hm2_ne : D2.morseBoundaryLinear ℚ V₂ 0 (Finsupp.single bd₂.lowerCrit 1) ≠ 0 := by
+    intro h
+    let v₂ : D2.CriticalCell V₂ 0 := ⟨⟨⟨{2}, by decide⟩, by decide⟩, D2.isCriticalFace_bot _⟩
+    have hc := congrArg (fun f : D2.MorseChain ℚ V₂ 0 ↦ f v₂) h
+    have h2l : bd₂.lowerCell.1.1 = {0, 2} := congrArg Subtype.val bd₂.lowerCell_val
+    rw [Finsupp.zero_apply, D2.morseBoundaryLinear_single_apply, D2.morseBoundaryCoeff_def,
+      bd₂.lowerCrit_val, bcell_pair ℚ (by decide : (0 : Fin 3) < 2) h2l
+        ⟨⟨{0}, by decide⟩, by decide⟩ v₂.1 rfl rfl, map_sub,
+      D2.downUpFlow_single_eq_self_of_not_lower ℚ V₂ (fun _ hm ↦ (D2.bot_pairs ▸ hm).elim),
+      D2.downUpFlow_single_eq_self_of_not_lower ℚ V₂ (fun _ hm ↦ (D2.bot_pairs ▸ hm).elim)] at hc
+    simp only [Finsupp.sub_apply, cell_val, v₂] at hc
+    norm_num at hc
+  exact ⟨⟨σ₀₂, rfl, hup02, heq3 _, heq3 _⟩,
+    Finset.sum_eq_zero fun α _ ↦ by simp [hup0 α], hm2_ne⟩
+
+private lemma finite_sdiff_of_transitivelyConnected {ι : Type*}
+    {K : AbstractSimplicialComplex ι} {f₁ f₂ : MorseFunction K}
+    (h : TransitivelyConnected K f₁ f₂) :
+    ((K.gradientFieldOfMorse f₁.2).pairs \ (K.gradientFieldOfMorse f₂.2).pairs).Finite := by
+  rw [transitivelyConnected_def] at h
+  induction h with
+  | refl => simp
+  | @tail b c _ hbc ih =>
+    have hstep : ((K.gradientFieldOfMorse b.2).pairs \
+        (K.gradientFieldOfMorse c.2).pairs).Finite := by
+      rw [isBirthDeathTransitionStep_iff] at hbc
+      rcases hbc with heq | ⟨s⟩
+      · rw [heq, Set.sdiff_self]; exact Set.finite_empty
+      · rcases s with bd | bd
+        · have hsub : (K.gradientFieldOfMorse b.2).pairs \
+              (K.gradientFieldOfMorse c.2).pairs ⊆ {bd.pair} := by
+            intro p hp
+            rw [Set.mem_sdiff, bd.pairs_eq, Set.mem_insert_iff] at hp
+            exact hp.1.resolve_right hp.2
+          exact (Set.finite_singleton bd.pair).subset hsub
+        · exact Set.finite_empty.subset fun _ hp ↦ (hp.2 (bd.le hp.1)).elim
+    refine (ih.union hstep).subset fun p hp ↦ ?_
+    by_cases hb : p ∈ (K.gradientFieldOfMorse b.2).pairs
+    · exact Or.inr ⟨hb, hp.2⟩
+    · exact Or.inl ⟨hp.1, hb⟩
+
+/-- **Counterexample to literal Theorem 5.6 without `[Finite (TauCeti.SetLike.Face K)]`**:
+on an infinite disjoint union of edges over `ℕ`, a genuine discrete Morse function `f` induces
+infinitely many gradient pairs, so no finite sequence of `IsBirthDeathTransitionStep` steps can
+connect `f` to `K.dimDiscreteMorse` (`⊥`), refuting `∀ f₁ f₂, TransitivelyConnected K f₁ f₂`. -/
+theorem theorem56_infinite_false :
+    let K : AbstractSimplicialComplex ℕ :=
+      { faces := {s | ∃ n : ℕ, s = {2 * n} ∨ s = {2 * n + 1} ∨ s = {2 * n, 2 * n + 1}}
+        isRelLowerSet_faces := by
+          rintro s ⟨n, rfl | rfl | rfl⟩
+          · refine ⟨Finset.singleton_nonempty _, fun t hts ht ↦ ⟨n, Or.inl ?_⟩⟩
+            exact (Finset.subset_singleton_iff.mp hts).resolve_left ht.ne_empty
+          · refine ⟨Finset.singleton_nonempty _, fun t hts ht ↦ ⟨n, Or.inr (Or.inl ?_)⟩⟩
+            exact (Finset.subset_singleton_iff.mp hts).resolve_left ht.ne_empty
+          · refine ⟨Finset.insert_nonempty _ _, fun t hts ht ↦ ⟨n, ?_⟩⟩
+            by_cases h0 : 2 * n ∈ t <;> by_cases h1 : 2 * n + 1 ∈ t
+            · refine Or.inr (Or.inr (Finset.Subset.antisymm hts ?_))
+              intro x hx
+              rcases Finset.mem_insert.mp hx with rfl | hx'
+              · exact h0
+              · rw [Finset.mem_singleton.mp hx']; exact h1
+            · refine Or.inl (Finset.Subset.antisymm (fun x hx ↦ ?_) (by simpa))
+              rcases Finset.mem_insert.mp (hts hx) with rfl | hx'
+              · exact Finset.mem_singleton_self _
+              · exact absurd (Finset.mem_singleton.mp hx' ▸ hx) h1
+            · refine Or.inr (Or.inl (Finset.Subset.antisymm (fun x hx ↦ ?_) (by simpa)))
+              rcases Finset.mem_insert.mp (hts hx) with rfl | hx'
+              · exact absurd hx h0
+              · exact Finset.mem_singleton.mpr (Finset.mem_singleton.mp hx')
+            · exfalso
+              obtain ⟨x, hx⟩ := ht
+              rcases Finset.mem_insert.mp (hts hx) with rfl | hx'
+              · exact h0 hx
+              · exact h1 (Finset.mem_singleton.mp hx' ▸ hx)
+        singleton_mem := fun v ↦ by
+          refine ⟨v / 2, ?_⟩
+          rcases Nat.mod_two_eq_zero_or_one v with h | h
+          · left; congr 1; omega
+          · right; left; congr 1; omega }
+    ∃ (f : TauCeti.SetLike.Face K → ℝ) (hf : K.IsDiscreteMorse f),
+      ¬ TransitivelyConnected K ⟨f, hf⟩
+          ⟨K.dimDiscreteMorse, K.isDiscreteMorse_dimDiscreteMorse⟩ ∧
+      ¬ (∀ f₁ f₂ : MorseFunction K, TransitivelyConnected K f₁ f₂) := by
+  intro K
+  classical
+  let f : TauCeti.SetLike.Face K → ℝ := fun s ↦
+    if s.1.card = 2 then 1 else if ∃ n : ℕ, s.1 = {2 * n} then 2 else 0
+  have hpair_mem (n : ℕ) : {2 * n, 2 * n + 1} ∈ K := ⟨n, Or.inr (Or.inr rfl)⟩
+  have hsingle_even (n : ℕ) : {2 * n} ∈ K := ⟨n, Or.inl rfl⟩
+  have hf_odd (m : ℕ) (hm : {2 * m + 1} ∈ K) : f ⟨{2 * m + 1}, hm⟩ = 0 := by
+    dsimp only [f]
+    simp only [Finset.card_singleton, OfNat.one_ne_ofNat, ↓reduceIte, Finset.singleton_inj,
+      ite_eq_right_iff]
+    rintro ⟨n, hn⟩; omega
+  have hf_pair (m : ℕ) (hm : {2 * m, 2 * m + 1} ∈ K) : f ⟨{2 * m, 2 * m + 1}, hm⟩ = 1 := by
+    dsimp only [f]
+    simp [Finset.card_pair (by omega : 2 * m ≠ 2 * m + 1)]
+  have hf_bad_coface {σ τ : TauCeti.SetLike.Face K} (hτ : τ ∈ K.cofaceBadSet f σ) :
+      ∃ n : ℕ, σ.1 = {2 * n} ∧ τ.1 = {2 * n, 2 * n + 1} := by
+    rw [K.mem_cofaceBadSet_iff] at hτ
+    rcases τ.2 with ⟨m, hm | hm | hm⟩ <;> rcases σ.2 with ⟨n, hs | hs | hs⟩
+    · have := hτ.2.1; simp [hm, hs] at this
+    · have := hτ.2.1; simp [hm, hs] at this
+    · have := hτ.2.1; simp [hm, hs, Finset.card_pair (by omega : 2 * n ≠ 2 * n + 1)] at this
+    · have := hτ.2.1; simp [hm, hs] at this
+    · have := hτ.2.1; simp [hm, hs] at this
+    · have := hτ.2.1; simp [hm, hs, Finset.card_pair (by omega : 2 * n ≠ 2 * n + 1)] at this
+    · have hsub := hτ.1.subset (by rw [hs]; exact Finset.mem_singleton_self _)
+      rw [hm, Finset.mem_insert, Finset.mem_singleton] at hsub
+      have hmn : m = n := by omega
+      subst hmn; exact ⟨m, hs, hm⟩
+    · have hsub := hτ.1.subset (by rw [hs]; exact Finset.mem_singleton_self _)
+      rw [hm, Finset.mem_insert, Finset.mem_singleton] at hsub
+      have hmn : m = n := by omega
+      subst hmn
+      have hfv := hτ.2.2
+      have he1 : f τ = 1 := by
+        have h' : {2 * m, 2 * m + 1} ∈ K := hm ▸ τ.2
+        calc f τ = f ⟨{2 * m, 2 * m + 1}, h'⟩ := congrArg f (Subtype.ext hm)
+          _ = 1 := hf_pair m h'
+      have he0 : f σ = 0 := by
+        have h' : {2 * m + 1} ∈ K := hs ▸ σ.2
+        calc f σ = f ⟨{2 * m + 1}, h'⟩ := congrArg f (Subtype.ext hs)
+          _ = 0 := hf_odd m h'
+      linarith
+    · have := hτ.2.1
+      simp [hm, hs, Finset.card_pair (by omega : 2 * m ≠ 2 * m + 1),
+        Finset.card_pair (by omega : 2 * n ≠ 2 * n + 1)] at this
+  have hf : K.IsDiscreteMorse f := by
+    rw [K.isDiscreteMorse_iff]
+    intro σ
+    refine ⟨fun τ₁ h₁ τ₂ h₂ ↦ ?_, fun ν₁ h₁ ν₂ h₂ ↦ ?_⟩
+    · obtain ⟨n₁, hs₁, ht₁⟩ := hf_bad_coface h₁
+      obtain ⟨n₂, hs₂, ht₂⟩ := hf_bad_coface h₂
+      have heq := Finset.singleton_injective (hs₁.symm.trans hs₂)
+      have hn : n₁ = n₂ := by omega
+      exact Subtype.ext (ht₁.trans (by rw [hn]; exact ht₂.symm))
+    · rw [K.mem_faceBadSet_iff] at h₁ h₂
+      obtain ⟨n₁, hv₁, hs₁⟩ := hf_bad_coface (K.mem_cofaceBadSet_iff.mpr h₁)
+      obtain ⟨n₂, hv₂, hs₂⟩ := hf_bad_coface (K.mem_cofaceBadSet_iff.mpr h₂)
+      have hn : n₁ = n₂ := by
+        have hmem : 2 * n₁ ∈ ({2 * n₂, 2 * n₂ + 1} : Finset ℕ) := by
+          rw [← hs₂, hs₁, Finset.mem_insert, Finset.mem_singleton]
+          exact Or.inl rfl
+        rw [Finset.mem_insert, Finset.mem_singleton] at hmem
+        omega
+      exact Subtype.ext (hv₁.trans (by rw [hn]; exact hv₂.symm))
+  let pn : ℕ → K.PrimitiveVectorField := fun n ↦
+    ⟨⟨{2 * n}, hsingle_even n⟩, ⟨{2 * n, 2 * n + 1}, hpair_mem n⟩,
+      by simp, by simp [Finset.card_pair (by omega : 2 * n ≠ 2 * n + 1)]⟩
+  have hpn_inj : Function.Injective pn := fun m n h ↦ by
+    have heq : ({2 * m} : Finset ℕ) = {2 * n} := congrArg (fun p ↦ p.lower.1) h
+    have := Finset.singleton_injective heq
+    omega
+  have hpn_mem (n : ℕ) : pn n ∈ (K.gradientFieldOfMorse hf).pairs := by
+    rw [K.gradientFieldOfMorse_pairs hf, K.mem_gradientPairs_iff]
+    dsimp only [f, pn]
+    simp [Finset.card_pair (by omega : 2 * n ≠ 2 * n + 1)]
+  have hinf : (K.gradientFieldOfMorse hf).pairs.Infinite :=
+    (Set.infinite_range_of_injective hpn_inj).mono (by
+      rintro _ ⟨n, rfl⟩
+      exact hpn_mem n)
+  let f₀ : MorseFunction K := ⟨K.dimDiscreteMorse, K.isDiscreteMorse_dimDiscreteMorse⟩
+  have hnot : ¬ TransitivelyConnected K ⟨f, hf⟩ f₀ := fun hconn ↦ by
+    have hfin := finite_sdiff_of_transitivelyConnected hconn
+    have hbot : (K.gradientFieldOfMorse f₀.2).pairs = ∅ := by
+      have hdim : K.gradientFieldOfMorse f₀.2 = ⊥ := K.gradientFieldOfMorse_dimDiscreteMorse
+      rw [hdim, K.bot_pairs]
+    rw [hbot, Set.sdiff_empty] at hfin
+    exact hinf hfin
+  exact ⟨f, hf, hnot, fun hall ↦ hnot (hall ⟨f, hf⟩ f₀)⟩
 
 end Papers.arxiv_2508_15736

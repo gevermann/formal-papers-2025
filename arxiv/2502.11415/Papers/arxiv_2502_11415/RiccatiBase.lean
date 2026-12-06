@@ -22,24 +22,25 @@ import TauCeti.LinearAlgebra.Matrix.Symmetric
 
 Generalized Riccati difference equation via the Moore–Penrose pseudoinverse
 `Matrix.hermitianPseudoInverse`, single-step and finite-horizon completion of squares for
-discrete-time indefinite linear-quadratic optimal control problems (`arXiv:2502.11415`,
-Section II, Eqs. `(7)`–`(8-3)` and `(16)`).
+discrete-time indefinite linear-quadratic optimal control problems (`arXiv:2502.11415v1`,
+Section II, Eqs. `(12)`–`(15)` and `(27)`).
 
 ## Main declarations
 
 - `LQSystem.riccatiRhat`, `LQSystem.riccatiCross`, `LQSystem.riccatiKhat`, `LQSystem.riccatiOp`,
-  `LQSystem.IsRegularRiccatiSol`: generalized Riccati difference equation (Eqs. `(7)`–`(8-3)`).
+  `LQSystem.IsRegularRiccatiSol`: generalized Riccati difference equation (Eqs. `(12)`–`(15)`).
 - `LQSystem.riccati_completion_of_squares`, `LQSystem.exists_single_step_riccati_cost`:
-  completion-of-squares identity (Eq. `(16)`) and single-step control injection.
+  completion-of-squares identity (Eq. `(27)`) and single-step control injection.
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2502.11415`), Section II:
-- Eqs. `(7)`–`(8-3)` & `(16)`: `LQSystem.IsRegularRiccatiSol`,
-  `LQSystem.riccati_completion_of_squares`, `LQSystem.exists_single_step_riccati_cost`.
+Compiled source `main.tex` (`arXiv:2502.11415v1`), Section II:
+- Eqs. `(12)`–`(15)` (`main.tex:389-401`) & Eq. `(27)` (`main.tex:539-556`):
+  `LQSystem.IsRegularRiccatiSol`, `LQSystem.riccati_completion_of_squares`,
+  `LQSystem.exists_single_step_riccati_cost`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 open scoped Matrix
@@ -104,6 +105,7 @@ variable {n m : Type*} [Fintype n] [Fintype m] {N : ℕ}
 section GeneralizedRiccati
 
 /-- Effective control Hessian $\hat{R}_t = R_t + B_t^\top P_{t+1} B_t$. -/
+@[expose]
 def riccatiRhat (sys : LQSystem n m N) (P : ℕ → Matrix n n ℝ) (t : ℕ) : Matrix m m ℝ :=
   sys.R t + (sys.B t)ᵀ * P (t + 1) * sys.B t
 
@@ -112,6 +114,7 @@ theorem riccatiRhat_def (sys : LQSystem n m N) (P : ℕ → Matrix n n ℝ) (t :
     sys.riccatiRhat P t = sys.R t + (sys.B t)ᵀ * P (t + 1) * sys.B t := rfl
 
 /-- Cross-coupling matrix $B_t^\top P_{t+1} A_t + S_t$. -/
+@[expose]
 def riccatiCross (sys : LQSystem n m N) (P : ℕ → Matrix n n ℝ) (t : ℕ) : Matrix m n ℝ :=
   (sys.B t)ᵀ * P (t + 1) * sys.A t + sys.S t
 
@@ -121,6 +124,7 @@ theorem riccatiCross_def (sys : LQSystem n m N) (P : ℕ → Matrix n n ℝ) (t 
 
 /-- Canonical generalized Riccati gain $\hat{K}_t = -\hat{R}_t^\dagger (B_t^\top P_{t+1} A_t + S_t)$
 using the Hermitian Moore–Penrose pseudoinverse `Matrix.hermitianPseudoInverse`. -/
+@[expose]
 noncomputable def riccatiKhat [DecidableEq m] (sys : LQSystem n m N) (P : ℕ → Matrix n n ℝ)
     (t : ℕ) : Matrix m n ℝ :=
   -(sys.riccatiRhat P t).hermitianPseudoInverse * sys.riccatiCross P t
@@ -134,6 +138,7 @@ theorem riccatiKhat_def [DecidableEq m] (sys : LQSystem n m N) (P : ℕ → Matr
 /-- Right-hand side of the generalized discrete-time Riccati difference equation:
 $Q_t + A_t^\top P_{t+1} A_t - (A_t^\top P_{t+1} B_t + S_t^\top) \hat{R}_t^\dagger
 (B_t^\top P_{t+1} A_t + S_t)$. -/
+@[expose]
 noncomputable def riccatiOp [DecidableEq m] (sys : LQSystem n m N) (P : ℕ → Matrix n n ℝ)
     (t : ℕ) : Matrix n n ℝ :=
   sys.Q t + (sys.A t)ᵀ * P (t + 1) * sys.A t -
@@ -164,9 +169,10 @@ theorem isSymm_riccatiOp [DecidableEq m] (sys : LQSystem n m N) {P : ℕ → Mat
       (Matrix.isHermitian_hermitianPseudoInverse (sys.riccatiRhat P t))
   exact isSymm_transpose_mul_mul (sys.riccatiCross P t) hpinv
 
-/-- Regular solvability of the generalized Riccati equation (Eqs. `(7)`–`(8-3)`): symmetric $P_t$
+/-- Regular solvability of the generalized Riccati equation (Eqs. `(12)`–`(15)`): symmetric $P_t$
 for $t \le N$ with $P_N = H$, $P_t = \mathrm{riccatiOp}\ P\ t$, $\hat{R}_t \succeq 0$, and
 $\mathrm{Range}(B_t^\top P_{t+1} A_t + S_t) \subseteq \mathrm{Range}(\hat{R}_t)$ for all $t < N$. -/
+@[expose]
 def IsRegularRiccatiSol [DecidableEq m] (sys : LQSystem n m N) (P : ℕ → Matrix n n ℝ) : Prop :=
   (∀ t ≤ N, (P t).IsSymm) ∧
   P N = sys.H ∧
@@ -176,7 +182,7 @@ def IsRegularRiccatiSol [DecidableEq m] (sys : LQSystem n m N) (P : ℕ → Matr
     LinearMap.range (sys.riccatiCross P t).mulVecLin ≤
       LinearMap.range (sys.riccatiRhat P t).mulVecLin
 
-/-- **Completion-of-squares identity** (Eq. `(16)`): along any regular solution $P_t$ of the
+/-- **Completion-of-squares identity** (Eq. `(27)`): along any regular solution $P_t$ of the
 generalized Riccati equation, for every initial state $x_0$ and control $u$,
 $J(x_0, u) - x_0^\top P_0 x_0 = \sum_{t=0}^{N-1} (u_t - \hat{K}_t x_t)^\top \hat{R}_t
 (u_t - \hat{K}_t x_t)$. -/

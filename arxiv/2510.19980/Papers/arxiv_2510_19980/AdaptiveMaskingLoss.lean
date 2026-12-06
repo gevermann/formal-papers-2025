@@ -10,19 +10,30 @@ module
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
 
+public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.Probability.Independence.Basic
 public import Papers.arxiv_2510_19980.PrefixMasking
 
 /-!
 # Adaptive Masking Loss (`arXiv:2510.19980v1`)
 
 Formalization of Adaptive Masking Loss (AML) from Section 4.1 (Equations (6)–(10)), Figure 3
-(`fig/aml.pdf`), Table 8 (`tab:hyperparam_m`), and Appendix A Limitation 1 of Renzhao Liang,
-Sizhe Xu, Chenggang Xie, Jingru Chen, Feiyang Ren, Shu Yang, and Takahiro Yabe, *"Abstain Mask
-Retain Core: Time Series Prediction by Adaptive Masking Loss with Representation Consistency"*
-(`arXiv:2510.19980v1`, `neurips_2025.tex`).
+(`fig/aml.pdf`), Table 8 (`tab:hyperparam_m`), Appendix A Limitation 1, and Appendix A Limitation 3
+of Renzhao Liang, Sizhe Xu, Chenggang Xie, Jingru Chen, Feiyang Ren, Shu Yang, and Takahiro Yabe,
+*"Abstain Mask Retain Core: Time Series Prediction by Adaptive Masking Loss with Representation
+Consistency"* (`arXiv:2510.19980v1`, `neurips_2025.tex`).
 
 ## Main declarations
 
+* `Optimization.uniformMaskMeasure`, `Optimization.iidMaskSamplingMeasure`,
+  `Optimization.iidMaskSamplingMeasure_map_eval`, `Optimization.iIndepFun_iidMaskSamplingMeasure`,
+  `Optimization.ae_mem_Icc_iidMaskSamplingMeasure`,
+  `Optimization.ae_minMaskedError_le_minSampledLoss`,
+  `Optimization.iidMaskSamplingMeasure_exists_hit_real`,
+  `Optimization.iidMaskSamplingMeasure_optimal_hit_pos`: uniform distribution
+  $d(k) = \mathrm{Uniform}\{1, \dots, L\}$, $m$-fold i.i.d. product sampling measure, coordinate
+  marginals and mutual independence, almost-sure support in $\{1, \dots, L\}^m$, and exact
+  hitting probability $1 - (1 - 1/L)^m$ for exhaustive optima.
 * `Optimization.maskedVariant`, `Optimization.maskedVariantLoss`,
   `Optimization.unmaskedVariantLoss`: stochastic prefix-masked input variants
   $\widetilde{X}_{t,s}^{(L)} = \mathcal{M}_{k_s}(X_t^{(L)})$ together with masked and unmasked
@@ -48,9 +59,9 @@ Retain Core: Time Series Prediction by Adaptive Masking Loss with Representation
   `Optimization.amlWeight_le_one`, `Optimization.amlWeight_mem_Icc`,
   `Optimization.amlWeight_antitone_right`, `Optimization.amlWeight_minSampledLoss_mono_extend`,
   `Optimization.amlWeight_minSampledLoss_eq_zero_of_forall_le`: adaptive regularization weight
-  $\beta = \max(0, (\ell - \ell_{s^*}) / \ell)$, unit-interval bounds, monotonicity under
-  larger loss reductions and larger mask sample counts, and deactivation when no sampled prefix
-  mask improves upon the unmasked loss.
+  $\beta = \max(0, (\ell - \ell_{s^*}) / \ell)$ (explicitly guarded to `0` when `ℓ ≤ 0`),
+  unit-interval bounds, monotonicity under larger loss reductions and larger mask sample counts, and
+  deactivation when no sampled prefix mask improves upon the unmasked loss.
 * `Optimization.amlLoss`, `Optimization.amlLoss_nonneg`, `Optimization.amlLoss_eq_zero_of_le`,
   `Optimization.amlLoss_self`, `Optimization.amlLoss_eq_zero_iff`,
   `Optimization.amlLoss_pos_iff`, `Optimization.amlLoss_le_normalized_sq_dist`: single-layer
@@ -68,12 +79,17 @@ Retain Core: Time Series Prediction by Adaptive Masking Loss with Representation
 
 `neurips_2025.tex` (`arXiv:2510.19980v1`):
 
-* Section 4.1 (`\label{sec:aml}`), Equations (6)–(8) (lines 381–391):
-  `Optimization.maskedVariant`, `Optimization.maskedVariantLoss`,
-  `Optimization.unmaskedVariantLoss`,
+* Section 4.1, Equations (6)–(8) (lines 381–391) and Appendix A Limitation 3
+  (lines 760–762):
+  `Optimization.uniformMaskMeasure`, `Optimization.iidMaskSamplingMeasure`,
+  `Optimization.iidMaskSamplingMeasure_map_eval`, `Optimization.iIndepFun_iidMaskSamplingMeasure`,
+  `Optimization.ae_mem_Icc_iidMaskSamplingMeasure`,
+  `Optimization.iidMaskSamplingMeasure_exists_hit_real`,
+  `Optimization.iidMaskSamplingMeasure_optimal_hit_pos`, `Optimization.maskedVariant`,
+  `Optimization.maskedVariantLoss`, `Optimization.unmaskedVariantLoss`,
   `Optimization.maskedVariantLoss_eq_unmaskedVariantLoss_of_zero`.
-* Section 4.1 (`\label{sec:aml}`), Equation (9) (lines 379–380, 393–397) and Appendix Table 8
-  (`\label{tab:hyperparam_m}`, lines 640 & 1374):
+* Section 4.1, Equation (9) (lines 379–380, 393–397) and Appendix Table 8
+  (lines 640 & 1374):
   `Optimization.exists_optimalMaskVariant`, `Optimization.optimalMaskVariant`,
   `Optimization.optimalMaskVariant_spec`, `Optimization.isMaxOn_lossGain_iff_isMinOn_loss`,
   `Optimization.minSampledLoss`, `Optimization.maxLossGain`,
@@ -81,11 +97,11 @@ Retain Core: Time Series Prediction by Adaptive Masking Loss with Representation
   `Optimization.minMaskedError_le_minSampledLoss`,
   `Optimization.minSampledLoss_eq_minMaskedError_of_surj`,
   `Optimization.minSampledLoss_antitone_extend`, `Optimization.maxLossGain_mono_extend`.
-* Section 4.1 (`\label{sec:aml}`), Equation (10) (lines 400–405):
+* Section 4.1, Equation (10) (lines 400–405):
   `Optimization.amlWeight`, `Optimization.amlWeight_mem_Icc`, `Optimization.amlLoss`,
   `Optimization.amlLoss_eq_zero_iff`, `Optimization.amlLoss_pos_iff`,
   `Optimization.amlLoss_le_normalized_sq_dist`.
-* Figure 3 (`\label{fig:aml}`, `fig/aml.pdf`, lines 367–372):
+* Figure 3 (`fig/aml.pdf`, lines 367–372):
   `Optimization.ThreeStageForecaster`, `Optimization.ThreeStageForecaster.forward`,
   `Optimization.threeStageAmlLoss`, `Optimization.threeStageAmlLoss_eq_amlLoss_add`,
   `Optimization.multiLayerAmlLoss`, `Optimization.multiLayerAmlLoss_fin_one`,
@@ -96,18 +112,134 @@ Retain Core: Time Series Prediction by Adaptive Masking Loss with Representation
   `Optimization.exists_aml_limitation1_deactivation_witness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_19980.Optimization
 
-open scoped Matrix Matrix.Norms.Frobenius InnerProductSpace
+open scoped ENNReal Matrix Matrix.Norms.Frobenius InnerProductSpace
 
 private lemma frobenius_norm_sq_eq_sum_sq {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     ‖A‖ ^ 2 = ∑ i : Fin m, ∑ j : Fin n, A i j ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, Matrix.frobenius_real_inner_eq_sum_mul]
   simp only [sq]
 
-/-! ### Stochastic Mask Sampling and Loss Evaluation -/
+/-! ### Uniform Mask Distribution `Uniform{1, ..., L}` and Stochastic Mask Sampling -/
+
+/-- Discrete uniform distribution `d(k) = Uniform{1, ..., L}` over valid prefix mask lengths
+`{1, ..., L}` for `1 ≤ L`. -/
+noncomputable def uniformMaskMeasure {L : ℕ} (_hL : 1 ≤ L) : MeasureTheory.Measure ℕ :=
+  MeasureTheory.Measure.uniformOfFinset (Finset.Icc 1 L)
+
+theorem uniformMaskMeasure_def {L : ℕ} (hL : 1 ≤ L) :
+    uniformMaskMeasure hL = MeasureTheory.Measure.uniformOfFinset (Finset.Icc 1 L) := by
+  unfold uniformMaskMeasure
+  rfl
+
+/-- Under `uniformMaskMeasure hL`, each singleton `{k}` has measure `(L : ℝ≥0∞)⁻¹` when
+`k ∈ {1, ..., L}` and `0` otherwise. -/
+theorem uniformMaskMeasure_apply_singleton {L : ℕ} (hL : 1 ≤ L) (k : ℕ) :
+    uniformMaskMeasure hL {k} = if k ∈ Finset.Icc 1 L then (L : ℝ≥0∞)⁻¹ else 0 := by
+  rw [uniformMaskMeasure_def, MeasureTheory.Measure.uniformOfFinset_apply_singleton]
+  have hcard : (Finset.Icc 1 L).card = L := by simp
+  rw [hcard]
+  split_ifs <;> rfl
+
+/-- The uniform mask distribution assigns full measure `1` to `{1, ..., L}`. -/
+theorem uniformMaskMeasure_Icc {L : ℕ} (hL : 1 ≤ L) :
+    uniformMaskMeasure hL (Finset.Icc 1 L : Set ℕ) = 1 := by
+  rw [uniformMaskMeasure_def, MeasureTheory.Measure.uniformOfFinset_apply]
+  have hcard : (Finset.Icc 1 L).card = L := by simp
+  simp only [Finset.mem_coe, Finset.mem_Icc]
+  rw [Finset.filter_true_of_mem fun _ hx ↦ Finset.mem_Icc.mp hx, hcard]
+  exact ENNReal.div_self (Nat.cast_ne_zero.mpr (by omega)) (ENNReal.natCast_ne_top L)
+
+/-- For `1 ≤ L`, `uniformMaskMeasure hL` is a probability measure on `ℕ`. -/
+scoped instance instIsProbabilityMeasure_uniformMaskMeasure {L : ℕ} (hL : 1 ≤ L) :
+    MeasureTheory.IsProbabilityMeasure (uniformMaskMeasure hL) := by
+  refine ⟨?_⟩
+  rw [uniformMaskMeasure_def, MeasureTheory.Measure.uniformOfFinset_apply]
+  have hcard : (Finset.Icc 1 L).card = L := by simp
+  simp only [Set.mem_univ, Finset.filter_true, hcard]
+  exact ENNReal.div_self (Nat.cast_ne_zero.mpr (by omega)) (ENNReal.natCast_ne_top L)
+
+/-- Product probability law of `m` independent draws `{k_s}_{s=1}^m` from
+`d(k) = Uniform{1, ..., L}`. -/
+noncomputable def iidMaskSamplingMeasure (m : ℕ) {L : ℕ} (hL : 1 ≤ L) :
+    MeasureTheory.Measure (Fin m → ℕ) :=
+  MeasureTheory.Measure.pi fun _ ↦ uniformMaskMeasure hL
+
+theorem iidMaskSamplingMeasure_def (m : ℕ) {L : ℕ} (hL : 1 ≤ L) :
+    iidMaskSamplingMeasure m hL = MeasureTheory.Measure.pi fun _ ↦ uniformMaskMeasure hL := by
+  unfold iidMaskSamplingMeasure
+  rfl
+
+/-- For `1 ≤ L`, `iidMaskSamplingMeasure m hL` is a probability measure on `Fin m → ℕ`. -/
+scoped instance instIsProbabilityMeasure_iidMaskSamplingMeasure (m : ℕ) {L : ℕ} (hL : 1 ≤ L) :
+    MeasureTheory.IsProbabilityMeasure (iidMaskSamplingMeasure m hL) := by
+  rw [iidMaskSamplingMeasure_def]
+  infer_instance
+
+/-- Every coordinate `k ↦ k s` under `iidMaskSamplingMeasure m hL` has marginal distribution
+`uniformMaskMeasure hL` (`Uniform{1, ..., L}`). -/
+theorem iidMaskSamplingMeasure_map_eval (m : ℕ) {L : ℕ} (hL : 1 ≤ L) (s : Fin m) :
+    (iidMaskSamplingMeasure m hL).map (fun k : Fin m → ℕ ↦ k s) = uniformMaskMeasure hL := by
+  rw [iidMaskSamplingMeasure_def, MeasureTheory.Measure.pi_map_eval]
+  simp [MeasureTheory.measure_univ]
+
+/-- The `m` sampled mask indices `k ↦ k s` (`s : Fin m`) are mutually independent under
+`iidMaskSamplingMeasure m hL`. -/
+theorem iIndepFun_iidMaskSamplingMeasure (m : ℕ) {L : ℕ} (hL : 1 ≤ L) :
+    ProbabilityTheory.iIndepFun (fun (s : Fin m) (k : Fin m → ℕ) ↦ k s)
+      (iidMaskSamplingMeasure m hL) := by
+  rw [iidMaskSamplingMeasure_def]
+  exact ProbabilityTheory.iIndepFun_pi (X := fun _ (x : ℕ) ↦ x) fun _ ↦ aemeasurable_id
+
+/-- The `m`-fold i.i.d. uniform mask distribution concentrates all probability mass `1` on
+tuples `k : Fin m → ℕ` whose entries lie in `{1, ..., L}`. -/
+theorem iidMaskSamplingMeasure_pi_Icc (m : ℕ) {L : ℕ} (hL : 1 ≤ L) :
+    iidMaskSamplingMeasure m hL {k : Fin m → ℕ | ∀ s : Fin m, k s ∈ Finset.Icc 1 L} = 1 := by
+  have hset :
+      {k : Fin m → ℕ | ∀ s : Fin m, k s ∈ Finset.Icc 1 L} =
+        Set.univ.pi fun _ : Fin m ↦ (Finset.Icc 1 L : Set ℕ) := by
+    ext k
+    exact ⟨fun hk s _ ↦ hk s, fun hk s ↦ hk s (Set.mem_univ s)⟩
+  rw [iidMaskSamplingMeasure_def, hset, MeasureTheory.Measure.pi_pi, Finset.prod_const,
+    Finset.card_fin, uniformMaskMeasure_Icc hL, one_pow]
+
+/-- Almost surely under `iidMaskSamplingMeasure m hL`, every sampled mask length satisfies
+`k s ∈ Finset.Icc 1 L`. -/
+theorem ae_mem_Icc_iidMaskSamplingMeasure (m : ℕ) {L : ℕ} (hL : 1 ≤ L) :
+    ∀ᵐ k ∂(iidMaskSamplingMeasure m hL), ∀ s : Fin m, k s ∈ Finset.Icc 1 L := by
+  rw [MeasureTheory.ae_iff]
+  have hmeas :
+      MeasurableSet {k : Fin m → ℕ | ∀ s : Fin m, k s ∈ Finset.Icc 1 L} := by
+    have hset :
+        {k : Fin m → ℕ | ∀ s : Fin m, k s ∈ Finset.Icc 1 L} =
+          Set.univ.pi fun _ : Fin m ↦ (Finset.Icc 1 L : Set ℕ) := by
+      ext k
+      exact ⟨fun hk s _ ↦ hk s, fun hk s ↦ hk s (Set.mem_univ s)⟩
+    rw [hset]
+    exact MeasurableSet.univ_pi fun _ ↦ (Finset.Icc 1 L).measurableSet
+  rw [show {a : Fin m → ℕ | ¬ ∀ s : Fin m, a s ∈ Finset.Icc 1 L} =
+      ({k : Fin m → ℕ | ∀ s : Fin m, k s ∈ Finset.Icc 1 L}ᶜ) from rfl,
+    MeasureTheory.prob_compl_eq_zero_iff hmeas]
+  exact iidMaskSamplingMeasure_pi_Icc m hL
+
+/-- Each valid mask tuple `k : Fin m → ℕ` with `∀ s, k s ∈ {1, ..., L}` occurs with exact
+i.i.d. probability `(L ^ m)⁻¹`. -/
+theorem iidMaskSamplingMeasure_singleton_of_mem {m L : ℕ} (hL : 1 ≤ L) {k : Fin m → ℕ}
+    (hk : ∀ s : Fin m, k s ∈ Finset.Icc 1 L) :
+    iidMaskSamplingMeasure m hL {k} = ((L : ℝ≥0∞) ^ m)⁻¹ := by
+  have hset : ({k} : Set (Fin m → ℕ)) = Set.univ.pi fun s : Fin m ↦ ({k s} : Set ℕ) := by
+    ext x
+    simp [funext_iff]
+  rw [iidMaskSamplingMeasure_def, hset, MeasureTheory.Measure.pi_pi]
+  have hprod :
+      ∏ s : Fin m, uniformMaskMeasure hL {k s} = ∏ _s : Fin m, (L : ℝ≥0∞)⁻¹ := by
+    refine Finset.prod_congr rfl fun s _ ↦ ?_
+    rw [uniformMaskMeasure_apply_singleton hL (k s)]
+    simp [hk s]
+  rw [hprod, Finset.prod_const, Finset.card_fin, ENNReal.inv_pow]
 
 /-- `s`-th stochastically masked input variant `prefixMask (k s) X` generated from a tuple of
 sampled prefix mask lengths `k : Fin m → ℕ`. -/
@@ -117,7 +249,8 @@ def maskedVariant {m L D : ℕ} (k : Fin m → ℕ) (X : Matrix (Fin L) (Fin D) 
 
 theorem maskedVariant_def {m L D : ℕ} (k : Fin m → ℕ) (X : Matrix (Fin L) (Fin D) ℝ)
     (s : Fin m) :
-    maskedVariant k X s = prefixMask (k s) X :=
+    maskedVariant k X s = prefixMask (k s) X := by
+  unfold maskedVariant
   rfl
 
 @[simp, grind =]
@@ -145,7 +278,8 @@ theorem maskedVariantLoss_def {m L H D : ℕ}
     (f : Matrix (Fin L) (Fin D) ℝ → Matrix (Fin H) (Fin D) ℝ)
     (k : Fin m → ℕ) (X : Matrix (Fin L) (Fin D) ℝ) (Y : Matrix (Fin H) (Fin D) ℝ)
     (s : Fin m) :
-    maskedVariantLoss loss f k X Y s = loss (f (maskedVariant k X s)) Y :=
+    maskedVariantLoss loss f k X Y s = loss (f (maskedVariant k X s)) Y := by
+  unfold maskedVariantLoss
   rfl
 
 /-- Prediction loss `loss (f X) Y` evaluated on the unmasked original input matrix `X`. -/
@@ -159,7 +293,8 @@ theorem unmaskedVariantLoss_def {L H D : ℕ}
     (loss : Matrix (Fin H) (Fin D) ℝ → Matrix (Fin H) (Fin D) ℝ → ℝ)
     (f : Matrix (Fin L) (Fin D) ℝ → Matrix (Fin H) (Fin D) ℝ)
     (X : Matrix (Fin L) (Fin D) ℝ) (Y : Matrix (Fin H) (Fin D) ℝ) :
-    unmaskedVariantLoss loss f X Y = loss (f X) Y :=
+    unmaskedVariantLoss loss f X Y = loss (f X) Y := by
+  unfold unmaskedVariantLoss
   rfl
 
 /-- When a sampled mask index vanishes (`k s = 0`), the masked variant loss equals the unmasked
@@ -198,7 +333,8 @@ noncomputable def minSampledLoss {m : ℕ} (hm : 0 < m) (ℓs : Fin m → ℝ) :
 
 theorem minSampledLoss_def {m : ℕ} (hm : 0 < m) (ℓs : Fin m → ℝ) :
     minSampledLoss hm ℓs =
-      (Finset.univ.image ℓs).min' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hm⟩⟩).image ℓs) :=
+      (Finset.univ.image ℓs).min' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hm⟩⟩).image ℓs) := by
+  unfold minSampledLoss
   rfl
 
 theorem minSampledLoss_le {m : ℕ} (hm : 0 < m) (ℓs : Fin m → ℝ) (s : Fin m) :
@@ -230,7 +366,8 @@ noncomputable def optimalMaskVariant {m : ℕ} (hm : 0 < m) (ℓ : ℝ) (ℓs : 
   Classical.choose (exists_optimalMaskVariant hm ℓ ℓs)
 
 theorem optimalMaskVariant_def {m : ℕ} (hm : 0 < m) (ℓ : ℝ) (ℓs : Fin m → ℝ) :
-    optimalMaskVariant hm ℓ ℓs = Classical.choose (exists_optimalMaskVariant hm ℓ ℓs) :=
+    optimalMaskVariant hm ℓ ℓs = Classical.choose (exists_optimalMaskVariant hm ℓ ℓs) := by
+  unfold optimalMaskVariant
   rfl
 
 theorem optimalMaskVariant_spec {m : ℕ} (hm : 0 < m) (ℓ : ℝ) (ℓs : Fin m → ℝ) :
@@ -256,7 +393,8 @@ noncomputable def maxLossGain {m : ℕ} (hm : 0 < m) (ℓ : ℝ) (ℓs : Fin m �
   ℓ - minSampledLoss hm ℓs
 
 theorem maxLossGain_def {m : ℕ} (hm : 0 < m) (ℓ : ℝ) (ℓs : Fin m → ℝ) :
-    maxLossGain hm ℓ ℓs = ℓ - minSampledLoss hm ℓs :=
+    maxLossGain hm ℓ ℓs = ℓ - minSampledLoss hm ℓs := by
+  unfold maxLossGain
   rfl
 
 theorem sub_le_maxLossGain {m : ℕ} (hm : 0 < m) (ℓ : ℝ) (ℓs : Fin m → ℝ) (s : Fin m) :
@@ -380,6 +518,154 @@ theorem maxLossGain_le_unmasked_sub_minMaskedError {m L H D : ℕ} (hL : 1 ≤ L
   rw [maxLossGain_def]
   exact sub_le_sub_left (minMaskedError_le_minSampledLoss hL hm loss f k hk X Y) _
 
+/-- Almost surely under the `m`-fold i.i.d. uniform mask sampling law `iidMaskSamplingMeasure m hL`,
+the minimum sampled loss is bounded below by the exhaustive minimum masked error over
+`{1, ..., L}`. -/
+theorem ae_minMaskedError_le_minSampledLoss {m L H D : ℕ} (hL : 1 ≤ L) (hm : 0 < m)
+    (loss : Matrix (Fin H) (Fin D) ℝ → Matrix (Fin H) (Fin D) ℝ → ℝ)
+    (f : Matrix (Fin L) (Fin D) ℝ → Matrix (Fin H) (Fin D) ℝ)
+    (X : Matrix (Fin L) (Fin D) ℝ) (Y : Matrix (Fin H) (Fin D) ℝ) :
+    ∀ᵐ k ∂(iidMaskSamplingMeasure m hL),
+      minMaskedError hL (fun idx ↦ loss (f (prefixMask idx X)) Y) ≤
+        minSampledLoss hm (maskedVariantLoss loss f k X Y) :=
+  (ae_mem_Icc_iidMaskSamplingMeasure m hL).mono fun k hk ↦
+    minMaskedError_le_minSampledLoss hL hm loss f k hk X Y
+
+/-- Almost surely under the `m`-fold i.i.d. uniform mask sampling law `iidMaskSamplingMeasure m hL`,
+the maximum sampled loss gain is bounded above by the exhaustive optimal gain over
+`{1, ..., L}`. -/
+theorem ae_maxLossGain_le_unmasked_sub_minMaskedError {m L H D : ℕ} (hL : 1 ≤ L) (hm : 0 < m)
+    (loss : Matrix (Fin H) (Fin D) ℝ → Matrix (Fin H) (Fin D) ℝ → ℝ)
+    (f : Matrix (Fin L) (Fin D) ℝ → Matrix (Fin H) (Fin D) ℝ)
+    (X : Matrix (Fin L) (Fin D) ℝ) (Y : Matrix (Fin H) (Fin D) ℝ) :
+    ∀ᵐ k ∂(iidMaskSamplingMeasure m hL),
+      maxLossGain hm (unmaskedVariantLoss loss f X Y) (maskedVariantLoss loss f k X Y) ≤
+        unmaskedVariantLoss loss f X Y -
+          minMaskedError hL (fun idx ↦ loss (f (prefixMask idx X)) Y) :=
+  (ae_mem_Icc_iidMaskSamplingMeasure m hL).mono fun k hk ↦
+    maxLossGain_le_unmasked_sub_minMaskedError hL hm loss f k hk X Y
+
+/-- Under `m` independent draws from `Uniform{1, ..., L}`, the probability of missing a target
+mask length `idx ∈ {1, ..., L}` on all `m` draws equals `(1 - (L : ℝ≥0∞)⁻¹) ^ m`. -/
+theorem iidMaskSamplingMeasure_not_hit (m : ℕ) {L : ℕ} (hL : 1 ≤ L) {idx : ℕ}
+    (hidx : idx ∈ Finset.Icc 1 L) :
+    iidMaskSamplingMeasure m hL {k : Fin m → ℕ | ∀ s : Fin m, k s ≠ idx} =
+      (1 - (L : ℝ≥0∞)⁻¹) ^ m := by
+  have hset :
+      {k : Fin m → ℕ | ∀ s : Fin m, k s ≠ idx} =
+        Set.univ.pi fun _ : Fin m ↦ ({idx}ᶜ : Set ℕ) := by
+    ext k
+    simp
+  rw [iidMaskSamplingMeasure_def, hset, MeasureTheory.Measure.pi_pi]
+  have hcomp : uniformMaskMeasure hL ({idx}ᶜ : Set ℕ) = 1 - (L : ℝ≥0∞)⁻¹ := by
+    rw [MeasureTheory.measure_compl (measurableSet_singleton idx)
+      (MeasureTheory.measure_ne_top _ _), MeasureTheory.measure_univ,
+      uniformMaskMeasure_apply_singleton hL idx]
+    simp [hidx]
+  simp_rw [hcomp]
+  rw [Finset.prod_const, Finset.card_fin]
+
+/-- Under `m` independent draws from `Uniform{1, ..., L}`, the probability of hitting a target
+mask length `idx ∈ {1, ..., L}` at least once equals `1 - (1 - (L : ℝ)⁻¹) ^ m`. -/
+theorem iidMaskSamplingMeasure_exists_hit_real (m : ℕ) {L : ℕ} (hL : 1 ≤ L) {idx : ℕ}
+    (hidx : idx ∈ Finset.Icc 1 L) :
+    (iidMaskSamplingMeasure m hL).real {k : Fin m → ℕ | ∃ s : Fin m, k s = idx} =
+      1 - (1 - (L : ℝ)⁻¹) ^ m := by
+  have hmeas : MeasurableSet {k : Fin m → ℕ | ∀ s : Fin m, k s ≠ idx} := by
+    have hset :
+        {k : Fin m → ℕ | ∀ s : Fin m, k s ≠ idx} =
+          Set.univ.pi fun _ : Fin m ↦ ({idx}ᶜ : Set ℕ) := by
+      ext k
+      simp
+    rw [hset]
+    exact MeasurableSet.univ_pi fun _ ↦ (measurableSet_singleton idx).compl
+  have hcompl :
+      {k : Fin m → ℕ | ∃ s : Fin m, k s = idx} =
+        {k : Fin m → ℕ | ∀ s : Fin m, k s ≠ idx}ᶜ := by
+    ext k
+    simp
+  rw [hcompl, MeasureTheory.measureReal_compl hmeas, MeasureTheory.measureReal_def,
+    MeasureTheory.measureReal_def, MeasureTheory.measure_univ, ENNReal.toReal_one,
+    iidMaskSamplingMeasure_not_hit m hL hidx]
+  have hL_ge_one : (1 : ℝ≥0∞) ≤ (L : ℝ≥0∞) := by exact_mod_cast hL
+  have hinv_le : (L : ℝ≥0∞)⁻¹ ≤ 1 := ENNReal.inv_le_one.mpr hL_ge_one
+  rw [ENNReal.toReal_pow, ENNReal.toReal_sub_of_le hinv_le ENNReal.one_ne_top,
+    ENNReal.toReal_one, ENNReal.toReal_inv, ENNReal.toReal_natCast]
+
+/-- For any positive sample count `0 < m` and target mask length `idx ∈ {1, ..., L}`, `idx` is
+sampled at least once with strictly positive probability under `iidMaskSamplingMeasure m hL`. -/
+theorem iidMaskSamplingMeasure_exists_hit_pos {m L : ℕ} (hm : 0 < m) (hL : 1 ≤ L) {idx : ℕ}
+    (hidx : idx ∈ Finset.Icc 1 L) :
+    0 < (iidMaskSamplingMeasure m hL).real {k : Fin m → ℕ | ∃ s : Fin m, k s = idx} := by
+  rw [iidMaskSamplingMeasure_exists_hit_real m hL hidx]
+  have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast (by omega : 0 < L)
+  have hL_ge_one : (1 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL
+  have hinv_pos : 0 < (L : ℝ)⁻¹ := inv_pos.mpr hL_pos
+  have hinv_le : (L : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hL_ge_one
+  have hbase_nonneg : 0 ≤ 1 - (L : ℝ)⁻¹ := sub_nonneg.mpr hinv_le
+  have hbase_lt : 1 - (L : ℝ)⁻¹ < 1 := sub_lt_self 1 hinv_pos
+  have hpow_lt : (1 - (L : ℝ)⁻¹) ^ m < 1 := pow_lt_one₀ hbase_nonneg hbase_lt hm.ne'
+  linarith
+
+/-- For any positive sample count `0 < m` and `1 ≤ L`, the `m`-fold i.i.d. uniform mask sampling
+law assigns strictly positive probability to valid tuples `k` achieving exact recovery of the
+exhaustive minimum masked error `minSampledLoss = minMaskedError`. -/
+theorem iidMaskSamplingMeasure_optimal_hit_pos {m L H D : ℕ} (hm : 0 < m) (hL : 1 ≤ L)
+    (loss : Matrix (Fin H) (Fin D) ℝ → Matrix (Fin H) (Fin D) ℝ → ℝ)
+    (f : Matrix (Fin L) (Fin D) ℝ → Matrix (Fin H) (Fin D) ℝ)
+    (X : Matrix (Fin L) (Fin D) ℝ) (Y : Matrix (Fin H) (Fin D) ℝ) :
+    0 < (iidMaskSamplingMeasure m hL).real
+      {k : Fin m → ℕ |
+        (∀ s : Fin m, k s ∈ Finset.Icc 1 L) ∧
+        minSampledLoss hm (maskedVariantLoss loss f k X Y) =
+          minMaskedError hL (fun idx ↦ loss (f (prefixMask idx X)) Y)} := by
+  let E : ℕ → ℝ := fun idx ↦ loss (f (prefixMask idx X)) Y
+  obtain ⟨kStar, hkStar_mem, hkStar_eq⟩ := exists_eq_minMaskedError hL E
+  let A : Set (Fin m → ℕ) := {k : Fin m → ℕ | ∃ s : Fin m, k s = kStar}
+  let B : Set (Fin m → ℕ) := {k : Fin m → ℕ | ∀ s : Fin m, k s ∈ Finset.Icc 1 L}
+  let T : Set (Fin m → ℕ) :=
+    {k : Fin m → ℕ |
+      (∀ s : Fin m, k s ∈ Finset.Icc 1 L) ∧
+      minSampledLoss hm (maskedVariantLoss loss f k X Y) = minMaskedError hL E}
+  have hsub : A ∩ B ⊆ T := by
+    rintro k ⟨⟨s, hs⟩, hkB⟩
+    refine ⟨hkB, le_antisymm ?_ (minMaskedError_le_minSampledLoss hL hm loss f k hkB X Y)⟩
+    have hle := minSampledLoss_le hm (maskedVariantLoss loss f k X Y) s
+    rw [maskedVariantLoss_def, maskedVariant_def, hs] at hle
+    exact hle.trans_eq hkStar_eq
+  have hB_meas : MeasurableSet B := by
+    have hset : B = Set.univ.pi fun _ : Fin m ↦ (Finset.Icc 1 L : Set ℕ) := by
+      ext k
+      exact ⟨fun hk s _ ↦ hk s, fun hk s ↦ hk s (Set.mem_univ s)⟩
+    rw [hset]
+    exact MeasurableSet.univ_pi fun _ ↦ (Finset.Icc 1 L).measurableSet
+  have hAB_eq : (iidMaskSamplingMeasure m hL) (A ∩ B) = (iidMaskSamplingMeasure m hL) A := by
+    have hB_one : (iidMaskSamplingMeasure m hL) B = 1 := iidMaskSamplingMeasure_pi_Icc m hL
+    have hBc_zero : (iidMaskSamplingMeasure m hL) Bᶜ = 0 :=
+      (MeasureTheory.prob_compl_eq_zero_iff hB_meas).mpr hB_one
+    refine le_antisymm (MeasureTheory.measure_mono Set.inter_subset_left) ?_
+    have hle : (iidMaskSamplingMeasure m hL) A ≤
+        (iidMaskSamplingMeasure m hL) (A ∩ B) + (iidMaskSamplingMeasure m hL) Bᶜ := by
+      calc
+        (iidMaskSamplingMeasure m hL) A
+          ≤ (iidMaskSamplingMeasure m hL) ((A ∩ B) ∪ Bᶜ) := by
+            refine MeasureTheory.measure_mono fun x hx ↦ ?_
+            by_cases hxB : x ∈ B
+            · exact Or.inl ⟨hx, hxB⟩
+            · exact Or.inr hxB
+        _ ≤ (iidMaskSamplingMeasure m hL) (A ∩ B) + (iidMaskSamplingMeasure m hL) Bᶜ :=
+            MeasureTheory.measure_union_le _ _
+    simpa [hBc_zero] using hle
+  have hreal_eq : (iidMaskSamplingMeasure m hL).real (A ∩ B) =
+      (iidMaskSamplingMeasure m hL).real A := by
+    rw [MeasureTheory.measureReal_def, MeasureTheory.measureReal_def, hAB_eq]
+  have hposA : 0 < (iidMaskSamplingMeasure m hL).real A :=
+    iidMaskSamplingMeasure_exists_hit_pos hm hL hkStar_mem
+  have hleT : (iidMaskSamplingMeasure m hL).real (A ∩ B) ≤
+      (iidMaskSamplingMeasure m hL).real T :=
+    MeasureTheory.measureReal_mono hsub
+  exact lt_of_lt_of_le (hreal_eq ▸ hposA) hleT
+
 /-- Positivity of the default mask sample cardinality `defaultMaskSampleCount = 12`. -/
 theorem defaultMaskSampleCount_pos : 0 < defaultMaskSampleCount :=
   by decide
@@ -392,46 +678,64 @@ theorem four_mul_defaultMaskSampleCount_eq :
 
 /-! ### Adaptive Regularization Weight `β` -/
 
-/-- Adaptive weighting coefficient `β = max 0 ((ℓ - ℓStar) / ℓ)` scaling the AML regularization
-term according to relative prediction-loss reduction. -/
+/-- Adaptive weighting coefficient `β = max 0 ((ℓ - ℓStar) / ℓ)` when `0 < ℓ` (and explicitly
+`0` when `ℓ ≤ 0`) scaling the AML regularization term according to relative prediction-loss
+reduction. -/
 noncomputable def amlWeight (ℓ ℓStar : ℝ) : ℝ :=
-  max 0 ((ℓ - ℓStar) / ℓ)
+  if ℓ ≤ 0 then 0 else max 0 ((ℓ - ℓStar) / ℓ)
 
 theorem amlWeight_def (ℓ ℓStar : ℝ) :
-    amlWeight ℓ ℓStar = max 0 ((ℓ - ℓStar) / ℓ) :=
+    amlWeight ℓ ℓStar = if ℓ ≤ 0 then 0 else max 0 ((ℓ - ℓStar) / ℓ) := by
+  unfold amlWeight
   rfl
 
+/-- For strictly positive baseline loss `0 < ℓ`, `amlWeight ℓ ℓStar` equals
+`max 0 ((ℓ - ℓStar) / ℓ)`. -/
+theorem amlWeight_eq_max_of_pos {ℓ : ℝ} (hℓ : 0 < ℓ) (ℓStar : ℝ) :
+    amlWeight ℓ ℓStar = max 0 ((ℓ - ℓStar) / ℓ) := by
+  rw [amlWeight_def]
+  exact ite_eq_right_iff.mpr fun hle ↦ absurd hℓ (not_lt.mpr hle)
+
 theorem amlWeight_nonneg (ℓ ℓStar : ℝ) :
-    0 ≤ amlWeight ℓ ℓStar :=
-  le_max_left 0 _
+    0 ≤ amlWeight ℓ ℓStar := by
+  rw [amlWeight_def]
+  split_ifs
+  · exact le_rfl
+  · exact le_max_left 0 _
 
 @[simp, grind =]
 theorem amlWeight_zero_left (ℓStar : ℝ) :
     amlWeight 0 ℓStar = 0 := by
-  simp [amlWeight_def]
+  rw [amlWeight_def]
+  exact ite_eq_left_iff.mpr fun h ↦ absurd le_rfl h
 
 @[simp, grind =]
 theorem amlWeight_self (ℓ : ℝ) :
     amlWeight ℓ ℓ = 0 := by
-  simp [amlWeight_def]
+  rw [amlWeight_def]
+  split_ifs
+  · rfl
+  · simp
 
 theorem amlWeight_eq_zero_of_le {ℓ ℓStar : ℝ} (hℓ : 0 ≤ ℓ) (hle : ℓ ≤ ℓStar) :
     amlWeight ℓ ℓStar = 0 := by
-  rw [amlWeight_def]
-  exact max_eq_left (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hle) hℓ)
+  rcases eq_or_lt_of_le hℓ with rfl | hpos
+  · exact amlWeight_zero_left ℓStar
+  · rw [amlWeight_eq_max_of_pos hpos]
+    exact max_eq_left (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hle) hℓ)
 
 theorem amlWeight_eq_zero_iff {ℓ : ℝ} (hℓ : 0 ≤ ℓ) (ℓStar : ℝ) :
     amlWeight ℓ ℓStar = 0 ↔ ℓ = 0 ∨ ℓ ≤ ℓStar := by
-  rw [amlWeight_def, max_eq_left_iff]
   constructor
-  · intro hdiv
+  · intro hzero
     rcases eq_or_lt_of_le hℓ with rfl | hpos
     · exact Or.inl rfl
-    · refine Or.inr (sub_nonpos.mp (le_of_not_gt fun hsub ↦ ?_))
-      exact absurd (div_pos hsub hpos) (not_lt.mpr hdiv)
+    · rw [amlWeight_eq_max_of_pos hpos, max_eq_left_iff] at hzero
+      refine Or.inr (sub_nonpos.mp (le_of_not_gt fun hsub ↦ ?_))
+      exact absurd (div_pos hsub hpos) (not_lt.mpr hzero)
   · rintro (rfl | hle)
-    · simp
-    · exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hle) hℓ
+    · exact amlWeight_zero_left ℓStar
+    · exact amlWeight_eq_zero_of_le hℓ hle
 
 theorem amlWeight_pos_iff {ℓ : ℝ} (hℓ : 0 ≤ ℓ) (ℓStar : ℝ) :
     0 < amlWeight ℓ ℓStar ↔ 0 < ℓ ∧ ℓStar < ℓ := by
@@ -446,8 +750,11 @@ theorem amlWeight_pos_iff {ℓ : ℝ} (hℓ : 0 ≤ ℓ) (ℓStar : ℝ) :
 
 theorem amlWeight_le_one {ℓ ℓStar : ℝ} (hℓ : 0 ≤ ℓ) (hℓStar : 0 ≤ ℓStar) :
     amlWeight ℓ ℓStar ≤ 1 := by
-  rw [amlWeight_def]
-  exact max_le zero_le_one (div_le_one_of_le₀ (sub_le_self ℓ hℓStar) hℓ)
+  rcases eq_or_lt_of_le hℓ with rfl | hpos
+  · rw [amlWeight_zero_left]
+    exact zero_le_one
+  · rw [amlWeight_eq_max_of_pos hpos]
+    exact max_le zero_le_one (div_le_one_of_le₀ (sub_le_self ℓ hℓStar) hℓ)
 
 theorem amlWeight_mem_Icc {ℓ ℓStar : ℝ} (hℓ : 0 ≤ ℓ) (hℓStar : 0 ≤ ℓStar) :
     amlWeight ℓ ℓStar ∈ Set.Icc 0 1 :=
@@ -457,8 +764,10 @@ theorem amlWeight_mem_Icc {ℓ ℓStar : ℝ} (hℓ : 0 ≤ ℓ) (hℓStar : 0 �
 reduction) yields a larger adaptive regularization weight `amlWeight ℓ ℓ₁ ≤ amlWeight ℓ ℓ₂`. -/
 theorem amlWeight_antitone_right {ℓ ℓ₁ ℓ₂ : ℝ} (hℓ : 0 ≤ ℓ) (h : ℓ₂ ≤ ℓ₁) :
     amlWeight ℓ ℓ₁ ≤ amlWeight ℓ ℓ₂ := by
-  rw [amlWeight_def, amlWeight_def]
-  exact max_le_max_left 0 (div_le_div_of_nonneg_right (sub_le_sub_left h ℓ) hℓ)
+  rcases eq_or_lt_of_le hℓ with rfl | hpos
+  · simp [amlWeight_zero_left]
+  · rw [amlWeight_eq_max_of_pos hpos, amlWeight_eq_max_of_pos hpos]
+    exact max_le_max_left 0 (div_le_div_of_nonneg_right (sub_le_sub_left h ℓ) hℓ)
 
 /-- Limitation 1 deactivation: when the unmasked loss is non-negative (`0 ≤ ℓ`) and no sampled
 prefix mask improves upon the unmasked loss (`∀ s, ℓ ≤ ℓs s`), the adaptive coefficient `β`
@@ -509,7 +818,8 @@ noncomputable def amlLoss {D₁ D₂ : ℕ} (ℓ ℓStar : ℝ)
 theorem amlLoss_def {D₁ D₂ : ℕ} (ℓ ℓStar : ℝ)
     (Z ZStar : Matrix (Fin D₁) (Fin D₂) ℝ) :
     amlLoss ℓ ℓStar Z ZStar =
-      amlWeight ℓ ℓStar * ((1 / ((D₁ * D₂ : ℕ) : ℝ)) * ‖Z - ZStar‖ ^ 2) :=
+      amlWeight ℓ ℓStar * ((1 / ((D₁ * D₂ : ℕ) : ℝ)) * ‖Z - ZStar‖ ^ 2) := by
+  unfold amlLoss
   rfl
 
 /-- Expresses `amlLoss` directly as the product of `amlWeight` and `sampleMSE`. -/
@@ -594,8 +904,9 @@ def ThreeStageForecaster.forward {L D LE DE LB DB H : ℕ}
 theorem ThreeStageForecaster.forward_def {L D LE DE LB DB H : ℕ}
     (F : ThreeStageForecaster L D LE DE LB DB H)
     (X : Matrix (Fin L) (Fin D) ℝ) :
-    F.forward X = F.predictor (F.backbone (F.embed X)) :=
-  rfl
+    F.forward X = F.predictor (F.backbone (F.embed X)) := by
+  unfold ThreeStageForecaster.forward
+  exact (rfl : F.predictor (F.backbone (F.embed X)) = _)
 
 /-- Three-stage Adaptive Masking Loss multiplying `amlWeight ℓ ℓStar` by the sum of layer-wise
 MSE discrepancies across the embedding (`W_E, W_E'`), backbone (`W_B, W_B'`), and predictor
@@ -620,8 +931,10 @@ theorem threeStageAmlLoss_def {L D LE DE LB DB H : ℕ}
         (sampleMSE (F.embed X) (F.embed (prefixMask kStar X)) +
          sampleMSE (F.backbone (F.embed X)) (F.backbone (F.embed (prefixMask kStar X))) +
          sampleMSE (F.predictor (F.backbone (F.embed X)))
-           (F.predictor (F.backbone (F.embed (prefixMask kStar X))))) :=
-  rfl
+           (F.predictor (F.backbone (F.embed (prefixMask kStar X))))) := by
+  unfold threeStageAmlLoss
+  exact (rfl : amlWeight ℓ ℓStar *
+    (sampleMSE (F.embed X) (F.embed (prefixMask kStar X)) + _ + _) = _)
 
 /-- Decomposes `threeStageAmlLoss` as the sum of single-layer `amlLoss` terms across the
 embedding, backbone, and predictor stages. -/
@@ -632,7 +945,7 @@ theorem threeStageAmlLoss_eq_amlLoss_add {L D LE DE LB DB H : ℕ}
       amlLoss ℓ ℓStar (F.embed X) (F.embed (prefixMask kStar X)) +
       amlLoss ℓ ℓStar (F.backbone (F.embed X)) (F.backbone (F.embed (prefixMask kStar X))) +
       amlLoss ℓ ℓStar (F.forward X) (F.forward (prefixMask kStar X)) := by
-  rw [threeStageAmlLoss_def, ThreeStageForecaster.forward_def, ThreeStageForecaster.forward_def,
+  rw [threeStageAmlLoss_def, F.forward_def, F.forward_def,
     amlLoss_eq_amlWeight_mul_sampleMSE, amlLoss_eq_amlWeight_mul_sampleMSE,
     amlLoss_eq_amlWeight_mul_sampleMSE]
   ring
@@ -643,29 +956,32 @@ theorem threeStageAmlLoss_nonneg {L D LE DE LB DB H : ℕ}
     0 ≤ threeStageAmlLoss F ℓ ℓStar kStar X := by
   rw [threeStageAmlLoss_def]
   exact mul_nonneg (amlWeight_nonneg ℓ ℓStar)
-    (add_nonneg (add_nonneg (sampleMSE_nonneg _ _) (sampleMSE_nonneg _ _))
-      (sampleMSE_nonneg _ _))
+    (add_nonneg (add_nonneg (sampleMSE_nonneg (F.embed X) _)
+      (sampleMSE_nonneg (F.backbone (F.embed X)) _))
+      (sampleMSE_nonneg (F.predictor (F.backbone (F.embed X))) _))
 
 @[simp, grind =]
 theorem threeStageAmlLoss_zero_steps {L D LE DE LB DB H : ℕ}
     (F : ThreeStageForecaster L D LE DE LB DB H)
     (ℓ ℓStar : ℝ) (X : Matrix (Fin L) (Fin D) ℝ) :
     threeStageAmlLoss F ℓ ℓStar 0 X = 0 := by
-  simp [threeStageAmlLoss_def]
+  rw [threeStageAmlLoss_def, prefixMask_zero_steps,
+    sampleMSE_self (F.embed X), sampleMSE_self (F.backbone (F.embed X)),
+    sampleMSE_self (F.predictor (F.backbone (F.embed X))), add_zero, add_zero, mul_zero]
 
 @[simp, grind =]
 theorem threeStageAmlLoss_zero_left {L D LE DE LB DB H : ℕ}
     (F : ThreeStageForecaster L D LE DE LB DB H)
     (ℓStar : ℝ) (kStar : ℕ) (X : Matrix (Fin L) (Fin D) ℝ) :
     threeStageAmlLoss F 0 ℓStar kStar X = 0 := by
-  simp [threeStageAmlLoss_def]
+  rw [threeStageAmlLoss_def F 0 ℓStar kStar X, amlWeight_zero_left, zero_mul]
 
 theorem threeStageAmlLoss_eq_zero_of_le {L D LE DE LB DB H : ℕ}
     (F : ThreeStageForecaster L D LE DE LB DB H)
     {ℓ ℓStar : ℝ} (hℓ : 0 ≤ ℓ) (hle : ℓ ≤ ℓStar)
     (kStar : ℕ) (X : Matrix (Fin L) (Fin D) ℝ) :
     threeStageAmlLoss F ℓ ℓStar kStar X = 0 := by
-  rw [threeStageAmlLoss_def, amlWeight_eq_zero_of_le hℓ hle, zero_mul]
+  rw [threeStageAmlLoss_def F ℓ ℓStar kStar X, amlWeight_eq_zero_of_le hℓ hle, zero_mul]
 
 /-- Characterization of when `threeStageAmlLoss` vanishes for positive embedding dimensions
 (`0 < LE`, `0 < DE`) and non-negative baseline loss (`0 ≤ ℓ`): either `ℓ = 0`, `ℓ ≤ ℓStar`, or
@@ -715,14 +1031,16 @@ theorem threeStageAmlLoss_minSampledLoss_eq_zero_of_forall_le {m L D LE DE LB DB
     {ℓ : ℝ} (hℓ : 0 ≤ ℓ) {ℓs : Fin m → ℝ} (hge : ∀ s : Fin m, ℓ ≤ ℓs s)
     (kStar : ℕ) (X : Matrix (Fin L) (Fin D) ℝ) :
     threeStageAmlLoss F ℓ (minSampledLoss hm ℓs) kStar X = 0 := by
-  rw [threeStageAmlLoss_def, amlWeight_minSampledLoss_eq_zero_of_forall_le hm hℓ hge, zero_mul]
+  rw [threeStageAmlLoss_def F ℓ (minSampledLoss hm ℓs) kStar X,
+    amlWeight_minSampledLoss_eq_zero_of_forall_le hm hℓ hge, zero_mul]
 
 /-- General `M`-stage Adaptive Masking Loss `amlWeight ℓ ℓStar * ∑ r : Fin M, layerMSE r`. -/
 noncomputable def multiLayerAmlLoss {M : ℕ} (ℓ ℓStar : ℝ) (layerMSE : Fin M → ℝ) : ℝ :=
   amlWeight ℓ ℓStar * ∑ r : Fin M, layerMSE r
 
 theorem multiLayerAmlLoss_def {M : ℕ} (ℓ ℓStar : ℝ) (layerMSE : Fin M → ℝ) :
-    multiLayerAmlLoss ℓ ℓStar layerMSE = amlWeight ℓ ℓStar * ∑ r : Fin M, layerMSE r :=
+    multiLayerAmlLoss ℓ ℓStar layerMSE = amlWeight ℓ ℓStar * ∑ r : Fin M, layerMSE r := by
+  unfold multiLayerAmlLoss
   rfl
 
 theorem multiLayerAmlLoss_nonneg {M : ℕ} (ℓ ℓStar : ℝ) {layerMSE : Fin M → ℝ}
@@ -763,8 +1081,8 @@ theorem multiLayerAmlLoss_fin_three {L D LE DE LB DB H : ℕ}
         sampleMSE (F.backbone (F.embed X)) (F.backbone (F.embed (prefixMask kStar X))),
         sampleMSE (F.forward X) (F.forward (prefixMask kStar X))] =
       threeStageAmlLoss F ℓ ℓStar kStar X := by
-  rw [multiLayerAmlLoss_def, threeStageAmlLoss_def, ThreeStageForecaster.forward_def,
-    ThreeStageForecaster.forward_def, Fin.sum_univ_three]
+  rw [multiLayerAmlLoss_def, threeStageAmlLoss_def, F.forward_def,
+    F.forward_def, Fin.sum_univ_three]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
 
 /-! ### Concrete Intended-Domain Witnesses -/

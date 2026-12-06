@@ -10,12 +10,12 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import Mathlib.Data.Finset.Powerset
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Probability.Distributions.Beta
 public import Papers.arxiv_2508_10282.ConditionalRegretCapacity
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Data.Finset.Powerset
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Section IV (Part 1): Binary IID Sources, Count-Grouped Batch Regret, and Add-$\beta$ Predictors
@@ -27,12 +27,11 @@ Regret-Capacity Theorem for Batch Universal Prediction"* (`arXiv:2508.10282v1`):
 
 * Binary ones/zeros counts (`onesCount`, `zerosCount`, `batchOnesCount`, `batchZerosCount`) and the
   class of memoryless binary i.i.d. batch distributions $p_\theta(x^i) = \theta^{n_1}
-  (1-\theta)^{n_0}$ (`clampedBernoulliPMF`, `binaryBatchPMF`, `binaryIIDFamily`, Eq. (22),
-  `\label{eq:iid-sources}`).
+  (1-\theta)^{n_0}$ (`clampedBernoulliPMF`, `binaryBatchPMF`, `binaryIIDFamily`, Eq. (22)).
 * Combinatorial fiber cardinalities $\binom{m}{k}$ and $\binom{n\ell}{t_1}$, and the count-grouped
   batch regret representation (Eq. (23)).
 * Conditional add-$\beta$ online sequential predictor $\hat{p}_\beta(y^\ell \mid x^n)$ (Eqs.
-  (24)–(25), `\label{eq:pred-def}`, `\label{eq:add-beta}`), its Pochhammer closed form depending
+  (24)–(25)), its Pochhammer closed form depending
   only on batch counts, symmetric Dirichlet($\beta$) / $\mathrm{Beta}(\beta, \beta)$ density and
   prior `ProbabilityTheory.betaMeasure β β` (Eq. (26)), general Euler Beta integral identity
   `intervalIntegral_rpow_mul_one_sub_rpow`, and exact equivalence
@@ -43,7 +42,7 @@ Regret-Capacity Theorem for Batch Universal Prediction"* (`arXiv:2508.10282v1`):
   `condMutualInfoENN` to the $[0, 1]$-indexed family `binaryIIDFamily`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,7 +60,7 @@ def onesCount {m : ℕ} (x : Fin m → Bool) : ℕ :=
 /-- Number of zeros (`false` entries) in a binary tuple $x \in \{0, 1\}^m$. -/
 def zerosCount {m : ℕ} (x : Fin m → Bool) : ℕ :=
   m - onesCount x
-theorem zerosCount_def {m : ℕ} (x : Fin m → Bool) : zerosCount x = m - onesCount x := rfl
+theorem zerosCount_def {m : ℕ} (x : Fin m → Bool) : zerosCount x = m - onesCount x := by rfl
 
 theorem onesCount_le {m : ℕ} (x : Fin m → Bool) : onesCount x ≤ m := by
   simpa [onesCount] using Finset.card_le_univ (Finset.univ.filter fun i : Fin m ↦ x i = true)
@@ -115,12 +114,12 @@ def batchOnesCount {n ℓ : ℕ} (x : Fin n → (Fin ℓ → Bool)) : ℕ :=
 def batchZerosCount {n ℓ : ℕ} (x : Fin n → (Fin ℓ → Bool)) : ℕ :=
   n * ℓ - batchOnesCount x
 theorem batchZerosCount_def {n ℓ : ℕ} (x : Fin n → (Fin ℓ → Bool)) :
-    batchZerosCount x = n * ℓ - batchOnesCount x := rfl
+    batchZerosCount x = n * ℓ - batchOnesCount x := by rfl
 
 theorem batchOnesCount_le {n ℓ : ℕ} (x : Fin n → (Fin ℓ → Bool)) :
     batchOnesCount x ≤ n * ℓ := by
   calc batchOnesCount x
-      = ∑ i : Fin n, onesCount (x i) := rfl
+      = ∑ i : Fin n, onesCount (x i) := by rfl
     _ ≤ ∑ _ : Fin n, ℓ := Finset.sum_le_sum fun i _ ↦ onesCount_le (x i)
     _ = n * ℓ := by simp
 
@@ -186,7 +185,7 @@ theorem clampedBernoulliPMF_toReal_pos {θ : ℝ} (hθ : θ ∈ Set.Ioo (0 : ℝ
   cases b <;> simp <;> linarith [hθ.1, hθ.2]
 
 /-- **Memoryless binary i.i.d. batch source** $p_\theta \in \mathcal{P}_{\mathrm{iid}}$ on
-batches of length $\ell$ (Eq. (22), `\label{eq:iid-sources}`). -/
+batches of length $\ell$ (Eq. (22)). -/
 def binaryBatchPMF (ℓ : ℕ) (θ : ℝ) : PMF (Fin ℓ → Bool) :=
   iidBatchPMF ℓ (clampedBernoulliPMF θ)
 
@@ -194,7 +193,7 @@ theorem measurable_binaryBatchPMF_toReal (ℓ : ℕ) (y : Fin ℓ → Bool) :
     Measurable fun θ ↦ (binaryBatchPMF ℓ θ y).toReal :=
   measurable_iidBatchPMF_toReal measurable_clampedBernoulliPMF_toReal y
 
-/-- **Equation (22) (`\label{eq:iid-sources}`)**:
+/-- **Equation (22)**:
 For $\theta \in [0, 1]$ and $y \in \{0, 1\}^\ell$,
 $p_\theta(y^\ell) = \theta^{\ell_1} (1 - \theta)^{\ell_0}$. -/
 theorem binaryBatchPMF_toReal_eq_pow {ℓ : ℕ} {θ : ℝ} (hθ : θ ∈ Set.Icc (0 : ℝ) 1)
@@ -367,7 +366,7 @@ theorem batchRegret_binaryBatchPMF_eq_sum_counts {n ℓ : ℕ} {θ : ℝ}
 /-! ### Section IV, Eqs. (24)–(26): Conditional add-$\beta$ predictor and Dirichlet prior -/
 
 /-- **Conditional add-$\beta$ single-step probability** of predicting $y_j = 1$ (`true`) given
-past batches $x^n$ and prefix $y^{j-1}$ (Eq. (25), `\label{eq:add-beta}`):
+past batches $x^n$ and prefix $y^{j-1}$ (Eq. (25)):
 $$\hat{p}_\beta(y_j = 1 \mid x^n, y^{j-1}) = \frac{t_1 + \ell_1^{(j-1)} + \beta}{t + j + 2\beta}$$
 (with $0$-indexed step $j \in \{0, \dots, \ell - 1\}$ corresponding to $i - 1$ in Eq. (25)). -/
 def addBetaStepProb (n ℓ : ℕ) (β : ℝ) (j : Fin ℓ)
@@ -404,7 +403,7 @@ theorem addBetaStepProb_lt_one (n ℓ : ℕ) {β : ℝ} (hβ : 0 < β) (j : Fin 
     positivity
   linarith
 
-/-- Single-step conditional add-$\beta$ distribution on `Bool` (Eq. (25), `\label{eq:add-beta}`). -/
+/-- Single-step conditional add-$\beta$ distribution on `Bool` (Eq. (25)). -/
 def addBetaStepPMF (n ℓ : ℕ) (β : ℝ) (hβ : 0 < β) (j : Fin ℓ)
     (x : Fin n → (Fin ℓ → Bool)) (yPref : Fin j.1 → Bool) : PMF Bool :=
   bernoulliBoolPMF (addBetaStepProb n ℓ β j x yPref)
@@ -417,7 +416,7 @@ theorem addBetaStepPMF_toReal (n ℓ : ℕ) (β : ℝ) (hβ : 0 < β) (j : Fin �
       if b then addBetaStepProb n ℓ β j x yPref else 1 - addBetaStepProb n ℓ β j x yPref :=
   bernoulliBoolPMF_toReal _ _ _ b
 
-/-- **Conditional add-$\beta$ batch predictor** (Eq. (24), `\label{eq:pred-def}`):
+/-- **Conditional add-$\beta$ batch predictor** (Eq. (24)):
 $\hat{p}_\beta(y^\ell \mid x^n) = \prod_{j=1}^\ell \hat{p}_\beta(y_j \mid x^n, y^{j-1})$. -/
 def condAddBetaPredictor (n ℓ : ℕ) (β : ℝ) (hβ : 0 < β)
     (x : Fin n → (Fin ℓ → Bool)) : PMF (Fin ℓ → Bool) :=
@@ -455,10 +454,12 @@ theorem prod_addBeta_numerators (ℓ : ℕ) (t₁ t₀ : ℝ) (β : ℝ) (y : Fi
       refine Finset.prod_congr rfl fun j _ ↦ ?_
       have hpref : seqPrefix y j.castSucc = seqPrefix y₀ j := by
         ext k
+        simp [seqPrefix_apply, y₀]
         rfl
       rw [hpref]
     have hlast_pref : seqPrefix y (Fin.last ℓ) = y₀ := by
       ext k
+      simp [seqPrefix_apply, y₀]
       rfl
     have hones : onesCount y = onesCount y₀ + (if b then 1 else 0) := by
       rw [hy, onesCount_snoc]
@@ -658,6 +659,8 @@ theorem condMixturePredictor_betaMeasure_eq_condAddBetaPredictor (n ℓ : ℕ)
 parameter $\beta = 1$): Lebesgue measure restricted to $[0, 1]$. -/
 def uniformUnitPrior : Measure ℝ :=
   volume.restrict (Set.Icc 0 1)
+
+theorem uniformUnitPrior_def : uniformUnitPrior = volume.restrict (Set.Icc 0 1) := by rfl
 
 instance isProbabilityMeasure_uniformUnitPrior : IsProbabilityMeasure uniformUnitPrior := by
   constructor; simp [uniformUnitPrior, Real.volume_Icc]
@@ -859,7 +862,7 @@ def binaryIIDFamily (ℓ : ℕ) (θ : Set.Icc (0 : ℝ) 1) : PMF (Fin ℓ → Bo
 
 @[simp]
 theorem binaryIIDFamily_apply (ℓ : ℕ) (θ : Set.Icc (0 : ℝ) 1) :
-    binaryIIDFamily ℓ θ = binaryBatchPMF ℓ θ.1 := rfl
+    binaryIIDFamily ℓ θ = binaryBatchPMF ℓ θ.1 := by rfl
 
 theorem measurable_binaryIIDFamily_toReal (ℓ : ℕ) (y : Fin ℓ → Bool) :
     Measurable fun θ : Set.Icc (0 : ℝ) 1 ↦ (binaryIIDFamily ℓ θ y).toReal :=
@@ -887,11 +890,15 @@ theorem condMutualInfo_binaryIIDFamily_uniformIccPrior (n ℓ : ℕ) :
     condMutualInfo n (binaryIIDFamily ℓ) uniformIccPrior =
       condMutualInfo n (binaryBatchPMF ℓ) uniformUnitPrior := by
   have hbatch : ∀ x, priorBatchProb n (binaryIIDFamily ℓ) uniformIccPrior x =
-      priorBatchProb n (binaryBatchPMF ℓ) uniformUnitPrior x := fun x ↦
-    integral_uniformIccPrior (fun θ ↦ (iidBatchPMF n (binaryBatchPMF ℓ θ) x).toReal)
+      priorBatchProb n (binaryBatchPMF ℓ) uniformUnitPrior x := fun x ↦ by
+    rw [priorBatchProb_def, priorBatchProb_def]
+    simp_rw [binaryIIDFamily_apply]
+    exact integral_uniformIccPrior (fun θ ↦ (iidBatchPMF n (binaryBatchPMF ℓ θ) x).toReal)
   have hjoint : ∀ x y, priorJointProb n (binaryIIDFamily ℓ) uniformIccPrior x y =
-      priorJointProb n (binaryBatchPMF ℓ) uniformUnitPrior x y := fun x y ↦
-    integral_uniformIccPrior
+      priorJointProb n (binaryBatchPMF ℓ) uniformUnitPrior x y := fun x y ↦ by
+    rw [priorJointProb_def, priorJointProb_def]
+    simp_rw [binaryIIDFamily_apply]
+    exact integral_uniformIccPrior
       (fun θ ↦ (iidBatchPMF n (binaryBatchPMF ℓ θ) x).toReal * (binaryBatchPMF ℓ θ y).toReal)
   have hmix : condMixturePredictor n (binaryIIDFamily ℓ) uniformIccPrior =
       condMixturePredictor n (binaryBatchPMF ℓ) uniformUnitPrior := by
@@ -910,8 +917,12 @@ theorem condMutualInfo_binaryIIDFamily_uniformIccPrior (n ℓ : ℕ) :
       ((condMixturePredictor n (binaryIIDFamily ℓ) uniformIccPrior x).apply_ne_top y)
       ((condMixturePredictor n (binaryBatchPMF ℓ) uniformUnitPrior x).apply_ne_top y)).1 htr
   rw [condMutualInfo_def, condMutualInfo_def, hmix]
-  exact integral_uniformIccPrior
-    (batchRegret (binaryBatchPMF ℓ) (condMixturePredictor n (binaryBatchPMF ℓ) uniformUnitPrior))
+  simp_rw [batchRegret_def, binaryIIDFamily_apply]
+  exact integral_uniformIccPrior (fun θ ↦
+    ∑ x : Fin n → (Fin ℓ → Bool), (iidBatchPMF n (binaryBatchPMF ℓ θ) x).toReal *
+      ∑ y : Fin ℓ → Bool, (binaryBatchPMF ℓ θ y).toReal *
+        Real.log ((binaryBatchPMF ℓ θ y).toReal /
+          (condMixturePredictor n (binaryBatchPMF ℓ) uniformUnitPrior x y).toReal))
 
 theorem condMutualInfoENN_binaryIIDFamily_uniformIccPrior (n ℓ : ℕ) :
     condMutualInfoENN n (binaryIIDFamily ℓ) uniformIccPrior =

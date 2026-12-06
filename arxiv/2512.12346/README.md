@@ -59,12 +59,11 @@ The formalization covers every section and result of the `v3` paper:
 
 | Module | Paper Coverage | Key Lean Declarations |
 | :--- | :--- | :--- |
-| `Papers/arxiv_2512_12346.lean` | Root spine re-exporting all modules | Public imports of all 17 submodules |
 | `Papers/arxiv_2512_12346/FiniteQSeries.lean` | Theorem 1.8 (eq. `(1.11)`), Remark 2 finite decompositions | `glaisherModDenom`, `qPochhammer_mul_eq_mul_prod_Icc`, `glaisherModDenom_step`, `one_add_sum_glaisherMod_mul_ringInverse`, `one_add_sum_glaisherMod_eq_div_field`, `one_add_sum_glaisherMod_eq_div`, `one_add_sum_two_glaisherMod_eq_div`, `one_add_sum_glaisherMod_three_two_one_half` |
 | `Papers/arxiv_2512_12346/FiniteQSeriesAnalytic.lean` | Corollary 1.9 (eq. `(1.12)`), Remark 2 analytic limit on $\lVert q \rVert < 1$ | `summable_nat_glaisherMod`, `summable_glaisherMod`, `hasSum_nat_glaisherMod`, `hasSum_glaisherMod`, `one_add_tsum_glaisherMod_eq_div`, `one_add_tsum_nat_glaisherMod_eq_div`, `one_add_tsum_two_glaisherMod_eq_div` |
 | `Papers/arxiv_2512_12346/FiniteQSeriesRatFunc.lean` | Universal rational-function identity for Theorem 1.8 (`RatFunc K`) | `one_add_sum_glaisherMod_ratFunc` |
 | `Papers/arxiv_2512_12346/FiniteQSeriesPowerSeries.lean` | Formal power series `R⟦X⟧` forms of Theorem 1.8, Corollary 1.9, and Remark 2 combinatorial generating functions | `one_add_sum_glaisherMod_powerSeries`, `summable_glaisherMod_powerSeries`, `hasSum_glaisherMod_powerSeries`, `one_add_tsum_glaisherMod_powerSeries`, `powerSeries_glaisherB_eq`, `powerSeries_glaisherBMod_eq`, `powerSeries_glaisherB_eq_one_add_tsum`, `powerSeries_glaisherB_bounded_eq` |
-| `Papers/arxiv_2512_12346/Partitions.lean` | Eq. `(1.1)`, Theorem 1.2 (eq. `(1.3)`), Eq. `(1.4)`, $C_m(n)$, $D_m(n)$ definitions & fibers | `glaisherA`, `glaisherB`, `glaisherBMod`, `glaisherC`, `IsSmallestPartExactPartition`, `glaisherD`, `glaisherA_two_eq_glaisherB_two`, `glaisherA_eq_glaisherB`, `glaisherB_eq_sum_glaisherBMod`, `glaisherD_eq_sum_range` |
+| `Papers/arxiv_2512_12346/Partitions.lean` | Eq. `(1.1)`, Theorem 1.2 (eq. `(1.3)`), Eq. `(1.4)`, $C_m(n)$, $D_m(n)$ definitions & fibers | `glaisherA`, `glaisherB`, `glaisherBMod`, `glaisherC`, `IsSmallestPartExactPartition`, `glaisherD`, `glaisherA_two_eq_glaisherB_two`, `glaisherA_eq_glaisherB`, `glaisherB_eq_sum_glaisherBMod`, `glaisherB_zero_ne_sum_glaisherBMod`, `glaisherD_eq_sum_range` |
 | `Papers/arxiv_2512_12346/PartitionCGeneratingFunction.lean` | Theorem 1.3 (eq. `(1.5)`, Lin--Zang), eq. `(2.1)`, Theorem 1.7 first chain | `glaisherBMod_pred_eq_glaisherC_succ`, `glaisherC_eq_sum_range_coeff`, `hasSum_glaisherC_powerSeries`, `powerSeries_glaisherC_eq`, `glaisherA_eq_sum_glaisherBMod_add_glaisherC_succ` |
 | `Papers/arxiv_2512_12346/PartitionDGeneratingFunction.lean` | Generating series `(2.4)` for $D_m(n)$ and small evaluations | `glaisherD_eq_sum_range_coeff`, `hasSum_glaisherD_powerSeries`, `summable_glaisherD_powerSeries`, `powerSeries_glaisherD_eq`, `powerSeries_glaisherD_eq_geom` |
 | `Papers/arxiv_2512_12346/AndrewsKumarYeeIdentity.lean` | Theorem 1.1 (eq. `(1.2)`, Andrews--Kumar--Yee at $m = 2$) | `glaisherB_two_eq_glaisherC_two_succ`, `two_mul_glaisherA_two_eq_glaisherD_two_succ`, `two_mul_glaisherC_two_succ_eq_glaisherD_two_succ`, `andrews_kumar_yee_identity` |
@@ -79,6 +78,20 @@ The formalization covers every section and result of the `v3` paper:
 | `Papers/arxiv_2512_12346/ErrorSeriesAnalytic.lean` | Open-unit-disk power-series bridges for eq. `(1.7)` & Theorem 1.5, plus analytic literal disproof | `hasSum_glaisherE_mul_pow`, `errorSeries_eq_tsum_glaisherE`, `errorSeries_two_eq`, `hasSum_glaisherELiteral_mul_pow`, `errorSeriesLiteral_eq_tsum_glaisherELiteral`, `not_theorem_1_4_literal_analytic`, `hasSum_glaisherE_three_mul_pow`, `tsum_glaisherE_three_mul_pow_eq` |
 
 ## Formalization Notes
+
+### Positive-Integer Guard $n \ge 1$ in Eq. `(1.4)` (`arXiv:2512.12346v3`)
+
+In Section 1 (`Andrews-Kumar-Yee_generalization_v1.tex:104-106`, `arXiv:2512.12346v3`), eq. `(1.4)`
+states $B_m(n) = \sum_{j=1}^{m-1} B_m^{(j)}(n)$, where $B_m^{(j)}(n)$ counts partitions of $n$ into
+parts not divisible by $m$ whose largest part is congruent to $j$ modulo $m$. At $n = 0$, the empty
+partition of $0$ has no parts divisible by $m$ ($B_m(0) = 1$, `glaisherB_zero_right`), whereas an
+empty partition has no largest part, so $B_m^{(j)}(0) = 0$ for every $j$ (`glaisherBMod_zero_right`)
+and $\sum_{j=1}^{m-1} B_m^{(j)}(0) = 0 \ne 1$. Accordingly, `glaisherB_eq_sum_glaisherBMod` in
+`Partitions.lean` includes the sharp hypothesis `hn : 1 ≤ n`, accompanied by the formal $n = 0$
+counterexamples `glaisherB_zero_ne_sum_glaisherBMod` and
+`not_forall_glaisherB_eq_sum_glaisherBMod` (matching Remark 2 and Corollary 1.9,
+`Andrews-Kumar-Yee_generalization_v1.tex:166-170`, where the generating series separates the $n = 0$
+term as $1 + \sum_{n=1}^{\infty} \cdots$).
 
 ### Base-$q^m$ Repair in Eq. `(1.7)` and Section 2 (`arXiv:2512.12346v3`)
 

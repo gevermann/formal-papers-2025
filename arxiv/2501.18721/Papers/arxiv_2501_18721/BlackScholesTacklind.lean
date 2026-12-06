@@ -51,7 +51,7 @@ iteration driver reused in `TacklindUniqueness.lean`.
 
 ## Source correspondence
 
-- **Section 6** (`\eqref{BS}`, `main.tex` lines 440--450):
+- **Section 6** (`main.tex` lines 440--450, Black--Scholes Täcklind class):
   log-drift heat reduction (`bsToHeat`, `heatToBS`, `bs_eq_of_hasBSTacklindGrowthOn_of_contDiff`),
   direct Täcklind uniqueness (`bs_eq_of_hasBSTacklindGrowthOn`), payoff membership
   (`callPayoff_mem_bsTacklind`), and the Black--Scholes call formula (`bsCallFormula`,

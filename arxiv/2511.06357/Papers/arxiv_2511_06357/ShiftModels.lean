@@ -56,8 +56,8 @@ Algebras of Shifts* (`arXiv:2511.06357v1`), under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2511.06357v1`), Section 4.1 (lines 468–503),
-  Section 4.3 (lines 671–699), Appendix A.1 (`\label{lem:polyappendix}`, lines 886–900), and
-  Appendix A.2 (`\label{ex:normalized-shift}` and Figure 5, lines 902–972).
+  Section 4.3 (lines 671–699), Appendix A.1 (Lemma A.1, lines 886–900), and
+  Appendix A.2 (Example A.2 and Figure 5, lines 902–972).
 -/
 
 public noncomputable section
@@ -202,6 +202,7 @@ theorem exists_opNorm_lie_eq_two :
 /-! ### 3. Exponential weights, Figure 5 propagation, and Example A.2 -/
 
 /-- Exponential shift weight `expWeight α n = α ^ n`. -/
+@[nolint defsWithUnderscore]
 def expWeight (α : ℝ) (n : ℕ) : ℝ := α ^ n
 
 /-- Evaluation formula for `expWeight`. -/
@@ -213,6 +214,7 @@ theorem expWeight_pos {α : ℝ} (hα : 0 < α) (n : ℕ) : 0 < expWeight α n :
   rw [expWeight_apply]; exact pow_pos hα n
 
 /-- Standard degree-additive shift stencil `stdStencil ε m n k = if k = m + n then ε m n else 0`. -/
+@[nolint defsWithUnderscore]
 def stdStencil (ε : ℕ → ℕ → ℝ) (m n k : ℕ) : ℝ :=
   if k = m + n then ε m n else 0
 
@@ -289,6 +291,7 @@ theorem shiftBracketConst_expWeight_eq_one {α : ℝ} (hα : 0 < α) {ε : ℕ �
 
 /-- Semidirect normalized shift signs realizing Example A.2:
 `semidirectEps m n = 1` for `(0, n)` (`n > 0`), `-1` for `(m, 0)` (`m > 0`), and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 def semidirectEps (m n : ℕ) : ℝ :=
   if m = 0 ∧ 0 < n then 1 else if 0 < m ∧ n = 0 then -1 else 0
 
@@ -365,7 +368,7 @@ theorem semidirect_malcev_span {w : ℕ → ℝ} (hw : ∀ n, 0 < w n)
 
 /-- `NormedMalcevRing` structure on `ShiftSpace (expWeight α) (expWeight_pos hα)` realizing
 Example A.2. -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def semidirectShiftNormedMalcevRing {α : ℝ} (hα : 0 < α) :
     NormedMalcevRing (ShiftSpace (expWeight α) (expWeight_pos hα)) :=
   let hB := (shiftBracketConst_le_of_forall (M := 1) fun m n ↦ by
@@ -376,7 +379,7 @@ def semidirectShiftNormedMalcevRing {α : ℝ} (hα : 0 < α) :
 
 /-- `NormedMalcevAlgebra ℝ` structure on `ShiftSpace (expWeight α) (expWeight_pos hα)` realizing
 Example A.2. -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def semidirectShiftNormedMalcevAlgebra {α : ℝ} (hα : 0 < α) :
     @NormedMalcevAlgebra ℝ _ (ShiftSpace (expWeight α) (expWeight_pos hα))
       (semidirectShiftNormedMalcevRing hα) :=
@@ -487,6 +490,7 @@ theorem isSpecialMalcev_semidirectShift {α : ℝ} (hα : 0 < α) :
 /-! ### 4. Polynomial weights -/
 
 /-- Polynomial shift weight `polyWeight p n = (1 + n) ^ p`. -/
+@[nolint defsWithUnderscore]
 def polyWeight (p : ℝ) (n : ℕ) : ℝ := (1 + (n : ℝ)) ^ p
 
 /-- Evaluation formula for `polyWeight`. -/

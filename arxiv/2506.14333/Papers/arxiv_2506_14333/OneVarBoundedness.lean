@@ -23,41 +23,42 @@ without requiring `[SigmaFinite μ]`, together with nontrivial `volume` witnesse
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».ae_integrable_hausdorffOp_of_bound`,
-  `Papers.«arxiv-2506.14333».eLpNorm_hausdorffOp_le_of_bound`,
-  `Papers.«arxiv-2506.14333».memLp_hausdorffOp_of_bound`,
-  `Papers.«arxiv-2506.14333».hausdorffOpCLMOfBound`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffOpCLMOfBound`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffOpCLMOfBound_of_ae_eq`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffOpCLMOfBound_le` (and the `p = ∞` companions
-  `Papers.«arxiv-2506.14333».ae_integrable_hausdorffOp_of_bound_top`,
-  `Papers.«arxiv-2506.14333».eLpNorm_hausdorffOp_le_of_bound_top`,
-  `Papers.«arxiv-2506.14333».memLp_hausdorffOp_of_bound_top`,
-  `Papers.«arxiv-2506.14333».hausdorffOpCLMOfBoundTop`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffOpCLMOfBoundTop`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffOpCLMOfBoundTop_of_ae_eq`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffOpCLMOfBoundTop_le`): `L^p(ν') → L^p(ν)` boundedness for
+* `Papers.arxiv_2506_14333.ae_integrable_hausdorffOp_of_bound`,
+  `Papers.arxiv_2506_14333.eLpNorm_hausdorffOp_le_of_bound`,
+  `Papers.arxiv_2506_14333.memLp_hausdorffOp_of_bound`,
+  `Papers.arxiv_2506_14333.hausdorffOpCLMOfBound`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffOpCLMOfBound`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffOpCLMOfBound_of_ae_eq`,
+  `Papers.arxiv_2506_14333.norm_hausdorffOpCLMOfBound_le` (and the `p = ∞` companions
+  `Papers.arxiv_2506_14333.ae_integrable_hausdorffOp_of_bound_top`,
+  `Papers.arxiv_2506_14333.eLpNorm_hausdorffOp_le_of_bound_top`,
+  `Papers.arxiv_2506_14333.memLp_hausdorffOp_of_bound_top`,
+  `Papers.arxiv_2506_14333.hausdorffOpCLMOfBoundTop`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffOpCLMOfBoundTop`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffOpCLMOfBoundTop_of_ae_eq`,
+  `Papers.arxiv_2506_14333.norm_hausdorffOpCLMOfBoundTop_le`): `L^p(ν') → L^p(ν)` boundedness for
   kernels dominated `μ`-a.e. by a scalar function `φ : Ω → ℝ`, without requiring `[SigmaFinite μ]`.
-* `Papers.«arxiv-2506.14333».ae_integrable_hausdorffOneVarOp`,
-  `Papers.«arxiv-2506.14333».eLpNorm_hausdorffOneVarOp_le`,
-  `Papers.«arxiv-2506.14333».memLp_hausdorffOneVarOp`,
-  `Papers.«arxiv-2506.14333».hausdorffOneVarOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffOneVarOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffOneVarOpCLM_of_ae_eq`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffOneVarOpCLM_le`: specialization to one-variable kernels
+* `Papers.arxiv_2506_14333.ae_integrable_hausdorffOneVarOp`,
+  `Papers.arxiv_2506_14333.eLpNorm_hausdorffOneVarOp_le`,
+  `Papers.arxiv_2506_14333.memLp_hausdorffOneVarOp`,
+  `Papers.arxiv_2506_14333.hausdorffOneVarOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffOneVarOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffOneVarOpCLM_of_ae_eq`,
+  `Papers.arxiv_2506_14333.norm_hausdorffOneVarOpCLM_le`: specialization to one-variable kernels
   `Φ : Ω → ℂ` for all `1 ≤ p ≤ ∞` without `[SigmaFinite μ]`.
-* `Papers.«arxiv-2506.14333».hausdorffOneVarOpCLMIndicatorTwoMul`,
-  `Papers.«arxiv-2506.14333».hausdorffOneVarOpCLMIndicatorTwoMul_ne_zero`,
-  `Papers.«arxiv-2506.14333».hausdorffOpCLMIndicatorTwoMul`,
-  `Papers.«arxiv-2506.14333».hausdorffOpCLMIndicatorTwoMul_ne_zero`: concrete nontrivial
+* `Papers.arxiv_2506_14333.hausdorffOneVarOpCLMIndicatorTwoMul`,
+  `Papers.arxiv_2506_14333.hausdorffOneVarOpCLMIndicatorTwoMul_ne_zero`,
+  `Papers.arxiv_2506_14333.hausdorffOpCLMIndicatorTwoMul`,
+  `Papers.arxiv_2506_14333.hausdorffOpCLMIndicatorTwoMul_ne_zero`: concrete nontrivial
   witnesses on `(ℝ, volume)` for `A u x = 2 * x`.
 
 ## Source correspondence
 
-* Section 2 (`\label{cr:Lp}` and the `p = ∞` companion norm): `hausdorffOpCLMOfBound` and
-  `hausdorffOpCLMOfBoundTop` with their slice-integrability, function-level, and norm bounds.
-* Section 2 (`\label{cr:Lp2}`): `hausdorffOneVarOpCLM` with its slice-integrability,
+* Section 2, Corollary 2.5 (Corollary 5, `Bdd_Lq_Lp_arXiv.tex:252-258`, and the `p = ∞` companion
+  norm): `hausdorffOpCLMOfBound` and `hausdorffOpCLMOfBoundTop` with their slice-integrability,
   function-level, and norm bounds.
+* Section 2, Corollary 2.6 (Corollary 6, `Bdd_Lq_Lp_arXiv.tex:262-264`): `hausdorffOneVarOpCLM`
+  with its slice-integrability, function-level, and norm bounds.
 -/
 
 public section
@@ -250,6 +251,7 @@ theorem memLp_hausdorffOp_of_bound [SigmaFinite ν] {p : ℝ≥0∞}
 
 /-- Bundled bounded `ℂ`-linear operator `Lp ℂ p ν' →L[ℂ] Lp ℂ p ν` for a kernel dominated `μ`-a.e.
 by `φ : Ω → ℝ` with `1 ≤ p < ∞`, without assuming `[SigmaFinite μ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffOpCLMOfBound [SigmaFinite ν] {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hptop : p ≠ ∞) (hΦ : Measurable (Function.uncurry Φ))
     (hA_meas : Measurable (Function.uncurry A)) (hagree : AgreesWeaklyWith A μ ν ν' m)
@@ -361,6 +363,7 @@ theorem memLp_hausdorffOp_of_bound_top [SigmaFinite ν]
 
 /-- Bundled bounded `ℂ`-linear operator `Lp ℂ ∞ ν' →L[ℂ] Lp ℂ ∞ ν` for a kernel dominated
 `μ`-a.e. by `φ : Ω → ℝ` in `L^1(μ)`, without assuming `[SigmaFinite μ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffOpCLMOfBoundTop [SigmaFinite ν]
     (hΦ : Measurable (Function.uncurry Φ)) (hA_meas : Measurable (Function.uncurry A))
     (hagree : AgreesWeaklyWith A μ ν ν' m) (hφ : Measurable φ)
@@ -492,6 +495,7 @@ private lemma measurable_oneVar_uncurry (hΦ : Measurable Φ) :
 
 /-- Bundled bounded `ℂ`-linear one-variable-kernel Hausdorff-type operator
 `Lp ℂ p ν' →L[ℂ] Lp ℂ p ν` for all `1 ≤ p ≤ ∞`, without assuming `[SigmaFinite μ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffOneVarOpCLM [SigmaFinite ν] {p : ℝ≥0∞} [Fact (1 ≤ p)]
     (hΦ : Measurable Φ) (hA_meas : Measurable (Function.uncurry A))
     (hagree : AgreesWeaklyWith A μ ν ν' m) (hΦ_fin : hausdorffOneVarNorm Φ μ m p < ⊤) :
@@ -651,6 +655,7 @@ private lemma witness_op_ne_zero {q p : ℝ≥0∞} [Fact (1 ≤ q)] [Fact (1 �
 
 /-- Concrete bounded one-variable Hausdorff-type operator on `L²(ℝ)` with `Φ = 1_{[0, 1]}` and
 `A u x = 2 * x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffOneVarOpCLMIndicatorTwoMul :
     Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   hausdorffOneVarOpCLM measurable_witnessKernelOneVar measurable_two_mul_uncurry
@@ -675,6 +680,7 @@ theorem hausdorffOneVarOpCLMIndicatorTwoMul_ne_zero :
 
 /-- Concrete bounded off-diagonal two-variable Hausdorff-type operator `L²(ℝ) →L[ℂ] L¹(ℝ)` with
 `Φ(u, x) = 1_{[0, 1]}(u) 1_{[0, 1]}(x)` and `A u x = 2 * x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffOpCLMIndicatorTwoMul :
     Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 1 (volume : Measure ℝ) :=
   hausdorffOpCLM (p := 1) (q := 2) (by norm_num) measurable_witnessKernelTwoVar

@@ -10,11 +10,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.HermitianInverse
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import PaperLib.Statistics.Bayesian.AnisotropicGaussian
 public import PaperLib.Statistics.LinearModel.MultipleOLS
 public import Papers.arxiv_2505_10715.Defs
 
+import PaperLib.Analysis.Matrix.HermitianInverse
 import PaperLib.InformationTheory.KullbackLeibler.MultivariateGaussian
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
@@ -60,7 +61,7 @@ of Javier Enrique Aguilar and Paul-Christian Bürkner,
 * None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10715
 
@@ -81,7 +82,7 @@ noncomputable def daspPrecision (X : Matrix ι κ ℝ) (τ : ℝ) (lam : κ → 
 
 theorem daspPrecision_def (X : Matrix ι κ ℝ) (τ : ℝ) (lam : κ → ℝ) (Ω : Matrix κ κ ℝ) :
     daspPrecision X τ lam Ω =
-      Xᵀ * X + (τ⁻¹ ^ 2) • ((daspScaleMatrix lam)⁻¹ * Ω⁻¹ * (daspScaleMatrix lam)⁻¹) :=
+      Xᵀ * X + (τ⁻¹ ^ 2) • ((daspScaleMatrix lam)⁻¹ * Ω⁻¹ * (daspScaleMatrix lam)⁻¹) := by
   rfl
 
 /-- Isotropic specialization `Q_I = Xᵀ * X + (τ⁻¹ ^ 2) • Matrix.diagonal (fun i ↦ (lam i)⁻¹ ^ 2)`
@@ -100,7 +101,7 @@ noncomputable def daspPosteriorMean (X : Matrix ι κ ℝ) (y : ι → ℝ) (τ 
 
 theorem daspPosteriorMean_def (X : Matrix ι κ ℝ) (y : ι → ℝ) (τ : ℝ) (lam : κ → ℝ)
     (Ω : Matrix κ κ ℝ) :
-    daspPosteriorMean X y τ lam Ω = (daspPrecision X τ lam Ω)⁻¹ *ᵥ (Xᵀ *ᵥ y) :=
+    daspPosteriorMean X y τ lam Ω = (daspPrecision X τ lam Ω)⁻¹ *ᵥ (Xᵀ *ᵥ y) := by
   rfl
 
 /-- Conditional posterior covariance matrix `Σ_post = σ² • Q_Ω⁻¹`. -/
@@ -109,7 +110,7 @@ noncomputable def daspPosteriorCov (X : Matrix ι κ ℝ) (σ τ : ℝ) (lam : �
   σ ^ 2 • (daspPrecision X τ lam Ω)⁻¹
 
 theorem daspPosteriorCov_def (X : Matrix ι κ ℝ) (σ τ : ℝ) (lam : κ → ℝ) (Ω : Matrix κ κ ℝ) :
-    daspPosteriorCov X σ τ lam Ω = σ ^ 2 • (daspPrecision X τ lam Ω)⁻¹ :=
+    daspPosteriorCov X σ τ lam Ω = σ ^ 2 • (daspPrecision X τ lam Ω)⁻¹ := by
   rfl
 
 /-- Exact difference between the dependency-aware posterior mean and the independent shrinkage
@@ -347,7 +348,7 @@ theorem gibbsPosterior_daspPrior_eq [DecidableEq ι] (X : Matrix ι κ ℝ) (y :
     calc π₀.withDensity (fun b ↦ ENNReal.ofReal (gibbsDensity π₀ Φ b))
         = (volume.withDensity (multivariateGaussianPDF 0 S₀)).withDensity
             (fun b ↦ ENNReal.ofReal (gibbsDensity π₀ Φ b)) := by
-          rw [show π₀ = multivariateGaussian 0 S₀ from rfl,
+          rw [show π₀ = multivariateGaussian 0 S₀ from daspPrior_def σ τ lam Ω,
             multivariateGaussian_eq_withDensity hS₀_pd 0]
       _ = volume.withDensity (fun b ↦
             multivariateGaussianPDF 0 S₀ b * ENNReal.ofReal (gibbsDensity π₀ Φ b)) :=

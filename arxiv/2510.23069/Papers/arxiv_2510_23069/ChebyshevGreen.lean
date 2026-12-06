@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laura Rinaldi, Alvise Sommariva, Marco
    Vianello, "Effective numerical integration on complex shaped elements by discrete signed
-   measures", arXiv:2510.23069, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
+   measures", arXiv:2510.23069v1, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -70,7 +70,7 @@ formalization in Rinaldi, Sommariva, and Vianello (arXiv:2510.23069):
     `boxChebyshevMeasure_eq_withDensity`, `volume_restrict_le_smul_boxChebyshevMeasure`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23069
 
@@ -84,7 +84,7 @@ noncomputable section
 section PlanarGreenAntiderivative
 
 /-- Explicit univariate polynomial antiderivative of `Polynomial.Chebyshev.T ℝ k`. -/
-def chebAntiderivPoly : ℕ → ℝ[X]
+@[expose] def chebAntiderivPoly : ℕ → ℝ[X]
   | 0 => Polynomial.X
   | 1 => Polynomial.C (1 / 2 : ℝ) * Polynomial.X ^ 2
   | k + 2 =>
@@ -141,7 +141,7 @@ theorem natDegree_chebAntiderivPoly_le (k : ℕ) : (chebAntiderivPoly k).natDegr
 
 /-- Explicit bivariate `x`-antiderivative `P_{i₁, i₂}(x, y)` on `ℂ` (identifying `x = z.re`,
 `y = z.im`) of `chebMode1D a₀ b₀ i₁ x * chebMode1D a₁ b₁ i₂ y`. -/
-def chebBoxAntideriv (a₀ b₀ a₁ b₁ : ℝ) (i₁ i₂ : ℕ) (z : ℂ) : ℝ :=
+@[expose] def chebBoxAntideriv (a₀ b₀ a₁ b₁ : ℝ) (i₁ i₂ : ℕ) (z : ℂ) : ℝ :=
   ((b₀ - a₀) / 2 / Real.sqrt (TauCeti.chebyshevTNormSq i₁)) *
     (chebAntiderivPoly i₁).eval (boxCoordAffineInv a₀ b₀ z.re) * chebMode1D a₁ b₁ i₂ z.im
 
@@ -298,7 +298,7 @@ section ComplexBridge
 
 /-- Measurable equivalence `ℂ ≃ᵐ EuclideanSpace ℝ (Fin 2)` mapping `z` to
 `WithLp.toLp 2 ![z.re, z.im]`. -/
-def complexToEuclidean2 : ℂ ≃ᵐ EuclideanSpace ℝ (Fin 2) :=
+@[expose] def complexToEuclidean2 : ℂ ≃ᵐ EuclideanSpace ℝ (Fin 2) :=
   Complex.measurableEquivPi.trans (MeasurableEquiv.toLp 2 (Fin 2 → ℝ))
 
 @[simp, grind =]
@@ -359,7 +359,7 @@ section BoxDensity
 
 /-- Product Chebyshev Lebesgue density `σ_B(x) = ∏ k, ((x k - a k) * (b k - x k))^(-1/2)`
 on `boxSet a b`. -/
-def boxChebyshevDensity {d : ℕ} (a b : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] def boxChebyshevDensity {d : ℕ} (a b : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∏ k : Fin d, (Real.sqrt ((x k - a k) * (b k - x k)))⁻¹
 
 theorem boxChebyshevDensity_def {d : ℕ} (a b : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
@@ -381,6 +381,7 @@ theorem measurable_boxChebyshevDensity {d : ℕ} (a b : Fin d → ℝ) :
   fun_prop
 
 /-- Reciprocal weight `1 / σ_B(x) = ∏ k, √((x k - a k) * (b k - x k))` on `boxSet a b`. -/
+@[expose]
 def boxChebyshevWeightRecip {d : ℕ} (a b : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∏ k : Fin d, Real.sqrt ((x k - a k) * (b k - x k))
 

@@ -10,11 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 public import Mathlib.LinearAlgebra.CrossProduct
-public import Papers.arxiv_2508_09143.Defs
 
 /-!
 # Three-Dimensional Torsion Reference Frame and Circular Parameterization
@@ -64,7 +64,7 @@ namespace Papers.arxiv_2508_09143
 open scoped RealInnerProductSpace Matrix
 
 /-- Spherical shell `S(c, d) = {x ∈ ℝ³ | ‖x - c‖ ∈ d}` centered at `c` with distance set `d`
-(`\label{sec:2:eq:AiI_0}`). -/
+(Eq. (4), `2026_jogo.tex:232`). -/
 def sphericalShell (c : EuclideanSpace ℝ (Fin 3)) (d : Set ℝ) :
     Set (EuclideanSpace ℝ (Fin 3)) :=
   {x | ‖x - c‖ ∈ d}
@@ -140,7 +140,7 @@ theorem eucCross_sub_right (x y₁ y₂ : EuclideanSpace ℝ (Fin 3)) :
   ext i; simp [eucCross_def]
 
 /-- Axial projection parameter `λ(v, w, z) = (d_{z,v}² + d_{w,v}² - d_{z,w}²) / (2 d_{w,v})`
-(`\label{sec:2:eq:p_q_lambda_rho}`). -/
+(Eq. (8), `2026_jogo.tex:263`). -/
 noncomputable def axialProj (dwv dzv dzw : ℝ) : ℝ :=
   (dzv ^ 2 + dwv ^ 2 - dzw ^ 2) / (2 * dwv)
 
@@ -149,7 +149,7 @@ theorem axialProj_def (dwv dzv dzw : ℝ) :
   rfl
 
 /-- Radial distance parameter `ρ(v, w, z) = √(d_{z,v}² - λ(v, w, z)²)` from the axis `(x_v, x_w)`
-(`\label{sec:2:eq:p_q_lambda_rho}`). -/
+(Eq. (8), `2026_jogo.tex:263`). -/
 noncomputable def radialDist (dwv dzv dzw : ℝ) : ℝ :=
   Real.sqrt (dzv ^ 2 - axialProj dwv dzv dzw ^ 2)
 
@@ -161,7 +161,7 @@ theorem radialDist_nonneg (dwv dzv dzw : ℝ) : 0 ≤ radialDist dwv dzv dzw :=
   Real.sqrt_nonneg _
 
 /-- Distance parameter `p(u, v, w, z) = (λ(v,w,z) - λ(v,w,u))² + ρ(v,w,z)² + ρ(v,w,u)²`
-(`\label{sec:2:eq:p_q_lambda_rho}`). -/
+(Eq. (8), `2026_jogo.tex:263`). -/
 noncomputable def torsionParamP (dwv dvu dwu dzv dzw : ℝ) : ℝ :=
   (axialProj dwv dzv dzw - axialProj dwv dvu dwu) ^ 2 +
     radialDist dwv dzv dzw ^ 2 + radialDist dwv dvu dwu ^ 2
@@ -172,8 +172,7 @@ theorem torsionParamP_def (dwv dvu dwu dzv dzw : ℝ) :
         radialDist dwv dzv dzw ^ 2 + radialDist dwv dvu dwu ^ 2 := by
   rfl
 
-/-- Distance parameter `q(u, v, w, z) = ρ(v, w, z) ρ(v, w, u)`
-(`\label{sec:2:eq:p_q_lambda_rho}`). -/
+/-- Distance parameter `q(u, v, w, z) = ρ(v, w, z) ρ(v, w, u)` (Eq. (8), `2026_jogo.tex:263`). -/
 noncomputable def torsionParamQ (dwv dvu dwu dzv dzw : ℝ) : ℝ :=
   radialDist dwv dzv dzw * radialDist dwv dvu dwu
 
@@ -182,7 +181,7 @@ theorem torsionParamQ_def (dwv dvu dwu dzv dzw : ℝ) :
   rfl
 
 /-- Cosine of the torsion angle expressed in terms of pairwise distances
-`(p(u,v,w,z) - d_{z,u}²) / (2 q(u,v,w,z))` (`\label{sec:2:eq:costau}`). -/
+`(p(u,v,w,z) - d_{z,u}²) / (2 q(u,v,w,z))` (Eq. (5), `2026_jogo.tex:257`). -/
 noncomputable def torsionCosFromDist (dwv dvu dwu dzv dzw dzu : ℝ) : ℝ :=
   (torsionParamP dwv dvu dwu dzv dzw - dzu ^ 2) / (2 * torsionParamQ dwv dvu dwu dzv dzw)
 
@@ -192,7 +191,7 @@ theorem torsionCosFromDist_def (dwv dvu dwu dzv dzw dzu : ℝ) :
         (2 * torsionParamQ dwv dvu dwu dzv dzw) := by
   rfl
 
-/-- Unit axis vector `ê = (x_w - x_v) / ‖x_w - x_v‖` (`\label{sec:2:eq:a_b_c}`). -/
+/-- Unit axis vector `ê = (x_w - x_v) / ‖x_w - x_v‖` (Eq. (10), `2026_jogo.tex:287`). -/
 noncomputable def frameAxisE (xv xw : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   ‖xw - xv‖⁻¹ • (xw - xv)
 
@@ -200,7 +199,7 @@ theorem frameAxisE_def (xv xw : EuclideanSpace ℝ (Fin 3)) :
     frameAxisE xv xw = ‖xw - xv‖⁻¹ • (xw - xv) := by
   rfl
 
-/-- Unit reference direction `v̂ = (x_u - x_v) / ‖x_u - x_v‖` (`\label{sec:2:eq:a_b_c}`). -/
+/-- Unit reference direction `v̂ = (x_u - x_v) / ‖x_u - x_v‖` (Eq. (10), `2026_jogo.tex:287`). -/
 noncomputable def frameUnitV (xu xv : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   ‖xu - xv‖⁻¹ • (xu - xv)
 
@@ -208,7 +207,8 @@ theorem frameUnitV_def (xu xv : EuclideanSpace ℝ (Fin 3)) :
     frameUnitV xu xv = ‖xu - xv‖⁻¹ • (xu - xv) := by
   rfl
 
-/-- Unit plane normal `ẑ = (ê × v̂) / ‖ê × v̂‖` to `{x_u, x_v, x_w}` (`\label{sec:2:eq:a_b_c}`). -/
+/-- Unit plane normal `ẑ = (ê × v̂) / ‖ê × v̂‖` to `{x_u, x_v, x_w}`
+(Eq. (10), `2026_jogo.tex:287`). -/
 noncomputable def frameNormalZ (xu xv xw : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   ‖eucCross (frameAxisE xv xw) (frameUnitV xu xv)‖⁻¹ •
@@ -220,7 +220,8 @@ theorem frameNormalZ_def (xu xv xw : EuclideanSpace ℝ (Fin 3)) :
         eucCross (frameAxisE xv xw) (frameUnitV xu xv) := by
   rfl
 
-/-- Unit in-plane vector `ŷ = (ẑ × ê) / ‖ẑ × ê‖` orthogonal to `ê` (`\label{sec:2:eq:a_b_c}`). -/
+/-- Unit in-plane vector `ŷ = (ẑ × ê) / ‖ẑ × ê‖` orthogonal to `ê`
+(Eq. (10), `2026_jogo.tex:287`). -/
 noncomputable def frameInPlaneY (xu xv xw : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   ‖eucCross (frameNormalZ xu xv xw) (frameAxisE xv xw)‖⁻¹ •
@@ -232,7 +233,7 @@ theorem frameInPlaneY_def (xu xv xw : EuclideanSpace ℝ (Fin 3)) :
         eucCross (frameNormalZ xu xv xw) (frameAxisE xv xw) := by
   rfl
 
-/-- Circle center `a(v, w, z) = x_v + λ(v, w, z) ê` (`\label{sec:2:eq:a_b_c}`). -/
+/-- Circle center `a(v, w, z) = x_v + λ(v, w, z) ê` (Eq. (10), `2026_jogo.tex:287`). -/
 noncomputable def circleCenterA (xv xw : EuclideanSpace ℝ (Fin 3)) (dzv dzw : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   xv + axialProj ‖xw - xv‖ dzv dzw • frameAxisE xv xw
@@ -241,7 +242,7 @@ theorem circleCenterA_def (xv xw : EuclideanSpace ℝ (Fin 3)) (dzv dzw : ℝ) :
     circleCenterA xv xw dzv dzw = xv + axialProj ‖xw - xv‖ dzv dzw • frameAxisE xv xw := by
   rfl
 
-/-- In-plane radial vector `b(u, v, w, z) = ρ(v, w, z) ŷ` (`\label{sec:2:eq:a_b_c}`). -/
+/-- In-plane radial vector `b(u, v, w, z) = ρ(v, w, z) ŷ` (Eq. (10), `2026_jogo.tex:287`). -/
 noncomputable def circleAxisB (xu xv xw : EuclideanSpace ℝ (Fin 3)) (dzv dzw : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   radialDist ‖xw - xv‖ dzv dzw • frameInPlaneY xu xv xw
@@ -250,7 +251,8 @@ theorem circleAxisB_def (xu xv xw : EuclideanSpace ℝ (Fin 3)) (dzv dzw : ℝ) 
     circleAxisB xu xv xw dzv dzw = radialDist ‖xw - xv‖ dzv dzw • frameInPlaneY xu xv xw := by
   rfl
 
-/-- Out-of-plane normal radial vector `c(u, v, w, z) = ρ(v, w, z) ẑ` (`\label{sec:2:eq:a_b_c}`). -/
+/-- Out-of-plane normal radial vector `c(u, v, w, z) = ρ(v, w, z) ẑ`
+(Eq. (10), `2026_jogo.tex:287`). -/
 noncomputable def circleAxisC (xu xv xw : EuclideanSpace ℝ (Fin 3)) (dzv dzw : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   radialDist ‖xw - xv‖ dzv dzw • frameNormalZ xu xv xw
@@ -260,7 +262,7 @@ theorem circleAxisC_def (xu xv xw : EuclideanSpace ℝ (Fin 3)) (dzv dzw : ℝ) 
   rfl
 
 /-- Parametric circle map `^{(u,v,w)}x_z(τ) = a(v,w,z) + cos τ • b(u,v,w,z) + sin τ • c(u,v,w,z)`
-(`\label{sec:2:eq:x_z}`). -/
+(Eq. (9), `2026_jogo.tex:281`). -/
 noncomputable def torsionCirclePoint (xu xv xw : EuclideanSpace ℝ (Fin 3)) (dzv dzw τ : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   circleCenterA xv xw dzv dzw +
@@ -274,7 +276,8 @@ theorem torsionCirclePoint_def (xu xv xw : EuclideanSpace ℝ (Fin 3)) (dzv dzw 
         Real.sin τ • circleAxisC xu xv xw dzv dzw := by
   rfl
 
-/-- Positive torsion-angle branch `τ⁺(d) = arccos((p - d²) / (2q))` (`\label{sec:2:eq:tau^+}`). -/
+/-- Positive torsion-angle branch `τ⁺(d) = arccos((p - d²) / (2q))`
+(Lemma 1, `2026_jogo.tex:295-306`). -/
 noncomputable def tauPlus (p q d : ℝ) : ℝ :=
   Real.arccos ((p - d ^ 2) / (2 * q))
 
@@ -282,7 +285,8 @@ theorem tauPlus_def (p q d : ℝ) :
     tauPlus p q d = Real.arccos ((p - d ^ 2) / (2 * q)) := by
   rfl
 
-/-- Negative torsion-angle branch `τ⁻(d) = -arccos((p - d²) / (2q))` (`\label{sec:2:eq:tau^+}`). -/
+/-- Negative torsion-angle branch `τ⁻(d) = -arccos((p - d²) / (2q))`
+(Lemma 1, `2026_jogo.tex:295-306`). -/
 noncomputable def tauMinus (p q d : ℝ) : ℝ :=
   -Real.arccos ((p - d ^ 2) / (2 * q))
 
@@ -294,27 +298,41 @@ theorem tauMinus_def (p q d : ℝ) :
 theorem tauMinus_eq_neg_tauPlus (p q d : ℝ) : tauMinus p q d = -tauPlus p q d := by
   rfl
 
-/-- Two-valued distance-to-angle relation `τ(d) = {τ⁻(d), τ⁺(d)}` on `[√(p - 2q), √(p + 2q)]`
-(`\label{sec:2:proposition:1}`). -/
+/-- Two-valued distance-to-angle relation
+`R_{u,v,w,z}(d) = ({τ⁻(d)} \ {-π}) ∪ {τ⁺(d)} ⊆ (-π, π]` on `[√(p - 2q), √(p + 2q)]`
+(Proposition 2, `2026_jogo.tex:313-345`). -/
 def torsionAngleRel (p q d : ℝ) : Set ℝ :=
   {t | d ∈ Set.Icc (Real.sqrt (p - 2 * q)) (Real.sqrt (p + 2 * q)) ∧
-    (t = tauMinus p q d ∨ t = tauPlus p q d)}
+    ((t = tauMinus p q d ∧ t ≠ -Real.pi) ∨ t = tauPlus p q d)}
 
 theorem torsionAngleRel_def (p q d : ℝ) :
     torsionAngleRel p q d =
       {t | d ∈ Set.Icc (Real.sqrt (p - 2 * q)) (Real.sqrt (p + 2 * q)) ∧
-        (t = tauMinus p q d ∨ t = tauPlus p q d)} := by
+        ((t = tauMinus p q d ∧ t ≠ -Real.pi) ∨ t = tauPlus p q d)} := by
   rfl
 
 @[simp]
 theorem mem_torsionAngleRel_iff (p q d t : ℝ) :
     t ∈ torsionAngleRel p q d ↔
       d ∈ Set.Icc (Real.sqrt (p - 2 * q)) (Real.sqrt (p + 2 * q)) ∧
-        (t = tauMinus p q d ∨ t = tauPlus p q d) := by
+        ((t = tauMinus p q d ∧ t ≠ -Real.pi) ∨ t = tauPlus p q d) := by
   rfl
 
-/-- Relational image `𝒯_{u,v,w,z} = ⋃_{d ∈ d_{z,u}} τ_{u,v,w,z}(d)` of a distance set `dSet`
-under `torsionAngleRel p q` (`\label{sec:2:eq:tau_uvwz}`). -/
+theorem torsionAngleRel_subset_Ioc (p q d : ℝ) :
+    torsionAngleRel p q d ⊆ Set.Ioc (-Real.pi) Real.pi := by
+  intro t ht
+  rcases (mem_torsionAngleRel_iff p q d t).mp ht with ⟨_, ⟨rfl, hne⟩ | rfl⟩
+  · rw [tauMinus_def] at hne ⊢
+    have hle : -Real.pi ≤ -Real.arccos ((p - d ^ 2) / (2 * q)) := by
+      linarith [Real.arccos_le_pi ((p - d ^ 2) / (2 * q))]
+    exact ⟨lt_of_le_of_ne hle (Ne.symm hne),
+      by linarith [Real.arccos_nonneg ((p - d ^ 2) / (2 * q)), Real.pi_pos]⟩
+  · rw [tauPlus_def]
+    exact ⟨by linarith [Real.arccos_nonneg ((p - d ^ 2) / (2 * q)), Real.pi_pos],
+      Real.arccos_le_pi _⟩
+
+/-- Relational image `𝒯_{u,v,w,z} = ⋃_{d ∈ d_{z,u}} R_{u,v,w,z}(d) ⊆ (-π, π]` of a distance set
+`dSet` under `torsionAngleRel p q` (Proposition 2, `2026_jogo.tex:313-345`). -/
 def torsionIntervalSet (p q : ℝ) (dSet : Set ℝ) : Set ℝ :=
   ⋃ d ∈ dSet, torsionAngleRel p q d
 
@@ -327,13 +345,24 @@ theorem mem_torsionIntervalSet_iff (p q : ℝ) (dSet : Set ℝ) (t : ℝ) :
     t ∈ torsionIntervalSet p q dSet ↔
       ∃ d ∈ dSet,
         d ∈ Set.Icc (Real.sqrt (p - 2 * q)) (Real.sqrt (p + 2 * q)) ∧
-          (t = tauMinus p q d ∨ t = tauPlus p q d) := by
+          ((t = tauMinus p q d ∧ t ≠ -Real.pi) ∨ t = tauPlus p q d) := by
   constructor
   · intro ht
     rcases Set.mem_iUnion₂.mp ht with ⟨d, hd, htd⟩
     exact ⟨d, hd, (mem_torsionAngleRel_iff p q d t).mp htd⟩
   · rintro ⟨d, hd, htd⟩
     exact Set.mem_iUnion₂.mpr ⟨d, hd, (mem_torsionAngleRel_iff p q d t).mpr htd⟩
+
+/-- Every angle in `torsionIntervalSet p q dSet` lies strictly in `(-π, π]`. -/
+theorem torsionIntervalSet_subset_Ioc (p q : ℝ) (dSet : Set ℝ) :
+    torsionIntervalSet p q dSet ⊆ Set.Ioc (-Real.pi) Real.pi := by
+  intro t ht
+  rcases Set.mem_iUnion₂.mp ht with ⟨d, _, htd⟩
+  exact torsionAngleRel_subset_Ioc p q d htd
+
+theorem neg_pi_notMem_torsionIntervalSet (p q : ℝ) (dSet : Set ℝ) :
+    -Real.pi ∉ torsionIntervalSet p q dSet :=
+  fun h ↦ lt_irrefl _ (torsionIntervalSet_subset_Ioc p q dSet h).1
 
 /-- Signed torsion (dihedral) angle `φ_{u,v,w,z} ∈ (-π, π]` between the half-planes
 `(x_v, x_w; x_u)` and `(x_v, x_w; x_z)` around the oriented axis `ê = (x_w - x_v) / ‖x_w - x_v‖`. -/
@@ -412,7 +441,8 @@ theorem sin_angleWrapAdd (a b : ℝ) :
     Real.sin (angleWrapAdd a b) = Real.sin (a + b) := by
   rw [angleWrapAdd_def, ← Real.Angle.sin_coe, Real.Angle.coe_toReal, Real.Angle.sin_coe]
 
-/-- Pointwise angular shift `φ ⊕ 𝒯 = {φ ⊕ τ | τ ∈ 𝒯} ⊆ (-π, π]` (`\label{sec:3:corollary:1}`). -/
+/-- Pointwise angular shift `φ ⊕ 𝒯 = {φ ⊕ τ | τ ∈ 𝒯} ⊆ (-π, π]`
+(Corollary 7, `2026_jogo.tex:667-693`). -/
 def angleShiftSet (φ : ℝ) (T : Set ℝ) : Set ℝ :=
   {ω : ℝ | ∃ τ ∈ T, angleWrapAdd φ τ = ω}
 

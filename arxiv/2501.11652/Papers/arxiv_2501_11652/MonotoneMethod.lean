@@ -27,19 +27,18 @@ Formalization of Section 6 (Theorems 6.3 and 6.4) of `arXiv:2501.11652v2`
 (`Artigo-reflection-piecewise-periodico-v2.tex`, compiled lines 2232–2354) under standard Lean
 axioms: Carathéodory nonlinearities (`IsCaratheodoryFun`), solutions and lower/upper solutions
 (`IsNonlinearReflPieceSolution`, `IsLowerSolution`, `IsUpperSolution`) for Problem
-`\label{promono}`, Carathéodory superposition measurability/integrability
+(6.1), Carathéodory superposition measurability/integrability
 (`ae_norm_le_of_isCaratheodoryFun`, `aestronglyMeasurable_caratheodory_comp`,
 `integrableOn_caratheodory_comp`, `integrableOn_monotoneIterRHS`), the monotone integral operator
 `monotoneIterOp` and iterates `monotoneIterSeq`, Green's comparison lemmas
 (`eq_integral_reflPieceGreen_of_ac`, `nonneg_on_Icc_of_ac_ae_deriv_nonneg`,
 `nonpos_on_Icc_of_ac_ae_deriv_nonneg`), and Dini uniform convergence to extremal solutions:
-- `Papers.arxiv_2501_11652.monotoneMethod_of_nonneg`: Theorem 6.3 (`\label{teomono}`,
+- `Papers.arxiv_2501_11652.monotoneMethod_of_nonneg`: Theorem 6.3 (lines 2272–2285,
   `β ≤ α`, `\overline{H}_{m, M} ≥ 0`).
 - `Papers.arxiv_2501_11652.monotoneMethod_of_nonpos`: Theorem 6.4 (`α ≤ β`,
   `\overline{H}_{m, M} ≤ 0`).
 
-Source discrepancies: none in the theorem statements of Theorems 6.3 and 6.4 (display
-`\label{aproxt}`
+Source discrepancies: none in the theorem statements of Theorems 6.3 and 6.4 (Eq. (6.3)
 at line 2315 omits the reflection minus sign on `\gamma_i(s)`, and line 2328 writes `v_1 - v_2` in
 the `M` term; both are routine typographical slips in the proof text).
 -/

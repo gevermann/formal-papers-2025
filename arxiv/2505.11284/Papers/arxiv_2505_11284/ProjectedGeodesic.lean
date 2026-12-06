@@ -23,7 +23,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Non
 
 This module links Levi-Civita geodesics of the projected planar Riemannian metric
 `projectedRiemannianMetric hg` on `Ω : Opens (ℝ × ℝ)` to the planar kinetic Hamiltonian flow and
-proves **Proposition 2.4** (`\label{prop:quando-normal}`), characterizing normality of abnormal
+proves **Proposition 2.4**, characterizing normality of abnormal
 curves inside the singular locus `{ψ = 0, dψ = 0}` by projected Riemannian geodesicity:
 
 1. **Planar kinetic Hamiltonian and Levi-Civita Christoffel bridge**:
@@ -33,7 +33,7 @@ curves inside the singular locus `{ψ = 0, dψ = 0}` by projected Riemannian geo
    `Papers.«arxiv-2505.11284».IsProjectedRiemannianGeodesicOn.congr`,
    `Papers.«arxiv-2505.11284».isProjectedRiemannianGeodesicOn_iff_christoffel`,
    `Papers.«arxiv-2505.11284».isProjectedRiemannianGeodesicOn_iff_hamiltonian`.
-2. **Normal-extremal projection criterion (Proposition 2.4, `\label{prop:quando-normal}`)**:
+2. **Normal-extremal projection criterion (Proposition 2.4)**:
    `Papers.«arxiv-2505.11284».projToOpens`,
    `Papers.«arxiv-2505.11284».isNormalCurveOn_iff_isProjectedRiemannianGeodesicOn_of_horizontal`,
    `Papers.«arxiv-2505.11284».isNormalCurveOn_iff_isProjectedRiemannianGeodesicOn`,
@@ -56,7 +56,7 @@ curves inside the singular locus `{ψ = 0, dψ = 0}` by projected Riemannian geo
 ## Source correspondence
 
 - `main.tex` Section 2:
-  - Proposition 2.4 (`\label{prop:quando-normal}`, `main.tex:320–363`):
+  - Proposition 2.4 (`main.tex:320–363`):
     `Papers.«arxiv-2505.11284».isNormalCurveOn_iff_isProjectedRiemannianGeodesicOn_of_horizontal`,
     `Papers.«arxiv-2505.11284».isNormalCurveOn_iff_isProjectedRiemannianGeodesicOn`,
     `Papers.«arxiv-2505.11284».isNormalCurveOn_iff_isProjectedRiemannianGeodesicOn_projToOpens`.

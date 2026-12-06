@@ -64,12 +64,10 @@ uniform single-space Lipschitz gradient smoothness under standard Lean axioms:
 ## Source correspondence
 
 Read against `arxiv_submission.tex` (`arXiv:2510.19933v1`):
-* Section 3.3 (lines 317–329) and Appendix `\ref{app:l0l1_smooth}` (Assumption
-  `\ref{assump:l0l1_smoothness}`, `\eqref{eq:l0l1_per_iter_descent}`, and $(L^0, L^1)$-smooth
-  iteration complexity theorem, lines 1123–1202): `IsLocalL0L1SmoothStep` through
+* Section 3.3 (lines 317–329) and Appendix C.1 (Assumption 4, Eq. (14), and Theorem 5 for
+  $(L^0, L^1)$-smoothness, lines 1123–1202): `IsLocalL0L1SmoothStep` through
   `l0l1_adaptive_iteration_complexity_exact`.
-* Appendix `\ref{app:layerwise}` (Assumption `\ref{assump:layerwise_smoothness}`, general
-  layer-wise convergence theorem, and adaptive layer-wise complexity theorem, lines 1204–1302):
+* Appendix C.2 (Assumption 5, Theorem 6, and Theorem 7 for layer-wise analysis, lines 1204–1302):
   `IsLayerwiseSmoothStep` through `exists_heterogeneous_two_layer_witness`.
 -/
 

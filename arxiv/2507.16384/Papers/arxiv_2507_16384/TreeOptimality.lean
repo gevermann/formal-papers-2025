@@ -36,9 +36,9 @@ and Appendix A of *Typicality with Feedback* (`arXiv:2507.16384v1`).
 
 In `main.tex` (`arXiv:2507.16384v1`):
 - Section 2.1.1 (`main.tex:207-274`): `LabeledTree`, `strategyTreeEquiv`, `treeScore`, `treeWeight`,
-  `treeSuccessProb` (`\eqref{eq:PT}`), `treeSuccessProb_strategyTreeEquiv`.
-- Stage 1 (`main.tex:276-310`) and Appendix A (`\label{app:same}`, `main.tex:597-659`):
-  `IsWellOrdered`, `augmentTree`, `expected_treeSuccessProb_augmentTree` (`\eqref{eq:ineq}`),
+  `treeSuccessProb` (`main.tex:265`), `treeSuccessProb_strategyTreeEquiv`.
+- Stage 1 (`main.tex:276-310`) and Appendix A (`main.tex:597-659`):
+  `IsWellOrdered`, `augmentTree`, `expected_treeSuccessProb_augmentTree` (`main.tex:307`),
   `wellOrderedPotential`, `exists_isWellOrdered_treeSuccessProb_le`.
 -/
 
@@ -59,14 +59,17 @@ variable {X Y : Type*}
 
 /-- Full `|Y|`-ary rooted tree of depth `n` whose internal nodes at depth `k : Fin n` (indexed
 by root-to-node edge paths `Fin k.1 → Y`) carry input labels in `X`. -/
-@[ext]
+@[ext, nolint defsWithUnderscore]
 structure LabeledTree (X Y : Type*) (n : ℕ) where
   /-- Label assigned to the node at depth `k` reached along path `Fin k.1 → Y`. -/
   label : ∀ k : Fin n, (Fin k.1 → Y) → X
 
+attribute [nolint defsWithUnderscore] LabeledTree.label
+
 /-- Equivalence between causal feedback strategies and labeled full `|Y|`-ary trees of
 depth `n`. -/
-@[expose] def strategyTreeEquiv {n : ℕ} : FeedbackStrategy X Y n ≃ LabeledTree X Y n where
+@[expose, nolint defsWithUnderscore]
+def strategyTreeEquiv {n : ℕ} : FeedbackStrategy X Y n ≃ LabeledTree X Y n where
   toFun h := ⟨h⟩
   invFun T := T.label
   left_inv _ := rfl
@@ -83,7 +86,8 @@ theorem strategyTreeEquiv_symm_apply {n : ℕ} (T : LabeledTree X Y n) (k : Fin 
     (p : Fin k.1 → Y) : strategyTreeEquiv.symm T k p = T.label k p := rfl
 
 /-- Sequence of node labels along the root-to-leaf path `y : Fin n → Y` in tree `T`. -/
-@[expose] def treeLeafInputs {n : ℕ} (T : LabeledTree X Y n) (y : Fin n → Y) (i : Fin n) : X :=
+@[expose, nolint defsWithUnderscore]
+def treeLeafInputs {n : ℕ} (T : LabeledTree X Y n) (y : Fin n → Y) (i : Fin n) : X :=
   T.label i (fun j : Fin i.1 ↦ y ⟨j.1, j.2.trans i.isLt⟩)
 
 /-- Definitional unfolding of `treeLeafInputs`. -/
@@ -104,7 +108,8 @@ theorem treeLeafInputs_eq_strategyInputs_symm {n : ℕ} (T : LabeledTree X Y n)
   rw [treeLeafInputs_def, strategyInputs_def, strategyTreeEquiv_symm_apply]
 
 /-- Cumulative deviation score `s_n(y^n, T)` along leaf `y : Fin n → Y`. -/
-@[expose] def treeScore [DecidableEq X] [DecidableEq Y] (W : DiscreteChannel X Y) {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+def treeScore [DecidableEq X] [DecidableEq Y] (W : DiscreteChannel X Y) {n : ℕ}
     (a : X) (b : Y) (T : LabeledTree X Y n) (y : Fin n → Y) : ℝ :=
   ∑ i : Fin n,
     if treeLeafInputs T y i = a then
@@ -136,7 +141,8 @@ theorem treeScore_eq_feedbackScore_symm [DecidableEq X] [DecidableEq Y]
   rw [← treeScore_strategyTreeEquiv, Equiv.apply_symm_apply]
 
 /-- Channel probability weight `∏ i, W(y_i | x_i(y^{i-1}))` along leaf `y` in tree `T`. -/
-@[expose] def treeWeight (W : DiscreteChannel X Y) {n : ℕ} (T : LabeledTree X Y n)
+@[expose, nolint defsWithUnderscore]
+def treeWeight (W : DiscreteChannel X Y) {n : ℕ} (T : LabeledTree X Y n)
     (y : Fin n → Y) : ℝ :=
   ∏ i : Fin n, (W (treeLeafInputs T y i) (y i)).toReal
 
@@ -171,7 +177,8 @@ theorem sum_treeWeight_eq_one [Fintype Y] (W : DiscreteChannel X Y) {n : ℕ}
   exact PMF.sum_toReal_eq_one (feedbackOutputPMF W (strategyTreeEquiv.symm T))
 
 /-- Tree exceedance probability `P(T) = ∑_{y^n : |s_n(y^n, T)| > n μ} ∏_i W(y_i | x_i)`. -/
-@[expose] def treeSuccessProb [Fintype Y] [DecidableEq X] [DecidableEq Y]
+@[expose, nolint defsWithUnderscore]
+def treeSuccessProb [Fintype Y] [DecidableEq X] [DecidableEq Y]
     (W : DiscreteChannel X Y) {n : ℕ} (a : X) (b : Y) (μ : ℝ) (T : LabeledTree X Y n) : ℝ :=
   ∑ y : Fin n → Y, if |treeScore W a b T y| > (n : ℝ) * μ then treeWeight W T y else 0
 
@@ -220,7 +227,8 @@ section WellOrderedAndAugment
 variable {X Y : Type*}
 
 /-- Predicate stating that path `p : Fin k → Y` extends prefix `p₀ : Fin k₀ → Y`. -/
-@[expose] def ExtendsPrefix {k₀ k : ℕ} (p₀ : Fin k₀ → Y) (p : Fin k → Y) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def ExtendsPrefix {k₀ k : ℕ} (p₀ : Fin k₀ → Y) (p : Fin k → Y) : Prop :=
   ∃ hk : k₀ ≤ k, ∀ j : Fin k₀, p ⟨j.1, j.2.trans_le hk⟩ = p₀ j
 
 /-- Definitional unfolding of `ExtendsPrefix`. -/
@@ -246,7 +254,8 @@ theorem not_extendsPrefix_restrict {k₀ m k : ℕ} (hm : m ≤ k) {p₀ : Fin k
 
 /-- A labeled tree is well-ordered for `a` if only nodes labeled `a` can have descendants
 labeled `a`. -/
-@[expose] def IsWellOrdered {n : ℕ} (a : X) (T : LabeledTree X Y n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsWellOrdered {n : ℕ} (a : X) (T : LabeledTree X Y n) : Prop :=
   ∀ (k₁ k₂ : Fin n) (hk : k₁.1 ≤ k₂.1) (p₁ : Fin k₁.1 → Y) (p₂ : Fin k₂.1 → Y),
     (∀ j : Fin k₁.1, p₂ ⟨j.1, j.2.trans_le hk⟩ = p₁ j) →
       T.label k₂ p₂ = a → T.label k₁ p₁ = a
@@ -274,7 +283,8 @@ theorem IsWellOrdered.label_ancestor {n : ℕ} {a : X} {T : LabeledTree X Y n}
 
 /-- Insert symbol `y'` at index `m ≤ k` into `p : Fin k → Y`, producing a path of length
 `k + 1`. -/
-@[expose] def insertSymbol {k : ℕ} (m : ℕ) (hm : m ≤ k) (y' : Y) (p : Fin k → Y) :
+@[expose, nolint defsWithUnderscore]
+def insertSymbol {k : ℕ} (m : ℕ) (hm : m ≤ k) (y' : Y) (p : Fin k → Y) :
     Fin (k + 1) → Y :=
   fun i ↦
     if hlt : i.1 < m then p ⟨i.1, hlt.trans_le hm⟩
@@ -373,6 +383,7 @@ private lemma extendsPrefix_insertSymbol_iff {k₀ k : ℕ} (hm : k₀ ≤ k) (y
 
 /-- Augmented realization `A_{y'}` replacing the subtree of `T` rooted at `(k₀, p₀)` with the
 augmented `B_{y'}` subtree whose depth-`n - 1` nodes carry label `a_tilde`. -/
+@[nolint defsWithUnderscore]
 def augmentTree {n : ℕ} (T : LabeledTree X Y n) (k₀ : Fin n) (p₀ : Fin k₀.1 → Y)
     (a_tilde : X) (y' : Y) : LabeledTree X Y n :=
   ⟨fun k p ↦ by
@@ -918,7 +929,8 @@ variable {X Y : Type*}
 
 /-- Termination potential `∑_{k < n} ∑_{p : Y^k} (k + 1) · 1{T.label k p = a}` used to prove
 finite termination of the well-ordered tree reduction. -/
-@[expose] def wellOrderedPotential [Fintype Y] [DecidableEq X] {n : ℕ} (a : X)
+@[expose, nolint defsWithUnderscore]
+def wellOrderedPotential [Fintype Y] [DecidableEq X] {n : ℕ} (a : X)
     (T : LabeledTree X Y n) : ℕ :=
   ∑ k : Fin n, ∑ p : Fin k.1 → Y, if T.label k p = a then k.1 + 1 else 0
 

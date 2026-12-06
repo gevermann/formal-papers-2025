@@ -15,6 +15,7 @@ public import Papers.arxiv_2507_16149.FractionalKnapsack
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
@@ -79,8 +80,15 @@ decreasing_by
 
 theorem lazyEvalScheme_empty (T : BasicSearchTree inst) (π : DecisionFn inst) (c : ι) :
     lazyEvalScheme T π ∅ inst.isFeasible_empty c = inst.val {c} := by
-  rw [lazyEvalScheme]
-  simp
+  have h : lazyEvalScheme T π ∅ inst.isFeasible_empty c =
+      if hne : (∅ : Finset ι).Nonempty then
+        (if π ∅ inst.isFeasible_empty hne c then (1 : ℝ) else 0) * inst.elemMarginalGain c ∅ +
+          (1 - if π ∅ inst.isFeasible_empty hne c then (1 : ℝ) else 0) *
+            lazyEvalScheme T π (T.parent ∅ inst.isFeasible_empty hne)
+              (T.parent_feasible inst.isFeasible_empty hne) c
+      else inst.val {c} := by
+    rw [lazyEvalScheme]
+  simp [h]
 
 theorem lazyEvalScheme_nonempty (T : BasicSearchTree inst) (π : DecisionFn inst)
     {S : Finset ι} (hS : inst.IsFeasible S) (hne : S.Nonempty) (c : ι) :
@@ -88,8 +96,14 @@ theorem lazyEvalScheme_nonempty (T : BasicSearchTree inst) (π : DecisionFn inst
       (if π S hS hne c then (1 : ℝ) else 0) * inst.elemMarginalGain c S +
         (1 - if π S hS hne c then (1 : ℝ) else 0) *
           lazyEvalScheme T π (T.parent S hS hne) (T.parent_feasible hS hne) c := by
-  rw [lazyEvalScheme]
-  simp only [hne, ↓reduceDIte]
+  have h : lazyEvalScheme T π S hS c =
+      if hne' : S.Nonempty then
+        (if π S hS hne' c then (1 : ℝ) else 0) * inst.elemMarginalGain c S +
+          (1 - if π S hS hne' c then (1 : ℝ) else 0) *
+            lazyEvalScheme T π (T.parent S hS hne') (T.parent_feasible hS hne') c
+      else inst.val {c} := by
+    rw [lazyEvalScheme]
+  simpa [hne] using h
 
 /-- Lazy relative marginal gain `u^T_S(c) / w_c` (Definition 10, `main.tex:366`). -/
 noncomputable def lazyRelMarginalGain (T : BasicSearchTree inst) (π : DecisionFn inst)
@@ -98,8 +112,7 @@ noncomputable def lazyRelMarginalGain (T : BasicSearchTree inst) (π : DecisionF
 
 theorem lazyRelMarginalGain_eq_div (T : BasicSearchTree inst) (π : DecisionFn inst)
     (S : Finset ι) (hS : inst.IsFeasible S) (c : ι) :
-    lazyRelMarginalGain T π S hS c = lazyEvalScheme T π S hS c / inst.weight c := by
-  rfl
+    lazyRelMarginalGain T π S hS c = lazyEvalScheme T π S hS c / inst.weight c := by rfl
 
 /-- Every lazy evaluation scheme provides an upper bound on the true marginal gain:
 `f(c | S) ≤ u^T_S(c)` (`main.tex:370`). -/
@@ -145,8 +158,7 @@ noncomputable def SKMInstance.lv (inst : SKMInstance ι) (u : ι → ℝ) (S J :
 theorem SKMInstance.lv_eq_add_fracKnapsackVal (inst : SKMInstance ι) (u : ι → ℝ)
     (S J : Finset ι) :
     inst.lv u S J =
-      inst.val S + fracKnapsackVal inst.weight u (inst.budget - inst.setWeight S) J := by
-  rfl
+      inst.val S + fracKnapsackVal inst.weight u (inst.budget - inst.setWeight S) J := by rfl
 
 /-- Any upper bound `u ≥ f(· | S)` satisfies `FKV(S, J) ≤ LV(S, J, u)` (`main.tex:382`). -/
 theorem SKMInstance.fkv_le_lv_of_le (inst : SKMInstance ι) {u : ι → ℝ} {S J : Finset ι}
@@ -185,7 +197,9 @@ theorem SKMInstance.averageDecisionRule_eq_true_iff (inst : SKMInstance ι)
     inst.averageDecisionRule k uParent S c = true ↔
       (k S - inst.val S) / (inst.budget - inst.setWeight S) ≤ uParent c / inst.weight c := by
   classical
-  simp [SKMInstance.averageDecisionRule]
+  change @decide ((k S - inst.val S) / (inst.budget - inst.setWeight S) ≤
+    uParent c / inst.weight c) (Classical.propDecidable _) = true ↔ _
+  simp
 
 /-- Alignment of the average decision rule with `LV` (`main.tex:397`): if `k(S) ≥ f(S)` and
 every `c ∈ J` has `averageDecisionRule = false` (strictly below the average threshold), then
@@ -231,8 +245,7 @@ def SKMInstance.IsLazyGreedyList (inst : SKMInstance ι) (u : ι → ℝ) (l : L
   IsGreedyList inst.weight u l
 
 theorem SKMInstance.isLazyGreedyList_iff (inst : SKMInstance ι) {u : ι → ℝ} {l : List ι} :
-    inst.IsLazyGreedyList u l ↔ IsGreedyList inst.weight u l :=
-  Iff.rfl
+    inst.IsLazyGreedyList u l ↔ IsGreedyList inst.weight u l := by rfl
 
 /-- Relation form of a `u_S`-greedy order on `C(S)` (Definition 13, `main.tex:402-407`). -/
 def SKMInstance.IsLazyGreedyOrderRel (inst : SKMInstance ι) (u : ι → ℝ)
@@ -246,11 +259,11 @@ noncomputable def SKMInstance.lazyGreedyList (inst : SKMInstance ι) (u : ι →
 
 theorem SKMInstance.lazyGreedyList_nodup (inst : SKMInstance ι) (u : ι → ℝ) (C : Finset ι) :
     (inst.lazyGreedyList u C).Nodup :=
-  finsetSortDesc_nodup _ C
+  finsetSortDesc_nodup (fun c ↦ u c / inst.weight c) C
 
 theorem SKMInstance.lazyGreedyList_toFinset (inst : SKMInstance ι) (u : ι → ℝ) (C : Finset ι) :
     (inst.lazyGreedyList u C).toFinset = C :=
-  finsetSortDesc_toFinset _ C
+  finsetSortDesc_toFinset (fun c ↦ u c / inst.weight c) C
 
 theorem SKMInstance.lazyGreedyList_isLazyGreedy (inst : SKMInstance ι) (u : ι → ℝ) (C : Finset ι) :
     inst.IsLazyGreedyList u (inst.lazyGreedyList u C) :=
@@ -306,16 +319,10 @@ theorem fkv_eq_of_earlyPruningThreshold (T : BasicSearchTree inst)
     have hl_empty : l.toFinset = ∅ := Finset.subset_empty.mp (hCempty ▸ hl_sub)
     rw [hCempty, hl_empty]
 
-/-- **Theorem 1 (`th15`, Early Pruning, `main.tex:460-483`)**:
-Let `(I, f, w, B) ∈ ℐ` with a basic search tree `T = (V, A)`, `k : V → ℝ`, and `∅ ≠ S ∈ V`.
-Let `U = {c_1, ..., c_i} ⊆ C(S)` be ordered by a greedy order w.r.t. `S` with
-`w(U) ≥ B - w(S)` and `FKV(S, U) ≤ k(S)`. If the critical element `c_{j*}` satisfies
-`f(c_{j*} | S) / w_{c_{j*}} ≥ f(c | S^P) / w_c` for all `c ∈ C(S) \ U`, then for every
-`X ⊆ C(S)` with `w(X) ≤ B - w(S)`, we have `f(S ∪ X) ≤ k(S)`.
-
-(Note: the condition `k ≥ f` in the source is not required by the proof because
-`f(S) ≤ FKV(S, U) ≤ k(S)` already follows from `hS` and `hl_fkv`.) -/
-theorem theorem_earlyPruning (T : BasicSearchTree inst) (k : Finset ι → ℝ)
+/-- General form of **Theorem 1 (`th15`, Early Pruning, `main.tex:460-483`)** without the
+redundant global assumptions `k ≥ 0` and `k ≥ f` (since `f(S) ≤ FKV(S, U) ≤ k(S)` already
+follows from `hS` and `hl_fkv`). -/
+theorem theorem_earlyPruning_general (T : BasicSearchTree inst) (k : Finset ι → ℝ)
     {S : Finset ι} (hS : inst.IsFeasible S) (hne : S.Nonempty)
     {l : List ι} (hl_nodup : l.Nodup) (hl_sub : l.toFinset ⊆ T.candidateSet S)
     (hl_greedy : inst.IsGreedyListAt S l)
@@ -334,6 +341,29 @@ theorem theorem_earlyPruning (T : BasicSearchTree inst) (k : Finset ι → ℝ)
     _ = inst.fkv S l.toFinset := heq.symm
     _ ≤ k S := hl_fkv
 
+/-- **Theorem 1 (`th15`, Early Pruning, `main.tex:460-483`)**:
+Let `(I, f, w, B) ∈ ℐ` with a basic search tree `T = (V, A)`, `k : V → ℝ_{≥ 0}` with `k ≥ f`,
+and `∅ ≠ S ∈ V`. Let `U = {c_1, ..., c_i} ⊆ C(S)` be ordered by a greedy order w.r.t. `S` with
+`w(U) ≥ B - w(S)` and `FKV(S, U) ≤ k(S)`. If the critical element `c_{j*}` satisfies
+`f(c_{j*} | S) / w_{c_{j*}} ≥ f(c | S^P) / w_c` for all `c ∈ C(S) \ U`, then for every
+`X ⊆ C(S)` with `w(X) ≤ B - w(S)`, we have `f(S ∪ X) ≤ k(S)`. -/
+theorem theorem_earlyPruning (T : BasicSearchTree inst) (k : Finset ι → ℝ)
+    (_hk_nonneg : ∀ V', inst.IsFeasible V' → 0 ≤ k V')
+    (_hk_ge : ∀ V', inst.IsFeasible V' → inst.val V' ≤ k V')
+    {S : Finset ι} (hS : inst.IsFeasible S) (hne : S.Nonempty)
+    {l : List ι} (hl_nodup : l.Nodup) (hl_sub : l.toFinset ⊆ T.candidateSet S)
+    (hl_greedy : inst.IsGreedyListAt S l)
+    (hl_wt : inst.budget - inst.setWeight S ≤ inst.setWeight l.toFinset)
+    (hl_fkv : inst.fkv S l.toFinset ≤ k S)
+    (hcrit : ∀ (hj : criticalIndex inst.weight (inst.budget - inst.setWeight S) l < l.length)
+      (c : ι), c ∈ T.candidateSet S \ l.toFinset →
+        inst.relMarginalGain c (T.parent S hS hne) ≤
+          inst.relMarginalGain l[criticalIndex inst.weight (inst.budget - inst.setWeight S) l] S)
+    {X : Finset ι} (hXsub : X ⊆ T.candidateSet S)
+    (hXwt : inst.setWeight X ≤ inst.budget - inst.setWeight S) :
+    inst.val (S ∪ X) ≤ k S :=
+  theorem_earlyPruning_general T k hS hne hl_nodup hl_sub hl_greedy hl_wt hl_fkv hcrit hXsub hXwt
+
 /-- Descendant corollary of Theorem 1 (`th15`): under the hypotheses of Theorem 1, every
 descendant `D` of `S` in `T` satisfies `f(D) ≤ k(S)`. -/
 theorem theorem_earlyPruning_descendant (T : BasicSearchTree inst) (k : Finset ι → ℝ)
@@ -349,7 +379,8 @@ theorem theorem_earlyPruning_descendant (T : BasicSearchTree inst) (k : Finset �
     {D : Finset ι} (hdesc : T.IsDescendant S D) :
     inst.val D ≤ k S := by
   obtain ⟨X, hXsub, hXwt, rfl⟩ := T.isDescendant_spec hS hdesc
-  exact theorem_earlyPruning T k hS hne hl_nodup hl_sub hl_greedy hl_wt hl_fkv hcrit hXsub hXwt
+  exact theorem_earlyPruning_general T k hS hne hl_nodup hl_sub hl_greedy hl_wt hl_fkv hcrit
+    hXsub hXwt
 
 /-- Early pruning conditions for `(S, l)` with current best value `s*`
 (Definition 14, `main.tex:488-490`). -/
@@ -377,8 +408,7 @@ theorem earlyPruningCond_iff (T : BasicSearchTree inst) {S : Finset ι}
           inst.relMarginalGain c (T.parent S hS hne) ≤
             inst.relMarginalGain
               l[criticalIndex inst.weight (inst.budget - inst.setWeight S) l] S) ∧
-      inst.fkv S l.toFinset ≤ sStar :=
-  Iff.rfl
+      inst.fkv S l.toFinset ≤ sStar := by rfl
 
 /-- Early no-pruning conditions for `(S, l)` with current best value `s*`
 (Definition 14, `main.tex:491-492`). -/
@@ -457,16 +487,14 @@ theorem mem_reductionSet_iff (T : BasicSearchTree inst) (k : Finset ι → ℝ)
       r ∈ T.candidateSet S ∧
         inst.elemMarginalGain r S + inst.fkv S ((T.candidateSet S).erase r) ≤ k S := by
   classical
-  simp [reductionSet]
+  change r ∈ (T.candidateSet S).filter (fun c ↦
+    inst.elemMarginalGain c S + inst.fkv S ((T.candidateSet S).erase c) ≤ k S) ↔ _
+  simp
 
-/-- **Theorem 2 (`th13`, Candidate Reduction, `main.tex:540-554`)**:
-Let `(I, f, w, B) ∈ ℐ` with a basic search tree `T = (V, A)`, `k : V → ℝ`, `S ∈ V`, and
-`r ∈ R^k(S)`. Then for any `X ⊆ C(S) \ {r}` with `w(X) ≤ B - w(S ∪ {r})`, we have
-`f(S ∪ {r} ∪ X) ≤ k(S)`.
-
-(Note: as in Theorem 1, `k ≥ f` is not needed since `f(S) ≤ f(r | S) + FKV(S, C(S) \ {r}) ≤ k(S)`
-follows from `r ∈ R^k(S)`.) -/
-theorem theorem_candidateReduction (T : BasicSearchTree inst) (k : Finset ι → ℝ)
+/-- General form of **Theorem 2 (`th13`, Candidate Reduction, `main.tex:540-554`)** without the
+redundant global assumptions `k ≥ 0` and `k ≥ f` (since
+`f(S) ≤ f(r | S) + FKV(S, C(S) \ {r}) ≤ k(S)` already follows from `r ∈ R^k(S)`). -/
+theorem theorem_candidateReduction_general (T : BasicSearchTree inst) (k : Finset ι → ℝ)
     {S : Finset ι} (hS : inst.IsFeasible S) {r : ι} (hr : r ∈ reductionSet T k S)
     {X : Finset ι} (hXsub : X ⊆ (T.candidateSet S).erase r)
     (hXwt : inst.setWeight X ≤ inst.budget - inst.setWeight (S ∪ {r})) :
@@ -490,6 +518,19 @@ theorem theorem_candidateReduction (T : BasicSearchTree inst) (k : Finset ι →
   rw [inst.elemMarginalGain_eq_sub] at hdim
   linarith
 
+/-- **Theorem 2 (`th13`, Candidate Reduction, `main.tex:540-554`)**:
+Let `(I, f, w, B) ∈ ℐ` with a basic search tree `T = (V, A)`, `k : V → ℝ_{≥ 0}` with `k ≥ f`,
+`S ∈ V`, and `r ∈ R^k(S)`. Then for any `X ⊆ C(S) \ {r}` with `w(X) ≤ B - w(S ∪ {r})`, we have
+`f(S ∪ {r} ∪ X) ≤ k(S)`. -/
+theorem theorem_candidateReduction (T : BasicSearchTree inst) (k : Finset ι → ℝ)
+    (_hk_nonneg : ∀ V', inst.IsFeasible V' → 0 ≤ k V')
+    (_hk_ge : ∀ V', inst.IsFeasible V' → inst.val V' ≤ k V')
+    {S : Finset ι} (hS : inst.IsFeasible S) {r : ι} (hr : r ∈ reductionSet T k S)
+    {X : Finset ι} (hXsub : X ⊆ (T.candidateSet S).erase r)
+    (hXwt : inst.setWeight X ≤ inst.budget - inst.setWeight (S ∪ {r})) :
+    inst.val (S ∪ {r} ∪ X) ≤ k S :=
+  theorem_candidateReduction_general T k hS hr hXsub hXwt
+
 /-- Descendant corollary of Theorem 2 (`th13`, `main.tex:557`): if `r ∈ R^k(S)`, then every
 descendant `D` of `S ∪ {r}` in `T` satisfies `f(D) ≤ k(S)`. -/
 theorem theorem_candidateReduction_descendant (T : BasicSearchTree inst) (k : Finset ι → ℝ)
@@ -504,7 +545,7 @@ theorem theorem_candidateReduction_descendant (T : BasicSearchTree inst) (k : Fi
     hXsub.trans (T.candidateSet_insert_subset_erase harc)
   have hEq1 : insert r S = S ∪ {r} := by ext z; simp
   rw [hEq1] at hXwt ⊢
-  exact theorem_candidateReduction T k hS hr hXsub' hXwt
+  exact theorem_candidateReduction_general T k hS hr hXsub' hXwt
 
 /-- **Reduction-set inheritance along tree edges** (`main.tex:573`): if `(S, S') ∈ A`,
 `k(S) ≤ k(S')`, `r ∈ R^k(S)`, and `r ∈ C(S')`, then `r ∈ R^k(S')`. -/
@@ -588,7 +629,7 @@ theorem candidateReduction_pruning_sound (T : BasicSearchTree inst) (k : Finset 
       · subst hzr; simp [hrX]
       · simp [hzr]
     rw [hEqUnion]
-    exact theorem_candidateReduction T k hS hrRS hX'_sub hX'_wt
+    exact theorem_candidateReduction_general T k hS hrRS hX'_sub hX'_wt
   · have hdisj : Disjoint X (reductionSet T k (T.parent S hS hne)) :=
       Finset.disjoint_iff_inter_eq_empty.mpr (Finset.not_nonempty_iff_eq_empty.mp hinter)
     have hXsub' : X ⊆ T.candidateSet S \ reductionSet T k (T.parent S hS hne) :=
@@ -596,5 +637,11 @@ theorem candidateReduction_pruning_sound (T : BasicSearchTree inst) (k : Finset 
     exact (inst.val_union_le_fkv hS hXsub' hXwt).trans hprune
 
 end CandidateReduction
+
+attribute [nolint defsWithUnderscore]
+  DecisionFn lazyEvalScheme lazyRelMarginalGain
+  SKMInstance.lv SKMInstance.averageDecisionRule SKMInstance.IsLazyGreedyList
+  SKMInstance.IsLazyGreedyOrderRel SKMInstance.lazyGreedyList
+  EarlyPruningCond EarlyNoPruningCond reductionSet
 
 end Papers.arxiv_2507_16149

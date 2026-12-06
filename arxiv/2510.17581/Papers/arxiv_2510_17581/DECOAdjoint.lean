@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.FDeriv.WithLp
 /-!
 # Affine DECO State Equations, Adjoint Gradient Error Bounds, and AISARA
 
-Formalization of the affine state equation `\eqref{eq:ge_sys}` (`sections/study_cases.tex`) and
+Formalization of the affine state equation Eq. (4) (`sections/study_cases.tex:3-6`) and
 Section 5 (`sections/adjoint.tex`) of Macedo and Bueno (*An Inexact General Descent Method with
 Applications in Differential Equation-Constrained Optimization*, `arXiv:2510.17581v1`).
 
@@ -43,11 +43,11 @@ Applications in Differential Equation-Constrained Optimization*, `arXiv:2510.175
 
 Corresponds to `sn-article.tex` (`arXiv:2510.17581v1`):
 
-* Section 3 (`\eqref{eq:ge_sys}`): `decoAffineResidual`, `decoExactState`,
+* Section 3 (Eq. (4), `sections/study_cases.tex:3-6`): `decoAffineResidual`, `decoExactState`,
   `decoAffineResidual_decoExactState`, `eq_decoExactState_of_decoAffineResidual_eq_zero`,
   `existsUnique_decoAffineResidual_eq_zero`, `differentiableAt_decoExactState`,
   `hasFDerivAt_decoReducedObj_affine`.
-* Section 5 (`\eqref{eq:R_tol}`–`\eqref{eq:ine_grad_err}`):
+* Section 5 (`sections/adjoint.tex:6-34`):
   `decoInexactGrad_sub_grad_norm_le`, `decoInexactGrad_sub_grad_norm_le_on`,
   `decoInexactGrad_rel_err_le_of_tol`, `aisara_sound`, `aisara_affine_sound`,
   `aisara_inner_loop_terminates`, `aisara_outer_loop_terminates`,
@@ -55,7 +55,7 @@ Corresponds to `sn-article.tex` (`arXiv:2510.17581v1`):
 
 ## Formalization Notes
 
-In `sections/adjoint.tex` (line 37), the prose asserts that `\label{alg:aisara}` terminates
+In `sections/adjoint.tex` (line 37), the prose asserts that Algorithm 2 (`lines 56-103`) terminates
 whenever `∇ F̃(z_k) ≠ 0`. In general, at a coarse initial state tolerance `τR` with
 `‖∇ F̃(z_k)‖ ≤ C' * τR`, the exact adjoint gradient at the inaccurate state `uBar` can vanish,
 preventing the inner adjoint loop from ever exiting (`aisara_inner_loop_nontermination_witness`).
@@ -64,7 +64,7 @@ Both the inner loop (`aisara_inner_loop_terminates`) and the nested outer loop
 `C' * τR^{(0)} < ‖∇ F̃(z_k)‖`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +78,7 @@ namespace Papers.arxiv_2510_17581
 section AffineState
 
 /-- Affine state residual `R(z, y) = A(z) y - b(z)`. -/
-def decoAffineResidual {m n : ℕ}
+@[expose, nolint defsWithUnderscore] def decoAffineResidual {m n : ℕ}
     (A : EuclideanSpace ℝ (Fin m) → Matrix (Fin n) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (z : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
@@ -101,7 +101,7 @@ lemma decoAffineResidual_apply {m n : ℕ}
     decoAffineResidual A b z y i = (A z *ᵥ y.ofLp) i - b z i := rfl
 
 /-- Exact affine state `u(z) = A(z)⁻¹ b(z)` solving `A(z) y - b(z) = 0`. -/
-def decoExactState {m n : ℕ}
+@[expose, nolint defsWithUnderscore] def decoExactState {m n : ℕ}
     (A : EuclideanSpace ℝ (Fin m) → Matrix (Fin n) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (z : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n) :=

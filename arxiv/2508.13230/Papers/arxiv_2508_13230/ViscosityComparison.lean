@@ -78,7 +78,7 @@ nonnegative right-hand side $f : E \to \mathbb{R}$.
 
 Corresponds to `main.tex` (`arXiv:2508.13230v1`, Section 5,
 lines 521–665 and `figure_1.tex`):
-* Definition 5.1 and `\label{eikonal2}`: `IsDirichletEikonalSubsolution`,
+* Definition 5.1 and Eq. (5.1): `IsDirichletEikonalSubsolution`,
   `IsDirichletEikonalSupersolution`, `IsDirichletEikonalSolution`,
   `IsDirichletEikonalSolution.eq_zero_of_mem_frontier`, `buc_of_continuousOn_closure`,
   `isDirichletEikonalSubsolution_iff_touchesFromAboveOn`,
@@ -86,7 +86,7 @@ lines 521–665 and `figure_1.tex`):
   `isDirichletEikonalSubsolution_iff_isStationaryHJSubsolutionOn`,
   `isDirichletEikonalSupersolution_iff_isStationaryHJSupersolutionOn`,
   `isDirichletEikonalSolution_iff_isStationaryHJSolutionOn`.
-* Theorem 5.2 and `\label{eikonal3}`: `IsDirichletEikonalSubsolution.const_mul`,
+* Theorem 5.2 and Eq. (5.2): `IsDirichletEikonalSubsolution.const_mul`,
   `IsDirichletEikonalSupersolution.const_mul`, `IsDirichletEikonalSolution.const_mul`,
   `le_on_closure_of_isDirichletEikonalSubsolution_of_isDirichletEikonalSupersolution`,
   `le_of_isDirichletEikonalSubsolution_of_isDirichletEikonalSupersolution`,

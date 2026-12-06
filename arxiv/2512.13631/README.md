@@ -13,9 +13,9 @@ sharp amended result.
 
 ### 1. Even Grid Sizes in the Spectral Differentiation Matrix (`eq:time-spectral-D`)
 
-- **Source location**: `main.tex:266-274` (`eq:time-spectral-D`),
-  `main.tex:308-309`, `main.tex:430-441` (`lem:consistency`), in `arXiv:2512.13631v1`.
-- **Note**: Equation `eq:time-spectral-D` defines the Fourier spectral differentiation
+- **Source location**: `main.tex:266-274` (Eq. (9), `eq:time-spectral-D`),
+  `main.tex:308-309`, `main.tex:430-441` (Lemma 5.1, `lem:consistency`), in `arXiv:2512.13631v1`.
+- **Note**: Eq. (9) (`eq:time-spectral-D`) defines the Fourier spectral differentiation
   matrix by $\mathbf{D}[j, k] = \frac{(-1)^{j-k}}{2} \csc\!\bigl(\frac{(j-k)\pi}{n_{\mathrm{TS}}}\bigr)$
   for $j \ne k$ without restricting $n_{\mathrm{TS}}$ to be odd. For even $n_{\mathrm{TS}}$, the
   standard Fourier spectral differentiation matrix uses $\cot$ rather than $\csc$; the literal
@@ -32,7 +32,7 @@ sharp amended result.
 
 ### 2. Missing Logarithmic Factor in the $C^s$ Algebraic Truncation-Error Rate (`eq:algebraic-rate`)
 
-- **Source location**: `main.tex:432, 449-454` (`lem:consistency`,
+- **Source location**: `main.tex:432, 449-454` (Lemma 5.1, `lem:consistency`; Eq. (23),
   `eq:algebraic-rate`), in `arXiv:2512.13631v1`.
 - **Note**: Lemma 5.1 states that for $\mathbf{q}^\star \in C^s(\mathbb{T}^2)$ with $s > 1$,
   the nodal truncation error satisfies
@@ -58,9 +58,9 @@ sharp amended result.
 
 ### 3. Factor-of-2 Exponent in the Spectral Decay Rate (`eq:spectral-rate`, `eq:convergence-spectral`)
 
-- **Source location**: `main.tex:456-463` (`lem:consistency`,
-  `eq:spectral-rate`) and `main.tex:522-528` (`thm:convergence`, `eq:convergence-spectral`), in
-  `arXiv:2512.13631v1`.
+- **Source location**: `main.tex:456-463` (Lemma 5.1, `lem:consistency`; Eq. (24),
+  `eq:spectral-rate`) and `main.tex:522-528` (Theorem 5.2, `thm:convergence`; Eq. (33),
+  `eq:convergence-spectral`), in `arXiv:2512.13631v1`.
 - **Note**: Lemma 5.1 and Theorem 5.2 assert that when $\mathbf{q}^\star$ is analytic on a
   complex strip $\{|\operatorname{Im} z| < \rho\}$ of half-width $\rho > 0$, both the nodal
   truncation error and the discrete solution error satisfy
@@ -98,7 +98,7 @@ sharp amended result.
 ### 4. Local vs. Global Uniqueness and Nonlinear Error Constant in Theorem 5.2 (`thm:convergence`)
 
 - **Source location**: `main.tex:513-514, 534-540`
-  (`thm:convergence`), in `arXiv:2512.13631v1`.
+  (Theorem 5.2, `thm:convergence`), in `arXiv:2512.13631v1`.
 - **Note**: Theorem 5.2 states that for sufficiently large $(n_1, n_2)$ there exists a unique
   discrete solution $\hat{\mathbf{q}}$ of $\mathbf{r}(\hat{\mathbf{q}}) = 0$, without restricting
   uniqueness to a neighborhood of $\hat{\mathbf{v}}$, and the proof estimates
@@ -142,7 +142,7 @@ All theorems and counterexamples are proved strictly under **standard Lean axiom
 `Classical.choice`, `Quot.sound`), with no additional axioms or external megatheorems.
 
 During formalization, four mathematical discrepancies were identified in the literal statements of
-`eq:time-spectral-D`, Lemma 5.1 (`lem:consistency`), and Theorem 5.2 (`thm:convergence`); see
+Eq. (9) (`eq:time-spectral-D`), Lemma 5.1 (`lem:consistency`), and Theorem 5.2 (`thm:convergence`); see
 `## Formalization Notes` for full details. For each discrepancy, we formally prove both a counterexample to the
 literal statement and the sharp amended theorem, including end-to-end convergence rates combining
 Lemma 5.1 and Theorem 5.2, together with an explicit uniform inf--sup stability witness and joint
@@ -153,8 +153,8 @@ independence.
 
 ## Module Structure
 
-All declarations live inside `namespace Papers.arxiv_2512_13631` and are re-exported by
-`Papers/arxiv_2512_13631.lean`:
+All declarations live inside `namespace Papers.arxiv_2512_13631` across the following concrete
+modules:
 
 - `Papers/arxiv_2512_13631/Defs.lean` — Torus invariance equations (Section 2), 1D spectral
   differentiation matrix `spectralDiffMatrix` (`eq:time-spectral-D`) and classical TSM residual
@@ -215,7 +215,7 @@ All declarations live inside `namespace Papers.arxiv_2512_13631` and are re-expo
 | §4.1–4.2 Nodal & stacked TTSM (`eq:ts-collocation`, `eq:stacked-operators`, `eq:ts-residual`) | `ttsmNodalResidual`, `stackedDiff₁`, `stackedDiff₂`, `ttsmResidual`, `ttsmResidual_eq_ttsmNodalResidual` |
 | §4.3 Rank deficiency & nodal anchor | `ttsmResidual_shift_invariant_of_indep`, `forcedOscillator_ttsm_unique_with_anchor` |
 | §4.4 Extension to $k$-torus systems | `kTorusDiffOp`, `kTorusResidual`, `kTorusResidual_two_eq_ttsmNodalResidual`, `kTorusDiffOp_consistent_odd` |
-| §5 Lemma 5.1 (`lem:consistency`): consistency | `existsUnique_torusTrigInterpolant`, `torusTrigPoly_diff_exact_odd`, `lemma_5_1_consistency_odd` |
+| §5 Lemma 5.1 (`lem:consistency`): consistency | `existsUnique_torusTrigInterpolant`, `torusTrigPoly_diff_exact_odd`, `lemma_5_1_consistency_odd`; counterexample `erratum_even_grid_inconsistent` |
 | §5 Lemma 5.1 (`eq:algebraic-rate`): algebraic rate | `lemma_5_1_algebraic_Cs_log` (sharp $C^s$), `lemma_5_1_algebraic_Cs_succ` ($C^{s+1}$); counterexample `erratum_algebraic_rate_no_log_false` |
 | §5 Lemma 5.1 (`eq:spectral-rate`): spectral rate | `lemma_5_1_spectral_half_rho`, `lemma_5_1_spectral_sub_half_rho`, `lemma_5_1_spectral_wider_strip`; counterexample `erratum_spectral_rate_literal_false` |
 | §5 Theorem 5.2 (`thm:convergence`, `eq:convergence-algebraic`, `eq:convergence-spectral`) | `theorem_5_2_algebraic_Cs_log`, `theorem_5_2_algebraic_Cs_succ`, `theorem_5_2_spectral_half_rho`, `theorem_5_2_spectral_sub_half_rho`, `theorem_5_2_spectral_wider_strip`, `theorem_5_2_linear_*`; counterexamples `erratum_convergence_spectral_literal_false`, `erratum_global_uniqueness_false` |

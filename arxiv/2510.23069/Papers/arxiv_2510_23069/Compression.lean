@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laura Rinaldi, Alvise Sommariva, Marco
    Vianello, "Effective numerical integration on complex shaped elements by discrete signed
-   measures", arXiv:2510.23069, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
+   measures", arXiv:2510.23069v1, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -67,14 +67,23 @@ with node containment `x i ∈ lam.support` where it is not used.
 
 ## Source correspondence
 
-* `main_arxiv.tex` (Section 2, lines 103-190):
-  - `thm2.1`: `thm2_1`, `thm2_1_moment_system`, `thm2_1_sum_weights`,
+* `main_arxiv.tex` (`arXiv:2510.23069v1`, Section 2, lines 103–190):
+  - Theorem 2.1 (L106–144): `thm2_1`, `thm2_1_moment_system`, `thm2_1_sum_weights`,
     `isPolyDetermining_support_of_orthonormal`, `card_nodes_ge_of_ortho`.
-  - `BM`: `cor_christoffel_bound`, `cor_christoffel_bound_exists_max`.
-  - `stab`: `cor_absCont_stability`.
+  - Corollary 2.1, Eq. (5) (L148–154): `cor_christoffel_bound`, `cor_christoffel_bound_exists_max`.
+  - Corollary 2.1, Eq. (6) (L155–190): `cor_absCont_stability`.
+
+## Formalization Notes
+
+* `thm2_1` explicitly assumes `hμ_int : ∀ q ∈ TauCeti.polynomialsDegLE (Fin d) n, Integrable q μ`,
+  which is implicit in `main_arxiv.tex:116` when `μ.support` may be unbounded and is discharged from
+  boundedness in `cor_christoffel_bound` and `prop_errest_repaired`.
+* `cor_absCont_stability` includes `h_pos : ∀ᵐ z ∂(volume.restrict μ.support), ω z ≠ 0 → 0 < σ z`
+  to exclude Lean's `a / 0 = 0` totalization, matching the implicit a.e. finiteness of `ω^2 / σ` in
+  `main_arxiv.tex:155–158`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,7 +99,7 @@ section Definitions
 /-- A subset `B` of `EuclideanSpace ℝ (Fin d)` is polynomial-determining of degree `n` if every
 multivariate polynomial function of total degree at most `n` vanishing on `B` vanishes identically
 on `EuclideanSpace ℝ (Fin d)`. -/
-def IsPolyDetermining (d n : ℕ) (B : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+@[expose] def IsPolyDetermining (d n : ℕ) (B : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   ∀ q ∈ TauCeti.polynomialsDegLE (Fin d) n, (∀ x ∈ B, q x = 0) → ∀ x, q x = 0
 
 /-- Definitional equation for `IsPolyDetermining`. -/
@@ -128,7 +137,7 @@ theorem IsPolyDetermining.nonempty {d n : ℕ} {B : Set (EuclideanSpace ℝ (Fin
 
 /-- Vandermonde-like evaluation matrix `V_{ij} = p_j(x_i)` for a family of functions `p` and
 quadrature nodes `x`. -/
-def vandermondeMatrix {d : ℕ} {ι κ : Type*}
+@[expose] def vandermondeMatrix {d : ℕ} {ι κ : Type*}
     (p : κ → EuclideanSpace ℝ (Fin d) → ℝ) (x : ι → EuclideanSpace ℝ (Fin d)) :
     Matrix ι κ ℝ :=
   Matrix.of fun i j ↦ p j (x i)
@@ -145,7 +154,7 @@ theorem vandermondeMatrix_apply {d : ℕ} {ι κ : Type*}
   rfl
 
 /-- Moment vector `m_j = ∫ x in μ.support, p_j(x) ∂μ` of a measure `μ` against a family `p`. -/
-def momentVec {d : ℕ} {κ : Type*} (μ : Measure (EuclideanSpace ℝ (Fin d)))
+@[expose] def momentVec {d : ℕ} {κ : Type*} (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (p : κ → EuclideanSpace ℝ (Fin d) → ℝ) : κ → ℝ :=
   fun j ↦ ∫ x in μ.support, p j x ∂μ
 
@@ -161,7 +170,7 @@ theorem momentVec_apply {d : ℕ} {κ : Type*} (μ : Measure (EuclideanSpace ℝ
   rfl
 
 /-- Compression weights `w_i = u_i * ∑ j, p_j(x_i) * m_j`, corresponding to `D(u) V m`. -/
-def cheapWeights {d : ℕ} {ι κ : Type*} [Fintype κ]
+@[expose] def cheapWeights {d : ℕ} {ι κ : Type*} [Fintype κ]
     (u : ι → ℝ) (p : κ → EuclideanSpace ℝ (Fin d) → ℝ)
     (x : ι → EuclideanSpace ℝ (Fin d)) (m : κ → ℝ) : ι → ℝ :=
   fun i ↦ u i * ∑ j, p j (x i) * m j
@@ -205,7 +214,7 @@ theorem cheapWeights_zero {d : ℕ} {ι κ : Type*} [Fintype κ]
 
 /-- Diagonal of the reproducing kernel (reciprocal Christoffel function)
 `K_n(x, x) = ∑ j, p_j(x)^2`. -/
-def christoffelDiag {d : ℕ} {κ : Type*} [Fintype κ]
+@[expose] def christoffelDiag {d : ℕ} {κ : Type*} [Fintype κ]
     (p : κ → EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ j, p j x ^ 2
 
@@ -227,7 +236,7 @@ theorem christoffelDiag_nonneg {d : ℕ} {κ : Type*} [Fintype κ]
 
 /-- Best uniform approximation error of a function `f` continuous on a closed bounded subset `S`
 by multivariate polynomials of total degree at most `n`. -/
-def bestUniformPolyError {d : ℕ} (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def bestUniformPolyError {d : ℕ} (S : Set (EuclideanSpace ℝ (Fin d)))
     (hS_closed : IsClosed S) (hS_bdd : Bornology.IsBounded S) (n : ℕ)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (hf : ContinuousOn f S) : ℝ :=
   @MvPolynomial.bestPolyError (Fin d) S

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amaresh Mahato, Sampad Das, and Manasi
-   Mandal, "A Study of S-primary Ideals in Commutative Semirings", arXiv:2512.24800,
+   Mandal, "A Study of S-primary Ideals in Commutative Semirings", arXiv:2512.24800v1,
    https://arxiv.org/abs/2512.24800v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,13 +17,14 @@ public import Mathlib.RingTheory.Localization.Basic
 import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.Algebra.MvPolynomial.Division
 import Mathlib.Algebra.MvPolynomial.Eval
+import Mathlib.RingTheory.Ideal.NatInt
 
 /-!
 # Localization Contraction, Minimal `S`-`k`-Primary Decomposition Uniqueness, and `S`-Radicals
 
 Formalization of homomorphic colon transport, localization contraction `sContraction`, minimal
 `S`-`k`-primary decompositions and their uniqueness theorem, and the `S`-radical `sRadical` in
-commutative semirings from `main.tex` (`arXiv:2512.24800`).
+commutative semirings from `main.tex` (`arXiv:2512.24800v1`).
 
 ## Main declarations
 
@@ -55,34 +56,35 @@ commutative semirings from `main.tex` (`arXiv:2512.24800`).
 
 ## Source correspondence
 
-* `arXiv:2512.24800` (`main.tex`):
-  - Proposition (lines 322–329): `IsSKPrimary.colon_map_isKPrimary`,
+* `arXiv:2512.24800v1` (`main.tex`):
+  - Proposition 1.11 (lines 322–329): `IsSKPrimary.colon_map_isKPrimary`,
     `colon_map_isKPrimary_witness_int`.
-  - Note (lines 347–362): `map_comap_colon_eq_of_surjective`, `map_comap_colon_eq_of_ringEquiv`.
-  - Proposition (lines 363–369): `IsSKPrimary.colon_mul_isSKPrimary`,
+  - Note 1.12 (lines 347–362): `map_comap_colon_eq_of_surjective`,
+    `map_comap_colon_eq_of_ringEquiv`.
+  - Proposition 1.13 (lines 363–369): `IsSKPrimary.colon_mul_isSKPrimary`,
     `colon_mul_isSKPrimary_witness_int`.
   - Localization contraction & minimal `S`-`k`-primary decomposition (lines 379–405):
     `sContraction`, `mem_sContraction_iff`, `sContraction_bot_submonoid`,
     `IsSKPrimaryDecomposition`, `isSKPrimaryDecomposition_bot_iff`,
     `IsMinimalSKPrimaryDecomposition`,
     `isMinimalSKPrimaryDecomposition_bot_iff_isMinimalPrimaryDecomposition`.
-  - Lemma 6 (`\label{6}`, lines 408–419): `IsSPPrimary.sContraction_isPPrimary`,
+  - Lemma 1.14 (lines 408–419): `IsSPPrimary.sContraction_isPPrimary`,
     `IsSKPPrimary.sContraction_isPPrimary`, `sContraction_isPPrimary_witness_int`.
-  - Uniqueness Theorem (lines 420–437): `IsSPrime.isPrime_map_localization`,
+  - Theorem 1.15 (Uniqueness Theorem, lines 420–437): `IsSPrime.isPrime_map_localization`,
     `IsMinimalSKPrimaryDecomposition.sContraction_radical_eq_iff`,
     `IsMinimalSKPrimaryDecomposition.setOf_sContraction_radical_eq`,
     `IsMinimalSKPrimaryDecomposition.image_sContraction_radical_eq`.
-  - Section 2, Definition & Example (lines 440–458): `sRadical`, `mem_sRadical_iff_pos`,
+  - Section 2, Definition 2.1 & Example 2.2 (lines 440–458): `sRadical`, `mem_sRadical_iff_pos`,
     `sRadical_eq_sContraction_radical`, `sRadical_powers_two_span_eighteen_nat`.
-  - Theorem 3 (`\label{3}`, lines 475–494): `IsSPrime.isPrime_sRadical`.
-  - Theorem 4 (`\label{4}`, lines 495–512): `IsSPrimary.isPrime_sRadical`.
-  - Remark (lines 514–516): `IsSPPrimary.sRadical_eq`.
+  - Theorem 2.3 (lines 475–494): `IsSPrime.isPrime_sRadical`.
+  - Theorem 2.4 (lines 495–512): `IsSPrimary.isPrime_sRadical`.
+  - Remark 2.5 (lines 514–516): `IsSPPrimary.sRadical_eq`.
 
 ## Formalization notes
 
 * In the definition of a minimal `S`-`k`-primary decomposition (lines 400–401), the irredundancy
   condition is written with reversed inclusion `S(A_i) ⊈ ⋂_{j ≠ i} S(A_j)`, whereas the proof of
-  the Uniqueness Theorem (line 434) uses `x_i ∈ (⋂_{j ≠ i} S(A_j)) \ S(A_i)`, i.e.,
+  Theorem 1.15 (line 434) uses `x_i ∈ (⋂_{j ≠ i} S(A_j)) \ S(A_i)`, i.e.,
   `¬ (t.erase A).inf (sContraction S) ≤ sContraction S A`. On `ℤ` with `S = Submonoid.powers 2`,
   `exists_redundant_component_satisfying_reversed_inclusion` exhibits `A₁ = span {12}`,
   `A₂ = span {36}`, and `A₃ = span {5}` satisfying the reversed inequality for every component
@@ -95,7 +97,7 @@ commutative semirings from `main.tex` (`arXiv:2512.24800`).
   line 434.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_24800
 
@@ -256,7 +258,7 @@ variable {R : Type*} [CommSemiring R]
 
 /-- The localization contraction `S(I) = (I.map (algebraMap R (Localization S))).comap
 (algebraMap R (Localization S))` of an ideal `I` with respect to `S : Submonoid R`. -/
-noncomputable def sContraction (S : Submonoid R) (I : Ideal R) : Ideal R :=
+@[expose] noncomputable def sContraction (S : Submonoid R) (I : Ideal R) : Ideal R :=
   (I.map (algebraMap R (Localization S))).comap (algebraMap R (Localization S))
 
 /-- Definitional expansion of `sContraction`. -/
@@ -438,15 +440,16 @@ theorem IsSKPPrimary.sContraction_isPPrimary {A P : Ideal R} {S : Submonoid R}
 
 /-- A finite family `t : Finset (Ideal R)` is an `S`-`k`-primary decomposition of `I` when
 `t.inf id = I` and every `Q ∈ t` is `S`-`k`-primary. -/
-def IsSKPrimaryDecomposition (I : Ideal R) (S : Submonoid R) (t : Finset (Ideal R)) : Prop :=
+@[expose] def IsSKPrimaryDecomposition (I : Ideal R) (S : Submonoid R)
+    (t : Finset (Ideal R)) : Prop :=
   t.inf id = I ∧ ∀ Q ∈ t, IsSKPrimary Q S
 
 /-- Definitional expansion of `IsSKPrimaryDecomposition`. -/
 theorem isSKPrimaryDecomposition_def (I : Ideal R) (S : Submonoid R) (t : Finset (Ideal R)) :
     IsSKPrimaryDecomposition I S t = (t.inf id = I ∧ ∀ Q ∈ t, IsSKPrimary Q S) := rfl
 
-/-- Simplification characterization of `IsSKPrimaryDecomposition`. -/
-@[simp, grind =]
+/-- Equivalence characterization of `IsSKPrimaryDecomposition`. -/
+@[grind =]
 theorem isSKPrimaryDecomposition_iff {I : Ideal R} {S : Submonoid R} {t : Finset (Ideal R)} :
     IsSKPrimaryDecomposition I S t ↔ t.inf id = I ∧ ∀ Q ∈ t, IsSKPrimary Q S := Iff.rfl
 
@@ -454,7 +457,7 @@ theorem isSKPrimaryDecomposition_iff {I : Ideal R} {S : Submonoid R} {t : Finset
 it is an `S`-`k`-primary decomposition of `I`, the contracted radicals `sContraction S A.radical`
 for `A ∈ t` are pairwise distinct, and no `sContraction S A` contains the intersection of
 `sContraction S B` for `B ∈ t.erase A`. -/
-def IsMinimalSKPrimaryDecomposition (I : Ideal R) (S : Submonoid R)
+@[expose] def IsMinimalSKPrimaryDecomposition (I : Ideal R) (S : Submonoid R)
     (t : Finset (Ideal R)) : Prop :=
   IsSKPrimaryDecomposition I S t ∧
     (t : Set (Ideal R)).Pairwise (fun A B ↦ sContraction S A.radical ≠ sContraction S B.radical) ∧
@@ -469,8 +472,8 @@ theorem isMinimalSKPrimaryDecomposition_def (I : Ideal R) (S : Submonoid R)
           (fun A B ↦ sContraction S A.radical ≠ sContraction S B.radical) ∧
         ∀ A ∈ t, ¬ (t.erase A).inf (sContraction S) ≤ sContraction S A) := rfl
 
-/-- Simplification characterization of `IsMinimalSKPrimaryDecomposition`. -/
-@[simp, grind =]
+/-- Equivalence characterization of `IsMinimalSKPrimaryDecomposition`. -/
+@[grind =]
 theorem isMinimalSKPrimaryDecomposition_iff {I : Ideal R} {S : Submonoid R}
     {t : Finset (Ideal R)} :
     IsMinimalSKPrimaryDecomposition I S t ↔
@@ -1171,7 +1174,7 @@ variable {R : Type*} [CommSemiring R]
 
 /-- The `S`-radical `√[S]{I} = {a : R | ∃ s ∈ S, ∃ n : ℕ, s * a ^ n ∈ I}` of an ideal `I` of a
 commutative semiring `R` with respect to `S : Submonoid R`. -/
-def sRadical (S : Submonoid R) (I : Ideal R) : Ideal R where
+@[expose] def sRadical (S : Submonoid R) (I : Ideal R) : Ideal R where
   carrier := {a : R | ∃ s ∈ S, ∃ n : ℕ, s * a ^ n ∈ I}
   zero_mem' := ⟨1, S.one_mem, 1, by simp only [pow_one, mul_zero, zero_mem]⟩
   add_mem' := by

@@ -68,15 +68,15 @@ computing `initBeta`, `initRadius`, and sufficient scale on
 ## Source correspondence
 
 Corresponds to `A07_paper1.tex` (`arXiv:2501.14440v1`), Section 3:
-- Theorem 3.2 (`\label{thm:sourav}`, lines 383–392): `chatterjee_localPL_gradientFlow`,
+- Theorem 3.2 (Chatterjee 2022, lines 383–392): `chatterjee_localPL_gradientFlow`,
   `chatterjee_localPL_gradientFlow_on_weights` (strictly generalizes `p ≥ 1` to `p : ℕ` without
   redundant `0 < p`, since `4 * F x₀ < r ^ 2 * α` is vacuous when `p = 0`).
-- Theorem 3.1 (`\label{thm:gradient_flow}`, lines 372–380, proof lines 396–507):
-  `minSingularValue_suffixWeightProduct_sq_ge` (Eq. 3.6 `\label{eqn:sgmin_weights}`),
-  `localPL_relativeLoss_on_closedBall` (Eq. 3.7 `\label{eqn:gnn_alpha_bnd}`), and
+- Theorem 3.1 (lines 372–380, proof lines 396–507):
+  `minSingularValue_suffixWeightProduct_sq_ge` (Eq. 3.6),
+  `localPL_relativeLoss_on_closedBall` (Eq. 3.7), and
   `gradientFlow_convergence` (strictly generalizes to arbitrary `S : Matrix V V ℝ` and arbitrary
   `W₀ 0` satisfying the initial excess-loss bound `hsuff`).
-- Remark 3.3 (`\label{rem:initialisation}`, lines 509–516): `rectDiagMatrix`,
+- Remark 3.3 (lines 508–516): `rectDiagMatrix`,
   `diagonalInitWeights`, `diagonal_init_convergence`.
 - Remark 3.4 (lines 527–529): `smallestPosSingularValue_pos_iff`,
   `gradientFlow_rankDeficient_shift_witness`.
@@ -130,7 +130,7 @@ private theorem localPL_global_gradientFlow_sInf {E : Type*} [NormedAddCommGroup
       (fun t ht ↦ ⟨Set.mem_univ _, (hφ_sol t ht).2.1.hasDerivWithinAt⟩)
       (hψ0.trans hφ0.symm)
 
-/-- Theorem 3.2 (`\label{thm:sourav}`, Chatterjee 2022): local Polyak–Łojasiewicz convergence of
+/-- Theorem 3.2 (Chatterjee 2022, `A07_paper1.tex:383–392`): local Polyak–Łojasiewicz convergence of
 gradient flow for a non-negative `C²` objective `F : EuclideanSpace ℝ (Fin p) → ℝ`.
 (Stated for all `p : ℕ` without redundant `0 < p`; the strict inequality `4 * F x₀ < r ^ 2 * α`
 is only satisfiable when `p > 0`.) -/
@@ -708,6 +708,7 @@ section MainTheorem
 
 /-- Exponential convergence and uniqueness predicate for linear GNN gradient flow on `[0, ∞)`
 with decay rate `α`. -/
+@[nolint defsWithUnderscore]
 abbrev HasExpGradientFlowConv {V L : Type*} [Fintype V] [Fintype L]
     {H : ℕ} {d : Fin (H + 2) → ℕ}
     (X : Matrix (Fin (d 0)) V ℝ) (S : Matrix V V ℝ) (ι : L → V)
@@ -820,7 +821,7 @@ theorem gradientFlow_convergence {V L : Type*} [Fintype V] [DecidableEq V] [Fint
         (by rw [hW'_ode.1, hW_ode.1])
     exact (weightsVecEquiv H d).injective (heq_vec ht)
 
-/-- Theorem 3.1 (`\label{thm:gradient_flow}`, literal `W₁(0) = 0` specialization): when the first
+/-- Theorem 3.1 (`A07_paper1.tex:372–380`, literal `W₁(0) = 0` specialization): when the first
 layer is initialized at `W₀ 0 = 0`, `relativeLoss X S ι Y W₀ = ‖Y‖_F² / m - optimalTrainingLoss`,
 and full-rank upper layers `W₀ j.succ` with `minSingularValue (W₀ (Fin.last H))` sufficiently large
 ensure global existence, uniqueness, ball trapping, and exponential convergence. -/
@@ -857,6 +858,7 @@ end MainTheorem
 section DiagonalInit
 
 /-- Rectangular `(p × q)` diagonal matrix with entry `c` on the main diagonal `i.1 = j.1`. -/
+@[nolint defsWithUnderscore]
 def rectDiagMatrix (p q : ℕ) (c : ℝ) : Matrix (Fin p) (Fin q) ℝ :=
   Matrix.of fun (i : Fin p) (j : Fin q) ↦ if (i : ℕ) = (j : ℕ) then c else 0
 
@@ -951,6 +953,7 @@ theorem minSingularValue_rectDiagMatrix {p q : ℕ} (hp : 0 < p) (hpq : p ≤ q)
 
 /-- The canonical diagonal initialization of Remark 3.3:
 `W₁(0) = 0`, `W_ℓ(0) = diag(1)` for `2 ≤ ℓ ≤ H`, and `W_{H+1}(0) = diag(a)`. -/
+@[nolint defsWithUnderscore]
 def diagonalInitWeights (H : ℕ) (d : Fin (H + 2) → ℕ) (a : ℝ) : Weights H d :=
   fun (ℓ : Fin (H + 1)) ↦
     if (ℓ : ℕ) = 0 then 0

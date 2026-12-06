@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaohao Liu, Heyan Wang, Wenjuan Chen, "The
-   completeness and congruences of quasi-Boolean algebras", arXiv:2510.23094,
+   completeness and congruences of quasi-Boolean algebras", arXiv:2510.23094v1,
    https://arxiv.org/abs/2510.23094. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.Order.Hom.Lattice
 
 This module formalizes Section 2 (and the six-element algebra $\mathbf{6}$ from Section 5) of
 Xiaohao Liu, Heyan Wang, and Wenjuan Chen, *The completeness and congruences of quasi-Boolean
-algebras* (`arXiv:2510.23094`), under standard Lean axioms.
+algebras* (`arXiv:2510.23094v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,25 +51,24 @@ algebras* (`arXiv:2510.23094`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Definitions 2.1–2.3 (`\label{Boolean}`,
-  lines 157–204) & flat `QB`-algebras (line 245): `IsBooleanAlgebraAxioms`,
+* Definitions 2.1–2.3 (lines 157–204) & flat `QB`-algebras (line 245): `IsBooleanAlgebraAxioms`,
   `booleanAlgebraOfAxioms`, `exists_booleanAlgebra_iff_axioms`, `QuasiLattice`,
   `DistribQuasiLattice`, `QuasiBooleanAlgebra`, `IsFlat`.
 * Examples 2.1–2.5 (lines 207–268) & Example 5.1 (lines 606–620): `QB4`, `QB4Bar`, `QBA`, `F3`,
   `F5`, `FlatOdd`, `QB6`.
-* Regular elements, Lemma 2.1 (`\label{Lemma 1}`, lines 270–280), Lemma 2.2 (`\label{Lemma 2}`,
-  lines 282–300), Remark 2.1 (lines 301–303): `IsRegular`, `RegularSubalgebra`, `qle`, `chiCon`,
-  `tauCon`, `QuotChi`, `QuotTau`, `cloud`.
-* `QB`-morphisms, Remark 2.2, Theorem 2.1, Example 2.6 (`\label{Example 3}`,
-  lines 305–318): `QBHom`, `QBEmbedding`, `IsQBEpimorphism`, `QBIso`, `qb4IsoQB4Bar`,
-  `subdirectEmbedding`, `quotChiQB4IsoBool`, `quotTauQB4IsoF3`, `qb4EmbeddingBoolProdF3`.
+* Regular elements, Lemma 2.1 (lines 270–280), Lemma 2.2 (lines 282–300), Remark 2.1
+  (lines 301–303): `IsRegular`, `RegularSubalgebra`, `qle`, `chiCon`, `tauCon`, `QuotChi`,
+  `QuotTau`, `cloud`.
+* `QB`-morphisms, Remark 2.2, Theorem 2.1, Example 2.6 (lines 305–318): `QBHom`, `QBEmbedding`,
+  `IsQBEpimorphism`, `QBIso`, `qb4IsoQB4Bar`, `subdirectEmbedding`, `quotChiQB4IsoBool`,
+  `quotTauQB4IsoF3`, `qb4EmbeddingBoolProdF3`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23094
 
@@ -192,7 +191,7 @@ theorem BooleanAlgebra.isBooleanAlgebraAxioms (B : Type*) [BooleanAlgebra B] :
   sup_compl _ := sup_compl_eq_top; inf_compl _ := inf_compl_eq_bot
 
 /-- Construct a Mathlib `BooleanAlgebra` from `(B1)–(B4)` preserving operations definitionally. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def booleanAlgebraOfAxioms {B : Type*} [Max B] [Min B] [Compl B] [Bot B] [Top B]
     (h : IsBooleanAlgebraAxioms B) : BooleanAlgebra B :=
   let lat : Lattice B := Lattice.mk' h.sup_comm (fun a b c ↦ (h.sup_assoc a b c).symm)
@@ -252,7 +251,7 @@ instance instQuasiBooleanAlgebraOfBooleanAlgebra {B : Type*} [BooleanAlgebra B] 
 
 /-- Construct a flat quasi-Boolean algebra on `F` (`⊥ = ⊤ = z`, constant binary ops `z`) from an
 involution `c` fixing `z`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def QuasiBooleanAlgebra.ofFlat {F : Type*} (z : F) (c : F → F) (hz : c z = z)
     (hinv : ∀ x : F, c (c x) = x) : QuasiBooleanAlgebra F where
   max _ _ := z; min _ _ := z; compl := c; bot := z; top := z
@@ -264,7 +263,7 @@ def QuasiBooleanAlgebra.ofFlat {F : Type*} (z : F) (c : F → F) (hz : c z = z)
   compl_inf_self _ := hz; compl_compl := hinv
 
 /-- Transfer a `QuasiBooleanAlgebra` structure along a surjective map preserving operations. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def QuasiBooleanAlgebra.ofSurjective {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁]
     [Max Q₂] [Min Q₂] [Compl Q₂] [Bot Q₂] [Top Q₂] (f : Q₁ → Q₂) (hf : Function.Surjective f)
     (hsup : ∀ x y, f (x ⊔ y) = f x ⊔ f y) (hinf : ∀ x y, f (x ⊓ y) = f x ⊓ f y)
@@ -386,7 +385,7 @@ private lemma eq_compl_of_idem_compl {a b : Q} (ha : a ⊔ a = a) (hb : b ⊔ b 
 end QuasiBooleanIdentities
 
 /-- A quasi-Boolean algebra `Q` is flat if `⊤ = ⊥` (`1 = 0`). -/
-def IsFlat (Q : Type*) [QuasiBooleanAlgebra Q] : Prop := (⊤ : Q) = ⊥
+@[expose] def IsFlat (Q : Type*) [QuasiBooleanAlgebra Q] : Prop := (⊤ : Q) = ⊥
 theorem isFlat_def (Q : Type*) [QuasiBooleanAlgebra Q] : IsFlat Q = ((⊤ : Q) = ⊥) := rfl
 @[simp, grind =] theorem isFlat_iff (Q : Type*) [QuasiBooleanAlgebra Q] :
     IsFlat Q ↔ (⊤ : Q) = ⊥ := Iff.rfl
@@ -411,13 +410,13 @@ theorem inf_eq_bot_of_isFlat {Q : Type*} [QuasiBooleanAlgebra Q] (h : IsFlat Q) 
 /-! ### 3. Regular and irregular elements and the regular Boolean subalgebra -/
 
 /-- An element `x` of a quasi-Boolean algebra is regular if `x ⊔ x = x`. -/
-def IsRegular {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) : Prop := x ⊔ x = x
+@[expose] def IsRegular {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) : Prop := x ⊔ x = x
 /-- An element `x` of a quasi-Boolean algebra is irregular if it is not regular. -/
-def IsIrregular {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) : Prop := ¬ IsRegular x
+@[expose] def IsIrregular {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) : Prop := ¬ IsRegular x
 /-- The set $\mathscr{R}(Q)$ of all regular elements of a quasi-Boolean algebra `Q`. -/
-def regularSet (Q : Type*) [QuasiBooleanAlgebra Q] : Set Q := {x | IsRegular x}
+@[expose] def regularSet (Q : Type*) [QuasiBooleanAlgebra Q] : Set Q := {x | IsRegular x}
 /-- The set $\mathscr{IR}(Q)$ of all irregular elements of a quasi-Boolean algebra `Q`. -/
-def irregularSet (Q : Type*) [QuasiBooleanAlgebra Q] : Set Q := {x | IsIrregular x}
+@[expose] def irregularSet (Q : Type*) [QuasiBooleanAlgebra Q] : Set Q := {x | IsIrregular x}
 theorem regularSet_def (Q : Type*) [QuasiBooleanAlgebra Q] : regularSet Q = {x | IsRegular x} :=
   rfl
 theorem irregularSet_def (Q : Type*) [QuasiBooleanAlgebra Q] :
@@ -470,7 +469,7 @@ theorem isRegular_of_booleanAlgebra {B : Type*} [BooleanAlgebra B] (x : B) : IsR
 
 /-- A quasi-Boolean algebra in which every element is regular carries a canonical `BooleanAlgebra`
 structure with the same operations. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def booleanAlgebraOfForallIsRegular {Q : Type*} [QuasiBooleanAlgebra Q]
     (hreg : ∀ x : Q, IsRegular x) : BooleanAlgebra Q :=
   booleanAlgebraOfAxioms
@@ -495,7 +494,8 @@ attribute [coe] RegularSubalgebra.val
 
 namespace RegularSubalgebra
 /-- Canonical equivalence between `RegularSubalgebra Q` and `regularSet Q`. -/
-def equivRegularSet (Q : Type*) [QuasiBooleanAlgebra Q] : RegularSubalgebra Q ≃ regularSet Q :=
+@[expose] def equivRegularSet (Q : Type*) [QuasiBooleanAlgebra Q] :
+    RegularSubalgebra Q ≃ regularSet Q :=
   ⟨fun x ↦ ⟨x.val, x.property⟩, fun x ↦ ⟨x.1, x.2⟩,
    fun x ↦ by cases x; rfl, fun x ↦ by cases x; rfl⟩
 
@@ -562,7 +562,7 @@ end RegularSubalgebra
 /-! ### 4. The canonical quasi-order and its algebraic properties -/
 
 /-- The canonical quasi-order on a quasi-Boolean algebra: `qle x y` holds iff `x ⊔ y = y ⊔ y`. -/
-def qle {Q : Type*} [QuasiBooleanAlgebra Q] (x y : Q) : Prop := x ⊔ y = y ⊔ y
+@[expose] def qle {Q : Type*} [QuasiBooleanAlgebra Q] (x y : Q) : Prop := x ⊔ y = y ⊔ y
 
 section QuasiOrder
 variable {Q : Type*} [QuasiBooleanAlgebra Q]
@@ -667,7 +667,7 @@ structure QBHom (Q₁ Q₂ : Type*) [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlge
 
 namespace QBHom
 /-- The identity `QB`-homomorphism on `Q`. -/
-def id (Q : Type*) [QuasiBooleanAlgebra Q] : QBHom Q Q :=
+@[expose] def id (Q : Type*) [QuasiBooleanAlgebra Q] : QBHom Q Q :=
   ⟨_root_.id, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩
 
 section Basic
@@ -699,7 +699,7 @@ protected theorem map_compl (f : QBHom Q₁ Q₂) (x : Q₁) : f xᶜ = (f x)ᶜ
 @[simp, grind =] theorem id_apply (x : Q₁) : QBHom.id Q₁ x = x := rfl
 
 /-- Composition of `QB`-homomorphisms. -/
-def comp (g : QBHom Q₂ Q₃) (f : QBHom Q₁ Q₂) : QBHom Q₁ Q₃ :=
+@[expose] def comp (g : QBHom Q₂ Q₃) (f : QBHom Q₁ Q₂) : QBHom Q₁ Q₃ :=
   ⟨fun x ↦ g (f x), fun _ _ ↦ by simp, fun _ _ ↦ by simp, fun _ ↦ by simp, by simp⟩
 @[simp, grind =] theorem comp_apply (g : QBHom Q₂ Q₃) (f : QBHom Q₁ Q₂) (x : Q₁) :
     g.comp f x = g (f x) := rfl
@@ -707,7 +707,7 @@ end Basic
 end QBHom
 
 /-- A `QB`-epimorphism is a surjective `QB`-homomorphism. -/
-def IsQBEpimorphism {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
+@[expose] def IsQBEpimorphism {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
     (f : QBHom Q₁ Q₂) : Prop := Function.Surjective f
 theorem isQBEpimorphism_def {Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
     (f : QBHom Q₁ Q₂) : IsQBEpimorphism f = Function.Surjective f := rfl
@@ -723,10 +723,11 @@ structure QBEmbedding (Q₁ Q₂ : Type*) [QuasiBooleanAlgebra Q₁] [QuasiBoole
 
 namespace QBEmbedding
 /-- The identity `QB`-embedding on `Q`. -/
-def refl (Q : Type*) [QuasiBooleanAlgebra Q] : QBEmbedding Q Q :=
+@[expose] def refl (Q : Type*) [QuasiBooleanAlgebra Q] : QBEmbedding Q Q :=
   ⟨QBHom.id Q, Function.injective_id⟩
 /-- Canonical embedding of $\mathscr{R}(\mathbf{Q})$ into `Q`. -/
-def regularSubtype (Q : Type*) [QuasiBooleanAlgebra Q] : QBEmbedding (RegularSubalgebra Q) Q :=
+@[expose] def regularSubtype (Q : Type*) [QuasiBooleanAlgebra Q] :
+    QBEmbedding (RegularSubalgebra Q) Q :=
   ⟨⟨RegularSubalgebra.val, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩,
    fun _ _ h ↦ RegularSubalgebra.ext h⟩
 
@@ -766,13 +767,13 @@ theorem injective (f : QBEmbedding Q₁ Q₂) : Function.Injective f := f.inj'
   rfl
 
 /-- Composition of `QB`-embeddings. -/
-def trans (f : QBEmbedding Q₁ Q₂) (g : QBEmbedding Q₂ Q₃) : QBEmbedding Q₁ Q₃ :=
+@[expose] def trans (f : QBEmbedding Q₁ Q₂) (g : QBEmbedding Q₂ Q₃) : QBEmbedding Q₁ Q₃ :=
   ⟨g.toQBHom.comp f.toQBHom, g.injective.comp f.injective⟩
 @[simp, grind =] theorem trans_apply (f : QBEmbedding Q₁ Q₂) (g : QBEmbedding Q₂ Q₃) (x : Q₁) :
     f.trans g x = g (f x) := rfl
 
 /-- Restriction of a `QB`-embedding to the regular Boolean subalgebras. -/
-def restrictRegular (f : QBEmbedding Q₁ Q₂) :
+@[expose] def restrictRegular (f : QBEmbedding Q₁ Q₂) :
     QBEmbedding (RegularSubalgebra Q₁) (RegularSubalgebra Q₂) :=
   ⟨⟨fun x ↦ ⟨f x.val, map_isRegular f x.property⟩,
     fun x y ↦ RegularSubalgebra.ext (SupHomClass.map_sup f x.val y.val),
@@ -794,7 +795,7 @@ add_decl_doc QBIso.toQBHom
 
 namespace QBIso
 /-- The identity `QB`-isomorphism on `Q`. -/
-def refl (Q : Type*) [QuasiBooleanAlgebra Q] : QBIso Q Q :=
+@[expose] def refl (Q : Type*) [QuasiBooleanAlgebra Q] : QBIso Q Q :=
   ⟨Equiv.refl Q, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩
 
 section Basic
@@ -821,13 +822,14 @@ instance instQBHomClass : QBHomClass (QBIso Q₁ Q₂) Q₁ Q₂ where
 @[grind =] protected theorem map_top (f : QBIso Q₁ Q₂) : f ⊤ = ⊤ := TopHomClass.map_top f
 @[grind =] protected theorem map_bot (f : QBIso Q₁ Q₂) : f ⊥ = ⊥ := BotHomClass.map_bot f
 /-- View a `QBIso` as a `QBEmbedding`. -/
-def toQBEmbedding (f : QBIso Q₁ Q₂) : QBEmbedding Q₁ Q₂ := ⟨f.toQBHom, f.toEquiv.injective⟩
+@[expose] def toQBEmbedding (f : QBIso Q₁ Q₂) : QBEmbedding Q₁ Q₂ :=
+  ⟨f.toQBHom, f.toEquiv.injective⟩
 @[simp] theorem coe_toQBEmbedding (f : QBIso Q₁ Q₂) : (f.toQBEmbedding : Q₁ → Q₂) = f := rfl
 @[simp] theorem coe_toQBHom (f : QBIso Q₁ Q₂) : (f.toQBHom : Q₁ → Q₂) = f := rfl
 @[simp] theorem coe_toEquiv (f : QBIso Q₁ Q₂) : (f.toEquiv : Q₁ → Q₂) = f := rfl
 
 /-- Inverse of a `QB`-isomorphism. -/
-def symm (f : QBIso Q₁ Q₂) : QBIso Q₂ Q₁ where
+@[expose] def symm (f : QBIso Q₁ Q₂) : QBIso Q₂ Q₁ where
   toEquiv := f.toEquiv.symm
   map_sup' x y := f.toEquiv.injective <| by
     have hf (z : Q₂) : f (f.toEquiv.symm z) = z := f.toEquiv.apply_symm_apply z
@@ -851,7 +853,7 @@ def symm (f : QBIso Q₁ Q₂) : QBIso Q₂ Q₁ where
 @[simp, grind =] theorem refl_apply (x : Q₁) : QBIso.refl Q₁ x = x := rfl
 
 /-- Composition of `QB`-isomorphisms. -/
-def trans (f : QBIso Q₁ Q₂) (g : QBIso Q₂ Q₃) : QBIso Q₁ Q₃ :=
+@[expose] def trans (f : QBIso Q₁ Q₂) (g : QBIso Q₂ Q₃) : QBIso Q₁ Q₃ :=
   ⟨f.toEquiv.trans g.toEquiv, fun _ _ ↦ by simp [Equiv.trans_apply],
    fun _ _ ↦ by simp [Equiv.trans_apply], fun _ ↦ by simp [Equiv.trans_apply],
    by simp [Equiv.trans_apply]⟩
@@ -859,7 +861,8 @@ def trans (f : QBIso Q₁ Q₂) (g : QBIso Q₂ Q₃) : QBIso Q₁ Q₃ :=
     f.trans g x = g (f x) := rfl
 
 /-- Construct a `QB`-isomorphism from a bijective `QB`-homomorphism. -/
-noncomputable def ofBijective {f : QBHom Q₁ Q₂} (hf : Function.Bijective f) : QBIso Q₁ Q₂ :=
+@[expose] noncomputable def ofBijective {f : QBHom Q₁ Q₂} (hf : Function.Bijective f) :
+    QBIso Q₁ Q₂ :=
   ⟨Equiv.ofBijective f hf, f.map_sup', f.map_inf', f.map_compl', f.map_bot'⟩
 @[simp] theorem ofBijective_apply {f : QBHom Q₁ Q₂} (hf : Function.Bijective f) (x : Q₁) :
     ofBijective hf x = f x := rfl
@@ -928,13 +931,13 @@ instance instQuasiBooleanAlgebraProd {Q₁ Q₂ : Type*}
   rw [isRegular_iff, Prod.ext_iff, isRegular_iff, isRegular_iff]; rfl
 
 /-- First projection from a product of quasi-Boolean algebras as a `QBHom`. -/
-def QBHom.fst (Q₁ Q₂ : Type*) [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂] :
+@[expose] def QBHom.fst (Q₁ Q₂ : Type*) [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂] :
     QBHom (Q₁ × Q₂) Q₁ := ⟨Prod.fst, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩
 /-- Second projection from a product of quasi-Boolean algebras as a `QBHom`. -/
-def QBHom.snd (Q₁ Q₂ : Type*) [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂] :
+@[expose] def QBHom.snd (Q₁ Q₂ : Type*) [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂] :
     QBHom (Q₁ × Q₂) Q₂ := ⟨Prod.snd, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩
 /-- Pairing of two `QB`-homomorphisms into a direct product. -/
-def QBHom.prodMk {Q Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q] [QuasiBooleanAlgebra Q₁]
+@[expose] def QBHom.prodMk {Q Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q] [QuasiBooleanAlgebra Q₁]
     [QuasiBooleanAlgebra Q₂] (f : QBHom Q Q₁) (g : QBHom Q Q₂) : QBHom Q (Q₁ × Q₂) :=
   ⟨fun x ↦ (f x, g x), fun x y ↦ Prod.ext (f.map_sup x y) (g.map_sup x y),
    fun x y ↦ Prod.ext (f.map_inf x y) (g.map_inf x y),
@@ -944,8 +947,8 @@ def QBHom.prodMk {Q Q₁ Q₂ : Type*} [QuasiBooleanAlgebra Q] [QuasiBooleanAlge
     QBHom.prodMk f g x = (f x, g x) := rfl
 
 /-- Direct product of two `QB`-isomorphisms. -/
-def QBIso.prodCongr {Q₁ Q₂ R₁ R₂ : Type*} [QuasiBooleanAlgebra Q₁] [QuasiBooleanAlgebra Q₂]
-    [QuasiBooleanAlgebra R₁] [QuasiBooleanAlgebra R₂]
+@[expose] def QBIso.prodCongr {Q₁ Q₂ R₁ R₂ : Type*} [QuasiBooleanAlgebra Q₁]
+    [QuasiBooleanAlgebra Q₂] [QuasiBooleanAlgebra R₁] [QuasiBooleanAlgebra R₂]
     (e₁ : QBIso Q₁ R₁) (e₂ : QBIso Q₂ R₂) : QBIso (Q₁ × Q₂) (R₁ × R₂) :=
   ⟨Equiv.prodCongr e₁.toEquiv e₂.toEquiv,
    fun x y ↦ Prod.ext (SupHomClass.map_sup e₁ x.1 y.1) (SupHomClass.map_sup e₂ x.2 y.2),
@@ -1041,7 +1044,7 @@ instance instInhabited : Inhabited (QBCon Q) := ⟨⊥⟩
     sInf S x y ↔ ∀ θ ∈ S, θ x y := Iff.rfl
 
 /-- Pullback of a congruence along a `QB`-homomorphism. -/
-def comap (f : QBHom Q₁ Q₂) (θ : QBCon Q₂) : QBCon Q₁ :=
+@[expose] def comap (f : QBHom Q₁ Q₂) (θ : QBCon Q₂) : QBCon Q₁ :=
   ⟨⟨fun x y ↦ θ (f x) (f y),
     ⟨fun x ↦ θ.refl (f x), fun h ↦ θ.symm h, fun h₁ h₂ ↦ θ.trans h₁ h₂⟩⟩,
    fun h₁ h₂ ↦ by simpa only [SupHomClass.map_sup] using θ.sup h₁ h₂,
@@ -1050,10 +1053,10 @@ def comap (f : QBHom Q₁ Q₂) (θ : QBCon Q₂) : QBCon Q₁ :=
 @[simp, grind =] theorem comap_apply (f : QBHom Q₁ Q₂) (θ : QBCon Q₂) (x y : Q₁) :
     θ.comap f x y ↔ θ (f x) (f y) := Iff.rfl
 /-- Kernel congruence of a `QB`-homomorphism. -/
-def ker (f : QBHom Q₁ Q₂) : QBCon Q₁ := (⊥ : QBCon Q₂).comap f
+@[expose] def ker (f : QBHom Q₁ Q₂) : QBCon Q₁ := (⊥ : QBCon Q₂).comap f
 @[simp, grind =] theorem ker_apply (f : QBHom Q₁ Q₂) (x y : Q₁) : ker f x y ↔ f x = f y := Iff.rfl
 /-- Product congruence $\theta_1 \times \theta_2$ on $Q_1 \times Q_2$. -/
-def prod (θ₁ : QBCon Q₁) (θ₂ : QBCon Q₂) : QBCon (Q₁ × Q₂) :=
+@[expose] def prod (θ₁ : QBCon Q₁) (θ₂ : QBCon Q₂) : QBCon (Q₁ × Q₂) :=
   ⟨⟨fun p q ↦ θ₁ p.1 q.1 ∧ θ₂ p.2 q.2,
     ⟨fun p ↦ ⟨θ₁.refl p.1, θ₂.refl p.2⟩, fun h ↦ ⟨θ₁.symm h.1, θ₂.symm h.2⟩,
      fun h₁ h₂ ↦ ⟨θ₁.trans h₁.1 h₂.1, θ₂.trans h₁.2 h₂.2⟩⟩⟩,
@@ -1064,7 +1067,7 @@ def prod (θ₁ : QBCon Q₁) (θ₂ : QBCon Q₂) : QBCon (Q₁ × Q₂) :=
     θ₁.prod θ₂ p q ↔ θ₁ p.1 q.1 ∧ θ₂ p.2 q.2 := Iff.rfl
 
 /-- The quotient carrier `Q / θ` of a quasi-Boolean algebra `Q` by a congruence `θ`. -/
-def Quotient (θ : QBCon Q) : Type _ := _root_.Quotient θ.toSetoid
+@[expose] def Quotient (θ : QBCon Q) : Type _ := _root_.Quotient θ.toSetoid
 instance Quotient.instMax (θ : QBCon Q) : Max θ.Quotient :=
   ⟨_root_.Quotient.map₂ (· ⊔ ·) fun _ _ h₁ _ _ h₂ ↦ θ.sup h₁ h₂⟩
 instance Quotient.instMin (θ : QBCon Q) : Min θ.Quotient :=
@@ -1079,7 +1082,7 @@ instance Quotient.instQuasiBooleanAlgebra (θ : QBCon Q) : QuasiBooleanAlgebra �
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) rfl rfl
 
 /-- Canonical quotient `QB`-homomorphism `Q → θ.Quotient` sending `x ↦ x / θ`. -/
-def mkQuot (θ : QBCon Q) : QBHom Q θ.Quotient :=
+@[expose] def mkQuot (θ : QBCon Q) : QBHom Q θ.Quotient :=
   ⟨_root_.Quotient.mk θ.toSetoid, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl, rfl⟩
 theorem mkQuot_surjective (θ : QBCon Q) : Function.Surjective θ.mkQuot :=
   _root_.Quotient.mk_surjective
@@ -1094,7 +1097,7 @@ theorem isQBEpimorphism_mkQuot (θ : QBCon Q) : IsQBEpimorphism θ.mkQuot := θ.
   _root_.Quotient.inductionOn₂ q₁ q₂ h
 
 /-- Universal property of `θ.Quotient`: lift a `QB`-homomorphism constant on `θ`-classes. -/
-def lift (θ : QBCon Q) (f : QBHom Q Q₂) (hf : ∀ x y : Q, θ x y → f x = f y) :
+@[expose] def lift (θ : QBCon Q) (f : QBHom Q Q₂) (hf : ∀ x y : Q, θ x y → f x = f y) :
     QBHom θ.Quotient Q₂ :=
   ⟨_root_.Quotient.lift f hf, fun q₁ q₂ ↦ Quotient.ind₂ (fun x y ↦ f.map_sup x y) q₁ q₂,
    fun q₁ q₂ ↦ Quotient.ind₂ (fun x y ↦ f.map_inf x y) q₁ q₂,
@@ -1105,7 +1108,7 @@ end Basic
 end QBCon
 
 /-- The least congruence on `Q` containing a binary relation `r`. -/
-def qbConGen {Q : Type*} [QuasiBooleanAlgebra Q] (r : Q → Q → Prop) : QBCon Q :=
+@[expose] def qbConGen {Q : Type*} [QuasiBooleanAlgebra Q] (r : Q → Q → Prop) : QBCon Q :=
   sInf {θ : QBCon Q | ∀ x y, r x y → θ x y}
 theorem le_qbConGen {Q : Type*} [QuasiBooleanAlgebra Q] {r : Q → Q → Prop} {x y : Q} (h : r x y) :
     qbConGen r x y := fun _ hθ ↦ hθ x y h
@@ -1113,7 +1116,7 @@ theorem qbConGen_le {Q : Type*} [QuasiBooleanAlgebra Q] {r : Q → Q → Prop} {
     (h : ∀ x y, r x y → θ x y) : qbConGen r ≤ θ := sInf_le h
 
 /-- The relation $\chi = \{\langle x, y \rangle \in Q^2 \mid x \le y \text{ and } y \le x\}$. -/
-def chiRel (Q : Type*) [QuasiBooleanAlgebra Q] (x y : Q) : Prop := qle x y ∧ qle y x
+@[expose] def chiRel (Q : Type*) [QuasiBooleanAlgebra Q] (x y : Q) : Prop := qle x y ∧ qle y x
 theorem chiRel_def (Q : Type*) [QuasiBooleanAlgebra Q] (x y : Q) :
     chiRel Q x y = (qle x y ∧ qle y x) := rfl
 theorem chiRel_iff_sup_self {Q : Type*} [QuasiBooleanAlgebra Q] {x y : Q} :
@@ -1124,13 +1127,13 @@ theorem chiRel_iff_sup_self {Q : Type*} [QuasiBooleanAlgebra Q] {x y : Q} :
 
 /-- The relation $\tau = \{\langle x, y \rangle \in Q^2 \mid x = y \text{ or } x, y \in
 \mathscr{R}(Q)\}$. -/
-def tauRel (Q : Type*) [QuasiBooleanAlgebra Q] (x y : Q) : Prop :=
+@[expose] def tauRel (Q : Type*) [QuasiBooleanAlgebra Q] (x y : Q) : Prop :=
   x = y ∨ (IsRegular x ∧ IsRegular y)
 theorem tauRel_def (Q : Type*) [QuasiBooleanAlgebra Q] (x y : Q) :
     tauRel Q x y = (x = y ∨ (IsRegular x ∧ IsRegular y)) := rfl
 
 /-- The canonical congruence $\chi$ on `Q` whose quotient is Boolean. -/
-def chiCon (Q : Type*) [QuasiBooleanAlgebra Q] : QBCon Q :=
+@[expose] def chiCon (Q : Type*) [QuasiBooleanAlgebra Q] : QBCon Q :=
   ⟨⟨chiRel Q, ⟨fun x ↦ ⟨qle_refl x, qle_refl x⟩, fun h ↦ ⟨h.2, h.1⟩,
     fun h₁ h₂ ↦ ⟨qle_trans h₁.1 h₂.1, qle_trans h₂.2 h₁.2⟩⟩⟩,
    fun h₁ h₂ ↦ ⟨qle_sup_of_qle h₁.1 h₂.1, qle_sup_of_qle h₁.2 h₂.2⟩,
@@ -1138,7 +1141,7 @@ def chiCon (Q : Type*) [QuasiBooleanAlgebra Q] : QBCon Q :=
    fun h ↦ ⟨qle_compl_of_qle h.2, qle_compl_of_qle h.1⟩⟩
 
 /-- The canonical congruence $\tau$ on `Q` collapsing all regular elements into a single class. -/
-def tauCon (Q : Type*) [QuasiBooleanAlgebra Q] : QBCon Q :=
+@[expose] def tauCon (Q : Type*) [QuasiBooleanAlgebra Q] : QBCon Q :=
   ⟨⟨tauRel Q, ⟨fun _ ↦ Or.inl rfl,
     fun h ↦ h.elim (fun hxy ↦ Or.inl hxy.symm) (fun ⟨hx, hy⟩ ↦ Or.inr ⟨hy, hx⟩),
     fun h₁ h₂ ↦ by
@@ -1172,7 +1175,7 @@ instance instBooleanAlgebraQuotChi (Q : Type*) [QuasiBooleanAlgebra Q] :
     BooleanAlgebra (QuotChi Q) := booleanAlgebraOfForallIsRegular isRegular_quotChi
 
 /-- Canonical `QB`-isomorphism between $\mathbf{Q}/\chi$ and $\mathscr{R}(\mathbf{Q})$. -/
-def quotChiIsoRegular (Q : Type*) [QuasiBooleanAlgebra Q] :
+@[expose] def quotChiIsoRegular (Q : Type*) [QuasiBooleanAlgebra Q] :
     QBIso (QuotChi Q) (RegularSubalgebra Q) :=
   let toReg : QBHom Q (RegularSubalgebra Q) :=
     ⟨fun x ↦ ⟨x ⊔ x, isRegular_sup_self x⟩,
@@ -1204,7 +1207,7 @@ theorem isFlat_quotTau (Q : Type*) [QuasiBooleanAlgebra Q] : IsFlat (QuotTau Q) 
   rw [QBCon.mkQuot_eq_iff, tauCon_iff]; exact Or.inr ⟨isRegular_top, isRegular_bot⟩
 
 /-- The cloud $x/\chi = \{y \in Q \mid \langle x, y \rangle \in \chi\}$ of `x` in `Q`. -/
-def cloud {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) : Set Q := {y : Q | chiCon Q x y}
+@[expose] def cloud {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) : Set Q := {y : Q | chiCon Q x y}
 theorem cloud_def {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) :
     cloud x = {y : Q | chiCon Q x y} := rfl
 theorem mem_cloud_iff_chiCon {Q : Type*} [QuasiBooleanAlgebra Q] {x y : Q} :
@@ -1220,7 +1223,7 @@ theorem cloud_eq_cloud_iff {Q : Type*} [QuasiBooleanAlgebra Q] {x y : Q} :
   ⟨fun h ↦ mem_cloud_iff.mp (h ▸ self_mem_cloud y), fun h ↦ by ext; simp [h]⟩
 
 /-- Canonical subdirect `QB`-embedding of `Q` into $\mathbf{Q}/\chi \times \mathbf{Q}/\tau$. -/
-def subdirectEmbedding (Q : Type*) [QuasiBooleanAlgebra Q] :
+@[expose] def subdirectEmbedding (Q : Type*) [QuasiBooleanAlgebra Q] :
     QBEmbedding Q (QuotChi Q × QuotTau Q) where
   toQBHom := QBHom.prodMk (chiCon Q).mkQuot (tauCon Q).mkQuot
   inj' x y h := by
@@ -1254,7 +1257,7 @@ theorem not_isFlat : ¬ IsFlat QB2 := by rintro ⟨⟩
 end QB2
 theorem card_QB2 : Fintype.card QB2 = 2 := QB2.card_eq
 /-- Canonical `QB`-isomorphism between $\mathbf{2}$ (`QB2`) and `Bool`. -/
-def qb2IsoBool : QBIso QB2 Bool :=
+@[expose] def qb2IsoBool : QBIso QB2 Bool :=
   ⟨⟨fun | .zero => false | .one => true, fun b ↦ cond b .one .zero,
     fun x ↦ by cases x <;> rfl, fun b ↦ by cases b <;> rfl⟩,
    by decide, by decide, by decide, rfl⟩
@@ -1305,7 +1308,7 @@ theorem not_isFlat : ¬ IsFlat QB4Bar := by rintro ⟨⟩
 end QB4Bar
 theorem card_QB4Bar : Fintype.card QB4Bar = 4 := QB4Bar.card_eq
 /-- Explicit `QB`-isomorphism between $\mathbf{4}$ and $\bar{\mathbf{4}}$ swapping `a` and `b`. -/
-def qb4IsoQB4Bar : QBIso QB4 QB4Bar :=
+@[expose] def qb4IsoQB4Bar : QBIso QB4 QB4Bar :=
   ⟨⟨fun | .zero => .zero | .a => .b | .b => .a | .one => .one,
     fun | .zero => .zero | .a => .b | .b => .a | .one => .one,
     fun x ↦ by cases x <;> rfl, fun y ↦ by cases y <;> rfl⟩,
@@ -1378,7 +1381,7 @@ self-complementary zero element and `k` complementary pairs of irregular element
 inductive FlatOdd (k : ℕ) : Type | zero | pos (i : Fin k) | neg (i : Fin k) deriving DecidableEq
 namespace FlatOdd
 /-- Equivalence between `FlatOdd k` and `Option (Fin k ⊕ Fin k)`. -/
-def equivOptionSum (k : ℕ) : FlatOdd k ≃ Option (Fin k ⊕ Fin k) :=
+@[expose] def equivOptionSum (k : ℕ) : FlatOdd k ≃ Option (Fin k ⊕ Fin k) :=
   ⟨fun | .zero => none | .pos i => some (.inl i) | .neg i => some (.inr i),
    fun | none => .zero | some (.inl i) => .pos i | some (.inr i) => .neg i,
    fun x ↦ by cases x <;> rfl, fun y ↦ by rcases y with _ | (_ | _) <;> rfl⟩
@@ -1396,13 +1399,13 @@ theorem isFlat_flatOdd (k : ℕ) : IsFlat (FlatOdd k) := rfl
 end FlatOdd
 theorem card_FlatOdd (k : ℕ) : Fintype.card (FlatOdd k) = 2 * k + 1 := FlatOdd.card_eq k
 /-- Explicit `QB`-isomorphism $\mathbf{F}_3 \cong \mathbf{F}_{2 \cdot 1 + 1}$. -/
-def f3IsoFlatOddOne : QBIso F3 (FlatOdd 1) :=
+@[expose] def f3IsoFlatOddOne : QBIso F3 (FlatOdd 1) :=
   ⟨⟨fun | .zero => .zero | .c => .pos 0 | .d => .neg 0,
     fun | .zero => .zero | .pos _ => .c | .neg _ => .d,
     fun x ↦ by cases x <;> rfl, fun | .zero | .pos ⟨0, _⟩ | .neg ⟨0, _⟩ => rfl⟩,
    fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun x ↦ by cases x <;> rfl, rfl⟩
 /-- Explicit `QB`-isomorphism $\mathbf{F}_5 \cong \mathbf{F}_{2 \cdot 2 + 1}$. -/
-def f5IsoFlatOddTwo : QBIso F5 (FlatOdd 2) :=
+@[expose] def f5IsoFlatOddTwo : QBIso F5 (FlatOdd 2) :=
   ⟨⟨fun | .zero => .zero | .g => .pos 0 | .h => .pos 1 | .i => .neg 0 | .j => .neg 1,
     fun | .zero => .zero | .pos ⟨0, _⟩ => .g | .pos ⟨1, _⟩ => .h
         | .neg ⟨0, _⟩ => .i | .neg ⟨1, _⟩ => .j,
@@ -1439,13 +1442,13 @@ theorem not_isFlat : ¬ IsFlat QB6 := by rintro ⟨⟩
 end QB6
 theorem card_QB6 : Fintype.card QB6 = 6 := QB6.card_eq
 /-- Canonical `QB`-embedding of $\mathbf{4}$ into $\mathbf{6}$ preserving $\{0, a, b, 1\}$. -/
-def qb4EmbeddingQB6 : QBEmbedding QB4 QB6 :=
+@[expose] def qb4EmbeddingQB6 : QBEmbedding QB4 QB6 :=
   ⟨⟨fun | .zero => .zero | .a => .a | .b => .b | .one => .one,
     by decide, by decide, by decide, rfl⟩,
    fun x y h ↦ by cases x <;> cases y <;> cases h <;> rfl⟩
 
 /-- Explicit `QB`-isomorphism $\mathbf{4}/\chi \cong \mathbf{2}$ (`Bool`). -/
-def quotChiQB4IsoBool : QBIso (QuotChi QB4) Bool where
+@[expose] def quotChiQB4IsoBool : QBIso (QuotChi QB4) Bool where
   toFun := _root_.Quotient.lift (fun | .zero | .a => false | .b | .one => true) (by
     intro x y h; change chiCon QB4 x y at h; rw [chiCon_iff_sup_self] at h
     cases x <;> cases y <;> cases h <;> rfl)
@@ -1459,10 +1462,10 @@ def quotChiQB4IsoBool : QBIso (QuotChi QB4) Bool where
   map_compl' q := QBCon.Quotient.ind (by decide) q
   map_bot' := rfl
 /-- Explicit `QB`-isomorphism $\mathbf{4}/\chi \cong \mathbf{2}$ (`QB2`). -/
-def quotChiQB4IsoQB2 : QBIso (QuotChi QB4) QB2 := quotChiQB4IsoBool.trans qb2IsoBool.symm
+@[expose] def quotChiQB4IsoQB2 : QBIso (QuotChi QB4) QB2 := quotChiQB4IsoBool.trans qb2IsoBool.symm
 
 /-- Explicit `QB`-isomorphism $\mathbf{4}/\tau \cong \mathbf{F}_3$. -/
-def quotTauQB4IsoF3 : QBIso (QuotTau QB4) F3 where
+@[expose] def quotTauQB4IsoF3 : QBIso (QuotTau QB4) F3 where
   toFun := _root_.Quotient.lift (fun | .zero | .one => F3.zero | .a => .c | .b => .d) (by
     intro x y h; change tauCon QB4 x y at h; rw [tauCon_iff] at h
     rcases h with rfl | ⟨hx, hy⟩; · rfl
@@ -1479,10 +1482,10 @@ def quotTauQB4IsoF3 : QBIso (QuotTau QB4) F3 where
   map_bot' := rfl
 
 /-- Explicit `QB`-embedding of $\mathbf{4}$ into $\mathbf{2} \times \mathbf{F}_3$. -/
-def qb4EmbeddingQB2ProdF3 : QBEmbedding QB4 (QB2 × F3) :=
+@[expose] def qb4EmbeddingQB2ProdF3 : QBEmbedding QB4 (QB2 × F3) :=
   (subdirectEmbedding QB4).trans (QBIso.prodCongr quotChiQB4IsoQB2 quotTauQB4IsoF3).toQBEmbedding
 /-- Explicit `QB`-embedding of $\mathbf{4}$ into `Bool × F3`. -/
-def qb4EmbeddingBoolProdF3 : QBEmbedding QB4 (Bool × F3) :=
+@[expose] def qb4EmbeddingBoolProdF3 : QBEmbedding QB4 (Bool × F3) :=
   (subdirectEmbedding QB4).trans (QBIso.prodCongr quotChiQB4IsoBool quotTauQB4IsoF3).toQBEmbedding
 
 end Papers.arxiv_2510_23094

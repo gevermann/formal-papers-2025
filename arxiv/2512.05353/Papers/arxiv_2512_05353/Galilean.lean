@@ -26,8 +26,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 /-!
 # Galilean Transformations, Acceleration Compensation, and Wave Summary (Section 9, Table 2)
 
-This module formalizes Section 9 (`Gerstnerarx.tex:14425-16846`) and Table 2 (`\label{table:props}`,
-`Gerstnerarx.tex:13937-13985`) of Irving and Patel (`arXiv:2512.05353v1`) under standard Lean
+This module formalizes Section 9 (`Gerstnerarx.tex:14425-16846`) and Table 2
+(`Gerstnerarx.tex:13937-13985`) of Irving and Patel (`arXiv:2512.05353v1`) under standard Lean
 axioms on real inner product spaces and `EuclideanSpace ℝ (Fin 2)`.
 
 ## Main declarations
@@ -52,17 +52,17 @@ axioms on real inner product spaces and `EuclideanSpace ℝ (Fin 2)`.
 
 ## Source correspondence
 
-- `\label{dDdt&dRdt}` (`Gerstnerarx.tex:14579-14636`): `fixed_vs_wave_accel_decomp`.
-- `\label{dDdt&dRdt2}` (`Gerstnerarx.tex:15308-15939`): `extremum_curvature_speed_relation`,
+- Eq. (31) (`Gerstnerarx.tex:14579-14636`): `fixed_vs_wave_accel_decomp`.
+- Eq. (32) (`Gerstnerarx.tex:15308-15939`): `extremum_curvature_speed_relation`,
   `extremum_speed_lt_iff_curvature_gt` (`Gerstnerarx.tex:15787-15793`),
   `trough_curvature_lt_orbit`, `peak_curvature_vs_orbit_iff`.
 - `Gerstnerarx.tex:16132-16512`: `exists_nonzero_speed_deriv_between_extrema`,
   `inflection_purely_normal_fixed_vs_tangential_wave`, `cusp_regular_in_fixed_frame`,
   `node_frenet_basis_both_branches`.
-- `\label{galileo}` and compensation identity (`Gerstnerarx.tex:16597-16846`): `galileanFrame`,
+- Eq. (33) and compensation identity (`Gerstnerarx.tex:16597-16846`): `galileanFrame`,
   `hasDerivAt_galileanFrame`, `deriv_galileanFrame`, `galileo_accel_invariant`,
   `galileo_compensation_identity`.
-- Table 2 (`\label{table:props}`, `Gerstnerarx.tex:13937-13985`): `table_props_curtate`,
+- Table 2 (`Gerstnerarx.tex:13937-13985`): `table_props_curtate`,
   `table_props_cycloid`, `table_props_prolate`.
 
 ## Formalization notes
@@ -120,7 +120,7 @@ theorem deriv_galileanFrame {γ : ℝ → E} {v₀ : E} {t : ℝ}
     deriv (galileanFrame γ v₀) t = deriv γ t - v₀ :=
   (hasDerivAt_galileanFrame hγ.hasDerivAt).deriv
 
-/-- Galilean invariance of acceleration (`\label{galileo}`, `Gerstnerarx.tex:16630-16653`):
+/-- Galilean invariance of acceleration (Eq. (33), `Gerstnerarx.tex:16630-16653`):
 for any $C^2$ trajectory `γ` and constant observer velocities `f, g : E`, the second time
 derivative in every Galilean frame equals the fixed-frame acceleration `deriv (deriv γ) t`. -/
 theorem galileo_accel_invariant {γ : ℝ → E} {f g : E} {t : ℝ}
@@ -190,7 +190,7 @@ theorem trochoidFromOrbit_eq_galileanFrame (r G ω b : ℝ) :
 
 /-! ### Gerstner Intrinsic Decomposition Comparison -/
 
-/-- Intrinsic acceleration comparison between the fixed frame and wave frame (`\label{dDdt&dRdt}`,
+/-- Intrinsic acceleration comparison between the fixed frame and wave frame (Eq. (31),
 `Gerstnerarx.tex:14579-14636`): since fixed-frame circular speed is constant (`d‖D‖/dt = 0`),
 `‖D‖ T_D' = (d‖R‖/dt) T_R + ‖R‖ T_R'`. -/
 theorem fixed_vs_wave_accel_decomp {r G ω b t : ℝ} (hr : 0 < r) (hω : ω ≠ 0)
@@ -213,7 +213,7 @@ theorem fixed_vs_wave_accel_decomp {r G ω b t : ℝ} (hr : 0 < r) (hω : ω ≠
   rw [deriv_norm_deriv_gerstnerSurfacePos, zero_smul, zero_add] at hdecD
   rw [← hdecD, ← hdecR, deriv_deriv_gerstnerSurfacePos, deriv_deriv_trochoidFromOrbit]
 
-/-- Extremal curvature–speed balance at peaks and troughs (`\label{dDdt&dRdt2}`,
+/-- Extremal curvature–speed balance at peaks and troughs (Eq. (32),
 `Gerstnerarx.tex:15308-15372`): when `cos(ω t + G b) = 0`,
 `‖D‖² κ_D = ‖R‖² κ_R` and `‖D‖ ‖T_D'‖ = ‖R‖ ‖T_R'‖`. -/
 theorem extremum_curvature_speed_relation {r G ω b t : ℝ} (hr : 0 < r) (hG : G ≠ 0)
@@ -606,7 +606,7 @@ theorem node_frenet_basis_both_branches {r G ω b f : ℝ}
     inner_curveTangent_principalNormal γ t,
     accel_tangential_normal_decomp_principalNormal hc2 hbranch.1⟩
 
-/-! ### Unified Table 2 (`\label{table:props}`, `Gerstnerarx.tex:13937-13985`) -/
+/-! ### Unified Table 2 (`Gerstnerarx.tex:13937-13985`) -/
 
 /-- Table 2, Column 1 (`r * G < 1`, curtate trochoid):
 complete elliptic arc-length integral, inflection `p` at altitude `r^2 * G`, unique

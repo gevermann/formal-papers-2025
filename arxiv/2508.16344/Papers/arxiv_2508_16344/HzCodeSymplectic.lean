@@ -58,8 +58,8 @@ Alshuhail (`arXiv:2508.16344v1`).
 ## Source correspondence
 
 - `codes_of_order_6.tex` (`arXiv:2508.16344v1`),
-  `\label{rem}` (lines 277–297): decomposition of the symplectic inner product on `H_z`.
-- `\label{sec:rings}` (lines 299–344): symplectic dual, SO, SD, QSD, nice, LCD, permutation
+  Remark 3.1 (lines 277–297): decomposition of the symplectic inner product on `H_z`.
+- Section 3 (lines 299–344): symplectic dual, SO, SD, QSD, nice, LCD, permutation
   equivalence, length-`2` repetition QSD non-SD code (`example1Code`), and length-`4` symplectic
   QSD non-Euclidean-SO code (`example2Code`).
 
@@ -68,7 +68,7 @@ Alshuhail (`arXiv:2508.16344v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 
@@ -114,8 +114,8 @@ symplectic pairings weighted by `a * a` and `b * b`. -/
 theorem symplecticDot_aVec_add_bVec {z : OrderSixKind} {m : ℕ}
     (u₁ u₂ : Fin (2 * m) → ZMod 2) (v₁ v₂ : Fin (2 * m) → ZMod 3) :
     symplecticDot m (OrderSixRing z) (aVec u₁ + bVec v₁) (aVec u₂ + bVec v₂) =
-      (symplecticDot m (ZMod 2) u₁ u₂).val • ((a : OrderSixRing z) * a) +
-        (symplecticDot m (ZMod 3) v₁ v₂).val • ((b : OrderSixRing z) * b) := by
+      (symplecticDot m (ZMod 2) u₁ u₂).val • (a (z := z) * a) +
+        (symplecticDot m (ZMod 3) v₁ v₂).val • (b (z := z) * b) := by
   cases z
   · rw [symplecticDot_h23]
     simp only [a_mul_a_h23, b_mul_b_h23, nsmul_a_eq, smul_zero, add_zero]; ext <;> simp
@@ -179,7 +179,7 @@ section SymplecticDuality
 variable {z : OrderSixKind} {m : ℕ}
 
 /-- The symplectic dual `C^{\perp_s}` of an `H_z`-code `C` of even length `2 * m`. -/
-def symplecticDual (C : HzCode z (2 * m)) : HzCode z (2 * m) where
+@[expose] def symplecticDual (C : HzCode z (2 * m)) : HzCode z (2 * m) where
   carrier := {y | ∀ x ∈ C, symplecticDot m (OrderSixRing z) x y = 0}
   zero_mem' := fun x _ ↦ symplecticDot_zero_right x
   add_mem' := fun hy₁ hy₂ x hx ↦ by rw [symplecticDot_add_right, hy₁ x hx, hy₂ x hx, add_zero]
@@ -223,7 +223,7 @@ theorem le_symplecticDual_comm {C D : HzCode z (2 * m)} :
   · exact (mem_symplecticDual'.mp (h hy)) x hx
 
 /-- An `H_z`-code `C` is symplectic self-orthogonal when `C ≤ C.symplecticDual`. -/
-def IsSymplecticSelfOrthogonal (C : HzCode z (2 * m)) : Prop := C ≤ C.symplecticDual
+@[expose] def IsSymplecticSelfOrthogonal (C : HzCode z (2 * m)) : Prop := C ≤ C.symplecticDual
 
 /-- Definitional unfolding of `HzCode.IsSymplecticSelfOrthogonal`. -/
 lemma isSymplecticSelfOrthogonal_def (C : HzCode z (2 * m)) :
@@ -250,7 +250,7 @@ theorem IsSymplecticSelfOrthogonal.mono {C D : HzCode z (2 * m)}
   hCD.trans (hD.le_symplecticDual.trans (symplecticDual_antitone hCD))
 
 /-- An `H_z`-code `C` is symplectic self-dual when `C = C.symplecticDual`. -/
-def IsSymplecticSelfDual (C : HzCode z (2 * m)) : Prop := C = C.symplecticDual
+@[expose] def IsSymplecticSelfDual (C : HzCode z (2 * m)) : Prop := C = C.symplecticDual
 
 /-- Definitional unfolding of `HzCode.IsSymplecticSelfDual`. -/
 lemma isSymplecticSelfDual_def (C : HzCode z (2 * m)) :
@@ -271,7 +271,7 @@ theorem IsSymplecticSelfDual.symplecticDual_eq {C : HzCode z (2 * m)}
 
 /-- An `H_z`-code `C` of length `2 * m` is symplectic quasi self-dual (symplectic-QSD) when it
 is symplectic self-orthogonal and has cardinality `6 ^ m`. -/
-def IsSymplecticQSD (C : HzCode z (2 * m)) : Prop :=
+@[expose] def IsSymplecticQSD (C : HzCode z (2 * m)) : Prop :=
   C.IsSymplecticSelfOrthogonal ∧ Nat.card C = 6 ^ m
 
 /-- Definitional unfolding of `HzCode.IsSymplecticQSD`. -/
@@ -292,7 +292,7 @@ lemma IsSymplecticQSD.natCard_eq {C : HzCode z (2 * m)} (hC : C.IsSymplecticQSD)
 
 /-- An `H_z`-code `C` of length `2 * m` is symplectic nice when
 `Nat.card C * Nat.card C.symplecticDual = 36 ^ m`. -/
-def IsSymplecticNice (C : HzCode z (2 * m)) : Prop :=
+@[expose] def IsSymplecticNice (C : HzCode z (2 * m)) : Prop :=
   Nat.card C * Nat.card C.symplecticDual = 36 ^ m
 
 /-- Definitional unfolding of `HzCode.IsSymplecticNice`. -/
@@ -305,7 +305,7 @@ theorem isSymplecticNice_iff {C : HzCode z (2 * m)} :
 
 /-- An `H_z`-code `C` is symplectic LCD (linear code with complementary dual) when
 `C ⊓ C.symplecticDual = ⊥`. -/
-def IsSymplecticLCD (C : HzCode z (2 * m)) : Prop := C ⊓ C.symplecticDual = ⊥
+@[expose] def IsSymplecticLCD (C : HzCode z (2 * m)) : Prop := C ⊓ C.symplecticDual = ⊥
 
 /-- Definitional unfolding of `HzCode.IsSymplecticLCD`. -/
 lemma isSymplecticLCD_def (C : HzCode z (2 * m)) :
@@ -335,7 +335,7 @@ variable {z : OrderSixKind} {n : ℕ}
 
 /-- Action of a coordinate permutation `σ : Equiv.Perm (Fin n)` on an `H_z`-code `C`, transporting
 each codeword `x ∈ C` to `fun j ↦ x (σ.symm j)`. -/
-def perm (σ : Equiv.Perm (Fin n)) (C : HzCode z n) : HzCode z n where
+@[expose] def perm (σ : Equiv.Perm (Fin n)) (C : HzCode z n) : HzCode z n where
   carrier := {v | v ∘ σ ∈ C}
   zero_mem' := C.zero_mem'; add_mem' := fun hx hy ↦ C.add_mem' hx hy
   neg_mem' := fun hx ↦ C.neg_mem' hx; smul_mem' := fun r _ hx ↦ C.smul_mem' r hx
@@ -346,14 +346,15 @@ lemma perm_def (σ : Equiv.Perm (Fin n)) (C : HzCode z n) :
 
 @[simp] lemma mem_perm {σ : Equiv.Perm (Fin n)} {C : HzCode z n} {v : Fin n → OrderSixRing z} :
     v ∈ C.perm σ ↔ v ∘ σ ∈ C := Iff.rfl
-@[simp] lemma perm_one (C : HzCode z n) : C.perm (1 : Equiv.Perm (Fin n)) = C := by ext v; simp
+@[simp] lemma perm_one (C : HzCode z n) : C.perm (1 : Equiv.Perm (Fin n)) = C := by
+  ext v; simp [mem_perm (C := C)]
 @[simp] lemma perm_mul (σ τ : Equiv.Perm (Fin n)) (C : HzCode z n) :
     C.perm (σ * τ) = (C.perm τ).perm σ := by
-  ext v; rw [mem_perm, mem_perm, mem_perm, Equiv.Perm.mul_def]; rfl
+  ext v; rw [mem_perm, mem_perm, mem_perm (C := C), Equiv.Perm.mul_def]; rfl
 @[simp] lemma perm_inv_perm (σ : Equiv.Perm (Fin n)) (C : HzCode z n) :
-    (C.perm σ).perm σ⁻¹ = C := by rw [← perm_mul, inv_mul_cancel, perm_one]
+    (C.perm σ).perm σ⁻¹ = C := by rw [← perm_mul σ⁻¹ σ C, inv_mul_cancel, perm_one C]
 @[simp] lemma perm_perm_inv (σ : Equiv.Perm (Fin n)) (C : HzCode z n) :
-    (C.perm σ⁻¹).perm σ = C := by rw [← perm_mul, mul_inv_cancel, perm_one]
+    (C.perm σ⁻¹).perm σ = C := by rw [← perm_mul σ σ⁻¹ C, mul_inv_cancel, perm_one C]
 @[simp] lemma perm_bot (σ : Equiv.Perm (Fin n)) : (⊥ : HzCode z n).perm σ = ⊥ := by
   ext v; rw [mem_perm, mem_bot, mem_bot]
   exact ⟨fun h ↦ funext fun i ↦ by simpa using congrFun h (σ.symm i), fun h ↦ by subst h; rfl⟩
@@ -380,10 +381,10 @@ lemma perm_def (σ : Equiv.Perm (Fin n)) (C : HzCode z n) :
 
 @[simp] lemma compA_perm (σ : Equiv.Perm (Fin n)) (C : HzCode z n) :
     compA (C.perm σ) = permLinearCode σ (compA C) := by
-  ext u; rw [mem_compA, mem_perm, mem_permLinearCode, mem_compA]; rfl
+  ext u; rw [mem_compA, mem_perm (C := C), mem_permLinearCode, mem_compA]; rfl
 @[simp] lemma compB_perm (σ : Equiv.Perm (Fin n)) (C : HzCode z n) :
     compB (C.perm σ) = permLinearCode σ (compB C) := by
-  ext v; rw [mem_compB, mem_perm, mem_permLinearCode, mem_compB]; rfl
+  ext v; rw [mem_compB, mem_perm (C := C), mem_permLinearCode, mem_compB]; rfl
 @[simp↓] lemma natCard_perm (σ : Equiv.Perm (Fin n)) (C : HzCode z n) :
     Nat.card (C.perm σ) = Nat.card C := by
   let e : C.perm σ ≃ C :=
@@ -399,7 +400,8 @@ theorem perm_injective (σ : Equiv.Perm (Fin n)) :
 
 /-- Two `H_z`-codes of length `n` are permutation equivalent when a coordinate permutation maps
 one onto the other. -/
-def IsPermutationEquivalent (C D : HzCode z n) : Prop := ∃ σ : Equiv.Perm (Fin n), C.perm σ = D
+@[expose] def IsPermutationEquivalent (C D : HzCode z n) : Prop :=
+  ∃ σ : Equiv.Perm (Fin n), C.perm σ = D
 
 /-- Definitional unfolding of `HzCode.IsPermutationEquivalent`. -/
 lemma isPermutationEquivalent_def (C D : HzCode z n) :
@@ -460,7 +462,7 @@ end HzCode
 section Examples
 
 /-- The length-`2` repetition code `R₂ = {00, aa, bb, cc, dd, ee}` over `H₂₃`. -/
-def example1Code : HzCode .h23 2 :=
+@[expose] def example1Code : HzCode .h23 2 :=
   assemble (Submodule.span (ZMod 2) {![1, 1]}) (Submodule.span (ZMod 3) {![1, 1]})
 
 private lemma mem_span_rep {F : Type*} [Ring F] {u : Fin 2 → F} :
@@ -543,17 +545,20 @@ theorem mem_example1Code_symplecticDual_iff (x : Fin 2 → H23) :
             Set (Fin 2 → H23)) := by
   rw [example1Code_symplecticDual_eq, mem_assemble, mem_span_rep]
   simp only [Submodule.mem_top, and_true, Set.mem_insert_iff, Set.mem_singleton_iff]
-  have hx0 : x 0 = 0 ∨ x 0 = a ∨ x 0 = b ∨ x 0 = c ∨ x 0 = d ∨ x 0 = e :=
-    orderSixRing_eq_cases (x 0)
-  have hx1 : x 1 = 0 ∨ x 1 = a ∨ x 1 = b ∨ x 1 = c ∨ x 1 = d ∨ x 1 = e :=
-    orderSixRing_eq_cases (x 1)
-  have hext : ∀ r₀ r₁ : H23, x = ![r₀, r₁] ↔ x 0 = r₀ ∧ x 1 = r₁ := fun r₀ r₁ ↦
-    ⟨fun h ↦ by subst h; exact ⟨rfl, rfl⟩,
-     fun ⟨h₀, h₁⟩ ↦ funext fun i ↦ by fin_cases i <;> simp [h₀, h₁]⟩
-  simp only [hext]
-  rcases hx0 with h0 | h0 | h0 | h0 | h0 | h0 <;>
-    rcases hx1 with h1 | h1 | h1 | h1 | h1 | h1 <;>
-    (rw [h0, h1]; decide)
+  constructor
+  · intro h
+    have hx0 := orderSixRing_eq_cases (x 0)
+    have hx1 := orderSixRing_eq_cases (x 1)
+    have mk (r₀ r₁ : H23) (h₀ : x 0 = r₀) (h₁ : x 1 = r₁) : x = ![r₀, r₁] :=
+      funext fun i ↦ by fin_cases i <;> simp [h₀, h₁]
+    rcases hx0 with h0 | h0 | h0 | h0 | h0 | h0 <;>
+      rcases hx1 with h1 | h1 | h1 | h1 | h1 | h1
+    all_goals
+      first
+      | (rw [h0, h1] at h; simp at h; done)
+      | (have hx := mk _ _ h0 h1; simp [hx])
+  · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) <;> rfl
 
 /-- The symplectic dual of `example1Code` has cardinality `18`. -/
 theorem natCard_example1Code_symplecticDual :
@@ -584,7 +589,7 @@ theorem example1Code_not_isSymplecticSelfDual :
   rw [HzCode.isSymplecticSelfDual_iff]; exact example1Code_lt_symplecticDual.ne
 
 /-- The length-`4` `H₂₃`-code supported on the first two coordinates (`(x₀, x₁, 0, 0)`). -/
-def example2Code : HzCode .h23 4 :=
+@[expose] def example2Code : HzCode .h23 4 :=
   assemble (Submodule.span (ZMod 2) {![1, 0, 0, 0], ![0, 1, 0, 0]})
     (Submodule.span (ZMod 3) {![1, 0, 0, 0], ![0, 1, 0, 0]})
 

@@ -13,11 +13,11 @@ public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Complete
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import TauCeti.MeasureTheory.Integral.SchurTest
 
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 import Mathlib.MeasureTheory.Integral.Prod
+import TauCeti.MeasureTheory.Integral.SchurTest
 
 /-!
 # Stochastic Volterra Integral Operator in $L^2([0, 1] \times \Omega)$ (`arXiv:2509.06962`)
@@ -51,19 +51,20 @@ well-definedness:
   `Papers.arxiv_2509_06962.memLp_comp_volterra`,
   `Papers.arxiv_2509_06962.memLp_stochasticVolterraFun`,
   `Papers.arxiv_2509_06962.volterraOperator`,
+  `Papers.arxiv_2509_06962.volterraOperator_def`,
   `Papers.arxiv_2509_06962.volterraOperator_ae_eq`.
 
 ## Source correspondence
 
 - `arXiv:2509.06962` (main compiled TeX source):
-  - Section 4.2, equation (4.2) and Theorem 4.2 (`\label{thm:integral}`, lines 344–381):
+  - Section 4.2, stochastic Volterra equation and Theorem 4.2 (lines 344–381):
     `Papers.arxiv_2509_06962.volterraMeasure`, `Papers.arxiv_2509_06962.stochasticVolterraFun`,
     `Papers.arxiv_2509_06962.memLp_stochasticVolterraFun`,
     `Papers.arxiv_2509_06962.volterraOperator`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2509_06962/README.md` (`## Formalization Notes`) for Theorem 4.2 (row-only vs
+See `README.md` (`## Formalization Notes`) for Theorem 4.2 (row-only vs
 Schur row-and-column integral bound `L * √(A * B) < 1` and missing `f(·, 0, ·) ∈ L²`
 integrability).
 -/
@@ -78,7 +79,8 @@ open scoped ENNReal NNReal
 section VolterraOperatorConstruction
 
 /-- Product measure `(volume.restrict (Set.Icc (0 : ℝ) 1)).prod μ` on `[0, 1] × Ω`. -/
-@[expose] noncomputable def volterraMeasure {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def volterraMeasure {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) :
     Measure (ℝ × Ω) :=
   (volume.restrict (Set.Icc (0 : ℝ) 1)).prod μ
 
@@ -92,7 +94,8 @@ lemma isProbabilityMeasure_volume_restrict_Icc :
 /-- Pointwise evaluation of the stochastic Volterra integral operator
 `(T X)(t, ω) = h(t, ω) + ∫ s in Set.Ioc 0 t, k t s ω * f s (X (s, ω)) ω ∂volume` for
 `t ∈ [0, 1]` and `0` for `t ∉ [0, 1]`. -/
-@[expose] noncomputable def stochasticVolterraFun {Ω : Type*} (h : ℝ × Ω → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def stochasticVolterraFun {Ω : Type*} (h : ℝ × Ω → ℝ)
     (k : ℝ → ℝ → Ω → ℝ) (f : ℝ → ℝ → Ω → ℝ) (X : ℝ × Ω → ℝ) (z : ℝ × Ω) : ℝ :=
   if z.1 ∈ Set.Icc (0 : ℝ) 1 then
     h z + ∫ s in Set.Ioc 0 z.1, k z.1 s z.2 * f s (X (s, z.2)) z.2
@@ -540,7 +543,7 @@ theorem memLp_comp_volterra {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     _ ≤ L * |X z - 0| + |f z.1 0 z.2| := by gcongr; exact hzL z.1 hz (X z) 0
     _ = L * |X z| + |f z.1 0 z.2| := by rw [sub_zero]
 
-/-- **Theorem 4.2 (`\label{thm:integral}`, `L²` well-definedness of the stochastic Volterra
+/-- **Theorem 4.2 (`L²` well-definedness of the stochastic Volterra
 operator)**: under measurable Schur `L¹` row/column bounds `A, B : ℝ≥0`, almost-sure
 `L`-Lipschitz random nonlinearity `f`, `h ∈ L²`, and `f(·, 0, ·) ∈ L²`,
 `stochasticVolterraFun h k f X` lies in `L²([0, 1] × Ω)`. -/
@@ -586,8 +589,9 @@ theorem memLp_stochasticVolterraFun {Ω : Type*} [MeasurableSpace Ω] (μ : Meas
   simp only [hz, ↓reduceIte]
 
 /-- The bounded stochastic Volterra integral operator on `Lp ℝ 2 (volterraMeasure μ)`. -/
-noncomputable def volterraOperator {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [SFinite μ]
-    {h : ℝ × Ω → ℝ} {k : ℝ → ℝ → Ω → ℝ} {f : ℝ → ℝ → Ω → ℝ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def volterraOperator {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [SFinite μ] {h : ℝ × Ω → ℝ} {k : ℝ → ℝ → Ω → ℝ} {f : ℝ → ℝ → Ω → ℝ}
     (hh_mem : MemLp h 2 (volterraMeasure μ))
     (hk_meas : Measurable (fun p : (ℝ × ℝ) × Ω ↦ k p.1.1 p.1.2 p.2))
     {A B : ℝ≥0}
@@ -601,6 +605,24 @@ noncomputable def volterraOperator {Ω : Type*} [MeasurableSpace Ω] (μ : Measu
     (hf_zero : MemLp (fun z : ℝ × Ω ↦ f z.1 0 z.2) 2 (volterraMeasure μ))
     (X : Lp ℝ 2 (volterraMeasure μ)) : Lp ℝ 2 (volterraMeasure μ) :=
   (memLp_stochasticVolterraFun μ hh_mem hk_meas hA hB hL hf_meas hf_zero X).toLp _
+
+lemma volterraOperator_def {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [SFinite μ]
+    {h : ℝ × Ω → ℝ} {k : ℝ → ℝ → Ω → ℝ} {f : ℝ → ℝ → Ω → ℝ}
+    (hh_mem : MemLp h 2 (volterraMeasure μ))
+    (hk_meas : Measurable (fun p : (ℝ × ℝ) × Ω ↦ k p.1.1 p.1.2 p.2))
+    {A B : ℝ≥0}
+    (hA : ∀ᵐ ω ∂μ, ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      ∫⁻ s in Set.Ioc (0 : ℝ) t, ENNReal.ofReal |k t s ω| ≤ A)
+    (hB : ∀ᵐ ω ∂μ, ∀ s ∈ Set.Icc (0 : ℝ) 1,
+      ∫⁻ t in Set.Ioc s 1, ENNReal.ofReal |k t s ω| ≤ B)
+    {L : ℝ}
+    (hL : ∀ᵐ ω ∂μ, ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ x y : ℝ, |f s x ω - f s y ω| ≤ L * |x - y|)
+    (hf_meas : Measurable (fun p : (ℝ × ℝ) × Ω ↦ f p.1.1 p.1.2 p.2))
+    (hf_zero : MemLp (fun z : ℝ × Ω ↦ f z.1 0 z.2) 2 (volterraMeasure μ))
+    (X : Lp ℝ 2 (volterraMeasure μ)) :
+    volterraOperator μ hh_mem hk_meas hA hB hL hf_meas hf_zero X =
+      (memLp_stochasticVolterraFun μ hh_mem hk_meas hA hB hL hf_meas hf_zero X).toLp _ :=
+  rfl
 
 lemma volterraOperator_ae_eq {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [SFinite μ]
     {h : ℝ × Ω → ℝ} {k : ℝ → ℝ → Ω → ℝ} {f : ℝ → ℝ → Ω → ℝ}

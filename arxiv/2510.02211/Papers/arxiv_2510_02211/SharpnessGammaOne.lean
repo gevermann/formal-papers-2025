@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, "Bounds on the propagation radius
-in power domination", arXiv:2510.02211 (2026-01-20), https://arxiv.org/abs/2510.02211.
+in power domination", arXiv:2510.02211v2 (2026-01-21), https://arxiv.org/abs/2510.02211.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ Sharpness construction $G(2, k)$ showing that for minimum degree $\delta = 2$ th
 infinitely many graphs of order $n = 2k + 3$ attaining $\mathrm{rad}_p(G) = n - \delta - 1 = 2k$
 for every $k \ge 4$, together with the proof-step counterexample at $k = 3$, formalizing Case 1
 and Figure 2 of Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, *Bounds on the
-propagation radius in power domination* (`arXiv:2510.02211`).
+propagation radius in power domination* (`arXiv:2510.02211v2`).
 
 ## Main declarations
 
@@ -43,13 +43,16 @@ propagation radius in power domination* (`arXiv:2510.02211`).
 
 ## Source correspondence
 
-- `\label{thm_upperboundexample}` (Case 1, $\delta = 2$):
+- **Theorem 3.5** (Case 1, $\delta = 2$,
+  `Bounds_on_the_propagation_radius_in_power_domination_v2.tex:225–240`):
   `Papers.arxiv_2510_02211.propagationRadius_g2Graph_eq_card_sub_minDegree_sub_one`.
-- `\label{fig:g_2_example}`: `Papers.arxiv_2510_02211.g2Graph`.
+- **Figure 2** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:242–280`):
+  `Papers.arxiv_2510_02211.g2Graph`.
 
 ## Formalization Notes
 
-- In Case 1 of the proof of `\label{thm_upperboundexample}` (`arXiv:2510.02211`, lines 224–232),
+- In Case 1 of the proof of Theorem 3.5 (`arXiv:2510.02211v2`,
+  `Bounds_on_the_propagation_radius_in_power_domination_v2.tex:230–240`),
   the construction is introduced for $k \ge 3$ and states that none of $\{z\}$, $\{u_1\}$, $\{v_1\}$
   is a power dominating set of $G(2, k)$. At $k = 3$, $\{v_1\}$ is in fact a power dominating set of
   $G(2, 3)$ with $\mathrm{rad}_p(G(2, 3), \{v_1\}) = 5 < 6 = 2 \cdot 3$, so
@@ -62,7 +65,7 @@ propagation radius in power domination* (`arXiv:2510.02211`).
   holds unmodified.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_02211
 
@@ -196,7 +199,7 @@ theorem card_g2Vertex (k : ℕ) : Fintype.card (G2Vertex k) = 2 * k + 3 := by
 
 /-- Adjacency relation of $G(2, k)$, where `i : Fin k` represents the $1$-indexed label
 $i + 1 \in \{1, \dots, k\}$, so $i + 1$ is even iff `i.1 % 2 = 1`. -/
-def g2Adj (k : ℕ) : G2Vertex k → G2Vertex k → Prop
+@[expose] def g2Adj (k : ℕ) : G2Vertex k → G2Vertex k → Prop
   | .x, .z | .z, .x | .y, .z | .z, .y => True
   | .x, .u i | .u i, .x | .x, .v i | .v i, .x => i.1 = 0
   | .y, .u i | .u i, .y | .y, .v i | .v i, .y => i.1 = 0
@@ -242,14 +245,14 @@ instance instDecidableRelG2Adj (k : ℕ) : DecidableRel (g2Adj k) := fun a b ↦
   cases a <;> cases b <;> dsimp only [g2Adj] <;> infer_instance
 
 /-- The sharpness graph $G(2, k)$ on `G2Vertex k` for minimum degree $\delta = 2$. -/
-def g2Graph (k : ℕ) : SimpleGraph (G2Vertex k) where
+@[expose] def g2Graph (k : ℕ) : SimpleGraph (G2Vertex k) where
   Adj := g2Adj k
   symm := ⟨fun a b h ↦ by cases a <;> cases b <;> simp_all <;> omega⟩
   loopless := ⟨fun a h ↦ by cases a <;> simp_all⟩
 
 lemma g2Graph_def (k : ℕ) :
     g2Graph k = { Adj := g2Adj k, symm := (g2Graph k).symm, loopless := (g2Graph k).loopless } :=
-  rfl
+  by rfl
 
 /-- Decidability of adjacency in `g2Graph k`. -/
 instance instDecidableRelG2GraphAdj (k : ℕ) : DecidableRel (g2Graph k).Adj :=

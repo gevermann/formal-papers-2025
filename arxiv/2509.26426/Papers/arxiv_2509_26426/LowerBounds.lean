@@ -490,7 +490,7 @@ private theorem exists_le_of_injOn_ge {α : Type*} {I : Finset α} (hI : I.Nonem
   have := Finset.card_pos.mpr hI
   omega
 
-/-- **Lemma 1, Part 1** (`\label{lma:lower_bounds_lemma}`, `arXiv:2509.26426`):
+/-- **Lemma 1, Part 1** (Section 2, `main.tex:106-112`, `arXiv:2509.26426`):
 when the originator is the central vertex `v_c`, `b(v_c, G_k) ≥ k + 1`. -/
 theorem lemma1_numCycles_add_one_le (K : KCycleGraph) :
     K.numCycles + 1 ≤ broadcastTime K.toSimpleGraph .center := by
@@ -519,7 +519,7 @@ theorem lemma1_numCycles_add_one_le (K : KCycleGraph) :
   dsimp only [f] at hi hlt
   omega
 
-/-- **Lemma 1, Part 2** (`\label{lma:lower_bounds_lemma}`, `arXiv:2509.26426`), integer form:
+/-- **Lemma 1, Part 2** (Section 2, `main.tex:106-112`, `arXiv:2509.26426`), integer form:
 for every `j : Fin k` (representing 1-indexed `j + 1`),
 `2 * b(v_c, G_k) ≥ l_j + 2 * (j + 1) - 1`. -/
 theorem lemma1_cycle_lower_bound_two_mul (K : KCycleGraph) (j : Fin K.numCycles) :
@@ -563,14 +563,14 @@ theorem lemma1_cycle_lower_bound_two_mul (K : KCycleGraph) (j : Fin K.numCycles)
   dsimp only [f, T] at hfi hlt hcap
   omega
 
-/-- **Lemma 1, Part 2** (`\label{lma:lower_bounds_lemma}`, `arXiv:2509.26426`), ceiling form:
+/-- **Lemma 1, Part 2** (Section 2, `main.tex:106-112`, `arXiv:2509.26426`), ceiling form:
 `b(v_c, G_k) ≥ ⌈(l_j + 2 * (j + 1) - 1) / 2⌉` (written in `ℕ` as `(l_j + 2 * (j + 1)) / 2`). -/
 theorem lemma1_cycle_lower_bound (K : KCycleGraph) (j : Fin K.numCycles) :
     (K.cycleLen j + 2 * (j.val + 1)) / 2 ≤ broadcastTime K.toSimpleGraph .center := by
   have h := lemma1_cycle_lower_bound_two_mul K j
   omega
 
-/-- **Lemma 2 (`j < m` case)** (`\label{lma:d_gt_0_lowerbound}`, `arXiv:2509.26426`):
+/-- **Lemma 2 (`j < m` case)** (Section 2, `main.tex:113-115`, `arXiv:2509.26426`):
 when the originator `w = cycle m p` lies at distance `d` from `center` and `j < m`,
 the sharp lower bound `2 * (b(w, G_k) - d) ≥ l_j + 2 * (j + 1) - 1` holds. -/
 theorem lemma2_lower_bound_of_lt (K : KCycleGraph) (m : Fin K.numCycles)
@@ -642,7 +642,7 @@ theorem lemma2_lower_bound_of_lt (K : KCycleGraph) (m : Fin K.numCycles)
     ((centerCallsTo S i).min' (hne i hiI)).isLt
   omega
 
-/-- **Lemma 2 (`j > m` case, sharp repaired form)** (`\label{lma:d_gt_0_lowerbound}`,
+/-- **Lemma 2 (`j > m` case, sharp repaired form)** (Section 2, `main.tex:113-115`,
 `arXiv:2509.26426`): when the originator `w = cycle m p` lies at distance `d` from `center`
 and `m < j`, only `j - 1` cycles among `{C_1, …, C_j}` differ from `C_m`, yielding the sharp
 bound `2 * (b(w, G_k) - d) ≥ l_j + 2 * (j + 1) - 3`. -/
@@ -744,7 +744,7 @@ theorem lemma2_cycle_lower_bound_repaired (K : KCycleGraph) (m : Fin K.numCycles
     exact ⟨hgt, by omega⟩
 
 /-- **Counterexample to the literal `j > m` statement of `Lemma 2`**
-(`\label{lma:d_gt_0_lowerbound}`, `main.tex:113-115`, `arXiv:2509.26426`): on the `2`-cycle graph
+(Section 2, `main.tex:113-115`, `arXiv:2509.26426`): on the `2`-cycle graph
 with `l_1 = l_2 = 3`, originator `w` on `C_1` (`m = 1`) at distance `d = 1` from `center`, and
 `j = 2 ≠ m`, the actual broadcast time is `b(w) = 3`, whereas the literal formula gives
 `d + ⌈(l_2 + 2 * 2 - 2) / 2⌉ = 1 + ⌈5 / 2⌉ = 4 > 3`. -/

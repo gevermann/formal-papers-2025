@@ -11,11 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2510_16481.HadamardPolytope
-public import PaperLib.Probability.Concentration.BoundedDifferences
-public import PaperLib.Probability.PointProcess.SimplexUniform
 public import TauCeti.Probability.Distributions.Uniform.Finite
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
+import PaperLib.Probability.Concentration.BoundedDifferences
+import PaperLib.Probability.PointProcess.SimplexUniform
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -57,7 +57,7 @@ polytope and verified counterexamples to two errata in `arXiv:2510.16481`
 
 ## Source correspondence
 
-- `main.tex`, lines 200–211 (`\label{thm1}`, Case 3b) and lines
+- `main.tex`, lines 200–211 (Theorem 1, Case 3b) and lines
   386–443 (Hoeffding inequality and Case 3b proof).
 
 ## Formalization Notes
@@ -70,7 +70,7 @@ polytope and verified counterexamples to two errata in `arXiv:2510.16481`
    `2 * (e * (d + √(n log(2n)) + 1) / √n)^n`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16481
 

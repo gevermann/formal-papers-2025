@@ -51,18 +51,18 @@ and soundness of $\mathsf{N2Int}^*$ and $\mathsf{N2Int}$.
 
 ## Source correspondence
 
-- `sn-article.tex` §2.1 (`def:bilateralvalidity`, line 1435):
+- `sn-article.tex` §2.1 (Definition 17, `sn-article.tex:1337–1435`):
   `baseSupports`, `baseEntails`, `besEntails`, `besValid`, `baseEntails_empty_iff`,
   `baseSupports_pos_imp_iff_baseEntails`, `baseSupports_neg_coimp_iff_baseEntails`,
   `baseSupports_pos_or_iff_baseEntails`, `baseSupports_neg_and_iff_baseEntails`.
 - `sn-article.tex` §2.2 ("Basic lemmata"):
-  - `lemma:atomicsupportiffderivability`: `baseEntails_atom_iff_atomicDerives`.
-  - Monotonicity: `baseSupports_mono`, `baseEntails_mono`.
-  - `lemma:disjunctiongeneral`: `or_elim_baseSupports`.
-  - `lemma:conjunctionongeneral`: `and_elim_neg_baseSupports`.
-  - `lemma:exfalsobot`: `bot_pos_exfalso`.
-  - `lemma:exfalsotop`: `top_neg_exfalso`.
-- `sn-article.tex` §2.4 ("Soundness"):
+  - Lemma 1 (`sn-article.tex:1451`): `baseEntails_atom_iff_atomicDerives`.
+  - Lemma 2 (`sn-article.tex:1474`, Monotonicity): `baseSupports_mono`, `baseEntails_mono`.
+  - Lemma 3 (`sn-article.tex:1554`): `or_elim_baseSupports`.
+  - Lemma 4 (`sn-article.tex:1624`): `and_elim_neg_baseSupports`.
+  - Lemma 5 (`sn-article.tex:1639`): `bot_pos_exfalso`.
+  - Lemma 6 (`sn-article.tex:1689`): `top_neg_exfalso`.
+- `sn-article.tex` §2.4 ("Soundness", Theorem 3, `sn-article.tex:1919`):
   `besSoundness`, `nd2IntDerives_besSoundness`.
 
 ## Formalization Notes
@@ -70,7 +70,7 @@ and soundness of $\mathsf{N2Int}^*$ and $\mathsf{N2Int}$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01593
 
@@ -274,7 +274,7 @@ lemma baseEntails_def {At : Type u} (B : Base At) (s : Sign)
       ∀ C : Base At, B ⊆ C →
         (∀ φ ∈ Γ, baseSupports C .pos φ) →
         (∀ ψ ∈ Δ, baseSupports C .neg ψ) →
-        baseSupports C s χ := rfl
+        baseSupports C s χ := by rfl
 
 /-- Characterization of `baseEntails`. -/
 @[simp, grind =] lemma baseEntails_iff {At : Type u} {B : Base At} {s : Sign}
@@ -325,7 +325,7 @@ def besEntails {At : Type u} (s : Sign) (Γ Δ : Set (Formula At)) (χ : Formula
 
 /-- Definitional unfolding of `besEntails`. -/
 lemma besEntails_def {At : Type u} (s : Sign) (Γ Δ : Set (Formula At)) (χ : Formula At) :
-    besEntails s Γ Δ χ = ∀ B : Base At, baseEntails B s Γ Δ χ := rfl
+    besEntails s Γ Δ χ = ∀ B : Base At, baseEntails B s Γ Δ χ := by rfl
 
 /-- Characterization of `besEntails`. -/
 @[simp, grind =] lemma besEntails_iff {At : Type u} {s : Sign}
@@ -338,7 +338,7 @@ def besValid {At : Type u} (s : Sign) (φ : Formula At) : Prop :=
 
 /-- Definitional unfolding of `besValid`. -/
 lemma besValid_def {At : Type u} (s : Sign) (φ : Formula At) :
-    besValid s φ = besEntails s ∅ ∅ φ := rfl
+    besValid s φ = besEntails s ∅ ∅ φ := by rfl
 
 /-- Characterization of `besValid`. -/
 @[simp, grind =] lemma besValid_iff {At : Type u} {s : Sign} {φ : Formula At} :

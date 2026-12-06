@@ -60,14 +60,15 @@ in the fidelity tolerance $\rho$ for LORE
 
 ## Formalization Notes
 
-In `arXiv:2505.18884v1`, `\label{th:subopt}` omits the first-argument Lipschitz constant $L_d$ of
-the dissimilarity function $d(\cdot, \phi_0(x))$ from the upper bound on $R_\rho - R$ (implicitly
-assuming $L_d = 1$ even though the general formulation allows arbitrary $d \ge 0$). The theorem
-`not_suboptimality_without_Ld` gives a concrete counterexample with $L_d = 2$, and
-`suboptimality_repaired` proves the sharp bound with $L_d$.
+In `arXiv:2505.18884v1`, Theorem 6.2 (`sec/experiment.tex:171-187`) omits the first-argument
+Lipschitz constant $L_d$ of the dissimilarity function $d(\cdot, \phi_0(x))$ from the upper bound on
+$R_\rho - R$ (setting $L_d = 1$ "for brevity" in Appendix A, `sec/appendix.tex:54`, even though
+Assumption 6.1 allows arbitrary $L_d$). The theorem `not_suboptimality_without_Ld` gives a concrete
+counterexample with $L_d = 2$, `suboptimality_repaired` proves the sharp bound with explicit $L_d$,
+and `suboptimality_unit_lipschitz` records the $L_d = 1$ specialization.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -105,7 +106,7 @@ lemma isFirstArgLipschitz_def {Y : Type*} [NormedAddCommGroup Y] (d : Y → Y �
     IsFirstArgLipschitz d L_d ↔ ∀ u₁ u₂ c, |d u₁ c - d u₂ c| ≤ L_d * ‖u₁ - u₂‖ := Iff.rfl
 
 /-- Characterization of `IsFirstArgLipschitz`. -/
-@[simp, grind =] theorem isFirstArgLipschitz_iff {Y : Type*} [NormedAddCommGroup Y]
+@[grind =] theorem isFirstArgLipschitz_iff {Y : Type*} [NormedAddCommGroup Y]
     {d : Y → Y → ℝ} {L_d : ℝ} :
     IsFirstArgLipschitz d L_d ↔ ∀ u₁ u₂ c, |d u₁ c - d u₂ c| ≤ L_d * ‖u₁ - u₂‖ := Iff.rfl
 
@@ -481,10 +482,12 @@ end SuboptimalityGap
 section Witnesses
 
 /-- Non-trivial witness on $\mathbb{R}^2$ ($k = 2$, $Y = \mathbb{R}^2$, $\varepsilon = 1$,
-$L_d = 2$, $\mu = \delta_0$) jointly satisfying every hypothesis of `suboptimality_repaired` with
-a strictly positive suboptimality gap $R_\rho - R > 0$. -/
+$L_d = 2$, with two-point probability measure $\mu = \frac{1}{2}\delta_0 + \frac{1}{2}\delta_{x_1}$)
+jointly satisfying every hypothesis of `suboptimality_repaired` with a strictly positive
+suboptimality gap $R_\rho - R > 0$. -/
 theorem exists_suboptimality_witness :
-    ∃ (Δ : Set (EuclideanSpace ℝ (Fin 2)))
+    ∃ (μ : Measure (EuclideanSpace ℝ (Fin 2)))
+      (Δ : Set (EuclideanSpace ℝ (Fin 2)))
       (d : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → ℝ)
       (φ₀ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
       (m : EuclideanSpace ℝ (Fin 2) → ℝ)
@@ -492,7 +495,8 @@ theorem exists_suboptimality_witness :
       (H : Set (EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)))
       (φStar φRho : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
       (L_diff L_ρ L' : ℝ≥0),
-      let μ : Measure (EuclideanSpace ℝ (Fin 2)) := Measure.dirac 0
+      (∃ x₀ x₁ : EuclideanSpace ℝ (Fin 2), x₀ ≠ x₁ ∧
+        μ = (2⁻¹ : ℝ≥0∞) • Measure.dirac x₀ + (2⁻¹ : ℝ≥0∞) • Measure.dirac x₁) ∧
       IsProbabilityMeasure μ ∧
       (0 : ℝ) ≤ 1 ∧
       Δ.Nonempty ∧
@@ -513,6 +517,27 @@ theorem exists_suboptimality_witness :
   let v₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 (1 : ℝ)
   have hv₀_norm : ‖v₀‖ = 1 := by
     simpa only [v₀] using (EuclideanSpace.orthonormal_single (𝕜 := ℝ) (ι := Fin 2)).1 0
+  let x₁ : EuclideanSpace ℝ (Fin 2) := (20⁻¹ : ℝ) • v₀
+  have hx₁_ne : (0 : EuclideanSpace ℝ (Fin 2)) ≠ x₁ := by
+    intro h
+    have hn := congrArg norm h
+    simp [x₁, norm_smul, hv₀_norm] at hn
+  let μ : Measure (EuclideanSpace ℝ (Fin 2)) :=
+    (2⁻¹ : ℝ≥0∞) • Measure.dirac 0 + (2⁻¹ : ℝ≥0∞) • Measure.dirac x₁
+  have hμ : IsProbabilityMeasure μ := ⟨by
+    simp only [μ, add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one]
+    exact ENNReal.inv_two_add_inv_two⟩
+  have hfin : (2⁻¹ : ℝ≥0∞) ≠ ⊤ := by simp
+  have hint_mu : ∀ f : EuclideanSpace ℝ (Fin 2) → ℝ, Integrable f μ := fun f ↦
+    ((integrable_dirac eNorm_lt_top).smul_measure hfin).add_measure
+      ((integrable_dirac eNorm_lt_top).smul_measure hfin)
+  have hint_eq : ∀ f : EuclideanSpace ℝ (Fin 2) → ℝ,
+      ∫ x, f x ∂μ = 2⁻¹ * f 0 + 2⁻¹ * f x₁ := by
+    intro f
+    rw [integral_add_measure ((integrable_dirac eNorm_lt_top).smul_measure hfin)
+        ((integrable_dirac eNorm_lt_top).smul_measure hfin),
+      integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac]
+    simp only [ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
   let Δ : Set (EuclideanSpace ℝ (Fin 2)) := lInfBall 2 1
   let d : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → ℝ := fun u c ↦ 2 * ‖u - c‖
   let φ₀ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun x ↦ x
@@ -521,7 +546,6 @@ theorem exists_suboptimality_witness :
   let φStar : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun _ ↦ (2 : ℝ) • v₀
   let φRho : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) := fun x ↦ (10 : ℝ) • x
   let H : Set (EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) := {φStar, φRho}
-  let μ : Measure (EuclideanSpace ℝ (Fin 2)) := Measure.dirac 0
   have hΔ_ne : Δ.Nonempty := lInfBall_nonempty 2 (by norm_num)
   have hd_lip : IsFirstArgLipschitz d 2 := by
     simpa only [d, mul_one] using
@@ -537,50 +561,68 @@ theorem exists_suboptimality_witness :
   have hLip_star : LipschitzWith 0 φStar := LipschitzWith.const _
   have hLip_diff : LipschitzWith 10 (fun x ↦ φRho x - φStar x) := by
     simpa using lipschitzWith_sub hLip_rho hLip_star
-  have hv₀_mem : v₀ ∈ Δ := by
-    intro i
-    fin_cases i
-    · simp [v₀]
-    · simp [v₀]
-  have hloss_star : expectedAdvLoss μ d Δ φStar φ₀ = 4 := by
-    rw [expectedAdvLoss_def, integral_dirac]
-    have hpt : pointwiseAdvLoss d Δ φStar φ₀ 0 = 4 := by
-      refine le_antisymm ?_ ?_
-      · refine pointwiseAdvLoss_le hΔ_ne φStar φ₀ 0 fun δ _ ↦ ?_
-        simp only [d, φStar, φ₀, sub_zero, norm_smul,
-          Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), hv₀_norm]
-        norm_num
-      · have hbdd := bddAbove_pointwiseAdvLoss_of_lipschitz hd_lip (by norm_num) hLip_star
-          (ε := 1) Subset.rfl (by norm_num) φ₀ 0
-        have h0 := le_pointwiseAdvLoss hbdd (zero_mem_lInfBall 2 (by norm_num))
-        have hval : d (φStar (0 + 0)) (φ₀ 0) = 4 := by
-          simp only [d, φStar, φ₀, sub_zero, norm_smul,
-            Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), hv₀_norm]
-          norm_num
-        exact hval ▸ h0
-    exact hpt
-  have hloss_rho : 20 ≤ expectedAdvLoss μ d Δ φRho φ₀ := by
-    rw [expectedAdvLoss_def, integral_dirac]
-    have hbdd := bddAbove_pointwiseAdvLoss_of_lipschitz hd_lip (by norm_num) hLip_rho
-      (ε := 1) Subset.rfl (by norm_num) φ₀ 0
-    have hpt := le_pointwiseAdvLoss hbdd hv₀_mem
+  have hv₀_mem : v₀ ∈ Δ := mem_lInfBall_iff.mpr fun i ↦ by
+    fin_cases i <;> simp [v₀]
+  have hpt_star0 : pointwiseAdvLoss d Δ φStar φ₀ 0 ≤ 4 := by
+    refine pointwiseAdvLoss_le hΔ_ne φStar φ₀ 0 fun δ _ ↦ ?_
+    simp only [d, φStar, φ₀, sub_zero, norm_smul,
+      Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), hv₀_norm]
+    norm_num
+  have hpt_star1 : pointwiseAdvLoss d Δ φStar φ₀ x₁ ≤ 4 := by
+    refine pointwiseAdvLoss_le hΔ_ne φStar φ₀ x₁ fun δ _ ↦ ?_
+    have hdiff : φStar (x₁ + δ) - φ₀ x₁ = (2 - 20⁻¹ : ℝ) • v₀ := by
+      simp only [φStar, φ₀, x₁]
+      module
+    rw [show d (φStar (x₁ + δ)) (φ₀ x₁) = 2 * ‖φStar (x₁ + δ) - φ₀ x₁‖ from rfl, hdiff,
+      norm_smul, Real.norm_of_nonneg (by norm_num), hv₀_norm]
+    norm_num
+  have hloss_star : expectedAdvLoss μ d Δ φStar φ₀ ≤ 4 := by
+    rw [expectedAdvLoss_def, hint_eq]
+    linarith
+  have hbdd_rho0 := bddAbove_pointwiseAdvLoss_of_lipschitz hd_lip (by norm_num) hLip_rho
+    (ε := 1) Subset.rfl (by norm_num) φ₀ 0
+  have hbdd_rho1 := bddAbove_pointwiseAdvLoss_of_lipschitz hd_lip (by norm_num) hLip_rho
+    (ε := 1) Subset.rfl (by norm_num) φ₀ x₁
+  have hpt_rho0 : 20 ≤ pointwiseAdvLoss d Δ φRho φ₀ 0 := by
+    have hpt := le_pointwiseAdvLoss hbdd_rho0 hv₀_mem
     have hval : d (φRho (0 + v₀)) (φ₀ 0) = 20 := by
       simp only [d, φRho, φ₀, zero_add, sub_zero, norm_smul,
         Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 10), hv₀_norm]
       norm_num
     exact hval ▸ hpt
-  refine ⟨Δ, d, φ₀, m, ρ, H, φStar, φRho, 10, 10, 0, inferInstance, by norm_num, hΔ_ne,
-    Subset.rfl, hd_lip, by norm_num, by simp [H], ?_, ?_, hLip_diff, hLip_rho, hLip_star,
-    by norm_num, integrable_dirac eNorm_lt_top, integrable_dirac eNorm_lt_top,
-    integrable_dirac eNorm_lt_top, by linarith⟩
+  have hpt_rho1 : 20 ≤ pointwiseAdvLoss d Δ φRho φ₀ x₁ := by
+    have hpt := le_pointwiseAdvLoss hbdd_rho1 hv₀_mem
+    have hdiff : φRho (x₁ + v₀) - φ₀ x₁ = (10 + 9 * 20⁻¹ : ℝ) • v₀ := by
+      simp only [φRho, φ₀, x₁]
+      module
+    have hval : d (φRho (x₁ + v₀)) (φ₀ x₁) = 2 * (10 + 9 * 20⁻¹) := by
+      rw [show d (φRho (x₁ + v₀)) (φ₀ x₁) = 2 * ‖φRho (x₁ + v₀) - φ₀ x₁‖ from rfl, hdiff,
+        norm_smul, Real.norm_of_nonneg (by norm_num), hv₀_norm]
+      ring
+    linarith
+  have hloss_rho : 20 ≤ expectedAdvLoss μ d Δ φRho φ₀ := by
+    rw [expectedAdvLoss_def, hint_eq]
+    linarith
+  refine ⟨μ, Δ, d, φ₀, m, ρ, H, φStar, φRho, 10, 10, 0, ⟨0, x₁, hx₁_ne, rfl⟩, hμ, by norm_num,
+    hΔ_ne, Subset.rfl, hd_lip, by norm_num, by simp [H], ?_, ?_, hLip_diff, hLip_rho, hLip_star,
+    by norm_num, hint_mu _, hint_mu _, hint_mu _, by linarith⟩
   · intro φ hφ
     rcases Set.mem_insert_iff.mp hφ with rfl | hφ'
     · exact le_rfl
     · rw [Set.mem_singleton_iff.mp hφ']
       linarith
-  · refine ⟨by simp [H], ?_⟩
-    rw [ae_dirac_eq]
-    simp [d, φRho, φ₀, m, ρ]
+  · refine mem_fidelityClass_iff.mpr ⟨by simp [H], ?_⟩
+    rw [ae_iff, add_apply, smul_apply, smul_apply, add_eq_zero, smul_eq_mul, smul_eq_mul,
+      mul_eq_zero, mul_eq_zero]
+    simp only [← ae_iff]
+    rw [ae_dirac_eq, ae_dirac_eq, eventually_pure, eventually_pure]
+    refine ⟨by simp [d, φRho, φ₀, m, ρ], ?_⟩
+    have hdiff : φRho x₁ - φ₀ x₁ = (9 * 20⁻¹ : ℝ) • v₀ := by
+      simp only [φRho, φ₀, x₁]
+      module
+    rw [show d (φRho x₁) (φ₀ x₁) = 2 * ‖φRho x₁ - φ₀ x₁‖ from rfl, hdiff, norm_smul,
+      Real.norm_of_nonneg (by norm_num), hv₀_norm]
+    norm_num [m, ρ]
 
 /-- Counterexample showing that the literal suboptimality bound without the first-argument
 Lipschitz factor $L_d$ fails when $L_d = 2$: on $\mathbb{R}$ ($k = 1$, $\varepsilon = 1$,
@@ -672,8 +714,7 @@ theorem not_suboptimality_without_Ld :
       rw [hcalc]
       nlinarith
     · let δ₁ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 : ℝ)
-      have hδ₁ : δ₁ ∈ Δ := by
-        intro i
+      have hδ₁ : δ₁ ∈ Δ := mem_lInfBall_iff.mpr fun i ↦ by
         fin_cases i
         simp [δ₁]
       have hbdd := bddAbove_pointwiseAdvLoss_of_lipschitz hd_lip (by norm_num) hLip_rho
@@ -690,12 +731,13 @@ theorem not_suboptimality_without_Ld :
     · rw [Set.mem_singleton_iff.mp hφ']
       linarith
   have hrho_mem : φRho ∈ fidelityClass μ d φ₀ m ρ H := by
-    refine ⟨by simp [H, φRho], ?_⟩
+    refine mem_fidelityClass_iff.mpr ⟨by simp [H, φRho], ?_⟩
     rw [ae_dirac_eq]
     simp [d, φRho, φ₀, m, ρ]
   have hrho_min : ∀ φ ∈ fidelityClass μ d φ₀ m ρ H,
       expectedAdvLoss μ d Δ φRho φ₀ ≤ expectedAdvLoss μ d Δ φ φ₀ := by
-    intro φ ⟨hφH, hφae⟩
+    intro φ hφ_mem
+    obtain ⟨hφH, hφae⟩ := mem_fidelityClass_iff.mp hφ_mem
     rcases Set.mem_insert_iff.mp hφH with rfl | hφ'
     · rw [ae_dirac_eq] at hφae
       have hbad : (2 : ℝ) * 2 ≤ 1 := by

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gourav Banerjee, "Necessary Aand Sufficient
+   Adapted (AI-generated Lean 4 formalization) from: Gourav Banerjee, "Necessary And Sufficient
    Characterization Of Absolutely Continuous Functions Defined Over Unbounded Intervals",
-   arXiv:2510.20843, https://arxiv.org/abs/2510.20843. Original paper copyright (c) 2025 the
+   arXiv:2510.20843v2, https://arxiv.org/abs/2510.20843. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,9 +25,10 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Rpow
 # The Periodic Square-Root Counterexample and Applications
 
 This module formalizes the explicit periodic square-root function $f \colon \mathbb{R} \to
-\mathbb{R}$ from Section 2 of Gourav Banerjee's *Necessary and Sufficient Characterization of
-Absolutely Continuous functions defined over unbounded intervals* (`arXiv:2510.20843`), together
-with its applications to Theorem 1 (Section 4) and Theorem 2 (Section 5).
+\mathbb{R}$ from Section 3 (Example 0.7) of Gourav Banerjee's *Necessary And Sufficient
+Characterization Of Absolutely Continuous Functions Defined Over Unbounded Intervals*
+(`arXiv:2510.20843v2`), together with its applications to Theorem 1 (Remark 0.10) and Theorem 2
+(Remark 0.12).
 
 ## Main declarations
 
@@ -43,25 +44,25 @@ with its applications to Theorem 1 (Section 4) and Theorem 2 (Section 5).
 - `Papers.arxiv_2510_20843.periodicSqrtTestSet`,
   `Papers.arxiv_2510_20843.volume_periodicSqrtTestSet_lt_top`,
   `Papers.arxiv_2510_20843.lintegral_abs_deriv_periodicSqrt_testSet_eq_top`,
-  `Papers.arxiv_2510_20843.not_memFiniteMeasureIntegrableOn_deriv_periodicSqrt`: Section 4
+  `Papers.arxiv_2510_20843.not_memFiniteMeasureIntegrableOn_deriv_periodicSqrt`: Remark 0.10
   application showing that $A = \bigcup_{n \ge 1} [2n, 2n + 1/n^2]$ has finite Lebesgue measure
   while $\int_A |f'| = \infty$, so $f' \notin L^1_G(\mathbb{R})$.
 - `Papers.arxiv_2510_20843.volume_gt_abs_deriv_periodicSqrt_eq_top`,
-  `Papers.arxiv_2510_20843.not_memSuperlevelFiniteOn_deriv_periodicSqrt`: Section 5 application
+  `Papers.arxiv_2510_20843.not_memSuperlevelFiniteOn_deriv_periodicSqrt`: Remark 0.12 application
   showing that $\{x \in \mathbb{R} \mid |f'(x)| > r\}$ has infinite Lebesgue measure for every
   $r > 0$, so $f' \notin L^1_H(\mathbb{R})$ and hence $f' \notin L^1_G(\mathbb{R})$.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2510.20843` (`main.tex`):
-- Section 2 (lines 87–145): `periodicSqrt`, piecewise arch formulas,
+Corresponds to `arXiv:2510.20843v2` (`main.tex`):
+- Section 3, Example 0.7 (lines 285–298): `periodicSqrt`, piecewise arch formulas,
   `locallyAbsolutelyContinuousOn_periodicSqrt_univ`, and
   `not_absolutelyContinuousOn_periodicSqrt_univ`.
-- Section 4 (lines 330–338): `periodicSqrtTestSet`, `volume_periodicSqrtTestSet_lt_top`,
-  `lintegral_abs_deriv_periodicSqrt_testSet_eq_top`,
+- Section 3, Remark 0.10 (lines 543–551): `periodicSqrtTestSet`,
+  `volume_periodicSqrtTestSet_lt_top`, `lintegral_abs_deriv_periodicSqrt_testSet_eq_top`,
   `not_integrableOn_deriv_periodicSqrt_testSet`, and
   `not_memFiniteMeasureIntegrableOn_deriv_periodicSqrt`.
-- Section 5 (lines 391–395): `volume_gt_abs_deriv_periodicSqrt_eq_top`,
+- Section 3, Remark 0.12 (lines 614–619): `volume_gt_abs_deriv_periodicSqrt_eq_top`,
   `volume_ge_abs_deriv_periodicSqrt_eq_top`, `not_memSuperlevelFiniteOn_deriv_periodicSqrt`, and
   `not_memFiniteMeasureIntegrableOn_deriv_periodicSqrt_via_superlevel`.
 
@@ -70,7 +71,7 @@ Corresponds to `arXiv:2510.20843` (`main.tex`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_20843
 
@@ -81,6 +82,7 @@ open scoped ENNReal Topology
 
 /-- The $2$-periodic extension of $x \mapsto \sqrt{|x|}$ from $[-1, 1]$ to $\mathbb{R}$, given
 globally by $x \mapsto \sqrt{|2\,\mathrm{fract}((x + 1)/2) - 1|}$. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def periodicSqrt (x : ℝ) : ℝ :=
   Real.sqrt |2 * Int.fract ((x + 1) / 2) - 1|
 
@@ -479,6 +481,7 @@ theorem not_absolutelyContinuousOn_periodicSqrt_univ :
 
 /-- The finite-measure test set $A = \bigcup_{n=1}^{\infty} [2n, 2n + 1 / n^2]$, indexed by
 `n : ℕ` corresponding to `n + 1 ≥ 1`. -/
+@[nolint defsWithUnderscore, expose]
 noncomputable def periodicSqrtTestSet : Set ℝ :=
   ⋃ n : ℕ, Set.Icc (2 * ((n : ℝ) + 1)) (2 * ((n : ℝ) + 1) + 1 / ((n : ℝ) + 1) ^ 2)
 

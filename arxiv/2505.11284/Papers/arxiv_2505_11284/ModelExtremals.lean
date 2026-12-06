@@ -21,11 +21,11 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Non
 # Model Extremals, Normality Criterion, Bracket Generation, and Interior Degeneracy
 
 This module computes the projected Levi-Civita Christoffel symbols of the model metric
-`modelMetric a α` along `modelGamma`, proves abnormality and **Corollary 2.5**
-(`\label{thm:abnormal-normal}`), establishes bracket generation (`\label{eq:b-gen-condition}`),
-computes the length-three iterated Lie brackets of `modelFrame b`, proves interior degeneracy at
-`t = 0` for `1 ≤ b` (`main.tex:89–93`), and exhibits the `b = 0` Montgomery–Martinet counterexample
-together with `[Nontrivial]` positive and negative witnesses.
+`modelMetric a α` along `modelGamma`, proves abnormality and **Corollary 2.5**,
+establishes bracket generation (Eq. (2.1)), computes the length-three iterated Lie brackets
+of `modelFrame b`, proves interior degeneracy at `t = 0` for `1 ≤ b` (`main.tex:89–93`),
+and exhibits the `b = 0` Montgomery–Martinet counterexample together with `[Nontrivial]`
+positive and negative witnesses.
 
 ## Main declarations
 
@@ -49,15 +49,14 @@ together with `[Nontrivial]` positive and negative witnesses.
 ## Source correspondence
 
 - `main.tex`:
-  - Section 1 (`\label{eq:non-degenerate-assumption}`, `main.tex:60–62, 89–93`):
+  - Section 1 (Eq. (1.1), `main.tex:60–62, 89–93`):
     `Papers.«arxiv-2505.11284».isAbnormalCurveOn_modelGamma_Ioo`,
     `Papers.«arxiv-2505.11284».lieBracket_modelFrame_iterated_modelGamma_zero_of_pos`,
     `Papers.«arxiv-2505.11284».not_isNonDegenerateAbnormalAt_modelGamma_zero`,
     `Papers.«arxiv-2505.11284».not_isNonDegenerateAbnormalLiftAt_modelGamma_zero`,
     `Papers.«arxiv-2505.11284».isNonDegenerateAbnormalAt_modelGamma_zero_of_eq_zero`,
     `Papers.«arxiv-2505.11284».isNonDegenerateAbnormalLiftAt_modelGamma_zero_of_eq_zero`.
-  - Section 2 (`\label{eq:b-gen-condition}`, Corollary 2.5 `\label{thm:abnormal-normal}`,
-    `\label{eq:condition-riem-geodesic}`, `main.tex:209, 367–391`):
+  - Section 2 (Eq. (2.1), Corollary 2.5, Eq. (2.23), `main.tex:209, 367–391`):
     `Papers.«arxiv-2505.11284».satisfiesMixedPartialConditionOn_modelPsi`,
     `Papers.«arxiv-2505.11284».christoffelSecondKind_projectedBilinField_modelMetric`,
     `Papers.«arxiv-2505.11284».christoffelSecondKind_ne_neg_alpha_mul_pow`,
@@ -356,7 +355,7 @@ theorem satisfiesMixedPartialConditionOn_modelPsi (b : ℕ) :
       simpa using ((hasDerivAt_id y.1).const_mul (2 : ℝ)).mul_const (y.2.1 ^ b)
     exact hd.deriv
   intro x _
-  refine ⟨2, b, ?_⟩
+  refine ⟨2, b, by decide, ?_⟩
   rw [hp2, partialX2_iterate_pow b 2]
   have hpos : (0 : ℝ) < 2 * (Nat.factorial b : ℝ) := by positivity [Nat.factorial_pos b]
   exact hpos.ne'

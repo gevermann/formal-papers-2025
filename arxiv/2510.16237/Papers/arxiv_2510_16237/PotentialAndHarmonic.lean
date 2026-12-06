@@ -16,9 +16,17 @@ module
 -/
 
 public import PaperLib.Analysis.Complex.HermiteRationalIntegral
+public import PaperLib.Analysis.Complex.HilbertTransform.Basic
 public import PaperLib.Analysis.Complex.LogarithmicConjugation
 public import TauCeti.Analysis.Contour.Cauchy.HomologyFormula
 
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import PaperLib.NumericalAnalysis.Quadrature.CauchyTransform
 import TauCeti.Analysis.Contour.Curve.Integrability
 import TauCeti.Analysis.Contour.HomologyCauchy
 
@@ -38,16 +46,18 @@ standard Lean axioms:
      generalized degree-`n` companion-polynomial extension (`hermiteIntegralCompanionPoly`).
 2. **Quadrature via rational approximation of the Cauchy transform (Section 22)**:
    - Interval Cauchy transform `cauchyTransformInterval` and simple-pole rational approximant
-     `simplePoleRational`, the residue quadrature formula `quadrature_residue_formula`, and the
-     contour quadrature error bound `quadrature_error_bound`.
+     `simplePoleRational`, the Fubini dual contour representation `quadrature_fubini_identity`,
+     the residue quadrature formula `quadrature_residue_formula`, and the contour quadrature error
+     bounds `quadrature_error_bound` and `quadrature_interval_error_bound`.
 3. **Logarithmic conjugation theorem (Section 24, Theorem 24.1)**:
    - Axler's logarithmic conjugation theorem (`logarithmic_conjugation_theorem`), the
      hole-free harmonic-conjugate specialization (`simply_connected_harmonic_conjugate`), and the
      annulus non-vacuity witness (`annulus_logarithmic_conjugation_witness`).
 4. **Rational Wiener–Hopf splitting and Hilbert transform symmetry (Section 28)**:
-   - Schwarz-reflection symmetry, half-plane analyticity, real-axis evaluation, and the
-     harmonic-conjugate formula `v(t) = 2 Im(rPlus(t))` (`rational_wienerHopf_real_symmetry`),
-     together with a concrete witness (`rational_wienerHopf_witness`).
+   - Schwarz-reflection symmetry, half-plane analyticity, real-axis evaluation, and both the
+     harmonic-conjugate formula `v(t) = 2 Im(rPlus(t))` and its pointwise principal-value Hilbert
+     transform `Complex.hilbertTransformPV` (`rational_wienerHopf_real_symmetry`), together with a
+     concrete witness (`rational_wienerHopf_witness`).
 
 ## Main declarations
 
@@ -61,6 +71,8 @@ standard Lean axioms:
 * `Papers.arxiv_2510_16237.PotentialAndHarmonic.simplePoleRational`
 * `Papers.arxiv_2510_16237.PotentialAndHarmonic.quadrature_residue_formula`
 * `Papers.arxiv_2510_16237.PotentialAndHarmonic.quadrature_error_bound`
+* `Papers.arxiv_2510_16237.PotentialAndHarmonic.quadrature_fubini_identity`
+* `Papers.arxiv_2510_16237.PotentialAndHarmonic.quadrature_interval_error_bound`
 * `Papers.arxiv_2510_16237.PotentialAndHarmonic.logarithmic_conjugation_theorem`
 * `Papers.arxiv_2510_16237.PotentialAndHarmonic.simply_connected_harmonic_conjugate`
 * `Papers.arxiv_2510_16237.PotentialAndHarmonic.annulus_logarithmic_conjugation_witness`
@@ -79,18 +91,18 @@ In `p.tex`:
   lies in `Ω`. See `README.md#formalization-notes`.
 * Section 12, companion-polynomial remark (`p.tex:2830–2835`): `hermiteIntegralCompanionPoly`.
 * Quadrature (`p.tex:4775–4826`):
-  `cauchyTransformInterval`, `simplePoleRational`, `quadrature_residue_formula`,
-  `quadrature_error_bound`.
+  `cauchyTransformInterval`, `simplePoleRational`, `quadrature_fubini_identity`,
+  `quadrature_residue_formula`, `quadrature_error_bound`, `quadrature_interval_error_bound`.
 * Section 24, Theorem 24.1 (`p.tex:5211–5223`): `logarithmic_conjugation_theorem`,
   `simply_connected_harmonic_conjugate`, `annulus_logarithmic_conjugation_witness`.
-* Hilbert transform (`p.tex:6250–6268`):
+* Hilbert transform (`p.tex:6213, 6250–6268`):
   `rational_wienerHopf_real_symmetry`, `rational_wienerHopf_witness`.
 -/
 
-@[expose] public section
+public section
 
-open Bornology Complex InnerProductSpace MeasureTheory Metric Polynomial Set
-open scoped Interval Real
+open Bornology Complex Filter InnerProductSpace MeasureTheory Metric Polynomial Set
+open scoped Interval Real Topology
 
 namespace Papers.arxiv_2510_16237.PotentialAndHarmonic
 
@@ -287,24 +299,26 @@ section Quadrature
 
 /-- The **Cauchy transform** of a weight function `w : ℝ → ℂ` over the real interval `[c, d]`:
 `C(s) = (2πi)⁻¹ ∫_c^d w(x) / (s - x) dx`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cauchyTransformInterval (w : ℝ → ℂ) (c d : ℝ) (s : ℂ) : ℂ :=
   (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * ∫ x in c..d, w x / (s - (x : ℂ))
 
 /-- Definitional unfolding of `cauchyTransformInterval`. -/
 theorem cauchyTransformInterval_def (w : ℝ → ℂ) (c d : ℝ) (s : ℂ) :
     cauchyTransformInterval w c d s =
-      (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * ∫ x in c..d, w x / (s - (x : ℂ)) :=
-  rfl
+      (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * ∫ x in c..d, w x / (s - (x : ℂ)) := by
+  unfold cauchyTransformInterval; rfl
 
 /-- A **simple-pole rational function** in partial-fraction form:
 `r(s) = C₀ + ∑ k, res k / (s - poles k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simplePoleRational {n : ℕ} (C₀ : ℂ) (poles res : Fin n → ℂ) (s : ℂ) : ℂ :=
   C₀ + ∑ k : Fin n, res k / (s - poles k)
 
 /-- Definitional unfolding of `simplePoleRational`. -/
 theorem simplePoleRational_def {n : ℕ} (C₀ : ℂ) (poles res : Fin n → ℂ) (s : ℂ) :
-    simplePoleRational C₀ poles res s = C₀ + ∑ k : Fin n, res k / (s - poles k) :=
-  rfl
+    simplePoleRational C₀ poles res s = C₀ + ∑ k : Fin n, res k / (s - poles k) := by
+  unfold simplePoleRational; rfl
 
 /-- **Cauchy-transform rational quadrature identity.** If `f` is holomorphic on an open set `U`,
 `γ` is a closed piecewise-`C¹` curve in `U` that is null-homologous in `U`, and all poles `poles k`
@@ -427,6 +441,117 @@ theorem quadrature_error_bound {γ : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b)
     _ ≤ (ε * M) * ∫ t in a..b, ‖deriv γ t‖ := hmono
     _ = ε * (∫ t in a..b, ‖deriv γ t‖) * M := by ring
 
+/-- **Fubini dual contour representation for interval quadrature (`p.tex:4780–4787`).**
+If `f` is holomorphic on an open set `U`, `γ` is a closed piecewise-`C¹` curve in `U` that is
+null-homologous in `U`, `c ≤ d`, `w : ℝ → ℂ` is interval-integrable on `[c, d]`, and `[c, d]`
+lies in `U` off `γ` with winding number `1`, then
+`∫ x in c..d, w x * f x = ∫ t in a..b, deriv γ t • (f (γ t) * cauchyTransformInterval w c d (γ t))`.
+-/
+theorem quadrature_fubini_identity {U : Set ℂ} (hU : IsOpen U)
+    {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f U) {γ : ℝ → ℂ} {a b : ℝ}
+    (hγ : TauCeti.IsPiecewiseC1On γ a b) (hγU : ∀ t ∈ uIcc a b, γ t ∈ U)
+    (hclosed : γ a = γ b) (hnull : TauCeti.Contour.IsNullHomologous γ a b U)
+    {c d : ℝ} (hcd : c ≤ d) {w : ℝ → ℂ} (hw : IntervalIntegrable w volume c d)
+    (hIcc_U : ∀ x ∈ Icc c d, (x : ℂ) ∈ U)
+    (hIcc_off : ∀ x ∈ Icc c d, ∀ t ∈ uIcc a b, γ t ≠ (x : ℂ))
+    (hIcc_wind : ∀ x ∈ Icc c d, TauCeti.Contour.windingNumber γ a b (x : ℂ) = 1) :
+    ∫ x in c..d, w x * f (x : ℂ) =
+      ∫ t in a..b, deriv γ t • (f (γ t) * cauchyTransformInterval w c d (γ t)) := by
+  let Γ : TauCeti.Contour.Cycle :=
+    FreeAbelianGroup.of (TauCeti.Contour.PiecewiseC1ClosedCurve.of γ hγ hclosed)
+  have hΓU : Γ.IsIn U := (TauCeti.Contour.Cycle.isIn_of_raw_iff γ hγ hclosed U).mpr hγU
+  have hnull' : Γ.IsNullHomologous U := by
+    rw [TauCeti.Contour.Cycle.isNullHomologous_iff]
+    intro z hz
+    rw [TauCeti.Contour.Cycle.windingNumber_of_raw]
+    exact (TauCeti.Contour.isNullHomologous_iff.mp hnull) z hz
+  have htrace : TauCeti.Contour.Cycle.trace Γ = γ '' uIcc a b :=
+    TauCeti.Contour.Cycle.trace_of_raw γ hγ hclosed
+  have hIcc_sub : ∀ x ∈ Icc c d, (x : ℂ) ∈ U \ TauCeti.Contour.Cycle.trace Γ := by
+    intro x hx
+    refine ⟨hIcc_U x hx, ?_⟩
+    rw [htrace]
+    rintro ⟨t, ht, htx⟩
+    exact hIcc_off x hx t ht htx
+  have hIcc_wind' : ∀ x ∈ Icc c d, TauCeti.Contour.Cycle.windingNumber (x : ℂ) Γ = 1 := by
+    intro x hx
+    rw [TauCeti.Contour.Cycle.windingNumber_of_raw]
+    exact hIcc_wind x hx
+  have hquad := Quadrature.intervalWeightedIntegral_eq_inv_two_pi_I_mul_cycleIntegral hcd hw hU hf
+    hΓU hnull' hIcc_sub hIcc_wind'
+  rw [Quadrature.intervalWeightedIntegral_def] at hquad
+  rw [TauCeti.Contour.Cycle.integral_of_raw] at hquad
+  have hleft : (∫ x in c..d, w x * f (x : ℂ)) = ∫ x in c..d, f (x : ℂ) * w x :=
+    intervalIntegral.integral_congr fun x _ ↦ mul_comm _ _
+  rw [hleft, hquad, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun t _ ↦ ?_
+  simp only [cauchyTransformInterval_def, Quadrature.cauchyTransformInterval_def, smul_eq_mul]
+  ring
+
+/-- **End-to-end Cauchy-transform quadrature error bound (`p.tex:4786–4825`).**
+Combines `quadrature_fubini_identity`, `quadrature_residue_formula`, and `quadrature_error_bound`:
+if `r(s) = C₀ + ∑ k, res k / (s - poles k)` approximates `cauchyTransformInterval w c d` on `γ`
+within `ε` and `‖f (γ t)‖ ≤ M` on `[a, b]` (`a ≤ b`), then the error between
+`I = ∫_c^d w(x) f(x) dx` and `I_n = 2πi ∑ k, res k * f (poles k)` is at most
+`ε * (∫ t in a..b, ‖deriv γ t‖) * M`. -/
+theorem quadrature_interval_error_bound {U : Set ℂ} (hU : IsOpen U)
+    {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f U) {γ : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b)
+    (hγ : TauCeti.IsPiecewiseC1On γ a b) (hγU : ∀ t ∈ uIcc a b, γ t ∈ U)
+    (hclosed : γ a = γ b) (hnull : TauCeti.Contour.IsNullHomologous γ a b U)
+    {c d : ℝ} (hcd : c ≤ d) {w : ℝ → ℂ} (hw : IntervalIntegrable w volume c d)
+    (hIcc_U : ∀ x ∈ Icc c d, (x : ℂ) ∈ U)
+    (hIcc_off : ∀ x ∈ Icc c d, ∀ t ∈ uIcc a b, γ t ≠ (x : ℂ))
+    (hIcc_wind : ∀ x ∈ Icc c d, TauCeti.Contour.windingNumber γ a b (x : ℂ) = 1)
+    {n : ℕ} (C₀ : ℂ) (poles res : Fin n → ℂ)
+    (hwind : ∀ k, TauCeti.Contour.windingNumber γ a b (poles k) = 1)
+    (hpoles_off : ∀ k, ∀ t ∈ uIcc a b, γ t ≠ poles k)
+    {ε M : ℝ}
+    (hdiff : ∀ t ∈ Icc a b,
+      ‖cauchyTransformInterval w c d (γ t) - simplePoleRational C₀ poles res (γ t)‖ ≤ ε)
+    (hfM : ∀ t ∈ Icc a b, ‖f (γ t)‖ ≤ M) :
+    ‖(∫ x in c..d, w x * f (x : ℂ)) -
+        2 * (Real.pi : ℂ) * Complex.I * ∑ k : Fin n, res k * f (poles k)‖ ≤
+      ε * (∫ t in a..b, ‖deriv γ t‖) * M := by
+  rw [quadrature_fubini_identity hU hf hγ hγU hclosed hnull hcd hw hIcc_U hIcc_off hIcc_wind,
+    ← quadrature_residue_formula hU hf hγ hγU hclosed hnull C₀ poles res hwind hpoles_off]
+  have hf_cont : ContinuousOn f (γ '' Icc a b) :=
+    hf.continuousOn.mono fun s hs ↦ by
+      obtain ⟨t, ht, rfl⟩ := hs
+      exact hγU t (uIcc_of_le hab ▸ ht)
+  have hC_cont : ContinuousOn (cauchyTransformInterval w c d) (γ '' Icc a b) := by
+    have hdiff_C : DifferentiableOn ℂ (Quadrature.cauchyTransformInterval c d w)
+        ((((↑) : ℝ → ℂ) '' uIcc c d)ᶜ) :=
+      Quadrature.differentiableOn_cauchyTransformInterval hw
+    have heq : cauchyTransformInterval w c d =
+        fun s ↦ (2 * (Real.pi : ℂ) * Complex.I)⁻¹ * Quadrature.cauchyTransformInterval c d w s :=
+      rfl
+    rw [heq]
+    refine (continuousOn_const.mul hdiff_C.continuousOn).mono ?_
+    rintro s ⟨t, ht, rfl⟩ ⟨x, hx, hxt⟩
+    exact hIcc_off x (uIcc_of_le hcd ▸ hx) t (uIcc_of_le hab ▸ ht) hxt.symm
+  have hr_cont : ContinuousOn (simplePoleRational C₀ poles res) (γ '' Icc a b) := by
+    have hr_term : ∀ k : Fin n,
+        ContinuousOn (fun s : ℂ ↦ res k / (s - poles k)) (γ '' Icc a b) := fun k ↦
+      continuousOn_const.div (continuousOn_id.sub continuousOn_const) fun s hs ↦ by
+        obtain ⟨t, ht, rfl⟩ := hs
+        exact sub_ne_zero.mpr (hpoles_off k t (uIcc_of_le hab ▸ ht))
+    have hsum_cont : ∀ (S : Finset (Fin n)),
+        ContinuousOn (fun s : ℂ ↦ ∑ k ∈ S, res k / (s - poles k)) (γ '' Icc a b) := by
+      intro S
+      induction S using Finset.induction with
+      | empty => simpa using continuousOn_const
+      | @insert k S hk ih =>
+        have heq_ins : (fun s : ℂ ↦ ∑ j ∈ insert k S, res j / (s - poles j)) =
+            fun s : ℂ ↦ res k / (s - poles k) + ∑ j ∈ S, res j / (s - poles j) := by
+          ext s; exact Finset.sum_insert hk
+        rw [heq_ins]
+        exact (hr_term k).add ih
+    have heq : simplePoleRational C₀ poles res =
+        fun s ↦ C₀ + ∑ k ∈ Finset.univ, res k / (s - poles k) := rfl
+    rw [heq]
+    exact continuousOn_const.add (hsum_cont Finset.univ)
+  exact quadrature_error_bound hab hγ hf_cont hC_cont hr_cont hdiff hfM
+
 end Quadrature
 
 /-! ### 3. Axler's Logarithmic Conjugation Theorem -/
@@ -480,6 +605,445 @@ end LogarithmicConjugation
 
 section HilbertTransform
 
+private lemma integrableOn_simplePole_cauchy_set {c p : ℂ} (hp : p.im ≠ 0) (s : ℝ)
+    {δ : ℝ} (hδ : 0 < δ) {A : Set ℝ} (hA : MeasurableSet A)
+    (hAsub : A ⊆ {s' : ℝ | δ ≤ |s - s'|}) :
+    IntegrableOn (fun s' : ℝ ↦ (c / ((s' : ℂ) - p)) / ((s - s' : ℝ) : ℂ)) A := by
+  let a : ℂ := (s : ℂ) - p
+  have ha_im : a.im ≠ 0 := by simpa [a] using neg_ne_zero.mpr hp
+  have hcont : ContinuousOn (fun s' : ℝ ↦ (c / ((s' : ℂ) - p)) / ((s - s' : ℝ) : ℂ)) A := by
+    refine (continuousOn_const.div
+      (Complex.continuous_ofReal.continuousOn.sub continuousOn_const) fun s' _ ↦ ?_).div
+      (Complex.continuous_ofReal.comp (continuous_const.sub continuous_id)).continuousOn
+      fun s' hs' ↦ Complex.ofReal_ne_zero.mpr (abs_pos.mp (hδ.trans_le (hAsub hs')))
+    intro h
+    have him := congrArg Complex.im (sub_eq_zero.mp h)
+    simp at him
+    exact hp him.symm
+  let R₀ : ℝ := 2 * ‖a‖ + 1
+  let K : ℝ := ‖c‖ * max (4 : ℝ) ((1 + R₀ ^ 2) / (|p.im| * δ))
+  have hK_dom : Integrable (fun s' : ℝ ↦ K * (1 + (s' - s) ^ 2)⁻¹) :=
+    (integrable_inv_one_add_sq.comp_sub_right s).const_mul K
+  refine hK_dom.integrableOn.mono' (hcont.aestronglyMeasurable hA) ?_
+  filter_upwards [ae_restrict_mem hA] with s' hs'
+  have hdist : δ ≤ |s' - s| := by simpa [abs_sub_comm] using hAsub hs'
+  have hp_le : |p.im| ≤ ‖(s' : ℂ) - p‖ := by
+    have h1 := Complex.abs_im_le_norm ((s' : ℂ) - p)
+    simpa [abs_neg] using h1
+  have hp_pos : 0 < |p.im| := abs_pos.mpr hp
+  have hden_pos : 0 < ‖(s' : ℂ) - p‖ * |s' - s| :=
+    mul_pos (hp_pos.trans_le hp_le) (hδ.trans_le hdist)
+  rw [norm_div, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_sub_comm s s',
+    div_div]
+  by_cases hbig : R₀ ≤ |s' - s|
+  · have h1le : 1 ≤ |s' - s| := by
+      have : (1 : ℝ) ≤ R₀ := by dsimp [R₀]; linarith [norm_nonneg a]
+      exact this.trans hbig
+    have ha_le : ‖a‖ ≤ |s' - s| / 2 := by
+      have : 2 * ‖a‖ ≤ R₀ := by dsimp [R₀]; linarith
+      linarith
+    have hsub_ge : |s' - s| / 2 ≤ ‖(s' : ℂ) - p‖ := by
+      have heq : ((s' : ℂ) - p) = ((s' - s : ℝ) : ℂ) + a := by simp [a]
+      have htri : ‖((s' - s : ℝ) : ℂ)‖ - ‖a‖ ≤ ‖(s' : ℂ) - p‖ := by
+        rw [heq]
+        have hnorm := norm_add_le (((s' - s : ℝ) : ℂ) + a) (-a)
+        rw [add_neg_cancel_right, norm_neg] at hnorm
+        linarith
+      rw [Complex.norm_real, Real.norm_eq_abs] at htri
+      linarith
+    have hmul_ge : (1 + (s' - s) ^ 2) / 4 ≤ ‖(s' : ℂ) - p‖ * |s' - s| := by
+      have hsq1 : 1 ≤ (s' - s) ^ 2 := by
+        rw [← sq_abs]
+        nlinarith [h1le]
+      have hsq2 : |s' - s| ^ 2 / 2 ≤ ‖(s' : ℂ) - p‖ * |s' - s| := by
+        have := mul_le_mul_of_nonneg_right hsub_ge (abs_nonneg (s' - s))
+        linarith
+      rw [sq_abs] at hsq2
+      linarith
+    have hinv_le : (‖(s' : ℂ) - p‖ * |s' - s|)⁻¹ ≤ 4 * (1 + (s' - s) ^ 2)⁻¹ := by
+      have h4 : 0 < (1 + (s' - s) ^ 2) / 4 := by positivity
+      calc (‖(s' : ℂ) - p‖ * |s' - s|)⁻¹
+          ≤ ((1 + (s' - s) ^ 2) / 4)⁻¹ := inv_anti₀ h4 hmul_ge
+        _ = 4 * (1 + (s' - s) ^ 2)⁻¹ := by field_simp
+    calc ‖c‖ / (‖(s' : ℂ) - p‖ * |s' - s|)
+        = ‖c‖ * (‖(s' : ℂ) - p‖ * |s' - s|)⁻¹ := div_eq_mul_inv _ _
+      _ ≤ ‖c‖ * (4 * (1 + (s' - s) ^ 2)⁻¹) :=
+          mul_le_mul_of_nonneg_left hinv_le (norm_nonneg _)
+      _ ≤ K * (1 + (s' - s) ^ 2)⁻¹ := by
+          rw [← mul_assoc]
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (le_max_left _ _) (norm_nonneg _)) (by positivity)
+  · push Not at hbig
+    have hsq_le : 1 + (s' - s) ^ 2 ≤ 1 + R₀ ^ 2 := by
+      rw [← sq_abs (s' - s)]
+      have : |s' - s| ^ 2 ≤ R₀ ^ 2 := sq_le_sq' (by linarith [abs_nonneg (s' - s)]) hbig.le
+      linarith
+    have hmul_ge : |p.im| * δ ≤ ‖(s' : ℂ) - p‖ * |s' - s| :=
+      mul_le_mul hp_le hdist hδ.le (hp_pos.le.trans hp_le)
+    have hinv_le : (‖(s' : ℂ) - p‖ * |s' - s|)⁻¹ ≤
+        ((1 + R₀ ^ 2) / (|p.im| * δ)) * (1 + (s' - s) ^ 2)⁻¹ := by
+      have h1 : (‖(s' : ℂ) - p‖ * |s' - s|)⁻¹ ≤ (|p.im| * δ)⁻¹ :=
+        inv_anti₀ (mul_pos hp_pos hδ) hmul_ge
+      have h2 : 1 ≤ (1 + R₀ ^ 2) * (1 + (s' - s) ^ 2)⁻¹ := by
+        rw [← div_eq_mul_inv, one_le_div (by positivity)]
+        exact hsq_le
+      calc (‖(s' : ℂ) - p‖ * |s' - s|)⁻¹
+          ≤ (|p.im| * δ)⁻¹ * 1 := by simpa using h1
+        _ ≤ (|p.im| * δ)⁻¹ * ((1 + R₀ ^ 2) * (1 + (s' - s) ^ 2)⁻¹) :=
+            mul_le_mul_of_nonneg_left h2 (by positivity)
+        _ = ((1 + R₀ ^ 2) / (|p.im| * δ)) * (1 + (s' - s) ^ 2)⁻¹ := by ring
+    calc ‖c‖ / (‖(s' : ℂ) - p‖ * |s' - s|)
+        = ‖c‖ * (‖(s' : ℂ) - p‖ * |s' - s|)⁻¹ := div_eq_mul_inv _ _
+      _ ≤ ‖c‖ * (((1 + R₀ ^ 2) / (|p.im| * δ)) * (1 + (s' - s) ^ 2)⁻¹) :=
+          mul_le_mul_of_nonneg_left hinv_le (norm_nonneg _)
+      _ ≤ K * (1 + (s' - s) ^ 2)⁻¹ := by
+          rw [← mul_assoc]
+          exact mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (le_max_right _ _) (norm_nonneg _)) (by positivity)
+
+private lemma simplePole_trunc_eq_folded {c p : ℂ} (hp : p.im ≠ 0) (s : ℝ)
+    {δ : ℝ} (hδ : 0 < δ) :
+    (∫ s' in {s' : ℝ | δ ≤ |s - s'|}, (c / ((s' : ℂ) - p)) / ((s - s' : ℝ) : ℂ)) =
+      ∫ t in Ici δ, 2 * c / (((s : ℂ) - p) ^ 2 - (t : ℂ) ^ 2) := by
+  have hset : {s' : ℝ | δ ≤ |s - s'|} = Iic (s - δ) ∪ Ici (s + δ) := by
+    ext s'; simp only [mem_ofPred_eq, mem_union, mem_Iic, mem_Ici, le_abs]
+    constructor <;> rintro (h | h) <;> [left; right; left; right] <;> linarith
+  have hdisj : Disjoint (Iic (s - δ)) (Ici (s + δ)) :=
+    Set.disjoint_left.mpr fun _ h1 h2 ↦ by linarith [mem_Iic.mp h1, mem_Ici.mp h2]
+  rw [hset, setIntegral_union hdisj measurableSet_Ici
+    (integrableOn_simplePole_cauchy_set hp s hδ measurableSet_Iic fun _ hx ↦ hset ▸ Or.inl hx)
+    (integrableOn_simplePole_cauchy_set hp s hδ measurableSet_Ici fun _ hx ↦ hset ▸ Or.inr hx)]
+  have hL : (∫ s' in Iic (s - δ), (c / ((s' : ℂ) - p)) / ((s - s' : ℝ) : ℂ)) =
+      ∫ t in Ici δ, (c / (((s - t : ℝ) : ℂ) - p)) / (t : ℂ) := by
+    rw [← integral_indicator measurableSet_Iic, ← integral_indicator measurableSet_Ici,
+      ← MeasureTheory.integral_sub_left_eq_self (μ := volume) _ s]
+    refine integral_congr_ae (.of_forall fun t ↦ ?_)
+    have hmem : s - t ∈ Iic (s - δ) ↔ t ∈ Ici δ := by
+      simp only [mem_Iic, mem_Ici]; constructor <;> intro h <;> linarith
+    dsimp only; by_cases ht : t ∈ Ici δ
+    · rw [indicator_of_mem (hmem.mpr ht), indicator_of_mem ht, sub_sub_cancel]
+    · rw [indicator_of_notMem (mt hmem.mp ht), indicator_of_notMem ht]
+  have hR : (∫ s' in Ici (s + δ), (c / ((s' : ℂ) - p)) / ((s - s' : ℝ) : ℂ)) =
+      ∫ t in Ici δ, -((c / (((s + t : ℝ) : ℂ) - p)) / (t : ℂ)) := by
+    rw [← integral_indicator measurableSet_Ici, ← integral_indicator measurableSet_Ici,
+      ← MeasureTheory.integral_add_left_eq_self (μ := volume) _ s]
+    refine integral_congr_ae (.of_forall fun t ↦ ?_)
+    have hmem : s + t ∈ Ici (s + δ) ↔ t ∈ Ici δ := by
+      simp only [mem_Ici]; constructor <;> intro h <;> linarith
+    dsimp only; by_cases ht : t ∈ Ici δ
+    · rw [indicator_of_mem (hmem.mpr ht), indicator_of_mem ht, sub_add_cancel_left,
+        Complex.ofReal_neg, div_neg]
+    · rw [indicator_of_notMem (mt hmem.mp ht), indicator_of_notMem ht]
+  have hintL : IntegrableOn (fun t : ℝ ↦ (c / (((s - t : ℝ) : ℂ) - p)) / (t : ℂ)) (Ici δ) := by
+    have hsub : IntegrableOn (fun s' : ℝ ↦ (c / ((s' : ℂ) - p)) / ((s - s' : ℝ) : ℂ))
+        (Iic (s - δ)) :=
+      integrableOn_simplePole_cauchy_set hp s hδ measurableSet_Iic fun _ hx ↦ hset ▸ Or.inl hx
+    rw [← integrable_indicator_iff measurableSet_Ici]
+    rw [← integrable_indicator_iff measurableSet_Iic] at hsub
+    have hsub' := hsub.comp_sub_left s
+    refine hsub'.congr (.of_forall fun t ↦ ?_)
+    have hmem : s - t ∈ Iic (s - δ) ↔ t ∈ Ici δ := by
+      simp only [mem_Iic, mem_Ici]; constructor <;> intro h <;> linarith
+    dsimp only; by_cases ht : t ∈ Ici δ
+    · rw [indicator_of_mem (hmem.mpr ht), indicator_of_mem ht, sub_sub_cancel]
+    · rw [indicator_of_notMem (mt hmem.mp ht), indicator_of_notMem ht]
+  have hintR : IntegrableOn (fun t : ℝ ↦ -((c / (((s + t : ℝ) : ℂ) - p)) / (t : ℂ))) (Ici δ) := by
+    have hsub : IntegrableOn (fun s' : ℝ ↦ (c / ((s' : ℂ) - p)) / ((s - s' : ℝ) : ℂ))
+        (Ici (s + δ)) :=
+      integrableOn_simplePole_cauchy_set hp s hδ measurableSet_Ici fun _ hx ↦ hset ▸ Or.inr hx
+    rw [← integrable_indicator_iff measurableSet_Ici]
+    rw [← integrable_indicator_iff measurableSet_Ici] at hsub
+    have hsub' := hsub.comp_add_left s
+    refine hsub'.congr (.of_forall fun t ↦ ?_)
+    have hmem : s + t ∈ Ici (s + δ) ↔ t ∈ Ici δ := by
+      simp only [mem_Ici]; constructor <;> intro h <;> linarith
+    dsimp only; by_cases ht : t ∈ Ici δ
+    · rw [indicator_of_mem (hmem.mpr ht), indicator_of_mem ht, sub_add_cancel_left,
+        Complex.ofReal_neg, div_neg]
+    · rw [indicator_of_notMem (mt hmem.mp ht), indicator_of_notMem ht]
+  rw [hL, hR, ← integral_add hintL hintR]
+  refine setIntegral_congr_fun measurableSet_Ici fun t ht ↦ ?_
+  have ht_pos : 0 < t := hδ.trans_le ht
+  have ht_ne : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht_pos.ne'
+  have hne1 : ((s - t : ℝ) : ℂ) - p ≠ 0 := by
+    intro h
+    have him := congrArg Complex.im (sub_eq_zero.mp h)
+    rw [Complex.ofReal_im] at him
+    exact hp him.symm
+  have hne2 : ((s + t : ℝ) : ℂ) - p ≠ 0 := by
+    intro h
+    have him := congrArg Complex.im (sub_eq_zero.mp h)
+    rw [Complex.ofReal_im] at him
+    exact hp him.symm
+  have hne3 : ((s : ℂ) - p) ^ 2 - (t : ℂ) ^ 2 ≠ 0 := by
+    intro h
+    have hfac : (((s : ℂ) - p) - (t : ℂ)) * (((s : ℂ) - p) + (t : ℂ)) = 0 := by
+      calc (((s : ℂ) - p) - (t : ℂ)) * (((s : ℂ) - p) + (t : ℂ))
+          = ((s : ℂ) - p) ^ 2 - (t : ℂ) ^ 2 := by ring
+        _ = 0 := h
+    rcases mul_eq_zero.mp hfac with h1 | h2
+    · exact hne1 (by push_cast; linear_combination h1)
+    · exact hne2 (by push_cast; linear_combination h2)
+  push_cast at hne1 hne2 ⊢
+  field_simp [ht_ne, hne1, hne2, hne3]
+  ring
+
+private lemma integrableOn_folded_quad {a c : ℂ} (ha : a.im ≠ 0) :
+    IntegrableOn (fun t : ℝ ↦ 2 * c / (a ^ 2 - (t : ℂ) ^ 2)) (Ioi (0 : ℝ)) := by
+  have hne : ∀ t : ℝ, a ^ 2 - (t : ℂ) ^ 2 ≠ 0 := by
+    intro t h
+    have hfac : (a - (t : ℂ)) * (a + (t : ℂ)) = 0 := by
+      calc (a - (t : ℂ)) * (a + (t : ℂ)) = a ^ 2 - (t : ℂ) ^ 2 := by ring
+        _ = 0 := h
+    rcases mul_eq_zero.mp hfac with h1 | h2
+    · have him := congrArg Complex.im (sub_eq_zero.mp h1)
+      rw [Complex.ofReal_im] at him
+      exact ha him
+    · have him := congrArg Complex.im (add_eq_zero_iff_eq_neg.mp h2)
+      simp only [Complex.neg_im, Complex.ofReal_im, neg_zero] at him
+      exact ha him
+  have hcont : Continuous (fun t : ℝ ↦ 2 * c / (a ^ 2 - (t : ℂ) ^ 2)) :=
+    continuous_const.div (continuous_const.sub (Complex.continuous_ofReal.pow 2)) hne
+  let R₀ : ℝ := 2 * ‖a‖ + 1
+  have hR₀_pos : 0 ≤ R₀ := by dsimp [R₀]; positivity
+  have hcont_pos : ContinuousOn (fun t : ℝ ↦ ‖a ^ 2 - (t : ℂ) ^ 2‖) (Icc 0 R₀) :=
+    (continuous_const.sub (Complex.continuous_ofReal.pow 2)).norm.continuousOn
+  obtain ⟨t₀, _, ht₀_min⟩ :=
+    isCompact_Icc.exists_isMinOn ⟨0, left_mem_Icc.mpr hR₀_pos⟩ hcont_pos
+  have hm_pos : 0 < ‖a ^ 2 - (t₀ : ℂ) ^ 2‖ := norm_pos_iff.mpr (hne t₀)
+  let m₀ : ℝ := ‖a ^ 2 - (t₀ : ℂ) ^ 2‖
+  let K : ℝ := 2 * ‖c‖ * max (4 : ℝ) ((1 + R₀ ^ 2) / m₀)
+  refine (integrable_inv_one_add_sq.const_mul K).integrableOn.mono'
+    (hcont.continuousOn.aestronglyMeasurable measurableSet_Ioi) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t (ht : 0 < t)
+  rw [norm_div, norm_mul, Complex.norm_ofNat]
+  by_cases hbig : R₀ ≤ t
+  · have h1le : 1 ≤ t := by
+      have : (1 : ℝ) ≤ R₀ := by dsimp [R₀]; linarith [norm_nonneg a]
+      exact this.trans hbig
+    have ha_sq : ‖a‖ ^ 2 ≤ t ^ 2 / 2 := by
+      have h1 : 2 * ‖a‖ ≤ t := by dsimp [R₀] at hbig; linarith
+      nlinarith [norm_nonneg a]
+    have hden_ge : t ^ 2 / 2 ≤ ‖a ^ 2 - (t : ℂ) ^ 2‖ := by
+      have htri : ‖(t : ℂ) ^ 2‖ - ‖a ^ 2‖ ≤ ‖a ^ 2 - (t : ℂ) ^ 2‖ := by
+        rw [norm_sub_rev]
+        exact norm_sub_norm_le ((t : ℂ) ^ 2) (a ^ 2)
+      rw [norm_pow, norm_pow, Complex.norm_real, Real.norm_of_nonneg ht.le] at htri
+      linarith
+    have hmul_ge : (1 + t ^ 2) / 4 ≤ ‖a ^ 2 - (t : ℂ) ^ 2‖ := by
+      have h1t : 1 ≤ t ^ 2 := by nlinarith [h1le]
+      linarith
+    have hinv_le : ‖a ^ 2 - (t : ℂ) ^ 2‖⁻¹ ≤ 4 * (1 + t ^ 2)⁻¹ := by
+      have h4 : 0 < (1 + t ^ 2) / 4 := by positivity
+      calc ‖a ^ 2 - (t : ℂ) ^ 2‖⁻¹ ≤ ((1 + t ^ 2) / 4)⁻¹ := inv_anti₀ h4 hmul_ge
+        _ = 4 * (1 + t ^ 2)⁻¹ := by field_simp
+    calc 2 * ‖c‖ / ‖a ^ 2 - (t : ℂ) ^ 2‖
+        = 2 * ‖c‖ * ‖a ^ 2 - (t : ℂ) ^ 2‖⁻¹ := div_eq_mul_inv _ _
+      _ ≤ 2 * ‖c‖ * (4 * (1 + t ^ 2)⁻¹) := mul_le_mul_of_nonneg_left hinv_le (by positivity)
+      _ = (2 * ‖c‖ * 4) * (1 + t ^ 2)⁻¹ := by ring
+      _ ≤ K * (1 + t ^ 2)⁻¹ := by
+          dsimp [K]
+          gcongr
+          exact le_max_left _ _
+  · push Not at hbig
+    have ht_mem : t ∈ Icc 0 R₀ := ⟨ht.le, hbig.le⟩
+    have hm_le : m₀ ≤ ‖a ^ 2 - (t : ℂ) ^ 2‖ := ht₀_min ht_mem
+    have hsq_le : 1 + t ^ 2 ≤ 1 + R₀ ^ 2 := by nlinarith [ht.le, hbig.le]
+    have hinv_le : ‖a ^ 2 - (t : ℂ) ^ 2‖⁻¹ ≤ ((1 + R₀ ^ 2) / m₀) * (1 + t ^ 2)⁻¹ := by
+      have h1 : ‖a ^ 2 - (t : ℂ) ^ 2‖⁻¹ ≤ m₀⁻¹ := inv_anti₀ hm_pos hm_le
+      have h2 : 1 ≤ (1 + R₀ ^ 2) * (1 + t ^ 2)⁻¹ := by
+        rw [← div_eq_mul_inv, one_le_div (by positivity)]
+        exact hsq_le
+      calc ‖a ^ 2 - (t : ℂ) ^ 2‖⁻¹
+          ≤ m₀⁻¹ * 1 := by simpa using h1
+        _ ≤ m₀⁻¹ * ((1 + R₀ ^ 2) * (1 + t ^ 2)⁻¹) :=
+            mul_le_mul_of_nonneg_left h2 (by positivity)
+        _ = ((1 + R₀ ^ 2) / m₀) * (1 + t ^ 2)⁻¹ := by ring
+    calc 2 * ‖c‖ / ‖a ^ 2 - (t : ℂ) ^ 2‖
+        = 2 * ‖c‖ * ‖a ^ 2 - (t : ℂ) ^ 2‖⁻¹ := div_eq_mul_inv _ _
+      _ ≤ 2 * ‖c‖ * (((1 + R₀ ^ 2) / m₀) * (1 + t ^ 2)⁻¹) :=
+          mul_le_mul_of_nonneg_left hinv_le (by positivity)
+      _ = (2 * ‖c‖ * ((1 + R₀ ^ 2) / m₀)) * (1 + t ^ 2)⁻¹ := by ring
+      _ ≤ K * (1 + t ^ 2)⁻¹ := by
+          dsimp [K]
+          gcongr
+          exact le_max_right _ _
+
+private lemma integral_folded_quad_Ioi {a : ℂ} (ha : a.im ≠ 0) :
+    ∫ t in Ioi (0 : ℝ), (2 : ℂ) / (a ^ 2 - (t : ℂ) ^ 2) =
+      if 0 < a.im then -(Real.pi : ℂ) * Complex.I / a else (Real.pi : ℂ) * Complex.I / a := by
+  have ha_ne : a ≠ 0 := fun h ↦ ha (by simp [h])
+  have hne_sub : ∀ t : ℝ, a - (t : ℂ) ≠ 0 := fun t h ↦ by
+    have him := congrArg Complex.im (sub_eq_zero.mp h)
+    rw [Complex.ofReal_im] at him
+    exact ha him
+  have hne_add : ∀ t : ℝ, a + (t : ℂ) ≠ 0 := fun t h ↦ by
+    have him := congrArg Complex.im (add_eq_zero_iff_eq_neg.mp h)
+    simp only [Complex.neg_im, Complex.ofReal_im, neg_zero] at him
+    exact ha him
+  let w : ℝ → ℂ := fun t ↦ (a + (t : ℂ)) / (a - (t : ℂ))
+  let F : ℝ → ℂ := fun t ↦ a⁻¹ * Complex.log (w t)
+  have hw_im : ∀ t : ℝ, (w t).im = (-2 * t * a.im) / Complex.normSq (a - (t : ℂ)) := by
+    intro t
+    dsimp [w]
+    rw [Complex.div_im]
+    simp only [Complex.add_re, Complex.ofReal_re, Complex.add_im, Complex.ofReal_im, add_zero,
+      Complex.sub_re, Complex.sub_im, sub_zero]
+    ring
+  have hw_slit : ∀ t : ℝ, 0 ≤ t → w t ∈ Complex.slitPlane := by
+    intro t ht
+    rcases eq_or_lt_of_le ht with rfl | ht_pos
+    · have h1 : w 0 = 1 := by simp [w, ha_ne]
+      rw [h1]
+      exact Complex.one_mem_slitPlane
+    · rw [Complex.mem_slitPlane_iff]
+      right
+      rw [hw_im t]
+      have hns : 0 < Complex.normSq (a - (t : ℂ)) := Complex.normSq_pos.mpr (hne_sub t)
+      exact div_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) ht_pos.ne') ha) hns.ne'
+  have hF_deriv : ∀ t : ℝ, 0 ≤ t → HasDerivAt F (2 / (a ^ 2 - (t : ℂ) ^ 2)) t := by
+    intro t ht
+    have h1 : HasDerivAt (fun x : ℝ ↦ a + (x : ℂ)) 1 t := by
+      simpa using (Complex.ofRealCLM.hasDerivAt (x := t)).const_add a
+    have h2 : HasDerivAt (fun x : ℝ ↦ a - (x : ℂ)) (-1) t := by
+      simpa using (Complex.ofRealCLM.hasDerivAt (x := t)).const_sub a
+    have hw_deriv : HasDerivAt w ((1 * (a - (t : ℂ)) - (a + (t : ℂ)) * (-1)) /
+        (a - (t : ℂ)) ^ 2) t := h1.div h2 (hne_sub t)
+    have hlog_deriv : HasDerivAt (fun x : ℝ ↦ Complex.log (w x))
+        ((w t)⁻¹ * ((1 * (a - (t : ℂ)) - (a + (t : ℂ)) * (-1)) / (a - (t : ℂ)) ^ 2)) t :=
+      (Complex.hasDerivAt_log (hw_slit t ht)).comp t hw_deriv
+    have hF_d := hlog_deriv.const_mul a⁻¹
+    convert hF_d using 1
+    have hw_ne : w t ≠ 0 := Complex.slitPlane_ne_zero (hw_slit t ht)
+    have hne_sq : a ^ 2 - (t : ℂ) ^ 2 ≠ 0 := by
+      rw [show a ^ 2 - (t : ℂ) ^ 2 = (a - (t : ℂ)) * (a + (t : ℂ)) by ring]
+      exact mul_ne_zero (hne_sub t) (hne_add t)
+    dsimp [w]
+    field_simp [ha_ne, hne_sub t, hne_add t, hne_sq]
+    ring
+  have hint_g : IntegrableOn (fun t : ℝ ↦ (2 : ℂ) / (a ^ 2 - (t : ℂ) ^ 2)) (Ioi (0 : ℝ)) := by
+    simpa using integrableOn_folded_quad (c := 1) ha
+  have htend_int : Tendsto (fun R : ℝ ↦ ∫ t in (0 : ℝ)..R, (2 : ℂ) / (a ^ 2 - (t : ℂ) ^ 2))
+      atTop (𝓝 (∫ t in Ioi (0 : ℝ), (2 : ℂ) / (a ^ 2 - (t : ℂ) ^ 2))) :=
+    MeasureTheory.intervalIntegral_tendsto_integral_Ioi 0 hint_g tendsto_id
+  have hF0 : F 0 = 0 := by
+    simp [F, w, ha_ne]
+  have heq_FR : ∀ᶠ R : ℝ in atTop,
+      ∫ t in (0 : ℝ)..R, (2 : ℂ) / (a ^ 2 - (t : ℂ) ^ 2) = F R := by
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with R hR
+    have hint_R : IntervalIntegrable (fun t : ℝ ↦ (2 : ℂ) / (a ^ 2 - (t : ℂ) ^ 2)) volume 0 R :=
+      (intervalIntegrable_iff_integrableOn_Ioc_of_le hR).mpr
+        (hint_g.mono_set Ioc_subset_Ioi_self)
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t ht ↦ hF_deriv t (Set.uIcc_of_le hR ▸ ht).1) hint_R, hF0, sub_zero]
+  have htend_F : Tendsto F atTop (𝓝 (if 0 < a.im then -(Real.pi : ℂ) * Complex.I / a
+      else (Real.pi : ℂ) * Complex.I / a)) := by
+    have h_inv : Tendsto (fun R : ℝ ↦ a / (R : ℂ)) atTop (𝓝 0) := by
+      have h0 : Tendsto (fun R : ℝ ↦ (R : ℂ)⁻¹) atTop (𝓝 0) := by
+        rw [tendsto_zero_iff_norm_tendsto_zero]
+        have : (fun R : ℝ ↦ ‖(R : ℂ)⁻¹‖) = fun R : ℝ ↦ |R|⁻¹ := by
+          ext R; simp [Complex.norm_real, Real.norm_eq_abs]
+        rw [this]
+        exact tendsto_inv_atTop_zero.comp tendsto_abs_atTop_atTop
+      simpa [div_eq_mul_inv] using tendsto_const_nhds.mul h0
+    have h_neg_w : Tendsto (fun R : ℝ ↦ -w R) atTop (𝓝 1) := by
+      have hlim : Tendsto (fun R : ℝ ↦ (1 + a / (R : ℂ)) / (1 - a / (R : ℂ))) atTop
+          (𝓝 ((1 + 0) / (1 - 0))) :=
+        (tendsto_const_nhds.add h_inv).div (tendsto_const_nhds.sub h_inv) (by norm_num)
+      rw [show (1 + (0 : ℂ)) / (1 - 0) = 1 by norm_num] at hlim
+      refine hlim.congr' ?_
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
+      have hR_ne : (R : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hR.ne'
+      have hne_sub' : (R : ℂ) - a ≠ 0 := fun h ↦ hne_sub R (by linear_combination -h)
+      dsimp [w]
+      field_simp [hR_ne, hne_sub R, hne_sub']
+      ring
+    have h_log_neg : Tendsto (fun R : ℝ ↦ Complex.log (-w R)) atTop (𝓝 0) := by
+      have hc := (Complex.hasDerivAt_log Complex.one_mem_slitPlane).continuousAt.tendsto.comp
+        h_neg_w
+      rw [Complex.log_one] at hc
+      exact hc
+    have hlog_eq : ∀ᶠ R : ℝ in atTop,
+        Complex.log (w R) = Complex.log (-w R) +
+          (if 0 < a.im then -(Real.pi : ℂ) * Complex.I else (Real.pi : ℂ) * Complex.I) := by
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
+      have hns : 0 < Complex.normSq (a - (R : ℂ)) := Complex.normSq_pos.mpr (hne_sub R)
+      by_cases ha_pos : 0 < a.im
+      · have hw_neg : (w R).im < 0 := by
+          rw [hw_im R]
+          exact div_neg_of_neg_of_pos (by nlinarith) hns
+        have harg : (-w R).arg = (w R).arg + Real.pi :=
+          Complex.arg_neg_eq_arg_add_pi_of_im_neg hw_neg
+        simp only [ha_pos, ↓reduceIte]
+        rw [Complex.log, Complex.log, norm_neg, harg]
+        push_cast
+        ring
+      · have ha_neg : a.im < 0 := lt_of_le_of_ne (not_lt.mp ha_pos) ha
+        have hw_pos : 0 < (w R).im := by
+          rw [hw_im R]
+          exact div_pos (by nlinarith) hns
+        have harg : (-w R).arg = (w R).arg - Real.pi :=
+          Complex.arg_neg_eq_arg_sub_pi_of_im_pos hw_pos
+        simp only [ha_pos, ↓reduceIte]
+        rw [Complex.log, Complex.log, norm_neg, harg]
+        push_cast
+        ring
+    have htend_log : Tendsto (fun R : ℝ ↦ Complex.log (w R)) atTop
+        (𝓝 (if 0 < a.im then -(Real.pi : ℂ) * Complex.I else (Real.pi : ℂ) * Complex.I)) := by
+      refine Tendsto.congr' (EventuallyEq.symm hlog_eq) ?_
+      simpa using h_log_neg.add tendsto_const_nhds
+    have hF_lim := htend_log.const_mul a⁻¹
+    simpa [F, div_eq_mul_inv, mul_comm] using hF_lim
+  exact tendsto_nhds_unique (htend_int.congr' heq_FR) htend_F
+
+private lemma tendsto_simplePole_hilbertTransformPV {c p : ℂ} (hp : p.im ≠ 0) (s : ℝ) :
+    Tendsto
+      (fun δ : ℝ ↦ (Real.pi : ℂ)⁻¹ *
+        ∫ s' in {s' : ℝ | δ ≤ |s - s'|}, (c / ((s' : ℂ) - p)) / ((s - s' : ℝ) : ℂ))
+      (𝓝[>] 0)
+      (𝓝 (if 0 < p.im then Complex.I * (c / ((s : ℂ) - p))
+        else -Complex.I * (c / ((s : ℂ) - p)))) := by
+  let a : ℂ := (s : ℂ) - p
+  have ha_im : a.im ≠ 0 := by simpa [a] using neg_ne_zero.mpr hp
+  let g : ℝ → ℂ := fun t ↦ 2 * c / (a ^ 2 - (t : ℂ) ^ 2)
+  have hg : IntegrableOn g (Ioi (0 : ℝ)) := integrableOn_folded_quad ha_im
+  have hlim : Tendsto (fun δ : ℝ ↦ ∫ t in Ioi (0 : ℝ), (Ici δ).indicator g t)
+      (𝓝[>] 0) (𝓝 (∫ t in Ioi (0 : ℝ), g t)) := by
+    refine tendsto_integral_filter_of_dominated_convergence (fun t ↦ ‖g t‖)
+      (Eventually.of_forall fun _ ↦ hg.aestronglyMeasurable.indicator measurableSet_Ici)
+      (Eventually.of_forall fun _ ↦ Eventually.of_forall fun _ ↦ norm_indicator_le_norm_self _ _)
+      hg.norm ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t (ht : 0 < t)
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT ht] with δ hδ
+    exact (indicator_of_mem hδ.2.le g).symm
+  have hval : (Real.pi : ℂ)⁻¹ * (∫ t in Ioi (0 : ℝ), g t) =
+      if 0 < p.im then Complex.I * (c / a) else -Complex.I * (c / a) := by
+    have heq : (∫ t in Ioi (0 : ℝ), g t) =
+        c * ∫ t in Ioi (0 : ℝ), (2 : ℂ) / (a ^ 2 - (t : ℂ) ^ 2) := by
+      rw [← integral_const_mul]
+      refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
+      dsimp [g]; ring
+    rw [heq, integral_folded_quad_Ioi ha_im]
+    have hpi_ne : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+    by_cases hp_pos : 0 < p.im
+    · have ha_neg : ¬ 0 < a.im := by
+        have : a.im = -p.im := by simp [a]
+        linarith
+      simp only [hp_pos, ha_neg, ↓reduceIte]
+      field_simp [hpi_ne]
+    · have hp_neg : p.im < 0 := lt_of_le_of_ne (not_lt.mp hp_pos) hp
+      have ha_pos : 0 < a.im := by
+        have : a.im = -p.im := by simp [a]
+        linarith
+      simp only [hp_pos, ha_pos, ↓reduceIte]
+      field_simp [hpi_ne]
+  rw [← hval]
+  refine (hlim.const_mul (Real.pi : ℂ)⁻¹).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+  rw [setIntegral_indicator measurableSet_Ici, inter_eq_right.mpr (Ici_subset_Ioi.mpr hδ)]
+  exact congrArg ((Real.pi : ℂ)⁻¹ * ·) (simplePole_trunc_eq_folded hp s hδ).symm
+
 /-- **Rational Wiener–Hopf splitting and Hilbert transform symmetry.** If `r = rPlus + rMinus` is
 a partial-fraction splitting with `rPlus(z) = ∑ k, c k / (z - p k)` having all poles `p k` in the
 open lower half-plane `(p k).im < 0` and
@@ -489,8 +1053,9 @@ residues in the open upper half-plane, then:
 2. `rPlus` is holomorphic on the closed upper half-plane `{z | 0 ≤ z.im}` and `rMinus` is
    holomorphic on the closed lower half-plane `{z | z.im ≤ 0}`;
 3. On `ℝ`, `rPlus` and `rMinus` have equal real parts and opposite imaginary parts, so
-   `r(t) = 2 Re(rPlus(t))` is real-valued and `(rPlus(t) - rMinus(t)) / i = 2 Im(rPlus(t))`
-   recovers the Hilbert transform. -/
+   `r(t) = 2 Re(rPlus(t))` is real-valued, `(rPlus(t) - rMinus(t)) / i = 2 Im(rPlus(t))`, and
+   the pointwise principal-value Hilbert transform `Complex.hilbertTransformPV` (`p.tex:6213`) of
+   `r` on `ℝ` equals `2 Im(rPlus(s))`. -/
 theorem rational_wienerHopf_real_symmetry {n : ℕ} (c p : Fin n → ℂ)
     (hp : ∀ k, (p k).im < 0)
     (r rPlus rMinus : ℂ → ℂ)
@@ -506,7 +1071,9 @@ theorem rational_wienerHopf_real_symmetry {n : ℕ} (c p : Fin n → ℂ)
     (∀ t : ℝ, r (t : ℂ) = ((2 * (rPlus (t : ℂ)).re : ℝ) : ℂ) ∧
       rPlus (t : ℂ) + rMinus (t : ℂ) = ((2 * (rPlus (t : ℂ)).re : ℝ) : ℂ)) ∧
     (∀ t : ℝ, (rPlus (t : ℂ) - rMinus (t : ℂ)) / Complex.I =
-      ((2 * (rPlus (t : ℂ)).im : ℝ) : ℂ)) := by
+      ((2 * (rPlus (t : ℂ)).im : ℝ) : ℂ)) ∧
+    (∀ s : ℝ, Complex.hilbertTransformPV (fun t : ℝ ↦ r (t : ℂ)) s =
+      ((2 * (rPlus (s : ℂ)).im : ℝ) : ℂ)) := by
   have hsymm : ∀ z, rMinus z = starRingEnd ℂ (rPlus (starRingEnd ℂ z)) := by
     intro z
     rw [hrMinus z, hrPlus (starRingEnd ℂ z), map_sum]
@@ -550,20 +1117,164 @@ theorem rational_wienerHopf_real_symmetry {n : ℕ} (c p : Fin n → ℂ)
       simpa using hsymm (t : ℂ)
     rw [hconj, Complex.conj_re, Complex.conj_im, neg_neg]
     exact ⟨rfl, rfl⟩
-  refine ⟨hsymm, hr_symm, ⟨hrPlus_diff, hrMinus_diff⟩, hreal_parts, ?_, ?_⟩
+  have hdiv_I : ∀ t : ℝ, (rPlus (t : ℂ) - rMinus (t : ℂ)) / Complex.I =
+      ((2 * (rPlus (t : ℂ)).im : ℝ) : ℂ) := by
+    intro t
+    have ⟨hre, him⟩ := hreal_parts t
+    rw [div_eq_iff Complex.I_ne_zero]
+    apply Complex.ext <;> simp [hre, him, two_mul]; ring
+  refine ⟨hsymm, hr_symm, ⟨hrPlus_diff, hrMinus_diff⟩, hreal_parts, ?_, hdiv_I, ?_⟩
   · intro t
     have ⟨hre, him⟩ := hreal_parts t
     have hsum : rPlus (t : ℂ) + rMinus (t : ℂ) = ((2 * (rPlus (t : ℂ)).re : ℝ) : ℂ) := by
       apply Complex.ext <;> simp [hre, him, two_mul]
     exact ⟨by rw [hr (t : ℂ), hsum], hsum⟩
-  · intro t
-    have ⟨hre, him⟩ := hreal_parts t
-    rw [div_eq_iff Complex.I_ne_zero]
-    apply Complex.ext <;> simp [hre, him, two_mul]; ring
+  · intro s
+    rw [Complex.hilbertTransformPV_def]
+    have hp_ne : ∀ k : Fin n, (p k).im ≠ 0 := fun k ↦ (hp k).ne
+    have hconj_pos : ∀ k : Fin n, 0 < (starRingEnd ℂ (p k)).im := fun k ↦ by
+      simpa using neg_pos.mpr (hp k)
+    have htend_sum : ∀ {S : Finset (Fin n)} {g : Fin n → ℝ → ℂ} {L : Fin n → ℂ},
+        (∀ k ∈ S, Tendsto (g k) (𝓝[>] 0) (𝓝 (L k))) →
+        Tendsto (fun δ : ℝ ↦ ∑ k ∈ S, g k δ) (𝓝[>] 0) (𝓝 (∑ k ∈ S, L k)) := by
+      intro S g L hS
+      induction S using Finset.induction with
+      | empty =>
+        simp only [Finset.sum_empty]
+        exact tendsto_const_nhds
+      | @insert k S hk ih =>
+        have heq : (fun δ : ℝ ↦ ∑ j ∈ insert k S, g j δ) =
+            fun δ : ℝ ↦ g k δ + ∑ j ∈ S, g j δ := by
+          ext δ; exact Finset.sum_insert hk
+        rw [heq, Finset.sum_insert hk]
+        exact (hS k (Finset.mem_insert_self k S)).add
+          (ih fun j hj ↦ hS j (Finset.mem_insert_of_mem hj))
+    have hint_sum : ∀ {S : Finset (Fin n)} {g : Fin n → ℝ → ℂ} {A : Set ℝ},
+        (∀ k ∈ S, IntegrableOn (g k) A) →
+        IntegrableOn (fun x : ℝ ↦ ∑ k ∈ S, g k x) A ∧
+          (∫ x in A, ∑ k ∈ S, g k x) = ∑ k ∈ S, ∫ x in A, g k x := by
+      intro S g A hS
+      induction S using Finset.induction with
+      | empty =>
+        refine ⟨by simp only [Finset.sum_empty]; exact integrableOn_zero, by simp⟩
+      | @insert k S hk ih =>
+        have ih' := ih fun j hj ↦ hS j (Finset.mem_insert_of_mem hj)
+        have hk_int := hS k (Finset.mem_insert_self k S)
+        have heq : (fun x : ℝ ↦ ∑ j ∈ insert k S, g j x) =
+            fun x : ℝ ↦ g k x + ∑ j ∈ S, g j x := by
+          ext x; exact Finset.sum_insert hk
+        refine ⟨?_, ?_⟩
+        · rw [heq]; exact hk_int.add ih'.1
+        · rw [heq, integral_add hk_int ih'.1, ih'.2, Finset.sum_insert hk]
+    have htend_plus : Tendsto
+        (fun δ : ℝ ↦ (Real.pi : ℂ)⁻¹ * ∫ s' in {s' : ℝ | δ ≤ |s - s'|},
+          rPlus (s' : ℂ) / ((s - s' : ℝ) : ℂ))
+        (𝓝[>] 0) (𝓝 (-Complex.I * rPlus (s : ℂ))) := by
+      have hsum : Tendsto
+          (fun δ : ℝ ↦ ∑ k : Fin n, (Real.pi : ℂ)⁻¹ *
+            ∫ s' in {s' : ℝ | δ ≤ |s - s'|}, (c k / ((s' : ℂ) - p k)) / ((s - s' : ℝ) : ℂ))
+          (𝓝[>] 0) (𝓝 (∑ k : Fin n, -Complex.I * (c k / ((s : ℂ) - p k)))) := by
+        refine htend_sum fun k _ ↦ ?_
+        have h := tendsto_simplePole_hilbertTransformPV (c := c k) (hp_ne k) s
+        have hnot : ¬ (0 : ℝ) < (p k).im := not_lt.mpr (hp k).le
+        simp only [hnot, ↓reduceIte] at h
+        exact h
+      have hlim_eq : (∑ k : Fin n, -Complex.I * (c k / ((s : ℂ) - p k))) =
+          -Complex.I * rPlus (s : ℂ) := by
+        rw [hrPlus (s : ℂ), Finset.mul_sum]
+      rw [hlim_eq] at hsum
+      refine hsum.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+      have hmeas : MeasurableSet {s' : ℝ | δ ≤ |s - s'|} :=
+        measurableSet_le measurable_const
+          (continuous_abs.comp (continuous_const.sub continuous_id)).measurable
+      have hint_k : ∀ k ∈ (Finset.univ : Finset (Fin n)), IntegrableOn
+          (fun s' : ℝ ↦ (c k / ((s' : ℂ) - p k)) / ((s - s' : ℝ) : ℂ)) {s' : ℝ | δ ≤ |s - s'|} :=
+        fun k _ ↦ integrableOn_simplePole_cauchy_set (hp_ne k) s hδ hmeas subset_rfl
+      have hrPlus_sum : (fun s' : ℝ ↦ rPlus (s' : ℂ) / ((s - s' : ℝ) : ℂ)) =
+          fun s' : ℝ ↦ ∑ k : Fin n, (c k / ((s' : ℂ) - p k)) / ((s - s' : ℝ) : ℂ) := by
+        ext s'; rw [hrPlus (s' : ℂ), Finset.sum_div]
+      rw [hrPlus_sum, (hint_sum hint_k).2, Finset.mul_sum]
+    have htend_minus : Tendsto
+        (fun δ : ℝ ↦ (Real.pi : ℂ)⁻¹ * ∫ s' in {s' : ℝ | δ ≤ |s - s'|},
+          rMinus (s' : ℂ) / ((s - s' : ℝ) : ℂ))
+        (𝓝[>] 0) (𝓝 (Complex.I * rMinus (s : ℂ))) := by
+      have hsum : Tendsto
+          (fun δ : ℝ ↦ ∑ k : Fin n, (Real.pi : ℂ)⁻¹ *
+            ∫ s' in {s' : ℝ | δ ≤ |s - s'|},
+              (starRingEnd ℂ (c k) / ((s' : ℂ) - starRingEnd ℂ (p k))) / ((s - s' : ℝ) : ℂ))
+          (𝓝[>] 0) (𝓝 (∑ k : Fin n, Complex.I * (starRingEnd ℂ (c k) /
+            ((s : ℂ) - starRingEnd ℂ (p k))))) := by
+        refine htend_sum fun k _ ↦ ?_
+        have h := tendsto_simplePole_hilbertTransformPV (c := starRingEnd ℂ (c k))
+          (hconj_pos k).ne' s
+        have hpos := hconj_pos k
+        simp only [hpos, ↓reduceIte] at h
+        exact h
+      have hlim_eq : (∑ k : Fin n, Complex.I * (starRingEnd ℂ (c k) /
+          ((s : ℂ) - starRingEnd ℂ (p k)))) = Complex.I * rMinus (s : ℂ) := by
+        rw [hrMinus (s : ℂ), Finset.mul_sum]
+      rw [hlim_eq] at hsum
+      refine hsum.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+      have hmeas : MeasurableSet {s' : ℝ | δ ≤ |s - s'|} :=
+        measurableSet_le measurable_const
+          (continuous_abs.comp (continuous_const.sub continuous_id)).measurable
+      have hint_k : ∀ k ∈ (Finset.univ : Finset (Fin n)), IntegrableOn
+          (fun s' : ℝ ↦ (starRingEnd ℂ (c k) / ((s' : ℂ) - starRingEnd ℂ (p k))) /
+            ((s - s' : ℝ) : ℂ)) {s' : ℝ | δ ≤ |s - s'|} :=
+        fun k _ ↦ integrableOn_simplePole_cauchy_set (hconj_pos k).ne' s hδ hmeas subset_rfl
+      have hrMinus_sum : (fun s' : ℝ ↦ rMinus (s' : ℂ) / ((s - s' : ℝ) : ℂ)) =
+          fun s' : ℝ ↦ ∑ k : Fin n,
+            (starRingEnd ℂ (c k) / ((s' : ℂ) - starRingEnd ℂ (p k))) / ((s - s' : ℝ) : ℂ) := by
+        ext s'; rw [hrMinus (s' : ℂ), Finset.sum_div]
+      rw [hrMinus_sum, (hint_sum hint_k).2, Finset.mul_sum]
+    have htend_r : Tendsto
+        (fun δ : ℝ ↦ (Real.pi : ℂ)⁻¹ * ∫ s' in {s' : ℝ | δ ≤ |s - s'|},
+          r (s' : ℂ) / ((s - s' : ℝ) : ℂ))
+        (𝓝[>] 0) (𝓝 ((rPlus (s : ℂ) - rMinus (s : ℂ)) / Complex.I)) := by
+      have hadd := htend_plus.add htend_minus
+      have hlim_eq : -Complex.I * rPlus (s : ℂ) + Complex.I * rMinus (s : ℂ) =
+          (rPlus (s : ℂ) - rMinus (s : ℂ)) / Complex.I := by
+        rw [eq_div_iff Complex.I_ne_zero]
+        calc (-Complex.I * rPlus (s : ℂ) + Complex.I * rMinus (s : ℂ)) * Complex.I
+            = -(Complex.I * Complex.I) * rPlus (s : ℂ) +
+                (Complex.I * Complex.I) * rMinus (s : ℂ) := by ring
+          _ = rPlus (s : ℂ) - rMinus (s : ℂ) := by rw [Complex.I_mul_I]; ring
+      rw [hlim_eq] at hadd
+      refine hadd.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with δ (hδ : 0 < δ)
+      have hmeas : MeasurableSet {s' : ℝ | δ ≤ |s - s'|} :=
+        measurableSet_le measurable_const
+          (continuous_abs.comp (continuous_const.sub continuous_id)).measurable
+      have hint_p : IntegrableOn (fun s' : ℝ ↦ rPlus (s' : ℂ) / ((s - s' : ℝ) : ℂ))
+          {s' : ℝ | δ ≤ |s - s'|} := by
+        have hrPlus_sum : (fun s' : ℝ ↦ rPlus (s' : ℂ) / ((s - s' : ℝ) : ℂ)) =
+            fun s' : ℝ ↦ ∑ k : Fin n, (c k / ((s' : ℂ) - p k)) / ((s - s' : ℝ) : ℂ) := by
+          ext s'; rw [hrPlus (s' : ℂ), Finset.sum_div]
+        rw [hrPlus_sum]
+        exact (hint_sum fun k _ ↦
+          integrableOn_simplePole_cauchy_set (hp_ne k) s hδ hmeas subset_rfl).1
+      have hint_m : IntegrableOn (fun s' : ℝ ↦ rMinus (s' : ℂ) / ((s - s' : ℝ) : ℂ))
+          {s' : ℝ | δ ≤ |s - s'|} := by
+        have hrMinus_sum : (fun s' : ℝ ↦ rMinus (s' : ℂ) / ((s - s' : ℝ) : ℂ)) =
+            fun s' : ℝ ↦ ∑ k : Fin n,
+              (starRingEnd ℂ (c k) / ((s' : ℂ) - starRingEnd ℂ (p k))) / ((s - s' : ℝ) : ℂ) := by
+          ext s'; rw [hrMinus (s' : ℂ), Finset.sum_div]
+        rw [hrMinus_sum]
+        exact (hint_sum fun k _ ↦
+          integrableOn_simplePole_cauchy_set (hconj_pos k).ne' s hδ hmeas subset_rfl).1
+      have hr_add : (fun s' : ℝ ↦ r (s' : ℂ) / ((s - s' : ℝ) : ℂ)) =
+          fun s' : ℝ ↦ rPlus (s' : ℂ) / ((s - s' : ℝ) : ℂ) +
+            rMinus (s' : ℂ) / ((s - s' : ℝ) : ℂ) := by
+        ext s'; rw [hr (s' : ℂ), add_div]
+      rw [hr_add, integral_add hint_p hint_m, mul_add]
+    rw [htend_r.limUnder_eq, hdiv_I s]
 
 /-- **Nontrivial witness for rational Wiener–Hopf symmetry.** For `rPlus(z) = (z + i)⁻¹` (pole
 `-i` in the lower half-plane) and `rMinus(z) = (z - i)⁻¹`, `r(1) = 1` and at `t = 1` the
-Hilbert transform formula `(rPlus(1) - rMinus(1)) / i = 2 Im(rPlus(1)) = -1 ≠ 0` holds. -/
+principal-value Hilbert transform `Complex.hilbertTransformPV` satisfies
+`Complex.hilbertTransformPV (fun t : ℝ ↦ r (t : ℂ)) 1 = (rPlus(1) - rMinus(1)) / i = -1 ≠ 0`. -/
 theorem rational_wienerHopf_witness :
     let c : Fin 1 → ℂ := ![1]
     let p : Fin 1 → ℂ := ![-Complex.I]
@@ -576,6 +1287,7 @@ theorem rational_wienerHopf_witness :
       r (1 : ℂ) = 1 ∧
       (rPlus (1 : ℂ) - rMinus (1 : ℂ)) / Complex.I =
         ((2 * (rPlus (1 : ℂ)).im : ℝ) : ℂ) ∧
+      Complex.hilbertTransformPV (fun t : ℝ ↦ r (t : ℂ)) 1 = -1 ∧
       (2 * (rPlus (1 : ℂ)).im : ℝ) = -1 := by
   intro c p rPlus rMinus r
   have hp : ∀ k : Fin 1, (p k).im < 0 := fun k ↦ by
@@ -586,7 +1298,8 @@ theorem rational_wienerHopf_witness :
   have hrMinus : ∀ z, rMinus z = ∑ k : Fin 1, starRingEnd ℂ (c k) / (z - starRingEnd ℂ (p k)) :=
     fun z ↦ by simp [c, p, rMinus]
   have hmain := rational_wienerHopf_real_symmetry c p hp r rPlus rMinus hrPlus hrMinus (fun _ ↦ rfl)
-  have hsymm := hmain.2.2.2.2.2 1
+  have hsymm := hmain.2.2.2.2.2.1 1
+  have hpv := hmain.2.2.2.2.2.2 1
   have hvalPlus : rPlus (1 : ℂ) = 1 / 2 - Complex.I / 2 := by
     dsimp only [rPlus]
     rw [inv_eq_one_div, div_eq_iff (by
@@ -600,7 +1313,9 @@ theorem rational_wienerHopf_witness :
   have him : (2 * (rPlus (1 : ℂ)).im : ℝ) = -1 := by
     rw [hvalPlus]
     norm_num
-  exact ⟨hp, hrPlus, hrMinus, hr1, hsymm, him⟩
+  refine ⟨hp, hrPlus, hrMinus, hr1, hsymm, ?_, him⟩
+  rw [hpv, show ((1 : ℝ) : ℂ) = 1 from Complex.ofReal_one, him]
+  norm_num
 
 end HilbertTransform
 

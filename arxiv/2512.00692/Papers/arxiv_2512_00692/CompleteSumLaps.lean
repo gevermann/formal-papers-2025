@@ -10,7 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_00692.CompleteSumOrder
+public import PaperLib.Combinatorics.SimpleGraph.ToricPromotion.Basic
+import Papers.arxiv_2512_00692.CompleteSumOrder
 
 /-!
 # Lap Evolution and Cyclic Return on `(⊤ : SimpleGraph V) ⊕g (⊥ : SimpleGraph W)`
@@ -28,8 +29,9 @@ and after `n * (N - 1)` steps `G` arrives at `ToricState.cyc^[e] s`.
 ## Source correspondence
 
 Corresponds to the cyclic lap decomposition in Section 2.3 and Section 3.2 of
-`OrbitsOfToricPromotionOnBridgeSums.tex`
-(`\label{LEM:CompleteBridgeSimple}` proof L396-450, `\label{THM:Corona}` proof L544-605).
+`OrbitsOfToricPromotionOnBridgeSums.tex` (Lemma 14 proof
+`OrbitsOfToricPromotionOnBridgeSums.tex:396-450`, Theorem 10 proof
+`OrbitsOfToricPromotionOnBridgeSums.tex:544-605`).
 -/
 
 public section

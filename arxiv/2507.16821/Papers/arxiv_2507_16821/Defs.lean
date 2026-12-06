@@ -67,6 +67,7 @@ public section
 /-! ### Imbalance definitions and basic properties -/
 
 /-- The real-valued imbalance $\delta_{\mathbb{R}}(x, y) = |x - y| / (x + y)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def imbalanceReal (x y : ℝ) : ℝ :=
   |x - y| / (x + y)
 
@@ -122,6 +123,7 @@ theorem imbalanceReal_semiprime {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
   exact ⟨h1.trans h2.symm, h2⟩
 
 /-- The rational-valued imbalance $\delta_{\mathbb{Q}}(x, y) = |x - y| / (x + y)$. -/
+@[nolint defsWithUnderscore]
 def imbalanceRat (x y : ℚ) : ℚ :=
   |x - y| / (x + y)
 
@@ -160,6 +162,7 @@ theorem cast_imbalanceRat (x y : ℚ) :
   simp [imbalanceRat, imbalanceReal]
 
 /-- The rational-valued imbalance $\delta(p, q) = |p - q| / (p + q)$ on natural numbers. -/
+@[nolint defsWithUnderscore]
 def imbalanceNat (p q : ℕ) : ℚ :=
   imbalanceRat (p : ℚ) (q : ℚ)
 
@@ -186,6 +189,7 @@ theorem imbalanceNat_of_le {p q : ℕ} (hqp : q ≤ p) :
   imbalanceRat_of_le (Nat.cast_le.mpr hqp)
 
 /-- The rational-valued imbalance $\delta_{\mathbb{P}}(p, q) = |p - q| / (p + q)$ on primes. -/
+@[nolint defsWithUnderscore]
 def imbalancePrime (p q : Nat.Primes) : ℚ :=
   imbalanceNat p.1 q.1
 
@@ -210,6 +214,7 @@ theorem imbalancePrime_lt_one (p q : Nat.Primes) : imbalancePrime p q < 1 :=
 /-! ### Möbius conjugate definitions and properties -/
 
 /-- The real-valued Möbius conjugate $\mu(\delta) = (1 - \delta) / (1 + \delta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobiusConjReal (δ : ℝ) : ℝ :=
   (1 - δ) / (1 + δ)
 
@@ -272,6 +277,7 @@ theorem mobiusConjReal_imbalanceReal {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     exact mobiusConjReal_imbalanceReal_of_le hy hx.le hxy
 
 /-- The rational-valued Möbius conjugate $\mu(\delta) = (1 - \delta) / (1 + \delta)$. -/
+@[nolint defsWithUnderscore]
 def mobiusConjRat (δ : ℚ) : ℚ :=
   (1 - δ) / (1 + δ)
 
@@ -348,6 +354,7 @@ theorem mobiusConjRat_imbalanceNat {p q : ℕ} (hp : 0 < p) (hq : 0 < q) :
 
 /-- The set $\mathcal{I} = \{\delta_{\mathbb{P}}(p, q) \mid p, q \in \mathbb{P}\}
 \subseteq \mathbb{Q}$ of all rational prime imbalances. -/
+@[nolint defsWithUnderscore]
 def primeImbalanceSet : Set ℚ :=
   {δ : ℚ | ∃ p q : Nat.Primes, δ = imbalancePrime p q}
 

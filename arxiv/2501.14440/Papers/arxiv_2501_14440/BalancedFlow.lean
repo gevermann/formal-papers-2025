@@ -61,7 +61,7 @@ Formalization of the second half of Section 4, Part C (`A07_paper1.tex`, lines 6
 ## Source correspondence
 
 Corresponds to `A07_paper1.tex` (`arXiv:2501.14440v1`),
-Section 4 (`\label{sec:min_energy}`, lines 610–680). Counterexamples to the literal printed
+Section 4 (lines 610–680). Counterexamples to the literal printed
 Eq. (4.4) and line 680 plus a joint non-vacuity witness are formalized in
 `Papers/arxiv_2501_14440/BalancedFlowCounterexamples.lean`.
 
@@ -74,7 +74,7 @@ Eq. (4.4) and line 680 plus a joint non-vacuity witness are formalized in
 - **Line 680 (`A07_paper1.tex:680`)**: omits the Moore–Penrose pseudoinverse `†` on
   `(X S^H)_{*ℐ}` in `Y (X S^H)_{*ℐ}`.
 See `Papers/arxiv_2501_14440/BalancedFlowCounterexamples.lean` and
-`Papers/arxiv_2501_14440/README.md` (`## Formalization Notes`).
+`README.md` (`## Formalization Notes`).
 -/
 
 public section

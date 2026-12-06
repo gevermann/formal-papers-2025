@@ -187,6 +187,7 @@ theorem isFaddeevPotential_zsPot2 {q : ℝ → ℝ} (hq_pc1 : IsPiecewiseC1Real 
     funext fun x ↦ (zsPot2_eq_star_zsPot1 q x).symm] using h
 
 /-- Right Zakharov-Shabat SPPS coefficient `a_n(x) = a_{1,n}(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsRightSPPSCoeff (q : ℝ → ℝ) (x : ℝ) (n : ℕ) : ℂ :=
   schrRightSPPSCoeff (zsPot1 q) x n
 theorem zsRightSPPSCoeff_def :
@@ -195,6 +196,7 @@ theorem zsRightSPPSCoeff_def :
     zsRightSPPSCoeff q x n = schrRightSPPSCoeff (zsPot1 q) x n := by rfl
 
 /-- Left Zakharov-Shabat SPPS coefficient `b_n(x) = b_{1,n}(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsLeftSPPSCoeff (q : ℝ → ℝ) (x : ℝ) (n : ℕ) : ℂ :=
   schrLeftSPPSCoeff (zsPot1 q) x n
 theorem zsLeftSPPSCoeff_def :
@@ -542,6 +544,7 @@ theorem zsJostPsi_half_I_eq_a0 {q : ℝ → ℝ} (hq_pc1 : IsPiecewiseC1Real q)
 /-! ### 3. Partial sums, Theorem `Th estimates`, and Erratum 1 -/
 
 /-- `N`-th partial sum `φ_{1,N}(ρ, x)` summing indices `n = 0, …, N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsPhi1PartialSum (q : ℝ → ℝ) (x : ℝ) (N : ℕ) (ρ : ℂ) : ℂ :=
   Complex.exp (-Complex.I * ρ * (x : ℂ)) * (1 + (Complex.cayleyUpperToDisk ρ + 1) *
     ∑ n ∈ Finset.range (N + 1), (-1 : ℂ) ^ n * (Complex.cayleyUpperToDisk ρ) ^ n *
@@ -556,6 +559,7 @@ theorem zsPhi1PartialSum_def : zsPhi1PartialSum = fun q (x : ℝ) N ρ ↦
         (Complex.cayleyUpperToDisk ρ) ^ n * ((zsLeftSPPSCoeff q x n).re : ℂ)) := by rfl
 
 /-- `N`-th partial sum `φ_{2,N}(ρ, x)` summing indices `n = 0, …, N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsPhi2PartialSum (q : ℝ → ℝ) (x : ℝ) (N : ℕ) (ρ : ℂ) : ℂ :=
   Complex.exp (-Complex.I * ρ * (x : ℂ)) * ((Complex.cayleyUpperToDisk ρ + 1) *
     ∑ n ∈ Finset.range (N + 1), (-1 : ℂ) ^ n * (Complex.cayleyUpperToDisk ρ) ^ n *
@@ -570,6 +574,7 @@ theorem zsPhi2PartialSum_def : zsPhi2PartialSum = fun q (x : ℝ) N ρ ↦
         (Complex.cayleyUpperToDisk ρ) ^ n * ((zsLeftSPPSCoeff q x n).im : ℂ)) := by rfl
 
 /-- `N`-th partial sum `ψ_{1,N}(ρ, x)` summing indices `n = 0, …, N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsPsi1PartialSum (q : ℝ → ℝ) (x : ℝ) (N : ℕ) (ρ : ℂ) : ℂ :=
   -Complex.exp (Complex.I * ρ * (x : ℂ)) * ((Complex.cayleyUpperToDisk ρ + 1) *
     ∑ n ∈ Finset.range (N + 1), (-1 : ℂ) ^ n * (Complex.cayleyUpperToDisk ρ) ^ n *
@@ -584,6 +589,7 @@ theorem zsPsi1PartialSum_def : zsPsi1PartialSum = fun q (x : ℝ) N ρ ↦
         (Complex.cayleyUpperToDisk ρ) ^ n * ((zsRightSPPSCoeff q x n).im : ℂ)) := by rfl
 
 /-- `N`-th partial sum `ψ_{2,N}(ρ, x)` summing indices `n = 0, …, N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsPsi2PartialSum (q : ℝ → ℝ) (x : ℝ) (N : ℕ) (ρ : ℂ) : ℂ :=
   Complex.exp (Complex.I * ρ * (x : ℂ)) * (1 + (Complex.cayleyUpperToDisk ρ + 1) *
     ∑ n ∈ Finset.range (N + 1), (-1 : ℂ) ^ n * (Complex.cayleyUpperToDisk ρ) ^ n *
@@ -598,6 +604,7 @@ theorem zsPsi2PartialSum_def : zsPsi2PartialSum = fun q (x : ℝ) N ρ ↦
         (Complex.cayleyUpperToDisk ρ) ^ n * ((zsRightSPPSCoeff q x n).re : ℂ)) := by rfl
 
 /-- Left `ℓ²` tail remainder `(674)`: `ε_N(x) = (∑_{n=N+1}^∞ |b_n(x)|²)^{1/2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsLeftSPPSTailNorm (q : ℝ → ℝ) (x : ℝ) (N : ℕ) : ℝ :=
   Real.sqrt (∑' k : ℕ, ‖zsLeftSPPSCoeff q x (N + 1 + k)‖ ^ 2)
 theorem zsLeftSPPSTailNorm_def : zsLeftSPPSTailNorm = fun q x N ↦
@@ -608,6 +615,7 @@ theorem zsLeftSPPSTailNorm_nonneg (q : ℝ → ℝ) (x : ℝ) (N : ℕ) : 0 ≤ 
   Real.sqrt_nonneg _
 
 /-- Right `ℓ²` tail remainder: `(∑_{n=N+1}^∞ |a_n(x)|²)^{1/2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsRightSPPSTailNorm (q : ℝ → ℝ) (x : ℝ) (N : ℕ) : ℝ :=
   Real.sqrt (∑' k : ℕ, ‖zsRightSPPSCoeff q x (N + 1 + k)‖ ^ 2)
 theorem zsRightSPPSTailNorm_def : zsRightSPPSTailNorm = fun q x N ↦

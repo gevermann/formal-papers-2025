@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Globally
-   Finite time and Globally Fixed-time stable Dynamical Systems for solving Inverse
-   Quasi-variational inequality problems", arXiv:2503.04590, https://arxiv.org/abs/2503.04590.
+   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Global
+   Finite-time and Global Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational
+   inequality problems", arXiv:2503.04590v1, https://arxiv.org/abs/2503.04590.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,28 +19,28 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import PaperLib.Analysis.ODE.CaratheodoryMarchaud
 
 /-!
 # Fixed-Time Stability for Differential Inclusions (`arXiv:2503.04590`, Section 5.1)
 
-Formalization of Theorem 5.1 (`\label{tr3}`, `\label{eq20}`, lines 697–714 of
-`main.tex`, citing Garg et al. 2021) under standard Lean axioms
-(`propext`, `Classical.choice`, `Quot.sound`):
-- `IsClarkeRegular`: Clarke regularity of a real-valued function on a normed space (coincidence of
-  the right-hand directional derivative with the Clarke generalized directional derivative).
+Formalization of Theorem 5.1 (Eq. (5.1), lines 697–714 of `main.tex`, citing Garg et al. 2021)
+under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+- `IsClarkeRegular`: Clarke regularity of a real-valued function on a normed space (finite Clarke
+  generalized directional derivative coinciding with the right-hand directional derivative).
 - `diffInclusionLieDerivSet`: generalized Lie derivative set `\dot{V}(u)` along a set-valued
   vector field `Υ` using Clarke's generalized gradient `VariationalAnalysis.clarkeGradSubdiff`.
 - `IsDiffInclusionFixedTimeStable`: global fixed-time stability for `\dot{u} ∈ Υ(u)` with uniform
-  settling-time horizon.
+  settling-time horizon and global forward solution existence.
 - `garg_diffInclusion_lyapunov_trig_bound` and `garg_diffInclusion_isFixedTimeStable`
-  (**Theorem 5.1, `\label{tr3}`**): under
+  (**Theorem 5.1**): under
   `sup \dot{V}(u) ≤ -(s₁ V(u)^{1 - 1/ν} + s₂ V(u)^{1 + 1/ν})` (`s₁, s₂ > 0`, `ν > 1`), every
   trajectory satisfies `V(u(t)) ≤ (√(s₁/s₂) tan(π/2 - (√(s₁ s₂)/ν) t))^ν` for
   `0 < t < ν π / (2 √(s₁ s₂))` and `u(t) = ū` for all `t ≥ ν π / (2 √(s₁ s₂))`, establishing
-  global fixed-time stability.
+  global fixed-time stability (with global existence via Carathéodory–Marchaud retraction).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set
 open scoped InnerProductSpace NNReal Pointwise Topology
@@ -53,21 +53,19 @@ section ClarkeAndLieDeriv
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- A real-valued function `V : H → ℝ` is *Clarke regular* if for every `u, v : H`, its right-hand
-directional derivative at `u` in direction `v` exists and equals `(clarkeDirDeriv V u v).toReal`.
--/
-def IsClarkeRegular (V : H → ℝ) : Prop :=
-  ∀ u v : H,
-    Tendsto (fun t : ℝ ↦ (V (u + t • v) - V u) / t) (𝓝[>] (0 : ℝ))
-      (𝓝 (VariationalAnalysis.clarkeDirDeriv V u v).toReal)
+/-- A real-valued function `V : H → ℝ` is *Clarke regular* if for every `u, v : H`, its Clarke
+generalized directional derivative is finite and equals the right-hand directional derivative at
+`u` in direction `v`. -/
+@[expose] def IsClarkeRegular (V : H → ℝ) : Prop :=
+  ∀ u v : H, ∃ d : ℝ, (d : EReal) = VariationalAnalysis.clarkeDirDeriv V u v ∧
+    Tendsto (fun t : ℝ ↦ (V (u + t • v) - V u) / t) (𝓝[>] (0 : ℝ)) (𝓝 d)
 
 /-- Characterization of `IsClarkeRegular`. -/
 @[simp, grind =]
 theorem isClarkeRegular_iff {V : H → ℝ} :
     IsClarkeRegular V ↔
-      ∀ u v : H,
-        Tendsto (fun t : ℝ ↦ (V (u + t • v) - V u) / t) (𝓝[>] (0 : ℝ))
-          (𝓝 (VariationalAnalysis.clarkeDirDeriv V u v).toReal) :=
+      ∀ u v : H, ∃ d : ℝ, (d : EReal) = VariationalAnalysis.clarkeDirDeriv V u v ∧
+        Tendsto (fun t : ℝ ↦ (V (u + t • v) - V u) / t) (𝓝[>] (0 : ℝ)) (𝓝 d) :=
   Iff.rfl
 
 /-- Every continuously Fréchet differentiable function `V : H → ℝ` with gradient `g : H → H`
@@ -80,7 +78,8 @@ theorem HasFDerivAt.isClarkeRegular_of_continuous {V : H → ℝ} {g : H → H}
     hasStrictFDerivAt_of_hasFDerivAt_of_continuousAt
       (Filter.Eventually.of_forall hV)
       ((innerSL ℝ).continuous.continuousAt.comp hg.continuousAt)
-  rw [hstrict.clarkeDirDeriv_eq v, EReal.toReal_coe, innerSL_apply_apply]
+  refine ⟨⟪g u, v⟫_ℝ, ?_, ?_⟩
+  · rw [hstrict.clarkeDirDeriv_eq v, innerSL_apply_apply]
   have hline : HasDerivAt (fun t : ℝ ↦ V (u + t • v)) ⟪g u, v⟫_ℝ 0 := by
     have h1 : HasDerivAt (fun t : ℝ ↦ u + t • v) v 0 := by
       simpa using ((hasDerivAt_id (0 : ℝ)).smul_const v).const_add u
@@ -97,7 +96,7 @@ theorem HasFDerivAt.isClarkeRegular_of_continuous {V : H → ℝ} {g : H → H}
 /-- Generalized Lie derivative set `\dot{V}(u)` (line 707 of `main.tex`) of `V` along a
 set-valued map `Υ : H → Set H`: the set of `w : ℝ` realized as `⟪z, v⟫_ℝ = w` for all
 `z ∈ clarkeGradSubdiff V u` by some velocity `v ∈ Υ u`. -/
-def diffInclusionLieDerivSet (Υ : H → Set H) (V : H → ℝ) (u : H) : Set ℝ :=
+@[expose] def diffInclusionLieDerivSet (Υ : H → Set H) (V : H → ℝ) (u : H) : Set ℝ :=
   {w : ℝ | ∃ v ∈ Υ u, ∀ z ∈ VariationalAnalysis.clarkeGradSubdiff V u, ⟪z, v⟫_ℝ = w}
 
 /-- Characterization of membership in `diffInclusionLieDerivSet`. -/
@@ -169,11 +168,11 @@ private lemma hasDerivAt_comp_mem_diffInclusionLieDerivSet {Υ : H → Set H} {V
             rw [smul_sub, smul_sub, smul_add, inv_smul_smul₀ hh.ne']; abel
           rw [heq, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hh]
           ring
-  have hd_right : d = (VariationalAnalysis.clarkeDirDeriv V (γ t) v).toReal := by
-    have h2 : Tendsto (fun h : ℝ ↦ (V (γ (t + h)) - V (γ t)) / h) (𝓝[>] (0 : ℝ))
-        (𝓝 (VariationalAnalysis.clarkeDirDeriv V (γ t) v).toReal) := by
-      simpa using hdiff_zero.add (hV_reg (γ t) v)
-    exact tendsto_nhds_unique h1 h2
+  have hd_right : (d : EReal) = VariationalAnalysis.clarkeDirDeriv V (γ t) v := by
+    obtain ⟨dR, hdR_eq, hdR_tendsto⟩ := hV_reg (γ t) v
+    have h2 : Tendsto (fun h : ℝ ↦ (V (γ (t + h)) - V (γ t)) / h) (𝓝[>] (0 : ℝ)) (𝓝 dR) := by
+      simpa using hdiff_zero.add hdR_tendsto
+    rw [tendsto_nhds_unique h1 h2, hdR_eq]
   have h1_neg :
       Tendsto (fun h : ℝ ↦ (V (γ (t - h)) - V (γ t)) / (-h)) (𝓝[>] (0 : ℝ)) (𝓝 d) :=
     ((hasDerivAt_iff_tendsto_slope.mp hV_deriv).comp h0_sub).congr fun h ↦ by
@@ -215,28 +214,27 @@ private lemma hasDerivAt_comp_mem_diffInclusionLieDerivSet {Υ : H → Set H} {V
             abel
           rw [heq, norm_neg, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hh]
           ring
-  have hd_left : d = -(VariationalAnalysis.clarkeDirDeriv V (γ t) (-v)).toReal := by
+  have hd_left : ((-d : ℝ) : EReal) = VariationalAnalysis.clarkeDirDeriv V (γ t) (-v) := by
+    obtain ⟨dL, hdL_eq, hdL_tendsto⟩ := hV_reg (γ t) (-v)
     have h2 : Tendsto (fun h : ℝ ↦ (V (γ (t - h)) - V (γ t)) / (-h)) (𝓝[>] (0 : ℝ))
-        (𝓝 (-(VariationalAnalysis.clarkeDirDeriv V (γ t) (-v)).toReal)) := by
-      have hsub := hdiff_neg.sub (hV_reg (γ t) (-v))
+        (𝓝 (-dL)) := by
+      have hsub := hdiff_neg.sub hdL_tendsto
       simpa using hsub
-    exact tendsto_nhds_unique h1_neg h2
-  have hloc_at : VariationalAnalysis.IsLocallyLipschitzWithAt (K : ℝ) V (γ t) :=
-    VariationalAnalysis.isLocallyLipschitzWithAt_coe_iff_exists_lipschitzOnWith.mpr
-      ⟨U, hU_nhds, hlip_U⟩
+    have heq : d = -dL := tendsto_nhds_unique h1_neg h2
+    have hneg : -d = dL := by linarith
+    rw [hneg, hdL_eq]
   have hle1 : ⟪z, v⟫_ℝ ≤ d := by
-    rw [hd_right, ← EReal.coe_le_coe_iff, hloc_at.coe_toReal_clarkeDirDeriv v]
+    rw [← EReal.coe_le_coe_iff, hd_right]
     exact VariationalAnalysis.mem_clarkeGradSubdiff_iff_forall_inner_le.mp hz v
   have hle2 : ⟪z, -v⟫_ℝ ≤ -d := by
-    have hneg_d : -d = (VariationalAnalysis.clarkeDirDeriv V (γ t) (-v)).toReal := by linarith
-    rw [hneg_d, ← EReal.coe_le_coe_iff, hloc_at.coe_toReal_clarkeDirDeriv (-v)]
+    rw [← EReal.coe_le_coe_iff, hd_left]
     exact VariationalAnalysis.mem_clarkeGradSubdiff_iff_forall_inner_le.mp hz (-v)
   rw [inner_neg_right] at hle2
   linarith
 
 end ClarkeAndLieDeriv
 
-/-! ### 2. Fixed-Time Stability for Differential Inclusions (Theorem 5.1, `\label{tr3}`) -/
+/-! ### 2. Fixed-Time Stability for Differential Inclusions (Theorem 5.1) -/
 
 section Theorem51
 
@@ -244,10 +242,11 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Global fixed-time stability of an equilibrium `uBar` for the differential inclusion
 `\dot{u} ∈ Υ(u)` (`ODE.IsDiffInclusionSol (fun x ↦ -Υ x) u`) with uniform settling horizon
-`Tmax ≥ 0` (Theorem 5.1, `\label{tr3}`, lines 709–713 of `main.tex`).
+`Tmax ≥ 0` (Theorem 5.1, lines 709–713 of `main.tex`).
 -/
-def IsDiffInclusionFixedTimeStable (Υ : H → Set H) (uBar : H) (Tmax : ℝ) : Prop :=
+@[expose] def IsDiffInclusionFixedTimeStable (Υ : H → Set H) (uBar : H) (Tmax : ℝ) : Prop :=
   (0 : H) ∈ Υ uBar ∧ 0 ≤ Tmax ∧
+    (∀ u₀ : H, ∃ u : ℝ → H, ODE.IsDiffInclusionSol (fun x ↦ -Υ x) u ∧ u 0 = u₀) ∧
     (∀ ε > 0, ∃ δ > 0, ∀ u₀ : H, dist u₀ uBar < δ → ∀ u : ℝ → H,
       ODE.IsDiffInclusionSol (fun x ↦ -Υ x) u → u 0 = u₀ → ∀ t ≥ 0, dist (u t) uBar < ε) ∧
     (∀ u₀ : H, ∀ u : ℝ → H, ODE.IsDiffInclusionSol (fun x ↦ -Υ x) u → u 0 = u₀ →
@@ -705,9 +704,9 @@ private lemma scalar_arctan_bound_on {s₁ s₂ ν b : ℝ} {v : ℝ → ℝ}
     _ ≤ (c * Real.tan (Real.pi / 2 - ω * b)) ^ ν :=
         Real.rpow_le_rpow (Real.rpow_nonneg hv_b_nn _) hrpow_le hν_pos.le
 
-/-- Finite-horizon version of Theorem 5.1 (`\label{tr3}`): along any solution `u` on `[0, T]`
-(`T > 0`) of `\dot{u} ∈ Υ(u)` (`ODE.IsDiffInclusionSolOn (fun x ↦ -Υ x) T u`), `V(u(t))` obeys the
-trigonometric upper bound for `0 < t < min T (ν π / (2 √(s₁ s₂)))` and vanishes for all
+/-- Finite-horizon version of Theorem 5.1 (lines 697–714 of `main.tex`): along any solution `u` on
+`[0, T]` (`T > 0`) of `\dot{u} ∈ Υ(u)` (`ODE.IsDiffInclusionSolOn (fun x ↦ -Υ x) T u`), `V(u(t))`
+obeys the trigonometric upper bound for `0 < t < min T (ν π / (2 √(s₁ s₂)))` and vanishes for all
 `t ∈ [ν π / (2 √(s₁ s₂)), T]`. -/
 theorem garg_diffInclusion_lyapunov_trig_bound_on [CompleteSpace H] {Υ : H → Set H} {uBar : H}
     {V : H → ℝ} {s₁ s₂ ν T : ℝ}
@@ -773,7 +772,7 @@ theorem garg_diffInclusion_lyapunov_trig_bound_on [CompleteSpace H] {Υ : H → 
     linarith
 
 /-- Global trigonometric Lyapunov bound along any trajectory `u` of `\dot{u} ∈ Υ(u)`
-(Theorem 5.1, `\label{tr3}`, lines 703–713 of `main.tex`). -/
+(Theorem 5.1, lines 703–713 of `main.tex`). -/
 theorem garg_diffInclusion_lyapunov_trig_bound [CompleteSpace H] {Υ : H → Set H} {uBar : H}
     {V : H → ℝ} {s₁ s₂ ν : ℝ}
     (hΥ : ODE.IsMarchaudMap Υ) (hs₁ : 0 < s₁) (hs₂ : 0 < s₂) (hν : 1 < ν)
@@ -798,7 +797,134 @@ theorem garg_diffInclusion_lyapunov_trig_bound [CompleteSpace H] {Υ : H → Set
     exact (garg_diffInclusion_lyapunov_trig_bound_on hΥ hs₁ hs₂ hν hT hV_zero hV_pos
       hV_lip hV_reg hV_diss (hu.2 (t + 1) hT)).2 t ht_ge (by linarith)
 
-/-- **Theorem 5.1 (`\label{tr3}`, lines 697–714 of `main.tex`, citing Garg et al. 2021)**:
+private lemma exists_isDiffInclusionSol_of_lyapunov [ProperSpace H]
+    {Υ : H → Set H} {uBar : H} {V : H → ℝ} {s₁ s₂ ν : ℝ}
+    (hΥ : ODE.IsMarchaudMap Υ) (hs₁ : 0 < s₁) (hs₂ : 0 < s₂)
+    (hV_zero : V uBar = 0) (hV_pos : ∀ u, u ≠ uBar → 0 < V u)
+    (hV_rad : IsRadiallyUnbounded (fun x ↦ V (uBar + x)))
+    (hV_lip : LocallyLipschitz V) (hV_reg : IsClarkeRegular V)
+    (hV_diss : ∀ u, u ≠ uBar → ∀ w ∈ diffInclusionLieDerivSet Υ V u,
+      w ≤ -(s₁ * V u ^ (1 - 1 / ν) + s₂ * V u ^ (1 + 1 / ν)))
+    (u₀ : H) :
+    ∃ u : ℝ → H, ODE.IsDiffInclusionSol (fun x ↦ -Υ x) u ∧ u 0 = u₀ := by
+  have : FiniteDimensional ℝ H :=
+    FiniteDimensional.of_isCompact_closedBall ℝ zero_lt_one (isCompact_closedBall (0 : H) 1)
+  let M : ℝ := V u₀ + 1
+  obtain ⟨R, hR_pos, hR⟩ := hV_rad (M + 1)
+  let π : H → H := fun x ↦ uBar + ODE.radialRetract R (x - uBar)
+  have hπ_cont : Continuous π :=
+    continuous_const.add
+      ((ODE.continuous_radialRetract hR_pos.le).comp (continuous_id.sub continuous_const))
+  have hπ_mem : ∀ x : H, π x ∈ closedBall uBar R := fun x ↦ by
+    simpa [π, mem_closedBall, dist_eq_norm] using ODE.norm_radialRetract_le hR_pos.le (x - uBar)
+  have hπ_id : ∀ x : H, V x ≤ M → π x = x := fun x hx ↦ by
+    have hlt : ‖x - uBar‖ < R := by
+      by_contra hnot
+      have := hR (x - uBar) (not_lt.mp hnot)
+      dsimp only at this
+      rw [add_sub_cancel] at this
+      linarith
+    simp [π, ODE.radialRetract_eq_self_of_le hlt.le]
+  let K : H → Set H := fun x ↦ Υ (π x)
+  have hK : ODE.IsMarchaudMap K := by
+    refine ⟨fun x ↦ hΥ.1 (π x), fun x ↦ hΥ.2.1 (π x), ?_, ?_⟩
+    · exact hΥ.2.2.1.preimage (hπ_cont.prodMap continuous_id)
+    · intro x
+      obtain ⟨U, hU, M_loc, hM_loc⟩ := hΥ.2.2.2 (π x)
+      exact ⟨π ⁻¹' U, hπ_cont.continuousAt.preimage_mem_nhds hU, M_loc, fun y hy w hw ↦
+        hM_loc (π y) hy w hw⟩
+  obtain ⟨MK, hMK_nn, hMK⟩ := hΥ.2.2.2.exists_bound_on_isCompact (isCompact_closedBall uBar R)
+  have hK_bdd : ∀ x : H, ∀ w ∈ K x, ‖w‖ ≤ MK := fun x w hw ↦ hMK (π x) (hπ_mem x) w hw
+  obtain ⟨γ, hγ0, hγ_sol⟩ := ODE.exists_isNonautDiffInclusionSolFrom_caratheodory_marchaud
+    (f := fun (_ : ℝ) (_ : H) ↦ (0 : H)) hK hMK_nn hK_bdd (t₀ := 0)
+    (fun _ _ _ ↦ aestronglyMeasurable_const) (fun _ ↦ continuous_const)
+    (fun _ _ ↦ ⟨0, le_rfl, ae_of_all _ fun _ _ ↦ by simp⟩) u₀
+  have hγ_K : ODE.IsNonautDiffInclusionSolFrom (fun _ x ↦ K x) 0 γ := by
+    refine hγ_sol.mono_field fun _ _ x y hy ↦ ?_
+    simpa using hy
+  have hV_cont : Continuous V := hV_lip.continuous
+  have hγ_V_cont : ContinuousOn (fun t ↦ V (γ t)) (Set.Ici 0) :=
+    hV_cont.comp_continuousOn hγ_K.1
+  have hγ_bound : ∀ t ≥ (0 : ℝ), V (γ t) ≤ M := by
+    by_contra hnot
+    push Not at hnot
+    obtain ⟨t₁, ht₁_nn, ht₁_gt⟩ := hnot
+    let S : Set ℝ := {t : ℝ | 0 ≤ t ∧ M ≤ V (γ t)}
+    have hS_ne : S.Nonempty := ⟨t₁, ht₁_nn, ht₁_gt.le⟩
+    have hS_bdd : BddBelow S := ⟨0, fun _ ht ↦ ht.1⟩
+    let tStar : ℝ := sInf S
+    have htStar_nn : 0 ≤ tStar := le_csInf hS_ne fun _ ht ↦ ht.1
+    have hM_le_tStar : M ≤ V (γ tStar) := by
+      by_contra hlt
+      push Not at hlt
+      have hnhds : (fun t ↦ V (γ t)) ⁻¹' Set.Iio M ∈ 𝓝[Set.Ici 0] tStar :=
+        (hγ_V_cont tStar htStar_nn).preimage_mem_nhdsWithin (isOpen_Iio.mem_nhds hlt)
+      obtain ⟨δ, hδ_pos, hδ⟩ := Metric.mem_nhdsWithin_iff.mp hnhds
+      obtain ⟨s, hs_mem, hs_lt⟩ := exists_lt_of_csInf_lt hS_ne (by linarith : tStar < tStar + δ)
+      have htStar_le_s : tStar ≤ s := csInf_le hS_bdd hs_mem
+      have hs_ball : s ∈ Metric.ball tStar δ := by
+        rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+        exact ⟨by linarith, by linarith⟩
+      have hV_s_lt : V (γ s) < M := hδ ⟨hs_ball, hs_mem.1⟩
+      exact not_le_of_gt hV_s_lt hs_mem.2
+    have htStar_pos : 0 < tStar := by
+      refine lt_of_le_of_ne htStar_nn fun h0 ↦ ?_
+      rw [← h0, hγ0] at hM_le_tStar
+      linarith
+    have h_lt_on : ∀ t : ℝ, 0 ≤ t → t < tStar → V (γ t) < M := by
+      intro t ht0 ht_lt
+      by_contra hge
+      exact not_le_of_gt ht_lt (csInf_le hS_bdd ⟨ht0, not_lt.mp hge⟩)
+    have htStar_le_M : V (γ tStar) ≤ M := by
+      let seq : ℕ → ℝ := fun n ↦ tStar - min (tStar / 2) (1 / ((n : ℝ) + 1))
+      have hseq_tendsto : Tendsto seq atTop (𝓝 tStar) := by
+        have hmin_tendsto : Tendsto (fun n : ℕ ↦ min (tStar / 2) (1 / ((n : ℝ) + 1)))
+            atTop (𝓝 0) := by
+          refine squeeze_zero (fun n ↦ (lt_min (half_pos htStar_pos) (by positivity)).le)
+            (fun n ↦ min_le_right _ _) ?_
+          exact tendsto_one_div_add_atTop_nhds_zero_nat
+        simpa [seq] using tendsto_const_nhds.sub hmin_tendsto
+      have hseq_within : Tendsto seq atTop (𝓝[Set.Ici 0] tStar) := by
+        rw [tendsto_nhdsWithin_iff]
+        refine ⟨hseq_tendsto, Eventually.of_forall fun n ↦ ?_⟩
+        change 0 ≤ seq n
+        dsimp [seq]
+        linarith [min_le_left (tStar / 2) (1 / ((n : ℝ) + 1))]
+      refine le_of_tendsto ((hγ_V_cont tStar htStar_nn).tendsto.comp hseq_within)
+        (Eventually.of_forall fun n ↦ ?_)
+      have hmin_pos : 0 < min (tStar / 2) (1 / ((n : ℝ) + 1)) :=
+        lt_min (half_pos htStar_pos) (by positivity)
+      exact (h_lt_on (seq n)
+        (by dsimp [seq]; linarith [min_le_left (tStar / 2) (1 / ((n : ℝ) + 1))])
+        (by dsimp [seq]; linarith)).le
+    have h_le_Icc : ∀ t ∈ Set.Icc 0 tStar, V (γ t) ≤ M := fun t ht ↦ by
+      rcases eq_or_lt_of_le ht.2 with rfl | ht_lt
+      · exact htStar_le_M
+      · exact (h_lt_on t ht.1 ht_lt).le
+    obtain ⟨v, hv_int, hv_rep, hv_mem⟩ := hγ_K.2 tStar htStar_pos
+    have hsol_tStar : ODE.IsDiffInclusionSolOn (fun x ↦ -Υ x) tStar γ := by
+      refine ⟨v, hv_int, hv_rep, ?_⟩
+      filter_upwards [hv_mem, ae_restrict_mem measurableSet_Icc] with t ht_mem ht_icc
+      rw [Set.mem_neg, neg_neg]
+      have hpi : π (γ t) = γ t := hπ_id (γ t) (h_le_Icc t ht_icc)
+      simpa [K, hpi] using ht_mem
+    obtain ⟨_, hv_anti, _⟩ := lyapunov_comp_properties_on hΥ hs₁ hs₂ htStar_pos hV_zero hV_pos
+      hV_lip hV_reg hV_diss hsol_tStar
+    have hle0 := hv_anti ⟨le_rfl, htStar_pos.le⟩ ⟨htStar_pos.le, le_rfl⟩ htStar_pos.le
+    dsimp only at hle0
+    rw [hγ0] at hle0
+    linarith
+  refine ⟨γ, ?_, hγ0⟩
+  rw [ODE.isDiffInclusionSol_iff_isNonautDiffInclusionSolFrom]
+  refine ⟨hγ_K.1, fun T hT ↦ ?_⟩
+  obtain ⟨v, hv_int, hv_rep, hv_mem⟩ := hγ_K.2 T hT
+  refine ⟨v, hv_int, hv_rep, ?_⟩
+  filter_upwards [hv_mem, ae_restrict_mem measurableSet_Icc] with t ht_mem ht_icc
+  have hpi : π (γ t) = γ t := hπ_id (γ t) (hγ_bound t ht_icc.1)
+  have hmemΥ : v t ∈ Υ (γ t) := by simpa [K, hpi] using ht_mem
+  simpa [Set.mem_neg] using hmemΥ
+
+/-- **Theorem 5.1** (lines 697–714 of `main.tex`, citing Garg et al. 2021):
 if `Υ` is a Marchaud set-valued map on a proper real Hilbert space `H` with `0 ∈ Υ uBar` and `V`
 is a positive definite, radially unbounded, locally Lipschitz, Clarke regular Lyapunov function
 vanishing at `uBar` with `sup \dot{V}(u) ≤ -(s₁ V(u)^{1 - 1/ν} + s₂ V(u)^{1 + 1/ν})`
@@ -819,9 +945,12 @@ theorem garg_diffInclusion_isFixedTimeStable [ProperSpace H] {Υ : H → Set H} 
   let Tmax : ℝ := Real.pi * ν / (2 * Real.sqrt (s₁ * s₂))
   have hTmax_pos : 0 < Tmax := div_pos (mul_pos Real.pi_pos hν_pos) (mul_pos zero_lt_two hsq_pos)
   have hV_cont : Continuous V := hV_lip.continuous
-  refine ⟨huBar, hTmax_pos.le, ?_, fun u₀ u hu _ t ht ↦
-    (garg_diffInclusion_lyapunov_trig_bound hΥ hs₁ hs₂ hν hV_zero hV_pos
-      hV_lip hV_reg hV_diss hu).2 t ht⟩
+  refine ⟨huBar, hTmax_pos.le,
+    fun u₀ ↦ exists_isDiffInclusionSol_of_lyapunov hΥ hs₁ hs₂ hV_zero hV_pos hV_rad hV_lip
+      hV_reg hV_diss u₀,
+    ?_, fun u₀ u hu _ t ht ↦
+      (garg_diffInclusion_lyapunov_trig_bound hΥ hs₁ hs₂ hν hV_zero hV_pos
+        hV_lip hV_reg hV_diss hu).2 t ht⟩
   intro ε hε
   rcases subsingleton_or_nontrivial H with _ | _
   · exact ⟨1, zero_lt_one, fun _ _ u _ _ t _ ↦ by simpa [Subsingleton.elim (u t) uBar] using hε⟩

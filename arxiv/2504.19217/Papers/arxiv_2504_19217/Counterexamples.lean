@@ -14,9 +14,9 @@ public import Papers.arxiv_2504_19217.Derivatives
 # Counterexamples to Quantitative Heat Content Bounds
 
 Formalizes universal counterexamples and concrete Euclidean witnesses showing that the claimed
-second-order and derivative heat-content bounds `\eqref{e:main1}`, `\eqref{e:main2}`,
-`\eqref{e:main3}`, `\eqref{e:main3small}`, and `\eqref{e:main2small}` (together with the `2 * t`
-form of `\eqref{e:main1}`) fail under the paper's standing assumptions.
+second-order and derivative heat-content bounds `(0.6)` (`(e:main1)`), `(0.8)` (`(e:main2)`),
+`(0.9)` (`(e:main3)`), `(0.10)` (`(e:main3small)`), and `(0.11)` (`(e:main2small)`) (together with
+the `2 * t` form of `(e:main1)`) fail under the paper's standing assumptions.
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ form of `\eqref{e:main1}`) fail under the paper's standing assumptions.
   `m ≥ 2`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -694,7 +694,7 @@ section TwoBallDimensionTwo
 
 /-- Disjoint union of two open balls of radius `1 / 20` in `EuclideanSpace ℝ (Fin 2)` centered at
 `0` and `(1, 0)`. -/
-def twoBallOmega : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def twoBallOmega : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.ball 0 (1 / 20) ∪ Metric.ball (EuclideanSpace.single 0 (1 : ℝ)) (1 / 20)
 
 /-- Definitional expansion of `twoBallOmega`. -/

@@ -47,10 +47,10 @@ over any field $K$ of characteristic zero.
 Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 *"On the $q$-factorization of power series"* (arXiv:2501.18744v2),
 `PowerSeriesFactorizations-Revision-2.tex`:
-- Theorem `\ref{thm2}` and Eq. `\eqref{AfromR}` (1.5): `theorem_two`, `theorem_two_of_mk`,
+- Theorem 1.2 and Eq. (1.5) (lines 128–137): `theorem_two`, `theorem_two_of_mk`,
   `theorem_two_toFinset`, `exponent_eq_moebius_logPartitionCoeff`,
   `mul_exponent_eq_moebius_logPartitionCoeff`.
-- Section 4, `\eqref{seriesBproductA}` (4.1)–`\eqref{AfromB}` (4.3):
+- Section 4, Eq. (4.1)–Eq. (4.3) (lines 250–261):
   `qLogSeries_logPartitionCoeff_eq_logOf_qFactorSeries`,
   `qLogSeries_logPartitionCoeff_eq_logOf_qProdSeries`.
 
@@ -59,7 +59,7 @@ Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_18744
 

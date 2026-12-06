@@ -962,7 +962,7 @@ structure LiteralPolyGrowthAssumptions {Ω : Type*} [MeasurableSpace Ω] {d q : 
   /-- Polynomial growth summed only over the literal source set `literalMultiIndexSet24 d`. -/
   growth_deriv_v : ∀ t ∈ Set.Icc 0 T, ∀ x : EuclideanSpace ℝ (Fin d),
     ∑ α ∈ literalMultiIndexSet24 d, |multiDeriv α v t x| ≤ Cg * (1 + ‖x‖ ^ pv)
-  /-- Basic RDM moment conditions `\eqref{eq_condi_xi}` on `ξ`. -/
+  /-- Basic RDM moment conditions Eq. (7) on `ξ`. -/
   rdm_noise : IsRdmNoise P ξ
   /-- Finite componentwise moments of order `\bar{m} = \max(2 p_v, 8)`. -/
   integrable_barM : ∀ i : Fin q,

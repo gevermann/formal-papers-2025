@@ -59,6 +59,7 @@ namespace Papers.arxiv_2511_06357
 section ZornEnvelopeAlgebra
 
 /-- Exponential shift weight sequence `w_n = α ^ n` (`main.tex:550`, `760`). -/
+@[nolint defsWithUnderscore]
 def zornExpWeight (α : ℝ) (n : ℕ) : ℝ := α ^ n
 
 /-- Definitional unfolding of `zornExpWeight`. -/
@@ -81,6 +82,9 @@ structure ZornEnvelope (α : ℝ) (hα : 0 < α) where
   toWeightedLp :
     SequenceSpace.WeightedLp 1 (zornExpWeight α) (zornExpWeight_pos hα) ZornOctonion
 
+attribute [nolint defsWithUnderscore] ZornEnvelope.toWeightedLp
+
+@[nolint defsWithUnderscore]
 instance instFunLikeZornEnvelope {α : ℝ} (hα : 0 < α) :
     FunLike (ZornEnvelope α hα) ℕ ZornOctonion where
   coe F := F.toWeightedLp
@@ -126,6 +130,7 @@ theorem summable_zornEnvelope_cauchy {α : ℝ} (hα : 0 < α)
               simp only [f, g, zornExpWeight_apply, pow_add]
               ring
 
+@[nolint defsWithUnderscore]
 instance instNonUnitalNonAssocRingZornEnvelope {α : ℝ} (hα : 0 < α) :
     NonUnitalNonAssocRing (ZornEnvelope α hα) where
   zero := ⟨0⟩
@@ -184,6 +189,7 @@ theorem ZornEnvelope.add_apply {α : ℝ} {hα : 0 < α} (F G : ZornEnvelope α 
 theorem ZornEnvelope.sub_apply {α : ℝ} {hα : 0 < α} (F G : ZornEnvelope α hα) (n : ℕ) :
     (F - G) n = F n - G n := by rfl
 
+@[nolint defsWithUnderscore]
 instance instModuleRealZornEnvelope {α : ℝ} (hα : 0 < α) :
     Module ℝ (ZornEnvelope α hα) where
   smul r F := ⟨r • F.toWeightedLp⟩
@@ -303,9 +309,11 @@ instance instIsAlternativeZornEnvelope {α : ℝ} (hα : 0 < α) :
     refine Finset.sum_congr rfl fun jk _ ↦ ?_
     simpa only [associator_apply] using associator_add_swap_right (F pq.1) (G jk.2) (G jk.1)
 
+@[nolint defsWithUnderscore]
 instance instNormZornEnvelope {α : ℝ} (hα : 0 < α) : Norm (ZornEnvelope α hα) where
   norm F := ‖F.toWeightedLp‖
 
+@[nolint defsWithUnderscore]
 instance instNormedAddCommGroupZornEnvelope {α : ℝ} (hα : 0 < α) :
     NormedAddCommGroup (ZornEnvelope α hα) where
   dist F G := dist F.toWeightedLp G.toWeightedLp
@@ -317,6 +325,7 @@ instance instNormedAddCommGroupZornEnvelope {α : ℝ} (hα : 0 < α) :
   eq_of_dist_eq_zero h := ZornEnvelope.ext (eq_of_dist_eq_zero h)
   dist_eq F G := dist_eq_norm_neg_add F.toWeightedLp G.toWeightedLp
 
+@[nolint defsWithUnderscore]
 instance instNormedSpaceZornEnvelope {α : ℝ} (hα : 0 < α) :
     NormedSpace ℝ (ZornEnvelope α hα) where
   norm_smul_le r F := norm_smul_le r F.toWeightedLp
@@ -375,6 +384,7 @@ theorem norm_mul_zornEnvelope_le {α : ℝ} {hα : 0 < α} (F G : ZornEnvelope �
               ring
 
 /-- Single-mode shift element `a S^n` in `ZornEnvelope α hα`. -/
+@[nolint defsWithUnderscore]
 def zornEnvelopeSingle {α : ℝ} (hα : 0 < α) (n : ℕ) (a : ZornOctonion) : ZornEnvelope α hα :=
   ⟨SequenceSpace.WeightedLp.single 1 n a⟩
 
@@ -434,6 +444,7 @@ theorem not_injective_mulHom_zornEnvelope {α : ℝ} (hα : 0 < α) {B : Type*} 
   refine hne (hinj ?_)
   rw [map_mul, map_mul, mul_assoc, ← map_mul, ← map_mul]
 
+@[nolint defsWithUnderscore]
 instance instNormedMalcevRingAltMalcevZornEnvelope {α : ℝ} (hα : 0 < α) :
     NormedMalcevRing (AltMalcev (ZornEnvelope α hα)) :=
   @NormedMalcevRing.mk (AltMalcev (ZornEnvelope α hα))
@@ -441,6 +452,7 @@ instance instNormedMalcevRingAltMalcevZornEnvelope {α : ℝ} (hα : 0 < α) :
     AltMalcev.instBracket MalcevRing.add_lie MalcevRing.lie_add MalcevRing.lie_self
     MalcevRing.malcev_jacobi_eq
 
+@[nolint defsWithUnderscore]
 instance instNormedMalcevAlgebraAltMalcevZornEnvelope {α : ℝ} (hα : 0 < α) :
     NormedMalcevAlgebra ℝ (AltMalcev (ZornEnvelope α hα)) :=
   @NormedMalcevAlgebra.mk ℝ _ (AltMalcev (ZornEnvelope α hα)) _

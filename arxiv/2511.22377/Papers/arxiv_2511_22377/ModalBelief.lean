@@ -116,30 +116,30 @@ Corresponds to Section 3 ("Modalities and Probabilities", lines 231–331) of `a
 - Antecedent-indexed relation `R_a^f` and necessity `□_a^f` (lines 234–243): `accessRel`, `boxOp`,
   `atom_le_boxOp_iff`, `atom_le_boxOp_iff_le`, `boxOp_top`, `boxOp_inf`, `boxOp_compl_sup_le`,
   `boxOp_himp_le`.
-- Fact 2 (`\label{fact0}`, lines 244–250): `atom_le_selCond_iff_atom_le_boxOp`, `boxOp_eq_selCond`,
+- Fact 2 (`tark25.tex:244–250`): `atom_le_selCond_iff_atom_le_boxOp`, `boxOp_eq_selCond`,
   `boxOp_fun_eq_selCond`, `IndexedModalCarrier`, `instModalAlgebraIndexedModalCarrier`,
   `indexedModalComplexEquiv`.
-- Dual possibility `◇_a^f` (lines 251–254): `diamondOp`, `atom_le_diamondOp_iff`,
+- Dual possibility `◇_a^f` (`tark25.tex:251–254`): `diamondOp`, `atom_le_diamondOp_iff`,
   `atom_le_diamondOp_iff_exists_accessRel`, `diamondOp_eq_sup_filter`.
-- Fact 3 (`\label{fact1}`, lines 256–264, where `α` in `|f(a, α)| = 1` is universally quantified
-  over `at(A)` as stated in the proof on line 263): `IsFunctionalRel`,
+- Fact 3 (`tark25.tex:256–264`, where `α` in `|f(a, α)| = 1` is universally quantified
+  over `at(A)` as stated in the proof on `tark25.tex:263`): `IsFunctionalRel`,
   `isFunctionalRel_accessRel_iff`, `card_atomsBelow_eq_one_iff_forall_atom_boxOp_iff_diamondOp`,
   `forall_card_atomsBelow_eq_one_iff_forall_boxOp_eq_diamondOp`.
-- Atomic probability expansion and Fact 4 (`\label{fact2}`, lines 267–277):
+- Atomic probability expansion and Fact 4 (`tark25.tex:267–277`):
   `prob_selCond_eq_sum_atoms`, `prob_selCond_eq_prob_boxOp`, `prob_selCond_fun_eq_prob_boxOp`.
-- Belief-function induced by conditional `\eqref{eqBELIEF}` (lines 279–283):
+- Belief function induced by conditional in Eq. (2) (`tark25.tex:279–283`):
   `imagedBelief_inclusionExclusion_le`, `prob_selCond_inclusionExclusion_le`,
   `isBeliefFunction_imagedBelief_iff`, `isBeliefFunction_prob_selCond_iff`,
   `isBeliefFunction_prob_boxOp_iff`, `isBeliefFunction_prob_selCond_iff_forall_ne_bot`,
   `isBeliefFunction_prob_selCond_of_isNormalSelection`,
   `isBeliefFunction_prob_boxOp_of_isNormalSelection`,
   `not_isBeliefFunction_prob_selCond_bot_of_isEmptySelection`.
-- Imaged mass `m_a`, equation `\eqref{def:imagedmass}`, and Fact 5 (`\label{fc:characterization}`,
-  lines 294–308; note `\eqref{def:belief}` on line 290 is formalized in `BooleanProb.lean`):
+- Imaged mass `m_a`, Eq. (4), and Fact 5 (`tark25.tex:294–308`; note Eq. (3) at
+  `tark25.tex:290` is formalized in `BooleanProb.lean`):
   `imagedMass`, `sum_imagedMass_eq_sum_atoms`, `isMassDistribution_imagedMass`, `imagedBelief`,
   `imagedBelief_eq_sum_atoms_le`, `imagedBelief_superadditive`, `prob_selCond_eq_imagedBelief`,
   `prob_boxOp_eq_imagedBelief`, `fact5_characterization`, `fact5_characterization_fun`.
-- Stalnaker discussion and Proposition 1 (`\label{propBasic1}`, lines 311–330):
+- Stalnaker discussion and Proposition 1 (`tark25.tex:311–330`):
   `isBooleanProbMeasure_prob_selCond_of_forall_card_eq_one`,
   `isBooleanProbMeasure_prob_selCond_iff_forall_card_eq_one`,
   `isBooleanProbMeasure_prob_selCond_iff_isFunctionalRel`,
@@ -153,9 +153,20 @@ Corresponds to Section 3 ("Modalities and Probabilities", lines 231–331) of `a
 
 ## Formalization Notes
 
-None. (The typographical unindexed summand in general belief function equation `\eqref{def:belief}`
-on line 290 is documented and witnessed in `BooleanProb.lean`; equation `\eqref{def:imagedmass}` on
-line 296 and all facts and propositions of Section 3 hold as stated.)
+1. **Eq. (2) and mass normalization `m(⊥) = 0` (`tark25.tex:280–283, 288`)**: Canonical
+   `MeasureTheory.IsBeliefFunction` requires `Bel(⊥) = 0`, which holds for `P(a ⊳_f ·)` iff
+   `imagedMass f P a ⊥ = 0` (`isBeliefFunction_prob_selCond_iff`). Under `IsNormalSelection f`
+   this holds for every `a ≠ ⊥` (`isBeliefFunction_prob_selCond_of_isNormalSelection`), whereas
+   at `a = ⊥` under `IsEmptySelection f` it fails (`P(⊥ ⊳_f ⊥) = 1 ≠ 0`,
+   `not_isBeliefFunction_prob_selCond_bot_of_isEmptySelection`), while total monotonicity of all
+   finite orders holds unconditionally for every `a : A` (`prob_selCond_inclusionExclusion_le`).
+2. **Quantification in Fact 3 (`tark25.tex:259`) and Proposition 1(ii) (`tark25.tex:318`)**:
+   `|f(a, α)| = 1` is universally quantified over `α ∈ at(A)`, matching the proof at
+   `tark25.tex:263`.
+3. **Global uniqueness remark (`tark25.tex:330`)**: Recovering `IsUniqueSelection f` (which
+   constrains `a = ⊥`) from `P(a ⊳_f ·)` being a probability measure on `a ≠ ⊥` requires
+   `IsEmptySelection f` and `IsNormalSelection f`
+   (`forall_ne_bot_isBooleanProbMeasure_prob_selCond_iff_isUniqueSelection`).
 -/
 
 public section
@@ -782,8 +793,8 @@ theorem isBeliefFunction_prob_selCond_iff_forall_ne_bot (f : SelectionFunction A
   push Not
   rfl
 
-/-- Bridge to `\eqref{eqBELIEF}`: if `f` satisfies normality, then for every Boolean probability
-measure `P` and every consistent antecedent `a ≠ ⊥`, `fun b ↦ P (selCond f a b)` is a
+/-- Bridge to Eq. (2) (`tark25.tex:280–283`): if `f` satisfies normality, then for every Boolean
+probability measure `P` and every consistent antecedent `a ≠ ⊥`, `fun b ↦ P (selCond f a b)` is a
 Dempster–Shafer belief function (`MeasureTheory.IsBeliefFunction`). -/
 theorem isBeliefFunction_prob_selCond_of_isNormalSelection {f : SelectionFunction A}
     (hf : IsNormalSelection f) {P : A → ℝ} (hP : MeasureTheory.IsBooleanProbMeasure P)
@@ -792,9 +803,10 @@ theorem isBeliefFunction_prob_selCond_of_isNormalSelection {f : SelectionFunctio
   rw [isBeliefFunction_prob_selCond_iff f hP a]
   exact imagedMass_eq_zero_of_forall_ne f P a ⊥ (isNormalSelection_iff.mp hf a ha)
 
-/-- Modal necessity form of `\eqref{eqBELIEF}`: if `f` satisfies normality, then for every Boolean
-probability measure `P` and every consistent antecedent `a ≠ ⊥`, `fun b ↦ P (boxOp f a b)` is a
-Dempster–Shafer belief function (`MeasureTheory.IsBeliefFunction`). -/
+/-- Modal necessity form of Eq. (2) (`tark25.tex:280–283`): if `f` satisfies normality, then for
+every Boolean probability measure `P` and every consistent antecedent `a ≠ ⊥`,
+`fun b ↦ P (boxOp f a b)` is a Dempster–Shafer belief function
+(`MeasureTheory.IsBeliefFunction`). -/
 theorem isBeliefFunction_prob_boxOp_of_isNormalSelection {f : SelectionFunction A}
     (hf : IsNormalSelection f) {P : A → ℝ} (hP : MeasureTheory.IsBooleanProbMeasure P)
     {a : A} (ha : a ≠ ⊥) :

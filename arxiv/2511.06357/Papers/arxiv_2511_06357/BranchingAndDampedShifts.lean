@@ -307,6 +307,7 @@ theorem exists_treeBranching_gt_of_not_submult :
 /-! ### 2. Mixed exponential–polynomial, multi-index, and finite-offset models -/
 
 /-- Mixed exponential–polynomial shift weight `mixedWeight α p n = α ^ n * (1 + n) ^ p`. -/
+@[nolint defsWithUnderscore]
 def mixedWeight (α p : ℝ) (n : ℕ) : ℝ := α ^ n * (1 + (n : ℝ)) ^ p
 
 /-- Evaluation formula for `mixedWeight`. -/
@@ -341,6 +342,7 @@ theorem shiftBracketConst_mixedWeight_stdStencil_le {α p : ℝ} (hα : 0 < α) 
 
 /-- Anisotropic `d`-dimensional multi-index weight
 `multiWeight α p m = ∏ j : Fin d, α j ^ m j * (1 + m j) ^ p j` (Remark 4.5(iii)). -/
+@[nolint defsWithUnderscore]
 def multiWeight {d : ℕ} (α p : Fin d → ℝ) (m : Fin d → ℕ) : ℝ :=
   ∏ j : Fin d, α j ^ m j * (1 + (m j : ℝ)) ^ p j
 
@@ -552,6 +554,7 @@ theorem exists_finiteOffset_gt_paper_bound {α : ℝ} (hα : 0 < α) :
 
 /-- Damped degree-additive shift stencil restricted to positive degrees `1 ≤ m` and `1 ≤ n`:
 `dampedStencil γ ε m n k = if 1 ≤ m ∧ 1 ≤ n ∧ k = m + n then ε m n * γ ^ (m + n) else 0`. -/
+@[nolint defsWithUnderscore]
 def dampedStencil (γ : ℝ) (ε : ℕ → ℕ → ℝ) (m n k : ℕ) : ℝ :=
   if 1 ≤ m ∧ 1 ≤ n ∧ k = m + n then ε m n * γ ^ (m + n) else 0
 

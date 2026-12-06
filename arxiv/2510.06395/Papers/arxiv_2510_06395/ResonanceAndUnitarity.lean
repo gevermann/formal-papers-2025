@@ -31,8 +31,7 @@ This module formalizes Section 3 and the unitarity/pass-band analysis of Lawrie 
    $k, \ell_\mu, \kappa_y, \ell, \Phi, \lambda \in \mathbb{R}$ ($k \ne 0$, $D_\mu \ne 0$),
    $$|r_\mu|^2 + |t_\mu|^2 = 1, \qquad r_\mu \overline{t_\mu} + t_\mu \overline{r_\mu} = 0,$$
    and hence the filter scattering matrix $S_\mu$ lies in `Matrix.unitaryGroup (Fin 2) ℂ`.
-2. **Resonance limit ($k\ell_\mu \to p\pi$) & Kronecker-delta angular filter (Eq.
-   (`\ref{Binary Transmission}`))**:
+2. **Resonance limit ($k\ell_\mu \to p\pi$) & Kronecker-delta angular filter (Eq. (23))**:
    - Away from the discrete wave-vector lattice $\kappa_y^{(q)} = \frac{\Phi + q\pi}{\mu \ell}$
      (more precisely when $\cos(\kappa_y\mu\ell - \Phi) \ne (-1)^p$),
      $\lim_{k\ell_\mu \to p\pi} t_\mu = 0$ (complete reflection / stop-band).
@@ -66,9 +65,9 @@ This module formalizes Section 3 and the unitarity/pass-band analysis of Lawrie 
 ## Source correspondence
 
 - `apssamp.tex`:
-  - Section 2 (`\ref{eq: Transmission Definition}`, lines 333–346): $r_\mu = t_\mu - 1$, unitarity
+  - Section 2 (Eq. (22), lines 333–346): $r_\mu = t_\mu - 1$, unitarity
     and energy conservation.
-  - Section 3 (`\label{Binary Transmission}`, lines 349–366): resonance limit $k\ell_\mu \to p\pi$,
+  - Section 3 (Eq. (23), lines 349–366): resonance limit $k\ell_\mu \to p\pi$,
     $\kappa_y^{(q)} = (\Phi + q\pi)/(\mu\ell)$, valency-$2$ amplitude scaling $2ik/(2ik - \lambda)$,
     recovery of the non-magnetic filter at $\lambda = \Phi = 0$, and arbitrary steering/amplitude
     tunability (illustrated in Fig. 2(a)–(d)).
@@ -199,7 +198,7 @@ theorem schurLeadScattering_mem_unitaryGroup {k ℓ_μ κ_y ℓ Φ lam : ℝ} {�
 /-! ### 2. Resonance Limit ($k\ell_\mu \to p\pi$) and Kronecker-Delta Angular Filter -/
 
 /-- Exact transmission coefficient of a $2$-valent $\delta$-vertex
-(Eq. (`\ref{Binary Transmission}`)): $\tau_2(k; \lambda) = \frac{2ik}{2ik - \lambda}$. -/
+(Eq. (23)): $\tau_2(k; \lambda) = \frac{2ik}{2ik - \lambda}$. -/
 @[expose] noncomputable def valencyTwoVertexTau (k : ℝ) (lam : ℂ) : ℂ :=
   (2 * I * (k : ℂ)) / (2 * I * (k : ℂ) - lam)
 
@@ -216,7 +215,7 @@ lemma two_I_mul_k_sub_ofReal_ne_zero {k : ℝ} (hk : k ≠ 0) (lam : ℝ) :
 
 /-- Off the discrete pass-band (whenever $\cos(\kappa_y\mu\ell - \Phi) \ne (-1)^p$),
 $\lim_{\ell_\mu \to p\pi/k} t_\mu(k, \ell_\mu, \kappa_y, \ell, \Phi, \mu, \lambda) = 0$
-(stop-band case of Eq. (`\ref{Binary Transmission}`)). Here we vary $\ell_\mu \to p\pi/k$ with
+(stop-band case of Eq. (23)). Here we vary $\ell_\mu \to p\pi/k$ with
 fixed $k \ne 0$ so $k\ell_\mu \to p\pi$. -/
 theorem filterTrans_tendsto_zero_off_passband {k κ_y ℓ Φ : ℝ} {μ : ℕ} {lam : ℂ} {p : ℤ}
     (hk : k ≠ 0) (hcos : Real.cos (κ_y * (μ : ℝ) * ℓ - Φ) ≠ (-1 : ℝ) ^ p) :
@@ -296,7 +295,7 @@ private lemma sin_shift_int_mul_pi (p : ℤ) (x : ℝ) :
   have heq : x = (x - (p : ℝ) * Real.pi) + (p : ℝ) * Real.pi := by ring
   conv_lhs => rw [heq, Real.sin_add_int_mul_pi]
 
-/-- Resonant pass-band limit (Eq. (`\ref{Binary Transmission}`)): when
+/-- Resonant pass-band limit (Eq. (23)): when
 $\kappa_y = \kappa_y^{(q)} = \frac{\Phi + q\pi}{\mu\ell}$ ($\mu \ge 1$, $\ell \ne 0$) and the
 resonance parity condition $p \equiv q \pmod 2$ holds, taking the punctured limit
 $\ell_\mu \to p\pi/k$ ($\ell_\mu \ne p\pi/k$) gives
@@ -395,7 +394,7 @@ theorem filterTrans_tendsto_passband {k κ_y ℓ Φ : ℝ} {μ : ℕ} {lam : ℂ
   rw [← hval]
   exact (tendsto_const_nhds.div hlim_den hlim_ne).congr' hrew'.symm
 
-/-- Errata counterexample for Eq. (`\ref{Binary Transmission}`): for parity-mismatched
+/-- Errata counterexample for Eq. (23): for parity-mismatched
 integers $p = 0$ and $q = 1$, $\kappa_y^{(1)} \mu \ell - \Phi = \pi$ gives
 $\cos(\kappa_y^{(1)} \mu \ell - \Phi) = -1 \ne 1 = (-1)^0$, so as $\ell_\mu \to 0$
 the transmission coefficient $t_\mu$ tends to $0$, whereas

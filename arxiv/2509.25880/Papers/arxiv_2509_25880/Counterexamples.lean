@@ -25,9 +25,9 @@ import Mathlib.Tactic.Ring
 # Countable-Time Iterator and Determinability Counterexamples
 
 This module formalizes four counterexamples clarifying the hypotheses needed for the equivalence
-between determinability and the existence of an iterator in Section 2.1 (`\label{Determinability}`,
-lines 113–148) of Luke Bayzid, Alexandre Madeira, and Manuel A. Martins, *A Function-Set Framework:
-General Properties and Applications to Modal Logic* (arXiv:2509.25880, EPTCS 430, 2025, pp. 1–7):
+between determinability and the existence of an iterator in Section 2.1 (lines 113–148) of Luke
+Bayzid, Alexandre Madeira, and Manuel A. Martins, *A Function-Set Framework: General Properties and
+Applications to Modal Logic* (arXiv:2509.25880, EPTCS 430, 2025, pp. 1–7):
 
 1. Over the dense countable linear order `ℚ`, no element admits an order-theoretic immediate
    successor (`Papers.arxiv_2509_25880.rat_not_exists_immediate_succ`), and the singleton step
@@ -79,14 +79,14 @@ General Properties and Applications to Modal Logic* (arXiv:2509.25880, EPTCS 430
 
 ## Source correspondence
 
-- Section 2.1 (`\label{Determinability}`, lines 113–133):
+- Section 2.1 (lines 113–133):
   `Papers.arxiv_2509_25880.HasAddOneIterator`,
   `Papers.arxiv_2509_25880.rat_not_exists_immediate_succ`,
   `Papers.arxiv_2509_25880.ratStepInstance`, `Papers.arxiv_2509_25880.ratStepContext`,
   `Papers.arxiv_2509_25880.ratStepContext_isDeterminable`,
   `Papers.arxiv_2509_25880.not_hasAddOneIterator_ratStepContext`,
   `Papers.arxiv_2509_25880.exists_countable_isDeterminable_not_hasAddOneIterator`.
-- Section 2.1 (`\label{Determinability}`, lines 135–148):
+- Section 2.1 (lines 135–148):
   `Papers.arxiv_2509_25880.TwoCopyInt`, `Papers.arxiv_2509_25880.twoCopyIntEquivLex`,
   `Papers.arxiv_2509_25880.not_isSuccArchimedean_twoCopyInt`,
   `Papers.arxiv_2509_25880.twoCopyIntConstContext`,
@@ -438,6 +438,7 @@ theorem twoCopyIntEquivLex_def :
 @[simp, grind =]
 theorem twoCopyIntEquivLex_apply (x : TwoCopyInt) :
     twoCopyIntEquivLex x = toLex (x.copy, x.val) := by
+  cases x
   rfl
 
 @[simp, grind =]
@@ -486,15 +487,17 @@ theorem succ_twoCopyInt (x : TwoCopyInt) :
 @[simp, grind =]
 theorem succ_iterate_twoCopyInt (n : ℕ) (x : TwoCopyInt) :
     Order.succ^[n] x = ⟨x.copy, x.val + n⟩ := by
-  induction n with
-  | zero =>
-    ext <;> simp
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', ih, succ_twoCopyInt]
-    ext
-    · rfl
-    · dsimp only
-      omega
+  cases x with
+  | mk _ _ =>
+    induction n with
+    | zero =>
+      ext <;> simp
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', ih, succ_twoCopyInt]
+      ext
+      · rfl
+      · dsimp only
+        omega
 
 /-- `TwoCopyInt` has no maximal element because `⟨x.copy, x.val + 1⟩` is strictly larger than
 `x`. -/
@@ -608,30 +611,30 @@ end TwoCopyIntCounterexample
 
 section SharpnessWitnesses
 
-/-- Without prefix-limit closure `IsPrefixClosed`, an infinite context over `ℕ` can admit an
-iterator while failing to be determinable. -/
+/-- Without prefix-limit closure `IsPrefixClosed`, an infinite context over `ℕ` (with nontrivial
+entity type `Fin 2`) can admit an iterator while failing to be determinable. -/
 theorem not_isDeterminable_prefixUnclosedWitness :
-    ∃ Ω : Set (Unit × ℕ → Bool), Ω.Nonempty ∧ HasIterator Ω ∧ ¬ IsDeterminable Ω := by
-  let Ω : Set (Unit × ℕ → Bool) :=
-    {ω | ω ((), 0) = false ∨ ∃ N : ℕ, ∀ t : ℕ, N ≤ t → ω ((), t) = false}
+    ∃ Ω : Set (Fin 2 × ℕ → Bool), Ω.Nonempty ∧ HasIterator Ω ∧ ¬ IsDeterminable Ω := by
+  let Ω : Set (Fin 2 × ℕ → Bool) :=
+    {ω | ω (0, 0) = false ∨ ∃ N : ℕ, ∀ t : ℕ, N ≤ t → ω (0, t) = false}
   have hne : Ω.Nonempty := ⟨fun _ ↦ false, Or.inl rfl⟩
   have hit : HasIterator Ω := by
     rw [hasIterator_iff_exists_total]
     refine ⟨fun _ ↦ Set.univ, fun ω hω t ↦ ?_⟩
     ext b
     simp only [mem_consistencyNextStates, Set.mem_univ, iff_true]
-    let ω' : Unit × ℕ → Bool := fun p ↦
-      if p.2 ≤ t then ω p else if p.2 = t + 1 then b () else false
+    let ω' : Fin 2 × ℕ → Bool := fun p ↦
+      if p.2 ≤ t then ω p else if p.2 = t + 1 then b p.1 else false
     refine ⟨ω', mem_consistencyContext.mpr ⟨?_, fun e s hs ↦ by simp [ω', hs]⟩, ?_⟩
     · rcases hω with h0 | hN
       · left; simp [ω', h0]
       · right; refine ⟨t + 2, fun u hu ↦ ?_⟩
         simp [ω', show ¬ u ≤ t by omega, show u ≠ t + 1 by omega]
-    · funext e; cases e; rw [timeCurry_apply, Order.succ_eq_add_one]; simp [ω']
+    · funext e; rw [timeCurry_apply, Order.succ_eq_add_one]; simp [ω']
   have hndet : ¬ IsDeterminable Ω := by
     intro hdet
-    let ω₁ : Unit × ℕ → Bool := fun p ↦ if p.2 = 0 then false else true
-    let ω₂ : Unit × ℕ → Bool := fun p ↦ if p.2 = 0 then true else false
+    let ω₁ : Fin 2 × ℕ → Bool := fun p ↦ if p.2 = 0 then false else true
+    let ω₂ : Fin 2 × ℕ → Bool := fun p ↦ if p.2 = 0 then true else false
     have hω₁ : ω₁ ∈ Ω := Or.inl rfl
     have hω₂ : ω₂ ∈ Ω := Or.inr ⟨1, fun t ht ↦ by simp [ω₂, show t ≠ 0 by omega]⟩
     have heq : timeCurry ω₁ 1 = timeCurry ω₂ 0 := by funext e; simp [ω₁, ω₂]
@@ -639,8 +642,8 @@ theorem not_isDeterminable_prefixUnclosedWitness :
     have hmem : futureRestrict 1 ω₁ ∈ futureSet Ω ω₁ 1 := futureRestrict_mem_futureSet hω₁ 1
     rw [hfut] at hmem
     obtain ⟨g, ⟨ω', hω', rfl⟩, hcomp⟩ := hmem
-    have hω'_zero : ω' ((), 0) = true := (mem_consistencyContext.mp hω').2 () 0 le_rfl
-    have hω'_ev : ∃ N : ℕ, ∀ t : ℕ, N ≤ t → ω' ((), t) = false := by
+    have hω'_zero : ω' (0, 0) = true := (mem_consistencyContext.mp hω').2 0 0 le_rfl
+    have hω'_ev : ∃ N : ℕ, ∀ t : ℕ, N ≤ t → ω' (0, t) = false := by
       rcases consistencyContext_subset Ω ω₂ 0 hω' with h0 | hN
       · exact absurd (h0.symm.trans hω'_zero) (by decide)
       · exact hN
@@ -656,20 +659,20 @@ theorem not_isDeterminable_prefixUnclosedWitness :
       have hval_le : Order.succ^[N] (0 : ℕ) ≤ (e x).1 := he_mono
       rw [Nat.succ_eq_succ, Nat.succ_iterate, Nat.zero_add] at hval_le
       exact hval_le
-    have hval := congrFun (congrFun hcomp x) ()
+    have hval := congrFun (congrFun hcomp x) 0
     simp only [Function.comp_apply, futureRestrict_apply, timeCurry_apply] at hval
     rw [hN (e x).1 hy_ge] at hval
     simp [ω₁, x] at hval
   exact ⟨Ω, hne, hit, hndet⟩
 
-/-- Without `NoMaxOrder T`, a closed context over a finite linear order (`Fin 2`) can admit an
-iterator while failing to be determinable. -/
+/-- Without `NoMaxOrder T`, a closed context over a finite linear order (`Fin 2`, with nontrivial
+entity type `Fin 2`) can admit an iterator while failing to be determinable. -/
 theorem not_isDeterminable_fin2Witness :
-    ∃ Ω : Set (Unit × Fin 2 → Fin 2),
+    ∃ Ω : Set (Fin 2 × Fin 2 → Fin 2),
       Ω.Nonempty ∧ IsPrefixClosed Ω ∧ HasIterator Ω ∧ ¬ IsDeterminable Ω := by
-  let ω₁ : Unit × Fin 2 → Fin 2 := fun _ ↦ 0
-  let ω₂ : Unit × Fin 2 → Fin 2 := fun p ↦ if p.2 = 0 then 1 else 0
-  let Ω : Set (Unit × Fin 2 → Fin 2) := {ω₁, ω₂}
+  let ω₁ : Fin 2 × Fin 2 → Fin 2 := fun _ ↦ 0
+  let ω₂ : Fin 2 × Fin 2 → Fin 2 := fun p ↦ if p.2 = 0 then 1 else 0
+  let Ω : Set (Fin 2 × Fin 2 → Fin 2) := {ω₁, ω₂}
   have hne : Ω.Nonempty := ⟨ω₁, Set.mem_insert _ _⟩
   have hclosed : IsPrefixClosed Ω := by
     rw [isPrefixClosed_iff]

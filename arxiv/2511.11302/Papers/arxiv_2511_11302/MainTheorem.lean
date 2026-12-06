@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junqing Cai, Guanghui Wang, Yun Wang,
    Zhiwei Zhang, "Ore-type condition for antidirected Hamilton cycles in oriented graphs",
-   arXiv:2511.11302, https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
+   arXiv:2511.11302 (v2), https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -41,7 +41,7 @@ standard Lean axioms:
    `Digraph.exists_hamilton_orientedPath_between_of_isRobustOutExpander` before closing the cycle
    with `glue_altPath_orientedPath_to_antidirectedCycle`.
 3. **Non-expander theorem (`non_expander_hasAntiDirectedHamiltonCycle`)**: handles nice
-partitions of `D` or `D.reverse` via
+   partitions of `D` or `D.reverse` via
    converse-reversal duality (`hasAntiDirectedHamiltonCycle_reverse_iff`).
 4. **Main theorem (`hasAntiDirectedHamiltonCycle_of_oreSum`)**:
    combines the expander case (`hasAntiDirectedHamiltonCycle_of_oreSum_of_isRobustOutExpander` at
@@ -49,6 +49,7 @@ partitions of `D` or `D.reverse` via
 
 ## Main declarations
 
+- `Papers.arxiv_2511_11302.not_hasAntiDirectedHamiltonCycle_of_odd`
 - `Papers.arxiv_2511_11302.non_expander_hasAntiDirectedHamiltonCycle`
 - `Papers.arxiv_2511_11302.hasAntiDirectedHamiltonCycle_of_oreSum`
 
@@ -57,14 +58,16 @@ partitions of `D` or `D.reverse` via
 - `arXiv:2511.11302`
   `Ore-type_condition_for_antidirected_Hamilton_cycles_in_oriented_graphs.tex`:
   - Section 1: `hasAntiDirectedHamiltonCycle_of_oreSum`.
-  - Section 4 (`\label{THM:non-expander-case}`, lines 327–329 and 837–867):
+  - Section 2 (line 226): `not_hasAntiDirectedHamiltonCycle_of_odd`.
+  - Section 4 (Theorem 4.1, lines 327–329 and 837–867):
     `non_expander_hasAntiDirectedHamiltonCycle`.
 
 ## Formalization Notes
 
-None. (Note: `\label{THM:non-expander-case}` relies on even vertex count `Even (Fintype.card V)`
-from Section 1 `\label{THM-mainthm}` and the remark in Section 2 line 226 that antidirected cycles
-have even length.)
+- Theorem 4.1 (lines 327–329) assumes `Even (Fintype.card V)`
+  implicitly from Theorem 1.3 and Section 2 (line 226, where the paper
+  notes that every antidirected cycle has even order); `not_hasAntiDirectedHamiltonCycle_of_odd`
+  verifies that no odd-order digraph admits an antidirected Hamilton cycle.
 -/
 
 public section
@@ -1123,11 +1126,24 @@ private theorem exists_antidirectedHamiltonCycle_from_absorbingPath.{u} :
   exact glue_altPath_orientedPath_to_antidirectedCycle heven (by omega) hP' hx_mem hy_mem hP'ne
     hC₀_cov hC₀_inter hpath
 
-/-- **Non-expander case (Theorem 4.1)**:
-for `0 < 1 / n ≪ ν ≤ τ ≪ 1`, every `n`-vertex oriented graph `D` of even order `n` with
-`σ_{+-}(D) ≥ (3n + 2) / 4` that is not a robust `(ν, τ)`-out-expander contains an antidirected
-Hamilton cycle. -/
-theorem non_expander_hasAntiDirectedHamiltonCycle.{u} :
+/-- No digraph on an odd number of vertices contains an antidirected Hamilton cycle
+(Section 2, line 226). -/
+theorem not_hasAntiDirectedHamiltonCycle_of_odd {V : Type*} [Fintype V] (D : Digraph V)
+    (hodd : Odd (Fintype.card V)) : ¬ HasAntiDirectedHamiltonCycle D := by
+  rintro ⟨dirs, hanti, _⟩
+  have : NeZero (Fintype.card V) := ⟨hodd.pos.ne'⟩
+  obtain ⟨i, hout, hin⟩ := Digraph.exists_nonSwitch_orientedCycle_of_odd hodd dirs
+  have hout_pos : 0 < (Digraph.orientedCycle (Fintype.card V) dirs).outDegree i := by
+    rw [hout]; exact Nat.zero_lt_one
+  have hin_pos : 0 < (Digraph.orientedCycle (Fintype.card V) dirs).inDegree i := by
+    rw [hin]; exact Nat.zero_lt_one
+  rw [Digraph.outDegree_eq_card_filter, Finset.card_pos] at hout_pos
+  rw [Digraph.inDegree_eq_card_filter, Finset.card_pos] at hin_pos
+  obtain ⟨w, hw⟩ := hout_pos
+  obtain ⟨u, hu⟩ := hin_pos
+  exact hanti u i w ⟨(Finset.mem_filter.mp hu).2, (Finset.mem_filter.mp hw).2⟩
+
+private theorem non_expander_hasAntiDirectedHamiltonCycle_small_nu.{u} :
     ∃ τ₀ > 0, ∀ {τ : ℝ}, 0 < τ → τ ≤ τ₀ →
       ∃ ν₀ > 0, ∀ {ν : ℝ}, 0 < ν → ν ≤ ν₀ →
         ∃ n₀ : ℕ, 4 ≤ n₀ ∧
@@ -1143,18 +1159,18 @@ theorem non_expander_hasAntiDirectedHamiltonCycle.{u} :
   obtain ⟨ε_prop, hε_prop, hprop_fn⟩ :=
     exists_two_disjoint_dProperPaths_le.{u} (K := 12) (δ_max := 1 / 100000000)
       (by norm_num) (by norm_num)
-  obtain ⟨ε_np, hε_np, hnp_fn⟩ := exists_nicePartition_of_not_isRobustOutExpander.{u} (c₀ := 0)
-    (by norm_num)
+  obtain ⟨ε_np, hε_np, τ₀, hτ₀, hnp_fn⟩ :=
+    exists_nicePartition_of_not_isRobustOutExpander.{u} (c₀ := 0) (by norm_num)
   obtain ⟨n_ext, hn_ext300, hext_prop⟩ :=
     exists_antidirectedHamiltonCycle_from_absorbingPath.{u}
   let ε : ℝ := min ε_abs (min ε_prop ε_np)
   have hε0 : 0 < ε := lt_min hε_abs (lt_min hε_prop hε_np)
-  obtain ⟨τ₀, hτ₀, hnp_fn2⟩ := hnp_fn hε0 ((min_le_right _ _).trans (min_le_right _ _))
   obtain ⟨δ₁, _, hδ₁_le, n_prop, _, hprop_main⟩ :=
     hprop_fn hε0 ((min_le_right _ _).trans (min_le_left _ _))
   obtain ⟨n_abs, _, habs_main⟩ := habs_fn hε0 (min_le_left _ _)
   refine ⟨τ₀, hτ₀, fun {τ} hτ0 hττ₀ ↦ ?_⟩
-  obtain ⟨ν₀, hν₀, hnp_fn3⟩ := hnp_fn2 hτ0 hττ₀
+  obtain ⟨ν₀, hν₀, hnp_fn3⟩ :=
+    hnp_fn hε0 ((min_le_right _ _).trans (min_le_right _ _)) hτ0 hττ₀
   refine ⟨ν₀, hν₀, fun {ν} hν0 hνν₀ ↦ ?_⟩
   obtain ⟨n_np, _, hnp_main⟩ := hnp_fn3 hν0 hνν₀
   refine ⟨max 4 (max n_np (max n_prop (max n_abs n_ext))), le_max_left _ _,
@@ -1195,6 +1211,35 @@ theorem non_expander_hasAntiDirectedHamiltonCycle.{u} :
       simpa using hore
     exact (hasAntiDirectedHamiltonCycle_reverse_iff D).mp (h_solve hD_rev hrev_ore hN_rev)
 
+/-- **Non-expander case (Theorem 4.1)**:
+for `0 < 1 / n ≪ ν ≤ τ ≪ 1`, every `n`-vertex oriented graph `D` of even order `n` with
+`σ_{+-}(D) ≥ (3n + 2) / 4` that is not a robust `(ν, τ)`-out-expander contains an antidirected
+Hamilton cycle. -/
+theorem non_expander_hasAntiDirectedHamiltonCycle.{u} :
+    ∃ τ₀ > 0, ∀ {τ : ℝ}, 0 < τ → τ ≤ τ₀ →
+      ∀ {ν : ℝ}, 0 < ν → ν ≤ τ →
+        ∃ n₀ : ℕ, 4 ≤ n₀ ∧
+          ∀ {V : Type u} [Fintype V] (D : Digraph V),
+            D.IsOriented → n₀ ≤ Fintype.card V → Even (Fintype.card V) →
+            ¬ D.IsRobustOutExpander ν τ →
+            (3 * (Fintype.card V : ℝ) + 2) / 4 ≤ (oreSum D : ℝ) →
+            HasAntiDirectedHamiltonCycle D := by
+  obtain ⟨τ_e, hτ_e, h_exp⟩ :=
+    hasAntiDirectedHamiltonCycle_of_oreSum_of_isRobustOutExpander.{u} (γ := 1 / 6) (by norm_num)
+  obtain ⟨τ_ne, hτ_ne, h_non⟩ := non_expander_hasAntiDirectedHamiltonCycle_small_nu.{u}
+  refine ⟨min τ_e τ_ne, lt_min hτ_e hτ_ne, fun {τ} hτ0 hττ₀ {ν} hν0 hντ ↦ ?_⟩
+  obtain ⟨ν_ne, hν_ne, h_non2⟩ := h_non hτ0 (hττ₀.trans (min_le_right _ _))
+  let ν' : ℝ := min ν ν_ne
+  have hν'0 : 0 < ν' := lt_min hν0 hν_ne
+  obtain ⟨n_e, _, h_exp3⟩ :=
+    h_exp hτ0 (hττ₀.trans (min_le_left _ _)) hν'0 ((min_le_left _ _).trans hντ)
+  obtain ⟨n_ne, hn_ne4, h_non3⟩ := h_non2 hν'0 (min_le_right _ _)
+  refine ⟨max n_e n_ne, hn_ne4.trans (le_max_right _ _),
+    fun {V} _ D hD hn₀ heven _ hore ↦ ?_⟩
+  by_cases hexp : D.IsRobustOutExpander ν' τ
+  · exact h_exp3 D hD ((le_max_left _ _).trans hn₀) heven hexp (by linarith only [hore])
+  · exact h_non3 D hD ((le_max_right _ _).trans hn₀) heven hexp hore
+
 /-- **Main Ore-type antidirected Hamilton cycle theorem (Theorem 1.3)**:
 there exists `n₀ ≥ 4` such that every oriented graph `D` on an even number `n ≥ n₀` of vertices
 with `σ_{+-}(D) ≥ (3n + 2) / 4` contains an antidirected Hamilton cycle. -/
@@ -1209,14 +1254,11 @@ theorem hasAntiDirectedHamiltonCycle_of_oreSum.{u} :
   obtain ⟨τ_ne, hτ_ne, h_non⟩ := non_expander_hasAntiDirectedHamiltonCycle.{u}
   let τ : ℝ := min τ_e τ_ne
   have hτ0 : 0 < τ := lt_min hτ_e hτ_ne
-  obtain ⟨ν_ne, hν_ne, h_non2⟩ := h_non hτ0 (min_le_right _ _)
-  let ν : ℝ := min ν_ne τ
-  have hν0 : 0 < ν := lt_min hν_ne hτ0
-  obtain ⟨n_e, _, h_exp3⟩ := h_exp hτ0 (min_le_left _ _) hν0 (min_le_right _ _)
-  obtain ⟨n_ne, hn_ne4, h_non3⟩ := h_non2 hν0 (min_le_left _ _)
+  obtain ⟨n_e, _, h_exp3⟩ := h_exp hτ0 (min_le_left _ _) hτ0 le_rfl
+  obtain ⟨n_ne, hn_ne4, h_non3⟩ := h_non hτ0 (min_le_right _ _) hτ0 le_rfl
   refine ⟨max n_e n_ne, hn_ne4.trans (le_max_right _ _),
     fun {V} _ D hD hn₀ heven hore ↦ ?_⟩
-  by_cases hexp : D.IsRobustOutExpander ν τ
+  by_cases hexp : D.IsRobustOutExpander τ τ
   · exact h_exp3 D hD ((le_max_left _ _).trans hn₀) heven hexp (by linarith only [hore])
   · exact h_non3 D hD ((le_max_right _ _).trans hn₀) heven hexp hore
 

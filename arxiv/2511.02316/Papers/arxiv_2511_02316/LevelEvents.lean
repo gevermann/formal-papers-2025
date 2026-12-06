@@ -13,7 +13,6 @@ module
 public import Papers.arxiv_2511_02316.FavoriteSitesIO
 public import Papers.arxiv_2511_02316.Preliminaries
 public import Papers.arxiv_2511_02316.ThickPoints
-import all Papers.arxiv_2511_02316.StoppingTimes
 
 /-!
 # Level Events, Sharp Equations (2.7)/(4.8), and Lemma 3.4
@@ -72,21 +71,23 @@ theorem visitedAtLeastFinset_timeT_step {s : ℕ → ℤ} {m k : ℕ} (hm : 1 �
   rw [Nat.sub_add_cancel ht_pos] at hfin_succ
   have hloc_ge : m ≤ localTime s (s t) t := by
     by_contra! hlt; rw [ite_eq_right (not_le_of_gt hlt)] at hfin_succ
-    have : visitedAtLeastCount s m t = visitedAtLeastCount s m (t - 1) :=
-      congrArg Finset.card hfin_succ
+    have : visitedAtLeastCount s m t = visitedAtLeastCount s m (t - 1) := by
+      rw [visitedAtLeastCount_def, visitedAtLeastCount_def]
+      exact congrArg Finset.card hfin_succ
     omega
   rw [ite_eq_left hloc_ge] at hfin_succ
   have hnotMem : s t ∉ visitedAtLeastFinset s m (t - 1) := fun hmem ↦ by
     rw [Finset.insert_eq_of_mem hmem] at hfin_succ
-    have : visitedAtLeastCount s m t = visitedAtLeastCount s m (t - 1) :=
-      congrArg Finset.card hfin_succ
+    have : visitedAtLeastCount s m t = visitedAtLeastCount s m (t - 1) := by
+      rw [visitedAtLeastCount_def, visitedAtLeastCount_def]
+      exact congrArg Finset.card hfin_succ
     omega
   have hloc_prev_lt : localTime s (s t) (t - 1) < m := by
     by_contra! hge; exact hnotMem ((mem_visitedAtLeastFinset_iff hm).mpr hge)
   have hloc_succ := localTime_succ s (s t) (t - 1)
   rw [Nat.sub_add_cancel ht_pos, ite_eq_left rfl] at hloc_succ
-  exact ⟨ht_pos, by omega, hnotMem, by rw [locL_def]; change localTime s (s t) t = m; omega,
-    hfin_succ⟩
+  rw [locL_def]
+  exact ⟨ht_pos, by omega, hnotMem, by change localTime s (s t) t = m; omega, hfin_succ⟩
 
 theorem localTime_locL_eq_of_nonempty {s : ℕ → ℤ} {m k : ℕ} (hm : 1 ≤ m)
     (hne : {n : ℕ | k ≤ visitedAtLeastCount s m n}.Nonempty) {j : ℕ} (hj1 : 1 ≤ j) (hjk : j ≤ k) :
@@ -109,7 +110,7 @@ theorem visitedAtLeastFinset_timeT_eq {s : ℕ → ℤ} {m : ℕ} (hm : 1 ≤ m)
     have hpred_eq : visitedAtLeastFinset s m (timeT m (k + 1) s - 1) =
         visitedAtLeastFinset s m (timeT m k s) := by
       refine (Finset.eq_of_subset_of_card_le (visitedAtLeastFinset_mono (by omega)) ?_).symm
-      change visitedAtLeastCount s m (timeT m (k + 1) s - 1) ≤ visitedAtLeastCount s m (timeT m k s)
+      rw [← visitedAtLeastCount_def, ← visitedAtLeastCount_def]
       omega
     rw [hfin_ins, hpred_eq, visitedAtLeastFinset_timeT_eq hm hne_k]; ext z
     simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_Icc]
@@ -140,8 +141,10 @@ theorem maxLocalTime_timeT_one_eq {s : ℕ → ℤ} {m : ℕ} (hm : 1 ≤ m)
     (hne : {n : ℕ | 1 ≤ visitedAtLeastCount s m n}.Nonempty) :
     maxLocalTime s (timeT m 1 s) = m := by
   obtain ⟨ht_pos, hprev_cnt, _, hloc, _⟩ := visitedAtLeastFinset_timeT_step hm hne le_rfl le_rfl
-  have hprev_lt : maxLocalTime s (timeT m 1 s - 1) < m :=
-    (visitedAtLeastFinset_eq_empty_iff_maxLocalTime_lt hm).mp (Finset.card_eq_zero.mp hprev_cnt)
+  have hprev_lt : maxLocalTime s (timeT m 1 s - 1) < m := by
+    rw [visitedAtLeastCount_def] at hprev_cnt
+    exact (visitedAtLeastFinset_eq_empty_iff_maxLocalTime_lt hm).mp
+      (Finset.card_eq_zero.mp (by omega))
   have hsucc := maxLocalTime_succ_le s (timeT m 1 s - 1)
   rw [Nat.sub_add_cancel ht_pos] at hsucc
   have hge := hloc.symm.le.trans (localTime_le_maxLocalTime s (locL m 1 s) (timeT m 1 s))
@@ -155,8 +158,10 @@ theorem eventC_one_of_nonempty {m : ℕ} (hm : 1 ≤ m) {s : ℕ → ℤ}
     visitedAtLeastFinset_timeT_step (by omega : 1 ≤ m + 1) hne le_rfl le_rfl
   have hsucc := localTime_succ s (locL (m + 1) 1 s) (timeT (m + 1) 1 s - 1)
   rw [Nat.sub_add_cancel ht_pos, locL_def, ite_eq_left rfl] at hsucc; rw [locL_def] at hloc
-  have hcnt_pos : 1 ≤ visitedAtLeastCount s m (timeT (m + 1) 1 s - 1) :=
-    Finset.card_pos.mpr ⟨s (timeT (m + 1) 1 s), (mem_visitedAtLeastFinset_iff hm).mpr (by omega)⟩
+  have hcnt_pos : 1 ≤ visitedAtLeastCount s m (timeT (m + 1) 1 s - 1) := by
+    rw [visitedAtLeastCount_def]
+    exact Finset.card_pos.mpr
+      ⟨s (timeT (m + 1) 1 s), (mem_visitedAtLeastFinset_iff hm).mpr (by omega)⟩
   obtain ⟨heq1, _, _⟩ := timeT_eq_sInf_and_count_eq hm ⟨_, hcnt_pos⟩
   have hle : timeT m 1 s ≤ timeT (m + 1) 1 s - 1 := heq1 ▸ Nat.sInf_le hcnt_pos
   omega
@@ -167,7 +172,9 @@ theorem mem_eventC_iff_mem_eventCExists {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k
     (hne : {n : ℕ | k ≤ visitedAtLeastCount s m n}.Nonempty)
     (hne1 : {n : ℕ | 1 ≤ visitedAtLeastCount s (m + 1) n}.Nonempty) :
     s ∈ eventC m k ↔ s ∈ eventCExists m k := by
-  refine ⟨eventC_subset_eventCExists hm hk hne, fun ⟨n, hfav, hmax⟩ ↦ ?_⟩
+  refine ⟨eventC_subset_eventCExists hm hk hne, fun hEx ↦ ?_⟩
+  rw [eventCExists_def, Set.mem_ofPred_eq] at hEx
+  obtain ⟨n, hfav, hmax⟩ := hEx
   rw [eventC_def, Set.mem_ofPred_eq]
   have hn_pos : 1 ≤ n := by
     by_contra! hn0; rw [show n = 0 by omega, maxLocalTime_zero] at hmax; omega
@@ -237,15 +244,19 @@ theorem eventATildeClosed_two (m : ℕ) : eventATildeClosed m 2 = Set.univ := by
   intro _ _ _ _ j hj1 hj0; omega
 
 theorem eventATildeClosed_subset_eventATilde (m k : ℕ) :
-    eventATildeClosed m k ⊆ eventATilde m k := fun s hs n hge hlt j hj1 hj2 ↦ by
+    eventATildeClosed m k ⊆ eventATilde m k := by
+  intro s hs
+  rw [eventATilde_def, Set.mem_ofPred_eq]
+  intro n hge hlt j hj1 hj2
   have hlt1 := lt_of_lt_of_le hlt (min_le_left _ _)
   have hlt2 := lt_of_lt_of_le hlt (min_le_right _ _)
   exact hs n hge (le_min (Nat.cast_lt.mp (lt_of_lt_of_le hlt2 (min_le_left _ _))).le
     (Nat.cast_lt.mp (lt_of_lt_of_le hlt2 (min_le_right _ _))).le) hlt1 j hj1 hj2
 
 theorem eventBTildeClosed_subset_eventBTilde (m k : ℕ) :
-    eventBTildeClosed m k ⊆ eventBTilde m k :=
-  Set.iInter₂_mono fun j _ ↦ eventATildeClosed_subset_eventATilde m j
+    eventBTildeClosed m k ⊆ eventBTilde m k := by
+  rw [eventBTildeClosed_def, eventBTilde_def]
+  exact Set.iInter₂_mono fun j _ ↦ eventATildeClosed_subset_eventATilde m j
 
 theorem eventBTildeClosed_succ (m : ℕ) {k : ℕ} (hk : 1 ≤ k) :
     eventBTildeClosed m (k + 1) = eventBTildeClosed m k ∩ eventATildeClosed m (k + 1) := by
@@ -279,8 +290,10 @@ theorem mem_eventC_succ_iff {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) {s : ℕ �
         have hsucc := localTime_succ s (locL m j s) (n - 1)
         rw [Nat.sub_add_cancel (by omega : 1 ≤ n), ite_eq_left heq] at hsucc; omega
       obtain ⟨heq1, _, _⟩ := timeT_eq_sInf_and_count_eq (by omega : 1 ≤ m + 1) hne1
-      have hle1 : timeT (m + 1) 1 s ≤ n := heq1 ▸ Nat.sInf_le
-        (Finset.card_pos.mpr ⟨locL m j s, (mem_visitedAtLeastFinset_iff (by omega)).mpr hloc_n⟩)
+      have hle1 : timeT (m + 1) 1 s ≤ n := by
+        refine heq1 ▸ Nat.sInf_le ?_
+        rw [Set.mem_ofPred_eq, visitedAtLeastCount_def]
+        exact Finset.card_pos.mpr ⟨locL m j s, (mem_visitedAtLeastFinset_iff (by omega)).mpr hloc_n⟩
       omega
     have hmin_eq : min (timeT m (k + 1) s) (timeT (m + 1) 1 s) = timeT m (k + 1) s :=
       min_eq_left hs.le
@@ -293,7 +306,9 @@ theorem mem_eventC_succ_iff {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) {s : ℕ �
     · rw [eventATildeClosed, Set.mem_ofPred_eq, Nat.add_sub_cancel, hmin_eq]
       intro n hn_ge hn_le _ j hj1 hjk1
       exact (eq_or_lt_of_le hn_ge).elim
-        (fun h ↦ h ▸ (locL_ne_of_lt hm hne hj1 (by omega) (by omega)).symm)
+        (fun h ↦ by
+          rw [← h, ← locL_def m k s]
+          exact (locL_ne_of_lt hm hne hj1 (by omega) (by omega)).symm)
         (fun h ↦ hno_hit n h hn_le j hj1 (by omega))
   · rintro ⟨hCk, hA, hAT⟩; rw [eventC_def, Set.mem_ofPred_eq] at hCk ⊢
     by_contra! hle
@@ -313,7 +328,7 @@ theorem mem_eventC_succ_iff {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) {s : ℕ �
     have hfin_pred : visitedAtLeastFinset s m (timeT (m + 1) 1 s - 1) =
         visitedAtLeastFinset s m (timeT m k s) := by
       refine (Finset.eq_of_subset_of_card_le (visitedAtLeastFinset_mono (by omega)) ?_).symm
-      change visitedAtLeastCount s m (timeT (m + 1) 1 s - 1) ≤ visitedAtLeastCount s m (timeT m k s)
+      rw [← visitedAtLeastCount_def, ← visitedAtLeastCount_def]
       omega
     rw [hfin_pred, visitedAtLeastFinset_timeT_eq hm hne_k] at hmem_pred
     obtain ⟨j, hj, hj_eq⟩ := Finset.mem_image.mp hmem_pred
@@ -636,7 +651,7 @@ theorem false_of_close_thick_hits_on_E {p : unitInterval} (hp : 1 / 2 < (p : ℝ
   have hi_mem := Finset.max'_mem S_i hSi_ne
   have hi_bounds : t₁ ≤ i ∧ i < j := Finset.mem_Ico.mp (Finset.mem_filter.mp hi_mem).1
   have hi_eq : s i = s t₁ := (Finset.mem_filter.mp hi_mem).2
-  have hnot_open : notInOpenSlice s i j := fun t hit htj ↦
+  have hnot_open : notInOpenSlice s i j := (notInOpenSlice_def _ _ _).mpr fun t hit htj ↦
     ⟨hi_eq ▸ fun hst ↦ not_le_of_gt hit (Finset.le_max' S_i t
       (Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨le_trans hi_bounds.1 hit.le, htj⟩, hst⟩)),
      hj_spec.2.2 ▸ hj_min t (lt_of_le_of_lt hi_bounds.1 hit) htj⟩
@@ -676,6 +691,7 @@ theorem timeT_next_le_exp_of_eventD {p : unitInterval} (hp : 1 / 2 < (p : ℝ))
     (hD : s ∈ eventD p ε (timeT (m + 1) 1 s)) :
     (timeT (m + 1) 1 s : ℝ) ≤ Real.exp ((m + 1 : ℝ) / ((1 - ε / 2) * lambdaParam p)) := by
   have hlam := lambdaParam_pos hp hp1
+  rw [eventD_def, Set.mem_ofPred_eq] at hD
   have hlo := hD.1; rw [maxLocalTime_timeT_one_eq (by omega : 1 ≤ m + 1) hne1] at hlo
   have hpos : (0 : ℝ) < (timeT (m + 1) 1 s : ℝ) :=
     Nat.cast_pos.mpr (visitedAtLeastFinset_timeT_step (by omega : 1 ≤ m + 1) hne1 le_rfl le_rfl).1
@@ -739,11 +755,14 @@ theorem eventually_mem_eventC_iff_mem_eventB_of_eventually_D_inter_E {p : unitIn
     have hTm1_ge : m ≤ timeT m 1 s := by
       have := maxLocalTime_timeT_one_eq hm1 (hne m hm1 1)
       have := maxLocalTime_le_self s (timeT m 1 s); omega
-    have hTnext_gt : timeT m 1 s < timeT (m + 1) 1 s :=
-      eventC_one_of_nonempty hm1 (hne (m + 1) (by omega) 1)
+    have hTnext_gt : timeT m 1 s < timeT (m + 1) 1 s := by
+      have hC1 := eventC_one_of_nonempty hm1 (hne (m + 1) (by omega) 1)
+      rwa [eventC_def, Set.mem_ofPred_eq] at hC1
     have hT1_lt_Tk := timeT_strictMono_of_nonempty hm1 (hne m hm1 k) (by omega : 1 < k) le_rfl
     have hexp_le_Tm1 : Real.exp ((m : ℝ) / (4 * lambdaParam p)) ≤ (timeT m 1 s : ℝ) := by
-      have hup := (hN' (timeT m 1 s) (by omega)).1.2
+      have hD1 := (hN' (timeT m 1 s) (by omega)).1
+      rw [eventD_def, Set.mem_ofPred_eq] at hD1
+      have hup := hD1.2
       rw [maxLocalTime_timeT_one_eq hm1 (hne m hm1 1)] at hup
       have hlog_ge : (m : ℝ) / (4 * lambdaParam p) ≤ Real.log (timeT m 1 s : ℝ) := by
         rw [div_le_iff₀ (by positivity)]
@@ -765,10 +784,14 @@ theorem eventually_mem_eventC_iff_mem_eventB_of_eventually_D_inter_E {p : unitIn
       rw [hst₂]; have heq := localTime_locL_eq_of_nonempty hm1 (hne m hm1 k) hr1 (by omega)
       have htr := (timeT_strictMono_of_nonempty hm1 (hne m hm1 k) (by omega : r < k) le_rfl).le
       exact heq.symm.le.trans (localTime_mono s _ (by omega))
+    have hCk_lt : timeT m k s < timeT (m + 1) 1 s := by
+      rwa [eventC_def, Set.mem_ofPred_eq] at hCk
     exact false_of_close_thick_hits_on_E hp hp1 hε1 (hM' m hmM') (by omega) ht₂_gt ht₂_lt
-      (by rw [hst₂]; exact (locL_ne_of_lt hm1 (hne m hm1 k) hr1 (by omega) le_rfl).symm)
+      (by
+        rw [hst₂, ← locL_def m k s]
+        exact (locL_ne_of_lt hm1 (hne m hm1 k) hr1 (by omega) le_rfl).symm)
       (hexp_le_Tm1.trans (by exact_mod_cast hT1_lt_Tk.le))
-      ((by exact_mod_cast (show timeT m k s ≤ timeT (m + 1) 1 s from le_of_lt hCk) :
+      ((by exact_mod_cast (show timeT m k s ≤ timeT (m + 1) 1 s from le_of_lt hCk_lt) :
         (timeT m k s : ℝ) ≤ (timeT (m + 1) 1 s : ℝ)).trans hTnext_le)
       (hN' (timeT m k s + m / 2) (by omega)).2 hloc1 hloc2
   have hpart2 : ∀ m : ℕ, M < m → ∀ k : ℕ, 1 ≤ k → s ∈ eventB m k → s ∈ eventC m k := by

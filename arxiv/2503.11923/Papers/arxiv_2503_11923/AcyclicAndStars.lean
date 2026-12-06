@@ -21,12 +21,12 @@ Figure 5) of *Bikernels by monochromatic paths* by Dennis J. Diaz-Diaz, Isaías 
 de-la-Fuente-Jimenez, Teresa I. Hoekstra-Mendoza, Miguel E. Licona-Velázquez, and Victoria
 Terrones-Segura (`arXiv:2503.11923v1`), under standard Lean axioms:
 
-1. **Monochromatic sink/source reachability (Lemma 3, `\label{sinksource}`)**: in any finite
+1. **Monochromatic sink/source reachability (Lemma 3)**: in any finite
    bicolored digraph without monochromatic directed cycles, every non-`1`-sink reaches a `1`-sink
    along a simple monochromatic path of color `1`, and every non-`2`-source is reached from a
    `2`-source along a simple monochromatic path of color `2` (connectedness is not needed).
-2. **Characterization for monochromatic-acyclic digraphs and oriented trees (Theorem 5,
-   `\label{acyclic}`, and Corollary 2)**: a finite nonempty bicolored digraph with no
+2. **Characterization for monochromatic-acyclic digraphs and oriented trees (Theorem 5
+   and Corollary 2)**: a finite nonempty bicolored digraph with no
    monochromatic directed cycles admits a (unique) bikernel—necessarily the set of critical
    vertices—if and only if every critical vertex is supercritical; this applies immediately to
    every finite bicolored oriented tree (`Digraph.IsOrientedTree`).
@@ -37,7 +37,7 @@ Terrones-Segura (`arXiv:2503.11923v1`), under standard Lean axioms:
    literal degree-matching predicate `HasStrictDegreeStarDecomposition`. Proves
    `IsBKColorable D ↔ HasStarDecomposition D` for finite nonempty acyclic digraphs and finite
    oriented trees.
-4. **Source erratum disproof and Figure 5 witness**: constructs the 5-vertex oriented tree
+4. **Degree-equality counterexample and Figure 5 witness**: constructs the 5-vertex oriented tree
    `starDecompCounterexample` (`0 → 1 → 2 → 3`, `4 → 2`), proves it is `BK`-colorable (and hence
    admits a repaired `HasStarDecomposition`) yet fails `HasStrictDegreeStarDecomposition`, and
    verifies that the 12-vertex acyclic digraph `fig5Digraph` of Figure 5 admits a strict-degree
@@ -61,10 +61,10 @@ Terrones-Segura (`arXiv:2503.11923v1`), under standard Lean axioms:
 ## Source correspondence
 
 - Formalized version: `arXiv:2503.11923v1` (`main.tex`).
-- Section 1.2, Lemma 3 (`\label{sinksource}`, lines 342–349): `exists_isOneSink_transGen`,
+- Section 1.2, Lemma 3 (lines 342–349): `exists_isOneSink_transGen`,
   `exists_isOneSink_isMonochromaticPathFromTo`, `exists_isTwoSource_transGen`,
   `exists_isTwoSource_isMonochromaticPathFromTo`.
-- Section 1.2, Theorem 5 (`\label{acyclic}`, lines 351–367):
+- Section 1.2, Theorem 5 (lines 351–367):
   `hasBikernel_iff_forall_isCritical_isSupercritical`,
   `existsUnique_isBikernel_iff_forall_isCritical_isSupercritical`.
 - Section 1.2, Corollary 2 (lines 370–372):
@@ -72,7 +72,7 @@ Terrones-Segura (`arXiv:2503.11923v1`), under standard Lean axioms:
   `existsUnique_isBikernel_iff_forall_isCritical_isSupercritical_of_isOrientedTree`.
 - Section 1.2, Definition 6 (lines 379–385): `IsStarCenteredAt`, `HasStarDecomposition`,
   `HasStrictDegreeStarDecomposition`.
-- Section 1.2, Figure 5 (`\label{starry}`, lines 387–392): `fig5Digraph`, `fig5Digraph_isAcyclic`,
+- Section 1.2, Figure 5 (lines 387–392): `fig5Digraph`, `fig5Digraph_isAcyclic`,
   `fig5Digraph_hasStrictDegreeStarDecomposition`, `fig5Digraph_isBKColorable`.
 - Section 1.2, Theorem 6 & Corollary 3 (lines 394–410):
   `isBKColorable_iff_hasStarDecomposition_of_isAcyclic`,
@@ -109,7 +109,7 @@ private theorem exists_isSink_transGen_of_isAcyclic [Finite V] {D : Digraph V}
   refine ⟨u, fun z huz ↦ ?_, hu_reach⟩
   exact hu_min z (hu_reach.tail huz) (.single huz)
 
-/-- Lemma 3 (`\label{sinksource}`), color-1 reachability form: in a finite bicolored digraph with
+/-- Lemma 3, color-1 reachability form: in a finite bicolored digraph with
 acyclic color-1 subdigraph, every non-`1`-sink reaches a `1`-sink via `TransGen G.arc1.Adj`. -/
 theorem exists_isOneSink_transGen [Finite V] {G : BicoloredDigraph V}
     (hacyc : G.arc1.IsAcyclic) {v : V} (hv : ¬ G.IsOneSink v) :
@@ -118,7 +118,7 @@ theorem exists_isOneSink_transGen [Finite V] {G : BicoloredDigraph V}
   obtain ⟨u, hu, htr⟩ := exists_isSink_transGen_of_isAcyclic hacyc hv
   exact ⟨u, (isOneSink_iff_arc1_isSink G u).mpr hu, htr⟩
 
-/-- Lemma 3 (`\label{sinksource}`), color-1 path form: every non-`1`-sink has a simple
+/-- Lemma 3, color-1 path form: every non-`1`-sink has a simple
 monochromatic path of color `1` to some `1`-sink. -/
 theorem exists_isOneSink_isMonochromaticPathFromTo [Finite V] {G : BicoloredDigraph V}
     (hacyc : G.arc1.IsAcyclic) {v : V} (hv : ¬ G.IsOneSink v) :
@@ -130,7 +130,7 @@ theorem exists_isOneSink_isMonochromaticPathFromTo [Finite V] {G : BicoloredDigr
   obtain ⟨P, hP⟩ := (exists_isMonochromaticPathFromTo_iff_transGen G .one hne).mpr htr'
   exact ⟨u, hu, P, hP⟩
 
-/-- Lemma 3 (`\label{sinksource}`), color-2 reachability form: in a finite bicolored digraph with
+/-- Lemma 3, color-2 reachability form: in a finite bicolored digraph with
 acyclic color-2 subdigraph, every non-`2`-source is reached from a `2`-source via
 `TransGen G.arc2.Adj`. -/
 theorem exists_isTwoSource_transGen [Finite V] {G : BicoloredDigraph V}
@@ -141,7 +141,7 @@ theorem exists_isTwoSource_transGen [Finite V] {G : BicoloredDigraph V}
   refine ⟨u, ?_, Digraph.transGen_reverse_iff.mp htr⟩
   exact (isTwoSource_iff_arc2_isSource G u).mpr (Digraph.isSink_reverse_iff.mp hu)
 
-/-- Lemma 3 (`\label{sinksource}`), color-2 path form: every non-`2`-source is reached from some
+/-- Lemma 3, color-2 path form: every non-`2`-source is reached from some
 `2`-source by a simple monochromatic path of color `2`. -/
 theorem exists_isTwoSource_isMonochromaticPathFromTo [Finite V] {G : BicoloredDigraph V}
     (hacyc : G.arc2.IsAcyclic) {v : V} (hv : ¬ G.IsTwoSource v) :
@@ -153,7 +153,7 @@ theorem exists_isTwoSource_isMonochromaticPathFromTo [Finite V] {G : BicoloredDi
   obtain ⟨P, hP⟩ := (exists_isMonochromaticPathFromTo_iff_transGen G .two hne).mpr htr'
   exact ⟨u, hu, P, hP⟩
 
-/-- Forward implication of Theorem 5 (`\label{acyclic}`): if a finite monochromatic-acyclic
+/-- Forward implication of Theorem 5: if a finite monochromatic-acyclic
 bicolored digraph has a bikernel `B`, then every critical vertex is supercritical and `B` equals
 the set of critical vertices. -/
 theorem IsBikernel.forall_isCritical_isSupercritical_and_eq [Finite V] {G : BicoloredDigraph V}
@@ -189,7 +189,7 @@ theorem IsBikernel.forall_isCritical_isSupercritical_and_eq [Finite V] {G : Bico
   have hne : v ≠ u := h1.ne_of_transGen htr
   exact hind hvB huB hne .one (by simpa [colorDigraph_one] using htr)
 
-/-- Backward construction of Theorem 5 (`\label{acyclic}`): when every critical vertex is
+/-- Backward construction of Theorem 5: when every critical vertex is
 supercritical in a finite nonempty monochromatic-acyclic bicolored digraph, `{v | G.IsCritical v}`
 is a bikernel. -/
 theorem isBikernel_setOf_isCritical_of_isAcyclic [Finite V] [Nonempty V] {G : BicoloredDigraph V}
@@ -226,7 +226,7 @@ theorem isBikernel_setOf_isCritical_of_isAcyclic [Finite V] [Nonempty V] {G : Bi
     obtain ⟨u, hu2, htr⟩ := exists_isTwoSource_transGen h2 hv.2
     exact ⟨u, (isCritical_iff G u).mpr (.inr hu2), htr⟩
 
-/-- Theorem 5 (`\label{acyclic}`), existence form: a finite nonempty bicolored digraph with
+/-- Theorem 5, existence form: a finite nonempty bicolored digraph with
 acyclic monochromatic subdigraphs has a bikernel iff every critical vertex is supercritical. -/
 theorem hasBikernel_iff_forall_isCritical_isSupercritical [Finite V] [Nonempty V]
     {G : BicoloredDigraph V} (h1 : G.arc1.IsAcyclic) (h2 : G.arc2.IsAcyclic) :
@@ -235,7 +235,7 @@ theorem hasBikernel_iff_forall_isCritical_isSupercritical [Finite V] [Nonempty V
   exact ⟨fun ⟨_, hB⟩ ↦ (hB.forall_isCritical_isSupercritical_and_eq h1 h2).1,
     fun hcrit ↦ ⟨_, isBikernel_setOf_isCritical_of_isAcyclic h1 h2 hcrit⟩⟩
 
-/-- Theorem 5 (`\label{acyclic}`), uniqueness form: a finite nonempty bicolored digraph with
+/-- Theorem 5, uniqueness form: a finite nonempty bicolored digraph with
 acyclic monochromatic subdigraphs has a unique bikernel iff every critical vertex is
 supercritical. -/
 theorem existsUnique_isBikernel_iff_forall_isCritical_isSupercritical [Finite V] [Nonempty V]
@@ -639,7 +639,7 @@ theorem isBKColorable_iff_hasStarDecomposition_of_isOrientedTree [Finite V]
 
 end StarsAndDecompositions
 
-/-! ### 3. Source Erratum Disproof: 5-Vertex Oriented Tree Counterexample -/
+/-! ### 3. Degree-Equality Counterexample: 5-Vertex Oriented Tree -/
 
 section Counterexample
 
@@ -792,11 +792,11 @@ theorem starDecompCounterexample_not_hasStrictDegreeStarDecomposition :
 
 end Counterexample
 
-/-! ### 4. Figure 5 Witness (`\label{starry}`, `starrydigraph.pdf`) -/
+/-! ### 4. Figure 5 Witness (`starrydigraph.pdf`) -/
 
 section Fig5Witness
 
-/-- The 12-vertex acyclic digraph from Figure 5 (`\label{starry}`, `starrydigraph.pdf`). -/
+/-- The 12-vertex acyclic digraph from Figure 5 (`starrydigraph.pdf`). -/
 def fig5Digraph : Digraph (Fin 12) where
   Adj u v :=
     (u, v) ∈ ([(0, 1), (1, 2), (1, 3), (2, 4), (3, 4), (3, 8), (8, 7), (8, 9),

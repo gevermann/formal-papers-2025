@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hajrudin Fejzić, "The
    Marcinkiewicz-Zygmund Property for Riemann Differences with Geometric Nodes",
-   arXiv:2507.11463, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
+   arXiv:2507.11463v2, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Topology.MetricSpace.Basic
 /-!
 # Recurrence Criteria for Asymptotic Decay
 
-Formalizes Section 3 of `arXiv:2507.11463`: sharp necessary and sufficient conditions for a
+Formalizes Section 3 of `arXiv:2507.11463v2`: sharp necessary and sufficient conditions for a
 recurrence `D(h) = R(q * h) - A * R(h)` with `D(h) = o(h^n)` and `R(h) = o(h^(n-1))` to force
 `R(h) = o(h^n)`, together with the dyadic continuity differentiability criterion.
 
@@ -39,19 +39,19 @@ recurrence `D(h) = R(q * h) - A * R(h)` with `D(h) = o(h^n)` and `R(h) = o(h^(n-
 
 ## Source correspondence
 
-Corresponds to Section 3 (`Th8.tex:237-515`) of `arXiv:2507.11463`:
-* Theorem 3.1 (`\label{th1}`, `Th8.tex:271-281`): `low_growth_decay`.
-* Theorem 3.2 (`\label{th2}`, `Th8.tex:326-336`): `high_growth_decay`.
-* Theorem 3.3 (`\label{th3}`, `Th8.tex:442-451`): `annulus_counterexample_of_one_lt_abs`.
-* Corollary 3.4 (`\label{cor:trichotomy}`, `Th8.tex:465-483`): `recurrence_trichotomy_decay`,
+Corresponds to Section 3 (`Th11.tex:246-529`) of `arXiv:2507.11463v2`:
+* Theorem 5 (`Th11.tex:280-290`): `low_growth_decay`.
+* Theorem 6 (`Th11.tex:335-345`): `high_growth_decay`.
+* Theorem 7 (`Th11.tex:451-460`): `annulus_counterexample_of_one_lt_abs`.
+* Corollary 8 (`Th11.tex:474-492`): `recurrence_trichotomy_decay`,
   `exists_annulus_eigenfn`, `recurrence_trichotomy`.
-* Theorem 3.5 (`Th8.tex:490-496`): `dyadic_continuous_hasDerivAt_zero`,
+* Theorem 9 (`Th11.tex:499-505`): `dyadic_continuous_hasDerivAt_zero`,
   `dyadic_continuous_counterexample`, `dyadic_continuous_deriv_zero_iff`, and
   `dyadic_continuous_literal_statement_false`.
 
 ## Formalization Notes
 
-* In Theorem 3.5 (`Th8.tex:490-514`), the paper omits the absolute value around `A` in
+* In Theorem 9 (`Th11.tex:499-523`), the paper omits the absolute value around `A` in
   `A ∉ (1, 2]`. For `A ∈ [-2, -1)` (e.g., `A = -3 / 2`), `A ∉ (1, 2]` holds while
   `|A| ∈ (1, 2]`, and the signed dyadic construction `f(2^k) = A^k` (`0` otherwise) satisfies
   all hypotheses yet is not differentiable at `0`. We formalize the sharp repair

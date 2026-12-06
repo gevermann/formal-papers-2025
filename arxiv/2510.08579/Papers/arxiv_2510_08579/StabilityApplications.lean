@@ -17,7 +17,7 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 # Transient Dominance Obstructions and Strict Stability Ordering Hierarchy
 
 This module formalizes the four sharp counterexamples to the unguarded transient dominance claims
-in Section `\label{sec:SNO Applications}` and the strict stability
+in Section 5 (SNO Applications) and the strict stability
 ordering hierarchy of Shih-Yu Chang, *Spectral and Nilpotent Matrix
 Orderings: Comparison and Applications in Dynamic Systems* (`arXiv:2510.08579v1`,
 `OperatorCompare_SNO_v3.tex`, lines 1022–1198):
@@ -58,18 +58,18 @@ Orderings: Comparison and Applications in Dynamic Systems* (`arXiv:2510.08579v1`
 ## Source correspondence
 
 Corresponds to `OperatorCompare_SNO_v3.tex`,
-Section `\label{sec:SNO Applications}`:
-* `\label{thm:transient}` (sharpness and counterexamples):
+Section 5 (SNO Applications):
+* Theorem 5 (sharpness and counterexamples):
   `not_transient_dominance_of_subdominant_nilpotentLt`,
   `not_transient_sup_lt_of_nonreactive_maxBlock_lt`,
   `not_transient_sup_lt_of_early_subdominant_spike`,
   `not_transient_sup_lt_of_subdominant_large_jordanBlock`.
-* `\label{thm:strict}`: `stabLt_irrefl`, `stabLt_trans`, `stabLt_asymm`,
+* Theorem 6 (Strict Stability Ordering): `stabLt_irrefl`, `stabLt_trans`, `stabLt_asymm`,
   `strict_stability_hierarchy`.
 
 ## Formalization Notes
 
-* In `\label{thm:transient}` (lines 1022–1143 of `OperatorCompare_SNO_v3.tex`), the four
+* In Theorem 5 (lines 1022–1143 of `OperatorCompare_SNO_v3.tex`), the four
   counterexamples in Section 1 demonstrate why eventual dominance requires strict abscissa
   Jordan-block inequality (`maxJordanBlockSizeAtAbscissa A₁ < maxJordanBlockSizeAtAbscissa A₂`)
   and global-in-time / peak supremum dominance additionally requires unitary Jordan normal form,

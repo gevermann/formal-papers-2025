@@ -50,10 +50,10 @@ Theorems 3–4 (lines 372–417) and Section 5.2, Lemmas 10–14 and proofs of T
 
 ## Formalization notes
 
-In Theorem 4 (`\label{thm:unknown-rate-mem}`, `main.tex` lines 413–414 and Lemma 3 application at
-lines 1415–1418), when `4(3p + 1) M̃_{p,α} / (p ε) < 1`, the logarithm in the first horizon term
-is negative before raising to `(3p + 1) / p`. In `multiExtrap_unknown_complexity` the base is
-clamped via `max (...) 0` (matching `multiExtrap_unknown_complexity_of_one_le_ratio` when
+In Theorem 4 (`main.tex`, lines 413–414, and Lemma 3 application at lines 1415–1418), when
+`4(3p + 1) M̃_{p,α} / (p ε) < 1`, the logarithm in the first horizon term is negative before
+raising to `(3p + 1) / p`. In `multiExtrap_unknown_complexity` the base is clamped via
+`max (...) 0` (matching `multiExtrap_unknown_complexity_of_one_le_ratio` when
 `1 ≤ 4(3p + 1) M̃_{p,α} / (p ε)`); see `Papers/arxiv_2506_11214/README.md`.
 -/
 

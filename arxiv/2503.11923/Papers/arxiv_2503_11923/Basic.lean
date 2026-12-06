@@ -67,17 +67,17 @@ Teresa I. Hoekstra-Mendoza, Miguel E. Licona-Velázquez, and Victoria Terrones-S
 ## Source correspondence
 
 - Formalized version: `arXiv:2503.11923v1` (`main.tex`).
-- Introduction (`\label{bikernel}`, lines 72–86): `ArcColor`, `BicoloredDigraph`,
+- Introduction (lines 72–86): `ArcColor`, `BicoloredDigraph`,
   `IsMonochromaticPath`, `IsMonochromaticPathFromTo`, `IsBikernel`, `HasBikernel`.
-- Figure 1 (`\label{1}`, lines 88–134): `fig1Digraph`, `fig1Bikernel`,
+- Figure 1 (lines 88–134): `fig1Digraph`, `fig1Bikernel`,
   `fig1Digraph_isProperlyBicolored_and_isBikernel`.
-- Figure 3 (`\label{sinbikernel}`, lines 149–156): `noBikernelFig3Digraph`,
+- Figure 3 (lines 149–156): `noBikernelFig3Digraph`,
   `noBikernelFig3Digraph_isKernelByMonochromaticPaths`, `noBikernelFig3Digraph_not_hasBikernel`.
 - Section 1, Definition 2 (lines 183–198): `outDegreeColor`, `inDegreeColor`, `outDegreeTotal`,
   `inDegreeTotal`, `degreeColor`.
 - Section 1, Definition 3 & critical vertices (lines 202–204, 223): `IsSink`, `IsSource`,
   `IsOneSink`, `IsTwoSource`, `IsCritical`, `IsSupercritical`.
-- Section 1, Lemma 1 (`\label{d}`, lines 207–221): `IsBikernel.mem_of_isOneSink`,
+- Section 1, Lemma 1 (lines 207–221): `IsBikernel.mem_of_isOneSink`,
   `IsBikernel.mem_of_isTwoSource`, `IsBikernel.mem_of_outDegreeTotal_eq_zero`,
   `IsBikernel.mem_of_inDegreeTotal_eq_zero`, `IsBikernel.mem_of_degreeColor_eq_zero`,
   `IsBikernel.mem_of_isCritical`.
@@ -135,32 +135,27 @@ def colorDigraph (G : BicoloredDigraph V) : ArcColor → Digraph V
   | .one => G.arc1
   | .two => G.arc2
 
-@[simp] theorem colorDigraph_one (G : BicoloredDigraph V) : G.colorDigraph .one = G.arc1 := by
-  unfold colorDigraph; rfl
-@[simp] theorem colorDigraph_two (G : BicoloredDigraph V) : G.colorDigraph .two = G.arc2 := by
-  unfold colorDigraph; rfl
+@[simp] theorem colorDigraph_one (G : BicoloredDigraph V) : G.colorDigraph .one = G.arc1 := by rfl
+@[simp] theorem colorDigraph_two (G : BicoloredDigraph V) : G.colorDigraph .two = G.arc2 := by rfl
 
 /-- The underlying uncolored digraph `G.arc1 ⊔ G.arc2`. -/
 def toDigraph (G : BicoloredDigraph V) : Digraph V := G.arc1 ⊔ G.arc2
 
-lemma toDigraph_def (G : BicoloredDigraph V) : G.toDigraph = G.arc1 ⊔ G.arc2 := by
-  unfold toDigraph; rfl
+lemma toDigraph_def (G : BicoloredDigraph V) : G.toDigraph = G.arc1 ⊔ G.arc2 := by rfl
 
 @[simp, grind =] theorem toDigraph_adj (G : BicoloredDigraph V) (u v : V) :
-    G.toDigraph.Adj u v ↔ G.arc1.Adj u v ∨ G.arc2.Adj u v := by
-  unfold toDigraph; rfl
+    G.toDigraph.Adj u v ↔ G.arc1.Adj u v ∨ G.arc2.Adj u v := by rfl
 
 /-- A bicolored digraph is properly bicolored if no ordered pair `(u, v)` is simultaneously an arc
 of color `1` and an arc of color `2`. -/
 def IsProperlyBicolored (G : BicoloredDigraph V) : Prop := G.arc1 ⊓ G.arc2 = ⊥
 
 lemma isProperlyBicolored_def (G : BicoloredDigraph V) :
-    G.IsProperlyBicolored = (G.arc1 ⊓ G.arc2 = ⊥) := by
-  unfold IsProperlyBicolored; rfl
+    G.IsProperlyBicolored = (G.arc1 ⊓ G.arc2 = ⊥) := by rfl
 
 theorem isProperlyBicolored_iff (G : BicoloredDigraph V) :
     G.IsProperlyBicolored ↔ ∀ ⦃u v : V⦄, ¬ (G.arc1.Adj u v ∧ G.arc2.Adj u v) := by
-  rw [isProperlyBicolored_def, Digraph.ext_iff, funext_iff]
+  rw [G.isProperlyBicolored_def, Digraph.ext_iff, funext_iff]
   simp only [funext_iff, Digraph.inf_adj, Digraph.bot_adj, eq_iff_iff, iff_false]
 
 /-- Construct a properly bicolored digraph from a base digraph `D` and an arc-coloring function
@@ -170,12 +165,10 @@ def ofColorFn (D : Digraph V) (c : V → V → ArcColor) : BicoloredDigraph V wh
   arc2 := { Adj := fun u v ↦ D.Adj u v ∧ c u v = .two }
 
 @[simp] theorem ofColorFn_arc1_adj (D : Digraph V) (c : V → V → ArcColor) (u v : V) :
-    (ofColorFn D c).arc1.Adj u v ↔ D.Adj u v ∧ c u v = .one := by
-  unfold ofColorFn; rfl
+    (ofColorFn D c).arc1.Adj u v ↔ D.Adj u v ∧ c u v = .one := by rfl
 
 @[simp] theorem ofColorFn_arc2_adj (D : Digraph V) (c : V → V → ArcColor) (u v : V) :
-    (ofColorFn D c).arc2.Adj u v ↔ D.Adj u v ∧ c u v = .two := by
-  unfold ofColorFn; rfl
+    (ofColorFn D c).arc2.Adj u v ↔ D.Adj u v ∧ c u v = .two := by rfl
 
 @[simp] theorem ofColorFn_toDigraph (D : Digraph V) (c : V → V → ArcColor) :
     (ofColorFn D c).toDigraph = D := by
@@ -198,11 +191,10 @@ def reverse (G : BicoloredDigraph V) : BicoloredDigraph V where
   arc1 := G.arc1.reverse
   arc2 := G.arc2.reverse
 
-@[simp] theorem reverse_arc1 (G : BicoloredDigraph V) : G.reverse.arc1 = G.arc1.reverse := by
-  unfold reverse; rfl
-@[simp] theorem reverse_arc2 (G : BicoloredDigraph V) : G.reverse.arc2 = G.arc2.reverse := by
-  unfold reverse; rfl
+@[simp] theorem reverse_arc1 (G : BicoloredDigraph V) : G.reverse.arc1 = G.arc1.reverse := by rfl
+@[simp] theorem reverse_arc2 (G : BicoloredDigraph V) : G.reverse.arc2 = G.arc2.reverse := by rfl
 @[simp] theorem reverse_reverse (G : BicoloredDigraph V) : G.reverse.reverse = G := by
+  rcases G with ⟨a1, a2⟩
   ext <;> simp
 
 end Core
@@ -335,12 +327,10 @@ def IsMonochromaticPath (G : BicoloredDigraph V) (c : ArcColor) (P : List V) : P
   (G.colorDigraph c).IsDirectedPath P
 
 lemma isMonochromaticPath_def (G : BicoloredDigraph V) (c : ArcColor) (P : List V) :
-    G.IsMonochromaticPath c P = (G.colorDigraph c).IsDirectedPath P := by
-  unfold IsMonochromaticPath; rfl
+    G.IsMonochromaticPath c P = (G.colorDigraph c).IsDirectedPath P := by rfl
 
 @[simp] theorem isMonochromaticPath_iff (G : BicoloredDigraph V) (c : ArcColor) (P : List V) :
-    G.IsMonochromaticPath c P ↔ (G.colorDigraph c).IsDirectedPath P := by
-  unfold IsMonochromaticPath; rfl
+    G.IsMonochromaticPath c P ↔ (G.colorDigraph c).IsDirectedPath P := by rfl
 
 /-- A vertex list `P` is a monochromatic directed `u`-`v` path of color `c` in `G`. -/
 def IsMonochromaticPathFromTo (G : BicoloredDigraph V) (c : ArcColor) (P : List V) (u v : V) :
@@ -348,19 +338,17 @@ def IsMonochromaticPathFromTo (G : BicoloredDigraph V) (c : ArcColor) (P : List 
   (G.colorDigraph c).IsDirectedPathFromTo P u v
 
 lemma isMonochromaticPathFromTo_def (G : BicoloredDigraph V) (c : ArcColor) (P : List V) (u v : V) :
-    G.IsMonochromaticPathFromTo c P u v = (G.colorDigraph c).IsDirectedPathFromTo P u v := by
-  unfold IsMonochromaticPathFromTo; rfl
+    G.IsMonochromaticPathFromTo c P u v = (G.colorDigraph c).IsDirectedPathFromTo P u v := by rfl
 
 @[simp] theorem isMonochromaticPathFromTo_iff (G : BicoloredDigraph V) (c : ArcColor) (P : List V)
     (u v : V) :
-    G.IsMonochromaticPathFromTo c P u v ↔ (G.colorDigraph c).IsDirectedPathFromTo P u v := by
-  unfold IsMonochromaticPathFromTo; rfl
+    G.IsMonochromaticPathFromTo c P u v ↔ (G.colorDigraph c).IsDirectedPathFromTo P u v := by rfl
 
 theorem exists_isMonochromaticPathFromTo_iff_transGen (G : BicoloredDigraph V) (c : ArcColor)
     {u v : V} (hne : u ≠ v) :
     (∃ P : List V, G.IsMonochromaticPathFromTo c P u v) ↔
       Relation.TransGen (G.colorDigraph c).Adj u v :=
-  exists_isDirectedPathFromTo_iff_transGen hne
+  exists_isDirectedPathFromTo_iff_transGen (D := G.colorDigraph c) hne
 
 /-! ### 3. Bikernels by Monochromatic Paths (Definition 1) -/
 
@@ -373,14 +361,12 @@ def IsIndependentByMonochromaticPaths (G : BicoloredDigraph V) (B : Set V) : Pro
 lemma isIndependentByMonochromaticPaths_def (G : BicoloredDigraph V) (B : Set V) :
     G.IsIndependentByMonochromaticPaths B =
       (∀ ⦃u⦄, u ∈ B → ∀ ⦃v⦄, v ∈ B → u ≠ v →
-        ∀ (c : ArcColor) (P : List V), ¬ G.IsMonochromaticPathFromTo c P u v) := by
-  unfold IsIndependentByMonochromaticPaths; rfl
+        ∀ (c : ArcColor) (P : List V), ¬ G.IsMonochromaticPathFromTo c P u v) := by rfl
 
 theorem isIndependentByMonochromaticPaths_iff (G : BicoloredDigraph V) (B : Set V) :
     G.IsIndependentByMonochromaticPaths B ↔
       ∀ ⦃u⦄, u ∈ B → ∀ ⦃v⦄, v ∈ B → u ≠ v →
-        ∀ (c : ArcColor) (P : List V), ¬ G.IsMonochromaticPathFromTo c P u v := by
-  unfold IsIndependentByMonochromaticPaths; rfl
+        ∀ (c : ArcColor) (P : List V), ¬ G.IsMonochromaticPathFromTo c P u v := by rfl
 
 theorem isIndependentByMonochromaticPaths_iff_not_transGen (G : BicoloredDigraph V) (B : Set V) :
     G.IsIndependentByMonochromaticPaths B ↔
@@ -400,13 +386,11 @@ def IsAbsorbentColor1 (G : BicoloredDigraph V) (B : Set V) : Prop :=
 
 lemma isAbsorbentColor1_def (G : BicoloredDigraph V) (B : Set V) :
     G.IsAbsorbentColor1 B =
-      (∀ ⦃v⦄, v ∉ B → ∃ x ∈ B, ∃ P : List V, G.IsMonochromaticPathFromTo .one P v x) := by
-  unfold IsAbsorbentColor1; rfl
+      (∀ ⦃v⦄, v ∉ B → ∃ x ∈ B, ∃ P : List V, G.IsMonochromaticPathFromTo .one P v x) := by rfl
 
 theorem isAbsorbentColor1_iff (G : BicoloredDigraph V) (B : Set V) :
     G.IsAbsorbentColor1 B ↔
-      ∀ ⦃v⦄, v ∉ B → ∃ x ∈ B, ∃ P : List V, G.IsMonochromaticPathFromTo .one P v x := by
-  unfold IsAbsorbentColor1; rfl
+      ∀ ⦃v⦄, v ∉ B → ∃ x ∈ B, ∃ P : List V, G.IsMonochromaticPathFromTo .one P v x := by rfl
 
 theorem isAbsorbentColor1_iff_transGen (G : BicoloredDigraph V) (B : Set V) :
     G.IsAbsorbentColor1 B ↔
@@ -429,13 +413,11 @@ def IsDominantColor2 (G : BicoloredDigraph V) (B : Set V) : Prop :=
 
 lemma isDominantColor2_def (G : BicoloredDigraph V) (B : Set V) :
     G.IsDominantColor2 B =
-      (∀ ⦃v⦄, v ∉ B → ∃ x ∈ B, ∃ P : List V, G.IsMonochromaticPathFromTo .two P x v) := by
-  unfold IsDominantColor2; rfl
+      (∀ ⦃v⦄, v ∉ B → ∃ x ∈ B, ∃ P : List V, G.IsMonochromaticPathFromTo .two P x v) := by rfl
 
 theorem isDominantColor2_iff (G : BicoloredDigraph V) (B : Set V) :
     G.IsDominantColor2 B ↔
-      ∀ ⦃v⦄, v ∉ B → ∃ x ∈ B, ∃ P : List V, G.IsMonochromaticPathFromTo .two P x v := by
-  unfold IsDominantColor2; rfl
+      ∀ ⦃v⦄, v ∉ B → ∃ x ∈ B, ∃ P : List V, G.IsMonochromaticPathFromTo .two P x v := by rfl
 
 theorem isDominantColor2_iff_transGen (G : BicoloredDigraph V) (B : Set V) :
     G.IsDominantColor2 B ↔
@@ -451,7 +433,7 @@ theorem isDominantColor2_iff_transGen (G : BicoloredDigraph V) (B : Set V) :
     obtain ⟨P, hP⟩ := (exists_isDirectedPathFromTo_iff_transGen hne).mpr htr
     exact ⟨x, hx, P, hP⟩
 
-/-- Definition 1 (`\label{bikernel}`): A non-empty subset `B ⊆ V` is a *bikernel by monochromatic
+/-- Definition 1: A non-empty subset `B ⊆ V` is a *bikernel by monochromatic
 paths* of `G` if `B` is independent by monochromatic paths, absorbent with color `1`, and dominant
 with color `2`. -/
 def IsBikernel (G : BicoloredDigraph V) (B : Set V) : Prop :=
@@ -460,25 +442,21 @@ def IsBikernel (G : BicoloredDigraph V) (B : Set V) : Prop :=
 lemma isBikernel_def (G : BicoloredDigraph V) (B : Set V) :
     G.IsBikernel B =
       (B.Nonempty ∧ G.IsIndependentByMonochromaticPaths B ∧
-        G.IsAbsorbentColor1 B ∧ G.IsDominantColor2 B) := by
-  unfold IsBikernel; rfl
+        G.IsAbsorbentColor1 B ∧ G.IsDominantColor2 B) := by rfl
 
 theorem isBikernel_iff (G : BicoloredDigraph V) (B : Set V) :
     G.IsBikernel B ↔
       B.Nonempty ∧ G.IsIndependentByMonochromaticPaths B ∧
-        G.IsAbsorbentColor1 B ∧ G.IsDominantColor2 B := by
-  unfold IsBikernel; rfl
+        G.IsAbsorbentColor1 B ∧ G.IsDominantColor2 B := by rfl
 
 /-- `G` has a bikernel by monochromatic paths. -/
 def HasBikernel (G : BicoloredDigraph V) : Prop := ∃ B : Set V, G.IsBikernel B
 
 lemma hasBikernel_def (G : BicoloredDigraph V) :
-    G.HasBikernel = ∃ B : Set V, G.IsBikernel B := by
-  unfold HasBikernel; rfl
+    G.HasBikernel = ∃ B : Set V, G.IsBikernel B := by rfl
 
 theorem hasBikernel_iff (G : BicoloredDigraph V) :
-    G.HasBikernel ↔ ∃ B : Set V, G.IsBikernel B := by
-  unfold HasBikernel; rfl
+    G.HasBikernel ↔ ∃ B : Set V, G.IsBikernel B := by rfl
 
 /-- A digraph `D` is `BK`-colorable if there exists a proper bicoloring of `D` admitting a
 bikernel by monochromatic paths. -/
@@ -487,13 +465,11 @@ def IsBKColorable (D : Digraph V) : Prop :=
 
 lemma isBKColorable_def (D : Digraph V) :
     IsBKColorable D =
-      ∃ G : BicoloredDigraph V, G.toDigraph = D ∧ G.IsProperlyBicolored ∧ G.HasBikernel := by
-  unfold IsBKColorable; rfl
+      ∃ G : BicoloredDigraph V, G.toDigraph = D ∧ G.IsProperlyBicolored ∧ G.HasBikernel := by rfl
 
 theorem isBKColorable_iff (D : Digraph V) :
     IsBKColorable D ↔
-      ∃ G : BicoloredDigraph V, G.toDigraph = D ∧ G.IsProperlyBicolored ∧ G.HasBikernel := by
-  unfold IsBKColorable; rfl
+      ∃ G : BicoloredDigraph V, G.toDigraph = D ∧ G.IsProperlyBicolored ∧ G.HasBikernel := by rfl
 
 end MonochromaticPaths
 
@@ -507,116 +483,99 @@ noncomputable def outDegreeColor [Fintype V] (G : BicoloredDigraph V) (c : ArcCo
   (G.colorDigraph c).outDegree v
 
 lemma outDegreeColor_def [Fintype V] (G : BicoloredDigraph V) (c : ArcColor) (v : V) :
-    G.outDegreeColor c v = (G.colorDigraph c).outDegree v := by
-  unfold outDegreeColor; rfl
+    G.outDegreeColor c v = (G.colorDigraph c).outDegree v := by rfl
 
 /-- The `i`-in-degree `δ_i^-(v)` of a vertex `v` in a finite bicolored digraph. -/
 noncomputable def inDegreeColor [Fintype V] (G : BicoloredDigraph V) (c : ArcColor) (v : V) : ℕ :=
   (G.colorDigraph c).inDegree v
 
 lemma inDegreeColor_def [Fintype V] (G : BicoloredDigraph V) (c : ArcColor) (v : V) :
-    G.inDegreeColor c v = (G.colorDigraph c).inDegree v := by
-  unfold inDegreeColor; rfl
+    G.inDegreeColor c v = (G.colorDigraph c).inDegree v := by rfl
 
 /-- The total out-degree `δ^+(v) = δ_1^+(v) + δ_2^+(v)`. -/
 noncomputable def outDegreeTotal [Fintype V] (G : BicoloredDigraph V) (v : V) : ℕ :=
   G.outDegreeColor .one v + G.outDegreeColor .two v
 
 lemma outDegreeTotal_def [Fintype V] (G : BicoloredDigraph V) (v : V) :
-    G.outDegreeTotal v = G.outDegreeColor .one v + G.outDegreeColor .two v := by
-  unfold outDegreeTotal; rfl
+    G.outDegreeTotal v = G.outDegreeColor .one v + G.outDegreeColor .two v := by rfl
 
 /-- The total in-degree `δ^-(v) = δ_1^-(v) + δ_2^-(v)`. -/
 noncomputable def inDegreeTotal [Fintype V] (G : BicoloredDigraph V) (v : V) : ℕ :=
   G.inDegreeColor .one v + G.inDegreeColor .two v
 
 lemma inDegreeTotal_def [Fintype V] (G : BicoloredDigraph V) (v : V) :
-    G.inDegreeTotal v = G.inDegreeColor .one v + G.inDegreeColor .two v := by
-  unfold inDegreeTotal; rfl
+    G.inDegreeTotal v = G.inDegreeColor .one v + G.inDegreeColor .two v := by rfl
 
 /-- The `i`-degree `δ_i(v) = δ_i^+(v) + δ_i^-(v)`. -/
 noncomputable def degreeColor [Fintype V] (G : BicoloredDigraph V) (c : ArcColor) (v : V) : ℕ :=
   G.outDegreeColor c v + G.inDegreeColor c v
 
 lemma degreeColor_def [Fintype V] (G : BicoloredDigraph V) (c : ArcColor) (v : V) :
-    G.degreeColor c v = G.outDegreeColor c v + G.inDegreeColor c v := by
-  unfold degreeColor; rfl
+    G.degreeColor c v = G.outDegreeColor c v + G.inDegreeColor c v := by rfl
 
 /-- A vertex `v` is a *sink* if it has no outward arcs in `G`. -/
 def IsSink (G : BicoloredDigraph V) (v : V) : Prop := ∀ x : V, ¬ G.toDigraph.Adj v x
 
 lemma isSink_def (G : BicoloredDigraph V) (v : V) :
-    G.IsSink v = ∀ x : V, ¬ G.toDigraph.Adj v x := by
-  unfold IsSink; rfl
+    G.IsSink v = ∀ x : V, ¬ G.toDigraph.Adj v x := by rfl
 
-@[simp] theorem isSink_iff (G : BicoloredDigraph V) (v : V) :
-    G.IsSink v ↔ ∀ x : V, ¬ G.toDigraph.Adj v x := by
-  unfold IsSink; rfl
+theorem isSink_iff (G : BicoloredDigraph V) (v : V) :
+    G.IsSink v ↔ ∀ x : V, ¬ G.toDigraph.Adj v x := by rfl
 
 /-- A vertex `v` is a *source* if it has no inward arcs in `G`. -/
 def IsSource (G : BicoloredDigraph V) (v : V) : Prop := ∀ x : V, ¬ G.toDigraph.Adj x v
 
 lemma isSource_def (G : BicoloredDigraph V) (v : V) :
-    G.IsSource v = ∀ x : V, ¬ G.toDigraph.Adj x v := by
-  unfold IsSource; rfl
+    G.IsSource v = ∀ x : V, ¬ G.toDigraph.Adj x v := by rfl
 
-@[simp] theorem isSource_iff (G : BicoloredDigraph V) (v : V) :
-    G.IsSource v ↔ ∀ x : V, ¬ G.toDigraph.Adj x v := by
-  unfold IsSource; rfl
+theorem isSource_iff (G : BicoloredDigraph V) (v : V) :
+    G.IsSource v ↔ ∀ x : V, ¬ G.toDigraph.Adj x v := by rfl
 
 /-- A vertex `v` is a *1-sink* (`δ_1^+(v) = 0`) if it has no outward arcs of color `1`. -/
 def IsOneSink (G : BicoloredDigraph V) (v : V) : Prop := ∀ x : V, ¬ G.arc1.Adj v x
 
 lemma isOneSink_def (G : BicoloredDigraph V) (v : V) :
-    G.IsOneSink v = ∀ x : V, ¬ G.arc1.Adj v x := by
-  unfold IsOneSink; rfl
+    G.IsOneSink v = ∀ x : V, ¬ G.arc1.Adj v x := by rfl
 
-@[simp] theorem isOneSink_iff (G : BicoloredDigraph V) (v : V) :
-    G.IsOneSink v ↔ ∀ x : V, ¬ G.arc1.Adj v x := by
-  unfold IsOneSink; rfl
+theorem isOneSink_iff (G : BicoloredDigraph V) (v : V) :
+    G.IsOneSink v ↔ ∀ x : V, ¬ G.arc1.Adj v x := by rfl
 
 /-- A vertex `v` is a *2-source* (`δ_2^-(v) = 0`) if it has no inward arcs of color `2`. -/
 def IsTwoSource (G : BicoloredDigraph V) (v : V) : Prop := ∀ x : V, ¬ G.arc2.Adj x v
 
 lemma isTwoSource_def (G : BicoloredDigraph V) (v : V) :
-    G.IsTwoSource v = ∀ x : V, ¬ G.arc2.Adj x v := by
-  unfold IsTwoSource; rfl
+    G.IsTwoSource v = ∀ x : V, ¬ G.arc2.Adj x v := by rfl
 
-@[simp] theorem isTwoSource_iff (G : BicoloredDigraph V) (v : V) :
-    G.IsTwoSource v ↔ ∀ x : V, ¬ G.arc2.Adj x v := by
-  unfold IsTwoSource; rfl
+theorem isTwoSource_iff (G : BicoloredDigraph V) (v : V) :
+    G.IsTwoSource v ↔ ∀ x : V, ¬ G.arc2.Adj x v := by rfl
 
 /-- A vertex `v` is *critical* if it is a `1`-sink or a `2`-source. -/
 def IsCritical (G : BicoloredDigraph V) (v : V) : Prop := G.IsOneSink v ∨ G.IsTwoSource v
 
 lemma isCritical_def (G : BicoloredDigraph V) (v : V) :
-    G.IsCritical v = (G.IsOneSink v ∨ G.IsTwoSource v) := by
-  unfold IsCritical; rfl
+    G.IsCritical v = (G.IsOneSink v ∨ G.IsTwoSource v) := by rfl
 
 @[simp] theorem isCritical_iff (G : BicoloredDigraph V) (v : V) :
-    G.IsCritical v ↔ G.IsOneSink v ∨ G.IsTwoSource v := by
-  unfold IsCritical; rfl
+    G.IsCritical v ↔ G.IsOneSink v ∨ G.IsTwoSource v := by rfl
 
 /-- A vertex `v` is *supercritical* if it is both a `1`-sink and a `2`-source. -/
 def IsSupercritical (G : BicoloredDigraph V) (v : V) : Prop := G.IsOneSink v ∧ G.IsTwoSource v
 
 lemma isSupercritical_def (G : BicoloredDigraph V) (v : V) :
-    G.IsSupercritical v = (G.IsOneSink v ∧ G.IsTwoSource v) := by
-  unfold IsSupercritical; rfl
+    G.IsSupercritical v = (G.IsOneSink v ∧ G.IsTwoSource v) := by rfl
 
-@[simp] theorem isSupercritical_iff (G : BicoloredDigraph V) (v : V) :
-    G.IsSupercritical v ↔ G.IsOneSink v ∧ G.IsTwoSource v := by
-  unfold IsSupercritical; rfl
+theorem isSupercritical_iff (G : BicoloredDigraph V) (v : V) :
+    G.IsSupercritical v ↔ G.IsOneSink v ∧ G.IsTwoSource v := by rfl
 
 theorem isOneSink_iff_outDegreeColor_eq_zero [Fintype V] (G : BicoloredDigraph V) (v : V) :
     G.IsOneSink v ↔ G.outDegreeColor .one v = 0 := by
-  rw [outDegreeColor_def, colorDigraph_one, ← Digraph.isSink_iff_outDegree_eq_zero,
-    Digraph.isSink_iff, isOneSink_iff]
+  rw [G.outDegreeColor_def, G.colorDigraph_one, ← Digraph.isSink_iff_outDegree_eq_zero,
+    Digraph.isSink_iff, G.isOneSink_iff]
 
 theorem isTwoSource_iff_inDegreeColor_eq_zero [Fintype V] (G : BicoloredDigraph V) (v : V) :
     G.IsTwoSource v ↔ G.inDegreeColor .two v = 0 := by
-  rw [inDegreeColor_def, colorDigraph_two, ← Digraph.isSource_iff_inDegree_eq_zero,
-    Digraph.isSource_iff, isTwoSource_iff]
+  rw [G.inDegreeColor_def, G.colorDigraph_two, ← Digraph.isSource_iff_inDegree_eq_zero,
+    Digraph.isSource_iff, G.isTwoSource_iff]
 
 theorem IsSink.isOneSink {G : BicoloredDigraph V} {v : V} (h : G.IsSink v) : G.IsOneSink v :=
   fun x hx ↦ h x (.inl hx)
@@ -649,7 +608,7 @@ theorem isTwoSource_of_degreeColor_two_eq_zero [Fintype V] {G : BicoloredDigraph
   simp only [degreeColor, Nat.add_eq_zero_iff] at h
   exact h.2
 
-/-- Lemma 1 (`\label{d}`), part 1: every `1`-sink belongs to every bikernel `B`. -/
+/-- Lemma 1, part 1: every `1`-sink belongs to every bikernel `B`. -/
 theorem IsBikernel.mem_of_isOneSink {G : BicoloredDigraph V} {B : Set V} (hB : G.IsBikernel B)
     {v : V} (hv : G.IsOneSink v) : v ∈ B := by
   by_contra hnot
@@ -657,7 +616,7 @@ theorem IsBikernel.mem_of_isOneSink {G : BicoloredDigraph V} {B : Set V} (hB : G
   rcases Relation.TransGen.head'_iff.mp htr with ⟨w, hvw, -⟩
   exact hv w hvw
 
-/-- Lemma 1 (`\label{d}`), part 2: every `2`-source belongs to every bikernel `B`. -/
+/-- Lemma 1, part 2: every `2`-source belongs to every bikernel `B`. -/
 theorem IsBikernel.mem_of_isTwoSource {G : BicoloredDigraph V} {B : Set V} (hB : G.IsBikernel B)
     {v : V} (hv : G.IsTwoSource v) : v ∈ B := by
   by_contra hnot
@@ -665,22 +624,22 @@ theorem IsBikernel.mem_of_isTwoSource {G : BicoloredDigraph V} {B : Set V} (hB :
   rcases Relation.TransGen.tail'_iff.mp htr with ⟨w, -, hwv⟩
   exact hv w hwv
 
-/-- Lemma 1 (`\label{d}`), part 3 (total out-degree zero). -/
+/-- Lemma 1, part 3 (total out-degree zero). -/
 theorem IsBikernel.mem_of_outDegreeTotal_eq_zero [Fintype V] {G : BicoloredDigraph V} {B : Set V}
     (hB : G.IsBikernel B) {v : V} (hv : G.outDegreeTotal v = 0) : v ∈ B :=
   hB.mem_of_isOneSink (isOneSink_of_outDegreeTotal_eq_zero hv)
 
-/-- Lemma 1 (`\label{d}`), part 3 (total in-degree zero). -/
+/-- Lemma 1, part 3 (total in-degree zero). -/
 theorem IsBikernel.mem_of_inDegreeTotal_eq_zero [Fintype V] {G : BicoloredDigraph V} {B : Set V}
     (hB : G.IsBikernel B) {v : V} (hv : G.inDegreeTotal v = 0) : v ∈ B :=
   hB.mem_of_isTwoSource (isTwoSource_of_inDegreeTotal_eq_zero hv)
 
-/-- Lemma 1 (`\label{d}`), part 3 (`1`-degree zero). -/
+/-- Lemma 1, part 3 (`1`-degree zero). -/
 theorem IsBikernel.mem_of_degreeColor_one_eq_zero [Fintype V] {G : BicoloredDigraph V} {B : Set V}
     (hB : G.IsBikernel B) {v : V} (hv : G.degreeColor .one v = 0) : v ∈ B :=
   hB.mem_of_isOneSink (isOneSink_of_degreeColor_one_eq_zero hv)
 
-/-- Lemma 1 (`\label{d}`), part 3 (`2`-degree zero). -/
+/-- Lemma 1, part 3 (`2`-degree zero). -/
 theorem IsBikernel.mem_of_degreeColor_two_eq_zero [Fintype V] {G : BicoloredDigraph V} {B : Set V}
     (hB : G.IsBikernel B) {v : V} (hv : G.degreeColor .two v = 0) : v ∈ B :=
   hB.mem_of_isTwoSource (isTwoSource_of_degreeColor_two_eq_zero hv)
@@ -693,12 +652,12 @@ theorem IsBikernel.mem_of_isCritical {G : BicoloredDigraph V} {B : Set V} (hB : 
 /-- A vertex `v` is a `1`-sink in `G` iff `v` is a sink in `G.arc1`. -/
 theorem isOneSink_iff_arc1_isSink (G : BicoloredDigraph V) (v : V) :
     G.IsOneSink v ↔ G.arc1.IsSink v := by
-  rw [isOneSink_iff, Digraph.isSink_iff]
+  rw [G.isOneSink_iff, Digraph.isSink_iff]
 
 /-- A vertex `v` is a `2`-source in `G` iff `v` is a source in `G.arc2`. -/
 theorem isTwoSource_iff_arc2_isSource (G : BicoloredDigraph V) (v : V) :
     G.IsTwoSource v ↔ G.arc2.IsSource v := by
-  rw [isTwoSource_iff, Digraph.isSource_iff]
+  rw [G.isTwoSource_iff, Digraph.isSource_iff]
 
 /-- Distinct vertices in a bikernel cannot be joined by an arc of either color. -/
 theorem IsBikernel.not_adj {G : BicoloredDigraph V} {B : Set V} (hB : G.IsBikernel B)
@@ -737,23 +696,22 @@ def mapEquiv (G : BicoloredDigraph V) (e : V ≃ W) : BicoloredDigraph W where
   arc2 := G.arc2.mapEquiv e
 
 lemma mapEquiv_def (G : BicoloredDigraph V) (e : V ≃ W) :
-    G.mapEquiv e = ⟨G.arc1.mapEquiv e, G.arc2.mapEquiv e⟩ := by
-  unfold mapEquiv; rfl
+    G.mapEquiv e = ⟨G.arc1.mapEquiv e, G.arc2.mapEquiv e⟩ := by rfl
 
 @[simp] theorem mapEquiv_arc1 (G : BicoloredDigraph V) (e : V ≃ W) :
-    (G.mapEquiv e).arc1 = G.arc1.mapEquiv e := by
-  unfold mapEquiv; rfl
+    (G.mapEquiv e).arc1 = G.arc1.mapEquiv e := by rfl
 
 @[simp] theorem mapEquiv_arc2 (G : BicoloredDigraph V) (e : V ≃ W) :
-    (G.mapEquiv e).arc2 = G.arc2.mapEquiv e := by
-  unfold mapEquiv; rfl
+    (G.mapEquiv e).arc2 = G.arc2.mapEquiv e := by rfl
 
 @[simp] theorem mapEquiv_colorDigraph (G : BicoloredDigraph V) (e : V ≃ W) (c : ArcColor) :
     (G.mapEquiv e).colorDigraph c = (G.colorDigraph c).mapEquiv e := by
+  rcases G with ⟨_, _⟩
   cases c <;> simp
 
 @[simp] theorem mapEquiv_toDigraph (G : BicoloredDigraph V) (e : V ≃ W) :
     (G.mapEquiv e).toDigraph = G.toDigraph.mapEquiv e := by
+  rcases G with ⟨_, _⟩
   ext u v
   simp [Digraph.mapEquiv_adj]
 
@@ -888,7 +846,7 @@ end BicoloredDigraph
 
 /-! ### 5. Concrete Figure 1 and Figure 3 Witnesses -/
 
-/-- The 15-vertex bicolored grid digraph from Figure 1 (`\label{1}`), with blue (`color 1`)
+/-- The 15-vertex bicolored grid digraph from Figure 1, with blue (`color 1`)
 horizontal arcs and red (`color 2`) vertical arcs. -/
 def fig1Digraph : BicoloredDigraph (Fin 15) where
   arc1 :=
@@ -994,7 +952,7 @@ theorem fig1Digraph_isProperlyBicolored_and_isBikernel :
     · exact ⟨9, by simp [fig1Bikernel], .tail (b := 10) (.single (by decide)) (by decide)⟩
     · exact ⟨12, by simp [fig1Bikernel], .single (by decide)⟩
 
-/-- The 5-vertex bicolored tournament from Figure 3 (`\label{sinbikernel}`, `bikernel.pdf`),
+/-- The 5-vertex bicolored tournament from Figure 3 (`bikernel.pdf`),
 which admits a kernel by monochromatic paths `{0}` yet has no bikernel. -/
 def noBikernelFig3Digraph : BicoloredDigraph (Fin 5) where
   arc1 :=

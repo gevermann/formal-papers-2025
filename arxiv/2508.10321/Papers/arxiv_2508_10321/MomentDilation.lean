@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.OperatorDilation.HerglotzNaimark
 public import Papers.arxiv_2508_10321.Defs
 
+import PaperLib.Analysis.OperatorDilation.HerglotzNaimark
 import Mathlib.Analysis.InnerProductSpace.Completion
 import Mathlib.Analysis.Normed.Operator.Extend
 import Mathlib.MeasureTheory.Integral.Bochner.Basic

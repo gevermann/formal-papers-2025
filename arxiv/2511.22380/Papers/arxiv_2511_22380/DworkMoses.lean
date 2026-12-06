@@ -87,7 +87,9 @@ theorem knownFailedSet_zero {n t : ℕ} (F : Adversary n t) : knownFailedSet F 0
 /-- Characterization of `knownFailedSet` at round `k₀ + 1`. -/
 theorem mem_knownFailedSet_succ {n t : ℕ} (F : Adversary n t) (k₀ : ℕ) (a : Fin n) :
     a ∈ knownFailedSet F (k₀ + 1) ↔ ∃ i ∈ F.nonfailed (k₀ + 1), F.deliver k₀ a i = false := by
-  simp [knownFailedSet]
+  change a ∈ Finset.univ.filter
+    (fun b : Fin n ↦ ∃ i ∈ F.nonfailed (k₀ + 1), F.deliver k₀ b i = false) ↔ _
+  simp
 
 /-- Every agent in `knownFailedSet F k` has crashed by time `k`. -/
 theorem knownFailedSet_subset_crashedBy {n t : ℕ} (F : Adversary n t) (k : ℕ) :
@@ -118,7 +120,7 @@ def numKnownFailed {n t : ℕ} (F : Adversary n t) (k : ℕ) : ℕ :=
 /-- At time `0`, `numKnownFailed F 0 = 0`. -/
 @[simp]
 theorem numKnownFailed_zero {n t : ℕ} (F : Adversary n t) : numKnownFailed F 0 = 0 := by
-  simp [numKnownFailed]
+  rw [numKnownFailed, knownFailedSet_zero F, Finset.card_empty]
 
 /-- `#KF(r, k) ≤ (F.crashedBy k).card`. -/
 theorem numKnownFailed_le_card_crashedBy {n t : ℕ} (F : Adversary n t) (k : ℕ) :
@@ -148,7 +150,7 @@ def atLeastFailed {n t : ℕ} (ℓ : ℕ) (r : RunId n t) (k : ℕ) : Prop :=
 
 /-- Characterization of `atLeastFailed`. -/
 theorem atLeastFailed_iff {n t : ℕ} (ℓ : ℕ) (r : RunId n t) (k : ℕ) :
-    atLeastFailed ℓ r k ↔ ℓ ≤ (r.adv.crashedBy k).card := Iff.rfl
+    atLeastFailed ℓ r k ↔ ℓ ≤ (r.adv.crashedBy k).card := by rfl
 
 private theorem fip_deliver_false_of_indist {n t : ℕ} {r r' : RunId n t} {k₀ : ℕ} {i a : Fin n}
     (hi : i ∈ r.adv.nonfailed (k₀ + 1))
@@ -364,7 +366,7 @@ def diff {n t : ℕ} (F : Adversary n t) (k : ℕ) : ℕ :=
 /-- At time `0`, `diff F 0 = 0`. -/
 @[simp]
 theorem diff_zero {n t : ℕ} (F : Adversary n t) : diff F 0 = 0 := by
-  simp [diff]
+  rw [diff, numKnownFailed_zero F, Nat.zero_sub]
 
 /-- For every `k > t`, `diff F k = 0`. -/
 theorem diff_eq_zero_of_gt {n t : ℕ} (F : Adversary n t) {k : ℕ} (hk : t < k) :
@@ -1021,7 +1023,7 @@ theorem firstDecisionRound_iff {n t : ℕ} {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State) (r : RunId n t) (m : ℕ) :
     FirstDecisionRound E P r m ↔
       (∀ i ∈ r.adv.nonfailed m, ∃ v : Fin 2, isDeciding E P i v r m) ∧
-      (∀ k < m, ∀ i ∈ r.adv.nonfailed k, ∀ v : Fin 2, ¬ isDeciding E P i v r k) := Iff.rfl
+      (∀ k < m, ∀ i ∈ r.adv.nonfailed k, ∀ v : Fin 2, ¬ isDeciding E P i v r k) := by rfl
 
 /-- Under `t < n`, `dmDecision n t` has a unique first decision round on every run `r`, namely
 `min (t + 1) (n - 1) - waste r.adv`. -/

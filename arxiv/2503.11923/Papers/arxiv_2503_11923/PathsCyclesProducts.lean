@@ -16,23 +16,23 @@ public import PaperLib.Combinatorics.Digraph.RootedForest
 /-!
 # Paths, Cycles, and Regular Color Classes
 
-This module formalizes the first half of Section 1.1 (`Paths, cycles and products`,
-`\label{Sec1}`) of *Bikernels by monochromatic paths* by Dennis J. Diaz-Diaz, Isaías F.
+This module formalizes the first half of Section 1.1 (`Paths, cycles and products`) of
+*Bikernels by monochromatic paths* by Dennis J. Diaz-Diaz, Isaías F.
 de-la-Fuente-Jimenez, Teresa I. Hoekstra-Mendoza, Miguel E. Licona-Velázquez, and Victoria
-Terrones-Segura (`arXiv:2503.11923v1`), covering Proposition 1 (`\label{traybi}`), Lemma 2
-(`\label{ciclo}`), Remark 1 (`\label{clasesdecolor}`), and Theorem 1 (under standard Lean axioms):
+Terrones-Segura (`arXiv:2503.11923v1`), covering Proposition 1, Lemma 2,
+Remark 1, and Theorem 1 (under standard Lean axioms):
 
-1. **Bicolored directed paths (Proposition 1, `\label{traybi}`)**: characterizes when a properly
+1. **Bicolored directed paths (Proposition 1)**: characterizes when a properly
    bicolored directed path `orientedPath n` (`1 ≤ n`)—and any digraph isomorphic to it—admits a
    bikernel by monochromatic paths (`orientedPath_hasBikernel_iff`,
    `orientedPath_hasBikernel_iff_of_iso`), together with the adjacent critical-pair extraction
    `orientedPath_exists_adj_critical_of_not_hasBikernel`.
-2. **Bicolored directed cycles (Lemma 2, `\label{ciclo}`)**: characterizes when a properly
+2. **Bicolored directed cycles (Lemma 2)**: characterizes when a properly
    bicolored directed cycle `directedCycle n` (`2 ≤ n`, and `3 ≤ n` in simple-path form)—and any
    digraph isomorphic to it—admits a unique bikernel (`directedCycle_existsUnique_bikernel_iff`,
    `directedCycle_hasBikernel_iff`, `directedCycle_existsUnique_bikernel_iff_length_le_two`,
    `directedCycle_existsUnique_bikernel_iff_of_iso`).
-3. **Regular color classes (Remark 1, `\label{clasesdecolor}`, and Theorem 1)**: proves that in a
+3. **Regular color classes (Remark 1 and Theorem 1)**: proves that in a
    finite `(2, 2)`-regular bicolored digraph where every vertex has colored out-degrees and
    in-degrees equal to `1`, each color class admits a unique directed 1-factor and a spanning
    decomposition into vertex-disjoint directed cycles
@@ -69,16 +69,16 @@ Terrones-Segura (`arXiv:2503.11923v1`), covering Proposition 1 (`\label{traybi}`
 
 - Formalized version: `arXiv:2503.11923v1` (`main.tex`,
   lines 224–262).
-- Proposition 1 (`\label{traybi}`, lines 225–239): `orientedPath_hasBikernel_iff`,
+- Proposition 1 (lines 225–239): `orientedPath_hasBikernel_iff`,
   `orientedPath_hasBikernel_iff_of_iso`,
   `orientedPath_exists_adj_critical_of_not_hasBikernel`.
-- Lemma 2 (`\label{ciclo}`, lines 240–247): `directedCycle_existsUnique_bikernel_iff`,
+- Lemma 2 (lines 240–247): `directedCycle_existsUnique_bikernel_iff`,
   `directedCycle_hasBikernel_iff`, `directedCycle_hasBikernel_iff_existsUnique`,
   `directedCycle_exists_consec_adj_of_not_hasBikernel`,
   `directedCycle_existsUnique_bikernel_iff_length_le_two`,
   `directedCycle_existsUnique_bikernel_iff_of_iso`, `directedCycle_hasBikernel_iff_of_iso`,
   `directedCycle_existsUnique_bikernel_iff_length_le_two_of_iso`.
-- Remark 1 (`\label{clasesdecolor}`, lines 249–255):
+- Remark 1 (lines 249–255):
   `IsDisjointCycleDecomp`, `existsUnique_isOneFactor_of_outDegree_inDegree_eq_one`,
   `exists_isDisjointCycleDecomp_of_isOneFactor`,
   `regular_existsUnique_oneFactor_and_cycle_decomp`,
@@ -247,7 +247,7 @@ private lemma mapEquiv_sink_arc1_iff (G : BicoloredDigraph V) (e : V ≃ W) :
 
 end Helpers
 
-/-! ### 2. Proposition 1 (`\label{traybi}`): Bicolored Directed Paths -/
+/-! ### 2. Proposition 1: Bicolored Directed Paths -/
 
 section Paths
 
@@ -332,7 +332,7 @@ private lemma orientedPath_color_alt_of_no_consec {n : ℕ} (hn : 2 ≤ n)
       simp only [BicoloredDigraph.colorDigraph_two] at hcontra
       exact (hcontra ⟨h2, hnext⟩).elim
 
-/-- Helper extraction for Theorem 3 (`\label{prodtray}`): if a properly bicolored directed path
+/-- Helper extraction for Theorem 3: if a properly bicolored directed path
 `orientedPath n` (`1 ≤ n`) admits no bikernel, then it contains two adjacent vertices that are
 either both `1`-sinks or both `2`-sources. -/
 theorem orientedPath_exists_adj_critical_of_not_hasBikernel {n : ℕ} (hn : 1 ≤ n)
@@ -446,7 +446,7 @@ theorem orientedPath_exists_adj_critical_of_not_hasBikernel {n : ℕ} (hn : 1 �
         · exact orientedPath_isOneSink_of_arc2 hG hprop hlast2
         · exact (orientedPath_isSink_last hn hG).isOneSink
 
-/-- Proposition 1 (`\label{traybi}`), canonical form on `Digraph.orientedPath n`:
+/-- Proposition 1, canonical form on `Digraph.orientedPath n`:
 a properly bicolored directed path `P_n` (`1 ≤ n`) has a bikernel if and only if it contains no
 monochromatic directed path of `3` or more vertices, `n` is odd, and every arc into a sink has
 color `1`. -/
@@ -601,7 +601,7 @@ theorem orientedPath_hasBikernel_iff {n : ℕ} (hn : 1 ≤ n)
         have hle := hlen .one [w, x, y] hP
         simp at hle
 
-/-- Proposition 1 (`\label{traybi}`), transferred along a digraph isomorphism
+/-- Proposition 1, transferred along a digraph isomorphism
 `e : G.toDigraph.Iso (Digraph.orientedPath n)`. -/
 theorem orientedPath_hasBikernel_iff_of_iso {V : Type*} {n : ℕ} (hn : 1 ≤ n)
     {G : BicoloredDigraph V} (e : G.toDigraph.Iso (Digraph.orientedPath n))
@@ -621,7 +621,7 @@ theorem orientedPath_hasBikernel_iff_of_iso {V : Type*} {n : ℕ} (hn : 1 ≤ n)
 
 end Paths
 
-/-! ### 3. Lemma 2 (`\label{ciclo}`): Bicolored Directed Cycles -/
+/-! ### 3. Lemma 2: Bicolored Directed Cycles -/
 
 section Cycles
 
@@ -962,7 +962,7 @@ theorem directedCycle_hasBikernel_iff {n : ℕ} (hn : 2 ≤ n)
     rw [BicoloredDigraph.hasBikernel_iff]
     exact (directedCycle_even_and_existsUnique_of_no_consec hn hG hprop h).exists
 
-/-- Lemma 2 (`\label{ciclo}`), unique bikernel equivalence on `Digraph.directedCycle n`
+/-- Lemma 2, unique bikernel equivalence on `Digraph.directedCycle n`
 (`2 ≤ n`). -/
 theorem directedCycle_existsUnique_bikernel_iff {n : ℕ} (hn : 2 ≤ n)
     {G : BicoloredDigraph (Fin n)} (hG : G.toDigraph = Digraph.directedCycle n)
@@ -993,7 +993,7 @@ theorem directedCycle_exists_consec_adj_of_not_hasBikernel {n : ℕ} (hn : 2 ≤
   push Not at h
   exact h
 
-/-- Lemma 2 (`\label{ciclo}`), simple-path formulation for `3 ≤ n`: a directed cycle of length
+/-- Lemma 2, simple-path formulation for `3 ≤ n`: a directed cycle of length
 `3 ≤ n` has a unique bikernel if and only if every simple monochromatic path has at most `2`
 vertices (`≤ 1` arc). -/
 theorem directedCycle_existsUnique_bikernel_iff_length_le_two {n : ℕ} (hn : 3 ≤ n)
@@ -1029,7 +1029,7 @@ theorem directedCycle_existsUnique_bikernel_iff_length_le_two {n : ℕ} (hn : 3 
     have := hlen c [x, y, z] hP
     simp at this
 
-/-- Lemma 2 (`\label{ciclo}`), isomorphism-transferred form (`2 ≤ n`). -/
+/-- Lemma 2, isomorphism-transferred form (`2 ≤ n`). -/
 theorem directedCycle_existsUnique_bikernel_iff_of_iso {V : Type*} {n : ℕ} (hn : 2 ≤ n)
     {G : BicoloredDigraph V} (e : G.toDigraph.Iso (Digraph.directedCycle n))
     (hprop : G.IsProperlyBicolored) :
@@ -1083,7 +1083,7 @@ theorem directedCycle_hasBikernel_iff_of_iso {V : Type*} {n : ℕ} (hn : 2 ≤ n
       ((BicoloredDigraph.mapEquiv_isProperlyBicolored_iff G e.toEquiv).mpr hprop),
     mapEquiv_consec_adj_iff]
 
-/-- Lemma 2 (`\label{ciclo}`), simple-path formulation for `3 ≤ n` transferred along an
+/-- Lemma 2, simple-path formulation for `3 ≤ n` transferred along an
 isomorphism `e : G.toDigraph.Iso (Digraph.directedCycle n)`. -/
 theorem directedCycle_existsUnique_bikernel_iff_length_le_two_of_iso {V : Type*} {n : ℕ}
     (hn : 3 ≤ n) {G : BicoloredDigraph V} (e : G.toDigraph.Iso (Digraph.directedCycle n))
@@ -1102,7 +1102,7 @@ theorem directedCycle_existsUnique_bikernel_iff_length_le_two_of_iso {V : Type*}
 
 end Cycles
 
-/-! ### 4. Remark 1 (`\label{clasesdecolor}`) & Theorem 1: `(2, 2)`-Regular Digraphs -/
+/-! ### 4. Remark 1 & Theorem 1: `(2, 2)`-Regular Digraphs -/
 
 section RegularColorClasses
 
@@ -1300,7 +1300,7 @@ theorem exists_isDisjointCycleDecomp_of_isOneFactor {V : Type*} [Fintype V]
   · rintro ⟨C, hCin, k, hk, rfl, rfl⟩
     exact isDirectedCycle_adj_next (hC C hCin) hk
 
-/-- Remark 1 (`\label{clasesdecolor}`), part 1: in a finite `(2, 2)`-regular bicolored digraph in
+/-- Remark 1, part 1: in a finite `(2, 2)`-regular bicolored digraph in
 which every vertex has in-degree `1` and out-degree `1` in each color, each color subdigraph has a
 unique directed 1-factor capturing all its arcs and decomposes into vertex-disjoint directed cycles.
 -/
@@ -1331,7 +1331,7 @@ theorem regular_existsUnique_oneFactor_and_cycle_decomp {V : Type*} [Fintype V]
     ⟨σ₂, ⟨hσ₂, adj_iff_eq_of_isOneFactor_of_outDegree_eq_one h2out hσ₂,
       exists_isDisjointCycleDecomp_of_isOneFactor h2out hσ₂⟩, fun _ h ↦ hu₂ _ h.1⟩⟩
 
-/-- Remark 1 (`\label{clasesdecolor}`), part 2: in a `(2, 2)`-regular bicolored digraph where
+/-- Remark 1, part 2: in a `(2, 2)`-regular bicolored digraph where
 every vertex has colored out-degrees and in-degrees equal to `1`, every bikernel `B` intersects
 every directed cycle of color `1` and every directed cycle of color `2` in a unique vertex. -/
 theorem isBikernel_existsUnique_mem_cycle_of_regular {V : Type*} [Fintype V]

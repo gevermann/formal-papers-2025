@@ -36,8 +36,7 @@ the explicit combined Green's kernel `H_{m, M}`, and the specialization to `T �
 ## Source correspondence
 
 Formalized from `arXiv:2501.11652v2` (`Artigo-reflection-piecewise-periodico-v2.tex`), Section 3
-(compiled lines 249–487): `\label{ex1}`, and
-`\label{final2}`.
+(compiled lines 249–487): Eq. (3.2) and Eq. (3.7).
 
 ## Formalization Notes
 
@@ -406,7 +405,7 @@ theorem combinedKernel_integral_eq {T M : ℝ} (hT : 0 < T) {G : ℝ → ℝ →
     · rw [congr_fun hv_eq_c ⟨truncZero s, truncZero_mem_Icc hs⟩]
     · exact absurd hs hhs
 
-/-! ### Section 3.2: Specialization to `T ∈ (0, 1]` (eq. `\label{final2}`) -/
+/-! ### Section 3.2: Specialization to `T ∈ (0, 1]` (Eq. (3.7)) -/
 
 private theorem setIntegral_pieceInterval_zero_of_le_one {T : ℝ} (hT : 0 < T) (hT1 : T ≤ 1)
     (f : ℝ → ℝ) :

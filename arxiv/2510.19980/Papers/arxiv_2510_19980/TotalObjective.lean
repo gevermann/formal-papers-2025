@@ -66,7 +66,7 @@ Representation Consistency"* (`arXiv:2510.19980v1`,
 
 `neurips_2025.tex` (`arXiv:2510.19980v1`):
 
-* Section 4.3 (`\label{sec:total_loss}`, Equation (14), lines 455–477) & Section 5.1 (line 497):
+* Section 4.3 (Equation (14), lines 455–477) & Section 5.1 (line 497):
   `Optimization.defaultLambdaAML`, `Optimization.defaultLambdaESP`, `Optimization.amrcTotalLoss`,
   `Optimization.amrcTotalLoss_nonneg`, `Optimization.predLoss_le_amrcTotalLoss`,
   `Optimization.amrcTotalLoss_eq_zero_iff`, `Optimization.batchPredMSE`,
@@ -75,7 +75,7 @@ Representation Consistency"* (`arXiv:2510.19980v1`,
   `Optimization.batchThreeStageAmrcTotalLoss_eq_zero_iff`,
   `Optimization.batchThreeStageAmrcTotalLoss_sampled_eq_zero_iff`,
   `Optimization.exists_endToEnd_amrc_witness`.
-* Section 5.3 (`\label{subsec:ablation}`, lines 642–695):
+* Section 5.3 (lines 642–695):
   `Optimization.amrcTotalLoss_default_weights`, `Optimization.amrcTotalLoss_baseline`,
   `Optimization.amrcTotalLoss_amlOnly`, `Optimization.amrcTotalLoss_espOnly`,
   `Optimization.amrcTotalLoss_synergy_decomp`.
@@ -83,7 +83,7 @@ Representation Consistency"* (`arXiv:2510.19980v1`,
   `Optimization.batchThreeStageAmrcTotalLoss_deactivated_aml`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_19980.Optimization
 
@@ -94,13 +94,15 @@ open scoped Matrix Matrix.Norms.Frobenius InnerProductSpace
 /-- Default Adaptive Masking Loss weight `lambdaAML = 1` used in benchmark training. -/
 def defaultLambdaAML : ℝ := 1
 
-theorem defaultLambdaAML_def : defaultLambdaAML = 1 :=
+theorem defaultLambdaAML_def : defaultLambdaAML = 1 := by
+  unfold defaultLambdaAML
   rfl
 
 /-- Default Embedding-Similarity Penalty weight `lambdaESP = 1` used in benchmark training. -/
 def defaultLambdaESP : ℝ := 1
 
-theorem defaultLambdaESP_def : defaultLambdaESP = 1 :=
+theorem defaultLambdaESP_def : defaultLambdaESP = 1 := by
+  unfold defaultLambdaESP
   rfl
 
 /-- Overall AMRC training objective `predLoss + lambdaAML * aml + lambdaESP * esp` combining
@@ -110,7 +112,8 @@ def amrcTotalLoss (predLoss aml esp lambdaAML lambdaESP : ℝ) : ℝ :=
 
 theorem amrcTotalLoss_def (predLoss aml esp lambdaAML lambdaESP : ℝ) :
     amrcTotalLoss predLoss aml esp lambdaAML lambdaESP =
-      predLoss + lambdaAML * aml + lambdaESP * esp :=
+      predLoss + lambdaAML * aml + lambdaESP * esp := by
+  unfold amrcTotalLoss
   rfl
 
 @[simp, grind =]
@@ -169,7 +172,8 @@ theorem batchPredMSE_def {n L H D : ℕ}
     (f : Matrix (Fin L) (Fin D) ℝ → Matrix (Fin H) (Fin D) ℝ)
     (X : Fin n → Matrix (Fin L) (Fin D) ℝ)
     (Y : Fin n → Matrix (Fin H) (Fin D) ℝ) :
-    batchPredMSE f X Y = (1 / (n : ℝ)) * ∑ i : Fin n, sampleMSE (f (X i)) (Y i) :=
+    batchPredMSE f X Y = (1 / (n : ℝ)) * ∑ i : Fin n, sampleMSE (f (X i)) (Y i) := by
+  unfold batchPredMSE
   rfl
 
 /-- Mini-batch prediction MSE `batchPredMSE f X Y` is non-negative. -/
@@ -211,7 +215,8 @@ theorem optimalSampledMaskLen_def {n m L H D : ℕ} (hm : 0 < m)
     (Y : Fin n → Matrix (Fin H) (Fin D) ℝ) (i : Fin n) :
     optimalSampledMaskLen hm f k X Y i =
       k i (optimalMaskVariant hm (unmaskedVariantLoss sampleMSE f (X i) (Y i))
-        (maskedVariantLoss sampleMSE f (k i) (X i) (Y i))) :=
+        (maskedVariantLoss sampleMSE f (k i) (X i) (Y i))) := by
+  unfold optimalSampledMaskLen
   rfl
 
 /-- When all sampled mask candidates lie in `{1, ..., L}`, `optimalSampledMaskLen` also lies in
@@ -237,7 +242,7 @@ theorem optimalSampledMaskLen_spec {n m L H D : ℕ} (hm : 0 < m)
       IsMaxOn (fun s ↦ unmaskedVariantLoss sampleMSE f (X i) (Y i) -
         maskedVariantLoss sampleMSE f (k i) (X i) (Y i) s)
         (Finset.univ : Finset (Fin m)) sStar :=
-  ⟨_, rfl, optimalMaskVariant_spec hm _ _⟩
+  ⟨_, by unfold optimalSampledMaskLen; rfl, optimalMaskVariant_spec hm _ _⟩
 
 /-- Mini-batch three-stage Adaptive Masking Loss averaging `threeStageAmlLoss` over `n` samples
 with per-sample mask candidate tuples `k i : Fin m → ℕ` and optimal mask lengths `kStar i : ℕ`. -/
@@ -260,8 +265,10 @@ theorem batchThreeStageAmlLoss_def {n m L D LE DE LB DB H : ℕ} (hm : 0 < m)
       (1 / (n : ℝ)) * ∑ i : Fin n,
         threeStageAmlLoss F (sampleMSE (F.forward (X i)) (Y i))
           (minSampledLoss hm (maskedVariantLoss sampleMSE F.forward (k i) (X i) (Y i)))
-          (kStar i) (X i) :=
-  rfl
+          (kStar i) (X i) := by
+  unfold batchThreeStageAmlLoss
+  exact (rfl : (1 / (n : ℝ)) * ∑ i : Fin n,
+    threeStageAmlLoss F (sampleMSE (F.forward (X i)) (Y i)) _ _ _ = _)
 
 /-- Mini-batch three-stage Adaptive Masking Loss is non-negative. -/
 theorem batchThreeStageAmlLoss_nonneg {n m L D LE DE LB DB H : ℕ} (hm : 0 < m)
@@ -272,7 +279,7 @@ theorem batchThreeStageAmlLoss_nonneg {n m L D LE DE LB DB H : ℕ} (hm : 0 < m)
     0 ≤ batchThreeStageAmlLoss hm F k kStar X Y := by
   rw [batchThreeStageAmlLoss_def]
   exact mul_nonneg (by positivity)
-    (Finset.sum_nonneg fun _ _ ↦ threeStageAmlLoss_nonneg _ _ _ _ _)
+    (Finset.sum_nonneg fun _ _ ↦ threeStageAmlLoss_nonneg F _ _ _ _)
 
 /-- Full mini-batch AMRC training objective combining mini-batch prediction MSE, mini-batch
 three-stage AML loss, and mini-batch Embedding-Similarity Penalty `espLoss` on encoder embeddings
@@ -296,8 +303,11 @@ theorem batchThreeStageAmrcTotalLoss_def {n m L D LE LB DB H : ℕ} (hm : 0 < m)
     batchThreeStageAmrcTotalLoss hm F k kStar X Y lambdaAML lambdaESP =
       amrcTotalLoss (batchPredMSE F.forward X Y)
         (batchThreeStageAmlLoss hm F k kStar X Y)
-        (espLoss (fun i ↦ F.embed (X i)) Y) lambdaAML lambdaESP :=
-  rfl
+        (espLoss (fun i ↦ F.embed (X i)) Y) lambdaAML lambdaESP := by
+  unfold batchThreeStageAmrcTotalLoss
+  exact (rfl : amrcTotalLoss (batchPredMSE F.forward X Y)
+    (batchThreeStageAmlLoss hm F k kStar X Y)
+    (espLoss (fun i ↦ F.embed (X i)) Y) lambdaAML lambdaESP = _)
 
 /-- For non-negative regularization weights `0 ≤ lambdaAML` and `0 ≤ lambdaESP`, the full mini-batch
 AMRC objective `batchThreeStageAmrcTotalLoss` is non-negative. -/
@@ -309,8 +319,9 @@ theorem batchThreeStageAmrcTotalLoss_nonneg {n m L D LE LB DB H : ℕ} (hm : 0 <
     {lambdaAML lambdaESP : ℝ} (hAML : 0 ≤ lambdaAML) (hESP : 0 ≤ lambdaESP) :
     0 ≤ batchThreeStageAmrcTotalLoss hm F k kStar X Y lambdaAML lambdaESP := by
   rw [batchThreeStageAmrcTotalLoss_def]
-  exact amrcTotalLoss_nonneg (batchPredMSE_nonneg _ _ _)
-    (batchThreeStageAmlLoss_nonneg hm _ _ _ _ _) (espLoss_nonneg _ _) hAML hESP
+  exact amrcTotalLoss_nonneg (batchPredMSE_nonneg F.forward X Y)
+    (batchThreeStageAmlLoss_nonneg hm F _ _ _ _)
+    (espLoss_nonneg (fun i ↦ F.embed (X i)) Y) hAML hESP
 
 /-! ### Ablation Study Configurations and Limitation 1 Deactivation -/
 

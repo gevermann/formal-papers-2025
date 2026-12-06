@@ -25,7 +25,6 @@ The paper analyzes continuous-time gradient flow and discrete-time gradient desc
 
 ## Module Structure
 
-- [`Papers/arxiv_2501_14440.lean`](Papers/arxiv_2501_14440/): Top-level module exporting all declarations.
 - [`Papers/arxiv_2501_14440/Defs.lean`](Papers/arxiv_2501_14440/Defs.lean): Core definitions (`IsGraphShiftOperator`, `Weights`, `layerRep`, `linearGNN`, `weightProduct`, `IsNonIncreasingHidden`, `IsFullRank`, `minSingularValue`, `smallestPosSingularValue`, `matrixMoorePenrose`, `colSpaceProj`, `trainingLoss`, `optimalTrainingLoss`, `relativeLoss`, `partialGradLoss`, `IsGradientFlow`, `gradDescentIter`, `IsBalanced`, `weightEnergy`, `IsMinEnergyFactorization`).
 - [`Papers/arxiv_2501_14440/MatrixPreliminaries.lean`](Papers/arxiv_2501_14440/MatrixPreliminaries.lean): Example 2.2 (`optimalTrainingLoss_eq_colSpaceProj`), Lemmas 2.3–2.5, $C^\infty$ smoothness (`contDiff_lossOnWeightVec`), and explicit partial-gradient formulas (`partialGradLoss_eq`, `norm_partialGradLoss_first_sq_ge`).
 - [`Papers/arxiv_2501_14440/GradientFlow.lean`](Papers/arxiv_2501_14440/GradientFlow.lean): Theorem 3.2 (`chatterjee_localPL_gradientFlow`), Theorem 3.1 (`gradientFlow_convergence`, `gradientFlow_convergence_of_zero_first_layer`), Remark 3.3 (`diagonal_init_convergence`), and Remark 3.4 witness (`gradientFlow_rankDeficient_shift_witness`).

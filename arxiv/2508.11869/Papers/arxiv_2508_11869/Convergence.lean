@@ -10,30 +10,40 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_11869.Algorithms
+public import Papers.arxiv_2508_11869.Network
+public import Papers.arxiv_2508_11869.WolfeContraction
 
 import Mathlib.Analysis.SpecificLimits.Basic
 import TauCeti.Topology.Algebra.Module.WeakSpace
 
 /-!
-# Convergence Analysis of Classical Douglas–Rachford, Lemma 3, and Corollary 1
+# Convergence of Classical DR, Lemma 4, Corollary 5, and Conditional Proposition 1
 
 Formalization of Section 3.2 (Algorithm 1 convergence and $\mathcal{O}(1/k)$ residual rate),
-Appendix A Lemma 3 (`lem:conv_repl`), and Appendix A Corollary 1 (`cor:5-2`, Combettes 2004
-Corollary 5.2) of Xiong et al., *Solving Quadratic Programs via Deep Unrolled Douglas-Rachford
-Splitting* (`arXiv:2508.11869v1`), verified under standard Lean axioms:
+Appendix A Lemma 4 (`lem:conv_repl`), Appendix A Corollary 5 (`cor:5-2`, Combettes 2004
+Corollary 5.2), and conditional convergence of Algorithm 2 (`alg:replaced`, Proposition 1,
+`prop:convergence`) and Algorithm 3 (`alg:network`) under summable shadow increments in
+Xiong et al., *Solving Quadratic Programs via Deep Unrolled Douglas-Rachford Splitting*
+(`arXiv:2508.11869v1`), verified under standard Lean axioms:
 
-1. **Lemma 3 (`lem:conv_repl`, `main.tex:822-885`)**: Lipschitz bound $L^k = \eta^k
+1. **Lemma 4 (`lem:conv_repl`, `main.tex:822-885`)**: Lipschitz bound $L^k = \eta^k
    L_{\mathrm{op}}$ and strong monotonicity $m^k = \eta^k$ of $\Phi_k$, nonexpansiveness of
    $2\Phi_k - \mathrm{Id}$ under $0 \le \eta^k \le 1 / L_{\mathrm{op}}^2$ (assumed in
    `main.tex:871-872`, with nonsymmetric eigenvalue notation repaired via
    $1 / L_{\mathrm{op}}^2$), firm nonexpansiveness of $T_k$,
    $\sum_{k \in \mathbb{N}} \|T_k(w^k) - w^k\|^2 < \infty$, and $\|w^{k+1} - w^k\| \to 0$.
-2. **Corollary 1 (`cor:5-2`, Combettes 2004 Corollary 5.2, `main.tex:887-901`)**: weak convergence
+   (Existing public identifiers retain the `lemma3_*` prefix for downstream stability.)
+2. **Corollary 5 (`cor:5-2`, Combettes 2004 Corollary 5.2, `main.tex:887-901`)**: weak convergence
    of inexact Douglas–Rachford iterations with $\sum_k \nu_k (\|a_k\| + \|b_k\|) < \infty$.
+   (Existing public identifier retains the `corollary1_*` prefix for downstream stability.)
 3. **Classical DR convergence & $\mathcal{O}(1/k)$ rate (`alg:dr`, `main.tex:254-256`)**: PEP
    bound $\|w^{k+1} - w^k\|^2 \le \frac{k^k}{(k+1)^{k+1}} \|w^*\|^2$, $\mathcal{O}(1/k)$ rate,
    and strong convergence of $u^k$, $x^k$, and $y^k$ to a KKT and primal optimal solution.
+4. **Conditional Proposition 1 & Algorithm 3 recovery (`prop:convergence`, `main.tex:320-324,
+   365-366, 983-1022`)**: under Wolfe line search and the missing shadow-increment summability
+   hypothesis $\sum_k \|w^{k+1} - w^k\| < +\infty$, both Algorithm 2 (`drgdSeq`, `drgdSeqFrom`)
+   and its emulated $L$-layer DR-GD Net (`drgdNetEmulateRun`, `drgdNetForward`) converge to a
+   KKT and primal optimal solution.
 
 ## Main declarations
 
@@ -43,16 +53,19 @@ Splitting* (`arXiv:2508.11869v1`), verified under standard Lean axioms:
   `norm_sub_fixedPoint_sq_le_of_isFirmlyNonexpansive`, `lemma3_summable_step_norm_sq`,
   `lemma3_tendsto_step_zero`, `corollary1_combettes_inexactDR`,
   `tendsto_of_tendsto_toWeakSpace_euclidean`, `drSeq_step_norm_sq_le_of_fixedPoint`,
-  `drSeq_step_norm_sq_rate`, `drSeq_convergence`.
+  `drSeq_step_norm_sq_rate`, `drSeq_convergence`,
+  `drgdSeqFrom_convergence_of_summable_diff`, `proposition1_convergence_of_summable_diff`,
+  `drgdNet_convergence_of_summable_diff`, `drgdNet_zeroInit_convergence_of_summable_diff`.
 
 ## Formalization Notes
 
-In `main.tex:855-872`, Lemma 3 uses $\lambda_{\max}(I+M)$ and $\lambda_{\min}(I+M)$ although
-$I+M$ is nonsymmetric for $A \ne 0$, and assumes $\eta^k < \lambda_{\min}(I+M) /
-\lambda_{\max}^2(I+M)$ in the proof while omitting that bound from the statement
-(`main.tex:822-836`). We repair the constants to $L_{\mathrm{op}} = \max(1, \|I+M\|)$ and $1$
-($\langle (I+M)^\top v, v \rangle \ge \|v\|^2$) and state $0 \le \eta^k \le 1 / L_{\mathrm{op}}^2$
-explicitly in `lemma3_summable_step_norm_sq` and `lemma3_tendsto_step_zero`.
+In `main.tex:855-872`, Lemma 4 (`lem:conv_repl`) uses $\lambda_{\max}(I+M)$ and
+$\lambda_{\min}(I+M)$ although $I+M$ is nonsymmetric for $A \ne 0$, and assumes
+$\eta^k < \lambda_{\min}(I+M) / \lambda_{\max}^2(I+M)$ in the proof while omitting that bound
+from the statement (`main.tex:822-836`). We repair the constants to $L_{\mathrm{op}} =
+\max(1, \|I+M\|)$ and $1$ ($\langle (I+M)^\top v, v \rangle \ge \|v\|^2$) and state
+$0 \le \eta^k \le 1 / L_{\mathrm{op}}^2$ explicitly in `lemma3_summable_step_norm_sq` and
+`lemma3_tendsto_step_zero`.
 -/
 
 public section
@@ -62,7 +75,7 @@ open scoped InnerProductSpace
 
 namespace Papers.arxiv_2508_11869
 
-/-! ### Operator Bounds & Lemma 3 (`lem:conv_repl`, `main.tex:822-885`) -/
+/-! ### Operator Bounds & Lemma 4 (`lem:conv_repl`, `main.tex:822-885`) -/
 
 section Lemma3Convergence
 
@@ -199,7 +212,7 @@ theorem norm_sub_fixedPoint_sq_le_of_isFirmlyNonexpansive {H : Type*}
   have hfirm := hT.isStronglyQuasiNonexpansive_one w wStar hwStar
   rwa [one_mul, norm_sub_rev w (T w)] at hfirm
 
-/-- **Lemma 3 (Part 1)** (`\label{lem:conv_repl}`, `main.tex:822-880`):
+/-- **Lemma 4 (Part 1)** (`lem:conv_repl`, `main.tex:822-880`):
 when $0 \le \eta^k \le 1 / L_{\mathrm{op}}^2$ (`main.tex:871-872`) and there exists a common fixed
 point $w^* \in \bigcap_{k \in \mathbb{N}} \mathrm{Fix}(T_k)$, the squared step residuals
 are summable: $\sum_{k \in \mathbb{N}} \|T_k(w^k) - w^k\|^2 < +\infty$. -/
@@ -234,7 +247,7 @@ theorem lemma3_summable_step_norm_sq {n m : ℕ} {P : Matrix (Fin n) (Fin n) ℝ
         Finset.sum_range_sub' (fun k ↦ ‖w k - wStar‖ ^ 2) N
     _ ≤ ‖w 0 - wStar‖ ^ 2 := sub_le_self _ (sq_nonneg _)
 
-/-- **Lemma 3 (Part 2)** (`\label{lem:conv_repl}`, `main.tex:834` & `883`):
+/-- **Lemma 4 (Part 2)** (`lem:conv_repl`, `main.tex:834` & `883`):
 $\|w^{k+1} - w^k\| \to 0$ as $k \to \infty$ when $0 \le \eta^k \le 1 / L_{\mathrm{op}}^2$
 (`main.tex:871-872`) and a common fixed point exists. -/
 theorem lemma3_tendsto_step_zero {n m : ℕ} {P : Matrix (Fin n) (Fin n) ℝ}
@@ -255,11 +268,11 @@ theorem lemma3_tendsto_step_zero {n m : ℕ} {P : Matrix (Fin n) (Fin n) ℝ}
 
 end Lemma3Convergence
 
-/-! ### Corollary 1 (`cor:5-2`, Combettes 2004 Corollary 5.2, `main.tex:887-901`) -/
+/-! ### Corollary 5 (`cor:5-2`, Combettes 2004 Corollary 5.2, `main.tex:887-901`) -/
 
 section Corollary1Combettes
 
-/-- **Corollary 1** (`\label{cor:5-2}`, Corollary 5.2 of Combettes 2004, `main.tex:887-901`):
+/-- **Corollary 5** (`cor:5-2`, Corollary 5.2 of Combettes 2004, `main.tex:887-901`):
 for maximal monotone operators $A, B$ on a Hilbert space $\mathcal{H}$ with
 $0 \in (A + B)^{-1}(0)$ feasible, $\gamma > 0$, $\nu_k \in (0, 2)$ with
 $\sum_{k \in \mathbb{N}} \nu_k(2 - \nu_k) = +\infty$, and
@@ -573,6 +586,225 @@ theorem drSeq_convergence {n m : ℕ} {P : Matrix (Fin n) (Fin n) ℝ}
     dualLin.continuous_of_finiteDimensional.tendsto uStar |>.comp hu_tendsto⟩
 
 end ClassicalDRConvergence
+
+/-! ### Conditional Proposition 1 & Algorithm 3 Recovery
+  (`prop:convergence`, `main.tex:320-324, 365-366, 983-1022`) -/
+
+section ConditionalProposition1
+
+/-- Conditional convergence of Algorithm 2 (`alg:replaced`) from an arbitrary initial state `st₀`
+under the Wolfe line-search conditions (`eq:line_search1`, `eq:line_search2`) and summable shadow
+increments $\sum_{k \in \mathbb{N}} \|w^{k+1} - w^k\| < +\infty$ (`main.tex:983-1022`).
+As shown in `Counterexamples.lean`, this summability hypothesis cannot be deduced unconditionally
+from the Wolfe conditions alone. -/
+theorem drgdSeqFrom_convergence_of_summable_diff {n m : ℕ} {P : Matrix (Fin n) (Fin n) ℝ}
+    (hP : P.PosSemidef) (A : Matrix (Fin m) (Fin n) ℝ)
+    (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₁₂ : c₁ < c₂) (hc₂ : c₂ < 1)
+    {η : ℕ → ℝ} (hη : ∀ k, 0 < η k) (st₀ : DRGDState n m)
+    (hsol : ∃ u₀ : EuclideanSpace ℝ (Fin n ⊕ Fin m),
+      -(kktLinOp P A u₀ + kktVec c b) ∈ Optimization.normalCone (kktCone n m) u₀)
+    (hwolfe : ∀ k, SatisfiesWolfeConditions P A c b
+      (drgdSeqFrom P A c b η st₀ k).w (drgdSeqFrom P A c b η st₀ k).uTilde c₁ c₂ (η k))
+    (hw_sum : Summable (fun k ↦
+      ‖(drgdSeqFrom P A c b η st₀ (k + 1)).w - (drgdSeqFrom P A c b η st₀ k).w‖)) :
+    ∃ uStar : EuclideanSpace ℝ (Fin n ⊕ Fin m),
+      -(kktLinOp P A uStar + kktVec c b) ∈ Optimization.normalCone (kktCone n m) uStar ∧
+      IsConicQPKKT P c A b (kktPrimal uStar)
+        (b - Matrix.toEuclideanLin A (kktPrimal uStar)) (kktDual uStar) ∧
+      IsConicQPPrimalOpt P c A b (kktPrimal uStar)
+        (b - Matrix.toEuclideanLin A (kktPrimal uStar)) ∧
+      Tendsto (fun k ↦ (drgdSeqFrom P A c b η st₀ k).u) atTop (𝓝 uStar) ∧
+      Tendsto (fun k ↦ kktPrimal (drgdSeqFrom P A c b η st₀ k).u)
+        atTop (𝓝 (kktPrimal uStar)) ∧
+      Tendsto (fun k ↦ kktDual (drgdSeqFrom P A c b η st₀ k).u)
+        atTop (𝓝 (kktDual uStar)) := by
+  let rho := Real.sqrt (1 - 2 * c₁ * (1 - c₂) / idAddKktLinOpNormBound P A ^ 2)
+  have hwolfe0 := wolfe_leastSquares_residual_contraction hP A c b
+    (drgdSeqFrom P A c b η st₀ 0).w (drgdSeqFrom P A c b η st₀ 0).uTilde
+    hc₁ hc₁₂ hc₂ (hη 0) (hwolfe 0)
+  have hrho0 : 0 ≤ rho := hwolfe0.1
+  have hrho1 : rho < 1 := hwolfe0.2.1
+  have hcontract : ∀ k,
+      ‖idAddKktLinOp P A (drgdSeqFrom P A c b η st₀ (k + 1)).uTilde -
+          ((drgdSeqFrom P A c b η st₀ k).w - kktVec c b)‖ ≤
+        rho * ‖idAddKktLinOp P A (drgdSeqFrom P A c b η st₀ k).uTilde -
+          ((drgdSeqFrom P A c b η st₀ k).w - kktVec c b)‖ := by
+    intro k
+    have hc := (wolfe_leastSquares_residual_contraction hP A c b
+      (drgdSeqFrom P A c b η st₀ k).w (drgdSeqFrom P A c b η st₀ k).uTilde
+      hc₁ hc₁₂ hc₂ (hη k) (hwolfe k)).2.2
+    simpa [drgdSeqFrom_succ, drgdStep_uTilde] using hc
+  have herr_norm : Summable (fun k ↦ ‖drgdResolventErrorFrom P A c b η st₀ k‖) :=
+    summable_resolvent_errorFrom_of_summable_diff hP A c b st₀ hrho0 hrho1 hcontract hw_sum
+  let Aop := VariationalAnalysis.convexNormalCone (kktCone n m)
+  let Bop := MonotoneOperator.shiftValOp
+    (MonotoneOperator.ofFun (fun u ↦ kktLinOp P A u)) (kktVec c b)
+  obtain ⟨hA, hB⟩ := kktOp_maximalMonotone hP A (kktVec c b)
+  have hzer := zeroSet_opAdd_kkt_nonempty P A c b hsol
+  have hdiv : ¬ Summable (fun _ : ℕ ↦ (1 : ℝ) * (2 - 1)) := by
+    norm_num
+    rw [summable_const_iff]
+    exact one_ne_zero
+  have herr_sum : Summable (fun k ↦
+      (1 : ℝ) * (‖(0 : EuclideanSpace ℝ (Fin n ⊕ Fin m))‖ +
+        ‖drgdResolventErrorFrom P A c b η st₀ k‖)) := by
+    simpa only [norm_zero, zero_add, one_mul] using herr_norm
+  have hstep : ∀ k, (drgdSeqFrom P A c b η st₀ (k + 1)).w =
+      (drgdSeqFrom P A c b η st₀ k).w + (1 : ℝ) •
+        (MonotoneOperator.resolvent Aop 1
+          ((2 : ℝ) • (MonotoneOperator.resolvent Bop 1 (drgdSeqFrom P A c b η st₀ k).w +
+            drgdResolventErrorFrom P A c b η st₀ k) -
+            (drgdSeqFrom P A c b η st₀ k).w) + 0 -
+          (MonotoneOperator.resolvent Bop 1 (drgdSeqFrom P A c b η st₀ k).w +
+            drgdResolventErrorFrom P A c b η st₀ k)) :=
+    fun k ↦ drgdSeqFrom_w_succ_eq_inexactDR hP A c b η st₀ k
+  obtain ⟨wStar, ⟨hwStar_fix, huStar_zer, hw_weak⟩, _⟩ :=
+    corollary1_combettes_inexactDR (x := fun k ↦ (drgdSeqFrom P A c b η st₀ k).w)
+      hA hB hzer zero_lt_one (fun _ ↦ ⟨zero_lt_one, one_lt_two⟩) hdiv herr_sum hstep
+  have hw_strong : Tendsto (fun k ↦ (drgdSeqFrom P A c b η st₀ k).w) atTop (𝓝 wStar) :=
+    tendsto_of_tendsto_toWeakSpace_euclidean hw_weak
+  let uStar := MonotoneOperator.resolvent Bop 1 wStar
+  have huStar_eq_inv : uStar = invIdAddKktLinOp P A (wStar - kktVec c b) :=
+    resolvent_kktAffineOp_eq_invIdAdd hP A c b wStar
+  have herr_zero : Tendsto (fun k ↦ drgdResolventErrorFrom P A c b η st₀ k) atTop (𝓝 0) :=
+    tendsto_zero_iff_norm_tendsto_zero.mpr herr_norm.tendsto_atTop_zero
+  have huT_succ : Tendsto (fun k ↦ (drgdSeqFrom P A c b η st₀ (k + 1)).uTilde)
+      atTop (𝓝 uStar) := by
+    have heq : (fun k ↦ (drgdSeqFrom P A c b η st₀ (k + 1)).uTilde) =
+        (fun k ↦ invIdAddKktLinOp P A ((drgdSeqFrom P A c b η st₀ k).w - kktVec c b) +
+          drgdResolventErrorFrom P A c b η st₀ k) := by
+      ext k; simp [drgdResolventErrorFrom_apply]
+    rw [heq, huStar_eq_inv, ← add_zero (invIdAddKktLinOp P A (wStar - kktVec c b))]
+    exact ((invIdAddKktLinOp P A).continuous.tendsto _ |>.comp
+      (hw_strong.sub tendsto_const_nhds)).add herr_zero
+  have huStar_proj : projKktCone (2 • uStar - wStar) = uStar := by
+    rw [huStar_eq_inv]
+    exact drStep_fixedPoint_norm_proj_eq hP A c b hwStar_fix
+  have hu_succ : Tendsto (fun k ↦ (drgdSeqFrom P A c b η st₀ (k + 1)).u) atTop (𝓝 uStar) := by
+    have heq : (fun k ↦ (drgdSeqFrom P A c b η st₀ (k + 1)).u) =
+        (fun k ↦ projKktCone (2 • (drgdSeqFrom P A c b η st₀ (k + 1)).uTilde -
+          (drgdSeqFrom P A c b η st₀ k).w)) := by
+      ext k; simp [drgdSeqFrom_succ, drgdStep_u, drgdStep_uTilde]
+    rw [heq, ← huStar_proj]
+    exact (continuous_projKktCone n m).tendsto _ |>.comp
+      ((tendsto_const_nhds.smul huT_succ).sub hw_strong)
+  have hu_tendsto : Tendsto (fun k ↦ (drgdSeqFrom P A c b η st₀ k).u) atTop (𝓝 uStar) :=
+    (tendsto_add_atTop_iff_nat 1).mp hu_succ
+  have huStar_inc := kktInclusion_of_mem_zeroSet_opAdd P A c b huStar_zer
+  have hkkt : IsConicQPKKT P c A b (kktPrimal uStar)
+      (b - Matrix.toEuclideanLin A (kktPrimal uStar)) (kktDual uStar) :=
+    (mem_kktInclusion_iff_isConicQPKKT P c A b uStar).mp huStar_inc
+  let primalLin : EuclideanSpace ℝ (Fin n ⊕ Fin m) →ₗ[ℝ] EuclideanSpace ℝ (Fin n) :=
+    { toFun := kktPrimal, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+  let dualLin : EuclideanSpace ℝ (Fin n ⊕ Fin m) →ₗ[ℝ] EuclideanSpace ℝ (Fin m) :=
+    { toFun := kktDual, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+  exact ⟨uStar, huStar_inc, hkkt, conicQPPrimalOpt_of_kkt hP A c b hkkt, hu_tendsto,
+    primalLin.continuous_of_finiteDimensional.tendsto uStar |>.comp hu_tendsto,
+    dualLin.continuous_of_finiteDimensional.tendsto uStar |>.comp hu_tendsto⟩
+
+/-- **Conditional Proposition 1** (`prop:convergence`, `main.tex:320-324, 983-1022`):
+for Algorithm 2 (`alg:replaced`, initialized at $w^0 = \tilde{u}^0 = 0$) under the Wolfe
+conditions (`eq:line_search1`, `eq:line_search2`), if a KKT/inclusion solution exists and
+$\sum_{k \in \mathbb{N}} \|w^{k+1} - w^k\| < +\infty$, then $\{u^k\}$, $\{x^k\}$, and $\{y^k\}$
+converge to a KKT and primal optimal solution $u^* = (x^*, y^*)$ of (`eq:inclusion`) and
+(`eq:qcp`). -/
+theorem proposition1_convergence_of_summable_diff {n m : ℕ} {P : Matrix (Fin n) (Fin n) ℝ}
+    (hP : P.PosSemidef) (A : Matrix (Fin m) (Fin n) ℝ)
+    (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₁₂ : c₁ < c₂) (hc₂ : c₂ < 1)
+    {η : ℕ → ℝ} (hη : ∀ k, 0 < η k)
+    (hsol : ∃ u₀ : EuclideanSpace ℝ (Fin n ⊕ Fin m),
+      -(kktLinOp P A u₀ + kktVec c b) ∈ Optimization.normalCone (kktCone n m) u₀)
+    (hwolfe : ∀ k, SatisfiesWolfeConditions P A c b
+      (drgdSeq P A c b η k).w (drgdSeq P A c b η k).uTilde c₁ c₂ (η k))
+    (hw_sum : Summable (fun k ↦
+      ‖(drgdSeq P A c b η (k + 1)).w - (drgdSeq P A c b η k).w‖)) :
+    ∃ uStar : EuclideanSpace ℝ (Fin n ⊕ Fin m),
+      -(kktLinOp P A uStar + kktVec c b) ∈ Optimization.normalCone (kktCone n m) uStar ∧
+      IsConicQPKKT P c A b (kktPrimal uStar)
+        (b - Matrix.toEuclideanLin A (kktPrimal uStar)) (kktDual uStar) ∧
+      IsConicQPPrimalOpt P c A b (kktPrimal uStar)
+        (b - Matrix.toEuclideanLin A (kktPrimal uStar)) ∧
+      Tendsto (fun k ↦ (drgdSeq P A c b η k).u) atTop (𝓝 uStar) ∧
+      Tendsto (fun k ↦ kktPrimal (drgdSeq P A c b η k).u) atTop (𝓝 (kktPrimal uStar)) ∧
+      Tendsto (fun k ↦ kktDual (drgdSeq P A c b η k).u) atTop (𝓝 (kktDual uStar)) :=
+  drgdSeqFrom_convergence_of_summable_diff hP A c b hc₁ hc₁₂ hc₂ hη (drgdInitState n m)
+    hsol hwolfe hw_sum
+
+/-- Conditional solution recovery for the emulated $L$-layer Algorithm 3 (`alg:network`,
+`main.tex:335, 365-366`) initialized at `drgdNetInit c b 1` under Wolfe line search and
+summable shadow increments. -/
+theorem drgdNet_convergence_of_summable_diff {n m : ℕ} {P : Matrix (Fin n) (Fin n) ℝ}
+    (hP : P.PosSemidef) (A : Matrix (Fin m) (Fin n) ℝ)
+    (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₁₂ : c₁ < c₂) (hc₂ : c₂ < 1)
+    {η : ℕ → ℝ} (hη : ∀ k, 0 < η k)
+    (hsol : ∃ u₀ : EuclideanSpace ℝ (Fin n ⊕ Fin m),
+      -(kktLinOp P A u₀ + kktVec c b) ∈ Optimization.normalCone (kktCone n m) u₀)
+    (hwolfe : ∀ k, SatisfiesWolfeConditions P A c b
+      (drgdSeqFrom P A c b η (drgdNetInitState c b) k).w
+      (drgdSeqFrom P A c b η (drgdNetInitState c b) k).uTilde c₁ c₂ (η k))
+    (hw_sum : Summable (fun k ↦
+      ‖(drgdSeqFrom P A c b η (drgdNetInitState c b) (k + 1)).w -
+        (drgdSeqFrom P A c b η (drgdNetInitState c b) k).w‖)) :
+    ∃ uStar : EuclideanSpace ℝ (Fin n ⊕ Fin m),
+      -(kktLinOp P A uStar + kktVec c b) ∈ Optimization.normalCone (kktCone n m) uStar ∧
+      IsConicQPKKT P c A b (kktPrimal uStar)
+        (b - Matrix.toEuclideanLin A (kktPrimal uStar)) (kktDual uStar) ∧
+      IsConicQPPrimalOpt P c A b (kktPrimal uStar)
+        (b - Matrix.toEuclideanLin A (kktPrimal uStar)) ∧
+      Tendsto (fun L ↦ colMatrixToVec
+          ((drgdNetEmulateRun P A c b η L).u * (1 : Matrix (Fin 1) (Fin 1) ℝ)))
+        atTop (𝓝 uStar) ∧
+      Tendsto (fun L ↦ colMatrixToVec (drgdNetForward P A c b (drgdNetEmulationArch n m L η)))
+        atTop (𝓝 uStar) := by
+  obtain ⟨uStar, hinc, hkkt, hopt, hu, _, _⟩ :=
+    drgdSeqFrom_convergence_of_summable_diff hP A c b hc₁ hc₁₂ hc₂ hη (drgdNetInitState c b)
+      hsol hwolfe hw_sum
+  have hemu : (fun L ↦ colMatrixToVec
+      ((drgdNetEmulateRun P A c b η L).u * (1 : Matrix (Fin 1) (Fin 1) ℝ))) =
+      fun L ↦ (drgdSeqFrom P A c b η (drgdNetInitState c b) L).u := by
+    ext L idx; exact congrArg (fun v ↦ v idx) (drgdNet_emulates_drgdSeq P A c b η L)
+  have hfwd : (fun L ↦ colMatrixToVec (drgdNetForward P A c b (drgdNetEmulationArch n m L η))) =
+      fun L ↦ (drgdSeqFrom P A c b η (drgdNetInitState c b) L).u := by
+    ext L idx
+    rw [drgdNetForward_emulationArch_eq]
+    exact congrArg (fun v ↦ v idx) (drgdNet_emulates_drgdSeq P A c b η L)
+  exact ⟨uStar, hinc, hkkt, hopt, by simpa only [hemu] using hu, by simpa only [hfwd] using hu⟩
+
+/-- Conditional solution recovery for zero-initialized $L$-layer DR-GD Net emulation
+(`alg:network`, `main.tex:283, 365-366`) under Wolfe line search and summable shadow
+increments. -/
+theorem drgdNet_zeroInit_convergence_of_summable_diff {n m : ℕ} {P : Matrix (Fin n) (Fin n) ℝ}
+    (hP : P.PosSemidef) (A : Matrix (Fin m) (Fin n) ℝ)
+    (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
+    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₁₂ : c₁ < c₂) (hc₂ : c₂ < 1)
+    {η : ℕ → ℝ} (hη : ∀ k, 0 < η k)
+    (hsol : ∃ u₀ : EuclideanSpace ℝ (Fin n ⊕ Fin m),
+      -(kktLinOp P A u₀ + kktVec c b) ∈ Optimization.normalCone (kktCone n m) u₀)
+    (hwolfe : ∀ k, SatisfiesWolfeConditions P A c b
+      (drgdSeq P A c b η k).w (drgdSeq P A c b η k).uTilde c₁ c₂ (η k))
+    (hw_sum : Summable (fun k ↦
+      ‖(drgdSeq P A c b η (k + 1)).w - (drgdSeq P A c b η k).w‖)) :
+    ∃ uStar : EuclideanSpace ℝ (Fin n ⊕ Fin m),
+      -(kktLinOp P A uStar + kktVec c b) ∈ Optimization.normalCone (kktCone n m) uStar ∧
+      IsConicQPKKT P c A b (kktPrimal uStar)
+        (b - Matrix.toEuclideanLin A (kktPrimal uStar)) (kktDual uStar) ∧
+      IsConicQPPrimalOpt P c A b (kktPrimal uStar)
+        (b - Matrix.toEuclideanLin A (kktPrimal uStar)) ∧
+      Tendsto (fun L ↦ colMatrixToVec
+          ((drgdNetEmulateRunFrom P A c b η ⟨0, 0, 0⟩ L).u * (1 : Matrix (Fin 1) (Fin 1) ℝ)))
+        atTop (𝓝 uStar) := by
+  obtain ⟨uStar, hinc, hkkt, hopt, hu, _, _⟩ :=
+    proposition1_convergence_of_summable_diff hP A c b hc₁ hc₁₂ hc₂ hη hsol hwolfe hw_sum
+  have hemu : (fun L ↦ colMatrixToVec
+      ((drgdNetEmulateRunFrom P A c b η ⟨0, 0, 0⟩ L).u * (1 : Matrix (Fin 1) (Fin 1) ℝ))) =
+      fun L ↦ (drgdSeq P A c b η L).u := by
+    ext L idx; exact congrArg (fun v ↦ v idx) (drgdNet_zeroInit_emulates_drgdSeq P A c b η L)
+  exact ⟨uStar, hinc, hkkt, hopt, by simpa only [hemu] using hu⟩
+
+end ConditionalProposition1
 
 end Papers.arxiv_2508_11869
 

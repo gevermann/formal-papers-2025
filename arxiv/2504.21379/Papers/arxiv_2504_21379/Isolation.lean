@@ -39,8 +39,9 @@ Deterministic isolation and detection invariants for the NPID expanding-interval
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2504.21379`):
-  * Appendix B (`\label{App_B}`, Proof of Theorem 1, Steps 1.1, 1.3, `(S.1)`–`(S.2)`, and Step 2).
+* `main_arxiv.tex` (`arXiv:2504.21379v1`):
+  * Supplement §S3 (`main_arxiv.tex:1669–1705, 1904–1981`, Proof of Theorem 1, Steps 1.1, 1.3,
+    `(S.1)`–`(S.2)`, and Step 2).
 
 ## Formalization Notes
 
@@ -48,7 +49,7 @@ See `README.md#formalization-notes` and `Papers/arxiv_2504_21379/Errata.lean`: S
 and 1.3 require `λ_T ≤ δ_T / 3` (`3 * lam ≤ minSpacing N r`) rather than merely `0 < λ_T < δ_T`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

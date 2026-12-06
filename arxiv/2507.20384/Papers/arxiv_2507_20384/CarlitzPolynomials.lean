@@ -66,7 +66,7 @@ From `A-new-apprach-Carlitz-q-Bernoulli.tex`:
 - Section 1, Carlitz $q \to 1$ limits: `tendsto_betaQNum_one`, `tendsto_betaQ_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_20384
 
@@ -75,6 +75,7 @@ section Definitions
 /-- Carlitz's first $q$-polynomial sequence
 $\eta_{n,q}(x) = (q - 1)^{-n} \sum_{k=0}^n (-1)^{n-k} \binom{n}{k} \frac{k}{[k]_q} q^{k x}$,
 with the convention $\frac{k}{[k]_q} = 1$ at $k = 0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def etaQ (q : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   (q - 1)⁻¹ ^ n *
     ∑ k ∈ Finset.range (n + 1),
@@ -83,6 +84,7 @@ noncomputable def etaQ (q : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
 
 /-- Carlitz's second $q$-polynomial sequence (Carlitz $q$-Bernoulli polynomials)
 $\beta_{n,q}(x) = (q - 1)^{-n} \sum_{k=0}^n (-1)^{n-k} \binom{n}{k} \frac{k+1}{[k+1]_q} q^{k x}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def betaQ (q : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   (q - 1)⁻¹ ^ n *
     ∑ k ∈ Finset.range (n + 1),
@@ -90,9 +92,11 @@ noncomputable def betaQ (q : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
         q ^ ((k : ℝ) * x)
 
 /-- The Carlitz $q$-number $\eta_{n,q} := \eta_{n,q}(0)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def etaQNum (q : ℝ) (n : ℕ) : ℝ := etaQ q n 0
 
 /-- The Carlitz $q$-Bernoulli number $\beta_{n,q} := \beta_{n,q}(0)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def betaQNum (q : ℝ) (n : ℕ) : ℝ := betaQ q n 0
 
 /-- Unfolding formula for `etaQ`. -/

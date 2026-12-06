@@ -53,13 +53,15 @@ $\mathbb{P}^2$ under scalar multiplication.
 - Theorem 1 (`main.tex:58-75`): `tanhHalfMetricSpace`, `imbalanceReal_eq_tanh_half_abs_log`,
   `imbalancePosRealMetricSpace`, `imbalancePrimesMetricSpace`.
 - Example 1 (`main.tex:79-81`): `example_prime_pair_not_closed`.
-- Product metric remark (`main.tex:89-91`): `imbalancePrimesProdMetricSpace`.
+- Product metric on $\mathbb{P}^2$ (repairing `main.tex:85-91`): `imbalancePrimesProdMetricSpace`.
 
 ## Formalization Notes
 
-None in this module; see `Papers/arxiv_2507_16821/Errata.lean` and
-`README.md#formalization-notes` for why the formula $|x - y| / (x + y)$ on all of
-$\mathbb{R}^2$ (`main.tex:85`) is not a vector-space norm.
+In `main.tex:85-91`, it is claimed that $\|(x, y)\| = |x - y| / (x + y)$ is a norm on
+$\mathbb{R}^2$ and that $d(x, y) = \|y - x\|$ defines a metric on $\mathbb{P}^2$. Both claims fail
+(see `Papers/arxiv_2507_16821/Errata.lean` and `README.md#formalization-notes`);
+`imbalancePrimesProdMetricSpace` instead equips $\mathbb{P}^2 = \mathbb{P} \times \mathbb{P}$
+with the genuine product metric induced by `imbalancePrimesMetricSpace`.
 -/
 
 namespace Papers.arxiv_2507_16821
@@ -69,6 +71,7 @@ public section
 /-! ### Hyperbolic metric $\tilde{\delta}(u, v) = \tanh(|u - v| / 2)$ on $\mathbb{R}$ -/
 
 /-- The bounded hyperbolic distance $\tilde{\delta}(u, v) = \tanh(|u - v| / 2)$ on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tanhHalfDist (u v : ℝ) : ℝ :=
   Real.tanh (|u - v| / 2)
 
@@ -114,7 +117,7 @@ theorem tanhHalfDist_triangle (u v w : ℝ) :
 /-- `MetricSpace ℝ` equipped with the hyperbolic distance
 $\tilde{\delta}(u, v) = \tanh(|u - v| / 2)$ (inducing the standard Euclidean topology on
 $\mathbb{R}$). -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def tanhHalfMetricSpace : MetricSpace ℝ :=
   MetricSpace.ofDistTopology tanhHalfDist tanhHalfDist_self tanhHalfDist_comm
     tanhHalfDist_triangle
@@ -196,7 +199,7 @@ theorem imbalanceReal_eq_tanh_half_abs_log {x y : ℝ} (hx : 0 < x) (hy : 0 < y)
 
 /-- `MetricSpace (Set.Ioi (0 : ℝ))` equipped with the imbalance metric
 $\delta(x, y) = |x - y| / (x + y)$ (Theorem 1 on $(0, \infty)$). -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def imbalancePosRealMetricSpace : MetricSpace (Set.Ioi (0 : ℝ)) :=
   @MetricSpace.induced (Set.Ioi (0 : ℝ)) ℝ (fun x ↦ Real.log x.1)
     (fun x y hxy ↦ Subtype.ext (Real.log_injOn_pos x.2 y.2 hxy))
@@ -210,7 +213,7 @@ theorem imbalancePosRealMetricSpace_dist (x y : Set.Ioi (0 : ℝ)) :
 
 /-- `MetricSpace Nat.Primes` equipped with the imbalance metric
 $\delta_{\mathbb{P}}(p, q) = |p - q| / (p + q)$ (Theorem 1 on $\mathbb{P}$). -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def imbalancePrimesMetricSpace : MetricSpace Nat.Primes :=
   @MetricSpace.induced Nat.Primes (Set.Ioi (0 : ℝ))
     (fun p ↦ ⟨(p.1 : ℝ), Nat.cast_pos.mpr p.2.pos⟩)
@@ -238,7 +241,7 @@ theorem example_prime_pair_not_closed :
 
 /-- Product metric on $\mathbb{P}^2 = \mathbb{P} \times \mathbb{P}$ induced by the imbalance
 metric on each factor (`main.tex:89-91`). -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 noncomputable def imbalancePrimesProdMetricSpace : MetricSpace (Nat.Primes × Nat.Primes) :=
   @Prod.metricSpaceMax Nat.Primes Nat.Primes imbalancePrimesMetricSpace imbalancePrimesMetricSpace
 

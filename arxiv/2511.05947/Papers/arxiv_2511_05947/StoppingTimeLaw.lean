@@ -18,42 +18,42 @@ public import Papers.arxiv_2511_05947.RenewalMoments
 # Stopping-Time Laws for Charging Duration and Transmission Attempts
 
 This module bridges the per-slot energy-harvesting and packet-transmission dynamics in
-`Papers.«arxiv-2511.05947».ChannelModel` (§II.C, Eqs. (5)–(9)) to the negative-binomial charging
-duration law and geometric transmission-attempt law in `Papers.«arxiv-2511.05947».RenewalMoments`
+`Papers.arxiv_2511_05947.ChannelModel` (§II.C, Eqs. (5)–(9)) to the negative-binomial charging
+duration law and geometric transmission-attempt law in `Papers.arxiv_2511_05947.RenewalMoments`
 (Appendix A, Eqs. (A.1) and (A.5)) for `arXiv:2511.05947v1`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2511.05947».isFullChargeSlot_pos` and
-  `Papers.«arxiv-2511.05947».isFullChargeSlot_unique`: positivity and uniqueness of the full-charge
+* `Papers.arxiv_2511_05947.isFullChargeSlot_pos` and
+  `Papers.arxiv_2511_05947.isFullChargeSlot_unique`: positivity and uniqueness of the full-charge
   slot predicate `IsFullChargeSlot` for non-negative per-slot harvested energies.
-* `Papers.«arxiv-2511.05947».firstFullChargeSlot`,
-  `Papers.«arxiv-2511.05947».firstFullChargeSlot_eq_iff`, and
-  `Papers.«arxiv-2511.05947».measurable_firstFullChargeSlot`: the measurable first-passage stopping
+* `Papers.arxiv_2511_05947.firstFullChargeSlot`,
+  `Papers.arxiv_2511_05947.firstFullChargeSlot_eq_iff`, and
+  `Papers.arxiv_2511_05947.measurable_firstFullChargeSlot`: the measurable first-passage stopping
   time $T = \inf\{k \in \mathbb{N} \mid \sum_{i=1}^{k-1} E(i) < B_{\max} \le \sum_{i=1}^k E(i)\}$.
-* `Papers.«arxiv-2511.05947».measure_isFullChargeSlot_eq_chargingSlotsMeasure_singleton`,
-  `Papers.«arxiv-2511.05947».hasLaw_firstFullChargeSlot_chargingSlotsMeasure`, and
-  `Papers.«arxiv-2511.05947».hasLaw_firstFullChargeSlot_pa`: exact derivation showing that under
+* `Papers.arxiv_2511_05947.measure_isFullChargeSlot_eq_chargingSlotsMeasure_singleton`,
+  `Papers.arxiv_2511_05947.hasLaw_firstFullChargeSlot_chargingSlotsMeasure`, and
+  `Papers.arxiv_2511_05947.hasLaw_firstFullChargeSlot_pa`: exact derivation showing that under
   i.i.d. Bernoulli($p$) LoS blockage indicators $\gamma(i)$, the charging stopping time $T$ follows
   `chargingSlotsMeasure ⌈B_max / E_los⌉₊ p`, specialized to the pinching-antenna WPCN parameters
   $K(x_p)$ and $p(x_p) = e^{-\beta d(x_p)^2}$.
-* `Papers.«arxiv-2511.05947».firstTxSuccessSlot`,
-  `Papers.«arxiv-2511.05947».isFullChargeSlot_one_bernoulli_iff`,
-  `Papers.«arxiv-2511.05947».firstTxSuccessSlot_eq_iff`,
-  `Papers.«arxiv-2511.05947».hasLaw_firstTxSuccessSlot_txAttemptsMeasure`, and
-  `Papers.«arxiv-2511.05947».hasLaw_firstTxSuccessSlot_pa`: exact derivation showing that the first
+* `Papers.arxiv_2511_05947.firstTxSuccessSlot`,
+  `Papers.arxiv_2511_05947.isFullChargeSlot_one_bernoulli_iff`,
+  `Papers.arxiv_2511_05947.firstTxSuccessSlot_eq_iff`,
+  `Papers.arxiv_2511_05947.hasLaw_firstTxSuccessSlot_txAttemptsMeasure`, and
+  `Papers.arxiv_2511_05947.hasLaw_firstTxSuccessSlot_pa`: exact derivation showing that the first
   successful transmission attempt $M$ follows `txAttemptsMeasure p_s`, specialized to the
   pinching-antenna WPCN packet-success indicator inside the effective transmission region
   $d(x_p) \le d_{\max}$.
 
 ## Source correspondence
 
-* `\label{eh_eq2}` (Eq. (6)) → `\label{App_Pro1}`, `\label{app_eq1}` (Eq. (A.1)):
+* §II.C, Eq. (6) (`AoI_PA_WPCN.tex:188-191`) → Appendix A, Eq. (A.1) (`AoI_PA_WPCN.tex:450-460`):
   `isFullChargeSlot_unique`, `firstFullChargeSlot`, `firstFullChargeSlot_eq_iff`,
   `measure_isFullChargeSlot_eq_chargingSlotsMeasure_singleton`,
   `hasLaw_firstFullChargeSlot_chargingSlotsMeasure`, `hasLaw_firstFullChargeSlot_pa`.
-* `\label{data_trans_eq2}`, `\label{data_trans_eq3}` (Eqs. (8)–(9)) → `\label{app_eq5}` (Eq. (A.5)):
-  `firstTxSuccessSlot`, `firstTxSuccessSlot_eq_iff`,
+* §II.C, Eqs. (8)–(9) (`AoI_PA_WPCN.tex:214-248`) → Appendix A, Eq. (A.5)
+  (`AoI_PA_WPCN.tex:498-503`): `firstTxSuccessSlot`, `firstTxSuccessSlot_eq_iff`,
   `hasLaw_firstTxSuccessSlot_txAttemptsMeasure`, `hasLaw_firstTxSuccessSlot_pa`.
 -/
 
@@ -103,6 +103,7 @@ theorem isFullChargeSlot_unique {E : ℕ → ℝ} (hE : ∀ i, 0 ≤ E i) {B_max
 
 /-- First time slot at which the cumulative harvested energy reaches capacitor capacity $B_{\max}$,
 returning `0` on sample paths that never reach full charge. -/
+@[nolint defsWithUnderscore]
 def firstFullChargeSlot {Ω : Type*} (E : ℕ → Ω → ℝ) (B_max : ℝ) (ω : Ω) : ℕ := by
   classical exact if h : ∃ k : ℕ, IsFullChargeSlot (fun i ↦ E i ω) B_max k then Nat.find h else 0
 
@@ -546,6 +547,7 @@ theorem hasLaw_firstFullChargeSlot_pa
 /-- First transmission attempt index $M \ge 1$ at which a Bernoulli packet-success indicator
 $\xi(i, \omega) \in \{0, 1\}$ equals $1$, defined as the unit-threshold specialization
 `firstFullChargeSlot ξ 1`. -/
+@[nolint defsWithUnderscore]
 def firstTxSuccessSlot {Ω : Type*} (ξ : ℕ → Ω → ℝ) (ω : Ω) : ℕ :=
   firstFullChargeSlot ξ 1 ω
 

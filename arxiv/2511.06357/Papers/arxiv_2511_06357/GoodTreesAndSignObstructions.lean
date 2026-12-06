@@ -18,7 +18,7 @@ import Papers.arxiv_2511_06357.ShiftModels
 # Sign-Shift Counterexamples and Good-Tree Asymptotics
 
 Formalization of the anticommutative/sign-shift counterexamples and Definition A.9 good-tree
-cardinality bounds in Appendix A.3 (`\label{sec:sharpness}`, lines 1013–1235) of Nassim Athmouni,
+cardinality bounds in Appendix A.3 (`main.tex:1013–1235`) of Nassim Athmouni,
 *Explicit Baker–Campbell–Hausdorff Radii in Special Banach–Malcev Algebras of Shifts*
 (`arXiv:2511.06357v1`), under standard Lean axioms:
 
@@ -66,6 +66,7 @@ namespace Papers.arxiv_2511_06357
 section AnticommutativeCounterexamples
 
 /-- The balanced full binary tree `[[•, •], [•, •]]` with `3` internal nodes and `4` leaves. -/
+@[nolint defsWithUnderscore]
 def balancedTree4 : BinaryTree Unit :=
   .node () (.node () .nil .nil) (.node () .nil .nil)
 
@@ -207,10 +208,10 @@ theorem sum_all_norm_evalTreeBracket_lt_catalan_three {𝔤 : Type*} [NormedMalc
     _ = 4 * (‖x‖ + ‖y‖) ^ 4 := by
         rw [Finset.sum_const, card_erase_balancedTree4, nsmul_eq_mul]; norm_num
 
-/-- **Explicit negation of literal Proposition A.3 (`\label{prop:sharpness-general}`,
-`main.tex:1023–1039`)**: for any `t > 0`, no Banach–Malcev algebra `(𝔤, ‖·‖)` with
-`‖⁅u, v⁆‖ ≤ ‖u‖ * ‖v‖` admits `x, y : 𝔤` with `‖x‖ = t`, `‖y‖ = t` attaining
-`∑ T ∈ treesOfNumNodesEq k, ‖evalTreeBracket x y T (w_T T)‖ = C_k * t ^ (k + 1)` for all `k`. -/
+/-- **Explicit negation of literal Proposition A.3 (`main.tex:1023–1039`)**: for any `t > 0`, no
+Banach–Malcev algebra `(𝔤, ‖·‖)` with `‖⁅u, v⁆‖ ≤ ‖u‖ * ‖v‖` admits `x, y : 𝔤` with `‖x‖ = t`,
+`‖y‖ = t` attaining `∑ T ∈ treesOfNumNodesEq k, ‖evalTreeBracket x y T (w_T T)‖ = C_k * t ^ (k + 1)`
+for all `k`. -/
 theorem not_exists_malcev_catalan_attained.{u} {t : ℝ} (ht : 0 < t) :
     ¬ ∃ (𝔤 : Type u) (_ : NormedMalcevRing 𝔤) (_ : NormedMalcevAlgebra ℝ 𝔤)
         (_ : CompleteSpace 𝔤) (x y : 𝔤)
@@ -224,11 +225,11 @@ theorem not_exists_malcev_catalan_attained.{u} {t : ℝ} (ht : 0 < t) :
   change _ = (catalan 3 : ℝ) * t ^ 4 at h3
   linarith
 
-/-- **Standing-hypothesis non-vacuity witness for Proposition A.3 (`\label{prop:sharpness-general}`,
-`main.tex:1023–1039`)**: for every `t > 0`, there exist an infinite-dimensional complete special
-real Banach–Malcev algebra `(𝔤, ‖·‖)` (realized by `semidirectShiftNormedMalcevRing` with `α = 2`)
-and non-commuting elements `x, y : 𝔤` satisfying `∀ u v, ‖⁅u, v⁆‖ ≤ ‖u‖ * ‖v‖`, `‖x‖ = t`,
-`‖y‖ = t`, and `‖⁅x, y⁆‖ = t ^ 2`. -/
+/-- **Standing-hypothesis non-vacuity witness for Proposition A.3 (`main.tex:1023–1039`)**: for
+every `t > 0`, there exist an infinite-dimensional complete special real Banach–Malcev algebra
+`(𝔤, ‖·‖)` (realized by `semidirectShiftNormedMalcevRing` with `α = 2`) and non-commuting elements
+`x, y : 𝔤` satisfying `∀ u v, ‖⁅u, v⁆‖ ≤ ‖u‖ * ‖v‖`, `‖x‖ = t`, `‖y‖ = t`, and
+`‖⁅x, y⁆‖ = t ^ 2`. -/
 theorem exists_special_banachMalcev_unit_bracketConst_pair {t : ℝ} (ht : 0 < t) :
     ∃ (𝔤 : Type) (_ : NormedMalcevRing 𝔤) (_ : NormedMalcevAlgebra ℝ 𝔤)
       (_ : CompleteSpace 𝔤) (x y : 𝔤),
@@ -285,6 +286,7 @@ theorem exists_special_banachMalcev_unit_bracketConst_pair {t : ℝ} (ht : 0 < t
 
 /-- Sign-shift stencil `ε_{m,n} S^{m+n}` from Proposition A.6:
 `+1` for `m < n`, `-1` for `n < m`, and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 def signStencil (m n k : ℕ) : ℝ :=
   if k = m + n then (if m < n then 1 else if n < m then -1 else 0) else 0
 
@@ -435,6 +437,7 @@ private lemma eq_nilLeafIdx (i : Fin (BinaryTree.nil (α := Unit)).numLeaves) :
   ext; have hi : i.1 < 1 := i.2; rw [nilLeafIdx_val]; omega
 
 /-- Predicate that a leaf labeling `w : Fin n → Bool` has only `x`-leaves (`false`). -/
+@[nolint defsWithUnderscore]
 def isPureX {n : ℕ} (w : Fin n → Bool) : Prop := ∀ i : Fin n, w i = false
 
 /-- Definitional unfolding of `isPureX`. -/
@@ -446,6 +449,7 @@ theorem isPureX_def {n : ℕ} :
 theorem isPureX_iff {n : ℕ} {w : Fin n → Bool} : isPureX w ↔ ∀ i : Fin n, w i = false := by rfl
 
 /-- Predicate that a leaf labeling `w : Fin n → Bool` contains at least one `y`-leaf (`true`). -/
+@[nolint defsWithUnderscore]
 def hasY {n : ℕ} (w : Fin n → Bool) : Prop := ∃ i : Fin n, w i = true
 
 /-- Definitional unfolding of `hasY`. -/
@@ -469,6 +473,7 @@ theorem not_isPureX_iff_hasY {n : ℕ} {w : Fin n → Bool} : ¬ isPureX w ↔ h
 /-- **Definition A.9 (`main.tex:1203–1207`)**: a labeled full binary tree `(t, w)` is *good* if at
 every internal node, one child-subtree has only `x`-leaves while the other contains at least one
 `y`-leaf. -/
+@[nolint defsWithUnderscore]
 def isGoodTree : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → Prop
   | .nil, _ => True
   | .node () l r, w =>
@@ -491,6 +496,7 @@ theorem isGoodTree_node (l r : BinaryTree Unit)
         isGoodTree l (leftLabeling w) ∧ isGoodTree r (rightLabeling w) := by rfl
 
 /-- Boolean decision procedure for `isGoodTree`. -/
+@[nolint defsWithUnderscore]
 def decideGoodTree : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → Bool
   | .nil, _ => true
   | .node () l r, w =>
@@ -533,6 +539,7 @@ theorem hasY_of_isGoodTree_of_ne_nil {t : BinaryTree Unit} {w : Fin t.numLeaves 
   not_isPureX_iff_hasY.mp fun hpure ↦ hne (eq_nil_of_isGoodTree_of_isPureX hgood hpure)
 
 /-- Finite set of good labeled binary trees `⟨t, w⟩` with `k` internal nodes (`k + 1` leaves). -/
+@[nolint defsWithUnderscore]
 def goodLabeledTrees (k : ℕ) :
     Finset ((t : BinaryTree Unit) × (Fin t.numLeaves → Bool)) :=
   ((BinaryTree.treesOfNumNodesEq k).sigma
@@ -549,6 +556,7 @@ theorem mem_goodLabeledTrees {k : ℕ}
 
 /-- Finite set of good unlabeled tree shapes `t ∈ BinaryTree.treesOfNumNodesEq k` admitting at
 least one good leaf labeling `w`. -/
+@[nolint defsWithUnderscore]
 def goodTreeShapes (k : ℕ) : Finset (BinaryTree Unit) :=
   (goodLabeledTrees k).image Sigma.fst
 

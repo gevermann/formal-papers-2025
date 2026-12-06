@@ -35,16 +35,15 @@ localization rate without requiring bounded aspect ratio `r_j^* ∈ [α, 1 - α]
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2504.21379`):
-  * Appendix B (`\label{App_B}`, Proof of Theorem 1, Step 1.2, `\eqref{main_Result_consistency}`,
-    `\eqref{consistency_distance}`).
+* `main_arxiv.tex` (`arXiv:2504.21379v1`):
+  * Supplement §S3 (`main_arxiv.tex:1707–1900`, Proof of Theorem 1, Step 1.2, Eqs. (S41) and (S54)).
 
 ## Formalization Notes
 
 None in this module; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

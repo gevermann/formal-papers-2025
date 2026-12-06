@@ -43,7 +43,7 @@ form `dirichletForm` with its exact energy-scaling identity.
 * `Papers.«arxiv-2504.13533».pairRateMulOp`: bounded multiplication by `(η i + η j) ^ γ`.
 * `Papers.«arxiv-2504.13533».kacGenerator`: the Kac walk generator `L_{γ,N,E}`.
 * `Papers.«arxiv-2504.13533».dirichletForm`: the Dirichlet form `E_{γ,N,E}`.
-* `Papers.«arxiv-2504.13533».dirichletForm_scale`: energy-scaling identity (`\label{scaling}`).
+* `Papers.«arxiv-2504.13533».dirichletForm_scale`: energy-scaling identity (Eq. (1.10)).
 
 ## Source correspondence
 
@@ -53,7 +53,7 @@ From `arXiv:2504.13533v2` (`SESGv2.tex`, Section 1):
   `coeFn_pairAvgOp_eq_intervalIntegral`.
 * Kac generator `L_{γ,N,E}` and Dirichlet form `E_{γ,N,E}` -> `pairRateMulOp`, `kacGenerator`,
   `dirichletForm`, `dirichletForm_eq_sum_integral_bilin`, `dirichletForm_eq_sum_integral`.
-* Scaling law `\label{scaling}` -> `pairAvgOp_scaleOp`, `dirichletForm_scale`.
+* Scaling law Eq. (1.10) -> `pairAvgOp_scaleOp`, `dirichletForm_scale`.
 -/
 
 public section
@@ -837,7 +837,7 @@ theorem dirichletForm_zero_right (γ : ℝ) (N : ℕ) (E : ℝ) (hN : 2 ≤ N) (
     (f : EnergySpace N E) : dirichletForm γ N E hN hγ hE f 0 = 0 := by
   simp [dirichletForm]
 
-/-- Energy-scaling law for the Dirichlet form (equation `\label{scaling}`):
+/-- Energy-scaling law for the Dirichlet form (Eq. (1.10)):
 for `f ∈ EnergySpace N E'`,
 `E_{γ,N,E}(U f, U f) = (E / E') ^ γ * E_{γ,N,E'}(f, f)`. -/
 theorem dirichletForm_scale (γ : ℝ) (N : ℕ) {E E' : ℝ} (hN : 2 ≤ N) (hγ : 0 ≤ γ) (hE : 0 < E)

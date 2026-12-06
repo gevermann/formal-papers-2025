@@ -11,17 +11,18 @@ module
 -/
 
 public import Papers.arxiv_2509_16802.Defs
-public import Papers.arxiv_2509_16802.Rounding
 public import Mathlib.Algebra.IsPrimePow
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.List.TFAE
 
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Fintype.Perm
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Papers.arxiv_2509_16802.ConsensusHalving
+import Papers.arxiv_2509_16802.Rounding
 
 /-!
 # Envy-Freeness With Subsidies
@@ -41,7 +42,7 @@ theorems:
   `main.tex:533-545`).
 - `subsidy_prime_power_bound`: for any prime power `n` and `n` valuations with marginals bounded
   by `1`, total subsidy at most `4 * √2 * n * √(n * log n)` (`cor:subsidyintro`,
-  `main.tex:149-151, 547-549`).
+  `main.tex:115-117, 547-549`).
 -/
 
 public section
@@ -465,7 +466,7 @@ theorem subsidy_bounded_by_discrepancy {n m : ℕ} (hn : 0 < n) (V : Fin n → V
             Fintype.card_fin, nsmul_eq_mul]
   exact ⟨A, p, hA_comp, hp_ef, hp_le, hsum_le⟩
 
-/-- **Prime-power subsidy upper bound** (`cor:subsidyintro`, `main.tex:149-151, 547-549`):
+/-- **Prime-power subsidy upper bound** (`cor:subsidyintro`, `main.tex:115-117, 547-549`):
 for any prime power `n` and `n` valuations with marginals bounded by `1`, there exists a complete
 allocation `A` and nonnegative payment vector `p` making `(A, p)` envy-free with total subsidy at
 most `4 * √2 * n * √(n * log n)`. -/

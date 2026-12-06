@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Priti Prasanna Mondal, M. Rajesh Kannan,
-   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137,
+   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137v1,
    https://arxiv.org/abs/2508.04137. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,19 +11,20 @@ module
 -/
 
 public import PaperLib.Combinatorics.SimpleGraph.DistanceRegular
-public import Papers.arxiv_2508_04137.CartKron
 public import Papers.arxiv_2508_04137.OddCycleDistance
 
+import Papers.arxiv_2508_04137.CartKron
+
 /-!
-# Boundary Witnesses and Discrepancy Counterexamples for `arXiv:2508.04137`
+# Boundary Witnesses and Discrepancy Counterexamples for `arXiv:2508.04137v1`
 
 This module formalizes concrete, compiling counterexamples on finite connected simple graphs
 backing each boundary/typographical statement discrepancy documented in
-`README.md#formalization-notes`:
+`README.md` under `## Formalization Notes`:
 
-1. **Single-vertex `K₁` boundary in Kronecker-product connectivity** (`\label{connecKron}`,
-   line 120; cf. also `iso_boxProd_tensorProd_fin_one` in `CartKron.lean` for `\label{isomor}`,
-   line 222):
+1. **Single-vertex `K₁` boundary in Kronecker-product connectivity** (Theorem 2.2,
+   `main.tex:119–121`; cf. `iso_boxProd_tensorProd_fin_one` in `CartKron.lean` for Theorem 3.1,
+   `main.tex:221–223`):
    - `not_connected_tensorProd_top_fin_one_cycleGraph_three`: `K₁ ⊗ C₃` is disconnected despite
      both factors being connected simple graphs and `C₃` containing an odd simple cycle.
    - `connected_tensorProd_top_fin_one_self_without_odd_isCycle`: `K₁ ⊗ K₁` is connected despite
@@ -31,14 +32,14 @@ backing each boundary/typographical statement discrepancy documented in
    - `card_connectedComponent_tensorProd_top_fin_one_pathGraph_three`: `K₁` and `P₃` are both
      connected bipartite simple graphs, yet `K₁ ⊗ P₃` has `3 ≠ 2` connected components.
 2. **Unbound variable `p` (for `m`) in Indulal's Cartesian distance-spectrum formula**
-   (`\label{Cartesian}`, lines 161–162):
+   (Theorem 2.6, `main.tex:160–163`):
    - `roots_charpoly_distanceMatrix_boxProd_completeGraph_two_three` and
      `mem_roots_charpoly_distanceMatrix_boxProd_completeGraph_two_three_iff`: for `G = K₂`
      (`m = 2`, `s = 1`) and `H = K₃` (`n = 3`, `t = 2`), the distance spectrum of `K₂ □ K₃` is
      `{7, 0, 0, -2, -2, -3}`, so for every `p : ℕ` one has `3 * 1 + p * 2 ∈ spec_D(K₂ □ K₃)` if
      and only if `p = 2 = m`.
 3. **Order-`3` odd-cycle boundary `C₃ □ C₃ ≃g C₃ ⊗ C₃` (`n = 1` in `C_{2n+1}`)** (Section 3,
-   line 304, and Remark `\label{iso}`, lines 306–308):
+   `main.tex:304`, and Remark 3.1, `main.tex:306–308`):
    - `rookThreeIntersectionArray`, `isDistanceRegular_boxProd_cycleGraph_three`, and
      `isDistanceRegular_tensorProd_cycleGraph_three`: for `n = 1` (`2n + 1 = 3`), both
      `cycleGraph 3 □ cycleGraph 3` and `(cycleGraph 3).tensorProd (cycleGraph 3)` are
@@ -60,17 +61,17 @@ backing each boundary/typographical statement discrepancy documented in
 
 ## Source correspondence
 
-Corresponds to the boundary analysis of `main.tex` documented in
-`README.md#formalization-notes` (`\label{connecKron}` at line 120, `\label{Cartesian}` at
-lines 161–162, `\label{isomor}` at line 222, `\label{specCycl}` at line 285 via `CartKron.lean`,
-and Section 3 line 304 / Remark `\label{iso}` at lines 306–308).
+Corresponds to the boundary analysis of `main.tex` documented in `README.md` under
+`## Formalization Notes` (Theorem 2.2 at `main.tex:119–121`, Theorem 2.6 at `main.tex:160–163`,
+Theorem 3.1 at `main.tex:221–223`, Theorem 3.2 at `main.tex:284–286` via `CartKron.lean`, and
+Section 3 `main.tex:304` / Remark 3.1 at `main.tex:306–308`).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for full details on each discrepancy verified here.
+See `README.md` under `## Formalization Notes` for full details on each discrepancy verified here.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04137
 
@@ -81,7 +82,7 @@ open scoped Matrix Polynomial
 
 section SingletonKroneckerBoundary
 
-/-- Boundary witness for `\label{connecKron}` (sufficiency direction without `[Nontrivial]`):
+/-- Boundary witness for Theorem 2.2 (`main.tex:119–121`, sufficiency without `[Nontrivial]`):
 `K₁ = (⊤ : SimpleGraph (Fin 1))` and `cycleGraph 3` are finite connected simple graphs and
 `cycleGraph 3` contains a triangle (`IsCycle` of odd length `3`), yet `K₁.tensorProd (cycleGraph 3)`
 is edgeless on `3` vertices and therefore disconnected. -/
@@ -106,7 +107,7 @@ theorem not_connected_tensorProd_top_fin_one_cycleGraph_three :
       exact (⊤ : SimpleGraph (Fin 1)).loopless.irrefl 0
         (Subsingleton.elim (0 : Fin 1) q.1 ▸ (tensorProd_adj.mp hadj).1)
 
-/-- Boundary witness for `\label{connecKron}` (necessity direction without `[Nontrivial]`):
+/-- Boundary witness for Theorem 2.2 (`main.tex:119–121`, necessity without `[Nontrivial]`):
 `K₁ = (⊤ : SimpleGraph (Fin 1))` is connected and `K₁.tensorProd K₁` is connected (having a single
 vertex), yet `K₁` contains no cycle of odd length. -/
 theorem connected_tensorProd_top_fin_one_self_without_odd_isCycle :
@@ -122,7 +123,8 @@ theorem connected_tensorProd_top_fin_one_self_without_odd_isCycle :
     | @cons _ v _ hadj _ =>
       exact (⊤ : SimpleGraph (Fin 1)).loopless.irrefl u (Subsingleton.elim u v ▸ hadj)
 
-/-- Boundary witness for `\label{connecKron}` (bipartite component count without `[Nontrivial]`):
+/-- Boundary witness for Theorem 2.2 (`main.tex:119–121`, bipartite component count without
+`[Nontrivial]`):
 `K₁ = (⊤ : SimpleGraph (Fin 1))` and `pathGraph 3` are both connected bipartite simple graphs, yet
 `K₁.tensorProd (pathGraph 3)` is edgeless on `3` vertices and has `3 ≠ 2` connected components. -/
 theorem card_connectedComponent_tensorProd_top_fin_one_pathGraph_three :
@@ -296,8 +298,8 @@ theorem roots_charpoly_distanceMatrix_boxProd_completeGraph_two_three :
     Multiset.replicate_succ, Multiset.replicate_zero, Multiset.singleton_add, Multiset.cons_add]
   norm_num
 
-/-- Witness for the typographical `ns + pt` (intended `ns + mt`) term in `\label{Cartesian}`
-(line 162): for `G = K₂` (`m = 2`, `s = 1`) and `H = K₃` (`n = 3`, `t = 2`), a candidate value
+/-- Witness for the typographical `ns + pt` (intended `ns + mt`) term in Theorem 2.6
+(`main.tex:162`): for `G = K₂` (`m = 2`, `s = 1`) and `H = K₃` (`n = 3`, `t = 2`), a candidate value
 `3 * 1 + p * 2` (`p : ℕ`) belongs to the distance spectrum of `K₂ □ K₃` if and only if `p = 2`. -/
 theorem mem_roots_charpoly_distanceMatrix_boxProd_completeGraph_two_three_iff (p : ℕ) :
     ((3 : ℝ) * 1 + (p : ℝ) * 2) ∈
@@ -323,6 +325,7 @@ section CycleThreeRookWitness
 
 /-- The intersection array `(4, 2; 1, 2)` of the `3 × 3` rook / Hamming graph
 `cycleGraph 3 □ cycleGraph 3`. -/
+@[expose, nolint defsWithUnderscore]
 def rookThreeIntersectionArray : IntersectionArray 2 where
   b i := if i.val = 0 then 4 else 2
   c i := if i.val = 0 then 1 else 2
@@ -339,7 +342,7 @@ private lemma dist_boxProd_cycleGraph_three (u v : Fin 3 × Fin 3) :
   have hc : (cycleGraph 3).Connected := connected_cycleGraph_add_one
   rw [dist_boxProd_of_connected hc hc, dist_cycleGraph_three_eq_ite, dist_cycleGraph_three_eq_ite]
 
-/-- Boundary witness for Section 3, line 304 (`n = 1` in `C_{2n+1} □ C_{2n+1}`):
+/-- Boundary witness for Section 3, `main.tex:304` (`n = 1` in `C_{2n+1} □ C_{2n+1}`):
 `cycleGraph 3 □ cycleGraph 3` is distance-regular of valency `4` and diameter `2` with
 intersection array `(4, 2; 1, 2)`, showing that non-distance-regularity of `C_{2n+1} □ C_{2n+1}`
 requires `n ≥ 2` (`2n + 1 ≥ 5`). -/
@@ -375,7 +378,7 @@ theorem isDistanceRegular_boxProd_cycleGraph_three :
     rw [hcnt, rookThreeIntersectionArray]
     fin_cases i <;> fin_cases u <;> fin_cases v <;> revert huv <;> decide
 
-/-- Boundary witness for Remark `\label{iso}` (lines 306–308) at `n = 3`:
+/-- Boundary witness for Remark 3.1 (`main.tex:306–308`) at `n = 3`:
 `(cycleGraph 3).tensorProd (cycleGraph 3)` is distance-regular of valency `4` and diameter `d = 2`
 with intersection array `(4, 2; 1, 2)`, and has `(3 + 3) / 2 = 3 = d + 1` distinct real distance
 eigenvalues, confirming that both non-distance-regularity and `< d + 1` distinct distance

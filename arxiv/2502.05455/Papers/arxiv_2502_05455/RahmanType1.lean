@@ -117,26 +117,26 @@ def rahman1Energy {n N : ℕ} {α β : Fin n → ℝ} (hα0 : ∀ i, 0 < α i)
 /-- Unfolding lemma for `rahman1Energy`. -/
 theorem rahman1Energy_def {n N : ℕ} {α β : Fin n → ℝ} (hα0 : ∀ i, 0 < α i)
     (hα_inj : Function.Injective α) (hβ0 : ∀ i, 0 < β i) (m : Site n N) :
-    rahman1Energy hα0 hα_inj hβ0 m = ∏ j, rahman1Lam hα0 hα_inj hβ0 j ^ m.val j := (rfl)
+    rahman1Energy hα0 hα_inj hβ0 m = ∏ j, rahman1Lam hα0 hα_inj hβ0 j ^ m.val j := by rfl
 
 /-- Ground-state eigenvalue `E(0) = 1`. -/
 theorem rahman1Energy_zero {n N : ℕ} {α β : Fin n → ℝ} (hα0 : ∀ i, 0 < α i)
     (hα_inj : Function.Injective α) (hβ0 : ∀ i, 0 < β i) :
     rahman1Energy hα0 hα_inj hβ0 (0 : Site n N) = 1 := by
-  simp [rahman1Energy_def]
+  simp [rahman1Energy_def, Site.zero_val]
 
 /-- Strict positivity `0 < E(m)` of the multiplicative Type (1) spectrum. -/
 theorem rahman1Energy_pos {n N : ℕ} {α β : Fin n → ℝ} (hα0 : ∀ i, 0 < α i)
     (hα_inj : Function.Injective α) (hβ0 : ∀ i, 0 < β i) (hβsum : ∑ i, β i < 1)
     (m : Site n N) : 0 < rahman1Energy hα0 hα_inj hβ0 m :=
-  Finset.prod_pos fun j _ ↦ pow_pos (rahman1Lam_pos hα0 hα_inj hβ0 hβsum j) _
+  Finset.prod_pos fun j _ ↦ pow_pos (rahman1Lam_pos hα0 hα_inj hβ0 hβsum j) (m.val j)
 
 /-- Upper bound `E(m) ≤ 1` on the multiplicative Type (1) spectrum. -/
 theorem rahman1Energy_le_one {n N : ℕ} {α β : Fin n → ℝ} (hα0 : ∀ i, 0 < α i)
     (hα1 : ∀ i, α i < 1) (hα_inj : Function.Injective α) (hβ0 : ∀ i, 0 < β i)
     (hβsum : ∑ i, β i < 1) (m : Site n N) : rahman1Energy hα0 hα_inj hβ0 m ≤ 1 :=
   Finset.prod_le_one₀
-    (fun j _ ↦ pow_nonneg (rahman1Lam_pos hα0 hα_inj hβ0 hβsum j).le _)
+    (fun j _ ↦ pow_nonneg (rahman1Lam_pos hα0 hα_inj hβ0 hβsum j).le (m.val j))
     (fun j _ ↦ pow_le_one₀ (rahman1Lam_pos hα0 hα_inj hβ0 hβsum j).le
       (rahman1Lam_lt_one hα0 hα1 hα_inj hβ0 j).le)
 
@@ -455,7 +455,7 @@ def rahman1DualWeight {n N : ℕ} (α β : Fin n → ℝ) (hα0 : ∀ i, 0 < α 
 theorem rahman1DualWeight_def {n N : ℕ} (α β : Fin n → ℝ) (hα0 : ∀ i, 0 < α i)
     (hα_inj : Function.Injective α) (hβ0 : ∀ i, 0 < β i) (m : Site n N) :
     rahman1DualWeight α β hα0 hα_inj hβ0 m =
-      multiChooseWeight (rahman1PBar α β hα0 hα_inj hβ0) m := (rfl)
+      multiChooseWeight (rahman1PBar α β hα0 hα_inj hβ0) m := by rfl
 
 /-- Strict positivity `0 < W̄_n(m, N, p̄)` on every lattice point. -/
 theorem rahman1DualWeight_pos {n N : ℕ} {α β : Fin n → ℝ} (hα0 : ∀ i, 0 < α i)
@@ -611,7 +611,7 @@ theorem rahman1ModeAnnihilate_def {n N : ℕ} {A : Type*} [AddCommMonoid A] [Mod
     (α β : Fin n → ℝ) (hα0 : ∀ i, 0 < α i) (hα_inj : Function.Injective α)
     (hβ0 : ∀ i, 0 < β i) (c : Site n N → A) (m : Site n N) :
     rahman1ModeAnnihilate α β hα0 hα_inj hβ0 c m =
-      modeAnnihilate (fun m x ↦ rahman1Phi α β hα0 hα_inj hβ0 x m) c m := (rfl)
+      modeAnnihilate (fun m x ↦ rahman1Phi α β hα0 hα_inj hβ0 x m) c m := by rfl
 
 /-- Momentum-space creator `ĉ_m† = ∑ x, φ̂_m(x; u) c_x†`. -/
 def rahman1ModeCreate {n N : ℕ} {A : Type*} [AddCommMonoid A] [Module ℝ A]
@@ -624,7 +624,7 @@ theorem rahman1ModeCreate_def {n N : ℕ} {A : Type*} [AddCommMonoid A] [Module 
     (α β : Fin n → ℝ) (hα0 : ∀ i, 0 < α i) (hα_inj : Function.Injective α)
     (hβ0 : ∀ i, 0 < β i) (cDag : Site n N → A) (m : Site n N) :
     rahman1ModeCreate α β hα0 hα_inj hβ0 cDag m =
-      modeCreate (fun m x ↦ rahman1Phi α β hα0 hα_inj hβ0 x m) cDag m := (rfl)
+      modeCreate (fun m x ↦ rahman1Phi α β hα0 hα_inj hβ0 x m) cDag m := by rfl
 
 /-- Inverse mode expansion `∑ m, φ̂_m(x; u) ĉ_m = c_x`. -/
 theorem rahman1ModeAnnihilate_inversion {n N : ℕ} {A : Type*} [AddCommGroup A] [Module ℝ A]

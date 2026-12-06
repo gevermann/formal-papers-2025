@@ -10,11 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.SimpleGraph.FeedbackVertexSet
 public import PaperLib.Combinatorics.SpectralGraph.SpectralRadius
-public import Papers.arxiv_2510_26410.Defs
-public import Papers.arxiv_2510_26410.InverseCliqueBounds
-public import Papers.arxiv_2510_26410.MainSpectralTuran
-public import Papers.arxiv_2510_26410.TechnicalLemmas
 
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Tactic.FieldSimp
@@ -22,6 +19,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2510_26410.Defs
+import Papers.arxiv_2510_26410.InverseCliqueBounds
+import Papers.arxiv_2510_26410.MainSpectralTuran
+import Papers.arxiv_2510_26410.TechnicalLemmas
 
 /-!
 # Classical Spectral Graph Inequalities (`arXiv:2510.26410`)

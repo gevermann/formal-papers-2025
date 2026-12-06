@@ -22,8 +22,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Data.Int.Basic
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 
 /-!
 # Two-Dimensional Semi-Discrete Maxwell's Equations on $K(2)$
@@ -55,10 +55,10 @@ Volodymyr Sushch, *On a semi-discrete model of Maxwell's equations in three and 
 
 ## Source correspondence
 
-- `Maxwell_arxiv.tex`, Section 4 (`\label{4.1}`–`\label{4.9}`).
+- `Maxwell_arxiv.tex`, Section 4, Eqs. (4.1)–(4.9) (`Maxwell_arxiv.tex:684–748`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_26427
 
@@ -66,16 +66,16 @@ namespace Papers.arxiv_2510_26427
 abbrev Grid2 := ℤ × ℤ
 
 /-- Forward shift $\tau_1(k, s) = (k + 1, s)$ on $\mathbb{Z}^2$. -/
-def tau2D1 (p : Grid2) : Grid2 := (p.1 + 1, p.2)
+@[expose] def tau2D1 (p : Grid2) : Grid2 := (p.1 + 1, p.2)
 
 /-- Forward shift $\tau_2(k, s) = (k, s + 1)$ on $\mathbb{Z}^2$. -/
-def tau2D2 (p : Grid2) : Grid2 := (p.1, p.2 + 1)
+@[expose] def tau2D2 (p : Grid2) : Grid2 := (p.1, p.2 + 1)
 
 /-- Backward shift $\sigma_1(k, s) = (k - 1, s)$ on $\mathbb{Z}^2$. -/
-def sigma2D1 (p : Grid2) : Grid2 := (p.1 - 1, p.2)
+@[expose] def sigma2D1 (p : Grid2) : Grid2 := (p.1 - 1, p.2)
 
 /-- Backward shift $\sigma_2(k, s) = (k, s - 1)$ on $\mathbb{Z}^2$. -/
-def sigma2D2 (p : Grid2) : Grid2 := (p.1, p.2 - 1)
+@[expose] def sigma2D2 (p : Grid2) : Grid2 := (p.1, p.2 - 1)
 
 @[simp] theorem tau2D1_apply (k s : ℤ) : tau2D1 (k, s) = (k + 1, s) := rfl
 @[simp] theorem tau2D2_apply (k s : ℤ) : tau2D2 (k, s) = (k, s + 1) := rfl
@@ -181,13 +181,13 @@ instance : Module ℝ Form2D1 where
     ext p <;> exact congr_fun ((inferInstance : Module ℝ (Grid2 → ℝ)).zero_smul _) p
 
 /-- 2D forward difference $(\Delta_k f)(k, s) = f(k + 1, s) - f(k, s)$. -/
-def delta2D1 : (Grid2 → ℝ) →ₗ[ℝ] (Grid2 → ℝ) where
+@[expose] def delta2D1 : (Grid2 → ℝ) →ₗ[ℝ] (Grid2 → ℝ) where
   toFun f p := f (tau2D1 p) - f p
   map_add' f g := by ext p; simp; ring
   map_smul' r f := by ext p; simp; ring
 
 /-- 2D forward difference $(\Delta_s f)(k, s) = f(k, s + 1) - f(k, s)$. -/
-def delta2D2 : (Grid2 → ℝ) →ₗ[ℝ] (Grid2 → ℝ) where
+@[expose] def delta2D2 : (Grid2 → ℝ) →ₗ[ℝ] (Grid2 → ℝ) where
   toFun f p := f (tau2D2 p) - f p
   map_add' f g := by ext p; simp; ring
   map_smul' r f := by ext p; simp; ring
@@ -201,13 +201,13 @@ theorem delta2D1_delta2D2 (f : Grid2 → ℝ) : delta2D1 (delta2D2 f) = delta2D2
   ext p; simp [tau2D1_tau2D2]; ring
 
 /-- 2D discrete exterior derivative $d^c : K^0(2) \to K^1(2)$. -/
-def dc2D0 : Form2D0 →ₗ[ℝ] Form2D1 where
+@[expose] def dc2D0 : Form2D0 →ₗ[ℝ] Form2D1 where
   toFun H := ⟨delta2D1 H, delta2D2 H⟩
   map_add' H₁ H₂ := by ext <;> simp <;> ring
   map_smul' r H := by ext <;> simp <;> ring
 
 /-- 2D discrete exterior derivative $d^c : K^1(2) \to K^2(2)$. -/
-def dc2D1 : Form2D1 →ₗ[ℝ] Form2D2 where
+@[expose] def dc2D1 : Form2D1 →ₗ[ℝ] Form2D2 where
   toFun E := delta2D1 E.c2 - delta2D2 E.c1
   map_add' E₁ E₂ := by ext p; simp; ring
   map_smul' r E := by ext p; simp; ring
@@ -244,21 +244,21 @@ noncomputable def cochainComplex2D : CochainComplex (ModuleCat ℝ) ℕ :=
         rfl)
 
 /-- 2D discrete Hodge star $\ast : K^0(2) \to K^2(2)$, $(\ast H)_{k,s} = H_{k,s}$. -/
-def star2D0 : Form2D0 →ₗ[ℝ] Form2D2 where
+@[expose] def star2D0 : Form2D0 →ₗ[ℝ] Form2D2 where
   toFun H := H
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- 2D discrete Hodge star $\ast : K^1(2) \to K^1(2)$,
 $\ast(E^1, E^2)_{k,s} = (-E^2_{k,\sigma s}, E^1_{\sigma k,s})$. -/
-def star2D1 : Form2D1 →ₗ[ℝ] Form2D1 where
+@[expose] def star2D1 : Form2D1 →ₗ[ℝ] Form2D1 where
   toFun E := ⟨fun p => -E.c2 (sigma2D2 p), fun p => E.c1 (sigma2D1 p)⟩
   map_add' E₁ E₂ := by ext <;> simp; ring
   map_smul' r E := by ext <;> simp
 
 /-- 2D discrete Hodge star $\ast : K^2(2) \to K^0(2)$,
 $(\ast B)_{k,s} = B_{\sigma k,\sigma s}$. -/
-def star2D2 : Form2D2 →ₗ[ℝ] Form2D0 where
+@[expose] def star2D2 : Form2D2 →ₗ[ℝ] Form2D0 where
   toFun B p := B (sigma2D1 (sigma2D2 p))
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -272,19 +272,19 @@ def star2D2 : Form2D2 →ₗ[ℝ] Form2D0 where
     star2D2 B p = B (sigma2D1 (sigma2D2 p)) := rfl
 
 /-- Inverse 2D discrete Hodge star $\ast^{-1} : K^2(2) \to K^0(2)$. -/
-def starInv2D0 : Form2D2 →ₗ[ℝ] Form2D0 where
+@[expose] def starInv2D0 : Form2D2 →ₗ[ℝ] Form2D0 where
   toFun B := B
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- Inverse 2D discrete Hodge star $\ast^{-1} : K^1(2) \to K^1(2)$. -/
-def starInv2D1 : Form2D1 →ₗ[ℝ] Form2D1 where
+@[expose] def starInv2D1 : Form2D1 →ₗ[ℝ] Form2D1 where
   toFun E := ⟨fun p => E.c2 (tau2D1 p), fun p => -E.c1 (tau2D2 p)⟩
   map_add' E₁ E₂ := by ext <;> simp; ring
   map_smul' r E := by ext <;> simp
 
 /-- Inverse 2D discrete Hodge star $\ast^{-1} : K^0(2) \to K^2(2)$. -/
-def starInv2D2 : Form2D0 →ₗ[ℝ] Form2D2 where
+@[expose] def starInv2D2 : Form2D0 →ₗ[ℝ] Form2D2 where
   toFun H p := H (tau2D1 (tau2D2 p))
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -301,10 +301,10 @@ def starInv2D2 : Form2D0 →ₗ[ℝ] Form2D2 where
 @[simp] theorem star2D0_starInv2D0 (B : Form2D2) : star2D0 (starInv2D0 B) = B := rfl
 
 @[simp] theorem starInv2D1_star2D1 (E : Form2D1) : starInv2D1 (star2D1 E) = E := by
-  ext p <;> simp
+  cases E; ext p <;> simp
 
 @[simp] theorem star2D1_starInv2D1 (E : Form2D1) : star2D1 (starInv2D1 E) = E := by
-  ext p <;> simp
+  cases E; ext p <;> simp
 
 @[simp] theorem starInv2D2_star2D2 (B : Form2D2) : starInv2D2 (star2D2 B) = B := by
   ext p; simp [tau2D1_tau2D2]
@@ -320,6 +320,7 @@ theorem star2D2_star2D0_apply (H : Form2D0) (p : Grid2) :
 theorem star2D1_star2D1_eq (E : Form2D1) :
     star2D1 (star2D1 E) =
       ⟨fun p => -E.c1 (sigma2D1 (sigma2D2 p)), fun p => -E.c2 (sigma2D1 (sigma2D2 p))⟩ := by
+  cases E
   ext p
   · simp
   · simp [sigma2D1_sigma2D2]
@@ -356,16 +357,16 @@ def laplacian2D1 : Form2D1 →ₗ[ℝ] Form2D1 :=
   dc2D0 ∘ₗ deltac2D1 + deltac2D2 ∘ₗ dc2D1
 
 /-- Pointwise time derivative $\frac{dH}{dt}$ of a time-dependent 2D $0$-form. -/
-noncomputable def dt2D0 (H : ℝ → Form2D0) (t : ℝ) : Form2D0 :=
+@[expose] noncomputable def dt2D0 (H : ℝ → Form2D0) (t : ℝ) : Form2D0 :=
   fun p => deriv (fun s => H s p) t
 
 /-- Pointwise time derivative $\frac{dE}{dt}$ of a time-dependent 2D $1$-form. -/
-noncomputable def dt2D1 (E : ℝ → Form2D1) (t : ℝ) : Form2D1 where
+@[expose] noncomputable def dt2D1 (E : ℝ → Form2D1) (t : ℝ) : Form2D1 where
   c1 p := deriv (fun s => (E s).c1 p) t
   c2 p := deriv (fun s => (E s).c2 p) t
 
 /-- Pointwise time derivative $\frac{dB}{dt}$ of a time-dependent 2D $2$-form. -/
-noncomputable def dt2D2 (B : ℝ → Form2D2) (t : ℝ) : Form2D2 :=
+@[expose] noncomputable def dt2D2 (B : ℝ → Form2D2) (t : ℝ) : Form2D2 :=
   fun p => deriv (fun s => B s p) t
 
 /-- Semi-discrete Maxwell's equations in two dimensions:
@@ -843,5 +844,15 @@ theorem electric_wave_eq_2d_nonvacuous :
   · intro h; exact ht₀ (by simpa [D] using congr_arg (fun f => (f t₀).c1 (1, 0)) h)
   · intro h; have hc := congr_arg (fun f => f 0 (0, 0)) h; simp [B] at hc
   · intro h; have hc := congr_arg (fun f => (f 0).c1 (1, 0)) h; simp [J] at hc
+
+attribute [nolint defsWithUnderscore] Grid2 tau2D1 tau2D2 sigma2D1 sigma2D2
+  Form2D0 Form2D1.c1 Form2D1.c2 Form2D2
+  instZeroForm2D1 instAddForm2D1 instNegForm2D1 instSubForm2D1
+  instSMulNatForm2D1 instSMulIntForm2D1 instSMulRealForm2D1
+  instAddCommGroupForm2D1 instModuleRealForm2D1
+  delta2D1 delta2D2 dc2D0 dc2D1 cochainComplex2D
+  star2D0 star2D1 star2D2 starInv2D0 starInv2D1 starInv2D2
+  deltac2D1 deltac2D2 laplacian2D1 dt2D0 dt2D1 dt2D2
+  Differentiable2D0 Differentiable2D1 Differentiable2D2
 
 end Papers.arxiv_2510_26427

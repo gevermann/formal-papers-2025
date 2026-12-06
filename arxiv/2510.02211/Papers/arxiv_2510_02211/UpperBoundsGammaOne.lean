@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, "Bounds on the propagation radius
-in power domination", arXiv:2510.02211 (2026-01-20), https://arxiv.org/abs/2510.02211.
+in power domination", arXiv:2510.02211v2 (2026-01-21), https://arxiv.org/abs/2510.02211.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ characterization of the extremal families attaining $n - \delta(G)$, the improve
 $\mathrm{rad}_p(G) \le n - \delta(G) - 1$ outside complete graphs and complements of perfect
 matchings, and the $\delta$-regular cycle-complement sharpness family
 $G(\delta) = \overline{C_{\delta+3}}$ for Imran Allie, Brandon du Preez, Dean Reagon, and Adriana
-Roux, *Bounds on the propagation radius in power domination* (`arXiv:2510.02211`).
+Roux, *Bounds on the propagation radius in power domination* (`arXiv:2510.02211v2`).
 
 ## Main declarations
 
@@ -50,19 +50,23 @@ Roux, *Bounds on the propagation radius in power domination* (`arXiv:2510.02211`
 
 ## Source correspondence
 
-- `\label{obs}`: `Papers.arxiv_2510_02211.ncard_setClosedNeighborSet_le_card`,
+- **Observation 3.1** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:164–166`):
+  `Papers.arxiv_2510_02211.ncard_setClosedNeighborSet_le_card`,
   `Papers.arxiv_2510_02211.IsPowerDominatingSet.ncard_add_propagationRadiusOf_sub_one_le_card`,
   `Papers.arxiv_2510_02211.IsPowerDominatingSet.propagationRadiusOf_le_card_sub_ncard_add_one`,
   and `IsMinimumPowerDominatingSet.propagationRadius_le_card_sub_ncard_add_one`.
-- `\label{prop_attainobsbound}`: `Papers.arxiv_2510_02211.minDegree_add_one_le_card`,
+- **Proposition 3.2** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:168–174`):
+  `Papers.arxiv_2510_02211.minDegree_add_one_le_card`,
   `Papers.arxiv_2510_02211.propagationRadius_le_card_sub_minDegree`,
   `Papers.arxiv_2510_02211.propagationRadius_top`,
   `Papers.arxiv_2510_02211.propagationRadius_top_eq_card_sub_minDegree`,
   `Papers.arxiv_2510_02211.erratum_prop_attainobsbound_fin2`,
   `Papers.arxiv_2510_02211.propagationRadius_sdiff_perfectMatching_eq_card_sub_minDegree`.
-- `\label{thm:delta_1_up_bound}`: `Papers.arxiv_2510_02211.minDegree_add_two_le_card_of_ne_top`,
+- **Theorem 3.3** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:176–213`):
+  `Papers.arxiv_2510_02211.minDegree_add_two_le_card_of_ne_top`,
   `Papers.arxiv_2510_02211.propagationRadius_le_card_sub_minDegree_sub_one`.
-- `\label{prop:odd_regular_sharp}`: `Papers.arxiv_2510_02211.regularSharpGraph`,
+- **Proposition 4.1** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:452–458`):
+  `Papers.arxiv_2510_02211.regularSharpGraph`,
   `Papers.arxiv_2510_02211.isRegularOfDegree_regularSharpGraph`,
   `Papers.arxiv_2510_02211.minDegree_regularSharpGraph`,
   `Papers.arxiv_2510_02211.powerDominationNumber_regularSharpGraph`,
@@ -72,7 +76,8 @@ Roux, *Bounds on the propagation radius in power domination* (`arXiv:2510.02211`
 
 ## Formalization Notes
 
-- **Statement discrepancy in `\label{prop_attainobsbound}` at $n = 2$ (`arXiv:2510.02211`)**:
+- **Statement discrepancy in Proposition 3.2 at $n = 2$ (`arXiv:2510.02211v2`,
+  `Bounds_on_the_propagation_radius_in_power_domination_v2.tex:168–174`)**:
   For $n = 2$ and the unique perfect matching $M$ of $K_2$, the complement $G = K_2 - M \cong
   \overline{K_2}$ has minimum degree $\delta(G) = 0$, power domination number $\gamma_p(G) = 2$
   (unique minimum power dominating set $V(G)$), and propagation radius $\mathrm{rad}_p(G) = 1 \neq
@@ -82,7 +87,7 @@ Roux, *Bounds on the propagation radius in power domination* (`arXiv:2510.02211`
   (`Papers.arxiv_2510_02211.propagationRadius_sdiff_perfectMatching_eq_card_sub_minDegree`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_02211
 
@@ -836,7 +841,7 @@ $\mathrm{rad}_p = n - \delta - 1 = 2$ for every `2 ≤ δ`. -/
 def regularSharpGraph (δ : ℕ) : SimpleGraph (Fin (δ + 3)) :=
   (cycleGraph (δ + 3))ᶜ
 
-lemma regularSharpGraph_def (δ : ℕ) : regularSharpGraph δ = (cycleGraph (δ + 3))ᶜ := rfl
+lemma regularSharpGraph_def (δ : ℕ) : regularSharpGraph δ = (cycleGraph (δ + 3))ᶜ := by rfl
 
 /-- Decidable adjacency relation on `Papers.arxiv_2510_02211.regularSharpGraph`. -/
 instance instDecidableRelRegularSharpGraphAdj (δ : ℕ) :

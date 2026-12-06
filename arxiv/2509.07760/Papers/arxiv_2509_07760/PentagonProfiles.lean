@@ -49,13 +49,13 @@ bipartiteness threshold theorem `thm:bipartite`, and Theorem 1.4 (`thm:C5`) from
 ## Source correspondence
 
 - `main.tex` (`arXiv:2509.07760`, lines 268–270, 1225–1507):
-  - `\label{cl:anti-path}`: `antiPath_commonOut_ncard_ge`,
+  - Claim 4.12: `antiPath_commonOut_ncard_ge`,
     `exists_commonOut_notMem_of_cliqueFree_three`.
-  - `\label{thm:bipartite}`:
+  - Theorem 4.11:
     `containsCopy_pentagons_of_oddGirth_five`, `not_seven_le_oddGirth_of_minOutDegree`,
     `colorable_two_of_isFree_pentagon_of_minOutDegree`,
     `isBipartite_of_isFree_pentagon_of_minOutDegree`.
-  - `\label{thm:C5}`: `chromaticProfile_c5OneBack`, `chromaticProfile_c5TwoBack`,
+  - Theorem 1.4: `chromaticProfile_c5OneBack`, `chromaticProfile_c5TwoBack`,
     `chromaticProfile_c5TwoSinkTwoSource`, `chromaticProfile_pentagons`.
 
 ## Formalization Notes

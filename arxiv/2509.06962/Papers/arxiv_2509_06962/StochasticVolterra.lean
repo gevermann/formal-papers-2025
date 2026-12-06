@@ -50,7 +50,7 @@ Chatterjea-type Mappings in Probabilistic Cone Metric Spaces"* (`arXiv:2509.0696
 ## Source correspondence
 
 - `arXiv:2509.06962` (main compiled TeX source):
-  - Section 4.2, Theorem 4.2 (`\label{thm:integral}`, lines 350–381):
+  - Section 4.2, Theorem 4.2 (lines 350–381):
     `Papers.arxiv_2509_06962.volterraOperator_nonneg_ae`,
     `Papers.arxiv_2509_06962.volterraOperator_contractingWith`,
     `Papers.arxiv_2509_06962.volterraOperator_isProbZamfirescuContraction`,
@@ -59,7 +59,7 @@ Chatterjea-type Mappings in Probabilistic Cone Metric Spaces"* (`arXiv:2509.0696
 
 ## Formalization notes
 
-See `Papers/arxiv_2509_06962/README.md` (`## Formalization Notes`) for Theorem 4.2 (row-only vs
+See `README.md` (`## Formalization Notes`) for Theorem 4.2 (row-only vs
 Schur row-and-column integral bound `L * √(A * B) < 1`, missing `f(·, 0, ·) ∈ L²`
 integrability, and missing nonnegativity for cone preservation).
 -/
@@ -132,7 +132,7 @@ theorem volterraOperator_nonneg_ae {Ω : Type*} [MeasurableSpace Ω] (μ : Measu
   have hs_Icc : s ∈ Set.Icc (0 : ℝ) 1 := hsub hs_mem
   exact mul_nonneg (hz_k z.1 hz_t s hs_mem) (hz_f s hs_Icc (X (s, z.2)) hs_X)
 
-/-- **Theorem 4.2 (`\label{thm:integral}`, Schur `L²`-contraction bound)**: `volterraOperator`
+/-- **Theorem 4.2 (Schur `L²`-contraction bound)**: `volterraOperator`
 is `ContractingWith K` on `Lp ℝ 2 (volterraMeasure μ)` whenever `L * Real.sqrt (A * B) ≤ K` and
 `K < 1`. -/
 theorem volterraOperator_contractingWith {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
@@ -237,7 +237,7 @@ theorem volterraOperator_contractingWith {Ω : Type*} [MeasurableSpace Ω] (μ :
     _ ≤ (K : ℝ) * (eLpNorm (⇑(X - Y)) 2 (volterraMeasure μ)).toReal :=
           mul_le_mul_of_nonneg_right hK_bound ENNReal.toReal_nonneg
 
-/-- **Theorem 4.2 (`\label{thm:integral}`, probabilistic Zamfirescu contraction bridge)**:
+/-- **Theorem 4.2 (probabilistic Zamfirescu contraction bridge)**:
 under `L * Real.sqrt (A * B) ≤ K` and `K < 1`, `volterraOperator` induces a probabilistic
 Zamfirescu contraction on `(Lp ℝ 2 (volterraMeasure μ), metricDistFun)` (and on the closed
 nonnegative cone `aeConeSet 2 (volterraMeasure μ) (Set.Ici 0)`). -/
@@ -285,7 +285,7 @@ theorem volterraOperator_isProbZamfirescuContraction {Ω : Type*} [MeasurableSpa
   · rw [ite_eq_right_of_eq_false _ _ (eq_false hXY)]
     split_ifs <;> norm_num
 
-/-- **Theorem 4.2 (`\label{thm:integral}`, existence and uniqueness in the nonnegative `L²`
+/-- **Theorem 4.2 (existence and uniqueness in the nonnegative `L²`
 cone)**: under the measurable Schur row/column bounds `A, B : ℝ≥0` with `L * Real.sqrt (A * B) ≤ K`
 and `K < 1`, nonnegative forcing `h ≥ 0`, nonnegative kernel `k ≥ 0`, and `f s x ω ≥ 0` a.s. on
 `x ≥ 0`, `volterraOperator` admits a unique fixed point inside the nonnegative `L²` cone

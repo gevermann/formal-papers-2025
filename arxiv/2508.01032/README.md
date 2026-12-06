@@ -131,14 +131,14 @@ Compiling counterexamples on canonical carriers satisfying the paper's standing 
 - **Source**: https://arxiv.org/abs/2508.01032 (`arXiv:2508.01032`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 - **Formalized coverage**: All analytical definitions, optimization formulations, structural
   theorems, extensions, decomposition cuts, PSD covariance generation, and non-vacuity witnesses in
-  Sections 1–4 and Appendices A–E of `arXiv:2508.01032`.
-- **Omitted computational benchmarks**: Section 5 (`ComputationalStudy.tex`, numerical experiments on
+  Sections 1–3 and Appendices A–E of `arXiv:2508.01032`.
+- **Omitted computational benchmarks**: Section 4 (`ComputationalStudy.tex`, numerical experiments on
   the `IG-1`–`IG-6` and `R101` datasets, Figures 2–8) and Appendix F (`AppendixG.tex`, Tables 1–4)
   report empirical Python/CPLEX runtime and optimality-gap benchmarks and are outside the formal
   mathematical scope.
@@ -152,15 +152,14 @@ Compiling counterexamples on canonical carriers satisfying the paper's standing 
 
 | Paper Section / Source | Module | Key Formalized Content |
 |:--- |:--- |:--- |
-| Umbrella export | [`../arxiv-2508.01032.lean`](Papers/arxiv_2508_01032/) | Re-exports all nine modules below |
-| Sec. 2 & Sec. 4 (`ServiceDesign.tex`, `Integrated.tex:9-27`) | [`Network.lean`](Papers/arxiv_2508_01032/Network.lean) | `NetworkArc`, `Customer`, `TimeWindowWeights`, `arrivalTime`, `earliness`, `tardiness`, `windowCost`, Hamiltonian `IsRouteFlow` (`S_xy`) equivalence |
-| Sec. 3.1 & App. A (`FullyKnown.tex:1-66`, `AppendixB.tex`) | [`FullyKnown.lean`](Papers/arxiv_2508_01032/FullyKnown.lean) | Lemma 1 differentiability and $C^1$ regularity, Prop. 1 convexity and diagonal Hessian, Prop. 2 quantile/confidence optimality (`stochOptLower`, `stochOptUpper`) |
-| Sec. 3.1 (SAA), App. B–C, Sec. 4.1 (`FullyKnown.tex:69-135`, `Integrated.tex:64-135`, `AppendixC.tex`, `AppendixD.tex`) | [`SampleApprox.lean`](Papers/arxiv_2508_01032/SampleApprox.lean) | SAA LP bridge, `critIdx1`/`critIdx2`, Prop. 3 closed-form optimality, `SM`/`MP(SM)` equivalence (`sm_equiv_mpsm`), Prop. 5 Benders cuts |
-| Sec. 3.1.1 & Sec. 4.1.1 (`FullyKnown.tex:144-172`, `Integrated.tex:136-139`) | [`FixedLength.lean`](Papers/arxiv_2508_01032/FixedLength.lean) | Extension 1 continuous & SAA fixed-width windows `[ℓ^k, ℓ^k + w]`, coupled multi-customer LP duality, `SM`/`MP(SM)` equivalence, Benders cuts |
-| Sec. 3.1.2 & Sec. 4 Remark (`FullyKnown.tex:179-234`, `Integrated.tex:28-39`) | [`WaitingPolicy.lean`](Papers/arxiv_2508_01032/WaitingPolicy.lean) | Extension 2 recursive service start times `recStartTime` and unrolling, waiting cost convexity, SAA LP reformulation, quantile-link disruption, multi-vehicle cutset `IsMultiVehicleRouteFlow` |
-| Sec. 3.2 (`PartiallyKnown.tex`) | [`DistributionallyRobust.lean`](Papers/arxiv_2508_01032/DistributionallyRobust.lean) | `FixedMomentFamily`, `MomentAmbiguitySet`, spectral realizability, Scarf minimax worst-case expectations, repaired Prop. 4 closed-form windows and comparative statics |
-| Sec. 3.2, Sec. 4.2, App. E (`PartiallyKnown.tex:14-35`, `Integrated.tex:143-175`, `AppendixF.tex`, `AppendixI.tex`) | [`RobustAmbiguity.lean`](Papers/arxiv_2508_01032/RobustAmbiguity.lean) | `MeanEllipsoid` and `CovFrobeniusBall` extrema, `droAmbiguityCost` worst-case optimality over `MomentAmbiguitySet`, Appendix E PSD covariance construction (`generatedCorrMatrix`, `generatedCovMatrix`) |
-| Sec. 4.2 & App. D (`Integrated.tex:143-223`, `AppendixF.tex`) | [`IntegratedRobust.lean`](Papers/arxiv_2508_01032/IntegratedRobust.lean) | Integrated `OM`/`RM`/`RM'` equivalence (`omDRO_equiv_rmExact`), `ProperCone.secondOrderCone` formulation and SOCP convexity, outer-approximation `MP(RM)` (`rm_equiv_mprm`) and exact subgradient cuts |
+| Sec. 2 & Sec. 3 (`ServiceDesign.tex`, `Integrated.tex:9-27`) | [`Network.lean`](Papers/arxiv_2508_01032/Network.lean) | `NetworkArc`, `Customer`, `TimeWindowWeights`, `arrivalTime`, `earliness`, `tardiness`, `windowCost`, Hamiltonian `IsRouteFlow` (`S_xy`) equivalence |
+| Sec. 2.1 & App. A (`FullyKnown.tex:1-66`, `AppendixB.tex`) | [`FullyKnown.lean`](Papers/arxiv_2508_01032/FullyKnown.lean) | Lemma 1 differentiability and $C^1$ regularity, Prop. 1 convexity and diagonal Hessian, Prop. 2 quantile/confidence optimality (`stochOptLower`, `stochOptUpper`) |
+| Sec. 2.1 (SAA), App. B–C, Sec. 3.1 (`FullyKnown.tex:69-135`, `Integrated.tex:64-135`, `AppendixC.tex`, `AppendixD.tex`) | [`SampleApprox.lean`](Papers/arxiv_2508_01032/SampleApprox.lean) | SAA LP bridge, `critIdx1`/`critIdx2`, Prop. 3 closed-form optimality, `SM`/`MP(SM)` equivalence (`sm_equiv_mpsm`), Prop. 5 Benders cuts |
+| Sec. 2.1.1 & Sec. 3.1.1 (`FullyKnown.tex:144-172`, `Integrated.tex:136-139`) | [`FixedLength.lean`](Papers/arxiv_2508_01032/FixedLength.lean) | Extension 1 continuous & SAA fixed-width windows `[ℓ^k, ℓ^k + w]`, coupled multi-customer LP duality, `SM`/`MP(SM)` equivalence, Benders cuts |
+| Sec. 2.1.2 & Sec. 3 Remark (`FullyKnown.tex:179-234`, `Integrated.tex:28-39`) | [`WaitingPolicy.lean`](Papers/arxiv_2508_01032/WaitingPolicy.lean) | Extension 2 recursive service start times `recStartTime` and unrolling, waiting cost convexity, SAA LP reformulation, quantile-link disruption, multi-vehicle cutset `IsMultiVehicleRouteFlow` |
+| Sec. 2.2 (`PartiallyKnown.tex`) | [`DistributionallyRobust.lean`](Papers/arxiv_2508_01032/DistributionallyRobust.lean) | `FixedMomentFamily`, `MomentAmbiguitySet`, spectral realizability, Scarf minimax worst-case expectations, repaired Prop. 4 closed-form windows and comparative statics |
+| Sec. 2.2, Sec. 3.2, App. E (`PartiallyKnown.tex:14-35`, `Integrated.tex:143-175`, `AppendixF.tex`, `AppendixI.tex`) | [`RobustAmbiguity.lean`](Papers/arxiv_2508_01032/RobustAmbiguity.lean) | `MeanEllipsoid` and `CovFrobeniusBall` extrema, `droAmbiguityCost` worst-case optimality over `MomentAmbiguitySet`, Appendix E PSD covariance construction (`generatedCorrMatrix`, `generatedCovMatrix`) |
+| Sec. 3.2 & App. D (`Integrated.tex:143-223`, `AppendixF.tex`) | [`IntegratedRobust.lean`](Papers/arxiv_2508_01032/IntegratedRobust.lean) | Integrated `OM`/`RM`/`RM'` equivalence (`omDRO_equiv_rmExact`), `ProperCone.secondOrderCone` formulation and SOCP convexity, outer-approximation `MP(RM)` (`rm_equiv_mprm`) and exact subgradient cuts |
 | Compiled-source discrepancies | [`Errata.lean`](Papers/arxiv_2508_01032/Errata.lean) | `prop2_equality_counterexample`, `prop4_nonunit_counterexample`, `prop6_alpha1_counterexample`, `prop6_order_violation_counterexample`, `paperOA_cut_invalid_fin3` |
 
 ## Building

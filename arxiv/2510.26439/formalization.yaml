@@ -4,13 +4,13 @@ version: "v0.4"
 
 project:
   name: "arxiv-2510.26439"
-  description: "Lean 4 formalization of \"When is the operation $τ_{T,L}$ a triangle function on $\\Del^+$?\" (arXiv:2510.26439)."
+  description: "Lean 4 formalization of \"When is the operation $τ_{T,L}$ a triangle function on $\\Delta^+$?\" (arXiv:2510.26439)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
 
 sources:
-  - title: "When is the operation $τ_{T,L}$ a triangle function on $\\Del^+$?"
+  - title: "When is the operation $τ_{T,L}$ a triangle function on $\\Delta^+$?"
     authors:
       - "Hongliang Lai"
       - "Mengyu Luo"
@@ -45,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

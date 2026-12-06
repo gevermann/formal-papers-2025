@@ -73,7 +73,7 @@ inequality for Poincaré decompositions, under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `\label{lemma:1202}` (`s2.tex`, lines 181–183), the equality
+- In Lemma 2.1 (`s2.tex`, lines 181–183), the equality
   condition for `2 * ∑_{j=1}^l n_j k_j^2 + ∑_{j=l+1}^r k_j^2 ≤ g^2` is written as
   `(l = 1 ∧ n_1 = 2 ∧ r = 0) ∨ (l = 0 ∧ r = 1)`, `"that is, if and only if g = 2 k_1 or g = k_1"`.
   Because `r` is the upper index of `∑_{j=l+1}^r k_j`, the single-surface case with zero elliptic
@@ -181,7 +181,7 @@ theorem periodMatrixDegree_eq_natCast_iff {g d : ℕ} (τ : Matrix (Fin g) (Fin 
   exact ⟨Nat.cast_le.mp (hd ▸ one_le_periodMatrixDegree τ), hfd,
     Nat.cast_injective ((periodMatrixDegree_eq_finrank τ).symm.trans hd)⟩
 
-/-! ### 2. Functoriality and intrinsic torus invariants (`\label{prop:2302}`, `s2.tex:101-131`) -/
+/-! ### 2. Functoriality and intrinsic torus invariants (`Proposition 2.2`, `s2.tex:101-131`) -/
 
 private lemma entry_affine_int_mem {gY gX : ℕ} (σ : Matrix (Fin gY) (Fin gY) ℂ)
     (M₁ M₂ : Matrix (Fin gY) (Fin gX) ℤ) (i : Fin gY) (j : Fin gX) :
@@ -406,7 +406,7 @@ theorem periodField_eq_periodField_dual (X : ComplexTorus.{u}) :
     periodDegree X.dual = periodDegree X := by
   rw [periodDegree_eq_rank, periodField_dual, ← periodDegree_eq_rank]
 
-/-! ### 3. Products, powers, elliptic curves, and subtori (`\label{rem:2703}`, `s2.tex:133-136`) -/
+/-! ### 3. Products, powers, elliptic curves, and subtori (`Remark 2.2`, `s2.tex:133-136`) -/
 
 /-- The period extension field of a `0`-dimensional complex torus is `⊥` (`ℚ`). -/
 theorem periodField_of_dim_eq_zero {X : ComplexTorus.{u}} (hX : X.dim = 0) : periodField X = ⊥ := by

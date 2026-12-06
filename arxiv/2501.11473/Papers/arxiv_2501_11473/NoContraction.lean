@@ -49,7 +49,7 @@ the confusion-graph characterization, and block-diagonal / $k$-singular channel 
 * `eta_alpha_eq_one_of_incomplete_confusionGraph`, `exampleChannelP`, `exampleChannelQ`,
   `IsBlockDiagonalChannel.renyiContractionCoeff_eq_one`, `starKSingular4`, `fanoKSingular7`,
   `uniformBlockChannel_renyiContractionCoeff_eq_one`, `fanoKSingular7_complete_confusionGraph`,
-  `kSingular_partitioned_renyiContractionCoeff_eq_one`,
+  `fanoKSingular7_col_sum`, `kSingular_partitioned_renyiContractionCoeff_eq_one`,
   `kSingular_contraction_lt_one_counterexample`.
 
 ## Source correspondence
@@ -62,14 +62,15 @@ From `arXiv:2501.11473v1`:
 
 ## Formalization Notes
 
-1. `sections/prelim.tex`: for $0 < \alpha < 1$,
+1. `sections/prelim.tex` (Definition 1, lines 10–24, Eq. (4)): for $0 < \alpha < 1$,
    $H_\alpha(P \Vert Q) = 1 - D_{f_\alpha}(P \Vert Q)$ (`renyiDiv_toReal_eq_fAlphaDiv_of_lt_one`),
    whereas `+ 1` inside `log` is negative (`fAlpha_to_renyi_subcritical_counterexample`).
-2. `sections/generalcondition.tex`: $k$-singular channels with $k \le N / 2$ satisfy
-   $\eta_\alpha = 1$ when block-diagonal (`IsBlockDiagonalChannel.renyiContractionCoeff_eq_one`) or
-   doubly stochastic with equal-or-disjoint supports
-   (`kSingular_partitioned_renyiContractionCoeff_eq_one`), whereas `starKSingular4` has
-   $\eta_\alpha \le 1 / 2 < 1$ (`\alpha \le 1`) and `fanoKSingular7` has complete confusion graph.
+2. `sections/generalcondition.tex` (Example 5, lines 48–71): $k$-singular channels with
+   $k \le N / 2$ satisfy $\eta_\alpha = 1$ when block-diagonal
+   (`IsBlockDiagonalChannel.renyiContractionCoeff_eq_one`) or doubly stochastic with
+   equal-or-disjoint supports (`kSingular_partitioned_renyiContractionCoeff_eq_one`), whereas
+   `starKSingular4` has $\eta_\alpha \le 1 / 2 < 1$ ($\alpha \le 1$) and `fanoKSingular7` is
+   doubly stochastic (`fanoKSingular7_col_sum`) with complete confusion graph.
 -/
 
 public section
@@ -228,6 +229,7 @@ variable {X Y : Type*} [Fintype X] [Fintype Y]
 
 /-- Hirschfeld–Gebelein–Rényi maximal correlation $\rho_m(X; Y)$ of `P : PMF X` and `W : X → PMF Y`
 as the supremum of $\mathbb{E}[f(X)g(Y)]$ over standardized `f, g` (guarded by `insert 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def maximalCorrelation (W : X → PMF Y) (P : PMF X) : ℝ :=
   sSup (insert 0 {r : ℝ | ∃ (f : X → ℝ) (g : Y → ℝ),
     (∑ x : X, (P x).toReal * f x = 0) ∧ (∑ y : Y, ((channelOutputPMF W P) y).toReal * g y = 0) ∧
@@ -244,6 +246,7 @@ theorem maximalCorrelation_def (W : X → PMF Y) (P : PMF X) :
       r = ∑ x : X, ∑ y : Y, (P x).toReal * (W x y).toReal * f x * g y}) := by rfl
 
 /-- Squared channel maximal correlation $s(P_{Y|X}) = \sup_{P_X} \rho_m^2(X; Y)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelMaxCorrSq (W : X → PMF Y) : ℝ :=
   sSup (Set.range fun P : PMF X ↦ maximalCorrelation W P ^ 2)
 
@@ -509,6 +512,7 @@ private lemma perturbedSingle_sum_eq_one (N : ℕ) (hN : 2 ≤ N) (i : Fin N) (�
     ← ENNReal.ofReal_add (sub_nonneg.2 hc1) hc0, sub_add_cancel, ENNReal.ofReal_one]
 
 /-- Uniformly perturbed single point-mass input distribution $P_X^\gamma$ on `Fin N` (`2 ≤ N`). -/
+@[nolint defsWithUnderscore]
 noncomputable def perturbedSinglePMF (N : ℕ) (hN : 2 ≤ N) (i : Fin N) (γ : ℝ) : PMF (Fin N) :=
   PMF.ofFintype (fun x ↦
     let c := max 0 (min γ 1)
@@ -575,6 +579,7 @@ private lemma perturbedPair_sum_eq_one (N : ℕ) (hN : 2 ≤ N) (i j : Fin N) (h
       ← ENNReal.ofReal_add (by norm_num) (by norm_num)]; norm_num
 
 /-- Uniformly perturbed two-point input distribution $Q_X^\gamma$ on `Fin N` (`2 ≤ N`, `i ≠ j`). -/
+@[nolint defsWithUnderscore]
 noncomputable def perturbedPairPMF (N : ℕ) (hN : 2 ≤ N) (i j : Fin N) (hij : i ≠ j) (γ : ℝ) :
     PMF (Fin N) :=
   PMF.ofFintype (fun x ↦
@@ -917,6 +922,7 @@ private lemma sum_ite_inv_eq_one {N k : ℕ} (hk : 0 < k) (p : Fin N → Prop) [
     ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr hk.ne') (ENNReal.natCast_ne_top k)]
 
 /-- Concrete $4 \times 4$ $3$-singular channel `P` vanishing along `x.val + y.val = 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleChannelP : Fin 4 → PMF (Fin 4) := fun x ↦
   PMF.ofFintype (fun y ↦ if x.val + y.val ≠ 3 then 3⁻¹ else 0)
     (sum_ite_inv_eq_one (by decide) _ (by fin_cases x <;> decide))
@@ -951,6 +957,7 @@ theorem exampleChannelP_confusionGraph_complete :
 
 /-- Concrete $4 \times 4$ block-diagonal $2$-singular channel `Q` on `Fin 4` with blocks `{0, 1}`
 and `{2, 3}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleChannelQ : Fin 4 → PMF (Fin 4) := fun x ↦
   PMF.ofFintype (fun y ↦ if x.val / 2 = y.val / 2 then 2⁻¹ else 0)
     (sum_ite_inv_eq_one (by decide) _ (by fin_cases x <;> decide))
@@ -1006,6 +1013,7 @@ theorem kSingular_partitioned_renyiContractionCoeff_eq_one {N k : ℕ} (hk : 0 <
 
 /-- Non-block-diagonal $2$-singular channel on `Fin 4` (`2 ≤ 4 / 2`) sending `0 ↦ {0, 1}`,
 `1 ↦ {0, 2}`, `2 ↦ {0, 3}`, and `3 ↦ {0, 1}` with weight `2⁻¹` each. -/
+@[nolint defsWithUnderscore]
 noncomputable def starKSingular4 : Fin 4 → PMF (Fin 4) := fun x ↦
   PMF.ofFintype (fun y ↦ if y = 0 ∨ y = (if x = 3 then 1 else x + 1) then 2⁻¹ else 0)
     (sum_ite_inv_eq_one (by decide) _ (by fin_cases x <;> decide))
@@ -1101,6 +1109,7 @@ theorem kSingular_contraction_lt_one_counterexample :
     exact ⟨hle, hle.trans_lt (by norm_num)⟩
 
 /-- Doubly-stochastic $3$-singular Fano-plane incidence channel on `Fin 7` (`3 ≤ 7 / 2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def fanoKSingular7 : Fin 7 → PMF (Fin 7) := fun x ↦
   PMF.ofFintype (fun y ↦ if y = x ∨ y = x + 1 ∨ y = x + 3 then 3⁻¹ else 0)
     (sum_ite_inv_eq_one (by decide) _ (by fin_cases x <;> decide))
@@ -1136,6 +1145,15 @@ theorem fanoKSingular7_complete_confusionGraph :
       ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, fanoKSingular7_apply]
       split_ifs with h <;> simp [h]
     rw [hfilt]; fin_cases y <;> decide
+
+/-- `fanoKSingular7` is doubly stochastic (`∑ x, fanoKSingular7 x y = 1` for every `y`). -/
+theorem fanoKSingular7_col_sum (y : Fin 7) : ∑ x : Fin 7, fanoKSingular7 x y = 1 := by
+  have hmem : ∀ x : Fin 7, fanoKSingular7 x y ≠ 0 ↔ y = x ∨ y = x + 1 ∨ y = x + 3 := fun x ↦ by
+    rw [fanoKSingular7_apply]; split_ifs with h <;> simp [h]
+  rw [← Finset.sum_filter_ne_zero, Finset.sum_congr rfl fun x hx ↦ by
+    rw [fanoKSingular7_apply, ite_eq_left ((hmem x).1 (Finset.mem_filter.1 hx).2)],
+    Finset.sum_const, (fanoKSingular7_complete_confusionGraph.2.2.1 y), nsmul_eq_mul]
+  exact ENNReal.mul_inv_cancel (by norm_num) (by norm_num)
 
 end ConfusionGraphAndExamples
 

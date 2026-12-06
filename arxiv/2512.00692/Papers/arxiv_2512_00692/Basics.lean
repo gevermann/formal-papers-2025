@@ -28,34 +28,39 @@ background theorems for Kerry Seekamp, *"Orbits of toric promotion on bridge sum
   `Papers.arxiv_2512_00692.movesTo_coin_iff`: Seekamp's label-swap / stone-diagram
   characterizations of `SimpleGraph.toricPromotion`.
 - `Papers.arxiv_2512_00692.complete_graph_iterate`,
-  `Papers.arxiv_2512_00692.complete_graph_orbit_length`: Proposition `THM:CompleteGraphs`.
+  `Papers.arxiv_2512_00692.complete_graph_orbit_length`: Proposition 3.
 - `Papers.arxiv_2512_00692.defant_tree_orbit_length`,
-  `Papers.arxiv_2512_00692.defant_tree_orbit_length_general`: Theorem `THM: Tree` (Defant 2023).
+  `Papers.arxiv_2512_00692.defant_tree_orbit_length_general`: Theorem 2 (Defant 2023).
 - `Papers.arxiv_2512_00692.bridgeJoin_isBridge_edge`,
   `Papers.arxiv_2512_00692.rootedCorona_isBridge_edge`: bridge properties of `bridgeJoin` and
   `rootedCorona`.
 - `Papers.arxiv_2512_00692.ads_tree_edge_return`,
-  `Papers.arxiv_2512_00692.tree_bridge_return`: Lemmas `ADStreelemmma` and
-  `LEM:TreeBridgeSimple`.
+  `Papers.arxiv_2512_00692.tree_bridge_return`: Lemma 11 and Lemma 12.
 
 ## Source correspondence
 
 Corresponds to `OrbitsOfToricPromotionOnBridgeSums.tex`:
-- Section 1 (Definition at L101-109, L117; Section 2.1 L224-245): toric promotion, stone/coin
-  diagrams, cyclic shift, vertex swaps, and orbit length.
-- `\label{THM: Tree}` (L130-132): `defant_tree_orbit_length`, `defant_tree_orbit_length_general`.
-- `\label{THM:CompleteGraphs}` (L136-138, proof L216-218): `complete_graph_iterate`,
+- Section 1 (Definition 1 at `OrbitsOfToricPromotionOnBridgeSums.tex:101-109`, L117; Section 2.1
+  `OrbitsOfToricPromotionOnBridgeSums.tex:224-245`): toric promotion, stone/coin diagrams, cyclic
+  shift, vertex swaps, and orbit length.
+- Theorem 2 (`OrbitsOfToricPromotionOnBridgeSums.tex:130-132`): `defant_tree_orbit_length`,
+  `defant_tree_orbit_length_general`.
+- Proposition 3 (`OrbitsOfToricPromotionOnBridgeSums.tex:136-138`, proof
+  `OrbitsOfToricPromotionOnBridgeSums.tex:216-218`): `complete_graph_iterate`,
   `complete_graph_orbit_length`.
-- `\label{DEF: bridge sum}` (L142-145) and Corona Product Definition (L185-187):
-  `bridgeJoin_isBridge_edge`, `rootedCorona_isBridge_edge`.
-- `\label{ADStreelemmma}` (L270-273): `ads_tree_edge_return`, `ads_tree_edge_return_cyc`.
-- `\label{LEM:TreeBridgeSimple}` (L279-282): `tree_bridge_return`, `tree_bridge_return_cyc`.
+- Definition 4 (`OrbitsOfToricPromotionOnBridgeSums.tex:142-145`) and Definition 9
+  (`OrbitsOfToricPromotionOnBridgeSums.tex:185-187`): `bridgeJoin_isBridge_edge`,
+  `rootedCorona_isBridge_edge`.
+- Lemma 11 (`OrbitsOfToricPromotionOnBridgeSums.tex:270-273`): `ads_tree_edge_return`,
+  `ads_tree_edge_return_cyc`.
+- Lemma 12 (`OrbitsOfToricPromotionOnBridgeSums.tex:279-282`): `tree_bridge_return`,
+  `tree_bridge_return_cyc`.
 
 ## Formalization Notes
 
-- `\label{THM: Tree}` (L130-132) states orbit length `m * (m - 1)` for any `m`-vertex tree; for
-  the trivial `1`-vertex tree `m = 1`, the actual orbit length is `1` rather than `0`, so `m ≥ 2`
-  is explicitly separated in `defant_tree_orbit_length` alongside
+- Theorem 2 (`OrbitsOfToricPromotionOnBridgeSums.tex:130-132`) states orbit length `m * (m - 1)`
+  for any `m`-vertex tree; for the trivial `1`-vertex tree `m = 1`, the actual orbit length is `1`
+  rather than `0`, so `m ≥ 2` is explicitly separated in `defant_tree_orbit_length` alongside
   `defant_tree_orbit_length_general`.
 -/
 

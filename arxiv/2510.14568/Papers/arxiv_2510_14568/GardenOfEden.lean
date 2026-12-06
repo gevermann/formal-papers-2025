@@ -380,12 +380,12 @@ theorem invOfInjective_injective [Finite G] (F : GCA G) (hinj : Function.Injecti
 theorem invOfInjective_comp_self [Finite G] (F : GCA G) (hinj : Function.Injective F) :
     (F.invOfInjective hinj).comp F = GCA.id G := by
   ext c i
-  simp
+  simp [F.invOfInjective_apply_self]
 
 theorem self_comp_invOfInjective [Finite G] (F : GCA G) (hinj : Function.Injective F) :
     F.comp (F.invOfInjective hinj) = GCA.id G := by
   ext c i
-  simp
+  simp [F.apply_invOfInjective]
 
 /-- Integer iterates `F^n` (`n : ℤ`) of an injective GCA on a finite group `G`, as a GCA. -/
 noncomputable def zpow [Finite G] (F : GCA G) (hinj : Function.Injective F) : ℤ → GCA G

@@ -56,6 +56,7 @@ section OpenStarPreimage
 
 /-- Graph homomorphism `p3ExampleGraph →g SimpleGraph.completeGraph (Fin 2)` sending `0 ↦ 0`
 and both leaves `1, 2 ↦ 1`. -/
+@[nolint defsWithUnderscore]
 def p3ToK2Hom : p3ExampleGraph →g SimpleGraph.completeGraph (Fin 2) where
   toFun := ![0, 1, 1]
   map_rel' {u v} huv := by
@@ -93,6 +94,7 @@ section NonEdgeIdentification
 
 /-- Graph homomorphism `G →g G.contractEdge s(u, v)` induced by identifying two non-adjacent
 vertices `u` and `v` (`¬ G.Adj u v`). -/
+@[nolint defsWithUnderscore]
 noncomputable def vertexIdHomOfNotAdj {V : Type*} {G : SimpleGraph V} {u v : V}
     (hnot : ¬ G.Adj u v) : G →g G.contractEdge s(u, v) where
   toFun := SimpleGraph.contractProj s(u, v)
@@ -122,7 +124,7 @@ theorem vertexIdBareMap_eq_homBareMap_of_not_adj {V : Type*} {G : SimpleGraph V}
     vertexIdBareMap G u v = homBareMap (vertexIdHomOfNotAdj hnot) := by
   ext x
   cases x with
-  | vert x => rfl
+  | vert x => rw [vertexIdBareMap_vert, homBareMap_vert]; rfl
   | edge e =>
     rcases e with ⟨e1, he1⟩
     induction e1 using Sym2.ind with | _ x y =>
@@ -145,7 +147,7 @@ theorem not_isEdgeMap_vertexIdBareMap_of_adj {V : Type*} {G : SimpleGraph V} {u 
     (hadj : G.Adj u v) :
     ¬ IsEdgeMap (vertexIdBareMap G u v) := by
   intro hedge
-  rcases hedge ⟨s(u, v), G.mem_edgeSet.mpr hadj⟩ with ⟨e', he'⟩
+  rcases isEdgeMap_iff.mp hedge ⟨s(u, v), G.mem_edgeSet.mpr hadj⟩ with ⟨e', he'⟩
   rw [vertexIdBareMap_edge_self hadj rfl] at he'
   cases he'
 
@@ -174,6 +176,7 @@ private def c6EdgeTarget (e : Sym2 (Fin 6)) : (SimpleGraph.completeGraph (Fin 4)
 /-- Surjective incidence map `BareRep (SimpleGraph.cycleGraph 6) →
 BareRep (SimpleGraph.completeGraph (Fin 4))` sending vertices `0, 1 ↦ 0`, `2, 3 ↦ 2`, `4 ↦ 1`,
 `5 ↦ 3` and mapping the six edges of `C_6` bijectively onto the six edges of `K_4`. -/
+@[nolint defsWithUnderscore]
 def c6ToK4DanglingMap :
     BareRep (SimpleGraph.cycleGraph 6) → BareRep (SimpleGraph.completeGraph (Fin 4))
   | .vert v => .vert ((![0, 0, 2, 2, 1, 3] : Fin 6 → Fin 4) v)
@@ -228,8 +231,9 @@ private lemma c6ToK4DanglingMap_edge_eq_target (e : (SimpleGraph.cycleGraph 6).e
 
 /-- `c6ToK4DanglingMap` is an incidence map. -/
 theorem isIncidenceMap_c6ToK4DanglingMap : IsIncidenceMap c6ToK4DanglingMap := by
-  refine ⟨?_, fun v ↦ ⟨(![0, 0, 2, 2, 1, 3] : Fin 6 → Fin 4) v, rfl⟩,
-    fun e ↦ ⟨c6EdgeTarget e.1, c6ToK4DanglingMap_edge_eq_target e⟩⟩
+  refine isIncidenceMap_iff.mpr ⟨?_,
+    isVertexMap_iff.mpr fun v ↦ ⟨(![0, 0, 2, 2, 1, 3] : Fin 6 → Fin 4) v, rfl⟩,
+    isEdgeMap_iff.mpr fun e ↦ ⟨c6EdgeTarget e.1, c6ToK4DanglingMap_edge_eq_target e⟩⟩
   rw [continuous_bareRep_iff_preserves_incidence]
   intro v e hve
   rcases e with ⟨e1, he1⟩
@@ -472,7 +476,8 @@ private noncomputable def cyclePrefixWalk {V : Type*} {G : SimpleGraph V} {m : �
     if h : φ a = φ b then
       (cyclePrefixWalk hm φ hφ k).copy rfl h
     else
-      (cyclePrefixWalk hm φ hφ k).concat ((hφ (cycleGraph_adj_mod hm k)).resolve_left h)
+      (cyclePrefixWalk hm φ hφ k).concat
+        ((isWeakHom_iff.mp hφ (cycleGraph_adj_mod hm k)).resolve_left h)
 
 private lemma cyclePrefixWalk_length {V : Type*} {G : SimpleGraph V} {m : ℕ} (hm : 3 ≤ m)
     (φ : Fin m → V) (hφ : IsWeakHom (SimpleGraph.cycleGraph m) G φ) (k : ℕ) :
@@ -603,7 +608,7 @@ theorem exists_closedWalk_le_of_continuous_surjective_collapsesMonoEdges {V : Ty
     obtain ⟨p, hp⟩ := hf_surj (.edge ⟨s(x, y), he⟩)
     cases p with
     | vert i =>
-      rcases hf_vert i with ⟨w, hw⟩
+      rcases isVertexMap_iff.mp hf_vert i with ⟨w, hw⟩
       rw [hw] at hp
       cases hp
     | edge e' =>
@@ -622,7 +627,7 @@ theorem exists_closedWalk_le_of_continuous_surjective_collapsesMonoEdges {V : Ty
         have hfv : f (.vert u₁) = f (.vert u₂) := by
           rw [← vert_vertRestrict hf_vert u₁, ← vert_vertRestrict hf_vert u₂]
           exact congrArg BareRep.vert heq
-        have hcol := hf_col hu12 hfv
+        have hcol := collapsesMonoEdges_iff.mp hf_col hu12 hfv
         rw [congrArg BareRep.edge he'_eq, hp, ← vert_vertRestrict hf_vert u₁] at hcol
         cases hcol
       have hweak_edge := weakHomBareMap_edge_of_ne hφ hu12 hne
@@ -683,10 +688,11 @@ theorem not_exists_faithfulIncidence_contraction_factor_danglingVertexMapK3 :
     have h := congrFun hf (.vert 2)
     simpa [Function.comp_apply, homBareMap_vert, danglingVertexMapK3_vert] using h
   have hcol : h' (.edge ⟨s(φ 1, φ 2), L'.mem_edgeSet.mpr hφ12⟩) = .vert 0 :=
-    (hh'.collapsesMonoEdges hφ12 (hv1.trans hv2.symm)).trans hv1
+    (collapsesMonoEdges_iff.mp hh'.collapsesMonoEdges hφ12 (hv1.trans hv2.symm)).trans hv1
   have hedge : homBareMap φ (.edge ⟨s(1, 2), h12⟩) =
-      .edge ⟨s(φ 1, φ 2), L'.mem_edgeSet.mpr hφ12⟩ :=
-    congrArg BareRep.edge (Subtype.ext (Sym2.map_mk φ 1 2))
+      .edge ⟨s(φ 1, φ 2), L'.mem_edgeSet.mpr hφ12⟩ := by
+    rw [homBareMap_edge]
+    exact congrArg BareRep.edge (Subtype.ext (Sym2.map_mk φ 1 2))
   have hval : h' (.edge ⟨s(φ 1, φ 2), L'.mem_edgeSet.mpr hφ12⟩) =
       .edge ⟨s(0, 1), by decide⟩ := by
     rw [← hedge, ← Function.comp_apply (f := h'), hf,

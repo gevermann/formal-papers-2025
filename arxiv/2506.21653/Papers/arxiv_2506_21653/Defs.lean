@@ -22,7 +22,7 @@ Core ZFC type formers, inductive-recursive code syntax and decoding, ZFC set and
 categories, cumulative universe towers, and propositional resizing predicates.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -33,33 +33,34 @@ open ZFSet CategoryTheory
 /-! ### 1. ZFC Type Formers and Internal Function Graphs -/
 
 /-- The empty ZFC set `∅` representing the empty/initial type. -/
-def zfEmpty : ZFSet.{u} := ∅
+@[expose] def zfEmpty : ZFSet.{u} := ∅
 /-- The singleton ZFC set `{∅}` representing the unit/terminal type. -/
-def zfStar : ZFSet.{u} := {∅}
+@[expose] def zfStar : ZFSet.{u} := {∅}
 /-- The ZFC natural-number set `ZFSet.omega`. -/
-def zfNat : ZFSet.{u} := ZFSet.omega
+@[expose] def zfNat : ZFSet.{u} := ZFSet.omega
 /-- The ZFC graph `{(a, f a) | a ∈ A}` of a Lean function `f : A → ZFSet.{u}`. -/
-noncomputable def zfGraph {A : ZFSet.{u}} (f : A → ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def zfGraph {A : ZFSet.{u}} (f : A → ZFSet.{u}) : ZFSet.{u} :=
   ZFSet.range fun a : A ↦ ZFSet.pair a.1 (f a)
 /-- The ZFC graph `{((a, b), R (a, b)) | a ∈ A, b ∈ B}` of a function on `A × B`. -/
-noncomputable def zfGraphPair {A B : ZFSet.{u}} (R : A × B → ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def zfGraphPair {A B : ZFSet.{u}} (R : A × B → ZFSet.{u}) : ZFSet.{u} :=
   ZFSet.range fun p : A × B ↦ ZFSet.pair (ZFSet.pair p.1.1 p.2.1) (R p)
 /-- Internal ZFC function application: returns a witness `w` with `(x, w) ∈ g`, or `∅`. -/
-noncomputable def zfApply (g x : ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def zfApply (g x : ZFSet.{u}) : ZFSet.{u} :=
   @dite _ (∃ w, ZFSet.pair x w ∈ g) (Classical.dec _) (fun h ↦ h.choose) (fun _ ↦ ∅)
 /-- Dependent product set `Π_{a ∈ A} B a` in ZFC. -/
-noncomputable def zfPi (A : ZFSet.{u}) (B : A → ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def zfPi (A : ZFSet.{u}) (B : A → ZFSet.{u}) : ZFSet.{u} :=
   (ZFSet.funs A (⋃ a : A, B a)).sep fun f ↦ ∀ a : A, ∀ w, ZFSet.pair a.1 w ∈ f → w ∈ B a
 /-- Dependent sum set `Σ_{a ∈ A} B a` in ZFC. -/
-noncomputable def zfSigma (A : ZFSet.{u}) (B : A → ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def zfSigma (A : ZFSet.{u}) (B : A → ZFSet.{u}) : ZFSet.{u} :=
   ⋃ a : A, ZFSet.prod {a.1} (B a)
 /-- Internal ZFC identity type `Id_u(s, t)` encoded as `{∅ | s ∈ u ∧ t ∈ u ∧ s = t}`. -/
-def zfId (u s t : ZFSet.{u}) : ZFSet.{u} :=
+@[expose] def zfId (u s t : ZFSet.{u}) : ZFSet.{u} :=
   ({∅} : ZFSet.{u}).sep fun _ ↦ s ∈ u ∧ t ∈ u ∧ s = t
 /-- A ZFC set `P` is an *h-proposition* (`(-1)`-truncated) if it has at most one element. -/
-def IsHProp (P : ZFSet.{u}) : Prop := ∀ x ∈ P, ∀ y ∈ P, x = y
+@[expose] def IsHProp (P : ZFSet.{u}) : Prop := ∀ x ∈ P, ∀ y ∈ P, x = y
 /-- One-step polynomial functor `X ↦ Σ_{a ∈ A} (B a → X)` on ZFC sets for `W`-types. -/
-noncomputable def zfWStep (A : ZFSet.{u}) (B : A → ZFSet.{u}) (X : ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def zfWStep (A : ZFSet.{u}) (B : A → ZFSet.{u}) (X : ZFSet.{u}) :
+    ZFSet.{u} :=
   ⋃ a : A, ZFSet.prod {a.1} (ZFSet.funs (B a) X)
 /-- Transfinite stage `W_α(A, B)` constructed by cumulative iteration of `zfWStep`. -/
 noncomputable def zfWStage (A : ZFSet.{u}) (B : A → ZFSet.{u}) (α : Ordinal.{u}) : ZFSet.{u} :=
@@ -70,34 +71,34 @@ decreasing_by exact β.2
 theorem zfWStage_def (A : ZFSet.{u}) (B : A → ZFSet.{u}) (α : Ordinal.{u}) :
     zfWStage A B α = ⋃ β : Set.Iio α, zfWStep A B (zfWStage A B β.1) := by rw [zfWStage]
 /-- Closure ordinal `((⨆ a : A, (B a).card) ⊔ ℵ₀)⁺.ord` at which `zfWStage` stabilizes. -/
-noncomputable def zfWClosureOrd (A : ZFSet.{u}) (B : A → ZFSet.{u}) : Ordinal.{u} :=
+@[expose] noncomputable def zfWClosureOrd (A : ZFSet.{u}) (B : A → ZFSet.{u}) : Ordinal.{u} :=
   (Order.succ ((⨆ a : A, (B a).card) ⊔ Cardinal.aleph0)).ord
 /-- The ZFC `W`-type `W_{a ∈ A} B a`, realized at `zfWClosureOrd A B`. -/
-noncomputable def zfW (A : ZFSet.{u}) (B : A → ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def zfW (A : ZFSet.{u}) (B : A → ZFSet.{u}) : ZFSet.{u} :=
   zfWStage A B (zfWClosureOrd A B)
 /-- ZFC quotient `A / ~_r` realized as the set of equivalence classes under `Relation.EqvGen r`. -/
-noncomputable def zfQuot (A : ZFSet.{u}) (r : A → A → Prop) : ZFSet.{u} :=
+@[expose] noncomputable def zfQuot (A : ZFSet.{u}) (r : A → A → Prop) : ZFSet.{u} :=
   ZFSet.range fun a : A ↦ A.sep fun b ↦ ∃ hb : b ∈ A, Relation.EqvGen r a ⟨b, hb⟩
 
 /-! ### 2. Inductive-Recursive Code Syntax, Decoding, and Universe Class -/
 
 /-- Syntactic ZFC code for the unit/star type, tagged with `0`. -/
-noncomputable def irStarCode : ZFSet.{u} := ZFSet.pair ((0 : Ordinal.{u}).toZFSet) ∅
+@[expose] noncomputable def irStarCode : ZFSet.{u} := ZFSet.pair ((0 : Ordinal.{u}).toZFSet) ∅
 /-- Syntactic ZFC code for the natural numbers type, tagged with `1`. -/
-noncomputable def irNatCode : ZFSet.{u} := ZFSet.pair ((1 : Ordinal.{u}).toZFSet) ∅
+@[expose] noncomputable def irNatCode : ZFSet.{u} := ZFSet.pair ((1 : Ordinal.{u}).toZFSet) ∅
 /-- Syntactic ZFC code for the empty/initial type, tagged with `2`. -/
-noncomputable def irZeroCode : ZFSet.{u} := ZFSet.pair ((2 : Ordinal.{u}).toZFSet) ∅
+@[expose] noncomputable def irZeroCode : ZFSet.{u} := ZFSet.pair ((2 : Ordinal.{u}).toZFSet) ∅
 /-- Syntactic ZFC code for a dependent product `Π`, tagged with `3`. -/
-noncomputable def irPiCode (u g : ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def irPiCode (u g : ZFSet.{u}) : ZFSet.{u} :=
   ZFSet.pair ((3 : Ordinal.{u}).toZFSet) (ZFSet.pair u g)
 /-- Syntactic ZFC code for a dependent sum `Σ`, tagged with `4`. -/
-noncomputable def irSigmaCode (u g : ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def irSigmaCode (u g : ZFSet.{u}) : ZFSet.{u} :=
   ZFSet.pair ((4 : Ordinal.{u}).toZFSet) (ZFSet.pair u g)
 /-- Syntactic ZFC code for an identity type `Id`, tagged with `5`. -/
-noncomputable def irIdCode (u s t : ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def irIdCode (u s t : ZFSet.{u}) : ZFSet.{u} :=
   ZFSet.pair ((5 : Ordinal.{u}).toZFSet) (ZFSet.pair u (ZFSet.pair s t))
 /-- Syntactic ZFC code for a quotient type `Quot`, tagged with `6`. -/
-noncomputable def irQuotCode (u rc : ZFSet.{u}) : ZFSet.{u} :=
+@[expose] noncomputable def irQuotCode (u rc : ZFSet.{u}) : ZFSet.{u} :=
   ZFSet.pair ((6 : Ordinal.{u}).toZFSet) (ZFSet.pair u rc)
 private lemma rank_snd_lt_pair (a b : ZFSet.{u}) : b.rank < (ZFSet.pair a b).rank :=
   (rank_lt_of_mem (mem_pair.2 (Or.inr rfl))).trans (rank_lt_of_mem (mem_pair.2 (Or.inr rfl)))
@@ -117,7 +118,7 @@ theorem rank_zfApply_lt_taggedPair {t u g c : ZFSet.{u}} (x : ZFSet.{u})
   · exact ((rank_snd_lt_pair x _).trans (rank_lt_of_mem hx.choose_spec)).trans hg
   · rw [rank_empty]; exact zero_le.trans_lt hg
 /-- One-step recursion functional for well-founded IR decoding `irEl`. -/
-noncomputable def irElStep (c : ZFSet.{u})
+@[expose] noncomputable def irElStep (c : ZFSet.{u})
     (f : ∀ y : ZFSet.{u}, y.rank < c.rank → ZFSet.{u}) : ZFSet.{u} :=
   @ite _ (c = irStarCode) (Classical.dec _) zfStar <|
   @ite _ (c = irNatCode) (Classical.dec _) zfNat <|
@@ -159,7 +160,7 @@ theorem irElStep_def (c : ZFSet.{u}) (f : ∀ y : ZFSet.{u}, y.rank < c.rank →
           (f (zfApply h.choose_spec.choose (ZFSet.pair x.1 y.1))
             (rank_zfApply_lt_taggedPair _ h.choose_spec.choose_spec)).Nonempty) fun _ ↦ ∅) := rfl
 /-- Well-founded inductive-recursive decoding `irEl : ZFSet.{u} → ZFSet.{u}` by `ZFSet.rank`. -/
-noncomputable def irEl : ZFSet.{u} → ZFSet.{u} :=
+@[expose] noncomputable def irEl : ZFSet.{u} → ZFSet.{u} :=
   WellFounded.fix (InvImage.wf ZFSet.rank wellFounded_lt) irElStep
 /-- Inductive-recursive predicate specifying valid ZFC syntactic codes. -/
 inductive IsIRCode (hasId hasZeroQuot : Bool) : ZFSet.{u} → Prop where
@@ -181,8 +182,8 @@ inductive IsIRCode (hasId hasZeroQuot : Bool) : ZFSet.{u} → Prop where
 abbrev IRCode (hasId hasZeroQuot : Bool) : Type (u + 1) :=
   { c : ZFSet.{u} // IsIRCode.{u} hasId hasZeroQuot c }
 /-- Semantic decoding `IRCode.el c` of a well-formed IR code `c` into `ZFSet.{u}`. -/
-noncomputable def IRCode.el {hasId hasZeroQuot : Bool} (c : IRCode.{u} hasId hasZeroQuot) :
-    ZFSet.{u} := irEl c.1
+@[expose] noncomputable def IRCode.el {hasId hasZeroQuot : Bool}
+    (c : IRCode.{u} hasId hasZeroQuot) : ZFSet.{u} := irEl c.1
 
 /-- General Tarski-style inductive-recursive universe `IsIRUniverse U C D`. -/
 class IsIRUniverse (U : ZFSet.{u}) (C : Set ZFSet.{u}) (D : ZFSet.{u} → ZFSet.{u}) : Prop where
@@ -209,25 +210,28 @@ instance instCategoryZFSetCat : Category.{u + 1, u + 1} ZFSetCat.{u} where
   comp_id _ := rfl
   assoc _ _ _ := rfl
 /-- Object property picking out ZFC sets belonging to `U : ZFSet.{u}`. -/
-def universeSetProp (U : ZFSet.{u}) : ObjectProperty ZFSetCat.{u} := fun X ↦ X.val ∈ U
+@[expose] def universeSetProp (U : ZFSet.{u}) : ObjectProperty ZFSetCat.{u} := fun X ↦ X.val ∈ U
 /-- Full subcategory of `ZFSetCat.{u}` consisting of sets in `U`. -/
-abbrev UniverseSetCat (U : ZFSet.{u}) : Type (u + 1) := (universeSetProp U).FullSubcategory
+abbrev UniverseSetCat (U : ZFSet.{u}) : Type (u + 1) :=
+  (universeSetProp U).FullSubcategory
 /-- Object property on `UniverseSetCat U` selecting `(-1)`-truncated types (`IsHProp`). -/
-def propInUProp (U : ZFSet.{u}) : ObjectProperty (UniverseSetCat U) := fun X ↦ IsHProp X.obj.val
+@[expose] def propInUProp (U : ZFSet.{u}) : ObjectProperty (UniverseSetCat U) :=
+  fun X ↦ IsHProp X.obj.val
 /-- Full subcategory `U^{\le 0}` of `(-1)`-truncated ZFC sets inside `U`. -/
 abbrev PropInU (U : ZFSet.{u}) : Type (u + 1) := (propInUProp U).FullSubcategory
 /-- The `i`-th stage `U_i := V_{κ_i}` of a cumulative universe tower (`def:universe-tower`). -/
-noncomputable def universeTowerAt (κ : ℕ → Cardinal.{u}) (i : ℕ) : ZFSet.{u} := V_ (κ i).ord
+@[expose] noncomputable def universeTowerAt (κ : ℕ → Cardinal.{u}) (i : ℕ) : ZFSet.{u} :=
+  V_ (κ i).ord
 /-- Monotonicity of a universe tower along `i ≤ j` (`def:universe-tower`). -/
 theorem universeTowerAt_subset_of_le {κ : ℕ → Cardinal.{u}} (hκ : StrictMono κ)
     {i j : ℕ} (hij : i ≤ j) : universeTowerAt κ i ⊆ universeTowerAt κ j := fun _ hx ↦
   mem_vonNeumann.2 ((mem_vonNeumann.1 hx).trans_le (Cardinal.ord_le_ord.2 (hκ.monotone hij)))
 /-- Canonical universe-lifting inclusion `lift_{i → j} : U_i → U_j` (`def:lift`). -/
-def liftMap {κ : ℕ → Cardinal.{u}} (hκ : StrictMono κ) {i j : ℕ} (hij : i ≤ j) :
+@[expose] def liftMap {κ : ℕ → Cardinal.{u}} (hκ : StrictMono κ) {i j : ℕ} (hij : i ≤ j) :
     universeTowerAt κ i → universeTowerAt κ j :=
   fun x ↦ ⟨x.1, universeTowerAt_subset_of_le hκ hij x.2⟩
 /-- Universe-lifting functor `UniverseSetCat (U_i) ⥤ UniverseSetCat (U_j)` (`def:lift`). -/
-noncomputable def towerLiftFunctor {κ : ℕ → Cardinal.{u}} (hκ : StrictMono κ) {i j : ℕ}
+@[expose] noncomputable def towerLiftFunctor {κ : ℕ → Cardinal.{u}} (hκ : StrictMono κ) {i j : ℕ}
     (hij : i ≤ j) :
     UniverseSetCat (universeTowerAt κ i) ⥤ UniverseSetCat (universeTowerAt κ j) :=
   ObjectProperty.ιOfLE fun _ hX ↦ universeTowerAt_subset_of_le hκ hij hX
@@ -253,7 +257,7 @@ noncomputable def towerLiftFunctor {κ : ℕ → Cardinal.{u}} (hκ : StrictMono
     Limits.PreservesFiniteColimits (towerLiftFunctor hκ hij.le)
 /-- Propositional resizing at level `i`: every `P ∈ U_i^{\le 0}` is equivalent to some
 `Q ∈ U_0^{\le 0}` (`def:resizing`). -/
-def PropResizingAt (κ : ℕ → Cardinal.{u}) (i : ℕ) : Prop :=
+@[expose] def PropResizingAt (κ : ℕ → Cardinal.{u}) (i : ℕ) : Prop :=
   ∀ P ∈ universeTowerAt κ i, IsHProp P →
     ∃ Q ∈ universeTowerAt κ 0, IsHProp Q ∧ Nonempty (P ≃ Q)
 

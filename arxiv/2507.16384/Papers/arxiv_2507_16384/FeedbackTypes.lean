@@ -43,13 +43,13 @@ In `main.tex` (`arXiv:2507.16384v1`):
 - Notation (`main.tex:121-139`): `empCount`, `empType`, `jointEmpType`, `tripleEmpType`.
 - Section 2 (`main.tex:149-178`): `FeedbackStrategy`, `strategyInputs`, `feedbackOutputPMF`,
   `feedbackScore`, `feedbackScore_eq_empType_sub`, `feedbackExceedProb`.
-- Lemma `\label{lem:optimal}`, eq. `\eqref{eq:optimal}` (`main.tex:199-206`):
+- Lemma 2, Eq. (7) (`main.tex:199-206`):
   `optimalStrategy` (repaired `≤ nμ`), `strictThresholdStrategy` (literal `< nμ`),
   `strictThresholdStrategy_not_maximizer`.
 
 ## Formalization Notes
 
-- In Lemma `\label{lem:optimal}` (`main.tex:202`, eq. `\eqref{eq:optimal}`), the threshold
+- In Lemma 2 (`main.tex:202`, Eq. (7)), the threshold
   condition for feeding symbol `a` is written strictly as `|s_{k-1}| < nμ`, whereas the proof at
   `main.tex:279` uses `|s_k| ≤ nμ`. Under strict `< nμ`, `strictThresholdStrategy_not_maximizer`
   shows on `X = Bool`, `Y = Bool`, `n = 2`, `μ = 1/4` with `W = BSC(1/2)` that `h*` achieves
@@ -72,7 +72,8 @@ section EmpiricalTypes
 variable {α β γ : Type*}
 
 /-- Number of coordinates `i : Fin n` where sequence `x` equals `a`. -/
-@[expose] def empCount [DecidableEq α] {n : ℕ} (x : Fin n → α) (a : α) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def empCount [DecidableEq α] {n : ℕ} (x : Fin n → α) (a : α) : ℕ :=
   (Finset.univ.filter fun i ↦ x i = a).card
 
 /-- Definitional unfolding of `empCount`. -/
@@ -86,7 +87,8 @@ theorem empCount_eq_sum_ite [DecidableEq α] {n : ℕ} (x : Fin n → α) (a : �
   exact Finset.sum_congr rfl fun i _ ↦ by split_ifs <;> simp
 
 /-- Empirical type `π_{x^n}(a) = empCount x a / n` on a length-`n` sequence. -/
-@[expose] def empType [DecidableEq α] {n : ℕ} (x : Fin n → α) (a : α) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def empType [DecidableEq α] {n : ℕ} (x : Fin n → α) (a : α) : ℝ :=
   (empCount x a : ℝ) / (n : ℝ)
 
 /-- Definitional unfolding of `empType`. -/
@@ -129,7 +131,8 @@ theorem sum_empType_eq_one [Fintype α] [DecidableEq α] {n : ℕ} (hn : 0 < n)
   exact div_self (Nat.cast_ne_zero.mpr hn.ne')
 
 /-- Joint empirical type `π_{x^n, y^n}(a, b)` of a pair of length-`n` sequences. -/
-@[expose] def jointEmpType [DecidableEq α] [DecidableEq β] {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+def jointEmpType [DecidableEq α] [DecidableEq β] {n : ℕ}
     (x : Fin n → α) (y : Fin n → β) (a : α) (b : β) : ℝ :=
   empType (fun i ↦ (x i, y i)) (a, b)
 
@@ -170,7 +173,8 @@ theorem sum_jointEmpType_snd [Fintype β] [DecidableEq α] [DecidableEq β] {n :
     exact ite_eq_right_iff.mpr fun h ↦ False.elim (hx h.1)
 
 /-- Triple empirical type `π_{x^n, y^n, s^n}(a, b, c)` on three length-`n` sequences. -/
-@[expose] def tripleEmpType [DecidableEq α] [DecidableEq β] [DecidableEq γ] {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+def tripleEmpType [DecidableEq α] [DecidableEq β] [DecidableEq γ] {n : ℕ}
     (x : Fin n → α) (y : Fin n → β) (s : Fin n → γ) (a : α) (b : β) (c : γ) : ℝ :=
   empType (fun i ↦ (x i, y i, s i)) (a, b, c)
 
@@ -215,12 +219,14 @@ variable {X Y : Type*}
 
 /-- Causal feedback strategy of blocklength `n`: at channel use `i : Fin n`, the encoder
 chooses an input symbol in `X` as a function of past channel outputs `Fin i.1 → Y`. -/
+@[nolint defsWithUnderscore]
 abbrev FeedbackStrategy (X Y : Type*) (n : ℕ) : Type _ :=
   ∀ i : Fin n, (Fin i.1 → Y) → X
 
 /-- Sequence of channel inputs `X_1, ..., X_n` produced by feedback strategy `h` along output
 trajectory `y : Fin n → Y`. -/
-@[expose] def strategyInputs {n : ℕ} (h : FeedbackStrategy X Y n) (y : Fin n → Y) (i : Fin n) : X :=
+@[expose, nolint defsWithUnderscore]
+def strategyInputs {n : ℕ} (h : FeedbackStrategy X Y n) (y : Fin n → Y) (i : Fin n) : X :=
   h i (fun j : Fin i.1 ↦ y ⟨j.1, j.2.trans i.isLt⟩)
 
 /-- Definitional unfolding of `strategyInputs`. -/
@@ -235,7 +241,8 @@ theorem strategyInputs_congr_prefix {n : ℕ} (h : FeedbackStrategy X Y n)
   rw [strategyInputs_def, strategyInputs_def]; congr 1; exact funext hpre
 
 /-- First `k` channel inputs produced by feedback strategy `h` along prefix `y : Fin k → Y`. -/
-@[expose] def prefixInputs {n : ℕ} (h : FeedbackStrategy X Y n) {k : ℕ} (hk : k ≤ n)
+@[expose, nolint defsWithUnderscore]
+def prefixInputs {n : ℕ} (h : FeedbackStrategy X Y n) {k : ℕ} (hk : k ≤ n)
     (y : Fin k → Y) (i : Fin k) : X :=
   h ⟨i.1, i.2.trans_le hk⟩ (fun j : Fin i.1 ↦ y ⟨j.1, j.2.trans i.isLt⟩)
 
@@ -263,7 +270,8 @@ theorem prefixInputs_last {n : ℕ} (h : FeedbackStrategy X Y n) {k : ℕ} (hk :
     prefixInputs h hk y (Fin.last k) = h ⟨k, hk⟩ (Fin.init y) := rfl
 
 /-- Induced output trajectory probability weight `∏ i, W (strategyInputs h y i) (y i)`. -/
-@[expose] def feedbackOutputWeight (W : DiscreteChannel X Y) {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+def feedbackOutputWeight (W : DiscreteChannel X Y) {n : ℕ}
     (h : FeedbackStrategy X Y n) (y : Fin n → Y) : ℝ≥0∞ :=
   ∏ i : Fin n, W (strategyInputs h y i) (y i)
 
@@ -315,7 +323,8 @@ theorem sum_feedbackOutputWeight_eq_one [Fintype Y] (W : DiscreteChannel X Y)
 
 /-- Induced probability mass function on channel outputs `Y^n` under adaptive strategy `h` and
 memoryless channel `W`. -/
-@[expose] def feedbackOutputPMF [Fintype Y] (W : DiscreteChannel X Y) {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+def feedbackOutputPMF [Fintype Y] (W : DiscreteChannel X Y) {n : ℕ}
     (h : FeedbackStrategy X Y n) : PMF (Fin n → Y) :=
   PMF.ofFintype (feedbackOutputWeight W h) (sum_feedbackOutputWeight_eq_one W h)
 
@@ -358,7 +367,8 @@ variable {X Y : Type*}
 
 /-- Prefix deviation score `s_k(y^k, h) = ∑_{l=1}^k 1{x_l = a} (1{y_l = b} - W(b|a))` for
 `k ≤ n`. -/
-@[expose] def prefixScore [DecidableEq X] [DecidableEq Y] (W : DiscreteChannel X Y) {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+def prefixScore [DecidableEq X] [DecidableEq Y] (W : DiscreteChannel X Y) {n : ℕ}
     (a : X) (b : Y) (h : FeedbackStrategy X Y n) {k : ℕ} (hk : k ≤ n) (y : Fin k → Y) : ℝ :=
   ∑ i : Fin k,
     if prefixInputs h hk y i = a then
@@ -394,7 +404,8 @@ theorem prefixScore_succ [DecidableEq X] [DecidableEq Y] (W : DiscreteChannel X 
   rfl
 
 /-- Full-blocklength deviation score `S_n(h, a, b)(y)` (`prefixScore` at `k = n`). -/
-@[expose] def feedbackScore [DecidableEq X] [DecidableEq Y] (W : DiscreteChannel X Y) {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+def feedbackScore [DecidableEq X] [DecidableEq Y] (W : DiscreteChannel X Y) {n : ℕ}
     (a : X) (b : Y) (h : FeedbackStrategy X Y n) (y : Fin n → Y) : ℝ :=
   prefixScore W a b h le_rfl y
 
@@ -450,7 +461,8 @@ theorem feedbackScore_eq_empType_sub [DecidableEq X] [DecidableEq Y] (W : Discre
   exact hrhs.symm
 
 /-- Probability `P(|S_n(h, a, b)| > n μ)` that the score of strategy `h` exceeds `n μ`. -/
-@[expose] def feedbackExceedProb [Fintype Y] [DecidableEq X] [DecidableEq Y]
+@[expose, nolint defsWithUnderscore]
+def feedbackExceedProb [Fintype Y] [DecidableEq X] [DecidableEq Y]
     (W : DiscreteChannel X Y) {n : ℕ} (a : X) (b : Y) (μ : ℝ)
     (h : FeedbackStrategy X Y n) : ℝ :=
   ∑ y : Fin n → Y, if |feedbackScore W a b h y| > (n : ℝ) * μ then
@@ -545,11 +557,12 @@ private lemma thresholdStrategyAux_snd_eq_prefixScore [DecidableEq X] [Decidable
 /-- Repaired maximizing feedback strategy `h*` from Section 2 (`|s_{k-1}| ≤ nμ`), feeding `a`
 while the cumulative causal prefix score stays within `[-nμ, nμ]` and switching permanently to
 `a' ≠ a` once `|s_{k-1}| > nμ`. -/
+@[nolint defsWithUnderscore]
 def optimalStrategy [DecidableEq X] [DecidableEq Y] (W : DiscreteChannel X Y)
     (a a' : X) (b : Y) (μ : ℝ) (n : ℕ) : FeedbackStrategy X Y n :=
   fun k y ↦ (thresholdStrategyAux W a a' b (fun s ↦ decide (|s| ≤ (n : ℝ) * μ)) k.1 y).1
 
-/-- Causal threshold characterization of `optimalStrategy` matching `\eqref{eq:optimal}` with
+/-- Causal threshold characterization of `optimalStrategy` matching Eq. (7) with
 non-strict `≤ nμ`. -/
 theorem optimalStrategy_apply [DecidableEq X] [DecidableEq Y] (W : DiscreteChannel X Y)
     (a a' : X) (b : Y) (μ : ℝ) (n : ℕ) (k : Fin n) (y : Fin k.1 → Y) :
@@ -692,8 +705,8 @@ theorem feedbackScore_optimalStrategy_exceed_iff [DecidableEq X] [DecidableEq Y]
   · intro hex
     exact (optimalStrategy_aux_exit W ha' b μ n n y hex).2
 
-/-- Literal strict-inequality strategy (`|s_{k-1}| < nμ`) written in `main.tex:202`,
-eq. `\eqref{eq:optimal}`. -/
+/-- Literal strict-inequality strategy (`|s_{k-1}| < nμ`) written in `main.tex:202`, Eq. (7). -/
+@[nolint defsWithUnderscore]
 def strictThresholdStrategy [DecidableEq X] [DecidableEq Y] (W : DiscreteChannel X Y)
     (a a' : X) (b : Y) (μ : ℝ) (n : ℕ) : FeedbackStrategy X Y n :=
   fun k y ↦ (thresholdStrategyAux W a a' b (fun s ↦ decide (|s| < (n : ℝ) * μ)) k.1 y).1
@@ -709,7 +722,7 @@ theorem strictThresholdStrategy_apply [DecidableEq X] [DecidableEq Y] (W : Discr
   simp only [decide_eq_true_eq]
   rfl
 
-/-- **ERRATA counterexample (`main.tex:202`, eq. `\eqref{eq:optimal}`)**: with strict threshold
+/-- **Discrepancy counterexample (`main.tex:202`, Eq. (7))**: with strict threshold
 `< nμ`, on `X = Bool`, `Y = Bool`, `W = BSC(1/2)`, `n = 2`, `μ = 1/4`, `a = true`, `a' = false`,
 `b = true`, `strictThresholdStrategy` achieves `feedbackExceedProb = 0`, strictly below the
 constant strategy `fun _ _ ↦ true` which achieves `1/2`. -/

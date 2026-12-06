@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2506_11205.Preliminaries
+public import PaperLib.Topology.MetricSpace.SuprametricSpace.Contraction
 
 import Mathlib.Tactic
 
@@ -21,13 +21,13 @@ This module formalizes Theorem 3 and every intermediate step of its
 proof from Hassan Khandani, *Interpolative Metrics Are Not New: A Study of Generalized Contractions
 in $b$-Suprametric Spaces* (`arXiv:2506.11205v1`), Section 2 (`manuscript.tex` lines 308--471):
 
-1. **Adjacent Picard step decay (`\eqref{asym}`)**: $\Delta(T^{n+1} x, T^n x) \le
+1. **Adjacent Picard step decay (Eq. (3))**: $\Delta(T^{n+1} x, T^n x) \le
    \theta^n(\Delta(Tx, x))$ and $\lim_{n \to \infty} \Delta(T^{n+1} x, T^n x) = 0$
    (`step_decay_le_iterate`, `tendsto_step_zero`).
-2. **Fixed-lag Picard distance decay (`\eqref{indoc}`--`\eqref{induc}`)**: the recursive
+2. **Fixed-lag Picard distance decay (Eq. (4)--Eq. (5))**: the recursive
    $b$-suprametric step bound (`bsupra_step_recursion`) and $\lim_{n \to \infty}
    \Delta(T^{n+m} x, T^n x) = 0$ for all $m \in \mathbb{N}$ (`tendsto_shift_zero`).
-3. **Cauchy property of bounded Picard orbits (`\eqref{b0}`--`\eqref{b5}`)**: the five-term
+3. **Cauchy property of bounded Picard orbits (Eq. (6)--Eq. (14))**: the five-term
    $b$-suprametric decomposition (`bsupra_five_term_decomposition`) and Cauchyness of
    $\{T^n x\}_{n=0}^\infty$ whenever $\mathcal{O}(x)$ is bounded
    (`picard_isCauchySeq_of_boundedOrbit`).
@@ -57,12 +57,12 @@ in $b$-Suprametric Spaces* (`arXiv:2506.11205v1`), Section 2 (`manuscript.tex` l
 ## Source correspondence
 
 - `manuscript.tex` (`arXiv:2506.11205v1`), Section 2:
-  - Theorem 3 (`\label{bsupra-gen-matko}`, lines 308--331): `theorem3_bsupra_gen_matko`,
+  - Theorem 3 (lines 308--331): `theorem3_bsupra_gen_matko`,
     `theorem3_bsupra_gen_matko_seq`.
-  - Proof step 1 (`\eqref{asym}`, lines 334--354): `step_decay_le_iterate`, `tendsto_step_zero`.
-  - Proof step 2 (`\eqref{indoc}`--`\eqref{induc}`, lines 355--363): `bsupra_step_recursion`,
+  - Proof step 1 (Eq. (3), lines 334--354): `step_decay_le_iterate`, `tendsto_step_zero`.
+  - Proof step 2 (Eq. (4)--Eq. (5), lines 355--363): `bsupra_step_recursion`,
     `tendsto_shift_zero`.
-  - Proof step 3 (`\eqref{b0}`--`\eqref{b5}`, lines 364--448): `bsupra_five_term_decomposition`,
+  - Proof step 3 (Eq. (6)--Eq. (14), lines 364--448): `bsupra_five_term_decomposition`,
     `picard_isCauchySeq_of_boundedOrbit`.
   - Proof step 4 (lines 448--464): `isFixedPt_of_convergesTo_separateContinuous`,
     `isFixedPt_of_convergesTo_continuous`.
@@ -88,7 +88,7 @@ theorem step_decay_le_iterate (hΔ : IsSemiMetric Δ) (hθ : IsComparisonFunctio
     Δ ((T^[n + 1]) x) ((T^[n]) x) ≤ (θ^[n]) (Δ (T x) x) :=
   IsCiricMatkowskiContraction.step_le ⟨hθ, hcontr⟩ hΔ x n
 
-/-- **Theorem 3, Equation `\eqref{asym}`**: Adjacent Picard distances converge to zero:
+/-- **Theorem 3, Eq. (3)**: Adjacent Picard distances converge to zero:
 $\lim_{n \to \infty} \Delta(T^{n+1} x, T^n x) = 0$. -/
 theorem tendsto_step_zero (hΔ : IsSemiMetric Δ) (hθ : IsComparisonFunction θ)
     (hcontr : ∀ x y : X, Δ (T x) (T y) ≤ θ (max (Δ x y) (max (Δ x (T x)) (Δ y (T y)))))
@@ -96,7 +96,7 @@ theorem tendsto_step_zero (hΔ : IsSemiMetric Δ) (hθ : IsComparisonFunction θ
     Tendsto (fun n : ℕ ↦ Δ ((T^[n + 1]) x) ((T^[n]) x)) atTop (nhds 0) :=
   IsCiricMatkowskiContraction.tendsto_succ_iterate ⟨hθ, hcontr⟩ hΔ x
 
-/-- **Theorem 3, Equation `\eqref{indoc}`**: One-step $b$-suprametric recursion for
+/-- **Theorem 3, Eq. (4)**: One-step $b$-suprametric recursion for
 $\Delta(T^{n+p+1} x, T^n x)$. -/
 theorem bsupra_step_recursion (hΔ : IsBSuprametric s c Δ) (T : X → X) (x : X) (n p : ℕ) :
     Δ ((T^[n + p + 1]) x) ((T^[n]) x) ≤
@@ -104,7 +104,7 @@ theorem bsupra_step_recursion (hΔ : IsBSuprametric s c Δ) (T : X → X) (x : X
         c * Δ ((T^[n + p + 1]) x) ((T^[n + p]) x) * Δ ((T^[n + p]) x) ((T^[n]) x) :=
   hΔ.triangle ((T^[n + p + 1]) x) ((T^[n]) x) ((T^[n + p]) x)
 
-/-- **Theorem 3, Equation `\eqref{induc}`**: For every non-negative integer $m$,
+/-- **Theorem 3, Eq. (5)**: For every non-negative integer $m$,
 $\lim_{n \to \infty} \Delta(T^{n+m} x, T^n x) = 0$. -/
 theorem tendsto_shift_zero (hΔ : IsBSuprametric s c Δ) (hθ : IsComparisonFunction θ)
     (hcontr : ∀ x y : X, Δ (T x) (T y) ≤ θ (max (Δ x y) (max (Δ x (T x)) (Δ y (T y)))))
@@ -112,7 +112,7 @@ theorem tendsto_shift_zero (hΔ : IsBSuprametric s c Δ) (hθ : IsComparisonFunc
     Tendsto (fun n : ℕ ↦ Δ ((T^[n + m]) x) ((T^[n]) x)) atTop (nhds 0) :=
   IsCiricMatkowskiContraction.tendsto_shift_iterate ⟨hθ, hcontr⟩ hΔ x m
 
-/-- **Theorem 3, Equation `\eqref{b1}`**: Five-term $b$-suprametric upper bound chaining
+/-- **Theorem 3, Eq. (7)**: Five-term $b$-suprametric upper bound chaining
 $T^{n} x$ to $T^{m} x$ through $T^{n+p} x$ and $T^{m+p} x$. -/
 theorem bsupra_five_term_decomposition (hΔ : IsBSuprametric s c Δ) (T : X → X) (x : X)
     (n m p : ℕ) :
@@ -127,7 +127,7 @@ theorem bsupra_five_term_decomposition (hΔ : IsBSuprametric s c Δ) (T : X → 
   have h2 := hΔ.triangle ((T^[n + p]) x) ((T^[m]) x) ((T^[m + p]) x)
   nlinarith
 
-/-- **Theorem 3, Step 3 (`\eqref{b0}`--`\eqref{b5}`)**: If $x \in X$ has a bounded Picard
+/-- **Theorem 3, Step 3 (Eq. (6)--Eq. (14))**: If $x \in X$ has a bounded Picard
 orbit, then $\{T^n x\}_{n=0}^\infty$ is a Cauchy sequence in $(X, \Delta)$. -/
 theorem picard_isCauchySeq_of_boundedOrbit (hΔ : IsBSuprametric s c Δ)
     (hθ : IsComparisonFunction θ)

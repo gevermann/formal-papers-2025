@@ -37,13 +37,13 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 5, `\label{Theexttt}` (lines 650–749 of `arXiv:2504.09256v1`):
+* Section 5, Theorem 19 (lines 650–749 of `arXiv:2504.09256v1`):
   `virtualSingularBraidExtension_two_classification` and
   `virtualSingularBraidExtensionLaurent_two_classification`.
 
 ## Formalization Notes
 
-None. (In the first family of `\label{Theexttt}`, the fractional entry `(1 - p^2) / q` implicitly
+None. (In the first family of Theorem 19, the fractional entry `(1 - p^2) / q` implicitly
 requires `q ≠ 0`; here this condition is expressed cleanly over an arbitrary commutative ring via
 `q * r = 1 - p ^ 2` with `q ≠ 0`.)
 -/

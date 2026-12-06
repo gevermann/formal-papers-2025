@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Orzel, "Computing the Elementary
-   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009,
-   https://arxiv.org/abs/2509.05009. Original paper copyright (c) 2026 the author(s), licensed
+   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v1,
+   https://arxiv.org/abs/2509.05009v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.RingTheory.KrullDimension.Field
 # Algebraic Formula Peeling and Lower Bounds
 
 Formalization of Appendix B and Lemma 2.1 of Ian Orzel, *"Computing the Elementary Symmetric
-Polynomials in Positive Characteristics"* (`arXiv:2509.05009`):
+Polynomials in Positive Characteristics"* (`arXiv:2509.05009v1`):
 
 * Proposition B.1 (`prop:formula_vertex_pick`, `formula_vertex_pick`): finding a subformula of
   formal degree in `[t, 2t - 1]` and linear decomposition `Φ = h · Φᵥ + f`.
@@ -201,7 +201,7 @@ theorem formal_degree_reduce {F : Type*} [CommRing F] {n : ℕ}
 if `f ∈ F[x₁,…,xₙ]` is homogeneous of degree `d ≥ 3` and computed by a formula `Φ`, and
 `orderTwoDim f ≤ r`, then `d * (n - r) ≤ 6 * Φ.leafSize`.
 
-Note: `main.tex:337–342` omits the homogeneity hypothesis on `f`, which is required by Lemma 1.4
+Note: `main.tex:337–342` omits the homogeneity hypothesis on `f`, which is required by Lemma 1.5
 (`lem:kumar_lemma`) and shown necessary by `formula_lower_bound_counterexample_nonhomogeneous`. -/
 theorem formula_lower_bound {F : Type*} [Field F] {n d r : ℕ}
     {f : MvPolynomial (Fin n) F} (hf : f.IsHomogeneous d) (hd : 3 ≤ d)
@@ -223,6 +223,15 @@ theorem formula_lower_bound {F : Type*} [Field F] {n d r : ℕ}
     _ = 2 * (k * d) := by ring
     _ ≤ 2 * (3 * Φ.leafSize) := Nat.mul_le_mul_left 2 hk
     _ = 6 * Φ.leafSize := by ring
+
+/-- Classical `affineDim (orderTwoZeroSet f)` form of Lemma 2.1 (`lem:formula_lower_bound`) over
+an algebraically closed field `F`. -/
+theorem formula_lower_bound_affineDim {F : Type*} [Field F] [IsAlgClosed F] {n d r : ℕ}
+    {f : MvPolynomial (Fin n) F} (hf : f.IsHomogeneous d) (hd : 3 ≤ d)
+    (Φ : Formula (arithSignature F) n) (hΦ : formulaPoly Φ = f)
+    (hdim : affineDim (orderTwoZeroSet f) ≤ r) :
+    d * (n - r) ≤ 6 * Φ.leafSize :=
+  formula_lower_bound hf hd Φ hΦ ((affineDim_orderTwoZeroSet_eq_orderTwoDim f).symm.trans_le hdim)
 
 /-- Real-valued form of Lemma 2.1 (`lem:formula_lower_bound`):
 `(d / 6) * (n - r) ≤ Φ.leafSize` whenever `f` is homogeneous of degree `d ≥ 3` and
@@ -471,7 +480,7 @@ theorem note_algClosed_necessary_real (n : ℕ) :
     ringKrullDim_eq_zero_of_field]
 
 /-- **Note on algebraic closure** (`main.tex`, L235–239), complex case:
-for `f = (x₁² + … + xₙ²)² ∈ ℂ[x₁,…,xₙ]`, Lemma 1.4 gives `n ≤ affineDim (V₂(f)) + 2`. -/
+for `f = (x₁² + … + xₙ²)² ∈ ℂ[x₁,…,xₙ]`, Lemma 1.5 gives `n ≤ affineDim (V₂(f)) + 2`. -/
 theorem note_algClosed_necessary_complex (n : ℕ) :
     let f : MvPolynomial (Fin n) ℂ := (∑ i : Fin n, X i ^ 2) ^ 2
     (n : WithBot ℕ∞) ≤ affineDim (orderTwoZeroSet f) + 2 := by

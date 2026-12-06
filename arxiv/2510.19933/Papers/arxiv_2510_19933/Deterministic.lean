@@ -51,22 +51,20 @@ real inner product spaces equipped with a dual-norm pair under standard Lean axi
 ## Source correspondence
 
 Read against `arxiv_submission.tex` (`arXiv:2510.19933v1`):
-* `\eqref{eq:deterministic_method}` and Theorem `\ref{thm:general_deterministic}` (lines 183–201,
-  442–512): `deterministic_sum_grad_norm_le`, `deterministic_min_grad_norm_le`,
-  `exists_deterministic_grad_norm_le`.
-* Corollary `\ref{cor:constant_deterministic}` (lines 205–211, 514–531):
-  `deterministic_avg_grad_norm_const_le`.
-* Corollary `\ref{cor:optimal_deterministic}` and exact recovery (lines 221–233, 533–558):
+* Eq. (5) and Theorem 1 (lines 183–201, 442–512): `deterministic_sum_grad_norm_le`,
+  `deterministic_min_grad_norm_le`, `exists_deterministic_grad_norm_le`.
+* Corollary 1 (lines 205–211, 514–531): `deterministic_avg_grad_norm_const_le`.
+* Corollary 2 and exact recovery (lines 221–233, 533–558):
   `optimalDeterministicStep`, `optimalDeterministicStep_minimizes_bound`,
   `optimalDeterministicStep_attains_bound`, `deterministic_avg_grad_norm_optimal_le`,
   `deterministic_avg_grad_norm_exact_le`.
 * Corollary 4, constant-step iteration complexity (Appendix B.1, lines 560–568):
   `deterministic_const_iteration_complexity`, `exists_deterministic_const_iteration_complexity`.
-* Theorem 3 (`\ref{thm:optimal_rate_time_varying}`, Appendix B.2, lines 575–613):
+* Theorem 3 (Appendix B.2, lines 575–613):
   `adaptiveDeterministicStep`, `adaptiveDeterministicStep_minimizes_quadratic`,
   `adaptiveDeterministicStep_descent_le`, `deterministic_adaptive_sum_grad_norm_sq_le`,
   `deterministic_adaptive_min_grad_norm_sq_le`.
-* Corollary 5 (`\ref{cor:rate_conditions}`) and Corollary 6, adaptive-step iteration complexity
+* Corollary 5 and Corollary 6, adaptive-step iteration complexity
   (Appendix B.2, lines 617–645): `deterministic_adaptive_min_grad_norm_bounded_le`,
   `deterministic_adaptive_iteration_complexity`,
   `exists_deterministic_adaptive_iteration_complexity`.

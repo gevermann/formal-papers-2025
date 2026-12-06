@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 This module formalizes the stochastic optimization setup, supporting expected smoothness lemmas,
 abstract BC and ABC nonconvex SGD convergence bounds, stochastic zeroth-order estimators, and
-genuine-carrier counterexamples for `lemma:0` and `lemma:2` of Shaocong Ma and Heng Huang, "On
+genuine-carrier counterexamples for Lemma D.2 and Lemma D.4 of Shaocong Ma and Heng Huang, "On
 the Optimal Construction of Unbiased Gradient Estimators for Zeroth-Order Optimization",
 `arXiv:2510.19953v1`, verified under standard Lean axioms. (The i.i.d. SGD iterate trajectories,
 sample complexity bounds, and joint non-vacuity witness are developed in downstream modules.)
@@ -432,6 +432,7 @@ section StochasticZOO
 
 /-- Stochastic zeroth-order vector gradient estimator `P (F ξ) x n v u • v` on the joint sample
 space `Ξ × ℕ+ × EuclideanSpace ℝ (Fin d) × Ω`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stochasticZOOEstimator {d : ℕ} {Ξ Ω : Type*}
     (F : Ξ → EuclideanSpace ℝ (Fin d) → ℝ)
     (P : (EuclideanSpace ℝ (Fin d) → ℝ) → EuclideanSpace ℝ (Fin d) →
@@ -458,6 +459,7 @@ theorem stochasticZOOEstimator_apply {d : ℕ} {Ξ Ω : Type*}
 
 /-- Stochastic four-evaluation zeroth-order gradient estimator `estimatorP4 (F ξ) μ p x n v u • v`
 on `Ξ × ℕ+ × EuclideanSpace ℝ (Fin d) × Fin 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stochasticEstimatorP4 {d : ℕ} {Ξ : Type*}
     (F : Ξ → EuclideanSpace ℝ (Fin d) → ℝ) (μ : ℕ+ → ℝ) (p : PMF ℕ+)
     (x : EuclideanSpace ℝ (Fin d)) (q : Ξ × ℕ+ × EuclideanSpace ℝ (Fin d) × Fin 1) :
@@ -480,6 +482,7 @@ theorem stochasticEstimatorP4_apply {d : ℕ} {Ξ : Type*} (F : Ξ → Euclidean
 
 /-- Stochastic three-evaluation zeroth-order gradient estimator
 `estimatorP3 (F ξ) μ p x n v u • v` on `Ξ × ℕ+ × EuclideanSpace ℝ (Fin d) × Fin 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stochasticEstimatorP3 {d : ℕ} {Ξ : Type*}
     (F : Ξ → EuclideanSpace ℝ (Fin d) → ℝ) (μ : ℕ+ → ℝ) (p : PMF ℕ+)
     (x : EuclideanSpace ℝ (Fin d)) (q : Ξ × ℕ+ × EuclideanSpace ℝ (Fin d) × Fin 2) :
@@ -502,6 +505,7 @@ theorem stochasticEstimatorP3_apply {d : ℕ} {Ξ : Type*} (F : Ξ → Euclidean
 
 /-- Stochastic two-evaluation zeroth-order gradient estimator `estimatorP2 (F ξ) μ p x n v u • v`
 on `Ξ × ℕ+ × EuclideanSpace ℝ (Fin d) × Fin 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stochasticEstimatorP2 {d : ℕ} {Ξ : Type*}
     (F : Ξ → EuclideanSpace ℝ (Fin d) → ℝ) (μ : ℕ+ → ℝ) (p : PMF ℕ+)
     (x : EuclideanSpace ℝ (Fin d)) (q : Ξ × ℕ+ × EuclideanSpace ℝ (Fin d) × Fin 3) :
@@ -523,6 +527,7 @@ theorem stochasticEstimatorP2_apply {d : ℕ} {Ξ : Type*} (F : Ξ → Euclidean
   unfold stochasticEstimatorP2 stochasticZOOEstimator; rfl
 
 /-- Estimator variance constant `5 * L ^ 2 / 4` for `estimatorP4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zooVarianceConst4 (L : ℝ) : ℝ := 5 * L ^ 2 / 4
 
 theorem zooVarianceConst4_def (L : ℝ) : zooVarianceConst4 L = 5 * L ^ 2 / 4 := by
@@ -533,6 +538,7 @@ theorem zooVarianceConst4_apply (L : ℝ) : zooVarianceConst4 L = 5 * L ^ 2 / 4 
   unfold zooVarianceConst4; rfl
 
 /-- Repaired estimator variance constant `9 * L ^ 2 / 4` for `estimatorP3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zooVarianceConst3 (L : ℝ) : ℝ := 9 * L ^ 2 / 4
 
 theorem zooVarianceConst3_def (L : ℝ) : zooVarianceConst3 L = 9 * L ^ 2 / 4 := by
@@ -1137,7 +1143,7 @@ private lemma counterexample_lemma_2_p2_not_mem {μ₁ : ℝ} (hμ₁ : 0 < μ�
   exact not_memLp_two_estimatorP2_of_grad_ne_zero
     (half_norm_sq_div_four_lipschitzGrad (d := 2)) hμ_pos hμ_sum hp hgrad_ne hmem2
 
-/-- Genuine-carrier counterexamples to both the `k = 2` and `k = 4` claims in `\label{lemma:2}`
+/-- Genuine-carrier counterexamples to both the `k = 2` and `k = 4` claims in Lemma D.4
 on `EuclideanSpace ℝ (Fin 2)` with `F _ y = ‖y‖ ^ 2 / 4` (`L = 1 / 2`, `fStar = 0`, `fStarXi = 0`),
 `x = EuclideanSpace.single 0 4`, `p = geometricPMF (1 / 4)`, and `μ = tailStepsize (1 / 10) p`:
 (a) `varrho = μ₁ ^ 2` and `varphi = (16 / 9) * μ₁ ^ 2 ≤ 2 * μ₁ ^ 2`, yet `stochasticEstimatorP2`

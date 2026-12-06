@@ -1,5 +1,16 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Andrius Grigutis, Eglė Matulevičiūtė,
+   Mindaugas Venckevičius, "Several facts about Theodor Wittstein, Gaetano Balducci, and some
+   expressions of the net single premiums under their mortality assumption", arXiv:2501.03794
+   (v1), https://arxiv.org/abs/2501.03794, DOI: https://doi.org/10.1007/s13385-025-00433-8.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2501_03794.Interpolation
 public import Papers.arxiv_2501_03794.Lemmas
 
@@ -44,7 +55,8 @@ We establish:
   $j$-thly increasing insurance moments under `IsBalducciInterpolated`.
 - `Papers.arxiv_2501_03794.tendsto_integral_condAtAge_indicator_subannual`,
   `Papers.arxiv_2501_03794.integrable_condAtAge_indicator_Ici_subannual_discountFactor_pow`,
-  `integrable_condAtAge_indicator_Ici_subannual_increasing_discountFactor_pow`,
+`Papers.arxiv_2501_03794.integrable_condAtAge_indicator_Ici_subannual_increasing_discountFactor_pow`
+  (tail integrability),
   `Papers.arxiv_2501_03794.tendsto_expectation_subannual_discountFactor_pow_balducci`,
   `Papers.arxiv_2501_03794.tendsto_expectation_subannual_increasing_discountFactor_pow_balducci`:
   infinite-horizon $n \to \infty$ convergence and tail integrability.
@@ -54,20 +66,20 @@ We establish:
 ## Source correspondence
 
 Cited from `sn-article.tex` (`arXiv:2501.03794v1`, Section 2):
-- `\label{intervals}` (lines 357–370): `set_Ico_subannual_eq_union`,
+- Eq. (23) (`sn-article.tex:357-370`): `set_Ico_subannual_eq_union`,
   `indicator_subannual_Ico_eq_sum`.
-- `\label{prop:j_times}` and `\eqref{prop5_eq1}` (lines 374–386, 822–837):
+- Proposition 5, Eq. (24) (`sn-article.tex:374-386, 822-837`):
   `expectation_subannual_discountFactor_pow_balducci`,
   `expectation_subannual_discountFactor_pow_balducci_of_zero`,
   `expectation_subannual_discountFactor_pow_balducci_of_one`,
   `tendsto_expectation_subannual_discountFactor_pow_balducci`.
-- Companion modification (lines 425–429): `expectation_subannual_time_pow_balducci`.
-- `\label{prop:j_[T]_nu_x}` (lines 392–415, 839–855):
+- Companion modification (`sn-article.tex:425-429`): `expectation_subannual_time_pow_balducci`.
+- Proposition 6 (`sn-article.tex:392-415, 839-855`):
   `expectation_subannual_increasing_discountFactor_pow_balducci`,
   `expectation_subannual_increasing_discountFactor_pow_balducci_of_zero`,
   `expectation_subannual_increasing_discountFactor_pow_balducci_of_one`,
   `tendsto_expectation_subannual_increasing_discountFactor_pow_balducci`.
-- Remark 6 (lines 419–423): `tendsto_balducciSubEiDiff_limit`.
+- Remark 6 (`sn-article.tex:419-423`): `tendsto_balducciSubEiDiff_limit`.
 -/
 
 public section

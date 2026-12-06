@@ -488,30 +488,42 @@ theorem expCongSym_orderOf_primePow_cases (p : ℕ) [Fact p.Prime] (hp : Odd p)
 
 /-- Theorem 3.3 (`Multiplicativity in a`, repaired domain): if at least one of `a`, `b` satisfies
 `a ^ k ≡ ±1 (mod n)`, then `(a * b / n)_k = (a / n)_k * (b / n)_k`. -/
-theorem expCongSym_mul_of_kSign_left {a b : ℤ} {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
+theorem expCongSym_mul_of_kSign_left {a b : ℤ} {n : ℕ} (k : ℕ)
     (ha : (a : ZMod n) ^ k = 1 ∨ (a : ZMod n) ^ k = -1) :
     expCongSym (a * b) n k = expCongSym a n k * expCongSym b n k := by
   rcases ha with ha1 | haneg
   · have hsym_a : expCongSym a n k = 1 := (expCongSym_eq_one_iff a n k).mpr ha1
     rw [hsym_a, one_mul, expCongSym_def, expCongSym_def, Int.cast_mul, mul_pow, ha1, one_mul]
-  · have hsym_a : expCongSym a n k = -1 := (expCongSym_eq_neg_one_iff a hn k).mpr haneg
-    rw [hsym_a, neg_one_mul]
-    rcases expCongSym_mem_trichotomy b n k with hb1 | hbneg | hb0
-    · have hb1' : (b : ZMod n) ^ k = 1 := (expCongSym_eq_one_iff b n k).mp hb1
-      rw [hb1, expCongSym_eq_neg_one_iff (a * b) hn k, Int.cast_mul, mul_pow, haneg, hb1', mul_one]
-    · have hbneg' : (b : ZMod n) ^ k = -1 := (expCongSym_eq_neg_one_iff b hn k).mp hbneg
-      rw [hbneg, neg_neg, expCongSym_eq_one_iff, Int.cast_mul, mul_pow, haneg, hbneg', neg_mul_neg,
-        mul_one]
-    · obtain ⟨hb1', hbneg'⟩ := (expCongSym_eq_zero_iff b n k).mp hb0
-      rw [hb0, neg_zero, expCongSym_eq_zero_iff, Int.cast_mul, mul_pow, haneg, neg_one_mul]
-      exact ⟨fun h ↦ hbneg' (neg_eq_iff_eq_neg.mp h), fun h ↦ hb1' (neg_inj.mp h)⟩
+  · by_cases h1 : (1 : ZMod n) = -1
+    · have ha1 : (a : ZMod n) ^ k = 1 := haneg.trans h1.symm
+      have hsym_a : expCongSym a n k = 1 := (expCongSym_eq_one_iff a n k).mpr ha1
+      rw [hsym_a, one_mul, expCongSym_def, expCongSym_def, Int.cast_mul, mul_pow, ha1, one_mul]
+    · have hsym_a : expCongSym a n k = -1 := by
+        simp [expCongSym_def, haneg, Ne.symm h1]
+      rw [hsym_a, neg_one_mul]
+      rcases expCongSym_mem_trichotomy b n k with hb1 | hbneg | hb0
+      · have hb1' : (b : ZMod n) ^ k = 1 := (expCongSym_eq_one_iff b n k).mp hb1
+        rw [hb1]
+        simp [expCongSym_def, Int.cast_mul, mul_pow, haneg, hb1', Ne.symm h1]
+      · have hbneg' : (b : ZMod n) ^ k = -1 := by
+          rw [expCongSym_def] at hbneg
+          by_cases h1b : (b : ZMod n) ^ k = 1
+          · simp [h1b] at hbneg
+          · by_cases hnegb : (b : ZMod n) ^ k = -1
+            · exact hnegb
+            · simp [h1b, hnegb] at hbneg
+        rw [hbneg, neg_neg, expCongSym_eq_one_iff, Int.cast_mul, mul_pow, haneg, hbneg',
+          neg_mul_neg, mul_one]
+      · obtain ⟨hb1', hbneg'⟩ := (expCongSym_eq_zero_iff b n k).mp hb0
+        rw [hb0, neg_zero, expCongSym_eq_zero_iff, Int.cast_mul, mul_pow, haneg, neg_one_mul]
+        exact ⟨fun h ↦ hbneg' (neg_eq_iff_eq_neg.mp h), fun h ↦ hb1' (neg_inj.mp h)⟩
 
 /-- Theorem 3.3 (`Multiplicativity in a`, symmetric right-factor form). -/
-theorem expCongSym_mul_of_kSign_right {a b : ℤ} {n : ℕ} (hn : 3 ≤ n) (k : ℕ)
+theorem expCongSym_mul_of_kSign_right {a b : ℤ} {n : ℕ} (k : ℕ)
     (hb : (b : ZMod n) ^ k = 1 ∨ (b : ZMod n) ^ k = -1) :
     expCongSym (a * b) n k = expCongSym a n k * expCongSym b n k := by
   rw [mul_comm a b, mul_comm (expCongSym a n k) (expCongSym b n k)]
-  exact expCongSym_mul_of_kSign_left hn k hb
+  exact expCongSym_mul_of_kSign_left k hb
 
 /-- Theorem 3.4 (`Symmetry Property`): for `3 ≤ n` and any `a : ℤ`,
 `(-a / n)_k = (a / n)_k` if `Even k` and `-(a / n)_k` if `¬ Even k`. -/

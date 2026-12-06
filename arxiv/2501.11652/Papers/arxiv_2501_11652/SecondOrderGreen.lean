@@ -37,7 +37,7 @@ Green's function `\overline{G}_m` for `v'(t) + m v(-t) = h(t)` with
 - `Papers.arxiv_2501_11652.reflGreenLower`, `reflGreenUpper`, `reflGreen`: the first-order
   reflection periodic Green's function `\overline{G}_m` and its repaired four-quadrant formulas.
 - `Papers.arxiv_2501_11652.reflGreen_formulag_discrepancy`: counterexample documenting the
-  extra factor `m` and overlapping third-branch guard in `\eqref{formulag}`.
+  extra factor `m` and overlapping third-branch guard in Eq. (5.4).
 - `Papers.arxiv_2501_11652.reflGreen_swap_neg`, `reflGreen_neg_param`, `abs_reflGreen_le`,
   `measurable_reflGreen`, `reflGreen_period_fst`, `reflGreen_period_snd`,
   `continuous_reflGreenLower`, `continuous_reflGreenUpper`.
@@ -46,16 +46,16 @@ Green's function `\overline{G}_m` for `v'(t) + m v(-t) = h(t)` with
 
 Formalized from `arXiv:2501.11652v2` (`Artigo-reflection-piecewise-periodico-v2.tex`),
 Section 5.1 (compiled lines 1098–1199): Remark 5.1, Proposition 5.2,
-Proposition 5.3, and `\eqref{formulag}`.
+Proposition 5.3, and Eq. (5.4).
 
 ## Formalization Notes
 
-In `\eqref{formulag}` (line 1188), the prefactor is printed as `1/(2m sin(mT))` instead of
+In Eq. (5.4) (line 1188), the prefactor is printed as `1/(2m sin(mT))` instead of
 `1/(2 sin(mT))`, and the third branch guard is printed as `|-t| > s` instead of `s < -|t|`.
 Formalized in `reflGreen` and documented by `reflGreen_formulag_discrepancy`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -77,7 +77,7 @@ theorem nonEigenvalue_iff_ne_zero_and_sin_ne_zero {T m : ℝ} (hT : 0 < T) :
 
 /-- The second-order periodic Green's function for `v'' + m^2 v = f` on `[-T, T]`, defined by
 `G_m(t, s) = cos (m * (T - |t - s|)) / (2 * m * sin (m * T))`. -/
-noncomputable def secondOrderGreen (T m t s : ℝ) : ℝ :=
+@[expose] noncomputable def secondOrderGreen (T m t s : ℝ) : ℝ :=
   Real.cos (m * (T - |t - s|)) / (2 * m * Real.sin (m * T))
 
 /-- Definitional unfolding of `secondOrderGreen`. -/
@@ -358,16 +358,16 @@ theorem isGreenFunctionOn_secondOrderGreen {T m : ℝ} (hT : 0 < T)
 /-! ### First-order reflection periodic Green's function `\overline{G}_m` -/
 
 /-- Lower branch (`s < t`) of the reflection periodic Green's function `\overline{G}_m`. -/
-noncomputable def reflGreenLower (T m t s : ℝ) : ℝ :=
+@[expose] noncomputable def reflGreenLower (T m t s : ℝ) : ℝ :=
   (Real.cos (m * (T - |t + s|)) + Real.sin (m * (T + s - t))) / (2 * Real.sin (m * T))
 
 /-- Upper branch (`t < s`) of the reflection periodic Green's function `\overline{G}_m`. -/
-noncomputable def reflGreenUpper (T m t s : ℝ) : ℝ :=
+@[expose] noncomputable def reflGreenUpper (T m t s : ℝ) : ℝ :=
   (Real.cos (m * (T - |t + s|)) - Real.sin (m * (T - s + t))) / (2 * Real.sin (m * T))
 
 /-- First-order reflection periodic Green's function `\overline{G}_m` for
 `v'(t) + m * v(-t) = h(t)`, `v(T) = v(-T)`. -/
-noncomputable def reflGreen (T m t s : ℝ) : ℝ :=
+@[expose] noncomputable def reflGreen (T m t s : ℝ) : ℝ :=
   if s < t then reflGreenLower T m t s else reflGreenUpper T m t s
 
 /-- Definitional unfolding of `reflGreenLower`. -/

@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_10325.Descent
-public import Papers.arxiv_2512_10325.RidgeBounds
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Papers.arxiv_2512_10325.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Papers.arxiv_2512_10325.Descent
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Analytical Properties of the RSES Benchmark Models
@@ -36,7 +38,7 @@ concrete non-degenerate intended-domain verification of the subspace descent the
   bounded derivative `φ'(s) = (1 + s²)⁻³ᐟ² ∈ (0, 1]`, and strict monotonicity of the MLP
   activation `φ(s) = s / √(1 + s²)`.
 - `Papers.arxiv_2512_10325.tikhonovRegressionLoss`: stacked Tikhonov-regularized regression
-  loss (`eq:mlp_loss`).
+  loss `ℒ(θ) = ‖misfit θ‖² + (lam / 2) * ‖θ‖²` (`eq:mlp_loss`, `main.tex:318–328`).
 - `Papers.arxiv_2512_10325.intactWeightMatrix`,
   `Papers.arxiv_2512_10325.norm_intactWeightMatrix_toEuclideanLin`: isometric property of the
   intact deconvolution weighting matrix `B_w = [I; 0; 0]` (`eq:residual_weightings`).
@@ -44,14 +46,14 @@ concrete non-degenerate intended-domain verification of the subspace descent the
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3.1 (, lines 231–239): `linearBenchmarkA`,
+  - Section 3.1 (Eqs. (12)–(13), lines 231–239): `linearBenchmarkA`,
     `linearBenchmarkXStar`, `linearBenchmarkF`, `linearBenchmarkA_det`,
     `linearBenchmarkF_eq_zero_iff`, `rsesStep_linearBenchmark_strict_descent`.
-  - Section 3.3 (, , lines 304–328):
+  - Section 3.3 (Eqs. (19)–(22), lines 304–328):
     `softsignSqrt`, `contDiff_softsignSqrt`, `abs_softsignSqrt_lt_one`,
     `hasDerivAt_softsignSqrt`, `deriv_softsignSqrt_pos_and_le_one`, `strictMono_softsignSqrt`,
-    `tikhonovRegressionLoss`.
-  - Section 3.4 (, lines 370–377): `intactWeightMatrix`,
+    `tikhonovRegressionLoss`, `tikhonovRegressionLoss_eq_norm_sq`.
+  - Section 3.4 (Eq. (28), lines 370–377): `intactWeightMatrix`,
     `intactWeightMatrix_transpose_mul_self`, `norm_intactWeightMatrix_toEuclideanLin`.
 
 ## Formalization Notes
@@ -59,7 +61,7 @@ concrete non-degenerate intended-domain verification of the subspace descent the
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace
 
@@ -70,19 +72,24 @@ namespace Papers.arxiv_2512_10325
 section LinearBenchmark
 
 /-- The `2 × 2` matrix `A = [[101, -100], [1, -1]]` of Section 3.1 (`eq:linear_system`). -/
+@[expose, nolint defsWithUnderscore]
 def linearBenchmarkA : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![101, -100], ![1, -1]]
 
 /-- The exact solution `x_* = (1, 1)ᵀ` of the linear algebraic benchmark. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linearBenchmarkXStar : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![1, 1]
 
 /-- The right-hand side `R = A x_* = (1, 0)ᵀ` of the linear algebraic benchmark. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linearBenchmarkR : EuclideanSpace ℝ (Fin 2) :=
   linearBenchmarkA.toEuclideanLin linearBenchmarkXStar
 
 /-- The residual map `F(x) = A x - R` of the linear algebraic benchmark (`eq:linear_system`). -/
-noncomputable def linearBenchmarkF (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def linearBenchmarkF (x : EuclideanSpace ℝ (Fin 2)) :
+    EuclideanSpace ℝ (Fin 2) :=
   linearBenchmarkA.toEuclideanLin x - linearBenchmarkR
 
 /-- `linearBenchmarkA` has determinant `-1` (hence is invertible). -/
@@ -150,6 +157,7 @@ end LinearBenchmark
 section MLPBenchmark
 
 /-- The smooth softsign-like activation `φ(s) = s / √(1 + s²)` (`eq:mlp_activation`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def softsignSqrt (s : ℝ) : ℝ :=
   s / Real.sqrt (1 + s ^ 2)
 
@@ -248,19 +256,21 @@ theorem strictMono_softsignSqrt : StrictMono softsignSqrt := by
       rw [hodd, hodd] at hneg
       linarith
 
-/-- The Tikhonov-regularized MLP regression loss `ℒ(θ) = ‖misfit θ‖² + lam ‖θ‖²` (`eq:mlp_loss`). -/
+/-- The Tikhonov-regularized MLP regression loss
+`ℒ(θ) = ‖misfit θ‖² + (lam / 2) * ‖θ‖²` (`eq:mlp_loss`, `main.tex:318–328`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tikhonovRegressionLoss {Θ : Type*} [Norm Θ] {m : ℕ}
     (misfit : Θ → EuclideanSpace ℝ (Fin m)) (lam : ℝ) (theta : Θ) : ℝ :=
-  ‖misfit theta‖ ^ 2 + lam * ‖theta‖ ^ 2
+  ‖misfit theta‖ ^ 2 + (lam / 2 : ℝ) * ‖theta‖ ^ 2
 
 /-- For `0 ≤ lam`, `tikhonovRegressionLoss` equals the squared norm of the stacked Tikhonov
-residual `[misfit θ, √lam · θ]`. -/
+residual `[misfit θ, √(lam / 2) · θ]` (`main.tex:318–328`). -/
 theorem tikhonovRegressionLoss_eq_norm_sq {Θ : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
     {m : ℕ} (misfit : Θ → EuclideanSpace ℝ (Fin m)) {lam : ℝ} (hlam : 0 ≤ lam) (theta : Θ) :
     tikhonovRegressionLoss misfit lam theta =
-      ‖misfit theta‖ ^ 2 + ‖Real.sqrt lam • theta‖ ^ 2 := by
-  rw [tikhonovRegressionLoss, norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg lam),
-    mul_pow, Real.sq_sqrt hlam]
+      ‖misfit theta‖ ^ 2 + ‖Real.sqrt (lam / 2) • theta‖ ^ 2 := by
+  rw [tikhonovRegressionLoss, norm_smul, Real.norm_eq_abs,
+    abs_of_nonneg (Real.sqrt_nonneg (lam / 2)), mul_pow, Real.sq_sqrt (by positivity)]
 
 end MLPBenchmark
 
@@ -270,6 +280,7 @@ section DeconvolutionBenchmark
 
 /-- The intact residual weighting matrix `B_w = [I_n; 0; 0] ∈ ℝ^{(3 × n) × n}`
 (`eq:residual_weightings`). -/
+@[expose, nolint defsWithUnderscore]
 def intactWeightMatrix (n : ℕ) : Matrix (Fin 3 × Fin n) (Fin n) ℝ :=
   Matrix.of fun p j ↦ if p.1 = 0 ∧ p.2 = j then 1 else 0
 

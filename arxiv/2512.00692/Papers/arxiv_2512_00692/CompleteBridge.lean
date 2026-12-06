@@ -10,8 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_00692.Basics
-public import Papers.arxiv_2512_00692.CompleteSumReturn
+public import PaperLib.Combinatorics.SimpleGraph.ToricPromotion.Basic
+public import PaperLib.Combinatorics.SpectralGraph.BridgeSpectrum
+import Papers.arxiv_2512_00692.Basics
+import Papers.arxiv_2512_00692.CompleteSumReturn
+import Papers.arxiv_2512_00692.CompleteSumLaps
+import Papers.arxiv_2512_00692.CompleteSumOrder
 
 /-!
 # Complete Graphs Bridged with Simple Graphs
@@ -39,19 +43,20 @@ simple graph `S` and a complete graph `⊤` under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to Section 2.3 of
-`OrbitsOfToricPromotionOnBridgeSums.tex`:
-- `\label{LEM:CompleteCWvsCCW}` (L363-378): `complete_bridge_cw_ccw_step`,
+Corresponds to Section 2.3 of `OrbitsOfToricPromotionOnBridgeSums.tex`:
+- Lemma 13 (`OrbitsOfToricPromotionOnBridgeSums.tex:363-378`): `complete_bridge_cw_ccw_step`,
   `complete_bridge_cw_ccw_interval`.
-- `\label{LEM:CompleteBridgeSimple}` (L382-450): `complete_bridge_return`,
+- Lemma 14 (`OrbitsOfToricPromotionOnBridgeSums.tex:382-450`): `complete_bridge_return`,
   `complete_bridge_return_cyc_card`, `complete_bridge_cross_pair_unique`,
   `complete_bridge_cumDisp_excursion`.
-- `\label{EX:laps}` (L452-463): `exLapsState`, `ex_laps_complete_bridge_witness`.
+- Example 15 (`OrbitsOfToricPromotionOnBridgeSums.tex:452-463`): `exLapsState`,
+  `ex_laps_complete_bridge_witness`.
 
 ## Formalization Notes
 
-- In `\label{LEM:CompleteCWvsCCW}` (L365, L371, L373, L375), the source writes `V_T` where the
-  simple-graph vertex set `V_S` is intended (and cited as `V_S` at L400).
+- In Lemma 13 (`OrbitsOfToricPromotionOnBridgeSums.tex:365,371,373,375`), the source writes `V_T`
+  where the simple-graph vertex set `V_S` is intended (and cited as `V_S` at
+  `OrbitsOfToricPromotionOnBridgeSums.tex:400`).
 -/
 
 public section

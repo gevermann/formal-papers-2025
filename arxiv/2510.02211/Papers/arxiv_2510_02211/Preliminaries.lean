@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Imran Allie, Brandon du Preez, Dean Reagon,
-   Adriana Roux, "Bounds on the propagation radius in power domination", arXiv:2510.02211,
+   Adriana Roux, "Bounds on the propagation radius in power domination", arXiv:2510.02211v2,
    https://arxiv.org/abs/2510.02211. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Data.List.Chain
 
 Foundational definitions and preliminary lemmas on power domination, live sets, propagation
 radius, and private neighbors for Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux,
-*Bounds on the propagation radius in power domination* (`arXiv:2510.02211`).
+*Bounds on the propagation radius in power domination* (`arXiv:2510.02211v2`).
 
 ## Main declarations
 
@@ -38,14 +38,17 @@ radius, and private neighbors for Imran Allie, Brandon du Preez, Dean Reagon, an
 
 ## Source correspondence
 
-- `\label{def_powerdomination}`: `Papers.arxiv_2510_02211.powerDomSeq`,
+- **Definition 2.1** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:85–91`):
+  `Papers.arxiv_2510_02211.powerDomSeq`,
   `Papers.arxiv_2510_02211.powerDomClosure`,
   `Papers.arxiv_2510_02211.IsPowerDominatingSet`,
   `Papers.arxiv_2510_02211.powerDominationNumber`,
   `Papers.arxiv_2510_02211.IsMinimumPowerDominatingSet`.
-- `\label{def_live_set}`: `Papers.arxiv_2510_02211.propagatingVertices`,
+- **Definition 2.2** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:97–101`):
+  `Papers.arxiv_2510_02211.propagatingVertices`,
   `Papers.arxiv_2510_02211.liveSet`.
-- `\label{def_propagation_radius}`: `Papers.arxiv_2510_02211.propagationRadiusOf`,
+- **Definition 2.3** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:103–111`):
+  `Papers.arxiv_2510_02211.propagationRadiusOf`,
   `Papers.arxiv_2510_02211.propagationRadius`,
   `Papers.arxiv_2510_02211.IsOptimalPowerDominatingSet`,
   `Papers.arxiv_2510_02211.IsPrivateNeighbor`,
@@ -57,7 +60,7 @@ radius, and private neighbors for Imran Allie, Brandon du Preez, Dean Reagon, an
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_02211
 
@@ -89,7 +92,7 @@ private lemma setClosedNeighborSet_mono {G : SimpleGraph V} {S T : Set V} (hST :
 /-- The **power domination propagation sequence** $P^i_G(S)$ (`i : ℕ`) starting from `S` in `G`:
 $P^0_G(S) = \emptyset$, $P^1_G(S) = N[S]$, and $P^{i+1}_G(S)$ for $i \ge 1$ is obtained by
 applying `i` synchronous zero-forcing steps to $N[S]$. -/
-def powerDomSeq (G : SimpleGraph V) (S : Set V) : ℕ → Set V
+@[expose] def powerDomSeq (G : SimpleGraph V) (S : Set V) : ℕ → Set V
   | 0 => ∅
   | i + 1 => (G.zeroForcingStep)^[i] (G.setClosedNeighborSet S)
 
@@ -99,14 +102,14 @@ lemma powerDomSeq_def (G : SimpleGraph V) (S : Set V) (n : ℕ) :
       | i + 1 => (G.zeroForcingStep)^[i] (G.setClosedNeighborSet S) := by cases n <;> rfl
 
 @[simp, grind =]
-lemma powerDomSeq_zero (G : SimpleGraph V) (S : Set V) : powerDomSeq G S 0 = ∅ := rfl
+lemma powerDomSeq_zero (G : SimpleGraph V) (S : Set V) : powerDomSeq G S 0 = ∅ := by rfl
 
 @[simp, grind =]
 lemma powerDomSeq_one (G : SimpleGraph V) (S : Set V) :
-    powerDomSeq G S 1 = G.setClosedNeighborSet S := rfl
+    powerDomSeq G S 1 = G.setClosedNeighborSet S := by rfl
 
 lemma powerDomSeq_succ_eq_iterate (G : SimpleGraph V) (S : Set V) (i : ℕ) :
-    powerDomSeq G S (i + 1) = (G.zeroForcingStep)^[i] (G.setClosedNeighborSet S) := rfl
+    powerDomSeq G S (i + 1) = (G.zeroForcingStep)^[i] (G.setClosedNeighborSet S) := by rfl
 
 @[simp, grind =]
 lemma powerDomSeq_succ_succ (G : SimpleGraph V) (S : Set V) (i : ℕ) :
@@ -219,7 +222,7 @@ def powerDomClosure (G : SimpleGraph V) (S : Set V) : Set V :=
   G.zeroForcingClosure (G.setClosedNeighborSet S)
 
 lemma powerDomClosure_def (G : SimpleGraph V) (S : Set V) :
-    powerDomClosure G S = G.zeroForcingClosure (G.setClosedNeighborSet S) := rfl
+    powerDomClosure G S = G.zeroForcingClosure (G.setClosedNeighborSet S) := by rfl
 
 /-- $P^\infty_G(S)$ equals the union of all propagation steps $P^i_G(S)$. -/
 theorem powerDomClosure_eq_iUnion_powerDomSeq (G : SimpleGraph V) (S : Set V) :
@@ -272,11 +275,11 @@ lemma Iso.image_powerDomClosure {G : SimpleGraph V} {H : SimpleGraph W} (e : G �
     Iso.image_setClosedNeighborSet e]
 
 /-- A vertex set `S` is a **power dominating set** (PDS) of `G` if $P^\infty_G(S) = V(G)$. -/
-def IsPowerDominatingSet (G : SimpleGraph V) (S : Set V) : Prop :=
+@[expose] def IsPowerDominatingSet (G : SimpleGraph V) (S : Set V) : Prop :=
   powerDomClosure G S = Set.univ
 
 lemma isPowerDominatingSet_def (G : SimpleGraph V) (S : Set V) :
-    IsPowerDominatingSet G S = (powerDomClosure G S = Set.univ) := rfl
+    IsPowerDominatingSet G S = (powerDomClosure G S = Set.univ) := by rfl
 
 @[simp, grind =] lemma isPowerDominatingSet_iff (G : SimpleGraph V) (S : Set V) :
     IsPowerDominatingSet G S ↔ powerDomClosure G S = Set.univ := Iff.rfl
@@ -346,16 +349,16 @@ noncomputable def powerDominationNumber (G : SimpleGraph V) : ℕ :=
 
 lemma powerDominationNumber_def (G : SimpleGraph V) :
     powerDominationNumber G =
-      sInf {k : ℕ | ∃ S : Set V, IsPowerDominatingSet G S ∧ S.ncard = k} := rfl
+      sInf {k : ℕ | ∃ S : Set V, IsPowerDominatingSet G S ∧ S.ncard = k} := by rfl
 
 /-- A vertex set `S` is a **minimum power dominating set** ($\gamma_p$-set) of `G` if `S` is a
 power dominating set of `G` with `S.ncard = powerDominationNumber G`. -/
-def IsMinimumPowerDominatingSet (G : SimpleGraph V) (S : Set V) : Prop :=
+@[expose] def IsMinimumPowerDominatingSet (G : SimpleGraph V) (S : Set V) : Prop :=
   IsPowerDominatingSet G S ∧ S.ncard = powerDominationNumber G
 
 lemma isMinimumPowerDominatingSet_def (G : SimpleGraph V) (S : Set V) :
     IsMinimumPowerDominatingSet G S =
-      (IsPowerDominatingSet G S ∧ S.ncard = powerDominationNumber G) := rfl
+      (IsPowerDominatingSet G S ∧ S.ncard = powerDominationNumber G) := by rfl
 
 @[simp, grind =] lemma isMinimumPowerDominatingSet_iff (G : SimpleGraph V) (S : Set V) :
     IsMinimumPowerDominatingSet G S ↔
@@ -432,11 +435,11 @@ variable {V W : Type*}
 
 /-- The set of **propagating vertices** in `B` during one synchronous zero-forcing round in `G`:
 vertices `u ∈ B` that zero-force some vertex `v` outside `B`. -/
-def propagatingVertices (G : SimpleGraph V) (B : Set V) : Set V :=
+@[expose] def propagatingVertices (G : SimpleGraph V) (B : Set V) : Set V :=
   {u ∈ B | ∃ v, G.ZeroForces B u v}
 
 lemma propagatingVertices_def (G : SimpleGraph V) (B : Set V) :
-    propagatingVertices G B = {u ∈ B | ∃ v, G.ZeroForces B u v} := rfl
+    propagatingVertices G B = {u ∈ B | ∃ v, G.ZeroForces B u v} := by rfl
 
 @[simp, grind =] lemma mem_propagatingVertices (G : SimpleGraph V) (B : Set V) (u : V) :
     u ∈ propagatingVertices G B ↔ u ∈ B ∧ ∃ v, G.ZeroForces B u v := Iff.rfl
@@ -518,9 +521,9 @@ lemma liveSet_def (G : SimpleGraph V) (S : Set V) (n : ℕ) :
             (powerDomSeq G S (i + 2) \ powerDomSeq G S (i + 1)) := by
   rcases n with _ | _ | i <;> rfl
 
-@[simp, grind =] lemma liveSet_zero (G : SimpleGraph V) (S : Set V) : liveSet G S 0 = ∅ := rfl
+@[simp, grind =] lemma liveSet_zero (G : SimpleGraph V) (S : Set V) : liveSet G S 0 = ∅ := by rfl
 @[simp, grind =] lemma liveSet_one (G : SimpleGraph V) (S : Set V) :
-    liveSet G S 1 = G.setNeighborSet S \ S := rfl
+    liveSet G S 1 = G.setNeighborSet S \ S := by rfl
 
 lemma liveSet_one_eq_powerDomSeq_one_sdiff (G : SimpleGraph V) (S : Set V) :
     liveSet G S 1 = powerDomSeq G S 1 \ S := by
@@ -529,7 +532,7 @@ lemma liveSet_one_eq_powerDomSeq_one_sdiff (G : SimpleGraph V) (S : Set V) :
 @[simp, grind =] lemma liveSet_succ_succ (G : SimpleGraph V) (S : Set V) (i : ℕ) :
     liveSet G S (i + 2) =
       (liveSet G S (i + 1) \ propagatingVertices G (powerDomSeq G S (i + 1))) ∪
-        (powerDomSeq G S (i + 2) \ powerDomSeq G S (i + 1)) := rfl
+        (powerDomSeq G S (i + 2) \ powerDomSeq G S (i + 1)) := by rfl
 
 lemma liveSet_add_one_of_pos (G : SimpleGraph V) (S : Set V) {i : ℕ} (hi : 1 ≤ i) :
     liveSet G S (i + 1) =
@@ -667,7 +670,7 @@ noncomputable def propagationRadiusOf (G : SimpleGraph V) (S : Set V) : ℕ :=
   sInf {i : ℕ | 1 ≤ i ∧ powerDomSeq G S i = Set.univ}
 
 lemma propagationRadiusOf_def (G : SimpleGraph V) (S : Set V) :
-    propagationRadiusOf G S = sInf {i : ℕ | 1 ≤ i ∧ powerDomSeq G S i = Set.univ} := rfl
+    propagationRadiusOf G S = sInf {i : ℕ | 1 ≤ i ∧ powerDomSeq G S i = Set.univ} := by rfl
 
 private lemma exists_powerDomSeq_eq_univ_of_isPowerDominatingSet [Finite V]
     {G : SimpleGraph V} {S : Set V} (hS : IsPowerDominatingSet G S) :
@@ -767,18 +770,18 @@ noncomputable def propagationRadius (G : SimpleGraph V) : ℕ :=
   sInf {r : ℕ | ∃ S : Set V, IsMinimumPowerDominatingSet G S ∧ propagationRadiusOf G S = r}
 
 lemma propagationRadius_def (G : SimpleGraph V) :
-    propagationRadius G =
-      sInf {r : ℕ | ∃ S : Set V, IsMinimumPowerDominatingSet G S ∧ propagationRadiusOf G S = r} :=
+    propagationRadius G = sInf
+      {r : ℕ | ∃ S : Set V, IsMinimumPowerDominatingSet G S ∧ propagationRadiusOf G S = r} := by
   rfl
 
 /-- A set `S` is an **optimal power dominating set** of `G` if `S` is a minimum power dominating
 set of `G` (`|S| = γ_p(G)`) attaining `rad_p(G, S) = rad_p(G)`. -/
-def IsOptimalPowerDominatingSet (G : SimpleGraph V) (S : Set V) : Prop :=
+@[expose] def IsOptimalPowerDominatingSet (G : SimpleGraph V) (S : Set V) : Prop :=
   IsMinimumPowerDominatingSet G S ∧ propagationRadiusOf G S = propagationRadius G
 
 lemma isOptimalPowerDominatingSet_def (G : SimpleGraph V) (S : Set V) :
     IsOptimalPowerDominatingSet G S =
-      (IsMinimumPowerDominatingSet G S ∧ propagationRadiusOf G S = propagationRadius G) := rfl
+      (IsMinimumPowerDominatingSet G S ∧ propagationRadiusOf G S = propagationRadius G) := by rfl
 
 @[simp, grind =] lemma isOptimalPowerDominatingSet_iff (G : SimpleGraph V) (S : Set V) :
     IsOptimalPowerDominatingSet G S ↔
@@ -823,32 +826,32 @@ lemma Iso.isOptimalPowerDominatingSet_image_iff {G : SimpleGraph V} {H : SimpleG
 
 /-- Vertex `v` is an **`S`-private neighbor** of `u` in `G` if `u ∈ S`, `u` is adjacent to `v`,
 and no other vertex of `S` is adjacent to `v`. -/
-def IsPrivateNeighbor (G : SimpleGraph V) (S : Set V) (u v : V) : Prop :=
+@[expose] def IsPrivateNeighbor (G : SimpleGraph V) (S : Set V) (u v : V) : Prop :=
   u ∈ S ∧ G.Adj u v ∧ ∀ w ∈ S, w ≠ u → ¬ G.Adj w v
 
 lemma isPrivateNeighbor_def (G : SimpleGraph V) (S : Set V) (u v : V) :
-    IsPrivateNeighbor G S u v = (u ∈ S ∧ G.Adj u v ∧ ∀ w ∈ S, w ≠ u → ¬ G.Adj w v) := rfl
+    IsPrivateNeighbor G S u v = (u ∈ S ∧ G.Adj u v ∧ ∀ w ∈ S, w ≠ u → ¬ G.Adj w v) := by rfl
 
 @[simp, grind =] lemma isPrivateNeighbor_iff (G : SimpleGraph V) (S : Set V) (u v : V) :
     IsPrivateNeighbor G S u v ↔ u ∈ S ∧ G.Adj u v ∧ ∀ w ∈ S, w ≠ u → ¬ G.Adj w v := Iff.rfl
 
 /-- Vertex `v` is an **external `S`-private neighbor** of `u` in `G` if `v` is an `S`-private
 neighbor of `u` and `v ∉ S`. -/
-def IsExternalPrivateNeighbor (G : SimpleGraph V) (S : Set V) (u v : V) : Prop :=
+@[expose] def IsExternalPrivateNeighbor (G : SimpleGraph V) (S : Set V) (u v : V) : Prop :=
   IsPrivateNeighbor G S u v ∧ v ∉ S
 
 lemma isExternalPrivateNeighbor_def (G : SimpleGraph V) (S : Set V) (u v : V) :
-    IsExternalPrivateNeighbor G S u v = (IsPrivateNeighbor G S u v ∧ v ∉ S) := rfl
+    IsExternalPrivateNeighbor G S u v = (IsPrivateNeighbor G S u v ∧ v ∉ S) := by rfl
 
 @[simp, grind =] lemma isExternalPrivateNeighbor_iff (G : SimpleGraph V) (S : Set V) (u v : V) :
     IsExternalPrivateNeighbor G S u v ↔ IsPrivateNeighbor G S u v ∧ v ∉ S := Iff.rfl
 
 /-- The set of external `S`-private neighbors of `u` in `G`. -/
-def externalPrivateNeighbors (G : SimpleGraph V) (S : Set V) (u : V) : Set V :=
+@[expose] def externalPrivateNeighbors (G : SimpleGraph V) (S : Set V) (u : V) : Set V :=
   {v | IsExternalPrivateNeighbor G S u v}
 
 lemma externalPrivateNeighbors_def (G : SimpleGraph V) (S : Set V) (u : V) :
-    externalPrivateNeighbors G S u = {v | IsExternalPrivateNeighbor G S u v} := rfl
+    externalPrivateNeighbors G S u = {v | IsExternalPrivateNeighbor G S u v} := by rfl
 
 @[simp, grind =] lemma mem_externalPrivateNeighbors (G : SimpleGraph V) (S : Set V) (u v : V) :
     v ∈ externalPrivateNeighbors G S u ↔ IsExternalPrivateNeighbor G S u v := Iff.rfl

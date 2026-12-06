@@ -75,6 +75,33 @@ Functions in a Fifth Order KdV-Type Equation* (`arXiv:2512.12173v1`, compiled so
      `quadsup3.tex:371` refers to it as `XIV`. In Lean it is named `solutionXIV` / `IsSolXIVParams`
      with the source label noted in its docstring.
 
+6. **Section 2 velocity-sign remarks for Solutions II and V (`quadsup3.tex:155-156`, `quadsup3.tex:195-196`)**
+   - **Printed statements**: After Solution III (`quadsup3.tex:155-156`), the text states that for
+     Solutions I, II, and III, $\alpha, \beta, v$ share the same sign, opposite to $\gamma$. After
+     Solution VI (`quadsup3.tex:195-196`), the text states that for Solutions V, VI, and IV (in
+     case $m > 1/2$), $\alpha, \beta, \gamma, v$ all have the same sign.
+   - **Note**: While these statements hold unconditionally for real parameters ($A \ne 0$,
+     $\eta \ne 0$, $\gamma \ne 0$, $0 \le m \le 1$) in Solutions I, III, and VI (and for Solution IV
+     when $m > 1/2$), the velocity $v$ reverses sign for smaller values of $m$ in Solutions II
+     and V:
+     - In Solution II, $v = -[86m - 11(1 + m^2)]\gamma\eta^4$ has opposite sign to $\gamma$
+       ($v\gamma < 0$) if and only if $m > (43 - 24\sqrt{3})/11 \approx 0.1301$ (for
+       $0 \le m < (43 - 24\sqrt{3})/11$, $v$ shares the sign of $\gamma$, and $v = 0$ at the
+       threshold).
+     - In Solution V, the true velocity $v = [11m^2 - 64(1 - m)]\gamma\eta^4$ shares the sign of
+       $\gamma$ ($v\gamma > 0$) if and only if $m > (24\sqrt{3} - 32)/11 \approx 0.8699$ (for
+       $0 \le m < (24\sqrt{3} - 32)/11$, $v$ has sign opposite to $\gamma$, and $v = 0$ at the
+       threshold; even for the printed expression $[11 - 64(1 - m)]\gamma\eta^4$, $v\gamma \le 0$
+       for $0 \le m \le 53/64 \approx 0.8281$).
+   - **Formalization & counterexamples**: `sign_relation_solI_II_III` and
+     `sign_relation_solIV_V_VI` (together with `sign_relation_solI`–`sign_relation_solVI`) in
+     `Papers/arxiv_2512_12173/SingleSolutions.lean` instantiate `IsSolIParams`–`IsSolVIParams` and
+     prove these sharp equivalence thresholds. Concrete counterexamples at $k = 1/4$ ($m = 1/16$)
+     for Solution II and $k = 7/8$ ($m = 49/64 > 1/2$) for Solution V are proved in
+     `Papers.arxiv_2512_12173.counterexample_solII_velocity_sign` and
+     `Papers.arxiv_2512_12173.counterexample_solV_velocity_sign`
+     (`Papers/arxiv_2512_12173/Errata.lean`).
+
 ## Source & Attribution
 
 - **Title**: *Linear Superposition of Quadratic Functions in a Fifth Order KdV-Type Equation*
@@ -114,13 +141,13 @@ degeneration theorems as $k \to 1^-$, and `Real.tanh` / `Real.cosh`:
   $B = -A$, their pointwise limits as $k \to 1^-$ to Solutions XIII and XVIII, and the
   $\alpha \leftrightarrow -\alpha$ parameter duality between the two families.
 - **Source Discrepancies**:
-  Five typographical omissions/sign discrepancies in Eqs. (3), (12), (14), (26), and (36) of
+  Five typographical omissions/sign discrepancies in Eqs. (3), (12), (14), (26), and (36) and
+  the Section 2 velocity-sign threshold qualifications for Solutions II and V of
   `arXiv:2512.12173v1` are amended in the main statements and documented with compiling
   counterexamples in `## Formalization Notes` and `Papers/arxiv_2512_12173/Errata.lean`.
 
 ## Module Map
 
-- `Papers/arxiv_2512_12173.lean`: root export module importing all submodules.
 - `Papers/arxiv_2512_12173/Defs.lean`: fifth-order KdV PDE (Eq. (1)), moving ansatz (Eq. (2)),
   travelling-wave ODE (Eq. (3)), PDE–ODE reduction, and PT-invariance definitions.
 - `Papers/arxiv_2512_12173/QuadraticBasis.lean`: unified differential/algebraic triple
@@ -136,4 +163,5 @@ degeneration theorems as $k \to 1^-$, and `Real.tanh` / `Real.cosh`:
   Solutions XIV–XVIII with PT-eigenvalue $-1$, hyperbolic limits as $k \to 1^-$, and
   parameter duality with Solutions IX–XIII.
 - `Papers/arxiv_2512_12173/Errata.lean`: concrete counterexamples verifying the repaired
-  discrepancies in Eqs. (3), (12), (14), (26), and (36).
+  discrepancies in Eqs. (3), (12), (14), (26), and (36) and the Section 2 velocity-sign
+  remarks for Solutions II and V.

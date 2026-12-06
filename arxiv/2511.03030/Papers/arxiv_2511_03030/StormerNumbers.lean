@@ -39,28 +39,28 @@ with bridges to `PaperLib` predicates `Nat.IsStormerNumber`, `Nat.stormerNumbers
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.03030».stormerPair_prime_unique`,
-  `Papers.«arxiv-2511.03030».stormerFun_injOn`,
-  `Papers.«arxiv-2511.03030».infinite_stormerSet`,
-  `Papers.«arxiv-2511.03030».card_stormerSet`: injectivity of the Størmer function `S` and
+- `Papers.arxiv_2511_03030.stormerPair_prime_unique`,
+  `Papers.arxiv_2511_03030.stormerFun_injOn`,
+  `Papers.arxiv_2511_03030.infinite_stormerSet`,
+  `Papers.arxiv_2511_03030.card_stormerSet`: injectivity of the Størmer function `S` and
   countably infinite cardinality of `stormerSet`.
-- `Papers.«arxiv-2511.03030».odd_prime_dvd_sq_add_one_mod_four`,
-  `Papers.«arxiv-2511.03030».sq_add_one_factorization_odd_primes`,
-  `Papers.«arxiv-2511.03030».sq_add_one_erratum_one`: every odd prime factor of `x₀ ^ 2 + 1` is
+- `Papers.arxiv_2511_03030.odd_prime_dvd_sq_add_one_mod_four`,
+  `Papers.arxiv_2511_03030.sq_add_one_factorization_odd_primes`,
+  `Papers.arxiv_2511_03030.sq_add_one_erratum_one`: every odd prime factor of `x₀ ^ 2 + 1` is
   congruent to `1` modulo `4`, exact prime factorization for `1 < x₀`, and witness at `x₀ = 1`.
-- `Papers.«arxiv-2511.03030».mem_stormerSet_iff_maxPrimeFac`,
-  `Papers.«arxiv-2511.03030».stormerPair_prime_eq_maxPrimeFac`,
-  `Papers.«arxiv-2511.03030».mem_stormerSet_iff_getLast`: greatest-prime-factor characterization
+- `Papers.arxiv_2511_03030.mem_stormerSet_iff_maxPrimeFac`,
+  `Papers.arxiv_2511_03030.stormerPair_prime_eq_maxPrimeFac`,
+  `Papers.arxiv_2511_03030.mem_stormerSet_iff_getLast`: greatest-prime-factor characterization
   of Størmer numbers.
-- `Papers.«arxiv-2511.03030».conwayGuyStormerSet_eq_stormerNumbers`,
-  `Papers.«arxiv-2511.03030».stormerSet_eq_stormerNumbers_sdiff_one`: equivalence between
+- `Papers.arxiv_2511_03030.conwayGuyStormerSet_eq_stormerNumbers`,
+  `Papers.arxiv_2511_03030.stormerSet_eq_stormerNumbers_sdiff_one`: equivalence between
   Remark 2.1 and `Nat.stormerNumbers`.
-- `Papers.«arxiv-2511.03030».table2_omits_89`, `Papers.«arxiv-2511.03030».table3_100_erratum`,
-  `Papers.«arxiv-2511.03030».not_tendsto_card_stormerFun_image_le_div_log_two`,
-  `Papers.«arxiv-2511.03030».heuristic_sq_mod_erratum`: formal erratum witnesses for Table 2,
+- `Papers.arxiv_2511_03030.table2_omits_89`, `Papers.arxiv_2511_03030.table3_100_erratum`,
+  `Papers.arxiv_2511_03030.not_tendsto_card_stormerFun_image_le_div_log_two`,
+  `Papers.arxiv_2511_03030.heuristic_sq_mod_erratum`: formal erratum witnesses for Table 2,
   Table 3 (`N = 100`), the literal `p ≤ n` cutoff in Equation (3.1), and the Section 3 congruence
   misprint `x₀ ^ 2 ≡ 1 mod p`.
-- `Papers.«arxiv-2511.03030».tendsto_mertensSecondSum_sq_sub_primesBelow`: rigorous limit
+- `Papers.arxiv_2511_03030.tendsto_mertensSecondSum_sq_sub_primesBelow`: rigorous limit
   `log 2` for the Mertens reciprocal prime sum over `[2 * x, x ^ 2]`.
 
 ## Source correspondence
@@ -69,13 +69,13 @@ with bridges to `PaperLib` predicates `Nat.IsStormerNumber`, `Nat.stormerNumbers
   - Section 2, Remark 2.1 (L196–198): `isConwayGuyCond_iff_isStormerNumber`,
     `mem_conwayGuyStormerSet_iff_isStormerNumber`, `conwayGuyStormerSet_eq_stormerNumbers`,
     `stormerSet_eq_stormerNumbers_sdiff_one`, `isConwayGuyCond_iff_mem_conwayGuyStormerSet`.
-  - Section 2, Theorem 2.1 (`\label{S is 1-1}`, L264–279): `stormerPair_prime_unique`,
+  - Section 2, Theorem 2.1 (L264–279): `stormerPair_prime_unique`,
     `stormerFun_injOn`, `infinite_isPrimeOneModFour`, `infinite_stormerSet`, `card_stormerSet`.
   - Section 2, Theorem 2.2 (L281–310): `odd_prime_dvd_sq_add_one_mod_four`,
     `odd_prime_dvd_sq_add_one_isPrimeOneModFour`, `two_factorization_sq_add_one_le_one`,
     `exists_odd_prime_dvd_sq_add_one`, `maxPrimeFac_sq_add_one_isPrimeOneModFour`,
     `sq_add_one_factorization_odd_primes`, `sq_add_one_erratum_one`.
-  - Section 2, Theorem 2.3 (`\label{Main Theorem}`, L314–340):
+  - Section 2, Theorem 2.3 (L314–340):
     `mem_stormerSet_iff_maxPrimeFac`, `stormerPair_prime_eq_maxPrimeFac`,
     `stormerFun_maxPrimeFac_of_le`, `maxPrimeFac_sq_add_one_eq_getLast`,
     `mem_stormerSet_iff_getLast`, `stormerPair_prime_eq_getLast`, `stormerFun_getLast_of_le`.
@@ -84,7 +84,7 @@ with bridges to `PaperLib` predicates `Nat.IsStormerNumber`, `Nat.stormerNumbers
     `mem_stormerSet_279`, `stormerFun_four_mul_sq_add_one`, `two_mul_mem_stormerSet_of_prime`,
     `stormerFun_157`, `stormerFun_353`, `stormerFun_233`, `mem_stormerSet_89`, `table2List`,
     `table2_omits_89` (complete Table 1, Table 2, and `N = 100` Table 3 certifications live in
-    `Papers.«arxiv-2511.03030».Tables`).
+    `Papers.arxiv_2511_03030.Tables`).
   - Section 3 (L359–400): `table3_100_erratum`, `stormerPair_bounds`, `heuristic_sq_mod_erratum`,
     `card_Icc_stormerNumbers_eq_card_Icc_stormerSet_add_one`,
     `everestHarman_conjecture_iff_stormerSet`, `everestHarman_conjecture_iff_tendsto_card_Icc`,
@@ -314,7 +314,7 @@ theorem sq_add_one_factorization_odd_primes {x₀ : ℕ} (hx₀ : 1 < x₀) :
       rw [hr0, pow_zero, one_mul, hS_eq, hfull]
   exact ⟨ps, hps_ne, hps_sort, hps_mod, r, hr, es, hlen, hepos, hfac_n⟩
 
-/-- Erratum witness for Equation (2.2) (L281–287) and Theorem 2.3 (L314–320): for `x₀ = 1`,
+/-- Erratum witness for Equation (2.3) (L281–287) and Theorem 2.3 (L314–320): for `x₀ = 1`,
 `x₀ ^ 2 + 1 = 2` has no odd prime divisors (`(1 ^ 2 + 1).maxPrimeFac = 2`,
 `¬ IsPrimeOneModFour 2`), and `1 ∉ stormerSet` while `1 ∈ Nat.stormerNumbers`. -/
 theorem sq_add_one_erratum_one :

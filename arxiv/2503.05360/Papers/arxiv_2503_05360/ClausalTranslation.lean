@@ -31,14 +31,14 @@ logic* (`arXiv:2503.05360`).
   `ClausalTranslation.modMintsClauses`: Mints' clausal encoding `M_X` and modified encoding `N`,
   using the repaired implication clauses (see `README.md#formalization-notes`).
 - `ClausalTranslation.intProvable_mints_iff`: repaired Mints' clausal representation theorem
-  (Lemma 2, `\label{lem:mints}`).
+  (Lemma 2, `main.tex:221–227`).
 - `ClausalTranslation.inf_resolution`, `ClausalTranslation.inf_resolution_basicClause`:
-  extension characterization for clausal derivability (Lemma 3, `\label{lem:inf-resolution}`).
+  extension characterization for clausal derivability (Lemma 3, `main.tex:239–245`).
 - `ClausalTranslation.intProvable_modMints_iff`: modified Mints' theorem (Lemma 4,
-  `\label{lem:mod-mints}`).
+  `main.tex:256–261`).
 - `ClausalTranslation.modMints_and_iff`, `ClausalTranslation.modMints_or_iff`,
   `ClausalTranslation.modMints_imp_iff`, `ClausalTranslation.modMints_bot_iff`: clausal reduction
-  equivalences relative to `N` (Lemma 5, `\label{lem:reductions}`).
+  equivalences relative to `N` (Lemma 5, `main.tex:273–282`).
 - `IntFormula.exists_flat_injOn`: existence of subformula-injective flattening maps preserving
   atomic variables over any `[Infinite P]`.
 
@@ -48,12 +48,12 @@ logic* (`arXiv:2503.05360`).
   - Intuitionistic and basic clauses: `IntFormula.IsClause`, `IntFormula.IsBasicClause`.
   - Mints' clausal translation: `ClausalTranslation.mintsComplexClauses`,
     `ClausalTranslation.mintsClauses`.
-  - `\label{lem:mints}` (repaired): `ClausalTranslation.intProvable_mints_iff`.
-  - `\label{lem:inf-resolution}`: `ClausalTranslation.inf_resolution`,
+  - Lemma 2 (`main.tex:221–227`, repaired): `ClausalTranslation.intProvable_mints_iff`.
+  - Lemma 3 (`main.tex:239–245`): `ClausalTranslation.inf_resolution`,
     `ClausalTranslation.inf_resolution_basicClause`.
-  - Modified clausal system `N` and `\label{lem:mod-mints}`:
+  - Modified clausal system `N` and Lemma 4 (`main.tex:253–261`):
     `ClausalTranslation.modMintsClauses`, `ClausalTranslation.intProvable_modMints_iff`.
-  - `\label{lem:reductions}`: `ClausalTranslation.modMints_and_iff`,
+  - Lemma 5 (`main.tex:273–282`): `ClausalTranslation.modMints_and_iff`,
     `ClausalTranslation.modMints_or_iff`, `ClausalTranslation.modMints_imp_iff`,
     `ClausalTranslation.modMints_bot_iff`.
 
@@ -64,7 +64,7 @@ logic* (`arXiv:2503.05360`).
   (`main.tex:225`) from `⊢ φ[♭⊥/⊥]` to `⊢ φ`. Counterexamples on `ℕ` appear in `Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -79,7 +79,7 @@ section SubformulasAndConjunction
 variable {P : Type u}
 
 /-- List enumerating all syntactic subformulas of `φ : IntFormula P`. -/
-def subformulaList : IntFormula P → List (IntFormula P)
+@[expose] def subformulaList : IntFormula P → List (IntFormula P)
   | .var p => [.var p]
   | .bot => [.bot]
   | .and φ ψ => (φ.and ψ) :: (subformulaList φ ++ subformulaList ψ)
@@ -159,7 +159,7 @@ theorem self_mem_subformulaList (φ : IntFormula P) : φ ∈ subformulaList φ :
 
 /-- A set `Ξ : Set (IntFormula P)` is subformula-closed when it contains every subformula of any
 formula in `Ξ`. -/
-def IsSubformulaClosed (Ξ : Set (IntFormula P)) : Prop :=
+@[expose] def IsSubformulaClosed (Ξ : Set (IntFormula P)) : Prop :=
   ∀ ⦃χ φ : IntFormula P⦄, IsSubformula χ φ → φ ∈ Ξ → χ ∈ Ξ
 
 /-- Definitional unfolding of `IntFormula.IsSubformulaClosed`. -/
@@ -178,7 +178,7 @@ theorem isSubformulaClosed_subformulaList (φ : IntFormula P) :
 
 /-- Right-associated conjunction of a list of formulas, defaulting to `IntFormula.top` on `[]`
 and returning `φ` directly on `[φ]`. -/
-def conjFormulas : List (IntFormula P) → IntFormula P
+@[expose] def conjFormulas : List (IntFormula P) → IntFormula P
   | [] => .top
   | [φ] => φ
   | φ :: ψ :: rest => φ.and (conjFormulas (ψ :: rest))
@@ -206,7 +206,7 @@ def conjFormulas : List (IntFormula P) → IntFormula P
     exact conjFormulas_bind σ (ψ :: rest)
 
 /-- Predicate asserting that `φ` is not a conjunction `and _ _` and not `top`. -/
-def IsNonConjNonTop : IntFormula P → Prop
+@[expose] def IsNonConjNonTop : IntFormula P → Prop
   | .and _ _ => False
   | .imp .bot .bot => False
   | _ => True
@@ -304,7 +304,7 @@ theorem conjFormulas_inj_of_nonConjNonTop :
       exact congrArg (a :: ·) ih
 
 /-- Conjunction of atomic variables. -/
-def IsAtomConj : IntFormula P → Prop
+@[expose] def IsAtomConj : IntFormula P → Prop
   | .var _ => True
   | .bot => False
   | .and φ ψ => IsAtomConj φ ∧ IsAtomConj ψ
@@ -337,7 +337,7 @@ lemma isAtomConj_def (φ : IntFormula P) :
 @[simp] lemma isAtomConj_imp (φ ψ : IntFormula P) : ¬ IsAtomConj (φ.imp ψ) := False.elim
 
 /-- Basic premise formulas `(⋀ Pᵢ) → pᵢ` or atomic variables `pᵢ`. -/
-def IsClausePremise : IntFormula P → Prop
+@[expose] def IsClausePremise : IntFormula P → Prop
   | .var _ => True
   | .imp φ (.var _) => IsAtomConj φ
   | _ => False
@@ -364,7 +364,7 @@ lemma isClausePremise_def (φ : IntFormula P) :
 
 /-- Generalized premise formulas `(⋀ Pᵢ) → qᵢ*` allowing either a basic proposition or `⊥` as
 premise consequent, or atomic variables `pᵢ`. -/
-def IsGenClausePremise : IntFormula P → Prop
+@[expose] def IsGenClausePremise : IntFormula P → Prop
   | .var _ => True
   | .imp φ (.var _) => IsAtomConj φ
   | .imp φ .bot => IsAtomConj φ
@@ -405,7 +405,7 @@ theorem IsClausePremise.isGenClausePremise {φ : IntFormula P} (h : IsClausePrem
     | bot | and _ _ | or _ _ | imp _ _ => exact h.elim
 
 /-- Rule-body conjunctions of basic clause premises. -/
-def IsClauseBody : IntFormula P → Prop
+@[expose] def IsClauseBody : IntFormula P → Prop
   | .and φ ψ => IsClauseBody φ ∧ IsClauseBody ψ
   | φ => IsClausePremise φ
 
@@ -422,7 +422,7 @@ lemma isClauseBody_def (φ : IntFormula P) :
     IsClauseBody (φ.and ψ) ↔ IsClauseBody φ ∧ IsClauseBody ψ := Iff.rfl
 
 /-- Generalized rule-body conjunctions of premises allowing `⊥`-consequents. -/
-def IsGenClauseBody : IntFormula P → Prop
+@[expose] def IsGenClauseBody : IntFormula P → Prop
   | .and φ ψ => IsGenClauseBody φ ∧ IsGenClauseBody ψ
   | φ => IsGenClausePremise φ
 
@@ -453,7 +453,7 @@ theorem IsClauseBody.isGenClauseBody {φ : IntFormula P} (h : IsClauseBody φ) :
 
 /-- Basic intuitionistic clauses (atomic, conjunctive/implicational rule clauses, or atomic
 disjunction-introduction clauses) containing no occurrences of `⊥`. -/
-def IsBasicClause : IntFormula P → Prop
+@[expose] def IsBasicClause : IntFormula P → Prop
   | .var _ => True
   | .imp (.var _) (.or (.var _) (.var _)) => True
   | .imp φ (.var _) => IsClauseBody φ
@@ -471,7 +471,7 @@ lemma isBasicClause_def (φ : IntFormula P) :
 /-- Intuitionistic clauses covering atomic propositions, basic disjunction-introduction clauses
 `p → (q ∨ r)`, rule-body implications `(⋀ᵢ (⋀ Pᵢ → qᵢ*)) → r` (including `(p → ⊥) → r`), and
 conjunctive falsum-consequent clauses `(p₁ ∧ ... ∧ pₙ) → ⊥`. -/
-def IsClause : IntFormula P → Prop
+@[expose] def IsClause : IntFormula P → Prop
   | .var _ => True
   | .imp (.var _) (.or (.var _) (.var _)) => True
   | .imp φ (.var _) => IsGenClauseBody φ
@@ -580,7 +580,7 @@ variable {P : Type u}
 
 /-- Complex-subformula Mints clauses `M_X(χ)` for a flattening map `flat : IntFormula P → P`
 and target atom set `X : Set P`. -/
-def mintsComplexClauses (flat : IntFormula P → P) (X : Set P) :
+@[expose] def mintsComplexClauses (flat : IntFormula P → P) (X : Set P) :
     IntFormula P → Set (IntFormula P)
   | .var _ | .bot => ∅
   | .and φ₁ φ₂ =>
@@ -649,7 +649,7 @@ theorem isBasicClause_of_mem_mintsComplexClauses {flat : IntFormula P → P} {X 
 
 /-- Mints' full clausal system `M_X` for a subformula list `Ξ : List (IntFormula P)`, flattening
 map `flat : IntFormula P → P`, and fresh atom `y : P`. -/
-def mintsClauses (flat : IntFormula P → P) (Ξ : List (IntFormula P)) (y : P) :
+@[expose] def mintsClauses (flat : IntFormula P → P) (Ξ : List (IntFormula P)) (y : P) :
     Set (IntFormula P) :=
   (⋃ χ ∈ Ξ, mintsComplexClauses flat {x | ∃ ψ ∈ Ξ, flat ψ = x} χ) ∪
     { ((IntFormula.conjFormulas (Ξ.map (fun ψ ↦ IntFormula.var (flat ψ)))).and (.var y)).imp
@@ -668,7 +668,7 @@ lemma mintsClauses_def (flat : IntFormula P → P) (Ξ : List (IntFormula P)) (y
 
 /-- Modified Mints' clausal system `N` relative to a subformula set `Ξ : Set (IntFormula P)` and
 flattening map `flat : IntFormula P → P`, quantifying over all basic sentences `P`. -/
-def modMintsClauses (flat : IntFormula P → P) (Ξ : Set (IntFormula P)) :
+@[expose] def modMintsClauses (flat : IntFormula P → P) (Ξ : Set (IntFormula P)) :
     Set (IntFormula P) :=
   (⋃ χ ∈ Ξ, mintsComplexClauses flat Set.univ χ) ∪
     { θ | ∃ x : P, θ = (IntFormula.var (flat .bot)).imp (.var x) }
@@ -848,7 +848,7 @@ private theorem intProvable_of_intG3DerivN_clauses
 
 /-- Unflattening substitution mapping `flat χ ↦ χ` on `Ξ`, `flat ⊥ ↦ ⊥`, `extraBot ↦ ⊥`,
 and leaving all remaining atoms untouched. -/
-noncomputable def unflatSubst (flat : IntFormula P → P) (Ξ : Set (IntFormula P))
+@[expose] noncomputable def unflatSubst (flat : IntFormula P → P) (Ξ : Set (IntFormula P))
     (extraBot : Set P) (a : P) : IntFormula P :=
   @ite _ (a = flat .bot ∨ a ∈ extraBot) (Classical.propDecidable _) .bot
     (@dite _ (∃ χ ∈ Ξ, flat χ = a) (Classical.propDecidable _)

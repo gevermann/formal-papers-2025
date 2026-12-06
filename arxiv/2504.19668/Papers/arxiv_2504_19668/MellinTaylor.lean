@@ -47,7 +47,7 @@ polynomial and Lagrange remainder formula, exact degree-`2` verification on
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.19668v1`, `\label{section3}`):
+Corresponds to `main.tex` (`arXiv:2504.19668v1`, Section 3):
 - Mellin--Taylor expansion and Lagrange remainder (`main.tex` lines 477--483):
   `mellinTaylorPoly`, `mellinTaylorRemainder`, `exists_mellinTaylorRemainder_eq_lagrange`,
   `abs_mellinTaylorRemainder_le_of_osc_bound`.
@@ -59,7 +59,7 @@ Corresponds to `main.tex` (`arXiv:2504.19668v1`, `\label{section3}`):
   `kantorovich_abs_sq_sub_log_sq_bound`.
 -/
 
-@[expose] public section
+public section
 
 open Set MeasureTheory
 open scoped Topology
@@ -135,6 +135,7 @@ theorem iteratedDeriv_comp_exp_log_eq_eulerHomogOp_iterate {n : ℕ} {h : ℝ �
 /-! ### Mellin--Taylor polynomial and Lagrange remainder formula -/
 
 /-- Degree-`n` Mellin--Taylor polynomial of `h : ℝ → ℝ` centered at `z` and evaluated at `s`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mellinTaylorPoly (h : ℝ → ℝ) (n : ℕ) (z s : ℝ) : ℝ :=
   ∑ r ∈ Finset.range (n + 1),
     (MeasureTheory.eulerHomogOp^[r] h z / (Nat.factorial r : ℝ)) * (Real.log s - Real.log z) ^ r
@@ -170,6 +171,7 @@ theorem mellinTaylorPoly_self (h : ℝ → ℝ) (n : ℕ) (z : ℝ) :
   | succ n ih => simp [mellinTaylorPoly_succ, ih]
 
 /-- Remainder `h s - mellinTaylorPoly h n z s` in the degree-`n` Mellin--Taylor formula. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mellinTaylorRemainder (h : ℝ → ℝ) (n : ℕ) (z s : ℝ) : ℝ :=
   h s - mellinTaylorPoly h n z s
 

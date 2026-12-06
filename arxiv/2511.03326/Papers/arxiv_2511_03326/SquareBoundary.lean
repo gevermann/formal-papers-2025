@@ -34,29 +34,29 @@ Homology Group of Simplicial Complex*, `5HomologyGroups.tex`, lines 1474–1580)
     `Papers.arxiv_2511_03326.squareBoundary_d1_matrix_eq`,
     `Papers.arxiv_2511_03326.orientedBoundaryMatrix_squareBoundary_eq`,
     `Papers.arxiv_2511_03326.squareBoundary_cycles1_iff`,
-    `Papers.arxiv_2511_03326.squareBoundary_cycles1_equiv_int`,
+    `Papers.arxiv_2511_03326.squareBoundaryCycles1EquivInt`,
     `Papers.arxiv_2511_03326.squareBoundary_boundaries1_eq_bot`,
-    `Papers.arxiv_2511_03326.squareBoundary_homology1_equiv_int`,
-    `Papers.arxiv_2511_03326.squareBoundary_homology0_equiv_int`.
+    `Papers.arxiv_2511_03326.squareBoundaryHomology1EquivInt`,
+    `Papers.arxiv_2511_03326.squareBoundaryHomology0EquivInt`.
 
 ## Source correspondence
 
 - `5HomologyGroups.tex`
-  (`\label{eg:Homology Group of Boundary of Square}`, lines 1474–1580, including TikZ diagram
-  `\label{fig:Boundary of Square}`): `sqV0`–`sqV3`, `sqE1`–`sqE4`, `sqOrient0`, `sqOrient1`,
+  (Example 6.2, *Homology Group of Boundary of Square*, lines 1474–1580, including TikZ diagram
+  Figure 5, *Boundary of Square*): `sqV0`–`sqV3`, `sqE1`–`sqE4`, `sqOrient0`, `sqOrient1`,
   `squareBoundaryChain0Equiv`, `squareBoundaryChain1Equiv`, `squareBoundaryChain2_subsingleton`,
   `squareBoundary_d1_e1`–`squareBoundary_d1_e4`, `squareBoundaryMatrix1`,
   `squareBoundary_d1_matrix_eq`, `orientedBoundaryMatrix_squareBoundary_eq`,
-  `squareBoundary_cycles1_iff`, `squareBoundary_cycles1_equiv_int`,
-  `squareBoundary_boundaries1_eq_bot`, `squareBoundary_homology1_equiv_int`,
-  `squareBoundary_homology0_equiv_int`.
+  `squareBoundary_cycles1_iff`, `squareBoundaryCycles1EquivInt`,
+  `squareBoundary_boundaries1_eq_bot`, `squareBoundaryHomology1EquivInt`,
+  `squareBoundaryHomology0EquivInt`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_03326
 
@@ -128,6 +128,7 @@ private lemma sq_combo4_eval {K : AbstractSimplicialComplex (Fin 4)} {p : ℕ}
 section SquareBoundaryExample
 
 /-- Oriented `0`-simplex `[0]` on `squareBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqV0 : squareBoundaryComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple squareBoundaryComplex ![0] (by decide)
     (by rw [mem_squareBoundaryComplex_iff]; decide)
@@ -135,6 +136,7 @@ noncomputable def sqV0 : squareBoundaryComplex.OrientedSimplex 0 :=
   rw [sqV0, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[1]` on `squareBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqV1 : squareBoundaryComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple squareBoundaryComplex ![1] (by decide)
     (by rw [mem_squareBoundaryComplex_iff]; decide)
@@ -142,6 +144,7 @@ noncomputable def sqV1 : squareBoundaryComplex.OrientedSimplex 0 :=
   rw [sqV1, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[2]` on `squareBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqV2 : squareBoundaryComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple squareBoundaryComplex ![2] (by decide)
     (by rw [mem_squareBoundaryComplex_iff]; decide)
@@ -149,6 +152,7 @@ noncomputable def sqV2 : squareBoundaryComplex.OrientedSimplex 0 :=
   rw [sqV2, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[3]` on `squareBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqV3 : squareBoundaryComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple squareBoundaryComplex ![3] (by decide)
     (by rw [mem_squareBoundaryComplex_iff]; decide)
@@ -156,6 +160,7 @@ noncomputable def sqV3 : squareBoundaryComplex.OrientedSimplex 0 :=
   rw [sqV3, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `e₁ = [0, 1]` on `squareBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqE1 : squareBoundaryComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple squareBoundaryComplex ![0, 1] (by decide)
     (by rw [mem_squareBoundaryComplex_iff]; decide)
@@ -163,6 +168,7 @@ noncomputable def sqE1 : squareBoundaryComplex.OrientedSimplex 1 :=
   rw [sqE1, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `e₂ = [1, 2]` on `squareBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqE2 : squareBoundaryComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple squareBoundaryComplex ![1, 2] (by decide)
     (by rw [mem_squareBoundaryComplex_iff]; decide)
@@ -170,6 +176,7 @@ noncomputable def sqE2 : squareBoundaryComplex.OrientedSimplex 1 :=
   rw [sqE2, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `e₃ = [2, 3]` on `squareBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqE3 : squareBoundaryComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple squareBoundaryComplex ![2, 3] (by decide)
     (by rw [mem_squareBoundaryComplex_iff]; decide)
@@ -177,6 +184,7 @@ noncomputable def sqE3 : squareBoundaryComplex.OrientedSimplex 1 :=
   rw [sqE3, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `e₄ = [3, 0]` on `squareBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqE4 : squareBoundaryComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple squareBoundaryComplex ![3, 0] (by decide)
     (by rw [mem_squareBoundaryComplex_iff]; decide)
@@ -184,6 +192,7 @@ noncomputable def sqE4 : squareBoundaryComplex.OrientedSimplex 1 :=
   rw [sqE4, OrientedSimplex.ofTuple_face]; decide
 
 /-- Orientation choice on `0`-cells of `squareBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqOrient0 : squareBoundaryComplex.OrientationChoice 0 := fun c ↦ by
   classical
   exact
@@ -200,6 +209,7 @@ noncomputable def sqOrient0 : squareBoundaryComplex.OrientationChoice 0 := fun c
       h3 ▸ sqV3.orient
 
 /-- Orientation choice on `1`-cells of `squareBoundaryComplex` selecting `e₁, e₂, e₃, e₄`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sqOrient1 : squareBoundaryComplex.OrientationChoice 1 := fun c ↦ by
   classical
   exact
@@ -277,6 +287,7 @@ private lemma sq_simplex1_eq_or (σ : squareBoundaryComplex.OrientedSimplex 1) :
 
 /-- `ℤ`-linear equivalence identifying `squareBoundaryComplex.OrientedChain 0` with `Fin 4 → ℤ`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def squareBoundaryChain0Equiv :
     squareBoundaryComplex.OrientedChain 0 ≃ₗ[ℤ] (Fin 4 → ℤ) where
   toFun c := ![c sqV0, c sqV1, c sqV2, c sqV3]
@@ -312,6 +323,7 @@ noncomputable def squareBoundaryChain0Equiv :
 
 /-- `ℤ`-linear equivalence identifying `squareBoundaryComplex.OrientedChain 1` with `Fin 4 → ℤ`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def squareBoundaryChain1Equiv :
     squareBoundaryComplex.OrientedChain 1 ≃ₗ[ℤ] (Fin 4 → ℤ) where
   toFun c := ![c sqE1, c sqE2, c sqE3, c sqE4]
@@ -384,6 +396,7 @@ theorem squareBoundary_d1_e4 :
 
 /-- The `4 × 4` boundary matrix `[∂₁]` for `squareBoundaryComplex` relative to
 `(e₁, e₂, e₃, e₄)` and `([0], [1], [2], [3])`. -/
+@[nolint defsWithUnderscore]
 def squareBoundaryMatrix1 : Matrix (Fin 4) (Fin 4) ℤ :=
   Matrix.of ![ ![-1, 0, 0, 1], ![1, -1, 0, 0], ![0, 1, -1, 0], ![0, 0, 1, -1] ]
 
@@ -505,7 +518,8 @@ theorem squareBoundary_cycles1_iff (z : squareBoundaryComplex.OrientedChain 1) :
     abel
 
 /-- `squareBoundaryComplex.orientedCycles 1` is isomorphic to `ℤ`. -/
-noncomputable def squareBoundary_cycles1_equiv_int :
+@[nolint defsWithUnderscore]
+noncomputable def squareBoundaryCycles1EquivInt :
     squareBoundaryComplex.orientedCycles 1 ≃+ ℤ :=
   { toFun := fun z ↦ z.1 sqE1
     invFun := fun x ↦ ⟨x • (elementaryChain sqE1 + elementaryChain sqE2 +
@@ -543,16 +557,18 @@ theorem squareBoundary_boundaries1_eq_bot :
   exact orientedBoundaries_eq_bot_of_isEmpty squareBoundaryComplex 1
 
 /-- On `squareBoundaryComplex`, `H_1(K) ≃+ ℤ`. -/
-noncomputable def squareBoundary_homology1_equiv_int :
+@[nolint defsWithUnderscore]
+noncomputable def squareBoundaryHomology1EquivInt :
     squareBoundaryComplex.OrientedHomology 1 ≃+ ℤ := by
   have : IsEmpty (squareBoundaryComplex.RealizationCell 2) :=
     isEmpty_realizationCell_squareBoundaryComplex (le_refl 2)
   exact (orientedHomologyEquivCyclesOfIsEmpty squareBoundaryComplex 1).trans
-    squareBoundary_cycles1_equiv_int
+    squareBoundaryCycles1EquivInt
 
 /-- On `squareBoundaryComplex`, `H_0(K) ≃+ ℤ` (since all four vertices lie in one connected
 cycle). -/
-noncomputable def squareBoundary_homology0_equiv_int :
+@[nolint defsWithUnderscore]
+noncomputable def squareBoundaryHomology0EquivInt :
     squareBoundaryComplex.OrientedHomology 0 ≃+ ℤ := by
   have h10 : elementaryChain sqV1 - elementaryChain sqV0 ∈
       squareBoundaryComplex.orientedBoundaries 0 :=

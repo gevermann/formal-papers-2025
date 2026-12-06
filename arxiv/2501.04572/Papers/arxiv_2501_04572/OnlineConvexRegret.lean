@@ -14,6 +14,7 @@ public import Papers.arxiv_2501_04572.Defs
 public import Mathlib.Analysis.Asymptotics.Defs
 
 import PaperLib.Analysis.Convex.SublevelCoercivity
+import PaperLib.Optimization.TrustRegion.ProjectedGradient
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -65,8 +66,7 @@ Acharya (`arXiv:2501.04572v1`), proved under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 2, Technical Lemma 1 (`\label{tl1}`, `main.tex`,
-  lines 179–185): `sum_Icc_one_div_sqrt_le`.
+- Section 2, Technical Lemma 1 (`main.tex`, lines 179–185): `sum_Icc_one_div_sqrt_le`.
 - Section 2, Theorem 1 (lines 187–206): `convexOn_hasGradientAt_sub_le`,
   `projGdRegretStepRate`, `projGdRegretStepRate_def`, `projGdRegretStepRate_pos`,
   `projGdRegretStepRate_nonneg`, `projGd_regretAgainst_le`, `projGd_regret_le`,
@@ -80,7 +80,7 @@ Acharya (`arXiv:2501.04572v1`), proved under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace
 
@@ -134,7 +134,7 @@ noncomputable def projGdRegretStepRate (D G : ℝ) (t : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `projGdRegretStepRate`. -/
 theorem projGdRegretStepRate_def (D G : ℝ) (t : ℕ) :
-    projGdRegretStepRate D G t = D / (G * Real.sqrt (t : ℝ)) := rfl
+    projGdRegretStepRate D G t = D / (G * Real.sqrt (t : ℝ)) := by rfl
 
 /-- Strict positivity of `projGdRegretStepRate D G t` for `0 < D`, `0 < G`, and `1 ≤ t`. -/
 theorem projGdRegretStepRate_pos {D G : ℝ} (hD : 0 < D) (hG : 0 < G) {t : ℕ} (ht : 1 ≤ t) :
@@ -269,7 +269,8 @@ theorem projGd_regretAgainst_le {n T : ℕ} {Θ : Set (EuclideanSpace ℝ (Fin n
     intro t ht
     have ht1 : 1 ≤ t := (Finset.mem_Icc.mp ht).1
     have hη_pos : 0 < η t := projGdRegretStepRate_pos hDpos hGpos ht1
-    have hinner := projGd_one_step_inner_bound hne hclosed hconv hη_pos hθbar (htraj t ht1)
+    have hinner := projGd_one_step_inner_bound hne hclosed hconv hη_pos hθbar
+      (isProjGdTraj_iff.mp htraj t ht1)
     have hconv_step := convexOn_hasGradientAt_sub_le hconv (hℓ_conv t ht)
       (hθ_mem t ht1) hθbar (hℓ_diff t ht).hasGradientAt
     have hgrad_sq : η t * ‖gradient (ℓ t) (θhat t)‖ ^ 2 ≤ η t * G ^ 2 :=
@@ -457,7 +458,7 @@ noncomputable def witnessLinearLoss (_ : ℕ) (θ : EuclideanSpace ℝ (Fin 2)) 
 
 /-- Definitional unfolding of `witnessLinearLoss`. -/
 theorem witnessLinearLoss_def (t : ℕ) (θ : EuclideanSpace ℝ (Fin 2)) :
-    witnessLinearLoss t θ = ⟪EuclideanSpace.single 0 1, θ⟫_ℝ := rfl
+    witnessLinearLoss t θ = ⟪EuclideanSpace.single 0 1, θ⟫_ℝ := by rfl
 
 /-- Concrete 2-dimensional projected gradient descent trajectory on `Metric.closedBall 0 1`
 initialized at `0` with step size `projGdRegretStepRate 2 1` and loss `witnessLinearLoss`. -/
@@ -466,6 +467,18 @@ noncomputable def witnessProjGdTraj : ℕ → EuclideanSpace ℝ (Fin 2)
   | 1 => 0
   | t + 2 => projGdStep (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1)
       (witnessLinearLoss (t + 1)) (projGdRegretStepRate 2 1 (t + 1)) (witnessProjGdTraj (t + 1))
+
+/-- Definitional unfolding of `witnessProjGdTraj`. -/
+theorem witnessProjGdTraj_def (t : ℕ) :
+    witnessProjGdTraj t = match t with
+      | 0 => 0
+      | 1 => 0
+      | k + 2 => projGdStep (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1)
+          (witnessLinearLoss (k + 1)) (projGdRegretStepRate 2 1 (k + 1))
+          (witnessProjGdTraj (k + 1)) := by
+  cases t with
+  | zero => rfl
+  | succ k => cases k with | zero => rfl | succ m => rfl
 
 private lemma hasGradientAt_witnessLinearLoss (t : ℕ) (θ : EuclideanSpace ℝ (Fin 2)) :
     HasGradientAt (witnessLinearLoss t) (EuclideanSpace.single 0 1) θ := by

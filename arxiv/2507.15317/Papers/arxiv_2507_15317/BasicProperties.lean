@@ -31,14 +31,14 @@ This module formalizes Section 2 of Benedek Nagy and Walaa Yasin, "On some Class
   `theorem2_lambda_counterexample`) showing why the untagged `(q, w) ⇒ (q', w')` wording fails
   at `w' = λ` even for the 1-state complete reversible automaton accepting `V*` and why `λ`-freeness
   is needed.
-* **Lemma 1** (`\label{reversal}`, `main.tex:177–183`): Reversal of the accepted language by
+* **Lemma 1** (`main.tex:177–183`): Reversal of the accepted language by
   head-swapping `swapHeads`, plus preservation of determinism, backward determinism, reversibility,
   1-limitedness, and completeness.
-* **Theorem 3** (`\label{char-rev}`, `main.tex:191–202`): Sharp `↔` characterization of
+* **Theorem 3** (`main.tex:191–202`): Sharp `↔` characterization of
   reversibility for D-2H automata, together with a compiling counterexample
   (`theorem3_literal_counterexample`) refuting the literal sufficient condition of `main.tex:193`.
 * **Regular languages ⊆ `2detLIN`** (`main.tex:230`): Direct embedding of Mathlib's `DFA`.
-* **Lemma 2** (`\label{reg-notrev}`, `main.tex:204–228`): `L_{ab} = {a^n b^m | n, m ≥ 0} ∉ 2revLIN`.
+* **Lemma 2** (`main.tex:204–228`): `L_{ab} = {a^n b^m | n, m ≥ 0} ∉ 2revLIN`.
 * **Theorem 4** (`main.tex:232–239`): Proper inclusion `2revLIN ⊂ 2detLIN`.
 -/
 
@@ -387,6 +387,17 @@ def HeadTaggedPredecessors (A : TwoHeadAutomaton V Q) (w' : List V) (q' : Q) (a 
        (t.2.1 = none ∧ t.2.2.1 = some b) ∨
        (t.2.1 = some a ∧ t.2.2.1 = some b)) }
 
+/-- Characterization of membership in `HeadTaggedPredecessors`. -/
+lemma mem_headTaggedPredecessors_iff {A : TwoHeadAutomaton V Q} {w' : List V} {q' : Q}
+    {a b : V} {t : Q × Option V × Option V × List V} :
+    t ∈ HeadTaggedPredecessors A w' q' a b ↔
+      q' ∈ A.step t.1 t.2.1 t.2.2.1 ∧
+      t.2.2.2 = t.2.1.toList ++ w' ++ t.2.2.1.toList ∧
+      ((t.2.1 = some a ∧ t.2.2.1 = none) ∨
+       (t.2.1 = none ∧ t.2.2.1 = some b) ∨
+       (t.2.1 = some a ∧ t.2.2.1 = some b)) := by
+  rfl
+
 /-- **Theorem 2** (`main.tex:153–171`, head-tagged repair):
 A `λ`-free 2-head finite automaton `A` is backward deterministic if and only if for every
 `w' ∈ V*`, `q' ∈ Q`, and `a, b ∈ V`, there is at most one head-tagged predecessor transition
@@ -598,7 +609,7 @@ lemma reaches_swapHeads_iff {A : TwoHeadAutomaton V Q} {q₁ q₂ : Q} {w₁ w�
   have h' := reaches_swapHeads_mp (A := A.swapHeads) (by simpa using h)
   simpa using h'
 
-/-- **Lemma 1** (`\label{reversal}`, `main.tex:177–183`):
+/-- **Lemma 1** (`main.tex:177–183`):
 Interchanging the roles of the two heads (`swapHeads`) yields a 2-head automaton accepting the
 reversed language `L(A)^R`. -/
 theorem accepts_swapHeads (A : TwoHeadAutomaton V Q) :
@@ -612,7 +623,7 @@ theorem accepts_swapHeads (A : TwoHeadAutomaton V Q) :
     refine ⟨q, hq, reaches_swapHeads_iff.mpr ?_⟩
     simpa using hreach
 
-/-- Existential statement of **Lemma 1** (`\label{reversal}`, `main.tex:177–179`). -/
+/-- Existential statement of **Lemma 1** (`main.tex:177–179`). -/
 theorem exists_swapHeads_accepts_reverse (A : TwoHeadAutomaton V Q) :
     ∃ A' : TwoHeadAutomaton V Q,
       A'.start = A.start ∧ A'.accept = A.accept ∧
@@ -678,7 +689,7 @@ end TwoHeadAutomaton
 
 /-! ### Theorem 3: Sharp Reversibility Characterization & Counterexample -/
 
-/-- **Theorem 3** (`\label{char-rev}`, `main.tex:191–202`, sharp `↔` repair):
+/-- **Theorem 3** (`main.tex:191–202`, sharp `↔` repair):
 A deterministic 2-head automaton `A` is reversible if and only if for any two distinct incoming
 transitions `q₂ ∈ δ(q₁, (a, b))` and `q₂ ∈ δ(q₁', (c, d))`, either both left symbols are
 distinct letters (`a = some x, c = some y, x ≠ y`) or both right symbols are distinct letters
@@ -691,8 +702,8 @@ theorem isReversible_iff_of_isDeterministic {A : TwoHeadAutomaton V Q}
         (q₁, a, b) ≠ (q₁', c, d) → LabelsDisjoint a b c d := by
   rw [isReversible_iff, and_iff_right hdet, isBackwardDeterministic_iff_labelsDisjoint]
 
-/-- Counterexample refuting the literal sufficient condition of Theorem 3 (`\label{char-rev}`,
-`main.tex:191–194`): the trim 2-state D-2H automaton over `Bool` with
+/-- Counterexample refuting the literal sufficient condition of Theorem 3 (`main.tex:191–194`):
+the trim 2-state D-2H automaton over `Bool` with
 `δ(q₀, (a, λ)) = {q₁}` and `δ(q₁, (a, b)) = {q₁}` satisfies `(a ≠ c ∨ b ≠ d) ∧ |ad| ≥ 1 ∧ |bc| ≥ 1`
 for every pair of distinct transitions entering the same state, yet is NOT reversible (both
 `(q₀, [a])` and `(q₁, [a, b])` are valid predecessors of `([a], q₁, [], [b])`). -/
@@ -1103,7 +1114,7 @@ private lemma not_accepts_langAB_of_left {Q : Type*} [Finite Q]
   · exact hxy ((ha₁_b x hx).trans (ha₂_b y hy).symm)
   · exact hxy ((hb₁_b x hx).trans (hb₂_b y hy).symm)
 
-/-- **Lemma 2** (`\label{reg-notrev}`, `main.tex:204–228`):
+/-- **Lemma 2** (`main.tex:204–228`):
 The regular language `L_{ab} = {a^n b^m | n, m ≥ 0}` cannot be accepted by any reversible
 2-head finite automaton (`R-2H`). -/
 theorem langAB_not_mem_twoRevLIN {a b : V} (hab : a ≠ b) :

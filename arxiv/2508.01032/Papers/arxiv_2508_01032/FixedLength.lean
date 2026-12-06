@@ -29,7 +29,7 @@ equivalence, and Benders cuts; and `uniformMeasure 1 2` / `Q = 4` non-vacuity wi
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open Finset Filter MeasureTheory ProbabilityTheory Set
 open scoped Matrix
@@ -41,6 +41,7 @@ namespace Papers.arxiv_2508_01032
 section ContinuousFixedLength
 
 /-- Substitute a common fixed-width penalty `aW ∈ (0, 1]` into a customer's weight record. -/
+@[expose]
 def fixedWidthWeights (w : TimeWindowWeights) (aW : ℝ) (haW : 0 < aW) (haW1 : aW ≤ 1) :
     TimeWindowWeights where
   aW := aW; aL := w.aL; aU := w.aU
@@ -60,10 +61,11 @@ def fixedWidthWeights (w : TimeWindowWeights) (aW : ℝ) (haW : 0 < aW) (haW1 : 
 /-- Ratio sum of `fixedWidthWeights`. -/
 theorem fixedWidthWeights_ratioSum (w : TimeWindowWeights) (aW : ℝ) (haW : 0 < aW)
     (haW1 : aW ≤ 1) : (fixedWidthWeights w aW haW haW1).ratioSum = aW / w.aL + aW / w.aU := by
-  rw [TimeWindowWeights.ratioSum_def]; rfl
+  rw [TimeWindowWeights.ratioSum_def, fixedWidthWeights_aW w, fixedWidthWeights_aL w,
+    fixedWidthWeights_aU w]
 
 /-- Expected fixed-width service time window cost `aW * w + aL * H_ℓ(ℓ) + aU * H_u(ℓ + w)`. -/
-noncomputable def fixedWidthStochCost {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose] noncomputable def fixedWidthStochCost {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (τ : Ω → ℝ) (aW aL aU l width : ℝ) : ℝ :=
   aW * width + aL * stochEarliness P τ l + aU * stochTardiness P τ (l + width)
 /-- Definitional unfolding of `fixedWidthStochCost`. -/
@@ -83,7 +85,7 @@ theorem fixedWidthStochCost_eq_stochWindowCost {Ω : Type*} [MeasurableSpace Ω]
   rw [fixedWidthStochCost_def, stochWindowCost_apply, hW, hL, hU, add_sub_cancel_left]
 
 /-- Feasibility predicate for a fixed-length time window `[ℓ, ℓ + w]`: `0 ≤ ℓ ∧ 0 ≤ w`. -/
-def IsFixedWindowFeasible (l width : ℝ) : Prop := 0 ≤ l ∧ 0 ≤ width
+@[expose] def IsFixedWindowFeasible (l width : ℝ) : Prop := 0 ≤ l ∧ 0 ≤ width
 /-- Definitional unfolding of `IsFixedWindowFeasible`. -/
 lemma isFixedWindowFeasible_def (l width : ℝ) :
     IsFixedWindowFeasible l width = (0 ≤ l ∧ 0 ≤ width) := rfl
@@ -211,7 +213,8 @@ end ContinuousFixedLength
 section FixedWidthSAA
 
 /-- Fixed-width SAA time window cost `aW * w + aL * saaEarliness + aU * saaTardiness`. -/
-noncomputable def fixedWidthSAACost {Q : ℕ} (τ : Fin Q → ℝ) (aW aL aU l width : ℝ) : ℝ :=
+@[expose] noncomputable def fixedWidthSAACost {Q : ℕ} (τ : Fin Q → ℝ) (aW aL aU l width : ℝ) :
+    ℝ :=
   aW * width + aL * saaEarliness τ l + aU * saaTardiness τ (l + width)
 /-- Definitional unfolding of `fixedWidthSAACost`. -/
 lemma fixedWidthSAACost_def {Q : ℕ} (τ : Fin Q → ℝ) (aW aL aU l width : ℝ) :
@@ -229,7 +232,8 @@ theorem fixedWidthSAACost_eq_saaWindowCost {Q : ℕ} (τ : Fin Q → ℝ) {w : T
   rw [fixedWidthSAACost_def, saaWindowCost_def, windowCost_def, hW, hL, hU, add_sub_cancel_left]
 
 /-- Primal feasibility of `(ℓ, w, v₁, v₂)` for the single-customer fixed-width SAA LP. -/
-def IsFixedSAAPrimalFeasible {Q : ℕ} (τ : Fin Q → ℝ) (l width : ℝ) (v₁ v₂ : Fin Q → ℝ) : Prop :=
+@[expose] def IsFixedSAAPrimalFeasible {Q : ℕ} (τ : Fin Q → ℝ) (l width : ℝ)
+    (v₁ v₂ : Fin Q → ℝ) : Prop :=
   IsFixedWindowFeasible l width ∧ (∀ q, 0 ≤ v₁ q) ∧ (∀ q, 0 ≤ v₂ q) ∧
     (∀ q, l - τ q ≤ v₁ q) ∧ (∀ q, τ q - (l + width) ≤ v₂ q)
 /-- Definitional unfolding of `IsFixedSAAPrimalFeasible`. -/
@@ -251,7 +255,8 @@ theorem isFixedSAAPrimalFeasible_iff_isSAAPrimalFeasible {Q : ℕ} {τ : Fin Q �
     isFixedWindowFeasible_iff_isWindowFeasible]
 
 /-- Objective function of the fixed-width SAA LP. -/
-noncomputable def fixedSAAPrimalObj {Q : ℕ} (aW aL aU width : ℝ) (v₁ v₂ : Fin Q → ℝ) : ℝ :=
+@[expose] noncomputable def fixedSAAPrimalObj {Q : ℕ} (aW aL aU width : ℝ)
+    (v₁ v₂ : Fin Q → ℝ) : ℝ :=
   aW * width + (aL / (Q : ℝ)) * ∑ q : Fin Q, v₁ q + (aU / (Q : ℝ)) * ∑ q : Fin Q, v₂ q
 /-- Definitional unfolding of `fixedSAAPrimalObj`. -/
 lemma fixedSAAPrimalObj_def {Q : ℕ} (aW aL aU width : ℝ) (v₁ v₂ : Fin Q → ℝ) :
@@ -275,7 +280,7 @@ theorem fixedSAAPrimalObj_nonneg {Q : ℕ} {τ : Fin Q → ℝ} {aW aL aU l widt
     (mul_nonneg (div_nonneg haU (Nat.cast_nonneg Q)) (sum_nonneg fun q _ ↦ hf.2.2.1 q))
 
 /-- Primal optimality for the single-customer fixed-width SAA LP. -/
-def IsFixedSAAPrimalOptimal {Q : ℕ} (τ : Fin Q → ℝ) (aW aL aU l width : ℝ)
+@[expose] def IsFixedSAAPrimalOptimal {Q : ℕ} (τ : Fin Q → ℝ) (aW aL aU l width : ℝ)
     (v₁ v₂ : Fin Q → ℝ) : Prop :=
   IsFixedSAAPrimalFeasible τ l width v₁ v₂ ∧
     ∀ l' width' v₁' v₂', IsFixedSAAPrimalFeasible τ l' width' v₁' v₂' →
@@ -373,7 +378,7 @@ end FixedWidthSAA
 section MultiCustomerFixedSM
 
 /-- Primal feasibility of `(ℓ, w, v₁, v₂)` for the coupled multi-customer fixed-width SAA LP. -/
-def IsFixedMultiSAAPrimalFeasible {K : Type*} {Q : ℕ} (τ : K → Fin Q → ℝ) (l : K → ℝ)
+@[expose] def IsFixedMultiSAAPrimalFeasible {K : Type*} {Q : ℕ} (τ : K → Fin Q → ℝ) (l : K → ℝ)
     (width : ℝ) (v₁ v₂ : K → Fin Q → ℝ) : Prop :=
   0 ≤ width ∧ (∀ k, 0 ≤ l k) ∧ (∀ k q, 0 ≤ v₁ k q) ∧ (∀ k q, 0 ≤ v₂ k q) ∧
     (∀ k q, l k - τ k q ≤ v₁ k q) ∧ (∀ k q, τ k q - (l k + width) ≤ v₂ k q)
@@ -398,7 +403,7 @@ theorem isFixedMultiSAAPrimalFeasible_hinge {K : Type*} {Q : ℕ} (τ : K → Fi
     fun _ _ ↦ le_max_left _ _, fun _ _ ↦ le_max_left _ _⟩
 
 /-- Objective of the coupled multi-customer fixed-width SAA LP. -/
-noncomputable def fixedMultiSAAPrimalObj {K : Type*} [Fintype K] {Q : ℕ} (aW : ℝ)
+@[expose] noncomputable def fixedMultiSAAPrimalObj {K : Type*} [Fintype K] {Q : ℕ} (aW : ℝ)
     (aL aU : K → ℝ) (width : ℝ) (v₁ v₂ : K → Fin Q → ℝ) : ℝ :=
   ∑ k : K, fixedSAAPrimalObj aW (aL k) (aU k) width (v₁ k) (v₂ k)
 /-- Definitional unfolding of `fixedMultiSAAPrimalObj`. -/
@@ -416,7 +421,7 @@ theorem fixedMultiSAAPrimalObj_nonneg {K : Type*} [Fintype K] {Q : ℕ} {τ : K 
     ⟨⟨hf.2.1 k, hf.1⟩, hf.2.2.1 k, hf.2.2.2.1 k, hf.2.2.2.2.1 k, hf.2.2.2.2.2 k⟩
 
 /-- Dual feasibility for the coupled multi-customer fixed-width SAA LP. -/
-def IsFixedSMDualFeasible (K : Type*) [Fintype K] (Q : ℕ) (aW : ℝ) (aL aU : K → ℝ)
+@[expose] def IsFixedSMDualFeasible (K : Type*) [Fintype K] (Q : ℕ) (aW : ℝ) (aL aU : K → ℝ)
     (ρ₁ ρ₂ : K → Fin Q → ℝ) : Prop :=
   (∑ k : K, ∑ q : Fin Q, ρ₂ k q ≤ (Fintype.card K : ℝ) * aW) ∧
     (∀ k : K, ∑ q : Fin Q, ρ₂ k q ≤ ∑ q : Fin Q, ρ₁ k q) ∧
@@ -438,7 +443,8 @@ lemma isFixedSMDualFeasible_def (K : Type*) [Fintype K] (Q : ℕ) (aW : ℝ) (aL
         (∀ k q, 0 ≤ ρ₂ k q ∧ ρ₂ k q ≤ aU k / (Q : ℝ)) := .rfl
 
 /-- Dual objective function for the coupled multi-customer fixed-width SAA LP. -/
-noncomputable def fixedSMDualObj {K : Type*} [Fintype K] {Q : ℕ} (τ ρ₁ ρ₂ : K → Fin Q → ℝ) : ℝ :=
+@[expose] noncomputable def fixedSMDualObj {K : Type*} [Fintype K] {Q : ℕ}
+    (τ ρ₁ ρ₂ : K → Fin Q → ℝ) : ℝ :=
   ∑ k : K, ∑ q : Fin Q, τ k q * (ρ₂ k q - ρ₁ k q)
 /-- Definitional unfolding of `fixedSMDualObj`. -/
 lemma fixedSMDualObj_def {K : Type*} [Fintype K] {Q : ℕ} (τ ρ₁ ρ₂ : K → Fin Q → ℝ) :
@@ -614,7 +620,7 @@ theorem exists_isFixedMultiSAAPrimal_and_isFixedSMDual_eq {K : Type*} [Fintype K
     rw [fixedMultiSMLP_c_dot] at hle; rwa [hpx x, fixedMultiSMLP_c_dot] at hle
 
 /-- Optimal second-stage value of the coupled multi-customer fixed-width SAA subproblem at `y`. -/
-noncomputable def fixedSMSubproblemOpt {K A : Type*} [Fintype K] [Fintype A] {Q : ℕ}
+@[expose] noncomputable def fixedSMSubproblemOpt {K A : Type*} [Fintype K] [Fintype A] {Q : ℕ}
     (t : Fin Q → A → ℝ) (aW : ℝ) (aL aU : K → ℝ) (y : K → A → ℝ) : ℝ :=
   sInf {z | ∃ l width v₁ v₂,
     IsFixedMultiSAAPrimalFeasible (fun k q ↦ arrivalTimeVec (y k) (t q)) l width v₁ v₂ ∧
@@ -700,7 +706,7 @@ theorem convexOn_fixedSMSubproblemOpt {K A : Type*} [Fintype K] [Fintype A] {Q :
   rw [hobj, heq₁, heq₂] at hle; simpa [smul_eq_mul] using hle
 
 /-- Explicit Benders subgradient vector associated with dual multipliers `(ρ₁, ρ₂)`. -/
-def fixedBendersSubgrad {K A : Type*} {Q : ℕ} (t : Fin Q → A → ℝ)
+@[expose] def fixedBendersSubgrad {K A : Type*} {Q : ℕ} (t : Fin Q → A → ℝ)
     (ρ₁ ρ₂ : K → Fin Q → ℝ) (k : K) (a : A) : ℝ :=
   ∑ q : Fin Q, t q a * (ρ₂ k q - ρ₁ k q)
 /-- Definitional unfolding of `fixedBendersSubgrad`. -/
@@ -758,7 +764,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
   (t : Fin Q → NetworkArc D → ℝ) (TB : ℝ)
 
 /-- Feasibility for the integrated fixed-width stochastic MILP `SM_fixed`. -/
-def IsFixedSMFeasible (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
+@[expose] def IsFixedSMFeasible (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
     (l : Customer depot → ℝ) (width : ℝ) (v₁ v₂ : Customer depot → Fin Q → ℝ) : Prop :=
   IsRouteFlow D depot x y ∧ (1 / (Q : ℝ)) * ∑ q : Fin Q, arrivalTimeVec x (t q) ≤ TB ∧
     0 ≤ width ∧ ∀ k : Customer depot, 0 ≤ l k ∧ ∀ q : Fin Q,
@@ -787,7 +793,7 @@ private lemma isFixedSMFeasible_iff_multi {x : NetworkArc D → ℝ}
       h.2.2.2.2.2 k q⟩⟩⟩
 
 /-- Objective of the integrated fixed-width model `SM_fixed`. -/
-noncomputable def fixedSMObj (aW : ℝ) (aL aU : Customer depot → ℝ) (width : ℝ)
+@[expose] noncomputable def fixedSMObj (aW : ℝ) (aL aU : Customer depot → ℝ) (width : ℝ)
     (v₁ v₂ : Customer depot → Fin Q → ℝ) : ℝ := fixedMultiSAAPrimalObj aW aL aU width v₁ v₂
 /-- Definitional unfolding of `fixedSMObj`. -/
 lemma fixedSMObj_def (aW : ℝ) (aL aU : Customer depot → ℝ) (width : ℝ)
@@ -795,7 +801,7 @@ lemma fixedSMObj_def (aW : ℝ) (aL aU : Customer depot → ℝ) (width : ℝ)
     fixedSMObj depot aW aL aU width v₁ v₂ = fixedMultiSAAPrimalObj aW aL aU width v₁ v₂ := rfl
 
 /-- Optimality for the integrated fixed-width model `SM_fixed`. -/
-def IsFixedSMOptimal (aW : ℝ) (aL aU : Customer depot → ℝ) (x : NetworkArc D → ℝ)
+@[expose] def IsFixedSMOptimal (aW : ℝ) (aL aU : Customer depot → ℝ) (x : NetworkArc D → ℝ)
     (y : Customer depot → NetworkArc D → ℝ) (l : Customer depot → ℝ) (width : ℝ)
     (v₁ v₂ : Customer depot → Fin Q → ℝ) : Prop :=
   IsFixedSMFeasible D depot t TB x y l width v₁ v₂ ∧
@@ -811,7 +817,7 @@ lemma isFixedSMOptimal_def (aW : ℝ) (aL aU : Customer depot → ℝ) (x : Netw
           fixedSMObj depot aW aL aU width v₁ v₂ ≤ fixedSMObj depot aW aL aU width' v₁' v₂') := rfl
 
 /-- Feasibility for the coupled fixed-width Benders master problem `MP(SM_fixed)`. -/
-def IsFixedMPSMFeasible (aW : ℝ) (aL aU : Customer depot → ℝ) (x : NetworkArc D → ℝ)
+@[expose] def IsFixedMPSMFeasible (aW : ℝ) (aL aU : Customer depot → ℝ) (x : NetworkArc D → ℝ)
     (y : Customer depot → NetworkArc D → ℝ) (ω : ℝ) : Prop :=
   IsRouteFlow D depot x y ∧ (1 / (Q : ℝ)) * ∑ q : Fin Q, arrivalTimeVec x (t q) ≤ TB ∧
     fixedSMSubproblemOpt t aW aL aU y ≤ ω ∧ 0 ≤ ω
@@ -823,7 +829,7 @@ lemma isFixedMPSMFeasible_def (aW : ℝ) (aL aU : Customer depot → ℝ) (x : N
         fixedSMSubproblemOpt t aW aL aU y ≤ ω ∧ 0 ≤ ω) := rfl
 
 /-- Optimality for the coupled fixed-width Benders master problem `MP(SM_fixed)`. -/
-def IsFixedMPSMOptimal (aW : ℝ) (aL aU : Customer depot → ℝ) (x : NetworkArc D → ℝ)
+@[expose] def IsFixedMPSMOptimal (aW : ℝ) (aL aU : Customer depot → ℝ) (x : NetworkArc D → ℝ)
     (y : Customer depot → NetworkArc D → ℝ) (ω : ℝ) : Prop :=
   IsFixedMPSMFeasible D depot t TB aW aL aU x y ω ∧
     ∀ x' y' ω', IsFixedMPSMFeasible D depot t TB aW aL aU x' y' ω' → ω ≤ ω'
@@ -934,7 +940,7 @@ end MultiCustomerFixedSM
 section Witnesses
 
 /-- Four-sample link travel times on `Fin 2` for the fixed-width `Q = 4` SAA witness. -/
-noncomputable def fixedTravelTimes : Fin 4 → Fin 2 → ℝ
+@[expose] noncomputable def fixedTravelTimes : Fin 4 → Fin 2 → ℝ
   | 0 => ![5, 3] | 1 => ![1, 1] | 2 => ![4, 2] | 3 => ![1, 3]
 
 /-- Concrete witness on `TauCeti.Probability.uniformMeasure 1 2` verifying `C¹` regularity,

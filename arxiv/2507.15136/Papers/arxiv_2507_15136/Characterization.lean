@@ -14,6 +14,7 @@ public import Mathlib.Order.Hom.Set
 public import Papers.arxiv_2507_15136.Defs
 
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Characterization of Total Loss Functions
@@ -35,16 +36,18 @@ the Accuracy of Nonnegative Cross-Sectional Predictions* (`arXiv:2507.15136v1`),
    at least one zero coefficient violate coordinatewise strict monotonicity on `(0, ∞)`, whereas
    for `n = 1` every `quantileTotalLoss` is strictly monotone.
 5. **Literal Assumption 6 erratum witness**: `maxTotalLoss`, `quantileTotalLoss`, and nontrivial
-   nonnegative `lTypeTotalLoss` satisfy `IsAllCoordStrictMonoTotalLossOn` when all coordinates
-   increase simultaneously.
+   nonnegative `lTypeTotalLoss` / `lTypeTotalLossDesc` satisfy `IsAllCoordStrictMonoTotalLossOn`
+   when all coordinates increase simultaneously.
 6. **Corollary 2**: strictly increasing functions generate order isomorphisms (`OrderIso`),
    compose cleanly, preserve rankings, and preserve both anonymity and strict monotonicity.
-7. **Theorems 1–3 (admissibility and non-uniqueness)**: positive monotone transforms of
-   `arithmeticTotalLoss`, `multiplicativeTotalLoss`, and `lTypeTotalLoss` (with positive
-   coefficients) satisfy Assumptions 5 and 6; conversely, for `n ≥ 2`, the quadratic power-sum
-   loss `∑ i, (ℓ i) ^ 2` satisfies both Assumptions 5 and 6 on `(0, ∞)` without being a
-   function of `arithmeticTotalLoss`, `multiplicativeTotalLoss`, or `lTypeTotalLoss`, and the
-   weighted sum `∑ i, (i + 1) * ℓ i` satisfies Assumption 6 without Assumption 5.
+7. **Theorems 1–3 (admissibility and non-uniqueness)**: both pre- and post-composed positive
+   monotone transforms of `arithmeticTotalLoss`, `multiplicativeTotalLoss`, and `lTypeTotalLoss`
+   (with positive coefficients) satisfy Assumptions 5 and 6; conversely, for `n ≥ 2`, the
+   quadratic power-sum loss `∑ i, (ℓ i) ^ 2` refutes post-composition-only uniqueness (while
+   being a pre-composed `arithmeticTotalLoss`), `quadProdTotalLoss` (`∑ i, (ℓ i) ^ 2 + ∏ i, ℓ i`)
+   satisfies Assumptions 5 and 6 on `(0, ∞)` without being expressible as `g (f (h ∘ ℓ))` for
+   `f ∈ {arithmeticTotalLoss, multiplicativeTotalLoss, lTypeTotalLoss c}` and any monotone `h, g`,
+   and `weightedSumTotalLoss` (`∑ i, (i + 1) * ℓ i`) satisfies Assumption 6 without Assumption 5.
 
 ## Main declarations
 
@@ -62,14 +65,20 @@ the Accuracy of Nonnegative Cross-Sectional Predictions* (`arXiv:2507.15136v1`),
   Lemma 1 and Corollary 1.
 * `isAllCoordStrictMonoTotalLossOn_maxTotalLoss`,
   `isAllCoordStrictMonoTotalLossOn_quantileTotalLoss`,
-  `isAllCoordStrictMonoTotalLossOn_lTypeTotalLoss`: literal Assumption 6 erratum witnesses.
+  `isAllCoordStrictMonoTotalLossOn_lTypeTotalLoss`,
+  `isAllCoordStrictMonoTotalLossOn_lTypeTotalLossDesc`: literal Assumption 6 erratum witnesses.
 * `totalLossOrderIsoOn`, `totalLossOrderIso`, `IsAnonymousTotalLoss.comp`,
-  `IsStrictMonoTotalLossOn.comp`: Corollary 2.
+  `IsStrictMonoTotalLossOn.comp`, `IsAnonymousTotalLoss.precomp`,
+  `IsStrictMonoTotalLossOn.precomp`: Corollary 2 and pre- and post-composition preservation.
 * `admissible_arithmeticTotalLoss_comp`, `admissible_multiplicativeTotalLoss_comp`,
-  `admissible_lTypeTotalLoss_comp`, `powerSumTotalLoss`,
-  `powerSumTotalLoss_not_comp_arithmeticTotalLoss`,
+  `admissible_lTypeTotalLoss_comp`, `admissible_arithmeticTotalLoss_precomp_comp`,
+  `admissible_multiplicativeTotalLoss_precomp_comp`, `admissible_lTypeTotalLoss_precomp_comp`,
+  `powerSumTotalLoss`, `powerSumTotalLoss_not_comp_arithmeticTotalLoss`,
   `powerSumTotalLoss_not_comp_multiplicativeTotalLoss`,
-  `powerSumTotalLoss_not_comp_lTypeTotalLoss`, `weightedSumTotalLoss`,
+  `powerSumTotalLoss_not_comp_lTypeTotalLoss`, `quadProdTotalLoss`,
+  `quadProdTotalLoss_not_precomp_comp_arithmeticTotalLoss`,
+  `quadProdTotalLoss_not_precomp_comp_multiplicativeTotalLoss`,
+  `quadProdTotalLoss_not_precomp_comp_lTypeTotalLoss`, `weightedSumTotalLoss`,
   `weightedSumTotalLoss_not_anonymous`: Theorems 1–3 sufficiency and counterexamples.
 
 ## Source correspondence
@@ -95,29 +104,46 @@ the Accuracy of Nonnegative Cross-Sectional Predictions* (`arXiv:2507.15136v1`),
   `lTypeTotalLoss_not_strictMonoTotalLossOn`, `lTypeTotalLossDesc_not_strictMonoTotalLossOn`.
 * Section 3, Theorems 1–3: `admissible_arithmeticTotalLoss_comp`,
   `admissible_multiplicativeTotalLoss_comp`, `admissible_lTypeTotalLoss_comp`,
+  `admissible_arithmeticTotalLoss_precomp_comp`,
+  `admissible_multiplicativeTotalLoss_precomp_comp`, `admissible_lTypeTotalLoss_precomp_comp`,
   `powerSumTotalLoss`, `isAnonymousTotalLoss_powerSumTotalLoss`,
   `isStrictMonoTotalLossOn_pos_powerSumTotalLoss`,
+  `powerSumTotalLoss_eq_arithmeticTotalLoss_precomp`,
   `powerSumTotalLoss_not_comp_arithmeticTotalLoss`,
   `powerSumTotalLoss_not_comp_multiplicativeTotalLoss`,
-  `powerSumTotalLoss_not_comp_lTypeTotalLoss`, `weightedSumTotalLoss`,
-  `isStrictMonoTotalLoss_weightedSumTotalLoss`, `weightedSumTotalLoss_not_anonymous`.
-* Section 3, Corollary 2: `totalLossOrderIsoOn`, `totalLossOrderIso`,
-  `strictMonoOn_comp_strictMonoOn`, `strictMonoOn_comp_lt_iff`, `IsAnonymousTotalLoss.comp`,
-  `IsStrictMonoTotalLossOn.comp`, `IsStrictMonoTotalLoss.comp`,
+  `powerSumTotalLoss_not_comp_lTypeTotalLoss`, `quadProdTotalLoss`,
+  `isAnonymousTotalLoss_quadProdTotalLoss`, `isStrictMonoTotalLossOn_pos_quadProdTotalLoss`,
+  `quadProdTotalLoss_not_precomp_comp_arithmeticTotalLoss`,
+  `quadProdTotalLoss_not_precomp_comp_multiplicativeTotalLoss`,
+  `quadProdTotalLoss_not_precomp_comp_lTypeTotalLoss`, `weightedSumTotalLoss`,
+  `isStrictMonoTotalLoss_weightedSumTotalLoss`, `weightedSumTotalLoss_not_anonymous`,
+  `weightedSumTotalLoss_not_precomp_comp_arithmeticTotalLoss`,
+  `weightedSumTotalLoss_not_precomp_comp_multiplicativeTotalLoss`,
+  `weightedSumTotalLoss_not_precomp_comp_lTypeTotalLoss`.
+* Section 3, Corollary 2: `totalLossOrderIsoOn`, `totalLossOrderIsoOn_def`,
+  `totalLossOrderIsoOn_apply`, `totalLossOrderIso`, `totalLossOrderIso_def`,
+  `totalLossOrderIso_apply`, `strictMonoOn_comp_strictMonoOn`, `strictMonoOn_comp_lt_iff`,
+  `IsAnonymousTotalLoss.comp`, `IsStrictMonoTotalLossOn.comp`, `IsStrictMonoTotalLoss.comp`,
+  `IsAnonymousTotalLoss.precomp`, `IsStrictMonoTotalLossOn.precomp`,
   `monotone_not_injective_const_zero`.
 
 ## Formalization Notes
 
 * Under the literal wording of Assumption 6 (`IsAllCoordStrictMonoTotalLossOn`), where every
   coordinate increases strictly simultaneously, `maxTotalLoss`, `quantileTotalLoss`, and
-  `lTypeTotalLoss` with nonnegative nontrivial weights all satisfy monotonicity
-  (`isAllCoordStrictMonoTotalLossOn_maxTotalLoss`,
+  `lTypeTotalLoss` / `lTypeTotalLossDesc` with nonnegative nontrivial weights all satisfy
+  monotonicity (`isAllCoordStrictMonoTotalLossOn_maxTotalLoss`,
   `isAllCoordStrictMonoTotalLossOn_quantileTotalLoss`,
-  `isAllCoordStrictMonoTotalLossOn_lTypeTotalLoss`), contradicting Lemma 1 and Corollary 1.
+  `isAllCoordStrictMonoTotalLossOn_lTypeTotalLoss`,
+  `isAllCoordStrictMonoTotalLossOn_lTypeTotalLossDesc`), contradicting Lemma 1 and Corollary 1.
 * The uniqueness ("only") assertions in Theorems 1–3 fail for `n ≥ 2`: `powerSumTotalLoss`
-  satisfies both anonymity and strict monotonicity on `(0, ∞)` without being a function of
-  `arithmeticTotalLoss`, `multiplicativeTotalLoss`, or `lTypeTotalLoss`, and
-  `weightedSumTotalLoss` satisfies strict monotonicity without anonymity.
+  satisfies both anonymity and strict monotonicity on `(0, ∞)` without being a post-composition
+  `g ∘ f` (though it is a pre-composition `arithmeticTotalLoss (fun i ↦ (ℓ i) ^ 2)`),
+  `quadProdTotalLoss` satisfies both anonymity and strict monotonicity on `(0, ∞)` without
+  being expressible as `g (f (h ∘ ℓ))` for any monotone `h, g` and `f ∈ {arithmeticTotalLoss,
+  multiplicativeTotalLoss, lTypeTotalLoss c}`, and `weightedSumTotalLoss` satisfies strict
+  monotonicity without anonymity (and hence cannot be written as `g (f (h ∘ ℓ))` for any
+  `h, g`).
 -/
 
 public section
@@ -626,19 +652,51 @@ theorem isAllCoordStrictMonoTotalLossOn_lTypeTotalLoss {n : ℕ} {c : Fin n → 
     (fun k _ ↦ mul_le_mul_of_nonneg_left (le_of_lt (hord k)) (hc k))
     ⟨i₀, Finset.mem_univ i₀, mul_lt_mul_of_pos_left (hord i₀) hi₀⟩
 
+/-- Under the literal simultaneous-increase condition (`IsAllCoordStrictMonoTotalLossOn`),
+every descending `L`-type total loss with `c i ≥ 0` and at least one `c i > 0` is strictly
+monotone on every domain `S ⊆ ℝ`. -/
+theorem isAllCoordStrictMonoTotalLossOn_lTypeTotalLossDesc {n : ℕ} {c : Fin n → ℝ}
+    (hc : IsLTypeCoeffs c) (hpos : ∃ i : Fin n, 0 < c i) (S : Set ℝ) :
+    IsAllCoordStrictMonoTotalLossOn S (lTypeTotalLossDesc c) := by
+  rw [isLTypeCoeffs_def] at hc; obtain ⟨i₀, hi₀⟩ := hpos
+  have hcRev : IsLTypeCoeffs (c ∘ Fin.rev) := (isLTypeCoeffs_def _).mpr fun i ↦ hc i.rev
+  have hbase := isAllCoordStrictMonoTotalLossOn_lTypeTotalLoss
+    hcRev ⟨i₀.rev, by simpa using hi₀⟩ S
+  rw [isAllCoordStrictMonoTotalLossOn_def] at hbase ⊢
+  intro ℓ ℓ' hℓ hℓ' hlt
+  rw [lTypeTotalLossDesc_eq_lTypeTotalLoss, lTypeTotalLossDesc_eq_lTypeTotalLoss]
+  exact hbase hℓ hℓ' hlt
+
 /-! ### Order Isomorphisms and Monotone Transformations -/
 
 /-- Any strictly increasing function `g : ℝ → ℝ` on a domain `S ⊆ ℝ` induces an order isomorphism
 `S ≃o g '' S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalLossOrderIsoOn (g : ℝ → ℝ) (S : Set ℝ) (hg : StrictMonoOn g S) :
     S ≃o g '' S :=
   StrictMonoOn.orderIso g S hg
 
+theorem totalLossOrderIsoOn_def (g : ℝ → ℝ) (S : Set ℝ) (hg : StrictMonoOn g S) :
+    totalLossOrderIsoOn g S hg = StrictMonoOn.orderIso g S hg := by rfl
+
+@[simp]
+theorem totalLossOrderIsoOn_apply (g : ℝ → ℝ) (S : Set ℝ) (hg : StrictMonoOn g S) (x : S) :
+    (totalLossOrderIsoOn g S hg x : ℝ) = g x := by rfl
+
 /-- Any globally strictly increasing function `g : ℝ → ℝ` induces an order isomorphism
 `ℝ ≃o Set.range g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalLossOrderIso (g : ℝ → ℝ) (hg : StrictMono g) :
     ℝ ≃o Set.range g :=
   StrictMono.orderIso g hg
+
+theorem totalLossOrderIso_def (g : ℝ → ℝ) (hg : StrictMono g) :
+    totalLossOrderIso g hg = StrictMono.orderIso g hg := by rfl
+
+@[simp]
+theorem totalLossOrderIso_apply (g : ℝ → ℝ) (hg : StrictMono g) (x : ℝ) :
+    (totalLossOrderIso g hg x : ℝ) = g x := by
+  rfl
 
 /-- Iterating strictly increasing transformations preserves strict monotonicity on the domain. -/
 theorem strictMonoOn_comp_strictMonoOn {g₁ g₂ : ℝ → ℝ} {S : Set ℝ}
@@ -662,6 +720,15 @@ theorem IsAnonymousTotalLoss.comp {n : ℕ} {f : (Fin n → ℝ) → ℝ}
   intro ℓ σ
   simp only [Function.comp_apply, hf ℓ σ]
 
+/-- Pre-composing an anonymous total loss function with any individual loss transformation
+`h : ℝ → ℝ` preserves anonymity. -/
+theorem IsAnonymousTotalLoss.precomp {n : ℕ} {f : (Fin n → ℝ) → ℝ}
+    (hf : IsAnonymousTotalLoss f) (h : ℝ → ℝ) :
+    IsAnonymousTotalLoss (fun ℓ ↦ f (h ∘ ℓ)) := by
+  rw [isAnonymousTotalLoss_def] at hf ⊢
+  intro ℓ σ
+  exact hf (h ∘ ℓ) σ
+
 /-- Post-composing a strictly monotone total loss function on `D` (mapping into `S`) with a
 strictly increasing function `g` on `S` preserves coordinatewise strict monotonicity on `D`. -/
 theorem IsStrictMonoTotalLossOn.comp {n : ℕ} {D S : Set ℝ} {f : (Fin n → ℝ) → ℝ} {g : ℝ → ℝ}
@@ -673,6 +740,19 @@ theorem IsStrictMonoTotalLossOn.comp {n : ℕ} {D S : Set ℝ} {f : (Fin n → �
   intro ℓ ℓ' hℓ hℓ' hle hlt
   simp only [Function.comp_apply]
   exact hg (hmap hℓ) (hmap hℓ') (hf hℓ hℓ' hle hlt)
+
+/-- Pre-composing a strictly monotone total loss function on `S` with a strictly increasing
+individual loss transformation `h` mapping `D` into `S` preserves coordinatewise strict
+monotonicity on `D`. -/
+theorem IsStrictMonoTotalLossOn.precomp {n : ℕ} {D S : Set ℝ} {f : (Fin n → ℝ) → ℝ}
+    {h : ℝ → ℝ} (hf : IsStrictMonoTotalLossOn S f) (hh : StrictMonoOn h D)
+    (hmap : ∀ x ∈ D, h x ∈ S) :
+    IsStrictMonoTotalLossOn D (fun ℓ ↦ f (h ∘ ℓ)) := by
+  rw [isStrictMonoTotalLossOn_def] at hf ⊢
+  intro ℓ ℓ' hℓ hℓ' hle ⟨i₀, hlt⟩
+  refine hf (fun j ↦ hmap (ℓ j) (hℓ j)) (fun j ↦ hmap (ℓ' j) (hℓ' j)) (fun j ↦ ?_) ⟨i₀, ?_⟩
+  · exact hh.monotoneOn (hℓ j) (hℓ' j) (hle j)
+  · exact hh (hℓ i₀) (hℓ' i₀) hlt
 
 /-- Post-composing a globally strictly monotone total loss function with a globally strictly
 increasing function `g : ℝ → ℝ` preserves coordinatewise strict monotonicity. -/
@@ -709,6 +789,17 @@ theorem admissible_arithmeticTotalLoss_comp {n : ℕ} {g : ℝ → ℝ}
     exact (isStrictMonoTotalLossOn_pos_arithmeticTotalLoss n).comp
       (fun _ hℓ ↦ arithmeticTotalLoss_pos hn hℓ) hg
 
+/-- Every pre- and post-composed strictly increasing transformation of `arithmeticTotalLoss` on
+`(0, ∞)` satisfies both anonymity and coordinatewise strict monotonicity on `(0, ∞)`. -/
+theorem admissible_arithmeticTotalLoss_precomp_comp {n : ℕ} {h g : ℝ → ℝ}
+    (hh : StrictMonoOn h (Set.Ioi 0)) (hg : StrictMono g) :
+    IsAnonymousTotalLoss (fun ℓ ↦ g (arithmeticTotalLoss (n := n) (h ∘ ℓ))) ∧
+      IsStrictMonoTotalLossOn (Set.Ioi 0)
+        (fun ℓ ↦ g (arithmeticTotalLoss (n := n) (h ∘ ℓ))) :=
+  ⟨((isAnonymousTotalLoss_arithmeticTotalLoss n).precomp h).comp g,
+    (((isStrictMonoTotalLoss_arithmeticTotalLoss n).on Set.univ).precomp hh
+      (fun _ _ ↦ Set.mem_univ _)).comp (fun _ _ ↦ Set.mem_univ _) (hg.strictMonoOn Set.univ)⟩
+
 /-- Every strictly increasing transformation of `multiplicativeTotalLoss` on `(0, ∞)` satisfies
 both anonymity and coordinatewise strict monotonicity on `(0, ∞)`. -/
 theorem admissible_multiplicativeTotalLoss_comp {n : ℕ} {g : ℝ → ℝ}
@@ -718,6 +809,19 @@ theorem admissible_multiplicativeTotalLoss_comp {n : ℕ} {g : ℝ → ℝ}
   ⟨(isAnonymousTotalLoss_multiplicativeTotalLoss n).comp g,
     (isStrictMonoTotalLossOn_pos_multiplicativeTotalLoss n).comp
       (fun _ hℓ ↦ multiplicativeTotalLoss_pos hℓ) hg⟩
+
+/-- Every pre- and post-composed strictly increasing transformation of `multiplicativeTotalLoss`
+on `(0, ∞)` (with positive individual loss transform `h`) satisfies both anonymity and
+coordinatewise strict monotonicity on `(0, ∞)`. -/
+theorem admissible_multiplicativeTotalLoss_precomp_comp {n : ℕ} {h g : ℝ → ℝ}
+    (hh : StrictMonoOn h (Set.Ioi 0)) (hpos : ∀ x ∈ Set.Ioi (0 : ℝ), 0 < h x)
+    (hg : StrictMonoOn g (Set.Ioi 0)) :
+    IsAnonymousTotalLoss (fun ℓ ↦ g (multiplicativeTotalLoss (n := n) (h ∘ ℓ))) ∧
+      IsStrictMonoTotalLossOn (Set.Ioi 0)
+        (fun ℓ ↦ g (multiplicativeTotalLoss (n := n) (h ∘ ℓ))) :=
+  ⟨((isAnonymousTotalLoss_multiplicativeTotalLoss n).precomp h).comp g,
+    ((isStrictMonoTotalLossOn_pos_multiplicativeTotalLoss n).precomp hh hpos).comp
+      (fun _ hℓ ↦ multiplicativeTotalLoss_pos fun i ↦ hpos _ (hℓ i)) hg⟩
 
 /-- Every strictly increasing transformation of an `L_+`-type total loss on `(0, ∞)` satisfies
 both anonymity and coordinatewise strict monotonicity on `(0, ∞)`. -/
@@ -734,18 +838,34 @@ theorem admissible_lTypeTotalLoss_comp {n : ℕ} {c : Fin n → ℝ} (hc : IsLPl
     exact ((isStrictMonoTotalLoss_lTypeTotalLoss hc).on (Set.Ioi 0)).comp
       (fun _ hℓ ↦ lTypeTotalLoss_pos hn hc hℓ) hg
 
+/-- Every pre- and post-composed strictly increasing transformation of an `L_+`-type total loss on
+`(0, ∞)` satisfies both anonymity and coordinatewise strict monotonicity on `(0, ∞)`. -/
+theorem admissible_lTypeTotalLoss_precomp_comp {n : ℕ} {c : Fin n → ℝ} (hc : IsLPlusCoeffs c)
+    {h g : ℝ → ℝ} (hh : StrictMonoOn h (Set.Ioi 0)) (hg : StrictMono g) :
+    IsAnonymousTotalLoss (fun ℓ ↦ g (lTypeTotalLoss c (h ∘ ℓ))) ∧
+      IsStrictMonoTotalLossOn (Set.Ioi 0) (fun ℓ ↦ g (lTypeTotalLoss c (h ∘ ℓ))) :=
+  ⟨((isAnonymousTotalLoss_lTypeTotalLoss c).precomp h).comp g,
+    (((isStrictMonoTotalLoss_lTypeTotalLoss hc).on Set.univ).precomp hh
+      (fun _ _ ↦ Set.mem_univ _)).comp (fun _ _ ↦ Set.mem_univ _) (hg.strictMonoOn Set.univ)⟩
+
 /-- The quadratic power-sum total loss `∑ i, (ℓ i) ^ 2`. -/
+@[nolint defsWithUnderscore]
 def powerSumTotalLoss {n : ℕ} (ℓ : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, (ℓ i) ^ 2
 
 theorem powerSumTotalLoss_def {n : ℕ} (ℓ : Fin n → ℝ) :
-    powerSumTotalLoss ℓ = ∑ i : Fin n, (ℓ i) ^ 2 := by
-  rfl
+    powerSumTotalLoss ℓ = ∑ i : Fin n, (ℓ i) ^ 2 := by rfl
 
 @[simp]
 theorem powerSumTotalLoss_apply {n : ℕ} (ℓ : Fin n → ℝ) :
-    powerSumTotalLoss ℓ = ∑ i : Fin n, (ℓ i) ^ 2 := by
-  rfl
+    powerSumTotalLoss ℓ = ∑ i : Fin n, (ℓ i) ^ 2 := by rfl
+
+/-- Under pre-composition of individual losses (line 102 of `Total_Loss_Functions.tex`),
+`powerSumTotalLoss` equals `arithmeticTotalLoss` applied to the strictly increasing
+transformation `x ↦ x ^ 2` on `(0, ∞)`. -/
+theorem powerSumTotalLoss_eq_arithmeticTotalLoss_precomp {n : ℕ} (ℓ : Fin n → ℝ) :
+    powerSumTotalLoss ℓ = arithmeticTotalLoss (fun i ↦ (ℓ i) ^ 2) := by
+  rw [powerSumTotalLoss_apply, arithmeticTotalLoss_apply]
 
 /-- `powerSumTotalLoss` satisfies anonymity on `Fin n → ℝ`. -/
 theorem isAnonymousTotalLoss_powerSumTotalLoss (n : ℕ) :
@@ -998,17 +1118,16 @@ theorem powerSumTotalLoss_not_comp_lTypeTotalLoss {n : ℕ} (hn : 2 ≤ n) (c : 
   norm_num at h01
 
 /-- The index-weighted linear total loss `∑ i, ((i : ℝ) + 1) * ℓ i`. -/
+@[nolint defsWithUnderscore]
 def weightedSumTotalLoss {n : ℕ} (ℓ : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, ((i : ℝ) + 1) * ℓ i
 
 theorem weightedSumTotalLoss_def {n : ℕ} (ℓ : Fin n → ℝ) :
-    weightedSumTotalLoss ℓ = ∑ i : Fin n, ((i : ℝ) + 1) * ℓ i := by
-  rfl
+    weightedSumTotalLoss ℓ = ∑ i : Fin n, ((i : ℝ) + 1) * ℓ i := by rfl
 
 @[simp]
 theorem weightedSumTotalLoss_apply {n : ℕ} (ℓ : Fin n → ℝ) :
-    weightedSumTotalLoss ℓ = ∑ i : Fin n, ((i : ℝ) + 1) * ℓ i := by
-  rfl
+    weightedSumTotalLoss ℓ = ∑ i : Fin n, ((i : ℝ) + 1) * ℓ i := by rfl
 
 /-- `weightedSumTotalLoss` satisfies coordinatewise strict monotonicity on all of `ℝ` (and hence
 on `(0, ∞)`). -/
@@ -1037,5 +1156,340 @@ theorem weightedSumTotalLoss_not_anonymous {n : ℕ} (hn : 2 ≤ n) :
     (fun x ↦ ((x : ℝ) + 1) * ℓ x)
     fun x hx0 hx1 ↦ by rw [Equiv.swap_apply_of_ne_of_ne hx0 hx1]).mp heq
   simp [ℓ, i0, i1, Equiv.swap_apply_left, Equiv.swap_apply_right, hne] at h01
+
+private theorem weightedSumTotalLoss_not_eq_of_isAnonymous {n : ℕ} (hn : 2 ≤ n)
+    {F : (Fin n → ℝ) → ℝ} (hF : IsAnonymousTotalLoss F) :
+    ¬ ∀ ℓ : Fin n → ℝ, (∀ i, ℓ i ∈ Set.Ioi (0 : ℝ)) → weightedSumTotalLoss ℓ = F ℓ := by
+  rw [isAnonymousTotalLoss_def] at hF
+  intro heq
+  let i0 : Fin n := ⟨0, by omega⟩; let i1 : Fin n := ⟨1, by omega⟩
+  have hne : i0 ≠ i1 := fun h ↦ by have := congrArg Fin.val h; simp [i0, i1] at this
+  let ℓ := twoPointTuple i0 i1 2 1 1
+  have hpos1 : ∀ i, ℓ i ∈ Set.Ioi (0 : ℝ) := fun i ↦ by
+    change 0 < ℓ i; dsimp only [ℓ, twoPointTuple]; split_ifs <;> norm_num
+  have hanon : weightedSumTotalLoss (ℓ ∘ Equiv.swap i0 i1) = weightedSumTotalLoss ℓ :=
+    (heq _ fun i ↦ hpos1 (Equiv.swap i0 i1 i)).trans
+      ((hF ℓ (Equiv.swap i0 i1)).trans (heq ℓ hpos1).symm)
+  simp only [weightedSumTotalLoss_apply, Function.comp_apply] at hanon
+  have h01 := (two_point_sum_eq hne (fun x ↦ ((x : ℝ) + 1) * ℓ (Equiv.swap i0 i1 x))
+    (fun x ↦ ((x : ℝ) + 1) * ℓ x)
+    fun x hx0 hx1 ↦ by rw [Equiv.swap_apply_of_ne_of_ne hx0 hx1]).mp hanon
+  simp [ℓ, i0, i1, Equiv.swap_apply_left, Equiv.swap_apply_right, hne] at h01
+  norm_num at h01
+
+/-- Non-uniqueness for Theorem 2 under pre- and post-composition of `lTypeTotalLoss`. -/
+theorem weightedSumTotalLoss_not_precomp_comp_lTypeTotalLoss {n : ℕ} (hn : 2 ≤ n)
+    (c : Fin n → ℝ) :
+    ¬ ∃ (h g : ℝ → ℝ), ∀ ℓ : Fin n → ℝ, (∀ i, ℓ i ∈ Set.Ioi (0 : ℝ)) →
+      weightedSumTotalLoss ℓ = g (lTypeTotalLoss c (h ∘ ℓ)) := by
+  rintro ⟨h, g, heq⟩
+  exact weightedSumTotalLoss_not_eq_of_isAnonymous hn
+    (((isAnonymousTotalLoss_lTypeTotalLoss c).precomp h).comp g) heq
+
+/-- Non-uniqueness for Theorem 2 under pre- and post-composition of `arithmeticTotalLoss`. -/
+theorem weightedSumTotalLoss_not_precomp_comp_arithmeticTotalLoss {n : ℕ} (hn : 2 ≤ n) :
+    ¬ ∃ (h g : ℝ → ℝ), ∀ ℓ : Fin n → ℝ, (∀ i, ℓ i ∈ Set.Ioi (0 : ℝ)) →
+      weightedSumTotalLoss ℓ = g (arithmeticTotalLoss (h ∘ ℓ)) := by
+  rintro ⟨h, g, heq⟩
+  exact weightedSumTotalLoss_not_eq_of_isAnonymous hn
+    (((isAnonymousTotalLoss_arithmeticTotalLoss n).precomp h).comp g) heq
+
+/-- Non-uniqueness for Theorem 2 under pre- and post-composition of `multiplicativeTotalLoss`. -/
+theorem weightedSumTotalLoss_not_precomp_comp_multiplicativeTotalLoss {n : ℕ} (hn : 2 ≤ n) :
+    ¬ ∃ (h g : ℝ → ℝ), ∀ ℓ : Fin n → ℝ, (∀ i, ℓ i ∈ Set.Ioi (0 : ℝ)) →
+      weightedSumTotalLoss ℓ = g (multiplicativeTotalLoss (h ∘ ℓ)) := by
+  rintro ⟨h, g, heq⟩
+  exact weightedSumTotalLoss_not_eq_of_isAnonymous hn
+    (((isAnonymousTotalLoss_multiplicativeTotalLoss n).precomp h).comp g) heq
+
+/-- The quadratic-plus-product total loss `∑ i, (ℓ i) ^ 2 + ∏ i, ℓ i`, refuting Theorems 1 and
+3 even under combined pre- and post-composition by monotone transformations. -/
+@[nolint defsWithUnderscore]
+def quadProdTotalLoss {n : ℕ} (ℓ : Fin n → ℝ) : ℝ :=
+  ∑ i : Fin n, (ℓ i) ^ 2 + ∏ i : Fin n, ℓ i
+
+theorem quadProdTotalLoss_def {n : ℕ} (ℓ : Fin n → ℝ) :
+    quadProdTotalLoss ℓ = ∑ i : Fin n, (ℓ i) ^ 2 + ∏ i : Fin n, ℓ i := by rfl
+
+@[simp]
+theorem quadProdTotalLoss_apply {n : ℕ} (ℓ : Fin n → ℝ) :
+    quadProdTotalLoss ℓ = ∑ i : Fin n, (ℓ i) ^ 2 + ∏ i : Fin n, ℓ i := by rfl
+
+/-- `quadProdTotalLoss` satisfies Assumption 5 (anonymity) on `Fin n → ℝ`. -/
+theorem isAnonymousTotalLoss_quadProdTotalLoss (n : ℕ) :
+    IsAnonymousTotalLoss (quadProdTotalLoss (n := n)) := by
+  rw [isAnonymousTotalLoss_def]; intro ℓ σ
+  simp only [quadProdTotalLoss_apply, Function.comp_apply]
+  rw [Equiv.sum_comp σ (fun i ↦ (ℓ i) ^ 2), Equiv.prod_comp σ ℓ]
+
+/-- `quadProdTotalLoss` satisfies Assumption 6 (coordinatewise strict monotonicity) on `(0, ∞)`. -/
+theorem isStrictMonoTotalLossOn_pos_quadProdTotalLoss (n : ℕ) :
+    IsStrictMonoTotalLossOn (Set.Ioi 0) (quadProdTotalLoss (n := n)) := by
+  rw [isStrictMonoTotalLossOn_def]; intro ℓ ℓ' hℓ hℓ' hle hlt; simp only [quadProdTotalLoss_apply]
+  have hp := isStrictMonoTotalLossOn_pos_powerSumTotalLoss n
+  have hm := isStrictMonoTotalLossOn_pos_multiplicativeTotalLoss n
+  rw [isStrictMonoTotalLossOn_def] at hp hm
+  exact add_lt_add (by simpa [powerSumTotalLoss_apply] using hp hℓ hℓ' hle hlt)
+    (by simpa [multiplicativeTotalLoss_apply] using hm hℓ hℓ' hle hlt)
+
+private theorem two_point_sum_sub {n : ℕ} {i0 i1 : Fin n} (hne : i0 ≠ i1) (f g : Fin n → ℝ)
+    (hrest : ∀ i : Fin n, i ≠ i0 → i ≠ i1 → f i = g i) :
+    (∑ i : Fin n, f i) - ∑ i : Fin n, g i = (f i0 + f i1) - (g i0 + g i1) := by
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i0),
+    ← Finset.sum_erase_add _ _ (Finset.mem_erase.mpr ⟨hne.symm, Finset.mem_univ i1⟩),
+    ← Finset.sum_erase_add _ _ (Finset.mem_univ i0),
+    ← Finset.sum_erase_add _ _ (Finset.mem_erase.mpr ⟨hne.symm, Finset.mem_univ i1⟩),
+    Finset.sum_congr rfl fun x hx ↦
+      hrest x (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1 (Finset.mem_erase.mp hx).1]
+  ring
+
+private theorem prod_twoPointTuple {n : ℕ} {i0 i1 : Fin n} (hne : i0 ≠ i1) (x0 x1 x2 : ℝ) :
+    (∏ i : Fin n, twoPointTuple i0 i1 x0 x1 x2 i) = x0 * x1 * x2 ^ (n - 2) := by
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i0),
+    ← Finset.mul_prod_erase _ _ (Finset.mem_erase.mpr ⟨hne.symm, Finset.mem_univ i1⟩)]
+  have htail : (∏ k ∈ (Finset.univ.erase i0).erase i1, twoPointTuple i0 i1 x0 x1 x2 k) =
+      x2 ^ (n - 2) := by
+    rw [Finset.prod_congr rfl fun k hk ↦ twoPointTuple_of_ne
+        (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1 (Finset.mem_erase.mp hk).1 x0 x1 x2,
+      Finset.prod_const,
+      Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hne.symm, Finset.mem_univ i1⟩),
+      Finset.card_erase_of_mem (Finset.mem_univ i0), Finset.card_univ, Fintype.card_fin]
+    congr 1
+  rw [htail, twoPointTuple_left, twoPointTuple_right hne, mul_assoc]
+
+private def threeTailTuple {n : ℕ} (i0 i1 i2 : Fin n) (z x y : ℝ) : Fin n → ℝ :=
+  fun i ↦ if i = i0 then z else if i = i1 then x else if i = i2 then y else 1
+
+private theorem threeTailTuple_monotone {n : ℕ} {i0 i1 i2 : Fin n}
+    (hi0 : (i0 : ℕ) = n - 3) (hi1 : (i1 : ℕ) = n - 2) (hi2 : (i2 : ℕ) = n - 1)
+    (hn3 : 3 ≤ n) {z x y : ℝ} (hz1 : 1 ≤ z) (hzx : z ≤ x) (hxy : x ≤ y) :
+    Monotone (threeTailTuple i0 i1 i2 z x y) := by
+  have h01 : i1 ≠ i0 := fun h ↦ by have := congrArg Fin.val h; omega
+  have h02 : i2 ≠ i0 := fun h ↦ by have := congrArg Fin.val h; omega
+  have h12 : i2 ≠ i1 := fun h ↦ by have := congrArg Fin.val h; omega
+  intro a b hab; rcases eq_or_lt_of_le hab with rfl | hlt; · exact le_rfl
+  have hlt_val : (a : ℕ) < (b : ℕ) := hlt; dsimp only [threeTailTuple]
+  by_cases ha0 : a = i0
+  · have hb0 : b ≠ i0 := fun h ↦ by have := congrArg Fin.val h; omega
+    by_cases hb1 : b = i1
+    · simp only [ha0, ↓reduceIte, hb1, h01]; exact hzx
+    · have hb2 : b = i2 := Fin.ext (by have := b.isLt; omega)
+      simp only [ha0, ↓reduceIte, hb2, h02, h12]; linarith
+  · by_cases ha1 : a = i1
+    · have hb2 : b = i2 := Fin.ext (by have := b.isLt; omega)
+      simp only [↓reduceIte, ha1, hb2, h01, h02, h12]; exact hxy
+    · have ha2 : a ≠ i2 := fun h ↦ by have := congrArg Fin.val h; have := b.isLt; omega
+      simp only [ha0, ↓reduceIte, ha1, ha2]; split_ifs <;> linarith
+
+private theorem prod_threeTailTuple {n : ℕ} {i0 i1 i2 : Fin n}
+    (h01 : i0 ≠ i1) (h02 : i0 ≠ i2) (h12 : i1 ≠ i2) (z x y : ℝ) :
+    (∏ i : Fin n, threeTailTuple i0 i1 i2 z x y i) = z * x * y := by
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i0),
+    ← Finset.mul_prod_erase _ _ (Finset.mem_erase.mpr ⟨h01.symm, Finset.mem_univ i1⟩),
+    ← Finset.mul_prod_erase _ _ (Finset.mem_erase.mpr
+      ⟨h12.symm, Finset.mem_erase.mpr ⟨h02.symm, Finset.mem_univ i2⟩⟩)]
+  have htail : (∏ k ∈ ((Finset.univ.erase i0).erase i1).erase i2,
+      threeTailTuple i0 i1 i2 z x y k) = 1 := Finset.prod_eq_one fun k hk ↦ by
+    simp [threeTailTuple,
+      (Finset.mem_erase.mp (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).2).1,
+      (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1, (Finset.mem_erase.mp hk).1]
+  rw [htail, mul_one]
+  simp [threeTailTuple, h01.symm, h02.symm, h12.symm, mul_assoc]
+
+private theorem quadProdTotalLoss_not_precomp_comp_lTypeTotalLoss_ici_one {n : ℕ}
+    (hn : 2 ≤ n) (c : Fin n → ℝ) :
+    ¬ ∃ (h g : ℝ → ℝ), MonotoneOn h (Set.Ici (1 : ℝ)) ∧ Monotone g ∧
+      ∀ ℓ : Fin n → ℝ, (∀ i, ℓ i ∈ Set.Ici (1 : ℝ)) →
+        quadProdTotalLoss ℓ = g (lTypeTotalLoss c (h ∘ ℓ)) := by
+  rintro ⟨h, g, hh, hg, heq⟩
+  by_cases hn2 : n = 2
+  · subst hn2; let i0 : Fin 2 := ⟨0, by omega⟩; let i1 : Fin 2 := ⟨1, by omega⟩
+    have hne : i0 ≠ i1 := by decide
+    let pt (x y : ℝ) : Fin 2 → ℝ := twoPointTuple i0 i1 x y 1
+    have hpt_mem : ∀ {x y : ℝ}, 1 ≤ x → 1 ≤ y → ∀ i : Fin 2, pt x y i ∈ Set.Ici (1 : ℝ) :=
+      fun {x y} hx hy i ↦ by
+        change 1 ≤ pt x y i; dsimp only [pt, twoPointTuple]; split_ifs <;> linarith
+    have hpt_lType : ∀ {x y : ℝ}, 1 ≤ x → x ≤ y →
+        lTypeTotalLoss c (h ∘ pt x y) = c i0 * h x + c i1 * h y := by
+      intro x y hx hxy
+      have hmono : Monotone (h ∘ pt x y) := fun a b hab ↦ by
+        rcases eq_or_lt_of_le hab with rfl | hlt; · exact le_rfl
+        have hlt_val : (a : ℕ) < (b : ℕ) := hlt; have hb_lt := b.isLt
+        have ha : a = i0 := Fin.ext (by dsimp [i0]; omega)
+        have hb : b = i1 := Fin.ext (by dsimp [i1]; omega)
+        rw [ha, hb]; exact hh (hpt_mem hx (hx.trans hxy) i0) (hpt_mem hx (hx.trans hxy) i1)
+          (by simpa [pt, twoPointTuple, hne.symm] using hxy)
+      rw [lTypeTotalLoss_apply, Tuple.sortedFun_eq_self_of_monotone hmono, Fin.sum_univ_two]
+      simp [pt, i0, i1]
+    have hlt_lt : ∀ {x y x' y' : ℝ}, 1 ≤ x → x ≤ y → 1 ≤ x' → x' ≤ y' →
+        x ^ 2 + y ^ 2 + x * y < x' ^ 2 + y' ^ 2 + x' * y' →
+        c i0 * h x + c i1 * h y < c i0 * h x' + c i1 * h y' := by
+      intro x y x' y' hx hxy hx' hxy' hq
+      have h1 := heq (pt x y) (hpt_mem hx (hx.trans hxy))
+      have h2 := heq (pt x' y') (hpt_mem hx' (hx'.trans hxy'))
+      have hq_eq : ∀ u v : ℝ, quadProdTotalLoss (pt u v) = u ^ 2 + v ^ 2 + u * v := fun u v ↦ by
+        rw [quadProdTotalLoss_apply, Fin.sum_univ_two, Fin.prod_univ_two]; simp [pt, i0, i1]
+      rw [hq_eq, hpt_lType hx hxy] at h1; rw [hq_eq, hpt_lType hx' hxy'] at h2
+      by_contra hle; push Not at hle; have := hg hle; linarith
+    linarith [
+      hlt_lt (x := 1) (y := 47) (x' := 81 / 10) (y' := 43) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num),
+      hlt_lt (x := 81 / 10) (y := 11) (x' := 1) (y' := 81 / 5) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num),
+      hlt_lt (x := 213 / 20) (y := 43) (x' := 17 / 4) (y' := 47) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num),
+      hlt_lt (x := 17 / 4) (y := 81 / 5) (x' := 213 / 20) (y' := 11) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num)]
+  · have hn3 : 3 ≤ n := by omega
+    let i0 : Fin n := ⟨n - 3, by omega⟩
+    let i1 : Fin n := ⟨n - 2, by omega⟩; let i2 : Fin n := ⟨n - 1, by omega⟩
+    have h01 : i0 ≠ i1 := fun h ↦ by have := congrArg Fin.val h; simp only [i0, i1] at this; omega
+    have h02 : i0 ≠ i2 := fun h ↦ by have := congrArg Fin.val h; simp only [i0, i2] at this; omega
+    have h12 : i1 ≠ i2 := fun h ↦ by have := congrArg Fin.val h; simp only [i1, i2] at this; omega
+    have hmem : ∀ {z x y : ℝ}, 1 ≤ z → z ≤ x → x ≤ y →
+        ∀ i : Fin n, threeTailTuple i0 i1 i2 z x y i ∈ Set.Ici (1 : ℝ) :=
+      fun {z x y} hz1 hzx hxy i ↦ by
+        change 1 ≤ threeTailTuple i0 i1 i2 z x y i
+        dsimp only [threeTailTuple]; split_ifs <;> linarith
+    have hcmp : ∀ {z x1 y1 x2 y2 : ℝ},
+        1 ≤ z → z ≤ x1 → x1 ≤ y1 → z ≤ x2 → x2 ≤ y2 →
+        x1 ^ 2 + y1 ^ 2 + z * x1 * y1 < x2 ^ 2 + y2 ^ 2 + z * x2 * y2 →
+        c i1 * h x1 + c i2 * h y1 < c i1 * h x2 + c i2 * h y2 := by
+      intro z x1 y1 x2 y2 hz1 hzx1 hxy1 hzx2 hxy2 hq
+      let ℓ₁ := threeTailTuple i0 i1 i2 z x1 y1; let ℓ₂ := threeTailTuple i0 i1 i2 z x2 y2
+      have h1 := heq ℓ₁ (hmem hz1 hzx1 hxy1); have h2 := heq ℓ₂ (hmem hz1 hzx2 hxy2)
+      have hrest : ∀ i, i ≠ i1 → i ≠ i2 → ℓ₁ i = ℓ₂ i := fun i hi1 hi2 ↦ by
+        simp [ℓ₁, ℓ₂, threeTailTuple, hi1, hi2]
+      have hl1 : ℓ₁ i1 = x1 := by simp [ℓ₁, threeTailTuple, h01.symm]
+      have hl2 : ℓ₁ i2 = y1 := by simp [ℓ₁, threeTailTuple, h02.symm, h12.symm]
+      have hr1 : ℓ₂ i1 = x2 := by simp [ℓ₂, threeTailTuple, h01.symm]
+      have hr2 : ℓ₂ i2 = y2 := by simp [ℓ₂, threeTailTuple, h02.symm, h12.symm]
+      have hsub := two_point_sum_sub h12 (fun i ↦ ℓ₁ i ^ 2) (fun i ↦ ℓ₂ i ^ 2)
+        (fun i hi1 hi2 ↦ by rw [hrest i hi1 hi2])
+      rw [hl1, hl2, hr1, hr2] at hsub
+      have hquad_lt : quadProdTotalLoss ℓ₁ < quadProdTotalLoss ℓ₂ := by
+        rw [quadProdTotalLoss_apply, quadProdTotalLoss_apply,
+          prod_threeTailTuple h01 h02 h12, prod_threeTailTuple h01 h02 h12]; linarith
+      have hl_lt : lTypeTotalLoss c (h ∘ ℓ₁) < lTypeTotalLoss c (h ∘ ℓ₂) := by
+        by_contra hle; push Not at hle; have := hg hle; linarith
+      have hmono : ∀ {u v : ℝ}, z ≤ u → u ≤ v →
+          Monotone (h ∘ threeTailTuple i0 i1 i2 z u v) := fun hzu huv a b hab ↦ hh
+        (hmem hz1 hzu huv a) (hmem hz1 hzu huv b)
+        (threeTailTuple_monotone rfl rfl rfl hn3 hz1 hzu huv hab)
+      rw [lTypeTotalLoss_apply, lTypeTotalLoss_apply,
+        Tuple.sortedFun_eq_self_of_monotone (hmono hzx1 hxy1),
+        Tuple.sortedFun_eq_self_of_monotone (hmono hzx2 hxy2)] at hl_lt
+      change (∑ i, c i * h (ℓ₁ i)) < ∑ i, c i * h (ℓ₂ i) at hl_lt
+      have hsub_c := two_point_sum_sub h12 (fun k ↦ c k * (h ∘ ℓ₁) k)
+        (fun k ↦ c k * (h ∘ ℓ₂) k) (fun k hk1 hk2 ↦ by simp [hrest k hk1 hk2])
+      dsimp only [Function.comp_apply] at hsub_c; rw [hl1, hl2, hr1, hr2] at hsub_c; linarith
+    linarith [
+      hcmp (z := 3 / 2) (x1 := 6) (y1 := 9) (x2 := 5) (y2 := 10)
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num),
+      hcmp (z := 3) (x1 := 5) (y1 := 10) (x2 := 6) (y2 := 9)
+        (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
+
+/-- Non-uniqueness for Theorems 1 and 3 under pre- and post-composition of `lTypeTotalLoss`. -/
+theorem quadProdTotalLoss_not_precomp_comp_lTypeTotalLoss {n : ℕ} (hn : 2 ≤ n)
+    (c : Fin n → ℝ) :
+    ¬ ∃ (h g : ℝ → ℝ), MonotoneOn h (Set.Ioi 0) ∧ Monotone g ∧
+      ∀ ℓ : Fin n → ℝ, (∀ i, ℓ i ∈ Set.Ioi (0 : ℝ)) →
+        quadProdTotalLoss ℓ = g (lTypeTotalLoss c (h ∘ ℓ)) := by
+  rintro ⟨h, g, hh, hg, heq⟩
+  exact quadProdTotalLoss_not_precomp_comp_lTypeTotalLoss_ici_one hn c ⟨h, g,
+    hh.mono (fun _ hx ↦ lt_of_lt_of_le zero_lt_one hx), hg,
+    fun ℓ hℓ ↦ heq ℓ fun i ↦ lt_of_lt_of_le zero_lt_one (hℓ i)⟩
+
+/-- Non-uniqueness for Theorems 1 and 3 under pre- and post-composition of `arithmeticTotalLoss`. -/
+theorem quadProdTotalLoss_not_precomp_comp_arithmeticTotalLoss {n : ℕ} (hn : 2 ≤ n) :
+    ¬ ∃ (h g : ℝ → ℝ), MonotoneOn h (Set.Ioi 0) ∧ Monotone g ∧
+      ∀ ℓ : Fin n → ℝ, (∀ i, ℓ i ∈ Set.Ioi (0 : ℝ)) →
+        quadProdTotalLoss ℓ = g (arithmeticTotalLoss (h ∘ ℓ)) := by
+  rintro ⟨h, g, hh, hg, heq⟩
+  refine quadProdTotalLoss_not_precomp_comp_lTypeTotalLoss hn (fun _ ↦ 1) ⟨h, g, hh, hg, ?_⟩
+  intro ℓ hℓ; rw [lTypeTotalLoss_one]; exact heq ℓ hℓ
+
+/-- Non-uniqueness for Theorems 1 and 3 under pre- and post-composition of
+`multiplicativeTotalLoss`. -/
+theorem quadProdTotalLoss_not_precomp_comp_multiplicativeTotalLoss {n : ℕ} (hn : 2 ≤ n) :
+    ¬ ∃ (h g : ℝ → ℝ), MonotoneOn h (Set.Ioi 0) ∧ Monotone g ∧
+      ∀ ℓ : Fin n → ℝ, (∀ i, ℓ i ∈ Set.Ioi (0 : ℝ)) →
+        quadProdTotalLoss ℓ = g (multiplicativeTotalLoss (h ∘ ℓ)) := by
+  rintro ⟨h, g, hh, hg, heq⟩
+  let i0 : Fin n := ⟨0, by omega⟩; let i1 : Fin n := ⟨1, by omega⟩
+  have hne : i0 ≠ i1 := fun h ↦ by have := congrArg Fin.val h; simp [i0, i1] at this
+  have hmem_tp : ∀ {a b : ℝ}, 0 < a → 0 < b →
+      ∀ i : Fin n, twoPointTuple i0 i1 a b 1 i ∈ Set.Ioi (0 : ℝ) := fun {a b} ha hb i ↦ by
+    change 0 < twoPointTuple i0 i1 a b 1 i; dsimp only [twoPointTuple]; split_ifs <;> linarith
+  have hcomp_tp : ∀ a b : ℝ,
+      h ∘ twoPointTuple i0 i1 a b 1 = twoPointTuple i0 i1 (h a) (h b) (h 1) := fun a b ↦ by
+    ext i; dsimp only [Function.comp_apply, twoPointTuple]; split_ifs <;> rfl
+  have hmul_ord : ∀ {x a b : ℝ}, 1 ≤ x → 0 < a → a < b →
+      h x * h a * h 1 ^ (n - 2) < h x * h b * h 1 ^ (n - 2) := by
+    intro x a b hx ha hab
+    let u1 := twoPointTuple i0 i1 x a 1; let u2 := twoPointTuple i0 i1 x b 1
+    have hu1 := hmem_tp (lt_of_lt_of_le zero_lt_one hx) ha
+    have hu2 := hmem_tp (lt_of_lt_of_le zero_lt_one hx) (ha.trans hab)
+    have hqp := isStrictMonoTotalLossOn_pos_quadProdTotalLoss n
+    rw [isStrictMonoTotalLossOn_def] at hqp
+    have hqu : quadProdTotalLoss u1 < quadProdTotalLoss u2 := hqp hu1 hu2
+      (fun i ↦ by dsimp only [u1, u2, twoPointTuple]; split_ifs <;> linarith)
+      ⟨i1, by simp [u1, u2, hne, hab]⟩
+    have hpu : multiplicativeTotalLoss (h ∘ u1) < multiplicativeTotalLoss (h ∘ u2) := by
+      rw [heq u1 hu1, heq u2 hu2] at hqu
+      by_contra hle; push Not at hle; have := hg hle; linarith
+    simp only [multiplicativeTotalLoss_apply, u1, u2, hcomp_tp, prod_twoPointTuple hne] at hpu
+    exact hpu
+  have hdiff_nonneg : 0 ≤ h 2 - h 1 := sub_nonneg.mpr
+    (hh (show (1 : ℝ) ∈ Set.Ioi 0 by norm_num) (show (2 : ℝ) ∈ Set.Ioi 0 by norm_num)
+      (by norm_num))
+  have hpow_pos : 0 < h 1 ^ (n - 1) := by
+    have hlt := hmul_ord (x := 1) (a := 1) (b := 2) le_rfl zero_lt_one one_lt_two
+    have hs : ∀ u : ℝ, h 1 * h u * h 1 ^ (n - 2) = h u * h 1 ^ (n - 1) := fun u ↦ by
+      rw [show n - 1 = (n - 2) + 1 by omega, pow_succ']; ring
+    rw [hs 1, hs 2] at hlt
+    exact pos_of_mul_pos_right (by linarith) hdiff_nonneg
+  by_cases hh1 : 0 < h 1
+  · refine quadProdTotalLoss_not_precomp_comp_lTypeTotalLoss_ici_one hn (fun _ ↦ 1)
+      ⟨fun x ↦ Real.log (h x), g ∘ Real.exp, ?_, hg.comp Real.exp_monotone, ?_⟩
+    · exact fun x hx y hy hxy ↦ Real.log_le_log
+        (lt_of_lt_of_le hh1 (hh (by norm_num) (lt_of_lt_of_le zero_lt_one hx) hx))
+        (hh (lt_of_lt_of_le zero_lt_one hx) (lt_of_lt_of_le zero_lt_one hy) hxy)
+    · intro ℓ hℓ
+      have hℓ_pos : ∀ i, ℓ i ∈ Set.Ioi (0 : ℝ) := fun i ↦ lt_of_lt_of_le zero_lt_one (hℓ i)
+      rw [heq ℓ hℓ_pos, lTypeTotalLoss_one, Function.comp_apply, arithmeticTotalLoss_apply,
+        multiplicativeTotalLoss_apply, Real.exp_sum]
+      congr 1; exact Finset.prod_congr rfl fun i _ ↦
+        (Real.exp_log (lt_of_lt_of_le hh1 (hh (by norm_num) (hℓ_pos i) (hℓ i)))).symm
+  · have hh1_neg : h 1 < 0 := lt_of_le_of_ne (not_lt.mp hh1) fun h0 ↦ by
+      rw [h0, zero_pow (by omega)] at hpow_pos; exact lt_irrefl 0 hpow_pos
+    have hodd_n : Odd n := by
+      rcases Nat.even_or_odd n with ⟨k, hk⟩ | hodd
+      · exfalso; have h1 : Odd (n - 1) := ⟨k - 1, by omega⟩
+        have := h1.pow_neg_iff.mpr hh1_neg; linarith
+      · exact hodd
+    have hall_neg : ∀ x : ℝ, 1 ≤ x → h x < 0 := by
+      intro x hx; by_contra hx_nonneg; push Not at hx_nonneg
+      have hpu := hmul_ord hx zero_lt_one one_lt_two
+      have h2 : Odd (n - 2) := by obtain ⟨k, _⟩ := hodd_n; exact ⟨k - 1, by omega⟩
+      have hneg : h 1 ^ (n - 2) < 0 := h2.pow_neg_iff.mpr hh1_neg
+      have : 0 ≤ h x * (h 2 - h 1) * (-h 1 ^ (n - 2)) :=
+        mul_nonneg (mul_nonneg hx_nonneg hdiff_nonneg) (by linarith)
+      linarith
+    refine quadProdTotalLoss_not_precomp_comp_lTypeTotalLoss_ici_one hn (fun _ ↦ 1)
+      ⟨fun x ↦ -Real.log (-h x), fun s ↦ g (-Real.exp (-s)), ?_, ?_, ?_⟩
+    · exact fun x hx y hy hxy ↦ neg_le_neg (Real.log_le_log (neg_pos.mpr (hall_neg y hy))
+        (neg_le_neg (hh (lt_of_lt_of_le zero_lt_one hx) (lt_of_lt_of_le zero_lt_one hy) hxy)))
+    · exact fun a b hab ↦ hg (neg_le_neg (Real.exp_le_exp.mpr (neg_le_neg hab)))
+    · intro ℓ hℓ
+      have hℓ_pos : ∀ i, ℓ i ∈ Set.Ioi (0 : ℝ) := fun i ↦ lt_of_lt_of_le zero_lt_one (hℓ i)
+      rw [heq ℓ hℓ_pos, lTypeTotalLoss_one]; dsimp only
+      rw [arithmeticTotalLoss_apply, multiplicativeTotalLoss_apply]
+      simp only [Function.comp_apply, Finset.sum_neg_distrib, neg_neg, Real.exp_sum]
+      have hprod_neg : (∏ i : Fin n, h (ℓ i)) = -∏ i : Fin n, (-h (ℓ i)) := by
+        rw [Finset.prod_neg, Finset.card_univ, Fintype.card_fin, hodd_n.neg_one_pow]; ring
+      rw [hprod_neg]; congr 2
+      exact Finset.prod_congr rfl fun i _ ↦
+        (Real.exp_log (neg_pos.mpr (hall_neg (ℓ i) (hℓ i)))).symm
 
 end Papers.arxiv_2507_15136

@@ -1,5 +1,16 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Andrius Grigutis, Eglė Matulevičiūtė,
+   Mindaugas Venckevičius, "Several facts about Theodor Wittstein, Gaetano Balducci, and some
+   expressions of the net single premiums under their mortality assumption", arXiv:2501.03794
+   (v1), https://arxiv.org/abs/2501.03794, DOI: https://doi.org/10.1007/s13385-025-00433-8.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2501_03794.Interpolation
 public import Papers.arxiv_2501_03794.Lemmas
 
@@ -52,13 +63,14 @@ premiums under their mortality assumption* (`arXiv:2501.03794v1`).
 ## Source correspondence
 
 Cited from `sn-article.tex` (`arXiv:2501.03794v1`, Section 2):
-- `\label{prop:main}`, `\eqref{for_n_years_l_delay}`, `\eqref{till_the_end_of_life_l}`,
-  Remarks 1–2, `\eqref{approx}`: Section `PropositionOne`.
-- `\label{prop:T_x}`, `\eqref{T_x_m}`, `\eqref{0}`, `\eqref{1}`, `\eqref{2}`, Remark 3:
+- Proposition 1, Eqs. (11)–(12) (`sn-article.tex:200-216`), Remarks 1–2 (`sn-article.tex:218-238`),
+  and Eq. (14) (`sn-article.tex:242-244`): Section `PropositionOne`.
+- Proposition 2, Eqs. (15)–(18) (`sn-article.tex:251-270`), and Remark 3 (`sn-article.tex:272-278`):
   Section `PropositionTwo`.
-- `\label{increasing}`, `\eqref{increasing_gen}`, `\eqref{increasing_1}`, `\eqref{increasing_2}`,
-  Remark 4: Section `PropositionThree`.
-- `\label{prop:[T]_nu}`, `\eqref{eq:in_prop_4}`, Remark 5: Section `PropositionFour`.
+- Proposition 3, Eqs. (19)–(21) (`sn-article.tex:286-316`), and Remark 4 (`sn-article.tex:318-322`):
+  Section `PropositionThree`.
+- Proposition 4, Eq. (22) (`sn-article.tex:330-344`), and Remark 5 (`sn-article.tex:346-349`):
+  Section `PropositionFour`.
 -/
 
 public section

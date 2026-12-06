@@ -53,21 +53,21 @@ of Gerstner surface orbits and trochoidal wave profiles from Section 4 of Irving
 
 ## Source correspondence
 
-- `\label{Sderiv}` (`Gerstnerarx.tex:5009-5061`): `particleAccel`, `hasDerivAt_particleVelocity`,
+- Eq. (9) (`Gerstnerarx.tex:5009-5061`): `particleAccel`, `hasDerivAt_particleVelocity`,
   `hasDerivAt_relVelocity`, `deriv_relVelocity_eq_deriv_particleVelocity`.
-- `\label{accelformula}`, `\label{accelannotate}` (`Gerstnerarx.tex:5268-5339, 13452-13486`):
+- Eqs. (10) & (28) (`Gerstnerarx.tex:5268-5339, 13452-13486`):
   `accel_tangential_normal_decomp`, `accel_tangential_normal_decomp_principalNormal`.
-- `\label{perp}` (`Gerstnerarx.tex:6125-6144`): `inner_curveTangent_deriv_curveTangent`.
-- `\label{curvature}` (`Gerstnerarx.tex:6329-6407`): `norm_deriv_curveTangent_sq_eq`,
+- Eq. (11) (`Gerstnerarx.tex:6125-6144`): `inner_curveTangent_deriv_curveTangent`.
+- Eq. (12) (`Gerstnerarx.tex:6329-6407`): `norm_deriv_curveTangent_sq_eq`,
   `frenetCurvature_eq_norm_deriv_curveTangent_div`, `frenetCurvature_sq_eq`.
 - Circular orbit curvature (`Gerstnerarx.tex:6636-6644`): `deriv_norm_deriv_gerstnerSurfacePos`,
   `norm_deriv_curveTangent_gerstnerSurfacePos`, `frenetCurvature_gerstnerSurfacePos`.
-- `\label{kappa}` and peak/trough sharpness (`Gerstnerarx.tex:6667-6820, 7515-7529`):
+- Eq. (13) and peak/trough sharpness (`Gerstnerarx.tex:6667-6820, 7515-7529`):
   `inner_particleAccel_relVelocity`, `deriv_norm_deriv_trochoidFromOrbit`,
   `frenetCurvature_sq_trochoidFromOrbit`, `frenetCurvature_trochoidFromOrbit_at_cos_zero`,
   `frenetCurvature_trochoidFromOrbit_peak`, `frenetCurvature_trochoidFromOrbit_trough`,
   `trochoid_peak_curvature_gt_trough_curvature`.
-- Figure 6 (`\label{accelcomp}`, `Gerstnerarx.tex:6823-6868`): `accel_components_fixed_vs_wave`,
+- Figure 6 (`Gerstnerarx.tex:6823-6868`): `accel_components_fixed_vs_wave`,
   `accel_components_at_pi_div_four`.
 - Small-steepness sine-wave limit (`Gerstnerarx.tex:7537-7552`): `peak_trough_curvature_ratio_eq`,
   `tendsto_peak_trough_curvature_ratio`.

@@ -28,12 +28,12 @@ nondimensionalized ODE `\dot{y} = R(y) + \eta`:
 1. **Equilibria and linear stability**: a point `y` is an equilibrium when
    `f(y) = R(y) + \eta = 0`; `f'(y) < 0` characterizes an asymptotically stable attracting fixed
    point and `f'(y) > 0` characterizes an unstable repelling fixed point.
-2. **Coincidence detector mode (`\label{2.4}`, Figure 2(a))**: under stable negative leak
+2. **Coincidence detector mode (Section 2.4, Figure 2(a))**: under stable negative leak
    `\beta_1 < 0` and nonpositive nonlinear terms `\beta_j \le 0`, `R(y) < 0` and `R'(y) < 0` on
    all of `(0, \infty)`, so `0` is an attracting rest point with no positive subthreshold
    equilibria and spiking requires `\eta > -R(y) > 0`. In general (`\beta_m < 0`), `R(y) < 0` and
    `R'(y) < 0` on a right neighborhood `(0, \delta)` of rest.
-3. **Integrator mode (`\label{2.4}`, Figure 2(b))**: under stable negative leak `\beta_1 < 0` and
+3. **Integrator mode (Section 2.4, Figure 2(b))**: under stable negative leak `\beta_1 < 0` and
    super-threshold lift `R(1) > 0`, `0` is locally attracting (`R(y) < 0` near `0`) and there
    exists an interior subthreshold equilibrium `y_* \in (0, 1)` where `R(y_*) = 0`, together with
    a point `y_c \in (0, 1)` where `R'(y_c) > 0`; when all nonlinear coefficients are nonnegative
@@ -42,18 +42,16 @@ nondimensionalized ODE `\dot{y} = R(y) + \eta`:
 
 See `Papers.arxiv_2510_01386.Perturbation` for `|\beta_m|` magnitude scaling, linear-leak
 perturbations, the positive-leak calcium dichotomy, and the `README.md#formalization-notes`
-counterexample.
+counterexamples.
 
 ## Source correspondence
 
-* `knowles_etal.tex`: Section 2.4 (`\label{2.4}`,
-  Figure `\ref{cdi}`).
+* `knowles_etal.tex`: Section 2.4 (`knowles_etal.tex:161-207`, Figure 2).
 
 ## Formalization Notes
 
-* See `README.md#formalization-notes` for the counterexample to unqualified
-  `\beta_1 = -1, \beta_m > 0 \implies \exists y \in (0, 1], R'(y) > 0` (formalized in
-  `Papers.arxiv_2510_01386.Perturbation`).
+* See `README.md#formalization-notes` for the counterexamples to unqualified global claims in
+  Section 2.4 (`knowles_etal.tex:192`) formalized in `Papers.arxiv_2510_01386.Perturbation`.
 -/
 
 public section
@@ -65,7 +63,8 @@ namespace Papers.arxiv_2510_01386
 /-! ### Equilibria and linear stability -/
 
 /-- An equilibrium of `\dot{y} = R(y) + \eta` with constant bias `\eta`. -/
-@[expose] def IsEquilibrium (R : Polynomial ℝ) (eta y : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsEquilibrium (R : Polynomial ℝ) (eta y : ℝ) : Prop :=
   R.eval y + eta = 0
 
 theorem isEquilibrium_iff (R : Polynomial ℝ) (eta y : ℝ) :
@@ -73,11 +72,13 @@ theorem isEquilibrium_iff (R : Polynomial ℝ) (eta y : ℝ) :
   Iff.rfl
 
 /-- Linear stability (attracting equilibrium): `R(y_*) + \eta = 0` and `R'(y_*) < 0`. -/
-@[expose] def IsStableEquilibrium (R : Polynomial ℝ) (eta y : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsStableEquilibrium (R : Polynomial ℝ) (eta y : ℝ) : Prop :=
   IsEquilibrium R eta y ∧ R.derivative.eval y < 0
 
 /-- Linear instability (repelling equilibrium): `R(y_*) + \eta = 0` and `R'(y_*) > 0`. -/
-@[expose] def IsUnstableEquilibrium (R : Polynomial ℝ) (eta y : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsUnstableEquilibrium (R : Polynomial ℝ) (eta y : ℝ) : Prop :=
   IsEquilibrium R eta y ∧ 0 < R.derivative.eval y
 
 theorem isStableEquilibrium_iff (R : Polynomial ℝ) (eta y : ℝ) :
@@ -247,7 +248,7 @@ theorem eval_eq_linear_add_lowest_add_tail {R : Polynomial ℝ} (hR0 : R.eval 0 
   rw [h01, hmid, add_zero, Finset.sum_singleton, lowestNonlinearCoeff_def]
   ring
 
-/-- **Coincidence detector mode (`\label{2.4}`, Figure 2(a))**: when `R(0) = 0`, `\beta_1 < 0`,
+/-- **Coincidence detector mode (Section 2.4, Figure 2(a))**: when `R(0) = 0`, `\beta_1 < 0`,
 and every nonlinear coefficient `\beta_j ≤ 0` (`j ≥ 2`), the drift `R(y)` and its derivative
 `R'(y)` are strictly negative on all of `(0, \infty)` (in particular on `(0, 1]`), and firing
 (`\dot{y} > 0`) requires an external input `\eta > -R(y) > 0`. -/
@@ -343,9 +344,9 @@ theorem detector_local_attracting_near_rest {R : Polynomial ℝ} (hR0 : R.eval 0
       exact lt_of_lt_of_le hy.2 (min_le_right _ _)
     exact hball hy2
 
-/-! ### Integrator mode and interior equilibria (`\label{2.4}`, Figure 2(b)) -/
+/-! ### Integrator mode and interior equilibria (Section 2.4, Figure 2(b)) -/
 
-/-- **Integrator mode (`\label{2.4}`, Figure 2(b))**: when `R(0) = 0`, `\beta_1 < 0` (stable leak),
+/-- **Integrator mode (Section 2.4, Figure 2(b))**: when `R(0) = 0`, `\beta_1 < 0` (stable leak),
 and `R(1) > 0` (positive nonlinearity lifts the drift polynomial above zero before threshold
 `y = 1`):
 1. The minimal positive root `y_* \in (0, 1)` satisfies `IsEquilibrium R 0 y_*`, `R(y) < 0` for
@@ -449,7 +450,7 @@ theorem integrator_interior_equilibrium_and_pos_slope {R : Polynomial ℝ} (hR0 
 
 /-- In the integrator regime with all nonlinear coefficients `\beta_j ≥ 0` (`j ≥ 2`) and
 `\beta_m > 0`, any positive equilibrium `y_* \in (0, 1)` (`R(y_*) = 0`) is strictly repelling
-(`R'(y_*) > 0`) (`\label{2.4}`, Figure 2(b)). -/
+(`R'(y_*) > 0`) (Section 2.4, Figure 2(b)). -/
 theorem integrator_repelling_equilibrium_of_nonneg_tail {R : Polynomial ℝ} (hR0 : R.eval 0 = 0)
     (hnl : HasNonlinearity R)
     (hnl_nonneg : ∀ j ≥ 2, 0 ≤ R.coeff j) (hbm_pos : 0 < lowestNonlinearCoeff R)
@@ -596,5 +597,60 @@ theorem integrator_repelling_equilibrium_of_nonneg_tail {R : Polynomial ℝ} (hR
   exact (mul_pos_iff.mp hpos_prod).elim (fun ⟨_, h⟩ ↦ h) fun ⟨hbad, _⟩ ↦
     False.elim (hy_pos.not_gt hbad)
 
+/-- Combined integrator theorem under nonnegative nonlinear coefficients (`\beta_j \ge 0` for
+`j \ge 2`): when `R(0) = 0`, `\beta_1 < 0`, and `R(1) > 0`, there exists a strictly repelling
+interior equilibrium `y_* \in (0, 1)` (`IsUnstableEquilibrium R 0 y_*`) with `R(y) < 0` on
+`(0, y_*)`. -/
+theorem integrator_repelling_equilibrium_exists_of_nonneg_tail {R : Polynomial ℝ}
+    (hR0 : R.eval 0 = 0) (hb1 : R.coeff 1 < 0) (hnl_nonneg : ∀ j ≥ 2, 0 ≤ R.coeff j)
+    (hR1 : 0 < R.eval 1) :
+    ∃ ystar ∈ Set.Ioo (0 : ℝ) 1,
+      IsUnstableEquilibrium R 0 ystar ∧ (∀ y ∈ Set.Ioo 0 ystar, R.eval y < 0) := by
+  have hc0 : R.coeff 0 = 0 := by rwa [Polynomial.coeff_zero_eq_eval_zero]
+  have hnl : HasNonlinearity R := by
+    by_contra hno
+    have hcoeff0 : ∀ j ≥ 2, R.coeff j = 0 := by
+      intro j hj
+      by_contra hne
+      exact hno ⟨j, hj, hne⟩
+    have hsum : R.eval 1 = R.coeff 1 := by
+      rw [Polynomial.eval_eq_sum_range]
+      rcases Nat.lt_trichotomy R.natDegree 1 with hd0 | hd1 | hd2
+      · have hd_eq : R.natDegree = 0 := by omega
+        have hc1_zero : R.coeff 1 = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
+        simp [hd_eq, hc0, hc1_zero]
+      · simp [hd1, hc0, Finset.sum_range_succ]
+      · have hsplit : Finset.range (R.natDegree + 1) =
+            {0, 1} ∪ Finset.Icc 2 R.natDegree := by
+          ext j
+          simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
+            Finset.mem_Icc, Finset.mem_range]
+          omega
+        have hdisj : Disjoint ({0, 1} : Finset ℕ) (Finset.Icc 2 R.natDegree) := by
+          rw [Finset.disjoint_left]
+          intro j hj hji
+          simp only [Finset.mem_insert, Finset.mem_singleton] at hj
+          simp only [Finset.mem_Icc] at hji
+          omega
+        rw [hsplit, Finset.sum_union hdisj, Finset.sum_pair (by omega)]
+        have htail : ∑ j ∈ Finset.Icc 2 R.natDegree, R.coeff j = 0 := by
+          refine Finset.sum_eq_zero fun j hj ↦ ?_
+          exact hcoeff0 j (Finset.mem_Icc.mp hj).1
+        simp [hc0, htail]
+    linarith
+  have hbm_pos : 0 < lowestNonlinearCoeff R := by
+    have hne : lowestNonlinearCoeff R ≠ 0 := lowestNonlinearCoeff_ne_zero hnl
+    have hge : 0 ≤ lowestNonlinearCoeff R := by
+      rw [lowestNonlinearCoeff_def]
+      exact hnl_nonneg _ (lowestNonlinearIndex_ge_two hnl)
+    exact lt_of_le_of_ne hge hne.symm
+  rcases integrator_interior_equilibrium_and_pos_slope hR0 hb1 hR1 with
+    ⟨⟨ystar, hystar, heq, _, hneg, _⟩, _⟩
+  have heq_eval : R.eval ystar = 0 := by
+    rw [isEquilibrium_iff, add_zero] at heq
+    exact heq
+  exact ⟨ystar, hystar,
+    integrator_repelling_equilibrium_of_nonneg_tail hR0 hnl hnl_nonneg hbm_pos hystar heq_eval,
+    hneg⟩
 
 end Papers.arxiv_2510_01386

@@ -110,14 +110,14 @@ def krawtchoukWeight {n : ℕ} (N : ℕ) (p : Fin n → ℝ) (x : Site n N) : �
 
 /-- Unfolding lemma for `krawtchoukWeight`. -/
 theorem krawtchoukWeight_def {n : ℕ} (N : ℕ) (p : Fin n → ℝ) (x : Site n N) :
-    krawtchoukWeight N p x = multinomialDist (krawtchoukEta p) x := (rfl)
+    krawtchoukWeight N p x = multinomialDist (krawtchoukEta p) x := by rfl
 
 /-- Explicit product form of `krawtchoukWeight` in terms of `krawtchoukEta0` and `krawtchoukEta`. -/
 theorem krawtchoukWeight_eq {n N : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0 < p i) (x : Site n N) :
     krawtchoukWeight N p x =
       (siteMultiChoose x : ℝ) * krawtchoukEta0 p ^ (N - ∑ i, x.val i) *
         ∏ i, krawtchoukEta p i ^ x.val i := by
-  rw [krawtchoukWeight_def, multinomialDist_def, one_sub_sum_krawtchoukEta hp]
+  rw [krawtchoukWeight_def, multinomialDist_def (krawtchoukEta p) x, one_sub_sum_krawtchoukEta hp]
 
 /-- Bridge between `krawtchoukWeight` and `TauCeti.Probability.multinomialWeightReal`. -/
 theorem krawtchoukWeight_eq_tauCeti {n N : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0 < p i)
@@ -225,17 +225,18 @@ def krawtchoukEnergy {n N : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0 < p i)
 /-- Unfolding lemma for `krawtchoukEnergy`. -/
 theorem krawtchoukEnergy_def {n N : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0 < p i)
     (hp_inj : Function.Injective p) (m : Site n N) :
-    krawtchoukEnergy hp hp_inj m = ∑ j, (m.val j : ℝ) * krawtchoukLam hp hp_inj j := (rfl)
+    krawtchoukEnergy hp hp_inj m = ∑ j, (m.val j : ℝ) * krawtchoukLam hp hp_inj j := by rfl
 
 /-- Nonnegativity `0 ≤ E(m)` of the Krawtchouk energy spectrum. -/
 theorem krawtchoukEnergy_nonneg {n N : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0 < p i)
     (hp_inj : Function.Injective p) (m : Site n N) : 0 ≤ krawtchoukEnergy hp hp_inj m :=
-  Finset.sum_nonneg fun j _ ↦ mul_nonneg (Nat.cast_nonneg _) (krawtchoukLam_pos hp hp_inj j).le
+  Finset.sum_nonneg fun j _ ↦
+    mul_nonneg (Nat.cast_nonneg (m.val j)) (krawtchoukLam_pos hp hp_inj j).le
 
 /-- Ground-state energy `E(0) = 0`. -/
 theorem krawtchoukEnergy_zero {n N : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0 < p i)
     (hp_inj : Function.Injective p) : krawtchoukEnergy hp hp_inj (0 : Site n N) = 0 := by
-  simp [krawtchoukEnergy_def]
+  simp [krawtchoukEnergy_def, Site.zero_val]
 
 /-- Strict positivity `0 < E(m)` for every nonzero excitation `m ≠ 0`. -/
 theorem krawtchoukEnergy_pos_of_ne_zero {n N : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0 < p i)
@@ -345,7 +346,7 @@ def krawtchoukBirth {n : ℕ} (N : ℕ) (x : Site n N) : ℝ :=
 
 /-- Unfolding lemma for `krawtchoukBirth`. -/
 theorem krawtchoukBirth_def {n : ℕ} (N : ℕ) (x : Site n N) :
-    krawtchoukBirth N x = (N : ℝ) - ∑ i, (x.val i : ℝ) := (rfl)
+    krawtchoukBirth N x = (N : ℝ) - ∑ i, (x.val i : ℝ) := by rfl
 
 /-- Nonnegativity of the birth rate `krawtchoukBirth N x`. -/
 theorem krawtchoukBirth_nonneg {n : ℕ} (N : ℕ) (x : Site n N) : 0 ≤ krawtchoukBirth N x := by
@@ -360,12 +361,12 @@ def krawtchoukDeath {n N : ℕ} (p : Fin n → ℝ) (i : Fin n) (x : Site n N) :
 
 /-- Unfolding lemma for `krawtchoukDeath`. -/
 theorem krawtchoukDeath_def {n N : ℕ} (p : Fin n → ℝ) (i : Fin n) (x : Site n N) :
-    krawtchoukDeath p i x = (p i)⁻¹ * (x.val i : ℝ) := (rfl)
+    krawtchoukDeath p i x = (p i)⁻¹ * (x.val i : ℝ) := by rfl
 
 /-- Nonnegativity of the death rate `krawtchoukDeath p i x` when `p > 0`. -/
 theorem krawtchoukDeath_nonneg {n N : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0 < p i)
     (i : Fin n) (x : Site n N) : 0 ≤ krawtchoukDeath p i x :=
-  mul_nonneg (inv_nonneg.2 (hp i).le) (Nat.cast_nonneg _)
+  mul_nonneg (inv_nonneg.2 (hp i).le) (Nat.cast_nonneg (x.val i))
 
 /-- Symmetric nearest-neighbor lattice Hamiltonian `H(x, y)` on `Site n N`. -/
 def krawtchoukHam {n N : ℕ} (p : Fin n → ℝ) (x y : Site n N) : ℝ :=
@@ -848,8 +849,8 @@ def krawtchoukDualWeight {n : ℕ} (N : ℕ) (p : Fin n → ℝ) (hp : ∀ i, 0 
 /-- Unfolding lemma for `krawtchoukDualWeight`. -/
 theorem krawtchoukDualWeight_def {n : ℕ} (N : ℕ) (p : Fin n → ℝ) (hp : ∀ i, 0 < p i)
     (hp_inj : Function.Injective p) (m : Site n N) :
-    krawtchoukDualWeight N p hp hp_inj m = multiChooseWeight (krawtchoukPBar p hp hp_inj) m :=
-  (rfl)
+    krawtchoukDualWeight N p hp hp_inj m =
+      multiChooseWeight (krawtchoukPBar p hp hp_inj) m := by rfl
 
 /-- Positivity of `krawtchoukDualWeight` on every lattice point. -/
 theorem krawtchoukDualWeight_pos {n N : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0 < p i)
@@ -966,7 +967,7 @@ theorem krawtchoukModeAnnihilate_def {n N : ℕ} {A : Type*} [AddCommMonoid A] [
     (p : Fin n → ℝ) (hp : ∀ i, 0 < p i) (hp_inj : Function.Injective p)
     (c : Site n N → A) (m : Site n N) :
     krawtchoukModeAnnihilate p hp hp_inj c m =
-      modeAnnihilate (fun m x ↦ krawtchoukPhi N p hp hp_inj x m) c m := (rfl)
+      modeAnnihilate (fun m x ↦ krawtchoukPhi N p hp hp_inj x m) c m := by rfl
 
 /-- Momentum-space creator `ĉ_m† = ∑ x, Φ_m(x) c_x†`. -/
 def krawtchoukModeCreate {n N : ℕ} {A : Type*} [AddCommMonoid A] [Module ℝ A]
@@ -979,7 +980,7 @@ theorem krawtchoukModeCreate_def {n N : ℕ} {A : Type*} [AddCommMonoid A] [Modu
     (p : Fin n → ℝ) (hp : ∀ i, 0 < p i) (hp_inj : Function.Injective p)
     (cDag : Site n N → A) (m : Site n N) :
     krawtchoukModeCreate p hp hp_inj cDag m =
-      modeCreate (fun m x ↦ krawtchoukPhi N p hp hp_inj x m) cDag m := (rfl)
+      modeCreate (fun m x ↦ krawtchoukPhi N p hp hp_inj x m) cDag m := by rfl
 
 /-- Inverse mode expansion `∑ m, Φ_m(x) ĉ_m = c_x`. -/
 theorem krawtchoukModeAnnihilate_inversion {n N : ℕ} {A : Type*} [AddCommGroup A] [Module ℝ A]

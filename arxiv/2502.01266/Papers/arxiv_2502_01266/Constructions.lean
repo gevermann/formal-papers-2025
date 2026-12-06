@@ -12,11 +12,11 @@ module
 public import Papers.arxiv_2502_01266.SkewOrthomodular
 
 /-!
-# Concrete Poset Constructions: Example 3.8, Figure 2, and Figure 3
+# Concrete Poset Constructions: Example 3.8 and Figure 2
 
 This module formalizes under standard Lean axioms the concrete orthoposet constructions from
-Ivan Chajda and Helmut Länger, *Derived operators on skew orthomodular and strong skew
-orthomodular posets* (`arXiv:2502.01266v1`):
+Section 3 of Ivan Chajda and Helmut Länger, *Derived operators on skew orthomodular and strong
+skew orthomodular posets* (`arXiv:2502.01266v1`, lines 248–317):
 
 1. **The Chajda–Länger atom–coatom family `ChajdaPoset α`**: for an arbitrary type
    `α : Type*`, the bounded orthoposet `α ⊕ α ⊕ {⊥, ⊤}` with `atom a ≤ coatom b ↔ a ≠ b`,
@@ -31,12 +31,6 @@ orthomodular posets* (`arXiv:2502.01266v1`):
    pairwise distinct elements, `ChajdaPoset α` is neither an orthomodular poset nor a lattice.
 2. **The ten-element Figure 2 poset `Fig2Poset`** (`ChajdaPoset (Fin 4)`): a finite strong skew
    orthomodular poset of cardinality `10` that is neither an orthomodular poset nor a lattice.
-3. **The twelve-element Figure 3 poset `Fig3Poset` and repaired `BooleanPoset12`**: we formalize
-   the exact 12-element Hasse diagram drawn in Figure 3 (`Fig3Poset`), showing that it is a
-   non-lattice orthoposet of cardinality `12` that fails skew orthomodularity (and hence fails to
-   be a Boolean poset) because `a < d'` with `IsGLB {d', a'} ⊥`, and we also construct the
-   12-element non-lattice Boolean poset `BooleanPoset12` obtained by pasting two 8-element
-   Boolean algebras along `{0, e, e', 1}`.
 
 ## Main declarations
 
@@ -58,18 +52,11 @@ orthomodular posets* (`arXiv:2502.01266v1`):
 - `Fig2Poset`, `fig2Poset_card`, `fig2Poset_isStrongSkewOrthomodularPoset`,
   `fig2Poset_isBooleanPoset`, `fig2Poset_not_orthomodularPoset`, `fig2Poset_not_lattice`,
   `fig2Poset_not_booleanAlgebra`: the 10-element Figure 2 strong skew orthomodular poset.
-- `IsBooleanPoset.toIsSkewOrthomodularPoset`, `Fig3Poset`, `fig3Poset_card`,
-  `fig3Poset_not_isSkewOrthomodularPoset`, `fig3Poset_not_isBooleanPoset`,
-  `fig3Poset_upperBounds_a_c`, `fig3Poset_minimalElements_upperBounds_a_c`,
-  `fig3Poset_not_exists_isLUB_a_c`, `fig3Poset_not_lattice`: the 12-element Figure 3 poset.
-- `BooleanPoset12`, `booleanPoset12_card`, `booleanPoset12_isBooleanPoset`,
-  `booleanPoset12_isSkewOrthomodularPoset`, `booleanPoset12_not_lattice`: the repaired
-  12-element non-lattice Boolean poset.
 
 ## Source correspondence
 
 - Section 3 (`main.tex` lines 248–317):
-  - Example 3.8 (`\label{ex1}`, lines 248–263): `ChajdaPoset`,
+  - Example 3.8 (lines 248–263): `ChajdaPoset`,
     `isStrongSkewOrthomodularPoset_chajdaPoset_iff`, `chajdaPosetFin2OrderIso`,
     `not_isSkewOrthomodularPoset_chajdaPoset_of_equiv_fin2`,
     `exists_booleanAlgebra_chajdaPoset_iff`, `isBooleanPoset_chajdaPoset_iff`,
@@ -77,16 +64,10 @@ orthomodular posets* (`arXiv:2502.01266v1`):
   - Figure 2 (`main.tex` lines 265–317): `Fig2Poset`, `fig2Poset_card`,
     `fig2Poset_isStrongSkewOrthomodularPoset`, `fig2Poset_not_orthomodularPoset`,
     `fig2Poset_not_lattice`, `fig2Poset_not_booleanAlgebra`.
-- Section 4 (`main.tex` lines 338–412):
-  - Lemma 4.1(i) (`main.tex` lines 338–356): `IsBooleanPoset.toIsSkewOrthomodularPoset`.
-  - Figure 3 (`main.tex` lines 358–412): `Fig3Poset`, `fig3Poset_card`,
-    `fig3Poset_not_isSkewOrthomodularPoset`, `fig3Poset_not_isBooleanPoset`,
-    `fig3Poset_not_lattice`, `BooleanPoset12`, `booleanPoset12_isBooleanPoset`,
-    `booleanPoset12_not_lattice`.
 
 ## Formalization Notes
 
-- **Example 3.8 (`\label{ex1}`, `main.tex` lines 248–263)**: The preprint states that
+- **Example 3.8 (`main.tex` lines 248–263)**: The preprint states that
   `ChajdaPoset α` is a strong skew orthomodular poset for an arbitrary index set `A`, and later
   notes on line 262 that when `|A| = 2` it is a non-orthomodular lattice. In fact, when `|A| = 2`
   (`Nonempty (α ≃ Fin 2)`), `ChajdaPoset α` is order-isomorphic to the six-element benzene
@@ -95,17 +76,9 @@ orthomodular posets* (`arXiv:2502.01266v1`):
   (`not_isStrongSkewOrthomodularPoset_chajdaPoset_of_equiv_fin2`); the step `U(A \setminus {c}) =
   U(c')` on line 253 fails when `|A| = 2`. The exact necessary and sufficient condition is
   `¬ Nonempty (α ≃ Fin 2)` (`isStrongSkewOrthomodularPoset_chajdaPoset_iff`).
-- **Figure 3 (`main.tex` lines 358–412)**: The Hasse diagram drawn in Figure 3 connects `a` to
-  `d'` (rather than `e`) and `d` to `a'` (rather than `e'`), with `e < c'` and `e' < b'`. In that
-  12-element orthoposet (`Fig3Poset`), `a < d'` and `IsGLB {d', a'} ⊥`, so `Fig3Poset` fails even
-  skew orthomodularity (`fig3Poset_not_isSkewOrthomodularPoset`) and hence is not a Boolean poset
-  (`fig3Poset_not_isBooleanPoset`). Pasting two 8-element Boolean algebras `{0, a, b, e', e, a', b',
-  1}` and `{0, c, d, e, e', c', d', 1}` along `{0, e, e', 1}` (`BooleanPoset12`) yields the
-  intended 12-element non-lattice Boolean poset (`booleanPoset12_isBooleanPoset`,
-  `booleanPoset12_not_lattice`).
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 
@@ -131,7 +104,7 @@ variable {α : Type*}
 
 /-- Underlying order relation on `ChajdaPoset α`: `bot` is least, `top` is greatest, atoms and
 coatoms form antichains, and `atom a ≤ coatom b ↔ a ≠ b`. -/
-def le : ChajdaPoset α → ChajdaPoset α → Prop
+@[expose] def le : ChajdaPoset α → ChajdaPoset α → Prop
   | .bot, _ => True
   | _, .top => True
   | .atom a, .atom b => a = b
@@ -237,7 +210,7 @@ instance instOrthoposet : Orthoposet (ChajdaPoset α) where
     cases x <;> cases l <;> simp_all [compl, bot_eq_bot, top_eq_top]
 
 /-- Explicit bijection between `ChajdaPoset α` and `Unit ⊕ Unit ⊕ α ⊕ α`. -/
-def equivSum : ChajdaPoset α ≃ Unit ⊕ Unit ⊕ α ⊕ α where
+@[expose] def equivSum : ChajdaPoset α ≃ Unit ⊕ Unit ⊕ α ⊕ α where
   toFun
     | .bot => Sum.inl ()
     | .top => Sum.inr (Sum.inl ())
@@ -292,7 +265,7 @@ section ChajdaPosetStrongSkew
 private lemma fin2_eq (i : Fin 2) : i = 0 ∨ i = 1 := by fin_cases i <;> simp
 
 /-- Order isomorphism `ChajdaPoset α ≃o ChajdaPoset β` induced by an equivalence `e : α ≃ β`. -/
-def chajdaPosetEquivIso {α β : Type*} (e : α ≃ β) :
+@[expose] def chajdaPosetEquivIso {α β : Type*} (e : α ≃ β) :
     ChajdaPoset α ≃o ChajdaPoset β where
   toFun
     | .bot => .bot
@@ -316,7 +289,7 @@ private lemma chajdaPosetEquivIso_compl {α β : Type*} (e : α ≃ β) (x : Cha
 
 /-- Order isomorphism `ChajdaPoset (Fin 2) ≃o BenzeneO6` identifying the 6-element instance of
 `ChajdaPoset` with the benzene ortholattice `BenzeneO6`. -/
-def chajdaPosetFin2OrderIso : ChajdaPoset (Fin 2) ≃o BenzeneO6 where
+@[expose] def chajdaPosetFin2OrderIso : ChajdaPoset (Fin 2) ≃o BenzeneO6 where
   toFun
     | .bot => .bot
     | .atom 0 => .a
@@ -358,7 +331,7 @@ theorem chajdaPosetFin2OrderIso_compl (x : ChajdaPoset (Fin 2)) :
 
 /-- Any two-element index type `e : α ≃ Fin 2` induces an order isomorphism
 `ChajdaPoset α ≃o BenzeneO6`. -/
-def chajdaPosetOrderIsoBenzeneO6 {α : Type*} (e : α ≃ Fin 2) :
+@[expose] def chajdaPosetOrderIsoBenzeneO6 {α : Type*} (e : α ≃ Fin 2) :
     ChajdaPoset α ≃o BenzeneO6 :=
   (chajdaPosetEquivIso e).trans chajdaPosetFin2OrderIso
 
@@ -634,7 +607,7 @@ private lemma ortholattice_toOrthoposet_eq {P : Type*} [op : Orthoposet P]
 
 /-- When `α` is empty, `ChajdaPoset α` is order-isomorphic to the 2-element Boolean algebra
 `Bool`. -/
-def chajdaPosetEmptyOrderIso (α : Type*) [IsEmpty α] : ChajdaPoset α ≃o Bool where
+@[expose] def chajdaPosetEmptyOrderIso (α : Type*) [IsEmpty α] : ChajdaPoset α ≃o Bool where
   toFun
     | .bot => false
     | .top => true
@@ -672,7 +645,7 @@ theorem exists_booleanAlgebra_chajdaPoset_of_isEmpty (α : Type*) [IsEmpty α] :
 
 /-- Order isomorphism `ChajdaPoset (Fin 1) ≃o Bool × Bool` identifying the 4-element instance of
 `ChajdaPoset` with the 4-element Boolean algebra `Bool × Bool`. -/
-def chajdaPosetFin1OrderIso : ChajdaPoset (Fin 1) ≃o Bool × Bool where
+@[expose] def chajdaPosetFin1OrderIso : ChajdaPoset (Fin 1) ≃o Bool × Bool where
   toFun
     | .bot => (false, false)
     | .atom 0 => (true, false)
@@ -703,7 +676,7 @@ def chajdaPosetFin1OrderIso : ChajdaPoset (Fin 1) ≃o Bool × Bool where
 
 /-- Order isomorphism `ChajdaPoset (Fin 3) ≃o (Fin 3 → Bool)` identifying the 8-element instance of
 `ChajdaPoset` with the powerset Boolean algebra `Fin 3 → Bool`. -/
-def chajdaPosetFin3OrderIso : ChajdaPoset (Fin 3) ≃o (Fin 3 → Bool) where
+@[expose] def chajdaPosetFin3OrderIso : ChajdaPoset (Fin 3) ≃o (Fin 3 → Bool) where
   toFun
     | .bot => fun _ ↦ false
     | .atom i => fun k ↦ decide (k = i)

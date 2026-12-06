@@ -24,8 +24,10 @@ discrepancies in Łukasz Kamiński's *Definable sets in Skolem arithmetic* (`arX
 ## Main declarations
 
 - `not_exists_isGreatest_pow_dvd_zero`, `zero_ne_one_and_forall_padicValNat_eq`,
-  `definable_singleton_zero_in_nat_mul`: including $0$ in the multiplicative carrier breaks maximum
-  prime-power exponents, prime-valuation injectivity, and prime-power product representations.
+  `definable_singleton_zero_in_nat_mul`, `not_exists_primePowProdUnion_eq_singleton_zero`:
+  including $0$ in the multiplicative carrier breaks maximum prime-power exponents,
+  prime-valuation injectivity, and prime-power product representations (while `NatTheory.lean`
+  extends decidability and slice-semiskolemian definability to full `ℕ`).
 - `IsLiteralCorrectSet`, `isLiteralCorrectSet_insert_none_none`,
   `literalCorrect_singleton_none_none_violates_zero_notMem`: unconstrained membership $(0, 0) \in P$
   in literal `correct` sets introduces the clause $\alpha \cap \beta$ containing $\mathbf{0}$.
@@ -41,7 +43,7 @@ Corresponds to statement discrepancies noted for `skolem.tex`
 (`arXiv:2510.02062v1`):
 - Domain convention for $\mathbb{N}$ vs. $\mathbb{N}_+$ (lines 29, 95–100, 236–241):
   `not_exists_isGreatest_pow_dvd_zero`, `zero_ne_one_and_forall_padicValNat_eq`,
-  `definable_singleton_zero_in_nat_mul`.
+  `definable_singleton_zero_in_nat_mul`, `not_exists_primePowProdUnion_eq_singleton_zero`.
 - Intersection `correct` sets and $(0, 0) \notin P$ (lines 282–296): `IsLiteralCorrectSet`,
   `isLiteralCorrectSet_insert_none_none`, `literalCorrect_singleton_none_none_violates_zero_notMem`.
 - Coordinate projection of skolemian sets (lines 418–429): `errataAlpha1`, `errataAlpha`,
@@ -52,7 +54,9 @@ Corresponds to statement discrepancies noted for `skolem.tex`
 ## Formalization Notes
 
 - Lines 29, 95–100, 236–241 use $\mathbb{N}$ both for the multiplicative domain (requiring
-  $\mathbb{N}_+$) and for prime-exponent vectors (requiring $0 \in \mathbb{N}$).
+  $\mathbb{N}_+$ for prime-power factorizations, with `NatTheory.lean` extending decidability and
+  slice characterization to full $\mathbb{N}$) and for prime-exponent vectors (requiring
+  $0 \in \mathbb{N}$).
 - Lines 282–296 omit $(0, 0) \notin P$ (alongside $\alpha_0 = \alpha$, $\beta_0 = \beta$ and empty
   clause guards) when defining `correct` index pairs for intersections of skolemian sets.
 - Lines 418–429 state that coordinate projection preserves skolemian sets via
@@ -107,6 +111,30 @@ theorem definable_singleton_zero_in_nat_mul :
     Matrix.cons_val_zero, Matrix.cons_val_one, Language.Term.realize_var, Sum.elim_inl,
     Sum.elim_inr]
   exact ⟨fun hw _ ↦ by simp [hw], fun hu ↦ by simpa using (hu fun _ ↦ 0).symm⟩
+
+/-- In $\langle \mathbb{N}; \cdot, = \rangle$ with $0$ included, the $\emptyset$-definable
+singleton $\{0\} \subseteq \mathbb{N}^1$ is not equal to any union of prime-power product sets
+$\mathrm{Def}(\alpha_1, \ldots, \alpha_n; \alpha)$ over $\mathbb{N}^1$. -/
+theorem not_exists_primePowProdUnion_eq_singleton_zero :
+    (∅ : Set ℕ).Definable mulLanguage {w : Fin 1 → ℕ | w 0 = 0} ∧
+      ¬ ∃ (m : ℕ) (ns : Fin m → ℕ)
+          (αs : ∀ j : Fin m, Fin (ns j) → Set (Fin 1 → ℕ)) (α : Fin m → Set (Fin 1 → ℕ)),
+        {w : Fin 1 → ℕ | w 0 = 0} =
+          ⋃ j : Fin m, {w : Fin 1 → ℕ | ∃ (k : ℕ) (ps : Fin (ns j) → Nat.Primes)
+            (qs : Fin k → Nat.Primes) (vs : Fin (ns j) → Fin 1 → ℕ) (us : Fin k → Fin 1 → ℕ),
+            Function.Injective (Sum.elim ps qs) ∧ (∀ i, vs i ∈ αs j i) ∧ (∀ r, us r ∈ α j) ∧
+            w = (∏ i, fun a ↦ (ps i : ℕ) ^ vs i a) * (∏ r, fun a ↦ (qs r : ℕ) ^ us r a)} := by
+  refine ⟨definable_singleton_zero_in_nat_mul.1, ?_⟩
+  rintro ⟨m, ns, αs, α, heq⟩
+  have h0mem : (0 : Fin 1 → ℕ) ∈ {w : Fin 1 → ℕ | w 0 = 0} := rfl
+  rw [heq] at h0mem
+  obtain ⟨j, k, ps, qs, vs, us, _, _, _, hw⟩ := Set.mem_iUnion.mp h0mem
+  have hpos₁ := definable_singleton_zero_in_nat_mul.2 (ns j) ps (fun i ↦ vs i 0)
+  have hpos₂ := definable_singleton_zero_in_nat_mul.2 k qs (fun r ↦ us r 0)
+  have h0val : (0 : Fin 1 → ℕ) 0 =
+      (∏ i, (ps i : ℕ) ^ vs i 0) * (∏ r, (qs r : ℕ) ^ us r 0) := by
+    simpa [Finset.prod_apply] using congrFun hw 0
+  exact Nat.mul_ne_zero hpos₁.ne' hpos₂.ne' h0val.symm
 
 end ZeroDomainDiscrepancy
 

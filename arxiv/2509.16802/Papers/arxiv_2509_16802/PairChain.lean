@@ -145,22 +145,30 @@ private theorem face_map_eqEmb (X : SemiSimplicialSet) {p q : ℕ} (h : p + 1 = 
 @[simp]
 theorem pairAct_zero {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}
     {R : Type*} [CommRing R] (aX : FreeGAction G X) {n : ℕ} (g : G) :
-    pairAct aX g (0 : PairChain X R n) = 0 :=
-  Finsupp.sum_zero_index
+    pairAct aX g (0 : PairChain X R n) = 0 := by
+  change (0 : PairChain X R n).sum
+    (fun x r ↦ Finsupp.single ⟨x.1, aX.act g x.2.1, aX.act g x.2.2⟩ r) = 0
+  exact Finsupp.sum_zero_index
 
 /-- Additivity of `pairAct`. -/
 theorem pairAct_add {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}
     {R : Type*} [CommRing R] (aX : FreeGAction G X) {n : ℕ} (g : G)
     (z₁ z₂ : PairChain X R n) :
-    pairAct aX g (z₁ + z₂) = pairAct aX g z₁ + pairAct aX g z₂ :=
-  Finsupp.sum_add_index' (fun _ ↦ Finsupp.single_zero _) (fun _ _ _ ↦ Finsupp.single_add _ _ _)
+    pairAct aX g (z₁ + z₂) = pairAct aX g z₁ + pairAct aX g z₂ := by
+  change (z₁ + z₂).sum
+    (fun x r ↦ Finsupp.single (⟨x.1, aX.act g x.2.1, aX.act g x.2.2⟩ : PairSimplex X n) r) =
+    pairAct aX g z₁ + pairAct aX g z₂
+  exact Finsupp.sum_add_index' (fun _ ↦ Finsupp.single_zero _)
+    (fun _ _ _ ↦ Finsupp.single_add _ _ _)
 
 /-- Action of `pairAct` on a single basis pair. -/
 theorem pairAct_single {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}
     {R : Type*} [CommRing R] (aX : FreeGAction G X) {n : ℕ} (g : G)
     (x : PairSimplex X n) (r : R) :
-    pairAct aX g (Finsupp.single x r) = Finsupp.single ⟨x.1, aX.act g x.2.1, aX.act g x.2.2⟩ r :=
-  Finsupp.sum_single_index (Finsupp.single_zero _)
+    pairAct aX g (Finsupp.single x r) = Finsupp.single ⟨x.1, aX.act g x.2.1, aX.act g x.2.2⟩ r := by
+  change (Finsupp.single x r).sum
+    (fun y s ↦ Finsupp.single (⟨y.1, aX.act g y.2.1, aX.act g y.2.2⟩ : PairSimplex X n) s) = _
+  exact Finsupp.sum_single_index (Finsupp.single_zero _)
 
 /-- Scalar linearity of `pairAct`. -/
 theorem pairAct_smul {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}
@@ -169,9 +177,9 @@ theorem pairAct_smul {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}
     pairAct aX g (a • z) = a • pairAct aX g z := by
   refine Finsupp.induction_linear z ?_ ?_ ?_
   · simp
-  · intro c₁ c₂ h₁ h₂; rw [smul_add, pairAct_add, pairAct_add, smul_add, h₁, h₂]
+  · intro c₁ c₂ h₁ h₂; rw [smul_add, pairAct_add aX, pairAct_add aX, smul_add, h₁, h₂]
   · intro x r
-    rw [Finsupp.smul_single, smul_eq_mul, pairAct_single, pairAct_single,
+    rw [Finsupp.smul_single, smul_eq_mul, pairAct_single aX, pairAct_single aX,
       Finsupp.smul_single, smul_eq_mul]
 
 /-- Zero group element acts trivially via `pairAct`. -/
@@ -195,38 +203,44 @@ theorem pairAct_pairAct {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}
 /-- Zero preservation of `pairAug`. -/
 @[simp]
 theorem pairAug_zero (X : SemiSimplicialSet) (R : Type*) [CommRing R] :
-    pairAug X R (0 : PairChain X R 0) = 0 :=
-  Finsupp.sum_zero_index
+    pairAug X R (0 : PairChain X R 0) = 0 := by
+  change (0 : PairChain X R 0).sum (fun _ r ↦ r) = 0
+  exact Finsupp.sum_zero_index
 
 /-- Additivity of `pairAug`. -/
 theorem pairAug_add (X : SemiSimplicialSet) (R : Type*) [CommRing R]
     (z₁ z₂ : PairChain X R 0) :
-    pairAug X R (z₁ + z₂) = pairAug X R z₁ + pairAug X R z₂ :=
-  Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
+    pairAug X R (z₁ + z₂) = pairAug X R z₁ + pairAug X R z₂ := by
+  change (z₁ + z₂ : PairChain X R 0).sum (fun _ r ↦ r) = _
+  exact Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
 
 /-- Action of `pairAug` on a single basis pair. -/
 theorem pairAug_single (X : SemiSimplicialSet) (R : Type*) [CommRing R]
     (x : PairSimplex X 0) (r : R) :
-    pairAug X R (Finsupp.single x r) = r :=
-  Finsupp.sum_single_index rfl
+    pairAug X R (Finsupp.single x r) = r := by
+  change (Finsupp.single x r : PairChain X R 0).sum (fun _ s ↦ s) = r
+  exact Finsupp.sum_single_index rfl
 
 /-- Zero preservation of `pairBdry`. -/
 @[simp]
 theorem pairBdry_zero (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ} :
-    pairBdry X R (0 : PairChain X R (n + 1)) = 0 :=
-  Finsupp.sum_zero_index
+    pairBdry X R (0 : PairChain X R (n + 1)) = 0 := by
+  change (0 : PairChain X R (n + 1)).sum (fun x r ↦ r • pairBdryCell X R x) = 0
+  exact Finsupp.sum_zero_index
 
 /-- Additivity of `pairBdry`. -/
 theorem pairBdry_add (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ}
     (z₁ z₂ : PairChain X R (n + 1)) :
-    pairBdry X R (z₁ + z₂) = pairBdry X R z₁ + pairBdry X R z₂ :=
-  Finsupp.sum_add_index' (fun _ ↦ zero_smul R _) (fun _ _ _ ↦ add_smul _ _ _)
+    pairBdry X R (z₁ + z₂) = pairBdry X R z₁ + pairBdry X R z₂ := by
+  change (z₁ + z₂).sum (fun x r ↦ r • pairBdryCell X R x) = _
+  exact Finsupp.sum_add_index' (fun _ ↦ zero_smul R _) (fun _ _ _ ↦ add_smul _ _ _)
 
 /-- Action of `pairBdry` on a single basis pair. -/
 theorem pairBdry_single (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ}
     (x : PairSimplex X (n + 1)) (r : R) :
-    pairBdry X R (Finsupp.single x r) = r • pairBdryCell X R x :=
-  Finsupp.sum_single_index (zero_smul R _)
+    pairBdry X R (Finsupp.single x r) = r • pairBdryCell X R x := by
+  change (Finsupp.single x r).sum (fun y s ↦ s • pairBdryCell X R y) = _
+  exact Finsupp.sum_single_index (zero_smul R _)
 
 /-- Scalar linearity of `pairBdry`. -/
 theorem pairBdry_smul (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ}
@@ -234,8 +248,8 @@ theorem pairBdry_smul (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ}
     pairBdry X R (a • z) = a • pairBdry X R z := by
   refine Finsupp.induction_linear z ?_ ?_ ?_
   · simp
-  · intro c₁ c₂ h₁ h₂; rw [smul_add, pairBdry_add, pairBdry_add, smul_add, h₁, h₂]
-  · intro x r; rw [Finsupp.smul_single, smul_eq_mul, pairBdry_single, pairBdry_single, mul_smul]
+  · intro c₁ c₂ h₁ h₂; rw [smul_add, pairBdry_add X, pairBdry_add X, smul_add, h₁, h₂]
+  · intro x r; rw [Finsupp.smul_single, smul_eq_mul, pairBdry_single X, pairBdry_single X, mul_smul]
 
 /-- Subtraction linearity of `pairBdry`. -/
 theorem pairBdry_sub (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ}
@@ -287,28 +301,30 @@ theorem pairAug_pairAct {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}
     pairAug X R (pairAct aX g z) = pairAug X R z := by
   refine Finsupp.induction_linear z ?_ ?_ ?_
   · simp
-  · intro c₁ c₂ h₁ h₂; rw [pairAct_add, pairAug_add, pairAug_add, h₁, h₂]
-  · intro x r; rw [pairAct_single, pairAug_single, pairAug_single]
+  · intro c₁ c₂ h₁ h₂; rw [pairAct_add aX, pairAug_add, pairAug_add, h₁, h₂]
+  · intro x r; rw [pairAct_single aX, pairAug_single, pairAug_single]
 
 /-- Left-zero preservation of `pairTensor`. -/
 @[simp]
 theorem pairTensor_zero_left (X : SemiSimplicialSet) (R : Type*) [CommRing R] {p q n : ℕ}
     (hpq : p + q = n) (c₂ : SChain X R q) :
-    pairTensor X R hpq 0 c₂ = 0 :=
-  Finsupp.sum_zero_index
+    pairTensor X R hpq 0 c₂ = 0 := by
+  change (0 : SChain X R p).sum _ = 0
+  exact Finsupp.sum_zero_index
 
 /-- Right-zero preservation of `pairTensor`. -/
 @[simp]
 theorem pairTensor_zero_right (X : SemiSimplicialSet) (R : Type*) [CommRing R] {p q n : ℕ}
     (hpq : p + q = n) (c₁ : SChain X R p) :
     pairTensor X R hpq c₁ 0 = 0 := by
-  unfold pairTensor
+  change c₁.sum (fun σ r₁ ↦ (0 : SChain X R q).sum _) = 0
   simp
 
 /-- Left additivity of `pairTensor`. -/
 theorem pairTensor_add_left (X : SemiSimplicialSet) (R : Type*) [CommRing R] {p q n : ℕ}
     (hpq : p + q = n) (c₁ c₁' : SChain X R p) (c₂ : SChain X R q) :
     pairTensor X R hpq (c₁ + c₁') c₂ = pairTensor X R hpq c₁ c₂ + pairTensor X R hpq c₁' c₂ := by
+  change (c₁ + c₁' : SChain X R p).sum _ = _
   refine Finsupp.sum_add_index' (fun _ ↦ by simp) (fun σ a b ↦ ?_)
   refine Finsupp.induction_linear c₂ ?_ ?_ ?_
   · simp
@@ -331,7 +347,7 @@ theorem pairTensor_add_right (X : SemiSimplicialSet) (R : Type*) [CommRing R] {p
   refine Finsupp.induction_linear c₁ ?_ ?_ ?_
   · simp
   · intro a₁ a₂ h₁ h₂
-    rw [pairTensor_add_left, pairTensor_add_left, pairTensor_add_left, h₁, h₂]
+    rw [pairTensor_add_left X, pairTensor_add_left X, pairTensor_add_left X, h₁, h₂]
     abel
   · intro σ r
     unfold pairTensor
@@ -345,7 +361,7 @@ theorem pairTensor_single (X : SemiSimplicialSet) (R : Type*) [CommRing R] {p q 
     (hpq : p + q = n) (σ : X.Simplex p) (r₁ : R) (τ : X.Simplex q) (r₂ : R) :
     pairTensor X R hpq (Finsupp.single σ r₁) (Finsupp.single τ r₂) =
       Finsupp.single ⟨⟨p, by omega⟩, σ, X.map (eqEmb (by omega : n - p = q)) τ⟩ (r₁ * r₂) := by
-  unfold pairTensor
+  change (Finsupp.single σ r₁ : SChain X R p).sum _ = _
   rw [Finsupp.sum_single_index (by simp), Finsupp.sum_single_index (by simp)]
 
 /-- Left scalar linearity of `pairTensor`. -/
@@ -355,14 +371,14 @@ theorem pairTensor_smul_left (X : SemiSimplicialSet) (R : Type*) [CommRing R] {p
   refine Finsupp.induction_linear c₁ ?_ ?_ ?_
   · simp
   · intro x y hx hy
-    rw [smul_add, pairTensor_add_left, pairTensor_add_left, smul_add, hx, hy]
+    rw [smul_add, pairTensor_add_left X, pairTensor_add_left X, smul_add, hx, hy]
   · intro σ r₁
     refine Finsupp.induction_linear c₂ ?_ ?_ ?_
     · simp
     · intro x y hx hy
-      rw [pairTensor_add_right, pairTensor_add_right, smul_add, hx, hy]
+      rw [pairTensor_add_right X, pairTensor_add_right X, smul_add, hx, hy]
     · intro τ r₂
-      rw [Finsupp.smul_single, smul_eq_mul, pairTensor_single, pairTensor_single,
+      rw [Finsupp.smul_single, smul_eq_mul, pairTensor_single X, pairTensor_single X,
         Finsupp.smul_single, smul_eq_mul, mul_assoc]
 
 /-- Right scalar linearity of `pairTensor`. -/
@@ -372,14 +388,14 @@ theorem pairTensor_smul_right (X : SemiSimplicialSet) (R : Type*) [CommRing R] {
   refine Finsupp.induction_linear c₁ ?_ ?_ ?_
   · simp
   · intro x y hx hy
-    rw [pairTensor_add_left, pairTensor_add_left, smul_add, hx, hy]
+    rw [pairTensor_add_left X, pairTensor_add_left X, smul_add, hx, hy]
   · intro σ r₁
     refine Finsupp.induction_linear c₂ ?_ ?_ ?_
     · simp
     · intro x y hx hy
-      rw [smul_add, pairTensor_add_right, pairTensor_add_right, smul_add, hx, hy]
+      rw [smul_add, pairTensor_add_right X, pairTensor_add_right X, smul_add, hx, hy]
     · intro τ r₂
-      rw [Finsupp.smul_single, smul_eq_mul, pairTensor_single, pairTensor_single,
+      rw [Finsupp.smul_single, smul_eq_mul, pairTensor_single X, pairTensor_single X,
         Finsupp.smul_single, smul_eq_mul]
       congr 1; ring
 
@@ -707,14 +723,16 @@ theorem evalPair_pairBdry_of_cocycles {X : SemiSimplicialSet} {R : Type*} [CommR
 /-- Zero preservation of `awChain`. -/
 @[simp]
 theorem awChain_zero (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ} :
-    awChain X R (0 : SChain X R n) = 0 :=
-  Finsupp.sum_zero_index
+    awChain X R (0 : SChain X R n) = 0 := by
+  change (0 : SChain X R n).sum _ = 0
+  exact Finsupp.sum_zero_index
 
 /-- Additivity of `awChain`. -/
 theorem awChain_add (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ}
     (c₁ c₂ : SChain X R n) :
-    awChain X R (c₁ + c₂) = awChain X R c₁ + awChain X R c₂ :=
-  Finsupp.sum_add_index' (fun _ ↦ by simp)
+    awChain X R (c₁ + c₂) = awChain X R c₁ + awChain X R c₂ := by
+  change (c₁ + c₂ : SChain X R n).sum _ = _
+  exact Finsupp.sum_add_index' (fun _ ↦ by simp)
     (fun _ _ _ ↦ by rw [← Finset.sum_add_distrib]; simp [Finsupp.single_add])
 
 /-- Action of `awChain` on a single basis chain. -/
@@ -724,8 +742,9 @@ theorem awChain_single (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ
       ∑ a : Fin (n + 1),
         Finsupp.single
           ⟨a, X.map (frontEmb a.val (by omega)) σ,
-            X.map (backEmb a.val (n - a.val) (by omega)) σ⟩ r :=
-  Finsupp.sum_single_index (by simp)
+            X.map (backEmb a.val (n - a.val) (by omega)) σ⟩ r := by
+  change (Finsupp.single σ r : SChain X R n).sum _ = _
+  exact Finsupp.sum_single_index (by simp)
 
 /-- Scalar linearity of `awChain`. -/
 theorem awChain_smul (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ}
@@ -733,9 +752,9 @@ theorem awChain_smul (X : SemiSimplicialSet) (R : Type*) [CommRing R] {n : ℕ}
     awChain X R (a • c) = a • awChain X R c := by
   refine Finsupp.induction_linear c ?_ ?_ ?_
   · simp
-  · intro c₁ c₂ h₁ h₂; rw [smul_add, awChain_add, awChain_add, smul_add, h₁, h₂]
+  · intro c₁ c₂ h₁ h₂; rw [smul_add, awChain_add X, awChain_add X, smul_add, h₁, h₂]
   · intro σ r
-    rw [Finsupp.smul_single, smul_eq_mul, awChain_single, awChain_single, finset_smul_sum]
+    rw [Finsupp.smul_single, smul_eq_mul, awChain_single X, awChain_single X, finset_smul_sum]
     apply Finset.sum_congr rfl
     intro k _
     rw [Finsupp.smul_single, smul_eq_mul]
@@ -746,9 +765,9 @@ theorem pairAug_awChain (X : SemiSimplicialSet) (R : Type*) [CommRing R]
     pairAug X R (awChain X R c) = sAug X R c := by
   refine Finsupp.induction_linear c ?_ ?_ ?_
   · simp
-  · intro c₁ c₂ h₁ h₂; rw [awChain_add, pairAug_add, sAug_add, h₁, h₂]
+  · intro c₁ c₂ h₁ h₂; rw [awChain_add X, pairAug_add, sAug_add, h₁, h₂]
   · intro v r
-    rw [awChain_single, Fin.sum_univ_one, pairAug_single, sAug_single]
+    rw [awChain_single X, Fin.sum_univ_one, pairAug_single, sAug_single]
 
 /-- `awChain` is `G`-equivariant. -/
 theorem pairAct_awChain {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}

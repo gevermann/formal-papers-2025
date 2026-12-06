@@ -54,29 +54,25 @@ combinator API on `Monad (Type u)`, and the canonical (and unique) right tensori
 
 All references point to `calc-mts-with-cat-th.tex`
 (`arXiv:2503.20024v1`):
-- Section 2, Definition (L103–113) and Equations `\label{eq-varphi}`, `\label{eq-U-eps-eta-id}`
-  (L115–163):
+- Section 2, Definition 1 (L103–113) and Eqs. (2.1)–(2.4) (L115–163):
   `coreHomEquivEquivAdjunction`, `adjunction_homEquiv_eq_unit_comp`,
   `adjunction_homEquiv_symm_eq_map_comp_counit`, `adjunction_counit_unit_triangles`.
 - Section 2 (L165–169): `translateMonad_id`.
-- Section 2, Proposition `\label{pro-trans-monad-along-adjunction}` (L171–260),
-  Diagram `\label{dia-identity-axioms-P}` (L189–219), and
-  Diagram `\label{dia-assoc-axiom-P}` (L231–259):
+- Section 2, Proposition 2 (L171–260), Diagram 1 (L189–219), and Diagram 2 (L231–259):
   `translateMonad`, `translateMonad_dia1_topLeft_upper`, `translateMonad_dia1_topLeft_lower`,
   `translateMonad_dia1_topRight_sq`, `translateMonad_dia1_botLeft_sq`,
   `translateMonad_dia1_botRight_upper`, `translateMonad_dia1_botRight_lower`,
   `translateMonad_left_unit`, `translateMonad_right_unit`,
   `translateMonad_dia2_topLeft_sq`, `translateMonad_dia2_botLeft_sq`,
   `translateMonad_dia2_topRight_sq`, `translateMonad_dia2_botRight_sq`, `translateMonad_assoc`.
-- Section 2, Remark (L262–280): `CategoryTheory.Monad.RightStrength`, `typeRightStrength`,
+- Section 2, Remark 3 (L262–280): `CategoryTheory.Monad.RightStrength`, `typeRightStrength`,
   `typeRightStrength_eq_monadBind`, `uniqueTypeRightStrength`.
 
 ## Formalization Notes
 
-- Section 2, Equation `\label{eq-U-eps-eta-id}` (L148): the second arrow `UFUY → UY` in the
-  right triangle identity is printed as `\eps_{U(\eps_Y)}` instead of `U(\eps_Y)`
-  (`adjunction_counit_unit_triangles` formalizes the corrected identity
-  `adj.unit.app (U.obj Y) ≫ U.map (adj.counit.app Y) = 𝟙 (U.obj Y)`).
+- Section 2, Eq. (2.4) (L148): the second arrow `UFUY → UY` in the right triangle identity is
+  printed as `ε_{U(ε_Y)}` instead of `U(ε_Y)` (`adjunction_counit_unit_triangles` formalizes
+  the corrected identity `adj.unit.app (U.obj Y) ≫ U.map (adj.counit.app Y) = 𝟙 (U.obj Y)`).
 -/
 
 public section

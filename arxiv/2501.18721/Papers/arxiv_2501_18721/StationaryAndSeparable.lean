@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Stationary and Separable Exact Solutions of the Feller and CEV Equations
 
 Formalization of the stationary solutions, non-existence of non-trivial bounded stationary
-solutions on $(0, \infty)$, and separable Bessel solutions `\eqref{sep}` of the zero-drift Feller
+solutions on $(0, \infty)$, and separable Bessel solutions Eq. (10) of the zero-drift Feller
 divergence equation $u_t = (2 y u)_{yy} - (c u)_y$ ($b = 0$) and their CEV pullbacks under
 $y = \frac{4\nu^2}{\sigma^2} x^{-1/\nu}$ from Section 3 (and Section 2, line 240) of Ekaterina A.
 Ladykova and Olga S. Rozanova, *On non-uniqueness in the option valuation problem*
@@ -40,7 +40,7 @@ Ladykova and Olga S. Rozanova, *On non-uniqueness in the option valuation proble
     `Papers.arxiv_2501_18721.fellerStationarySol_comp_fellerCoord`,
     `Papers.arxiv_2501_18721.cevStationarySol`,
     `Papers.arxiv_2501_18721.cevStationarySol_solvesCEVPDEOn`.
-- **Separable solutions (`\eqref{sep}`)**:
+- **Separable solutions (Eq. (10))**:
   - `Papers.arxiv_2501_18721.printedFellerSeparableSol`,
     `Papers.arxiv_2501_18721.not_solvesFellerEqOn_printed_separable` (Erratum 3a),
     `Papers.arxiv_2501_18721.fellerSeparableSol`,
@@ -60,7 +60,7 @@ Ladykova and Olga S. Rozanova, *On non-uniqueness in the option valuation proble
   `Papers.arxiv_2501_18721.fellerStationarySol_comp_fellerCoord`,
   `Papers.arxiv_2501_18721.cevStationarySol`,
   `Papers.arxiv_2501_18721.cevStationarySol_solvesCEVPDEOn`.
-- **Separable solutions (`\eqref{sep}`)** (Section 3,
+- **Separable solutions (Eq. (10))** (Section 3,
   `main.tex` lines 278--283, 294):
   `Papers.arxiv_2501_18721.printedFellerSeparableSol`,
   `Papers.arxiv_2501_18721.not_solvesFellerEqOn_printed_separable`,
@@ -72,7 +72,7 @@ Ladykova and Olga S. Rozanova, *On non-uniqueness in the option valuation proble
 
 ## Formalization Notes
 
-- **Section 3, eq. `\eqref{sep}`, line 281 of `arXiv:2501.18721v1` (Bessel argument)**:
+- **Section 3, Eq. (10), line 281 of `arXiv:2501.18721v1` (Bessel argument)**:
   The printed separable ansatz evaluates $J_{-\nu}$ and $Y_{-\nu}$ at $\sqrt{2 c y}$ using the
   equation drift parameter $c$ rather than the separation constant $k$. Taking $\alpha = 2$
   ($c_{\mathrm{back}}(2) = 1$, $\nu = 1/2$) and $K = 1, k = 2, C_1 = 1, C_2 = 0$ fails Feller's
@@ -92,7 +92,7 @@ open Filter Set
 /-! ### 1. Stationary Solutions of Feller's Equation and the CEV PDE -/
 
 /-- Stationary solution $u(y) = C_1 + C_2 y^{-\nu}$ of Feller's divergence equation
-\eqref{FellerEq} with $b = 0$. -/
+Eq. (7) with $b = 0$. -/
 noncomputable def fellerStationarySol (α C₁ C₂ y : ℝ) : ℝ :=
   C₁ + C₂ * y ^ (-fellerNu α)
 
@@ -122,7 +122,7 @@ private lemma hasDerivAt_deriv_fellerStationarySol {α C₁ C₂ y : ℝ} (hy : 
   rw [show -fellerNu α - 1 - 1 = -fellerNu α - 2 by ring]; ring
 
 /-- For $\alpha \ne 1$, $(t, y) \mapsto C_1 + C_2 y^{-\nu}$ solves Feller's divergence equation
-\eqref{FellerEq} with $a = 2$, $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$ on
+Eq. (7) with $a = 2$, $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$ on
 $\mathbb{R} \times (0, \infty)$. -/
 theorem fellerStationarySol_solvesFellerEqOn {α : ℝ} (hα : α ≠ 1) (C₁ C₂ : ℝ) :
     SolvesFellerEqOn 2 0 (fellerBackwardC α) Set.univ
@@ -203,9 +203,9 @@ theorem cevStationarySol_solvesCEVPDEOn {σ α : ℝ} (hσ : 0 < σ) (hα : α �
   (solvesCEVPDEOn_comp_fellerCoord_iff hσ hα).mpr
     (fellerStationarySol_solvesFellerEqOn hα C₁ C₂)
 
-/-! ### 2. Separable Solutions `\eqref{sep}` and Source Erratum 3a -/
+/-! ### 2. Separable Solutions Eq. (10) and Source Erratum 3a -/
 
-/-- Literal printed separable formula \eqref{sep} of `arXiv:2501.18721v1` (Section 3, line 281),
+/-- Literal printed separable formula Eq. (10) of `arXiv:2501.18721v1` (Section 3, line 281),
 which evaluates the Bessel functions at $\sqrt{2 c_{\mathrm{back}}(\alpha) y}$ rather than
 $\sqrt{2 k y}$. -/
 noncomputable def printedFellerSeparableSol (α K k C₁ C₂ t y : ℝ) : ℝ :=
@@ -231,7 +231,7 @@ theorem printedFellerSeparableSol_apply (α K k C₁ C₂ t y : ℝ) :
 
 /-- Corrected separable solution $u(t, y) = K e^{-k t} y^{-\nu/2}
 (C_1 J_{-\nu}(\sqrt{2 k y}) + C_2 Y_{-\nu}(\sqrt{2 k y}))$ of Feller's divergence equation
-\eqref{FellerEq} with $a = 2$, $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$. -/
+Eq. (7) with $a = 2$, $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$. -/
 noncomputable def fellerSeparableSol (α K k C₁ C₂ t y : ℝ) : ℝ :=
   K * Real.exp (-k * t) * (y ^ (-fellerNu α / 2) *
     (C₁ * (Complex.besselJ (-fellerNu α) (Real.sqrt (2 * k * y))).re +
@@ -486,7 +486,7 @@ private lemma fellerDivOp_zero_drift_linear_comb {c C₁ C₂ : ℝ} {w₁ w₂ 
 
 /-- **Source Erratum 3a**: Under $\sigma > 0$ and $\alpha > 0$, taking $\alpha = 2$
 ($c_{\mathrm{back}}(2) = 1$, $\nu = 1/2$) and $K = 1, k = 2, C_1 = 1, C_2 = 0$, the literal printed
-separable formula `\eqref{sep}` using $\sqrt{2 c_{\mathrm{back}}(\alpha) y}$ fails to satisfy
+separable formula Eq. (10) using $\sqrt{2 c_{\mathrm{back}}(\alpha) y}$ fails to satisfy
 Feller's equation on $(0, 1)$. -/
 theorem not_solvesFellerEqOn_printed_separable :
     ¬ SolvesFellerEqOn 2 0 (fellerBackwardC 2) (Set.Ioo 0 1)
@@ -561,7 +561,7 @@ theorem not_solvesFellerEqOn_printed_separable :
   linarith
 
 /-- For $\alpha \ne 1$ and $k > 0$, `fellerSeparableSol` is a classical solution of Feller's
-divergence equation \eqref{FellerEq} with $a = 2$, $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$ on
+divergence equation Eq. (7) with $a = 2$, $b = 0$, and $c = c_{\mathrm{back}}(\alpha)$ on
 $\mathbb{R} \times (0, \infty)$. -/
 theorem fellerSeparableSol_solvesFellerEqOn {α : ℝ} (hα : α ≠ 1) (K : ℝ) {k : ℝ} (hk : 0 < k)
     (C₁ C₂ : ℝ) :
@@ -620,7 +620,7 @@ theorem fellerSeparableSol_solvesFellerEqOn {α : ℝ} (hα : α ≠ 1) (K : ℝ
     ring
   rw [hlin, heig]; ring
 
-/-- For $k > 0$ and any fixed $y \in \mathbb{R}$, the separable solution \eqref{sep} decays to $0$
+/-- For $k > 0$ and any fixed $y \in \mathbb{R}$, the separable solution Eq. (10) decays to $0$
 as $t \to +\infty$. -/
 theorem tendsto_fellerSeparableSol_atTop_time (α K : ℝ) {k : ℝ} (hk : 0 < k) (C₁ C₂ y : ℝ) :
     Tendsto (fun t ↦ fellerSeparableSol α K k C₁ C₂ t y) atTop (𝓝 0) := by

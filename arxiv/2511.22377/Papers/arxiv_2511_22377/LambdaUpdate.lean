@@ -65,29 +65,29 @@ Section 4 ("Dealing with General Updates", lines 343–455) of `arXiv:2511.22377
 - Lines 347–356 (`λ`): `DistributionFunction`, `IsDistributionFunction`,
   `IsTotalDistributionFunction`, `uniformDist`,
   `exists_isDistributionFunction_iff_isNormalSelection`.
-- Equations `\eqref{def:im}`–`\eqref{def:improb}` & Fact 6 (`\label{fac:imisprob}`, lines 359–390):
+- Eqs. (5)–(6) and Fact 6 (`tark25.tex:359–390`):
   `imagedAtomProb`, `imagedProb`, `imagedProb_eq_double_sum`, `isBooleanProbMeasure_imagedProb`,
   `bayesDist`, `imagedProb_bayesDist_eq_div`.
-- Fact 7 (`\label{dc:lessorequal}`, lines 396–402): `imagedProb_sub_prob_selCond`,
+- Fact 7 (`tark25.tex:396–402`): `imagedProb_sub_prob_selCond`,
   `prob_selCond_le_imagedProb`, `prob_selCond_le_imagedProb_uniformDist`.
-- Theorem 1 (`\label{thmMain1}`, lines 410–428): `IsUniqueOnNonbotSelection`,
+- Theorem 1 (`tark25.tex:410–428`): `IsUniqueOnNonbotSelection`,
   `imagedAtomProb_eq_sum_unique`, `prob_selCond_eq_imagedProb_iff_isUniqueOnNonbotSelection`,
   `prob_selCond_eq_imagedProb_iff_isUniqueSelection_of_isEmptySelection`.
-- Example 1 (lines 432–452): `example1_selCond_fin3`, `example1_lambda_strict_lt_fin3`,
+- Example 1 (`tark25.tex:432–452`): `example1_selCond_fin3`, `example1_lambda_strict_lt_fin3`,
   `example1_uniform_fin3_values`, `joint_stalnaker_lambda_witness_fin3`.
 
 ## Formalization Notes
 
 Two `a = ⊥` boundary points arise in Section 4 of `arXiv:2511.22377v1` (`tark25.tex`):
-1. **Normalization of `λ` at `a = ⊥` (lines 347–355)**: Requiring `∑_{β ∈ f(a, α)} λ(a, α)(β) = 1`
-   at `a = ⊥` conflicts with emptiness `f(⊥, α) = ⊥` on any nontrivial Boolean algebra (`0 ≠ 1`),
-   whereas all updates in lines 359–416 restrict to `a ∈ A \ {⊥}`; see
-   `not_exists_isTotalDistributionFunction_of_isEmptySelection` and
+1. **Normalization of `λ` at `a = ⊥` (`tark25.tex:347–355`)**: Requiring
+   `∑_{β ∈ f(a, α)} λ(a, α)(β) = 1` at `a = ⊥` conflicts with emptiness `f(⊥, α) = ⊥` on any
+   nontrivial Boolean algebra (`0 ≠ 1`), whereas all updates in `tark25.tex:359–416` restrict to
+   `a ∈ A \ {⊥}`; see `not_exists_isTotalDistributionFunction_of_isEmptySelection` and
    `not_exists_totalDistributionFunction_stalnakerWitnessBool`. Restricting to `a ≠ ⊥`
    (`IsDistributionFunction`) is satisfiable iff `IsNormalSelection f`.
-2. **Unconstrained `f(⊥, α)` in Theorem 1 (`\label{thmMain1}`, lines 410–416)**: Neither normality
+2. **Unconstrained `f(⊥, α)` in Theorem 1 (`tark25.tex:410–416`)**: Neither normality
    nor `∀ a ∈ A \ {⊥}, ∀ b, P(a ⊳_f b) = P^λ_a(b)` constrains `f(⊥, α)`, whereas uniqueness
-   (`|f(a, α)| ≤ 1`, line 195) quantifies over all `a ∈ A`. On `Set Bool`,
+   (`|f(a, α)| ≤ 1`, `tark25.tex:195`) quantifies over all `a ∈ A`. On `Set Bool`,
    `thm1_unconstrained_bot_counterexample` satisfies `IsNormalSelection`,
    `IsTotalDistributionFunction`, `IsPositiveBooleanProb`, and `P(a ⊳_f b) = P^λ_a(b)` for all
    `a ≠ ⊥`, while `|f(⊥, α)| = 2`. Equality on `a ≠ ⊥` is equivalent in general to
@@ -119,7 +119,7 @@ lemma isTotalDistributionFunction_def (f : SelectionFunction A) (lam : Distribut
         (∀ (a : A) (α β : Atom A), lam a α β = 0 ↔ ¬ β.1 ≤ f a α) ∧
         (∀ (a : A) (α : Atom A),
           ∑ β ∈ BooleanAlgebra.atomsBelow (f a α), lam a α β = 1)) := by rfl
-@[simp, grind =] theorem isTotalDistributionFunction_iff {f : SelectionFunction A}
+@[grind =] theorem isTotalDistributionFunction_iff {f : SelectionFunction A}
     {lam : DistributionFunction A} :
     IsTotalDistributionFunction f lam ↔
       (∀ (a : A) (α β : Atom A), lam a α β ∈ Set.Icc 0 1) ∧
@@ -139,7 +139,7 @@ lemma isDistributionFunction_def (f : SelectionFunction A) (lam : DistributionFu
         (∀ a : A, a ≠ ⊥ → ∀ α β : Atom A, lam a α β = 0 ↔ ¬ β.1 ≤ f a α) ∧
         (∀ a : A, a ≠ ⊥ → ∀ α : Atom A,
           ∑ β ∈ BooleanAlgebra.atomsBelow (f a α), lam a α β = 1)) := by rfl
-@[simp, grind =] theorem isDistributionFunction_iff {f : SelectionFunction A}
+@[grind =] theorem isDistributionFunction_iff {f : SelectionFunction A}
     {lam : DistributionFunction A} :
     IsDistributionFunction f lam ↔
       (∀ (a : A) (α β : Atom A), lam a α β ∈ Set.Icc 0 1) ∧
@@ -391,7 +391,7 @@ theorem imagedProb_sup_disjoint (f : SelectionFunction A) (lam : DistributionFun
     imagedProb f lam P a (b ⊔ c) = imagedProb f lam P a b + imagedProb f lam P a c := by
   simp_rw [imagedProb_eq_probOfAtomWeights]; exact probOfAtomWeights_sup_disjoint _ hbc
 
-/-- Explicit double-sum formula `\eqref{def:improb}` for `imagedProb f lam P a b`. -/
+/-- Explicit double-sum formula (Eq. (6), `tark25.tex:372–374`) for `imagedProb f lam P a b`. -/
 theorem imagedProb_eq_double_sum (f : SelectionFunction A) (lam : DistributionFunction A)
     (P : A → ℝ) (a b : A) [∀ β : Atom A, DecidablePred fun α : Atom A ↦ β.1 ≤ f a α] :
     imagedProb f lam P a b =

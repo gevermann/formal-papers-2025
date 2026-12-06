@@ -47,7 +47,7 @@ Formalizes Section 3 ("Bilevel Problem Solving Methods") of Dhaval Pujara and An
   `IsValueFunctionReducedOptimum`, `EReal` and real `φ`-mapping reductions, and automatic
   `BddBelow` under uncoupled compact `Φ`.
 - **Savard–Gauvin steepest descent**: `bindingLowerConstraints`, `savardGauvinAux`,
-  `savardGauvinAux_toBilevelProgram`, partial directional-derivative decomposition of `upperObj`,
+  `savardGauvinAuxToBilevelProgram`, partial directional-derivative decomposition of `upperObj`,
   linearized complementarity, tangent feasibility, lower-level QP optimality, and strict descent.
 - **Exterior penalty & witnesses**: `IsExteriorPenalty`, `lowerViolationPenalty`,
   `complementarityPenalty`, and concrete witnesses for Slater KKT, LP duality, and descent.
@@ -63,7 +63,7 @@ Formalizes Section 3 ("Bilevel Problem Solving Methods") of Dhaval Pujara and An
   `value_function_ereal_inducible_iff`, `value_function_inducible_iff`,
   `value_function_reduction_iff`, `bddBelow_lowerObj_of_uncoupled_compact`,
   `value_function_reduction_iff_of_uncoupled_compact`
-- `bindingLowerConstraints`, `savardGauvinAux`, `savardGauvinAux_toBilevelProgram`,
+- `bindingLowerConstraints`, `savardGauvinAux`, `savardGauvinAuxToBilevelProgram`,
   `savardGauvinAux_upperObj_eq_partial_sum`, `savardGauvin_eq_constraint_iff_compl`,
   `savardGauvin_tangent_feasible`, `savardGauvin_tangent_isLowerOptimal`,
   `savardGauvin_strict_descent`, `IsExteriorPenalty`, `lowerViolationPenalty`,
@@ -72,19 +72,17 @@ Formalizes Section 3 ("Bilevel Problem Solving Methods") of Dhaval Pujara and An
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2511.03448v1`):
-- `\label{sec:KKT}` (`main.tex:313-328`, `eq:KKT_start`–`eq:KKT_end`, `eq:lang_const`,
-  `eq:compl_const`): `lowerLagrangian_fderiv_eq_zero_iff_coord_deriv`, `kktReducedSet`,
-  `IsKKTReducedOptimum`, `kkt_single_level_reduction_iff`,
-  `kkt_single_level_reduction_iff_of_slater`.
-- Duality (`main.tex:329-350`, `eq:linearBilevelStart`–`eq:linearBilevelEnd`, `main.tex:341`,
-  `eq:linearBilevelDualStart`–`eq:linearBilevelDualEnd`): `lowerDualObj`, `IsLowerDualFeasible`,
+- Section 3.1 (`main.tex:313-328`, Eqs. (16)–(21)):
+  `lowerLagrangian_fderiv_eq_zero_iff_coord_deriv`, `kktReducedSet`, `IsKKTReducedOptimum`,
+  `kkt_single_level_reduction_iff`, `kkt_single_level_reduction_iff_of_slater`.
+- Section 3.2 (`main.tex:329-350`, Eqs. (22)–(29)): `lowerDualObj`, `IsLowerDualFeasible`,
   `IsLowerDualOptimal`, `lower_lp_weak_duality`, `lower_lp_strong_duality`,
   `linear_bilevel_dual_inducible_iff`, `linear_bilevel_dual_reduction_iff`.
-- Value function (`main.tex:352-363`, `eq:phi_start`–`eq:phi_end`): `valueFunctionReducedSet`,
+- Section 3.3 (`main.tex:352-363`, Eqs. (30)–(33)): `valueFunctionReducedSet`,
   `IsValueFunctionReducedOptimum`, `value_function_reduction_iff`,
   `bddBelow_lowerObj_of_uncoupled_compact`, `value_function_reduction_iff_of_uncoupled_compact`.
-- Descent & penalty (`main.tex:364-395`, `eq:auxULObj`): `bindingLowerConstraints`,
-  `savardGauvinAux`, `savardGauvinAux_toBilevelProgram`,
+- Sections 3.4–3.5 (`main.tex:364-395`): `bindingLowerConstraints`,
+  `savardGauvinAux`, `savardGauvinAuxToBilevelProgram`,
   `savardGauvinAux_upperObj_eq_partial_sum`, `savardGauvin_eq_constraint_iff_compl`,
   `savardGauvin_tangent_feasible`, `savardGauvin_tangent_isLowerOptimal`,
   `savardGauvin_strict_descent`, `IsExteriorPenalty`, `lowerViolationPenalty`,
@@ -506,17 +504,17 @@ theorem savardGauvin_tangent_feasible {x : Fin n → ℝ} {y : Fin m → ℝ} {l
     hfeas_ev hlam_lim hcomp_ev
 
 /-- Canonical `BilevelProgram` embedding of `savardGauvinAux prob x y lam`. -/
-noncomputable def savardGauvinAux_toBilevelProgram
+noncomputable def savardGauvinAuxToBilevelProgram
     (x : Fin n → ℝ) (y : Fin m → ℝ) (lam : Fin Q → ℝ) :
     BilevelProgram (Fin n → ℝ) (Fin m → ℝ) (Fin n ⊕ Fin n)
       ({q // q ∈ bindingLowerConstraints prob x y} ⊕ Bool) :=
   (savardGauvinAux prob x y lam).toBilevelProgram
 
-/-- Optimistic optimality in `savardGauvinAux_toBilevelProgram` coincides with minimizing
+/-- Optimistic optimality in `savardGauvinAuxToBilevelProgram` coincides with minimizing
 `upperObj` over unit-box directions `z` and lower-optimal shifts `w`. -/
 theorem savardGauvinAux_toBilevelProgram_isOptimisticOptimum_iff
     (x : Fin n → ℝ) (y : Fin m → ℝ) (lam : Fin Q → ℝ) (z : Fin n → ℝ) (w : Fin m → ℝ) :
-    (savardGauvinAux_toBilevelProgram prob x y lam).IsOptimisticOptimum (z, w) ↔
+    (savardGauvinAuxToBilevelProgram prob x y lam).IsOptimisticOptimum (z, w) ↔
       (SavardGauvinSubproblem.IsUnitBoxDir z ∧
         (savardGauvinAux prob x y lam).IsLowerOptimal z w) ∧
       ∀ z' w', SavardGauvinSubproblem.IsUnitBoxDir z' →

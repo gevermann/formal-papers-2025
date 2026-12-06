@@ -66,9 +66,9 @@ This module formalizes Section 4 of Shih-Yu Chang,
 ## Source correspondence
 
 Corresponds to `OperatorCompare_SNO_v3.tex`:
-* Section `\label{sec:Nilpotent Part Ordering}`:
-  * Subsection `\label{sec:Certificate for Nilpotent Part Ordering}`
-    (`Theorem \label{thm:Rank-Certificate for Nilpotent Part Ordering}`, Steps 1–3):
+* Section 4 (Nilpotent Part Ordering):
+  * Section 4.1 (Certificate for Nilpotent Part Ordering;
+    Theorem 3, Steps 1–3):
     `jordanBlockCountGe`, `jordanBlockCountGe_eq_finrank_ker_sub`,
     `sum_jordanBlockCountGe_eq_finrank_ker_pow`, `rank_sub_pow_eq_sub_sum_jordanBlockCountGe`,
     `sum_jordanBlockCountGe_eq_partitionPartialSum_conjugate`,
@@ -77,7 +77,7 @@ Corresponds to `OperatorCompare_SNO_v3.tex`:
     `partitionDominanceLt_eigenJordanPartition_iff_rank_le_and_exists_lt`,
     `nilpotentOrderLiteral_iff_rank_certificate`, `nilpotentLt_iff_rank_certificate`,
     `nilpotentLexLe_iff_rank_certificate`.
-  * Subsection `\label{sec:Example}`:
+  * Section 4.2 (Example):
     `example4A`, `example4B`, `sortedEigenvalues_example4A_eq_example4B`,
     `rank_example4A_pow_one`, `rank_example4A_pow_two`, `rank_example4B_pow_one`,
     `rank_example4B_pow_two`, `rank_example4B_pow_three`,
@@ -86,14 +86,14 @@ Corresponds to `OperatorCompare_SNO_v3.tex`:
 
 ## Formalization Notes
 
-* Following the convention documented in `Papers.arxiv_2510_08579.Defs` for `\label{def: SNO}`,
-  Theorem `\label{thm:Rank-Certificate for Nilpotent Part Ordering}` characterizes the literal
+* Following the convention documented in `Papers.arxiv_2510_08579.Defs` for Definition 1,
+  Theorem 3 characterizes the literal
   existential relation `NilpotentOrderLiteral` using non-strict rank inequality at index `k`
   (`nilpotentOrderLiteral_iff_rank_certificate`), whereas the strict nilpotent order `NilpotentLt`
   requires strict rank inequality for at least one power (`nilpotentLt_iff_rank_certificate`) and
   the transitive lexicographic preorder `NilpotentLexLe` is the reflexive closure
   (`nilpotentLexLe_iff_rank_certificate`).
-* In `\label{sec:Example}`, the narrative text mixes the bound variables `k` and `\ell` when
+* In Section 4.2 (Example), the narrative text mixes the bound variables `k` and `\ell` when
   stating universal quantification over matrix powers (`\mathrm{rank}(\bm{N}_A^\ell) \le
   \mathrm{rank}(\bm{N}_B^\ell)`); the mathematical statements quantify over all powers `l : ℕ`.
 -/

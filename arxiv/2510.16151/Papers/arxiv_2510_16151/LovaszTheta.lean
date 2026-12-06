@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aida Abiad, Cristina Dalfó, Miquel Àngel
-   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151,
+   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151v1,
    https://arxiv.org/abs/2510.16151, DOI: https://doi.org/10.1109/tit.2025.3628011. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -34,7 +34,7 @@ import TauCeti.Analysis.Matrix.PosSemidef.Basic
 # Lovász Theta Function, Ratio-Type Bounds, Cycles, and Strongly Regular Graphs
 
 Formalization of the Lovász $\vartheta$-function results from Abiad–Dalfó–Fiol
-(`arXiv:2510.16151`):
+(`arXiv:2510.16151v1`):
 
 1. **Lovász primal SDP characterization** via `Matrix.IsHermitian.maxEigenvalue` over
    `LovaszPrimalSet G` (and the spectral-radius upper bound `Matrix.IsHermitian.spectralRadius`).
@@ -249,6 +249,7 @@ private lemma aeval_adjMatrix_posSemidef_of_isMinorPolyFeasible {V : Type*} [Fin
 
 /-- The primal Lovász SDP matrix constructed from a polynomial `f`:
 `J - n • f(A_G) + tr(f(A_G)) • 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def primalMinorMatrix {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (f : ℝ[X]) : Matrix V V ℝ :=
   Matrix.of (fun _ _ : V ↦ (1 : ℝ)) -
@@ -428,7 +429,7 @@ end RatioUpperBoundLovaszTheta
 section LovaszHoffman
 
 /-- On a nonempty `δ`-regular graph with `1 ≤ δ`, the normalized `1`-minor polynomial
-`(x - θ_d) / (δ - θ_d)` is feasible in `\eqref{LP-minor-f}` for `k = 1`. -/
+`(x - θ_d) / (δ - θ_d)` is feasible in Eq. (2) for `k = 1`. -/
 theorem minorPolyOne_isMinorPolyFeasible {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {δ : ℕ} (hreg : G.IsRegularOfDegree δ)
     (hδ : 1 ≤ δ) :
@@ -843,7 +844,7 @@ theorem lovaszTheta_cycleGraph_odd {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n) :
 
 end CycleGraphs
 
-/-! ### 5. Combined Capacity Sandwich Corollary `\eqref{all-ineq}` -/
+/-! ### 5. Combined Capacity Sandwich Corollary Eq. (11) -/
 
 section CapacitySandwich
 

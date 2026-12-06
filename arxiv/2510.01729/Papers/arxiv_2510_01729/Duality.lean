@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 This module proves weak and strong duality for both unregularized $\ell_{2p}$ regression and the
 regularized $\ell_{2p} + \ell_2$ subproblem of Ene–Nguyen–Vladu (`arXiv:2510.01729v1`), together
-with the concave product lower bound (`\label{lem:prod-lb-formal}`) and base-2 logarithm /
+with the concave product lower bound (Lemma F.1) and base-2 logarithm /
 Bernoulli estimates.
 
 ## Main declarations
@@ -41,7 +41,7 @@ Bernoulli estimates.
   - `high-precision.tex:167-169`: `weak_duality_reg_lp`, `strong_duality_reg_lp`.
   - `omitted-proofs.tex:519`: `rpow_inv_le_two_of_log₂_le`.
   - `omitted-proofs.tex:619, 662`: `half_le_one_sub_inv_two_mul_rpow`.
-  - `omitted-proofs.tex:811-837` (`\label{lem:prod-lb-formal}`): `prod_lb_formal`.
+  - `omitted-proofs.tex:811-837` (Lemma F.1): `prod_lb_formal`.
 -/
 
 public section
@@ -449,7 +449,7 @@ end PrimalDual
 
 section ProductAndLogHelpers
 
-/-- Concave product lower bound (`\label{lem:prod-lb-formal}`, `omitted-proofs.tex:811-837`).
+/-- Concave product lower bound (Lemma F.1, `omitted-proofs.tex:811-837`).
 If `1 + ε ≤ β i ≤ S` for all `i ∈ s`, `0 ≤ ε`, `0 < r`, and `K ≤ ∑ i ∈ s, (β i) ^ (1 / r)`,
 then `min (S ^ (K / S ^ (1 / r))) ((1 + ε) ^ (K / (1 + ε) ^ (1 / r))) ≤ ∏ i ∈ s, β i`.
 (Holds for every `r > 0`, generalizing `r ≥ 2`.) -/

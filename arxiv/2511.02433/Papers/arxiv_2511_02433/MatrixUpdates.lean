@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Stefan S. Mihai, Florin Stoican,
 Martin Monnigmann, Bogdan D. Ciubotaru, "Explicit MPC for the constrained zonotope case with
-low-rank matrix updates", arXiv:2511.02433 (v1), https://arxiv.org/abs/2511.02433.
+low-rank matrix updates", arXiv:2511.02433 (v2), https://arxiv.org/abs/2511.02433.
 Original paper copyright (c) 2025 the author(s), licensed under Creative Commons Attribution 4.0
 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,17 +22,17 @@ public import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 Formalizes Section 4.2 of Stefan S. Mihai, Florin Stoican, Martin Monnigmann, and Bogdan D.
 Ciubotaru, *Explicit MPC for the constrained zonotope case with low-rank matrix updates*
-(`arXiv:2511.02433v1`), inside `namespace Papers.arxiv_2511_02433`, reusing
+(`arXiv:2511.02433v2`), inside `namespace Papers.arxiv_2511_02433`, reusing
 `PaperLib.LinearAlgebra.Matrix.PermutedGrevilleUpdate` and
 `PaperLib.LinearAlgebra.Matrix.Woodbury`.
 
 ## Main declarations
 
-* **Iterative null-space intersection update**:
+* **Iterative null-space intersection update (Lemma 4.3, Eq. (61))**:
   `mulVec_eq_zero_and_dotProduct_eq_zero_iff_exists`,
   `range_mul_eq_ker_inter_of_range_eq_ker`, `mulVec_mul_injective`,
   `range_mul_eq_ker_inter_fromRows`.
-* **Sparse hyperplane kernel basis**:
+* **Sparse hyperplane kernel basis (Lemma 4.4)**:
   `sparseKernelRow`, `sparseKernelMatrix`, `submatrix_succAbove_sparseKernelMatrix`,
   `mulVec_sparseKernelMatrix_succAbove`, `mulVec_sparseKernelMatrix_self`,
   `mulVec_sparseKernelMatrix_injective`, `linearIndependent_cols_sparseKernelMatrix`,
@@ -42,7 +42,7 @@ Ciubotaru, *Explicit MPC for the constrained zonotope case with low-rank matrix 
   `range_mul_sparseKernelMatrix_eq_ker_inter`,
   `range_mul_sparseKernelMatrix_eq_ker_inter_fromRows`,
   `mulVec_mul_sparseKernelMatrix_injective`.
-* **Rank-two KKT inverse update (`\label{prop:invKA}`, Remark 11)**:
+* **Rank-two KKT inverse update (Proposition 4.5, Remark 4.7, Eqs. (62)–(64))**:
   `rowPermMatrix`, `kktUpdateU`, `kktUpdateW`, `add_kktUpdateU_mul_kktUpdateW_apply_inl_self`,
   `add_kktUpdateU_mul_kktUpdateW_apply_inl_succAbove`, `add_kktUpdateU_mul_kktUpdateW_apply_inr`,
   `transpose_mul_sparseKernelMatrix_mul_apply`, `isUnit_rowPermMatrix_mul_add_mul_iff`,
@@ -50,7 +50,7 @@ Ciubotaru, *Explicit MPC for the constrained zonotope case with low-rank matrix 
   `insertActiveEquiv`, `kktRowPermEquiv`, `kktBlockMatrix_appendRow_eq`, `kktSquarePerm`,
   `kktSquareMatrix_appendRow_eq`, `isUnit_kktSquareMatrix_appendRow_iff`,
   `inv_kktSquareMatrix_appendRow`.
-* **Permuted Greville pseudoinverse update (`\label{eq:ka_pinverse_update}`, Remark 12)**:
+* **Permuted Greville pseudoinverse update (Remark 4.8, Eq. (66))**:
   `appendColEquiv`, `pinv_czMatrixT_insert_sum`, `pinv_czMatrixT_insert_fin`,
   `grevilleBTol_czMatrixT_zero`.
 
@@ -474,7 +474,7 @@ theorem transpose_mul_sparseKernelMatrix_mul_apply {D D' : Type*} [Fintype D] {d
   simp_rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum]
   simp only [Matrix.mul_apply, transpose_apply]
 
-/-- **Capacitance singularity test** (Remark 11): for invertible `K`,
+/-- **Capacitance singularity test** (Remark 4.7, `main.tex:929–930`): for invertible `K`,
 `IsUnit (rowPermMatrix σ * (K + U * W)) ↔ IsUnit (1 + W * K⁻¹ * U)`. -/
 theorem isUnit_rowPermMatrix_mul_add_mul_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     {K : Matrix ι ι ℝ} (hK : IsUnit K) (U : Matrix ι (Fin 2) ℝ) (W : Matrix (Fin 2) ι ℝ)
@@ -720,7 +720,7 @@ theorem kktSquarePerm_def {D nc : Type*} {d nA : ℕ}
   unfold kktSquarePerm; rfl
 
 /-- **End-to-end square KKT matrix factorization** (`K_{(\bar{\mathbb{A}})} = P (K_{(\mathbb{A})} +
-U W)` in `\label{prop:invKA}`). -/
+U W)` in Proposition 4.5). -/
 theorem kktSquareMatrix_appendRow_eq {D U nc : Type*} {d nA : ℕ} [Fintype D] [DecidableEq D]
     [Fintype U] (e : (Fin (d + 1) ⊕ (nc ⊕ Fin nA)) ≃ D)
     (ebar : (Fin d ⊕ (nc ⊕ Fin (nA + 1))) ≃ D)
@@ -742,7 +742,7 @@ theorem kktSquareMatrix_appendRow_eq {D U nc : Type*} {d nA : ℕ} [Fintype D] [
     simp [kktSquarePerm_def]
   rw [hidx]; rfl
 
-/-- **End-to-end Remark 11 capacitance singularity test** on `K_{(\bar{\mathbb{A}})}`. -/
+/-- **End-to-end Remark 4.7 capacitance singularity test** on `K_{(\bar{\mathbb{A}})}`. -/
 theorem isUnit_kktSquareMatrix_appendRow_iff {D U nc : Type*} {d nA : ℕ}
     [Fintype D] [DecidableEq D] [Fintype U]
     (e : (Fin (d + 1) ⊕ (nc ⊕ Fin nA)) ≃ D)
@@ -761,8 +761,8 @@ theorem isUnit_kktSquareMatrix_appendRow_iff {D U nc : Type*} {d nA : ℕ}
   rw [kktSquareMatrix_appendRow_eq e ebar]
   exact isUnit_rowPermMatrix_mul_add_mul_iff hK _ _ _
 
-/-- **End-to-end Proposition 10 Woodbury inverse formula** on
-`K_{(\bar{\mathbb{A}})}`. -/
+/-- **End-to-end Proposition 4.5 Woodbury inverse formula** on
+`K_{(\bar{\mathbb{A}})}` (`main.tex:889–908`). -/
 theorem inv_kktSquareMatrix_appendRow {D U nc : Type*} {d nA : ℕ}
     [Fintype D] [DecidableEq D] [Fintype U]
     (e : (Fin (d + 1) ⊕ (nc ⊕ Fin nA)) ≃ D)
@@ -793,7 +793,7 @@ theorem inv_kktSquareMatrix_appendRow {D U nc : Type*} {d nA : ℕ}
 
 end KKTUpdate
 
-/-! ### 4. Permuted Greville pseudoinverse update (`\label{eq:ka_pinverse_update}`, Remark 12) -/
+/-! ### 4. Permuted Greville pseudoinverse update (Equation (66), Remark 4.8) -/
 
 section PermutedGreville
 
@@ -815,7 +815,7 @@ theorem appendColEquiv_def (m : ℕ) :
   unfold appendColEquiv; rfl
 
 /-- **Permuted Greville column-append pseudoinverse update** on sum-indexed
-`T_{(\mathbb{A})} = [F_{\mathcal{D}}^\top \; Y_{\mathbb{A}}^\top]` (Remark 12). -/
+`T_{(\mathbb{A})} = [F_{\mathcal{D}}^\top \; Y_{\mathbb{A}}^\top]` (Remark 4.8). -/
 theorem pinv_czMatrixT_insert_sum {D nc A : Type*} [Fintype D] [Fintype nc] [Fintype A]
     [DecidableEq nc] [DecidableEq A] (FD : Matrix nc D ℝ) (YA : Matrix A D ℝ)
     (y : D → ℝ) (σ : Equiv.Perm ((nc ⊕ A) ⊕ Unit)) :
@@ -824,7 +824,7 @@ theorem pinv_czMatrixT_insert_sum {D nc A : Type*} [Fintype D] [Fintype nc] [Fin
       (σ.permMatrix ℝ)ᵀ * Matrix.grevillePinvAppend (Matrix.fromCols FDᵀ YAᵀ) y :=
   Matrix.pinv_fromCols_replicateCol_mul_permMatrix (Matrix.fromCols FDᵀ YAᵀ) y σ
 
-/-- **Permuted Greville pseudoinverse update for $T_{(\bar{\mathbb{A}})}^+$** (Remark 12):
+/-- **Permuted Greville pseudoinverse update for $T_{(\bar{\mathbb{A}})}^+$** (Remark 4.8):
 appending column `y` to `T : Matrix D (Fin (nc + nA)) ℝ` and
 moving it to column `k : Fin (nc + nA + 1)` via `(Matrix.cycleLastTo k).permMatrix ℝ`. -/
 theorem pinv_czMatrixT_insert_fin {D : Type*} [Fintype D] {nc nA : ℕ}
@@ -849,5 +849,10 @@ theorem grevilleBTol_czMatrixT_zero {D κ : Type*} [Fintype D] [Fintype κ]
   Matrix.grevilleBTol_zero T y
 
 end PermutedGreville
+
+attribute [nolint defsWithUnderscore]
+  sparseKernelRow sparseKernelMatrix rowPermMatrix kktUpdateU kktUpdateW kktBlockMatrix
+  kktSquareMatrix insertZeroRowEquiv insertActiveEquiv kktRowPermEquiv kktSquarePerm
+  appendColEquiv
 
 end Papers.arxiv_2511_02433

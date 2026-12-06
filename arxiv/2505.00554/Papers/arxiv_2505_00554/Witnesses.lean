@@ -30,7 +30,7 @@ Unconditional, non-degenerate ground witnesses on the concrete intended-domain f
 - Proposition 1 (`prop_mlex2unex_complete`, `prop_mlex2unex_sound_le_two_mul`,
   `mlexToUnex_queryBounded`),
 - Proposition 2 (`prop_dgm_complete`, `prop_dgm_sound_of_degBound_ge`,
-  `dgmRoundQueryDecide_queryBounded`), and
+  `dgmVerifierDecide_queryBounded`), and
 - Proposition 3 (`prop_direct_complete_one`, `prop_direct_sound_one`,
   `directReduction_fold_complete`, `directReduction_fold_sound`, `prop_direct_not_sound`,
   `prop_direct_not_complete_two`)
@@ -115,9 +115,9 @@ theorem prop_dgm_nonvacuous :
       dgmRel g f 2 0 claim₀ () ∧
       claim₀.h.poly ≠ 0 ∧
       (dgmReduction g f 2 3 2 (by omega) 2).Complete World.plain
-        (dgmRel g f 2 0) (dgmRel g f 2 2) 0 ∧
+        (dgmRel g f 2 0) (dgmOutputRel 2 g f) 0 ∧
       (dgmReduction g f 2 3 2 (by omega) 2).verifier.Sound (oP := OracleSpec.empty)
-        World.plain (language (dgmRel g f 2 0)) (language (dgmRel g f 2 2))
+        World.plain (language (dgmRel g f 2 0)) (language (dgmOutputRel 2 g f))
         ((2 : ℕ) * (((2 * 3 + 1 : ℕ) : ℝ≥0∞) / (Fintype.card F - 1 : ℕ) +
           (2 : ℝ≥0∞) / Fintype.card F)) := by
   have hcard5 : Fintype.card (ZMod 5) = 5 := by decide
@@ -174,8 +174,8 @@ theorem prop_dgm_nonvacuous :
     exact h1ne0 (h6eq1.symm.trans hev)
   refine ⟨ZMod 5, inferInstance, inferInstance, inferInstance, 2, g, f, claim₀,
     hcard5, hw, hg, hf, hrel, hne0,
-    prop_dgm_complete le_rfl hw hg f (by omega),
-    prop_dgm_sound_of_degBound_ge hw hg f (by omega)⟩
+    prop_dgm_complete hw hg f hf (by omega),
+    prop_dgm_sound_of_degBound_ge (by omega) hw hg f hf (by omega)⟩
 
 /-- **Joint non-vacuity witness for Proposition 3 (`prop:direct`)**: over `ZMod 5`, simultaneously
 witnesses the positive `m = 1` reduction (`w' = 4 = -1`, `f₀(X) = X + 1`, `g(u) = u²`) and the

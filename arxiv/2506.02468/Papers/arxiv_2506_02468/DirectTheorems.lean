@@ -367,6 +367,7 @@ section Voronovskaja
 
 /-- Asymptotic Voronovskaja limit expression for `K_{n,w}^{φ,ψ} f` with discrete kernel
 moment sequences `cg` and `ch`. -/
+@[nolint defsWithUnderscore]
 def voronovskajaLimit (d n : ℕ) (cg : ℕ → ℝ) (ch : Fin d → ℕ → ℝ)
     (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (p : ℝ × EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ l ∈ Finset.range (n + 2),

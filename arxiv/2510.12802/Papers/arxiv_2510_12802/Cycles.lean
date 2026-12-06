@@ -48,9 +48,11 @@ Infinity"* (`arXiv:2510.12802`, compiled `main.tex`).
   endpoints (`main.tex:124-128`).
 * `expectedRhoLength_eq_sum`, `expectedCycleLength_eq_half_add_one`: exact Ramanujan `Q`-function
   formulas `E[μ + λ] = ∑_{k=1}^N N^{k↓} / N^k` and `E[λ] = (E[μ + λ] + 1) / 2`.
-* `tendsto_expectedRhoLength_div_sqrt`, `tendsto_expectedCycleLength_div_sqrt`: asymptotic limits
-  `E[μ + λ] / √N → √(π / 2)` and `E[λ] / √N → √(π / 8)` (`main.tex:126`), plus concrete
-  discrepancy witness at `b = 1` (`expectedCycleLength_two_lt_sqrt_pi`).
+* `tendsto_expectedRhoLength_div_sqrt`, `tendsto_expectedCycleLength_div_sqrt`,
+  `tendsto_expectedCycleLength_two_pow_div_sqrt`: asymptotic limits `E[μ + λ] / √N → √(π / 2)`
+  and `E[λ] / √N → √(π / 8)` (`main.tex:126`), plus finite and asymptotic discrepancy witnesses
+  (`expectedCycleLength_two_lt_sqrt_pi`,
+  `not_tendsto_expectedCycleLength_two_pow_div_sqrt_pi_div_two`).
 * `not_eventuallyPeriodic_counterMode_lazyDigest`, `exists_no_repeat_two_pow_queries`,
   `exists_repeat_two_pow_succ_queries`, `exists_byte_repeat_257`: counterexample showing that
   counter-mode `LazyDigest` over `ℕ` need not enter a cycle, paired with the sharp pigeonhole and
@@ -77,6 +79,7 @@ private theorem exists_iterate_repeat {S : Type*} [Finite S] (f : S → S) (s₀
   · exact ⟨a.1, by omega, b.1, h, hfab⟩
 
 /-- First repeat time `T = μ + λ` of the orbit `t ↦ f^[t] s₀` on a finite state space `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rhoLength {S : Type*} [Finite S] (f : S → S) (s₀ : S) : ℕ :=
   @Nat.find _ (Classical.decPred _) (exists_iterate_repeat f s₀)
 
@@ -113,6 +116,7 @@ theorem iterate_inj_lt_rhoLength {S : Type*} [Finite S] (f : S → S) (s₀ : S)
 
 /-- Preperiod (tail length) `μ` of the orbit `t ↦ f^[t] s₀`: the unique index `μ < rhoLength f s₀`
 with `f^[rhoLength f s₀] s₀ = f^[μ] s₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rhoPreperiod {S : Type*} [Finite S] (f : S → S) (s₀ : S) : ℕ :=
   Classical.choose (exists_lt_rhoLength_iterate_eq f s₀)
 
@@ -134,6 +138,7 @@ theorem eq_rhoPreperiod_of_iterate_eq {S : Type*} [Finite S] (f : S → S) (s₀
     (heq.symm.trans (iterate_rhoLength_eq f s₀))
 
 /-- Cycle length `λ = rhoLength f s₀ - rhoPreperiod f s₀` of the orbit `t ↦ f^[t] s₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rhoCycleLength {S : Type*} [Finite S] (f : S → S) (s₀ : S) : ℕ :=
   rhoLength f s₀ - rhoPreperiod f s₀
 
@@ -275,6 +280,7 @@ theorem exists_full_cycle_bitString (b : ℕ) (s₀ : BitString b) :
 
 /-- Exact expected rho length (first repeat time `μ + λ`) of a uniformly random transition
 function `f : Fin N → Fin N` starting from `0` (for `N ≥ 1`, `0` if `N = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedRhoLength (N : ℕ) : ℝ :=
   if h : 0 < N then
     (∑ f : Fin N → Fin N, (rhoLength f ⟨0, h⟩ : ℝ)) / (N : ℝ) ^ N
@@ -282,6 +288,7 @@ noncomputable def expectedRhoLength (N : ℕ) : ℝ :=
 
 /-- Exact expected cycle length `λ` of a uniformly random transition function `f : Fin N → Fin N`
 starting from `0` (for `N ≥ 1`, `0` if `N = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedCycleLength (N : ℕ) : ℝ :=
   if h : 0 < N then
     (∑ f : Fin N → Fin N, (rhoCycleLength f ⟨0, h⟩ : ℝ)) / (N : ℝ) ^ N
@@ -1311,16 +1318,40 @@ theorem tendsto_expectedCycleLength_div_sqrt :
   rw [expectedCycleLength_eq_half_add_one (by omega : 0 < N)]
   ring
 
+/-- **Asymptotic expected cycle length on `b`-bit state spaces (`main.tex:126`)**:
+`expectedCycleLength (2 ^ b) / √(2 ^ b) → √(π / 8)` as `b → ∞`. -/
+theorem tendsto_expectedCycleLength_two_pow_div_sqrt :
+    Tendsto (fun b : ℕ => expectedCycleLength (2 ^ b) / Real.sqrt ((2 ^ b : ℕ) : ℝ))
+      atTop (𝓝 (Real.sqrt (Real.pi / 8))) := by
+  refine tendsto_expectedCycleLength_div_sqrt.comp ?_
+  rw [tendsto_atTop_atTop]
+  exact fun n => ⟨n, fun b hb => le_trans hb Nat.lt_two_pow_self.le⟩
+
+/-- **Asymptotic refutation of `√(π · 2^b / 2)` for expected cycle length (`main.tex:126`)**:
+`expectedCycleLength (2 ^ b) / √(2 ^ b)` does **not** converge to `√(π / 2)` as `b → ∞`. -/
+theorem not_tendsto_expectedCycleLength_two_pow_div_sqrt_pi_div_two :
+    ¬ Tendsto (fun b : ℕ => expectedCycleLength (2 ^ b) / Real.sqrt ((2 ^ b : ℕ) : ℝ))
+      atTop (𝓝 (Real.sqrt (Real.pi / 2))) := by
+  intro h
+  have heq : Real.sqrt (Real.pi / 8) = Real.sqrt (Real.pi / 2) :=
+    tendsto_nhds_unique tendsto_expectedCycleLength_two_pow_div_sqrt h
+  have hsq : Real.pi / 8 = Real.pi / 2 := by
+    have h1 := congrArg (· ^ 2) heq
+    rwa [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)] at h1
+  linarith [Real.pi_pos]
+
 /-! ### `Observation` (`main.tex:219-221`): Counter-Mode Aperiodicity & Sharp Pigeonhole Bounds -/
 
 /-- A stream `s : ℕ → α` is eventually periodic (enters a cycle) iff there exist a preperiod
 `μ` and positive period `p > 0` such that `s (i + p) = s i` for all `i ≥ μ`. -/
+@[nolint defsWithUnderscore]
 def EventuallyPeriodic {α : Type*} (s : ℕ → α) : Prop :=
   ∃ μ p : ℕ, 0 < p ∧ ∀ i ≥ μ, s (i + p) = s i
 
 /-- Explicit computable 256-bit hash function witnessing that counter-mode `LazyDigest` over
 unbounded indices `i : ℕ` need not enter a cycle: outputs `256` `true` bits iff the encoded
 index length is a perfect square, and `256` `false` bits otherwise. -/
+@[nolint defsWithUnderscore]
 def aperiodicHash (_seed query : List Bool) : List Bool :=
   if Nat.sqrt query.length * Nat.sqrt query.length = query.length then
     List.replicate 256 true

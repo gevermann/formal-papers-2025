@@ -59,7 +59,7 @@ Concept*, `arXiv:2509.02559`).
 
 * `paper_05.tex` (`arXiv:2509.02559`), Section 5:
   - Total potential energy objective and iterative minimization
-    (`\label{eq:minTPE}` with `\label{eq:kin_constraint}`): `tpeEnergy`, `IsTPEIterFeasible`,
+    (Eq. (33) with Eq. (10), `paper_05.tex:308,622–626`): `tpeEnergy`, `IsTPEIterFeasible`,
     `IsTPEIterOptimal`, `tpeIter_optimal_exists_dual`, `tpe_assoc_attains_mcp_of_safe_load`,
     `tpe_assoc_unbounded_above_collapse`, `tpe_nonassoc_fixed_point_isUnilateralMCPSolution`,
     `isTPEIterOptimal_of_isUnilateralMCPSolution`.
@@ -118,11 +118,10 @@ theorem tpeEnergy_def (M : MasonryAssembly nb ni nr nc) (Fd Fl : Fin nb × Fin 3
     (U : Fin nb × Fin 3 → ℝ) :
     tpeEnergy M Fd Fl lamA Xstar bstar U =
       -(flowDiffMatrix M *ᵥ bstar) ⬝ᵥ Xstar +
-        U ⬝ᵥ (M.reinforcementYield • reinfPullVec M) - U ⬝ᵥ (Fd + lamA • Fl) := by
-  rfl
+        U ⬝ᵥ (M.reinforcementYield • reinfPullVec M) - U ⬝ᵥ (Fd + lamA • Fl) := by rfl
 
-/-- Feasibility for iterative total potential energy minimization (`\label{eq:minTPE}` with
-`\label{eq:kin_constraint}`):
+/-- Feasibility for iterative total potential energy minimization (Eq. (33) with Eq. (10),
+`paper_05.tex:308,622–626`):
 $\mathbf{B}\mathbf{U} - \boldsymbol{\delta} - \mathbf{N}\boldsymbol{\beta} +
 \Delta\mathbf{N}\boldsymbol{\beta}^{\star} = 0$, $\mathbf{D}\mathbf{U} - \mathbf{u} = 0$, and
 $\boldsymbol{\beta} \ge 0$. -/
@@ -138,8 +137,7 @@ theorem isTPEIterFeasible_def (M : MasonryAssembly nb ni nr nc) (del : Fin ni ×
     (b : Fin ni × Fin 5 → ℝ) :
     IsTPEIterFeasible M del u bstar U b =
       (compatMatrix M *ᵥ U - del - flowMatrix M *ᵥ b + flowDiffMatrix M *ᵥ bstar = 0 ∧
-        M.constraintMat *ᵥ U - u = 0 ∧ ∀ ik, 0 ≤ b ik) := by
-  rfl
+        M.constraintMat *ᵥ U - u = 0 ∧ ∀ ik, 0 ≤ b ik) := by rfl
 
 @[simp, grind =]
 theorem isTPEIterFeasible_iff {M : MasonryAssembly nb ni nr nc}
@@ -166,8 +164,8 @@ theorem isTPEIterOptimal_def (M : MasonryAssembly nb ni nr nc) (Fd Fl : Fin nb �
     IsTPEIterOptimal M Fd Fl lamA del u bstar Xstar U b =
       (IsTPEIterFeasible M del u bstar U b ∧
         ∀ U' b', IsTPEIterFeasible M del u bstar U' b' →
-          tpeEnergy M Fd Fl lamA Xstar bstar U ≤ tpeEnergy M Fd Fl lamA Xstar bstar U') := by
-  rfl
+          tpeEnergy M Fd Fl lamA Xstar bstar U ≤
+            tpeEnergy M Fd Fl lamA Xstar bstar U') := by rfl
 
 @[simp, grind =]
 theorem isTPEIterOptimal_iff {M : MasonryAssembly nb ni nr nc}
@@ -502,8 +500,8 @@ theorem isAssociativeKLAFeasible_addReinforcement_iff
     (Fl U : Fin nb × Fin 3 → ℝ) (b : Fin ni × Fin 5 → ℝ) :
     IsAssociativeKLAFeasible (M.addReinforcement r) Fl U b ↔
       IsAssociativeKLAFeasible M Fl U b := by
-  simp only [isAssociativeKLAFeasible_iff, compatMatrix_addReinforcement,
-    flowMatrix_addReinforcement, MasonryAssembly.addReinforcement_constraintMat]
+  simp only [isAssociativeKLAFeasible_iff, compatMatrix_addReinforcement M r,
+    flowMatrix_addReinforcement M r, MasonryAssembly.addReinforcement_constraintMat]
 
 /-- Exact update of `klaObjective` upon adding reinforcement `r`. -/
 theorem klaObjective_addReinforcement
@@ -511,7 +509,7 @@ theorem klaObjective_addReinforcement
     klaObjective (M.addReinforcement r) Fd U =
       klaObjective M Fd U + M.reinforcementYield * (localReinfRow M r.interface r.side ⬝ᵥ U) := by
   rw [klaObjective_def, MasonryAssembly.addReinforcement_reinforcementYield,
-    reinfPullVec_addReinforcement, smul_add, add_sub_right_comm, dotProduct_add,
+    reinfPullVec_addReinforcement M r, smul_add, add_sub_right_comm, dotProduct_add,
     dotProduct_smul, smul_eq_mul, ← klaObjective_def, dotProduct_comm U]
 
 private lemma localReinfRow_nonneg_of_assocKLA

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,15 +11,14 @@ module
    original authors is implied. See README.md.
 -/
 
-
 public import Papers.arxiv_2508_21749.UnrootedDefs
-public import Papers.arxiv_2508_21749.RootedAugment
-public import Papers.arxiv_2508_21749.UnrootedTreeEquiv
+import Papers.arxiv_2508_21749.RootedAugment
+import Papers.arxiv_2508_21749.UnrootedTreeEquiv
 
 /-!
 # Leaf-Connecting Reduction for Unrooted Phylogenetic Networks
 
-Formalizes Section 4 (`main.tex:959-967`, `arXiv:2508.21749`): every finite set `S` of
+Formalizes Section 4 (`main.tex:1008-1018`, `arXiv:2508.21749v3`): every finite set `S` of
 unrooted binary phylogenetic trees on `n ≥ 3` leaves displayed by an `r`-reticulation unrooted
 network is also displayed by a leaf-connecting unrooted network with `r` reticulations
 (`exists_leafConnecting_displays_of_unrootedNetwork`).
@@ -563,7 +562,7 @@ private lemma exists_raw_leafConnecting_of_semi {n r : ℕ} (hn : 3 ≤ n) :
 
 /-- Every finite set `S` of unrooted binary trees on `n ≥ 3` leaves displayed by an
 `r`-reticulation unrooted network `N` is also displayed by a leaf-connecting unrooted network
-with `r` reticulations (`main.tex:959-967`). -/
+with `r` reticulations (`main.tex:1008-1018`). -/
 theorem exists_leafConnecting_displays_of_unrootedNetwork {n r : ℕ} (hn : 3 ≤ n)
     (S : Finset (UnrootedTree n)) (N : UnrootedNetwork n r)
     (hdisp : ∀ T ∈ S, N.Displays T) :

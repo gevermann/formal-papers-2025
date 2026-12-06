@@ -41,6 +41,7 @@ open scoped Matrix Topology
 
 /-- Unknown coefficient vector `X(x) ∈ ℝ^{4(N+1)}` of `(939)–(942)` packed in blocks
 `[Re b_0..N, Im b_0..N, Re a_0..N, Im a_0..N]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsInverseCoeffVec (q : ℝ → ℝ) (x : ℝ) (N : ℕ) : Fin (4 * (N + 1)) → ℝ :=
   fun j ↦
     let blk := j.1 / (N + 1)
@@ -68,6 +69,7 @@ theorem zsInverseCoeffVec_def : zsInverseCoeffVec = fun q x N j ↦
       else (zsRightSPPSCoeff q x n).im := by rfl
 
 /-- Complex entry at row `row`, block `blk`, mode `n` of the linear inverse system `A X = B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsInvMatrixComplexEntry (data : ScatteringData) {K M : ℕ}
     (rGrid : Fin K → ℝ) (eigPairs : Fin M → DiscreteEigenpair) (x : ℝ)
     (row blk n : ℕ) : ℂ :=
@@ -100,6 +102,7 @@ noncomputable def zsInvMatrixComplexEntry (data : ScatteringData) {K M : ℕ}
     else 0
 
 /-- Complex right-hand side entry at row `row` of the linear inverse system `A X = B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsInvRHSComplexEntry (data : ScatteringData) {K M : ℕ}
     (rGrid : Fin K → ℝ) (eigPairs : Fin M → DiscreteEigenpair) (x : ℝ) (row : ℕ) : ℂ :=
   if hrow : row < 4 * K then
@@ -117,6 +120,7 @@ noncomputable def zsInvRHSComplexEntry (data : ScatteringData) {K M : ℕ}
 /-- Coefficient matrix `A(x) ∈ ℝ^{4(K+M) × 4(N+1)}` of the linear algebraic inverse scattering
 system `(935)–(950)`: rows `0..4K-1` encode `Re/Im` parts of `(s1)–(s2)` on `rGrid`, and rows
 `4K..4(K+M)-1` encode `Re/Im` parts of `(s3)–(s4)` on `eigPairs`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsInverseMatrix (data : ScatteringData) {K M : ℕ}
     (rGrid : Fin K → ℝ) (eigPairs : Fin M → DiscreteEigenpair) (N : ℕ) (x : ℝ) :
     Matrix (Fin (4 * (K + M))) (Fin (4 * (N + 1))) ℝ :=
@@ -140,6 +144,7 @@ theorem zsInverseMatrix_def :
 
 /-- Right-hand side vector `B(x) ∈ ℝ^{4(K+M)}` of the linear algebraic inverse scattering system
 `(935)–(950)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsInverseRHS (data : ScatteringData) {K M : ℕ}
     (rGrid : Fin K → ℝ) (eigPairs : Fin M → DiscreteEigenpair) (x : ℝ) :
     Fin (4 * (K + M)) → ℝ :=

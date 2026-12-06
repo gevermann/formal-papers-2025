@@ -20,21 +20,21 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Section 5.3 Upwind Decomposition, Velocity Error (`J_6 + J_7 + J_8`), and Remainder Convergence
 
-Formalizes the velocity-approximation part of Section 5.3 (`\label{sec.identi}`) of
+Formalizes the velocity-approximation part of Section 5.3 of
 `arXiv:2501.18428` under standard Lean axioms:
 
 1. Cell interpolation weights `fracPartGrid` (`a_m`) and `compFracPartGrid` (`b_m`), continuous
    periodic nonlocal velocity `velCont` (`\lambda[u]`), remainder `schemeRemainder` (`e_m`), and
-   the exact upwind identity `q1ExtDt_sub_schemeRemainder_eq` (`\label{decompo.conv}`).
+   the exact upwind identity `q1ExtDt_sub_schemeRemainder_eq` (Eq. (70)).
 2. Deterministic uniform velocity approximation bound `abs_discreteVelocity_sub_velCont_le`
    (`J_6 + J_7 + J_8`) and `tendsto_sup_discreteVelocity_sub_velCont`.
-3. Distributional remainder vanishing `tendsto_integral_schemeRemainder_mul` (`\label{e.eps}`), plus
+3. Distributional remainder vanishing `tendsto_integral_schemeRemainder_mul` (Eq. (71)), plus
    `thetaPW` shift-integrability helpers for `SchemeConvergence.lean`.
 
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* Section 5.3 (`\label{decompo.conv}`, `\label{e.eps}`, `\label{J6}`–`\label{J8}`):
+* Section 5.3 (Eq. (70), Eq. (71), Eq. (72)–Eq. (74)):
   `fracPartGrid`, `compFracPartGrid`, `velCont`, `schemeRemainder`,
   `q1ExtDt_sub_schemeRemainder_eq`, `abs_discreteVelocity_sub_velCont_le`,
   `tendsto_integral_schemeRemainder_mul`.
@@ -378,7 +378,7 @@ theorem measurable_schemeRemainder (P T LP : ℝ) (K : ℝ → ℝ) (M N NT : �
       ext ⟨x, t⟩; simp [schemeRemainder_def, h]]
     exact measurable_const
 
-/-- Exact space-time upwind identity `\label{decompo.conv}` (`main.tex` lines 1245–1246). -/
+/-- Exact space-time upwind identity Eq. (70) (`main.tex` lines 1245–1246). -/
 theorem q1ExtDt_sub_schemeRemainder_eq {P T LP : ℝ} {K : ℝ → ℝ} {M N NT : ℕ}
     (hP : 0 < P) (hT : 0 < T) (hN : 0 < N) (hNT : 0 < NT)
     {u : Fin (NT + 1) → ZMod (2 * N) → ℝ}
@@ -1015,7 +1015,7 @@ theorem integrableOn_schemeRemainder_mul {P T LP : ℝ} (K : ℝ → ℝ) (M N N
       ext ⟨x, t⟩; simp [schemeRemainder_def, h]]
     exact integrableOn_zero
 
-/-- Convergence `∫_{I_P × (0, T)} e_m * φ → 0` (`\label{e.eps}`). -/
+/-- Convergence `∫_{I_P × (0, T)} e_m * φ → 0` (Eq. (71)). -/
 theorem tendsto_integral_schemeRemainder_mul
     {P T LP α C_mod : ℝ} (hP : 0 < P) (hT : 0 < T) (hLP : 0 ≤ LP)
     {K : ℝ → ℝ} (hK : IsKernelH2 K) {M : ℕ} (hM : 0 < M)

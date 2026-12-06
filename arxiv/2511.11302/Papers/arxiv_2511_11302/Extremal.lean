@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junqing Cai, Guanghui Wang, Yun Wang,
    Zhiwei Zhang, "Ore-type condition for antidirected Hamilton cycles in oriented graphs",
-   arXiv:2511.11302, https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
+   arXiv:2511.11302 (v2), https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,8 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Extremal Constructions for Ore-Type Antidirected Hamiltonicity
 
-Formalizes Proposition 1.4 and Section 5 (`\label{PROP-degreesharp}`, Table 1
-`\label{TAB-degreesharp}`, Figure 2 `\label{FIG-degreesharp}`) of *Ore-type condition for
+Formalizes Proposition 1.4 and Section 5 (Table 1, Figure 2) of *Ore-type condition for
 antidirected Hamilton cycles in oriented graphs* (`arXiv:2511.11302`), together with the sharp
 `n = 4` boundary:
 
@@ -71,7 +70,7 @@ antidirected Hamilton cycles in oriented graphs* (`arXiv:2511.11302`), together 
 
 ## Formalization Notes
 
-- Proposition 1.4 (`\label{PROP-degreesharp}`, line 216 and Section 5, line 877) states the
+- Proposition 1.4 (line 216 and Section 5, line 877) states the
   construction for "any even integer `n ≥ 4`", whereas Table 1 and
   Figure 2 cover `n = 8 * s + 6 ≥ 6`, `n = 4 * s ≥ 8` (`s ≥ 2`, as
   `s = 1` gives `|C| = 1` where `a ∈ A` cannot have two distinct neighbors in `C`), and
@@ -79,7 +78,7 @@ antidirected Hamilton cycles in oriented graphs* (`arXiv:2511.11302`), together 
   oriented graph on `4` vertices has `σ_{+-}(D) ≥ 3 = ⌈(3 * 4 + 2) / 4⌉ - 1`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -1318,7 +1317,7 @@ end ExtremalC
 
 section SharpnessAndBoundary
 
-/-- Proposition 1.4 (`\label{PROP-degreesharp}`, Section 5) for every even `n ≥ 6`: there exists
+/-- Proposition 1.4 (Section 5) for every even `n ≥ 6`: there exists
 an `n`-vertex oriented graph `D` with `σ_{+-}(D) = ⌈(3 * n + 2) / 4⌉ - 1` and no antidirected
 Hamilton cycle. -/
 theorem exists_sharp_no_antiDirectedHamiltonCycle {n : ℕ} (heven : Even n) (hn : 6 ≤ n) :

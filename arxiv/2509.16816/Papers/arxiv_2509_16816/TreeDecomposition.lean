@@ -58,21 +58,20 @@ This module formalizes Section 2 of Bafna and Amirian (`arXiv:2509.16816v1`):
 * Figure 2 & Table 2:
   `fig2Graph`, `fig2Tree`, `fig2BagRaw`, `not_fig2_isTreeDecomposition_raw`, `fig2Bag`,
   `fig2_isTreeDecompositionOfWidthLe`, `fig2Graph_treewidth_eq_two`.
-* Section 2.2 & Theorem 1:
+* Section 2.2 & Theorem 3 (`main.tex:308`):
   `SimpleGraph.IsKTree`, `SimpleGraph.IsPartialKTree`, `kTree_card_edgeFinset`,
   `partialKTree_card_edgeFinset_le`.
 * Figure 3: `fig3KTree`, `fig3KTree_isKTree`, `fig3KTree_card_edgeFinset`.
 
 ## Formalization Notes
 
-* Table 1 (`\label{tab:tree-decompositions}`, lines 150–198) omits `v₇ = 6` from intermediate
-  separator bags of `T₁` and `T₂` (`not_fig1_isTreeDecomposition_raw_one`,
-  `not_fig1_isTreeDecomposition_raw_two`), repaired in `fig1Bag1` and `fig1Bag2`.
-* Table 2 (`\label{tab:tree-decompositions}`, lines 265–272) omits `v₈ = 7` from intermediate
-  separator bags of `T₁` (`not_fig2_isTreeDecomposition_raw`), repaired in `fig2Bag`.
-* Table 2 caption (`\label{tab:tree-decompositions}`, line 289) labels Figure 2 as having `tw=1`,
-  whereas Figure 2 contains a 4-cycle and has `tw = 2` (matching line 283 of Table 2); proven in
-  `fig2Graph_treewidth_eq_two`.
+* Table 1 (`main.tex:146–200`) omits `v₇ = 6` from intermediate separator bags of `T₁` and `T₂`
+  (`not_fig1_isTreeDecomposition_raw_one`, `not_fig1_isTreeDecomposition_raw_two`), repaired in
+  `fig1Bag1` and `fig1Bag2`.
+* Table 2 (`main.tex:265–272`) omits `v₈ = 7` from intermediate separator bags of `T₁`
+  (`not_fig2_isTreeDecomposition_raw`), repaired in `fig2Bag`.
+* Table 2 caption (`main.tex:289`) labels Figure 2 as having `tw=1`, whereas Figure 2 contains a
+  4-cycle and has `tw = 2` (matching `main.tex:283`); proven in `fig2Graph_treewidth_eq_two`.
 -/
 
 public section
@@ -107,15 +106,15 @@ end TreeDecompositionBridge
 
 section KTrees
 
-/-- **Theorem 1 (`k`-tree edge count)**: every `k`-tree `G` of order `m` has
+/-- **Theorem 3 (`k`-tree edge count, `main.tex:308`)**: every `k`-tree `G` of order `m` has
 `k * m - (k + 1).choose 2` edges. -/
 theorem kTree_card_edgeFinset {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {k : ℕ} (hG : G.IsKTree k) :
     G.edgeFinset.card = k * Fintype.card V - (k + 1).choose 2 :=
   hG.card_edgeFinset
 
-/-- **Theorem 1 (Partial `k`-tree edge upper bound)**: any partial `k`-tree `H` of order `m` has
-at most `k * m - (k + 1).choose 2` edges. -/
+/-- **Theorem 3 (Partial `k`-tree edge upper bound, `main.tex:308`)**: any partial `k`-tree `H` of
+order `m` has at most `k * m - (k + 1).choose 2` edges. -/
 theorem partialKTree_card_edgeFinset_le {V : Type*} [Fintype V] {H : SimpleGraph V}
     [DecidableRel H.Adj] {k : ℕ} (hH : H.IsPartialKTree k) :
     H.edgeFinset.card ≤ k * Fintype.card V - (k + 1).choose 2 :=

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladislav Trifonov, Ivan Oseledets,
    Ekaterina Muravleva, "Spectral Analysis of the Weighted Frobenius Objective",
-   arXiv:2509.16783, https://arxiv.org/abs/2509.16783. Original paper copyright (c) 2025 the
+   arXiv:2509.16783v1, https://arxiv.org/abs/2509.16783. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,14 +17,14 @@ public import Papers.arxiv_2509_16783.ObjectivesAndSpectrum
 
 This module formalizes the weighted functional inequality and equality characterizations from
 Section 2 of Vladislav Trifonov, Ivan Oseledets, and Ekaterina Muravleva,
-*Spectral Analysis of the Weighted Frobenius Objective* (`arXiv:2509.16783`), together with the
+*Spectral Analysis of the Weighted Frobenius Objective* (`arXiv:2509.16783v1`), together with the
 complementary upper bound, strict low-frequency penalty comparison, universal attainment of the
 minimum, non-diagonal `2 × 2` SPD witnesses, and explicit counterexamples and refutation showing
 the necessity of eigenspace simplicity in the strict index-equality condition.
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2509.16783»`:
+All declarations live in `namespace Papers.arxiv_2509_16783`:
 
 - `weightedFrobeniusObjective_ge_div_maxEigenvalue_sq`,
   `weightedFrobeniusObjective_eq_div_maxEigenvalue_sq_iff`,
@@ -59,8 +59,8 @@ All declarations live in `namespace Papers.«arxiv-2509.16783»`:
 ## Source correspondence
 
 - `IEEE-conference-template-062824.tex`:
-  - Section 2, Theorem "Weighted functional inequality" (companion to
-    `\label{lem:spectral-objectives}`):
+  - Section 2, Theorem 2.2 ("Weighted functional inequality", companion to Lemma 2.1,
+    `IEEE-conference-template-062824.tex:132-147`):
     `weightedFrobeniusObjective_ge_div_maxEigenvalue_sq`,
     `weightedFrobeniusObjective_eq_div_maxEigenvalue_sq_iff`,
     `weightedFrobeniusObjective_eq_div_maxEigenvalue_sq_iff_sum_max`,

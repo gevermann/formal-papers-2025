@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanislav Semenov, "Smooth Integer Encoding
-   via Integral Balance", arXiv:2505.02259, https://arxiv.org/abs/2505.02259. Original paper
+   via Integral Balance", arXiv:2505.02259v1, https://arxiv.org/abs/2505.02259. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,16 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2505_02259.Defs
-public import Papers.arxiv_2505_02259.SeriesConvergence
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2505_02259.SeriesConvergence
 
 /-!
 # Continuous Piecewise-Linear Extension and Local Inverses
 
-Formalizes Sections 8.1–8.4 of `arXiv:2505.02259` under standard Lean axioms: the piecewise-linear
+Formalizes Sections 8.1–8.4 of `arXiv:2505.02259v1` under standard Lean axioms: the piecewise-linear
 continuous extension `contIntegralMap δ` for real $N \ge 0$, its continuity on $[0, \infty)$,
 $C^\infty$ smoothness on open intervals $(k, k + 1)$, one-sided derivatives and jump
 discontinuities at positive integers $k \ge 1$, the repaired intervalwise monotonicity and smooth
@@ -57,7 +57,7 @@ global single-valued inversion.
 
 ## Source correspondence
 
-Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259`):
+Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259v1`):
 
 - Sections 8.1–8.3 (`lines 571–603`): `contIntegralMap_eq_on_Ico`, `contIntegralMap_eq_on_Icc`.
 - Section 8.4 (Theorem 8.1, `lines 609–640`): `continuousOn_contIntegralMap`,
@@ -425,9 +425,9 @@ theorem hasDerivAt_localInverse (δ : ℝ) (k : ℕ) (y : ℝ) :
     (((hasDerivAt_id y).sub_const (integralMap δ k)).div_const _).const_add (k : ℝ)
   rwa [one_div] at hd
 
-/-! ### Erratum 3: Zeros, Non-Injectivity, and Absence of a Global Single-Valued Inverse -/
+/-! ### Note 3: Zeros, Non-Injectivity, and Absence of a Global Single-Valued Inverse -/
 
-/-- Erratum 3 witness: explicit colliding zeros `I(0) = I(9/5) = I(17/7) = 0` for all
+/-- Note 3 witness: explicit colliding zeros `I(0) = I(9/5) = I(17/7) = 0` for all
 `δ > 0`. -/
 theorem contIntegralMap_zeros_explicit {δ : ℝ} (hδ : 0 < δ) :
     contIntegralMap δ 0 = 0 ∧
@@ -449,7 +449,7 @@ theorem contIntegralMap_zeros_explicit {δ : ℝ} (hδ : 0 < δ) :
       norm_num
     rw [show (2 : ℕ) + 1 = 3 by rfl, hzero, mul_zero]
 
-/-- Erratum 3 (Infinite family of zeros): for every `0 < δ` and every integer `k ≥ 1`, there
+/-- Note 3 (Infinite family of zeros): for every `0 < δ` and every integer `k ≥ 1`, there
 exists `N ∈ (k, k + 1)` with `contIntegralMap δ N = 0`. -/
 theorem exists_zero_contIntegralMap_Ioo {δ : ℝ} (hδ : 0 < δ) {k : ℕ} (hk : 1 ≤ k) :
     ∃ N ∈ Set.Ioo (k : ℝ) ((k : ℝ) + 1), contIntegralMap δ N = 0 := by
@@ -478,7 +478,7 @@ theorem exists_zero_contIntegralMap_Ioo {δ : ℝ} (hδ : 0 < δ) {k : ℕ} (hk 
       exact mul_pos hsqrt (partialSum_pos_of_even (by omega) ho.add_one)
     exact intermediate_value_Ioo hle hcont ⟨hneg, hpos⟩
 
-/-- Erratum 3 (Non-injectivity): for every `0 < δ`, `contIntegralMap δ` is NOT injective on
+/-- Note 3 (Non-injectivity): for every `0 < δ`, `contIntegralMap δ` is NOT injective on
 `[0, ∞)`. -/
 theorem not_injectiveOn_contIntegralMap {δ : ℝ} (hδ : 0 < δ) :
     ¬ Set.InjOn (contIntegralMap δ) (Set.Ici (0 : ℝ)) := by
@@ -489,7 +489,7 @@ theorem not_injectiveOn_contIntegralMap {δ : ℝ} (hδ : 0 < δ) :
   have heq : (0 : ℝ) = 9 / 5 := hinj hmem0 hmem95 (hz.1.trans hz.2.1.symm)
   norm_num at heq
 
-/-- Erratum 3 (No global single-valued inverse): for every `0 < δ`, no function `g : ℝ → ℝ` can
+/-- Note 3 (No global single-valued inverse): for every `0 < δ`, no function `g : ℝ → ℝ` can
 invert `contIntegralMap δ` globally on `[0, ∞)`. -/
 theorem no_global_inverse_contIntegralMap {δ : ℝ} (hδ : 0 < δ) :
     ¬ ∃ g : ℝ → ℝ, ∀ N : ℝ, 0 ≤ N → g (contIntegralMap δ N) = N := by
@@ -501,7 +501,7 @@ theorem no_global_inverse_contIntegralMap {δ : ℝ} (hδ : 0 < δ) :
   rw [hz.2.1] at h95
   linarith
 
-/-- Erratum 3 (Local inverses disagree on overlap): `0` lies in the image intervals of `[0, 1]`,
+/-- Note 3 (Local inverses disagree on overlap): `0` lies in the image intervals of `[0, 1]`,
 `[1, 2]`, and `[2, 3]`, yet the local affine inverses yield three distinct values `0`, `9 / 5`,
 and `17 / 7`. -/
 theorem localInverse_overlap_disagree {δ : ℝ} (hδ : 0 < δ) :

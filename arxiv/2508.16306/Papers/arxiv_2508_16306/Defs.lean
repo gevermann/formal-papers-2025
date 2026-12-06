@@ -65,15 +65,21 @@ marginal distributions, discretization grid predicates, and standing assumptions
 
 ## Source correspondence
 
-* `main.tex`, Eq. `\eqref{fwd_process}` (lines 82–86),
-  Eq. `\eqref{eq:fode}` (lines 94–97), Eq. `\eqref{discretized_em_ode}` (lines 103–107).
-* `main.tex`, Assumption 2.1 (,
-  lines 112–121) and Assumption 2.2 (, lines 123–126).
-* `main.tex`, Algorithm 1 (, lines 143–160) and
-  Figure 1 (, lines 166–204).
-* `main.tex`, Eq. `\eqref{fwd_rescaled}` (lines 480–490),
-  Eq. `\eqref{rescaled_back_ode}` (lines 491–494), Eq. `\eqref{rescaled_discretized_ode_process}`
-  (lines 496–500), and Lemma A.15 (, lines 841–848).
+* `main.tex`, Eq. (1) (lines 82–86), Eq. (3) (lines 94–97), Eq. (4) (lines 103–107).
+* `main.tex`, Assumption 2.1 (lines 112–121) and Assumption 2.2 (lines 123–126).
+* `main.tex`, Algorithm 1 (lines 143–160) and Figure 1 (lines 166–204).
+* `main.tex`, Eq. (13) (lines 480–490), Eq. (14) (lines 491–494), Eq. (15) (lines 496–500),
+  and Lemma A.15 (lines 841–848).
+
+## Formalization Notes
+
+* Algorithm 1 (`main.tex`, lines 143–160): the pseudocode initializes `p̂'_{t_K} = N(0, I_d)`
+  (line 147) and loops `k = K, K - 1, ..., 1` (line 149, which at `k = 1` would reference `h_0`
+  and produce `x̂'_0`), whereas the paper's setup (`main.tex`, line 140), output/joint-density
+  lines (`main.tex`, lines 156, 158), Figure 1 (`main.tex`, line 190), and KL chain-rule proof
+  (`main.tex`, lines 239–242, 1136–1143) initialize at `t_{K+1} = T` and iterate
+  `k = K + 1, ..., 2` down to `x̂'_1` at `t_1`. `algMarginal` implements this consistent
+  `k = K + 1, ..., 2` recursion.
 -/
 
 public section
@@ -88,7 +94,7 @@ namespace Papers.arxiv_2508_16306
 /-! ### Forward Ornstein–Uhlenbeck and Rescaled Variances -/
 
 /-- Variance `1 - e^{-2t}` of the forward Ornstein–Uhlenbeck conditional Gaussian `x(t) | y`
-(`Eq. \eqref{fwd_process}`). -/
+(`Eq. (1)`). -/
 def ouVariance (t : ℝ) : ℝ :=
   1 - Real.exp (-2 * t)
 
@@ -112,7 +118,7 @@ theorem ouVariance_lt_one (t : ℝ) : ouVariance t < 1 := by
   linarith [Real.exp_pos (-2 * t)]
 
 /-- Variance `e^{2t} - 1` of the rescaled forward process `z(t) = e^t x(t) = y + √(e^{2t} - 1) η`
-(`Eq. \eqref{fwd_rescaled}`). -/
+(`Eq. (13)`). -/
 def rescaledVariance (t : ℝ) : ℝ :=
   Real.exp (2 * t) - 1
 
@@ -140,7 +146,7 @@ theorem rescaledVariance_eq_exp_mul_ouVariance (t : ℝ) :
 /-! ### Forward OU and Rescaled Kernels, Marginals, Densities, and Posterior -/
 
 /-- Transition kernel `y ↦ N(e^{-t} y, (1 - e^{-2t}) I_d)` of the forward OU process at time `t`
-(`Eq. \eqref{fwd_process}`). -/
+(`Eq. (1)`). -/
 def forwardOUKernel (d : ℕ) (t : ℝ) :
     Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)) where
   toFun y := multivariateGaussian (Real.exp (-t) • y)
@@ -162,7 +168,7 @@ instance instIsMarkovKernelForwardOUKernel (d : ℕ) (t : ℝ) :
   ⟨fun y ↦ by rw [forwardOUKernel_apply]; infer_instance⟩
 
 /-- Marginal distribution `p_t` of the forward OU process at time `t` initialized at `pData`
-(`Eq. \eqref{fwd_process}`). -/
+(`Eq. (1)`). -/
 def ouMarginal {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (t : ℝ) :
     Measure (EuclideanSpace ℝ (Fin d)) :=
   pData.bind (forwardOUKernel d t)
@@ -193,7 +199,7 @@ theorem ouDensity_def {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (
   rfl
 
 /-- Transition kernel `y ↦ N(y, (e^{2t} - 1) I_d)` of the rescaled forward process
-`z(t) = y + √(e^{2t} - 1) η` (`Eq. \eqref{fwd_rescaled}`). -/
+`z(t) = y + √(e^{2t} - 1) η` (`Eq. (13)`). -/
 def rescaledOUKernel (d : ℕ) (t : ℝ) :
     Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)) where
   toFun y := multivariateGaussian y (rescaledVariance t • (1 : Matrix (Fin d) (Fin d) ℝ))
@@ -214,7 +220,7 @@ instance instIsMarkovKernelRescaledOUKernel (d : ℕ) (t : ℝ) :
   ⟨fun y ↦ by rw [rescaledOUKernel_apply]; infer_instance⟩
 
 /-- Marginal distribution `q_t` of the rescaled forward process `z(t) = e^t x(t)` at time `t`
-(`Eq. \eqref{fwd_rescaled}`). -/
+(`Eq. (13)`). -/
 def rescaledMarginal {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (t : ℝ) :
     Measure (EuclideanSpace ℝ (Fin d)) :=
   pData.bind (rescaledOUKernel d t)
@@ -264,7 +270,7 @@ theorem posteriorMeasure_def {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin
 
 /-! ### Score Functions, Spatial Jacobian, and Spatial Laplacians -/
 
-/-- True score function `s(t, x) = ∇_x log p_t(x)` of the forward OU process (`Eq. \eqref{eq:fode}`,
+/-- True score function `s(t, x) = ∇_x log p_t(x)` of the forward OU process (`Eq. (3)`,
 `main.tex`, line 98). -/
 def score {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
@@ -347,7 +353,7 @@ theorem vecLaplacian_def {d : ℕ} (F : EuclideanSpace ℝ (Fin d) → Euclidean
 /-! ### Probability Flow ODE Vector Fields, Flows, and Material Derivative -/
 
 /-- Drift vector field `-x - s(t, x)` of the Probability Flow ODE `dx(t) = (-x(t) - s(t, x(t))) dt`
-(`Eq. \eqref{eq:fode}`). -/
+(`Eq. (3)`). -/
 def pfODEField {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (t : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   -x - score pData t x
@@ -359,7 +365,7 @@ theorem pfODEField_apply {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))
   rfl
 
 /-- Flow map `Φ_{t₀ → t₁}(x₀)` of the Probability Flow ODE from time `t₀` to time `t₁`
-(`Eq. \eqref{eq:fode}`). -/
+(`Eq. (3)`). -/
 def pfFlow {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (t₀ t₁ : ℝ)
     (x₀ : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ODE.nonautFlowGlobal (pfODEField pData) t₀ x₀ t₁
@@ -376,7 +382,7 @@ theorem pfFlow_self {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (t�
   rw [pfFlow_def, ODE.nonautFlowGlobal_init]
 
 /-- Drift vector field `-e^{2t} s_r(t, z)` of the rescaled Probability Flow ODE
-`dz(t) = -e^{2t} s_r(t, z(t)) dt` (`Eq. \eqref{rescaled_back_ode}`). -/
+`dz(t) = -e^{2t} s_r(t, z(t)) dt` (`Eq. (14)`). -/
 def rescaledPFODEField {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (t : ℝ)
     (z : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   -Real.exp (2 * t) • rescaledScore pData t z
@@ -388,7 +394,7 @@ theorem rescaledPFODEField_apply {d : ℕ} (pData : Measure (EuclideanSpace ℝ 
   rfl
 
 /-- Flow map `Ψ_{t₀ → t₁}(z₀)` of the rescaled Probability Flow ODE from time `t₀` to time `t₁`
-(`Eq. \eqref{rescaled_back_ode}`). -/
+(`Eq. (14)`). -/
 def rescaledPFFlow {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (t₀ t₁ : ℝ)
     (z₀ : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ODE.nonautFlowGlobal (rescaledPFODEField pData) t₀ z₀ t₁
@@ -459,8 +465,8 @@ theorem trueMidpoint_def {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))
   rfl
 
 /-- Discretized true Exponential Integrator midpoint
-`x̃_{k-0.5} = e^{h_k + h_{k-1}} x + (e^{h_k + h_{k-1}} - 1) s(t_k, x)` (`main.tex`, Eq.
-`\eqref{discretized_true_first}`, lines 429–432). -/
+`x̃_{k-0.5} = e^{h_k + h_{k-1}} x + (e^{h_k + h_{k-1}} - 1) s(t_k, x)` (`main.tex`, Eq. (9),
+lines 429–432). -/
 def discretizedTrueMidpoint {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (t : ℕ → ℝ)
     (k : ℕ) (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   let h' := stepSize t k + stepSize t (k - 1)
@@ -504,7 +510,7 @@ theorem rescaledTrueMidpoint_def {d : ℕ} (pData : Measure (EuclideanSpace ℝ 
 
 /-- Discretized rescaled Exponential Integrator midpoint
 `z̃_{k-0.5} = z + (1 / 2) e^{2 t_{k-2}} (e^{2(h_k + h_{k-1})} - 1) s_r(t_k, z)`
-(`Eq. \eqref{rescaled_discretized_ode_process}`, `main.tex`, lines 496–500). -/
+(`Eq. (15)`, `main.tex`, lines 496–500). -/
 def rescaledDiscretizedMidpoint {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (t : ℕ → ℝ)
     (k : ℕ) (z : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   z + (2⁻¹ * Real.exp (2 * t (k - 2)) *
@@ -582,7 +588,9 @@ private def algMarginalAux {d : ℕ}
 
 /-- Marginal distribution `p̂_{t_j}` generated by Algorithm 1 at grid index `j`
 (`1 ≤ j ≤ K + 1`), initialized at `p̂_{t_{K+1}} = N(0, I_d)` and iterating for
-`k = K + 1, K, ..., 2` down to output `p̂_{t_1}` (`j = 1`). -/
+`k = K + 1, K, ..., 2` down to output `p̂_{t_1}` (`j = 1`), matching `main.tex` lines 140, 156,
+158, 190, 239–242, and 1136–1143 (aligning the off-by-one pseudocode loop `k = K, ..., 1` at
+lines 147, 149). -/
 def algMarginal {d : ℕ}
     (sHat : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (t : ℕ → ℝ) (K : ℕ)
     (j : ℕ) : Measure (EuclideanSpace ℝ (Fin d)) :=
@@ -605,7 +613,7 @@ theorem algMarginal_step {d : ℕ}
 
 /-! ### Standing Assumptions and Dimension Constant -/
 
-/-- Assumption 2.1 (, `main.tex`, lines 112–121): average
+/-- Assumption 2.1 (`main.tex`, lines 112–121): average
 time-weighted `L^2` score estimation error bound
 `(1 / T) ∑_{k=1}^{K+1} h_k E_{x ~ p_{t_k}}[‖ŝ(t_k, x) - s(t_k, x)‖^2] ≤ ε_score^2`, bundled with
 Borel measurability and square-integrability of the score error at the grid times. -/
@@ -620,7 +628,7 @@ structure ScoreEstimationBound {d : ℕ} (pData : Measure (EuclideanSpace ℝ (F
       stepSize t k * ∫ x, ‖sHat (t k) x - score pData (t k) x‖ ^ 2 ∂ouMarginal pData (t k)) ≤
       εScore ^ 2
 
-/-- Assumption 2.2 (, `main.tex`, lines 123–126): the data distribution
+/-- Assumption 2.2 (`main.tex`, lines 123–126): the data distribution
 `pData` has finite second moment `E_{x₀ ~ pData}[‖x₀‖_2^2] = m₂ < ∞`. -/
 structure HasSecondMoment {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d))) (m₂ : ℝ) :
     Prop where
@@ -628,7 +636,7 @@ structure HasSecondMoment {d : ℕ} (pData : Measure (EuclideanSpace ℝ (Fin d)
   second_moment_eq : ∫ x₀, ‖x₀‖ ^ 2 ∂pData = m₂
 
 /-- Dimension constant `C_d = (1 + 2 (log d) / d + 6 / d)^{log d + 3} / (1 + log d)` from
-Lemma A.15 (, `main.tex`, line 847). -/
+Lemma A.15 (`main.tex`, line 847). -/
 def laplacianConstant (d : ℕ) : ℝ :=
   (1 + 2 * Real.log d / d + 6 / (d : ℝ)) ^ (Real.log d + 3) / (1 + Real.log d)
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialiang He, Jintao Luo, Shuguo Zhang,
-   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399,
+   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399v1,
    https://arxiv.org/abs/2510.17399. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Constructions.Polish.Analytic
 # Core Definitions, Good Pointclasses, and Ideal-MAD Carriers
 
 This module develops the foundational definitions, pointclass closure properties, Ramsey
-promotion theorems, and combinatorial carriers for the formalization of `arXiv:2510.17399` under
+promotion theorems, and combinatorial carriers for the formalization of `arXiv:2510.17399v1` under
 standard Lean axioms:
 
 1. **Ramsey regularity** (`HasRamseyProperty`) on `[ℕ]^∞` (`Descriptive.InfSubNat`), together
@@ -1263,5 +1263,11 @@ theorem mem_edFinIdeal_iff_image_mem_edIdeal {E : Set UnderDiag} :
         _ = (Finset.range M).card := Set.ncard_coe_finset (Finset.range M)
         _ = M := Finset.card_range M
         _ ≤ max M K := le_max_left M K
+
+attribute [nolint defsWithUnderscore]
+  HasRamseyProperty IsDedekindInfinite IsHamelBasis IsIdealAlmostDisjoint IsIdealMadFamily
+  IsMadFamily IsMaximalIndependentCantorFamily IsMaximalIndependentFamily Pointclass
+  PointclassHasRamseyProperty SetIdeal.carrier UnderDiag boolToSet boolToSetEquiv cantorToSet
+  edFinIdeal edIdeal finSetIdeal instSetLikeSetIdeal setToBool
 
 end Papers.arxiv_2510_17399

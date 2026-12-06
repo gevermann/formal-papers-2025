@@ -53,15 +53,15 @@ Shared mathematical definitions for `arXiv:2503.10504v2` under standard Lean axi
 ## Source correspondence
 
 - `main-arxiv.tex` (`arXiv:2503.10504v2`):
-  - Section 2.2 (`\label{sec:trans_rep_types}`, `\label{fig:decomp}`, `\label{tbl:transtypes}`):
+  - Section 2.2 (Figure 3, Table 1):
     `CellColour`, `HasOrder4Subsquare`, `decompColour`, `inducedMateColour`, `MyrvoldType`,
     `MyrvoldType.typeCount`, `MyrvoldPairType`, `IsSatisfiablePairType`.
-  - Section 4.3 (`\label{sec:colour}`): `ColouredSquare`, `ColouredSquare.IsValidColouring`,
+  - Section 4.3: `ColouredSquare`, `ColouredSquare.IsValidColouring`,
     `ColouredSquare.HasMyrvoldType`, `AreColourConsistent`, `IsColouredTRP`,
     `HasMyrvoldPairType`.
-  - Section 4.4 (`\label{sec:subsquare_consistency}`): `omega1`, `omega2`,
+  - Section 4.4: `omega1`, `omega2`,
     `IsSquareSubsquareConsistentWith`, `IsSubsquareConsistentWith`, `IsSubsquareConsistent`.
-  - Section 4.5 (`\label{sec:symmetry_breaking}`, Definition 3 `\label{normal form}`):
+  - Section 4.5 (Definition 3):
     `initialRow1`, `initialRow2`, `initialRow3`, `initialRowColour`,
     `ColouredSquare.IsRowsSorted`, `IsInNormalForm`, `row_lex_lt_iff_col_zero_lt`.
 -/
@@ -784,5 +784,19 @@ theorem isInNormalForm_of_check10 (P Q : ColouredSquare)
     · exact Or.inl (funext fun j ↦ h1 j (List.mem_finRange j))
     · exact Or.inr (Or.inl (funext fun j ↦ h2 j (List.mem_finRange j)))
     · exact Or.inr (Or.inr (funext fun j ↦ h3 j (List.mem_finRange j)))
+
+attribute [nolint defsWithUnderscore]
+  fastRowOmegaWhite latinSquareOfCheck10 checkLatin10 instReprMyrvoldType instReprMyrvoldType.repr
+  MyrvoldPairType ColouredSquare.IsRowsSorted omega2 checkNormalForm10 IsSubsquareConsistent
+  HasOrder4Subsquare.omegaSubsquare checkHasMyrvoldType10 instFintypeMyrvoldType
+  IsSubsquareConsistentWith instDecidableEqCellColour MyrvoldType.sortedRowType
+  ColouredSquare.rowOmegaWhiteCount instDecidablePredIsSatisfiablePairType checkMulEq10
+  AreColourConsistent IsInNormalForm fastColDark checkColourConsistent10
+  checkSquareSubsquareConsistent10 IsSquareSubsquareConsistentWith ColouredSquare.sq
+  ColouredSquare.colDarkCount HasMyrvoldPairType IsSatisfiablePairType ColouredSquare.rowDarkCount
+  IsColouredTRP HasOrder4Subsquare fastRowDark nonWhiteSym ColouredSquare.HasMyrvoldType
+  instReprCellColour instReprCellColour.repr initialRow3 ColouredSquare.IsValidColouring omegaIdx
+  ColouredSquare.col initialRowColour decompColour initialRow2 MyrvoldType.typeCount initialRow1
+  omega1 whiteSym sigmaIdx instDecidableEqMyrvoldType inducedMateColour instFintypeCellColour
 
 end Papers.arxiv_2503_10504

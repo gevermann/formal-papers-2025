@@ -24,8 +24,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # Section 5.1 (Part 3): Probability Bounds for Good Mixing Events
 
-Formalizes Claim `\ref{cl:good}` and Lemma `\ref{lem:crucialfirststatement}` from Section 5.1 of
-`arXiv:2510.15473v1`:
+Formalizes Claim 1 (`Camera-Ready-arXiv-long.tex:1723-1730`) and Lemma 12
+(`Camera-Ready-arXiv-long.tex:1658-1662`) from Section 5.1 of `arXiv:2510.15473v1`:
 1. `cl_good_fixed`: fixed-matching concentration bound for `\cL^{(e(k))}(u)` under
    `\Gamma_g^{(e(k-1))}` and `\Gamma_\ell^{(e(k))}(u)`.
 2. `goodEventL_bad_prob_le`: random-matching bound
@@ -75,8 +75,8 @@ private lemma natDiscr_le_of_avgLoad_le {V T : Type*} [Fintype V] [Nonempty V] [
     linarith [Nat.cast_nonneg (α := ℝ) (cfg₀.load v)]
   exact hdisc_le_T.trans (hcardT.trans (mul_le_mul_of_nonneg_left hL_le hn_pos.le))
 
-/-- Claim `cl:good` for any fixed matching sequence `M` satisfying both
-`\Gamma_g^{(e(k-1))}` and `\Gamma_\ell^{(e(k))}(u)`. -/
+/-- Claim 1 (`Camera-Ready-arXiv-long.tex:1723-1730`) for any fixed matching sequence `M`
+satisfying both `\Gamma_g^{(e(k-1))}` and `\Gamma_\ell^{(e(k))}(u)`. -/
 theorem cl_good_fixed {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} (M : ℕ → Subgraph G) (hM : ∀ s, (M s).IsMatching)
     (coins : ℕ → Sym2 V → ℕ → Ω → Bool) {P : Measure Ω} [IsProbabilityMeasure P]
@@ -417,7 +417,7 @@ theorem goodEventL_bad_prob_le {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fin
         mul_le_mul_of_nonneg_right (measureReal_le_one) (by positivity)
     _ = (n ^ 5)⁻¹ := one_mul _
 
-/-- Lemma `\ref{lem:crucialfirststatement}`: for every milestone `k : ℕ`,
+/-- Lemma 12 (`Camera-Ready-arXiv-long.tex:1658-1662`): for every milestone `k : ℕ`,
 `P((goodEventE ... k)ᶜ) ≤ 2 / n^3`. -/
 theorem prob_goodEventE_compl_le {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
@@ -508,7 +508,7 @@ theorem prob_goodEventE_compl_le {V T Ω : Type*} [Fintype V] [DecidableEq V] [F
             exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hn1 (by decide))
           linarith [show 2 * ((Fintype.card V : ℝ) ^ 3)⁻¹ = 2 / (Fintype.card V : ℝ) ^ 3 by ring]
 
-/-- Lower bound form of Lemma `\ref{lem:crucialfirststatement}`:
+/-- Lower bound form of Lemma 12 (`Camera-Ready-arXiv-long.tex:1658-1662`):
 `1 - 2 / n^3 ≤ P(goodEventE ... k)`. -/
 theorem prob_goodEventE_ge {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]

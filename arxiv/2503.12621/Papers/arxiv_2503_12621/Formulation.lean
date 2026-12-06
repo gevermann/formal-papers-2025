@@ -68,17 +68,17 @@ asymptotic convergence to hard box constraints as $(p, q) \to (\infty, \infty)$.
 ## Source correspondence
 
 - `sections/0_introduction.tex` (Section 1):
-  - `\label{ocp:general_OCP}` (Eqs. (1a)–(1d)): `ContinuousOCP`, `ContinuousOCP.IsFeasible`,
+  - Continuous OCP (Eqs. (1a)–(1d)): `ContinuousOCP`, `ContinuousOCP.IsFeasible`,
     `ContinuousOCP.objective`.
-  - `\label{eq:simpleExample_OG}`: `minimalExampleOCP`, `minimalExampleOCP_optimal_const_control`.
+  - Minimal Example OCP (Section 1): `minimalExampleOCP`, `minimalExampleOCP_optimal_const_control`.
 - `sections/1_background.tex` (Section 2):
   - Section 2 preamble: `shootingStepSize`, `shootingTime`, `piecewiseConstControl`.
-  - Section 2.1, Eqs. (2a)–(2b) and (3): `irkStageResidual`, `irkStepResidual`,
+  - Section 2.1, IRK stage and step equations: `irkStageResidual`, `irkStepResidual`,
     `irkResidual_eq_zero_iff`.
-  - Section 2.2, `\label{eq:NLP_orginal}` (Eqs. (4)–(5)): `DirectShootingNLP`,
+  - Section 2.2, Direct multiple-shooting NLP: `DirectShootingNLP`,
     `DirectShootingNLP.IsFeasible`, `quadratureNLPCost`.
-  - Section 2.3, Eqs. (6)–(7) and
-    `\label{fig:EmbeddedButcherTableaus}`: `intervalErrorEstimate`,
+  - Section 2.3, Embedded error estimate and Figure 3 (Embedded Butcher tableaus):
+    `intervalErrorEstimate`,
     `intervalErrorEstimate_eq_embedded_sub_primary`, `intervalErrorEstimate_eq_h_smul_sum`,
     `errata_eq7b_missing_step_size_h`, `heunEuler_pair_order_properties`,
     `zeroNodeExtension_shooting_fsal_reuse`.
@@ -105,7 +105,7 @@ asymptotic convergence to hard box constraints as $(p, q) \to (\infty, \infty)$.
   $h \sum_{i=1}^d (\hat{b}_i - b_i) f(z_{k,i}, u_k)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_12621
 
@@ -135,7 +135,7 @@ structure ContinuousOCP (nx nu nc : ℕ) where
 
 /-- Feasibility of `(x, u)` for `ocp : ContinuousOCP nx nu nc` on `[0, ocp.tf]`: initial value
 `x(0) = x̄₀`, dynamics `x'(t) = f(x(t), u(t))`, and path constraints `0 ≤ h_j(x(t), u(t))`. -/
-def ContinuousOCP.IsFeasible {nx nu nc : ℕ} (ocp : ContinuousOCP nx nu nc)
+@[expose] def ContinuousOCP.IsFeasible {nx nu nc : ℕ} (ocp : ContinuousOCP nx nu nc)
     (x : ℝ → EuclideanSpace ℝ (Fin nx)) (u : ℝ → EuclideanSpace ℝ (Fin nu)) : Prop :=
   x 0 = ocp.x0 ∧
     (∀ t ∈ Set.Icc (0 : ℝ) ocp.tf, HasDerivAt x (ocp.dynamics (x t) (u t)) t) ∧
@@ -154,11 +154,12 @@ lemma ContinuousOCP.isFeasible_iff {nx nu nc : ℕ} (ocp : ContinuousOCP nx nu n
     ocp.IsFeasible x u ↔ x 0 = ocp.x0 ∧
       (∀ t ∈ Set.Icc (0 : ℝ) ocp.tf, HasDerivAt x (ocp.dynamics (x t) (u t)) t) ∧
       (∀ t ∈ Set.Icc (0 : ℝ) ocp.tf, ∀ j : Fin nc,
-        0 ≤ ocp.pathConstr (x t) (u t) j) := Iff.rfl
+        0 ≤ ocp.pathConstr (x t) (u t) j) := by
+  rw [ocp.isFeasible_def]
 
 /-- Bolza objective functional `(∫ t in 0..ocp.tf, l(x(t), u(t))) + E(x(ocp.tf))` of a
 continuous-time optimal control problem. -/
-noncomputable def ContinuousOCP.objective {nx nu nc : ℕ} (ocp : ContinuousOCP nx nu nc)
+@[expose] noncomputable def ContinuousOCP.objective {nx nu nc : ℕ} (ocp : ContinuousOCP nx nu nc)
     (x : ℝ → EuclideanSpace ℝ (Fin nx)) (u : ℝ → EuclideanSpace ℝ (Fin nu)) : ℝ :=
   (∫ t in (0 : ℝ)..ocp.tf, ocp.stageCost (x t) (u t)) + ocp.terminalCost (x ocp.tf)
 
@@ -176,7 +177,7 @@ lemma ContinuousOCP.objective_apply {nx nu nc : ℕ} (ocp : ContinuousOCP nx nu 
 
 /-- Scalar stiffness-induced minimal optimal control problem: minimize `1 - x(1)` subject to
 `x(0) = 1`, `x'(t) = -u x(t)` on `[0, 1]`, and control bounds `0 ≤ u ≤ 30`. -/
-noncomputable def minimalExampleOCP : ContinuousOCP 1 1 2 where
+@[expose] noncomputable def minimalExampleOCP : ContinuousOCP 1 1 2 where
   tf := 1
   x0 := !₂[1]
   stageCost := fun _ _ ↦ 0
@@ -239,7 +240,7 @@ end ContinuousTimeOCP
 section MultipleShootingNLP
 
 /-- Equidistant multiple-shooting integration step size `h = t_f / N`. -/
-noncomputable def shootingStepSize (tf : ℝ) (N : ℕ) : ℝ := tf / (N : ℝ)
+@[expose] noncomputable def shootingStepSize (tf : ℝ) (N : ℕ) : ℝ := tf / (N : ℝ)
 
 /-- Definitional unfolding of `shootingStepSize`. -/
 lemma shootingStepSize_def (tf : ℝ) (N : ℕ) : shootingStepSize tf N = tf / (N : ℝ) := rfl
@@ -258,7 +259,7 @@ lemma shootingStepSize_pos {tf : ℝ} (htf : 0 < tf) {N : ℕ} (hN : 0 < N) :
   div_pos htf (Nat.cast_pos.mpr hN)
 
 /-- Shooting grid time node `t_k = k * (t_f / N)` on an `N`-interval equidistant mesh. -/
-noncomputable def shootingTime (tf : ℝ) (N k : ℕ) : ℝ := (k : ℝ) * shootingStepSize tf N
+@[expose] noncomputable def shootingTime (tf : ℝ) (N k : ℕ) : ℝ := (k : ℝ) * shootingStepSize tf N
 
 /-- Definitional unfolding of `shootingTime`. -/
 lemma shootingTime_def (tf : ℝ) (N : ℕ) :
@@ -296,7 +297,7 @@ theorem shootingTime_mem_Icc {tf : ℝ} (htf : 0 ≤ tf) {N k : ℕ} (hk : k ≤
 
 /-- Piecewise-constant control parametrization `u(t) = u_k` on `[t_k, t_{k+1})` for
 `k ∈ {0, ..., N - 1}` (and `0` outside `[0, t_f)`). -/
-noncomputable def piecewiseConstControl {U : Type*} [AddCommMonoid U] {N : ℕ}
+@[expose] noncomputable def piecewiseConstControl {U : Type*} [AddCommMonoid U] {N : ℕ}
     (tf : ℝ) (u : Fin N → U) (t : ℝ) : U :=
   ∑ k : Fin N,
     if t ∈ Set.Ico (shootingTime tf N k) (shootingTime tf N (k + 1)) then u k else 0
@@ -337,7 +338,7 @@ theorem piecewiseConstControl_eq_of_mem {U : Type*} [AddCommMonoid U] {N : ℕ}
 
 /-- Internal stage residual `x_k + h ∑_j a_{ij} f(z_{k,j}, u_k) - z_{k,i}` of a `d`-stage
 Runge–Kutta step on interval `k`. -/
-def irkStageResidual {X U : Type*} [AddCommGroup X] [Module ℝ X] {d : ℕ}
+@[expose] def irkStageResidual {X U : Type*} [AddCommGroup X] [Module ℝ X] {d : ℕ}
     (T : ButcherTableau d) (f : X → U → X) (h : ℝ)
     (xk : X) (uk : U) (zk : Fin d → X) : Fin d → X :=
   fun i ↦ xk + h • ∑ j : Fin d, T.matrix i j • f (zk j) uk - zk i
@@ -358,7 +359,7 @@ lemma irkStageResidual_apply {X U : Type*} [AddCommGroup X] [Module ℝ X] {d : 
 
 /-- Continuity step residual `x_k + h ∑_i b_i f(z_{k,i}, u_k) - x_{k+1}` of a `d`-stage
 Runge–Kutta step on interval `k`. -/
-def irkStepResidual {X U : Type*} [AddCommGroup X] [Module ℝ X] {d : ℕ}
+@[expose] def irkStepResidual {X U : Type*} [AddCommGroup X] [Module ℝ X] {d : ℕ}
     (T : ButcherTableau d) (f : X → U → X) (h : ℝ)
     (xk xnext : X) (uk : U) (zk : Fin d → X) : X :=
   xk + h • ∑ i : Fin d, T.weights i • f (zk i) uk - xnext
@@ -419,8 +420,8 @@ structure DirectShootingNLP (nx nu nc d N : ℕ) where
 /-- Feasibility of shooting nodes `x`, stage variables `z`, and piecewise-constant controls `u`
 for `nlp : DirectShootingNLP nx nu nc d N`: positive interval count `0 < N`, initial value
 `x_0 = x̄₀`, Runge–Kutta stage equations, shooting continuity `x_{k+1} = Φ^{out}(x_k, u_k, z_k)`,
-and path constraints `0 ≤ h_j(x_k, u_k)`. -/
-def DirectShootingNLP.IsFeasible {nx nu nc d N : ℕ} (nlp : DirectShootingNLP nx nu nc d N)
+and path constraints `0 ≤ h_j(x_k, u_k)` and `0 ≤ h_j(z_{k,i}, u_k)` across nodes and stages. -/
+@[expose] def DirectShootingNLP.IsFeasible {nx nu nc d N : ℕ} (nlp : DirectShootingNLP nx nu nc d N)
     (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
     (z : Fin N → Fin d → EuclideanSpace ℝ (Fin nx))
     (u : Fin N → EuclideanSpace ℝ (Fin nu)) : Prop :=
@@ -429,7 +430,8 @@ def DirectShootingNLP.IsFeasible {nx nu nc d N : ℕ} (nlp : DirectShootingNLP n
       (fun s ↦ nlp.ocp.dynamics s (u k)) (shootingStepSize nlp.ocp.tf N) (x k.castSucc) (z k)) ∧
     (∀ k : Fin N, x k.succ = nlp.tableau.toButcherTableau.stageOut
       (fun s ↦ nlp.ocp.dynamics s (u k)) (shootingStepSize nlp.ocp.tf N) (x k.castSucc) (z k)) ∧
-    (∀ k : Fin N, ∀ j : Fin nc, 0 ≤ nlp.ocp.pathConstr (x k.castSucc) (u k) j)
+    (∀ k : Fin N, ∀ j : Fin nc, 0 ≤ nlp.ocp.pathConstr (x k.castSucc) (u k) j) ∧
+    (∀ k : Fin N, ∀ i : Fin d, ∀ j : Fin nc, 0 ≤ nlp.ocp.pathConstr (z k i) (u k) j)
 
 /-- Definitional unfolding of `DirectShootingNLP.IsFeasible`. -/
 lemma DirectShootingNLP.isFeasible_def {nx nu nc d N : ℕ} (nlp : DirectShootingNLP nx nu nc d N) :
@@ -440,7 +442,9 @@ lemma DirectShootingNLP.isFeasible_def {nx nu nc d N : ℕ} (nlp : DirectShootin
       (∀ k : Fin N, x k.succ = nlp.tableau.toButcherTableau.stageOut
         (fun s ↦ nlp.ocp.dynamics s (u k))
         (shootingStepSize nlp.ocp.tf N) (x k.castSucc) (z k)) ∧
-      (∀ k : Fin N, ∀ j : Fin nc, 0 ≤ nlp.ocp.pathConstr (x k.castSucc) (u k) j) := rfl
+      (∀ k : Fin N, ∀ j : Fin nc, 0 ≤ nlp.ocp.pathConstr (x k.castSucc) (u k) j) ∧
+      (∀ k : Fin N, ∀ i : Fin d, ∀ j : Fin nc,
+        0 ≤ nlp.ocp.pathConstr (z k i) (u k) j) := rfl
 
 /-- Characterization of `DirectShootingNLP.IsFeasible`. -/
 @[simp, grind =]
@@ -455,7 +459,10 @@ lemma DirectShootingNLP.isFeasible_iff {nx nu nc d N : ℕ} (nlp : DirectShootin
       (∀ k : Fin N, x k.succ = nlp.tableau.toButcherTableau.stageOut
         (fun s ↦ nlp.ocp.dynamics s (u k))
         (shootingStepSize nlp.ocp.tf N) (x k.castSucc) (z k)) ∧
-      (∀ k : Fin N, ∀ j : Fin nc, 0 ≤ nlp.ocp.pathConstr (x k.castSucc) (u k) j) := Iff.rfl
+      (∀ k : Fin N, ∀ j : Fin nc, 0 ≤ nlp.ocp.pathConstr (x k.castSucc) (u k) j) ∧
+      (∀ k : Fin N, ∀ i : Fin d, ∀ j : Fin nc,
+        0 ≤ nlp.ocp.pathConstr (z k i) (u k) j) := by
+  rw [nlp.isFeasible_def]
 
 /-- Equivalence between `DirectShootingNLP.IsFeasible` and the implicit Runge–Kutta residual
 formulation `G_IRK(x_k, x_{k+1}, u_k, z_k) = 0`. -/
@@ -470,14 +477,16 @@ theorem DirectShootingNLP.isFeasible_iff_irkResidual {nx nu nc d N : ℕ}
             (shootingStepSize nlp.ocp.tf N) (x k.castSucc) (u k) (z k) = 0 ∧
           irkStepResidual nlp.tableau.toButcherTableau nlp.ocp.dynamics
             (shootingStepSize nlp.ocp.tf N) (x k.castSucc) (x k.succ) (u k) (z k) = 0) ∧
-      (∀ k : Fin N, ∀ j : Fin nc, 0 ≤ nlp.ocp.pathConstr (x k.castSucc) (u k) j) := by
+      (∀ k : Fin N, ∀ j : Fin nc, 0 ≤ nlp.ocp.pathConstr (x k.castSucc) (u k) j) ∧
+      (∀ k : Fin N, ∀ i : Fin d, ∀ j : Fin nc,
+        0 ≤ nlp.ocp.pathConstr (z k i) (u k) j) := by
   rw [nlp.isFeasible_iff]
   simp_rw [irkResidual_eq_zero_iff, forall_and]
   tauto
 
 /-- Runge–Kutta quadrature discretization of the continuous Bolza objective functional over `N`
 multiple-shooting intervals with step size `h = t_f / N` and quadrature weights `T.weights`. -/
-noncomputable def quadratureNLPCost {nx nu nc d : ℕ}
+@[expose] noncomputable def quadratureNLPCost {nx nu nc d : ℕ}
     (ocp : ContinuousOCP nx nu nc) (T : ButcherTableau d) (N : ℕ)
     (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
     (z : Fin N → Fin d → EuclideanSpace ℝ (Fin nx))
@@ -514,7 +523,7 @@ section EmbeddedErrorEstimator
 
 /-- Local integration error estimate `ê_k(x_k, u_k, z_k) = x̂_{k+1} - x_{k+1}` on a single
 multiple-shooting interval for an embedded Runge–Kutta tableau `E`. -/
-def intervalErrorEstimate {X U : Type*} [AddCommGroup X] [Module ℝ X] {d : ℕ}
+@[expose] def intervalErrorEstimate {X U : Type*} [AddCommGroup X] [Module ℝ X] {d : ℕ}
     (E : EmbeddedButcherTableau d) (f : X → U → X) (h : ℝ) (xk : X) (uk : U) (zk : Fin d → X) :
     X :=
   E.errorEstimate (fun s ↦ f s uk) h xk zk
@@ -667,7 +676,7 @@ section GeneralizedNormRegularization
 
 /-- Stacked embedded error vector `Ê(w) = [ê_0, ..., ê_{N-1}]^T` indexed over
 `(k, i) : Fin N × Fin nx`. -/
-def stackedErrorVector {nx nu d N : ℕ} (E : EmbeddedButcherTableau d)
+@[expose] def stackedErrorVector {nx nu d N : ℕ} (E : EmbeddedButcherTableau d)
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nu) → EuclideanSpace ℝ (Fin nx))
     (h : ℝ) (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
     (z : Fin N → Fin d → EuclideanSpace ℝ (Fin nx))
@@ -706,7 +715,7 @@ theorem stackedErrorVector_eq_zero_iff {nx nu d N : ℕ} (E : EmbeddedButcherTab
 
 /-- Single-tuning normalized error bound `E_max(e_max) = e_max · [ω, ..., ω]^T` determined by a
 scalar relative error tolerance `e_max` and a state scaling vector `ω ∈ ℝ^{n_x}`. -/
-def singleTuningErrorBound {nx : ℕ} (N : ℕ) (emax : ℝ) (ω : EuclideanSpace ℝ (Fin nx)) :
+@[expose] def singleTuningErrorBound {nx : ℕ} (N : ℕ) (emax : ℝ) (ω : EuclideanSpace ℝ (Fin nx)) :
     Fin N × Fin nx → ℝ :=
   fun ki ↦ emax * ω ki.2
 
@@ -729,7 +738,7 @@ lemma singleTuningErrorBound_pos {nx : ℕ} (N : ℕ) {emax : ℝ} (hemax : 0 < 
 
 /-- Generalized `(p, q)`-norm integration error regularization penalty
 `φ(w; E_max, p, q) = ‖diag(E_max)⁻¹ Ê(w)‖_p^q`. -/
-noncomputable def errorRegularizationCost {nx nu d N : ℕ} (E : EmbeddedButcherTableau d)
+@[expose] noncomputable def errorRegularizationCost {nx nu d N : ℕ} (E : EmbeddedButcherTableau d)
     (f : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nu) → EuclideanSpace ℝ (Fin nx))
     (h : ℝ) (Emax : Fin N × Fin nx → ℝ) (p q : ℝ)
     (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
@@ -780,7 +789,7 @@ theorem errorRegularizationCost_eq_zero_iff {nx nu d N : ℕ} (E : EmbeddedButch
 
 /-- Regularized NLP objective `J(w) + φ(w; E_max, p, q)` for a direct multiple-shooting NLP
 `nlp : DirectShootingNLP nx nu nc d N`. -/
-noncomputable def DirectShootingNLP.regularizedObjective {nx nu nc d N : ℕ}
+@[expose] noncomputable def DirectShootingNLP.regularizedObjective {nx nu nc d N : ℕ}
     (nlp : DirectShootingNLP nx nu nc d N) (Emax : Fin N × Fin nx → ℝ) (p q : ℝ)
     (x : Fin (N + 1) → EuclideanSpace ℝ (Fin nx))
     (z : Fin N → Fin d → EuclideanSpace ℝ (Fin nx))
@@ -813,7 +822,9 @@ theorem DirectShootingNLP.nlpCost_le_regularizedObjective {nx nu nc d N : ℕ}
     (z : Fin N → Fin d → EuclideanSpace ℝ (Fin nx))
     (u : Fin N → EuclideanSpace ℝ (Fin nu)) :
     nlp.nlpCost x z u ≤ nlp.regularizedObjective Emax p q x z u :=
-  le_add_of_nonneg_right (errorRegularizationCost_nonneg _ _ _ _ _ _ _ _ _)
+  le_add_of_nonneg_right
+    (errorRegularizationCost_nonneg nlp.tableau nlp.ocp.dynamics
+      (shootingStepSize nlp.ocp.tf N) Emax p q x z u)
 
 /-- Exact scaling law with respect to the single tuning parameter `emax > 0` for `0 < p`:
 `errorRegularizationCost E f h (singleTuningErrorBound N emax ω) p q x z u = emax ^ (-q) * ...`. -/
@@ -1060,7 +1071,7 @@ theorem exists_nondegenerate_regularized_shooting_witness :
     singleTuningErrorBound_pos 2 (by norm_num) fun i ↦ by fin_cases i <;> simp [ω]
   have hfeas : nlp.IsFeasible x z u := by
     rw [nlp.isFeasible_iff]
-    refine ⟨by norm_num, rfl, fun k ↦ ?_, fun k ↦ ?_, fun k j ↦ ?_⟩
+    refine ⟨by norm_num, rfl, fun k ↦ ?_, fun k ↦ ?_, fun k j ↦ ?_, fun k i j ↦ ?_⟩
     · rw [heunEulerTableau_toButcherTableau]
       exact heunTableau.isStageSolution_explicitStages heunTableau_isExplicit
         (fun s ↦ ocp.dynamics s (u k)) (shootingStepSize ocp.tf 2) (x k.castSucc)
@@ -1069,6 +1080,7 @@ theorem exists_nondegenerate_regularized_shooting_witness :
         heunTableau_explicitStep_eq_heunStep, heunStep_apply]
       fin_cases k <;> ext i <;> fin_cases i <;>
         simp [nlp, ocp, x, u, shootingStepSize_apply] <;> norm_num
+    · fin_cases k <;> fin_cases j <;> simp [nlp, ocp, u]; norm_num
     · fin_cases k <;> fin_cases j <;> simp [nlp, ocp, u]; norm_num
   have herr_k : ∀ k : Fin 2, intervalErrorEstimate nlp.tableau nlp.ocp.dynamics
       (shootingStepSize nlp.ocp.tf 2) (x k.castSucc) (u k) (z k) ≠ 0 := by

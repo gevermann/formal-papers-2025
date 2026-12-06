@@ -16,7 +16,8 @@ module
 
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Papers.arxiv_2510_24293.MarkedPointProcess
-public import Papers.arxiv_2510_24293.VolterraKernel
+
+import Papers.arxiv_2510_24293.VolterraKernel
 
 /-!
 # Marked Hawkes Kernels and Picard Thinning Fixed-Point Construction
@@ -50,7 +51,7 @@ locally finite integer-valued fixed points (`arXiv:2510.24293v1`, Sections 2.1 a
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
@@ -188,7 +189,7 @@ theorem hawkesIntensityOfMeasure_pointMeasure_eq_sum_range {Ω 𝒳 : Type*} [Me
     · simp
 
 /-- Marked Hawkes intensity kernel
-$\kappa(t, A) = \lambda(t)\,\mathbb{Q}(A)$ (`\eqref{eq:kappa-G}`, `\eqref{j-9-1}`). -/
+$\kappa(t, A) = \lambda(t)\,\mathbb{Q}(A)$ (`(2.3)`, `(3.19)`). -/
 def hawkesKernelOfMeasure {𝒳 : Type*} [MeasurableSpace 𝒳] (m : ℝ) (f : ℝ × 𝒳 → ℝ)
     (Q : Measure 𝒳) (ν : Measure (ℝ × 𝒳)) (t : ℝ) (A : Set 𝒳) : ℝ :=
   hawkesIntensityOfMeasure m f ν t * Q.real A
@@ -536,12 +537,13 @@ def hawkesThinIter {𝒳 : Type*} [MeasurableSpace 𝒳] (m : ℝ) (f : ℝ × �
 /-- Zero-th Picard thinning iterate `hawkesThinIter m f μ 0 = 0`. -/
 @[simp] theorem hawkesThinIter_zero {𝒳 : Type*} [MeasurableSpace 𝒳] (m : ℝ) (f : ℝ × 𝒳 → ℝ)
     (μ : Measure (ℝ × (𝒳 × ℝ))) :
-    hawkesThinIter m f μ 0 = 0 := rfl
+    hawkesThinIter m f μ 0 = 0 := by rfl
 
 /-- Successor step of the Picard thinning iterate `hawkesThinIter`. -/
 theorem hawkesThinIter_succ {𝒳 : Type*} [MeasurableSpace 𝒳] (m : ℝ) (f : ℝ × 𝒳 → ℝ)
     (μ : Measure (ℝ × (𝒳 × ℝ))) (k : ℕ) :
-    hawkesThinIter m f μ (k + 1) = hawkesThinStep m f (truncCfg μ) (hawkesThinIter m f μ k) := rfl
+    hawkesThinIter m f μ (k + 1) = hawkesThinStep m f (truncCfg μ) (hawkesThinIter m f μ k) := by
+  rfl
 
 /-- Unconditional monotonicity of `hawkesThinStep` in the driving point measure. -/
 theorem hawkesThinStep_mono_le {𝒳 : Type*} [MeasurableSpace 𝒳] (m : ℝ) (f : ℝ × 𝒳 → ℝ)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wataru Nozawa, "Mean-Field Analysis and Optimal
-   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038,
+   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038v1,
    https://arxiv.org/abs/2512.22038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,15 +22,15 @@ public import TauCeti.Probability.Process.EmpiricalMeasure
 # Wasserstein Moment Lipschitz Bounds and Particle System Primitives
 
 Formalization of the Wasserstein-2 moment Lipschitz bounds and empirical-measure foundations in
-Appendix `\ref{app:propagation_of_chaos}` of Wataru Nozawa, *Mean-Field Analysis and Optimal
-Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`,
+Appendix A.3 of Wataru Nozawa, *Mean-Field Analysis and Optimal
+Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038v1`,
 `main_1225.tex`), covering:
 - Second-moment functionals (`meanSqRating`, `meanCrossMoment`, `ratingVar`, `skillRatingCov`,
   `skillRatingCorrOfMeasure`) and their `W₂`-Lipschitz continuity on moment-bounded sets
-  (Lemma `\ref{lem:moment_w2_lip}`, `\eqref{eq:moment_lip_examples}`).
+  (Lemma A.4, Eq. (35)).
 - Canonical empirical-measure error functionals (`empW2SqError`, `alphaN`), empirical `W₂`
   coupling bounds, discrete Grönwall recursion, and the interacting `N`-particle trajectory
-  `particleTraj`. Exchangeability preservation and Proposition `\ref{prop:quant_poc}` are proved
+  `particleTraj`. Exchangeability preservation and Proposition A.5 are proved
   in `Papers.arxiv_2512_22038.PropagationOfChaosEstimate`.
 
 ## Main declarations (`Papers.arxiv_2512_22038.MeanFieldRating`)
@@ -41,7 +41,7 @@ Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`,
   `continuous_w2Dist_particleEmpiricalMeasure`, `empiricalCoupling`,
   `isCoupling_empiricalCoupling`, `meanSqRating`, `meanCrossMoment`, `ratingVar`,
   `skillRatingCov`, `skillRatingCorrOfMeasure`.
-* **`W₂`-Lipschitz bounds for second moments (Lemma `\ref{lem:moment_w2_lip}`)**:
+* **`W₂`-Lipschitz bounds for second moments (Lemma A.4)**:
   `abs_meanSqRating_sub_le`, `abs_meanCrossMoment_sub_le`, `abs_ratingVar_sub_le`,
   `abs_skillRatingCov_sub_le`, `abs_skillRatingCorrOfMeasure_sub_le`.
 * **Empirical-measure error, Grönwall bound, and particle trajectory**:
@@ -52,12 +52,10 @@ Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`,
 ## Source correspondence
 
 * `main_1225.tex`:
-  * Appendix `\ref{app:propagation_of_chaos}`, Lemma `\ref{lem:moment_w2_lip}`
-    (`\eqref{eq:moment_lip_examples}`, lines 1212–1235): `abs_meanSqRating_sub_le`,
+  * Appendix A.3, Lemma A.4 (Eq. (35), lines 1212–1235): `abs_meanSqRating_sub_le`,
     `abs_meanCrossMoment_sub_le`, `abs_ratingVar_sub_le`, `abs_skillRatingCov_sub_le`,
     `abs_skillRatingCorrOfMeasure_sub_le`.
-  * Appendix `\ref{app:propagation_of_chaos}`, `\eqref{eq:poc_update}`, and Proposition
-    `\ref{prop:quant_poc}` primitives (lines 1170–1280):
+  * Appendix A.3, Eq. (31), and Proposition A.5 primitives (lines 1170–1280):
     `w2Dist_particleEmpiricalMeasure_sq_le`, `expected_w2Dist_sq_le_two_mul`,
     `discrete_gronwall_linear`, `empW2SqError`, `alphaN`, `integral_w2Dist_sq_eq_empW2SqError`,
     `particleTraj`.
@@ -67,7 +65,7 @@ Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22038.MeanFieldRating
 
@@ -82,7 +80,7 @@ noncomputable def w2Dist {X : Type*} [EDist X] [MeasurableSpace X] (μ ν : Meas
 
 /-- Definitional unfolding of `w2Dist`. -/
 theorem w2Dist_def {X : Type*} [EDist X] [MeasurableSpace X] (μ ν : Measure X) :
-    w2Dist μ ν = (TauCeti.wassersteinEDist 2 μ ν).toReal := rfl
+    w2Dist μ ν = (TauCeti.wassersteinEDist 2 μ ν).toReal := by rfl
 
 /-- Nonnegativity of `w2Dist`. -/
 theorem w2Dist_nonneg {X : Type*} [EDist X] [MeasurableSpace X] (μ ν : Measure X) :
@@ -95,7 +93,7 @@ noncomputable def particleEmpiricalMeasure {X : Type*} [MeasurableSpace X] {N : 
 
 /-- Definitional unfolding of `particleEmpiricalMeasure`. -/
 theorem particleEmpiricalMeasure_def {X : Type*} [MeasurableSpace X] {N : ℕ} (z : Fin N → X) :
-    particleEmpiricalMeasure z = (N : ℝ≥0∞)⁻¹ • ∑ i : Fin N, Measure.dirac (z i) := rfl
+    particleEmpiricalMeasure z = (N : ℝ≥0∞)⁻¹ • ∑ i : Fin N, Measure.dirac (z i) := by rfl
 
 instance isProbabilityMeasure_particleEmpiricalMeasure {X : Type*} [MeasurableSpace X] {N : ℕ}
     [NeZero N] (z : Fin N → X) : IsProbabilityMeasure (particleEmpiricalMeasure z) where
@@ -960,7 +958,7 @@ noncomputable def empW2SqError (μ : Measure (EuclideanSpace ℝ (Fin 2))) (N : 
 theorem empW2SqError_def (μ : Measure (EuclideanSpace ℝ (Fin 2))) (N : ℕ) :
     empW2SqError μ N =
       ∫ x : Fin N → EuclideanSpace ℝ (Fin 2),
-        w2Dist (particleEmpiricalMeasure x) μ ^ 2 ∂(Measure.pi fun _ : Fin N ↦ μ) := rfl
+        w2Dist (particleEmpiricalMeasure x) μ ^ 2 ∂(Measure.pi fun _ : Fin N ↦ μ) := by rfl
 
 /-- Nonnegativity of `empW2SqError`. -/
 theorem empW2SqError_nonneg (μ : Measure (EuclideanSpace ℝ (Fin 2))) (N : ℕ) :
@@ -968,7 +966,7 @@ theorem empW2SqError_nonneg (μ : Measure (EuclideanSpace ℝ (Fin 2))) (N : ℕ
   integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- Finite-horizon empirical-measure error `α_N(T) = sup_{0 ≤ t ≤ T} 𝔼[W₂²(μ̄_t^N, μ_t)]`
-(Proposition `\ref{prop:quant_poc}`). -/
+(Proposition A.5). -/
 noncomputable def alphaN (μ : ℕ → Measure (EuclideanSpace ℝ (Fin 2))) (T N : ℕ) : ℝ :=
   Finset.sup' (Finset.range (T + 1)) ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ T)⟩
     (fun t ↦ empW2SqError (μ t) N)
@@ -977,7 +975,7 @@ noncomputable def alphaN (μ : ℕ → Measure (EuclideanSpace ℝ (Fin 2))) (T 
 theorem alphaN_def (μ : ℕ → Measure (EuclideanSpace ℝ (Fin 2))) (T N : ℕ) :
     alphaN μ T N =
       Finset.sup' (Finset.range (T + 1)) ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ T)⟩
-        (fun t ↦ empW2SqError (μ t) N) := rfl
+        (fun t ↦ empW2SqError (μ t) N) := by rfl
 
 /-- Nonnegativity of `alphaN`. -/
 theorem alphaN_nonneg (μ : ℕ → Measure (EuclideanSpace ℝ (Fin 2))) (T N : ℕ) :
@@ -1022,7 +1020,7 @@ theorem integral_w2Dist_sq_eq_empW2SqError {Ω : Type*} [MeasurableSpace Ω] {P 
 
 /-! ### Interacting Particle Trajectory and Exchangeability Preservation -/
 
-/-- Finite-horizon interacting `N`-particle trajectory generated by `\eqref{eq:poc_update}`:
+/-- Finite-horizon interacting `N`-particle trajectory generated by Eq. (31):
 `Z_{i,t+1} = Φ_t(Z_{i,t}, μ_t^N, ε_{i,t})` for `t < T`, held constant for `t ≥ T`. -/
 noncomputable def particleTraj {Ω Ξ : Type*} {N T : ℕ}
     (Φ : ℕ → EuclideanSpace ℝ (Fin 2) → Measure (EuclideanSpace ℝ (Fin 2)) → Ξ →
@@ -1045,9 +1043,9 @@ theorem particleTraj_zero {Ω Ξ : Type*} {N T : ℕ}
       EuclideanSpace ℝ (Fin 2))
     (Z₀ : Ω → Fin N → EuclideanSpace ℝ (Fin 2))
     (ε : Ω → Fin T → Fin N → Ξ) (i : Fin N) (ω : Ω) :
-    particleTraj Φ Z₀ ε 0 i ω = Z₀ ω i := rfl
+    particleTraj Φ Z₀ ε 0 i ω = Z₀ ω i := by rfl
 
-/-- One-step update equation `\eqref{eq:poc_update}` for `particleTraj` when `t < T`. -/
+/-- One-step update equation Eq. (31) for `particleTraj` when `t < T`. -/
 theorem particleTraj_succ_of_lt {Ω Ξ : Type*} {N T : ℕ}
     (Φ : ℕ → EuclideanSpace ℝ (Fin 2) → Measure (EuclideanSpace ℝ (Fin 2)) → Ξ →
       EuclideanSpace ℝ (Fin 2))

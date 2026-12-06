@@ -6,7 +6,7 @@ The notes below record two minor boundary/notation discrepancies observed in the
 
 ### 1. Strict vs. Non-Strict Threshold Inequality in Lemma 2 (Eq. (7))
 
-- **Compiled Location**: `main.tex`, Section 2.1.1, Lemma 2 (`\label{lem:optimal}`, lines 199–206, Eq. (7)).
+- **Compiled Location**: `main.tex`, Section 2.1.1, Lemma 2 (lines 199–206, Eq. (7)).
 - **Source Statement**: Lemma 2 defines the maximizing adaptive strategy $h_k^*(y_1, \ldots, y_{k-1})$ for a fixed input-output pair $(a, b) \in \mathcal{X} \times \mathcal{Y}$ by comparing the cumulative deviation $|s_{k-1}(y^{k-1}, \mathbf{h})|$ against $n\mu$ using a **strict** inequality:
   $$h_k^*(y_1,\ldots, y_{k-1}) = \begin{cases} a, & \text{if } |s_{k-1}(y^{k-1}, \mathbf{h})| < n\mu, \\ \neq a, & \text{otherwise}, \end{cases}$$
   where $\neq a$ indicates any symbol other than $a$.
@@ -42,7 +42,6 @@ Two minor boundary/index discrepancies in the compiled source preprint (the stri
 
 | Module | Source Correspondence | Main Declarations |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2507_16384.lean`](Papers/arxiv_2507_16384/) | Root module | Re-exports all eight submodules in `Papers.arxiv_2507_16384` |
 | [`FeedbackTypes.lean`](Papers/arxiv_2507_16384/FeedbackTypes.lean) | Notation & Section 2 (`main.tex:121-206`) | `empCount`, `empType`, `jointEmpType`, `tripleEmpType`, `FeedbackStrategy`, `feedbackOutputPMF`, `prefixScore`, `feedbackScore`, `feedbackExceedProb`, `optimalStrategy`, `strictThresholdStrategy_not_maximizer` |
 | [`TreeOptimality.lean`](Papers/arxiv_2507_16384/TreeOptimality.lean) | Section 2.1.1 & Appendix A (`main.tex:207-310`, `597-659`) | `LabeledTree`, `strategyTreeEquiv`, `IsWellOrdered`, `augmentTree`, `expected_treeSuccessProb_augmentTree`, `wellOrderedPotential`, `exists_isWellOrdered_treeSuccessProb_le` |
 | [`OptimalStrategy.lean`](Papers/arxiv_2507_16384/OptimalStrategy.lean) | Section 2.1.1, Lemma 2 (`main.tex:199-206`, `320-331`) | `treeSuccessProb_le_optimalStrategy_of_isWellOrdered`, `optimalStrategy_maximizes_feedbackExceedProb` |
@@ -50,7 +49,8 @@ Two minor boundary/index discrepancies in the compiled source preprint (the stri
 | [`ISACModel.lean`](Papers/arxiv_2507_16384/ISACModel.lean) | Section 3, Definition 1 & Appendix B (`main.tex:375-467`, `743-758`) | `ISACCode`, `augSDMCChannel`, `liftFeedbackStrategy`, `isacJointPMF`, `IsISACAchievable`, `optimalStateEstimator`, `isacExcessDistProb_optimalStateEstimator_le`, `goodMessages`, `card_goodMessages_ge` |
 | [`ISACConverse.lean`](Papers/arxiv_2507_16384/ISACConverse.lean) | Section 3.1 & Appendix C (`main.tex:448-510`, `772-801`) | `isacTypicalSet`, `isacTypicalProb`, `delta_lower_bound`, `expurgatedJointPMF`, `tildeYAvgPMF`, `rate_fano_upper_bound` |
 | [`ISACSubsequenceLimit.lean`](Papers/arxiv_2507_16384/ISACSubsequenceLimit.lean) | Section 3.1, Lemma 3 & Appendix D (`main.tex:525-533`, `805-910`) | `expurgatedAvgTripleType`, `abs_expurgatedAvgTripleType_sub_le`, `condEntropyRVReal_tildeY_ge`, `lemma3_subsequence_limit` |
-| [`ISACMainTheorem.lean`](Papers/arxiv_2507_16384/ISACMainTheorem.lean) | Section 3, Theorem 1 & Remark 2 (`main.tex:414-432`, `433-554`) | `isac_converse`, `isac_converse_eq`, `isac_converse_fails_when_eps_add_delta_ge_one` |
+| [`ISACMainTheorem.lean`](Papers/arxiv_2507_16384/ISACMainTheorem.lean) | Section 3, Theorem 1 & Remark 2 (`main.tex:414-428`, `433-554`) | `isac_converse`, `isac_converse_eq`, `isac_converse_fails_when_eps_add_delta_ge_one` |
+| [`ISACDegradedFeedback.lean`](Papers/arxiv_2507_16384/ISACDegradedFeedback.lean) | Section 3, Remark 3 (`main.tex:430-432`) | `DegradedISACCode`, `IsDegradedISACAchievable`, `IsDetDegradedISACAchievable`, `degraded_isac_converse`, `degraded_isac_converse_eq`, `det_degraded_isac_converse`, `det_degraded_isac_converse_eq`, `det_degraded_isac_converse_fails_when_eps_add_delta_ge_one`, `degraded_isac_converse_fails_when_eps_add_delta_ge_one` |
 
 ## Upstream Carrier Reuse
 

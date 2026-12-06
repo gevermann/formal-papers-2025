@@ -20,11 +20,11 @@ Concrete low-dimensional examples and dichotomy witness from Martin Hanke and Ot
 *Addendum on data driven regularization by projection* (`arXiv:2508.07709v1`), verified under
 standard Lean axioms:
 
-- **Two-sample dichotomy witness (`\label{Fig1}`, `p = n = 2`, `p' = 1`)**:
+- **Two-sample dichotomy witness (Figure 1, `p = n = 2`, `p' = 1`)**:
   `exists_two_independent_samples_dichotomy_witness` in `EuclideanSpace ℝ (Fin 2)`.
-- **Example A.1 (`\label{Ex1}`, `p = 2`, `p' = 1 = p - 1`)**: `exampleA1Sample` in
+- **Example A.1 (`p = 2`, `p' = 1 = p - 1`)**: `exampleA1Sample` in
   `EuclideanSpace ℝ (Fin 3)` with `x₀ = e₀`, `x₁ = e₁`, and `x₂ = 5 • e₁ - 4 • e₀`.
-- **Example A.2 (`\label{Ex2}`, `p = 2`, `p' = 2 = p` with `sampleMean ≠ 0`)**:
+- **Example A.2 (`p = 2`, `p' = 2 = p` with `sampleMean ≠ 0`)**:
   `exampleA2Sample` in `EuclideanSpace ℝ (Fin 3)` with `x₀ = e₀`, `x₁ = e₁`, and
   `x₂ = 2 • (e₁ + e₀)`.
 -/
@@ -35,7 +35,7 @@ open scoped BigOperators InnerProductSpace
 
 namespace Papers.arxiv_2508_07709
 
-/-! ### 1. Two-Sample Affine-Subspace Dichotomy Witness (`\label{Fig1}`) -/
+/-! ### 1. Two-Sample Affine-Subspace Dichotomy Witness (Figure 1) -/
 
 /-- Concrete two-dimensional witness for `two_independent_samples_dichotomy`: two linearly
 independent vectors in `EuclideanSpace ℝ (Fin 2)` have non-vanishing sample mean,
@@ -62,7 +62,7 @@ theorem exists_two_independent_samples_dichotomy_witness :
   obtain ⟨hsamp, hcov, _, hssub⟩ := two_independent_samples_dichotomy hx
   exact ⟨x, hmean, hx, hcov, hsamp, hssub⟩
 
-/-! ### 2. Concrete Rank-Sharpness Examples (`\label{Ex1}`, `\label{Ex2}`) -/
+/-! ### 2. Concrete Rank-Sharpness Examples (Examples A.1 and A.2) -/
 
 section ConcreteExamples
 
@@ -93,6 +93,7 @@ private lemma sampleRank_eq_two_of_stdPlanePair {x : Fin 3 → EuclideanSpace �
 
 /-- Three-vector sample in `EuclideanSpace ℝ (Fin 3)` with `x₀ = e₀`, `x₁ = e₁`, and
 `x₂ = 5 • e₁ - 4 • e₀`, attaining `covarianceRank = 1 = sampleRank - 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleA1Sample : Fin 3 → EuclideanSpace ℝ (Fin 3)
   | 0 => EuclideanSpace.single 0 1
   | 1 => EuclideanSpace.single 1 1
@@ -174,6 +175,7 @@ theorem covarianceRank_exampleA1Sample_eq_sampleRank_sub_one :
 
 /-- Three-vector sample in `EuclideanSpace ℝ (Fin 3)` with `x₀ = e₀`, `x₁ = e₁`, and
 `x₂ = 2 • (e₁ + e₀)`, attaining `covarianceRank = 2 = sampleRank` despite `sampleMean ≠ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleA2Sample : Fin 3 → EuclideanSpace ℝ (Fin 3)
   | 0 => EuclideanSpace.single 0 1
   | 1 => EuclideanSpace.single 1 1

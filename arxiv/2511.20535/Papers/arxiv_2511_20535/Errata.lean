@@ -10,9 +10,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2511_20535.LargeParam
 public import Papers.arxiv_2511_20535.LargeParamMeasure
-public import Papers.arxiv_2511_20535.SmallParam
+
+import Papers.arxiv_2511_20535.LargeParam
+import Papers.arxiv_2511_20535.SmallParam
 
 /-!
 # Summary Corollaries, Counterexamples, and Repaired Witnesses
@@ -26,25 +27,25 @@ counterexamples and verified repairs for statement discrepancies in Bastos, Capr
 - **Boundedness & unboundedness**: `backwardJuliaSet_subset_closedBall_one_of_norm_le_one`,
   `isBounded_backwardJuliaSet_of_norm_le_one`,
   `not_isBounded_backwardJuliaSet_of_prime_lt_norm`.
-- **Remark 2 (`(1, 1)` for `c = 1/p`)**: `remark2_three_notMem_backwardDomain`,
+- **Remark 3 (`(1, 1)` for `c = 1/p`)**: `remark2_three_notMem_backwardDomain`,
   `remark2_seven_counterexample`, `remark2_five_witness`, `remark2_general_bounded_repair`.
-- **Theorem 2(a), `M_2`, and Theorem 2(c) proof bounds**:
+- **Theorem 3.2(a), `M_2`, and Theorem 3.2(c) proof bounds**:
   `theorem2a_forward_iterate_not_subset_backwardDomain`, `largeParamM_two_not_mapsTo_one`,
   `theorem2c_proof_T1_counterexample`, `padicPlaneHaar_largeParamT_lt_closedBall_prod`.
 - **Additional proof-step witnesses**: `paramSphereSet_zero_eq_empty`,
   `smallParamA5_iterate_two_not_subset_A2`, `largeParamG_norm_fst_lt_one_witness`.
 
-## Source correspondence & errata
+## Source correspondence & formalization notes
 
-- `artigo_24_11_2025.tex`: Abstract, Sections 1, 3, 4, and 5
-  (Remark 2 lines 294–297, Theorem 2(a) / Lemma `Jsubset` lines 265 and 675, Lemma on `M_i`
-  line 750, Theorem 2(c) proof lines 839–856, Section 4 lines 341 and 375, Lemma `fatoufgh`
-  proof line 709).
+- `artigo_24_11_2025.tex`: Abstract, Sections 1, 3, 4, 5, and 7
+  (Remark 3 lines 294–297, Theorem 3.2(a) / Lemma 5.4 lines 265 and 675, Lemma 5.6 line 750,
+  Theorem 3.2(c) line 277 and proof lines 839–856 vs. `|c| > 1` summary at lines 98, 141, 953,
+  Section 4 lines 341 and 375, Lemma 5.5 proof line 709).
 - All counterexamples respect the standing assumption (`p` odd prime at line 209) and all
   local hypotheses of the paper.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_20535
 
@@ -145,7 +146,7 @@ private lemma mem_largeParamF_of_norms {p : ℕ} [Fact p.Prime] {c : ℚ_[p]} (h
       exact mul_lt_of_lt_one_right hc0 hy1⟩)
   exact ⟨(backwardStep_mem_backwardDomain_iff (norm_pos_iff.mp hy0)).mp hwQ, hxc, hy1⟩
 
-/-- Disproof of the `c = 1/p`, `(1, 1)` claim in Remark 2 at odd prime `p = 3`: the 5th backward
+/-- Disproof of the `c = 1/p`, `(1, 1)` claim in Remark 3 at odd prime `p = 3`: the 5th backward
 iterate hits `(2, 0)`, so `(1, 1) ∉ backwardDomain (3⁻¹)`, `∉ largeParamC (3⁻¹)`, and
 `∉ backwardJuliaSet (3⁻¹)`. -/
 theorem remark2_three_notMem_backwardDomain :
@@ -448,7 +449,7 @@ private lemma padicSevenSeq_approx (n : ℕ) (hn : n ≤ 22) :
     exact approx7_step (ih k (by omega) (by omega)) (ih (k + 1) (by omega) (by omega))
       (chainAt7_valid k (Finset.mem_range.mpr (by omega)))
 
-/-- Disproof of the `c = 1/p`, `(1, 1)` claim in Remark 2 at odd prime `p = 7`:
+/-- Disproof of the `c = 1/p`, `(1, 1)` claim in Remark 3 at odd prime `p = 7`:
 `(1, 1) ∈ largeParamC0 (7⁻¹) ⊂ largeParamC (7⁻¹)`, yet step `21` lands in `largeParamF (7⁻¹)`,
 step `22` has norm `7 ^ 2 > 7`, `(1, 1) ∉ backwardJuliaSet (7⁻¹)`, and the backward orbit norms
 tend to infinity. -/
@@ -705,7 +706,7 @@ private lemma five_adic_ball_step4 :
   · exact ⟨hq.2.2.1.1.le, by linarith [hq.2.2.1.2.1], hq.2.2.1.2.2⟩
   · exact ⟨by linarith [hq.2.2.2.1.1], hq.2.2.2.1.2.1.le, hq.2.2.2.1.2.2⟩
 
-/-- Positive verification of the `c = 1/p`, `(1, 1)` claim in Remark 2 at odd prime `p = 5`:
+/-- Positive verification of the `c = 1/p`, `(1, 1)` claim in Remark 3 at odd prime `p = 5`:
 `(1, 1) ∈ largeParamC0 (5⁻¹) ∩ backwardJuliaSet (5⁻¹)` and every backward iterate has norm `≤ 5`. -/
 theorem remark2_five_witness :
     let c : ℚ_[5] := (5 : ℚ_[5])⁻¹

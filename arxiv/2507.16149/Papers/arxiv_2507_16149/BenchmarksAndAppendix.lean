@@ -19,6 +19,7 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -762,13 +763,26 @@ private lemma witness_fkv_12 : witnessSKMInst.fkv {0} {1, 2} = 29 := by
   rw [witness_vals.1, hsum]
   norm_num
 
+private lemma witness_val_le_26 (V' : Finset (Fin 4)) :
+    witnessSKMInst.val V' ≤ 26 := by
+  have hmono : witnessSKMInst.val V' ≤ witnessSKMInst.val Finset.univ :=
+    witnessSKMInst.monotone (Finset.subset_univ V')
+  have huniv : witnessSKMInst.val Finset.univ = 26 := by
+    have hcov : Finset.univ.biUnion witCover = ({0, 1, 2, 3} : Finset (Fin 4)) := by decide
+    simp only [witnessSKMInst, weightedCoverageInstance_val, weightedCoverage, hcov]
+    simp [witElemVal]
+    norm_num
+  linarith
+
 /-- **Unconditional non-degenerate joint-hypothesis witness for Theorem 1 (`th15`)**:
 on the 4-element coverage instance `witnessSKMInst` and `witnessTree`, at nonempty node `S = {0}`
 with strict subset `l = [2, 1]` of `C({0}) = {1, 2, 3}`, all hypotheses of `theorem_earlyPruning`
-and `EarlyPruningCond` hold simultaneously for `k _ = 29` and nontrivial feasible `X = {1, 3}`. -/
+(including `k ≥ 0` and `k ≥ f` over all feasible sets) and `EarlyPruningCond` hold simultaneously
+for `k _ = 29` and nontrivial feasible `X = {1, 3}`. -/
 theorem nonvacuity_theorem_earlyPruning :
     ∃ (S : Finset (Fin 4)) (hS : witnessSKMInst.IsFeasible S) (hne : S.Nonempty)
       (l : List (Fin 4)) (X : Finset (Fin 4)),
+      (∀ V', witnessSKMInst.IsFeasible V' → (0 : ℝ) ≤ 29 ∧ witnessSKMInst.val V' ≤ 29) ∧
       l.toFinset ⊂ witnessTree.candidateSet S ∧
       X.Nonempty ∧ X ⊆ witnessTree.candidateSet S ∧
       witnessSKMInst.setWeight X ≤ witnessSKMInst.budget - witnessSKMInst.setWeight S ∧
@@ -779,7 +793,9 @@ theorem nonvacuity_theorem_earlyPruning :
   have hcap : witnessSKMInst.budget - witnessSKMInst.setWeight {0} = 3 := by
     rw [witnessSKMInst.setWeight_eq_sum]
     simp [witnessSKMInst, weightedCoverageInstance, witWeight]; norm_num
-  refine ⟨{0}, witness_feas0, hne, [2, 1], {1, 3}, ?_, ⟨1, by decide⟩, ?_, ?_, ?_⟩
+  refine ⟨{0}, witness_feas0, hne, [2, 1], {1, 3}, ?_, ?_, ⟨1, by decide⟩, ?_, ?_, ?_⟩
+  · intro V' _
+    exact ⟨by norm_num, (witness_val_le_26 V').trans (by norm_num)⟩
   · rw [witness_cand0]; decide
   · rw [witness_cand0]; decide
   · rw [hcap, witnessSKMInst.setWeight_eq_sum]
@@ -819,16 +835,19 @@ theorem nonvacuity_theorem_earlyPruning :
       rw [hfin, witness_fkv_12]
 
 /-- **Unconditional non-degenerate joint-hypothesis witness for Theorem 2 (`th13`)**:
-on `witnessSKMInst` and `witnessTree` with `k _ = 31`, at `S = {0}` we have
-`3 ∈ reductionSet witnessTree k {0}` and nontrivial `X = {2} ⊆ (C({0})).erase 3` satisfying
-`w(X) ≤ B - w({0, 3})`. -/
+on `witnessSKMInst` and `witnessTree` with `k _ = 31` (satisfying `k ≥ 0` and `k ≥ f` over all
+feasible sets), at `S = {0}` we have `3 ∈ reductionSet witnessTree k {0}` and nontrivial
+`X = {2} ⊆ (C({0})).erase 3` satisfying `w(X) ≤ B - w({0, 3})`. -/
 theorem nonvacuity_theorem_candidateReduction :
     ∃ (S : Finset (Fin 4)) (r : Fin 4) (X : Finset (Fin 4)),
+      (∀ V', witnessSKMInst.IsFeasible V' → (0 : ℝ) ≤ 31 ∧ witnessSKMInst.val V' ≤ 31) ∧
       witnessSKMInst.IsFeasible S ∧ S.Nonempty ∧
       r ∈ reductionSet witnessTree (fun _ ↦ 31) S ∧
       X.Nonempty ∧ X ⊆ (witnessTree.candidateSet S).erase r ∧
       witnessSKMInst.setWeight X ≤ witnessSKMInst.budget - witnessSKMInst.setWeight (S ∪ {r}) := by
-  refine ⟨{0}, 3, {2}, witness_feas0, ⟨0, by decide⟩, ?_, ⟨2, by decide⟩, ?_, ?_⟩
+  refine ⟨{0}, 3, {2}, ?_, witness_feas0, ⟨0, by decide⟩, ?_, ⟨2, by decide⟩, ?_, ?_⟩
+  · intro V' _
+    exact ⟨by norm_num, (witness_val_le_26 V').trans (by norm_num)⟩
   · rw [mem_reductionSet_iff, witness_cand0]
     refine ⟨by decide, ?_⟩
     have her : ({1, 2, 3} : Finset (Fin 4)).erase 3 = {1, 2} := by decide
@@ -926,5 +945,13 @@ theorem exists_greedyOrder_ne_lazyGreedyOrder :
     norm_num [witnessSKMInst, weightedCoverageInstance, witWeight]
 
 end Witnesses
+
+attribute [nolint defsWithUnderscore]
+  facilityLocationCustomer facilityLocationObj
+  bipartiteInfluenceTarget bipartiteInfluenceObj
+  weightedCoverageInstance facilityLocationInstance bipartiteInfluenceInstance
+  uMod argmaxRelGain alg5Trace alg6Trace traceSelectedSet
+  sakaueBeta sakaueBetaProd uDom
+  alg5WitnessInst witnessSKMInst witnessTree
 
 end Papers.arxiv_2507_16149

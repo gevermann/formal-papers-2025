@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2504_07797.Zeno
 
+import PaperLib.Analysis.ODE.RouthHurwitz
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -66,237 +67,220 @@ private lemma avgStateMatrix_mulVec_two (a₁ a₃ ω₃ thetaStar : ℝ)
     Matrix.toEuclideanLin (avgStateMatrix a₁ a₃ ω₃ thetaStar) x 2 = 0 := by
   simp [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct]
 
-private lemma zoh_admissible_gain {ω₃ : ℝ} (hω₃ : 1 ≤ ω₃) :
-    let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2 * ω₃]]
+private lemma unit_admissible_gain_with_eq_alpha :
+    let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2]]
     ∃ (α : ℝ) (P : Matrix (Fin 3) (Fin 3) ℝ),
-      1 ≤ α ∧ IsAdmissibleGain 1 1 ω₃ 0 α K P 1 := by
-  dsimp only
-  have hJ0_pos : 0 < Real.besselJ 0 1 := besselJ_zero_one_pos
-  have hJ2_pos : 0 < Real.besselJ 2 1 := besselJ_two_one_pos
-  have hJ0_le : Real.besselJ 0 1 ≤ 1 := by
-    simpa using (abs_le.mp (Real.abs_besselJ_natCast_le_one 0 1)).2
-  have hJ2_le : Real.besselJ 2 1 ≤ 1 := by
-    simpa using (abs_le.mp (Real.abs_besselJ_natCast_le_one 2 1)).2
-  have hcos_p : Real.cos (2 * (0 : ℝ) + Real.pi / 4) = Real.sqrt 2 / 2 := by
-    rw [show 2 * (0 : ℝ) + Real.pi / 4 = Real.pi / 4 by ring, Real.cos_pi_div_four]
-  have hcos_m : Real.cos (2 * (0 : ℝ) - Real.pi / 4) = Real.sqrt 2 / 2 := by
-    rw [show 2 * (0 : ℝ) - Real.pi / 4 = -(Real.pi / 4) by ring, Real.cos_neg,
-      Real.cos_pi_div_four]
-  let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2 * ω₃]]
-  let Acl : Matrix (Fin 3) (Fin 3) ℝ := avgStateMatrix 1 1 ω₃ 0 - avgInputMatrix 1 0 * K
-  set b₀ : ℝ := 1 / 2 + (1 / 2) * Real.besselJ 0 1
-  set b₁ : ℝ := 1 / 2 - (1 / 2) * Real.besselJ 0 1
-  set c : ℝ := (1 / 2) * Real.besselJ 2 1
-  have he :
-      Acl 0 0 = -b₀ ∧ Acl 0 1 = -b₀ ∧ Acl 0 2 = ω₃ * c ∧
-      Acl 1 0 = -b₁ ∧ Acl 1 1 = -b₁ ∧ Acl 1 2 = ω₃ * c ∧
-      Acl 2 0 = 1 ∧ Acl 2 1 = -1 ∧ Acl 2 2 = -(2 * ω₃) := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      · simp only [Acl, K, Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two,
-          avgStateMatrix_apply, avgInputMatrix_apply, Matrix.of_apply,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one,
-          Matrix.cons_val_fin_one, hcos_p, hcos_m]
-        try simp only [b₀, b₁, c]
-        ring_nf
-        first
-        | done
-        | simp only [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
-          ring
-  obtain ⟨h00, h01, h02, h10, h11, h12, h20, h21, h22⟩ := he
-  have htrace : Acl.trace = -(1 + 2 * ω₃) := by
-    rw [Matrix.trace, Fin.sum_univ_three]
-    dsimp [Matrix.diag]
-    rw [h00, h11, h22]
-    dsimp [b₀, b₁]
-    ring
-  have hpm2 :
-      (Acl 0 0 * Acl 1 1 - Acl 0 1 * Acl 1 0) +
-      (Acl 0 0 * Acl 2 2 - Acl 0 2 * Acl 2 0) +
-      (Acl 1 1 * Acl 2 2 - Acl 1 2 * Acl 2 1) = 2 * ω₃ := by
-    rw [h00, h01, h02, h10, h11, h12, h20, h21, h22]
-    dsimp [b₀, b₁]
-    ring
-  have hdet : Acl.det = -ω₃ * Real.besselJ 2 1 * Real.besselJ 0 1 := by
-    rw [Matrix.det_fin_three, h00, h01, h02, h10, h11, h12, h20, h21, h22]
-    dsimp [b₀, b₁, c]
-    ring
-  have hdet_neg : Acl.det < 0 := by
-    rw [hdet, neg_mul, neg_mul]
-    have hpos : 0 < ω₃ * Real.besselJ 2 1 * Real.besselJ 0 1 := by positivity
-    linarith
-  have hdet_ge : -ω₃ ≤ Acl.det := by
-    rw [hdet, neg_mul, neg_mul]
-    have hprod_le : Real.besselJ 2 1 * Real.besselJ 0 1 ≤ 1 := by nlinarith
-    have hmul : ω₃ * (Real.besselJ 2 1 * Real.besselJ 0 1) ≤ ω₃ * 1 :=
-      mul_le_mul_of_nonneg_left hprod_le (by linarith)
-    linarith
-  have hrouth : Acl.trace *
-      ((Acl 0 0 * Acl 1 1 - Acl 0 1 * Acl 1 0) +
-       (Acl 0 0 * Acl 2 2 - Acl 0 2 * Acl 2 0) +
-       (Acl 1 1 * Acl 2 2 - Acl 1 2 * Acl 2 1)) < Acl.det := by
-    rw [htrace, hpm2]
-    nlinarith
-  have hHurwitz : Acl.IsHurwitzStable :=
-    (Matrix.isHurwitzStable_fin_three_iff_entries Acl).mpr
-      ⟨by rw [htrace]; linarith, by rw [hpm2]; linarith, hdet_neg, hrouth⟩
-  obtain ⟨P, hPsym, hPpos, hlyap⟩ := exists_posDef_lyapunov_solution hHurwitz
-  have hQone : (1 : Matrix (Fin 3) (Fin 3) ℝ).PosDef := by
-    refine ⟨Matrix.isSymm_one, fun x hx ↦ ?_⟩
-    obtain ⟨i₀, hi₀⟩ := Finsupp.ne_iff.mp hx
-    rw [Finsupp.sum_fintype x _ (fun _ ↦ by
-      simp only [star_zero, zero_mul]
-      exact Finset.sum_const_zero)]
-    rw [Finset.sum_congr rfl fun i _ ↦
-      Finsupp.sum_fintype x (fun j xj ↦ star (x i) * (1 : Matrix (Fin 3) (Fin 3) ℝ) i j * xj)
-        (fun _ ↦ mul_zero _)]
-    simp only [Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
-      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, star_trivial]
-    exact Finset.sum_pos' (fun i _ ↦ mul_self_nonneg (x i))
-      ⟨i₀, Finset.mem_univ i₀, mul_self_pos.mpr hi₀⟩
-  let BK := avgInputMatrix 1 0 * K
-  let α : ℝ :=
-    max 1 (2 * max ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (P * BK))‖
-        ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin P)‖ /
-      minEigenvalue Matrix.isSymm_one + 1)
-  have hQmin : 0 < minEigenvalue Matrix.isSymm_one := minEigenvalue_pos Matrix.isSymm_one hQone
-  refine ⟨α, P, le_max_left _ _, hHurwitz, Matrix.isSymm_one, hQone, hPsym, hPpos, hlyap, ?_⟩
-  set m : ℝ :=
-    2 * max ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (P * BK))‖
-        ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin P)‖ /
-      minEigenvalue Matrix.isSymm_one
-  have hlt : m < α := lt_of_lt_of_le (lt_add_one m) (le_max_right (1 : ℝ) (m + 1))
-  simpa only [m, BK] using hlt
-
-/-- **Zero-Order-Hold Averaging Counterexample (`eq:plotnikov`, `L970`–`L973`)**:
-for all `Q* ≥ 1`, `ω₃ ≥ 1`, and `s₁ > 0` with `a₁ = a₂ = a₃ = 1`, `θ* = 0`, `ω₁ = ω₂ = 2 ω₃`,
-and admissible gain `K = ![![1, 1, 0], ![-1, 1, 2 * ω₃]]`, starting from the common initial state
-`qAv 0 = qTilde₀ 0 = qTilde₁ 0 = 0`, genuine zero-order-hold feedback over `[0, s₁]` — both the
-paper's unmodified control `u = -K Ĝ(0)` (`qTilde₀`, solving `demodulatedClosedLoopRhs`) and the
-bias-corrected control `u = -K (Ĝ(0) - Δ̂_av)` (`qTilde₁`) — incurs an `O(1)` (`Ω(|Q*| · s₁)`)
-deviation `(4 * Q* - 1 / 2) * s₁ ≤ ‖qTilde₀ s₁ - qAv (ω₃ * s₁)‖` and
-`(4 * Q* - 5 / 8) * s₁ ≤ ‖qTilde₁ s₁ - qAv (ω₃ * s₁)‖`, independent of `ω₃ → ∞`. -/
-theorem erratum_zoh_averaging_counterexample {QStar ω₃ s₁ : ℝ}
-    (hQ : 1 ≤ QStar) (hω₃ : 1 ≤ ω₃) (hs₁ : 0 < s₁) :
-    let a₁ : ℝ := 1
-    let a₂ : ℝ := 1
-    let a₃ : ℝ := 1
-    let ω₁ : ℝ := 2 * ω₃
-    let ω₂ : ℝ := 2 * ω₃
-    let thetaStar : ℝ := 0
-    let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2 * ω₃]]
-    ∃ (α : ℝ) (P : Matrix (Fin 3) (Fin 3) ℝ)
-      (qAv qTilde₀ qTilde₁ : ℝ → EuclideanSpace ℝ (Fin 3)),
       1 ≤ α ∧
-      IsAdmissibleGain a₁ a₃ ω₃ thetaStar α K P 1 ∧
-      qAv 0 = 0 ∧
-      (∀ u : ℝ, HasDerivAt qAv
-        (avgGradientDynamicsRhs a₁ a₃ ω₃ thetaStar K (qAv u) (qAv 0 - qAv u)) u) ∧
-      qTilde₀ 0 = 0 ∧
-      (∀ s : ℝ, HasDerivAt qTilde₀
-        (demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar K
-          (qTilde₀ s)
-          (gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ 0 (qTilde₀ 0) -
-            gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s (qTilde₀ s)) s) s) ∧
-      qTilde₁ 0 = 0 ∧
-      (∀ s : ℝ, HasDerivAt qTilde₁
-        (Matrix.toEuclideanLin (avgStateMatrix a₁ a₃ ω₃ thetaStar) (qTilde₁ s) +
-          Matrix.toEuclideanLin (avgInputMatrix a₃ thetaStar)
-            (-(Matrix.toEuclideanLin K
-                (gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s (qTilde₁ s) -
-                  avgZeroStateDemodDisturbance a₂ a₃)) -
-              Matrix.toEuclideanLin K
-                (gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ 0 (qTilde₁ 0) -
-                  gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s (qTilde₁ s))) +
-          avgDisturbance a₁ a₃ ω₃ thetaStar) s) ∧
-      (4 * QStar - 1 / 2) * s₁ ≤ ‖qTilde₀ s₁ - qAv (ω₃ * s₁)‖ ∧
-      (4 * QStar - 5 / 8) * s₁ ≤ ‖qTilde₁ s₁ - qAv (ω₃ * s₁)‖ := by
+      IsAdmissibleGain 1 1 1 0 α K P 1 ∧
+      2 * ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
+          (P * (avgStateMatrix 1 1 1 0 - avgInputMatrix 1 0 * K)))‖ /
+        minEigenvalue Matrix.isSymm_one < α := by
   dsimp only
-  have hω₃_pos : 0 < ω₃ := lt_of_lt_of_le zero_lt_one hω₃
-  let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2 * ω₃]]
-  obtain ⟨α, P, hα_ge1, hadm⟩ := zoh_admissible_gain hω₃
-  let AL : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
-    LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (avgStateMatrix 1 1 ω₃ 0))
+  let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2]]
+  obtain ⟨α₀, P, hα₀_ge1, hAcl_hur, hQsym, hQpos, hPsym, hPpos, hlyap, halpha₀⟩ :=
+    unit_admissible_gain
+  let Acl : Matrix (Fin 3) (Fin 3) ℝ := avgStateMatrix 1 1 1 0 - avgInputMatrix 1 0 * K
+  let mPaper : ℝ :=
+    2 * ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (P * Acl))‖ /
+      minEigenvalue Matrix.isSymm_one
+  let α : ℝ := max α₀ (mPaper + 1)
+  refine ⟨α, P, hα₀_ge1.trans (le_max_left _ _),
+    ⟨hAcl_hur, Matrix.isSymm_one, hQpos, hPsym, hPpos, hlyap,
+      lt_of_lt_of_le halpha₀ (le_max_left _ _)⟩,
+    lt_of_lt_of_le (lt_add_one mPaper) (le_max_right _ _)⟩
+
+private lemma zoh_single_interval_core {α : ℝ} {P : Matrix (Fin 3) (Fin 3) ℝ}
+    (h1_lt_α : 1 < α)
+    (hadm_unit : IsAdmissibleGain 1 1 1 0 α (Matrix.of ![![1, 1, 0], ![-1, 1, 2]]) P 1) :
+    let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2]]
+    ∃ sMax : ℝ, 0 < sMax ∧
+      ∀ {QStar ω₃ s₁ : ℝ}, α ≤ QStar → 1 ≤ ω₃ → 0 < s₁ → s₁ ≤ sMax →
+        let a₁ : ℝ := 1 / ω₃
+        let ω₁ : ℝ := 2 * ω₃
+        let ω₂ : ℝ := 2 * ω₃
+        IsAdmissibleGain a₁ 1 ω₃ 0 α K P 1 ∧
+        ∃ (qAv qTilde₀ qTilde₁ : ℝ → EuclideanSpace ℝ (Fin 3)),
+          qAv 0 = qTilde₀ 0 ∧ qTilde₁ 0 = qTilde₀ 0 ∧
+          0 < triggerFunctional (1 / 2) α a₁ 1 ω₃ (qAv 0) 0 ∧
+          (∀ u ∈ Icc 0 (ω₃ * s₁),
+            0 < triggerFunctional (1 / 2) α a₁ 1 ω₃ (qAv u) (qAv 0 - qAv u)) ∧
+          0 < triggerFunctional (1 / 2) α a₁ 1 ω₃
+            (gradientEstimate QStar a₁ 1 1 ω₁ ω₂ ω₃ 0 (qTilde₀ 0)) 0 ∧
+          (∀ u : ℝ, HasDerivAt qAv
+            (avgGradientDynamicsRhs a₁ 1 ω₃ 0 K (qAv u) (qAv 0 - qAv u)) u) ∧
+          (∀ s : ℝ, HasDerivAt qTilde₀
+            (demodulatedClosedLoopRhs QStar a₁ 1 1 ω₁ ω₂ ω₃ 0 0 0 0 K
+              (qTilde₀ s)
+              (gradientEstimate QStar a₁ 1 1 ω₁ ω₂ ω₃ 0 (qTilde₀ 0) -
+                gradientEstimate QStar a₁ 1 1 ω₁ ω₂ ω₃ s (qTilde₀ s)) s) s) ∧
+          (∀ s : ℝ, HasDerivAt qTilde₁
+            (Matrix.toEuclideanLin (avgStateMatrix a₁ 1 ω₃ 0) (qTilde₁ s) +
+              Matrix.toEuclideanLin (avgInputMatrix 1 0)
+                (-(Matrix.toEuclideanLin K
+                    (gradientEstimate QStar a₁ 1 1 ω₁ ω₂ ω₃ s (qTilde₁ s) -
+                      avgZeroStateDemodDisturbance 1 1)) -
+                  Matrix.toEuclideanLin K
+                    (gradientEstimate QStar a₁ 1 1 ω₁ ω₂ ω₃ 0 (qTilde₁ 0) -
+                      gradientEstimate QStar a₁ 1 1 ω₁ ω₂ ω₃ s (qTilde₁ s))) +
+              avgDisturbance a₁ 1 ω₃ 0) s) ∧
+          (4 * QStar - 1 / 2) * s₁ ≤ ‖qTilde₀ s₁ - qAv (ω₃ * s₁)‖ ∧
+          (4 * QStar - 5 / 8) * s₁ ≤ ‖qTilde₁ s₁ - qAv (ω₃ * s₁)‖ := by
+  dsimp only
+  have hα_pos : 0 < α := zero_lt_one.trans h1_lt_α
+  let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2]]
+  let q₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![4 * α, 0, 0]
+  let AL₀ : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+    LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (avgStateMatrix 1 1 1 0))
   let BL : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
     LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (avgInputMatrix 1 0))
-  let d : EuclideanSpace ℝ (Fin 3) := avgDisturbance 1 1 ω₃ 0
-  have hd2 : d 2 = 0 := avgDisturbance_apply_two 1 1 ω₃ 0
+  let d₀₀ : EuclideanSpace ℝ (Fin 3) :=
+    BL (-(Matrix.toEuclideanLin K q₀)) + avgDisturbance 1 1 1 0
+  let sMax : ℝ := min 1 (1 / (2 * (‖d₀₀‖ + ‖AL₀ d₀₀‖ + 1)))
+  have hsMax_pos : 0 < sMax := lt_min zero_lt_one (by positivity)
+  have hsMax_le1 : sMax ≤ 1 := min_le_left _ _
+  have hsMax_bd : sMax * (‖d₀₀‖ + ‖AL₀ d₀₀‖ + 1) ≤ 1 / 2 := by
+    have hs_le : sMax ≤ 1 / (2 * (‖d₀₀‖ + ‖AL₀ d₀₀‖ + 1)) := min_le_right _ _
+    calc sMax * (‖d₀₀‖ + ‖AL₀ d₀₀‖ + 1)
+        ≤ (1 / (2 * (‖d₀₀‖ + ‖AL₀ d₀₀‖ + 1))) * (‖d₀₀‖ + ‖AL₀ d₀₀‖ + 1) :=
+          mul_le_mul_of_nonneg_right hs_le (by positivity)
+      _ = 1 / 2 := by field_simp [(by positivity : ‖d₀₀‖ + ‖AL₀ d₀₀‖ + 1 ≠ 0)]
+  refine ⟨sMax, hsMax_pos, ?_⟩
+  intro QStar ω₃ s₁ hQ hω₃ hs₁ hs₁_le
+  have hω₃_pos : 0 < ω₃ := lt_of_lt_of_le zero_lt_one hω₃
+  have hA_eq : avgStateMatrix (1 / ω₃) 1 ω₃ 0 = avgStateMatrix 1 1 1 0 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp only [avgStateMatrix_apply]
+    all_goals field_simp [hω₃_pos.ne']
+  have hd_eq : avgDisturbance (1 / ω₃) 1 ω₃ 0 = avgDisturbance 1 1 1 0 := by
+    ext i
+    rw [avgDisturbance_def, avgDisturbance_def]
+    fin_cases i
+    · change (Real.sqrt 2 / 2) * (1 / ω₃) * ω₃ * Real.cos (2 * 0 - Real.pi / 4) *
+          Real.besselJ 2 1 =
+        (Real.sqrt 2 / 2) * 1 * 1 * Real.cos (2 * 0 - Real.pi / 4) * Real.besselJ 2 1
+      field_simp [hω₃_pos.ne']
+    · change -((Real.sqrt 2 / 2) * (1 / ω₃) * ω₃ * Real.cos (2 * 0 - Real.pi / 4) *
+          Real.besselJ 2 1) =
+        -((Real.sqrt 2 / 2) * 1 * 1 * Real.cos (2 * 0 - Real.pi / 4) * Real.besselJ 2 1)
+      field_simp [hω₃_pos.ne']
+    · rfl
+  have hadm_ω₃ : IsAdmissibleGain (1 / ω₃) 1 ω₃ 0 α K P 1 := by
+    simpa only [isAdmissibleGain_def, hA_eq] using hadm_unit
+  let AL : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+    LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (avgStateMatrix (1 / ω₃) 1 ω₃ 0))
+  have hAL_eq : AL = AL₀ := by
+    dsimp [AL, AL₀]
+    rw [hA_eq]
+  let d : EuclideanSpace ℝ (Fin 3) := avgDisturbance (1 / ω₃) 1 ω₃ 0
+  have hq₀2 : q₀ 2 = 0 := rfl
+  have hAL_q₀ : AL q₀ = 0 := avgStateMatrix_mulVec_of_two_zero (1 / ω₃) 1 ω₃ 0 hq₀2
   have hAL_two : ∀ x : EuclideanSpace ℝ (Fin 3), AL x 2 = 0 :=
-    avgStateMatrix_mulVec_two 1 1 ω₃ 0
+    avgStateMatrix_mulVec_two (1 / ω₃) 1 ω₃ 0
   have hAL_sq : ∀ x : EuclideanSpace ℝ (Fin 3), AL (AL x) = 0 := fun x ↦
-    avgStateMatrix_mulVec_of_two_zero 1 1 ω₃ 0 (hAL_two x)
+    avgStateMatrix_mulVec_of_two_zero (1 / ω₃) 1 ω₃ 0 (hAL_two x)
   let qAv : ℝ → EuclideanSpace ℝ (Fin 3) := fun u ↦
-    (u / ω₃) • d + ((1 / 2 : ℝ) * (u / ω₃) ^ 2) • AL d
-  have hqAv0 : qAv 0 = 0 := by simp [qAv]
+    q₀ + (u / ω₃) • d₀₀ + ((1 / 2 : ℝ) * (u / ω₃) ^ 2) • AL₀ d₀₀
+  have hqAv0 : qAv 0 = q₀ := by simp [qAv]
   have hqAv_deriv : ∀ u : ℝ, HasDerivAt qAv
-      (avgGradientDynamicsRhs 1 1 ω₃ 0 K (qAv u) (qAv 0 - qAv u)) u := by
+      (avgGradientDynamicsRhs (1 / ω₃) 1 ω₃ 0 K (qAv u) (qAv 0 - qAv u)) u := by
     intro u
     have hdu : HasDerivAt (fun τ : ℝ ↦ τ / ω₃) (1 / ω₃) u :=
       (hasDerivAt_id u).div_const ω₃
-    have h1 : HasDerivAt (fun τ : ℝ ↦ (τ / ω₃) • d) ((1 / ω₃) • d) u :=
-      hdu.smul_const d
+    have h1 : HasDerivAt (fun τ : ℝ ↦ (τ / ω₃) • d₀₀) ((1 / ω₃) • d₀₀) u :=
+      hdu.smul_const d₀₀
     have hpow : HasDerivAt (fun τ : ℝ ↦ (τ / ω₃) ^ 2)
         ((2 * (u / ω₃) ^ 1) * (1 / ω₃)) u := by
       simpa using hdu.fun_pow 2
-    have h2 : HasDerivAt (fun τ : ℝ ↦ ((1 / 2 : ℝ) * (τ / ω₃) ^ 2) • AL d)
-        (((1 / 2 : ℝ) * ((2 * (u / ω₃) ^ 1) * (1 / ω₃))) • AL d) u :=
-      (hpow.const_mul (1 / 2 : ℝ)).smul_const (AL d)
-    refine (h1.add h2).congr_deriv ?_
-    have hAL_val : AL (qAv u) = (u / ω₃) • AL d := by
+    have h2 : HasDerivAt (fun τ : ℝ ↦ ((1 / 2 : ℝ) * (τ / ω₃) ^ 2) • AL₀ d₀₀)
+        (((1 / 2 : ℝ) * ((2 * (u / ω₃) ^ 1) * (1 / ω₃))) • AL₀ d₀₀) u :=
+      (hpow.const_mul (1 / 2 : ℝ)).smul_const (AL₀ d₀₀)
+    refine ((h1.const_add q₀).add h2).congr_deriv ?_
+    have hAL_val : AL (qAv u) = (u / ω₃) • AL₀ d₀₀ := by
       dsimp [qAv]
-      rw [map_add, map_smul, map_smul, hAL_sq, smul_zero, add_zero]
-    have hcomb : avgGradientDynamicsRhs 1 1 ω₃ 0 K (qAv u) (qAv 0 - qAv u) =
-        (1 / ω₃) • (AL (qAv u) + d) := by
-      rw [avgGradientDynamicsRhs_apply, hqAv0, zero_sub, map_neg, sub_neg_eq_add]
-      congr 1
+      rw [map_add, map_add, map_smul, map_smul, hAL_q₀, zero_add, hAL_eq,
+        show AL₀ (AL₀ d₀₀) = 0 from hAL_eq ▸ hAL_sq d₀₀, smul_zero, add_zero]
+    have hsub_lin : ∀ x : EuclideanSpace ℝ (Fin 3),
+        Matrix.toEuclideanLin (avgStateMatrix (1 / ω₃) 1 ω₃ 0 - avgInputMatrix 1 0 * K) x =
+          AL x - BL (Matrix.toEuclideanLin K x) := fun x ↦ by
       ext i
-      simp only [AL, d, LinearMap.coe_toContinuousLinearMap', Matrix.toLpLin_apply,
-        Matrix.sub_mulVec, PiLp.add_apply, Pi.sub_apply]
-      ring
-    rw [hcomb, hAL_val, smul_add, smul_smul]
+      simp [AL, BL, Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
+    have hctrl : -(BL (Matrix.toEuclideanLin K (qAv u))) -
+        BL (Matrix.toEuclideanLin K (q₀ - qAv u)) = BL (-(Matrix.toEuclideanLin K q₀)) := by
+      rw [← map_neg, ← map_sub]
+      congr 1
+      rw [map_sub, sub_eq_add_neg, neg_sub]
+      abel
+    have hcomb : avgGradientDynamicsRhs (1 / ω₃) 1 ω₃ 0 K (qAv u) (qAv 0 - qAv u) =
+        (1 / ω₃) • (AL (qAv u) + d₀₀) := by
+      rw [avgGradientDynamicsRhs_apply, hqAv0, hsub_lin (qAv u)]
+      have hBK_eq : Matrix.toEuclideanLin (avgInputMatrix 1 0 * K) (q₀ - qAv u) =
+          BL (Matrix.toEuclideanLin K (q₀ - qAv u)) := by
+        ext i
+        simp [BL, Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
+      rw [hBK_eq, hd_eq]
+      congr 1
+      dsimp [d₀₀]
+      calc AL (qAv u) - BL (Matrix.toEuclideanLin K (qAv u)) -
+            BL (Matrix.toEuclideanLin K (q₀ - qAv u)) + avgDisturbance 1 1 1 0
+          = AL (qAv u) + (-(BL (Matrix.toEuclideanLin K (qAv u))) -
+              BL (Matrix.toEuclideanLin K (q₀ - qAv u))) + avgDisturbance 1 1 1 0 := by abel
+        _ = AL (qAv u) + (BL (-(Matrix.toEuclideanLin K q₀)) + avgDisturbance 1 1 1 0) := by
+            rw [hctrl, add_assoc]
+    rw [hcomb, hAL_val, smul_add (1 / ω₃) ((u / ω₃) • AL₀ d₀₀) d₀₀, smul_smul]
     have hc : (1 / ω₃) * (u / ω₃) = (1 / 2 : ℝ) * ((2 * (u / ω₃) ^ 1) * (1 / ω₃)) := by
       ring
     rw [hc]
     abel
   let g₀ : EuclideanSpace ℝ (Fin 3) :=
-    gradientEstimate QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 0
+    gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 q₀
   have hg₀_eq : g₀ = WithLp.toLp 2 ![0, 4 * QStar - 1 / 2, 0] := by
+    have hlin : linearizedSignalField QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 q₀ =
+        QStar - 1 / 8 := by
+      rw [linearizedSignalField_apply]
+      have hq₀1 : q₀ 1 = 0 := rfl
+      simp only [mul_zero, Real.cos_zero, mul_one, Real.sin_zero, zero_mul, sub_zero, hq₀1]
+      ring
+    have hg₀' : g₀ = (QStar - 1 / 8) •
+        demodulationVector (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 := by
+      dsimp only [g₀]
+      rw [gradientEstimate_apply, hlin]
+    rw [hg₀']
     ext i
-    fin_cases i <;> simp [g₀]
-    ring
+    fin_cases i <;> simp; ring
   let v₀ : EuclideanSpace ℝ (Fin 3) :=
     BL (-(Matrix.toEuclideanLin K g₀)) + d
   let v₁ : EuclideanSpace ℝ (Fin 3) :=
     BL (-(Matrix.toEuclideanLin K (g₀ - avgZeroStateDemodDisturbance 1 1))) + d
   let qTilde₀ : ℝ → EuclideanSpace ℝ (Fin 3) := fun s ↦
-    s • v₀ + ((1 / 2 : ℝ) * s ^ 2) • AL v₀
+    q₀ + s • v₀ + ((1 / 2 : ℝ) * s ^ 2) • AL v₀
   let qTilde₁ : ℝ → EuclideanSpace ℝ (Fin 3) := fun s ↦
-    s • v₁ + ((1 / 2 : ℝ) * s ^ 2) • AL v₁
-  have hqTilde₀0 : qTilde₀ 0 = 0 := by simp [qTilde₀]
-  have hqTilde₁0 : qTilde₁ 0 = 0 := by simp [qTilde₁]
+    q₀ + s • v₁ + ((1 / 2 : ℝ) * s ^ 2) • AL v₁
+  have hqTilde₀0 : qTilde₀ 0 = q₀ := by simp [qTilde₀]
+  have hqTilde₁0 : qTilde₁ 0 = q₀ := by simp [qTilde₁]
   have hqTilde₀_deriv : ∀ s : ℝ, HasDerivAt qTilde₀
-      (demodulatedClosedLoopRhs QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 K
+      (demodulatedClosedLoopRhs QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 0 0 0 K
         (qTilde₀ s)
-        (gradientEstimate QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 (qTilde₀ 0) -
-          gradientEstimate QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₀ s)) s) s := by
+        (gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 (qTilde₀ 0) -
+          gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₀ s)) s) s := by
     intro s
     have h1 : HasDerivAt (fun τ : ℝ ↦ τ • v₀) ((1 : ℝ) • v₀) s :=
       (hasDerivAt_id s).smul_const v₀
     have h2 : HasDerivAt (fun τ : ℝ ↦ ((1 / 2 : ℝ) * τ ^ 2) • AL v₀)
         (((1 / 2 : ℝ) * (2 * s ^ 1)) • AL v₀) s :=
       ((hasDerivAt_pow 2 s).const_mul (1 / 2 : ℝ)).smul_const (AL v₀)
-    refine (h1.add h2).congr_deriv (Eq.symm ?_)
+    refine ((h1.const_add q₀).add h2).congr_deriv (Eq.symm ?_)
     rw [demodulatedClosedLoopRhs_apply, hqTilde₀0]
+    simp only [Pi.zero_apply, add_zero]
     have hctrl : -(Matrix.toEuclideanLin K
-          (gradientEstimate QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₀ s))) -
+          (gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₀ s))) -
         Matrix.toEuclideanLin K
-          (g₀ - gradientEstimate QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₀ s)) =
+          (g₀ - gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₀ s)) =
         -(Matrix.toEuclideanLin K g₀) := by
       rw [map_sub]
       abel
     have hAL_val : AL (qTilde₀ s) = s • AL v₀ := by
       dsimp [qTilde₀]
-      rw [map_add, map_smul, map_smul, hAL_sq, smul_zero, add_zero]
+      rw [map_add, map_add, map_smul, map_smul, hAL_q₀, zero_add, hAL_sq, smul_zero, add_zero]
     rw [hctrl]
     change AL (qTilde₀ s) + BL (-(Matrix.toEuclideanLin K g₀)) + d =
       (1 : ℝ) • v₀ + ((1 / 2 : ℝ) * (2 * s ^ 1)) • AL v₀
@@ -304,34 +288,34 @@ theorem erratum_zoh_averaging_counterexample {QStar ω₃ s₁ : ℝ}
     dsimp [v₀]
     abel
   have hqTilde₁_deriv : ∀ s : ℝ, HasDerivAt qTilde₁
-      (Matrix.toEuclideanLin (avgStateMatrix 1 1 ω₃ 0) (qTilde₁ s) +
+      (Matrix.toEuclideanLin (avgStateMatrix (1 / ω₃) 1 ω₃ 0) (qTilde₁ s) +
         Matrix.toEuclideanLin (avgInputMatrix 1 0)
           (-(Matrix.toEuclideanLin K
-              (gradientEstimate QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₁ s) -
+              (gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₁ s) -
                 avgZeroStateDemodDisturbance 1 1)) -
             Matrix.toEuclideanLin K
-              (gradientEstimate QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 (qTilde₁ 0) -
-                gradientEstimate QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₁ s))) +
-        avgDisturbance 1 1 ω₃ 0) s := by
+              (gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 (qTilde₁ 0) -
+                gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₁ s))) +
+        avgDisturbance (1 / ω₃) 1 ω₃ 0) s := by
     intro s
     have h1 : HasDerivAt (fun τ : ℝ ↦ τ • v₁) ((1 : ℝ) • v₁) s :=
       (hasDerivAt_id s).smul_const v₁
     have h2 : HasDerivAt (fun τ : ℝ ↦ ((1 / 2 : ℝ) * τ ^ 2) • AL v₁)
         (((1 / 2 : ℝ) * (2 * s ^ 1)) • AL v₁) s :=
       ((hasDerivAt_pow 2 s).const_mul (1 / 2 : ℝ)).smul_const (AL v₁)
-    refine (h1.add h2).congr_deriv (Eq.symm ?_)
+    refine ((h1.const_add q₀).add h2).congr_deriv (Eq.symm ?_)
     rw [hqTilde₁0]
     have hctrl : -(Matrix.toEuclideanLin K
-          (gradientEstimate QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₁ s) -
+          (gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₁ s) -
             avgZeroStateDemodDisturbance 1 1)) -
         Matrix.toEuclideanLin K
-          (g₀ - gradientEstimate QStar 1 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₁ s)) =
+          (g₀ - gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ s (qTilde₁ s)) =
         -(Matrix.toEuclideanLin K (g₀ - avgZeroStateDemodDisturbance 1 1)) := by
       rw [map_sub, map_sub, map_sub]
       abel
     have hAL_val : AL (qTilde₁ s) = s • AL v₁ := by
       dsimp [qTilde₁]
-      rw [map_add, map_smul, map_smul, hAL_sq, smul_zero, add_zero]
+      rw [map_add, map_add, map_smul, map_smul, hAL_q₀, zero_add, hAL_sq, smul_zero, add_zero]
     rw [hctrl]
     change AL (qTilde₁ s) +
         BL (-(Matrix.toEuclideanLin K (g₀ - avgZeroStateDemodDisturbance 1 1))) + d =
@@ -339,6 +323,81 @@ theorem erratum_zoh_averaging_counterexample {QStar ω₃ s₁ : ℝ}
     rw [hAL_val, one_smul, show (1 / 2 : ℝ) * (2 * s ^ 1) = s by ring]
     dsimp [v₁]
     abel
+  have hJ2_pos : 0 < Real.besselJ 2 1 := besselJ_two_one_pos
+  have hJ2_le : Real.besselJ 2 1 ≤ 1 := by
+    simpa using (abs_le.mp (Real.abs_besselJ_natCast_le_one 2 1)).2
+  have hbias_eq : (1 / ω₃) * ω₃ * |Real.besselJ 2 1| = Real.besselJ 2 1 := by
+    rw [one_div_mul_cancel hω₃_pos.ne', one_mul, abs_of_pos hJ2_pos]
+  have hq₀_norm : ‖q₀‖ = 4 * α := by
+    have hsq : ‖q₀‖ ^ 2 = (4 * α) ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_three]
+      simp [q₀, Real.norm_eq_abs, abs_of_pos hα_pos]
+    exact (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp hsq
+  have hqAv_trig : ∀ u ∈ Icc 0 (ω₃ * s₁),
+      0 < triggerFunctional (1 / 2) α (1 / ω₃) 1 ω₃ (qAv u) (qAv 0 - qAv u) := by
+    intro u hu
+    set s : ℝ := u / ω₃
+    have hs_nn : 0 ≤ s := div_nonneg hu.1 hω₃_pos.le
+    have hs_le_s₁ : s ≤ s₁ := (div_le_iff₀ hω₃_pos).mpr (by linarith [hu.2])
+    have hs_le_sMax : s ≤ sMax := hs_le_s₁.trans hs₁_le
+    have hs_le1 : s ≤ 1 := hs_le_sMax.trans hsMax_le1
+    have hdiff_eq : qAv u - q₀ = s • d₀₀ + ((1 / 2 : ℝ) * s ^ 2) • AL₀ d₀₀ := by
+      dsimp [qAv, s]
+      abel
+    have hsq_le : (1 / 2 : ℝ) * s ^ 2 ≤ s := by nlinarith
+    have hdiff_norm : ‖qAv u - q₀‖ ≤ 1 / 2 := by
+      rw [hdiff_eq]
+      calc ‖s • d₀₀ + ((1 / 2 : ℝ) * s ^ 2) • AL₀ d₀₀‖
+          ≤ ‖s • d₀₀‖ + ‖((1 / 2 : ℝ) * s ^ 2) • AL₀ d₀₀‖ := norm_add_le _ _
+        _ = s * ‖d₀₀‖ + ((1 / 2 : ℝ) * s ^ 2) * ‖AL₀ d₀₀‖ := by
+            rw [norm_smul, norm_smul, Real.norm_of_nonneg hs_nn,
+              Real.norm_of_nonneg (by positivity)]
+        _ ≤ sMax * ‖d₀₀‖ + sMax * ‖AL₀ d₀₀‖ := by
+            gcongr
+            exact hsq_le.trans hs_le_sMax
+        _ ≤ sMax * (‖d₀₀‖ + ‖AL₀ d₀₀‖ + 1) := by
+            have : sMax * ‖d₀₀‖ + sMax * ‖AL₀ d₀₀‖ ≤
+                sMax * ‖d₀₀‖ + sMax * ‖AL₀ d₀₀‖ + sMax := by linarith [hsMax_pos]
+            linarith
+        _ ≤ 1 / 2 := hsMax_bd
+    have hqAv_norm : 4 * α - 1 / 2 ≤ ‖qAv u‖ := by
+      have htri : ‖q₀‖ - ‖qAv u - q₀‖ ≤ ‖qAv u‖ := by
+        have h := norm_sub_le (qAv u) (qAv u - q₀)
+        have heq : qAv u - (qAv u - q₀) = q₀ := by abel
+        rw [heq] at h
+        linarith
+      linarith [hq₀_norm, hdiff_norm]
+    have herr_norm : ‖qAv 0 - qAv u‖ ≤ 1 / 2 := by
+      rw [hqAv0, norm_sub_rev]
+      exact hdiff_norm
+    rw [triggerFunctional_apply, hbias_eq]
+    have h1 : (1 / 2 : ℝ) * (4 * α - 1 / 2) ≤ (1 / 2 : ℝ) * ‖qAv u‖ := by linarith
+    have h2 : α * (‖qAv 0 - qAv u‖ + Real.besselJ 2 1) ≤ α * (1 / 2 + 1) :=
+      mul_le_mul_of_nonneg_left (add_le_add herr_norm hJ2_le) hα_pos.le
+    linarith only [h1, h2, h1_lt_α]
+  have hqAv0_trig : 0 < triggerFunctional (1 / 2) α (1 / ω₃) 1 ω₃ (qAv 0) 0 := by
+    have h := hqAv_trig 0 ⟨le_rfl, mul_nonneg hω₃_pos.le hs₁.le⟩
+    simpa only [sub_self] using h
+  have hg₀_trig : 0 < triggerFunctional (1 / 2) α (1 / ω₃) 1 ω₃
+      (gradientEstimate QStar (1 / ω₃) 1 1 (2 * ω₃) (2 * ω₃) ω₃ 0 (qTilde₀ 0)) 0 := by
+    rw [hqTilde₀0]
+    change 0 < triggerFunctional (1 / 2) α (1 / ω₃) 1 ω₃ g₀ 0
+    have hg₀_norm : ‖g₀‖ = 4 * QStar - 1 / 2 := by
+      have hpos : 0 ≤ 4 * QStar - 1 / 2 := by linarith
+      have hsq : ‖g₀‖ ^ 2 = (4 * QStar - 1 / 2) ^ 2 := by
+        rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_three, hg₀_eq]
+        simp [Real.norm_eq_abs, sq_abs]
+      exact (sq_eq_sq₀ (norm_nonneg _) hpos).mp hsq
+    rw [triggerFunctional_apply, hg₀_norm, norm_zero, zero_add, hbias_eq]
+    have h2 : α * Real.besselJ 2 1 ≤ α * 1 := mul_le_mul_of_nonneg_left hJ2_le hα_pos.le
+    linarith only [h1_lt_α, hQ, h2]
+  have hd₀₀2 : d₀₀ 2 = 4 * α := by
+    simp only [d₀₀, BL, LinearMap.coe_toContinuousLinearMap', Matrix.toLpLin_apply,
+      Matrix.mulVec, dotProduct, Fin.sum_univ_three, Fin.sum_univ_two, PiLp.add_apply,
+      PiLp.neg_apply, avgInputMatrix_apply, avgDisturbance_apply_two, K, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead,
+      Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one, Matrix.cons_val_fin_one, q₀]
+    ring
   have hv₀2 : v₀ 2 = -(4 * QStar - 1 / 2) := by
     simp only [v₀, BL, LinearMap.coe_toContinuousLinearMap', Matrix.toLpLin_apply,
       Matrix.mulVec, dotProduct, Fin.sum_univ_three, Fin.sum_univ_two, PiLp.add_apply,
@@ -357,33 +416,155 @@ theorem erratum_zoh_averaging_counterexample {QStar ω₃ s₁ : ℝ}
       Function.comp_apply, Fin.succ_zero_eq_one, Matrix.cons_val_fin_one, d,
       avgDisturbance_apply_two, hg₀_eq]
     ring
-  have hqAv_two : qAv (ω₃ * s₁) 2 = 0 := by
-    change ((ω₃ * s₁ / ω₃) • d + ((1 / 2 : ℝ) * (ω₃ * s₁ / ω₃) ^ 2) • AL d) 2 = 0
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hd2, hAL_two, mul_zero, add_zero]
+  have hAL₀_two : ∀ x : EuclideanSpace ℝ (Fin 3), AL₀ x 2 = 0 :=
+    avgStateMatrix_mulVec_two 1 1 1 0
+  have hqAv_two : qAv (ω₃ * s₁) 2 = 4 * α * s₁ := by
+    have h1 : qAv (ω₃ * s₁) 2 =
+        q₀ 2 + (ω₃ * s₁ / ω₃) * d₀₀ 2 + ((1 / 2 : ℝ) * (ω₃ * s₁ / ω₃) ^ 2) * (AL₀ d₀₀) 2 := by
+      simp only [qAv, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    rw [h1, hq₀2, hAL₀_two, hd₀₀2, mul_zero, zero_add, add_zero,
+      mul_div_cancel_left₀ s₁ hω₃_pos.ne']
+    ring
   have hbd₀ : (4 * QStar - 1 / 2) * s₁ ≤ ‖qTilde₀ s₁ - qAv (ω₃ * s₁)‖ := by
-    have hcomp2 : (qTilde₀ s₁ - qAv (ω₃ * s₁)) 2 = -(4 * QStar - 1 / 2) * s₁ := by
-      simp only [qTilde₀, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
-        hAL_two, mul_zero, add_zero, hv₀2, hqAv_two, sub_zero]
+    have hcomp2 : (qTilde₀ s₁ - qAv (ω₃ * s₁)) 2 = -(4 * QStar - 1 / 2 + 4 * α) * s₁ := by
+      have h1 : (qTilde₀ s₁ - qAv (ω₃ * s₁)) 2 =
+          (q₀ 2 + s₁ * v₀ 2 + ((1 / 2 : ℝ) * s₁ ^ 2) * (AL v₀) 2) - qAv (ω₃ * s₁) 2 := by
+        simp only [qTilde₀, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+      rw [h1, hq₀2, hAL_two, hv₀2, hqAv_two]
       ring
-    have hnonneg : 0 ≤ (4 * QStar - 1 / 2) * s₁ := by nlinarith
+    have hnonneg : 0 ≤ (4 * QStar - 1 / 2 + 4 * α) * s₁ :=
+      mul_nonneg (by linarith only [h1_lt_α, hQ]) hs₁.le
     calc (4 * QStar - 1 / 2) * s₁
-        = |-(4 * QStar - 1 / 2) * s₁| := by
+        ≤ (4 * QStar - 1 / 2 + 4 * α) * s₁ :=
+          mul_le_mul_of_nonneg_right (by linarith only [hα_pos]) hs₁.le
+      _ = |-(4 * QStar - 1 / 2 + 4 * α) * s₁| := by
             rw [neg_mul, abs_neg, abs_of_nonneg hnonneg]
       _ = ‖(qTilde₀ s₁ - qAv (ω₃ * s₁)) 2‖ := by rw [hcomp2, Real.norm_eq_abs]
       _ ≤ ‖qTilde₀ s₁ - qAv (ω₃ * s₁)‖ := PiLp.norm_apply_le _ 2
   have hbd₁ : (4 * QStar - 5 / 8) * s₁ ≤ ‖qTilde₁ s₁ - qAv (ω₃ * s₁)‖ := by
-    have hcomp2 : (qTilde₁ s₁ - qAv (ω₃ * s₁)) 2 = -(4 * QStar - 5 / 8) * s₁ := by
-      simp only [qTilde₁, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
-        hAL_two, mul_zero, add_zero, hv₁2, hqAv_two, sub_zero]
+    have hcomp2 : (qTilde₁ s₁ - qAv (ω₃ * s₁)) 2 = -(4 * QStar - 5 / 8 + 4 * α) * s₁ := by
+      have h1 : (qTilde₁ s₁ - qAv (ω₃ * s₁)) 2 =
+          (q₀ 2 + s₁ * v₁ 2 + ((1 / 2 : ℝ) * s₁ ^ 2) * (AL v₁) 2) - qAv (ω₃ * s₁) 2 := by
+        simp only [qTilde₁, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+      rw [h1, hq₀2, hAL_two, hv₁2, hqAv_two]
       ring
-    have hnonneg : 0 ≤ (4 * QStar - 5 / 8) * s₁ := by nlinarith
+    have hnonneg : 0 ≤ (4 * QStar - 5 / 8 + 4 * α) * s₁ :=
+      mul_nonneg (by linarith only [h1_lt_α, hQ]) hs₁.le
     calc (4 * QStar - 5 / 8) * s₁
-        = |-(4 * QStar - 5 / 8) * s₁| := by
+        ≤ (4 * QStar - 5 / 8 + 4 * α) * s₁ :=
+          mul_le_mul_of_nonneg_right (by linarith only [hα_pos]) hs₁.le
+      _ = |-(4 * QStar - 5 / 8 + 4 * α) * s₁| := by
             rw [neg_mul, abs_neg, abs_of_nonneg hnonneg]
       _ = ‖(qTilde₁ s₁ - qAv (ω₃ * s₁)) 2‖ := by rw [hcomp2, Real.norm_eq_abs]
       _ ≤ ‖qTilde₁ s₁ - qAv (ω₃ * s₁)‖ := PiLp.norm_apply_le _ 2
-  exact ⟨α, P, qAv, qTilde₀, qTilde₁, hα_ge1, hadm, hqAv0, hqAv_deriv, hqTilde₀0,
-    hqTilde₀_deriv, hqTilde₁0, hqTilde₁_deriv, hbd₀, hbd₁⟩
+  exact ⟨hadm_ω₃, qAv, qTilde₀, qTilde₁, hqAv0.trans hqTilde₀0.symm, hqTilde₁0.trans hqTilde₀0.symm,
+    hqAv0_trig, hqAv_trig, hg₀_trig, hqAv_deriv, hqTilde₀_deriv, hqTilde₁_deriv, hbd₀, hbd₁⟩
+
+/-- **Zero-Order-Hold Averaging Counterexample (`eq:plotnikov`, `L970`–`L973`)**:
+with fixed `a₂ = a₃ = 1`, `θ* = 0`, `σ = 1 / 2`, fixed `ω₃`-independent gain
+`K = ![![1, 1, 0], ![-1, 1, 2]]`, and fixed `(α, P)` satisfying both `IsAdmissibleGain` and
+printed `eq:alpha` (`1 < α`), taking `a₁ = 1 / ω₃` keeps all averaged parameters
+`(A, B, Δ̄, K, P, Q, α)` independent of `ω₃` and produces a fixed `sMax > 0` such that for every
+`Q* ≥ α`, `ω₃ ≥ 1`, and `s₁ ∈ (0, sMax]`, starting at the common outer-regime initial state
+`qAv 0 = qTilde₀ 0 = qTilde₁ 0 = [4 α, 0, 0]ᵀ`:
+- `0 < Ξ(qAv u, qAv 0 - qAv u)` for all `u ∈ [0, ω₃ s₁]` (no averaged event on `[0, ω₃ s₁]`);
+- `0 < Ξ(Ĝ(0, qTilde₀ 0), 0)`; and
+- single-interval zero-order-hold feedback over `[0, s₁]` — both the paper's unmodified control
+  `u = -K Ĝ(0)` (`qTilde₀`, solving `demodulatedClosedLoopRhs`) and the bias-corrected control
+  `u = -K (Ĝ(0) - Δ̂_av)` (`qTilde₁`) — incurs an `Ω(Q* · s₁)` deviation
+  `(4 * Q* - 1 / 2) * s₁ ≤ ‖qTilde₀ s₁ - qAv (ω₃ * s₁)‖` and
+  `(4 * Q* - 5 / 8) * s₁ ≤ ‖qTilde₁ s₁ - qAv (ω₃ * s₁)‖`, independent of `ω₃ → ∞`. -/
+theorem erratum_zoh_averaging_counterexample :
+    let a₂ : ℝ := 1
+    let a₃ : ℝ := 1
+    let thetaStar : ℝ := 0
+    let σ : ℝ := 1 / 2
+    let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2]]
+    let Q : Matrix (Fin 3) (Fin 3) ℝ := 1
+    ∃ (α : ℝ) (P : Matrix (Fin 3) (Fin 3) ℝ) (sMax : ℝ),
+      1 < α ∧ 0 < sMax ∧
+      IsAdmissibleGain 1 a₃ 1 thetaStar α K P Q ∧
+      2 * ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
+          (P * (avgStateMatrix 1 a₃ 1 thetaStar - avgInputMatrix a₃ thetaStar * K)))‖ /
+        minEigenvalue Matrix.isSymm_one < α ∧
+      ∀ {QStar ω₃ s₁ : ℝ}, α ≤ QStar → 1 ≤ ω₃ → 0 < s₁ → s₁ ≤ sMax →
+        let a₁ : ℝ := 1 / ω₃
+        let ω₁ : ℝ := 2 * ω₃
+        let ω₂ : ℝ := 2 * ω₃
+        IsAdmissibleGain a₁ a₃ ω₃ thetaStar α K P Q ∧
+        ∃ (qAv qTilde₀ qTilde₁ : ℝ → EuclideanSpace ℝ (Fin 3)),
+          qAv 0 = qTilde₀ 0 ∧ qTilde₁ 0 = qTilde₀ 0 ∧
+          0 < triggerFunctional σ α a₁ a₃ ω₃ (qAv 0) 0 ∧
+          (∀ u ∈ Icc 0 (ω₃ * s₁),
+            0 < triggerFunctional σ α a₁ a₃ ω₃ (qAv u) (qAv 0 - qAv u)) ∧
+          0 < triggerFunctional σ α a₁ a₃ ω₃
+            (gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ 0 (qTilde₀ 0)) 0 ∧
+          (∀ u : ℝ, HasDerivAt qAv
+            (avgGradientDynamicsRhs a₁ a₃ ω₃ thetaStar K (qAv u) (qAv 0 - qAv u)) u) ∧
+          (∀ s : ℝ, HasDerivAt qTilde₀
+            (demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar 0 0 0 K
+              (qTilde₀ s)
+              (gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ 0 (qTilde₀ 0) -
+                gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s (qTilde₀ s)) s) s) ∧
+          (∀ s : ℝ, HasDerivAt qTilde₁
+            (Matrix.toEuclideanLin (avgStateMatrix a₁ a₃ ω₃ thetaStar) (qTilde₁ s) +
+              Matrix.toEuclideanLin (avgInputMatrix a₃ thetaStar)
+                (-(Matrix.toEuclideanLin K
+                    (gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s (qTilde₁ s) -
+                      avgZeroStateDemodDisturbance a₂ a₃)) -
+                  Matrix.toEuclideanLin K
+                    (gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ 0 (qTilde₁ 0) -
+                      gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s (qTilde₁ s))) +
+              avgDisturbance a₁ a₃ ω₃ thetaStar) s) ∧
+          (4 * QStar - 1 / 2) * s₁ ≤ ‖qTilde₀ s₁ - qAv (ω₃ * s₁)‖ ∧
+          (4 * QStar - 5 / 8) * s₁ ≤ ‖qTilde₁ s₁ - qAv (ω₃ * s₁)‖ := by
+  dsimp only
+  obtain ⟨α, P, _, hadm_unit, heq_alpha⟩ := unit_admissible_gain_with_eq_alpha
+  have h1_lt_α : 1 < α := by
+    obtain ⟨_, hQsym, hQpos, hPsym, _, hlyap, halpha⟩ := hadm_unit
+    set K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2]]
+    set BK := avgInputMatrix 1 0 * K
+    set Acl := avgStateMatrix 1 1 1 0 - BK
+    let e₀ : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
+    have he₀_norm : ‖e₀‖ = 1 := by simp [e₀, PiLp.norm_single]
+    have hAcle₀ : Matrix.toEuclideanLin Acl e₀ = -(Matrix.toEuclideanLin BK e₀) := by
+      ext i
+      simp [Acl, Matrix.toLpLin_apply, e₀]
+    have hlyap_e₀ := lyapunov_quadratic_identity hPsym hlyap e₀
+    rw [hAcle₀, map_neg, inner_neg_right] at hlyap_e₀
+    have hQ_inner : ⟪e₀, Matrix.toEuclideanLin (1 : Matrix (Fin 3) (Fin 3) ℝ) e₀⟫ =
+        2 * ⟪e₀, Matrix.toEuclideanLin (P * BK) e₀⟫ := by
+      have hmul : Matrix.toEuclideanLin P (Matrix.toEuclideanLin BK e₀) =
+          Matrix.toEuclideanLin (P * BK) e₀ := by
+        ext i
+        simp [Matrix.mulVec_mulVec]
+      rw [← hmul]
+      linarith
+    have hQ_rr : minEigenvalue hQsym ≤
+        ⟪e₀, Matrix.toEuclideanLin (1 : Matrix (Fin 3) (Fin 3) ℝ) e₀⟫ := by
+      have h := (rayleigh_ritz_bounds hQsym e₀).1
+      simpa [he₀_norm] using h
+    let PBKL : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
+      LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (P * BK))
+    have hPBK_le : ⟪e₀, Matrix.toEuclideanLin (P * BK) e₀⟫ ≤ ‖PBKL‖ := by
+      calc ⟪e₀, PBKL e₀⟫
+          ≤ |⟪e₀, PBKL e₀⟫| := le_abs_self _
+        _ ≤ ‖e₀‖ * ‖PBKL e₀‖ := abs_real_inner_le_norm _ _
+        _ ≤ ‖e₀‖ * (‖PBKL‖ * ‖e₀‖) := mul_le_mul_of_nonneg_left (PBKL.le_opNorm _) (norm_nonneg _)
+        _ = ‖PBKL‖ := by rw [he₀_norm]; ring
+    have hQmin : 0 < minEigenvalue hQsym := minEigenvalue_pos hQsym hQpos
+    have hratio : 1 ≤ 2 * max ‖PBKL‖
+        ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin P)‖ / minEigenvalue hQsym := by
+      rw [one_le_div hQmin]
+      calc minEigenvalue hQsym
+          ≤ 2 * ‖PBKL‖ := by linarith
+        _ ≤ 2 * max ‖PBKL‖
+              ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin P)‖ := by
+            gcongr
+            exact le_max_left _ _
+    exact lt_of_le_of_lt hratio halpha
+  obtain ⟨sMax, hsMax_pos, hcore⟩ := zoh_single_interval_core h1_lt_α hadm_unit
+  exact ⟨α, P, sMax, h1_lt_α, hsMax_pos, hadm_unit, heq_alpha, hcore⟩
 
 private lemma admissibleGain_one_lt_alpha {a₁ a₃ ω₃ thetaStar α : ℝ}
     {K : Matrix (Fin 2) (Fin 3) ℝ} {P Q : Matrix (Fin 3) (Fin 3) ℝ}
@@ -509,9 +690,11 @@ for every admissible gain tuple `(a₁, a₂, a₃, ω₃, Q*, θ*, σ, α, K, P
 of `demodulatedClosedLoopRhs` (`u = -K Ĝ(s) - K e(s)`) with `e(s) = gHat 0 - gHat s`
 (`gHat s = Ĝ(s, q̃(s))`) such that `gHat 0 = 0`, `‖gHat s‖ > 0` and
 `Ξ(gHat s, gHat 0 - gHat s) < 0` on `(0, δ)` for some `δ > 0`, and the infimum next-event instant
-collapses to `sInf {s > 0 | Ξ(s) < 0} = 0`, even when `J₂(a₃) = 0`. Note that when
-`Q* = a₂² / 8` and `J₂(a₃) = 0`, the initial error reduces to `q₀ = [1 / (a₁ ω₃), 0, 0]ᵀ`, which
-lies arbitrarily close to `0` for large `ω₃`. -/
+collapses to `sInf {s > 0 | Ξ(s) < 0} = 0`. Note that `IsAdmissibleGain` forces
+`a₁ * ω₃ * J₂(a₃) ≠ 0` (`admissibleGain_besselJ_ne_zero`); when `cos(2 θ* - π / 4) = 0` (e.g.,
+`θ* = 3 π / 8` with `J₂(a₃) ≠ 0`) and `Q* = a₂² / 8`, `v = avgDisturbance = 0` and the initial
+error reduces to `q₀ = [1 / (a₁ ω₃), 0, 0]ᵀ`, which lies arbitrarily close to `0` for large
+`ω₃`. -/
 theorem erratum_originalSystem_zeno_counterexample
     {QStar a₁ a₂ a₃ ω₃ thetaStar σ α : ℝ}
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (_ha₃ : 0 < a₃) (hω₃ : 0 < ω₃) (hσ : σ < 1)
@@ -530,7 +713,7 @@ theorem erratum_originalSystem_zeno_counterexample
     qTilde 0 = q₀ ∧
       gHat 0 = 0 ∧
       (∀ s : ℝ, HasDerivAt qTilde
-        (demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar K
+        (demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar 0 0 0 K
           (qTilde s) (gHat 0 - gHat s) s) s) ∧
       (∃ δ : ℝ, 0 < δ ∧ ∀ s ∈ Ioo 0 δ,
         0 < ‖gHat s‖ ∧ triggerFunctional σ α a₁ a₃ ω₃ (gHat s) (gHat 0 - gHat s) < 0) ∧
@@ -563,7 +746,7 @@ theorem erratum_originalSystem_zeno_counterexample
     avgStateMatrix_mulVec_of_two_zero a₁ a₃ ω₃ thetaStar
       (avgStateMatrix_mulVec_two a₁ a₃ ω₃ thetaStar v)
   have hqTilde_deriv : ∀ s : ℝ, HasDerivAt qTilde
-      (demodulatedClosedLoopRhs QStar a₁ a₂ a₃ (2 * ω₃) (2 * ω₃) ω₃ thetaStar K
+      (demodulatedClosedLoopRhs QStar a₁ a₂ a₃ (2 * ω₃) (2 * ω₃) ω₃ thetaStar 0 0 0 K
         (qTilde s) (gHat 0 - gHat s) s) s := by
     intro s
     have h1 : HasDerivAt (fun τ : ℝ ↦ τ • v) ((1 : ℝ) • v) s :=
@@ -579,6 +762,7 @@ theorem erratum_originalSystem_zeno_counterexample
       rw [hgHat0, zero_sub, map_neg]
       abel
     rw [demodulatedClosedLoopRhs_apply]
+    simp only [Pi.zero_apply, add_zero]
     change _ = AL (qTilde s) +
       Matrix.toEuclideanLin (avgInputMatrix a₃ thetaStar)
         (-(Matrix.toEuclideanLin K (gHat s)) - Matrix.toEuclideanLin K (gHat 0 - gHat s)) +
@@ -739,7 +923,7 @@ private lemma shortDwell_traj_props {α ω₃ : ℝ} (hα_ge1 : 1 ≤ α)
     (7 / 8 : ℝ) ≤ Q₀ ∧ Q₀ ≤ 1 ∧
     qTilde 0 = 0 ∧
     (∀ s : ℝ, HasDerivAt qTilde
-      (demodulatedClosedLoopRhs 1 (1 / ω₃) (1 / ω₃) 1 (2 * ω₃) (2 * ω₃) ω₃ 0 K
+      (demodulatedClosedLoopRhs 1 (1 / ω₃) (1 / ω₃) 1 (2 * ω₃) (2 * ω₃) ω₃ 0 0 0 0 K
         (qTilde s) (gHat 0 - gHat s) s) s) ∧
     0 < triggerFunctional (1 / 2) α (1 / ω₃) 1 ω₃ (gHat 0) 0 ∧
     (1 / ω₃) * ω₃ * |Real.besselJ 2 1| ≤ (1 / (4 * α)) * ‖gHat 0‖ ∧
@@ -785,7 +969,7 @@ private lemma shortDwell_traj_props {α ω₃ : ℝ} (hα_ge1 : 1 ≤ α)
         (Matrix.toEuclideanLin (avgStateMatrix (1 / ω₃) 1 ω₃ 0) (shortDwellV₀ ω₃)) = 0 :=
     avgStateMatrix_mulVec_of_two_zero (1 / ω₃) 1 ω₃ 0 (hAL_two (shortDwellV₀ ω₃))
   have hqTilde_deriv : ∀ s : ℝ, HasDerivAt (shortDwellQTilde ω₃)
-      (demodulatedClosedLoopRhs 1 (1 / ω₃) (1 / ω₃) 1 (2 * ω₃) (2 * ω₃) ω₃ 0
+      (demodulatedClosedLoopRhs 1 (1 / ω₃) (1 / ω₃) 1 (2 * ω₃) (2 * ω₃) ω₃ 0 0 0 0
         (Matrix.of ![![1, 1, 0], ![-1, 1, 2]])
         (shortDwellQTilde ω₃ s) (shortDwellGHat ω₃ 0 - shortDwellGHat ω₃ s) s) s := by
     intro s
@@ -799,6 +983,7 @@ private lemma shortDwell_traj_props {α ω₃ : ℝ} (hα_ge1 : 1 ≤ α)
       ((hasDerivAt_pow 2 s).const_mul (1 / 2 : ℝ)).smul_const (AL (shortDwellV₀ ω₃))
     refine (h1.add h2).congr_deriv (Eq.symm ?_)
     rw [demodulatedClosedLoopRhs_apply]
+    simp only [Pi.zero_apply, add_zero]
     have hctrl : -(Matrix.toEuclideanLin K (shortDwellGHat ω₃ s)) -
         Matrix.toEuclideanLin K (shortDwellGHat ω₃ 0 - shortDwellGHat ω₃ s) =
         -(Matrix.toEuclideanLin K (shortDwellG₀ ω₃)) := by
@@ -1055,7 +1240,7 @@ private lemma shortDwell_for_omega3 {α : ℝ} {P : Matrix (Fin 3) (Fin 3) ℝ}
     ∃ qTilde gHat : ℝ → EuclideanSpace ℝ (Fin 3),
       qTilde 0 = 0 ∧
       (∀ s : ℝ, HasDerivAt qTilde
-        (demodulatedClosedLoopRhs 1 (1 / ω₃) (1 / ω₃) 1 (2 * ω₃) (2 * ω₃) ω₃ 0 K
+        (demodulatedClosedLoopRhs 1 (1 / ω₃) (1 / ω₃) 1 (2 * ω₃) (2 * ω₃) ω₃ 0 0 0 0 K
           (qTilde s) (gHat 0 - gHat s) s) s) ∧
       (∀ s : ℝ, gHat s = gradientEstimate 1 (1 / ω₃) (1 / ω₃) 1 (2 * ω₃) (2 * ω₃) ω₃ s
         (qTilde s)) ∧
@@ -1080,9 +1265,11 @@ private lemma shortDwell_for_omega3 {α : ℝ} {P : Matrix (Fin 3) (Fin 3) ℝ}
 
 /-- **Original-system short-dwell counterexample (`eq:phi_t`–`eq:hatPhi_t`, `L1030`–`L1047`)**:
 with `a₃ = 1`, `Q* = 1`, `θ* = 0`, `σ = 1 / 2`, fixed `K = ![![1, 1, 0], ![-1, 1, 2]]`, and fixed
-`(α, P)` from `unit_admissible_gain` (`1 ≤ α`, independent of `ω₃`), setting `a₁ = a₂ = 1 / ω₃`
-for every `ω₃ ≥ max 8 (2 * α)` preserves `IsAdmissibleGain` unchanged and produces an exact global
-closed-loop trajectory `qTilde` of `demodulatedClosedLoopRhs` starting at `q̃(0) = 0` in the outer
+`(α, P)` from `unit_admissible_gain_with_eq_alpha` (`1 ≤ α`, independent of `ω₃`, satisfying both
+`IsAdmissibleGain` and printed `eq:alpha`), setting `a₁ = a₂ = 1 / ω₃` for every
+`ω₃ ≥ max 8 (2 * α)` preserves `IsAdmissibleGain` unchanged and produces an exact global
+closed-loop trajectory `qTilde` of `demodulatedClosedLoopRhs` (with valid zero-mean perturbations
+`0, 0, 0`) starting at `q̃(0) = 0` in the outer
 regime (`Ξ(gHat 0, 0) > 0` and `a₁ ω₃ |J₂(a₃)| ≤ (1 / (4 α)) ‖gHat 0‖`) that triggers by
 `tEnd = π / (2 ω₃)` (`sInf {s > 0 | Ξ(s) < 0} ≤ π / (2 ω₃)`). Consequently, for every fixed
 positive threshold `τ_min > 0` (including any `ω₃`-independent positive dwell time `τ*` in `L1045`),
@@ -1096,6 +1283,9 @@ theorem erratum_originalSystem_short_dwell_counterexample :
     ∃ (α : ℝ) (P : Matrix (Fin 3) (Fin 3) ℝ),
       1 ≤ α ∧
       IsAdmissibleGain 1 a₃ 1 thetaStar α K P 1 ∧
+      2 * ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin
+          (P * (avgStateMatrix 1 a₃ 1 thetaStar - avgInputMatrix a₃ thetaStar * K)))‖ /
+        minEigenvalue Matrix.isSymm_one < α ∧
       (∀ ω₃ : ℝ, max 8 (2 * α) ≤ ω₃ →
         let a₁ : ℝ := 1 / ω₃
         let a₂ : ℝ := 1 / ω₃
@@ -1105,7 +1295,7 @@ theorem erratum_originalSystem_short_dwell_counterexample :
         ∃ qTilde gHat : ℝ → EuclideanSpace ℝ (Fin 3),
           qTilde 0 = 0 ∧
           (∀ s : ℝ, HasDerivAt qTilde
-            (demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar K
+            (demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar 0 0 0 K
               (qTilde s) (gHat 0 - gHat s) s) s) ∧
           (∀ s : ℝ, gHat s = gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s (qTilde s)) ∧
           0 < triggerFunctional σ α a₁ a₃ ω₃ (gHat 0) 0 ∧
@@ -1123,7 +1313,7 @@ theorem erratum_originalSystem_short_dwell_counterexample :
         ∃ qTilde gHat : ℝ → EuclideanSpace ℝ (Fin 3),
           qTilde 0 = 0 ∧
           (∀ s : ℝ, HasDerivAt qTilde
-            (demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar K
+            (demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar 0 0 0 K
               (qTilde s) (gHat 0 - gHat s) s) s) ∧
           (∀ s : ℝ, gHat s = gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s (qTilde s)) ∧
           0 < triggerFunctional σ α a₁ a₃ ω₃ (gHat 0) 0 ∧
@@ -1131,10 +1321,10 @@ theorem erratum_originalSystem_short_dwell_counterexample :
           sInf {s : ℝ | 0 < s ∧
             triggerFunctional σ α a₁ a₃ ω₃ (gHat s) (gHat 0 - gHat s) < 0} < τ_min) := by
   dsimp only
-  obtain ⟨α, P, hα_ge1, hadm⟩ := unit_admissible_gain
+  obtain ⟨α, P, hα_ge1, hadm, heq_alpha⟩ := unit_admissible_gain_with_eq_alpha
   have hmain : ∀ ω₃ : ℝ, max 8 (2 * α) ≤ ω₃ → _ :=
     fun ω₃ hω₃_ge ↦ shortDwell_for_omega3 hα_ge1 hadm hω₃_ge
-  refine ⟨α, P, hα_ge1, hadm, hmain, fun τ_min hτ ω₃ hω₃_ge ↦ ?_⟩
+  refine ⟨α, P, hα_ge1, hadm, heq_alpha, hmain, fun τ_min hτ ω₃ hω₃_ge ↦ ?_⟩
   have hω₃_main : max 8 (2 * α) ≤ ω₃ := (le_max_left _ _).trans hω₃_ge
   have hω₃_τ : 2 / τ_min ≤ ω₃ := (le_max_right _ _).trans hω₃_ge
   have hω₃_pos : 0 < ω₃ := lt_of_lt_of_le (by norm_num) ((le_max_left 8 (2 * α)).trans hω₃_main)

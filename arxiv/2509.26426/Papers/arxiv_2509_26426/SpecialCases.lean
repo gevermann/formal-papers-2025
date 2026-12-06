@@ -10,6 +10,8 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Order.Filter.AtTopBot.Defs
+public import Mathlib.Topology.Instances.Real.Lemmas
 public import Papers.arxiv_2509_26426.SimpleKCycle
 
 import Mathlib.Algebra.BigOperators.Fin
@@ -17,6 +19,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -27,13 +30,14 @@ import Mathlib.Tactic.Zify
 /-!
 # Appendix: Performance of `SIMPLE-K-CYCLE` in Specific Cases
 
-Formalizes all results in the Appendix (`\label{sec:particular-cases}`, `main.tex:443-476`) of
+Formalizes all results in the Appendix (Section 7, `main.tex:443-476`) of
 Bringolf, Ehresmann, and Harutyunyan (`arXiv:2509.26426`), together with:
 * exact broadcast time and sandwich bounds for equal-length `k`-cycle graphs (`main.tex:449-458`),
 * a formal proof that every equal-length `k`-cycle graph satisfies `t_A(v_c) / t_opt(v_c) ≤ 4/3`
   (disproving the claim in `main.tex:459` that equal-length cycles approach `1.5`),
-* a sharp repair family `l_1 = 2k + 3, l_2 = … = l_k = 2` proving that the approximation ratio of
-  `SIMPLE-K-CYCLE` genuinely approaches `1.5` arbitrarily closely as `k → ∞`,
+* the tight `1.5`-approximation family `tightApproxFamily` (`l_1 = 2k + 2, l_2 = … = l_k = 2`,
+  `k ≥ 2`) with the explicit limit `t_A(v_c) / t_opt(v_c) → 3/2` as `k → ∞` (as well as the
+  `l_1 = 2k + 3` variant `tightApproxGraph`),
 * both optimality families (`t_A(v_c) ≥ 2k` with `l_i = l_{i+1} + 2`, and `t_A(v_c) < 2k` with
   `l_i = k + 2p - 2i` for `i < p` and `l_j = p + k - j` for `p ≤ j`, clarifying the `2p + k - 1`
   vs. `p + k - 1` offset typo on `main.tex:475`), and
@@ -42,6 +46,7 @@ Bringolf, Ehresmann, and Harutyunyan (`arXiv:2509.26426`), together with:
 ## Main definitions
 
 * `Papers.arxiv_2509_26426.equalLengthGraph`: `k`-cycle graph with `l_1 = … = l_k = l`.
+* `Papers.arxiv_2509_26426.tightApproxFamily`: `k`-cycle graph with `l_1 = 2k + 2`, `l_{i≥2} = 2`.
 * `Papers.arxiv_2509_26426.tightApproxGraph`: `k`-cycle graph with `l_1 = 2k + 3`, `l_{i≥2} = 2`.
 * `Papers.arxiv_2509_26426.exampleKCycleGraph`: non-degenerate `3`-cycle witness (`[8, 6, 4]`).
 
@@ -51,8 +56,9 @@ Bringolf, Ehresmann, and Harutyunyan (`arXiv:2509.26426`), together with:
 * `Papers.arxiv_2509_26426.equalLength_ratio_sandwich`: exact `main.tex:457` ratio bounds.
 * `Papers.arxiv_2509_26426.equalLength_ratio_le_four_thirds`: every equal-length `k`-cycle
   graph has ratio `≤ 4/3` (attained at `k = 2, l = 3`).
-* `Papers.arxiv_2509_26426.approx_ratio_approaches_three_halves`: asymptotic `1.5`-tightness
-  on `tightApproxGraph k`.
+* `Papers.arxiv_2509_26426.tightApproxFamily_ratio_tendsto`: explicit limit
+  `t_A(v_c) / t_opt(v_c) → 3/2` as `k → ∞` on `tightApproxFamily k`.
+* `Papers.arxiv_2509_26426.approx_ratio_approaches_three_halves`: asymptotic `1.5`-tightness.
 * `Papers.arxiv_2509_26426.simpleKCycle_optimal_stepTwo`: optimality for `l_i = l_{i+1} + 2`
   and `t_A(v_c) ≥ 2k` (`main.tex:471-472`).
 * `Papers.arxiv_2509_26426.simpleKCycle_optimal_lt_two_mul`: optimality for the `t_A(v_c) < 2k`
@@ -394,6 +400,156 @@ theorem approx_ratio_approaches_three_halves :
     have := (div_lt_iff₀ h2e).mp hk_gt
     linarith
   nlinarith
+
+/-! ### Exact `l_1 = 2k + 2` Tightness Family and `3/2` Limit -/
+
+/-- A `k`-cycle graph (`k ≥ 2`) with one long cycle `l_1 = 2k + 2` and `k - 1` triangles
+`l_2 = … = l_k = 2`. On this family, `b(v_c) = k + 2` while
+`t_A(v_c) = ⌈(3k + 2) / 2⌉ = (3k + 3) / 2`, so `t_A(v_c) / b(v_c) → 3/2` as `k → ∞`. -/
+def tightApproxFamily (k : ℕ) (hk : 2 ≤ k) : KCycleGraph where
+  numCycles := k
+  cycleLen := fun i ↦ if i.val = 0 then 2 * k + 2 else 2
+  numCycles_pos := by omega
+  two_le_cycleLen := fun i ↦ by split <;> omega
+  cycleLen_antitone := fun i j hij ↦ by
+    dsimp only
+    have hval : i.val ≤ j.val := hij
+    split <;> split <;> omega
+
+/-- Number of cycles in `tightApproxFamily k hk`. -/
+theorem tightApproxFamily_numCycles (k : ℕ) (hk : 2 ≤ k) :
+    (tightApproxFamily k hk).numCycles = k := by rfl
+
+/-- Cycle lengths in `tightApproxFamily k hk`: `l_1 = 2k + 2` and `l_2 = … = l_k = 2`. -/
+theorem tightApproxFamily_cycleLen (k : ℕ) (hk : 2 ≤ k)
+    (i : Fin (tightApproxFamily k hk).numCycles) :
+    (tightApproxFamily k hk).cycleLen i = if i.val = 0 then 2 * k + 2 else 2 := by rfl
+
+/-- Exact optimal broadcast time on `tightApproxFamily k`: `b(v_c) = k + 2`. -/
+theorem broadcastTime_center_tightApproxFamily (k : ℕ) (hk : 2 ≤ k) :
+    broadcastTime (tightApproxFamily k hk).toSimpleGraph .center = k + 2 := by
+  classical
+  let K := tightApproxFamily k hk
+  have hlb : k + 2 ≤ broadcastTime K.toSimpleGraph .center := by
+    let i0 : Fin K.numCycles := ⟨0, by change 0 < k; omega⟩
+    have h := lemma1_cycle_lower_bound_two_mul K i0
+    change (2 * k + 2) + 2 * (0 + 1) - 1 ≤ 2 * broadcastTime K.toSimpleGraph .center at h
+    omega
+  have hub : broadcastTime K.toSimpleGraph .center ≤ k + 2 := by
+    let R : Fin K.numCycles → Finset (Fin (k + 2)) := fun i ↦
+      if i.val = 0 then {⟨0, by omega⟩, ⟨1, by omega⟩}
+      else {⟨i.val + 1, by have hi : i.val < k := i.isLt; omega⟩}
+    have h01 : (⟨0, by omega⟩ : Fin (k + 2)) ≠ ⟨1, by omega⟩ := by
+      intro h; have hv : (0 : ℕ) = 1 := congrArg Fin.val h; omega
+    have hS : Nonempty (BroadcastScheme K.toSimpleGraph .center (k + 2)) := by
+      refine K.exists_scheme_from_center_of_schedule (k + 2) R ?_ ?_ ?_
+      · intro i
+        dsimp only [R]
+        split
+        · rw [Finset.card_pair h01]; omega
+        · rw [Finset.card_singleton]; omega
+      · intro i j hij
+        rw [Finset.disjoint_left]
+        intro r hri hrj
+        dsimp only [R] at hri hrj
+        by_cases hi0 : i.val = 0 <;> by_cases hj0 : j.val = 0
+        · exact hij (Fin.ext (hi0.trans hj0.symm))
+        · simp only [hi0, hj0, ↓reduceIte, Finset.mem_insert, Finset.mem_singleton] at hri hrj
+          rcases hri with rfl | rfl <;> have hval := congrArg Fin.val hrj <;>
+            dsimp only at hval <;> omega
+        · simp only [hi0, hj0, ↓reduceIte, Finset.mem_insert, Finset.mem_singleton] at hri hrj
+          rcases hrj with rfl | rfl <;> have hval := congrArg Fin.val hri <;>
+            dsimp only at hval <;> omega
+        · simp only [hi0, hj0, ↓reduceIte, Finset.mem_singleton] at hri hrj
+          have hval := congrArg Fin.val (hri.symm.trans hrj)
+          dsimp only at hval
+          exact hij (Fin.ext (by omega))
+      · intro i
+        change (if i.val = 0 then 2 * k + 2 else 2) ≤ ∑ r ∈ R i, (k + 2 - r.val)
+        dsimp only [R]
+        split
+        · rw [Finset.sum_pair h01]; dsimp only; omega
+        · rw [Finset.sum_singleton]; dsimp only
+          have hi : i.val < k := i.isLt; omega
+    obtain ⟨S⟩ := hS
+    exact broadcastTime_le_of_scheme S
+  exact le_antisymm hub hlb
+
+/-- Exact `SIMPLE-K-CYCLE` broadcast time on `tightApproxFamily k`:
+`t_A(v_c) = ⌈(3k + 2) / 2⌉ = (3k + 3) / 2`. -/
+theorem simpleKCycleTimeCenter_tightApproxFamily (k : ℕ) (hk : 2 ≤ k) :
+    simpleKCycleTimeCenter (tightApproxFamily k hk) = (3 * k + 3) / 2 := by
+  apply le_antisymm
+  · refine simpleKCycleTimeCenter_le fun i ↦ ?_
+    change cycleFinishCenter k i.val (if i.val = 0 then 2 * k + 2 else 2) ≤ (3 * k + 3) / 2
+    have hi : i.val < k := i.isLt
+    by_cases h0 : i.val = 0
+    · simp only [h0, ↓reduceIte]
+      rw [cycleFinishCenter_of_gt (by omega)]
+      omega
+    · simp only [h0, ↓reduceIte]
+      rw [cycleFinishCenter_of_le hk]
+      omega
+  · let i0 : Fin (tightApproxFamily k hk).numCycles := ⟨0, by change 0 < k; omega⟩
+    have hle := cycleFinishCenter_le_simpleKCycleTimeCenter (tightApproxFamily k hk) i0
+    have hle' : cycleFinishCenter k 0 (2 * k + 2) ≤
+        simpleKCycleTimeCenter (tightApproxFamily k hk) := hle
+    rw [cycleFinishCenter_of_gt (by omega)] at hle'
+    omega
+
+/-- Explicit `ε`-`N` asymptotic `3/2`-tightness on the `l_1 = 2k + 2, l_2 = … = l_k = 2` family:
+for every `ε > 0`, there exists `N ≥ 2` such that for all `k ≥ N`,
+`3/2 - ε < t_A(v_c) / b(v_c) < 3/2` on `tightApproxFamily k`. -/
+theorem tightApproxFamily_ratio_eventually :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 2 ≤ N ∧ ∀ (k : ℕ) (hk : 2 ≤ k), N ≤ k →
+      (3 : ℝ) / 2 - ε <
+        (simpleKCycleTimeCenter (tightApproxFamily k hk) : ℝ) /
+          (broadcastTime (tightApproxFamily k hk).toSimpleGraph .center : ℝ) ∧
+      (simpleKCycleTimeCenter (tightApproxFamily k hk) : ℝ) /
+          (broadcastTime (tightApproxFamily k hk).toSimpleGraph .center : ℝ) <
+        (3 : ℝ) / 2 := by
+  intro ε hε
+  obtain ⟨N0, hN0⟩ := exists_nat_gt (2 / ε)
+  refine ⟨max 2 N0, le_max_left 2 N0, fun k hk hNk ↦ ?_⟩
+  refine ⟨?_, (theorem1_center_approx_ratio (tightApproxFamily k hk)).2⟩
+  rw [simpleKCycleTimeCenter_tightApproxFamily k hk,
+    broadcastTime_center_tightApproxFamily k hk]
+  have hk_gt : 2 / ε < (k : ℝ) :=
+    lt_of_lt_of_le hN0 (by exact_mod_cast (le_max_right 2 N0).trans hNk)
+  have hden_pos : (0 : ℝ) < ((k + 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < k + 2)
+  rw [lt_div_iff₀ hden_pos]
+  have hnat : 3 * k + 2 ≤ 2 * ((3 * k + 3) / 2) := by omega
+  have hcast : ((3 * k + 2 : ℕ) : ℝ) ≤ ((2 * ((3 * k + 3) / 2) : ℕ) : ℝ) := by
+    exact_mod_cast hnat
+  push_cast at hcast ⊢
+  have hmul : 2 < ε * (k : ℝ) := by
+    have hkε : 2 < (k : ℝ) * ε := (div_lt_iff₀ hε).mp hk_gt
+    linarith
+  nlinarith
+
+/-- Explicit limit `t_A(v_c) / b(v_c) → 3/2` as `k → ∞` on the `l_1 = 2k + 2, l_2 = … = l_k = 2`
+family `tightApproxFamily k`. -/
+theorem tightApproxFamily_ratio_tendsto :
+    Filter.Tendsto
+      (fun k : ℕ ↦
+        if hk : 2 ≤ k then
+          (simpleKCycleTimeCenter (tightApproxFamily k hk) : ℝ) /
+            (broadcastTime (tightApproxFamily k hk).toSimpleGraph .center : ℝ)
+        else 0)
+      Filter.atTop (nhds ((3 : ℝ) / 2)) := by
+  refine tendsto_order.mpr ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩
+  · have hε : (0 : ℝ) < (3 : ℝ) / 2 - b := by linarith
+    obtain ⟨N, hN2, hN⟩ := tightApproxFamily_ratio_eventually ((3 : ℝ) / 2 - b) hε
+    rw [Filter.eventually_atTop]
+    refine ⟨N, fun k hk ↦ ?_⟩
+    have hk2 : 2 ≤ k := hN2.trans hk
+    simp only [dite_eq_left_of_eq_true (eq_true hk2)]
+    have hlow := (hN k hk2 hk).1
+    linarith
+  · rw [Filter.eventually_atTop]
+    refine ⟨2, fun k hk2 ↦ ?_⟩
+    simp only [dite_eq_left_of_eq_true (eq_true hk2)]
+    exact (theorem1_center_approx_ratio (tightApproxFamily k hk2)).2.trans hb
 
 /-! ### Optimality of `SIMPLE-K-CYCLE` (`main.tex:461-476`) -/
 

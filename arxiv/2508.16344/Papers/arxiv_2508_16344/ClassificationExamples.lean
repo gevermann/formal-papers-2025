@@ -47,8 +47,8 @@ seven assembled `H₂₃`-codes.
 
 ## Source correspondence
 
-- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), `\label{Hclass}`:
-  - Worked `Example` (lines 998–1033): enumeration of the `7` permutation-inequivalent symplectic
+- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), Section 5:
+  - Example 5.3 (lines 998–1033): enumeration of the `7` permutation-inequivalent symplectic
     self-orthogonal `H₂₃`-codes of length `2` built from `L_a = {A₁, A₂}` and
     `L_b = {B₁, B₂, B₃}` (`exampleC₁`–`exampleC₇`).
 
@@ -58,7 +58,7 @@ None (Section 5 statement discrepancy counterexamples reside in
 `Papers/arxiv_2508_16344/ClassificationErrata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 
@@ -67,19 +67,19 @@ namespace Papers.arxiv_2508_16344
 section LengthTwoExample
 
 /-- Binary component code `A₁ = ⟨(1, 0)⟩` in `(ZMod 2)^2`. -/
-def A₁ : TauCeti.LinearCode (ZMod 2) (Fin 2) := Submodule.span (ZMod 2) {![1, 0]}
+@[expose] def A₁ : TauCeti.LinearCode (ZMod 2) (Fin 2) := Submodule.span (ZMod 2) {![1, 0]}
 
 /-- Binary component code `A₂ = ⟨(1, 1)⟩` in `(ZMod 2)^2`. -/
-def A₂ : TauCeti.LinearCode (ZMod 2) (Fin 2) := Submodule.span (ZMod 2) {![1, 1]}
+@[expose] def A₂ : TauCeti.LinearCode (ZMod 2) (Fin 2) := Submodule.span (ZMod 2) {![1, 1]}
 
 /-- Ternary component code `B₁ = ⟨(1, 0)⟩` in `(ZMod 3)^2`. -/
-def B₁ : TauCeti.LinearCode (ZMod 3) (Fin 2) := Submodule.span (ZMod 3) {![1, 0]}
+@[expose] def B₁ : TauCeti.LinearCode (ZMod 3) (Fin 2) := Submodule.span (ZMod 3) {![1, 0]}
 
 /-- Ternary component code `B₂ = ⟨(1, 1)⟩` in `(ZMod 3)^2`. -/
-def B₂ : TauCeti.LinearCode (ZMod 3) (Fin 2) := Submodule.span (ZMod 3) {![1, 1]}
+@[expose] def B₂ : TauCeti.LinearCode (ZMod 3) (Fin 2) := Submodule.span (ZMod 3) {![1, 1]}
 
 /-- Ternary component code `B₃ = ⟨(1, 2)⟩` in `(ZMod 3)^2`. -/
-def B₃ : TauCeti.LinearCode (ZMod 3) (Fin 2) := Submodule.span (ZMod 3) {![1, 2]}
+@[expose] def B₃ : TauCeti.LinearCode (ZMod 3) (Fin 2) := Submodule.span (ZMod 3) {![1, 2]}
 
 lemma A₁_def : A₁ = Submodule.span (ZMod 2) {![1, 0]} := rfl
 lemma A₂_def : A₂ = Submodule.span (ZMod 2) {![1, 1]} := rfl
@@ -315,25 +315,25 @@ theorem natCard_doubleCoset_example_sum :
     natCard_doubleCoset_A₂_B₁, natCard_doubleCoset_A₂_B₂, natCard_doubleCoset_A₂_B₃]
 
 /-- First worked example code: `C₁ = a ⟨(1, 0)⟩ ⊕ b ⟨(1, 0)⟩` over `H₂₃`. -/
-def exampleC₁ : HzCode .h23 2 := assemble A₁ B₁
+@[expose] def exampleC₁ : HzCode .h23 2 := assemble A₁ B₁
 
 /-- Second worked example code: `C₂ = a ⟨(1, 0)⟩ ⊕ b ⟨(0, 1)⟩` over `H₂₃`. -/
-def exampleC₂ : HzCode .h23 2 := assemble A₁ (Submodule.span (ZMod 3) {![0, 1]})
+@[expose] def exampleC₂ : HzCode .h23 2 := assemble A₁ (Submodule.span (ZMod 3) {![0, 1]})
 
 /-- Third worked example code: `C₃ = a ⟨(1, 0)⟩ ⊕ b ⟨(1, 1)⟩` over `H₂₃`. -/
-def exampleC₃ : HzCode .h23 2 := assemble A₁ B₂
+@[expose] def exampleC₃ : HzCode .h23 2 := assemble A₁ B₂
 
 /-- Fourth worked example code: `C₄ = a ⟨(1, 0)⟩ ⊕ b ⟨(1, 2)⟩` over `H₂₃`. -/
-def exampleC₄ : HzCode .h23 2 := assemble A₁ B₃
+@[expose] def exampleC₄ : HzCode .h23 2 := assemble A₁ B₃
 
 /-- Fifth worked example code: `C₅ = a ⟨(1, 1)⟩ ⊕ b ⟨(1, 0)⟩` over `H₂₃`. -/
-def exampleC₅ : HzCode .h23 2 := assemble A₂ B₁
+@[expose] def exampleC₅ : HzCode .h23 2 := assemble A₂ B₁
 
 /-- Sixth worked example code: `C₆ = a ⟨(1, 1)⟩ ⊕ b ⟨(1, 1)⟩` over `H₂₃`. -/
-def exampleC₆ : HzCode .h23 2 := assemble A₂ B₂
+@[expose] def exampleC₆ : HzCode .h23 2 := assemble A₂ B₂
 
 /-- Seventh worked example code: `C₇ = a ⟨(1, 1)⟩ ⊕ b ⟨(1, 2)⟩` over `H₂₃`. -/
-def exampleC₇ : HzCode .h23 2 := assemble A₂ B₃
+@[expose] def exampleC₇ : HzCode .h23 2 := assemble A₂ B₃
 
 lemma exampleC₁_def : exampleC₁ = assemble A₁ B₁ := rfl
 lemma exampleC₂_def : exampleC₂ = assemble A₁ (Submodule.span (ZMod 3) {![0, 1]}) := rfl

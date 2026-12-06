@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: George E. Andrews, Mohamed El Bachraoui,
-   "Two-color partitions with evens in one color", arXiv:2512.23391,
+   "Two-color partitions with evens in one color", arXiv:2512.23391v1,
    https://arxiv.org/abs/2512.23391, DOI: https://doi.org/10.1142/S1793042126500995. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -46,7 +46,7 @@ Corollaries 1 and 2 (`GEA-MEL_2-color_even1colr.tex:128-145`) fail at `n = 6` (`
 and `n = 3` (`4 ≠ 2`), and at `n = 0` for Corollary 2 (`n - 1 = -1` must count as `0`), as
 consequences of the sign errors in Theorems 1 and 2 (formalized in `ModSixteenIdentities`). No
 pure two-color restriction on even parts can give `F_0(6) = 24`; the repaired count allows red
-parts `≡ 6, 10 (mod 16)` (resp. `≡ 2, 14 (mod 16)`) with optional overlining of the first red
+parts `≡ 6, 10 (mod 16)` (resp. `≡ 2, 14 (mod 16)`) with optional overlining of the first blue
 occurrence.
 -/
 
@@ -793,25 +793,150 @@ private theorem blue_odd_or_dvd16_iff {n : ℕ} (π : TwoColorPartition n) :
     · exact absurd ho (Nat.not_odd_iff_even.mpr he)
     · exact hd hd'
 
+private def swapColor : PartColor → PartColor
+  | .red => .blue
+  | .blue => .red
+
+private theorem swapColor_swapColor (c : PartColor) : swapColor (swapColor c) = c := by
+  cases c <;> rfl
+
+private theorem swapColor_eq_red_iff (c : PartColor) : swapColor c = .red ↔ c = .blue := by
+  cases c <;> decide
+
+private theorem swapColor_eq_blue_iff (c : PartColor) : swapColor c = .blue ↔ c = .red := by
+  cases c <;> decide
+
+private def swapColorOn (O : ℕ → Prop) [DecidablePred O] (x : ColoredPart) : ColoredPart :=
+  if O x.size then ⟨x.size, swapColor x.color⟩ else x
+
+private theorem swapColorOn_size (O : ℕ → Prop) [DecidablePred O] (x : ColoredPart) :
+    (swapColorOn O x).size = x.size := by
+  dsimp [swapColorOn]; split_ifs <;> rfl
+
+private theorem swapColorOn_idem (O : ℕ → Prop) [DecidablePred O] (x : ColoredPart) :
+    swapColorOn O (swapColorOn O x) = x := by
+  dsimp [swapColorOn]
+  by_cases h : O x.size
+  · simp [h, swapColor_swapColor]
+  · simp [h]
+
+private def swapPartitionOn (O : ℕ → Prop) [DecidablePred O] {n : ℕ}
+    (π : TwoColorPartition n) : TwoColorPartition n where
+  parts := π.parts.map (swapColorOn O)
+  parts_pos hx := by
+    obtain ⟨y, hy, rfl⟩ := Multiset.mem_map.mp hx
+    simpa [swapColorOn_size] using π.parts_pos hy
+  parts_sum := by
+    rw [Multiset.map_map]
+    have hcomp : ColoredPart.size ∘ swapColorOn O = ColoredPart.size :=
+      funext (swapColorOn_size O)
+    rw [hcomp, π.parts_sum]
+
+private theorem swapPartitionOn_idem (O : ℕ → Prop) [DecidablePred O] {n : ℕ}
+    (π : TwoColorPartition n) : swapPartitionOn O (swapPartitionOn O π) = π := by
+  refine TwoColorPartition.ext ?_
+  dsimp [swapPartitionOn]
+  rw [Multiset.map_map]
+  conv_rhs => rw [← Multiset.map_id π.parts]
+  exact Multiset.map_congr rfl fun x _ ↦ swapColorOn_idem O x
+
+private def overlinedBlueSet (R O : ℕ → Prop) [DecidablePred R] [DecidablePred O] (n : ℕ) :
+    Finset (TwoColorPartition n × Finset ℕ) :=
+  (Finset.univ ×ˢ (Finset.range (n + 1)).powerset).filter fun p ↦
+    (∀ x ∈ p.1.parts, ¬ R x.size → x.color = .blue) ∧
+      p.2 ⊆ ((p.1.parts.filter fun x ↦ x.color = .blue).map ColoredPart.size).toFinset.filter O
+
+private theorem mem_overlinedBlueSet {R O : ℕ → Prop} [DecidablePred R] [DecidablePred O]
+    {n : ℕ} {p : TwoColorPartition n × Finset ℕ} :
+    p ∈ overlinedBlueSet R O n ↔
+      (∀ x ∈ p.1.parts, ¬ R x.size → x.color = .blue) ∧
+        p.2 ⊆
+          ((p.1.parts.filter fun x ↦ x.color = .blue).map ColoredPart.size).toFinset.filter O := by
+  simp only [overlinedBlueSet, Finset.mem_filter, Finset.mem_product, Finset.mem_univ, true_and,
+    Finset.mem_powerset, and_iff_right_iff_imp]
+  intro ⟨_, hsub⟩ m hm
+  rw [Finset.mem_range]
+  have hm' := Finset.mem_filter.mp (hsub hm)
+  obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp (Multiset.mem_toFinset.mp hm'.1)
+  exact Nat.lt_succ_of_le (TwoColorPartition.le_of_mem_parts (Multiset.mem_of_mem_filter hx))
+
+private theorem swap_mem_overlinedRed_of_mem_overlinedBlue {R O : ℕ → Prop} [DecidablePred R]
+    [DecidablePred O] (hOR : ∀ m, O m → R m) {n : ℕ} {p : TwoColorPartition n × Finset ℕ}
+    (hp : p ∈ overlinedBlueSet R O n) :
+    (swapPartitionOn O p.1, p.2) ∈ overlinedRedSet R O n := by
+  obtain ⟨hπ, hS⟩ := mem_overlinedBlueSet.mp hp
+  rw [mem_overlinedRedSet]
+  refine ⟨fun y hy hR ↦ ?_, fun m hm ↦ ?_⟩
+  · obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hy
+    rw [swapColorOn_size] at hR
+    have hO : ¬ O x.size := fun h ↦ hR (hOR _ h)
+    simpa [swapColorOn, hO] using hπ x hx hR
+  · have hm' := Finset.mem_filter.mp (hS hm)
+    obtain ⟨x, hx, hsz⟩ := Multiset.mem_map.mp (Multiset.mem_toFinset.mp hm'.1)
+    have hmem := Multiset.mem_filter.mp hx
+    refine Finset.mem_filter.mpr ⟨Multiset.mem_toFinset.mpr ?_, hm'.2⟩
+    refine Multiset.mem_map.mpr ⟨swapColorOn O x, Multiset.mem_filter.mpr ⟨?_, ?_⟩, ?_⟩
+    · exact Multiset.mem_map.mpr ⟨x, hmem.1, rfl⟩
+    · have hOx : O x.size := hsz ▸ hm'.2
+      simpa [swapColorOn, hOx, swapColor_eq_red_iff] using hmem.2
+    · rw [swapColorOn_size, hsz]
+
+private theorem swap_mem_overlinedBlue_of_mem_overlinedRed {R O : ℕ → Prop} [DecidablePred R]
+    [DecidablePred O] (hOR : ∀ m, O m → R m) {n : ℕ} {q : TwoColorPartition n × Finset ℕ}
+    (hq : q ∈ overlinedRedSet R O n) :
+    (swapPartitionOn O q.1, q.2) ∈ overlinedBlueSet R O n := by
+  obtain ⟨hπ, hS⟩ := mem_overlinedRedSet.mp hq
+  rw [mem_overlinedBlueSet]
+  refine ⟨fun y hy hR ↦ ?_, fun m hm ↦ ?_⟩
+  · obtain ⟨x, hx, rfl⟩ := Multiset.mem_map.mp hy
+    rw [swapColorOn_size] at hR
+    have hO : ¬ O x.size := fun h ↦ hR (hOR _ h)
+    simpa [swapColorOn, hO] using hπ x hx hR
+  · have hm' := Finset.mem_filter.mp (hS hm)
+    obtain ⟨x, hx, hsz⟩ := Multiset.mem_map.mp (Multiset.mem_toFinset.mp hm'.1)
+    have hmem := Multiset.mem_filter.mp hx
+    refine Finset.mem_filter.mpr ⟨Multiset.mem_toFinset.mpr ?_, hm'.2⟩
+    refine Multiset.mem_map.mpr ⟨swapColorOn O x, Multiset.mem_filter.mpr ⟨?_, ?_⟩, ?_⟩
+    · exact Multiset.mem_map.mpr ⟨x, hmem.1, rfl⟩
+    · have hOx : O x.size := hsz ▸ hm'.2
+      simpa [swapColorOn, hOx, swapColor_eq_blue_iff] using hmem.2
+    · rw [swapColorOn_size, hsz]
+
+private theorem card_overlinedBlueSet_eq_overlinedRedSet {R O : ℕ → Prop} [DecidablePred R]
+    [DecidablePred O] (hOR : ∀ m, O m → R m) (n : ℕ) :
+    (overlinedBlueSet R O n).card = (overlinedRedSet R O n).card := by
+  refine Finset.card_bij (fun p _ ↦ (swapPartitionOn O p.1, p.2))
+    (fun p hp ↦ swap_mem_overlinedRed_of_mem_overlinedBlue hOR hp) ?_ ?_
+  · intro p₁ _ p₂ _ h
+    have hp := Prod.ext_iff.mp h
+    have h1 : p₁.1 = p₂.1 := by
+      have hs := congrArg (swapPartitionOn O) hp.1
+      simpa [swapPartitionOn_idem] using hs
+    exact Prod.ext h1 hp.2
+  · intro q hq
+    refine ⟨(swapPartitionOn O q.1, q.2),
+      swap_mem_overlinedBlue_of_mem_overlinedRed hOR hq, ?_⟩
+    exact Prod.ext (swapPartitionOn_idem O q.1) rfl
+
 /-- Repaired Corollary 1 predicate: odd parts and parts `16 ∣ x.size` occur only in blue, and `S`
-is a set of distinct red part sizes `≡ 6, 10 (mod 16)` whose first occurrences are overlined. -/
+is a set of distinct blue part sizes `≡ 6, 10 (mod 16)` whose first occurrences are overlined. -/
 def IsRepairedCor1 {n : ℕ} (π : TwoColorPartition n) (S : Finset ℕ) : Prop :=
   (∀ x ∈ π.parts, (Odd x.size ∨ 16 ∣ x.size) → x.color = .blue) ∧
-    S ⊆ ((π.parts.filter fun x ↦ x.color = .red).map ColoredPart.size).toFinset.filter
+    S ⊆ ((π.parts.filter fun x ↦ x.color = .blue).map ColoredPart.size).toFinset.filter
       fun m ↦ m % 16 = 6 ∨ m % 16 = 10
 
 theorem IsRepairedCor1_def {n : ℕ} (π : TwoColorPartition n) (S : Finset ℕ) :
     IsRepairedCor1 π S ↔
       (∀ x ∈ π.parts, (Odd x.size ∨ 16 ∣ x.size) → x.color = .blue) ∧
-        S ⊆ ((π.parts.filter fun x ↦ x.color = .red).map ColoredPart.size).toFinset.filter
+        S ⊆ ((π.parts.filter fun x ↦ x.color = .blue).map ColoredPart.size).toFinset.filter
           fun m ↦ m % 16 = 6 ∨ m % 16 = 10 := by
   dsimp [IsRepairedCor1]; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isRepairedCor1_iff {n : ℕ} {π : TwoColorPartition n} {S : Finset ℕ} :
     IsRepairedCor1 π S ↔
       (∀ x ∈ π.parts, (Odd x.size ∨ 16 ∣ x.size) → x.color = .blue) ∧
-        S ⊆ ((π.parts.filter fun x ↦ x.color = .red).map ColoredPart.size).toFinset.filter
+        S ⊆ ((π.parts.filter fun x ↦ x.color = .blue).map ColoredPart.size).toFinset.filter
           fun m ↦ m % 16 = 6 ∨ m % 16 = 10 := by
   dsimp [IsRepairedCor1]; rfl
 
@@ -819,7 +944,7 @@ instance instDecidableIsRepairedCor1 {n : ℕ} (π : TwoColorPartition n) (S : F
     Decidable (IsRepairedCor1 π S) :=
   inferInstanceAs (Decidable
     ((∀ x ∈ π.parts, (Odd x.size ∨ 16 ∣ x.size) → x.color = .blue) ∧
-      S ⊆ ((π.parts.filter fun x ↦ x.color = .red).map ColoredPart.size).toFinset.filter
+      S ⊆ ((π.parts.filter fun x ↦ x.color = .blue).map ColoredPart.size).toFinset.filter
         fun m ↦ m % 16 = 6 ∨ m % 16 = 10))
 
 /-- Repaired Corollary 1 finite family at `n`. -/
@@ -848,14 +973,14 @@ def repairedCor1Count (n : ℕ) : ℕ := (repairedCor1Set n).card
 theorem repairedCor1Count_def (n : ℕ) : repairedCor1Count n = (repairedCor1Set n).card := by
   dsimp [repairedCor1Count]
 
-/-- Non-vacuity witness for `repairedCor1Set` at `n = 6` with an overlined red `6`. -/
+/-- Non-vacuity witness for `repairedCor1Set` at `n = 6` with an overlined blue `6`. -/
 theorem exists_mem_repairedCor1Set :
     ∃ p : TwoColorPartition 6 × Finset ℕ, p ∈ repairedCor1Set 6 ∧ p.2 = {6} := by
-  refine ⟨(TwoColorPartition.ofList 6 [⟨6, .red⟩] (by decide) (by decide), {6}), ?_, rfl⟩
+  refine ⟨(TwoColorPartition.ofList 6 [⟨6, .blue⟩] (by decide) (by decide), {6}), ?_, rfl⟩
   rw [mem_repairedCor1Set, isRepairedCor1_iff]
   refine ⟨fun x hx hcond ↦ ?_, ?_⟩
   · simp only [TwoColorPartition.ofList_parts, Multiset.mem_coe, List.mem_singleton] at hx
-    subst hx; rcases hcond with h | h <;> simp_all [Nat.odd_iff]
+    subst hx; rfl
   · intro m hm
     simp only [Finset.mem_singleton] at hm
     subst hm; simp [TwoColorPartition.ofList_parts]
@@ -864,9 +989,13 @@ theorem exists_mem_repairedCor1Set :
 theorem F0_eq_repairedCor1Count (n : ℕ) : F0 n = repairedCor1Count n := by
   let R₁ : ℕ → Prop := fun m ↦ Even m ∧ ¬ 16 ∣ m
   let O₁ : ℕ → Prop := fun m ↦ m % 16 = 6 ∨ m % 16 = 10
-  have heq : repairedCor1Set n = overlinedRedSet R₁ O₁ n := by
+  have hOR₁ : ∀ m, O₁ m → R₁ m := fun m hm ↦ by
+    dsimp [O₁, R₁] at hm ⊢
+    rw [Nat.even_iff, Nat.dvd_iff_mod_eq_zero]
+    omega
+  have heq : repairedCor1Set n = overlinedBlueSet R₁ O₁ n := by
     ext ⟨π, S⟩
-    rw [mem_repairedCor1Set, mem_overlinedRedSet, isRepairedCor1_iff]
+    rw [mem_repairedCor1Set, mem_overlinedBlueSet, isRepairedCor1_iff]
     exact and_congr (blue_odd_or_dvd16_iff π) Iff.rfl
   let G : ℤ⟦X⟧ := PowerSeries.mk fun k ↦ ((overlinedRedSet R₁ O₁ k).card : ℤ)
   let U : ℤ⟦X⟧ := (∏' k : ℕ, (1 - (X : ℤ⟦X⟧) ^ (2 * k + 1))) *
@@ -887,29 +1016,29 @@ theorem F0_eq_repairedCor1Count (n : ℕ) : F0 n = repairedCor1Count n := by
   rw [mul_assoc, Ring.mul_inverse_cancel _ (isUnit_tprod_mod_denom (R := ℤ)), mul_one] at hGf
   have hc := congrArg (PowerSeries.coeff n) hGf
   rw [PowerSeries.coeff_mk, coeff_f0Series] at hc
-  rw [repairedCor1Count_def, heq]
+  rw [repairedCor1Count_def, heq, card_overlinedBlueSet_eq_overlinedRedSet hOR₁ n]
   exact Int.ofNat.inj hc.symm
 
 /-- Repaired Corollary 2 predicate: on `TwoColorPartition m`, odd parts and parts `16 ∣ x.size`
-occur only in blue, and `S` marks distinct red parts `≡ 2, 14 (mod 16)` with optional overline.
+occur only in blue, and `S` marks distinct blue parts `≡ 2, 14 (mod 16)` with optional overline.
 -/
 def IsRepairedCor2 {m : ℕ} (π : TwoColorPartition m) (S : Finset ℕ) : Prop :=
   (∀ x ∈ π.parts, (Odd x.size ∨ 16 ∣ x.size) → x.color = .blue) ∧
-    S ⊆ ((π.parts.filter fun x ↦ x.color = .red).map ColoredPart.size).toFinset.filter
+    S ⊆ ((π.parts.filter fun x ↦ x.color = .blue).map ColoredPart.size).toFinset.filter
       fun r ↦ r % 16 = 2 ∨ r % 16 = 14
 
 theorem IsRepairedCor2_def {m : ℕ} (π : TwoColorPartition m) (S : Finset ℕ) :
     IsRepairedCor2 π S ↔
       (∀ x ∈ π.parts, (Odd x.size ∨ 16 ∣ x.size) → x.color = .blue) ∧
-        S ⊆ ((π.parts.filter fun x ↦ x.color = .red).map ColoredPart.size).toFinset.filter
+        S ⊆ ((π.parts.filter fun x ↦ x.color = .blue).map ColoredPart.size).toFinset.filter
           fun r ↦ r % 16 = 2 ∨ r % 16 = 14 := by
   dsimp [IsRepairedCor2]; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isRepairedCor2_iff {m : ℕ} {π : TwoColorPartition m} {S : Finset ℕ} :
     IsRepairedCor2 π S ↔
       (∀ x ∈ π.parts, (Odd x.size ∨ 16 ∣ x.size) → x.color = .blue) ∧
-        S ⊆ ((π.parts.filter fun x ↦ x.color = .red).map ColoredPart.size).toFinset.filter
+        S ⊆ ((π.parts.filter fun x ↦ x.color = .blue).map ColoredPart.size).toFinset.filter
           fun r ↦ r % 16 = 2 ∨ r % 16 = 14 := by
   dsimp [IsRepairedCor2]; rfl
 
@@ -917,10 +1046,10 @@ instance instDecidableIsRepairedCor2 {m : ℕ} (π : TwoColorPartition m) (S : F
     Decidable (IsRepairedCor2 π S) :=
   inferInstanceAs (Decidable
     ((∀ x ∈ π.parts, (Odd x.size ∨ 16 ∣ x.size) → x.color = .blue) ∧
-      S ⊆ ((π.parts.filter fun x ↦ x.color = .red).map ColoredPart.size).toFinset.filter
+      S ⊆ ((π.parts.filter fun x ↦ x.color = .blue).map ColoredPart.size).toFinset.filter
         fun r ↦ r % 16 = 2 ∨ r % 16 = 14))
 
-/-- Repaired Corollary 2 finite family: partitions of `n - 1` with overlined red parts when
+/-- Repaired Corollary 2 finite family: partitions of `n - 1` with overlined blue parts when
 `0 < n`, and `∅` when `n = 0`. -/
 def repairedCor2Set (n : ℕ) : Finset (TwoColorPartition (n - 1) × Finset ℕ) :=
   if n = 0 then ∅
@@ -958,15 +1087,15 @@ theorem repairedCor2Count_def (n : ℕ) : repairedCor2Count n = (repairedCor2Set
 @[simp]
 theorem repairedCor2Count_zero : repairedCor2Count 0 = 0 := by simp [repairedCor2Count_def]
 
-/-- Non-vacuity witness for `repairedCor2Set` at `n = 3` (`n - 1 = 2`) with an overlined red
+/-- Non-vacuity witness for `repairedCor2Set` at `n = 3` (`n - 1 = 2`) with an overlined blue
 `2`. -/
 theorem exists_mem_repairedCor2Set :
     ∃ p : TwoColorPartition (3 - 1) × Finset ℕ, p ∈ repairedCor2Set 3 ∧ p.2 = {2} := by
-  refine ⟨(TwoColorPartition.ofList 2 [⟨2, .red⟩] (by decide) (by decide), {2}), ?_, rfl⟩
+  refine ⟨(TwoColorPartition.ofList 2 [⟨2, .blue⟩] (by decide) (by decide), {2}), ?_, rfl⟩
   rw [mem_repairedCor2Set, isRepairedCor2_iff]
   refine ⟨by decide, fun x hx hcond ↦ ?_, ?_⟩
   · simp only [TwoColorPartition.ofList_parts, Multiset.mem_coe, List.mem_singleton] at hx
-    subst hx; rcases hcond with h | h <;> simp_all [Nat.odd_iff]
+    subst hx; rfl
   · intro m hm
     simp only [Finset.mem_singleton] at hm
     subst hm; simp [TwoColorPartition.ofList_parts]
@@ -978,9 +1107,13 @@ theorem F1_eq_repairedCor2Count (n : ℕ) : F1 n = repairedCor2Count n := by
   | succ m =>
     let R₂ : ℕ → Prop := fun k ↦ Even k ∧ ¬ 16 ∣ k
     let O₂ : ℕ → Prop := fun k ↦ k % 16 = 2 ∨ k % 16 = 14
-    have heq : repairedCor2Set (m + 1) = overlinedRedSet R₂ O₂ m := by
+    have hOR₂ : ∀ k, O₂ k → R₂ k := fun k hk ↦ by
+      dsimp [O₂, R₂] at hk ⊢
+      rw [Nat.even_iff, Nat.dvd_iff_mod_eq_zero]
+      omega
+    have heq : repairedCor2Set (m + 1) = overlinedBlueSet R₂ O₂ m := by
       ext ⟨π, S⟩
-      rw [mem_repairedCor2Set, mem_overlinedRedSet, isRepairedCor2_iff]
+      rw [mem_repairedCor2Set, mem_overlinedBlueSet, isRepairedCor2_iff]
       simp only [Nat.succ_pos, true_and]
       exact and_congr (blue_odd_or_dvd16_iff π) Iff.rfl
     let G : ℤ⟦X⟧ := PowerSeries.mk fun k ↦ ((overlinedRedSet R₂ O₂ k).card : ℤ)
@@ -1004,7 +1137,8 @@ theorem F1_eq_repairedCor2Count (n : ℕ) : F1 n = repairedCor2Count n := by
     have hXG : ((X : ℤ⟦X⟧) * G).coeff (m + 1) = G.coeff m := by
       rw [← pow_one (X : ℤ⟦X⟧), PowerSeries.coeff_X_pow_mul']; simp
     rw [hXG, PowerSeries.coeff_mk, coeff_f1Series] at hc
-    rw [repairedCor2Count_def, congrArg Finset.card heq]
+    rw [repairedCor2Count_def, congrArg Finset.card heq,
+      card_overlinedBlueSet_eq_overlinedRedSet hOR₂ m]
     exact Int.ofNat.inj hc.symm
 
 end RepairedCorollaries

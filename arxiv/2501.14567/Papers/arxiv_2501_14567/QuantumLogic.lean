@@ -69,6 +69,7 @@ variable {L : Type*} [OrthomodularLattice L]
 
 /-- Compatibility (commutativity) in an orthomodular lattice `L`: `a` commutes with `b` if
 `a = (a ⊓ b) ⊔ (a ⊓ b')`. -/
+@[nolint defsWithUnderscore]
 def Commutes (a b : L) : Prop :=
   a = (a ⊓ b) ⊔ (a ⊓ inv b)
 
@@ -232,9 +233,12 @@ structure OrthoProbMeasure (L : Type*) [OrthomodularLattice L] where
 
 namespace OrthoProbMeasure
 
+attribute [nolint defsWithUnderscore] toFun
+
 variable {L : Type*} [OrthomodularLattice L]
 
 /-- `FunLike` coercion evaluating an `OrthoProbMeasure` on elements of `L`. -/
+@[nolint defsWithUnderscore]
 instance instFunLike : FunLike (OrthoProbMeasure L) L ℝ where
   coe m := m.toFun
   coe_injective m₁ m₂ h := by cases m₁; cases m₂; congr
@@ -249,6 +253,7 @@ lemma ext {m₁ m₂ : OrthoProbMeasure L} (h : ∀ a, m₁ a = m₂ a) : m₁ =
 
 /-- Construct an `OrthoProbMeasure` from `f ⊤ = 1`, nonnegativity, and orthogonal binary
 additivity (deriving `f ⊥ = 0` automatically from `⊥ ≤ inv ⊥`). -/
+@[nolint defsWithUnderscore]
 def ofOrtho (f : L → ℝ) (htop : f ⊤ = 1) (hnn : ∀ a, 0 ≤ f a)
     (hsup : ∀ ⦃a b : L⦄, a ≤ inv b → f (a ⊔ b) = f a + f b) : OrthoProbMeasure L where
   toFun := f
@@ -356,12 +361,14 @@ lemma map_inv_inf_inv_of_commutes (m : OrthoProbMeasure L) {a b : L} (hab : Comm
   linarith [m.map_sup_add_map_inf_of_commutes hab]
 
 /-- Strict positivity of a state `m : OrthoProbMeasure L`: `m a = 0 → a = ⊥`. -/
+@[nolint defsWithUnderscore]
 def IsStrictlyPositive (m : OrthoProbMeasure L) : Prop :=
   ∀ ⦃a : L⦄, m a = 0 → a = ⊥
 
 lemma isStrictlyPositive_def (m : OrthoProbMeasure L) :
     m.IsStrictlyPositive = (∀ ⦃a : L⦄, m a = 0 → a = ⊥) := by
-  delta IsStrictlyPositive; rfl
+  delta IsStrictlyPositive
+  exact (rfl : (m.IsStrictlyPositive : Prop) = _)
 
 @[simp, grind =]
 lemma isStrictlyPositive_iff (m : OrthoProbMeasure L) :
@@ -412,12 +419,14 @@ end IsStrictlyPositive
 
 /-- Conditional probability `m(a | b) := m (a ⊓ b) / m b` on an orthomodular lattice (meaningful
 when `0 < m b`). -/
+@[nolint defsWithUnderscore]
 noncomputable def condProb (m : OrthoProbMeasure L) (a b : L) : ℝ :=
   m (a ⊓ b) / m b
 
 lemma condProb_def (m : OrthoProbMeasure L) (a b : L) :
     m.condProb a b = m (a ⊓ b) / m b := by
-  delta condProb; rfl
+  delta condProb
+  exact (rfl : m.condProb a b = _)
 
 lemma condProb_nonneg (m : OrthoProbMeasure L) (a b : L) : 0 ≤ m.condProb a b :=
   div_nonneg (m.nonneg (a ⊓ b)) (m.nonneg b)
@@ -427,7 +436,7 @@ lemma condProb_le_one (m : OrthoProbMeasure L) (a b : L) : m.condProb a b ≤ 1 
 
 lemma condProb_eq_one_of_le (m : OrthoProbMeasure L) {a b : L} (hba : b ≤ a) (hb : 0 < m b) :
     m.condProb a b = 1 := by
-  rw [condProb_def, inf_eq_right.mpr hba, div_self hb.ne']
+  rw [m.condProb_def, inf_eq_right.mpr hba, div_self hb.ne']
 
 lemma mul_condProb (m : OrthoProbMeasure L) (a : L) {b : L} (hb : 0 < m b) :
     m b * m.condProb a b = m (a ⊓ b) :=
@@ -441,14 +450,16 @@ theorem total_prob_of_commutes (m : OrthoProbMeasure L) {a c : L} (hac : Commute
   rw [m.mul_condProb a hc, m.mul_condProb a hc', m.map_inf_add_map_inf_inv_of_commutes hac]
 
 /-- Algebraic covariance `m (a ⊓ b) - m a * m b` on an orthomodular lattice. -/
+@[nolint defsWithUnderscore]
 def cov (m : OrthoProbMeasure L) (a b : L) : ℝ :=
   m (a ⊓ b) - m a * m b
 
 lemma cov_def (m : OrthoProbMeasure L) (a b : L) : m.cov a b = m (a ⊓ b) - m a * m b := by
-  delta cov; rfl
+  delta cov
+  exact (rfl : m.cov a b = _)
 
 lemma cov_comm (m : OrthoProbMeasure L) (a b : L) : m.cov a b = m.cov b a := by
-  rw [cov_def, cov_def, inf_comm, mul_comm]
+  rw [m.cov_def, m.cov_def, inf_comm, mul_comm]
 
 lemma cov_inv_inv_of_commutes (m : OrthoProbMeasure L) {a b : L} (hab : Commutes a b) :
     m.cov (inv a) (inv b) = m.cov a b := by
@@ -507,6 +518,7 @@ end OrthoProbMeasure
 
 /-- Canonical embedding of a Boolean finitely additive probability measure `p : ProbMeasure B` as
 an orthomodular probability state `OrthoProbMeasure B`. -/
+@[nolint defsWithUnderscore]
 def toOrthoProbMeasure {B : Type*} [BooleanAlgebra B] (p : ProbMeasure B) :
     OrthoProbMeasure B where
   toFun := p

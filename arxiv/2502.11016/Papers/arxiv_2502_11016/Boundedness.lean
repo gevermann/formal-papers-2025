@@ -47,8 +47,7 @@ boundedness for non-autonomous discrete-time Hopfield networks corresponding to 
 ## Source correspondence
 
 Corresponds to `document-principal2.tex` (`arXiv:2502.11016v1`),
-Section 3, Lemma 3.2 (`\label{lem-solucoes-limitadas}`,
-lines 290–416).
+Section 3, Lemma 3.2 (lines 290–416).
 
 ## Formalization Notes
 

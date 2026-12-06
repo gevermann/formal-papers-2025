@@ -25,7 +25,7 @@ This module provides:
    `algQuadraticM`, `algLinearM`, `algCardinalityM`, and `algMinSufficiencyM`.
 2. **Public compiling counterexamples** (under standard Lean axioms) documenting the seven
    edge-case / formula discrepancies in `main.tex` recorded in
-   `Papers/arxiv_2506_08225/README.md` (`## Formalization Notes`):
+   `README.md` (`## Formalization Notes`):
    * `counterexample_nsv_sentinel_main_148` (`main.tex:148`)
    * `counterexample_bwt_formula_main_458` (`main.tex:458`)
    * `counterexample_text_bwt_formula_main_150` (`main.tex:150, 350, 418`)

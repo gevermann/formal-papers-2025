@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, "Bounds on the propagation radius
-in power domination", arXiv:2510.02211 (2026-01-20), https://arxiv.org/abs/2510.02211.
+in power domination", arXiv:2510.02211v2 (2026-01-21), https://arxiv.org/abs/2510.02211.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ rearranged lower bound $\mathrm{rad}_p(G) \ge \frac{n - \gamma_p(G)}{\gamma_p(G)
 and the subdivided-star sharpness family $H(\Delta, \gamma_p, \mathrm{rad}_p)$ attaining equality
 for every $\Delta \ge 3$, $\gamma_p \ge 1$, and $\mathrm{rad}_p \ge 1$ in Imran Allie, Brandon du
 Preez, Dean Reagon, and Adriana Roux, *Bounds on the propagation radius in power domination*
-(`arXiv:2510.02211`).
+(`arXiv:2510.02211v2`).
 
 ## Main declarations
 
@@ -30,7 +30,10 @@ Preez, Dean Reagon, and Adriana Roux, *Bounds on the propagation radius in power
   `Papers.arxiv_2510_02211.rat_div_le_powerDominationNumber`,
   `Papers.arxiv_2510_02211.card_sub_powerDominationNumber_le`,
   `Papers.arxiv_2510_02211.div_le_propagationRadius`,
-  `Papers.arxiv_2510_02211.rat_div_le_propagationRadius`.
+  `Papers.arxiv_2510_02211.rat_div_le_propagationRadius`,
+  `Papers.arxiv_2510_02211.one_le_maxDegree_of_connected`,
+  `Papers.arxiv_2510_02211.rat_div_le_propagationRadius_of_connected`,
+  `Papers.arxiv_2510_02211.k1_maxDegree_eq_zero`.
 - **Sharpness family $H(\Delta, g, r)$**:
   `Papers.arxiv_2510_02211.LowerSharpVertex`,
   `Papers.arxiv_2510_02211.lowerSharpVertexEquiv`,
@@ -45,15 +48,16 @@ Preez, Dean Reagon, and Adriana Roux, *Bounds on the propagation radius in power
 
 ## Source correspondence
 
-- `\label{thm:lower_bound_g}`:
+- **Theorem 7.1** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:1081–1087`):
   `Papers.arxiv_2510_02211.card_le_powerDominationNumber_mul_rad_mul_maxDegree_add_one`,
   `Papers.arxiv_2510_02211.div_le_powerDominationNumber`,
   `Papers.arxiv_2510_02211.rat_div_le_powerDominationNumber`.
-- `\label{cor:lower_bound_p}`:
+- **Corollary 7.2** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:1091–1097`):
   `Papers.arxiv_2510_02211.card_sub_powerDominationNumber_le`,
   `Papers.arxiv_2510_02211.div_le_propagationRadius`,
-  `Papers.arxiv_2510_02211.rat_div_le_propagationRadius`.
-- `\label{fig:h_5_4_2}`:
+  `Papers.arxiv_2510_02211.rat_div_le_propagationRadius`,
+  `Papers.arxiv_2510_02211.rat_div_le_propagationRadius_of_connected`.
+- **Figure 10** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:1103–1212`):
   `Papers.arxiv_2510_02211.LowerSharpVertex`,
   `Papers.arxiv_2510_02211.lowerSharpGraph`,
   `Papers.arxiv_2510_02211.connected_lowerSharpGraph`,
@@ -64,10 +68,19 @@ Preez, Dean Reagon, and Adriana Roux, *Bounds on the propagation radius in power
 
 ## Formalization Notes
 
-None.
+- **Zero-denominator guard in Corollary 7.2 (`arXiv:2510.02211v2`,
+  `Bounds_on_the_propagation_radius_in_power_domination_v2.tex:1091–1097`)**: On $K_1$
+  (`(⊥ : SimpleGraph (Fin 1))`), the graph is connected with order `1`, $\gamma_p(K_1) = 1$,
+  $\mathrm{rad}_p(K_1) = 1$, and $\Delta(K_1) = 0$ (`Papers.arxiv_2510_02211.k1_maxDegree_eq_zero`),
+  making the quotient $\frac{n - \gamma_p}{\gamma_p \cdot \Delta} = \frac{0}{0}$ undefined. The
+  multiplicative form `card_sub_powerDominationNumber_le` and natural-number division form
+  `div_le_propagationRadius` require no degree or connectivity hypothesis; the rational form
+  `rat_div_le_propagationRadius` explicitly guards the denominator via `[Nonempty V]` and
+  `1 ≤ G.maxDegree` (which holds automatically for every connected graph with `2 ≤ Fintype.card V`
+  via `rat_div_le_propagationRadius_of_connected`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_02211
 
@@ -245,6 +258,58 @@ theorem rat_div_le_propagationRadius [Fintype V] [Nonempty V]
         (powerDominationNumber G : ℚ) := by exact_mod_cast hle
   linarith
 
+/-- Every connected finite graph `G` with at least two vertices has `1 ≤ G.maxDegree`. -/
+theorem one_le_maxDegree_of_connected [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hconn : G.Connected) (hcard : 2 ≤ Fintype.card V) : 1 ≤ G.maxDegree := by
+  obtain ⟨u, v, huv⟩ := Fintype.one_lt_card_iff.mp (by omega : 1 < Fintype.card V)
+  obtain ⟨p⟩ := hconn.preconnected u v
+  cases p with
+  | nil => exact absurd rfl huv
+  | @cons _ w _ hadj _ =>
+    have hpos : 0 < G.degree u := by
+      rw [← G.card_neighborFinset_eq_degree]
+      exact Finset.card_pos.mpr ⟨w, (G.mem_neighborFinset u w).mpr hadj⟩
+    exact Nat.succ_le_of_lt (lt_of_lt_of_le hpos (G.degree_le_maxDegree u))
+
+/-- **Lower Bound on Propagation Radius (rational form, connected non-$K_1$ graphs)**: for every
+connected finite graph `G` with at least two vertices (`G ≇ K₁`),
+$\frac{|V(G)| - \gamma_p(G)}{\gamma_p(G) \cdot \Delta(G)} \le \mathrm{rad}_p(G)$ in $\mathbb{Q}$. -/
+theorem rat_div_le_propagationRadius_of_connected [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (hconn : G.Connected) (hcard : 2 ≤ Fintype.card V) :
+    ((Fintype.card V : ℚ) - (powerDominationNumber G : ℚ)) /
+      ((powerDominationNumber G : ℚ) * (G.maxDegree : ℚ)) ≤
+        (propagationRadius G : ℚ) :=
+  have : Nonempty V := hconn.nonempty
+  rat_div_le_propagationRadius G (one_le_maxDegree_of_connected G hconn hcard)
+
+/-- Certificate for $K_1$ (`(⊥ : SimpleGraph (Fin 1))`): $K_1$ is connected of order `1` with
+$\gamma_p(K_1) = 1$, $\mathrm{rad}_p(K_1) = 1$, and $\Delta(K_1) = 0$, so the fractional denominator
+$\gamma_p(K_1) \cdot \Delta(K_1)$ in Corollary 7.2 vanishes. -/
+theorem k1_maxDegree_eq_zero :
+    (⊥ : SimpleGraph (Fin 1)).Connected ∧
+      Fintype.card (Fin 1) = 1 ∧
+      powerDominationNumber (⊥ : SimpleGraph (Fin 1)) = 1 ∧
+      propagationRadius (⊥ : SimpleGraph (Fin 1)) = 1 ∧
+      (⊥ : SimpleGraph (Fin 1)).maxDegree = 0 := by
+  have hconn : (⊥ : SimpleGraph (Fin 1)).Connected :=
+    { preconnected := fun u v ↦ by rw [Subsingleton.elim u v] }
+  have htop : (⊥ : SimpleGraph (Fin 1)) = ⊤ := by
+    ext u v; simp [Subsingleton.elim u v]
+  have hγ : powerDominationNumber (⊥ : SimpleGraph (Fin 1)) = 1 := by
+    rw [htop]; exact powerDominationNumber_top
+  have hrad : propagationRadius (⊥ : SimpleGraph (Fin 1)) = 1 := by
+    refine le_antisymm ?_ (one_le_propagationRadius _)
+    have hdom : (⊥ : SimpleGraph (Fin 1)).IsDominatingSet {0} :=
+      fun v hv ↦ absurd (Subsingleton.elim v 0) hv
+    have hpds : IsPowerDominatingSet (⊥ : SimpleGraph (Fin 1)) {0} :=
+      IsDominatingSet.isPowerDominatingSet hdom
+    have hmin : IsMinimumPowerDominatingSet (⊥ : SimpleGraph (Fin 1)) {0} :=
+      ⟨hpds, by rw [Set.ncard_singleton, hγ]⟩
+    exact (propagationRadius_le_propagationRadiusOf hmin).trans_eq
+      ((propagationRadiusOf_eq_one_iff_isDominatingSet hpds).mpr hdom)
+  refine ⟨hconn, Fintype.card_fin 1, hγ, hrad, ?_⟩
+  rw [SimpleGraph.maxDegree_eq_zero_iff]
+
 end LowerBounds
 
 /-! ### 2. Sharpness Family $H(\Delta, g, r)$ -/
@@ -285,7 +350,8 @@ theorem card_lowerSharpVertex (Δ g r : ℕ) :
 /-- Adjacency predicate of $H(\Delta, g, r)$: each copy `i` is a subdivided star $K_{1,\Delta}$
 with edges from `center i` to `arm i j 0` and path edges along each arm `j`, together with spine
 edges joining the designated leaves `arm i 0 (r - 1)` and `arm (i + 1) 0 (r - 1)`. -/
-def lowerSharpAdj (Δ g r : ℕ) : LowerSharpVertex Δ g r → LowerSharpVertex Δ g r → Prop
+@[expose] def lowerSharpAdj (Δ g r : ℕ) :
+    LowerSharpVertex Δ g r → LowerSharpVertex Δ g r → Prop
   | .center i, .arm i' _ s => i = i' ∧ s.1 = 0
   | .arm i _ s, .center i' => i = i' ∧ s.1 = 0
   | .arm i j s, .arm i' j' s' =>
@@ -300,7 +366,7 @@ instance instDecidableRelLowerSharpAdj (Δ g r : ℕ) :
   cases u <;> cases v <;> dsimp only [lowerSharpAdj] <;> infer_instance
 
 /-- The sharpness simple graph $H(\Delta, g, r)$. -/
-def lowerSharpGraph (Δ g r : ℕ) : SimpleGraph (LowerSharpVertex Δ g r) where
+@[expose] def lowerSharpGraph (Δ g r : ℕ) : SimpleGraph (LowerSharpVertex Δ g r) where
   Adj := lowerSharpAdj Δ g r
   symm := ⟨fun u v h ↦ by
     cases u <;> cases v <;> simp only [lowerSharpAdj, eq_comm] at h ⊢ <;> first | exact h | tauto⟩
@@ -314,7 +380,7 @@ instance instDecidableRelLowerSharpGraphAdj (Δ g r : ℕ) :
   infer_instance
 
 lemma lowerSharpGraph_def (Δ g r : ℕ) :
-    (lowerSharpGraph Δ g r).Adj = lowerSharpAdj Δ g r := rfl
+    (lowerSharpGraph Δ g r).Adj = lowerSharpAdj Δ g r := by rfl
 
 @[simp, grind =]
 lemma lowerSharpGraph_adj (Δ g r : ℕ) (u v : LowerSharpVertex Δ g r) :

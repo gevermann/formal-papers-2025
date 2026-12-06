@@ -13,17 +13,17 @@ module
 public import Papers.arxiv_2508_11869.WolfeContraction
 
 /-!
-# Case-2 Counterexamples for Appendix A Stepsize and Fixed-Point Claims
+# Counterexamples for Appendix A Stepsize and Fixed-Point Claims
 
 Compiling counterexamples under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
-disproving the common-fixed-point assumption in Lemma 3 (`\label{lem:conv_repl}`, `main.tex:828`
-& `977`) and the mutual compatibility of Wolfe curvature with Lemma 3's step-size upper bound
+disproving the common-fixed-point assumption in Lemma 4 (`lem:conv_repl`, `main.tex:828`
+& `977`) and the mutual compatibility of Wolfe curvature with Lemma 4's step-size upper bound
 (`main.tex:872` & `978`) in Xiong et al., *Solving Quadratic Programs via Deep Unrolled
 Douglas-Rachford Splitting* (`arXiv:2508.11869v1`):
 
 1. **`exists_disjoint_fixedPoints_drgdStepOp`**: strictly convex conic QP ($n = m = 1$, $P = [1]$,
    $A = [0]$, $c = [1]$, $b = [0]$, $c_1 = 1/4$, $c_2 = 9/10$, $\eta^k \equiv 1/8$) satisfying KKT,
-   all Wolfe conditions, and Lemma 3's step-size bound $\eta^k \le 1 / L_{\mathrm{op}}^2$, yet
+   all Wolfe conditions, and Lemma 4's step-size bound $\eta^k \le 1 / L_{\mathrm{op}}^2$, yet
    $\mathrm{Fix}(T_0) \cap \mathrm{Fix}(T_1) = \emptyset$.
 2. **`exists_wolfe_incompatible_with_lemma3_stepsize_bound`**: strictly positive-definite conic QP
    ($n = 2, m = 1$, $P = \mathrm{diag}(1, 9)$, $A = [1, 0]$, $c = (-1, 0)$, $b = 0$, $c_1 = 1/8$,
@@ -43,7 +43,7 @@ Douglas-Rachford Splitting* (`arXiv:2508.11869v1`):
 
 ## Source correspondence
 
-- `main.tex`, Appendix A (`\label{lem:conv_repl}`, line 822–836,
+- `main.tex`, Appendix A (`lem:conv_repl`, line 822–836,
   828 & 872; proof of Proposition 1, lines 977–978).
 -/
 
@@ -129,9 +129,9 @@ private lemma fin1_leastSquaresGrad_inr (P A : Matrix (Fin 1) (Fin 1) ℝ)
 
 /-- Counterexample refuting the common-fixed-point assumption $\bigcap_{k \in \mathbb{N}}
 \mathrm{Fix}(T_k) \ne \emptyset$ in `main.tex:828` & `977` **under all Wolfe conditions and
-Lemma 3's step-size upper bound**: for $n = m = 1, P = [1], A = [0], c = [1], b = [0]$ with
+Lemma 4's step-size upper bound**: for $n = m = 1, P = [1], A = [0], c = [1], b = [0]$ with
 $c_1 = 1/4, c_2 = 9/10, \eta^k \equiv 1/8 < 1/4 = 1/\|I+M\|^2$, KKT solutions exist and all
-Wolfe conditions and Lemma 3's step-size bound hold for every $k$, yet
+Wolfe conditions and Lemma 4's step-size bound hold for every $k$, yet
 $\mathrm{Fix}(T_0) \cap \mathrm{Fix}(T_1) = \emptyset$. -/
 theorem exists_disjoint_fixedPoints_drgdStepOp :
     ∃ (P : Matrix (Fin 1) (Fin 1) ℝ) (A : Matrix (Fin 1) (Fin 1) ℝ)
@@ -292,7 +292,7 @@ theorem exists_disjoint_fixedPoints_drgdStepOp :
   norm_num at hc1
 
 /-- Mutual incompatibility between the Wolfe curvature condition (`eq:line_search2`) and
-Lemma 3's step-size upper bound (`main.tex:872` & `978`) on a strictly positive-definite conic QP:
+Lemma 4's step-size upper bound (`main.tex:872` & `978`) on a strictly positive-definite conic QP:
 for $n = 2, m = 1, P = \mathrm{diag}(1, 9), A = [1, 0], c = (-1, 0), b = 0, c_1 = 1/8, c_2 = 3/4$,
 $P \succ 0$ and KKT & primal optimal solutions exist ($x^* = 0, s^* = 0, y^* = 1$), yet
 $L_{\mathrm{op}} \ge 10$ forces $\eta \le 1 / L_{\mathrm{op}}^2 \le 1/100$ while the Wolfe
@@ -447,7 +447,7 @@ theorem exists_wolfe_incompatible_with_lemma3_stepsize_bound :
   dsimp only [c₂] at hcurv
   linarith
 
-/-- Counterexample showing that Lemma 3 (`\label{lem:conv_repl}`, `main.tex:822-836`) fails
+/-- Counterexample showing that Lemma 4 (`lem:conv_repl`, `main.tex:822-836`) fails
 without its repaired step-size upper bound $\eta^k \le 1 / L_{\mathrm{op}}^2$ (omitted from the
 statement box in `main.tex:822-836`): for $n = m = 1, P = [1] \succ 0, A = [0], c = [0],
 b = [1]$ with $w^* = (0, 4)$ and $\eta^k = \frac{4 - \tilde{u}_y^k}{3 - \tilde{u}_y^k} > 0$,

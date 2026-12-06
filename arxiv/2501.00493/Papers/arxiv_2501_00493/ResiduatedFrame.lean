@@ -58,7 +58,8 @@ discrepancies in Section 3.3.
   `Papers.arxiv_2501_00493.partialRBA_iff_exists_primeFilters_type0`: Theorem 3.19
   (`example.tex:468-480`).
 - `Papers.arxiv_2501_00493.not_partialRBA_allPrimeFilters_embedding`,
-  `Papers.arxiv_2501_00493.not_partialB1_condRDivSwapped`: compiling counterexamples to the two
+  `Papers.arxiv_2501_00493.not_partialRBA_allPrimeFilters_mul`,
+  `Papers.arxiv_2501_00493.not_partialB1_condRDivSwapped`: compiling counterexamples to the
   Section 3.3 statement discrepancies (see `README.md` `## Formalization Notes`).
 -/
 
@@ -709,6 +710,71 @@ theorem not_partialRBA_allPrimeFilters_embedding :
     | 1 => exact (bool_le_iff_imp _ _).mpr rfl
     | 2 => exact (bool_le_iff_imp _ _).mpr rfl
   exact ha1G (G.mem_of_le hle hc0G)
+
+/-- Direct multiplicative-embedding counterexample for Proposition 3.18 (`example.tex:442-444`):
+on `partialFin3RBA`, `majorityPartialPrimeFilter` belongs to `ι(⊤)` (`⊤ ∈ H`, with `⊤ ⊗ ⊤ = ⊤`),
+yet admits *no* partial prime filters `F, G` at all with `relOfPartialRBA partialFin3RBA F G H`,
+so `ι(⊤ ⊗ ⊤) ≠ ι(⊤) ∘ ι(⊤)` even without invoking frame condition `(U4)`. -/
+theorem not_partialRBA_allPrimeFilters_mul :
+    partialFin3RBA.IsPartialRBA ∧ partialFin3RBA.HasUnitMul ∧
+    ∃ H : PartialPrimeFilter partialFin3RBA,
+      partialFin3RBA.mul partialFin3RBA.top partialFin3RBA.top = some partialFin3RBA.top ∧
+      partialFin3RBA.top ∈ H ∧
+      ∀ F G : PartialPrimeFilter partialFin3RBA,
+        ¬ relOfPartialRBA partialFin3RBA F G H := by
+  refine ⟨partialFin3RBA_isPartialRBA, partialFin3RBA_hasUnitMul,
+    majorityPartialPrimeFilter, ?_, majorityPartialPrimeFilter.top_mem, fun F G hrel ↦ ?_⟩
+  · change some ((⊤ : Fin 3 → Bool) * (⊤ : Fin 3 → Bool)) = some (⊤ : Fin 3 → Bool)
+    exact congrArg some (funext fun _ ↦ rfl)
+  · let e0 : Fin 3 → Bool := fun i ↦ decide (i = 0)
+    let e1 : Fin 3 → Bool := fun i ↦ decide (i = 1)
+    let c0 : Fin 3 → Bool := e0ᶜ
+    let c1 : Fin 3 → Bool := e1ᶜ
+    have he0F : e0 ∉ F := by
+      intro hF0
+      have hc0G : c0 ∉ G := by
+        intro hG0
+        have hbot : e0 * c0 ∈ majorityPartialPrimeFilter := hrel.1 e0 c0 (e0 * c0) rfl hF0 hG0
+        have hfalse : ¬ majPred (e0 * c0) := by
+          unfold majPred
+          change ¬ (((e0 0 && c0 0) && (e0 1 && c0 1)) ||
+            ((e0 0 && c0 0) && (e0 2 && c0 2)) ||
+            ((e0 1 && c0 1) && (e0 2 && c0 2))) = true
+          decide
+        exact hfalse hbot
+      have he0G : e0 ∈ G := by
+        by_contra hnot
+        exact hc0G ((G.neg_mem_iff partialFin3RBA_isPartialRBA.2 (a := e0) (na := c0) rfl).mpr hnot)
+      have hsq : e0 * e0 ∈ majorityPartialPrimeFilter := hrel.1 e0 e0 (e0 * e0) rfl hF0 he0G
+      have hfalse : ¬ majPred (e0 * e0) := by
+        unfold majPred
+        change ¬ (((e0 0 && e0 0) && (e0 1 && e0 1)) ||
+          ((e0 0 && e0 0) && (e0 2 && e0 2)) ||
+          ((e0 1 && e0 1) && (e0 2 && e0 2))) = true
+        decide
+      exact hfalse hsq
+    have hc0F : c0 ∈ F :=
+      (F.neg_mem_iff partialFin3RBA_isPartialRBA.2 (a := e0) (na := c0) rfl).mpr he0F
+    have he1G : e1 ∉ G := by
+      intro hG1
+      have hprod : c0 * e1 ∈ majorityPartialPrimeFilter := hrel.1 c0 e1 (c0 * e1) rfl hc0F hG1
+      have hfalse : ¬ majPred (c0 * e1) := by
+        unfold majPred
+        change ¬ (((c0 0 && e1 0) && (c0 1 && e1 1)) ||
+          ((c0 0 && e1 0) && (c0 2 && e1 2)) ||
+          ((c0 1 && e1 1) && (c0 2 && e1 2))) = true
+        decide
+      exact hfalse hprod
+    have hc1G : c1 ∈ G :=
+      (G.neg_mem_iff partialFin3RBA_isPartialRBA.2 (a := e1) (na := c1) rfl).mpr he1G
+    have hprod : c0 * c1 ∈ majorityPartialPrimeFilter := hrel.1 c0 c1 (c0 * c1) rfl hc0F hc1G
+    have hfalse : ¬ majPred (c0 * c1) := by
+      unfold majPred
+      change ¬ (((c0 0 && c1 0) && (c0 1 && c1 1)) ||
+        ((c0 0 && c1 0) && (c0 2 && c1 2)) ||
+        ((c0 1 && c1 1) && (c0 2 && c1 2))) = true
+      decide
+    exact hfalse hprod
 
 /-- Counterexample to the literal swapped-argument `(M/)` condition (`CondRDivSwapped`,
 `example.tex:476-477`) in Theorem 3.19 (`partial-B1`): even on the 2-element total residuated

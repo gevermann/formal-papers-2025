@@ -49,11 +49,13 @@ def siteToSimplexCount {n N : ℕ} (x : Site n N) : Fin (n + 1) → ℕ :=
 
 theorem siteToSimplexCount_castSucc {n N : ℕ} (x : Site n N) (i : Fin n) :
     siteToSimplexCount x i.castSucc = x.val i := by
-  simp [siteToSimplexCount]
+  unfold siteToSimplexCount
+  exact Fin.snoc_castSucc (α := fun _ ↦ ℕ) (N - ∑ j, x.val j) x.val i
 
 theorem siteToSimplexCount_last {n N : ℕ} (x : Site n N) :
     siteToSimplexCount x (Fin.last n) = N - ∑ i, x.val i := by
-  simp [siteToSimplexCount]
+  unfold siteToSimplexCount
+  exact Fin.snoc_last (α := fun _ ↦ ℕ) (N - ∑ i, x.val i) x.val
 
 theorem sum_siteToSimplexCount {n N : ℕ} (x : Site n N) :
     ∑ i, siteToSimplexCount x i = N := by
@@ -108,20 +110,20 @@ instance instZeroSite (n N : ℕ) : Zero (Site n N) :=
   ⟨⟨0, by simp⟩⟩
 
 @[simp]
-theorem Site.zero_val {n N : ℕ} (i : Fin n) : (0 : Site n N).val i = 0 := (rfl)
+theorem Site.zero_val {n N : ℕ} (i : Fin n) : (0 : Site n N).val i = 0 := by rfl
 
 instance instNonemptySite (n N : ℕ) : Nonempty (Site n N) := ⟨0⟩
 
 /-- Coordinate sum `|x| = ∑ i, xᵢ`. -/
 def siteSum {n N : ℕ} (x : Site n N) : ℕ := ∑ i, x.val i
 
-theorem siteSum_def {n N : ℕ} (x : Site n N) : siteSum x = ∑ i, x.val i := (rfl)
+theorem siteSum_def {n N : ℕ} (x : Site n N) : siteSum x = ∑ i, x.val i := by rfl
 
 /-- Complementary coordinate `x₀ = N - |x|`. -/
 def siteComplement {n N : ℕ} (x : Site n N) : ℕ := N - siteSum x
 
 theorem siteComplement_def {n N : ℕ} (x : Site n N) :
-    siteComplement x = N - ∑ i, x.val i := (rfl)
+    siteComplement x = N - ∑ i, x.val i := by rfl
 
 /-- Step `x + eⱼ` when `∑ i, xᵢ < N`. -/
 def siteStepUp {n N : ℕ} (x : Site n N) (j : Fin n) (h : ∑ i, x.val i < N) : Site n N :=
@@ -138,7 +140,7 @@ def siteStepUp {n N : ℕ} (x : Site n N) (j : Fin n) (h : ∑ i, x.val i < N) :
 
 @[simp]
 theorem siteStepUp_val {n N : ℕ} (x : Site n N) (j : Fin n) (h : ∑ i, x.val i < N) (i : Fin n) :
-    (siteStepUp x j h).val i = if i = j then x.val j + 1 else x.val i := (rfl)
+    (siteStepUp x j h).val i = if i = j then x.val j + 1 else x.val i := by rfl
 
 theorem siteSum_siteStepUp {n N : ℕ} (x : Site n N) (j : Fin n) (h : ∑ i, x.val i < N) :
     ∑ i, (siteStepUp x j h).val i = (∑ i, x.val i) + 1 := by
@@ -163,7 +165,7 @@ def siteStepDown {n N : ℕ} (x : Site n N) (j : Fin n) (h : 0 < x.val j) : Site
 
 @[simp]
 theorem siteStepDown_val {n N : ℕ} (x : Site n N) (j : Fin n) (h : 0 < x.val j) (i : Fin n) :
-    (siteStepDown x j h).val i = if i = j then x.val j - 1 else x.val i := (rfl)
+    (siteStepDown x j h).val i = if i = j then x.val j - 1 else x.val i := by rfl
 
 theorem siteSum_siteStepDown {n N : ℕ} (x : Site n N) (j : Fin n) (h : 0 < x.val j) :
     ∑ i, (siteStepDown x j h).val i + 1 = ∑ i, x.val i := by
@@ -179,7 +181,7 @@ theorem siteSum_siteStepDown {n N : ℕ} (x : Site n N) (j : Fin n) (h : 0 < x.v
 theorem siteStepDown_siteStepUp {n N : ℕ} (x : Site n N) (j : Fin n) (h : ∑ i, x.val i < N) :
     siteStepDown (siteStepUp x j h) j (by simp) = x := by
   ext i
-  by_cases hi : i = j <;> simp [hi]
+  by_cases hi : i = j <;> simp [hi, siteStepDown_val, siteStepUp_val]
 
 theorem siteStepUp_siteStepDown {n N : ℕ} (x : Site n N) (j : Fin n) (h : 0 < x.val j) :
     siteStepUp (siteStepDown x j h) j (by
@@ -229,7 +231,7 @@ def siteMultiChoose {n N : ℕ} (x : Site n N) : ℕ :=
   Nat.multinomial Finset.univ (siteToSimplexCount x)
 
 theorem siteMultiChoose_pos {n N : ℕ} (x : Site n N) : 0 < siteMultiChoose x :=
-  Nat.multinomial_pos _ _
+  Nat.multinomial_pos Finset.univ (siteToSimplexCount x)
 
 theorem siteMultiChoose_ne_zero {n N : ℕ} (x : Site n N) : (siteMultiChoose x : ℝ) ≠ 0 :=
   Nat.cast_ne_zero.2 (siteMultiChoose_pos x).ne'
@@ -305,7 +307,8 @@ def multinomialDist {n N : ℕ} (η : Fin n → ℝ) (x : Site n N) : ℝ :=
 
 theorem multinomialDist_def {n N : ℕ} (η : Fin n → ℝ) (x : Site n N) :
     multinomialDist η x =
-      (siteMultiChoose x : ℝ) * (1 - ∑ i, η i) ^ (N - ∑ i, x.val i) * ∏ i, η i ^ x.val i := (rfl)
+      (siteMultiChoose x : ℝ) * (1 - ∑ i, η i) ^ (N - ∑ i, x.val i) * ∏ i, η i ^ x.val i :=
+  by rfl
 
 theorem multinomialDist_eq_tauCeti {n N : ℕ} (η : Fin n → ℝ) (hη : ∀ i, 0 ≤ η i)
     (hsum : ∑ i, η i ≤ 1) (x : Site n N) :
@@ -339,7 +342,7 @@ theorem multinomialDist_pos {n N : ℕ} {η : Fin n → ℝ} (hη : ∀ i, 0 < �
 
 theorem multinomialDist_nonneg {n N : ℕ} {η : Fin n → ℝ} (hη : ∀ i, 0 ≤ η i)
     (hsum : ∑ i, η i ≤ 1) (x : Site n N) : 0 ≤ multinomialDist η x := by
-  rw [multinomialDist_def]
+  rw [multinomialDist_def η x]
   exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (sub_nonneg.2 hsum) _))
     (Finset.prod_nonneg fun i _ ↦ pow_nonneg (hη i) _)
 
@@ -373,7 +376,7 @@ def multiChooseWeight {n N : ℕ} (pBar : Fin n → ℝ) (m : Site n N) : ℝ :=
   (siteMultiChoose m : ℝ) * ∏ j, pBar j ^ m.val j
 
 theorem multiChooseWeight_def {n N : ℕ} (pBar : Fin n → ℝ) (m : Site n N) :
-    multiChooseWeight pBar m = (siteMultiChoose m : ℝ) * ∏ j, pBar j ^ m.val j := (rfl)
+    multiChooseWeight pBar m = (siteMultiChoose m : ℝ) * ∏ j, pBar j ^ m.val j := by rfl
 
 theorem sum_multiChooseWeight_eq {n N : ℕ} (pBar : Fin n → ℝ) :
     ∑ m : Site n N, multiChooseWeight pBar m = (1 + ∑ j, pBar j) ^ N := by

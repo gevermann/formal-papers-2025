@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan S. Mihai, Florin Stoican, Martin
    Monnigmann, Bogdan D. Ciubotaru, "Explicit MPC for the constrained zonotope case with
-   low-rank matrix updates", arXiv:2511.02433 (v1), https://arxiv.org/abs/2511.02433. Original
+   low-rank matrix updates", arXiv:2511.02433 (v2), https://arxiv.org/abs/2511.02433. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,33 +20,33 @@ import Mathlib.Tactic.FinCases
 /-!
 # Reduced Active-Set Quick Check, Strict-Region Facet Necessity, and Non-Vacuity
 
-Formalization of Section 4.2 Proposition 13 and Erratum 3 of Stefan S. Mihai, Florin Stoican,
+Formalization of Section 4.2 Proposition 4.9 of Stefan S. Mihai, Florin Stoican,
 Martin Mönnigmann,
 and Bogdan D. Ciubotaru, *Explicit MPC for the constrained zonotope case with low-rank matrix
-updates* (`arXiv:2511.02433v1`), strictly inside `namespace Papers.arxiv_2511_02433`, under
+updates* (`arXiv:2511.02433v2`), strictly inside `namespace Papers.arxiv_2511_02433`, under
 standard Lean axioms.
 
 ## Main declarations
 
-- **Reduced polyhedral active set and quick-check predicate (`eq:ared`, `eq:quick_check`)**:
+- **Reduced polyhedral active set and quick-check predicate (Equations (67)–(68))**:
   `czReducedActiveSet`, `czReducedActiveSet_def`, `mem_czReducedActiveSet_iff`,
   `czReducedActiveSet_antitone`, `czQuickCheckCond`, `czQuickCheckCond_def`,
   `czQuickCheckCond_iff`, `czQuickCheckCond_subset`.
 - **Convexity of strict critical regions and KKT facet necessity**:
   `convex_czCriticalRegionStrict`, `czReducedActiveSet_nonempty_of_strictCriticalRegion`.
-- **Joint non-vacuity and Erratum 3 counterexample (`prop:quick_check`)**:
+- **Joint non-vacuity and Proposition 4.9 counterexample**:
   `czQuickCheckCond_nonvacuous`, `czQuickCheck_erratum_counterexample`.
 
 ## Formalization Notes
 
-- In `arXiv:2511.02433v1` (`main.tex`, Section 4.2, Proposition 13, line 520), the unqualified
-  implication
+- In `arXiv:2511.02433v2` (`main.tex`, Section 4.2, Proposition 4.9, lines 951–963), the
+  unqualified implication
   $(\nexists j,\; \bar{\mathbb{A}}_{\mathrm{red}} = \mathbb{A}_{\mathrm{red}} \cup \{j\})
   \implies \mathrm{CR}_{(\bar{\mathbb{A}})} = \emptyset$ fails when activating a lifted
   hypercube face projects into the strict interior of $\{u \mid A u \le b + F x_0\}$ or onto a
   higher-codimension polyhedral face. `czQuickCheck_erratum_counterexample` refutes the unqualified
   implication on a 3-generator, 1-equality-constraint lifted constrained-zonotope mpQP satisfying
-  all Proposition 6 standing hypotheses, while
+  all Proposition 4.1 standing hypotheses, while
   `czReducedActiveSet_nonempty_of_strictCriticalRegion` proves the genuine KKT and exact-projection
   necessary condition $\bar{\mathbb{A}}_{\mathrm{red}} \neq \emptyset$ whenever $\bar{\mathbb{A}}$
   is nonempty and $\mathrm{CR}_{(\bar{\mathbb{A}})}^{\circ} \neq \emptyset$.
@@ -58,12 +58,13 @@ namespace Papers.arxiv_2511_02433
 
 open Matrix Convex
 
-/-! ### Reduced Polyhedral Active Set and Quick-Check Predicate (`eq:ared`, `eq:quick_check`) -/
+/-! ### Reduced Polyhedral Active Set and Quick-Check Predicate (Equations (67)–(68)) -/
 
 section QuickCheckDefs
 
-/-- Reduced polyhedral active set $\mathbb{A}_{\mathrm{red}}$ (`\label{eq:ared}`, line 515) of
+/-- Reduced polyhedral active set $\mathbb{A}_{\mathrm{red}}$ (Equation (67), `main.tex:955`) of
 constraints $A_j u \le b_j + F_j x_0$ identically saturated by `uLaw` across `CR`. -/
+@[nolint defsWithUnderscore]
 def czReducedActiveSet {q U n : Type*} [Fintype U] [Fintype n]
     (A : Matrix q U ℝ) (b : q → ℝ) (F : Matrix q n ℝ)
     (uLaw : (n → ℝ) → (U → ℝ)) (CR : Set (n → ℝ)) : Set q :=
@@ -90,8 +91,9 @@ theorem czReducedActiveSet_antitone {q U n : Type*} [Fintype U] [Fintype n]
     Antitone (czReducedActiveSet A b F uLaw) :=
   fun _ _ hsub _ hj x₀ hx₀ ↦ hj x₀ (hsub hx₀)
 
-/-- Necessary single-facet transition condition checked in Proposition 13
-and Algorithm 1 Step 17. -/
+/-- Necessary single-facet transition condition checked in Proposition 4.9
+and Algorithm 1 Step 19 (`main.tex:999`). -/
+@[nolint defsWithUnderscore]
 def czQuickCheckCond {q U n : Type*} [Fintype U] [Fintype n]
     (A : Matrix q U ℝ) (b : q → ℝ) (F : Matrix q n ℝ)
     (uLaw_A uLaw_Abar : (n → ℝ) → (U → ℝ)) (CR_A CR_Abar : Set (n → ℝ)) : Prop :=
@@ -581,7 +583,7 @@ theorem czReducedActiveSet_nonempty_of_strictCriticalRegion {D U n nc q d : Type
 
 end StrictCriticalRegionNecessity
 
-/-! ### Non-Degenerate Producer for `czQuickCheckCond` and Erratum 3 Counterexample -/
+/-! ### Non-Degenerate Producer for `czQuickCheckCond` & Proposition 4.9 Counterexample -/
 
 section NonVacuousAndErratum
 
@@ -616,7 +618,7 @@ $[-1, 1]$) with parent active set $\mathbb{A} = \emptyset$ ($\mathrm{CR}_{(\math
 [-1, 1]$, $\mathbb{A}_{\mathrm{red}} = \emptyset$) and child active set
 $\bar{\mathbb{A}} = \{\mathrm{Sum.inl}\; 0\}$ ($\mathrm{CR}_{(\bar{\mathbb{A}})} = [1, \infty)$,
 $\mathrm{CR}_{(\bar{\mathbb{A}})}^{\circ} = (1, \infty)$, $\bar{\mathbb{A}}_{\mathrm{red}} =
-\{\mathrm{Sum.inl}\; 0\}$), verifying all Proposition 6 standing hypotheses and
+\{\mathrm{Sum.inl}\; 0\}$), verifying all Proposition 4.1 standing hypotheses and
 `czQuickCheckCond`. -/
 theorem czQuickCheckCond_nonvacuous :
     let GD : Matrix (Fin 1) (Fin 1) ℝ := 1
@@ -973,8 +975,8 @@ theorem czQuickCheckCond_nonvacuous :
   · rw [czQuickCheckCond_iff, hredA, hredAbar]
     exact ⟨Sum.inl 0, by simp⟩
 
-/-- **Erratum 3 counterexample**: constructs a 3-generator, 1-equality-constraint lifted
-constrained-zonotope mpQP satisfying all Proposition 6 standing hypotheses (including exact
+/-- **Proposition 4.9 counterexample**: constructs a 3-generator, 1-equality-constraint lifted
+constrained-zonotope mpQP satisfying all Proposition 4.1 standing hypotheses (including exact
 polyhedral projection onto $[-1, 1]$, null-space bases `ZA` and `ZAbar`, reduced-Hessian `PosDef`,
 full-column-rank $T_{(\mathbb{A})}, T_{(\bar{\mathbb{A}})}$, and two-sided inverses
 $K_{(\mathbb{A})}^{-1}, K_{(\bar{\mathbb{A}})}^{-1}$) with parent active set

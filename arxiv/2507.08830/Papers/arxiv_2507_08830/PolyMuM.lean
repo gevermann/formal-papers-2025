@@ -80,8 +80,8 @@ standard axioms, on Mathlib's canonical finite-field quotient carrier `AdjoinRoo
   - Section 6: extension to $\mathbb{F}_{p^n}$.
   - Subsection 6.2: `rawPolyOfNat`, `rawFieldOfHeap`,
     `rawPolyOfNat_eq_polyOfNat`, `rawFieldOfHeap_eq_fieldOfHeap`, and `synonym_move_gf8`.
-  - Subsection 6.3 (`\label{subsec:polyMumDef}`, Definition 6.1): `CanonicalHeap`, `PolyMuMPos`,
-    `polyProd`, `polyMuMSubDigraph`, `canonicalHeapEquiv`.
+  - Subsection 6.3 ("The Canonical Heap Model for Poly-MuM", Definition 6.1): `CanonicalHeap`,
+    `PolyMuMPos`, `polyProd`, `polyMuMSubDigraph`, `canonicalHeapEquiv`.
   - Subsection 6.4: `poly_winning_to_losing`, `poly_losing_to_winning`, `IsPolyStranded`,
     `polyMuMCompoundDigraph`, `isPPosition_polyMuMCompoundDigraph_iff`, counterexamples
     `erratum_poly_two_two_isPPosition`, `erratum_poly_two_five_isNPosition`, and universal disproof
@@ -108,7 +108,7 @@ between P-positions and unit product (`isPPosition_polyMuMCompoundDigraph_iff`).
 
 namespace Papers.arxiv_2507_08830
 
-@[expose] public section
+public section
 
 open Function Polynomial
 
@@ -116,12 +116,12 @@ open Function Polynomial
 
 /-- Encode a natural number `h` as a degree-`< n` polynomial over `ZMod p` using its base-`p`
 digits `h / p ^ i % p`. -/
-noncomputable def polyOfNat (p n h : ℕ) : Polynomial (ZMod p) :=
+@[expose] noncomputable def polyOfNat (p n h : ℕ) : Polynomial (ZMod p) :=
   ∑ i : Fin n, Polynomial.C ((h / p ^ i.val % p : ℕ) : ZMod p) * Polynomial.X ^ i.val
 
 /-- Decode a length-`n` vector of `ZMod p` coordinates into a natural number via base-`p`
 place values. -/
-def natOfCoords (p n : ℕ) (c : Fin n → ZMod p) : ℕ :=
+@[expose] def natOfCoords (p n : ℕ) (c : Fin n → ZMod p) : ℕ :=
   ∑ i : Fin n, (c i).val * p ^ i.val
 
 /-- Every `n`-digit base-`p` number `natOfCoords p n c` is strictly less than `p ^ n` when
@@ -199,12 +199,13 @@ theorem natOfCoords_digits_eq {p : ℕ} (hp : 0 < p) :
 
 /-- Canonical natural-number representative of an element `s : AdjoinRoot I` via the power basis
 of `AdjoinRoot I` over `ZMod p`. -/
+@[expose]
 noncomputable def heapOfField {p : ℕ} [Fact p.Prime] (I : Polynomial (ZMod p)) (hI : I ≠ 0)
     (s : AdjoinRoot I) : ℕ :=
   natOfCoords p I.natDegree ((AdjoinRoot.powerBasisAux hI).repr s)
 
 /-- Field element in `AdjoinRoot I` corresponding to the base-`p` polynomial of `h : ℕ`. -/
-noncomputable def fieldOfHeap (p : ℕ) (I : Polynomial (ZMod p)) (h : ℕ) : AdjoinRoot I :=
+@[expose] noncomputable def fieldOfHeap (p : ℕ) (I : Polynomial (ZMod p)) (h : ℕ) : AdjoinRoot I :=
   AdjoinRoot.mk I (polyOfNat p I.natDegree h)
 
 /-- Unbounded base-`p` polynomial encoding of a natural number `h : ℕ` via its base-`p` digits
@@ -352,7 +353,7 @@ theorem heapOfField_eq_zero_iff {p : ℕ} [Fact p.Prime] (I : Polynomial (ZMod p
 
 /-- Explicit equivalence between the unit group `(AdjoinRoot I)ˣ` of the finite field
 `AdjoinRoot I` and canonical integer heaps `{h : ℕ // 1 ≤ h ∧ h < p ^ I.natDegree}`. -/
-noncomputable def canonicalHeapEquiv {p : ℕ} [Fact p.Prime] (I : Polynomial (ZMod p))
+@[expose] noncomputable def canonicalHeapEquiv {p : ℕ} [Fact p.Prime] (I : Polynomial (ZMod p))
     [Fact (Irreducible I)] (hn : 0 < I.natDegree) :
     (AdjoinRoot I)ˣ ≃ {h : ℕ // 1 ≤ h ∧ h < p ^ I.natDegree} where
   toFun u :=
@@ -1361,6 +1362,11 @@ theorem aes_polyMuM_nonvacuity :
       ← Digraph.isNPosition_iff_not_isPPosition]
     exact hnH
   exact ⟨hprodH, hnH, hadj, hprod', hp'⟩
+
+attribute [nolint defsWithUnderscore]
+  polyOfNat natOfCoords heapOfField fieldOfHeap rawPolyOfNat rawFieldOfHeap canonicalHeapEquiv
+  CanonicalHeap PolyMuMPos polyProd polyMuMSubDigraph IsPolyStranded polyMuMFullDigraph
+  polyMuMCompoundDigraph gf8Poly gf8Heap gf8Unit aesPoly instFintypeAdjoinRootAesPoly aesHeap
 
 end
 

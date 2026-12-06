@@ -3,17 +3,20 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michal Dvořák, Dušan Knop, Michal Opler,
    Jan Pokorný, Ondřej Suchý, Krisztina Szilágyi, "Density of Traceable Graphs",
-   arXiv:2506.22269, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
+   arXiv:2506.22269v1, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.ExtremalGraphTheory.HamiltonianExtremal
+public import PaperLib.Combinatorics.StructuralDecomposition.Cograph
 public import PaperLib.Combinatorics.StructuralDecomposition.DistanceToClass
-public import Papers.arxiv_2506_22269.Cographs
-public import Papers.arxiv_2506_22269.Preliminaries
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
+import Papers.arxiv_2506_22269.Cographs
+import Papers.arxiv_2506_22269.Preliminaries
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Logic.Equiv.Fin.Basic
 
@@ -21,7 +24,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Edge Density via Distance to Hereditary Graph Classes
 
 This module formalizes Lemma 15, the logarithmic remark, and Corollaries/Theorems 16–19 of
-*Density of Traceable Graphs* (`arXiv:2506.22269`, Section 3):
+*Density of Traceable Graphs* (`arXiv:2506.22269v1`, Section 3):
 
 1. `transforming_to_distance_to_pi` (`lem:transforming_to_distance_to_pi`, Lemma 15):
    lifting quadratic lower bounds `D * n^2` on a hereditary class `ℋ` to `(D / 4) * n^2 / (α + 1)`
@@ -50,18 +53,18 @@ This module formalizes Lemma 15, the logarithmic remark, and Corollaries/Theorem
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{lem:transforming_to_distance_to_pi}` (L495–507, Lemma 15):
+  - `lem:transforming_to_distance_to_pi` (L495–507, Lemma 15):
     `transforming_to_distance_to_pi`.
   - Logarithmic remark (L509): `transforming_to_distance_to_pi_log`.
-  - `\label{cor:lower_bound_cvdn}` (L511–516, Corollary 16): `lower_bound_cvdn`.
-  - `\label{thm:upper_bound_cvdn}` (L518–523, Theorem 17): `upper_bound_cvdn`.
-  - `\label{cor:lower_bound_dtcog}` (L525–531, Corollary 18): `lower_bound_dtcog` and
+  - `cor:lower_bound_cvdn` (L511–516, Corollary 16): `lower_bound_cvdn`.
+  - `thm:upper_bound_cvdn` (L518–523, Theorem 17): `upper_bound_cvdn`.
+  - `cor:lower_bound_dtcog` (L525–531, Corollary 18): `lower_bound_dtcog` and
     counterexample `not_lower_bound_dtcog_without_traceable`.
-  - `\label{thm:upper_bound_dtcog}` (L533–539, Theorem 19): `upper_bound_dtcog`.
+  - `thm:upper_bound_dtcog` (L533–539, Theorem 19): `upper_bound_dtcog`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2506_22269/README.md` (`## Formalization Notes`) for Corollary 18
+See `README.md` (`## Formalization Notes`) for Corollary 18
 (`cor:lower_bound_dtcog`, `main.tex:525-528`), which omits the traceable hypothesis and fails on
 the edgeless cograph on `Fin 8` (`not_lower_bound_dtcog_without_traceable`).
 -/
@@ -301,7 +304,7 @@ private theorem modulator_large_runs {ℋ : ∀ {W : Type u}, SimpleGraph W → 
   exact ⟨ℓ, largeIdx, B_of, hlarge_ne, hlarge_le, hlarge_ge_n₀, hlarge_ham, hlarge_class,
     hsum_large_R, hedge_sum⟩
 
-/-- **Lemma 15** (`lem:transforming_to_distance_to_pi`, `arXiv:2506.22269`, Section 3):
+/-- **Lemma 15** (`lem:transforming_to_distance_to_pi`, `arXiv:2506.22269v1`, Section 3):
 Any quadratic edge lower bound `D * m^2` on traceable graphs in a nonempty hereditary class `ℋ`
 lifts to `(D / 4) * n^2 / (α + 1)` on traceable graphs at vertex deletion distance `≤ α` from
 `ℋ` having `n ≥ 2 * n₀ * max α 1` vertices (`1 ≤ n₀`). -/
@@ -399,7 +402,7 @@ theorem transforming_to_distance_to_pi {ℋ : ∀ {W : Type u}, SimpleGraph W �
         (mul_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg _)) (by positivity)
     exact hLHS.trans (Nat.cast_nonneg _)
 
-/-- **Logarithmic Remark to Lemma 15** (`arXiv:2506.22269`, Section 3, L509):
+/-- **Logarithmic Remark to Lemma 15** (`arXiv:2506.22269v1`, Section 3, L509):
 Any edge lower bound `D * m * Real.logb b m` (`1 < b`, `1 ≤ n₀`, `0 ≤ D`) on traceable graphs
 in a nonempty hereditary class `ℋ` lifts to `(D / 2) * n * Real.logb b (n / (2 * (α + 1)))`
 on traceable graphs at distance `≤ α` from `ℋ` having `n ≥ 2 * n₀ * max α 1` vertices. -/
@@ -545,7 +548,7 @@ end DistanceReduction
 
 section ClusterVertexDeletion
 
-/-- **Corollary 16** (`cor:lower_bound_cvdn`, `arXiv:2506.22269`, Section 3):
+/-- **Corollary 16** (`cor:lower_bound_cvdn`, `arXiv:2506.22269v1`, Section 3):
 Any traceable finite graph `G` on `n ≥ 4 * max G.clusterVertexDeletionNumber 1` vertices has at
 least `n^2 / (16 * (G.clusterVertexDeletionNumber + 1))` edges. -/
 theorem lower_bound_cvdn {V : Type*} [Fintype V] [DecidableEq V]
@@ -852,7 +855,7 @@ private lemma cvdnUpperGraph_card_edgeFinset_le (d k : ℕ) (hk : 2 ≤ k) :
     ((Finset.card_union_le _ _).trans
       ((Nat.add_le_add_right (Finset.card_union_le _ _) _).trans (by omega)))
 
-/-- **Theorem 17** (`thm:upper_bound_cvdn`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 17** (`thm:upper_bound_cvdn`, `arXiv:2506.22269v1`, Section 3):
 For every `d : ℕ` and infinitely many `n`, there exists a traceable graph `G` on `n` vertices
 with `G.clusterVertexDeletionNumber ≤ d` and at most `3 * n^2 / (d + 1)` edges. -/
 theorem upper_bound_cvdn (d : ℕ) (N : ℕ) :
@@ -952,7 +955,7 @@ end ClusterVertexDeletion
 
 section DistanceToCograph
 
-/-- **Corollary 18** (`cor:lower_bound_dtcog`, `arXiv:2506.22269`, Section 3; with the omitted
+/-- **Corollary 18** (`cor:lower_bound_dtcog`, `arXiv:2506.22269v1`, Section 3; with the omitted
 traceability hypothesis restored):
 Every traceable finite graph `G` on `n ≥ 4 * max (G.distanceToClass IsCograph) 1` vertices has at
 least `(1 / 8) * n * Real.logb 2 (n / (2 * (G.distanceToClass IsCograph + 1)))` edges. -/
@@ -1275,7 +1278,7 @@ private lemma dtcogUpperGraph_card_edgeFinset_le (d k : ℕ) (H : SimpleGraph (F
     ((Finset.card_union_le _ _).trans
       ((Nat.add_le_add_right (Finset.card_union_le _ _) _).trans (by omega)))
 
-/-- **Theorem 19** (`thm:upper_bound_dtcog`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 19** (`thm:upper_bound_dtcog`, `arXiv:2506.22269v1`, Section 3):
 For every `d : ℕ` and infinitely many `n`, there exists a traceable graph `G` on `n` vertices
 with `G.distanceToClass IsCograph ≤ d` and at most `3 * n * Real.log (n / (d + 1))` edges
 (hence also at most `3 * n * Real.logb 2 (n / (d + 1))` edges). -/

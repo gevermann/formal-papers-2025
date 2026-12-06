@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Urmisha Chatterjee, Karissa Huang,
    Ritabrata Karmakar, B. R. Vinay Kumar, Gábor Lugosi, Nandan Malhotra, Anirban Mandal, Maruf
-   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543 (draft 2026-05-28),
+   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543v2 (draft 2026-05-28),
    https://arxiv.org/abs/2506.21543. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,10 +36,10 @@ asymptotic detection-limit theorems of the formalization.
 
 ## Source correspondence
 
-From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543`,
+From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543v2`,
 draft 2026-05-28):
 
-- Section 3.1--3.2 main theorems:
+- Section 3.1--3.2 main theorems (`arxiv_draft_May28_2026.tex:208-291`):
   `exists_joint_finite_nonvacuity_witness`, `exists_joint_asymptotic_nonvacuity_witness`.
 
 ## Formalization Notes

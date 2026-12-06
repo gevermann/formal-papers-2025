@@ -70,7 +70,7 @@ axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.07646v2`):
-  - Section 1 (`\label{thm:main}`, lines 161--163) and Section 4.2 (lines 1546--1557):
+  - Section 1 (Theorem 1, lines 161--163) and Section 4.2 (lines 1546--1557):
     `Orientation.egirth_middleLink_le_eight`, `Orientation.halfGirth_middleLink_le_four`,
     `Orientation.halfGirth_middleLink_le_four_of_two_le_card`,
     `Orientation.multiMiddleLinkHalfGirth_le_four`.
@@ -85,9 +85,9 @@ axioms.
 
 ## Source discrepancies
 
-- In `\label{thm:main}` (lines 161--163) and its proof in Section 4.2 (line 1550), the text asserts
-  that no orientable product structure exists when $|A| \le 2$ and $|B| \le 2$, citing Example
-  `\label{ex:2x2_not_possible}`. While $2 \times 2$ full even-or-odd partitions are unorientable
+- In Theorem 1 (lines 161--163) and its proof in Section 4.2 (line 1550), the text asserts
+  that no orientable product structure exists when $|A| \le 2$ and $|B| \le 2$, citing Example 7
+  (`main.tex:276--278`). While $2 \times 2$ full even-or-odd partitions are unorientable
   and $1 \times n$ or $m \times 1$ ($m, n \ge 2$) admit no full even-or-odd partition, the
   $1 \times 1$ singleton partition `singletonOddPartition` ($P = \{\{(0, 0)\}\}$) is an orientable
   odd full partition whose middle-link graph is empty (`halfGirth = ⊤`). Adding the non-degeneracy

@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.Basic.NNReal.Basic
+public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Papers.arxiv_2504_02766.Parameterized
 
 /-!
@@ -39,9 +40,14 @@ and Table 2:
   - `uav_actuator_pareto_tradeoff`: exact Pareto crossover between actuators `a1` and `a2` as lift
     increases.
   - `uavClosedLoopDP_feasible_witness`: concrete positive closed-loop feasibility witness.
-  - `uavUncertainKernel`: concrete Markov kernel `BatteryTech ⇝ DesignProblem ℝ≥0 (ℝ≥0 × ℝ≥0)`
-    (`\label{fig:uav-dp-composition-uncertain}`, `example.tex:115`) demonstrating pre-sampling
-    battery selection, post-sampling actuator selection, and `0 < successProb < 1`.
+  - `IsGaussianNinetyPctFivePct`, `uavParamMap`, `uavEmpiricalKernel`, and
+    `uavEmpiricalKernel_successProb`: Gaussian 90%-CI / ±5% parameter calibration predicate,
+    parameterized UAV design-problem map, and general finite-sample empirical Monte Carlo Markov
+    kernel (`BatteryTech ⇝ DesignProblem ℝ≥0 (ℝ≥0 × ℝ≥0)`).
+  - `uavUncertainKernel`: concrete 8-sample (7/8 nominal, 1/8 degraded) instance of
+    `uavEmpiricalKernel` (Figure 5, `example.tex:115`)
+    demonstrating pre-sampling battery selection, post-sampling actuator selection, and
+    `0 < successProb < 1`.
 
 ## Main declarations
 
@@ -55,6 +61,10 @@ and Table 2:
 - `Papers.arxiv_2504_02766.uavOpenLoopDP`, `Papers.arxiv_2504_02766.uavClosedLoopDP`
 - `Papers.arxiv_2504_02766.uav_actuator_pareto_tradeoff`,
   `Papers.arxiv_2504_02766.uavClosedLoopDP_feasible_witness`,
+  `Papers.arxiv_2504_02766.IsGaussianNinetyPctFivePct`,
+  `Papers.arxiv_2504_02766.uavParamMap`,
+  `Papers.arxiv_2504_02766.uavEmpiricalKernel`,
+  `Papers.arxiv_2504_02766.uavEmpiricalKernel_successProb`,
   `Papers.arxiv_2504_02766.uavUncertainKernel`,
   `Papers.arxiv_2504_02766.uavUncertainKernel_strict_successProb`
 
@@ -66,14 +76,27 @@ Compiled source `chapters/example.tex` (`arXiv:2504.02766v1`):
   `dpGravity`, `uavOpenLoopDP`, `uavClosedLoopDP`, `uav_actuator_pareto_tradeoff`,
   `uavClosedLoopDP_feasible_witness`.
 - Section 4.2:
-  `taskDemandDP`, `uavTaskDrivenDP`, `uavUncertainKernel`, `uavUncertainKernel_strict_successProb`.
+  `taskDemandDP`, `uavTaskDrivenDP`, `IsGaussianNinetyPctFivePct`, `uavParamMap`,
+  `uavEmpiricalKernel`, `uavEmpiricalKernel_successProb`, `uavUncertainKernel`,
+  `uavUncertainKernel_strict_successProb`.
 
 ## Formalization Notes
 
-None in Section 4 (`chapters/example.tex`).
+1. `chapters/example.tex:40-52` describes `Task management`, `Perception`, and `Battery`
+   qualitatively without printing closed-form formulas or the numerical values of `g` and `(α, β)`.
+   We formalize explicit monotone models (`taskManagementDP`, `perceptionDP`, `batteryDP`) and
+   parameterize `uavOpenLoopDP`, `uavClosedLoopDP`, and `uavTaskDrivenDP` over `g` and `dpPerc`.
+2. `chapters/example.tex:109-179` calibrates uncertain `(energyDensity, p₁)` as Gaussian random
+   variables (`IsGaussianNinetyPctFivePct`) and estimates `a_UAV` via 1,000-sample Monte Carlo
+   simulation. Because continuous `gaussianReal` variables take negative values with positive
+   probability (outside `ℝ≥0`) and multi-parameter pushforwards into `upperSet` fail product
+   measurability (`Errata.lean`), we formalize the general empirical Monte Carlo Markov kernel
+   `uavEmpiricalKernel` over arbitrary finite sample ensembles alongside the concrete illustrative
+   8-sample (`7/8` nominal, `1/8` degraded) witness `uavUncertainKernel` with illustrative
+   constants `tp = ⟨100, 6, 1/2⟩`, `g = 1/200`, `alpha = 1`, `beta = 1/10`, and `payload = 100`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02766
 
@@ -83,6 +106,7 @@ section ArithmeticBuildingBlocks
 
 /-- Addition design problem: `((f₁, f₂), r)` is feasible iff
 `f₁ + f₂ ≤ r`. -/
+@[expose]
 def dpAdd : DesignProblem (NNReal × NNReal) NNReal where
   carrier := { pr | pr.1.1 + pr.1.2 ≤ pr.2 }
   upper' := by
@@ -95,6 +119,7 @@ theorem mem_dpAdd {f₁ f₂ r : NNReal} : ((f₁, f₂), r) ∈ dpAdd ↔ f₁ 
 
 /-- Multiplication design problem: `((f₁, f₂), r)` is feasible
 iff `f₁ * f₂ ≤ r`. -/
+@[expose]
 def dpMul : DesignProblem (NNReal × NNReal) NNReal where
   carrier := { pr | pr.1.1 * pr.1.2 ≤ pr.2 }
   upper' := by
@@ -105,8 +130,9 @@ def dpMul : DesignProblem (NNReal × NNReal) NNReal where
 theorem mem_dpMul {f₁ f₂ r : NNReal} : ((f₁, f₂), r) ∈ dpMul ↔ f₁ * f₂ ≤ r :=
   Iff.rfl
 
-/-- Gravitational conversion design problem (`g` block in `\label{fig:uav-dp-composition}`):
+/-- Gravitational conversion design problem (`g` block in Figure 3):
 `(mass, lift)` is feasible iff `g * mass ≤ lift`. -/
+@[expose]
 def dpGravity (g : NNReal) : DesignProblem NNReal NNReal where
   carrier := { pr | g * pr.1 ≤ pr.2 }
   upper' := by
@@ -119,6 +145,7 @@ theorem mem_dpGravity {g m F : NNReal} : (m, F) ∈ dpGravity g ↔ g * m ≤ F 
 
 /-- Diagonal duplication design problem `P → P × P`: `(p, (q₁, q₂))` is feasible iff
 `p ≤ q₁ ∧ p ≤ q₂`. -/
+@[expose]
 def dpDup (P : Type*) [PartialOrder P] : DesignProblem P (P × P) where
   carrier := { pr | pr.1 ≤ pr.2.1 ∧ pr.1 ≤ pr.2.2 }
   upper' := fun _ _ _ _ hp hq ⟨h1, h2⟩ ↦ ⟨hp.trans (h1.trans hq.1), hp.trans (h2.trans hq.2)⟩
@@ -129,6 +156,7 @@ theorem mem_dpDup {P : Type*} [PartialOrder P] {p q₁ q₂ : P} :
   Iff.rfl
 
 /-- Left unit insertion design problem `P → Unit × P`: `(p, ((), r))` is feasible iff `p ≤ r`. -/
+@[expose]
 def dpUnitLeft (P : Type*) [PartialOrder P] : DesignProblem P (Unit × P) where
   carrier := { pr | pr.1 ≤ pr.2.2 }
   upper' := fun _ _ _ _ hp hr hle ↦ hp.trans (hle.trans hr.2)
@@ -165,6 +193,7 @@ instance : PartialOrder TaskProfile where
 
 /-- Task management subsystem (`example.tex:40-41`): maps a `TaskProfile` to required
 `(number of missions, endurance, velocity)`. -/
+@[expose]
 def taskManagementDP : DesignProblem TaskProfile (NNReal × NNReal × NNReal) where
   carrier := { pr |
     pr.1.missions ≤ pr.2.1 ∧
@@ -184,6 +213,7 @@ theorem mem_taskManagementDP {tp : TaskProfile} {n e v : NNReal} :
 
 /-- Task demand source `d_task` (`example.tex:106`):
 provides no functionalities (`Unit`) and requires task profile `tp`. -/
+@[expose]
 def taskDemandDP (tp : TaskProfile) : DesignProblem Unit TaskProfile where
   carrier := { pr | tp ≤ pr.2 }
   upper' := fun _ _ _ _ _ hr hle ↦ hle.trans hr
@@ -194,6 +224,7 @@ theorem mem_taskDemandDP {tp tp' : TaskProfile} : ((), tp') ∈ taskDemandDP tp 
 
 /-- Perception subsystem (`example.tex:42-44`): consumes power `P ≥ alpha + beta * v ^ 2`
 increasing monotonically with velocity `v`. -/
+@[expose]
 def perceptionDP (alpha beta : NNReal) : DesignProblem NNReal NNReal where
   carrier := { pr | alpha + beta * pr.1 ^ 2 ≤ pr.2 }
   upper' := by
@@ -206,8 +237,7 @@ theorem mem_perceptionDP {alpha beta v P : NNReal} :
     (v, P) ∈ perceptionDP alpha beta ↔ alpha + beta * v ^ 2 ≤ P :=
   Iff.rfl
 
-/-- Three candidate UAV actuators from Table 1 (`\label{tab:param-actuators}`,
-`example.tex:54-67`). -/
+/-- Three candidate UAV actuators from Table 1 (`example.tex:54-67`). -/
 inductive Actuator where
   | a1
   | a2
@@ -225,30 +255,35 @@ instance : MeasurableSpace Actuator := ⊤
 namespace Actuator
 
 /-- Actuator mass in grams. -/
+@[expose]
 def mass : Actuator → NNReal
   | .a1 => 50
   | .a2 => 100
   | .a3 => 150
 
 /-- Actuator purchase cost in USD. -/
+@[expose]
 def cost : Actuator → NNReal
   | .a1 => 50
   | .a2 => 100
   | .a3 => 150
 
 /-- Maximum supported velocity in m/s. -/
+@[expose]
 def maxVelocity : Actuator → NNReal
   | .a1 => 3
   | .a2 => 3
   | .a3 => 3
 
 /-- Nominal quiescent power parameter `p₀` in Watts. -/
+@[expose]
 def nominalP0 : Actuator → NNReal
   | .a1 => 1
   | .a2 => 2
   | .a3 => 3
 
 /-- Nominal quadratic lift-power coefficient `p₁` in W/N². -/
+@[expose]
 noncomputable def nominalP1 : Actuator → NNReal
   | .a1 => 2
   | .a2 => 3 / 2
@@ -259,6 +294,7 @@ end Actuator
 /-- Design problem of actuator `a` with power parameters `(p0, p1)` (`example.tex:45-47`):
 functionalities `(velocity, lift)`, resources `(power, cost, mass)`, governed by
 `P ≥ p0 + p1 * F ^ 2`. -/
+@[expose]
 def actuatorDP (a : Actuator) (p0 p1 : NNReal) :
     DesignProblem (NNReal × NNReal) (NNReal × NNReal × NNReal) where
   carrier := { pr |
@@ -278,8 +314,9 @@ theorem mem_actuatorDP {a : Actuator} {p0 p1 v F P c m : NNReal} :
       v ≤ a.maxVelocity ∧ p0 + p1 * F ^ 2 ≤ P ∧ a.cost ≤ c ∧ a.mass ≤ m :=
   Iff.rfl
 
-/-- Post-observation free choice over the three actuators (`\bar{\vee}` box in
-`\label{fig:uav-dp-composition-uncertain}`, `example.tex:112-113`). -/
+/-- Post-observation free choice over the three actuators (`\bar{\vee}` box in Figure 5,
+`example.tex:112-113`). -/
+@[expose]
 def actuatorChoiceDP (p0 p1 : Actuator → NNReal) :
     DesignProblem (NNReal × NNReal) (NNReal × NNReal × NNReal) :=
   ⨆ a : Actuator, actuatorDP a (p0 a) (p1 a)
@@ -290,8 +327,7 @@ theorem mem_actuatorChoiceDP {p0 p1 : Actuator → NNReal} {v F P c m : NNReal} 
       ∃ a : Actuator, v ≤ a.maxVelocity ∧ p0 a + p1 a * F ^ 2 ≤ P ∧ a.cost ≤ c ∧ a.mass ≤ m := by
   simp [actuatorChoiceDP, DesignProblem.mem_iSup]
 
-/-- Eight candidate battery technologies from Table 2 (`\label{tab:param-battery-types}`,
-`example.tex:69-87`). -/
+/-- Eight candidate battery technologies from Table 2 (`example.tex:69-87`). -/
 inductive BatteryTech where
   | NiMH
   | NiH2
@@ -314,6 +350,7 @@ instance : MeasurableSpace BatteryTech := ⊤
 namespace BatteryTech
 
 /-- Nominal gravimetric energy density in Wh/kg. -/
+@[expose]
 def energyDensity : BatteryTech → NNReal
   | .NiMH => 100
   | .NiH2 => 45
@@ -325,6 +362,7 @@ def energyDensity : BatteryTech → NNReal
   | .LFP => 90
 
 /-- Nominal energy per unit cost in Wh/USD. -/
+@[expose]
 noncomputable def specificCost : BatteryTech → NNReal
   | .NiMH => 341 / 100
   | .NiH2 => 105 / 10
@@ -336,6 +374,7 @@ noncomputable def specificCost : BatteryTech → NNReal
   | .LFP => 15 / 10
 
 /-- Nominal operating cycles before replacement. -/
+@[expose]
 def nominalCycles : BatteryTech → NNReal
   | .NiMH => 500
   | .NiH2 => 20000
@@ -352,6 +391,7 @@ end BatteryTech
 functionalities `(cycles, capacity)` [cycles, Wh], resources `(cost, mass)` [USD, g].
 Energy density `rho` [Wh/kg] yields `(rho / 1000) * mass` Wh; specific cost `gamma` [Wh/USD] and
 cycle life `n0` determine initial and replacement battery costs. -/
+@[expose]
 def batteryDP (rho gamma n0 : NNReal) :
     DesignProblem (NNReal × NNReal) (NNReal × NNReal) where
   carrier := { pr |
@@ -376,6 +416,7 @@ section CompositionalUAV
 
 /-- Stage 1 of the UAV co-design diagram: routes external
 `(TaskProfile, Payload)` and feedback `SelfWeight` into `(N_miss, T_end, v_perc, v_act, F_lift)`. -/
+@[expose]
 def uavFrontStage (g : NNReal) :
     DesignProblem (TaskProfile × (NNReal × NNReal))
       ((NNReal × (NNReal × NNReal)) × (NNReal × NNReal)) :=
@@ -402,6 +443,7 @@ def uavFrontStage (g : NNReal) :
 /-- Stage 2 of the UAV co-design diagram: runs `Perception` and
 `Actuation` in parallel, sums power, multiplies by endurance to obtain required battery capacity,
 and pairs with `N_miss`, `C_act`, and `M_act`. -/
+@[expose]
 def uavMiddleStage
     (dpPerc : DesignProblem NNReal NNReal)
     (dpAct : DesignProblem (NNReal × NNReal) (NNReal × NNReal × NNReal)) :
@@ -428,6 +470,7 @@ def uavMiddleStage
 /-- Stage 3 of the UAV co-design diagram: evaluates `Battery`,
 sums `(C_batt + C_act)` for `Lifetime cost` and `(M_batt + M_act)` for `Self weight`, and
 duplicates `Self weight` onto the feedback port. -/
+@[expose]
 def uavBackStage
     (dpBatt : DesignProblem (NNReal × NNReal) (NNReal × NNReal)) :
     DesignProblem ((NNReal × NNReal) × (NNReal × NNReal))
@@ -452,6 +495,7 @@ def uavBackStage
 
 /-- Open-loop UAV design problem before closing the self-weight
 feedback wire via `DesignProblem.trace`. -/
+@[expose]
 def uavOpenLoopDP (g : NNReal)
     (dpPerc : DesignProblem NNReal NNReal)
     (dpAct : DesignProblem (NNReal × NNReal) (NNReal × NNReal × NNReal))
@@ -468,6 +512,7 @@ def uavOpenLoopDP (g : NNReal)
 
 /-- Closed-loop task-driven UAV design problem obtained by
 applying `DesignProblem.trace` to close the self-weight feedback wire. -/
+@[expose]
 def uavClosedLoopDP (g : NNReal)
     (dpPerc : DesignProblem NNReal NNReal)
     (dpAct : DesignProblem (NNReal × NNReal) (NNReal × NNReal × NNReal))
@@ -475,9 +520,17 @@ def uavClosedLoopDP (g : NNReal)
     DesignProblem (TaskProfile × NNReal) (NNReal × NNReal) :=
   (uavOpenLoopDP g dpPerc dpAct dpBatt).trace
 
-/-- Task-driven UAV design problem with fixed task demand `tp` (`\label{subsec:uncertain-uav}`,
+theorem uavClosedLoopDP_def (g : NNReal)
+    (dpPerc : DesignProblem NNReal NNReal)
+    (dpAct : DesignProblem (NNReal × NNReal) (NNReal × NNReal × NNReal))
+    (dpBatt : DesignProblem (NNReal × NNReal) (NNReal × NNReal)) :
+    uavClosedLoopDP g dpPerc dpAct dpBatt = (uavOpenLoopDP g dpPerc dpAct dpBatt).trace :=
+  rfl
+
+/-- Task-driven UAV design problem with fixed task demand `tp` (Section 4.2,
 `example.tex:106, 115`), mapping `Payload : NNReal` to
 `(LifetimeCost, SelfWeight) : NNReal × NNReal`. -/
+@[expose]
 def uavTaskDrivenDP (tp : TaskProfile) (g : NNReal)
     (dpPerc : DesignProblem NNReal NNReal)
     (dpAct : DesignProblem (NNReal × NNReal) (NNReal × NNReal × NNReal))
@@ -486,6 +539,16 @@ def uavTaskDrivenDP (tp : TaskProfile) (g : NNReal)
   (dpUnitLeft NNReal).series
     (((taskDemandDP tp).parallel (DesignProblem.id NNReal)).series
       (uavClosedLoopDP g dpPerc dpAct dpBatt))
+
+theorem uavTaskDrivenDP_def (tp : TaskProfile) (g : NNReal)
+    (dpPerc : DesignProblem NNReal NNReal)
+    (dpAct : DesignProblem (NNReal × NNReal) (NNReal × NNReal × NNReal))
+    (dpBatt : DesignProblem (NNReal × NNReal) (NNReal × NNReal)) :
+    uavTaskDrivenDP tp g dpPerc dpAct dpBatt =
+      (dpUnitLeft NNReal).series
+        (((taskDemandDP tp).parallel (DesignProblem.id NNReal)).series
+          (uavClosedLoopDP g dpPerc dpAct dpBatt)) :=
+  rfl
 
 end CompositionalUAV
 
@@ -563,25 +626,44 @@ theorem uavClosedLoopDP_feasible_witness :
       refine ⟨by norm_num, by norm_num, by norm_num⟩
 
 /-- Nominal realization of the task-driven UAV design problem for battery technology `b`. -/
+@[expose]
 noncomputable def uavNominalDP (b : BatteryTech) : DesignProblem NNReal (NNReal × NNReal) :=
   uavTaskDrivenDP ⟨100, 6, 1 / 2⟩ (1 / 200)
     (perceptionDP 1 (1 / 10))
     (actuatorChoiceDP Actuator.nominalP0 Actuator.nominalP1)
     (batteryDP b.energyDensity b.specificCost b.nominalCycles)
 
+theorem uavNominalDP_def (b : BatteryTech) :
+    uavNominalDP b =
+      uavTaskDrivenDP ⟨100, 6, 1 / 2⟩ (1 / 200)
+        (perceptionDP 1 (1 / 10))
+        (actuatorChoiceDP Actuator.nominalP0 Actuator.nominalP1)
+        (batteryDP b.energyDensity b.specificCost b.nominalCycles) :=
+  rfl
+
 /-- Degraded-parameter realization of the task-driven UAV design problem for battery technology `b`
 (reduced energy density `b.energyDensity / 2` and doubled quadratic actuator power coefficient
 `2 * Actuator.nominalP1 a`), modeling manufacturing/parameter uncertainty (`example.tex:110`). -/
+@[expose]
 noncomputable def uavDegradedDP (b : BatteryTech) : DesignProblem NNReal (NNReal × NNReal) :=
   uavTaskDrivenDP ⟨100, 6, 1 / 2⟩ (1 / 200)
     (perceptionDP 1 (1 / 10))
     (actuatorChoiceDP Actuator.nominalP0 (fun a ↦ 2 * Actuator.nominalP1 a))
     (batteryDP (b.energyDensity / 2) b.specificCost b.nominalCycles)
 
+theorem uavDegradedDP_def (b : BatteryTech) :
+    uavDegradedDP b =
+      uavTaskDrivenDP ⟨100, 6, 1 / 2⟩ (1 / 200)
+        (perceptionDP 1 (1 / 10))
+        (actuatorChoiceDP Actuator.nominalP0 (fun a ↦ 2 * Actuator.nominalP1 a))
+        (batteryDP (b.energyDensity / 2) b.specificCost b.nominalCycles) :=
+  rfl
+
 /-- Concrete uncertain parameterized UAV design problem
 `a_UAV : BatteryTech ⇝ DesignProblem ℝ≥0 (ℝ≥0 × ℝ≥0)` (`example.tex:115`), placing probability
 `7 / 8` on the nominal realization
 and `1 / 8` (`12.5%`, cf. `12.8%` in `example.tex:149`) on the degraded realization. -/
+@[expose]
 noncomputable def uavUncertainKernel : UncertainParamDP BatteryTech NNReal (NNReal × NNReal) :=
   @Kernel.mk BatteryTech (DesignProblem NNReal (NNReal × NNReal)) inferInstance (upperSet _)
     (fun b ↦
@@ -590,6 +672,14 @@ noncomputable def uavUncertainKernel : UncertainParamDP BatteryTech NNReal (NNRe
         (1 / 8 : ENNReal) • @Measure.dirac (DesignProblem NNReal (NNReal × NNReal)) (upperSet _)
           (uavDegradedDP b))
     Measurable.of_discrete
+
+theorem uavUncertainKernel_apply (b : BatteryTech) :
+    uavUncertainKernel b =
+      (7 / 8 : ENNReal) • @Measure.dirac (DesignProblem NNReal (NNReal × NNReal)) (upperSet _)
+          (uavNominalDP b) +
+        (1 / 8 : ENNReal) • @Measure.dirac (DesignProblem NNReal (NNReal × NNReal)) (upperSet _)
+          (uavDegradedDP b) :=
+  rfl
 
 instance instIsMarkovKernelUavUncertain :
     @IsMarkovKernel BatteryTech (DesignProblem NNReal (NNReal × NNReal))
@@ -808,6 +898,261 @@ theorem uavUncertainKernel_strict_successProb :
     norm_num
   · rw [hprob, ENNReal.div_lt_iff (by norm_num) (by norm_num)]
     norm_num
+
+/-- Gaussian parameter calibration predicate (`example.tex:110`): a Gaussian random variable
+`gaussianReal μ v` has mean `μ` and variance `v` calibrated so that its 90% confidence interval
+corresponds to `±5%` deviation from `μ`. -/
+@[expose]
+def IsGaussianNinetyPctFivePct (μ : ℝ) (v : NNReal) : Prop :=
+  gaussianReal μ v (Set.Icc ((19 / 20 : ℝ) * μ) ((21 / 20 : ℝ) * μ)) = 9 / 10
+
+theorem IsGaussianNinetyPctFivePct_iff (μ : ℝ) (v : NNReal) :
+    IsGaussianNinetyPctFivePct μ v ↔
+      gaussianReal μ v (Set.Icc ((19 / 20 : ℝ) * μ) ((21 / 20 : ℝ) * μ)) = 9 / 10 :=
+  Iff.rfl
+
+private theorem exists_gaussianReal_unit_Icc_eq_nine_tenths :
+    ∃ c : ℝ, 0 < c ∧ gaussianReal 0 1 (Icc (-c) c) = 9 / 10 := by
+  let g : ℝ → ℝ := fun c ↦ ∫ x, (Icc (-c) c).indicator (gaussianPDFReal 0 1) x
+  have hbound : ∀ c (x : ℝ), ‖(Icc (-c) c).indicator (gaussianPDFReal 0 1) x‖ ≤
+      gaussianPDFReal 0 1 x := fun c x ↦ by
+    by_cases hx : x ∈ Icc (-c) c
+    · simp [hx, abs_of_nonneg (gaussianPDFReal_nonneg 0 1 x)]
+    · simp [hx, gaussianPDFReal_nonneg 0 1 x]
+  have hmeas : ∀ c : ℝ,
+      AEStronglyMeasurable ((Icc (-c) c).indicator (gaussianPDFReal 0 1)) volume := fun c ↦
+    ((stronglyMeasurable_gaussianPDFReal 0 1).indicator measurableSet_Icc).aestronglyMeasurable
+  have hg_cont : Continuous g := by
+    refine continuous_iff_continuousAt.mpr fun c₀ ↦ ?_
+    refine tendsto_integral_filter_of_dominated_convergence (gaussianPDFReal 0 1)
+      (Filter.Eventually.of_forall hmeas)
+      (Filter.Eventually.of_forall fun c ↦ ae_of_all _ (hbound c))
+      (integrable_gaussianPDFReal 0 1) ?_
+    have hae1 : ∀ᵐ x : ℝ ∂volume, x ≠ c₀ := ae_iff.mpr (by simp)
+    have hae2 : ∀ᵐ x : ℝ ∂volume, x ≠ -c₀ := ae_iff.mpr (by simp)
+    filter_upwards [hae1, hae2] with x hx1 hx2
+    by_cases hmem : x ∈ Icc (-c₀) c₀
+    · have hlt1 : -c₀ < x := lt_of_le_of_ne hmem.1 (Ne.symm hx2)
+      have hlt2 : x < c₀ := lt_of_le_of_ne hmem.2 hx1
+      have hev : ∀ᶠ c in nhds c₀, x ∈ Icc (-c) c := by
+        filter_upwards [Continuous.tendsto (by fun_prop : Continuous fun c : ℝ ↦ -c) c₀
+          (Iio_mem_nhds hlt1), Ioi_mem_nhds hlt2] with c hc1 hc2
+        exact ⟨hc1.le, hc2.le⟩
+      exact tendsto_const_nhds.congr' (hev.mono fun c hc ↦ by simp [hc, hmem])
+    · rw [mem_Icc, not_and_or, not_le, not_le] at hmem
+      have hev : ∀ᶠ c in nhds c₀, x ∉ Icc (-c) c := by
+        rcases hmem with h1 | h2
+        · filter_upwards [Continuous.tendsto (by fun_prop : Continuous fun c : ℝ ↦ -c) c₀
+            (Ioi_mem_nhds h1)] with c hc
+          intro hx'; exact not_lt_of_ge hx'.1 hc
+        · filter_upwards [Iio_mem_nhds h2] with c hc
+          intro hx'; exact not_lt_of_ge hx'.2 hc
+      exact tendsto_const_nhds.congr' (hev.mono fun c hc ↦ by
+        have hmem0 : x ∉ Icc (-c₀) c₀ := by
+          rw [mem_Icc, not_and_or, not_le, not_le]; exact hmem
+        simp [hc, hmem0])
+  have hg_zero : g 0 = 0 := by
+    simp only [g, neg_zero, Icc_self]
+    rw [integral_indicator (measurableSet_singleton 0),
+      Measure.restrict_eq_zero.mpr (measure_singleton 0), integral_zero_measure]
+  have hg_top : Filter.Tendsto g Filter.atTop (nhds 1) := by
+    rw [← integral_gaussianPDFReal_eq_one 0 one_ne_zero]
+    refine tendsto_integral_filter_of_dominated_convergence (gaussianPDFReal 0 1)
+      (Filter.Eventually.of_forall hmeas)
+      (Filter.Eventually.of_forall fun c ↦ ae_of_all _ (hbound c))
+      (integrable_gaussianPDFReal 0 1) ?_
+    refine ae_of_all _ fun x ↦ ?_
+    have hev : ∀ᶠ c : ℝ in Filter.atTop, x ∈ Icc (-c) c := by
+      filter_upwards [Filter.eventually_ge_atTop |x|] with c hc
+      exact abs_le.mp hc
+    exact tendsto_const_nhds.congr' (hev.mono fun c hc ↦ by simp [hc])
+  obtain ⟨c₀, hc₀_pos, hc₀_ge⟩ : ∃ c₀ : ℝ, 0 < c₀ ∧ 9 / 10 ≤ g c₀ := by
+    obtain ⟨M, hM⟩ := Filter.eventually_atTop.mp
+      (hg_top.eventually (Ici_mem_nhds (by norm_num : (9 / 10 : ℝ) < 1)))
+    exact ⟨max M 1, by positivity, hM _ (le_max_left M 1)⟩
+  obtain ⟨c, hc_mem, hc_eq⟩ := intermediate_value_Icc hc₀_pos.le hg_cont.continuousOn
+    ⟨by rw [hg_zero]; norm_num, hc₀_ge⟩
+  have hc_pos : 0 < c := by
+    rcases eq_or_lt_of_le hc_mem.1 with rfl | hlt
+    · norm_num [hg_zero] at hc_eq
+    · exact hlt
+  refine ⟨c, hc_pos, ?_⟩
+  rw [gaussianReal_apply_eq_integral 0 one_ne_zero, ← integral_indicator measurableSet_Icc]
+  change ENNReal.ofReal (g c) = 9 / 10
+  rw [hc_eq, ENNReal.ofReal_div_of_pos (by norm_num)]
+  norm_num
+
+/-- For every strictly positive nominal parameter `μ > 0`, there exists a variance `v` satisfying
+the 90%-confidence-interval / `±5%`-deviation calibration predicate (`example.tex:110`). -/
+theorem exists_isGaussianNinetyPctFivePct {μ : ℝ} (hμ : 0 < μ) :
+    ∃ v : NNReal, IsGaussianNinetyPctFivePct μ v := by
+  obtain ⟨c, hc_pos, hc_eq⟩ := exists_gaussianReal_unit_Icc_eq_nine_tenths
+  let s : ℝ := μ / (20 * c)
+  have hs_pos : 0 < s := by positivity
+  let v : NNReal := ⟨s ^ 2, sq_nonneg s⟩
+  refine ⟨v, ?_⟩
+  have hgauss : (gaussianReal 0 1).map (fun x ↦ s * x + μ) = gaussianReal μ v := by
+    change (gaussianReal 0 1).map ((· + μ) ∘ (s * ·)) = gaussianReal μ v
+    rw [← Measure.map_map (by fun_prop) (by fun_prop), gaussianReal_map_const_mul,
+      gaussianReal_map_add_const, mul_zero, zero_add, mul_one]
+    congr 1
+  rw [IsGaussianNinetyPctFivePct, ← hgauss, Measure.map_apply (by fun_prop) measurableSet_Icc]
+  have hpre : (fun x ↦ s * x + μ) ⁻¹' Icc ((19 / 20 : ℝ) * μ) ((21 / 20 : ℝ) * μ) =
+      Icc (-c) c := by
+    have hsc : s * c = μ / 20 := by dsimp [s]; field_simp
+    ext x
+    simp only [mem_preimage, mem_Icc]
+    constructor <;> rintro ⟨h1, h2⟩ <;> constructor
+    · exact le_of_mul_le_mul_left (by linarith : s * (-c) ≤ s * x) hs_pos
+    · exact le_of_mul_le_mul_left (by linarith : s * x ≤ s * c) hs_pos
+    · have : s * (-c) ≤ s * x := mul_le_mul_of_nonneg_left h1 hs_pos.le
+      linarith
+    · have : s * x ≤ s * c := mul_le_mul_of_nonneg_left h2 hs_pos.le
+      linarith
+  rw [hpre, hc_eq]
+
+/-- Parametric task-driven UAV design problem as a function of battery technology `b`, battery
+energy density `rho`, and actuator quadratic power coefficients `p1` (`example.tex:109-116`),
+selecting the actuator post-observation (`actuatorChoiceDP`) and battery technology
+pre-observation. -/
+@[expose]
+noncomputable def uavParamMap (tp : TaskProfile) (g alpha beta : NNReal)
+    (b : BatteryTech) (rho : NNReal) (p1 : Actuator → NNReal) :
+    DesignProblem NNReal (NNReal × NNReal) :=
+  uavTaskDrivenDP tp g (perceptionDP alpha beta)
+    (actuatorChoiceDP Actuator.nominalP0 p1)
+    (batteryDP rho b.specificCost b.nominalCycles)
+
+theorem uavParamMap_def (tp : TaskProfile) (g alpha beta : NNReal)
+    (b : BatteryTech) (rho : NNReal) (p1 : Actuator → NNReal) :
+    uavParamMap tp g alpha beta b rho p1 =
+      uavTaskDrivenDP tp g (perceptionDP alpha beta)
+        (actuatorChoiceDP Actuator.nominalP0 p1)
+        (batteryDP rho b.specificCost b.nominalCycles) :=
+  rfl
+
+/-- Feasibility of `uavParamMap` is monotone in battery energy density `rho` and antitone in the
+actuator quadratic power coefficients `p1`. -/
+theorem uavParamMap_mono (tp : TaskProfile) (g alpha beta : NNReal) (b : BatteryTech)
+    {rho₁ rho₂ : NNReal} (hrho : rho₁ ≤ rho₂)
+    {p1₁ p1₂ : Actuator → NNReal} (hp1 : ∀ a, p1₂ a ≤ p1₁ a) :
+    uavParamMap tp g alpha beta b rho₁ p1₁ ≤ uavParamMap tp g alpha beta b rho₂ p1₂ := by
+  have hact : actuatorChoiceDP Actuator.nominalP0 p1₁ ≤
+      actuatorChoiceDP Actuator.nominalP0 p1₂ := by
+    intro ⟨⟨v, F⟩, ⟨P, c, m⟩⟩ hmem
+    simp only [SetLike.mem_coe] at hmem ⊢
+    rw [mem_actuatorChoiceDP] at hmem ⊢
+    obtain ⟨a, hv, hP, hc, hm⟩ := hmem
+    refine ⟨a, hv, ?_, hc, hm⟩
+    exact (add_le_add_right (mul_le_mul_of_nonneg_right (hp1 a) zero_le) _).trans hP
+  have hbatt : batteryDP rho₁ b.specificCost b.nominalCycles ≤
+      batteryDP rho₂ b.specificCost b.nominalCycles := by
+    intro ⟨⟨cyc, cap⟩, ⟨c, m⟩⟩ hmem
+    simp only [SetLike.mem_coe] at hmem ⊢
+    rw [mem_batteryDP] at hmem ⊢
+    refine ⟨hmem.1.trans ?_, hmem.2.1, hmem.2.2⟩
+    exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hrho (by norm_num)) zero_le
+  dsimp only [uavParamMap, uavTaskDrivenDP, uavClosedLoopDP, uavOpenLoopDP,
+    uavMiddleStage, uavBackStage]
+  refine DesignProblem.series_mono le_rfl (DesignProblem.series_mono le_rfl ?_)
+  refine DesignProblem.trace_mono (DesignProblem.series_mono le_rfl ?_)
+  refine DesignProblem.series_mono
+    (DesignProblem.series_mono le_rfl (DesignProblem.series_mono ?_ le_rfl))
+    (DesignProblem.series_mono (DesignProblem.parallel_mono hbatt le_rfl) le_rfl)
+  exact DesignProblem.parallel_mono le_rfl hact
+
+/-- Empirical Monte Carlo Markov kernel `a_UAV : BatteryTech ⇝ DesignProblem ℝ≥0 (ℝ≥0 × ℝ≥0)`
+(`example.tex:115, 133-135, 175`) induced by `N` parameter samples `(rho_i, p1_i)` for each
+battery technology `b : BatteryTech`. -/
+@[expose]
+noncomputable def uavEmpiricalKernel (tp : TaskProfile) (g alpha beta : NNReal)
+    (N : ℕ) (samples : BatteryTech → Fin N → NNReal × (Actuator → NNReal)) :
+    UncertainParamDP BatteryTech NNReal (NNReal × NNReal) :=
+  @Kernel.mk BatteryTech (DesignProblem NNReal (NNReal × NNReal)) inferInstance (upperSet _)
+    (fun b ↦ (1 / (N : ENNReal)) •
+      ∑ i : Fin N, @Measure.dirac (DesignProblem NNReal (NNReal × NNReal)) (upperSet _)
+        (uavParamMap tp g alpha beta b (samples b i).1 (samples b i).2))
+    Measurable.of_discrete
+
+theorem uavEmpiricalKernel_apply (tp : TaskProfile) (g alpha beta : NNReal)
+    (N : ℕ) (samples : BatteryTech → Fin N → NNReal × (Actuator → NNReal))
+    (b : BatteryTech) :
+    uavEmpiricalKernel tp g alpha beta N samples b =
+      (1 / (N : ENNReal)) •
+        ∑ i : Fin N, @Measure.dirac (DesignProblem NNReal (NNReal × NNReal)) (upperSet _)
+          (uavParamMap tp g alpha beta b (samples b i).1 (samples b i).2) :=
+  rfl
+
+instance instIsMarkovKernelUavEmpirical (tp : TaskProfile) (g alpha beta : NNReal)
+    (N : ℕ) [NeZero N] (samples : BatteryTech → Fin N → NNReal × (Actuator → NNReal)) :
+    @IsMarkovKernel BatteryTech (DesignProblem NNReal (NNReal × NNReal))
+      inferInstance (upperSet _) (uavEmpiricalKernel tp g alpha beta N samples) := by
+  let _ : MeasurableSpace (DesignProblem NNReal (NNReal × NNReal)) := upperSet _
+  refine ⟨fun b ↦ ⟨?_⟩⟩
+  simp only [uavEmpiricalKernel, Kernel.coe_mk, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
+  rw [← Measure.sum_fintype, Measure.sum_apply _ MeasurableSet.univ, tsum_fintype]
+  simp only [measure_univ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    mul_one, one_div]
+  exact ENNReal.inv_mul_cancel (Nat.cast_ne_zero.mpr (NeZero.ne N)) (ENNReal.natCast_ne_top N)
+
+/-- Exact Monte Carlo success probability for `uavEmpiricalKernel` (`example.tex:133-135`): the
+fraction of the `N` parameter samples for battery technology `b` under which `(payload, (cost,
+weight))` is feasible. -/
+theorem uavEmpiricalKernel_successProb
+    (missions distance frequency g alpha beta : NNReal) (N : ℕ)
+    (samples : BatteryTech → Fin N → NNReal × (Actuator → NNReal))
+    (b : BatteryTech) (payload cost weight : NNReal) :
+    successProb
+        (uavEmpiricalKernel ⟨missions, distance, frequency⟩ g alpha beta N samples)
+        b payload (cost, weight) =
+      ((Nat.card { i : Fin N // (payload, (cost, weight)) ∈
+        uavParamMap ⟨missions, distance, frequency⟩ g alpha beta b
+          (samples b i).1 (samples b i).2 } : ℕ) : ENNReal) /
+        (N : ENNReal) := by
+  classical
+  let _ : MeasurableSpace (DesignProblem NNReal (NNReal × NNReal)) := upperSet _
+  have hev : MeasurableSet (feasibleEvent payload (cost, weight)) :=
+    measurableSet_feasibleEvent payload (cost, weight)
+  rw [successProb_def]
+  simp only [uavEmpiricalKernel, Kernel.coe_mk, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul]
+  rw [← Measure.sum_fintype, Measure.sum_apply _ hev, tsum_fintype]
+  simp only [Measure.dirac_apply' _ hev, Set.indicator_apply, Pi.one_apply, mem_feasibleEvent,
+    Finset.sum_boole, one_mul, mul_comm (N : ENNReal)⁻¹, div_eq_mul_inv,
+    Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+/-- Illustrative 8-sample ensemble matching `uavUncertainKernel` (7 nominal samples, 1 degraded). -/
+@[expose]
+noncomputable def twoPointSamples :
+    BatteryTech → Fin 8 → NNReal × (Actuator → NNReal) :=
+  fun b i ↦ if i.val < 7 then (b.energyDensity, Actuator.nominalP1)
+    else (b.energyDensity / 2, fun a ↦ 2 * Actuator.nominalP1 a)
+
+theorem twoPointSamples_apply (b : BatteryTech) (i : Fin 8) :
+    twoPointSamples b i =
+      if i.val < 7 then (b.energyDensity, Actuator.nominalP1)
+      else (b.energyDensity / 2, fun a ↦ 2 * Actuator.nominalP1 a) :=
+  rfl
+
+/-- The concrete 2-point discrete mixture witness `uavUncertainKernel` coincides with
+`uavEmpiricalKernel` on `twoPointSamples` (7 nominal samples and 1 degraded sample). -/
+theorem uavUncertainKernel_eq_uavEmpiricalKernel :
+    uavUncertainKernel =
+      uavEmpiricalKernel ⟨100, 6, 1 / 2⟩ (1 / 200) 1 (1 / 10) 8 twoPointSamples := by
+  let _ : MeasurableSpace (DesignProblem NNReal (NNReal × NNReal)) := upperSet _
+  ext b s hs
+  simp only [uavUncertainKernel, uavEmpiricalKernel, Kernel.coe_mk,
+    FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  rw [← Measure.sum_fintype, Measure.sum_apply _ hs, tsum_fintype, Fin.sum_univ_eight]
+  simp only [twoPointSamples]
+  change (7 / 8 : ENNReal) * Measure.dirac (uavNominalDP b) s +
+      (1 / 8 : ENNReal) * Measure.dirac (uavDegradedDP b) s =
+    (1 / 8 : ENNReal) *
+      (Measure.dirac (uavNominalDP b) s + Measure.dirac (uavNominalDP b) s +
+        Measure.dirac (uavNominalDP b) s + Measure.dirac (uavNominalDP b) s +
+        Measure.dirac (uavNominalDP b) s + Measure.dirac (uavNominalDP b) s +
+        Measure.dirac (uavNominalDP b) s + Measure.dirac (uavDegradedDP b) s)
+  rw [div_eq_mul_inv, one_div]
+  ring
 
 end ParetoAndUncertainty
 

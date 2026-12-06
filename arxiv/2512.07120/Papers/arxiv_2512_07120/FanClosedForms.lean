@@ -37,14 +37,14 @@ Kotesovec's explicit radical formula for $r_4(\Phi_n)$.
 
 ## Main results
 
-* `sum_choose_mul_pow_eq_fibPolyEval` & `sigmaSum_eq_mul_fanPolyA`: Lemma (`lem:phi_gen_identity`,
-  `main.tex:383–407`).
+* `sum_choose_mul_pow_eq_fibPolyEval` & `sigmaSum_eq_mul_fanPolyA`: Lemma 11
+  (`lem:phi_gen_identity`, `main.tex:383–407`).
 * `fanPolyA_at_one` & `fanPolyA_at_two`: OEIS A390491 columns $r = 1$ and $r = 2$
   (`main.tex:427–429`).
-* `cor_fan_k2`: Corollary (`cor:phi_k2`, `main.tex:313–320`).
-* `cor_fan_k3_int` & `cor_fan_k3`: Corollary (`cor:phi_k3`, `main.tex:353–359`).
-* `cor_fan_k4`: Corollary (`cor:phi_k4`, `main.tex:431–438`).
-* `cor_fan_k5`: Corollary (`cor:phi_k5`, `main.tex:472–487`).
+* `cor_fan_k2`: Corollary 9 (`cor:phi_k2`, `main.tex:313–320`).
+* `cor_fan_k3_int` & `cor_fan_k3`: Corollary 10 (`cor:phi_k3`, `main.tex:353–359`).
+* `cor_fan_k4`: Corollary 12 (`cor:phi_k4`, `main.tex:431–438`).
+* `cor_fan_k5`: Corollary 13 (`cor:phi_k5`, `main.tex:472–487`).
 * `oeis_A390130_initial_values` & `oeis_A390131_initial_values`: OEIS initial segments
   (`main.tex:455–456`, `main.tex:504–505`).
 * `binet_fibPolyEval` & `binet_fanPolyA`: Binet-type exponential forms (`main.tex:512–522`).
@@ -132,7 +132,7 @@ theorem sum_intChoose_sub_one_mul_pow_eq_fibPolyEval {R : Type*} [Semiring R]
       rw [hcomb]
       ac_rfl
 
-/-- **Lemma (Binomial–Fibonacci-polynomial identity, Part 1)** (`lem:phi_gen_identity`,
+/-- **Lemma 11 (Binomial–Fibonacci-polynomial identity, Part 1)** (`lem:phi_gen_identity`,
 `eq:gen-binom-fib-sum`, `main.tex:383–394`):
 for every `N : ℕ` and any `x` in a semiring `R`,
 $\sum_{u=0}^{N} \binom{N - u}{u} x^u = F_{N + 1}(x)$. -/
@@ -145,59 +145,70 @@ theorem sum_choose_mul_pow_eq_fibPolyEval {R : Type*} [Semiring R] (N : ℕ) (x 
   have hcast : ((N + 1 : ℕ) : ℤ) - 1 - (u : ℤ) = ((N - u : ℕ) : ℤ) := by omega
   rw [hcast, intChoose_natCast]
 
-/-- **Lemma (Binomial–Fibonacci-polynomial identity, Part 2)** (`lem:phi_gen_identity`,
-`eq:Sigma-r-expansion`, `main.tex:396–407`): for `2 ≤ m` and any `r` in a semiring `R`,
+/-- **Lemma 11 (Binomial–Fibonacci-polynomial identity, Part 2)** (`lem:phi_gen_identity`,
+`eq:Sigma-r-expansion`, `main.tex:396–407`): for any `m : ℕ` and any `r` in a semiring `R`,
 $\Sigma_r = \sum_{t=1}^{m} a_{m,t} r^t = r \cdot (F_m(r) + 2 F_{m-1}(r) + F_{m-2}(r))$. -/
-theorem sigmaSum_eq_mul_fanPolyA {R : Type*} [Semiring R] {m : ℕ} (hm : 2 ≤ m) (r : R) :
+theorem sigmaSum_eq_mul_fanPolyA {R : Type*} [Semiring R] {m : ℕ} (r : R) :
     ∑ t ∈ Finset.Icc 1 m, (fanBlockCount m t : R) * r ^ t = r * fanPolyA m r := by
-  have hshift :
-      ∑ t ∈ Finset.Icc 1 m, (fanBlockCount m t : R) * r ^ t =
-        ∑ u ∈ Finset.range m, (fanBlockCount m (u + 1) : R) * r ^ (u + 1) := by
-    refine Finset.sum_nbij (fun t ↦ t - 1) ?_ ?_ ?_ ?_
-    · intro t ht
-      simp only [Finset.mem_Icc] at ht
-      exact Finset.mem_range.mpr (by omega)
-    · intro t₁ ht₁ t₂ ht₂ heq
-      simp only [Finset.mem_coe, Finset.mem_Icc] at ht₁ ht₂
-      dsimp only at heq
-      omega
-    · intro u hu
-      have hu' : u < m := Finset.mem_range.mp (Finset.mem_coe.mp hu)
-      exact ⟨u + 1, Finset.mem_coe.mpr (Finset.mem_Icc.mpr ⟨by omega, by omega⟩),
-        Nat.add_sub_cancel u 1⟩
-    · intro t ht
-      have ht1 : 1 ≤ t := (Finset.mem_Icc.mp ht).1
-      rw [Nat.sub_add_cancel ht1]
-  rw [hshift, fanPolyA_eq_fibPolyEval]
-  have hsplit :
-      ∑ u ∈ Finset.range m, (fanBlockCount m (u + 1) : R) * r ^ (u + 1) =
-        r * (∑ u ∈ Finset.range m, (intChoose ((m : ℤ) - 1 - u) u : R) * r ^ u) +
-        r * (2 * ∑ u ∈ Finset.range m, (intChoose (((m - 1 : ℕ) : ℤ) - 1 - u) u : R) * r ^ u) +
-        r * (∑ u ∈ Finset.range m, (intChoose (((m - 2 : ℕ) : ℤ) - 1 - u) u : R) * r ^ u) := by
-    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
-      ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun u _ ↦ ?_
-    rw [fanBlockCount_eq_sum_intChoose, Nat.cast_add, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
-    have h1 : (m : ℤ) - ((u + 1 : ℕ) : ℤ) = (m : ℤ) - 1 - u := by push_cast; ring
-    have h2 : (m : ℤ) - ((u + 1 : ℕ) : ℤ) - 1 = ((m - 1 : ℕ) : ℤ) - 1 - u := by omega
-    have h3 : (m : ℤ) - ((u + 1 : ℕ) : ℤ) - 2 = ((m - 2 : ℕ) : ℤ) - 1 - u := by omega
-    have h4 : ((u + 1 : ℕ) : ℤ) - 1 = (u : ℤ) := by push_cast; ring
-    rw [h3, h2, h1, h4, pow_succ', add_mul, add_mul]
-    have hc1 (c : ℕ) : (c : R) * (r * r ^ u) = r * ((c : R) * r ^ u) := by
-      rw [← mul_assoc, ← mul_assoc, Nat.cast_comm]
-    have hc2 (c : ℕ) : (2 : R) * (c : R) * (r * r ^ u) = r * (2 * ((c : R) * r ^ u)) := by
-      have h2r : (2 : R) * r = r * 2 := by
-        simpa using (Nat.cast_comm 2 r : ((2 : ℕ) : R) * r = r * 2)
-      rw [← mul_assoc, ← mul_assoc, mul_assoc (2 : R) (c : R) r, Nat.cast_comm,
-        ← mul_assoc (2 : R) r (c : R), h2r]
-      simp only [mul_assoc]
-    rw [hc1, hc2, hc1]
-  rw [hsplit]
-  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-  rw [sum_intChoose_sub_one_mul_pow_eq_fibPolyEval (L := m' + 1) (M := m') le_rfl r,
-    sum_intChoose_sub_one_mul_pow_eq_fibPolyEval (L := m' + 1 - 1) (M := m') (by omega) r,
-    sum_intChoose_sub_one_mul_pow_eq_fibPolyEval (L := m' + 1 - 2) (M := m') (by omega) r,
-    ← mul_add, ← mul_add]
+  rcases Nat.lt_trichotomy m 1 with hm0 | rfl | hm
+  · have hm_eq : m = 0 := by omega
+    subst hm_eq
+    simp [fanPolyA_eq_fibPolyEval]
+  · have hfb : fanBlockCount 1 1 = 1 := by
+      rw [fanBlockCount_eq_sum_intChoose]
+      have h0 : intChoose 0 0 = 1 := by simpa using intChoose_natCast 0 0
+      have h1 : intChoose (-1) 0 = 0 := intChoose_eq_zero_of_neg_left (by norm_num)
+      have h2 : intChoose (-2) 0 = 0 := intChoose_eq_zero_of_neg_left (by norm_num)
+      norm_num [h0, h1, h2]
+    simp [hfb, fanPolyA_eq_fibPolyEval]
+  · have hshift :
+        ∑ t ∈ Finset.Icc 1 m, (fanBlockCount m t : R) * r ^ t =
+          ∑ u ∈ Finset.range m, (fanBlockCount m (u + 1) : R) * r ^ (u + 1) := by
+      refine Finset.sum_nbij (fun t ↦ t - 1) ?_ ?_ ?_ ?_
+      · intro t ht
+        simp only [Finset.mem_Icc] at ht
+        exact Finset.mem_range.mpr (by omega)
+      · intro t₁ ht₁ t₂ ht₂ heq
+        simp only [Finset.mem_coe, Finset.mem_Icc] at ht₁ ht₂
+        dsimp only at heq
+        omega
+      · intro u hu
+        have hu' : u < m := Finset.mem_range.mp (Finset.mem_coe.mp hu)
+        exact ⟨u + 1, Finset.mem_coe.mpr (Finset.mem_Icc.mpr ⟨by omega, by omega⟩),
+          Nat.add_sub_cancel u 1⟩
+      · intro t ht
+        have ht1 : 1 ≤ t := (Finset.mem_Icc.mp ht).1
+        rw [Nat.sub_add_cancel ht1]
+    rw [hshift, fanPolyA_eq_fibPolyEval]
+    have hsplit :
+        ∑ u ∈ Finset.range m, (fanBlockCount m (u + 1) : R) * r ^ (u + 1) =
+          r * (∑ u ∈ Finset.range m, (intChoose ((m : ℤ) - 1 - u) u : R) * r ^ u) +
+          r * (2 * ∑ u ∈ Finset.range m, (intChoose (((m - 1 : ℕ) : ℤ) - 1 - u) u : R) * r ^ u) +
+          r * (∑ u ∈ Finset.range m, (intChoose (((m - 2 : ℕ) : ℤ) - 1 - u) u : R) * r ^ u) := by
+      rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
+        ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun u _ ↦ ?_
+      rw [fanBlockCount_eq_sum_intChoose, Nat.cast_add, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
+      have h1 : (m : ℤ) - ((u + 1 : ℕ) : ℤ) = (m : ℤ) - 1 - u := by push_cast; ring
+      have h2 : (m : ℤ) - ((u + 1 : ℕ) : ℤ) - 1 = ((m - 1 : ℕ) : ℤ) - 1 - u := by omega
+      have h3 : (m : ℤ) - ((u + 1 : ℕ) : ℤ) - 2 = ((m - 2 : ℕ) : ℤ) - 1 - u := by omega
+      have h4 : ((u + 1 : ℕ) : ℤ) - 1 = (u : ℤ) := by push_cast; ring
+      rw [h3, h2, h1, h4, pow_succ', add_mul, add_mul]
+      have hc1 (c : ℕ) : (c : R) * (r * r ^ u) = r * ((c : R) * r ^ u) := by
+        rw [← mul_assoc, ← mul_assoc, Nat.cast_comm]
+      have hc2 (c : ℕ) : (2 : R) * (c : R) * (r * r ^ u) = r * (2 * ((c : R) * r ^ u)) := by
+        have h2r : (2 : R) * r = r * 2 := by
+          simpa using (Nat.cast_comm 2 r : ((2 : ℕ) : R) * r = r * 2)
+        rw [← mul_assoc, ← mul_assoc, mul_assoc (2 : R) (c : R) r, Nat.cast_comm,
+          ← mul_assoc (2 : R) r (c : R), h2r]
+        simp only [mul_assoc]
+      rw [hc1, hc2, hc1]
+    rw [hsplit]
+    obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+    rw [sum_intChoose_sub_one_mul_pow_eq_fibPolyEval (L := m' + 1) (M := m') le_rfl r,
+      sum_intChoose_sub_one_mul_pow_eq_fibPolyEval (L := m' + 1 - 1) (M := m') (by omega) r,
+      sum_intChoose_sub_one_mul_pow_eq_fibPolyEval (L := m' + 1 - 2) (M := m') (by omega) r,
+      ← mul_add, ← mul_add]
 
 /-- Column `r = 1` of the OEIS A390491 array (`main.tex:427–429`):
 for `2 ≤ m`, $A_1 = F_m(1) + 2 F_{m-1}(1) + F_{m-2}(1) = F_{m + 2}$. -/
@@ -264,7 +275,7 @@ end FibonacciPolynomialIdentities
 
 section SmallKClosedForms
 
-/-- **Corollary (Case $k = 2$)** (`cor:phi_k2`, `main.tex:313–320`):
+/-- **Corollary 9 (Case $k = 2$)** (`cor:phi_k2`, `main.tex:313–320`):
 for `3 ≤ n` (`m = n - 1 ≥ 2`),
 $r_2(\Phi_n) = \sum_{t=1}^{n-1} a_{n-1, t} = F_{n + 1}$. -/
 theorem cor_fan_k2 {n : ℕ} (hn : 3 ≤ n) :
@@ -279,13 +290,13 @@ theorem cor_fan_k2 {n : ℕ} (hn : 3 ≤ n) :
       Nat.exists_eq_succ_of_ne_zero (n := t) (by have ht1 := (Finset.mem_Icc.mp ht).1; omega)
     rw [show 2 - 1 = 1 from rfl, Nat.stirlingSecond_one_right, mul_one]
   have h2 : ∑ t ∈ Finset.Icc 1 (n - 1), fanBlockCount (n - 1) t = Nat.fib (n + 1) := by
-    have hsig := sigmaSum_eq_mul_fanPolyA (R := ℕ) (m := n - 1) (by omega) 1
+    have hsig := sigmaSum_eq_mul_fanPolyA (R := ℕ) (m := n - 1) 1
     simp only [Nat.cast_id, one_pow, mul_one, one_mul] at hsig
     rw [hsig, fanPolyA_at_one (by omega), show n - 1 + 2 = n + 1 by omega]
     simp only [Nat.cast_id]
   exact ⟨h1, h2⟩
 
-/-- **Corollary (Case $k = 3$, integer form)** (`cor:phi_k3`, `main.tex:353–359`):
+/-- **Corollary 10 (Case $k = 3$, integer form)** (`cor:phi_k3`, `main.tex:353–359`):
 for `3 ≤ n` (`m = n - 1 ≥ 2`),
 $r_3(\Phi_n) = 3 \cdot 2^{n - 3} - F_{n + 1}$ in `ℤ`. -/
 theorem cor_fan_k3_int {n : ℕ} (hn : 3 ≤ n) :
@@ -318,13 +329,13 @@ theorem cor_fan_k3_int {n : ℕ} (hn : 3 ≤ n) :
       conv_lhs => rw [show t = t - 1 + 1 by omega, pow_succ, mul_comm]
     rw [h2t]
     ring
-  rw [sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) (by omega) 2,
-    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) (by omega) 1,
+  rw [sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) 2,
+    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) 1,
     fanPolyA_at_two (R := ℤ) (by omega), fanPolyA_at_one (R := ℤ) (by omega),
     show n - 1 - 2 = n - 3 by omega, show n - 1 + 2 = n + 1 by omega] at hdouble
   linarith
 
-/-- **Corollary (Case $k = 3$, natural-number form)** (`cor:phi_k3`, `main.tex:353–359`):
+/-- **Corollary 10 (Case $k = 3$, natural-number form)** (`cor:phi_k3`, `main.tex:353–359`):
 for `3 ≤ n`, $r_3(\Phi_n) = 3 \cdot 2^{n - 3} - F_{n + 1}$ in `ℕ`. -/
 theorem cor_fan_k3 {n : ℕ} (hn : 3 ≤ n) :
     bichromaticPartitionCount (fanGraph n) 3 = 3 * 2 ^ (n - 3) - Nat.fib (n + 1) := by
@@ -336,7 +347,7 @@ theorem cor_fan_k3 {n : ℕ} (hn : 3 ≤ n) :
     exact Int.ofNat_le.mp this
   exact Nat.cast_injective (R := ℤ) (by rw [hint, Nat.cast_sub hle]; push_cast; rfl)
 
-/-- Integer form of Corollary (`cor:phi_k4`, `main.tex:431–438`):
+/-- Integer form of Corollary 12 (`cor:phi_k4`, `main.tex:431–438`):
 for `3 ≤ n` (`m = n - 1 ≥ 2`), $2 \cdot r_4(\Phi_n) = A_3 - 2 A_2 + A_1$ in `ℤ`. -/
 theorem two_mul_bichromaticPartitionCount_fanGraph_four_int {n : ℕ} (hn : 3 ≤ n) :
     (2 : ℤ) * (bichromaticPartitionCount (fanGraph n) 4 : ℤ) =
@@ -369,12 +380,12 @@ theorem two_mul_bichromaticPartitionCount_fanGraph_four_int {n : ℕ} (hn : 3 �
         3 * (fanBlockCount (n - 1) t : ℤ) * ((2 : ℤ) * (t.stirlingSecond 3 : ℤ)) := by ring
     rw [hmul, hst]
     ring
-  rw [sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) (by omega) 3,
-    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) (by omega) 2,
-    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) (by omega) 1] at h6
+  rw [sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) 3,
+    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) 2,
+    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) 1] at h6
   linarith
 
-/-- **Corollary (Case $k = 4$)** (`cor:phi_k4`, `main.tex:431–438`):
+/-- **Corollary 12 (Case $k = 4$)** (`cor:phi_k4`, `main.tex:431–438`):
 for `4 ≤ n` (`m = n - 1 ≥ 3`),
 $r_4(\Phi_n) = \frac{1}{2}(A_3 - 2 A_2 + A_1)$ in `ℚ`. -/
 theorem cor_fan_k4 {n : ℕ} (hn : 4 ≤ n) :
@@ -386,7 +397,7 @@ theorem cor_fan_k4 {n : ℕ} (hn : 4 ≤ n) :
   simp only [map_mul, map_add, map_sub, map_ofNat, map_natCast, map_fanPolyA, map_one] at h
   linarith
 
-/-- Integer form of Corollary (`cor:phi_k5`, `main.tex:472–487`):
+/-- Integer form of Corollary 13 (`cor:phi_k5`, `main.tex:472–487`):
 for `3 ≤ n` (`m = n - 1 ≥ 2`), $6 \cdot r_5(\Phi_n) = A_4 - 3 A_3 + 3 A_2 - A_1$ in `ℤ`. -/
 theorem six_mul_bichromaticPartitionCount_fanGraph_five_int {n : ℕ} (hn : 3 ≤ n) :
     (6 : ℤ) * (bichromaticPartitionCount (fanGraph n) 5 : ℤ) =
@@ -419,13 +430,13 @@ theorem six_mul_bichromaticPartitionCount_fanGraph_five_int {n : ℕ} (hn : 3 �
         (fanBlockCount (n - 1) t : ℤ) * ((24 : ℤ) * (t.stirlingSecond 4 : ℤ)) := by ring
     rw [hmul, hst]
     ring
-  rw [sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) (by omega) 4,
-    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) (by omega) 3,
-    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) (by omega) 2,
-    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) (by omega) 1] at h24
+  rw [sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) 4,
+    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) 3,
+    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) 2,
+    sigmaSum_eq_mul_fanPolyA (R := ℤ) (m := n - 1) 1] at h24
   linarith
 
-/-- **Corollary (Case $k = 5$)** (`cor:phi_k5`, `main.tex:472–487`):
+/-- **Corollary 13 (Case $k = 5$)** (`cor:phi_k5`, `main.tex:472–487`):
 for `5 ≤ n` (`m = n - 1 ≥ 4`),
 $r_5(\Phi_n) = \frac{1}{6}(A_4 - 3 A_3 + 3 A_2 - A_1)$ in `ℚ`. -/
 theorem cor_fan_k5 {n : ℕ} (hn : 5 ≤ n) :

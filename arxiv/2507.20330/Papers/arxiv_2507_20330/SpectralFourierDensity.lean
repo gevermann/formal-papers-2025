@@ -41,10 +41,11 @@ Renjin Jiang, and Fanghua Lin (`arXiv:2507.20330v1`).
   nonnegative `C^1` functions decaying at infinity (without compact support).
 * `Papers.«arxiv-2507.20330».dirichletSpectralFourierDensity`: the spectral Fourier sum
   `F_\lambda(\xi)` associated to an ordered Dirichlet eigenbasis.
-* `Papers.«arxiv-2507.20330».dirichletSpectralFourierDensity_le`: Eq. (2.8).
+* `Papers.«arxiv-2507.20330».dirichletSpectralFourierDensity_le`: pointwise bound
+  (`BLYK_2025_.tex` lines 430 & 686).
 * `Papers.«arxiv-2507.20330».dirichletSpectralFourierDensity_lipschitzWith` and
-  `Papers.«arxiv-2507.20330».norm_gradient_dirichletSpectralFourierDensity_le`: Eq. (2.9).
-* `Papers.«arxiv-2507.20330».integral_sub_norm_sq_mul_dirichletSpectralFourierDensity`: Eq. (2.12)
+  `Papers.«arxiv-2507.20330».norm_gradient_dirichletSpectralFourierDensity_le`: Eq. (2.5).
+* `Papers.«arxiv-2507.20330».integral_sub_norm_sq_mul_dirichletSpectralFourierDensity`: Eq. (2.7)
   (Plancherel Riesz-mean representation).
 * `Papers.«arxiv-2507.20330».dirichletSpectralFourierDensity_symmetrization_memLp_and_grad_le` and
   `Papers.«arxiv-2507.20330».exists_dirichletSpectralFourierDensity_lemma_2_1`: full Lemma 2.1
@@ -57,14 +58,14 @@ Corresponds to `BLYK_2025_.tex`:
   `schwarzSymmetrization_memLp_and_grad_eLpNorm_le_of_tendsto_zero`,
   `dirichletSpectralFourierDensity_symmetrization_memLp_and_grad_le`,
   `exists_dirichletSpectralFourierDensity_lemma_2_1`.
-* Eqs. (2.8)–(2.9) (lines 673–696):
+* Eq. (2.5) (lines 452–454 & 682–686):
   `dirichletSpectralFourierDensity_le`, `dirichletSpectralFourierDensity_lipschitzWith`,
   `norm_gradient_dirichletSpectralFourierDensity_le`.
-* Eq. (2.12) (lines 710–716):
+* Eq. (2.7) (lines 674–679):
   `integral_sub_norm_sq_mul_dirichletSpectralFourierDensity`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -332,6 +333,7 @@ theorem schwarzSymmetrization_memLp_and_grad_eLpNorm_le_of_tendsto_zero {n : ℕ
 /-- The **Dirichlet spectral Fourier density** (`BLYK_2025_.tex` line 466)
 `F_\lambda(\xi) = \sum_{j : \lambda_{j+1}(\Omega) < \lambda} |\hat{\phi}_j(\xi)|^2`
 associated to an ordered family `\phi : \mathbb{N} \to W^{1,2}_0(\Omega)`. -/
+@[expose, nolint defsWithUnderscore]
 def dirichletSpectralFourierDensity {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n)))
     (φ : ℕ → TauCeti.W1p0 volume Ω 2) (lam : ℝ) (ξ : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑' j : ℕ,
@@ -534,7 +536,7 @@ private lemma unitaryFourier_w1p0ExtendByZero_eq_setIntegral {n : ℕ}
   rw [hx, hu_val]
   by_cases hxΩ : x ∈ (Ω : Set (EuclideanSpace ℝ (Fin n))) <;> simp [hxΩ]
 
-/-- **Eq. (2.8) (`BLYK_2025_.tex` line 675)**: pointwise bound
+/-- **Pointwise bound (`BLYK_2025_.tex` lines 430 & 686)**:
 `F_\lambda(\xi) \le (2\pi)^{-n} |\Omega|` for every `\xi \in \mathbb{R}^n`. -/
 theorem dirichletSpectralFourierDensity_le {n : ℕ} (hn : 1 ≤ n)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
@@ -581,7 +583,7 @@ theorem dirichletSpectralFourierDensity_le {n : ℕ} (hn : 1 ≤ n)
     ext x; rw [neg_sq]; exact Real.cos_sq_add_sin_sq ⟪x, ξ⟫_ℝ
   rw [hcs1, setIntegral_const, smul_eq_mul, mul_one]
 
-/-- **Eq. (2.9) (`BLYK_2025_.tex` lines 677–695)**: `F_\lambda` is Lipschitz
+/-- **Eq. (2.5) (`BLYK_2025_.tex` lines 452–454 & 682–683)**: `F_\lambda` is Lipschitz
 on `\mathbb{R}^n` with constant `2 (2\pi)^{-n} |\Omega|^{1/2} I(\Omega)^{1/2}`. -/
 theorem dirichletSpectralFourierDensity_lipschitzWith {n : ℕ} (hn : 1 ≤ n)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
@@ -808,7 +810,7 @@ theorem dirichletSpectralFourierDensity_lipschitzWith {n : ℕ} (hn : 1 ≤ n)
   exact ((Real.sqrt_sq (Finset.sum_nonneg fun _ _ ↦ by positivity)).symm.trans_le
     (Real.sqrt_le_sqrt hprod_sq)).trans_eq (Real.sqrt_sq (by positivity))
 
-/-- **Eq. (2.9) pointwise gradient form**:
+/-- **Eq. (2.5) pointwise gradient form (`BLYK_2025_.tex` lines 452–454)**:
 `\|\nabla F_\lambda(\xi)\| \le 2 (2\pi)^{-n} |\Omega|^{1/2} I(\Omega)^{1/2}` everywhere on
 `\mathbb{R}^n`. -/
 theorem norm_gradient_dirichletSpectralFourierDensity_le {n : ℕ} (hn : 1 ≤ n)
@@ -827,7 +829,7 @@ theorem norm_gradient_dirichletSpectralFourierDensity_le {n : ℕ} (hn : 1 ≤ n
   exact norm_fderiv_le_of_lipschitz ℝ
     (dirichletSpectralFourierDensity_lipschitzWith hn hΩ_bd hΩ_ne hval lam)
 
-/-- **Eq. (2.12) (`BLYK_2025_.tex` line 714)**: integrability of `F_\lambda` and
+/-- **Eq. (2.7) (`BLYK_2025_.tex` lines 674–679)**: integrability of `F_\lambda` and
 `\|\xi\|^2 F_\lambda(\xi)`, together with the Plancherel Riesz-mean representation
 `\int_{\mathbb{R}^n} (\lambda - \|\xi\|^2) F_\lambda(\xi)\,d\xi =
 \sum_{\lambda_k < \lambda} (\lambda - \lambda_k)`. -/

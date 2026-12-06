@@ -49,7 +49,7 @@ of Ferreira and Cordeiro (`arXiv:2510.17567v1`):
 
 ## Source correspondence
 
-* `\label{MOBXIIGqf}` (Equation 13, lines 238–243) in
+* Section 3.2, Equation 13 (lines 238–243) in
   `artigo_MOBXII-G.tex`: `mobxiiLinkQuantile`, `mobxiiQuantile`,
   `mobxiiOuterLink_mobxiiLinkQuantile`, `mobxiiLinkQuantile_mobxiiOuterLink`,
   `genInvCdf_mobxiiCdf`.
@@ -71,6 +71,7 @@ namespace Papers.arxiv_2510_17567
 /-- Closed-form MOBXII link quantile function $q_{\text{MOBXII}}(\tau, \lambda, u)$:
 $$q_{\text{MOBXII}}(\tau, \lambda, u) = -\frac{1}{2} - w + \frac{1}{2}\sqrt{(1 + 2w)^2 + 8}, \quad
 w = \left[(1 - u)^{-1/\lambda} - 1\right]^{-1/\tau}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiLinkQuantile (τ lam u : ℝ) : ℝ :=
   let w := ((1 - u) ^ (-1 / lam) - 1) ^ (-1 / τ);
   -(1 / 2) - w + (1 / 2) * Real.sqrt ((1 + 2 * w) ^ 2 + 8)
@@ -85,6 +86,7 @@ theorem mobxiiLinkQuantile_def (τ lam u : ℝ) :
 /-- MOBXII-G quantile function: for baseline quantile function $Q_G : \mathbb{R} \to \mathbb{R}$
 and parameters $\tau, \lambda > 0$,
 $Q_X(u) = Q_G(q_{\text{MOBXII}}(\tau, \lambda, u))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiQuantile (QG : ℝ → ℝ) (τ lam u : ℝ) : ℝ :=
   QG (mobxiiLinkQuantile τ lam u)
 
@@ -333,6 +335,7 @@ theorem mobxiiQuantile_mobxiiCdf_of_strictMono {G : ℝ → ℝ} (hG : IsCdf G)
 
 /-- Bowley quartile skewness functional:
 $$\mathcal{B} = \frac{Q(3/4) + Q(1/4) - 2 Q(1/2)}{Q(3/4) - Q(1/4)}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def bowleySkewness (Q : ℝ → ℝ) : ℝ :=
   (Q (3 / 4) + Q (1 / 4) - 2 * Q (1 / 2)) / (Q (3 / 4) - Q (1 / 4))
 
@@ -343,6 +346,7 @@ theorem bowleySkewness_def (Q : ℝ → ℝ) :
 
 /-- Moors octile kurtosis functional:
 $$\mathcal{M} = \frac{Q(7/8) - Q(5/8) + Q(3/8) - Q(1/8)}{Q(6/8) - Q(2/8)}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def moorsKurtosis (Q : ℝ → ℝ) : ℝ :=
   (Q (7 / 8) - Q (5 / 8) + Q (3 / 8) - Q (1 / 8)) / (Q (6 / 8) - Q (2 / 8))
 

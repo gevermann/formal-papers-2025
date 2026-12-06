@@ -9,8 +9,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leandro Lyra Braga Dognini, Constantino
-   Tsallis, "Generalized Algebra Grounded on Nonadditive Entropies", arXiv:2508.13324,
-   https://arxiv.org/abs/2508.13324, DOI: https://doi.org/10.1063/5.0297601. Original paper
+   Tsallis, "Generalized Algebra Grounded on Nonadditive Entropies", arXiv:2508.13324v2,
+   https://arxiv.org/abs/2508.13324v2, DOI: https://doi.org/10.1063/5.0297601. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,11 +25,11 @@ import PaperLib.Data.EReal.Scaling
 import TauCeti.Data.EReal.Operations
 
 /-!
-# Phase-Space Composition, Additivity, and Extensivity (`arXiv:2508.13324`, Section 3.1)
+# Phase-Space Composition, Additivity, and Extensivity (`arXiv:2508.13324v2`, Section 3.1)
 
 Formalization of the phase-space and entropic-additivity analysis from Section 3.1
-(`main.tex:413–450`) of Leandro Lyra Braga Dognini and Constantino Tsallis,
-*Generalized Algebra Grounded on Nonadditive Entropies* (`arXiv:2508.13324`,
+(`main.tex:419–457`) of Leandro Lyra Braga Dognini and Constantino Tsallis,
+*Generalized Algebra Grounded on Nonadditive Entropies* (`arXiv:2508.13324v2`,
 `main.tex`), including:
 
 1. **$(q, \delta)$-logarithmic decomposition of `qDeltaKEntropy`**:
@@ -37,10 +37,10 @@ Formalization of the phase-space and entropic-additivity analysis from Section 3
    range/domain-guarded `qDeltaKEntropy_add_eq_sum_qdLog_qdProd_of_mem_range` and
    `qDeltaKEntropy_add_eq_sum_qdLog_qdProd_of_le_one`, and `qDeltaKEntropy_prod_eq_sum_qdLog_mul`.
 2. **Counterexamples and repaired universal nonadditivity**:
-   - `erratum_qDeltaKEntropy_add_ne_sum_qdLog_qdProd_two_one`: unguarded `main.tex:423` fails at
+   - `erratum_qDeltaKEntropy_add_ne_sum_qdLog_qdProd_two_one`: unguarded `main.tex:429` fails at
      $(q, \delta) = (2, 1)$ on $\mathrm{Fin}\,3 \times \mathrm{Fin}\,3$ uniform ($4k/3 \ne 0$, and
      directly in `EReal` against $k \cdot \bot \in \{\bot, \top\}$).
-   - `erratum_qDeltaKEntropy_add_eq_prod_zero_half`: pointwise $\ne$ in `main.tex:424` and
+   - `erratum_qDeltaKEntropy_add_eq_prod_zero_half`: pointwise $\ne$ in `main.tex:430` and
      universal per-pair nonadditivity on independent pairs fail at $(q, \delta) = (0, 1/2)$ on
      $\mathrm{Fin}\,3 \times \mathrm{Fin}\,3$ uniform.
    - `not_qDeltaKEntropy_pi_const_eq_mul_of_ne_one_one`,
@@ -74,7 +74,7 @@ Formalization of the phase-space and entropic-additivity analysis from Section 3
 ## Source correspondence
 
 In `main.tex`:
-- Section 3.1 (`\label{eqAddit}`, `\label{eqTradPhaseSpace}`, `main.tex:413–450`):
+- Section 3.1 (Eqs. (34)–(38), `main.tex:419–457`):
   `qDeltaKEntropy_eq_sum_qdLog`, `qDeltaKEntropy_add_eq_sum_qdLog_add`,
   `qDeltaKEntropy_add_eq_sum_qdLog_qdProd_of_mem_range`,
   `qDeltaKEntropy_add_eq_sum_qdLog_qdProd_of_le_one`,
@@ -90,7 +90,7 @@ In `main.tex`:
 
 ## Formalization notes
 
-- **Range guard in the $(q, \delta)$-product entropy sum** (`main.tex:423`): the unguarded equality
+- **Range guard in the $(q, \delta)$-product entropy sum** (`main.tex:429`): the unguarded equality
   $S_{q,\delta}(\mu) + S_{q,\delta}(\nu) =
   k \sum_{i,j} \mu_i \nu_j \ln_{q,\delta}(1/\mu_i \otimes_{q,\delta} 1/\nu_j)$
   requires $\ln_{q,\delta}(1/\mu_i) + \ln_{q,\delta}(1/\nu_j) \in \mathrm{range}(\ln_{q,\delta})$ on
@@ -102,8 +102,8 @@ In `main.tex`:
   hypotheses in `qDeltaKEntropy_add_eq_sum_qdLog_add`,
   `qDeltaKEntropy_add_eq_sum_qdLog_qdProd_of_mem_range`, and
   `qDeltaKEntropy_add_eq_sum_qdLog_qdProd_of_le_one`.
-- **Pointwise and per-pair nonadditivity** (`main.tex:421, 424`): the pointwise inequality $\ne$ in
-  `main.tex:424` and the statement that $S_{q,\delta}$ fails additivity on arbitrary independent
+- **Pointwise and per-pair nonadditivity** (`main.tex:427–432`): the pointwise inequality $\ne$ in
+  `main.tex:430` and the statement that $S_{q,\delta}$ fails additivity on arbitrary independent
   systems for $(q, \delta) \ne (1, 1)$ fail at $(q, \delta) = (0, 1/2)$ on
   $\mathrm{Fin}\,3 \times \mathrm{Fin}\,3$ uniform
   (`erratum_qDeltaKEntropy_add_eq_prod_zero_half`), while universal nonadditivity as an entropic
@@ -112,7 +112,7 @@ In `main.tex`:
   `not_qDeltaKEntropy_pi_eq_sum_of_ne_one_one`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -194,7 +194,7 @@ theorem qDeltaKEntropy_eq_sum_qdLog [Fintype X] (k q : ℝ) {δ : ℝ} (hδ : 0 
       exact (ENNReal.ofReal_pos.mpr hxpos).ne'
     rw [(qdLog_ennreal_of_one_le_finite q hδ hxinv_ge hxinv_nt).2.2]
 
-/-- Unconditional sum-of-logs identity (`main.tex:423` repaired): for all $k, q \in \mathbb{R}$,
+/-- Unconditional sum-of-logs identity (`main.tex:429` repaired): for all $k, q \in \mathbb{R}$,
 $\delta > 0$, and probability distributions $\mu, \nu$,
 $S_{q,\delta}(\mu) + S_{q,\delta}(\nu) =
 k \sum_{x,y} \mu(x) \nu(y) \, (\ln_{q,\delta}(1/\mu(x)) + \ln_{q,\delta}(1/\nu(y)))$. -/
@@ -248,7 +248,7 @@ theorem qDeltaKEntropy_add_eq_sum_qdLog_add [Fintype X] [Fintype Y] (k q : ℝ) 
   have hyfin := qdLog_ennreal_of_one_le_finite q hδ hyinv_ge hyinv_nt
   rw [EReal.toReal_add hxfin.2.1 hxfin.1 hyfin.2.1 hyfin.1, mul_add]
 
-/-- Range-guarded $(q, \delta)$-product sum identity (`main.tex:423` repaired):
+/-- Range-guarded $(q, \delta)$-product sum identity (`main.tex:429` repaired):
 when $\ln_{q,\delta}(1/\mu(x)) + \ln_{q,\delta}(1/\nu(y)) \in \mathrm{range}(\ln_{q,\delta})$ on
 the support, $S_{q,\delta}(\mu) + S_{q,\delta}(\nu) =
 k \sum_{x, y} \mu(x) \nu(y) \ln_{q,\delta}(1/\mu(x) \otimes_{q,\delta} 1/\nu(y))$. -/
@@ -271,7 +271,7 @@ theorem qDeltaKEntropy_add_eq_sum_qdLog_qdProd_of_mem_range [Fintype X] [Fintype
   · simp [← hy0]
   rw [qdLog_qdProd hδ (hmem x y hxpos hypos)]
 
-/-- Domain-guarded $(q, \delta)$-product sum identity (`main.tex:423` repaired) for all
+/-- Domain-guarded $(q, \delta)$-product sum identity (`main.tex:429` repaired) for all
 $q \le 1$ and $\delta > 0$. -/
 theorem qDeltaKEntropy_add_eq_sum_qdLog_qdProd_of_le_one [Fintype X] [Fintype Y]
     (k : ℝ) {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {μ : X → ℝ} {ν : Y → ℝ}
@@ -285,7 +285,7 @@ theorem qDeltaKEntropy_add_eq_sum_qdLog_qdProd_of_le_one [Fintype X] [Fintype Y]
       (ENNReal.one_le_inv.mpr (ENNReal.ofReal_le_one.mpr (hμ.le_one x)))
       (ENNReal.one_le_inv.mpr (ENNReal.ofReal_le_one.mpr (hν.le_one y)))
 
-/-- Counterexample to the unguarded $(q, \delta)$-product entropy sum (`main.tex:423`):
+/-- Counterexample to the unguarded $(q, \delta)$-product entropy sum (`main.tex:429`):
 for $(q, \delta) = (2, 1)$ and $k \ne 0$, on the strictly positive uniform distribution $u_3$ on
 $\mathrm{Fin}\,3$, $S_{2,1}(u_3) + S_{2,1}(u_3) = 4k/3 \ne 0 =
 k \sum_{i,j} u_3(i) u_3(j) \ln_{2,1}(1/u_3(i) \otimes_{2,1} 1/u_3(j))$ in `ℝ`, and directly in
@@ -338,7 +338,7 @@ theorem erratum_qDeltaKEntropy_add_ne_sum_qdLog_qdProd_two_one {k : ℝ} (hk : k
     · rw [EReal.coe_mul_bot_of_pos hkpos]
       exact EReal.coe_ne_bot _
 
-/-- Product-system logarithmic expression (`main.tex:424–425`): for $k, q \in \mathbb{R}$,
+/-- Product-system logarithmic expression (`main.tex:430–431`): for $k, q \in \mathbb{R}$,
 $\delta > 0$, and probability distributions $\mu, \nu$,
 $S_{q,\delta}(\mu \otimes \nu) =
 k \sum_{x, y} \mu(x) \nu(y) \ln_{q,\delta}(1/(\mu(x)\nu(y)))$. -/
@@ -353,7 +353,7 @@ theorem qDeltaKEntropy_prod_eq_sum_qdLog_mul [Fintype X] [Fintype Y] (k q : ℝ)
     simp_rw [← Finset.mul_sum, hν.sum_eq_one, mul_one, hμ.sum_eq_one]
   rw [qDeltaKEntropy_eq_sum_qdLog k q hδ hprod, Fintype.sum_prod_type]
 
-/-- Counterexample to pointwise and per-pair nonadditivity (`main.tex:421, 424`): for
+/-- Counterexample to pointwise and per-pair nonadditivity (`main.tex:427–432`): for
 $(q, \delta) = (0, 1/2)$, on the strictly positive uniform distribution $u_3$ on $\mathrm{Fin}\,3$,
 the $(0, 1/2)$-entropy is additive on $u_3 \otimes u_3$
 ($S_{0,1/2}(u_3 \otimes u_3) = S_{0,1/2}(u_3) + S_{0,1/2}(u_3)$) and the pointwise
@@ -404,7 +404,7 @@ theorem isProbDist_pi {N : ℕ} {X : Fin N → Type*} [∀ i, Fintype (X i)]
   exact Finset.prod_eq_one fun i _ ↦ (hμ i).sum_eq_one
 
 /-- $N$-system extensivity of Boltzmann–Gibbs entropy `bgEntropy` for independent finite
-distributions (`main.tex:436–439`). -/
+distributions (`main.tex:444–456`). -/
 theorem bgEntropy_pi : ∀ {N : ℕ} {X : Fin N → Type*} [∀ i, Fintype (X i)] (k : ℝ)
     {μ : ∀ i : Fin N, X i → ℝ}, (∀ i, IsProbDist (μ i)) →
     bgEntropy k (fun x : (i : Fin N) → X i ↦ ∏ i : Fin N, μ i (x i)) =
@@ -431,7 +431,7 @@ theorem bgEntropy_pi : ∀ {N : ℕ} {X : Fin N → Type*} [∀ i, Fintype (X i)
     rw [hcomp, bgEntropy_def, finiteShannonEntropy_comp_equiv, ← bgEntropy_def,
       bgEntropy_prod k (hμ 0) htail, bgEntropy_pi k (fun i ↦ hμ i.succ), Fin.sum_univ_succ]
 
-/-- $N$-equal-system extensivity of `bgEntropy` (`main.tex:441`):
+/-- $N$-equal-system extensivity of `bgEntropy` (`main.tex:456`):
 $S_{\mathrm{BG}}(\nu^{\otimes N}) = N S_{\mathrm{BG}}(\nu)$. -/
 theorem bgEntropy_pi_const [Fintype Y] (N : ℕ) (k : ℝ) {ν : Y → ℝ} (hν : IsProbDist ν) :
     bgEntropy k (fun x : Fin N → Y ↦ ∏ i : Fin N, ν (x i)) = (N : ℝ) * bgEntropy k ν := by
@@ -465,7 +465,7 @@ private lemma qDeltaKEntropy_uniform_pi_fin_eq {N m : ℕ} (k q δ : ℝ) :
   ext _
   simp [Finset.prod_const]
 
-/-- Repaired universal non-extensivity for $N \ge 2$ equal systems (`main.tex:442–445`):
+/-- Repaired universal non-extensivity for $N \ge 2$ equal systems (`main.tex:448–451`):
 for all $N \ge 2$, $k \ne 0$, $\delta > 0$, and $(q, \delta) \ne (1, 1)$, there exists a finite
 probability distribution $\nu$ with strictly positive weights such that
 $S_{q,\delta}(\nu^{\otimes N}) \ne N S_{q,\delta}(\nu)$. -/
@@ -574,7 +574,7 @@ theorem not_qDeltaKEntropy_pi_const_eq_mul_of_ne_one_one {N : ℕ} (hN : 2 ≤ N
       exact sum_geom_lt_sum_geom_sq hN htpos htne heq_sum
     · exact ⟨Fin 2, inferInstance, u2, hu2, fun _ ↦ by norm_num, h2⟩
 
-/-- Repaired universal $N$-system non-extensivity for $N \ge 2$ (`main.tex:438–440`):
+/-- Repaired universal $N$-system non-extensivity for $N \ge 2$ (`main.tex:444–447`):
 for all $N \ge 2$, $k \ne 0$, $\delta > 0$, and $(q, \delta) \ne (1, 1)$, there exist finite
 probability distributions $\mu_0, \dots, \mu_{N-1}$ with strictly positive weights such that
 $S_{q,\delta}(\bigotimes_{i} \mu_i) \ne \sum_{i} S_{q,\delta}(\mu_i)$. -/
@@ -589,7 +589,7 @@ theorem not_qDeltaKEntropy_pi_eq_sum_of_ne_one_one {N : ℕ} (hN : 2 ≤ N) {k q
   refine ⟨fun _ ↦ Y, fun _ ↦ inferInstance, fun _ ↦ ν, fun _ ↦ hν, fun _ ↦ hνpos, ?_⟩
   simpa [Finset.sum_const, Finset.card_fin, nsmul_eq_mul] using hne
 
-/-- Repaired universal functional nonadditivity of $S_{q,\delta}$ (`main.tex:421`):
+/-- Repaired universal functional nonadditivity of $S_{q,\delta}$ (`main.tex:421–422, 427–432`):
 for all $k \ne 0$, $\delta > 0$, and $(q, \delta) \ne (1, 1)$, there exist finite probability
 distributions $\mu, \nu$ (with strictly positive weights) such that
 $S_{q,\delta}(\mu \otimes \nu) \ne S_{q,\delta}(\mu) + S_{q,\delta}(\nu)$. -/
@@ -616,7 +616,7 @@ theorem not_qDeltaKEntropy_additive_of_ne_one_one {k q δ : ℝ} (hk : k ≠ 0) 
 
 /-! ### 4. Equiprobable phase-space equivalence and Pythagorean witness -/
 
-/-- Real-weight equiprobable additivity equivalence (`main.tex:428–432`):
+/-- Real-weight equiprobable additivity equivalence (`main.tex:434–438`):
 for $k \ne 0$, $q \le 1$, $\delta > 0$, and $W_A, W_B, W_C \ge 1$,
 $S_{q,\delta}(\{1/W_C\}) = S_{q,\delta}(\{1/W_A\}) + S_{q,\delta}(\{1/W_B\}) \iff
 W_C = W_A \otimes_{q,\delta} W_B$. -/
@@ -643,7 +643,7 @@ theorem qDeltaKEntropy_uniform_real_add_eq_iff_eq_qdProd {k q δ W_A W_B W_C : �
   rw [EReal.toReal_eq_toReal hC_fin.2.1 hC_fin.1 hsum_nt hsum_nb, ← qdLog_qdProd hδ hmem,
     qdLog_eq_qdLog_iff hδ]
 
-/-- Finite-type equiprobable additivity equivalence (`main.tex:428–432`):
+/-- Finite-type equiprobable additivity equivalence (`main.tex:434–438`):
 for $k \ne 0$, $q \le 1$, $\delta > 0$, and nonempty finite types $A, B, C$,
 $S_{q,\delta}(u_C) = S_{q,\delta}(u_A) + S_{q,\delta}(u_B) \iff
 |C| = |A| \otimes_{q,\delta} |B|$. -/
@@ -663,18 +663,21 @@ theorem qDeltaKEntropy_uniform_add_eq_iff_card_eq_qdProd (A B C : Type*)
   exact qDeltaKEntropy_uniform_real_add_eq_iff_eq_qdProd hk hq hδ hA hB hC
 
 /-- $N$-fold $(q, \delta)$-product $\bigotimes_{q,\delta}^{i} w_i$ on finite families
-$w : \mathrm{Fin}\,N \to [0, \infty]$ (`main.tex:436`). -/
+$w : \mathrm{Fin}\,N \to [0, \infty]$ (`main.tex:442`). -/
+@[nolint defsWithUnderscore]
 def qdProdFin (q δ : ℝ) : ∀ {N : ℕ}, (Fin N → ℝ≥0∞) → ℝ≥0∞
   | 0, _ => 1
   | _ + 1, w => qdProd q δ (w 0) (qdProdFin q δ fun i ↦ w i.succ)
 
 /-- Empty-product value of `qdProdFin`. -/
 @[simp, grind =] theorem qdProdFin_zero (q δ : ℝ) (w : Fin 0 → ℝ≥0∞) :
-    qdProdFin q δ w = 1 := rfl
+    qdProdFin q δ w = 1 := by
+  simp [qdProdFin]
 
 /-- Step recurrence for `qdProdFin`. -/
 @[simp, grind =] theorem qdProdFin_succ (q δ : ℝ) {N : ℕ} (w : Fin (N + 1) → ℝ≥0∞) :
-    qdProdFin q δ w = qdProd q δ (w 0) (qdProdFin q δ fun i ↦ w i.succ) := rfl
+    qdProdFin q δ w = qdProd q δ (w 0) (qdProdFin q δ fun i ↦ w i.succ) := by
+  simp [qdProdFin]
 
 /-- Two-factor reduction of `qdProdFin` for $\delta > 0$. -/
 theorem qdProdFin_two {q δ : ℝ} (hδ : 0 < δ) (w : Fin 2 → ℝ≥0∞) :
@@ -723,7 +726,7 @@ private lemma finset_sum_toReal_eq_toReal_sum {ι : Type*} (s : Finset ι)
     · rw [Finset.sum_insert has]
       exact EReal.add_ne_bot_iff.mpr ⟨ha.2, ih'.2.2⟩
 
-/-- Real-weight $N$-system equiprobable additivity equivalence (`main.tex:436`):
+/-- Real-weight $N$-system equiprobable additivity equivalence (`main.tex:442`):
 for $k \ne 0$, $q \le 1$, $\delta > 0$, $w : \mathrm{Fin}\,N \to \mathbb{R}$ with $w_i \ge 1$,
 and $W_C \ge 1$,
 $\sum_{i} S_{q,\delta}(\{1/w_i\}) = S_{q,\delta}(\{1/W_C\}) \iff
@@ -757,7 +760,7 @@ theorem qDeltaKEntropy_uniform_real_pi_add_eq_iff_eq_qdProdFin {N : ℕ} {k q δ
       (fun i ↦ ENNReal.one_le_ofReal.mpr (hw i)),
     qdLog_eq_qdLog_iff hδ]
 
-/-- Finite-type $N$-system equiprobable additivity equivalence (`main.tex:436`):
+/-- Finite-type $N$-system equiprobable additivity equivalence (`main.tex:442`):
 for $k \ne 0$, $q \le 1$, $\delta > 0$, and nonempty finite types $A_0, \dots, A_{N-1}, C$,
 $S_{q,\delta}(u_C) = \sum_{i} S_{q,\delta}(u_{A_i}) \iff
 |C| = \bigotimes_{q,\delta}^{i} |A_i|$. -/

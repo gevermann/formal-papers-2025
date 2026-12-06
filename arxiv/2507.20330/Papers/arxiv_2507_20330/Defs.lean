@@ -57,7 +57,7 @@ stems from an integration error (`5/48` vs `1/48`) and is replaced by `n(n+2)/96
 `repairedDirichletImprovementConst`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,6 +69,7 @@ open scoped ENNReal InnerProductSpace Real Topology
 /-! ### Unit Ball Volume and Moment of Inertia -/
 
 /-- The Lebesgue volume `\omega(n)` of the Euclidean unit ball in `\mathbb{R}^n`. -/
+@[expose, nolint defsWithUnderscore]
 def unitBallVolume (n : ℕ) : ℝ :=
   volume.real (ball (0 : EuclideanSpace ℝ (Fin n)) 1)
 
@@ -112,6 +113,7 @@ theorem unitBallVolume_two : unitBallVolume 2 = Real.pi := by
 
 /-- The moment of inertia `I(\Omega) = \inf_{a \in \mathbb{R}^n} \int_\Omega \|x - a\|^2\,dx`
 of an open set `\Omega \subseteq \mathbb{R}^n`. -/
+@[expose, nolint defsWithUnderscore]
 def momentOfInertia {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n))) : ℝ :=
   sInf {v : ℝ | ∃ a : EuclideanSpace ℝ (Fin n),
     v = ∫ x in (Ω : Set (EuclideanSpace ℝ (Fin n))), ‖x - a‖ ^ 2}
@@ -132,6 +134,7 @@ theorem momentOfInertia_le_setIntegral {n : ℕ} (Ω : Opens (EuclideanSpace ℝ
   csInf_le ⟨0, fun _ ⟨_, hb⟩ ↦ hb ▸ integral_nonneg fun _ ↦ sq_nonneg _⟩ ⟨a, rfl⟩
 
 /-- The geometric ratio `J_1(\Omega) = |\Omega|^{1/2} / (2 I(\Omega)^{1/2})`. -/
+@[expose, nolint defsWithUnderscore]
 def inertiaRatioJ1 {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n))) : ℝ :=
   Real.sqrt (volume.real (Ω : Set (EuclideanSpace ℝ (Fin n)))) /
     (2 * Real.sqrt (momentOfInertia Ω))
@@ -157,6 +160,7 @@ theorem inertiaRatioJ1_sq {n : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin n))}
 /-! ### Dimension-Dependent Improvement Constant `C_1(n)` -/
 
 /-- The dimension-dependent constant `C_1(n)` in the improved Berezin–Li–Yau inequality. -/
+@[expose, nolint defsWithUnderscore]
 def dirichletImprovementConst (n : ℕ) : ℝ :=
   if n = 2 then 157 / 480
   else
@@ -187,6 +191,7 @@ theorem dirichletImprovementConst_of_three_le {n : ℕ} (hn : 3 ≤ n) :
 /-- Repaired dimension-dependent constant `C_1^{\mathrm{rep}}(n)` in the improved
 Berezin–Li–Yau inequality (`n(n+2)/96` prefactor for `n \ge 3`, correcting `5n(n+2)/96`
 caused by `5/48` vs `1/48` in `BLYK_2025_.tex`). -/
+@[expose, nolint defsWithUnderscore]
 def repairedDirichletImprovementConst (n : ℕ) : ℝ :=
   if n = 2 then 157 / 480
   else
@@ -219,6 +224,7 @@ theorem repairedDirichletImprovementConst_of_three_le {n : ℕ} (hn : 3 ≤ n) :
 
 /-- The first-order Dirichlet Riesz mean `\sum_{k \ge 1,\, \lambda_k(\Omega) < \lambda}
 (\lambda - \lambda_k(\Omega))` of variational Dirichlet eigenvalues. -/
+@[expose, nolint defsWithUnderscore]
 def dirichletRieszMean {n : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin n))) (lam : ℝ) : ℝ :=
   ∑' k : ℕ,
     if 1 ≤ k ∧ TauCeti.PDE.dirichletVariationalEigenvalue Ω k < lam then
@@ -263,6 +269,7 @@ theorem dirichletRieszMean_eq_zero_of_le_one {n : ℕ}
 
 /-- Unitary Euclidean Fourier transform
 `\hat{f}(\xi) = (2\pi)^{-n/2} \int_{\mathbb{R}^n} e^{-i \langle x, \xi \rangle} f(x)\,dx`. -/
+@[expose, nolint defsWithUnderscore]
 def unitaryFourier (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℂ)
     (ξ : EuclideanSpace ℝ (Fin n)) : ℂ :=
   ((2 * Real.pi : ℝ) ^ (-((n : ℝ) / 2)) : ℝ) •
@@ -299,6 +306,7 @@ theorem norm_unitaryFourier_le (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℂ
 
 /-- The radial Schwarz rearrangement profile `\psi(r)` (`r \ge 0`) of a nonnegative real-valued
 function `f` on `\mathbb{R}^n`. -/
+@[expose, nolint defsWithUnderscore]
 def radialRearrangementProfile (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ) (r : ℝ) : ℝ :=
   TauCeti.schwarzRearrangementProfile volume (fun x ↦ ENNReal.ofReal (f x)) r
 

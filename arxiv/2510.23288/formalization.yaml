@@ -49,14 +49,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Section 2.1 (arXiv_version.tex line 252) kernel bi-equivariance exponent repaired (+1 instead of -1 on rho_V(h_1)), with counterexample and repair formalized in ArchitectureReductions.lean and documented in README.md."
+  divergences: "Section 2.1 (arXiv_version.tex:252) kernel bi-equivariance exponent repaired (+1 instead of -1 on rho_V(h_1)) with counterexamples, Section 2.1 (arXiv_version.tex:246-254) Mackey representation theorem specialized to finite groups [Fintype G] with [NeZero (Fintype.card H : k)], and Appendix C.1 (arXiv_version.tex:748-749) reference-view walk alignment subscript convention clarified (using inverse/reverse walk potential); all documented in README.md."
 
 review:
   status: "agent-reviewed"

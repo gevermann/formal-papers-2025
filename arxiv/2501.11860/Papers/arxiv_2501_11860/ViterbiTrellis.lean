@@ -17,8 +17,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Trellis Representation and Viterbi Dynamic Programming for BD-QMAP_b
 
 This module formalizes the finite-state trellis decomposition, index reconciliation for
-`\eqref{eq:qmap-b-despeckle}`, and exact Viterbi dynamic programming optimality from Section 5.1 of
-*Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v1`).
+the Section 5.1 BD-QMAP_b display (`main.tex:914`), and exact Viterbi dynamic programming
+optimality from Section 5.1 of *Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v1`).
 
 ## Main declarations
 
@@ -28,7 +28,7 @@ This module formalizes the finite-state trellis decomposition, index reconciliat
   across all `n` observations vs. the literal `i = k..n` tail display.
 * `Papers.arxiv_2501_11860.eq_qmap_b_despeckle_index_counterexample`,
   `eq_qmap_b_despeckle_index_qmapWeights_counterexample`: counterexamples to starting the
-  fidelity sum in `\eqref{eq:qmap-b-despeckle}` at `i = k` instead of `i = 1`, for both unit
+  fidelity sum in the Section 5.1 BD-QMAP_b display at `i = k` instead of `i = 1`, for both unit
   weights and genuine `qmapWeights`.
 * `Papers.arxiv_2501_11860.prevState`, `viterbiCost`,
   `viterbiCost_min_eq_trellisObj_min`, `viterbiCost_min_eq_bdqmapDiscreteObj_min`,
@@ -37,23 +37,23 @@ This module formalizes the finite-state trellis decomposition, index reconciliat
 
 ## Source correspondence
 
-* Section 5.1 (lines 910–925): `\eqref{eq:qmap-b-despeckle}` (`bdqmapDiscreteObj_eq_trellisObj`,
+* Section 5.1 (lines 910–925): `main.tex:914` (`bdqmapDiscreteObj_eq_trellisObj`,
   `trellisTailObj`), Viterbi recursion (`viterbiCost`, `viterbiCost_min_eq_trellisObj_min`,
   `viterbiCost_min_eq_bdqmapDiscreteObj_min`, `exists_viterbiCost_min`,
   `viterbiCost_min_eq_bdqmapDiscreteObj_qmapWeights_min`).
 
 ## Formalization notes
 
-* Section 5.1, `\eqref{eq:qmap-b-despeckle}` (`main.tex:914`): the displayed objective writes
+* Section 5.1 (`main.tex:914`): the displayed BD-QMAP_b objective writes
   `∑_{i=k}^n (log u_i^2 + y_i^2 / u_i^2 + (λ / b) w_{u_{i-k+1}^i})`, dropping the first `k - 1`
   log-likelihood fidelity terms `i = 1, ..., k - 1`, whereas the surrounding text (`main.tex:912,
-  916, 918, 920`) defines BD-QMAP_b by restricting `\eqref{eq:qmap-despeckle}` to `X_b^n` across
+  916, 918, 920`) defines BD-QMAP_b by restricting Eq. (3) to `X_b^n` across
   all `n` observations with `(n - k + 1) / n` absorbed into `λ`. See
   `trellisObj_eq_prefix_add_trellisTailObj`, `eq_qmap_b_despeckle_index_counterexample`, and
   `eq_qmap_b_despeckle_index_qmapWeights_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal unitInterval
@@ -64,7 +64,7 @@ namespace Papers.arxiv_2501_11860
 
 /-- Additive trellis objective corresponding to BD-QMAP_b on length-`n` sequences (`1 ≤ k ≤ n`):
 `∑_{i=0}^{n-1} (log u_i^2 + y_i^2 / u_i^2) + μ ∑_{i=k-1}^{n-1} w_{u_{i-k+1}^i}`. -/
-noncomputable def trellisObj {n k : ℕ} (hk : k ≤ n) (y : Fin n → ℝ) (mu : ℝ)
+@[expose] noncomputable def trellisObj {n k : ℕ} (hk : k ≤ n) (y : Fin n → ℝ) (mu : ℝ)
     (w : (Fin k → ℝ) → ℝ) (u : Fin n → ℝ) : ℝ := by
   classical
   exact if 1 ≤ k ∧ (∀ i, u i ≠ 0) then
@@ -94,9 +94,9 @@ theorem trellisObj_eq {n k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ n) (y : Fin n → 
   · rfl
   · exact False.elim (h ⟨hk1, hu⟩)
 
-/-- Literal tail-only expression of `\eqref{eq:qmap-b-despeckle}` (`main.tex:914`), summing
+/-- Literal tail-only expression of the Section 5.1 BD-QMAP_b display (`main.tex:914`), summing
 log-likelihood fidelity terms only over `i = k, ..., n` (0-based `k - 1 ≤ i < n`). -/
-noncomputable def trellisTailObj {n k : ℕ} (hk : k ≤ n) (y : Fin n → ℝ) (mu : ℝ)
+@[expose] noncomputable def trellisTailObj {n k : ℕ} (hk : k ≤ n) (y : Fin n → ℝ) (mu : ℝ)
     (w : (Fin k → ℝ) → ℝ) (u : Fin n → ℝ) : ℝ := by
   classical
   exact if h : 1 ≤ k ∧ (∀ i, u i ≠ 0) then
@@ -135,7 +135,7 @@ theorem trellisTailObj_eq {n k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ n) (y : Fin n 
   · exact False.elim (h ⟨hk1, hu⟩)
 
 /-- Exact relationship between `trellisObj` (all `n` fidelity terms) and `trellisTailObj`
-(literal `i = k..n` display `\eqref{eq:qmap-b-despeckle}`): `trellisObj` adds the first `k - 1`
+(literal `i = k..n` Section 5.1 display, `main.tex:914`): `trellisObj` adds the first `k - 1`
 fidelity terms `0 ≤ i < k - 1`. -/
 theorem trellisObj_eq_prefix_add_trellisTailObj {n k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ n)
     (y : Fin n → ℝ) (mu : ℝ) (w : (Fin k → ℝ) → ℝ) (u : Fin n → ℝ) (hu : ∀ i, u i ≠ 0) :
@@ -203,11 +203,11 @@ theorem bdqmapDiscreteObj_eq_trellisObj {n k b : ℕ} (hk1 : 1 ≤ k) (hk2 : k �
   rw [hreg]
   ring
 
-/-- Counterexample to the literal index lower bound `i = k` in `\eqref{eq:qmap-b-despeckle}`
+/-- Counterexample to the literal index lower bound `i = k` in the Section 5.1 BD-QMAP_b display
 (`main.tex:914`): for `n = 2`, `k = 2`, `b = 1`, `Xb = {1, 2}`, `y = ![2, 1]`, `w = const 1`, and
 `lam = 1`, `trellisTailObj` ignores observation `y_0 = 2` and assigns identical cost to
 `u₁ = ![2, 1]` and `u₂ = ![1, 1]` (making `u₂` a minimizer of `trellisTailObj`), whereas restricting
-`\eqref{eq:qmap-despeckle}` (`bdqmapQuantizedObj` / `bdqmapObj` / `trellisObj`) to `Xb^2` strictly
+Eq. (3) (`bdqmapQuantizedObj` / `bdqmapObj` / `trellisObj`) to `Xb^2` strictly
 prefers `u₁` over `u₂`. -/
 theorem eq_qmap_b_despeckle_index_counterexample :
     let n : ℕ := 2
@@ -445,7 +445,7 @@ theorem eq_qmap_b_despeckle_index_qmapWeights_counterexample :
     exact (mul_lt_mul_iff_right₀ hn_pos).mp htr
 
 /-- Predecessor `k`-tuple obtained by prepending `a` and dropping the last coordinate of `s`. -/
-def prevState {k : ℕ} (a : ℝ) (s : Fin k → ℝ) : Fin k → ℝ :=
+@[expose] def prevState {k : ℕ} (a : ℝ) (s : Fin k → ℝ) : Fin k → ℝ :=
   fun j ↦ if hj : j.1 = 0 then a else s ⟨j.1 - 1, by omega⟩
 
 /-- Definitional unfolding of `prevState`. -/
@@ -464,7 +464,7 @@ theorem prevState_succ {k : ℕ} (a : ℝ) (s : Fin k → ℝ) (j : ℕ) (hj : j
 
 /-- Recursive Viterbi trellis cost `C_t(s)` for state `s : Fin k → ℝ` at stage `t` (`t + k ≤ n`),
 minimizing the prefix trellis cost over all `Xb`-valued trajectories ending in `s` (`0 ∉ Xb`). -/
-noncomputable def viterbiCost {n k : ℕ} (hk : 1 ≤ k) (Xb : Finset ℝ) (hXb : Xb.Nonempty)
+@[expose] noncomputable def viterbiCost {n k : ℕ} (hk : 1 ≤ k) (Xb : Finset ℝ) (hXb : Xb.Nonempty)
     (y : Fin n → ℝ) (mu : ℝ) (w : (Fin k → ℝ) → ℝ) : ℕ → (Fin k → ℝ) → ℝ
   | 0, s => by
       classical

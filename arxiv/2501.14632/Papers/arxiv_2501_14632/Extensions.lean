@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arash Javan, Ahmad Moussavi, Peter Danchev,
-   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632, https://arxiv.org/abs/2501.14632.
+   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632v1, https://arxiv.org/abs/2501.14632.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import Mathlib.RingTheory.PowerSeries.Inverse
 import TauCeti.RingTheory.LocalRing.Residue
 
 /-!
-# Strongly Δ-Tripotent Ring Extensions (`arXiv:2501.14632`)
+# Strongly Δ-Tripotent Ring Extensions (`arXiv:2501.14632v1`)
 
-This module formalizes the ring-extension results at the end of Section 4 (lines 924–968) of
+This module formalizes the ring-extension results at the end of Section 4 (`main.tex:924–968`) of
 Arash Javan, Ahmad Moussavi, and Peter Danchev, *Generalizing Semi-$n$-Potent Rings*
-(`arXiv:2501.14632`).
+(`arXiv:2501.14632v1`).
 
 First, for any associative unital ring `R` and `(R, R)`-bimodule `V`, we characterize membership
 in `Ring.jacobson (TrivSqZeroExt R V)` and `Ring.deltaSubring (TrivSqZeroExt R V)` via the first
@@ -82,28 +82,28 @@ together with counterexamples confirming the necessity of `[Nontrivial R]` and `
 
 ## Source correspondence
 
-In `main.tex` (Section 4, lines 924–968):
+In `main.tex` (Section 4, `main.tex:924–968`):
 
-* Unlabeled proposition on `T(R, V)` (l. 924–956): `TrivSqZeroExt.mem_jacobson_iff_noncomm`,
+* Proposition 4.6 (`main.tex:924–956`): `TrivSqZeroExt.mem_jacobson_iff_noncomm`,
   `TrivSqZeroExt.mem_deltaSubring_iff`, `TrivSqZeroExt.isSDTRing_imp_base`,
   `TrivSqZeroExt.isSDTRing_of_quotient_jacobson_equiv`,
   `TrivSqZeroExt.isSDTRing_iff_quotient_jacobson_equiv`,
   `TrivSqZeroExt.isSDTRing_zmod_nine_module`.
-* Unlabeled example, hypothesis on central tripotents (l. 960–961): `Ring.IsTripotentCentral`,
+* Example 4.7, hypothesis on central tripotents (`main.tex:960–961`): `Ring.IsTripotentCentral`,
   `Ring.IsTripotentCentral.toIsIdempotentCentral`, `CommRing.toIsTripotentCentral`,
   `RingEquiv.isTripotentCentral_iff`.
-* Unlabeled example, part (1) on `R[[x]]` (l. 963):
+* Example 4.7(1) (`main.tex:963`):
   `PowerSeries.isSDTRing_iff_of_isTripotentCentral`, `PowerSeries.isSDTRing_zmod_six`.
-* Unlabeled example, part (2) on `R[x] / (x^n)` (l. 965):
+* Example 4.7(2) (`main.tex:965`):
   `Matrix.isSDTRing_upperToeplitzSubring_iff_of_isTripotentCentral`,
   `Polynomial.isSDTRing_quotient_span_X_pow_iff_of_isTripotentCentral`,
   `Polynomial.isSDTRing_quotient_span_X_cube_zmod_nine`.
-* Unlabeled example, part (3) on `T(R, R)` (l. 967):
+* Example 4.7(3) (`main.tex:967`):
   `TrivSqZeroExt.isSDTRing_self_iff_of_isTripotentCentral`,
   `TrivSqZeroExt.isSDTRing_zmod_four_zmod_four`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_14632
 
@@ -738,7 +738,7 @@ private lemma mem_jacobson_nine_of_val_cast_sub (x : ZMod 9) :
 
 /-- Explicit ring isomorphism `(ZMod 9 ⧸ Ring.jacobson (ZMod 9)) ≃+* ZMod 3` induced by reduction
 modulo `3`. -/
-noncomputable def quotientJacobsonNineEquiv :
+@[expose] noncomputable def quotientJacobsonNineEquiv :
     (ZMod 9 ⧸ Ring.jacobson (ZMod 9)) ≃+* ZMod 3 :=
   { Ideal.Quotient.lift (Ring.jacobson (ZMod 9))
       (ZMod.castHom (by decide : 3 ∣ 9) (ZMod 3))

@@ -58,7 +58,7 @@ This module formalizes Section 3 of *On the density of Kravitz sets* (`arXiv:251
 
 ## Source correspondence
 
-- `main.tex:303-315` (`\eqref{e:Dfr}`): `localMaxMod`, `localMaxMod_vadd`,
+- `main.tex:303-315` (Section 3, Eq. (7)): `localMaxMod`, `localMaxMod_vadd`,
   `card_mul_card_le_card_mul_localMaxMod`, `density_le_localMaxMod_div`,
   `localMaxMod_eq_sSup_subset`
 - `main.tex:316-322`: `kravitzSumsetInt`, `localMaxInt`,
@@ -89,7 +89,7 @@ section LocalExtremal
 
 /-- The modular local maximum `\Delta_{d,n}(Y)`: the maximum size of `A ∩ Y` over subsets
 `A ⊆ ZMod n` avoiding `d ∈ A + A - 2A`. -/
-@[expose] noncomputable def localMaxMod {n : ℕ} (d : ZMod n)
+@[expose, nolint defsWithUnderscore] noncomputable def localMaxMod {n : ℕ} (d : ZMod n)
     (Y : Finset (ZMod n)) : ℕ :=
   sSup { k : ℕ | ∃ A : Finset (ZMod n), d ∉ kravitzSumset A ∧ #(A ∩ Y) = k }
 
@@ -189,7 +189,7 @@ theorem card_mul_card_le_card_mul_localMaxMod {n : ℕ} [NeZero n] {d : ZMod n}
       _ = n * localMaxMod d Y := by simp [ZMod.card]
   omega
 
-/-- Density bound (`\eqref{e:Dfr}`): if `Y.Nonempty` and `d ∉ A + A - 2A`, then
+/-- Density bound (Eq. (7), `main.tex:310`): if `Y.Nonempty` and `d ∉ A + A - 2A`, then
 `\delta(A) ≤ \Delta_{d,n}(Y) / |Y|`. -/
 theorem density_le_localMaxMod_div {n : ℕ} [NeZero n] {d : ZMod n} {A Y : Finset (ZMod n)}
     (hY : Y.Nonempty) (hd : d ∉ kravitzSumset A) :
@@ -223,7 +223,7 @@ theorem localMaxMod_eq_sSup_subset {n : ℕ} (d : ZMod n) (Y : Finset (ZMod n)) 
     simpa [hinter] using card_inter_le_localMaxMod (Y := Y) hdX
 
 /-- The integer Kravitz sumset `X + X - 2 * X` for `X : Finset ℤ`. -/
-@[expose] def kravitzSumsetInt (X : Finset ℤ) : Finset ℤ :=
+@[expose, nolint defsWithUnderscore] def kravitzSumsetInt (X : Finset ℤ) : Finset ℤ :=
   X + X - X.image (2 * ·)
 
 /-- Definitional unfolding of `kravitzSumsetInt`. -/
@@ -248,7 +248,7 @@ theorem mem_kravitzSumsetInt {X : Finset ℤ} {x : ℤ} :
 
 /-- The integer local maximum `\Delta_{d,0}(Y)` (`main.tex:317`):
 `\max \{ |X| : X ⊆ Y, d ∉ X + X - 2X \}`. -/
-@[expose] noncomputable def localMaxInt (d : ℤ) (Y : Finset ℤ) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def localMaxInt (d : ℤ) (Y : Finset ℤ) : ℕ :=
   sSup { k : ℕ | ∃ X : Finset ℤ, X ⊆ Y ∧ d ∉ kravitzSumsetInt X ∧ #X = k }
 
 /-- Definitional unfolding of `localMaxInt`. -/
@@ -890,7 +890,7 @@ theorem localMaxInt_six_Icc_41 : localMaxInt 6 (Finset.Icc (0 : ℤ) 41) = 12 :=
   · exact localMaxInt_le fun X hXI h6 ↦ card_Icc41_le_twelve hXI h6
   · exact le_localMaxInt (le_of_eq witness41_card.symm) witness41_subset witness41_avoid_six
 
-/-- **Theorem 1 (`\label{t:main}`, combinatorial proof for `p > 41`)**: if `p > 41` is prime
+/-- **Theorem 1** (`main.tex:179`, combinatorial proof for `p > 41`): if `p > 41` is prime
 and `A ⊆ ZMod p` satisfies `2 * p < 7 * |A|`, then `A + A - 2A = ZMod p`. -/
 theorem main_combinatorial_gt_41 {p : ℕ} [NeZero p] (hp : p.Prime) (hp41 : 41 < p)
     {A : Finset (ZMod p)} (hA : 2 * p < 7 * #A) :
@@ -925,7 +925,7 @@ theorem main_combinatorial_gt_41 {p : ℕ} [NeZero p] (hp : p.Prime) (hp41 : 41 
   have hnat : #B * 42 ≤ 12 * p := by exact_mod_cast hreal
   omega
 
-/-- Real-density version of Theorem 1 (`\label{t:main}`, combinatorial proof). -/
+/-- Real-density version of Theorem 1 (`main.tex:179`, combinatorial proof). -/
 theorem main_combinatorial_gt_41_real {p : ℕ} [NeZero p] (hp : p.Prime) (hp41 : 41 < p)
     {A : Finset (ZMod p)} (hA : (2 : ℝ) / 7 * p < (#A : ℝ)) :
     kravitzSumset A = Finset.univ := by
@@ -933,7 +933,7 @@ theorem main_combinatorial_gt_41_real {p : ℕ} [NeZero p] (hp : p.Prime) (hp41 
   have h7 : (2 : ℝ) * p < 7 * (#A : ℝ) := by linarith
   exact_mod_cast h7
 
-/-- **Theorem 1 (`\label{t:main}`, Section 3 combinatorial proof)**: if `p > 3` is prime
+/-- **Theorem 1** (`main.tex:179`, Section 3 combinatorial proof): if `p > 3` is prime
 and `A ⊆ ZMod p` satisfies `2 * p < 7 * |A|`, then `A + A - 2A = ZMod p`. -/
 theorem main_combinatorial {p : ℕ} [NeZero p] (hp : p.Prime) (hp3 : 3 < p)
     {A : Finset (ZMod p)} (hA : 2 * p < 7 * #A) :
@@ -951,7 +951,7 @@ theorem main_combinatorial_real {p : ℕ} [NeZero p] (hp : p.Prime) (hp3 : 3 < p
   exact_mod_cast h7
 
 /-- **Conditional `3/11` conjecture (`main.tex:339`)**: `\Delta_{42,0}([0, 461]) = 126`. -/
-@[expose] noncomputable def localMaxInt42Conjecture : Prop :=
+@[expose, nolint defsWithUnderscore] noncomputable def localMaxInt42Conjecture : Prop :=
   localMaxInt 42 (Finset.Icc (0 : ℤ) 461) = 126
 
 /-- Definitional unfolding of `localMaxInt42Conjecture`. -/

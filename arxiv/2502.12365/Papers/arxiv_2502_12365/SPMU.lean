@@ -10,9 +10,9 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.MeasureTheory.Integral.Prod
 public import Papers.arxiv_2502_12365.SPSU
 
 /-!
@@ -21,42 +21,44 @@ public import Papers.arxiv_2502_12365.SPSU
 This module formalizes Section III-C and Appendices D, E, and F of Tianwei Hou, Yuanwei Liu, and
 Arumugam Nallanathan, "On the Performance of Uplink Pinching Antenna Systems (PASS)"
 (`arXiv:2502.12365v1`), including the exact two-dimensional ergodic rate integral (Theorem 3),
-the exact high-SNR asymptotic characterization and compiling counterexample to Equation `(34)`
-(Corollary 3), the strict dominance of SPSU over SPMU (Proposition 7), the high-SNR slope
-`1 / I` (Proposition 8), and optimal PA placement for two users (Theorem 4 and Corollary 4).
+the exact high-SNR asymptotic characterization and compiling counterexamples to Equation `(36)`
+(Corollary 4), the strict dominance of SPSU over SPMU (Proposition 7), the high-SNR slope
+`1 / I` (Proposition 8), and optimal PA placement for two users (Theorem 4 and Corollary 5).
 
 ## Main declarations
 
 - `Papers.arxiv_2502_12365.instRateSPMU`, `ergodicRateSPMU`, `theorem_ergodicRateSPMU`:
   Theorem 3, two-dimensional ergodic rate integral over the floor
-  `[0, D] × [0, D]` (eq. 33).
+  `[0, D] × [0, D]` (eq. 35).
 - `Papers.arxiv_2502_12365.ergodicRateSPMU_innerIntegral_x`: exact inner `x_{ui}` evaluation
-  around the center `D / 2` (Appendix D).
+  around the center `D / 2` (Appendix D, eq. D.2).
 - `Papers.arxiv_2502_12365.ergodicRateSPMUHighSNRExact`,
   `corollary_ergodicRateSPMU_highSNR_exact`, `ergodicRateSPMUPrintedApprox`,
-  `ergodicRateSPMUPrintedApprox_neg_counterexample`: Corollary 3, exact high-SNR asymptotic
-  formula and compiling
-  counterexample to the negative printed formula `(34)`.
+  `ergodicRateSPMUPrintedApprox_neg_counterexample`,
+  `ergodicRateSPMUPrintedApprox_lt_ergodicRateSPMU`,
+  `ergodicRateSPMUPrintedApprox_not_asymptotic`: Corollary 4, exact high-SNR asymptotic
+  formula and compiling counterexamples to the printed formula `(36)`.
 - `Papers.arxiv_2502_12365.proposition_spsu_gt_spmu_rate`,
   `proposition_spsu_gt_spmu_sumRate`: Proposition 7, strict
   ergodic rate and sum-rate superiority of SPSU over SPMU (Appendix E).
 - `Papers.arxiv_2502_12365.proposition_highSNRSlope_SPMU`: Proposition 8, high-SNR slope `1 / I`
-  (eq. 35).
-- `Papers.arxiv_2502_12365.twoUserHighSNRSumRate`, `theorem_twoUserOptPosition`,
-  `corollary_twoUserOptPosition_equalY_crit`, `corollary_twoUserOptPosition_equalY_iff`:
-  Theorem 4 and Corollary 4, first-order optimality condition and exact
-  global-optimality threshold `((x_{u2} - x_{u1}) / 2)^2 ≤ y^2 + h^2` when `y_{u1} = y_{u2}`
-  (eqs. 36–37, Appendix F).
+  (eq. 37).
+- `Papers.arxiv_2502_12365.twoUserSumRate`, `twoUserHighSNRSumRate`, `theorem_twoUserOptPosition`,
+  `theorem_twoUserOptPosition_of_isMax`, `corollary_twoUserOptPosition_equalY_crit`,
+  `corollary_twoUserOptPosition_equalY_iff`, `corollary_twoUserOptPosition_equalY_better`:
+  Theorem 4 and Corollary 5, finite-SNR to high-SNR bridge, first-order optimality condition, and
+  exact global-optimality threshold `((x_{u2} - x_{u1}) / 2)^2 ≤ y^2 + h^2` when `y_{u1} = y_{u2}`
+  (eqs. 38–39, Appendix F).
 
 ## Source correspondence
 
 Compiled source: `Perform_PA_LoS.tex` (`arXiv:2502.12365v1`,
-Section III-C, equations `(30)`–`(37)`, and Appendices D–F).
+Section III-C, equations `(32)`–`(39)` at `Perform_PA_LoS.tex:479-578`, and Appendices D–F).
 
 ## Formalization Notes
 
-Documents discrepancies in Corollary 3 (Equation `(34)`) and Corollary 4 (Equation `(37)`) and a
-label swap in Proposition 7. See `README.md#formalization-notes`.
+Documents discrepancies in Theorem 3 (Equation `(35)`), Corollary 4 (Equation `(36)`),
+Proposition 7, and Corollary 5 (Equation `(39)`). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -69,7 +71,7 @@ open Filter MeasureTheory Set Topology
 
 /-- Instantaneous achievable rate
 `(1 / I) log_2( 1 + γ P / ((D / 2 - x_u)^2 + y_u^2 + h^2) )`
-of user `i` in the fixed central-PA SPMU scenario (Equation `(32)`). -/
+of user `i` in the fixed central-PA SPMU scenario (Equation `(34)`, `Perform_PA_LoS.tex:489`). -/
 noncomputable def instRateSPMU (I : ℕ) (gamma P D h x_u y_u : ℝ) : ℝ :=
   (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / ((D / 2 - x_u) ^ 2 + y_u ^ 2 + h ^ 2))
 
@@ -83,6 +85,12 @@ theorem instRateSPMU_def (I : ℕ) (gamma P D h x_u y_u : ℝ) :
 canonical floor area probability measure `floorAreaMeasure D`. -/
 noncomputable def ergodicRateSPMU (I : ℕ) (gamma P D h : ℝ) : ℝ :=
   ∫ p : ℝ × ℝ, instRateSPMU I gamma P D h p.1 p.2 ∂floorAreaMeasure D
+
+theorem ergodicRateSPMU_def (I : ℕ) (gamma P D h : ℝ) :
+    ergodicRateSPMU I gamma P D h =
+      ∫ p : ℝ × ℝ, instRateSPMU I gamma P D h p.1 p.2 ∂floorAreaMeasure D := by
+  unfold ergodicRateSPMU
+  rfl
 
 /-- Translation and reflection identity relating the shifted center variable `u = x_u - D / 2`
 on `[-D / 2, D / 2]` to the physical floor coordinate `x_u ∈ [0, D]`. -/
@@ -122,7 +130,7 @@ private theorem volume_real_square {D : ℝ} (hD : 0 ≤ D) :
     ENNReal.toReal_mul, ENNReal.toReal_ofReal hD]
   ring
 
-/-- **Theorem 3** (`\label{Theo2:single PA_OMA}`, Equation `(33)`):
+/-- **Theorem 3** (`Perform_PA_LoS.tex:497-506`, Equation `(35)`):
 under uniform floor placement `(x_{ui}, y_{ui}) ~ Uniform([0, D] × [0, D])`, the ergodic rate
 `ergodicRateSPMU I gamma P D h` equals `(1 / (I D^2)) * (L_3 - L_4)` over `[0, D] × [0, D]`. -/
 theorem theorem_ergodicRateSPMU {I : ℕ} (hI : 0 < I) {gamma P D h : ℝ} (hgamma : 0 ≤ gamma)
@@ -168,10 +176,10 @@ theorem theorem_ergodicRateSPMU {I : ℕ} (hI : 0 < I) {gamma P D h : ℝ} (hgam
   rw [hsub, h1, h2]
   field_simp [hI'.ne', hD.ne']
 
-/-! ### Appendix D & Corollary 3: Exact Inner Integral and High-SNR Asymptotic -/
+/-! ### Appendix D & Corollary 4: Exact Inner Integral and High-SNR Asymptotic -/
 
 /-- Exact evaluation of the inner `x_{ui}` integral over `[0, D]` around the center `D / 2`
-(correcting Equation `(D.2)`). -/
+(correcting Equation `(D.2)`, `Perform_PA_LoS.tex:834`). -/
 theorem ergodicRateSPMU_innerIntegral_x {D a : ℝ} (hD : 0 < D) (ha : 0 < a) :
     ∫ x_u in (0 : ℝ)..D, Real.logb 2 ((D / 2 - x_u) ^ 2 + a) =
       D * Real.logb 2 (D ^ 2 / 4 + a) +
@@ -218,7 +226,17 @@ noncomputable def ergodicRateSPMUHighSNRExact (I : ℕ) (gamma P D h : ℝ) : �
       ∫ x_u in (0 : ℝ)..D, ∫ y_u in (0 : ℝ)..D,
         Real.logb 2 ((D / 2 - x_u) ^ 2 + y_u ^ 2 + h ^ 2))
 
-/-- Exact high-SNR asymptotic theorem for SPMU:
+theorem ergodicRateSPMUHighSNRExact_def (I : ℕ) (gamma P D h : ℝ) :
+    ergodicRateSPMUHighSNRExact I gamma P D h =
+      (1 / ((I : ℝ) * D ^ 2)) *
+        (D ^ 2 * Real.logb 2 (gamma * P) -
+          ∫ x_u in (0 : ℝ)..D, ∫ y_u in (0 : ℝ)..D,
+            Real.logb 2 ((D / 2 - x_u) ^ 2 + y_u ^ 2 + h ^ 2)) := by
+  unfold ergodicRateSPMUHighSNRExact
+  rfl
+
+/-- Exact high-SNR asymptotic theorem for SPMU (Corollary 4 repair,
+`Perform_PA_LoS.tex:510-521`):
 `ergodicRateSPMU I gamma P D h - ergodicRateSPMUHighSNRExact I gamma P D h → 0` as `P → ∞`. -/
 theorem corollary_ergodicRateSPMU_highSNR_exact {I : ℕ} (hI : 0 < I) {gamma D h : ℝ}
     (hgamma : 0 < gamma) (hD : 0 < D) (hh : 0 < h) :
@@ -353,13 +371,22 @@ theorem corollary_ergodicRateSPMU_highSNR_exact {I : ℕ} (hI : 0 < I) {gamma D 
     simpa using hlogb.const_mul (1 / (I : ℝ))
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper hnonneg_all hbound
 
-/-- Printed approximation in Equation `(34)`, which contains an extra
+/-- Printed approximation in Equation `(36)` (`Perform_PA_LoS.tex:512`), which contains an extra
 factor `I` inside the square root and omits `1 / I` on the second term, making the formula
-strictly negative for large `h / D` (e.g., `I = 2, D = 1, h = 10, γ = 1, P = 1`). -/
+strictly negative for large `h / D` (e.g., `I = 2, D = 1, h = 10, γ = 1, P = 1`) and strictly
+below the true SPMU ergodic rate by a positive constant gap for all positive parameters. -/
 noncomputable def ergodicRateSPMUPrintedApprox (I : ℕ) (gamma P D h : ℝ) : ℝ :=
   (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / (2 * D ^ 2 + h ^ 2)) -
     Real.sqrt (4 * (I : ℝ) * D ^ 2 + h ^ 2) / (D * Real.log 2) *
       Real.arctan (D / Real.sqrt (4 * D ^ 2 + h ^ 2))
+
+theorem ergodicRateSPMUPrintedApprox_def (I : ℕ) (gamma P D h : ℝ) :
+    ergodicRateSPMUPrintedApprox I gamma P D h =
+      (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / (2 * D ^ 2 + h ^ 2)) -
+        Real.sqrt (4 * (I : ℝ) * D ^ 2 + h ^ 2) / (D * Real.log 2) *
+          Real.arctan (D / Real.sqrt (4 * D ^ 2 + h ^ 2)) := by
+  unfold ergodicRateSPMUPrintedApprox
+  rfl
 
 private theorem arctan_gt_one_div_fifteen_of_ge {x : ℝ} (hx : (1 : ℝ) / 11 ≤ x) :
     (1 : ℝ) / 15 < Real.arctan x := by
@@ -379,6 +406,21 @@ private theorem arctan_gt_one_div_fifteen_of_ge {x : ℝ} (hx : (1 : ℝ) / 11 �
     rw [← Real.arctan_tan hmem.1 hmem.2]
     exact Real.arctan_strictMono htan_lt
   exact lt_of_lt_of_le h1 hmono
+
+private theorem integrableOn_instRateSPMU (I : ℕ) {gamma P D h : ℝ}
+    (hgamma : 0 ≤ gamma) (hP : 0 ≤ P) (hh : 0 < h) :
+    IntegrableOn (fun p : ℝ × ℝ => instRateSPMU I gamma P D h p.1 p.2)
+      (Ioc 0 D ×ˢ Ioc 0 D) volume := by
+  have hcont : ContinuousOn (fun p : ℝ × ℝ => instRateSPMU I gamma P D h p.1 p.2)
+      (Icc 0 D ×ˢ Icc 0 D) := by
+    simp_rw [instRateSPMU_def]
+    unfold Real.logb
+    refine ContinuousOn.mul continuousOn_const ?_
+    refine (ContinuousOn.log ?_ (fun p _ => by positivity)).div_const _
+    refine continuousOn_const.add (continuousOn_const.div ?_ (fun p _ => by positivity))
+    fun_prop
+  exact (hcont.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
+    (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
 
 theorem ergodicRateSPMUPrintedApprox_neg_counterexample :
     ergodicRateSPMUPrintedApprox 2 1 1 1 10 < 0 ∧
@@ -428,18 +470,9 @@ theorem ergodicRateSPMUPrintedApprox_neg_counterexample :
   · unfold ergodicRateSPMU
     rw [integral_floorAreaMeasure (by norm_num : (0 : ℝ) < 1)]
     apply mul_pos (by positivity)
-    have hcont : ContinuousOn (fun p : ℝ × ℝ => instRateSPMU 2 1 1 1 10 p.1 p.2)
-        (Icc 0 1 ×ˢ Icc 0 1) := by
-      simp_rw [instRateSPMU_def]
-      unfold Real.logb
-      refine ContinuousOn.mul continuousOn_const ?_
-      refine (ContinuousOn.log ?_ (fun p _ => by positivity)).div_const _
-      refine continuousOn_const.add (continuousOn_const.div ?_ (fun p _ => by positivity))
-      fun_prop
     have hint : IntegrableOn (fun p : ℝ × ℝ => instRateSPMU 2 1 1 1 10 p.1 p.2)
         (Ioc 0 1 ×ˢ Ioc 0 1) volume :=
-      (hcont.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-        (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
+      integrableOn_instRateSPMU 2 (by norm_num) (by norm_num) (by norm_num)
     have hlb : ∀ p ∈ Ioc (0 : ℝ) 1 ×ˢ Ioc (0 : ℝ) 1,
         (1 / 2 : ℝ) * Real.logb 2 (1 + 1 / 102) ≤ instRateSPMU 2 1 1 1 10 p.1 p.2 := by
       intro p hp
@@ -472,29 +505,135 @@ theorem ergodicRateSPMUPrintedApprox_neg_counterexample :
       mul_pos (by norm_num) (Real.logb_pos (by norm_num) (by norm_num))
     linarith
 
+/-- Universal refutation of Equation `(36)` (`Perform_PA_LoS.tex:512`): for every `I ≥ 1` and
+`γ, P, D, h > 0`, the true SPMU ergodic rate strictly exceeds `ergodicRateSPMUPrintedApprox` by at
+least its subtracted arctangent term. -/
+theorem ergodicRateSPMUPrintedApprox_lt_ergodicRateSPMU {I : ℕ} (hI : 0 < I)
+    {gamma P D h : ℝ} (hgamma : 0 < gamma) (hP : 0 < P) (hD : 0 < D) (hh : 0 < h) :
+    ergodicRateSPMUPrintedApprox I gamma P D h +
+      Real.sqrt (4 * (I : ℝ) * D ^ 2 + h ^ 2) / (D * Real.log 2) *
+        Real.arctan (D / Real.sqrt (4 * D ^ 2 + h ^ 2)) <
+      ergodicRateSPMU I gamma P D h := by
+  have hI' : (0 : ℝ) < I := Nat.cast_pos.mpr hI
+  let c : ℝ := (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / (2 * D ^ 2 + h ^ 2))
+  have hc_eq :
+      ergodicRateSPMUPrintedApprox I gamma P D h +
+        Real.sqrt (4 * (I : ℝ) * D ^ 2 + h ^ 2) / (D * Real.log 2) *
+          Real.arctan (D / Real.sqrt (4 * D ^ 2 + h ^ 2)) = c := by
+    unfold ergodicRateSPMUPrintedApprox
+    dsimp [c]
+    ring
+  rw [hc_eq]
+  unfold ergodicRateSPMU
+  rw [integral_floorAreaMeasure hD]
+  have hint : IntegrableOn (fun p : ℝ × ℝ => instRateSPMU I gamma P D h p.1 p.2)
+      (Ioc 0 D ×ˢ Ioc 0 D) volume :=
+    integrableOn_instRateSPMU I hgamma.le hP.le hh
+  have hlb_pt : ∀ p ∈ Ioc (0 : ℝ) D ×ˢ Ioc (0 : ℝ) D,
+      c < instRateSPMU I gamma P D h p.1 p.2 := by
+    intro p hp
+    dsimp [c]
+    rw [instRateSPMU_def]
+    refine mul_lt_mul_of_pos_left ?_ (by positivity)
+    refine Real.logb_lt_logb (by norm_num) (by positivity) ?_
+    have hx : |D / 2 - p.1| ≤ D / 2 := by
+      rw [abs_le]
+      constructor <;> linarith [hp.1.1, hp.1.2]
+    have hx2 : (D / 2 - p.1) ^ 2 ≤ (D / 2) ^ 2 := by
+      nlinarith [abs_le.mp hx]
+    have hy2 : p.2 ^ 2 ≤ D ^ 2 := by nlinarith [hp.2.1, hp.2.2]
+    have hden_pos : 0 < (D / 2 - p.1) ^ 2 + p.2 ^ 2 + h ^ 2 := by positivity
+    have hden_lt : (D / 2 - p.1) ^ 2 + p.2 ^ 2 + h ^ 2 < 2 * D ^ 2 + h ^ 2 := by
+      nlinarith [sq_pos_of_pos hD]
+    have hfrac : gamma * P / (2 * D ^ 2 + h ^ 2) <
+        gamma * P / ((D / 2 - p.1) ^ 2 + p.2 ^ 2 + h ^ 2) :=
+      div_lt_div_of_pos_left (mul_pos hgamma hP) hden_pos hden_lt
+    linarith
+  have hgap : (1 / (I : ℝ)) *
+      Real.logb 2 (1 + gamma * P / ((5 / 4 : ℝ) * D ^ 2 + h ^ 2)) - c > 0 := by
+    dsimp [c]
+    have h1 : Real.logb 2 (1 + gamma * P / (2 * D ^ 2 + h ^ 2)) <
+        Real.logb 2 (1 + gamma * P / ((5 / 4 : ℝ) * D ^ 2 + h ^ 2)) := by
+      refine Real.logb_lt_logb (by norm_num) (by positivity) ?_
+      have hden_pos : 0 < (5 / 4 : ℝ) * D ^ 2 + h ^ 2 := by positivity
+      have hden_lt : (5 / 4 : ℝ) * D ^ 2 + h ^ 2 < 2 * D ^ 2 + h ^ 2 := by
+        nlinarith [sq_pos_of_pos hD]
+      linarith [div_lt_div_of_pos_left (mul_pos hgamma hP) hden_pos hden_lt]
+    nlinarith [mul_lt_mul_of_pos_left h1 (by positivity : 0 < 1 / (I : ℝ))]
+  let c' : ℝ := (1 / (I : ℝ)) * Real.logb 2 (1 + gamma * P / ((5 / 4 : ℝ) * D ^ 2 + h ^ 2))
+  have hle_pt : ∀ p ∈ Ioc (0 : ℝ) D ×ˢ Ioc (0 : ℝ) D,
+      c' ≤ instRateSPMU I gamma P D h p.1 p.2 := by
+    intro p hp
+    dsimp [c']
+    rw [instRateSPMU_def]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    refine Real.logb_le_logb_of_le (by norm_num) (by positivity) ?_
+    have hx : |D / 2 - p.1| ≤ D / 2 := by
+      rw [abs_le]
+      constructor <;> linarith [hp.1.1, hp.1.2]
+    have hx2 : (D / 2 - p.1) ^ 2 ≤ (D / 2) ^ 2 := by
+      nlinarith [abs_le.mp hx]
+    have hy2 : p.2 ^ 2 ≤ D ^ 2 := by nlinarith [hp.2.1, hp.2.2]
+    have hden_pos : 0 < (D / 2 - p.1) ^ 2 + p.2 ^ 2 + h ^ 2 := by positivity
+    have hden_le : (D / 2 - p.1) ^ 2 + p.2 ^ 2 + h ^ 2 ≤ (5 / 4 : ℝ) * D ^ 2 + h ^ 2 := by
+      linarith
+    linarith [div_le_div_of_nonneg_left (mul_nonneg hgamma.le hP.le) hden_pos hden_le]
+  have hfin : volume (Ioc (0 : ℝ) D ×ˢ Ioc (0 : ℝ) D) ≠ ⊤ := by
+    rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc, sub_zero]
+    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
+  have hci : IntegrableOn (fun _ : ℝ × ℝ => c') (Ioc 0 D ×ˢ Ioc 0 D) volume :=
+    integrableOn_const (hs := hfin)
+  have hmono := setIntegral_mono_on hci hint
+    (MeasurableSet.prod measurableSet_Ioc measurableSet_Ioc) hle_pt
+  have hc_eval : ∫ _p : ℝ × ℝ in Ioc (0 : ℝ) D ×ˢ Ioc (0 : ℝ) D, c' = D ^ 2 * c' := by
+    rw [setIntegral_const, smul_eq_mul, volume_real_square hD.le]
+  have hscaled : c' ≤ (D ^ 2)⁻¹ * ∫ p in Ioc (0 : ℝ) D ×ˢ Ioc (0 : ℝ) D,
+      instRateSPMU I gamma P D h p.1 p.2 := by
+    have h1 := mul_le_mul_of_nonneg_left (hc_eval ▸ hmono) (by positivity : 0 ≤ (D ^ 2)⁻¹)
+    have h2 : (D ^ 2)⁻¹ * (D ^ 2 * c') = c' := by field_simp [hD.ne']
+    linarith
+  linarith
+
+/-- Non-asymptoticity of Equation `(36)` (`Perform_PA_LoS.tex:512`): for all `I ≥ 1` and
+`γ, D, h > 0`, `ergodicRateSPMU I γ P D h - ergodicRateSPMUPrintedApprox I γ P D h` does not
+converge to `0` as `P → ∞`. -/
+theorem ergodicRateSPMUPrintedApprox_not_asymptotic {I : ℕ} (hI : 0 < I)
+    {gamma D h : ℝ} (hgamma : 0 < gamma) (hD : 0 < D) (hh : 0 < h) :
+    ¬ Tendsto (fun P => ergodicRateSPMU I gamma P D h - ergodicRateSPMUPrintedApprox I gamma P D h)
+        atTop (nhds 0) := by
+  intro ht
+  set gap : ℝ := Real.sqrt (4 * (I : ℝ) * D ^ 2 + h ^ 2) / (D * Real.log 2) *
+    Real.arctan (D / Real.sqrt (4 * D ^ 2 + h ^ 2))
+  have hgap_pos : 0 < gap := by
+    have harg : 0 < D / Real.sqrt (4 * D ^ 2 + h ^ 2) := by positivity
+    have harctan : 0 < Real.arctan (D / Real.sqrt (4 * D ^ 2 + h ^ 2)) :=
+      Real.arctan_pos.mpr harg
+    have hln2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    dsimp [gap]
+    positivity
+  have hev_lt : ∀ᶠ P in atTop,
+      ergodicRateSPMU I gamma P D h - ergodicRateSPMUPrintedApprox I gamma P D h < gap :=
+    ht.eventually (eventually_lt_nhds hgap_pos)
+  obtain ⟨P, hP_lt, hP_pos⟩ := (hev_lt.and (eventually_gt_atTop (0 : ℝ))).exists
+  have hgt := ergodicRateSPMUPrintedApprox_lt_ergodicRateSPMU hI hgamma hP_pos hD hh
+  linarith
+
 /-! ### Proposition 7 & Proposition 8: SPSU vs SPMU Comparison and SPMU High-SNR Slope -/
 
-/-- **Proposition 7** (`\label{propo1_OMA compare}`, Appendix E):
+/-- **Proposition 7** (`Perform_PA_LoS.tex:524-529`, Appendix E):
 for any `I ≥ 1`, `γ > 0`, `P > 0`, `D > 0`, `h > 0`, the exact SPSU ergodic rate strictly exceeds
-the exact SPMU ergodic rate: `ergodicRateSPMU I gamma P D h < ergodicRateSPSU I gamma P D h`. -/
+the exact SPMU ergodic rate: `ergodicRateSPMU I gamma P D h < ergodicRateSPSU I gamma P D h`.
+(In `Perform_PA_LoS.tex:525`, the printed sentence writes "SPSU ... than that of the SPSU
+scenario", a typographical label swap resolved by Remark 6 and Appendix E.) -/
 theorem proposition_spsu_gt_spmu_rate {I : ℕ} (hI : 0 < I) {gamma P D h : ℝ}
     (hgamma : 0 < gamma) (hP : 0 < P) (hD : 0 < D) (hh : 0 < h) :
     ergodicRateSPMU I gamma P D h < ergodicRateSPSU I gamma P D h := by
   have hI' : (0 : ℝ) < I := Nat.cast_pos.mpr hI
   rw [← theorem_ergodicRateSPSU hI hgamma.le hP.le hD hh]
   unfold ergodicRateSPMU
-  have hcont1 : ContinuousOn (fun p : ℝ × ℝ => instRateSPMU I gamma P D h p.1 p.2)
-      (Icc 0 D ×ˢ Icc 0 D) := by
-    simp_rw [instRateSPMU_def]
-    unfold Real.logb
-    refine ContinuousOn.mul continuousOn_const ?_
-    refine (ContinuousOn.log ?_ (fun p _ => by positivity)).div_const _
-    refine continuousOn_const.add (continuousOn_const.div ?_ (fun p _ => by positivity))
-    fun_prop
   have hint1 : IntegrableOn (fun p : ℝ × ℝ => instRateSPMU I gamma P D h p.1 p.2)
       (Ioc 0 D ×ˢ Ioc 0 D) volume :=
-    (hcont1.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
-      (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
+    integrableOn_instRateSPMU I hgamma.le hP.le hh
   have hcont2 : ContinuousOn (fun p : ℝ × ℝ => instRateSPSU I gamma P h p.2)
       (Icc 0 D ×ˢ Icc 0 D) := by
     simp_rw [instRateSPSU_def]
@@ -652,7 +791,7 @@ theorem proposition_spsu_gt_spmu_sumRate {I : ℕ} (hI : 0 < I) {gamma D h : ℝ
   exact Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty
     fun i _ => proposition_spsu_gt_spmu_rate hI hgamma (hP i) hD hh
 
-/-- **Proposition 8** (`\label{high-SNR slope SPMU}`, Equation `(35)`):
+/-- **Proposition 8** (Equation `(37)`, `Perform_PA_LoS.tex:536-544`):
 the high-SNR slope `Λ_{i,A1} = lim_{P_i → ∞} ergodicRateSPMU I gamma P D h / log_2(1 + P / σ^2)`
 equals `1 / I`. -/
 theorem proposition_highSNRSlope_SPMU {I : ℕ} (hI : 0 < I) {gamma D h sigma : ℝ}
@@ -744,9 +883,23 @@ theorem proposition_highSNRSlope_SPMU {I : ℕ} (hI : 0 < I) {gamma D h sigma : 
   rw [heq] at hsum
   simpa using hsum
 
-/-! ### Theorem 4 & Corollary 4: Optimized PA Position for Two-User SPMU (Appendix F) -/
+/-! ### Theorem 4 & Corollary 5: Optimized PA Position for Two-User SPMU (Appendix F) -/
 
-/-- High-SNR two-user sum-rate objective `R_OPT(x)` from Appendix F, Equation `(F.4)`:
+/-- Exact finite-SNR two-user sum rate `R_{1,OPT} + R_{2,OPT}` from Appendix F,
+Equations `(F.1)`–`(F.2)` (`Perform_PA_LoS.tex:930-937`), for a single PA at `[x, 0, h]`. -/
+noncomputable def twoUserSumRate (gamma P1 P2 x1 y1 x2 y2 h x : ℝ) : ℝ :=
+  (1 / 2 : ℝ) * Real.logb 2 (1 + gamma * P1 / ((x - x1) ^ 2 + y1 ^ 2 + h ^ 2)) +
+    (1 / 2 : ℝ) * Real.logb 2 (1 + gamma * P2 / ((x - x2) ^ 2 + y2 ^ 2 + h ^ 2))
+
+theorem twoUserSumRate_def (gamma P1 P2 x1 y1 x2 y2 h x : ℝ) :
+    twoUserSumRate gamma P1 P2 x1 y1 x2 y2 h x =
+      (1 / 2 : ℝ) * Real.logb 2 (1 + gamma * P1 / ((x - x1) ^ 2 + y1 ^ 2 + h ^ 2)) +
+        (1 / 2 : ℝ) * Real.logb 2 (1 + gamma * P2 / ((x - x2) ^ 2 + y2 ^ 2 + h ^ 2)) := by
+  unfold twoUserSumRate
+  rfl
+
+/-- High-SNR two-user sum-rate objective `R_OPT(x)` from Appendix F, Equation `(F.4)`
+(`Perform_PA_LoS.tex:949-956`):
 `(1/2) log_2(γ^2 P_1 P_2) - (1/2) log_2((x - x_{u1})^2 + y_{u1}^2 + h^2) -
   (1/2) log_2((x - x_{u2})^2 + y_{u2}^2 + h^2)`. -/
 noncomputable def twoUserHighSNRSumRate (gamma P1 P2 x1 y1 x2 y2 h x : ℝ) : ℝ :=
@@ -754,7 +907,93 @@ noncomputable def twoUserHighSNRSumRate (gamma P1 P2 x1 y1 x2 y2 h x : ℝ) : �
     (1 / 2 : ℝ) * Real.logb 2 ((x - x1) ^ 2 + y1 ^ 2 + h ^ 2) -
     (1 / 2 : ℝ) * Real.logb 2 ((x - x2) ^ 2 + y2 ^ 2 + h ^ 2)
 
-/-- Equation `(F.5)`: exact derivative of
+theorem twoUserHighSNRSumRate_def (gamma P1 P2 x1 y1 x2 y2 h x : ℝ) :
+    twoUserHighSNRSumRate gamma P1 P2 x1 y1 x2 y2 h x =
+      (1 / 2 : ℝ) * Real.logb 2 (gamma ^ 2 * P1 * P2) -
+        (1 / 2 : ℝ) * Real.logb 2 ((x - x1) ^ 2 + y1 ^ 2 + h ^ 2) -
+        (1 / 2 : ℝ) * Real.logb 2 ((x - x2) ^ 2 + y2 ^ 2 + h ^ 2) := by
+  unfold twoUserHighSNRSumRate
+  rfl
+
+/-- Appendix F high-SNR bridge (`Perform_PA_LoS.tex:948-956`): as the transmit-power scale
+`S → ∞`, the difference between the finite-SNR two-user sum rate `twoUserSumRate` `(F.1)-(F.2)`
+and the high-SNR approximation `twoUserHighSNRSumRate` `(F.4)` vanishes. -/
+theorem tendsto_twoUserSumRate_sub_highSNR {gamma P1 P2 x1 y1 x2 y2 h x : ℝ}
+    (hgamma : 0 < gamma) (hP1 : 0 < P1) (hP2 : 0 < P2) (hh : 0 < h) :
+    Tendsto (fun S : ℝ =>
+        twoUserSumRate gamma (S * P1) (S * P2) x1 y1 x2 y2 h x -
+          twoUserHighSNRSumRate gamma (S * P1) (S * P2) x1 y1 x2 y2 h x)
+      atTop (nhds 0) := by
+  set d1 : ℝ := (x - x1) ^ 2 + y1 ^ 2 + h ^ 2
+  set d2 : ℝ := (x - x2) ^ 2 + y2 ^ 2 + h ^ 2
+  have hd1 : 0 < d1 := by positivity
+  have hd2 : 0 < d2 := by positivity
+  have hev : ∀ᶠ S in atTop,
+      twoUserSumRate gamma (S * P1) (S * P2) x1 y1 x2 y2 h x -
+        twoUserHighSNRSumRate gamma (S * P1) (S * P2) x1 y1 x2 y2 h x =
+      (1 / 2 : ℝ) * Real.logb 2 (1 + d1 / (gamma * (S * P1))) +
+        (1 / 2 : ℝ) * Real.logb 2 (1 + d2 / (gamma * (S * P2))) := by
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with S hS
+    rw [twoUserSumRate_def, twoUserHighSNRSumRate_def]
+    have ha1 : 0 < gamma * (S * P1) := by positivity
+    have ha2 : 0 < gamma * (S * P2) := by positivity
+    have hq1 : 1 + gamma * (S * P1) / d1 =
+        (gamma * (S * P1)) * (1 + d1 / (gamma * (S * P1))) / d1 := by
+      field_simp [hd1.ne', ha1.ne']
+      ring
+    have hq2 : 1 + gamma * (S * P2) / d2 =
+        (gamma * (S * P2)) * (1 + d2 / (gamma * (S * P2))) / d2 := by
+      field_simp [hd2.ne', ha2.ne']
+      ring
+    have hm1 : 0 < (gamma * (S * P1)) * (1 + d1 / (gamma * (S * P1))) := by positivity
+    have hm2 : 0 < (gamma * (S * P2)) * (1 + d2 / (gamma * (S * P2))) := by positivity
+    have hlog1 : Real.logb 2 (1 + gamma * (S * P1) / d1) =
+        Real.logb 2 (gamma * (S * P1)) + Real.logb 2 (1 + d1 / (gamma * (S * P1))) -
+          Real.logb 2 d1 := by
+      rw [hq1, Real.logb_div hm1.ne' hd1.ne', Real.logb_mul ha1.ne' (by positivity)]
+    have hlog2 : Real.logb 2 (1 + gamma * (S * P2) / d2) =
+        Real.logb 2 (gamma * (S * P2)) + Real.logb 2 (1 + d2 / (gamma * (S * P2))) -
+          Real.logb 2 d2 := by
+      rw [hq2, Real.logb_div hm2.ne' hd2.ne', Real.logb_mul ha2.ne' (by positivity)]
+    have hlog_prod : Real.logb 2 (gamma ^ 2 * (S * P1) * (S * P2)) =
+        Real.logb 2 (gamma * (S * P1)) + Real.logb 2 (gamma * (S * P2)) := by
+      have hmul : gamma ^ 2 * (S * P1) * (S * P2) = (gamma * (S * P1)) * (gamma * (S * P2)) := by
+        ring
+      rw [hmul, Real.logb_mul ha1.ne' ha2.ne']
+    rw [show (x - x1) ^ 2 + y1 ^ 2 + h ^ 2 = d1 from rfl,
+      show (x - x2) ^ 2 + y2 ^ 2 + h ^ 2 = d2 from rfl, hlog1, hlog2, hlog_prod]
+    ring
+  refine Tendsto.congr' (Filter.EventuallyEq.symm hev) ?_
+  have ht_inv1 : Tendsto (fun S : ℝ => d1 / (gamma * (S * P1))) atTop (nhds 0) := by
+    have hrew : (fun S : ℝ => d1 / (gamma * (S * P1))) =
+        fun S : ℝ => (d1 / (gamma * P1)) / S := by
+      ext S; ring
+    rw [hrew]
+    exact tendsto_const_nhds.div_atTop tendsto_id
+  have ht_inv2 : Tendsto (fun S : ℝ => d2 / (gamma * (S * P2))) atTop (nhds 0) := by
+    have hrew : (fun S : ℝ => d2 / (gamma * (S * P2))) =
+        fun S : ℝ => (d2 / (gamma * P2)) / S := by
+      ext S; ring
+    rw [hrew]
+    exact tendsto_const_nhds.div_atTop tendsto_id
+  have hlogb_cont : ContinuousAt (fun t : ℝ => Real.logb 2 t) 1 := by
+    unfold Real.logb
+    exact (Real.continuousAt_log one_ne_zero).div_const _
+  have h1 : Tendsto (fun S : ℝ => (1 / 2 : ℝ) * Real.logb 2 (1 + d1 / (gamma * (S * P1))))
+      atTop (nhds 0) := by
+    have hsum1 : Tendsto (fun S : ℝ => 1 + d1 / (gamma * (S * P1))) atTop (nhds 1) := by
+      simpa using (tendsto_const_nhds (x := (1 : ℝ))).add ht_inv1
+    have h := (hlogb_cont.tendsto.comp hsum1).const_mul (1 / 2 : ℝ)
+    simpa [Real.logb_one] using h
+  have h2 : Tendsto (fun S : ℝ => (1 / 2 : ℝ) * Real.logb 2 (1 + d2 / (gamma * (S * P2))))
+      atTop (nhds 0) := by
+    have hsum2 : Tendsto (fun S : ℝ => 1 + d2 / (gamma * (S * P2))) atTop (nhds 1) := by
+      simpa using (tendsto_const_nhds (x := (1 : ℝ))).add ht_inv2
+    have h := (hlogb_cont.tendsto.comp hsum2).const_mul (1 / 2 : ℝ)
+    simpa [Real.logb_one] using h
+  simpa using h1.add h2
+
+/-- Equation `(F.5)` (`Perform_PA_LoS.tex:959-964`): exact derivative of
 `twoUserHighSNRSumRate` with respect to `x`. -/
 theorem hasDerivAt_twoUserHighSNRSumRate {gamma P1 P2 x1 y1 x2 y2 h : ℝ} (hh : 0 < h) (x : ℝ) :
     HasDerivAt (twoUserHighSNRSumRate gamma P1 P2 x1 y1 x2 y2 h)
@@ -797,7 +1036,7 @@ theorem hasDerivAt_twoUserHighSNRSumRate {gamma P1 P2 x1 y1 x2 y2 h : ℝ} (hh :
   field_simp [hln2, hd1.ne', hd2.ne']
   ring
 
-/-- **Theorem 4** (`\label{Theo2+1:single PA_OMA_opt}`, Equation `(36)`):
+/-- **Theorem 4** (Equation `(38)`, `Perform_PA_LoS.tex:555-565`):
 for two users at `(x_{u1}, y_{u1}, 0)` and `(x_{u2}, y_{u2}, 0)` with `x < x_{u2}` and
 `h > 0`, `x` is a stationary point of `twoUserHighSNRSumRate` iff the distance-ratio identity
 `(x - x_{u1}) / (x_{u2} - x) = ((x - x_{u1})^2 + y_{u1}^2 + h^2) /
@@ -826,9 +1065,48 @@ theorem theorem_twoUserOptPosition {gamma P1 P2 x1 y1 x2 y2 h x : ℝ} (hh : 0 <
   rw [heq, div_eq_div_iff hd1 hd2, div_eq_div_iff hx2' hd2]
   constructor <;> intro hmul <;> linarith
 
-/-- **Corollary 4** (`\label{Corro3+1OMA_Sing_PA_position opt}`, Equation `(37)`):
+/-- Global-maximization form of **Theorem 4** (`Perform_PA_LoS.tex:555-565`, Appendix F
+`(F.3)`–`(F.6)`): when `h > 0` and `x_{u1} < x_{u2}`, any global maximizer `x` of
+`twoUserHighSNRSumRate` automatically lies strictly between `x_{u1}` and `x_{u2}` and satisfies
+the distance-ratio identity `(38)`. -/
+theorem theorem_twoUserOptPosition_of_isMax {gamma P1 P2 x1 y1 x2 y2 h x : ℝ} (hh : 0 < h)
+    (hx12 : x1 < x2)
+    (hmax : ∀ t : ℝ, twoUserHighSNRSumRate gamma P1 P2 x1 y1 x2 y2 h t ≤
+      twoUserHighSNRSumRate gamma P1 P2 x1 y1 x2 y2 h x) :
+    x1 < x ∧ x < x2 ∧
+      (x - x1) / (x2 - x) =
+        ((x - x1) ^ 2 + y1 ^ 2 + h ^ 2) / ((x - x2) ^ 2 + y2 ^ 2 + h ^ 2) := by
+  have hloc : IsLocalMax (twoUserHighSNRSumRate gamma P1 P2 x1 y1 x2 y2 h) x :=
+    Filter.Eventually.of_forall hmax
+  have hderiv : deriv (twoUserHighSNRSumRate gamma P1 P2 x1 y1 x2 y2 h) x = 0 :=
+    hloc.deriv_eq_zero
+  have hderiv' := hderiv
+  rw [(hasDerivAt_twoUserHighSNRSumRate hh x).deriv] at hderiv'
+  have hneg : -1 / Real.log 2 ≠ 0 := by positivity
+  rw [mul_eq_zero, or_iff_right hneg] at hderiv'
+  have hd1 : 0 < (x - x1) ^ 2 + y1 ^ 2 + h ^ 2 := by positivity
+  have hd2 : 0 < (x - x2) ^ 2 + y2 ^ 2 + h ^ 2 := by positivity
+  have hx1 : x1 < x := by
+    by_contra hle
+    rw [not_lt] at hle
+    have h1 : (x - x1) / ((x - x1) ^ 2 + y1 ^ 2 + h ^ 2) ≤ 0 :=
+      div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hle) hd1.le
+    have h2 : (x - x2) / ((x - x2) ^ 2 + y2 ^ 2 + h ^ 2) < 0 :=
+      div_neg_of_neg_of_pos (by linarith) hd2
+    linarith
+  have hx2 : x < x2 := by
+    by_contra hle
+    rw [not_lt] at hle
+    have h1 : 0 < (x - x1) / ((x - x1) ^ 2 + y1 ^ 2 + h ^ 2) :=
+      div_pos (by linarith) hd1
+    have h2 : 0 ≤ (x - x2) / ((x - x2) ^ 2 + y2 ^ 2 + h ^ 2) :=
+      div_nonneg (sub_nonneg.mpr hle) hd2.le
+    linarith
+  exact ⟨hx1, hx2, (theorem_twoUserOptPosition hh hx2).mp hderiv⟩
+
+/-- **Corollary 5** (Equation `(39)`, `Perform_PA_LoS.tex:568-578`):
 when the two users share the same `y`-coordinate (`y_{u1} = y_{u2}`), the midpoint
-`x = (x_{u1} + x_{u2}) / 2` satisfies the first-order optimality condition `(36)`. -/
+`x = (x_{u1} + x_{u2}) / 2` satisfies the first-order optimality condition `(38)`. -/
 theorem corollary_twoUserOptPosition_equalY_crit {gamma P1 P2 x1 x2 y h : ℝ} (hh : 0 < h)
     (hx12 : x1 < x2) :
     let x_opt := (x1 + x2) / 2
@@ -920,5 +1198,86 @@ theorem corollary_twoUserOptPosition_equalY_iff {gamma P1 P2 x1 x2 y h : ℝ} (h
   · intro hle x
     rw [hle_iff x, ← sub_nonneg, hprod x]
     exact mul_nonneg (sq_nonneg _) (by nlinarith)
+
+/-- Global optimizer in the double-well Cassini-oval regime of Corollary 5:
+when `h > 0` and `y ^ 2 + h ^ 2 < ((x2 - x1) / 2) ^ 2`, placing the PA at
+`x_opt = (x1 + x2) / 2 + √(((x2 - x1) / 2) ^ 2 - (y ^ 2 + h ^ 2))` strictly beats the midpoint
+and globally maximizes `twoUserHighSNRSumRate`. -/
+theorem corollary_twoUserOptPosition_equalY_better {gamma P1 P2 x1 x2 y h : ℝ} (hh : 0 < h)
+    (hlt : y ^ 2 + h ^ 2 < ((x2 - x1) / 2) ^ 2) :
+    let m := (x1 + x2) / 2
+    let d := (x2 - x1) / 2
+    let x_opt := m + Real.sqrt (d ^ 2 - (y ^ 2 + h ^ 2))
+    twoUserHighSNRSumRate gamma P1 P2 x1 y x2 y h m <
+      twoUserHighSNRSumRate gamma P1 P2 x1 y x2 y h x_opt ∧
+    ∀ x : ℝ, twoUserHighSNRSumRate gamma P1 P2 x1 y x2 y h x ≤
+      twoUserHighSNRSumRate gamma P1 P2 x1 y x2 y h x_opt := by
+  intro m d x_opt
+  set a := y ^ 2 + h ^ 2
+  have ha : 0 < a := by positivity
+  have hda : 0 < d ^ 2 - a := sub_pos.mpr hlt
+  have hzm : (x_opt - m) ^ 2 = d ^ 2 - a := by
+    have : x_opt - m = Real.sqrt (d ^ 2 - a) := by dsimp [x_opt, a]; ring
+    rw [this, Real.sq_sqrt hda.le]
+  have hprod_id : ∀ x : ℝ,
+      ((x - x1) ^ 2 + a) * ((x - x2) ^ 2 + a) =
+        ((x - m) ^ 2 - (d ^ 2 - a)) ^ 2 + 4 * d ^ 2 * a := by
+    intro x
+    dsimp [m, d, a]
+    ring
+  have hxopt_prod : ((x_opt - x1) ^ 2 + a) * ((x_opt - x2) ^ 2 + a) = 4 * d ^ 2 * a := by
+    rw [hprod_id x_opt, hzm, sub_self]
+    ring
+  have hrate_eq : ∀ u v : ℝ,
+      Real.logb 2 (((u - x1) ^ 2 + a) * ((u - x2) ^ 2 + a)) ≤
+        Real.logb 2 (((v - x1) ^ 2 + a) * ((v - x2) ^ 2 + a)) ↔
+      twoUserHighSNRSumRate gamma P1 P2 x1 y x2 y h v ≤
+        twoUserHighSNRSumRate gamma P1 P2 x1 y x2 y h u := by
+    intro u v
+    unfold twoUserHighSNRSumRate
+    have hu1 : 0 < (u - x1) ^ 2 + a := by positivity
+    have hu2 : 0 < (u - x2) ^ 2 + a := by positivity
+    have hv1 : 0 < (v - x1) ^ 2 + a := by positivity
+    have hv2 : 0 < (v - x2) ^ 2 + a := by positivity
+    rw [show (u - x1) ^ 2 + y ^ 2 + h ^ 2 = (u - x1) ^ 2 + a from by dsimp [a]; ring,
+      show (u - x2) ^ 2 + y ^ 2 + h ^ 2 = (u - x2) ^ 2 + a from by dsimp [a]; ring,
+      show (v - x1) ^ 2 + y ^ 2 + h ^ 2 = (v - x1) ^ 2 + a from by dsimp [a]; ring,
+      show (v - x2) ^ 2 + y ^ 2 + h ^ 2 = (v - x2) ^ 2 + a from by dsimp [a]; ring]
+    rw [Real.logb_mul hu1.ne' hu2.ne', Real.logb_mul hv1.ne' hv2.ne']
+    constructor <;> intro hle <;> linarith
+  have hrate_lt : ∀ u v : ℝ,
+      Real.logb 2 (((u - x1) ^ 2 + a) * ((u - x2) ^ 2 + a)) <
+        Real.logb 2 (((v - x1) ^ 2 + a) * ((v - x2) ^ 2 + a)) ↔
+      twoUserHighSNRSumRate gamma P1 P2 x1 y x2 y h v <
+        twoUserHighSNRSumRate gamma P1 P2 x1 y x2 y h u := by
+    intro u v
+    unfold twoUserHighSNRSumRate
+    have hu1 : 0 < (u - x1) ^ 2 + a := by positivity
+    have hu2 : 0 < (u - x2) ^ 2 + a := by positivity
+    have hv1 : 0 < (v - x1) ^ 2 + a := by positivity
+    have hv2 : 0 < (v - x2) ^ 2 + a := by positivity
+    rw [show (u - x1) ^ 2 + y ^ 2 + h ^ 2 = (u - x1) ^ 2 + a from by dsimp [a]; ring,
+      show (u - x2) ^ 2 + y ^ 2 + h ^ 2 = (u - x2) ^ 2 + a from by dsimp [a]; ring,
+      show (v - x1) ^ 2 + y ^ 2 + h ^ 2 = (v - x1) ^ 2 + a from by dsimp [a]; ring,
+      show (v - x2) ^ 2 + y ^ 2 + h ^ 2 = (v - x2) ^ 2 + a from by dsimp [a]; ring]
+    rw [Real.logb_mul hu1.ne' hu2.ne', Real.logb_mul hv1.ne' hv2.ne']
+    constructor <;> intro hlt' <;> linarith
+  have hxopt_pos : 0 < 4 * d ^ 2 * a := by
+    have hd2_pos : 0 < d ^ 2 := by linarith
+    positivity
+  constructor
+  · rw [← hrate_lt x_opt m]
+    refine Real.logb_lt_logb (by norm_num) ?_ ?_
+    · rw [hxopt_prod]; exact hxopt_pos
+    · have hmid : ((m - x1) ^ 2 + a) * ((m - x2) ^ 2 + a) = (d ^ 2 - a) ^ 2 + 4 * d ^ 2 * a := by
+        dsimp [m, d, a]; ring
+      rw [hxopt_prod, hmid]
+      nlinarith [sq_pos_of_pos hda]
+  · intro x
+    rw [← hrate_eq x_opt x]
+    refine Real.logb_le_logb_of_le (by norm_num) ?_ ?_
+    · rw [hxopt_prod]; exact hxopt_pos
+    · rw [hxopt_prod, hprod_id x]
+      nlinarith [sq_nonneg ((x - m) ^ 2 - (d ^ 2 - a))]
 
 end Papers.arxiv_2502_12365

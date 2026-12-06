@@ -13,6 +13,7 @@ module
 -/
 
 public import Papers.arxiv_2501_12355.OneToManyStability
+public import Papers.arxiv_2501_12355.OrderedLFF
 public import Papers.arxiv_2501_12355.ProjectionAndBearing
 
 import Mathlib.Algebra.Order.Star.Real
@@ -25,35 +26,38 @@ This module formalizes the concrete digraphs and numerical configurations from S
 of Shi and Zelazo (`arXiv:2501.12355v3`), together with compiling counterexamples on genuine
 Euclidean formations for three mathematical discrepancies in Section 3:
 
-1. **Introductory 6-agent sensing graphs (`\label{fig:ex1_tf_1}`, `\label{fig:ex1_tf_2}`)**:
+1. **Introductory 6-agent sensing graphs (`tex/introduction.tex:9-77`)**:
    the two 11-edge sensing digraphs `fig1BadGraph` and `fig1GoodGraph` on `Fin 6`, proving that
    neither is an LFF or ordered LFF digraph and that `fig1GoodGraph` contains a directed 3-cycle.
-2. **One-to-many 6-agent example (`\label{fig:1DOF_sim}`, `\label{fig:1DOF_sym}`)**:
+2. **One-to-many 6-agent example (`tex/simulation.tex:18-95`)**:
    the 5-leader planar star formation with desired bearings `ex6DesiredBearing`, verifying the
    unique equilibrium `ex6TargetFollower = [1, 1]^T`, the symmetric unstable equilibrium
    `[-1, -1]^T` under negated leader positions (Proposition 2 and Lemma 6), and that `[1, 1]^T`
    is not an equilibrium for the negated leader positions.
-3. **Eight-agent LFF, OLFF, and unordered graphs (`\label{fig:Ex_graph}`)**:
+3. **Eight-agent LFF, OLFF, and unordered graphs (`tex/simulation.tex:101-132`)**:
    the 13-edge LFF graph `ex8LFFGraph`, the 16-edge ordered LFF graph `ex8OLFFGraph`, and the
    17-edge non-acyclic graph `ex8UnorderedGraph` containing a directed 3-cycle `4 → 7 → 5 → 4`.
 4. **Compiling counterexamples for `README.md#formalization-notes`**:
-   - **Lemma 4 (`\label{lem:1dof_realizable}`)**: on a 4-agent planar 1-to-many star graph with
-     non-collinear target configuration `ce1Config`, there exists a distinct realizable unit
+   - **Lemmas 2 & 4 (`tex/one-to-many.tex:110-112, 204-209`)**: for any realizable `g` on the
+     1-to-many star graph (`2 ≤ n`), `-g` always lies in `\mathcal{Y}(G, g) \setminus \{g\}`
+     (`neg_mem_inverseTargetBearingSet_oneToManyGraph`); moreover, on a 4-agent planar star graph
+     with non-collinear target configuration `ce1Config`, there exists a distinct realizable unit
      bearing vector `gBar ≠ F_B(ce1Config)` in `\mathcal{Y}_{eq}(G, F_B(ce1Config))` when
      realizing configurations are not required to fix leader positions
      (`counterexample_lemma3_nonSingleton_Y`, aliased as `counterexample_lemma4_nonSingleton_Y`).
-   - **Corollary 1 (`\label{cor_incleader}`, 1-to-many rate monotonicity)**: on the 4-agent planar
-     1-to-many formation `ce1Config` satisfying Assumption 1 (`ce1_isOneToManyAssumption`), the
-     two orthogonal leaders `{0, 1}` give state matrix `γ • I_2` with repeated minimum eigenvalue
-     `γ`; strictly adding the third leader `2` with any nonnegative weight `w₂ ≥ 0` leaves the
-     minimum eigenvalue equal to `γ` (`counterexample_cor1_oneToMany_minEigenvalue_eq`,
+   - **Corollary 1 (`tex/one-to-many.tex:384-386`, 1-to-many rate monotonicity)**: on the 4-agent
+     planar 1-to-many formation `ce1Config` satisfying Assumption 1 (`ce1_isOneToManyAssumption`),
+     the two orthogonal leaders `{0, 1}` give state matrix `γ • I_2` with repeated minimum
+     eigenvalue `γ`; strictly adding the third leader `2` with any nonnegative weight `w₂ ≥ 0`
+     leaves the minimum eigenvalue equal to `γ` (`counterexample_cor1_oneToMany_minEigenvalue_eq`,
      `counterexample_cor1_oneToMany_not_strict`).
-   - **Corollary 2 (Section 3.2 OLFF rate monotonicity)**: for ordered LFF graphs
-     `ce2Graph1 ⊂ ce2Graph2` on `Fin 4` sharing a non-collinear target configuration
-     `ce2SharedConfig` with consistent bearings, the minimum eigenvalue of the subsystem Lyapunov
-     matrix `M_3` is equal (`1 = 1`) rather than strictly larger (`ce2_shared_minEigenvalue_eq`);
-     without bearing consistency across the two formations, `M_3` for `ce2Graph2` can have
-     strictly smaller minimum eigenvalue (`≤ 1/10 < 1`, `ce2_unconstrained_minEigenvalue_lt`).
+   - **Corollary 2 (`tex/extended-LFF.tex:243-245`, OLFF rate monotonicity)**: for ordered LFF
+     graphs `ce2Graph1 ⊂ ce2Graph2` on `Fin 4` sharing a non-collinear target configuration
+     `ce2SharedConfig` satisfying Assumption 2 on both graphs, the minimum eigenvalue of the
+     subsystem Lyapunov matrix `M_3` is equal (`1 = 1`) rather than strictly larger
+     (`ce2_shared_minEigenvalue_eq`); without bearing consistency across the two formations, `M_3`
+     for `ce2ScaledConfig` (also satisfying full Assumption 2 on `ce2Graph2`) has strictly smaller
+     minimum eigenvalue (`< 1`, `ce2_unconstrained_minEigenvalue_lt`).
 -/
 
 public section
@@ -601,7 +605,7 @@ theorem ce1AltConfig_wellDefined : IsWellDefinedConfig (oneToManyStarGraph 4) ce
     simp [ce1AltConfig, vec2_apply_zero] at h0; norm_num at h0
 
 /-- Counterexample to unrestricted uniqueness of `\mathcal{Y}(G, F_B(p))` in Lemma 4
-(`\label{lem:1dof_realizable}`): when realizing configurations may move leader positions,
+(`tex/one-to-many.tex:204-209`): when realizing configurations may move leader positions,
 `\mathcal{Y}(G, F_B(ce1Config))` contains a distinct realizable unit bearing vector
 `gBar ≠ F_B(ce1Config)`. -/
 theorem counterexample_lemma3_nonSingleton_Y :
@@ -680,7 +684,7 @@ theorem counterexample_lemma3_nonSingleton_Y :
     linarith
 
 /-- Alias for `counterexample_lemma3_nonSingleton_Y` matching the `arXiv:2501.12355v3` counter
-(Lemma 4, `\label{lem:1dof_realizable}`). -/
+(Lemma 4, `tex/one-to-many.tex:204-209`). -/
 theorem counterexample_lemma4_nonSingleton_Y :
     ∃ (g gBar : BearingVector (oneToManyStarGraph 4) 2),
       IsRealizable (oneToManyStarGraph 4) g ∧
@@ -689,6 +693,37 @@ theorem counterexample_lemma4_nonSingleton_Y :
       IsRealizable (oneToManyStarGraph 4) gBar ∧
       gBar ≠ g :=
   counterexample_lemma3_nonSingleton_Y
+
+/-- Universal non-singleton witness for unconstrained `\mathcal{Y}(oneToManyGraph n, g)`
+(`tex/one-to-many.tex:110-112, 204-209`): for any `n ≥ 2` and any realizable bearing vector `g`,
+its negation `-g` is realizable (via `-p`), satisfies the inverse-target equilibrium equation, and
+is distinct from `g`. -/
+theorem neg_mem_inverseTargetBearingSet_oneToManyGraph {n d : ℕ} (hn : 2 ≤ n)
+    {g : BearingVector (oneToManyGraph n) d}
+    (hg : IsRealizable (oneToManyGraph n) g) :
+    -g ∈ inverseTargetBearingSet (oneToManyGraph n) g ∧ -g ≠ g := by
+  have hreal : IsRealizable (oneToManyGraph n) (-g) := hg.neg
+  refine ⟨⟨⟨?_, realizableBearingSet_subset_unitBearingSet _ hreal⟩, hreal⟩, ?_⟩
+  · rw [mem_inverseTargetBearingSetEq_iff]
+    intro i
+    rw [neg_eq_zero]
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    split_ifs with hij
+    · simp only [Pi.neg_apply, map_neg, projOp_self, neg_zero]
+    · rfl
+  · intro heq
+    let e₀ := oneToManyFollowerEdge (by omega : 1 ≤ n) ⟨⟨0, by omega⟩, by dsimp; omega⟩
+    have hv : (-g) e₀ = g e₀ := congrFun heq e₀
+    have hzero : g e₀ = 0 := by
+      have h2 : (2 : ℝ) • g e₀ = 0 := by
+        calc (2 : ℝ) • g e₀ = g e₀ + g e₀ := two_smul ℝ _
+          _ = (-g) e₀ + g e₀ := by rw [hv]
+          _ = -g e₀ + g e₀ := rfl
+          _ = 0 := neg_add_cancel _
+      exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
+    have hnorm : ‖g e₀‖ = 1 := hg.norm_eq_one e₀
+    rw [hzero, norm_zero] at hnorm
+    exact one_ne_zero hnorm.symm
 
 /-- Subsystem Lyapunov rate matrix `M_i(G, p)` summing `P_{p_j - p_i} / ‖p_j - p_i‖` over
 out-neighbors `j` of `i`. -/
@@ -843,7 +878,7 @@ private lemma ce1_M3_eq (γ w₂ : ℝ) :
   rw [hw2, h2]
 
 /-- Counterexample to strict convergence-rate increase in `arXiv:2501.12355v3` Corollary 1
-(`\label{cor_incleader}`): on the 4-agent planar 1-to-many formation `ce1Config` satisfying
+(`tex/one-to-many.tex:384-386`): on the 4-agent planar 1-to-many formation `ce1Config` satisfying
 Assumption 1 (`ce1_isOneToManyAssumption`), the first two orthogonal leaders yield state matrix
 `M = γ • I_2` with repeated minimum eigenvalue `γ`. Adding the third non-parallel leader `2` with
 any nonnegative weight `w₂ ≥ 0` produces `M' = γ • I_2 + w₂ • P_{g_{32}}`, whose minimum
@@ -883,8 +918,8 @@ theorem counterexample_cor1_oneToMany_minEigenvalue_eq {γ w₂ : ℝ} (hw₂ : 
   exact ⟨hM2, hM3⟩
 
 /-- Direct equality corollary refuting strict convergence-rate increase in `arXiv:2501.12355v3`
-Corollary 1 (`\label{cor_incleader}`): strictly adding leader `2` (`ce1TwoLeaders ⊂ Finset.univ`)
-leaves `minEigenvalue` unchanged. -/
+Corollary 1 (`tex/one-to-many.tex:384-386`): strictly adding leader `2`
+(`ce1TwoLeaders ⊂ Finset.univ`) leaves `minEigenvalue` unchanged. -/
 theorem counterexample_cor1_oneToMany_not_strict {γ w₂ : ℝ} (hw₂ : 0 ≤ w₂) :
     let w : LeaderIdx 4 → ℝ := fun j ↦ if j.1.val = 2 then w₂ else γ
     minEigenvalue (weightedOneToManyStateMatrix_isHermitian ce1TwoLeaders w ce1Leaders
@@ -1006,6 +1041,24 @@ theorem ce2SharedConfig_nonCollinear {i j k : Fin 4} (hij : i ≠ j) (hjk : j �
     exact areNonParallel_of_det_ne_zero
       (by simp [ce2SharedConfig, vec2_apply_zero, vec2_apply_one])
 
+theorem ce2SharedConfig_isOrderedLFFAssumption1 :
+    IsOrderedLFFAssumption ce2Graph1 (bearingFunction ce2Graph1 ce2SharedConfig) := by
+  refine ⟨isOrderedLFFGraph_ce2Graph1, ⟨ce2SharedConfig, ce2SharedConfig_wellDefined1, rfl⟩,
+    ce2SharedConfig, ce2SharedConfig_wellDefined1, rfl, fun i j k _ hij hik hjk ↦ ?_⟩
+  have hij_ne : i ≠ j := fun h ↦ by subst h; exact isOrderedLFFGraph_ce2Graph1.isLoopless i hij
+  have hik_ne : i ≠ k := fun h ↦ by subst h; exact isOrderedLFFGraph_ce2Graph1.isLoopless i hik
+  exact areNonParallel_sub_iff_not_collinear.mp
+    (ce2SharedConfig_nonCollinear hij_ne hjk hik_ne)
+
+theorem ce2SharedConfig_isOrderedLFFAssumption2 :
+    IsOrderedLFFAssumption ce2Graph2 (bearingFunction ce2Graph2 ce2SharedConfig) := by
+  refine ⟨isOrderedLFFGraph_ce2Graph2, ⟨ce2SharedConfig, ce2SharedConfig_wellDefined2, rfl⟩,
+    ce2SharedConfig, ce2SharedConfig_wellDefined2, rfl, fun i j k _ hij hik hjk ↦ ?_⟩
+  have hij_ne : i ≠ j := fun h ↦ by subst h; exact isOrderedLFFGraph_ce2Graph2.isLoopless i hij
+  have hik_ne : i ≠ k := fun h ↦ by subst h; exact isOrderedLFFGraph_ce2Graph2.isLoopless i hik
+  exact areNonParallel_sub_iff_not_collinear.mp
+    (ce2SharedConfig_nonCollinear hij_ne hjk hik_ne)
+
 theorem ce2SharedConfig_bearing_agree
     (e : { e : Fin 4 × Fin 4 // ce2Graph1.Adj e.1 e.2 }) :
     bearingFunction ce2Graph2 ce2SharedConfig ⟨e.1, ce2Graph1_le_ce2Graph2 e.2⟩ =
@@ -1100,12 +1153,13 @@ theorem ce2_shared_minEigenvalue_eq :
       linarith
   rw [h1, h2]
 
-/-- Wider-scale planar configuration `p_0 = (10, 0), p_1 = (0, 10), p_2 = (-10, 0), p_3 = (0, 0)`
-for `ce2Graph2` whose target bearings differ from `ce2SharedConfig`. -/
+/-- Wider-scale non-collinear planar configuration `p_0 = (10, 0), p_1 = (0, 10),
+p_2 = (-10, -1), p_3 = (0, 0)` for `ce2Graph2` whose target bearings differ from
+`ce2SharedConfig` and which satisfies full Assumption 2. -/
 @[expose] noncomputable def ce2ScaledConfig : Fin 4 → EuclideanSpace ℝ (Fin 2)
   | 0 => vec2 10 0
   | 1 => vec2 0 10
-  | 2 => vec2 (-10) 0
+  | 2 => vec2 (-10) (-1)
   | 3 => vec2 0 0
 
 /-- Definitional unfolding of `ce2ScaledConfig`. -/
@@ -1113,7 +1167,7 @@ lemma ce2ScaledConfig_def :
     ce2ScaledConfig = fun i : Fin 4 ↦ match i with
       | 0 => vec2 10 0
       | 1 => vec2 0 10
-      | 2 => vec2 (-10) 0
+      | 2 => vec2 (-10) (-1)
       | 3 => vec2 0 0 := by
   funext i
   fin_cases i <;> rfl
@@ -1134,17 +1188,35 @@ theorem ce2ScaledConfig_wellDefined2 : IsWellDefinedConfig ce2Graph2 ce2ScaledCo
        | (have hfalse : False := by norm_num at h1
           exact hfalse))
 
+theorem ce2ScaledConfig_nonCollinear {i j k : Fin 4} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
+    AreNonParallel (ce2ScaledConfig j - ce2ScaledConfig i)
+      (ce2ScaledConfig k - ce2ScaledConfig i) := by
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> simp at hij hjk hik
+  all_goals
+    exact areNonParallel_of_det_ne_zero
+      (by simp only [ce2ScaledConfig, vec2_apply_zero, vec2_apply_one, PiLp.sub_apply]; norm_num)
+
+theorem ce2ScaledConfig_isOrderedLFFAssumption :
+    IsOrderedLFFAssumption ce2Graph2 (bearingFunction ce2Graph2 ce2ScaledConfig) := by
+  refine ⟨isOrderedLFFGraph_ce2Graph2, ⟨ce2ScaledConfig, ce2ScaledConfig_wellDefined2, rfl⟩,
+    ce2ScaledConfig, ce2ScaledConfig_wellDefined2, rfl, fun i j k _ hij hik hjk ↦ ?_⟩
+  have hij_ne : i ≠ j := fun h ↦ by subst h; exact isOrderedLFFGraph_ce2Graph2.isLoopless i hij
+  have hik_ne : i ≠ k := fun h ↦ by subst h; exact isOrderedLFFGraph_ce2Graph2.isLoopless i hik
+  exact areNonParallel_sub_iff_not_collinear.mp
+    (ce2ScaledConfig_nonCollinear hij_ne hjk hik_ne)
+
 theorem ce2ScaledConfig_nonCollinear_backbone :
     AreNonParallel (ce2ScaledConfig 0 - ce2ScaledConfig 2)
       (ce2ScaledConfig 1 - ce2ScaledConfig 2) ∧
     AreNonParallel (ce2ScaledConfig 0 - ce2ScaledConfig 3)
       (ce2ScaledConfig 1 - ce2ScaledConfig 3) :=
-  ⟨areNonParallel_of_det_ne_zero (by simp [ce2ScaledConfig, vec2_apply_zero, vec2_apply_one]),
-   areNonParallel_of_det_ne_zero (by simp [ce2ScaledConfig, vec2_apply_zero, vec2_apply_one])⟩
+  ⟨ce2ScaledConfig_nonCollinear (by decide) (by decide) (by decide),
+   ce2ScaledConfig_nonCollinear (by decide) (by decide) (by decide)⟩
 
-/-- Counterexample to the unconstrained statement of Section 3.2 Corollary 2: comparing two
-ordered LFF formations `(G₁, g₁)` and `(G₂, g₂)` with `G₁ ⊂ G₂` without requiring shared target
-bearings/scale can yield a strictly smaller convergence rate for `(G₂, g₂)` (`≤ 1/10 < 1`). -/
+/-- Counterexample to the unconstrained statement of Section 3.2 Corollary 2
+(`tex/extended-LFF.tex:243-245`): comparing two ordered LFF formations `(G₁, g₁)` and
+`(G₂, g₂)` with `G₁ ⊂ G₂` both satisfying Assumption 2 without requiring shared target
+bearings/scale can yield a strictly smaller convergence rate for `(G₂, g₂)` (`< 1`). -/
 theorem ce2_unconstrained_minEigenvalue_lt :
     minEigenvalue (subsystemLyapunovMatrix_isHermitian ce2Graph2 ce2ScaledConfig 3) <
       minEigenvalue (subsystemLyapunovMatrix_isHermitian ce2Graph1 ce2SharedConfig 3) := by
@@ -1157,8 +1229,15 @@ theorem ce2_unconstrained_minEigenvalue_lt :
     · refine le_minEigenvalue_of_mul_norm_sq_le _ fun v ↦ ?_
       rw [ce2SharedConfig_M1_eq_one, Matrix.one_mulVec, one_mul, ← real_inner_self_eq_norm_sq,
         EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
-  have hM2 : subsystemLyapunovMatrix ce2Graph2 ce2ScaledConfig 3 =
-      !![(1 / 10 : ℝ), 0; 0, (1 / 5 : ℝ)] := by
+  let v : EuclideanSpace ℝ (Fin 2) := vec2 1 0
+  have hv_norm : ‖v‖ ^ 2 = 1 := by
+    rw [norm_sq_vec2]
+    norm_num
+  have hray := minEigenvalue_mul_norm_sq_le
+    (subsystemLyapunovMatrix_isHermitian ce2Graph2 ce2ScaledConfig 3) v
+  rw [hv_norm, mul_one] at hray
+  have hsum : v.ofLp ⬝ᵥ (subsystemLyapunovMatrix ce2Graph2 ce2ScaledConfig 3 *ᵥ v.ofLp) =
+      1 / 10 + ‖vec2 (-10) (-1)‖⁻¹ * (1 / 101) := by
     classical
     rw [subsystemLyapunovMatrix_def, Fin.sum_univ_four]
     have h20 : ce2Graph2.Adj 3 0 := by decide
@@ -1170,7 +1249,7 @@ theorem ce2_unconstrained_minEigenvalue_lt :
       ext k; fin_cases k <;> simp [ce2ScaledConfig, vec2_apply_zero, vec2_apply_one]
     have hd1 : ce2ScaledConfig 1 - ce2ScaledConfig 3 = vec2 0 10 := by
       ext k; fin_cases k <;> simp [ce2ScaledConfig, vec2_apply_zero, vec2_apply_one]
-    have hd2 : ce2ScaledConfig 2 - ce2ScaledConfig 3 = vec2 (-10) 0 := by
+    have hd2 : ce2ScaledConfig 2 - ce2ScaledConfig 3 = vec2 (-10) (-1) := by
       ext k; fin_cases k <;> simp [ce2ScaledConfig, vec2_apply_zero, vec2_apply_one]
     have hn0 : ‖vec2 10 0‖ = 10 := by
       have hsq : ‖vec2 10 0‖ ^ 2 = 10 ^ 2 := by rw [norm_sq_vec2]; norm_num
@@ -1178,23 +1257,31 @@ theorem ce2_unconstrained_minEigenvalue_lt :
     have hn1 : ‖vec2 0 10‖ = 10 := by
       have hsq : ‖vec2 0 10‖ ^ 2 = 10 ^ 2 := by rw [norm_sq_vec2]; norm_num
       exact (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp hsq
-    have hn2 : ‖vec2 (-10) 0‖ = 10 := by
-      have hsq : ‖vec2 (-10) 0‖ ^ 2 = 10 ^ 2 := by rw [norm_sq_vec2]; norm_num
-      exact (sq_eq_sq₀ (norm_nonneg _) (by norm_num)).mp hsq
-    rw [hd0, hd1, hd2, hn0, hn1, hn2, projMatrix_vec2 (by norm_num),
+    rw [hd0, hd1, hd2, hn0, hn1, projMatrix_vec2 (by norm_num),
       projMatrix_vec2 (by norm_num), projMatrix_vec2 (by norm_num)]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp; norm_num
-  have h2le : minEigenvalue (subsystemLyapunovMatrix_isHermitian ce2Graph2 ce2ScaledConfig 3) ≤
-      1 / 10 := by
-    refine minEigenvalue_le_of_mulVec_eq _ (vec2_ne_zero_of_sq_add_sq_ne_zero (x := 1) (y := 0)
-      (by norm_num)) ?_
-    rw [hM2]
-    ext k
-    fin_cases k <;>
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, vec2_apply_zero, vec2_apply_one]
+    simp only [v, dotProduct, Matrix.mulVec, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+      Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue, vec2_apply_zero, vec2_apply_one]
+    norm_num
+  have hnorm_ge : (1 : ℝ) ≤ ‖vec2 (-10) (-1)‖ := by
+    have hsq : (1 : ℝ) ^ 2 ≤ ‖vec2 (-10) (-1)‖ ^ 2 := by
+      rw [norm_sq_vec2]
+      norm_num
+    exact (sq_le_sq₀ (by norm_num) (norm_nonneg _)).mp hsq
+  have hinv_le : ‖vec2 (-10) (-1)‖⁻¹ ≤ 1 :=
+    inv_le_one_of_one_le₀ hnorm_ge
+  have hlt : 1 / 10 + ‖vec2 (-10) (-1)‖⁻¹ * (1 / 101) < 1 := by
+    nlinarith
   linarith
 
 end ErrataCounterexamples
+
+attribute [nolint defsWithUnderscore]
+  digraphOfEdges fig1BadEdges fig1BadGraph fig1GoodEdges fig1GoodGraph vec2
+  oneToManyStarGraph ex6DesiredBearing ex6TargetFollower ex6Leaders ex8BlackEdges
+  ex8RedEdges ex8OrangeEdges ex8LFFGraph ex8OLFFGraph ex8UnorderedGraph
+  IsEquilibriumTargetBearing ce1Config ce1AltConfig subsystemLyapunovMatrix
+  ce1Leaders ce1TwoLeaders ce2Graph1Edges ce2Graph2Edges ce2Graph1 ce2Graph2
+  ce2SharedConfig ce2ScaledConfig
 
 end Papers.arxiv_2501_12355

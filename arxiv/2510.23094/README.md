@@ -4,8 +4,8 @@ This directory contains a complete Lean 4 formalization of the preprint *The com
 congruences of quasi-Boolean algebras* by Xiaohao Liu, Heyan Wang, and Wenjuan Chen
 (`arXiv:2510.23094v1`). Every definition, lemma, proposition, theorem, corollary, remark, and
 concrete finite algebra example in the compiled source is formalized unconditionally in Lean with
-standard axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom extensions and
-all paper-specific declarations placed inside `namespace Papers.arxiv_2510_23094`.
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiom
+extensions and all paper-specific declarations placed inside `namespace Papers.arxiv_2510_23094`.
 
 ## Formalization Notes
 
@@ -188,4 +188,3 @@ a flat quotient $\mathbf{Q}/\tau$ into whose direct product $\mathbf{Q}$ embeds 
 | Section 4: The standard completeness of QB-algebras (lines 474–546) | `Papers/arxiv_2510_23094/Completeness.lean` | First-order algebraic signature `langQB` over `FirstOrder.Language`, flat normal-form evaluation and standard completeness $\mathbb{FQB} \models p \approx q \iff \mathbf{F}_3 \models p \approx q$ (Theorem 4.1), Boolean completeness $\mathbb{B} \models p \approx q \iff \mathbf{2} \models p \approx q$ (Lemma 4.1), `QB`-algebra standard completeness with respect to $\mathbf{4}$ and $\bar{\mathbf{4}}$ (Theorem 4.2, Remark 4.2), and Birkhoff `HSP` variety generation for $\mathbb{FQB}$, $\mathbb{B}$, and $\mathbb{QB}$ (Remarks 4.1–4.2). |
 | Section 5: Congruences on QB-algebras — Part 1 (lines 548–624) | `Papers/arxiv_2510_23094/CongruenceExtension.lean` | Subalgebras `QBSubalgebra`, congruence restriction, and the congruence extension property `HasCEP`; CEP for $\mathbb{B}$ (Lemma 5.1) and $\mathbb{FQB}$ (Lemma 5.2); subdirect congruence factorization across $\mathbf{Q}/\chi \times \mathbf{Q}/\tau$ and subalgebra quotient embeddings (Lemmas 5.3–5.5); CEP for the variety $\mathbb{QB}$ (Theorem 5.1); and explicit extension witness on $\mathbf{4} \le \mathbf{6}$ (Example 5.1). |
 | Section 5: Congruences on QB-algebras — Part 2 (lines 625–919) | `Papers/arxiv_2510_23094/CongruenceDecomposition.lean` | Pointwise congruence extensions $\theta_{x, y}$ in the non-flat and flat cases (Lemmas 5.6–5.7, Propositions 5.1–5.2, Remarks 5.1–5.2, Corollary 5.1), flat congruence decomposition (Proposition 5.3), complete `(C1)–(C3)` synthesis and converse decomposition of congruences on non-flat `QB`-algebras (Lemma 5.8, Propositions 5.4–5.6, Remark 5.3), and concrete congruence decompositions on $\mathbf{4}$, $\mathbf{F}_3$, and $\mathbf{6}$ (Examples 5.2–5.4, Remarks 5.4–5.5). |
-| Paper Umbrella | `Papers/arxiv_2510_23094.lean` | Public re-export of all five modules. |

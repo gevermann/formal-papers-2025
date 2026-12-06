@@ -28,9 +28,9 @@ Courchesne and Sébastien Tremblay, *Binary Representation in Multicomplex and C
   `λ = 1` and signature `(a, b)` (Definition 17).
 - `sum_even_choose_eq_two_pow`, `sum_odd_choose_eq_two_pow`, `odd_choose_paper_bound_ne`,
   `odd_choose_three_counterexample`, `card_preMulticomplex_sq_neg_one`,
-  `card_preMulticomplex_sq_one`, `preMulticomplex_complex_equiv_real`,
-  `preMulticomplex_real_equiv_imag`, `preMulticomplex_imag_equiv_complex`,
-  `preMulticomplex_complex_equiv_imag`: binomial parity identities, basis square-sign counts, and
+  `card_preMulticomplex_sq_one`, `preMulticomplexComplexEquivReal`,
+  `preMulticomplexRealEquivImag`, `preMulticomplexImagEquivComplex`,
+  `preMulticomplexComplexEquivImag`: binomial parity identities, basis square-sign counts, and
   the equivalence chain `𝕄_{a,b}(ℂ) ≃ₐ[ℝ] 𝕄_{a,b+1}(ℝ) ≃ₐ[ℝ] 𝕄_{0,a+b+1}(ℝ) ≃ₐ[ℝ] 𝕄_{0,a+b}(ℂ)`
   and `𝕄_{a,b}(ℂ) ≃ₐ[ℂ] 𝕄_{0,a+b}(ℂ)` (Theorem 18).
 - `MultiperplexSpace`, `MulticomplexSpace`, `multiperplexSpaceEquivMultiperplex`,
@@ -45,9 +45,9 @@ Courchesne and Sébastien Tremblay, *Binary Representation in Multicomplex and C
 - `main.tex:584-615` (Theorem 18):
   `sum_even_choose_eq_two_pow`, `sum_odd_choose_eq_two_pow`, `odd_choose_paper_bound_ne`,
   `odd_choose_three_counterexample`, `card_preMulticomplex_sq_neg_one`,
-  `card_preMulticomplex_sq_one`, `preMulticomplex_complex_equiv_real`,
-  `preMulticomplex_real_equiv_imag`, `preMulticomplex_imag_equiv_complex`,
-  `preMulticomplex_complex_equiv_imag`.
+  `card_preMulticomplex_sq_one`, `preMulticomplexComplexEquivReal`,
+  `preMulticomplexRealEquivImag`, `preMulticomplexImagEquivComplex`,
+  `preMulticomplexComplexEquivImag`.
 - `main.tex:618-624` (Definition 19): `MultiperplexSpace`, `MulticomplexSpace`,
   `multiperplexSpaceEquivMultiperplex`, `multicomplexSpaceEquivMulticomplex`.
 
@@ -61,7 +61,7 @@ final term `l = k` (`\binom{2k+1}{2k+1} = 1`), giving `2^{m-1} - 1` instead of `
 (`sum_odd_choose_eq_two_pow`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_23369
 
@@ -624,7 +624,7 @@ private lemma bitXor_finCongr_half (n m : ℕ) (h : n + 1 = m) (hi₁ hi₂ : Bo
   · cases hi₁ <;> cases hi₂ <;> simp
 
 /-- Real algebra isomorphism `𝕄_{a,b}(ℂ) ≃ₐ[ℝ] 𝕄_{a,b+1}(ℝ)`. -/
-noncomputable def preMulticomplex_complex_equiv_real (a b : ℕ) :
+noncomputable def preMulticomplexComplexEquivReal (a b : ℕ) :
     PreMulticomplex ℂ a b ≃ₐ[ℝ] PreMulticomplex ℝ a (b + 1) :=
   let hdim : (a + b) + 1 = a + (b + 1) := by omega
   let eIdx : Fin (2 ^ (a + (b + 1))) ≃ Fin (2 ^ ((a + b) + 1)) := finCongr (by rw [hdim])
@@ -1024,7 +1024,7 @@ def twistIndexEquiv (a b : ℕ) : Fin (2 ^ (0 + (a + b + 1))) ≃ Fin (2 ^ (a + 
       (fun r : Fin (0 + (a + b + 1)) ↦ bin (a + (b + 1)) q ⟨r.1, by omega⟩)) ⟨k.1, by omega⟩)
 
 /-- Real algebra isomorphism `𝕄_{a,b+1}(ℝ) ≃ₐ[ℝ] 𝕄_{0,a+b+1}(ℝ)`. -/
-noncomputable def preMulticomplex_real_equiv_imag (a b : ℕ) :
+noncomputable def preMulticomplexRealEquivImag (a b : ℕ) :
     PreMulticomplex ℝ a (b + 1) ≃ₐ[ℝ] PreMulticomplex ℝ 0 (a + b + 1) :=
   let cm : CommMonoid (PreMulticomplex ℝ a (b + 1)) :=
     { (inferInstance : Monoid _) with mul_comm := modelHypercomplex_mul_comm }
@@ -1160,12 +1160,12 @@ noncomputable def preMulticomplex_real_equiv_imag (a b : ℕ) :
       rw [hleft_eq, hmid_eq, hright_eq]
 
 /-- Real algebra isomorphism `𝕄_{0,a+b+1}(ℝ) ≃ₐ[ℝ] 𝕄_{0,a+b}(ℂ)`. -/
-noncomputable def preMulticomplex_imag_equiv_complex (a b : ℕ) :
+noncomputable def preMulticomplexImagEquivComplex (a b : ℕ) :
     PreMulticomplex ℝ 0 (a + b + 1) ≃ₐ[ℝ] PreMulticomplex ℂ 0 (a + b) :=
-  (preMulticomplex_complex_equiv_real 0 (a + b)).symm
+  (preMulticomplexComplexEquivReal 0 (a + b)).symm
 
 /-- Complex algebra isomorphism `𝕄_{a,b}(ℂ) ≃ₐ[ℂ] 𝕄_{0,a+b}(ℂ)`. -/
-noncomputable def preMulticomplex_complex_equiv_imag (a b : ℕ) :
+noncomputable def preMulticomplexComplexEquivImag (a b : ℕ) :
     PreMulticomplex ℂ a b ≃ₐ[ℂ] PreMulticomplex ℂ 0 (a + b) :=
   let cm : CommMonoid (PreMulticomplex ℂ a b) :=
     { (inferInstance : Monoid _) with mul_comm := modelHypercomplex_mul_comm }

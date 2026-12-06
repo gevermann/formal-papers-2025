@@ -26,13 +26,13 @@ import Papers.arxiv_2504_13533.SpectrumP0
 /-!
 # Spectral gap bounds for small `N`: `γ = 0`, `γ = 1`, and polynomial lower bounds
 
-This module formalizes Section 4 of the paper together with Lemma `\label{CONJMAIN1}` from
+This module formalizes Section 4 of the paper together with Lemma 2.6 from
 Section 2 under standard Lean axioms. It first provides general infinite-product convergence and
 monotonicity helpers for `∏' i, (1 - a i)` and a general inductive product principle for
 `spectralGap`, then proves the sharp uniform lower bound for `γ = 0` (Theorem
-`\label{GAMZERGAP}`), Sasada's uniform lower bound for `γ = 1` (Theorem `\label{GAMONEGAP}`), the
+Theorem 4.1), Sasada's uniform lower bound for `γ = 1` (Theorem 4.3), the
 weight comparison between `G_{γ,N}` and `G_{1,N}`, and the polynomial lower bound
-`Δ_{γ,N} ≥ C N ^ (γ - 1)` for all `γ ∈ [0, 1]` and `N ≥ 3` (Lemma `\label{CONJMAIN1}`), implying
+`Δ_{γ,N} ≥ C N ^ (γ - 1)` for all `γ ∈ [0, 1]` and `N ≥ 3` (Lemma 2.6), implying
 strict positivity `Δ_{γ,N} > 0` for all `γ ∈ [0, 1]` and `N ≥ 2`.
 
 ## Main declarations
@@ -44,15 +44,15 @@ strict positivity `Δ_{γ,N} > 0` for all `γ ∈ [0, 1]` and `N ≥ 2`.
 * `Papers.«arxiv-2504.13533».spectralGap_ge_mul_prod_Ioc`: iterated inductive lower bound on
   `Δ_{γ,N}` starting from any `N₀ ≥ 2`.
 * `Papers.«arxiv-2504.13533».reducedGap_zero_ge` and
-  `Papers.«arxiv-2504.13533».spectralGap_zero_ge`: Theorem `\label{GAMZERGAP}`
+  `Papers.«arxiv-2504.13533».spectralGap_zero_ge`: Theorem 4.1
   (`Γ_{0,N} ≥ 1 - 1 / N - 2 / N ^ 2 > 0` and `Δ_{0,N} ≥ (2 / 3) * (N + 1) / (N - 1) ≥ 2 / 3`).
 * `Papers.«arxiv-2504.13533».reducedGap_one_ge` and
-  `Papers.«arxiv-2504.13533».spectralGap_one_ge`: Theorem `\label{GAMONEGAP}`
+  `Papers.«arxiv-2504.13533».spectralGap_one_ge`: Theorem 4.3
   (`Γ_{1,N} ≥ 1 - 1 / (N - 1) - 2 / (N * (N - 1)) > 0` and
   `Δ_{1,N} ≥ 4 * ∏' j, (1 - 3 / (j + 2) ^ 2) > 0`).
 * `Papers.«arxiv-2504.13533».reducedGap_poly_lower_bound`: intermediate lower bound
   `Γ_{γ,N} ≥ (N / (N - 1)) ^ (γ - 2) * (1 - 3 / (N - 1) ^ 2)`.
-* `Papers.«arxiv-2504.13533».spectralGap_poly_lower_bound`: Lemma `\label{CONJMAIN1}`
+* `Papers.«arxiv-2504.13533».spectralGap_poly_lower_bound`: Lemma 2.6
   (`∃ C > 0, ∀ N ≥ 3, C * N ^ (γ - 1) ≤ Δ_{γ,N}`).
 * `Papers.«arxiv-2504.13533».spectralGap_pos`: strict positivity `0 < Δ_{γ,N}` for all
   `γ ∈ [0, 1]` and `N ≥ 2`.
@@ -60,14 +60,14 @@ strict positivity `Δ_{γ,N} > 0` for all `γ ∈ [0, 1]` and `N ≥ 2`.
 ## Source correspondence
 
 From `arXiv:2504.13533v2` (`SESGv2.tex`, Sections 2 and 4):
-* Theorem `\label{GAMZERGAP}` (`\label{GAMZERGAP0}`) -> `reducedGap_zero_bound_pos`,
+* Theorem 4.1 (Eq. (4.1)) -> `reducedGap_zero_bound_pos`,
   `reducedGap_zero_ge`, `reducedGap_zero_pos`, `spectralGap_zero_ge`,
   `spectralGap_zero_ge_two_thirds`.
-* Theorem `\label{GAMONEGAP}` -> `reducedGap_one_bound_pos`, `reducedGap_one_ge`,
+* Theorem 4.3 -> `reducedGap_one_bound_pos`, `reducedGap_one_ge`,
   `reducedGap_one_pos`, `spectralGap_one_const_pos`, `spectralGap_one_ge`.
 * Comparison between `G_{γ,N}` and `G_{1,N}` (Section 4) -> `sliceWeight_ge_ratio_mul_one`,
   `reducedForm_ge_ratio_mul_reducedForm_one`, `reducedGap_ge_ratio_mul_reducedGap_one`.
-* Lemma `\label{CONJMAIN1}` (`\label{SMNJK!2}`) -> `reducedGap_poly_lower_bound`,
+* Lemma 2.6 (Eq. (2.15)) -> `reducedGap_poly_lower_bound`,
   `reducedGap_pos`, `spectralGap_poly_lower_bound_explicit`, `spectralGap_poly_lower_bound`,
   `spectralGap_pos`, `spectralGap_pos_of_energy`.
 
@@ -129,7 +129,7 @@ private theorem Ioc_succ_eq_insert {a k : ℕ} (hk : a ≤ k) :
     Finset.Ioc a (k + 1) = insert (k + 1) (Finset.Ioc a k) := by
   ext j; simp only [Finset.mem_Ioc, Finset.mem_insert]; omega
 
-/-- Iterated inductive lower bound on `spectralGap` from `\label{red1}`: if
+/-- Iterated inductive lower bound on `spectralGap` from Eq. (2.11): if
 `0 ≤ b j ≤ (j / (j - 1)) * Γ_{γ,j}` for every `N₀ < j ≤ N`, then
 `Δ_{γ,N₀} * ∏ j ∈ Finset.Ioc N₀ N, b j ≤ Δ_{γ,N}`. -/
 theorem spectralGap_ge_mul_prod_Ioc {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
@@ -243,12 +243,12 @@ private theorem prod_telescoping_rpow (γ : ℝ) {N : ℕ} (hN : 2 ≤ N) :
 
 end PrivateHelpers
 
-/-! ### Theorem `\label{GAMZERGAP}`: sharp spectral gap for `γ = 0` -/
+/-! ### Theorem 4.1: sharp spectral gap for `γ = 0` -/
 
 section GammaZero
 
 /-- Strict positivity of the lower bound `1 - 1 / N - 2 / N ^ 2` for `3 ≤ N`
-(Theorem `\label{GAMZERGAP}`). -/
+(Theorem 4.1). -/
 theorem reducedGap_zero_bound_pos {N : ℕ} (hN : 3 ≤ N) :
     0 < 1 - 1 / (N : ℝ) - 2 / ((N : ℝ) ^ 2) := by
   have h3 : (3 : ℝ) ≤ N := Nat.cast_le.mpr hN
@@ -259,7 +259,7 @@ theorem reducedGap_zero_bound_pos {N : ℕ} (hN : 3 ≤ N) :
   rw [hfac]
   exact div_pos (mul_pos (by linarith) (by linarith)) (sq_pos_of_pos hNpos)
 
-/-- Theorem `\label{GAMZERGAP}`, first estimate (`\label{GAMZERGAP0}`): for all `3 ≤ N`,
+/-- Theorem 4.1, first estimate (Eq. (4.1)): for all `3 ≤ N`,
 `1 - 1 / N - 2 / N ^ 2 ≤ Γ_{0,N}`. -/
 theorem reducedGap_zero_ge {N : ℕ} (hN : 3 ≤ N) :
     1 - 1 / (N : ℝ) - 2 / ((N : ℝ) ^ 2) ≤ reducedGap 0 N (by omega) le_rfl := by
@@ -270,12 +270,12 @@ theorem reducedGap_zero_ge {N : ℕ} (hN : 3 ≤ N) :
   rw [muN_def, hnorm, one_pow, mul_one] at hle
   linarith
 
-/-- Theorem `\label{GAMZERGAP}`: `Γ_{0,N}` is strictly positive for all `3 ≤ N`. -/
+/-- Theorem 4.1: `Γ_{0,N}` is strictly positive for all `3 ≤ N`. -/
 theorem reducedGap_zero_pos {N : ℕ} (hN : 3 ≤ N) :
     0 < reducedGap 0 N (by omega) le_rfl :=
   lt_of_lt_of_le (reducedGap_zero_bound_pos hN) (reducedGap_zero_ge hN)
 
-/-- Theorem `\label{GAMZERGAP}`, second estimate: for all `3 ≤ N`,
+/-- Theorem 4.1, second estimate: for all `3 ≤ N`,
 `(2 / 3) * ((N + 1) / (N - 1)) ≤ Δ_{0,N,1}`. -/
 theorem spectralGap_zero_ge {N : ℕ} (hN : 3 ≤ N) :
     (2 / 3 : ℝ) * (((N : ℝ) + 1) / ((N : ℝ) - 1)) ≤
@@ -305,7 +305,7 @@ theorem spectralGap_zero_ge {N : ℕ} (hN : 3 ≤ N) :
   rw [hΔ2, prod_telescoping_zero hN] at hprod
   linarith
 
-/-- Uniform lower bound `2 / 3 ≤ Δ_{0,N,1}` for all `3 ≤ N` (Theorem `\label{GAMZERGAP}`). -/
+/-- Uniform lower bound `2 / 3 ≤ Δ_{0,N,1}` for all `3 ≤ N` (Theorem 4.1). -/
 theorem spectralGap_zero_ge_two_thirds {N : ℕ} (hN : 3 ≤ N) :
     (2 / 3 : ℝ) ≤ spectralGap 0 N 1 (by omega) le_rfl one_pos := by
   have h3 : (3 : ℝ) ≤ N := Nat.cast_le.mpr hN
@@ -317,12 +317,12 @@ theorem spectralGap_zero_ge_two_thirds {N : ℕ} (hN : 3 ≤ N) :
 
 end GammaZero
 
-/-! ### Theorem `\label{GAMONEGAP}`: uniform spectral gap for `γ = 1` -/
+/-! ### Theorem 4.3: uniform spectral gap for `γ = 1` -/
 
 section GammaOne
 
 /-- Strict positivity of the lower bound `1 - 1 / (N - 1) - 2 / (N * (N - 1))` for `3 ≤ N`
-(Theorem `\label{GAMONEGAP}`). -/
+(Theorem 4.3). -/
 theorem reducedGap_one_bound_pos {N : ℕ} (hN : 3 ≤ N) :
     0 < 1 - 1 / ((N : ℝ) - 1) - 2 / ((N : ℝ) * ((N : ℝ) - 1)) := by
   have h3 : (3 : ℝ) ≤ N := Nat.cast_le.mpr hN
@@ -335,7 +335,7 @@ theorem reducedGap_one_bound_pos {N : ℕ} (hN : 3 ≤ N) :
   rw [hfac]
   exact div_pos (by nlinarith) (mul_pos hNpos hNm1)
 
-/-- Theorem `\label{GAMONEGAP}`, first estimate: for all `3 ≤ N`,
+/-- Theorem 4.3, first estimate: for all `3 ≤ N`,
 `1 - 1 / (N - 1) - 2 / (N * (N - 1)) ≤ Γ_{1,N}`. -/
 theorem reducedGap_one_ge {N : ℕ} (hN : 3 ≤ N) :
     1 - 1 / ((N : ℝ) - 1) - 2 / ((N : ℝ) * ((N : ℝ) - 1)) ≤
@@ -358,18 +358,18 @@ theorem reducedGap_one_ge {N : ℕ} (hN : 3 ≤ N) :
     field_simp [hNpos.ne', hNm1.ne']
   linarith
 
-/-- Theorem `\label{GAMONEGAP}`: `Γ_{1,N}` is strictly positive for all `3 ≤ N`. -/
+/-- Theorem 4.3: `Γ_{1,N}` is strictly positive for all `3 ≤ N`. -/
 theorem reducedGap_one_pos {N : ℕ} (hN : 3 ≤ N) :
     0 < reducedGap 1 N (by omega) zero_le_one :=
   lt_of_lt_of_le (reducedGap_one_bound_pos hN) (reducedGap_one_ge hN)
 
-/-- Strict positivity of the uniform lower-bound constant in Theorem `\label{GAMONEGAP}`:
+/-- Strict positivity of the uniform lower-bound constant in Theorem 4.3:
 `0 < 4 * ∏' j : ℕ, (1 - 3 / (((j + 3 : ℕ) : ℝ) - 1) ^ 2)`. -/
 theorem spectralGap_one_const_pos :
     0 < 4 * ∏' j : ℕ, (1 - 3 / (((j + 3 : ℕ) : ℝ) - 1) ^ 2) :=
   mul_pos (by norm_num) tprod_one_sub_three_div_sq_pos
 
-/-- Theorem `\label{GAMONEGAP}`, second estimate: for all `3 ≤ N`,
+/-- Theorem 4.3, second estimate: for all `3 ≤ N`,
 `4 * ∏' j : ℕ, (1 - 3 / (((j + 3 : ℕ) : ℝ) - 1) ^ 2) ≤ Δ_{1,N,1}`. -/
 theorem spectralGap_one_ge {N : ℕ} (hN : 3 ≤ N) :
     4 * ∏' j : ℕ, (1 - 3 / (((j + 3 : ℕ) : ℝ) - 1) ^ 2) ≤
@@ -494,11 +494,11 @@ theorem reducedGap_ge_ratio_mul_reducedGap_one {γ : ℝ} (hγ : γ ∈ Set.Icc 
 
 end WeightComparison
 
-/-! ### Lemma `\label{CONJMAIN1}`: polynomial lower bound and strict positivity -/
+/-! ### Lemma 2.6: polynomial lower bound and strict positivity -/
 
 section PolynomialLowerBound
 
-/-- Intermediate lower bound in the proof of Lemma `\label{CONJMAIN1}`: for all `3 ≤ N` and
+/-- Intermediate lower bound in the proof of Lemma 2.6: for all `3 ≤ N` and
 `γ ∈ [0, 1]`, `(N / (N - 1)) ^ (γ - 2) * (1 - 3 / (N - 1) ^ 2) ≤ Γ_{γ,N}`. -/
 theorem reducedGap_poly_lower_bound {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
     {N : ℕ} (hN : 3 ≤ N) :
@@ -575,7 +575,7 @@ theorem reducedGap_pos {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) {N : ℕ} (
       (one_sub_three_div_sq_pos hN)
   exact lt_of_lt_of_le hpos (reducedGap_poly_lower_bound hγ hN)
 
-/-- Explicit polynomial lower bound in the proof of Lemma `\label{CONJMAIN1}`: for all
+/-- Explicit polynomial lower bound in the proof of Lemma 2.6: for all
 `γ ∈ [0, 1]` and `2 ≤ N`,
 `((2 / N) ^ (1 - γ) * Δ_{γ,2,1}) * ∏' j, (1 - 3 / (j + 2) ^ 2) =
   (4 * ∏' j, (1 - 3 / (j + 2) ^ 2)) * N ^ (γ - 1) ≤ Δ_{γ,N,1}`. -/
@@ -626,7 +626,7 @@ theorem spectralGap_poly_lower_bound_explicit {γ : ℝ} (hγ : γ ∈ Set.Icc (
         mul_le_mul_of_nonneg_left htail (mul_nonneg (by norm_num) (Real.rpow_nonneg hNpos.le _))
     _ ≤ spectralGap γ N 1 hN hγ.1 one_pos := hprod
 
-/-- Lemma `\label{CONJMAIN1}` (equation `\label{SMNJK!2}`): for all `γ ∈ [0, 1]`, there exists
+/-- Lemma 2.6 (Eq. (2.15)): for all `γ ∈ [0, 1]`, there exists
 `C > 0` such that `C * N ^ (γ - 1) ≤ Δ_{γ,N,1}` for all `3 ≤ N`. -/
 theorem spectralGap_poly_lower_bound (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
     ∃ C > 0, ∀ (N : ℕ) (hN : 3 ≤ N),

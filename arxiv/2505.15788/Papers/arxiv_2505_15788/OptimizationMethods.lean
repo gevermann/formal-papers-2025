@@ -15,6 +15,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Probability.ConditionalProbability
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -29,14 +30,18 @@ from Appendix D of Khatti, Robinson, and Curtis (`arXiv:2505.15788v3`).
 
 ## Main declarations
 * `Papers.arxiv_2505_15788.roteDemographicParityViolation`: rote-learning demographic parity
-  discrepancy `|P(Y = 1 | S = 1) - P(Y = 1 | S = 0)|`.
-* `Papers.arxiv_2505_15788.roteEqualOpportunityViolation`: rote-learning equal opportunity
-  discrepancy `|P(S = 1 | Y = 1) - P(S = 0 | Y = 1)|`.
+  discrepancy `|P(Y = 1 | S = 1) - P(Y = 1 | S = 0)|` (DPVRL).
+* `Papers.arxiv_2505_15788.roteDemographicRepresentationImbalanceViolation`: rote-learning
+  demographic representation imbalance discrepancy `|P(S = 1 | Y = 1) - P(S = 0 | Y = 1)|`
+  (DRIVRL).
 * `Papers.arxiv_2505_15788.roteDisparateImpact`: rote-learning disparate impact ratio
-  `min (p₀ / p₁) (p₁ / p₀)`.
+  `min (p₀ / p₁) (p₁ / p₀)` (DIRL).
 * `Papers.arxiv_2505_15788.sqpSubproblemObj`: quadratic objective `gᵀ d + (1/2) dᵀ H d`.
-* `Papers.arxiv_2505_15788.sqpSubproblem_unique_minimizer`: uniqueness of the QP solution over
-  any convex feasible set when `H` is positive definite.
+* `Papers.arxiv_2505_15788.sqpSubproblem_unique_minimizer`,
+  `Papers.arxiv_2505_15788.sqpSubproblem_exists_minimizer`,
+  `Papers.arxiv_2505_15788.sqpSubproblem_existsUnique_minimizer`, and
+  `Papers.arxiv_2505_15788.sqpSubproblem_feasible_existsUnique_minimizer`: existence and uniqueness
+  of the QP solution over nonempty closed convex feasible sets when `H` is positive definite.
 * `Papers.arxiv_2505_15788.sqpSubproblem_isMinOn_of_kkt`: global optimality of a primal-dual
   solution to the active-set KKT linear system with nonnegative multipliers.
 * `Papers.arxiv_2505_15788.sqpMerit`: `ℓ₁` merit function `τ f + ‖r‖₁`.
@@ -44,10 +49,13 @@ from Appendix D of Khatti, Robinson, and Curtis (`arXiv:2505.15788v3`).
 
 ## Source correspondence
 * `supplementary.tex` Appendix C: `roteDemographicParityViolation`,
-  `roteEqualOpportunityViolation`, `roteDisparateImpact`, `allZeroAccuracy`, `allOneAccuracy`.
+  `roteDemographicRepresentationImbalanceViolation`, `roteDisparateImpact`, `allZeroAccuracy`,
+  `allOneAccuracy`.
 * `supplementary.tex` Appendix D (Algorithms 1–2): `sqpSubproblemObj`,
-  `IsSqpSubproblemFeasible`, `SatisfiesActiveSetKKT`, `sqpSubproblem_unique_minimizer`,
-  `sqpSubproblem_isMinOn_of_kkt`, `sqpMerit`, `movingAvgMerit`.
+  `IsSqpSubproblemFeasible`, `SatisfiesActiveSetKKT`, `sqpSubproblem_exists_minimizer`,
+  `sqpSubproblem_unique_minimizer`, `sqpSubproblem_existsUnique_minimizer`,
+  `sqpSubproblem_feasible_existsUnique_minimizer`, `sqpSubproblem_isMinOn_of_kkt`, `sqpMerit`,
+  `movingAvgMerit`.
 -/
 
 public section
@@ -60,17 +68,31 @@ section DatasetMetrics
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- Rote-learning demographic parity violation `|P(Y = 1 | S = 1) - P(Y = 1 | S = 0)|`. -/
-noncomputable def roteDemographicParityViolation
+/-- Rote-learning demographic parity violation `|P(Y = 1 | S = 1) - P(Y = 1 | S = 0)|`
+(DPVRL, `supplementary.tex` App. C). -/
+@[expose] noncomputable def roteDemographicParityViolation
     (ℙ : MeasureTheory.Measure Ω) (S Y : Ω → Bool) : ℝ :=
   |(ℙ[{ω | Y ω = true} | {ω | S ω = true}]).toReal -
     (ℙ[{ω | Y ω = true} | {ω | S ω = false}]).toReal|
 
-/-- Rote-learning equal opportunity violation `|P(S = 1 | Y = 1) - P(S = 0 | Y = 1)|`. -/
-noncomputable def roteEqualOpportunityViolation
+theorem roteDemographicParityViolation_def
+    (ℙ : MeasureTheory.Measure Ω) (S Y : Ω → Bool) :
+    roteDemographicParityViolation ℙ S Y =
+      |(ℙ[{ω | Y ω = true} | {ω | S ω = true}]).toReal -
+        (ℙ[{ω | Y ω = true} | {ω | S ω = false}]).toReal| := rfl
+
+/-- Rote-learning demographic representation imbalance violation
+`|P(S = 1 | Y = 1) - P(S = 0 | Y = 1)|` (DRIVRL, `supplementary.tex` App. C). -/
+@[expose] noncomputable def roteDemographicRepresentationImbalanceViolation
     (ℙ : MeasureTheory.Measure Ω) (S Y : Ω → Bool) : ℝ :=
   |(ℙ[{ω | S ω = true} | {ω | Y ω = true}]).toReal -
     (ℙ[{ω | S ω = false} | {ω | Y ω = true}]).toReal|
+
+theorem roteDemographicRepresentationImbalanceViolation_def
+    (ℙ : MeasureTheory.Measure Ω) (S Y : Ω → Bool) :
+    roteDemographicRepresentationImbalanceViolation ℙ S Y =
+      |(ℙ[{ω | S ω = true} | {ω | Y ω = true}]).toReal -
+        (ℙ[{ω | S ω = false} | {ω | Y ω = true}]).toReal| := rfl
 
 /-- Rote-learning disparate impact `min (p₀ / p₁) (p₁ / p₀)` from group positive label rates. -/
 @[expose] noncomputable def roteDisparateImpact (p₀ p₁ : ℝ) : ℝ :=
@@ -84,14 +106,24 @@ theorem le_roteDisparateImpact_iff {p₀ p₁ δ : ℝ} (hp₀ : 0 < p₀) (hp�
   rw [roteDisparateImpact_def, le_min_iff, le_div_iff₀ hp₁, le_div_iff₀ hp₀]
 
 /-- Constant all-zero prediction accuracy `P(Y = 0) / (P(Y = 0) + P(Y = 1))`. -/
-noncomputable def allZeroAccuracy (ℙ : MeasureTheory.Measure Ω) (Y : Ω → Bool) : ℝ :=
+@[expose] noncomputable def allZeroAccuracy (ℙ : MeasureTheory.Measure Ω) (Y : Ω → Bool) : ℝ :=
   (ℙ {ω | Y ω = false}).toReal /
     ((ℙ {ω | Y ω = false}).toReal + (ℙ {ω | Y ω = true}).toReal)
 
+theorem allZeroAccuracy_def (ℙ : MeasureTheory.Measure Ω) (Y : Ω → Bool) :
+    allZeroAccuracy ℙ Y =
+      (ℙ {ω | Y ω = false}).toReal /
+        ((ℙ {ω | Y ω = false}).toReal + (ℙ {ω | Y ω = true}).toReal) := rfl
+
 /-- Constant all-one prediction accuracy `P(Y = 1) / (P(Y = 0) + P(Y = 1))`. -/
-noncomputable def allOneAccuracy (ℙ : MeasureTheory.Measure Ω) (Y : Ω → Bool) : ℝ :=
+@[expose] noncomputable def allOneAccuracy (ℙ : MeasureTheory.Measure Ω) (Y : Ω → Bool) : ℝ :=
   (ℙ {ω | Y ω = true}).toReal /
     ((ℙ {ω | Y ω = false}).toReal + (ℙ {ω | Y ω = true}).toReal)
+
+theorem allOneAccuracy_def (ℙ : MeasureTheory.Measure Ω) (Y : Ω → Bool) :
+    allOneAccuracy ℙ Y =
+      (ℙ {ω | Y ω = true}).toReal /
+        ((ℙ {ω | Y ω = false}).toReal + (ℙ {ω | Y ω = true}).toReal) := rfl
 
 theorem allZeroAccuracy_add_allOneAccuracy {ℙ : MeasureTheory.Measure Ω} {Y : Ω → Bool}
     (hpos : 0 < (ℙ {ω | Y ω = false}).toReal + (ℙ {ω | Y ω = true}).toReal) :
@@ -116,6 +148,11 @@ theorem sqpSubproblemObj_def {n : ℕ} (g : Fin n → ℝ) (H : Matrix (Fin n) (
 def IsSqpSubproblemFeasible {m n : ℕ} (J : Matrix (Fin m) (Fin n) ℝ)
     (r : Fin m → ℝ) (d : Fin n → ℝ) : Prop :=
   ∀ i : Fin m, J.mulVec d i ≤ -r i
+
+theorem isSqpSubproblemFeasible_iff {m n : ℕ} (J : Matrix (Fin m) (Fin n) ℝ)
+    (r : Fin m → ℝ) (d : Fin n → ℝ) :
+    IsSqpSubproblemFeasible J r d ↔ ∀ i : Fin m, J.mulVec d i ≤ -r i :=
+  Iff.rfl
 
 theorem convex_isSqpSubproblemFeasible {m n : ℕ} (J : Matrix (Fin m) (Fin n) ℝ)
     (r : Fin m → ℝ) :
@@ -228,11 +265,187 @@ theorem sqpSubproblem_unique_minimizer {n : ℕ} {g : Fin n → ℝ}
     linarith
   exact not_lt_of_ge (hmin₁ _ hmid_mem) hstrict
 
-/-- Active-set KKT linear system `H d + J_Aᵀ y = -g` and `J_A d = -r_A`. -/
+private lemma continuous_sum {ι α : Type*} [TopologicalSpace α]
+    (s : Finset ι) (f : ι → α → ℝ) (hf : ∀ i ∈ s, Continuous (f i)) :
+    Continuous (fun x => ∑ i ∈ s, f i x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using continuous_const
+  | @insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).add
+      (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
+
+theorem isClosed_isSqpSubproblemFeasible {m n : ℕ} (J : Matrix (Fin m) (Fin n) ℝ)
+    (r : Fin m → ℝ) :
+    IsClosed {d : Fin n → ℝ | IsSqpSubproblemFeasible J r d} := by
+  have hset : {d : Fin n → ℝ | IsSqpSubproblemFeasible J r d} =
+      ⋂ i : Fin m, {d : Fin n → ℝ | J.mulVec d i ≤ -r i} := by
+    ext d
+    simp [IsSqpSubproblemFeasible]
+  rw [hset]
+  refine isClosed_iInter fun i => ?_
+  have hcont : Continuous (fun d : Fin n → ℝ => J.mulVec d i) := by
+    simp only [Matrix.mulVec, dotProduct]
+    exact continuous_sum _ _ fun j _ => continuous_const.mul (continuous_apply j)
+  exact isClosed_le hcont continuous_const
+
+private lemma continuous_quadForm {n : ℕ} (H : Matrix (Fin n) (Fin n) ℝ) :
+    Continuous (fun d : Fin n → ℝ => dotProduct d (H.mulVec d)) := by
+  simp only [dotProduct, Matrix.mulVec]
+  exact continuous_sum _ _ fun i _ =>
+    (continuous_apply i).mul (continuous_sum _ _ fun j _ =>
+      continuous_const.mul (continuous_apply j))
+
+private lemma continuous_sqpSubproblemObj {n : ℕ} (g : Fin n → ℝ)
+    (H : Matrix (Fin n) (Fin n) ℝ) :
+    Continuous (sqpSubproblemObj g H) := by
+  have hlin : Continuous (fun d : Fin n → ℝ => dotProduct g d) := by
+    simp only [dotProduct]
+    exact continuous_sum _ _ fun i _ => continuous_const.mul (continuous_apply i)
+  have hquad : Continuous (fun d : Fin n → ℝ => (1 / 2 : ℝ) * dotProduct d (H.mulVec d)) :=
+    continuous_const.mul (continuous_quadForm H)
+  have heq : sqpSubproblemObj g H =
+      fun d => dotProduct g d + (1 / 2 : ℝ) * dotProduct d (H.mulVec d) := rfl
+  rw [heq]
+  exact hlin.add hquad
+
+/-- Existence of an optimal solution to the SQP QP subproblem over any nonempty closed feasible
+set when the Hessian `H` is positive definite. -/
+theorem sqpSubproblem_exists_minimizer {n : ℕ} (g : Fin n → ℝ)
+    {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.PosDef)
+    {S : Set (Fin n → ℝ)} (hS_closed : IsClosed S) (hS_ne : S.Nonempty) :
+    ∃ d ∈ S, ∀ d' ∈ S, sqpSubproblemObj g H d ≤ sqpSubproblemObj g H d' := by
+  by_cases hn : n = 0
+  · subst hn
+    obtain ⟨d₀, hd₀⟩ := hS_ne
+    exact ⟨d₀, hd₀, fun d' _ => by rw [Subsingleton.elim d' d₀]⟩
+  · let i₀ : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
+    let v₀ : Fin n → ℝ := fun _ => 1
+    have hv₀ : ‖v₀‖ = 1 := by
+      refine le_antisymm ?_ ?_
+      · rw [pi_norm_le_iff_of_nonneg zero_le_one]
+        intro i
+        norm_num [v₀]
+      · have hle := norm_le_pi_norm v₀ i₀
+        simpa [v₀, Real.norm_eq_abs] using hle
+    have hsphere_ne : (Metric.sphere (0 : Fin n → ℝ) 1).Nonempty :=
+      ⟨v₀, mem_sphere_zero_iff_norm.mpr hv₀⟩
+    obtain ⟨vₘ, hvₘ_mem, hvₘ_min⟩ :=
+      (isCompact_sphere (0 : Fin n → ℝ) 1).exists_isMinOn hsphere_ne
+        (continuous_quadForm H).continuousOn
+    have hvₘ_norm : ‖vₘ‖ = 1 := mem_sphere_zero_iff_norm.mp hvₘ_mem
+    have hvₘ_ne : vₘ ≠ 0 := norm_ne_zero_iff.mp (by rw [hvₘ_norm]; exact one_ne_zero)
+    set c : ℝ := dotProduct vₘ (H.mulVec vₘ)
+    have hc : 0 < c := posDef_dotProduct_mulVec_pos hH hvₘ_ne
+    have hcoercive : ∀ d : Fin n → ℝ, c * ‖d‖ ^ 2 ≤ dotProduct d (H.mulVec d) := by
+      intro d
+      by_cases hd : d = 0
+      · subst hd
+        simp
+      · have hnorm_pos : 0 < ‖d‖ := norm_pos_iff.mpr hd
+        have hu_mem : (‖d‖⁻¹ • d) ∈ Metric.sphere (0 : Fin n → ℝ) 1 := by
+          rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm,
+            inv_mul_cancel₀ hnorm_pos.ne']
+        have hmin : c ≤ dotProduct (‖d‖⁻¹ • d) (H.mulVec (‖d‖⁻¹ • d)) := hvₘ_min hu_mem
+        have hquad : dotProduct (‖d‖⁻¹ • d) (H.mulVec (‖d‖⁻¹ • d)) =
+            (‖d‖⁻¹) ^ 2 * dotProduct d (H.mulVec d) := by
+          simp [Matrix.mulVec_smul, dotProduct_smul, smul_dotProduct]
+          ring
+        rw [hquad] at hmin
+        have hsq_pos : 0 < ‖d‖ ^ 2 := sq_pos_of_pos hnorm_pos
+        have hmul := mul_le_mul_of_nonneg_left hmin hsq_pos.le
+        have hcancel : ‖d‖ ^ 2 * ((‖d‖⁻¹) ^ 2 * dotProduct d (H.mulVec d)) =
+            dotProduct d (H.mulVec d) := by
+          field_simp [hnorm_pos.ne']
+        linarith
+    set C : ℝ := ∑ i : Fin n, |g i|
+    have hlin_bound : ∀ d : Fin n → ℝ, -dotProduct g d ≤ C * ‖d‖ := by
+      intro d
+      have h1 : -dotProduct g d ≤ |dotProduct g d| := neg_le_abs _
+      have h2 : |dotProduct g d| ≤ ∑ i : Fin n, |g i * d i| := Finset.abs_sum_le_sum_abs _ _
+      have h3 : ∑ i : Fin n, |g i * d i| ≤ C * ‖d‖ := by
+        calc ∑ i : Fin n, |g i * d i|
+            = ∑ i : Fin n, |g i| * |d i| := by simp [abs_mul]
+          _ ≤ ∑ i : Fin n, |g i| * ‖d‖ := by
+              refine Finset.sum_le_sum fun i _ => ?_
+              have hni : |d i| ≤ ‖d‖ := by
+                simpa [Real.norm_eq_abs] using norm_le_pi_norm d i
+              exact mul_le_mul_of_nonneg_left hni (abs_nonneg _)
+          _ = C * ‖d‖ := by rw [← Finset.sum_mul]
+      linarith
+    obtain ⟨d₀, hd₀⟩ := hS_ne
+    set M : ℝ := sqpSubproblemObj g H d₀
+    set R : ℝ := max ‖d₀‖ (max 1 (2 * (C + |M| + 1) / c))
+    let K : Set (Fin n → ℝ) := S ∩ Metric.closedBall 0 R
+    have hK_compact : IsCompact K := (isCompact_closedBall (0 : Fin n → ℝ) R).inter_left hS_closed
+    have hK_ne : K.Nonempty := ⟨d₀, hd₀, mem_closedBall_zero_iff.mpr (le_max_left _ _)⟩
+    obtain ⟨d, hd_mem, hd_min⟩ :=
+      hK_compact.exists_isMinOn hK_ne (continuous_sqpSubproblemObj g H).continuousOn
+    refine ⟨d, hd_mem.1, fun d' hd' => ?_⟩
+    by_cases hd'_ball : d' ∈ Metric.closedBall (0 : Fin n → ℝ) R
+    · exact hd_min ⟨hd', hd'_ball⟩
+    · have hR_lt : R < ‖d'‖ := by
+        simpa [Metric.mem_closedBall, dist_zero_right, not_le] using hd'_ball
+      have h1_lt : 1 ≤ ‖d'‖ := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hR_lt.le
+      have hc_lt : 2 * (C + |M| + 1) / c < ‖d'‖ :=
+        lt_of_le_of_lt (le_trans (le_max_right _ _) (le_max_right _ _)) hR_lt
+      have hsub : C + |M| + 1 < (c / 2) * ‖d'‖ := by
+        have hmul := (div_lt_iff₀ hc).mp hc_lt
+        linarith
+      have hquad_big : |M| + 1 < (c / 2) * ‖d'‖ ^ 2 - C * ‖d'‖ := by
+        have h1' : |M| + 1 < (c / 2) * ‖d'‖ - C := by linarith
+        have h2' : |M| + 1 ≤ ‖d'‖ * (|M| + 1) := le_mul_of_one_le_left (by positivity) h1_lt
+        have h3' : ‖d'‖ * (|M| + 1) < ‖d'‖ * ((c / 2) * ‖d'‖ - C) :=
+          mul_lt_mul_of_pos_left h1' (by positivity)
+        have h4' : ‖d'‖ * ((c / 2) * ‖d'‖ - C) = (c / 2) * ‖d'‖ ^ 2 - C * ‖d'‖ := by ring
+        linarith
+      have hobj_d' : M < sqpSubproblemObj g H d' := by
+        have hcoer := hcoercive d'
+        have hlin := hlin_bound d'
+        have hM_le : M ≤ |M| := le_abs_self M
+        rw [sqpSubproblemObj_def]
+        linarith
+      have hd_le_M : sqpSubproblemObj g H d ≤ M :=
+        hd_min ⟨hd₀, mem_closedBall_zero_iff.mpr (le_max_left _ _)⟩
+      exact le_of_lt (lt_of_le_of_lt hd_le_M hobj_d')
+
+/-- Existence and uniqueness of the optimal solution to the SQP QP subproblem over any nonempty
+closed convex feasible set when the Hessian `H` is positive definite. -/
+theorem sqpSubproblem_existsUnique_minimizer {n : ℕ} (g : Fin n → ℝ)
+    {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.PosDef)
+    {S : Set (Fin n → ℝ)} (hS_closed : IsClosed S) (hS_conv : Convex ℝ S) (hS_ne : S.Nonempty) :
+    ∃! d : Fin n → ℝ, d ∈ S ∧ ∀ d' ∈ S, sqpSubproblemObj g H d ≤ sqpSubproblemObj g H d' := by
+  obtain ⟨d, hd, hmin⟩ := sqpSubproblem_exists_minimizer g hH hS_closed hS_ne
+  exact ⟨d, ⟨hd, hmin⟩, fun d' ⟨hd', hmin'⟩ =>
+    sqpSubproblem_unique_minimizer hH hS_conv hd' hd hmin' hmin⟩
+
+/-- Existence and uniqueness of the optimal solution to the linearized inequality QP subproblem
+(`supplementary.tex` App. D) whenever its feasible region is nonempty and `H` is positive
+definite. -/
+theorem sqpSubproblem_feasible_existsUnique_minimizer {m n : ℕ} (g : Fin n → ℝ)
+    {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.PosDef)
+    (J : Matrix (Fin m) (Fin n) ℝ) (r : Fin m → ℝ)
+    (hfeas : ({d : Fin n → ℝ | IsSqpSubproblemFeasible J r d}).Nonempty) :
+    ∃! d : Fin n → ℝ, IsSqpSubproblemFeasible J r d ∧
+      ∀ d' : Fin n → ℝ, IsSqpSubproblemFeasible J r d' →
+        sqpSubproblemObj g H d ≤ sqpSubproblemObj g H d' :=
+  sqpSubproblem_existsUnique_minimizer g hH
+    (isClosed_isSqpSubproblemFeasible J r) (convex_isSqpSubproblemFeasible J r) hfeas
+
+/-- Active-set KKT linear system `H d + J_Aᵀ y = -g` and `J_A d = -r_A` (correcting the
+block-transpose typo in `supplementary.tex` App. D, where `J_A` and `J_Aᵀ` are swapped). -/
 def SatisfiesActiveSetKKT {k n : ℕ} (g : Fin n → ℝ) (H : Matrix (Fin n) (Fin n) ℝ)
     (J_A : Matrix (Fin k) (Fin n) ℝ) (r_A : Fin k → ℝ)
     (d : Fin n → ℝ) (y : Fin k → ℝ) : Prop :=
   H.mulVec d + J_A.transpose.mulVec y = -g ∧ J_A.mulVec d = -r_A
+
+theorem satisfiesActiveSetKKT_iff {k n : ℕ} (g : Fin n → ℝ) (H : Matrix (Fin n) (Fin n) ℝ)
+    (J_A : Matrix (Fin k) (Fin n) ℝ) (r_A : Fin k → ℝ)
+    (d : Fin n → ℝ) (y : Fin k → ℝ) :
+    SatisfiesActiveSetKKT g H J_A r_A d y ↔
+      H.mulVec d + J_A.transpose.mulVec y = -g ∧ J_A.mulVec d = -r_A :=
+  Iff.rfl
 
 /-- Global QP optimality of a primal-dual pair `(d, y)` solving the active-set KKT system with
 nonnegative multipliers `y ≥ 0` when `H` is positive definite and `d` is feasible. -/

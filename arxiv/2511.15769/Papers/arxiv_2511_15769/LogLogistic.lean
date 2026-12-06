@@ -1020,40 +1020,49 @@ theorem iteratedIntegral_logLogistic_survivalDiff {α lam ν γ τ : ℝ}
   have hG := (Real.Gamma_pos_of_pos (by positivity : 0 < 1 + 1 / ν)).ne'
   field_simp [hα.ne', hγ.ne', hlam0.ne', hν0.ne', hsin_nu, hsin_lam, hG]
 
-/-- Exact covariance formula for `logLogisticJointMeasure` when `lam > 2` and `ν > 2`
-(`main.tex:532-533`). -/
+/-- Exact covariance formula for `logLogisticJointMeasure` when `lam > 1` and `ν > 1`
+(`main.tex:532-535`). -/
 theorem covariance_logLogisticJointMeasure {α lam ν γ τ : ℝ}
-    (hα : 0 < α) (hγ : 0 < γ) (hlam : 2 < lam) (hν : 2 < ν) (hτ : τ ∈ Icc 0 1) :
+    (hα : 0 < α) (hγ : 0 < γ) (hlam : 1 < lam) (hν : 1 < ν) (hτ : τ ∈ Icc 0 1) :
     cov[Prod.fst, Prod.snd; logLogisticJointMeasure α lam ν γ τ] =
       Real.pi / (α * lam * ν * γ * Real.sin (Real.pi / ν)) *
         (Real.Gamma (1 / lam) * Real.Gamma (1 + 1 / ν - 1 / lam) / Real.Gamma (1 + 1 / ν) *
             ordinaryHypergeometric (1 / ν) (1 / lam) (1 + 1 / ν) (1 - τ ^ lam) -
           Real.pi / Real.sin (Real.pi / lam)) := by
-  have hlam0 := two_pos.trans hlam; have hν0 := two_pos.trans hν
+  have hlam0 := one_pos.trans hlam; have hν0 := one_pos.trans hν
   have := isProbabilityMeasure_logLogisticJointMeasure hα hlam0 hν0 hγ hτ
-  obtain ⟨hmX, hmY⟩ := memLp_two_logLogisticJointMeasure hα hlam hν hγ hτ
+  have hmX : Integrable Prod.fst (logLogisticJointMeasure α lam ν γ τ) :=
+    ((hasLaw_fst_logLogisticJointMeasure hα hlam0 hν0 hγ hτ).memLp (p := (1 : ℝ≥0))
+      (memLp_one_iff_integrable.mpr ((TauCeti.Probability.integrable_id_logLogisticMeasure_iff
+        (inv_pos.mpr hα) hlam0).mpr hlam))).integrable le_rfl
+  have hmY : Integrable Prod.snd (logLogisticJointMeasure α lam ν γ τ) :=
+    ((hasLaw_snd_logLogisticJointMeasure hα hlam0 hν0 hγ hτ).memLp (p := (1 : ℝ≥0))
+      (memLp_one_iff_integrable.mpr ((TauCeti.Probability.integrable_id_logLogisticMeasure_iff
+        (inv_pos.mpr hγ) hν0).mpr hν))).integrable le_rfl
   obtain ⟨_, _, _, h4, h5, _, _, _, _⟩ := logLogistic_afc_conds hα hlam0 hν0 hγ hτ
-  have hS0 := isSmoothLifetimePair_logLogistic hα hlam0
   have hS1 := isSmoothLifetimePair_logLogistic one_pos hν0
   have hS0_0 : Tendsto (logLogisticSurvival α lam) (𝓝[>] 0) (𝓝 1) := by
     rw [← logLogisticSurvival_zero_of_ne_zero α hlam0.ne']
-    exact (hS0.continuousOn_Ici 0 (le_refl 0)).mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)
-  rw [covariance_eq_iteratedIntegral_afc
-    (hasAcceleratedFailureConditionals_logLogisticJointMeasure hα hlam0 hν0 hγ hτ) hmX hmY hS0_0
-    (h4.mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)) (h5 0 (le_refl 0))
-    (hS1.continuousOn_Ici.mono Ioi_subset_Ici_self)]
-  exact iteratedIntegral_logLogistic_survivalDiff hα hγ (one_lt_two.trans hlam)
-    (one_lt_two.trans hν) hτ
+    exact ((isSmoothLifetimePair_logLogistic hα hlam0).continuousOn_Ici 0 le_rfl).mono_left
+      (nhdsWithin_mono 0 Ioi_subset_Ici_self)
+  have hafc := hasAcceleratedFailureConditionals_logLogisticJointMeasure hα hlam0 hν0 hγ hτ
+  have h4' := h4.mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)
+  have hS1c := hS1.continuousOn_Ici.mono Ioi_subset_Ici_self
+  have hnqd := isNegQuadrantDepFun_of_afc_monotone hafc hS0_0 h4' (h5 0 le_rfl)
+    (hS1.strictAntiOn_Ici.antitoneOn.mono Ioi_subset_Ici_self) hS1c fun x hx y hy hxy ↦ by
+      rw [logLogisticAccel_of_nonneg _ _ _ _ _ hx, logLogisticAccel_of_nonneg _ _ _ _ _ hy]
+      have hτ0 := hτ.1; have hx0 : 0 ≤ x := hx; gcongr
+  rw [covariance_eq_iteratedIntegral_afc_of_nqd hafc hmX hmY hnqd hS0_0 h4' (h5 0 le_rfl) hS1c,
+    iteratedIntegral_logLogistic_survivalDiff hα hγ hlam hν hτ]
 
 private lemma logLogistic_unit_variance_pos {m : ℝ} (hm : 2 < m) : 0 < logLogisticUnitVar m := by
   have hm0 := two_pos.trans hm; let μ := TauCeti.Probability.logLogisticMeasure 1 m
   have := TauCeti.Probability.isProbabilityMeasure_logLogisticMeasure one_pos hm0
   have hlp : MemLp id 2 μ := (memLp_two_iff_integrable_sq aestronglyMeasurable_id).mpr
     ((TauCeti.Probability.integrable_pow_logLogisticMeasure_iff one_pos hm0 2).mpr (by simpa))
-  have hvar_eq : Var[id; μ] = logLogisticUnitVar m := by
-    have hv := logLogistic_variance_aux one_pos hm
-    rwa [inv_one, one_pow, one_div_one, one_mul] at hv
-  rw [← hvar_eq]; by_contra hle; push Not at hle
+  have hv := logLogistic_variance_aux one_pos hm
+  rw [inv_one, one_pow, one_div_one, one_mul] at hv; rw [← hv]
+  by_contra hle; push Not at hle
   have hae := ae_eq_integral_of_variance_eq_zero hlp (le_antisymm hle (variance_nonneg id μ))
   let a := max 1 ((∫ x, x ∂μ) + 1)
   have hzero_Ioi : μ (Ioi a) = 0 := measure_mono_null
@@ -1080,7 +1089,8 @@ theorem pearsonCorr_logLogisticJointMeasure {α lam ν γ τ : ℝ}
   have hlam0 := two_pos.trans hlam; have hν0 := two_pos.trans hν
   have hVlam := logLogistic_unit_variance_pos hlam; have hVnu := logLogistic_unit_variance_pos hν
   have hsin_nu := sin_pi_div_ne_zero one_pos (one_lt_two.trans hν); rw [one_mul] at hsin_nu
-  rw [pearsonCorr_def, covariance_logLogisticJointMeasure hα hγ hlam hν hτ,
+  rw [pearsonCorr_def,
+    covariance_logLogisticJointMeasure hα hγ (one_lt_two.trans hlam) (one_lt_two.trans hν) hτ,
     variance_fst_logLogisticJointMeasure hα hlam hν0 hγ hτ,
     variance_snd_logLogisticJointMeasure hα hlam0 hν hγ hτ]
   change _ / (Real.sqrt (1 / α ^ 2 * logLogisticUnitVar lam) *
@@ -1471,8 +1481,8 @@ theorem logLogisticMME_scale_tau_recovery {α lam ν γ τ₁ τ₂ : ℝ}
     by rw [hM₁]; field_simp [Real.pi_pos.ne', hα.ne', hlam0.ne', hsin_lam.ne'],
     by rw [hM₂]; field_simp [Real.pi_pos.ne', hγ.ne', hν0.ne', hsin_nu.ne'],
     ⟨fun hcov ↦ ?_, fun h ↦ by subst h; rfl⟩⟩
-  dsimp [P₁, P₂] at hcov; rw [covariance_logLogisticJointMeasure hα hγ hlam hν hτ₁,
-    covariance_logLogisticJointMeasure hα hγ hlam hν hτ₂] at hcov
+  dsimp [P₁, P₂] at hcov; rw [covariance_logLogisticJointMeasure hα hγ hlam1 hν1 hτ₁,
+    covariance_logLogisticJointMeasure hα hγ hlam1 hν1 hτ₂] at hcov
   have hsub := mul_left_cancel₀
     (by positivity : Real.pi / (α * lam * ν * γ * Real.sin (Real.pi / ν)) ≠ 0) hcov
   have hF_eq := mul_left_cancel₀ (logLogistic_beta_gamma_pos hlam1 hν0).ne' (by
@@ -1481,9 +1491,8 @@ theorem logLogisticMME_scale_tau_recovery {α lam ν γ τ₁ τ₂ : ℝ}
   have h1m_eq := (strictMonoOn_ordinaryHypergeometric_logLogistic hlam1 hν0).injOn
     (one_sub_rpow_mem_Icc hlam0 hτ₁) (one_sub_rpow_mem_Icc hlam0 hτ₂) hF_eq
   have hp_eq : τ₁ ^ lam = τ₂ ^ lam := by linarith
-  rcases lt_trichotomy τ₁ τ₂ with hlt | heq | hgt
+  by_contra hne; rcases lt_or_gt_of_ne hne with hlt | hgt
   · exact absurd hp_eq (Real.rpow_lt_rpow hτ₁.1 hlt hlam0).ne
-  · exact heq
   · exact absurd hp_eq.symm (Real.rpow_lt_rpow hτ₂.1 hgt hlam0).ne
 
 end Papers.arxiv_2511_15769

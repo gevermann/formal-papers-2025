@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Orzel, "Computing the Elementary
-   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009,
-   https://arxiv.org/abs/2509.05009. Original paper copyright (c) 2026 the author(s), licensed
+   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v1,
+   https://arxiv.org/abs/2509.05009v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,25 +24,27 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Homogeneous
 /-!
 # Order-2 Zero Space of Elementary Symmetric Polynomials and Formula Lower Bounds
 
-Formalization of Section 2, Lemma 1.5 (`lem:order_two_esp`), and Theorem 1.1 (`thm:alg_formulas`)
+Formalization of Section 2, Lemma 1.7 (`lem:order_two_esp`), and Theorem 1.1 (`thm:alg_formulas`)
 of Ian Orzel, *"Computing the Elementary Symmetric Polynomials in Positive Characteristics"*
-(`arXiv:2509.05009`):
+(`arXiv:2509.05009v1`):
 
 * Example 2.3 (`example_esymm_five_two_char_two`).
-* Claim 2.2 (`clm:char_zero_esp_sing`, `orderTwoZeroSet_esymm_charZero`,
-  `orderTwoDim_esymm_charZero`) plus counterexample to the literal `i ∈ I` typo at `main.tex:347`.
-* Lemma 2.3 (`lem:esp_sing_nonzero`, `orderTwoDim_esymm_le`) and its inductive sub-claim
+* Claim 2.2 (`clm:char_zero_esp_sing`, `orderTwoZeroSet_esymm_charZero`, and
+  `orderTwoDim_esymm_charZero` in `OrderTwoEsymmUpper.lean`) plus counterexample to the literal
+  `i ∈ I` typo at `main.tex:347`.
+* Lemma 2.4 (`lem:esp_sing_nonzero`, `orderTwoDim_esymm_le`) and Claim 2.5
   (`card_image_le_of_sum_esymm_erase_eq_zero`).
-* Proposition 2.4 (`prop:esp_sing_lower`, `orderTwoDim_esymm_ge_sub_one`) via Lucas's Theorem
-  (`lucas_theorem_recall`), plus concrete counterexamples at `d = 1` and `d = p^r` showing the
-  repaired hypotheses `2 ≤ d` and `p ^ (Nat.log p d + 1) ∣ (n - d + 1)` are sharp.
-* Claim 2.5 (`orderTwoDim_esymm_eq_of_not_dvd`): `dim V₂(e_d^n) = d - 2` when `p = 0` or
+* Proposition 2.6 (`prop:esp_sing_lower`, `orderTwoDim_esymm_ge_sub_one`) via Lucas's Theorem
+  (Theorem 2.7, `lucas_theorem_recall`), plus concrete counterexamples at `d = 1` and `d = p^r`
+  showing the repaired hypotheses `2 ≤ d` and `p ^ (Nat.log p d + 1) ∣ (n - d + 1)` are sharp.
+* Claim 2.8 (`orderTwoDim_esymm_eq_of_not_dvd`): `dim V₂(e_d^n) = d - 2` when `p = 0` or
   `p ∤ (n - d + 1)`.
-* Claim 2.6 (`orderTwoDim_esymm_eq_of_lt_two_mul`) and sub-claim 2.7 (`partition_singletons_ge`):
+* Claim 2.9 (`orderTwoDim_esymm_eq_of_lt_two_mul`) and Claim 2.10 (`partition_singletons_ge`):
   `dim V₂(e_d^n) = d - 2` when `n < 2d - 1`.
-* Lemma 1.5 (`lem:order_two_esp`, `order_two_esp`) plus counterexample to the `≡ 0` typo at
-  `main.tex:260`, and Conjecture 2.8 (`orderTwoEsymmDimConjectureLiteral` disproved at
-  `p = 2, d = 2, n = 3`, alongside `orderTwoEsymmDimConjectureRepaired`).
+* Lemma 1.7 (`lem:order_two_esp`, `order_two_esp`) plus counterexample to the `≡ 0` typo at
+  `main.tex:260`, and Conjecture 2.11 (`orderTwoEsymmDimConjectureLiteral` disproved at
+  `p = 2, d = 2, n = 3`, `orderTwoEsymmDimConjectureRepaired`, and its proof
+  `orderTwoEsymmDimConjectureRepaired_holds` in `OrderTwoConjecture.lean`).
 * **Theorem 1.1** (`thm:alg_formulas`, `alg_formulas_esymm_lower_bound`): over any field `F`,
   any algebraic formula computing `e_d^n` has non-constant leaf size at least `d(n - d) / 6`.
 -/
@@ -109,7 +111,7 @@ private theorem multiset_esymm_erase_sub_erase {R : Type*} [CommRing R] {σ : Ty
 
 end MultisetHelpers
 
-/-! ### Example 2.3 and Lemma 2.3 (`lem:esp_sing_nonzero`) -/
+/-! ### Example 2.3 and Lemma 2.4 (`lem:esp_sing_nonzero`) -/
 
 /-- **Example 2.3** (`main.tex`, L354–361): in characteristic 2, every constant vector
 `(α, α, α, α, α)` lies in `V₂(e₂⁵)`, and `1 ≤ orderTwoDim (esymm (Fin 5) F 2)`. -/
@@ -195,7 +197,7 @@ theorem example_esymm_five_two_char_two {F : Type*} [Field F] [CharP F 2] :
       rw [h4, zero_mul]
   exact natCast_le_ringKrullDim_quotient_of_surjective φ hsurj hker
 
-/-- **Inductive sub-claim in Lemma 2.3** (`main.tex`, L397–403):
+/-- **Inductive sub-claim in Lemma 2.4** (`main.tex`, L397–403):
 for `d < m`, `α : Fin (d + 1) → F` with `α_d = 1`, if `a : Fin m → F` satisfies
 `∑_{k=0}^d α_k e_k^{m-1}(a_{-i}) = 0` for every `i : Fin m`, then `a` takes at most `d` distinct
 coordinate values (and hence `a ∈ distinctCoordSet F m d`). -/
@@ -379,7 +381,7 @@ theorem card_image_le_of_sum_esymm_erase_eq_zero {F : Type*} [Field F] [Decidabl
         _ ≤ d + 1 := Nat.add_le_add_right hcard_a' 1
 
 /-- Every point in `V₂(e_d^n)` (for `1 ≤ d ≤ n`) has at most `d - 1` distinct coordinates and
-hence lies in `distinctCoordSet F n (d - 1)` (`main.tex`, proof of Lemma 2.3). -/
+hence lies in `distinctCoordSet F n (d - 1)` (`main.tex`, proof of Lemma 2.4). -/
 theorem orderTwoZeroSet_esymm_subset_distinctCoordSet {F : Type*} [Field F] {n d : ℕ}
     (hd : 1 ≤ d) (hdn : d ≤ n) :
     orderTwoZeroSet (esymm (Fin n) F d) ⊆ distinctCoordSet F n (d - 1) := by
@@ -405,7 +407,7 @@ theorem orderTwoZeroSet_esymm_subset_distinctCoordSet {F : Type*} [Field F] {n d
   have hcard := card_image_le_of_sum_esymm_erase_eq_zero d' (by omega) α hα a hsum
   exact mem_distinctCoordSet_of_card_image_le hcard (by omega)
 
-/-- **Lemma 2.3** (`lem:esp_sing_nonzero`, `main.tex`, L375–433):
+/-- **Lemma 2.4** (`lem:esp_sing_nonzero`, `main.tex`, L375–433):
 over any field `F`, if `1 ≤ d ≤ n`, then `orderTwoDim (esymm (Fin n) F d) ≤ d - 1` (and
 `affineDim (orderTwoZeroSet (esymm (Fin n) F d)) ≤ d - 1`). -/
 theorem orderTwoDim_esymm_le {F : Type*} [Field F] {n d : ℕ} (hd : 1 ≤ d) (hdn : d ≤ n) :
@@ -415,7 +417,7 @@ theorem orderTwoDim_esymm_le {F : Type*} [Field F] {n d : ℕ} (hd : 1 ≤ d) (h
   exact (affineDim_mono (orderTwoZeroSet_esymm_subset_distinctCoordSet hd hdn)).trans
     (affineDim_distinctCoordSet_le K n (d - 1))
 
-/-- Classical affine dimension version of Lemma 2.3 over any field `F`. -/
+/-- Classical affine dimension version of Lemma 2.4 over any field `F`. -/
 theorem affineDim_orderTwoZeroSet_esymm_le {F : Type*} [Field F] {n d : ℕ}
     (hd : 1 ≤ d) (hdn : d ≤ n) :
     affineDim (orderTwoZeroSet (esymm (Fin n) F d)) ≤ (d - 1 : ℕ) :=
@@ -738,14 +740,14 @@ theorem orderTwoZeroSet_esymm_charZero {F : Type*} [Field F] [CharZero F] {n d :
       simp only [map_prod, eval_X]
       exact hprod0 t (by rw [(Finset.mem_powersetCard.mp ht).2]; omega)
 
-/-! ### Lucas's Theorem and Proposition 2.4 (`prop:esp_sing_lower`) -/
+/-! ### Lucas's Theorem and Proposition 2.6 (`prop:esp_sing_lower`) -/
 
 /-- **Lucas's Theorem** (`main.tex`, L474–480; recall from Mathlib `Choose.lucas_theorem_nat`). -/
 theorem lucas_theorem_recall {p a b k : ℕ} [Fact p.Prime] (ha : a < p ^ k) (hb : b < p ^ k) :
     a.choose b ≡ ∏ i ∈ Finset.range k, (a / p ^ i % p).choose (b / p ^ i % p) [MOD p] :=
   Choose.choose_modEq_prod_range_choose_nat ha hb
 
-/-- **Counterexample 1 to literal Proposition 2.4** (`main.tex`, L440–442):
+/-- **Counterexample 1 to literal Proposition 2.6** (`main.tex`, L440–442):
 over any field `F` (in particular of any positive characteristic `p`), at `d = 1, n = 2`,
 `n - d + 1 = 2 ≡ 0 mod p^0` and `n ≥ 2d - 1`, yet `V₂(e₁²) = ∅` and
 `orderTwoDim (esymm (Fin 2) F 1) = ⊥` (strictly less than `0 = d - 1`). -/
@@ -761,7 +763,7 @@ theorem esp_sing_lower_counterexample_d_eq_one {F : Type*} [Field F] :
   · rw [orderTwoZeroSet_eq_zeroLocus, htop, MvPolynomial.zeroLocus_top]; rfl
   · exact orderTwoDim_eq_bot_of_orderTwoIdeal_eq_top htop
 
-/-- **Counterexample 2 to literal Proposition 2.4** (`main.tex`, L440–442):
+/-- **Counterexample 2 to literal Proposition 2.6** (`main.tex`, L440–442):
 at `p = 2, d = 2, n = 3`, `2 ^ ⌈log₂ 2⌉ = 2 ∣ (3 - 2 + 1) = 2` and `3 ≥ 2 · 2 - 1`, yet
 `V₂(e₂³) = {0}` and `orderTwoDim (esymm (Fin 3) F 2) = 0 < 1 = d - 1`. -/
 theorem esp_sing_lower_counterexample_prime_pow.{u} {F : Type u} [Field F] [CharP F 2] :
@@ -845,7 +847,7 @@ theorem esp_sing_lower_counterexample_prime_pow.{u} {F : Type u} [Field F] [Char
   rw [ringKrullDim_eq_of_ringEquiv (RingHom.quotientKerEquivOfSurjective hsurj),
     ringKrullDim_eq_zero_of_field]
 
-/-- **Proposition 2.4** (`prop:esp_sing_lower`, `main.tex`, L440–499, repaired):
+/-- **Proposition 2.6** (`prop:esp_sing_lower`, `main.tex`, L440–499, repaired):
 in characteristic `p` (prime), if `2 ≤ d`, `2 * d - 1 ≤ n`, and
 `p ^ (Nat.log p d + 1) ∣ (n - d + 1)`, then `d - 1 ≤ orderTwoDim (esymm (Fin n) F d)`
 (hence `orderTwoDim (esymm (Fin n) F d) = d - 1`).

@@ -21,7 +21,7 @@ Formalization of the second half of Section 4 ("Soundness and Completeness") of 
 Gheorghiu, *On an inferential semantics for intuitionistic sentential logic* (`arXiv:2503.05360`),
 establishing the injective embedding `[-]` from atomic rules and bases into basic clauses,
 equation `(*)`, the bridge base `modMintsBase`, the repaired correspondence lemma
-(`\label{lem:correspondence}`), Theorem 1 (`⊩ φ ↔ ⊢ φ`) for any infinite carrier `P` of basic
+(Lemma 6, `main.tex:318–323`), Theorem 1 (`⊩ φ ↔ ⊢ φ`) for any infinite carrier `P` of basic
 sentences, and a finite-context corollary.
 
 ## Main declarations
@@ -40,7 +40,7 @@ sentences, and a finite-context corollary.
   clauses and semantic support equivalence over extensions of `modMintsBase`.
 - `BaseExtension.correspondence_backward`, `BaseExtension.correspondence_forward`,
   `BaseExtension.correspondence_iff`, `BaseExtension.correspondence_empty_iff`: repaired
-  Lemma 6 (`\label{lem:correspondence}`), requiring `B.Avoids (freshAtoms flat Ξ)` for the forward
+  Lemma 6 (`main.tex:318–323`), requiring `B.Avoids (freshAtoms flat Ξ)` for the forward
   direction and holding unconditionally for `B = ∅`.
 - `BaseExtension.suppValid_empty_iff_intProvable_empty`: Theorem 1 (`⊩ φ ↔ ⊢ φ`) for any
   `[Infinite P]`.
@@ -54,9 +54,9 @@ sentences, and a finite-context corollary.
     `BaseExtension.ruleToFormula`, `BaseExtension.baseToClauses`,
     `BaseExtension.baseToClauses_subset_iff`, `BaseExtension.baseToClauses_injective`.
   - Equation `(*)`: `BaseExtension.baseToClauses_intProvable_iff`.
-  - `\label{lem:correspondence}` (repaired): `BaseExtension.correspondence_iff`,
+  - Lemma 6 (`main.tex:318–323`, repaired): `BaseExtension.correspondence_iff`,
     `BaseExtension.correspondence_empty_iff`.
-  - Main Theorem (`⊩ φ` iff `⊢ φ`):
+  - Theorem 1 (`main.tex:358–360`, `⊩ φ` iff `⊢ φ`):
     `BaseExtension.suppValid_empty_iff_intProvable_empty`,
     `BaseExtension.suppValid_finset_iff_intProvable`.
 
@@ -69,7 +69,7 @@ sentences, and a finite-context corollary.
 - Uses the repaired implication clauses in `ClausalTranslation.modMintsClauses` (`main.tex:210`).
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -87,7 +87,7 @@ variable {P : Type u}
 
 /-- Set of all basic sentences occurring in an atomic rule `r`, defined without requiring
 `DecidableEq P`. -/
-def atomSet (r : AtomicRule P) : Set P :=
+@[expose] def atomSet (r : AtomicRule P) : Set P :=
   {r.conclusion} ∪ {p | ∃ pr ∈ r.premises, p ∈ pr.1 ∨ p = pr.2}
 
 /-- Definitional unfolding of `AtomicRule.atomSet`. -/
@@ -106,7 +106,7 @@ lemma atomSet_def (r : AtomicRule P) :
 /-- When `P` has decidable equality, `r.atomSet` coincides with `(r.atoms : Set P)`. -/
 theorem atomSet_eq_atoms [DecidableEq P] (r : AtomicRule P) : r.atomSet = (r.atoms : Set P) := by
   ext p
-  simp [mem_atomSet_iff, mem_atoms_iff]
+  simp [mem_atomSet_iff (r := r), mem_atoms_iff (r := r)]
 
 end AtomSet
 
@@ -117,7 +117,7 @@ section Freshness
 variable {P : Type u}
 
 /-- Predicate stating that no rule in a base `B` mentions any atom in `F : Set P`. -/
-def Base.Avoids (B : Base P) (F : Set P) : Prop :=
+@[expose] def Base.Avoids (B : Base P) (F : Set P) : Prop :=
   ∀ r ∈ B, ∀ a ∈ r.atomSet, a ∉ F
 
 /-- Definitional unfolding of `Base.Avoids`. -/
@@ -135,7 +135,7 @@ theorem Base.Avoids.mono {B B' : Base P} {F F' : Set P} (hBB' : B' ⊆ B) (hFF' 
 
 /-- Set of auxiliary flattening atoms `flat χ` introduced for `⊥` and non-atomic formulas
 `χ ∈ Ξ`. -/
-def freshAtoms (flat : IntFormula P → P) (Ξ : Set (IntFormula P)) : Set P :=
+@[expose] def freshAtoms (flat : IntFormula P → P) (Ξ : Set (IntFormula P)) : Set P :=
   {a | a = flat .bot ∨ ∃ χ ∈ Ξ, (∀ p : P, χ ≠ .var p) ∧ flat χ = a}
 
 /-- Definitional unfolding of `freshAtoms`. -/
@@ -159,7 +159,7 @@ variable {P : Type u}
 
 /-- Translates a discharged premise `(Pᵢ, pᵢ)` into the intuitionistic formula `(⋀ Pᵢ) → pᵢ`,
 defaulting directly to `var pᵢ` when `Pᵢ = ∅`. -/
-noncomputable def prFormula (pr : Finset P × P) : IntFormula P :=
+@[expose] noncomputable def prFormula (pr : Finset P × P) : IntFormula P :=
   match pr.1.toList with
   | [] => .var pr.2
   | a :: l => (IntFormula.conjFormulas ((a :: l).map IntFormula.var)).imp (.var pr.2)
@@ -330,7 +330,7 @@ theorem suppEmpty_prFormula_iff (C : Base P) (pr : Finset P × P) :
         (List.mem_map.mpr ⟨x, h ▸ Finset.mem_toList.mpr (Finset.mem_coe.mp hx), rfl⟩))
 
 /-- Translates an atomic rule `r` into its corresponding intuitionistic basic clause `[r]`. -/
-noncomputable def ruleToFormula (r : AtomicRule P) : IntFormula P :=
+@[expose] noncomputable def ruleToFormula (r : AtomicRule P) : IntFormula P :=
   match r.premises with
   | [] => .var r.conclusion
   | pr :: rest => (IntFormula.conjFormulas ((pr :: rest).map prFormula)).imp (.var r.conclusion)
@@ -484,7 +484,7 @@ theorem suppEmpty_ruleToFormula {B : Base P} {r : AtomicRule P} (hr : r ∈ B) :
     simpa only [Set.empty_union] using hsupp
 
 /-- Pointwise clausal translation `[B] := { [r] | r ∈ B }` of a base `B : Base P`. -/
-noncomputable def baseToClauses (B : Base P) : Set (IntFormula P) :=
+@[expose] noncomputable def baseToClauses (B : Base P) : Set (IntFormula P) :=
   ruleToFormula '' B
 
 /-- Definitional unfolding of `baseToClauses`. -/
@@ -586,7 +586,7 @@ section Correspondence
 variable {P : Type u}
 
 /-- Atomic rules realizing the complex clauses `M_B(χ)` as rules of a Sandqvist base. -/
-def modMintsComplexRules (flat : IntFormula P → P) : IntFormula P → Base P
+@[expose] def modMintsComplexRules (flat : IntFormula P → P) : IntFormula P → Base P
   | .var _ | .bot => ∅
   | .and φ₁ φ₂ =>
     { ⟨[(∅, flat (φ₁.and φ₂))], flat φ₁⟩,
@@ -630,7 +630,7 @@ lemma modMintsComplexRules_imp (flat : IntFormula P → P) (φ₁ φ₂ : IntFor
 
 /-- Sandqvist base `modMintsBase flat Ξ` whose rules realize every clause in
 `ClausalTranslation.modMintsClauses flat Ξ`. -/
-def modMintsBase (flat : IntFormula P → P) (Ξ : Set (IntFormula P)) : Base P :=
+@[expose] def modMintsBase (flat : IntFormula P → P) (Ξ : Set (IntFormula P)) : Base P :=
   (⋃ χ ∈ Ξ, modMintsComplexRules flat χ) ∪ { r | ∃ x : P, r = ⟨[(∅, flat .bot)], x⟩ }
 
 /-- Definitional unfolding of `modMintsBase`. -/

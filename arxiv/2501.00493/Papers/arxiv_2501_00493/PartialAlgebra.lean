@@ -401,7 +401,7 @@ theorem PartialRBA.toPartialBoundedLattice_carrier (B : PartialRBA.{u}) :
 
 @[simp, grind =]
 theorem PartialRBA.toPartialBoundedLattice_le (B : PartialRBA.{u}) (a b : B.carrier) :
-    B.toPartialBoundedLattice.le a b ↔ B.le a b := Iff.rfl
+    B.toPartialBoundedLattice.le a b ↔ B.le a b := by rfl
 
 /-- Negation is total on `B` and satisfies the Boolean complement equations `a ∨ ¬a = ⊤` and
 `a ∧ ¬a = ⊥` in `B` (`example.tex:237-238`). -/

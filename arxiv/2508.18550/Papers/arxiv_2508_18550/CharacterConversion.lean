@@ -2,25 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zijie Gu, "A Generalization of Diophantine
-   Tuples", arXiv:2508.18550, https://arxiv.org/abs/2508.18550. Original paper copyright (c)
-   2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-- Source: Zijie Gu, "A Generalisation of Diophantine Tuples", arXiv:2508.18550
-  (https://arxiv.org/abs/2508.18550, staged revision dated 2025-12-02).
-- Copyright: Copyright (c) 2025 Zijie Gu. Retained under CC BY 4.0.
-- License: Creative Commons Attribution 4.0 International (CC BY 4.0),
-  https://creativecommons.org/licenses/by/4.0/
-  (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
-- Disclaimer of warranties: Provided without warranties of any kind per CC BY 4.0 Section 5.
-- Adaptation notice: This Lean 4 module is an AI-generated formalization adapted and modified
-  from the source preprint above.
-- Non-endorsement: Nothing herein constitutes or implies endorsement by the original author.
+   Tuples", arXiv:2508.18550 (v2), https://arxiv.org/abs/2508.18550. Original paper copyright
+   (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
@@ -31,7 +18,7 @@ public import Papers.arxiv_2508_18550.AdmissibleTuples
 
 This module formalizes the combinatorial notation and the algebraic-to-character-sum reduction
 from Section 1 (Notation) and Section 3 of Zijie Gu's *A Generalisation of Diophantine Tuples*
-(`arXiv:2508.18550`, staged revision dated `2025-12-02`):
+(`arXiv:2508.18550v2`, staged revision dated `2025-12-02`):
 
 1. **Subset families and Boolean exponent vectors**: `subsetFamily m d` models
    $\binom{[m]}{d}$ on $\mathrm{Fin}\, m$, and `vecSupport` / `hammingWt` model the support
@@ -60,7 +47,7 @@ from Section 1 (Notation) and Section 3 of Zijie Gu's *A Generalisation of Dioph
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
+All declarations reside in `namespace Papers.arxiv_2508_18550`:
 
 - `subsetFamily`, `subsetFamily_def`, `mem_subsetFamily_iff`, `card_subsetFamily`
 - `vecSupport`, `vecSupport_def`, `mem_vecSupport_iff`, `mem_vecSupport_iff_eq_one`,
@@ -89,7 +76,7 @@ All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
 - Section 1, Notation (lines 118–127): `subsetFamily`, `card_subsetFamily`,
   `vecSupport`, `hammingWt`, `hammingWt_eq_zero_iff`, `hammingWt_eq_one_iff`,
   `one_lt_hammingWt_iff`.
-- Section 3, `\label{eqf}` and solution/configuration spaces $D$, $\pi$, $\mathrm{Conf}_m(F)$,
+- Section 3, Eq. (3.1) and solution/configuration spaces $D$, $\pi$, $\mathrm{Conf}_m(F)$,
   $D^*$ (lines 157–199): `genDiophantineSolSet`, `genDiophantineSolCount`,
   `genDiophantineConfSet`, `genDiophantineStrictSolSet`,
   `genDiophantineStrictSolCount`, `natCard_genDiophantineConfSet`,
@@ -99,7 +86,7 @@ All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
   `abs_genDiophantineTupleCount_sub_strictSolCount_div_le`,
   `abs_genDiophantineSolCount_sub_strictSolCount_le`,
   `abs_genDiophantineTupleCount_sub_mainTerm_le`.
-- Section 3, `\label{eq:cardD}` and `\label{eqR}` (lines 210–226):
+- Section 3, Eqs. (3.3) and (3.4) (lines 210–226):
   `card_sq_eq_one_add_quadraticChar_int`, `card_sq_eq_one_add_quadraticChar`,
   `genDiophantineCharSum`, `genDiophantineCharSum_zero`,
   `genDiophantineCharSum_eq_sum_prod_vecSupport`,

@@ -16,6 +16,7 @@ public import Papers.arxiv_2511_07711.Defs
 import Mathlib.Analysis.Convex.Extreme
 import Mathlib.Analysis.Convex.Segment
 import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Polytope Structure of $\tilde{\mathcal{U}}_e$ and Actuator Set Examples
@@ -55,13 +56,13 @@ Formalizes Fact 1 and Examples 1–2 of
 
 ## Formalization notes
 
-- In `main.tex` (line 339), the proof of
-   writes $0 \le \mu \le \bar{u}$ for $\mu \in [\underline{u},
+- In `main.tex` (lines 339, 341), the proof of Fact 1
+  writes $0 \le \mu \le \bar{u}$ for $\mu \in [\underline{u},
   \bar{u}]$; `relaxedAugmentedSet_isCompactPolyhedron` holds directly for $\underline{u} \le \mu
   \le \bar{u}$ without assuming $\underline{u} \ge 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_07711
 
@@ -191,6 +192,7 @@ section ExampleOne
 
 /-- Discrete input set $\mathcal{U} = \{-u_{\max}, 0, u_{\max}\}^m$ in
 `EuclideanSpace ℝ (Fin m)` from Example 1. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def boxInputSet (m : ℕ) (uMax : ℝ) : Finset (EuclideanSpace ℝ (Fin m)) :=
   by
     classical
@@ -553,6 +555,7 @@ section ExampleTwo
 
 /-- Discrete input set $\mathcal{U} = \{0\} \cup \{\pm u_{\max} e_i : i = 1, \dots, m\}$ in
 `EuclideanSpace ℝ (Fin m)` from Example 2. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def axisInputSet (m : ℕ) (uMax : ℝ) : Finset (EuclideanSpace ℝ (Fin m)) :=
   by
     classical

@@ -23,8 +23,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 Formalizes the wavenumber-selection analysis and quantitative regime bounds at `N = 100`
 from Section III.A of Jin Yan, *Coherence and Transients in Nonlocally Coupled Dissipative Kicked
 Rotors*, `arXiv:2506.10828v1`:
-- Non-realizability of wavenumber `l = 1` for `1 ≤ Pc ≤ 49` (`Pc < N / 2`) and boundary sharpness
-  `S_50(2π / 100) = -1` at `Pc = 50 = N / 2`.
+- Non-realizability of wavenumber `l = 1` for `1 ≤ Pc ≤ 49` (`Pc < N / 2`, matching Fig. 3),
+  together with the exact boundary classification at `Pc = 50 = N / 2` where
+  `S_50(2π / 100) = -1 = S_min` ties all 50 odd wavenumbers (`Section II` and `Section III.A`).
 - Exact symmetry reduction and rigorous Taylor enclosure proving that `l = 2` minimizes
   `S_32(2π l / 100)` over `l ∈ Fin 100`, with `-6.9435 < S_min < -6.9420` (`S_min ≈ -6.94219`)
   and `1.3147 < K_crit < 1.3148` (`K ≈ 1.31`) at `(γ, K₀) = (0.8, 2)`.
@@ -33,6 +34,10 @@ Rotors*, `arXiv:2506.10828v1`:
 ## Main declarations
 
 - `Papers.arxiv_2506_10828.cosineSum_hundred_one_fifty`: boundary value `S_50(2π / 100) = -1`.
+- `Papers.arxiv_2506_10828.discreteCosineSumMin_hundred_fifty`:
+  `S_min = -1` at `(N, Pc) = (100, 50)`.
+- `Papers.arxiv_2506_10828.cosineSum_hundred_one_fifty_eq_min`: at `Pc = 50 = N / 2`, `l = 1`
+  non-uniquely attains `S_min = -1` alongside every odd wavenumber.
 - `Papers.arxiv_2506_10828.not_isMin_wavenumber_one_of_hundred`: `l = 1` does not minimize
   `S_Pc(2π l / 100)` when `1 ≤ Pc ≤ 49`.
 - `Papers.arxiv_2506_10828.paper_N100_Pc32_l2_min_and_approx`: global discrete minimality of
@@ -42,11 +47,16 @@ Rotors*, `arXiv:2506.10828v1`:
 
 ## Source correspondence
 
-- `nonlocal_ckr_PRE_final.tex`, `subsec:sync` (around `eq:stability` and Fig. 1).
+- `nonlocal_ckr_PRE_final.tex`, Section II (line 54), Section III.A (`Eq. (2)`, lines 93–107;
+  `Fig. 1`, lines 83–88), and `Fig. 3` caption (line 131).
 
 ## Formalization Notes
 
-None for the wavenumber selection and `N = 100` parameter calculations.
+- **Boundary tie at `Pc = 50 = N / 2` (`Section II` line 54, `Section III.A` line 106, `Fig. 3`
+  line 131)**: `not_isMin_wavenumber_one_of_hundred` covers `1 ≤ Pc ≤ 49` (`Pc < N / 2`, matching
+  `Fig. 3`). At `Pc = 50 = N / 2`, `S_50(2π l / 100)` evaluates to `50` (`l = 0`), `0` (nonzero
+  even `l`), and `-1` (odd `l`), so `l = 1` ties all 50 odd wavenumbers at `S_min = -1`. See
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -226,8 +236,9 @@ theorem cosineSum_hundred_one_fifty :
     ring
   rw [hstep, h50, Real.cos_pi, cosineSum_hundred_one_forty_nine, add_zero]
 
-/-- For `N = 100` and any `1 ≤ Pc ≤ 49` (`Pc < N / 2`), wavenumber `l = 1` never realizes the
-minimum of `S(2π l / 100)` (`subsec:sync`): for `1 ≤ Pc ≤ 48`, `S(2π / 100) > 0 ≥ S(π)`, and at
+/-- For `N = 100` and any `1 ≤ Pc ≤ 49` (`Pc < N / 2`, matching `Fig. 3` at
+`nonlocal_ckr_PRE_final.tex:131`), wavenumber `l = 1` never realizes the minimum of
+`S(2π l / 100)` (`Section III.A`): for `1 ≤ Pc ≤ 48`, `S(2π / 100) > 0 ≥ S(π)`, and at
 `Pc = 49`, `S(2π / 100) = 0 > -1 = S(π)`. -/
 theorem not_isMin_wavenumber_one_of_hundred {Pc : ℕ} (hPc1 : 1 ≤ Pc) (hPc2 : Pc ≤ 49) :
     cosineSum Pc (2 * Real.pi * ((1 : Fin 100) : ℕ) / (100 : ℝ)) ≠
@@ -252,6 +263,111 @@ theorem not_isMin_wavenumber_one_of_hundred {Pc : ℕ} (hPc1 : 1 ≤ Pc) (hPc2 :
     have hev : ¬ Even 49 := by decide
     simp [hev] at hmin_le
     linarith
+
+/-- Exact evaluation of `S_50(2π l / 100)` for every discrete mode `l : Fin 100`: `50` at `l = 0`,
+`0` for nonzero even `l`, and `-1` for odd `l`. -/
+theorem cosineSum_hundred_fifty_eq (l : Fin 100) :
+    cosineSum 50 (2 * Real.pi * (l : ℕ) / (100 : ℝ)) =
+      if l = 0 then 50 else if Even (l : ℕ) then 0 else -1 := by
+  by_cases hl0 : l = 0
+  · subst hl0
+    simp
+  · have hl_pos : 0 < (l : ℕ) := Nat.pos_of_ne_zero (fun h ↦ hl0 (Fin.ext h))
+    have hl_lt : (l : ℕ) < 100 := l.isLt
+    set w : ℝ := 2 * Real.pi * (l : ℕ) / (100 : ℝ)
+    have hw_half : w / 2 = (l : ℕ) * Real.pi / 100 := by
+      dsimp [w]
+      ring
+    have hsin_pos : 0 < Real.sin (w / 2) := by
+      rw [hw_half]
+      apply Real.sin_pos_of_pos_of_lt_pi
+      · have : (0 : ℝ) < (l : ℕ) := Nat.cast_pos.mpr hl_pos
+        positivity
+      · have : ((l : ℕ) : ℝ) < 100 := Nat.cast_lt.mpr hl_lt
+        nlinarith [Real.pi_pos]
+    have hsin_ne : Real.sin (w / 2) ≠ 0 := hsin_pos.ne'
+    rw [cosineSum_eq_div_sin 50 hsin_ne]
+    have h50w : ((50 : ℕ) : ℝ) * w / 2 = (l : ℕ) * (Real.pi / 2) := by
+      dsimp [w]
+      ring
+    have h51w : (((50 : ℕ) : ℝ) + 1) * w / 2 = (l : ℕ) * (Real.pi / 2) + w / 2 := by
+      dsimp [w]
+      norm_num
+      ring
+    rw [h50w, h51w]
+    simp only [hl0, ↓reduceIte]
+    by_cases hev : Even (l : ℕ)
+    · simp only [hev, ↓reduceIte]
+      rcases hev with ⟨m, hm⟩
+      have harg : ((l : ℕ) : ℝ) * (Real.pi / 2) = (m : ℝ) * Real.pi := by
+        have hm' : ((l : ℕ) : ℝ) = 2 * (m : ℝ) := by exact_mod_cast (by omega : (l : ℕ) = 2 * m)
+        rw [hm']
+        ring
+      rw [harg, Real.sin_nat_mul_pi, zero_mul, zero_div]
+    · simp only [hev, ↓reduceIte]
+      rcases Nat.not_even_iff_odd.mp hev with ⟨m, hm⟩
+      have harg : ((l : ℕ) : ℝ) * (Real.pi / 2) = (m : ℝ) * Real.pi + Real.pi / 2 := by
+        have hm' : ((l : ℕ) : ℝ) = 2 * (m : ℝ) + 1 := by exact_mod_cast hm
+        rw [hm']
+        ring
+      have hsin_val : Real.sin ((m : ℝ) * Real.pi + Real.pi / 2) = (-1 : ℝ) ^ m := by
+        rw [Real.sin_add_pi_div_two, Real.cos_nat_mul_pi]
+      have hcos_val :
+          Real.cos (((m : ℝ) * Real.pi + Real.pi / 2) + w / 2) =
+            -((-1 : ℝ) ^ m * Real.sin (w / 2)) := by
+        have hre : ((m : ℝ) * Real.pi + Real.pi / 2) + w / 2 =
+            ((m : ℝ) * Real.pi + w / 2) + Real.pi / 2 := by ring
+        rw [hre, Real.cos_add_pi_div_two, Real.sin_add, Real.sin_nat_mul_pi,
+          Real.cos_nat_mul_pi, zero_mul, zero_add]
+      rw [harg, hsin_val, hcos_val]
+      have hsq : (-1 : ℝ) ^ m * -((-1 : ℝ) ^ m * Real.sin (w / 2)) = -Real.sin (w / 2) := by
+        have hp : ((-1 : ℝ) ^ m) * ((-1 : ℝ) ^ m) = 1 := by
+          rw [← mul_pow]
+          norm_num
+        calc
+          (-1 : ℝ) ^ m * -((-1 : ℝ) ^ m * Real.sin (w / 2)) =
+              -(((((-1 : ℝ) ^ m) * (-1 : ℝ) ^ m) * Real.sin (w / 2))) := by ring
+          _ = -(1 * Real.sin (w / 2)) := by rw [hp]
+          _ = -Real.sin (w / 2) := by ring
+      rw [hsq, neg_div_self hsin_ne]
+
+/-- At `(N, Pc) = (100, 50)`, the discrete cosine-sum minimum is `S_min = -1`. -/
+theorem discreteCosineSumMin_hundred_fifty : discreteCosineSumMin 100 50 = -1 := by
+  apply le_antisymm
+  · have hle : discreteCosineSumMin 100 50 ≤
+        cosineSum 50 (2 * Real.pi * ((1 : Fin 100) : ℕ) / (100 : ℝ)) := by
+      simpa using discreteCosineSumMin_le 100 50 1
+    rwa [cosineSum_hundred_one_fifty] at hle
+  · rcases exists_eq_discreteCosineSumMin 100 50 with ⟨l, hl⟩
+    rw [← hl]
+    have hval : cosineSum 50 (2 * Real.pi * (l : ℕ) / ((100 : ℕ) : ℝ)) =
+        if l = 0 then 50 else if Even (l : ℕ) then 0 else -1 := by
+      simpa using cosineSum_hundred_fifty_eq l
+    rw [hval]
+    split_ifs <;> norm_num
+
+/-- At `(N, Pc) = (100, 50)`, every odd wavenumber `l : Fin 100` attains `S_min = -1`. -/
+theorem cosineSum_hundred_fifty_eq_min_of_odd (l : Fin 100) (hl : Odd (l : ℕ)) :
+    cosineSum 50 (2 * Real.pi * (l : ℕ) / (100 : ℝ)) = discreteCosineSumMin 100 50 := by
+  have hl0 : l ≠ 0 := by
+    intro h
+    subst h
+    simp at hl
+  have hnot : ¬ Even (l : ℕ) := Nat.not_even_iff_odd.mpr hl
+  rw [cosineSum_hundred_fifty_eq l, discreteCosineSumMin_hundred_fifty]
+  simp [hl0, hnot]
+
+/-- At the upper coupling-range boundary `Pc = 50 = N / 2` (`Section II` line 54), wavenumber
+`l = 1` attains `S_min = -1` non-uniquely, tying all 50 odd wavenumbers (`Section III.A` line
+106). -/
+theorem cosineSum_hundred_one_fifty_eq_min :
+    cosineSum 50 (2 * Real.pi * ((1 : Fin 100) : ℕ) / (100 : ℝ)) =
+      discreteCosineSumMin 100 50 ∧
+    (∃ l : Fin 100, l ≠ 1 ∧
+      cosineSum 50 (2 * Real.pi * (l : ℕ) / (100 : ℝ)) =
+        discreteCosineSumMin 100 50) := by
+  refine ⟨cosineSum_hundred_fifty_eq_min_of_odd 1 (by decide),
+    ⟨3, by decide, cosineSum_hundred_fifty_eq_min_of_odd 3 (by decide)⟩⟩
 
 /-- 4th-order Taylor upper bound `cos x ≤ 1 - x^2 / 2 + x^4 / 24` for `x ≥ 0`. -/
 private lemma cos_le_taylor4 {x : ℝ} (hx : 0 ≤ x) :
@@ -427,7 +543,7 @@ private lemma cosineSum_32_two_eq :
   rw [hcancel_1_7, hcancel_8_17, add_zero, hmid]
   ring
 
-/-- Rigorous enclosure of `S_32(2π * 2 / 100)` (`subsec:sync`: `S_min ≈ -6.94219`) and
+/-- Rigorous enclosure of `S_32(2π * 2 / 100)` (Section III.A, line 104: `S_min ≈ -6.94219`) and
 verification that `l = 2` minimizes `S_32(2π l / 100)` on `Fin 100`, yielding
 `1.3147 < K_crit < 1.3148` (`K ≈ 1.31`). -/
 theorem paper_N100_Pc32_l2_min_and_approx :
@@ -636,7 +752,7 @@ theorem paper_N100_Pc32_l2_min_and_approx :
     nlinarith
 
 /-- Joint non-vacuity and parameter-regime witness for the paper's main example
-`(γ, K₀, N, Pc) = (0.8, 2, 100, 32)` (`subsec:sync`, Fig. 1):
+`(γ, K₀, N, Pc) = (0.8, 2, 100, 32)` (Section III.A, `Fig. 1` at lines 83–88):
 1. `K_crit > 0` (`periodDoublingCriticalCoupling 100 32 (4/5) 2 > 0`);
 2. Every upper eigenvalue satisfies `‖λ_l^+‖ < 1` at `K = K_crit`;
 3. `K_crit` satisfies `K_crit ≤ 2(1 + γ) - K₀` (actually `< 1.6`, since `S_min ≤ 0`);

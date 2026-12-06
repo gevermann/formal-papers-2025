@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialiang He, Jintao Luo, Shuguo Zhang,
-   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399,
+   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399v1,
    https://arxiv.org/abs/2510.17399. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Instances.Rat
 /-!
 # Vitali Sets, Hamel Bases, and Eventually-Different MAD Families in Good Pointclasses
 
-Formalization of Theorems 3(1) and 3(3) of `arXiv:2510.17399` under standard Lean axioms, plus
+Formalization of Theorems 3(1) and 3(3) of `arXiv:2510.17399v1` under standard Lean axioms, plus
 the bridge to `PaperLib.SetTheory.CantorIdeal.Basic`:
 - **Ideal-MAD bridge**: `finSetIdeal`, `edIdeal`, `edFinIdeal` as `Set.IsFreeIdeal`, and
   `IsIdealAlmostDisjoint`/`IsIdealMadFamily` ↔ `Set.IsIdealAD`/`Set.IsMaximalIdealAD`.

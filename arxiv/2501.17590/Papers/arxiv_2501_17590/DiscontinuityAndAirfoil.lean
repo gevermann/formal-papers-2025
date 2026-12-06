@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2501_17590.ExtrapolationOperators
 public import Papers.arxiv_2501_17590.MeshingAndScheme
 
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -24,69 +25,51 @@ import Mathlib.Topology.Order.Compact
 
 Formalization under standard Lean axioms of the discontinuous global-weight asymptotics, the
 first-order non-oscillatory closest-node fallback, the sharp stencil-length threshold `2 * r₀ ≤ R`
-together with an explicit counterexample for `R < 2 * r₀`, and the two-dimensional supersonic
-Mach-2 compressible Euler (`γ = 7 / 5`) application around the NACA0012 airfoil profile on
-`(R, r, r₀) = (8, 4, 2)`.
+and denominator condition `I_k ≠ 0` (with explicit Lean counterexamples), and the two-dimensional
+supersonic Mach-2 compressible Euler (`γ = 7 / 5`) application around NACA0012 on `(8, 4, 2)`.
 
 ## Main declarations
 
-- **Counterexample for `R < 2 * r₀`**: `erratumJumpCounterexample`, `erratumJumpStencilValues`,
-  `contDiffOn_erratumJumpCounterexample_Iio`, `contDiffOn_erratumJumpCounterexample_Ici`,
-  `deriv_erratumJumpCounterexample_of_lt`, `deriv_erratumJumpCounterexample_of_gt`,
-  `not_continuousAt_erratumJumpCounterexample_zero`, `erratumJump_zero_mem_middle_cell`,
-  `smoothnessIndicator_erratumJump_zero`, `smoothnessIndicator_erratumJump_one`,
-  `smoothnessIndicator_erratumJump_pos`, `tendsto_smoothnessIndicator_erratumJump_zero`,
-  `tendsto_smoothnessIndicator_erratumJump_one`, `tendsto_stencilGlobalWeight_erratumJump`,
-  `not_exists_stencilGlobalWeight_erratumJump_sq_bound`.
+- **Counterexamples (`R < 2 * r₀` and `I_k = 0`)**: `erratumJumpCounterexample`,
+  `erratumJumpStencilValues`, `tendsto_stencilGlobalWeight_erratumJump`,
+  `not_exists_stencilGlobalWeight_erratumJump_sq_bound`,
+  `not_exists_stencilGlobalWeight_step_sq_bound`.
 - **Repaired `O(h^2)` discontinuous weight bound and `O(h)` shock fallback**:
   `piecewiseJumpProfile`, `stencilGlobalWeight_le_of_lipschitz_and_jump`,
   `exists_stencilGlobalWeight_discontinuous_bound`,
   `exists_weightedExtrapolation_firstOrder_fallback`,
+  `exists_stencilGlobalWeight_discontinuous_bound_of_iteratedDeriv_ne_zero`,
+  `exists_weightedExtrapolation_firstOrder_fallback_of_iteratedDeriv_ne_zero`,
   `exists_nacaStencil_discontinuous_weight_bound`,
   `exists_nacaStencil_firstOrder_fallback`.
-- **NACA0012 airfoil geometry and Cartesian ghost-cell projection**: `naca0012HalfThickness`,
-  `naca0012Body`, `naca0012Exterior`, `nacaQuarterChord`, `continuous_naca0012HalfThickness`,
-  `isClosed_naca0012Body`, `isCompact_naca0012Body`, `isOpen_naca0012Exterior`,
-  `naca0012Body_nonempty`, `naca0012Exterior_nonempty`, `frontier_naca0012Exterior_nonempty`,
-  `naca0012HalfThickness_quarter_bounds`, `nacaQuarterChord_mem_interior_naca0012Body`,
-  `nacaQuarterChord_not_mem_closure_naca0012Exterior`, `isGhostCell_nacaQuarterChord`,
-  `exists_closestBoundaryPoint_nacaQuarterChord`.
-- **Supersonic Mach-2 2D Euler state and `(R, r, r₀) = (8, 4, 2)` reflecting boundary synthesis**:
-  `nacaAdiabaticGamma`, `machTwoEulerCons`, `one_lt_nacaAdiabaticGamma`,
-  `machTwoEulerCons_mem_eulerAdmissibleSet`, `eulerPressureOfCons_machTwoEulerCons`,
-  `norm_velocityOfCons_machTwoEulerCons_sq`,
+- **NACA0012 airfoil geometry and Mach-2 Euler synthesis**: `naca0012HalfThickness`,
+  `naca0012Body`, `naca0012Exterior`, `nacaQuarterChord`, `isGhostCell_nacaQuarterChord`,
+  `exists_closestBoundaryPoint_nacaQuarterChord`, `nacaAdiabaticGamma`, `machTwoEulerCons`,
   `isConservationLawSolution_naca0012Exterior_machTwoEulerCons`, `nacaReflectingGhostVel`,
-  `nacaReflectingGhostVel_swap_points`, `nacaReflectingGhostVel_const_tangent`,
-  `nacaReflectingGhostVel_machTwo_horizontal_wall`.
+  `nacaReflectingGhostVel_const_tangent`, `nacaReflectingGhostVel_machTwo_horizontal_wall`,
+  `nacaBoundaryExtrapolation_weighted_affine`.
 
 ## Source correspondence
 
-Corresponds to Section 3 (`\label{sec:extr}`, lines 299–311) and Section 4 (`\label{sec:ne}`,
-lines 312–353) of `BMZ18.tex` (`arXiv:2501.17590v1`):
-- Lines 299–300: discontinuous global-weight asymptotics `ω = O(h^2)` when the stencil contains an
-  isolated jump discontinuity and at least one substencil remains smooth (`2 * r₀ ≤ R`).
-- Lines 305–311: continuous transition to first-order non-oscillatory closest-node extrapolation
-  `u_* = u_{j_0} + O(h)` across a stencil discontinuity.
-- Lines 312–353: supersonic Mach-2 2D compressible Euler flow (`γ = 1.4 = 7 / 5`)
-  around the NACA0012 airfoil profile with `(R, r, r₀) = (8, 4, 2)`, WENO5 (`k = 3`), and RK3.
+Corresponds to Section 3 (lines 299–311) and Section 4
+(lines 312–353) of `BMZ18.tex` (`arXiv:2501.17590v1`):
+- Lines 299–300: discontinuous weight asymptotics `ω = O(h^2)` (`2 * r₀ ≤ R` and `I_k ≠ 0`).
+- Lines 305–311: first-order non-oscillatory fallback `u_* = u_{j_0} + O(h)`.
+- Lines 312–353: Mach-2 2D Euler (`γ = 7 / 5`) around NACA0012 (`(R, r, r₀) = (8, 4, 2)`).
 
 ## Formalization Notes
 
-- **Missing stencil-length condition `2 * r₀ ≤ R` in the discontinuous `ω = O(h^2)` claim
-  (`BMZ18.tex`, Section 3, lines 299–300, `arXiv:2501.17590v1`)**: Lines 299–300 state
-  `ω = O(h^2)` whenever the stencil contains a discontinuity, without stating the substencil-length
-  condition `2 * r₀ ≤ R` (needed to guarantee that an isolated interior jump leaves at least one
-  substencil of `r₀ + 1` nodes entirely on a smooth side). Combining Figure 1's `R = 3` with
-  Section 4's `r₀ = 2` (`(R, r, r₀) = (3, 2, 2)`, so `R < 2 * r₀`) on `u(x) = x` for `x < 0` and
-  `u(x) = x + 1` for `x ≥ 0` with `x₀(h) = -(3 / 2) h` places the jump at `0 ∈ (-h / 2, h / 2)`
-  inside both substencils `{x_0, x_1, x_2}` and `{x_1, x_2, x_3}`. Then `I_0(h) = h^2 + h + 19 / 12`
-  and `I_1(h) = h^2 + 3 h + 43 / 12`, so `ω(h) → 817 / 961 > 0` as `h → 0⁺`
-  (`not_exists_stencilGlobalWeight_erratumJump_sq_bound`). Imposing `2 * r₀ ≤ R` (satisfied by
-  Section 4's `R = 8, r₀ = 2`) restores `ω = O(h^2)`
-  (`exists_stencilGlobalWeight_discontinuous_bound`).
+- **Missing stencil-length condition `2 * r₀ ≤ R` (`BMZ18.tex`, Section 3, lines 299–300)**:
+  Combining Figure 1's `R = 3` with Section 4's `r₀ = 2` (`R < 2 * r₀`) on
+  `erratumJumpCounterexample` gives `ω(h) → 817 / 961 > 0`
+  (`not_exists_stencilGlobalWeight_erratumJump_sq_bound`). Imposing `2 * r₀ ≤ R` and the printed
+  formula's denominator non-vanishing `I_k ≠ 0` (necessary via
+  `not_exists_stencilGlobalWeight_step_sq_bound`, and automatic for non-flat branches of any finite
+  order via `exists_stencilGlobalWeight_discontinuous_bound_of_iteratedDeriv_ne_zero`) restores
+  `ω = O(h^2)` and `O(h)` fallback.
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial
 
@@ -103,7 +86,8 @@ def erratumJumpCounterexample (x : ℝ) : ℝ :=
 
 /-- Definitional formula for `erratumJumpCounterexample`. -/
 theorem erratumJumpCounterexample_def (x : ℝ) :
-    erratumJumpCounterexample x = if x < 0 then x else x + 1 := rfl
+    erratumJumpCounterexample x = if x < 0 then x else x + 1 := by
+  unfold erratumJumpCounterexample; rfl
 
 @[simp, grind =]
 theorem erratumJumpCounterexample_of_lt {x : ℝ} (hx : x < 0) :
@@ -194,7 +178,8 @@ def erratumJumpStencilValues (h : ℝ) (j : Fin 4) : ℝ :=
 /-- Definitional formula for `erratumJumpStencilValues`. -/
 theorem erratumJumpStencilValues_def (h : ℝ) (j : Fin 4) :
     erratumJumpStencilValues h j =
-      erratumJumpCounterexample (uniformStencilNode 3 (-(3 / 2) * h) h j) := rfl
+      erratumJumpCounterexample (uniformStencilNode 3 (-(3 / 2) * h) h j) := by
+  unfold erratumJumpStencilValues; rfl
 
 /-- For `0 < h`, the jump point `0` lies strictly inside `(x_1, x_2) = (-h / 2, h / 2)`, which is
 contained in `[x_0, x_3]`. -/
@@ -469,7 +454,8 @@ def piecewiseJumpProfile (x_d : ℝ) (gLeft gRight : ℝ → ℝ) (x : ℝ) : �
 
 /-- Definitional formula for `piecewiseJumpProfile`. -/
 theorem piecewiseJumpProfile_def (x_d : ℝ) (gLeft gRight : ℝ → ℝ) (x : ℝ) :
-    piecewiseJumpProfile x_d gLeft gRight x = if x < x_d then gLeft x else gRight x := rfl
+    piecewiseJumpProfile x_d gLeft gRight x = if x < x_d then gLeft x else gRight x := by
+  unfold piecewiseJumpProfile; rfl
 
 @[simp, grind =]
 theorem piecewiseJumpProfile_of_lt {x_d x : ℝ} (gLeft gRight : ℝ → ℝ) (hx : x < x_d) :
@@ -483,7 +469,8 @@ theorem piecewiseJumpProfile_of_ge {x_d x : ℝ} (gLeft gRight : ℝ → ℝ) (h
 
 /-- `erratumJumpCounterexample` is the canonical `x_d = 0` instance of `piecewiseJumpProfile`. -/
 theorem erratumJumpCounterexample_eq_piecewiseJumpProfile (x : ℝ) :
-    erratumJumpCounterexample x = piecewiseJumpProfile 0 id (fun t ↦ t + 1) x := rfl
+    erratumJumpCounterexample x = piecewiseJumpProfile 0 id (fun t ↦ t + 1) x := by
+  unfold erratumJumpCounterexample piecewiseJumpProfile; rfl
 
 private lemma mvt_abs_sub_le {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) {A B M : ℝ}
     (hM : ∀ y ∈ Set.Icc A B, |deriv g y| ≤ M) {x y : ℝ}
@@ -504,41 +491,36 @@ private lemma mvt_abs_sub_le {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) {A B M : 
     rw [abs_sub_comm, hsub, abs_mul, abs_sub_comm]
     exact mul_le_mul_of_nonneg_right (hM c ⟨hy.1.trans hc.1.le, hc.2.le.trans hx.2⟩) (abs_nonneg _)
 
-private lemma ne_of_deriv_ne_zero_on_Icc {g : ℝ → ℝ} (hg : ContDiff ℝ 1 g) {A B : ℝ}
-    (hd : ∀ y ∈ Set.Icc A B, deriv g y ≠ 0) {x y : ℝ}
-    (hx : x ∈ Set.Icc A B) (hy : y ∈ Set.Icc A B) (hlt : x < y) :
+private lemma ne_of_deriv_ne_zero_on_Ioo {g : ℝ → ℝ} (hg : Continuous g)
+    (hdg : Differentiable ℝ g) {A B : ℝ}
+    (hd : ∀ y ∈ Set.Ioo A B, deriv g y ≠ 0) {x y : ℝ}
+    (hA : A ≤ x) (hB : y ≤ B) (hlt : x < y) :
     g x ≠ g y := by
   intro heq
-  obtain ⟨c, hc, hslope⟩ := exists_deriv_eq_slope g hlt hg.continuous.continuousOn
-    (hg.differentiable one_ne_zero).differentiableOn
+  obtain ⟨c, hc, hslope⟩ := exists_deriv_eq_slope g hlt hg.continuousOn hdg.differentiableOn
   rw [heq, sub_self, zero_div] at hslope
-  exact hd c ⟨hx.1.trans hc.1.le, hc.2.le.trans hy.2⟩ hslope
+  exact hd c ⟨hA.trans_lt hc.1, hc.2.trans_le hB⟩ hslope
 
 /-- Sharp repaired discontinuous weight bound for `2 * r₀ ≤ R`: for any isolated jump profile at
-`x_d` with `C^1` branches of non-vanishing derivative at `x_d`, nonzero jump
-`gRight x_d ≠ gLeft x_d`, and relative jump coordinate `τ ∈ (0, R)` (`x₀(h) = x_d - τ * h`), there
-exist `δ > 0` and `C > 0` such that for all `h ∈ (0, δ)`, every smoothness indicator `I_k(h)` is
-strictly positive and `stencilGlobalWeight ... ≤ C * h^2`. -/
+`x_d` with `C^1` branches, nonzero jump `gRight x_d ≠ gLeft x_d`, and relative jump coordinate
+`τ ∈ (0, R)` (`x₀(h) = x_d - τ * h`), there exist `δ > 0` and `C > 0` such that for all
+`h ∈ (0, δ)`, whenever the denominators `I_k(h)` of `BMZ18.tex` Section 3 are nonzero, every
+`I_k(h)` is strictly positive and `stencilGlobalWeight ... ≤ C * h^2`. -/
 theorem exists_stencilGlobalWeight_discontinuous_bound (R r r₀ : ℕ) (hr : 1 ≤ r)
     (hr₀_pos : 1 ≤ r₀) (h2r₀ : 2 * r₀ ≤ R) (x_d : ℝ) {gLeft gRight : ℝ → ℝ}
     (hgL : ContDiff ℝ 1 gLeft) (hgR : ContDiff ℝ 1 gRight)
-    (hdL : deriv gLeft x_d ≠ 0) (hdR : deriv gRight x_d ≠ 0)
     (hjump : gRight x_d ≠ gLeft x_d) {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) (R : ℝ)) :
     ∃ δ > 0, ∃ C > 0, ∀ h ∈ Set.Ioo (0 : ℝ) δ,
       let u_h : Fin (R + 1) → ℝ := fun j ↦
         piecewiseJumpProfile x_d gLeft gRight (uniformStencilNode R (x_d - τ * h) h j)
-      (∀ k : Fin (R - r₀ + 1), 0 < smoothnessIndicator R r r₀ (by omega) (x_d - τ * h) h u_h k) ∧
+      (∀ k : Fin (R - r₀ + 1), smoothnessIndicator R r r₀ (by omega) (x_d - τ * h) h u_h k ≠ 0) →
+        (∀ k : Fin (R - r₀ + 1),
+          0 < smoothnessIndicator R r r₀ (by omega) (x_d - τ * h) h u_h k) ∧
         stencilGlobalWeight R r r₀ (by omega) (x_d - τ * h) h u_h ≤ C * h ^ 2 := by
   have hr₀ : r₀ ≤ R := by omega
   have hR_pos : (0 : ℝ) < (R : ℝ) := Nat.cast_pos.mpr (by omega)
   let Δ : ℝ := |gRight x_d - gLeft x_d|
   have hΔ_pos : 0 < Δ := abs_pos.mpr (sub_ne_zero.mpr hjump)
-  obtain ⟨ηL, hηL_pos, hηL⟩ := Metric.continuousAt_iff.mp
-    ((hgL.continuous_deriv le_rfl).continuousAt (x := x_d)) (|deriv gLeft x_d| / 2)
-    (half_pos (abs_pos.mpr hdL))
-  obtain ⟨ηR, hηR_pos, hηR⟩ := Metric.continuousAt_iff.mp
-    ((hgR.continuous_deriv le_rfl).continuousAt (x := x_d)) (|deriv gRight x_d| / 2)
-    (half_pos (abs_pos.mpr hdR))
   obtain ⟨ηJL, hηJL_pos, hηJL⟩ := Metric.continuousAt_iff.mp
     (hgL.continuous.continuousAt (x := x_d)) (Δ / 4) (by positivity)
   obtain ⟨ηJR, hηJR_pos, hηJR⟩ := Metric.continuousAt_iff.mp
@@ -551,12 +533,12 @@ theorem exists_stencilGlobalWeight_discontinuous_bound (R r r₀ : ℕ) (hr : 1 
   have hL_pos : 0 < L := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
   obtain ⟨K, hK_pos, hK_bound⟩ :=
     stencilGlobalWeight_le_of_lipschitz_and_jump R r r₀ hr hr₀_pos hr₀
-  let η : ℝ := min (min (ηL / 2) (ηR / 2)) (min (ηJL / 2) (ηJR / 2))
+  let η : ℝ := min (ηJL / 2) (ηJR / 2)
   have hη_pos : 0 < η := by positivity
   let δ : ℝ := min 1 (η / (R : ℝ))
   have hδ_pos : 0 < δ := lt_min zero_lt_one (div_pos hη_pos hR_pos)
-  refine ⟨δ, hδ_pos, K * (L / (Δ / 2)) ^ 2, by positivity, fun h hh ↦ ?_⟩
-  intro u_h
+  refine ⟨δ, hδ_pos, K * (L / (Δ / 2)) ^ 2, by positivity, ?_⟩
+  intro h hh u_h hI_ne
   have hh_pos : 0 < h := hh.1
   have hh_le_one : h ≤ 1 := hh.2.le.trans (min_le_left _ _)
   have hRh_lt_η : (R : ℝ) * h < η := by
@@ -585,29 +567,15 @@ theorem exists_stencilGlobalWeight_discontinuous_bound (R r r₀ : ℕ) (hr : 1 
     have hd : |uniformStencilNode R (x_d - τ * h) h j - x_d| ≤ (R : ℝ) :=
       (hnode_dist j).trans (by nlinarith)
     rw [abs_sub_le_iff] at hd; exact ⟨by linarith [hd.2], by linarith [hd.1]⟩
-  have hdL_nz : ∀ y ∈ Set.Icc (x_d - η) (x_d + η), deriv gLeft y ≠ 0 := fun y hy h0 ↦ by
-    have hdist : dist y x_d < ηL := by
-      rw [Real.dist_eq, abs_lt]
-      have hη_le : η ≤ ηL / 2 := (min_le_left _ _).trans (min_le_left _ _)
-      exact ⟨by linarith [hy.1, hηL_pos], by linarith [hy.2, hηL_pos]⟩
-    have hlt := hηL hdist; rw [Real.dist_eq, h0, zero_sub, abs_neg] at hlt
-    linarith [abs_nonneg (deriv gLeft x_d)]
-  have hdR_nz : ∀ y ∈ Set.Icc (x_d - η) (x_d + η), deriv gRight y ≠ 0 := fun y hy h0 ↦ by
-    have hdist : dist y x_d < ηR := by
-      rw [Real.dist_eq, abs_lt]
-      have hη_le : η ≤ ηR / 2 := (min_le_left _ _).trans (min_le_right _ _)
-      exact ⟨by linarith [hy.1, hηR_pos], by linarith [hy.2, hηR_pos]⟩
-    have hlt := hηR hdist; rw [Real.dist_eq, h0, zero_sub, abs_neg] at hlt
-    linarith [abs_nonneg (deriv gRight x_d)]
   have hjump_sep : ∀ y ∈ Set.Icc (x_d - η) (x_d + η), ∀ z ∈ Set.Icc (x_d - η) (x_d + η),
       Δ / 2 ≤ |gRight z - gLeft y| := fun y hy z hz ↦ by
     have hdy : dist y x_d < ηJL := by
       rw [Real.dist_eq, abs_lt]
-      have hη_le : η ≤ ηJL / 2 := (min_le_right _ _).trans (min_le_left _ _)
+      have hη_le : η ≤ ηJL / 2 := min_le_left _ _
       exact ⟨by linarith [hy.1, hηJL_pos], by linarith [hy.2, hηJL_pos]⟩
     have hdz : dist z x_d < ηJR := by
       rw [Real.dist_eq, abs_lt]
-      have hη_le : η ≤ ηJR / 2 := (min_le_right _ _).trans (min_le_right _ _)
+      have hη_le : η ≤ ηJR / 2 := min_le_right _ _
       exact ⟨by linarith [hz.1, hηJR_pos], by linarith [hz.2, hηJR_pos]⟩
     have hLy := hηJL hdy; have hRz := hηJR hdz
     rw [Real.dist_eq] at hLy hRz
@@ -620,44 +588,8 @@ theorem exists_stencilGlobalWeight_discontinuous_bound (R r r₀ : ℕ) (hr : 1 
             gcongr; exact abs_sub _ _
     linarith
   have hI_pos : ∀ k : Fin (R - r₀ + 1),
-      0 < smoothnessIndicator R r r₀ hr₀ (x_d - τ * h) h u_h k := fun k ↦ by
-    refine lt_of_le_of_ne (smoothnessIndicator_nonneg R r r₀ hr₀ _ hh_pos.le u_h k)
-      (Ne.symm fun hzero ↦ ?_)
-    have hconst := (smoothnessIndicator_eq_zero_iff R r r₀ hr₀ _ hh_pos hr hr₀_pos u_h k).mp hzero
-      (Fin.last r₀)
-    let a := substencilIndex hr₀ k 0
-    let b := substencilIndex hr₀ k (Fin.last r₀)
-    have hab_lt : a < b := by simp [Fin.lt_def, a, b]; omega
-    have hx_lt : uniformStencilNode R (x_d - τ * h) h a <
-        uniformStencilNode R (x_d - τ * h) h b :=
-      strictMono_uniformStencilNode R _ hh_pos hab_lt
-    by_cases hb_τ : (b : ℝ) < τ
-    · have ha_τ : (a : ℝ) < τ := (Nat.cast_lt.mpr hab_lt).trans hb_τ
-      have hua : u_h a = gLeft (uniformStencilNode R (x_d - τ * h) h a) :=
-        piecewiseJumpProfile_of_lt _ _ ((hnode_lt_iff a).mpr ha_τ)
-      have hub : u_h b = gLeft (uniformStencilNode R (x_d - τ * h) h b) :=
-        piecewiseJumpProfile_of_lt _ _ ((hnode_lt_iff b).mpr hb_τ)
-      exact ne_of_deriv_ne_zero_on_Icc hgL hdL_nz (hnode_Icc_η a) (hnode_Icc_η b) hx_lt
-        (hua.symm.trans (hconst.symm.trans hub))
-    · push Not at hb_τ
-      by_cases ha_τ : (a : ℝ) < τ
-      · have hua : u_h a = gLeft (uniformStencilNode R (x_d - τ * h) h a) :=
-          piecewiseJumpProfile_of_lt _ _ ((hnode_lt_iff a).mpr ha_τ)
-        have hub : u_h b = gRight (uniformStencilNode R (x_d - τ * h) h b) :=
-          piecewiseJumpProfile_of_ge _ _ (le_of_not_gt fun H ↦
-            not_lt_of_ge hb_τ ((hnode_lt_iff b).mp H))
-        have hsep := hjump_sep _ (hnode_Icc_η a) _ (hnode_Icc_η b)
-        rw [← hua, ← hub, hconst, sub_self, abs_zero] at hsep
-        linarith
-      · push Not at ha_τ
-        have hua : u_h a = gRight (uniformStencilNode R (x_d - τ * h) h a) :=
-          piecewiseJumpProfile_of_ge _ _ (le_of_not_gt fun H ↦
-            not_lt_of_ge ha_τ ((hnode_lt_iff a).mp H))
-        have hub : u_h b = gRight (uniformStencilNode R (x_d - τ * h) h b) :=
-          piecewiseJumpProfile_of_ge _ _ (le_of_not_gt fun H ↦
-            not_lt_of_ge hb_τ ((hnode_lt_iff b).mp H))
-        exact ne_of_deriv_ne_zero_on_Icc hgR hdR_nz (hnode_Icc_η a) (hnode_Icc_η b) hx_lt
-          (hua.symm.trans (hconst.symm.trans hub))
+      0 < smoothnessIndicator R r r₀ hr₀ (x_d - τ * h) h u_h k := fun k ↦
+    lt_of_le_of_ne (smoothnessIndicator_nonneg R r r₀ hr₀ _ hh_pos.le u_h k) (Ne.symm (hI_ne k))
   refine ⟨hI_pos, ?_⟩
   -- Construct the jump substencil k_jump via m = ⌈τ⌉₊ - 1
   have hceil_pos : 1 ≤ ⌈τ⌉₊ := Nat.ceil_pos.mpr hτ.1
@@ -778,22 +710,23 @@ private lemma abs_eval_leastSquaresPoly_zero_one_le (R r : ℕ) (u : Fin (R + 1)
 /-- First-order `O(h)` non-oscillatory fallback theorem across an isolated jump discontinuity when
 `2 * r₀ ≤ R`, `r ≤ R`, and `θ ≤ 0`: extrapolating from `x₀(h) = x_d - τ * h` to the left ghost
 coordinate `x_*(h) = x₀(h) + θ * h` suppresses the contaminated least-squares polynomial by
-`ω = O(h^2)` and recovers the smooth left branch `gLeft(x_*)` to first order `O(h)`. -/
+`ω = O(h^2)` and recovers the smooth left branch `gLeft(x_*)` to first order `O(h)`, requiring only
+that the denominators `I_k(h)` of `BMZ18.tex` Section 3 are nonzero. -/
 theorem exists_weightedExtrapolation_firstOrder_fallback (R r r₀ : ℕ) (hr_pos : 1 ≤ r)
     (hr : r ≤ R) (hr₀_pos : 1 ≤ r₀) (h2r₀ : 2 * r₀ ≤ R) (x_d : ℝ) {gLeft gRight : ℝ → ℝ}
     (hgL : ContDiff ℝ 1 gLeft) (hgR : ContDiff ℝ 1 gRight)
-    (hdL : deriv gLeft x_d ≠ 0) (hdR : deriv gRight x_d ≠ 0)
     (hjump : gRight x_d ≠ gLeft x_d) {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) (R : ℝ))
     {θ : ℝ} (hθ : θ ≤ 0) :
     ∃ δ > 0, ∃ C' > 0, ∀ h ∈ Set.Ioo (0 : ℝ) δ,
       let u_h : Fin (R + 1) → ℝ := fun j ↦
         piecewiseJumpProfile x_d gLeft gRight (uniformStencilNode R (x_d - τ * h) h j)
-      |weightedExtrapolation R r r₀ (by omega) (x_d - τ * h) h u_h ((x_d - τ * h) + θ * h) -
-          piecewiseJumpProfile x_d gLeft gRight ((x_d - τ * h) + θ * h)| ≤ C' * h := by
+      (∀ k : Fin (R - r₀ + 1), smoothnessIndicator R r r₀ (by omega) (x_d - τ * h) h u_h k ≠ 0) →
+        |weightedExtrapolation R r r₀ (by omega) (x_d - τ * h) h u_h ((x_d - τ * h) + θ * h) -
+            piecewiseJumpProfile x_d gLeft gRight ((x_d - τ * h) + θ * h)| ≤ C' * h := by
   have hr₀ : r₀ ≤ R := by omega
   obtain ⟨δ₂, hδ₂_pos, C₂, hC₂_pos, hω_bound⟩ :=
     exists_stencilGlobalWeight_discontinuous_bound R r r₀ hr_pos hr₀_pos h2r₀ x_d hgL hgR
-      hdL hdR hjump hτ
+      hjump hτ
   obtain ⟨BL, hBL⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (s := Set.Icc (x_d - (R : ℝ)) (x_d + (R : ℝ))) hgL.continuous.continuousOn
   obtain ⟨BR, hBR⟩ := isCompact_Icc.exists_bound_of_continuousOn
@@ -809,13 +742,12 @@ theorem exists_weightedExtrapolation_firstOrder_fallback (R r r₀ : ℕ) (hr_po
   have hΛθ0 : 0 ≤ Λθ := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
   let δ : ℝ := min δ₂ 1
   let C' : ℝ := max (C₂ * (B * (Λθ + 1)) + Lθ * |θ|) 1
-  refine ⟨δ, lt_min hδ₂_pos zero_lt_one, C', lt_of_lt_of_le zero_lt_one (le_max_right _ _),
-    fun h hh ↦ ?_⟩
-  intro u_h
+  refine ⟨δ, lt_min hδ₂_pos zero_lt_one, C', lt_of_lt_of_le zero_lt_one (le_max_right _ _), ?_⟩
+  intro h hh u_h hI_ne
   have hh_pos : 0 < h := hh.1
   have hh_le_one : h ≤ 1 := hh.2.le.trans (min_le_right _ _)
   have hh_δ₂ : h ∈ Set.Ioo (0 : ℝ) δ₂ := ⟨hh_pos, hh.2.trans_le (min_le_left _ _)⟩
-  obtain ⟨hI_pos, hω_le⟩ := hω_bound h hh_δ₂
+  obtain ⟨hI_pos, hω_le⟩ := hω_bound h hh_δ₂ hI_ne
   set x₀ := x_d - τ * h
   set xStar := x₀ + θ * h
   have hx₀_lt : x₀ < x_d := by dsimp only [x₀]; nlinarith [hτ.1]
@@ -847,8 +779,9 @@ theorem exists_weightedExtrapolation_firstOrder_fallback (R r r₀ : ℕ) (hr_po
       _ ≤ B * Λθ + B := add_le_add
           (abs_eval_leastSquaresPoly_zero_one_le R r u_h θ B hu_bound) (hu_bound 0)
       _ = B * (Λθ + 1) := by ring
-  have hω_nn : 0 ≤ stencilGlobalWeight R r r₀ hr₀ x₀ h u_h :=
-    globalAverageWeight_nonneg fun k ↦ (hI_pos k).le
+  have hω_nn : 0 ≤ stencilGlobalWeight R r r₀ hr₀ x₀ h u_h := by
+    rw [stencilGlobalWeight_def]
+    exact globalAverageWeight_nonneg fun k ↦ (hI_pos k).le
   have hω_h : stencilGlobalWeight R r r₀ hr₀ x₀ h u_h ≤ C₂ * h := by
     have hsq_le : h ^ 2 ≤ h := by nlinarith
     exact hω_le.trans (mul_le_mul_of_nonneg_left hsq_le hC₂_pos.le)
@@ -883,29 +816,335 @@ theorem exists_weightedExtrapolation_firstOrder_fallback (R r r₀ : ℕ) (hr_po
 (8, 4, 2)` stencil parameters (`2 * 2 = 4 ≤ 8`). -/
 theorem exists_nacaStencil_discontinuous_weight_bound (x_d : ℝ) {gLeft gRight : ℝ → ℝ}
     (hgL : ContDiff ℝ 1 gLeft) (hgR : ContDiff ℝ 1 gRight)
-    (hdL : deriv gLeft x_d ≠ 0) (hdR : deriv gRight x_d ≠ 0)
     (hjump : gRight x_d ≠ gLeft x_d) {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 8) :
     ∃ δ > 0, ∃ C > 0, ∀ h ∈ Set.Ioo (0 : ℝ) δ,
       let u_h : Fin 9 → ℝ := fun j ↦
         piecewiseJumpProfile x_d gLeft gRight (uniformStencilNode 8 (x_d - τ * h) h j)
-      (∀ k : Fin 7, 0 < smoothnessIndicator 8 4 2 (by decide) (x_d - τ * h) h u_h k) ∧
+      (∀ k : Fin 7, smoothnessIndicator 8 4 2 (by decide) (x_d - τ * h) h u_h k ≠ 0) →
+        (∀ k : Fin 7, 0 < smoothnessIndicator 8 4 2 (by decide) (x_d - τ * h) h u_h k) ∧
         stencilGlobalWeight 8 4 2 (by decide) (x_d - τ * h) h u_h ≤ C * h ^ 2 :=
   exists_stencilGlobalWeight_discontinuous_bound 8 4 2 (by decide) (by decide) (by decide)
-    x_d hgL hgR hdL hdR hjump hτ
+    x_d hgL hgR hjump hτ
 
 /-- Specialization of `exists_weightedExtrapolation_firstOrder_fallback` to the `(R, r, r₀) =
 (8, 4, 2)` stencil parameters (`2 * 2 = 4 ≤ 8`). -/
 theorem exists_nacaStencil_firstOrder_fallback (x_d : ℝ) {gLeft gRight : ℝ → ℝ}
     (hgL : ContDiff ℝ 1 gLeft) (hgR : ContDiff ℝ 1 gRight)
-    (hdL : deriv gLeft x_d ≠ 0) (hdR : deriv gRight x_d ≠ 0)
     (hjump : gRight x_d ≠ gLeft x_d) {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) 8) {θ : ℝ} (hθ : θ ≤ 0) :
     ∃ δ > 0, ∃ C' > 0, ∀ h ∈ Set.Ioo (0 : ℝ) δ,
       let u_h : Fin 9 → ℝ := fun j ↦
         piecewiseJumpProfile x_d gLeft gRight (uniformStencilNode 8 (x_d - τ * h) h j)
-      |weightedExtrapolation 8 4 2 (by decide) (x_d - τ * h) h u_h ((x_d - τ * h) + θ * h) -
-          piecewiseJumpProfile x_d gLeft gRight ((x_d - τ * h) + θ * h)| ≤ C' * h :=
+      (∀ k : Fin 7, smoothnessIndicator 8 4 2 (by decide) (x_d - τ * h) h u_h k ≠ 0) →
+        |weightedExtrapolation 8 4 2 (by decide) (x_d - τ * h) h u_h ((x_d - τ * h) + θ * h) -
+            piecewiseJumpProfile x_d gLeft gRight ((x_d - τ * h) + θ * h)| ≤ C' * h :=
   exists_weightedExtrapolation_firstOrder_fallback 8 4 2 (by decide) (by decide) (by decide)
-    (by decide) x_d hgL hgR hdL hdR hjump hτ hθ
+    (by decide) x_d hgL hgR hjump hτ hθ
+
+/-- Sharpness counterexample for the `I_k ≠ 0` denominator condition in `BMZ18.tex` Section 3:
+on the piecewise-constant step profile `u(x) = 0` (`x < 0`), `u(x) = 1` (`x ≥ 0`) and
+`(R, r, r₀) = (8, 4, 2)` (`τ = 3 / 2`), `I₂(h) = 0` hits `1 / 0` in the printed harmonic sum, and
+under Lean's totalization `0⁻¹ = 0` the global weight `ω(h)` equals a strictly positive constant
+independent of `h`, refuting `ω(h) ≤ C * h^2`. -/
+theorem not_exists_stencilGlobalWeight_step_sq_bound :
+    let uStep : ℝ → ℝ := piecewiseJumpProfile 0 (fun _ ↦ 0) (fun _ ↦ 1)
+    (∀ h : ℝ, 0 < h →
+      let u_h : Fin 9 → ℝ := fun j ↦ uStep (uniformStencilNode 8 (-(3 / 2 : ℝ) * h) h j)
+      smoothnessIndicator 8 4 2 (by decide) (-(3 / 2 : ℝ) * h) h u_h 2 = 0) ∧
+    ¬ ∃ δ > 0, ∃ C > 0, ∀ h ∈ Set.Ioo (0 : ℝ) δ,
+      let u_h : Fin 9 → ℝ := fun j ↦ uStep (uniformStencilNode 8 (-(3 / 2 : ℝ) * h) h j)
+      stencilGlobalWeight 8 4 2 (by decide) (-(3 / 2 : ℝ) * h) h u_h ≤ C * h ^ 2 := by
+  intro uStep
+  let u₀ : Fin 9 → ℝ := fun j ↦ if j.1 < 2 then 0 else 1
+  have hu_eq : ∀ h : ℝ, 0 < h →
+      (fun j : Fin 9 ↦ uStep (uniformStencilNode 8 (-(3 / 2 : ℝ) * h) h j)) = u₀ := by
+    intro h hh; ext j
+    have hlt : uniformStencilNode 8 (-(3 / 2 : ℝ) * h) h j < 0 ↔ j.1 < 2 := by
+      rw [uniformStencilNode_def]
+      constructor
+      · intro H
+        have hlt32 : (j : ℝ) < 3 / 2 := by nlinarith
+        have hnat : (j.1 : ℝ) < 2 := hlt32.trans (by norm_num)
+        exact_mod_cast hnat
+      · intro hj
+        have hle1 : (j.1 : ℝ) ≤ 1 := by exact_mod_cast Nat.le_of_lt_succ hj
+        nlinarith
+    dsimp only [uStep, u₀]
+    by_cases hj : j.1 < 2
+    · simp only [hj, ite_true, piecewiseJumpProfile_of_lt _ _ (hlt.mpr hj)]
+    · simp only [hj, ite_false,
+        piecewiseJumpProfile_of_ge _ _ (le_of_not_gt fun H ↦ hj (hlt.mp H))]
+  have hI2_zero : smoothnessIndicator 8 4 2 (by decide) 0 1 u₀ 2 = 0 := by
+    rw [smoothnessIndicator_eq_zero_iff 8 4 2 (by decide) 0 zero_lt_one (by decide) (by decide)]
+    intro j; fin_cases j <;> simp [u₀, substencilIndex_def]
+  refine ⟨fun h hh ↦ ?_, ?_⟩
+  · dsimp only; rw [hu_eq h hh, smoothnessIndicator_eq_zero_one 8 4 2 (by decide) _ hh, hI2_zero]
+  · rintro ⟨δ, hδ, C, hC, hbound⟩
+    have hI0_pos : 0 < smoothnessIndicator 8 4 2 (by decide) 0 1 u₀ 0 := by
+      refine (smoothnessIndicator_nonneg 8 4 2 (by decide) 0 zero_le_one u₀ 0).lt_of_ne' fun h0 ↦ ?_
+      have hc := (smoothnessIndicator_eq_zero_iff 8 4 2 (by decide) 0 zero_lt_one (by decide)
+        (by decide) u₀ 0).mp h0 ⟨2, by omega⟩
+      simp [u₀, substencilIndex_def] at hc
+    set ω₀ := stencilGlobalWeight 8 4 2 (by decide) 0 1 u₀
+    have hsum_pos : 0 < ∑ k : Fin 7, smoothnessIndicator 8 4 2 (by decide) 0 1 u₀ k :=
+      Finset.sum_pos' (fun k _ ↦ smoothnessIndicator_nonneg 8 4 2 (by decide) 0 zero_le_one u₀ k)
+        ⟨0, Finset.mem_univ 0, hI0_pos⟩
+    have hinv_pos : 0 < ∑ k : Fin 7, (smoothnessIndicator 8 4 2 (by decide) 0 1 u₀ k)⁻¹ :=
+      Finset.sum_pos' (fun k _ ↦ inv_nonneg.mpr
+          (smoothnessIndicator_nonneg 8 4 2 (by decide) 0 zero_le_one u₀ k))
+        ⟨0, Finset.mem_univ 0, inv_pos.mpr hI0_pos⟩
+    have hω₀_pos : 0 < ω₀ := by
+      dsimp only [ω₀]
+      rw [stencilGlobalWeight_def, globalAverageWeight_def]
+      exact div_pos (by positivity) (mul_pos hsum_pos hinv_pos)
+    let h := min (δ / 2) (Real.sqrt (ω₀ / (2 * C)))
+    have hh_pos : 0 < h := lt_min (half_pos hδ) (Real.sqrt_pos.mpr (by positivity))
+    have hh_lt : h < δ := (min_le_left _ _).trans_lt (half_lt_self hδ)
+    have h_sq_le : h ^ 2 ≤ ω₀ / (2 * C) := by
+      have h1 : h ≤ Real.sqrt (ω₀ / (2 * C)) := min_le_right _ _
+      calc h ^ 2 ≤ (Real.sqrt (ω₀ / (2 * C))) ^ 2 :=
+            pow_le_pow_left₀ hh_pos.le h1 2
+        _ = ω₀ / (2 * C) := Real.sq_sqrt (by positivity)
+    have hCh_lt : C * h ^ 2 < ω₀ := by
+      have hle : C * h ^ 2 ≤ ω₀ / 2 :=
+        (mul_le_mul_of_nonneg_left h_sq_le hC.le).trans_eq (by field_simp [hC.ne'])
+      linarith
+    have hb := hbound h ⟨hh_pos, hh_lt⟩
+    dsimp only at hb
+    rw [hu_eq h hh_pos, stencilGlobalWeight_eq_zero_one 8 4 2 (by decide) _ hh_pos] at hb
+    exact absurd (hb.trans_lt hCh_lt) (lt_irrefl ω₀)
+
+private lemma exists_punctured_deriv_ne_zero_of_minimal_order {g : ℝ → ℝ} {m₀ : ℕ}
+    (hm₀_pos : 1 ≤ m₀) (hg : ContDiff ℝ (m₀ : ℕ) g) (x_d : ℝ)
+    (hzero : ∀ m ∈ Finset.Icc 1 (m₀ - 1), iteratedDeriv m g x_d = 0)
+    (hne : iteratedDeriv m₀ g x_d ≠ 0) :
+    ∃ η > 0, (∀ x ∈ Set.Ioo (x_d - η) x_d, deriv g x ≠ 0) ∧
+      (∀ x ∈ Set.Ioo x_d (x_d + η), deriv g x ≠ 0) := by
+  obtain ⟨η, hη_pos, hη⟩ := Metric.continuousAt_iff.mp
+    ((hg.continuous_iteratedDeriv m₀ le_rfl).continuousAt (x := x_d))
+    |iteratedDeriv m₀ g x_d| (abs_pos.mpr hne)
+  have hm₀_nz : ∀ x ∈ Set.Ioo (x_d - η) (x_d + η), iteratedDeriv m₀ g x ≠ 0 := by
+    intro x hx h0
+    have hdist : dist x x_d < η := by
+      rw [Real.dist_eq, abs_lt]; exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+    have hlt := hη hdist
+    rw [Real.dist_eq, h0, zero_sub, abs_neg] at hlt
+    exact lt_irrefl _ hlt
+  have hstep : ∀ d : ℕ, d < m₀ →
+      (∀ x ∈ Set.Ioo (x_d - η) x_d, iteratedDeriv (m₀ - d) g x ≠ 0) ∧
+      (∀ x ∈ Set.Ioo x_d (x_d + η), iteratedDeriv (m₀ - d) g x ≠ 0) := by
+    intro d
+    induction d with
+    | zero =>
+      intro _
+      refine ⟨fun x hx ↦ hm₀_nz x ⟨hx.1, hx.2.trans (by linarith)⟩,
+        fun x hx ↦ hm₀_nz x ⟨(by linarith : x_d - η < x_d).trans hx.1, hx.2⟩⟩
+    | succ d ih =>
+      intro hd1
+      obtain ⟨ihL, ihR⟩ := ih (Nat.lt_of_succ_lt hd1)
+      let k : ℕ := m₀ - (d + 1)
+      have hk_pos : 1 ≤ k := by omega
+      have hk_le : k ≤ m₀ - 1 := by omega
+      have hk1_eq : k + 1 = m₀ - d := by omega
+      have hk_c1 : ContDiff ℝ 1 (iteratedDeriv k g) :=
+        (contDiff_nat_succ_iff_contDiff_one_iteratedDeriv.mp
+          (hg.of_le (by exact_mod_cast (by omega : k + 1 ≤ m₀)))).2
+      have hk_zero : iteratedDeriv k g x_d = 0 := hzero k (Finset.mem_Icc.mpr ⟨hk_pos, hk_le⟩)
+      refine ⟨fun x hx h0 ↦ ?_, fun x hx h0 ↦ ?_⟩
+      · obtain ⟨c, hc, hslope⟩ := exists_deriv_eq_slope (iteratedDeriv k g) hx.2
+          hk_c1.continuous.continuousOn (hk_c1.differentiable one_ne_zero).differentiableOn
+        rw [hk_zero, h0, sub_self, zero_div] at hslope
+        rw [← iteratedDeriv_succ, hk1_eq] at hslope
+        exact ihL c ⟨hx.1.trans hc.1, hc.2⟩ hslope
+      · obtain ⟨c, hc, hslope⟩ := exists_deriv_eq_slope (iteratedDeriv k g) hx.1
+          hk_c1.continuous.continuousOn (hk_c1.differentiable one_ne_zero).differentiableOn
+        rw [hk_zero, h0, sub_self, zero_div] at hslope
+        rw [← iteratedDeriv_succ, hk1_eq] at hslope
+        exact ihR c ⟨hc.1, hc.2.trans hx.2⟩ hslope
+  obtain ⟨hL, hR⟩ := hstep (m₀ - 1) (Nat.sub_lt hm₀_pos Nat.zero_lt_one)
+  have h1 : m₀ - (m₀ - 1) = 1 := by omega
+  rw [h1] at hL hR
+  simp only [iteratedDeriv_one] at hL hR
+  exact ⟨η, hη_pos, hL, hR⟩
+
+private lemma exists_punctured_deriv_ne_zero_of_iteratedDeriv_ne_zero {g : ℝ → ℝ} {s : ℕ}
+    (hg : ContDiff ℝ (max 1 (s + 1) : ℕ) g) (x_d : ℝ) (hne : iteratedDeriv (s + 1) g x_d ≠ 0) :
+    ∃ η > 0, (∀ x ∈ Set.Ioo (x_d - η) x_d, deriv g x ≠ 0) ∧
+      (∀ x ∈ Set.Ioo x_d (x_d + η), deriv g x ≠ 0) := by
+  classical
+  let S : Finset ℕ := (Finset.Icc 1 (s + 1)).filter (fun m ↦ iteratedDeriv m g x_d ≠ 0)
+  have hs_mem : s + 1 ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩, hne⟩
+  let m₀ := S.min' ⟨s + 1, hs_mem⟩
+  have hm₀_mem := Finset.min'_mem S ⟨s + 1, hs_mem⟩
+  have hm₀_icc := (Finset.mem_filter.mp hm₀_mem).1
+  have hm₀_nz := (Finset.mem_filter.mp hm₀_mem).2
+  have hm₀_pos : 1 ≤ m₀ := (Finset.mem_Icc.mp hm₀_icc).1
+  have hm₀_le : m₀ ≤ s + 1 := (Finset.mem_Icc.mp hm₀_icc).2
+  have hzero : ∀ m ∈ Finset.Icc 1 (m₀ - 1), iteratedDeriv m g x_d = 0 := fun m hm ↦ by
+    by_contra hmnz
+    have hm_S : m ∈ S := Finset.mem_filter.mpr
+      ⟨Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hm).1, (Finset.mem_Icc.mp hm).2.trans (by omega)⟩,
+        hmnz⟩
+    have hle := Finset.min'_le S m hm_S
+    have hlt : m ≤ m₀ - 1 := (Finset.mem_Icc.mp hm).2
+    omega
+  exact exists_punctured_deriv_ne_zero_of_minimal_order hm₀_pos
+    (hg.of_le (by exact_mod_cast (hm₀_le.trans (le_max_right 1 (s + 1))))) x_d hzero hm₀_nz
+
+/-- Unconditional discontinuous weight bound for non-flat branches of arbitrary finite order
+`sL, sR : ℕ`: whenever `gLeft` (`C^{max 1 (sL + 1)}`) and `gRight` (`C^{max 1 (sR + 1)}`) have
+non-vanishing derivatives `iteratedDeriv (sL + 1) gLeft x_d ≠ 0` and
+`iteratedDeriv (sR + 1) gRight x_d ≠ 0` (covering `sL = sR = 0` i.e. nonzero first derivatives as
+well as higher-order critical points), all `I_k(h)` are unconditionally strictly positive for small
+`h > 0` and `ω(h) ≤ C * h^2`. -/
+theorem exists_stencilGlobalWeight_discontinuous_bound_of_iteratedDeriv_ne_zero
+    (R r r₀ sL sR : ℕ) (hr : 1 ≤ r) (hr₀_pos : 1 ≤ r₀) (h2r₀ : 2 * r₀ ≤ R) (x_d : ℝ)
+    {gLeft gRight : ℝ → ℝ}
+    (hgL : ContDiff ℝ (max 1 (sL + 1) : ℕ) gLeft)
+    (hgR : ContDiff ℝ (max 1 (sR + 1) : ℕ) gRight)
+    (hdL : iteratedDeriv (sL + 1) gLeft x_d ≠ 0)
+    (hdR : iteratedDeriv (sR + 1) gRight x_d ≠ 0)
+    (hjump : gRight x_d ≠ gLeft x_d) {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) (R : ℝ)) :
+    ∃ δ > 0, ∃ C > 0, ∀ h ∈ Set.Ioo (0 : ℝ) δ,
+      let u_h : Fin (R + 1) → ℝ := fun j ↦
+        piecewiseJumpProfile x_d gLeft gRight (uniformStencilNode R (x_d - τ * h) h j)
+      (∀ k : Fin (R - r₀ + 1), 0 < smoothnessIndicator R r r₀ (by omega) (x_d - τ * h) h u_h k) ∧
+        stencilGlobalWeight R r r₀ (by omega) (x_d - τ * h) h u_h ≤ C * h ^ 2 := by
+  have hr₀ : r₀ ≤ R := by omega
+  have hR_pos : (0 : ℝ) < (R : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hgL1 : ContDiff ℝ 1 gLeft := hgL.of_le (by exact_mod_cast le_max_left 1 (sL + 1))
+  have hgR1 : ContDiff ℝ 1 gRight := hgR.of_le (by exact_mod_cast le_max_left 1 (sR + 1))
+  obtain ⟨δ₀, hδ₀_pos, C, hC_pos, hbound⟩ :=
+    exists_stencilGlobalWeight_discontinuous_bound R r r₀ hr hr₀_pos h2r₀ x_d hgL1 hgR1 hjump hτ
+  obtain ⟨ηL, hηL_pos, hηL_left, _⟩ :=
+    exists_punctured_deriv_ne_zero_of_iteratedDeriv_ne_zero hgL x_d hdL
+  obtain ⟨ηR, hηR_pos, _, hηR_right⟩ :=
+    exists_punctured_deriv_ne_zero_of_iteratedDeriv_ne_zero hgR x_d hdR
+  let Δ : ℝ := |gRight x_d - gLeft x_d|
+  have hΔ_pos : 0 < Δ := abs_pos.mpr (sub_ne_zero.mpr hjump)
+  obtain ⟨ηJL, hηJL_pos, hηJL⟩ := Metric.continuousAt_iff.mp
+    (hgL1.continuous.continuousAt (x := x_d)) (Δ / 4) (by positivity)
+  obtain ⟨ηJR, hηJR_pos, hηJR⟩ := Metric.continuousAt_iff.mp
+    (hgR1.continuous.continuousAt (x := x_d)) (Δ / 4) (by positivity)
+  let η : ℝ := min (min ηL ηR) (min (ηJL / 2) (ηJR / 2))
+  have hη_pos : 0 < η := by positivity
+  let δ : ℝ := min δ₀ (η / ((R : ℝ) + 1))
+  have hδ_pos : 0 < δ := lt_min hδ₀_pos (div_pos hη_pos (by positivity))
+  refine ⟨δ, hδ_pos, C, hC_pos, ?_⟩
+  intro h hh u_h
+  have hh_pos : 0 < h := hh.1
+  have hRh_lt_η : (R : ℝ) * h < η := by
+    have hlt := (lt_div_iff₀ (by positivity : (0 : ℝ) < (R : ℝ) + 1)).mp
+      (hh.2.trans_le (min_le_right _ _))
+    nlinarith
+  have hnode_eq : ∀ j : Fin (R + 1),
+      uniformStencilNode R (x_d - τ * h) h j = x_d + ((j : ℝ) - τ) * h := fun j ↦ by
+    rw [uniformStencilNode_def]; ring
+  have hnode_lt_iff : ∀ j : Fin (R + 1),
+      uniformStencilNode R (x_d - τ * h) h j < x_d ↔ (j : ℝ) < τ := fun j ↦ by
+    rw [hnode_eq]; exact ⟨fun H ↦ by nlinarith, fun H ↦ by nlinarith⟩
+  have hnode_dist : ∀ j : Fin (R + 1),
+      |uniformStencilNode R (x_d - τ * h) h j - x_d| < η := fun j ↦ by
+    have hj_le : (j : ℝ) ≤ (R : ℝ) := Nat.cast_le.mpr (Nat.le_of_lt_succ j.isLt)
+    have hj_nn : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
+    have hsub : |(j : ℝ) - τ| ≤ (R : ℝ) := abs_le.mpr ⟨by linarith [hτ.2], by linarith [hτ.1]⟩
+    rw [hnode_eq, add_sub_cancel_left, abs_mul, abs_of_pos hh_pos]
+    exact (mul_le_mul_of_nonneg_right hsub hh_pos.le).trans_lt hRh_lt_η
+  have hI_ne : ∀ k : Fin (R - r₀ + 1),
+      smoothnessIndicator R r r₀ hr₀ (x_d - τ * h) h u_h k ≠ 0 := fun k hzero ↦ by
+    have hconst := (smoothnessIndicator_eq_zero_iff R r r₀ hr₀ _ hh_pos hr hr₀_pos u_h k).mp hzero
+      (Fin.last r₀)
+    let a := substencilIndex hr₀ k 0
+    let b := substencilIndex hr₀ k (Fin.last r₀)
+    have hab_lt : a < b := by simp [Fin.lt_def, a, b]; omega
+    have hx_lt : uniformStencilNode R (x_d - τ * h) h a <
+        uniformStencilNode R (x_d - τ * h) h b :=
+      strictMono_uniformStencilNode R _ hh_pos hab_lt
+    have ha_dist := abs_lt.mp (hnode_dist a)
+    have hb_dist := abs_lt.mp (hnode_dist b)
+    by_cases hb_τ : (b : ℝ) < τ
+    · have ha_τ : (a : ℝ) < τ := (Nat.cast_lt.mpr hab_lt).trans hb_τ
+      have hua : u_h a = gLeft (uniformStencilNode R (x_d - τ * h) h a) :=
+        piecewiseJumpProfile_of_lt _ _ ((hnode_lt_iff a).mpr ha_τ)
+      have hub : u_h b = gLeft (uniformStencilNode R (x_d - τ * h) h b) :=
+        piecewiseJumpProfile_of_lt _ _ ((hnode_lt_iff b).mpr hb_τ)
+      have hη_le : η ≤ ηL := (min_le_left _ _).trans (min_le_left _ _)
+      exact ne_of_deriv_ne_zero_on_Ioo hgL1.continuous (hgL1.differentiable one_ne_zero)
+        hηL_left (by linarith [ha_dist.1, hη_le]) ((hnode_lt_iff b).mpr hb_τ).le hx_lt
+        (hua.symm.trans (hconst.symm.trans hub))
+    · push Not at hb_τ
+      by_cases ha_τ : (a : ℝ) < τ
+      · have hua : u_h a = gLeft (uniformStencilNode R (x_d - τ * h) h a) :=
+          piecewiseJumpProfile_of_lt _ _ ((hnode_lt_iff a).mpr ha_τ)
+        have hub : u_h b = gRight (uniformStencilNode R (x_d - τ * h) h b) :=
+          piecewiseJumpProfile_of_ge _ _ (le_of_not_gt fun H ↦
+            not_lt_of_ge hb_τ ((hnode_lt_iff b).mp H))
+        have hη_leL : η ≤ ηJL / 2 := (min_le_right _ _).trans (min_le_left _ _)
+        have hη_leR : η ≤ ηJR / 2 := (min_le_right _ _).trans (min_le_right _ _)
+        have hda : dist (uniformStencilNode R (x_d - τ * h) h a) x_d < ηJL := by
+          rw [Real.dist_eq]
+          exact (hnode_dist a).trans_le (by linarith [hηJL_pos])
+        have hdb : dist (uniformStencilNode R (x_d - τ * h) h b) x_d < ηJR := by
+          rw [Real.dist_eq]
+          exact (hnode_dist b).trans_le (by linarith [hηJR_pos])
+        have hLa := hηJL hda; have hRb := hηJR hdb
+        rw [Real.dist_eq] at hLa hRb
+        let xa := uniformStencilNode R (x_d - τ * h) h a
+        let xb := uniformStencilNode R (x_d - τ * h) h b
+        have hsep : Δ ≤ |gRight xb - gLeft xa| + |gRight xb - gRight x_d| +
+            |gLeft xa - gLeft x_d| := by
+          calc Δ = |(gRight xb - gLeft xa) - (gRight xb - gRight x_d) +
+                (gLeft xa - gLeft x_d)| := by
+                dsimp only [Δ]; congr 1; ring
+            _ ≤ |(gRight xb - gLeft xa) - (gRight xb - gRight x_d)| +
+                |gLeft xa - gLeft x_d| := abs_add_le _ _
+            _ ≤ |gRight xb - gLeft xa| + |gRight xb - gRight x_d| +
+                |gLeft xa - gLeft x_d| := by gcongr; exact abs_sub _ _
+        have hcancel : gRight xb - gLeft xa = 0 := by
+          rw [← hub, ← hua]; exact sub_eq_zero.mpr hconst
+        rw [hcancel, abs_zero, zero_add] at hsep
+        linarith [hLa, hRb]
+      · push Not at ha_τ
+        have ha_ge : x_d ≤ uniformStencilNode R (x_d - τ * h) h a :=
+          le_of_not_gt fun H ↦ not_lt_of_ge ha_τ ((hnode_lt_iff a).mp H)
+        have hua : u_h a = gRight (uniformStencilNode R (x_d - τ * h) h a) :=
+          piecewiseJumpProfile_of_ge _ _ ha_ge
+        have hub : u_h b = gRight (uniformStencilNode R (x_d - τ * h) h b) :=
+          piecewiseJumpProfile_of_ge _ _ (le_of_not_gt fun H ↦
+            not_lt_of_ge hb_τ ((hnode_lt_iff b).mp H))
+        have hη_le : η ≤ ηR := (min_le_left _ _).trans (min_le_right _ _)
+        exact ne_of_deriv_ne_zero_on_Ioo hgR1.continuous (hgR1.differentiable one_ne_zero)
+          hηR_right ha_ge (by linarith [hb_dist.2, hη_le]) hx_lt
+          (hua.symm.trans (hconst.symm.trans hub))
+  exact hbound h ⟨hh_pos, hh.2.trans_le (min_le_left _ _)⟩ hI_ne
+
+/-- Unconditional first-order `O(h)` non-oscillatory fallback theorem for non-flat branches of
+arbitrary finite orders `sL, sR : ℕ`. -/
+theorem exists_weightedExtrapolation_firstOrder_fallback_of_iteratedDeriv_ne_zero
+    (R r r₀ sL sR : ℕ) (hr_pos : 1 ≤ r) (hr : r ≤ R) (hr₀_pos : 1 ≤ r₀) (h2r₀ : 2 * r₀ ≤ R)
+    (x_d : ℝ) {gLeft gRight : ℝ → ℝ}
+    (hgL : ContDiff ℝ (max 1 (sL + 1) : ℕ) gLeft)
+    (hgR : ContDiff ℝ (max 1 (sR + 1) : ℕ) gRight)
+    (hdL : iteratedDeriv (sL + 1) gLeft x_d ≠ 0)
+    (hdR : iteratedDeriv (sR + 1) gRight x_d ≠ 0)
+    (hjump : gRight x_d ≠ gLeft x_d) {τ : ℝ} (hτ : τ ∈ Set.Ioo (0 : ℝ) (R : ℝ))
+    {θ : ℝ} (hθ : θ ≤ 0) :
+    ∃ δ > 0, ∃ C' > 0, ∀ h ∈ Set.Ioo (0 : ℝ) δ,
+      let u_h : Fin (R + 1) → ℝ := fun j ↦
+        piecewiseJumpProfile x_d gLeft gRight (uniformStencilNode R (x_d - τ * h) h j)
+      |weightedExtrapolation R r r₀ (by omega) (x_d - τ * h) h u_h ((x_d - τ * h) + θ * h) -
+          piecewiseJumpProfile x_d gLeft gRight ((x_d - τ * h) + θ * h)| ≤ C' * h := by
+  have hgL1 : ContDiff ℝ 1 gLeft := hgL.of_le (by exact_mod_cast le_max_left 1 (sL + 1))
+  have hgR1 : ContDiff ℝ 1 gRight := hgR.of_le (by exact_mod_cast le_max_left 1 (sR + 1))
+  obtain ⟨δ₁, hδ₁_pos, _, _, hI⟩ :=
+    exists_stencilGlobalWeight_discontinuous_bound_of_iteratedDeriv_ne_zero R r r₀ sL sR hr_pos
+      hr₀_pos h2r₀ x_d hgL hgR hdL hdR hjump hτ
+  obtain ⟨δ₂, hδ₂_pos, C', hC'_pos, hfb⟩ :=
+    exists_weightedExtrapolation_firstOrder_fallback R r r₀ hr_pos hr hr₀_pos h2r₀ x_d hgL1 hgR1
+      hjump hτ hθ
+  refine ⟨min δ₁ δ₂, lt_min hδ₁_pos hδ₂_pos, C', hC'_pos, ?_⟩
+  intro h hh u_h
+  have hI_pos := (hI h ⟨hh.1, hh.2.trans_le (min_le_left _ _)⟩).1
+  exact hfb h ⟨hh.1, hh.2.trans_le (min_le_right _ _)⟩ fun k ↦ (hI_pos k).ne'
 
 /-! ### 3. NACA0012 Airfoil Profile, Exterior Fluid Domain, and Cartesian Ghost-Cell Projection -/
 
@@ -919,7 +1158,8 @@ def naca0012HalfThickness (x : ℝ) : ℝ :=
 theorem naca0012HalfThickness_def (x : ℝ) :
     naca0012HalfThickness x =
       (3 / 5) * ((2969 / 10000) * Real.sqrt x - (1260 / 10000) * x -
-        (3516 / 10000) * x ^ 2 + (2843 / 10000) * x ^ 3 - (1015 / 10000) * x ^ 4) := rfl
+        (3516 / 10000) * x ^ 2 + (2843 / 10000) * x ^ 3 - (1015 / 10000) * x ^ 4) := by
+  unfold naca0012HalfThickness; rfl
 
 @[simp, grind =]
 theorem naca0012HalfThickness_zero : naca0012HalfThickness 0 = 0 := by
@@ -934,11 +1174,13 @@ def naca0012Exterior : Set (EuclideanSpace ℝ (Fin 2)) :=
   naca0012Bodyᶜ
 
 theorem naca0012Body_def :
-    naca0012Body = {P | P 0 ∈ Set.Icc 0 1 ∧ |P 1| ≤ naca0012HalfThickness (P 0)} := rfl
+    naca0012Body = {P | P 0 ∈ Set.Icc 0 1 ∧ |P 1| ≤ naca0012HalfThickness (P 0)} := by
+  unfold naca0012Body; rfl
 
-theorem naca0012Exterior_def : naca0012Exterior = naca0012Bodyᶜ := rfl
+theorem naca0012Exterior_def : naca0012Exterior = naca0012Bodyᶜ := by
+  unfold naca0012Exterior; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_naca0012Body_iff {P : EuclideanSpace ℝ (Fin 2)} :
     P ∈ naca0012Body ↔ P 0 ∈ Set.Icc 0 1 ∧ |P 1| ≤ naca0012HalfThickness (P 0) := Iff.rfl
 
@@ -1003,13 +1245,16 @@ theorem frontier_naca0012Exterior_nonempty : (frontier naca0012Exterior).Nonempt
 /-- Quarter-chord interior airfoil point `(1 / 4, 0)`. -/
 def nacaQuarterChord : EuclideanSpace ℝ (Fin 2) := !₂[(1 / 4 : ℝ), 0]
 
-theorem nacaQuarterChord_def : nacaQuarterChord = !₂[(1 / 4 : ℝ), 0] := rfl
+theorem nacaQuarterChord_def : nacaQuarterChord = !₂[(1 / 4 : ℝ), 0] := by
+  unfold nacaQuarterChord; rfl
 
 @[simp, grind =]
-theorem nacaQuarterChord_zero : nacaQuarterChord 0 = 1 / 4 := rfl
+theorem nacaQuarterChord_zero : nacaQuarterChord 0 = 1 / 4 := by
+  unfold nacaQuarterChord; rfl
 
 @[simp, grind =]
-theorem nacaQuarterChord_one : nacaQuarterChord 1 = 0 := rfl
+theorem nacaQuarterChord_one : nacaQuarterChord 1 = 0 := by
+  unfold nacaQuarterChord; rfl
 
 /-- At the quarter-chord `x = 1 / 4`, `0 < naca0012HalfThickness (1 / 4) < 1 / 2`. -/
 theorem naca0012HalfThickness_quarter_bounds :
@@ -1074,10 +1319,12 @@ def nacaAdiabaticGamma : ℝ := 7 / 5
 def machTwoEulerCons : ℝ × EuclideanSpace ℝ (Fin 2) × ℝ :=
   (1, !₂[2 * Real.sqrt (7 / 5), 0], (5 / 2 : ℝ) + 14 / 5)
 
-theorem nacaAdiabaticGamma_def : nacaAdiabaticGamma = 7 / 5 := rfl
+theorem nacaAdiabaticGamma_def : nacaAdiabaticGamma = 7 / 5 := by
+  unfold nacaAdiabaticGamma; rfl
 
 theorem machTwoEulerCons_def :
-    machTwoEulerCons = (1, !₂[2 * Real.sqrt (7 / 5), 0], (5 / 2 : ℝ) + 14 / 5) := rfl
+    machTwoEulerCons = (1, !₂[2 * Real.sqrt (7 / 5), 0], (5 / 2 : ℝ) + 14 / 5) := by
+  unfold machTwoEulerCons; rfl
 
 /-- Strict hyperbolicity exponent condition `1 < nacaAdiabaticGamma`. -/
 theorem one_lt_nacaAdiabaticGamma : 1 < nacaAdiabaticGamma := by
@@ -1146,7 +1393,8 @@ theorem nacaReflectingGhostVel_def (sN₀ hN sStarN Δs : ℝ)
       reflectingGhostVel 8
         (fun w ↦ weightedExtrapolation 8 4 2 (by decide) sN₀ hN w sStarN)
         (fun w ↦ weightedExtrapolation 8 4 2 (by decide) 0 Δs w (-‖P - P₀‖))
-        P₀ P vN vP := rfl
+        P₀ P vN vP := by
+  unfold nacaReflectingGhostVel; rfl
 
 /-- Outward-versus-interior normal orientation invariance of `nacaReflectingGhostVel`: swapping
 `(P₀, P) ↦ (P, P₀)` leaves the reconstructed ghost velocity identically unchanged. -/
@@ -1213,5 +1461,30 @@ theorem nacaReflectingGhostVel_machTwo_horizontal_wall {sN₀ hN sStarN Δs : �
     CompressibleEuler.smul_velocityOfCons (by rw [machTwoEulerCons_def]; norm_num)
   rw [hm]
   exact machTwoEulerCons_mem_eulerAdmissibleSet
+
+/-- Full Section 2.2 Steps 1–3 + Section 3 `(R, r, r₀) = (8, 4, 2)` Cartesian ghost-cell pipeline
+with `weightedExtrapolation 8 4 2 (by decide)`: reproduces every 2D affine field
+`u(x) = c₀ + c₁ x₀ + c₂ x₁` identically at the ghost cell `P` in both Dirichlet and outflow
+regimes. -/
+theorem nacaBoundaryExtrapolation_weighted_affine (xBar yBar : ℝ) {hx hy Δs : ℝ}
+    (hhx : 0 < hx) (hhy : 0 < hy) (hΔs : 0 < Δs) {P P₀ : EuclideanSpace ℝ (Fin 2)}
+    (hne : P ≠ P₀) (i₀ : ℤ) (j₀ : Fin 9 → ℤ) (c₀ c₁ c₂ : ℝ) :
+    let wOp := weightedExtrapolation 8 4 2 (by decide)
+    let u : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ c₀ + c₁ * x 0 + c₂ * x 1
+    let uGrid : Fin 9 → Fin 9 → ℝ := fun i j ↦
+      u (cartesianGridPatchNode 8 xBar yBar hx hy P P₀ i₀ j₀ i j)
+    cartesianBoundaryExtrapolation 8 wOp wOp wOp wOp xBar yBar hx hy P P₀ i₀ j₀ Δs
+        (some (u P₀)) uGrid = u P ∧
+      cartesianBoundaryExtrapolation 8 wOp wOp wOp wOp xBar yBar hx hy P P₀ i₀ j₀ Δs
+        none uGrid = u P := by
+  have haff : ∀ x₀ h, 0 < h → ∀ a b xStar,
+      weightedExtrapolation 8 4 2 (by decide) x₀ h
+        (fun j : Fin 9 ↦ a * (x₀ + (j.1 : ℝ) * h) + b) xStar = a * xStar + b := by
+    intro x₀ h hh a b xStar
+    simp_rw [← uniformStencilNode_def]
+    exact weightedExtrapolation_affine_reproduction 8 4 2 (by decide) (by decide) (by decide)
+      (by decide) x₀ hh a b xStar
+  exact cartesianBoundaryExtrapolation_affine 8 haff haff haff haff xBar yBar hhx hhy hΔs hne
+    i₀ j₀ c₀ c₁ c₂
 
 end Papers.arxiv_2501_17590

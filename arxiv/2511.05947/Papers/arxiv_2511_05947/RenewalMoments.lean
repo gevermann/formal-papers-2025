@@ -22,45 +22,46 @@ for the inter-reception slot count $S = \sum_{i=1}^M (T_i + 1)$ from `arXiv:2511
 
 ## Main declarations
 
-* `Papers.«arxiv-2511.05947».chargingSlotsMeasure`: distribution of the total number of charging
+* `Papers.arxiv_2511_05947.chargingSlotsMeasure`: distribution of the total number of charging
   slots $T = k + K$ required to complete $K$ successful energy-harvesting slots when failures $k$
   follow a negative-binomial law with shape $K$ and slot success probability $p$.
-* `Papers.«arxiv-2511.05947».integral_id_map_cast_chargingSlotsMeasure`,
-  `Papers.«arxiv-2511.05947».variance_id_map_cast_chargingSlotsMeasure`, and
-  `Papers.«arxiv-2511.05947».integral_sq_map_cast_chargingSlotsMeasure`: mean $K / p$, variance
+* `Papers.arxiv_2511_05947.integral_id_map_cast_chargingSlotsMeasure`,
+  `Papers.arxiv_2511_05947.variance_id_map_cast_chargingSlotsMeasure`, and
+  `Papers.arxiv_2511_05947.integral_sq_map_cast_chargingSlotsMeasure`: mean $K / p$, variance
   $K(1 - p) / p^2$, and second moment $K(1 - p + K) / p^2$ of $T$.
-* `Papers.«arxiv-2511.05947».txAttemptsMeasure`: distribution of the total number of transmission
+* `Papers.arxiv_2511_05947.txAttemptsMeasure`: distribution of the total number of transmission
   attempts $M = m + 1$ until the first successful reception when failures $m$ follow a geometric
   law with success probability $p_{\mathrm{s}}$.
-* `Papers.«arxiv-2511.05947».integral_id_map_cast_txAttemptsMeasure`,
-  `Papers.«arxiv-2511.05947».variance_id_map_cast_txAttemptsMeasure`, and
-  `Papers.«arxiv-2511.05947».integral_sq_map_cast_txAttemptsMeasure`: mean $1 / p_{\mathrm{s}}$,
+* `Papers.arxiv_2511_05947.integral_id_map_cast_txAttemptsMeasure`,
+  `Papers.arxiv_2511_05947.variance_id_map_cast_txAttemptsMeasure`, and
+  `Papers.arxiv_2511_05947.integral_sq_map_cast_txAttemptsMeasure`: mean $1 / p_{\mathrm{s}}$,
   variance $(1 - p_{\mathrm{s}}) / p_{\mathrm{s}}^2$, and second moment
   $(2 - p_{\mathrm{s}}) / p_{\mathrm{s}}^2$ of $M$.
-* `Papers.«arxiv-2511.05947».cycleSlotsGivenAttempts`: the $m$-attempt inter-reception slot count
+* `Papers.arxiv_2511_05947.cycleSlotsGivenAttempts`: the $m$-attempt inter-reception slot count
   $\sum_{i=0}^{m-1} (T_i + 1)$, together with its conditional expectation, conditional variance,
   and conditional second moment.
-* `Papers.«arxiv-2511.05947».integral_compound_first_moment`,
-  `Papers.«arxiv-2511.05947».integral_compound_second_moment`,
-  `Papers.«arxiv-2511.05947».integral_cycleSlotsGivenAttempts_prod`,
-  `Papers.«arxiv-2511.05947».integral_sq_cycleSlotsGivenAttempts_prod`, and
-  `Papers.«arxiv-2511.05947».chargingCycleSampleMeasure`: unconditionally integrated first and
+* `Papers.arxiv_2511_05947.integral_compound_first_moment`,
+  `Papers.arxiv_2511_05947.integral_compound_second_moment`,
+  `Papers.arxiv_2511_05947.integral_cycleSlotsGivenAttempts_prod`,
+  `Papers.arxiv_2511_05947.integral_sq_cycleSlotsGivenAttempts_prod`, and
+  `Papers.arxiv_2511_05947.chargingCycleSampleMeasure`: unconditionally integrated first and
   second moments of the compound sum $S = \sum_{i=1}^M (T_i + 1)$ on product spaces and on the
   canonical infinite-product sample space.
 
 ## Source correspondence
 
-* `\label{App_Pro1}`, `\label{app_eq1}` (Eq. (A.1)): `chargingSlotsMeasure`,
+* Appendix A, Eq. (A.1) (`AoI_PA_WPCN.tex:450-460`): `chargingSlotsMeasure`,
   `integral_id_map_cast_chargingSlotsMeasure`.
-* `\label{app_eq2}` (Eq. (A.2)): `variance_id_map_cast_chargingSlotsMeasure`,
+* Appendix A, Eq. (A.2) (`AoI_PA_WPCN.tex:462-470`): `variance_id_map_cast_chargingSlotsMeasure`,
   `integral_sq_map_cast_chargingSlotsMeasure`.
-* `\label{app_eq3}` (Eq. (A.3)): `cycleSlotsGivenAttempts`, `integral_cycleSlotsGivenAttempts`.
-* `\label{app_eq4}` (Eq. (A.4)): `integral_compound_first_moment`,
+* Appendix A, Eq. (A.3) (`AoI_PA_WPCN.tex:477-484`): `cycleSlotsGivenAttempts`,
+  `integral_cycleSlotsGivenAttempts`.
+* Appendix A, Eq. (A.4) (`AoI_PA_WPCN.tex:487-494`): `integral_compound_first_moment`,
   `integral_compound_first_moment_chargingSlots`, `integral_cycleSlotsGivenAttempts_prod`,
   `integral_cycleSlotsGivenAttempts_chargingCycleSampleMeasure`.
-* `\label{app_eq5}` (Eq. (A.5)): `txAttemptsMeasure`, `integral_id_map_cast_txAttemptsMeasure`,
-  `integral_sq_map_cast_txAttemptsMeasure`.
-* `\label{app_eq6}` (Eq. (A.6)): `integral_sq_cycleSlotsGivenAttempts`,
+* Appendix A, Eq. (A.5) (`AoI_PA_WPCN.tex:498-503`): `txAttemptsMeasure`,
+  `integral_id_map_cast_txAttemptsMeasure`, `integral_sq_map_cast_txAttemptsMeasure`.
+* Appendix A, Eq. (A.6) (`AoI_PA_WPCN.tex:506-514`): `integral_sq_cycleSlotsGivenAttempts`,
   `integral_compound_second_moment`, `integral_compound_second_moment_chargingSlots`,
   `integral_sq_cycleSlotsGivenAttempts_prod`,
   `integral_sq_cycleSlotsGivenAttempts_chargingCycleSampleMeasure`.
@@ -80,6 +81,7 @@ open scoped ENNReal NNReal
 /-- Distribution of the total number of charging time slots $T = k + K$ required to complete $K$
 successful energy-harvesting slots when the number of failed slots $k$ follows a negative-binomial
 distribution with shape $K$ and per-slot success probability $p$. -/
+@[nolint defsWithUnderscore]
 def chargingSlotsMeasure (K : ℕ) (p : ℝ) : Measure ℕ :=
   (TauCeti.Probability.negativeBinomialMeasure (K : ℝ) p).map (fun k ↦ k + K)
 
@@ -201,6 +203,7 @@ theorem integral_sq_map_cast_chargingSlotsMeasure (K : ℕ) {p : ℝ} (hp : 0 < 
 /-- Distribution of the total number of packet transmission attempts $M = m + 1$ until the first
 successful reception when the number of failed attempts $m$ follows a geometric distribution with
 success probability $p_{\mathrm{s}} \in [0, 1]$. -/
+@[nolint defsWithUnderscore]
 def txAttemptsMeasure (p_s : unitInterval) : Measure ℕ :=
   (geometricMeasure p_s).map (fun m ↦ m + 1)
 
@@ -276,6 +279,7 @@ theorem integral_sq_map_cast_txAttemptsMeasure {p_s : unitInterval} (hp_s : p_s 
 
 /-- Total number of time slots elapsed across `m` charging-and-transmission attempts, where the
 $i$-th attempt consumes `T i ω` charging slots followed by $1$ transmission slot. -/
+@[nolint defsWithUnderscore]
 def cycleSlotsGivenAttempts {Ω : Type*} (T : ℕ → Ω → ℝ) (m : ℕ) (ω : Ω) : ℝ :=
   ∑ i ∈ Finset.range m, (T i ω + 1)
 
@@ -632,6 +636,7 @@ theorem integral_sq_cycleSlotsGivenAttempts_prod_chargingSlots {Ω : Type*} [Mea
 sequence of charging durations distributed according to `chargingSlotsMeasure K p` and whose second
 coordinate is an independent transmission-attempt count distributed according to
 `txAttemptsMeasure p_s`. -/
+@[nolint defsWithUnderscore]
 def chargingCycleSampleMeasure (K : ℕ) (p : ℝ) (p_s : unitInterval) :
     Measure ((ℕ → ℕ) × ℕ) :=
   (Measure.infinitePi (fun _ : ℕ ↦ chargingSlotsMeasure K p)).prod (txAttemptsMeasure p_s)
@@ -643,6 +648,7 @@ theorem chargingCycleSampleMeasure_def (K : ℕ) (p : ℝ) (p_s : unitInterval) 
   rfl
 
 /-- Coordinate random variables `T_i(ω) = (ω i : ℝ)` on the canonical sequence space `ℕ → ℕ`. -/
+@[nolint defsWithUnderscore]
 def canonicalChargingSeq (i : ℕ) (ω : ℕ → ℕ) : ℝ :=
   (ω i : ℝ)
 
@@ -756,6 +762,7 @@ theorem integral_sq_cycleSlotsGivenAttempts_chargingCycleSampleMeasure (K : ℕ)
 
 /-- Natural-valued inter-reception slot count $S = \sum_{i=0}^{m-1} (T_i + 1)$ on the canonical
 sample space `(ℕ → ℕ) × ℕ`. -/
+@[nolint defsWithUnderscore]
 def canonicalCycleSlotsNat (z : (ℕ → ℕ) × ℕ) : ℕ :=
   ∑ i ∈ Finset.range z.2, (z.1 i + 1)
 

@@ -65,12 +65,12 @@ Rioul (`arXiv:2501.14340v1`):
 ## Source correspondence
 
 Corresponds to `paper.tex` (`arXiv:2501.14340v1`):
-- Section III.C (Eq. (52) `\label{eq:identificationDmax}`, unnumbered `\notag` display on lines
-  696–701, Eq. (54) `\label{eq:chgvar}`, Eq. (55) `\label{eq:ipp}`, lines 674–720):
+- Section III.C (Eq. (52), unnumbered display on lines 696–701,
+  Eq. (54), Eq. (55), lines 674–720):
   `exp_maxRelativeEntropy_eq_maxEigenvalue`, `exp_neg_maxRelativeEntropy_eq_minEigenvalue`,
   `hircheTomamichelZeta`, `hircheTomamichel_second_integral_eq`, `hircheTomamichel_ibp_left`,
   `hircheTomamichel_ibp_right`, `hircheTomamichelZeta_eq_binette`.
-- Section III.D (Eq. (56) `\label{eq:AEbound}`, lines 732–752): `thm_QrevPinskerbound_mul_log`,
+- Section III.D (Eq. (56), lines 732–752): `thm_QrevPinskerbound_mul_log`,
   `audenaertEisertBound`, `binette_mul_log_le_audenaertEisert`,
   `binette_mul_log_lt_audenaertEisert_witness`.
 
@@ -79,7 +79,7 @@ Corresponds to `paper.tex` (`arXiv:2501.14340v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -156,7 +156,8 @@ noncomputable def hircheTomamichelZeta (f'' : ℝ → ℝ) (m M : ℝ) : ℝ :=
 theorem hircheTomamichelZeta_def (f'' : ℝ → ℝ) (m M : ℝ) :
     hircheTomamichelZeta f'' m M =
       (∫ γ in (1 : ℝ)..M, ((M - γ) / (M - 1)) * f'' γ) +
-        ∫ γ in (1 : ℝ)..(1 / m), (((1 / m - γ) / (1 / m - 1)) * γ ^ (-3 : ℤ) * f'' γ⁻¹) := rfl
+        ∫ γ in (1 : ℝ)..(1 / m), (((1 / m - γ) / (1 / m - 1)) * γ ^ (-3 : ℤ) * f'' γ⁻¹) := by
+  rfl
 
 private lemma intervalIntegrable_continuousOn_of_le {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hg : ContinuousOn g (Set.Icc a b)) : IntervalIntegrable g MeasureTheory.volume a b :=
@@ -464,7 +465,7 @@ theorem audenaertEisertBound_def {n : Type*} [Fintype n] [DecidableEq n] [Nonemp
     audenaertEisertBound hρ hσ =
       (hσ.minEigenvalue + (ρ - σ).traceNorm / 2) *
           Real.log (1 + (ρ - σ).traceNorm / (2 * hσ.minEigenvalue)) -
-        hρ.minEigenvalue * Real.log (1 + (ρ - σ).traceNorm / (2 * hρ.minEigenvalue)) := rfl
+        hρ.minEigenvalue * Real.log (1 + (ρ - σ).traceNorm / (2 * hρ.minEigenvalue)) := by rfl
 
 /-- When `λ_min(ρ) = 0`, the second term in `audenaertEisertBound` vanishes identically. -/
 theorem audenaertEisertBound_eq_of_minEigenvalue_zero {n : Type*} [Fintype n] [DecidableEq n]

@@ -15,24 +15,25 @@ public import Papers.arxiv_2506_14333.GroupOperators
 /-!
 # Discrete Group Hausdorff Operators (Corollary 2.8(i))
 
-Formalization of the discrete-group branch of Corollary 2.8(i) (`\label{cr:Lp_compactgroup}`) from
-A. R. Mirotin, *Boundedness of Hausdorff-type operators with two-variable kernels on Lebesgue
-spaces* (`arXiv:2506.14333v1`), valid on arbitrary (possibly uncountable, non-`σ`-finite) discrete
-groups `G` without `[SecondCountableTopology G]`, `[SigmaCompactSpace G]`, or `[SigmaFinite μ]`.
+Formalization of the discrete-group branch of Corollary 2.8(i) (Corollary 8(i),
+`Bdd_Lq_Lp_arXiv.tex:292-295`) from A. R. Mirotin, *Boundedness of Hausdorff-type operators with
+two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`), valid on arbitrary (possibly
+uncountable, non-`σ`-finite) discrete groups `G` without `[SecondCountableTopology G]`,
+`[SigmaCompactSpace G]`, or `[SigmaFinite μ]`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».ae_integrable_hausdorffDiscreteGroupOp`,
-  `Papers.«arxiv-2506.14333».eLpNorm_hausdorffDiscreteGroupOp_le`,
-  `Papers.«arxiv-2506.14333».memLp_hausdorffDiscreteGroupOp`,
-  `Papers.«arxiv-2506.14333».hausdorffDiscreteGroupOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffDiscreteGroupOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffDiscreteGroupOpCLM_of_ae_eq`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffDiscreteGroupOpCLM_le`.
+* `Papers.arxiv_2506_14333.ae_integrable_hausdorffDiscreteGroupOp`,
+  `Papers.arxiv_2506_14333.eLpNorm_hausdorffDiscreteGroupOp_le`,
+  `Papers.arxiv_2506_14333.memLp_hausdorffDiscreteGroupOp`,
+  `Papers.arxiv_2506_14333.hausdorffDiscreteGroupOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffDiscreteGroupOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffDiscreteGroupOpCLM_of_ae_eq`,
+  `Papers.arxiv_2506_14333.norm_hausdorffDiscreteGroupOpCLM_le`.
 
 ## Source correspondence
 
-* Section 2, Corollary 2.8(i) (`\label{cr:Lp_compactgroup}`):
+* Section 2, Corollary 2.8(i) (Corollary 8(i), `Bdd_Lq_Lp_arXiv.tex:292-295`):
   `ae_integrable_hausdorffDiscreteGroupOp`, `eLpNorm_hausdorffDiscreteGroupOp_le`,
   `memLp_hausdorffDiscreteGroupOp`, `hausdorffDiscreteGroupOpCLM`,
   `coeFn_hausdorffDiscreteGroupOpCLM`, `coeFn_hausdorffDiscreteGroupOpCLM_of_ae_eq`,
@@ -361,6 +362,7 @@ theorem memLp_hausdorffDiscreteGroupOp {p : ℝ≥0∞} (hp : 1 ≤ p) {Φ : Ω 
 /-- Bundled bounded `ℂ`-linear one-variable Hausdorff operator `Lp ℂ p ν →L[ℂ] Lp ℂ p ν` on an
 arbitrary (possibly uncountable) discrete group `G` for `1 ≤ p ≤ ∞` with `Φ ∈ L¹(μ)`, without
 `[SecondCountableTopology G]`, `[SigmaCompactSpace G]`, or `[SigmaFinite μ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffDiscreteGroupOpCLM {p : ℝ≥0∞} [Fact (1 ≤ p)] {Φ : Ω → ℂ}
     (hΦ : Measurable Φ) (hΦ_int : Integrable Φ μ) {A : Ω → (G ≃ₜ* G)} (hA : Measurable A) :
     Lp ℂ p ν →L[ℂ] Lp ℂ p ν :=

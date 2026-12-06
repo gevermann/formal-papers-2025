@@ -23,37 +23,38 @@ spaces* (`arXiv:2506.14333v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».hausdorffOp` and `Papers.«arxiv-2506.14333».hausdorffOneVarOp`:
+* `Papers.arxiv_2506_14333.hausdorffOp` and `Papers.arxiv_2506_14333.hausdorffOneVarOp`:
   Hausdorff-type integral operators with two-variable and one-variable kernels.
-* `Papers.«arxiv-2506.14333».AgreesWeaklyWith`, `Papers.«arxiv-2506.14333».AgreesWeakly`, and
-  `Papers.«arxiv-2506.14333».AgreesWeaklySelf`: weak agreement of a measurable-indexed family of
+* `Papers.arxiv_2506_14333.AgreesWeaklyWith`, `Papers.arxiv_2506_14333.AgreesWeakly`, and
+  `Papers.arxiv_2506_14333.AgreesWeaklySelf`: weak agreement of a measurable-indexed family of
   maps `A : Ω → S → S'` with measures `ν` and `ν'` via a positive measurable density factor
   `m : Ω → ℝ`.
-* `Papers.«arxiv-2506.14333».hausdorffExponentR` and
-  `Papers.«arxiv-2506.14333».holderTriple_mul_hausdorffExponentR`: the conjugate exponent `r(p, q)`
+* `Papers.arxiv_2506_14333.hausdorffExponentR` and
+  `Papers.arxiv_2506_14333.holderTriple_mul_hausdorffExponentR`: the conjugate exponent `r(p, q)`
   and the Hölder triple `(p * r(p, q), q, p)`.
-* `Papers.«arxiv-2506.14333».hausdorffMixedNorm` and
-  `Papers.«arxiv-2506.14333».hausdorffOneVarNorm`: mixed norms on two-variable and one-variable
+* `Papers.arxiv_2506_14333.hausdorffMixedNorm` and
+  `Papers.arxiv_2506_14333.hausdorffOneVarNorm`: mixed norms on two-variable and one-variable
   kernels, their regime evaluations, comparison
-  (`Papers.«arxiv-2506.14333».hausdorffMixedNorm_le_hausdorffOneVarNorm`), and measurability
-  (`Papers.«arxiv-2506.14333».measurable_eLpNorm_hausdorffKernel`,
-  `Papers.«arxiv-2506.14333».measurable_hausdorffMixedNorm_integrand`,
-  `Papers.«arxiv-2506.14333».aemeasurable_hausdorffMixedNorm_integrand`).
-* `Papers.«arxiv-2506.14333».agreesWeaklyWith_two_mul_volume` and
-  `Papers.«arxiv-2506.14333».agreesWeaklySelf_two_mul_volume`: concrete non-vacuity witnesses on
+  (`Papers.arxiv_2506_14333.hausdorffMixedNorm_le_hausdorffOneVarNorm`), and measurability
+  (`Papers.arxiv_2506_14333.measurable_eLpNorm_hausdorffKernel`,
+  `Papers.arxiv_2506_14333.measurable_hausdorffMixedNorm_integrand`,
+  `Papers.arxiv_2506_14333.aemeasurable_hausdorffMixedNorm_integrand`).
+* `Papers.arxiv_2506_14333.agreesWeaklyWith_two_mul_volume` and
+  `Papers.arxiv_2506_14333.agreesWeaklySelf_two_mul_volume`: concrete non-vacuity witnesses on
   `(ℝ, volume)`.
 
 ## Source correspondence
 
-* Section 1 (`\label{df:general1_two}`, `\label{general_two}`, `\label{general_one}`):
-  `hausdorffOp`, `hausdorffOneVarOp`, and linearity lemmas.
-* Section 2 (`\label{egree}`, `\label{nuA(u)}`): `AgreesWeaklyWith`, `AgreesWeakly`,
-  `AgreesWeaklySelf`, and preimage bounds.
-* Section 2 (`\label{r}`, mixed norms): `hausdorffExponentR`, `holderTriple_mul_hausdorffExponentR`,
-  `hausdorffMixedNorm`, and `hausdorffOneVarNorm`.
+* Section 1, Definition 1 (`Bdd_Lq_Lp_arXiv.tex:88-95`, Eq. (1) at `Bdd_Lq_Lp_arXiv.tex:90`,
+  Eq. (2) at `Bdd_Lq_Lp_arXiv.tex:106`): `hausdorffOp`, `hausdorffOneVarOp`, and linearity lemmas.
+* Section 2, Definition 2 (`Bdd_Lq_Lp_arXiv.tex:128-138`, Eq. (3) at `Bdd_Lq_Lp_arXiv.tex:131`):
+  `AgreesWeaklyWith`, `AgreesWeakly`, `AgreesWeaklySelf`, and preimage bounds.
+* Section 2 (`Bdd_Lq_Lp_arXiv.tex:151-172`, Eq. (5) at `Bdd_Lq_Lp_arXiv.tex:152`):
+  `hausdorffExponentR`, `holderTriple_mul_hausdorffExponentR`, `hausdorffMixedNorm`, and
+  `hausdorffOneVarNorm`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_14333
 
@@ -67,6 +68,7 @@ variable {Ω S S' V : Type*} [MeasurableSpace Ω] [NormedAddCommGroup V] [Normed
 /-- A Hausdorff-type integral operator with a two-variable kernel `Φ : Ω → S → ℂ` and mapping
 family `A : Ω → S → S'` over a measure space `(Ω, μ)`, acting on functions `f : S' → V` by
 `x ↦ ∫ u, Φ u x • f (A u x) ∂μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffOp (Φ : Ω → S → ℂ) (A : Ω → S → S')
     (μ : Measure Ω) (f : S' → V) (x : S) : V :=
   ∫ u, Φ u x • f (A u x) ∂μ
@@ -74,18 +76,19 @@ noncomputable def hausdorffOp (Φ : Ω → S → ℂ) (A : Ω → S → S')
 /-- Function-level defining equation for `hausdorffOp`. -/
 theorem hausdorffOp_def (Φ : Ω → S → ℂ) (A : Ω → S → S') (μ : Measure Ω)
     (f : S' → V) :
-    hausdorffOp Φ A μ f = fun x ↦ ∫ u, Φ u x • f (A u x) ∂μ :=
+    hausdorffOp Φ A μ f = fun x ↦ ∫ u, Φ u x • f (A u x) ∂μ := by
   rfl
 
 /-- Pointwise evaluation of `hausdorffOp` as a Bochner integral. -/
 @[simp]
 theorem hausdorffOp_apply (Φ : Ω → S → ℂ) (A : Ω → S → S') (μ : Measure Ω)
     (f : S' → V) (x : S) :
-    hausdorffOp Φ A μ f x = ∫ u, Φ u x • f (A u x) ∂μ :=
+    hausdorffOp Φ A μ f x = ∫ u, Φ u x • f (A u x) ∂μ := by
   rfl
 
 /-- A Hausdorff-type integral operator with a one-variable kernel `Φ : Ω → ℂ` and mapping family
 `A : Ω → S → S'` over `(Ω, μ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffOneVarOp (Φ : Ω → ℂ) (A : Ω → S → S')
     (μ : Measure Ω) (f : S' → V) (x : S) : V :=
   hausdorffOp (fun u _ ↦ Φ u) A μ f x
@@ -93,20 +96,20 @@ noncomputable def hausdorffOneVarOp (Φ : Ω → ℂ) (A : Ω → S → S')
 /-- Function-level defining equation for `hausdorffOneVarOp`. -/
 theorem hausdorffOneVarOp_def (Φ : Ω → ℂ) (A : Ω → S → S') (μ : Measure Ω)
     (f : S' → V) :
-    hausdorffOneVarOp Φ A μ f = hausdorffOp (fun u _ ↦ Φ u) A μ f :=
+    hausdorffOneVarOp Φ A μ f = hausdorffOp (fun u _ ↦ Φ u) A μ f := by
   rfl
 
 /-- Identification of `hausdorffOneVarOp` as a specialization of `hausdorffOp` at each point. -/
 theorem hausdorffOneVarOp_eq_hausdorffOp (Φ : Ω → ℂ) (A : Ω → S → S')
     (μ : Measure Ω) (f : S' → V) (x : S) :
-    hausdorffOneVarOp Φ A μ f x = hausdorffOp (fun u _ ↦ Φ u) A μ f x :=
+    hausdorffOneVarOp Φ A μ f x = hausdorffOp (fun u _ ↦ Φ u) A μ f x := by
   rfl
 
 /-- Pointwise evaluation of `hausdorffOneVarOp` as a Bochner integral. -/
 @[simp]
 theorem hausdorffOneVarOp_apply (Φ : Ω → ℂ) (A : Ω → S → S') (μ : Measure Ω)
     (f : S' → V) (x : S) :
-    hausdorffOneVarOp Φ A μ f x = ∫ u, Φ u • f (A u x) ∂μ :=
+    hausdorffOneVarOp Φ A μ f x = ∫ u, Φ u • f (A u x) ∂μ := by
   rfl
 
 /-- Homogeneity of `hausdorffOp` with respect to complex scalar multiplication on `f`. -/
@@ -133,6 +136,7 @@ variable {Ω S S' : Type*} [MeasurableSpace Ω] [MeasurableSpace S] [MeasurableS
 function `m : Ω → ℝ` if `m` is measurable and everywhere positive, and for every `u : Ω` and every
 measurable set `E : Set S'` of finite `ν'`-measure, `A u ⁻¹' E` is measurable and satisfies
 `ν (A u ⁻¹' E) ≤ ENNReal.ofReal (m u)⁻¹ * ν' E`. -/
+@[nolint defsWithUnderscore]
 def AgreesWeaklyWith (A : Ω → S → S') (_μ : Measure Ω) (ν : Measure S) (ν' : Measure S')
     (m : Ω → ℝ) : Prop :=
   Measurable m ∧ (∀ u, 0 < m u) ∧
@@ -140,14 +144,14 @@ def AgreesWeaklyWith (A : Ω → S → S') (_μ : Measure Ω) (ν : Measure S) (
       MeasurableSet (A u ⁻¹' E) ∧ ν (A u ⁻¹' E) ≤ ENNReal.ofReal (m u)⁻¹ * ν' E
 
 /-- Defining equivalence for `AgreesWeaklyWith`. -/
-@[simp, grind =]
+@[grind =]
 theorem agreesWeaklyWith_iff (A : Ω → S → S') (μ : Measure Ω) (ν : Measure S) (ν' : Measure S')
     (m : Ω → ℝ) :
     AgreesWeaklyWith A μ ν ν' m ↔
       Measurable m ∧ (∀ u, 0 < m u) ∧
         ∀ (u : Ω) (E : Set S'), MeasurableSet E → ν' E < ⊤ →
-          MeasurableSet (A u ⁻¹' E) ∧ ν (A u ⁻¹' E) ≤ ENNReal.ofReal (m u)⁻¹ * ν' E :=
-  Iff.rfl
+          MeasurableSet (A u ⁻¹' E) ∧ ν (A u ⁻¹' E) ≤ ENNReal.ofReal (m u)⁻¹ * ν' E := by
+  exact Iff.rfl
 
 /-- Equality form of the defining predicate for `AgreesWeaklyWith`. -/
 theorem agreesWeaklyWith_def (A : Ω → S → S') (μ : Measure Ω) (ν : Measure S) (ν' : Measure S')
@@ -155,27 +159,29 @@ theorem agreesWeaklyWith_def (A : Ω → S → S') (μ : Measure Ω) (ν : Measu
     AgreesWeaklyWith A μ ν ν' m =
       (Measurable m ∧ (∀ u, 0 < m u) ∧
         ∀ (u : Ω) (E : Set S'), MeasurableSet E → ν' E < ⊤ →
-          MeasurableSet (A u ⁻¹' E) ∧ ν (A u ⁻¹' E) ≤ ENNReal.ofReal (m u)⁻¹ * ν' E) :=
+          MeasurableSet (A u ⁻¹' E) ∧ ν (A u ⁻¹' E) ≤ ENNReal.ofReal (m u)⁻¹ * ν' E) := by
   rfl
 
 /-- A family of maps `A : Ω → S → S'` agrees weakly with measures `ν` and `ν'` if there exists a
 positive measurable function `m : Ω → ℝ` witnessing `AgreesWeaklyWith A μ ν ν' m`. -/
+@[nolint defsWithUnderscore]
 def AgreesWeakly (A : Ω → S → S') (μ : Measure Ω) (ν : Measure S) (ν' : Measure S') : Prop :=
   ∃ m, AgreesWeaklyWith A μ ν ν' m
 
 /-- Defining equivalence for `AgreesWeakly`. -/
 theorem agreesWeakly_def (A : Ω → S → S') (μ : Measure Ω) (ν : Measure S) (ν' : Measure S') :
-    AgreesWeakly A μ ν ν' ↔ ∃ m, AgreesWeaklyWith A μ ν ν' m :=
-  Iff.rfl
+    AgreesWeakly A μ ν ν' ↔ ∃ m, AgreesWeaklyWith A μ ν ν' m := by
+  exact Iff.rfl
 
 /-- A family of self-maps `A : Ω → S → S` agrees weakly with a single measure `ν` on `S`. -/
+@[nolint defsWithUnderscore]
 abbrev AgreesWeaklySelf (A : Ω → S → S) (μ : Measure Ω) (ν : Measure S) : Prop :=
   AgreesWeakly A μ ν ν
 
 /-- Defining equivalence for `AgreesWeaklySelf`. -/
 theorem agreesWeaklySelf_def (A : Ω → S → S) (μ : Measure Ω) (ν : Measure S) :
-    AgreesWeaklySelf A μ ν ↔ AgreesWeakly A μ ν ν :=
-  Iff.rfl
+    AgreesWeaklySelf A μ ν ↔ AgreesWeakly A μ ν ν := by
+  exact Iff.rfl
 
 namespace AgreesWeaklyWith
 
@@ -234,6 +240,7 @@ section ExponentAndNorms
 
 /-- The auxiliary exponent `r(p, q)` used in the mixed-norm bound: `1` if `q = ∞`, `∞` if
 `p = q ≠ ∞`, and `ENNReal.ofReal (q.toReal / (q.toReal - p.toReal))` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffExponentR (p q : ℝ≥0∞) : ℝ≥0∞ :=
   if q = ∞ then 1
   else if p = q then ∞
@@ -244,7 +251,7 @@ theorem hausdorffExponentR_def (p q : ℝ≥0∞) :
     hausdorffExponentR p q =
       if q = ∞ then 1
       else if p = q then ∞
-      else ENNReal.ofReal (q.toReal / (q.toReal - p.toReal)) :=
+      else ENNReal.ofReal (q.toReal / (q.toReal - p.toReal)) := by
   rfl
 
 /-- Evaluation of `hausdorffExponentR` at `q = ∞`. -/
@@ -314,6 +321,7 @@ theorem holderTriple_mul_hausdorffExponentR {p q : ℝ≥0∞} (hp : 1 ≤ p) (h
 
 /-- Mixed norm `‖Φ‖_{μ, ν, m}^{(p, q)}` of a two-variable kernel `Φ : Ω → S → ℂ` with respect to
 measures `μ`, `ν` and weight function `m : Ω → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffMixedNorm {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     (Φ : Ω → S → ℂ) (μ : Measure Ω) (ν : Measure S) (m : Ω → ℝ) (p q : ℝ≥0∞) : ℝ≥0∞ :=
   if p = ∞ ∧ q = ∞ then eLpNormEssSup (fun x ↦ ∫⁻ u, ‖Φ u x‖ₑ ∂μ) ν
@@ -332,7 +340,7 @@ theorem hausdorffMixedNorm_def (p q : ℝ≥0∞) :
       if p = ∞ ∧ q = ∞ then eLpNormEssSup (fun x ↦ ∫⁻ u, ‖Φ u x‖ₑ ∂μ) ν
       else if q = ∞ then ∫⁻ u, eLpNorm (Φ u) p ν ∂μ
       else ∫⁻ u, eLpNorm (Φ u) (p * hausdorffExponentR p q) ν *
-        ENNReal.ofReal (m u ^ (-(1 / q.toReal))) ∂μ :=
+        ENNReal.ofReal (m u ^ (-(1 / q.toReal))) ∂μ := by
   rfl
 
 /-- Evaluation of `hausdorffMixedNorm` for finite `q ≠ ∞`. -/
@@ -370,6 +378,7 @@ theorem hausdorffMixedNorm_top_top :
 end MixedNorm
 
 /-- Weighted norm `‖φ‖_{m, μ}^{(p)}` of a one-variable kernel `φ : Ω → ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffOneVarNorm {Ω : Type*} [MeasurableSpace Ω] (φ : Ω → ℂ)
     (μ : Measure Ω) (m : Ω → ℝ) (p : ℝ≥0∞) : ℝ≥0∞ :=
   if p = ∞ then ∫⁻ u, ‖φ u‖ₑ ∂μ
@@ -383,7 +392,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] (φ : Ω → ℂ) (μ : Measure Ω) (
 theorem hausdorffOneVarNorm_def (p : ℝ≥0∞) :
     hausdorffOneVarNorm φ μ m p =
       if p = ∞ then ∫⁻ u, ‖φ u‖ₑ ∂μ
-      else ∫⁻ u, ‖φ u‖ₑ * ENNReal.ofReal (m u ^ (-(1 / p.toReal))) ∂μ :=
+      else ∫⁻ u, ‖φ u‖ₑ * ENNReal.ofReal (m u ^ (-(1 / p.toReal))) ∂μ := by
   rfl
 
 /-- Evaluation of `hausdorffOneVarNorm` at `p = ∞`. -/

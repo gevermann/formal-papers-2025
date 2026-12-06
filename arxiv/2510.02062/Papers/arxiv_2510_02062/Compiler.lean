@@ -49,11 +49,11 @@ well-formedness (`skolemPresentation0_eval_eq_topSet0_iff`).
 ## Source correspondence
 
 Corresponds to `skolem.tex` (`arXiv:2510.02062v1`):
-- Main characterization and compiler (`\label{thm:main}`, lines 177–220):
+- Main characterization and compiler (Theorem 2, lines 177–220):
   `definable_iff_isSemiskolemian`, `SkolemPresentation`, `SemiskolemPresentation`,
   `compileBoundedFormula`, `isWellFormed_compileBoundedFormula`, `eval_compileBoundedFormula`,
   `compileFormula`, `isWellFormed_compileFormula`, `eval_compileFormula`.
-- Decision procedure for formulas and sentences (`\label{thm:dec}`, lines 432–459):
+- Decision procedure for formulas and sentences (Theorem 4, lines 432–459):
   `decideMemSkolemPresentation`, `decideRealizeBoundedFormula`, `decideRealizeFormula`,
   `skolemPresentation0_eval_eq_topSet0_iff_forall_univ`, `skolemPresentation0_eval_eq_topSet0_iff`,
   `decideSentence`, `decideSentence_eq_true_iff`, `decideSentence_eq_true_iff_mem_skolemTheory`.

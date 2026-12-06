@@ -44,10 +44,10 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-* Section 4.1, `\label{lemma0}` (lines 504–509): `IsIrreducibleMatrixRep.of_hom` and
+* Section 4.1, Lemma 14 (lines 504–509): `IsIrreducibleMatrixRep.of_hom` and
   `IsIrreducibleMatrixRep.of_subgroup` (Lemma 14).
-* Section 4.1, `\label{lemma}` (lines 511–549): `eq_top_of_single_mem_singular` (Lemma 15).
-* Section 4.1, `\label{irredd}` (lines 551–631):
+* Section 4.1, Lemma 15 (lines 511–549): `eq_top_of_single_mem_singular` (Lemma 15).
+* Section 4.1, Theorem 16 (lines 551–631):
   `singularStandardBraidRepComplex_isIrreducible_of_ne_one`,
   `singularStandardBraidRepComplex_one_isIrreducible_iff`, and
   `not_singularStandardBraidRepComplex_two_isIrreducible` (Theorem 16).
@@ -56,7 +56,7 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Formalization Notes
 
-* Theorem 16 (`\label{irredd}`, lines 551–585 of `main.tex`) omits
+* Theorem 16 (Section 4.1, lines 551–585 of `main.tex`) omits
   the lower bound `n ≥ 3` when stating irreducibility of `ρ'_S : SB_n → GL_n(ℂ)`. For `n = 2`,
   choosing `α ∈ ℂ` with `α ^ 2 = t` makes `(α, 1)^T` a common eigenvector of `ρ'_S(σ_0)` and
   `ρ'_S(τ_0)`, spanning a proper nonzero `SB_2`-invariant line for every `t ∈ ℂˣ` and `a, c ∈ ℂ`

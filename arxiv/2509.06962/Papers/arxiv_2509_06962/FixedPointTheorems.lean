@@ -53,22 +53,22 @@ Spaces"* (`arXiv:2509.06962`):
 ## Source correspondence
 
 - `arXiv:2509.06962` (main compiled TeX source):
-  - Section 3.1, Theorem 3.1 (`\label{thm:kannan-pcm}`, lines 185–234):
+  - Section 3.1, Theorem 3.1 (lines 185–234):
     `Papers.arxiv_2509_06962.kannan_fixed_point_pcm`,
     `Papers.arxiv_2509_06962.kannan_fixed_point_probConeMetric`,
     `Papers.arxiv_2509_06962.kannan_tauConvergesTo_iterate`.
-  - Section 3.2, Theorem 3.2 (`\label{thm:chatterjea-pcm}`, lines 238–270):
+  - Section 3.2, Theorem 3.2 (lines 238–270):
     `Papers.arxiv_2509_06962.chatterjea_fixed_point_pcm`,
     `Papers.arxiv_2509_06962.chatterjea_fixed_point_probConeMetric`
     (repaired with `IsHTypeTNorm T`).
-  - Section 3.3, Theorem 3.3 (`\label{thm:zamfirescu-pcm}`, lines 274–297):
+  - Section 3.3, Theorem 3.3 (lines 274–297):
     `Papers.arxiv_2509_06962.zamfirescu_fixed_point_pcm`,
     `Papers.arxiv_2509_06962.zamfirescu_fixed_point_probConeMetric`
     (repaired with `IsHTypeTNorm T`).
 
 ## Formalization notes
 
-See `Papers/arxiv_2509_06962/README.md` (`## Formalization Notes`) for Theorem 3.2 and Theorem
+See `README.md` (`## Formalization Notes`) for Theorem 3.2 and Theorem
 3.3 (counterexample on nonempty complete Menger spaces under $T_{\mathrm{prod}}$ and $T_L$ missing
 the $H$-type condition) and proof-constant issues in Section 3.
 -/
@@ -111,7 +111,7 @@ theorem kannan_tauConvergesTo_iterate {X E : Type*} [Nonempty X]
 
 /-! ### Theorem 3.2: Repaired Probabilistic Chatterjea Fixed-Point Theorem -/
 
-/-- **Theorem 3.2 (`\label{thm:chatterjea-pcm}`, repaired)**: Every probabilistic Chatterjea
+/-- **Theorem 3.2 (repaired)**: Every probabilistic Chatterjea
 contraction `f` on a nonempty complete probabilistic cone metric space `(X, F, T)` with a continuous
 Hadžić `H`-type `t`-norm `T` admits a unique fixed point. Without `IsHTypeTNorm T`, the theorem
 fails for `tNormProd` and `tNormLukasiewicz`. -/
@@ -122,8 +122,7 @@ theorem chatterjea_fixed_point_probConeMetric {X E : Type*} [Nonempty X]
     (hf : IsProbChatterjeaContraction F α f) : ∃! p : X, Function.IsFixedPt f p :=
   hf.existsUnique_fixedPt hF.isMengerSpace hF.isContinuousTNorm hHT hC
 
-/-- **Theorem 3.2 (`\label{thm:chatterjea-pcm}`, repaired)** specialized to the standard real cone.
--/
+/-- **Theorem 3.2 (repaired)** specialized to the standard real cone. -/
 theorem chatterjea_fixed_point_pcm {X : Type*} [Nonempty X] {F : X → X → ℝ → ℝ}
     {T : ℝ → ℝ → ℝ} (hF : IsStdProbConeMetric F T) (hHT : IsHTypeTNorm T) (hC : IsComplete F)
     {α : ℝ} {f : X → X} (hf : IsProbChatterjeaContraction F α f) :
@@ -132,7 +131,7 @@ theorem chatterjea_fixed_point_pcm {X : Type*} [Nonempty X] {F : X → X → ℝ
 
 /-! ### Theorem 3.3: Repaired Probabilistic Zamfirescu Hybrid Fixed-Point Theorem -/
 
-/-- **Theorem 3.3 (`\label{thm:zamfirescu-pcm}`, repaired)**: Every probabilistic Zamfirescu
+/-- **Theorem 3.3 (repaired)**: Every probabilistic Zamfirescu
 contraction `f` (satisfying at each pair `(x, y)` and `t > 0` at least one of the Banach `α`,
 Kannan `β`, or Chatterjea `γ` inequalities) on a nonempty complete probabilistic cone metric space
 `(X, F, T)` with a continuous Hadžić `H`-type `t`-norm `T` admits a unique fixed point. Without
@@ -144,8 +143,7 @@ theorem zamfirescu_fixed_point_probConeMetric {X E : Type*} [Nonempty X]
     (hf : IsProbZamfirescuContraction F α β γ f) : ∃! p : X, Function.IsFixedPt f p :=
   hf.existsUnique_fixedPt hF.isMengerSpace hF.isContinuousTNorm hHT hC
 
-/-- **Theorem 3.3 (`\label{thm:zamfirescu-pcm}`, repaired)** specialized to the standard real cone.
--/
+/-- **Theorem 3.3 (repaired)** specialized to the standard real cone. -/
 theorem zamfirescu_fixed_point_pcm {X : Type*} [Nonempty X] {F : X → X → ℝ → ℝ}
     {T : ℝ → ℝ → ℝ} (hF : IsStdProbConeMetric F T) (hHT : IsHTypeTNorm T) (hC : IsComplete F)
     {α β γ : ℝ} {f : X → X} (hf : IsProbZamfirescuContraction F α β γ f) :

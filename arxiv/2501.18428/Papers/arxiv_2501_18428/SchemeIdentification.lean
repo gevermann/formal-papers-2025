@@ -21,9 +21,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Papers.arxiv_2501_18428.WeakL1Compactness
 
 /-!
-# Section 5.3 Kernel Bounds and Piecewise-Constant Gradient `thetaPW` (`\label{sec.identi}`)
+# Section 5.3 Kernel Bounds and Piecewise-Constant Gradient `thetaPW`
 
-Formalizes the first half of Section 5.3 (`\label{sec.identi}`) of `arXiv:2501.18428` under
+Formalizes the first half of Section 5.3 of `arXiv:2501.18428` under
 standard Lean axioms:
 
 1. Periodic kernel bounds for `cesaroRealKernel`: `integral_abs_cesaroRealKernel_le`
@@ -37,7 +37,7 @@ standard Lean axioms:
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* Section 5.3 (`\label{sec.identi}`, `\label{weakL1.thetam}`): `integral_abs_cesaroRealKernel_le`,
+* Section 5.3 (Eq. (75)): `integral_abs_cesaroRealKernel_le`,
   `abs_cesaroRealKernel_sub_le`, `thetaPW`, `integral_thetaPW_add_LP`,
   `thetaPW_weak_limit_eq_uxLim`.
 
@@ -637,7 +637,7 @@ private lemma extend_compactSupport_Ioo_to_periodic {P T : ℝ} (hP : 0 < P) (hT
   exact hev.deriv_eq
 
 /-- Any weak-`L¹` limit `θLim` of `thetaPW` agrees almost everywhere on `Ico (-P) P ×ˢ Ioo 0 T`
-with the spatial weak derivative `uxLim` (`\label{weakL1.thetam}`). -/
+with the spatial weak derivative `uxLim` (Eq. (75)). -/
 theorem thetaPW_weak_limit_eq_uxLim
     {T P C_mod : ℝ} (hP : 0 < P) (hT : 0 < T)
     {N NT : ℕ → ℕ} (hN : ∀ m, 0 < N m) (hNT : ∀ m, 0 < NT m)

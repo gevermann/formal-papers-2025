@@ -49,9 +49,9 @@ concrete exponential shaping family `expShaping`, under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `MOGDM.tex` (`arXiv:2507.22390v1`):
-- Assumptions 1–4 (`\label{assumption1}`–`\label{assumption4}`, lines 239, 261–283):
+- Assumptions 1–4 (lines 239, 261–283):
   `IsStandingMOGDMSetup`.
-- Multi-objective global descent (`\label{def_mogdf}`, lines 305–318) and
+- Multi-objective global descent (Definition 1, Eq. (8), lines 305–318) and
   exponential shaping (Section 4, Eq. (15), lines 1182–1187):
   `exists_nonconvex_two_basin_standing_mogdf`.
 
@@ -62,7 +62,7 @@ None in this module; see `README.md#formalization-notes` and
 accompanying the Section 3 statement repairs.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22390
 
@@ -76,7 +76,7 @@ section StandingSetup
 /-- Complete standing-assumption bundle for a multi-objective optimization problem on
 `EuclideanSpace ℝ (Fin n)` with objective map `θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ`, initial
 point `z0`, and uniform Lipschitz constant `ℓ`. -/
-def IsStandingMOGDMSetup {n m : ℕ}
+@[expose, nolint defsWithUnderscore] def IsStandingMOGDMSetup {n m : ℕ}
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (z0 : EuclideanSpace ℝ (Fin n)) (ℓ : ℝ) : Prop :=
   (1 ≤ n ∧ 2 ≤ m) ∧
     (IsCompact (sublevelSet θ z0) ∧ IsConnected (sublevelSet θ z0) ∧

@@ -44,31 +44,31 @@ model of Maxwell's equations in three and two dimensions* (`arXiv:2510.26427v1`)
 
 ## Source correspondence
 
-- `Maxwell_arxiv.tex`, Section 3 (`\label{3.1}`–`\label{3.26}`).
+- `Maxwell_arxiv.tex`, Section 3, Eqs. (3.1)–(3.26) (`Maxwell_arxiv.tex:397–652`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_26427
 
 /-- Pointwise time derivative $\frac{d\Phi}{dt}$ of a time-dependent 3D $0$-form. -/
-noncomputable def dt3D0 (Φ : ℝ → Form3D0) (t : ℝ) : Form3D0 :=
+@[expose] noncomputable def dt3D0 (Φ : ℝ → Form3D0) (t : ℝ) : Form3D0 :=
   fun p => deriv (fun s => Φ s p) t
 
 /-- Pointwise time derivative $\frac{dA}{dt}$ of a time-dependent 3D $1$-form. -/
-noncomputable def dt3D1 (A : ℝ → Form3D1) (t : ℝ) : Form3D1 where
+@[expose] noncomputable def dt3D1 (A : ℝ → Form3D1) (t : ℝ) : Form3D1 where
   c1 p := deriv (fun s => (A s).c1 p) t
   c2 p := deriv (fun s => (A s).c2 p) t
   c3 p := deriv (fun s => (A s).c3 p) t
 
 /-- Pointwise time derivative $\frac{dB}{dt}$ of a time-dependent 3D $2$-form. -/
-noncomputable def dt3D2 (B : ℝ → Form3D2) (t : ℝ) : Form3D2 where
+@[expose] noncomputable def dt3D2 (B : ℝ → Form3D2) (t : ℝ) : Form3D2 where
   c12 p := deriv (fun s => (B s).c12 p) t
   c13 p := deriv (fun s => (B s).c13 p) t
   c23 p := deriv (fun s => (B s).c23 p) t
 
 /-- Pointwise time derivative $\frac{d\Psi}{dt}$ of a time-dependent 3D $3$-form. -/
-noncomputable def dt3D3 (Ψ : ℝ → Form3D3) (t : ℝ) : Form3D3 :=
+@[expose] noncomputable def dt3D3 (Ψ : ℝ → Form3D3) (t : ℝ) : Form3D3 :=
   fun p => deriv (fun s => Ψ s p) t
 
 @[simp] theorem dt3D0_apply (Φ : ℝ → Form3D0) (t : ℝ) (p : Grid3) :
@@ -96,23 +96,23 @@ noncomputable def dt3D3 (Ψ : ℝ → Form3D3) (t : ℝ) : Form3D3 :=
     dt3D3 Ψ t p = deriv (fun s => Ψ s p) t := rfl
 
 /-- Pointwise differentiability in time of a 3D discrete $0$-form. -/
-def Differentiable3D0 (Φ : ℝ → Form3D0) : Prop :=
+@[expose] def Differentiable3D0 (Φ : ℝ → Form3D0) : Prop :=
   ∀ p, Differentiable ℝ (fun t => Φ t p)
 
 /-- Pointwise differentiability in time of a 3D discrete $1$-form. -/
-def Differentiable3D1 (A : ℝ → Form3D1) : Prop :=
+@[expose] def Differentiable3D1 (A : ℝ → Form3D1) : Prop :=
   (∀ p, Differentiable ℝ (fun t => (A t).c1 p)) ∧
     (∀ p, Differentiable ℝ (fun t => (A t).c2 p)) ∧
     (∀ p, Differentiable ℝ (fun t => (A t).c3 p))
 
 /-- Pointwise differentiability in time of a 3D discrete $2$-form. -/
-def Differentiable3D2 (B : ℝ → Form3D2) : Prop :=
+@[expose] def Differentiable3D2 (B : ℝ → Form3D2) : Prop :=
   (∀ p, Differentiable ℝ (fun t => (B t).c12 p)) ∧
     (∀ p, Differentiable ℝ (fun t => (B t).c13 p)) ∧
     (∀ p, Differentiable ℝ (fun t => (B t).c23 p))
 
 /-- Pointwise differentiability in time of a 3D discrete $3$-form. -/
-def Differentiable3D3 (Ψ : ℝ → Form3D3) : Prop :=
+@[expose] def Differentiable3D3 (Ψ : ℝ → Form3D3) : Prop :=
   ∀ p, Differentiable ℝ (fun t => Ψ t p)
 
 /-- Semi-discrete Maxwell's equations in three dimensions:
@@ -733,7 +733,7 @@ theorem electric_gauge_invariant {A : ℝ → Form3D1} {Φ Ψ : ℝ → Form3D0}
   abel
 
 /-- Semi-discrete Lorentz gauge condition $-\delta^c A + \frac{1}{c^2} \frac{d\Phi}{dt} = 0$. -/
-def IsDiscreteLorentzGauge3D (A : ℝ → Form3D1) (Φ : ℝ → Form3D0) (c : ℝ) : Prop :=
+@[expose] def IsDiscreteLorentzGauge3D (A : ℝ → Form3D1) (Φ : ℝ → Form3D0) (c : ℝ) : Prop :=
   ∀ t, -deltac1 (A t) + (1 / c ^ 2) • dt3D0 Φ t = 0
 
 /-- Three-dimensional semi-discrete wave equation for the vector potential $1$-form $A$ in the
@@ -897,5 +897,9 @@ theorem scalar_potential_wave_eq_3d {A H : ℝ → Form3D1} {Φ : ℝ → Form3D
     starInv0_apply, map_neg] at hp ⊢
   change -dc2 (star1 (dc0 (Φ t))) p + deltac1 (dt3D1 A t) p = 1 / ε₀ * Q t p
   linarith
+
+attribute [nolint defsWithUnderscore] dt3D0 dt3D1 dt3D2 dt3D3
+  Differentiable3D0 Differentiable3D1 Differentiable3D2 Differentiable3D3
+  IsDiscreteLorentzGauge3D
 
 end Papers.arxiv_2510_26427

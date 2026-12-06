@@ -244,6 +244,7 @@ theorem formal_transfinite_fixed_point_exists_treeOrd {phi : State → State}
 
 /-- The least ordinal stage at which an ordinal-indexed sequence `X` reaches a fixed point of
 `phi`, capturing the canonical stabilization ordinal `Ω` in `φ^∞ = φ^Ω` (`main.tex:103`). -/
+@[nolint defsWithUnderscore]
 noncomputable def leastStabilizingOrdinal (phi : State → State) (X : Ordinal.{u} → State) :
     Ordinal.{u} :=
   sInf { Ω : Ordinal.{u} | Function.IsFixedPt phi (X Ω) }
@@ -268,6 +269,7 @@ section Counterexamples
 
 /-- Helper map on `ℕ` for the counterexample to Theorem 4.1 uniqueness: fixes `0` and `1` and
 decrements every `n ≥ 2` by `1`. -/
+@[nolint defsWithUnderscore]
 def clampOneStep : ℕ → ℕ
   | 0 => 0
   | 1 => 1

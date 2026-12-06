@@ -34,8 +34,8 @@ Section 4.5 (`SymmetryGroup`, `ColouredTRPEquiv`, Lemma 6, Theorem 4.1) of `arXi
   `exists_colouredTRPEquiv_normalForm`, `exists_colouredTRPEquiv_normalForm_subsquareConsistent`
 
 ## Source correspondence
-- `main-arxiv.tex` (`arXiv:2503.10504v2`): Section 2.2 (Lemma 1
-  `\label{lem:darkcount}`, Table 1 `\label{tbl:transtypes}`), Section 4.5 (Lemma 6, Theorem 4.1).
+- `main-arxiv.tex` (`arXiv:2503.10504v2`): Section 2.2 (Lemma 1, Table 1), Section 4.5 (Lemma 6,
+  Theorem 4.1).
 -/
 public section
 namespace Papers.arxiv_2503_10504
@@ -238,8 +238,8 @@ theorem isColouredTRP_and_subsquareConsistentWith_inducedColouredSquare
 def ColouredSquare.rowTypeCount (P : ColouredSquare) (m : Fin 4) : ℕ :=
   (Finset.univ.filter fun i ↦ P.rowOmegaWhiteCount i = m.val + 1).card
 lemma ColouredSquare.rowTypeCount_def (P : ColouredSquare) (m : Fin 4) :
-    P.rowTypeCount m = (Finset.univ.filter fun i ↦ P.rowOmegaWhiteCount i = m.val + 1).card := by
-  rfl
+    P.rowTypeCount m = (Finset.univ.filter fun i ↦ P.rowOmegaWhiteCount i = m.val + 1).card :=
+  by rfl
 /-- For any `P.IsValidColouring`, `rowTypeCount` satisfies the Myrvold Diophantine system. -/
 theorem ColouredSquare.IsValidColouring.diophantine_counts {P : ColouredSquare}
     (hP : P.IsValidColouring) :
@@ -345,13 +345,19 @@ def colPerm (g : SymmetryGroup) : Equiv.Perm (Fin 10) := idxEq.permCongr (g.3.su
 /-- Combined `Fin 10` symbol permutation induced by `(g.symWhite, g.symNonWhite)`. -/
 def symPerm (g : SymmetryGroup) : Equiv.Perm (Fin 10) := symEq.permCongr (g.5.sumCongr g.6)
 @[simp] lemma colPerm_sigmaIdx (g : SymmetryGroup) (j : Fin 6) :
-    g.colPerm (sigmaIdx j) = sigmaIdx (g.colSigma j) := by simp [colPerm, ← idxEq_inl]
+    g.colPerm (sigmaIdx j) = sigmaIdx (g.colSigma j) := by
+  change (idxEq.permCongr (g.colSigma.sumCongr g.colOmega)) (sigmaIdx j) = _; simp [← idxEq_inl]
 @[simp] lemma colPerm_omegaIdx (g : SymmetryGroup) (j : Fin 4) :
-    g.colPerm (omegaIdx j) = omegaIdx (g.colOmega j) := by simp [colPerm, ← idxEq_inr]
+    g.colPerm (omegaIdx j) = omegaIdx (g.colOmega j) := by
+  change (idxEq.permCongr (g.colSigma.sumCongr g.colOmega)) (omegaIdx j) = _; simp [← idxEq_inr]
 @[simp] lemma symPerm_whiteSym (g : SymmetryGroup) (s : Fin 4) :
-    g.symPerm (whiteSym s) = whiteSym (g.symWhite s) := by simp [symPerm, ← symEq_inl]
+    g.symPerm (whiteSym s) = whiteSym (g.symWhite s) := by
+  change (symEq.permCongr (g.symWhite.sumCongr g.symNonWhite)) (whiteSym s) = _
+  simp [← symEq_inl]
 @[simp] lemma symPerm_nonWhiteSym (g : SymmetryGroup) (s : Fin 6) :
-    g.symPerm (nonWhiteSym s) = nonWhiteSym (g.symNonWhite s) := by simp [symPerm, ← symEq_inr]
+    g.symPerm (nonWhiteSym s) = nonWhiteSym (g.symNonWhite s) := by
+  change (symEq.permCongr (g.symWhite.sumCongr g.symNonWhite)) (nonWhiteSym s) = _
+  simp [← symEq_inr]
 @[simp] private lemma mk_colPerm_one (rP rQ sW sN) : (mk rP rQ 1 1 sW sN).colPerm = 1 :=
   Equiv.ext fun x ↦ by obtain ⟨s, rfl⟩ := idxEq.surjective x; rcases s <;> simp
 @[simp] private lemma mk_symPerm_one (rP rQ cS cO) : (mk rP rQ cS cO 1 1).symPerm = 1 :=
@@ -412,7 +418,7 @@ theorem hasMyrvoldType_actSquare_iff (g : SymmetryGroup) (σR : Equiv.Perm (Fin 
     (S : ColouredSquare) (mt : MyrvoldType) :
     (g.actSquare σR S).HasMyrvoldType mt ↔ S.HasMyrvoldType mt := by
   rw [ColouredSquare.hasMyrvoldType_iff, ColouredSquare.hasMyrvoldType_iff,
-    isValidColouring_actSquare_iff]
+    g.isValidColouring_actSquare_iff σR S]
   refine and_congr_right fun _ ↦ forall_congr' fun m ↦ ?_; simp_rw [rowOmegaWhiteCount_actSquare]
   rw [card_filter_bijective σR.symm.bijective (fun i ↦ S.rowOmegaWhiteCount i = m.val + 1)]
 end SymmetryGroup
@@ -446,7 +452,8 @@ theorem SymmetryGroup.isColouredTRP_smul_iff (g : SymmetryGroup) (P Q : Coloured
 theorem SymmetryGroup.hasMyrvoldPairType_smul_iff (g : SymmetryGroup) (P Q : ColouredSquare)
     (p : MyrvoldPairType) :
     HasMyrvoldPairType (g • (P, Q)).1 (g • (P, Q)).2 p ↔ HasMyrvoldPairType P Q p := by
-  simp only [hasMyrvoldPairType_iff, smul_fst, smul_snd, hasMyrvoldType_actSquare_iff]
+  simp only [hasMyrvoldPairType_iff, smul_fst, smul_snd,
+    g.hasMyrvoldType_actSquare_iff g.rowP P, g.hasMyrvoldType_actSquare_iff g.rowQ Q]
 /-- Equivalence of coloured square pairs `(P₁, Q₁)` and `(P₂, Q₂)` under the action of
 `SymmetryGroup`. -/
 def ColouredTRPEquiv (P₁ Q₁ P₂ Q₂ : ColouredSquare) : Prop :=
@@ -760,5 +767,12 @@ theorem exists_colouredTRPEquiv_normalForm_subsquareConsistent {P Q : ColouredSq
   (isSubsquareConsistent_iff.mp hsub).elim
     (exists_colouredTRPEquiv_normalForm_of_subsquareConsistentWith hPQ)
     (exists_colouredTRPEquiv_normalForm_of_subsquareConsistentWith hPQ)
+
+attribute [nolint defsWithUnderscore]
+  SymmetryGroup.actSquare SymmetryGroup.colOmega ColouredSquare.rowTypeCount SymmetryGroup.symPerm
+  SymmetryGroup.symWhite inducedColouredSquare SymmetryGroup.rowQ instDecidableEqSymmetryGroup
+  SymmetryGroup.colSigma SymmetryGroup.equivProd ColouredTRPEquiv instFintypeSymmetryGroup omega4
+  SymmetryGroup.rowP instDecidableEqSymmetryGroup.decEq instGroupSymmetryGroup
+  instMulActionSymmetryGroup omega3 SymmetryGroup.symNonWhite SymmetryGroup.colPerm
 
 end Papers.arxiv_2503_10504

@@ -239,8 +239,9 @@ def bitcoinPre (s : State BitcoinVar (BitcoinVal PubKey Sig)) : Prop :=
 def bitcoinPost (s : State BitcoinVar (BitcoinVal PubKey Sig)) : Prop :=
   (s .accept).down = true
 
-/-- Standard locking script `scriptPubKey_{pubKeyHash}` (Section 2.2):
-checks whether `hash pubKey = pubKeyHash` and `verifySig pubKey sig = true`. -/
+/-- Standard locking script `scriptPubKey_{pubKeyHash}` modeled at the Section 2.2 / Figure 1
+(`main.tex:765-855`) level as a `WHILE` assignment checking `hash pubKey = pubKeyHash` and
+`verifySig pubKey sig = true`. -/
 def bitcoinLockScript : Cmd BitcoinVar (BitcoinVal PubKey Sig) :=
   .assign .accept fun s ↦
     ULift.up (decide (hash (s .pubKey) = pubKeyHash) && verifySig (s .pubKey) (s .sig))

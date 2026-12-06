@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203, https://arxiv.org/abs/2501.18203. Original paper
+   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Joint Bundle Design and Pricing Model (`JDPEW`)
 
 Formalizes the mathematical optimization model (`JDPEW`) from Section 3 and the linear preference
-weight reformulation from Section 4 of Chen, Li, Wang, and Ye (`arXiv:2501.18203`):
+weight reformulation from Section 4 of Chen, Li, Wang, and Ye (`arXiv:2501.18203v1`):
 
 - **Model parameters & standing assumptions**: `JDPEWParams` over finite index types `𝒩`
   (contracts), `ℳ` (product groups), `𝒲` (subsystems), and `ℒ` (discount ladders), with binary
@@ -64,12 +64,12 @@ weight reformulation from Section 4 of Chen, Li, Wang, and Ye (`arXiv:2501.18203
 
 ## Source correspondence
 
-Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203`):
-- Section 3: Table 1, Eq. `\eqref{Equ:EWprice}`, Eq. `\eqref{choice prob_0}`, and problem
-  `JDPEW` (`\eqref{mainObject}`–`\eqref{constraint6}`).
-- Section 4: linear preference weight `\eqref{Equ:utility}`, choice
-  probability `\eqref{choice prob}`, and objective rewritings `\eqref{reformulation:obj1}` and
-  `\eqref{reformulaton:obj2}`.
+Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203v1`):
+- Section 3: Table 1 (`IISE-Trans.tex:244–288`), Eq. (1) (`IISE-Trans.tex:318–320`), Eq. (2)
+  (`IISE-Trans.tex:327–330`), and problem `JDPEW` (Eqs. (3)–(9), `IISE-Trans.tex:348–357`).
+- Section 4: linear preference weight Eq. (10) (`IISE-Trans.tex:381–383`), choice probability
+  Eq. (11) (`IISE-Trans.tex:385–390`), and objective rewritings Eq. (12)
+  (`IISE-Trans.tex:394–396`) and Eq. (13) (`IISE-Trans.tex:403–405`).
 
 ## Formalization notes
 
@@ -159,8 +159,8 @@ noncomputable def RHat {𝒩 ℳ 𝒲 ℒ : Type*} [Fintype 𝒩] [Nonempty 𝒩
 /-- Definitional unfolding of `RHat`. -/
 lemma RHat_def {𝒩 ℳ 𝒲 ℒ : Type*} [Fintype 𝒩] [Nonempty 𝒩] [Fintype 𝒲]
     (M : JDPEWParams 𝒩 ℳ 𝒲 ℒ) (j : ℳ) :
-    RHat M j = Finset.univ.sup' Finset.univ_nonempty (fun i : 𝒩 ↦ PHat M i j - CHat M i j) := by
-  rfl
+    RHat M j = Finset.univ.sup' Finset.univ_nonempty
+      (fun i : 𝒩 ↦ PHat M i j - CHat M i j) := by rfl
 
 /-- For every contract `i`, `P̂_{ij} - Ĉ_{ij} ≤ R̂_j`. -/
 theorem sub_le_RHat {𝒩 ℳ 𝒲 ℒ : Type*} [Fintype 𝒩] [Nonempty 𝒩] [Fintype 𝒲]
@@ -440,9 +440,8 @@ lemma isJDPEWOptimal_def {𝒩 ℳ 𝒲 ℒ : Type*} [Fintype 𝒩] [Fintype ℳ
     (M : JDPEWParams 𝒩 ℳ 𝒲 ℒ)
     (X : 𝒩 → ℳ → ℝ) (y : 𝒩 → ℝ) (Z : 𝒩 → ℒ → ℝ) (P : 𝒩 → ℳ → ℝ) :
     IsJDPEWOptimal M X y Z P =
-      (IsJDPEWFeasible M X y Z P ∧
-      ∀ X' y' Z' P', IsJDPEWFeasible M X' y' Z' P' → jdpewObj M X' y' P' ≤ jdpewObj M X y P) := by
-  rfl
+      (IsJDPEWFeasible M X y Z P ∧ ∀ X' y' Z' P', IsJDPEWFeasible M X' y' Z' P' →
+        jdpewObj M X' y' P' ≤ jdpewObj M X y P) := by rfl
 
 /-- Equivalence characterization of `IsJDPEWOptimal`. -/
 @[simp]
@@ -700,20 +699,55 @@ noncomputable def sampleParams : JDPEWParams (Fin 3) (Fin 2) (Fin 2) (Fin 2) whe
   disc := fun h ↦ if h.1 = 0 then 1 else 9 / 10
   theta := 5
 
+/-- Definitional unfolding of `sampleParams`. -/
+lemma sampleParams_def :
+    sampleParams =
+      { incl := fun i k ↦
+          match i.1, k.1 with
+          | 0, 0 => 1
+          | 0, 1 => 0
+          | 1, 0 => 0
+          | 1, 1 => 1
+          | _, _ => 1
+        lam := fun _ ↦ 1 / 2
+        val := fun _ j ↦ if j.1 = 0 then 20 else 30
+        u0 := fun j ↦ if j.1 = 0 then 100 else 50
+        initPrice := fun _ j ↦ if j.1 = 0 then 100 else 200
+        beta := fun j ↦ if j.1 = 0 then 1 / 20 else 1 / 50
+        failProb := fun _ _ ↦ 1 / 10
+        failCost := fun _ j ↦ if j.1 = 0 then 200 else 400
+        disc := fun h ↦ if h.1 = 0 then 1 else 9 / 10
+        theta := 5 } := by rfl
+
 /-- Concrete feasible recommendation matrix for `sampleParams`: offer the full bundle (`i = 2`)
 to both customer groups. -/
 def sampleX : Fin 3 → Fin 2 → ℝ := fun i _ ↦ if i.1 = 2 then 1 else 0
 
+/-- Definitional unfolding of `sampleX`. -/
+lemma sampleX_def : sampleX = fun i _ ↦ if i.1 = 2 then (1 : ℝ) else 0 := by rfl
+
 /-- Concrete feasible advertising vector for `sampleParams`: advertise the full bundle (`i = 2`). -/
 def sampleY : Fin 3 → ℝ := fun i ↦ if i.1 = 2 then 1 else 0
+
+/-- Definitional unfolding of `sampleY`. -/
+lemma sampleY_def : sampleY = fun i ↦ if i.1 = 2 then (1 : ℝ) else 0 := by rfl
 
 /-- Concrete feasible discount matrix for `sampleParams`: single-subsystem bundles take ladder 0
 (`d_0 = 1`), full bundle takes ladder 1 (`d_1 = 9/10`). -/
 def sampleZ : Fin 3 → Fin 2 → ℝ := fun i h ↦
   if i.1 = 2 then (if h.1 = 1 then 1 else 0) else (if h.1 = 0 then 1 else 0)
 
+/-- Definitional unfolding of `sampleZ`. -/
+lemma sampleZ_def :
+    sampleZ = fun i h ↦
+      if i.1 = 2 then (if h.1 = 1 then (1 : ℝ) else 0) else (if h.1 = 0 then 1 else 0) := by
+  rfl
+
 /-- Concrete bundle price matrix induced by `sampleZ`. -/
 noncomputable def sampleP : Fin 3 → Fin 2 → ℝ := bundlePrice sampleParams sampleZ
+
+/-- Definitional unfolding of `sampleP`. -/
+lemma sampleP_def : sampleP = bundlePrice sampleParams sampleZ := by rfl
 
 /-- `sampleParams` satisfies all standing and tight-conic domain hypotheses
 (`HasTightConicDomain`). -/

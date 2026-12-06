@@ -24,8 +24,9 @@ Bijective parameterization, cardinality and discreteness classifications of `mul
 * `Papers.arxiv_2508_09143.multiShellSolutionSet`,
   `Papers.arxiv_2508_09143.mem_multiShellSolutionSet_iff`,
   `Papers.arxiv_2508_09143.mem_sphericalShell_Icc_sq_iff`,
+  `Papers.arxiv_2508_09143.bijOn_multiShellAngularSet`,
   `Papers.arxiv_2508_09143.bijOn_multiShellAngularSet_inter_Ioc`: multi-shell geometric
-  solution set and its bijection with `multiShellAngularSet ... ∩ (-π, π]`.
+  solution set and its bijection with `multiShellAngularSet ⊆ (-π, π]`.
 * `Papers.arxiv_2508_09143.multiShellSolutionSet_eq_empty_iff`,
   `Papers.arxiv_2508_09143.multiShellSolutionSet_finite_iff`,
   `Papers.arxiv_2508_09143.multiShellSolutionSet_countable_iff`,
@@ -78,7 +79,7 @@ theorem multiShellSolutionSet_def (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3
         (⋂ ℓ : Fin m, sphericalShell (xExtra ℓ) (dExtra ℓ)) := by rfl
 
 /-- Membership in `multiShellSolutionSet` is equivalent to the nonlinear system of distance
-equations and interval constraints (`\label{sec:2:eq:system_xiI_k>3}`). -/
+equations and interval constraints (Eq. (3), `2026_jogo.tex:220`). -/
 theorem mem_multiShellSolutionSet_iff (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)) (di₁ di₂ : ℝ)
     (di₃ : Set ℝ) {m : ℕ} (xExtra : Fin m → EuclideanSpace ℝ (Fin 3))
     (dExtra : Fin m → Set ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
@@ -89,7 +90,7 @@ theorem mem_multiShellSolutionSet_iff (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (F
     mem_sphericalShell_iff, Set.mem_iInter, and_assoc]
 
 /-- Squared-distance equivalence for closed positive spherical shells
-(`\label{sec:2:eq:system_xzI_k=3}`). -/
+(Eq. (11), `2026_jogo.tex:393`). -/
 theorem mem_sphericalShell_Icc_sq_iff {c x : EuclideanSpace ℝ (Fin 3)} {dLo dHi : ℝ}
     (hdLo : 0 ≤ dLo) (hdHi : 0 ≤ dHi) :
     x ∈ sphericalShell c (Set.Icc dLo dHi) ↔ dLo ^ 2 ≤ ‖x - c‖ ^ 2 ∧ ‖x - c‖ ^ 2 ≤ dHi ^ 2 := by
@@ -103,6 +104,15 @@ theorem mem_sphericalShell_Icc_sq_iff {c x : EuclideanSpace ℝ (Fin 3)} {dLo dH
     · nlinarith
     · nlinarith
 
+/-- Restricting `multiShellAngularSet` to `(-π, π]` leaves `multiShellAngularSet` and its image
+under `torsionCirclePoint` unchanged because `multiShellAngularSet ⊆ (-π, π]`. -/
+theorem multiShellAngularSet_inter_Ioc_eq
+    (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)) (di₁ di₂ : ℝ) (di₃ : Set ℝ) {m : ℕ}
+    (xExtra : Fin m → EuclideanSpace ℝ (Fin 3)) (dExtra : Fin m → Set ℝ) :
+    multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra ∩ Set.Ioc (-Real.pi) Real.pi =
+      multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra :=
+  Set.inter_eq_left.mpr (multiShellAngularSet_subset_Ioc xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra)
+
 /-- Restricting `multiShellAngularSet` to `(-π, π]` preserves its image under `torsionCirclePoint`
 for every `m : ℕ`. -/
 theorem torsionCirclePoint_image_multiShellAngularSet_inter_Ioc
@@ -113,50 +123,25 @@ theorem torsionCirclePoint_image_multiShellAngularSet_inter_Ioc
           Set.Ioc (-Real.pi) Real.pi) =
       torsionCirclePoint xi₃ xi₂ xi₁ di₂ di₁ ''
         multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra := by
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · simp only [multiShellAngularSet_def, Set.iInter_of_empty, Set.inter_univ]
-    exact torsionCirclePoint_image_torsionIntervalSet_inter_Ioc _ _ _ _ _ _ _ _
-  · have hSub : multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra ⊆
-        Set.Ioc (-Real.pi) Real.pi := fun τ hτ ↦ by
-      rw [multiShellAngularSet_def] at hτ
-      exact angleShiftSet_subset_Ioc _ _ (Set.mem_iInter.mp hτ.2 ⟨0, hm⟩)
-    rw [Set.inter_eq_left.mpr hSub]
-
-private lemma multiShellAngularSet_subset_insert_neg_pi
-    (xi₁ xi₂ xi₃ : Vec3) (di₁ di₂ : ℝ) (di₃ : Set ℝ) {m : ℕ}
-    (xExtra : Fin m → Vec3) (dExtra : Fin m → Set ℝ) :
-    multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra ⊆
-      insert (-Real.pi)
-        (multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra ∩
-          Set.Ioc (-Real.pi) Real.pi) := by
-  intro τ hτ; have hτ' := hτ; rw [multiShellAngularSet_def] at hτ'
-  have hIcc := torsionIntervalSet_subset_Icc _ _ _ hτ'.1
-  rcases eq_or_lt_of_le hIcc.1 with hEq | hLt
-  · exact Set.mem_insert_iff.mpr (Or.inl hEq.symm)
-  · exact Set.mem_insert_of_mem _ ⟨hτ, hLt, hIcc.2⟩
-
-private lemma multiShellAngularSet_inter_Ioc_eq_empty_iff
-    (xi₁ xi₂ xi₃ : Vec3) (di₁ di₂ : ℝ) (di₃ : Set ℝ) {m : ℕ}
-    (xExtra : Fin m → Vec3) (dExtra : Fin m → Set ℝ) :
-    multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra ∩
-        Set.Ioc (-Real.pi) Real.pi = ∅ ↔
-      multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra = ∅ := by
-  refine ⟨fun hEmpty ↦ ?_, fun hEmpty ↦ by rw [hEmpty, Set.empty_inter]⟩
-  rw [Set.eq_empty_iff_forall_notMem] at hEmpty ⊢; intro τ hτ
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · rw [multiShellAngularSet_def, Set.iInter_of_empty, Set.inter_univ] at hEmpty hτ
-    have hIcc := torsionIntervalSet_subset_Icc _ _ _ hτ
-    rcases eq_or_lt_of_le hIcc.1 with hEq | hLt
-    · exact hEmpty Real.pi ⟨pi_mem_torsionIntervalSet_of_neg_pi_mem (hEq ▸ hτ),
-        ⟨by linarith [Real.pi_pos], le_rfl⟩⟩
-    · exact hEmpty τ ⟨hτ, ⟨hLt, hIcc.2⟩⟩
-  · have hτ' := hτ; rw [multiShellAngularSet_def] at hτ'
-    exact hEmpty τ ⟨hτ, angleShiftSet_subset_Ioc _ _ (Set.mem_iInter.mp hτ'.2 ⟨0, hm⟩)⟩
+  rw [multiShellAngularSet_inter_Ioc_eq]
 
 section SolutionSetCardinality
 
 variable {xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)} {di₁ di₂ : ℝ} {di₃ : Set ℝ} {m : ℕ}
   {xExtra : Fin m → EuclideanSpace ℝ (Fin 3)} {dExtra : Fin m → Set ℝ}
+
+/-- Bijection between `multiShellAngularSet` and `multiShellSolutionSet` under
+`torsionCirclePoint xi₃ xi₂ xi₁ di₂ di₁`. -/
+theorem bijOn_multiShellAngularSet
+    (hnc₃ : ¬ Collinear ℝ ({xi₃, xi₂, xi₁} : Set (EuclideanSpace ℝ (Fin 3))))
+    (hncExtra : ∀ ℓ : Fin m, ¬ Collinear ℝ ({xExtra ℓ, xi₂, xi₁} : Set (EuclideanSpace ℝ (Fin 3))))
+    (hdi₁ : 0 ≤ di₁) (hdi₂ : 0 ≤ di₂) (hr : 0 < radialDist ‖xi₁ - xi₂‖ di₂ di₁) :
+    Set.BijOn (torsionCirclePoint xi₃ xi₂ xi₁ di₂ di₁)
+      (multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra)
+      (multiShellSolutionSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra) := by
+  rw [multiShellSolutionSet_def, sphere_inter_multiShell_eq hnc₃ hncExtra hdi₁ hdi₂ hr]
+  exact ((injOn_torsionCirclePoint_Ioc hnc₃ hr).mono
+    (multiShellAngularSet_subset_Ioc _ _ _ _ _ _ _ _)).bijOn_image
 
 /-- Bijection between `multiShellAngularSet ... ∩ (-π, π]` and `multiShellSolutionSet` under
 `torsionCirclePoint xi₃ xi₂ xi₁ di₂ di₁`. -/
@@ -167,9 +152,8 @@ theorem bijOn_multiShellAngularSet_inter_Ioc
     Set.BijOn (torsionCirclePoint xi₃ xi₂ xi₁ di₂ di₁)
       (multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra ∩ Set.Ioc (-Real.pi) Real.pi)
       (multiShellSolutionSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra) := by
-  rw [multiShellSolutionSet_def, sphere_inter_multiShell_eq hnc₃ hncExtra hdi₁ hdi₂ hr,
-    ← torsionCirclePoint_image_multiShellAngularSet_inter_Ioc]
-  exact ((injOn_torsionCirclePoint_Ioc hnc₃ hr).mono Set.inter_subset_right).bijOn_image
+  rw [multiShellAngularSet_inter_Ioc_eq]
+  exact bijOn_multiShellAngularSet hnc₃ hncExtra hdi₁ hdi₂ hr
 
 /-- `multiShellSolutionSet` is empty if and only if `multiShellAngularSet` is empty. -/
 theorem multiShellSolutionSet_eq_empty_iff
@@ -189,8 +173,8 @@ theorem multiShellSolutionSet_eq_empty_iff_inter_Ioc
     multiShellSolutionSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra = ∅ ↔
       multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra ∩
         Set.Ioc (-Real.pi) Real.pi = ∅ := by
-  rw [multiShellSolutionSet_eq_empty_iff hnc₃ hncExtra hdi₁ hdi₂ hr,
-    multiShellAngularSet_inter_Ioc_eq_empty_iff]
+  rw [multiShellAngularSet_inter_Ioc_eq]
+  exact multiShellSolutionSet_eq_empty_iff hnc₃ hncExtra hdi₁ hdi₂ hr
 
 /-- `multiShellSolutionSet` is finite if and only if `multiShellAngularSet` is finite. -/
 theorem multiShellSolutionSet_finite_iff
@@ -199,11 +183,9 @@ theorem multiShellSolutionSet_finite_iff
     (hdi₁ : 0 ≤ di₁) (hdi₂ : 0 ≤ di₂) (hr : 0 < radialDist ‖xi₁ - xi₂‖ di₂ di₁) :
     (multiShellSolutionSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra).Finite ↔
       (multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra).Finite := by
-  have hBij := bijOn_multiShellAngularSet_inter_Ioc (di₃ := di₃) (dExtra := dExtra)
+  have hBij := bijOn_multiShellAngularSet (di₃ := di₃) (dExtra := dExtra)
     hnc₃ hncExtra hdi₁ hdi₂ hr
-  refine ⟨fun hFin ↦ ?_, fun hFin ↦ hBij.image_eq ▸ (hFin.subset Set.inter_subset_left).image _⟩
-  exact ((Set.finite_image_iff hBij.injOn).mp (hBij.image_eq ▸ hFin)).insert (-Real.pi) |>.subset
-    (multiShellAngularSet_subset_insert_neg_pi _ _ _ _ _ _ _ _)
+  rw [← hBij.image_eq, Set.finite_image_iff hBij.injOn]
 
 /-- `multiShellSolutionSet` is finite if and only if `multiShellAngularSet ∩ (-π, π]` is finite. -/
 theorem multiShellSolutionSet_finite_iff_inter_Ioc
@@ -213,9 +195,8 @@ theorem multiShellSolutionSet_finite_iff_inter_Ioc
     (multiShellSolutionSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra).Finite ↔
       (multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra ∩
         Set.Ioc (-Real.pi) Real.pi).Finite := by
-  have hBij := bijOn_multiShellAngularSet_inter_Ioc (di₃ := di₃) (dExtra := dExtra)
-    hnc₃ hncExtra hdi₁ hdi₂ hr
-  rw [← hBij.image_eq, Set.finite_image_iff hBij.injOn]
+  rw [multiShellAngularSet_inter_Ioc_eq]
+  exact multiShellSolutionSet_finite_iff hnc₃ hncExtra hdi₁ hdi₂ hr
 
 /-- Any finite `multiShellSolutionSet` carries the discrete subspace topology. -/
 theorem multiShellSolutionSet_discreteTopology_of_finite
@@ -231,11 +212,9 @@ theorem multiShellSolutionSet_countable_iff
     (hdi₁ : 0 ≤ di₁) (hdi₂ : 0 ≤ di₂) (hr : 0 < radialDist ‖xi₁ - xi₂‖ di₂ di₁) :
     (multiShellSolutionSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra).Countable ↔
       (multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra).Countable := by
-  have hBij := bijOn_multiShellAngularSet_inter_Ioc (di₃ := di₃) (dExtra := dExtra)
+  have hBij := bijOn_multiShellAngularSet (di₃ := di₃) (dExtra := dExtra)
     hnc₃ hncExtra hdi₁ hdi₂ hr
-  refine ⟨fun hCnt ↦ ?_, fun hCnt ↦ hBij.image_eq ▸ (hCnt.mono Set.inter_subset_left).image _⟩
-  exact ((Set.MapsTo.countable_of_injOn hBij.mapsTo hBij.injOn hCnt).insert (-Real.pi)).mono
-    (multiShellAngularSet_subset_insert_neg_pi _ _ _ _ _ _ _ _)
+  exact ⟨Set.MapsTo.countable_of_injOn hBij.mapsTo hBij.injOn, fun h ↦ hBij.image_eq ▸ h.image _⟩
 
 /-- `multiShellSolutionSet` is countable if and only if `multiShellAngularSet ∩ (-π, π]` is
 countable. -/
@@ -246,9 +225,8 @@ theorem multiShellSolutionSet_countable_iff_inter_Ioc
     (multiShellSolutionSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra).Countable ↔
       (multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra ∩
         Set.Ioc (-Real.pi) Real.pi).Countable := by
-  have hBij := bijOn_multiShellAngularSet_inter_Ioc (di₃ := di₃) (dExtra := dExtra)
-    hnc₃ hncExtra hdi₁ hdi₂ hr
-  exact ⟨Set.MapsTo.countable_of_injOn hBij.mapsTo hBij.injOn, fun h ↦ hBij.image_eq ▸ h.image _⟩
+  rw [multiShellAngularSet_inter_Ioc_eq]
+  exact multiShellSolutionSet_countable_iff hnc₃ hncExtra hdi₁ hdi₂ hr
 
 /-- `multiShellSolutionSet` is uncountable if and only if `multiShellAngularSet` is uncountable. -/
 theorem multiShellSolutionSet_not_countable_iff
@@ -264,8 +242,9 @@ end SolutionSetCardinality
 /-- For any singleton distance `{d}`, `torsionIntervalSet p q {d}` is finite. -/
 theorem torsionIntervalSet_singleton_finite (p q d : ℝ) : (torsionIntervalSet p q {d}).Finite := by
   refine ((Set.finite_singleton (tauPlus p q d)).insert (tauMinus p q d)).subset fun t ht ↦ ?_
-  rcases (mem_torsionIntervalSet_iff p q {d} t).mp ht with ⟨d', hd', _, hbr⟩
-  rwa [Set.mem_singleton_iff.mp hd'] at hbr
+  rcases (mem_torsionIntervalSet_iff p q {d} t).mp ht with ⟨d', hd', _, ⟨hEq, _⟩ | hEq⟩
+  · exact Set.mem_insert_iff.mpr (Or.inl (by rwa [Set.mem_singleton_iff.mp hd'] at hEq))
+  · exact Set.mem_insert_of_mem _ (by rwa [Set.mem_singleton_iff.mp hd'] at hEq)
 
 /-- For any singleton distance `{d}`, `(torsionIntervalSet p q {d}).ncard ≤ 2`. -/
 theorem ncard_torsionIntervalSet_singleton_le_two (p q d : ℝ) :
@@ -273,8 +252,9 @@ theorem ncard_torsionIntervalSet_singleton_le_two (p q d : ℝ) :
   have hPairFin : ({tauMinus p q d, tauPlus p q d} : Set ℝ).Finite :=
     (Set.finite_singleton (tauPlus p q d)).insert (tauMinus p q d)
   have hSub : torsionIntervalSet p q {d} ⊆ {tauMinus p q d, tauPlus p q d} := fun t ht ↦ by
-    rcases (mem_torsionIntervalSet_iff p q {d} t).mp ht with ⟨d', hd', _, hbr⟩
-    rwa [Set.mem_singleton_iff.mp hd'] at hbr
+    rcases (mem_torsionIntervalSet_iff p q {d} t).mp ht with ⟨d', hd', _, ⟨hEq, _⟩ | hEq⟩
+    · exact Set.mem_insert_iff.mpr (Or.inl (by rwa [Set.mem_singleton_iff.mp hd'] at hEq))
+    · exact Set.mem_insert_of_mem _ (by rwa [Set.mem_singleton_iff.mp hd'] at hEq)
   calc (torsionIntervalSet p q {d}).ncard
       ≤ ({tauMinus p q d, tauPlus p q d} : Set ℝ).ncard := Set.ncard_le_ncard hSub hPairFin
     _ ≤ ({tauPlus p q d} : Set ℝ).ncard + 1 := Set.ncard_insert_le _ _
@@ -398,14 +378,16 @@ theorem iabpSample_subset_solution {xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 
   rw [iabpSample, multiShellSolutionSet_def, sphere_inter_multiShell_eq hnc₃ hncExtra hdi₁ hdi₂ hr]
   exact Set.image_mono hSample
 
-/-- `iTBP` angular set with optional prescribed primary torsion set `prescribedT0` (`none` =
-`NULL`). -/
+/-- `iTBP` angular set with optional input torsion-angle interval `prescribedT0` (`none` =
+`NONE`): computes `𝒯_i^0`, restricts to `𝒯_i^0 ∩ 𝒯_i^{in}` when supplied, and intersects with the
+shifted extra-shell angular sets (Algorithm 2, `2026_jogo.tex:806-853`). -/
 noncomputable def itbpAngularSet (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)) (di₁ di₂ : ℝ)
     (di₃ : Set ℝ) {m : ℕ} (xExtra : Fin m → EuclideanSpace ℝ (Fin 3))
     (dExtra : Fin m → Set ℝ) (prescribedT0 : Option (Set ℝ)) : Set ℝ :=
-  prescribedT0.getD
-      (torsionIntervalSet (torsionParamP ‖xi₁ - xi₂‖ ‖xi₃ - xi₂‖ ‖xi₃ - xi₁‖ di₂ di₁)
-        (torsionParamQ ‖xi₁ - xi₂‖ ‖xi₃ - xi₂‖ ‖xi₃ - xi₁‖ di₂ di₁) di₃) ∩
+  let T0 := torsionIntervalSet
+    (torsionParamP ‖xi₁ - xi₂‖ ‖xi₃ - xi₂‖ ‖xi₃ - xi₁‖ di₂ di₁)
+    (torsionParamQ ‖xi₁ - xi₂‖ ‖xi₃ - xi₂‖ ‖xi₃ - xi₁‖ di₂ di₁) di₃
+  (match prescribedT0 with | none => T0 | some Tin => T0 ∩ Tin) ∩
     ⋂ ℓ : Fin m, angleShiftSet (torsionAngle xi₃ xi₂ xi₁ (xExtra ℓ))
       (torsionIntervalSet (torsionParamP ‖xi₁ - xi₂‖ ‖xExtra ℓ - xi₂‖ ‖xExtra ℓ - xi₁‖ di₂ di₁)
         (torsionParamQ ‖xi₁ - xi₂‖ ‖xExtra ℓ - xi₂‖ ‖xExtra ℓ - xi₁‖ di₂ di₁) (dExtra ℓ))
@@ -416,17 +398,38 @@ theorem itbpAngularSet_none (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)) (di
     (dExtra : Fin m → Set ℝ) :
     itbpAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra none =
       multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra := by
-  rw [itbpAngularSet, Option.getD_none, multiShellAngularSet_def]
+  rw [itbpAngularSet, multiShellAngularSet_def]
 
 @[simp]
 theorem itbpAngularSet_some (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)) (di₁ di₂ : ℝ)
     (di₃ : Set ℝ) {m : ℕ} (xExtra : Fin m → EuclideanSpace ℝ (Fin 3))
-    (dExtra : Fin m → Set ℝ) (S : Set ℝ) :
-    itbpAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra (some S) =
-      S ∩ ⋂ ℓ : Fin m, angleShiftSet (torsionAngle xi₃ xi₂ xi₁ (xExtra ℓ))
+    (dExtra : Fin m → Set ℝ) (Tin : Set ℝ) :
+    itbpAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra (some Tin) =
+      (torsionIntervalSet (torsionParamP ‖xi₁ - xi₂‖ ‖xi₃ - xi₂‖ ‖xi₃ - xi₁‖ di₂ di₁)
+        (torsionParamQ ‖xi₁ - xi₂‖ ‖xi₃ - xi₂‖ ‖xi₃ - xi₁‖ di₂ di₁) di₃ ∩ Tin) ∩
+      ⋂ ℓ : Fin m, angleShiftSet (torsionAngle xi₃ xi₂ xi₁ (xExtra ℓ))
         (torsionIntervalSet (torsionParamP ‖xi₁ - xi₂‖ ‖xExtra ℓ - xi₂‖ ‖xExtra ℓ - xi₁‖ di₂ di₁)
           (torsionParamQ ‖xi₁ - xi₂‖ ‖xExtra ℓ - xi₂‖ ‖xExtra ℓ - xi₁‖ di₂ di₁) (dExtra ℓ)) := by
-  rw [itbpAngularSet, Option.getD_some]
+  rfl
+
+theorem itbpAngularSet_subset_multiShellAngularSet (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3))
+    (di₁ di₂ : ℝ) (di₃ : Set ℝ) {m : ℕ} (xExtra : Fin m → EuclideanSpace ℝ (Fin 3))
+    (dExtra : Fin m → Set ℝ) (prescribedT0 : Option (Set ℝ)) :
+    itbpAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra prescribedT0 ⊆
+      multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra := by
+  cases prescribedT0 with
+  | none => rw [itbpAngularSet_none]
+  | some Tin =>
+    rw [itbpAngularSet_some, multiShellAngularSet_def]
+    exact Set.inter_subset_inter_left _ Set.inter_subset_left
+
+theorem itbpAngularSet_subset_Ioc (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)) (di₁ di₂ : ℝ)
+    (di₃ : Set ℝ) {m : ℕ} (xExtra : Fin m → EuclideanSpace ℝ (Fin 3))
+    (dExtra : Fin m → Set ℝ) (prescribedT0 : Option (Set ℝ)) :
+    itbpAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra prescribedT0 ⊆
+      Set.Ioc (-Real.pi) Real.pi :=
+  Set.Subset.trans (itbpAngularSet_subset_multiShellAngularSet _ _ _ _ _ _ _ _ _)
+    (multiShellAngularSet_subset_Ioc _ _ _ _ _ _ _ _)
 
 /-- `iTBP` candidate sample `A_i = x_i(sampler(itbpAngularSet ... prescribedT0))`. -/
 noncomputable def itbpSample (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)) (di₁ di₂ : ℝ)
@@ -436,7 +439,7 @@ noncomputable def itbpSample (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)) (d
   torsionCirclePoint xi₃ xi₂ xi₁ di₂ di₁ ''
     sampler (itbpAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra prescribedT0)
 
-/-- `iABP` is recovered as `iTBP` with `prescribedT0 = none` (`iABP = iTBP(𝒯_i^0 = NULL)`). -/
+/-- `iABP` is recovered as `iTBP` with `prescribedT0 = none` (`iABP = iTBP(𝒯_i^{in} = NONE)`). -/
 @[simp]
 theorem itbpSample_none_eq_iabpSample (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)) (di₁ di₂ : ℝ)
     (di₃ : Set ℝ) {m : ℕ} (xExtra : Fin m → EuclideanSpace ℝ (Fin 3))
@@ -445,8 +448,8 @@ theorem itbpSample_none_eq_iabpSample (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (F
       iabpSample xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra sampler := by
   rw [itbpSample, itbpAngularSet_none, iabpSample]
 
-/-- Whenever `prescribedT0` is `none` or `some S` with `S ⊆ 𝒯_i^0`, every point in `itbpSample`
-lies in `multiShellSolutionSet`. -/
+/-- Every point in `itbpSample` lies in `multiShellSolutionSet` for any optional input torsion
+restriction `prescribedT0`. -/
 theorem itbpSample_subset_solution {xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)}
     {di₁ di₂ : ℝ} {di₃ : Set ℝ} {m : ℕ}
     {xExtra : Fin m → EuclideanSpace ℝ (Fin 3)} {dExtra : Fin m → Set ℝ}
@@ -454,21 +457,12 @@ theorem itbpSample_subset_solution {xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 
     (hnc₃ : ¬ Collinear ℝ ({xi₃, xi₂, xi₁} : Set (EuclideanSpace ℝ (Fin 3))))
     (hncExtra : ∀ ℓ : Fin m, ¬ Collinear ℝ ({xExtra ℓ, xi₂, xi₁} : Set (EuclideanSpace ℝ (Fin 3))))
     (hdi₁ : 0 ≤ di₁) (hdi₂ : 0 ≤ di₂) (hr : 0 < radialDist ‖xi₁ - xi₂‖ di₂ di₁)
-    (hPrescribed : ∀ S, prescribedT0 = some S →
-      S ⊆ torsionIntervalSet (torsionParamP ‖xi₁ - xi₂‖ ‖xi₃ - xi₂‖ ‖xi₃ - xi₁‖ di₂ di₁)
-        (torsionParamQ ‖xi₁ - xi₂‖ ‖xi₃ - xi₂‖ ‖xi₃ - xi₁‖ di₂ di₁) di₃)
     (hSample : sampler (itbpAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra prescribedT0) ⊆
       itbpAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra prescribedT0) :
     itbpSample xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra prescribedT0 sampler ⊆
       multiShellSolutionSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra := by
-  have hSubAng : itbpAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra prescribedT0 ⊆
-      multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra := by
-    cases prescribedT0 with
-    | none => rw [itbpAngularSet_none]
-    | some S =>
-      rw [itbpAngularSet, Option.getD_some, multiShellAngularSet_def]
-      exact Set.inter_subset_inter_left _ (hPrescribed S rfl)
   rw [itbpSample, multiShellSolutionSet_def, sphere_inter_multiShell_eq hnc₃ hncExtra hdi₁ hdi₂ hr]
-  exact Set.image_mono (Set.Subset.trans hSample hSubAng)
+  exact Set.image_mono (Set.Subset.trans hSample
+    (itbpAngularSet_subset_multiShellAngularSet _ _ _ _ _ _ _ _ _))
 
 end Papers.arxiv_2508_09143

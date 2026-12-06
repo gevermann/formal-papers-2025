@@ -49,12 +49,12 @@ derivatives, and nonsmooth necessary optimality conditions from Sections 1, 2, a
 
 ## Source correspondence
 
-- Section 1 (`\ref{ref:MOP}`): `feasibleSet`, `realFeasibleSet`.
-- Section 2 (`\ref{sect:Pareto_dominance}`): `ObjStrictlyDominates`, `ObjDominates`,
+- Section 1 (Eq. (MOP), `main.tex:170–173`): `feasibleSet`, `realFeasibleSet`.
+- Section 2 (`main.tex:202–242`): `ObjStrictlyDominates`, `ObjDominates`,
   `ObjIncomparable`, `Dominates`, `StrictlyDominates`, `Incomparable`, `IsParetoOptimal`,
   `paretoSet`, `paretoFront`, `IsLocallyParetoOptimal`, `IsExtremeParetoSolution`, `idealObj`,
   `nadirObj`.
-- Section 3 (`\ref{sect:necessary_optimality_conditions}`): `clarkeTangentCone`, `hypertangentCone`,
+- Section 3 (`main.tex:245–274`): `clarkeTangentCone`, `hypertangentCone`,
   `literalPaperHypertangentCone`, `IsLipschitzNearOn`, `IsVecLipschitzNearOn`, `clarkeJahnFilter`,
   `clarkeJahnQuotient`, `clarkeJahnDirDeriv`,
   `exists_nonneg_clarkeJahnQuotient_of_mem_hypertangentCone`,
@@ -78,7 +78,7 @@ derivatives, and nonsmooth necessary optimality conditions from Sections 1, 2, a
   `exists_nonneg_clarkeDirDeriv_of_isLocallyParetoOptimal` holds on arbitrary $\Omega$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology Pointwise InnerProductSpace NNReal
@@ -124,6 +124,7 @@ section FeasibleSet
 variable {n : ℕ} {J : Type*} (X : Set (EuclideanSpace ℝ (Fin n)))
 /-- Feasible set $\Omega = \{x \in X : \forall j,\, c_j(x) \le 0\}$ for $c_j : \mathbb{R}^n \to
 \overline{\mathbb{R}}$. -/
+@[expose, nolint defsWithUnderscore]
 def feasibleSet (c : J → EuclideanSpace ℝ (Fin n) → EReal) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x ∈ X | ∀ j, c j x ≤ 0}
 theorem feasibleSet_def (c : J → EuclideanSpace ℝ (Fin n) → EReal) :
@@ -135,6 +136,7 @@ theorem feasibleSet_def (c : J → EuclideanSpace ℝ (Fin n) → EReal) :
 theorem feasibleSet_subset (c : J → EuclideanSpace ℝ (Fin n) → EReal) : feasibleSet X c ⊆ X :=
   fun _ hx ↦ hx.1
 /-- Real-valued constraint specialization $\{x \in X : \forall j,\, c_j(x) \le 0\}$. -/
+@[expose, nolint defsWithUnderscore]
 def realFeasibleSet (c : J → EuclideanSpace ℝ (Fin n) → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x ∈ X | ∀ j, c j x ≤ 0}
 theorem realFeasibleSet_def (c : J → EuclideanSpace ℝ (Fin n) → ℝ) :
@@ -154,46 +156,56 @@ end FeasibleSet
 section ParetoDefs
 variable {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
 /-- Strict componentwise dominance $y_1 < y_2$ in $\mathbb{R}^m$ (vacuous when $m = 0$). -/
+@[expose, nolint defsWithUnderscore]
 def ObjStrictlyDominates (y₁ y₂ : Fin m → ℝ) : Prop := ∀ i, y₁ i < y₂ i
 theorem objStrictlyDominates_def (y₁ y₂ : Fin m → ℝ) :
     ObjStrictlyDominates y₁ y₂ = (∀ i, y₁ i < y₂ i) := rfl
 /-- Pareto dominance in $\mathbb{R}^m$: componentwise $\le$ with strict inequality in some $i$. -/
+@[expose, nolint defsWithUnderscore]
 def ObjDominates (y₁ y₂ : Fin m → ℝ) : Prop := (∀ i, y₁ i ≤ y₂ i) ∧ ∃ i, y₁ i < y₂ i
 theorem objDominates_def (y₁ y₂ : Fin m → ℝ) :
     ObjDominates y₁ y₂ = ((∀ i, y₁ i ≤ y₂ i) ∧ ∃ i, y₁ i < y₂ i) := rfl
 /-- Incomparability of two objective vectors in $\mathbb{R}^m$. -/
+@[expose, nolint defsWithUnderscore]
 def ObjIncomparable (y₁ y₂ : Fin m → ℝ) : Prop := ¬ ObjDominates y₁ y₂ ∧ ¬ ObjDominates y₂ y₁
 theorem objIncomparable_def (y₁ y₂ : Fin m → ℝ) :
     ObjIncomparable y₁ y₂ = (¬ ObjDominates y₁ y₂ ∧ ¬ ObjDominates y₂ y₁) := rfl
 /-- Decision-space Pareto dominance $x_1 \prec x_2$ on $\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def Dominates (x₁ x₂ : EuclideanSpace ℝ (Fin n)) : Prop :=
   x₁ ∈ Ω ∧ x₂ ∈ Ω ∧ ObjDominates (f x₁) (f x₂)
 theorem dominates_def (x₁ x₂ : EuclideanSpace ℝ (Fin n)) :
     Dominates Ω f x₁ x₂ = (x₁ ∈ Ω ∧ x₂ ∈ Ω ∧ ObjDominates (f x₁) (f x₂)) := rfl
 /-- Decision-space strict Pareto dominance $x_1 \prec\prec x_2$ on $\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def StrictlyDominates (x₁ x₂ : EuclideanSpace ℝ (Fin n)) : Prop :=
   x₁ ∈ Ω ∧ x₂ ∈ Ω ∧ ObjStrictlyDominates (f x₁) (f x₂)
 theorem strictlyDominates_def (x₁ x₂ : EuclideanSpace ℝ (Fin n)) :
     StrictlyDominates Ω f x₁ x₂ = (x₁ ∈ Ω ∧ x₂ ∈ Ω ∧ ObjStrictlyDominates (f x₁) (f x₂)) := rfl
 /-- Decision-space Pareto incomparability $x_1 \sim x_2$ on $\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def Incomparable (x₁ x₂ : EuclideanSpace ℝ (Fin n)) : Prop :=
   x₁ ∈ Ω ∧ x₂ ∈ Ω ∧ ObjIncomparable (f x₁) (f x₂)
 theorem incomparable_def (x₁ x₂ : EuclideanSpace ℝ (Fin n)) :
     Incomparable Ω f x₁ x₂ = (x₁ ∈ Ω ∧ x₂ ∈ Ω ∧ ObjIncomparable (f x₁) (f x₂)) := rfl
 /-- Global Pareto optimality of $x^\star \in \Omega$: no $x \in \Omega$ dominates $x^\star$. -/
+@[expose, nolint defsWithUnderscore]
 def IsParetoOptimal (xStar : EuclideanSpace ℝ (Fin n)) : Prop :=
   xStar ∈ Ω ∧ ∀ x ∈ Ω, ¬ ObjDominates (f x) (f xStar)
 theorem isParetoOptimal_def (xStar : EuclideanSpace ℝ (Fin n)) :
     IsParetoOptimal Ω f xStar = (xStar ∈ Ω ∧ ∀ x ∈ Ω, ¬ ObjDominates (f x) (f xStar)) := rfl
 /-- The Pareto set $\mathcal{X}_{\mathrm{P}}$ of Pareto optimal decisions in $\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def paretoSet : Set (EuclideanSpace ℝ (Fin n)) := {xStar | IsParetoOptimal Ω f xStar}
 theorem paretoSet_def : paretoSet Ω f = {xStar | IsParetoOptimal Ω f xStar} := rfl
 /-- Every element of `paretoSet Ω f` belongs to $\Omega$. -/
 theorem paretoSet_subset : paretoSet Ω f ⊆ Ω := fun _ hx ↦ hx.1
 /-- The Pareto front $\mathcal{Y}_{\mathrm{P}} = f(\mathcal{X}_{\mathrm{P}})$. -/
+@[expose, nolint defsWithUnderscore]
 def paretoFront : Set (Fin m → ℝ) := f '' paretoSet Ω f
 theorem paretoFront_def : paretoFront Ω f = f '' paretoSet Ω f := rfl
 /-- Local Pareto optimality of $x^\star \in \Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocallyParetoOptimal (xStar : EuclideanSpace ℝ (Fin n)) : Prop :=
   xStar ∈ Ω ∧ ∃ N ∈ 𝓝 xStar, ∀ x ∈ N ∩ Ω, ¬ ObjDominates (f x) (f xStar)
 theorem isLocallyParetoOptimal_def (xStar : EuclideanSpace ℝ (Fin n)) :
@@ -201,17 +213,20 @@ theorem isLocallyParetoOptimal_def (xStar : EuclideanSpace ℝ (Fin n)) :
       (xStar ∈ Ω ∧ ∃ N ∈ 𝓝 xStar, ∀ x ∈ N ∩ Ω, ¬ ObjDominates (f x) (f xStar)) := rfl
 /-- Extreme Pareto solution for objective $i$: $x^\star \in \mathcal{X}_{\mathrm{P}}$ minimizing
 $f_i$ on $\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def IsExtremeParetoSolution (i : Fin m) (xStar : EuclideanSpace ℝ (Fin n)) : Prop :=
   IsParetoOptimal Ω f xStar ∧ IsMinOn (fun x ↦ f x i) Ω xStar
 theorem isExtremeParetoSolution_def (i : Fin m) (xStar : EuclideanSpace ℝ (Fin n)) :
     IsExtremeParetoSolution Ω f i xStar =
       (IsParetoOptimal Ω f xStar ∧ IsMinOn (fun x ↦ f x i) Ω xStar) := rfl
 /-- Ideal objective vector $y^{\mathrm{I}}_i = \inf_{x \in \Omega} f_i(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def idealObj : Fin m → ℝ := fun i ↦ sInf ((fun x ↦ f x i) '' Ω)
 theorem idealObj_def : idealObj Ω f = fun i ↦ sInf ((fun x ↦ f x i) '' Ω) := rfl
 @[simp, grind =] theorem idealObj_apply (i : Fin m) :
     idealObj Ω f i = sInf ((fun x ↦ f x i) '' Ω) := rfl
 /-- Nadir objective vector $y^{\mathrm{N}}_i = \sup_{x \in \mathcal{X}_{\mathrm{P}}} f_i(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nadirObj : Fin m → ℝ := fun i ↦ sSup ((fun x ↦ f x i) '' paretoSet Ω f)
 theorem nadirObj_def : nadirObj Ω f = fun i ↦ sSup ((fun x ↦ f x i) '' paretoSet Ω f) := rfl
 @[simp, grind =] theorem nadirObj_apply (i : Fin m) :
@@ -348,6 +363,7 @@ section TangentConeDefs
 variable {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (x : EuclideanSpace ℝ (Fin n))
 /-- Sequential Clarke tangent cone $\mathcal{T}^{\mathrm{Cl}}_\Omega(x)$ at $x \in
 \overline{\Omega}$ with feasible iterate $y_k + t_k w_k \in \Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def clarkeTangentCone : Set (EuclideanSpace ℝ (Fin n)) := {d | x ∈ closure Ω ∧
   ∀ (y : ℕ → EuclideanSpace ℝ (Fin n)), (∀ k, y k ∈ Ω) → Tendsto y atTop (𝓝 x) →
     ∀ (t : ℕ → ℝ), (∀ k, 0 < t k) → Tendsto t atTop (𝓝 0) →
@@ -359,11 +375,13 @@ theorem clarkeTangentCone_def : clarkeTangentCone Ω x = {d | x ∈ closure Ω �
           Tendsto w atTop (𝓝 d) ∧ ∀ k, y k + t k • w k ∈ Ω} := rfl
 /-- Hypertangent cone $\mathcal{T}^{\mathrm{H}}_\Omega(x)$ with $w \in \mathcal{B}(d; \varepsilon)$
 following Audet and Dennis (2006). -/
+@[expose, nolint defsWithUnderscore]
 def hypertangentCone : Set (EuclideanSpace ℝ (Fin n)) := {d | x ∈ Ω ∧ ∃ ε > 0,
   ∀ y ∈ Ω ∩ Metric.ball x ε, ∀ w ∈ Metric.ball d ε, ∀ t, 0 < t → t < ε → y + t • w ∈ Ω}
 theorem hypertangentCone_def : hypertangentCone Ω x = {d | x ∈ Ω ∧ ∃ ε > 0,
     ∀ y ∈ Ω ∩ Metric.ball x ε, ∀ w ∈ Metric.ball d ε, ∀ t, 0 < t → t < ε → y + t • w ∈ Ω} := rfl
 /-- Literal printed hypertangent set using $w \in \mathcal{B}(x; \varepsilon)$. -/
+@[expose, nolint defsWithUnderscore]
 def literalPaperHypertangentCone : Set (EuclideanSpace ℝ (Fin n)) := {_d | x ∈ Ω ∧ ∃ ε > 0,
   ∀ y ∈ Ω ∩ Metric.ball x ε, ∀ w ∈ Metric.ball x ε, ∀ t, 0 < t → t < ε → y + t • w ∈ Ω}
 theorem literalPaperHypertangentCone_def : literalPaperHypertangentCone Ω x = {_d | x ∈ Ω ∧ ∃ ε > 0,
@@ -619,20 +637,24 @@ section ClarkeJahnDefs
 variable {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (g : EuclideanSpace ℝ (Fin n) → ℝ)
   (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (x d v : EuclideanSpace ℝ (Fin n))
 /-- Local Lipschitz continuity of $g : \mathbb{R}^n \to \mathbb{R}$ near $x$ on $\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def IsLipschitzNearOn : Prop :=
   ∃ K ≥ 0, ∃ U ∈ 𝓝 x, ∀ y ∈ U ∩ Ω, ∀ z ∈ U ∩ Ω, |g y - g z| ≤ K * ‖y - z‖
 theorem isLipschitzNearOn_def : IsLipschitzNearOn Ω g x =
     (∃ K ≥ 0, ∃ U ∈ 𝓝 x, ∀ y ∈ U ∩ Ω, ∀ z ∈ U ∩ Ω, |g y - g z| ≤ K * ‖y - z‖) := rfl
 /-- Componentwise local Lipschitz continuity of $f$ near $x$ on $\Omega$. -/
+@[expose, nolint defsWithUnderscore]
 def IsVecLipschitzNearOn : Prop := ∀ i, IsLipschitzNearOn Ω (fun y ↦ f y i) x
 theorem isVecLipschitzNearOn_def :
     IsVecLipschitzNearOn Ω f x = (∀ i, IsLipschitzNearOn Ω (fun y ↦ f y i) x) := rfl
 /-- Feasible difference-quotient filter on $\Omega \subseteq \mathbb{R}^n$ at $(x, d)$. -/
+@[expose, nolint defsWithUnderscore]
 def clarkeJahnFilter : Filter (EuclideanSpace ℝ (Fin n) × ℝ) :=
   Filter.principal {p | p.1 ∈ Ω ∧ 0 < p.2 ∧ p.1 + p.2 • d ∈ Ω} ⊓ (𝓝 x ×ˢ 𝓝[>] (0 : ℝ))
 theorem clarkeJahnFilter_def : clarkeJahnFilter Ω x d =
     Filter.principal {p | p.1 ∈ Ω ∧ 0 < p.2 ∧ p.1 + p.2 • d ∈ Ω} ⊓ (𝓝 x ×ˢ 𝓝[>] (0 : ℝ)) := rfl
 /-- Clarke-Jahn upper difference-quotient limit $g^\circ_\Omega(x; d) \in \overline{\mathbb{R}}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def clarkeJahnQuotient : EReal :=
   Filter.limsup (fun p : EuclideanSpace ℝ (Fin n) × ℝ ↦
     (((g (p.1 + p.2 • d) - g p.1) / p.2 : ℝ) : EReal)) (clarkeJahnFilter Ω x d)
@@ -641,6 +663,7 @@ theorem clarkeJahnQuotient_def : clarkeJahnQuotient Ω g x d =
       (((g (p.1 + p.2 • d) - g p.1) / p.2 : ℝ) : EReal)) (clarkeJahnFilter Ω x d) := rfl
 /-- Real-valued Clarke-Jahn generalized directional derivative $g^\circ(x; v)$ extended by
 continuity from `hypertangentCone Ω x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def clarkeJahnDirDeriv : ℝ :=
   limUnder (𝓝[hypertangentCone Ω x] v) (fun d ↦ (clarkeJahnQuotient Ω g x d).toReal)
 theorem clarkeJahnDirDeriv_def : clarkeJahnDirDeriv Ω g x v =
@@ -964,6 +987,7 @@ theorem exists_nonneg_clarkeDirDeriv_of_isLocallyParetoOptimal [NeZero m]
 end NecessaryOptimality
 /-! ### Section 1–3 Separating and Intended-Domain Benchmark Witnesses -/
 /-- Smooth cubic-arc feasible set $\Omega = \{(s, s^3) : s \ge 0\} \subset \mathbb{R}^2$. -/
+@[expose, nolint defsWithUnderscore]
 def cubicArcSet : Set (EuclideanSpace ℝ (Fin 2)) := {x | 0 ≤ x 0 ∧ x 1 = (x 0) ^ 3}
 theorem cubicArcSet_def :
     cubicArcSet = {x : EuclideanSpace ℝ (Fin 2) | 0 ≤ x 0 ∧ x 1 = (x 0) ^ 3} := rfl
@@ -1029,9 +1053,11 @@ theorem cubicArc_hypertangent_empty_and_clarkeJahnFilter_bot :
     exact ⟨by linarith [hyk.1, ht0 k], by rw [hyk.2]; ring⟩
   · rw [clarkeJahnFilter_def, hemp, Filter.principal_empty, bot_inf_eq]
 /-- Constraints $c_0(x) = -x_0$, $c_1(x) = -x_1$, $c_2(x) = 1 - x_0 - x_1$ on $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 def biobjSimplexConstraints (j : Fin 3) (x : EuclideanSpace ℝ (Fin 2)) : EReal :=
   ![((-x 0 : ℝ) : EReal), ((-x 1 : ℝ) : EReal), ((1 - x 0 - x 1 : ℝ) : EReal)] j
 /-- Biobjective linear map $f(x) = (x_0, x_1)$ on $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 def biobjIdentityObj (x : EuclideanSpace ℝ (Fin 2)) : Fin 2 → ℝ := ![x 0, x 1]
 /-- Joint non-vacuity witness on $\mathbb{R}^2$ at $x^\star = (1/2, 1/2)$. -/
 theorem biobjectiveSimplex_pareto_witness :

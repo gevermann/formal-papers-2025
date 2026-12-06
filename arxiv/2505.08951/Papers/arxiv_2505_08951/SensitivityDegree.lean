@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sara Asensio, Yuval Filmus, Ignacio
-   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951,
-   https://arxiv.org/abs/2505.08951, DOI: https://doi.org/10.1002/jgt.70034. Original paper
+   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951v2,
+   https://arxiv.org/abs/2505.08951v2, DOI: https://doi.org/10.1002/jgt.70034. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Combinatorics.BooleanFunction.Tribes
 
 This module formalizes Theorem 1.2 and Section 4 (*Lower bounding sensitivity by degree*) of
 Sara Asensio, Yuval Filmus, Ignacio García-Marco, and Kolja Knauer, *Sensitivity and Hamming
-graphs* (`arXiv:2505.08951`), establishing polynomial degree complexity, local and global Hamming
+graphs* (`arXiv:2505.08951v2`), establishing polynomial degree complexity, local and global Hamming
 sensitivity, the general real-grid Sensitivity Theorem, its $m$-ary specialization, and the
 Kronecker-delta polarized square-tribes sharpness construction for functions $f : A^n \to B$
 between finite subsets $A, B \subseteq \mathbb{R}$:
@@ -81,13 +81,13 @@ between finite subsets $A, B \subseteq \mathbb{R}$:
   total-degree minimality of `gridPoly`.
 * `Papers.arxiv_2505_08951.gridDegree_le_pred_card_mul_sq_gridSensitivity`,
   `Papers.arxiv_2505_08951.thm_sensitivityConjecture`,
-  `Papers.arxiv_2505_08951.thm_mArySensitivityConjecture`: Theorem 1.2 / Theorem 4.3 and its
-  $m$-ary specialization (`main2.tex:109-111, 572-608`).
+  `Papers.arxiv_2505_08951.thm_mArySensitivityConjecture`: Theorem 1.2 (restated in Section 4) and
+  its $m$-ary specialization (`main2.tex:109-111, 572-608`).
 * `Papers.arxiv_2505_08951.gridDegree_liftedSquareTribes`,
   `Papers.arxiv_2505_08951.gridSensitivity_liftedSquareTribes`,
   `Papers.arxiv_2505_08951.exists_gridFunction_deg_and_sensitivity_eq`,
   `Papers.arxiv_2505_08951.prop_ub`, `Papers.arxiv_2505_08951.prop_ub_of_nonempty`,
-  `Papers.arxiv_2505_08951.ternary_four_sensitivity_degree_witness`: Proposition 4.4
+  `Papers.arxiv_2505_08951.ternary_four_sensitivity_degree_witness`: Proposition 4.3
   (`main2.tex:614-628`) and concrete ternary 4-variable joint witness.
 -/
 
@@ -548,7 +548,7 @@ theorem gridDegree_le_pred_card_mul_sq_gridSensitivity {n : ℕ} (A B : Finset �
             (sensitivity_subcube_indicator_le_gridSensitivity f b μ.support e x₀ x₁ hx_ne) 2
     exact hd_le.trans (hbound.trans (Nat.mul_le_mul_left (A.card - 1) hI_le_sq))
 
-/-- **Sensitivity Theorem on Real Cartesian Grids** (`\label{thm.SensitivityConjecture}`,
+/-- **Sensitivity Theorem on Real Cartesian Grids** (Theorem 1.2,
 `main2.tex:109-111, 572-608`): for every $n \in \mathbb{N}$, finite subsets
 $A, B \subseteq \mathbb{R}$ with $|A| \ge 2$ (ensuring $|A| - 1 > 0$), and function
 $f : A^n \to B$ with sensitivity $s(f)$ and degree $\deg(f)$,
@@ -1236,7 +1236,7 @@ theorem gridSensitivity_liftedSquareTribes {n s : ℕ} {A B : Finset ℝ} (hs : 
   rw [← gridLocalSensitivity_liftedSquareTribes_const hs hns a hb]
   exact gridLocalSensitivity_le_gridSensitivity _ (fun _ ↦ a)
 
-/-- **Exact Degree and Sensitivity of Lifted Square-Tribes** (`\label{prop:ub}` construction,
+/-- **Exact Degree and Sensitivity of Lifted Square-Tribes** (Proposition 4.3 construction,
 `main2.tex:618-628`): whenever $1 \le s$, $s^2 \le n$, $|A| \ge 2$, and $|B| \ge 2$, there exists
 a function $F : A^n \to B$ satisfying $\deg(F) = (|A| - 1) s^2$, $s(F) = (|A| - 1) s$, and
 $s(F) = \sqrt{(|A| - 1)\,\deg(F)}$. -/
@@ -1270,7 +1270,7 @@ theorem exists_gridFunction_deg_and_sensitivity_eq {n s : ℕ} {A B : Finset ℝ
     ring
   rw [hprod, Real.sqrt_sq (Nat.cast_nonneg _)]
 
-/-- **Nontrivial Upper-Bound Family on $A^n \to B$** (`\label{prop:ub}`, `main2.tex:614-628`): for
+/-- **Nontrivial Upper-Bound Family on $A^n \to B$** (Proposition 4.3, `main2.tex:614-628`): for
 $n \ge 1$, $|A| \ge 2$, and $|B| \ge 2$, there exists a non-constant function $F : A^n \to B$ with
 $\deg(F) \ge 1$ and $s(F) \le \sqrt{(|A| - 1)\,\deg(F)}$. -/
 theorem prop_ub {n : ℕ} {A B : Finset ℝ} (hn : 1 ≤ n) (hA : 2 ≤ A.card) (hB : 2 ≤ B.card) :
@@ -1281,7 +1281,7 @@ theorem prop_ub {n : ℕ} {A B : Finset ℝ} (hn : 1 ≤ n) (hA : 2 ≤ A.card) 
     exists_gridFunction_deg_and_sensitivity_eq (s := 1) le_rfl (by simpa using hn) hA hB
   exact ⟨F, by omega, heq.le⟩
 
-/-- **Unconditional Upper-Bound Statement for Nonempty Domain and Codomain** (`\label{prop:ub}`,
+/-- **Unconditional Upper-Bound Statement for Nonempty Domain and Codomain** (Proposition 4.3,
 `main2.tex:614-616`): for $n \ge 1$ and nonempty finite sets $A, B \subseteq \mathbb{R}$, there
 exists $F : A^n \to B$ satisfying $0 \le |A| - 1$ and $s(F) \le \sqrt{(|A| - 1)\,\deg(F)}$. -/
 theorem prop_ub_of_nonempty {n : ℕ} {A B : Finset ℝ} (hn : 1 ≤ n) (hA : A.Nonempty)

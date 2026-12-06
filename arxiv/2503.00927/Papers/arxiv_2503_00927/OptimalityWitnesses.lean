@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2503_00927.SecondOrderSufficient
 
+import PaperLib.Optimization.VariationalAnalysis.SecondOrderTaylor
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
@@ -175,10 +176,12 @@ private lemma witnessPhi_deriv_mono_diff (s t : ℝ) :
 
 /-- Non-$C^2$ $C^{1,1}$ bi-objective function `f(x_0, x_1) = (x_0 + φ(x_1), -x_0 + φ(x_1))` where
 `φ(t) = t^2 - (1/2) t |t|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessF (x : EuclideanSpace ℝ (Fin 2)) (l : Fin 2) : ℝ :=
   if l = 0 then x 0 + witnessPhi (x 1) else -x 0 + witnessPhi (x 1)
 
 /-- Nonlinear inequality constraint map `g(x_0, x_1) = (-x_0, x_0^2 - x_1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessG (x : EuclideanSpace ℝ (Fin 2)) (i : Fin 2) : ℝ :=
   if i = 0 then -x 0 else (x 0) ^ 2 - x 1
 
@@ -651,7 +654,7 @@ theorem nonC2_c11_multiobjective_witness :
       (fun u hu ↦ ⟨![2, 1], ![1, 0], (hkkt u hu).2⟩)
   exact ⟨hf, hg, hnot_c2, h0_feas, hacq, hasocq_all, hfirst, hkkt, heff⟩
 
-/-- **Compiling counterexample for Theorem 3.9 (`\ref{KKT_sufficient}`) in `arXiv:2503.00927v1`**:
+/-- **Compiling counterexample for Theorem 3.9 (`main.tex:559-573`) in `arXiv:2503.00927v1`**:
 on $\mathbb{R}$ ($n = 1, m = 1, p = 1$) with $f_0(x) = -x_0$ and $g_0(x) = -x_0$ at $\bar{x} = 0$:
 1. $f_0$ and $g_0$ are smooth (hence $C^{1,1}$), $\bar{x} = 0 \in X$, and `(ACQ)` holds at $0$.
 2. $\mathcal{C}(0) = \{0\}$, so $\mathcal{C}(0) \setminus \{0\} = \emptyset$ and the strong

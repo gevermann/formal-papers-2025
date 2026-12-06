@@ -38,8 +38,10 @@ This module formalizes Section 2 and the Appendix (`LP_appendix.tex`) of
    `LP_appendix.tex`, verify `y^T C - 7 e + 2 · 1 ≥ 0` on all 53 columns, and prove
    `7 * |A| ≤ 2 * n` (`appendix_card_le`, `appendix_density_le`) whenever `6 ∉ A + A - 2A` in
    `ZMod n` (`n ≥ 1`, in particular whenever `Nat.Coprime n 6`).
-3. **Theorem 1 and consequences**: We deduce `main_lp` (`A + A - 2A = ZMod p` for prime `p > 3`
-   with `|A| > (2/7) p`), `maxAvoidCard_le_two_sevenths`, `asymptoticAvoidDensity_le_two_sevenths`
+3. **Theorem 1 and composite-modulus generalization**: We deduce
+   `kravitzSumset_eq_univ_of_coprime_six` (`A + A - 2A = ZMod n` whenever `Nat.Coprime n 6`
+   and `|A| > (2/7) n`), `main_lp` (`A + A - 2A = ZMod p` for prime `p > 3` with
+   `|A| > (2/7) p`), `maxAvoidCard_le_two_sevenths`, `asymptoticAvoidDensity_le_two_sevenths`
    (`m_{1,1,2} ≤ 2/7`), and `not_pontiverosConjecture_of_main`.
 
 ## Main declarations
@@ -57,20 +59,23 @@ This module formalizes Section 2 and the Appendix (`LP_appendix.tex`) of
 - `Papers.arxiv_2510_16522.appendix_card_le`
 - `Papers.arxiv_2510_16522.appendix_density_le`
 - `Papers.arxiv_2510_16522.unit_mem_kravitzSumset_of_coprime_six`
+- `Papers.arxiv_2510_16522.kravitzSumset_eq_univ_of_coprime_six`
+- `Papers.arxiv_2510_16522.kravitzSumset_eq_univ_of_coprime_six_real`
 - `Papers.arxiv_2510_16522.main_lp`
 - `Papers.arxiv_2510_16522.asymptoticAvoidDensity_le_two_sevenths`
 - `Papers.arxiv_2510_16522.not_pontiverosConjecture_of_main`
 
 ## Source correspondence
 
-- `main.tex:233-266` (`\eqref{atomic}`, `\eqref{e:C1}`–`\eqref{e:C5}`):
+- `main.tex:233-266` (Section 2, Eqs. (1)–(6)):
   `signedSet`, `atomicCount`, `atomicDensity`, `aggregateCount`, `aggregateDensity`,
   `sum_atomicDensity_eq_one`, `atomicDensity_nonneg`, `aggregateDensity_singleton_eq_density`,
   `aggregateDensity_eq_density_inter`, `atomicCount_eq_zero_of_notMem`,
   `aggregateCount_eq_of_translate`
 - `main.tex:276-280`, `main.tex:374-409`, `LP_appendix.tex`: `witnessTuple`, `validAtomMasks`,
   `validAtom`, `congrSpecs`, `congrRow`, `dualWitness`, `appendix_card_le`,
-  `appendix_density_le`, `unit_mem_kravitzSumset_of_coprime_six`
+  `appendix_density_le`, `unit_mem_kravitzSumset_of_coprime_six`,
+  `kravitzSumset_eq_univ_of_coprime_six`, `kravitzSumset_eq_univ_of_coprime_six_real`
 - `main.tex:179-181`: `main_lp`, `main_lp_real`,
   `maxAvoidCard_le_two_sevenths`, `asymptoticAvoidDensity_le_two_sevenths`,
   `not_pontiverosConjecture_of_main`
@@ -93,7 +98,8 @@ section AtomicDensities
 
 /-- Signed translate `(A - x)^b` in `ZMod n`, where `true` denotes `A - x` and `false` denotes
 `ZMod n \ (A - x)`. -/
-@[expose] def signedSet {n : ℕ} [NeZero n] (A : Finset (ZMod n)) (x : ZMod n) (b : Bool) :
+@[expose, nolint defsWithUnderscore]
+def signedSet {n : ℕ} [NeZero n] (A : Finset (ZMod n)) (x : ZMod n) (b : Bool) :
     Finset (ZMod n) :=
   if b then (-x) +ᵥ A else Finset.univ \ ((-x) +ᵥ A)
 
@@ -129,7 +135,8 @@ theorem mem_signedSet {n : ℕ} [NeZero n] {A : Finset (ZMod n)} {x y : ZMod n} 
 
 /-- The signature vector `ε(y) ∈ {true, false}^m` induced by `y ∈ ZMod n` via
 `y + x i ∈ A`. -/
-@[expose] def signatureOf {n m : ℕ} (A : Finset (ZMod n)) (x : Fin m → ZMod n) (y : ZMod n) :
+@[expose, nolint defsWithUnderscore]
+def signatureOf {n m : ℕ} (A : Finset (ZMod n)) (x : Fin m → ZMod n) (y : ZMod n) :
     Fin m → Bool :=
   fun i ↦ decide (y + x i ∈ A)
 
@@ -144,7 +151,8 @@ theorem signatureOf_apply {n m : ℕ} (A : Finset (ZMod n)) (x : Fin m → ZMod 
   rfl
 
 /-- Number of elements `y ∈ ZMod n` matching the atomic sign pattern `ε` on `x`. -/
-@[expose] def atomicCount {n m : ℕ} [NeZero n] (A : Finset (ZMod n)) (x : Fin m → ZMod n)
+@[expose, nolint defsWithUnderscore]
+def atomicCount {n m : ℕ} [NeZero n] (A : Finset (ZMod n)) (x : Fin m → ZMod n)
     (ε : Fin m → Bool) : ℕ :=
   #(Finset.univ.filter fun y : ZMod n ↦ signatureOf A x y = ε)
 
@@ -164,7 +172,8 @@ theorem atomicCount_eq_card_inter {n m : ℕ} [NeZero n] (A : Finset (ZMod n))
   simp [funext_iff, mem_signedSet, signatureOf_apply]
 
 /-- Atomic density `a_X(ε) = |⋂_i (A - x_i)^{ε_i}| / n` in `ZMod n`. -/
-@[expose] noncomputable def atomicDensity {n m : ℕ} [NeZero n] (A : Finset (ZMod n))
+@[expose, nolint defsWithUnderscore]
+noncomputable def atomicDensity {n m : ℕ} [NeZero n] (A : Finset (ZMod n))
     (x : Fin m → ZMod n) (ε : Fin m → Bool) : ℝ :=
   (atomicCount A x ε : ℝ) / n
 
@@ -181,7 +190,8 @@ theorem atomicDensity_nonneg {n m : ℕ} [NeZero n] (A : Finset (ZMod n)) (x : F
   positivity
 
 /-- Aggregate atomic count `∑_{ε|_I = true} atomicCount A x ε`. -/
-@[expose] def aggregateCount {n m : ℕ} [NeZero n] (A : Finset (ZMod n)) (x : Fin m → ZMod n)
+@[expose, nolint defsWithUnderscore]
+def aggregateCount {n m : ℕ} [NeZero n] (A : Finset (ZMod n)) (x : Fin m → ZMod n)
     (I : Finset (Fin m)) : ℕ :=
   ∑ ε ∈ (Finset.univ.filter fun ε : Fin m → Bool ↦ ∀ i ∈ I, ε i = true), atomicCount A x ε
 
@@ -194,7 +204,8 @@ theorem aggregateCount_def {n m : ℕ} [NeZero n] (A : Finset (ZMod n)) (x : Fin
   rfl
 
 /-- Aggregate density functional `\overline{a}_X(I)` in `ZMod n`. -/
-@[expose] noncomputable def aggregateDensity {n m : ℕ} [NeZero n] (A : Finset (ZMod n))
+@[expose, nolint defsWithUnderscore]
+noncomputable def aggregateDensity {n m : ℕ} [NeZero n] (A : Finset (ZMod n))
     (x : Fin m → ZMod n) (I : Finset (Fin m)) : ℝ :=
   ∑ ε ∈ (Finset.univ.filter fun ε : Fin m → Bool ↦ ∀ i ∈ I, ε i = true), atomicDensity A x ε
 
@@ -387,7 +398,7 @@ end AtomicDensities
 section AppendixLP
 
 /-- The 8-element integer witness set `{0, 2, 3, 4, 7, 8, 9, 10}` from Section 2 and Appendix. -/
-@[expose] def witnessTuple (i : Fin 8) : ℤ :=
+@[expose, nolint defsWithUnderscore] def witnessTuple (i : Fin 8) : ℤ :=
   match i.val with
   | 0 => 0
   | 1 => 2
@@ -399,27 +410,28 @@ section AppendixLP
   | _ => 10
 
 /-- List of bitmasks for the 53 nontrivial atomic columns of matrix `T` in `LP_appendix.tex`. -/
-@[expose] def validAtomMaskList : List ℕ :=
+@[expose, nolint defsWithUnderscore] def validAtomMaskList : List ℕ :=
   [0, 128, 64, 192, 32, 160, 96, 224, 16, 80, 48, 112, 8, 72, 40, 104, 4, 132, 36, 164, 20, 52,
    12, 2, 130, 66, 194, 18, 82, 10, 74, 6, 14, 1, 129, 65, 193, 33, 161, 97, 225, 17, 81, 49,
    113, 9, 73, 41, 105, 3, 67, 19, 83]
 
 /-- Bitmasks for the 53 nontrivial atomic columns of matrix `T` in `LP_appendix.tex`. -/
-@[expose] def validAtomMasks (col : Fin 53) : ℕ :=
+@[expose, nolint defsWithUnderscore] def validAtomMasks (col : Fin 53) : ℕ :=
   validAtomMaskList.getD col.val 0
 
 /-- The `col`-th nontrivial atomic sign vector `Fin 8 → Bool` from `LP_appendix.tex`. -/
-@[expose] def validAtom (col : Fin 53) (i : Fin 8) : Bool :=
+@[expose, nolint defsWithUnderscore] def validAtom (col : Fin 53) (i : Fin 8) : Bool :=
   (validAtomMasks col).testBit i.val
 
 /-- Predicate stating that `ε : Fin 8 → Bool` avoids all triples `(i, j, k)` with
 `witnessTuple i + witnessTuple j - 2 * witnessTuple k = 6`. -/
-@[expose] def IsValidAtom6 (ε : Fin 8 → Bool) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsValidAtom6 (ε : Fin 8 → Bool) : Prop :=
   ∀ i j k : Fin 8, witnessTuple i + witnessTuple j - 2 * witnessTuple k = 6 →
     ¬(ε i = true ∧ ε j = true ∧ ε k = true)
 
 /-- The 22 subset congruences `(LHS, RHS, t)` from `LP_appendix.tex`, where `LHS = RHS + t`. -/
-@[expose] def congrSpecList : List (List (Fin 8) × List (Fin 8) × ℤ) :=
+@[expose, nolint defsWithUnderscore]
+def congrSpecList : List (List (Fin 8) × List (Fin 8) × ℤ) :=
   [([7], [6], 1), ([7], [5], 2), ([7], [4], 3), ([7], [3], 6), ([7], [2], 7), ([7], [1], 8),
    ([7], [0], 10), ([6, 7], [5, 6], 1), ([6, 7], [4, 5], 2), ([6, 7], [2, 3], 6),
    ([6, 7], [1, 2], 7), ([5, 7], [4, 6], 1), ([5, 7], [1, 3], 6), ([5, 7], [0, 1], 8),
@@ -428,21 +440,22 @@ section AppendixLP
    ([2, 5, 7], [1, 4, 6], 1), ([1, 3, 6], [0, 1, 4], 2)]
 
 /-- Indexed access to the 22 subset congruences `(LHS, RHS, t)` from `LP_appendix.tex`. -/
-@[expose] def congrSpecs (r : Fin 22) : List (Fin 8) × List (Fin 8) × ℤ :=
+@[expose, nolint defsWithUnderscore]
+def congrSpecs (r : Fin 22) : List (Fin 8) × List (Fin 8) × ℤ :=
   congrSpecList.getD r.val ([], [], 0)
 
 /-- Row `r`, column `col` of the congruence matrix `C` in `LP_appendix.tex`. -/
-@[expose] def congrRow (r : Fin 22) (col : Fin 53) : ℤ :=
+@[expose, nolint defsWithUnderscore] def congrRow (r : Fin 22) (col : Fin 53) : ℤ :=
   let (L, R, _) := congrSpecs r
   (if ∀ i ∈ L, validAtom col i = true then 1 else 0) -
     (if ∀ j ∈ R, validAtom col j = true then 1 else 0)
 
 /-- List of the 22 integer dual witness entries from `LP_appendix.tex`. -/
-@[expose] def dualWitnessList : List ℤ :=
+@[expose, nolint defsWithUnderscore] def dualWitnessList : List ℤ :=
   [2, 2, 2, 2, -2, -1, -7, -3, -2, 2, 5, -2, 1, 3, 2, -5, 2, 2, -3, -2, 2, -2]
 
 /-- The integer dual witness vector `y` from `LP_appendix.tex`. -/
-@[expose] def dualWitness (r : Fin 22) : ℤ :=
+@[expose, nolint defsWithUnderscore] def dualWitness (r : Fin 22) : ℤ :=
   dualWitnessList.getD r.val 0
 
 private def badTriples6 : List (Fin 8 × Fin 8 × Fin 8) :=
@@ -958,7 +971,128 @@ theorem unit_mem_kravitzSumset_of_coprime_six {n : ℕ} [NeZero n] (hcop : Nat.C
   have hle := appendix_card_le h6
   omega
 
-/-- **Theorem 1 (`\label{t:main}`, LP proof)**: if `p > 3` is a prime and `A ⊆ ZMod p` has size
+/-- **Composite-modulus version of Theorem 1 (`main.tex:280`)**: whenever `Nat.Coprime n 6` and
+`A ⊆ ZMod n` satisfies `2 * n < 7 * |A|`, `A + A - 2A = ZMod n`. -/
+theorem kravitzSumset_eq_univ_of_coprime_six {n : ℕ} [NeZero n] (hcop : Nat.Coprime n 6)
+    {A : Finset (ZMod n)} (hA : 2 * n < 7 * #A) :
+    kravitzSumset A = Finset.univ := by
+  ext c
+  simp only [Finset.mem_univ, iff_true]
+  rcases eq_or_ne c 0 with rfl | hc0
+  · refine zero_mem_kravitzSumset ?_
+    rw [Finset.nonempty_iff_ne_empty]
+    intro h0
+    subst h0
+    simp at hA
+  · let d := Nat.gcd c.val n
+    have hd_pos : 0 < d := Nat.gcd_pos_of_pos_right c.val (NeZero.pos n)
+    have hdvd_c : d ∣ c.val := Nat.gcd_dvd_left c.val n
+    have hdvd_n : d ∣ n := Nat.gcd_dvd_right c.val n
+    have hc_pos : 0 < c.val := Nat.pos_of_ne_zero fun h ↦
+      hc0 (by rw [← ZMod.natCast_zmod_val c, h, Nat.cast_zero])
+    have hd_lt : d < n := (Nat.le_of_dvd hc_pos hdvd_c).trans_lt (ZMod.val_lt c)
+    let m := n / d
+    have hdm : d * m = n := Nat.mul_div_cancel' hdvd_n
+    have hm_pos : 0 < m := Nat.div_pos hd_lt.le hd_pos
+    have _hm_ne : NeZero m := ⟨Nat.ne_of_gt hm_pos⟩
+    have hm_dvd : m ∣ n := Nat.div_dvd_of_dvd hdvd_n
+    have hm_cop : Nat.Coprime m 6 := hcop.coprime_dvd_left hm_dvd
+    have hpart : A = (Finset.range d).biUnion (fun r ↦ A.filter fun a ↦ a.val % d = r) := by
+      ext a
+      simp only [Finset.mem_biUnion, Finset.mem_range, Finset.mem_filter]
+      exact ⟨fun ha ↦ ⟨a.val % d, Nat.mod_lt _ hd_pos, ha, rfl⟩, fun ⟨_, _, ha, _⟩ ↦ ha⟩
+    have hcard_sum : #A = ∑ r ∈ Finset.range d, #(A.filter fun a ↦ a.val % d = r) := by
+      conv_lhs => rw [hpart]
+      refine Finset.card_biUnion fun r₁ _ r₂ _ hne ↦ Finset.disjoint_left.mpr fun a ha₁ ha₂ ↦ ?_
+      simp only [Finset.mem_filter] at ha₁ ha₂
+      exact hne (ha₁.2.symm.trans ha₂.2)
+    have hex : ∃ r ∈ Finset.range d, 2 * m < 7 * #(A.filter fun a ↦ a.val % d = r) := by
+      by_contra! hle
+      have hsum_le :
+          ∑ r ∈ Finset.range d, 7 * #(A.filter fun a ↦ a.val % d = r) ≤
+            ∑ _ ∈ Finset.range d, 2 * m :=
+        Finset.sum_le_sum hle
+      rw [← Finset.mul_sum, ← hcard_sum] at hsum_le
+      simp only [Finset.sum_const, Finset.card_range, smul_eq_mul] at hsum_le
+      nlinarith [hdm]
+    rcases hex with ⟨r, hr, hAr_card⟩
+    let Ar : Finset (ZMod n) := A.filter fun a ↦ a.val % d = r
+    let x₀ : ZMod n := (r : ZMod n)
+    let f : ZMod m → ZMod n := fun z ↦ (d : ZMod n) * (z.val : ZMod n) + x₀
+    let B : Finset (ZMod m) := Finset.univ.filter fun z ↦ f z ∈ Ar
+    have hf_inj : Function.Injective f := by
+      intro z₁ z₂ hz
+      have hz' : (d : ZMod n) * (z₁.val : ZMod n) = (d : ZMod n) * (z₂.val : ZMod n) :=
+        add_right_cancel hz
+      clear hz
+      wlog hle : z₁.val ≤ z₂.val generalizing z₁ z₂
+      · exact (this hz'.symm (le_of_not_ge hle)).symm
+      have hsub : ((d * (z₂.val - z₁.val) : ℕ) : ZMod n) = 0 := by
+        rw [Nat.cast_mul, Nat.cast_sub hle, mul_sub, hz', sub_self]
+      rw [ZMod.natCast_eq_zero_iff] at hsub
+      have hm_dvd_sub : m ∣ z₂.val - z₁.val := by
+        rw [← hdm] at hsub
+        exact (Nat.mul_dvd_mul_iff_left hd_pos).mp hsub
+      have hlt : z₂.val - z₁.val < m := lt_of_le_of_lt (Nat.sub_le _ _) (ZMod.val_lt z₂)
+      have heq0 : z₂.val - z₁.val = 0 := Nat.eq_zero_of_dvd_of_lt hm_dvd_sub hlt
+      exact ZMod.val_injective m (by omega)
+    have hB_img : B.image f = Ar := by
+      ext a
+      simp only [B, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨z, hz, rfl⟩
+        exact hz
+      · intro ha
+        have ha_mod : a.val % d = r := (Finset.mem_filter.mp ha).2
+        have hk_lt : a.val / d < m :=
+          Nat.div_lt_of_lt_mul (hdm.symm ▸ ZMod.val_lt a)
+        let z : ZMod m := ((a.val / d : ℕ) : ZMod m)
+        have hz_val : z.val = a.val / d := ZMod.val_natCast_of_lt hk_lt
+        have hfz : f z = a := by
+          dsimp [f, x₀]
+          rw [hz_val, ← Nat.cast_mul, ← Nat.cast_add, ← ha_mod, Nat.div_add_mod,
+            ZMod.natCast_zmod_val]
+        exact ⟨z, hfz.symm ▸ ha, hfz⟩
+    have hB_card : 2 * m < 7 * #B := by
+      change 2 * m < 7 * #Ar at hAr_card
+      rwa [← hB_img, Finset.card_image_of_injective B hf_inj] at hAr_card
+    let c₁ := c.val / d
+    have hc₁_cop : Nat.Coprime c₁ m := Nat.coprime_div_gcd_div_gcd hd_pos
+    let u : (ZMod m)ˣ := ZMod.unitOfCoprime c₁ hc₁_cop
+    have hu_mem : (u : ZMod m) ∈ kravitzSumset B :=
+      unit_mem_kravitzSumset_of_coprime_six hm_cop hB_card u
+    rw [ZMod.coe_unitOfCoprime, mem_kravitzSumset] at hu_mem
+    rcases hu_mem with ⟨b₁, hb₁, b₂, hb₂, b₃, hb₃, hb_eq⟩
+    have hm_zero : (((b₁.val : ℤ) + b₂.val - 2 * b₃.val - c₁ : ℤ) : ZMod m) = 0 := by
+      push_cast
+      simp only [ZMod.natCast_zmod_val]
+      linear_combination hb_eq
+    rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hm_zero
+    have hn_zero :
+        (((d : ℤ) * ((b₁.val : ℤ) + b₂.val - 2 * b₃.val - c₁) : ℤ) : ZMod n) = 0 := by
+      rw [ZMod.intCast_zmod_eq_zero_iff_dvd, ← hdm, Nat.cast_mul]
+      exact mul_dvd_mul_left (d : ℤ) hm_zero
+    have hdc₁ : d * c₁ = c.val := Nat.mul_div_cancel' hdvd_c
+    have hc_cast : ((d : ℤ) * (c₁ : ℤ) : ZMod n) = c := by
+      norm_cast
+      rw [hdc₁, ZMod.natCast_zmod_val]
+    have hmem_A : ∀ b ∈ B, f b ∈ A := fun b hb ↦
+      (Finset.mem_filter.mp (Finset.mem_filter.mp hb).2).1
+    rw [mem_kravitzSumset]
+    refine ⟨f b₁, hmem_A b₁ hb₁, f b₂, hmem_A b₂ hb₂, f b₃, hmem_A b₃ hb₃, ?_⟩
+    dsimp [f]
+    push_cast at hn_zero hc_cast ⊢
+    linear_combination hn_zero + hc_cast
+
+/-- Real-density version of `kravitzSumset_eq_univ_of_coprime_six` (`main.tex:280`). -/
+theorem kravitzSumset_eq_univ_of_coprime_six_real {n : ℕ} [NeZero n] (hcop : Nat.Coprime n 6)
+    {A : Finset (ZMod n)} (hA : (2 : ℝ) / 7 * n < (#A : ℝ)) :
+    kravitzSumset A = Finset.univ := by
+  apply kravitzSumset_eq_univ_of_coprime_six hcop
+  have h7 : (2 : ℝ) * n < 7 * (#A : ℝ) := by linarith
+  exact_mod_cast h7
+
+/-- **Theorem 1** (`main.tex:179`, LP proof): if `p > 3` is a prime and `A ⊆ ZMod p` has size
 `|A| > (2/7) p` (i.e., `2 * p < 7 * |A|`), then `A + A - 2A = ZMod p`. -/
 theorem main_lp {p : ℕ} [NeZero p] (hp : p.Prime) (hp3 : 3 < p) {A : Finset (ZMod p)}
     (hA : 2 * p < 7 * #A) :

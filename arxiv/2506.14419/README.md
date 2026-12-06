@@ -46,10 +46,13 @@ At $(n, a) = (10, 3)$, $2 = \binom{3}{2} - 1$ is not an eigenvalue of $\mathrm{C
 as verified in `Papers.arxiv_2506_14419.odd1_ten_counterexample` (matching Section 3.3's remark at
 `transposition_eigenvalue_V3.tex:740`); at $(n, a) = (13, 4)$, sorting the printed tuple $(4, 5, 3,
 1)$ yields $(5, 4, 3, 1)$ with total content $6 \ne 5$, whereas $(6, 3, 2, 1 \times 2) \vdash 13$
-realizes $5$, as verified in `Papers.arxiv_2506_14419.odd1_boundary_counterexample`. Tightening
-the upper bound to $a \le \lfloor (n - 3) / 3 \rfloor$ in `Papers.arxiv_2506_14419.lemma_odd1`
-keeps the printed partition weakly decreasing and suffices for every downstream use in
-`Papers.arxiv_2506_14419.corollary_corodd` and `Papers.arxiv_2506_14419.theorem_x1`.
+realizes $5$, as verified in `Papers.arxiv_2506_14419.odd1_boundary_counterexample`. On the rest
+of the boundary line $n = 3a + 1$ ($a \ge 4$), alternative valid partitions realize
+$\binom{a}{2} - 1$—namely $(6, 3, 2, 1 \times 2)$ at $a = 4$, $(7, 3 \times 2, 2, 1)$ at $a = 5$,
+and $(a, a - 1, 5, 3, 1 \times (a - 6))$ for $a \ge 6$—so
+`Papers.arxiv_2506_14419.lemma_odd1` and `Papers.arxiv_2506_14419.exists_partition_odd1`
+preserve the printed upper bound $a \le \lfloor (n - 1) / 3 \rfloor$ while excluding only the
+sole false case $(n, a) = (10, 3)$.
 
 ### Proof-Level Partition Adjustments in Section 3.2 and Section 4
 
@@ -64,7 +67,7 @@ printed proof-level partition tuples at isolated cases are replaced by valid par
    explicit partitions at $(n, a) \in \{(28, 6), (31, 7)\}$ where $a > \lfloor (n - 12) / 3 \rfloor$.
 2. In Table 3 of Lemma 3.11 (`even5`, `transposition_eigenvalue_V3.tex:559`), the printed
    even-$b$ tuple for $c = b / 2$ sums to $n + 5$ instead of $n$ (witnessed at
-   $(n, a, b, c) = (50, 12, 8, 4)$ by
+   $(n, a, b, c) = (51, 11, 10, 5)$ by
    `Papers.arxiv_2506_14419.even5_table3_even_b_counterexample`) and is replaced by
    $(a, a - 1, b / 2 + 4, b / 2 + 2, 5, 3 \times (b / 2 - 3), 2, 1 \times (a - b / 2 - 5))$.
 3. In Table 3 Row 3 of Lemma 3.11 (`even5`, `transposition_eigenvalue_V3.tex:560`), at the
@@ -85,20 +88,19 @@ proved at `transposition_eigenvalue_V3.tex:774`.
 
 ## Module Map
 
-- `Papers/arxiv-2506.14419.lean`: Root spine re-exporting all submodules of the formalization.
-- `Papers/arxiv-2506.14419/Defs.lean`: Transposition graph `transpositionGraph n`, spectral
+- `Papers/arxiv_2506_14419/Defs.lean`: Transposition graph `transpositionGraph n`, spectral
   membership `isEigenvalue n k`, normal Cayley character formula (`eigen`), Young-tableau
   box-content characterization (`eigencal`), integrality and $[-\binom{n}{2}, \binom{n}{2}]$
   bounds, Figure 1 example, and multiplicity-block partition formulas.
-- `Papers/arxiv-2506.14419/OddCase.lean`: Section 3.1 odd-case partition constructions
+- `Papers/arxiv_2506_14419/OddCase.lean`: Section 3.1 odd-case partition constructions
   (Lemmas 3.1–3.5: `odd`, `odd1`, `odd2`, `odd3`, `odd4`; Corollary 3.1: `corodd`; Theorem 3.1:
   `x1`) and Lemma 3.2 (`odd1`) boundary counterexamples.
-- `Papers/arxiv-2506.14419/EvenCase.lean`: Section 3.2 even-case partition constructions
+- `Papers/arxiv_2506_14419/EvenCase.lean`: Section 3.2 even-case partition constructions
   (Lemmas 3.6–3.12: `even`, `even1`, `even2`, `even3`, `even4`, `even5`, `even6`; Corollary 3.2:
   `coreven`; Theorem 3.2: `x2`) and proof-level boundary witnesses.
-- `Papers/arxiv-2506.14419/SmallEigenvalues.lean`: Section 3.3 bounded-partition realizations of
+- `Papers/arxiv_2506_14419/SmallEigenvalues.lean`: Section 3.3 bounded-partition realizations of
   eigenvalues $0, 1, 2, 3$ and small-$n$ threshold sharpness for $n \in \{8, 9, 10, 11\}$.
-- `Papers/arxiv-2506.14419/MainTheorem.lean`: Theorems 1.1 (`EK`), 1.2 (`Kra`),
+- `Papers/arxiv_2506_14419/MainTheorem.lean`: Theorems 1.1 (`EK`), 1.2 (`Kra`),
   1.4 (`x`), 3.3 (`xx`), Lemma 4.1 (`l`), Section 4 gap-bridging segment,
   Theorem 1.3 (`c`), and Conjecture 1.1 (`conjecture_kravchuk`).
 

@@ -46,19 +46,16 @@ extendable TRPs), strength-`2` orthogonal arrays, and the coloured Egan–Wanles
 ## Source correspondence
 
 - `main-arxiv.tex` (`arXiv:2503.10504v2`):
-  - Sections 2.1 & 2.4 (`\label{sec:trans_ortho}`, `\label{fig:pairMN}`, `\label{fig:pairMN2}`,
-    `\label{def:transrep}`, `\label{def:ortho}`, `\label{fig:costas}`):
+  - Sections 2.1 & 2.4 (Figures 1, 2, 4; Definitions 1–2):
     `fig1SquareD`–`def2_col_eq_iff_cell_eq` (including `def1_isTransversalRepRow_iff`,
     `def1_isTRP_iff`, `def1_isTRP_symm_iff`, `def2_orthogonal_iff_col_eq`),
     `colInv_toColLatinSquare_eq_parastrophy`, `jin_orthogonality_encoding_iff`,
     `huang_transversal_matrix_iff`.
-  - Section 3.1 (`\label{sec:composition}`, `\label{A and E}`, `\label{orthogonal product}`,
-    `\label{orthogonal pair result}`): `comp_apply`, `identity_apply`, `colInv_apply_eq_iff`,
+  - Section 3.1 (Lemmas 2–3, Proposition 1): `comp_apply`, `identity_apply`, `colInv_apply_eq_iff`,
     `lemma2_orthogonal_identity_iff`–`prop1_mul_inv_isLatin_and_isTRP`.
-  - Section 3.2 (`\label{sec:op_tr}`, `\label{R and E}`, `\label{product}`,
-    `\label{transversal pair result}`, `\label{ortho-to-transv}`):
+  - Section 3.2 (Lemmas 4–5, Proposition 2, Theorem 3.1):
     `lemma4_isTRP_identity_iff`–`thm1_latinSquare_duality`.
-  - Sections 4.6 & 5 (`\label{sec:extendability}`, `\label{sec:results}`, lines 1332–1340):
+  - Sections 4.6 & 5 (lines 1332–1340):
     `IsCommonTransversalRow`–`eganWanlessGraphIso_colour`.
 
 ## Formalization notes
@@ -757,5 +754,11 @@ def eganWanlessGraphIso {n k : ℕ} {O O' : Fin (n * n) → Fin k → Fin n}
     (v : EganWanlessVertex n k) :
     eganWanlessColour (eganWanlessGraphIso σR σC σS hO' v) = eganWanlessColour v := by
   match v with | .inl _ | .inr (.inl _) | .inr (.inr _) => rfl
+
+attribute [nolint defsWithUnderscore]
+  eganWanlessColour IsCostasLatinSquare eganWanlessAdj EganWanlessVertex trpMate
+  fig2ColSquareD1Prime fig1SquareDPrime eganWanlessGraph IsOrthogonalArray IsCostasArray fig1SquareD
+  orthogonalArrayOfPair fig4CostasSquare eganWanlessGraphIso commonTransversalRowSet
+  IsCommonTransversalRow permuteOrthogonalArray molsEquivMutualTRP fig2ColSquareD1
 
 end Papers.arxiv_2503_10504

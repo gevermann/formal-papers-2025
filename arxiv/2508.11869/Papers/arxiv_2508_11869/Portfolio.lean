@@ -42,7 +42,7 @@ problem) of Xiong et al., *Solving Quadratic Programs via Deep Unrolled Douglas-
 
 ## Source correspondence
 
-- `main.tex`, Section 5 (`\label{eq:qp}`, lines 430–456).
+- `main.tex`, Section 5 (`eq:qp`, lines 430–456).
 -/
 
 public section
@@ -72,7 +72,8 @@ section BoundedQP
 
 /-- Feasibility for the bounded QP (`eq:qp`, `main.tex:446-456`):
 $A x = b$, $G x \le h$, and $l \le x \le u$. -/
-@[expose] def IsBoundedQPFeasible {n m₁ m₂ : ℕ} (A : Matrix (Fin m₁) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsBoundedQPFeasible {n m₁ m₂ : ℕ} (A : Matrix (Fin m₁) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m₁)) (G : Matrix (Fin m₂) (Fin n) ℝ)
     (h : EuclideanSpace ℝ (Fin m₂)) (l u x : EuclideanSpace ℝ (Fin n)) : Prop :=
   Matrix.toEuclideanLin A x = b ∧
@@ -88,7 +89,8 @@ theorem isBoundedQPFeasible_iff {n m₁ m₂ : ℕ} (A : Matrix (Fin m₁) (Fin 
         (∀ i, l i ≤ x i ∧ x i ≤ u i) := Iff.rfl
 
 /-- Global primal optimality for the bounded QP (`eq:qp`). -/
-@[expose] def IsBoundedQPPrimalOpt {n m₁ m₂ : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsBoundedQPPrimalOpt {n m₁ m₂ : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (A : Matrix (Fin m₁) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m₁)) (G : Matrix (Fin m₂) (Fin n) ℝ)
     (h : EuclideanSpace ℝ (Fin m₂)) (l u x : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -106,7 +108,8 @@ theorem isBoundedQPPrimalOpt_iff {n m₁ m₂ : ℕ} (P : Matrix (Fin n) (Fin n)
 
 /-- Stacked constraint matrix transforming (`eq:qp`) into (`eq:qcp`) (`main.tex:456`):
 rows correspond to $A x \le b$, $-A x \le -b$, $G x \le h$, $I x \le u$, and $-I x \le -l$. -/
-@[expose] def boundedQPConstraintMatrix {n m₁ m₂ : ℕ} (A : Matrix (Fin m₁) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore]
+def boundedQPConstraintMatrix {n m₁ m₂ : ℕ} (A : Matrix (Fin m₁) (Fin n) ℝ)
     (G : Matrix (Fin m₂) (Fin n) ℝ) :
     Matrix (((Fin m₁ ⊕ Fin m₁) ⊕ Fin m₂) ⊕ (Fin n ⊕ Fin n)) (Fin n) ℝ :=
   Matrix.of fun r i ↦
@@ -118,7 +121,8 @@ rows correspond to $A x \le b$, $-A x \le -b$, $G x \le h$, $I x \le u$, and $-I
     | Sum.inr (Sum.inr i') => -(1 : Matrix (Fin n) (Fin n) ℝ) i' i
 
 /-- Stacked right-hand side transforming (`eq:qp`) into (`eq:qcp`) (`main.tex:456`). -/
-@[expose] noncomputable def boundedQPRhs {n m₁ m₂ : ℕ} (b : EuclideanSpace ℝ (Fin m₁))
+@[expose, nolint defsWithUnderscore]
+noncomputable def boundedQPRhs {n m₁ m₂ : ℕ} (b : EuclideanSpace ℝ (Fin m₁))
     (h : EuclideanSpace ℝ (Fin m₂)) (l u : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (((Fin m₁ ⊕ Fin m₁) ⊕ Fin m₂) ⊕ (Fin n ⊕ Fin n)) :=
   WithLp.toLp 2 fun r ↦
@@ -185,23 +189,27 @@ theorem boundedQPFeasible_iff_conicQPFeasible {n m₁ m₂ : ℕ}
       exact ⟨by linarith, by linarith⟩
 
 /-- Total constraint row count $2 m_1 + m_2 + 2 n$ of the conic QP reformulation of (`eq:qp`). -/
+@[nolint defsWithUnderscore]
 abbrev boundedQPConicDim (n m₁ m₂ : ℕ) : ℕ := ((m₁ + m₁) + m₂) + (n + n)
 
 /-- Canonical reindexing equivalence from stacked constraint rows of (`eq:qp`) to
 `Fin (boundedQPConicDim n m₁ m₂)`. -/
-@[expose] noncomputable def boundedQPRowEquiv (n m₁ m₂ : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def boundedQPRowEquiv (n m₁ m₂ : ℕ) :
     (((Fin m₁ ⊕ Fin m₁) ⊕ Fin m₂) ⊕ (Fin n ⊕ Fin n)) ≃ Fin (boundedQPConicDim n m₁ m₂) :=
   Fintype.equivFinOfCardEq (by simp [boundedQPConicDim])
 
 /-- Reindexed constraint matrix of (`eq:qp`) as a standard conic QP matrix over
 `Fin (boundedQPConicDim n m₁ m₂)`. -/
-@[expose] noncomputable def boundedQPConicMatrix {n m₁ m₂ : ℕ} (A : Matrix (Fin m₁) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def boundedQPConicMatrix {n m₁ m₂ : ℕ} (A : Matrix (Fin m₁) (Fin n) ℝ)
     (G : Matrix (Fin m₂) (Fin n) ℝ) : Matrix (Fin (boundedQPConicDim n m₁ m₂)) (Fin n) ℝ :=
   (boundedQPConstraintMatrix A G).submatrix (boundedQPRowEquiv n m₁ m₂).symm id
 
 /-- Reindexed right-hand side of (`eq:qp`) as a standard conic QP RHS vector over
 `Fin (boundedQPConicDim n m₁ m₂)`. -/
-@[expose] noncomputable def boundedQPConicRhs {n m₁ m₂ : ℕ} (b : EuclideanSpace ℝ (Fin m₁))
+@[expose, nolint defsWithUnderscore]
+noncomputable def boundedQPConicRhs {n m₁ m₂ : ℕ} (b : EuclideanSpace ℝ (Fin m₁))
     (h : EuclideanSpace ℝ (Fin m₂)) (l u : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin (boundedQPConicDim n m₁ m₂)) :=
   WithLp.toLp 2 (fun r ↦ boundedQPRhs b h l u ((boundedQPRowEquiv n m₁ m₂).symm r))
@@ -260,7 +268,8 @@ section PortfolioOptimization
 
 /-- Portfolio optimization objective $x^\top D x + y^\top y - \gamma^{-1} \mu^\top x$
 with risk aversion $\gamma > 0$ (`main.tex:433, 440`). -/
-@[expose] noncomputable def portfolioObjective {n k : ℕ} (D : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def portfolioObjective {n k : ℕ}
+    (D : Matrix (Fin n) (Fin n) ℝ)
     (μ : EuclideanSpace ℝ (Fin n)) (γ : ℝ) (hγ : 0 < γ)
     (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin k)) : ℝ :=
   ⟪x, Matrix.toEuclideanLin D x⟫_ℝ + ⟪y, y⟫_ℝ -
@@ -276,7 +285,8 @@ theorem portfolioObjective_eq {n k : ℕ} (D : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Feasibility predicate for the factor portfolio optimization problem (`main.tex:434-436`):
 $y = F^\top x$, $\mathbf{1}^\top x = 1$, and $x \ge 0$. -/
-@[expose] def IsPortfolioFeasible {n k : ℕ} (F : Matrix (Fin n) (Fin k) ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsPortfolioFeasible {n k : ℕ} (F : Matrix (Fin n) (Fin k) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin k)) : Prop :=
   y = Matrix.toEuclideanLin Fᵀ x ∧ (∑ i : Fin n, x i) = 1 ∧ ∀ i, 0 ≤ x i
 
@@ -287,7 +297,8 @@ theorem isPortfolioFeasible_iff {n k : ℕ} (F : Matrix (Fin n) (Fin k) ℝ)
 
 /-- Global primal optimality predicate for the factor portfolio optimization problem
 (`main.tex:431-440`). -/
-@[expose] def IsPortfolioPrimalOpt {n k : ℕ} (D : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsPortfolioPrimalOpt {n k : ℕ} (D : Matrix (Fin n) (Fin n) ℝ)
     (μ : EuclideanSpace ℝ (Fin n)) (γ : ℝ) (hγ : 0 < γ) (F : Matrix (Fin n) (Fin k) ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin k)) : Prop :=
   IsPortfolioFeasible F x y ∧
@@ -304,32 +315,35 @@ theorem isPortfolioPrimalOpt_iff {n k : ℕ} (D : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Block Hessian $\begin{bmatrix} 2D & 0 \\ 0 & 2I_k \end{bmatrix}$ on $\mathbb{R}^{n+k}$
 for the quadratic reformulation of the factor portfolio optimization problem (`main.tex:433`). -/
-@[expose] def portfolioHessian {n k : ℕ} (D : Matrix (Fin n) (Fin n) ℝ) :
+@[expose, nolint defsWithUnderscore]
+def portfolioHessian {n k : ℕ} (D : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin (n + k)) (Fin (n + k)) ℝ :=
   Matrix.reindex finSumFinEquiv finSumFinEquiv
     (Matrix.fromBlocks ((2 : ℝ) • D) 0 0 ((2 : ℝ) • (1 : Matrix (Fin k) (Fin k) ℝ)))
 
 /-- Linear cost vector $\begin{bmatrix} -\gamma^{-1} \mu \\ 0 \end{bmatrix}$ on $\mathbb{R}^{n+k}$
 for the factor portfolio optimization problem (`main.tex:433, 440`). -/
-@[expose] noncomputable def portfolioLinearCost {n k : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def portfolioLinearCost {n k : ℕ}
     (μ : EuclideanSpace ℝ (Fin n)) (γ : ℝ) (hγ : 0 < γ) : EuclideanSpace ℝ (Fin (n + k)) :=
   WithLp.toLp 2 (fun idx ↦ kktJoin ((-(((Units.mk0 γ hγ.ne')⁻¹ : ℝˣ) : ℝ)) • μ)
     (0 : EuclideanSpace ℝ (Fin k)) (finSumFinEquiv.symm idx))
 
 /-- Assemble portfolio vector $(x, y) \in \mathbb{R}^n \times \mathbb{R}^k$ into
 $\mathbb{R}^{n+k}$. -/
-@[expose] noncomputable def portfolioJointVec {n k : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def portfolioJointVec {n k : ℕ}
     (x : EuclideanSpace ℝ (Fin n)) (y : EuclideanSpace ℝ (Fin k)) :
     EuclideanSpace ℝ (Fin (n + k)) :=
   WithLp.toLp 2 (fun idx ↦ kktJoin x y (finSumFinEquiv.symm idx))
 
 /-- Extract the portfolio weight vector $x \in \mathbb{R}^n$ from $(x, y) \in \mathbb{R}^{n+k}$. -/
-@[expose] noncomputable def portfolioLeft {n k : ℕ} (z : EuclideanSpace ℝ (Fin (n + k))) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def portfolioLeft {n k : ℕ} (z : EuclideanSpace ℝ (Fin (n + k))) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ z (finSumFinEquiv (Sum.inl i)))
 
 /-- Extract the factor vector $y \in \mathbb{R}^k$ from $(x, y) \in \mathbb{R}^{n+k}$. -/
-@[expose] noncomputable def portfolioRight {n k : ℕ} (z : EuclideanSpace ℝ (Fin (n + k))) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def portfolioRight {n k : ℕ} (z : EuclideanSpace ℝ (Fin (n + k))) :
     EuclideanSpace ℝ (Fin k) :=
   WithLp.toLp 2 (fun j ↦ z (finSumFinEquiv (Sum.inr j)))
 
@@ -449,7 +463,8 @@ theorem posSemidef_portfolioHessian_diagonal {n : ℕ} (k : ℕ) {d : Fin n → 
 /-- Equality constraint matrix in (`eq:qp`) form for the portfolio optimization problem
 (`main.tex:434-435`): rows encode $F^\top x - y = 0$ ($k$ rows) and $\mathbf{1}^\top x = 1$
 ($1$ row). -/
-@[expose] def portfolioEqMatrix {n k : ℕ} (F : Matrix (Fin n) (Fin k) ℝ) :
+@[expose, nolint defsWithUnderscore] def portfolioEqMatrix {n k : ℕ}
+    (F : Matrix (Fin n) (Fin k) ℝ) :
     Matrix (Fin (k + 1)) (Fin (n + k)) ℝ :=
   Matrix.reindex (finSumFinEquiv (m := k) (n := 1)) finSumFinEquiv
     (Matrix.fromBlocks Fᵀ (-1 : Matrix (Fin k) (Fin k) ℝ)
@@ -457,14 +472,16 @@ theorem posSemidef_portfolioHessian_diagonal {n : ℕ} (k : ℕ) {d : Fin n → 
 
 /-- Equality constraint RHS $\begin{bmatrix} 0_k \\ 1 \end{bmatrix}$ for the portfolio
 optimization problem (`main.tex:434-435`). -/
-@[expose] noncomputable def portfolioEqRhs {k : ℕ} : EuclideanSpace ℝ (Fin (k + 1)) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def portfolioEqRhs {k : ℕ} : EuclideanSpace ℝ (Fin (k + 1)) :=
   WithLp.toLp 2 (fun idx ↦ match finSumFinEquiv.symm idx with
     | Sum.inl _ => 0
     | Sum.inr _ => 1)
 
 /-- Variable lower bounds $0 \le x$ and $-\sum_i |F_{ij}| \le y_j$ automatically satisfied by
 every feasible portfolio vector (`main.tex:434-436`). -/
-@[expose] noncomputable def portfolioLowerBound {n k : ℕ} (F : Matrix (Fin n) (Fin k) ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def portfolioLowerBound {n k : ℕ} (F : Matrix (Fin n) (Fin k) ℝ) :
     EuclideanSpace ℝ (Fin (n + k)) :=
   WithLp.toLp 2 (fun idx ↦ match finSumFinEquiv.symm idx with
     | Sum.inl _ => 0
@@ -472,7 +489,8 @@ every feasible portfolio vector (`main.tex:434-436`). -/
 
 /-- Variable upper bounds $x \le 1$ and $y_j \le \sum_i |F_{ij}|$ automatically satisfied by
 every feasible portfolio vector (`main.tex:434-436`). -/
-@[expose] noncomputable def portfolioUpperBound {n k : ℕ} (F : Matrix (Fin n) (Fin k) ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def portfolioUpperBound {n k : ℕ} (F : Matrix (Fin n) (Fin k) ℝ) :
     EuclideanSpace ℝ (Fin (n + k)) :=
   WithLp.toLp 2 (fun idx ↦ match finSumFinEquiv.symm idx with
     | Sum.inl _ => 1

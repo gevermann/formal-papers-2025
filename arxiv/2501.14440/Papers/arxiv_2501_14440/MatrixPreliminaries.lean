@@ -55,14 +55,14 @@ and explicit trace/product formulas for `partialGradLoss` (Section 3, Eq. 3.4–
 ## Source correspondence
 
 Corresponds to `A07_paper1.tex` (`arXiv:2501.14440v1`):
-- Section 2.1 (`\label{sec:prelim}`, lines 213–240): `matrixFrobNorm_linearGNN_sub_eq_kronecker`,
+- Section 2.1 (lines 213–240): `matrixFrobNorm_linearGNN_sub_eq_kronecker`,
   Example 2.2 (`optimalTrainingLoss_eq_colSpaceProj`), `trainingLoss_ge_optimalLinear`,
   `trainingLoss_inf_eq_optimalLinear_of_le_hidden`.
-- Section 2.2 (lines 277–353): Lemma 2.3 (`\label{lemma:sgmin_sum}`:
+- Section 2.2 (lines 277–353): Lemma 2.3 (lines 277–284:
   `isFullRank_of_matrixFrobNorm_sub_lt`, `minSingularValue_add_ge`), Lemma 2.4
-  (`\label{lemma:sgmin_product}`: `isFullRank_mul`, `minSingularValue_mul_ge`), Lemma 2.5
-  (`\label{lemma:small_singular}`: `smallestPosSingularValue_colSpaceProj_mul_le`).
-- Section 3 (`\label{sec:grad_flow}`, lines 417–450): `contDiff_lossOnWeightVec`,
+  (lines 315–318: `isFullRank_mul`, `minSingularValue_mul_ge`), Lemma 2.5
+  (lines 336–340: `smallestPosSingularValue_colSpaceProj_mul_le`).
+- Section 3 (lines 417–450): `contDiff_lossOnWeightVec`,
   `partialGradLoss_eq`, `gradient_lossOnWeightVec`, Eq. (3.4) (`partialGradLoss_first`), Eq. (3.5)
   (`norm_partialGradLoss_first_sq_ge`).
 -/

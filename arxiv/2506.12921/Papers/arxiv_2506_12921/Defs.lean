@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sukrit Chakraborty, Prasanta Choudhury,
-   Arindam Mukherjee, "Shortest Paths in a Weighted Simplicial Complex", arXiv:2506.12921,
+   Arindam Mukherjee, "Shortest Paths in a Weighted Simplicial Complex", arXiv:2506.12921v1,
    https://arxiv.org/abs/2506.12921. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,12 +30,12 @@ import Mathlib.Tactic.Ring
 # Weighted Simplicial Complexes, Neighbors, and Degrees
 
 This file formalizes Section 2.1 of Chakraborty, Choudhury, and Mukherjee,
-*Shortest Paths in a Weighted Simplicial Complex* (`arXiv:2506.12921`):
+*Shortest Paths in a Weighted Simplicial Complex* (`arXiv:2506.12921v1`):
 
 - Finite abstract simplicial complexes via Mathlib's `AbstractSimplicialComplex` and
   TauCeti's `AbstractSimplicialComplex.dimension` and `AbstractSimplicialComplex.skeleton`.
-- The complete `(d - 1)`-skeleton `d`-complex model (Equation `eqn:complex`).
-- Weighted `d`-complexes (`WeightedDComplex`, Definition 2.2) with real-valued weights on
+- The complete `(d - 1)`-skeleton `d`-complex model (Equation (1), `main.tex:280`).
+- Weighted `d`-complexes (`WeightedDComplex`, Definition 2) with real-valued weights on
   `d`-simplices.
 - Neighbor relation `σ ~ σ'` (`IsNeighbor`), upper-adjacency `SimpleGraph` (`neighborGraph`),
   simplex degree `deg_X(σ)` (`degree`), and neighbor set `S_σ` (`neighborSet`).
@@ -228,7 +228,7 @@ section WeightedComplex
 
 variable {ι : Type*}
 
-/-- A weighted `d`-complex `(X, w)` (Definition 2.2 of `arXiv:2506.12921`): an abstract
+/-- A weighted `d`-complex `(X, w)` (Definition 2 of `arXiv:2506.12921v1`): an abstract
 simplicial complex `complex` together with a real-valued weight function `weight` on its
 `d`-simplices. -/
 @[ext]
@@ -365,7 +365,7 @@ noncomputable def degree (K : AbstractSimplicialComplex ι) [Finite ι] (d : ℕ
   (incidentDSimplices K d σ).card
 
 /-- `deg_X(σ)` equals the indicator sum `∑ τ ∈ X^d, 1_{σ ⊂ τ}` from Section 2.1 of
-`arXiv:2506.12921`. -/
+`arXiv:2506.12921v1`. -/
 theorem degree_eq_sum_indicator (K : AbstractSimplicialComplex ι) [Finite ι] [DecidableEq ι]
     {d : ℕ} (hd : 1 ≤ d) (σ : SimplexOfDim K (d - 1)) :
     degree K d σ = ∑ τ ∈ kSimplices K d, if σ.1 ⊂ τ then 1 else 0 := by
@@ -423,7 +423,7 @@ private theorem erase_mem_simplexOfDim_and_union [DecidableEq ι]
       · exact Or.inr ⟨hxu, hx⟩
   exact ⟨⟨hmem, by omega⟩, hunion⟩
 
-/-- **Neighbor cardinality identity** (Section 2.1 of `arXiv:2506.12921`): for any `d ≥ 1` and
+/-- **Neighbor cardinality identity** (Section 2.1 of `arXiv:2506.12921v1`): for any `d ≥ 1` and
 any `(d - 1)`-simplex `σ`, the number of neighbors of `σ` satisfies `|S_σ| = d * deg_X(σ)`. -/
 theorem card_neighborSet_eq_mul_degree (K : AbstractSimplicialComplex ι) [Finite ι]
     [DecidableEq ι] {d : ℕ} (hd : 1 ≤ d) (σ : SimplexOfDim K (d - 1)) :

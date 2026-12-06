@@ -43,22 +43,24 @@ assumptions (i)–(iii).
 
 Anchored to `problem-statement.tex` (`arXiv:2503.01563v3`,
 2026-05-07):
-- `\label{eq:bilevel-opt-ll}`: `lowerFeasibleSet`, `lowerArgmin`, `lowerOptVal`,
+- Eq. (2) (`problem-statement.tex:16-21`): `lowerFeasibleSet`, `lowerArgmin`, `lowerOptVal`,
   `lowerArgmin_nonempty_and_isCompact`.
-- `\label{eq:bilevel-opt-wo-ccs}`: `UncoupledOptimisticBilevel` and its API.
-- `\label{eq:bilevel-opt}`: `CoupledOptimisticBilevel` and its API (`coupledLowerArgmin`).
-- `\label{eq:bilevel-press-wo-ccs}`, `\label{eq:bilevel-press-wo-ccs:new-ul-set}`:
-  `effectiveUpperSet`, `UncoupledPessimisticBilevel` and its API.
-- `\label{eq:bilevel-press-w-ccs}`, `\label{eq:bilevel-press-w-ccs:cc}`:
-  `CoupledPessimisticBilevel` and its API (`SatisfiesCouplingAt`, `SatisfiesAllCoupling`).
-- `problem-statement.tex` lines 115–124: `SatisfiesStandingAssumptions` on all four structures.
+- Eq. (1) (`problem-statement.tex:8-13`): `UncoupledOptimisticBilevel` and its API.
+- Eq. (3) (`problem-statement.tex:32-37`): `CoupledOptimisticBilevel` and its API
+  (`coupledLowerArgmin`).
+- Eqs. (4)–(5) (`problem-statement.tex:45-54`): `effectiveUpperSet`, `UncoupledPessimisticBilevel`
+  and its API.
+- Eqs. (6a)–(6b) (`problem-statement.tex:63-73`): `CoupledPessimisticBilevel` and its API
+  (`SatisfiesCouplingAt`, `SatisfiesAllCoupling`).
+- Standing Assumption (i)–(iii) (`problem-statement.tex:115-124`): `SatisfiesStandingAssumptions`
+  on all four structures.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01563
 
@@ -133,7 +135,7 @@ private lemma isRationalPolyhedron_ge_system {μ ι : Type*} [Finite μ] [Fintyp
 section LowerLevel
 variable {ι_x ι_y μ_l : Type*} [Fintype ι_x] [Fintype ι_y]
 /-- The $x$-parameterized lower-level feasible set $\{y \mid C x + D y \ge b\}$. -/
-def lowerFeasibleSet (C : Matrix μ_l ι_x ℝ) (D : Matrix μ_l ι_y ℝ) (b : μ_l → ℝ)
+@[expose] def lowerFeasibleSet (C : Matrix μ_l ι_x ℝ) (D : Matrix μ_l ι_y ℝ) (b : μ_l → ℝ)
     (x : ι_x → ℝ) : Set (ι_y → ℝ) := {y | b ≤ C *ᵥ x + D *ᵥ y}
 lemma lowerFeasibleSet_def (C : Matrix μ_l ι_x ℝ) (D : Matrix μ_l ι_y ℝ) (b : μ_l → ℝ)
     (x : ι_x → ℝ) : lowerFeasibleSet C D b x = {y | b ≤ C *ᵥ x + D *ᵥ y} := rfl
@@ -147,7 +149,7 @@ lemma mem_lowerFeasibleSet_iff_sub_le {C : Matrix μ_l ι_x ℝ} {D : Matrix μ_
   simp only [mem_lowerFeasibleSet_iff, Pi.le_def, Pi.sub_apply, Pi.add_apply]
   exact forall_congr' fun _ ↦ sub_le_iff_le_add'.symm
 /-- Optimal solution set $S(x) = \arg\min_y \{ f^\top y \mid C x + D y \ge b \}$. -/
-def lowerArgmin (f : ι_y → ℝ) (C : Matrix μ_l ι_x ℝ) (D : Matrix μ_l ι_y ℝ) (b : μ_l → ℝ)
+@[expose] def lowerArgmin (f : ι_y → ℝ) (C : Matrix μ_l ι_x ℝ) (D : Matrix μ_l ι_y ℝ) (b : μ_l → ℝ)
     (x : ι_x → ℝ) : Set (ι_y → ℝ) :=
   {y ∈ lowerFeasibleSet C D b x | ∀ y' ∈ lowerFeasibleSet C D b x, f ⬝ᵥ y ≤ f ⬝ᵥ y'}
 lemma lowerArgmin_def (f : ι_y → ℝ) (C : Matrix μ_l ι_x ℝ) (D : Matrix μ_l ι_y ℝ) (b : μ_l → ℝ)
@@ -162,7 +164,7 @@ lemma lowerArgmin_subset_lowerFeasibleSet (f : ι_y → ℝ) (C : Matrix μ_l ι
     lowerArgmin f C D b x ⊆ lowerFeasibleSet C D b x := fun _ hy ↦ hy.1
 /-- Optimal value $\varphi(x) = \inf \{ f^\top y \mid C x + D y \ge b \}$ of the lower-level LP.
 Meaningful whenever `lowerArgmin f C D b x` is nonempty. -/
-noncomputable def lowerOptVal (f : ι_y → ℝ) (C : Matrix μ_l ι_x ℝ) (D : Matrix μ_l ι_y ℝ)
+@[expose] noncomputable def lowerOptVal (f : ι_y → ℝ) (C : Matrix μ_l ι_x ℝ) (D : Matrix μ_l ι_y ℝ)
     (b : μ_l → ℝ) (x : ι_x → ℝ) : ℝ := sInf ((f ⬝ᵥ ·) '' lowerFeasibleSet C D b x)
 lemma lowerOptVal_def (f : ι_y → ℝ) (C : Matrix μ_l ι_x ℝ) (D : Matrix μ_l ι_y ℝ)
     (b : μ_l → ℝ) (x : ι_x → ℝ) :
@@ -189,7 +191,7 @@ theorem mem_lowerArgmin_iff_le_lowerOptVal {f : ι_y → ℝ} {C : Matrix μ_l �
   ⟨fun hy ↦ ⟨hy.1, (dotProduct_eq_lowerOptVal_of_mem_lowerArgmin hy).le⟩,
    fun ⟨hy, hle⟩ ↦ ⟨hy, fun _ hy' ↦ hle.trans (lowerOptVal_le_dotProduct_of_mem hane hy')⟩⟩
 /-- Effective upper-level feasible set $\bar{X} = X \cap \{x \mid S(x) \ne \emptyset\}$. -/
-def effectiveUpperSet (X : Set (ι_x → ℝ)) (f : ι_y → ℝ) (C : Matrix μ_l ι_x ℝ)
+@[expose] def effectiveUpperSet (X : Set (ι_x → ℝ)) (f : ι_y → ℝ) (C : Matrix μ_l ι_x ℝ)
     (D : Matrix μ_l ι_y ℝ) (b : μ_l → ℝ) : Set (ι_x → ℝ) :=
   X ∩ {x | (lowerArgmin f C D b x).Nonempty}
 lemma effectiveUpperSet_def (X : Set (ι_x → ℝ)) (f : ι_y → ℝ) (C : Matrix μ_l ι_x ℝ)
@@ -223,7 +225,7 @@ end LowerLevel
 
 section BitSize
 /-- Bit-encoding length of a rational number `q`: `Nat.log2 |q.num| + Nat.log2 q.den + 3`. -/
-def ratEntryBitSize (q : ℚ) : ℕ := Nat.log2 q.num.natAbs + Nat.log2 q.den + 3
+@[expose] def ratEntryBitSize (q : ℚ) : ℕ := Nat.log2 q.num.natAbs + Nat.log2 q.den + 3
 lemma ratEntryBitSize_def (q : ℚ) :
     ratEntryBitSize q = Nat.log2 q.num.natAbs + Nat.log2 q.den + 3 := rfl
 lemma three_le_ratEntryBitSize (q : ℚ) : 3 ≤ ratEntryBitSize q := Nat.le_add_left 3 _
@@ -245,7 +247,8 @@ theorem ratEntryBitSize_two_pow (k : ℕ) : ratEntryBitSize ((2 ^ k : ℕ) : ℚ
   have hnum : (((2 ^ k : ℕ) : ℚ).num).natAbs = 2 ^ k := by rw [Rat.num_natCast, Int.natAbs_natCast]
   rw [hnum, Rat.den_natCast (2 ^ k), Nat.log2_eq_log_two, Nat.log_pow Nat.one_lt_two k]; simp
 /-- Bit-encoding length of a rational vector `v : ι → ℚ`. -/
-def ratVecBitSize {ι : Type*} [Fintype ι] (v : ι → ℚ) : ℕ := ∑ i : ι, ratEntryBitSize (v i)
+@[expose] def ratVecBitSize {ι : Type*} [Fintype ι] (v : ι → ℚ) : ℕ :=
+  ∑ i : ι, ratEntryBitSize (v i)
 lemma ratVecBitSize_def {ι : Type*} [Fintype ι] (v : ι → ℚ) :
     ratVecBitSize v = ∑ i : ι, ratEntryBitSize (v i) := rfl
 lemma ratEntryBitSize_le_ratVecBitSize {ι : Type*} [Fintype ι] (v : ι → ℚ) (i : ι) :
@@ -253,7 +256,7 @@ lemma ratEntryBitSize_le_ratVecBitSize {ι : Type*} [Fintype ι] (v : ι → ℚ
   Finset.single_le_sum (f := fun j ↦ ratEntryBitSize (v j)) (fun _ _ ↦ Nat.zero_le _)
     (Finset.mem_univ i)
 /-- Bit-encoding length of a rational matrix `M : Matrix μ ι ℚ`. -/
-def ratMatBitSize {μ ι : Type*} [Fintype μ] [Fintype ι] (M : Matrix μ ι ℚ) : ℕ :=
+@[expose] def ratMatBitSize {μ ι : Type*} [Fintype μ] [Fintype ι] (M : Matrix μ ι ℚ) : ℕ :=
   ∑ i : μ, ∑ j : ι, ratEntryBitSize (M i j)
 lemma ratMatBitSize_def {μ ι : Type*} [Fintype μ] [Fintype ι] (M : Matrix μ ι ℚ) :
     ratMatBitSize M = ∑ i : μ, ∑ j : ι, ratEntryBitSize (M i j) := rfl
@@ -264,7 +267,7 @@ lemma ratEntryBitSize_le_ratMatBitSize {μ ι : Type*} [Fintype μ] [Fintype ι]
     (Finset.single_le_sum (f := fun i' ↦ ∑ j' : ι, ratEntryBitSize (M i' j'))
       (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i))
 /-- Product of all denominators in a rational vector `v : ι → ℚ`. -/
-def ratVecDenomProd {ι : Type*} [Fintype ι] (v : ι → ℚ) : ℕ := ∏ i : ι, (v i).den
+@[expose] def ratVecDenomProd {ι : Type*} [Fintype ι] (v : ι → ℚ) : ℕ := ∏ i : ι, (v i).den
 lemma ratVecDenomProd_def {ι : Type*} [Fintype ι] (v : ι → ℚ) :
     ratVecDenomProd v = ∏ i : ι, (v i).den := rfl
 lemma ratVecDenomProd_pos {ι : Type*} [Fintype ι] (v : ι → ℚ) : 0 < ratVecDenomProd v :=
@@ -277,7 +280,7 @@ theorem ratVecDenomProd_le_two_pow_ratVecBitSize {ι : Type*} [Fintype ι] (v : 
   rw [ratVecDenomProd_def, ratVecBitSize_def, ← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_le_prod fun i _ ↦ (den_lt_two_pow_ratEntryBitSize (v i)).le
 /-- Product of all denominators in a rational matrix `M : Matrix μ ι ℚ`. -/
-def ratMatDenomProd {μ ι : Type*} [Fintype μ] [Fintype ι] (M : Matrix μ ι ℚ) : ℕ :=
+@[expose] def ratMatDenomProd {μ ι : Type*} [Fintype μ] [Fintype ι] (M : Matrix μ ι ℚ) : ℕ :=
   ∏ i : μ, ∏ j : ι, (M i j).den
 lemma ratMatDenomProd_def {μ ι : Type*} [Fintype μ] [Fintype ι] (M : Matrix μ ι ℚ) :
     ratMatDenomProd M = ∏ i : μ, ∏ j : ι, (M i j).den := rfl
@@ -295,7 +298,7 @@ theorem ratMatDenomProd_le_two_pow_ratMatBitSize {μ ι : Type*} [Fintype μ] [F
   rw [← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_le_prod fun j _ ↦ (den_lt_two_pow_ratEntryBitSize (M i j)).le
 /-- Scale a rational number `q` by a common multiple `Q : ℕ` of its denominator. -/
-def scaleRatToInt (Q : ℕ) (q : ℚ) : ℤ := q.num * ((Q / q.den : ℕ) : ℤ)
+@[expose] def scaleRatToInt (Q : ℕ) (q : ℚ) : ℤ := q.num * ((Q / q.den : ℕ) : ℤ)
 lemma scaleRatToInt_def (Q : ℕ) (q : ℚ) :
     scaleRatToInt Q q = q.num * ((Q / q.den : ℕ) : ℤ) := rfl
 /-- Whenever `q.den ∣ Q`, casting `scaleRatToInt Q q` to `ℝ` equals `(Q : ℝ) * (q : ℝ)`. -/
@@ -347,12 +350,13 @@ namespace UncoupledOptimisticBilevel
 section Map
 variable {ι_x ι_y μ_u μ_l R S : Type*}
 /-- Map all matrix and vector entries of an `UncoupledOptimisticBilevel` problem by `φ`. -/
-@[simps -fullyApplied] def map (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l R) (φ : R → S) :
+@[expose, simps -fullyApplied]
+def map (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l R) (φ : R → S) :
     UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l S where
   G := P.G.map φ; g := fun i ↦ φ (P.g i); c := fun i ↦ φ (P.c i); d := fun i ↦ φ (P.d i)
   f := fun i ↦ φ (P.f i); C := P.C.map φ; D := P.D.map φ; b := fun i ↦ φ (P.b i)
 /-- Cast a rational `UncoupledOptimisticBilevel` problem to `ℝ`. -/
-@[simps! -fullyApplied G g c d f C D b]
+@[expose, simps! -fullyApplied G g c d f C D b]
 def toReal (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℚ) :
     UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ := P.map (Rat.cast : ℚ → ℝ)
 lemma toReal_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℚ) :
@@ -362,7 +366,7 @@ end Map
 section UpperAPI
 variable {ι_x ι_y μ_u μ_l : Type*} [Fintype ι_x]
 /-- The upper-level polyhedron $X = \{ x \mid G x \ge g \}$. -/
-def upperSet (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def upperSet (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) : Set (ι_x → ℝ) :=
   {x | P.g ≤ P.G *ᵥ x}
 lemma upperSet_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
     P.upperSet = {x | P.g ≤ P.G *ᵥ x} := rfl
@@ -378,14 +382,14 @@ end UpperAPI
 section RealAPI
 variable {ι_x ι_y μ_u μ_l : Type*} [Fintype ι_x] [Fintype ι_y]
 /-- Lower-level feasible set at leader decision `x`. -/
-def lowerFeasible (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
+@[expose] def lowerFeasible (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     Set (ι_y → ℝ) := lowerFeasibleSet P.C P.D P.b x
 lemma lowerFeasible_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     P.lowerFeasible x = lowerFeasibleSet P.C P.D P.b x := rfl
 @[simp, grind =] lemma mem_lowerFeasible_iff {P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ}
     {x : ι_x → ℝ} {y : ι_y → ℝ} : y ∈ P.lowerFeasible x ↔ P.b ≤ P.C *ᵥ x + P.D *ᵥ y := Iff.rfl
 /-- Lower-level optimal solution set $S(x)$. -/
-def lowerArgmin (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
+@[expose] def lowerArgmin (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     Set (ι_y → ℝ) := Papers.arxiv_2503_01563.lowerArgmin P.f P.C P.D P.b x
 lemma lowerArgmin_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     P.lowerArgmin x = Papers.arxiv_2503_01563.lowerArgmin P.f P.C P.D P.b x := rfl
@@ -393,7 +397,8 @@ lemma lowerArgmin_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (
     {x : ι_x → ℝ} {y : ι_y → ℝ} : y ∈ P.lowerArgmin x ↔
       y ∈ P.lowerFeasible x ∧ ∀ y' ∈ P.lowerFeasible x, P.f ⬝ᵥ y ≤ P.f ⬝ᵥ y' := Iff.rfl
 /-- Effective upper-level set $\bar{X} = X \cap \{ x \mid S(x) \ne \emptyset \}$. -/
-def effectiveUpperSet (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def effectiveUpperSet (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
+    Set (ι_x → ℝ) :=
   Papers.arxiv_2503_01563.effectiveUpperSet P.upperSet P.f P.C P.D P.b
 lemma effectiveUpperSet_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
     P.effectiveUpperSet =
@@ -402,7 +407,7 @@ lemma effectiveUpperSet_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l 
     {P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ} {x : ι_x → ℝ} :
     x ∈ P.effectiveUpperSet ↔ x ∈ P.upperSet ∧ (P.lowerArgmin x).Nonempty := Iff.rfl
 /-- Bilevel feasibility for an optimistic problem without coupling constraints. -/
-def IsFeasible (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) : Prop :=
+@[expose] def IsFeasible (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) : Prop :=
   x ∈ P.upperSet ∧ (P.lowerArgmin x).Nonempty ∧ BddBelow ((P.d ⬝ᵥ ·) '' P.lowerArgmin x)
 lemma isFeasible_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     P.IsFeasible x = (x ∈ P.upperSet ∧ (P.lowerArgmin x).Nonempty ∧
@@ -411,8 +416,8 @@ lemma isFeasible_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x
     {x : ι_x → ℝ} : P.IsFeasible x ↔ x ∈ P.upperSet ∧ (P.lowerArgmin x).Nonempty ∧
       BddBelow ((P.d ⬝ᵥ ·) '' P.lowerArgmin x) := Iff.rfl
 /-- Optimistic upper-level objective $c^\top x + \inf_{y \in S(x)} d^\top y$. -/
-noncomputable def objective (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
-    ℝ := P.c ⬝ᵥ x + sInf ((P.d ⬝ᵥ ·) '' P.lowerArgmin x)
+@[expose] noncomputable def objective (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ)
+    (x : ι_x → ℝ) : ℝ := P.c ⬝ᵥ x + sInf ((P.d ⬝ᵥ ·) '' P.lowerArgmin x)
 lemma objective_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     P.objective x = P.c ⬝ᵥ x + sInf ((P.d ⬝ᵥ ·) '' P.lowerArgmin x) := rfl
 /-- Guarded lower bound for `UncoupledOptimisticBilevel.objective`. -/
@@ -438,7 +443,8 @@ theorem isFeasible_and_exists_attains_of_isCompact
   exact ⟨⟨hx, hane, ⟨P.d ⬝ᵥ y, Set.forall_mem_image.mpr hmin⟩⟩, y, hy,
     objective_eq_of_isMin hy hmin, hmin⟩
 /-- Global optimality for an optimistic bilevel problem without coupling constraints. -/
-def IsGloballyOptimal (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) : Prop :=
+@[expose] def IsGloballyOptimal (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ)
+    (x : ι_x → ℝ) : Prop :=
   P.IsFeasible x ∧ ∀ x', P.IsFeasible x' → P.objective x ≤ P.objective x'
 lemma isGloballyOptimal_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     P.IsGloballyOptimal x =
@@ -447,19 +453,20 @@ lemma isGloballyOptimal_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l 
     {x : ι_x → ℝ} : P.IsGloballyOptimal x ↔
       P.IsFeasible x ∧ ∀ x', P.IsFeasible x' → P.objective x ≤ P.objective x' := Iff.rfl
 /-- Set of globally optimal leader decisions of `P`. -/
-def globalOptima (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def globalOptima (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) : Set (ι_x → ℝ) :=
   {x | P.IsGloballyOptimal x}
 lemma globalOptima_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
     P.globalOptima = {x | P.IsGloballyOptimal x} := rfl
 @[simp, grind =] lemma mem_globalOptima_iff {P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ}
     {x : ι_x → ℝ} : x ∈ P.globalOptima ↔ P.IsGloballyOptimal x := Iff.rfl
 /-- Real-valued optimal objective value of `P`. Meaningful when feasible and bounded below. -/
-noncomputable def optValue (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) : ℝ :=
+@[expose] noncomputable def optValue (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) : ℝ :=
   sInf (P.objective '' {x | P.IsFeasible x})
 lemma optValue_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
     P.optValue = sInf (P.objective '' {x | P.IsFeasible x}) := rfl
 /-- Extended-real optimal objective value of `P` in `EReal`. -/
-noncomputable def optValueEReal (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) : EReal :=
+@[expose] noncomputable def optValueEReal (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
+    EReal :=
   sInf ((fun x ↦ (P.objective x : EReal)) '' {x | P.IsFeasible x})
 lemma optValueEReal_def (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
     P.optValueEReal = sInf ((fun x ↦ (P.objective x : EReal)) '' {x | P.IsFeasible x}) := rfl
@@ -477,7 +484,7 @@ end RealAPI
 section RatAPI
 variable {ι_x ι_y μ_u μ_l : Type*} [Fintype ι_x] [Fintype ι_y] [Fintype μ_u] [Fintype μ_l]
 /-- Total bit-encoding length of a rational `UncoupledOptimisticBilevel` instance. -/
-def bitSize (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℚ) : ℕ :=
+@[expose] def bitSize (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℚ) : ℕ :=
   Fintype.card ι_x + Fintype.card ι_y + Fintype.card μ_u + Fintype.card μ_l + 2 +
     ratMatBitSize P.G + ratVecBitSize P.g + ratVecBitSize P.c + ratVecBitSize P.d +
     ratVecBitSize P.f + ratMatBitSize P.C + ratMatBitSize P.D + ratVecBitSize P.b
@@ -495,7 +502,8 @@ end RatAPI
 section StandingAssumptions
 variable {ι_x ι_y μ_u μ_l : Type*} [Fintype ι_x] [Fintype ι_y]
 /-- Standing assumptions (i)–(iii) for a rational `UncoupledOptimisticBilevel` problem. -/
-def SatisfiesStandingAssumptions (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℚ) : Prop :=
+@[expose] def SatisfiesStandingAssumptions (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l ℚ) :
+    Prop :=
   (∀ x ∈ P.toReal.upperSet,
     (P.toReal.lowerFeasible x).Nonempty ∧ IsCompact (P.toReal.lowerFeasible x)) ∧
   P.toReal.upperSet.Nonempty ∧ BddBelow (P.toReal.objective '' P.toReal.upperSet)
@@ -569,13 +577,14 @@ namespace CoupledOptimisticBilevel
 section Map
 variable {ι_x ι_y μ_u μ_c μ_l R S : Type*}
 /-- Map all matrix and vector entries of a `CoupledOptimisticBilevel` problem by `φ`. -/
-@[simps -fullyApplied] def map (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l R) (φ : R → S) :
+@[expose, simps -fullyApplied]
+def map (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l R) (φ : R → S) :
     CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l S where
   G := P.G.map φ; g := fun i ↦ φ (P.g i); c := fun i ↦ φ (P.c i); d := fun i ↦ φ (P.d i)
   f := fun i ↦ φ (P.f i); A := P.A.map φ; B := P.B.map φ; a := fun i ↦ φ (P.a i)
   C := P.C.map φ; D := P.D.map φ; b := fun i ↦ φ (P.b i)
 /-- Cast a rational `CoupledOptimisticBilevel` problem to `ℝ`. -/
-@[simps! -fullyApplied G g c d f A B a C D b]
+@[expose, simps! -fullyApplied G g c d f A B a C D b]
 def toReal (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) :
     CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ := P.map (Rat.cast : ℚ → ℝ)
 lemma toReal_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) :
@@ -585,7 +594,7 @@ end Map
 section UpperAPI
 variable {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype ι_x]
 /-- The upper-level polyhedron $X = \{ x \mid G x \ge g \}$. -/
-def upperSet (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def upperSet (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : Set (ι_x → ℝ) :=
   {x | P.g ≤ P.G *ᵥ x}
 lemma upperSet_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
     P.upperSet = {x | P.g ≤ P.G *ᵥ x} := rfl
@@ -601,14 +610,14 @@ end UpperAPI
 section RealAPI
 variable {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype ι_x] [Fintype ι_y]
 /-- Lower-level feasible set at leader decision `x`. -/
-def lowerFeasible (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
+@[expose] def lowerFeasible (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     Set (ι_y → ℝ) := lowerFeasibleSet P.C P.D P.b x
 lemma lowerFeasible_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     P.lowerFeasible x = lowerFeasibleSet P.C P.D P.b x := rfl
 @[simp, grind =] lemma mem_lowerFeasible_iff {P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ}
     {x : ι_x → ℝ} {y : ι_y → ℝ} : y ∈ P.lowerFeasible x ↔ P.b ≤ P.C *ᵥ x + P.D *ᵥ y := Iff.rfl
 /-- Lower-level optimal solution set $S(x)$. -/
-def lowerArgmin (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
+@[expose] def lowerArgmin (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     Set (ι_y → ℝ) := Papers.arxiv_2503_01563.lowerArgmin P.f P.C P.D P.b x
 lemma lowerArgmin_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     P.lowerArgmin x = Papers.arxiv_2503_01563.lowerArgmin P.f P.C P.D P.b x := rfl
@@ -616,7 +625,8 @@ lemma lowerArgmin_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ
     {x : ι_x → ℝ} {y : ι_y → ℝ} : y ∈ P.lowerArgmin x ↔
       y ∈ P.lowerFeasible x ∧ ∀ y' ∈ P.lowerFeasible x, P.f ⬝ᵥ y ≤ P.f ⬝ᵥ y' := Iff.rfl
 /-- Effective upper-level set $\bar{X} = X \cap \{ x \mid S(x) \ne \emptyset \}$. -/
-def effectiveUpperSet (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def effectiveUpperSet (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
+    Set (ι_x → ℝ) :=
   Papers.arxiv_2503_01563.effectiveUpperSet P.upperSet P.f P.C P.D P.b
 lemma effectiveUpperSet_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
     P.effectiveUpperSet =
@@ -625,7 +635,8 @@ lemma effectiveUpperSet_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ
     {P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ} {x : ι_x → ℝ} :
     x ∈ P.effectiveUpperSet ↔ x ∈ P.upperSet ∧ (P.lowerArgmin x).Nonempty := Iff.rfl
 /-- Optimal follower reactions satisfying the coupling constraints. -/
-def coupledLowerArgmin (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
+@[expose] def coupledLowerArgmin (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
+    (x : ι_x → ℝ) :
     Set (ι_y → ℝ) := {y ∈ P.lowerArgmin x | P.a ≤ P.A *ᵥ x + P.B *ᵥ y}
 lemma coupledLowerArgmin_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     P.coupledLowerArgmin x = {y ∈ P.lowerArgmin x | P.a ≤ P.A *ᵥ x + P.B *ᵥ y} := rfl
@@ -643,7 +654,8 @@ theorem isCompact_coupledLowerArgmin {P : CoupledOptimisticBilevel ι_x ι_y μ_
   exact hKS.inter_right <| heq ▸ isClosed_iInter fun i ↦
     isClosed_le continuous_const (continuous_const.add (continuous_dotProduct_left (P.B i)))
 /-- Bilevel feasibility for a coupled optimistic problem. -/
-def IsFeasible (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) : Prop :=
+@[expose] def IsFeasible (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
+    Prop :=
   x ∈ P.upperSet ∧ (P.coupledLowerArgmin x).Nonempty ∧
     BddBelow ((P.d ⬝ᵥ ·) '' P.coupledLowerArgmin x)
 lemma isFeasible_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
@@ -654,8 +666,8 @@ lemma isFeasible_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
       BddBelow ((P.d ⬝ᵥ ·) '' P.coupledLowerArgmin x) := Iff.rfl
 /-- Coupled optimistic upper-level objective
 $c^\top x + \inf \{ d^\top y \mid y \in S(x),\ A x + B y \ge a \}$. -/
-noncomputable def objective (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
-    ℝ := P.c ⬝ᵥ x + sInf ((P.d ⬝ᵥ ·) '' P.coupledLowerArgmin x)
+@[expose] noncomputable def objective (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
+    (x : ι_x → ℝ) : ℝ := P.c ⬝ᵥ x + sInf ((P.d ⬝ᵥ ·) '' P.coupledLowerArgmin x)
 lemma objective_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     P.objective x = P.c ⬝ᵥ x + sInf ((P.d ⬝ᵥ ·) '' P.coupledLowerArgmin x) := rfl
 /-- Guarded lower bound for `CoupledOptimisticBilevel.objective`. -/
@@ -682,7 +694,8 @@ theorem isFeasible_and_exists_attains_of_isCompact
   exact ⟨⟨hx, hcne, ⟨P.d ⬝ᵥ y, Set.forall_mem_image.mpr hmin⟩⟩, y, hy,
     objective_eq_of_isMin hy hmin, hmin⟩
 /-- Global optimality for a coupled optimistic bilevel problem. -/
-def IsGloballyOptimal (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) : Prop :=
+@[expose] def IsGloballyOptimal (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
+    (x : ι_x → ℝ) : Prop :=
   P.IsFeasible x ∧ ∀ x', P.IsFeasible x' → P.objective x ≤ P.objective x'
 lemma isGloballyOptimal_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     P.IsGloballyOptimal x =
@@ -691,19 +704,21 @@ lemma isGloballyOptimal_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ
     {x : ι_x → ℝ} : P.IsGloballyOptimal x ↔
       P.IsFeasible x ∧ ∀ x', P.IsFeasible x' → P.objective x ≤ P.objective x' := Iff.rfl
 /-- Set of globally optimal leader decisions of `P`. -/
-def globalOptima (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def globalOptima (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
+    Set (ι_x → ℝ) :=
   {x | P.IsGloballyOptimal x}
 lemma globalOptima_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
     P.globalOptima = {x | P.IsGloballyOptimal x} := rfl
 @[simp, grind =] lemma mem_globalOptima_iff {P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ}
     {x : ι_x → ℝ} : x ∈ P.globalOptima ↔ P.IsGloballyOptimal x := Iff.rfl
 /-- Real-valued optimal objective value of `P`. Meaningful when feasible and bounded below. -/
-noncomputable def optValue (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : ℝ :=
+@[expose] noncomputable def optValue (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : ℝ :=
   sInf (P.objective '' {x | P.IsFeasible x})
 lemma optValue_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
     P.optValue = sInf (P.objective '' {x | P.IsFeasible x}) := rfl
 /-- Extended-real optimal objective value of `P` in `EReal`. -/
-noncomputable def optValueEReal (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : EReal :=
+@[expose] noncomputable def optValueEReal (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
+    EReal :=
   sInf ((fun x ↦ (P.objective x : EReal)) '' {x | P.IsFeasible x})
 lemma optValueEReal_def (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
     P.optValueEReal = sInf ((fun x ↦ (P.objective x : EReal)) '' {x | P.IsFeasible x}) := rfl
@@ -722,7 +737,7 @@ section RatAPI
 variable {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype ι_x] [Fintype ι_y] [Fintype μ_u] [Fintype μ_c]
   [Fintype μ_l]
 /-- Total bit-encoding length of a rational `CoupledOptimisticBilevel` instance. -/
-def bitSize (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) : ℕ :=
+@[expose] def bitSize (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) : ℕ :=
   Fintype.card ι_x + Fintype.card ι_y + Fintype.card μ_u + Fintype.card μ_c +
     Fintype.card μ_l + 2 +
     ratMatBitSize P.G + ratVecBitSize P.g + ratVecBitSize P.c + ratVecBitSize P.d +
@@ -749,7 +764,8 @@ variable {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype ι_x] [Fintype ι_y]
 polyhedron, and (iii) the coupled upper-level objective `P.toReal.objective` is bounded from
 below on the bilevel feasible set `{x | P.toReal.IsFeasible x}` (where the extended-real
 coupled objective takes value $+\infty$ outside the bilevel feasible set). -/
-def SatisfiesStandingAssumptions (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) : Prop :=
+@[expose] def SatisfiesStandingAssumptions
+    (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) : Prop :=
   (∀ x ∈ P.toReal.upperSet,
     (P.toReal.lowerFeasible x).Nonempty ∧ IsCompact (P.toReal.lowerFeasible x)) ∧
   P.toReal.upperSet.Nonempty ∧
@@ -822,12 +838,13 @@ namespace UncoupledPessimisticBilevel
 section Map
 variable {ι_x ι_y μ_u μ_l R S : Type*}
 /-- Map all matrix and vector entries of an `UncoupledPessimisticBilevel` problem by `φ`. -/
-@[simps -fullyApplied] def map (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l R) (φ : R → S) :
+@[expose, simps -fullyApplied]
+def map (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l R) (φ : R → S) :
     UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l S where
   G := P.G.map φ; g := fun i ↦ φ (P.g i); c := fun i ↦ φ (P.c i); d := fun i ↦ φ (P.d i)
   f := fun i ↦ φ (P.f i); C := P.C.map φ; D := P.D.map φ; b := fun i ↦ φ (P.b i)
 /-- Cast a rational `UncoupledPessimisticBilevel` problem to `ℝ`. -/
-@[simps! -fullyApplied G g c d f C D b]
+@[expose, simps! -fullyApplied G g c d f C D b]
 def toReal (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℚ) :
     UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ := P.map (Rat.cast : ℚ → ℝ)
 lemma toReal_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℚ) :
@@ -837,7 +854,7 @@ end Map
 section UpperAPI
 variable {ι_x ι_y μ_u μ_l : Type*} [Fintype ι_x]
 /-- The upper-level polyhedron $X = \{ x \mid G x \ge g \}$. -/
-def upperSet (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def upperSet (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) : Set (ι_x → ℝ) :=
   {x | P.g ≤ P.G *ᵥ x}
 lemma upperSet_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
     P.upperSet = {x | P.g ≤ P.G *ᵥ x} := rfl
@@ -853,14 +870,14 @@ end UpperAPI
 section RealAPI
 variable {ι_x ι_y μ_u μ_l : Type*} [Fintype ι_x] [Fintype ι_y]
 /-- Lower-level feasible set at leader decision `x`. -/
-def lowerFeasible (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
+@[expose] def lowerFeasible (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     Set (ι_y → ℝ) := lowerFeasibleSet P.C P.D P.b x
 lemma lowerFeasible_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     P.lowerFeasible x = lowerFeasibleSet P.C P.D P.b x := rfl
 @[simp, grind =] lemma mem_lowerFeasible_iff {P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ}
     {x : ι_x → ℝ} {y : ι_y → ℝ} : y ∈ P.lowerFeasible x ↔ P.b ≤ P.C *ᵥ x + P.D *ᵥ y := Iff.rfl
 /-- Lower-level optimal solution set $S(x)$. -/
-def lowerArgmin (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
+@[expose] def lowerArgmin (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     Set (ι_y → ℝ) := Papers.arxiv_2503_01563.lowerArgmin P.f P.C P.D P.b x
 lemma lowerArgmin_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     P.lowerArgmin x = Papers.arxiv_2503_01563.lowerArgmin P.f P.C P.D P.b x := rfl
@@ -868,7 +885,8 @@ lemma lowerArgmin_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) 
     {x : ι_x → ℝ} {y : ι_y → ℝ} : y ∈ P.lowerArgmin x ↔
       y ∈ P.lowerFeasible x ∧ ∀ y' ∈ P.lowerFeasible x, P.f ⬝ᵥ y ≤ P.f ⬝ᵥ y' := Iff.rfl
 /-- Effective upper-level set $\bar{X} = X \cap \{ x \mid S(x) \ne \emptyset \}$. -/
-def effectiveUpperSet (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def effectiveUpperSet (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
+    Set (ι_x → ℝ) :=
   Papers.arxiv_2503_01563.effectiveUpperSet P.upperSet P.f P.C P.D P.b
 lemma effectiveUpperSet_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
     P.effectiveUpperSet =
@@ -877,7 +895,8 @@ lemma effectiveUpperSet_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l
     {P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ} {x : ι_x → ℝ} :
     x ∈ P.effectiveUpperSet ↔ x ∈ P.upperSet ∧ (P.lowerArgmin x).Nonempty := Iff.rfl
 /-- Bilevel feasibility for a pessimistic problem without coupling constraints. -/
-def IsFeasible (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) : Prop :=
+@[expose] def IsFeasible (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
+    Prop :=
   x ∈ P.effectiveUpperSet ∧ BddAbove ((P.d ⬝ᵥ ·) '' P.lowerArgmin x)
 lemma isFeasible_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     P.IsFeasible x = (x ∈ P.effectiveUpperSet ∧ BddAbove ((P.d ⬝ᵥ ·) '' P.lowerArgmin x)) := rfl
@@ -885,8 +904,8 @@ lemma isFeasible_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (
     {x : ι_x → ℝ} : P.IsFeasible x ↔
       x ∈ P.effectiveUpperSet ∧ BddAbove ((P.d ⬝ᵥ ·) '' P.lowerArgmin x) := Iff.rfl
 /-- Pessimistic upper-level objective $c^\top x + \sup_{y \in S(x)} d^\top y$. -/
-noncomputable def objective (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
-    ℝ := P.c ⬝ᵥ x + sSup ((P.d ⬝ᵥ ·) '' P.lowerArgmin x)
+@[expose] noncomputable def objective (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ)
+    (x : ι_x → ℝ) : ℝ := P.c ⬝ᵥ x + sSup ((P.d ⬝ᵥ ·) '' P.lowerArgmin x)
 lemma objective_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     P.objective x = P.c ⬝ᵥ x + sSup ((P.d ⬝ᵥ ·) '' P.lowerArgmin x) := rfl
 /-- Guarded upper bound for `UncoupledPessimisticBilevel.objective`. -/
@@ -912,7 +931,8 @@ theorem isFeasible_and_exists_attains_of_isCompact
   exact ⟨⟨⟨hx, hane⟩, ⟨P.d ⬝ᵥ y, Set.forall_mem_image.mpr hmax⟩⟩, y, hy,
     objective_eq_of_isMax hy hmax, hmax⟩
 /-- Global optimality for a pessimistic bilevel problem without coupling constraints. -/
-def IsGloballyOptimal (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) : Prop :=
+@[expose] def IsGloballyOptimal (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ)
+    (x : ι_x → ℝ) : Prop :=
   P.IsFeasible x ∧ ∀ x', P.IsFeasible x' → P.objective x ≤ P.objective x'
 lemma isGloballyOptimal_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) (x : ι_x → ℝ) :
     P.IsGloballyOptimal x =
@@ -921,19 +941,21 @@ lemma isGloballyOptimal_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l
     {x : ι_x → ℝ} : P.IsGloballyOptimal x ↔
       P.IsFeasible x ∧ ∀ x', P.IsFeasible x' → P.objective x ≤ P.objective x' := Iff.rfl
 /-- Set of globally optimal leader decisions of `P`. -/
-def globalOptima (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def globalOptima (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
+    Set (ι_x → ℝ) :=
   {x | P.IsGloballyOptimal x}
 lemma globalOptima_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
     P.globalOptima = {x | P.IsGloballyOptimal x} := rfl
 @[simp, grind =] lemma mem_globalOptima_iff {P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ}
     {x : ι_x → ℝ} : x ∈ P.globalOptima ↔ P.IsGloballyOptimal x := Iff.rfl
 /-- Real-valued optimal objective value of `P`. Meaningful when feasible and bounded below. -/
-noncomputable def optValue (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) : ℝ :=
+@[expose] noncomputable def optValue (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) : ℝ :=
   sInf (P.objective '' {x | P.IsFeasible x})
 lemma optValue_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
     P.optValue = sInf (P.objective '' {x | P.IsFeasible x}) := rfl
 /-- Extended-real optimal objective value of `P` in `EReal`. -/
-noncomputable def optValueEReal (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) : EReal :=
+@[expose] noncomputable def optValueEReal (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
+    EReal :=
   sInf ((fun x ↦ (P.objective x : EReal)) '' {x | P.IsFeasible x})
 lemma optValueEReal_def (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℝ) :
     P.optValueEReal = sInf ((fun x ↦ (P.objective x : EReal)) '' {x | P.IsFeasible x}) := rfl
@@ -951,7 +973,7 @@ end RealAPI
 section RatAPI
 variable {ι_x ι_y μ_u μ_l : Type*} [Fintype ι_x] [Fintype ι_y] [Fintype μ_u] [Fintype μ_l]
 /-- Total bit-encoding length of a rational `UncoupledPessimisticBilevel` instance. -/
-def bitSize (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℚ) : ℕ :=
+@[expose] def bitSize (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℚ) : ℕ :=
   Fintype.card ι_x + Fintype.card ι_y + Fintype.card μ_u + Fintype.card μ_l + 2 +
     ratMatBitSize P.G + ratVecBitSize P.g + ratVecBitSize P.c + ratVecBitSize P.d +
     ratVecBitSize P.f + ratMatBitSize P.C + ratMatBitSize P.D + ratVecBitSize P.b
@@ -969,7 +991,8 @@ end RatAPI
 section StandingAssumptions
 variable {ι_x ι_y μ_u μ_l : Type*} [Fintype ι_x] [Fintype ι_y]
 /-- Standing assumptions (i)–(iii) for a rational `UncoupledPessimisticBilevel` problem. -/
-def SatisfiesStandingAssumptions (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℚ) : Prop :=
+@[expose] def SatisfiesStandingAssumptions (P : UncoupledPessimisticBilevel ι_x ι_y μ_u μ_l ℚ) :
+    Prop :=
   (∀ x ∈ P.toReal.upperSet,
     (P.toReal.lowerFeasible x).Nonempty ∧ IsCompact (P.toReal.lowerFeasible x)) ∧
   P.toReal.upperSet.Nonempty ∧ BddBelow (P.toReal.objective '' P.toReal.upperSet)
@@ -1025,13 +1048,14 @@ namespace CoupledPessimisticBilevel
 section Map
 variable {ι_x ι_y μ_u μ_c μ_l R S : Type*}
 /-- Map all matrix and vector entries of a `CoupledPessimisticBilevel` problem by `φ`. -/
-@[simps -fullyApplied] def map (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l R) (φ : R → S) :
+@[expose, simps -fullyApplied]
+def map (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l R) (φ : R → S) :
     CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l S where
   G := P.G.map φ; g := fun i ↦ φ (P.g i); c := fun i ↦ φ (P.c i); f := fun i ↦ φ (P.f i)
   A := P.A.map φ; B := P.B.map φ; a := fun i ↦ φ (P.a i)
   C := P.C.map φ; D := P.D.map φ; b := fun i ↦ φ (P.b i)
 /-- Cast a rational `CoupledPessimisticBilevel` problem to `ℝ`. -/
-@[simps! -fullyApplied G g c f A B a C D b]
+@[expose, simps! -fullyApplied G g c f A B a C D b]
 def toReal (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) :
     CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ := P.map (Rat.cast : ℚ → ℝ)
 lemma toReal_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) :
@@ -1041,7 +1065,7 @@ end Map
 section UpperAPI
 variable {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype ι_x]
 /-- The upper-level polyhedron $X = \{ x \mid G x \ge g \}$. -/
-def upperSet (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def upperSet (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : Set (ι_x → ℝ) :=
   {x | P.g ≤ P.G *ᵥ x}
 lemma upperSet_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
     P.upperSet = {x | P.g ≤ P.G *ᵥ x} := rfl
@@ -1053,7 +1077,8 @@ theorem isRationalPolyhedron_upperSet [Finite μ_u]
     TauCeti.IsRationalPolyhedron (Pi.isIntegralLatticeInt ι_x) P.toReal.upperSet :=
   isRationalPolyhedron_ge_system P.G P.g
 /-- Leader-only objective $F_{\mathrm{pc}}(x) = c^\top x$. -/
-def objective (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) : ℝ := P.c ⬝ᵥ x
+@[expose] def objective (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
+    ℝ := P.c ⬝ᵥ x
 lemma objective_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     P.objective x = P.c ⬝ᵥ x := rfl
 @[simp, grind =] lemma objective_apply (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
@@ -1063,14 +1088,14 @@ end UpperAPI
 section RealAPI
 variable {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype ι_x] [Fintype ι_y]
 /-- Lower-level feasible set at leader decision `x`. -/
-def lowerFeasible (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
+@[expose] def lowerFeasible (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     Set (ι_y → ℝ) := lowerFeasibleSet P.C P.D P.b x
 lemma lowerFeasible_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     P.lowerFeasible x = lowerFeasibleSet P.C P.D P.b x := rfl
 @[simp, grind =] lemma mem_lowerFeasible_iff {P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ}
     {x : ι_x → ℝ} {y : ι_y → ℝ} : y ∈ P.lowerFeasible x ↔ P.b ≤ P.C *ᵥ x + P.D *ᵥ y := Iff.rfl
 /-- Lower-level optimal solution set $S(x)$. -/
-def lowerArgmin (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
+@[expose] def lowerArgmin (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     Set (ι_y → ℝ) := Papers.arxiv_2503_01563.lowerArgmin P.f P.C P.D P.b x
 lemma lowerArgmin_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     P.lowerArgmin x = Papers.arxiv_2503_01563.lowerArgmin P.f P.C P.D P.b x := rfl
@@ -1078,7 +1103,8 @@ lemma lowerArgmin_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l �
     {x : ι_x → ℝ} {y : ι_y → ℝ} : y ∈ P.lowerArgmin x ↔
       y ∈ P.lowerFeasible x ∧ ∀ y' ∈ P.lowerFeasible x, P.f ⬝ᵥ y ≤ P.f ⬝ᵥ y' := Iff.rfl
 /-- Effective upper-level set $\bar{X} = X \cap \{ x \mid S(x) \ne \emptyset \}$. -/
-def effectiveUpperSet (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def effectiveUpperSet (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
+    Set (ι_x → ℝ) :=
   Papers.arxiv_2503_01563.effectiveUpperSet P.upperSet P.f P.C P.D P.b
 lemma effectiveUpperSet_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
     P.effectiveUpperSet =
@@ -1087,7 +1113,7 @@ lemma effectiveUpperSet_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c �
     {P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ} {x : ι_x → ℝ} :
     x ∈ P.effectiveUpperSet ↔ x ∈ P.upperSet ∧ (P.lowerArgmin x).Nonempty := Iff.rfl
 /-- Leader decision `x` satisfies the `i`-th coupling constraint pessimistically. -/
-def SatisfiesCouplingAt (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
+@[expose] def SatisfiesCouplingAt (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
     (x : ι_x → ℝ) (i : μ_c) : Prop :=
   ∀ y ∈ P.lowerArgmin x, P.a i ≤ (P.A *ᵥ x) i + (P.B *ᵥ y) i
 lemma satisfiesCouplingAt_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
@@ -1098,7 +1124,7 @@ lemma satisfiesCouplingAt_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c
     P.SatisfiesCouplingAt x i ↔
       ∀ y ∈ P.lowerArgmin x, P.a i ≤ (P.A *ᵥ x) i + (P.B *ᵥ y) i := Iff.rfl
 /-- Leader decision `x` satisfies all coupling constraints pessimistically. -/
-def SatisfiesAllCoupling (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
+@[expose] def SatisfiesAllCoupling (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
     (x : ι_x → ℝ) : Prop := ∀ y ∈ P.lowerArgmin x, P.a ≤ P.A *ᵥ x + P.B *ᵥ y
 lemma satisfiesAllCoupling_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
     (x : ι_x → ℝ) :
@@ -1109,14 +1135,16 @@ lemma satisfiesAllCoupling_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_
     P.SatisfiesAllCoupling x ↔ ∀ i : μ_c, P.SatisfiesCouplingAt x i :=
   ⟨fun h i y hy ↦ h y hy i, fun h y hy i ↦ h i y hy⟩
 /-- Bilevel feasibility for a coupled pessimistic problem. -/
-def IsFeasible (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) : Prop :=
+@[expose] def IsFeasible (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
+    Prop :=
   x ∈ P.effectiveUpperSet ∧ P.SatisfiesAllCoupling x
 lemma isFeasible_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     P.IsFeasible x = (x ∈ P.effectiveUpperSet ∧ P.SatisfiesAllCoupling x) := rfl
 @[simp, grind =] lemma isFeasible_iff {P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ}
     {x : ι_x → ℝ} : P.IsFeasible x ↔ x ∈ P.effectiveUpperSet ∧ P.SatisfiesAllCoupling x := Iff.rfl
 /-- Global optimality for a coupled pessimistic bilevel problem. -/
-def IsGloballyOptimal (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
+@[expose] def IsGloballyOptimal (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
+    (x : ι_x → ℝ) :
     Prop := P.IsFeasible x ∧ ∀ x', P.IsFeasible x' → P.objective x ≤ P.objective x'
 lemma isGloballyOptimal_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) (x : ι_x → ℝ) :
     P.IsGloballyOptimal x =
@@ -1125,19 +1153,21 @@ lemma isGloballyOptimal_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c �
     {x : ι_x → ℝ} : P.IsGloballyOptimal x ↔
       P.IsFeasible x ∧ ∀ x', P.IsFeasible x' → P.objective x ≤ P.objective x' := Iff.rfl
 /-- Set of globally optimal leader decisions of `P`. -/
-def globalOptima (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : Set (ι_x → ℝ) :=
+@[expose] def globalOptima (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
+    Set (ι_x → ℝ) :=
   {x | P.IsGloballyOptimal x}
 lemma globalOptima_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
     P.globalOptima = {x | P.IsGloballyOptimal x} := rfl
 @[simp, grind =] lemma mem_globalOptima_iff {P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ}
     {x : ι_x → ℝ} : x ∈ P.globalOptima ↔ P.IsGloballyOptimal x := Iff.rfl
 /-- Real-valued optimal objective value of `P`. Meaningful when feasible and bounded below. -/
-noncomputable def optValue (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : ℝ :=
+@[expose] noncomputable def optValue (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : ℝ :=
   sInf (P.objective '' {x | P.IsFeasible x})
 lemma optValue_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
     P.optValue = sInf (P.objective '' {x | P.IsFeasible x}) := rfl
 /-- Extended-real optimal objective value of `P` in `EReal`. -/
-noncomputable def optValueEReal (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) : EReal :=
+@[expose] noncomputable def optValueEReal (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
+    EReal :=
   sInf ((fun x ↦ (P.objective x : EReal)) '' {x | P.IsFeasible x})
 lemma optValueEReal_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ) :
     P.optValueEReal = sInf ((fun x ↦ (P.objective x : EReal)) '' {x | P.IsFeasible x}) := rfl
@@ -1156,7 +1186,7 @@ section RatAPI
 variable {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype ι_x] [Fintype ι_y] [Fintype μ_u] [Fintype μ_c]
   [Fintype μ_l]
 /-- Total bit-encoding length of a rational `CoupledPessimisticBilevel` instance. -/
-def bitSize (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) : ℕ :=
+@[expose] def bitSize (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) : ℕ :=
   Fintype.card ι_x + Fintype.card ι_y + Fintype.card μ_u + Fintype.card μ_c +
     Fintype.card μ_l + 2 +
     ratMatBitSize P.G + ratVecBitSize P.g + ratVecBitSize P.c + ratVecBitSize P.f +
@@ -1179,7 +1209,8 @@ end RatAPI
 section StandingAssumptions
 variable {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype ι_x] [Fintype ι_y]
 /-- Standing assumptions (i)–(iii) for a rational `CoupledPessimisticBilevel` problem. -/
-def SatisfiesStandingAssumptions (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) : Prop :=
+@[expose] def SatisfiesStandingAssumptions
+    (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) : Prop :=
   (∀ x ∈ P.toReal.upperSet,
     (P.toReal.lowerFeasible x).Nonempty ∧ IsCompact (P.toReal.lowerFeasible x)) ∧
   P.toReal.upperSet.Nonempty ∧ BddBelow ((P.toReal.c ⬝ᵥ ·) '' P.toReal.upperSet)

@@ -54,9 +54,9 @@ self-orthogonal subspaces of `Fin (2 * m) → ZMod p`.
 
 ## Source correspondence
 
-- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), `\label{sec:1}`
+- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), Section 2
   (lines 118–165): finite-field symplectic duality and permutation equivalence.
-- `\label{Hclass}` (lines 933–1051): coordinate-permutation automorphism group (`permAut`,
+- Section 5 (lines 933–1051): coordinate-permutation automorphism group (`permAut`,
   `permAutEquivPermutationAut`), self-orthogonality of singletons under the symplectic form
   (`symplecticBilin_self_eq_zero`, `isSymplecticSelfOrthogonal_span_singleton`), and exact
   enumeration of `k`-dimensional symplectic self-orthogonal subspaces of `(ZMod p) ^ (2 * m)`
@@ -68,7 +68,7 @@ self-orthogonal subspaces of `Fin (2 * m) → ZMod p`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 
@@ -270,7 +270,7 @@ variable {R : Type*} [Semiring R] {n : ℕ}
 
 /-- Action of a coordinate permutation `σ : Equiv.Perm (Fin n)` on a linear code `C` of length
 `n` over a semiring `R`, transporting each codeword `x ∈ C` to `fun j ↦ x (σ.symm j)`. -/
-def permLinearCode (σ : Equiv.Perm (Fin n)) (C : TauCeti.LinearCode R (Fin n)) :
+@[expose] def permLinearCode (σ : Equiv.Perm (Fin n)) (C : TauCeti.LinearCode R (Fin n)) :
     TauCeti.LinearCode R (Fin n) :=
   C.map (LinearEquiv.funCongrLeft R R σ.symm : (Fin n → R) →ₗ[R] (Fin n → R))
 
@@ -353,12 +353,21 @@ theorem permLinearCode_injective (σ : Equiv.Perm (Fin n)) :
 other via `permLinearCode`. -/
 theorem isPermutationEquivalent_iff_exists_permLinearCode
     {C D : TauCeti.LinearCode R (Fin n)} :
-    TauCeti.IsPermutationEquivalent C D ↔ ∃ σ : Equiv.Perm (Fin n), permLinearCode σ C = D :=
-  TauCeti.isPermutationEquivalent_iff
+    TauCeti.IsPermutationEquivalent C D ↔ ∃ σ : Equiv.Perm (Fin n), permLinearCode σ C = D := by
+  rw [TauCeti.isPermutationEquivalent_iff]
+  constructor
+  · rintro ⟨σ, hσ⟩
+    refine ⟨σ, ?_⟩
+    rw [permLinearCode_def]
+    exact hσ
+  · rintro ⟨σ, hσ⟩
+    refine ⟨σ, ?_⟩
+    rw [← permLinearCode_def]
+    exact hσ
 
 /-- The coordinate-permutation automorphism group of a linear code `C`, realized as a subgroup of
 `Equiv.Perm (Fin n)`. -/
-def permAut (C : TauCeti.LinearCode R (Fin n)) : Subgroup (Equiv.Perm (Fin n)) where
+@[expose] def permAut (C : TauCeti.LinearCode R (Fin n)) : Subgroup (Equiv.Perm (Fin n)) where
   carrier := {σ | permLinearCode σ C = C}
   one_mem' := permLinearCode_one C
   mul_mem' hσ hτ := by
@@ -377,7 +386,7 @@ lemma mem_permAut {C : TauCeti.LinearCode R (Fin n)} {σ : Equiv.Perm (Fin n)} :
 
 /-- Over a nontrivial semiring `R`, the permutation automorphism subgroup `permAut C` in
 `Equiv.Perm (Fin n)` is canonically isomorphic to `TauCeti.permutationAut C`. -/
-noncomputable def permAutEquivPermutationAut [Nontrivial R]
+@[expose] noncomputable def permAutEquivPermutationAut [Nontrivial R]
     (C : TauCeti.LinearCode R (Fin n)) : permAut C ≃* TauCeti.permutationAut C :=
   { toFun := fun σ ↦
       ⟨LinearEquiv.funCongrLeft R R (σ : Equiv.Perm (Fin n)).symm,
@@ -443,8 +452,9 @@ equivalence. -/
 lemma coe_permAutEquivPermutationAut_symm_apply [Nontrivial R]
     (C : TauCeti.LinearCode R (Fin n)) (f : TauCeti.permutationAut C) :
     LinearEquiv.funCongrLeft R R ((permAutEquivPermutationAut C).symm f : Equiv.Perm (Fin n)).symm =
-      (f : (Fin n → R) ≃ₗ[R] (Fin n → R)) :=
-  (TauCeti.mem_permutationGroup.1 (TauCeti.permutationAut_le_permutationGroup f.2)).choose_spec
+      (f : (Fin n → R) ≃ₗ[R] (Fin n → R)) := by
+  rw [← coe_permAutEquivPermutationAut_apply C ((permAutEquivPermutationAut C).symm f)]
+  exact congrArg Subtype.val ((permAutEquivPermutationAut C).apply_symm_apply f)
 
 end Permutations
 

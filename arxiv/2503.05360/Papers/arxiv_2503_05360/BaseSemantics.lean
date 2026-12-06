@@ -47,19 +47,20 @@ arbitrary universe-polymorphic carrier `P : Type u` of basic sentences.
 - `main.tex` (Section 2, lines 93–189):
   - Atomic rule and base: `BaseExtension.AtomicRule`, `BaseExtension.AtomicRule.nullary`,
     `BaseExtension.AtomicRule.atoms`, `BaseExtension.Base`.
-  - `\label{def:derbase}`: `BaseExtension.BaseDerives`, `BaseExtension.BaseDerives.mono_base`,
-    `BaseExtension.BaseDerives.mono_ctx`, `BaseExtension.BaseDerives.cut`,
-    `BaseExtension.baseDerives_insert_iff`, `BaseExtension.baseDerives_iff_forall_extension`.
-  - `\label{def:supp}` and `\label{fig:sandqvist}`: `IntFormula.logicalWeight`,
+  - Definition 3 (`main.tex:122–129`): `BaseExtension.BaseDerives`,
+    `BaseExtension.BaseDerives.mono_base`, `BaseExtension.BaseDerives.mono_ctx`,
+    `BaseExtension.BaseDerives.cut`, `BaseExtension.baseDerives_insert_iff`,
+    `BaseExtension.baseDerives_iff_forall_extension`.
+  - Definition 4 and Figure 1 (`main.tex:132–160`): `IntFormula.logicalWeight`,
     `BaseExtension.suppEmpty`, `BaseExtension.suppCtx`, `BaseExtension.SuppValid`,
     `BaseExtension.suppEmpty_mono`, `BaseExtension.suppCtx_mono`,
     `BaseExtension.suppEmpty_efq`, `BaseExtension.suppEmpty_or_elim`,
     `BaseExtension.suppCtx_of_intProvable`, `IntProvable.suppValid`.
-  - `\label{lem:empty-base}`: `BaseExtension.suppValid_iff_suppCtx_empty`,
+  - Lemma 1 (`main.tex:183–186`): `BaseExtension.suppValid_iff_suppCtx_empty`,
     `BaseExtension.suppValid_empty_iff_suppEmpty_empty`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -76,7 +77,7 @@ variable {P : Type u}
 /-- Logical weight `w(φ)` of an intuitionistic formula `φ : IntFormula P` used for well-founded
 semantic induction in base-extension semantics: `0` on atoms, `1` on `⊥`, and
 `w(φ₁) + w(φ₂) + 1` on binary connectives. -/
-def logicalWeight : IntFormula P → ℕ
+@[expose] def logicalWeight : IntFormula P → ℕ
   | .var _ => 0
   | .bot => 1
   | .and φ ψ | .or φ ψ | .imp φ ψ => logicalWeight φ + logicalWeight ψ + 1
@@ -153,7 +154,7 @@ lemma nullary_inj {c d : P} : nullary c = nullary d ↔ c = d :=
 
 /-- Finite set of all basic sentences occurring in an atomic rule `r` (its conclusion together with
 all premise conclusions and discharged assumption atoms). -/
-def atoms [DecidableEq P] (r : AtomicRule P) : Finset P :=
+@[expose] def atoms [DecidableEq P] (r : AtomicRule P) : Finset P :=
   insert r.conclusion (r.premises.foldr (fun pr acc ↦ insert pr.2 (pr.1 ∪ acc)) ∅)
 
 /-- Definitional unfolding of `AtomicRule.atoms`. -/
@@ -393,7 +394,7 @@ theorem suppEmpty_mono {B C : Base P} {φ : IntFormula P} (hBC : B ⊆ C) (h : s
 
 /-- Contextual support `Γ ⊩_B φ` (`suppCtx B Γ φ`): every base extension `C ⊇ B` supporting all
 formulas in `Γ` also supports `φ`. -/
-def suppCtx (B : Base P) (Γ : Set (IntFormula P)) (φ : IntFormula P) : Prop :=
+@[expose] def suppCtx (B : Base P) (Γ : Set (IntFormula P)) (φ : IntFormula P) : Prop :=
   ∀ C : Base P, B ⊆ C → (∀ ψ ∈ Γ, suppEmpty C ψ) → suppEmpty C φ
 
 /-- Definitional unfolding of `BaseExtension.suppCtx`. -/
@@ -461,7 +462,7 @@ theorem suppCtx_mono_ctx {B : Base P} {Γ Δ : Set (IntFormula P)} {φ : IntForm
   fun C hBC hΔ ↦ h C hBC fun ψ hψ ↦ hΔ ψ (hΓΔ hψ)
 
 /-- Universal base validity `Γ ⊩ φ` (`SuppValid Γ φ`): `Γ ⊩_B φ` holds in every base `B`. -/
-def SuppValid (Γ : Set (IntFormula P)) (φ : IntFormula P) : Prop :=
+@[expose] def SuppValid (Γ : Set (IntFormula P)) (φ : IntFormula P) : Prop :=
   ∀ B : Base P, suppCtx B Γ φ
 
 /-- Definitional unfolding of `BaseExtension.SuppValid`. -/

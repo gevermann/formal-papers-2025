@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -38,10 +38,10 @@ This file proves two structural constructions on rooted binary phylogenetic netw
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2508.21749`):
-  - Section 1 (`main.tex:196-205`, `fig:trivial-network`): trivial network with `(t - 1)n`
-    reticulations displaying any `t` trees on `n` leaves.
-  - Section 3 (`main.tex:854-856`, `thm:r-bound`): upper bound `r ≤ (t - 1)n` and padding
+- `main.tex` (`arXiv:2508.21749v3`):
+  - Section 1 (`main.tex:230-239`, `fig:trivial-network` at `314-383`): trivial network with
+    `(t - 1)n` reticulations displaying any `t` trees on `n` leaves.
+  - Section 3 (`main.tex:903-904`, `thm:r-bound`): upper bound `r ≤ (t - 1)n` and padding
     reticulations upward while preserving all displayed trees.
 
 ## Formalization Notes

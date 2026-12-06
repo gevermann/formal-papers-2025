@@ -33,12 +33,11 @@ infrastructure of Jiangdong Ai, Gregory Gutin, Fankang He, and Anders Yeo,
    partition `Papers.arxiv_2510_26426.arcCount_eq_forwardArcCount_add_backArcCount` on final
    out-branchings.
 3. **Final out-branching back-arc and Eulerian cut lemmas**:
-   `Papers.arxiv_2510_26426.lemma_back_arc` (`\label{Lem:back_arc}`, showing that arcs from
-   upper to lower levels are back arcs and each level is an independent set) and
-   `Papers.arxiv_2510_26426.lemma_euler_cut` (`\label{Lem:Euler_cut}`, showing cut balance
-   `d^+(W) = d^-(W)` via the degree-cut identities
-   `Papers.arxiv_2510_26426.sum_outDegree_eq_outCutArcCount_add_internal` and
-   `Papers.arxiv_2510_26426.sum_inDegree_eq_inCutArcCount_add_internal`).
+   `Papers.arxiv_2510_26426.lemma_back_arc` (Lemma 2.1, showing that arcs from upper to lower
+   levels are back arcs and each level is an independent set) and
+   `Papers.arxiv_2510_26426.lemma_euler_cut` (Lemma 2.2, showing cut balance `d^+(W) = d^-(W)` via
+   the degree-cut identities `Papers.arxiv_2510_26426.sum_outDegree_eq_outCutArcCount_add_internal`
+   and `Papers.arxiv_2510_26426.sum_inDegree_eq_inCutArcCount_add_internal`).
 4. **Cut-to-forward-arc window engine and quadratic square-root bound**:
    the prefix out-cut upper bound `Papers.arxiv_2510_26426.forwardArcCount_le_sum_outCutArcCount`,
    the ancestor uniqueness window bound
@@ -86,13 +85,13 @@ infrastructure of Jiangdong Ai, Gregory Gutin, Fankang He, and Anders Yeo,
     `Papers.arxiv_2510_26426.levelPrefixFinset`, `Papers.arxiv_2510_26426.forwardArcCount`,
     `Papers.arxiv_2510_26426.backArcCount`,
     `Papers.arxiv_2510_26426.arcCount_eq_forwardArcCount_add_backArcCount`.
-  - `\label{Lem:back_arc}` (lines 251–253): `Papers.arxiv_2510_26426.lemma_back_arc`,
+  - Lemma 2.1 (lines 251–253): `Papers.arxiv_2510_26426.lemma_back_arc`,
     `Papers.arxiv_2510_26426.isFinalOutBranchingAt_upper_to_lower_isBackArc`,
     `Papers.arxiv_2510_26426.isFinalOutBranchingAt_levelSet_independent`.
-  - `\label{Lem:Euler_cut}` (lines 256–269): `Papers.arxiv_2510_26426.lemma_euler_cut`,
+  - Lemma 2.2 (lines 256–269): `Papers.arxiv_2510_26426.lemma_euler_cut`,
     `Papers.arxiv_2510_26426.sum_outDegree_eq_outCutArcCount_add_internal`,
     `Papers.arxiv_2510_26426.sum_inDegree_eq_inCutArcCount_add_internal`.
-  - Proof of `\label{Thm:main}`, Claim 1 and concluding quadratic estimate (lines 275–295):
+  - Proof of Theorem 1.4, Claim 1 (Claim 2.3) and concluding quadratic estimate (lines 275–295):
     `Papers.arxiv_2510_26426.forwardArcCount_le_sum_outCutArcCount`,
     `Papers.arxiv_2510_26426.inCutArcCount_levelPrefix_le_of_window`,
     `Papers.arxiv_2510_26426.forwardArcCount_le_card_mul_tri_of_cut_bound`,
@@ -102,24 +101,12 @@ infrastructure of Jiangdong Ai, Gregory Gutin, Fankang He, and Anders Yeo,
 
 - `main.tex:250–253` (`arXiv:2510.26426`, Sec. 2): reverses the path direction in the recall of
   *back arc* ("path in `F` from `u` to `v`" instead of `v` to `u` as in `main.tex:225`), rendering
-  literal `Lem:back_arc` false (`literal_backArc_impossible` and
+  literal Lemma 2.1 false (`literal_backArc_impossible` and
   `literal_lemma_back_arc_counterexample`). Repaired via `Digraph.IsBackArc` (`TransGen F.Adj v u`)
   in `lemma_back_arc`; see `README.md#formalization-notes`.
 -/
 
 public section
-
-namespace Digraph
-
-/-- Compatibility alias for `PaperLib.Digraph.IsEulerian`. -/
-abbrev IsEulerian {V : Type*} [Fintype V] (D : Digraph V) : Prop :=
-  PaperLib.Digraph.IsEulerian D
-
-/-- Compatibility alias for `PaperLib.Digraph.avgOutDegree`. -/
-noncomputable abbrev avgOutDegree {V : Type*} [Fintype V] (D : Digraph V) : ℝ :=
-  PaperLib.Digraph.avgOutDegree D
-
-end Digraph
 
 namespace Papers.arxiv_2510_26426
 
@@ -130,6 +117,7 @@ variable {V : Type*}
 
 /-- The `i`-th level set $L_i = \{v \in V \mid \mathrm{dist}_F(r, v) = i\}$ of a digraph `F` from
 root `r`. -/
+@[nolint defsWithUnderscore]
 def levelSet (F : Digraph V) (r : V) (i : ℕ) : Set V :=
   {v | F.outBranchingLevel r v = i}
 
@@ -157,6 +145,7 @@ section FiniteLevelSets
 variable {V : Type*} [Fintype V]
 
 /-- Finite-set form of the `i`-th level $L_i$ of `F` from root `r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def levelSetFinset (F : Digraph V) (r : V) (i : ℕ) : Finset V :=
   @Finset.filter V (fun v ↦ F.outBranchingLevel r v = i) (Classical.decPred _) Finset.univ
 
@@ -217,6 +206,7 @@ theorem sum_card_levelSetFinset {D F : Digraph V} {r : V}
 
 /-- The cumulative level prefix $L_{\le i} = \{v \in V \mid \mathrm{dist}_F(r, v) \le i\}$ of `F`
 from root `r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def levelPrefixFinset (F : Digraph V) (r : V) (i : ℕ) : Finset V :=
   @Finset.filter V (fun v ↦ F.outBranchingLevel r v ≤ i) (Classical.decPred _) Finset.univ
 
@@ -262,6 +252,7 @@ variable {V : Type*} [Fintype V]
 /-- The number of forward arcs of `D` with respect to `(F, r)`, i.e., arcs `(u, v)` of `D` from a
 strictly lower level to a strictly upper level (`F.outBranchingLevel r u <
 F.outBranchingLevel r v`). -/
+@[nolint defsWithUnderscore]
 noncomputable def forwardArcCount (D F : Digraph V) (r : V) : ℕ :=
   (@Finset.filter (V × V)
     (fun p ↦ D.Adj p.1 p.2 ∧ F.outBranchingLevel r p.1 < F.outBranchingLevel r p.2)
@@ -299,6 +290,7 @@ theorem forwardArcCount_le_arcCount (D F : Digraph V) (r : V) :
 
 /-- The number of back arcs of `D` with respect to `(F, r)`, i.e., arcs `(u, v)` of `D` directed
 from a strictly upper level to a proper `F`-ancestor at a strictly lower level. -/
+@[nolint defsWithUnderscore]
 noncomputable def backArcCount (D F : Digraph V) (r : V) : ℕ :=
   (@Finset.filter (V × V)
     (fun p ↦ D.Adj p.1 p.2 ∧ F.IsBackArc p.1 p.2 ∧
@@ -508,7 +500,7 @@ theorem sum_inDegree_eq_inCutArcCount_add_internal {V : Type*} [Fintype V] (D : 
 
 /-- **Eulerian cut-balance identity**: in a finite Eulerian digraph `D`, every vertex subset
 `W : Finset V` satisfies `D.outCutArcCount W = D.inCutArcCount W` (`d^+(W) = d^-(W)`). -/
-theorem lemma_euler_cut {V : Type*} [Fintype V] {D : Digraph V} (h : D.IsEulerian)
+theorem lemma_euler_cut {V : Type*} [Fintype V] {D : Digraph V} (h : IsEulerian D)
     (W : Finset V) :
     D.outCutArcCount W = D.inCutArcCount W := by
   have hout := sum_outDegree_eq_outCutArcCount_add_internal D W
@@ -678,7 +670,7 @@ satisfies `D.inCutArcCount (levelPrefixFinset F r i) ≤
 `2 * forwardArcCount D F r ≤ Fintype.card V * t * (t + 1)` (and hence
 `(forwardArcCount D F r : ℝ) ≤ |V| * t * (t + 1) / 2`). -/
 theorem forwardArcCount_le_card_mul_tri_of_cut_bound {D F : Digraph V} {r : V} {t : ℕ}
-    (hEul : D.IsEulerian) (hF : D.IsFinalOutBranchingAt F r)
+    (hEul : IsEulerian D) (hF : D.IsFinalOutBranchingAt F r)
     (hcut : ∀ i ∈ Finset.range (Fintype.card V),
       D.inCutArcCount (levelPrefixFinset F r i) ≤
         ∑ j ∈ Finset.Icc 1 t, (t + 1 - j) * (levelSetFinset F r (i + j)).card) :
@@ -748,7 +740,7 @@ section Witnesses
 (arcs `0 → 1` and `1 → 2`), and `backArcCount` equals `1` (arc `2 → 0`). -/
 theorem cycleFinThree_finalOutBranching_witness :
     cycleFinThree.IsLoopless ∧
-      cycleFinThree.IsEulerian ∧
+      IsEulerian cycleFinThree ∧
       cycleFinThree.IsFinalOutBranchingAt (orientedPath 3) 0 ∧
       forwardArcCount cycleFinThree (orientedPath 3) 0 = 2 ∧
       backArcCount cycleFinThree (orientedPath 3) 0 = 1 := by
@@ -791,7 +783,7 @@ theorem literal_backArc_impossible {V : Type*} {D F : Digraph V} {r u v : V}
 /-- Counterexample to literal `main.tex:250–253`: on `cycleFinThree`
 with final out-branching `orientedPath 3` at `0`, arc `(2, 0)` violates `ReflTransGen Adj 2 0`. -/
 theorem literal_lemma_back_arc_counterexample :
-    cycleFinThree.IsLoopless ∧ cycleFinThree.IsEulerian ∧
+    cycleFinThree.IsLoopless ∧ IsEulerian cycleFinThree ∧
       cycleFinThree.IsFinalOutBranchingAt (orientedPath 3) 0 ∧ cycleFinThree.Adj 2 0 ∧
       (orientedPath 3).outBranchingLevel 0 0 < (orientedPath 3).outBranchingLevel 0 2 ∧
       ¬ Relation.ReflTransGen (orientedPath 3).Adj 2 0 ∧ (orientedPath 3).IsBackArc 2 0 := by

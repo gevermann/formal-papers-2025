@@ -71,7 +71,7 @@ $\mathbb{Z}_n$"* (`arXiv:2503.03421v1`):
   `unitGraphZModEquivPiOddProdTwoPow`, `unitGraphZModEquivPiOddProdTwoPow_apply`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_03421
 
@@ -127,6 +127,7 @@ section ChineseRemainderIdeals
 
 /-- The diagonal ring homomorphism from a commutative ring `R` to the product of quotient rings
 `∀ i, R ⧸ A i` induced by a family of ideals `A : ι → Ideal R`. -/
+@[expose, nolint defsWithUnderscore]
 def crtPiHom {R : Type*} [CommRing R] {ι : Type*} (A : ι → Ideal R) :
     R →+* ∀ i, R ⧸ A i :=
   RingHom.pi fun i ↦ Ideal.Quotient.mk (A i)
@@ -147,6 +148,7 @@ theorem ker_crtPiHom {R : Type*} [CommRing R] {ι : Type*} (A : ι → Ideal R) 
 /-- For a finite family of pairwise comaximal ideals `A : ι → Ideal R` (satisfying
 `A i ⊔ A j = ⊤` for `i ≠ j`), the canonical ring isomorphism `(R ⧸ ⨅ i, A i) ≃+* ∀ i, R ⧸ A i`.
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def crtQuotientEquiv {R : Type*} [CommRing R] {ι : Type*} [Finite ι]
     (A : ι → Ideal R) (hcop : Pairwise fun i j ↦ A i ⊔ A j = ⊤) :
     (R ⧸ ⨅ i, A i) ≃+* ∀ i, R ⧸ A i :=
@@ -174,6 +176,7 @@ section PrimePowerDecomposition
 
 /-- Ring isomorphism between `ZMod (∏ i, p i ^ n i)` and `∀ i, ZMod (p i ^ n i)` when
 `p : Fin r → ℕ` is a family of pairwise distinct primes. -/
+@[nolint defsWithUnderscore]
 noncomputable def zmodEquivPiPrimePow {r : ℕ} {p n : Fin r → ℕ} (hp : ∀ i, (p i).Prime)
     (hpair : Pairwise fun i j ↦ p i ≠ p j) :
     ZMod (∏ i, p i ^ n i) ≃+* ∀ i, ZMod (p i ^ n i) :=
@@ -191,6 +194,7 @@ theorem zmodEquivPiPrimePow_apply {r : ℕ} {p n : Fin r → ℕ} (hp : ∀ i, (
 
 /-- Graph isomorphism between `unitGraph (ZMod (∏ i, p i ^ n i))` and
 `unitGraph (∀ i, ZMod (p i ^ n i))` for pairwise distinct primes `p i`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unitGraphZModEquivPiPrimePow {r : ℕ} {p n : Fin r → ℕ}
     (hp : ∀ i, (p i).Prime) (hpair : Pairwise fun i j ↦ p i ≠ p j) :
     unitGraph (ZMod (∏ i, p i ^ n i)) ≃g unitGraph (∀ i, ZMod (p i ^ n i)) :=
@@ -267,6 +271,7 @@ theorem exists_odd_even_prime_pow_factorization {n : ℕ} (hn : 1 ≤ n) (heven 
 /-- Ring isomorphism between `ZMod ((∏ i, p i ^ n i) * 2 ^ m)` and
 `(∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m)` when `p : Fin r → ℕ` is a family of pairwise distinct
 odd primes. -/
+@[nolint defsWithUnderscore]
 noncomputable def zmodEquivPiOddProdTwoPow {r : ℕ} {p n : Fin r → ℕ} {m : ℕ}
     (hp : ∀ i, (p i).Prime ∧ Odd (p i)) (hpair : Pairwise fun i j ↦ p i ≠ p j) :
     ZMod ((∏ i, p i ^ n i) * 2 ^ m) ≃+* (∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m) :=
@@ -315,6 +320,7 @@ theorem zmodEquivPiOddProdTwoPow_snd {r : ℕ} {p n : Fin r → ℕ} {m : ℕ}
 
 /-- Graph isomorphism between `unitGraph (ZMod ((∏ i, p i ^ n i) * 2 ^ m))` and
 `unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))` for pairwise distinct odd primes `p i`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unitGraphZModEquivPiOddProdTwoPow {r : ℕ} {p n : Fin r → ℕ} {m : ℕ}
     (hp : ∀ i, (p i).Prime ∧ Odd (p i)) (hpair : Pairwise fun i j ↦ p i ≠ p j) :
     unitGraph (ZMod ((∏ i, p i ^ n i) * 2 ^ m)) ≃g

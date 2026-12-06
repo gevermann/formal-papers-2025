@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ Definitions, trajectory API, parameterized Lyapunov energy, exact energy-derivat
 (Proposition 2.1), and strong-convexity turning-time and energy-constant definitions for
 second-order inertial differential equations combining asymptotically vanishing viscous damping
 `(α / t) • ẋ(t)` and geometric Hessian-driven damping `β • ∇²f(x(t)) ẋ(t)` on an arbitrary real
-Hilbert space `H` (`arXiv:2506.21730`, Sections 1 and 2).
+Hilbert space `H` (`arXiv:2506.21730v1`, Sections 1 and 2).
 
 ## Main declarations
 
@@ -46,22 +46,21 @@ Hilbert space `H` (`arXiv:2506.21730`, Sections 1 and 2).
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2506.21730`, Sections 1–2):
+Read against `main.tex` (`arXiv:2506.21730v1`, Sections 1–2):
 
-* Section 1, `\eqref{E: AVD}`, `\eqref{E: AVD-H-basic}`, `\eqref{E: AVD-H-Nesterov}`,
-  `\eqref{System: AVD-H}`:
+* Section 1, Eqs. (1.2), (1.3), (1.4), and `(AVD-H)` (`main.tex:88-104`):
   `Papers.arxiv_2506_21730.IsAVDHTrajectoryOnIoi`,
   `Papers.arxiv_2506_21730.IsAVDTrajectoryOnIoi`,
   `Papers.arxiv_2506_21730.IsAVDHBasicTrajectoryOnIoi`,
   `Papers.arxiv_2506_21730.IsAVDHNesterovTrajectoryOnIoi`,
   `Papers.arxiv_2506_21730.IsAVDHIVPSolution`,
   `Papers.arxiv_2506_21730.IsAVDHIVPSolution.of_contDiff`.
-* Section 2, `\eqref{E: epsilon}` and Proposition 2.1:
+* Section 2, Eq. (2.1) and Proposition 2.1 (`main.tex:118-134`):
   `Papers.arxiv_2506_21730.avdhEnergy`,
   `Papers.arxiv_2506_21730.sub_le_avdhEnergy_div`,
   `Papers.arxiv_2506_21730.hasDerivAt_avdhEnergy`,
   `Papers.arxiv_2506_21730.deriv_avdhEnergy`.
-* Section 2.2 (strong convexity):
+* Section 2.2 (strong convexity, `main.tex:261-267`):
   `Papers.arxiv_2506_21730.avdhStrongTurnTime`,
   `Papers.arxiv_2506_21730.avdhStrongTurnTime_pos`,
   `Papers.arxiv_2506_21730.avdhStrongConst`,

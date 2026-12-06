@@ -83,12 +83,13 @@ The following mathematical discrepancies were identified in the compiled LaTeX s
      \pi_K)$ is never locally observable.
    - *Resolution*: Because $\dot{t} = 0$ and $\dot{x} = \mathcal{D}^*_{1,1} x + \mathcal{D}^*_{1,2}
      y + t \xi_1$, the line $\{t = x = 0\}$ is $\mathcal{D}^*$-invariant (and every trajectory
-     starting in $K$ remains in $K$) whenever $\mathcal{D}^*_{1,2} = 0$ (in particular, whenever
-     $[\mathcal{D}^*, \theta] = 0$), as proved in `r2Group_G1_case2_not_locallyObservable` in
-     `R2Observability.lean`. For general $\mathcal{D}^* \in \mathfrak{gl}_2(\mathbb{R})$ with
-     $\mathcal{D}^*_{1,2} \ne 0$, this fails: at $\mathcal{D}^* = \begin{bmatrix} 0 & 1 \\ 0 & 0
-     \end{bmatrix}$ and $\xi = (0, 1)$, `r2Group_G1_case2_line_kernel_counterexample` proves that
-     $I = \{1\}$ and $(\mathcal{X}, \pi_K)$ is both locally and globally observable on $R_2$.
+     starting in $\{t = x = 0\} \subseteq K$ remains in $\{t = x = 0\} \subseteq K$) whenever
+     $\mathcal{D}^*_{1,2} = 0$ (in particular, whenever $[\mathcal{D}^*, \theta] = 0$), as proved
+     in `r2Group_G1_case2_not_locallyObservable` in `R2Observability.lean`. For general
+     $\mathcal{D}^* \in \mathfrak{gl}_2(\mathbb{R})$ with $\mathcal{D}^*_{1,2} \ne 0$, this fails:
+     at $\mathcal{D}^* = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$ and $\xi = (0, 1)$,
+     `r2Group_G1_case2_line_kernel_counterexample` proves that $I = \{1\}$ and $(\mathcal{X},
+     \pi_K)$ is both locally and globally observable on $R_2$.
 
 7. **Kernel-stabilizer condition under $\mathrm{GL}_2(\mathbb{R})$ similarity (Section 3.2.2,
    Proposition 3.1; Section 3.2.3, Proposition 3.4; Section 3.2.4, Propositions 3.5–3.6;
@@ -114,14 +115,23 @@ The following mathematical discrepancies were identified in the compiled LaTeX s
 8. **Target subgroup formula for $G_3 \le R_{3,\lambda}$ (Section 3.4.3, line 1046)**:
    - *Source statement*: For $G_3 = \mathbb{R} \times \{0\} \times \mathbb{R} \le R_{3,\lambda}$,
      line 1046 writes $h(t, x, y) = (\lambda^{-1} t, \beta_2 x, 0)$.
-   - *Resolution*: That formula maps into $G_2 = \mathbb{R} \times \mathbb{R} \times \{0\}$ rather
-     than $G_3$ and is not a homomorphism for $\lambda \ne 1$
+   - *Resolution*: That literal formula maps into $G_2 = \mathbb{R} \times \mathbb{R} \times \{0\}$
+     rather than $G_3$ and is not a homomorphism for $\lambda \ne 1$
      (`r3LambdaHomG3_source_formula_counterexample` in `ErrataCounterexamples.lean` verifies both
-     failures at $\lambda = 1/2, \beta_2 = 1$). In `Solvable3DObservability.lean`, `r3LambdaHomG3`
-     formalizes the genuine homomorphism $h(t, x, y) = (t, 0, \beta_3 y)$ into $G_3$, whose kernel
-     for $\beta_3 \ne 0$ is $\{(t, x, y) \in R_{3,\lambda} : t = y = 0\}$ (`r3LambdaSubgroupG5`),
-     yielding local and global observability if and only if $[\mathcal{D}^*]$ is conjugate to
-     $\begin{bmatrix} a & -b \\ b & a \end{bmatrix}$ with $b \ne 0$ (`r3LambdaGroup_observability`).
+     failures at $\lambda = 1/2, \beta_2 = 1$). In `Solvable3DObservability.lean`, both valid
+     continuous homomorphism families into $G_3$ are formalized:
+     - the coordinate-swap repair $h_2(t, x, y) = (\lambda^{-1} t, 0, \beta_2 x)$ for $\lambda \ne 0$
+       (`r3LambdaHomG3'`, obtained by composing `r3LambdaHomG2` with the isomorphism
+       $G_2 \simeq^* \mathrm{Aff}^+_2(\mathbb{R}) \simeq^* G_3$ of line 1015, `r3LambdaHomG3'_eq_comp`),
+       whose kernel is $\{(t, x, y) \in R_{3,\lambda} : t = x = 0\}$ (`r3LambdaSubgroupG6`) for
+       $\beta_2 \ne 0$ and $\{t = 0\}$ (`r3LambdaSubgroupG1`) for $\beta_2 = 0$, matching the
+       $G_2$-case kernel classification cited in line 1046; and
+     - the direct homomorphism $h_1(t, x, y) = (t, 0, \beta_3 y)$ (`r3LambdaHomG3`, valid for all
+       $\lambda \in \mathbb{R}$), whose kernel is $\{(t, x, y) \in R_{3,\lambda} : t = y = 0\}$
+       (`r3LambdaSubgroupG5`) for $\beta_3 \ne 0$ and $\{t = 0\}$ (`r3LambdaSubgroupG1`) for
+       $\beta_3 = 0$.
+     `r3LambdaGroup_observability` proves the complete local and global observability
+     classification for both $G_5$ and $G_6$.
 
 ## Source & Attribution
 
@@ -148,7 +158,6 @@ equivalences and compiling counterexamples are formalized and documented in
 
 | Module | Paper Section | Mathematical Content |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2503_19899.lean` | All | Public root umbrella re-exporting all nine modules |
 | `Papers/arxiv_2503_19899/EuclideanControl.lean` | Section 1 | Continuous-time Euclidean linear control systems $\Sigma_{\mathbb{R}^n}$, state indistinguishability, equivalence classes $I(x) = x + I(0)$, and Kalman observability matrix rank |
 | `Papers/arxiv_2503_19899/LieObservability.lean` | Sections 1–2 | Linear flows on finite-dimensional real Lie groups, infinitesimal derivations $d(\varphi_t)_e = e^{t\mathcal{D}}$, right-coset projections, local/global observability, $I^+ = I$, and Ayala–Hacibekiroglu criteria |
 | `Papers/arxiv_2503_19899/LieConjugation.lean` | Section 2 | Equal-kernel invariance, $\pi$-conjugation invariance of local and global observability, and one-dimensional benchmarks on `Multiplicative ℝ` modulo `ℤ` |

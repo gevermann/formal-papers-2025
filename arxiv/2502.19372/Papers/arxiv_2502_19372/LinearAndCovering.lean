@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tawfiq Hamed, Mohammad Saleh, "On Cellular
-   Automata", arXiv:2502.19372, https://arxiv.org/abs/2502.19372. Original paper copyright (c)
+   Automata", arXiv:2502.19372v1, https://arxiv.org/abs/2502.19372. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -10,14 +10,13 @@ module
 -/
 
 public import PaperLib.Dynamics.CellularAutomaton.Generalized
-public import Papers.arxiv_2502_19372.PhiCellularAutomata
 public import Papers.arxiv_2502_19372.Preliminaries
 
 /-!
 # Linear $\phi$-Cellular Automata, Circulant Coverings, Counterexamples, and Witnesses
 
 This module formalizes Sections 7 and 8 of Tawfiq Hamed and Mohammad Saleh, *"On Cellular
-Automata"* (`arXiv:2502.19372`), together with compiling counterexamples on genuine carriers for
+Automata"* (`arXiv:2502.19372v1`), together with compiling counterexamples on genuine carriers for
 four mathematical discrepancies in the compiled source and concrete intended-domain non-vacuity
 witnesses.
 
@@ -59,7 +58,7 @@ witnesses.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2502.19372`), Sections 7 and 8:
+Corresponds to `main.tex` (`arXiv:2502.19372v1`), Sections 7 and 8:
 
 * Section 7, Proposition 21:
   `linear_phiCellularAutomaton_iff_linear_localMap` and `hasPhiMemorySet_isLinearMap_iff_exists`.
@@ -111,7 +110,7 @@ refuted by compiling Lean counterexamples on genuine carriers:
    $\varphi = \mathrm{id}$ and the right-neighbor shift).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_19372
 
@@ -242,6 +241,7 @@ theorem one_notMem_quotientImage {G : Type*} [Group G] (N : Subgroup G) [N.Norma
 /-- When `Disjoint S (N : Set G)`, the canonical quotient homomorphism `QuotientGroup.mk' N`
 induces a graph homomorphism from `circulantGraph S` to the quotient circulant graph on `G ⧸ N`
 with connection set `(QuotientGroup.mk' N) '' S`. -/
+@[expose]
 def quotientCirculantHom {G : Type*} [Group G] [IsCyclic G]
     (N : Subgroup G) [N.Normal] (S : Set G) (hdisj : Disjoint S (N : Set G)) :
     circulantGraph S →g
@@ -331,9 +331,10 @@ theorem isGraphCovering_quotientCirculantHom {G : Type*} [Group G] [IsCyclic G]
     refine ⟨⟨v * s, hadj⟩, Subtype.ext ?_⟩
     simp only [neighborMap_coe, quotientCirculantHom_apply, map_mul, hws']
 
-/-- `quotientCirculantHom N S hdisj` is a `(Nat.card N)`-fold covering map. -/
+/-- When `N` is finite and `Disjoint S (N : Set G)`, `quotientCirculantHom N S hdisj` is a
+`(Nat.card N)`-fold covering map. -/
 theorem isNFoldCoveringMap_quotientCirculantHom {G : Type*} [Group G] [IsCyclic G]
-    (N : Subgroup G) [N.Normal] (S : Set G) (hdisj : Disjoint S (N : Set G)) :
+    (N : Subgroup G) [N.Normal] [Finite N] (S : Set G) (hdisj : Disjoint S (N : Set G)) :
     IsNFoldCoveringMap (Nat.card N) (quotientCirculantHom N S hdisj) := by
   rw [isNFoldCoveringMap_iff]
   refine ⟨isCoveringMap_quotientCirculantHom N S hdisj, fun y ↦ ?_⟩
@@ -350,7 +351,7 @@ theorem isNFoldCoveringMap_quotientCirculantHom {G : Type*} [Group G] [IsCyclic 
         exact (QuotientGroup.ker_mk' N).le hker⟩
       left_inv := fun n ↦ Subtype.ext (inv_mul_cancel_left g n.1)
       right_inv := fun x ↦ Subtype.ext (mul_inv_cancel_left g x.1) }
-  exact (Nat.card_congr e).symm
+  exact ⟨(Equiv.finite_iff e).mp inferInstance, (Nat.card_congr e).symm⟩
 
 /-- Finite-group version of `isNFoldCoveringMap_quotientCirculantHom` using `Fintype.card N`. -/
 theorem isNFoldCoveringMap_fintype_quotientCirculantHom {G : Type*} [Group G] [IsCyclic G]
@@ -599,7 +600,8 @@ theorem counterexample_coveringMap_shift_not_monoidHom :
         left_inv := fun x ↦ Subtype.ext
           ((Equiv.mulRight (Multiplicative.ofAdd (1 : ZMod 4))).symm_apply_eq.mpr x.2.symm)
         right_inv := fun _ ↦ rfl }
-    simpa only [Nat.card_unique] using Nat.card_congr e
+    exact ⟨(Equiv.finite_iff e).mpr inferInstance,
+      by simpa only [Nat.card_unique] using Nat.card_congr e⟩
   · rw [isGraphCovering_iff]
     refine ⟨(isCoveringMap_iff ψ).mpr hbij.surjective, fun v ↦ ?_⟩
     have hadj_iff : ∀ a b : G, (circulantGraph S).Adj (ψ a) (ψ b) ↔
@@ -704,6 +706,7 @@ theorem counterexample_identityPreserving_angluinCovering_not_monoidHom :
           congrArg Multiplicative.ofAdd a.2⟩
         left_inv := fun _ ↦ Subtype.ext rfl
         right_inv := fun _ ↦ Subtype.ext rfl }
+    refine ⟨(Equiv.finite_iff e).mpr inferInstance, ?_⟩
     rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype]
     exact card_fiber_swap_cast_zmod10 y₀
   · rw [isGraphCovering_iff]
@@ -845,6 +848,7 @@ theorem witness_quotient_circulant_covering_and_injective_phiCA :
     · rcases hmem with h | h <;> exact absurd h (by decide)
     · rcases hmem with h | h <;> exact absurd h (by decide)
     · rfl
+  have : Finite N := Nat.finite_of_card_ne_zero (by rw [hcard]; decide)
   refine ⟨hdisj, hinv, h1, hconn, hcard,
     isCoveringMap_quotientCirculantHom N S_H hdisj,
     hcard ▸ isNFoldCoveringMap_quotientCirculantHom N S_H hdisj,

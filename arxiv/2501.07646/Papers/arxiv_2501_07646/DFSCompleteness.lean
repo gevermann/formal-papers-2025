@@ -12,6 +12,7 @@ module
    original authors is implied.
 -/
 
+public import Papers.arxiv_2501_07646.DecreasingConditions
 public import Papers.arxiv_2501_07646.SearchDAG
 
 /-!
@@ -45,7 +46,7 @@ Mineyev, *"On zero-divisors and units in group rings of torsion-free CAT(0) grou
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.07646v2`):
-  - Section 3.4 (`\label{alg:dfs-search-dag}`, lines 1255--1316):
+  - Section 3.4 (Algorithm 1, Theorem 39, lines 1255--1316):
     `dfsSearchAux`, `dfsSearchOutputs`, `mem_dfsSearchOutputs_iff_reachable`,
     `dfsSearchOutputs_complete`, `dfsSearchOutputs_complete_twoCellSubstructure`,
     `dfsSearchOutputs_complete_evenOrOdd`, `exists_ne_mem_dfsSearchOutputs_subpartitionIso`.

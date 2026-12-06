@@ -17,7 +17,7 @@ public import Papers.arxiv_2502_01266.SkewOrthomodular
 This module formalizes under standard Lean axioms Section 4 of Ivan Chajda and Helmut Länger,
 *Derived operators on skew orthomodular and strong skew orthomodular posets*
 (`arXiv:2502.01266v1`, lines 318–562, excluding the Figure 3 poset construction in
-`Papers.arxiv_2502_01266.Constructions`): the sharp (`sharpOp`), flat (`flatOp`), and
+`Papers.arxiv_2502_01266.PosetExamples`): the sharp (`sharpOp`), flat (`flatOp`), and
 commutator (`commutatorOp`) operators, the binary compatibility relation (`Compat`), their
 properties in Boolean posets, arbitrary orthoposets, skew orthomodular posets, and strong skew
 orthomodular posets, and the ternary Pixley operator (`pixleyOp`) on Boolean posets.
@@ -57,7 +57,7 @@ orthomodular posets, and the ternary Pixley operator (`pixleyOp`) on Boolean pos
 
 ## Formalization Notes
 
-- **Proposition 4.6(ii) (`\label{prop3}`, line 536)**: The compiled source states condition (ii)
+- **Proposition 4.6(ii) (`main.tex` line 536)**: The compiled source states condition (ii)
   as $\mathrm{Min}\, UL(U(x, x'), y) \approx U(L(x, y), L(x', y))$, omitting $\mathrm{Min}$ on the
   right-hand side (which appears in the paper's own proof on line 544). On `Bool` (a Boolean
   poset), condition (i) holds (`bool_pixleyOp_identities`) whereas at $x = \mathrm{false},
@@ -67,7 +67,7 @@ orthomodular posets, and the ternary Pixley operator (`pixleyOp`) on Boolean pos
   (`pixleyOp_identities_iff`).
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 
@@ -80,7 +80,7 @@ section Operators
 variable {P : Type*} [PartialOrder P] [Compl P]
 
 /-- The *sharp operator* `S(x, y) := U(L(x, y), L(x, yᶜ), L(xᶜ, y))`. -/
-def sharpOp (x y : P) : Set P :=
+@[expose] def sharpOp (x y : P) : Set P :=
   upperBounds (lowerBounds {x, y} ∪ lowerBounds {x, yᶜ} ∪ lowerBounds {xᶜ, y})
 
 /-- Definitional unfolding of `sharpOp`. -/
@@ -103,7 +103,7 @@ theorem mem_sharpOp_iff {x y u : P} :
     Set.mem_singleton_iff, forall_eq_or_imp, forall_eq, or_assoc]
 
 /-- The *flat operator* `F(x, y) := L(U(x, y), U(x, yᶜ), U(xᶜ, y))`. -/
-def flatOp (x y : P) : Set P :=
+@[expose] def flatOp (x y : P) : Set P :=
   lowerBounds (upperBounds {x, y} ∪ upperBounds {x, yᶜ} ∪ upperBounds {xᶜ, y})
 
 /-- Definitional unfolding of `flatOp`. -/
@@ -126,7 +126,7 @@ theorem mem_flatOp_iff {x y l : P} :
     Set.mem_singleton_iff, forall_eq_or_imp, forall_eq, or_assoc]
 
 /-- The *commutator operator* `c(x, y) := U(L(x, y), L(x, yᶜ), L(xᶜ, y), L(xᶜ, yᶜ))`. -/
-def commutatorOp (x y : P) : Set P :=
+@[expose] def commutatorOp (x y : P) : Set P :=
   upperBounds
     (lowerBounds {x, y} ∪ lowerBounds {x, yᶜ} ∪ lowerBounds {xᶜ, y} ∪ lowerBounds {xᶜ, yᶜ})
 
@@ -153,7 +153,7 @@ theorem mem_commutatorOp_iff {x y u : P} :
     Set.mem_singleton_iff, forall_eq_or_imp, forall_eq, or_assoc]
 
 /-- The *compatibility relation* `x C y` defined by `U(x) = U(L(x, y), L(x, yᶜ))`. -/
-def Compat (x y : P) : Prop :=
+@[expose] def Compat (x y : P) : Prop :=
   upperBounds {x} = upperBounds (lowerBounds {x, y} ∪ lowerBounds {x, yᶜ})
 
 /-- Definitional unfolding of `Compat`. -/
@@ -639,7 +639,7 @@ end SkewAndStrongSkewCalculus
 section PixleyOperator
 
 /-- The ternary *Pixley operator* `T(x, y, z) := Min U(L(x, z), L(x, yᶜ, zᶜ), L(xᶜ, yᶜ, z))`. -/
-def pixleyOp {P : Type*} [PartialOrder P] [Compl P] (x y z : P) : Set P :=
+@[expose] def pixleyOp {P : Type*} [PartialOrder P] [Compl P] (x y z : P) : Set P :=
   Order.minimalElements
     (upperBounds (lowerBounds {x, z} ∪ lowerBounds {x, yᶜ, zᶜ} ∪ lowerBounds {xᶜ, yᶜ, z}))
 
@@ -729,9 +729,9 @@ theorem minimalElements_upperBounds_lowerBounds_compl_pair {P : Type*} [Orthopos
   rw [upperBounds_pair_compl, Set.union_comm, lowerBounds_union_top,
     upperBounds_lowerBounds_singleton, Order.minimalElements_upperBounds_singleton]
 
-/-- **Proposition 4.6** (`\label{prop3}`, repaired right-hand side with `Order.minimalElements`):
-in any orthoposet `P`, `pixleyOp` satisfies the three Pixley identities if and only if
-`Min UL(U(x, xᶜ) ∪ {y}) = Min U(L(x, y) ∪ L(xᶜ, y))` for all `x, y : P`. -/
+/-- **Proposition 4.6** (`main.tex` lines 528–549, repaired right-hand side with
+`Order.minimalElements`): in any orthoposet `P`, `pixleyOp` satisfies the three Pixley identities
+if and only if `Min UL(U(x, xᶜ) ∪ {y}) = Min U(L(x, y) ∪ L(xᶜ, y))` for all `x, y : P`. -/
 theorem pixleyOp_identities_iff {P : Type*} [Orthoposet P] :
     (∀ x y z : P, pixleyOp x x z = {z} ∧ pixleyOp x z z = {x} ∧ pixleyOp x y x = {x}) ↔
       (∀ x y : P,

@@ -26,9 +26,9 @@ Machine-checked counterexamples on genuine `IsPiecewiseLaw` models witnessing th
 discrepancy (`0 < λ_T < δ_T` vs `λ_T ≤ δ_T / 3`) in compiled
 `main_arxiv.tex` (`arXiv:2504.21379`):
 
-Section 2.1 (line 396) and Section 3.1 (line 607) specify only `0 < λ_T < δ_T`, whereas Appendix B
-Step 1.1 (line 1674) uses `λ_T ≤ δ_T / 3`. When `N = 2`, `r = [0, δ, 2δ, 3δ]`, `λ = δ - 1`, and
-`X` switches `Dirac 0 → Dirac 1 → Dirac 0`, NPID detects `r₁` on `[1, 2δ - 1]` and restarts on
+Section 2.1 (line 396) and Section 3.1 (line 607) specify only `0 < λ_T < δ_T`, whereas Supplement
+§S3 Step 1.1 (line 1674) uses `λ_T ≤ δ_T / 3`. When `N = 2`, `r = [0, δ, 2δ, 3δ]`, `λ = δ - 1`,
+and `X` switches `Dirac 0 → Dirac 1 → Dirac 0`, NPID detects `r₁` on `[1, 2δ - 1]` and restarts on
 `[2δ - 1, 3δ]`, leaving only two points of the middle segment so `r₂` goes undetected for every
 Carlstein mean-dominant norm `L`.
 
@@ -42,14 +42,14 @@ Carlstein mean-dominant norm `L`.
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2504.21379`, lines 396, 607, 1674).
+* `main_arxiv.tex` (`arXiv:2504.21379v1`, lines 396, 607, 1674).
 
 ## Formalization Notes
 
 Documents and witnesses Erratum 1 in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -636,7 +636,7 @@ private def err1Concreter (k : ℕ) : ℕ := k * err1ConcreteDelta
 private def err1ConcreteLam : ℕ := err1ConcreteDelta - 1
 
 /-- **Erratum 1 Concrete Counterexample (`δ = 10^8`, `λ = δ - 1`, `L = L_∞`):**
-At `T = 3 * 10^8`, `N = 2`, `λ = δ - 1`, and `ζ_T = C₁_const √(log T)`, every hypothesis of
+At `T = 3 * 10^8`, `N = 2`, `λ = δ - 1`, and `ζ_T = C₁Const √(log T)`, every hypothesis of
 `npid_finiteSample_consistency` except `3 * λ ≤ δ` holds, yet `npidSorted` detects only `1`
 change-point instead of `2`. -/
 theorem erratum_isolation_spacing_concrete :
@@ -650,7 +650,7 @@ theorem erratum_isolation_spacing_concrete :
     let L : MeanDominantNorm (Fin T) := lInfMeanDominantNorm (Fin T)
     let C_tilde : ℕ → ℝ := fun _ ↦ 2 / 3
     let gamma : ℕ → ℝ := fun _ ↦ 1
-    let zeta : ℝ := C₁_const * √(Real.log T)
+    let zeta : ℝ := C₁Const * √(Real.log T)
     IsPiecewiseLaw P X T N r err1SegDist ∧
       13 ≤ T ∧ 1 ≤ N ∧ 1 ≤ lam ∧ lam < minSpacing N r ∧
       (∀ j, 1 ≤ j → j ≤ N → 0 < C_tilde j) ∧
@@ -659,10 +659,10 @@ theorem erratum_isolation_spacing_concrete :
         P.real {ω | L (fun i ↦ segJump err1SegDist j (X (i.val + 1) ω)) <
           C_tilde j / gamma j} = 0) ∧
       (∀ hN' : 1 ≤ N,
-        C_under_const * √(Real.log T) ≤ minSignalStrength N hN' r C_tilde gamma) ∧
-      C₁_const * √(Real.log T) ≤ zeta ∧
+        CUnderConst * √(Real.log T) ≤ minSignalStrength N hN' r C_tilde gamma) ∧
+      C₁Const * √(Real.log T) ≤ zeta ∧
       (∀ hN' : 1 ≤ N,
-        zeta < C₂_const * minSignalStrength N hN' r C_tilde gamma) ∧
+        zeta < C₂Const * minSignalStrength N hN' r C_tilde gamma) ∧
       P.real {ω | (npidSorted (fun t ↦ X t ω) T lam zeta L).length = N} = 0 := by
   change
     let P : Measure Unit := Measure.dirac ()
@@ -670,7 +670,7 @@ theorem erratum_isolation_spacing_concrete :
     let L : MeanDominantNorm (Fin err1ConcreteT) := lInfMeanDominantNorm (Fin err1ConcreteT)
     let C_tilde : ℕ → ℝ := fun _ ↦ 2 / 3
     let gamma : ℕ → ℝ := fun _ ↦ 1
-    let zeta : ℝ := C₁_const * √(Real.log err1ConcreteT)
+    let zeta : ℝ := C₁Const * √(Real.log err1ConcreteT)
     IsPiecewiseLaw P X err1ConcreteT err1ConcreteN err1Concreter err1SegDist ∧
       13 ≤ err1ConcreteT ∧ 1 ≤ err1ConcreteN ∧ 1 ≤ err1ConcreteLam ∧
       err1ConcreteLam < minSpacing err1ConcreteN err1Concreter ∧
@@ -680,11 +680,11 @@ theorem erratum_isolation_spacing_concrete :
         P.real {ω | L (fun i ↦ segJump err1SegDist j (X (i.val + 1) ω)) <
           C_tilde j / gamma j} = 0) ∧
       (∀ hN' : 1 ≤ err1ConcreteN,
-        C_under_const * √(Real.log err1ConcreteT) ≤
+        CUnderConst * √(Real.log err1ConcreteT) ≤
           minSignalStrength err1ConcreteN hN' err1Concreter C_tilde gamma) ∧
-      C₁_const * √(Real.log err1ConcreteT) ≤ zeta ∧
+      C₁Const * √(Real.log err1ConcreteT) ≤ zeta ∧
       (∀ hN' : 1 ≤ err1ConcreteN,
-        zeta < C₂_const * minSignalStrength err1ConcreteN hN' err1Concreter C_tilde gamma) ∧
+        zeta < C₂Const * minSignalStrength err1ConcreteN hN' err1Concreter C_tilde gamma) ∧
       P.real {ω |
         (npidSorted (fun t ↦ X t ω) err1ConcreteT err1ConcreteLam zeta L).length =
           err1ConcreteN} = 0
@@ -700,7 +700,7 @@ theorem erratum_isolation_spacing_concrete :
   let L : MeanDominantNorm (Fin err1ConcreteT) := lInfMeanDominantNorm (Fin err1ConcreteT)
   let C_tilde : ℕ → ℝ := fun _ ↦ 2 / 3
   let gamma : ℕ → ℝ := fun _ ↦ 1
-  let zeta : ℝ := C₁_const * √(Real.log err1ConcreteT)
+  let zeta : ℝ := C₁Const * √(Real.log err1ConcreteT)
   have hLaw : IsPiecewiseLaw P X err1ConcreteT err1ConcreteN err1Concreter err1SegDist :=
     err1_isPiecewiseLaw (δ := err1ConcreteDelta) (by omega)
   have hsp : ∀ j, 1 ≤ j → segSpacing err1Concreter j = err1ConcreteDelta := fun j hj1 ↦ by
@@ -808,7 +808,7 @@ theorem erratum_isolation_spacing_concrete :
       omega
     rw [hset, measureReal_empty]
   have hzeta_lt : ∀ hN' : 1 ≤ err1ConcreteN,
-      zeta < C₂_const * minSignalStrength err1ConcreteN hN' err1Concreter C_tilde gamma := by
+      zeta < C₂Const * minSignalStrength err1ConcreteN hN' err1Concreter C_tilde gamma := by
     intro hN'
     rw [hms_eq hN', C₂_const_def, C_under_const_def]
     dsimp only [zeta]

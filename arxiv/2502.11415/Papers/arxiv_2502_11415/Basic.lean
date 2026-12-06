@@ -17,8 +17,8 @@ public import PaperLib.Optimization.Control.Riccati.Basic
 
 Foundational definitions, trajectory linearity, quadratic cost expansion, and solvability notions
 (open-loop, closed-loop, and weak closed-loop solvability) for the finite-horizon discrete-time
-indefinite linear-quadratic (LQ) optimal control problem of Sun, Wu, and Li (`arXiv:2502.11415`,
-Section II).
+indefinite linear-quadratic (LQ) optimal control problem of Sun, Wu, and Li (`arXiv:2502.11415v1`,
+Section II, `main.tex:197-609`).
 
 ## Main declarations
 
@@ -40,21 +40,31 @@ Section II).
 ## Source correspondence
 
 Compiled source `main.tex` (`arXiv:2502.11415v1`), Section II:
-- State dynamics, cost functional & Problem `(LQ)`: `LQSystem`, `LQSystem.stateTraj`,
-  `LQSystem.cost`, `LQSystem.valueFn`.
-- Assumptions 1–2: `LQSystem.IsUniformlyBounded`.
-- Definition 1: `LQSystem.IsOpenLoopOptimal`, `LQSystem.IsOpenLoopSolvable`,
+- State dynamics, cost functional & Problem `(LQ)` (`main.tex:198-236`, Eqs. `(5)`–`(6)`):
+  `LQSystem`, `LQSystem.stateTraj`, `LQSystem.cost`, `LQSystem.valueFn`.
+- Assumptions 1–2 (`main.tex:240-249`): `LQSystem.IsUniformlyBounded`.
+- Definition 1 (`main.tex:259-267`): `LQSystem.IsOpenLoopOptimal`, `LQSystem.IsOpenLoopSolvable`,
   `LQSystem.IsUniquelyOpenLoopSolvable`.
-- Definition 2 & Remark 1: `LQSystem.closedLoopTraj`, `LQSystem.closedLoopControl`,
-  `LQSystem.IsClosedLoopOptimal`, `LQSystem.IsClosedLoopSolvable`,
+- Definition 2 & Remark 1 (`main.tex:269-299`): `LQSystem.closedLoopTraj`,
+  `LQSystem.closedLoopControl`, `LQSystem.IsClosedLoopOptimal`, `LQSystem.IsClosedLoopSolvable`,
   `LQSystem.isClosedLoopOptimal_iff_forall_control`.
-- Definition 3 & Remark 2: `LQSystem.IsWeakClosedLoopStrategy`,
+- Definition 3 & Remark 2 (`main.tex:301-333`): `LQSystem.IsWeakClosedLoopStrategy`,
   `LQSystem.IsWeakClosedLoopOptimal`, `LQSystem.IsWeakClosedLoopSolvable`,
   `LQSystem.isWeakClosedLoopOptimal_iff_forall_control`.
-- Lemma 3 (1): `LQSystem.zeroInit_cost_nonneg_of_openLoopSolvable`.
+- Lemma 3 (1) (`main.tex:587`): `LQSystem.zeroInit_cost_nonneg_of_openLoopSolvable`.
+
+## Formalization notes
+
+In Definition 3 (`main.tex:301-325`), $\tilde{\mathbb{N}} \subseteq \mathbb{N}$ is an arbitrary
+subset of the horizon (specified in `main.tex:191` as $\{0, \dots, m\}$ with $m \le N - 2$, and
+in Theorem 4 `main.tex:1022` as the full horizon $\mathbb{N} = \{0, \dots, N - 1\}$). When
+`Ntilde = ∅` (or `Ntilde ∩ {t | t < N} = ∅`), the feedback constraint in
+`IsWeakClosedLoopOptimal` is vacuous for `(Kstar, vstar)` while `IsOpenLoopOptimal x₀ ustar`
+remains enforced; on nonempty subsets of `{t | t < N}` (such as `{t | t < N}` itself), genuine
+linear feedback is enforced. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 open scoped Matrix
@@ -94,6 +104,7 @@ variable {n m : Type*} [Fintype n] [Fintype m] {N : ℕ}
 
 /-- Uniform entrywise boundedness of the matrix coefficients `(A, B, Q, R, S)` on `ℕ`
 (Assumptions 1 and 2). -/
+@[expose]
 def IsUniformlyBounded (sys : LQSystem n m N) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℕ,
     (∀ i j, |sys.A t i j| ≤ C) ∧
@@ -110,11 +121,11 @@ theorem isUniformlyBounded_def (sys : LQSystem n m N) :
         (∀ i j, |sys.B t i j| ≤ C) ∧
         (∀ i j, |sys.Q t i j| ≤ C) ∧
         (∀ i j, |sys.R t i j| ≤ C) ∧
-        (∀ i j, |sys.S t i j| ≤ C) :=
-  Iff.rfl
+        (∀ i j, |sys.S t i j| ≤ C) := by rfl
 
 /-- Discrete-time state trajectory $x_t$ governed by $x_{t+1} = A_t x_t + B_t u_t$ with initial
 state $x_0$. -/
+@[expose]
 def stateTraj (sys : LQSystem n m N) (x₀ : n → ℝ) (u : ℕ → m → ℝ) : ℕ → n → ℝ
   | 0 => x₀
   | t + 1 => sys.A t *ᵥ sys.stateTraj x₀ u t + sys.B t *ᵥ u t
@@ -126,7 +137,9 @@ theorem stateTraj_def (sys : LQSystem n m N) (x₀ : n → ℝ) (u : ℕ → m �
   funext t
   induction t with
   | zero => rfl
-  | succ t ih => simp only [stateTraj, ih]
+  | succ t ih =>
+    rw [show sys.stateTraj x₀ u (t + 1) = sys.A t *ᵥ sys.stateTraj x₀ u t + sys.B t *ᵥ u t
+      from rfl, ih]
 
 /-- At $t = 0$, `LQSystem.stateTraj` equals the initial state $x_0$. -/
 @[simp, grind =]
@@ -156,7 +169,7 @@ theorem stateTraj_add (sys : LQSystem n m N) (x₀ y₀ : n → ℝ) (u v : ℕ 
   induction t with
   | zero => rfl
   | succ t ih =>
-    simp only [stateTraj_succ, ih, Pi.add_apply, Matrix.mulVec_add]
+    simp only [sys.stateTraj_succ, ih, Pi.add_apply, Matrix.mulVec_add]
     abel
 
 /-- Joint scalar homogeneity of `LQSystem.stateTraj` in `(x₀, u)`. -/
@@ -165,14 +178,14 @@ theorem stateTraj_smul (sys : LQSystem n m N) (c : ℝ) (x₀ : n → ℝ) (u : 
   induction t with
   | zero => rfl
   | succ t ih =>
-    simp only [stateTraj_succ, ih, Pi.smul_apply, Matrix.mulVec_smul, smul_add]
+    simp only [sys.stateTraj_succ, ih, Pi.smul_apply, Matrix.mulVec_smul, smul_add]
 
 /-- Joint subtraction of `LQSystem.stateTraj` in `(x₀, u)`. -/
 theorem stateTraj_sub (sys : LQSystem n m N) (x₀ y₀ : n → ℝ) (u v : ℕ → m → ℝ) (t : ℕ) :
     sys.stateTraj (x₀ - y₀) (u - v) t = sys.stateTraj x₀ u t - sys.stateTraj y₀ v t := by
-  rw [sub_eq_add_neg, sub_eq_add_neg, stateTraj_add,
+  rw [sub_eq_add_neg, sub_eq_add_neg, sys.stateTraj_add,
     show -y₀ = (-1 : ℝ) • y₀ by simp, show -v = (-1 : ℝ) • v by simp,
-    stateTraj_smul, neg_one_smul, ← sub_eq_add_neg]
+    sys.stateTraj_smul, neg_one_smul, ← sub_eq_add_neg]
 
 /-- Zero initial state and zero control yield the identically zero trajectory. -/
 @[simp]
@@ -180,7 +193,8 @@ theorem stateTraj_zero_zero (sys : LQSystem n m N) (t : ℕ) :
     sys.stateTraj 0 0 t = 0 := by
   induction t with
   | zero => rfl
-  | succ t ih => simp [ih]
+  | succ t ih =>
+    rw [sys.stateTraj_succ, ih, Matrix.mulVec_zero, Pi.zero_apply, Matrix.mulVec_zero, add_zero]
 
 /-- Causality of `LQSystem.stateTraj`: `stateTraj x₀ u t` depends only on `u s` for `s < t`. -/
 theorem stateTraj_congr (sys : LQSystem n m N) {x₀ : n → ℝ} {u v : ℕ → m → ℝ} {t : ℕ}
@@ -189,10 +203,11 @@ theorem stateTraj_congr (sys : LQSystem n m N) {x₀ : n → ℝ} {u v : ℕ →
   induction t with
   | zero => rfl
   | succ t ih =>
-    rw [stateTraj_succ, stateTraj_succ,
+    rw [sys.stateTraj_succ, sys.stateTraj_succ,
       ih (fun s hs ↦ huv s (Nat.lt_succ_of_lt hs)), huv t (Nat.lt_succ_self t)]
 
 /-- Stage cost at step $t$: $x_t^\top Q_t x_t + 2 u_t^\top S_t x_t + u_t^\top R_t u_t$. -/
+@[expose]
 def stageCost (sys : LQSystem n m N) (t : ℕ) (x : n → ℝ) (u : m → ℝ) : ℝ :=
   x ⬝ᵥ (sys.Q t *ᵥ x) + 2 * (u ⬝ᵥ (sys.S t *ᵥ x)) + u ⬝ᵥ (sys.R t *ᵥ u)
 
@@ -204,6 +219,7 @@ theorem stageCost_def (sys : LQSystem n m N) (t : ℕ) (x : n → ℝ) (u : m �
 /-- Finite-horizon quadratic cost functional
 $J(x_0, u) = \sum_{t=0}^{N-1} (x_t^\top Q_t x_t + 2 u_t^\top S_t x_t + u_t^\top R_t u_t) +
 x_N^\top H x_N$. -/
+@[expose]
 def cost (sys : LQSystem n m N) (x₀ : n → ℝ) (u : ℕ → m → ℝ) : ℝ :=
   (∑ t ∈ Finset.range N, sys.stageCost t (sys.stateTraj x₀ u t) (u t)) +
     sys.stateTraj x₀ u N ⬝ᵥ (sys.H *ᵥ sys.stateTraj x₀ u N)
@@ -249,6 +265,7 @@ theorem cost_zero_smul (sys : LQSystem n m N) (c : ℝ) (u : ℕ → m → ℝ) 
   · ring
 
 /-- Symmetric bilinear cross-term for the quadratic cost functional $J$. -/
+@[expose]
 def costBilinear (sys : LQSystem n m N) (x₀ : n → ℝ) (u w : ℕ → m → ℝ) : ℝ :=
   (∑ t ∈ Finset.range N,
       (sys.stateTraj x₀ u t ⬝ᵥ (sys.Q t *ᵥ sys.stateTraj 0 w t) +
@@ -305,6 +322,7 @@ theorem cost_add_eq (sys : LQSystem n m N) (x₀ : n → ℝ) (u w : ℕ → m �
   linarith
 
 /-- Value function $V(x_0) = \inf_u J(x_0, u)$ of Problem (LQ) at initial state $x_0$. -/
+@[expose]
 noncomputable def valueFn (sys : LQSystem n m N) (x₀ : n → ℝ) : ℝ :=
   sInf (Set.range (sys.cost x₀))
 
@@ -322,13 +340,13 @@ section SolvabilityDefinitions
 
 /-- A control sequence $\bar{u}$ is **open-loop optimal** for initial state $x_0$ if
 $J(x_0, \bar{u}) \le J(x_0, u)$ for every admissible control $u$ (Definition 1). -/
+@[expose]
 def IsOpenLoopOptimal (sys : LQSystem n m N) (x₀ : n → ℝ) (ubar : ℕ → m → ℝ) : Prop :=
   ∀ u : ℕ → m → ℝ, sys.cost x₀ ubar ≤ sys.cost x₀ u
 
 /-- Unfolding lemma for `LQSystem.IsOpenLoopOptimal`. -/
 theorem isOpenLoopOptimal_def (sys : LQSystem n m N) (x₀ : n → ℝ) (ubar : ℕ → m → ℝ) :
-    sys.IsOpenLoopOptimal x₀ ubar ↔ ∀ u : ℕ → m → ℝ, sys.cost x₀ ubar ≤ sys.cost x₀ u :=
-  Iff.rfl
+    sys.IsOpenLoopOptimal x₀ ubar ↔ ∀ u : ℕ → m → ℝ, sys.cost x₀ ubar ≤ sys.cost x₀ u := by rfl
 
 /-- If $\bar{u}$ is open-loop optimal at $x_0$, then $V(x_0) = J(x_0, \bar{u})$. -/
 theorem valueFn_eq_of_isOpenLoopOptimal (sys : LQSystem n m N) {x₀ : n → ℝ}
@@ -339,6 +357,7 @@ theorem valueFn_eq_of_isOpenLoopOptimal (sys : LQSystem n m N) {x₀ : n → ℝ
   · exact le_csInf (Set.range_nonempty _) (by rintro _ ⟨u, rfl⟩; exact hubar u)
 
 /-- Problem (LQ) is **open-loop solvable** at $x_0$ if an open-loop optimal control exists. -/
+@[expose]
 def IsOpenLoopSolvableAt (sys : LQSystem n m N) (x₀ : n → ℝ) : Prop :=
   ∃ ubar : ℕ → m → ℝ, sys.IsOpenLoopOptimal x₀ ubar
 
@@ -366,11 +385,13 @@ theorem zeroInit_cost_nonneg_of_openLoopSolvable (sys : LQSystem n m N)
 
 /-- Problem (LQ) is **open-loop solvable** if it is open-loop solvable for every $x_0$
 (Definition 1). -/
+@[expose]
 def IsOpenLoopSolvable (sys : LQSystem n m N) : Prop :=
   ∀ x₀ : n → ℝ, sys.IsOpenLoopSolvableAt x₀
 
 /-- Problem (LQ) is **uniquely open-loop solvable** if at every initial state $x_0$ there exists an
 open-loop optimal control, and any two open-loop optimal controls agree for all $t < N$. -/
+@[expose]
 def IsUniquelyOpenLoopSolvable (sys : LQSystem n m N) : Prop :=
   sys.IsOpenLoopSolvable ∧
     ∀ x₀ u₁ u₂, sys.IsOpenLoopOptimal x₀ u₁ → sys.IsOpenLoopOptimal x₀ u₂ →
@@ -378,6 +399,7 @@ def IsUniquelyOpenLoopSolvable (sys : LQSystem n m N) : Prop :=
 
 /-- Closed-loop state trajectory under linear feedback $u_t = K_t x_t + v_t$:
 $x_{t+1} = (A_t + B_t K_t) x_t + B_t v_t$ with $x_0 = x_0$. -/
+@[expose]
 def closedLoopTraj (sys : LQSystem n m N) (K : ℕ → Matrix m n ℝ) (v : ℕ → m → ℝ)
     (x₀ : n → ℝ) : ℕ → n → ℝ
   | 0 => x₀
@@ -398,6 +420,7 @@ lemma closedLoopTraj_succ (sys : LQSystem n m N) (K : ℕ → Matrix m n ℝ) (v
 
 /-- Open-loop control generated by a closed-loop pair $(K, v)$ from initial state $x_0$:
 $u_t = K_t x_t + v_t$. -/
+@[expose]
 def closedLoopControl (sys : LQSystem n m N) (K : ℕ → Matrix m n ℝ) (v : ℕ → m → ℝ)
     (x₀ : n → ℝ) (t : ℕ) : m → ℝ :=
   K t *ᵥ sys.closedLoopTraj K v x₀ t + v t
@@ -415,12 +438,13 @@ theorem stateTraj_closedLoopControl (sys : LQSystem n m N) (K : ℕ → Matrix m
   induction t with
   | zero => rfl
   | succ t ih =>
-    simp only [stateTraj_succ, closedLoopTraj_succ, ih, closedLoopControl,
+    simp only [sys.stateTraj_succ, sys.closedLoopTraj_succ, ih, closedLoopControl,
       Matrix.add_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_add]
     abel
 
 /-- A closed-loop strategy $(K^*, v^*)$ is **closed-loop optimal** if for all $x_0$ and all
 closed-loop pairs $(K, v)$, $J(x_0, K^* x^* + v^*) \le J(x_0, K x + v)$ (Definition 2). -/
+@[expose]
 def IsClosedLoopOptimal (sys : LQSystem n m N) (Kstar : ℕ → Matrix m n ℝ)
     (vstar : ℕ → m → ℝ) : Prop :=
   ∀ (x₀ : n → ℝ) (K : ℕ → Matrix m n ℝ) (v : ℕ → m → ℝ),
@@ -441,6 +465,7 @@ theorem isClosedLoopOptimal_iff_forall_control (sys : LQSystem n m N)
 
 /-- Problem (LQ) is **closed-loop solvable** if there exists a closed-loop optimal strategy
 $(K^*, v^*)$ (Definition 2). -/
+@[expose]
 def IsClosedLoopSolvable (sys : LQSystem n m N) : Prop :=
   ∃ Kstar vstar, sys.IsClosedLoopOptimal Kstar vstar
 
@@ -455,6 +480,7 @@ theorem isOpenLoopSolvable_of_isClosedLoopSolvable (sys : LQSystem n m N)
 /-- A pair $(K, v)$ is a **weak closed-loop strategy** on $\tilde{\mathbb{N}} \subseteq \mathbb{N}$
 if for every initial state $x_0$, there exists an admissible control $u$ realized in linear
 feedback form $u_t = K_t x_t + v_t$ on $t \in \tilde{\mathbb{N}}$ (Definition 3). -/
+@[expose]
 def IsWeakClosedLoopStrategy (sys : LQSystem n m N) (Ntilde : Set ℕ)
     (K : ℕ → Matrix m n ℝ) (v : ℕ → m → ℝ) : Prop :=
   ∀ x₀ : n → ℝ, ∃ u : ℕ → m → ℝ,
@@ -463,6 +489,7 @@ def IsWeakClosedLoopStrategy (sys : LQSystem n m N) (Ntilde : Set ℕ)
 /-- $(K^*, v^*)$ is a **weak closed-loop optimal solution** on $\tilde{\mathbb{N}}$ if it is a weak
 closed-loop strategy on $\tilde{\mathbb{N}}$ and for every $x_0$ realizes a control $u^*$
 achieving $J(x_0, u^*) \le J(x_0, u)$ over all weak closed-loop controls $u$ (Definition 3). -/
+@[expose]
 def IsWeakClosedLoopOptimal (sys : LQSystem n m N) (Ntilde : Set ℕ)
     (Kstar : ℕ → Matrix m n ℝ) (vstar : ℕ → m → ℝ) : Prop :=
   ∀ x₀ : n → ℝ, ∃ ustar : ℕ → m → ℝ,
@@ -487,6 +514,7 @@ theorem isWeakClosedLoopOptimal_iff_forall_control (sys : LQSystem n m N) (Ntild
 
 /-- Problem (LQ) is **weakly closed-loop solvable** on $\tilde{\mathbb{N}}$ if there exists a weak
 closed-loop optimal strategy $(K^*, v^*)$ on $\tilde{\mathbb{N}}$ (Definition 3). -/
+@[expose]
 def IsWeakClosedLoopSolvable (sys : LQSystem n m N) (Ntilde : Set ℕ) : Prop :=
   ∃ Kstar vstar, sys.IsWeakClosedLoopOptimal Ntilde Kstar vstar
 

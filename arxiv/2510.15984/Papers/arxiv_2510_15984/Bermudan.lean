@@ -31,15 +31,15 @@ import TauCeti.Probability.Independence.CondExp
 Formalizes Sections 4-5 of K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v1`) under
 standard Lean axioms:
 
-1. **Generic Bermudan backward recursion (`GENERICE`, eq. (389))**: `bermudanBack` and
+1. **Generic Bermudan backward recursion (Eq. (32), lines 388–393)**: `bermudanBack` and
    `bermudanFairValue`, with nonnegativity, measurability, and integrability.
-2. **Multi-exercise correlation (`GCM`, eqs. (409), (414)-(431))**: `tower_covariance_condExp`,
+2. **Multi-exercise correlation (Eqs. (34)–(37), lines 408–431)**: `tower_covariance_condExp`,
    `bermudanPair_corr_cond_eq`, `bermudanPair_corr_eq`, and `bermudan_brownian_corr_eq`.
-3. **Perfect correlation collapse (Theorem 7, `GMMC`/`BPC`, eqs. (444)-(471))**:
-   `bermudanBack_eq_sup_of_perfectCorr`, `bermudan_perfectCorr_corr_eq` (repaired eq. (457)), and
+3. **Perfect correlation collapse (Theorem 7, Eqs. (38)–(40), lines 440–471)**:
+   `bermudanBack_eq_sup_of_perfectCorr`, `bermudan_perfectCorr_corr_eq` (repaired Eq. (39)), and
    Gaussian counterexample `bermudan_perfectCorr_literal_denom_counterexample`.
-4. **Hagan lattice rollback and stochastic annuity ratios (Theorem 8, `GHL`/`LTC`, eqs.
-   (478)-(511), Section 5)**: `bermudan_hagan_rollback_bayes`,
+4. **Hagan lattice rollback and stochastic annuity ratios (Theorem 8, Eqs. (41)–(45),
+   lines 477–511; Section 5, lines 531–540)**: `bermudan_hagan_rollback_bayes`,
    `bermudan_hagan_rollback_of_condMean_one`, `bermudan_hagan_lattice_step`, counterexample
    `bermudan_hagan_rollback_stochastic_ratio_counterexample`,
    `bermudan_stochastic_ratio_linearisation_step`, and joint non-vacuity `bermudan_nonvacuity`.
@@ -49,7 +49,7 @@ standard Lean axioms:
 - `Papers.arxiv_2510_15984.bermudanBack`, `bermudanFairValue`: Recursive Bermudan payoff and
   fair value under the terminal swap annuity measure.
 - `Papers.arxiv_2510_15984.bermudanPair_corr_eq`, `bermudan_brownian_corr_eq`: Multi-exercise
-  swap-rate correlation decomposition (`eq. (427)`).
+  swap-rate correlation decomposition (Eq. (37), line 427).
 - `Papers.arxiv_2510_15984.bermudanBack_eq_sup_of_perfectCorr`,
   `bermudan_perfectCorr_corr_eq`: Theorem 7 supremum collapse and repaired correlation formula.
 - `Papers.arxiv_2510_15984.bermudan_hagan_rollback_bayes`,
@@ -59,18 +59,17 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `Konstantin_Feldman_Berms_without_Calibration_Very_Final.tex`, Sections 4-5: eq. (389), eqs.
-  (409), (414)-(431), Theorem 7 (`\label{GMMC}` /
-  `\label{BPC}`, eqs. (444)-(471)), Theorem 8 (`\label{GHL}` / `\label{LTC}`, eqs. (478)-(511)),
-  and Section 5 (lines 534-545).
+- `Konstantin_Feldman_Berms_without_Calibration_Very_Final.tex`, Sections 4–5: Eq. (32)
+  (lines 388–393), Eqs. (34)–(37) (lines 408–431), Theorem 7 (Eqs. (38)–(40), lines 440–471),
+  Theorem 8 (Eqs. (41)–(45), lines 477–511), and Section 5 (lines 531–545).
 
 ## Formalization Notes
 
-- **Case 1 denominator erratum (eqs. (457), (470))**: Printed denominator
+- **Theorem 7 denominator discrepancy (Eqs. (39)–(40), lines 457, 470)**: Printed denominator
   `2 a_{i,e} a_{i,j} σ_{X_j} σ_Y` should be `2 a_{i,e} a_{j,e} σ_{X_i} σ_{X_j}`.
-- **Case 1 conditional Bayes factor (eqs. (486), (500))**: For stochastic annuity ratios varying
-  with `x_{j-1}`, changing measure from `P_prev` to `P_curr` introduces `P_curr[L | m_x]` on the
-  left-hand side.
+- **Theorem 8 conditional Bayes factor (Eqs. (42), (44), lines 486, 500)**: For stochastic annuity
+  ratios varying with `x_{j-1}`, changing measure from `P_prev` to `P_curr` introduces
+  `P_curr[L | m_x]` on the left-hand side.
 -/
 
 namespace Papers.arxiv_2510_15984
@@ -80,7 +79,7 @@ open scoped Topology NNReal ENNReal
 
 public section
 
-/-! ### 1. Generic Bermudan Recursive Expectation (`GENERICE`, eq. (389)) -/
+/-! ### 1. Generic Bermudan Recursive Expectation (Eq. (32), lines 388–393) -/
 
 private lemma stronglyMeasurable_sup {Ω : Type*} {m : MeasurableSpace Ω} {f g : Ω → ℝ}
     (hf : StronglyMeasurable[m] f) (hg : StronglyMeasurable[m] g) :
@@ -91,6 +90,7 @@ private lemma measurable_payoff {Ω : Type*} {m : MeasurableSpace Ω} {f : Ω �
   simp_rw [swaptionPayoff_def]; exact ((hf.sub_const K).const_mul ω).max measurable_const
 
 /-- Exercise-date index visited after `k` backward steps from terminal date `Fin.last n`. -/
+@[nolint defsWithUnderscore]
 def bermudanBackIdx (n k : ℕ) : Fin (n + 1) := if hk : k ≤ n then ⟨n - k, by omega⟩ else 0
 /-- Definitional unfolding of `bermudanBackIdx`. -/
 theorem bermudanBackIdx_def (n k : ℕ) :
@@ -102,7 +102,9 @@ theorem bermudanBackIdx_def (n k : ℕ) :
 theorem bermudanBackIdx_of_le {n k : ℕ} (hk : k ≤ n) :
     bermudanBackIdx n k = ⟨n - k, by omega⟩ := by simp [hk]
 
-/-- Backward Bermudan continuation value under terminal annuity measure `P` (`eq. (389)`). -/
+/-- Backward Bermudan continuation value under terminal annuity measure `P`
+(Section 4, Eq. (32), line 389). -/
+@[nolint defsWithUnderscore]
 noncomputable def bermudanBack {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Measure[mΩ] Ω) {n : ℕ}
     (ℱ : Fin (n + 1) → MeasurableSpace Ω) (ratio R : Fin (n + 1) → Ω → ℝ) (ω K : ℝ) : ℕ → Ω → ℝ :=
   Nat.rec (fun y ↦ swaptionPayoff ω K (R (Fin.last n) y)) fun k prev y ↦
@@ -137,7 +139,9 @@ theorem bermudanBack_succ_of_le {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Mea
       (P[bermudanBack P ℱ ratio R ω K k | ℱ (bermudanBackIdx n (k + 1))] y) := by
   rw [bermudanBack_def]; exact ite_eq_left_iff.mpr fun h ↦ (h hk).elim
 
-/-- Fair value of a Bermudan swaption at valuation filtration `m_t` (`eq. (389)`). -/
+/-- Fair value of a Bermudan swaption at valuation filtration `m_t`
+(Section 4, Eq. (32), line 389). -/
+@[nolint defsWithUnderscore]
 noncomputable def bermudanFairValue {Ω : Type*} {m_t mΩ : MeasurableSpace Ω} (P : Measure[mΩ] Ω)
     {n : ℕ} (a_n : ℝ) (ℱ : Fin (n + 1) → MeasurableSpace Ω) (ratio R : Fin (n + 1) → Ω → ℝ)
     (ω K : ℝ) (y : Ω) : ℝ := a_n * P[bermudanBack P ℱ ratio R ω K n | m_t] y
@@ -204,7 +208,7 @@ theorem integrable_bermudanBack {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Mea
   · rw [funext (bermudanBack_succ_of_le P hk _ _ _ _ _)]; exact (himm _).sup integrable_condExp
   · rw [bermudanBack_eq_zero_of_lt P (Nat.lt_of_not_le hk)]; exact integrable_zero _ _ P
 
-/-! ### 2. Multi-Exercise Correlation (`GCM`, eqs. (409), (414)-(431)) -/
+/-! ### 2. Multi-Exercise Correlation (Eqs. (34)–(37), lines 408–431) -/
 
 private lemma covariance_ae_congr {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure[mΩ] Ω}
     {X₁ X₂ Y₁ Y₂ : Ω → ℝ} (hX : X₁ =ᵐ[P] X₂) (hY : Y₁ =ᵐ[P] Y₂) :
@@ -280,7 +284,7 @@ theorem bermudanPair_corr_cond_eq {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : M
     hcov_XY, hσ_Xi, hσ_Z, Real.sqrt_sq hσ_Xi_pos.le, Real.sqrt_sq hσ_Z_pos.le]
   have := hσ_Xi_pos.ne'; have := hσ_Z_pos.ne'; field_simp
 
-/-- Multi-exercise swap rate correlation identity (`eq. (427) GCM`). -/
+/-- Multi-exercise swap rate correlation identity (Section 4, Eq. (37), line 427). -/
 theorem bermudanPair_corr_eq {Ω : Type*} {m_i mΩ : MeasurableSpace Ω} (hm : m_i ≤ mΩ)
     (P : Measure[mΩ] Ω) [IsProbabilityMeasure P] {X_i X_j Y Z : Ω → ℝ}
     {a_ie a_ij a_je σ_Xi σ_Y σ_Z : ℝ} (hXi_meas : StronglyMeasurable[m_i] X_i)
@@ -293,7 +297,7 @@ theorem bermudanPair_corr_eq {Ω : Type*} {m_i mΩ : MeasurableSpace Ω} (hm : m
   rw [pearsonCorr_eq_mul_of_ae_eq_condExp hm P hXi_meas hXi hXj hZ_ce,
     bermudanPair_corr_cond_eq P hXi hY hσ_Xi hσ_Y hσ_Z hσ_Xi_pos hσ_Y_pos hσ_Z_pos hZ_lin]
 
-/-- Brownian / orthogonal-increment correlation derivation (`eqs. (414)-(428)`). -/
+/-- Brownian / orthogonal-increment correlation derivation (Section 4, lines 413–428). -/
 theorem bermudan_brownian_corr_eq {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Measure[mΩ] Ω)
     [IsProbabilityMeasure P] {W_Xi W_Y W_Z W_Xj W_Xj_ij X_i Y Z X_j : Ω → ℝ}
     {μ_Xi μ_Y μ_Z μ_Xj T_i T_j tσ_Xi tσ_Y tσ_Z tσ_Xj ρ_XiY ρ_inner a_ie a_ij a_je : ℝ}
@@ -388,7 +392,7 @@ theorem bermudan_brownian_corr_eq {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : M
   have := htσ_Z.ne'; have := htσ_Xj.ne'; have := hsi.ne'; have := hsj.ne'; have := hσ_Xi_pos.ne'
   dsimp only [σ_Xi, σ_Y, σ_Z]; field_simp; rw [Real.sq_sqrt hTi.le]; ring
 
-/-! ### 3. Theorem 7 (`GMMC` / `BPC`, eqs. (444)-(471)) + Case 1 Repair & Counterexample -/
+/-! ### 3. Theorem 7 (Eqs. (38)–(40), lines 440–471) + Denominator Repair & Counterexample -/
 
 private lemma finset_sup'_max_zero {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : ι → ℝ) :
     s.sup' hs (fun j ↦ max (f j) 0) = max (s.sup' hs f) 0 :=
@@ -407,7 +411,7 @@ theorem variance_eq_condExp_of_pearsonCorr_eq_one {Ω : Type*} {m mΩ : Measurab
   have hsq := congrArg (· ^ 2) ((div_eq_one_iff_eq (Real.sqrt_pos.mpr hVR).ne').mp h1.symm)
   simpa only [Real.sq_sqrt hVC.le, Real.sq_sqrt hVR.le] using hsq.symm
 
-/-- **Theorem 7 (`GMMC` / `BPC`, eq. (444))**: under deterministic ratios and perfect forward
+/-- **Theorem 7 (Eq. (38), line 444)**: under deterministic ratios and perfect forward
 correlation (`Var[R j] = Var[P[R j | ℱ 0]]`), `bermudanBack` collapses a.e. to the sup. -/
 theorem bermudanBack_eq_sup_of_perfectCorr {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Measure[mΩ] Ω) [IsProbabilityMeasure P] {n : ℕ} (ℱ : Fin (n + 1) → MeasurableSpace Ω)
@@ -462,7 +466,7 @@ theorem bermudanBack_eq_sup_of_perfectCorr {Ω : Type*} {mΩ : MeasurableSpace �
   exact Finset.sup'_congr _ rfl fun j _ ↦ by
     rw [swaptionPayoff_apply, mul_max_of_nonneg _ _ (ha_nonneg j), mul_zero]
 
-/-- Fair-value corollary of Theorem 7 (`eq. (444)`): conditioning `bermudanBack` on `m_t`. -/
+/-- Fair-value corollary of Theorem 7 (Eq. (38), line 444): conditioning `bermudanBack` on `m_t`. -/
 theorem bermudanFairValue_eq_sup_of_perfectCorr {Ω : Type*} {m_t mΩ : MeasurableSpace Ω}
     (P : Measure[mΩ] Ω) [IsProbabilityMeasure P] {n : ℕ} (a_n : ℝ)
     (ℱ : Fin (n + 1) → MeasurableSpace Ω) (hm : ∀ j, ℱ j ≤ mΩ) (hℱ_mono : Monotone ℱ)
@@ -481,7 +485,7 @@ theorem bermudanFairValue_eq_sup_of_perfectCorr {Ω : Type*} {m_t mΩ : Measurab
   exact ⟨(condExp_congr_ae (m := m_t) h1).mono fun y hy ↦ by simp [hy],
     (condExp_congr_ae (m := m_t) h2).mono fun y hy ↦ by simp [hy]⟩
 
-/-- **Repaired Theorem 7 correlation formula (`eqs. (457), (466)-(470)`)**. -/
+/-- **Repaired Theorem 7 correlation formula (Eqs. (39)–(40), lines 457, 466–470)**. -/
 theorem bermudan_perfectCorr_corr_eq {Ω : Type*} {m_i mΩ : MeasurableSpace Ω} (hm : m_i ≤ mΩ)
     (P : Measure[mΩ] Ω) [IsProbabilityMeasure P] {X_i X_j Y Z : Ω → ℝ}
     {a_ie a_ij a_je σ_Xi σ_Y σ_Xj : ℝ} (hXi_meas : StronglyMeasurable[m_i] X_i)
@@ -526,8 +530,9 @@ private lemma cov_fst_snd_stdNormalProd :
   rw [integral_prod_mul (fun u : ℝ ↦ u) (fun v : ℝ ↦ v),
     integral_prod _ (memLp_snd_stdNormalProd.integrable one_le_two)]; simp
 
-/-- **Case 1 counterexample (`eqs. (457), (470)`)**: on product of two standard Gaussians,
-all hypotheses hold with `pearsonCorr X_i X_j P = 12/13`, while the printed formula > `1`. -/
+/-- **Counterexample to the literal denominator formula (Theorem 7, Eqs. (39)–(40),
+lines 457, 470)**: on a product of two standard Gaussians, all hypotheses hold with
+`pearsonCorr X_i X_j P = 12/13`, while the printed formula exceeds `1`. -/
 theorem bermudan_perfectCorr_literal_denom_counterexample :
     ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : Measure[mΩ] Ω) (_ : IsProbabilityMeasure P)
       (m_i : MeasurableSpace Ω) (_ : m_i ≤ mΩ) (X_i X_j Y Z : Ω → ℝ) (a_ie a_ij a_je
@@ -567,7 +572,7 @@ theorem bermudan_perfectCorr_literal_denom_counterexample :
       one_le_two)).symm.eventuallyEq, pearsonCorr_self hZ (by rw [hVZ]; norm_num), hcorr_val,
     by norm_num, by rw [hcorr_val]; norm_num⟩
 
-/-! ### 4. Theorem 8 (`GHL` / `LTC`, eqs. (478)-(511)), Stochastic Ratios & Non-Vacuity -/
+/-! ### 4. Theorem 8 (Eqs. (41)–(45), lines 477–511), Stochastic Ratios & Non-Vacuity -/
 
 private lemma setIntegral_numeraireMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure[mΩ] Ω} {L f : Ω → ℝ} (hL_nonneg : ∀ y, 0 ≤ L y) (hL_meas : Measurable[mΩ] L)
@@ -578,7 +583,7 @@ private lemma setIntegral_numeraireMeasure {Ω : Type*} {mΩ : MeasurableSpace �
     (ae_restrict_of_ae (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)) f hs]
   exact setIntegral_congr_fun hs fun y _ ↦ by simp [ENNReal.toReal_ofReal (hL_nonneg y)]
 
-/-- **General Bayes tower rollback for Theorem 8 (`GHL` / `LTC`, eqs. (478)-(511))**. -/
+/-- **General Bayes tower rollback for Theorem 8 (Eqs. (41)–(45), lines 478–511)**. -/
 theorem bermudan_hagan_rollback_bayes {Ω : Type*} {m_x m_mid m_prev m_curr mΩ : MeasurableSpace Ω}
     (hm_x : m_x ≤ m_mid) (hm_mid : m_mid ≤ m_prev) (hm_prev_curr : m_prev ≤ m_curr)
     (hm_curr : m_curr ≤ mΩ) (P_curr P_prev : Measure[mΩ] Ω) [IsProbabilityMeasure P_curr]
@@ -639,7 +644,7 @@ theorem bermudan_hagan_rollback_bayes {Ω : Type*} {m_x m_mid m_prev m_curr mΩ 
   exact (condExp_condExp_of_le (f := B_prev_val) (μ := P_curr)
     hm_x (hm_mid.trans hm_prev)).symm.mono fun _ hy ↦ by simp [hy]
 
-/-- Literal Theorem 8 rollback (`eq. (486)`) when `P_curr[L | m_x] =ᵐ[P_curr] 1`. -/
+/-- Literal Theorem 8 rollback (Eq. (42), line 486) when `P_curr[L | m_x] =ᵐ[P_curr] 1`. -/
 theorem bermudan_hagan_rollback_of_condMean_one {Ω : Type*} {m_x m_mid m_prev m_curr mΩ :
     MeasurableSpace Ω} (hm_x : m_x ≤ m_mid) (hm_mid : m_mid ≤ m_prev)
     (hm_prev_curr : m_prev ≤ m_curr) (hm_curr : m_curr ≤ mΩ) (P_curr P_prev : Measure[mΩ] Ω)
@@ -664,7 +669,7 @@ theorem bermudan_hagan_rollback_of_condMean_one {Ω : Type*} {m_x m_mid m_prev m
     hB_prev, hL_one] with y hy hLy; simp only [Pi.one_apply] at hLy; rwa [hLy, one_mul] at hy
 
 /-- At `m_x = ⊥`, if `P_prev` is a probability measure then `P_curr[L | ⊥] =ᵐ 1`, so literal
-eq. (486) holds even for stochastic annuity ratios. -/
+Eq. (42) (line 486) holds even for stochastic annuity ratios. -/
 theorem bermudan_hagan_rollback_of_bot {Ω : Type*} {m_mid m_prev m_curr mΩ : MeasurableSpace Ω}
     (hm_mid : m_mid ≤ m_prev) (hm_prev_curr : m_prev ≤ m_curr) (hm_curr : m_curr ≤ mΩ)
     (P_curr P_prev : Measure[mΩ] Ω) [IsProbabilityMeasure P_curr] [IsProbabilityMeasure P_prev]
@@ -693,8 +698,8 @@ theorem bermudan_hagan_rollback_of_bot {Ω : Type*} {m_mid m_prev m_curr mΩ : M
   exact bermudan_hagan_rollback_of_condMean_one bot_le hm_mid hm_prev_curr hm_curr P_curr P_prev
     hn₀ hn₁ hN₀_meas hN₁_meas hN₀_pos hN₁_pos hP_prev hL_int hB_int hf_curr hB_prev hL_bot
 
-/-- Lattice-step expectation (`line 524`): when `z` is independent of `m_prev` under `P_curr`,
-conditioning `f_curr (z + x_tilde)` on `m_prev` integrates out `z`. -/
+/-- Lattice-step expectation (Section 4, line 524): when `z` is independent of `m_prev` under
+`P_curr`, conditioning `f_curr (z + x_tilde)` on `m_prev` integrates out `z`. -/
 theorem bermudan_hagan_lattice_step {Ω : Type*} {m_prev mΩ : MeasurableSpace Ω}
     (hm_prev : m_prev ≤ mΩ) (P_curr : Measure[mΩ] Ω) [IsProbabilityMeasure P_curr]
     {z x_tilde : Ω → ℝ} {f_curr : ℝ → ℝ} (hx_tilde : Measurable[m_prev] x_tilde)
@@ -708,8 +713,8 @@ theorem bermudan_hagan_lattice_step {Ω : Type*} {m_prev mΩ : MeasurableSpace �
   rw [hrew]; exact TauCeti.Probability.condExp_comp_prodMk_ae_eq_integral_of_indep hm_prev
     hx_tilde hz hindep (hf.comp_measurable (measurable_fst.add measurable_snd)) (hrew ▸ hint)
 
-/-- **Case 1 counterexample (`eqs. (486), (500)`)**: on `fairBoolMeasure`, omitting
-`P_curr[L | m_x]` breaks `eq. (486)` when `L` varies with `x_prev`. -/
+/-- **Counterexample for stochastic annuity ratios (Theorem 8, Eqs. (42), (44), lines 486, 500)**:
+on `fairBoolMeasure`, omitting `P_curr[L | m_x]` breaks Eq. (42) when `L` varies with `x_prev`. -/
 theorem bermudan_hagan_rollback_stochastic_ratio_counterexample :
     ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P_curr P_prev : Measure[mΩ] Ω)
       (_ : IsProbabilityMeasure P_curr) (_ : IsProbabilityMeasure P_prev)

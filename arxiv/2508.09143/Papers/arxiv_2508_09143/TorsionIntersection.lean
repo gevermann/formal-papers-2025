@@ -542,21 +542,21 @@ theorem multiShellAngularSet_def (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)
             (torsionParamQ ‖xi₁ - xi₂‖ ‖xExtra ℓ - xi₂‖ ‖xExtra ℓ - xi₁‖ di₂ di₁)
             (dExtra ℓ)) := by rfl
 
-/-- Restricting `torsionIntervalSet` to `(-π, π]` leaves its image under `torsionCirclePoint`
-unchanged because `-π ∈ torsionIntervalSet → π ∈ torsionIntervalSet` and `x_z(-π) = x_z(π)`. -/
+/-- Every angle in `multiShellAngularSet` lies strictly in `(-π, π]`. -/
+theorem multiShellAngularSet_subset_Ioc
+    (xi₁ xi₂ xi₃ : EuclideanSpace ℝ (Fin 3)) (di₁ di₂ : ℝ) (di₃ : Set ℝ) {m : ℕ}
+    (xExtra : Fin m → EuclideanSpace ℝ (Fin 3)) (dExtra : Fin m → Set ℝ) :
+    multiShellAngularSet xi₁ xi₂ xi₃ di₁ di₂ di₃ xExtra dExtra ⊆ Set.Ioc (-Real.pi) Real.pi :=
+  Set.Subset.trans Set.inter_subset_left (torsionIntervalSet_subset_Ioc _ _ _)
+
+/-- Restricting `torsionIntervalSet` to `(-π, π]` leaves `torsionIntervalSet` and its image
+under `torsionCirclePoint` unchanged because `torsionIntervalSet ⊆ (-π, π]`. -/
 theorem torsionCirclePoint_image_torsionIntervalSet_inter_Ioc
     (xu xv xw : EuclideanSpace ℝ (Fin 3)) (dzv dzw p q : ℝ) (dSet : Set ℝ) :
     torsionCirclePoint xu xv xw dzv dzw ''
         (torsionIntervalSet p q dSet ∩ Set.Ioc (-Real.pi) Real.pi) =
       torsionCirclePoint xu xv xw dzv dzw '' torsionIntervalSet p q dSet := by
-  apply Set.Subset.antisymm (Set.image_mono Set.inter_subset_left)
-  rintro _ ⟨τ, hτ, rfl⟩
-  have hIcc := torsionIntervalSet_subset_Icc p q dSet hτ
-  rcases eq_or_lt_of_le hIcc.1 with hEq | hLt
-  · rw [← hEq, torsionCirclePoint_neg_pi_eq_pi]
-    exact ⟨Real.pi, ⟨pi_mem_torsionIntervalSet_of_neg_pi_mem (hEq ▸ hτ),
-      ⟨by linarith [Real.pi_pos], le_rfl⟩⟩, rfl⟩
-  · exact ⟨τ, ⟨hτ, ⟨hLt, hIcc.2⟩⟩, rfl⟩
+  rw [Set.inter_eq_left.mpr (torsionIntervalSet_subset_Ioc p q dSet)]
 
 /-- Characterization of the intersection of two exact spheres `S(xi₁, di₁)`, `S(xi₂, di₂)` and
 `m + 1` spherical shells `S(xi₃, di₃)`, `S(xExtra ℓ, dExtra ℓ)` as the image of

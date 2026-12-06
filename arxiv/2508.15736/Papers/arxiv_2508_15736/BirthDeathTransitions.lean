@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2508_15736.Connectedness
 public import Papers.arxiv_2508_15736.BirthDeath
 
 /-!
@@ -94,8 +95,7 @@ theorem deathTransition_def {K : AbstractSimplicialComplex ι} [Finite (TauCeti.
     {V₁ V₂ : K.DiscreteGradientField} {m : ℕ} (bd : BirthDeathPair K V₁ V₂ m)
     (R : Type v) [Ring R] (q : ℕ) :
     deathTransition bd R q =
-      (K.morseChainProjectionLinear R V₁ q).comp (K.morseChainInclusionLinear R V₂ q) := by
-  rfl
+      (K.morseChainProjectionLinear R V₁ q).comp (K.morseChainInclusionLinear R V₂ q) := by rfl
 
 private lemma gradientLift_apply_eq_zero_of_not_upper
     {K : AbstractSimplicialComplex ι} [Finite (TauCeti.SetLike.Face K)]
@@ -394,7 +394,7 @@ theorem deathTransition_chain {K : AbstractSimplicialComplex ι}
     (bd : BirthDeathPair K V₁ V₂ m) (R : Type v) [Ring R] (q : ℕ) :
     (deathTransition bd R q).comp (K.morseBoundaryLinear R V₂ q) =
       (K.morseBoundaryLinear R V₁ q).comp (deathTransition bd R (q + 1)) := by
-  rw [deathTransition_def, deathTransition_def, LinearMap.comp_assoc,
+  rw [deathTransition_def bd, deathTransition_def bd, LinearMap.comp_assoc,
     ← K.boundary_comp_morseChainInclusionLinear R V₂ q, ← LinearMap.comp_assoc,
     K.morseChainProjectionLinear_comp_boundary R V₁ q, LinearMap.comp_assoc]
 
@@ -414,7 +414,8 @@ theorem birthTransitionChainHom_f {K : AbstractSimplicialComplex ι}
       eqToHom (K.discreteMorseChainComplex_X R V₁ q) ≫
         ModuleCat.ofHom (birthTransition bd R q) ≫
           eqToHom (K.discreteMorseChainComplex_X R V₂ q).symm := by
-  rw [birthTransitionChainHom, connectednessChainHomOfLe_f]; rfl
+  change (connectednessChainHomOfLe K R bd.le).f q = _
+  rw [connectednessChainHomOfLe_f]; rfl
 
 /-- Chain-complex morphism `deathTransitionChainHom : C_*^{V₂} ⟶ C_*^{V₁}`. -/
 def deathTransitionChainHom {K : AbstractSimplicialComplex ι}
@@ -771,5 +772,8 @@ theorem morseBoundaryLinear_snd_lowerCrit {K : AbstractSimplicialComplex ι}
   simp_rw [← Finsupp.lmapDomain_apply R R bd.liftCrit, map_sum, map_smul]
 
 end BoundaryEquationsLemma33
+
+attribute [nolint defsWithUnderscore]
+  birthTransition deathTransition birthTransitionChainHom deathTransitionChainHom
 
 end Papers.arxiv_2508_15736

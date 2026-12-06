@@ -6,7 +6,7 @@ every compiled definition, construction, lemma, proposition, observation, and th
 1–4 unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`),
 with zero external megatheorem axioms or open-conjecture hypotheses.
 
-Two minor boundary and integer-rounding discrepancies in `main2.tex`
+Two minor boundary and integer-rounding discrepancies in `main2.tex` (`arXiv:2505.08951v2`)
 — the $d \ge n$ branch of Theorem 1.1 and the density range and integer rounding of
 Observation 3.1 — are documented below in `## Formalization Notes` together with compiling
 counterexamples under standard Lean axioms and exact repaired theorems. Section 5 discusses open
@@ -27,7 +27,6 @@ theorem statements.
 
 | Module | Contents |
 | :--- | :--- |
-| [`Papers.arxiv_2505_08951`](Papers/arxiv_2505_08951/) | Root export importing the four paper modules |
 | [`Defs.lean`](Papers/arxiv_2505_08951/Defs.lean) | Graph sensitivity $\sigma(G)$, $\sigma(Q_n) = \lceil \sqrt{n} \rceil$, `HammingPartition`, maximum degree $\Delta(\Pi)$, imbalance $\iota(\Pi)$, and coordinate-block summation lifts |
 | [`Partitions.lean`](Papers/arxiv_2505_08951/Partitions.lean) | Exact $\sigma(H(n, m))$, degree-$1$ partition construction, Figure 1 ($H(3, 4)$) verification, complete-graph partitions, lifting lemma, Theorem 1.1 (`thm_imbalancedPartitions`), and $d \ge n$ rounding counterexamples |
 | [`LargeSubgraphs.lean`](Papers/arxiv_2505_08951/LargeSubgraphs.lean) | Lifted low-degree subgraphs, repaired density-degree upper bound (`obs_ub`) and counterexamples, $K_m$-fiber supersaturation (`prop_lb`), Potechin–Tsang bound (`obs_potechin_tsang`), and Rodemich domination bound (`obs_rodemich`, `obs_rodemich_one`) |

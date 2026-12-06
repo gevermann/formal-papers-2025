@@ -32,7 +32,7 @@ preserves all finite colimits (`lem:finite-colim`), together with the cumulative
 (`cor:lift-pi`), and strict cumulativity `isCumulative_universeTower` (`def:cumulativity`).
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -53,11 +53,11 @@ def irSetProp (hasId hasZeroQuot : Bool) (κ : Cardinal.{u}) : ObjectProperty ZF
 /-- Unfolding equation for `irSetProp`. -/
 theorem irSetProp_def (hasId hasZeroQuot : Bool) (κ : Cardinal.{u}) :
     irSetProp hasId hasZeroQuot κ =
-      fun X ↦ ∃ c ∈ irUniverse hasId hasZeroQuot κ, c.el = X.val :=
+      fun X ↦ ∃ c ∈ irUniverse hasId hasZeroQuot κ, c.el = X.val := by
   rfl
 
 /-- Membership characterization for `irSetProp`. -/
-@[simp, grind =]
+@[grind =]
 theorem irSetProp_iff {hasId hasZeroQuot : Bool} {κ : Cardinal.{u}} {X : ZFSetCat.{u}} :
     irSetProp hasId hasZeroQuot κ X ↔ ∃ c ∈ irUniverse hasId hasZeroQuot κ, c.el = X.val :=
   Iff.rfl

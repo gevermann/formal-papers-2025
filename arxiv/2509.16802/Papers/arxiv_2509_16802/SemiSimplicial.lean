@@ -504,22 +504,26 @@ theorem evalSCochain_sub {X : SemiSimplicialSet} {R : Type*} [CommRing R] {q : �
 @[simp]
 theorem actSChain_zero {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}
     {R : Type*} [CommRing R] (aX : FreeGAction G X) {q : ℕ} (g : G) :
-    actSChain aX g (0 : SChain X R q) = 0 :=
-  Finsupp.sum_zero_index
+    actSChain aX g (0 : SChain X R q) = 0 := by
+  change (0 : SChain X R q).sum (fun σ r ↦ Finsupp.single (aX.act g σ) r) = 0
+  exact Finsupp.sum_zero_index
 
 /-- Additivity of `actSChain`. -/
 theorem actSChain_add {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}
     {R : Type*} [CommRing R] (aX : FreeGAction G X) {q : ℕ} (g : G)
     (c₁ c₂ : SChain X R q) :
-    actSChain aX g (c₁ + c₂) = actSChain aX g c₁ + actSChain aX g c₂ :=
-  Finsupp.sum_add_index' (fun _ ↦ Finsupp.single_zero _) (fun _ _ _ ↦ Finsupp.single_add _ _ _)
+    actSChain aX g (c₁ + c₂) = actSChain aX g c₁ + actSChain aX g c₂ := by
+  change (c₁ + c₂).sum (fun σ r ↦ Finsupp.single (aX.act g σ) r) = _
+  exact Finsupp.sum_add_index' (fun _ ↦ Finsupp.single_zero _)
+    (fun _ _ _ ↦ Finsupp.single_add _ _ _)
 
 /-- Action on a single basis chain. -/
 theorem actSChain_single {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}
     {R : Type*} [CommRing R] (aX : FreeGAction G X) {q : ℕ} (g : G)
     (σ : X.Simplex q) (r : R) :
-    actSChain aX g (Finsupp.single σ r) = Finsupp.single (aX.act g σ) r :=
-  Finsupp.sum_single_index (Finsupp.single_zero _)
+    actSChain aX g (Finsupp.single σ r) = Finsupp.single (aX.act g σ) r := by
+  change (Finsupp.single σ r).sum (fun τ s ↦ Finsupp.single (aX.act g τ) s) = _
+  exact Finsupp.sum_single_index (Finsupp.single_zero _)
 
 /-- Scalar linearity of `actSChain`. -/
 theorem actSChain_smul {G : Type*} [AddCommGroup G] {X : SemiSimplicialSet}

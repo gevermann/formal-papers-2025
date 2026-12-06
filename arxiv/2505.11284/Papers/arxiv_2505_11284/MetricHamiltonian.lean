@@ -62,8 +62,7 @@ distances, length-minimizers, and geodesics for rank-`2` cylinder structures `(M
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2 (`\label{eq:invariance_of_metric}`, `\label{eq:def_distance}`, `main.tex:222–243,
-    313–319`):
+  - Section 2 (Eq. (2.5), Eq. (2.7), `main.tex:222–243, 313–319`):
     `Papers.«arxiv-2505.11284».IsSmoothHorizMetricOn`,
     `Papers.«arxiv-2505.11284».IsMetricVerticalInvariantOn`,
     `Papers.«arxiv-2505.11284».subRiemannianLengthOn`,

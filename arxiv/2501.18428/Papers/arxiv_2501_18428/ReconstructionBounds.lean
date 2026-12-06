@@ -19,22 +19,22 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 /-!
 # Initial Discrete Entropy Bound and Uniform `L^∞(0, T; L¹(I_P))` Estimates
 
-Formalizes Lemmas `\label{lem.boundinitent}` and `\label{lem.LinftyL1estime}`
-(`\label{LinftyL1.paxu.patu}`) of `arXiv:2501.18428` under standard Lean axioms:
+Formalizes Lemmas 6 and 7
+(Eq. (56)) of `arXiv:2501.18428` under standard Lean axioms:
 
-1. Lemma `\label{lem.boundinitent}`: `initEntropyBoundC0`, `sum_dx_entropyF_schemeIC_le_integral`,
+1. Lemma 6: `initEntropyBoundC0`, `sum_dx_entropyF_schemeIC_le_integral`,
    and `sum_dx_entropyF_schemeIC_le`.
-2. Lemma `\label{lem.LinftyL1estime}`: `unifL1BoundC1`, `schemeSolution_properties_of_linfty`,
+2. Lemma 7: `unifL1BoundC1`, `schemeSolution_properties_of_linfty`,
    `q1ExtDx_l1_bound_of_h4`, `q1ExtDt_l1_bound_of_h4`, `abs_q1Ext_le_of_h1`,
    `lemma_LinftyL1_q1Ext_Icc`, and `lemma_LinftyL1_q1Ext`.
 
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* `\label{lem.boundinitent}`: `initEntropyBoundC0`, `sum_dx_entropyF_schemeIC_le_integral`,
+* Lemma 6: `initEntropyBoundC0`, `sum_dx_entropyF_schemeIC_le_integral`,
   `sum_dx_entropyF_schemeIC_le`.
-* `\label{lem.LinftyL1estime}`, `\label{LinftyL1.paxu.patu}`, `\label{bounded ux}`, `\label{ut}`,
-  `\label{estimationLPPLP}`: `unifL1BoundC1`, `q1ExtDx_l1_bound_of_h4`, `q1ExtDt_l1_bound_of_h4`,
+* Lemma 7, Eq. (56), Eq. (58), Eq. (62),
+  Eq. (63): `unifL1BoundC1`, `q1ExtDx_l1_bound_of_h4`, `q1ExtDt_l1_bound_of_h4`,
   `abs_q1Ext_le_of_h1`, `lemma_LinftyL1_q1Ext`.
 
 ## Formalization notes
@@ -64,9 +64,9 @@ private lemma sum_range_zmod' {n : ℕ} [NeZero n] {α : Type*} [AddCommMonoid �
   intro a ha b hb h; rw [Finset.mem_range] at ha hb
   have hv := congrArg ZMod.val h; rwa [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] at hv
 
-/-! ### Uniform Initial Discrete Gradient Entropy Bound (`\label{lem.boundinitent}`) -/
+/-! ### Uniform Initial Discrete Gradient Entropy Bound (Lemma 6) -/
 
-/-- Explicit `P`-uniform upper bound `C₀(dv₀, v₀)` for Lemma `\label{lem.boundinitent}`. -/
+/-- Explicit `P`-uniform upper bound `C₀(dv₀, v₀)` for Lemma 6. -/
 noncomputable def initEntropyBoundC0 (dv₀ v₀ : ℝ → ℝ) : ℝ :=
   let cL := linftyNormReal v₀ * (1 + 2 * Real.log (1 + Real.exp 2) + 2 * (Real.exp 1)⁻¹)
   1 + (llogLNorm dv₀ volume + 2 * cL) +
@@ -178,7 +178,7 @@ theorem sum_dx_entropyF_schemeIC_le_integral {P LP : ℝ} {u₀ du₀ : ℝ → 
   rw [← sum_range_zmod', setIntegral_Ico_eq_sum_cells hP hN _ hf_per hf_int_all]
   exact Finset.sum_le_sum hcell
 
-/-- **Lemma (`\label{lem.boundinitent}`)**: uniform-in-`(P ≥ 1, M, N, NT)` discrete gradient
+/-- **Lemma 6**: uniform-in-`(P ≥ 1, M, N, NT)` discrete gradient
 entropy bound at time `n = 0` for `periodicInitialData v₀ P` under `(H1)`. -/
 theorem sum_dx_entropyF_schemeIC_le {v₀ dv₀ : ℝ → ℝ} (hv : IsInitialDataH1 v₀ dv₀)
     {P : ℝ} (hP : 1 ≤ P) {N : ℕ} (hN : 0 < N) [NeZero (2 * N)] :
@@ -237,10 +237,10 @@ theorem sum_dx_entropyF_schemeIC_le {v₀ dv₀ : ℝ → ℝ} (hv : IsInitialDa
   rw [initEntropyBoundC0_def]; change ∫ x, entropyF (w x) ∂μP ≤ _
   linarith [h_ent, hw_norm, hprod_le]
 
-/-! ### Uniform `L^∞` and `L^∞(0, T; L¹(I_P))` Bounds (`\label{lem.LinftyL1estime}`) -/
+/-! ### Uniform `L^∞` and `L^∞(0, T; L¹(I_P))` Bounds (Lemma 7) -/
 
 /-- Explicit `(P, M, N, NT)`-uniform `L^∞(0, T; L¹(I_P))` bound constant `C₁(T, K, v₀)` for
-Lemma `\label{lem.LinftyL1estime}`. -/
+Lemma 7. -/
 noncomputable def unifL1BoundC1 (T : ℝ) (K v₀ : ℝ → ℝ) : ℝ :=
   max
     (8 * linftyNormReal v₀ * Real.exp (10 * linftyNormReal v₀ * T * l1NormReal K) +
@@ -293,7 +293,7 @@ theorem schemeSolution_properties_of_linfty {T P LP : ℝ} {K u₀ du₀ : ℝ �
   rw [show u = w from funext fun ⟨k, hk⟩ ↦ h_eq k hk]
   exact ⟨hw_grad, hw_tv⟩
 
-/-- Spatial slicewise `L¹(I_P)` estimate (`\label{bounded ux}`) for `q1ExtDx` under `(H4)`. -/
+/-- Spatial slicewise `L¹(I_P)` estimate (Eq. (58)) for `q1ExtDx` under `(H4)`. -/
 theorem q1ExtDx_l1_bound_of_h4 {T P LP : ℝ} {K u₀ du₀ : ℝ → ℝ} {M N NT : ℕ}
     (hK : IsKernelH2 K) (h3 : IsPeriodicParamsH3 P M)
     (h4 : IsPeriodicInitialDataH4 P LP u₀ du₀) (hMN : M ≤ N) (hT : 0 < T) (hNT : 0 < NT)
@@ -452,7 +452,7 @@ theorem discreteTimeSlope_abs_le_of_h4 {T P LP : ℝ} {K : ℝ → ℝ} {M N NT 
         add_le_add (mul_le_mul_of_nonneg_right hpos_le hθ0) (mul_le_mul_of_nonneg_right hneg_le hθ1)
     _ = _ := by ring
 
-/-- Temporal slicewise `L¹(I_P)` estimate (`\label{ut}`) for `q1ExtDt` under `(H4)`. -/
+/-- Temporal slicewise `L¹(I_P)` estimate (Eq. (62)) for `q1ExtDt` under `(H4)`. -/
 theorem q1ExtDt_l1_bound_of_h4 {T P LP : ℝ} {K u₀ du₀ : ℝ → ℝ} {M N NT : ℕ}
     (hK : IsKernelH2 K) (h3 : IsPeriodicParamsH3 P M)
     (h4 : IsPeriodicInitialDataH4 P LP u₀ du₀) (hMN : M ≤ N) (hT : 0 < T) (hNT : 0 < NT)
@@ -617,7 +617,7 @@ theorem lemma_LinftyL1_q1Ext_Icc {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} {M N N
   rw [unifL1BoundC1_def]
   exact (add_le_add (hdx_bd.trans hdx_unif) (hdt_bd.trans hdt_unif)).trans (le_max_left _ _)
 
-/-- **Lemma (`\label{lem.LinftyL1estime}`, `\label{LinftyL1.paxu.patu}`)**: uniform-in-
+/-- **Lemma 7** (Eq. (56)): uniform-in-
 `(P ≥ 1, M, N, NT)` `L^∞(0, T; L¹(I_P))` bound on `q1ExtDx` and `q1ExtDt` for `t ∈ (0, T)`. -/
 theorem lemma_LinftyL1_q1Ext {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} {M N NT : ℕ}
     (hv : IsInitialDataH1 v₀ dv₀) (hK : IsKernelH2 K) (h3 : IsPeriodicParamsH3 P M)

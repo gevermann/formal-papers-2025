@@ -25,17 +25,16 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 /-!
 # Discrete Gradient Entropy Estimate, Well-Posedness Theorem, and Alternative Kernel Bound
 
-Formalizes Section 4.2, the discrete gradient entropy inequality in Theorem 1 (`\label{thm.scheme}`,
-`\label{gradentdis}`), and Remark 8 (`\label{rem.alter2}`, `\label{est_N_NT}`) of
-`arXiv:2501.18428` under standard Lean axioms:
+Formalizes Section 4.2, the discrete gradient entropy inequality in Theorem 1 (Eq. (34)),
+and Remark 9 (Eq. (53)) of `arXiv:2501.18428` under standard Lean axioms:
 
 1. Discrete gradient entropy constants `discreteEntropyZeta` and `discreteEntropyZeta0`
-   (`\label{defzeta}`), with positivity and the `P`-uniform bound for `P ≥ 1`.
+   (Eq. (52)), with positivity and the `P`-uniform bound for `P ≥ 1`.
 2. Discrete Parseval identity and nonpositivity of the nonlocal interaction term `J₃`
    (`fourier_gridPoint_eq_stdAddChar`, `dft_sigmaGrid_eq_sum`, `dft_sigmaGrid_im`,
    `dft_sigmaGrid_re_nonpos`, `discrete_entropy_J3_nonpos`, `discrete_entropy_J3_uNext_nonpos`).
 3. One-step discrete gradient entropy inequality (`discreteGradientEntropy`,
-   `discrete_entropy_step_le`, `\label{gradentdis.onesteptime}`).
+   `discrete_entropy_step_le`, Eq. (51)).
 4. Full trajectory discrete gradient entropy estimate and Theorem 1
    (`discrete_entropy_trajectory_le`, `thm_scheme`, `thm_scheme_periodicInitialData`).
 5. Alternative cell-averaged kernel error estimate (`alternativeDiscreteVelocity`,
@@ -54,10 +53,10 @@ open scoped ENNReal InnerProductSpace NNReal Real ZMod
 
 namespace Papers.arxiv_2501_18428
 
-/-! ### Discrete Gradient Entropy Constants (`\label{defzeta}`) -/
+/-! ### Discrete Gradient Entropy Constants (Eq. (52)) -/
 
 /-- Discrete gradient entropy constant `ζ = 5 T ‖K‖_{L¹} exp(10 L^P T ‖K‖_{L¹}) (1/(e ln 2) + L^P)`
-(`\label{defzeta}`). -/
+(Eq. (52)). -/
 noncomputable def discreteEntropyZeta (T LP : ℝ) (K : ℝ → ℝ) : ℝ :=
   5 * T * l1NormReal K * Real.exp (10 * LP * T * l1NormReal K) *
     (1 / (Real.exp 1 * Real.log 2) + LP)
@@ -77,7 +76,7 @@ theorem discreteEntropyZeta_nonneg {T LP : ℝ} (hT : 0 ≤ T) (hLP : 0 ≤ LP) 
   positivity
 
 /-- Uniform-in-`P` discrete gradient entropy constant
-`ζ₀ = 5 T ‖K‖_{L¹} exp(10 T ‖v₀‖_{L^∞} ‖K‖_{L¹}) (1/(e ln 2) + ‖v₀‖_{L^∞})` (`\label{defzeta}`). -/
+`ζ₀ = 5 T ‖K‖_{L¹} exp(10 T ‖v₀‖_{L^∞} ‖K‖_{L¹}) (1/(e ln 2) + ‖v₀‖_{L^∞})` (Eq. (52)). -/
 noncomputable def discreteEntropyZeta0 (T : ℝ) (K v₀ : ℝ → ℝ) : ℝ :=
   5 * T * l1NormReal K * Real.exp (10 * T * linftyNormReal v₀ * l1NormReal K) *
     (1 / (Real.exp 1 * Real.log 2) + linftyNormReal v₀)
@@ -260,7 +259,7 @@ theorem dft_sigmaGrid_re_nonpos {K : ℝ → ℝ} (hK : IsKernelH2 K) {P : ℝ} 
   · simp
 
 /-- Nonpositivity of the quadratic form `∑ i, θ i * discreteConvTheta dx (sigmaGrid K P M N) θ i`
-via discrete Parseval (`ZMod.sum_inner_dft_eq`, `\label{J3}`). -/
+via discrete Parseval (`ZMod.sum_inner_dft_eq`, Eq. (50)). -/
 theorem discrete_entropy_J3_nonpos {K : ℝ → ℝ} (hK : IsKernelH2 K) {P dx : ℝ} (hP : 0 < P)
     (hdx : 0 ≤ dx) (M : ℕ) {N : ℕ} [NeZero (2 * N)] (θ : ZMod (2 * N) → ℝ) :
     ∑ i : ZMod (2 * N), θ i * discreteConvTheta dx (sigmaGrid K P M N) θ i ≤ 0 := by
@@ -315,7 +314,7 @@ theorem discrete_entropy_J3_nonpos {K : ℝ → ℝ} (hK : IsKernelH2 K) {P dx :
   have h2N_pos : 0 < 2 * (N : ℝ) := by positivity
   exact nonpos_of_mul_nonpos_right hprod_le h2N_pos
 
-/-- Nonpositivity of `J₃` in finite-difference `uNext` form (`\label{toto}`). -/
+/-- Nonpositivity of `J₃` in finite-difference `uNext` form (Eq. (49)). -/
 theorem discrete_entropy_J3_uNext_nonpos {K : ℝ → ℝ} (hK : IsKernelH2 K) {P : ℝ} (hP : 0 < P)
     (M : ℕ) {N : ℕ} [NeZero (2 * N)] (uNext : ZMod (2 * N) → ℝ) :
     ∑ i : ZMod (2 * N), (uNext (i + 1) - uNext i) / gridDx P N *
@@ -335,7 +334,7 @@ theorem discrete_entropy_J3_uNext_nonpos {K : ℝ → ℝ} (hK : IsKernelH2 K) {
   rw [discreteGrad_def, show i - j + 1 = i + 1 - j by ring]
   field_simp [hdx.ne']
 
-/-! ### One-Step Discrete Gradient Entropy Inequality (`\label{gradentdis.onesteptime}`) -/
+/-! ### One-Step Discrete Gradient Entropy Inequality (Eq. (51)) -/
 
 /-- Discrete gradient entropy `∑_i Δx f(θ_{i+1/2} + L^P)`. -/
 noncomputable def discreteGradientEntropy {P : ℝ} {N : ℕ} (LP : ℝ) (v : ZMod (2 * N) → ℝ) : ℝ :=
@@ -595,7 +594,7 @@ private lemma discrete_entropy_step_core {dt P LP B : ℝ} {K : ℝ → ℝ} {M 
     linarith
   linarith
 
-/-- One-step discrete gradient entropy inequality (`\label{gradentdis.onesteptime}`). -/
+/-- One-step discrete gradient entropy inequality (Eq. (51)). -/
 theorem discrete_entropy_step_le {dt P LP B : ℝ} {K : ℝ → ℝ} {M N : ℕ}
     (hK : IsKernelH2 K) (hP : 0 < P) (hM : 0 < M) (hMN : M ≤ N) (hdt : 0 < dt) (hLP : 0 ≤ LP)
     {uPrev uNext : ZMod (2 * N) → ℝ} (huNext : ∀ i, |uNext i| ≤ B)
@@ -641,10 +640,10 @@ theorem discrete_entropy_step_le {dt P LP B : ℝ} {K : ℝ → ℝ} {M N : ℕ}
       (discrete_entropy_J3_nonpos hK hP hdx.le M (discreteGrad P N uNext))
   linarith
 
-/-! ### Theorem 1: Trajectory Entropy Estimate and Well-Posedness (`\label{thm.scheme}`) -/
+/-! ### Theorem 1: Trajectory Entropy Estimate and Well-Posedness (Theorem 1) -/
 
 /-- Full-trajectory discrete gradient entropy estimate along any solution `u` satisfying the
-a priori `L^∞`, gradient-nonnegativity, and `TV` bounds (`\label{gradentdis}`). -/
+a priori `L^∞`, gradient-nonnegativity, and `TV` bounds (Eq. (34)). -/
 theorem discrete_entropy_trajectory_le {T P LP : ℝ} {K u₀ : ℝ → ℝ} {M N NT : ℕ}
     {u : Fin (NT + 1) → ZMod (2 * N) → ℝ}
     (hK : IsKernelH2 K) (hP : 0 < P) (hM : 0 < M) (hMN : M ≤ N) (hT : 0 < T) (hNT : 0 < NT)
@@ -716,7 +715,7 @@ theorem discrete_entropy_trajectory_le {T P LP : ℝ} {K u₀ : ℝ → ℝ} {M 
   exact (hind n.1 n.2).trans (by linarith [hmul_le, hNT_eq])
 
 /-- Well-posedness, uniform `L^∞`, gradient nonnegativity, `TV`, and discrete gradient entropy
-bounds for `(H4)` initial data (`\label{thm.scheme}`, `\label{gradentdis}`). -/
+bounds for `(H4)` initial data (Theorem 1, Eq. (34)). -/
 theorem thm_scheme {T P LP : ℝ} {K u₀ du₀ : ℝ → ℝ} {M N NT : ℕ}
     (hK : IsKernelH2 K) (h3 : IsPeriodicParamsH3 P M)
     (h4 : IsPeriodicInitialDataH4 P LP u₀ du₀) (hMN : M ≤ N) (hT : 0 < T) (hNT : 0 < NT)
@@ -740,7 +739,7 @@ theorem thm_scheme {T P LP : ℝ} {K u₀ du₀ : ℝ → ℝ} {M N NT : ℕ}
 
 /-- Uniform-in-`P ≥ 1, M, N, NT` well-posedness and discrete gradient entropy bound for `(H1)`
 initial data `periodicInitialData v₀ P` with `P`-independent constant `discreteEntropyZeta0`
-(`\label{gradentdis}`). -/
+(Eq. (34)). -/
 theorem thm_scheme_periodicInitialData {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} {M N NT : ℕ}
     (hK : IsKernelH2 K) (hv : IsInitialDataH1 v₀ dv₀) (hP : 1 ≤ P) (hM : 0 < M)
     (hMN : M ≤ N) (hT : 0 < T) (hNT : 0 < NT)
@@ -777,7 +776,7 @@ theorem thm_scheme_periodicInitialData {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ} 
 
 /-- Uniform `P`-independent bound on
 `discreteEntropyZeta0 * periodicTV P (periodicInitialData v₀ P)` for `P ≥ 1`
-(`\label{estimationL1P}`, `\label{defzeta}`). -/
+(Eq. (21), Eq. (52)). -/
 theorem discreteEntropyZeta0_mul_periodicTV_le {T P : ℝ} {K v₀ dv₀ : ℝ → ℝ}
     (hv : IsInitialDataH1 v₀ dv₀) (hP : 1 ≤ P) (hT : 0 ≤ T) :
     discreteEntropyZeta0 T K v₀ * periodicTV P (periodicInitialData v₀ P) ≤
@@ -787,7 +786,7 @@ theorem discreteEntropyZeta0_mul_periodicTV_le {T P : ℝ} {K v₀ dv₀ : ℝ �
   rw [mul_comm (4 * linftyNormReal v₀)]
   exact mul_le_mul_of_nonneg_left htv_le hz_nn
 
-/-! ### Remark 8: Alternative Cell-Averaged Kernel Error Estimate (`\label{rem.alter2}`) -/
+/-! ### Remark 9: Alternative Cell-Averaged Kernel Error Estimate -/
 
 /-- Alternative discrete nonlocal velocity using `alternativeSigmaGrid`. -/
 noncomputable def alternativeDiscreteVelocity (P : ℝ) (K : ℝ → ℝ) (M N : ℕ)
@@ -811,7 +810,7 @@ theorem alternativeDiscreteVelocity_eq_sum (P : ℝ) (K : ℝ → ℝ) (M N : �
   sum_range_zmod_eq fun j ↦ gridDx P N * alternativeSigmaGrid K P M N j * v (i - j)
 
 /-- Pointwise `L^∞` bound `|alternativeDiscreteVelocity P K M N v i| ≤ 5 ‖K‖_{L¹} B`
-(`\label{rem.alter1}`). -/
+(Remark 8). -/
 theorem abs_alternativeDiscreteVelocity_le {K : ℝ → ℝ} (hK : Integrable K volume)
     {P : ℝ} (hP : 0 < P) {M N : ℕ} (hM : 0 < M) (hMN : M ≤ N)
     {v : ZMod (2 * N) → ℝ} {B : ℝ} (hv : ∀ j, |v j| ≤ B) (i : ZMod (2 * N)) :
@@ -835,7 +834,7 @@ theorem abs_alternativeDiscreteVelocity_le {K : ℝ → ℝ} (hK : Integrable K 
         mul_le_mul_of_nonneg_right (sum_abs_alternativeSigmaGrid_range_le hK hP hM hMN) hB
 
 /-- One-step semi-explicit equation using `alternativeDiscreteVelocity`
-(`\label{def.alternative}`). -/
+(Eq. (28)). -/
 def alternativeSchemeStepEqDt (dt P LP : ℝ) (K : ℝ → ℝ) (M N : ℕ)
     (uPrev uNext : ZMod (2 * N) → ℝ) : Prop :=
   ∀ i : ZMod (2 * N), (uNext i - uPrev i) / dt =
@@ -958,7 +957,7 @@ private lemma intervalIntegrable_re {f : ℝ → ℂ} {a b : ℝ}
   ⟨Complex.reCLM.integrable_comp hf.1, Complex.reCLM.integrable_comp hf.2⟩
 
 /-- Difference bound `|alternativeSigmaGrid K P M N j - sigmaGrid K P M N j|`
-(`\label{est_N_NT}`). -/
+(Eq. (53)). -/
 theorem abs_alternativeSigmaGrid_sub_sigmaGrid_le {K : ℝ → ℝ} (hK : Integrable K volume)
     {P : ℝ} (hP : 0 < P) {M N : ℕ} (hM : 0 < M) (hMN : M ≤ N) (j : ZMod (2 * N)) :
     |alternativeSigmaGrid K P M N j - sigmaGrid K P M N j| ≤
@@ -1157,7 +1156,7 @@ theorem abs_alternativeSigmaGrid_sub_sigmaGrid_le {K : ℝ → ℝ} (hK : Integr
     _ = (5 * dx / (4 * P)) * l1NormReal K * fejerDerivBound P M := by ring
 
 /-- One-step discrete gradient entropy estimate for the alternative cell-averaged scheme
-`alternativeSchemeStepEqDt` (`\label{est_N_NT}`). -/
+`alternativeSchemeStepEqDt` (Eq. (53)). -/
 theorem discrete_entropy_step_alternative_le {dt P LP B : ℝ} {K : ℝ → ℝ} {M N : ℕ}
     (hK : IsKernelH2 K) (hP : 0 < P) (hM : 0 < M) (hMN : M ≤ N) (hdt : 0 < dt) (hLP : 0 ≤ LP)
     {uPrev uNext : ZMod (2 * N) → ℝ} (huNext : ∀ i, |uNext i| ≤ B)

@@ -9,7 +9,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.InformationTheory.Coding.CyclicCode
+import PaperLib.InformationTheory.Coding.CyclicCode
 public import PaperLib.LinearAlgebra.Matrix.CirculantSpectral
 public import PaperLib.LinearAlgebra.QuantumInformation.PauliGroup
 public import TauCeti.InformationTheory.Coding.GeneratorParityCheck
@@ -61,13 +61,13 @@ Quantum LDPC Codes* (`arXiv:2511.02951v1`).
 ## Source correspondence
 
 - `MAin_file.tex`:
-  - Eq. `\label{eq:StabilizerCode}` (line 356): `stabilizerSubspace`, `mem_stabilizerSubspace_iff`.
+  - Eq. (1) (line 356): `stabilizerSubspace`, `mem_stabilizerSubspace_iff`.
   - Section II.A CSS construction (lines 360–364): `cssParityCheckMatrix`, `IsCSSPair`,
     `isCSSPair_iff_generatedBy_le_checkedBy`, `cssDim`, `cssMinDistance`.
-  - Section II.C Eq. `\label{eq:gb}` (lines 421–425): `gbHX`, `gbHZ`,
+  - Section II.C Eq. (4) (lines 421–425): `gbHX`, `gbHZ`,
     `gbHX_mul_transpose_gbHZ`, `isCSSPair_gbHX_gbHZ_of_commute`,
     `isCSSPair_polyCirculant_gbHX_gbHZ`.
-  - Proposition 1 `\label{prop1}` (lines 430–438): `gbGcdPoly`,
+  - Proposition 1 (lines 430–438): `gbGcdPoly`,
     `rank_gbHX_polyCirculant`, `rank_gbHZ_polyCirculant`, `gbDim_eq_two_mul_natDegree_gcd`.
 
 ## Formalization Notes
@@ -75,7 +75,7 @@ Quantum LDPC Codes* (`arXiv:2511.02951v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,6 +94,7 @@ variable {n : ℕ}
 fixed by every operator $s \in \mathcal{S}$:
 $\mathcal{C} = \{|\psi\rangle \in \mathrm{QubitSpace}\,n : s|\psi\rangle = |\psi\rangle,
 \forall s \in \mathcal{S}\}$ (Eq. (1)). -/
+@[expose]
 def stabilizerSubspace
     (S : Set (QuantumInformation.QubitSpace n →ₗ[ℂ] QuantumInformation.QubitSpace n)) :
     Submodule ℂ (QuantumInformation.QubitSpace n) where
@@ -149,6 +150,7 @@ theorem bitXorVec_zero (x : Fin n → Bool) : bitXorVec (0 : Fin n → ZMod 2) x
 
 /-- Multi-qubit Pauli-$X$ string operator $X(v) = \prod_{i : v_i \neq 0} X_i$ on
 `QuantumInformation.QubitSpace n`, permuting computational basis coordinates by `bitXorVec v`. -/
+@[expose]
 def pauliXString (v : Fin n → ZMod 2) :
     QuantumInformation.QubitSpace n →ₗ[ℂ] QuantumInformation.QubitSpace n where
   toFun ψ := WithLp.toLp 2 (fun x ↦ (WithLp.ofLp ψ) (bitXorVec v x))
@@ -175,6 +177,7 @@ def pauliZPhase (v : Fin n → ZMod 2) (x : Fin n → Bool) : ℂ :=
 
 /-- Multi-qubit Pauli-$Z$ string operator $Z(v) = \prod_{i : v_i \neq 0} Z_i$ on
 `QuantumInformation.QubitSpace n`. -/
+@[expose]
 def pauliZString (v : Fin n → ZMod 2) :
     QuantumInformation.QubitSpace n →ₗ[ℂ] QuantumInformation.QubitSpace n where
   toFun ψ := WithLp.toLp 2 (fun x ↦ pauliZPhase v x * ψ.ofLp x)
@@ -290,6 +293,7 @@ variable {F ι ρX ρZ : Type*}
 
 /-- The block-diagonal CSS parity-check matrix
 $H = \begin{bmatrix} H_X & 0 \\ 0 & H_Z \end{bmatrix}$ (Section II.A, line 362). -/
+@[expose]
 def cssParityCheckMatrix [Zero F] (HX : Matrix ρX ι F) (HZ : Matrix ρZ ι F) :
     Matrix (ρX ⊕ ρZ) (ι ⊕ ι) F :=
   Matrix.fromBlocks HX 0 0 HZ
@@ -309,6 +313,7 @@ theorem cssParityCheckMatrix_mulVec_sumElim [Semiring F] [Fintype ι]
 
 /-- Two parity-check matrices $H_X$ and $H_Z$ form a valid CSS pair if they satisfy the
 orthogonality condition $H_X H_Z^{\mathsf{T}} = 0$ (Section II.A, line 364). -/
+@[expose]
 def IsCSSPair [Semiring F] [Fintype ι] (HX : Matrix ρX ι F) (HZ : Matrix ρZ ι F) : Prop :=
   HX * HZᵀ = 0
 
@@ -359,6 +364,7 @@ theorem isCSSPair_zmod2_iff_pauli_commute {n : ℕ} (HX : Matrix ρX (Fin n) (ZM
 
 /-- The number of encoded logical qudits $k = N - \mathrm{rank}(H_X) - \mathrm{rank}(H_Z)$ of a
 CSS code on coordinate set $\iota$ with parity-check matrices $H_X$ and $H_Z$. -/
+@[expose]
 def cssDim [Field F] [Fintype ι]
     (HX : Matrix ρX ι F) (HZ : Matrix ρZ ι F) : ℕ :=
   Fintype.card ι - HX.rank - HZ.rank
@@ -448,6 +454,7 @@ def cyclicPermMatrix (R : Type*) [Zero R] [One R] (n : ℕ) : Matrix (Fin n) (Fi
   Matrix.circulant (fun k : Fin n ↦ if (k : ℕ) = 1 % n then 1 else 0)
 
 /-- Coefficient vector in `Fin n → R` of the reduction of $a(x) \in R[X]$ modulo $x^n - 1$. -/
+@[expose]
 def polyToCirculantVec [CommRing R] (n : ℕ) (a : R[X]) : Fin n → R :=
   fun i ↦ (a %ₘ (X ^ n - 1)).coeff (i : ℕ)
 
@@ -478,6 +485,7 @@ theorem polyToCirculantVec_of_natDegree_lt [CommRing R] [Nontrivial R] {n : ℕ}
 
 /-- The $n \times n$ circulant matrix $A = a(P)$ associated to a polynomial $a(x) \in R[X]$
 modulo $x^n - 1$ (Section II.C, line 403). -/
+@[expose]
 def polyCirculant [CommRing R] (n : ℕ) (a : R[X]) : Matrix (Fin n) (Fin n) R :=
   Matrix.circulant (polyToCirculantVec n a)
 
@@ -525,12 +533,14 @@ theorem polyCirculant_mul_comm [CommRing R] (n : ℕ) (a b : R[X]) :
   Matrix.Fin.circulant_mul_comm _ _
 
 /-- The Generalized Bicycle $X$-check matrix $H_X = [A, B]$ (Eq. (4)). -/
+@[expose]
 def gbHX {n : ℕ} (A B : Matrix (Fin n) (Fin n) R) :
     Matrix (Fin n) (Fin n ⊕ Fin n) R :=
   Matrix.fromCols A B
 
 /-- The Generalized Bicycle $Z$-check matrix $H_Z = [B^{\mathsf{T}}, A^{\mathsf{T}}]$
 (Eq. (4)). -/
+@[expose]
 def gbHZ {n : ℕ} (A B : Matrix (Fin n) (Fin n) R) :
     Matrix (Fin n) (Fin n ⊕ Fin n) R :=
   Matrix.fromCols Bᵀ Aᵀ
@@ -724,6 +734,7 @@ theorem rank_polyCirculant {n : ℕ} [NeZero n] (a : K[X]) :
 
 /-- The greatest common divisor polynomial $h(x) = \gcd(a(x), b(x), x^n - 1)$ governing the
 Generalized Bicycle code $\mathrm{GB}(a, b)$ (Proposition 1, line 437). -/
+@[expose]
 def gbGcdPoly (n : ℕ) (a b : K[X]) : K[X] :=
   EuclideanDomain.gcd (EuclideanDomain.gcd a b) (X ^ n - 1)
 
@@ -814,7 +825,7 @@ theorem rank_gbHZ_polyCirculant {n : ℕ} [NeZero n] (a b : K[X]) :
   rw [Matrix.rank, range_mulVecLin_gbHZ_polyCirculant, ← Matrix.rank, rank_transpose,
     rank_polyCirculant, gbGcdPoly_def]
 
-/-- **Proposition 1** (`\label{prop1}`, lines 430–438):
+/-- **Proposition 1** (lines 430–438):
 The dimension $k$ of the generalized bicycle code $[[2n, k]]$ defined by polynomials
 $a(x), b(x) \in K[x]$ is given by $k = 2 \deg h(x)$, where
 $h(x) = \gcd(a(x), b(x), x^n - 1)$. -/

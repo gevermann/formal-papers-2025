@@ -20,50 +20,50 @@ import Mathlib.Tactic.Ring
 
 Explicit multiplicity-block partitions realizing every integer eigenvalue in the quadratic segment
 $\bigl[\binom{a-1}{2} + 1, \binom{a}{2}\bigr]$ of the transposition graph $\mathrm{Cay}(S_n, T_n)$
-when $n - a \equiv 0 \pmod 2$, formalizing Section 3.2 (`\label{even}`–`\label{even6}`,
-`\label{coreven}`, and `\label{x2}`) of Ku and Xu (`arXiv:2506.14419v1`). Each construction
+when $n - a \equiv 0 \pmod 2$, formalizing Section 3.2 (Lemmas 3.6–3.12,
+Corollary 3.2, and Theorem 3.2) of Ku and Xu (`arXiv:2506.14419v1`). Each construction
 produces a partition $\lambda \vdash n$ whose first row and column height are bounded by
 $\lfloor (n - 1) / 2 \rfloor$, supporting the inductive row-prepending argument in Section 4.
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.14419».lemma_even`, `Papers.«arxiv-2506.14419».exists_partition_even`:
-  eigenvalue $\binom{a}{2}$ (`\label{even}`).
-- `Papers.«arxiv-2506.14419».lemma_even1`, `Papers.«arxiv-2506.14419».exists_partition_even1`:
-  eigenvalue $\binom{a}{2} - 1$ (`\label{even1}`).
-- `Papers.«arxiv-2506.14419».lemma_even2`, `Papers.«arxiv-2506.14419».exists_partition_even2`:
-  eigenvalue $\binom{a}{2} - 2$ (`\label{even2}`).
-- `Papers.«arxiv-2506.14419».lemma_even3`, `Papers.«arxiv-2506.14419».exists_partition_even3`:
-  eigenvalue $\binom{a}{2} - 3$ (`\label{even3}`).
-- `Papers.«arxiv-2506.14419».lemma_even4`, `Papers.«arxiv-2506.14419».exists_partition_even4`:
-  eigenvalue $\binom{a}{2} - b$ for $4 \le b \le a - 2$ (`\label{even4}`).
-- `Papers.«arxiv-2506.14419».corollary_coreven`,
-  `Papers.«arxiv-2506.14419».exists_partition_coreven`: interval coverage for
-  $3 \le a \le \lfloor (n + 4) / 5 \rfloor$ (`\label{coreven}`).
-- `Papers.«arxiv-2506.14419».lemma_even5`, `Papers.«arxiv-2506.14419».exists_partition_even5`,
-  `Papers.«arxiv-2506.14419».even5_table3_even_b_counterexample`: Table 3 partitions for
-  $2 \le c \le b + 1$ (`\label{even5}`).
-- `Papers.«arxiv-2506.14419».lemma_even6`, `Papers.«arxiv-2506.14419».exists_partition_even6`:
-  Table 4 partitions for $b + 2 \le c \le a - 2$ (`\label{even6}`).
-- `Papers.«arxiv-2506.14419».theorem_x2`, `Papers.«arxiv-2506.14419».exists_partition_x2`:
-  complete even-parity segment theorem (`\label{x2}`).
+- `Papers.arxiv_2506_14419.lemma_even`, `Papers.arxiv_2506_14419.exists_partition_even`:
+  eigenvalue $\binom{a}{2}$ (Lemma 3.6).
+- `Papers.arxiv_2506_14419.lemma_even1`, `Papers.arxiv_2506_14419.exists_partition_even1`:
+  eigenvalue $\binom{a}{2} - 1$ (Lemma 3.7).
+- `Papers.arxiv_2506_14419.lemma_even2`, `Papers.arxiv_2506_14419.exists_partition_even2`:
+  eigenvalue $\binom{a}{2} - 2$ (Lemma 3.8).
+- `Papers.arxiv_2506_14419.lemma_even3`, `Papers.arxiv_2506_14419.exists_partition_even3`:
+  eigenvalue $\binom{a}{2} - 3$ (Lemma 3.9).
+- `Papers.arxiv_2506_14419.lemma_even4`, `Papers.arxiv_2506_14419.exists_partition_even4`:
+  eigenvalue $\binom{a}{2} - b$ for $4 \le b \le a - 2$ (Lemma 3.10).
+- `Papers.arxiv_2506_14419.corollary_coreven`,
+  `Papers.arxiv_2506_14419.exists_partition_coreven`: interval coverage for
+  $3 \le a \le \lfloor (n + 4) / 5 \rfloor$ (Corollary 3.2).
+- `Papers.arxiv_2506_14419.lemma_even5`, `Papers.arxiv_2506_14419.exists_partition_even5`,
+  `Papers.arxiv_2506_14419.even5_table3_even_b_counterexample`: Table 3 partitions for
+  $2 \le c \le b + 1$ (Lemma 3.11).
+- `Papers.arxiv_2506_14419.lemma_even6`, `Papers.arxiv_2506_14419.exists_partition_even6`:
+  Table 4 partitions for $b + 2 \le c \le a - 2$ (Lemma 3.12).
+- `Papers.arxiv_2506_14419.theorem_x2`, `Papers.arxiv_2506_14419.exists_partition_x2`:
+  complete even-parity segment theorem (Theorem 3.2).
 
 ## Source correspondence
 
 Corresponds to `transposition_eigenvalue_V3.tex`
 (`arXiv:2506.14419v1`, Section 3.2, lines 213–215 and 441–718):
-- Lemma `\label{even}` (lines 448–459): `lemma_even`, `exists_partition_even`.
-- Lemma `\label{even1}` (lines 461–470): `lemma_even1`, `exists_partition_even1`.
-- Lemma `\label{even2}` (lines 472–483): `lemma_even2`, `exists_partition_even2`.
-- Lemma `\label{even3}` (lines 485–495): `lemma_even3`, `exists_partition_even3`.
-- Lemma `\label{even4}` (lines 498–525): `lemma_even4`, `exists_partition_even4`.
-- Corollary `\label{coreven}` (lines 529–535): `corollary_coreven`, `exists_partition_coreven`.
-- Lemma `\label{even5}` & Table 3 (lines 548–624): `lemma_even5`, `exists_partition_even5`.
-- Lemma `\label{even6}` & Table 4 (lines 631–695): `lemma_even6`, `exists_partition_even6`.
-- Theorem `\label{x2}` (lines 213–215, 716–718): `theorem_x2`, `exists_partition_x2`.
+- Lemma 3.6 (`even`, lines 448–459): `lemma_even`, `exists_partition_even`.
+- Lemma 3.7 (`even1`, lines 461–470): `lemma_even1`, `exists_partition_even1`.
+- Lemma 3.8 (`even2`, lines 472–483): `lemma_even2`, `exists_partition_even2`.
+- Lemma 3.9 (`even3`, lines 485–495): `lemma_even3`, `exists_partition_even3`.
+- Lemma 3.10 (`even4`, lines 498–525): `lemma_even4`, `exists_partition_even4`.
+- Corollary 3.2 (`coreven`, lines 529–535): `corollary_coreven`, `exists_partition_coreven`.
+- Lemma 3.11 (`even5`) & Table 3 (lines 548–624): `lemma_even5`, `exists_partition_even5`.
+- Lemma 3.12 (`even6`) & Table 4 (lines 631–695): `lemma_even6`, `exists_partition_even6`.
+- Theorem 3.2 (`x2`, lines 213–215, 716–718): `theorem_x2`, `exists_partition_x2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_14419
 
@@ -153,9 +153,9 @@ private theorem choose_two_pred_add_one {a : ℕ} (ha : 2 ≤ a) :
   push_cast at h1 h2 ⊢
   linarith
 
-/-! ### 1. Base Constructions (Lemmas `\label{even}`–`\label{even4}`) -/
+/-! ### 1. Base Constructions (Lemmas 3.6–3.10) -/
 
-/-- Bounded partition for **Lemma `\label{even}`**: for $n \ge 13$ and
+/-- Bounded partition for **Lemma 3.6** (`even`): for $n \ge 13$ and
 $3 \le a \le \lfloor (n - 4) / 3 \rfloor$ with $n - a$ even, the partition
 $\bigl((n - a - 2)/2,\, a + 1,\, 4,\, 1 \times (n - a - 8)/2\bigr)$ has total content
 $\binom{a}{2}$ and first row and column height at most $\lfloor (n - 1) / 2 \rfloor$. -/
@@ -180,7 +180,7 @@ theorem exists_partition_even {n a : ℕ} (hn : 13 ≤ n) (ha1 : 3 ≤ a) (ha2 :
     push_cast
     ring
 
-/-- **Lemma `\label{even}`**: for $n \ge 13$ and $3 \le a \le \lfloor (n - 4) / 3 \rfloor$ with
+/-- **Lemma 3.6** (`even`): for $n \ge 13$ and $3 \le a \le \lfloor (n - 4) / 3 \rfloor$ with
 $n - a \equiv 0 \pmod 2$, $\binom{a}{2}$ is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$. -/
 theorem lemma_even {n a : ℕ} (hn : 13 ≤ n) (ha1 : 3 ≤ a) (ha2 : a ≤ (n - 4) / 3)
     (hpar : (n - a) % 2 = 0) :
@@ -188,7 +188,7 @@ theorem lemma_even {n a : ℕ} (hn : 13 ≤ n) (ha1 : 3 ≤ a) (ha2 : a ≤ (n -
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_even hn ha1 ha2 hpar
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-- Bounded partition for **Lemma `\label{even1}`**: for $n \ge 10$ and
+/-- Bounded partition for **Lemma 3.7** (`even1`): for $n \ge 10$ and
 $2 \le a \le \lfloor (n - 2) / 3 \rfloor$ with $n - a$ even, the partition
 $\bigl((n - a)/2,\, a + 1,\, 2,\, 1 \times (n - a - 6)/2\bigr)$ has total content
 $\binom{a}{2} - 1$ and first row and column height at most $\lfloor (n - 1) / 2 \rfloor$. -/
@@ -213,7 +213,7 @@ theorem exists_partition_even1 {n a : ℕ} (hn : 10 ≤ n) (ha1 : 2 ≤ a) (ha2 
     push_cast
     ring
 
-/-- **Lemma `\label{even1}`**: for $n \ge 10$ and $2 \le a \le \lfloor (n - 2) / 3 \rfloor$ with
+/-- **Lemma 3.7** (`even1`): for $n \ge 10$ and $2 \le a \le \lfloor (n - 2) / 3 \rfloor$ with
 $n - a \equiv 0 \pmod 2$, $\binom{a}{2} - 1$ is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$. -/
 theorem lemma_even1 {n a : ℕ} (hn : 10 ≤ n) (ha1 : 2 ≤ a) (ha2 : a ≤ (n - 2) / 3)
     (hpar : (n - a) % 2 = 0) :
@@ -221,7 +221,7 @@ theorem lemma_even1 {n a : ℕ} (hn : 10 ≤ n) (ha1 : 2 ≤ a) (ha2 : a ≤ (n 
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_even1 hn ha1 ha2 hpar
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-- Bounded partition for **Lemma `\label{even2}`**: for $n \ge 27$ and
+/-- Bounded partition for **Lemma 3.8** (`even2`): for $n \ge 27$ and
 $5 \le a \le \lfloor (n - 12) / 3 \rfloor$ with $n - a$ even, the partition
 $\bigl((n - a - 10)/2,\, a + 1,\, 6,\, 5,\, 3,\, 1 \times (n - a - 20)/2\bigr)$ has total content
 $\binom{a}{2} - 2$ and first row and column height at most $\lfloor (n - 1) / 2 \rfloor$. -/
@@ -247,7 +247,7 @@ theorem exists_partition_even2 {n a : ℕ} (hn : 27 ≤ n) (ha1 : 5 ≤ a) (ha2 
     push_cast
     ring
 
-/-- **Lemma `\label{even2}`**: for $n \ge 27$ and $5 \le a \le \lfloor (n - 12) / 3 \rfloor$ with
+/-- **Lemma 3.8** (`even2`): for $n \ge 27$ and $5 \le a \le \lfloor (n - 12) / 3 \rfloor$ with
 $n - a \equiv 0 \pmod 2$, $\binom{a}{2} - 2$ is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$. -/
 theorem lemma_even2 {n a : ℕ} (hn : 27 ≤ n) (ha1 : 5 ≤ a) (ha2 : a ≤ (n - 12) / 3)
     (hpar : (n - a) % 2 = 0) :
@@ -255,7 +255,7 @@ theorem lemma_even2 {n a : ℕ} (hn : 27 ≤ n) (ha1 : 5 ≤ a) (ha2 : a ≤ (n 
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_even2 hn ha1 ha2 hpar
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-- Bounded partition for **Lemma `\label{even3}`**: for $n \ge 19$ and
+/-- Bounded partition for **Lemma 3.9** (`even3`): for $n \ge 19$ and
 $5 \le a \le \lfloor (n - 4) / 3 \rfloor$ with $n - a$ even, the partition
 $\bigl((n - a - 2)/2,\, a + 1,\, 3,\, 2,\, 1 \times (n - a - 10)/2\bigr)$ has total content
 $\binom{a}{2} - 3$ and first row and column height at most $\lfloor (n - 1) / 2 \rfloor$. -/
@@ -280,7 +280,7 @@ theorem exists_partition_even3 {n a : ℕ} (hn : 19 ≤ n) (ha1 : 5 ≤ a) (ha2 
     push_cast
     ring
 
-/-- **Lemma `\label{even3}`**: for $n \ge 19$ and $5 \le a \le \lfloor (n - 4) / 3 \rfloor$ with
+/-- **Lemma 3.9** (`even3`): for $n \ge 19$ and $5 \le a \le \lfloor (n - 4) / 3 \rfloor$ with
 $n - a \equiv 0 \pmod 2$, $\binom{a}{2} - 3$ is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$. -/
 theorem lemma_even3 {n a : ℕ} (hn : 19 ≤ n) (ha1 : 5 ≤ a) (ha2 : a ≤ (n - 4) / 3)
     (hpar : (n - a) % 2 = 0) :
@@ -288,7 +288,7 @@ theorem lemma_even3 {n a : ℕ} (hn : 19 ≤ n) (ha1 : 5 ≤ a) (ha2 : a ≤ (n 
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_even3 hn ha1 ha2 hpar
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-- Bounded partition for **Lemma `\label{even4}`**: for $n \ge 26$,
+/-- Bounded partition for **Lemma 3.10** (`even4`): for $n \ge 26$,
 $6 \le a \le \lfloor (n + 4) / 5 \rfloor$ with $n - a$ even, and $4 \le b \le a - 2$, the
 partition
 $\bigl((n - a - 2b + 2)/2,\, a + 1,\, b + 1,\, 3,\, 2 \times (b - 3),\,
@@ -317,7 +317,7 @@ theorem exists_partition_even4 {n a b : ℕ} (hn : 26 ≤ n) (ha1 : 6 ≤ a) (ha
     push_cast
     ring
 
-/-- **Lemma `\label{even4}`**: for $n \ge 26$, $6 \le a \le \lfloor (n + 4) / 5 \rfloor$ with
+/-- **Lemma 3.10** (`even4`): for $n \ge 26$, $6 \le a \le \lfloor (n + 4) / 5 \rfloor$ with
 $n - a \equiv 0 \pmod 2$, and $4 \le b \le a - 2$, $\binom{a}{2} - b$ is an eigenvalue of
 $\mathrm{Cay}(S_n, T_n)$. -/
 theorem lemma_even4 {n a b : ℕ} (hn : 26 ≤ n) (ha1 : 6 ≤ a) (ha2 : a ≤ (n + 4) / 5)
@@ -326,7 +326,7 @@ theorem lemma_even4 {n a b : ℕ} (hn : 26 ≤ n) (ha1 : 6 ≤ a) (ha2 : a ≤ (
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_even4 hn ha1 ha2 hpar hb1 hb2
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-! ### 2. Small-$a$ Interval Coverage (Corollary `\label{coreven}`) -/
+/-! ### 2. Small-$a$ Interval Coverage (Corollary 3.2) -/
 
 private theorem exists_partition_coreven_a4_c2 {n : ℕ} (hn : 27 ≤ n) (hpar : (n - 4) % 2 = 0) :
     ∃ lam : n.Partition,
@@ -345,7 +345,7 @@ private theorem exists_partition_coreven_a4_c2 {n : ℕ} (hn : 27 ≤ n) (hpar :
     push_cast
     ring
 
-/-- Bounded partition for **Corollary `\label{coreven}`**: for $n \ge 27$,
+/-- Bounded partition for **Corollary 3.2** (`coreven`): for $n \ge 27$,
 $3 \le a \le \lfloor (n + 4) / 5 \rfloor$ with $n - a \equiv 0 \pmod 2$, and every integer
 $k \in \bigl[\binom{a-1}{2} + 1, \binom{a}{2}\bigr]$, there exists $\lambda \vdash n$ with
 $\rho_\lambda = k$ and first row and column height at most $\lfloor (n - 1) / 2 \rfloor$. -/
@@ -389,7 +389,7 @@ theorem exists_partition_coreven {n a : ℕ} (hn : 27 ≤ n) (ha1 : 3 ≤ a) (ha
           · exact exists_partition_even3 (by omega) (by omega) (by omega) hpar
           · exact exists_partition_even4 (by omega) (by omega) ha2 hpar (by omega) hc_le
 
-/-- **Corollary `\label{coreven}`**: for $n \ge 27$ and
+/-- **Corollary 3.2** (`coreven`): for $n \ge 27$ and
 $3 \le a \le \lfloor (n + 4) / 5 \rfloor$ with $n - a \equiv 0 \pmod 2$, every integer in
 $\bigl[\binom{a-1}{2} + 1, \binom{a}{2}\bigr]$ is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$. -/
 theorem corollary_coreven {n a : ℕ} (hn : 27 ≤ n) (ha1 : 3 ≤ a) (ha2 : a ≤ (n + 4) / 5)
@@ -399,9 +399,9 @@ theorem corollary_coreven {n a : ℕ} (hn : 27 ≤ n) (ha1 : 3 ≤ a) (ha2 : a �
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_coreven hn ha1 ha2 hpar hk1 hk2
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-! ### 3. Intermediate-$c$ Constructions (Lemma `\label{even5}` & Table 3) -/
+/-! ### 3. Intermediate-$c$ Constructions (Lemma 3.11 & Table 3) -/
 
-/-- Bounded partition for **Lemma `\label{even5}`** (Table 3): for $n \ge 45$,
+/-- Bounded partition for **Lemma 3.11** (`even5`, Table 3): for $n \ge 45$,
 $\lceil (n + 4) / 5 \rceil \le a \le \lfloor (n - 15) / 3 \rfloor$ with $n - a$ even,
 $b = (n - 3a + 2) / 2$, and $2 \le c \le b + 1$, there exists $\lambda \vdash n$ with
 $\rho_\lambda = \binom{a}{2} - c$ and first row and column height at most
@@ -516,7 +516,7 @@ theorem exists_partition_even5 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 8) / 5 
           · rw [hb, ha, hc, mul_sub, two_mul_choose_two]
             simp only [blockContentTwoSum_cons, blockContentTwoSum_nil]; push_cast; ring
 
-/-- **Lemma `\label{even5}`**: for $n \ge 45$,
+/-- **Lemma 3.11** (`even5`): for $n \ge 45$,
 $\lceil (n + 4) / 5 \rceil \le a \le \lfloor (n - 15) / 3 \rfloor$ with $n - a \equiv 0 \pmod 2$,
 $b = (n - 3a + 2) / 2$, and $2 \le c \le b + 1$, $\binom{a}{2} - c$ is an eigenvalue of
 $\mathrm{Cay}(S_n, T_n)$. -/
@@ -527,36 +527,40 @@ theorem lemma_even5 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 8) / 5 ≤ a)
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_even5 hn ha1 ha2 hpar hc1 hc2
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-- Counterexample to the printed even-$b$ row of Table 3 in Lemma `\label{even5}` at
-$(n, a, b, c) = (50, 12, 8, 4)$: the printed block list
-$(12, 11, 8, 7, 5, 3 \times 3, 1 \times 3)$ has `blocksSum = 55 ≠ 50` (and hence is not a
-partition of $50$), whereas the repaired block list
-$(12, 11, 8, 6, 5, 3, 2, 1 \times 3)$ sums to $50$ and yields a valid partition of $50$ with
-total content $62 = \binom{12}{2} - 4$. -/
+/-- Counterexample to the printed even-$b$ row of Table 3 in Lemma 3.11 (`even5`) at
+$(n, a, b, c) = (51, 11, 10, 5)$ (inside Lemma 3.11's domain:
+$45 \le 51$, $\lceil (51 + 4) / 5 \rceil = 11 \le 11 \le \lfloor (51 - 15) / 3 \rfloor = 12$,
+$(51 - 11) \bmod 2 = 0$, $b = (51 - 33 + 2) / 2 = 10$ even, and $2 \le 5 \le 11$): the printed
+block list $(11, 10, 9, 8, 5, 3 \times 4, 1)$ has `blocksSum = 56 ≠ 51` (and hence is not a
+partition of $51$), whereas the repaired block list
+$(11, 10, 9, 7, 5, 3 \times 2, 2, 1)$ sums to $51$ and yields a valid partition of $51$ with
+total content $50 = \binom{11}{2} - 5$. -/
 theorem even5_table3_even_b_counterexample :
-    blocksSum [⟨12, 1⟩, ⟨11, 1⟩, ⟨8, 1⟩, ⟨7, 1⟩, ⟨5, 1⟩, ⟨3, 3⟩, ⟨1, 3⟩] = 55 ∧
-      ¬ ValidBlocks 50 [⟨12, 1⟩, ⟨11, 1⟩, ⟨8, 1⟩, ⟨7, 1⟩, ⟨5, 1⟩, ⟨3, 3⟩, ⟨1, 3⟩] ∧
-      ∃ h : ValidBlocks 50
-          [⟨12, 1⟩, ⟨11, 1⟩, ⟨8, 1⟩, ⟨6, 1⟩, ⟨5, 1⟩, ⟨3, 1⟩, ⟨2, 1⟩, ⟨1, 3⟩],
-        blocksSum [⟨12, 1⟩, ⟨11, 1⟩, ⟨8, 1⟩, ⟨6, 1⟩, ⟨5, 1⟩, ⟨3, 1⟩, ⟨2, 1⟩, ⟨1, 3⟩] = 50 ∧
+    (45 ≤ 51 ∧ (51 + 8) / 5 ≤ 11 ∧ 11 ≤ (51 - 15) / 3 ∧ (51 - 11) % 2 = 0 ∧
+        (51 - 3 * 11 + 2) / 2 = 10 ∧ 10 % 2 = 0 ∧ 2 ≤ 5 ∧ 5 ≤ 10 + 1) ∧
+      blocksSum [⟨11, 1⟩, ⟨10, 1⟩, ⟨9, 1⟩, ⟨8, 1⟩, ⟨5, 1⟩, ⟨3, 4⟩, ⟨1, 1⟩] = 56 ∧
+      ¬ ValidBlocks 51 [⟨11, 1⟩, ⟨10, 1⟩, ⟨9, 1⟩, ⟨8, 1⟩, ⟨5, 1⟩, ⟨3, 4⟩, ⟨1, 1⟩] ∧
+      ∃ h : ValidBlocks 51
+          [⟨11, 1⟩, ⟨10, 1⟩, ⟨9, 1⟩, ⟨7, 1⟩, ⟨5, 1⟩, ⟨3, 2⟩, ⟨2, 1⟩, ⟨1, 1⟩],
+        blocksSum [⟨11, 1⟩, ⟨10, 1⟩, ⟨9, 1⟩, ⟨7, 1⟩, ⟨5, 1⟩, ⟨3, 2⟩, ⟨2, 1⟩, ⟨1, 1⟩] = 51 ∧
           (partitionOfBlocks
-              [⟨12, 1⟩, ⟨11, 1⟩, ⟨8, 1⟩, ⟨6, 1⟩, ⟨5, 1⟩, ⟨3, 1⟩, ⟨2, 1⟩, ⟨1, 3⟩]
-              h).totalContent = ((12 : ℕ).choose 2 : ℤ) - 4 := by
-  refine ⟨by simp, fun hv ↦ by have hs := hv.sum_eq; simp at hs, ?_⟩
-  have hv : ValidBlocks 50
-      [⟨12, 1⟩, ⟨11, 1⟩, ⟨8, 1⟩, ⟨6, 1⟩, ⟨5, 1⟩, ⟨3, 1⟩, ⟨2, 1⟩, ⟨1, 3⟩] :=
-    validBlocks_of_chain (M := 12) _
+              [⟨11, 1⟩, ⟨10, 1⟩, ⟨9, 1⟩, ⟨7, 1⟩, ⟨5, 1⟩, ⟨3, 2⟩, ⟨2, 1⟩, ⟨1, 1⟩]
+              h).totalContent = ((11 : ℕ).choose 2 : ℤ) - 5 := by
+  refine ⟨by decide, by simp, fun hv ↦ by have hs := hv.sum_eq; simp at hs, ?_⟩
+  have hv : ValidBlocks 51
+      [⟨11, 1⟩, ⟨10, 1⟩, ⟨9, 1⟩, ⟨7, 1⟩, ⟨5, 1⟩, ⟨3, 2⟩, ⟨2, 1⟩, ⟨1, 1⟩] :=
+    validBlocks_of_chain (M := 11) _
       (by simp only [BlocksChain_cons, BlocksChain_nil, and_true]; omega) (by simp)
   refine ⟨hv, by simp, ?_⟩
   have h2 := two_mul_totalContent_partitionOfBlocks _ hv
   have hc : blockContentTwoSum
-      [⟨12, 1⟩, ⟨11, 1⟩, ⟨8, 1⟩, ⟨6, 1⟩, ⟨5, 1⟩, ⟨3, 1⟩, ⟨2, 1⟩, ⟨1, 3⟩] 0 = 124 := by simp
-  have hbin : ((12 : ℕ).choose 2 : ℤ) - 4 = 62 := by decide
+      [⟨11, 1⟩, ⟨10, 1⟩, ⟨9, 1⟩, ⟨7, 1⟩, ⟨5, 1⟩, ⟨3, 2⟩, ⟨2, 1⟩, ⟨1, 1⟩] 0 = 100 := by simp
+  have hbin : ((11 : ℕ).choose 2 : ℤ) - 5 = 50 := by decide
   linarith
 
-/-! ### 4. Large-$c$ Constructions (Lemma `\label{even6}` & Table 4) -/
+/-! ### 4. Large-$c$ Constructions (Lemma 3.12 & Table 4) -/
 
-/-- Bounded partition for **Lemma `\label{even6}`** (Table 4): for $n \ge 45$,
+/-- Bounded partition for **Lemma 3.12** (`even6`, Table 4): for $n \ge 45$,
 $\lceil (n + 10) / 5 \rceil \le a \le \lfloor (n - 2) / 3 \rfloor$ with $n - a$ even,
 $b = (n - 3a + 2) / 2$, and $b + 2 \le c \le a - 2$, there exists $\lambda \vdash n$ with
 $\rho_\lambda = \binom{a}{2} - c$ and first row and column height at most
@@ -612,7 +616,7 @@ theorem exists_partition_even6 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 14) / 5
       · rw [hp₁, hp₂, hm₅, ha, hc, mul_sub, two_mul_choose_two]
         simp only [blockContentTwoSum_cons, blockContentTwoSum_nil]; push_cast; ring
 
-/-- **Lemma `\label{even6}`**: for $n \ge 45$,
+/-- **Lemma 3.12** (`even6`): for $n \ge 45$,
 $\lceil (n + 10) / 5 \rceil \le a \le \lfloor (n - 2) / 3 \rfloor$ with $n - a \equiv 0 \pmod 2$,
 $b = (n - 3a + 2) / 2$, and $b + 2 \le c \le a - 2$, $\binom{a}{2} - c$ is an eigenvalue of
 $\mathrm{Cay}(S_n, T_n)$. -/
@@ -623,9 +627,9 @@ theorem lemma_even6 {n a c : ℕ} (hn : 45 ≤ n) (ha1 : (n + 14) / 5 ≤ a)
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_even6 hn ha1 ha2 hpar hc1 hc2
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-! ### 5. Main Even-Case Segment Theorem (Theorem `\label{x2}`) -/
+/-! ### 5. Main Even-Case Segment Theorem (Theorem 3.2) -/
 
-/-- Bounded partition for **Theorem `\label{x2}`**: for $n \ge 27$,
+/-- Bounded partition for **Theorem 3.2** (`x2`): for $n \ge 27$,
 $3 \le a \le \lfloor (n - 15) / 3 \rfloor$ with $n - a \equiv 0 \pmod 2$, and every integer
 $k \in \bigl[\binom{a-1}{2} + 1, \binom{a}{2}\bigr]$, there exists $\lambda \vdash n$ with
 $\rho_\lambda = k$ and first row and column height at most $\lfloor (n - 1) / 2 \rfloor$. -/
@@ -652,7 +656,7 @@ theorem exists_partition_x2 {n a : ℕ} (hn : 27 ≤ n) (ha1 : 3 ≤ a) (ha2 : a
         · exact exists_partition_even5 hn45 ha8 ha2 hpar hc2 hc_mid
         · exact exists_partition_even6 hn45 (by omega) (by omega) hpar hc_high hc_le
 
-/-- **Theorem `\label{x2}` (The even case)**: for $n \ge 27$ and
+/-- **Theorem 3.2** (`x2`, the even case): for $n \ge 27$ and
 $3 \le a \le \lfloor (n - 15) / 3 \rfloor$ with $n - a \equiv 0 \pmod 2$, every integer in
 $\bigl[\binom{a-1}{2} + 1, \binom{a}{2}\bigr]$ is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$. -/
 theorem theorem_x2 {n a : ℕ} (hn : 27 ≤ n) (ha1 : 3 ≤ a) (ha2 : a ≤ (n - 15) / 3)
@@ -664,7 +668,7 @@ theorem theorem_x2 {n a : ℕ} (hn : 27 ≤ n) (ha1 : 3 ≤ a) (ha2 : a ≤ (n -
 
 /-! ### 6. Proof-Level Partition Boundary Witnesses -/
 
-/-- At $(n, a) = (28, 4)$ in the proof of Corollary `\label{coreven}`, the printed tuple
+/-- At $(n, a) = (28, 4)$ in the proof of Corollary 3.2 (`coreven`), the printed tuple
 $(\frac{1}{2}(n-a-8), 6, 2 \times 3, 1 \times \frac{1}{2}(n-a-18)) = (8, 6, 2 \times 3, 1 \times 3)$
 sums to $23 \ne 28$, whereas $(10, 6, 3, 2 \times 2, 1 \times 5) \vdash 28$ realizes $4$. -/
 theorem coreven_a4_printed_sum_counterexample :
@@ -675,7 +679,7 @@ theorem coreven_a4_printed_sum_counterexample :
   exact corollary_coreven (n := 28) (a := 4) (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide)
 
-/-- At $(n, a, b, c) = (46, 10, 9, 8)$ in Table 3 Row 3 of Lemma `\label{even5}`, the printed
+/-- At $(n, a, b, c) = (46, 10, 9, 8)$ in Table 3 Row 3 of Lemma 3.11 (`even5`), the printed
 $1$-multiplicity expression $a - c - 3 = -1$ is negative in $\mathbb{Z}$, whereas
 `lemma_even5` realizes $\binom{10}{2} - 8 = 37$ on $S_{46}$. -/
 theorem even5_row3_boundary_counterexample :
@@ -683,7 +687,7 @@ theorem even5_row3_boundary_counterexample :
   ⟨by decide, lemma_even5 (n := 46) (a := 10) (c := 8) (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide)⟩
 
-/-- At $(n, a, b, c) = (47, 15, 2, 13)$ in Table 4 Row 2 of Lemma `\label{even6}`, the printed
+/-- At $(n, a, b, c) = (47, 15, 2, 13)$ in Table 4 Row 2 of Lemma 3.12 (`even6`), the printed
 third part $a + b - c = 4$ is strictly smaller than the fourth part $5$ and $a + b - c - 5 = -1$,
 whereas `lemma_even6` realizes $\binom{15}{2} - 13 = 92$ on $S_{47}$. -/
 theorem even6_row2_boundary_counterexample :

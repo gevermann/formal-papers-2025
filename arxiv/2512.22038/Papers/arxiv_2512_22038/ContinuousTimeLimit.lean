@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wataru Nozawa, "Mean-Field Analysis and Optimal
-   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038,
+   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038v1,
    https://arxiv.org/abs/2512.22038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -23,18 +23,17 @@ import TauCeti.Probability.Distributions.Gaussian.LowDimension
 /-!
 # Continuous-Time Diffusion Limit and Exact Gaussian Closure
 
-Formalization of Appendix `\ref{app:ct_limit}` of Wataru Nozawa (`arXiv:2512.22038`),
+Formalization of Appendix A.2 of Wataru Nozawa (`arXiv:2512.22038v1`),
 "Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System".
 
 ## Main declarations (`Papers.arxiv_2512_22038.MeanFieldRating`)
 
 * `bivariateBaseCov`, `shadowOpponentBaseMeasure`, `ctCondVarValue`,
   `condDistrib_ctOpponentDiff_ae`, `variance_condDistrib_ctOpponentDiff_ae`,
-  `condVar_ctOpponentDiff_ae`: shadow-opponent conditional variance
-  (`\eqref{eq:cond_var_rhop_xp}`).
+  `condVar_ctOpponentDiff_ae`: shadow-opponent conditional variance (Eq. (29)).
 * `ouRatingDrift`, `ouRatingDiff`, `ouMean`, `ouCov`, `ouTransitionMeasure`,
   `bivariateGaussianDensity`, `fokkerPlanckRhs`, `hasDerivAt_bivariateGaussianDensity_ou`:
-  OU semigroup and Fokker–Planck PDE (`\eqref{eq:coupled_sde}`, `\eqref{eq:fp}`).
+  OU semigroup and Fokker–Planck PDE (Eqs. (27), (30)).
 * `ouStationaryCov`, `eq_ouStationaryCov_of_generalLyapunovMap_eq`,
   `fokkerPlanckRhs_stationary_eq_zero`,
   `eq_multivariateGaussian_ouStationaryCov_of_stationary`: stationary closure and uniqueness.
@@ -42,14 +41,14 @@ Formalization of Appendix `\ref{app:ct_limit}` of Wataru Nozawa (`arXiv:2512.220
   `not_exists_selfConsistent_ouStationaryCov_witness`, `ouStationaryCov_condVar_eq`: threshold
   `κ * (1 - η ^ 2) < 2`, witness at `κ = 2, η = 0`, and Schur variance.
 
-## Source correspondence (`main_1225.tex`, Appendix `\ref{app:ct_limit}`)
+## Source correspondence (`main_1225.tex`, Appendix A.2)
 
-* `\eqref{eq:coupled_sde}`, `\eqref{eq:fp}`: `ouRatingDrift`, `ouRatingDiff`,
+* Eqs. (27), (30): `ouRatingDrift`, `ouRatingDiff`,
   `ouTransitionMeasure`, `fokkerPlanckRhs`.
-* `\eqref{eq:sigma_fpe_full}`, Lemma `\ref{lem:sigma_state_indep}`, `\eqref{eq:cond_var_rhop_xp}`:
+* Eq. (28), Lemma A.1, Eq. (29):
   `ctRatingDiffSq_eq_kappa_sq_add_condVar`, `condDistrib_ctOpponentDiff_ae`,
   `variance_condDistrib_ctOpponentDiff_ae`, `condVar_ctOpponentDiff_ae`.
-* Proposition `\ref{prop:gaussianity_ct}`: `ouTransitionMeasure_multivariateGaussian`,
+* Proposition A.2: `ouTransitionMeasure_multivariateGaussian`,
   `hasDerivAt_bivariateGaussianDensity_ou`, `ouStationaryCov_posDef`,
   `eq_ouStationaryCov_of_generalLyapunovMap_eq`, `fokkerPlanckRhs_stationary_eq_zero`,
   `eq_multivariateGaussian_ouStationaryCov_of_stationary`.
@@ -60,13 +59,13 @@ Formalization of Appendix `\ref{app:ct_limit}` of Wataru Nozawa (`arXiv:2512.220
   `σ_X ^ 2 / (2 * κ)`; for `θ > 0` and `s₀₀ > 0`, the exact Schur complement equals
   `σ_X ^ 2 / (2 * κ) + θ * κ / (θ + κ) ^ 2 * s₀₀ > σ_X ^ 2 / (2 * κ)`
   (`ouStationaryCov_condVar_eq`, `ouStationaryCov_condVar_gt`).
-* Coupling `\eqref{eq:sigma_fpe_full}` with `\eqref{eq:cond_var_rhop_xp}` (`s₀₀ = 1`) admits a
+* Coupling Eq. (28) with Eq. (29) (`s₀₀ = 1`) admits a
   self-consistent positive-definite solution iff `κ * (1 - η ^ 2) < 2`
   (`existsUnique_selfConsistent_ouStationaryCov_iff`), failing at `κ = 2, η = 0`
   (`not_exists_selfConsistent_ouStationaryCov_witness`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped Matrix NNReal RealInnerProductSpace Topology
@@ -297,7 +296,7 @@ noncomputable def ctOpponentDiffCondKernel {r : ℝ} (hr : r ∈ Set.Icc (-1 : �
 @[simp] theorem ctOpponentDiffCondKernel_apply {r : ℝ} (hr : r ∈ Set.Icc (-1 : ℝ) 1) (σ : ℝ)
     {η : ℝ} (hη : η ∈ Set.Ico (0 : ℝ) 1) (x : ℝ) :
     ctOpponentDiffCondKernel hr σ hη x = gaussianReal ((r / σ - 1) * η * x)
-      (NNReal.mk (ctCondVarValue r σ η) (ctCondVarValue_nonneg hr σ hη)) := rfl
+      (NNReal.mk (ctCondVarValue r σ η) (ctCondVarValue_nonneg hr σ hη)) := by rfl
 
 instance instIsMarkovKernelCtOpponentDiffCondKernel {r : ℝ} (hr : r ∈ Set.Icc (-1 : ℝ) 1)
     (σ : ℝ) {η : ℝ} (hη : η ∈ Set.Ico (0 : ℝ) 1) :
@@ -474,7 +473,7 @@ def ouRatingDrift (θ κ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 then (if j = 0 then -θ else 0) else (if j = 0 then κ else -κ)
 
 @[simp, grind =] theorem ouRatingDrift_apply (θ κ : ℝ) (i j : Fin 2) : ouRatingDrift θ κ i j =
-    if i = 0 then (if j = 0 then -θ else 0) else (if j = 0 then κ else -κ) := rfl
+    if i = 0 then (if j = 0 then -θ else 0) else (if j = 0 then κ else -κ) := by rfl
 
 /-- Diffusion covariance matrix `D = [[σ_ρ ^ 2, 0], [0, σ_X ^ 2]]`. -/
 def ouRatingDiff (σ_ρ σ_X : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -482,7 +481,7 @@ def ouRatingDiff (σ_ρ σ_X : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
     if i = 0 then (if j = 0 then σ_ρ ^ 2 else 0) else (if j = 0 then 0 else σ_X ^ 2)
 
 @[simp, grind =] theorem ouRatingDiff_apply (σ_ρ σ_X : ℝ) (i j : Fin 2) : ouRatingDiff σ_ρ σ_X i j =
-    if i = 0 then (if j = 0 then σ_ρ ^ 2 else 0) else (if j = 0 then 0 else σ_X ^ 2) := rfl
+    if i = 0 then (if j = 0 then σ_ρ ^ 2 else 0) else (if j = 0 then 0 else σ_X ^ 2) := by rfl
 
 /-- Symmetry of `ouRatingDiff`. -/
 theorem ouRatingDiff_isSymm (σ_ρ σ_X : ℝ) : (ouRatingDiff σ_ρ σ_X).IsSymm := by
@@ -501,6 +500,9 @@ noncomputable def ouMean (θ κ : ℝ) (m₀ : Fin 2 → ℝ) (t : ℝ) : Fin 2 
 @[simp, grind =] theorem ouMean_zero (θ κ : ℝ) (m₀ : Fin 2 → ℝ) : ouMean θ κ m₀ 0 = m₀ := by
   simp [ouMean, NormedSpace.exp_zero]
 
+theorem ouMean_def (θ κ : ℝ) (m₀ : Fin 2 → ℝ) (t : ℝ) :
+    ouMean θ κ m₀ t = (NormedSpace.exp (t • ouRatingDrift θ κ)).mulVec m₀ := by rfl
+
 /-- Evolved Ornstein–Uhlenbeck covariance matrix. -/
 noncomputable def ouCov (θ σ_ρ κ σ_X : ℝ) (S₀ : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
@@ -509,6 +511,11 @@ noncomputable def ouCov (θ σ_ρ κ σ_X : ℝ) (S₀ : Matrix (Fin 2) (Fin 2) 
 
 @[simp, grind =] theorem ouCov_zero (θ σ_ρ κ σ_X : ℝ) (S₀ : Matrix (Fin 2) (Fin 2) ℝ) :
     ouCov θ σ_ρ κ σ_X S₀ 0 = S₀ := by simp [ouCov, NormedSpace.exp_zero]
+
+theorem ouCov_def (θ σ_ρ κ σ_X : ℝ) (S₀ : Matrix (Fin 2) (Fin 2) ℝ) (t : ℝ) :
+    ouCov θ σ_ρ κ σ_X S₀ t =
+      NormedSpace.exp (t • ouRatingDrift θ κ) * S₀ * (NormedSpace.exp (t • ouRatingDrift θ κ))ᵀ +
+        Matrix.duhamelCov (-(ouRatingDrift θ κ)) (ouRatingDiff σ_ρ σ_X) t := by rfl
 
 /-- Ornstein–Uhlenbeck Markov transition operator on `EuclideanSpace ℝ (Fin 2)`. -/
 noncomputable def ouTransitionMeasure (θ σ_ρ κ σ_X : ℝ) (t : ℝ)
@@ -715,6 +722,12 @@ noncomputable def bivariateGaussianDensity (m : Fin 2 → ℝ) (S : Matrix (Fin 
     (ρ x : ℝ) : ℝ :=
   (2 * Real.pi)⁻¹ * (Real.sqrt S.det)⁻¹ *
     Real.exp (-(1 / 2 : ℝ) * (![ρ, x] - m) ⬝ᵥ (S⁻¹ *ᵥ (![ρ, x] - m)))
+
+theorem bivariateGaussianDensity_def (m : Fin 2 → ℝ) (S : Matrix (Fin 2) (Fin 2) ℝ)
+    (ρ x : ℝ) :
+    bivariateGaussianDensity m S ρ x =
+      (2 * Real.pi)⁻¹ * (Real.sqrt S.det)⁻¹ *
+        Real.exp (-(1 / 2 : ℝ) * (![ρ, x] - m) ⬝ᵥ (S⁻¹ *ᵥ (![ρ, x] - m))) := by rfl
 
 /-- Identification of `bivariateGaussianDensity` with `multivariateGaussianPDFReal`. -/
 theorem bivariateGaussianDensity_eq_multivariateGaussianPDFReal
@@ -939,14 +952,14 @@ noncomputable def ouStationaryCov (θ σ_ρ κ σ_X : ℝ) : Matrix (Fin 2) (Fin
   Matrix.of fun i j ↦ if i = 0 then (if j = 0 then s00 else s01) else (if j = 0 then s01 else s11)
 
 @[simp, grind =] theorem ouStationaryCov_apply_00 (θ σ_ρ κ σ_X : ℝ) :
-    ouStationaryCov θ σ_ρ κ σ_X 0 0 = σ_ρ ^ 2 / (2 * θ) := rfl
+    ouStationaryCov θ σ_ρ κ σ_X 0 0 = σ_ρ ^ 2 / (2 * θ) := by rfl
 @[simp, grind =] theorem ouStationaryCov_apply_01 (θ σ_ρ κ σ_X : ℝ) :
-    ouStationaryCov θ σ_ρ κ σ_X 0 1 = κ / (θ + κ) * (σ_ρ ^ 2 / (2 * θ)) := rfl
+    ouStationaryCov θ σ_ρ κ σ_X 0 1 = κ / (θ + κ) * (σ_ρ ^ 2 / (2 * θ)) := by rfl
 @[simp, grind =] theorem ouStationaryCov_apply_10 (θ σ_ρ κ σ_X : ℝ) :
-    ouStationaryCov θ σ_ρ κ σ_X 1 0 = κ / (θ + κ) * (σ_ρ ^ 2 / (2 * θ)) := rfl
+    ouStationaryCov θ σ_ρ κ σ_X 1 0 = κ / (θ + κ) * (σ_ρ ^ 2 / (2 * θ)) := by rfl
 @[simp, grind =] theorem ouStationaryCov_apply_11 (θ σ_ρ κ σ_X : ℝ) :
     ouStationaryCov θ σ_ρ κ σ_X 1 1 =
-      κ / (θ + κ) * (σ_ρ ^ 2 / (2 * θ)) + σ_X ^ 2 / (2 * κ) := rfl
+      κ / (θ + κ) * (σ_ρ ^ 2 / (2 * θ)) + σ_X ^ 2 / (2 * κ) := by rfl
 
 /-- Symmetry of `ouStationaryCov`. -/
 theorem ouStationaryCov_isSymm (θ σ_ρ κ σ_X : ℝ) : (ouStationaryCov θ σ_ρ κ σ_X).IsSymm := by
@@ -1250,7 +1263,7 @@ theorem eq_multivariateGaussian_ouStationaryCov_of_stationary {θ κ : ℝ} (hθ
 
 end StationaryUniqueness
 
-/-! ### 4. Self-Consistent McKean–Vlasov Threshold, Erratum Witness, and Conditional Variance -/
+/-! ### 4. Self-Consistent McKean–Vlasov Threshold, Witness, and Conditional Variance -/
 
 section SelfConsistentThreshold
 

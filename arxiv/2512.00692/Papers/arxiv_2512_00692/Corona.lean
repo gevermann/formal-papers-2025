@@ -10,8 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_00692.Basics
-public import Papers.arxiv_2512_00692.CompleteSumReturn
+public import PaperLib.Combinatorics.SimpleGraph.RootedCorona
+public import PaperLib.Combinatorics.SimpleGraph.ToricPromotion.Basic
+import Papers.arxiv_2512_00692.Basics
+import Papers.arxiv_2512_00692.CompleteSumReturn
+import Papers.arxiv_2512_00692.CompleteSumLaps
+import Papers.arxiv_2512_00692.CompleteSumOrder
 
 /-!
 # Orbit Lengths of Toric Promotion on Corona Products of Complete Graphs with Trees
@@ -39,9 +43,10 @@ label.
 ## Source correspondence
 
 Corresponds to `OrbitsOfToricPromotionOnBridgeSums.tex`:
-- `\label{THM:Corona}` (L202-206, proof in Section 3.2 L523-636):
-  `corona_complete_tree_orbitLength`, `corona_complete_tree_orbitLength_card`.
-- `\label{fig:corona}` (Figure 9, L531-536): `corona_k3_k1_orbitLength`.
+- Theorem 10 (`OrbitsOfToricPromotionOnBridgeSums.tex:202-206`, proof in Section 3.2
+  `OrbitsOfToricPromotionOnBridgeSums.tex:523-636`): `corona_complete_tree_orbitLength`,
+  `corona_complete_tree_orbitLength_card`.
+- Figure 9 (`OrbitsOfToricPromotionOnBridgeSums.tex:531-536`): `corona_k3_k1_orbitLength`.
 -/
 
 public section

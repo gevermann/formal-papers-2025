@@ -47,10 +47,10 @@ countable Hilbert cube `[0, 1]^ℕ` under standard Lean axioms:
   `Papers.arxiv_2510_10591.hilbertCube_conformal_rigidity_benchmark`.
 
 ## Source correspondence
-* Stretched-exponential regime of `\label{thm:main}` part (c) (`main.tex`, lines 59–64, 128–146) on
+* Stretched-exponential regime of Theorem 1.3 part (c) (`main.tex`, lines 59–64, 128–146) on
   an infinite-dimensional probability space with dense `Z`: `hasExpSmallBallAt_hilbertCube`,
   `hilbertCube_not_onsagerMachlup_benchmark`.
-* Conformal rigidity corollary (`main.tex`, lines 156–158) with dense `Z`:
+* Conformal rigidity corollary (Corollary 3.2, `main.tex`, lines 156–158) with dense `Z`:
   `hilbertCube_conformal_rigidity_benchmark`.
 
 ## Formalization Notes
@@ -69,11 +69,13 @@ open scoped ENNReal unitInterval
 /-- Countable Hilbert cube `[0, 1]^ℕ`, modeled as sequences in `unitInterval` and equipped with the
 product topology, Borel measurable structure, weighted supremum geodesic metric, and infinite
 product uniform probability measure. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def HilbertCube : Type := ℕ → I
 
+@[nolint defsWithUnderscore]
 instance : TopologicalSpace HilbertCube := Pi.topologicalSpace
 instance : CompactSpace HilbertCube := inferInstanceAs (CompactSpace (ℕ → I))
+@[nolint defsWithUnderscore]
 instance : MeasurableSpace HilbertCube := MeasurableSpace.pi
 instance : BorelSpace HilbertCube := inferInstanceAs (BorelSpace (ℕ → I))
 
@@ -91,6 +93,7 @@ private lemma bddAbove_hilbertCubeTerm (x y : HilbertCube) :
 
 /-- Weighted supremum distance `⨆ k : ℕ, |x_k - y_k| / (k + 1)` on `HilbertCube`, metrizing the
 product topology via coordinatewise affine geodesics. -/
+@[nolint defsWithUnderscore]
 noncomputable def hilbertCubeDist (x y : HilbertCube) : ℝ :=
   ⨆ k : ℕ, |(x k : ℝ) - (y k : ℝ)| / ((k : ℝ) + 1)
 
@@ -191,6 +194,7 @@ private lemma isOpen_iff_hilbertCubeDist (s : Set HilbertCube) :
     have hmem := hy k (Finset.mem_coe.mpr (Finset.mem_range.mpr (Nat.lt_succ_of_le hk)))
     rwa [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq] at hmem
 
+@[nolint defsWithUnderscore]
 noncomputable instance : MetricSpace HilbertCube :=
   MetricSpace.ofDistTopology hilbertCubeDist (by exact hilbertCubeDist_self)
     (by exact hilbertCubeDist_comm) (by exact hilbertCubeDist_triangle)
@@ -202,6 +206,7 @@ theorem HilbertCube.dist_eq (x y : HilbertCube) : dist x y = hilbertCubeDist x y
 
 /-- Coordinatewise affine curve joining `x` to `y` in `HilbertCube` (clamped outside `[0, 1]` via
 `Set.projIcc`). -/
+@[nolint defsWithUnderscore]
 noncomputable def hilbertCubeGeodesic (x y : HilbertCube) (t : ℝ) : HilbertCube :=
   let s : I := projIcc 0 1 zero_le_one t
   fun k ↦ ⟨(1 - (s : ℝ)) * (x k : ℝ) + (s : ℝ) * (y k : ℝ),
@@ -239,6 +244,7 @@ instance : TauCeti.IsGeodesicSpace HilbertCube where
 /-- Infinite product uniform probability measure on `HilbertCube`, constructed via
 `MeasureTheory.Measure.infinitePi` of the canonical Lebesgue probability measure on
 `unitInterval`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hilbertCubeMeasure : MeasureTheory.Measure HilbertCube :=
   MeasureTheory.Measure.infinitePi fun _ : ℕ ↦ (MeasureTheory.volume : MeasureTheory.Measure I)
 
@@ -263,6 +269,7 @@ private noncomputable def hilbertCubeHalf : I := ⟨1 / 2, by norm_num⟩
 private lemma coe_hilbertCubeHalf : (hilbertCubeHalf : ℝ) = 1 / 2 := rfl
 
 /-- Constant midpoint sequence `(1 / 2, 1 / 2, …)` in `HilbertCube`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hilbertCubeCenter : HilbertCube := fun _ ↦ ⟨1 / 2, by norm_num⟩
 
 /-- Unfolding formula for `hilbertCubeCenter`. -/
@@ -275,6 +282,7 @@ theorem hilbertCubeCenter_apply (k : ℕ) : hilbertCubeCenter k = ⟨1 / 2, by n
 
 /-- Dense interior core of `HilbertCube`: sequences taking values strictly inside `(0, 1)` at every
 coordinate and eventually equal to `1 / 2`. -/
+@[nolint defsWithUnderscore]
 def hilbertCubeCore : Set HilbertCube :=
   {z : HilbertCube | (∀ k : ℕ, 0 < (z k : ℝ) ∧ (z k : ℝ) < 1) ∧
     ∃ N : ℕ, ∀ k ≥ N, z k = ⟨1 / 2, by norm_num⟩}
@@ -606,6 +614,7 @@ theorem hasExpSmallBallAt_hilbertCube :
 /-! ### Concrete conformal divergence and rigidity benchmarks on `HilbertCube` -/
 
 /-- Coordinate-zero potential `x ↦ x_0` on `HilbertCube`. -/
+@[nolint defsWithUnderscore]
 def coordZeroPotential (x : HilbertCube) : ℝ := (x 0 : ℝ)
 
 /-- Unfolding formula for `coordZeroPotential`. -/

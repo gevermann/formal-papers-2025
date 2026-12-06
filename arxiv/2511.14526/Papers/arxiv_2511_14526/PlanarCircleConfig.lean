@@ -39,16 +39,16 @@ underlying Example 3.2.
 
 ## Source correspondence
 
-Source file `simplex.tex`, Section 3 (`\label{sec:gabow}`, lines
-299–314; `\label{conj:hamidoune}`, lines 305–307; `\label{ex:symmetric}`, lines 311–313).
+Source file `simplex.tex`, Section 3 (lines 299–314; Conjecture 3.1, lines 305–307; Example 3.2,
+lines 311–313).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` (Item 1) and `SymmetricExchangeCounterexample` for the
-missing non-antipodality (`u ≠ -v ∧ y ≠ -z`) hypothesis on `\label{ex:symmetric}`.
+missing non-antipodality (`u ≠ -v ∧ y ≠ -z`) hypothesis on Example 3.2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14526
 
@@ -62,7 +62,9 @@ variable {α : Type*} {M : SignedMatroid α} {e : α} {A B A' B' A₁ B₁ A₂ 
 
 /-- A single *`e`-embracing symmetric basis exchange step* in `M` transforms `(A₁, B₁)` into
 `(A₂, B₂)` via a symmetric basis exchange in `M.toMatroid` keeping `A₂` and `B₂` `e`-embracing. -/
-def IsEmbracingSymmExchangeStep (M : SignedMatroid α) (e : α) (A₁ B₁ A₂ B₂ : Set α) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsEmbracingSymmExchangeStep (M : SignedMatroid α) (e : α) (A₁ B₁ A₂ B₂ : Set α) :
+    Prop :=
   M.toMatroid.IsSymmExchangeStep A₁ B₁ A₂ B₂ ∧ IsEmbracing M e A₂ ∧ IsEmbracing M e B₂
 
 /-- Unfolded definition of `IsEmbracingSymmExchangeStep`. -/
@@ -101,6 +103,7 @@ theorem IsEmbracingSymmExchangeStep.symm (h : IsEmbracingSymmExchangeStep M e A�
 /-- A finite *`e`-embracing symmetric basis exchange sequence* of length `q` from `(A, B)` to
 `(A', B')` is a symmetric basis exchange sequence in `M.toMatroid` whose intermediate pairs
 consist of `e`-embracing bases of `M`. -/
+@[expose, nolint defsWithUnderscore]
 def IsEmbracingSymmExchangeSeq (M : SignedMatroid α) (e : α) (A B A' B' : Set α)
     {q : ℕ} (P : Fin (q + 1) → Set α × Set α) : Prop :=
   M.toMatroid.IsSymmExchangeSeq A B A' B' P ∧
@@ -172,6 +175,7 @@ universe u v w
 every finite signed-circuit oriented matroid `M`, every `e`, and any two `e`-embracing bases
 `A, B`, there exists a length-`≤ M.toMatroid.rank` `e`-embracing symmetric exchange sequence from
 `(A, B)` to `(B, A)`. -/
+@[expose, nolint defsWithUnderscore]
 def SymmetricEmbracingStrengthening : Prop :=
   ∀ (α : Type u) (M : SignedMatroid α) (e : α) (A B : Set α),
     IsEmbracing M e A → IsEmbracing M e B → ∃ (q : ℕ) (P : Fin (q + 1) → Set α × Set α),
@@ -193,6 +197,7 @@ lemma symmetricEmbracingStrengthening_def :
 /-- **Affine-disjoint specialization of `SymmetricEmbracingStrengthening`**: restricts to
 realizable affine oriented matroids `affineSignedMatroid K v E hE` and disjoint `e`-embracing
 bases `A` and `B`. -/
+@[expose, nolint defsWithUnderscore]
 def SymmetricEmbracingStrengtheningOnAffine : Prop :=
   ∀ (α : Type u) (K : Type v) [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     (V : Type w) [AddCommGroup V] [Module K V] (v : α → V) (E : Set α) (hE : E.Finite)
@@ -235,6 +240,7 @@ end StrengtheningProp
 section PlanarGeometry
 
 /-- Point `(cos θ, sin θ)` on the unit circle in `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def circlePoint (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![Real.cos θ, Real.sin θ]
 
@@ -246,6 +252,7 @@ lemma circlePoint_def (θ : ℝ) :
 @[simp, grind =] lemma circlePoint_one (θ : ℝ) : circlePoint θ 1 = Real.sin θ := rfl
 
 /-- Two-dimensional cross product `p 0 * q 1 - p 1 * q 0` in `EuclideanSpace ℝ (Fin 2)`. -/
+@[expose, nolint defsWithUnderscore]
 def det2 (p q : EuclideanSpace ℝ (Fin 2)) : ℝ := p 0 * q 1 - p 1 * q 0
 
 /-- Unfolded definition of `det2`. -/
@@ -261,6 +268,7 @@ theorem det2_circlePoint (φ ψ : ℝ) :
 
 /-- Cyclic 6-point configuration of Example 3.2 on the unit circle: `u, x, y, v, w, z` lie in
 strict clockwise order and `-w` lies strictly between `u` and `x` on the circle. -/
+@[expose, nolint defsWithUnderscore]
 def IsExample32CircleConfig (u x y v w z : EuclideanSpace ℝ (Fin 2)) : Prop :=
   ∃ θ : Fin 6 → ℝ,
     u = circlePoint (θ 0) ∧ x = circlePoint (θ 1) ∧ y = circlePoint (θ 2) ∧

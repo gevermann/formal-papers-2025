@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Zhou, Shu Liu, Xinzhe Zuo, Wuchen Li,
-   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599,
+   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599v3,
    https://arxiv.org/abs/2505.12599. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,30 +65,32 @@ Euclidean damped Hamiltonian lift of Nesterov's accelerated gradient ODE.
 
 ## Source correspondence
 
-`main.tex`:
-* Introduction (`\eqref{eq:log-mean}`, lines 112–114) and Section 4.2 (lines 442–445): logarithmic
-  mean identities and coordinate partial derivative.
-* Section 2.2 (`\label{sub:Maas}`, lines 204–276): $f$-divergence (`\eqref{eq:phi-divergence}`),
-  mobility rewrite of the forward master equation (`\eqref{eq:Kol-in-theta}`), mobility function
-  (`\eqref{eq:phi-average}`), Onsager response matrix (`\eqref{def:Onsager_response}`),
-  preconditioned Wasserstein gradient flow (`\eqref{eq:Wgf_precond}`), graphical Wasserstein metric
-  (`\eqref{def:W_metric}`, `\eqref{eq:W_metric}`), graphical continuity equation
-  (`\eqref{eq:graph_continuity_eq}`), and graphical Benamou–Brenier squared distance
-  (`\eqref{def: Graph BB}`).
-* Section 2.3 (`\label{sub:Nesterov}`, lines 277–333): continuous Nesterov accelerated ODE
-  (`\eqref{eq:su_ODE}`), Maddison–Paul–Moulines–Doucet damped Hamiltonian system, and Hamiltonian
-  energy dissipation.
-* Appendix A (`\label{append:derivation_wg}`, lines 969–1009): positive
-  semidefiniteness and kernel of the weighted graph Laplacian $\mathbb{K}(p)$, Moore–Penrose
-  projection $\Pi = \mathbb{K}(p)^\dagger \mathbb{K}(p) = \mathbb{K}(p) \mathbb{K}(p)^\dagger$, and
+`main.tex` (`arXiv:2505.12599v3`):
+* Introduction (Eq. (2), lines 114–116) and Appendix C (lines 1427–1430): logarithmic mean
+  identities and coordinate partial derivative.
+* Section 2.2 (lines 214–290): $f$-divergence (Eq. (6), line 221), mobility rewrite of the
+  forward master equation (Eq. (7), line 227), mobility function (Eq. (8), line 234), Onsager
+  response matrix (Eq. (9), line 245), preconditioned Wasserstein gradient flow (Eq. (10),
+  line 252), graphical Wasserstein metric (Eqs. (11) and (13), lines 258–266), graphical continuity
+  equation (Eq. (12), line 262), and graphical Benamou–Brenier squared distance (Eq. (14),
+  line 278).
+* Section 2.3 (lines 292–355): continuous Nesterov accelerated ODE (Eq. (17), line 327),
+  Maddison–Paul–Moulines–Doucet damped Hamiltonian system, and Hamiltonian energy dissipation.
+* Appendix A (lines 1299–1339): positive semidefiniteness and kernel of the weighted graph
+  Laplacian $\mathbb{K}(p)$ (Lemma 11), Moore–Penrose projection
+  $\Pi = \mathbb{K}(p)^\dagger \mathbb{K}(p) = \mathbb{K}(p) \mathbb{K}(p)^\dagger$, and
   uniqueness and closed-form derivation of $\mathrm{grad}\,\mathrm{D}_f(p \| \pi)$.
 
 ## Formalization Notes
 
-None.
+* **Lemma 11 proof sign convention (`main.tex` lines 1301–1307)**: Lemma 11 (`main.tex` line 1301)
+  states that $\mathbb{K}(p)$ is positive semi-definite with kernel $\mathrm{span}(\mathbbm{1})$
+  (consistent with Eq. (9), $K_{ij} = -\omega_{ij}\theta_{ij}$), whereas the intermediate display
+  in the proof text (`main.tex` lines 1306–1307) has the opposite sign on the quadratic form;
+  `posSemidef_onsagerMatrix` formalizes the positive semi-definiteness of $\mathbb{K}(p)$ directly.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -102,6 +104,7 @@ variable {V : Type*}
 /-- An entropy generator $f : \mathbb{R} \to \mathbb{R}$ satisfies $f(1) = 0$, is continuous on
 $[0, \infty)$, is twice differentiable on $(0, \infty)$, and has strictly positive second
 derivative $f''(x) > 0$ for all $x > 0$. -/
+@[nolint defsWithUnderscore]
 def IsEntropyGenerator (f : ℝ → ℝ) : Prop :=
   f 1 = 0 ∧ ContinuousOn f (Set.Ici 0) ∧
     (∀ x > 0, DifferentiableAt ℝ f x ∧ DifferentiableAt ℝ (deriv f) x) ∧
@@ -111,12 +114,12 @@ def IsEntropyGenerator (f : ℝ → ℝ) : Prop :=
 lemma isEntropyGenerator_def (f : ℝ → ℝ) :
     IsEntropyGenerator f = (f 1 = 0 ∧ ContinuousOn f (Set.Ici 0) ∧
       (∀ x > 0, DifferentiableAt ℝ f x ∧ DifferentiableAt ℝ (deriv f) x) ∧
-      ∀ x > 0, 0 < deriv (deriv f) x) := rfl
+      ∀ x > 0, 0 < deriv (deriv f) x) := by rfl
 /-- Characterization of `IsEntropyGenerator` via its four defining properties. -/
 @[simp, grind =] lemma isEntropyGenerator_iff {f : ℝ → ℝ} :
     IsEntropyGenerator f ↔ f 1 = 0 ∧ ContinuousOn f (Set.Ici 0) ∧
       (∀ x > 0, DifferentiableAt ℝ f x ∧ DifferentiableAt ℝ (deriv f) x) ∧
-      ∀ x > 0, 0 < deriv (deriv f) x := Iff.rfl
+      ∀ x > 0, 0 < deriv (deriv f) x := by rfl
 /-- Normalization $f(1) = 0$ of an entropy generator. -/
 lemma IsEntropyGenerator.map_one {f : ℝ → ℝ} (hf : IsEntropyGenerator f) : f 1 = 0 := hf.1
 /-- Continuity of an entropy generator on $[0, \infty)$. -/
@@ -150,12 +153,13 @@ theorem IsEntropyGenerator.convexOn {f : ℝ → ℝ} (hf : IsEntropyGenerator f
     ConvexOn ℝ (Set.Ici 0) f := hf.strictConvexOn.convexOn
 
 /-- Chi-squared entropy generator $f(x) = \frac{1}{2}(x - 1)^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def chiSqGenerator (x : ℝ) : ℝ := (1 / 2 : ℝ) * (x - 1) ^ 2
 /-- Definitional expansion of `chiSqGenerator`. -/
-lemma chiSqGenerator_def (x : ℝ) : chiSqGenerator x = (1 / 2 : ℝ) * (x - 1) ^ 2 := rfl
+lemma chiSqGenerator_def (x : ℝ) : chiSqGenerator x = (1 / 2 : ℝ) * (x - 1) ^ 2 := by rfl
 /-- Pointwise evaluation of `chiSqGenerator`. -/
 @[simp, grind =] lemma chiSqGenerator_apply (x : ℝ) :
-    chiSqGenerator x = (1 / 2 : ℝ) * (x - 1) ^ 2 := rfl
+    chiSqGenerator x = (1 / 2 : ℝ) * (x - 1) ^ 2 := by rfl
 /-- First derivative $f'(x) = x - 1$ of `chiSqGenerator`. -/
 @[simp, grind =] lemma deriv_chiSqGenerator : deriv chiSqGenerator = fun x ↦ x - 1 := by
   ext x
@@ -177,11 +181,12 @@ theorem isEntropyGenerator_chiSqGenerator : IsEntropyGenerator chiSqGenerator :=
   · rw [deriv_deriv_chiSqGenerator]; exact one_pos
 
 /-- Kullback–Leibler entropy generator $f(x) = x \log x$ (with $0 \log 0 = 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def klGenerator (x : ℝ) : ℝ := x * Real.log x
 /-- Definitional expansion of `klGenerator`. -/
-lemma klGenerator_def (x : ℝ) : klGenerator x = x * Real.log x := rfl
+lemma klGenerator_def (x : ℝ) : klGenerator x = x * Real.log x := by rfl
 /-- Pointwise evaluation of `klGenerator`. -/
-@[simp, grind =] lemma klGenerator_apply (x : ℝ) : klGenerator x = x * Real.log x := rfl
+@[simp, grind =] lemma klGenerator_apply (x : ℝ) : klGenerator x = x * Real.log x := by rfl
 /-- First derivative $f'(x) = \log x + 1$ of `klGenerator` at $x \ne 0$. -/
 lemma deriv_klGenerator_of_ne {x : ℝ} (hx : x ≠ 0) : deriv klGenerator x = Real.log x + 1 :=
   (Real.hasDerivAt_mul_log hx).deriv
@@ -201,20 +206,22 @@ theorem isEntropyGenerator_klGenerator : IsEntropyGenerator klGenerator := by
   · rw [deriv_deriv_klGenerator_of_pos hx]; exact inv_pos.mpr hx
 
 /-- Discrete $f$-divergence $\mathrm{D}_f(p \| \pi) = \sum_{i \in V} f(p_i / \pi_i)\,\pi_i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fDivergence [Fintype V] (f : ℝ → ℝ) (π p : V → ℝ) : ℝ := ∑ i, f (p i / π i) * π i
 /-- Definitional expansion of `fDivergence`. -/
 lemma fDivergence_def [Fintype V] (f : ℝ → ℝ) (π p : V → ℝ) :
-    fDivergence f π p = ∑ i, f (p i / π i) * π i := rfl
+    fDivergence f π p = ∑ i, f (p i / π i) * π i := by rfl
 
 /-- Flat Euclidean gradient $\nabla_p \mathrm{D}_f(p \| \pi)_i = f'(p_i / \pi_i)$ of the
 $f$-divergence with respect to $p$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradFDivergence (f : ℝ → ℝ) (π p : V → ℝ) : V → ℝ := fun i ↦ deriv f (p i / π i)
 /-- Definitional expansion of `gradFDivergence`. -/
 lemma gradFDivergence_def (f : ℝ → ℝ) (π p : V → ℝ) :
-    gradFDivergence f π p = fun i ↦ deriv f (p i / π i) := rfl
+    gradFDivergence f π p = fun i ↦ deriv f (p i / π i) := by rfl
 /-- Coordinate evaluation of `gradFDivergence`. -/
 @[simp, grind =] lemma gradFDivergence_apply (f : ℝ → ℝ) (π p : V → ℝ) (i : V) :
-    gradFDivergence f π p i = deriv f (p i / π i) := rfl
+    gradFDivergence f π p i = deriv f (p i / π i) := by rfl
 
 /-- Nonnegativity $\mathrm{D}_f(p \| \pi) \ge 0$ of the $f$-divergence via Jensen's inequality. -/
 theorem fDivergence_nonneg [Fintype V] {f : ℝ → ℝ} (hf : IsEntropyGenerator f)
@@ -330,12 +337,13 @@ variable {V : Type*}
 
 /-- Mobility (activation) function $\theta_f(x, y)$ associated with an entropy generator $f$:
 $(x - y)/(f'(x) - f'(y))$ for $x \ne y$ and $1 / f''(x)$ on the diagonal $x = y$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobility (f : ℝ → ℝ) (x y : ℝ) : ℝ :=
   if x = y then (deriv (deriv f) x)⁻¹ else (x - y) / (deriv f x - deriv f y)
 /-- Definitional expansion of `mobility`. -/
 lemma mobility_def (f : ℝ → ℝ) (x y : ℝ) :
     mobility f x y =
-      if x = y then (deriv (deriv f) x)⁻¹ else (x - y) / (deriv f x - deriv f y) := rfl
+      if x = y then (deriv (deriv f) x)⁻¹ else (x - y) / (deriv f x - deriv f y) := by rfl
 /-- Diagonal evaluation `mobility f x x = (deriv (deriv f) x)⁻¹`. -/
 @[simp, grind =] lemma mobility_self (f : ℝ → ℝ) (x : ℝ) :
     mobility f x x = (deriv (deriv f) x)⁻¹ := by simp [mobility_def]
@@ -383,12 +391,13 @@ theorem mobility_mul_deriv_sub {f : ℝ → ℝ} (hf : IsEntropyGenerator f) {x 
 /-- Partial derivative $\partial_x \theta_{\mathrm{KL}}(x, y)$ of `Real.logMean` with respect to
 its first variable: $\frac{\log(x/y) - 1 + (x/y)^{-1}}{\log^2(x/y)}$ for $x \ne y$, and $1/2$ on
 the diagonal $x = y$. -/
+@[nolint defsWithUnderscore]
 noncomputable def logMeanPartialLeft (x y : ℝ) : ℝ :=
   if x = y then 1 / 2 else (Real.log (x / y) - 1 + (x / y)⁻¹) / (Real.log (x / y)) ^ 2
 /-- Definitional expansion of `logMeanPartialLeft`. -/
 lemma logMeanPartialLeft_def (x y : ℝ) :
     logMeanPartialLeft x y =
-      if x = y then 1 / 2 else (Real.log (x / y) - 1 + (x / y)⁻¹) / (Real.log (x / y)) ^ 2 := rfl
+      if x = y then 1 / 2 else (Real.log (x / y) - 1 + (x / y)⁻¹) / (Real.log (x / y)) ^ 2 := by rfl
 /-- Diagonal evaluation `logMeanPartialLeft x x = 1 / 2`. -/
 @[simp, grind =] lemma logMeanPartialLeft_self (x : ℝ) : logMeanPartialLeft x x = 1 / 2 := by
   simp [logMeanPartialLeft_def]
@@ -459,14 +468,15 @@ theorem hasDerivAt_logMean_coord [DecidableEq V] {π p : V → ℝ} {i j : V} (h
   rwa [hval] at hcomp
 
 /-- State-dependent mobility matrix $\Theta_{ij}(p) = \theta_f(p_i / \pi_i, p_j / \pi_j)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stateMobility (f : ℝ → ℝ) (π p : V → ℝ) : Matrix V V ℝ :=
   Matrix.of fun i j ↦ mobility f (p i / π i) (p j / π j)
 /-- Definitional expansion of `stateMobility`. -/
 lemma stateMobility_def (f : ℝ → ℝ) (π p : V → ℝ) :
-    stateMobility f π p = Matrix.of fun i j ↦ mobility f (p i / π i) (p j / π j) := rfl
+    stateMobility f π p = Matrix.of fun i j ↦ mobility f (p i / π i) (p j / π j) := by rfl
 /-- Entrywise evaluation of `stateMobility`. -/
 @[simp, grind =] lemma stateMobility_apply (f : ℝ → ℝ) (π p : V → ℝ) (i j : V) :
-    stateMobility f π p i j = mobility f (p i / π i) (p j / π j) := rfl
+    stateMobility f π p i j = mobility f (p i / π i) (p j / π j) := by rfl
 /-- `stateMobility f π p` is symmetric for any $f$, $\pi$, and $p$. -/
 theorem isSymm_stateMobility (f : ℝ → ℝ) (π p : V → ℝ) : (stateMobility f π p).IsSymm := by
   ext i j; simp [stateMobility_apply, mobility_symm]
@@ -486,11 +496,12 @@ variable {V : Type*} [Fintype V]
 
 /-- Onsager response matrix $\mathbb{K}(\omega, \Theta)$: the weighted graph Laplacian with
 off-diagonal entries $-\omega_{ij} \Theta_{ij}$ and zero row sums. -/
+@[nolint defsWithUnderscore]
 noncomputable def onsagerMatrix (ω Θ : Matrix V V ℝ) : Matrix V V ℝ :=
   -rowZeroProj (Matrix.of fun i j ↦ ω i j * Θ i j)
 /-- Definitional expansion of `onsagerMatrix`. -/
 lemma onsagerMatrix_def (ω Θ : Matrix V V ℝ) :
-    onsagerMatrix ω Θ = -rowZeroProj (Matrix.of fun i j ↦ ω i j * Θ i j) := rfl
+    onsagerMatrix ω Θ = -rowZeroProj (Matrix.of fun i j ↦ ω i j * Θ i j) := by rfl
 /-- Off-diagonal entry $-\omega_{ij} \Theta_{ij}$ ($i \ne j$) of `onsagerMatrix ω Θ`. -/
 lemma onsagerMatrix_of_ne (ω Θ : Matrix V V ℝ) {i j : V} (hij : i ≠ j) :
     onsagerMatrix ω Θ i j = -ω i j * Θ i j := by
@@ -949,6 +960,7 @@ problem connecting $p_0$ and $p_1$ under edge weights $\omega$ and state-depende
 $\Theta(p)$: continuous curves on $[0, 1]$ with $p(t) \in \mathbb{P}_+(V)$ satisfying the graphical
 continuity equation $\dot{p}(t) = \psi(t) \mathbin{{}_v*} \mathbb{K}(\omega, \Theta(p(t)))$ and
 endpoint conditions $p(0) = p_0$, $p(1) = p_1$. -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleBBPath (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix V V ℝ)
     (p₀ p₁ : V → ℝ) (p ψ : ℝ → V → ℝ) : Prop :=
   ContinuousOn p (Set.Icc 0 1) ∧ ContinuousOn ψ (Set.Icc 0 1) ∧
@@ -964,7 +976,7 @@ lemma isAdmissibleBBPath_def (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix 
         (∀ t ∈ Set.Icc (0 : ℝ) 1, IsPosProbDist (p t)) ∧
         (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ i,
           HasDerivAt (fun τ ↦ p τ i) ((ψ t ᵥ* onsagerMatrix ω (Θ (p t))) i) t) ∧
-        p 0 = p₀ ∧ p 1 = p₁) := rfl
+        p 0 = p₀ ∧ p 1 = p₁) := by rfl
 /-- Characterization of `IsAdmissibleBBPath`. -/
 @[simp, grind =] lemma isAdmissibleBBPath_iff {ω : Matrix V V ℝ} {Θ : (V → ℝ) → Matrix V V ℝ}
     {p₀ p₁ : V → ℝ} {p ψ : ℝ → V → ℝ} :
@@ -973,11 +985,12 @@ lemma isAdmissibleBBPath_def (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix 
         (∀ t ∈ Set.Icc (0 : ℝ) 1, IsPosProbDist (p t)) ∧
         (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ i,
           HasDerivAt (fun τ ↦ p τ i) ((ψ t ᵥ* onsagerMatrix ω (Θ (p t))) i) t) ∧
-        p 0 = p₀ ∧ p 1 = p₁ := Iff.rfl
+        p 0 = p₀ ∧ p 1 = p₁ := by rfl
 
 /-- Graphical Benamou–Brenier squared Wasserstein distance $W_2^2(p_0, p_1)$, defined as the infimum
 of the action $\int_0^1 \psi(t) \cdot (\mathbb{K}(\omega, \Theta(p(t))) \psi(t))\,\mathrm{d}t$ over
 all admissible state-momentum paths connecting $p_0$ to $p_1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def graphWassersteinSq (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix V V ℝ)
     (p₀ p₁ : V → ℝ) : ℝ :=
   sInf {E : ℝ | ∃ p ψ, IsAdmissibleBBPath ω Θ p₀ p₁ p ψ ∧
@@ -986,7 +999,7 @@ noncomputable def graphWassersteinSq (ω : Matrix V V ℝ) (Θ : (V → ℝ) →
 lemma graphWassersteinSq_def (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix V V ℝ) (p₀ p₁ : V → ℝ) :
     graphWassersteinSq ω Θ p₀ p₁ =
       sInf {E : ℝ | ∃ p ψ, IsAdmissibleBBPath ω Θ p₀ p₁ p ψ ∧
-        E = ∫ t in (0 : ℝ)..1, ψ t ⬝ᵥ (onsagerMatrix ω (Θ (p t)) *ᵥ ψ t)} := rfl
+        E = ∫ t in (0 : ℝ)..1, ψ t ⬝ᵥ (onsagerMatrix ω (Θ (p t)) *ᵥ ψ t)} := by rfl
 
 /-- Nonnegativity $0 \le W_2^2(p_0, p_1)$ of the graphical Wasserstein squared distance when all
 realized Onsager matrices along positive distributions are positive semidefinite. -/
@@ -1123,13 +1136,14 @@ section WassersteinGradientFlow
 
 /-- Wasserstein Riemannian gradient $\mathrm{grad}\,U(p) = \nabla_p U(p) \mathbin{{}_v*} \mathbb{K}$
 obtained by preconditioning the Euclidean gradient `gradU` with the Onsager matrix `K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wassersteinGrad (K : Matrix V V ℝ) (gradU : V → ℝ) : V → ℝ := gradU ᵥ* K
 /-- Definitional expansion of `wassersteinGrad`. -/
 lemma wassersteinGrad_def (K : Matrix V V ℝ) (gradU : V → ℝ) :
-    wassersteinGrad K gradU = gradU ᵥ* K := rfl
+    wassersteinGrad K gradU = gradU ᵥ* K := by rfl
 /-- Coordinate evaluation of `wassersteinGrad`. -/
 @[simp, grind =] lemma wassersteinGrad_apply (K : Matrix V V ℝ) (gradU : V → ℝ) (i : V) :
-    wassersteinGrad K gradU i = (gradU ᵥ* K) i := rfl
+    wassersteinGrad K gradU i = (gradU ᵥ* K) i := by rfl
 
 /-- For any Onsager matrix $\mathbb{K}(\omega, \Theta)$, `wassersteinGrad` lies in the tangent
 subspace `simplexTangent V`. -/
@@ -1204,15 +1218,17 @@ section EuclideanAcceleratedFlow
 
 /-- Euclidean Hamiltonian $\mathcal{H}(x, v) = \frac{1}{2}\|v\|^2 + U(x)$ on
 $(\mathrm{Fin}\,d \to \mathbb{R}) \times (\mathrm{Fin}\,d \to \mathbb{R})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclideanHamiltonian {d : ℕ} (U : (Fin d → ℝ) → ℝ) (x v : Fin d → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (v ⬝ᵥ v) + U x
 /-- Definitional expansion of `euclideanHamiltonian`. -/
 lemma euclideanHamiltonian_def {d : ℕ} (U : (Fin d → ℝ) → ℝ) (x v : Fin d → ℝ) :
-    euclideanHamiltonian U x v = (1 / 2 : ℝ) * (v ⬝ᵥ v) + U x := rfl
+    euclideanHamiltonian U x v = (1 / 2 : ℝ) * (v ⬝ᵥ v) + U x := by rfl
 
 /-- Predicate stating that $(x, \dot{x}) : \mathbb{R} \to (\mathrm{Fin}\,d \to \mathbb{R})$ solves
 the second-order continuous Nesterov accelerated ODE
 $\ddot{x}(t) + \gamma(t)\dot{x}(t) + \nabla U(x(t)) = 0$ on $s \subseteq \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsEuclideanNesterovSol {d : ℕ} (γ : ℝ → ℝ) (gradU : (Fin d → ℝ) → (Fin d → ℝ))
     (x dx : ℝ → Fin d → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, ∀ i : Fin d,
@@ -1224,14 +1240,14 @@ lemma isEuclideanNesterovSol_def {d : ℕ} (γ : ℝ → ℝ) (gradU : (Fin d �
     IsEuclideanNesterovSol γ gradU x dx s =
       (∀ t ∈ s, ∀ i : Fin d,
         HasDerivAt (fun τ ↦ x τ i) (dx t i) t ∧
-          HasDerivAt (fun τ ↦ dx τ i) (-γ t * dx t i - gradU (x t) i) t) := rfl
+          HasDerivAt (fun τ ↦ dx τ i) (-γ t * dx t i - gradU (x t) i) t) := by rfl
 /-- Characterization of `IsEuclideanNesterovSol`. -/
 @[simp, grind =] lemma isEuclideanNesterovSol_iff {d : ℕ} {γ : ℝ → ℝ}
     {gradU : (Fin d → ℝ) → (Fin d → ℝ)} {x dx : ℝ → Fin d → ℝ} {s : Set ℝ} :
     IsEuclideanNesterovSol γ gradU x dx s ↔
       ∀ t ∈ s, ∀ i : Fin d,
         HasDerivAt (fun τ ↦ x τ i) (dx t i) t ∧
-          HasDerivAt (fun τ ↦ dx τ i) (-γ t * dx t i - gradU (x t) i) t := Iff.rfl
+          HasDerivAt (fun τ ↦ dx τ i) (-γ t * dx t i - gradU (x t) i) t := by rfl
 
 /-- Predicate stating that $(x, v)$ solves Maddison et al.'s damped Hamiltonian ODE system
 $\dot{x} = \nabla_v \mathcal{H}(x, v) = v$,
@@ -1240,6 +1256,7 @@ block skew-symmetric form
 $\begin{bmatrix} \dot{x} \\ \dot{v} \end{bmatrix} + \begin{bmatrix} 0 \\ \gamma(t) v \end{bmatrix}
 - \begin{bmatrix} 0 & I \\ -I & 0 \end{bmatrix}
 \begin{bmatrix} \nabla_x \mathcal{H} \\ \nabla_v \mathcal{H} \end{bmatrix} = 0$. -/
+@[nolint defsWithUnderscore]
 def IsDampedHamiltonianSol {d : ℕ} (γ : ℝ → ℝ) (gradU : (Fin d → ℝ) → (Fin d → ℝ))
     (x v : ℝ → Fin d → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, ∀ i : Fin d,
@@ -1253,7 +1270,7 @@ lemma isDampedHamiltonianSol_def {d : ℕ} (γ : ℝ → ℝ) (gradU : (Fin d �
       (∀ t ∈ s, ∀ i : Fin d,
         HasDerivAt (fun τ ↦ x τ i) (v t i) t ∧
           ∃ dv : ℝ, HasDerivAt (fun τ ↦ v τ i) dv t ∧
-            dv + γ t * v t i - (-gradU (x t) i) = 0) := rfl
+            dv + γ t * v t i - (-gradU (x t) i) = 0) := by rfl
 
 /-- Exact equivalence between Maddison et al.'s damped Hamiltonian system and Su–Boyd–Candès'
 second-order continuous Nesterov accelerated ODE. -/
@@ -1319,9 +1336,10 @@ section BenchmarkWitness
 
 /-- Non-degenerate initial distribution $p_0 = (\frac{2}{3}, \frac{1}{3}) \ne \pi$ on
 $\mathrm{Fin}\,2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkInitFinTwo : Fin 2 → ℝ := ![2 / 3, 1 / 3]
 /-- Definitional expansion of `benchmarkInitFinTwo`. -/
-lemma benchmarkInitFinTwo_def : benchmarkInitFinTwo = ![(2 / 3 : ℝ), 1 / 3] := rfl
+lemma benchmarkInitFinTwo_def : benchmarkInitFinTwo = ![(2 / 3 : ℝ), 1 / 3] := by rfl
 
 /-- `benchmarkInitFinTwo` is a strictly positive probability distribution distinct from
 `benchmarkTargetFinTwo`. -/

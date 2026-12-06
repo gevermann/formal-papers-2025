@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 Uniform scaling remainders and $O(T^{-1})$ asymptotics for subcritical Hawkes renewal integrals,
 exact evaluation and divergence of the unscaled exponential resolvent integral (documenting the
-repair of display `(4.18)` / `\label{j-18-1}`), and the mark-fiber resolvent-excitation $L^1$
+repair of display `(4.18)`), and the mark-fiber resolvent-excitation $L^1$
 identity showing automatic square-integrability in `(4.9)` (`arXiv:2510.24293v1`).
 
 ## Main declarations
@@ -49,7 +49,7 @@ identity showing automatic square-integrability in `(4.9)` (`arXiv:2510.24293v1`
 
 ## Formalization Notes
 
-In `arXiv:2510.24293v1`, display `(4.18)` (`\label{j-18-1}`, Section 4.3, proof of Theorem 4.6)
+In `arXiv:2510.24293v1`, display `(4.18)` (Section 4.3, proof of Theorem 4.6)
 writes the unscaled limit $\int_0^{Tv} s R(Tv - s)\,ds \to \psi(v)$ as $T \to \infty$. On the
 subcritical exponential kernel $f(t, x) = \frac{1}{2} e^{-t} \mathbf{1}_{[0, \infty)}(t)$ with
 resolvent $R(t) = \frac{1}{2} e^{-t/2}$ on $[0, \infty)$,
@@ -360,51 +360,69 @@ theorem integrableOn_add_halfLineConv_hawkesResolvent_Ici {x : 𝒳}
 
 /-- Pointwise mark-fiber $L^1([0, \infty))$ identity
 $\int_0^\infty (f(u, x) + (R * f(\cdot, x))(u))\,du = (1 + \|R\|_{L^1})\,H(x)$ for every
-$x \in \mathcal{X}$. -/
-theorem setIntegral_Ici_add_halfLineConv_hawkesResolvent (x : 𝒳) :
+$x \in \mathcal{X}$ with $f(\cdot, x) \in L^1([0, \infty))$. -/
+theorem setIntegral_Ici_add_halfLineConv_hawkesResolvent {x : 𝒳}
+    (hfx : IntegrableOn (fun t ↦ f (t, x)) (Ici 0)) :
     ∫ u in Ici 0, (f (u, x) + halfLineConv (hawkesResolvent Q f) (fun r ↦ f (r, x)) u) =
       (1 + ∫ u in Ici 0, hawkesResolvent Q f u) * hawkesMarkL1Norm f x := by
   have hfx_m : Measurable fun r ↦ f (r, x) := by fun_prop
-  by_cases hfx : IntegrableOn (fun t ↦ f (t, x)) (Ici 0)
-  · have hconv_i : IntegrableOn
-        (halfLineConv (hawkesResolvent Q f) (fun r ↦ f (r, x))) (Ici 0) :=
-      integrableOn_halfLineConv_Ici (measurable_hawkesResolvent hf) hfx_m
-        (fun u _ ↦ hawkesResolvent_nonneg Q f u) (fun r _ ↦ hf₀ r x)
-        (integrableOn_hawkesResolvent_Ici hf hf₀ hFi hFlt) hfx
-    rw [integral_add hfx hconv_i,
-      setIntegral_Ici_halfLineConv (measurable_hawkesResolvent hf) hfx_m
-        (fun u _ ↦ hawkesResolvent_nonneg Q f u) (fun r _ ↦ hf₀ r x)
-        (integrableOn_hawkesResolvent_Ici hf hf₀ hFi hFlt) hfx,
-      hawkesMarkL1Norm_apply]
-    ring
-  · have hnot : ¬ IntegrableOn
-        (fun u ↦ f (u, x) + halfLineConv (hawkesResolvent Q f) (fun r ↦ f (r, x)) u) (Ici 0) :=
-      fun hi ↦ hfx (hi.mono' hfx_m.aestronglyMeasurable
-        ((ae_restrict_mem measurableSet_Ici).mono fun u _ ↦ by
-          have hnn1 : 0 ≤ f (u, x) := hf₀ u x
-          have hnn2 : 0 ≤ halfLineConv (hawkesResolvent Q f) (fun r ↦ f (r, x)) u :=
-            halfLineConv_nonneg (fun s _ ↦ hawkesResolvent_nonneg Q f s) (fun r _ ↦ hf₀ r x) u
-          simp only [Real.norm_eq_abs, abs_of_nonneg hnn1]
-          linarith [le_abs_self
-            (f (u, x) + halfLineConv (hawkesResolvent Q f) (fun r ↦ f (r, x)) u)]))
-    rw [integral_undef hnot, hawkesMarkL1Norm_apply, integral_undef hfx, mul_zero]
+  have hconv_i : IntegrableOn
+      (halfLineConv (hawkesResolvent Q f) (fun r ↦ f (r, x))) (Ici 0) :=
+    integrableOn_halfLineConv_Ici (measurable_hawkesResolvent hf) hfx_m
+      (fun u _ ↦ hawkesResolvent_nonneg Q f u) (fun r _ ↦ hf₀ r x)
+      (integrableOn_hawkesResolvent_Ici hf hf₀ hFi hFlt) hfx
+  rw [integral_add hfx hconv_i,
+    setIntegral_Ici_halfLineConv (measurable_hawkesResolvent hf) hfx_m
+      (fun u _ ↦ hawkesResolvent_nonneg Q f u) (fun r _ ↦ hf₀ r x)
+      (integrableOn_hawkesResolvent_Ici hf hf₀ hFi hFlt) hfx,
+    hawkesMarkL1Norm_apply]
+  ring
 
 /-- Square-integrability of $x \mapsto \int_0^\infty (f(u, x) + (R * f(\cdot, x))(u))\,du$ under
-$Q$ holds automatically from square-integrability of `hawkesMarkL1Norm f` and subcriticality of
-`hawkesMeanKernel Q f`. -/
+$Q$ holds automatically from square-integrability of `hawkesMarkL1Norm f`, boundedness of $f$,
+and subcriticality of `hawkesMeanKernel Q f`. -/
 theorem integrable_sq_setIntegral_Ici_add_halfLineConv_hawkesResolvent
+    [IsProbabilityMeasure Q] (hbdd : ∃ B, ∀ t x, f (t, x) ≤ B)
     (hL2 : Integrable (fun x ↦ (hawkesMarkL1Norm f x) ^ 2) Q) :
     Integrable (fun x ↦
       (∫ u in Ici 0,
         (f (u, x) + halfLineConv (hawkesResolvent Q f) (fun r ↦ f (r, x)) u)) ^ 2) Q := by
-  have heq : (fun x ↦
-      (∫ u in Ici 0,
-        (f (u, x) + halfLineConv (hawkesResolvent Q f) (fun r ↦ f (r, x)) u)) ^ 2) =
-      fun x ↦ (1 + ∫ u in Ici 0, hawkesResolvent Q f u) ^ 2 * (hawkesMarkL1Norm f x) ^ 2 :=
-    funext fun x ↦ by
-      rw [setIntegral_Ici_add_halfLineConv_hawkesResolvent hf hf₀ hFi hFlt x, mul_pow]
-  rw [heq]
-  exact hL2.const_mul _
+  rcases hbdd with ⟨B, hB⟩
+  have hae_int : ∀ᵐ x ∂Q, IntegrableOn (fun t ↦ f (t, x)) (Ici 0) := by
+    let G_en : 𝒳 → ℝ → ℝ≥0∞ := fun x t ↦ ENNReal.ofReal (f (t, x))
+    have hG_en_m : Measurable (Function.uncurry G_en) :=
+      ENNReal.measurable_ofReal.comp (hf.comp measurable_swap)
+    have hton : (∫⁻ x, (∫⁻ t in Ici 0, G_en x t) ∂Q) =
+        ∫⁻ t in Ici 0, ∫⁻ x, G_en x t ∂Q :=
+      MeasureTheory.lintegral_lintegral_swap (μ := Q) (ν := volume.restrict (Ici 0))
+        hG_en_m.aemeasurable
+    have hinner (t : ℝ) (ht : t ∈ Ici 0) :
+        (∫⁻ x, G_en x t ∂Q) = ENNReal.ofReal (hawkesMeanKernel Q f t) := by
+      rw [hawkesMeanKernel_of_nonneg Q f ht]
+      exact (ofReal_integral_eq_lintegral_ofReal
+        (integrable_hawkesSlice_of_bdd hf hf₀ hB t)
+        (Eventually.of_forall (hf₀ t))).symm
+    have htot_lt : (∫⁻ x, (∫⁻ t in Ici 0, G_en x t) ∂Q) < ⊤ := by
+      rw [hton, setLIntegral_congr_fun measurableSet_Ici hinner]
+      have hFi_lt : (∫⁻ t in Ici 0, ‖hawkesMeanKernel Q f t‖ₑ) < ⊤ := hFi.2
+      refine lt_of_le_of_lt (setLIntegral_mono' measurableSet_Ici fun t ht ↦ ?_) hFi_lt
+      rw [Real.eNorm_eq_ofReal (hawkesMeanKernel_nonneg Q hf₀ t)]
+    have hae_lt : ∀ᵐ x ∂Q, (∫⁻ t in Ici 0, G_en x t) < ⊤ :=
+      ae_lt_top (hG_en_m.lintegral_prod_right') htot_lt.ne
+    filter_upwards [hae_lt] with x hx
+    refine ⟨(hf.comp (measurable_id.prodMk measurable_const)).aestronglyMeasurable.restrict, ?_⟩
+    rw [HasFiniteIntegral]
+    have heq : (∫⁻ t in Ici 0, ‖f (t, x)‖ₑ) = ∫⁻ t in Ici 0, G_en x t :=
+      setLIntegral_congr_fun measurableSet_Ici fun t _ ↦ Real.eNorm_eq_ofReal (hf₀ t x)
+    rw [heq]
+    exact hx
+  have heq_ae : (fun x ↦ (1 + ∫ u in Ici 0, hawkesResolvent Q f u) ^ 2 *
+        (hawkesMarkL1Norm f x) ^ 2) =ᵐ[Q]
+      fun x ↦ (∫ u in Ici 0,
+        (f (u, x) + halfLineConv (hawkesResolvent Q f) (fun r ↦ f (r, x)) u)) ^ 2 := by
+    filter_upwards [hae_int] with x hfx
+    rw [setIntegral_Ici_add_halfLineConv_hawkesResolvent hf hf₀ hFi hFlt hfx, mul_pow]
+  exact (hL2.const_mul _).congr heq_ae
 
 end ResolventExcitation
 

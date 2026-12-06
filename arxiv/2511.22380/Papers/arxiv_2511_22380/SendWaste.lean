@@ -33,7 +33,7 @@ from Section 7 (`sec:send`, lines 1223–1303) of Alpturer, van der Meyden, Ruj,
 ## Main definitions
 
 - `SendWasteState`, `sendWasteExchange` (`\exchange^\send`), and `sendWasteDecision` (`P^\send`,
-  Program 6).
+  Program 7).
 - `sendWasteEst` (`d_i(r, m)`): local waste estimate of agent `i` at time `m`.
 - `maxWasteEst` (`d_\N(r, m)`): maximum waste estimate among nonfailed agents at time `m`.
 
@@ -143,7 +143,7 @@ theorem sendWasteEst_mono {n t : ℕ} (F : Adversary n t) {m₁ m₂ : ℕ} (hle
   induction hle with
   | refl => exact le_refl _
   | @step k _ ih =>
-    rw [sendWasteEst_succ]
+    rw [sendWasteEst_succ F]
     exact le_trans ih (le_trans (le_max_left _ _) (le_max_left _ _))
 
 /-- If `F.deliver m j i = true`, then `sendWasteEst F m j ≤ sendWasteEst F (m + 1) i`. -/
@@ -157,7 +157,7 @@ theorem sendWasteEst_le_of_deliver {n t : ℕ} (F : Adversary n t) {m : ℕ} {j 
 /-- `missingCount F (m + 1) i - (m + 1) ≤ sendWasteEst F (m + 1) i`. -/
 theorem missingCount_sub_le_sendWasteEst {n t : ℕ} (F : Adversary n t) (m : ℕ) (i : Fin n) :
     missingCount F (m + 1) i - (m + 1) ≤ sendWasteEst F (m + 1) i := by
-  rw [sendWasteEst_succ]
+  rw [sendWasteEst_succ F]
   exact le_max_right _ _
 
 /-- In a failure-free run, `sendWasteEst` is always `0`. -/
@@ -1118,7 +1118,7 @@ theorem sendWaste_ck_iff {n t : ℕ} (ht : t < n) (r : RunId n t) (m : ℕ) :
     · exact Or.inl ((sendWaste_ck_val_iff_of_cond ht r m hi hge 0).mpr (h0 ▸ hmem))
     · exact Or.inr ((sendWaste_ck_val_iff_of_cond ht r m hi hge 1).mpr (h1 ▸ hmem))
 
-/-- The SendWaste standard decision protocol `P^\send` (Program 6, `alg:send`, lines 1277–1286):
+/-- The SendWaste standard decision protocol `P^\send` (Program 7, `alg:send`, lines 1277–1286):
 if `m ≥ min (t + 1) (n - 1) - d_i` (equivalently `min (t + 1) (n - 1) ≤ m + d_i`), decide
 `min W_i`; otherwise `noop`. -/
 def sendWasteDecision (n t : ℕ) : DecisionProtocol n (fun _ ↦ SendWasteState) :=

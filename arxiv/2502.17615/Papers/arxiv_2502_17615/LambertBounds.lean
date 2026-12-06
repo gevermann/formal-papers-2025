@@ -49,19 +49,19 @@ worker $2$ and higher-index workers $k \ge 2$ under standard Lean axioms.
 
 * Section 4 (`main.tex`, lines 318–344, `arXiv:2502.17615v1`):
   $\hat{W}$ (lines 318–323), Remark 1 (line 338), Remark 2 (lines 340–344).
-* Appendix B (`main.tex`, lines 592–599, 802–817,
-  `arXiv:2502.17615v1`): `\label{lem:lambert_bound}` and `\label{sec:proof_lamber_bound}`.
+* Appendix C (`main.tex`, lines 592–599, 802–817,
+  `arXiv:2502.17615v1`): Lemma 4 and Appendix C.4.
 
 ## Formalization Notes
 
-* In `\label{theo:conv_theo}` (`main.tex:324`, `arXiv:2502.17615v1`), evaluating
+* In Theorem 2 (`main.tex:324`, `arXiv:2502.17615v1`), evaluating
   $m_k = \max\{\mathcal{F}_k, \frac{1}{k} + \frac{k-1}{k} m_{k-1}\}$ literally at $k = 1$ from
   $m_0 = \mathcal{F}_1 < 1$ yields $m_k = 1$ for every $k \ge 1$ (`literalConvRate`,
   `literal_convRate_eq_one`), whereas setting $m_1 = \mathcal{F}_1$ (`convRate`, matching
-  `\label{lem:ub_seq_conv}` at `main.tex:550`) ensures $m_k \in (0, 1)$ (`convRate_mem_Ioo`).
+  Lemma 3 at `main.tex:550`) ensures $m_k \in (0, 1)$ (`convRate_mem_Ioo`).
   Moreover, $a_\ell \in (0, 1)$ for all $\ell$ allows $\sup_{\ell \ge 1} a_\ell = 1$
   (`sSup_strict_lt_one_eq_one`).
-* In `\label{lem:lambert_bound}` (`main.tex:597`, `arXiv:2502.17615v1`), Part 2 requires
+* In Lemma 4 (`main.tex:597`, `arXiv:2502.17615v1`), Part 2 requires
   $\varepsilon > 0$ (`lambert_bound_of_le_crit`), since for $\varepsilon \le 0$ and
   $m \in (0, 1)$ one has $\varepsilon \le -1 / (e m \log m)$ while $\varepsilon < m^x (x + 1)$
   for every $x > -1$ (`not_lambert_bound_of_nonpos`).

@@ -13,7 +13,9 @@ module
 
 public import Papers.arxiv_2502_06454.SemilinearMild
 public import Mathlib.Analysis.Normed.Lp.ProdLp
-public import Mathlib.Analysis.Normed.Operator.Banach
+public import TauCeti.Analysis.Semigroups.Generator.Basic
+
+import Mathlib.Analysis.Normed.Operator.Banach
 
 /-!
 # Existence and Uniqueness of Local Mild Solutions for Abstract PDAEs
@@ -39,7 +41,7 @@ unconditionally under standard Lean axioms on real Banach spaces `E`, `S`, and `
   `L : S →L[ℝ] H`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -52,6 +54,7 @@ namespace Papers.arxiv_2502_06454
 
 /-- Product Banach space `X = E × S` endowed with the sum norm `‖(V, w)‖_X = ‖V‖_E + ‖w‖_S`
 ([Benabdallah--Souilah, Section 1]). -/
+@[nolint defsWithUnderscore]
 abbrev PDAEProductSpace (E S : Type*) := WithLp 1 (E × S)
 
 section ProductNorm
@@ -96,6 +99,7 @@ variable {E S H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 solution on `[0, T]` to the abstract PDAE
 `V_t(t) = A V(t) + F(t, V(t), w(t))`, `0 = L w(t) - G(t, V(t))`, `V(0) = V₀`
 ([Benabdallah--Souilah, Section 1 & Section 3]). -/
+@[nolint defsWithUnderscore, expose]
 def IsPDAEMildSolOn (S_sg : TauCeti.Semigroups.StronglyContinuousSemigroup E)
     (F : ℝ → PDAEProductSpace E S → E) (L : S →L[ℝ] H) (G : ℝ → E → H)
     (V₀ : E) (T : ℝ) (U : ℝ → PDAEProductSpace E S) : Prop :=
@@ -106,6 +110,7 @@ def IsPDAEMildSolOn (S_sg : TauCeti.Semigroups.StronglyContinuousSemigroup E)
 
 /-- A curve `U : ℝ → PDAEProductSpace E S` is a mild solution on `[0, tmax)` to the abstract
 PDAE ([Benabdallah--Souilah, Theorem 3.1]). -/
+@[nolint defsWithUnderscore, expose]
 def IsPDAEMildSolIco (S_sg : TauCeti.Semigroups.StronglyContinuousSemigroup E)
     (F : ℝ → PDAEProductSpace E S → E) (L : S →L[ℝ] H) (G : ℝ → E → H)
     (V₀ : E) (tmax : WithTop ℝ≥0) (U : ℝ → PDAEProductSpace E S) : Prop :=
@@ -166,6 +171,7 @@ variable {E S H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The reduced semilinear operator `K(t, V) = F(t, V, L⁻¹ G(t, V))` on `E` obtained by solving
 the algebraic constraint `L w = G(t, V)` ([Benabdallah--Souilah, Section 3]). -/
+@[nolint defsWithUnderscore, expose]
 def reducedPDAEOperator (F : ℝ → PDAEProductSpace E S → E) (L : S ≃L[ℝ] H)
     (G : ℝ → E → H) (t : ℝ) (V : E) : E :=
   F t (WithLp.toLp 1 (V, L.symm (G t V)))
@@ -314,7 +320,7 @@ Let `F : ℝ_+ × X → E` and `G : ℝ_+ × E → H` be continuous in `t ≥ 0`
 `U` and `V`, uniformly in `t` on bounded intervals. Let `L : S ≃L[ℝ] H` be a continuous linear
 equivalence, and let `S_sg` be a `C₀`-semigroup on `E`. Then for every `V₀ ∈ E`, there exists
 `0 < tmax ≤ +∞` and a unique maximal mild solution `U = (V, w) ∈ C([0, tmax), X)` to the
-abstract PDAE `\eqref{eq22}`. Moreover, if `tmax < +∞`, then `lim_{t → tmax⁻} ‖V(t)‖_E = +∞`
+abstract PDAE in Equation (4). Moreover, if `tmax < +∞`, then `lim_{t → tmax⁻} ‖V(t)‖_E = +∞`
 (and hence `lim_{t → tmax⁻} ‖U(t)‖_X = +∞`). -/
 theorem existsUnique_maximal_pdaeMildSol
     (S_sg : TauCeti.Semigroups.StronglyContinuousSemigroup E)

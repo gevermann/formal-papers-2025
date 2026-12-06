@@ -54,9 +54,8 @@ the right Cholesky factor around a positive-definite matrix.
 
 - `main.tex` (Section 1.1, line 73): `gramSchmidtQ`, `gramSchmidtR`,
   `gramSchmidt_mul`, `gramSchmidt_unique`.
-- `main.tex` (`\label{prop: distribution on homogeneous spaces}`,
-  lines 283-299): `Matrix.stiefelMatrixSet`, `upperTriangularPosDiagSet`, `firstColsMatrix`,
-  `orthogonalHaarMeasure`, `uniformStiefelMeasure`,
+- `main.tex` (Proposition 2.3, lines 288-296): `Matrix.stiefelMatrixSet`,
+  `upperTriangularPosDiagSet`, `firstColsMatrix`, `orthogonalHaarMeasure`, `uniformStiefelMeasure`,
   `exists_orthogonalGroup_mul_firstColsMatrix_eq`, `map_mul_right_orthogonalHaarMeasure_stiefel`,
   `map_gramSchmidtQ_of_orthogonal_invariant`, `indepFun_gramSchmidt_of_orthogonal_invariant`.
 - `main.tex` (Section 4.1, lines 549-568):
@@ -236,6 +235,11 @@ private theorem eq_one_of_mem_upperTriangularPosDiagSet_of_transpose_mul_self {k
 def toPosDefMatrix {k : ℕ} {S : Matrix (Fin k) (Fin k) ℝ} (hS : S.PosDef) :
     TauCeti.PosDefMatrix k :=
   ⟨⟨S, Matrix.isHermitian_iff_isSelfAdjoint.mp hS.1⟩, hS⟩
+
+/-- Definitional unfolding lemma for `toPosDefMatrix`. -/
+theorem toPosDefMatrix_def {k : ℕ} {S : Matrix (Fin k) (Fin k) ℝ} (hS : S.PosDef) :
+    toPosDefMatrix hS = ⟨⟨S, Matrix.isHermitian_iff_isSelfAdjoint.mp hS.1⟩, hS⟩ := by
+  rw [toPosDefMatrix]
 
 /-- The unique right Cholesky factor `R ∈ G_U^+` of a positive-definite symmetric matrix
 `S = Rᵀ * R` (defaulting to `1` when `S` is not positive definite). -/

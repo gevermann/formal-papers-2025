@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhittin Evren Aydin, Adela Mihai, Cihan
-   Özgür, "Torqued and Anti-Torqued Vector Fields on Hyperbolic Spaces", arXiv:2504.13514,
+   Özgür, "Torqued and Anti-Torqued Vector Fields on Hyperbolic Spaces", arXiv:2504.13514v1,
    https://arxiv.org/abs/2504.13514. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,28 +23,30 @@ import TauCeti.Geometry.Manifold.Riemannian.Isometry.LeviCivita
 
 This module develops the Riemannian geometry of torse-forming vector fields and their special
 subclasses—concircular, recurrent, torqued, proper torqued, and anti-torqued vector fields—under
-standard Lean axioms, following Aydin, Mihai, and Özgür (`arXiv:2504.13514`).
+standard Lean axioms, following Aydin, Mihai, and Özgür (`arXiv:2504.13514v1`).
 
 ## Main declarations
 
-* `TauCeti.Manifold.vectorFieldFlatForm` (imported) and `Papers.«arxiv-2504.13514».generative`:
+* `TauCeti.Manifold.vectorFieldFlatForm` (imported) and `Papers.arxiv_2504_13514.generative`:
   metric duality between smooth vector fields and smooth degree-one differential forms.
-* `Papers.«arxiv-2504.13514».IsTorseForming`, `Papers.«arxiv-2504.13514».IsProperTorseForming`,
-  `Papers.«arxiv-2504.13514».IsConcircular`, `Papers.«arxiv-2504.13514».IsRecurrent`,
-  `Papers.«arxiv-2504.13514».IsTorqued`, `Papers.«arxiv-2504.13514».IsProperTorqued`,
-  `Papers.«arxiv-2504.13514».IsAntiTorqued`, and `Papers.«arxiv-2504.13514».IsUnitGeodesic`:
+* `Papers.arxiv_2504_13514.IsTorseForming`, `Papers.arxiv_2504_13514.IsProperTorseForming`,
+  `Papers.arxiv_2504_13514.IsConcircular`, `Papers.arxiv_2504_13514.IsRecurrent`,
+  `Papers.arxiv_2504_13514.IsTorqued`, `Papers.arxiv_2504_13514.IsProperTorqued`,
+  `Papers.arxiv_2504_13514.IsAntiTorqued`, and `Papers.arxiv_2504_13514.IsUnitGeodesic`:
   the defining covariant-derivative predicates for torse-forming vector fields and their special
   classes.
-* `Papers.«arxiv-2504.13514».not_const_norm_of_isProperTorqued`: a proper torqued vector field on
-  a nonempty Riemannian manifold cannot have constant length.
-* `Papers.«arxiv-2504.13514».isUnitGeodesic_of_isAntiTorqued_const_norm`: every anti-torqued vector
+* `Papers.arxiv_2504_13514.not_const_norm_of_isProperTorqued`,
+  `Papers.arxiv_2504_13514.not_const_norm_of_isTorqued_nonvanish_opens`, and
+  `Papers.arxiv_2504_13514.not_const_norm_of_isTorqued_exists_ne_zero`: a proper torqued vector
+  field cannot have constant length (under both pointwise and open-subset properness).
+* `Papers.arxiv_2504_13514.isUnitGeodesic_of_isAntiTorqued_const_norm`: every anti-torqued vector
   field of constant length is a unit geodesic vector field.
-* `Papers.«arxiv-2504.13514».generative_eq_of_isProperTorseForming_const_norm` and
-  `Papers.«arxiv-2504.13514».isAntiTorqued_of_isProperTorseForming_norm_eq_one`: a proper
+* `Papers.arxiv_2504_13514.generative_eq_of_isProperTorseForming_const_norm` and
+  `Papers.arxiv_2504_13514.isAntiTorqued_of_isProperTorseForming_norm_eq_one`: a proper
   torse-forming vector field of constant length is parallel to its generative, and unit proper
   torse-forming vector fields are anti-torqued.
-* `Papers.«arxiv-2504.13514».restrictVectorField`, `Papers.«arxiv-2504.13514».restrictOneForm`,
-  `Papers.«arxiv-2504.13514».leviCivitaConnection_restrictOpen`, and `.restrictOpen` lemmas for
+* `Papers.arxiv_2504_13514.restrictVectorField`, `Papers.arxiv_2504_13514.restrictOneForm`,
+  `Papers.arxiv_2504_13514.leviCivitaConnection_restrictOpen`, and `.restrictOpen` lemmas for
   open submanifolds.
 
 ## Source correspondence
@@ -55,6 +57,7 @@ standard Lean axioms, following Aydin, Mihai, and Özgür (`arXiv:2504.13514`).
 * Section 3 (`Manuscript-Aydin-Mihai-Ozgur.tex`, labels `torq-nonconst`, `anti-unit`,
   `tors-cons`): constant-length obstructions and characterizations
   (`eq_zero_of_isTorqued_const_norm`, `not_const_norm_of_isProperTorqued`,
+  `not_const_norm_of_isTorqued_nonvanish_opens`, `not_const_norm_of_isTorqued_exists_ne_zero`,
   `isUnitGeodesic_of_isAntiTorqued_const_norm`,
   `leviCivitaConnection_self_ne_zero_of_isProperTorqued`,
   `generative_eq_of_isTorseForming_const_norm`,
@@ -112,6 +115,7 @@ variable [FiniteDimensional ℝ E]
 
 /-- The generative vector field dual to a smooth 1-form `ω`, characterized by
 `⟪generative ω x, v⟫ = ω_x(v)`. -/
+@[nolint defsWithUnderscore]
 def generative (ω : SmoothForm I M ℝ 1) (x : M) : TangentSpace I x :=
   rieszDual (I := I) x (SmoothForm.degreeOneEquiv ω x)
 
@@ -222,7 +226,7 @@ variable [FiniteDimensional ℝ E] [IsManifold I (⊤ : ℕ∞) M]
 
 /-- A nowhere-vanishing smooth vector field `V` is torse-forming with conformal scalar `f` and
 generating 1-form `ω` when `∇_v V = f x • v + ω_x(v) • V x` everywhere. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsTorseForming (V : Π x : M, TangentSpace I x) (f : M → ℝ) (ω : SmoothForm I M ℝ 1) :
     Prop :=
   CMDiff (⊤ : ℕ∞) (T% V) ∧ ContMDiff I 𝓘(ℝ) (⊤ : ℕ∞) f ∧ (∀ x, V x ≠ 0) ∧
@@ -260,7 +264,7 @@ theorem IsTorseForming.covariantDerivative_eq {V : Π x : M, TangentSpace I x} {
 
 /-- A torse-forming vector field is proper when both its conformal scalar and its generating 1-form
 are nowhere zero. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsProperTorseForming (V : Π x : M, TangentSpace I x) (f : M → ℝ) (ω : SmoothForm I M ℝ 1) :
     Prop :=
   IsTorseForming V f ω ∧ (∀ x, f x ≠ 0) ∧ (∀ x, ω.1 x ≠ 0)
@@ -292,7 +296,7 @@ theorem IsProperTorseForming.generative_ne_zero {V : Π x : M, TangentSpace I x}
   generative_eq_zero_iff.not.mpr (h.form_ne_zero x)
 
 /-- A torse-forming vector field is concircular when its generating 1-form vanishes identically. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsConcircular (V : Π x : M, TangentSpace I x) (f : M → ℝ) : Prop :=
   IsTorseForming V f 0
 
@@ -302,7 +306,7 @@ theorem isConcircular_iff (V : Π x : M, TangentSpace I x) (f : M → ℝ) :
   Iff.rfl
 
 /-- A torse-forming vector field is recurrent when its conformal scalar vanishes identically. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsRecurrent (V : Π x : M, TangentSpace I x) (ω : SmoothForm I M ℝ 1) : Prop :=
   IsTorseForming V 0 ω
 
@@ -313,7 +317,7 @@ theorem isRecurrent_iff (V : Π x : M, TangentSpace I x) (ω : SmoothForm I M �
 
 /-- A torqued vector field is a torse-forming vector field whose generating 1-form vanishes on the
 vector field itself. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsTorqued (V : Π x : M, TangentSpace I x) (f : M → ℝ) (ω : SmoothForm I M ℝ 1) : Prop :=
   IsTorseForming V f ω ∧ ∀ x, ω.1 x ![V x] = 0
 
@@ -341,7 +345,7 @@ theorem isTorqued_iff_inner_generative_eq_zero (V : Π x : M, TangentSpace I x) 
 
 /-- A proper torqued vector field is a proper torse-forming vector field whose generating 1-form
 vanishes on the vector field itself. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsProperTorqued (V : Π x : M, TangentSpace I x) (f : M → ℝ) (ω : SmoothForm I M ℝ 1) :
     Prop :=
   IsProperTorseForming V f ω ∧ ∀ x, ω.1 x ![V x] = 0
@@ -369,7 +373,7 @@ theorem IsProperTorqued.isTorqued {V : Π x : M, TangentSpace I x} {f : M → �
 
 /-- An anti-torqued vector field with nowhere-vanishing smooth conformal scalar `f` satisfies
 `∇_v V = f x • (v - ⟪V x, v⟫ • V x)` everywhere. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsAntiTorqued (V : Π x : M, TangentSpace I x) (f : M → ℝ) : Prop :=
   CMDiff (⊤ : ℕ∞) (T% V) ∧ ContMDiff I 𝓘(ℝ) (⊤ : ℕ∞) f ∧ (∀ x, V x ≠ 0) ∧ (∀ x, f x ≠ 0) ∧
     ∀ x (v : TangentSpace I x),
@@ -440,7 +444,7 @@ theorem IsAntiTorqued.isProperTorseForming {V : Π x : M, TangentSpace I x} {f :
     rw [neg_smul, inner_neg_left, real_inner_smul_left, hω_apply]
 
 /-- A smooth unit vector field `V` is a unit geodesic vector field when `∇_V V = 0`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def IsUnitGeodesic (V : Π x : M, TangentSpace I x) : Prop :=
   CMDiff (⊤ : ℕ∞) (T% V) ∧ (∀ x, ‖V x‖ = 1) ∧ ∀ x, leviCivitaConnection I M V x (V x) = 0
 
@@ -534,6 +538,28 @@ theorem not_const_norm_of_isProperTorqued [Nonempty M] {V : Π x : M, TangentSpa
     ¬ (∃ c : ℝ, ∀ x, ‖V x‖ = c) := by
   rintro ⟨c, hc⟩
   exact not_forall_norm_eq_of_isProperTorqued h fun x y ↦ (hc x).trans (hc y).symm
+
+/-- A torqued vector field whose conformal scalar or generating 1-form is nonzero at some point
+never has constant length (requiring neither `[Nonempty M]` nor pointwise nowhere-vanishing). -/
+theorem not_const_norm_of_isTorqued_exists_ne_zero {V : Π x : M, TangentSpace I x} {f : M → ℝ}
+    {ω : SmoothForm I M ℝ 1} (h : IsTorqued V f ω) (hne : ∃ x : M, f x ≠ 0 ∨ ω.1 x ≠ 0) :
+    ¬ (∃ c : ℝ, ∀ x, ‖V x‖ = c) := by
+  rintro ⟨c, hc⟩
+  obtain ⟨x, hx⟩ := hne
+  have h0 := eq_zero_of_isTorqued_const_norm h (fun a b ↦ (hc a).trans (hc b).symm) x
+  exact hx.elim (· h0.1) (· h0.2)
+
+/-- Under the open-subset nonvanishing reading of properness (no nonempty open subset on which both
+`f` and `ω` vanish identically), a torqued vector field on a nonempty Riemannian manifold never
+has constant length. -/
+theorem not_const_norm_of_isTorqued_nonvanish_opens [Nonempty M]
+    {V : Π x : M, TangentSpace I x} {f : M → ℝ} {ω : SmoothForm I M ℝ 1} (h : IsTorqued V f ω)
+    (hopen : ∀ U : Opens M, (U : Set M).Nonempty → ¬ ((∀ x ∈ U, f x = 0) ∧ ∀ x ∈ U, ω.1 x = 0)) :
+    ¬ (∃ c : ℝ, ∀ x, ‖V x‖ = c) := by
+  rintro ⟨c, hc⟩
+  obtain ⟨x₀⟩ := ‹Nonempty M›
+  have h0 := eq_zero_of_isTorqued_const_norm h fun a b ↦ (hc a).trans (hc b).symm
+  exact hopen ⊤ ⟨x₀, trivial⟩ ⟨fun x _ ↦ (h0 x).1, fun x _ ↦ (h0 x).2⟩
 
 /-- An anti-torqued vector field of constant length is a unit geodesic vector field. -/
 theorem isUnitGeodesic_of_isAntiTorqued_const_norm {V : Π x : M, TangentSpace I x} {f : M → ℝ}
@@ -629,14 +655,14 @@ theorem field_eq_smul_generative_of_isProperTorseForming_const_norm
     field_simp
   rw [hcoeff, one_smul]
 
-/-- For a proper torse-forming vector field of constant length, `V` and its generative are
-everywhere linearly dependent. -/
-theorem not_linearIndependent_of_isProperTorseForming_const_norm
+/-- For any torse-forming vector field of constant length, `V` and its generative are everywhere
+linearly dependent. -/
+theorem not_linearIndependent_of_isTorseForming_const_norm
     {V : Π x : M, TangentSpace I x} {f : M → ℝ} {ω : SmoothForm I M ℝ 1}
-    (h : IsProperTorseForming V f ω) (hnorm : ∀ x y, ‖V x‖ = ‖V y‖) :
+    (h : IsTorseForming V f ω) (hnorm : ∀ x y, ‖V x‖ = ‖V y‖) :
     ∀ x, ¬ LinearIndependent ℝ ![V x, generative ω x] := by
   intro x hli
-  have hgen := generative_eq_of_isProperTorseForming_const_norm h hnorm x
+  have hgen := generative_eq_of_isTorseForming_const_norm h hnorm x
   set c : ℝ := -f x / ‖V x‖ ^ 2
   have hsum : (∑ i : Fin 2, ![c, (-1 : ℝ)] i • ![V x, generative ω x] i) = 0 := by
     rw [Fin.sum_univ_two]
@@ -644,6 +670,14 @@ theorem not_linearIndependent_of_isProperTorseForming_const_norm
     rw [neg_one_smul, add_neg_eq_zero]
   have hcoeff := (Fintype.linearIndependent_iff.mp hli ![c, -1] hsum) 1
   norm_num at hcoeff
+
+/-- For a proper torse-forming vector field of constant length, `V` and its generative are
+everywhere linearly dependent. -/
+theorem not_linearIndependent_of_isProperTorseForming_const_norm
+    {V : Π x : M, TangentSpace I x} {f : M → ℝ} {ω : SmoothForm I M ℝ 1}
+    (h : IsProperTorseForming V f ω) (hnorm : ∀ x y, ‖V x‖ = ‖V y‖) :
+    ∀ x, ¬ LinearIndependent ℝ ![V x, generative ω x] :=
+  not_linearIndependent_of_isTorseForming_const_norm h.isTorseForming hnorm
 
 /-- A unit torse-forming vector field satisfies the anti-torqued covariant derivative equation. -/
 theorem eq_antiTorqued_of_isTorseForming_norm_eq_one {V : Π x : M, TangentSpace I x}
@@ -657,14 +691,21 @@ theorem eq_antiTorqued_of_isTorseForming_norm_eq_one {V : Π x : M, TangentSpace
     rw [← inner_generative, hgen, hnorm x, one_pow, div_one, real_inner_smul_left, neg_mul]
   rw [h.covariantDerivative_eq, hω, smul_sub, smul_smul, neg_smul, sub_eq_add_neg]
 
+/-- Every unit torse-forming vector field with nowhere-vanishing conformal scalar is
+anti-torqued. -/
+theorem isAntiTorqued_of_isTorseForming_norm_eq_one {V : Π x : M, TangentSpace I x}
+    {f : M → ℝ} {ω : SmoothForm I M ℝ 1} (h : IsTorseForming V f ω) (hf : ∀ x, f x ≠ 0)
+    (hnorm : ∀ x, ‖V x‖ = 1) :
+    IsAntiTorqued V f :=
+  ⟨h.contMDiff_field, h.contMDiff_scalar, h.ne_zero, hf,
+    eq_antiTorqued_of_isTorseForming_norm_eq_one h hnorm⟩
+
 /-- Every unit proper torse-forming vector field is anti-torqued. -/
 theorem isAntiTorqued_of_isProperTorseForming_norm_eq_one {V : Π x : M, TangentSpace I x}
     {f : M → ℝ} {ω : SmoothForm I M ℝ 1} (h : IsProperTorseForming V f ω)
     (hnorm : ∀ x, ‖V x‖ = 1) :
     IsAntiTorqued V f :=
-  ⟨h.isTorseForming.contMDiff_field, h.isTorseForming.contMDiff_scalar,
-    h.isTorseForming.ne_zero, h.scalar_ne_zero,
-    eq_antiTorqued_of_isTorseForming_norm_eq_one h.isTorseForming hnorm⟩
+  isAntiTorqued_of_isTorseForming_norm_eq_one h.isTorseForming h.scalar_ne_zero hnorm
 
 end ConstantLength
 
@@ -672,6 +713,7 @@ section OpenRestriction
 
 /-- Restrict a tangent vector field from `M` to an open submanifold `U` via the canonical
 tangent-space identification. -/
+@[nolint defsWithUnderscore]
 def restrictVectorField (U : Opens M) (V : Π x : M, TangentSpace I x) (x : U) :
     TangentSpace I x :=
   (tangentSpaceOpenEquiv (I := I) x).symm (V x.1)
@@ -731,6 +773,7 @@ theorem contMDiff_restrictVectorField [IsManifold I (⊤ : ℕ∞) M]
 
 /-- Restrict a smooth 1-form from `M` to an open submanifold `U` by smooth pullback along the
 inclusion. -/
+@[nolint defsWithUnderscore]
 def restrictOneForm [IsManifold I 1 M] (U : Opens M) (ω : SmoothForm I M ℝ 1) :
     SmoothForm I U ℝ 1 :=
   SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtype_val ω

@@ -56,7 +56,7 @@ under standard Lean axioms using canonical `Mathlib`, `TauCeti`, and `PaperLib` 
 
 * `root.tex` (`arXiv:2510.05707v1`):
   * Theorem 1, Theorem 2, and Section 4.1
-    (`\label{sec:nmode-arch}`, `root.tex:764`, `root.tex:796`, `root.tex:804`).
+    (`root.tex:733-775`, `root.tex:764`, `root.tex:796`, `root.tex:804`).
 -/
 
 public section

@@ -16,7 +16,7 @@ import Mathlib.Analysis.Convex.Deriv
 # Refined Quantitative Estimates for Euclidean Heat Content
 
 Establishes the quantitative kernel and heat-content derivative bounds of Yi C. Huang,
-*Refined Qualitative Properties of Euclidean Heat Content* (`arXiv:2504.19217`), together with
+*Refined Qualitative Properties of Euclidean Heat Content* (`arXiv:2504.19217v1`), together with
 their comparison against van den Berg–Gittins `[BG24]` and sharp repairs for the second-order
 inequalities in dimensions $m \ge 2$.
 
@@ -79,7 +79,7 @@ inequalities in dimensions $m \ge 2$.
   in `(e:main1)`–`(e:main2small)` for dimensions $m \ge 2$ and the repairs formalized here.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

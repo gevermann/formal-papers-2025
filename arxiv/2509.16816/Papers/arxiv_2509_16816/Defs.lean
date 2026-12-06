@@ -55,9 +55,11 @@ inductive SignedVertex (V : Type*) where
   | forget (v : V)
   deriving DecidableEq, Repr
 
-/-- **Definition 6 (Bag-sequence form)**: a path decomposition `X : Fin k → Finset V` is a
-*nice path decomposition* of `G` if `0 < k`, the first and last bags are empty, and consecutive
-bags differ by a single vertex (`#(X i \ X (i+1)) + #(X (i+1) \ X i) = 1`). -/
+/-- **Definition 6 (Bag-sequence form, `main.tex:442–460`)**: a path decomposition
+`X : Fin k → Finset V` is a *nice path decomposition* of `G` if `0 < k`, the first and last bags
+are empty, and consecutive bags differ by a single vertex
+(`#(X i \ X (i+1)) + #(X (i+1) \ X i) = 1`), matching the signed-sequence specification at
+`main.tex:456–460` rather than the literal asymmetric formula at `main.tex:448`. -/
 def IsNicePathDecomposition {V : Type*} [DecidableEq V] (G : SimpleGraph V) {k : ℕ}
     (X : Fin k → Finset V) : Prop :=
   G.IsPathDecomposition (fun i ↦ (X i : Set V)) ∧
@@ -79,6 +81,16 @@ theorem isNicePathDecomposition_iff {V : Type*} [DecidableEq V] (G : SimpleGraph
             (X ⟨i, Nat.lt_of_succ_lt hi⟩ \ X ⟨i + 1, hi⟩).card +
               (X ⟨i + 1, hi⟩ \ X ⟨i, Nat.lt_of_succ_lt hi⟩).card = 1 :=
   Iff.rfl
+
+/-- **Definition 6 (`main.tex:448` literal formula refutation)**: when `2 ≤ k` and the initial bag
+`X ⟨0, _⟩ = ∅`, the literal asymmetric condition `∀ i j, |j - i| = 1 → #(X j \ X i) = 1`
+cannot hold since `#(X 0 \ X 1) = 0 ≠ 1`. -/
+theorem not_literal_diff_nicePathDecomposition {V : Type*} [DecidableEq V] {k : ℕ} (hk : 2 ≤ k)
+    (X : Fin k → Finset V) (h0 : X ⟨0, by omega⟩ = ∅) :
+    ¬ (∀ (i j : Fin k), (i.1 + 1 = j.1 ∨ j.1 + 1 = i.1) → (X j \ X i).card = 1) := by
+  intro h
+  have h01 := h ⟨1, by omega⟩ ⟨0, by omega⟩ (Or.inr rfl)
+  simp [h0] at h01
 
 /-- Successive bags obtained by executing a reversed signed vertex sequence from `∅`. -/
 @[expose] def signedBagList {V : Type*} [DecidableEq V] : List (SignedVertex V) → List (Finset V)

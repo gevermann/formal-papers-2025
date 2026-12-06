@@ -89,7 +89,7 @@ repaired theorems here use `weightedAggMatrix P D Q`, and the literal unweighted
 proved under sharp sufficient conditions in `ZeroNoiseLimit` and `TreeExpansion`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Topology
 open Filter Finset ProbabilityTheory
@@ -167,12 +167,12 @@ def perturbedMatrix {S : Type*} (P Q : Matrix S S ℝ) (ε : ℝ) : Matrix S S �
 
 /-- Definitional equality for `perturbedMatrix`. -/
 theorem perturbedMatrix_def {S : Type*} (P Q : Matrix S S ℝ) (ε : ℝ) :
-    perturbedMatrix P Q ε = (1 - ε) • P + ε • Q := rfl
+    perturbedMatrix P Q ε = (1 - ε) • P + ε • Q := by rfl
 
 /-- Entrywise evaluation of `perturbedMatrix`. -/
 @[simp, grind =]
 theorem perturbedMatrix_apply {S : Type*} (P Q : Matrix S S ℝ) (ε : ℝ) (i j : S) :
-    perturbedMatrix P Q ε i j = (1 - ε) * P i j + ε * Q i j := rfl
+    perturbedMatrix P Q ε i j = (1 - ε) * P i j + ε * Q i j := by rfl
 
 /-- Convex combination `(1 - ε) • P + ε • Q` of row-stochastic matrices is row-stochastic for
 `ε ∈ [0, 1]`. -/
@@ -572,7 +572,7 @@ theorem perturbedStationary_def {S : Type*} [Fintype S] [DecidableEq S]
     perturbedStationary hP hQ hΓ ε =
       if h : ε ∈ Set.Ioo (0 : ℝ) 1 then
         (isUnichain_perturbedMatrix hP hQ hΓ h).stationary
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Evaluation of `perturbedStationary` on `ε ∈ (0, 1)`. -/
 @[simp, grind =]
@@ -642,7 +642,7 @@ theorem perturbedStationary_dot_absorptionProb {S : Type*} [Fintype S] [Decidabl
   have hstat := (isStationaryMeasure_iff (perturbedMatrix P Q ε) π).mp
     (isStationaryMeasure_perturbedStationary hP hQ hΓ hε)
   have hA : A = (1 - ε) * A + ε * B := by
-    calc A = ∑ y : S, π y * h y := rfl
+    calc A = ∑ y : S, π y * h y := by rfl
       _ = ∑ y : S, (π ᵥ* perturbedMatrix P Q ε) y * h y :=
             Finset.sum_congr rfl fun y _ ↦ by rw [hstat]
       _ = ∑ y : S, ∑ x : S, π x * ((1 - ε) * P x y + ε * Q x y) * h y := by
@@ -998,12 +998,12 @@ def personalizedPageRankMatrix {S : Type*} (ν : S → ℝ) : Matrix S S ℝ :=
 
 /-- Definitional equality for `personalizedPageRankMatrix`. -/
 theorem personalizedPageRankMatrix_def {S : Type*} (ν : S → ℝ) :
-    personalizedPageRankMatrix ν = Matrix.of fun _ y ↦ ν y := rfl
+    personalizedPageRankMatrix ν = Matrix.of fun _ y ↦ ν y := by rfl
 
 /-- Entrywise evaluation of `personalizedPageRankMatrix`. -/
 @[simp, grind =]
 theorem personalizedPageRankMatrix_apply {S : Type*} (ν : S → ℝ) (x y : S) :
-    personalizedPageRankMatrix ν x y = ν y := rfl
+    personalizedPageRankMatrix ν x y = ν y := by rfl
 
 /-- `personalizedPageRankMatrix ν` is row-stochastic whenever `ν` is a probability distribution. -/
 theorem isStochasticMatrix_personalizedPageRankMatrix {S : Type*} [Fintype S]
@@ -1176,12 +1176,12 @@ noncomputable def uniformPerturbMatrix (S : Type*) [Fintype S] : Matrix S S ℝ 
 
 /-- Definitional equality for `uniformPerturbMatrix`. -/
 theorem uniformPerturbMatrix_def (S : Type*) [Fintype S] :
-    uniformPerturbMatrix S = Matrix.of fun _ _ ↦ 1 / (Fintype.card S : ℝ) := rfl
+    uniformPerturbMatrix S = Matrix.of fun _ _ ↦ 1 / (Fintype.card S : ℝ) := by rfl
 
 /-- Entrywise evaluation of `uniformPerturbMatrix`. -/
 @[simp, grind =]
 theorem uniformPerturbMatrix_apply (S : Type*) [Fintype S] (i j : S) :
-    uniformPerturbMatrix S i j = 1 / (Fintype.card S : ℝ) := rfl
+    uniformPerturbMatrix S i j = 1 / (Fintype.card S : ℝ) := by rfl
 
 /-- `uniformPerturbMatrix S` is row-stochastic on any nonempty finite state space `S`. -/
 theorem isStochasticMatrix_uniformPerturbMatrix (S : Type*) [Fintype S] [Nonempty S] :
@@ -1472,5 +1472,8 @@ theorem tendsto_perturbedStationary_uniform_equalSize
     add_zero, add_zero, hij]
 
 end UniformPageRank
+
+attribute [nolint defsWithUnderscore] perturbedMatrix weightedAggMatrix unweightedAggMatrix
+  perturbedStationary personalizedPageRankMatrix uniformPerturbMatrix
 
 end Papers.arxiv_2503_05137

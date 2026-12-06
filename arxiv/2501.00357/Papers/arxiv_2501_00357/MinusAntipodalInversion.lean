@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shuzhen Lv, Philip B. Zhang, "Joint
    equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal shadings",
-   arXiv:2501.00357, https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2501.00357 (v3), https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -28,8 +28,8 @@ four-term coefficient and univariate generating-polynomial recurrences, OEIS A10
 counts, literal `\underline{00}` counterexamples, exact equidistribution with positive adjacent
 equalities (`0\underline{11}`-type vincular occurrences) on inversion sequences, and unified
 headline joint-equidistribution theorems across all 20 proved symmetric pairs (`S1`–`S20`) and
-all 36 minus-antipodal pairs (`A1`–`A36`) from Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357`,
-`mesh_pattern_123_321-r2.tex`).
+all 36 minus-antipodal pairs (`A1`–`A36`) from Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357v3`,
+`mesh_pattern_123_321-v3.tex`).
 
 ## Main declarations
 
@@ -54,13 +54,12 @@ all 36 minus-antipodal pairs (`A1`–`A36`) from Shuzhen Lv and Philip B. Zhang 
 
 ## Source correspondence
 
-Corresponds to `mesh_pattern_123_321-r2.tex` (`arXiv:2501.00357`,
-lines 1471–1539): `\label{coro-equi}`, Remark
-(`A102038`), and `\label{I_n,k=T_n,k}`.
+Corresponds to `mesh_pattern_123_321-v3.tex` (`arXiv:2501.00357v3`, lines 1476–1544): Corollary 8,
+Equations (22)–(23), Remark (`A102038`), Theorem 9, and Equation (24).
 
 ## Formalization Notes
 
-In `\label{thm-inversion}` (`mesh_pattern_123_321-r2.tex`, lines 1518–1539), defining
+In Theorem 9 (`mesh_pattern_123_321-v3.tex`, lines 1522–1544), defining
 `\mathcal{I}(n,k)` by all consecutive equal entries `\underline{00}` gives
 `I_{2,0} = 1 ≠ 2 = T_{2,0}` and `I_{3,1} = 3 ≠ 1 = T_{3,1}`, and contradicts the proof's opening
 claim `I_{n,0} = |I_n(0\underline{11})|` at `n = 2` (`1 ≠ 2`), formalized in
@@ -78,7 +77,7 @@ namespace Papers.arxiv_2501_00357
 
 open Combinatorics
 
-/-! ### 1. Corollary `coro-equi`: mutual equidistribution and common recurrences of `A25`–`A36` -/
+/-! ### 1. Corollary 8: mutual equidistribution and common recurrences of `A25`–`A36` -/
 
 private lemma meshCountDist_lt_two_eq_ite {n : ℕ} (hn : n < 2) {p : MeshPattern}
     (hp : p.pattern.size = 3) (k : ℕ) :

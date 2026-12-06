@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Main Approximation Convergence, Two-Block Ansatz, and Singular Benchmark (Section 4)
 
 Formalization of Theorem 4.1 (`MainResult`), the two-block network ansatz error splitting
-(`\eqref{KappM}`–`\eqref{newcons}`), and the singular `α`-Hölder benchmark (`\eqref{eg2D3D4D_2}`)
+(Eqs. (4.14)–(4.15)), and the singular `α`-Hölder benchmark (Eq. (4.13))
 from Section 4 of *Explicit Construction of Approximate Kolmogorov Superpositions with C2
 Smoothness* (`arXiv:2508.04392v1`) under standard Lean axioms.
 
@@ -36,33 +36,33 @@ Smoothness* (`arXiv:2508.04392v1`) under standard Lean axioms.
 * `exactMainErrorConst`, `interiorErrorConst`, `stripErrorConst`: explicit error bound constants on
   `exactInteriorCube d N`, `interiorCube d N`, and `stripCube d N`.
 * `dist_le_sqrt_mul_of_coord_le`, `dist_hypercubeCenter_update`, `dist_le_sqrt_of_mem_unitCube`,
-  `dist_hypercubeCenter_rowMajor_succ_le`: Euclidean distance bounds (`\eqref{cqi-est}`,
-  `\eqref{cqi-est2}`).
+  `dist_hypercubeCenter_rowMajor_succ_le`: Euclidean distance bounds (Eq. (4.9),
+  Eq. (4.10)).
 * `approxKST_error_*`, `approxKST_supError_*`, `approxKST_supError_tendsto_*`: pointwise, `L^∞`
   supremum, and `N → ∞` convergence on `exactInteriorCube`, `interiorCube`, and `stripCube`.
 * `twoBlockSuperposition`, `twoBlockSuperposition_error_le`, `twoBlockSuperposition_supError_le`:
-  two-block approximator `f_N^Θ` and error decomposition (`\eqref{KappM}`–`\eqref{newcons}`).
+  two-block approximator `f_N^Θ` and error decomposition (Eqs. (4.14)–(4.15)).
 * `singularShift`, `singularShift_mem_Icc`, `singularTestFun`, `singularTestFun_holderOnWith`,
-  `cubeMidpoint`, `singularTestFun_approxKST_error`: `α`-Hölder benchmark (`\eqref{eg2D3D4D_2}`).
+  `cubeMidpoint`, `singularTestFun_approxKST_error`: `α`-Hölder benchmark (Eq. (4.13)).
 
 ## Source correspondence
 
-* Theorem 4.1 (`MainResult`, `\eqref{alpha-cond}`–`\eqref{term1-44-00}`): `exactMainErrorConst`,
+* Theorem 4.1 (`MainResult`, Eqs. (4.1)–(4.11)): `exactMainErrorConst`,
   `interiorErrorConst`, `stripErrorConst`, `approxKST_error_*`, `approxKST_supError_*`,
   `approxKST_supError_tendsto_*`.
-* Section 4.2 (`\eqref{eg2D3D4D_2}`): `singularShift`, `singularShift_mem_Icc`, `singularTestFun`,
+* Section 4.2 (Eq. (4.13)): `singularShift`, `singularShift_mem_Icc`, `singularTestFun`,
   `singularTestFun_holderOnWith`, `singularTestFun_approxKST_error`.
-* Section 4.3 (`\eqref{KappM}`–`\eqref{newcons}`): `twoBlockSuperposition`,
+* Section 4.3 (Eqs. (4.14)–(4.15)): `twoBlockSuperposition`,
   `twoBlockSuperposition_error_le`, `twoBlockSuperposition_supError_le`.
 
 ## Formalization Notes
 
 Near the boundary of `[0, 1]^d`, relocated boundary centers (`c_q^{-1} = 0`, `c_q^{N-1} = 1`) have
-cell width up to `(N - 1) δ` (`\eqref{Oscf2}`), adjacent spacing up to `(3 / 2) h`
-(`\eqref{bqjest}`), and row-wrap transitions when `x_1 < h` or `x_1 > 1 - h`. Thus
-`exactMainErrorConst` (`\eqref{approximA}`) holds on `exactInteriorCube d N` (`4 ≤ N`), while
+cell width up to `(N - 1) δ` (Eq. (4.4)), adjacent spacing up to `(3 / 2) h`
+(Eq. (4.6)), and row-wrap transitions when `x_1 < h` or `x_1 > 1 - h`. Thus
+`exactMainErrorConst` (Eq. (4.2)) holds on `exactInteriorCube d N` (`4 ≤ N`), while
 `interiorErrorConst` and `stripErrorConst` hold on `interiorCube d N` and `stripCube d N` (`2 ≤ N`).
-In `\eqref{cqi-est}`, the carry center distance is at most `√((d - 1) + ((3 / 2) h)²)`. See
+In Eq. (4.9), the carry center distance is at most `√((d - 1) + ((3 / 2) h)²)`. See
 `README.md#formalization-notes`.
 -/
 
@@ -73,9 +73,10 @@ namespace Papers.arxiv_2508_04392
 open Filter Set
 open scoped NNReal Topology
 
-/-! ### Error bound constants (`\eqref{approximA}`) and asymptotics -/
+/-! ### Error bound constants (Eq. (4.2)) and asymptotics -/
 
-/-- Exact error bound constant from `\eqref{approximA}` on `exactInteriorCube d N`. -/
+/-- Exact error bound constant from Eq. (4.2) on `exactInteriorCube d N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exactMainErrorConst (d N : ℕ) (α c : ℝ) : ℝ :=
   (1 + (d : ℝ) ^ (α / 2) / 2 ^ α + 2 * (d : ℝ) ^ (α / 2 + 1) / (N : ℝ) ^ (1 - α)) *
     (c / (N : ℝ) ^ α)
@@ -89,6 +90,7 @@ theorem exactMainErrorConst_def : exactMainErrorConst = fun (d N : ℕ) (α c : 
       (c / (N : ℝ) ^ α) := by rfl
 
 /-- Repaired error bound constant on `interiorCube d N = [h, 1 - h]^d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def interiorErrorConst (d N : ℕ) (α c : ℝ) : ℝ :=
   ((3 / 2 : ℝ) ^ α + (d : ℝ) ^ (α / 2) / 2 ^ α +
       2 * (d : ℝ) ^ (α / 2 + 1) / (N : ℝ) ^ (1 - α)) * (c / (N : ℝ) ^ α)
@@ -102,6 +104,7 @@ theorem interiorErrorConst_def : interiorErrorConst = fun (d N : ℕ) (α c : �
         2 * (d : ℝ) ^ (α / 2 + 1) / (N : ℝ) ^ (1 - α)) * (c / (N : ℝ) ^ α) := by rfl
 
 /-- Repaired error bound constant on `stripCube d N = [h, 1 - h] × [0, 1]^{d - 1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stripErrorConst (d N : ℕ) (α c : ℝ) : ℝ :=
   ((3 / 2 : ℝ) ^ α + (d : ℝ) ^ (α / 2) + 2 * (d : ℝ) ^ (α / 2 + 1) / (N : ℝ) ^ (1 - α)) *
     (c / (N : ℝ) ^ α)
@@ -158,7 +161,7 @@ theorem dist_hypercubeCenter_update {d : ℕ} (N q : ℕ) (j : Fin d → ℤ) (p
   · intro p _ hp; simp [hp]
   · intro hp0; exact absurd (Finset.mem_univ p0) hp0
 
-/-- Diameter bound `dist x y ≤ √d` on `unitCube d` (`\eqref{cqi-est2}`). -/
+/-- Diameter bound `dist x y ≤ √d` on `unitCube d` (Eq. (4.10)). -/
 theorem dist_le_sqrt_of_mem_unitCube {d : ℕ} {x y : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ unitCube d) (hy : y ∈ unitCube d) :
     dist x y ≤ Real.sqrt (d : ℝ) := by
@@ -167,7 +170,7 @@ theorem dist_le_sqrt_of_mem_unitCube {d : ℕ} {x y : EuclideanSpace ℝ (Fin d)
     abs_le.mpr ⟨by linarith [(hx' p).1, (hy' p).2], by linarith [(hx' p).2, (hy' p).1]⟩
 
 /-- Sharp Euclidean distance bound between consecutive row-major hypercube centers
-(`\eqref{cqi-est}` repaired for relocated boundary centers). -/
+(Eq. (4.9) repaired for relocated boundary centers). -/
 theorem dist_hypercubeCenter_rowMajor_succ_le {d N q : ℕ} (hd : 1 ≤ d) (hN : 2 ≤ N)
     (hq1 : 1 ≤ q) (hqN : q ≤ N) {k : ℕ} (hk : k + 1 < (N + 1) ^ d) :
     dist (hypercubeCenter N q (rowMajorTuple d N ⟨k, by omega⟩))
@@ -427,7 +430,7 @@ private lemma dist_step_le_strip {d N q : ℕ} (hd : 2 ≤ d) (hN : 2 ≤ N)
   · have hb := centerCoord_succ_sub_bounds hN hq1 hqN (j := j p0) (by omega) hjN2
     rw [abs_of_pos hb.1]; exact hb.2
 
-/-- **Theorem 4.1 (`MainResult`, exact constant `\eqref{approximA}` on `exactInteriorCube`)**: for
+/-- **Theorem 4.1 (`MainResult`, exact constant Eq. (4.2) on `exactInteriorCube`)**: for
 `2 ≤ d`, `4 ≤ N`, and any `(c, α)`-Hölder function `f` on `unitCube d`, the pointwise error on
 `exactInteriorCube d N = [2h, 1 - 2h] × [h, 1 - h]^{d - 1}` is bounded by
 `exactMainErrorConst d N α c`. -/
@@ -503,7 +506,7 @@ private lemma supError_bounds_of_pointwise {d N : ℕ} {f : EuclideanSpace ℝ (
     csSup_le ⟨|f x₀ - approxKST d N f x₀|, x₀, hx₀, rfl⟩ ?_⟩
   rintro _ ⟨x, hx, rfl⟩; exact hpt x hx
 
-/-- `L^∞` supremum error bound on `exactInteriorCube d N` (`4 ≤ N`, `\eqref{approximA}`). -/
+/-- `L^∞` supremum error bound on `exactInteriorCube d N` (`4 ≤ N`, Eq. (4.2)). -/
 theorem approxKST_supError_exactInteriorCube {d N : ℕ} (hd : 2 ≤ d) (hN : 4 ≤ N)
     {c α : NNReal} {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : HolderOnWith c α f (unitCube d)) :
     sSup ((fun x ↦ |f x - approxKST d N f x|) '' exactInteriorCube d N) ≤
@@ -573,7 +576,7 @@ theorem approxKST_supError_tendsto_stripCube {d : ℕ} (hd : 2 ≤ d) {c α : NN
     (fun _ hN ↦ (interiorCube_nonempty hN).mono (interiorCube_subset_stripCube (by omega)))
     (fun _ hN _ hx ↦ approxKST_error_stripCube hd hN hf hx)
 
-/-! ### Two-block network ansatz (`\eqref{KappM}`–`\eqref{newcons}`, Section 4.3) -/
+/-! ### Two-block network ansatz (Eqs. (4.14)–(4.15), Section 4.3) -/
 
 private lemma isCompact_unitCube (d : ℕ) : IsCompact (unitCube d) := by
   have hcl : IsClosed (unitCube d) := by
@@ -583,7 +586,8 @@ private lemma isCompact_unitCube (d : ℕ) : IsCompact (unitCube d) := by
   exact Metric.isCompact_of_isClosed_isBounded hcl
     (Metric.isBounded_iff.mpr ⟨Real.sqrt d, fun _ hx _ hy ↦ dist_le_sqrt_of_mem_unitCube hx hy⟩)
 
-/-- Two-block network superposition `f_N^Θ` (`\eqref{KappM}`). -/
+/-- Two-block network superposition `f_N^Θ` (Eq. (4.14)). -/
+@[nolint defsWithUnderscore]
 noncomputable def twoBlockSuperposition (d N : ℕ) (lam : Fin d → ℝ) (gTil : ℕ → ℝ → ℝ)
     (psiTil : Fin d → ℝ → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ q ∈ Finset.Icc 1 N, gTil q (∑ p : Fin d, lam p * psiTil p (x p))
@@ -596,7 +600,7 @@ theorem twoBlockSuperposition_def (d N : ℕ) : twoBlockSuperposition d N = fun 
     twoBlockSuperposition d N lam gTil psiTil x =
       ∑ q ∈ Finset.Icc 1 N, gTil q (∑ p : Fin d, lam p * psiTil p (x p)) := by rfl
 
-/-- Pointwise error splitting for `twoBlockSuperposition` via `approxKST` (`\eqref{newcons}`). -/
+/-- Pointwise error splitting for `twoBlockSuperposition` via `approxKST` (Eq. (4.15)). -/
 theorem twoBlockSuperposition_error_le {d N : ℕ} (hd : 2 ≤ d) (hN : 4 ≤ N)
     {c α : NNReal} {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : HolderOnWith c α f (unitCube d))
     (lam : Fin d → ℝ) (gTil : ℕ → ℝ → ℝ) (psiTil : Fin d → ℝ → ℝ)
@@ -610,7 +614,7 @@ theorem twoBlockSuperposition_error_le {d N : ℕ} (hd : 2 ≤ d) (hN : 4 ≤ N)
   rw [sub_add_sub_cancel] at htri; linarith
 
 /-- `L^∞` supremum error decomposition for `twoBlockSuperposition` on `exactInteriorCube d N`
-for continuous ansatz functions `gTil q` and `psiTil p` (`\eqref{KappM}`–`\eqref{newcons}`). -/
+for continuous ansatz functions `gTil q` and `psiTil p` (Eqs. (4.14)–(4.15)). -/
 theorem twoBlockSuperposition_supError_le {d N : ℕ} (hd : 2 ≤ d) (hN : 4 ≤ N)
     {c α : NNReal} {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : HolderOnWith c α f (unitCube d))
     (lam : Fin d → ℝ) {gTil : ℕ → ℝ → ℝ} (hgTil : ∀ q ∈ Finset.Icc 1 N, Continuous (gTil q))
@@ -638,10 +642,11 @@ theorem twoBlockSuperposition_supError_le {d N : ℕ} (hd : 2 ≤ d) (hN : 4 ≤
   rintro _ ⟨x, hx, rfl⟩
   linarith [twoBlockSuperposition_error_le hd hN hf lam gTil psiTil hx, le_csSup hbdd ⟨x, hx, rfl⟩]
 
-/-! ### Singular `α`-Hölder benchmark (`\eqref{eg2D3D4D_2}`, Section 4.2) -/
+/-! ### Singular `α`-Hölder benchmark (Eq. (4.13), Section 4.2) -/
 
 /-- Singular shift coordinate `x_p^0 = 0.31 + 0.42 p / (d - 1)` (0-indexed `p : Fin d`) from
-`\eqref{eg2D3D4D_2}`. -/
+Eq. (4.13). -/
+@[nolint defsWithUnderscore]
 noncomputable def singularShift (d : ℕ) (p : Fin d) : ℝ :=
   (31 : ℝ) / 100 + ((42 : ℝ) / 100) * (p.1 : ℝ) / ((d : ℝ) - 1)
 
@@ -663,7 +668,8 @@ theorem singularShift_mem_Icc {d : ℕ} (hd : 2 ≤ d) (p : Fin d) :
     rw [div_le_iff₀ hd1]; linarith
   exact ⟨le_add_of_nonneg_right (div_nonneg (by positivity) hd1.le), by linarith⟩
 
-/-- Singular `α`-Hölder benchmark `f(x) = sin(∑_p |x_p - x_p^0|^α)` (`\eqref{eg2D3D4D_2}`). -/
+/-- Singular `α`-Hölder benchmark `f(x) = sin(∑_p |x_p - x_p^0|^α)` (Eq. (4.13)). -/
+@[nolint defsWithUnderscore]
 noncomputable def singularTestFun (d : ℕ) (α : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.sin (∑ p : Fin d, |x p - singularShift d p| ^ α)
 
@@ -714,7 +720,7 @@ private lemma abs_coord_sub_le_dist {d : ℕ} (x y : EuclideanSpace ℝ (Fin d))
     (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ p)
 
 /-- The singular benchmark `singularTestFun d α` is `(d, α)`-Hölder on `unitCube d` for
-`0 < α ≤ 1` (`\eqref{eg2D3D4D_2}`). -/
+`0 < α ≤ 1` (Eq. (4.13)). -/
 theorem singularTestFun_holderOnWith {d : ℕ} {α : NNReal} (hα0 : 0 < α) (hα1 : α ≤ 1) :
     HolderOnWith (d : NNReal) α (singularTestFun d (α : ℝ)) (unitCube d) := by
   have hr0 : 0 < (α : ℝ) := NNReal.coe_pos.mpr hα0; have hr1 : (α : ℝ) ≤ 1 := by exact_mod_cast hα1
@@ -736,6 +742,7 @@ theorem singularTestFun_holderOnWith {d : ℕ} {α : NNReal} (hα0 : 0 < α) (h�
   exact h1.trans (Real.rpow_le_rpow (abs_nonneg _) h2 hr0.le)
 
 /-- Center point `(1/2, …, 1/2)` of `unitCube d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cubeMidpoint (d : ℕ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun _ : Fin d ↦ (1 / 2 : ℝ)
 
@@ -754,7 +761,7 @@ theorem cubeMidpoint_mem_exactInteriorCube {d N : ℕ} (hN : 4 ≤ N) :
   split_ifs <;> exact ⟨by simp only [cubeMidpoint_apply]; linarith,
     by simp only [cubeMidpoint_apply]; linarith⟩
 
-/-- Concrete instantiation of Theorem 4.1 on `singularTestFun` (`\eqref{eg2D3D4D_2}`), together
+/-- Concrete instantiation of Theorem 4.1 on `singularTestFun` (Eq. (4.13)), together
 with explicit membership `cubeMidpoint d ∈ exactInteriorCube d N` for `4 ≤ N`. -/
 theorem singularTestFun_approxKST_error {d N : ℕ} (hd : 2 ≤ d) (hN : 4 ≤ N)
     {α : NNReal} (hα0 : 0 < α) (hα1 : α ≤ 1) :

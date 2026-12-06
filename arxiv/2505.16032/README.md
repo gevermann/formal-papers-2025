@@ -80,7 +80,7 @@ standard Lean axioms. Counterexamples on genuine matrix carriers are formalized 
   `rowLinftyPenalty_le_of_isMinOn_colObjective`, `colLinftyPenalty_le_of_isMinOn_rowObjective`), so
   the selected support count decreases as `λ` increases (down to `0` at `λ^*`). Consequently,
   `c > n_c` (`n_c < c`, too few columns selected) indicates `λ_C` is too large and requires
-  lowering `λ_max = λ_C`, whereas `c < n_c` (`c < n_c`, too many columns selected) indicates `λ_C`
+  lowering `λ_max = λ_C`, whereas `c < n_c` (too many columns selected) indicates `λ_C`
   is too small and requires raising `λ_min = λ_C` (and analogously for `r, n_r, λ_R`). The printed
   branches have both directions inverted, discarding the valid sub-interval on the first step even
   when `[0, λ^*]` is initialized with the corrected factor of `2`.
@@ -103,19 +103,44 @@ standard Lean axioms. Counterexamples on genuine matrix carriers are formalized 
   endpoints (`bracket_curBisectionStep_of_antitoneOn`) and every target-achieving parameter for
   any antitone selection count (`mem_Icc_curBisectionStep_of_antitoneOn`).
 
-### 4. Column-Major Subscript Stride in `(eqn:R_reshape)`
+### 4. Column-Major Subscript Stride in Eq. (6)
 
-- **Source location**: `main.tex:126`, Equation `(eqn:R_reshape)`.
+- **Source location**: `main.tex:124-127, 184`, Eq. (6).
 - **Source statement**: For `W ∈ ℝ^{c × m}` and `w = vec(W) ∈ ℝ^{mc}`, the penalty term is written
   `λ_R ∑_{j=1}^m max_{1 ≤ i ≤ c} |w_{i + (j - 1)n}|`.
 - **Note**: For a `c × m` matrix, column `j` has length `c`, so its 1-based column-major
-  offset is `i + (j - 1) c` rather than `i + (j - 1) n` (copied from `(eqn:C_reshape)` at
-  `main.tex:121`). Whenever `c < n` and `2 ≤ m` (`rowReshaped_literal_index_ne`,
+  offset is `i + (j - 1) c` rather than `i + (j - 1) n` (copied from Eq. (5) at
+  `main.tex:119-121`). Whenever `c < n` and `2 ≤ m` (`rowReshaped_literal_index_ne`,
   `rowReshaped_literal_index_out_of_bounds`), the subscript `i + (j - 1) n` mis-indexes `w` and
   exceeds the dimension `m * c` (for example, `c = 1, m = 3, n = 2` yields `5 > 3` in
   `rowReshaped_index_mismatch_concrete`).
 - **Repair (`Defs.lean`)**: `rowReshapedObjective` indexes `w : m × c → ℝ` directly over pairs
   `(j, i)`, proving exact agreement `rowReshapedObjective_vec : rowReshapedObjective X C lamR W.vec = rowObjective X C lamR W`.
+
+### 5. Nonemptiness and Positive-Threshold Guards in Lemma 3.1 and Theorem 3.2
+
+- **Source location**: `main.tex:130-158`, Lemma 3.1 and Theorem 3.2.
+- **Note**:
+  - *Implicit nonempty dimensions (`[Nonempty m]`, `[Nonempty n]`, `[Nonempty c]`)*:
+    `main.tex:102, 130-151` writes `v ∈ ℝ^m`, `X ∈ ℝ^{m × n}`, and `max_{1 ≤ k ≤ m}` under the
+    standing linear-algebra convention `m, n, c ≥ 1`. In type theory, over empty index types (`Fin 0`)
+    the dual bound in Lemma 3.1 (`two_mul_l1_le_of_dotProduct_le_half_mul_linfty`) and the
+    critical-threshold equivalences in Theorem 3.2 (`isMinOn_colObjective_zero_iff`,
+    `isLeast_criticalLambdaC`, `isMinOn_rowObjective_zero_iff`, `isLeast_criticalLambdaR`) would
+    fail for negative `λ` because `0 ≤ (λ / 2) * 0` and `IsMinOn _ Set.univ 0` hold vacuously
+    (`literal_lemma31_empty_false`, `literal_isMinOn_colObjective_zero_iff_empty_false`,
+    `literal_isMinOn_rowObjective_zero_iff_empty_false` in `Errata.lean`).
+  - *Nonzero threshold (`X ≠ 0` and `Cᵀ X ≠ 0`)*: In the proof of Theorem 3.2 (`main.tex:158`),
+    the paper seeks `λ_C^* > 0` such that `W = 0` is the unique minimizer for all `λ ≥ λ_C^*`.
+    When `X = 0` (`λ_C^* = 0`) or `Cᵀ X = 0` (`λ_R^* = 0`), `W = 0` is not the unique global
+    minimizer at `λ = 0` (`colObjective_zero_nonunique_at_criticalLambdaC`,
+    `rowObjective_zero_nonunique_at_criticalLambdaR` in `Errata.lean`). Accordingly, the
+    non-strict characterizations (`isMinOn_colObjective_iff_eq_zero_of_criticalLambdaC_le`,
+    `isMinOn_rowObjective_iff_eq_zero_of_criticalLambdaR_le`) carry `X ≠ 0` and
+    `rowGradientMatrix X C ≠ 0` (equivalently `Cᵀ X ≠ 0`), while the strict-threshold counterparts
+    `isMinOn_colObjective_iff_eq_zero_of_criticalLambdaC_lt` (`λ_C^* < λ_C`) and
+    `isMinOn_rowObjective_iff_eq_zero_of_criticalLambdaR_lt` (`λ_R^* < λ_R`) in
+    `CriticalLambda.lean` establish unique `W = 0` optimality with no nonzero hypothesis.
 
 ## Source & Attribution
 
@@ -130,7 +155,7 @@ standard Lean axioms. Counterexamples on genuine matrix carriers are formalized 
 ## Scope
 
 All definitions, lemmas, and theorems in Sections 3 and 4 of `main.tex`
-(including row-selection counterparts noted in Sections 3.3 and 4, and the amended forms of four
+(including row-selection counterparts noted in Sections 3.3 and 4, and the amended forms of the
 statement discrepancies documented in `## Formalization Notes`) are formalized and verified strictly
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero additional
 axioms or unproven hypotheses.
@@ -144,10 +169,9 @@ sections are outside the formal theorem inventory.
 
 | Module | Contents |
 |:--- |:--- |
-| [`Papers/arxiv_2505_16032.lean`](Papers/arxiv_2505_16032/) | Public root module re-exporting all formalization modules |
 | [`Defs.lean`](Papers/arxiv_2505_16032/Defs.lean) | Mixed `(1, ∞)` penalties, column/row CUR objectives & Kronecker forms, submatrix & `U = C⁺ X R⁺` factors, `λ_C^*`/`λ_R^*`, surrogate functional, `ℓ_∞` proximal operator, and surrogate iterates |
-| [`CriticalLambda.lean`](Papers/arxiv_2505_16032/CriticalLambda.lean) | Lemma 3.1 (`lemma:rx`), Theorem 3.2 critical thresholds `λ_C^*` and `λ_R^*`, minimum-norm least-squares optimality of `U = C⁺ X R⁺`, and repaired Algorithm 1 bisection & path monotonicity |
+| [`CriticalLambda.lean`](Papers/arxiv_2505_16032/CriticalLambda.lean) | Lemma 3.1, Theorem 3.2 critical thresholds `λ_C^*` and `λ_R^*`, minimum-norm least-squares optimality of `U = C⁺ X R⁺`, and repaired Algorithm 1 bisection & path monotonicity |
 | [`OperatorBounds.lean`](Papers/arxiv_2505_16032/OperatorBounds.lean) | Lemmas 4.2–4.5 (Kronecker Gram PSD & spectral bound, `‖ℒ‖ ≤ μ`, proximal firm nonexpansiveness & step nonexpansiveness) and amended Lemma 4.7 fixed-point convergence |
-| [`SurrogateMinimizer.lean`](Papers/arxiv_2505_16032/SurrogateMinimizer.lean) | Surrogate trace/rowwise decoupling (`sec:C_min`) and Lemmas 4.8–4.10 (piecewise-affine convexity, nonnegativity, and quadratic growth for column & row surrogates) |
+| [`SurrogateMinimizer.lean`](Papers/arxiv_2505_16032/SurrogateMinimizer.lean) | Surrogate trace/rowwise decoupling (Section 3.2) and Lemmas 4.8–4.10 (piecewise-affine convexity, nonnegativity, and quadratic growth for column & row surrogates) |
 | [`Convergence.lean`](Papers/arxiv_2505_16032/Convergence.lean) | Lemma 4.6 asymptotic regularity, global minimizer existence (`λ ≥ 0`), Theorem 4.1(a)–(c) and row-selection counterparts, and a `2 × 2` end-to-end CUR witness |
-| [`Errata.lean`](Papers/arxiv_2505_16032/Errata.lean) | Compiling genuine-carrier counterexamples for unmodified Lemma 4.7, Algorithm 1 lines 1, 8–12, 15, and 22–26, and `(eqn:R_reshape)` |
+| [`Errata.lean`](Papers/arxiv_2505_16032/Errata.lean) | Compiling genuine-carrier counterexamples for unmodified Lemma 4.7, Algorithm 1 lines 1, 8–12, 15, and 22–26, Eq. (6), and Lemma 3.1 / Theorem 3.2 boundary cases |

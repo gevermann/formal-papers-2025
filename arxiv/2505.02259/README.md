@@ -1,10 +1,10 @@
-# Smooth Integer Encoding via Integral Balance (`arXiv:2505.02259`)
+# Smooth Integer Encoding via Integral Balance (`arXiv:2505.02259v1`)
 
-Formalization of Stanislav Semenov, *Smooth Integer Encoding via Integral Balance* (`arXiv:2505.02259`), proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Formalization of Stanislav Semenov, *Smooth Integer Encoding via Integral Balance* (`arXiv:2505.02259v1`), proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All source line numbers below refer to `smooth_integer_encoding.tex` (`arXiv:2505.02259`). In addition to the three mathematical discrepancies detailed below, note that Section 4.1 (`lines 253–256`) and Section 10.2 (`lines 907–909`) present $I(N) = \delta\sqrt{2\pi}\sum_{n=1}^N a_n$ and its multidimensional analogue as small-$\delta$ approximations due to Gaussian bump overlap, whereas linearity of the Lebesgue integral makes both identities exact for every $\delta > 0$ (`Papers.arxiv_2505_02259.integralMap_eq_mul_partialSum` and `Papers.arxiv_2505_02259.multiIntegralMap_eq_mul_sum`).
+All source line numbers below refer to `smooth_integer_encoding.tex` (`arXiv:2505.02259v1`). In addition to the three mathematical discrepancies detailed below, note that Section 4.1 (`lines 253–256`) and Section 10.2 (`lines 907–909`) present $I(N) = \delta\sqrt{2\pi}\sum_{n=1}^N a_n$ and its multidimensional analogue as small-$\delta$ approximations due to Gaussian bump overlap, whereas linearity of the Lebesgue integral makes both identities exact for every $\delta > 0$ (`Papers.arxiv_2505_02259.integralMap_eq_mul_partialSum`, `Papers.arxiv_2505_02259.multiIntegralMapWith_eq_mul_sum`, and `Papers.arxiv_2505_02259.multiIntegralMap_eq_mul_sum`).
 
 ### 1. Polynomial $\Theta(1/N)$ vs. Claimed Exponential Decay and Bounded-$\delta$ Uniformity
 
@@ -54,7 +54,7 @@ All source line numbers below refer to `smooth_integer_encoding.tex` (`arXiv:250
 - **Title**: *Smooth Integer Encoding via Integral Balance*
 - **Author(s)**: Stanislav Semenov
 - **Copyright**: Copyright © 2025 Stanislav Semenov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.02259 (`arXiv:2505.02259`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2505.02259 (`arXiv:2505.02259v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -62,22 +62,21 @@ All source line numbers below refer to `smooth_integer_encoding.tex` (`arXiv:250
 ## Scope
 
 - **Formalized mathematical content**:
-  - Core definitions (`coeff`, `partialSum`, `gaussianBump`, `encodingFun`, `integralMap`, `contEncodingFun`, `contIntegralMap`, `sigmoid`, `smoothEncodingFun`, `smoothIntegralMap`, `multiEncodingFun`, `multiIntegralMap`), $C^\infty$ smoothness in $t$, Lebesgue integrability, and exact Gaussian integral evaluations (including the exact identity $I(N) = \delta\sqrt{2\pi}\,S(N)$ for all $\delta > 0$ and the separable multivariate integral formula on `EuclideanSpace ℝ (Fin d)`).
-  - Classical series identities $\sum_{n=1}^\infty (1/2)^n/n = \ln 2$, $\sum_{n=1}^N (-1)^n/n \to -\ln 2$, and $\sum_{n=1}^N a_n \to 0$; alternating signs; sharp $\Theta(1/N)$ bounds on $S(N)$ and $I(N)$; strict monotonicity of $|S(N)|$ for $N \ge 3$; uniqueness of the local minimum at $N = 2$; and global injectivity of `partialSum`.
+  - Core definitions (`coeff`, `partialSum`, `gaussianBump`, `encodingFun`, `integralMap`, `contEncodingFun`, `contIntegralMap`, `genSmoothEncodingFun`, `genSmoothIntegralMap`, `sigmoid`, `smoothEncodingFun`, `smoothIntegralMap`, `multiEncodingFunWith`, `multiIntegralMapWith`, `multiEncodingFun`, `multiIntegralMap`), $C^\infty$ smoothness in $t$, Lebesgue integrability, and exact Gaussian integral evaluations (including the exact identity $I(N) = \delta\sqrt{2\pi}\,S(N)$ for all $\delta > 0$, the general and separable multivariate integral formulas on `EuclideanSpace ℝ (Fin d)`, and separable product factorization `multiIntegralMap_eq_prod_integralMap`).
+  - Classical series identities $\sum_{n=1}^\infty (1/2)^n/n = \ln 2$, $\sum_{n=1}^N (-1)^n/n \to -\ln 2$, and $\sum_{n=1}^N a_n \to 0$; alternating signs; sharp $\Theta(1/N)$ bounds on $S(N)$ and $I(N)$; strict monotonicity of $|S(N)|$ for $N \ge 3$; uniqueness of the local minimum at $N = 2$; global injectivity of `partialSum` and `integralMap δ`; and coordinatewise convergence `tendsto_multiIntegralMap_zero`.
   - Repaired convergence and stability proposition (Proposition 4.1): pointwise convergence $I(N) \to 0$ for $\delta > 0$, uniform convergence over bounded intervals $\delta \in (0, \delta_0]$, and exact $\delta$-perturbation Lipschitz stability.
   - Threshold-based integer recovery (`IsMinThresholdMatch`), triangle-inequality perturbation bounds, $\pm 1$ stability under an explicit separation condition, exact rational evaluations of $S(1), \dots, S(8)$, the Section 7.4 / Table 1 recovery benchmark ($\delta = 0.2$, $I^* = 0.028$, $\varepsilon = 0.005 \mapsto N = 8$), and a joint intended-domain nonvacuity witness.
   - Continuous piecewise-linear extension theorem (Theorem 8.1): global continuity of `contIntegralMap δ` on $[0, \infty)$, $C^\infty$ smoothness on every open unit interval $(k, k + 1)$, exact left/right one-sided derivatives at integers, and non-differentiability (derivative jump discontinuities) at every integer $k \ge 1$.
   - Repaired inversion corollary (Corollary 8.2): strict intervalwise monotonicity/antitonicity on $[k, k + 1]$ and explicit $C^\infty$ affine local inverses `localInverse δ k` with exact left/right inverse and image characterizations.
-  - Globally $C^\infty$ logistic-sigmoid encoding (Section 8.5 and Appendix D): exponential tail bounds, absolute summability, $C^\infty$ smoothness in both $t$ and $N$, term-by-term Lebesgue integration, and $I_{\mathrm{smooth}}(N) \to 0$ as $N \to \infty$.
+  - Globally $C^\infty$ smooth transition encoding (Section 8.5 and Appendix D): general transition-weight regularity, integrability, term-by-term Lebesgue integration, $C^\infty$ smoothness in $t$ and $N$, and asymptotic vanishing $I_{\mathrm{smooth}}(N) \to 0$ (`genSmoothEncodingFun` / `genSmoothIntegralMap`), together with the Appendix D logistic-sigmoid specialization (`sigmoid`, `smoothEncodingFun`, `smoothIntegralMap`).
 - **Formalization notes & non-theorem prose**: Three source claims that fail as written are refuted by compiling Lean counterexamples and replaced by sharp amended theorems in `## Formalization Notes`. Informal motivational discussion, heuristic spline/binary-search runtime notes, Python plotting scripts, and speculative parameter-family remarks (Sections 9 and 10.1) are descriptive prose outside theorem-proving scope.
 
 ## Module Map
 
 | File | Contents |
 |:--- |:--- |
-| [`Papers/arxiv_2505_02259.lean`](Papers/arxiv_2505_02259/) | Root umbrella exporting all submodules |
-| [`Defs.lean`](Papers/arxiv_2505_02259/Defs.lean) | Core definitions, smoothness in `t`, integrability, and exact Gaussian integrals |
+| [`Defs.lean`](Papers/arxiv_2505_02259/Defs.lean) | Core definitions, smoothness in `t`, integrability, exact Gaussian integrals, and multivariate extensions |
 | [`SeriesConvergence.lean`](Papers/arxiv_2505_02259/SeriesConvergence.lean) | Series cancellation, sharp $\Theta(1/N)$ decay, oscillation, amended Proposition 4.1, and Note 1 refutations |
 | [`ThresholdRecovery.lean`](Papers/arxiv_2505_02259/ThresholdRecovery.lean) | Minimal threshold recovery, separation stability, Table 1 / Section 7.4 witness, and Note 2 refutations |
 | [`ContinuousExtension.lean`](Papers/arxiv_2505_02259/ContinuousExtension.lean) | Piecewise-linear extension Theorem 8.1, local affine inverses, and Note 3 refutations |
-| [`SmoothSigmoid.lean`](Papers/arxiv_2505_02259/SmoothSigmoid.lean) | Analytic properties, $C^\infty$ regularity in $N$ and $t$, and asymptotic vanishing of sigmoid smoothing |
+| [`SmoothSigmoid.lean`](Papers/arxiv_2505_02259/SmoothSigmoid.lean) | Analytic properties, $C^\infty$ regularity in $N$ and $t$, and asymptotic vanishing for general smooth transitions and logistic sigmoid |

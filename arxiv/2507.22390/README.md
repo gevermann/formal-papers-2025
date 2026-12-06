@@ -20,8 +20,8 @@ standing-assumption bundle `IsStandingMOGDMSetup` (Assumptions 1–4, [`Standing
 
 ### 1. Norm Gap vs. Coordinatewise Gap in Eq. (9)
 
-- **Source location**: `MOGDM.tex`, Section 3, Eq. (9) (`\label{eq2.2}`, lines 331–335), invoked in
-  the proof of Theorem 3.6 (`\label{theorem_3.6}`, lines 980–983), `arXiv:2507.22390v1`.
+- **Source location**: `MOGDM.tex`, Section 3, Eq. (9) (lines 331–335), invoked in
+  the proof of Theorem 3.6 (lines 980–983), `arXiv:2507.22390v1`.
 - **Printed statement**: Eq. (9) selects
   $$0 < \tau < \min \{ \lvert \boldsymbol{\theta}^\dagger - \boldsymbol{\theta}^{\dagger\dagger} \rvert :
   \boldsymbol{\theta}^\dagger, \boldsymbol{\theta}^{\dagger\dagger} \in \boldsymbol{\theta}^\dagger_{\text{all}},\;
@@ -55,7 +55,7 @@ standing-assumption bundle `IsStandingMOGDMSetup` (Assumptions 1–4, [`Standing
 
 ### 2. Evaluation Point in the Second Claim of Theorem 3.2
 
-- **Source location**: `MOGDM.tex`, Section 3, Theorem 3.2 (`\label{theorem_c1}`, line 382; proof at
+- **Source location**: `MOGDM.tex`, Section 3, Theorem 3.2 (line 382; proof at
   lines 391–392), `arXiv:2507.22390v1`.
 - **Printed statement**: The second sentence of Theorem 3.2 states: *"If, in addition, $z^\dagger$
   be a global weak efficient solution of $\boldsymbol{\theta}$ over $\Omega$, then
@@ -81,7 +81,7 @@ standing-assumption bundle `IsStandingMOGDMSetup` (Assumptions 1–4, [`Standing
 
 ### 3. Omitted $\mathcal{P}_2$ Upper Bound on $\varsigma$ in Theorem 3.4
 
-- **Source location**: `MOGDM.tex`, Section 3, Theorem 3.4 (`\label{Lemma3.4}`, lines 688–744; proof
+- **Source location**: `MOGDM.tex`, Section 3, Theorem 3.4 (lines 688–744; proof
   at lines 746–787), `arXiv:2507.22390v1`.
 - **Printed statement**: For a non-critical point $\bar{z} \in \mathrm{int}(\Omega) \setminus \{z^\dagger\}$
   with $\theta_j(\bar{z}) \geq \theta_j(z^\dagger)$ for at least one $j$, Theorem 3.4 asserts that
@@ -91,7 +91,7 @@ standing-assumption bundle `IsStandingMOGDMSetup` (Assumptions 1–4, [`Standing
   involving only $\mathcal{Q}_2$ (and $\mathcal{Q}_3$ when $c' > 0$), omitting the
   $\mathcal{P}_2 = \{i \in \mathcal{I}_1 : s^\top \nabla\theta_i(\bar{z}) > 0\}$ upper bound
   $\varsigma < \frac{\vartheta}{\|\bar{z} - z^\dagger\|} \frac{s^\top(\bar{z} - z^\dagger)}{\max_{i \in \mathcal{P}_2} s^\top \nabla\theta_i(\bar{z})}$
-  that was included in Theorem 3.3 (`\label{Lemma3.3}`, lines 461–471).
+  that was included in Theorem 3.3 (lines 461–471).
 - **Note**: In the proof of Theorem 3.4 for $j \in \mathcal{I}_1$ (lines 748–787), the text
   switches from proving directional descent $s^\top \nabla\mathcal{G}_j(\bar{z}) < 0$ along an
   arbitrary $s$ to proving by contradiction that $\bar{z}$ is not Fritz John critical when all
@@ -125,8 +125,8 @@ standing-assumption bundle `IsStandingMOGDMSetup` (Assumptions 1–4, [`Standing
 
 ### 4. Strictness of $z^{\dagger\dagger}$ and Local vs. Global Efficiency of $z'$ in Theorem 3.6 and Definition 1
 
-- **Source location**: `MOGDM.tex`, Section 3, Definition 1 `(C3)` (`\label{def_mogdf}`, line 311)
-  and Theorem 3.6 (`\label{theorem_3.6}`, lines 967–1050), `arXiv:2507.22390v1`.
+- **Source location**: `MOGDM.tex`, Section 3, Definition 1 `(C3)` (line 311)
+  and Theorem 3.6 (lines 967–1050), `arXiv:2507.22390v1`.
 - **Printed statement**: Theorem 3.6 assumes $z^{\dagger\dagger} \in \mathrm{int}(\Omega)$ is a
   local weak efficient solution of $\boldsymbol{\theta}$ with
   $\theta_j(z^{\dagger\dagger}) < \theta_j(z^\dagger)$ for all $j \in \mathfrak{I}_m$, and concludes
@@ -212,13 +212,13 @@ open-conjecture hypotheses.
     Pareto sets and fronts, collapse of local to global efficiency and Pareto fronts under
     convexity, Fritz John / Pareto criticality, first-order necessary optimality conditions, and convex / strictly convex sufficiency criteria.
   - **Section 3 (`Multi-objective global descent method`)**: initial sublevel sets
-    and local weak efficient value sets (`\label{assumption1}`–`\label{assumption4}`), diameter and gradient norm bounds, the
+    and local weak efficient value sets (Assumptions 1–4, lines 261–283), diameter and gradient norm bounds, the
     interior non-dominating basin complement $\hat{\Omega}(z^\dagger)$,
     multi-objective global descent function conditions `(C1)`–`(C3)`,
     the two-parameter family $\mathcal{G}_{j,\varsigma,\vartheta,z^\dagger}$,
     shaping-kernel conditions `(V1)`–`(V2)` and Lemma 3.1, Theorems 3.1–3.6, joint parameter synthesis, and the
-    non-dominated Pareto-front filtering identity of Algorithm 1 (`\label{alg1}`, lines 1169–1170).
-  - **Section 4 shaping kernel (`\label{sec_exe}`, lines 1182–1187)**: the explicit exponential
+    non-dominated Pareto-front filtering identity of Algorithm 1 (lines 1169–1170).
+  - **Section 4 shaping kernel (Eq. (15), lines 1182–1187)**: the explicit exponential
     shaping function $v_\varsigma(y) = \varsigma[(1 - c)(\frac{\varsigma(1 - c)}{1 - c\varsigma})^{y/\tau} + c]$
     for $0 < c < 1$, verification of `(V1)`–`(V2)`, the asymptotic slope law
     $\lim_{\varsigma \to 0^+} \varsigma c'(\varsigma) = 0$, plus a smooth $C^1$ quadratic-flat
@@ -244,8 +244,8 @@ criticality predicates (`Multiobjective.StronglyDominates`, `Multiobjective.IsEf
 `Multiobjective.IsWeaklyEfficient`, `Multiobjective.IsLocallyEfficient`,
 `Multiobjective.IsLocallyWeaklyEfficient`, `Multiobjective.IsLocallyEfficient.isEfficient_of_convex`,
 `Multiobjective.IsLocallyWeaklyEfficient.isWeaklyEfficient_of_convex`, `Multiobjective.paretoSet`,
-`Multiobjective.paretoFront`, `Multiobjective.weakParetoSet`, `Multiobjective.weakParetoFront`,
-`Multiobjective.weightedObj`, and `Multiobjective.IsParetoCritical`) are reused from
+`Multiobjective.paretoFront`, `Multiobjective.weakParetoSet`,
+`Multiobjective.weakParetoFront`, `Multiobjective.weightedObj`, and `Multiobjective.IsParetoCritical`) are reused from
 `PaperLib.Optimization.Multiobjective.LocalCriticality`, and all paper-specific declarations
 reside in `namespace Papers.arxiv_2507_22390`.
 
@@ -257,11 +257,11 @@ reside in `namespace Papers.arxiv_2507_22390`.
 | Section 2, Theorem 2.1 & convex sufficiency | [`Preliminaries.lean`](Papers/arxiv_2507_22390/Preliminaries.lean) | `IsFritzJohnCritical`, `isFritzJohnCritical_iff_isParetoCritical`, `isFritzJohnCritical_of_isLocallyWeaklyEfficient`, `isFritzJohnCritical_of_isWeaklyEfficient`, `isFritzJohnCritical_of_isWeaklyEfficient_univ`, `isWeaklyEfficient_of_isFritzJohnCritical_convex`, `isEfficient_of_isFritzJohnCritical_strictConvex` |
 | Section 3: Assumptions 1–4, implications, coordinatewise gap | [`Preliminaries.lean`](Papers/arxiv_2507_22390/Preliminaries.lean) | `sublevelSet`, `localWeakEffValues`, `exists_pos_max_dist_of_compact_interior_nonempty`, `exists_diam_bound_of_compact_interior_nonempty`, `exists_grad_bound_of_compact_contDiff`, `exists_pos_max_grad_of_compact_contDiff`, `IsCoordGapTau`, `IsCoordGapTau.lt_sub_of_lt`, `exists_isCoordGapTau_of_finite` |
 | Section 3: basin complement & MOGDF definition | [`Preliminaries.lean`](Papers/arxiv_2507_22390/Preliminaries.lean) | `basinHat`, `IsDescentDirection`, `not_isFritzJohnCritical_of_isDescentDirection`, `IsMOGDF`, `IsMOGDFStrict`, `IsMOGDF.isMOGDFStrict`, `isMOGDF_iff_isMOGDFStrict_of_forall_strict` |
-| Section 3.1, Algorithm 1 (`\label{alg1}`, lines 1169–1170): non-dominated Pareto-front filtering | [`Preliminaries.lean`](Papers/arxiv_2507_22390/Preliminaries.lean) | `paretoFront_eq_paretoSet_weakParetoFront`, `paretoSet_image_eq_paretoFront` |
+| Section 3.1, Algorithm 1 (lines 1169–1170): non-dominated Pareto-front filtering | [`Preliminaries.lean`](Papers/arxiv_2507_22390/Preliminaries.lean) | `paretoFront_eq_paretoSet_weakParetoFront`, `paretoSet_image_eq_paretoFront` |
 | Section 3: shaping conditions `(V1)`–`(V2)`, auxiliary product $A_\varsigma$, Lemma 3.1 | [`ShapingKernel.lean`](Papers/arxiv_2507_22390/ShapingKernel.lean) | `IsShapingFunction`, `auxA`, `hasDerivAt_auxA`, `deriv_auxA`, `IsShapingFunction.gt_one_of_lt_neg_tau`, `IsShapingFunction.le_of_nonneg`, `IsShapingFunction.eq_of_nonneg_of_cPrime_eq_zero`, `IsShapingFunction.sub_lt_auxA_sub_of_le_neg_tau`, `IsShapingFunction.deriv_auxA_zero`, `IsShapingFunction.deriv_auxA_le_of_pos`, `IsShapingFunction.deriv_auxA_eq_of_pos_of_cPrime_eq_zero` |
-| Section 4 (`\label{sec_exe}`, Eq. (15), line 1184): exponential shaping kernel & $c' = 0$ spline | [`ShapingKernel.lean`](Papers/arxiv_2507_22390/ShapingKernel.lean) | `expShapingBase`, `expShaping`, `expShapingCPrime`, `isShapingFunction_expShaping`, `tendsto_mul_expShapingCPrime_nhdsGT_zero`, `exists_varsigma_expShaping_mul_lt`, `flatRightShaping`, `isShapingFunction_flatRightShaping` |
+| Section 4 (Eq. (15), line 1184): exponential shaping kernel & $c' = 0$ spline | [`ShapingKernel.lean`](Papers/arxiv_2507_22390/ShapingKernel.lean) | `expShapingBase`, `expShaping`, `expShapingCPrime`, `isShapingFunction_expShaping`, `tendsto_mul_expShapingCPrime_nhdsGT_zero`, `exists_varsigma_expShaping_mul_lt`, `flatRightShaping`, `isShapingFunction_flatRightShaping` |
 | Section 3: Eq. (8) & Condition `(C1)` (Theorems 3.1–3.2) | [`GlobalDescent.lean`](Papers/arxiv_2507_22390/GlobalDescent.lean) | `mogdf`, `continuousOn_mogdf`, `hasGradientAt_mogdf_of_ne`, `gradient_mogdf_of_ne`, `inner_gradient_mogdf_of_ne`, `exists_neg_mogdf_gt_of_mem_basinHat`, `isStrictLocallyWeaklyEfficient_neg_mogdf`, `isLocallyWeaklyEfficient_neg_mogdf`, `exists_mogdf_lt_zero_of_isWeaklyEfficient`, `isStrictWeaklyEfficient_neg_mogdf` |
 | Section 3: Condition `(C2)` (Theorems 3.3–3.5) | [`GlobalDescent.lean`](Papers/arxiv_2507_22390/GlobalDescent.lean) | `idxEq`, `idxGt`, `idxLt`, `dirZero`, `dirPos`, `dirNeg`, `card_dirNeg_lt_of_isFritzJohnCritical`, `isDescentDirection_mogdf_of_dirPos_bounds`, `isDescentDirection_mogdf_of_bounds`, `isDescentDirection_mogdf_on_basinHat`, `isDescentDirection_mogdf_on_basinHat_of_dirPos`, `isDescentDirection_mogdf_radial`, `not_isFritzJohnCritical_mogdf_of_forall_eq`, `not_isFritzJohnCritical_mogdf_on_basinHat`, `exists_vartheta_no_stationary_on_basinHat` |
 | Section 3: Condition `(C3)` (Theorem 3.6) & joint parameter synthesis | [`GlobalDescent.lean`](Papers/arxiv_2507_22390/GlobalDescent.lean) | `exists_localWeaklyEfficient_mogdf_near_better`, `exists_params_isMOGDFStrict_expShaping_of_comonotone`, `exists_tau_params_isMOGDFStrict_expShaping_of_comonotone` |
-| Standing-assumption bundle (`\label{assumption1}`–`\label{assumption4}`) & smooth non-convex two-basin MOGDF witness | [`StandingBenchmarks.lean`](Papers/arxiv_2507_22390/StandingBenchmarks.lean) | `IsStandingMOGDMSetup`, `exists_nonconvex_two_basin_standing_mogdf` |
+| Standing-assumption bundle (Assumptions 1–4, lines 261–283) & smooth non-convex two-basin MOGDF witness | [`StandingBenchmarks.lean`](Papers/arxiv_2507_22390/StandingBenchmarks.lean) | `IsStandingMOGDMSetup`, `exists_nonconvex_two_basin_standing_mogdf` |
 | Smooth standing-assumption counterexamples for Section 3 statement repairs | [`ErrataCounterexamples.lean`](Papers/arxiv_2507_22390/ErrataCounterexamples.lean) | `counterexample_theorem_c1_second_claim_at_anchor`, `counterexample_theorem_3_4_missing_P2_bound`, `counterexample_eq2_2_norm_gap_standing`, `counterexample_theorem_3_6_nonstrict_plateau`, `counterexample_theorem_3_6_not_global_weaklyEfficient` |

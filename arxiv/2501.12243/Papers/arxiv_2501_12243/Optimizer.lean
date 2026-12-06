@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.FirstOrder.Adam
 public import PaperLib.Optimization.FirstOrder.SignMomentum
 
 import Mathlib.Tactic.FinCases
@@ -73,7 +72,7 @@ Corresponds to `FOCUS.tex` (`arXiv:2501.12243v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_12243
 
@@ -100,16 +99,16 @@ structure FocusParams where
   lambdaGamma : ℝ
 
 /-- Admissibility condition for FOCUS hyperparameters: `η > 0` and `β₁, β₂, λ_β, λ_γ ∈ [0, 1)`. -/
-def FocusParams.IsAdmissible (cfg : FocusParams) : Prop :=
+@[expose] def FocusParams.IsAdmissible (cfg : FocusParams) : Prop :=
   0 < cfg.lr ∧ 0 ≤ cfg.beta1 ∧ cfg.beta1 < 1 ∧ 0 ≤ cfg.beta2 ∧ cfg.beta2 < 1 ∧
     0 ≤ cfg.lambdaBeta ∧ cfg.lambdaBeta < 1 ∧ 0 ≤ cfg.lambdaGamma ∧ cfg.lambdaGamma < 1
 
-@[simp, grind =]
+@[grind =]
 theorem FocusParams.isAdmissible_iff (cfg : FocusParams) :
     cfg.IsAdmissible ↔
       0 < cfg.lr ∧ 0 ≤ cfg.beta1 ∧ cfg.beta1 < 1 ∧ 0 ≤ cfg.beta2 ∧ cfg.beta2 < 1 ∧
         0 ≤ cfg.lambdaBeta ∧ cfg.lambdaBeta < 1 ∧ 0 ≤ cfg.lambdaGamma ∧ cfg.lambdaGamma < 1 :=
-  Iff.rfl
+  ⟨fun h ↦ h, fun h ↦ h⟩
 
 section AdmissibleAPI
 variable {cfg : FocusParams}
@@ -140,7 +139,7 @@ end AdmissibleAPI
 
 /-- FOCUS parameter configuration with fixed base parameters `(lr, beta1, beta2, gamma)` and
 constant schedule multipliers `lambdaBeta = 1`, `lambdaGamma = 1`. -/
-def FocusParams.const (lr beta1 beta2 gamma : ℝ) : FocusParams :=
+@[expose] def FocusParams.const (lr beta1 beta2 gamma : ℝ) : FocusParams :=
   { lr := lr, beta1 := beta1, beta2 := beta2, gamma := gamma, lambdaBeta := 1, lambdaGamma := 1 }
 
 /-- Definitional unfolding of `FocusParams.const`. -/
@@ -167,7 +166,7 @@ end ConstAPI
 
 /-- Canonical constant-schedule FOCUS hyperparameters:
 `η = 6 × 10⁻⁴`, `β₁ = 0.9`, `β₂ = 0.99`, `γ = 0.2`, `λ_β = 1`, `λ_γ = 1`. -/
-noncomputable def focusDefaultParams : FocusParams :=
+@[expose] noncomputable def focusDefaultParams : FocusParams :=
   { lr := 6 / 10000, beta1 := 9 / 10, beta2 := 99 / 100, gamma := 2 / 10,
     lambdaBeta := 1, lambdaGamma := 1 }
 
@@ -187,7 +186,7 @@ theorem focusDefaultParams_def :
 
 /-- Decaying-schedule admissible FOCUS parameters for online convex optimization:
 `η = 6 × 10⁻⁴`, `β₁ = 0.9`, `β₂ = 0.99`, `γ = 0.2`, `λ_β = 0.9`, `λ_γ = 0.9`. -/
-noncomputable def focusOcoDefaultParams : FocusParams :=
+@[expose] noncomputable def focusOcoDefaultParams : FocusParams :=
   { lr := 6 / 10000, beta1 := 9 / 10, beta2 := 99 / 100, gamma := 2 / 10,
     lambdaBeta := 9 / 10, lambdaGamma := 9 / 10 }
 
@@ -227,7 +226,7 @@ structure FocusState (ι : Type*) where
 
 /-- Initial FOCUS state at step `0` with initial parameter vector `θ₁` and zero accumulators
 `m₀ = 0` and `\overline{θ}_0 = 0`. -/
-def FocusState.init {ι : Type*} (θ₁ : ι → ℝ) : FocusState ι := ⟨0, θ₁, 0, 0⟩
+@[expose] def FocusState.init {ι : Type*} (θ₁ : ι → ℝ) : FocusState ι := ⟨0, θ₁, 0, 0⟩
 
 /-- Definitional unfolding of `FocusState.init`. -/
 theorem FocusState.init_def {ι : Type*} (θ₁ : ι → ℝ) :
@@ -249,7 +248,8 @@ variable {ι : Type*}
 
 /-- Online convex optimization step-size schedule `η_t = η / √t`. Meaningful for `1 ≤ t` and
 `0 < cfg.lr`; at `t = 0`, Lean's totalized division returns `0`. -/
-noncomputable def focusOcoStepSize (cfg : FocusParams) (t : ℕ) : ℝ := cfg.lr / Real.sqrt t
+@[expose] noncomputable def focusOcoStepSize (cfg : FocusParams) (t : ℕ) : ℝ :=
+  cfg.lr / Real.sqrt t
 
 /-- Definitional unfolding of `focusOcoStepSize`. -/
 theorem focusOcoStepSize_def (cfg : FocusParams) (t : ℕ) :
@@ -258,7 +258,8 @@ theorem focusOcoStepSize_def (cfg : FocusParams) (t : ℕ) :
     focusOcoStepSize cfg t = cfg.lr / Real.sqrt t := rfl
 
 /-- Step size at `t = 1` equals `cfg.lr`. -/
-theorem focusOcoStepSize_one (cfg : FocusParams) : focusOcoStepSize cfg 1 = cfg.lr := by simp
+theorem focusOcoStepSize_one (cfg : FocusParams) : focusOcoStepSize cfg 1 = cfg.lr := by
+  rw [focusOcoStepSize_apply cfg 1]; simp
 
 /-- Nonnegativity of `focusOcoStepSize cfg t` when `0 ≤ cfg.lr`. -/
 theorem focusOcoStepSize_nonneg {cfg : FocusParams} (hlr : 0 ≤ cfg.lr) (t : ℕ) :
@@ -273,7 +274,7 @@ theorem focusOcoStepSize_pos {cfg : FocusParams} (hlr : 0 < cfg.lr) {t : ℕ} (h
   positivity
 
 /-- Time-dependent first-moment decay rate `β_{1,t} = β₁ * λ_β ^ t`. -/
-def focusBeta1At (cfg : FocusParams) (t : ℕ) : ℝ := cfg.beta1 * cfg.lambdaBeta ^ t
+@[expose] def focusBeta1At (cfg : FocusParams) (t : ℕ) : ℝ := cfg.beta1 * cfg.lambdaBeta ^ t
 
 /-- Definitional unfolding of `focusBeta1At`. -/
 theorem focusBeta1At_def (cfg : FocusParams) (t : ℕ) :
@@ -302,7 +303,7 @@ theorem focusBeta1At_lt_one {cfg : FocusParams} (hcfg : cfg.IsAdmissible) (t : �
     hcfg.lambdaBeta_lt_one.le t).trans_lt hcfg.beta1_lt_one
 
 /-- Time-dependent attraction strength `γ_t = γ * λ_γ ^ t`. -/
-def focusGammaAt (cfg : FocusParams) (t : ℕ) : ℝ := cfg.gamma * cfg.lambdaGamma ^ t
+@[expose] def focusGammaAt (cfg : FocusParams) (t : ℕ) : ℝ := cfg.gamma * cfg.lambdaGamma ^ t
 
 /-- Definitional unfolding of `focusGammaAt`. -/
 theorem focusGammaAt_def (cfg : FocusParams) (t : ℕ) :
@@ -321,7 +322,8 @@ theorem abs_focusGammaAt_le {cfg : FocusParams} (hlam0 : 0 ≤ cfg.lambdaGamma)
 /-- Bias-corrected parameter moving average `\hat{θ}_t(i) = \overline{θ}_t(i) / (1 - β₂ ^ t)`.
 Meaningful for `1 ≤ st.step` and `cfg.beta2 ∈ [0, 1)`; at `st.step = 0`, Lean's totalized
 division returns `0`. -/
-noncomputable def focusParamAvgHat (cfg : FocusParams) (st : FocusState ι) (i : ι) : ℝ :=
+@[expose] noncomputable def focusParamAvgHat (cfg : FocusParams) (st : FocusState ι)
+    (i : ι) : ℝ :=
   st.paramAvg i / (1 - cfg.beta2 ^ st.step)
 
 /-- Definitional unfolding of `focusParamAvgHat`. -/
@@ -346,7 +348,7 @@ and gradient `g : ι → ℝ`. Advances `step` to `t = st.step + 1`, updates mom
 parameter average `\overline{θ}`, forms bias-corrected `\hat{θ} = \overline{θ} / (1 - β₂ ^ t)`,
 applies decoupled weight decay `θ_{dec} = θ - η * ω * \hat{θ}`, and updates
 `θ_{next} = θ_{dec} - η * (\mathrm{sign}(m) + γ_t * \mathrm{sign}(θ_{dec} - \hat{θ}))`. -/
-noncomputable def focusStep (cfg : FocusParams) (ω : ι → ℝ) (η : ℝ) (st : FocusState ι)
+@[expose] noncomputable def focusStep (cfg : FocusParams) (ω : ι → ℝ) (η : ℝ) (st : FocusState ι)
     (g : ι → ℝ) : FocusState ι :=
   let t := st.step + 1
   let β1t := focusBeta1At cfg t
@@ -415,7 +417,7 @@ end StepAPI
 /-- `n`-step FOCUS rollout under weight-decay mask `ω : ι → ℝ`, learning-rate sequence
 `ηSeq : ℕ → ℝ`, and time-varying gradient oracle `grad : ℕ → (ι → ℝ) → (ι → ℝ)`. At state `s`,
 step `t = s.step + 1` evaluates `ηSeq t` and `grad t s.params`. -/
-noncomputable def focusRollout (cfg : FocusParams) (ω : ι → ℝ) (ηSeq : ℕ → ℝ)
+@[expose] noncomputable def focusRollout (cfg : FocusParams) (ω : ι → ℝ) (ηSeq : ℕ → ℝ)
     (grad : ℕ → (ι → ℝ) → (ι → ℝ)) : ℕ → FocusState ι → FocusState ι
   | 0, st => st
   | n + 1, st =>
@@ -443,13 +445,15 @@ theorem focusRollout_add (m n : ℕ) (st : FocusState ι) :
     focusRollout cfg ω ηSeq grad (m + n) st =
       focusRollout cfg ω ηSeq grad n (focusRollout cfg ω ηSeq grad m st) := by
   induction n with
-  | zero => simp
+  | zero =>
+    rw [Nat.add_zero]
+    exact (focusRollout_zero cfg ω ηSeq grad (focusRollout cfg ω ηSeq grad m st)).symm
   | succ n ih => rw [← Nat.add_assoc, focusRollout_succ, focusRollout_succ, ih]
 end RolloutAPI
 
 /-- `n`-step online convex optimization FOCUS trajectory starting from `FocusState.init θ₁` with
 zero weight decay `ω = 0` and decaying step size `η_t = η / √t`. -/
-noncomputable def focusOcoRollout (cfg : FocusParams) (grad : ℕ → (ι → ℝ) → (ι → ℝ))
+@[expose] noncomputable def focusOcoRollout (cfg : FocusParams) (grad : ℕ → (ι → ℝ) → (ι → ℝ))
     (n : ℕ) (θ₁ : ι → ℝ) : FocusState ι :=
   focusRollout cfg 0 (focusOcoStepSize cfg) grad n (FocusState.init θ₁)
 
@@ -663,7 +667,7 @@ theorem focusStep_eq_signum_of_gamma_zero (cfg : FocusParams) (ω : ι → ℝ) 
     (focusStep cfg ω η st g).params i =
       (st.params i - η * ω i * focusParamAvgHat cfg (focusStep cfg ω η st g) i) -
         η * Real.sign ((focusStep cfg ω η st g).firstMoment i) := by
-  rw [focusStep_params_eq_hat]; simp [hγ]
+  rw [focusStep_params_eq_hat cfg ω η st g]; simp [hγ]
 
 /-- Exact reduction of FOCUS to Signum with standard AdamW-style weight decay
 `θ_t - η * ω * θ_t - η * \mathrm{sign}(m_t)` when both `cfg.gamma = 0` and `cfg.beta2 = 0`. -/

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoît Collins, Sho Matsumoto, "Weingarten
-   Calculus with Virtual Isometries", arXiv:2510.21186v1, https://arxiv.org/abs/2510.21186, DOI:
+   Calculus with Virtual Isometries", arXiv:2510.21186v4, https://arxiv.org/abs/2510.21186, DOI:
    https://doi.org/10.3842/SIGMA.2026.077. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -14,21 +14,21 @@ import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Data.Fintype.Sigma
 
 /-!
-# Sections 2.2–2.3: Rank-One Matrix Moments (`arXiv:2510.21186v1`)
+# Sections 2.2–2.3: Rank-One Matrix Moments (`arXiv:2510.21186v4`)
 
 This module formalizes Sections 2.2 and 2.3 together with the Introduction rank-one example of
 Benoît Collins and Sho Matsumoto, *"Weingarten Calculus with Virtual Isometries"*
-(`arXiv:2510.21186v1`, *SIGMA* 22 (2026), 077):
-- Exponent-matrix moment formula for $P_n(x) = I_n - R_n(x)$ (`\label{thm:momentsP2}`, `L491-572`),
-  proved from the radially regularized binomial-series limit
+(`arXiv:2510.21186v4`, *SIGMA* 22 (2026), 077):
+- Exponent-matrix moment formula for $P_n(x) = I_n - R_n(x)$ (`Theorem 2.6`,
+  `sigma26-077.tex:477-558`), proved from the radially regularized binomial-series limit
   (`tendsto_tsum_sphere_moment_rankOneDiffMatrix`), complex-sphere monomial moments, and
   integer-parameter Gauss hypergeometric summation (`gauss_hypergeometric_one_int`);
 - Tuple-to-matrix exponent aggregation (`tupleExpMatrix`), inverse matrix-to-tuple disaggregation
   (`exists_tupleExpMatrix_eq`), and the non-circular equivalence
-  (`forall_sequence_moment_iff_forall_matrix_moment`, `L489`) over arbitrary matrix-valued
-  functions;
-- Index-sequence moment formula for $P_n(x)$ (`\label{thm:momentsP}`, `L405-426`), prefix diagonal
-  norm-square moment (`L232-235`), and worked moment evaluations (`L431-473`).
+  (`forall_sequence_moment_iff_forall_matrix_moment`) over arbitrary matrix-valued functions;
+- Index-sequence moment formula for $P_n(x)$ (`Theorem 2.4`,
+  `sigma26-077.tex:392-413`), prefix diagonal norm-square moment (`sigma26-077.tex:230-232`), and
+  worked moment evaluations (`sigma26-077.tex:417-459`).
 
 ## Main declarations
 
@@ -40,33 +40,33 @@ Benoît Collins and Sho Matsumoto, *"Weingarten Calculus with Virtual Isometries
   `prod_eq_prod_pow_tupleExpMatrix`, `exists_tupleExpMatrix_eq`: decidability of `IsSeqPerm`,
   tuple-to-matrix exponent aggregation, and inverse disaggregation.
 - `forall_sequence_moment_iff_forall_matrix_moment`: non-circular equivalence between sequence and
-  exponent-matrix moment formulas (`L489`).
+  exponent-matrix moment formulas (`sigma26-077.tex:475`).
 - `rankOneDiffMatrix_moment`, `rankOneDiffMatrix_moment_eq_zero_of_not_isSeqPerm`,
   `rankOneDiffMatrix_moment_eq_of_isSeqPerm`, `rankOneDiffMatrix_moment_of_isSeqPerm`: sequence
   rank-one moment theorem.
-- `rankOneDiffMatrix_diag_prefix_norm_sq_moment` (`L232-235`),
-  `rankOneDiffMatrix_example_one` (`L433-446`), `rankOneDiffMatrix_example_two` (`L447-458`),
-  `rankOneDiffMatrix_example_three` (`L459-471`).
+- `rankOneDiffMatrix_diag_prefix_norm_sq_moment` (`sigma26-077.tex:230-232`),
+  `rankOneDiffMatrix_example_one`, `rankOneDiffMatrix_example_two`,
+  `rankOneDiffMatrix_example_three` (`Example 2.5`).
 
 ## Source correspondence
 
-- `CollinsMatsumoto20251024.tex:232-235`: `rankOneDiffMatrix_diag_prefix_norm_sq_moment`.
-- `CollinsMatsumoto20251024.tex:405-426`: `rankOneDiffMatrix_moment`,
+- `sigma26-077.tex:230-232`: `rankOneDiffMatrix_diag_prefix_norm_sq_moment`.
+- `sigma26-077.tex:392-413` (`Theorem 2.4`): `rankOneDiffMatrix_moment`,
   `rankOneDiffMatrix_moment_eq_zero_of_not_isSeqPerm`, `rankOneDiffMatrix_moment_eq_of_isSeqPerm`,
   `rankOneDiffMatrix_moment_of_isSeqPerm`.
-- `CollinsMatsumoto20251024.tex:433-471`: `rankOneDiffMatrix_example_one`,
+- `sigma26-077.tex:417-459` (`Example 2.5`): `rankOneDiffMatrix_example_one`,
   `rankOneDiffMatrix_example_two`, `rankOneDiffMatrix_example_three`.
-- `CollinsMatsumoto20251024.tex:489`: `forall_sequence_moment_iff_forall_matrix_moment`.
-- `CollinsMatsumoto20251024.tex:491-572`:
+- `sigma26-077.tex:475`: `forall_sequence_moment_iff_forall_matrix_moment`.
+- `sigma26-077.tex:477-558` (`Theorem 2.6`):
   `rankOneDiffMatrix_moment_matrix_eq_zero_of_exists_ne`,
   `rankOneDiffMatrix_moment_matrix_of_balanced`, `rankOneDiffMatrix_moment_matrix`.
 
 ## Formalization Notes
 
-None in the theorem statements of Sections 2.2–2.3. (In the intermediate display at line 516 of
-`\label{thm:momentsP2}`, the exponents $a_{\bullet k} + b_{k \bullet}$ and $a_{k \bullet} +
-b_{\bullet k}$ on $x_k$ and $\overline{x_k}$ are swapped relative to `\eqref{matrixP}`, leaving the
-balance condition and final formula unchanged.)
+None in the theorem statements of Sections 2.2–2.3. (In the intermediate display in the proof of
+`Theorem 2.6`, the exponents $a_{\bullet k} + b_{k \bullet}$ and $a_{k \bullet} + b_{\bullet k}$
+on $x_k$ and $\overline{x_k}$ are swapped relative to `Eq. (2.2)`, leaving the balance condition and
+final formula unchanged.)
 -/
 
 public section
@@ -127,8 +127,7 @@ private lemma sphere_moment_ite_lastIndex_eq {n : ℕ} (hn : 1 ≤ n) (α : Fin 
     · simp [e, l]
   rw [hprod, hsum, risingFactorial_add]; push_cast; rfl
 
-/-- Vanishing part of the exponent-matrix moment formula for $P_n(x)$
-(`\label{thm:momentsP2}`, `CollinsMatsumoto20251024.tex:491-501`): if
+/-- **Theorem 2.6, vanishing part** (`sigma26-077.tex:477-487`): if
 $a_{\bullet k} + b_{k \bullet} \ne a_{k \bullet} + b_{\bullet k}$ for some $k \in \mathrm{Fin}\,n$,
 then $\mathbb{E}[\prod_{i, j} p_{i j}^{a_{i j}} \overline{p_{i j}}^{b_{i j}}] = 0$. -/
 theorem rankOneDiffMatrix_moment_matrix_eq_zero_of_exists_ne {n : ℕ} (hn : 1 ≤ n)
@@ -171,8 +170,7 @@ theorem rankOneDiffMatrix_moment_matrix_eq_zero_of_exists_ne {n : ℕ} (hn : 1 �
       dsimp only; simp_rw [hinter, mul_zero, tsum_zero]
   exact tendsto_nhds_unique htend tendsto_const_nhds
 
-/-- Balanced part of the exponent-matrix moment formula for $P_n(x)$
-(`\label{thm:momentsP2}`, `CollinsMatsumoto20251024.tex:491-507`): when
+/-- **Theorem 2.6, balanced part** (`sigma26-077.tex:488-493`): when
 $a_{\bullet k} + b_{k \bullet} = a_{k \bullet} + b_{\bullet k} =: \alpha_k$ for all
 $k \in \mathrm{Fin}\,n$, $\mathbb{E}[\prod_{i, j} p_{i j}^{a_{i j}} \overline{p_{i j}}^{b_{i j}}] =
 (\prod_{k < n - 1} \alpha_k!) \frac{n^{\uparrow \alpha_{n-1}}}{n^{\uparrow \Sigma_A}
@@ -292,8 +290,7 @@ theorem rankOneDiffMatrix_moment_matrix_of_balanced {n : ℕ} (hn : 1 ≤ n)
     risingFactorial_natCast_ne_zero hn (matSum A), risingFactorial_natCast_ne_zero hn (matSum B)]
   rfl
 
-/-- Unified exponent-matrix moment formula for $P_n(x)$ (`\label{thm:momentsP2}`,
-`CollinsMatsumoto20251024.tex:491-507`). -/
+/-- **Theorem 2.6, unified form** (`sigma26-077.tex:477-493`). -/
 theorem rankOneDiffMatrix_moment_matrix {n : ℕ} (hn : 1 ≤ n) (A B : Matrix (Fin n) (Fin n) ℕ) :
     ∫ x : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1,
         (∏ i : Fin n, ∏ j : Fin n,
@@ -314,12 +311,14 @@ theorem rankOneDiffMatrix_moment_matrix {n : ℕ} (hn : 1 ≤ n) (A B : Matrix (
 /-! ### 2. Tuple-to-Matrix Exponent Aggregation and Inverse Disaggregation -/
 
 /-- Computable decidability of `IsSeqPerm` via symbol multiplicities (`seqMult`). -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsSeqPerm {d n : ℕ} (u v : Fin d → Fin n) : Decidable (IsSeqPerm u v) :=
   decidable_of_iff (∀ k : Fin n, seqMult k u = seqMult k v)
     (isSeqPerm_iff_forall_seqMult_eq u v).symm
 
 /-- Exponent matrix $A = (a_{r s})$ counting occurrences of $(r, s)$ in $(i_h, j_h)_{h < m}$
-(`CollinsMatsumoto20251024.tex:478-490`). -/
+(`sigma26-077.tex:465-475`). -/
+@[nolint defsWithUnderscore]
 def tupleExpMatrix {m n : ℕ} (i j : Fin m → Fin n) : Matrix (Fin n) (Fin n) ℕ :=
   Matrix.of fun r s ↦ (Finset.univ.filter fun h : Fin m ↦ i h = r ∧ j h = s).card
 
@@ -404,7 +403,7 @@ theorem exists_tupleExpMatrix_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) :
     have hs : s' = s := by rw [← hh.2.2, he]
     subst hr hs; exact ⟨t, Finset.mem_univ _, by rw [← he, e.symm_apply_apply]⟩
 
-/-! ### 3. Sequence Moment Formula and Equivalence (`L489`) -/
+/-! ### 3. Sequence Moment Formula and Equivalence (`sigma26-077.tex:475`) -/
 
 private lemma isSeqPerm_append_iff_tupleExpMatrix_balanced {m l n : ℕ}
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n) :
@@ -449,7 +448,7 @@ private lemma sequence_moment_rhs_eq_tupleExpMatrix_rhs {m l n : ℕ} (hn : 1 �
       fun hb ↦ hperm ((isSeqPerm_append_iff_tupleExpMatrix_balanced i j i' j').mpr hb)
     rw [ite_eq_right hperm, ite_eq_right hnbal]
 
-/-- Non-circular equivalence (`CollinsMatsumoto20251024.tex:489`) between the universal
+/-- Non-circular equivalence (`sigma26-077.tex:475`) between the universal
 index-sequence moment formula and the universal exponent-matrix moment
 formula for any matrix-valued function $P$ on $(\alpha, \mu)$. -/
 theorem forall_sequence_moment_iff_forall_matrix_moment
@@ -493,7 +492,7 @@ theorem forall_sequence_moment_iff_forall_matrix_moment
       ((hmat (tupleExpMatrix i j) (tupleExpMatrix i' j')).trans
         (sequence_moment_rhs_eq_tupleExpMatrix_rhs hn i j i' j').symm)
 
-/-- **Theorem 2.4, unified form** (`\label{thm:momentsP}`, `CollinsMatsumoto20251024.tex:405-426`):
+/-- **Theorem 2.4, unified form** (`sigma26-077.tex:392-413`):
 exact sphere moment of $\prod_{r=1}^m p_{i_r, j_r} \prod_{s=1}^l \overline{p_{i'_s, j'_s}}$. -/
 theorem rankOneDiffMatrix_moment {n m l : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n) :
@@ -513,9 +512,8 @@ theorem rankOneDiffMatrix_moment {n m l : ℕ} (hn : 1 ≤ n)
     (fun x ↦ rankOneDiffMatrix (x : EuclideanSpace ℂ (Fin n)))).mpr
     (rankOneDiffMatrix_moment_matrix hn) m l i j i' j'
 
-/-- **Theorem 2.4, vanishing part** (`\label{thm:momentsP}`,
-`CollinsMatsumoto20251024.tex:405-416`): when $\bm{i} \sqcup \bm{j}'$ is not a permutation of
-$\bm{j} \sqcup \bm{i}'$, the sphere moment vanishes. -/
+/-- **Theorem 2.4, vanishing part** (`sigma26-077.tex:392-403`): when $\bm{i} \sqcup \bm{j}'$ is
+not a permutation of $\bm{j} \sqcup \bm{i}'$, the sphere moment vanishes. -/
 theorem rankOneDiffMatrix_moment_eq_zero_of_not_isSeqPerm {n m l : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n)
     (hnot : ¬ IsSeqPerm (Fin.append i j') (Fin.append j i')) :
@@ -526,9 +524,8 @@ theorem rankOneDiffMatrix_moment_eq_zero_of_not_isSeqPerm {n m l : ℕ} (hn : 1 
         ∂uniformSphereMeasure (EuclideanSpace ℂ (Fin n)) = 0 := by
   rw [rankOneDiffMatrix_moment hn, ite_eq_right hnot]
 
-/-- **Theorem 2.4, surviving value** (`\label{thm:momentsP}`,
-`CollinsMatsumoto20251024.tex:417-426`): closed-form sphere moment when $\bm{i} \sqcup \bm{j}'$ is
-a permutation of $\bm{j} \sqcup \bm{i}'$. -/
+/-- **Theorem 2.4, surviving value** (`sigma26-077.tex:404-413`): closed-form sphere moment when
+$\bm{i} \sqcup \bm{j}'$ is a permutation of $\bm{j} \sqcup \bm{i}'$. -/
 theorem rankOneDiffMatrix_moment_eq_of_isSeqPerm {n m l : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n)
     (hperm : IsSeqPerm (Fin.append i j') (Fin.append j i')) :
@@ -543,9 +540,8 @@ theorem rankOneDiffMatrix_moment_eq_of_isSeqPerm {n m l : ℕ} (hn : 1 ≤ n)
           (risingFactorial (n : ℂ) m * risingFactorial (n : ℂ) l)) := by
   rw [rankOneDiffMatrix_moment hn, ite_eq_left hperm]
 
-/-- **Theorem 2.4, combined surviving form** (`\label{thm:momentsP}`,
-`CollinsMatsumoto20251024.tex:417-426`): records both multiplicity equality and the closed-form
-sphere moment. -/
+/-- **Theorem 2.4, combined surviving form** (`sigma26-077.tex:404-413`): records both
+multiplicity equality and the closed-form sphere moment. -/
 theorem rankOneDiffMatrix_moment_of_isSeqPerm {n m l : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n)
     (hperm : IsSeqPerm (Fin.append i j') (Fin.append j i')) :
@@ -562,7 +558,7 @@ theorem rankOneDiffMatrix_moment_of_isSeqPerm {n m l : ℕ} (hn : 1 ≤ n)
   ⟨(isSeqPerm_iff_forall_seqMult_eq _ _).mp hperm,
     rankOneDiffMatrix_moment_eq_of_isSeqPerm hn i j i' j' hperm⟩
 
-/-! ### 4. Introduction Example (`L232-235`) and Example 2.5 (`L431-473`) -/
+/-! ### 4. Intro Example (`sigma26-077.tex:229-232`) & Example 2.5 (`sigma26-077.tex:417-459`) -/
 
 private lemma integral_sphere_congr {n : ℕ}
     {f : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1 → ℂ}
@@ -581,7 +577,7 @@ private lemma seqMult_vecEmpty {n : ℕ} (k : Fin n) : seqMult k ![] = 0 := by s
   rw [seqMult_def, seqMult_def, Finset.card_filter, Finset.card_filter, Fin.sum_univ_succ]
   simp; by_cases hak : a = k <;> simp [hak]
 
-/-- Prefix diagonal norm-square moment (`CollinsMatsumoto20251024.tex:232-235`): for $k < n$,
+/-- Prefix diagonal norm-square moment (`sigma26-077.tex:229-232`): for $k < n$,
 $\mathbb{E}[|p_{11} \cdots p_{kk}|^2] = 2^k / \prod_{j=0}^{k-1} (n + j)^2$. -/
 theorem rankOneDiffMatrix_diag_prefix_norm_sq_moment {n k : ℕ} (hkn : k < n) :
     ∫ x : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1,
@@ -625,7 +621,7 @@ theorem rankOneDiffMatrix_diag_prefix_norm_sq_moment {n k : ℕ} (hkn : k < n) :
     exact Finset.prod_congr rfl fun j _ ↦ (sq _).symm
   rw [hprod, hlast_zero, risingFactorial_zero, hden, mul_one_div]
 
-/-- **Example 2.5 (1)** (`CollinsMatsumoto20251024.tex:433-446`): for $n > 1$, both
+/-- **Example 2.5 (1)** (`sigma26-077.tex:419-432`): for $n > 1$, both
 $\mathbb{E}[|p_{11}|^4 |p_{nn}|^2]$ and
 $\mathbb{E}[p_{11}^2 p_{nn} \overline{p_{11}}^2 \overline{p_{nn}}]$ equal
 $24 / (n(n+1)(n+2)^2)$. -/
@@ -679,7 +675,7 @@ theorem rankOneDiffMatrix_example_one {n : ℕ} (hn : 1 < n) :
   rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, ofReal_norm_sq_eq_mul_conj, ofReal_norm_sq_eq_mul_conj]
   ring
 
-/-- **Example 2.5 (2)** (`CollinsMatsumoto20251024.tex:447-458`): for $n > 2$,
+/-- **Example 2.5 (2)** (`sigma26-077.tex:433-444`): for $n > 2$,
 $\mathbb{E}[p_{12}^2 p_{n1}^2 p_{nn}^3 \overline{p_{n2}}^2] = 4 / (n(n+1)(n+5)(n+6))$. -/
 theorem rankOneDiffMatrix_example_two {n : ℕ} (hn : 2 < n) :
     let i₀ : Fin n := ⟨0, by omega⟩; let i₁ : Fin n := ⟨1, by omega⟩
@@ -732,7 +728,7 @@ theorem rankOneDiffMatrix_example_two {n : ℕ} (hn : 2 < n) :
     natCast_add_ne_zero (c := 1) (by omega), natCast_add_ne_zero (c := 5) (by omega),
     natCast_add_ne_zero (c := 6) (by omega)]
 
-/-- **Example 2.5 (3)** (`CollinsMatsumoto20251024.tex:459-471`): for $n > 3$,
+/-- **Example 2.5 (3)** (`sigma26-077.tex:445-457`): for $n > 3$,
 $\mathbb{E}[p_{12} p_{21} p_{nn}^4 \overline{p_{33}}^2 \overline{p_{nn}}^3] =
 2(n+6) / (n(n+1)(n+2)(n+3)(n+4))$. -/
 theorem rankOneDiffMatrix_example_three {n : ℕ} (hn : 3 < n) :

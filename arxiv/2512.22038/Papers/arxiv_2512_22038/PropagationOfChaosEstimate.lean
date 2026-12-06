@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wataru Nozawa, "Mean-Field Analysis and Optimal
-   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038,
+   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038v1,
    https://arxiv.org/abs/2512.22038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,11 +17,9 @@ import PaperLib.MeasureTheory.OptimalTransport.BirkhoffMatching
 /-!
 # Quantitative Finite-Horizon Propagation of Chaos Estimate
 
-Formalization of exchangeability preservation and Proposition `\ref{prop:quant_poc}`
-(`\eqref{eq:quant_poc_bound}`) under Assumption `\ref{ass:poc_checklist}`
-(`\eqref{eq:poc_lipschitz}`) in Appendix `\ref{app:propagation_of_chaos}` of Wataru Nozawa,
-*Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System*
-(`arXiv:2512.22038`, `main_1225.tex`).
+Formalization of exchangeability preservation and Proposition A.5 (Eq. (37)) under Assumption A.3
+(Eq. (34)) in Appendix A.3 of Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a Dynamic
+Rating and Matchmaking System* (`arXiv:2512.22038v1`, `main_1225.tex`).
 
 ## Main declarations (`Papers.arxiv_2512_22038.MeanFieldRating`)
 
@@ -36,10 +34,9 @@ Formalization of exchangeability preservation and Proposition `\ref{prop:quant_p
 ## Source correspondence
 
 * `main_1225.tex`:
-  * Appendix `\ref{app:propagation_of_chaos}`, `\eqref{eq:poc_update}`, `\eqref{eq:poc_nonlinear}`,
-    Assumption `\ref{ass:poc_checklist}` (`\eqref{eq:poc_lipschitz}`), and Proposition
-    `\ref{prop:quant_poc}` (`\eqref{eq:quant_poc_bound}`, lines 1170–1280):
-    `isSymmetricMeasure_map_particleTraj`, `quant_propagation_of_chaos`.
+  * Appendix A.3, Eqs. (31)–(32), Assumption A.3 (Eq. (34)), and Proposition A.5
+    (Eq. (37), lines 1170–1280): `isSymmetricMeasure_map_particleTraj`,
+    `quant_propagation_of_chaos`.
 
 ## Formalization Notes
 
@@ -73,7 +70,7 @@ private lemma particleTraj_eq_particleTrajDet {Ω Ξ : Type*} {N T : ℕ}
     (ε : Ω → Fin T → Fin N → Ξ) (t : ℕ) (i : Fin N) (ω : Ω) :
     particleTraj Φ Z₀ ε t i ω = particleTrajDet Φ (Z₀ ω) (ε ω) t i := by
   induction t generalizing i with
-  | zero => rfl
+  | zero => rw [particleTraj_zero]; rfl
   | succ t ih =>
     by_cases h : t < T
     · rw [particleTraj_succ_of_lt Φ Z₀ ε h]
@@ -917,14 +914,13 @@ private lemma lintegral_one_step_lip {Ξ : Type*} [MeasurableSpace Ξ] {N T : �
     simp [Function.comp_def, swap1, Z_pre, eqv, piSplitEquiv, hZ_eq]
   rwa [h1_back, h2_back] at hbound
 
-/-- **Proposition `prop:quant_poc` (`\eqref{eq:quant_poc_bound}`)**:
+/-- **Proposition A.5 (Eq. (37))**:
 For every finite horizon `T` and `L²`-Lipschitz constant `C_Φ ≥ 0`, there exists a constant
 `C_T ≥ 0` depending **only** on `T` and `C_Φ` (in particular, independent of `N`, the probability
 space, the initial configuration, and the noise laws) such that for every `N > 0`, every
-interacting `N`-particle trajectory `\eqref{eq:poc_update}` with independent exogenous noises and
-finite initial `W₂²` discrepancy, and every nonlinear McKean–Vlasov law sequence
-`\eqref{eq:poc_nonlinear}` satisfying Assumption `\ref{ass:poc_checklist}`
-(`\eqref{eq:poc_lipschitz}`),
+interacting `N`-particle trajectory (Eq. (31)) with independent exogenous noises and
+finite initial `W₂²` discrepancy, and every nonlinear McKean–Vlasov law sequence (Eq. (32))
+satisfying Assumption A.3 (Eq. (34)),
 `𝔼[W₂²(μ_t^N, μ_t)] ≤ C_T * (𝔼[W₂²(μ_0^N, μ_0)] + α_N(T))` for all `0 ≤ t ≤ T`. -/
 theorem quant_propagation_of_chaos.{u, v} (T : ℕ) {C_Φ : ℝ} (hC_Φ : 0 ≤ C_Φ) :
     ∃ C_T : ℝ, 0 ≤ C_T ∧

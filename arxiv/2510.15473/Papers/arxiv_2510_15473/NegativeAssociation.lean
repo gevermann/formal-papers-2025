@@ -40,8 +40,7 @@ sequence `M` and fair mutually independent shuffling coins. All proofs use stand
 
 ## Source correspondence
 
-* Section 4.1, Equations `\eqref{eq:Z-Mar}`–`\eqref{eq:corr}` in
-  `Camera-Ready-arXiv-long.tex`.
+* Section 4.1, Equations (5.1)–(5.4) (`Camera-Ready-arXiv-long.tex:988-1044`).
 -/
 
 public section

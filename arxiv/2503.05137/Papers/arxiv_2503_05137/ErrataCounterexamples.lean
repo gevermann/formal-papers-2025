@@ -74,7 +74,7 @@ All six counterexamples in this module are formally verified counterexamples to 
 unqualified statements in `arXiv:2503.05137v2`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Topology
 open Filter Finset ProbabilityTheory
@@ -1224,5 +1224,9 @@ theorem erratum_example2_bradleyTerry_star :
     norm_num [Fin.sum_univ_three]
 
 end Counterexample3
+
+attribute [nolint defsWithUnderscore] cex1aP cex1aPert cex1bP cex1bPert cexGamma cex2aP cex2aQ
+  cex2aClasses cex2aPert cex1bClasses cex2bQ1 cex2bQ2 cex2cClasses cex2cStar cex2cQ cex2cQOut
+  cex3Weight cex3TotalWeight cex3P cex3Leaves cex3UnadjustedSum
 
 end Papers.arxiv_2503_05137

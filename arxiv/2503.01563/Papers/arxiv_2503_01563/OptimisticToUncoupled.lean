@@ -18,14 +18,14 @@ import Papers.arxiv_2503_01563.CramerVertex
 /-!
 # Exact-Penalty Equivalence for Coupled Optimistic Linear Bilevel Optimization
 
-Proves Theorem 3.4 (`\label{thm:owcc-to-o-wo-cc}`, citing Corollary 2.3 in Henke, Lefebvre, Schmidt,
-and Thürauf, *Optimization Letters* 19(3):689–697, 2025) from Section 3.2 of `arXiv:2503.01563v3`:
-for every rational `CoupledOptimisticBilevel` instance `P` satisfying standing assumptions
-(i)–(iii), admitting a bilevel-feasible leader decision (`∃ x, P.toReal.IsFeasible x`), and
-satisfying uncoupled lower boundedness (`hunc_bdd`), there exists `κ : ℚ` with `0 < κ` and
-`ratEntryBitSize κ ≤ 32 * P.bitSize ^ 3 + 12` such that `P.toReal` and
-`(penalizedCoupledOptimistic P κ).toReal` share identical global optima and real / extended-real
-optimal values, proved under standard Lean axioms.
+Proves Theorem 3.4 (`opt-w-cc-to-opt-wo-cc.tex:12-38`, citing Corollary 2.3 in Henke, Lefebvre,
+Schmidt, and Thürauf, *Optimization Letters* 19(3):689–697, 2025) from Section 3.2 of
+`arXiv:2503.01563v3`: for every rational `CoupledOptimisticBilevel` instance `P` satisfying
+standing assumptions (i)–(iii), admitting a bilevel-feasible leader decision
+(`∃ x, P.toReal.IsFeasible x`), and satisfying uncoupled lower boundedness (`hunc_bdd`), there
+exists `κ : ℚ` with `0 < κ` and `ratEntryBitSize κ ≤ 32 * P.bitSize ^ 3 + 12` such that
+`P.toReal` and `(penalizedCoupledOptimistic P κ).toReal` share identical global optima and real /
+extended-real optimal values, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,8 +35,9 @@ optimal values, proved under standard Lean axioms.
 
 Anchored to `opt-w-cc-to-opt-wo-cc.tex` (`arXiv:2503.01563v3`,
 2026-05-07):
-- `\label{thm:owcc-to-o-wo-cc}` (citing Corollary 2.3 in Henke, Lefebvre, Schmidt, and Thürauf,
-  *Optimization Letters* 19(3):689–697, 2025): `exists_poly_penalty_coupledOptimistic_eq`.
+- Theorem 3.4 (`opt-w-cc-to-opt-wo-cc.tex:12-38`, citing Corollary 2.3 in Henke, Lefebvre,
+  Schmidt, and Thürauf, *Optimization Letters* 19(3):689–697, 2025):
+  `exists_poly_penalty_coupledOptimistic_eq`.
 
 ## Formalization notes
 
@@ -50,7 +51,7 @@ KKT polyhedral pieces are bounded below. See `Papers/arxiv_2503_01563/README.md`
 (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01563
 

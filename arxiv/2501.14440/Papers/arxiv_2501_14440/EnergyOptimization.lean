@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 /-!
 # Balanced Weights and Minimum-Energy Factorization
 
-Formalization of Section 4 (`\label{sec:min_energy}`, lines 531–598) of
+Formalization of Section 4 (lines 531–598) of
 `A07_paper1.tex` (`arXiv:2501.14440v1`) — Parts A and B (gradient
 flow convergence to the minimum-energy factorization is formalized in
 `Papers/arxiv_2501_14440/BalancedFlow.lean`):
@@ -49,7 +49,7 @@ flow convergence to the minimum-energy factorization is formalized in
 ## Source correspondence
 
 Corresponds to `A07_paper1.tex` (`arXiv:2501.14440v1`),
-Section 4 (`\label{sec:min_energy}`, lines 531–598).
+Section 4 (lines 531–598).
 -/
 
 public section

@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 
 This module implements and verifies:
 
-* **Algorithm 1** (`algSlprM`, repaired from `\label{alg:slpr}`, `main.tex:267–289`): computes the
+* **Algorithm 1** (`algSlprM`, repaired from `main.tex:267–289`): computes the
   exact `SBPR`, `SAPR`, and `SLPR` arrays in `O(n)` time and `O(n)` words (fixing `main.tex:273`
   from `LCPr[i]` to `i` and guarding the first/last-run `else` branches at `main.tex:276, 283`).
 * **Shared Linear Preprocessing** (`preprocM`, `main.tex:344–349, 412–417`): constructs `saRev`,
@@ -634,7 +634,7 @@ private theorem getElem_slprCombineM_spec {α : Type*} [LinearOrder α] (T : Lis
     · rw [getElem_set!_self' arr v (by omega)]; exact hv
     · rw [getElem_set!_ne' arr v (by omega) (by omega)]; exact hdone m hm hlt
 
-/-- **Algorithm 1** (`\label{alg:slpr}`, `main.tex:267–289`, with the repairs at lines 273, 276,
+/-- **Algorithm 1** (`main.tex:267–289`, with the repairs at lines 273, 276,
 and 283): computes the exact `SLPR` array from `BWTr` and `LCPr` in `O(n)` time and `O(n)` words. -/
 def algSlprM {α : Type*} [DecidableEq α] (bwt : Array α) (lcp : Array ℕ) :
     TimeM ResourceCost (Array ℕ) := do

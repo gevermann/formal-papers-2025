@@ -12,9 +12,6 @@ module
 
 public import PaperLib.Optimization.TrustRegion.ProjectedGradient
 public import PaperLib.Optimization.Control.Riccati.Basic
-public import PaperLib.Optimization.Control.Riccati.Doubling
-public import PaperLib.Optimization.Control.Riccati.FiniteHorizon
-public import PaperLib.Optimization.Control.Riccati.InfiniteHorizon
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 
 import Mathlib.Analysis.Convex.Continuous
@@ -109,23 +106,22 @@ properties for Gibson and Acharya (`arXiv:2501.04572v1`), formalized under stand
 
 ## Source correspondence
 
-- Section 1, Definition 1, Equation (1) (`\label{eq:reg}`,
-  `main.tex`, lines 118–123):
+- Section 1, Definition 1, Equation (1) (`main.tex`, lines 118–123):
   `regretAgainst`, `regret`, `IsOptimalComparator`, `finset_Icc_one_succ`, `sum_Icc_one_succ`,
   `regretAgainst_zero`, `regret_zero`, `regretAgainst_succ`,
   `regret_eq_regretAgainst_of_isOptimalComparator`, `exists_isOptimalComparator_of_isCompact`,
   `exists_isOptimalComparator_of_convexOn`.
-- Section 1, Equations (2)–(4) (`\label{g:1}`, lines 130–134) and
-  Section 3, Equation (12) (`\label{sig}`, lines 288–290):
+- Section 1, Equations (2)–(4) (lines 130–134) and
+  Section 3, Equation (11) (lines 288–290):
   `gdStep`, `IsGdTraj`, `projGdStep`, `IsProjGdTraj`, `projGdStep_mem`,
   `IsProjGdTraj.mem_of_one_le`, `sigmaModGain`, `sigmaModGain_of_mem`,
   `sigmaModGain_of_notMem`, `sigmaModGain_nonneg`, `leakyGdStep`, `IsLeakyGdTraj`.
-- Section 3, Equations (6)–(8) and (11) (`\label{eq:regy}`, lines 230–237, 284–286):
+- Section 3, Equations (5)–(7) and (10) (lines 230–237, 284–286):
   `linearModelOutput`, `linearModelOutput_eq_dotProduct`, `disturbedLinearModelOutput`,
   `sqHalfLoss`, `adaptiveLearningRate`, `adaptiveLearningRate_pos`,
   `adaptiveLearningRate_nonneg`, `adaptiveLearningRate_le_div_m`, `hasGradientAt_sqHalfLoss`,
   `gradient_sqHalfLoss`, `differentiableAt_sqHalfLoss`, `convexOn_sqHalfLoss`.
-- Section 4 (`\label{sec:oac}`, lines 314–321):
+- Section 4 (lines 314–321):
   `lqrLinearStep`, `lqrStageCost`, `lqrStageCost_nonneg`, `lqrFiniteCost_eq_sum_lqrStageCost`.
 
 ## Formalization Notes
@@ -133,7 +129,7 @@ properties for Gibson and Acharya (`arXiv:2501.04572v1`), formalized under stand
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -166,7 +162,7 @@ noncomputable def regretAgainst {E : Type*} (ℓ : ℕ → E → ℝ) (θhat : �
 /-- Definitional unfolding of `regretAgainst`. -/
 theorem regretAgainst_def {E : Type*} (ℓ : ℕ → E → ℝ) (θhat : ℕ → E) (θbar : E) (T : ℕ) :
     regretAgainst ℓ θhat θbar T =
-      ∑ t ∈ Finset.Icc 1 T, ℓ t (θhat t) - ∑ t ∈ Finset.Icc 1 T, ℓ t θbar := rfl
+      ∑ t ∈ Finset.Icc 1 T, ℓ t (θhat t) - ∑ t ∈ Finset.Icc 1 T, ℓ t θbar := by rfl
 
 /-- Online regret of `θhat` over discrete times `t ∈ {1, …, T}` relative to the best fixed
 comparator in `Θ`. -/
@@ -176,7 +172,7 @@ noncomputable def regret {E : Type*} (ℓ : ℕ → E → ℝ) (Θ : Set E) (θh
 /-- Definitional unfolding of `regret`. -/
 theorem regret_def {E : Type*} (ℓ : ℕ → E → ℝ) (Θ : Set E) (θhat : ℕ → E) (T : ℕ) :
     regret ℓ Θ θhat T =
-      ∑ t ∈ Finset.Icc 1 T, ℓ t (θhat t) - sInf ((fun θ ↦ ∑ t ∈ Finset.Icc 1 T, ℓ t θ) '' Θ) :=
+      ∑ t ∈ Finset.Icc 1 T, ℓ t (θhat t) - sInf ((fun θ ↦ ∑ t ∈ Finset.Icc 1 T, ℓ t θ) '' Θ) := by
   rfl
 
 /-- Predicate stating that `θbar` belongs to `Θ` and minimizes the cumulative loss
@@ -187,13 +183,13 @@ def IsOptimalComparator {E : Type*} (ℓ : ℕ → E → ℝ) (Θ : Set E) (T : 
 /-- Definitional unfolding of `IsOptimalComparator`. -/
 theorem isOptimalComparator_def {E : Type*} (ℓ : ℕ → E → ℝ) (Θ : Set E) (T : ℕ) (θbar : E) :
     IsOptimalComparator ℓ Θ T θbar =
-      (θbar ∈ Θ ∧ IsMinOn (fun θ ↦ ∑ t ∈ Finset.Icc 1 T, ℓ t θ) Θ θbar) := rfl
+      (θbar ∈ Θ ∧ IsMinOn (fun θ ↦ ∑ t ∈ Finset.Icc 1 T, ℓ t θ) Θ θbar) := by rfl
 
 /-- Characterization of `IsOptimalComparator`. -/
 @[simp, grind =]
 theorem isOptimalComparator_iff {E : Type*} {ℓ : ℕ → E → ℝ} {Θ : Set E} {T : ℕ} {θbar : E} :
     IsOptimalComparator ℓ Θ T θbar ↔
-      θbar ∈ Θ ∧ IsMinOn (fun θ ↦ ∑ t ∈ Finset.Icc 1 T, ℓ t θ) Θ θbar := Iff.rfl
+      θbar ∈ Θ ∧ IsMinOn (fun θ ↦ ∑ t ∈ Finset.Icc 1 T, ℓ t θ) Θ θbar := by rfl
 
 /-- At horizon `T = 0`, `regretAgainst` vanishes. -/
 @[simp]
@@ -284,7 +280,7 @@ noncomputable def sigmaModGain {E : Type*} (Θ : Set E) (σ : ℝ) (θ : E) : �
 
 /-- Definitional unfolding of `sigmaModGain`. -/
 theorem sigmaModGain_def {E : Type*} (Θ : Set E) (σ : ℝ) (θ : E) :
-    sigmaModGain Θ σ θ = @ite ℝ (θ ∈ Θ) (Classical.propDecidable _) 0 σ := rfl
+    sigmaModGain Θ σ θ = @ite ℝ (θ ∈ Θ) (Classical.propDecidable _) 0 σ := by rfl
 
 /-- Inside `Θ`, `sigmaModGain Θ σ θ` vanishes. -/
 @[simp, grind =]
@@ -318,7 +314,7 @@ noncomputable def gdStep (ℓ : E → ℝ) (η : ℝ) (θ : E) : E :=
 
 /-- Definitional unfolding of `gdStep`. -/
 theorem gdStep_def (ℓ : E → ℝ) (η : ℝ) (θ : E) :
-    gdStep ℓ η θ = θ - η • gradient ℓ θ := rfl
+    gdStep ℓ η θ = θ - η • gradient ℓ θ := by rfl
 
 /-- Predicate stating that `θhat` follows unconstrained gradient descent updates for `t ≥ 1`. -/
 def IsGdTraj (ℓ : ℕ → E → ℝ) (η : ℕ → ℝ) (θhat : ℕ → E) : Prop :=
@@ -326,12 +322,12 @@ def IsGdTraj (ℓ : ℕ → E → ℝ) (η : ℕ → ℝ) (θhat : ℕ → E) : 
 
 /-- Definitional unfolding of `IsGdTraj`. -/
 theorem isGdTraj_def (ℓ : ℕ → E → ℝ) (η : ℕ → ℝ) (θhat : ℕ → E) :
-    IsGdTraj ℓ η θhat = (∀ t : ℕ, 1 ≤ t → θhat (t + 1) = gdStep (ℓ t) (η t) (θhat t)) := rfl
+    IsGdTraj ℓ η θhat = (∀ t : ℕ, 1 ≤ t → θhat (t + 1) = gdStep (ℓ t) (η t) (θhat t)) := by rfl
 
 /-- Characterization of `IsGdTraj`. -/
 @[simp, grind =]
 theorem isGdTraj_iff {ℓ : ℕ → E → ℝ} {η : ℕ → ℝ} {θhat : ℕ → E} :
-    IsGdTraj ℓ η θhat ↔ ∀ t : ℕ, 1 ≤ t → θhat (t + 1) = gdStep (ℓ t) (η t) (θhat t) := Iff.rfl
+    IsGdTraj ℓ η θhat ↔ ∀ t : ℕ, 1 ≤ t → θhat (t + 1) = gdStep (ℓ t) (η t) (θhat t) := by rfl
 
 /-- Single projected gradient descent update `Optimization.metricProj Θ (θ - η • gradient ℓ θ)`. -/
 noncomputable def projGdStep (Θ : Set E) (ℓ : E → ℝ) (η : ℝ) (θ : E) : E :=
@@ -339,14 +335,14 @@ noncomputable def projGdStep (Θ : Set E) (ℓ : E → ℝ) (η : ℝ) (θ : E) 
 
 /-- Definitional unfolding of `projGdStep`. -/
 theorem projGdStep_def (Θ : Set E) (ℓ : E → ℝ) (η : ℝ) (θ : E) :
-    projGdStep Θ ℓ η θ = Optimization.metricProj Θ (θ - η • gradient ℓ θ) := rfl
+    projGdStep Θ ℓ η θ = Optimization.metricProj Θ (θ - η • gradient ℓ θ) := by rfl
 
 /-- Every projected gradient descent step lands inside `Θ` when `Θ` is nonempty, closed, and
 convex. -/
 theorem projGdStep_mem {Θ : Set E} (hne : Θ.Nonempty) (hclosed : IsClosed Θ)
     (hconv : Convex ℝ Θ) (ℓ : E → ℝ) (η : ℝ) (θ : E) :
-    projGdStep Θ ℓ η θ ∈ Θ :=
-  Optimization.metricProj_mem hne hclosed hconv (θ - η • gradient ℓ θ)
+    projGdStep Θ ℓ η θ ∈ Θ := by
+  exact Optimization.metricProj_mem hne hclosed hconv (θ - η • gradient ℓ θ)
 
 /-- Predicate stating that `θhat` follows projected gradient descent updates onto `Θ` for
 `t ≥ 1`. -/
@@ -356,13 +352,13 @@ def IsProjGdTraj (Θ : Set E) (ℓ : ℕ → E → ℝ) (η : ℕ → ℝ) (θha
 /-- Definitional unfolding of `IsProjGdTraj`. -/
 theorem isProjGdTraj_def (Θ : Set E) (ℓ : ℕ → E → ℝ) (η : ℕ → ℝ) (θhat : ℕ → E) :
     IsProjGdTraj Θ ℓ η θhat =
-      (∀ t : ℕ, 1 ≤ t → θhat (t + 1) = projGdStep Θ (ℓ t) (η t) (θhat t)) := rfl
+      (∀ t : ℕ, 1 ≤ t → θhat (t + 1) = projGdStep Θ (ℓ t) (η t) (θhat t)) := by rfl
 
 /-- Characterization of `IsProjGdTraj`. -/
 @[simp, grind =]
 theorem isProjGdTraj_iff {Θ : Set E} {ℓ : ℕ → E → ℝ} {η : ℕ → ℝ} {θhat : ℕ → E} :
     IsProjGdTraj Θ ℓ η θhat ↔
-      ∀ t : ℕ, 1 ≤ t → θhat (t + 1) = projGdStep Θ (ℓ t) (η t) (θhat t) := Iff.rfl
+      ∀ t : ℕ, 1 ≤ t → θhat (t + 1) = projGdStep Θ (ℓ t) (η t) (θhat t) := by rfl
 
 /-- Invariance of a closed convex constraint set `Θ` along any projected gradient descent
 trajectory initialized in `Θ` at `t = 1`. -/
@@ -382,7 +378,7 @@ noncomputable def leakyGdStep (ℓ : E → ℝ) (η σt : ℝ) (θ : E) : E :=
 
 /-- Definitional unfolding of `leakyGdStep`. -/
 theorem leakyGdStep_def (ℓ : E → ℝ) (η σt : ℝ) (θ : E) :
-    leakyGdStep ℓ η σt θ = θ - η • gradient ℓ θ - σt • θ := rfl
+    leakyGdStep ℓ η σt θ = θ - η • gradient ℓ θ - σt • θ := by rfl
 
 /-- Predicate stating that `θhat` follows leaky-integrator gradient descent with switching gain
 `sigmaModGain Θ σ (θhat t)` for `t ≥ 1`. -/
@@ -394,14 +390,14 @@ def IsLeakyGdTraj (Θ : Set E) (ℓ : ℕ → E → ℝ) (η : ℕ → ℝ) (σ 
 theorem isLeakyGdTraj_def (Θ : Set E) (ℓ : ℕ → E → ℝ) (η : ℕ → ℝ) (σ : ℝ) (θhat : ℕ → E) :
     IsLeakyGdTraj Θ ℓ η σ θhat =
       (∀ t : ℕ, 1 ≤ t →
-        θhat (t + 1) = leakyGdStep (ℓ t) (η t) (sigmaModGain Θ σ (θhat t)) (θhat t)) := rfl
+        θhat (t + 1) = leakyGdStep (ℓ t) (η t) (sigmaModGain Θ σ (θhat t)) (θhat t)) := by rfl
 
 /-- Characterization of `IsLeakyGdTraj`. -/
 @[simp, grind =]
 theorem isLeakyGdTraj_iff {Θ : Set E} {ℓ : ℕ → E → ℝ} {η : ℕ → ℝ} {σ : ℝ} {θhat : ℕ → E} :
     IsLeakyGdTraj Θ ℓ η σ θhat ↔
       ∀ t : ℕ, 1 ≤ t →
-        θhat (t + 1) = leakyGdStep (ℓ t) (η t) (sigmaModGain Θ σ (θhat t)) (θhat t) := Iff.rfl
+        θhat (t + 1) = leakyGdStep (ℓ t) (η t) (sigmaModGain Θ σ (θhat t)) (θhat t) := by rfl
 
 end GradientDescent
 
@@ -415,7 +411,7 @@ noncomputable def linearModelOutput {n : ℕ} (θ x : EuclideanSpace ℝ (Fin n)
 
 /-- Definitional unfolding of `linearModelOutput`. -/
 theorem linearModelOutput_def {n : ℕ} (θ x : EuclideanSpace ℝ (Fin n)) :
-    linearModelOutput θ x = ⟪θ, x⟫_ℝ := rfl
+    linearModelOutput θ x = ⟪θ, x⟫_ℝ := by rfl
 
 /-- Identification of `linearModelOutput θ x` with the coordinate dot product `θ.ofLp ⬝ᵥ x.ofLp`. -/
 theorem linearModelOutput_eq_dotProduct {n : ℕ} (θ x : EuclideanSpace ℝ (Fin n)) :
@@ -429,7 +425,7 @@ noncomputable def disturbedLinearModelOutput {n : ℕ} (θ x : EuclideanSpace �
 
 /-- Definitional unfolding of `disturbedLinearModelOutput`. -/
 theorem disturbedLinearModelOutput_def {n : ℕ} (θ x : EuclideanSpace ℝ (Fin n)) (d : ℝ) :
-    disturbedLinearModelOutput θ x d = ⟪θ, x⟫_ℝ + d := rfl
+    disturbedLinearModelOutput θ x d = ⟪θ, x⟫_ℝ + d := by rfl
 
 /-- Half-squared prediction loss `(1 / 2) * (⟪θ, x⟫_ℝ - y) ^ 2` for linear regression. -/
 noncomputable def sqHalfLoss {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (y : ℝ)
@@ -439,7 +435,7 @@ noncomputable def sqHalfLoss {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (y : ℝ
 /-- Definitional unfolding of `sqHalfLoss`. -/
 theorem sqHalfLoss_def {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (y : ℝ)
     (θ : EuclideanSpace ℝ (Fin n)) :
-    sqHalfLoss x y θ = (1 / 2 : ℝ) * (⟪θ, x⟫_ℝ - y) ^ 2 := rfl
+    sqHalfLoss x y θ = (1 / 2 : ℝ) * (⟪θ, x⟫_ℝ - y) ^ 2 := by rfl
 
 /-- Feature-normalized adaptive learning rate `α / (m + ⟪x, x⟫_ℝ)`. -/
 noncomputable def adaptiveLearningRate {n : ℕ} (α m : ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -447,25 +443,25 @@ noncomputable def adaptiveLearningRate {n : ℕ} (α m : ℝ) (x : EuclideanSpac
 
 /-- Definitional unfolding of `adaptiveLearningRate`. -/
 theorem adaptiveLearningRate_def {n : ℕ} (α m : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
-    adaptiveLearningRate α m x = α / (m + ⟪x, x⟫_ℝ) := rfl
+    adaptiveLearningRate α m x = α / (m + ⟪x, x⟫_ℝ) := by rfl
 
 /-- Strict positivity of `adaptiveLearningRate α m x` when `0 < α` and `0 < m`. -/
 theorem adaptiveLearningRate_pos {n : ℕ} {α m : ℝ} (hα : 0 < α) (hm : 0 < m)
     (x : EuclideanSpace ℝ (Fin n)) :
-    0 < adaptiveLearningRate α m x :=
-  div_pos hα (add_pos_of_pos_of_nonneg hm real_inner_self_nonneg)
+    0 < adaptiveLearningRate α m x := by
+  exact div_pos hα (add_pos_of_pos_of_nonneg hm real_inner_self_nonneg)
 
 /-- Non-negativity of `adaptiveLearningRate α m x` when `0 ≤ α` and `0 < m`. -/
 theorem adaptiveLearningRate_nonneg {n : ℕ} {α m : ℝ} (hα : 0 ≤ α) (hm : 0 < m)
     (x : EuclideanSpace ℝ (Fin n)) :
-    0 ≤ adaptiveLearningRate α m x :=
-  div_nonneg hα (add_pos_of_pos_of_nonneg hm real_inner_self_nonneg).le
+    0 ≤ adaptiveLearningRate α m x := by
+  exact div_nonneg hα (add_pos_of_pos_of_nonneg hm real_inner_self_nonneg).le
 
 /-- Upper bound `adaptiveLearningRate α m x ≤ α / m` when `0 ≤ α` and `0 < m`. -/
 theorem adaptiveLearningRate_le_div_m {n : ℕ} {α m : ℝ} (hα : 0 ≤ α) (hm : 0 < m)
     (x : EuclideanSpace ℝ (Fin n)) :
-    adaptiveLearningRate α m x ≤ α / m :=
-  div_le_div_of_nonneg_left hα hm (le_add_of_nonneg_right real_inner_self_nonneg)
+    adaptiveLearningRate α m x ≤ α / m := by
+  exact div_le_div_of_nonneg_left hα hm (le_add_of_nonneg_right real_inner_self_nonneg)
 
 /-- Exact Hilbert-space gradient of `sqHalfLoss x y` at `θ`: `(⟪θ, x⟫_ℝ - y) • x`. -/
 theorem hasGradientAt_sqHalfLoss {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (y : ℝ)
@@ -532,7 +528,7 @@ noncomputable def lqrLinearStep {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
 theorem lqrLinearStep_def {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (B : Matrix (Fin n) (Fin m) ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m))
     (w : EuclideanSpace ℝ (Fin n)) :
-    lqrLinearStep A B x u w = WithLp.toLp 2 (A *ᵥ x.ofLp + B *ᵥ u.ofLp + w.ofLp) := rfl
+    lqrLinearStep A B x u w = WithLp.toLp 2 (A *ᵥ x.ofLp + B *ᵥ u.ofLp + w.ofLp) := by rfl
 
 /-- Quadratic LQR stage cost `xᵀ Q x + uᵀ R u` on `EuclideanSpace`. -/
 noncomputable def lqrStageCost {n m : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
@@ -543,7 +539,8 @@ noncomputable def lqrStageCost {n m : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
 /-- Definitional unfolding of `lqrStageCost`. -/
 theorem lqrStageCost_def {n m : ℕ} (Q : Matrix (Fin n) (Fin n) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) :
-    lqrStageCost Q R x u = dotProduct x.ofLp (Q *ᵥ x.ofLp) + dotProduct u.ofLp (R *ᵥ u.ofLp) := rfl
+    lqrStageCost Q R x u =
+      dotProduct x.ofLp (Q *ᵥ x.ofLp) + dotProduct u.ofLp (R *ᵥ u.ofLp) := by rfl
 
 /-- Non-negativity of `lqrStageCost Q R x u` under positive semidefinite weights `Q` and `R`. -/
 theorem lqrStageCost_nonneg {n m : ℕ} {Q : Matrix (Fin n) (Fin n) ℝ}
@@ -564,7 +561,7 @@ theorem lqrFiniteCost_eq_sum_lqrStageCost {n m : ℕ} (A : Matrix (Fin n) (Fin n
         lqrStageCost Q R (WithLp.toLp 2 (Matrix.controlTrajectory A B x₀ u k))
           (WithLp.toLp 2 (u k))) +
       dotProduct (Matrix.controlTrajectory A B x₀ u N)
-        (Pf *ᵥ Matrix.controlTrajectory A B x₀ u N) := rfl
+        (Pf *ᵥ Matrix.controlTrajectory A B x₀ u N) := by rfl
 
 end OnlineAdaptiveControl
 

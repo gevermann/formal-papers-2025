@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203, https://arxiv.org/abs/2501.18203. Original paper
+   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 Formalizes the exact mixed-integer second-order cone programming (`JDPEW-MISOCP`) reformulation of
 the joint extended-warranty bundle design and pricing model (`JDPEW`) from Section 4.1 and the
 problem-scale complexity formulas from Section 4.3 (Table 2) of Chen, Li, Wang, and Ye
-(`arXiv:2501.18203`):
+(`arXiv:2501.18203v1`):
 
 - **Inverse-denominator bounds**: `tLower`, `tUpper`, positivity, ordering, and
   `inv_choiceDenom_mem_Icc`.
@@ -51,22 +51,23 @@ problem-scale complexity formulas from Section 4.3 (Table 2) of Chen, Li, Wang, 
 
 ## Source correspondence
 
-Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203`):
-- Section 4.1: `JDPEW-1`, `JDPEW-2`, McCormick constraints
-  `\eqref{s_start}`–`\eqref{s_end}`, `\eqref{g_start}`–`\eqref{g_end}`,
-  `\eqref{o_start}`–`\eqref{o_end}`, rotated cone `\eqref{wjtj}`, `JDPEW-MISOCP` `\eqref{obj-26}`,
-  bounds `t_j^L` and `t_j^U`, and Proposition 2.
-- Section 4.3 & Table 2: variable
-  and constraint counts for `JDPEW-MISOCP` and ITS Steps 1–2 (Appendix `\label{app:reform}`).
+Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203v1`):
+- Section 4.1 (`IISE-Trans.tex:401–479`): `JDPEW-1`, `JDPEW-2`, McCormick constraints
+  Eqs. (19)–(22) (`IISE-Trans.tex:431–435`), Eqs. (27)–(30) (`IISE-Trans.tex:462–465`),
+  Eqs. (31)–(34) (`IISE-Trans.tex:466–469`), rotated cone Eq. (25) (`IISE-Trans.tex:450–452`),
+  `JDPEW-MISOCP` Eq. (26) (`IISE-Trans.tex:454–459`), bounds `t_j^L` and `t_j^U`
+  (`IISE-Trans.tex:472`), and Proposition 2 (`IISE-Trans.tex:477–479`).
+- Section 4.3 & Table 2 (`IISE-Trans.tex:557–616`): variable and constraint counts for
+  `JDPEW-MISOCP` and ITS Steps 1–2 (Appendix A, `IISE-Trans.tex:967–1080`).
 
 ## Formalization notes
 
 Proposition 2 requires `∀ j, 0 ≤ RHat M j` (together with `HasValidDomain`) for discrete optimality
 equivalence (`prop2_misocp_optimal_implies_jdpew_optimal_of_RHat_nonneg`), and
 `HasTightConicDomain` (`λ_j > 0`, `R̂_j > 0`) for strict tightness `w_j t_j = 1` at every optimum;
-Eqs. `\eqref{o_start}`–`\eqref{o_start}+1` print `o_{jih}` for `o_{ijh}`; and Table 2b prints
-`n^2 + 7mnl + 6mn + 2m + wm` where the structural linear constraint count (excluding variable
-bounds, matching ITS Steps 1–2) is `n^2 + 7mnl + 6mn + n + m + wm`.
+Eqs. (31)–(32) (`IISE-Trans.tex:466–467`) print `o_{jih}` for `o_{ijh}`; and Table 2(b)
+(`IISE-Trans.tex:610`) prints `n^2 + 7mnl + 6mn + 2m + wm` where the structural linear constraint
+count (excluding variable bounds, matching ITS Steps 1–2) is `n^2 + 7mnl + 6mn + n + m + wm`.
 -/
 
 public section
@@ -590,8 +591,8 @@ lemma isJDPEWMISOCPFeasible_def [Fintype 𝒩] [Fintype 𝒲] [Fintype ℒ] (M :
       (∀ j, w j = M.u0 j + ∑ i : 𝒩,
         (VHat M i j * X i j - M.beta j * PHat M i j * (∑ h : ℒ, s i j h * M.disc h))) ∧
       (∀ i j, IsBilinearMcCormick (X i j) (t j) (g i j) (tLower M j) (tUpper M j)) ∧
-      (∀ i j h, IsBilinearMcCormick (s i j h) (t j) (o i j h) (tLower M j) (tUpper M j))) := by
-  rfl
+      (∀ i j h, IsBilinearMcCormick (s i j h) (t j) (o i j h) (tLower M j) (tUpper M j))) :=
+  by rfl
 
 @[simp]
 lemma isJDPEWMISOCPFeasible_iff [Fintype 𝒩] [Fintype 𝒲] [Fintype ℒ] {M : JDPEWParams 𝒩 ℳ 𝒲 ℒ}

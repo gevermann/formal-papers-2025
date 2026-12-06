@@ -35,21 +35,21 @@ Approximate Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v1`)
 
 ## Main declarations
 
-* `shapeS`: trigonometric shape function `S(z) = z - sin(2πz) / (2π)` (`\eqref{St}`), with
+* `shapeS`: trigonometric shape function `S(z) = z - sin(2πz) / (2π)` (Eq. (2.1)), with
   smoothness, integer shift equivariance, strict monotonicity, and derivative bounds.
-* `shapeP`: quintic polynomial shape function `P(z) = z³ (6z² - 15z + 10)` (`\eqref{P-fun}`),
+* `shapeP`: quintic polynomial shape function `P(z) = z³ (6z² - 15z + 10)` (Eq. (2.3)),
   with normalized integral representation `shapeP_eq_integral_div`, rational preservation
   `shapeP_rat` (Remark 2.1), strict monotonicity on `[0, 1]`, and sharp derivative bounds.
 * `gridStep`, `gridGap`, `gridT`, `gridTDelta`, `gapSet`, `intervalSet`, `blockSet`: grid step
-  `h = 1 / N`, gap `δ = 1 / N²`, interlacing nodes, gaps, intervals, and blocks (`\eqref{tjhd}`,
-  `\eqref{1D-P0A}`), plus floor characterization lemmas.
+  `h = 1 / N`, gap `δ = 1 / N²`, interlacing nodes, gaps, intervals, and blocks (Eq. (2.5),
+  Eq. (2.6)), plus floor characterization lemmas.
 
 ## Source correspondence
 
-* `\eqref{St}`, `\eqref{sproperty}`: `shapeS` and its value, monotonicity, and derivative lemmas.
-* `\eqref{P-fun}`, `\eqref{Pproperty}`, Remark 2.1 (`Rmk:PS`): `shapeP`, `shapeP_eq_integral_div`,
+* Eq. (2.1), Eq. (2.2): `shapeS` and its value, monotonicity, and derivative lemmas.
+* Eq. (2.3), Eq. (2.4), Remark 2.1 (`Rmk:PS`): `shapeP`, `shapeP_eq_integral_div`,
   `shapeP_rat`, and derivative bounds.
-* `\eqref{tjhd}`, `\eqref{1D-P0A}`: `gridStep`, `gridGap`, `gridT`, `gridTDelta`, `gapSet`,
+* Eq. (2.5), Eq. (2.6): `gridStep`, `gridGap`, `gridT`, `gridTDelta`, `gapSet`,
   `intervalSet`, `blockSet`.
 
 ## Formalization Notes
@@ -67,6 +67,7 @@ open scoped ContDiff
 /-! ### Trigonometric shape function `S` -/
 
 /-- Smeared-out trigonometric shape function `S(z) = z - sin(2πz) / (2π)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shapeS (z : ℝ) : ℝ :=
   z - Real.sin (2 * Real.pi * z) / (2 * Real.pi)
 
@@ -221,6 +222,7 @@ theorem abs_shapeS_deriv2_le (z : ℝ) : |iteratedDeriv 2 shapeS z| ≤ 2 * Real
 /-! ### Quintic polynomial shape function `P` -/
 
 /-- Quintic polynomial shape function `P(z) = z³ (6z² - 15z + 10)`. -/
+@[nolint defsWithUnderscore]
 def shapeP (z : ℝ) : ℝ :=
   z ^ 3 * (6 * z ^ 2 - 15 * z + 10)
 
@@ -359,6 +361,7 @@ theorem abs_shapeP_deriv2_le {z : ℝ} (hz : z ∈ Icc 0 1) :
 /-! ### Grids, blocks, gaps, and intervals -/
 
 /-- Grid step size `h = 1 / N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gridStep (N : ℕ) : ℝ :=
   1 / (N : ℝ)
 
@@ -367,6 +370,7 @@ theorem gridStep_def : gridStep = fun (N : ℕ) ↦ 1 / (N : ℝ) := by rfl
 theorem gridStep_apply (N : ℕ) : gridStep N = 1 / (N : ℝ) := by rfl
 
 /-- Grid gap size `δ = 1 / N²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gridGap (N : ℕ) : ℝ :=
   1 / ((N : ℝ) ^ 2)
 
@@ -375,6 +379,7 @@ theorem gridGap_def : gridGap = fun (N : ℕ) ↦ 1 / ((N : ℝ) ^ 2) := by rfl
 theorem gridGap_apply (N : ℕ) : gridGap N = 1 / ((N : ℝ) ^ 2) := by rfl
 
 /-- Left grid endpoint `t_j = j * h`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gridT (N : ℕ) (j : ℤ) : ℝ :=
   (j : ℝ) * gridStep N
 
@@ -383,6 +388,7 @@ theorem gridT_def : gridT = fun (N : ℕ) (j : ℤ) ↦ (j : ℝ) * gridStep N :
 theorem gridT_apply (N : ℕ) (j : ℤ) : gridT N j = (j : ℝ) * gridStep N := by rfl
 
 /-- Gap right endpoint `t_j^δ = t_j + δ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gridTDelta (N : ℕ) (j : ℤ) : ℝ :=
   gridT N j + gridGap N
 
@@ -391,7 +397,7 @@ theorem gridTDelta_def : gridTDelta = fun (N : ℕ) (j : ℤ) ↦ gridT N j + gr
 theorem gridTDelta_apply (N : ℕ) (j : ℤ) : gridTDelta N j = gridT N j + gridGap N := by rfl
 
 /-- Closed gap `G^j = [t_j, t_j^δ]`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def gapSet (N : ℕ) (j : ℤ) : Set ℝ :=
   Icc (gridT N j) (gridTDelta N j)
 
@@ -400,7 +406,7 @@ theorem gapSet_def : gapSet = fun (N : ℕ) (j : ℤ) ↦ Icc (gridT N j) (gridT
 theorem gapSet_apply (N : ℕ) (j : ℤ) : gapSet N j = Icc (gridT N j) (gridTDelta N j) := by rfl
 
 /-- Closed sub-interval `I^j = [t_j^δ, t_{j+1}]`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def intervalSet (N : ℕ) (j : ℤ) : Set ℝ :=
   Icc (gridTDelta N j) (gridT N (j + 1))
 
@@ -411,7 +417,7 @@ theorem intervalSet_apply (N : ℕ) (j : ℤ) :
     intervalSet N j = Icc (gridTDelta N j) (gridT N (j + 1)) := by rfl
 
 /-- Closed block `B^j = [t_j, t_{j+1}]`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def blockSet (N : ℕ) (j : ℤ) : Set ℝ :=
   Icc (gridT N j) (gridT N (j + 1))
 

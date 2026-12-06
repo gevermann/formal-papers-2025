@@ -14,10 +14,9 @@ public import Papers.arxiv_2510_08579.SpectralOrdering
 /-!
 # Spectral Matrix Ordering under Entrywise Perturbations
 
-This module formalizes Section `\label{sec:Spctral Ordering under Uncertainty}` (Lemma
-`\label{lma:perturbation-bound}` and Corollary `\label{cor:both-perturbed-spectral-order}`) of
-Shih-Yu Chang, *Spectral and Nilpotent Matrix Orderings: Comparison and Applications in Dynamic
-Systems* (`arXiv:2510.08579v1`, `OperatorCompare_SNO_v3.tex`,
+This module formalizes Section 3.3 (Spectral Ordering under Uncertainty; Lemma 2 and
+Corollary 1) of Shih-Yu Chang, *Spectral and Nilpotent Matrix Orderings: Comparison and
+Applications in Dynamic Systems* (`arXiv:2510.08579v1`, `OperatorCompare_SNO_v3.tex`,
 lines 554–682), proved under standard Lean axioms:
 
 1. **Entrywise perturbation upper bounds and tightness**:
@@ -32,10 +31,16 @@ lines 554–682), proved under standard Lean axioms:
    `not_perturbed_spectralWeakLe_of_unseparated_disks` at $\gamma = 1$ and
    $\epsilon_A = \epsilon_B = 1/10 > 0$ refuting both indexwise eigenvalue dominance
    $\lambda_k(\tilde A) \le_{\mathrm{lex}} \mu_k(\tilde B)$ and `SpectralWeakLe A' B'` under
-   matching-index perturbed disk separation, repaired global perturbed disk separation theorem
-   `spectralWeakLe_of_perturbed_ostrowskiDisk_global_sep` and literal imaginary tie-breaker
-   corollary `spectralWeakLe_of_perturbed_ostrowskiDisk_paper_sep`, and the non-diagonal complex
-   perturbation witness `perturbed_ostrowskiDisk_global_sep_witness`.
+   matching-index perturbed disk separation, and two complementary repairs:
+   - global all-pairs perturbed disk separation (allowing overlapping disks within `A'` and `B'`:
+     `spectralWeakLe_of_perturbed_ostrowskiDisk_global_sep`,
+     `spectralWeakLe_of_perturbed_ostrowskiDisk_paper_sep`, and
+     `perturbed_ostrowskiDisk_global_sep_witness`), and
+   - pairwise-disjoint perturbed disk matching-index separation (allowing interleaved spectra
+     between `A'` and `B'`:
+     `spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_matching_sep`,
+     `spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_paper_sep`, and
+     `perturbed_ostrowskiDisk_disjoint_matching_sep_witness`).
 
 ## Main declarations
 
@@ -48,35 +53,45 @@ lines 554–682), proved under standard Lean axioms:
 * `Papers.arxiv_2510_08579.not_perturbed_spectralWeakLe_of_unseparated_disks`,
   `Papers.arxiv_2510_08579.spectralWeakLe_of_perturbed_ostrowskiDisk_global_sep`,
   `Papers.arxiv_2510_08579.spectralWeakLe_of_perturbed_ostrowskiDisk_paper_sep`,
-  `Papers.arxiv_2510_08579.perturbed_ostrowskiDisk_global_sep_witness`.
+  `Papers.arxiv_2510_08579.perturbed_ostrowskiDisk_global_sep_witness`,
+  `Papers.arxiv_2510_08579.spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_matching_sep`,
+  `Papers.arxiv_2510_08579.spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_paper_sep`,
+  `Papers.arxiv_2510_08579.perturbed_ostrowskiDisk_disjoint_matching_sep_witness`.
 
 ## Source correspondence
 
 Corresponds to `OperatorCompare_SNO_v3.tex`:
-* Lemma `\label{lma:perturbation-bound}`: `perturbedFurtatRadiusBound`,
+* Lemma 2 (Perturbation upper bound for $r_{\bm{A},i}$): `perturbedFurtatRadiusBound`,
   `furtatRadius_perturbation_le`, `perturbedOstrowskiRadiusBound`,
   `ostrowskiRadius_perturbation_le`, `exists_perturbation_norm_eq_add`,
   `exists_matrix_perturbation_radius_eq`.
-* Corollary `\label{cor:both-perturbed-spectral-order}`:
+* Corollary 1 (Spectral ordering under entrywise perturbations on both $\bm{A}$ and $\bm{B}$):
   `not_perturbed_spectralWeakLe_of_unseparated_disks`,
   `spectralWeakLe_of_perturbed_ostrowskiDisk_global_sep`,
   `spectralWeakLe_of_perturbed_ostrowskiDisk_paper_sep`,
-  `perturbed_ostrowskiDisk_global_sep_witness`.
+  `perturbed_ostrowskiDisk_global_sep_witness`,
+  `spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_matching_sep`,
+  `spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_paper_sep`,
+  `perturbed_ostrowskiDisk_disjoint_matching_sep_witness`.
 
 ## Formalization Notes
 
-* Corollary `\label{cor:both-perturbed-spectral-order}` (lines 607–652 of
-  `OperatorCompare_SNO_v3.tex`) inherits from `\label{thm:Spectral Ordering Conditions}` both the
+* Corollary 1 (lines 607–652 of
+  `OperatorCompare_SNO_v3.tex`) inherits from Theorem 2 both the
   entrywise sum-of-products radius formula and matching-index-only disk separation (with a minor
   subscript typo $\bar r_{A,i}(\epsilon_A)$ for $\bar r_{A,k}(\epsilon_A)$ in line 628). Even at
   $\gamma = 1$ (where `perturbedFurtatRadiusBound` and `perturbedOstrowskiRadiusBound` coincide
   and all diagonal centers are already in descending order so raw and sorted indices agree) with
   positive perturbation budgets $\epsilon_A = \epsilon_B = 1/10$, strict real-part matching-index
   separation fails to imply either $\lambda_k(\tilde A) \le_{\mathrm{lex}} \mu_k(\tilde B)$ or
-  `SpectralWeakLe A' B'` (`not_perturbed_spectralWeakLe_of_unseparated_disks`). Global separation
-  of all perturbed Ostrowski disks restores both conclusions
+  `SpectralWeakLe A' B'` (`not_perturbed_spectralWeakLe_of_unseparated_disks`). Two complementary
+  repairs restore both conclusions: (1) global separation of all perturbed Ostrowski disks
   (`spectralWeakLe_of_perturbed_ostrowskiDisk_global_sep`,
-  `spectralWeakLe_of_perturbed_ostrowskiDisk_paper_sep`).
+  `spectralWeakLe_of_perturbed_ostrowskiDisk_paper_sep`), allowing overlapping disks within `A'`
+  and within `B'`, and (2) pairwise disjointness of the perturbed Ostrowski disks within `A'` and
+  within `B'` together with matching-index separation
+  (`spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_matching_sep`,
+  `spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_paper_sep`), allowing interleaved spectra.
 -/
 
 public section
@@ -603,5 +618,306 @@ theorem perturbed_ostrowskiDisk_global_sep_witness :
   obtain ⟨hpoint, hweak⟩ :=
     spectralWeakLe_of_perturbed_ostrowskiDisk_global_sep A A' B B' hγ hpertA hpertB hsep
   exact ⟨hγ, hneA, hneB, hpertA, hpertB, hsep, hpoint, hweak⟩
+
+/-- **Pairwise-Disjoint Robust Spectral Ordering under Entrywise Perturbations (matching-index
+repair)**: if `γ ∈ Set.Icc 0 1`, `‖A' i j - A i j‖ ≤ εA`, `‖B' i j - B i j‖ ≤ εB` for all
+`i, j : Fin n`, the worst-case perturbed Ostrowski disks of `A'` and of `B'` are each pairwise
+disjoint, and matching-index separation
+`lexLe (sortedDiagCenters A' k + perturbedOstrowskiRadiusBound A γ εA (diagSortPerm A' k))
+(sortedDiagCenters B' k - perturbedOstrowskiRadiusBound B γ εB (diagSortPerm B' k))` holds for every
+`k : Fin n`, then `lexLe (sortedEigenvalues A' k) (sortedEigenvalues B' k)` for every `k : Fin n`,
+and consequently `SpectralWeakLe A' B'`. Allows interleaved spectra between `A'` and `B'`. -/
+theorem spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_matching_sep {n : ℕ}
+    (A A' B B' : Matrix (Fin n) (Fin n) ℂ) {γ εA εB : ℝ} (hγ : γ ∈ Set.Icc 0 1)
+    (hpertA : ∀ i j : Fin n, ‖A' i j - A i j‖ ≤ εA)
+    (hpertB : ∀ i j : Fin n, ‖B' i j - B i j‖ ≤ εB)
+    (hdisjA : ∀ i j : Fin n, i ≠ j →
+      perturbedOstrowskiRadiusBound A γ εA i + perturbedOstrowskiRadiusBound A γ εA j <
+        ‖A' i i - A' j j‖)
+    (hdisjB : ∀ i j : Fin n, i ≠ j →
+      perturbedOstrowskiRadiusBound B γ εB i + perturbedOstrowskiRadiusBound B γ εB j <
+        ‖B' i i - B' j j‖)
+    (hsep : ∀ k : Fin n,
+      lexLe (sortedDiagCenters A' k +
+          perturbedOstrowskiRadiusBound A γ εA (diagSortPerm A' k))
+        (sortedDiagCenters B' k -
+          perturbedOstrowskiRadiusBound B γ εB (diagSortPerm B' k))) :
+    (∀ k : Fin n, lexLe (sortedEigenvalues A' k) (sortedEigenvalues B' k)) ∧
+      SpectralWeakLe A' B' := by
+  have hdisjA' : ∀ i j : Fin n, i ≠ j →
+      A'.ostrowskiRadius γ i + A'.ostrowskiRadius γ j < ‖A' i i - A' j j‖ := fun i j hij ↦ by
+    have hi := ostrowskiRadius_perturbation_le A A' hγ hpertA i
+    have hj := ostrowskiRadius_perturbation_le A A' hγ hpertA j
+    linarith [hdisjA i j hij]
+  have hdisjB' : ∀ i j : Fin n, i ≠ j →
+      B'.ostrowskiRadius γ i + B'.ostrowskiRadius γ j < ‖B' i i - B' j j‖ := fun i j hij ↦ by
+    have hi := ostrowskiRadius_perturbation_le B B' hγ hpertB i
+    have hj := ostrowskiRadius_perturbation_le B B' hγ hpertB j
+    linarith [hdisjB i j hij]
+  refine spectralWeakLe_of_ostrowskiDisk_disjoint_matching_sep A' B' hγ hdisjA' hdisjB' fun k ↦ ?_
+  have hrA := ostrowskiRadius_perturbation_le A A' hγ hpertA (diagSortPerm A' k)
+  have hrB := ostrowskiRadius_perturbation_le B B' hγ hpertB (diagSortPerm B' k)
+  have h1 : lexLe (sortedDiagCenters A' k + A'.ostrowskiRadius γ (diagSortPerm A' k))
+      (sortedDiagCenters A' k + perturbedOstrowskiRadiusBound A γ εA (diagSortPerm A' k)) := by
+    rw [lexLe_iff]
+    simp only [Complex.add_re, Complex.ofReal_re, Complex.add_im, Complex.ofReal_im, add_zero]
+    rcases lt_or_eq_of_le hrA with hlt | heq
+    · exact Or.inl (by linarith)
+    · exact Or.inr ⟨by linarith, le_rfl⟩
+  have h2 : lexLe (sortedDiagCenters B' k -
+        perturbedOstrowskiRadiusBound B γ εB (diagSortPerm B' k))
+      (sortedDiagCenters B' k - B'.ostrowskiRadius γ (diagSortPerm B' k)) := by
+    rw [lexLe_iff]
+    simp only [Complex.sub_re, Complex.ofReal_re, Complex.sub_im, Complex.ofReal_im, sub_zero]
+    rcases lt_or_eq_of_le hrB with hlt | heq
+    · exact Or.inl (by linarith)
+    · exact Or.inr ⟨by linarith, le_rfl⟩
+  exact lexLe_trans h1 (lexLe_trans (hsep k) h2)
+
+/-- **Pairwise-Disjoint Robust Spectral Ordering under Literal Imaginary Tie-Breaker**:
+if `γ ∈ Set.Icc 0 1`, `‖A' i j - A i j‖ ≤ εA`, `‖B' i j - B i j‖ ≤ εB` for all `i, j : Fin n`,
+the worst-case perturbed Ostrowski disks of `A'` and of `B'` are each pairwise disjoint, and every
+matching sorted-center index `k : Fin n` satisfies either strict real-part separation or real-part
+equality with imaginary-part separation, then
+`lexLe (sortedEigenvalues A' k) (sortedEigenvalues B' k)` for every `k : Fin n`, and consequently
+`SpectralWeakLe A' B'`. -/
+theorem spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_paper_sep {n : ℕ}
+    (A A' B B' : Matrix (Fin n) (Fin n) ℂ) {γ εA εB : ℝ} (hγ : γ ∈ Set.Icc 0 1)
+    (hpertA : ∀ i j : Fin n, ‖A' i j - A i j‖ ≤ εA)
+    (hpertB : ∀ i j : Fin n, ‖B' i j - B i j‖ ≤ εB)
+    (hdisjA : ∀ i j : Fin n, i ≠ j →
+      perturbedOstrowskiRadiusBound A γ εA i + perturbedOstrowskiRadiusBound A γ εA j <
+        ‖A' i i - A' j j‖)
+    (hdisjB : ∀ i j : Fin n, i ≠ j →
+      perturbedOstrowskiRadiusBound B γ εB i + perturbedOstrowskiRadiusBound B γ εB j <
+        ‖B' i i - B' j j‖)
+    (hsep : ∀ k : Fin n,
+      (sortedDiagCenters A' k).re +
+            perturbedOstrowskiRadiusBound A γ εA (diagSortPerm A' k) <
+          (sortedDiagCenters B' k).re -
+            perturbedOstrowskiRadiusBound B γ εB (diagSortPerm B' k) ∨
+        ((sortedDiagCenters A' k).re +
+              perturbedOstrowskiRadiusBound A γ εA (diagSortPerm A' k) =
+            (sortedDiagCenters B' k).re -
+              perturbedOstrowskiRadiusBound B γ εB (diagSortPerm B' k) ∧
+          (sortedDiagCenters A' k).im +
+              perturbedOstrowskiRadiusBound A γ εA (diagSortPerm A' k) ≤
+            (sortedDiagCenters B' k).im -
+              perturbedOstrowskiRadiusBound B γ εB (diagSortPerm B' k))) :
+    (∀ k : Fin n, lexLe (sortedEigenvalues A' k) (sortedEigenvalues B' k)) ∧
+      SpectralWeakLe A' B' := by
+  refine spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_matching_sep A A' B B' hγ
+    hpertA hpertB hdisjA hdisjB fun k ↦ ?_
+  have hrA : 0 ≤ perturbedOstrowskiRadiusBound A γ εA (diagSortPerm A' k) :=
+    (A'.ostrowskiRadius_nonneg γ _).trans (ostrowskiRadius_perturbation_le A A' hγ hpertA _)
+  have hrB : 0 ≤ perturbedOstrowskiRadiusBound B γ εB (diagSortPerm B' k) :=
+    (B'.ostrowskiRadius_nonneg γ _).trans (ostrowskiRadius_perturbation_le B B' hγ hpertB _)
+  rw [lexLe_iff]
+  simp only [Complex.add_re, Complex.sub_re, Complex.ofReal_re,
+    Complex.add_im, Complex.sub_im, Complex.ofReal_im, add_zero, sub_zero]
+  rcases hsep k with hlt | ⟨heq, him⟩
+  · exact Or.inl hlt
+  · exact Or.inr ⟨heq, by linarith⟩
+
+/-- Concrete non-diagonal $2 \times 2$ interleaved-spectra perturbation witness for
+`spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_matching_sep` at `γ = 1 / 2`, `εA = 1 / 10`,
+`εB = 1 / 10`, with `A' ≠ A` and `B' ≠ B`, where global all-pairs perturbed disk separation fails
+yet pairwise-disjoint matching-index separation holds and concludes `SpectralWeakLe A' B'`. -/
+theorem perturbed_ostrowskiDisk_disjoint_matching_sep_witness :
+    let A : Matrix (Fin 2) (Fin 2) ℂ :=
+      Matrix.of ![![10, (3 / 10 : ℂ) * Complex.I], ![(8 / 10 : ℂ), 0]]
+    let A' : Matrix (Fin 2) (Fin 2) ℂ :=
+      Matrix.of ![![10 + 1 / 20, (7 / 20 : ℂ) * Complex.I], ![(17 / 20 : ℂ), -1 / 20]]
+    let B : Matrix (Fin 2) (Fin 2) ℂ :=
+      Matrix.of ![![13, (3 / 10 : ℂ)], ![(8 / 10 : ℂ) * Complex.I, 3 - Complex.I]]
+    let B' : Matrix (Fin 2) (Fin 2) ℂ :=
+      Matrix.of ![![13 - 1 / 20, (7 / 20 : ℂ)],
+        ![(17 / 20 : ℂ) * Complex.I, 3 + 1 / 20 - Complex.I]]
+    (1 / 2 : ℝ) ∈ Set.Icc 0 1 ∧
+      A' ≠ A ∧ B' ≠ B ∧
+      (∀ i j : Fin 2, ‖A' i j - A i j‖ ≤ 1 / 10) ∧
+      (∀ i j : Fin 2, ‖B' i j - B i j‖ ≤ 1 / 10) ∧
+      (∀ i j : Fin 2, i ≠ j →
+        perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) i +
+          perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) j < ‖A' i i - A' j j‖) ∧
+      (∀ i j : Fin 2, i ≠ j →
+        perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) i +
+          perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) j < ‖B' i i - B' j j‖) ∧
+      (∀ k : Fin 2,
+        lexLe (sortedDiagCenters A' k +
+            perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) (diagSortPerm A' k))
+          (sortedDiagCenters B' k -
+            perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) (diagSortPerm B' k))) ∧
+      ¬ (∀ i j : Fin 2,
+        lexLe (A' i i + perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) i)
+          (B' j j - perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) j)) ∧
+      (∀ k : Fin 2, lexLe (sortedEigenvalues A' k) (sortedEigenvalues B' k)) ∧
+      SpectralWeakLe A' B' := by
+  intro A A' B B'
+  have hγ : (1 / 2 : ℝ) ∈ Set.Icc 0 1 := by constructor <;> norm_num
+  have hneA : A' ≠ A := fun h ↦ by
+    have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ (M 0 0).re) h
+    simp [A, A'] at h00
+  have hneB : B' ≠ B := fun h ↦ by
+    have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ (M 0 0).re) h
+    simp [B, B'] at h00
+  have hnorm_rat (q : ℝ) (hq : 0 ≤ q) : ‖(q : ℂ)‖ = q := by
+    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hq]
+  have h120 : ‖((1 / 20 : ℝ) : ℂ)‖ = 1 / 20 := hnorm_rat (1 / 20) (by norm_num)
+  have hpertA : ∀ i j : Fin 2, ‖A' i j - A i j‖ ≤ 1 / 10 := by
+    intro i j
+    fin_cases i <;> fin_cases j
+    · change ‖A' 0 0 - A 0 0‖ ≤ 1 / 10
+      have hsub : A' 0 0 - A 0 0 = ((1 / 20 : ℝ) : ℂ) := by
+        simp only [A, A', Matrix.of_apply, Matrix.cons_val_zero]; push_cast; ring
+      rw [hsub, h120]; norm_num
+    · change ‖A' 0 1 - A 0 1‖ ≤ 1 / 10
+      have hsub : A' 0 1 - A 0 1 = ((1 / 20 : ℝ) : ℂ) * Complex.I := by
+        simp only [A, A', Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        push_cast; ring
+      rw [hsub, norm_mul, Complex.norm_I, mul_one, h120]; norm_num
+    · change ‖A' 1 0 - A 1 0‖ ≤ 1 / 10
+      have hsub : A' 1 0 - A 1 0 = ((1 / 20 : ℝ) : ℂ) := by
+        simp only [A, A', Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        push_cast; ring
+      rw [hsub, h120]; norm_num
+    · change ‖A' 1 1 - A 1 1‖ ≤ 1 / 10
+      have hsub : A' 1 1 - A 1 1 = -((1 / 20 : ℝ) : ℂ) := by
+        simp only [A, A', Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        push_cast; ring
+      rw [hsub, norm_neg, h120]; norm_num
+  have hpertB : ∀ i j : Fin 2, ‖B' i j - B i j‖ ≤ 1 / 10 := by
+    intro i j
+    fin_cases i <;> fin_cases j
+    · change ‖B' 0 0 - B 0 0‖ ≤ 1 / 10
+      have hsub : B' 0 0 - B 0 0 = -((1 / 20 : ℝ) : ℂ) := by
+        simp only [B, B', Matrix.of_apply, Matrix.cons_val_zero]; push_cast; ring
+      rw [hsub, norm_neg, h120]; norm_num
+    · change ‖B' 0 1 - B 0 1‖ ≤ 1 / 10
+      have hsub : B' 0 1 - B 0 1 = ((1 / 20 : ℝ) : ℂ) := by
+        simp only [B, B', Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        push_cast; ring
+      rw [hsub, h120]; norm_num
+    · change ‖B' 1 0 - B 1 0‖ ≤ 1 / 10
+      have hsub : B' 1 0 - B 1 0 = ((1 / 20 : ℝ) : ℂ) * Complex.I := by
+        simp only [B, B', Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        push_cast; ring
+      rw [hsub, norm_mul, Complex.norm_I, mul_one, h120]; norm_num
+    · change ‖B' 1 1 - B 1 1‖ ≤ 1 / 10
+      have hsub : B' 1 1 - B 1 1 = ((1 / 20 : ℝ) : ℂ) := by
+        simp only [B, B', Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        push_cast; ring
+      rw [hsub, h120]; norm_num
+  have hrad_calc₁ : (3 / 10 + 1 / 10 : ℝ) ^ (1 / 2 : ℝ) *
+      (8 / 10 + 1 / 10 : ℝ) ^ (1 - 1 / 2 : ℝ) = 3 / 5 := by
+    rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num,
+      ← Real.mul_rpow (by norm_num) (by norm_num),
+      show (3 / 10 + 1 / 10 : ℝ) * (8 / 10 + 1 / 10) = (3 / 5) ^ (2 : ℝ) by norm_num,
+      ← Real.rpow_mul (by norm_num)]
+    norm_num
+  have hrad_calc₂ : (8 / 10 + 1 / 10 : ℝ) ^ (1 / 2 : ℝ) *
+      (3 / 10 + 1 / 10 : ℝ) ^ (1 - 1 / 2 : ℝ) = 3 / 5 := by
+    rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num,
+      ← Real.mul_rpow (by norm_num) (by norm_num),
+      show (8 / 10 + 1 / 10 : ℝ) * (3 / 10 + 1 / 10) = (3 / 5) ^ (2 : ℝ) by norm_num,
+      ← Real.rpow_mul (by norm_num)]
+    norm_num
+  have h310 : ‖(3 / 10 : ℂ)‖ = 3 / 10 := by
+    rw [show (3 / 10 : ℂ) = ((3 / 10 : ℝ) : ℂ) by push_cast; rfl]
+    exact hnorm_rat (3 / 10) (by norm_num)
+  have h810 : ‖(8 / 10 : ℂ)‖ = 8 / 10 := by
+    rw [show (8 / 10 : ℂ) = ((8 / 10 : ℝ) : ℂ) by push_cast; rfl]
+    exact hnorm_rat (8 / 10) (by norm_num)
+  have hradA : ∀ i : Fin 2, perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) i = 3 / 5 := by
+    intro i
+    fin_cases i
+    · change perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) 0 = 3 / 5
+      rw [perturbedOstrowskiRadiusBound_fin2_zero]
+      change (‖(3 / 10 : ℂ) * Complex.I‖ + 1 / 10) ^ (1 / 2 : ℝ) *
+        (‖(8 / 10 : ℂ)‖ + 1 / 10) ^ (1 - 1 / 2 : ℝ) = 3 / 5
+      rw [norm_mul, Complex.norm_I, mul_one, h310, h810, hrad_calc₁]
+    · change perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) 1 = 3 / 5
+      rw [perturbedOstrowskiRadiusBound_fin2_one]
+      change (‖(8 / 10 : ℂ)‖ + 1 / 10) ^ (1 / 2 : ℝ) *
+        (‖(3 / 10 : ℂ) * Complex.I‖ + 1 / 10) ^ (1 - 1 / 2 : ℝ) = 3 / 5
+      rw [norm_mul, Complex.norm_I, mul_one, h810, h310, hrad_calc₂]
+  have hradB : ∀ j : Fin 2, perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) j = 3 / 5 := by
+    intro j
+    fin_cases j
+    · change perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) 0 = 3 / 5
+      rw [perturbedOstrowskiRadiusBound_fin2_zero]
+      change (‖(3 / 10 : ℂ)‖ + 1 / 10) ^ (1 / 2 : ℝ) *
+        (‖(8 / 10 : ℂ) * Complex.I‖ + 1 / 10) ^ (1 - 1 / 2 : ℝ) = 3 / 5
+      rw [norm_mul, Complex.norm_I, mul_one, h310, h810, hrad_calc₁]
+    · change perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) 1 = 3 / 5
+      rw [perturbedOstrowskiRadiusBound_fin2_one]
+      change (‖(8 / 10 : ℂ) * Complex.I‖ + 1 / 10) ^ (1 / 2 : ℝ) *
+        (‖(3 / 10 : ℂ)‖ + 1 / 10) ^ (1 - 1 / 2 : ℝ) = 3 / 5
+      rw [norm_mul, Complex.norm_I, mul_one, h810, h310, hrad_calc₂]
+  have hdisjA : ∀ i j : Fin 2, i ≠ j →
+      perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) i +
+        perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) j < ‖A' i i - A' j j‖ := by
+    intro i j hij
+    rw [hradA i, hradA j]
+    fin_cases i <;> fin_cases j <;> simp at hij
+    · change (3 / 5 : ℝ) + 3 / 5 < ‖A' 0 0 - A' 1 1‖
+      have hle : (101 / 10 : ℝ) ≤ ‖A' 0 0 - A' 1 1‖ := by
+        calc (101 / 10 : ℝ) = (A' 0 0 - A' 1 1).re := by simp [A']; norm_num
+          _ ≤ ‖A' 0 0 - A' 1 1‖ := Complex.re_le_norm _
+      linarith
+    · change (3 / 5 : ℝ) + 3 / 5 < ‖A' 1 1 - A' 0 0‖
+      have hle : (101 / 10 : ℝ) ≤ ‖A' 1 1 - A' 0 0‖ := by
+        calc (101 / 10 : ℝ) = (A' 0 0 - A' 1 1).re := by simp [A']; norm_num
+          _ ≤ ‖A' 0 0 - A' 1 1‖ := Complex.re_le_norm _
+          _ = ‖A' 1 1 - A' 0 0‖ := norm_sub_rev _ _
+      linarith
+  have hdisjB : ∀ i j : Fin 2, i ≠ j →
+      perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) i +
+        perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) j < ‖B' i i - B' j j‖ := by
+    intro i j hij
+    rw [hradB i, hradB j]
+    fin_cases i <;> fin_cases j <;> simp at hij
+    · change (3 / 5 : ℝ) + 3 / 5 < ‖B' 0 0 - B' 1 1‖
+      have hle : (99 / 10 : ℝ) ≤ ‖B' 0 0 - B' 1 1‖ := by
+        calc (99 / 10 : ℝ) = (B' 0 0 - B' 1 1).re := by simp [B']; norm_num
+          _ ≤ ‖B' 0 0 - B' 1 1‖ := Complex.re_le_norm _
+      linarith
+    · change (3 / 5 : ℝ) + 3 / 5 < ‖B' 1 1 - B' 0 0‖
+      have hle : (99 / 10 : ℝ) ≤ ‖B' 1 1 - B' 0 0‖ := by
+        calc (99 / 10 : ℝ) = (B' 0 0 - B' 1 1).re := by simp [B']; norm_num
+          _ ≤ ‖B' 0 0 - B' 1 1‖ := Complex.re_le_norm _
+          _ = ‖B' 1 1 - B' 0 0‖ := norm_sub_rev _ _
+      linarith
+  have hpermA : diagSortPerm A' = 1 :=
+    (eq_diagSortPerm_of_rel A' 1 fun {k₁ k₂} hk ↦ by
+      fin_cases k₁ <;> fin_cases k₂ <;> simp at hk
+      rw [diagCenterGe_iff]
+      exact Or.inl (lexLt_of_re_lt (by simp [A']; norm_num))).symm
+  have hpermB : diagSortPerm B' = 1 :=
+    (eq_diagSortPerm_of_rel B' 1 fun {k₁ k₂} hk ↦ by
+      fin_cases k₁ <;> fin_cases k₂ <;> simp at hk
+      rw [diagCenterGe_iff]
+      exact Or.inl (lexLt_of_re_lt (by simp [B']; norm_num))).symm
+  have hsep : ∀ k : Fin 2,
+      lexLe (sortedDiagCenters A' k +
+          perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) (diagSortPerm A' k))
+        (sortedDiagCenters B' k -
+          perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) (diagSortPerm B' k)) := by
+    intro k
+    rw [sortedDiagCenters_def, sortedDiagCenters_def, hpermA, hpermB]
+    simp only [Equiv.Perm.one_apply, hradA, hradB]
+    fin_cases k <;> exact lexLe_of_re_lt (by simp [A', B']; norm_num)
+  have hnot_global : ¬ (∀ i j : Fin 2,
+      lexLe (A' i i + perturbedOstrowskiRadiusBound A (1 / 2) (1 / 10) i)
+        (B' j j - perturbedOstrowskiRadiusBound B (1 / 2) (1 / 10) j)) := by
+    intro h
+    have hre := re_le_of_lexLe (h 0 1)
+    rw [hradA 0, hradB 1] at hre
+    simp [A', B'] at hre
+    norm_num at hre
+  obtain ⟨hpoint, hweak⟩ :=
+    spectralWeakLe_of_perturbed_ostrowskiDisk_disjoint_matching_sep A A' B B' hγ
+      hpertA hpertB hdisjA hdisjB hsep
+  exact ⟨hγ, hneA, hneB, hpertA, hpertB, hdisjA, hdisjB, hsep, hnot_global, hpoint, hweak⟩
 
 end Papers.arxiv_2510_08579

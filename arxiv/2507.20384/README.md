@@ -4,7 +4,7 @@
 
 ### 1. Lower Summation Index in the $q > 1$ Branch of the Jackson Integral
 
-- **Source location**: `A-new-apprach-Carlitz-q-Bernoulli.tex`, Section 1 (line 135), `arXiv:2507.20384`.
+- **Source location**: `A-new-apprach-Carlitz-q-Bernoulli.tex`, Section 1 (line 135), `arXiv:2507.20384v2`.
 - **Note**: For $q > 1$, the source writes the Jackson $q$-integral as
   $$\int_a^b f(t)\,d_q t := (q - 1) b \sum_{n=0}^{\infty} q^{-n} f(b q^{-n}) - (q - 1) a \sum_{n=0}^{\infty} q^{-n} f(a q^{-n}),$$
   starting the summation at $n = 0$ rather than $n = 1$ (cf. Kac and Cheung, *Quantum Calculus*, Ch. 19). Re-indexing $n \mapsto n - 1$ shows that this literal $n = 0$ expression equals $\int_{q a}^{q b} f(t)\,d_q t = F(q b) - F(q a)$ (where $D_q F = f$ and $F$ is continuous at $0$) rather than $F(b) - F(a)$ (`paperJacksonIntegralOn_eq_jacksonIntegralOn_mul`).
@@ -25,7 +25,7 @@
 
 ## Scope
 
-This formalization covers all definitions, propositions, theorems, corollaries, examples, and remarks in the compiled source `A-new-apprach-Carlitz-q-Bernoulli.tex` (arXiv `2507.20384`, dated 2025-07-27), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside namespace `Papers.arxiv_2507_20384`.
+This formalization covers all definitions, propositions, theorems, corollaries, examples, and remarks in the compiled source `A-new-apprach-Carlitz-q-Bernoulli.tex` (`arXiv:2507.20384v2`, updated 2025-07-29), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside namespace `Papers.arxiv_2507_20384`.
 
 One typographical discrepancy in the source's $q > 1$ branch of the Jackson integral definition (starting the sum at $n = 0$ instead of $n = 1$) is repaired using the standard Kac–Cheung $n = 1$ convention (`jacksonIntegralOn`); see `## Formalization Notes` for details and machine-checked counterexamples.
 
@@ -36,4 +36,3 @@ One typographical discrepancy in the source's $q > 1$ branch of the Jackson inte
 | [QCalculus.lean](Papers/arxiv_2507_20384/QCalculus.lean) | Section 1, Section 2 polynomial $q$-calculus | `jacksonIntegralOn`, `jacksonIntegralOn_of_one_lt`, `jacksonIntegralOn_qDeriv`, `qDeriv_jacksonIntegralOn`, `polyQDeriv`, `polyQAntideriv`, `eq_of_forall_natCast_qBracket_eval_eq`, `qExp_eval_eq_of_forall_natCast`, `paperJacksonIntegralOn` |
 | [CarlitzPolynomials.lean](Papers/arxiv_2507_20384/CarlitzPolynomials.lean) | Section 1 (Eqs. (1.3)–(1.7)), Propositions 2.5–2.6, Carlitz $q \to 1$ limits | `etaQ`, `betaQ`, `etaQNum`, `betaQNum`, `etaQ_eq_sum`, `betaQ_eq_sum`, `betaQNum_zero`–`betaQNum_three`, `sum_qPow_mul_qInt_pow`, `hasDerivAt_etaQ`, `deriv_etaQ`, `tendsto_betaQNum_one`, `tendsto_betaQ_one` |
 | [QBernoulli.lean](Papers/arxiv_2507_20384/QBernoulli.lean) | Section 1 (Eqs. (1.1)–(1.2)), Proposition 2.1 (Eq. (2.1)), Notation 2.3, Examples 2.4, Proposition 2.7, Theorem 2.8, Corollaries 2.9–2.10, Theorem 2.11, Remark 2.12 | `bernoulli_eq_sum_polynomial`, `intervalIntegral_bernoulliFun`, `eq_bernoulli_of_intervalIntegral`, `shiftRootSubspace`, `jacksonShiftEquiv`, `existsUnique_qBernoulliPoly`, `qBernoulliPoly`, `qBernoulliNum`, `qBernoulliAntideriv`, `qBernoulliPoly_zero`–`qBernoulliPoly_two`, `hasDerivAt_qBernoulliAntideriv_zero`, `qBernoulliAntideriv_eval_qBracket`, `deriv_qBernoulliAntideriv_eval_qBracket`, `qBernoulliNum_eq_betaQNum`, `qBernoulliPoly_eq_sum`, `tendsto_qBernoulliPoly_coeff`, `tendsto_qBernoulliPoly_eval`, `betaQ_eq_deriv_jacksonIntegralOn_qBernoulliPoly`, `betaQ_eq_deriv_jacksonIntegralOn_sub_one_div` |
-| [../arxiv_2507_20384.lean](Papers/arxiv_2507_20384/) | Umbrella export | Re-exports `QCalculus`, `CarlitzPolynomials`, and `QBernoulli` |

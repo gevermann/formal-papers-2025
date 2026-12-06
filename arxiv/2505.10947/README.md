@@ -69,7 +69,6 @@ The notes below record mathematical statement discrepancies observed in the comp
 
 | Module | Contents |
 |:--- |:--- |
-| [`Papers/arxiv_2505_10947.lean`](Papers/arxiv_2505_10947/) | Top-level module re-exporting all seven submodules |
 | [`Defs.lean`](Papers/arxiv_2505_10947/Defs.lean) | Closed-loop map, classical & generalized Lyapunov predicates, exponential stability & Schur equivalence, sublevel sets, generalized residual, tail-sum weights & telescoping identity |
 | [`GeneralizedLyapunov.lean`](Papers/arxiv_2505_10947/GeneralizedLyapunov.lean) | Local and radial-unbounded global asymptotic stability via generalized Lyapunov functions, linear-decay exponential stability, $k$-inductive reduction, classical Lyapunov construction `constructedLyapunov`, practical network candidate & scaled softmax weights |
 | [`RegionOfAttraction.lean`](Papers/arxiv_2505_10947/RegionOfAttraction.lean) | Sublevel region-of-attraction certification under compactness, boundedness, or radial unboundedness with uniform positive weights; formal verifier criterion; training stability loss equivalence; 2D non-monotonic witness |

@@ -33,7 +33,8 @@ Certification of `T = 8 / 5`, `m = 21 / 100`, `M = 1 / 5` from Example 6.6 of `a
 `nonEigenvalue_twenty_one_hundredths_eight_fifths`, `pieceMatrix_eight_fifths_bounds`,
 `det_pieceMatrix_eight_fifths_mem_Icc`, `isUnit_det_pieceMatrix_eight_fifths`,
 `pieceMatrix_inv_eight_fifths_bounds`, `reflPieceGreen_eight_fifths_pos`, and
-`reflPieceGreenMinConjecture_eight_fifths`. Errata: none (`1.23` at line 2424 is `1.2289...`).
+`reflPieceGreenMinConjecture_eight_fifths`. Source discrepancies: none (`1.23` at line 2424 is
+`1.2289...`).
 -/
 
 open Filter MeasureTheory Set

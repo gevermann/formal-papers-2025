@@ -11,16 +11,16 @@ module
 -/
 
 public import PaperLib.Analysis.CStarAlgebra.Calkin
-public import PaperLib.Analysis.InnerProductSpace.NumericalRange
 public import Papers.arxiv_2511_15086.Defs
-public import Papers.arxiv_2511_15086.PureStateDichotomy
 
+import PaperLib.Analysis.InnerProductSpace.NumericalRange
+import Papers.arxiv_2511_15086.PureStateDichotomy
 import PaperLib.Analysis.PositiveTrace
 
 /-!
 # Equivalence of Quasi-Strong and Ordinary Birkhoff–James Orthogonality on Compact Operators
 
-Formalization of Theorem 4.1 (`\label{Ex-Thm}`) from Daptari, Igarashi, Nakamura, and Tanaka
+Formalization of Theorem 4.1 from Daptari, Igarashi, Nakamura, and Tanaka
 (`arXiv:2511.15086`): for a separable infinite-dimensional complex Hilbert space $H$ and a
 (possibly non-unital) $C^*$-algebra $\mathcal{K}(H) \subseteq A \subseteq \mathcal{B}(H)$,
 quasi-strong Birkhoff–James orthogonality $\perp_q$ and ordinary Birkhoff–James orthogonality
@@ -28,13 +28,12 @@ $\perp_{BJ}$ coincide on $A$ if and only if $A = \mathcal{K}(H)$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.15086».bjEquivQuasiStrong_iff_eq_compactOperators`: Theorem 4.1
-  (`\label{Ex-Thm}`).
+- `Papers.«arxiv-2511.15086».bjEquivQuasiStrong_iff_eq_compactOperators`: Theorem 4.1.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2511.15086`):
-  - Section 4 (`\label{Ex-Thm}`, Theorem 4.1):
+  - Section 4 (Theorem 4.1):
     `bjEquivQuasiStrong_iff_eq_compactOperators`.
 -/
 
@@ -45,7 +44,7 @@ open scoped ComplexOrder CStarAlgebra ENNReal InnerProductSpace
 
 namespace Papers.arxiv_2511_15086
 
-/-! ### Theorem 4.1 (`\label{Ex-Thm}`) -/
+/-! ### Theorem 4.1 -/
 
 section SeparableCounterexample
 
@@ -718,7 +717,7 @@ private lemma bjEquivQuasiStrong_of_eq_compactOperators
       (Subtype.coe_le_coe (x := (0 : CompactIdealSub H)) (y := k)).symm)
     (compactIdealSub_bjEquivQuasiStrong H)
 
-/-- **Theorem 4.1 (`\label{Ex-Thm}`)**: let `H` be a separable infinite-dimensional complex Hilbert
+/-- **Theorem 4.1**: let `H` be a separable infinite-dimensional complex Hilbert
 space and let `A ⊆ B(H)` be a (possibly non-unital) $C^*$-algebra containing `K(H)`. Then
 quasi-strong and ordinary Birkhoff–James orthogonality are equivalent on `A` if and only if
 `A = K(H)`. -/

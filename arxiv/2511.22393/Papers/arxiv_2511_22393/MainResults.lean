@@ -54,19 +54,19 @@ category"* (`arXiv:2511.22393v1`), together with a concrete non-smooth polytope 
 
 * Introduction (`main_2.tex`, lines 115–137): main supporting-hyperplane centroid theorem,
   orthogonal supporting hyperplane and `1`-dimensional projection corollary
-  (`\label{cor_normal}`, lines 123–129; including the equivalence theorem
+  (Corollary 5, lines 123–129; including the equivalence theorem
   `exists_frontier_pairs_orthogonal_supporting_hyperplane_iff_exists_one_dim_starProjection_subset`
-  and the fixed-distance section centroid corollary on lines 132–137).
-* Section 1 (`main_2.tex`, lines 273–300): variational proof of `\label{thm_main}` via the capped
+  and the fixed-distance section centroid corollary, Corollary 6, on lines 132–137).
+* Section 1 (`main_2.tex`, lines 273–300): variational proof of Theorem 4 via the capped
   volume functional `f(x) = V_{K, h_L}(x)` on `S^{n-1}`.
 
 ## Formalization notes
 
-* Statement discrepancy in `\label{thm_main}` (`main_2.tex`, line 117): the source hypothesis
+* Statement discrepancy in Theorem 4 (`main_2.tex`, line 117): the source hypothesis
   writes `L ⊆ K` rather than `L ⊆ interior K`. When `∂L` meets `∂K`, a supporting hyperplane `H` of
   `L` can simultaneously support `K`, so `V_{K, h_L}` need not lie strictly in
   `(0, \mathrm{vol}_n(K))` as required by the differentiability lemma
-  (`\label{lem_differentiability}`, line 181), and `\mathrm{vol}_{n-1}(K ∩ H)` can vanish.
+  (Lemma 8, line 181), and `\mathrm{vol}_{n-1}(K ∩ H)` can vanish.
   Strengthening `L ⊆ K` to `L ⊆ interior K` (matching the interior containment hypothesis in
   Question 3 and satisfied automatically in both corollaries) ensures
   `0 < V_{K, h_L}(v) < \mathrm{vol}_n(K)` everywhere on `S^{n-1}`.

@@ -64,29 +64,29 @@ and Balan (`arXiv:2505.16032v1`), together with the corresponding row-selection 
 ## Source correspondence
 
 * Section 4.1 (`main.tex:380-490`) and Section 3.3 (`main.tex:294`):
-  - `\label{lemma:psd}` (`main.tex:380-397`): `isSymm_kronecker_gram`, `posSemidef_kronecker_gram`,
+  - Lemma 4.2 (`main.tex:380-397`): `isSymm_kronecker_gram`, `posSemidef_kronecker_gram`,
     `vec_dotProduct_kronecker_gram_mulVec_vec`, `frobenius_inner_gram_sandwich_eq_trace`,
     `vec_dotProduct_kronecker_gram_mulVec_vec_eq_norm_sq`,
     `vec_dotProduct_kronecker_gram_mulVec_vec_eq_norm_sqrt_sq`.
-  - `\label{lemma:sigma_bound}` (`main.tex:399-428`) and row analog (`main.tex:294`):
+  - Lemma 4.3 (`main.tex:399-428`) and row analog (`main.tex:294`):
     `spectralNorm_kronecker_gram_le_singularValue_zero_pow_four`,
     `singularValue_zero_pow_four_eq_spectralNorm_pow_four`,
     `spectralNorm_kronecker_gram_le_spectralNorm_pow_four`, `spectralNorm_row_kronecker_gram_le`.
-  - `\label{lem:L_opnorm}` (`main.tex:430-449`): `opNorm_surrogateLinearOp_le`,
+  - Lemma 4.4 (`main.tex:430-449`): `opNorm_surrogateLinearOp_le`,
     `vec_surrogateLinearOp`, `opNorm_surrogateLinearOp_eq_spectralNorm`,
     `spectralNorm_mu_sub_kronecker_gram_le`.
-  - `\label{lem:nonexp}` (`main.tex:451-474`) and row analog (`main.tex:294, 345`):
+  - Lemma 4.5 (`main.tex:451-474`) and row analog (`main.tex:294, 345`):
     `linftyProx_variational_ineq`, `firmlyNonexpansive_linftyProx`, `nonexpansive_linftyProx`,
     `nonexpansive_surrogateStep`, `lipschitzWith_one_surrogateStep`,
     `isNonexpansiveOn_surrogateStep`, `nonexpansive_rowSurrogateStep`,
     `lipschitzWith_one_rowSurrogateStep`, `isNonexpansiveOn_rowSurrogateStep`.
-  - `\label{thm:conv_maintext}` (`main.tex:487-490`):
+  - Lemma 4.7 (`main.tex:487-490`):
     `tendsto_iterate_of_nonexpansive_of_asymptoticallyRegular`,
     `fixedPoints_nonempty_iff_exists_isBounded_orbit`.
 
 ## Formalization Notes
 
-* See `README.md#formalization-notes` for `\label{thm:conv_maintext}` (`main.tex:487-490`),
+* See `README.md#formalization-notes` for Lemma 4.7 (`main.tex:487-490`),
   where convergence of `T^k(W^0)` to a fixed point requires `(Function.fixedPoints T).Nonempty`
   (equivalently, a bounded orbit).
 -/
@@ -102,11 +102,11 @@ open scoped InnerProductSpace Kronecker Matrix.Norms.Frobenius NNReal
 
 section KroneckerGram
 
-private theorem posSemidef_transpose_mul_self_real {m n : Type*} [Fintype m] [Finite n]
+private theorem posSemidef_transpose_mul_self_real {m n : Type*} [Fintype m]
     (A : Matrix m n ℝ) : (Aᵀ * A).PosSemidef := by
   simpa only [conjTranspose_eq_transpose_of_trivial] using posSemidef_conjTranspose_mul_self A
 
-private theorem posSemidef_mul_transpose_self_real {m n : Type*} [Finite m] [Fintype n]
+private theorem posSemidef_mul_transpose_self_real {m n : Type*} [Fintype n]
     (A : Matrix m n ℝ) : (A * Aᵀ).PosSemidef := by
   simpa only [conjTranspose_eq_transpose_of_trivial] using posSemidef_self_mul_conjTranspose A
 
@@ -129,7 +129,7 @@ theorem posSemidef_kronecker_gram {m n : Type*} [Fintype m] [Fintype n] (X : Mat
   (posSemidef_transpose_mul_self_real X).kronecker (posSemidef_mul_transpose_self_real X)
 
 /-- The row-selection Kronecker Gram matrix `(Xᵀ * X) ⊗ₖ (C * Cᵀ)` is positive semidefinite. -/
-theorem posSemidef_row_kronecker_gram {m n c : Type*} [Fintype m] [Finite n] [Fintype c]
+theorem posSemidef_row_kronecker_gram {m n c : Type*} [Fintype m] [Fintype c]
     (X : Matrix m n ℝ) (C : Matrix m c ℝ) :
     ((Xᵀ * X) ⊗ₖ (C * Cᵀ)).PosSemidef :=
   (posSemidef_transpose_mul_self_real X).kronecker (posSemidef_mul_transpose_self_real C)

@@ -19,8 +19,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 # Section 4 Cut-and-Correction Curves, Vertical Drifts, and Correction Lemma
 
 Formalizes the cut-and-correction curve family (`main.tex:617–686`), exact vertical drift
-identities (`\label{eq:errk}`, `\label{eq:errQ}`, `main.tex:707–748`), and **Lemma 4.1**
-(`\label{lem:correction}`, `\label{eq:correction}`, `main.tex:694–748`) of `arXiv:2505.11284`:
+identities (Eq. (4.3), Eq. (4.9), `main.tex:707–748`), and **Lemma 4.1**
+(Eq. (4.2), `main.tex:694–748`) of `arXiv:2505.11284`:
 
 - **Curves**: `Papers.«arxiv-2505.11284».cutPlanarCurve`,
   `Papers.«arxiv-2505.11284».rectPlanarCurve`, `Papers.«arxiv-2505.11284».cutRectPlanarCurve`,

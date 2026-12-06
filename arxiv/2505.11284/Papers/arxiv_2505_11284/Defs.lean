@@ -62,8 +62,7 @@ rank-`2` sub-Riemannian structures on cylinder manifolds `M = Ω × ℝ ⊂ ℝ�
 ## Source correspondence
 
 - `main.tex`:
-  - Section 2 (`\label{eq:b-gen-condition}`, `\label{eq:horvf}`, `\label{eq:non-dep-psi}`,
-    `\label{eq:our_martinet_surface}`, `main.tex:198–221, 290–308`):
+  - Section 2 (Eq. (2.1), Eq. (2.2), Eq. (2.3), Eq. (2.13), `main.tex:198–221, 290–308`):
     `Papers.«arxiv-2505.11284».SatisfiesMixedPartialConditionOn`,
     `Papers.«arxiv-2505.11284».horizFrame`, `Papers.«arxiv-2505.11284».IsVerticalInvariantOn`,
     `Papers.«arxiv-2505.11284».IsHorizontalACCurveOn`,
@@ -207,16 +206,17 @@ theorem IsVerticalInvariantOn.apply_vertical_eq {Ω : Opens (ℝ × ℝ)} {ψ : 
   exact is_const_of_deriv_eq_zero hφ_diff (fun s ↦ hinv (x.1, x.2.1, s) (hmem s)) z x.2.2
 
 /-- Mixed partial non-vanishing bracket-generating condition on `cylinderOpens Ω`: at every point
-`x ∈ cylinderOpens Ω`, some iterated partial `(∂_{x₂})^m (∂_{x₁})^n ψ (x)` is nonzero. -/
+`x ∈ cylinderOpens Ω`, some iterated partial `(∂_{x₂})^m (∂_{x₁})^n ψ (x)` with `1 ≤ n`
+(`m ≥ 0`) is nonzero. -/
 def SatisfiesMixedPartialConditionOn : Prop :=
-  ∀ x ∈ cylinderOpens Ω, ∃ n m : ℕ, (partialX2^[m] (partialX1^[n] ψ)) x ≠ 0
+  ∀ x ∈ cylinderOpens Ω, ∃ n m : ℕ, 1 ≤ n ∧ (partialX2^[m] (partialX1^[n] ψ)) x ≠ 0
 theorem satisfiesMixedPartialConditionOn_def :
     SatisfiesMixedPartialConditionOn Ω ψ =
-      ∀ x ∈ cylinderOpens Ω, ∃ n m : ℕ, (partialX2^[m] (partialX1^[n] ψ)) x ≠ 0 := by rfl
+      ∀ x ∈ cylinderOpens Ω, ∃ n m : ℕ, 1 ≤ n ∧ (partialX2^[m] (partialX1^[n] ψ)) x ≠ 0 := by rfl
 @[simp, grind =] theorem satisfiesMixedPartialConditionOn_iff
     {Ω : Opens (ℝ × ℝ)} {ψ : (ℝ × ℝ × ℝ) → ℝ} :
     SatisfiesMixedPartialConditionOn Ω ψ ↔
-      ∀ x ∈ cylinderOpens Ω, ∃ n m : ℕ, (partialX2^[m] (partialX1^[n] ψ)) x ≠ 0 := by rfl
+      ∀ x ∈ cylinderOpens Ω, ∃ n m : ℕ, 1 ≤ n ∧ (partialX2^[m] (partialX1^[n] ψ)) x ≠ 0 := by rfl
 
 end HorizontalStructure
 

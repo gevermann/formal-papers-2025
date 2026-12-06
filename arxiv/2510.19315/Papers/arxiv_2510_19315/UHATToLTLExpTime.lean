@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,14 +17,14 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Exponential-Time UHAT-to-LTL Translation (Proposition 9)
+# Exponential-Time UHAT-to-LTL Translation (Proposition 12)
 
 This module proves that the encoding-length caps in `uhatToLTLPad` never trigger at
 `N = 2 ^ uhatLTLPadExp T` (`uhatToLTLPad_eq_uhatToLTL`), yielding:
 
 * `exists_computableInO_uhatToLTL`: `uhatToLTL` is computable in exponential time and space
   `O(2 ^ ((uhatSize T + 1) ^ k))`.
-* `uhat_to_ltl_expTime`: **Proposition 9 (`prop:UHAT-LTL`)** of `arXiv:2510.19315`.
+* `uhat_to_ltl_expTime`: **Proposition 12 (`prop:UHAT-LTL`)** of `arXiv:2510.19315v1`.
 -/
 
 public section
@@ -682,7 +682,7 @@ theorem uhatToLTLPad_eq_uhatToLTL (T : UHAT) :
   | false =>
     rw [uhatToLTLPad_of_isWellFormed_false hwf, uhatToLTL_of_isWellFormed_false hwf]
 
-/-! ### Proposition 9 (`prop:UHAT-LTL`) -/
+/-! ### Proposition 12 (`prop:UHAT-LTL`) -/
 
 /-- `uhatToLTL` is computable in exponential time and space `O(2 ^ ((uhatSize T + 1) ^ k))`. -/
 theorem exists_computableInO_uhatToLTL :
@@ -735,7 +735,7 @@ theorem exists_computableInO_uhatToLTL :
       _ ≤ 2 ^ (S + 1) ^ (C + 32 * D + D + 6) := Nat.pow_le_pow_right (by norm_num) hExp
   }
 
-/-- **Proposition 9 (`prop:UHAT-LTL`)**: given a UHAT `T`, one can construct in exponential time
+/-- **Proposition 12 (`prop:UHAT-LTL`)**: given a UHAT `T`, one can construct in exponential time
 an LTL recognizer `uhatToLTL T` recognizing the exact same language as `T`. -/
 theorem uhat_to_ltl_expTime :
     ∃ (f : UHAT → LTLRecognizer) (k : ℕ),

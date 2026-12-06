@@ -3,17 +3,17 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladislav Trifonov, Ivan Oseledets,
    Ekaterina Muravleva, "Spectral Analysis of the Weighted Frobenius Objective",
-   arXiv:2509.16783, https://arxiv.org/abs/2509.16783. Original paper copyright (c) 2025 the
+   arXiv:2509.16783v1, https://arxiv.org/abs/2509.16783. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.OperatorNormFrobenius
 public import PaperLib.Analysis.Matrix.WeightedFrobenius
 public import PaperLib.NumericalAnalysis.FiniteElement.StiffnessMatrix.Basic
 public import Mathlib.Analysis.Matrix.PosDef
+import PaperLib.Analysis.Matrix.OperatorNormFrobenius
 
 /-!
 # Frobenius Preconditioning Objectives, SPD Eigendecomposition, and Spectral Decomposition
@@ -22,11 +22,11 @@ This module formalizes the unweighted and weighted Frobenius preconditioning obj
 identifications with `Matrix.colWeightedFrobeniusNormSq`, the real orthogonal eigendecomposition
 and spectral condition-number interface for symmetric positive definite (SPD) matrices, and the
 spectral error-energy decomposition from Sections 1–2 of Vladislav Trifonov, Ivan Oseledets, and
-Ekaterina Muravleva, *Spectral Analysis of the Weighted Frobenius Objective* (`arXiv:2509.16783`).
+Ekaterina Muravleva, *Spectral Analysis of the Weighted Frobenius Objective* (`arXiv:2509.16783v1`).
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2509.16783»`:
+All declarations live in `namespace Papers.arxiv_2509_16783`:
 
 - `unweightedFrobeniusObjective`, `unweightedFrobeniusObjective_def`,
   `unweightedFrobeniusObjective_self`, `unweightedFrobeniusObjective_nonneg`,
@@ -60,9 +60,12 @@ All declarations live in `namespace Papers.«arxiv-2509.16783»`:
 ## Source correspondence
 
 - `IEEE-conference-template-062824.tex`:
-  - Section 1, `\label{eq:unweighted-frobenius}`: `unweightedFrobeniusObjective`.
-  - Section 1, `\label{eq:weighted-frobenius}`: `weightedFrobeniusObjective`.
-  - Section 2, `\label{lem:spectral-objectives}`: `modalErrorEnergy`,
+  - Section 1, Eq. (1) (`IEEE-conference-template-062824.tex:77-80`):
+    `unweightedFrobeniusObjective`.
+  - Section 1, Eq. (2) (`IEEE-conference-template-062824.tex:84-87`):
+    `weightedFrobeniusObjective`.
+  - Section 2, Lemma 2.1 ("Spectral decomposition",
+    `IEEE-conference-template-062824.tex:99-130`): `modalErrorEnergy`,
     `unweightedFrobeniusObjective_eq_sum_modalErrorEnergy`,
     `weightedFrobeniusObjective_eq_sum_modalErrorEnergy_div_sq`,
     `spectral_decomposition_objectives`, `exists_spectral_decomposition_of_posDef`.

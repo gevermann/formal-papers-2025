@@ -56,17 +56,17 @@ Mandal (`arXiv:2510.08745v1`).
   that the printed constants `T_1, T_2` violate interface continuity.
 
 ## Source correspondence
-- `\label{smallda1}`: `smallDaPorousOp`, `smallDaPorousOp_def`, `smallDaPorousOp_apply`,
+- Eq. (42): `smallDaPorousOp`, `smallDaPorousOp_def`, `smallDaPorousOp_apply`,
   `smallDaPorousOp_eq_div_sq`.
-- `\label{smallda2}`: `smallDaOuter`, `smallDaOuter_def`, `smallDaOuter_pos`,
+- Eq. (43): `smallDaOuter`, `smallDaOuter_def`, `smallDaOuter_pos`,
   `smallDaOuter_eq_root`, `smallDaOuter_nondim_eq`, `existsUnique_pos_outer_root`,
   `smallDaOuter_asymptotic_bound`.
-- `\label{smallda3}`–`\label{smallda5}`: `smallDaInner`, `smallDaComp`,
+- Eqs. (44)–(46): `smallDaInner`, `smallDaComp`,
   `smallDaInner_at_eps_mul`, `smallDaComp_zero`, `tendsto_smallDaInner_atTop`,
   `prandtl_matching_identity`, `smallDaInner_repaired_ode`,
   `erratum_smallDa_inner_homog_obstruction`, `smallDaPorousOp_smallDaComp_eq`,
   `abs_smallDaPorousOp_smallDaComp_le`.
-- `\label{smallda6}`–`\label{smallda8}`: `smallDaFluid`, `smallDaT1`, `smallDaT2`,
+- Eqs. (47)–(49): `smallDaFluid`, `smallDaT1`, `smallDaT2`,
   `smallDaT1Printed`, `smallDaT2Printed`, `smallDaFluid_ode`, `smallDaFluid_interface_eq`,
   `smallDaFluid_upper_eq`, `existsUnique_smallDa_fluid_constants`,
   `erratum_smallDa_constants_counterexample`.
@@ -78,13 +78,13 @@ Mandal (`arXiv:2510.08745v1`).
    The printed homogeneous equation `(u_p^{in})'' - (a / M) u_p^{in} = 0` has only the trivial
    bounded solution `w = 0` vanishing at `\xi = 0` (`erratum_smallDa_inner_homog_obstruction`),
    which cannot match `u_p^{out} > 0` as `\xi \to +\infty`.
-2. **Fluid-layer integration constants (`\label{smallda7}`–`\label{smallda8}`)**: Both formulas
+2. **Fluid-layer integration constants (Eqs. (48)–(49))**: Both formulas
    print `e^{-\sqrt{a / M}} \epsilon \lambda` with `\epsilon \lambda` outside the exponential
    braces instead of `e^{-\sqrt{a / M} \epsilon \lambda}`, breaking interface velocity continuity
    `u_f(\lambda) = u^{comp}(\lambda)` (`erratum_smallDa_constants_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff
 
@@ -94,7 +94,7 @@ namespace Papers.arxiv_2510_08745
 
 /-- Rescaled singular perturbation differential operator in the anisotropic porous layer for small
 Darcy number: `(M / ε ^ 2) u''(y) - a u(y) - (F b / ε) u(y) ^ 2 + 1 / ε ^ 2`. -/
-noncomputable def smallDaPorousOp (M a F b ε : ℝ) (u : ℝ → ℝ) (y : ℝ) : ℝ :=
+@[expose] noncomputable def smallDaPorousOp (M a F b ε : ℝ) (u : ℝ → ℝ) (y : ℝ) : ℝ :=
   (M / ε ^ 2) * deriv (deriv u) y - a * u y - (F * b / ε) * u y ^ 2 + 1 / ε ^ 2
 
 /-- Definitional unfolding lemma for `smallDaPorousOp`. -/
@@ -123,7 +123,7 @@ theorem smallDaPorousOp_eq_div_sq {M a F b ε : ℝ} (hε : ε ≠ 0) (u : ℝ �
 
 /-- Leading-order outer velocity `u_p^{out}` in the porous layer for small Darcy number:
 `(1 / 2) * (-(a ε / (F b)) + sqrt ((a ε / (F b)) ^ 2 + 4 / (F b ε)))`. -/
-noncomputable def smallDaOuter (a F b ε : ℝ) : ℝ :=
+@[expose] noncomputable def smallDaOuter (a F b ε : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (-(a * ε / (F * b)) + Real.sqrt ((a * ε / (F * b)) ^ 2 + 4 / (F * b * ε)))
 
 /-- Definitional unfolding lemma for `smallDaOuter`. -/
@@ -238,6 +238,7 @@ theorem smallDaOuter_asymptotic_bound {a F b ε : ℝ}
 
 /-- Inner boundary-layer velocity profile `u_p^{in}(ξ) = u_p^{out} (1 - exp (-sqrt (a / M) * ξ))`
 in the stretched coordinate `ξ = ε y`. -/
+@[expose]
 noncomputable def smallDaInner (M a F b ε ξ : ℝ) : ℝ :=
   smallDaOuter a F b ε * (1 - Real.exp (-Real.sqrt (a / M) * ξ))
 
@@ -256,6 +257,7 @@ theorem smallDaInner_apply (M a F b ε ξ : ℝ) :
 
 /-- Composite matched asymptotic velocity profile
 `u^{comp}(y) = u_p^{out} (1 - exp (-sqrt (a / M) * (ε * y)))` in the porous layer. -/
+@[expose]
 noncomputable def smallDaComp (M a F b ε y : ℝ) : ℝ :=
   smallDaOuter a F b ε * (1 - Real.exp (-Real.sqrt (a / M) * (ε * y)))
 
@@ -670,6 +672,7 @@ theorem abs_smallDaPorousOp_smallDaComp_uniform_le {M a F b ε y : ℝ}
 
 /-- Matched asymptotic velocity profile in the variable-viscosity fluid layer (`λ ≤ y ≤ 1`):
 `-Q y / f - (ln(f (y - λ) + 1) / f) (Q λ - T₁ - Q / f) + T₂`. -/
+@[expose]
 noncomputable def smallDaFluid (Q f lam T₁ T₂ y : ℝ) : ℝ :=
   -Q * y / f - (Real.log (f * (y - lam) + 1) / f) * (Q * lam - T₁ - Q / f) + T₂
 
@@ -734,6 +737,7 @@ theorem smallDaFluid_ode {Q f lam T₁ T₂ y : ℝ}
 
 /-- Repaired fluid-layer integration constant `T₁` placing `ε λ` inside the exponential
 `exp (-sqrt (a / M) * (ε * λ))`. -/
+@[expose]
 noncomputable def smallDaT1 (M a F b ε Q f lam U : ℝ) : ℝ :=
   (Real.exp (-Real.sqrt (a / M) * (ε * lam)) * f ^ 2 * smallDaOuter a F b ε +
     Q * (f * lam - 1) * Real.log (-f * lam + f + 1) -
@@ -751,6 +755,7 @@ theorem smallDaT1_def (M a F b ε Q f lam U : ℝ) :
 
 /-- Repaired fluid-layer integration constant `T₂` placing `ε λ` inside the exponential
 `exp (-sqrt (a / M) * (ε * λ))`. -/
+@[expose]
 noncomputable def smallDaT2 (M a F b ε Q f lam : ℝ) : ℝ :=
   -(smallDaOuter a F b ε * Real.exp (-Real.sqrt (a / M) * (ε * lam)) * f -
     Q * lam - smallDaOuter a F b ε * f) / f
@@ -764,6 +769,7 @@ theorem smallDaT2_def (M a F b ε Q f lam : ℝ) :
 
 /-- Literal printed fluid-layer constant `T₁` with `ε λ` outside the exponential braces
 `exp (-sqrt (a / M)) * ε * λ`. -/
+@[expose]
 noncomputable def smallDaT1Printed (M a F b ε Q f lam U : ℝ) : ℝ :=
   (Real.exp (-Real.sqrt (a / M)) * ε * lam * f ^ 2 * smallDaOuter a F b ε +
     Q * (f * lam - 1) * Real.log (-f * lam + f + 1) -
@@ -781,6 +787,7 @@ theorem smallDaT1Printed_def (M a F b ε Q f lam U : ℝ) :
 
 /-- Literal printed fluid-layer constant `T₂` with `ε λ` outside the exponential braces
 `exp (-sqrt (a / M)) * ε * λ`. -/
+@[expose]
 noncomputable def smallDaT2Printed (M a F b ε Q f lam : ℝ) : ℝ :=
   -(smallDaOuter a F b ε * Real.exp (-Real.sqrt (a / M)) * ε * lam * f -
     Q * lam - smallDaOuter a F b ε * f) / f
@@ -961,5 +968,9 @@ theorem fig2a_smallDa_nonvacuity_witness :
   · intro y hy
     exact abs_smallDaPorousOp_smallDaComp_le
       one_pos one_pos one_pos one_pos (by norm_num) hy.1
+
+attribute [nolint defsWithUnderscore]
+  smallDaPorousOp smallDaOuter smallDaInner smallDaComp smallDaFluid smallDaT1 smallDaT2
+  smallDaT1Printed smallDaT2Printed
 
 end Papers.arxiv_2510_08745

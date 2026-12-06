@@ -39,8 +39,9 @@ encodings, and the closed-form unique minimum-energy charge-balanced control law
 - `nonRepetitiveMinEnergyBlock` and `nonRepetitiveMinEnergyControl`: the closed-form
   minimum-energy charge-balanced control inputs
   `U_p^* = Q Qᵀ Sᵀ (\bar{A}ᵀ)^{b - 1 - p} G_{h,b}† (x_f - \bar{A}^b x_0)`.
-- `lemma2_nonRepetitiveMinEnergy`: Lemma 2 establishing charge-balance, exact terminal steering,
-  energy optimality, and uniqueness on the `b`-block horizon.
+- `lemma2_nonRepetitiveMinEnergy`: Lemma 2 (`Lemma 3.3`, `main.tex:203-209`) establishing
+  charge-balance, exact terminal steering, energy optimality, and uniqueness on the `b`-block
+  horizon.
 - `posDef_blockControllabilityGramian_of_le` and `isUnit_blockControllabilityGramian_of_le`:
   positive definiteness and invertibility of `G_{h,b}` when `(A^h, S Q)` is controllable and
   `Fintype.card n ≤ b`.
@@ -51,7 +52,7 @@ encodings, and the closed-form unique minimum-energy charge-balanced control law
   (`Reachability and minimum-energy control`, lines 179–216):
   - `b`-block reachability matrix `\mathcal{R}_b` and Gramian `G_{h,b}` (equations (8)–(9)).
   - Energy equivalence `\sum_{p=0}^{b-1} \|U_p\|_2^2 = \sum_{p=0}^{b-1} \|w_p\|_2^2`.
-  - Lemma 2 (minimum-energy charge-balanced control law and uniqueness).
+  - Lemma 2 (`Lemma 3.3`, lines 203–209): minimum-energy charge-balanced control law and uniqueness.
 
 ## Standard Lean axioms
 
@@ -63,14 +64,14 @@ namespace Papers.arxiv_2512_07506
 
 open Matrix
 
-@[expose] public section
+public section
 
 section BlockGramian
 
 /-- The `b`-block reachability matrix
 `\mathcal{R}_b = [\bar{A}^{b-1}\bar{B}, \bar{A}^{b-2}\bar{B}, \dots, \bar{B}]`
 for the lifted system `\bar{A} = A^h`, `\bar{B} = S Q`. -/
-def blockReachabilityMatrix {n m k : Type*} {h : ℕ} [Fintype n] [DecidableEq n]
+@[expose] def blockReachabilityMatrix {n m k : Type*} {h : ℕ} [Fintype n] [DecidableEq n]
     [Fintype m] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix (Fin h × m) k ℝ) (b : ℕ) : Matrix n (Fin b × k) ℝ :=
   Matrix.of fun i p ↦
@@ -93,7 +94,7 @@ lemma blockReachabilityMatrix_apply {n m k : Type*} {h : ℕ} [Fintype n] [Decid
       ((A ^ h) ^ (b - 1 - (p.1 : ℕ)) * (blockControllabilityMatrix A B h * Q)) i p.2 := rfl
 
 /-- The `b`-block controllability Gramian `G_{h,b}` of the lifted system `(A^h, S Q)`. -/
-def blockControllabilityGramian {n m k : Type*} {h : ℕ} [Fintype n] [DecidableEq n]
+@[expose] def blockControllabilityGramian {n m k : Type*} {h : ℕ} [Fintype n] [DecidableEq n]
     [Fintype m] [Fintype k] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix (Fin h × m) k ℝ) (b : ℕ) : Matrix n n ℝ :=
   Matrix.controllabilityGramian (A ^ h) (blockControllabilityMatrix A B h * Q) b
@@ -199,7 +200,7 @@ section NonRepetitiveMinEnergyLaw
 
 /-- Lifted `b`-step Gramian steering control `w_p^*` associated with the pseudoinverse multiplier
 `G_{h,b}† (x_f - \bar{A}^b x_0)`. -/
-noncomputable def nonRepetitiveMinEnergyLiftedControl {n m k : Type*} {h : ℕ} [Fintype n]
+@[expose] noncomputable def nonRepetitiveMinEnergyLiftedControl {n m k : Type*} {h : ℕ} [Fintype n]
     [DecidableEq n] [Fintype m] [Fintype k] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix (Fin h × m) k ℝ) (b : ℕ) (x₀ x_f : n → ℝ) : ℕ → k → ℝ :=
   Matrix.gramianSteeringControl (A ^ h) (blockControllabilityMatrix A B h * Q) b
@@ -216,7 +217,7 @@ theorem nonRepetitiveMinEnergyLiftedControl_def {n m k : Type*} {h : ℕ} [Finty
 /-- Closed-form minimum-energy charge-balanced control block
 `U_p^* = Q Qᵀ Sᵀ (\bar{A}ᵀ)^{b - 1 - p} G_{h,b}† (x_f - \bar{A}^b x_0)` for `p < b`
 (and `0` for `b ≤ p`). -/
-noncomputable def nonRepetitiveMinEnergyBlock {n m k : Type*} {h : ℕ} [Fintype n]
+@[expose] noncomputable def nonRepetitiveMinEnergyBlock {n m k : Type*} {h : ℕ} [Fintype n]
     [DecidableEq n] [Fintype m] [Fintype k] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix (Fin h × m) k ℝ) (b : ℕ) (x₀ x_f : n → ℝ) (p : ℕ) :
     Fin h × m → ℝ :=
@@ -270,7 +271,7 @@ theorem nonRepetitiveMinEnergyBlock_eq_mulVec {n m k : Type*} {h : ℕ} [Fintype
       Matrix.mulVec_zero]
 
 /-- Discrete-time control sequence `u^* : ℕ → m → ℝ` unpacked from `nonRepetitiveMinEnergyBlock`. -/
-noncomputable def nonRepetitiveMinEnergyControl {n m k : Type*} {h : ℕ} [Fintype n]
+@[expose] noncomputable def nonRepetitiveMinEnergyControl {n m k : Type*} {h : ℕ} [Fintype n]
     [DecidableEq n] [Fintype m] [Fintype k] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (Q : Matrix (Fin h × m) k ℝ) (b : ℕ) (x₀ x_f : n → ℝ) : ℕ → m → ℝ :=
   ofBlockSeq (nonRepetitiveMinEnergyBlock A B Q b x₀ x_f)

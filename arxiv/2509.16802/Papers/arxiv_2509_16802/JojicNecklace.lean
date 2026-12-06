@@ -11,16 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2509_16802.Defs
-public import Papers.arxiv_2509_16802.Volovikov
 public import Mathlib.Algebra.IsPrimePow
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
+import Papers.arxiv_2509_16802.Volovikov
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Order.Interval.Set.LinearOrder
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -929,7 +929,7 @@ theorem jojic_necklace_splitting {n k : ℕ} (hk : IsPrimePow k)
       unfold complexChar
       rw [zmodDot_neg_left, star_expZ, neg_neg]
 
-/-! ### 6. Case-1 Counterexample to Strict Interval Bound (`main.tex:374`) -/
+/-! ### 6. Counterexample to Strict Interval Bound (`main.tex:374`) -/
 
 private theorem volume_inter_bundle_add (P : IntervalPartition 2) (a b : ℝ) :
     intervalMeasure a b (P.bundle 0) + intervalMeasure a b (P.bundle 1) =
@@ -1000,7 +1000,7 @@ private theorem Ico_partition_two {a₀ b₀ a₁ b₁ : ℝ}
     rcases hmem with ⟨_, hhi⟩ | ⟨hlo, _⟩ <;> linarith
   exact ⟨ha₀_eq, hmid_eq, hb₁_eq⟩
 
-/-- **Case-1 counterexample to the strict `< ⌊n(k-1)/k⌋ + 1` wording in `thm:Jojic`**
+/-- **Counterexample to the strict `< ⌊n(k-1)/k⌋ + 1` wording in `thm:Jojic`**
 (`main.tex:374`): for `n = 2` and `k = 2` (so `2 * (2 - 1) / 2 + 1 = 2`), there exist two continuous
 probability measures `μ₀, μ₁` on `[0, 1)` (uniform on `[1/4, 3/4)` and `[0, 1/2)`, respectively)
 such that no `IntervalPartition 2` makes both bundles equal under `μ₀, μ₁` while giving each bundle

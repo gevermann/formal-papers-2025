@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Atharv Pandey, Lakshmanan Kuppusamy, "A
-   Predictive Framework for Base-n Radix Sort Optimization", arXiv:2509.19021,
-   https://arxiv.org/abs/2509.19021. Original paper copyright (c) 2025 the author(s), licensed
+   Adapted (AI-generated Lean 4 formalization) from: Atharv Pandey, Lakshmanan Kuppusamy,
+   "Optimization of Base-n Radix Sort for Skewed Datasets", arXiv:2509.19021v1,
+   https://arxiv.org/abs/2509.19021v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Mathlib.Data.Nat.Log
 # Core Definitions for Base-$n$ Radix Sort (BNRS) and SLPR
 
 Formalizes the algorithmic definitions from Pandey and Kuppusamy, *Optimization of Base-$n$ Radix
-Sort for Skewed Datasets* (`arXiv:2509.19021`, Sections 2 and 4):
+Sort for Skewed Datasets* (`arXiv:2509.19021v1`, Sections 2 and 4):
 
 - `digitOf`: base-`base` digit extraction `⌊x / div⌋ mod base`, agreeing with `Cslib.Radix.digit`
   at powers `div = base ^ r` (Section 2; Algorithm 2, line 317).

@@ -43,12 +43,12 @@ Hilbert space `X`:
 
 ## Source correspondence (`HanSch25.tex`, `arXiv:2508.07709v1`)
 
-- Section 3 (`\label{Sec:Bayes}`): `\label{eq:cov}` (`map_sampleMean`, `sum_centeredSample_eq_zero`,
-  `range_sqrt_sampleCovariance`, `centeredSubspace_eq_cameronMartinSpace`), `\label{eq:rankGamma}`
+- Section 3: eq. `(20)` (`map_sampleMean`, `sum_centeredSample_eq_zero`,
+  `range_sqrt_sampleCovariance`, `centeredSubspace_eq_cameronMartinSpace`), eq. `(21)`
   (`rank_sampleCovariance_bounds`, `covarianceRank_eq_sampleRank_iff`,
   `covarianceRank_add_one_eq_sampleRank_iff`, `empiricalAffineSubspace_dichotomy`), and
-  `\label{Fig1}` (`two_independent_samples_dichotomy`).
-- Appendix A (`\label{Sec:Appendix}`, lines 827–852, 871): `inner_sampleCovariance_self`,
+  Figure 1 (`two_independent_samples_dichotomy`).
+- Appendix A (lines 827–852, 871): `inner_sampleCovariance_self`,
   `inner_sampleCovariance_self_eq_zero_iff`, `ker_sampleCovariance`, `range_sampleCovariance`,
   `covarianceRank_eq_finrank_centeredSubspace`, `not_linearIndependent_centeredSample`,
   `centeredSubspace_sup_span_sampleMean`, `rank_sampleCovariance_bounds`,

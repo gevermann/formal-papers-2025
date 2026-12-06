@@ -54,15 +54,14 @@ by a single swap, and deduce that walks in the `1`-skeleton yield `0`-embracing 
 
 ## Source correspondence
 
-Source file `simplex.tex`, Section 1 (`\label{sec:intro}`, lines
-194–200).
+Source file `simplex.tex`, Section 1 (lines 194–200).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14526
 
@@ -72,6 +71,7 @@ section Polyhedron
 
 /-- The `(d + 1) × m` homogeneous matrix associated with `p : Fin m → EuclideanSpace ℝ (Fin d)`:
 rows `0 .. d - 1` record the coordinates of `p j` and row `d` consists of `1`'s. -/
+@[expose, nolint defsWithUnderscore]
 def embracingMatrix {d m : ℕ} (p : Fin m → EuclideanSpace ℝ (Fin d)) :
     Matrix (Fin (d + 1)) (Fin m) ℝ :=
   Matrix.of fun i j ↦ Fin.lastCases (1 : ℝ) (fun k : Fin d ↦ p j k) i
@@ -89,6 +89,7 @@ theorem embracingMatrix_def {d m : ℕ} (p : Fin m → EuclideanSpace ℝ (Fin d
     embracingMatrix p (Fin.last d) j = 1 := by simp [embracingMatrix]
 
 /-- The right-hand side vector `(0, ..., 0, 1) ∈ ℝ^{d + 1}` for the embracing polyhedron. -/
+@[expose, nolint defsWithUnderscore]
 def embracingRHS (d : ℕ) : Fin (d + 1) → ℝ := Fin.lastCases (1 : ℝ) (fun _ : Fin d ↦ 0)
 
 /-- Unfolded definition of `embracingRHS`. -/
@@ -102,6 +103,7 @@ theorem embracingRHS_def (d : ℕ) :
     embracingRHS d (Fin.last d) = 1 := by simp [embracingRHS]
 
 /-- The **embracing polyhedron** `{x ∈ ℝ^m | (embracingMatrix p) *ᵥ x = embracingRHS d, x ≥ 0}`. -/
+@[expose, nolint defsWithUnderscore]
 def embracingPolyhedron {d m : ℕ} (p : Fin m → EuclideanSpace ℝ (Fin d)) :
     Set (EuclideanSpace ℝ (Fin m)) :=
   {x | (∀ j, 0 ≤ x j) ∧ (embracingMatrix p).mulVec x.ofLp = embracingRHS d}
@@ -218,7 +220,9 @@ theorem isPolytope_embracingPolyhedron_of_zero_mem_convexHull {d m : ℕ}
     (isCompactPolyhedron_embracingPolyhedron_of_zero_mem_convexHull h0)).2
 
 /-- Support `{j : Fin m | x j ≠ 0}` of a point `x : EuclideanSpace ℝ (Fin m)`. -/
-def embracingSupp {m : ℕ} (x : EuclideanSpace ℝ (Fin m)) : Set (Fin m) := {j : Fin m | x j ≠ 0}
+@[expose, nolint defsWithUnderscore]
+def embracingSupp {m : ℕ} (x : EuclideanSpace ℝ (Fin m)) : Set (Fin m) :=
+  {j : Fin m | x j ≠ 0}
 
 /-- Unfolded definition of `embracingSupp`. -/
 theorem embracingSupp_def {m : ℕ} (x : EuclideanSpace ℝ (Fin m)) :
@@ -442,6 +446,7 @@ theorem eq_of_mem_embracingPolyhedron_of_supp_subset {d m : ℕ}
 
 /-- The **`1`-skeleton** of `embracingPolyhedron p` on its set of extreme points: two distinct
 extreme points are adjacent iff they lie on a common `1`-face (`Convex.IsEdge`). -/
+@[nolint defsWithUnderscore]
 def embracingSkeleton {d m : ℕ} (p : Fin m → EuclideanSpace ℝ (Fin d)) :
     SimpleGraph ↥((embracingPolyhedron p).extremePoints ℝ) where
   Adj u v := (u : EuclideanSpace ℝ (Fin m)) ≠ v ∧

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanislav Semenov, "Smooth Integer Encoding
-   via Integral Balance", arXiv:2505.02259, https://arxiv.org/abs/2505.02259. Original paper
+   via Integral Balance", arXiv:2505.02259v1, https://arxiv.org/abs/2505.02259. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Topology.UniformSpace.UniformConvergence
 
 /-!
-# Series Convergence, Oscillation, Sharp Asymptotics, and Erratum 1
+# Series Convergence, Oscillation, Sharp Asymptotics, and Note 1
 
-Formalizes Section 3 of `arXiv:2505.02259`: the classical series identities yielding
+Formalizes Sections 3 and 4 of `arXiv:2505.02259v1`: the classical series identities yielding
 $\sum_{n=1}^\infty a_n = 0$, the alternating sign structure of $a_n$ and $S(N)$, the sharp
 $\Theta(1/N)$ asymptotic bounds and strict monotonicity of $|S(N)|$ for $N \ge 3$, convergence and
 bounded-$\delta$ uniformity of $I(N) \to 0$, $\delta$-perturbation stability, and explicit
@@ -46,28 +46,32 @@ $|I(N)| \le \delta\sqrt{2\pi} C\rho^{N+1}/(1-\rho)$.
   `Papers.arxiv_2505_02259.tendstoUniformlyOn_integralMap_zero`,
   `Papers.arxiv_2505_02259.integralMap_delta_perturbation`,
   `Papers.arxiv_2505_02259.threshold_crossings_stable_of_delta_perturbation`: repaired
-  Proposition on convergence, bounded-$\delta$ uniformity, and $\delta$-stability.
+  Proposition 4.1 on convergence, bounded-$\delta$ uniformity, and $\delta$-stability.
 - `Papers.arxiv_2505_02259.not_exp_decay_coeff`,
   `Papers.arxiv_2505_02259.not_exp_decay_integralMap`,
-  `Papers.arxiv_2505_02259.not_tendstoUniformlyOn_integralMap_zero_Ioi`: Erratum 1 refutations
+  `Papers.arxiv_2505_02259.not_tendstoUniformlyOn_integralMap_zero_Ioi`: Note 1 refutations
   of exponential decay and unbounded-$\delta$ uniform convergence.
+- `Papers.arxiv_2505_02259.integralMap_injective`,
+  `Papers.arxiv_2505_02259.tendsto_multiIntegralMap_zero`: discrete injectivity and multivariate
+  convergence to zero.
 
 ## Source correspondence
 
-Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259`):
+Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259v1`):
 
 - Section 3.1 (`lines 181–196`): `hasSum_geomHarmonic`, `tendsto_geomHarmonic_sum`,
   `tendsto_altHarmonic_sum`, `tendsto_partialSum_zero`.
-- Section 3.2 (`lines 274–286, 320`): `coeff_pos_of_even`, `coeff_neg_of_odd`,
+- Sections 4.2–4.3 (`lines 274–286, 320`): `coeff_pos_of_even`, `coeff_neg_of_odd`,
   `partialSum_neg_of_odd`, `partialSum_pos_of_even`, `abs_partialSum_strictAnti_ge_three`,
   `unique_local_min_partialSum`, `partialSum_injective`.
-- Section 3.1 & Proposition (`lines 243–266, 291–318`): `abs_partialSum_le`, `abs_partialSum_ge`,
-  `tendsto_integralMap_zero`, `tendstoUniformlyOn_integralMap_zero`,
+- Section 4.1 & Proposition 4.1 (`lines 243–266, 291–318`): `abs_partialSum_le`,
+  `abs_partialSum_ge`, `tendsto_integralMap_zero`, `tendstoUniformlyOn_integralMap_zero`,
   `integralMap_delta_perturbation`, `threshold_crossings_stable_of_delta_perturbation`.
+- Section 10.2 (`lines 905–916`): `tendsto_multiIntegralMap_zero`.
 
 ## Formalization Notes
 
-Section 3.1 (`lines 243–266`), the Proposition (`lines 291–318`), and Section 4.3
+Section 4.1 (`lines 243–266`), Proposition 4.1 (`lines 291–318`), and Section 5.3
 (`lines 373–384`) assert $a_n \sim \mathcal{O}(2^{-n}/n)$, $|a_n| \le C\rho^n$, and exponential
 decay $|I(N)| \le \delta\sqrt{2\pi}\frac{C\rho^{N+1}}{1-\rho}$ for some $C > 0$,
 $\rho \in (0, 1)$, and claim uniform convergence of $I(N) \to 0$ without bounding $\delta$.
@@ -889,7 +893,7 @@ theorem threshold_crossings_stable_of_delta_perturbation
   rw [integralMap_delta_perturbation hδ hδ'] at htri
   linarith
 
-/-- Erratum 1 counterexample (coefficients): `|coeff n|` does NOT decay exponentially—for every
+/-- Note 1 counterexample (coefficients): `|coeff n|` does NOT decay exponentially—for every
 `C > 0` and `ρ ∈ (0, 1)`, there exists `n ≥ 1` with `C * ρ ^ n < |coeff n|`. -/
 theorem not_exp_decay_coeff :
     ∀ C > 0, ∀ ρ ∈ Set.Ioo (0 : ℝ) 1, ∃ n ≥ 1, C * ρ ^ n < |coeff n| := by
@@ -911,7 +915,7 @@ theorem not_exp_decay_coeff :
     linarith
   exact hlt.trans_le (coeff_abs_lower hn1)
 
-/-- Erratum 1 counterexample (integral map): `|integralMap δ N|` does NOT satisfy any
+/-- Note 1 counterexample (integral map): `|integralMap δ N|` does NOT satisfy any
 exponential bound `δ * √(2π) * (C * ρ ^ (N + 1) / (1 - ρ))` for `C > 0` and `ρ ∈ (0, 1)`. -/
 theorem not_exp_decay_integralMap :
     ∀ δ > 0, ∀ C > 0, ∀ ρ ∈ Set.Ioo (0 : ℝ) 1, ∃ N ≥ 1,
@@ -949,7 +953,7 @@ theorem not_exp_decay_integralMap :
   rw [integralMap_eq_mul_partialSum hδ, abs_mul, abs_of_pos (mul_pos hδ hsqrt)]
   exact mul_lt_mul_of_pos_left hltS (mul_pos hδ hsqrt)
 
-/-- Erratum 1 counterexample (unbounded `δ`): convergence `integralMap δ N → 0` is NOT uniform
+/-- Note 1 counterexample (unbounded `δ`): convergence `integralMap δ N → 0` is NOT uniform
 over the unbounded domain `δ ∈ Set.Ioi 0`. -/
 theorem not_tendstoUniformlyOn_integralMap_zero_Ioi :
     ¬ TendstoUniformlyOn (fun N : ℕ ↦ fun δ : ℝ ↦ integralMap δ N) (fun _ ↦ 0) atTop
@@ -971,5 +975,40 @@ theorem not_tendstoUniformlyOn_integralMap_zero_Ioi :
     have hne : √(2 * Real.pi) * |partialSum N| ≠ 0 := (mul_pos hsqrt hSpos).ne'
     field_simp
   linarith [mul_pos hsqrt hSpos]
+
+/-- For every `0 < δ`, the discrete integral map `integralMap δ : ℕ → ℝ` is injective. -/
+theorem integralMap_injective {δ : ℝ} (hδ : 0 < δ) : Function.Injective (integralMap δ) := by
+  intro a b hab
+  rw [integralMap_eq_mul_partialSum hδ, integralMap_eq_mul_partialSum hδ] at hab
+  have hne : δ * √(2 * Real.pi) ≠ 0 := by positivity
+  exact partialSum_injective (mul_left_cancel₀ hne hab)
+
+/-- For `d ≥ 1` and `0 < δ`, the separable multivariate integral map `multiIntegralMap δ N`
+converges to `0` as `N → ∞` coordinatewise (`Pi.atTop`). -/
+theorem tendsto_multiIntegralMap_zero {d : ℕ} (hd : 0 < d) {δ : ℝ} (hδ : 0 < δ) :
+    Tendsto (fun N : Fin d → ℕ ↦ multiIntegralMap δ N) atTop (𝓝 0) := by
+  have heq :
+      (fun N : Fin d → ℕ ↦ multiIntegralMap δ N) =
+        fun N : Fin d → ℕ ↦ ∏ i : Fin d, integralMap δ (N i) := by
+    ext N
+    exact multiIntegralMap_eq_prod_integralMap hδ N
+  rw [heq]
+  have hcoord : ∀ i : Fin d,
+      Tendsto (fun N : Fin d → ℕ ↦ integralMap δ (N i)) atTop (𝓝 0) :=
+    fun i ↦ (tendsto_integralMap_zero hδ).comp
+      (Filter.tendsto_atTop.mpr fun m ↦ Filter.eventually_atTop.mpr ⟨fun _ ↦ m, fun _ hN ↦ hN i⟩)
+  have hprod : ∀ s : Finset (Fin d),
+      Tendsto (fun N : Fin d → ℕ ↦ ∏ i ∈ s, integralMap δ (N i)) atTop
+        (𝓝 (∏ _ ∈ s, (0 : ℝ))) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simp only [Finset.prod_empty, tendsto_const_nhds]
+    | @insert a s ha ih =>
+      simp_rw [Finset.prod_insert ha]
+      exact (hcoord a).mul ih
+  have hzero : (∏ _ : Fin d, (0 : ℝ)) = 0 := by
+    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    exact zero_pow hd.ne'
+  simpa [hzero] using hprod Finset.univ
 
 end Papers.arxiv_2505_02259

@@ -19,9 +19,9 @@ import Mathlib.Analysis.Calculus.FDeriv.Pow
 /-!
 # Case Study 1: Second-Order ODE Inverse Problem
 
-Formalization of Section 3.1 (`\label{subsec:cs_1}`, `sections/study_cases.tex`) and the
-corresponding Section 6.1 parameter setup (`\label{subsec:sec_ode}`,
-`sections/numerical_results.tex`) of Macedo and Bueno (*An Inexact General Descent Method with
+Formalization of Section 3.1 (`sections/study_cases.tex:9-76`) and the
+corresponding Section 6.1 parameter setup (`sections/numerical_results.tex:38-143`)
+of Macedo and Bueno (*An Inexact General Descent Method with
 Applications in Differential Equation-Constrained Optimization*, `arXiv:2510.17581v1`).
 
 ## Main declarations
@@ -49,12 +49,12 @@ Applications in Differential Equation-Constrained Optimization*, `arXiv:2510.175
 
 ## Source correspondence
 
-Corresponds to `sections/study_cases.tex` (`\label{subsec:cs_1}`,
-`\eqref{eq:bvp_edo}`, `\eqref{eq:ode_fo}`) and `sections/numerical_results.tex`.
+Corresponds to `sections/study_cases.tex` (Section 3.1, Eqs. (5)-(6) at `lines 13-63`)
+and `sections/numerical_results.tex` (Section 6.1, `lines 38-143`).
 
 ## Formalization Notes
 
-In `sections/study_cases.tex` (`\eqref{eq:ode_fo}`), the penalty term is printed as
+In `sections/study_cases.tex` (Eq. (6), `lines 58-67`), the penalty term is printed as
 `α [u₀(z) - 1]²` (evaluating component `0` of the state vector `u(z)`, which equals `z₆`),
 while the accompanying prose states that this term penalizes deviations of the leading ODE
 coefficient `z₀` from `1`; similarly `F(z, y)` omits the penalty term present in `\widetilde{F}(z)`.
@@ -64,7 +64,7 @@ local assumption of Case Study 1 (`0 < M`, `S.Nonempty`, `S.card < M + 1`, `z 0 
 `odeFullObjRaw` and the repaired `odeReducedObj`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,6 +75,7 @@ namespace Papers.arxiv_2510_17581
 section CaseStudy1
 
 /-- Grid point `x_k = k / (M + 1)` on `[0, 1]` for a uniform mesh with `M` interior points. -/
+@[expose, nolint defsWithUnderscore]
 def odeGridPoint (M : ℕ) (k : ℕ) : ℝ := (k : ℝ) / ((M : ℝ) + 1)
 
 /-- Definitional unfolding of `odeGridPoint`. -/
@@ -93,6 +94,7 @@ theorem odeGridPoint_last (M : ℕ) : odeGridPoint M (M + 1) = 1 := by
   simp [odeGridPoint_def, hm]
 
 /-- Subdiagonal stencil coefficient `ā = z₀ / Δx² - z₁ / (2 Δx)` with `Δx = 1 / (M + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def odeCoeffA (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) : ℝ :=
   ((M : ℝ) + 1) ^ 2 * z 0 - ((M : ℝ) + 1) / 2 * z 1
 
@@ -111,6 +113,7 @@ theorem odeCoeffA_eq_div (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) :
   field_simp
 
 /-- Main-diagonal interior stencil coefficient `b̄ = -2 z₀ / Δx² + z₂` with `Δx = 1 / (M + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def odeCoeffB (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) : ℝ :=
   -2 * ((M : ℝ) + 1) ^ 2 * z 0 + z 2
 
@@ -129,6 +132,7 @@ theorem odeCoeffB_eq_div (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) :
   field_simp
 
 /-- Superdiagonal stencil coefficient `c̄ = z₀ / Δx² + z₁ / (2 Δx)` with `Δx = 1 / (M + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def odeCoeffC (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) : ℝ :=
   ((M : ℝ) + 1) ^ 2 * z 0 + ((M : ℝ) + 1) / 2 * z 1
 
@@ -149,6 +153,7 @@ theorem odeCoeffC_eq_div (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) :
 /-- Finite-difference state matrix `A(z) : Matrix (Fin (M + 2)) (Fin (M + 2)) ℝ` for the
 second-order ODE BVP (`rows 0` and `M + 1` enforce Dirichlet boundary conditions; interior rows
 `1 ≤ i.1 ≤ M` apply the central-difference stencil `(ā, b̄, c̄)`). -/
+@[expose, nolint defsWithUnderscore]
 def odeStateMatrix (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) :
     Matrix (Fin (M + 2)) (Fin (M + 2)) ℝ :=
   Matrix.of fun i j ↦
@@ -185,6 +190,7 @@ theorem odeStateMatrix_apply (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) (i j : F
 
 /-- Right-hand side vector `b(z) : EuclideanSpace ℝ (Fin (M + 2))` for the discretized ODE BVP,
 with boundary entries `z 6`, `z 7` and interior quadratic source `z 3 + z 4 x + z 5 x²`. -/
+@[expose, nolint defsWithUnderscore]
 def odeRhs (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) : EuclideanSpace ℝ (Fin (M + 2)) :=
   WithLp.toLp 2 fun i : Fin (M + 2) ↦
     if i.1 = 0 then z 6
@@ -211,6 +217,7 @@ theorem odeRhs_apply (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) (i : Fin (M + 2)
 
 /-- Exact discrete ODE state vector `u(z) = A(z)⁻¹ *ᵥ b(z)` in `EuclideanSpace ℝ (Fin (M + 2))`.
 -/
+@[expose, nolint defsWithUnderscore]
 def odeExactState (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) :
     EuclideanSpace ℝ (Fin (M + 2)) :=
   decoExactState (odeStateMatrix M) (odeRhs M) z
@@ -220,6 +227,7 @@ theorem odeExactState_def (M : ℕ) (z : EuclideanSpace ℝ (Fin 8)) :
     odeExactState M z = WithLp.toLp 2 ((odeStateMatrix M z)⁻¹ *ᵥ (odeRhs M z).ofLp) := rfl
 
 /-- Discrete ODE state residual `R(z, y) = A(z) *ᵥ y - b(z)`. -/
+@[expose, nolint defsWithUnderscore]
 def odeStateResidual (M : ℕ) (z : EuclideanSpace ℝ (Fin 8))
     (y : EuclideanSpace ℝ (Fin (M + 2))) : EuclideanSpace ℝ (Fin (M + 2)) :=
   decoAffineResidual (odeStateMatrix M) (odeRhs M) z y
@@ -401,18 +409,22 @@ theorem differentiableAt_odeExactState (M : ℕ) {z : EuclideanSpace ℝ (Fin 8)
 
 /-- Raw full-space objective `F(z, y) = ∑ k ∈ S, (y k - uRef k)²` literally printed in
 `sections/study_cases.tex` (omitting the penalty term and ignoring `z`). -/
+@[expose, nolint defsWithUnderscore]
 def odeFullObjRaw (M : ℕ) (S : Finset (Fin (M + 2))) (uRef : Fin (M + 2) → ℝ)
     (_z : EuclideanSpace ℝ (Fin 8)) (y : EuclideanSpace ℝ (Fin (M + 2))) : ℝ :=
   ∑ k ∈ S, (y k - uRef k) ^ 2
 
 /-- Raw reduced objective `F̃_raw(z) = ∑ k ∈ S, (u_k(z) - uRef k)² + α (u₀(z) - 1)²` literally
-printed in `\eqref{eq:ode_fo}`, which penalizes `u₀(z) = z₆` rather than `z₀`. -/
+printed in Eq. (6) (`sections/study_cases.tex:58-63`), penalizing `u₀(z) = z₆` rather than `z₀`. -/
+@[expose, nolint defsWithUnderscore]
 def odeReducedObjRaw (M : ℕ) (S : Finset (Fin (M + 2))) (uRef : Fin (M + 2) → ℝ)
     (α : ℝ) (z : EuclideanSpace ℝ (Fin 8)) : ℝ :=
   (∑ k ∈ S, (odeExactState M z k - uRef k) ^ 2) + α * (odeExactState M z 0 - 1) ^ 2
 
 /-- Repaired full-space objective `F(z, y) = ∑ k ∈ S, (y k - uRef k)² + α (z₀ - 1)²` matching the
-prose description of `\eqref{eq:ode_fo}` (penalizing deviations of `z₀` from `1`). -/
+prose description of Eq. (6) (`sections/study_cases.tex:67`, penalizing deviations of `z₀` from
+`1`). -/
+@[expose, nolint defsWithUnderscore]
 def odeFullObj (M : ℕ) (S : Finset (Fin (M + 2))) (uRef : Fin (M + 2) → ℝ) (α : ℝ)
     (z : EuclideanSpace ℝ (Fin 8)) (y : EuclideanSpace ℝ (Fin (M + 2))) : ℝ :=
   (∑ k ∈ S, (y k - uRef k) ^ 2) + α * (z 0 - 1) ^ 2
@@ -424,6 +436,7 @@ theorem odeFullObj_def (M : ℕ) (S : Finset (Fin (M + 2))) (uRef : Fin (M + 2) 
   rfl
 
 /-- Repaired reduced objective `F̃(z) = ∑ k ∈ S, (u_k(z) - uRef k)² + α (z₀ - 1)²`. -/
+@[expose, nolint defsWithUnderscore]
 def odeReducedObj (M : ℕ) (S : Finset (Fin (M + 2))) (uRef : Fin (M + 2) → ℝ)
     (α : ℝ) (z : EuclideanSpace ℝ (Fin 8)) : ℝ :=
   decoReducedObj (odeFullObj M S uRef α) (odeExactState M) z
@@ -459,10 +472,11 @@ theorem differentiableAt_odeReducedObj (M : ℕ) (S : Finset (Fin (M + 2)))
     (fun w ↦ (∑ k ∈ S, (odeExactState M w k - uRef k) ^ 2) + α * (w 0 - 1) ^ 2) z
   exact hsum.add hpen
 
-/-- **Separating counterexample for `\eqref{eq:ode_fo}`**: under every standing and local
-assumption of Case Study 1 (`0 < M`, `S.Nonempty`, `S.card < M + 1`, `z 0 ≠ 0`, `z 1 ≠ 0`,
-`|z 1| / (2 * (M + 1)) ≤ z 0`, `z 2 < 0`, `0 < α`), `odeReducedObjRaw M S uRef α z` disagrees
-with both `odeFullObjRaw M S uRef z (odeExactState M z)` and `odeReducedObj M S uRef α z`. -/
+/-- **Separating counterexample for Eq. (6) (`sections/study_cases.tex:58-67`)**: under every
+standing and local assumption of Case Study 1 (`0 < M`, `S.Nonempty`, `S.card < M + 1`, `z 0 ≠ 0`,
+`z 1 ≠ 0`, `|z 1| / (2 * (M + 1)) ≤ z 0`, `z 2 < 0`, `0 < α`), `odeReducedObjRaw M S uRef α z`
+disagrees with both `odeFullObjRaw M S uRef z (odeExactState M z)` and
+`odeReducedObj M S uRef α z`. -/
 theorem exists_odeReducedObjRaw_ne_odeFullObjRaw :
     ∃ (M : ℕ) (S : Finset (Fin (M + 2))) (uRef : Fin (M + 2) → ℝ)
       (α : ℝ) (z : EuclideanSpace ℝ (Fin 8)),
@@ -493,10 +507,12 @@ theorem exists_odeReducedObjRaw_ne_odeFullObjRaw :
     norm_num
 
 /-- Section 6.1 reference control vector `z_ref = [1, -3, -4, 1, 1, 5, 0, 0]ᵀ`. -/
+@[expose, nolint defsWithUnderscore]
 def caseStudy1ZRef : EuclideanSpace ℝ (Fin 8) :=
   !₂[1, -3, -4, 1, 1, 5, 0, 0]
 
 /-- Section 6.1 initial control iterate `z₀ = [1.5, 2.0, -7.0, 0.2, -0.4, 0.1, 1.0, -0.2]ᵀ`. -/
+@[expose, nolint defsWithUnderscore]
 def caseStudy1Z0 : EuclideanSpace ℝ (Fin 8) :=
   !₂[1.5, 2.0, -7.0, 0.2, -0.4, 0.1, 1.0, -0.2]
 

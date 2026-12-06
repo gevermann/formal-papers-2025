@@ -16,19 +16,19 @@ public import Papers.arxiv_2502_06454.Sobolev1D
 public import Mathlib.Analysis.InnerProductSpace.ProdL2
 public import TauCeti.Analysis.Semigroups.Basic
 public import TauCeti.Analysis.Semigroups.Dissipative.Basic
-public import TauCeti.Analysis.Sobolev.W1p.Zero
-public import TauCeti.Analysis.Sobolev.Wkp.Basic
 
 import Mathlib.Analysis.InnerProductSpace.LaxMilgram
 import Mathlib.Analysis.Normed.Operator.Bilinear
 import TauCeti.Analysis.Semigroups.Dissipative.Hilbert
 import TauCeti.Analysis.Semigroups.Generation.LumerPhillips
+import TauCeti.Analysis.Sobolev.W1p.Zero
+import TauCeti.Analysis.Sobolev.Wkp.Basic
 
 /-!
 # Nonlinear Fourth-Order Coupled 1D PDAE Application
 
-This module formalizes Section 4 (`\label{ex2}`, Propositions 4.1–4.4
-`\label{p5}`–`\label{p8}`, Theorem 4.5 `\label{t9}`, Lemma 4.6 `\label{L2}`, and Theorem 4.7)
+This module formalizes Section 4 (Problem `(P')`, Equation (7), Propositions 4.1–4.4,
+Theorem 4.5, Lemma 4.6, and Theorem 4.7)
 of Benabdallah and Souilah (`arXiv:2502.06454`) unconditionally under standard Lean axioms.
 
 ## Main Declarations
@@ -49,12 +49,15 @@ of Benabdallah and Souilah (`arXiv:2502.06454`) unconditionally under standard L
   contractions (`Theorem 4.5`).
 * `appF` and `isLocallyLip_appF`: the quadratic nonlinearity `F(u, v, w) = (wv + uw, wv + u)`
   and its local Lipschitz continuity (`Lemma 4.6`).
-* `existsUnique_maximal_applicationPDAE`: local existence, uniqueness, maximality, and blow-up
-  alternative for problem `\eqref{ex2}` (`Theorem 4.7`).
-* `applicationPDAE_nonvacuous_unitInterval`: concrete non-vacuity witness on `Ω = (0, 1)`.
+* `existsUnique_maximal_applicationPDAE` and `existsUnique_maximal_problemPPrime`: local
+  existence, uniqueness, maximality, and blow-up alternative (`Theorem 4.7`) for the abstract
+  reformulation Equation (7) (`L(w) = G(V)`) and for the literal sign in Problem `(P')`
+  (`0 = w_{xxxx} + w + u + v`, i.e. `L(w) = -G(V)`).
+* `applicationPDAE_nonvacuous_unitInterval` and `problemPPrime_nonvacuous_unitInterval`: concrete
+  non-vacuity witnesses on `Ω = (0, 1)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -67,9 +70,11 @@ namespace Papers.arxiv_2502_06454
 
 /-- The Hilbert space `E = L²(Ω) × L²(Ω)` with inner product
 `⟪(u₁, v₁), (u₂, v₂)⟫ = ⟪u₁, u₂⟫_{L²} + ⟪v₁, v₂⟫_{L²}` ([Benabdallah--Souilah, Section 4]). -/
+@[nolint defsWithUnderscore]
 abbrev ApplicationE (Omega : Opens ℝ) := WithLp 2 (L2Space Omega × L2Space Omega)
 
 /-- The product Banach state space `X = E × H₀²(Ω)` ([Benabdallah--Souilah, Section 4]). -/
+@[nolint defsWithUnderscore]
 abbrev ApplicationX (Omega : Opens ℝ) := PDAEProductSpace (ApplicationE Omega) (H20Space Omega)
 
 /-- Squared norm on `ApplicationE Omega` equals the sum of squared `L²(Ω)` component norms. -/
@@ -81,11 +86,13 @@ theorem applicationE_norm_sq_eq (Omega : Opens ℝ) (V : ApplicationE Omega) :
 /-- Inner product on `ApplicationX Omega` given by
 `⟪(u₁, v₁, w₁), (u₂, v₂, w₂)⟫_X = ⟪u₁, u₂⟫_{L²} + ⟪v₁, v₂⟫_{L²} + ⟪w_{1xx}, w_{2xx}⟫_{L²}`
 ([Benabdallah--Souilah, Section 4]). -/
+@[nolint defsWithUnderscore]
 def appXInner (Omega : Opens ℝ) (U₁ U₂ : ApplicationX Omega) : ℝ :=
   ⟪U₁.fst, U₂.fst⟫_ℝ + ⟪h20SecondDerivL Omega U₁.snd, h20SecondDerivL Omega U₂.snd⟫_ℝ
 
 /-- The paper's Hilbert norm `‖(u, v, w)‖_X = (‖u‖_{L²}² + ‖v‖_{L²}² + ‖w_{xx}‖_{L²}²)^{1/2}`
 ([Benabdallah--Souilah, Section 4]). -/
+@[nolint defsWithUnderscore]
 def appXNorm (Omega : Opens ℝ) (U : ApplicationX Omega) : ℝ :=
   Real.sqrt (‖U.fst‖ ^ 2 + ‖h20SecondDerivL Omega U.snd‖ ^ 2)
 
@@ -152,6 +159,7 @@ private theorem norm_h20SecondDerivL_le (Omega : Opens ℝ) (w : H20Space Omega)
 
 /-- The symmetric continuous bilinear form `a(w, ϕ) = ⟪w_{xx}, ϕ_{xx}⟫_{L²} + ⟪w, ϕ⟫_{L²}`
 on `H₀²(Ω)` associated to `L(w) = w_{xxxx} + w` ([Benabdallah--Souilah, Section 4]). -/
+@[nolint defsWithUnderscore, expose]
 def appLBilin (Omega : Opens ℝ) : H20Space Omega →L[ℝ] H20Space Omega →L[ℝ] ℝ :=
   LinearMap.mkContinuous₂
     { toFun := fun w =>
@@ -188,6 +196,7 @@ def appLBilin (Omega : Opens ℝ) : H20Space Omega →L[ℝ] H20Space Omega →L
 
 /-- The fourth-order elliptic operator `L : H₀²(Ω) →L[ℝ] H⁻²(Ω)` given weakly by
 `⟨L(w), ϕ⟩ = ⟪w_{xx}, ϕ_{xx}⟫_{L²} + ⟪w, ϕ⟫_{L²}` ([Benabdallah--Souilah, Section 4]). -/
+@[nolint defsWithUnderscore, expose]
 def appL (Omega : Opens ℝ) : H20Space Omega →L[ℝ] HMinus2Space Omega :=
   appLBilin Omega
 
@@ -215,6 +224,7 @@ theorem isCoercive_appLBilin (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (
   nlinarith
 
 /-- Hilbert embedding `w ↦ (w_{xx}, w)` from `H₀²(Ω)` into `E = L²(Ω) × L²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def appH20Embed (Omega : Opens ℝ) : H20Space Omega →L[ℝ] ApplicationE Omega :=
   LinearMap.mkContinuous
     { toFun := fun w => WithLp.toLp 2 (h20SecondDerivL Omega w, h20ValueL Omega w)
@@ -241,6 +251,7 @@ def appH20Embed (Omega : Opens ℝ) : H20Space Omega →L[ℝ] ApplicationE Omeg
       exact nonneg_le_nonneg_of_sq_le_sq (by positivity) (by simpa only [sq] using hsq))
 
 /-- Closed range of `appH20Embed Omega` in the Hilbert space `E = L²(Ω) × L²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def appH20Range (Omega : Opens ℝ) : Submodule ℝ (ApplicationE Omega) :=
   LinearMap.range (appH20Embed Omega).toLinearMap
 
@@ -271,7 +282,8 @@ theorem isClosed_appH20Range (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (
 
 /-- Continuous linear equivalence `H₀²(Ω) ≃L[ℝ] H⁻²(Ω)` induced by `appL` via Riesz representation
 on the closed Hilbert graph subspace `appH20Range Omega ⊆ E`
-([Benabdallah--Souilah, Proposition 4.1, `\label{p5}`]). -/
+([Benabdallah--Souilah, Proposition 4.1]). -/
+@[nolint defsWithUnderscore]
 def appLEquiv (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (Omega : Set ℝ)) :
     H20Space Omega ≃L[ℝ] HMinus2Space Omega := by
   have : CompleteSpace (appH20Range Omega) :=
@@ -379,17 +391,18 @@ def appLEquiv (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (Omega : Set ℝ
 /-- `appLEquiv` agrees pointwise with `appL`. -/
 theorem appLEquiv_apply (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (Omega : Set ℝ))
     (w : H20Space Omega) :
-    appLEquiv Omega hOmega w = appL Omega w := rfl
+    appLEquiv Omega hOmega w = appL Omega w := by rfl
 
 /-- **Proposition 4.1** of Benabdallah and Souilah:
 on any bounded open set `Ω ⊆ ℝ`, `L : H₀²(Ω) → H⁻²(Ω)` is continuous, linear, and bijective. -/
 theorem bijective_appL (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (Omega : Set ℝ)) :
-    Function.Bijective (appL Omega) :=
-  (appLEquiv Omega hOmega).bijective
+    Function.Bijective (appL Omega) := by
+  exact (appLEquiv Omega hOmega).bijective
 
 /-! ## Coupling Operator `G(V) = u + v` (`Proposition 4.2`) -/
 
 /-- Underlying linear map of the coupling operator `G : E →ₗ[ℝ] H⁻²(Ω)`. -/
+@[nolint defsWithUnderscore, expose]
 def appGLinear (Omega : Opens ℝ) : ApplicationE Omega →ₗ[ℝ] HMinus2Space Omega where
   toFun V :=
     ((InnerProductSpace.toDual ℝ (L2Space Omega)) (V.fst + V.snd)).comp (h20ValueL Omega)
@@ -426,7 +439,11 @@ theorem appG_bound (Omega : Opens ℝ) (V : ApplicationE Omega) :
         mul_le_mul_of_nonneg_right hsum (norm_nonneg _)
 
 /-- The continuous linear coupling operator `G : E →L[ℝ] H⁻²(Ω)` mapping `V = (u, v)` to the
-functional `ϕ ↦ ⟪u + v, ϕ⟫_{L²(Ω)}` ([Benabdallah--Souilah, Section 4]). -/
+functional `ϕ ↦ ⟪u + v, ϕ⟫_{L²(Ω)}` ([Benabdallah--Souilah, Section 4], Equation (7) and
+Proposition 4.2). Note that Problem `(P')` (`main.tex:219`) writes
+`0 = w_{xxxx} + w + u + v` (i.e. `L(w) = -G(V)`), whereas Equation (7) (`main.tex:243,262,264`)
+writes `0 = L(w) - G(V)` with `G(V) = u + v`. -/
+@[nolint defsWithUnderscore, expose]
 def appG (Omega : Opens ℝ) : ApplicationE Omega →L[ℝ] HMinus2Space Omega where
   toLinearMap := appGLinear Omega
   cont := AddMonoidHomClass.continuous_of_bound (appGLinear Omega) (Real.sqrt 2) (appG_bound Omega)
@@ -447,6 +464,7 @@ theorem norm_appG_le (Omega : Opens ℝ) (V : ApplicationE Omega) :
 `Theorem 4.5`) -/
 
 /-- The subspace `H²(Ω) ∩ H₀¹(Ω)` inside `H²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def h2InterH10Submodule (Omega : Opens ℝ) : Submodule ℝ (H2Space Omega) where
   carrier := {u : H2Space Omega |
     TauCeti.Wkp.lowerOrder 1 u ∈ TauCeti.w1p0Submodule volume Omega 2}
@@ -473,6 +491,7 @@ def h2InterH10Submodule (Omega : Opens ℝ) : Submodule ℝ (H2Space Omega) wher
     exact (TauCeti.w1p0Submodule volume Omega 2).smul_mem c hu'
 
 /-- Inclusion of `H²(Ω) ∩ H₀¹(Ω)` into `L²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def valH2InterH10 (Omega : Opens ℝ) : h2InterH10Submodule Omega →ₗ[ℝ] L2Space Omega :=
   (h2ValueL Omega).toLinearMap.domRestrict (h2InterH10Submodule Omega)
 
@@ -484,6 +503,7 @@ theorem injective_valH2InterH10 (Omega : Opens ℝ) :
   exact Subtype.ext (TauCeti.Wkp.ext 2 hv)
 
 /-- The 1D Dirichlet Laplacian `u ↦ u_{xx}` with domain `H²(Ω) ∩ H₀¹(Ω)` in `L²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def laplacian1D (Omega : Opens ℝ) : L2Space Omega →ₗ.[ℝ] L2Space Omega where
   domain := LinearMap.range (valH2InterH10 Omega)
   toFun :=
@@ -515,6 +535,7 @@ private theorem laplacian1D_apply_val (Omega : Opens ℝ) (u : H2Space Omega)
 /-- The diagonal 1D Dirichlet Laplacian `A(u, v) = (u_{xx}, v_{xx})` on
 `D(A) = (H²(Ω) ∩ H₀¹(Ω)) × (H²(Ω) ∩ H₀¹(Ω))` in `E = L²(Ω) × L²(Ω)`
 ([Benabdallah--Souilah, Section 4]). -/
+@[nolint defsWithUnderscore]
 def appA (Omega : Opens ℝ) : ApplicationE Omega →ₗ.[ℝ] ApplicationE Omega where
   domain :=
     (laplacian1D Omega).domain.comap
@@ -636,6 +657,7 @@ theorem exists_contractionSemigroup_appA (Omega : Opens ℝ) :
 
 /-- The quadratic nonlinear reaction operator `F : X → E` given by
 `F(u, v, w) = (wv + uw, wv + u)` ([Benabdallah--Souilah, Section 4]). -/
+@[nolint defsWithUnderscore]
 def appF (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (Omega : Set ℝ))
     (U : ApplicationX Omega) : ApplicationE Omega :=
   WithLp.toLp 2
@@ -783,19 +805,34 @@ theorem isLocallyLipUniformOnBounded_const_appF (Omega : Opens ℝ)
     let ⟨L_C, hL_C, hLip⟩ := isLocallyLip_appF Omega hOmega hC
     ⟨L_C, hL_C, fun _ _ U₁ U₂ hU₁ hU₂ => hLip U₁ U₂ hU₁ hU₂⟩
 
-/-! ## Local Existence and Uniqueness for Problem `(\mathcal{P}')` (`Theorem 4.7`) -/
+/-! ## Local Existence and Uniqueness (`Theorem 4.7`) -/
 
-/-- Mild solution on `[0, tmax)` to the fourth-order coupled 1D PDAE `\eqref{ex2}`
-(`\eqref{eq6}`) on `Ω ⊆ ℝ` ([Benabdallah--Souilah, Section 4]). -/
+/-- Mild solution on `[0, tmax)` to the abstract reformulation Equation (7)
+(`main.tex:243,262,264`) of the fourth-order coupled 1D PDAE on `Ω ⊆ ℝ`, where
+`0 = L(w) - G(V) = w_{xxxx} + w - (u + v)` ([Benabdallah--Souilah, Section 4]). See
+`IsProblemPPrimeMildSolIco` for the literal algebraic sign `0 = w_{xxxx} + w + u + v` in
+Problem `(P')` (`main.tex:219`). -/
+@[nolint defsWithUnderscore]
 abbrev IsApplicationPDAEMildSolIco (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (Omega : Set ℝ))
     (T : TauCeti.Semigroups.ContractionSemigroup (ApplicationE Omega))
     (V₀ : ApplicationE Omega) (tmax : WithTop ℝ≥0) (U : ℝ → ApplicationX Omega) : Prop :=
   IsPDAEMildSolIco T.toStronglyContinuousSemigroup
     (fun _ U => appF Omega hOmega U) (appL Omega) (fun _ V => appG Omega V) V₀ tmax U
 
-/-- **Theorem 4.7** of Benabdallah and Souilah:
+/-- Mild solution on `[0, tmax)` to the literal Problem `(P')` (`main.tex:219`) on
+`Ω ⊆ ℝ`, whose algebraic constraint `0 = w_{xxxx} + w + u + v` corresponds to
+`appL Omega w = -appG Omega V` ([Benabdallah--Souilah, Section 4]). -/
+@[nolint defsWithUnderscore]
+abbrev IsProblemPPrimeMildSolIco (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (Omega : Set ℝ))
+    (T : TauCeti.Semigroups.ContractionSemigroup (ApplicationE Omega))
+    (V₀ : ApplicationE Omega) (tmax : WithTop ℝ≥0) (U : ℝ → ApplicationX Omega) : Prop :=
+  IsPDAEMildSolIco T.toStronglyContinuousSemigroup
+    (fun _ U => appF Omega hOmega U) (appL Omega) (fun _ V => -appG Omega V) V₀ tmax U
+
+/-- **Theorem 4.7** of Benabdallah and Souilah for the abstract reformulation Equation (7)
+(`0 = L(w) - G(V) = w_{xxxx} + w - (u + v)`):
 for any bounded open set `Ω ⊆ ℝ` and every initial datum `V₀ = (u₀, v₀) ∈ E = L²(Ω) × L²(Ω)`,
-the coupled fourth-order nonlinear PDAE `\eqref{ex2}` (`\eqref{eq6}`) admits a unique maximal
+the coupled fourth-order nonlinear PDAE of Equation (7) admits a unique maximal
 local mild solution `U = (u, v, w) ∈ C([0, tmax), X)` with `0 < tmax ≤ +∞`, together with the
 finite-time blow-up alternative `lim_{t → tmax⁻} ‖V(t)‖_E = +∞` when `tmax < +∞`. -/
 theorem existsUnique_maximal_applicationPDAE (Omega : Opens ℝ)
@@ -831,14 +868,52 @@ theorem existsUnique_maximal_applicationPDAE (Omega : Opens ℝ)
   intro tmax' U' hsol'
   exact hmax tmax' U' hsol'
 
+/-- **Theorem 4.7** of Benabdallah and Souilah for the literal algebraic constraint of
+Problem `(P')` (`0 = w_{xxxx} + w + u + v`, `main.tex:219`), obtained identically with coupling
+operator `-appG Omega` (`V ↦ -(u + v)`). -/
+theorem existsUnique_maximal_problemPPrime (Omega : Opens ℝ)
+    (hOmega : Bornology.IsBounded (Omega : Set ℝ)) (V₀ : ApplicationE Omega) :
+    ∃ (T : TauCeti.Semigroups.ContractionSemigroup (ApplicationE Omega))
+      (tmax : WithTop ℝ≥0) (U : ℝ → ApplicationX Omega),
+      T.toStronglyContinuousSemigroup.generator = appA Omega ∧
+      0 < tmax ∧
+      (∀ t, ¬InHalfOpenNNReal t tmax → U t = 0) ∧
+      IsProblemPPrimeMildSolIco Omega hOmega T V₀ tmax U ∧
+      (∀ (tmax' : WithTop ℝ≥0) (U' : ℝ → ApplicationX Omega),
+        IsProblemPPrimeMildSolIco Omega hOmega T V₀ tmax' U' →
+          tmax' ≤ tmax ∧ ∀ t, InHalfOpenNNReal t tmax' → U' t = U t) ∧
+      (∀ Tmax : ℝ≥0, tmax = (Tmax : WithTop ℝ≥0) →
+        Tendsto (fun t => ‖(U t).fst‖) (nhdsWithin (Tmax : ℝ) (Iio (Tmax : ℝ))) atTop ∧
+        Tendsto (fun t => ‖U t‖) (nhdsWithin (Tmax : ℝ) (Iio (Tmax : ℝ))) atTop) := by
+  obtain ⟨T, hT_gen⟩ := exists_contractionSemigroup_appA Omega
+  obtain ⟨tmax, U, htmax, hzero, hsol, hmax, hblow⟩ :=
+    existsUnique_maximal_pdaeMildSol T.toStronglyContinuousSemigroup
+      (isTimeContinuous_const_appF Omega hOmega)
+      (isLocallyLipUniformOnBounded_const_appF Omega hOmega)
+      (appLEquiv Omega hOmega)
+      (G := fun _ V => -appG Omega V)
+      (fun _ => continuousOn_const)
+      (fun _ _ _ _ => ⟨Real.sqrt 2, by positivity, fun _ _ V₁ V₂ _ _ => by
+        rw [neg_sub_neg, ← map_sub (appG Omega) V₂ V₁, norm_sub_rev]
+        exact norm_appG_le Omega (V₂ - V₁)⟩)
+      V₀
+  have hLeq : ((appLEquiv Omega hOmega : H20Space Omega ≃L[ℝ] HMinus2Space Omega) :
+      H20Space Omega →L[ℝ] HMinus2Space Omega) = appL Omega := by
+    ext w phi; exact DFunLike.congr_fun (appLEquiv_apply Omega hOmega w) phi
+  rw [hLeq] at hsol hmax
+  refine ⟨T, tmax, U, hT_gen, htmax, hzero, hsol, ?_, hblow⟩
+  intro tmax' U' hsol'
+  exact hmax tmax' U' hsol'
+
 /-! ## Concrete Non-Vacuity Benchmark on `Ω = (0, 1)` -/
 
 /-- The bounded open unit interval `(0, 1) ⊆ ℝ`. -/
+@[nolint defsWithUnderscore, expose]
 def unitIntervalOpen : Opens ℝ := ⟨Ioo 0 1, isOpen_Ioo⟩
 
-/-- Non-vacuity benchmark: all hypotheses of `Theorem 4.7` are jointly satisfied on the
-non-degenerate bounded open domain `Ω = (0, 1) ⊆ ℝ`, yielding a contraction semigroup generated by
-`appA`, invertible operator `appL`, and a unique maximal mild solution. -/
+/-- Non-vacuity benchmark: all hypotheses of `Theorem 4.7` (Equation (7)) are jointly satisfied
+on the non-degenerate bounded open domain `Ω = (0, 1) ⊆ ℝ`, yielding a contraction semigroup
+generated by `appA`, invertible operator `appL`, and a unique maximal mild solution. -/
 theorem applicationPDAE_nonvacuous_unitInterval :
     ∃ (T : TauCeti.Semigroups.ContractionSemigroup (ApplicationE unitIntervalOpen))
       (tmax : WithTop ℝ≥0) (U : ℝ → ApplicationX unitIntervalOpen),
@@ -847,6 +922,18 @@ theorem applicationPDAE_nonvacuous_unitInterval :
       IsApplicationPDAEMildSolIco unitIntervalOpen (Metric.isBounded_Ioo 0 1) T 0 tmax U := by
   obtain ⟨T, tmax, U, hgen, htmax, _, hsol, _, _⟩ :=
     existsUnique_maximal_applicationPDAE unitIntervalOpen (Metric.isBounded_Ioo 0 1) 0
+  exact ⟨T, tmax, U, hgen, htmax, hsol⟩
+
+/-- Non-vacuity benchmark for the literal Problem `(P')` sign (`0 = w_{xxxx} + w + u + v`) on
+`Ω = (0, 1) ⊆ ℝ`. -/
+theorem problemPPrime_nonvacuous_unitInterval :
+    ∃ (T : TauCeti.Semigroups.ContractionSemigroup (ApplicationE unitIntervalOpen))
+      (tmax : WithTop ℝ≥0) (U : ℝ → ApplicationX unitIntervalOpen),
+      T.toStronglyContinuousSemigroup.generator = appA unitIntervalOpen ∧
+      0 < tmax ∧
+      IsProblemPPrimeMildSolIco unitIntervalOpen (Metric.isBounded_Ioo 0 1) T 0 tmax U := by
+  obtain ⟨T, tmax, U, hgen, htmax, _, hsol, _, _⟩ :=
+    existsUnique_maximal_problemPPrime unitIntervalOpen (Metric.isBounded_Ioo 0 1) 0
   exact ⟨T, tmax, U, hgen, htmax, hsol⟩
 
 end Papers.arxiv_2502_06454

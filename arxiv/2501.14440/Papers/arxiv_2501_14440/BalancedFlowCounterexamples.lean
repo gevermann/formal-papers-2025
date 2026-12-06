@@ -28,7 +28,7 @@ Formal verification of three typographical discrepancies in Section 4 (`A07_pape
 (`balanced_gradientFlow_convergence`):
 
 1. **`printed_eq_bal_init_cond_exponent_counterexample`**:
-   Refutes the literal printed Eq. (4.4) (`\label{eqn:bal_init_cond}`, line 619) with exponent
+   Refutes the literal printed Eq. (4.4) (`A07_paper1.tex:619`) with exponent
    `2H` on `σ_{kBar}(W_1(0))`. Constructs an explicit `H = 1` linear GNN on a connected 2-node
    graph with `S = selfLoopAdjMatrix G` where all hypotheses of Theorem 4.4 hold with the printed
    exponent `2H = 2`, yet the unique global gradient flow converges to the saddle point `0` with
@@ -59,8 +59,8 @@ Formal verification of three typographical discrepancies in Section 4 (`A07_pape
 ## Source correspondence
 
 Corresponds to `A07_paper1.tex` (`arXiv:2501.14440v1`), Section 4,
-Theorem 4.4 (`\label{eqn:bal_init_cond}`, lines 610–623) and line 680. See
-`Papers/arxiv_2501_14440/README.md` (`## Formalization Notes`).
+Theorem 4.4 (Eq. 4.4, lines 610–623) and line 680. See
+`README.md` (`## Formalization Notes`).
 -/
 
 public section

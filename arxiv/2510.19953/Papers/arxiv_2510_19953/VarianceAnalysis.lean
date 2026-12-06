@@ -62,11 +62,11 @@ Optimization", `arXiv:2510.19953v1`, verified under standard Lean axioms. (The v
 * `tex/appendix.tex`, Subsection "Discussions: Variance of Random Directional Derivative"
   (`tex/appendix.tex:598-615`): `directionalGradEstimator`, `integral_directionalGradEstimator`,
   `integral_norm_sq_directionalGradEstimator`, `variance_directionalGradEstimator`.
-* `tex/main.tex` and `tex/appendix.tex` (`\label{thm:variance-appendix}`,
+* `tex/main.tex` and `tex/appendix.tex` (Theorem C.1,
   conditional-variance decomposition): `estimatorVariance_eq_mul_integral_sq_sub`,
   `estimatorVariance_eq_add_estimatorP4`.
 * `tex/appendix.tex` and `tex/main.tex` / `tex/appendix.tex`
-  (`\label{thm:variance}`, `\label{thm:variance-appendix}` part (d)):
+  (Theorem 3.1, Theorem C.1(d)):
   `abs_diffRemainder_sub_le_of_ne_zero`, `abs_diffRemainder_sub_le`,
   `ae_abs_diffRemainder_le_scaledSphereMeasure`, `ae_abs_diffRemainder_sub_le_scaledSphereMeasure`,
   `memLp_two_estimatorP4_of_hasLipschitzGrad`, `memLp_two_estimatorP4`,
@@ -94,6 +94,7 @@ open scoped ENNReal NNReal InnerProductSpace Gradient
 /-! ### 1. Variance of Random Directional Derivative -/
 
 /-- Oracle directional-derivative gradient estimator `⟪∇ f x, v⟫_ℝ • v` along direction `v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def directionalGradEstimator {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x v : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ⟪∇ f x, v⟫_ℝ • v
@@ -606,29 +607,25 @@ theorem estimatorVariance_eq_add_estimatorP4 {d : ℕ} [NeZero d]
       rwa [show μPQ = p.toMeasure.prod (V.prod Q) from estimatorJointMeasure_def p V Q] at hmul
     rw [show μPQ = p.toMeasure.prod (V.prod Q) from estimatorJointMeasure_def p V Q,
       integral_prod _ hint_prod]
-    refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun n ↦ ?_)
-    by_cases hslice : Integrable
-        (fun vw : EuclideanSpace ℝ (Fin d) × Ω ↦
-          (P n vw.1 vw.2 - telescopingTerm f μ p x n vw.1) * telescopingTerm f μ p x n vw.1)
-        (V.prod Q)
-    · have hslice_rw :
-          ∫ vw : EuclideanSpace ℝ (Fin d) × Ω,
-            (P n vw.1 vw.2 - telescopingTerm f μ p x n vw.1) *
-              telescopingTerm f μ p x n vw.1 ∂V.prod Q =
-          ∫ v, ∫ ω, (P n v ω - telescopingTerm f μ p x n v) *
-            telescopingTerm f μ p x n v ∂Q ∂V :=
-        integral_prod _ hslice
-      change (∫ vw : EuclideanSpace ℝ (Fin d) × Ω,
-            (P n vw.1 vw.2 - telescopingTerm f μ p x n vw.1) *
-              telescopingTerm f μ p x n vw.1 ∂V.prod Q) = 0
-      rw [hslice_rw]
-      refine integral_eq_zero_of_ae ?_
-      filter_upwards [hP_cond n] with v hv
-      change (∫ ω, (P n v ω - telescopingTerm f μ p x n v) *
-        telescopingTerm f μ p x n v ∂Q) = 0
-      rw [integral_mul_const, integral_sub hv.1 (integrable_const _), hv.2, integral_const,
-        probReal_univ, smul_eq_mul, one_mul, sub_self, zero_mul]
-    · exact integral_undef hslice
+    refine integral_eq_zero_of_ae ?_
+    filter_upwards [hint_prod.prod_right_ae] with n hslice
+    have hslice_rw :
+        ∫ vw : EuclideanSpace ℝ (Fin d) × Ω,
+          (P n vw.1 vw.2 - telescopingTerm f μ p x n vw.1) *
+            telescopingTerm f μ p x n vw.1 ∂V.prod Q =
+        ∫ v, ∫ ω, (P n v ω - telescopingTerm f μ p x n v) *
+          telescopingTerm f μ p x n v ∂Q ∂V :=
+      integral_prod _ hslice
+    change (∫ vw : EuclideanSpace ℝ (Fin d) × Ω,
+          (P n vw.1 vw.2 - telescopingTerm f μ p x n vw.1) *
+            telescopingTerm f μ p x n vw.1 ∂V.prod Q) = 0
+    rw [hslice_rw]
+    refine integral_eq_zero_of_ae ?_
+    filter_upwards [hP_cond n] with v hv
+    change (∫ ω, (P n v ω - telescopingTerm f μ p x n v) *
+      telescopingTerm f μ p x n v ∂Q) = 0
+    rw [integral_mul_const, integral_sub hv.1 (integrable_const _), hv.2, integral_const,
+      probReal_univ, smul_eq_mul, one_mul, sub_self, zero_mul]
   have hexpand : (fun q : ℕ+ × EuclideanSpace ℝ (Fin d) × Ω ↦ (P q.1 q.2.1 q.2.2) ^ 2) =
       fun q ↦ ((P q.1 q.2.1 q.2.2 - telescopingTerm f μ p x q.1 q.2.1) ^ 2 +
         2 * ((P q.1 q.2.1 q.2.2 - telescopingTerm f μ p x q.1 q.2.1) *

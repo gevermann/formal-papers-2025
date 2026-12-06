@@ -47,19 +47,19 @@ Section 5 of Altaf Alshuhail (`arXiv:2508.16344v1`).
 
 ## Source correspondence
 
-- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), `\label{Hclass}`:
-  - `\label{H23SDR}` (lines 933–946), `z = 23` case: double-coset parameterization and
+- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), Section 5:
+  - Theorem 5.1 (lines 933–946), `z = 23` case: double-coset parameterization and
     cardinality formula for symplectic self-orthogonal `H₂₃`-codes
     (`h23_doubleCoset_classification`, `h23_doubleCoset_finset_classification`).
 
 ## Formalization Notes
 
-None (the `z = 32` discrepancy in `\label{H23SDR}` is repaired in
+None (the `z = 32` discrepancy in Theorem 5.1 is repaired in
 `Papers/arxiv_2508_16344/Classification.lean` and witnessed in
 `Papers/arxiv_2508_16344/ClassificationErrata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 
@@ -184,7 +184,7 @@ private lemma perm_eq_assemble_perm_right {z : OrderSixKind} {n : ℕ}
 
 /-- The double-coset family of `H₂₃`-codes `q ↦ a C₁ ⊕ b (rep q)(C₂)` indexed by
 `DoubleCoset.Quotient (permAut C₁ : Set _) (permAut C₂ : Set _)`. -/
-def doubleCosetFamilyH23 {n : ℕ} (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n))
+@[expose] def doubleCosetFamilyH23 {n : ℕ} (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n))
     (C₂ : TauCeti.LinearCode (ZMod 3) (Fin n))
     (rep : DoubleCoset.Quotient (permAut C₁ : Set (Equiv.Perm (Fin n)))
       (permAut C₂ : Set (Equiv.Perm (Fin n))) → Equiv.Perm (Fin n))

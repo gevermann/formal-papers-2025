@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renjie Ding, Dongling Wang, "Random Greedy
-   Fast Block Kaczmarz Method for Solving Large-Scale Nonlinear Systems", arXiv:2508.09596,
+   Fast Block Kaczmarz Method for Solving Large-Scale Nonlinear Systems", arXiv:2508.09596 (v1),
    https://arxiv.org/abs/2508.09596. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,34 +28,34 @@ This module formalizes five explicit counterexamples on genuine Euclidean-space 
 all standing hypotheses of Assumption 2.1 (`StandingAssumptions`), demonstrating why each literal
 source discrepancy in Renjie Ding and Dongling Wang, *"Random Greedy Fast Block Kaczmarz Method
 for Solving Large-Scale Nonlinear Systems"* (`arXiv:2508.09596v1`, `AML25.tex`) requires the
-repaired formulation proved in `Papers.«arxiv-2508.09596».Defs` and
-`Papers.«arxiv-2508.09596».Convergence`. All proofs rely only on standard Lean axioms.
+repaired formulation proved in `Papers.arxiv_2508_09596.Defs` and
+`Papers.arxiv_2508_09596.Convergence`. All proofs rely only on standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.09596».unsquaredUpdateStep`,
-  `Papers.«arxiv-2508.09596».counterexample_unsquared_update_step`:
-  refutes the literal unsquared denominator in Eq. `\label{eq:update}`, Algorithm 1, and Lemma 2.1.
-* `Papers.«arxiv-2508.09596».arctanPerturb1D`,
-  `Papers.«arxiv-2508.09596».counterexample_prop_2_1_literal_denom`:
+* `Papers.arxiv_2508_09596.unsquaredUpdateStep`,
+  `Papers.arxiv_2508_09596.counterexample_unsquared_update_step`:
+  refutes the literal unsquared denominator in Eq. (7), Algorithm 1, and Lemma 2.1.
+* `Papers.arxiv_2508_09596.arctanPerturb1D`,
+  `Papers.arxiv_2508_09596.counterexample_prop_2_1_literal_denom`:
   refutes the literal denominator factor `1 / (1 + η ^ 2)` in Proposition 2.1 Eq. (3.2).
-* `Papers.«arxiv-2508.09596».counterexample_lemma_2_1_general_weight`:
+* `Papers.arxiv_2508_09596.counterexample_lemma_2_1_general_weight`:
   refutes the literal general-weight bound in Lemma 2.1 Eq. (8) for non-collinear weights `ω`.
-* `Papers.«arxiv-2508.09596».counterexample_theorem_2_1_literal_subsampling`:
+* `Papers.arxiv_2508_09596.counterexample_theorem_2_1_literal_subsampling`:
   refutes the literal Theorem 2.1 contraction factor in the subsampling regime `β < n`.
-* `Papers.«arxiv-2508.09596».counterexample_greedyBlock_not_injective`:
+* `Papers.arxiv_2508_09596.counterexample_greedyBlock_not_injective`:
   refutes the claim that all `Nat.choose m α` greedy block realizations are distinct.
 
 ## Source correspondence
 
 * `AML25.tex`, Section 2:
-  - Eq. `\label{eq:update}` (Line 125), Algorithm 1 (Line 142), Lemma 2.1 (Line 190) ->
+  - Eq. (7) (Line 125), Algorithm 1 (Line 142), Lemma 2.1 (Line 190) ->
     `unsquaredUpdateStep`, `counterexample_unsquared_update_step`
-  - Proposition 2.1 `\label{pro}` Eq. (3.2) (Line 185) ->
+  - Proposition 2.1 Eq. (3.2) (Line 185) ->
     `arctanPerturb1D`, `counterexample_prop_2_1_literal_denom`
-  - Lemma 2.1 `\label{le:key lem}` Eq. (8) (Line 192) ->
+  - Lemma 2.1 Eq. (8) (Line 192) ->
     `counterexample_lemma_2_1_general_weight`
-  - Theorem 2.1 `\label{thm}` (Line 232) ->
+  - Theorem 2.1 Eq. (10) (Line 232) ->
     `counterexample_theorem_2_1_literal_subsampling`
   - Realization count claim (Lines 108–112) ->
     `counterexample_greedyBlock_not_injective`
@@ -167,11 +167,11 @@ section Counterexample1
 
 variable {m n : ℕ}
 
-/-- The literal unsquared-denominator update step printed in `AML25.tex` Eq. `\label{eq:update}`
+/-- The literal unsquared-denominator update step printed in `AML25.tex` Eq. (7)
 (Line 125), Algorithm 1 (Line 142), and Lemma 2.1 (Line 190):
 $x_{k+1} = x_k - \gamma \frac{\omega_k^T F_I(x_k)}{\|F'_I(x_k)^T \omega_k\|_2}
 F'_I(x_k)^T \omega_k$. -/
-noncomputable def unsquaredUpdateStep
+@[nolint defsWithUnderscore] noncomputable def unsquaredUpdateStep
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (γ : ℝ) (x : EuclideanSpace ℝ (Fin n)) (I : Finset (Fin m))
     (ω : EuclideanSpace ℝ I) : EuclideanSpace ℝ (Fin n) :=
@@ -250,6 +250,7 @@ section Counterexample2
 
 /-- One-dimensional nonlinear map $F(x) = x + \frac{1}{4}\arctan(x)$ on $\mathbb{R}^1$, used to
 refute the literal denominator $1 + \eta^2$ in Proposition 2.1 Eq. (3.2) (`AML25.tex` Line 185). -/
+@[nolint defsWithUnderscore]
 noncomputable def arctanPerturb1D (x : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 (fun _ : Fin 1 ↦ x 0 + (1 / 4 : ℝ) * Real.arctan (x 0))
 

@@ -22,8 +22,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # Unified Uplink Interference Networks and Unconstrained Utility Regions
 
-Formalization of Section III.A (`\label{sect.model}`, Examples 6–7, Remark on channel estimation)
-and Section III.B (`\label{sect.nopower}`, Example 8, Remark 2, Proposition 4, and Corollary 1) of
+Formalization of Section III.A (`sect.model`, Examples 6–7, Remark 3 on channel estimation)
+and Section III.B (`sect.nopower`, Example 8, Remark 4, Proposition 4, and Corollary 1) of
 Cavalcante, Piotrowski, and Stanczak, `arXiv:2507.23707v1`.
 
 ## Main declarations
@@ -58,7 +58,7 @@ Cavalcante, Piotrowski, and Stanczak, `arXiv:2507.23707v1`.
   `AffineUplinkNetwork.convex_sinrRegionNoConstraint_of_isInverseZMatrix`,
   `AffineUplinkNetwork.convex_rateRegionNoConstraint_of_isInverseZMatrix`: unconstrained SINR and
   achievable-rate regions (`eq.s_no_constraints`, `eq.R`), Shannon bijection, Proposition 4
-  (`proposition.Rconvexity`), Remark 2 (`remark.nopc`), and Corollary 1 (`cor.setr`).
+  (`proposition.Rconvexity`), Remark 4 (`remark.nopc`), and Corollary 1 (`cor.setr`).
 -/
 
 public section
@@ -1343,7 +1343,7 @@ private lemma AffineUplinkNetwork.convexOn_posOrthant_spectralGauge_of_isInverse
       spectralGauge_mulVec net.interferenceMatrix_nonneg hd]
   exact hconv_ort.subset (posOrthant_subset_orthant N) (convex_posOrthant N)
 
-/-- **Remark 2 & Corollary 1 (`remark.nopc`, `cor.setr`, `scheduling.tex:554–557, 586–589`)**: for
+/-- **Remark 4 & Corollary 1 (`remark.nopc`, `cor.setr`, `scheduling.tex:554–557, 586–589`)**: for
 an `AffineUplinkNetwork`, if `net.interferenceMatrix` is an inverse Z-matrix, then
 `sinrRegionNoConstraint net.toUplinkNetwork.interferenceMap` is convex. -/
 theorem AffineUplinkNetwork.convex_sinrRegionNoConstraint_of_isInverseZMatrix [NeZero N]
@@ -1415,5 +1415,21 @@ theorem exists_affineUplinkNetwork_isInverseZMatrix_nonempty_regions :
     net.convex_sinrAndRateRegionNoConstraint_of_isInverseZMatrix hInvZ⟩
 
 end UnconstrainedRegions
+
+attribute [nolint defsWithUnderscore]
+  UplinkNetwork.BeamSet UplinkNetwork.gain UplinkNetwork.coupling UplinkNetwork.noise
+  UplinkNetwork.ratioFloor UplinkNetwork.ofFinite UplinkNetwork.uplinkSINR
+  UplinkNetwork.interferenceCoord UplinkNetwork.interferenceMap powerConstraintSet
+  UplinkNetwork.associatedNormMap hermitianInner complexVecNormSq CellLessUatFNetwork.μ
+  CellLessUatFNetwork.channel CellLessUatFNetwork.beamformer CellLessUatFNetwork.noiseVar
+  CellLessUatFNetwork.expectedInner CellLessUatFNetwork.coherentGain
+  CellLessUatFNetwork.gainVariance CellLessUatFNetwork.crossInterference
+  CellLessUatFNetwork.beamformerPower CellLessUatFNetwork.toUplinkNetwork
+  CellularSiteSelection.allowedBS CellularSiteSelection.pathGain CellularSiteSelection.noisePower
+  CellularSiteSelection.toUplinkNetwork AffineUplinkNetwork.signalGain
+  AffineUplinkNetwork.crossCoupling AffineUplinkNetwork.noisePower
+  AffineUplinkNetwork.interferenceMatrix AffineUplinkNetwork.noiseVec
+  AffineUplinkNetwork.toUplinkNetwork sinrRegionNoConstraint expSubOneVec logAddOneVec
+  rateRegionNoConstraint
 
 end Papers.arxiv_2507_23707

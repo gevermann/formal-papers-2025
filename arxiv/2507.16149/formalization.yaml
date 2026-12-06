@@ -24,9 +24,10 @@ sources:
     url: "https://arxiv.org/abs/2507.16149"
     source_category: "arxiv"
     arxiv: "2507.16149"
+    arxiv_version: "v1"
     submitted_date: "2025-01-01"
     updated_date: "2025-01-01"
-    venue: "arXiv:2507.16149"
+    venue: "arXiv:2507.16149v1"
     language: "en"
 
 classification:
@@ -49,9 +50,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

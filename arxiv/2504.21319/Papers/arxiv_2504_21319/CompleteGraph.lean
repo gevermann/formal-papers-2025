@@ -39,9 +39,9 @@ Formalizes the complete-graph results from Sections 1 and 2 of Deepthi–Kumar
 Corresponds to Section 1 (Cayley's formula) and Section 2 of
 `main.tex`:
 - Section 1 ($K_n$): `det_reducedLapMatrix_top`, `spanningTreeCount_top`.
-- `\label{eq:01}`: `graphKnSub`, `uprootedSpanningTreeAtTopEquivGraphKnSub`,
+- Equation (2.2): `graphKnSub`, `uprootedSpanningTreeAtTopEquivGraphKnSub`,
   `card_uprootedSpanningTreeAt_top_eq_spanningTreeCount`.
-- `\label{eq:02}`: `det_reducedLapMatrix_graphKnSub`.
+- Equation (2.3): `det_reducedLapMatrix_graphKnSub`.
 - Theorem 2.1: `card_uprootedSpanningTreeAt_top`,
   `card_uprootedSpanningTreeAt_top_nat`.
 
@@ -50,7 +50,7 @@ Corresponds to Section 1 (Cayley's formula) and Section 2 of
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Matrix SimpleGraph
 open scoped BigOperators
@@ -151,6 +151,7 @@ section RootedKn
 
 /-- The subgraph $G_{n-k} = K_n \setminus \{e_{n-k,i} : n-k+1 \le i \le n\}$ (0-indexed with root
 `r = ⟨n - 1 - k, hk⟩ : Fin n` for $0 \le k \le n - 1$). -/
+@[expose]
 def graphKnSub (n k : ℕ) (hk : k < n) : SimpleGraph (Fin n) :=
   (⊤ : SimpleGraph (Fin n)).deleteEdges
     {e : Sym2 (Fin n) | ∃ v : Fin n, (⟨n - 1 - k, by omega⟩ : Fin n) < v ∧
@@ -163,7 +164,7 @@ def uprootedSpanningTreeAtTopEquivGraphKnSub (n k : ℕ) (hk : k < n) :
       (graphKnSub n k hk).SpanningTree :=
   uprootedSpanningTreeAtEquivDeleteEdges (⊤ : SimpleGraph (Fin n)) ⟨n - 1 - k, by omega⟩
 
-/-- Cardinality form of `\label{eq:01}`: $|\mathcal{T}_{n-k}| = |\mathrm{SPT}(G_{n-k})|$. -/
+/-- Cardinality form of Equation (2.2): $|\mathcal{T}_{n-k}| = |\mathrm{SPT}(G_{n-k})|$. -/
 theorem card_uprootedSpanningTreeAt_top_eq_spanningTreeCount (n k : ℕ) (hk : k < n) :
     Nat.card (UprootedSpanningTreeAt (⊤ : SimpleGraph (Fin n)) ⟨n - 1 - k, by omega⟩) =
       (graphKnSub n k hk).spanningTreeCount := by
@@ -470,7 +471,7 @@ theorem det_reducedLapMatrix_graphKnSub {n k : ℕ} (hn : 2 ≤ n) (hk : k < n)
   generalize P = p, Q = q
   ring_nf
 
-/-- **Theorem 2.1 (`\label{thm:Kn}`, Chauve–Dulucq–Guibert formula via Matrix-Tree Theorem)**:
+/-- **Theorem 2.1** (Chauve–Dulucq–Guibert formula via Matrix-Tree Theorem):
 for $n \ge 2$ and $0 \le k \le n - 1$, the number of uprooted spanning trees of $K_n$ with root
 $n - k$ (0-indexed `n - 1 - k`) satisfies
 $|\mathcal{T}_{n-k}| = (n - 1 - k)\, n^{n - 2 - k}\, (n - 1)^{k - 1}$. -/

@@ -15,23 +15,23 @@ public import Papers.arxiv_2503_00927.SecondOrderNecessary
 /-!
 # Strong Second-Order KKT Sufficient Optimality Condition (`arXiv:2503.00927`, Section 3.2)
 
-Formalizes Theorem 3.9 (`\ref{KKT_sufficient}`) of N. V. Tuyen (*On second-order
+Formalizes Theorem 3.9 (`main.tex:559-573`) of N. V. Tuyen (*On second-order
 Karush--Kuhn--Tucker optimality conditions for $C^{1,1}$ vector optimization problems*,
-`arXiv:2503.00927`):
+`arXiv:2503.00927v1`):
 
-- **Theorem 3.9 (`\ref{KKT_sufficient}`)**: `isLocalEfficient_of_strongSecondOrderKKT` — if
-  `xBar ∈ feasibleSet g` satisfies `(ACQ)`, admits no strict first-order descent direction
-  (see `README.md#formalization-notes`), and admits strong second-order KKT multipliers
-  `(lam, μ)` for every nonzero critical direction `u ∈ 𝒞(xBar) \ {0}`, then `xBar` is a local
-  efficient solution of `(VOP)`.
+- **Theorem 3.9 (`main.tex:559-573`)**: `isLocalEfficient_of_strongSecondOrderKKT` — if
+  `xBar ∈ feasibleSet g` admits no strict first-order descent direction (making `(ACQ)` redundant
+  and omitted; see `README.md#formalization-notes`) and admits strong second-order KKT
+  multipliers `(lam, μ)` for every nonzero critical direction `u ∈ 𝒞(xBar) \ {0}`, then `xBar` is
+  a local efficient solution of `(VOP)`.
 
 ## Source correspondence
 
-- Section 3.2 (`main.tex`, lines 558–660): Theorem
-  `\ref{KKT_sufficient}`, Remark 3.10.
+- Section 3.2 (`main.tex:558-659`): Theorem 3.9 (`main.tex:559-573`), Remark 3.10
+  (`main.tex:653-659`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology InnerProductSpace Pointwise
@@ -170,12 +170,13 @@ private lemma posTangentConeAt_sphere_eq_orthogonal {H : Type*} [NormedAddCommGr
         rw [hpt, Metric.mem_sphere, dist_zero_right, norm_smul,
           Real.norm_of_nonneg (inv_nonneg.mpr (hy_pos k).le), inv_mul_cancel₀ (hy_pos k).ne']
 
-/-- **Theorem 3.9 (`\ref{KKT_sufficient}`)**: Let `xBar ∈ feasibleSet g` with `C^{1,1}` objectives
-and constraints. Suppose `(ACQ)` holds at `xBar`, `xBar` admits no strict first-order descent
-direction (equivalently, first-order KKT multipliers exist at `xBar`; see
-`README.md#formalization-notes`), and for each nonzero critical direction
-`u ∈ 𝒞(xBar) \ {0}` there exist strong second-order KKT multipliers `(lam, μ)` satisfying
-`\eqref{equ:34}`–`\eqref{equa:17}`. Then `xBar` is a local efficient solution of `(VOP)`. -/
+/-- **Theorem 3.9 (`main.tex:559-573`)**: Let `xBar ∈ feasibleSet g` with `C^{1,1}` objectives
+and constraints. Suppose `xBar` admits no strict first-order descent direction (equivalently,
+first-order KKT multipliers exist at `xBar`; this is the condition deduced from `(ACQ)` and
+Theorem 3.6 at `main.tex:586`, making `(ACQ)` redundant and omitted; see
+`README.md#formalization-notes`), and for each nonzero critical direction `u ∈ 𝒞(xBar) \ {0}`
+there exist strong second-order KKT multipliers `(lam, μ)` satisfying Eq. (3.17)–(3.21)
+(`main.tex:561-571`). Then `xBar` is a local efficient solution of `(VOP)`. -/
 theorem isLocalEfficient_of_strongSecondOrderKKT {n m p : ℕ}
     {f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ} {g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ}
     (hf : ∀ l, IsC11 (fun x ↦ f x l)) (hg : ∀ i, IsC11 (fun x ↦ g x i))

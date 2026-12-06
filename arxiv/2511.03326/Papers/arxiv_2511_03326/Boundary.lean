@@ -83,7 +83,7 @@ the explicit formulas on `1`-, `2`-, and `3`-simplices, proves `∂_{p-1} ∘ �
     `boundary_boundary_threeSimplex_explicit`, `boundary_boundary_tetrahedron_0123`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_03326
 
@@ -299,6 +299,7 @@ end DefinitionAndHomomorphism
 section ConcreteSimplexBoundaries
 
 /-- Oriented `0`-simplex `[0]` on `oneSimplexComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneSimplexV0 : oneSimplexComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple oneSimplexComplex ![0] (by decide)
     (by rw [mem_oneSimplexComplex_iff]; decide)
@@ -307,7 +308,7 @@ noncomputable def oneSimplexV0 : oneSimplexComplex.OrientedSimplex 0 :=
 theorem oneSimplexV0_def :
     oneSimplexV0 =
       OrientedSimplex.ofTuple oneSimplexComplex ![0] (by decide)
-        (by rw [mem_oneSimplexComplex_iff]; decide) := rfl
+        (by rw [mem_oneSimplexComplex_iff]; decide) := by rfl
 
 /-- The underlying vertex set of `oneSimplexV0` is `{0}`. -/
 @[simp]
@@ -316,6 +317,7 @@ theorem oneSimplexV0_face : oneSimplexV0.face.1.1 = {0} := by
   decide
 
 /-- Oriented `0`-simplex `[1]` on `oneSimplexComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneSimplexV1 : oneSimplexComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple oneSimplexComplex ![1] (by decide)
     (by rw [mem_oneSimplexComplex_iff]; decide)
@@ -324,7 +326,7 @@ noncomputable def oneSimplexV1 : oneSimplexComplex.OrientedSimplex 0 :=
 theorem oneSimplexV1_def :
     oneSimplexV1 =
       OrientedSimplex.ofTuple oneSimplexComplex ![1] (by decide)
-        (by rw [mem_oneSimplexComplex_iff]; decide) := rfl
+        (by rw [mem_oneSimplexComplex_iff]; decide) := by rfl
 
 /-- The underlying vertex set of `oneSimplexV1` is `{1}`. -/
 @[simp]
@@ -420,6 +422,7 @@ theorem boundary_oneSimplexComplex_10 :
   exact ⟨h10, by rw [h10, boundary_oneSimplexComplex_01, neg_sub]⟩
 
 /-- Oriented `1`-simplex `[0, 1]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def filledTriE01 : filledTriangleComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple filledTriangleComplex ![0, 1] (by decide)
     (by rw [mem_filledTriangleComplex_iff]; decide)
@@ -428,9 +431,10 @@ noncomputable def filledTriE01 : filledTriangleComplex.OrientedSimplex 1 :=
 theorem filledTriE01_def :
     filledTriE01 =
       OrientedSimplex.ofTuple filledTriangleComplex ![0, 1] (by decide)
-        (by rw [mem_filledTriangleComplex_iff]; decide) := rfl
+        (by rw [mem_filledTriangleComplex_iff]; decide) := by rfl
 
 /-- Oriented `1`-simplex `[1, 2]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def filledTriE12 : filledTriangleComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple filledTriangleComplex ![1, 2] (by decide)
     (by rw [mem_filledTriangleComplex_iff]; decide)
@@ -439,9 +443,10 @@ noncomputable def filledTriE12 : filledTriangleComplex.OrientedSimplex 1 :=
 theorem filledTriE12_def :
     filledTriE12 =
       OrientedSimplex.ofTuple filledTriangleComplex ![1, 2] (by decide)
-        (by rw [mem_filledTriangleComplex_iff]; decide) := rfl
+        (by rw [mem_filledTriangleComplex_iff]; decide) := by rfl
 
 /-- Oriented `1`-simplex `[0, 2]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def filledTriE02 : filledTriangleComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple filledTriangleComplex ![0, 2] (by decide)
     (by rw [mem_filledTriangleComplex_iff]; decide)
@@ -450,7 +455,7 @@ noncomputable def filledTriE02 : filledTriangleComplex.OrientedSimplex 1 :=
 theorem filledTriE02_def :
     filledTriE02 =
       OrientedSimplex.ofTuple filledTriangleComplex ![0, 2] (by decide)
-        (by rw [mem_filledTriangleComplex_iff]; decide) := rfl
+        (by rw [mem_filledTriangleComplex_iff]; decide) := by rfl
 
 /-- General boundary computation for an oriented `2`-simplex `[a₀, a₁, a₂]` and its opposite
 `[a₀, a₂, a₁]` in any complex `K`:
@@ -460,48 +465,63 @@ theorem boundary_twoSimplex_general {ι : Type u} [DecidableEq ι]
     (K : AbstractSimplicialComplex ι) (a₀ a₁ a₂ : ι)
     (h01 : a₀ ≠ a₁) (h02 : a₀ ≠ a₂) (h12 : a₁ ≠ a₂)
     (hK : ({a₀, a₁, a₂} : Finset ι) ∈ K) :
-    ∃ (t012 t021 : K.OrientedSimplex 2) (e12 e02 e01 e21 : K.OrientedSimplex 1),
-      t012.face.1.1 = {a₀, a₁, a₂} ∧
-      t021 = t012.opposite (by omega) ∧
-      e12.face.1.1 = {a₁, a₂} ∧
-      e02.face.1.1 = {a₀, a₂} ∧
-      e01.face.1.1 = {a₀, a₁} ∧
-      e21 = e12.opposite (by omega) ∧
-      orientedBoundary K 1 (elementaryChain t012) =
-        elementaryChain e12 - elementaryChain e02 + elementaryChain e01 ∧
-      orientedBoundary K 1 (elementaryChain t021) =
-        elementaryChain e21 - elementaryChain e01 + elementaryChain e02 ∧
-      orientedBoundary K 1 (elementaryChain t021) =
-        -orientedBoundary K 1 (elementaryChain t012) := by
+    let h012 : Finset.univ.image ![a₀, a₁, a₂] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h021 : Finset.univ.image ![a₀, a₂, a₁] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h12m : Finset.univ.image ![a₁, a₂] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h02m : Finset.univ.image ![a₀, a₂] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h01m : Finset.univ.image ![a₀, a₁] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h21m : Finset.univ.image ![a₂, a₁] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let inj012 : Function.Injective ![a₀, a₁, a₂] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h01.symm, h02.symm, h12.symm]
+    let inj021 : Function.Injective ![a₀, a₂, a₁] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h01.symm, h02.symm, h12.symm]
+    let inj12 : Function.Injective ![a₁, a₂] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h12.symm]
+    let inj02 : Function.Injective ![a₀, a₂] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h02.symm]
+    let inj01 : Function.Injective ![a₀, a₁] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h01.symm]
+    let inj21 : Function.Injective ![a₂, a₁] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h12.symm]
+    let t012 := OrientedSimplex.ofTuple K ![a₀, a₁, a₂] inj012 h012
+    let t021 := OrientedSimplex.ofTuple K ![a₀, a₂, a₁] inj021 h021
+    let e12 := OrientedSimplex.ofTuple K ![a₁, a₂] inj12 h12m
+    let e02 := OrientedSimplex.ofTuple K ![a₀, a₂] inj02 h02m
+    let e01 := OrientedSimplex.ofTuple K ![a₀, a₁] inj01 h01m
+    let e21 := OrientedSimplex.ofTuple K ![a₂, a₁] inj21 h21m
+    t021 = t012.opposite (by omega) ∧
+    e21 = e12.opposite (by omega) ∧
+    orientedBoundary K 1 (elementaryChain t012) =
+      elementaryChain e12 - elementaryChain e02 + elementaryChain e01 ∧
+    orientedBoundary K 1 (elementaryChain t021) =
+      elementaryChain e21 - elementaryChain e01 + elementaryChain e02 ∧
+    orientedBoundary K 1 (elementaryChain t021) =
+      -orientedBoundary K 1 (elementaryChain t012) := by
+  intro h012 h021 h12m h02m h01m h21m inj012 inj021 inj12 inj02 inj01 inj21
+    t012 t021 e12 e02 e01 e21
   have ha0 : a₀ ∈ ({a₀, a₁, a₂} : Finset ι) := Finset.mem_insert_self a₀ _
   have ha1 : a₁ ∈ ({a₀, a₁, a₂} : Finset ι) :=
     Finset.mem_insert_of_mem (Finset.mem_insert_self a₁ _)
   have ha2 : a₂ ∈ ({a₀, a₁, a₂} : Finset ι) :=
     Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_singleton_self a₂))
-  have h012 : Finset.univ.image ![a₀, a₁, a₂] ∈ K := image_fin3_mem K hK ha0 ha1 ha2
-  have h021 : Finset.univ.image ![a₀, a₂, a₁] ∈ K := image_fin3_mem K hK ha0 ha2 ha1
-  have h12m : Finset.univ.image ![a₁, a₂] ∈ K := image_fin2_mem K hK ha1 ha2
-  have h02m : Finset.univ.image ![a₀, a₂] ∈ K := image_fin2_mem K hK ha0 ha2
-  have h01m : Finset.univ.image ![a₀, a₁] ∈ K := image_fin2_mem K hK ha0 ha1
-  have h21m : Finset.univ.image ![a₂, a₁] ∈ K := image_fin2_mem K hK ha2 ha1
-  have inj012 : Function.Injective ![a₀, a₁, a₂] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj021 : Function.Injective ![a₀, a₂, a₁] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all [h12.symm]
-  have inj12 : Function.Injective ![a₁, a₂] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj02 : Function.Injective ![a₀, a₂] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj01 : Function.Injective ![a₀, a₁] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj21 : Function.Injective ![a₂, a₁] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all [h12.symm]
-  let t012 := OrientedSimplex.ofTuple K ![a₀, a₁, a₂] inj012 h012
-  let t021 := OrientedSimplex.ofTuple K ![a₀, a₂, a₁] inj021 h021
-  let e12 := OrientedSimplex.ofTuple K ![a₁, a₂] inj12 h12m
-  let e02 := OrientedSimplex.ofTuple K ![a₀, a₂] inj02 h02m
-  let e01 := OrientedSimplex.ofTuple K ![a₀, a₁] inj01 h01m
-  let e21 := OrientedSimplex.ofTuple K ![a₂, a₁] inj21 h21m
   have hKi1 : ∀ i : Fin 3, Finset.univ.image (![a₀, a₁, a₂] ∘ i.succAbove) ∈ K :=
     fun i ↦ subface_of_mem K hK (fun j ↦ by fin_cases j <;> assumption) i.succAbove
   have hKi2 : ∀ i : Fin 3, Finset.univ.image (![a₀, a₂, a₁] ∘ i.succAbove) ∈ K :=
@@ -548,9 +568,7 @@ theorem boundary_twoSimplex_general {ι : Type u} [DecidableEq ι]
     dsimp only [e21, e12]
     rw [OrientedSimplex.opposite_ofTuple]
     exact ofTuple_comp_eq K _ _ _ _ fun j ↦ by fin_cases j <;> rfl
-  exact ⟨t012, t021, e12, e02, e01, e21, ofTuple_triple_face K inj012 h012, ht_opp,
-    ofTuple_pair_face K inj12 h12m, ofTuple_pair_face K inj02 h02m,
-    ofTuple_pair_face K inj01 h01m, he21_opp, hfwd, hrev,
+  exact ⟨ht_opp, he21_opp, hfwd, hrev,
     by rw [ht_opp, orientedBoundary_elementaryChain_opposite]⟩
 
 /-- On `filledTriangleComplex`, `∂₂([0, 1, 2]) = [1, 2] - [0, 2] + [0, 1]`. -/
@@ -596,18 +614,49 @@ theorem boundary_threeSimplex_general {ι : Type u} [DecidableEq ι]
     (h01 : a₀ ≠ a₁) (h02 : a₀ ≠ a₂) (h03 : a₀ ≠ a₃)
     (h12 : a₁ ≠ a₂) (h13 : a₁ ≠ a₃) (h23 : a₂ ≠ a₃)
     (hK : ({a₀, a₁, a₂, a₃} : Finset ι) ∈ K) :
-    ∃ (s : K.OrientedSimplex 3) (f123 f023 f013 f012 : K.OrientedSimplex 2),
-      s.face.1.1 = {a₀, a₁, a₂, a₃} ∧
-      f123.face.1.1 = {a₁, a₂, a₃} ∧
-      f023.face.1.1 = {a₀, a₂, a₃} ∧
-      f013.face.1.1 = {a₀, a₁, a₃} ∧
-      f012.face.1.1 = {a₀, a₁, a₂} ∧
-      orientedBoundary K 2 (elementaryChain s) =
-        elementaryChain f123 - elementaryChain f023 +
-          elementaryChain f013 - elementaryChain f012 ∧
-      orientedBoundary K 2 (elementaryChain (s.opposite (by omega))) =
-        -elementaryChain f123 + elementaryChain f023 -
-          elementaryChain f013 + elementaryChain f012 := by
+    let h0123 : Finset.univ.image ![a₀, a₁, a₂, a₃] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h123 : Finset.univ.image ![a₁, a₂, a₃] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h023 : Finset.univ.image ![a₀, a₂, a₃] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h013 : Finset.univ.image ![a₀, a₁, a₃] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h012 : Finset.univ.image ![a₀, a₁, a₂] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let inj0123 : Function.Injective ![a₀, a₁, a₂, a₃] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;>
+        simp_all [h01.symm, h02.symm, h03.symm, h12.symm, h13.symm, h23.symm]
+    let inj123 : Function.Injective ![a₁, a₂, a₃] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h12.symm, h13.symm, h23.symm]
+    let inj023 : Function.Injective ![a₀, a₂, a₃] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h02.symm, h03.symm, h23.symm]
+    let inj013 : Function.Injective ![a₀, a₁, a₃] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h01.symm, h03.symm, h13.symm]
+    let inj012 : Function.Injective ![a₀, a₁, a₂] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h01.symm, h02.symm, h12.symm]
+    let s := OrientedSimplex.ofTuple K ![a₀, a₁, a₂, a₃] inj0123 h0123
+    let f123 := OrientedSimplex.ofTuple K ![a₁, a₂, a₃] inj123 h123
+    let f023 := OrientedSimplex.ofTuple K ![a₀, a₂, a₃] inj023 h023
+    let f013 := OrientedSimplex.ofTuple K ![a₀, a₁, a₃] inj013 h013
+    let f012 := OrientedSimplex.ofTuple K ![a₀, a₁, a₂] inj012 h012
+    orientedBoundary K 2 (elementaryChain s) =
+      elementaryChain f123 - elementaryChain f023 +
+        elementaryChain f013 - elementaryChain f012 ∧
+    orientedBoundary K 2 (elementaryChain (s.opposite (by omega))) =
+      -elementaryChain f123 + elementaryChain f023 -
+        elementaryChain f013 + elementaryChain f012 := by
+  intro h0123 h123 h023 h013 h012 inj0123 inj123 inj023 inj013 inj012 s f123 f023 f013 f012
   have ha0 : a₀ ∈ ({a₀, a₁, a₂, a₃} : Finset ι) := Finset.mem_insert_self a₀ _
   have ha1 : a₁ ∈ ({a₀, a₁, a₂, a₃} : Finset ι) :=
     Finset.mem_insert_of_mem (Finset.mem_insert_self a₁ _)
@@ -616,26 +665,6 @@ theorem boundary_threeSimplex_general {ι : Type u} [DecidableEq ι]
   have ha3 : a₃ ∈ ({a₀, a₁, a₂, a₃} : Finset ι) :=
     Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
       (Finset.mem_singleton_self a₃)))
-  have h0123 : Finset.univ.image ![a₀, a₁, a₂, a₃] ∈ K := image_fin4_mem K hK ha0 ha1 ha2 ha3
-  have h123 : Finset.univ.image ![a₁, a₂, a₃] ∈ K := image_fin3_mem K hK ha1 ha2 ha3
-  have h023 : Finset.univ.image ![a₀, a₂, a₃] ∈ K := image_fin3_mem K hK ha0 ha2 ha3
-  have h013 : Finset.univ.image ![a₀, a₁, a₃] ∈ K := image_fin3_mem K hK ha0 ha1 ha3
-  have h012 : Finset.univ.image ![a₀, a₁, a₂] ∈ K := image_fin3_mem K hK ha0 ha1 ha2
-  have inj0123 : Function.Injective ![a₀, a₁, a₂, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj123 : Function.Injective ![a₁, a₂, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj023 : Function.Injective ![a₀, a₂, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj013 : Function.Injective ![a₀, a₁, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj012 : Function.Injective ![a₀, a₁, a₂] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  let s := OrientedSimplex.ofTuple K ![a₀, a₁, a₂, a₃] inj0123 h0123
-  let f123 := OrientedSimplex.ofTuple K ![a₁, a₂, a₃] inj123 h123
-  let f023 := OrientedSimplex.ofTuple K ![a₀, a₂, a₃] inj023 h023
-  let f013 := OrientedSimplex.ofTuple K ![a₀, a₁, a₃] inj013 h013
-  let f012 := OrientedSimplex.ofTuple K ![a₀, a₁, a₂] inj012 h012
   have hKi : ∀ i : Fin 4, Finset.univ.image (![a₀, a₁, a₂, a₃] ∘ i.succAbove) ∈ K :=
     fun i ↦ subface_of_mem K hK (fun j ↦ by fin_cases j <;> assumption) i.succAbove
   have hfwd : orientedBoundary K 2 (elementaryChain s) =
@@ -661,9 +690,7 @@ theorem boundary_threeSimplex_general {ι : Type u} [DecidableEq ι]
         elementaryChain f013 + elementaryChain f012 := by
     rw [orientedBoundary_elementaryChain_opposite, hfwd]
     abel
-  exact ⟨s, f123, f023, f013, f012, ofTuple_quad_face K inj0123 h0123,
-    ofTuple_triple_face K inj123 h123, ofTuple_triple_face K inj023 h023,
-    ofTuple_triple_face K inj013 h013, ofTuple_triple_face K inj012 h012, hfwd, hrev⟩
+  exact ⟨hfwd, hrev⟩
 
 /-- On `tetrahedronComplex`,
 `∂₃([0, 1, 2, 3]) = [1, 2, 3] - [0, 2, 3] + [0, 1, 3] - [0, 1, 2]`. -/
@@ -780,16 +807,64 @@ theorem boundary_boundary_threeSimplex_explicit [DecidableEq ι]
     (h01 : a₀ ≠ a₁) (h02 : a₀ ≠ a₂) (h03 : a₀ ≠ a₃)
     (h12 : a₁ ≠ a₂) (h13 : a₁ ≠ a₃) (h23 : a₂ ≠ a₃)
     (hK : ({a₀, a₁, a₂, a₃} : Finset ι) ∈ K) :
-    ∃ (s : K.OrientedSimplex 3) (e23 e13 e12 e03 e02 e01 : K.OrientedSimplex 1),
-      s.face.1.1 = {a₀, a₁, a₂, a₃} ∧
-      e23.face.1.1 = {a₂, a₃} ∧ e13.face.1.1 = {a₁, a₃} ∧ e12.face.1.1 = {a₁, a₂} ∧
-      e03.face.1.1 = {a₀, a₃} ∧ e02.face.1.1 = {a₀, a₂} ∧ e01.face.1.1 = {a₀, a₁} ∧
-      orientedBoundary K 1 (orientedBoundary K 2 (elementaryChain s)) =
-        (elementaryChain e23 - elementaryChain e13 + elementaryChain e12) -
-        (elementaryChain e23 - elementaryChain e03 + elementaryChain e02) +
-        (elementaryChain e13 - elementaryChain e03 + elementaryChain e01) -
-        (elementaryChain e12 - elementaryChain e02 + elementaryChain e01) ∧
-      orientedBoundary K 1 (orientedBoundary K 2 (elementaryChain s)) = 0 := by
+    let h0123 : Finset.univ.image ![a₀, a₁, a₂, a₃] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h23m : Finset.univ.image ![a₂, a₃] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h13m : Finset.univ.image ![a₁, a₃] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h12m : Finset.univ.image ![a₁, a₂] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h03m : Finset.univ.image ![a₀, a₃] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h02m : Finset.univ.image ![a₀, a₂] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let h01m : Finset.univ.image ![a₀, a₁] ∈ K :=
+      K.isRelLowerSet_faces.mem_of_le hK
+        (fun _ hx ↦ by obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx; fin_cases i <;> simp)
+        (Finset.univ_nonempty.image _)
+    let inj0123 : Function.Injective ![a₀, a₁, a₂, a₃] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;>
+        simp_all [h01.symm, h02.symm, h03.symm, h12.symm, h13.symm, h23.symm]
+    let inj23 : Function.Injective ![a₂, a₃] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h23.symm]
+    let inj13 : Function.Injective ![a₁, a₃] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h13.symm]
+    let inj12 : Function.Injective ![a₁, a₂] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h12.symm]
+    let inj03 : Function.Injective ![a₀, a₃] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h03.symm]
+    let inj02 : Function.Injective ![a₀, a₂] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h02.symm]
+    let inj01 : Function.Injective ![a₀, a₁] := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp_all [h01.symm]
+    let s := OrientedSimplex.ofTuple K ![a₀, a₁, a₂, a₃] inj0123 h0123
+    let e23 := OrientedSimplex.ofTuple K ![a₂, a₃] inj23 h23m
+    let e13 := OrientedSimplex.ofTuple K ![a₁, a₃] inj13 h13m
+    let e12 := OrientedSimplex.ofTuple K ![a₁, a₂] inj12 h12m
+    let e03 := OrientedSimplex.ofTuple K ![a₀, a₃] inj03 h03m
+    let e02 := OrientedSimplex.ofTuple K ![a₀, a₂] inj02 h02m
+    let e01 := OrientedSimplex.ofTuple K ![a₀, a₁] inj01 h01m
+    orientedBoundary K 1 (orientedBoundary K 2 (elementaryChain s)) =
+      (elementaryChain e23 - elementaryChain e13 + elementaryChain e12) -
+      (elementaryChain e23 - elementaryChain e03 + elementaryChain e02) +
+      (elementaryChain e13 - elementaryChain e03 + elementaryChain e01) -
+      (elementaryChain e12 - elementaryChain e02 + elementaryChain e01) ∧
+    orientedBoundary K 1 (orientedBoundary K 2 (elementaryChain s)) = 0 := by
+  intro h0123 h23m h13m h12m h03m h02m h01m
+    inj0123 inj23 inj13 inj12 inj03 inj02 inj01 s e23 e13 e12 e03 e02 e01
   have ha0 : a₀ ∈ ({a₀, a₁, a₂, a₃} : Finset ι) := Finset.mem_insert_self a₀ _
   have ha1 : a₁ ∈ ({a₀, a₁, a₂, a₃} : Finset ι) :=
     Finset.mem_insert_of_mem (Finset.mem_insert_self a₁ _)
@@ -798,46 +873,18 @@ theorem boundary_boundary_threeSimplex_explicit [DecidableEq ι]
   have ha3 : a₃ ∈ ({a₀, a₁, a₂, a₃} : Finset ι) :=
     Finset.mem_insert_of_mem (Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
       (Finset.mem_singleton_self a₃)))
-  have h0123 : Finset.univ.image ![a₀, a₁, a₂, a₃] ∈ K := image_fin4_mem K hK ha0 ha1 ha2 ha3
   have h123 : Finset.univ.image ![a₁, a₂, a₃] ∈ K := image_fin3_mem K hK ha1 ha2 ha3
   have h023 : Finset.univ.image ![a₀, a₂, a₃] ∈ K := image_fin3_mem K hK ha0 ha2 ha3
   have h013 : Finset.univ.image ![a₀, a₁, a₃] ∈ K := image_fin3_mem K hK ha0 ha1 ha3
   have h012 : Finset.univ.image ![a₀, a₁, a₂] ∈ K := image_fin3_mem K hK ha0 ha1 ha2
-  have h23m : Finset.univ.image ![a₂, a₃] ∈ K := image_fin2_mem K hK ha2 ha3
-  have h13m : Finset.univ.image ![a₁, a₃] ∈ K := image_fin2_mem K hK ha1 ha3
-  have h12m : Finset.univ.image ![a₁, a₂] ∈ K := image_fin2_mem K hK ha1 ha2
-  have h03m : Finset.univ.image ![a₀, a₃] ∈ K := image_fin2_mem K hK ha0 ha3
-  have h02m : Finset.univ.image ![a₀, a₂] ∈ K := image_fin2_mem K hK ha0 ha2
-  have h01m : Finset.univ.image ![a₀, a₁] ∈ K := image_fin2_mem K hK ha0 ha1
-  have inj0123 : Function.Injective ![a₀, a₁, a₂, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
   have inj123 : Function.Injective ![a₁, a₂, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
+    fin_cases i <;> fin_cases j <;> simp_all [h12.symm, h13.symm, h23.symm]
   have inj023 : Function.Injective ![a₀, a₂, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
+    fin_cases i <;> fin_cases j <;> simp_all [h02.symm, h03.symm, h23.symm]
   have inj013 : Function.Injective ![a₀, a₁, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
+    fin_cases i <;> fin_cases j <;> simp_all [h01.symm, h03.symm, h13.symm]
   have inj012 : Function.Injective ![a₀, a₁, a₂] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj23 : Function.Injective ![a₂, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj13 : Function.Injective ![a₁, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj12 : Function.Injective ![a₁, a₂] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj03 : Function.Injective ![a₀, a₃] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj02 : Function.Injective ![a₀, a₂] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  have inj01 : Function.Injective ![a₀, a₁] := fun i j hij ↦ by
-    fin_cases i <;> fin_cases j <;> simp_all
-  let s := OrientedSimplex.ofTuple K ![a₀, a₁, a₂, a₃] inj0123 h0123
-  let e23 := OrientedSimplex.ofTuple K ![a₂, a₃] inj23 h23m
-  let e13 := OrientedSimplex.ofTuple K ![a₁, a₃] inj13 h13m
-  let e12 := OrientedSimplex.ofTuple K ![a₁, a₂] inj12 h12m
-  let e03 := OrientedSimplex.ofTuple K ![a₀, a₃] inj03 h03m
-  let e02 := OrientedSimplex.ofTuple K ![a₀, a₂] inj02 h02m
-  let e01 := OrientedSimplex.ofTuple K ![a₀, a₁] inj01 h01m
+    fin_cases i <;> fin_cases j <;> simp_all [h01.symm, h02.symm, h12.symm]
   have hKi : ∀ i : Fin 4, Finset.univ.image (![a₀, a₁, a₂, a₃] ∘ i.succAbove) ∈ K :=
     fun i ↦ subface_of_mem K hK (fun j ↦ by fin_cases j <;> assumption) i.succAbove
   have h3 : orientedBoundary K 2 (elementaryChain s) =
@@ -866,11 +913,7 @@ theorem boundary_boundary_threeSimplex_explicit [DecidableEq ι]
       boundary_twoSimplex_tuple K inj023 h023 inj23 h23m inj03 h03m inj02 h02m,
       boundary_twoSimplex_tuple K inj013 h013 inj13 h13m inj03 h03m inj01 h01m,
       boundary_twoSimplex_tuple K inj012 h012 inj12 h12m inj02 h02m inj01 h01m]
-  exact ⟨s, e23, e13, e12, e03, e02, e01, ofTuple_quad_face K inj0123 h0123,
-    ofTuple_pair_face K inj23 h23m, ofTuple_pair_face K inj13 h13m,
-    ofTuple_pair_face K inj12 h12m, ofTuple_pair_face K inj03 h03m,
-    ofTuple_pair_face K inj02 h02m, ofTuple_pair_face K inj01 h01m,
-    hexp, by rw [hexp]; abel⟩
+  exact ⟨hexp, by rw [hexp]; abel⟩
 
 /-- Explicit verification of `∂₂(∂₃([0, 1, 2, 3])) = 0` on `tetrahedronComplex`. -/
 theorem boundary_boundary_tetrahedron_0123 :

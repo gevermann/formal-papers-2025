@@ -29,15 +29,15 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 Formalizes the remainder of Section 5.2 of `arXiv:2510.15473v1`:
 1. `prob_standardRun_add_ge_of_shift`: reusable past/future restart composition helper for
    `standardRun` under `(τ_g, τ_l)`-good matching sequences and fair standard coin processes.
-2. Lemma `\ref{lem:rmlemmaphaseone}` (Phase 1): reduces the number of tokens at height `≥ L + 1`
-   from at most `(L - ε) * n` to at most `n / log n` within
+2. Lemma 14 (`Camera-Ready-arXiv-long.tex:1952-1961`, Phase 1): reduces the number of tokens at
+   height `≥ L + 1` from at most `(L - ε) * n` to at most `n / log n` within
    `τg + ⌈log n / log log n⌉ * τl` rounds (`rmLemmaPhaseOne_hs`, `rmLemmaPhaseOne_standard`).
-3. Lemma `\ref{lem:rmlemmaphasetwo}` (Phase 2): reduces the number of tokens at height `≥ 2`
-   from at most `(1 - ε) * n` (`1/2 < ε < 1`) to `0` (`∀ w, load w ≤ 1`) within
+3. Lemma 15 (`Camera-Ready-arXiv-long.tex:1995-2002`, Phase 2): reduces the number of tokens at
+   height `≥ 2` from at most `(1 - ε) * n` (`1/2 < ε < 1`) to `0` (`∀ w, load w ≤ 1`) within
    `τg + ⌈4 log n / (-log(1 - ε + 2 / log^4 n))⌉ * τl` rounds
    (`rmLemmaPhaseTwo_hs`, `rmLemmaPhaseTwo_standard`).
-4. Proposition `\ref{lem:NtokensTo25Height}`: composes Phase 1 and Phase 2 to reduce the maximum
-   load from at most `(L - ε) * n` tokens to at most `L + 1` within
+4. Proposition 2 (`Camera-Ready-arXiv-long.tex:1349-1360`): composes Phase 1 and Phase 2 to reduce
+   the maximum load from at most `(L - ε) * n` tokens to at most `L + 1` within
    `twoPhaseRound τg τl n = 2 * τg + ⌊6 log n / log log n⌋ * τl` rounds
    (`ntokensTo25Height_hs`, `ntokensTo25Height_standard`).
 
@@ -846,8 +846,8 @@ private lemma phase1_add_phase2_le_twoPhaseRound {n : ℝ} (hn : 10 ^ 14 ≤ Rea
   change (ℓ₁ : ℝ) + (ℓ₂ : ℝ) ≤ 6 * q
   linarith
 
-/-- Proposition `\ref{lem:NtokensTo25Height}` for `standardRun`: reduces max load from at most
-`(L - ε) * n` tokens to at most `L + 1` within `twoPhaseRound τg τl n` rounds. -/
+/-- Proposition 2 (`Camera-Ready-arXiv-long.tex:1349-1360`) for `standardRun`: reduces max load from
+at most `(L - ε) * n` tokens to at most `L + 1` within `twoPhaseRound τg τl n` rounds. -/
 theorem ntokensTo25Height_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -951,7 +951,7 @@ theorem ntokensTo25Height_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
         (fun s e ↦ sCoins s e ω) x₀ (twoPhaseRound τg τl n) w ≤ L + 1} := hcomp
   linarith [hphase1', hcomp', show 1 / n ^ 2 + 1 / n ^ 2 = 2 / n ^ 2 by ring]
 
-/-- Proposition `\ref{lem:NtokensTo25Height}` for `hsRun`. -/
+/-- Proposition 2 (`Camera-Ready-arXiv-long.tex:1349-1360`) for `hsRun`. -/
 theorem ntokensTo25Height_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}

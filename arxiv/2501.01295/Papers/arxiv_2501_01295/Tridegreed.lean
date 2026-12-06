@@ -73,17 +73,17 @@ A. M. Alanazi, and Z. Raza, *On a Conjecture Concerning the Complementary Second
 
 ## Source correspondence
 
-- Section 2, Lemma 5 (`\label{lem-5}`, lines 388–400):
+- Section 2, Lemma 6 (lines 388–400):
   `weighted_sq_diff_triple_deficit_eq`, `weighted_sq_diff_triple_le`,
   `weighted_sq_diff_triple_nonneg_and_le`, `weighted_sq_diff_triple_eq_iff`,
   `weighted_sq_diff_triple_lt_of_ne`, `weighted_sq_diff_triple_nat_le`,
   `weighted_sq_diff_triple_nat_lt_of_ne`.
-- Section 2, Equation (9) (`\label{Trideg-eq}`, lines 412–414) and degree-fiber bounds
+- Section 2, Eq. (7) (lines 412–414) and degree-fiber bounds
   (lines 420, 428, 440):
   `tridegreed_degreeFiber_bounds`,
   `complementarySecondZagrebIndexNat_eq_of_degreeFinset_triple_maxDegree`,
   `complementarySecondZagrebIndex_eq_of_degreeFinset_triple_maxDegree`.
-- Section 2, Proposition 5 (`\label{l06}`, lines 407–445):
+- Section 2, Proposition 7 (Eqs. (7)–(11), lines 407–445):
   `complementarySecondZagrebIndex_lt_of_interFiberEdgeCount_lt`,
   `complementarySecondZagrebIndex_le_of_mul_le_interFiberEdgeCount`,
   `complementarySecondZagrebIndex_lt_splitCliqueIndepJoin_of_case21_strict`,
@@ -99,7 +99,7 @@ A. M. Alanazi, and Z. Raza, *On a Conjecture Concerning the Complementary Second
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -1240,6 +1240,7 @@ private lemma degreeFinset_and_cm2_of_degree_fn {n : ℕ} (G : SimpleGraph (Fin 
 /-- Explicit connected tridegreed graph $K_1 + (K_2 \oplus K_8)$ on `Fin 11`: vertex `0` is
 universal (degree `10`), vertices `1, 2` form a `2`-clique joined only to `0` (degree `2`), and
 vertices `3, …, 10` form an `8`-clique joined only to `0` (degree `8`). -/
+@[nolint defsWithUnderscore]
 def tridegreedWitness11 : SimpleGraph (Fin 11) where
   Adj u v :=
     u ≠ v ∧ (u.val = 0 ∨ v.val = 0 ∨ (1 ≤ u.val ∧ u.val ≤ 2 ∧ 1 ≤ v.val ∧ v.val ≤ 2) ∨
@@ -1264,7 +1265,7 @@ theorem tridegreedWitness11_def :
           · exact ⟨hne.symm, Or.inl h0⟩
           · exact ⟨hne.symm, Or.inr (Or.inr (Or.inl ⟨h12.2.2.1, h12.2.2.2, h12.1, h12.2.1⟩))⟩
           · exact ⟨hne.symm, Or.inr (Or.inr (Or.inr ⟨h3.2, h3.1⟩))⟩⟩
-        loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := rfl
+        loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := by rfl
 
 /-- Definitional adjacency predicate of `tridegreedWitness11`. -/
 @[simp, grind =] theorem tridegreedWitness11_adj_iff (u v : Fin 11) :
@@ -1273,6 +1274,7 @@ theorem tridegreedWitness11_def :
         (3 ≤ u.val ∧ 3 ≤ v.val)) := Iff.rfl
 
 /-- Decidability of adjacency in `tridegreedWitness11`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelTridegreedWitness11Adj : DecidableRel tridegreedWitness11.Adj :=
   fun u v ↦ decidable_of_iff _ (tridegreedWitness11_adj_iff u v).symm
 
@@ -1319,6 +1321,7 @@ theorem tridegreedWitness11_lt_splitCliqueIndepJoin :
 boundary multiple-of-five order $n = 15$: vertices `0, …, 5` are universal (degree `14`), vertices
 `6, 7` are adjacent to `0, …, 5` and to each other (degree `7`), and vertices `8, …, 14` form an
 independent set joined only to `0, …, 5` (degree `6`). -/
+@[nolint defsWithUnderscore]
 def tridegreedBoundaryWitness15 : SimpleGraph (Fin 15) where
   Adj u v :=
     u ≠ v ∧ (u.val ≤ 5 ∨ v.val ≤ 5 ∨ (6 ≤ u.val ∧ u.val ≤ 7 ∧ 6 ≤ v.val ∧ v.val ≤ 7))
@@ -1339,7 +1342,7 @@ theorem tridegreedBoundaryWitness15_def :
           · exact ⟨hne.symm, Or.inr (Or.inl hu5)⟩
           · exact ⟨hne.symm, Or.inl hv5⟩
           · exact ⟨hne.symm, Or.inr (Or.inr ⟨h67.2.2.1, h67.2.2.2, h67.1, h67.2.1⟩)⟩⟩
-        loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := rfl
+        loopless := ⟨fun _ h ↦ h.1 rfl⟩ } := by rfl
 
 /-- Definitional adjacency predicate of `tridegreedBoundaryWitness15`. -/
 @[simp, grind =] theorem tridegreedBoundaryWitness15_adj_iff (u v : Fin 15) :
@@ -1348,6 +1351,7 @@ theorem tridegreedBoundaryWitness15_def :
   Iff.rfl
 
 /-- Decidability of adjacency in `tridegreedBoundaryWitness15`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelTridegreedBoundaryWitness15Adj :
     DecidableRel tridegreedBoundaryWitness15.Adj :=
   fun u v ↦ decidable_of_iff _ (tridegreedBoundaryWitness15_adj_iff u v).symm

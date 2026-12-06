@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Zhou, Shu Liu, Xinzhe Zuo, Wuchen Li,
-   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599,
+   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599v3,
    https://arxiv.org/abs/2505.12599. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,15 +41,24 @@ equilibrium `con-Fisher` Hessian lower bound on finite state spaces.
 
 ## Source correspondence
 
-`main.tex`:
-* Section 4.4 (`\label{sub:damping}`, `\eqref{eq:rayleigh}`,
-  lines 579–593 and 651–674).
-* Appendix C (`\label{append:Hessian}`, `\eqref{eq:lambda-min}`, lines 1043–1120) and Appendix D
-  (`\label{append:proof}`, lines 1178–1190).
+`main.tex` (`arXiv:2505.12599v3`):
+* Section 4.4.2 (Eq. (36), Lemma 10, lines 691–715).
+* Appendix D (Eq. (39), lines 1443–1518) and Appendix E (proof of Lemma 10, lines 1576–1588).
 
 ## Formalization Notes
 
-None.
+* **Tangent-space restriction in Lemma 10 (`main.tex` lines 710–714)**:
+  The paper writes $\mathrm{D}^2\mathcal{U}(p)\vert_{p=\pi} \succeq \lambda K^\dagger$ without
+  explicitly specifying the subspace $\mathbbm{1}^\perp$. As proved in
+  `not_posSemidef_conFisherHessian_at_target_sub_smul_covariancePseudoInverse`, the literal
+  ambient $\mathbb{R}^V$ Loewner inequality fails for every non-uniform target
+  $\pi \notin \mathrm{span}(\mathbbm{1})$ and every $\lambda > 0$ (evaluating along $\pi$ yields
+  $\mathrm{D}^2\mathrm{I}_{\mathrm{con}}(\pi \| \pi)\,\pi = 0$ whereas
+  $\pi \cdot (K^\dagger \pi) > 0$). Restricting to `simplexTangent V` ($\mathbbm{1}^\perp$)—or
+  equivalently stating the global cotangent matrix inequality
+  $(K\,\mathrm{D}^2\mathrm{I}_{\mathrm{con}}(\pi \| \pi)\,K - \lambda K).\mathrm{PosSemidef}$ used
+  in Appendix D (`main.tex` line 1465)—yields the sharp true theorem proved in
+  `exists_pos_conFisherHessian_at_target_ge`.
 -/
 
 public section
@@ -63,7 +72,7 @@ namespace Papers.arxiv_2505_12599
 section ConFisherBregmanAndHessian
 variable {V : Type*} [Fintype V]
 
-/-- Exact Bregman divergence expansion for `conFisherInfo` (`main.tex` lines 655–659). -/
+/-- Exact Bregman divergence expansion for `conFisherInfo` (`main.tex` lines 694–701). -/
 theorem conFisherInfo_bregman_identity [DecidableEq V] (ω Θ : Matrix V V ℝ)
     {π p pHat : V → ℝ} (hπ : ∀ i, 0 < π i) (hp : ∀ i, 0 < p i) (hpHat : ∀ i, 0 < pHat i) :
     conFisherInfo ω Θ π pHat - conFisherInfo ω Θ π p -
@@ -106,6 +115,7 @@ theorem conFisherInfo_bregman_identity [DecidableEq V] (ω Θ : Matrix V V ℝ)
 
 /-- Explicit Euclidean Hessian $\mathrm{D}^2\mathrm{I}_{\mathrm{con}}(p \| \pi)$ of
 `conFisherInfo`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conFisherHessian [DecidableEq V] (ω Θ : Matrix V V ℝ) (π p : V → ℝ) :
     Matrix V V ℝ :=
   Matrix.of fun i j ↦
@@ -246,7 +256,7 @@ theorem continuousAt_conFisherHessian [DecidableEq V] (ω Θ : Matrix V V ℝ) {
     exact continuousAt_const.div ((continuousAt_apply i p).mul (continuousAt_apply j p))
       (mul_pos (hp i) (hp j)).ne'
 
-/-- Continuity limit of `conFisherHessian` as $p \to \pi$ (`main.tex` lines 1080–1108). -/
+/-- Continuity limit of `conFisherHessian` as $p \to \pi$ (`main.tex` lines 1478–1506). -/
 theorem tendsto_conFisherHessian_at_target [DecidableEq V] (ω Θ : Matrix V V ℝ) {π : V → ℝ}
     (hπ : ∀ i, 0 < π i) :
     Filter.Tendsto (conFisherHessian ω Θ π) (nhds π)
@@ -352,6 +362,7 @@ private lemma dotProduct_self_pos {W : Type*} [Fintype W] {v : W → ℝ} (hv : 
 
 /-- Smallest eigenvalue $\lambda_{\min}(A) = \min_{i \in W} \lambda_i(A)$ of a real symmetric
 matrix $A \in \mathbb{R}^{W \times W}$ on a nonempty finite index type $W$. -/
+@[nolint defsWithUnderscore]
 noncomputable def minSymmEigenvalue {W : Type*} [Fintype W] [Nonempty W] {A : Matrix W W ℝ}
     (hA : A.IsSymm) : ℝ :=
   let _ := Classical.decEq W
@@ -422,6 +433,7 @@ private noncomputable def symmEigVal {K : Matrix V V ℝ} (hK : K.IsHermitian) :
 
 /-- Reduced $(|V| - 1)$-column square-root spectral factor
 $\widehat{U}\sqrt{\widehat{\Sigma}} \in \mathbb{R}^{V \times \mathrm{Fin}(|V| - 1)}$ of $K$. -/
+@[nolint defsWithUnderscore]
 noncomputable def onsagerReducedFactor (K : Matrix V V ℝ) :
     Matrix V (Fin (Fintype.card V - 1)) ℝ :=
   let _ := Classical.decEq V

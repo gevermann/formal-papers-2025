@@ -21,8 +21,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Achievable SINR and Rate Regions Under Monotone-Norm Power Constraints
 
-Formalization of Section III.C (`\label{sect.withpower}`, `eq.sp`, `eq.rp`, Proposition 5, `eq.csp`,
-`eq.brp`, Proposition 6, Corollary 2, and Remark 3, `scheduling.tex`
+Formalization of Section III.C (`sect.withpower`, Eq. (32) `eq.sp`, Eq. (33) `eq.rp`, Proposition 5,
+Eq. (34) `eq.csp`, Eq. (35) `eq.brp`, Proposition 6, Corollary 2, and Remark 5, `scheduling.tex`
 lines 592–660) together with the power-budget weak Pareto operating-point characterization from
 Section I.A (`scheduling.tex` line 102) of Cavalcante, Piotrowski, and Stańczak,
 `arXiv:2507.23707v1`.
@@ -59,14 +59,14 @@ Section I.A (`scheduling.tex` line 102) of Cavalcante, Piotrowski, and Stańczak
   `weightedLinftyNorm`, `isPolyhedralMonotoneNorm_weightedLinftyNorm`,
   `exists_pos_threshold_strongInterference_isInverseZMatrix`,
   `exists_affineUplinkNetwork_strongInterference_convex_regions`: Corollary 2 (`cor.withpc`) and
-  Remark 3 (`remark.simplicity`) in the strong cross-interference, high-SNR regime.
+  Remark 5 (`remark.simplicity`) in the strong cross-interference, high-SNR regime.
 
 ## Source correspondence
 
 * Source: `scheduling.tex` (`arXiv:2507.23707v1`).
-* `\label{sect.withpower}`, `\label{eq.sp}`, `\label{eq.rp}`, `\label{proposition.wp}`,
-  `\label{eq.csp}`, `\label{eq.brp}`, `\label{proposition.norm_inducing_G}`, `\label{cor.withpc}`,
-  `\label{remark.simplicity}`.
+* Section III.C (`sect.withpower`), Eqs. (32)–(33) (`eq.sp`, `eq.rp`), Proposition 5
+  (`proposition.wp`), Eqs. (34)–(35) (`eq.csp`, `eq.brp`), Proposition 6
+  (`proposition.norm_inducing_G`), Corollary 2 (`cor.withpc`), Remark 5 (`remark.simplicity`).
 -/
 
 public section
@@ -1038,7 +1038,7 @@ theorem IsNormInducing.isCompact_and_convex_closure_rateRegion [NeZero N]
 
 end ClosedRegionsAndProposition6
 
-/-! ### 4. Corollary 2 (`cor.withpc`) and Remark 3 (`remark.simplicity`) -/
+/-! ### 4. Corollary 2 (`cor.withpc`) and Remark 5 (`remark.simplicity`) -/
 
 section Corollary2AndRemark3
 
@@ -1273,7 +1273,7 @@ theorem isPolyhedralMonotoneNorm_weightedLinftyNorm [NeZero N] {w : Fin N → �
     rw [Finset.sum_eq_single k (fun j _ hjk ↦ by simp [hjk])
       (fun hk ↦ absurd (Finset.mem_univ k) hk), Pi.single_eq_same]
 
-/-- **Remark 3 (`remark.simplicity`, `scheduling.tex:659–660`)**: for the strong cross-interference
+/-- **Remark 5 (`remark.simplicity`, `scheduling.tex:659–660`)**: for the strong cross-interference
 matrix `M = ![![2, 10], ![1 / 10, 1]]` (`M 0 1 = 10`) and *every* noise vector `u ∈ posOrthant 2`,
 there exists a positive threshold `α_max > 0` such that for all `0 < α ≤ α_max` (equivalently, all
 per-user power budgets `p_max = α⁻¹ ≥ α_max⁻¹`), the scaled basis vectors `a k = Pi.single k α`
@@ -1342,7 +1342,7 @@ theorem exists_pos_threshold_strongInterference_isInverseZMatrix {u : Fin 2 → 
     hNI.convex_closure_sinrRegion, hNI.convex_closure_rateRegion⟩
 
 /-- Concrete `2`-user `AffineUplinkNetwork` in the strong cross-interference, high-SNR regime of
-Remark 3 (`remark.simplicity`, `net.interferenceMatrix = ![![2, 10], ![1 / 10, 1]]`, `p_max = 20`),
+Remark 5 (`remark.simplicity`, `net.interferenceMatrix = ![![2, 10], ![1 / 10, 1]]`, `p_max = 20`),
 certifying joint non-vacuity of Corollary 2 (`cor.withpc`) and Proposition 6
 (`proposition.norm_inducing_G`). -/
 theorem exists_affineUplinkNetwork_strongInterference_convex_regions :
@@ -1384,5 +1384,8 @@ theorem exists_affineUplinkNetwork_strongInterference_convex_regions :
     hcc.1, hcc.2.1, hcc.2.2.2.2.2, hcc.2.2.2.1⟩
 
 end Corollary2AndRemark3
+
+attribute [nolint defsWithUnderscore]
+  sinrRegion rateRegion weightedLinftyNorm
 
 end Papers.arxiv_2507_23707

@@ -56,34 +56,34 @@ Operations Research, DOI `10.1287/moor.2025.1081`).
 ## References
 
 Read against `main.tex` (`arXiv:2506.11214v2`):
-- Section 2 (`\label{sec:nap}`, lines 196–233):
-  `\label{def:taylor-res}` (`taylorGradResidual`),
-  `\label{asp:basic}` (`BasicAssumption`),
-  `\label{ineq:1st-desc}` (`BasicAssumption.apply_le_quadratic_upper`).
-- Section 3.1 (`\label{subsec:nsgd-pm}`, lines 240–313):
-  `\label{alg:unf-sfom-pm}` (`polyakIter`, `polyakDir`),
-  `\label{M1a}` (`M1Alpha`), `\label{pm-eta-theta}` (`pmKnownEta`, `pmKnownTheta`),
-  `\label{M1a-o}` (`M1AlphaTilde`, `M1AlphaHat`),
-  `\label{pm-eta-theta-o}` (`pmUnknownEta`, `pmUnknownTheta`).
-- Section 3.2 (`\label{subsec:nsgd-mem}`, lines 326–446):
-  `\label{alg:unf-sfom}` (`multiExtrapIter`, `multiExtrapPoint`, `multiExtrapDir`),
-  `\label{asp:high-smooth}` (`HighOrderSmoothAssumption`),
-  `\label{def:Mpa-known}` (`MpAlpha`),
-  `\label{def:eta-known-rate-mem}` (`memKnownEta`),
-  `\label{def:theta-known-rate-mem}` (`memExtrapGamma`, `memExtrapTheta`),
-  `\label{def:gmak-mem-know}` (`memKnownGammaBase`),
-  `\label{def:t-Mpa-unk}` (`MpAlphaTilde`), `\label{def:h-Mpa-unk}` (`MpAlphaHat`),
-  `\label{def:eta-unknown-rate-mem}` (`memUnknownEta`),
-  `\label{def:gmak-mem-unknow}` (`memUnknownGammaBase`),
-  `\label{pth-lss}` / `\label{sum-tht-bd}` (`VandermondeExtrapCond`, `SumThetaInUnit`).
-- Section 3.3 (`\label{subsec:nsgd-rm}`, lines 448–537):
-  `\label{alg:unf-sfom-rm}` (`recursiveIter`, `recursiveDir`),
-  `\label{asp:gen-ave-smth}` (`WeaklyAverageSmoothAssumption`),
-  `\label{Ma-rm}` (`MAlphaRm`), `\label{rm-eta-theta}` (`rmKnownStep`),
-  `\label{Ma-tilde-rm}` (`MAlphaRmTilde`), `\label{Ma-hat-rm}` (`MAlphaRmHat`),
-  `\label{rm-eta-theta-un}` (`rmUnknownStep`).
-- Section 5 (`\label{sec:pf-man}`, lines 722–726):
-  `\label{def:pot-pm}` (`potentialVal`, `potentialSeq`).
+- Section 2 (lines 196–233):
+  Eq. (6) (`taylorGradResidual`),
+  Assumption 1 (`BasicAssumption`),
+  Remark 1 / Eq. (7) (`BasicAssumption.apply_le_quadratic_upper`).
+- Section 3.1 (lines 240–313):
+  Algorithm 1 (`polyakIter`, `polyakDir`),
+  Eq. (9) (`M1Alpha`), Eq. (10) (`pmKnownEta`, `pmKnownTheta`),
+  Eq. (11) (`M1AlphaTilde`, `M1AlphaHat`),
+  Eq. (12) (`pmUnknownEta`, `pmUnknownTheta`).
+- Section 3.2 (lines 326–446):
+  Algorithm 2 (`multiExtrapIter`, `multiExtrapPoint`, `multiExtrapDir`),
+  Assumption 2 (`HighOrderSmoothAssumption`),
+  Eq. (15) (`MpAlpha`),
+  Eq. (16) (`memKnownEta`),
+  Eq. (17) (`memExtrapGamma`, `memExtrapTheta`),
+  Eq. (18) (`memKnownGammaBase`),
+  Eq. (19) (`MpAlphaTilde`), Eq. (20) (`MpAlphaHat`),
+  Eq. (21) (`memUnknownEta`),
+  Eq. (23) (`memUnknownGammaBase`),
+  Eq. (33) / Eq. (34) (`VandermondeExtrapCond`, `SumThetaInUnit`).
+- Section 3.3 (lines 448–537):
+  Algorithm 3 (`recursiveIter`, `recursiveDir`),
+  Assumption 3 (`WeaklyAverageSmoothAssumption`),
+  Eq. (36) (`MAlphaRm`), Eq. (37) (`rmKnownStep`),
+  Eq. (38) (`MAlphaRmTilde`), Eq. (39) (`MAlphaRmHat`),
+  Eq. (40) (`rmUnknownStep`).
+- Section 5 (lines 722–726):
+  Eq. (44) (`potentialVal`, `potentialSeq`).
 -/
 
 public section

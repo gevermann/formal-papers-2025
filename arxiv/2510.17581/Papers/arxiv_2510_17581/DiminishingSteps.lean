@@ -20,9 +20,9 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 Formalization of Sections 4.3.2 and 4.4 (`sections/conv_theory.tex`) of Macedo and Bueno
 (*An Inexact General Descent Method with Applications in Differential Equation-Constrained
-Optimization*, `arXiv:2510.17581v1`): the oscillatory subsequence lemma (`lemma:isl`), global
+Optimization*, `arXiv:2510.17581v1`): the oscillatory subsequence lemma (Lemma 4.4), global
 convergence under diminishing square-summable non-summable step sizes and summable gradient errors
-(`thm:c_a_ds`), and uniformly positive-definite symmetric preconditioned directions (`thm:sk_dir`)
+(Theorem 4.4), and uniformly positive-definite symmetric preconditioned directions (Theorem 4.5)
 in both primal (`H_k s_k = -g_k`) and inverse (`s_k = -B_k g_k`) formulations.
 
 ## Main declarations
@@ -44,13 +44,14 @@ in both primal (`H_k s_k = -g_k`) and inverse (`s_k = -B_k g_k`) formulations.
 
 Corresponds to `sections/conv_theory.tex` (`arXiv:2510.17581v1`):
 
-* `\label{lemma:isl}` (`\eqref{eq:lim_norm_gine_0}`–`\eqref{eq:lim_norm_gine_r}`):
+* Lemma 4.4 (`sections/conv_theory.tex:293-307`, Eqs. (26)-(27)):
   `igdm_oscillatory_tendsto_zero`, `igdm_oscillatory_tendsto_zero_of_liminf`.
-* `\label{thm:c_a_ds}` (`\eqref{tk_c1}`, `\eqref{tk_c2}`):
+* Theorem 4.4 (`sections/conv_theory.tex:379-389`, Eq. (25)):
   `igdm_diminishing_step_summable_weighted_sq`, `igdm_diminishing_step_tendsto_zero`,
   `igdm_diminishing_step_tendsto_grad_zero`, `igdm_diminishing_step_clusterPt_stationary`,
   `igdm_diminishing_step_convergence`.
-* `\label{thm:sk_dir}`: `isGeneralDescentDir_of_isHermitian_eigenvalues_mem_Icc`,
+* Theorem 4.5 (`sections/conv_theory.tex:450-463`):
+  `isGeneralDescentDir_of_isHermitian_eigenvalues_mem_Icc`,
   `isGeneralDescentDir_of_isSymm_eigenvalues_mem_Icc`,
   `exists_isGeneralDescentDir_of_isSymm_eigenvalues_mem_Icc`,
   `isGeneralDescentDir_of_inv_isHermitian_eigenvalues_mem_Icc`,
@@ -58,13 +59,13 @@ Corresponds to `sections/conv_theory.tex` (`arXiv:2510.17581v1`):
 
 ## Formalization Notes
 
-In `sections/conv_theory.tex`, the proof of `\label{lemma:isl}` (lines 329–358) omits the
-direction-bound factor `c₂'` in `\eqref{eq:diff_grad}` and divides by `L` in
-`\eqref{eq:lim_norm_gine_3}` (requiring `0 < L`). The lemma statement itself holds for all
+In `sections/conv_theory.tex`, the proof of Lemma 4.4 (lines 329-358) omits the
+direction-bound factor `c₂'` in Eq. (34) (`lines 348-351`) and divides by `L` in
+Eq. (32) (`lines 330-333`, requiring `0 < L`). The lemma statement itself holds for all
 `0 ≤ L` and `0 < c₂'`, proved here by choosing tail threshold `ε ^ 2 / (18 * c₂ * max L 1)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set TauCeti Topology
 open scoped InnerProductSpace Matrix.Norms.L2Operator RealInnerProductSpace

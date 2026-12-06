@@ -67,12 +67,12 @@ On a uniform `(R + 1)`-point stencil `x_j = x₀ + j h` (`0 < h`), we establish:
 
 ## Source correspondence
 
-* `BMZ18.tex`, Section 3 (`\label{sec:extr}`, lines 285–311):
+* `BMZ18.tex`, Section 3 (lines 285–311):
   degree-`r` least-squares polynomial accuracy (lines 285–288, where `"r-th order"` refers to
   polynomial degree `r`, i.e., truncation error `O(h^{r+1})` as confirmed by `r = 4` giving fifth
   order in Section 4, lines 316–320), global weight smooth asymptotics `ω = 1 - O(h^{2 c_s})` with
   `c_s = \max\{r_0 - s, 0\}` (lines 296–298, 302), and blended extrapolation `u_*` (line 305).
-* `BMZ18.tex`, Section 4 (`\label{sec:ne}`, lines 316–320) and
+* `BMZ18.tex`, Section 4 (lines 316–320) and
   Section 5 (lines 349–350): fifth-order spatial accuracy on smooth problems for
   `(R, r, r_0) = (8, 4, 2)`.
 
@@ -93,7 +93,7 @@ On a uniform `(R + 1)`-point stencil `x_j = x₀ + j h` (`0 < h`), we establish:
   (`exists_smooth_stencilGlobalWeight_asymptotics`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Polynomial Topology
 
@@ -237,8 +237,8 @@ noncomputable def leastSquaresLebesgueConst (R r : ℕ) (θ : ℝ) : ℝ :=
 theorem leastSquaresLebesgueConst_def (R r : ℕ) (θ : ℝ) :
     leastSquaresLebesgueConst R r θ =
       ∑ i : Fin (R + 1),
-        |(leastSquaresPoly r (uniformStencilNode R 0 1) (Pi.single i 1)).eval θ| :=
-  rfl
+        |(leastSquaresPoly r (uniformStencilNode R 0 1) (Pi.single i 1)).eval θ| := by
+  unfold leastSquaresLebesgueConst; rfl
 
 /-- Nonnegativity of `leastSquaresLebesgueConst`. -/
 theorem leastSquaresLebesgueConst_nonneg (R r : ℕ) (θ : ℝ) :
@@ -337,8 +337,8 @@ noncomputable def erratumSmoothCounterexample (x : ℝ) : ℝ :=
 
 /-- Definitional formula for `erratumSmoothCounterexample`. -/
 theorem erratumSmoothCounterexample_def (x : ℝ) :
-    erratumSmoothCounterexample x = x + x ^ 2 * Real.sqrt |x| :=
-  rfl
+    erratumSmoothCounterexample x = x + x ^ 2 * Real.sqrt |x| := by
+  unfold erratumSmoothCounterexample; rfl
 
 /-- Evaluating `erratumSmoothCounterexample` at `0` gives `0`. -/
 @[simp, grind =]

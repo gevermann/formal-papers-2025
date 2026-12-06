@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanislav Semenov, "Smooth Integer Encoding
-   via Integral Balance", arXiv:2505.02259, https://arxiv.org/abs/2505.02259. Original paper
+   via Integral Balance", arXiv:2505.02259v1, https://arxiv.org/abs/2505.02259. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,9 +22,10 @@ import Mathlib.MeasureTheory.Integral.Pi
 # Core Definitions and Exact Gaussian Integrals for Smooth Integer Encoding
 
 Defines the coefficient sequence $a_n$, partial sums $S(N)$, discrete and continuous-extension
-encoding functions $f_N(t)$, integral maps $I(N)$, sigmoid-smoothed variants, and the separable
-multivariate extension from `arXiv:2505.02259`, together with their immediate API lemmas and
-exact Gaussian integral evaluations.
+encoding functions $f_N(t)$, integral maps $I(N)$, general smooth-transition and logistic-sigmoid
+variants, and the multivariate extension (both general multi-index weights and separable products)
+from `arXiv:2505.02259v1`, together with their immediate API lemmas and exact Gaussian integral
+evaluations.
 
 ## Main declarations
 
@@ -37,15 +38,18 @@ exact Gaussian integral evaluations.
   smooth counter function $f_N(t)$ and its integral map $I(N) = \int_{-\infty}^\infty f_N(t)\,dt$.
 - `Papers.arxiv_2505_02259.contEncodingFun`, `Papers.arxiv_2505_02259.contIntegralMap`:
   piecewise-linear continuous extension of $f_N(t)$ and $I(N)$ to $N \in \mathbb{R}_{\ge 0}$.
-- `Papers.arxiv_2505_02259.sigmoid`, `Papers.arxiv_2505_02259.smoothEncodingFun`,
-  `Papers.arxiv_2505_02259.smoothIntegralMap`: logistic transition weight $\sigma_s(x)$,
-  infinite smooth counter function, and smooth integral map.
-- `Papers.arxiv_2505_02259.multiEncodingFun`, `Papers.arxiv_2505_02259.multiIntegralMap`:
-  multivariate Gaussian encoding on `EuclideanSpace ℝ (Fin d)` and its exact integral identity.
+- `Papers.arxiv_2505_02259.genSmoothEncodingFun`, `Papers.arxiv_2505_02259.genSmoothIntegralMap`,
+  `Papers.arxiv_2505_02259.sigmoid`, `Papers.arxiv_2505_02259.smoothEncodingFun`,
+  `Papers.arxiv_2505_02259.smoothIntegralMap`: general smooth transition encoding and its
+  Appendix D logistic-sigmoid specialization.
+- `Papers.arxiv_2505_02259.multiEncodingFunWith`, `Papers.arxiv_2505_02259.multiIntegralMapWith`,
+  `Papers.arxiv_2505_02259.multiEncodingFun`, `Papers.arxiv_2505_02259.multiIntegralMap`:
+  general and separable multivariate Gaussian encodings on `EuclideanSpace ℝ (Fin d)` and their
+  exact integral identities.
 
 ## Source correspondence
 
-Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259`):
+Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259v1`):
 
 - Section 2.3 (Definition 2.1, `lines 115–121, 149–152`) and Sections 3.1, 3.3 (`lines 176–179,
   218`):
@@ -54,10 +58,11 @@ Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259`):
   `gaussianBump_integral`, `contDiff_encodingFun`, `integrable_encodingFun`,
   `integralMap_eq_mul_partialSum`.
 - Sections 8.1–8.2 (`lines 571–591`): `contEncodingFun`, `contIntegralMap`, `contIntegralMap_eq`.
-- Section 8.5 and Appendix D (`lines 681–686, 1149–1163`): `sigmoid`, `smoothEncodingFun`,
-  `smoothIntegralMap`.
-- Section 10.2 (`lines 899–909`): `multiEncodingFun`, `multiIntegralMap`,
-  `multiIntegralMap_eq_mul_sum`.
+- Section 8.5 and Appendix D (`lines 681–686, 1149–1163`): `genSmoothEncodingFun`,
+  `genSmoothIntegralMap`, `sigmoid`, `smoothEncodingFun`, `smoothIntegralMap`.
+- Section 10.2 (`lines 899–916`): `multiEncodingFunWith`, `multiIntegralMapWith`,
+  `multiIntegralMapWith_eq_mul_sum`, `multiEncodingFun`, `multiIntegralMap`,
+  `multiIntegralMap_eq_mul_sum`, `multiIntegralMap_eq_prod_integralMap`.
 
 ## Notes
 
@@ -197,6 +202,25 @@ lemma contIntegralMap_def (δ N : ℝ) :
 lemma contIntegralMap_nat (δ : ℝ) (k : ℕ) : contIntegralMap δ (k : ℝ) = integralMap δ k := by
   simp [contIntegralMap_def, integralMap_def]
 
+/-- Fully smooth infinite-series counter function weighted by a general transition function
+`σ : ℝ → ℝ`. -/
+noncomputable def genSmoothEncodingFun (σ : ℝ → ℝ) (δ N t : ℝ) : ℝ :=
+  ∑' n : ℕ, σ ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t
+
+lemma genSmoothEncodingFun_def (σ : ℝ → ℝ) (δ N t : ℝ) :
+    genSmoothEncodingFun σ δ N t =
+      ∑' n : ℕ, σ ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t := by
+  rfl
+
+/-- Fully smooth integral map `I_smooth(N) = ∫_{-∞}^{∞} f_N^smooth(t) dt` for a general
+transition function `σ : ℝ → ℝ`. -/
+noncomputable def genSmoothIntegralMap (σ : ℝ → ℝ) (δ N : ℝ) : ℝ :=
+  ∫ t : ℝ, genSmoothEncodingFun σ δ N t
+
+lemma genSmoothIntegralMap_def (σ : ℝ → ℝ) (δ N : ℝ) :
+    genSmoothIntegralMap σ δ N = ∫ t : ℝ, genSmoothEncodingFun σ δ N t := by
+  rfl
+
 /-- Logistic sigmoid transition weight `σ_s(x) = (1 + exp (s * x))⁻¹`. -/
 noncomputable def sigmoid (s x : ℝ) : ℝ :=
   (1 + Real.exp (s * x))⁻¹
@@ -205,7 +229,7 @@ lemma sigmoid_def (s x : ℝ) : sigmoid s x = (1 + Real.exp (s * x))⁻¹ := by 
 
 /-- Fully smooth infinite-series counter function weighted by `sigmoid s (n - N)`. -/
 noncomputable def smoothEncodingFun (s δ N t : ℝ) : ℝ :=
-  ∑' n : ℕ, sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t
+  genSmoothEncodingFun (sigmoid s) δ N t
 
 lemma smoothEncodingFun_def (s δ N t : ℝ) :
     smoothEncodingFun s δ N t =
@@ -213,22 +237,54 @@ lemma smoothEncodingFun_def (s δ N t : ℝ) :
         sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t := by
   rfl
 
+lemma smoothEncodingFun_eq_gen (s δ N t : ℝ) :
+    smoothEncodingFun s δ N t = genSmoothEncodingFun (sigmoid s) δ N t := by
+  rfl
+
 /-- Fully smooth integral map `I_smooth(N) = ∫_{-∞}^{∞} f_N^smooth(t) dt`. -/
 noncomputable def smoothIntegralMap (s δ N : ℝ) : ℝ :=
-  ∫ t : ℝ, smoothEncodingFun s δ N t
+  genSmoothIntegralMap (sigmoid s) δ N
 
 lemma smoothIntegralMap_def (s δ N : ℝ) :
     smoothIntegralMap s δ N = ∫ t : ℝ, smoothEncodingFun s δ N t := by
+  rfl
+
+lemma smoothIntegralMap_eq_gen (s δ N : ℝ) :
+    smoothIntegralMap s δ N = genSmoothIntegralMap (sigmoid s) δ N := by
+  rfl
+
+/-- General multivariate encoding function on `EuclideanSpace ℝ (Fin d)` with multi-index
+coefficients `a : (Fin d → ℕ) → ℝ` over a finite multi-index box `∏ i, Icc 1 (N i)`. -/
+noncomputable def multiEncodingFunWith {d : ℕ} (a : (Fin d → ℕ) → ℝ) (δ : ℝ)
+    (N : Fin d → ℕ) (t : EuclideanSpace ℝ (Fin d)) : ℝ :=
+  ∑ n ∈ Finset.univ.pi (fun i ↦ Finset.Icc 1 (N i)),
+    a (fun i ↦ n i (Finset.mem_univ i)) *
+      Real.exp (-((‖t - WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ))‖ ^ 2) /
+        (2 * δ ^ 2)))
+
+lemma multiEncodingFunWith_def {d : ℕ} (a : (Fin d → ℕ) → ℝ) (δ : ℝ) (N : Fin d → ℕ)
+    (t : EuclideanSpace ℝ (Fin d)) :
+    multiEncodingFunWith a δ N t =
+      ∑ n ∈ Finset.univ.pi (fun i ↦ Finset.Icc 1 (N i)),
+        a (fun i ↦ n i (Finset.mem_univ i)) *
+          Real.exp (-((‖t - WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ))‖ ^ 2) /
+            (2 * δ ^ 2))) := by
+  rfl
+
+/-- General multivariate integral map `I(N_1, ..., N_d) = ∫_{ℝ^d} f(t) dt`. -/
+noncomputable def multiIntegralMapWith {d : ℕ} (a : (Fin d → ℕ) → ℝ) (δ : ℝ)
+    (N : Fin d → ℕ) : ℝ :=
+  ∫ t : EuclideanSpace ℝ (Fin d), multiEncodingFunWith a δ N t
+
+lemma multiIntegralMapWith_def {d : ℕ} (a : (Fin d → ℕ) → ℝ) (δ : ℝ) (N : Fin d → ℕ) :
+    multiIntegralMapWith a δ N = ∫ t : EuclideanSpace ℝ (Fin d), multiEncodingFunWith a δ N t := by
   rfl
 
 /-- Separable multivariate encoding function on `EuclideanSpace ℝ (Fin d)` over a finite multi-index
 box `∏ i, Icc 1 (N i)`. -/
 noncomputable def multiEncodingFun {d : ℕ} (δ : ℝ) (N : Fin d → ℕ)
     (t : EuclideanSpace ℝ (Fin d)) : ℝ :=
-  ∑ n ∈ Finset.univ.pi (fun i ↦ Finset.Icc 1 (N i)),
-    (∏ i : Fin d, coeff (n i (Finset.mem_univ i))) *
-      Real.exp (-((‖t - WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ))‖ ^ 2) /
-        (2 * δ ^ 2)))
+  multiEncodingFunWith (fun n ↦ ∏ i : Fin d, coeff (n i)) δ N t
 
 lemma multiEncodingFun_def {d : ℕ} (δ : ℝ) (N : Fin d → ℕ) (t : EuclideanSpace ℝ (Fin d)) :
     multiEncodingFun δ N t =
@@ -238,12 +294,22 @@ lemma multiEncodingFun_def {d : ℕ} (δ : ℝ) (N : Fin d → ℕ) (t : Euclide
             (2 * δ ^ 2))) := by
   rfl
 
+lemma multiEncodingFun_eq_with {d : ℕ} (δ : ℝ) (N : Fin d → ℕ) (t : EuclideanSpace ℝ (Fin d)) :
+    multiEncodingFun δ N t =
+      multiEncodingFunWith (fun n ↦ ∏ i : Fin d, coeff (n i)) δ N t := by
+  rfl
+
 /-- Multivariate integral map `I(N_1, ..., N_d) = ∫_{ℝ^d} f(t) dt`. -/
 noncomputable def multiIntegralMap {d : ℕ} (δ : ℝ) (N : Fin d → ℕ) : ℝ :=
-  ∫ t : EuclideanSpace ℝ (Fin d), multiEncodingFun δ N t
+  multiIntegralMapWith (fun n ↦ ∏ i : Fin d, coeff (n i)) δ N
 
 lemma multiIntegralMap_def {d : ℕ} (δ : ℝ) (N : Fin d → ℕ) :
     multiIntegralMap δ N = ∫ t : EuclideanSpace ℝ (Fin d), multiEncodingFun δ N t := by
+  rfl
+
+lemma multiIntegralMap_eq_with {d : ℕ} (δ : ℝ) (N : Fin d → ℕ) :
+    multiIntegralMap δ N =
+      multiIntegralMapWith (fun n ↦ ∏ i : Fin d, coeff (n i)) δ N := by
   rfl
 
 /-- Each Gaussian bump is infinitely differentiable (`C^∞`) in `t`. -/
@@ -381,44 +447,123 @@ private lemma integral_multiGaussianBump {d : ℕ} {δ : ℝ} (hδ : 0 < δ)
     (fun i (x : ℝ) ↦ gaussianBump δ (c i) x)]
   simp_rw [gaussianBump_integral hδ, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
+private lemma integrable_multiGaussianBump {d : ℕ} {δ : ℝ} (hδ : 0 < δ) (c : Fin d → ℝ) :
+    Integrable (fun t : EuclideanSpace ℝ (Fin d) ↦
+      Real.exp (-(‖t - WithLp.toLp 2 c‖ ^ 2 / (2 * δ ^ 2)))) := by
+  rw [← (PiLp.volume_preserving_toLp (Fin d)).integrable_comp_emb
+    (MeasurableEquiv.toLp 2 (Fin d → ℝ)).measurableEmbedding]
+  refine (MeasureTheory.Integrable.fintype_prod
+    (fun i ↦ integrable_gaussianBump hδ (c i))).congr
+    (Filter.Eventually.of_forall (fun v ↦ ?_))
+  have hnorm :
+      ‖WithLp.toLp 2 v - WithLp.toLp 2 c‖ ^ 2 = ∑ i : Fin d, (v i - c i) ^ 2 := by
+    have hsub : WithLp.toLp 2 v - WithLp.toLp 2 c = WithLp.toLp 2 (fun i ↦ v i - c i) := rfl
+    rw [hsub, EuclideanSpace.norm_sq_eq]
+    simp [Real.norm_eq_abs, sq_abs]
+  change ∏ i : Fin d, gaussianBump δ (c i) (v i) =
+    Real.exp (-((‖WithLp.toLp 2 v - WithLp.toLp 2 c‖ ^ 2) / (2 * δ ^ 2)))
+  rw [hnorm]
+  simp_rw [gaussianBump_def]
+  rw [← Real.exp_sum, Finset.sum_neg_distrib, ← Finset.sum_div]
+
+/-- For every `a`, `δ`, and `N`, `t ↦ multiEncodingFunWith a δ N t` is `C^∞` on
+`EuclideanSpace ℝ (Fin d)`. -/
+theorem contDiff_multiEncodingFunWith {d : ℕ} (a : (Fin d → ℕ) → ℝ) (δ : ℝ) (N : Fin d → ℕ) :
+    ContDiff ℝ ∞ (multiEncodingFunWith a δ N) := by
+  have hfn :
+      multiEncodingFunWith a δ N =
+        fun t : EuclideanSpace ℝ (Fin d) ↦
+          ∑ n ∈ Finset.univ.pi (fun i ↦ Finset.Icc 1 (N i)),
+            a (fun i ↦ n i (Finset.mem_univ i)) *
+              Real.exp (-((‖t - WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ))‖ ^ 2) /
+                (2 * δ ^ 2))) := by
+    ext t
+    rw [multiEncodingFunWith_def]
+  rw [hfn]
+  refine ContDiff.sum (fun n _ ↦ contDiff_const.mul (Real.contDiff_exp.comp ?_))
+  refine ContDiff.neg (ContDiff.div_const ?_ (2 * δ ^ 2))
+  have hnorm :
+      (fun t : EuclideanSpace ℝ (Fin d) ↦
+        ‖t - WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ))‖ ^ 2) =
+      fun t : EuclideanSpace ℝ (Fin d) ↦
+        ∑ i : Fin d, (t i - (n i (Finset.mem_univ i) : ℝ)) ^ 2 := by
+    ext t
+    rw [EuclideanSpace.norm_sq_eq]
+    refine Finset.sum_congr rfl (fun i _ ↦ ?_)
+    rw [PiLp.sub_apply, Real.norm_eq_abs, sq_abs]
+  rw [hnorm]
+  refine ContDiff.sum (fun i _ ↦ ?_)
+  exact (((EuclideanSpace.proj i : EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ).contDiff.sub
+    contDiff_const).pow 2)
+
+/-- For every `a`, `0 < δ`, and `N`, `multiEncodingFunWith a δ N` is Lebesgue integrable on
+`EuclideanSpace ℝ (Fin d)`. -/
+theorem integrable_multiEncodingFunWith {d : ℕ} (a : (Fin d → ℕ) → ℝ) {δ : ℝ} (hδ : 0 < δ)
+    (N : Fin d → ℕ) : Integrable (multiEncodingFunWith a δ N) := by
+  have hfn :
+      multiEncodingFunWith a δ N =
+        fun t : EuclideanSpace ℝ (Fin d) ↦
+          ∑ n ∈ Finset.univ.pi (fun i ↦ Finset.Icc 1 (N i)),
+            a (fun i ↦ n i (Finset.mem_univ i)) *
+              Real.exp (-((‖t - WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ))‖ ^ 2) /
+                (2 * δ ^ 2))) := by
+    ext t
+    rw [multiEncodingFunWith_def]
+  rw [hfn]
+  refine MeasureTheory.integrable_finsetSum _ (fun n _ ↦ ?_)
+  exact (integrable_multiGaussianBump hδ _).const_mul _
+
+/-- Exact evaluation of the general multivariate integral map on `EuclideanSpace ℝ (Fin d)` for
+`0 < δ`: `I(N_1, ..., N_d) = (2π)^{d/2} δ^d ∑_{n ≤ N} a_n`. -/
+theorem multiIntegralMapWith_eq_mul_sum {d : ℕ} (a : (Fin d → ℕ) → ℝ) {δ : ℝ} (hδ : 0 < δ)
+    (N : Fin d → ℕ) :
+    multiIntegralMapWith a δ N =
+      (δ * √(2 * Real.pi)) ^ d *
+        ∑ n ∈ Finset.univ.pi (fun i ↦ Finset.Icc 1 (N i)),
+          a (fun i ↦ n i (Finset.mem_univ i)) := by
+  rw [multiIntegralMapWith_def]
+  have hint :
+      ∀ n ∈ Finset.univ.pi (fun i ↦ Finset.Icc 1 (N i)),
+        Integrable (fun t : EuclideanSpace ℝ (Fin d) ↦
+          a (fun i ↦ n i (Finset.mem_univ i)) *
+            Real.exp (-((‖t - WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ))‖ ^ 2) /
+              (2 * δ ^ 2)))) :=
+    fun n _ ↦ (integrable_multiGaussianBump hδ _).const_mul _
+  simp_rw [multiEncodingFunWith_def]
+  rw [MeasureTheory.integral_finsetSum _ hint]
+  simp_rw [MeasureTheory.integral_const_mul,
+    integral_multiGaussianBump hδ, mul_comm _ ((δ * √(2 * Real.pi)) ^ d), ← Finset.mul_sum]
+
 /-- Exact evaluation of the separable multivariate integral map on `EuclideanSpace ℝ (Fin d)` for
 `0 < δ`: `I(N_1, ..., N_d) = (2π)^{d/2} δ^d ∑_{n ≤ N} ∏_i a_{n_i}`. -/
 theorem multiIntegralMap_eq_mul_sum {d : ℕ} {δ : ℝ} (hδ : 0 < δ) (N : Fin d → ℕ) :
     multiIntegralMap δ N =
       (δ * √(2 * Real.pi)) ^ d *
         ∑ n ∈ Finset.univ.pi (fun i ↦ Finset.Icc 1 (N i)),
-          ∏ i : Fin d, coeff (n i (Finset.mem_univ i)) := by
-  rw [multiIntegralMap_def]
-  have hint :
-      ∀ n ∈ Finset.univ.pi (fun i ↦ Finset.Icc 1 (N i)),
-        Integrable (fun t : EuclideanSpace ℝ (Fin d) ↦
-          (∏ i : Fin d, coeff (n i (Finset.mem_univ i))) *
-            Real.exp (-((‖t - WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ))‖ ^ 2) /
-              (2 * δ ^ 2)))) := by
-    intro n _
-    refine Integrable.const_mul ?_ _
-    rw [← (PiLp.volume_preserving_toLp (Fin d)).integrable_comp_emb
-      (MeasurableEquiv.toLp 2 (Fin d → ℝ)).measurableEmbedding]
-    refine (MeasureTheory.Integrable.fintype_prod
-      (fun i ↦ integrable_gaussianBump hδ (n i (Finset.mem_univ i) : ℝ))).congr
-      (Filter.Eventually.of_forall (fun v ↦ ?_))
-    have hnorm :
-        ‖WithLp.toLp 2 v - WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ))‖ ^ 2 =
-          ∑ i : Fin d, (v i - (n i (Finset.mem_univ i) : ℝ)) ^ 2 := by
-      have hsub :
-          WithLp.toLp 2 v - WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ)) =
-            WithLp.toLp 2 (fun i ↦ v i - (n i (Finset.mem_univ i) : ℝ)) := rfl
-      rw [hsub, EuclideanSpace.norm_sq_eq]
-      simp [Real.norm_eq_abs, sq_abs]
-    change ∏ i : Fin d, gaussianBump δ (n i (Finset.mem_univ i)) (v i) =
-      Real.exp (-((‖WithLp.toLp 2 v -
-        WithLp.toLp 2 (fun i ↦ (n i (Finset.mem_univ i) : ℝ))‖ ^ 2) / (2 * δ ^ 2)))
-    rw [hnorm]
-    simp_rw [gaussianBump_def]
-    rw [← Real.exp_sum, Finset.sum_neg_distrib, ← Finset.sum_div]
-  simp_rw [multiEncodingFun_def]
-  rw [MeasureTheory.integral_finsetSum _ hint]
-  simp_rw [MeasureTheory.integral_const_mul,
-    integral_multiGaussianBump hδ, mul_comm _ ((δ * √(2 * Real.pi)) ^ d), ← Finset.mul_sum]
+          ∏ i : Fin d, coeff (n i (Finset.mem_univ i)) :=
+  multiIntegralMapWith_eq_mul_sum (fun n ↦ ∏ i : Fin d, coeff (n i)) hδ N
+
+/-- Separable product factorization of `multiIntegralMap`:
+`multiIntegralMap δ N = ∏ i, integralMap δ (N i)` for `0 < δ`. -/
+theorem multiIntegralMap_eq_prod_integralMap {d : ℕ} {δ : ℝ} (hδ : 0 < δ) (N : Fin d → ℕ) :
+    multiIntegralMap δ N = ∏ i : Fin d, integralMap δ (N i) := by
+  rw [multiIntegralMap_eq_mul_sum hδ]
+  have hprod :
+      ∑ n ∈ Finset.univ.pi (fun i ↦ Finset.Icc 1 (N i)),
+        ∏ i : Fin d, coeff (n i (Finset.mem_univ i)) =
+      ∏ i : Fin d, partialSum (N i) := by
+    have hps := Finset.prod_sum (Finset.univ : Finset (Fin d))
+      (fun i ↦ Finset.Icc 1 (N i)) (fun _ m ↦ coeff m)
+    simp_rw [partialSum_def]
+    rw [hps]
+    refine Finset.sum_congr rfl (fun n _ ↦ ?_)
+    exact (Finset.prod_attach (Finset.univ : Finset (Fin d))
+      (fun i ↦ coeff (n i (Finset.mem_univ i)))).symm
+  rw [hprod]
+  have hconst : (δ * √(2 * Real.pi)) ^ d = ∏ _ : Fin d, (δ * √(2 * Real.pi)) := by
+    simp [Finset.prod_const]
+  rw [hconst, ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl (fun i _ ↦ ?_)
+  exact (integralMap_eq_mul_partialSum hδ (N i)).symm
 
 end Papers.arxiv_2505_02259

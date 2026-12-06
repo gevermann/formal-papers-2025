@@ -15,6 +15,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Optimal Scheduling Reduction and Section 4 Witnesses
@@ -22,8 +23,8 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 Formalizes the optimal scheduling Lipschitz-minimization equivalence and unconstrained reduction
 via `stabProj` from Section 4 of Luan Yang, Jingdong Zhang, Qunxi Zhu, and Wei Lin,
 *Neural Event-Triggered Control with Optimal Scheduling* (`arXiv:2507.14653`), together with
-concrete `EuclideanSpace ℝ (Fin 2)` counterexamples for the Section 4 source discrepancies and an
-end-to-end non-vacuity witness, under standard Lean axioms.
+concrete counterexamples for the Section 3.2 and Section 4 source discrepancies and an end-to-end
+non-vacuity witness, under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,18 +38,22 @@ end-to-end non-vacuity witness, under standard Lean axioms.
   `isMinOn_lipConstOn_stabilizing_iff_projected_zero`,
   `isMinOn_lipConstOn_stabilizing_iff_projected_of_grad_lower`.
 * `erratum2_counterexample_fin2`, `erratum3_counterexample_fin2`,
-  `erratum4_counterexample_fin2`, `erratum5_counterexample_fin2`, `projection_witness_fin2`.
+  `erratum4_counterexample_fin2`, `erratum5_counterexample_fin2`,
+  `remark34_exp_decay_counterexample_fin1`, `unbounded_gradient_on_bounded_open_interval`,
+  `projection_witness_fin2`.
 
 ## Source correspondence
 
-* Section 4, `\label{thm optimal guarantee}` & Eqs. `\eqref{eq optimal1}`--`\eqref{eq optimal2}`:
+* Section 4, Theorem 4.2 & Eqs. (13)–(14):
   `lipConstOn`, `eLipConstOn`, `isMaxOn_paperTau_iff_isMinOn_lipConstOn`,
   `isMaxOn_tauTilde_iff_isMinOn_lipConstOn`, `isMinOn_eLipConstOn_stabilizing_iff_projected`,
   `isMinOn_lipConstOn_stabilizing_iff_projected`,
   `isMinOn_lipConstOn_stabilizing_iff_projected_of_grad_lower`, `erratum5_counterexample_fin2`.
-* Section 4, `\label{thm st guarantee}` & Appendix `\label{proof thm3}` errata and witness:
+* Section 4, Theorem 4.1 & Appendix A.1.4 (Theorem A.3) errata and witness:
   `erratum2_counterexample_fin2`, `erratum3_counterexample_fin2`,
   `erratum4_counterexample_fin2`, `projection_witness_fin2`.
+* Section 3.2, Remark 3.4 & Theorem 3.3 discrepancy counterexamples:
+  `remark34_exp_decay_counterexample_fin1`, `unbounded_gradient_on_bounded_open_interval`.
 
 ## Formalization Notes
 
@@ -62,9 +67,13 @@ end-to-end non-vacuity witness, under standard Lean axioms.
 * Section 4: the Lipschitz minimization equivalence characterizes
   maximizers of the inter-event time lower bounds `paperTau` and `tauTilde` rather than the exact
   maximal minimal inter-event time of every closed-loop trajectory (`erratum5_counterexample_fin2`).
+* Section 3.2: `remark34_exp_decay_counterexample_fin1` shows Remark 3.4's exponential decay rate
+  `1 - σ` fails without a comparison `δ * V z ≤ α ‖z‖`, and
+  `unbounded_gradient_on_bounded_open_interval` shows `C^1` on a bounded open domain does not
+  bound `‖∇V‖`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -78,6 +87,7 @@ section OptimalScheduling
 /-- Canonical infimal Lipschitz constant of `u : E → U` on `D` (totalized to `0` when the
 nonnegative Lipschitz bound set is empty; use `eLipConstOn` or restrict to Lipschitz functions
 when minimizing). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lipConstOn {E U : Type*} [PseudoMetricSpace E] [PseudoMetricSpace U]
     (u : E → U) (D : Set E) : ℝ :=
   sInf {L : ℝ | 0 ≤ L ∧ ∀ x ∈ D, ∀ y ∈ D, dist (u x) (u y) ≤ L * dist x y}
@@ -142,6 +152,7 @@ theorem lipConstOn_congr {E U : Type*} [PseudoMetricSpace E] [PseudoMetricSpace 
 
 /-- Extended infimal Lipschitz constant of `u : E → U` on `D` valued in `ℝ≥0∞`, evaluating to
 `⊤` when `u` is not Lipschitz on `D`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eLipConstOn {E U : Type*} [PseudoMetricSpace E] [PseudoMetricSpace U]
     (u : E → U) (D : Set E) : ℝ≥0∞ :=
   sInf {L : ℝ≥0∞ | ∃ K : ℝ≥0, L = (K : ℝ≥0∞) ∧ LipschitzOnWith K u D}
@@ -1159,8 +1170,9 @@ theorem projection_witness_fin2 :
       dsimp only [ts] at hs ⊢; push_cast at hs; exact ⟨sub_nonneg.mpr hs.1, by linarith [hs.2]⟩
     rw [hxs]
     exact eventFunc1_linear_proj_nonpos hdiff_s
-  have hdec := stabProj_exp_decay_of_eventFunc1 isOpen_univ (c₂ := 1 / 2) (σ := 1 / 2)
-    (by norm_num) (fun z _ ↦ (hV_diff z).differentiableWithinAt) (fun z _ ↦ by dsimp [V]; rfl)
+  have hdec := stabProj_exp_decay_of_eventFunc1 isOpen_univ (c₂ := 1 / 2) (p := 2) (σ := 1 / 2)
+    (by norm_num) (by norm_num) (fun z _ ↦ (hV_diff z).differentiableWithinAt)
+    (fun z _ ↦ by dsimp [V]; norm_num)
     (fun z _ hgz ↦ by rw [gradient_half_norm_sq] at hgz; rw [hgz, gradient_half_norm_sq]; simp [V])
     hts_mono.monotone hts_top ht₀
     (etcSwitchTrajectory_continuous ht₀ hts_mono hts_top _ _ hvf x₀).continuousOn
@@ -1213,6 +1225,194 @@ theorem projection_witness_fin2 :
     (etcSwitchTrajectory_zero ht₀ hts_mono _ _ hvf x₀) hdec.1
   exact ⟨huπ_eq, hstab, hlip, hdec_bounds, hdec.2 (by norm_num), hmin, huπ_lip_eq,
     hu_mem_V₀, hu_min_V₀, huπ_mem_S, huπ_min_S, huπ_max_tau⟩
+
+private lemma gradient_norm_sq_local {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] (x : E) : gradient (fun y : E ↦ ‖y‖ ^ 2) x = (2 : ℝ) • x := by
+  have hd : HasFDerivAt (fun y : E ↦ ‖y‖ ^ 2) (InnerProductSpace.toDual ℝ E ((2 : ℝ) • x)) x :=
+    (hasStrictFDerivAt_norm_sq x).hasFDerivAt.congr_fderiv (by ext dx; simp [two_smul])
+  simpa only [LinearIsometryEquiv.symm_apply_apply] using hd.hasGradientAt.gradient
+
+/-- **Remark 3.4 comparison counterexample**: on `EuclideanSpace ℝ (Fin 1)` with `V x = ‖x‖ ^ 2`,
+`α r = r ^ 4` (`ODE.IsClassKInf`), `f x u = u`, `u x = (-(1 / 2) * ‖x‖ ^ 2) • x`, and `σ = 1 / 2`,
+the continuous trajectory `x t = (1 + t) ^ (-(1 / 2 : ℝ)) • x₀` (`‖x₀‖ = 1`) solves
+`x' t = f (x t) (u (x t))` and satisfies `eventFunc2Sigma V f u α σ (x t) 0 ≤ 0` and
+`⟪gradient V z, f z (u z)⟫ ≤ -(1 - σ) * α ‖z‖` everywhere, yet `V (x t) = (1 + t)⁻¹` fails
+exponential decay at rate `1 - σ` (and indeed at any positive rate `lam > 0`). -/
+theorem remark34_exp_decay_counterexample_fin1 :
+    let E := EuclideanSpace ℝ (Fin 1)
+    let f : E → E → E := fun _ u ↦ u
+    let u : E → E := fun x ↦ (-(1 / 2 : ℝ) * ‖x‖ ^ 2) • x
+    let V : E → ℝ := fun x ↦ ‖x‖ ^ 2
+    let α : ℝ → ℝ := fun r ↦ r ^ 4
+    let σ : ℝ := 1 / 2
+    let x₀ : E := WithLp.toLp 2 ![1]
+    let x : ℝ → E := fun t ↦ ((1 + t) ^ (-(1 / 2 : ℝ))) • x₀
+    ODE.IsClassKInf α ∧
+      (∀ z : E, ⟪gradient V z, f z (u z)⟫ ≤ -α ‖z‖) ∧
+      (∀ t ≥ (0 : ℝ), HasDerivWithinAt x (f (x t) (u (x t))) (Ici t) t ∧
+        eventFunc2Sigma V f u α σ (x t) 0 ≤ 0 ∧
+        ⟪gradient V (x t), f (x t) (u (x t))⟫ ≤ -(1 - σ) * α ‖x t‖) ∧
+      (¬ ∀ t ≥ (0 : ℝ), V (x t) ≤ V (x 0) * Real.exp (-(1 - σ) * t)) ∧
+      (∀ C > (0 : ℝ), ∀ lam > (0 : ℝ), ¬ ∀ t ≥ (0 : ℝ), V (x t) ≤ C * Real.exp (-lam * t)) := by
+  set E := EuclideanSpace ℝ (Fin 1)
+  let f : E → E → E := fun _ u ↦ u
+  let u : E → E := fun x ↦ (-(1 / 2 : ℝ) * ‖x‖ ^ 2) • x
+  let V : E → ℝ := fun x ↦ ‖x‖ ^ 2
+  let α : ℝ → ℝ := fun r ↦ r ^ 4
+  let σ : ℝ := 1 / 2
+  let x₀ : E := WithLp.toLp 2 ![1]
+  let x : ℝ → E := fun t ↦ ((1 + t) ^ (-(1 / 2 : ℝ))) • x₀
+  have hx₀_norm : ‖x₀‖ = 1 := by rw [EuclideanSpace.norm_eq]; simp [x₀]
+  have hα_inf : ODE.IsClassKInf α := by
+    refine ⟨ODE.isClassK_pow (by norm_num : (4 : ℕ) ≠ 0), ?_⟩
+    rw [tendsto_atTop_atTop]
+    intro b
+    refine ⟨max b 1, fun r hr ↦ ?_⟩
+    have hr1 : 1 ≤ r := (le_max_right b 1).trans hr
+    have hr2 : r ≤ r ^ 2 := by nlinarith
+    have hr4 : r ^ 2 ≤ r ^ 4 := by nlinarith [sq_nonneg r]
+    exact (le_max_left b 1).trans (hr.trans (hr2.trans hr4))
+  have hVstab : ∀ z : E, ⟪gradient V z, f z (u z)⟫ ≤ -α ‖z‖ := fun z ↦ by
+    rw [gradient_norm_sq_local]
+    dsimp only [f, u, α]
+    rw [inner_smul_left, inner_smul_right, real_inner_self_eq_norm_sq]
+    simp only [starRingEnd_apply, star_trivial]
+    nlinarith [sq_nonneg (‖z‖ ^ 2)]
+  have hVt_eq : ∀ t ≥ (0 : ℝ), V (x t) = (1 + t)⁻¹ := fun t ht ↦ by
+    have hpos : 0 < 1 + t := by linarith
+    dsimp only [V, x]
+    rw [norm_smul, Real.norm_of_nonneg (Real.rpow_nonneg hpos.le _), hx₀_norm, mul_one,
+      ← Real.rpow_two, ← Real.rpow_mul hpos.le]
+    norm_num [Real.rpow_neg_one]
+  have htraj : ∀ t ≥ (0 : ℝ), HasDerivWithinAt x (f (x t) (u (x t))) (Ici t) t ∧
+      eventFunc2Sigma V f u α σ (x t) 0 ≤ 0 ∧
+      ⟪gradient V (x t), f (x t) (u (x t))⟫ ≤ -(1 - σ) * α ‖x t‖ := fun t ht ↦ by
+    have hpos : 0 < 1 + t := by linarith
+    have hid : HasDerivAt (fun s : ℝ ↦ 1 + s) 1 t := by simpa using (hasDerivAt_id t).const_add 1
+    have hpow : HasDerivAt (fun s : ℝ ↦ (1 + s) ^ (-(1 / 2 : ℝ)))
+        ((-(1 / 2 : ℝ)) * (1 + t) ^ (-(1 / 2 : ℝ) - 1)) t := by
+      simpa using hid.rpow_const (p := -(1 / 2 : ℝ)) (Or.inl hpos.ne')
+    have hdx : HasDerivWithinAt x
+        (((-(1 / 2 : ℝ)) * (1 + t) ^ (-(1 / 2 : ℝ) - 1)) • x₀) (Ici t) t :=
+      (hpow.smul_const x₀).hasDerivWithinAt
+    have heq_deriv : ((-(1 / 2 : ℝ)) * (1 + t) ^ (-(1 / 2 : ℝ) - 1)) • x₀ = f (x t) (u (x t)) := by
+      dsimp only [f, u]
+      rw [show ‖x t‖ ^ 2 = V (x t) from rfl, hVt_eq t ht]
+      dsimp only [x]
+      rw [smul_smul]
+      congr 1
+      have hrpow_eq : (1 + t) ^ (-(1 / 2 : ℝ) - 1) = (1 + t)⁻¹ * (1 + t) ^ (-(1 / 2 : ℝ)) := by
+        rw [show (-(1 / 2 : ℝ) - 1) = (-1 : ℝ) + (-(1 / 2 : ℝ)) by norm_num,
+          Real.rpow_add hpos, Real.rpow_neg_one]
+      rw [hrpow_eq]; ring
+    have hev : eventFunc2Sigma V f u α σ (x t) 0 ≤ 0 := by
+      rw [eventFunc2Sigma_zero_error]
+      exact neg_nonpos.mpr (mul_nonneg (by norm_num) (hα_inf.1.nonneg (norm_nonneg _)))
+    have hdec : ⟪gradient V (x t), f (x t) (u (x t))⟫ ≤ -(1 - σ) * α ‖x t‖ := by
+      have h1 := hVstab (x t)
+      have hαnn : 0 ≤ α ‖x t‖ := hα_inf.1.nonneg (norm_nonneg _)
+      dsimp only [σ]; linarith
+    exact ⟨heq_deriv ▸ hdx, hev, hdec⟩
+  have hno_exp : ∀ C > (0 : ℝ), ∀ lam > (0 : ℝ),
+      ¬ ∀ t ≥ (0 : ℝ), V (x t) ≤ C * Real.exp (-lam * t) := fun C hC lam hlam hbd ↦ by
+    let t : ℝ := max 1 (4 * C / lam ^ 2)
+    have ht0 : 0 ≤ t := le_trans zero_le_one (le_max_left _ _)
+    have ht1 : 1 ≤ t := le_max_left _ _
+    have ht2 : 4 * C / lam ^ 2 ≤ t := le_max_right _ _
+    have hle := hbd t ht0
+    rw [hVt_eq t ht0, show -lam * t = -(lam * t) by ring, Real.exp_neg] at hle
+    have hexp_ge : 1 + lam * t + (lam * t) ^ 2 / 2 ≤ Real.exp (lam * t) := by
+      have h1 := Real.sum_le_exp_of_nonneg (mul_nonneg hlam.le ht0) 3
+      simpa [Finset.sum_range_succ, Nat.factorial, pow_two, div_eq_mul_inv, mul_comm,
+        add_assoc] using h1
+    have h1t_lt : C * (1 + t) < Real.exp (lam * t) := by
+      have hC_lt : C * (1 + t) ≤ C * (2 * t) := by nlinarith
+      have h2Ct : C * (2 * t) ≤ (lam * t) ^ 2 / 2 := by
+        have hlam_ne : lam ^ 2 ≠ 0 := pow_ne_zero 2 hlam.ne'
+        calc C * (2 * t) = (4 * C / lam ^ 2) * (lam ^ 2 * t / 2) := by field_simp [hlam_ne]; ring
+          _ ≤ t * (lam ^ 2 * t / 2) := mul_le_mul_of_nonneg_right ht2 (by positivity)
+          _ = (lam * t) ^ 2 / 2 := by ring
+      nlinarith [mul_pos hlam (lt_of_lt_of_le zero_lt_one ht1)]
+    have hmul := mul_le_mul_of_nonneg_left hle (by linarith : 0 ≤ 1 + t)
+    rw [mul_inv_cancel₀ (by linarith : 1 + t ≠ 0)] at hmul
+    have hmul2 := mul_le_mul_of_nonneg_right hmul (Real.exp_pos (lam * t)).le
+    rw [one_mul, mul_assoc, mul_assoc, inv_mul_cancel₀ (Real.exp_pos (lam * t)).ne', mul_one]
+      at hmul2
+    linarith
+  refine ⟨hα_inf, hVstab, htraj, ?_, hno_exp⟩
+  have hVx0 : V (x 0) = 1 := by simp [hVt_eq 0 le_rfl]
+  intro h
+  exact hno_exp 1 zero_lt_one (1 - σ) (by norm_num [σ]) fun t ht ↦ by
+    have ht' := h t ht
+    change V (x t) ≤ V (x 0) * Real.exp (-(1 - σ) * t) at ht'
+    rwa [hVx0] at ht'
+
+/-- **Theorem 3.3 bounded-gradient counterexample**: on the bounded open interval
+`D = Ioo (-1 : ℝ) 1`, `V x = x ^ 2 / (1 - x ^ 2)` is everywhere differentiable on `D` with
+continuous gradient on `D`, `V 0 = 0`, and `x ^ 2 ≤ V x` on `D`, yet `‖gradient V‖` is unbounded
+on `D`. Thus `max_{x ∈ D} ‖∇V(x)‖` in Theorem 3.3 requires an explicit bounded-gradient or
+boundary-continuity hypothesis. -/
+theorem unbounded_gradient_on_bounded_open_interval :
+    let D : Set ℝ := Ioo (-1 : ℝ) 1
+    let V : ℝ → ℝ := fun x ↦ x ^ 2 / (1 - x ^ 2)
+    Bornology.IsBounded D ∧ IsOpen D ∧ (0 : ℝ) ∈ D ∧ V 0 = 0 ∧
+      DifferentiableOn ℝ V D ∧ ContinuousOn (gradient V) D ∧
+      (∀ x ∈ D, x ^ 2 ≤ V x) ∧ ¬ BddAbove ((fun x ↦ ‖gradient V x‖) '' D) := by
+  let D : Set ℝ := Ioo (-1 : ℝ) 1
+  let V : ℝ → ℝ := fun x ↦ x ^ 2 / (1 - x ^ 2)
+  have hne : ∀ x ∈ D, 1 - x ^ 2 ≠ 0 := fun x hx ↦ by nlinarith [hx.1, hx.2]
+  have hderiv : ∀ x ∈ D, HasDerivAt V ((2 * x) / (1 - x ^ 2) ^ 2) x := fun x hx ↦ by
+    have hd1 : HasDerivAt (fun y : ℝ ↦ y ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
+    have hd2 : HasDerivAt (fun y : ℝ ↦ 1 - y ^ 2) (-(2 * x)) x := by
+      simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub (hasDerivAt_pow 2 x)
+    refine (hd1.div hd2 (hne x hx)).congr_deriv ?_
+    field_simp [hne x hx]; ring
+  have hgrad_eq : ∀ x ∈ D, gradient V x = (2 * x) / (1 - x ^ 2) ^ 2 := fun x hx ↦ by
+    have hf : HasFDerivAt V (InnerProductSpace.toDual ℝ ℝ ((2 * x) / (1 - x ^ 2) ^ 2)) x :=
+      (hderiv x hx).hasFDerivAt.congr_fderiv (by ext; simp [smul_eq_mul, mul_comm])
+    simpa only [LinearIsometryEquiv.symm_apply_apply] using hf.hasGradientAt.gradient
+  have hgrad_cont : ContinuousOn (gradient V) D := by
+    refine ContinuousOn.congr ?_ hgrad_eq
+    refine (continuous_const.mul continuous_id).continuousOn.div ?_ fun x hx ↦
+      pow_ne_zero 2 (hne x hx)
+    exact ((continuous_const.sub (continuous_pow 2)).pow 2).continuousOn
+  have hV_low : ∀ x ∈ D, x ^ 2 ≤ V x := fun x hx ↦ by
+    have hpos : 0 < 1 - x ^ 2 := by nlinarith [hx.1, hx.2]
+    rw [show V x = x ^ 2 / (1 - x ^ 2) from rfl, le_div_iff₀ hpos]
+    nlinarith [sq_nonneg x]
+  have hunbdd : ¬ BddAbove ((fun x ↦ ‖gradient V x‖) '' D) := by
+    rintro ⟨M, hM⟩
+    let n : ℕ := Nat.ceil (max M 1) + 2
+    have hn_ge : (2 : ℝ) ≤ n := by exact_mod_cast (by omega : 2 ≤ n)
+    have hM_le : M ≤ (n : ℝ) - 2 := by
+      have : max M 1 ≤ Nat.ceil (max M 1) := Nat.le_ceil _
+      have : (Nat.ceil (max M 1) : ℝ) = (n : ℝ) - 2 := by push_cast [n]; ring
+      linarith [le_max_left M 1]
+    let x : ℝ := 1 - 1 / (n : ℝ)
+    have hn_pos : (0 : ℝ) < n := by linarith
+    have h1n_le : 1 / (n : ℝ) ≤ 1 / 2 := div_le_div_of_nonneg_left zero_le_one (by norm_num) hn_ge
+    have hxD : x ∈ D := ⟨by linarith, by linarith [one_div_pos.mpr hn_pos]⟩
+    have hx_le := hM ⟨x, hxD, rfl⟩
+    dsimp only at hx_le
+    rw [hgrad_eq x hxD, Real.norm_of_nonneg (div_nonneg (by linarith) (sq_nonneg _))] at hx_le
+    have h1mx : 1 - x ^ 2 = (1 / (n : ℝ)) * (2 - 1 / (n : ℝ)) := by dsimp only [x]; ring
+    have h1mx_le : 1 - x ^ 2 ≤ 2 / (n : ℝ) := by
+      rw [h1mx]
+      have h2le : 2 - 1 / (n : ℝ) ≤ 2 := by linarith [one_div_pos.mpr hn_pos]
+      calc (1 / (n : ℝ)) * (2 - 1 / (n : ℝ)) ≤ (1 / (n : ℝ)) * 2 :=
+            mul_le_mul_of_nonneg_left h2le (one_div_pos.mpr hn_pos).le
+        _ = 2 / (n : ℝ) := by ring
+    have h1mx_pos : 0 < 1 - x ^ 2 := by nlinarith [hxD.1, hxD.2]
+    have hden_le : (1 - x ^ 2) ^ 2 ≤ (2 / (n : ℝ)) ^ 2 := pow_le_pow_left₀ h1mx_pos.le h1mx_le 2
+    have hgrad_lb : (n : ℝ) ^ 2 / 4 ≤ 2 * x / (1 - x ^ 2) ^ 2 := by
+      calc (n : ℝ) ^ 2 / 4 = 1 / (2 / (n : ℝ)) ^ 2 := by field_simp [hn_pos.ne']; ring
+        _ ≤ (2 * x) / (2 / (n : ℝ)) ^ 2 := by gcongr; linarith
+        _ ≤ (2 * x) / (1 - x ^ 2) ^ 2 :=
+            div_le_div_of_nonneg_left (by linarith) (pow_pos h1mx_pos 2) hden_le
+    have hn_sq : (n : ℝ) ≤ (n : ℝ) ^ 2 / 4 := by nlinarith
+    linarith
+  exact ⟨Metric.isBounded_Ioo (-1) 1, isOpen_Ioo, ⟨by norm_num, by norm_num⟩, by norm_num [V],
+    fun x hx ↦ (hderiv x hx).differentiableAt.differentiableWithinAt, hgrad_cont, hV_low, hunbdd⟩
 
 end Witnesses
 

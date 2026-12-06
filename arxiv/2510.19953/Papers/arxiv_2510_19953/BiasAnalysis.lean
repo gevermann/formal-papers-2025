@@ -65,7 +65,7 @@ verified under standard Lean axioms.
 * `tex/main.tex`: `telescoping_partialSum_eq`, `tendsto_telescoping_partialSum`,
   `tendsto_telescoping_partialSum_inner`, `hasSum_diffQuotient_sub`, `hasSum_telescopingSummand`,
   `expectation_telescopingTerm_of_absolutelyConvergent`.
-* `tex/appendix.tex` (`\label{appendix:bias}`,
+* `tex/appendix.tex` (Appendix B,
   definitions of convergent / absolutely convergent series and Riemann series theorem):
   `IsPNatSeriesConvergent`, `IsPNatAbsolutelyConvergent`, `isPNatAbsolutelyConvergent_iff_abs`,
   `isPNatAbsolutelyConvergent_iff_summable`, `IsPNatAbsolutelyConvergent.isPNatSeriesConvergent`,
@@ -73,7 +73,7 @@ verified under standard Lean axioms.
   `isPNatConditionallyConvergent_alternating_harmonic`, `integrable_pmf_toMeasure_iff_abs`,
   `integrable_pmf_toMeasure_iff`, `integrable_pmf_toMeasure_iff_absolutelyConvergent`,
   `hasSum_pmf_expectation`, `hasSum_pmf_expectation_perm`, `tendsto_sum_pmf_expectation_perm`.
-* `tex/main.tex` and `tex/appendix.tex` (`\label{prop:abs-conv-appendix}`,
+* `tex/main.tex` and `tex/appendix.tex` (Proposition 2.1, Proposition B.4,
   decay examples): `abs_diffQuotient_sub_le`, `summable_diffQuotient_sub`,
   `prop_abs_conv_of_hasLipschitzGrad`, `prop_abs_conv`, `expectation_telescopingTerm_of_smooth`,
   `example_exponential_decay`, `example_polynomial_decay`.
@@ -172,6 +172,7 @@ theorem tendsto_telescoping_partialSum_inner {d : ℕ} {f : EuclideanSpace ℝ (
 
 /-- Ordinary ordered partial-sum convergence of a `1`-indexed real series `∑_{n=1}^∞ a_n`, backed
 by `Filter.IsSeriesConvergent`. -/
+@[nolint defsWithUnderscore]
 def IsPNatSeriesConvergent (a : ℕ+ → ℝ) : Prop :=
   Filter.IsSeriesConvergent (fun k : ℕ ↦ a ⟨k + 1, Nat.succ_pos k⟩)
 
@@ -189,6 +190,7 @@ theorem isPNatSeriesConvergent_iff {a : ℕ+ → ℝ} :
 
 /-- Absolute convergence of a `1`-indexed real series `∑_{n=1}^∞ a_n`, requiring convergence of
 the norm series `∑_{n=1}^∞ |a_n|` via `Filter.IsAbsolutelyConvergent`. -/
+@[nolint defsWithUnderscore]
 def IsPNatAbsolutelyConvergent (a : ℕ+ → ℝ) : Prop :=
   Filter.IsAbsolutelyConvergent (fun k : ℕ ↦ a ⟨k + 1, Nat.succ_pos k⟩)
 
@@ -227,6 +229,7 @@ theorem IsPNatAbsolutelyConvergent.isPNatSeriesConvergent {a : ℕ+ → ℝ}
 
 /-- Conditional convergence of a `1`-indexed real series `∑_{n=1}^∞ a_n` (convergent in partial
 sums but not absolutely convergent), backed by `Filter.IsConditionallyConvergent`. -/
+@[nolint defsWithUnderscore]
 def IsPNatConditionallyConvergent (a : ℕ+ → ℝ) : Prop :=
   Filter.IsConditionallyConvergent (fun k : ℕ ↦ a ⟨k + 1, Nat.succ_pos k⟩)
 

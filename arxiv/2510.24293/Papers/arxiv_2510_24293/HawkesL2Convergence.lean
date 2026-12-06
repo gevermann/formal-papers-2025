@@ -15,9 +15,11 @@ module
      from the source preprint above. No endorsement by the original authors is implied. -/
 
 public import Papers.arxiv_2510_24293.HawkesMartingale
-public import Papers.arxiv_2510_24293.HawkesPredictableL2
 
 import Mathlib.MeasureTheory.Integral.Prod
+import PaperLib.Probability.PointProcess.ClarkOcone.ItoIsometry
+import Papers.arxiv_2510_24293.HawkesPredictableL2
+import Papers.arxiv_2510_24293.HawkesThinningMeasurability
 
 /-!
 # Renewal Decomposition and $L^2$ Convergence of Centered Marked Hawkes Counts (Lemma 3.6)
@@ -26,8 +28,8 @@ Formalizes the centered counting process $n(t, A) = N(t, A) - \mathbb{E}[N(t, A)
 process $J(t, A)$ (`(3.28)`), the samplewise Volterra renewal equation `(3.27)` and
 its resolvent representation $n(t, A) = J(t, A) + (R * J(\cdot, A))(t)$ (`(3.29)`), and the
 $L^2(\mathbb{P})$ convergence
-$T^{-1}|N(T, A) - \mathbb{E}[N(T, A)]| \to 0$ as $T \to \infty$ of Lemma 3.6 (`\label{lem:L2}`,
-`(3.23)`) in `arXiv:2510.24293v1` (Section 3).
+$T^{-1}|N(T, A) - \mathbb{E}[N(T, A)]| \to 0$ as $T \to \infty$ of Lemma 3.6 (`(3.24)`)
+in `arXiv:2510.24293v1` (Section 3).
 
 ## Main declarations
 
@@ -38,8 +40,7 @@ $T^{-1}|N(T, A) - \mathbb{E}[N(T, A)]| \to 0$ as $T \to \infty$ of Lemma 3.6 (`\
 - `centeredCount_eq_innovation_add_resolvent`: resolvent representation `(3.29)`.
 - `IsMarkedHawkesThinning.integral_sq_centeredCount_le`: linear-in-$T$ second-moment bound
   $\mathbb{E}[n(T, A)^2] \le C_A T$.
-- `IsMarkedHawkesThinning.tendsto_integral_sq_inv_mul_centeredCount`: Lemma 3.6 (`\label{lem:L2}`,
-  `(3.23)`).
+- `IsMarkedHawkesThinning.tendsto_integral_sq_inv_mul_centeredCount`: Lemma 3.6 (`(3.24)`).
 
 ## Source correspondence
 
@@ -47,7 +48,7 @@ $T^{-1}|N(T, A) - \mathbb{E}[N(T, A)]| \to 0$ as $T \to \infty$ of Lemma 3.6 (`\
 - `(3.27)`: `centeredCount_eq_innovation_add_volterra`.
 - `(3.28)`: `hawkesInnovation`.
 - `(3.29)`: `centeredCount_eq_innovation_add_resolvent`.
-- Lemma 3.6 (`\label{lem:L2}`, `(3.23)`): `tendsto_integral_sq_inv_mul_centeredCount`.
+- Lemma 3.6 (`(3.24)`): `tendsto_integral_sq_inv_mul_centeredCount`.
 
 ## Formalization Notes
 
@@ -100,8 +101,7 @@ def centeredCount (P : Measure Ω) (N : MarkedPointProcess Ω 𝒳)
 /-- Definitional unfolding of `centeredCount`. -/
 theorem centeredCount_def (P : Measure Ω) (N : MarkedPointProcess Ω 𝒳)
     (t : ℝ) (A : Set 𝒳) (ω : Ω) :
-    centeredCount P N t A ω = N.count t A ω - ∫ ω', N.count t A ω' ∂P := by
-  unfold centeredCount; rfl
+    centeredCount P N t A ω = N.count t A ω - ∫ ω', N.count t A ω' ∂P := by rfl
 
 /-- `centeredCount` vanishes for $t \le 0$. -/
 theorem centeredCount_of_nonpos (P : Measure Ω) (N : MarkedPointProcess Ω 𝒳)
@@ -144,8 +144,7 @@ theorem hawkesInnovation_def (Q : Measure 𝒳) (m : ℝ) (f : ℝ × 𝒳 → �
               (∫ w in Ioc 0 (t - p.1), hawkesMeanKernel Q f w) ∂(N.pointMeasure ω)) -
           Q.real A * ∫ s in Ioc 0 t,
             (∫ w in Ioc 0 (t - s), hawkesMeanKernel Q f w) *
-              hawkesIntensityOfMeasure m f (N.pointMeasure ω) s) := by
-  unfold hawkesInnovation; rfl
+              hawkesIntensityOfMeasure m f (N.pointMeasure ω) s) := by rfl
 
 /-- `hawkesInnovation` vanishes for $t \le 0$. -/
 theorem hawkesInnovation_of_nonpos (Q : Measure 𝒳) (m : ℝ) (f : ℝ × 𝒳 → ℝ)
@@ -391,7 +390,7 @@ private lemma halfLineConv_meanKernel_count_eq [IsProbabilityMeasure Q]
           hm_k.aestronglyMeasurable ((ae_restrict_mem measurableSet_Ioo).mono fun y hy ↦ ?_)
         rw [Real.norm_eq_abs]; split_ifs
         · rw [abs_of_nonneg (hF₀ _ hy.1.le)]
-          exact hawkesMeanKernel_le_of_bdd hB₀ hB' y
+          exact hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB' y
         · simp [hB₀]
       · simp [hx]
 
@@ -699,7 +698,8 @@ theorem centeredCount_eq_innovation_add_resolvent [IsProbabilityMeasure P]
         rw [Real.norm_eq_abs]; exact hbnd_u s hs)
   have hFu_int : IntegrableOn (halfLineConv F (fun s ↦ centeredCount P N s A ω)) (Icc 0 t) :=
     integrableOn_halfLineConv_Icc_of_bdd_left (measurable_hawkesMeanKernel hf)
-      (fun s hs ↦ by rw [abs_of_nonneg (hF₀ s hs.1)]; exact hawkesMeanKernel_le_of_bdd hB₀ hB' s)
+      (fun s hs ↦ by
+        rw [abs_of_nonneg (hF₀ s hs.1)]; exact hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB' s)
       hu_int
   have hg_int : IntegrableOn (fun s ↦ hawkesInnovation Q m f N s A ω) (Icc 0 t) :=
     (hu_int.sub hFu_int).congr_fun (fun s hs ↦ sub_eq_of_eq_add
@@ -708,7 +708,7 @@ theorem centeredCount_eq_innovation_add_resolvent [IsProbabilityMeasure P]
   rw [hawkesResolvent_def]
   exact eq_add_halfLineConv_resolvent_of_volterra (measurable_hawkesMeanKernel hf)
     (fun s _ ↦ hawkesMeanKernel_nonneg Q hf₀ s)
-    ⟨B₀, fun s _ ↦ hawkesMeanKernel_le_of_bdd hB₀ hB' s⟩ hFi hFlt hu_int hg_int
+    ⟨B₀, fun s _ ↦ hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB' s⟩ hFi hFlt hu_int hg_int
     (fun s hs ↦ centeredCount_eq_innovation_add_volterra hm hf hf₀ hbdd hFi hFlt h hA hs.1 hexp)
     ⟨ht, le_rfl⟩
 
@@ -1319,7 +1319,8 @@ theorem integrable_and_integral_sq_centeredCount_le [IsProbabilityMeasure P]
       refine setIntegral_congr_fun measurableSet_Icc fun s hs ↦ ?_
       rw [hJω (T - s) (sub_nonneg.mpr hs.2)]
     exact sq_add_halfLineConv_le (u := fun s ↦ centeredCount P N s A ω) (J := fun s ↦ J_aux s ω)
-      hR₀ hRi hΦω hres'
+      hR₀ hRi (hJ_aux_m.comp (measurable_id.prodMk measurable_const)).aestronglyMeasurable.restrict
+      hΦω hres'
   have hcnt_aesm : AEStronglyMeasurable (fun ω ↦ (centeredCount P N T A ω) ^ 2) P :=
     ((h.integrable_count hm hf hf₀ hbdd hFi hFlt hA hT).sub
       (integrable_const _)).aestronglyMeasurable.pow 2
@@ -1376,7 +1377,7 @@ theorem integral_sq_centeredCount_le [IsProbabilityMeasure P]
           m * (1 + ∫ r in Ici 0, hawkesResolvent Q f r)) * T :=
   (h.integrable_and_integral_sq_centeredCount_le hm hf hf₀ hbdd hf_int hFi hFlt hH_int hA hT).2
 
-/-- **Lemma 3.6** (`\label{lem:L2}`, `(3.23)`):
+/-- **Lemma 3.6** (`(3.24)`):
 $$T^{-1}\bigl|N(T, A) - \mathbb{E}[N(T, A)]\bigr| \longrightarrow 0 \quad \text{in } L^2(\mathbb{P})
   \text{ as } T \to \infty.$$ -/
 theorem tendsto_integral_sq_inv_mul_centeredCount [IsProbabilityMeasure P]

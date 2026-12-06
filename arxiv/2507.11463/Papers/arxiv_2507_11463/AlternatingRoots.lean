@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hajrudin Fejzić, "The
    Marcinkiewicz-Zygmund Property for Riemann Differences with Geometric Nodes",
-   arXiv:2507.11463, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
+   arXiv:2507.11463v2, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,34 +28,33 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Alternating Roots and Moment Symmetry for Geometric Riemann Differences
 
-Formalizes Section 5.1 through Lemma 5.5 of `arXiv:2507.11463`
-(`Th8.tex`, lines 665–805): order characterization of geometric
-differences, a four-node counterexample failing the MZ property, symmetric symbol roots (with
-formal refutation of `j = 0`), Newton-identities polynomial uniqueness, alternating interpolation
-zeros, and existence/uniqueness of solutions to the moment symmetry system.
+Formalizes Section 5 (Lemma 17 through Lemma 21) of `arXiv:2507.11463v2` (`Th11.tex`,
+lines 683–822): order characterization of geometric differences, a four-node counterexample failing
+the MZ property, symmetric symbol roots (with formal refutation of `j = 0`), Newton-identities
+polynomial uniqueness, alternating interpolation zeros, and existence/uniqueness of solutions to the
+moment symmetry system.
 
 ## Main declarations
 
-* `geoDiffOp_isDifferenceOfOrder_iff`, `geoDiffOp_isDifferenceOfOrder_factor_iff`: Lemma 5.1.
-* `example_5_2`: Example 5.2 four-node counterexample failing complex and real MZ properties.
+* `geoDiffOp_isDifferenceOfOrder_iff`, `geoDiffOp_isDifferenceOfOrder_factor_iff`: Lemma 17.
+* `example_5_2`: Example 18 four-node counterexample failing complex and real MZ properties.
 * `symmGeoDiffOp_even_roots`, `symmGeoDiffOp_odd_roots`, `symmGeoDiffOp_zero_node_root_iff`,
-  `lemma_5_3_counterexample`, `lemma_5_3_literal_false`: Lemma 5.3 (`\label{l5.4}`, with
-  zero-node guard and disproof).
+  `lemma_5_3_counterexample`, `lemma_5_3_literal_false`: Lemma 19 (with zero-node guard and
+  disproof).
 * `powerSum_eq_of_coeff_eq_of_splits`, `monic_eq_of_powerSum_eq_of_splits`,
   `monic_eq_of_powerSum_eq`: Newton-identities uniqueness for monic polynomials.
-* `alternatingPoly`, `alternatingPoly_natDegree`, `alternatingPoly_zeros`: Lemma 5.4.
+* `alternatingPoly`, `alternatingPoly_natDegree`, `alternatingPoly_zeros`: Lemma 20.
 * `MomentSymmetrySystem`, `momentSymmetry_exists_strictMono`,
-  `momentSymmetry_complex_unique_multiset`, `momentSymmetry_unique_perm`: Lemma 5.5.
+  `momentSymmetry_complex_unique_multiset`, `momentSymmetry_unique_perm`: Lemma 21.
 
 ## Source correspondence
 
-Corresponds to `Th8.tex:665-805` (`arXiv:2507.11463`): Lemma 5.1 (`\label{l13}`, `673-679`),
-Example 5.2 (`699-709`), Lemma 5.3 (`\label{l5.4}`, `726-732`), Lemma 5.4 (`\label{l1}`,
-`745-762`), and Lemma 5.5 (`\label{l2}`, `780-804`).
+Corresponds to `Th11.tex:683-822` (`arXiv:2507.11463v2`): Lemma 17 (`691-697`),
+Example 18 (`717-727`), Lemma 19 (`744-750`), Lemma 20 (`763-780`), and Lemma 21 (`798-804`).
 
 ## Formalization Notes
 
-* In Lemma 5.3 (`\label{l5.4}`, `Th8.tex:726-732`), the first bullet claims `q ^ (2j)` is a
+* In Lemma 19 (`Th11.tex:744-750`), the first bullet claims `q ^ (2j)` is a
   root of `r⁺` for all `2j < n` without excluding `j = 0`. When `a = -(pPos(1) + pNeg(1)) ≠ 0`,
   `D(1) = a + r⁺(1) = 0` holds with `r⁺(1) ≠ 0`. We guard `0 < 2j < n`, characterize `j = 0`,
   and refute the literal claim in `lemma_5_3_literal_false`.
@@ -512,6 +511,7 @@ section AlternatingInterpolation
 
 /-- The Lagrange interpolating polynomial of degree at most `m` alternating `0` at even-indexed
 nodes and `1` at odd-indexed nodes (`0`-indexed). -/
+@[nolint defsWithUnderscore]
 noncomputable def alternatingPoly {m : ℕ} (c : Fin (m + 1) → ℝ) : ℝ[X] :=
   Lagrange.interpolate Finset.univ c fun i ↦ if Even (i : ℕ) then 0 else 1
 
@@ -847,6 +847,7 @@ section MomentSymmetry
 /-- The moment symmetry system of order `s` relative to nodes `c : Fin (m + 1) → 𝕜`:
 for `j = 1, ..., s`, the `j`-th power sums of even-indexed `x` plus odd-indexed `c` equal those
 of odd-indexed `x` plus even-indexed `c`. -/
+@[nolint defsWithUnderscore]
 def MomentSymmetrySystem {𝕜 : Type*} [Semiring 𝕜] {m s : ℕ} (c : Fin (m + 1) → 𝕜)
     (x : Fin s → 𝕜) : Prop :=
   ∀ j ∈ Finset.Icc 1 s,

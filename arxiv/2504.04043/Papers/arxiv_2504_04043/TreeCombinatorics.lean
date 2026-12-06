@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikram Singh, Min Sun, "An Algorithm to
    Solve Cardinality Constrained Quadratic Optimization Problem with an Application to the Best
-   Subset Selection in Regression", arXiv:2504.04043, https://arxiv.org/abs/2504.04043, DOI:
+   Subset Selection in Regression", arXiv:2504.04043v1, https://arxiv.org/abs/2504.04043, DOI:
    https://doi.org/10.14736/kyb-2026-3-0373. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,16 +12,16 @@ module
 -/
 
 public import Papers.arxiv_2504_04043.IntervalBranchAndBound
-public import Papers.arxiv_2504_04043.SequentialFeatureSwapping
 public import Mathlib.Data.Finset.Powerset
 
+import Papers.arxiv_2504_04043.SequentialFeatureSwapping
 import Mathlib.Data.Nat.Choose.Sum
 
 /-!
 # Combinatorics of `IBB+` and Minimum-Solution-Tree `BB` Search Trees
 
 Formalization of the search tree combinatorics from Sections 3 and 4.3 of Singh and Sun
-(`arXiv:2504.04043`), together with semantic bridges to the coordinate flag representation and
+(`arXiv:2504.04043v1`), together with semantic bridges to the coordinate flag representation and
 tight lower bounds, and exact verification of Figures 1 and 2 (`p = 5`, `k = 2`), carried out in
 standard Lean axioms.
 
@@ -81,7 +81,7 @@ From `main.tex` and TikZ figures `IvlBBtree.tex`, `BBtree.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_04043
 
@@ -109,9 +109,10 @@ def flags : IvlBBTree → List CoordFlag
 lemma flags_def (t : IvlBBTree) :
     t.flags = match t with | .leaf fs _ => fs | .branch fs _ _ _ => fs := by cases t <;> rfl
 
-@[simp, grind =] lemma flags_leaf (fs : List CoordFlag) (ev : Bool) : (leaf fs ev).flags = fs := rfl
+@[simp, grind =] lemma flags_leaf (fs : List CoordFlag) (ev : Bool) :
+    (leaf fs ev).flags = fs := by simp [flags]
 @[simp, grind =] lemma flags_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
-    (branch fs ev l r).flags = fs := rfl
+    (branch fs ev l r).flags = fs := by simp [flags]
 
 /-- Whether `lb f(·)` is evaluated at the root of an `IBB+` tree node. -/
 def isEvaluated : IvlBBTree → Bool
@@ -123,9 +124,9 @@ lemma isEvaluated_def (t : IvlBBTree) :
   cases t <;> rfl
 
 @[simp, grind =] lemma isEvaluated_leaf (fs : List CoordFlag) (ev : Bool) :
-    (leaf fs ev).isEvaluated = ev := rfl
+    (leaf fs ev).isEvaluated = ev := by simp [isEvaluated]
 @[simp, grind =] lemma isEvaluated_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
-    (branch fs ev l r).isEvaluated = ev := rfl
+    (branch fs ev l r).isEvaluated = ev := by simp [isEvaluated]
 
 /-- Total number of nodes (root, internal, and leaf) in an `IBB+` tree. -/
 def nodeCount : IvlBBTree → ℕ
@@ -138,9 +139,9 @@ lemma nodeCount_def (t : IvlBBTree) :
   cases t <;> rfl
 
 @[simp, grind =] lemma nodeCount_leaf (fs : List CoordFlag) (ev : Bool) :
-    (leaf fs ev).nodeCount = 1 := rfl
+    (leaf fs ev).nodeCount = 1 := by simp [nodeCount]
 @[simp, grind =] lemma nodeCount_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
-    (branch fs ev l r).nodeCount = 1 + l.nodeCount + r.nodeCount := rfl
+    (branch fs ev l r).nodeCount = 1 + l.nodeCount + r.nodeCount := by simp [nodeCount]
 
 /-- Number of leaf nodes in an `IBB+` tree. -/
 def leafCount : IvlBBTree → ℕ
@@ -153,9 +154,9 @@ lemma leafCount_def (t : IvlBBTree) :
   cases t <;> rfl
 
 @[simp, grind =] lemma leafCount_leaf (fs : List CoordFlag) (ev : Bool) :
-    (leaf fs ev).leafCount = 1 := rfl
+    (leaf fs ev).leafCount = 1 := by simp [leafCount]
 @[simp, grind =] lemma leafCount_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
-    (branch fs ev l r).leafCount = l.leafCount + r.leafCount := rfl
+    (branch fs ev l r).leafCount = l.leafCount + r.leafCount := by simp [leafCount]
 
 /-- Number of nodes in an `IBB+` tree where `lb f(·)` is evaluated (`isEvaluated = true`). -/
 def evalCount : IvlBBTree → ℕ
@@ -169,9 +170,10 @@ lemma evalCount_def (t : IvlBBTree) :
   cases t <;> rfl
 
 @[simp, grind =] lemma evalCount_leaf (fs : List CoordFlag) (ev : Bool) :
-    (leaf fs ev).evalCount = if ev then 1 else 0 := rfl
+    (leaf fs ev).evalCount = if ev then 1 else 0 := by simp [evalCount]
 @[simp, grind =] lemma evalCount_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
-    (branch fs ev l r).evalCount = (if ev then 1 else 0) + l.evalCount + r.evalCount := rfl
+    (branch fs ev l r).evalCount = (if ev then 1 else 0) + l.evalCount + r.evalCount := by
+  simp [evalCount]
 
 /-- Number of nodes in an `IBB+` tree whose `lb f(·)` evaluation is skipped from the parent. -/
 def skippedCount : IvlBBTree → ℕ
@@ -185,10 +187,10 @@ lemma skippedCount_def (t : IvlBBTree) :
   cases t <;> rfl
 
 @[simp, grind =] lemma skippedCount_leaf (fs : List CoordFlag) (ev : Bool) :
-    (leaf fs ev).skippedCount = if ev then 0 else 1 := rfl
+    (leaf fs ev).skippedCount = if ev then 0 else 1 := by simp [skippedCount]
 @[simp, grind =] lemma skippedCount_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
     (branch fs ev l r).skippedCount =
-      (if ev then 0 else 1) + l.skippedCount + r.skippedCount := rfl
+      (if ev then 0 else 1) + l.skippedCount + r.skippedCount := by simp [skippedCount]
 
 /-- Preorder list of `(flags, isEvaluated)` pairs for all nodes of an `IBB+` tree. -/
 def preorderNodes : IvlBBTree → List (List CoordFlag × Bool)
@@ -202,9 +204,10 @@ lemma preorderNodes_def (t : IvlBBTree) :
   cases t <;> rfl
 
 @[simp, grind =] lemma preorderNodes_leaf (fs : List CoordFlag) (ev : Bool) :
-    (leaf fs ev).preorderNodes = [(fs, ev)] := rfl
+    (leaf fs ev).preorderNodes = [(fs, ev)] := by simp [preorderNodes]
 @[simp, grind =] lemma preorderNodes_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
-    (branch fs ev l r).preorderNodes = (fs, ev) :: (l.preorderNodes ++ r.preorderNodes) := rfl
+    (branch fs ev l r).preorderNodes = (fs, ev) :: (l.preorderNodes ++ r.preorderNodes) := by
+  simp [preorderNodes]
 
 /-- List of coordinate flag lists at all leaves of an `IBB+` tree in left-to-right order. -/
 def leafFlagLists : IvlBBTree → List (List CoordFlag)
@@ -217,9 +220,10 @@ lemma leafFlagLists_def (t : IvlBBTree) :
   cases t <;> rfl
 
 @[simp, grind =] lemma leafFlagLists_leaf (fs : List CoordFlag) (ev : Bool) :
-    (leaf fs ev).leafFlagLists = [fs] := rfl
+    (leaf fs ev).leafFlagLists = [fs] := by simp [leafFlagLists]
 @[simp, grind =] lemma leafFlagLists_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
-    (branch fs ev l r).leafFlagLists = l.leafFlagLists ++ r.leafFlagLists := rfl
+    (branch fs ev l r).leafFlagLists = l.leafFlagLists ++ r.leafFlagLists := by
+  simp [leafFlagLists]
 
 /-- Preorder list of all subtrees of an `IBB+` tree. -/
 def subtrees : IvlBBTree → List IvlBBTree
@@ -232,9 +236,10 @@ lemma subtrees_def (t : IvlBBTree) :
   cases t <;> rfl
 
 @[simp, grind =] lemma subtrees_leaf (fs : List CoordFlag) (ev : Bool) :
-    (leaf fs ev).subtrees = [leaf fs ev] := rfl
+    (leaf fs ev).subtrees = [leaf fs ev] := by simp [subtrees]
 @[simp, grind =] lemma subtrees_branch (fs : List CoordFlag) (ev : Bool) (l r : IvlBBTree) :
-    (branch fs ev l r).subtrees = branch fs ev l r :: (l.subtrees ++ r.subtrees) := rfl
+    (branch fs ev l r).subtrees = branch fs ev l r :: (l.subtrees ++ r.subtrees) := by
+  simp [subtrees]
 
 /-- Evaluated and skipped node counts sum to the total node count of an `IBB+` tree. -/
 theorem evalCount_add_skippedCount (t : IvlBBTree) :
@@ -310,7 +315,9 @@ lemma buildIvlBBTreeAux_def (pfx : List CoordFlag) (rem remK : ℕ) (isRightBran
 def buildIvlBBTree (p k : ℕ) : IvlBBTree :=
   buildIvlBBTreeAux [] p k false
 
-lemma buildIvlBBTree_def (p k : ℕ) : buildIvlBBTree p k = buildIvlBBTreeAux [] p k false := rfl
+lemma buildIvlBBTree_def (p k : ℕ) :
+    buildIvlBBTree p k = buildIvlBBTreeAux [] p k false := by
+  simp [buildIvlBBTree]
 
 private lemma ivlNodeCount_buildIvlBBTreeAux_indep (pfx₁ pfx₂ : List CoordFlag)
     (rem remK : ℕ) (b₁ b₂ : Bool) :
@@ -480,11 +487,14 @@ def flagsToVec (p : ℕ) (flags : List CoordFlag) (i : Fin p) : CoordFlag :=
 
 lemma flagsToVec_def (p : ℕ) (flags : List CoordFlag) :
     flagsToVec p flags = fun i : Fin p ↦
-      if h : i.1 < flags.length then flags[i.1] else .zero := rfl
+      if h : i.1 < flags.length then flags[i.1] else .zero := by
+  funext i
+  simp [flagsToVec]
 
 @[simp, grind =]
 lemma flagsToVec_apply (p : ℕ) (flags : List CoordFlag) (i : Fin p) :
-    flagsToVec p flags i = if h : i.1 < flags.length then flags[i.1] else .zero := rfl
+    flagsToVec p flags i = if h : i.1 < flags.length then flags[i.1] else .zero := by
+  simp [flagsToVec]
 
 lemma flagsToVec_eq_getElem {p : ℕ} {flags : List CoordFlag} (hlen : flags.length = p)
     (i : Fin p) : flagsToVec p flags i = flags[i.1]'(hlen ▸ i.2) := by
@@ -500,9 +510,12 @@ lemma coordFlagToFin3_def (f : CoordFlag) :
     coordFlagToFin3 f = match f with | .zero => 0 | .containsZero => 1 | .nonzero => 2 := by
   cases f <;> rfl
 
-@[simp, grind =] lemma coordFlagToFin3_zero : coordFlagToFin3 .zero = 0 := rfl
-@[simp, grind =] lemma coordFlagToFin3_containsZero : coordFlagToFin3 .containsZero = 1 := rfl
-@[simp, grind =] lemma coordFlagToFin3_nonzero : coordFlagToFin3 .nonzero = 2 := rfl
+@[simp, grind =] lemma coordFlagToFin3_zero : coordFlagToFin3 .zero = 0 := by
+  simp [coordFlagToFin3]
+@[simp, grind =] lemma coordFlagToFin3_containsZero : coordFlagToFin3 .containsZero = 1 := by
+  simp [coordFlagToFin3]
+@[simp, grind =] lemma coordFlagToFin3_nonzero : coordFlagToFin3 .nonzero = 2 := by
+  simp [coordFlagToFin3]
 
 @[simp, grind =]
 lemma coordFlagToFin3_ne_zero_iff (f : CoordFlag) : coordFlagToFin3 f ≠ 0 ↔ f ≠ .zero := by
@@ -898,7 +911,7 @@ lemma label_def (t : BBTreeNode) :
     t.label = match t with | .node lbl _ _ => lbl := by cases t; rfl
 
 @[simp, grind =] lemma label_node (lbl : ℕ) (ev : Bool) (cs : List BBTreeNode) :
-    (node lbl ev cs).label = lbl := rfl
+    (node lbl ev cs).label = lbl := by simp [label]
 
 /-- Whether `lb f(·)` is evaluated at the root of a `BBTreeNode`. -/
 def isEvaluated : BBTreeNode → Bool
@@ -908,7 +921,7 @@ lemma isEvaluated_def (t : BBTreeNode) :
     t.isEvaluated = match t with | .node _ ev _ => ev := by cases t; rfl
 
 @[simp, grind =] lemma isEvaluated_node (lbl : ℕ) (ev : Bool) (cs : List BBTreeNode) :
-    (node lbl ev cs).isEvaluated = ev := rfl
+    (node lbl ev cs).isEvaluated = ev := by simp [isEvaluated]
 
 /-- Ordered list of child subtrees of a `BBTreeNode`. -/
 def children : BBTreeNode → List BBTreeNode
@@ -918,7 +931,7 @@ lemma children_def (t : BBTreeNode) :
     t.children = match t with | .node _ _ cs => cs := by cases t; rfl
 
 @[simp, grind =] lemma children_node (lbl : ℕ) (ev : Bool) (cs : List BBTreeNode) :
-    (node lbl ev cs).children = cs := rfl
+    (node lbl ev cs).children = cs := by simp [children]
 
 mutual
   /-- Total number of nodes in a `BBTreeNode`. -/
@@ -964,7 +977,7 @@ lemma leafCount_def (t : BBTreeNode) :
   cases t with | node _ _ cs => cases cs <;> simp [leafCount]
 
 @[simp, grind =] lemma leafCount_node_nil (lbl : ℕ) (ev : Bool) :
-    (node lbl ev []).leafCount = 1 := rfl
+    (node lbl ev []).leafCount = 1 := by simp [leafCount]
 @[simp, grind =] lemma leafCount_node_cons (lbl : ℕ) (ev : Bool) (c : BBTreeNode)
     (cs : List BBTreeNode) :
     (node lbl ev (c :: cs)).leafCount = c.leafCount + (cs.map leafCount).sum := by simp [leafCount]
@@ -1104,7 +1117,8 @@ lemma buildBBTreeAux_def (p remDrop last : ℕ) (isEvaluated : Bool) :
 def buildBBTree (p k : ℕ) : BBTreeNode :=
   buildBBTreeAux p (p - k) 0 true
 
-lemma buildBBTree_def (p k : ℕ) : buildBBTree p k = buildBBTreeAux p (p - k) 0 true := rfl
+lemma buildBBTree_def (p k : ℕ) : buildBBTree p k = buildBBTreeAux p (p - k) 0 true := by
+  simp [buildBBTree]
 
 private lemma list_sum_map_range (n : ℕ) (f : ℕ → ℕ) :
     ((List.range n).map f).sum = ∑ idx ∈ Finset.range n, f idx := by

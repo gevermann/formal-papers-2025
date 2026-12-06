@@ -22,8 +22,8 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Minimax Galerkin Variance Analysis and Appendix B Counterexamples (`arXiv:2506.20308v1`)
 
-This module formalizes the minimax Galerkin variance analysis (`\eqref{eq_VarLrdm_minmax}` in
-Appendix B and `\eqref{eq_VarhatL2}` in Section 3.1) and continuous-density product-space
+This module formalizes the minimax Galerkin variance analysis (Eq. (168) in
+Appendix B and Eq. (46) in Section 3.1) and continuous-density product-space
 counterexamples certifying the two mini-batch variance discrepancies in Appendix B of
 `arXiv:2506.20308v1` under standard Lean axioms.
 
@@ -36,9 +36,9 @@ counterexamples certifying the two mini-batch variance discrepancies in Appendix
   `minimaxMiniBatchSqEstimator_variance_le`: repaired exact variance formula, `r = 1`
   specialization, and asymptotic `\mathcal{O}(1 / (M K))` upper bound.
 - `Papers.arxiv_2506_20308.not_eq_VarLrdm_final_literal`: product-space counterexample for
-  Discrepancy 2 (`\eqref{eq_Evar}` / `\eqref{eq_VarLrdm_final}`).
+  Discrepancy 2 (Eq. (165) / Eq. (166)).
 - `Papers.arxiv_2506_20308.not_eq_VarLrdm_minmax_literal`: product-space counterexample for
-  Discrepancy 3 (`\eqref{eq_VarLrdm_minmax}`).
+  Discrepancy 3 (Eq. (168)).
 
 ## Source correspondence
 
@@ -48,8 +48,8 @@ counterexamples certifying the two mini-batch variance discrepancies in Appendix
 
 ## Formalization Notes
 
-In `manuscript_r1.tex:2102-2112` and `2128-2130`, both `\eqref{eq_VarLrdm_final}` and
-`\eqref{eq_VarLrdm_minmax}` omit covariance cross-terms. `not_eq_VarLrdm_final_literal` and
+In `manuscript_r1.tex:2102-2112` and `2128-2130`, both Eq. (166) and
+Eq. (168) omit covariance cross-terms. `not_eq_VarLrdm_final_literal` and
 `not_eq_VarLrdm_minmax_literal` exhibit explicit product-space counterexamples with uniform
 Lebesgue density `(t_m, x_m)` on `[0, 1]^2` (`T = 2, h = 1`) and `threePointMeasure 1 1`
 (`{±1}` symmetric RDM noise) satisfying all standing assumptions of the estimators; see
@@ -295,7 +295,7 @@ theorem minimaxMiniBatchSqEstimator_integral_eq {r : ℕ} {ρ : ℝ → Euc d �
 
 include hT hX hξ hR hIndep hId hM hK in
 /-- Repaired exact variance formula for `|\hat{L}(\hat{v}, \rho)|^2`
-(`\eqref{eq_VarLrdm_minmax}`):
+(Eq. (168)):
 `\mathrm{Var}(|\hat{L}|^2) = \frac{2}{MK} \sum_{i,j} \mu_{U,i} \mathrm{Cov}(U_{0,i}, U_{0,j})
 \mu_{U,j} + \frac{1}{(MK)^2} \sum_{i,j} \mathrm{Cov}(U_{0,i}, U_{0,j})^2`. -/
 theorem minimaxMiniBatchSqEstimator_variance_eq {r : ℕ} {ρ : ℝ → Euc d → Euc r}
@@ -426,7 +426,7 @@ theorem minimaxMiniBatchSqEstimator_variance_eq_dim_one {ρ : ℝ → Euc d → 
   ring
 
 include hT hX hξ hR hIndep hId hM hK in
-/-- Asymptotic `\mathcal{O}(1 / (M K))` variance upper bound (`\eqref{eq_VarhatL2}`) for
+/-- Asymptotic `\mathcal{O}(1 / (M K))` variance upper bound (Eq. (46)) for
 `1 ≤ M` and `1 ≤ K`. -/
 theorem minimaxMiniBatchSqEstimator_variance_le {r : ℕ} {ρ : ℝ → Euc d → Euc r}
     (hρ : Measurable fun p : ℝ × Euc d ↦ ρ p.1 p.2)
@@ -889,7 +889,7 @@ private lemma iIndepFun_strongRdm_st :
       rw [hinter_all, ceProbSt, Measure.prod_prod, measure_univ, one_mul, hpi_sR]
     exact hLhs.trans hprod_all.symm
 
-/-- Discrepancy 2 counterexample (`\eqref{eq_Evar}` / `\eqref{eq_VarLrdm_final}`):
+/-- Discrepancy 2 counterexample (Eq. (165) / Eq. (166)):
 on the product probability space `ceUnif2 × (Fin 4 → Fin 3)` with `(t_1, x_1)` uniformly
 distributed with Lebesgue density on `[0, 1] × [0, 1]` (`T = 2, h = 1`), symmetric two-point
 `IsRdmNoise` noise `ξ ∈ {±1}` (`threePointMeasure 1 1`), `M = 1`, `K = 2`, `vHat(t, x) = x 0`,
@@ -1330,7 +1330,7 @@ private lemma ce_minimax_prod (c₀ : ℝ) :
         = 2 * c₀ ^ 2 * threePointVal 1 0 ^ 2 := by ring
       _ = 2 * c₀ ^ 2 := by rw [htp2, mul_one]
 
-/-- Discrepancy 3 counterexample (`\eqref{eq_VarLrdm_minmax}`):
+/-- Discrepancy 3 counterexample (Eq. (168)):
 on the product probability space `(Fin 4 → (ℝ × ℝ) × Fin 3)` with i.i.d. `(t_m, x_m)` uniformly
 distributed with Lebesgue density on `[0, 1] × [0, 1]` (`T = 2, h = 1`), i.i.d. symmetric
 two-point `IsRdmNoise` noise `ξ_{m,0} ∈ {±1}` (`threePointMeasure 1 1`), `r = 1`, `M = 1`,

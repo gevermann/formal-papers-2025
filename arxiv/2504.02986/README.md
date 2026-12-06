@@ -4,11 +4,11 @@ Lean 4 formalization under standard Lean axioms of:
 
 - **Authors**: Sébastien Le Digabel, Antoine Lesage-Landry, Ludovic Salomon, Christophe Tribes
 - **Title**: *Efficient search strategies for constrained multiobjective blackbox optimization*
-- **Preprint**: `arXiv:2504.02986v1` (`arXiv:2504.02986v1`, 2025), https://arxiv.org/abs/2504.02986
+- **Preprint**: `arXiv:2504.02986v1` (2025), https://arxiv.org/abs/2504.02986
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies encountered in the compiled LaTeX source of
+The notes below record mathematical discrepancies and domain conventions encountered in the compiled LaTeX source of
 Sébastien Le Digabel, Antoine Lesage-Landry, Ludovic Salomon, and Christophe Tribes,
 *"Efficient search strategies for constrained multiobjective blackbox optimization"*,
 `arXiv:2504.02986v1` (`main.tex`), together with the corresponding
@@ -43,26 +43,31 @@ counterexamples and amended theorems formalized under standard Lean axioms in
 - **Compiled statement**: Lines 991–995 define the objective-space scaling transformation $T : \mathbb{R}^m \to \mathbb{R}^m$ via
   $$T(\mathbf{y}) = \begin{cases} (\mathbf{y} - \tilde{\mathbf{y}}^{\mathrm{I}, p}) \oslash (\tilde{\mathbf{y}}^{\mathrm{N}, p} - \tilde{\mathbf{y}}^{\mathrm{I}, p}) & \text{if } \tilde{\mathbf{y}}^{\mathrm{N}, p} \ne \tilde{\mathbf{y}}^{\mathrm{I}, p}, \\ \mathbf{y} - \tilde{\mathbf{y}}^{\mathrm{I}, p} & \text{otherwise}, \end{cases}$$
   where $\oslash$ denotes componentwise (Hadamard) division.
-- **Discrepancy and counterexample**: While for $m = 2$ any pairwise Pareto-nondominated reference front $Y^p$ with $\tilde{\mathbf{y}}^{\mathrm{N}, p} \ne \tilde{\mathbf{y}}^{\mathrm{I}, p}$ satisfies $\tilde{y}^{\mathrm{I}, p}_i < \tilde{y}^{\mathrm{N}, p}_i$ in both coordinates, for $m \ge 3$ a non-singleton pairwise Pareto-nondominated front can satisfy the vector guard $\tilde{\mathbf{y}}^{\mathrm{N}, p} \ne \tilde{\mathbf{y}}^{\mathrm{I}, p}$ while having $\tilde{y}^{\mathrm{N}, p}_i - \tilde{y}^{\mathrm{I}, p}_i = 0$ in one coordinate. On $Y^p = \{(0, 1, 5), (1, 0, 5)\} \subset \mathbb{R}^3$ (`partialDegenerateFront`), $Y^p$ is pairwise Pareto-nondominated with $\tilde{\mathbf{y}}^{\mathrm{I}, p} = (0, 0, 5) \ne (1, 1, 5) = \tilde{\mathbf{y}}^{\mathrm{N}, p}$, yet $\tilde{y}^{\mathrm{N}, p}_3 - \tilde{\mathbf{y}}^{\mathrm{I}, p}_3 = 0$, giving a zero denominator in the third coordinate and zero 3-dimensional reference hypervolume (`partialDegenerateFront_properties` in `HypervolumeProfiles.lean`).
+- **Discrepancy and counterexample**: While for $m = 2$ any pairwise Pareto-nondominated reference front $Y^p$ with $\tilde{\mathbf{y}}^{\mathrm{N}, p} \ne \tilde{\mathbf{y}}^{\mathrm{I}, p}$ satisfies $\tilde{y}^{\mathrm{I}, p}_i < \tilde{y}^{\mathrm{N}, p}_i$ in both coordinates, for $m \ge 3$ a non-singleton pairwise Pareto-nondominated front can satisfy the vector guard $\tilde{\mathbf{y}}^{\mathrm{N}, p} \ne \tilde{\mathbf{y}}^{\mathrm{I}, p}$ while having $\tilde{y}^{\mathrm{N}, p}_i - \tilde{y}^{\mathrm{I}, p}_i = 0$ in one coordinate. On $Y^p = \{(0, 1, 5), (1, 0, 5)\} \subset \mathbb{R}^3$ (`partialDegenerateFront`), $Y^p$ is pairwise Pareto-nondominated with $\tilde{\mathbf{y}}^{\mathrm{I}, p} = (0, 0, 5) \ne (1, 1, 5) = \tilde{\mathbf{y}}^{\mathrm{N}, p}$, yet $\tilde{y}^{\mathrm{N}, p}_3 - \tilde{y}^{\mathrm{I}, p}_3 = 0$, giving a zero denominator in the third coordinate and zero 3-dimensional reference hypervolume (`partialDegenerateFront_properties` in `HypervolumeProfiles.lean`).
 - **Formalized resolution**: `HypervolumeProfiles.lean` formalizes both `paperHadamardTransform` and the coordinatewise guarded `coordHadamardTransform`, proves that positive reference hypervolume $0 < HV(T(Y^p), T(\tilde{\mathbf{y}}^{\mathrm{N}, p}))$ implies strict spread $\forall i,\, \tilde{y}^{\mathrm{I}, p}_i < \tilde{y}^{\mathrm{N}, p}_i$ (`approxIdeal_lt_approxNadir_of_ref_hypervolume_pos`), and proves that both transformations coincide and cancel out of `normalizedHypervolume` under strict spread (`paperHadamardTransform_eq_coordHadamardTransform`, `normalizedHypervolume_eq_hypervolume_div`).
+
+### 5. Domain, Dimension, and Selector Tie-Breaking Conventions (`main.tex`, lines 173, 206, 265, 381, 918–926)
+
+- **Positive objective dimension `[NeZero m]`**: Wherever the paper's index range $i \in \{1, \ldots, m\}$ is implicitly nonempty (strict dominance implying dominance, existence of single-objective formulations, strict monotonicity of $\psi^{\mathrm{Do}}_Y$, and hypervolume invariance), the Lean statements carry `[NeZero m]`, with $m = 0$ sharpness witnesses in `exists_strictlyDominates_not_dominates_zero`, `not_exists_isSingleObjectiveFormulation_zero`, and `exists_strictlyDominates_domMovePsi_eq_zero`.
+- **Real-valued objectives vs. extended-real constraints and scalarizations**: While `main.tex:173` introduces $f_i, c_j : \mathbb{R}^n \to \mathbb{R} \cup \{+\infty\}$, Sections 2–3, 5, 6.1–6.3.1, and 7 work in $\mathbb{R}^m$ with finite/Lipschitz objective values (`main.tex:206, 265, 381, 865, 980`). Accordingly, `c_j` (`feasibleSet`, `constraintViolation`) and the Nelder–Mead scalar function $\psi$ (`NelderMeadSearch.lean`) take `EReal` values (allowing $+\infty$), whereas $f : \mathbb{R}^n \to \mathbb{R}^m$ is real-valued (`realFeasibleSet_eq_feasibleSet` bridges real-valued constraints).
+- **Sequential `best_ψ` tie-breaking (`main.tex:918–926`)**: In Definition 6.3, `best_ψ` is formalized as a sequential `if–else if–else` cascade so that the `older` tie-break is reached on $\mathcal{X}$ if and only if $h(\mathbf{x}^1) = h(\mathbf{x}^2)$ and $\psi(\mathbf{x}^1) = \psi(\mathbf{x}^2)$ hold simultaneously (`bestPsi_fallthrough_iff_on_X`), yielding transitivity (`bestPsi_trans`).
 
 ## Source & Attribution
 
 - **Title**: *Efficient search strategies for constrained multiobjective blackbox optimization*
 - **Author(s)**: Sébastien Le Digabel, Antoine Lesage-Landry, Ludovic Salomon, Christophe Tribes
 - **Copyright**: Copyright © 2025 Sébastien Le Digabel, Antoine Lesage-Landry, Ludovic Salomon, Christophe Tribes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.02986 (`arXiv:2504.02986v1`, `arXiv:2504.02986v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2504.02986 (`arXiv:2504.02986v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 All definitions, lemmas, theorems, algorithms' mathematical invariants, and structural witnesses in
-`Papers/arxiv_2504_02986/` live inside `namespace Papers.arxiv_2504_02986` (exported via
-`Papers/arxiv_2504_02986.lean`) and are proved under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`) with zero external megatheorems and zero unproved conjecture or
-preprint hypotheses.
+`Papers/arxiv_2504_02986/` live inside `namespace Papers.arxiv_2504_02986` and are proved under
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems
+and zero unproved conjecture or preprint hypotheses.
 
 In Section 7 (*Computational experiments*), all mathematical definitions and invariants — the
 hypervolume indicator, removal of vectors dominated by the reference nadir point, approximated

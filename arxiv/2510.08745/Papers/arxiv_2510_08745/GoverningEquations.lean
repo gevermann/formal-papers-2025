@@ -18,11 +18,14 @@ import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.TangentCone.Prod
+import Mathlib.Analysis.Calculus.TangentCone.Real
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -33,14 +36,14 @@ import Mathlib.Tactic.Ring
 # Governing Two-Layer Hydrodynamic Equations, Pressure Gradients, and Non-Dimensionalization
 
 Formalization of the two-dimensional steady incompressible Navier–Stokes equations with
-depth-dependent viscosity (`\label{eq1}`–`\label{eq2}`), the
+depth-dependent viscosity (Eqs. (1)–(2)), the
 two-dimensional Brinkman–Forchheimer–extended Darcy equations with second-rank anisotropic
-permeability tensor (`\label{eq3}`–`\label{eq4}`), their unidirectional Couette–Poiseuille
-reduction (`\label{eq6}`–`\label{eq11}`), constancy of the axial pressure gradients via
-Schwarz's mixed-partial symmetry (`\label{eq12}`–`\label{eq13}`), the dimensional wall and
+permeability tensor (Eqs. (3)–(4)), their unidirectional Couette–Poiseuille
+reduction (Eqs. (10)–(15)), constancy of the axial pressure gradients via
+Schwarz's mixed-partial symmetry (Eqs. (16)–(17)), the dimensional wall and
 Ochoa–Tapia interface jump conditions,
-exact equivalence with the non-dimensional boundary value problem (`\label{nondim1}`–
-`\label{nondim6}`), and the interface stress-jump erratum counterexample
+exact equivalence with the non-dimensional boundary value problem (Eqs. (18)–(23)),
+and the interface stress-jump erratum counterexample
 from Sections 2–3 of Karmakar and Mandal (`arXiv:2510.08745v1`).
 
 ## Main declarations
@@ -48,49 +51,48 @@ from Sections 2–3 of Karmakar and Mandal (`arXiv:2510.08745v1`).
   viscosity `\mu_f(\hat{y}) = \mu [1 + A (\hat{y} - \lambda H)]`.
 - `fluidContinuity2D`, `fluidMomentum2DX`, `fluidMomentum2DY`, `porousContinuity2D`,
   `porousMomentum2D`: Full 2D continuity, variable-viscosity Navier–Stokes, and tensorial
-  Brinkman–Forchheimer–Darcy equations (`\label{eq1}`–`\label{eq4}`).
+  Brinkman–Forchheimer–Darcy equations (Eqs. (1)–(4)).
 - `fluidContinuity2D_unidirectional`, `fluidMomentum2D_unidirectional`,
   `porousContinuity2D_unidirectional`, `porousMomentum2D_unidirectional`: Reduction of the 2D
-  coupled system under unidirectional fully developed flow `\hat{v}_f = \hat{v}_p = 0` to Eqs.
-  `\label{eq6}`–`\label{eq11}`.
+  coupled system under unidirectional fully developed flow `\hat{v}_f = \hat{v}_p = 0` to
+  Eqs. (10)–(15).
 - `fluid_axial_pressure_grad_const`, `porous_axial_pressure_grad_const`: Proof via Schwarz's
   mixed-partial theorem (`ContDiffAt.isSymmSndFDerivAt`) that the axial pressure gradients
   `\partial \hat{P}_f / \partial \hat{x} = -\hat{Q}` and
-  `\partial \hat{P}_p / \partial \hat{x} = -G` are constant (`\label{eq8}`, `\label{eq12}`–
-  `\label{eq13}`).
+  `\partial \hat{P}_p / \partial \hat{x} = -G` are constant (Eq. (12), Eqs. (16)–(17)).
 - `dimFluidODE`, `dimPorousODE`, `dimBoundaryConds`, `nondimFluidODE`, `nondimPorousODE`,
   `nondimBoundaryConds`, `nondimBoundaryCondsPrinted`, `toNondimVel`, `toDimVel`,
   `channel_governing_system_iff_nondim`: Dimensional and non-dimensional ODE/boundary operators
-  (`\label{nondim1}`–`\label{nondim6}`) and exact scaling equivalences for any
+  (Eqs. (18)–(23)) and exact scaling equivalences for any
   `CompositePorousChannel`.
 - `erratum_nondim_stressJump_counterexample`: Concrete counterexample on benchmark Table 2
   parameters (`K = 1, \varphi = 0, Da = 0.01, \beta = 1 / 2`) demonstrating that the printed
-  non-dimensional stress jump `\beta d / \sqrt{Da}` in `\label{nondim5}` fails to match the
-  dimensional Ochoa–Tapia condition `\label{eqbcs4}`, whereas `\beta b / \sqrt{Da}` matches it
+  non-dimensional stress jump `\beta d / \sqrt{Da}` in Eq. (22) fails to match the
+  dimensional Ochoa–Tapia condition Eq. (9), whereas `\beta b / \sqrt{Da}` matches it
   identically.
 
 ## Source correspondence
-- `\label{eq1}`–`\label{eq2}`: `fluidContinuity2D`, `fluidMomentum2DX`, `fluidMomentum2DY`.
-- `\label{eq3}`–`\label{eq4}`: `porousContinuity2D`, `porousMomentum2D`.
-- `\label{eq5_viscosity}`: `dimViscosity`, `dimViscosity_def`, `dimViscosity_apply`,
+- Eqs. (1)–(2): `fluidContinuity2D`, `fluidMomentum2DX`, `fluidMomentum2DY`.
+- Eqs. (3)–(4): `porousContinuity2D`, `porousMomentum2D`.
+- Eq. (6): `dimViscosity`, `dimViscosity_def`, `dimViscosity_apply`,
   `dimViscosity_interface`, `dimViscosity_pos_of_Icc`.
-- `\label{eq6}`–`\label{eq11}`: `fluidContinuity2D_unidirectional`,
+- Eqs. (10)–(15): `fluidContinuity2D_unidirectional`,
   `fluidMomentum2D_unidirectional`, `porousContinuity2D_unidirectional`,
   `porousMomentum2D_unidirectional`.
-- `\label{eq12}`–`\label{eq13}`: `fluid_axial_pressure_grad_const`,
+- Eqs. (16)–(17): `fluid_axial_pressure_grad_const`,
   `porous_axial_pressure_grad_const`.
-- `\label{eqbcs1}`, `\label{nondim1}`–`\label{nondim6}`:
+- Eq. (7), Eqs. (18)–(23):
   `dimFluidODE`, `dimPorousODE`, `dimBoundaryConds`, `nondimFluidODE`, `nondimPorousODE`,
   `nondimBoundaryConds`, `dimFluidODE_iff_nondimFluidODE`, `dimPorousODE_iff_nondimPorousODE`,
   `dimBoundaryConds_iff_nondimBoundaryConds`, `channel_governing_system_iff_nondim`.
 
 ## Formalization Notes
-In `\label{nondim5}`, the source preprint prints `\beta d / \sqrt{Da} u_p` in place of
-`\beta b / \sqrt{Da} u_p` from the dimensional Ochoa–Tapia jump condition `\label{eqbcs4}`
+In Eq. (22), the source preprint prints `\beta d / \sqrt{Da} u_p` in place of
+`\beta b / \sqrt{Da} u_p` from the dimensional Ochoa–Tapia jump condition Eq. (9)
 (`erratum_nondim_stressJump_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Matrix
 
@@ -100,6 +102,7 @@ namespace Papers.arxiv_2510_08745
 
 /-- Depth-dependent Newtonian viscosity `\mu_f(\hat{y}) = \mu [1 + A (\hat{y} - \lambda H)]`
 in the upper free-fluid layer (`\lambda H \le \hat{y} \le H`). -/
+@[expose]
 def dimViscosity (mu A lam H yhat : ℝ) : ℝ :=
   mu * (1 + A * (yhat - lam * H))
 
@@ -140,6 +143,7 @@ theorem dimViscosity_pos_of_Icc {mu A lam H yhat : ℝ}
 
 /-- Two-dimensional incompressibility residual `\partial \hat{u}_f / \partial \hat{x} +
 \partial \hat{v}_f / \partial \hat{y}` in the clear-fluid layer. -/
+@[expose]
 noncomputable def fluidContinuity2D (uf vf : ℝ → ℝ → ℝ) (xhat yhat : ℝ) : ℝ :=
   deriv (fun x ↦ uf x yhat) xhat + deriv (fun y ↦ vf xhat y) yhat
 
@@ -152,6 +156,7 @@ theorem fluidContinuity2D_def (uf vf : ℝ → ℝ → ℝ) (xhat yhat : ℝ) :
 /-- Axial (`\hat{x}`) steady variable-viscosity Navier–Stokes momentum equation residual
 (`(\hat{V}_f \cdot \hat{\nabla})\hat{u}_f + (1/\rho_f)\partial_{\hat{x}}\hat{P}_f -
 (1/\rho_f)\hat{\nabla}\cdot(\mu_f(\hat{\nabla}\hat{V}_f + \hat{\nabla}\hat{V}_f^T))_x`). -/
+@[expose]
 noncomputable def fluidMomentum2DX
     (rhoF mu A lam H : ℝ) (uf vf Pf : ℝ → ℝ → ℝ) (xhat yhat : ℝ) : ℝ :=
   uf xhat yhat * deriv (fun x ↦ uf x yhat) xhat +
@@ -163,6 +168,7 @@ noncomputable def fluidMomentum2DX
          (deriv (fun s ↦ uf xhat s) y + deriv (fun t ↦ vf t y) xhat)) yhat)
 
 /-- Transverse (`\hat{y}`) steady variable-viscosity Navier–Stokes momentum equation residual. -/
+@[expose]
 noncomputable def fluidMomentum2DY
     (rhoF mu A lam H : ℝ) (uf vf Pf : ℝ → ℝ → ℝ) (xhat yhat : ℝ) : ℝ :=
   uf xhat yhat * deriv (fun x ↦ vf x yhat) xhat +
@@ -175,6 +181,7 @@ noncomputable def fluidMomentum2DY
 
 /-- Two-dimensional incompressibility residual `\partial \hat{u}_p / \partial \hat{x} +
 \partial \hat{v}_p / \partial \hat{y}` in the porous layer. -/
+@[expose]
 noncomputable def porousContinuity2D (up vp : ℝ → ℝ → ℝ) (xhat yhat : ℝ) : ℝ :=
   deriv (fun x ↦ up x yhat) xhat + deriv (fun y ↦ vp xhat y) yhat
 
@@ -182,6 +189,7 @@ noncomputable def porousContinuity2D (up vp : ℝ → ℝ → ℝ) (xhat yhat : 
 `-\hat{\nabla}\hat{P}_p + \mu_{\mathrm{eff}}\hat{\nabla}^2\hat{\mathbf{V}}_p -
 \mu \overline{\mathbf{K}}^{-1}\hat{\mathbf{V}}_p -
 c_F \rho_f \overline{\mathbf{K}}^{-1/2}|\hat{\mathbf{V}}_p|\hat{\mathbf{V}}_p`. -/
+@[expose]
 noncomputable def porousMomentum2D
     (K₁ K₂ φ mu muEff rhoF cF : ℝ) (up vp Pp : ℝ → ℝ → ℝ) (xhat yhat : ℝ) : Fin 2 → ℝ :=
   let vel : Fin 2 → ℝ := ![up xhat yhat, vp xhat yhat]
@@ -197,7 +205,7 @@ noncomputable def porousMomentum2D
   let forchDrag : Fin 2 → ℝ := invSqrtPermeabilityTensor K₁ K₂ φ *ᵥ (speed • vel)
   fun i ↦ -gradP i + muEff * lapV i - mu * darcyDrag i - cF * rhoF * forchDrag i
 
-/-! ### Unidirectional Flow Reduction (`\label{eq6}`–`\label{eq11}`) -/
+/-! ### Unidirectional Flow Reduction (Eqs. (10)–(15)) -/
 
 /-- Under unidirectional flow `\hat{v}_f = 0`, the 2D fluid continuity equation
 reduces to `\partial \hat{u}_f / \partial \hat{x} = 0`. -/
@@ -225,7 +233,7 @@ theorem porousContinuity2D_unidirectional (up : ℝ → ℝ → ℝ) (xhat yhat 
 
 /-- Under fully developed unidirectional nonnegative flow `\hat{u}_p(\hat{x}, \hat{y}) = u(\hat{y})
 \ge 0` and `\hat{v}_p = 0` with `0 < K₁` and `0 < K₂`, the 2D vector Brinkman–Forchheimer–Darcy
-equation reduces componentwise to Eqs. `\label{eq10}` and `\label{eq11}` with
+equation reduces componentwise to Eqs. (14) and (15) with
 anisotropy coefficients `a, b, c, d`. -/
 theorem porousMomentum2D_unidirectional
     {K₁ K₂ : ℝ} (hK₁ : 0 < K₁) (hK₂ : 0 < K₂)
@@ -269,111 +277,200 @@ theorem porousMomentum2D_unidirectional
 
 /-! ### Constant Axial Pressure Gradients via Schwarz's Mixed-Partial Symmetry -/
 
-private lemma deriv_fst_eq_fderiv {f : ℝ × ℝ → ℝ} (hf : Differentiable ℝ f) (x y : ℝ) :
-    deriv (fun t ↦ f (t, y)) x = fderiv ℝ f (x, y) ((1 : ℝ), (0 : ℝ)) := by
-  have hpath : HasDerivAt (fun t : ℝ ↦ (t, y)) ((1 : ℝ), (0 : ℝ)) x :=
-    (hasDerivAt_id' x).prodMk (hasDerivAt_const x y)
-  exact ((hf (x, y)).hasFDerivAt.comp_hasDerivAt x hpath).deriv
+private lemma hasDerivAt_fst_of_mem_strip {P : ℝ × ℝ → ℝ} {ylo yhi : ℝ}
+    (hP : ContDiffOn ℝ 2 P (Set.univ ×ˢ Set.Icc ylo yhi))
+    {x y : ℝ} (hy : y ∈ Set.Icc ylo yhi) :
+    HasDerivAt (fun t ↦ P (t, y))
+      (fderivWithin ℝ P (Set.univ ×ˢ Set.Icc ylo yhi) (x, y) ((1 : ℝ), (0 : ℝ))) x := by
+  have hdiff : HasFDerivWithinAt P
+      (fderivWithin ℝ P (Set.univ ×ˢ Set.Icc ylo yhi) (x, y))
+      (Set.univ ×ˢ Set.Icc ylo yhi) (x, y) :=
+    (hP.differentiableOn two_ne_zero (x, y) ⟨trivial, hy⟩).hasFDerivWithinAt
+  have hmem : ∀ᶠ (t : ℝ) in nhds x, (t, y) ∈ Set.univ ×ˢ Set.Icc ylo yhi :=
+    Filter.Eventually.of_forall fun _ ↦ ⟨trivial, hy⟩
+  have hcomp : HasDerivAt (P ∘ fun t : ℝ ↦ (t, y))
+      (fderivWithin ℝ P (Set.univ ×ˢ Set.Icc ylo yhi) (x, y) ((1 : ℝ), (0 : ℝ))) x :=
+    hdiff.comp_hasDerivAt x ((hasDerivAt_id' x).prodMk (hasDerivAt_const x y)) hmem
+  exact hcomp
 
-private lemma deriv_snd_eq_fderiv {f : ℝ × ℝ → ℝ} (hf : Differentiable ℝ f) (x y : ℝ) :
-    deriv (fun s ↦ f (x, s)) y = fderiv ℝ f (x, y) ((0 : ℝ), (1 : ℝ)) := by
-  have hpath : HasDerivAt (fun s : ℝ ↦ (x, s)) ((0 : ℝ), (1 : ℝ)) y :=
-    (hasDerivAt_const y x).prodMk (hasDerivAt_id' y)
-  exact ((hf (x, y)).hasFDerivAt.comp_hasDerivAt y hpath).deriv
-
-private lemma fderiv_apply_const {P : ℝ × ℝ → ℝ} (hP : ContDiff ℝ 2 P) (w q v : ℝ × ℝ) :
-    fderiv ℝ (fun r ↦ fderiv ℝ P r w) q v = fderiv ℝ (fderiv ℝ P) q v w := by
-  have hcomp :=
-    ((ContinuousLinearMap.apply ℝ ℝ w).hasFDerivAt.comp q
-      ((hP.fderiv_right (by decide)).differentiable one_ne_zero q).hasFDerivAt).fderiv
-  exact DFunLike.congr_fun hcomp v
-
-private lemma fderiv_comp_basis_fst
-    {f : ℝ × ℝ → ℝ} (hf2 : ContDiff ℝ 2 f) (w : ℝ × ℝ) (p : ℝ × ℝ) :
-    fderiv ℝ (fun q ↦ fderiv ℝ f q w) p ((1 : ℝ), (0 : ℝ)) =
-      deriv (fun t ↦ fderiv ℝ f (t, p.2) w) p.1 := by
-  have hf1 : Differentiable ℝ (fun q ↦ fderiv ℝ f q w) :=
-    ((ContinuousLinearMap.apply ℝ ℝ w).contDiff.comp (hf2.fderiv_right (by decide))).differentiable
-      one_ne_zero
-  exact (deriv_fst_eq_fderiv hf1 p.1 p.2).symm
-
-private lemma fderiv_comp_basis_snd
-    {f : ℝ × ℝ → ℝ} (hf2 : ContDiff ℝ 2 f) (w : ℝ × ℝ) (p : ℝ × ℝ) :
-    fderiv ℝ (fun q ↦ fderiv ℝ f q w) p ((0 : ℝ), (1 : ℝ)) =
-      deriv (fun s ↦ fderiv ℝ f (p.1, s) w) p.2 := by
-  have hf1 : Differentiable ℝ (fun q ↦ fderiv ℝ f q w) :=
-    ((ContinuousLinearMap.apply ℝ ℝ w).contDiff.comp (hf2.fderiv_right (by decide))).differentiable
-      one_ne_zero
-  exact (deriv_snd_eq_fderiv hf1 p.1 p.2).symm
+private lemma axial_grad_const_on_strip {ylo yhi : ℝ} (hstrip : ylo < yhi)
+    {P : ℝ × ℝ → ℝ} (hP : ContDiffOn ℝ 2 P (Set.univ ×ˢ Set.Icc ylo yhi))
+    (hxx_open : ∀ x : ℝ, ∀ y ∈ Set.Ioo ylo yhi,
+      deriv (fun t ↦ deriv (fun r ↦ P (r, y)) t) x = 0)
+    (hxy_open : ∀ x : ℝ, ∀ y ∈ Set.Ioo ylo yhi,
+      deriv (fun t ↦ deriv (fun s ↦ P (t, s)) y) x = 0) :
+    ∃ G : ℝ, ∀ x : ℝ, ∀ y ∈ Set.Icc ylo yhi, deriv (fun t ↦ P (t, y)) x = -G := by
+  let S : Set (ℝ × ℝ) := Set.univ ×ˢ Set.Icc ylo yhi
+  let U : Set (ℝ × ℝ) := Set.univ ×ˢ Set.Ioo ylo yhi
+  have hU_open : IsOpen U := isOpen_univ.prod isOpen_Ioo
+  have hUS : U ⊆ S := Set.prod_mono_right Set.Ioo_subset_Icc_self
+  have hS_ud : UniqueDiffOn ℝ S := UniqueDiffOn.prod uniqueDiffOn_univ (uniqueDiffOn_Icc hstrip)
+  let px : ℝ × ℝ → ℝ := fun q ↦ fderivWithin ℝ P S q ((1 : ℝ), (0 : ℝ))
+  have hP_fderiv : ContDiffOn ℝ 1 (fderivWithin ℝ P S) S :=
+    hP.fderivWithin hS_ud (by norm_num)
+  have hpx_cd : ContDiffOn ℝ 1 px S :=
+    (ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))).contDiff.comp_contDiffOn hP_fderiv
+  have hpx_cont : ContinuousOn px S := hpx_cd.continuousOn
+  have hP_cdAt : ∀ q ∈ U, ContDiffAt ℝ 2 P q := fun q hq ↦
+    hP.contDiffAt (mem_nhds_iff.mpr ⟨U, hUS, hU_open, hq⟩)
+  have hP_diffAt : ∀ q ∈ U, DifferentiableAt ℝ P q := fun q hq ↦
+    (hP_cdAt q hq).differentiableAt two_ne_zero
+  have hpx_eq_fderiv : ∀ q ∈ U, px q = fderiv ℝ P q ((1 : ℝ), (0 : ℝ)) := fun q hq ↦ by
+    simp only [px]
+    rw [(hP_diffAt q hq).fderivWithin (hS_ud q (hUS hq))]
+  have hpx_zero : ∀ q ∈ U, fderivWithin ℝ px U q = 0 := by
+    intro q hq
+    have hq_cd : ContDiffAt ℝ 2 P q := hP_cdAt q hq
+    have hev : px =ᶠ[nhds q] fun r ↦ fderiv ℝ P r ((1 : ℝ), (0 : ℝ)) :=
+      Filter.eventually_of_mem (hU_open.mem_nhds hq) fun r hr ↦ hpx_eq_fderiv r hr
+    have hpx_diffAt : DifferentiableAt ℝ px q :=
+      (hpx_cd.contDiffAt (Filter.mem_of_superset (hU_open.mem_nhds hq) hUS)).differentiableAt
+        one_ne_zero
+    rw [hpx_diffAt.fderivWithin (hU_open.uniqueDiffOn q hq), hev.fderiv_eq]
+    have hP_fderiv_cd : ContDiffAt ℝ 1 (fderiv ℝ P) q := hq_cd.fderiv_right (by norm_num)
+    have hf_diff : DifferentiableAt ℝ (fun r ↦ fderiv ℝ P r ((1 : ℝ), (0 : ℝ))) q :=
+      ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))).contDiff.contDiffAt.comp q
+        hP_fderiv_cd).differentiableAt one_ne_zero
+    have hg_diff : DifferentiableAt ℝ (fun r ↦ fderiv ℝ P r ((0 : ℝ), (1 : ℝ))) q :=
+      ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))).contDiff.contDiffAt.comp q
+        hP_fderiv_cd).differentiableAt one_ne_zero
+    have he1 : fderiv ℝ (fun r ↦ fderiv ℝ P r ((1 : ℝ), (0 : ℝ))) q ((1 : ℝ), (0 : ℝ)) = 0 := by
+      have hpath : HasDerivAt (fun t : ℝ ↦ (t, q.2)) ((1 : ℝ), (0 : ℝ)) q.1 :=
+        (hasDerivAt_id' q.1).prodMk (hasDerivAt_const q.1 q.2)
+      rw [← (hf_diff.hasFDerivAt.comp_hasDerivAt q.1 hpath).deriv]
+      have hfn : (fun t : ℝ ↦ fderiv ℝ P (t, q.2) ((1 : ℝ), (0 : ℝ))) =
+          fun t : ℝ ↦ deriv (fun r ↦ P (r, q.2)) t := by
+        ext t
+        have htq : (t, q.2) ∈ U := ⟨trivial, hq.2⟩
+        have hp_t : HasDerivAt (fun r : ℝ ↦ P (r, q.2))
+            (fderiv ℝ P (t, q.2) ((1 : ℝ), (0 : ℝ))) t :=
+          (hP_diffAt (t, q.2) htq).hasFDerivAt.comp_hasDerivAt t
+            ((hasDerivAt_id' t).prodMk (hasDerivAt_const t q.2))
+        exact hp_t.deriv.symm
+      change deriv (fun t ↦ fderiv ℝ P (t, q.2) ((1 : ℝ), (0 : ℝ))) q.1 = 0
+      rw [hfn]
+      exact hxx_open q.1 q.2 hq.2
+    have he2 : fderiv ℝ (fun r ↦ fderiv ℝ P r ((1 : ℝ), (0 : ℝ))) q ((0 : ℝ), (1 : ℝ)) = 0 := by
+      have happly1 :
+          fderiv ℝ (fun r ↦ fderiv ℝ P r ((1 : ℝ), (0 : ℝ))) q ((0 : ℝ), (1 : ℝ)) =
+            fderiv ℝ (fderiv ℝ P) q ((0 : ℝ), (1 : ℝ)) ((1 : ℝ), (0 : ℝ)) := by
+        have hcomp :=
+          ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))).hasFDerivAt.comp q
+            (hP_fderiv_cd.differentiableAt one_ne_zero).hasFDerivAt).fderiv
+        exact DFunLike.congr_fun hcomp ((0 : ℝ), (1 : ℝ))
+      have happly2 :
+          fderiv ℝ (fun r ↦ fderiv ℝ P r ((0 : ℝ), (1 : ℝ))) q ((1 : ℝ), (0 : ℝ)) =
+            fderiv ℝ (fderiv ℝ P) q ((1 : ℝ), (0 : ℝ)) ((0 : ℝ), (1 : ℝ)) := by
+        have hcomp :=
+          ((ContinuousLinearMap.apply ℝ ℝ ((0 : ℝ), (1 : ℝ))).hasFDerivAt.comp q
+            (hP_fderiv_cd.differentiableAt one_ne_zero).hasFDerivAt).fderiv
+        exact DFunLike.congr_fun hcomp ((1 : ℝ), (0 : ℝ))
+      have hsymm :
+          fderiv ℝ (fderiv ℝ P) q ((0 : ℝ), (1 : ℝ)) ((1 : ℝ), (0 : ℝ)) =
+            fderiv ℝ (fderiv ℝ P) q ((1 : ℝ), (0 : ℝ)) ((0 : ℝ), (1 : ℝ)) :=
+        hq_cd.isSymmSndFDerivAt minSmoothness_of_isRCLikeNormedField.le
+          ((0 : ℝ), (1 : ℝ)) ((1 : ℝ), (0 : ℝ))
+      rw [happly1, hsymm, ← happly2]
+      have hpath : HasDerivAt (fun t : ℝ ↦ (t, q.2)) ((1 : ℝ), (0 : ℝ)) q.1 :=
+        (hasDerivAt_id' q.1).prodMk (hasDerivAt_const q.1 q.2)
+      rw [← (hg_diff.hasFDerivAt.comp_hasDerivAt q.1 hpath).deriv]
+      have hfn : (fun t : ℝ ↦ fderiv ℝ P (t, q.2) ((0 : ℝ), (1 : ℝ))) =
+          fun t : ℝ ↦ deriv (fun s ↦ P (t, s)) q.2 := by
+        ext t
+        have htq : (t, q.2) ∈ U := ⟨trivial, hq.2⟩
+        have hp_t : HasDerivAt (fun s : ℝ ↦ P (t, s))
+            (fderiv ℝ P (t, q.2) ((0 : ℝ), (1 : ℝ))) q.2 :=
+          (hP_diffAt (t, q.2) htq).hasFDerivAt.comp_hasDerivAt q.2
+            ((hasDerivAt_const q.2 t).prodMk (hasDerivAt_id' q.2))
+        exact hp_t.deriv.symm
+      change deriv (fun t ↦ fderiv ℝ P (t, q.2) ((0 : ℝ), (1 : ℝ))) q.1 = 0
+      rw [hfn]
+      exact hxy_open q.1 q.2 hq.2
+    refine ContinuousLinearMap.ext fun ⟨u, w⟩ ↦ ?_
+    have hdecomp : (u, w) = u • ((1 : ℝ), (0 : ℝ)) + w • ((0 : ℝ), (1 : ℝ)) := by
+      ext <;> simp
+    rw [hdecomp, map_add, map_smul, map_smul, he1, he2]
+    simp
+  have hU_conv : Convex ℝ U := convex_univ.prod (convex_Ioo ylo yhi)
+  have hpx_diffOn_U : DifferentiableOn ℝ px U :=
+    (hpx_cd.mono hUS).differentiableOn one_ne_zero
+  let q₀ : ℝ × ℝ := ((0 : ℝ), (ylo + yhi) / 2)
+  have hq₀ : q₀ ∈ U := ⟨trivial, by dsimp only [q₀]; constructor <;> linarith⟩
+  have hconst_U : Set.EqOn px (fun _ ↦ px q₀) U := fun q hq ↦
+    hU_conv.is_const_of_fderivWithin_eq_zero hpx_diffOn_U hpx_zero hq hq₀
+  have hclos : S ⊆ closure U := by
+    rw [closure_prod_eq, closure_univ, closure_Ioo hstrip.ne]
+  have hconst_S : Set.EqOn px (fun _ ↦ px q₀) S :=
+    hconst_U.of_subset_closure hpx_cont continuousOn_const hUS hclos
+  refine ⟨-px q₀, fun x y hy ↦ ?_⟩
+  rw [(hasDerivAt_fst_of_mem_strip hP hy).deriv]
+  change px (x, y) = - -px q₀
+  rw [hconst_S ⟨trivial, hy⟩, neg_neg]
 
 /-- Constancy of the axial pressure gradient `\partial \hat{P}_f / \partial \hat{x} = -\hat{Q}` in
-the fluid layer: for any `C ^ 2` pressure field `\hat{P}_f : ℝ × ℝ → ℝ` whose transverse partial
-derivative vanishes and whose axial partial derivative is independent of `\hat{x}`
-(as forced by `\label{eq7}`), `\partial \hat{P}_f / \partial \hat{x}` is globally constant. -/
+the fluid layer (`\lambda H \le \hat{y} \le H`): for any pressure field `\hat{P}_f` that is `C ^ 2`
+on the physical fluid strip `ℝ × [\lambda H, H]`, whose transverse partial derivative vanishes on
+the interior strip `ℝ × (\lambda H, H)`, and whose axial partial derivative is independent of
+`\hat{x}`, `\partial \hat{P}_f / \partial \hat{x}` is constant across `ℝ × [\lambda H, H]`. -/
 theorem fluid_axial_pressure_grad_const
-    {Pf : ℝ × ℝ → ℝ} (hPf : ContDiff ℝ 2 Pf)
-    (hy_zero : ∀ x y : ℝ, deriv (fun s ↦ Pf (x, s)) y = 0)
-    (hx_indep : ∀ x₁ x₂ y : ℝ, deriv (fun t ↦ Pf (t, y)) x₁ = deriv (fun t ↦ Pf (t, y)) x₂) :
-    ∃ Qhat : ℝ, (∀ x y : ℝ, deriv (fun t ↦ Pf (t, y)) x = -Qhat) ∧
-      (∀ x y : ℝ, Pf (x, y) = -Qhat * x + Pf (0, 0)) := by
-  have hdiff1 : Differentiable ℝ Pf := hPf.differentiable two_ne_zero
-  set Qhat : ℝ := -deriv (fun t ↦ Pf (t, 0)) 0
-  have hpx_eq : ∀ x y : ℝ, deriv (fun t ↦ Pf (t, y)) x = -Qhat := by
-    intro x y
-    rw [hx_indep x 0 y]
-    have hxy_swap :
-        deriv (fun t ↦ Pf (t, y)) 0 = deriv (fun t ↦ Pf (t, 0)) 0 := by
-      let px : ℝ × ℝ → ℝ := fun q ↦ fderiv ℝ Pf q ((1 : ℝ), (0 : ℝ))
-      have hpx_diff : Differentiable ℝ px :=
-        ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))).contDiff.comp
-          (hPf.fderiv_right (by decide))).differentiable one_ne_zero
-      have hpx_fderiv : ∀ q : ℝ × ℝ, fderiv ℝ px q = 0 := by
-        intro q
-        have hsymm :
-            fderiv ℝ (fderiv ℝ Pf) q ((0 : ℝ), (1 : ℝ)) ((1 : ℝ), (0 : ℝ)) =
-            fderiv ℝ (fderiv ℝ Pf) q ((1 : ℝ), (0 : ℝ)) ((0 : ℝ), (1 : ℝ)) :=
-          (hPf.contDiffAt (x := q)).isSymmSndFDerivAt minSmoothness_of_isRCLikeNormedField.le
-            ((0 : ℝ), (1 : ℝ)) ((1 : ℝ), (0 : ℝ))
-        have he1 : fderiv ℝ px q ((1 : ℝ), (0 : ℝ)) = 0 := by
-          rw [← deriv_fst_eq_fderiv hpx_diff q.1 q.2]
-          have hconst_x : ∀ t : ℝ, px (t, q.2) = px (0, q.2) := fun t ↦ by
-            simpa only [px, ← deriv_fst_eq_fderiv hdiff1] using hx_indep t 0 q.2
-          simp [hconst_x]
-        have he2 : fderiv ℝ px q ((0 : ℝ), (1 : ℝ)) = 0 := by
-          rw [fderiv_apply_const hPf ((1 : ℝ), (0 : ℝ)) q ((0 : ℝ), (1 : ℝ)), hsymm,
-            ← fderiv_apply_const hPf ((0 : ℝ), (1 : ℝ)) q ((1 : ℝ), (0 : ℝ)),
-            fderiv_comp_basis_fst hPf ((0 : ℝ), (1 : ℝ)) q]
-          have hpy0 : ∀ t : ℝ, fderiv ℝ Pf (t, q.2) ((0 : ℝ), (1 : ℝ)) = 0 := fun t ↦ by
-            rw [← deriv_snd_eq_fderiv hdiff1 t q.2]
-            exact hy_zero t q.2
-          simp [hpy0]
-        refine ContinuousLinearMap.ext fun ⟨u, w⟩ ↦ ?_
-        have hdecomp : (u, w) = u • ((1 : ℝ), (0 : ℝ)) + w • ((0 : ℝ), (1 : ℝ)) := by
-          ext <;> simp
-        rw [hdecomp, map_add, map_smul, map_smul, he1, he2]
-        simp
-      have hconst := is_const_of_fderiv_eq_zero hpx_diff hpx_fderiv (0, y) (0, 0)
-      simpa only [px, ← deriv_fst_eq_fderiv hdiff1] using hconst
-    rw [hxy_swap]
-    ring
-  refine ⟨Qhat, hpx_eq, fun x y ↦ ?_⟩
-  have hpy_const : Pf (x, y) = Pf (x, 0) :=
-    is_const_of_deriv_eq_zero
-      (hdiff1.comp ((differentiable_const x).prodMk differentiable_id))
-      (fun s ↦ hy_zero x s) y 0
+    {lam H : ℝ} (hstrip : lam * H < H)
+    {Pf : ℝ × ℝ → ℝ} (hPf : ContDiffOn ℝ 2 Pf (Set.univ ×ˢ Set.Icc (lam * H) H))
+    (hy_zero : ∀ x : ℝ, ∀ y ∈ Set.Ioo (lam * H) H, deriv (fun s ↦ Pf (x, s)) y = 0)
+    (hx_indep : ∀ x₁ x₂ : ℝ, ∀ y ∈ Set.Ioo (lam * H) H,
+      deriv (fun t ↦ Pf (t, y)) x₁ = deriv (fun t ↦ Pf (t, y)) x₂) :
+    ∃ Qhat : ℝ,
+      (∀ x : ℝ, ∀ y ∈ Set.Icc (lam * H) H, deriv (fun t ↦ Pf (t, y)) x = -Qhat) ∧
+      (∀ x : ℝ, ∀ y ∈ Set.Icc (lam * H) H, Pf (x, y) = -Qhat * x + Pf (0, lam * H)) := by
+  have hxx_open : ∀ x : ℝ, ∀ y ∈ Set.Ioo (lam * H) H,
+      deriv (fun t ↦ deriv (fun r ↦ Pf (r, y)) t) x = 0 := by
+    intro x y hy
+    have hconst : (fun t ↦ deriv (fun r ↦ Pf (r, y)) t) =
+        fun _ ↦ deriv (fun r ↦ Pf (r, y)) 0 := by
+      ext t; exact hx_indep t 0 y hy
+    rw [hconst]; simp
+  have hxy_open : ∀ x : ℝ, ∀ y ∈ Set.Ioo (lam * H) H,
+      deriv (fun t ↦ deriv (fun s ↦ Pf (t, s)) y) x = 0 := by
+    intro x y hy
+    have hzero : (fun t ↦ deriv (fun s ↦ Pf (t, s)) y) = fun _ ↦ (0 : ℝ) := by
+      ext t; exact hy_zero t y hy
+    rw [hzero]; simp
+  obtain ⟨Qhat, hpx_eq⟩ := axial_grad_const_on_strip hstrip hPf hxx_open hxy_open
+  refine ⟨Qhat, hpx_eq, fun x y hy ↦ ?_⟩
+  have hpy_const : Pf (x, y) = Pf (x, lam * H) := by
+    have hcont : ContinuousOn (fun s ↦ Pf (x, s)) (Set.Icc (lam * H) H) :=
+      hPf.continuousOn.comp
+        (Continuous.continuousOn (continuous_const.prodMk continuous_id))
+        (fun s hs ↦ ⟨trivial, hs⟩)
+    have hdiff_open : DifferentiableOn ℝ (fun s ↦ Pf (x, s)) (Set.Ioo (lam * H) H) := by
+      intro s hs
+      have hcdAt : ContDiffAt ℝ 2 Pf (x, s) :=
+        hPf.contDiffAt (mem_nhds_iff.mpr ⟨Set.univ ×ˢ Set.Ioo (lam * H) H,
+          Set.prod_mono_right Set.Ioo_subset_Icc_self,
+          isOpen_univ.prod isOpen_Ioo, ⟨trivial, hs⟩⟩)
+      exact ((hcdAt.differentiableAt two_ne_zero).comp s
+        ((differentiableAt_const x).prodMk differentiableAt_id)).differentiableWithinAt
+    have hmono := monotoneOn_of_deriv_nonneg (convex_Icc (lam * H) H) hcont
+      (by rw [interior_Icc]; exact hdiff_open)
+      fun s hs ↦ by rw [interior_Icc] at hs; rw [hy_zero x s hs]
+    have hanti := antitoneOn_of_deriv_nonpos (convex_Icc (lam * H) H) hcont
+      (by rw [interior_Icc]; exact hdiff_open)
+      fun s hs ↦ by rw [interior_Icc] at hs; rw [hy_zero x s hs]
+    exact le_antisymm (hanti ⟨le_rfl, hstrip.le⟩ hy hy.1) (hmono ⟨le_rfl, hstrip.le⟩ hy hy.1)
   rw [hpy_const]
-  have hline : Differentiable ℝ (fun t : ℝ ↦ Pf (t, 0) + Qhat * t) :=
-    (hdiff1.comp (differentiable_id.prodMk (differentiable_const 0))).add
-      (differentiable_id.const_mul Qhat)
-  have hline_deriv : ∀ t : ℝ, deriv (fun s : ℝ ↦ Pf (s, 0) + Qhat * s) t = 0 := by
+  have hline : Differentiable ℝ (fun t : ℝ ↦ Pf (t, lam * H) + Qhat * t) := by
     intro t
-    have hd1 : HasDerivAt (fun s : ℝ ↦ Pf (s, 0)) (-Qhat) t := by
-      have hdiff_t : DifferentiableAt ℝ (fun s : ℝ ↦ Pf (s, 0)) t :=
-        (hdiff1.comp (differentiable_id.prodMk (differentiable_const 0))) t
-      simpa only [hpx_eq t 0] using hdiff_t.hasDerivAt
+    have h_lam : lam * H ∈ Set.Icc (lam * H) H := ⟨le_rfl, hstrip.le⟩
+    exact (hasDerivAt_fst_of_mem_strip hPf h_lam).differentiableAt.add
+      (differentiableAt_id.const_mul Qhat)
+  have hline_deriv : ∀ t : ℝ, deriv (fun s : ℝ ↦ Pf (s, lam * H) + Qhat * s) t = 0 := by
+    intro t
+    have h_lam : lam * H ∈ Set.Icc (lam * H) H := ⟨le_rfl, hstrip.le⟩
+    have hd1 : HasDerivAt (fun s : ℝ ↦ Pf (s, lam * H)) (-Qhat) t := by
+      have hd := hasDerivAt_fst_of_mem_strip hPf h_lam (x := t)
+      rwa [← hd.deriv, hpx_eq t (lam * H) h_lam] at hd
     have hd2 : HasDerivAt (fun s : ℝ ↦ Qhat * s) (Qhat * 1) t :=
       (hasDerivAt_id' t).const_mul Qhat
-    have hsum : HasDerivAt (fun s : ℝ ↦ Pf (s, 0) + Qhat * s) (-Qhat + Qhat * 1) t :=
+    have hsum : HasDerivAt (fun s : ℝ ↦ Pf (s, lam * H) + Qhat * s) (-Qhat + Qhat * 1) t :=
       hd1.add hd2
     rw [hsum.deriv]
     ring
@@ -382,101 +479,59 @@ theorem fluid_axial_pressure_grad_const
   linarith
 
 /-- Constancy of the axial pressure gradient `\partial \hat{P}_p / \partial \hat{x} = -G` in
-the anisotropic porous layer (`\label{eq12}`–`\label{eq13}`): for any `C ^ 2` pressure field
-`\hat{P}_p : ℝ × ℝ → ℝ` and unidirectional velocity profile `u : ℝ → ℝ` satisfying the porous
-longitudinal and transverse momentum equations (`\label{eq10}`–`\label{eq11}`), both mixed
-second derivatives `\partial_{\hat{x}}^2 \hat{P}_p` and `\partial_{\hat{y}}\partial_{\hat{x}}
-\hat{P}_p` vanish (`\label{eq12}`–`\label{eq13}`), so `\partial \hat{P}_p / \partial \hat{x}`
-is globally constant. -/
+the anisotropic porous layer (`0 \le \hat{y} \le \lambda H`, Eqs. (16)–(17)): for
+any pressure field `\hat{P}_p` that is `C ^ 2` on the physical porous strip `ℝ × [0, \lambda H]`
+and any unidirectional velocity profile `u : ℝ → ℝ` satisfying the porous longitudinal and
+transverse momentum equations (Eqs. (14)–(15)) on the interior `ℝ × (0, \lambda H)`,
+both second derivatives `\partial_{\hat{x}}^2 \hat{P}_p` and
+`\partial_{\hat{y}}\partial_{\hat{x}} \hat{P}_p` vanish (Eqs. (16)–(17)), and
+`\partial \hat{P}_p / \partial \hat{x}` is constant across the strip `ℝ × [0, \lambda H]`. -/
 theorem porous_axial_pressure_grad_const
-    {Pp : ℝ × ℝ → ℝ} (hPp : ContDiff ℝ 2 Pp)
+    {lam H : ℝ} (hpos : 0 < lam * H)
+    {Pp : ℝ × ℝ → ℝ} (hPp : ContDiffOn ℝ 2 Pp (Set.univ ×ˢ Set.Icc 0 (lam * H)))
     (muEff mu a b c d K₁ rhoF cF : ℝ) (u : ℝ → ℝ)
-    (hmomX : ∀ x y : ℝ,
+    (hmomX : ∀ x : ℝ, ∀ y ∈ Set.Ioo 0 (lam * H),
       -deriv (fun t ↦ Pp (t, y)) x + muEff * deriv (deriv u) y -
         (mu * a / K₁) * u y - (rhoF * cF * b / Real.sqrt K₁) * u y ^ 2 = 0)
-    (hmomY : ∀ x y : ℝ,
+    (hmomY : ∀ x : ℝ, ∀ y ∈ Set.Ioo 0 (lam * H),
       -deriv (fun s ↦ Pp (x, s)) y - (mu * c / K₁) * u y -
         (rhoF * cF * d / Real.sqrt K₁) * u y ^ 2 = 0) :
-    (∀ x y : ℝ, deriv (fun t ↦ deriv (fun r ↦ Pp (r, y)) t) x = 0) ∧
-    (∀ x y : ℝ, deriv (fun s ↦ deriv (fun r ↦ Pp (r, s)) x) y = 0) ∧
-    (∃ G : ℝ, ∀ x y : ℝ, deriv (fun t ↦ Pp (t, y)) x = -G) := by
-  have hdiff1 : Differentiable ℝ Pp := hPp.differentiable two_ne_zero
-  have hpx_formula : ∀ x y : ℝ,
-      deriv (fun t ↦ Pp (t, y)) x =
-        muEff * deriv (deriv u) y - (mu * a / K₁) * u y -
-          (rhoF * cF * b / Real.sqrt K₁) * u y ^ 2 := fun x y ↦ by
-    linarith [hmomX x y]
-  have hpy_formula : ∀ x y : ℝ,
-      deriv (fun s ↦ Pp (x, s)) y =
-        -(mu * c / K₁) * u y - (rhoF * cF * d / Real.sqrt K₁) * u y ^ 2 := fun x y ↦ by
-    linarith [hmomY x y]
-  have hxx : ∀ x y : ℝ, deriv (fun t ↦ deriv (fun r ↦ Pp (r, y)) t) x = 0 := by
-    intro x y
+    (∀ x : ℝ, ∀ y ∈ Set.Icc 0 (lam * H),
+      deriv (fun t ↦ deriv (fun r ↦ Pp (r, y)) t) x = 0) ∧
+    (∀ x : ℝ, ∀ y ∈ Set.Ioo 0 (lam * H),
+      deriv (fun s ↦ deriv (fun r ↦ Pp (r, s)) x) y = 0) ∧
+    (∃ G : ℝ, ∀ x : ℝ, ∀ y ∈ Set.Icc 0 (lam * H), deriv (fun t ↦ Pp (t, y)) x = -G) := by
+  have hxx_open : ∀ x : ℝ, ∀ y ∈ Set.Ioo 0 (lam * H),
+      deriv (fun t ↦ deriv (fun r ↦ Pp (r, y)) t) x = 0 := by
+    intro x y hy
     have hconst : (fun t ↦ deriv (fun r ↦ Pp (r, y)) t) =
         fun _ ↦ muEff * deriv (deriv u) y - (mu * a / K₁) * u y -
           (rhoF * cF * b / Real.sqrt K₁) * u y ^ 2 := by
-      ext t; exact hpx_formula t y
-    rw [hconst]
-    simp
-  have hxy_symm : ∀ x y : ℝ,
-      deriv (fun s ↦ deriv (fun r ↦ Pp (r, s)) x) y =
-        deriv (fun t ↦ deriv (fun s ↦ Pp (t, s)) y) x := by
-    intro x y
-    have hlhs_fn : (fun s ↦ deriv (fun r ↦ Pp (r, s)) x) =
-        fun s ↦ fderiv ℝ Pp (x, s) ((1 : ℝ), (0 : ℝ)) := by
-      ext s; exact deriv_fst_eq_fderiv hdiff1 x s
-    have hrhs_fn : (fun t ↦ deriv (fun s ↦ Pp (t, s)) y) =
-        fun t ↦ fderiv ℝ Pp (t, y) ((0 : ℝ), (1 : ℝ)) := by
-      ext t; exact deriv_snd_eq_fderiv hdiff1 t y
-    rw [hlhs_fn, hrhs_fn, ← fderiv_comp_basis_snd hPp ((1 : ℝ), (0 : ℝ)) (x, y),
-      ← fderiv_comp_basis_fst hPp ((0 : ℝ), (1 : ℝ)) (x, y),
-      fderiv_apply_const hPp ((1 : ℝ), (0 : ℝ)) (x, y) ((0 : ℝ), (1 : ℝ)),
-      fderiv_apply_const hPp ((0 : ℝ), (1 : ℝ)) (x, y) ((1 : ℝ), (0 : ℝ))]
-    exact (hPp.contDiffAt (x := (x, y))).isSymmSndFDerivAt minSmoothness_of_isRCLikeNormedField.le
-      ((0 : ℝ), (1 : ℝ)) ((1 : ℝ), (0 : ℝ))
-  have hyx : ∀ x y : ℝ, deriv (fun s ↦ deriv (fun r ↦ Pp (r, s)) x) y = 0 := by
-    intro x y
-    rw [hxy_symm x y]
+      ext t; linarith [hmomX t y hy]
+    rw [hconst]; simp
+  have hxy_open : ∀ x : ℝ, ∀ y ∈ Set.Ioo 0 (lam * H),
+      deriv (fun t ↦ deriv (fun s ↦ Pp (t, s)) y) x = 0 := by
+    intro x y hy
     have hconst : (fun t ↦ deriv (fun s ↦ Pp (t, s)) y) =
         fun _ ↦ -(mu * c / K₁) * u y - (rhoF * cF * d / Real.sqrt K₁) * u y ^ 2 := by
-      ext t; exact hpy_formula t y
-    rw [hconst]
-    simp
-  refine ⟨hxx, hyx, ?_⟩
-  let px : ℝ × ℝ → ℝ := fun q ↦ fderiv ℝ Pp q ((1 : ℝ), (0 : ℝ))
-  have hpx_diff : Differentiable ℝ px :=
-    ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : ℝ))).contDiff.comp
-      (hPp.fderiv_right (by decide))).differentiable one_ne_zero
-  have hpx_zero : ∀ q : ℝ × ℝ, fderiv ℝ px q = 0 := by
-    intro q
-    have he1 : fderiv ℝ px q ((1 : ℝ), (0 : ℝ)) = 0 := by
-      rw [← deriv_fst_eq_fderiv hpx_diff q.1 q.2]
-      have hfn : (fun t ↦ px (t, q.2)) = fun t ↦ deriv (fun r ↦ Pp (r, q.2)) t := by
-        ext t; exact (deriv_fst_eq_fderiv hdiff1 t q.2).symm
-      rw [hfn]
-      exact hxx q.1 q.2
-    have he2 : fderiv ℝ px q ((0 : ℝ), (1 : ℝ)) = 0 := by
-      rw [← deriv_snd_eq_fderiv hpx_diff q.1 q.2]
-      have hfn : (fun s ↦ px (q.1, s)) = fun s ↦ deriv (fun r ↦ Pp (r, s)) q.1 := by
-        ext s; exact (deriv_fst_eq_fderiv hdiff1 q.1 s).symm
-      rw [hfn]
-      exact hyx q.1 q.2
-    refine ContinuousLinearMap.ext fun ⟨u₁, u₂⟩ ↦ ?_
-    have hdecomp : (u₁, u₂) = u₁ • ((1 : ℝ), (0 : ℝ)) + u₂ • ((0 : ℝ), (1 : ℝ)) := by
-      ext <;> simp
-    rw [hdecomp, map_add, map_smul, map_smul, he1, he2]
-    simp
-  refine ⟨-px (0, 0), fun x y ↦ ?_⟩
-  have hconst := is_const_of_fderiv_eq_zero hpx_diff hpx_zero (x, y) (0, 0)
-  rw [deriv_fst_eq_fderiv hdiff1 x y]
-  change px (x, y) = - -px (0, 0)
-  rw [hconst, neg_neg]
+      ext t; linarith [hmomY t y hy]
+    rw [hconst]; simp
+  obtain ⟨G, hpx_eq⟩ := axial_grad_const_on_strip hpos hPp hxx_open hxy_open
+  refine ⟨fun x y hy ↦ ?_, fun x y hy ↦ ?_, G, hpx_eq⟩
+  · have hconst : (fun t ↦ deriv (fun r ↦ Pp (r, y)) t) = fun _ ↦ -G := by
+      ext t; exact hpx_eq t y hy
+    rw [hconst]; simp
+  · have hconst_loc : (fun s ↦ deriv (fun r ↦ Pp (r, s)) x) =ᶠ[nhds y] fun _ ↦ -G :=
+      Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hy) fun s hs ↦
+        hpx_eq x s ⟨hs.1.le, hs.2.le⟩
+    rw [hconst_loc.deriv_eq]; simp
 
 /-! ### Dimensional and Non-Dimensional Governing Systems & Erratum 1 -/
 
-/-- Dimensional fluid-layer differential operator (`\label{eq7}` with `\partial \hat{P}_f /
+/-- Dimensional fluid-layer differential operator (Eq. (11) with `\partial \hat{P}_f /
 \partial \hat{x} = -\hat{Q}`):
 `\hat{Q} + d/d\hat{y} (\mu_f(\hat{y}) d\hat{u}_f / d\hat{y})`. -/
+@[expose]
 noncomputable def dimFluidODE (mu A lam H Qhat : ℝ) (uf : ℝ → ℝ) (yhat : ℝ) : ℝ :=
   Qhat + deriv (fun y ↦ dimViscosity mu A lam H y * deriv uf y) yhat
 
@@ -486,10 +541,11 @@ theorem dimFluidODE_def (mu A lam H Qhat : ℝ) (uf : ℝ → ℝ) (yhat : ℝ) 
       Qhat + deriv (fun y ↦ dimViscosity mu A lam H y * deriv uf y) yhat :=
   rfl
 
-/-- Dimensional porous-layer Brinkman–Forchheimer–Darcy differential operator (`\label{eq10}` with
+/-- Dimensional porous-layer Brinkman–Forchheimer–Darcy differential operator (Eq. (14) with
 `\partial \hat{P}_p / \partial \hat{x} = -G`):
 `G + \mu_{\mathrm{eff}} d^2\hat{u}_p / d\hat{y}^2 - (\mu a / K₁)\hat{u}_p -
 (\rho_f c_F b / \sqrt{K₁})\hat{u}_p^2`. -/
+@[expose]
 noncomputable def dimPorousODE
     (G muEff mu a b K₁ rhoF cF : ℝ) (up : ℝ → ℝ) (yhat : ℝ) : ℝ :=
   G + muEff * deriv (deriv up) yhat - (mu * a / K₁) * up yhat -
@@ -503,6 +559,7 @@ theorem dimPorousODE_def (G muEff mu a b K₁ rhoF cF : ℝ) (up : ℝ → ℝ) 
   rfl
 
 /-- Dimensional wall and Ochoa–Tapia interface boundary conditions. -/
+@[expose]
 noncomputable def dimBoundaryConds
     (H lam Uhat muEff mu A beta b K₁ : ℝ) (uf up : ℝ → ℝ) : Prop :=
   uf H = Uhat ∧
@@ -524,6 +581,7 @@ theorem dimBoundaryConds_def
 
 /-- Non-dimensional fluid-layer differential operator:
 `d/dy ((1 + f (y - \lambda)) du_f / dy) + Q`. -/
+@[expose]
 noncomputable def nondimFluidODE (f lam Q : ℝ) (uf : ℝ → ℝ) (y : ℝ) : ℝ :=
   deriv (fun t ↦ (1 + f * (t - lam)) * deriv uf t) y + Q
 
@@ -535,6 +593,7 @@ theorem nondimFluidODE_def (f lam Q : ℝ) (uf : ℝ → ℝ) (y : ℝ) :
 
 /-- Non-dimensional porous-layer differential operator:
 `1 + M d^2 u_p / dy^2 - \epsilon^2 a u_p - F b \epsilon u_p^2`. -/
+@[expose]
 noncomputable def nondimPorousODE (M a F b ε : ℝ) (up : ℝ → ℝ) (y : ℝ) : ℝ :=
   1 + M * deriv (deriv up) y - ε ^ 2 * a * up y - F * b * ε * up y ^ 2
 
@@ -544,9 +603,10 @@ theorem nondimPorousODE_def (M a F b ε : ℝ) (up : ℝ → ℝ) (y : ℝ) :
       1 + M * deriv (deriv up) y - ε ^ 2 * a * up y - F * b * ε * up y ^ 2 :=
   rfl
 
-/-- Repaired non-dimensional Ochoa–Tapia interface stress-jump condition (`\label{nondim5}`
-corrected from `\label{eqbcs4}`):
+/-- Repaired non-dimensional Ochoa–Tapia interface stress-jump condition (Eq. (22)
+corrected from Eq. (9)):
 `M du_p / dy - [1 + f (y - \lambda)] du_f / dy = (\beta b / \sqrt{Da}) u_p` at `y = \lambda`. -/
+@[expose]
 noncomputable def nondimStressJumpRepaired
     (M f lam beta b Da : ℝ) (uf up : ℝ → ℝ) (y : ℝ) : Prop :=
   M * deriv up y - (1 + f * (y - lam)) * deriv uf y = (beta * b / Real.sqrt Da) * up y
@@ -558,9 +618,10 @@ theorem nondimStressJumpRepaired_def
       M * deriv up y - (1 + f * (y - lam)) * deriv uf y = (beta * b / Real.sqrt Da) * up y :=
   Iff.rfl
 
-/-- Literal printed non-dimensional interface stress-jump condition in `\label{nondim5}` with
+/-- Literal printed non-dimensional interface stress-jump condition in Eq. (22) with
 transverse factor `d` in place of axial factor `b`:
 `M du_p / dy - [1 + f (y - \lambda)] du_f / dy = (\beta d / \sqrt{Da}) u_p`. -/
+@[expose]
 noncomputable def nondimStressJumpPrinted
     (M f lam beta d Da : ℝ) (uf up : ℝ → ℝ) (y : ℝ) : Prop :=
   M * deriv up y - (1 + f * (y - lam)) * deriv uf y = (beta * d / Real.sqrt Da) * up y
@@ -572,8 +633,8 @@ theorem nondimStressJumpPrinted_def
       M * deriv up y - (1 + f * (y - lam)) * deriv uf y = (beta * d / Real.sqrt Da) * up y :=
   Iff.rfl
 
-/-- Repaired non-dimensional wall and interface boundary conditions (`\label{nondim4}`–
-`\label{nondim6}`). -/
+/-- Repaired non-dimensional wall and interface boundary conditions (Eqs. (21)–(23)). -/
+@[expose]
 noncomputable def nondimBoundaryConds
     (U lam M f beta b Da : ℝ) (uf up : ℝ → ℝ) : Prop :=
   uf 1 = U ∧
@@ -591,8 +652,8 @@ theorem nondimBoundaryConds_def
       up 0 = 0 :=
   Iff.rfl
 
-/-- Literal printed non-dimensional wall and interface boundary conditions (`\label{nondim4}`–
-`\label{nondim6}`). -/
+/-- Literal printed non-dimensional wall and interface boundary conditions (Eqs. (21)–(23)). -/
+@[expose]
 noncomputable def nondimBoundaryCondsPrinted
     (U lam M f beta d Da : ℝ) (uf up : ℝ → ℝ) : Prop :=
   uf 1 = U ∧
@@ -612,6 +673,7 @@ theorem nondimBoundaryCondsPrinted_def
 
 /-- Non-dimensional velocity scaling map:
 `u(y) = \hat{u}(H y) / (G H^2 / \mu)`. -/
+@[expose]
 noncomputable def toNondimVel (G H mu : ℝ) (uhat : ℝ → ℝ) (y : ℝ) : ℝ :=
   uhat (H * y) / (G * H ^ 2 / mu)
 
@@ -622,6 +684,7 @@ theorem toNondimVel_def (G H mu : ℝ) (uhat : ℝ → ℝ) (y : ℝ) :
 
 /-- Dimensional velocity reconstruction map:
 `\hat{u}(\hat{y}) = (G H^2 / \mu) u(\hat{y} / H)`. -/
+@[expose]
 noncomputable def toDimVel (G H mu : ℝ) (u : ℝ → ℝ) (yhat : ℝ) : ℝ :=
   (G * H ^ 2 / mu) * u (yhat / H)
 
@@ -757,7 +820,7 @@ theorem dimPorousODE_iff_nondimPorousODE (ch : CompositePorousChannel)
 
 /-- Equivalence between the dimensional boundary/Ochoa–Tapia interface conditions and the
 repaired non-dimensional boundary/interface conditions
-(`\label{nondim4}`–`\label{nondim6}`) for any `CompositePorousChannel`. -/
+(Eqs. (21)–(23)) for any `CompositePorousChannel`. -/
 theorem dimBoundaryConds_iff_nondimBoundaryConds (ch : CompositePorousChannel)
     (ufhat uphat : ℝ → ℝ) :
     dimBoundaryConds ch.H ch.lam ch.Uhat ch.muEff ch.mu ch.A ch.beta ch.coeffB ch.K₁ ufhat uphat ↔
@@ -846,8 +909,8 @@ theorem channel_governing_system_iff_nondim (ch : CompositePorousChannel)
      nondimBoundaryConds ch.upperPlateVel ch.lam ch.viscosityRatio ch.viscosityGradParam
        ch.beta ch.coeffB ch.darcyNumber
        (toNondimVel ch.G ch.H ch.mu ufhat) (toNondimVel ch.G ch.H ch.mu uphat)) := by
-  simp only [dimFluidODE_iff_nondimFluidODE, dimPorousODE_iff_nondimPorousODE,
-    dimBoundaryConds_iff_nondimBoundaryConds]
+  simp only [dimFluidODE_iff_nondimFluidODE ch, dimPorousODE_iff_nondimPorousODE ch,
+    dimBoundaryConds_iff_nondimBoundaryConds ch]
 
 /-- **Erratum 1 counterexample**: On the benchmark Table 2 Scenario 1 Case 2
 channel (`K = 1, \varphi = 0, Da = 0.01`) equipped with stress-jump parameter `\beta = 1 / 2` and
@@ -928,5 +991,11 @@ theorem erratum_nondim_stressJump_counterexample :
     at hjump_print
   simp only [up, hlam] at hjump_print
   norm_num at hjump_print
+
+attribute [nolint defsWithUnderscore]
+  dimViscosity fluidContinuity2D fluidMomentum2DX fluidMomentum2DY porousContinuity2D
+  porousMomentum2D dimFluidODE dimPorousODE dimBoundaryConds nondimFluidODE nondimPorousODE
+  nondimStressJumpRepaired nondimStressJumpPrinted nondimBoundaryConds nondimBoundaryCondsPrinted
+  toNondimVel toDimVel
 
 end Papers.arxiv_2510_08745

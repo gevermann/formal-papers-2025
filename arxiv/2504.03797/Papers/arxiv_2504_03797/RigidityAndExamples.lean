@@ -11,6 +11,8 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.ModelTheory.SequentialTheory.FirstOrderZFC
+public import PaperLib.ModelTheory.SequentialTheory.ZFCModels
 public import PaperLib.SetTheory.CumulativeHierarchy.Reflection
 public import PaperLib.SetTheory.CumulativeHierarchy.VonNeumannModels
 public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
@@ -44,31 +46,36 @@ This module formalizes Section 5, Section 6.1, and the corresponding Appendix cl
      `locallyDiscrete_modification_iff` (`Nonempty (θ' ⟶ η') ↔ ∀ c, (θ'.app c).as = (η'.app c).as`)
      and conclude `IsEmpty (θ' ⟶ η')` and `¬ Nonempty (θ' ≅ η')` (`rigidity_2cat_false`), refuting
      unique invertible modification and contractible 2-cell spaces.
-3. **Section 6.1 Examples — PA and ZF (`\label{ex:henkin-arithmetic}`, `main.tex:1151-1199,
+3. **Section 6.1 Examples — PA and ZF (Example 0.14, Section "Models of ZF", `main.tex:1151-1199,
 1512-1523, 1537-1556`)**:
    - `pa_consistent_and_sound`, `pa_compactness_models_not_unique`, and
      `pa_canonical_representation_false` formalize the consistency of Peano Arithmetic and True
      Arithmetic while refuting uniqueness of compactness/saturated models and `CanonicalRep`.
-   - `zf_theory_consistent_and_zfc_vonNeumann`, `zf_compactness_models_not_unique`, and
-     `zf_canonical_representation_false` formalize `Language.setTheory.completeTheory ZFSet.{0}`,
-     `ZFSet.SatisfiesZFC (V_ Ordinal.univ)`, and the countable transitive elementary submodel vs.
-     uncountable and arbitrarily large saturated ultrapower refutations of uniqueness and
-     `CanonicalRep`.
+   - `zfTheory` defines the syntactic first-order `ZF` axiom schema in `Language.setTheory`
+     (Extensionality, Empty Set, Pairing, Union, Foundation, Powerset, Infinity, and the full
+     Separation and Replacement schemas, with `zfTheory ⊆ FirstOrder.SetTheory.ZFC.zfcTheory` and
+     `zfTheory ⊆ Language.setTheory.completeTheory ZFSet.{0}` via `zfset_models_zfcTheory`);
+     `zf_theory_consistent_and_zfc_vonNeumann`, `zf_compactness_models_not_unique`, and
+     `zf_canonical_representation_false` formalize syntactic consistency, `ZFSet.SatisfiesZFC`
+     and `zfcTheory`/`zfTheory` satisfaction on `V_ Ordinal.univ`, and the countable transitive
+     elementary submodel vs. uncountable and arbitrarily large saturated ultrapower refutations
+     of uniqueness and `CanonicalRep`.
 
 ## Source correspondence
 
 * `main.tex`:
   - Section 5.1 (`L910-955`): `twoCategory_coherence_laws`.
-  - Section 4.4 Step 5 (`L886-898`), Section 5.2 `Theorem (Rigidity)` (`L963-1022`),
-    `\label{prop:eta_rigidity}` (`L1496-1499`): `CompleteFin2Cat`, `completeFin2Inclusion`,
+  - Section 4.4 Step 5 (`L886-898`), Section 5.2 Theorem 5.1 (`L963-1022`),
+    Proposition 0.12 (`L1496-1499`): `CompleteFin2Cat`, `completeFin2Inclusion`,
     `rigidityHenkinTheory`, `rigidity_1cat_false`.
-  - Section 5.3 `\label{thm:2-cat-equiv}` (`L1033-1135`), `\label{prop:2cat-rigidity}`
-    (`L1386-1393`), `Lemma (2-Cat Homotopy Equivalence)` (`L1407-1413`):
+  - Section 5.3 Theorem 5.2 (`L1033-1135`), Proposition 0.2 (`L1386-1393`),
+    Lemma 0.4 (`L1407-1413`):
     `natTransToStrongTrans`, `locallyDiscrete_modification_iff`, `rigidity_2cat_false`.
-  - Section 6.1 Example 1 (`L1151-1174`), `\label{ex:henkin-arithmetic}` (`L1512-1523`),
-    `\label{sec:pa-models}`: `pa_consistent_and_sound`, `pa_compactness_models_not_unique`,
+  - Section 6.1 Example 1 (`L1151-1174`), Example 0.14 (`L1512-1523`):
+    `pa_consistent_and_sound`, `pa_compactness_models_not_unique`,
     `pa_canonical_representation_false`.
-  - Section 6.1 Example 2 (`L1176-1199`), `\label{sec:zf-models}` (`L1537-1556`):
+  - Section 6.1 Example 2 (`L1176-1199`), Appendix Section "Models of ZF" (`L1537-1556`):
+    `zfTheory`, `zfset_models_zfcTheory`, `zfTheory_subset_completeTheory_zfset`,
     `zf_theory_consistent_and_zfc_vonNeumann`, `zf_compactness_models_not_unique`,
     `zf_canonical_representation_false`.
 
@@ -79,8 +86,9 @@ This module formalizes Section 5, Section 6.1, and the corresponding Appendix cl
   (`rigidity_1cat_false`), and in the locally discrete functor bicategory `LocallyDiscrete Th ⥤ᵖ
   LocallyDiscrete Mod`, distinct natural transformations admit zero modifications
   (`rigidity_2cat_false`).
-* **Section 6.1 PA and ZF Examples (`main.tex:1151-1199, 1512-1523, 1537-1556`)**: Both PA and
-  `Language.setTheory.completeTheory ZFSet.{0}` admit non-isomorphic models (and non-isomorphic
+* **Section 6.1 PA and ZF Examples (`main.tex:1151-1199, 1512-1523, 1537-1556`)**: Both PA
+  (`peanoTheory ⊆ trueArithmetic`) and syntactic first-order ZF (`zfTheory ⊆ zfcTheory ⊆
+  Language.setTheory.completeTheory ZFSet.{0}`) admit non-isomorphic models (and non-isomorphic
   saturated ultrapowers) of distinct cardinalities and fail `CanonicalRep` and `F(T) ≃ G(T)`.
 -/
 
@@ -172,7 +180,7 @@ theorem completeFin2_hom_subsingleton :
   map_comp _ _ := rfl
 
 /-- `completeFin2Inclusion` is fully faithful. -/
-noncomputable def completeFin2Inclusion_fullyFaithful : completeFin2Inclusion.FullyFaithful where
+noncomputable def completeFin2InclusionFullyFaithful : completeFin2Inclusion.FullyFaithful where
   preimage φ := φ
   map_preimage _ := rfl
   preimage_map _ := rfl
@@ -428,8 +436,8 @@ private lemma rigidity_eval_eq_eta0 (t : (oneStepHenkinLang Language.empty).Term
   rw [termEvalHom_mk]
   exact congrArg (t.realize (M := Fin 2)) (Subsingleton.elim _ _)
 
-/-- **Refutation of 1-categorical Rigidity (`Theorem (Rigidity)` `main.tex:963-1022`,
-`\label{prop:eta_rigidity}` `main.tex:1496-1499`)**: on the 1-object full subcategory
+/-- **Refutation of 1-categorical Rigidity (Theorem 5.1 `main.tex:963-1022`,
+Proposition 0.12 `main.tex:1496-1499`)**: on the 1-object full subcategory
 `CompleteFin2Cat` of `ConsistentTheory`, there exist genuine Henkin and nonprincipal
 saturated-ultrapower functors `F, G : CompleteFin2Cat ⥤ SameTheoryModel` with
 `IsOneStepHenkinMaximal`, `CanonicalRep`, and canonical isomorphism `η : F ≅ G`
@@ -574,9 +582,8 @@ theorem locallyDiscrete_modification_iff {C D : Type*} [Category* C] [Category* 
     refine ⟨⟨⟨fun c ↦ eqToHom (Discrete.ext (h c)), fun _ ↦ Subsingleton.elim _ _⟩⟩⟩
 
 /-- **Refutation of 2-Categorical Rigidity & Homotopy Equivalence
-(`\label{thm:2-cat-equiv}`(iii), `Lemma (2-Cat Homotopy Equivalence)`,
-`thm:main-rigorous-enhanced`
-Step 5, `main.tex:886-898, 1065-1135, 1386-1413`)**: lifting `F, G, η, θ` from
+(Theorem 5.2(iii), Lemma 0.4, Theorem 4.5 Step 5,
+`main.tex:886-898, 1065-1135, 1386-1413`)**: lifting `F, G, η, θ` from
 `rigidity_1cat_false` (satisfying `IsOneStepHenkinMaximal`, nonprincipal saturated ultrapower,
 `CanonicalRep`, and `η.hom.app .pt ([t]) = ⟦t⟧_{G}`) via `Functor.toPseudofunctor` into
 `LocallyDiscrete CompleteFin2Cat ⥤ᵖ LocallyDiscrete SameTheoryModel`, there are **zero**
@@ -639,7 +646,7 @@ private lemma card_le_ultrapower {I M : Type u} (U : Ultrafilter I) :
     exact hxy'
   exact Cardinal.mk_le_of_injective hinj
 
-/-- **Section 6.1 Example 1 (`\label{ex:henkin-arithmetic}`,
+/-- **Section 6.1 Example 1 (Example 0.14,
 `main.tex:1151-1174, 1512-1523`) — sound core**: both `peanoTheory` and `trueArithmetic` are
 syntactically consistent, `ℕ` models both, `peanoTheory ⊆ trueArithmetic`, and `trueArithmetic`
 is complete and maximal. -/
@@ -658,7 +665,7 @@ theorem pa_consistent_and_sound :
    FirstOrder.Arithmetic.trueArithmetic_isMaximal,
    inferInstance, inferInstance⟩
 
-/-- **Section 6.1 Example 1 (`\label{ex:henkin-arithmetic}`,
+/-- **Section 6.1 Example 1 (Example 0.14,
 `main.tex:1173, 1512-1523`) — refutation of `G(PA)` uniqueness**: `peanoTheory` and
 `trueArithmetic` admit a countable nonstandard model not isomorphic to `ℕ`, the uncountable
 nonprincipal ultrapower `(hyperfilter ℕ).Product ℕ` not isomorphic to `ℕ`, and two saturated
@@ -704,7 +711,7 @@ theorem pa_compactness_models_not_unique :
     @Theory.Model.mono _ _ _ _ _ ht2 FirstOrder.Arithmetic.peanoTheory_subset_trueArithmetic,
     hlt, hemp⟩
 
-/-- **Section 6.1 Example 1 (`\label{ex:henkin-arithmetic}`, `main.tex:1166-1174, 1512-1523`) —
+/-- **Section 6.1 Example 1 (Example 0.14, `main.tex:1166-1174, 1512-1523`) —
 refutation of `F(PA) ≃ G(PA)`**: for any extension `Tstar` over any language `Lstar`, a saturated
 ultrapower model `M_sat` of `peanoTheory` strictly exceeds `TermQuotModel Tstar` in cardinality and
 fails `CanonicalRep Tstar M_sat`; moreover, for `oneStepHenkinLang Language.arithmetic`,
@@ -731,45 +738,250 @@ theorem pa_canonical_representation_false {Lstar : Language.{u, v}} (Tstar : Lst
   have h := canonical_representation_hyperfilter_nat_false T_henk
   exact ⟨h.1, h.2.2⟩
 
-/-- **Section 6.1 Example 2 (`\label{sec:zf-models}`, `main.tex:1176-1199, 1537-1556`) — sound
-core**: `Language.setTheory.completeTheory ZFSet.{0}` is consistent, complete, and maximal; the
-cumulative hierarchy universe `V_ Ordinal.univ` satisfies `ZFSet.SatisfiesZFC`; and there exists a
-countable transitive elementary submodel `M_cnt.toSubstructure` modeling
-`Language.setTheory.completeTheory ZFSet.{0}`. -/
+/-- Syntactic first-order Zermelo–Fraenkel set theory (`ZF`) in `Language.setTheory`:
+Extensionality, Empty Set, Pairing, Union, Foundation, Powerset, Infinity, and the full first-order
+Separation and Replacement axiom schemas (omitting Choice). -/
+def zfTheory : Language.setTheory.Theory :=
+  ({FirstOrder.SetTheory.ZFC.zfcExtensionality,
+    FirstOrder.SetTheory.ZFC.zfcEmptySet,
+    FirstOrder.SetTheory.ZFC.zfcPairing,
+    FirstOrder.SetTheory.ZFC.zfcUnion,
+    FirstOrder.SetTheory.ZFC.zfcFoundation,
+    FirstOrder.SetTheory.ZFC.zfcPowerset,
+    FirstOrder.SetTheory.ZFC.zfcInfinity} : Set Language.setTheory.Sentence) ∪
+    {σ | ∃ (k : ℕ) (φ : Language.setTheory.BoundedFormula Empty (k + 2)),
+      σ = FirstOrder.SetTheory.ZFC.zfcSeparationSentence k φ} ∪
+    {σ | ∃ (k : ℕ) (φ : Language.setTheory.BoundedFormula Empty (k + 3)),
+      σ = FirstOrder.SetTheory.ZFC.zfcReplacementSentence k φ}
+
+/-- Definitional unfolding of `zfTheory`. -/
+theorem zfTheory_def :
+    zfTheory =
+      ({FirstOrder.SetTheory.ZFC.zfcExtensionality,
+        FirstOrder.SetTheory.ZFC.zfcEmptySet,
+        FirstOrder.SetTheory.ZFC.zfcPairing,
+        FirstOrder.SetTheory.ZFC.zfcUnion,
+        FirstOrder.SetTheory.ZFC.zfcFoundation,
+        FirstOrder.SetTheory.ZFC.zfcPowerset,
+        FirstOrder.SetTheory.ZFC.zfcInfinity} : Set Language.setTheory.Sentence) ∪
+        {σ | ∃ (k : ℕ) (φ : Language.setTheory.BoundedFormula Empty (k + 2)),
+          σ = FirstOrder.SetTheory.ZFC.zfcSeparationSentence k φ} ∪
+        {σ | ∃ (k : ℕ) (φ : Language.setTheory.BoundedFormula Empty (k + 3)),
+          σ = FirstOrder.SetTheory.ZFC.zfcReplacementSentence k φ} := by rfl
+
+/-- Syntactic first-order `ZF` (`zfTheory`) is a subtheory of `FirstOrder.SetTheory.ZFC.zfcTheory`.
+-/
+theorem zfTheory_subset_zfcTheory : zfTheory ⊆ FirstOrder.SetTheory.ZFC.zfcTheory := by
+  intro σ hσ
+  rw [FirstOrder.SetTheory.ZFC.mem_zfcTheory_iff]
+  rcases hσ with (h7 | ⟨k, φ, rfl⟩) | ⟨k, φ, rfl⟩
+  · rcases h7 with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact Or.inl (Or.inl rfl)
+    · exact Or.inl (Or.inr (Or.inl rfl))
+    · exact Or.inl (Or.inr (Or.inr (Or.inl rfl)))
+    · exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
+    · exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
+    · exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
+    · exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))
+  · exact Or.inr (Or.inl ⟨k, φ, rfl⟩)
+  · exact Or.inr (Or.inr ⟨k, φ, rfl⟩)
+
+private lemma zfcPairFormula_zfset_iff (a b p : ZFSet.{u}) :
+    FirstOrder.SetTheory.zfcPairFormula.Realize Empty.elim ![a, b, p] ↔ p = ZFSet.pair a b := by
+  rw [FirstOrder.SetTheory.realize_zfcPairFormula_iff]
+  simp only [ZFSet.relMap_setTheory_memSymb, Matrix.cons_val_zero, Matrix.cons_val_one]
+  constructor
+  · rintro ⟨s, t, hs, ht, hp⟩
+    have hs_eq : s = ({a} : ZFSet.{u}) := ZFSet.ext fun w ↦ (hs w).trans ZFSet.mem_singleton.symm
+    have ht_eq : t = ({a, b} : ZFSet.{u}) := ZFSet.ext fun w ↦ (ht w).trans ZFSet.mem_pair.symm
+    subst hs_eq ht_eq
+    exact ZFSet.ext fun w ↦ (hp w).trans ZFSet.mem_pair.symm
+  · rintro rfl
+    exact ⟨{a}, {a, b}, fun _ ↦ ZFSet.mem_singleton, fun _ ↦ ZFSet.mem_pair,
+      fun _ ↦ ZFSet.mem_pair⟩
+
+/-- The ambient set-theoretic universe `ZFSet.{u}` models every sentence of first-order `ZFC`
+(`FirstOrder.SetTheory.ZFC.zfcTheory`). -/
+theorem zfset_models_zfcTheory : ZFSet.{u} ⊨ FirstOrder.SetTheory.ZFC.zfcTheory := by
+  rw [Theory.model_iff]
+  intro σ hσ
+  rw [FirstOrder.SetTheory.ZFC.mem_zfcTheory_iff] at hσ
+  rcases hσ with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) | ⟨k, φ, rfl⟩ | ⟨k, φ, rfl⟩
+  · rw [FirstOrder.SetTheory.ZFC.realize_zfcExtensionality_iff]
+    intro x y hxy
+    exact ZFSet.ext fun z ↦ hxy z
+  · rw [FirstOrder.SetTheory.ZFC.realize_zfcEmptySet_iff]
+    exact ⟨∅, ZFSet.notMem_empty⟩
+  · rw [FirstOrder.SetTheory.ZFC.realize_zfcPairing_iff]
+    intro x y
+    exact ⟨{x, y}, fun _ ↦ ZFSet.mem_pair⟩
+  · rw [FirstOrder.SetTheory.ZFC.realize_zfcUnion_iff]
+    intro x
+    exact ⟨⋃₀ x, fun _ ↦ ZFSet.mem_sUnion⟩
+  · rw [FirstOrder.SetTheory.ZFC.realize_zfcFoundation_iff]
+    intro x ⟨y₀, hy₀⟩
+    let S : Set ZFSet.{u} := {y : ZFSet.{u} | y ∈ x}
+    have hS : S.Nonempty := ⟨y₀, hy₀⟩
+    refine ⟨ZFSet.mem_wf.min S hS, ZFSet.mem_wf.min_mem S hS, fun z hzm hzx ↦ ?_⟩
+    exact ZFSet.mem_wf.not_lt_min S hzx hzm
+  · rw [FirstOrder.SetTheory.ZFC.realize_zfcPowerset_iff]
+    intro x
+    exact ⟨x.powerset, fun z ↦ by
+      simp only [ZFSet.relMap_setTheory_memSymb, Matrix.cons_val_zero, Matrix.cons_val_one,
+        ZFSet.mem_powerset, ZFSet.subset_def]⟩
+  · rw [FirstOrder.SetTheory.ZFC.realize_zfcInfinity_iff]
+    refine ⟨ZFSet.omega, ⟨∅, ZFSet.omega_zero, fun z ↦ ZFSet.notMem_empty z⟩, fun x hx ↦ ?_⟩
+    exact ⟨insert x x, ZFSet.omega_succ hx, fun z ↦ by
+      simp only [ZFSet.relMap_setTheory_memSymb, Matrix.cons_val_zero, Matrix.cons_val_one,
+        ZFSet.mem_insert_iff, or_comm]⟩
+  · rw [FirstOrder.SetTheory.ZFC.realize_zfcChoice_iff]
+    intro x hx
+    let c : ZFSet.{u} → ZFSet.{u} := fun y ↦
+      @dite _ (∃ z : ZFSet.{u}, z ∈ y) (Classical.dec _) (fun h ↦ Classical.choose h) (fun _ ↦ ∅)
+    have hc : ∀ y : ZFSet.{u}, y ∈ x → c y ∈ y := fun y hyx ↦ by
+      have hex : ∃ z : ZFSet.{u}, z ∈ y := hx y hyx
+      simpa [c, dite_eq_left hex] using Classical.choose_spec hex
+    let mkPair : ZFSet.{u} → ZFSet.{u} := fun y ↦ ZFSet.pair y (c y)
+    let f : ZFSet.{u} := @ZFSet.image mkPair (Classical.allZFSetDefinable _) x
+    refine ⟨f, ?_, ?_, ?_⟩
+    · intro p hpf
+      obtain ⟨y, hyx, rfl⟩ := (@ZFSet.mem_image mkPair (Classical.allZFSetDefinable _)).mp hpf
+      exact ⟨y, hyx, c y, hc y hyx, (zfcPairFormula_zfset_iff y (c y) (mkPair y)).mpr rfl⟩
+    · intro y hyx
+      exact ⟨c y, hc y hyx, mkPair y,
+        (@ZFSet.mem_image mkPair (Classical.allZFSetDefinable _)).mpr ⟨y, hyx, rfl⟩,
+        (zfcPairFormula_zfset_iff y (c y) (mkPair y)).mpr rfl⟩
+    · intro y z₁ z₂ p₁ p₂ hp₁f hp₂f h1 h2
+      have heq1 := (zfcPairFormula_zfset_iff y z₁ p₁).mp h1
+      have heq2 := (zfcPairFormula_zfset_iff y z₂ p₂).mp h2
+      obtain ⟨y₁, -, rfl⟩ := (@ZFSet.mem_image mkPair (Classical.allZFSetDefinable _)).mp hp₁f
+      obtain ⟨y₂, -, rfl⟩ := (@ZFSet.mem_image mkPair (Classical.allZFSetDefinable _)).mp hp₂f
+      obtain ⟨rfl, rfl⟩ := ZFSet.pair_inj.mp heq1.symm
+      obtain ⟨rfl, rfl⟩ := ZFSet.pair_inj.mp heq2.symm
+      rfl
+  · rw [FirstOrder.SetTheory.ZFC.realize_zfcSeparationSentence_iff]
+    intro p a
+    refine ⟨a.sep (fun z ↦ φ.Realize Empty.elim (Fin.snoc (Fin.snoc p a) z)), fun z ↦ ?_⟩
+    simp [ZFSet.mem_sep]
+  · rw [FirstOrder.SetTheory.ZFC.realize_zfcReplacementSentence_iff]
+    intro p a hfun
+    let dom : ZFSet.{u} := a.sep fun x ↦ ∃ y : ZFSet.{u},
+      φ.Realize Empty.elim (Fin.snoc (Fin.snoc (Fin.snoc p a) x) y)
+    let g : ZFSet.{u} → ZFSet.{u} := fun x ↦
+      @dite _ (∃ y : ZFSet.{u}, φ.Realize Empty.elim (Fin.snoc (Fin.snoc (Fin.snoc p a) x) y))
+        (Classical.dec _) (fun h ↦ Classical.choose h) (fun _ ↦ ∅)
+    refine ⟨@ZFSet.image g (Classical.allZFSetDefinable _) dom, fun y ↦ ?_⟩
+    simp only [ZFSet.relMap_setTheory_memSymb, Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [@ZFSet.mem_image g (Classical.allZFSetDefinable _)]
+    constructor
+    · rintro ⟨x, hxdom, hgxy⟩
+      obtain ⟨hxa, hex⟩ := ZFSet.mem_sep.mp hxdom
+      have hch : Classical.choose hex = y := by simpa [g, dite_eq_left hex] using hgxy
+      exact ⟨x, hxa, hch ▸ Classical.choose_spec hex⟩
+    · rintro ⟨x, hxa, hφ⟩
+      have hex : ∃ y' : ZFSet.{u},
+          φ.Realize Empty.elim (Fin.snoc (Fin.snoc (Fin.snoc p a) x) y') := ⟨y, hφ⟩
+      refine ⟨x, ZFSet.mem_sep.mpr ⟨hxa, hex⟩, ?_⟩
+      have heq : Classical.choose hex = y :=
+        hfun x hxa (Classical.choose hex) y (Classical.choose_spec hex) hφ
+      simpa [g, dite_eq_left hex] using heq
+
+/-- The ambient set-theoretic universe `ZFSet.{u}` models syntactic first-order `ZF` (`zfTheory`).
+-/
+theorem zfset_models_zfTheory : ZFSet.{u} ⊨ zfTheory :=
+  Theory.Model.mono zfset_models_zfcTheory zfTheory_subset_zfcTheory
+
+/-- First-order `ZFC` is contained in the complete theory of `ZFSet.{0}`. -/
+theorem zfcTheory_subset_completeTheory_zfset :
+    FirstOrder.SetTheory.ZFC.zfcTheory ⊆ Language.setTheory.completeTheory ZFSet.{0} := by
+  have : ZFSet.{0} ⊨ FirstOrder.SetTheory.ZFC.zfcTheory := zfset_models_zfcTheory
+  exact fun _ hσ ↦ Theory.realize_sentence_of_mem FirstOrder.SetTheory.ZFC.zfcTheory hσ
+
+/-- Syntactic first-order `ZF` (`zfTheory`) is contained in the complete theory of `ZFSet.{0}`. -/
+theorem zfTheory_subset_completeTheory_zfset :
+    zfTheory ⊆ Language.setTheory.completeTheory ZFSet.{0} :=
+  zfTheory_subset_zfcTheory.trans zfcTheory_subset_completeTheory_zfset
+
+/-- **Section 6.1 Example 2 (Section "Models of ZF", `main.tex:1176-1199, 1537-1556`) — sound
+core**: syntactic first-order `ZF` (`zfTheory`) and `ZFC` (`FirstOrder.SetTheory.ZFC.zfcTheory`)
+are syntactically consistent and satisfiable, embed into the complete maximal consistent theory
+`T_ZF_comp := Language.setTheory.completeTheory ZFSet.{0}`, are modeled by `ZFSet.{0}` and by
+the von Neumann stage `V_ Ordinal.univ` (which also satisfies `ZFSet.SatisfiesZFC`), and admit a
+countable transitive elementary submodel `M_cnt.toSubstructure` modeling `zfTheory`, `zfcTheory`,
+and `T_ZF_comp`. -/
 theorem zf_theory_consistent_and_zfc_vonNeumann :
-    let T_ZF := Language.setTheory.completeTheory ZFSet.{0}
+    let T_ZF := zfTheory
+    let T_ZFC := FirstOrder.SetTheory.ZFC.zfcTheory
+    let T_ZF_comp := Language.setTheory.completeTheory ZFSet.{0}
+    T_ZF ⊆ T_ZFC ∧
+    T_ZF ⊆ T_ZF_comp ∧
+    T_ZFC ⊆ T_ZF_comp ∧
     (¬ Theory.Provable T_ZF (⊥ : Language.setTheory.Sentence)) ∧
-    T_ZF.IsComplete ∧ T_ZF.IsMaximal ∧
+    T_ZF.IsSatisfiable ∧
+    (¬ Theory.Provable T_ZFC (⊥ : Language.setTheory.Sentence)) ∧
+    T_ZFC.IsSatisfiable ∧
+    (¬ Theory.Provable T_ZF_comp (⊥ : Language.setTheory.Sentence)) ∧
+    T_ZF_comp.IsComplete ∧ T_ZF_comp.IsMaximal ∧
+    (ZFSet.{0} ⊨ T_ZF) ∧ (ZFSet.{0} ⊨ T_ZFC) ∧
     ZFSet.SatisfiesZFC (V_ Ordinal.univ.{u, u + 1}) ∧
+    ((V_ Ordinal.univ.{u, u + 1}).toSubstructure ⊨ T_ZFC) ∧
+    ((V_ Ordinal.univ.{u, u + 1}).toSubstructure ⊨ T_ZF) ∧
     ∃ M_cnt : ZFSet.{0}, M_cnt.IsTransitive ∧
-      M_cnt.toSubstructure ⊨ T_ZF ∧ Countable M_cnt.toSubstructure ∧
+      M_cnt.toSubstructure ⊨ T_ZF ∧ M_cnt.toSubstructure ⊨ T_ZFC ∧
+      M_cnt.toSubstructure ⊨ T_ZF_comp ∧ Countable M_cnt.toSubstructure ∧
       (M_cnt.toSubstructure ≅[Language.setTheory] ZFSet.{0}) := by
-  intro T_ZF
-  have hcons : ¬ Theory.Provable T_ZF (⊥ : Language.setTheory.Sentence) := fun hbot ↦
+  intro T_ZF T_ZFC T_ZF_comp
+  have : ZFSet.{0} ⊨ T_ZFC := zfset_models_zfcTheory
+  have : ZFSet.{0} ⊨ T_ZF := zfset_models_zfTheory
+  have hcons_comp : ¬ Theory.Provable T_ZF_comp (⊥ : Language.setTheory.Sentence) := fun hbot ↦
     (Theory.Provable.models hbot).realize_sentence ZFSet.{0}
+  have hcons_zfc : ¬ Theory.Provable T_ZFC (⊥ : Language.setTheory.Sentence) := fun hbot ↦
+    (Theory.Provable.models hbot).realize_sentence ZFSet.{0}
+  have hcons_zf : ¬ Theory.Provable T_ZF (⊥ : Language.setTheory.Sentence) := fun hbot ↦
+    (Theory.Provable.models hbot).realize_sentence ZFSet.{0}
+  have hv_zfc : (V_ Ordinal.univ.{u, u + 1}).toSubstructure ⊨ T_ZFC :=
+    (ZFSet.satisfiesZFC_iff_models_zfcTheory _).mp ZFSet.satisfiesZFC_vonNeumann_univ
+  have hv_zf : (V_ Ordinal.univ.{u, u + 1}).toSubstructure ⊨ T_ZF :=
+    Theory.Model.mono hv_zfc zfTheory_subset_zfcTheory
   obtain ⟨M_cnt, htrans, hcard, _, hel⟩ :=
     ZFSet.exists_countable_transitive_elementarilyEquivalent.{0}
-  have hM_mod : M_cnt.toSubstructure ⊨ T_ZF := by
+  have hM_comp : M_cnt.toSubstructure ⊨ T_ZF_comp := by
     refine ⟨fun σ hσ ↦ ?_⟩
     exact (hel.realize_sentence σ).mpr hσ
+  have hM_zfc : M_cnt.toSubstructure ⊨ T_ZFC :=
+    Theory.Model.mono hM_comp zfcTheory_subset_completeTheory_zfset
+  have hM_zf : M_cnt.toSubstructure ⊨ T_ZF :=
+    Theory.Model.mono hM_zfc zfTheory_subset_zfcTheory
   have hcnt : Countable M_cnt.toSubstructure := by
     rw [← Cardinal.mk_le_aleph0_iff, ZFSet.cardinalMk_toSubstructure, hcard]
     simp
-  refine ⟨hcons, completeTheory.isComplete Language.setTheory ZFSet.{0},
+  refine ⟨zfTheory_subset_zfcTheory, zfTheory_subset_completeTheory_zfset,
+    zfcTheory_subset_completeTheory_zfset, hcons_zf,
+    (Theory.isSatisfiable_iff_not_provable_bot T_ZF).mpr hcons_zf,
+    hcons_zfc, (Theory.isSatisfiable_iff_not_provable_bot T_ZFC).mpr hcons_zfc, hcons_comp,
+    completeTheory.isComplete Language.setTheory ZFSet.{0},
     completeTheory.isMaximal Language.setTheory ZFSet.{0},
-    ZFSet.satisfiesZFC_vonNeumann_univ, M_cnt, htrans, hM_mod, hcnt, hel⟩
+    zfset_models_zfTheory, zfset_models_zfcTheory,
+    ZFSet.satisfiesZFC_vonNeumann_univ, hv_zfc, hv_zf,
+    M_cnt, htrans, hM_zf, hM_zfc, hM_comp, hcnt, hel⟩
 
-/-- **Section 6.1 Example 2 (`\label{sec:zf-models}`, `main.tex:1190, 1549-1550`) — refutation of
-`G(ZF)` uniqueness**: `T_ZF := Language.setTheory.completeTheory ZFSet.{0}` admits both a
-countable transitive model `M_cnt.toSubstructure` and an uncountable saturated ultrapower `M_big`,
-as well as two saturated ultrapowers `M₁, M₂` of strictly different cardinalities. -/
+/-- **Section 6.1 Example 2 (Section "Models of ZF", `main.tex:1190, 1549-1550`) — refutation of
+`G(ZF)` uniqueness**: syntactic first-order `zfTheory` (and `zfcTheory`, and even the complete
+theory `Language.setTheory.completeTheory ZFSet.{0}`) admits both a countable transitive model
+`M_cnt.toSubstructure` and an uncountable saturated ultrapower `M_big`, as well as two saturated
+ultrapowers `M₁, M₂` of strictly different cardinalities. -/
 theorem zf_compactness_models_not_unique :
-    let T_ZF := Language.setTheory.completeTheory ZFSet.{0}
+    let T_ZF := zfTheory
+    let T_ZFC := FirstOrder.SetTheory.ZFC.zfcTheory
+    let T_ZF_comp := Language.setTheory.completeTheory ZFSet.{0}
     (∃ (M_cnt : ZFSet.{0}) (M_big : Type 1) (_ : Language.setTheory.Structure M_big)
       (_ : Nonempty M_big) (I : Type 1) (U : Ultrafilter I),
-      M_cnt.IsTransitive ∧ M_cnt.toSubstructure ⊨ T_ZF ∧ Countable M_cnt.toSubstructure ∧
+      M_cnt.IsTransitive ∧ M_cnt.toSubstructure ⊨ T_ZF ∧ M_cnt.toSubstructure ⊨ T_ZFC ∧
+      M_cnt.toSubstructure ⊨ T_ZF_comp ∧ Countable M_cnt.toSubstructure ∧
       U.IsSaturatedUltrapower M_big ∧
       ((U : Filter I).Product (fun _ ↦ M_big)) ⊨ T_ZF ∧
+      ((U : Filter I).Product (fun _ ↦ M_big)) ⊨ T_ZFC ∧
+      ((U : Filter I).Product (fun _ ↦ M_big)) ⊨ T_ZF_comp ∧
       Uncountable ((U : Filter I).Product (fun _ ↦ M_big)) ∧
       IsEmpty (M_cnt.toSubstructure ≃[Language.setTheory]
         ((U : Filter I).Product (fun _ ↦ M_big)))) ∧
@@ -778,19 +990,27 @@ theorem zf_compactness_models_not_unique :
       (I₁ I₂ : Type 1) (U₁ : Ultrafilter I₁) (U₂ : Ultrafilter I₂),
       U₁.IsSaturatedUltrapower N₁ ∧ U₂.IsSaturatedUltrapower N₂ ∧
       ((U₁ : Filter I₁).Product (fun _ ↦ N₁)) ⊨ T_ZF ∧
+      ((U₁ : Filter I₁).Product (fun _ ↦ N₁)) ⊨ T_ZFC ∧
+      ((U₁ : Filter I₁).Product (fun _ ↦ N₁)) ⊨ T_ZF_comp ∧
       ((U₂ : Filter I₂).Product (fun _ ↦ N₂)) ⊨ T_ZF ∧
+      ((U₂ : Filter I₂).Product (fun _ ↦ N₂)) ⊨ T_ZFC ∧
+      ((U₂ : Filter I₂).Product (fun _ ↦ N₂)) ⊨ T_ZF_comp ∧
       #((U₁ : Filter I₁).Product (fun _ ↦ N₁)) < #((U₂ : Filter I₂).Product (fun _ ↦ N₂)) ∧
       IsEmpty (((U₁ : Filter I₁).Product (fun _ ↦ N₁)) ≃[Language.setTheory]
         ((U₂ : Filter I₂).Product (fun _ ↦ N₂)))) := by
-  intro T_ZF
-  obtain ⟨_, _, _, _, M_cnt, htrans, hM_mod, hcnt, _⟩ :=
-    zf_theory_consistent_and_zfc_vonNeumann.{0}
+  intro T_ZF T_ZFC T_ZF_comp
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, M_cnt, htrans, hM_zf, hM_zfc, hM_comp,
+    hcnt, _⟩ := zf_theory_consistent_and_zfc_vonNeumann.{0}
   obtain ⟨M_big, hcard_big⟩ :=
-    Theory.exists_large_model_of_infinite_model T_ZF (Order.succ ℵ₀ : Cardinal.{1}) ZFSet.{0}
+    Theory.exists_large_model_of_infinite_model T_ZF_comp (Order.succ ℵ₀ : Cardinal.{1}) ZFSet.{0}
   rw [Cardinal.lift_id] at hcard_big
   let U := Ultrafilter.saturatedUltrafilter (M_big : Type 1)
   let M_sat := (U : Filter (Ultrafilter.SaturatedIndex (M_big : Type 1))).Product
     (fun _ ↦ (M_big : Type 1))
+  have hMsat_comp : M_sat ⊨ T_ZF_comp := ultrapower_models_theory U M_big.is_model
+  have hMsat_zfc : M_sat ⊨ T_ZFC :=
+    Theory.Model.mono hMsat_comp zfcTheory_subset_completeTheory_zfset
+  have hMsat_zf : M_sat ⊨ T_ZF := Theory.Model.mono hMsat_zfc zfTheory_subset_zfcTheory
   have hunc : Uncountable M_sat := by
     rw [← Cardinal.aleph0_lt_mk_iff]
     exact (Order.lt_succ (ℵ₀ : Cardinal.{1})).trans_le
@@ -800,42 +1020,56 @@ theorem zf_compactness_models_not_unique :
     exact not_countable_iff.mpr hunc hcntSat⟩
   let U₁ := Ultrafilter.saturatedUltrafilter ZFSet.{0}
   let M₁ := (U₁ : Filter (Ultrafilter.SaturatedIndex ZFSet.{0})).Product (fun _ ↦ ZFSet.{0})
+  have hM1_comp : M₁ ⊨ T_ZF_comp := ultrapower_models_theory U₁ model_completeTheory
+  have hM1_zfc : M₁ ⊨ T_ZFC := Theory.Model.mono hM1_comp zfcTheory_subset_completeTheory_zfset
+  have hM1_zf : M₁ ⊨ T_ZF := Theory.Model.mono hM1_zfc zfTheory_subset_zfcTheory
   let κ₂ : Cardinal.{1} := Order.succ #M₁
-  obtain ⟨N₂, hcardN₂⟩ := Theory.exists_large_model_of_infinite_model T_ZF κ₂ ZFSet.{0}
+  obtain ⟨N₂, hcardN₂⟩ := Theory.exists_large_model_of_infinite_model T_ZF_comp κ₂ ZFSet.{0}
   rw [Cardinal.lift_id] at hcardN₂
   let U₂ := Ultrafilter.saturatedUltrafilter (N₂ : Type 1)
   let M₂ := (U₂ : Filter (Ultrafilter.SaturatedIndex (N₂ : Type 1))).Product
     (fun _ ↦ (N₂ : Type 1))
+  have hM2_comp : M₂ ⊨ T_ZF_comp := ultrapower_models_theory U₂ N₂.is_model
+  have hM2_zfc : M₂ ⊨ T_ZFC := Theory.Model.mono hM2_comp zfcTheory_subset_completeTheory_zfset
+  have hM2_zf : M₂ ⊨ T_ZF := Theory.Model.mono hM2_zfc zfTheory_subset_zfcTheory
   have hlt : #M₁ < #M₂ :=
     (Order.lt_succ #M₁).trans_le (hcardN₂.trans (card_le_ultrapower U₂))
   refine ⟨⟨M_cnt, M_big, M_big.struc, inferInstance, Ultrafilter.SaturatedIndex (M_big : Type 1),
-      U, htrans, hM_mod, hcnt,
+      U, htrans, hM_zf, hM_zfc, hM_comp, hcnt,
       Ultrafilter.isSaturatedUltrapower_saturatedUltrafilter (M_big : Type 1),
-      ultrapower_models_theory U M_big.is_model, hunc, hemp1⟩,
+      hMsat_zf, hMsat_zfc, hMsat_comp, hunc, hemp1⟩,
     ⟨ZFSet.{0}, N₂, inferInstance, inferInstance, inferInstance, N₂.struc,
       Ultrafilter.SaturatedIndex ZFSet.{0}, Ultrafilter.SaturatedIndex (N₂ : Type 1), U₁, U₂,
       Ultrafilter.isSaturatedUltrapower_saturatedUltrafilter ZFSet.{0},
       Ultrafilter.isSaturatedUltrapower_saturatedUltrafilter (N₂ : Type 1),
-      ultrapower_models_theory U₁ model_completeTheory,
-      ultrapower_models_theory U₂ N₂.is_model, hlt,
+      hM1_zf, hM1_zfc, hM1_comp, hM2_zf, hM2_zfc, hM2_comp, hlt,
       ⟨fun e ↦ hlt.ne (Cardinal.mk_congr e.toEquiv)⟩⟩⟩
 
-/-- **Section 6.1 Example 2 (`\label{sec:zf-models}`, `main.tex:1198, 1552-1554`) — refutation of
-`F(ZF) ≃ G(ZF)`**: for `T_ZF := Language.setTheory.completeTheory ZFSet.{0}` and **any**
-extended language `Lstar` and theory `Tstar`, there exists a saturated ultrapower `M_sat ⊨ T_ZF`
-strictly larger than `TermQuotModel Tstar` in cardinality, non-isomorphic to `TermQuotModel Tstar`,
-and failing `CanonicalRep Tstar M_sat`. -/
+/-- **Section 6.1 Example 2 (Section "Models of ZF", `main.tex:1198, 1552-1554`) — refutation of
+`F(ZF) ≃ G(ZF)`**: for syntactic `zfTheory` (and `zfcTheory`, and `completeTheory ZFSet.{0}`) and
+**any** extended language `Lstar` and theory `Tstar`, there exists a saturated ultrapower
+`M_sat` modeling `zfTheory` (and `zfcTheory` and `completeTheory ZFSet.{0}`) strictly larger than
+`TermQuotModel Tstar` in cardinality, non-isomorphic to `TermQuotModel Tstar`, and failing
+`CanonicalRep Tstar M_sat`. -/
 theorem zf_canonical_representation_false {Lstar : Language.{u, v}} (Tstar : Lstar.Theory) :
-    let T_ZF := Language.setTheory.completeTheory ZFSet.{0}
+    let T_ZF := zfTheory
+    let T_ZFC := FirstOrder.SetTheory.ZFC.zfcTheory
+    let T_ZF_comp := Language.setTheory.completeTheory ZFSet.{0}
     ∃ (M : Type u) (_ : Language.setTheory.Structure M) (_ : Nonempty M)
       (I : Type u) (U : Ultrafilter I),
       let M_sat := (U : Filter I).Product (fun _ : I ↦ M)
-      U.IsSaturatedUltrapower M ∧ M_sat ⊨ T_ZF ∧
+      U.IsSaturatedUltrapower M ∧ M_sat ⊨ T_ZF ∧ M_sat ⊨ T_ZFC ∧ M_sat ⊨ T_ZF_comp ∧
         Cardinal.lift.{u, u} #(TermQuotModel Tstar) < Cardinal.lift.{u, u} #M_sat ∧
         IsEmpty (TermQuotModel Tstar ≃ M_sat) ∧
-        ∀ (_ : Lstar.Structure M_sat), ¬ CanonicalRep Tstar M_sat :=
-  canonical_representation_infinite_theory_false
-    (Language.setTheory.completeTheory ZFSet.{0}) ZFSet.{0} Tstar
+        ∀ (_ : Lstar.Structure M_sat), ¬ CanonicalRep Tstar M_sat := by
+  intro T_ZF T_ZFC T_ZF_comp
+  obtain ⟨M, instM, hneM, I, U, hsat, hcomp, hlt, hemp, hnorep⟩ :=
+    canonical_representation_infinite_theory_false T_ZF_comp ZFSet.{0} Tstar
+  have hzfc : ((U : Filter I).Product (fun _ : I ↦ M)) ⊨ T_ZFC :=
+    Theory.Model.mono hcomp zfcTheory_subset_completeTheory_zfset
+  have hzf : ((U : Filter I).Product (fun _ : I ↦ M)) ⊨ T_ZF :=
+    Theory.Model.mono hzfc zfTheory_subset_zfcTheory
+  exact ⟨M, instM, hneM, I, U, hsat, hzf, hzfc, hcomp, hlt, hemp, hnorep⟩
 
 end PeanoAndZFExamples
 

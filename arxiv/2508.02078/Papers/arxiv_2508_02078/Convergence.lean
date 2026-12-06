@@ -25,7 +25,7 @@ formalized under standard Lean axioms in `namespace Papers.arxiv_2508_02078` (Se
 
 ## Erratum note
 
-Equation `\label{eq:arnoldi-bound}` (`03-build-aggregations.tex:135`) prints
+Equation (3) (`03-build-aggregations.tex:135`) prints
 $\sum_{j=0}^{k-1} \langle |\pi_k|, |H_j Q_j - Q_j P| \cdot \mathbf{1}_n \rangle$, reusing $j$ as
 the summation index and evaluating $\pi$ at $k$ rather than $i$.
 `arnoldiAggregation_transientError_le_sum`, `arnoldiAggregation_transientError_le_sum_Ico`, and
@@ -383,15 +383,23 @@ section AsymptoticComplexity
 
 open scoped Asymptotics
 
+private lemma fullArnoldiInnerProdCount_le_sq (j : ℕ) :
+    (Matrix.fullArnoldiInnerProdCount j : ℝ) ≤ (j : ℝ) ^ 2 := by
+  have h2' := two_mul_fullArnoldiInnerProdCount j
+  exact_mod_cast (show Matrix.fullArnoldiInnerProdCount j ≤ j ^ 2 by
+    rcases Nat.eq_zero_or_pos j with rfl | hj <;> [simp; nlinarith])
+
+private lemma nat_le_sq_real (j : ℕ) : (j : ℝ) ≤ (j : ℝ) ^ 2 := by
+  exact_mod_cast (show j ≤ j ^ 2 by
+    rcases Nat.eq_zero_or_pos j with rfl | hj <;> [simp; nlinarith])
+
 private lemma dense_prefix_bound (n : ℕ) (C₁ C₂ : ℝ) (j : ℕ) :
     ‖C₁ * (n : ℝ) ^ 2 * (j : ℝ) + C₂ * (n : ℝ) * (Matrix.fullArnoldiInnerProdCount j : ℝ)‖ ≤
       max |C₁| |C₂| * ((n : ℝ) ^ 2 * (j : ℝ) + (n : ℝ) * (j : ℝ) ^ 2) := by
   have h1 : 0 ≤ (n : ℝ) ^ 2 * (j : ℝ) := by positivity
   have h2 : 0 ≤ (n : ℝ) * (j : ℝ) ^ 2 := by positivity
-  have hcnt : (Matrix.fullArnoldiInnerProdCount j : ℝ) ≤ (j : ℝ) ^ 2 := by
-    have h2' := two_mul_fullArnoldiInnerProdCount j
-    exact_mod_cast (show Matrix.fullArnoldiInnerProdCount j ≤ j ^ 2 by
-      rcases Nat.eq_zero_or_pos j with rfl | hj <;> [simp; nlinarith])
+  have hcnt : (Matrix.fullArnoldiInnerProdCount j : ℝ) ≤ (j : ℝ) ^ 2 :=
+    fullArnoldiInnerProdCount_le_sq j
   have hinner : (n : ℝ) * (Matrix.fullArnoldiInnerProdCount j : ℝ) ≤ (n : ℝ) * (j : ℝ) ^ 2 :=
     mul_le_mul_of_nonneg_left hcnt (Nat.cast_nonneg n)
   have hinner0 : 0 ≤ (n : ℝ) * (Matrix.fullArnoldiInnerProdCount j : ℝ) := by positivity
@@ -403,45 +411,128 @@ private lemma dense_prefix_bound (n : ℕ) (C₁ C₂ : ℝ) (j : ℕ) :
     abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _), mul_assoc] at htri
   rw [Real.norm_eq_abs]; simp only [mul_assoc]; nlinarith [abs_nonneg C₂]
 
-/-- Dense Arnoldi operation count bound $\mathcal{O}(n^2 j + n j^2)$ as $j \to \infty$ for fixed
-state-space dimension $n$. -/
-theorem arnoldi_dense_opCount_isBigO (n : ℕ) (C₁ C₂ : ℝ) :
-    (fun j : ℕ ↦
-        C₁ * (n : ℝ) ^ 2 * (j : ℝ) + C₂ * (n : ℝ) * (Matrix.fullArnoldiInnerProdCount j : ℝ))
-      =O[Filter.atTop]
-      fun j : ℕ ↦ (n : ℝ) ^ 2 * (j : ℝ) + (n : ℝ) * (j : ℝ) ^ 2 := by
-  refine Asymptotics.IsBigO.of_bound (max |C₁| |C₂|) (Filter.Eventually.of_forall fun j ↦ ?_)
-  have hnonneg : 0 ≤ (n : ℝ) ^ 2 * (j : ℝ) + (n : ℝ) * (j : ℝ) ^ 2 := by positivity
-  rw [Real.norm_of_nonneg hnonneg]; exact dense_prefix_bound n C₁ C₂ j
+private lemma sparse_prefix_bound (n : ℕ) (C₁ C₂ : ℝ) (j : ℕ) :
+    ‖C₁ * (n : ℝ) * (j : ℝ) + C₂ * (n : ℝ) * (Matrix.fullArnoldiInnerProdCount j : ℝ)‖ ≤
+      (|C₁| + |C₂|) * ((n : ℝ) * (j : ℝ) ^ 2) := by
+  have h1 : (n : ℝ) * (j : ℝ) ≤ (n : ℝ) * (j : ℝ) ^ 2 :=
+    mul_le_mul_of_nonneg_left (nat_le_sq_real j) (Nat.cast_nonneg n)
+  have h2 : (n : ℝ) * (Matrix.fullArnoldiInnerProdCount j : ℝ) ≤ (n : ℝ) * (j : ℝ) ^ 2 :=
+    mul_le_mul_of_nonneg_left (fullArnoldiInnerProdCount_le_sq j) (Nat.cast_nonneg n)
+  have htri := norm_add_le
+    (C₁ * (n : ℝ) * (j : ℝ)) (C₂ * (n : ℝ) * (Matrix.fullArnoldiInnerProdCount j : ℝ))
+  simp only [Real.norm_eq_abs, abs_mul,
+    abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _), mul_assoc] at htri
+  have hm1 : |C₁| * ((n : ℝ) * (j : ℝ)) ≤ |C₁| * ((n : ℝ) * (j : ℝ) ^ 2) :=
+    mul_le_mul_of_nonneg_left h1 (abs_nonneg C₁)
+  have hm2 : |C₂| * ((n : ℝ) * (Matrix.fullArnoldiInnerProdCount j : ℝ)) ≤
+      |C₂| * ((n : ℝ) * (j : ℝ) ^ 2) :=
+    mul_le_mul_of_nonneg_left h2 (abs_nonneg C₂)
+  rw [Real.norm_eq_abs]; simp only [mul_assoc]; linarith
 
-/-- Dense Arnoldi with periodic stopping-criterion evaluation operation count bound
-$\mathcal{O}(n^2 j + n j^2 + j^3)$ as $j \to \infty$ for fixed state-space dimension $n$. -/
-theorem arnoldiCrit_dense_opCount_isBigO (n : ℕ) (C₁ C₂ C₃ : ℝ) :
-    (fun j : ℕ ↦
-        C₁ * (n : ℝ) ^ 2 * (j : ℝ) +
-          C₂ * (n : ℝ) * (Matrix.fullArnoldiInnerProdCount j : ℝ) +
-          C₃ * ((j / 10 : ℕ) : ℝ) * (j : ℝ) ^ 2)
+/-- Joint dense Arnoldi operation-count bound $\mathcal{O}(n^2 j + n j^2)$ in $(n, j)$. -/
+theorem arnoldi_dense_opCount_isBigO (C₁ C₂ : ℝ) :
+    (fun p : ℕ × ℕ ↦
+        C₁ * (p.1 : ℝ) ^ 2 * (p.2 : ℝ) +
+          C₂ * (p.1 : ℝ) * (Matrix.fullArnoldiInnerProdCount p.2 : ℝ))
       =O[Filter.atTop]
-      fun j : ℕ ↦ (n : ℝ) ^ 2 * (j : ℝ) + (n : ℝ) * (j : ℝ) ^ 2 + (j : ℝ) ^ 3 := by
+      fun p : ℕ × ℕ ↦ (p.1 : ℝ) ^ 2 * (p.2 : ℝ) + (p.1 : ℝ) * (p.2 : ℝ) ^ 2 := by
+  refine Asymptotics.IsBigO.of_bound (max |C₁| |C₂|) (Filter.Eventually.of_forall fun p ↦ ?_)
+  have hnonneg : 0 ≤ (p.1 : ℝ) ^ 2 * (p.2 : ℝ) + (p.1 : ℝ) * (p.2 : ℝ) ^ 2 := by positivity
+  rw [Real.norm_of_nonneg hnonneg]; exact dense_prefix_bound p.1 C₁ C₂ p.2
+
+/-- Joint dense Arnoldi with periodic stopping-criterion evaluation operation-count bound
+$\mathcal{O}(n^2 j + n j^2 + j^3)$ in $(n, j)$. -/
+theorem arnoldiCrit_dense_opCount_isBigO (C₁ C₂ C₃ : ℝ) :
+    (fun p : ℕ × ℕ ↦
+        C₁ * (p.1 : ℝ) ^ 2 * (p.2 : ℝ) +
+          C₂ * (p.1 : ℝ) * (Matrix.fullArnoldiInnerProdCount p.2 : ℝ) +
+          C₃ * ((p.2 / 10 : ℕ) : ℝ) * (p.2 : ℝ) ^ 2)
+      =O[Filter.atTop]
+      fun p : ℕ × ℕ ↦
+        (p.1 : ℝ) ^ 2 * (p.2 : ℝ) + (p.1 : ℝ) * (p.2 : ℝ) ^ 2 + (p.2 : ℝ) ^ 3 := by
   set M := max (max |C₁| |C₂|) |C₃|
-  refine Asymptotics.IsBigO.of_bound M (Filter.Eventually.of_forall fun j ↦ ?_)
-  have h12 : 0 ≤ (n : ℝ) ^ 2 * (j : ℝ) + (n : ℝ) * (j : ℝ) ^ 2 := by positivity
-  have h3 : 0 ≤ (j : ℝ) ^ 3 := by positivity
-  have hdiv : ((j / 10 : ℕ) : ℝ) ≤ (j : ℝ) := by exact_mod_cast Nat.div_le_self j 10
-  have hcrit : ((j / 10 : ℕ) : ℝ) * (j : ℝ) ^ 2 ≤ (j : ℝ) ^ 3 :=
+  refine Asymptotics.IsBigO.of_bound M (Filter.Eventually.of_forall fun p ↦ ?_)
+  have h12 : 0 ≤ (p.1 : ℝ) ^ 2 * (p.2 : ℝ) + (p.1 : ℝ) * (p.2 : ℝ) ^ 2 := by positivity
+  have h3 : 0 ≤ (p.2 : ℝ) ^ 3 := by positivity
+  have hdiv : ((p.2 / 10 : ℕ) : ℝ) ≤ (p.2 : ℝ) := by exact_mod_cast Nat.div_le_self p.2 10
+  have hcrit : ((p.2 / 10 : ℕ) : ℝ) * (p.2 : ℝ) ^ 2 ≤ (p.2 : ℝ) ^ 3 :=
     (mul_le_mul_of_nonneg_right hdiv (sq_nonneg _)).trans_eq (by ring)
   have hM12 : max |C₁| |C₂| ≤ M := le_max_left _ _
   have hM3 : |C₃| ≤ M := le_max_right _ _
   have htri := norm_add_le
-    (C₁ * (n : ℝ) ^ 2 * (j : ℝ) + C₂ * (n : ℝ) * (Matrix.fullArnoldiInnerProdCount j : ℝ))
-    (C₃ * ((j / 10 : ℕ) : ℝ) * (j : ℝ) ^ 2)
-  have hpre := dense_prefix_bound n C₁ C₂ j
-  have h3norm : ‖C₃ * ((j / 10 : ℕ) : ℝ) * (j : ℝ) ^ 2‖ =
-      |C₃| * (((j / 10 : ℕ) : ℝ) * (j : ℝ) ^ 2) := by
+    (C₁ * (p.1 : ℝ) ^ 2 * (p.2 : ℝ) + C₂ * (p.1 : ℝ) * (Matrix.fullArnoldiInnerProdCount p.2 : ℝ))
+    (C₃ * ((p.2 / 10 : ℕ) : ℝ) * (p.2 : ℝ) ^ 2)
+  have hpre := dense_prefix_bound p.1 C₁ C₂ p.2
+  have h3norm : ‖C₃ * ((p.2 / 10 : ℕ) : ℝ) * (p.2 : ℝ) ^ 2‖ =
+      |C₃| * (((p.2 / 10 : ℕ) : ℝ) * (p.2 : ℝ) ^ 2) := by
     simp only [Real.norm_eq_abs, abs_mul, abs_pow,
       abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _), mul_assoc]
   rw [Real.norm_of_nonneg (add_nonneg h12 h3)]
   nlinarith [abs_nonneg C₃]
+
+/-- Joint sparse Arnoldi operation-count bound $\mathcal{O}(n j^2)$ in $(n, j)$, when each outer
+sparse vector-matrix multiplication $q_j^\top P$ takes $\mathcal{O}(n)$ operations. -/
+theorem arnoldi_sparse_opCount_isBigO (C₁ C₂ : ℝ) :
+    (fun p : ℕ × ℕ ↦
+        C₁ * (p.1 : ℝ) * (p.2 : ℝ) +
+          C₂ * (p.1 : ℝ) * (Matrix.fullArnoldiInnerProdCount p.2 : ℝ))
+      =O[Filter.atTop]
+      fun p : ℕ × ℕ ↦ (p.1 : ℝ) * (p.2 : ℝ) ^ 2 := by
+  refine Asymptotics.IsBigO.of_bound (|C₁| + |C₂|) (Filter.Eventually.of_forall fun p ↦ ?_)
+  have hnonneg : 0 ≤ (p.1 : ℝ) * (p.2 : ℝ) ^ 2 := by positivity
+  rw [Real.norm_of_nonneg hnonneg]; exact sparse_prefix_bound p.1 C₁ C₂ p.2
+
+/-- Joint sparse Arnoldi with periodic stopping-criterion evaluation operation-count bound
+$\mathcal{O}(n j^2 + j^3)$ in $(n, j)$. -/
+theorem arnoldiCrit_sparse_opCount_isBigO (C₁ C₂ C₃ : ℝ) :
+    (fun p : ℕ × ℕ ↦
+        C₁ * (p.1 : ℝ) * (p.2 : ℝ) +
+          C₂ * (p.1 : ℝ) * (Matrix.fullArnoldiInnerProdCount p.2 : ℝ) +
+          C₃ * ((p.2 / 10 : ℕ) : ℝ) * (p.2 : ℝ) ^ 2)
+      =O[Filter.atTop]
+      fun p : ℕ × ℕ ↦ (p.1 : ℝ) * (p.2 : ℝ) ^ 2 + (p.2 : ℝ) ^ 3 := by
+  set M := max (|C₁| + |C₂|) |C₃|
+  refine Asymptotics.IsBigO.of_bound M (Filter.Eventually.of_forall fun p ↦ ?_)
+  have h12 : 0 ≤ (p.1 : ℝ) * (p.2 : ℝ) ^ 2 := by positivity
+  have h3 : 0 ≤ (p.2 : ℝ) ^ 3 := by positivity
+  have hdiv : ((p.2 / 10 : ℕ) : ℝ) ≤ (p.2 : ℝ) := by exact_mod_cast Nat.div_le_self p.2 10
+  have hcrit : ((p.2 / 10 : ℕ) : ℝ) * (p.2 : ℝ) ^ 2 ≤ (p.2 : ℝ) ^ 3 :=
+    (mul_le_mul_of_nonneg_right hdiv (sq_nonneg _)).trans_eq (by ring)
+  have hM12 : |C₁| + |C₂| ≤ M := le_max_left _ _
+  have hM3 : |C₃| ≤ M := le_max_right _ _
+  have htri := norm_add_le
+    (C₁ * (p.1 : ℝ) * (p.2 : ℝ) + C₂ * (p.1 : ℝ) * (Matrix.fullArnoldiInnerProdCount p.2 : ℝ))
+    (C₃ * ((p.2 / 10 : ℕ) : ℝ) * (p.2 : ℝ) ^ 2)
+  have hpre := sparse_prefix_bound p.1 C₁ C₂ p.2
+  have h3norm : ‖C₃ * ((p.2 / 10 : ℕ) : ℝ) * (p.2 : ℝ) ^ 2‖ =
+      |C₃| * (((p.2 / 10 : ℕ) : ℝ) * (p.2 : ℝ) ^ 2) := by
+    simp only [Real.norm_eq_abs, abs_mul, abs_pow,
+      abs_of_nonneg (Nat.cast_nonneg (α := ℝ) _), mul_assoc]
+  rw [Real.norm_of_nonneg (add_nonneg h12 h3)]
+  nlinarith [abs_nonneg C₃]
+
+/-- Concrete sparse-matrix count bound: if `P` has at most `d * n` nonzero entries, then `j`
+outer sparse matrix-vector products plus inner-loop MGS projections cost at most
+`(d + c₂) * n * j^2`. -/
+theorem arnoldi_sparse_nnz_opCount_le {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+    (d c₂ j : ℕ) (hnnz : (Finset.univ.filter fun e : Fin n × Fin n ↦ P e.1 e.2 ≠ 0).card ≤ d * n) :
+    j * (Finset.univ.filter fun e : Fin n × Fin n ↦ P e.1 e.2 ≠ 0).card +
+        c₂ * n * Matrix.fullArnoldiInnerProdCount j ≤
+      (d + c₂) * n * j ^ 2 := by
+  have hj_sq : j ≤ j ^ 2 := by
+    rcases Nat.eq_zero_or_pos j with rfl | hj <;> [simp; nlinarith]
+  have hcnt : Matrix.fullArnoldiInnerProdCount j ≤ j ^ 2 := by
+    have h2 := two_mul_fullArnoldiInnerProdCount j
+    rcases Nat.eq_zero_or_pos j with rfl | hj <;> [simp; nlinarith]
+  have h1 : j * (Finset.univ.filter fun e : Fin n × Fin n ↦ P e.1 e.2 ≠ 0).card ≤
+      d * n * j ^ 2 := by
+    calc j * (Finset.univ.filter fun e : Fin n × Fin n ↦ P e.1 e.2 ≠ 0).card
+        ≤ j * (d * n) := Nat.mul_le_mul_left j hnnz
+      _ = d * n * j := by ring
+      _ ≤ d * n * j ^ 2 := Nat.mul_le_mul_left (d * n) hj_sq
+  have h2 : c₂ * n * Matrix.fullArnoldiInnerProdCount j ≤ c₂ * n * j ^ 2 :=
+    Nat.mul_le_mul_left (c₂ * n) hcnt
+  linarith
 
 end AsymptoticComplexity
 

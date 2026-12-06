@@ -64,22 +64,22 @@ illustrative example. All proofs rely only on standard Lean axioms.
 ## Source correspondence
 
 From `Version1.tex` (`arXiv:2510.22342v1`, L292–393):
-- `\label{sec: int_Hessian}` (L292–335): interval Hessian enclosures (`IsIntervalHessianOn`),
+- `Section 3.2` (L292–335): interval Hessian enclosures (`IsIntervalHessianOn`),
   entrywise global min/max united interval Hessian (`unitedIntervalHessian`), Beale's objective
-  `\label{eqn:example}` (`bealeObj`) and exact second partials (L309–311), Gaol enclosure
-  `\label{eq:exampleIntHess}` (`bealeGaolIntHess`), exact enclosure `\label{eq:exactIntHess}`
-  (`bealeExactIntHess`, `unitedIntervalHessian_bealeObj`), and shift formula `\label{eq:alpha1}`
+  `Eq. (3.16)` (`bealeObj`) and exact second partials (L309–311), Gaol enclosure
+  `Eq. (3.17)` (`bealeGaolIntHess`), exact enclosure `Eq. (3.18)`
+  (`bealeExactIntHess`, `unitedIntervalHessian_bealeObj`), and shift formula `Eq. (3.19)`
   (`alphaFromLowerBound`).
-- `\label{sec:Methods}` (L336–393): GGN lower bound `\label{eq:approxGGN}` (`ggnEigenLowerBound`),
-  Deif–Rohn `E`-matrix lower bound `\label{eq:EMatrix}` (`emEigenLowerBound`,
+- `Section 3.3` (L336–393): GGN lower bound `Eq. (3.20)` (`ggnEigenLowerBound`),
+  Deif–Rohn `E`-matrix lower bound `Eq. (3.21)` (`emEigenLowerBound`,
   `emDiagEigenLowerBound`, `emRadEigenLowerBound`), Mori–Kokame lower bound
-  `\label{eq:MoriKokame}` (`mkEigenLowerBound`), and Beale numerical evaluations (L344, L384, L393).
+  `Eq. (3.22)` (`mkEigenLowerBound`), and Beale numerical evaluations (L344, L384, L393).
 
 ## Formalization Notes
 
 In `Version1.tex` L384, the text states that `E` is taken equal to the full
 radius matrix `ΔA` (`emRadEigenLowerBound`), which evaluates to approximately `-2058.15` on
-`\eqref{eq:exampleIntHess}` and `-2002.48` on `\eqref{eq:exactIntHess}`, whereas the printed values
+`Eq. (3.17)` and `-2002.48` on `Eq. (3.18)`, whereas the printed values
 `-1332.92` and `-1331.88` correspond to the diagonal-radius choice `E = diag(ΔA)`
 (`emDiagEigenLowerBound`, where `Ã_M + E = A_M` and `Δ̃A + |E| = ΔA`). Both specializations are
 certified sound eigenvalue lower bounds and both sets of numerical values are proved here.
@@ -100,6 +100,7 @@ variable {n : ℕ}
 
 /-- An interval matrix `A` is an interval Hessian enclosure of `f` on `Optimization.closedBox l u`
 if `Optimization.hessianMatrix f x ∈ A` for every `x ∈ Optimization.closedBox l u`. -/
+@[nolint defsWithUnderscore]
 def IsIntervalHessianOn (A : IntervalMatrix (Fin n) (Fin n))
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (l u : Fin n → ℝ) : Prop :=
   ∀ x ∈ closedBox l u, A.mem (hessianMatrix f x)
@@ -144,6 +145,7 @@ private lemma isCompact_image_hessianEntry {f : EuclideanSpace ℝ (Fin n) → �
 /-- The tight united interval Hessian of a `C²` objective `f` on a nonempty hyperbox
 `closedBox l u`, whose `(i, j)` interval endpoints are the exact minimum and maximum of
 `x ↦ hessianMatrix f x i j` over `closedBox l u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitedIntervalHessian (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i) (hf : ContDiff ℝ 2 f) :
     IntervalMatrix (Fin n) (Fin n) :=
@@ -262,6 +264,7 @@ section AlphaMethods
 
 /-- Uniform `αBB` convexification parameter `max 0 (-lamMin / 2)` computed from a certified lower
 bound `lamMin` on the minimum Hessian eigenvalue. -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaFromLowerBound (lamMin : ℝ) : ℝ :=
   max 0 (-lamMin / 2)
 
@@ -291,6 +294,7 @@ theorem alphaFromLowerBound_anti {a b : ℝ} (hab : a ≤ b) :
 variable {n : ℕ}
 
 /-- Approximate Gershgorin (GGN) minimum-eigenvalue lower bound on an interval matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def ggnEigenLowerBound [NeZero n] (A : IntervalMatrix (Fin n) (Fin n)) : ℝ :=
   A.gershgorinLowerBound
 
@@ -300,6 +304,7 @@ theorem ggnEigenLowerBound_def [NeZero n] (A : IntervalMatrix (Fin n) (Fin n)) :
 
 /-- General Deif–Rohn modified-midpoint `E`-matrix lower bound on a symmetric interval matrix `A`
 for an arbitrary Hermitian shift matrix `E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def emEigenLowerBound [NeZero n] (A : IntervalMatrix (Fin n) (Fin n))
     (hsym : A.IsSymmetric) (E : Matrix (Fin n) (Fin n) ℝ) (hE : E.IsHermitian) : ℝ :=
   (hsym.isHermitian_modMid.add hE).minEigenvalue - (A.modRad + E.map abs).realSpectralRadius
@@ -313,6 +318,7 @@ theorem emEigenLowerBound_def [NeZero n] (A : IntervalMatrix (Fin n) (Fin n))
 
 /-- Diagonal-radius `E`-matrix lower bound (`E = diag(A.rad)`), simplifying to
 `λ_min(A.mid) - ρ(A.rad)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def emDiagEigenLowerBound [NeZero n] (A : IntervalMatrix (Fin n) (Fin n))
     (hsym : A.IsSymmetric) : ℝ :=
   hsym.isHermitian_mid.minEigenvalue - A.rad.realSpectralRadius
@@ -324,6 +330,7 @@ theorem emDiagEigenLowerBound_def [NeZero n] (A : IntervalMatrix (Fin n) (Fin n)
       hsym.isHermitian_mid.minEigenvalue - A.rad.realSpectralRadius := by rfl
 
 /-- Full-radius `E`-matrix lower bound (`E = A.rad`). -/
+@[nolint defsWithUnderscore]
 noncomputable def emRadEigenLowerBound [NeZero n] (A : IntervalMatrix (Fin n) (Fin n))
     (hsym : A.IsSymmetric) : ℝ :=
   (hsym.isHermitian_modMid.add hsym.isHermitian_rad).minEigenvalue -
@@ -337,6 +344,7 @@ theorem emRadEigenLowerBound_def [NeZero n] (A : IntervalMatrix (Fin n) (Fin n))
         (A.modRad + A.rad).realSpectralRadius := by rfl
 
 /-- Mori–Kokame (MK) minimum-eigenvalue lower bound `λ_min(A.lo) - ρ(A.hi - A.lo)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mkEigenLowerBound [NeZero n] (A : IntervalMatrix (Fin n) (Fin n))
     (hsym : A.IsSymmetric) : ℝ :=
   hsym.isHermitian_lo.minEigenvalue - (A.hi - A.lo).realSpectralRadius
@@ -385,7 +393,11 @@ inductive AlphaMethod where
   | mk
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore]
+  instDecidableEqAlphaMethod instReprAlphaMethod instReprAlphaMethod.repr
+
 /-- Dispatches an `AlphaMethod` to its interval minimum-eigenvalue lower bound on `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def computeIntervalEigenLower [NeZero n] (m : AlphaMethod)
     (A : IntervalMatrix (Fin n) (Fin n)) (hsym : A.IsSymmetric) : ℝ :=
   match m with
@@ -419,6 +431,7 @@ theorem computeIntervalEigenLower_mk [NeZero n] (A : IntervalMatrix (Fin n) (Fin
     computeIntervalEigenLower .mk A hsym = mkEigenLowerBound A hsym := by rfl
 
 /-- Computes the `αBB` shift `max 0 (-λ_min([A]) / 2)` from a selected `AlphaMethod`. -/
+@[nolint defsWithUnderscore]
 noncomputable def computeIntervalAlpha [NeZero n] (m : AlphaMethod)
     (A : IntervalMatrix (Fin n) (Fin n)) (hsym : A.IsSymmetric) : ℝ :=
   alphaFromLowerBound (computeIntervalEigenLower m A hsym)
@@ -661,6 +674,7 @@ end AlphaMethods
 section BealeExample
 
 /-- Beale's two-variable nonconvex objective function on `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bealeObj (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (3 / 2 - x 0 * (1 - x 1)) ^ 2 + (9 / 4 - x 0 * (1 - (x 1) ^ 2)) ^ 2 +
     (21 / 8 - x 0 * (1 - (x 1) ^ 3)) ^ 2
@@ -814,6 +828,7 @@ theorem hessianMatrix_bealeObj_one_zero (x : EuclideanSpace ℝ (Fin 2)) :
   simp [bealeHessFormula]
 
 /-- Interval-arithmetic Hessian enclosure for `bealeObj` on `[0, 2]²` obtained by Gaol. -/
+@[nolint defsWithUnderscore]
 def bealeGaolIntHess : IntervalMatrix (Fin 2) (Fin 2) :=
   ⟨Matrix.of ![![0, -69], ![-69, 0]],
     Matrix.of ![![118, 860], ![860, 2152]],
@@ -835,6 +850,7 @@ theorem bealeGaolIntHess_isSymmetric : bealeGaolIntHess.IsSymmetric := by
   refine ⟨?_, ?_⟩ <;> (ext i j; fin_cases i <;> fin_cases j <;> simp)
 
 /-- Exact entrywise-optimal interval Hessian of `bealeObj` on `[0, 2]²`. -/
+@[nolint defsWithUnderscore]
 def bealeExactIntHess : IntervalMatrix (Fin 2) (Fin 2) :=
   ⟨Matrix.of ![![0, -5], ![-5, 0]],
     Matrix.of ![![118, 860], ![860, 2152]],

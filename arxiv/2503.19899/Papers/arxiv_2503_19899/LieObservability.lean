@@ -66,7 +66,7 @@ finite-dimensional smooth real Lie groups.
 * Section 2, Remark 2.2, Definition 2.3, and Definition 2.4 (lines 189–205): `cosetProj`,
   `LinearFlow.IsObservableAt`, `LinearFlow.IsLocallyObservableAt`, `LinearFlow.IsObservable`,
   `LinearFlow.IsLocallyObservable`.
-* Section 2, lines 207–220 (`\cite[Theorem 2.5]{AyalaHaci}`):
+* Section 2, lines 207–220 (Ayala–Hacibekiroglu Theorem 2.5):
   `LinearFlow.indistinguishableSubgroup`,
   `LinearFlow.forwardIndistinguishableSubgroup_eq_indistinguishableSubgroup`,
   `LinearFlow.indistinguishableClass_eq_rightCoset`,
@@ -86,7 +86,7 @@ finite-dimensional smooth real Lie groups.
   `[K.Normal]`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19899
 
@@ -130,13 +130,13 @@ instance : CoeFun (LinearFlow I G) (fun _ ↦ ℝ → G → G) where
   coe := LinearFlow.eval
 
 theorem LinearFlow.apply_def (φ : LinearFlow I G) (t : ℝ) (g : G) :
-    φ t g = φ.hom t g := rfl
+    φ t g = φ.hom t g := by rfl
 
 @[simp, grind =]
-theorem LinearFlow.coe_hom (φ : LinearFlow I G) (t : ℝ) : ⇑(φ.hom t) = φ t := rfl
+theorem LinearFlow.coe_hom (φ : LinearFlow I G) (t : ℝ) : ⇑(φ.hom t) = φ t := by rfl
 
 @[simp, grind =]
-theorem LinearFlow.hom_apply (φ : LinearFlow I G) (t : ℝ) (g : G) : φ.hom t g = φ t g := rfl
+theorem LinearFlow.hom_apply (φ : LinearFlow I G) (t : ℝ) (g : G) : φ.hom t g = φ t g := by rfl
 
 @[simp, grind =]
 theorem LinearFlow.apply_zero (φ : LinearFlow I G) (g : G) : φ 0 g = g := by
@@ -209,7 +209,7 @@ def LinearFlow.mulEquiv (φ : LinearFlow I G) (t : ℝ) : G ≃* G where
 
 @[simp, grind =]
 theorem LinearFlow.mulEquiv_apply (φ : LinearFlow I G) (t : ℝ) (g : G) :
-    φ.mulEquiv t g = φ t g := rfl
+    φ.mulEquiv t g = φ t g := by rfl
 
 @[simp, grind =]
 theorem LinearFlow.mulEquiv_symm (φ : LinearFlow I G) (t : ℝ) :
@@ -223,7 +223,7 @@ def LinearFlow.mulHomeomorph (φ : LinearFlow I G) (t : ℝ) : G ≃ₜ* G where
 
 @[simp, grind =]
 theorem LinearFlow.mulHomeomorph_apply (φ : LinearFlow I G) (t : ℝ) (g : G) :
-    φ.mulHomeomorph t g = φ t g := rfl
+    φ.mulHomeomorph t g = φ t g := by rfl
 
 @[simp, grind =]
 theorem LinearFlow.mulHomeomorph_symm (φ : LinearFlow I G) (t : ℝ) :
@@ -237,7 +237,7 @@ def LinearFlow.contMDiffMonoidMorphism (φ : LinearFlow I G) (t : ℝ) :
 
 @[simp, grind =]
 theorem LinearFlow.coe_contMDiffMonoidMorphism (φ : LinearFlow I G) (t : ℝ) :
-    ⇑(φ.contMDiffMonoidMorphism t) = φ t := rfl
+    ⇑(φ.contMDiffMonoidMorphism t) = φ t := by rfl
 
 @[simp]
 theorem LinearFlow.contMDiffMonoidMorphism_zero (φ : LinearFlow I G) :
@@ -264,7 +264,7 @@ def LinearFlow.trivial : LinearFlow I G where
 
 @[simp, grind =]
 theorem LinearFlow.trivial_apply (t : ℝ) (g : G) :
-    LinearFlow.trivial I G t g = g := rfl
+    LinearFlow.trivial I G t g = g := by rfl
 
 end LinearFlowBasic
 
@@ -502,7 +502,7 @@ def LinearFlow.derivation (φ : LinearFlow I G) :
 theorem LinearFlow.derivation_apply_eq_derivationCLM (φ : LinearFlow I G)
     (X : LeftInvariantDerivation I G) :
     let _ : T2Space G := I.t2Space_of_lieGroup ∞
-    φ.derivation X = φ.derivationCLM X := rfl
+    φ.derivation X = φ.derivationCLM X := by rfl
 
 /-- Exponential differential formula `d(φ_t)_e = e^{t 𝒟}` on `LeftInvariantDerivation I G`. -/
 theorem LinearFlow.lieMap_eq_exp_smul_derivation (φ : LinearFlow I G) (t : ℝ)
@@ -561,7 +561,7 @@ def cosetProj {G : Type*} [Group G] (K : Subgroup G) (g : G) :
   Quotient.mk (QuotientGroup.rightRel K) g
 
 theorem cosetProj_def {G : Type*} [Group G] (K : Subgroup G) (g : G) :
-    cosetProj K g = Quotient.mk (QuotientGroup.rightRel K) g := rfl
+    cosetProj K g = Quotient.mk (QuotientGroup.rightRel K) g := by rfl
 
 /-- Two group elements have the same right-coset projection modulo `K` if and only if
 `x₁ * x₂⁻¹ ∈ K`. -/
@@ -620,9 +620,9 @@ def LinearFlow.IsObservableAt (φ : LinearFlow I G) (K : Subgroup G) (x₁ : G) 
 
 theorem LinearFlow.isObservableAt_def (φ : LinearFlow I G) (K : Subgroup G) (x₁ : G) :
     φ.IsObservableAt K x₁ =
-      ∀ x₂ : G, x₂ ≠ x₁ → ∃ t : ℝ, 0 ≤ t ∧ cosetProj K (φ t x₁) ≠ cosetProj K (φ t x₂) := rfl
+      ∀ x₂ : G, x₂ ≠ x₁ → ∃ t : ℝ, 0 ≤ t ∧ cosetProj K (φ t x₁) ≠ cosetProj K (φ t x₂) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem LinearFlow.isObservableAt_iff (φ : LinearFlow I G) (K : Subgroup G) (x₁ : G) :
     φ.IsObservableAt K x₁ ↔
       ∀ x₂ : G, x₂ ≠ x₁ → ∃ t : ℝ, 0 ≤ t ∧ φ t (x₁ * x₂⁻¹) ∉ K := by
@@ -638,9 +638,9 @@ def LinearFlow.IsLocallyObservableAt (φ : LinearFlow I G) (K : Subgroup G) (x�
 theorem LinearFlow.isLocallyObservableAt_def (φ : LinearFlow I G) (K : Subgroup G) (x₁ : G) :
     φ.IsLocallyObservableAt K x₁ =
       ∃ U ∈ 𝓝 x₁, ∀ x₂ ∈ U, x₂ ≠ x₁ →
-        ∃ t : ℝ, 0 ≤ t ∧ cosetProj K (φ t x₁) ≠ cosetProj K (φ t x₂) := rfl
+        ∃ t : ℝ, 0 ≤ t ∧ cosetProj K (φ t x₁) ≠ cosetProj K (φ t x₂) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem LinearFlow.isLocallyObservableAt_iff (φ : LinearFlow I G) (K : Subgroup G) (x₁ : G) :
     φ.IsLocallyObservableAt K x₁ ↔
       ∃ U ∈ 𝓝 x₁, ∀ x₂ ∈ U, x₂ ≠ x₁ → ∃ t : ℝ, 0 ≤ t ∧ φ t (x₁ * x₂⁻¹) ∉ K := by
@@ -651,7 +651,7 @@ def LinearFlow.IsObservable (φ : LinearFlow I G) (K : Subgroup G) : Prop :=
   ∀ x₁ : G, φ.IsObservableAt K x₁
 
 theorem LinearFlow.isObservable_def (φ : LinearFlow I G) (K : Subgroup G) :
-    φ.IsObservable K = ∀ x₁ : G, φ.IsObservableAt K x₁ := rfl
+    φ.IsObservable K = ∀ x₁ : G, φ.IsObservableAt K x₁ := by rfl
 
 theorem LinearFlow.isObservable_iff (φ : LinearFlow I G) (K : Subgroup G) :
     φ.IsObservable K ↔ ∀ x₁ : G, φ.IsObservableAt K x₁ := Iff.rfl
@@ -662,7 +662,7 @@ def LinearFlow.IsLocallyObservable (φ : LinearFlow I G) (K : Subgroup G) : Prop
   ∀ x₁ : G, φ.IsLocallyObservableAt K x₁
 
 theorem LinearFlow.isLocallyObservable_def (φ : LinearFlow I G) (K : Subgroup G) :
-    φ.IsLocallyObservable K = ∀ x₁ : G, φ.IsLocallyObservableAt K x₁ := rfl
+    φ.IsLocallyObservable K = ∀ x₁ : G, φ.IsLocallyObservableAt K x₁ := by rfl
 
 theorem LinearFlow.isLocallyObservable_iff (φ : LinearFlow I G) (K : Subgroup G) :
     φ.IsLocallyObservable K ↔ ∀ x₁ : G, φ.IsLocallyObservableAt K x₁ := Iff.rfl
@@ -692,7 +692,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def LinearFlow.Indistinguishable (φ : LinearFlow I G) (K : Subgroup G) (g₁ g₂ : G) : Prop :=
   ∀ t : ℝ, 0 ≤ t → φ t (g₁ * g₂⁻¹) ∈ K
 
-@[simp, grind =]
+@[grind =]
 theorem LinearFlow.indistinguishable_iff (φ : LinearFlow I G) (K : Subgroup G) (g₁ g₂ : G) :
     φ.Indistinguishable K g₁ g₂ ↔ ∀ t : ℝ, 0 ≤ t → φ t (g₁ * g₂⁻¹) ∈ K := Iff.rfl
 
@@ -720,7 +720,7 @@ def LinearFlow.indistinguishableSubgroup (φ : LinearFlow I G) (K : Subgroup G) 
   mul_mem' {a b} ha hb t := by rw [φ.map_mul]; exact K.mul_mem (ha t) (hb t)
   inv_mem' {a} ha t := by rw [φ.map_inv]; exact K.inv_mem (ha t)
 
-@[simp, grind =]
+@[grind =]
 theorem LinearFlow.mem_indistinguishableSubgroup (φ : LinearFlow I G) (K : Subgroup G) {g : G} :
     g ∈ φ.indistinguishableSubgroup K ↔ ∀ t : ℝ, φ t g ∈ K := Iff.rfl
 
@@ -732,7 +732,7 @@ def LinearFlow.forwardIndistinguishableSubgroup (φ : LinearFlow I G) (K : Subgr
   mul_mem' {a b} ha hb t ht := by rw [φ.map_mul]; exact K.mul_mem (ha t ht) (hb t ht)
   inv_mem' {a} ha t ht := by rw [φ.map_inv]; exact K.inv_mem (ha t ht)
 
-@[simp, grind =]
+@[grind =]
 theorem LinearFlow.mem_forwardIndistinguishableSubgroup (φ : LinearFlow I G) (K : Subgroup G)
     {g : G} :
     g ∈ φ.forwardIndistinguishableSubgroup K ↔ ∀ t : ℝ, 0 ≤ t → φ t g ∈ K := Iff.rfl
@@ -744,7 +744,7 @@ def LinearFlow.fixedSubgroup (φ : LinearFlow I G) : Subgroup G where
   mul_mem' {a b} ha hb t := by rw [φ.map_mul, ha t, hb t]
   inv_mem' {a} ha t := by rw [φ.map_inv, ha t]
 
-@[simp, grind =]
+@[grind =]
 theorem LinearFlow.mem_fixedSubgroup (φ : LinearFlow I G) {g : G} :
     g ∈ φ.fixedSubgroup ↔ ∀ t : ℝ, φ t g = g := Iff.rfl
 
@@ -952,7 +952,7 @@ theorem LinearFlow.lieSubalgebraOfSubgroup_forwardIndistinguishableSubgroup_eq
       φ t (lieExp (I := I) (s • X)) =
         lieExp (I := I) (s • NormedSpace.exp (t • φ.derivationCLM) X) := by
     have hm := map_lieExp (φ.contMDiffMonoidMorphism t) (s • X)
-    dsimp only [LinearFlow.coe_contMDiffMonoidMorphism] at hm
+    rw [φ.coe_contMDiffMonoidMorphism] at hm
     rw [hm, map_smul, φ.lieMap_eq_exp_smul_derivation]
   apply le_antisymm
   · intro X hX

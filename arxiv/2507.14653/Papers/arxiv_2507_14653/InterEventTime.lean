@@ -38,7 +38,10 @@ Zhang, Qunxi Zhu, and Wei Lin, *Neural Event-Triggered Control with Optimal Sche
   `firstTriggerTime_eventFuncThm31_le_eventFunc2`, `exists_norm_gradient_le_of_isBounded`,
   `group1_of_norm_gradient_le`, `eventFunc2_neg_of_lt_tauTilde`,
   `eventFunc2_neg_on_Icc_of_mul_eq_zero`, `tauTilde_le_firstTriggerTime_eventFunc2`,
-  `hasMinInterEventTime_eventFunc2`, `hasMinInterEventTime_eventFunc2_of_isBounded`,
+  `hasMinInterEventTime_eventFunc2`, `hasMinInterEventTime_eventFunc2_of_bddAbove`,
+  `hasMinInterEventTime_eventFunc2_of_isBounded_of_lipschitz`,
+  `hasMinInterEventTime_eventFunc2_of_isBounded`,
+  `not_isTriggeredSchedule_eventFunc2_of_mul_eq_zero`,
   `etcSwitchTrajectory_hasMinInterEventTime_eventFunc2`, `lyapunov_antitone_of_eventFunc2`,
   `lyapunov_exp_decay_etc_of_eventFunc2Sigma`, `tendsto_zero_of_eventFunc2Sigma`,
   `tendsto_zero_of_eventFunc2`, `eventFunc2Sigma_neg_of_lt_tauTilde`,
@@ -53,14 +56,15 @@ Zhang, Qunxi Zhu, and Wei Lin, *Neural Event-Triggered Control with Optimal Sche
   `paperTau_strictAnti_P`, `eventFuncThm31`, `interEvent_riccati_comparison`,
   `eventFuncThm31_pos_of_lt_paperTau`, `paperTau_le_firstTriggerTime_eventFuncThm31`,
   `hasMinInterEventTime_eventFuncThm31`, `lyapunov_le_zero_of_eventFuncThm31_nonneg`.
-* Section 3.2 (`\eqref{eq group1}`--`\eqref{eq event2}`,
-  `\eqref{eq event2 with sigma}`) & Appendix: `eventFunc2`,
+* Section 3.2 (Eqs. (7)–(9), Eq. (12)) & Appendix A.1.2–A.1.3: `eventFunc2`,
   `eventFunc2Sigma`, `group1_group2_implies_lyapunov`,
   `inner_gradient_le_one_sub_sigma_mul_classK`, `eventFunc2_lt_zero_of_eventFuncThm31_pos`,
   `firstTriggerTime_eventFuncThm31_le_eventFunc2`, `paperTau_simplified_strictAnti_lu`,
   `exists_norm_gradient_le_of_isBounded`, `group1_of_norm_gradient_le`, `tauTilde`,
   `eventFunc2_neg_of_lt_tauTilde`, `eventFunc2_neg_on_Icc_of_mul_eq_zero`,
-  `tauTilde_le_firstTriggerTime_eventFunc2`, `hasMinInterEventTime_eventFunc2`,
+  `not_isTriggeredSchedule_eventFunc2_of_mul_eq_zero`, `tauTilde_le_firstTriggerTime_eventFunc2`,
+  `hasMinInterEventTime_eventFunc2`, `hasMinInterEventTime_eventFunc2_of_bddAbove`,
+  `hasMinInterEventTime_eventFunc2_of_isBounded_of_lipschitz`,
   `hasMinInterEventTime_eventFunc2_of_isBounded`, `lyapunov_antitone_of_eventFunc2`,
   `lyapunov_exp_decay_etc_of_eventFunc2Sigma`, `tendsto_zero_of_eventFunc2Sigma`,
   `tendsto_zero_of_eventFunc2`, `eventFunc2Sigma_neg_of_lt_tauTilde`,
@@ -68,10 +72,28 @@ Zhang, Qunxi Zhu, and Wei Lin, *Neural Event-Triggered Control with Optimal Sche
 
 ## Formalization Notes
 
-None.
+* Section 3.2, Remark 3.4 & Eq. (12): multiplying $\alpha(\|\mathbf{x}\|)$ by $\sigma \in (0, 1)$
+  yields asymptotic convergence $\mathbf{x}(t) \to \mathbf{0}$ for any class-$\mathcal{K}$
+  function $\alpha$ (`tendsto_zero_of_eventFunc2Sigma`), but does not imply exponential decay of
+  $V$ at rate $1 - \sigma$ without a lower comparison
+  $\delta V(\mathbf{z}) \le \alpha(\|\mathbf{z}\|)$ (counterexample
+  `remark34_exp_decay_counterexample_fin1` in `OptimalScheduling.lean`).
+  `lyapunov_exp_decay_etc_of_eventFunc2Sigma` includes `δ * V z ≤ α ‖z‖` to obtain decay rate
+  `(1 - σ) * δ` (recovering `1 - σ` at `δ = 1`).
+* Section 3.2, Theorem 3.3 & Appendix A.1.3: on a bounded open set $\mathcal{D}$, continuous
+  differentiability of $V$ on $\mathcal{D}$ alone does not bound $\|\nabla V\|$ on $\mathcal{D}$
+  (counterexample `unbounded_gradient_on_bounded_open_interval` in `OptimalScheduling.lean`), so
+  attaining a uniform bound $M$ requires boundedness of $\|\nabla V\|$ on $\mathcal{D}$ (via
+  explicit $M$, `BddAbove` in `hasMinInterEventTime_eventFunc2_of_bddAbove`,
+  `LipschitzOnWith L_g (gradient V) D` in
+  `hasMinInterEventTime_eventFunc2_of_isBounded_of_lipschitz`, or
+  `ContinuousOn (gradient V) (closure D)` in `hasMinInterEventTime_eventFunc2_of_isBounded`).
+  Moreover, `tauTilde` requires $0 < l_u$ to avoid dividing by $0$, while in the degenerate case
+  $M l_u = 0$ the event function stays strictly negative and never triggers
+  (`eventFunc2_neg_on_Icc_of_mul_eq_zero`, `not_isTriggeredSchedule_eventFunc2_of_mul_eq_zero`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped NNReal RealInnerProductSpace
@@ -83,6 +105,7 @@ namespace Papers.arxiv_2507_14653
 section PaperTau
 
 /-- Inter-event dwell-time lower bound `(1 / lf) * log ((P + 1) / (P + lu / (1 + lu)))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def paperTau (lf lu P : ℝ) : ℝ :=
   (1 / lf) * Real.log ((P + 1) / (P + lu / (1 + lu)))
 lemma paperTau_def (lf lu P : ℝ) :
@@ -163,6 +186,7 @@ end PaperTau
 section EventFuncThm31
 
 /-- Class-$\mathcal{K}$ event function `h(x, e) = α ‖x‖ - γ ‖e‖`, positive before trigger. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eventFuncThm31 {E : Type*} [Norm E] (α γ : ℝ → ℝ) (x e : E) : ℝ := α ‖x‖ - γ ‖e‖
 lemma eventFuncThm31_def {E : Type*} [Norm E] (α γ : ℝ → ℝ) (x e : E) :
     eventFuncThm31 α γ x e = α ‖x‖ - γ ‖e‖ := rfl
@@ -458,6 +482,7 @@ variable {D : Set E} {V : E → ℝ} {f : E → U → E} {u : E → U} {α : ℝ
 
 /-- Gradient-splitting event function `h̃(x, e) = ⟪∇V x, f x (u (x + e)) - f x (u x)⟫ - α ‖x‖`,
 negative before triggering. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eventFunc2 (V : E → ℝ) (f : E → U → E) (u : E → U) (α : ℝ → ℝ) (x e : E) : ℝ :=
   ⟪gradient V x, f x (u (x + e)) - f x (u x)⟫ - α ‖x‖
 lemma eventFunc2_def (V : E → ℝ) (f : E → U → E) (u : E → U) (α : ℝ → ℝ) (x e : E) :
@@ -471,6 +496,7 @@ theorem eventFunc2_zero_error (V : E → ℝ) (f : E → U → E) (u : E → U) 
 
 /-- Margin-scaled gradient-splitting event function
 `h̃_σ(x, e) = ⟪∇V x, f x (u (x + e)) - f x (u x)⟫ - σ * α ‖x‖`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eventFunc2Sigma (V : E → ℝ) (f : E → U → E) (u : E → U) (α : ℝ → ℝ) (σ : ℝ)
     (x e : E) : ℝ := ⟪gradient V x, f x (u (x + e)) - f x (u x)⟫ - σ * α ‖x‖
 lemma eventFunc2Sigma_def (V : E → ℝ) (f : E → U → E) (u : E → U) (α : ℝ → ℝ) (σ : ℝ)
@@ -541,6 +567,7 @@ theorem exists_norm_gradient_le_of_isBounded [ProperSpace E] (hD_bdd : Bornology
 
 /-- Inter-event dwell-time lower bound for `eventFunc2` with gradient bound `M` and inverse
 Lipschitz bound `lainv`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tauTilde (lf lu M lainv : ℝ) : ℝ := paperTau lf lu ((M * lf) * lainv * lu)
 lemma tauTilde_def (lf lu M lainv : ℝ) :
     tauTilde lf lu M lainv = paperTau lf lu ((M * lf) * lainv * lu) := rfl
@@ -920,6 +947,101 @@ theorem hasMinInterEventTime_eventFunc2_of_isBounded [ProperSpace E] {lf lu lain
   have hgrad : ∀ z ∈ D, ‖gradient V z‖ ≤ M := fun z hz ↦ (hM₀ z hz).trans (le_max_left M₀ 1)
   exact ⟨M, hM_pos, hgrad, hasMinInterEventTime_eventFunc2 h0D hf0 hu0 hlf hlu hM_pos hlainv_pos
     hgrad (hgrad_cont.mono (sdiff_subset.trans subset_closure)) hf hu hα hlainv hts hx_cont hxD hx⟩
+
+/-- Minimum inter-event time for `eventFunc2` whenever `‖gradient V ·‖` is bounded above on `D`
+and continuous on `D \ {0}` (requiring neither `ProperSpace E` nor `closure D`). -/
+theorem hasMinInterEventTime_eventFunc2_of_bddAbove {lf lu lainv t₀ : ℝ} {x : ℝ → E}
+    {ts : ℕ → ℝ} (h0D : (0 : E) ∈ D) (hgrad_bdd : BddAbove ((fun z ↦ ‖gradient V z‖) '' D))
+    (hgrad_cont : ContinuousOn (gradient V) (D \ {0})) (hf0 : f 0 0 = 0) (hu0 : u 0 = 0)
+    (hlf : 0 < lf) (hlu : 0 < lu) (hlainv_pos : 0 < lainv)
+    (hf : ∀ x' ∈ D, ∀ x ∈ D, ∀ u' u_, ‖f x' u' - f x u_‖ ≤ lf * (‖x' - x‖ + ‖u' - u_‖))
+    (hu : ∀ x' ∈ D, ∀ x ∈ D, ‖u x' - u x‖ ≤ lu * ‖x' - x‖) (hα : ODE.IsClassK α)
+    (hlainv : ∀ r₁ r₂, 0 ≤ r₁ → r₁ ≤ r₂ → r₂ - r₁ ≤ lainv * (α r₂ - α r₁))
+    (hts : IsTriggeredSchedule (eventFunc2 V f u α) x ts t₀) (hx_cont : ContinuousOn x (Ici t₀))
+    (hxD : ∀ t ≥ t₀, x t ∈ D)
+    (hx : ∀ k : ℕ, ∀ t ∈ Ico (ts k) (ts (k + 1)),
+      HasDerivWithinAt x (f (x t) (u (x (ts k)))) (Ici t) t) :
+    ∃ M > (0 : ℝ), (∀ z ∈ D, ‖gradient V z‖ ≤ M) ∧
+      HasMinInterEventTime ts (tauTilde lf lu M lainv) := by
+  let M : ℝ := max (sSup ((fun z ↦ ‖gradient V z‖) '' D)) 1
+  have hM_pos : 0 < M := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  have hgrad : ∀ z ∈ D, ‖gradient V z‖ ≤ M := fun z hz ↦
+    (le_csSup hgrad_bdd ⟨z, hz, rfl⟩).trans (le_max_left _ _)
+  exact ⟨M, hM_pos, hgrad, hasMinInterEventTime_eventFunc2 h0D hf0 hu0 hlf hlu hM_pos hlainv_pos
+    hgrad hgrad_cont hf hu hα hlainv hts hx_cont hxD hx⟩
+
+/-- Bounded-domain minimum inter-event time for `eventFunc2` when `gradient V` is Lipschitz on `D`
+(requiring neither `ProperSpace E` nor `closure D`). -/
+theorem hasMinInterEventTime_eventFunc2_of_isBounded_of_lipschitz {L_g : ℝ≥0} {lf lu lainv t₀ : ℝ}
+    {x : ℝ → E} {ts : ℕ → ℝ} (h0D : (0 : E) ∈ D) (hD_bdd : Bornology.IsBounded D)
+    (hg : LipschitzOnWith L_g (gradient V) D) (hf0 : f 0 0 = 0) (hu0 : u 0 = 0) (hlf : 0 < lf)
+    (hlu : 0 < lu) (hlainv_pos : 0 < lainv)
+    (hf : ∀ x' ∈ D, ∀ x ∈ D, ∀ u' u_, ‖f x' u' - f x u_‖ ≤ lf * (‖x' - x‖ + ‖u' - u_‖))
+    (hu : ∀ x' ∈ D, ∀ x ∈ D, ‖u x' - u x‖ ≤ lu * ‖x' - x‖) (hα : ODE.IsClassK α)
+    (hlainv : ∀ r₁ r₂, 0 ≤ r₁ → r₁ ≤ r₂ → r₂ - r₁ ≤ lainv * (α r₂ - α r₁))
+    (hts : IsTriggeredSchedule (eventFunc2 V f u α) x ts t₀) (hx_cont : ContinuousOn x (Ici t₀))
+    (hxD : ∀ t ≥ t₀, x t ∈ D)
+    (hx : ∀ k : ℕ, ∀ t ∈ Ico (ts k) (ts (k + 1)),
+      HasDerivWithinAt x (f (x t) (u (x (ts k)))) (Ici t) t) :
+    ∃ M > (0 : ℝ), (∀ z ∈ D, ‖gradient V z‖ ≤ M) ∧
+      HasMinInterEventTime ts (tauTilde lf lu M lainv) := by
+  obtain ⟨R, hR⟩ := hD_bdd.subset_closedBall (0 : E)
+  have hgrad_bdd : BddAbove ((fun z ↦ ‖gradient V z‖) '' D) :=
+    ⟨‖gradient V 0‖ + (L_g : ℝ) * max R 0, fun _ ⟨z, hz, hzx⟩ ↦ by
+      dsimp only at hzx
+      rw [← hzx]
+      have hdist : ‖gradient V z - gradient V 0‖ ≤ (L_g : ℝ) * ‖z‖ := by
+        simpa only [dist_eq_norm, sub_zero] using hg.dist_le_mul z hz 0 h0D
+      have hzR : ‖z‖ ≤ max R 0 := by
+        have hz_ball : ‖z‖ ≤ R := by simpa only [Metric.mem_closedBall, dist_zero_right] using hR hz
+        exact hz_ball.trans (le_max_left R 0)
+      calc ‖gradient V z‖ = ‖gradient V 0 + (gradient V z - gradient V 0)‖ := by rw [add_sub_cancel]
+        _ ≤ ‖gradient V 0‖ + ‖gradient V z - gradient V 0‖ := norm_add_le _ _
+        _ ≤ ‖gradient V 0‖ + (L_g : ℝ) * ‖z‖ := by linarith
+        _ ≤ ‖gradient V 0‖ + (L_g : ℝ) * max R 0 := by gcongr⟩
+  exact hasMinInterEventTime_eventFunc2_of_bddAbove h0D hgrad_bdd
+    (hg.continuousOn.mono sdiff_subset) hf0 hu0 hlf hlu hlainv_pos hf hu hα hlainv hts hx_cont
+    hxD hx
+
+/-- Degenerate `M * lu = 0` impossibility: when `M * lu = 0` and `gradient V` is continuous on
+`D \ {0}`, no trajectory staying in `D` can admit a triggered schedule for `eventFunc2` (the
+event function never hits `0`). -/
+theorem not_isTriggeredSchedule_eventFunc2_of_mul_eq_zero {lf lu M t₀ : ℝ} {x : ℝ → E}
+    {ts : ℕ → ℝ} (h0D : (0 : E) ∈ D) (hf0 : f 0 0 = 0) (hu0 : u 0 = 0) (hlf : 0 ≤ lf)
+    (hlu : 0 ≤ lu) (hmul : M * lu = 0) (hgrad : ∀ z ∈ D, ‖gradient V z‖ ≤ M)
+    (hgrad_cont : ContinuousOn (gradient V) (D \ {0}))
+    (hf : ∀ x' ∈ D, ∀ x ∈ D, ∀ u' u_, ‖f x' u' - f x u_‖ ≤ lf * (‖x' - x‖ + ‖u' - u_‖))
+    (hu : ∀ x' ∈ D, ∀ x ∈ D, ‖u x' - u x‖ ≤ lu * ‖x' - x‖) (hα : ODE.IsClassK α)
+    (hts : IsTriggeredSchedule (eventFunc2 V f u α) x ts t₀) (hx_cont : ContinuousOn x (Ici t₀))
+    (hxD : ∀ t ≥ t₀, x t ∈ D)
+    (hx : ∀ k : ℕ, ∀ t ∈ Ico (ts k) (ts (k + 1)),
+      HasDerivWithinAt x (f (x t) (u (x (ts k)))) (Ici t) t) : False := by
+  have hne := forall_ne_zero_of_isTriggeredSchedule_zero h0D hf0 hu0
+    (by simp [eventFunc2_apply, hα.map_zero]) hf hts hx_cont hxD hx
+  obtain ⟨hS, heq⟩ := hts.2.2.2 0
+  have h01 : t₀ ≤ ts 1 := hts.1 ▸ (hts.2.1 (Nat.zero_lt_one)).le
+  have ht1_eq : ts 1 = firstTriggerTime (eventFunc2 V f u α) x t₀ := by rw [← hts.1]; exact heq
+  obtain ⟨δ, hδ, hδ_ne⟩ := Metric.mem_nhdsWithin_iff.mp
+    ((hx_cont (ts 1) h01) (isOpen_compl_singleton.mem_nhds (hne 1)))
+  have hcont_J : ContinuousOn (fun t ↦ eventFunc2 V f u α (x t) (x t₀ - x t))
+      (Ici t₀ ∩ Metric.ball (ts 1) δ) :=
+    continuousOn_eventFunc2 (S := D \ {0}) (fun x' hx' x hx ↦ hf x' hx'.1 x hx.1)
+      (fun x' hx' x hx ↦ hu x' hx'.1 x hx.1) hlf hlu hgrad_cont hα
+      (hx_cont.mono inter_subset_left) fun t ht ↦ ⟨hxD t ht.1, hδ_ne ⟨ht.2, ht.1⟩⟩
+  have hcont_t₁ : ContinuousWithinAt (fun t ↦ eventFunc2 V f u α (x t) (x t₀ - x t))
+      (Ici t₀) (ts 1) := by
+    have h1 := hcont_J (ts 1) ⟨h01, Metric.mem_ball_self hδ⟩
+    rwa [ContinuousWithinAt,
+      nhdsWithin_inter_of_mem' (nhdsWithin_le_nhds (Metric.ball_mem_nhds (ts 1) hδ))] at h1
+  have hzero := apply_firstTriggerTime_eq_zero (hts.1 ▸ hS) (ht1_eq ▸ hcont_t₁)
+  rw [← ht1_eq] at hzero
+  have hg1 := group1_of_norm_gradient_le (x := x (ts 1)) (e := x t₀ - x (ts 1)) hgrad hf hu hlf
+    (hxD (ts 1) h01) (by simpa only [add_sub_cancel] using hxD t₀ le_rfl)
+  rw [show (M * lf * lu) * ‖x t₀ - x (ts 1)‖ = 0 by
+    calc (M * lf * lu) * ‖x t₀ - x (ts 1)‖ = (M * lu) * (lf * ‖x t₀ - x (ts 1)‖) := by ring
+      _ = 0 := by rw [hmul, zero_mul]] at hg1
+  rw [eventFunc2_apply] at hzero
+  linarith [hα.pos (norm_pos_iff.mpr (hne 1))]
 
 /-- Minimum inter-event time `tauTilde lf lu M lainv` realized on `etcSwitchTrajectory` under
 `eventFunc2`. -/

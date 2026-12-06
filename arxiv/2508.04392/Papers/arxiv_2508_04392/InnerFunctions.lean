@@ -34,7 +34,7 @@ Superpositions with C2 Smoothness* (`arXiv:2508.04392v1`).
 ## Main declarations
 
 * `shiftedBlockSet`, `shiftedGapSet`, `shiftedIntervalSet`, `levelCoverSet`, `activeIndexSet`:
-  `δ`-shifted 1D partitions (`\eqref{1D-P0qq}`–`\eqref{LqdefnL}`) and active interval indices.
+  `δ`-shifted 1D partitions (Eqs. (2.12)–(2.14)) and active interval indices.
 * `exists_unique_uncovered_level_bound`, `card_uncovered_levels_le_one`: every `x ∈ [0, 1]` fails
   to be covered by an active shifted interval at most once across `q ∈ {1, …, N}`.
 * `innerFun`: normalized `δ`-shifted inner function `ψ_q` (Definition 2.1) together with `C²`
@@ -44,9 +44,9 @@ Superpositions with C2 Smoothness* (`arXiv:2508.04392v1`).
 
 ## Source correspondence
 
-* `\eqref{1D-P0qq}`–`\eqref{LqdefnL}`: `shiftedBlockSet`, `shiftedGapSet`, `shiftedIntervalSet`,
+* Eqs. (2.12)–(2.14): `shiftedBlockSet`, `shiftedGapSet`, `shiftedIntervalSet`,
   `levelCoverSet`.
-* Definition 2.1 (`Inner-fun`), `\eqref{phi-delta}`–`\eqref{innerA00}`: `innerFun` and its
+* Definition 2.1 (`Inner-fun`), Eqs. (2.17)–(2.20): `innerFun` and its
   closed-form shift, range, `C²` regularity, strict monotonicity, and derivative bounds.
 * Definition 2.2 (`DefnIK`), Remark 2.2 (`singlephi`): `kolmogorovMap`, `kolmogorovMap_mem_Icc`,
   `kolmogorovMap_contDiff`, `kolmogorovMap_eq_shift`.
@@ -63,9 +63,10 @@ namespace Papers.arxiv_2508_04392
 open Set
 open scoped ContDiff
 
-/-! ### `δ`-shifted 1D multi-level partitions (`\eqref{1D-P0qq}`–`\eqref{LqdefnL}`) -/
+/-! ### `δ`-shifted 1D multi-level partitions (Eqs. (2.12)–(2.14)) -/
 
 /-- Shifted block `B_q^j = B^j + (q - 1) δ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedBlockSet (N q : ℕ) (j : ℤ) : Set ℝ :=
   Icc (gridT N j + ((q : ℝ) - 1) * gridGap N) (gridT N (j + 1) + ((q : ℝ) - 1) * gridGap N)
 
@@ -81,6 +82,7 @@ theorem shiftedBlockSet_apply (N q : ℕ) (j : ℤ) :
         (gridT N (j + 1) + ((q : ℝ) - 1) * gridGap N) := by rfl
 
 /-- Shifted gap `G_q^j = G^j + (q - 1) δ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedGapSet (N q : ℕ) (j : ℤ) : Set ℝ :=
   Icc (gridT N j + ((q : ℝ) - 1) * gridGap N) (gridTDelta N j + ((q : ℝ) - 1) * gridGap N)
 
@@ -96,6 +98,7 @@ theorem shiftedGapSet_apply (N q : ℕ) (j : ℤ) :
         (gridTDelta N j + ((q : ℝ) - 1) * gridGap N) := by rfl
 
 /-- Shifted interval `I_q^j = I^j + (q - 1) δ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedIntervalSet (N q : ℕ) (j : ℤ) : Set ℝ :=
   Icc (gridTDelta N j + ((q : ℝ) - 1) * gridGap N) (gridT N (j + 1) + ((q : ℝ) - 1) * gridGap N)
 
@@ -111,6 +114,7 @@ theorem shiftedIntervalSet_apply (N q : ℕ) (j : ℤ) :
         (gridT N (j + 1) + ((q : ℝ) - 1) * gridGap N) := by rfl
 
 /-- Level-`q` covering union `L_q = (⋃ j ∈ {-1, …, N - 1}, I_q^j) ∩ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def levelCoverSet (N q : ℕ) : Set ℝ :=
   (⋃ j ∈ Icc (-1 : ℤ) ((N : ℤ) - 1), shiftedIntervalSet N q j) ∩ Icc 0 1
 
@@ -125,6 +129,7 @@ theorem levelCoverSet_apply (N q : ℕ) :
 
 /-- Active non-degenerate 1D interval index set `J_q` (`{0, …, N - 1}` for `q = 1`,
 `{-1, …, N - 2}` for `q = N`, and `{-1, …, N - 1}` for `2 ≤ q ≤ N - 1`). -/
+@[nolint defsWithUnderscore]
 def activeIndexSet (N q : ℕ) : Set ℤ :=
   if q = 1 then Icc 0 ((N : ℤ) - 1)
   else if q = N then Icc (-1) ((N : ℤ) - 2)
@@ -275,6 +280,7 @@ theorem card_uncovered_levels_le_one {N : ℕ} (hN : 2 ≤ N) {x : ℝ} (hx : x 
 /-! ### Inner functions `ψ_q` (Definition 2.1) -/
 
 /-- Normalized `δ`-shifted inner function `ψ_q` at level `q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def innerFun (N : ℕ) (ν : ℝ) (q : ℕ) (x : ℝ) : ℝ :=
   (phi N ν (x + (1 - (q : ℝ)) * gridGap N) - phi N ν ((1 - (q : ℝ)) * gridGap N)) /
     (phi N ν (1 + (1 - (q : ℝ)) * gridGap N) - phi N ν ((1 - (q : ℝ)) * gridGap N))
@@ -458,6 +464,7 @@ theorem abs_innerFun_deriv2_le {N : ℕ} {ν : ℝ} (hN : 2 ≤ N) (hν₀ : 0 �
 /-! ### Kolmogorov maps `Ψ_q` (Definition 2.2 and Remark 2.2) -/
 
 /-- Kolmogorov map `Ψ_q(x) = ∑ p, λ_p * ψ_q(x_p)` on `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kolmogorovMap {d : ℕ} (N : ℕ) (ν : ℝ) (lam : Fin d → ℝ) (q : ℕ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ p : Fin d, lam p * innerFun N ν q (x p)

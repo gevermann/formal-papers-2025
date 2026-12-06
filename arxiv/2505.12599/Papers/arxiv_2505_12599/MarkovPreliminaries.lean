@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Zhou, Shu Liu, Xinzhe Zuo, Wuchen Li,
-   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599,
+   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599v3,
    https://arxiv.org/abs/2505.12599. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -61,26 +61,27 @@ the row-vector matrix product $p \mathbin{{}_v*} Q$.
 
 ## Source correspondence
 
-`main.tex`:
-* Notations (lines 135–154): simplex $\mathbb{P}(V)$, strictly positive target distribution $\pi$,
+`main.tex` (`arXiv:2505.12599v3`):
+* Notations (lines 145–164): simplex $\mathbb{P}(V)$, strictly positive target distribution $\pi$,
   tangent space $T_p\mathbb{P}(V) = \mathbbm{1}_n^\perp$, row-sum-zero projection $\bar{A}^r$,
   directed weighted graph $G = (V, E, \omega)$ with $\omega_{ij} = \pi_i Q_{ij}$, and reversibility.
-* Section 2.1 (`\label{sub:MH}`, lines 157–203): forward master equation (`\eqref{eq:Kolmogorov}`),
-  forward-Euler jump discretization (`\eqref{eq:jump}`), Metropolis–Hastings acceptance matrix and
-  rate matrix $Q^{\mathrm{MH}}$ (`\eqref{eq:Q-MH}`), detailed balance, normalizing-constant
+* Section 2.1 (lines 167–212): forward master equation (Eq. (3), lines 170–172),
+  forward-Euler jump discretization (Eq. (4), line 176), Metropolis–Hastings acceptance matrix and
+  rate matrix $Q^{\mathrm{MH}}$ (Eq. (5), line 204), detailed balance, normalizing-constant
   invariance, and ergodicity.
-* Appendix B (`\label{append:Q-matrix}`, lines 1010–1042): Sylvester's law of inertia, negative
+* Appendix B (lines 1340–1371): Sylvester's law of inertia (Lemma 12), negative
   semidefiniteness and kernel of $\omega = \mathrm{diag}(\pi) Q$, negative definiteness on
   $\mathbbm{1}_n^\perp$, congruence/similarity factorization of $Q$ via
-  $\mathrm{diag}(\sqrt{\pi})^{-1}\omega\,\mathrm{diag}(\sqrt{\pi})^{-1}$, spectrum and algebraic
-  multiplicities of $Q$, primitivity of $P = I_n + Q\Delta t$, and the Perron–Frobenius lemma.
+  $\mathrm{diag}(\sqrt{\pi})^{-1}\omega\,\mathrm{diag}(\sqrt{\pi})^{-1}$ (Lemma 13), spectrum and
+  algebraic multiplicities of $Q$, primitivity of $P = I_n + Q\Delta t$, and the Perron–Frobenius
+  lemma (Lemma 14).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Polynomial
 
@@ -93,13 +94,15 @@ variable {V : Type*}
 
 /-- A vector $p : V \to \mathbb{R}$ on a finite state space $V$ is a strictly positive probability
 distribution if its coordinates sum to $1$ and satisfy $0 < p_i$ for every $i \in V$. -/
-def IsPosProbDist [Fintype V] (p : V → ℝ) : Prop := ProbabilityTheory.IsProbDist p ∧ ∀ i, 0 < p i
+@[expose, nolint defsWithUnderscore]
+def IsPosProbDist [Fintype V] (p : V → ℝ) : Prop :=
+  ProbabilityTheory.IsProbDist p ∧ ∀ i, 0 < p i
 /-- Definitional expansion of `IsPosProbDist`. -/
 lemma isPosProbDist_def [Fintype V] (p : V → ℝ) :
-    IsPosProbDist p = (ProbabilityTheory.IsProbDist p ∧ ∀ i, 0 < p i) := rfl
+    IsPosProbDist p = (ProbabilityTheory.IsProbDist p ∧ ∀ i, 0 < p i) := by rfl
 /-- Characterization of `IsPosProbDist` via `ProbabilityTheory.IsProbDist` and positivity. -/
 @[simp, grind =] lemma isPosProbDist_iff [Fintype V] {p : V → ℝ} :
-    IsPosProbDist p ↔ ProbabilityTheory.IsProbDist p ∧ ∀ i, 0 < p i := Iff.rfl
+    IsPosProbDist p ↔ ProbabilityTheory.IsProbDist p ∧ ∀ i, 0 < p i := by rfl
 /-- Every strictly positive probability distribution is a probability distribution. -/
 lemma IsPosProbDist.isProbDist [Fintype V] {p : V → ℝ} (hp : IsPosProbDist p) :
     ProbabilityTheory.IsProbDist p := hp.1
@@ -120,13 +123,14 @@ lemma isPosProbDist_of_pos_of_sum_eq_one [Fintype V] {p : V → ℝ} (hpos : ∀
   ⟨⟨fun i ↦ (hpos i).le, hsum⟩, hpos⟩
 
 /-- The uniform distribution $u_i = |V|^{-1}$ on a finite state space $V$. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformDist (V : Type*) [Fintype V] : V → ℝ := fun _ ↦ (Fintype.card V : ℝ)⁻¹
 /-- Definitional expansion of `uniformDist`. -/
 lemma uniformDist_def (V : Type*) [Fintype V] :
-    uniformDist V = fun _ ↦ (Fintype.card V : ℝ)⁻¹ := rfl
+    uniformDist V = fun _ ↦ (Fintype.card V : ℝ)⁻¹ := by rfl
 /-- Pointwise evaluation of `uniformDist`. -/
 @[simp, grind =] lemma uniformDist_apply [Fintype V] (i : V) :
-    uniformDist V i = (Fintype.card V : ℝ)⁻¹ := rfl
+    uniformDist V i = (Fintype.card V : ℝ)⁻¹ := by rfl
 /-- On any nonempty finite state space $V$, `uniformDist V` is a strictly positive probability
 distribution. -/
 theorem isPosProbDist_uniformDist [Fintype V] [Nonempty V] : IsPosProbDist (uniformDist V) := by
@@ -135,6 +139,7 @@ theorem isPosProbDist_uniformDist [Fintype V] [Nonempty V] : IsPosProbDist (unif
 
 /-- Tangent subspace $T_p\mathbb{P}(V) = \mathbbm{1}^\perp = \{v : V \to \mathbb{R} \mid
 \sum_{i \in V} v_i = 0\}$ of zero-sum vectors on $V$. -/
+@[nolint defsWithUnderscore]
 def simplexTangent (V : Type*) [Fintype V] : Submodule ℝ (V → ℝ) where
   carrier := {v | ∑ i, v i = 0}
   add_mem' {u w} hu hw := by change ∑ i, (u i + w i) = 0; rw [Finset.sum_add_distrib, hu, hw]; simp
@@ -142,7 +147,7 @@ def simplexTangent (V : Type*) [Fintype V] : Submodule ℝ (V → ℝ) where
   smul_mem' c {u} hu := by change ∑ i, c * u i = 0; rw [← Finset.mul_sum, hu, mul_zero]
 /-- Membership in `simplexTangent V` means that the coordinates sum to $0$. -/
 @[simp, grind =] lemma mem_simplexTangent_iff [Fintype V] {v : V → ℝ} :
-    v ∈ simplexTangent V ↔ ∑ i, v i = 0 := Iff.rfl
+    v ∈ simplexTangent V ↔ ∑ i, v i = 0 := by rfl
 /-- The difference of any two probability distributions on $V$ lies in `simplexTangent V`. -/
 theorem sub_mem_simplexTangent [Fintype V] {p q : V → ℝ} (hp : ProbabilityTheory.IsProbDist p)
     (hq : ProbabilityTheory.IsProbDist q) : p - q ∈ simplexTangent V := by
@@ -164,22 +169,25 @@ theorem disjoint_span_one_simplexTangent [Fintype V] [Nonempty V] :
 
 /-- Euclidean orthogonal projection onto `simplexTangent V`, subtracting the arithmetic mean
 $|V|^{-1}\sum_j v_j$ from each coordinate. -/
+@[nolint defsWithUnderscore]
 noncomputable def tangentProj [Fintype V] (v : V → ℝ) : V → ℝ :=
   fun i ↦ v i - (∑ j, v j) / (Fintype.card V : ℝ)
 /-- Definitional expansion of `tangentProj`. -/
 lemma tangentProj_def [Fintype V] (v : V → ℝ) :
-    tangentProj v = fun i ↦ v i - (∑ j, v j) / (Fintype.card V : ℝ) := rfl
+    tangentProj v = fun i ↦ v i - (∑ j, v j) / (Fintype.card V : ℝ) := by rfl
 /-- Pointwise evaluation of `tangentProj`. -/
 @[simp, grind =] lemma tangentProj_apply [Fintype V] (v : V → ℝ) (i : V) :
-    tangentProj v i = v i - (∑ j, v j) / (Fintype.card V : ℝ) := rfl
+    tangentProj v i = v i - (∑ j, v j) / (Fintype.card V : ℝ) := by rfl
 
 /-- Matrix representation $I - |V|^{-1}\mathbbm{1}_{V \times V}$ of the orthogonal projection onto
 `simplexTangent V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tangentProjMatrix [Fintype V] [DecidableEq V] : Matrix V V ℝ :=
   1 - (Fintype.card V : ℝ)⁻¹ • Matrix.of fun _ _ ↦ 1
 /-- Definitional expansion of `tangentProjMatrix`. -/
 lemma tangentProjMatrix_def [Fintype V] [DecidableEq V] :
-    (tangentProjMatrix : Matrix V V ℝ) = 1 - (Fintype.card V : ℝ)⁻¹ • Matrix.of fun _ _ ↦ 1 := rfl
+    (tangentProjMatrix : Matrix V V ℝ) = 1 - (Fintype.card V : ℝ)⁻¹ • Matrix.of fun _ _ ↦ 1 := by
+  rfl
 /-- `tangentProjMatrix` is a symmetric matrix. -/
 theorem isSymm_tangentProjMatrix [Fintype V] [DecidableEq V] :
     (tangentProjMatrix : Matrix V V ℝ).IsSymm := by
@@ -242,11 +250,12 @@ theorem finrank_simplexTangent [Fintype V] [Nonempty V] :
 
 /-- Row-sum-zero projection $\bar{A}^r$ of a matrix $A \in \mathbb{R}^{V \times V}$, preserving
 off-diagonal entries and setting $\bar{A}^r_{ii} = -\sum_{j \ne i} A_{ij}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rowZeroProj [Fintype V] (A : Matrix V V ℝ) : Matrix V V ℝ :=
   ProbabilityTheory.jumpRateMatrix A
 /-- Definitional expansion of `rowZeroProj`. -/
 lemma rowZeroProj_def [Fintype V] (A : Matrix V V ℝ) :
-    rowZeroProj A = ProbabilityTheory.jumpRateMatrix A := rfl
+    rowZeroProj A = ProbabilityTheory.jumpRateMatrix A := by rfl
 /-- Off-diagonal entries of `rowZeroProj A` coincide with those of $A$. -/
 lemma rowZeroProj_of_ne [Fintype V] (A : Matrix V V ℝ) {i j : V} (hij : i ≠ j) :
     rowZeroProj A i j = A i j := ProbabilityTheory.jumpRateMatrix_of_ne A hij
@@ -273,13 +282,15 @@ section GeneratorsAndMasterEquation
 variable {V : Type*}
 
 /-- Edge-weight matrix $\omega_{ij} = \pi_i Q_{ij}$ associated to $\pi$ and $Q$. -/
-def edgeWeight (π : V → ℝ) (Q : Matrix V V ℝ) : Matrix V V ℝ := Matrix.of fun i j ↦ π i * Q i j
+@[expose, nolint defsWithUnderscore]
+def edgeWeight (π : V → ℝ) (Q : Matrix V V ℝ) : Matrix V V ℝ :=
+  Matrix.of fun i j ↦ π i * Q i j
 /-- Definitional expansion of `edgeWeight`. -/
 lemma edgeWeight_def (π : V → ℝ) (Q : Matrix V V ℝ) :
-    edgeWeight π Q = Matrix.of fun i j ↦ π i * Q i j := rfl
+    edgeWeight π Q = Matrix.of fun i j ↦ π i * Q i j := by rfl
 /-- Entrywise evaluation of `edgeWeight`. -/
 @[simp, grind =] lemma edgeWeight_apply (π : V → ℝ) (Q : Matrix V V ℝ) (i j : V) :
-    edgeWeight π Q i j = π i * Q i j := rfl
+    edgeWeight π Q i j = π i * Q i j := by rfl
 /-- Matrix factorization $\omega = \mathrm{diag}(\pi)\,Q$. -/
 lemma edgeWeight_eq_diagonal_mul [Fintype V] [DecidableEq V] (π : V → ℝ) (Q : Matrix V V ℝ) :
     edgeWeight π Q = Matrix.diagonal π * Q := by ext i j; simp [Matrix.diagonal_mul]
@@ -331,15 +342,16 @@ theorem dotProduct_mulVec_edgeWeight [Fintype V] [DecidableEq V] {π : V → ℝ
 /-- Predicate asserting that a time-indexed family $p : \mathbb{R} \to V \to \mathbb{R}$ solves the
 forward Kolmogorov master equation $\frac{\mathrm{d}}{\mathrm{d}t} p(t) = p(t) Q$ on $s \subseteq
 \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsForwardMasterSol [Fintype V] (Q : Matrix V V ℝ) (p : ℝ → V → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, ∀ i, HasDerivAt (fun τ ↦ p τ i) ((p t ᵥ* Q) i) t
 /-- Definitional expansion of `IsForwardMasterSol`. -/
 lemma isForwardMasterSol_def [Fintype V] (Q : Matrix V V ℝ) (p : ℝ → V → ℝ) (s : Set ℝ) :
-    IsForwardMasterSol Q p s = ∀ t ∈ s, ∀ i, HasDerivAt (fun τ ↦ p τ i) ((p t ᵥ* Q) i) t := rfl
+    IsForwardMasterSol Q p s = ∀ t ∈ s, ∀ i, HasDerivAt (fun τ ↦ p τ i) ((p t ᵥ* Q) i) t := by rfl
 /-- Unfolding equivalence for `IsForwardMasterSol`. -/
 @[simp, grind =] lemma isForwardMasterSol_iff [Fintype V] {Q : Matrix V V ℝ} {p : ℝ → V → ℝ}
     {s : Set ℝ} :
-    IsForwardMasterSol Q p s ↔ ∀ t ∈ s, ∀ i, HasDerivAt (fun τ ↦ p τ i) ((p t ᵥ* Q) i) t := Iff.rfl
+    IsForwardMasterSol Q p s ↔ ∀ t ∈ s, ∀ i, HasDerivAt (fun τ ↦ p τ i) ((p t ᵥ* Q) i) t := by rfl
 
 /-- Flux form of the forward master operator: for a Markov generator $Q$,
 $(p \mathbin{{}_v*} Q)_i = \sum_{j \ne i} (p_j Q_{ji} - p_i Q_{ij})$. -/
@@ -378,10 +390,11 @@ theorem IsForwardMasterSol.sum_eq_on_convex [Fintype V] {Q : Matrix V V ℝ}
 
 /-- Forward-Euler jump transition matrix $P = I + \Delta t \cdot Q$ associated to a rate matrix $Q$
 and step size $\Delta t$. -/
+@[nolint defsWithUnderscore]
 def eulerTransition [DecidableEq V] (Q : Matrix V V ℝ) (dt : ℝ) : Matrix V V ℝ := 1 + dt • Q
 /-- Definitional expansion of `eulerTransition`. -/
 lemma eulerTransition_def [DecidableEq V] (Q : Matrix V V ℝ) (dt : ℝ) :
-    eulerTransition Q dt = 1 + dt • Q := rfl
+    eulerTransition Q dt = 1 + dt • Q := by rfl
 /-- Entrywise evaluation of `eulerTransition`. -/
 @[simp, grind =] lemma eulerTransition_apply [DecidableEq V] (Q : Matrix V V ℝ) (dt : ℝ) (i j : V) :
     eulerTransition Q dt i j = (if i = j then 1 else 0) + dt * Q i j := by
@@ -443,17 +456,18 @@ variable {V : Type*}
 
 /-- Metropolis–Hastings acceptance-rejection matrix $A_{ij} = \min(\frac{\pi_j q_{ji}}{\pi_i
 q_{ij}}, 1)$ when $\pi_i q_{ij} > 0$, and $A_{ij} = 1$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def mhAcceptMatrix (π : V → ℝ) (q : Matrix V V ℝ) : Matrix V V ℝ :=
   Matrix.of fun i j ↦ if 0 < π i * q i j then min ((π j * q j i) / (π i * q i j)) 1 else 1
 /-- Definitional expansion of `mhAcceptMatrix`. -/
 lemma mhAcceptMatrix_def (π : V → ℝ) (q : Matrix V V ℝ) :
     mhAcceptMatrix π q =
-      Matrix.of fun i j ↦ if 0 < π i * q i j then min ((π j * q j i) / (π i * q i j)) 1 else 1 :=
+      Matrix.of fun i j ↦ if 0 < π i * q i j then min ((π j * q j i) / (π i * q i j)) 1 else 1 := by
   rfl
 /-- Entrywise evaluation of `mhAcceptMatrix`. -/
 @[simp, grind =] lemma mhAcceptMatrix_apply (π : V → ℝ) (q : Matrix V V ℝ) (i j : V) :
     mhAcceptMatrix π q i j =
-      if 0 < π i * q i j then min ((π j * q j i) / (π i * q i j)) 1 else 1 := rfl
+      if 0 < π i * q i j then min ((π j * q j i) / (π i * q i j)) 1 else 1 := by rfl
 /-- Every entry of `mhAcceptMatrix π q` is at most $1$. -/
 lemma mhAcceptMatrix_le_one (π : V → ℝ) (q : Matrix V V ℝ) (i j : V) :
     mhAcceptMatrix π q i j ≤ 1 := by
@@ -466,11 +480,12 @@ lemma mhAcceptMatrix_nonneg {π : V → ℝ} {q : Matrix V V ℝ} {i j : V} (h :
 
 /-- Metropolis–Hastings continuous-time transition-rate matrix $Q^{\mathrm{MH}}$, obtained by
 projecting $(q_{ij} A_{ij})$ to zero row sums. -/
+@[nolint defsWithUnderscore]
 noncomputable def mhRateMatrix [Fintype V] (π : V → ℝ) (q : Matrix V V ℝ) : Matrix V V ℝ :=
   rowZeroProj (Matrix.of fun i j ↦ q i j * mhAcceptMatrix π q i j)
 /-- Definitional expansion of `mhRateMatrix`. -/
 lemma mhRateMatrix_def [Fintype V] (π : V → ℝ) (q : Matrix V V ℝ) :
-    mhRateMatrix π q = rowZeroProj (Matrix.of fun i j ↦ q i j * mhAcceptMatrix π q i j) := rfl
+    mhRateMatrix π q = rowZeroProj (Matrix.of fun i j ↦ q i j * mhAcceptMatrix π q i j) := by rfl
 /-- Off-diagonal entry $q_{ij} A_{ij}$ ($i \ne j$) of `mhRateMatrix π q`. -/
 lemma mhRateMatrix_of_ne [Fintype V] (π : V → ℝ) (q : Matrix V V ℝ) {i j : V} (hij : i ≠ j) :
     mhRateMatrix π q i j = q i j * mhAcceptMatrix π q i j := rowZeroProj_of_ne _ hij
@@ -617,30 +632,33 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Number of strictly positive eigenvalues (counted with multiplicity) of a real symmetric matrix
 $A \in \mathbb{R}^{V \times V}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def posEigCount {A : Matrix V V ℝ} (hA : A.IsSymm) : ℕ :=
   Fintype.card {i : V // 0 < (Matrix.isHermitian_iff_isSymm.mpr hA).eigenvalues i}
 /-- Definitional expansion of `posEigCount`. -/
 lemma posEigCount_def {A : Matrix V V ℝ} (hA : A.IsSymm) :
     posEigCount hA =
-      Fintype.card {i : V // 0 < (Matrix.isHermitian_iff_isSymm.mpr hA).eigenvalues i} := rfl
+      Fintype.card {i : V // 0 < (Matrix.isHermitian_iff_isSymm.mpr hA).eigenvalues i} := by rfl
 
 /-- Number of strictly negative eigenvalues (counted with multiplicity) of a real symmetric matrix
 $A \in \mathbb{R}^{V \times V}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def negEigCount {A : Matrix V V ℝ} (hA : A.IsSymm) : ℕ :=
   Fintype.card {i : V // (Matrix.isHermitian_iff_isSymm.mpr hA).eigenvalues i < 0}
 /-- Definitional expansion of `negEigCount`. -/
 lemma negEigCount_def {A : Matrix V V ℝ} (hA : A.IsSymm) :
     negEigCount hA =
-      Fintype.card {i : V // (Matrix.isHermitian_iff_isSymm.mpr hA).eigenvalues i < 0} := rfl
+      Fintype.card {i : V // (Matrix.isHermitian_iff_isSymm.mpr hA).eigenvalues i < 0} := by rfl
 
 /-- Number of zero eigenvalues (counted with multiplicity) of a real symmetric matrix
 $A \in \mathbb{R}^{V \times V}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zeroEigCount {A : Matrix V V ℝ} (hA : A.IsSymm) : ℕ :=
   Fintype.card {i : V // (Matrix.isHermitian_iff_isSymm.mpr hA).eigenvalues i = 0}
 /-- Definitional expansion of `zeroEigCount`. -/
 lemma zeroEigCount_def {A : Matrix V V ℝ} (hA : A.IsSymm) :
     zeroEigCount hA =
-      Fintype.card {i : V // (Matrix.isHermitian_iff_isSymm.mpr hA).eigenvalues i = 0} := rfl
+      Fintype.card {i : V // (Matrix.isHermitian_iff_isSymm.mpr hA).eigenvalues i = 0} := by rfl
 
 /-- For any real symmetric matrix $A \in \mathbb{R}^{V \times V}$, the positive, negative, and zero
 eigenvalue counts sum to $|V|$. -/
@@ -674,7 +692,7 @@ private lemma spectral_congr_diagonal {A : Matrix V V ℝ} (hA : A.IsSymm) :
     simpa [U, Matrix.star_eq_conjTranspose] using Unitary.coe_mul_star_self hAH.eigenvectorUnitary
   have hdet : IsUnit U.det := isUnit_iff_exists_inv.mpr ⟨Uᵀ.det, by
     rw [← Matrix.det_mul, hUU, Matrix.det_one]⟩
-  have hRCLike : (RCLike.ofReal : ℝ → ℝ) ∘ hAH.eigenvalues = hAH.eigenvalues := rfl
+  have hRCLike : (RCLike.ofReal : ℝ → ℝ) ∘ hAH.eigenvalues = hAH.eigenvalues := by rfl
   exact ⟨U, hUU, hdet, by
     simpa [U, Unitary.conjStarAlgAut_apply, hRCLike, Matrix.star_eq_conjTranspose] using
       hAH.spectral_theorem⟩
@@ -1200,9 +1218,10 @@ section BenchmarkWitness
 
 /-- Non-uniform strictly positive target distribution $\pi = (\frac{1}{3}, \frac{2}{3})$ on
 $\mathrm{Fin}\,2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkTargetFinTwo : Fin 2 → ℝ := ![1 / 3, 2 / 3]
 /-- Definitional expansion of `benchmarkTargetFinTwo`. -/
-lemma benchmarkTargetFinTwo_def : benchmarkTargetFinTwo = ![(1 / 3 : ℝ), 2 / 3] := rfl
+lemma benchmarkTargetFinTwo_def : benchmarkTargetFinTwo = ![(1 / 3 : ℝ), 2 / 3] := by rfl
 /-- `benchmarkTargetFinTwo` is a strictly positive probability distribution on $\mathrm{Fin}\,2$. -/
 theorem isPosProbDist_benchmarkTargetFinTwo : IsPosProbDist benchmarkTargetFinTwo := by
   refine isPosProbDist_of_pos_of_sum_eq_one (fun i ↦ ?_) ?_

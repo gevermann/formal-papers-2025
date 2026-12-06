@@ -75,17 +75,17 @@ explicit quadratic Minkowski and Cauchy–Schwarz witnesses.
 ## Source correspondence
 
 - `PalPas25-HolMin.tex` (`arXiv:2511.05411v1`):
-  - Section 3, `\Cor{Mink}` (`\label{CMink}`, lines 523–559) and `\Eq{phi}`:
+  - Section 3, Corollary 3.3 (lines 523–559):
     `genQuasiArithMean_surjective_comp_tfae`, `minkowskiPsi`, and
     `minkowski_genQuasiArithMean_tfae`.
-  - Section 3, `\Cor{Höld}` (`\label{CHöld}`, lines 563–587):
+  - Section 3, Corollary 3.4 (lines 563–587):
     `holderPsi` and `holder_genQuasiArithMean_tfae`.
 
 ## Formalization Notes
 
-- Both `\Cor{Mink}` (`\label{CMink}`, line 523) and `\Cor{Höld}` (`\label{CHöld}`, line 563) state
+- Both Corollary 3.3 (line 523) and Corollary 3.4 (line 563) state
   $k \in \mathbb{N}$ ($\{1, 2, \dots\}$) and deduce continuity in `(c) ⇒ (d)` by invoking
-  `\Thm{cont}` (`\label{Tcont}`, line 558), which requires $k \ge 2$. When $k = 1$, both coordinate
+  Theorem 3.2 (line 558), which requires $k \ge 2$. When $k = 1$, both coordinate
   addition and coordinate multiplication on $(0, \infty)^1$ reduce to the identity, so taking
   $f_0 = f_1 = \text{`posJumpGen`}$ satisfies assertions `(a)`, `(b)`, and `(c)` with equality
   while $f_0$ and $f_1$ are discontinuous (`cor_mink_k_eq_one_counterexample`,
@@ -93,7 +93,7 @@ explicit quadratic Minkowski and Cauchy–Schwarz witnesses.
   in both corollaries.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_05411
 
@@ -254,7 +254,7 @@ section MinkowskiInequality
 
 /-- Transformed sum functional $\Psi(u) = f_0(\sum_{j=1}^k f_j^{-1}(u_j))$ associated with the
 Minkowski-type generalized quasi-arithmetic mean inequality on $(0, \infty)$. -/
-noncomputable def minkowskiPsi {k : ℕ} (hk : 0 < k) (f₀ : Set.Ioi (0 : ℝ) → ℝ)
+@[expose] noncomputable def minkowskiPsi {k : ℕ} (hk : 0 < k) (f₀ : Set.Ioi (0 : ℝ) → ℝ)
     (f : Fin k → Set.Ioi (0 : ℝ) → ℝ) (u : Fin k → ℝ) : ℝ :=
   f₀ (posSumMap k hk (fun j ↦ Function.invFun (f j) (u j)))
 
@@ -444,7 +444,7 @@ section HolderInequality
 
 /-- Transformed product functional $\Psi(u) = f_0(\prod_{j=1}^k f_j^{-1}(u_j))$ associated with the
 Hölder-type generalized quasi-arithmetic mean inequality on $(0, \infty)$. -/
-noncomputable def holderPsi {k : ℕ} (f₀ : Set.Ioi (0 : ℝ) → ℝ)
+@[expose] noncomputable def holderPsi {k : ℕ} (f₀ : Set.Ioi (0 : ℝ) → ℝ)
     (f : Fin k → Set.Ioi (0 : ℝ) → ℝ) (u : Fin k → ℝ) : ℝ :=
   f₀ (posProdMap k (fun j ↦ Function.invFun (f j) (u j)))
 

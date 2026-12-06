@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikram Singh, Min Sun, "An Algorithm to
    Solve Cardinality Constrained Quadratic Optimization Problem with an Application to the Best
-   Subset Selection in Regression", arXiv:2504.04043, https://arxiv.org/abs/2504.04043, DOI:
+   Subset Selection in Regression", arXiv:2504.04043v1, https://arxiv.org/abs/2504.04043, DOI:
    https://doi.org/10.14736/kyb-2026-3-0373. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Problem Formulations: CCQO, OLS, BSS, BBSS, MIO, and Submatrix Lower Bounds
 
 Formalization of the optimization problem formulations and equivalence results from Sections 1, 2,
-and 4 of Singh and Sun (`arXiv:2504.04043`), carried out under standard Lean axioms.
+and 4 of Singh and Sun (`arXiv:2504.04043v1`), carried out under standard Lean axioms.
 
 ## Main declarations
 
@@ -62,13 +62,13 @@ and 4 of Singh and Sun (`arXiv:2504.04043`), carried out under standard Lean axi
 
 From `main.tex`:
 
-- Section 1 (`\eqref{ccqo}`): `l0Norm`, `boxSet`, `ccqoObj`, `ccqoFeasibleSet`, `IsCCQOMin`,
+- Section 1 (Eq. (CCQO)): `l0Norm`, `boxSet`, `ccqoObj`, `ccqoFeasibleSet`, `IsCCQOMin`,
   `exists_isCCQOMin`, `exists_isCCQOMin_of_zero_mem`.
-- Section 2 (`\eqref{ols}`, `\eqref{bss}`): `IsOLSSol`, `isOLSSol_iff_normalEq`,
+- Section 2 (Eq. (OLS), Eq. (BSS)): `IsOLSSol`, `isOLSSol_iff_normalEq`,
   `isOLSSol_iff_eq_multipleOlsEstimate`, `bssFeasibleSet`, `IsBSSSol`, `exists_isBSSSol`.
 - Subsection 2.2 (MIO formulation): `IsMIOCardFeasible`, `l0Norm_le_iff_exists_isMIOCardFeasible`,
   `isBSSSol_box_iff_mio`.
-- Section 4 (`\eqref{bbss}` and `lb f(V)`): `bssQ`, `bssq`, `bssc`, `ccqoObj_bss_eq_olsObjective`,
+- Section 4 (Eq. (BBSS) and `lb f(V)`): `bssQ`, `bssq`, `bssc`, `ccqoObj_bss_eq_olsObjective`,
   `isCCQOMin_of_isBSSSol`, `isBSSSol_of_isCCQOMin_of_mem_boxSet`, `isBSSSol_of_isCCQOMin`,
   `isBSSSol_iff_isCCQOMin_of_exists_mem_boxSet`, `subBoxSet`, `subsetBoxMin`, `extendZero`,
   `ccqoObj_extendZero`, `subsetBoxMin_eq_submatrix_sInf`.
@@ -78,7 +78,7 @@ From `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -236,7 +236,8 @@ def boxSet (lb ub : κ → ℝ) : Set (κ → ℝ) :=
   Set.pi Set.univ fun i ↦ Set.Icc (lb i) (ub i)
 
 lemma boxSet_def (lb ub : κ → ℝ) :
-    boxSet lb ub = Set.pi Set.univ fun i ↦ Set.Icc (lb i) (ub i) := rfl
+    boxSet lb ub = Set.pi Set.univ fun i ↦ Set.Icc (lb i) (ub i) := by
+  simp [boxSet]
 
 @[simp, grind =]
 lemma mem_boxSet_iff (lb ub : κ → ℝ) (x : κ → ℝ) :
@@ -278,11 +279,14 @@ noncomputable def ccqoObj (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (x :
   (1 / 2 : ℝ) * (x ⬝ᵥ (Q *ᵥ x)) + q ⬝ᵥ x + c
 
 lemma ccqoObj_def (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) :
-    ccqoObj Q q c = fun x ↦ (1 / 2 : ℝ) * (x ⬝ᵥ (Q *ᵥ x)) + q ⬝ᵥ x + c := rfl
+    ccqoObj Q q c = fun x ↦ (1 / 2 : ℝ) * (x ⬝ᵥ (Q *ᵥ x)) + q ⬝ᵥ x + c := by
+  funext x
+  simp [ccqoObj]
 
 @[simp, grind =]
 lemma ccqoObj_apply (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) (x : κ → ℝ) :
-    ccqoObj Q q c x = (1 / 2 : ℝ) * (x ⬝ᵥ (Q *ᵥ x)) + q ⬝ᵥ x + c := rfl
+    ccqoObj Q q c x = (1 / 2 : ℝ) * (x ⬝ᵥ (Q *ᵥ x)) + q ⬝ᵥ x + c := by
+  simp [ccqoObj]
 
 /-- Evaluating the quadratic objective `ccqoObj Q q c` at `0 : κ → ℝ` yields the constant `c`. -/
 lemma ccqoObj_zero (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ) :
@@ -345,7 +349,8 @@ def ccqoFeasibleSet (lb ub : κ → ℝ) (k : ℕ) : Set (κ → ℝ) :=
   {x | x ∈ boxSet lb ub ∧ l0Norm x ≤ k}
 
 lemma ccqoFeasibleSet_def (lb ub : κ → ℝ) (k : ℕ) :
-    ccqoFeasibleSet lb ub k = {x | x ∈ boxSet lb ub ∧ l0Norm x ≤ k} := rfl
+    ccqoFeasibleSet lb ub k = {x | x ∈ boxSet lb ub ∧ l0Norm x ≤ k} := by
+  simp [ccqoFeasibleSet]
 
 @[simp, grind =]
 lemma mem_ccqoFeasibleSet_iff (lb ub : κ → ℝ) (k : ℕ) (x : κ → ℝ) :
@@ -414,7 +419,8 @@ def bssFeasibleSet (k : ℕ) : Set (κ → ℝ) :=
   {β | l0Norm β ≤ k}
 
 lemma bssFeasibleSet_def (k : ℕ) :
-    (bssFeasibleSet k : Set (κ → ℝ)) = {β | l0Norm β ≤ k} := rfl
+    (bssFeasibleSet k : Set (κ → ℝ)) = {β | l0Norm β ≤ k} := by
+  simp [bssFeasibleSet]
 
 @[simp, grind =]
 lemma mem_bssFeasibleSet_iff (k : ℕ) (β : κ → ℝ) :
@@ -586,11 +592,13 @@ variable {ι κ : Type*} [Fintype ι]
 /-- Hessian matrix $Q = 2 X^{\mathsf{T}} X$ in the box-constrained BSS quadratic reformulation. -/
 noncomputable def bssQ (X : Matrix ι κ ℝ) : Matrix κ κ ℝ := (2 : ℝ) • ProbabilityTheory.gramMatrix X
 
-lemma bssQ_def (X : Matrix ι κ ℝ) : bssQ X = (2 : ℝ) • ProbabilityTheory.gramMatrix X := rfl
+lemma bssQ_def (X : Matrix ι κ ℝ) : bssQ X = (2 : ℝ) • ProbabilityTheory.gramMatrix X := by
+  simp [bssQ]
 
 @[simp, grind =]
 lemma bssQ_apply (X : Matrix ι κ ℝ) (j l : κ) :
-    bssQ X j l = 2 * ProbabilityTheory.gramMatrix X j l := rfl
+    bssQ X j l = 2 * ProbabilityTheory.gramMatrix X j l := by
+  simp [bssQ]
 
 /-- The quadratic-form matrix `bssQ X = 2 • gramMatrix X` is symmetric. -/
 theorem bssQ_isSymm (X : Matrix ι κ ℝ) : (bssQ X).IsSymm := by
@@ -604,11 +612,13 @@ theorem bssQ_transpose (X : Matrix ι κ ℝ) : (bssQ X)ᵀ = bssQ X :=
 /-- Linear term $q = -2 X^{\mathsf{T}} y$ in the box-constrained BSS quadratic reformulation. -/
 noncomputable def bssq (X : Matrix ι κ ℝ) (y : ι → ℝ) : κ → ℝ := (-2 : ℝ) • (Xᵀ *ᵥ y)
 
-lemma bssq_def (X : Matrix ι κ ℝ) (y : ι → ℝ) : bssq X y = (-2 : ℝ) • (Xᵀ *ᵥ y) := rfl
+lemma bssq_def (X : Matrix ι κ ℝ) (y : ι → ℝ) : bssq X y = (-2 : ℝ) • (Xᵀ *ᵥ y) := by
+  simp [bssq]
 
 @[simp, grind =]
 lemma bssq_apply (X : Matrix ι κ ℝ) (y : ι → ℝ) (j : κ) :
-    bssq X y j = -2 * (Xᵀ *ᵥ y) j := rfl
+    bssq X y j = -2 * (Xᵀ *ᵥ y) j := by
+  simp [bssq]
 
 end BSSQuadraticDefs
 
@@ -629,10 +639,12 @@ variable {ι : Type*} [Fintype ι]
 /-- Constant term $c = y^{\mathsf{T}} y$ in the box-constrained BSS quadratic reformulation. -/
 noncomputable def bssc (y : ι → ℝ) : ℝ := y ⬝ᵥ y
 
-lemma bssc_def (y : ι → ℝ) : bssc y = y ⬝ᵥ y := rfl
+lemma bssc_def (y : ι → ℝ) : bssc y = y ⬝ᵥ y := by
+  simp [bssc]
 
 @[simp, grind =]
-lemma bssc_apply (y : ι → ℝ) : bssc y = y ⬝ᵥ y := rfl
+lemma bssc_apply (y : ι → ℝ) : bssc y = y ⬝ᵥ y := by
+  simp [bssc]
 
 end BSSCDef
 
@@ -854,7 +866,8 @@ def subBoxSet (lb ub : κ → ℝ) (I : Finset κ) : Set (κ → ℝ) :=
   {x | x ∈ boxSet lb ub ∧ ∀ i, i ∉ I → x i = 0}
 
 lemma subBoxSet_def (lb ub : κ → ℝ) (I : Finset κ) :
-    subBoxSet lb ub I = {x | x ∈ boxSet lb ub ∧ ∀ i, i ∉ I → x i = 0} := rfl
+    subBoxSet lb ub I = {x | x ∈ boxSet lb ub ∧ ∀ i, i ∉ I → x i = 0} := by
+  simp [subBoxSet]
 
 @[simp, grind =]
 lemma mem_subBoxSet_iff (lb ub : κ → ℝ) (I : Finset κ) (x : κ → ℝ) :
@@ -922,7 +935,8 @@ noncomputable def subsetBoxMin (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ)
 
 lemma subsetBoxMin_def (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ)
     (lb ub : κ → ℝ) (I : Finset κ) :
-    subsetBoxMin Q q c lb ub I = sInf (ccqoObj Q q c '' subBoxSet lb ub I) := rfl
+    subsetBoxMin Q q c lb ub I = sInf (ccqoObj Q q c '' subBoxSet lb ub I) := by
+  simp [subsetBoxMin]
 
 /-- Whenever `subBoxSet lb ub I` is nonempty, `ccqoObj Q q c` attains a minimum on it. -/
 theorem exists_isMinOn_subBoxSet (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ)

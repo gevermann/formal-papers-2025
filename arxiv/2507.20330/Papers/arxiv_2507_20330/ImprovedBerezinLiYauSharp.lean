@@ -57,7 +57,7 @@ bound exceeds the literal `5n(n+2)/96` expression of Eq. (1.14) for all large `\
 Theorem 2.4, Corollary 2.7, and Corollary 1.2 hold verbatim as stated in the paper.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,11 +70,13 @@ open scoped ENNReal Gradient InnerProductSpace Interval NNReal Real Topology
 
 /-- Auxiliary ratio `q_n = \frac{\sqrt{n+2}}{8 \sqrt{n} \Gamma(1 + n/2)^{2/n}}` appearing in
 `C_1(n)` (Eq. (1.14)). -/
+@[expose, nolint defsWithUnderscore]
 def dirichletGammaRatio (n : ℕ) : ℝ :=
   Real.sqrt ((n : ℝ) + 2) /
     (8 * Real.sqrt (n : ℝ) * Real.Gamma (1 + (n : ℝ) / 2) ^ ((2 : ℝ) / (n : ℝ)))
 
 /-- Auxiliary Gamma factor `(1 - q_n)^{n-1} (2 - q_n)` in Remark 2.6. -/
+@[expose, nolint defsWithUnderscore]
 def dirichletGammaFactor (n : ℕ) : ℝ :=
   (1 - dirichletGammaRatio n) ^ (n - 1) * (2 - dirichletGammaRatio n)
 
@@ -786,8 +788,10 @@ theorem improved_berezin_li_yau_sharp {n : ℕ} (hn : 2 ≤ n)
           (lam * r ^ n / (n : ℝ) - r ^ (n + 2) / ((n : ℝ) + 2)) * g r := by
     simp_rw [mul_assoc ((n : ℝ) * unitBallVolume n)]
     exact integral_const_mul _ _
+  have hθg_int :=
+    integrableOn_radial_integration_by_parts hn hlam_pos hF_nn hF_le hF_lip hF_int hF_sq_int
   have hbat := bathtub_integral_le hn hlam_pos hA_pos hB_pos ht₀_pos ht₀_lt
-    (hAB_eq.symm ▸ ht₀_gt) (hAB_eq.symm ▸ ht₀_eq) hg_bounds hg_int hg_le
+    (hAB_eq.symm ▸ ht₀_gt) (hAB_eq.symm ▸ ht₀_eq) hg_bounds hg_int hθg_int hg_le
   rw [hAB_eq] at hbat
   refine hibp.trans ?_
   rw [hpull]
@@ -966,7 +970,7 @@ theorem improved_berezin_li_yau_strict_lt_classical {n : ℕ} (hn : 2 ≤ n)
         nlinarith [hsqV]
 
 /-- **Classical Berezin–Li–Yau Inequality (Eq. (1.7), `BLYK_2025_.tex` lines
-260–262 & 725–727)** deduced from Theorem 2.4 and Remark 2.5 for all `\lambda \ge 0`. -/
+252–254 & 725–727)** deduced from Theorem 2.4 and Remark 2.5 for all `\lambda \ge 0`. -/
 theorem classical_berezin_li_yau {n : ℕ} (hn : 2 ≤ n)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (hΩ_bd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin n))))
@@ -1129,18 +1133,26 @@ theorem counterexample_dirichlet1_not_le_dirichlet2_paper_const {n : ℕ} (hn : 
       show (L + J₁ / 2) - (L - J₁ / 2) = J₁ by ring, smul_eq_mul]
     have : J₁ * B = A := by rw [← hAB_eq]; field_simp
     exact this.le
+  let θ : ℝ → ℝ := fun r ↦ lam * r ^ n / (n : ℝ) - r ^ (n + 2) / ((n : ℝ) + 2)
+  have hind : (fun r ↦ θ r * g_sym r) =
+      (Icc (L - J₁ / 2) (L + J₁ / 2)).indicator (fun r ↦ B * θ r) := by
+    ext r; dsimp [g_sym]; by_cases hr : r ∈ Icc (L - J₁ / 2) (L + J₁ / 2) <;> simp [hr, mul_comm]
+  have hθg_int : IntegrableOn (fun r ↦ θ r * g_sym r) (Ioi (0 : ℝ)) := by
+    have hθ_cont : Continuous (fun r ↦ B * θ r) :=
+      continuous_const.mul
+        (((continuous_const.mul (continuous_pow n)).div_const _).sub
+          ((continuous_pow (n + 2)).div_const _))
+    rw [hind]
+    exact (hθ_cont.continuousOn.integrableOn_Icc.integrable_indicator
+      measurableSet_Icc).integrableOn
   have hbat := bathtub_integral_le hn2 hlam_pos hA_pos hB_pos ht₀_pos ht₀_lt
-    (hAB_eq.symm ▸ ht₀_gt) (hAB_eq.symm ▸ ht₀_eq) hg_bounds hg_int hg_mass
+    (hAB_eq.symm ▸ ht₀_gt) (hAB_eq.symm ▸ ht₀_eq) hg_bounds hg_int hθg_int hg_mass
   rw [hAB_eq] at hbat
   -- Lower bound `∫_{L - J₁/2}^{L + J₁/2} θ(r) dr` using `-θ''(r) ≤ (44 / 21) L^n`.
-  let θ : ℝ → ℝ := fun r ↦ lam * r ^ n / (n : ℝ) - r ^ (n + 2) / ((n : ℝ) + 2)
   have hsym_int : ∫ r in Ioi (0 : ℝ), θ r * g_sym r =
       B * ∫ r in (L - J₁ / 2)..(L + J₁ / 2), θ r := by
     have hsub_Ioi : Icc (L - J₁ / 2) (L + J₁ / 2) ⊆ Ioi (0 : ℝ) :=
       fun r hr ↦ hL_sub_pos.trans_le hr.1
-    have hind : (fun r ↦ θ r * g_sym r) =
-        (Icc (L - J₁ / 2) (L + J₁ / 2)).indicator (fun r ↦ B * θ r) := by
-      ext r; dsimp [g_sym]; by_cases hr : r ∈ Icc (L - J₁ / 2) (L + J₁ / 2) <;> simp [hr, mul_comm]
     rw [hind, setIntegral_indicator measurableSet_Icc, inter_eq_right.mpr hsub_Ioi,
       setIntegral_congr_set Ioc_ae_eq_Icc.symm,
       ← intervalIntegral.integral_of_le (by linarith), intervalIntegral.integral_const_mul]

@@ -48,7 +48,7 @@ None.
 
 namespace Papers.arxiv_2509_02963
 
-@[expose] public section
+public section
 
 open Set Function Polymatroid
 open scoped Matroid
@@ -57,7 +57,7 @@ section CoreDefs
 variable {α : Type*} {P : Polymatroid α}
 
 /-- A subset `I ⊆ P.E` is essential in `P` if `P.defect I < P.defect J` for every `J ⊂ I`. -/
-def IsEssentialSet (P : Polymatroid α) (I : Set α) : Prop :=
+@[expose] def IsEssentialSet (P : Polymatroid α) (I : Set α) : Prop :=
   I ⊆ P.E ∧ ∀ J, J ⊂ I → P.defect I < P.defect J
 
 /-- Unfolded definition of `IsEssentialSet`. -/
@@ -73,7 +73,7 @@ lemma IsEssentialSet.defect_lt {I J : Set α} (h : IsEssentialSet P I) (hJ : J �
   ⟨empty_subset _, fun _ h ↦ (h.ne (subset_empty_iff.mp h.subset)).elim⟩
 
 /-- A polymatroid `P` is essential if its ground set `P.E` is essential in `P`. -/
-def IsEssential (P : Polymatroid α) : Prop := IsEssentialSet P P.E
+@[expose] def IsEssential (P : Polymatroid α) : Prop := IsEssentialSet P P.E
 
 /-- Unfolded definition of `IsEssential`. -/
 lemma isEssential_def (P : Polymatroid α) : IsEssential P ↔ IsEssentialSet P P.E := Iff.rfl
@@ -83,7 +83,8 @@ lemma isEssential_iff (P : Polymatroid α) :
   ⟨fun h ↦ h.2, fun h ↦ ⟨Subset.rfl, h⟩⟩
 
 /-- A subset `I ⊆ P.E` is independent in `P` if `0 ≤ P.defect J` for every `J ⊆ I`. -/
-def IsIndepSet (P : Polymatroid α) (I : Set α) : Prop := I ⊆ P.E ∧ ∀ J ⊆ I, 0 ≤ P.defect J
+@[expose] def IsIndepSet (P : Polymatroid α) (I : Set α) : Prop :=
+  I ⊆ P.E ∧ ∀ J ⊆ I, 0 ≤ P.defect J
 
 /-- Unfolded definition of `IsIndepSet`. -/
 lemma isIndepSet_def (P : Polymatroid α) (I : Set α) :
@@ -125,7 +126,8 @@ lemma IsIndep.defect_nonneg [IsIndep P] (X : Set α) : 0 ≤ P.defect X := by
   exact IsIndep.indep_ground.defect_nonneg inter_subset_right
 
 /-- A subset `I ⊆ P.E` is dependent in `P` if some `J ⊆ I` satisfies `P.defect J < 0`. -/
-def IsDepSet (P : Polymatroid α) (I : Set α) : Prop := I ⊆ P.E ∧ ∃ J ⊆ I, P.defect J < 0
+@[expose] def IsDepSet (P : Polymatroid α) (I : Set α) : Prop :=
+  I ⊆ P.E ∧ ∃ J ⊆ I, P.defect J < 0
 
 /-- Unfolded definition of `IsDepSet`. -/
 lemma isDepSet_def (P : Polymatroid α) (I : Set α) :
@@ -138,7 +140,7 @@ lemma isDepSet_iff_not_isIndepSet {I : Set α} (hI : I ⊆ P.E) :
   rw [isDepSet_def, isIndepSet_def, and_iff_right hI, and_iff_right hI]; push Not; rfl
 
 /-- A polymatroid `P` is dependent if its ground set `P.E` is dependent in `P`. -/
-def IsDep (P : Polymatroid α) : Prop := IsDepSet P P.E
+@[expose] def IsDep (P : Polymatroid α) : Prop := IsDepSet P P.E
 
 /-- Unfolded definition of `IsDep`. -/
 lemma isDep_def (P : Polymatroid α) : IsDep P ↔ IsDepSet P P.E := Iff.rfl
@@ -148,7 +150,7 @@ lemma isDep_iff_not_isIndep (P : Polymatroid α) : IsDep P ↔ ¬ IsIndep P := b
 
 /-- A subset `I ⊆ P.E` is irreducible in `P` if `I` is nonempty, independent, and every nonempty
 proper subset `J ⊂ I` has strictly positive defect `0 < P.defect J`. -/
-def IsIrreducibleSet (P : Polymatroid α) (I : Set α) : Prop :=
+@[expose] def IsIrreducibleSet (P : Polymatroid α) (I : Set α) : Prop :=
   I.Nonempty ∧ IsIndepSet P I ∧ ∀ J, J.Nonempty → J ⊂ I → 0 < P.defect J
 
 /-- Unfolded definition of `IsIrreducibleSet`. -/
@@ -167,13 +169,13 @@ lemma IsIrreducibleSet.defect_pos {I J : Set α} (h : IsIrreducibleSet P I)
     (hJne : J.Nonempty) (hJI : J ⊂ I) : 0 < P.defect J := h.2.2 J hJne hJI
 
 /-- A polymatroid `P` is irreducible if `P.E` is an irreducible set of `P`. -/
-def IsIrreducible (P : Polymatroid α) : Prop := IsIrreducibleSet P P.E
+@[expose] def IsIrreducible (P : Polymatroid α) : Prop := IsIrreducibleSet P P.E
 
 /-- Unfolded definition of `IsIrreducible`. -/
 lemma isIrreducible_def (P : Polymatroid α) : IsIrreducible P ↔ IsIrreducibleSet P P.E := Iff.rfl
 
 /-- A subset `K ⊆ P.E` is a BK-set of `P` if `K` is independent in `P` and `P.defect K = 0`. -/
-def IsBKSet (P : Polymatroid α) (K : Set α) : Prop := IsIndepSet P K ∧ P.defect K = 0
+@[expose] def IsBKSet (P : Polymatroid α) (K : Set α) : Prop := IsIndepSet P K ∧ P.defect K = 0
 
 /-- Unfolded definition of `IsBKSet`. -/
 lemma isBKSet_def (P : Polymatroid α) (K : Set α) :

@@ -48,10 +48,10 @@ at most `|V(G)| - 1` (resp. `G.cycleMatroid.rank`), staying inside `A ∪ B`.
 
 Source file: `simplex.tex`:
 
-* `\label{thm:directed}` (line 274):
+* Theorem 2.2 (line 274):
   `Papers.arxiv_2511_14526.exists_monotone_embracing_exchange_seq`,
   `Papers.arxiv_2511_14526.exists_monotone_embracing_exchange_seq_isBase`.
-* `\label{cl:onestep}` (line 282):
+* Claim 2.3 (line 282):
   `Papers.arxiv_2511_14526.one_step_embracing_exchange`,
   `Papers.arxiv_2511_14526.one_step_embracing_exchange_isBase`.
 
@@ -60,7 +60,7 @@ Source file: `simplex.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14526
 
@@ -213,7 +213,9 @@ variable {α β : Type*} {G : Graph α β}
 
 /-- A directed path in an edge set `T` with respect to an orientation `o`: an undirected path
 whose edges belong to `T` and are traversed from tail to head. -/
-def IsDirectedTreePath (o : G.Orientation) (T : Set β) {u v : α} (p : G.Walk u v) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsDirectedTreePath (o : G.Orientation) (T : Set β) {u v : α}
+    (p : G.Walk u v) : Prop :=
   p.IsPath ∧ (∀ e ∈ p.edges, e ∈ T) ∧ p.FollowsOrientation o
 
 /-- Unfolding characterization of `IsDirectedTreePath`. -/
@@ -261,6 +263,7 @@ theorem isDirectedTreePath_bypass [DecidableEq α] (o : G.Orientation) {T : Set 
 
 /-- A subset `T ⊆ E(G)` is an `st`-embracing spanning tree of `(G, o)` if `G.restrict T` is a
 spanning tree of `G`, `s, t ∈ V(G)`, and `T` contains a directed path from `s` to `t`. -/
+@[expose, nolint defsWithUnderscore]
 def IsEmbracingSpanningTree (o : G.Orientation) (s t : α) (T : Set β) : Prop :=
   T ⊆ E(G) ∧ (G.restrict T).IsSpanningTree G ∧ s ∈ V(G) ∧ t ∈ V(G) ∧
     ∃ p : G.Walk s t, IsDirectedTreePath o T p
@@ -307,6 +310,7 @@ theorem IsEmbracingSpanningTree.exists_isDirectedTreePath {o : G.Orientation} {s
 
 /-- An `st`-embracing spanning forest of `(G, o)`: a base `T` of `G.cycleMatroid` joining actual
 vertices `s, t ∈ V(G)` by a directed path in `T`. -/
+@[expose, nolint defsWithUnderscore]
 def IsEmbracingSpanningForest (o : G.Orientation) (s t : α) (T : Set β) : Prop :=
   G.cycleMatroid.IsBase T ∧ s ∈ V(G) ∧ t ∈ V(G) ∧
     ∃ p : G.Walk s t, IsDirectedTreePath o T p

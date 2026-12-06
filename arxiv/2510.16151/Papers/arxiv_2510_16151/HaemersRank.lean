@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aida Abiad, Cristina Dalfó, Miquel Àngel
-   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151,
+   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151v1,
    https://arxiv.org/abs/2510.16151, DOI: https://doi.org/10.1109/tit.2025.3628011. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ Formalization of Haemers' minimum-rank bound on Shannon capacity, the polynomial
 on distance powers, the spectral rank formula for matrix polynomials, feasibility and greedy
 optimality of Shannon polynomials, the corrected Shannon-polynomial capacity bound for partially
 walk-regular graphs, and strongly regular / elliptic-quadric rank bounds from Abiad–Dalfó–Fiol
-(`arXiv:2510.16151`).
+(`arXiv:2510.16151v1`).
 -/
 
 public section
@@ -356,6 +356,7 @@ theorem rank_adjMatrix_sub_smul (G : SimpleGraph V) [DecidableRel G.Adj] (r : �
   rw [heq, Finset.card_compl, card_filter_hermitianEigenvalues_eq_multiplicity]
 
 /-- The index set of the `k` smallest eigenvalues `{i | numDistinctEigenvalues G - k ≤ i.val}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smallestEigenIndexSet (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
     Finset (Fin (numDistinctEigenvalues G)) :=
   Finset.univ.filter fun i : Fin (numDistinctEigenvalues G) ↦
@@ -482,6 +483,7 @@ private lemma multiplicity_le_of_eigenLt (G : SimpleGraph V) [DecidableRel G.Adj
 
 /-- Position `0, ..., numDistinctEigenvalues G - 1` of eigenvalue index `i` in the nonincreasing
 multiplicity ordering (breaking ties by larger `θ_i`, i.e., smaller index `i`). -/
+@[nolint defsWithUnderscore]
 noncomputable def eigenRank (G : SimpleGraph V) [DecidableRel G.Adj]
     (i : Fin (numDistinctEigenvalues G)) : ℕ :=
   (Finset.univ.filter fun j : Fin (numDistinctEigenvalues G) ↦
@@ -551,6 +553,7 @@ theorem eigenRank_lt (G : SimpleGraph V) [DecidableRel G.Adj]
   simpa using Finset.card_lt_card hlt
 
 /-- The top-`k` eigenvalue indices sorted by decreasing `(m_i, θ_i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def topMultiplicityIndexSet (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
     Finset (Fin (numDistinctEigenvalues G)) :=
   Finset.univ.filter fun i : Fin (numDistinctEigenvalues G) ↦ eigenRank G i < k
@@ -585,6 +588,7 @@ theorem card_topMultiplicityIndexSet (G : SimpleGraph V) [DecidableRel G.Adj] {k
 
 /-- Tie-breaking score combining multiplicity sum with lexicographic decreasing `(m_i, θ_i)`
 order. -/
+@[nolint defsWithUnderscore]
 noncomputable def shannonSubsetScore (G : SimpleGraph V) [DecidableRel G.Adj]
     (I : Finset (Fin (numDistinctEigenvalues G))) : ℕ :=
   (∑ i ∈ I, G.eigenvalueMultiplicity (distinctEigenvalues G i)) *
@@ -768,6 +772,7 @@ private lemma shannonSubsetScore_lt_topMultiplicityIndexSet (G : SimpleGraph V)
 
 /-- Finite search space of size-`k` eigenvalue index subsets `I` with nonzero
 `monicSubsetTrace G I`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shannonFeasibleIndexSets (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
     Finset (Finset (Fin (numDistinctEigenvalues G))) :=
   Finset.univ.filter fun I : Finset (Fin (numDistinctEigenvalues G)) ↦
@@ -800,6 +805,7 @@ theorem shannonFeasibleIndexSets_nonempty [Nonempty V] (G : SimpleGraph V) [Deci
 /-- Greedy Shannon index set `I`: the feasible subset of size `k` with
 `monicSubsetTrace G I ≠ 0` maximizing `∑ i ∈ I, m_i`, breaking ties by decreasing `(m_i, θ_i)`.
 Defaults to `∅` when no feasible subset exists. -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyShannonIndexSet (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
     Finset (Fin (numDistinctEigenvalues G)) :=
   if h : (shannonFeasibleIndexSets G k).Nonempty then
@@ -818,6 +824,7 @@ theorem greedyShannonIndexSet_def (G : SimpleGraph V) [DecidableRel G.Adj] (k : 
 
 /-- Greedy Shannon polynomial `s_k(x) = (T_I)⁻¹ ∏_{i ∈ I} (x - θ_i)` where
 `I = greedyShannonIndexSet G k`. Defaults to `0` when infeasible. -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyShannonPoly (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) : ℝ[X] :=
   if (shannonFeasibleIndexSets G k).Nonempty then
     let I := greedyShannonIndexSet G k

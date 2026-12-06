@@ -40,6 +40,7 @@ open scoped ENNReal Topology
 /-! ### 3. Zakharov-Shabat Jost solutions via Volterra Neumann series -/
 
 /-- Volterra Neumann iterates for the normalized left Jost factor `m(ρ, x) = e^{i ρ x} φ(ρ, x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsVolterraIter (q : ℝ → ℝ) (ρ : ℂ) : ℕ → ℝ → ℂ × ℂ
   | 0, _ => (1, 0)
   | k + 1, x =>
@@ -56,6 +57,7 @@ noncomputable def zsVolterraIter (q : ℝ → ℝ) (ρ : ℂ) : ℕ → ℝ → 
          (q t : ℂ) * (zsVolterraIter q ρ k t).1) := by rfl
 
 /-- Left Jost solution `φ(ρ, x)` normalized by `φ(ρ, x) ~ (1, 0) e^{-i ρ x}` as `x → -∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsJostPhi (q : ℝ → ℝ) (ρ : ℂ) (x : ℝ) : ℂ × ℂ :=
   Complex.exp (-Complex.I * ρ * (x : ℂ)) • ∑' k : ℕ, zsVolterraIter q ρ k x
 theorem zsJostPhi_def :
@@ -66,6 +68,7 @@ theorem zsJostPhi_apply (q : ℝ → ℝ) (ρ : ℂ) (x : ℝ) :
       Complex.exp (-Complex.I * ρ * (x : ℂ)) • ∑' k : ℕ, zsVolterraIter q ρ k x := by rfl
 
 /-- Right Jost solution `ψ(ρ, x)` normalized by `ψ(ρ, x) ~ (0, 1) e^{i ρ x}` as `x → +∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsJostPsi (q : ℝ → ℝ) (ρ : ℂ) (x : ℝ) : ℂ × ℂ :=
   ((zsJostPhi (fun s ↦ q (-s)) ρ (-x)).2, (zsJostPhi (fun s ↦ q (-s)) ρ (-x)).1)
 theorem zsJostPsi_def :

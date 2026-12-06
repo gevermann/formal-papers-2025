@@ -16,6 +16,7 @@ public import Papers.arxiv_2505_10688.PointwiseLimits
 public import Papers.arxiv_2505_10688.MixedSystem
 public import Papers.arxiv_2505_10688.Preliminaries
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import PaperLib.Topology.FixedPoint.Ostrowski
 
 /-!
 # Planar Sierpiński Mixed IIFS Examples
@@ -78,6 +79,10 @@ $(\mathbb{R}^2, \|\cdot\|_2)$ (`EuclideanSpace ℝ (Fin 2)`):
   `Papers.arxiv_2505_10688.section_5B_depends_on_seed`,
   `Papers.arxiv_2505_10688.alpha5C`, `Papers.arxiv_2505_10688.alpha5C_mem_Sigma1`,
   `Papers.arxiv_2505_10688.range_limitMap_alpha5C`,
+  `Papers.arxiv_2505_10688.iterate_fractalOp_singleton_zero_fst_le`,
+  `Papers.arxiv_2505_10688.mkR2_one_sub_pow_mem_iterate`,
+  `Papers.arxiv_2505_10688.not_fractalOp_iterate_le`,
+  `Papers.arxiv_2505_10688.not_fractalOp_iterate_20_le`,
   `Papers.arxiv_2505_10688.section_5C_alpha5C`,
   `Papers.arxiv_2505_10688.beta5C`, `Papers.arxiv_2505_10688.beta5C_notMem_Sigma1`,
   `Papers.arxiv_2505_10688.lastILen_beta5C`,
@@ -93,17 +98,27 @@ $(\mathbb{R}^2, \|\cdot\|_2)$ (`EuclideanSpace ℝ (Fin 2)`):
 - Part A (lines 1594–1614): `section_5A_limit_independent`.
 - Part B (lines 1616–1627): `omegaCode`, `omegaSigma0`, `hybridLimitMap_omegaSigma0`,
   `section_5B_depends_on_seed`.
-- Part C (lines 1631–1676): `closedBallTwo`, `fractalOp_closedBallTwo_le`, `alpha5C`,
-  `section_5C_alpha5C`, `beta5C`, `section_5C_beta5C`, `image_limitMap_beta5C_closedBallTwo`.
+- Part C (lines 1631–1676): `closedBallTwo`, `fractalOp_closedBallTwo_le`,
+  `not_fractalOp_iterate_le`, `not_fractalOp_iterate_20_le`, `alpha5C`, `section_5C_alpha5C`,
+  `beta5C`, `section_5C_beta5C`, `image_limitMap_beta5C_closedBallTwo`.
 - Part D (lines 1677–1692): `sierpinski_thm_3_12`, `sierpinski_thm_4_4`, `sierpinski_prop_4_2`,
   `sierpinski_prop_4_3`.
 
 ## Formalization Notes
 
-None.
+Section 5C (`Code_space_of_mIIFS.tex`, lines 1631–1676) takes
+$B = F_{\mathcal{S}}^{[20]}(\{(0, 0)\})$ when illustrating Proposition 3.9(a)–(b) (cited as
+"Theorem 3.9, a)" and "Theorem 3.9, b)" in the source). However,
+$F_{\mathcal{S}}^{[n]}(\{(0, 0)\})$ is not forward-invariant under $F_{\mathcal{S}}$ for any
+$n \in \mathbb{N}$ (`not_fractalOp_iterate_le`, and `not_fractalOp_iterate_20_le` for
+$n = 20$), because every $(x, y) \in F_{\mathcal{S}}^{[n]}(\{(0, 0)\})$ satisfies $x \le 1 - 2^{-n}$
+(`iterate_fractalOp_singleton_zero_fst_le`) while $(1 - 2^{-(n+1)}, 0) = f_2^{n+1}(0, 0) \in
+F_{\mathcal{S}}(F_{\mathcal{S}}^{[n]}(\{(0, 0)\}))$ (`mkR2_one_sub_pow_mem_iterate`). Consequently,
+Proposition 3.9(a)–(b) is instantiated here on the genuinely forward-invariant closed ball
+`closedBallTwo` (`fractalOp_closedBallTwo_le`, `section_5C_alpha5C`, `section_5C_beta5C`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10688
 
@@ -118,7 +133,7 @@ section PlanarSystem
 abbrev R2 : Type := EuclideanSpace ℝ (Fin 2)
 
 /-- Construct a vector in `R2` from Cartesian coordinates `(x, y)`. -/
-def mkR2 (x y : ℝ) : R2 := !₂[x, y]
+@[expose] def mkR2 (x y : ℝ) : R2 := !₂[x, y]
 
 @[simp, grind =]
 lemma mkR2_zero (x y : ℝ) : mkR2 x y 0 = x := rfl
@@ -158,7 +173,7 @@ theorem norm_R2 (p : R2) : ‖p‖ = Real.sqrt ((p 0) ^ 2 + (p 1) ^ 2) := by
 /-- The planar Sierpiński-type mixed iterated function system over `Fin 3 ⊕ Unit` on `R2`,
 combining the three contracting similarities of the equilateral Sierpiński gasket with the
 vertical contraction `(x, y) ↦ (x, y / 5)`. -/
-noncomputable def sierpinskiMixed : Fin 3 ⊕ Unit → R2 → R2
+@[expose] noncomputable def sierpinskiMixed : Fin 3 ⊕ Unit → R2 → R2
   | .inl 0, p => mkR2 (p 0 / 2) (p 1 / 2)
   | .inl 1, p => mkR2 ((p 0 + 1) / 2) (p 1 / 2)
   | .inl 2, p => mkR2 ((2 * p 0 + 1) / 4) ((2 * p 1 + Real.sqrt 3) / 4)
@@ -292,7 +307,7 @@ end PlanarSystem
 section AttractorsAndInstantiations
 
 /-- The closed Euclidean ball of radius `2` centered at `0 : R2`. -/
-noncomputable def closedBallTwo : Metric.ClosedBoundeds R2 :=
+@[expose] noncomputable def closedBallTwo : Metric.ClosedBoundeds R2 :=
   ⟨Metric.closedBall (0 : R2) 2, Metric.isClosedBounded_closedBall (x := (0 : R2)) (by norm_num)⟩
 
 /-- `closedBallTwo` is forward-invariant under the fractal operator of `sierpinskiMixed`. -/
@@ -336,6 +351,99 @@ theorem fractalOp_closedBallTwo_le :
     have hle := (lipschitzWith_sierpinskiMixed_one (.inr ())).dist_le_mul p 0
     rw [NNReal.coe_one, one_mul, hfixed, dist_zero_right, dist_zero_right] at hle
     exact hle.trans hpnorm
+
+/-- Every point in the `n`-th fractal-operator iterate starting from `{(0, 0)}` has first
+coordinate at most `1 - (1 / 2) ^ n`. -/
+theorem iterate_fractalOp_singleton_zero_fst_le (n : ℕ) :
+    ∀ q ∈ ((fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS)^[n]
+        ({mkR2 0 0} : Metric.ClosedBoundeds R2) : Set R2),
+      q 0 ≤ 1 - (1 / 2 : ℝ) ^ n := by
+  induction n with
+  | zero =>
+    intro q hq
+    rw [Function.iterate_zero_apply] at hq
+    have hq0 : q = mkR2 0 0 := by simpa [Metric.ClosedBoundeds.singleton_eq] using hq
+    subst hq0
+    norm_num
+  | succ n ih =>
+    intro q hq
+    rw [Function.iterate_succ_apply', coe_fractalOp] at hq
+    have hcl : IsClosed {p : R2 | p 0 ≤ 1 - (1 / 2 : ℝ) ^ (n + 1)} :=
+      isClosed_le (EuclideanSpace.proj (0 : Fin 2) : R2 →L[ℝ] ℝ).continuous continuous_const
+    refine closure_minimal (iUnion_subset fun k ↦ ?_) hcl hq
+    rintro _ ⟨p, hp, rfl⟩
+    have hp0 : p 0 ≤ 1 - (1 / 2 : ℝ) ^ n := ih p hp
+    have hpow : (1 / 2 : ℝ) ^ (n + 1) ≤ (1 / 2 : ℝ) ^ n := by
+      rw [pow_succ]
+      nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) n]
+    cases k with
+    | inl i =>
+      fin_cases i
+      · change p 0 / 2 ≤ 1 - (1 / 2 : ℝ) ^ (n + 1)
+        rw [pow_succ]
+        linarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) n]
+      · change (p 0 + 1) / 2 ≤ 1 - (1 / 2 : ℝ) ^ (n + 1)
+        rw [pow_succ]
+        linarith
+      · change (2 * p 0 + 1) / 4 ≤ 1 - (1 / 2 : ℝ) ^ (n + 1)
+        rw [pow_succ]
+        linarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) n]
+    | inr u =>
+      cases u
+      change p 0 ≤ 1 - (1 / 2 : ℝ) ^ (n + 1)
+      linarith
+
+/-- The right-axis iterate `(1 - (1 / 2) ^ n, 0)` belongs to the `n`-th fractal-operator iterate
+starting from `{(0, 0)}`. -/
+theorem mkR2_one_sub_pow_mem_iterate (n : ℕ) :
+    mkR2 (1 - (1 / 2 : ℝ) ^ n) 0 ∈
+      ((fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS)^[n]
+        ({mkR2 0 0} : Metric.ClosedBoundeds R2) : Set R2) := by
+  induction n with
+  | zero =>
+    rw [Function.iterate_zero_apply]
+    simp [Metric.ClosedBoundeds.singleton_eq]
+  | succ n ih =>
+    rw [Function.iterate_succ_apply']
+    have himg : mkR2 (1 - (1 / 2 : ℝ) ^ (n + 1)) 0 =
+        sierpinskiMixed (.inl 1) (mkR2 (1 - (1 / 2 : ℝ) ^ n) 0) := by
+      rw [sierpinskiMixed_inl_one, mkR2_zero, mkR2_one, mkR2_inj]
+      refine ⟨?_, by ring⟩
+      rw [pow_succ]
+      ring
+    rw [himg]
+    exact image_subset_fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS _
+      (.inl 1) ⟨_, ih, rfl⟩
+
+/-- None of the finite iterates `F_S^[n]({(0, 0)})` are forward-invariant under `F_S`. -/
+theorem not_fractalOp_iterate_le (n : ℕ) :
+    ¬ fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS
+        ((fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS)^[n]
+          ({mkR2 0 0} : Metric.ClosedBoundeds R2)) ≤
+      (fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS)^[n]
+        ({mkR2 0 0} : Metric.ClosedBoundeds R2) := by
+  intro hle
+  have hmem : mkR2 (1 - (1 / 2 : ℝ) ^ (n + 1)) 0 ∈
+      ((fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS)^[n]
+        ({mkR2 0 0} : Metric.ClosedBoundeds R2) : Set R2) := by
+    refine hle ?_
+    rw [← Function.iterate_succ_apply'
+      (fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS) n]
+    exact mkR2_one_sub_pow_mem_iterate (n + 1)
+  have hbound := iterate_fractalOp_singleton_zero_fst_le n _ hmem
+  rw [mkR2_zero, pow_succ] at hbound
+  have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ n := pow_pos (by norm_num) n
+  linarith
+
+/-- In particular, the set `B = F_S^[20]({(0, 0)})` used in Section 5C is not forward-invariant
+under `F_S`. -/
+theorem not_fractalOp_iterate_20_le :
+    ¬ fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS
+        ((fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS)^[20]
+          ({mkR2 0 0} : Metric.ClosedBoundeds R2)) ≤
+      (fractalOp sierpinskiMixed isMIIFS_sierpinskiMixed.isBoundedIFS)^[20]
+        ({mkR2 0 0} : Metric.ClosedBoundeds R2) :=
+  not_fractalOp_iterate_le 20
 
 /-- Attractor density of the hybrid image set for `sierpinskiMixed` on `closedBallTwo`. -/
 theorem sierpinski_thm_3_12 :
@@ -458,10 +566,10 @@ theorem section_5A_limit_independent {α : CodeSpace (Fin 3 ⊕ Unit)}
     exact tendsto_wordMap_codePrefix_limitMap isMIIFS_sierpinskiMixed α (mkR2 20 20)
 
 /-- The constant right-alphabet code `ω = 444...` in `CodeSpace Unit`. -/
-def omegaCode : CodeSpace Unit := CodeSpace.ofSeq fun _ ↦ ()
+@[expose] def omegaCode : CodeSpace Unit := CodeSpace.ofSeq fun _ ↦ ()
 
 /-- The hybrid code `ω = 444...` viewed as a single-block element of `Sigma0 (Fin 3) Unit`. -/
-def omegaSigma0 : Sigma0 (Fin 3) Unit :=
+@[expose] def omegaSigma0 : Sigma0 (Fin 3) Unit :=
   Sigma0.ofSingle [] (Or.inl rfl) omegaCode [] (Or.inl rfl)
 
 /-- Exact finite-prefix evaluation of the lifted code `liftJCode omegaCode` on any seed `p : R2`.
@@ -537,7 +645,7 @@ theorem section_5B_depends_on_seed :
 
 /-- The code `α = 1434121212...` in `CodeSpace (Fin 3 ⊕ Unit)` used in the first forward-invariant
 nested-cell example. -/
-def alpha5C : CodeSpace (Fin 3 ⊕ Unit) :=
+@[expose] def alpha5C : CodeSpace (Fin 3 ⊕ Unit) :=
   CodeSpace.ofSeq fun n ↦ match n with
     | 0 => .inl 0
     | 1 => .inr ()
@@ -641,7 +749,7 @@ theorem section_5C_alpha5C :
 
 /-- The code `β = 412ω` in `CodeSpace (Fin 3 ⊕ Unit)` used in the second forward-invariant
 nested-cell example. -/
-def beta5C : CodeSpace (Fin 3 ⊕ Unit) :=
+@[expose] def beta5C : CodeSpace (Fin 3 ⊕ Unit) :=
   CodeSpace.ofSeq fun n ↦ match n with
     | 0 => .inr ()
     | 1 => .inl 0

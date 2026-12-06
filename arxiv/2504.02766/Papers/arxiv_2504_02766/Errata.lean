@@ -10,7 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2504_02766.Parameterized
+public import PaperLib.Order.UpperLower.DesignProblem
+public import PaperLib.Order.UpperLower.UpperSetSigma
+
+import Papers.arxiv_2504_02766.Distributional
 
 /-!
 # Compiled-Source Discrepancy Counterexamples and Repairs (`arXiv:2504.02766v1`)
@@ -40,10 +43,11 @@ discrepancies identified in the compiled source:
 - `Papers.arxiv_2504_02766.erratum_dp_union_not_measurable_prod`
 - `Papers.arxiv_2504_02766.erratum_dp_inter_not_measurable_prod`
 - `Papers.arxiv_2504_02766.erratum_dp_product_sigma_algebra_strict`
+- `Papers.arxiv_2504_02766.erratum_rat_dp_series_not_measurable_prod`
 - `Papers.arxiv_2504_02766.repaired_distributional_binary_operations`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02766
 
@@ -51,7 +55,7 @@ open MeasureTheory MeasurableSpace Order OrderDual ProbabilityTheory Set
 
 section QueryDirectionErratum
 
-/-- Counterexample to `chapters/dp_background.tex:221` (`\label{def:queries-dp}`, item 2):
+/-- Counterexample to `chapters/dp_background.tex:221` (Definition 12, item 2):
 for `F = R = Bool` (`false < true`) and `dp = DesignProblem.id Bool`, `false ≤ true` holds in `R`,
 yet `ofDual (dp.maxFunctionalities false) ≤ ofDual (dp.maxFunctionalities true)` fails in
 `UpperSet Boolᵒᵈ` (under the paper's reverse-inclusion order `U ≤ V ↔ V ⊆ U`). -/
@@ -69,7 +73,7 @@ theorem erratum_query_maxFunctionalities_not_monotone :
   have hle_bool : (true : Bool) ≤ false := hfalse
   exact absurd hle_bool (by decide)
 
-/-- Sharp repair of `chapters/dp_background.tex:221` (`\label{def:queries-dp}`, item 2):
+/-- Sharp repair of `chapters/dp_background.tex:221` (Definition 12, item 2):
 for every pair of posets `F, R` and every `dp : DesignProblem F R`, the functionality query is
 antitone into `UpperSet Fᵒᵈ` (equivalently monotone into `(UpperSet Fᵒᵈ)ᵒᵈ`). -/
 theorem repaired_query_maxFunctionalities_antitone
@@ -386,6 +390,86 @@ theorem erratum_dp_product_sigma_algebra_strict :
     · intro hxy
       exact ⟨x, y, hxy, ⟨y, ⟨le_rfl, le_rfl⟩, le_rfl⟩⟩
   exact hnot (hpre ▸ hφ hE)
+
+private def seriesEmbedLeftQ (x : ℝ) : DesignProblem (ℚ × ℚ) ℚ where
+  carrier := { pr | (pr.1.1 : ℝ) ≤ x ∧ pr.1.2 ≤ pr.2 }
+  upper' := fun _ _ _ _ hf hq ⟨h1, h2⟩ ↦
+    ⟨(Rat.cast_le.mpr hf.1).trans h1, hf.2.trans (h2.trans hq)⟩
+
+private theorem monotone_seriesEmbedLeftQ : Monotone seriesEmbedLeftQ := by
+  intro x y hxy ⟨⟨r₁, r₂⟩, q⟩ hr
+  exact ⟨hr.1.trans hxy, hr.2⟩
+
+private def seriesEmbedRightQ (y : ℝ) : DesignProblem ℚ Unit where
+  carrier := { pr | (pr.1 : ℝ) ≤ y }
+  upper' := by
+    intro f₁ f₂ r₁ r₂ hq _ h1
+    change (f₁ : ℝ) ≤ y at h1
+    exact le_trans (Rat.cast_le.mpr hq) h1
+
+private theorem monotone_seriesEmbedRightQ : Monotone seriesEmbedRightQ := by
+  intro x y hxy ⟨q, u⟩ hr
+  exact le_trans hr hxy
+
+private theorem le_of_forall_rat_le {a b : ℝ} (h : ∀ q : ℚ, (q : ℝ) ≤ a → (q : ℝ) ≤ b) :
+    a ≤ b := by
+  by_contra hlt
+  push Not at hlt
+  obtain ⟨q, hbq, hqa⟩ := exists_rat_btwn hlt
+  exact absurd (h q hqa.le) (not_le_of_gt hbq)
+
+/-- Even when the underlying posets are countably infinite (`ℚ`), `DesignProblem (ℚ × ℚ) ℚ` and
+`DesignProblem ℚ Unit` are uncountable and `series` fails to be measurable with respect to the
+product $\sigma$-algebra `upperSet (DesignProblem (ℚ × ℚ) ℚ) ⊗ upperSet (DesignProblem ℚ Unit)`.
+Thus `Countable (DesignProblem ...)` (e.g., finite underlying posets), rather than mere countability
+of the underlying posets, is required for automatic product measurability. -/
+theorem erratum_rat_dp_series_not_measurable_prod :
+    ¬ @Measurable (DesignProblem (ℚ × ℚ) ℚ × DesignProblem ℚ Unit)
+        (DesignProblem (ℚ × ℚ) Unit)
+        (@Prod.instMeasurableSpace _ _
+          (upperSet (DesignProblem (ℚ × ℚ) ℚ)) (upperSet (DesignProblem ℚ Unit)))
+        (upperSet (DesignProblem (ℚ × ℚ) Unit))
+        (fun p ↦ p.1.series p.2) := by
+  intro hmeas
+  obtain ⟨U, hU, hnot⟩ := exists_isUpperSet_not_measurable_prod_real
+  let Y : Set (DesignProblem (ℚ × ℚ) Unit) :=
+    { dp | ∃ x y : ℝ, (x, y) ∈ U ∧
+      ∀ q₁ q₂ : ℚ, (q₁ : ℝ) ≤ x → (q₂ : ℝ) ≤ y → ((q₁, q₂), ()) ∈ dp }
+  have hY : MeasurableSet[upperSet (DesignProblem (ℚ × ℚ) Unit)] Y := by
+    refine measurableSet_upperSet_of_isUpperSet ?_
+    rintro dp₁ dp₂ hle ⟨x, y, hxy, hmem⟩
+    exact ⟨x, y, hxy, fun q₁ q₂ h1 h2 ↦ hle (hmem q₁ q₂ h1 h2)⟩
+  let φ : ℝ × ℝ → DesignProblem (ℚ × ℚ) ℚ × DesignProblem ℚ Unit :=
+    Prod.map seriesEmbedLeftQ seriesEmbedRightQ
+  have hφ : @Measurable (ℝ × ℝ) (DesignProblem (ℚ × ℚ) ℚ × DesignProblem ℚ Unit)
+      (@Prod.instMeasurableSpace ℝ ℝ (upperSet ℝ) (upperSet ℝ))
+      (@Prod.instMeasurableSpace _ _
+        (upperSet (DesignProblem (ℚ × ℚ) ℚ)) (upperSet (DesignProblem ℚ Unit)))
+      φ :=
+    @Measurable.prodMap ℝ (DesignProblem (ℚ × ℚ) ℚ) ℝ (DesignProblem ℚ Unit)
+      (upperSet ℝ) (upperSet _) (upperSet ℝ) (upperSet _)
+      seriesEmbedLeftQ seriesEmbedRightQ
+      monotone_seriesEmbedLeftQ.measurable_upperSet
+      monotone_seriesEmbedRightQ.measurable_upperSet
+  have hpre : φ ⁻¹' ((fun p : DesignProblem (ℚ × ℚ) ℚ × DesignProblem ℚ Unit ↦
+      p.1.series p.2) ⁻¹' Y) = U := by
+    ext ⟨x₀, y₀⟩
+    simp only [mem_preimage, φ, Prod.map_apply, Y, mem_ofPred_eq, DesignProblem.mem_series,
+      seriesEmbedLeftQ, seriesEmbedRightQ, DesignProblem.mem_mk]
+    constructor
+    · rintro ⟨x, y, hxy, hmem⟩
+      have hx : x ≤ x₀ := le_of_forall_rat_le fun q₁ hq₁ ↦ by
+        obtain ⟨q₂, hq₂⟩ := exists_rat_lt y
+        obtain ⟨q, ⟨h1, _⟩, _⟩ := hmem q₁ q₂ hq₁ hq₂.le
+        exact h1
+      have hy : y ≤ y₀ := le_of_forall_rat_le fun q₂ hq₂ ↦ by
+        obtain ⟨q₁, hq₁⟩ := exists_rat_lt x
+        obtain ⟨q, ⟨_, h2⟩, hqy⟩ := hmem q₁ q₂ hq₁.le hq₂
+        exact (Rat.cast_le.mpr h2).trans hqy
+      exact hU (Prod.mk_le_mk.2 ⟨hx, hy⟩) hxy
+    · intro hxy
+      exact ⟨x₀, y₀, hxy, fun q₁ q₂ h1 h2 ↦ ⟨q₂, ⟨h1, le_rfl⟩, h2⟩⟩
+  exact hnot (hpre ▸ hφ (hmeas hY))
 
 /-- Sharp repair of `chapters/uncertain_dp.tex:47-61, 250-256` and `chapters/appendix.tex:11-21`:
 1. On every poset, `trace` is unconditionally measurable on `upperSet`, and `series`, `parallel`,

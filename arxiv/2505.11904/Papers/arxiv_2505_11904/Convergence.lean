@@ -39,10 +39,12 @@ Section 3.2 and Algorithms 1–3 of Mahon and Lapata (`arXiv:2505.11904v1`).
 - `Papers.arxiv_2505_11904.kStarMeans_strict_descent_of_ne`,
   `Papers.arxiv_2505_11904.kStarMeans_no_revisit_of_ne`,
   `Papers.arxiv_2505_11904.kStarMeans_finite_convergence`,
-  `Papers.arxiv_2505_11904.kStarMeans_finite_convergence_bell_succ`,
-  `kStarMeans_patience_termination`: **Appendix C Theorem** proving finite-time termination in
-  at most $B_{|S|} \le B_{|S|+1}$
-  cycles.
+  `Papers.arxiv_2505_11904.kStarMeans_finite_convergence_bell_succ`: **Appendix C Theorem**
+  proving finite-time termination in fewer than $B_{|S|} \le B_{|S|+1}$ cycles.
+- `Papers.arxiv_2505_11904.PatienceState`, `Papers.arxiv_2505_11904.patienceTrace`,
+  `Papers.arxiv_2505_11904.kStarMeans_patience_termination`: **Algorithm 1 (Lines 2–3, 15–21)**
+  patience-bounded early stopping (`patience` consecutive unimproved cycles within
+  `patience * B_{|S|}` steps).
 - `Papers.arxiv_2505_11904.exists_nontrivial_kStarMeans_convergence`: non-vacuity witness on
   $\mathbb{R}^2$ splitting a 1-cluster initialization into 2 clusters and converging.
 - `Papers.arxiv_2505_11904.exists_heuristic_split_increases_mdlObjective`,
@@ -56,18 +58,18 @@ Section 3.2 and Algorithms 1–3 of Mahon and Lapata (`arXiv:2505.11904v1`).
 - Section 3.1 Equation (1): `exists_isMinOn_mdlObjective`.
 - Section 3.2, Algorithm 1:
   `initialSingleCluster`, `IsKStarMeansCycle`, `IsKStarMeansCycle.mdlObjective_le`,
-  `IsKStarMeansCycle.mdlObjective_lt_of_ne`.
+  `IsKStarMeansCycle.mdlObjective_lt_of_ne`, `PatienceState`, `patienceTrace`,
+  `kStarMeans_patience_termination`.
 - Appendix C Theorem: `card_finpartition_eq_bell`,
   `bell_le_bell_succ`, `kStarMeans_strict_descent_of_ne`, `kStarMeans_no_revisit_of_ne`,
-  `kStarMeans_finite_convergence`, `kStarMeans_finite_convergence_bell_succ`,
-  `kStarMeans_patience_termination`.
+  `kStarMeans_finite_convergence`, `kStarMeans_finite_convergence_bell_succ`.
 
 ## Formalization Notes
 See `README.md#formalization-notes` for details of the four source discrepancies witnessed at
 the end of this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_11904
 
@@ -78,6 +80,7 @@ section CycleDynamics
 variable {κ E : Type*} [DecidableEq κ] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Initial single-cluster partition `C = [X]` of a nonempty finite dataset `S` in Algorithm 1. -/
+@[nolint defsWithUnderscore]
 def initialSingleCluster {S : Finset κ} (hS : S.Nonempty) : Finpartition S :=
   Finpartition.indiscrete hS.ne_empty
 
@@ -90,6 +93,7 @@ lemma initialSingleCluster_parts_card {S : Finset κ} (hS : S.Nonempty) :
 /-- Valid Lloyd (`assign` + `update`) transition from partition `P` to `P'`: each point in `S` is
 assigned to a cluster in `P.parts` minimizing Euclidean distance to its empirical centroid, with
 strict tie-breaking in favor of the current cluster `P.part y`. -/
+@[nolint defsWithUnderscore]
 def IsLloydStep (S : Finset κ) (x : κ → E) (P P' : Finpartition S) : Prop :=
   ∃ (assign : κ → Finset κ),
     (∀ y ∈ S, assign y ∈ P.parts) ∧
@@ -118,6 +122,7 @@ theorem IsLloydStep.mdlObjective_lt_of_ne {d : ℕ} {m : ℝ} (hdm : 0 ≤ (d : 
 2. Perform a `maybe-split` step `P₁ ↦ P₂`;
 3. If `P₂ ≠ P₁` (a split occurred), finish the cycle at `P' = P₂`; otherwise (`P₂ = P₁`), perform a
    second Lloyd `assign` + `update` step `P₁ ↦ P₃` followed by a `maybe-merge` step `P₃ ↦ P'`. -/
+@[nolint defsWithUnderscore]
 def IsKStarMeansCycle (d : ℕ) (m : ℝ) (S : Finset κ) (x : κ → E)
     (P P' : Finpartition S) : Prop :=
   ∃ (P₁ P₂ : Finpartition S),
@@ -407,20 +412,370 @@ theorem kStarMeans_finite_convergence_bell_succ {d : ℕ} {m : ℝ} (hdm : 0 ≤
   obtain ⟨t, ht, hfix⟩ := kStarMeans_finite_convergence hdm hstep
   exact ⟨t, lt_of_lt_of_le ht (bell_le_bell_succ S.card), hfix⟩
 
-/-- **Patience-Bounded Early Stopping (Algorithm 1, Lines 15–21)**: for any `1 ≤ patience`,
-every sequence of $k^*$-means cycles reaches a stationary step `seq (t + 1) = seq t` within
-`patience * Nat.bell S.card + patience` steps. -/
+/-- Early-stopping tracker state `(best_cost, unimproved_count)` in Algorithm 1 (Lines 2–3 and
+15–21, `main.tex:214-241`), where `bestCost = ⊤` represents `∞`. -/
+structure PatienceState where
+  /-- Best MDL cost observed so far (`⊤` initially, representing `∞`). -/
+  bestCost : WithTop ℝ
+  /-- Number of consecutive cycles without strict improvement (`cost < best_cost`). -/
+  unimprovedCount : ℕ
+
+attribute [nolint defsWithUnderscore] PatienceState.bestCost PatienceState.unimprovedCount
+
+/-- Initial early-stopping state before the first cycle (`best_cost ← ∞`,
+`unimproved_count ← 0`). -/
+@[nolint defsWithUnderscore]
+def PatienceState.init : PatienceState :=
+  ⟨⊤, 0⟩
+
+/-- One update of Algorithm 1's early-stopping state (Lines 16–20) upon evaluating a cycle's MDL
+cost `cost`: if `cost < best_cost`, update `best_cost ← cost` and reset `unimproved_count ← 0`;
+otherwise increment `unimproved_count ← unimproved_count + 1`. -/
+@[nolint defsWithUnderscore]
+noncomputable def PatienceState.step (st : PatienceState) (cost : ℝ) : PatienceState := by
+  classical
+  exact if (cost : WithTop ℝ) < st.bestCost then ⟨(cost : WithTop ℝ), 0⟩
+  else ⟨st.bestCost, st.unimprovedCount + 1⟩
+
+lemma PatienceState.step_of_lt {st : PatienceState} {cost : ℝ}
+    (h : (cost : WithTop ℝ) < st.bestCost) :
+    st.step cost = ⟨(cost : WithTop ℝ), 0⟩ := by
+  unfold PatienceState.step
+  split_ifs
+  rfl
+
+lemma PatienceState.step_of_not_lt {st : PatienceState} {cost : ℝ}
+    (h : ¬ ((cost : WithTop ℝ) < st.bestCost)) :
+    st.step cost = ⟨st.bestCost, st.unimprovedCount + 1⟩ := by
+  unfold PatienceState.step
+  split_ifs
+  rfl
+
+/-- Early-stopping state after `n` cycles along a sequence of per-cycle MDL costs `costs : ℕ → ℝ`.
+Thus `patienceTrace costs (t + 1)` is the state at the end of cycle `t` (Lines 15–20), where the
+loop breaks once `(patienceTrace costs (t + 1)).unimprovedCount = patience` (Line 21). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def patienceTrace (costs : ℕ → ℝ) : ℕ → PatienceState
+  | 0 => PatienceState.init
+  | n + 1 => (patienceTrace costs n).step (costs n)
+
+@[simp]
+lemma patienceTrace_zero (costs : ℕ → ℝ) : patienceTrace costs 0 = PatienceState.init := rfl
+
+lemma patienceTrace_succ (costs : ℕ → ℝ) (n : ℕ) :
+    patienceTrace costs (n + 1) = (patienceTrace costs n).step (costs n) := rfl
+
+@[simp]
+lemma patienceTrace_one (costs : ℕ → ℝ) :
+    patienceTrace costs 1 = ⟨(costs 0 : WithTop ℝ), 0⟩ := by
+  rw [patienceTrace_succ, patienceTrace_zero, PatienceState.init,
+    PatienceState.step_of_lt (WithTop.coe_lt_top (costs 0))]
+
+/-- Shifting every cycle's cost by a partition-independent constant `c` preserves `unimprovedCount`
+at every step. -/
+theorem patienceTrace_add_const_unimprovedCount (costs : ℕ → ℝ) (c : ℝ) (n : ℕ) :
+    (patienceTrace (fun t ↦ costs t + c) n).unimprovedCount =
+      (patienceTrace costs n).unimprovedCount := by
+  suffices h :
+      (((patienceTrace costs n).bestCost = ⊤ ∧
+          (patienceTrace (fun t ↦ costs t + c) n).bestCost = ⊤) ∨
+        ∃ b : ℝ, (patienceTrace costs n).bestCost = (b : WithTop ℝ) ∧
+          (patienceTrace (fun t ↦ costs t + c) n).bestCost = ((b + c : ℝ) : WithTop ℝ)) ∧
+      (patienceTrace (fun t ↦ costs t + c) n).unimprovedCount =
+        (patienceTrace costs n).unimprovedCount from h.2
+  induction n with
+  | zero => simp [PatienceState.init]
+  | succ n ih =>
+    rcases ih with ⟨hbest, hcnt⟩
+    rw [patienceTrace_succ, patienceTrace_succ]
+    rcases hbest with ⟨hb1, hb2⟩ | ⟨b, hb1, hb2⟩
+    · have hlt1 : (costs n : WithTop ℝ) < (patienceTrace costs n).bestCost := by
+        rw [hb1]; exact WithTop.coe_lt_top _
+      have hlt2 : ((costs n + c : ℝ) : WithTop ℝ) <
+          (patienceTrace (fun t ↦ costs t + c) n).bestCost := by
+        rw [hb2]; exact WithTop.coe_lt_top _
+      rw [PatienceState.step_of_lt hlt1, PatienceState.step_of_lt hlt2]
+      exact ⟨Or.inr ⟨costs n, rfl, rfl⟩, rfl⟩
+    · have hequiv : ((costs n + c : ℝ) : WithTop ℝ) <
+          (patienceTrace (fun t ↦ costs t + c) n).bestCost ↔
+          (costs n : WithTop ℝ) < (patienceTrace costs n).bestCost := by
+        rw [hb1, hb2, WithTop.coe_lt_coe, WithTop.coe_lt_coe]
+        exact add_lt_add_iff_right c
+      by_cases hlt : (costs n : WithTop ℝ) < (patienceTrace costs n).bestCost
+      · have hlt' := hequiv.mpr hlt
+        rw [PatienceState.step_of_lt hlt, PatienceState.step_of_lt hlt']
+        exact ⟨Or.inr ⟨costs n, rfl, rfl⟩, rfl⟩
+      · have hlt' : ¬ ((costs n + c : ℝ) : WithTop ℝ) <
+            (patienceTrace (fun t ↦ costs t + c) n).bestCost := mt hequiv.mp hlt
+        rw [PatienceState.step_of_not_lt hlt, PatienceState.step_of_not_lt hlt', hcnt]
+        exact ⟨Or.inr ⟨b, hb1, hb2⟩, rfl⟩
+
+/-- Algorithm 1's literal `MDLCost` (`fullGaussianDL`) and `mdlObjective` produce the exact same
+`unimprovedCount` trace at every step. -/
+theorem patienceTrace_fullGaussianDL_unimprovedCount {d : ℕ} (m : ℝ) {S : Finset κ}
+    (x : κ → EuclideanSpace ℝ (Fin d)) (seq : ℕ → Finpartition S) (n : ℕ) :
+    (patienceTrace (fun t ↦ fullGaussianDL d m S x (seq (t + 1))) n).unimprovedCount =
+      (patienceTrace (fun t ↦ mdlObjective d m S x (seq (t + 1))) n).unimprovedCount := by
+  have hfun : (fun t ↦ fullGaussianDL d m S x (seq (t + 1))) =
+      fun t ↦ mdlObjective d m S x (seq (t + 1)) +
+        ((S.card : ℝ) * (d : ℝ) * Real.log (2 * Real.pi)) / 2 := by
+    funext t
+    exact fullGaussianDL_eq_mdlObjective_add_const d m S x (seq (t + 1))
+  rw [hfun]
+  exact patienceTrace_add_const_unimprovedCount _ _ n
+
+private lemma patienceTrace_unimprovedCount_step_le (costs : ℕ → ℝ) (n : ℕ) :
+    (patienceTrace costs (n + 1)).unimprovedCount ≤
+      (patienceTrace costs n).unimprovedCount + 1 := by
+  rw [patienceTrace_succ]
+  unfold PatienceState.step
+  split_ifs <;> dsimp only <;> omega
+
+private lemma patienceTrace_bestCost_succ_of_antitone {costs : ℕ → ℝ}
+    (hanti : Antitone costs) (n : ℕ) :
+    (patienceTrace costs (n + 1)).bestCost = (costs n : WithTop ℝ) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [patienceTrace_succ]
+    by_cases hlt : costs (n + 1) < costs n
+    · have hlt' : (costs (n + 1) : WithTop ℝ) < (patienceTrace costs (n + 1)).bestCost := by
+        rw [ih, WithTop.coe_lt_coe]; exact hlt
+      rw [PatienceState.step_of_lt hlt']
+    · have hlt' : ¬ ((costs (n + 1) : WithTop ℝ) < (patienceTrace costs (n + 1)).bestCost) := by
+        rw [ih, WithTop.coe_lt_coe]; exact hlt
+      have hle : costs (n + 1) ≤ costs n := hanti (Nat.le_succ n)
+      have heq : costs (n + 1) = costs n := le_antisymm hle (not_lt.mp hlt)
+      rw [PatienceState.step_of_not_lt hlt']
+      dsimp only
+      rw [ih, heq]
+
+private lemma patienceTrace_unimprovedCount_add_of_no_improve {costs : ℕ → ℝ} {a k : ℕ}
+    (hno : ∀ j < k, ¬ ((costs (a + j) : WithTop ℝ) < (patienceTrace costs (a + j)).bestCost)) :
+    (patienceTrace costs (a + k)).unimprovedCount =
+      (patienceTrace costs a).unimprovedCount + k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [← Nat.add_assoc, patienceTrace_succ,
+      PatienceState.step_of_not_lt (hno k (Nat.lt_succ_self k))]
+    dsimp only
+    rw [ih (fun j hj ↦ hno j (Nat.lt_succ_of_lt hj))]
+    omega
+
+private lemma patienceTrace_no_improve_of_lt_unimprovedCount {costs : ℕ → ℝ} :
+    ∀ j n : ℕ, j < (patienceTrace costs n).unimprovedCount →
+      j + 1 < n ∧
+      ¬ ((costs (n - 1 - j) : WithTop ℝ) < (patienceTrace costs (n - 1 - j)).bestCost) ∧
+      (patienceTrace costs (n - j)).unimprovedCount =
+        (patienceTrace costs n).unimprovedCount - j
+  | 0, 0, hj => by simp [PatienceState.init] at hj
+  | 0, 1, hj => by simp at hj
+  | 0, n + 2, hj => by
+    refine ⟨by omega, ?_, by simp⟩
+    intro hlt
+    have hsub : n + 2 - 1 - 0 = n + 1 := by omega
+    rw [hsub] at hlt
+    rw [patienceTrace_succ, PatienceState.step_of_lt hlt] at hj
+    simp at hj
+  | j + 1, n, hj => by
+    obtain ⟨hn, _, hcnt⟩ :=
+      patienceTrace_no_improve_of_lt_unimprovedCount j n (Nat.lt_of_succ_lt hj)
+    have hm1 : 1 ≤ n - 1 - j := by
+      by_contra hlt
+      have hnj : n - j = 1 := by omega
+      rw [hnj, patienceTrace_one] at hcnt
+      dsimp only at hcnt
+      omega
+    have hstep_nj : n - j = (n - 1 - j) + 1 := by omega
+    have hno_prev : ¬ ((costs (n - 1 - j) : WithTop ℝ) <
+        (patienceTrace costs (n - 1 - j)).bestCost) := by
+      intro hlt
+      rw [hstep_nj, patienceTrace_succ, PatienceState.step_of_lt hlt] at hcnt
+      dsimp only at hcnt
+      omega
+    have hcnt_prev : (patienceTrace costs (n - 1 - j)).unimprovedCount =
+        (patienceTrace costs n).unimprovedCount - (j + 1) := by
+      rw [hstep_nj, patienceTrace_succ, PatienceState.step_of_not_lt hno_prev] at hcnt
+      dsimp only at hcnt
+      omega
+    have hm2 : 2 ≤ n - 1 - j := by
+      by_contra hlt
+      have hm1_eq : n - 1 - j = 1 := by omega
+      rw [hm1_eq, patienceTrace_one] at hcnt_prev
+      dsimp only at hcnt_prev
+      omega
+    have hidx : n - 1 - j = (n - 1 - (j + 1)) + 1 := by omega
+    have hno_next : ¬ ((costs (n - 1 - (j + 1)) : WithTop ℝ) <
+        (patienceTrace costs (n - 1 - (j + 1))).bestCost) := by
+      intro hlt
+      rw [hidx, patienceTrace_succ, PatienceState.step_of_lt hlt] at hcnt_prev
+      dsimp only at hcnt_prev
+      omega
+    have hsub_eq : n - (j + 1) = n - 1 - j := by omega
+    rw [hsub_eq]
+    exact ⟨by omega, hno_next, hcnt_prev⟩
+
+/-- **Patience-Bounded Early Stopping (Algorithm 1, Lines 2–3 and 15–21)**: along any
+trajectory `seq : ℕ → Finpartition S` of $k^*$-means cycles (with `0 ≤ d * m`) and any
+`1 ≤ patience`, Algorithm 1's `(best_cost, unimproved_count)` tracker reaches
+`unimproved_count = patience` at a first cycle `t` with `patience ≤ t ≤ patience * Nat.bell S.card`
+(in particular `t < patience * Nat.bell S.card + patience`). Moreover, the final `patience`
+consecutive cycles `s ∈ [t + 1 - patience, t]` all fail the improvement test
+`cost < best_cost`, preserve `mdlObjective`, and leave the partition stationary
+(`seq (s + 1) = seq s`). -/
 theorem kStarMeans_patience_termination {d : ℕ} {m : ℝ} (hdm : 0 ≤ (d : ℝ) * m)
     {S : Finset κ} {x : κ → E} {seq : ℕ → Finpartition S}
     (hstep : ∀ t : ℕ, IsKStarMeansCycle d m S x (seq t) (seq (t + 1)))
     {patience : ℕ} (hp : 1 ≤ patience) :
-    ∃ t < patience * Nat.bell S.card + patience, seq (t + 1) = seq t := by
-  obtain ⟨t, ht, hfix⟩ := kStarMeans_finite_convergence hdm hstep
-  have hle : Nat.bell S.card ≤ patience * Nat.bell S.card + patience := by
-    calc Nat.bell S.card = 1 * Nat.bell S.card := (one_mul _).symm
-      _ ≤ patience * Nat.bell S.card := Nat.mul_le_mul_right _ hp
-      _ ≤ patience * Nat.bell S.card + patience := Nat.le_add_right _ _
-  exact ⟨t, lt_of_lt_of_le ht hle, hfix⟩
+    let costs : ℕ → ℝ := fun t ↦ mdlObjective d m S x (seq (t + 1))
+    let tr := patienceTrace costs
+    ∃ t : ℕ,
+      patience ≤ t ∧
+      t ≤ patience * Nat.bell S.card ∧
+      t < patience * Nat.bell S.card + patience ∧
+      (tr (t + 1)).unimprovedCount = patience ∧
+      (∀ s < t, (tr (s + 1)).unimprovedCount < patience) ∧
+      (∀ s : ℕ, t + 1 - patience ≤ s → s ≤ t →
+        ¬ ((costs s : WithTop ℝ) < (tr s).bestCost) ∧
+        mdlObjective d m S x (seq (s + 1)) = mdlObjective d m S x (seq s) ∧
+        seq (s + 1) = seq s) := by
+  classical
+  intro costs tr
+  have hanti : Antitone costs :=
+    antitone_nat_of_succ_le fun n ↦ (hstep (n + 1)).mdlObjective_le hdm
+  have hbest : ∀ n : ℕ, (tr (n + 1)).bestCost = (costs n : WithTop ℝ) :=
+    patienceTrace_bestCost_succ_of_antitone hanti
+  have hbound : ∃ t ≤ patience * Nat.bell S.card, patience ≤ (tr (t + 1)).unimprovedCount := by
+    by_contra hall
+    push Not at hall
+    have hblock : ∀ b < Nat.bell S.card,
+        ∃ j < patience, costs (b * patience + j + 1) < costs (b * patience + j) := by
+      intro b hb
+      by_contra hno
+      push Not at hno
+      have hno' : ∀ j < patience,
+          ¬ ((costs (b * patience + 1 + j) : WithTop ℝ) <
+            (tr (b * patience + 1 + j)).bestCost) := by
+        intro j hj
+        have heq1 : b * patience + 1 + j = b * patience + j + 1 := by omega
+        rw [heq1, hbest (b * patience + j), WithTop.coe_lt_coe]
+        exact not_lt.mpr (hno j hj)
+      have hadd := patienceTrace_unimprovedCount_add_of_no_improve hno'
+      have heq2 : b * patience + 1 + patience = (b * patience + patience) + 1 := by omega
+      rw [heq2] at hadd
+      have hle_prod : b * patience + patience ≤ patience * Nat.bell S.card := by
+        calc b * patience + patience = (b + 1) * patience := by ring
+          _ ≤ Nat.bell S.card * patience := Nat.mul_le_mul_right patience hb
+          _ = patience * Nat.bell S.card := mul_comm _ _
+      have hlt_pat := hall (b * patience + patience) hle_prod
+      dsimp only [tr] at hlt_pat
+      omega
+    choose jOf hjOf_lt hjOf_imp using hblock
+    let idx : ℕ → ℕ
+      | 0 => 0
+      | b + 1 => if hb : b < Nat.bell S.card then b * patience + jOf b hb + 1 else 0
+    have hsucc_lt : ∀ b < Nat.bell S.card, costs (idx (b + 1)) < costs (idx b) := by
+      intro b hb
+      cases b with
+      | zero =>
+        change costs (if hb0 : 0 < Nat.bell S.card then 0 * patience + jOf 0 hb0 + 1 else 0) <
+          costs 0
+        split_ifs
+        exact lt_of_lt_of_le (hjOf_imp 0 hb) (hanti (Nat.zero_le _))
+      | succ b =>
+        have hb' : b < Nat.bell S.card := Nat.lt_of_succ_lt hb
+        change costs (if h : b + 1 < Nat.bell S.card then
+            (b + 1) * patience + jOf (b + 1) h + 1 else 0) <
+          costs (if h' : b < Nat.bell S.card then b * patience + jOf b h' + 1 else 0)
+        split_ifs
+        have hle_idx : b * patience + jOf b hb' + 1 ≤ (b + 1) * patience + jOf (b + 1) hb := by
+          have hj1 := hjOf_lt b hb'
+          nlinarith
+        exact lt_of_lt_of_le (hjOf_imp (b + 1) hb) (hanti hle_idx)
+    have hstrict : ∀ {a b : ℕ}, a < b → b ≤ Nat.bell S.card →
+        costs (idx b) < costs (idx a) := by
+      intro a b hab hb
+      induction b, hab using Nat.le_induction with
+      | base => exact hsucc_lt a (by omega)
+      | succ k hk ih => exact lt_trans (hsucc_lt k (by omega)) (ih (by omega))
+    have hinj : Function.Injective (fun i : Fin (Nat.bell S.card + 1) ↦ seq (idx i.1 + 1)) := by
+      intro i₁ i₂ heq
+      dsimp only at heq
+      by_contra hne
+      have hne1 : i₁.1 ≠ i₂.1 := fun h ↦ hne (Fin.ext h)
+      rcases lt_trichotomy i₁.1 i₂.1 with hlt | heq' | hgt
+      · have hclt := hstrict hlt (by omega)
+        change mdlObjective d m S x (seq (idx i₂.1 + 1)) <
+          mdlObjective d m S x (seq (idx i₁.1 + 1)) at hclt
+        rw [heq] at hclt
+        exact lt_irrefl _ hclt
+      · exact hne1 heq'
+      · have hclt := hstrict hgt (by omega)
+        change mdlObjective d m S x (seq (idx i₁.1 + 1)) <
+          mdlObjective d m S x (seq (idx i₂.1 + 1)) at hclt
+        rw [heq] at hclt
+        exact lt_irrefl _ hclt
+    have hcard : Nat.bell S.card + 1 ≤ Nat.card (Finpartition S) := by
+      simpa [Fintype.card_fin, Nat.card_eq_fintype_card] using
+        Fintype.card_le_of_injective _ hinj
+    rw [card_finpartition_eq_bell] at hcard
+    omega
+  have hex : ∃ t : ℕ, patience ≤ (tr (t + 1)).unimprovedCount :=
+    let ⟨t₀, _, ht₀⟩ := hbound
+    ⟨t₀, ht₀⟩
+  let t := Nat.find hex
+  have ht_ge : patience ≤ (tr (t + 1)).unimprovedCount := Nat.find_spec hex
+  have ht_min : ∀ s < t, (tr (s + 1)).unimprovedCount < patience := fun s hs ↦
+    not_le.mp (Nat.find_min hex hs)
+  have ht_le_bell : t ≤ patience * Nat.bell S.card := by
+    obtain ⟨t₀, ht₀_le, ht₀_ge⟩ := hbound
+    exact (Nat.find_min' hex ht₀_ge).trans ht₀_le
+  have ht_pos : 1 ≤ t := by
+    by_contra h0
+    have ht0 : t = 0 := by omega
+    rw [ht0] at ht_ge
+    simp [tr] at ht_ge
+    omega
+  have ht_eq : (tr (t + 1)).unimprovedCount = patience := by
+    have hprev := ht_min (t - 1) (by omega)
+    have hstep_le := patienceTrace_unimprovedCount_step_le costs t
+    have hts : (t - 1) + 1 = t := by omega
+    rw [hts] at hprev
+    dsimp only [tr] at ht_ge hprev ⊢
+    omega
+  have hback_pat : patience - 1 < (tr (t + 1)).unimprovedCount := by omega
+  obtain ⟨ht_pat_lt, _, _⟩ :=
+    patienceTrace_no_improve_of_lt_unimprovedCount (patience - 1) (t + 1) hback_pat
+  have hp_le_t : patience ≤ t := by omega
+  refine ⟨t, hp_le_t, ht_le_bell, by omega, ht_eq, ht_min, ?_⟩
+  intro s hs1 hs2
+  have hj_lt : t - s < (tr (t + 1)).unimprovedCount := by omega
+  obtain ⟨_, hno_s, _⟩ := patienceTrace_no_improve_of_lt_unimprovedCount (t - s) (t + 1) hj_lt
+  have hidx_s : t + 1 - 1 - (t - s) = s := by omega
+  rw [hidx_s] at hno_s
+  have hs_pos : 1 ≤ s := by omega
+  have hno_cost : ¬ (costs s < costs (s - 1)) := by
+    have hs_eq : (s - 1) + 1 = s := by omega
+    have hbest_s : (tr s).bestCost = (costs (s - 1) : WithTop ℝ) := by
+      rw [← hs_eq]
+      exact hbest (s - 1)
+    rwa [hbest_s, WithTop.coe_lt_coe] at hno_s
+  have hle_s : mdlObjective d m S x (seq (s + 1)) ≤ mdlObjective d m S x (seq s) :=
+    (hstep s).mdlObjective_le hdm
+  have hlt_eq : costs s = mdlObjective d m S x (seq (s + 1)) := rfl
+  have hlt_prev : costs (s - 1) = mdlObjective d m S x (seq s) := by
+    dsimp only [costs]
+    have hs_eq : (s - 1) + 1 = s := by omega
+    rw [hs_eq]
+  rw [hlt_eq, hlt_prev] at hno_cost
+  have heq_obj : mdlObjective d m S x (seq (s + 1)) = mdlObjective d m S x (seq s) :=
+    le_antisymm hle_s (not_lt.mp hno_cost)
+  have heq_seq : seq (s + 1) = seq s := by
+    by_contra hne
+    have hlt_obj := (hstep s).mdlObjective_lt_of_ne hdm hne
+    exact lt_irrefl _ (heq_obj ▸ hlt_obj)
+  exact ⟨hno_s, heq_obj, heq_seq⟩
 
 end FiniteConvergence
 

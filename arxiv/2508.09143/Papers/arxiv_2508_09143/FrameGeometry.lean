@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2508_09143.Defs
 public import Papers.arxiv_2508_09143.TorsionFrame
 
 /-!

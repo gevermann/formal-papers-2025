@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Refutation of Global `v ∈ C(0, T; L log L(ℝ))` in Proposition 1 (`\label{prop.PMinfty}`)
+# Refutation of Global `v ∈ C(0, T; L log L(ℝ))` in Proposition 1
 
 This module formalizes the counterexample / refutation for the global spatial `L log L(ℝ)`
 claim in Proposition 1 (`main.tex` line 414) of `arXiv:2501.18428` under standard Lean axioms:
@@ -43,7 +43,7 @@ claim in Proposition 1 (`main.tex` line 414) of `arXiv:2501.18428` under standar
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* Section 2.3, Proposition 1 (`\label{prop.PMinfty}`, `main.tex` lines 411–417) and Section 6
+* Section 2.3, Proposition 1 (`main.tex` lines 411–417) and Section 6
   (`main.tex` lines 1301–1310): `not_memLlogL_of_isDistributionalTransportSolution`,
   `section6InitialData_ge_one_of_nonneg`, `prop_PMinfty_global_llogL_refutation_of_isKernelH2`,
   `prop_PMinfty_global_llogL_refutation`, `prop_PMinfty_global_llogL_refutation_h2Prime`.
@@ -278,7 +278,7 @@ private lemma continuous_weakDeriv_t_eq_primitive {T : ℝ} (hT : 0 < T)
 
 /-- **Refutation of global spatial `L log L(ℝ)` membership** for distributional transport solutions:
 if `0 < T`, `K ∈ L¹(ℝ)`, `v₀(x) ≥ c₀ > 0` for all `x ≥ a`, `v` is continuous and bounded on
-`ℝ × ℝ`, `vx ∈ L¹(ℝ × (0, T))`, and `(v, vx)` solves `\label{non periodic equation}`
+`ℝ × ℝ`, `vx ∈ L¹(ℝ × (0, T))`, and `(v, vx)` solves Eq. (2)
 (`IsDistributionalTransportSolution T K v₀ v vx`), then `v(·, t) ∉ L log L(ℝ)` for **every**
 `t ∈ [0, T]`. -/
 theorem not_memLlogL_of_isDistributionalTransportSolution
@@ -625,7 +625,7 @@ theorem section6InitialData_ge_one_of_nonneg {x : ℝ} (hx : 0 ≤ x) :
     mul_nonneg (div_nonneg zero_le_two Real.pi_pos.le) (Real.arctan_nonneg.2 hx)
   linarith
 
-/-- Refutation of global `L log L(ℝ)` membership in Proposition 1 (`\label{prop.PMinfty}`) for
+/-- Refutation of global `L log L(ℝ)` membership in Proposition 1 for
 Section 6 initial data `section6InitialData` and **any** `(H2)` kernel `K`: `prop_PMinfty` produces
 a convergent `(P_k, M_ℓ)` family and limit `(v, vx)` satisfying every repaired conclusion of
 Proposition 1 (uniform convergence on compact boxes, `v ∈ L^∞ ∩ C`, local
@@ -671,7 +671,7 @@ theorem prop_PMinfty_global_llogL_refutation_of_isKernelH2
     hv_linf, hv_llogL_mem, hv_llogL_cont, hpde_trans, hpde_eik, hnot⟩
 
 /-- Concrete Section 6 counterexample refuting the unguarded global `v ∈ C(0, T; L log L(ℝ))` claim
-in Proposition 1 (`\label{prop.PMinfty}`, `main.tex` line 414) using `section6InitialData` and
+in Proposition 1 (`main.tex` line 414) using `section6InitialData` and
 the Peierls–Nabarro kernel `peierlsNabarroKernel 1 1` (`main.tex` lines 1303–1310). -/
 theorem prop_PMinfty_global_llogL_refutation :
     ∃ (T : ℝ) (K v₀ dv₀ : ℝ → ℝ),

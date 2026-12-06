@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "A Radius of
-   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407,
-   https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2026 the author(s), licensed
+   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407 (v1),
+   https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 
 This module formalizes Section 2 (Preliminaries) of Vanshika Datta and C. Nahak,
 *A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain*
-(`arXiv:2510.19407`), under standard Lean axioms:
+(`arXiv:2510.19407v1`), under standard Lean axioms:
 
 1. **Reference cones and semi-infinite linear feasibility**: `referenceCone` as the closed convex
    conic hull of `{(0, 1)} ∪ {(a i, b i) | i : ι}`, membership lemmas, the dual feasibility
@@ -70,7 +70,7 @@ This module formalizes Section 2 (Preliminaries) of Vanshika Datta and C. Nahak,
 ## Source correspondence
 
 `main.tex` (Section 2, Preliminaries):
-- `\label{referencecone}` and surrounding semi-infinite linear system text:
+- Definition 2.1 (`main.tex:119-125`) and surrounding semi-infinite linear system text:
   `referenceCone`, `referenceCone_def`, `mem_referenceCone_of_mem`,
   `zero_unit_mem_referenceCone`, `zero_mem_referenceCone`,
   `consistent_iff_neg_unit_notMem_referenceCone`, `IsContinuousLinearFamily`.
@@ -94,7 +94,7 @@ This module formalizes Section 2 (Preliminaries) of Vanshika Datta and C. Nahak,
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set
 open scoped InnerProductSpace Pointwise Real Topology
@@ -107,8 +107,8 @@ section ReferenceCone
 
 /-- Reference cone `cl cone { (0, 1) } ∪ { (a i, b i) | i : ι }` in `E × ℝ` associated with a
 linear inequality system `⟪a i, x⟫_ℝ ≤ b i` (`i : ι`). -/
-noncomputable def referenceCone {ι E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
-    (a : ι → E) (b : ι → ℝ) : Set (E × ℝ) :=
+@[expose] noncomputable def referenceCone {ι E : Type*} [AddCommGroup E] [Module ℝ E]
+    [TopologicalSpace E] (a : ι → E) (b : ι → ℝ) : Set (E × ℝ) :=
   closure (ConvexCone.hull ℝ (insert ((0 : E), (1 : ℝ)) (Set.range fun i ↦ (a i, b i))) :
     Set (E × ℝ))
 
@@ -232,7 +232,7 @@ theorem consistent_iff_neg_unit_notMem_referenceCone {ι E : Type*}
 
 /-- A linear inequality family `⟪a i, x⟫ ≤ b i` indexed by `i : ι` is continuous when the index
 space `ι` is compact and both `a : ι → E` and `b : ι → ℝ` are continuous. -/
-def IsContinuousLinearFamily {ι E : Type*} [TopologicalSpace ι] [TopologicalSpace E]
+@[expose] def IsContinuousLinearFamily {ι E : Type*} [TopologicalSpace ι] [TopologicalSpace E]
     (a : ι → E) (b : ι → ℝ) : Prop :=
   CompactSpace ι ∧ Continuous a ∧ Continuous b
 
@@ -257,7 +257,8 @@ section RRFAndGauge
 
 /-- Unit product closed ball `closedBall 0 1 ×ˢ closedBall 0 1` in `EuclideanSpace ℝ (Fin n) × ℝ`.
 -/
-noncomputable def euclideanBallUncertainty (n : ℕ) : Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
+@[expose] noncomputable def euclideanBallUncertainty (n : ℕ) :
+    Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
   Metric.closedBall 0 1 ×ˢ Metric.closedBall 0 1
 
 /-- Definitional unfolding of `euclideanBallUncertainty`. -/
@@ -398,7 +399,7 @@ section VoronoiCells
 
 /-- Closed Voronoi cell of site `i : Fin m` for a planar sensor configuration
 `s : Fin m → EuclideanSpace ℝ (Fin 2)`. -/
-def voronoiCellOf {m : ℕ} (s : Fin m → EuclideanSpace ℝ (Fin 2)) (i : Fin m) :
+@[expose] def voronoiCellOf {m : ℕ} (s : Fin m → EuclideanSpace ℝ (Fin 2)) (i : Fin m) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   {p | ∀ j : Fin m, j ≠ i → dist p (s i) ≤ dist p (s j)}
 
@@ -514,7 +515,7 @@ structure DirectionalSensor where
 
 /-- Closed planar sensing sector centered at `s` with radius `r`, boresight orientation `o`, and
 field-of-view angle `θ`. -/
-def sensingSector (s : EuclideanSpace ℝ (Fin 2)) (r o θ : ℝ) :
+@[expose] def sensingSector (s : EuclideanSpace ℝ (Fin 2)) (r o θ : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   EuclideanGeometry.annularSector s 0 r o θ
 
@@ -547,7 +548,7 @@ theorem isCompact_sensingSector (s : EuclideanSpace ℝ (Fin 2)) (r o θ : ℝ) 
   EuclideanGeometry.isCompact_annularSector s 0 r o θ
 
 /-- Planar region covered by a `DirectionalSensor`. -/
-def DirectionalSensor.coveredSet (sensor : DirectionalSensor) :
+@[expose] def DirectionalSensor.coveredSet (sensor : DirectionalSensor) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   sensingSector sensor.loc sensor.range sensor.orientation sensor.fov
 

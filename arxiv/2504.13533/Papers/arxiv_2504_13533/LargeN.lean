@@ -34,48 +34,48 @@ import Papers.arxiv_2504_13533.SpectrumP0
 This module formalizes Section 6 together with the two main theorems of `arXiv:2504.13533v2`
 (`SESGv2.tex`) under standard Lean axioms: the quadratic-form expansion along the trial function
 decomposition `f = s + g + h = p + h`, the almost-orthogonality estimate for the cross terms
-`G̃(p, h)` and `G̃(g, s)` (Lemma `\label{almorth}`), the repaired non-additive lower bound on
-`G̃(h, h)` (Lemma `\label{HHBND}`) together with a formal counterexample to the literal sign-error
+`G̃(p, h)` and `G̃(g, s)` (Lemma 6.1), the repaired non-additive lower bound on
+`G̃(h, h)` (Lemma 6.2) together with a formal counterexample to the literal sign-error
 statement (Erratum #4), the higher-mode and linear-mode diagonal lower bounds on `G̃(g, g)` and
-`G̃(s, s)` (Lemmas `\label{GGBND}` and `\label{SSBND}`), the `1 - 1 / N - C / N ^ (3 / 2)` lower
-bound on the reduced spectral gap `Γ_{γ,N}` (Theorem `\label{CONJMAIN2}`), and the uniform
+`G̃(s, s)` (Lemmas 6.3 and 6.4), the `1 - 1 / N - C / N ^ (3 / 2)` lower
+bound on the reduced spectral gap `Γ_{γ,N}` (Theorem 2.5), and the uniform
 positive lower bound on the spectral gap `Δ_{γ,N}` for all `γ ∈ [0, 1]` and `N ≥ 2`
-(Theorem `\label{CONJMAIN3}`).
+(Theorem 1.3).
 
 ## Main declarations
 
 * `Papers.«arxiv-2504.13533».polyReducedForm_trial_decomp`: expansion of `G̃(f, f)` into diagonal
-  and cross terms (`\label{ORDECA}`–`\label{ORDECB}`).
-* `Papers.«arxiv-2504.13533».polyReducedForm_cross_terms_le`: Lemma `\label{almorth}`
-  (`\label{wabnd17}`).
-* `Papers.«arxiv-2504.13533».polyReducedForm_trialH_ge`: repaired Lemma `\label{HHBND}`
-  (`\label{HHBND1}`).
+  and cross terms (Eqs. (6.1)–(6.2)).
+* `Papers.«arxiv-2504.13533».polyReducedForm_cross_terms_le`: Lemma 6.1
+  (Eq. (6.3)).
+* `Papers.«arxiv-2504.13533».polyReducedForm_trialH_ge`: repaired Lemma 6.2
+  (Eq. (6.8)).
 * `Papers.«arxiv-2504.13533».hhbnd_literal_counterexample`: Erratum #4 counterexample showing
-  that the literal sign `1 - (γ - 1) / (N - 1)` in `\label{HHBND1}` fails for every `N ≥ 3` and
+  that the literal sign `1 - (γ - 1) / (N - 1)` in Eq. (6.8) fails for every `N ≥ 3` and
   `γ ∈ [0, 1)`.
 * `Papers.«arxiv-2504.13533».polyWeight_add_quad_le`,
   `Papers.«arxiv-2504.13533».polyReducedForm_trialG_ge`, and
-  `Papers.«arxiv-2504.13533».polyReducedForm_trialS_ge`: Lemmas `\label{GGBND}` (`\label{GGBND1}`,
-  `\label{GGBND2S}`) and `\label{SSBND}` (`\label{SSBND1}`).
+  `Papers.«arxiv-2504.13533».polyReducedForm_trialS_ge`: Lemmas 6.3 (Eq. (6.9),
+  Eq. (6.12)) and Lemma 6.4 (Eq. (6.14)).
 * `Papers.«arxiv-2504.13533».reducedGap_uniform_lower_bound_univ` and
-  `Papers.«arxiv-2504.13533».reducedGap_uniform_lower_bound`: Theorem `\label{CONJMAIN2}`
-  (`\label{SMNJK!2N}`).
+  `Papers.«arxiv-2504.13533».reducedGap_uniform_lower_bound`: Theorem 2.5
+  (Eq. (2.14)).
 * `Papers.«arxiv-2504.13533».spectralGap_uniform_lower_bound`,
   `Papers.«arxiv-2504.13533».spectralGap_uniform_lower_bound_of_energy`, and
-  `Papers.«arxiv-2504.13533».spectralGap_half_uniform_lower_bound`: Theorem `\label{CONJMAIN3}`
-  (`\label{SMNJK!2NM}`).
+  `Papers.«arxiv-2504.13533».spectralGap_half_uniform_lower_bound`: Theorem 1.3
+  (Eq. (1.12)).
 
 ## Formalization notes
 
 * Note on Lemma 6.2 (Eq. (6.8)): The literal inequality
   states `G̃(h, h) ≥ ‖h‖² (1 - (γ - 1) / (N - 1)) = ‖h‖² (1 + (1 - γ) / (N - 1))`, reversing the
-  numerator sign from equation `\label{wabnd1}` (`W̃^{(γ)} ≥ 1 - (1 - γ) / (N - 1)`). Since
+  numerator sign from Eq. (4.13) (`W̃^{(γ)} ≥ 1 - (1 - γ) / (N - 1)`). Since
   `W̃^{(γ)} ≤ 1` pointwise on `S_{N,1}`, `G̃(h, h) ≤ ‖h‖²`, so the literal inequality fails for
   every `N ≥ 3`, `γ ∈ [0, 1)`, and nonzero `h ∈ ⋂_k ker P_k` (`hhbnd_literal_counterexample`).
-  The repaired bound `polyReducedForm_trialH_ge` suffices for Theorem `\label{CONJMAIN2}` since
+  The repaired bound `polyReducedForm_trialH_ge` suffices for Theorem 2.5 since
   `1 - (1 - γ) / (N - 1) ≥ 1 - 1 / N - 2 / N²`.
-* In the proof of Lemma `\label{SSBND}`, the remainder term prints `‖g‖²` as a typographical copy
-  from Lemma `\label{GGBND}` where `‖s‖²` is intended; the statement `\label{SSBND1}` itself is
+* In the proof of Lemma 6.4, the remainder term prints `‖g‖²` as a typographical copy
+  from Lemma 6.3 where `‖s‖²` is intended; the statement Eq. (6.14) itself is
   unaffected.
 -/
 
@@ -237,11 +237,11 @@ private theorem sum_abs_le_sqrt_mul_sqrt_sum_sq {N : ℕ} (a : Fin N → ℝ) :
 
 end PrivateHelpers
 
-/-! ### Expansion along the trial function decomposition (`\label{ORDECA}`–`\label{ORDECB}`) -/
+/-! ### Expansion along the trial function decomposition (Eqs. (6.1)–(6.2)) -/
 
 section TrialExpansion
 
-/-- Equations `\label{ORDECA}`–`\label{ORDECB}`: quadratic-form expansion of `G̃_{γ,N}(f, f)`
+/-- Eqs. (6.1)–(6.2): quadratic-form expansion of `G̃_{γ,N}(f, f)`
 along the trial function decomposition `f = p + h = s + g + h`. -/
 theorem polyReducedForm_trial_decomp {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) (f : EnergySpace N 1) :
@@ -263,7 +263,7 @@ theorem polyReducedForm_trial_decomp {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
 
 end TrialExpansion
 
-/-! ### Almost-orthogonality of the cross terms (Lemma `\label{almorth}`) -/
+/-! ### Almost-orthogonality of the cross terms (Lemma 6.1) -/
 
 section AlmostOrthogonality
 
@@ -868,7 +868,7 @@ private theorem abs_integral_polyAvgWeight_trialG_trialS_le :
         rw [← sq_div_sqrt_eq_rpow_three_halves hNpos]
         field_simp [hNpos.ne', (Real.sqrt_pos.mpr hNpos).ne']; ring
 
-/-- Lemma `\label{almorth}` (equation `\label{wabnd17}`): there exists an absolute constant
+/-- Lemma 6.1 (Eq. (6.3)): there exists an absolute constant
 `C ≥ 0` independent of `N` and `γ` such that for all `3 ≤ N`, `γ ∈ [0, 1]`, and `f ⊥ 1`,
 `2 |G̃_{γ,N}(p, h)| + 2 |G̃_{γ,N}(g, s)| ≤ (C / N ^ (3 / 2)) ‖f‖²`. -/
 theorem polyReducedForm_cross_terms_le :
@@ -900,11 +900,11 @@ theorem polyReducedForm_cross_terms_le :
 
 end AlmostOrthogonality
 
-/-! ### Repaired Lemma `\label{HHBND}` and Erratum #4 counterexample -/
+/-! ### Repaired Lemma 6.2 and Erratum #4 counterexample -/
 
 section NonAdditiveBound
 
-/-- Repaired Lemma `\label{HHBND}` (equation `\label{HHBND1}`): for `3 ≤ N`, `γ ∈ [0, 1]`, and
+/-- Repaired Lemma 6.2 (Eq. (6.8)): for `3 ≤ N`, `γ ∈ [0, 1]`, and
 `f ⊥ 1`, `‖h‖² (1 - (1 - γ) / (N - 1)) ≤ G̃_{γ,N}(h, h)`. -/
 theorem polyReducedForm_trialH_ge {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) {f : EnergySpace N 1} (hf : ⟪f, constOne N 1⟫_ℝ = 0) :
@@ -923,7 +923,7 @@ theorem polyReducedForm_trialH_ge {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
         rw [← sq]
         exact mul_le_mul_of_nonneg_right (polyAvgWeight_ge (by omega) hγ hη) (sq_nonneg _)
 
-/-- Erratum #4 counterexample to the literal inequality `\label{HHBND1}`: for every `3 ≤ N` and
+/-- Erratum #4 counterexample to the literal inequality Eq. (6.8): for every `3 ≤ N` and
 `γ ∈ [0, 1)`, there exists `f ⊥ 1` with `h = trialH N hN f ≠ 0` such that
 `G̃_{γ,N}(h, h) < ‖h‖² (1 - (γ - 1) / (N - 1))`. -/
 theorem hhbnd_literal_counterexample {N : ℕ} (hN : 3 ≤ N) {γ : ℝ}
@@ -993,12 +993,12 @@ theorem hhbnd_literal_counterexample {N : ℕ} (hN : 3 ≤ N) {γ : ℝ}
 
 end NonAdditiveBound
 
-/-! ### Diagonal lower bounds on `g` and `s` (Lemmas `\label{GGBND}` and `\label{SSBND}`) -/
+/-! ### Diagonal lower bounds on `g` and `s` (Lemmas 6.3 and 6.4) -/
 
 section DiagonalBounds
 
-/-- Pointwise quadratic-weight upper bound from the proof of Lemma `\label{GGBND}`
-(equation `\label{GGBND2S}`): for `2 ≤ N`, `γ ∈ [0, 1]`, and `η ∈ [0, N]`,
+/-- Pointwise quadratic-weight upper bound from the proof of Lemma 6.3
+(Eq. (6.12)): for `2 ≤ N`, `γ ∈ [0, 1]`, and `η ∈ [0, N]`,
 `((1 - γ) / (N - 1)²) η² + m_N^{(γ)}(η) ≤ 1 + 6 / N`. -/
 theorem polyWeight_add_quad_le {γ : ℝ} {N : ℕ} (hN : 2 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) {η : ℝ} (hη : η ∈ Set.Icc (0 : ℝ) N) :
@@ -1138,7 +1138,7 @@ private theorem sum_integral_quad_add_polyWeight_le {γ : ℝ} {N : ℕ} (hN : 3
         exact congrArg ((1 + 6 / (N : ℝ)) * ·) (integral_congr_ae
           ((coeFn_coordEmbed N hN2 k (u k)).mono fun _ h ↦ by dsimp only; rw [h]))
 
-/-- Lemma `\label{GGBND}` (equation `\label{GGBND1}`): there exists an absolute constant `C ≥ 0`
+/-- Lemma 6.3 (Eq. (6.9)): there exists an absolute constant `C ≥ 0`
 independent of `N` and `γ` such that for all `3 ≤ N`, `γ ∈ [0, 1]`, and `f ⊥ 1`,
 `‖g‖² (1 - 1 / N - C / N²) ≤ G̃_{γ,N}(g, g)`. -/
 theorem polyReducedForm_trialG_ge :
@@ -1183,7 +1183,7 @@ theorem polyReducedForm_trialG_ge :
         (((9 / 4 : ℝ) * C₁) / ((N : ℝ) ^ 2)) * ‖g‖ ^ 2 - (C₂ / ((N : ℝ) ^ 2)) * ‖g‖ ^ 2 := by ring
   nlinarith [sq_nonneg ‖g‖]
 
-/-- Lemma `\label{SSBND}` (equation `\label{SSBND1}`): there exists an absolute constant `C ≥ 0`
+/-- Lemma 6.4 (Eq. (6.14)): there exists an absolute constant `C ≥ 0`
 independent of `N` and `γ` such that for all `3 ≤ N`, `γ ∈ [0, 1]`, and `f ⊥ 1`,
 `‖s‖² (1 - 1 / N - C / N²) ≤ G̃_{γ,N}(s, s)`. -/
 theorem polyReducedForm_trialS_ge :
@@ -1253,11 +1253,11 @@ theorem polyReducedForm_trialS_ge :
 
 end DiagonalBounds
 
-/-! ### Main theorems: Theorem `\label{CONJMAIN2}` and Theorem `\label{CONJMAIN3}` -/
+/-! ### Main theorems: Theorem 2.5 and Theorem 1.3 -/
 
 section MainTheorems
 
-/-- Theorem `\label{CONJMAIN2}` (universal-constant version of `\label{SMNJK!2N}`): there exists
+/-- Theorem 2.5 (universal-constant version of Eq. (2.14)): there exists
 `C > 0` independent of both `γ` and `N` such that for all `γ ∈ [0, 1]` and `3 ≤ N`,
 `1 - 1 / N - C / N ^ (3 / 2) ≤ Γ_{γ,N}`. -/
 theorem reducedGap_uniform_lower_bound_univ :
@@ -1310,7 +1310,7 @@ theorem reducedGap_uniform_lower_bound_univ :
       _ = _ := by ring
   nlinarith [sq_nonneg ‖trialG N hN f‖, sq_nonneg ‖trialS N hN f‖, sq_nonneg ‖trialH N hN f‖]
 
-/-- Theorem `\label{CONJMAIN2}` (equation `\label{SMNJK!2N}`): for every `γ ∈ [0, 1]`, there
+/-- Theorem 2.5 (Eq. (2.14)): for every `γ ∈ [0, 1]`, there
 exists `C > 0` such that `1 - 1 / N - C / N ^ (3 / 2) ≤ Γ_{γ,N}` for all `3 ≤ N`. -/
 theorem reducedGap_uniform_lower_bound (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
     ∃ C > 0, ∀ (N : ℕ) (hN : 3 ≤ N),
@@ -1318,7 +1318,7 @@ theorem reducedGap_uniform_lower_bound (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ
   obtain ⟨C, hC_pos, hC⟩ := reducedGap_uniform_lower_bound_univ
   exact ⟨C, hC_pos, fun N hN ↦ hC γ hγ N hN⟩
 
-/-- Theorem `\label{CONJMAIN3}` (equation `\label{SMNJK!2NM}`): for every `γ ∈ [0, 1]`, there
+/-- Theorem 1.3 (Eq. (1.12)): for every `γ ∈ [0, 1]`, there
 exists a strictly positive constant `C > 0` independent of `N` such that `C ≤ Δ_{γ,N,1}` for all
 `2 ≤ N`. -/
 theorem spectralGap_uniform_lower_bound (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
@@ -1403,7 +1403,7 @@ theorem spectralGap_uniform_lower_bound (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : �
     exact (mul_le_mul_of_nonneg_left hprod_le
       (spectralGap_nonneg γ N₀ 1 (by omega) hγ.1 one_pos)).trans hind
 
-/-- Scaled version of Theorem `\label{CONJMAIN3}` for arbitrary positive energy per particle
+/-- Scaled version of Theorem 1.3 for arbitrary positive energy per particle
 `E > 0`: for every `γ ∈ [0, 1]` and `0 < E`, there exists `C > 0` independent of `N` such that
 `C ≤ Δ_{γ,N,E}` for all `2 ≤ N`. -/
 theorem spectralGap_uniform_lower_bound_of_energy (γ : ℝ) (hγ : γ ∈ Set.Icc (0 : ℝ) 1)
@@ -1415,7 +1415,7 @@ theorem spectralGap_uniform_lower_bound_of_energy (γ : ℝ) (hγ : γ ∈ Set.I
   exact mul_le_mul_of_nonneg_left (hC N hN) (Real.rpow_nonneg hE.le γ)
 
 /-- Physical Gaspard–Gilbert / Grigo–Khanin–Szász specialization (`γ = 1 / 2`) of Theorem
-`\label{CONJMAIN3}`: there exists `C > 0` independent of `N` such that `C ≤ Δ_{1/2,N,1}` for all
+Theorem 1.3: there exists `C > 0` independent of `N` such that `C ≤ Δ_{1/2,N,1}` for all
 `2 ≤ N`. -/
 theorem spectralGap_half_uniform_lower_bound :
     ∃ C > 0, ∀ (N : ℕ) (hN : 2 ≤ N),

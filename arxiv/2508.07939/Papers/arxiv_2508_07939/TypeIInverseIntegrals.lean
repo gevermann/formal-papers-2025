@@ -11,13 +11,15 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2508_07939.ErrorFunctionLemmas
 public import PaperLib.Analysis.SpecialFunctions.ComplexArcosh
+public import PaperLib.Analysis.SpecialFunctions.ComplexErfc
+public import PaperLib.Analysis.SpecialFunctions.ComplexErfi
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import Papers.arxiv_2508_07939.ErrorFunctionLemmas
 import Mathlib.Analysis.SpecialFunctions.Arcosh
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv

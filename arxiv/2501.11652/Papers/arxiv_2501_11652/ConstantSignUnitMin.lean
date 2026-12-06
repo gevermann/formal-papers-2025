@@ -10,7 +10,6 @@ module
    implied. See README.md. -/
 
 public import Mathlib.Analysis.Convex.Function
-public import Papers.arxiv_2501_11652.Defs
 public import Papers.arxiv_2501_11652.Comparison
 public import Papers.arxiv_2501_11652.SecondOrderGreen
 public import Papers.arxiv_2501_11652.ReflectionGreen
@@ -22,19 +21,20 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2501_11652.Defs
 import Papers.arxiv_2501_11652.ReflectionGreenSign
 
 /-!
 # Infimum of `\overline{q}` and Fixed-Point Boundary Limits for `T ∈ (0, 1]`
 
-Formalization of Proposition 5.18 (`\label{minimo}`, lines 1752–1840),
+Formalization of Proposition 5.18 (lines 1752–1840),
 positivity of `\overline{q}` below the upper curve, and the fixed-point boundary limits
-(`\label{exprem22}`, lines 1873–1889) for `T ∈ (0, 1]` in Section 5.3 of `arXiv:2501.11652v2`.
+(Eq. (4.9), lines 1873–1889) for `T ∈ (0, 1]` in Section 5.3 of `arXiv:2501.11652v2`.
 Verified under standard Lean axioms.
 
-## Formalization Notes and boundary notes
+## Formalization Notes
 
-- Proposition 5.18 (`\label{minimo}`, lines 1757–1758): `\lim_{s \to 0^+}` and
+- Proposition 5.18 (lines 1757–1758): `\lim_{s \to 0^+}` and
   `\lim_{s \to 0^-}` are swapped relative to lines 1818–1819 and 1836 (`qBarZeroLeft` is `0^-`,
   `qBarZeroRight` is `0^+`).
 -/
@@ -162,7 +162,7 @@ private lemma hasDerivAt_qBarPosD (T m M s : ℝ) :
     (2 * (m + M) * Real.sin (m * T))).congr_deriv ?_)
   simp only [qBarPosDD]; ring
 
-/-! ### 1. Concavity and Proposition `\label{minimo}` -/
+/-! ### 1. Concavity and Proposition 5.18 -/
 
 private lemma cos_sub_sin_pos_of_Ioo {x : ℝ} (hx : x ∈ Ioo (-(Real.pi / 4)) (Real.pi / 4)) :
     0 < Real.cos x - Real.sin x := by

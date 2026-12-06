@@ -277,7 +277,7 @@ section ExtendedCCLazySign
     (by decide) (by decide) (by decide)
 
 /-- Rational encoding of expected cone boundary matrix `D` for `extCCErratumComplex`. -/
-@[expose] def extCCD_q : Fin 16 → Fin 16 → ℤ × ℕ :=
+@[expose] def extCCDQ : Fin 16 → Fin 16 → ℤ × ℕ :=
   sparseColMatQ ![
     [], [], [(0, (-1, 0)), (1, (1, 0))], [(0, (-1, 0)), (1, (1, 0))],
     [(0, (-1, 0)), (1, (1, 0))], [],
@@ -289,7 +289,7 @@ section ExtendedCCLazySign
     [(7, (1, 0)), (10, (-1, 0)), (12, (-1, 0)), (13, (1, 0))]]
 
 /-- Rational encoding of expected reduced boundary matrix `R` for `extCCErratumComplex`. -/
-@[expose] def extCCR_q : Fin 16 → Fin 16 → ℤ × ℕ :=
+@[expose] def extCCRQ : Fin 16 → Fin 16 → ℤ × ℕ :=
   sparseColMatQ ![
     [], [], [(0, (-1, 0)), (1, (1, 0))], [], [], [],
     [(2, (1, 0)), (4, (-1, 0)), (5, (1, 0))], [(2, (-1, 0)), (3, (-1, 0)), (4, (2, 0))],
@@ -299,7 +299,7 @@ section ExtendedCCLazySign
     [(7, (1, 0)), (10, (-1, 0)), (12, (-1, 0)), (13, (1, 0))]]
 
 /-- Rational encoding of expected column-operations matrix `V` for `extCCErratumComplex`. -/
-@[expose] def extCCV_q : Fin 16 → Fin 16 → ℤ × ℕ :=
+@[expose] def extCCVQ : Fin 16 → Fin 16 → ℤ × ℕ :=
   sparseColMatQ ![
     [(0, (1, 0))], [(1, (1, 0))], [(2, (1, 0))], [(2, (-1, 0)), (3, (1, 0))],
     [(2, (-1, 0)), (4, (1, 0))], [(5, (1, 0))],
@@ -311,10 +311,10 @@ section ExtendedCCLazySign
     [(14, (1, 0))], [(15, (1, 0))]]
 
 /-- Expected reduced boundary matrix `R` for `extCCErratumComplex` over `ℚ`. -/
-@[expose] def extCCR_exp : Matrix (Fin 16) (Fin 16) ℚ := qMatToField extCCR_q
+@[expose] def extCCRExp : Matrix (Fin 16) (Fin 16) ℚ := qMatToField extCCRQ
 
 /-- Expected column-operations matrix `V` for `extCCErratumComplex` over `ℚ`. -/
-@[expose] def extCCV_exp : Matrix (Fin 16) (Fin 16) ℚ := qMatToField extCCV_q
+@[expose] def extCCVExp : Matrix (Fin 16) (Fin 16) ℚ := qMatToField extCCVQ
 
 private lemma extCC_bd_edge (e : Fin 4) :
     SemiSimplicialSet.boundary extCCErratumComplex.complex ℚ 0
@@ -335,46 +335,46 @@ private lemma extCC_bd_tri (t : Fin 2) :
     (fun t' ↦ by fin_cases t' <;> rfl) (fun t' ↦ by fin_cases t' <;> rfl)
     (fun t' ↦ by fin_cases t' <;> rfl) t
 
-/-- Verification of `(coneR, coneV) = (extCCR_exp, extCCV_exp)` on `extCCErratumComplex`. -/
+/-- Verification of `(coneR, coneV) = (extCCRExp, extCCVExp)` on `extCCErratumComplex`. -/
 theorem extCCErratum_coneR_coneV_eq :
-    coneR extCCErratumComplex ℚ extCCErratumOrder = extCCR_exp ∧
-      coneV extCCErratumComplex ℚ extCCErratumOrder = extCCV_exp := by
-  refine reduceMatrixPair_eq_of_coneMatQ_check extCCErratumOrder extCCD_q extCCR_q extCCV_q
+    coneR extCCErratumComplex ℚ extCCErratumOrder = extCCRExp ∧
+      coneV extCCErratumComplex ℚ extCCErratumOrder = extCCVExp := by
+  refine reduceMatrixPair_eq_of_coneMatQ_check extCCErratumOrder extCCDQ extCCRQ extCCVQ
     (fun j ↦ ?_) (by decide) (by decide)
   rcases j with ⟨j, hj⟩
   interval_cases j
-  · exact coneBoundaryMatrix_twoDim_zero_q (j := 0) extCCErratumOrder extCCD_q rfl (by decide)
-  · exact coneBoundaryMatrix_twoDim_zero_q (j := 1) extCCErratumOrder extCCD_q rfl (by decide)
+  · exact coneBoundaryMatrix_twoDim_zero_q (j := 0) extCCErratumOrder extCCDQ rfl (by decide)
+  · exact coneBoundaryMatrix_twoDim_zero_q (j := 1) extCCErratumOrder extCCDQ rfl (by decide)
   · exact coneBoundaryMatrix_twoDim_base_edge_q (j := 2) (iDst := 1) (iSrc := 0)
-      extCCErratumOrder extCCD_q rfl rfl rfl (extCC_bd_edge 0) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl (extCC_bd_edge 0) (by decide)
   · exact coneBoundaryMatrix_twoDim_base_edge_q (j := 3) (iDst := 1) (iSrc := 0)
-      extCCErratumOrder extCCD_q rfl rfl rfl (extCC_bd_edge 1) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl (extCC_bd_edge 1) (by decide)
   · exact coneBoundaryMatrix_twoDim_base_edge_q (j := 4) (iDst := 1) (iSrc := 0)
-      extCCErratumOrder extCCD_q rfl rfl rfl (extCC_bd_edge 2) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl (extCC_bd_edge 2) (by decide)
   · exact coneBoundaryMatrix_twoDim_base_edge_q (j := 5) (iDst := 0) (iSrc := 0)
-      extCCErratumOrder extCCD_q rfl rfl rfl (extCC_bd_edge 3) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl (extCC_bd_edge 3) (by decide)
   · exact coneBoundaryMatrix_twoDim_base_tri_q (j := 6) (i0 := 2) (i1 := 4) (i2 := 5)
-      extCCErratumOrder extCCD_q rfl rfl rfl rfl (extCC_bd_tri 0) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl rfl (extCC_bd_tri 0) (by decide)
   · exact coneBoundaryMatrix_twoDim_base_tri_q (j := 7) (i0 := 4) (i1 := 3) (i2 := 5)
-      extCCErratumOrder extCCD_q rfl rfl rfl rfl (extCC_bd_tri 1) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl rfl (extCC_bd_tri 1) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_vert_q (j := 8) (iBase := 0)
-      extCCErratumOrder extCCD_q rfl rfl (by decide)
+      extCCErratumOrder extCCDQ rfl rfl (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_vert_q (j := 9) (iBase := 1)
-      extCCErratumOrder extCCD_q rfl rfl (by decide)
+      extCCErratumOrder extCCDQ rfl rfl (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_edge_q (j := 10) (iBase := 4) (iDst := 9) (iSrc := 8)
-      extCCErratumOrder extCCD_q rfl rfl rfl rfl (extCC_bd_edge 2) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl rfl (extCC_bd_edge 2) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_edge_q (j := 11) (iBase := 2) (iDst := 9) (iSrc := 8)
-      extCCErratumOrder extCCD_q rfl rfl rfl rfl (extCC_bd_edge 0) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl rfl (extCC_bd_edge 0) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_edge_q (j := 12) (iBase := 5) (iDst := 8) (iSrc := 8)
-      extCCErratumOrder extCCD_q rfl rfl rfl rfl (extCC_bd_edge 3) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl rfl (extCC_bd_edge 3) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_edge_q (j := 13) (iBase := 3) (iDst := 9) (iSrc := 8)
-      extCCErratumOrder extCCD_q rfl rfl rfl rfl (extCC_bd_edge 1) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl rfl (extCC_bd_edge 1) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_tri_q (j := 14) (iBase := 6)
       (i0 := 11) (i1 := 10) (i2 := 12)
-      extCCErratumOrder extCCD_q rfl rfl rfl rfl rfl (extCC_bd_tri 0) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl rfl rfl (extCC_bd_tri 0) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_tri_q (j := 15) (iBase := 7)
       (i0 := 10) (i1 := 13) (i2 := 12)
-      extCCErratumOrder extCCD_q rfl rfl rfl rfl rfl (extCC_bd_tri 1) (by decide)
+      extCCErratumOrder extCCDQ rfl rfl rfl rfl rfl (extCC_bd_tri 1) (by decide)
 
 /-- On `extCCErratumComplex`, the extended closed-closed pair `(σ, τ̂)` at `(3, 11)` has
 `(wLazy - ∂zLazy) τ = 0`, falsifying `τ ∈ w_init - ∂z` (`arXiv:2502.17704v1` line 1223), whereas
@@ -410,13 +410,13 @@ theorem extended_cc_lazy_sign_counterexample :
     have hi1 : extCCErratumOrder.equiv.symm ⟨2, .base (ULift.up 1)⟩ = 7 :=
       extCCErratumOrder.equiv.symm_apply_eq.mpr rfl
     fin_cases t
-    · have h0 : extCCV_exp 6 11 = (-1 / 2 : ℚ) := by
-        simpa [extCCV_exp, qToField_def] using
-          qMatToField_apply_eq_of_qEq (F := ℚ) (i := 6) (j := 11) extCCV_q (-1, 1) (by decide)
+    · have h0 : extCCVExp 6 11 = (-1 / 2 : ℚ) := by
+        simpa [extCCVExp, qToField_def] using
+          qMatToField_apply_eq_of_qEq (F := ℚ) (i := 6) (j := 11) extCCVQ (-1, 1) (by decide)
       dsimp; rw [hi0, h0]; simp
-    · have h1 : extCCV_exp 7 11 = (1 / 2 : ℚ) := by
-        simpa [extCCV_exp, qToField_def] using
-          qMatToField_apply_eq_of_qEq (F := ℚ) (i := 7) (j := 11) extCCV_q (1, 1) (by decide)
+    · have h1 : extCCVExp 7 11 = (1 / 2 : ℚ) := by
+        simpa [extCCVExp, qToField_def] using
+          qMatToField_apply_eq_of_qEq (F := ℚ) (i := 7) (j := 11) extCCVQ (1, 1) (by decide)
       dsimp; rw [hi1, h1]; simp
   have hw_eq : wLazy = (-1 / 2 : ℚ) • Finsupp.single (ULift.up 0) 1 +
       (1 / 2 : ℚ) • Finsupp.single (ULift.up 1) 1 := by
@@ -434,19 +434,19 @@ theorem extended_cc_lazy_sign_counterexample :
     have hi3 : extCCErratumOrder.equiv.symm ⟨1, .base (ULift.up 3)⟩ = 5 :=
       extCCErratumOrder.equiv.symm_apply_eq.mpr rfl
     fin_cases e
-    · have h0 : extCCR_exp 2 11 = (1 / 2 : ℚ) := by
-        simpa [extCCR_exp, qToField_def] using
-          qMatToField_apply_eq_of_qEq (F := ℚ) (i := 2) (j := 11) extCCR_q (1, 1) (by decide)
+    · have h0 : extCCRExp 2 11 = (1 / 2 : ℚ) := by
+        simpa [extCCRExp, qToField_def] using
+          qMatToField_apply_eq_of_qEq (F := ℚ) (i := 2) (j := 11) extCCRQ (1, 1) (by decide)
       dsimp; rw [hi0, h0]; simp; norm_num
-    · have h1 : extCCR_exp 3 11 = (-1 / 2 : ℚ) := by
-        simpa [extCCR_exp, qToField_def] using
-          qMatToField_apply_eq_of_qEq (F := ℚ) (i := 3) (j := 11) extCCR_q (-1, 1) (by decide)
+    · have h1 : extCCRExp 3 11 = (-1 / 2 : ℚ) := by
+        simpa [extCCRExp, qToField_def] using
+          qMatToField_apply_eq_of_qEq (F := ℚ) (i := 3) (j := 11) extCCRQ (-1, 1) (by decide)
       dsimp; rw [hi1, h1]; simp; norm_num
-    · have h2 : extCCR_exp 4 11 = (0 : ℚ) :=
-        qMatToField_apply_eq_int (i := 4) (j := 11) extCCR_q 0 (by decide)
+    · have h2 : extCCRExp 4 11 = (0 : ℚ) :=
+        qMatToField_apply_eq_int (i := 4) (j := 11) extCCRQ 0 (by decide)
       dsimp; rw [hi2, h2]; simp
-    · have h3 : extCCR_exp 5 11 = (0 : ℚ) :=
-        qMatToField_apply_eq_int (i := 5) (j := 11) extCCR_q 0 (by decide)
+    · have h3 : extCCRExp 5 11 = (0 : ℚ) :=
+        qMatToField_apply_eq_int (i := 5) (j := 11) extCCRQ 0 (by decide)
       dsimp; rw [hi3, h3]; simp
   have h01 : (ULift.up 0 : extCCErratumComplex.Simplex 1) ≠ ULift.up 1 := by decide
   have h02 : (ULift.up 0 : extCCErratumComplex.Simplex 1) ≠ ULift.up 2 := by decide

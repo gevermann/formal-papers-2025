@@ -12,19 +12,21 @@ module
 
 public import PaperLib.Analysis.CStarAlgebra.IdealLattice
 public import PaperLib.Analysis.CStarAlgebra.Prime
-public import Papers.arxiv_2511_15086.Commutative
+public import Papers.arxiv_2511_15086.Defs
 
+import Papers.arxiv_2511_15086.Commutative
+import PaperLib.Analysis.CStarAlgebra.Excision
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
 
 /-!
 # Primeness from Equivalence of Quasi-Strong and Ordinary Birkhoff–James Orthogonality
 
-Formalization of Lemmas 3.3–3.4, Theorem 3.5 (`\label{th3.7}`), and Corollary 3.6 of Daptari,
+Formalization of Lemmas 3.3–3.4, Theorem 3.5, and Corollary 3.6 of Daptari,
 Igarashi, Nakamura, and Tanaka (`arXiv:2511.15086`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MulOpposite Set Topology Unitization
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
@@ -129,6 +131,7 @@ private lemma one_sub_star_mul_self_le {B : Type*} [CStarAlgebra B] [PartialOrde
 
 /-- Restriction of a bounded linear functional on a $C^*$-algebra `A` to a closed two-sided
 ideal `I`. -/
+@[nolint defsWithUnderscore]
 noncomputable def idealRestrict {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] (I : TwoSidedIdeal A) [IsClosed (I : Set A)]
     (φ : WeakDual ℂ A) : WeakDual ℂ I :=
@@ -693,7 +696,7 @@ private lemma extendIdealState_mem_stateSpace {A : Type*} [NonUnitalCStarAlgebra
       exact h.symm
     rw [hy]; exact (WeakDual.toStrongDual (extendIdealState I hτ)).le_opNorm (y : A)
 
-/-- **Lemma 3.3 (`\label{pure-ideal}`)**: If `ρ` is a pure state of a $C^*$-algebra `A` and `I` is a
+/-- **Lemma 3.3**: If `ρ` is a pure state of a $C^*$-algebra `A` and `I` is a
 closed two-sided ideal of `A` such that `‖ρ|_I‖ = 1`, then `ρ|_I` is a pure state of `I`. -/
 theorem mem_extremePoints_stateSpace_restrict_of_norm_eq_one {A : Type*}
     [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
@@ -732,7 +735,7 @@ theorem mem_extremePoints_stateSpace_restrict_of_norm_eq_one {A : Type*}
   rw [← pullback_extendIdealState I hτ₁]
   exact congrArg (idealRestrict I) hρ₁_eq_ρ
 
-/-- **Lemma 3.4 (`\label{either}`)**: Let `I` and `J` be closed two-sided ideals of a $C^*$-algebra
+/-- **Lemma 3.4**: Let `I` and `J` be closed two-sided ideals of a $C^*$-algebra
 `A` such that `I ⊓ J = ⊥`, and let `ρ` be a pure state of `A` with `‖ρ|_(I ⊔ J)‖ = 1`. Then
 `ρ|_I = 0` or `ρ|_J = 0`. -/
 theorem pullbackFunctional_eq_zero_or_eq_zero_of_inf_eq_bot {A : Type*}
@@ -845,19 +848,24 @@ private lemma exists_op_smul_ne_zero_of_isFull' {A M : Type*} [NonUnitalCStarAlg
     rw [sq, ← CStarRing.norm_star_mul_self, hstar, norm_zero]
   exact ha (norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm))
 
-/-- **Theorem 3.5 (`\label{th3.7}`)**: If `M` is a full right Hilbert `A`-module over a nontrivial
+/-- **Theorem 3.5**: If `M` is a full right Hilbert `A`-module over a
 complex $C^*$-algebra `A` on which quasi-strong and ordinary Birkhoff–James orthogonality are
 equivalent, then `A` is a prime ring. -/
 theorem isPrimeRing_of_bjEquivQuasiStrong (A : Type*)
-    [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] [Nontrivial A]
+    [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     (M : Type*) [NormedAddCommGroup M] [NormedSpace ℂ M]
     [SMul Aᵐᵒᵖ M] [CStarModule Aᵐᵒᵖ M]
     (hfull : IsFullCStarModule A M) (heq : BJEquivQuasiStrong A M) :
     IsPrimeRing A := by
   rw [isPrimeRing_iff_isPrime_bot, TwoSidedIdeal.isPrime_iff]
   refine ⟨fun htop ↦ ?_, fun {I₀ J₀} hIJ₀ ↦ ?_⟩
-  · obtain ⟨x, hx⟩ := exists_ne (0 : A)
-    exact hx ((TwoSidedIdeal.mem_bot A).mp (htop.symm ▸ TwoSidedIdeal.mem_top A))
+  · rcases subsingleton_or_nontrivial A with hsub | _
+    · obtain ⟨ρ, hρ, -, -⟩ := (heq 0 0).mpr (birkhoffJamesOrthogonal_zero_left ℂ 0)
+      have hzero : WeakDual.toStrongDual ρ = 0 := by ext a; simp [Subsingleton.elim a 0]
+      have hnorm := TauCeti.norm_toStrongDual_of_mem_stateSpace hρ.1
+      rw [hzero, norm_zero] at hnorm; exact zero_ne_one hnorm
+    · obtain ⟨x, hx⟩ := exists_ne (0 : A)
+      exact hx ((TwoSidedIdeal.mem_bot A).mp (htop.symm ▸ TwoSidedIdeal.mem_top A))
   · by_contra! hnot
     obtain ⟨hI₀_ne, hJ₀_ne⟩ := hnot
     let I : TwoSidedIdeal A := I₀.topologicalClosure
@@ -1028,13 +1036,25 @@ theorem isPrimeRing_of_bjEquivQuasiStrong (A : Type*)
           _ = ‖WeakDual.toStrongDual (idealRestrict K ρ)‖ := mul_one _
     rcases pullbackFunctional_eq_zero_or_eq_zero_of_inf_eq_bot hIJ_inf hρ hK_norm with hI0 | hJ0
     · have hp0 : ρ p = 0 := by
-        have h := DFunLike.congr_fun hI0 ⟨p, hpI⟩
-        rw [idealRestrict_apply] at h; exact h
+        have h := DFunLike.congr_fun hI0 ⟨p, hpI⟩; rwa [idealRestrict_apply] at h
       rw [hp0, ← hρ_sub, hp0, add_zero] at hρ_sum; exact zero_ne_one hρ_sum
     · have hq0 : ρ q = 0 := by
-        have h := DFunLike.congr_fun hJ0 ⟨q, hqJ⟩
-        rw [idealRestrict_apply] at h; exact h
+        have h := DFunLike.congr_fun hJ0 ⟨q, hqJ⟩; rwa [idealRestrict_apply] at h
       rw [hq0, hρ_sub, hq0, add_zero] at hρ_sum; exact zero_ne_one hρ_sum
+
+/-- **Theorem 3.5 (literal algebra hypothesis)**: if quasi-strong and ordinary
+Birkhoff–James orthogonality are equivalent on `A` itself (as stated literally in `main.tex`),
+then `A` is a prime ring. -/
+theorem isPrimeRing_of_bjEquivQuasiStrong_algebra (A : Type*)
+    [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
+    (M : Type*) [NormedAddCommGroup M] [NormedSpace ℂ M]
+    [SMul Aᵐᵒᵖ M] [CStarModule Aᵐᵒᵖ M]
+    (hfull : IsFullCStarModule A M) (heq : BJEquivQuasiStrong A A) :
+    IsPrimeRing A :=
+  isPrimeRing_of_bjEquivQuasiStrong A M hfull fun x y ↦
+    (quasiStrongBirkhoffJamesOrthogonal_iff_cstarInner x y).trans
+      ((heq (cstarInner A x x) (cstarInner A x y)).trans
+        (birkhoffJamesOrthogonal_iff_cstarInner x y).symm)
 
 end Theorem3_5
 
@@ -1073,22 +1093,14 @@ private lemma pullback_unitization_pure' {A : Type*} [NonUnitalCStarAlgebra A] [
     have hw : w = w.fst • (1 : A⁺¹) + (w.snd : A⁺¹) :=
       Unitization.ext (by simp) (by simp)
     have h_inr := DFunLike.congr_fun hcomb w.snd
-    change (s • WeakDual.toStrongDual ψ₁ + t • WeakDual.toStrongDual ψ₂) w.snd =
-      (WeakDual.toStrongDual ψ) w.snd at h_inr
-    rw [add_apply, smul_apply, smul_apply, WeakDual.toStrongDual_apply,
-      WeakDual.toStrongDual_apply, WeakDual.toStrongDual_apply] at h_inr
-    change s • (WeakDual.toStrongDual (CStarAlgebra.unitizationExtend ψ₁)) w +
-      t • (WeakDual.toStrongDual (CStarAlgebra.unitizationExtend ψ₂)) w =
-      (WeakDual.toStrongDual (CStarAlgebra.unitizationExtend ψ)) w
-    rw [WeakDual.toStrongDual_apply, WeakDual.toStrongDual_apply, WeakDual.toStrongDual_apply]
+    change s • ψ₁ w.snd + t • ψ₂ w.snd = ψ w.snd at h_inr
     conv_lhs => rw [hw]
     conv_rhs => rw [hw]
     change s • (WeakDual.toStrongDual (CStarAlgebra.unitizationExtend ψ₁))
-        (w.fst • (1 : A⁺¹) + (w.snd : A⁺¹)) +
+        (w.fst • 1 + (w.snd : A⁺¹)) +
       t • (WeakDual.toStrongDual (CStarAlgebra.unitizationExtend ψ₂))
-        (w.fst • (1 : A⁺¹) + (w.snd : A⁺¹)) =
-      (WeakDual.toStrongDual (CStarAlgebra.unitizationExtend ψ))
-        (w.fst • (1 : A⁺¹) + (w.snd : A⁺¹))
+        (w.fst • 1 + (w.snd : A⁺¹)) =
+      (WeakDual.toStrongDual (CStarAlgebra.unitizationExtend ψ)) (w.fst • 1 + (w.snd : A⁺¹))
     simp only [map_add, map_smul, WeakDual.toStrongDual_apply,
       TauCeti.map_one_of_mem_stateSpace (CStarAlgebra.unitizationExtend_mem_stateSpace hψ₁),
       TauCeti.map_one_of_mem_stateSpace (CStarAlgebra.unitizationExtend_mem_stateSpace hψ₂),
@@ -1101,21 +1113,16 @@ private lemma pullback_unitization_pure' {A : Type*} [NonUnitalCStarAlgebra A] [
           rw [hst, Complex.ofReal_one, one_mul, h_inr, smul_eq_mul, mul_one]
   have h_ext_eq : CStarAlgebra.unitizationExtend ψ = φ₁ := by
     refine DFunLike.ext _ _ fun w ↦ ?_
-    have hw : w = w.fst • (1 : A⁺¹) + (w.snd : A⁺¹) :=
-      Unitization.ext (by simp) (by simp)
-    change (WeakDual.toStrongDual (CStarAlgebra.unitizationExtend ψ)) w =
-      (WeakDual.toStrongDual φ₁) w
-    rw [WeakDual.toStrongDual_apply, WeakDual.toStrongDual_apply]
+    have hw : w = w.fst • (1 : A⁺¹) + (w.snd : A⁺¹) := Unitization.ext (by simp) (by simp)
     conv_lhs => rw [hw]
     conv_rhs => rw [hw]
     change (WeakDual.toStrongDual (CStarAlgebra.unitizationExtend ψ))
-        (w.fst • (1 : A⁺¹) + (w.snd : A⁺¹)) =
-      (WeakDual.toStrongDual φ₁) (w.fst • (1 : A⁺¹) + (w.snd : A⁺¹))
-    rw [map_add, map_smul, map_add, map_smul, WeakDual.toStrongDual_apply,
-      WeakDual.toStrongDual_apply, WeakDual.toStrongDual_apply, WeakDual.toStrongDual_apply,
+        (w.fst • 1 + (w.snd : A⁺¹)) =
+      (WeakDual.toStrongDual φ₁) (w.fst • 1 + (w.snd : A⁺¹))
+    simp only [map_add, map_smul, WeakDual.toStrongDual_apply,
       TauCeti.map_one_of_mem_stateSpace (CStarAlgebra.unitizationExtend_mem_stateSpace hψ_mem),
-      TauCeti.map_one_of_mem_stateSpace hφ₁.1, CStarAlgebra.unitizationExtend_inr]
-    rw [TauCeti.pullbackFunctional_apply]; rfl
+      TauCeti.map_one_of_mem_stateSpace hφ₁.1, CStarAlgebra.unitizationExtend_inr, ψ,
+      TauCeti.pullbackFunctional_apply]; rfl
   have h1 := hφ₁.2 (CStarAlgebra.unitizationExtend_mem_stateSpace hψ₁)
     (CStarAlgebra.unitizationExtend_mem_stateSpace hψ₂)
     ⟨s, t, hs, ht, hst, h_ext_eq ▸ hcomb_ext⟩

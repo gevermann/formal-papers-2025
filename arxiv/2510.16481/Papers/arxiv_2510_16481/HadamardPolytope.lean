@@ -65,7 +65,7 @@ characterizations, and integer-point bijection `hadamardIntCard_eq_proj`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16481
 
@@ -77,6 +77,7 @@ open scoped Pointwise InnerProductSpace
 section Coordinates
 
 /-- Explicit equivalence between `Fin m → ZMod 2` and `Fin (2 ^ m)` sending `0` to `0`. -/
+@[nolint defsWithUnderscore]
 def coordEquivFin : ∀ m : ℕ, (Fin m → ZMod 2) ≃ Fin (2 ^ m)
   | 0 =>
     { toFun := fun _ ↦ 0
@@ -112,6 +113,7 @@ theorem coordEquivFin_symm_zero (m : ℕ) : (coordEquivFin m).symm 0 = 0 := by
 
 /-- Linear isometric equivalence identifying `EuclideanSpace ℝ (Fin m → ZMod 2)` with
 `EuclideanSpace ℝ (Fin (2 ^ m))` via `coordEquivFin m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclideanEquivFin (m : ℕ) :
     EuclideanSpace ℝ (Fin m → ZMod 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (2 ^ m)) :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (coordEquivFin m)
@@ -119,7 +121,7 @@ noncomputable def euclideanEquivFin (m : ℕ) :
 /-- Coordinate evaluation of `euclideanEquivFin m v` at `j : Fin (2 ^ m)`. -/
 @[simp]
 theorem euclideanEquivFin_apply (m : ℕ) (v : EuclideanSpace ℝ (Fin m → ZMod 2))
-    (j : Fin (2 ^ m)) : euclideanEquivFin m v j = v ((coordEquivFin m).symm j) := rfl
+    (j : Fin (2 ^ m)) : euclideanEquivFin m v j = v ((coordEquivFin m).symm j) := by rfl
 
 /-- Coordinate evaluation of `(euclideanEquivFin m).symm w` at `a : Fin m → ZMod 2`. -/
 @[simp]
@@ -132,6 +134,7 @@ theorem euclideanEquivFin_apply_zero (m : ℕ) (v : EuclideanSpace ℝ (Fin m �
     euclideanEquivFin m v 0 = v 0 := by simp
 
 /-- Punctured index type `Fin m → ZMod 2` excluding `0`, indexing `ℝ^{2^m - 1}`. -/
+@[nolint defsWithUnderscore]
 abbrev PuncturedF2 (m : ℕ) : Type := {a : Fin m → ZMod 2 // a ≠ 0}
 
 end Coordinates
@@ -147,11 +150,12 @@ private lemma f2_add_eq_zero_iff {m : ℕ} (a b : Fin m → ZMod 2) : a + b = 0 
   rw [add_eq_zero_iff_eq_neg]; simp [funext_iff, ZMod.neg_eq_self_mod_two]
 
 /-- Entry `(a, b)` of the `2^m × 2^m` Walsh–Hadamard matrix indexed by `Fin m → ZMod 2`. -/
+@[nolint defsWithUnderscore]
 def hadamardEntry {m : ℕ} (a b : Fin m → ZMod 2) : ℝ := (-1 : ℝ) ^ (dotProduct a b).val
 
 /-- Definitional unfolding of `hadamardEntry`. -/
 theorem hadamardEntry_def {m : ℕ} (a b : Fin m → ZMod 2) :
-    hadamardEntry a b = (-1 : ℝ) ^ (dotProduct a b).val := rfl
+    hadamardEntry a b = (-1 : ℝ) ^ (dotProduct a b).val := by rfl
 
 /-- Characterization of `hadamardEntry a b` as `if dotProduct a b = 0 then 1 else -1`. -/
 @[simp, grind =]
@@ -203,13 +207,14 @@ theorem hadamardEntry_eq_one_or_neg_one {m : ℕ} (a b : Fin m → ZMod 2) :
   simp only [hadamardEntry_eq_ite]; split_ifs <;> simp
 
 /-- Column vector `h_c ∈ EuclideanSpace ℝ (Fin m → ZMod 2)` of the Hadamard matrix. -/
+@[nolint defsWithUnderscore]
 def hadamardCol (m : ℕ) (c : Fin m → ZMod 2) : EuclideanSpace ℝ (Fin m → ZMod 2) :=
   WithLp.toLp 2 (fun a ↦ hadamardEntry a c)
 
 /-- Coordinate evaluation of `hadamardCol m c`. -/
 @[simp]
 theorem hadamardCol_apply (m : ℕ) (c a : Fin m → ZMod 2) :
-    hadamardCol m c a = hadamardEntry a c := rfl
+    hadamardCol m c a = hadamardEntry a c := by rfl
 
 /-- The `0`-th column `hadamardCol m 0` is the all-ones vector. -/
 @[simp]
@@ -284,6 +289,7 @@ private lemma hadamard_expansion_aux (m : ℕ) (v : EuclideanSpace ℝ (Fin m �
 
 /-- Orthonormal basis of `EuclideanSpace ℝ (Fin m → ZMod 2)` obtained by normalizing the Hadamard
 columns by `(2 ^ m) ^ (-1 / 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hadamardOrthonormalBasis (m : ℕ) :
     OrthonormalBasis (Fin m → ZMod 2) ℝ (EuclideanSpace ℝ (Fin m → ZMod 2)) :=
   OrthonormalBasis.mk
@@ -341,20 +347,22 @@ section HadamardPolytopeDef
 
 /-- The Hadamard polytope $P_{\mathrm{Had}} \subset \mathbb{R}^{2^m}$ (`main.tex`, Section 2
 Definition), defined as the convex hull of the columns of the $2^m \times 2^m$ Hadamard matrix. -/
+@[nolint defsWithUnderscore]
 def hadamardPolytope (m : ℕ) : Set (EuclideanSpace ℝ (Fin m → ZMod 2)) :=
   convexHull ℝ (Set.range (hadamardCol m))
 
 /-- Definitional unfolding of `hadamardPolytope`. -/
 theorem hadamardPolytope_def (m : ℕ) :
-    hadamardPolytope m = convexHull ℝ (Set.range (hadamardCol m)) := rfl
+    hadamardPolytope m = convexHull ℝ (Set.range (hadamardCol m)) := by rfl
 
 /-- Image of `hadamardPolytope m` in `EuclideanSpace ℝ (Fin (2 ^ m))` via `euclideanEquivFin`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hadamardPolytopeFin (m : ℕ) : Set (EuclideanSpace ℝ (Fin (2 ^ m))) :=
   euclideanEquivFin m '' hadamardPolytope m
 
 /-- Definitional unfolding of `hadamardPolytopeFin`. -/
 theorem hadamardPolytopeFin_def (m : ℕ) :
-    hadamardPolytopeFin m = euclideanEquivFin m '' hadamardPolytope m := rfl
+    hadamardPolytopeFin m = euclideanEquivFin m '' hadamardPolytope m := by rfl
 
 /-- Every Hadamard column `hadamardCol m c` belongs to `hadamardPolytope m`. -/
 theorem hadamardCol_mem_hadamardPolytope (m : ℕ) (c : Fin m → ZMod 2) :
@@ -408,36 +416,39 @@ end HadamardPolytopeDef
 section SupportsAndCoefficients
 
 /-- Coordinate support `supp(v) = {a | v a ≠ 0}` of a vector `v : EuclideanSpace ℝ ι`. -/
+@[expose, nolint defsWithUnderscore]
 def coordSupp {ι : Type*} (v : EuclideanSpace ℝ ι) : Set ι := {a | v a ≠ 0}
 
 /-- Definitional unfolding of `coordSupp`. -/
-theorem coordSupp_def {ι : Type*} (v : EuclideanSpace ℝ ι) : coordSupp v = {a | v a ≠ 0} := rfl
+theorem coordSupp_def {ι : Type*} (v : EuclideanSpace ℝ ι) : coordSupp v = {a | v a ≠ 0} := by rfl
 
 /-- Membership characterization for `coordSupp`. -/
 @[simp, grind =]
 theorem mem_coordSupp_iff {ι : Type*} {v : EuclideanSpace ℝ ι} {a : ι} :
-    a ∈ coordSupp v ↔ v a ≠ 0 := Iff.rfl
+    a ∈ coordSupp v ↔ v a ≠ 0 := by exact Iff.rfl
 
 /-- Coefficient `t_c(v) = ⟪v, h_c⟫ / 2^m` of `v` in the Hadamard column basis. -/
+@[nolint defsWithUnderscore]
 noncomputable def vertexCoeff (m : ℕ) (v : EuclideanSpace ℝ (Fin m → ZMod 2))
     (c : Fin m → ZMod 2) : ℝ := ⟪v, hadamardCol m c⟫_ℝ / (2 ^ m : ℝ)
 
 /-- Definitional unfolding of `vertexCoeff`. -/
 theorem vertexCoeff_def (m : ℕ) (v : EuclideanSpace ℝ (Fin m → ZMod 2)) (c : Fin m → ZMod 2) :
-    vertexCoeff m v c = ⟪v, hadamardCol m c⟫_ℝ / (2 ^ m : ℝ) := rfl
+    vertexCoeff m v c = ⟪v, hadamardCol m c⟫_ℝ / (2 ^ m : ℝ) := by rfl
 
 /-- Vertex support `T(v) = {c | vertexCoeff m v c ≠ 0}` of `v` in the Hadamard column basis. -/
+@[nolint defsWithUnderscore]
 def vertexSupp (m : ℕ) (v : EuclideanSpace ℝ (Fin m → ZMod 2)) : Set (Fin m → ZMod 2) :=
   {c | vertexCoeff m v c ≠ 0}
 
 /-- Definitional unfolding of `vertexSupp`. -/
 theorem vertexSupp_def (m : ℕ) (v : EuclideanSpace ℝ (Fin m → ZMod 2)) :
-    vertexSupp m v = {c | vertexCoeff m v c ≠ 0} := rfl
+    vertexSupp m v = {c | vertexCoeff m v c ≠ 0} := by rfl
 
 /-- Membership characterization for `vertexSupp`. -/
 @[simp, grind =]
 theorem mem_vertexSupp_iff {m : ℕ} {v : EuclideanSpace ℝ (Fin m → ZMod 2)} {c : Fin m → ZMod 2} :
-    c ∈ vertexSupp m v ↔ vertexCoeff m v c ≠ 0 := Iff.rfl
+    c ∈ vertexSupp m v ↔ vertexCoeff m v c ≠ 0 := by exact Iff.rfl
 
 /-- Every vector `v` expands uniquely in the Hadamard column basis via `vertexCoeff`. -/
 theorem eq_sum_vertexCoeff_smul_hadamardCol (m : ℕ) (v : EuclideanSpace ℝ (Fin m → ZMod 2)) :
@@ -519,16 +530,17 @@ end SupportsAndCoefficients
 section IntegerLattice
 
 /-- Integer lattice `ℤ^ι` inside `EuclideanSpace ℝ ι`. -/
+@[expose, nolint defsWithUnderscore]
 def intLattice (ι : Type*) : Set (EuclideanSpace ℝ ι) := {v | ∀ a, ∃ k : ℤ, v a = (k : ℝ)}
 
 /-- Definitional unfolding of `intLattice`. -/
 theorem intLattice_def (ι : Type*) :
-    intLattice ι = {v : EuclideanSpace ℝ ι | ∀ a, ∃ k : ℤ, v a = (k : ℝ)} := rfl
+    intLattice ι = {v : EuclideanSpace ℝ ι | ∀ a, ∃ k : ℤ, v a = (k : ℝ)} := by rfl
 
 /-- Membership characterization for `intLattice`. -/
 @[simp, grind =]
 theorem mem_intLattice_iff {ι : Type*} {v : EuclideanSpace ℝ ι} :
-    v ∈ intLattice ι ↔ ∀ a, ∃ k : ℤ, v a = (k : ℝ) := Iff.rfl
+    v ∈ intLattice ι ↔ ∀ a, ∃ k : ℤ, v a = (k : ℝ) := by exact Iff.rfl
 
 private lemma zero_mem_intLattice (ι : Type*) : (0 : EuclideanSpace ℝ ι) ∈ intLattice ι :=
   fun _ ↦ ⟨0, by simp⟩
@@ -547,18 +559,19 @@ private lemma natSmul_hadamardCol_zero_mem_intLattice (m k : ℕ) :
     (k : ℝ) • hadamardCol m 0 ∈ intLattice (Fin m → ZMod 2) := fun _ ↦ ⟨(k : ℤ), by simp⟩
 
 /-- Set of integer lattice points in the `d`-th dilate `(d : ℝ) • hadamardPolytope m`. -/
+@[expose, nolint defsWithUnderscore]
 def hadamardIntPoints (m d : ℕ) : Set (EuclideanSpace ℝ (Fin m → ZMod 2)) :=
   ((d : ℝ) • hadamardPolytope m) ∩ intLattice _
 
 /-- Definitional unfolding of `hadamardIntPoints`. -/
 theorem hadamardIntPoints_def (m d : ℕ) :
-    hadamardIntPoints m d = ((d : ℝ) • hadamardPolytope m) ∩ intLattice _ := rfl
+    hadamardIntPoints m d = ((d : ℝ) • hadamardPolytope m) ∩ intLattice _ := by rfl
 
 /-- Membership characterization for `hadamardIntPoints`. -/
 @[simp, grind =]
 theorem mem_hadamardIntPoints_iff {m d : ℕ} {v : EuclideanSpace ℝ (Fin m → ZMod 2)} :
     v ∈ hadamardIntPoints m d ↔
-      v ∈ (d : ℝ) • hadamardPolytope m ∧ v ∈ intLattice (Fin m → ZMod 2) := Iff.rfl
+      v ∈ (d : ℝ) • hadamardPolytope m ∧ v ∈ intLattice (Fin m → ZMod 2) := by exact Iff.rfl
 
 /-- There are only finitely many integer points in `(d : ℝ) • hadamardPolytope m`. -/
 theorem finite_hadamardIntPoints (m d : ℕ) : (hadamardIntPoints m d).Finite := by
@@ -577,10 +590,12 @@ theorem finite_hadamardIntPoints (m d : ℕ) : (hadamardIntPoints m d).Finite :=
   exact ⟨fun a ↦ ⟨k a, hk_mem a⟩, by ext a; exact (hk_eq a).symm⟩
 
 /-- Number of integer points `|d P_Had ∩ ℤ^n|` in the `d`-th dilate of the Hadamard polytope. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def hadamardIntCard (m d : ℕ) : ℕ := (hadamardIntPoints m d).ncard
 
 /-- Definitional unfolding of `hadamardIntCard`. -/
-theorem hadamardIntCard_def (m d : ℕ) : hadamardIntCard m d = (hadamardIntPoints m d).ncard := rfl
+theorem hadamardIntCard_def (m d : ℕ) :
+    hadamardIntCard m d = (hadamardIntPoints m d).ncard := by rfl
 
 /-- At dilation factor `d = 0`, there is exactly one integer point (the origin). -/
 @[simp]
@@ -644,6 +659,7 @@ end IntegerLattice
 section ProjectionZero
 
 /-- Linear projection `ℝ^{2^m} → ℝ^{2^m - 1}` dropping the `0`-th coordinate. -/
+@[nolint defsWithUnderscore]
 def projZero (m : ℕ) :
     EuclideanSpace ℝ (Fin m → ZMod 2) →ₗ[ℝ] EuclideanSpace ℝ (PuncturedF2 m) where
   toFun v := WithLp.toLp 2 (fun a : PuncturedF2 m ↦ v a.1)
@@ -652,17 +668,18 @@ def projZero (m : ℕ) :
 /-- Coordinate evaluation of `projZero m v`. -/
 @[simp]
 theorem projZero_apply (m : ℕ) (v : EuclideanSpace ℝ (Fin m → ZMod 2)) (a : PuncturedF2 m) :
-    projZero m v a = v a.1 := rfl
+    projZero m v a = v a.1 := by rfl
 
 /-- Lift `(r, x) ∈ ℝ × EuclideanSpace ℝ (PuncturedF2 m)` back to `EuclideanSpace ℝ (Fin m → ZMod 2)`
 by placing `r` at coordinate `0`. -/
+@[nolint defsWithUnderscore]
 def liftWithCoordZero (m : ℕ) (r : ℝ) (x : EuclideanSpace ℝ (PuncturedF2 m)) :
     EuclideanSpace ℝ (Fin m → ZMod 2) :=
   WithLp.toLp 2 (fun a : Fin m → ZMod 2 ↦ if h : a = 0 then r else x ⟨a, h⟩)
 
 /-- Coordinate evaluation of `liftWithCoordZero m r x`. -/
 theorem liftWithCoordZero_apply (m : ℕ) (r : ℝ) (x : EuclideanSpace ℝ (PuncturedF2 m))
-    (a : Fin m → ZMod 2) : liftWithCoordZero m r x a = if h : a = 0 then r else x ⟨a, h⟩ := rfl
+    (a : Fin m → ZMod 2) : liftWithCoordZero m r x a = if h : a = 0 then r else x ⟨a, h⟩ := by rfl
 
 /-- Evaluation of `liftWithCoordZero m r x` at coordinate `0`. -/
 @[simp]
@@ -691,25 +708,27 @@ theorem liftWithCoordZero_projZero (m : ℕ) (v : EuclideanSpace ℝ (Fin m → 
     liftWithCoordZero m (v 0) (projZero m v) = v := by ext a; by_cases ha : a = 0 <;> simp [ha]
 
 /-- Projected Hadamard column `projZero m (hadamardCol m c)`. -/
+@[nolint defsWithUnderscore]
 def hadamardProjVertex (m : ℕ) (c : Fin m → ZMod 2) : EuclideanSpace ℝ (PuncturedF2 m) :=
   projZero m (hadamardCol m c)
 
 /-- Definitional unfolding of `hadamardProjVertex`. -/
 theorem hadamardProjVertex_def (m : ℕ) (c : Fin m → ZMod 2) :
-    hadamardProjVertex m c = projZero m (hadamardCol m c) := rfl
+    hadamardProjVertex m c = projZero m (hadamardCol m c) := by rfl
 
 /-- Coordinate evaluation of `hadamardProjVertex m c`. -/
 @[simp]
 theorem hadamardProjVertex_apply (m : ℕ) (c : Fin m → ZMod 2) (a : PuncturedF2 m) :
-    hadamardProjVertex m c a = hadamardEntry a.1 c := rfl
+    hadamardProjVertex m c a = hadamardEntry a.1 c := by rfl
 
 /-- Projected Hadamard polytope $P_0 = \mathrm{proj}_0(P_{\mathrm{Had}})$. -/
+@[nolint defsWithUnderscore]
 def hadamardProjPolytope (m : ℕ) : Set (EuclideanSpace ℝ (PuncturedF2 m)) :=
   projZero m '' hadamardPolytope m
 
 /-- Definitional unfolding of `hadamardProjPolytope`. -/
 theorem hadamardProjPolytope_def (m : ℕ) :
-    hadamardProjPolytope m = projZero m '' hadamardPolytope m := rfl
+    hadamardProjPolytope m = projZero m '' hadamardPolytope m := by rfl
 
 /-- `hadamardProjPolytope m` equals the convex hull of the projected Hadamard vertices. -/
 theorem hadamardProjPolytope_eq_convexHull (m : ℕ) :
@@ -822,19 +841,20 @@ theorem mem_hadamardProjPolytope_iff {m : ℕ} {x : EuclideanSpace ℝ (Puncture
 
 /-- Set of integer lattice points in the `d`-th dilate of the projected Hadamard polytope
 `P_0`. -/
+@[nolint defsWithUnderscore]
 def hadamardProjIntPoints (m d : ℕ) : Set (EuclideanSpace ℝ (PuncturedF2 m)) :=
   ((d : ℝ) • hadamardProjPolytope m) ∩ intLattice (PuncturedF2 m)
 
 /-- Definitional unfolding of `hadamardProjIntPoints`. -/
 theorem hadamardProjIntPoints_def (m d : ℕ) :
     hadamardProjIntPoints m d = ((d : ℝ) • hadamardProjPolytope m) ∩ intLattice (PuncturedF2 m) :=
-  rfl
+  by rfl
 
 /-- Membership characterization for `hadamardProjIntPoints`. -/
 @[simp, grind =]
 theorem mem_hadamardProjIntPoints_iff {m d : ℕ} {x : EuclideanSpace ℝ (PuncturedF2 m)} :
     x ∈ hadamardProjIntPoints m d ↔
-      x ∈ (d : ℝ) • hadamardProjPolytope m ∧ x ∈ intLattice (PuncturedF2 m) := Iff.rfl
+      x ∈ (d : ℝ) • hadamardProjPolytope m ∧ x ∈ intLattice (PuncturedF2 m) := by exact Iff.rfl
 
 private lemma image_projZero_hadamardIntPoints (m d : ℕ) :
     projZero m '' hadamardIntPoints m d = hadamardProjIntPoints m d := by

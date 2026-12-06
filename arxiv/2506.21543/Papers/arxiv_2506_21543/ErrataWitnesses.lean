@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Urmisha Chatterjee, Karissa Huang,
    Ritabrata Karmakar, B. R. Vinay Kumar, Gábor Lugosi, Nandan Malhotra, Anirban Mandal, Maruf
-   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543 (draft 2026-05-28),
+   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543v2 (draft 2026-05-28),
    https://arxiv.org/abs/2506.21543. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,28 +23,29 @@ import TauCeti.Probability.Distributions.Binomial.Basic
 import TauCeti.Probability.Distributions.Uniform.Basic
 
 /-!
-# Errata Counterexamples for Statement Discrepancies
+# Counterexamples for Statement Discrepancies
 
 This module proves compiling Lean counterexamples on genuine probability measures on `ℝ` for every
 statement discrepancy recorded in `README.md#formalization-notes`.
 
 ## Main declarations
 
-- **Errata counterexamples**:
+- **Discrepancy counterexamples**:
   `erratum_thm34b_counterexample`, `erratum_unknownNonAC_separating_interval`,
   `erratum_perm_counting_counterexample`, `erratum_binomial_lower_tail_counterexample`,
   `erratum_chisq_defn_discrepancy`.
 
 ## Source correspondence
 
-From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543`,
+From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543v2`,
 draft 2026-05-28):
 
-- Section 3.1 (`\label{thm:abs_cont}`(b)) and Section 4.4: `erratum_thm34b_counterexample`.
-- Section 4.6 (proof of `\label{thm:unknown_P_Q}`):
+- Section 3.1 (Theorem 3.4(b)) and Section 4.4 (`arxiv_draft_May28_2026.tex:235-242,418`):
+  `erratum_thm34b_counterexample`.
+- Section 4.6 (proof of Theorem 3.7, `arxiv_draft_May28_2026.tex:436-494`):
   `erratum_unknownNonAC_separating_interval`, `erratum_perm_counting_counterexample`,
   `erratum_binomial_lower_tail_counterexample`.
-- Appendix A.2 (definition of `\chi^2(Q || P)`): `erratum_chisq_defn_discrepancy`.
+- Appendix A.2 (Definition A.1, `arxiv_draft_May28_2026.tex:635`): `erratum_chisq_defn_discrepancy`.
 
 ## Formalization Notes
 

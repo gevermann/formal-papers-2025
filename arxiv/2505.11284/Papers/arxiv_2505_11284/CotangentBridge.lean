@@ -19,9 +19,8 @@ import TauCeti.Geometry.Manifold.VectorBundle.CurveInTotalSpace
 # Cotangent Bundle Coordinates, Remark 2.1, and Unsquared Hamiltonian Non-Differentiability
 
 Ambient coordinate bridge on `T*U` (`U : Opens ℝ³`), Hamiltonian differential invariance
-(**Remark 2.1**, `\label{rem:hamiltoniane-differenziale-coincidente}`), and a concrete
-counterexample showing that the literal unsquared support Hamiltonian
-`\label{eq:normal_Hamiltonian}` (`main.tex:277`) is not differentiable along
+(**Remark 2.1**), and a concrete counterexample showing that the literal unsquared support
+Hamiltonian Eq. (2.10) (`main.tex:277`) is not differentiable along
 `{ horizCovector = 0 }`:
 
 1. **Ambient cotangent coordinate bridge**: `Papers.«arxiv-2505.11284».cotangentCoord`,
@@ -29,7 +28,7 @@ counterexample showing that the literal unsquared support Hamiltonian
    `Papers.«arxiv-2505.11284».hamiltonianVectorField_eq_coordHamiltonian`,
    `Papers.«arxiv-2505.11284».solvesHamiltonEquationsOn_iff_hasDerivWithinAt`,
    `Papers.«arxiv-2505.11284».solvesHamiltonEquationsOn_iff_of_fderiv_eq`.
-2. **Remark 2.1 (`\label{rem:hamiltoniane-differenziale-coincidente}`, `main.tex:262–265`)**:
+2. **Remark 2.1 (`main.tex:262–265`)**:
    `Papers.«arxiv-2505.11284».solvesHamiltonEquationsOn_iff_of_mfderiv_eq` proving that if
    `mfderiv H (lam t) = mfderiv Htilde (lam t)` for all `t ∈ I`, then `lam` solves Hamilton's
    equations for `H` on `I` if and only if it solves Hamilton's equations for `Htilde` on `I`.
@@ -51,10 +50,10 @@ counterexample showing that the literal unsquared support Hamiltonian
 ## Source correspondence
 
 - `main.tex` Section 2:
-  - `\label{eq:ham-equations}`, `\label{eq:ham-vec-field}` (`main.tex:248–258`):
+  - Eq. (2.8), Eq. (2.9) (`main.tex:248–258`):
     `Papers.«arxiv-2505.11284».hamiltonianVectorField_eq_coordHamiltonian`,
     `Papers.«arxiv-2505.11284».solvesHamiltonEquationsOn_iff_hasDerivWithinAt`.
-  - Remark 2.1 (`\label{rem:hamiltoniane-differenziale-coincidente}`, `main.tex:262–265`):
+  - Remark 2.1 (`main.tex:262–265`):
     `Papers.«arxiv-2505.11284».solvesHamiltonEquationsOn_iff_of_mfderiv_eq`.
 -/
 
@@ -240,26 +239,39 @@ theorem hamiltonianVectorField_eq_coordHamiltonian (U : Opens (ℝ × ℝ × ℝ
   have hev := coordHamiltonian_eventuallyEq_comp_symm U H z
   have hwritten : writtenInExtChartAt J 𝓘(ℝ) z H = H ∘ φ.symm := by
     funext w; simp [writtenInExtChartAt, φ]
+  have hiff : MDifferentiableAt J 𝓘(ℝ) H z ↔
+      DifferentiableAt ℝ (coordHamiltonian U H) (cotangentCoord U z) := by
+    constructor
+    · intro hmd
+      rw [mdifferentiableAt_iff] at hmd
+      have hd : DifferentiableAt ℝ (H ∘ φ.symm) (cotangentCoord U z) := by
+        have hd_within := hmd.2
+        rwa [hwritten, ModelWithCorners.range_eq_univ, differentiableWithinAt_univ,
+          extChartAt_cotangent_self U z] at hd_within
+      exact hd.congr_of_eventuallyEq hev
+    · intro hdf
+      have h1 : DifferentiableAt ℝ (H ∘ φ.symm) (φ z) := by
+        rw [extChartAt_cotangent_self U z]; exact hdf.congr_of_eventuallyEq hev.symm
+      have heqH : H =ᶠ[𝓝 z] (H ∘ φ.symm) ∘ φ := by
+        filter_upwards [extChartAt_source_mem_nhds (I := J) z] with y hy
+        change H y = H (φ.symm (φ y)); rw [φ.left_inv hy]
+      rw [mdifferentiableAt_iff]
+      refine ⟨(h1.continuousAt.comp (continuousAt_extChartAt z)).congr heqH.symm, ?_⟩
+      rwa [hwritten, ModelWithCorners.range_eq_univ, differentiableWithinAt_univ]
   have hmv : ∀ v : (ℝ × ℝ × ℝ) × ((ℝ × ℝ × ℝ) →L[ℝ] ℝ),
       mvfderiv J H z ((tangentSpaceCastModel J z).symm v) =
         fderiv ℝ (coordHamiltonian U H) (cotangentCoord U z) v := fun v ↦ by
-    by_cases hmd : MDifferentiableAt J 𝓘(ℝ) H z
-    · rw [mvfderiv_apply_eq_mfderiv_apply, hmd.mfderiv, hwritten,
-        ModelWithCorners.range_eq_univ, fderivWithin_univ]
+    rw [mvfderiv_apply_eq_mfderiv_apply, mfderiv]
+    split_ifs with hmd
+    · rw [hwritten, ModelWithCorners.range_eq_univ, fderivWithin_univ]
       change fderiv ℝ (H ∘ φ.symm) (φ z) v = _
       rw [extChartAt_cotangent_self U z, ← hev.fderiv_eq]
-    · have hnot : ¬ DifferentiableAt ℝ (coordHamiltonian U H) (cotangentCoord U z) := fun hdf ↦ by
-        apply hmd
-        have h1 : DifferentiableAt ℝ (H ∘ φ.symm) (φ z) := by
-          rw [extChartAt_cotangent_self U z]; exact hdf.congr_of_eventuallyEq hev.symm
-        have heqH : H =ᶠ[𝓝 z] (H ∘ φ.symm) ∘ φ := by
-          filter_upwards [extChartAt_source_mem_nhds (I := J) z] with y hy
-          change H y = H (φ.symm (φ y)); rw [φ.left_inv hy]
-        rw [mdifferentiableAt_iff]
-        refine ⟨(h1.continuousAt.comp (continuousAt_extChartAt z)).congr heqH.symm, ?_⟩
-        rwa [hwritten, ModelWithCorners.range_eq_univ, differentiableWithinAt_univ]
-      rw [mvfderiv_apply_eq_mfderiv_apply, mfderiv_zero_of_not_mdifferentiableAt hmd,
-        fderiv_zero_of_not_differentiableAt hnot]
+    · have hnot : ¬ DifferentiableAt ℝ (coordHamiltonian U H) (cotangentCoord U z) :=
+        mt hiff.mpr hmd
+      have h0 : fderiv ℝ (coordHamiltonian U H) (cotangentCoord U z) = 0 := by
+        rw [← fderivWithin_univ, fderivWithin_zero_of_not_differentiableWithinAt]
+        simpa [differentiableWithinAt_univ] using hnot
+      rw [h0]
       rfl
   rw [TauCeti.SymplecticForm.eq_hamiltonianVectorField_iff]
   intro v
@@ -359,7 +371,7 @@ theorem solvesHamiltonEquationsOn_iff_of_fderiv_eq (U : Opens (ℝ × ℝ × ℝ
   rw [TauCeti.SymplecticForm.hamiltonianVectorField_def,
     TauCeti.SymplecticForm.hamiltonianVectorField_def, hHK t ht]
 
-/-! ### Section 2: Remark 2.1 (`\label{rem:hamiltoniane-differenziale-coincidente}`) -/
+/-! ### Section 2: Remark 2.1 -/
 
 /-- Differential invariance of Hamilton's equations: if `H, Htilde : T*U → ℝ` have equal
 manifold differentials `mfderiv H (lam t) = mfderiv Htilde (lam t)` at every point `lam t`

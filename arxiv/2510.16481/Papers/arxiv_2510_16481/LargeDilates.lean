@@ -61,7 +61,7 @@ and 367–443):
 
 ## Source correspondence
 
-`main.tex`, Theorem 1 (`\label{thm1}`, lines 200–211) and proof
+`main.tex`, Theorem 1 (lines 200–211) and proof
 of Case 3, Case 3a, and Case 3b (lines 367–443).
 
 ## Formalization Notes
@@ -75,7 +75,7 @@ Two statement discrepancies in `main.tex` are accounted for here:
    (and the weaker bound $(d^{\varepsilon} / 4)^{2^m}$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16481
 
@@ -87,11 +87,12 @@ open scoped Pointwise InnerProductSpace
 section DiscreteHypercubes
 
 /-- Nonzero integer coordinates `[-D, D] \ {0}` used in each active coordinate of $H_S[D]$. -/
+@[nolint defsWithUnderscore]
 def discreteHypercubeIntSet (D : ℕ) : Finset ℤ := (Finset.Icc (-(D : ℤ)) (D : ℤ)).erase 0
 
 /-- Definitional unfolding of `discreteHypercubeIntSet`. -/
 theorem discreteHypercubeIntSet_def (D : ℕ) :
-    discreteHypercubeIntSet D = (Finset.Icc (-(D : ℤ)) (D : ℤ)).erase 0 := rfl
+    discreteHypercubeIntSet D = (Finset.Icc (-(D : ℤ)) (D : ℤ)).erase 0 := by rfl
 
 /-- Membership characterization for `discreteHypercubeIntSet`. -/
 @[simp, grind =]
@@ -124,6 +125,7 @@ private lemma sum_discreteHypercubeIntSet_eq_zero (D : ℕ) :
 
 /-- Discrete hypercube $H_S[D] = ([-D, D] \setminus \{0\})^S \times \{0\}^{\text{compl } S}$ in
 `EuclideanSpace ℝ (PuncturedF2 m)`. -/
+@[nolint defsWithUnderscore]
 def discreteHypercube (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ) :
     Set (EuclideanSpace ℝ (PuncturedF2 m)) :=
   {x | x ∈ intLattice (PuncturedF2 m) ∧
@@ -134,14 +136,15 @@ theorem discreteHypercube_def (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ) :
     discreteHypercube m S D =
       {x : EuclideanSpace ℝ (PuncturedF2 m) | x ∈ intLattice (PuncturedF2 m) ∧
         (∀ a ∈ S, ∃ z ∈ discreteHypercubeIntSet D, x a = (z : ℝ)) ∧
-        (∀ a ∉ S, x a = 0)} := rfl
+        (∀ a ∉ S, x a = 0)} := by rfl
 
 /-- Membership characterization for `discreteHypercube`. -/
 @[simp, grind =]
 theorem mem_discreteHypercube_iff {m : ℕ} {S : Finset (PuncturedF2 m)} {D : ℕ}
     {x : EuclideanSpace ℝ (PuncturedF2 m)} :
     x ∈ discreteHypercube m S D ↔ x ∈ intLattice (PuncturedF2 m) ∧
-      (∀ a ∈ S, ∃ z ∈ discreteHypercubeIntSet D, x a = (z : ℝ)) ∧ (∀ a ∉ S, x a = 0) := Iff.rfl
+      (∀ a ∈ S, ∃ z ∈ discreteHypercubeIntSet D, x a = (z : ℝ)) ∧ (∀ a ∉ S, x a = 0) := by
+  exact Iff.rfl
 
 /-- Every point in `discreteHypercube m S D` lies in `intLattice (PuncturedF2 m)`. -/
 theorem discreteHypercube_subset_intLattice (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ) :
@@ -169,6 +172,7 @@ theorem pairwiseDisjoint_discreteHypercube (m D : ℕ) :
   fun _ _ _ _ hne ↦ disjoint_discreteHypercube_of_ne hne
 
 /-- Embedding of `ω : S → discreteHypercubeIntSet D` into `EuclideanSpace ℝ (PuncturedF2 m)`. -/
+@[nolint defsWithUnderscore]
 def hypercubeVec (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ)
     (ω : S → discreteHypercubeIntSet D) : EuclideanSpace ℝ (PuncturedF2 m) :=
   WithLp.toLp 2 (fun a ↦ if ha : a ∈ S then ((ω ⟨a, ha⟩ : ℤ) : ℝ) else 0)
@@ -177,7 +181,7 @@ def hypercubeVec (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ)
 @[simp]
 theorem hypercubeVec_apply (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ)
     (ω : S → discreteHypercubeIntSet D) (a : PuncturedF2 m) :
-    hypercubeVec m S D ω a = if ha : a ∈ S then ((ω ⟨a, ha⟩ : ℤ) : ℝ) else 0 := rfl
+    hypercubeVec m S D ω a = if ha : a ∈ S then ((ω ⟨a, ha⟩ : ℤ) : ℝ) else 0 := by rfl
 
 /-- Every `hypercubeVec m S D ω` belongs to `discreteHypercube m S D`. -/
 theorem hypercubeVec_mem_discreteHypercube (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ)
@@ -196,6 +200,7 @@ theorem hypercubeVec_injective (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ) 
   simp only [hypercubeVec_apply, i.2, ↓reduceDIte, Int.cast_inj] at hc; exact Subtype.ext hc
 
 /-- Explicit bijection between `S → discreteHypercubeIntSet D` and `discreteHypercube m S D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteHypercubeEquiv (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ) :
     (S → discreteHypercubeIntSet D) ≃ discreteHypercube m S D where
   toFun ω := ⟨hypercubeVec m S D ω, hypercubeVec_mem_discreteHypercube m S D ω⟩
@@ -212,7 +217,7 @@ noncomputable def discreteHypercubeEquiv (m : ℕ) (S : Finset (PuncturedF2 m)) 
 theorem discreteHypercubeEquiv_apply (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ)
     (ω : S → discreteHypercubeIntSet D) :
     ((discreteHypercubeEquiv m S D ω : EuclideanSpace ℝ (PuncturedF2 m))) =
-      hypercubeVec m S D ω := rfl
+      hypercubeVec m S D ω := by rfl
 
 /-- `discreteHypercube m S D` is finite for every `m`, `S`, and `D`. -/
 theorem finite_discreteHypercube (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ) :
@@ -301,6 +306,7 @@ section HoeffdingOnHypercubes
 
 /-- Linear functional `f_v (ω) = ∑ i : S, hadamardProjVertex m v i.1 * (ω i : ℝ)` on
 `S → discreteHypercubeIntSet D`. -/
+@[nolint defsWithUnderscore]
 def hypercubeLinearForm (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ) (v : Fin m → ZMod 2)
     (ω : S → discreteHypercubeIntSet D) : ℝ :=
   ∑ i : S, hadamardProjVertex m v i.1 * ((ω i : ℤ) : ℝ)
@@ -308,7 +314,7 @@ def hypercubeLinearForm (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ) (v : Fi
 /-- Definitional unfolding of `hypercubeLinearForm`. -/
 theorem hypercubeLinearForm_def (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ) (v : Fin m → ZMod 2)
     (ω : S → discreteHypercubeIntSet D) :
-    hypercubeLinearForm m S D v ω = ∑ i : S, hadamardProjVertex m v i.1 * ((ω i : ℤ) : ℝ) := rfl
+    hypercubeLinearForm m S D v ω = ∑ i : S, hadamardProjVertex m v i.1 * ((ω i : ℤ) : ℝ) := by rfl
 
 /-- `hypercubeLinearForm m S D v ω` equals `⟪hypercubeVec m S D ω, hadamardProjVertex m v⟫_ℝ`. -/
 theorem hypercubeLinearForm_eq_inner (m : ℕ) (S : Finset (PuncturedF2 m)) (D : ℕ)

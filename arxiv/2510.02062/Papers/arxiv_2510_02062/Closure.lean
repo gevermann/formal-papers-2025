@@ -33,6 +33,7 @@ induction over `mulLanguage` formulas.
   `termExp`, `valNat_realize_term`, `realize_bdEqual_eq_skolemDefZero`: list-indexed `skolemDef`
   and atomic `mulLanguage` equalities.
 - `IsCorrectMatching`, `correctMatchings`, `interClause`, `skolemDef_inter_skolemDef`,
+  `IsLiteralCorrectMatching`, `skolemDef_inter_skolemDef_literal`,
   `IsSkolemian.inter_isSemiskolemian`, `IsSemiskolemian.inter`, `IsSemiskolemian.iInter_fin`:
   intersection of skolemian and semiskolemian sets.
 - `valBipartiteGraph`, `nonDefaultPrimes`, `mem_skolemDef_iff_matchings`: bipartite matching
@@ -40,25 +41,30 @@ induction over `mulLanguage` formulas.
 - `complBeta`, `complGamma`, `complSetA`, `complSetB`, `mem_complSetA_iff_not_matching`,
   `mem_complSetB_iff_not_matching`, `compl_skolemDef_eq_union`,
   `IsSkolemian.compl_isSemiskolemian`, `IsSemiskolemian.compl`: complementation via Hall's theorem.
-- `validProjSubsets`, `projSet_skolemDef_eq_biUnion`, `projSet_skolemDef_of_zero_notMem`,
-  `IsSkolemian.projSet_isSemiskolemian`, `IsSemiskolemian.projSet`,
-  `isSemiskolemian_realize_boundedFormula`, `isSemiskolemian_of_empty_definable`: projection and
-  definability implies semiskolemian.
+- `validProjSubsets`, `projSet_skolemDef_eq_biUnion`, `projSet_skolemDef_eq`,
+  `projSet_skolemDef_of_zero_notMem`, `IsSkolemian.projSet_isSemiskolemian`,
+  `IsSemiskolemian.projSet`, `isSemiskolemian_realize_boundedFormula`,
+  `isSemiskolemian_of_empty_definable`: projection and definability implies semiskolemian.
 
 ## Source correspondence
 
 Corresponds to `skolem.tex` (`arXiv:2510.02062v1`): forward main
-theorem (`\label{thm:main}`, lines 190–220), atomic formulas (lines 228–266), intersection
-(lines 267–304), matching claim (`\label{cl:suff}`, lines 312–362), and complement / projection
+theorem (Theorem 2, lines 190–220), atomic formulas (lines 228–266), intersection
+(lines 267–304), matching claim (Claim 3, lines 312–362), and complement / projection
 (lines 305–311, 364–429).
 
 ## Formalization Notes
 
-- `skolem.tex` (lines 282–296): `IsCorrectMatching` requires `(none, none) ∉ P` so no clause
-  $\alpha_i \cap \beta_j$ equals $\alpha \cap \beta$ (which contains $\mathbf{0}$).
-- `skolem.tex` (lines 418–429): direct projection holds when $\mathbf{0} \notin \pi_x(\alpha_i)$
-  (`projSet_skolemDef_of_zero_notMem`); in general `projSet_skolemDef_eq_biUnion` splits over
-  `validProjSubsets` and removes $\mathbf{0}$ from retained clauses.
+- `skolem.tex` (lines 282–296): the literal set union over `IsLiteralCorrectMatching` equals
+  $S \cap S'$ (`skolemDef_inter_skolemDef_literal`), while `IsCorrectMatching` requires
+  `(none, none) ∉ P` so no clause $\alpha_i \cap \beta_j$ equals $\alpha \cap \beta$ (which
+  contains $\mathbf{0}$).
+- `skolem.tex` (lines 418–429): the literal set identity $\pi_x(\mathrm{Def}(\alpha_1, \ldots,
+  \alpha_n; \alpha)) = \mathrm{Def}(\pi_x(\alpha_1), \ldots, \pi_x(\alpha_n); \pi_x(\alpha))$
+  holds unconditionally (`projSet_skolemDef_eq`), and yields a skolemian representation when
+  $\mathbf{0} \notin \pi_x(\alpha_i)$ (`projSet_skolemDef_of_zero_notMem`); in general
+  `projSet_skolemDef_eq_biUnion` splits over `validProjSubsets` and removes $\mathbf{0}$ from
+  retained clauses.
 -/
 
 public section
@@ -240,7 +246,7 @@ lemma isCorrectMatching_def (P : Finset (Option (Fin n) × Option (Fin m))) :
       (∀ j, ∃! i, (i, some j) ∈ P) := by rfl
 
 /-- Computable decidability of `IsCorrectMatching` over finite `Option (Fin _)` domains. -/
-instance instDecidablePredIsCorrectMatching :
+scoped instance instDecidablePredIsCorrectMatching :
     DecidablePred (IsCorrectMatching (n := n) (m := m)) := fun P ↦
   decidable_of_iff ((none, none) ∉ P ∧
     (∀ i, ∃ j, (some i, j) ∈ P ∧ ∀ j', (some i, j') ∈ P → j' = j) ∧
@@ -374,6 +380,79 @@ theorem skolemDef_inter_skolemDef {αs : Fin n → Set (Fin d → ℕ)} {α : Se
         fun ⟨⟨_, b⟩, hab⟩ ha ↦ Subtype.ext (Prod.ext ha (hju b (ha ▸ hab)))⟩
     · obtain ⟨i, hi, hiu⟩ := hR j; exact ⟨⟨(i, some j), hi⟩, rfl,
         fun ⟨⟨a, _⟩, hab⟩ hb ↦ Subtype.ext (Prod.ext (hiu a (hb ▸ hab)) hb)⟩
+
+/-- Literal `correct` matching predicate from `skolem.tex` (lines 282–290) without the
+`(none, none) ∉ P` guard. As sets, the union over `IsLiteralCorrectMatching` still equals
+$S \cap S'$ (`skolemDef_inter_skolemDef_literal`), though disjuncts with `(none, none) ∈ P`
+include clause $\alpha \cap \beta$ containing $\mathbf{0}$ and thus fail `0 ∉ γ_r`. -/
+def IsLiteralCorrectMatching (P : Finset (Option (Fin n) × Option (Fin m))) : Prop :=
+  (∀ i : Fin n, ∃! j : Option (Fin m), (some i, j) ∈ P) ∧
+    (∀ j : Fin m, ∃! i : Option (Fin n), (i, some j) ∈ P)
+
+lemma isLiteralCorrectMatching_def (P : Finset (Option (Fin n) × Option (Fin m))) :
+    IsLiteralCorrectMatching P = ((∀ i : Fin n, ∃! j : Option (Fin m), (some i, j) ∈ P) ∧
+      (∀ j : Fin m, ∃! i : Option (Fin n), (i, some j) ∈ P)) := by rfl
+
+@[simp, grind =] lemma isLiteralCorrectMatching_iff
+    {P : Finset (Option (Fin n) × Option (Fin m))} :
+    IsLiteralCorrectMatching P ↔
+      (∀ i : Fin n, ∃! j : Option (Fin m), (some i, j) ∈ P) ∧
+        (∀ j : Fin m, ∃! i : Option (Fin n), (i, some j) ∈ P) := by rfl
+
+/-- The literal union formula of `skolem.tex` (lines 294–296) over `IsLiteralCorrectMatching`
+matches `skolemDef αs α ∩ skolemDef βs β` as a set, while `skolemDef_inter_skolemDef` restricts
+to `(none, none) ∉ P` so each disjunct satisfies the skolemian condition
+$\mathbf{0} \notin \gamma_r$. -/
+theorem skolemDef_inter_skolemDef_literal {αs : Fin n → Set (Fin d → ℕ)} {α : Set (Fin d → ℕ)}
+    {βs : Fin m → Set (Fin d → ℕ)} {β : Set (Fin d → ℕ)}
+    (h0α : (0 : Fin d → ℕ) ∈ α) (h0β : (0 : Fin d → ℕ) ∈ β) :
+    skolemDef αs α ∩ skolemDef βs β =
+      ⋃ P ∈ (@Finset.univ (Finset (Option (Fin n) × Option (Fin m))) _).filter
+          (fun P ↦ @decide (IsLiteralCorrectMatching P) (Classical.propDecidable _)),
+        skolemDef (fun e : Fin P.card ↦ interClause αs α βs β (P.equivFin.symm e).1) (α ∩ β) := by
+  classical
+  have h0αβ : (0 : Fin d → ℕ) ∈ α ∩ β := ⟨h0α, h0β⟩
+  refine Set.Subset.antisymm ?_ (Set.iUnion₂_subset fun P hP w hw ↦ ?_)
+  · rw [skolemDef_inter_skolemDef h0α h0β]
+    refine Set.iUnion₂_subset fun P hP ↦ Set.subset_iUnion₂_of_subset P ?_ Set.Subset.rfl
+    have hcm := isCorrectMatching_iff.mp (mem_correctMatchings_iff.mp hP)
+    simp [Finset.mem_filter, hcm.2.1, hcm.2.2]
+  · have hlit : IsLiteralCorrectMatching P := by simpa [Finset.mem_filter] using hP
+    let P' := P.erase (none, none)
+    have hP' : IsCorrectMatching P' := by
+      refine ⟨Finset.notMem_erase _ P, fun i ↦ ?_, fun j ↦ ?_⟩
+      · obtain ⟨j, hj, hju⟩ := hlit.1 i
+        refine ⟨j, Finset.mem_erase.mpr ⟨by simp, hj⟩, fun j' hj' ↦
+          hju j' (Finset.mem_erase.mp hj').2⟩
+      · obtain ⟨i, hi, hiu⟩ := hlit.2 j
+        refine ⟨i, Finset.mem_erase.mpr ⟨by simp, hi⟩, fun i' hi' ↦
+          hiu i' (Finset.mem_erase.mp hi').2⟩
+    obtain ⟨rs, hrs_inj, hrs_mem, hrs_def⟩ := (mem_skolemDef_iff_valVec_all h0αβ).mp hw
+    let f : Fin P'.card → Fin P.card := fun e' ↦
+      P.equivFin ⟨(P'.equivFin.symm e').1, Finset.mem_of_mem_erase (P'.equivFin.symm e').2⟩
+    have hf_inj : Function.Injective f := by
+      intro a b hab
+      have h1 := congrArg Subtype.val (P.equivFin.injective hab)
+      exact P'.equivFin.symm.injective (Subtype.ext h1)
+    have hw' : w ∈ skolemDef
+        (fun e' : Fin P'.card ↦ interClause αs α βs β (P'.equivFin.symm e').1) (α ∩ β) := by
+      refine (mem_skolemDef_iff_valVec_all h0αβ).mpr
+        ⟨rs ∘ f, hrs_inj.comp hf_inj, fun e' ↦ ?_, fun q hq ↦ ?_⟩
+      · simpa [f] using hrs_mem (f e')
+      · by_cases hqr : q ∈ Set.range rs
+        · obtain ⟨e, rfl⟩ := hqr
+          have hmem_erase : (P.equivFin.symm e).1 ∉ P' := by
+            intro hmem
+            exact hq ⟨P'.equivFin ⟨(P.equivFin.symm e).1, hmem⟩, by simp [f]⟩
+          have heq : (P.equivFin.symm e).1 = (none, none) := by
+            by_contra hne
+            exact hmem_erase (Finset.mem_erase.mpr ⟨hne, (P.equivFin.symm e).2⟩)
+          have hmem_clause := hrs_mem e
+          rw [heq] at hmem_clause
+          exact hmem_clause
+        · exact hrs_def q hqr
+    rw [skolemDef_inter_skolemDef h0α h0β]
+    exact Set.mem_iUnion₂.mpr ⟨P', mem_correctMatchings_iff.mpr hP', hw'⟩
 
 /-- The intersection of two skolemian sets is semiskolemian. -/
 theorem IsSkolemian.inter_isSemiskolemian {S T : Set (Fin d → ℕ+)}
@@ -779,6 +858,34 @@ theorem projSet_skolemDef_eq_biUnion (x : Fin (d + 1)) {αs : Fin n → Set (Fin
       · exact h0α
     · rw [projVec_prod]; simp_rw [projVec_primePowVec, hV_proj]
       exact prod_primePowVec_valVec_of_subset u Finset.subset_union_left
+
+/-- Unconditional set identity from `skolem.tex` (lines 426–429):
+$\pi_x(\mathrm{Def}(\alpha_1, \ldots, \alpha_n; \alpha)) =
+\mathrm{Def}(\pi_x(\alpha_1), \ldots, \pi_x(\alpha_n); \pi_x(\alpha))$.
+When some $\pi_x(\alpha_i)$ contains $\mathbf{0}$, the right-hand side is not a valid skolemian
+presentation (`not_isSkolemian_projSet_errataProjSourceSet` in `Errata.lean`); use
+`projSet_skolemDef_eq_biUnion` in general or `projSet_skolemDef_of_zero_notMem` when
+$\mathbf{0} \notin \pi_x(\alpha_i)$ for all $i$. -/
+theorem projSet_skolemDef_eq (x : Fin (d + 1)) (αs : Fin n → Set (Fin (d + 1) → ℕ))
+    (α : Set (Fin (d + 1) → ℕ)) :
+    projSet x (skolemDef αs α) = skolemDef (fun i ↦ projSet x (αs i)) (projSet x α) := by
+  ext u
+  rw [mem_projSet_iff]
+  constructor
+  · rintro ⟨w, hw, rfl⟩
+    obtain ⟨k, ps, qs, vs, us, hinj, hvs, hus, rfl⟩ := mem_skolemDef_iff.mp hw
+    refine mem_skolemDef_iff.mpr
+      ⟨k, ps, qs, fun i ↦ projVec x (vs i), fun j ↦ projVec x (us j), hinj,
+        fun i ↦ mem_projSet_iff.mpr ⟨vs i, hvs i, rfl⟩,
+        fun j ↦ mem_projSet_iff.mpr ⟨us j, hus j, rfl⟩, ?_⟩
+    simp [projVec_mul, projVec_prod]
+  · intro hu
+    obtain ⟨k, ps, qs, vs', us', hinj, hvs', hus', rfl⟩ := mem_skolemDef_iff.mp hu
+    choose vs hvs_mem hvs_eq using fun i ↦ mem_projSet_iff.mp (hvs' i)
+    choose us hus_mem hus_eq using fun j ↦ mem_projSet_iff.mp (hus' j)
+    refine ⟨(∏ i, primePowVec (ps i) (vs i)) * (∏ j, primePowVec (qs j) (us j)),
+      mem_skolemDef_iff.mpr ⟨k, ps, qs, vs, us, hinj, hvs_mem, hus_mem, rfl⟩, ?_⟩
+    simp [projVec_mul, projVec_prod, hvs_eq, hus_eq]
 
 /-- Direct projection formula when $\mathbf{0} \notin \pi_x(\alpha_i)$ for every clause $i$. -/
 theorem projSet_skolemDef_of_zero_notMem (x : Fin (d + 1)) {αs : Fin n → Set (Fin (d + 1) → ℕ)}

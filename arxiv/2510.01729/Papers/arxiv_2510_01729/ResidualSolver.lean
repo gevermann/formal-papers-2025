@@ -20,7 +20,7 @@ This module establishes the high- and low-scale iteration bounds (`residual_boun
 (`residualMaxSteps_le_uniform`, `residualMaxSteps_le_fixed_p`), full Algorithm 4 termination and
 correctness (`residual_high_subsolver`, `residual_large_p`, `residual_solver_guarantee`), and the
 rank-1 Schur-complement equivalence (`residual_schur_solve_pinv_eq`, `residual_schur_solve_eq`),
-building on `Papers.«arxiv-2510.01729».ResidualSolverCore`.
+building on `Papers.arxiv_2510_01729.ResidualSolverCore`.
 
 ## Main declarations
 
@@ -34,19 +34,19 @@ building on `Papers.«arxiv-2510.01729».ResidualSolverCore`.
 
 - `high-precision.tex:60-116, 146-151` and `omitted-proofs.tex:415-425, 475-481, 608-736`
   (`arXiv:2510.01729v1`):
-  - `omitted-proofs.tex:415-425` (`\label{lem:residual-solver-guarantee}`):
+  - `omitted-proofs.tex:415-425` (Lemma E.1):
     `residualMaxSteps_le_uniform`, `residualMaxSteps_le_fixed_p`, `residual_solver_guarantee`.
-  - `omitted-proofs.tex:608-623` (`\label{lem:bound-t-hi-1}`): `residual_bound_t_hi`.
-  - `omitted-proofs.tex:628-672` (`\label{lem-t-lo-cert-1}`): `residual_t_lo_cert`.
-  - `omitted-proofs.tex:676-722` (`\label{lem:bound-t-lo-1}`): `residual_bound_t_lo`.
-  - `omitted-proofs.tex:726-735` (`\label{lem:high-subsolver}`, `\label{lem:large-p}`):
+  - `omitted-proofs.tex:608-623` (Lemma E.9): `residual_bound_t_hi`.
+  - `omitted-proofs.tex:628-672` (Lemma E.10): `residual_t_lo_cert`.
+  - `omitted-proofs.tex:676-722` (Lemma E.11): `residual_bound_t_lo`.
+  - `omitted-proofs.tex:726-735` (Lemma E.12, Lemma E.4):
     `residual_high_subsolver`, `residual_large_p`.
   - `high-precision.tex:146-151`: `residual_schur_solve_pinv_eq`, `residual_schur_solve_eq`.
 
 ## Source notes
 
 - Core discrepancies (`lem:high-case1` threshold `2M` vs `2M^2` and Case 3 unit-norm
-  normalization) are handled in `Papers.«arxiv-2510.01729».ResidualSolverCore`.
+  normalization) are handled in `Papers.arxiv_2510_01729.ResidualSolverCore`.
 - `omitted-proofs.tex:644` writes `x_i^(t)` instead of `|x_i^(t)|` and lines 655, 671 estimate
   `2 - √2 ≥ 1/2`; `residual_t_lo_cert` uses `|x_i^(t)|` directly and proves `≥ 2/5 > 1/4`.
 -/
@@ -181,7 +181,7 @@ private lemma le_two_mul_sq_of_alpha_eq_one {r x : Fin n → ℝ} {q M : ℝ} (h
     rw [residualAlpha_def]; exact Real.one_lt_rpow (by linarith) (one_div_pos.mpr hq0)
   linarith
 
-/-- Upper bound on large-step iterations (`\label{lem:bound-t-hi-1}`, `omitted-proofs.tex:608-623`).
+/-- Upper bound on large-step iterations (Lemma E.9, `omitted-proofs.tex:608-623`).
 -/
 theorem residual_bound_t_hi (hn : 3 ≤ n) {q M : ℝ} (hq : 1 < q) (hM : 0 < M)
     {r x : ℕ → Fin n → ℝ} {k : ℕ} (hr0 : r 0 = residualInitLarge n q)
@@ -450,7 +450,7 @@ private lemma residual_t_lo_cert_two_fifths {p M : ℝ} (hp : 1 < p) (hM : 0 < M
   refine ⟨iMax, (mul_le_mul_of_nonneg_right htwo_fifths hcard_pos.le).trans ?_⟩
   rw [div_mul_eq_mul_div, div_le_iff₀ (Real.rpow_pos_of_pos (by norm_num) _)]; linarith
 
-/-- Small-step certification (`\label{lem-t-lo-cert-1}`, `omitted-proofs.tex:628-672`). -/
+/-- Small-step certification (Lemma E.10, `omitted-proofs.tex:628-672`). -/
 theorem residual_t_lo_cert {p M : ℝ} (hp : 1 < p) (hM : 0 < M)
     {r x : ℕ → Fin n → ℝ} {k : ℕ} (hr0 : r 0 = residualInitLarge n (p / (p - 1)))
     (hstep : ∀ t < k, r (t + 1) = residualNextR (r t) (x t) (p / (p - 1)) M)
@@ -464,7 +464,7 @@ theorem residual_t_lo_cert {p M : ℝ} (hp : 1 < p) (hM : 0 < M)
   obtain ⟨i, hi⟩ := residual_t_lo_cert_two_fifths hp hM hr0 hstep hk hT hT_ne havg
   exact ⟨i, by linarith⟩
 
-/-- Upper bound on small-step iterations (`\label{lem:bound-t-lo-1}`, `omitted-proofs.tex:676-722`).
+/-- Upper bound on small-step iterations (Lemma E.11, `omitted-proofs.tex:676-722`).
 -/
 theorem residual_bound_t_lo (hn : 3 ≤ n) {p M : ℝ} (hp : 1 < p) (hM : 0 < M)
     {r x : ℕ → Fin n → ℝ} {k : ℕ} (hr0 : r 0 = residualInitLarge n (p / (p - 1)))
@@ -726,7 +726,7 @@ private lemma loop_incomplete_traj {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d �
             (eq_or_lt_of_le hm).elim (fun h ↦ h ▸ hc2) (fun hgt ↦ hno t hgt hlt)⟩
     · rw [ite_eq_right_of_eq_false _ _ (eq_false hle)] at hinc; cases hinc
 
-/-- Termination of Algorithm 4 outside `smallPRegime` (`\label{lem:high-subsolver}`,
+/-- Termination of Algorithm 4 outside `smallPRegime` (Lemma E.12,
 `omitted-proofs.tex:726-729`). -/
 theorem residual_high_subsolver {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     {p : ℝ} (hp : 1 ≤ p) (hbig : ¬ smallPRegime n p) {θ : Fin n → ℝ} {M : ℝ} (hM : 0 < M)
@@ -933,7 +933,7 @@ private lemma loop_correct {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
             ht'Next
     · rw [ite_eq_right_of_eq_false _ _ (eq_false hle)]; exact dual_ok r hr hle hinv
 
-/-- Correctness of `runResidualSolver` outside `smallPRegime` (`\label{lem:large-p}`,
+/-- Correctness of `runResidualSolver` outside `smallPRegime` (Lemma E.4,
 `omitted-proofs.tex:475-481, 731-735`). -/
 theorem residual_large_p {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     {p : ℝ} (hp : 1 ≤ p) (hbig : ¬ smallPRegime n p) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)
@@ -954,7 +954,7 @@ theorem residual_large_p {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
   simp only [dotProduct, vecSq_apply, Pi.zero_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
     zero_pow, mul_zero, Finset.sum_const_zero, Nat.cast_zero, zero_mul, le_refl]
 
-/-- Full guarantee for `runResidualSolver` (`\label{lem:residual-solver-guarantee}`,
+/-- Full guarantee for `runResidualSolver` (Lemma E.1,
 `omitted-proofs.tex:415-425`). -/
 theorem residual_solver_guarantee (hn : 0 < n) {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     {p : ℝ} (hp : 1 ≤ p) {θ : Fin n → ℝ} (hθ : ∀ i, 0 ≤ θ i)

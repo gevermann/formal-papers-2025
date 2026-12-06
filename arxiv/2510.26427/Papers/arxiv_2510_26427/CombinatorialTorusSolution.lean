@@ -24,8 +24,9 @@ three and two dimensions* (`arXiv:2510.26427v1`), establishing:
   (`isSemiDiscreteMaxwellTorus_iff_2d`), together with intertwining of $\ast$ on $0$- and $2$-forms
   (`torusToForm2D_star0`, `torusToForm2D_star2`).
 - Explicit component-wise equations on the $2 \times 2$ combinatorial torus for Faraday's law
-  (`\label{4.11}`), electric Gauss's law (`\label{4.12}`), Ampère's law (`\label{4.13}`), and the
-  constitutive relations (`\label{4.14}`–`\label{4.15}`).
+  (Eq. (4.11), `Maxwell_arxiv.tex:795–800`), electric Gauss's law (Eq. (4.12),
+  `Maxwell_arxiv.tex:802–807`), Ampère's law (Eq. (4.13), `Maxwell_arxiv.tex:809–818`), and the
+  constitutive relations (Eqs. (4.14)–(4.15), `Maxwell_arxiv.tex:821–829`).
 - Explicit reduced row echelon form `matM1Rref` of the constraint matrix $\mathcal{M}_1$ via an
   invertible row-operation matrix `matM1RowOp`.
 - Complex conjugate eigenvector verification for $\mathcal{M}_2$ at eigenvalues
@@ -108,7 +109,7 @@ theorem isSemiDiscreteMaxwellTorus_iff_2d
     · rw [← torusToForm2D_dc0, h.ampere t]; rfl
     · rw [← torusToForm2D_dc1, h.gaussElectric t]
 
-/-! ### Explicit Component Equations on $C(T)$ (`\label{4.11}`–`\label{4.15}`) -/
+/-! ### Explicit Component Equations on $C(T)$ (Eqs. (4.11)–(4.15)) -/
 
 private lemma dcTorus1_eq_iff (A : TorusForm1) (f : TorusIdx → ℝ) :
     dcTorus1 A = f ↔
@@ -133,7 +134,8 @@ private lemma dcTorus1_eq_iff (A : TorusForm1) (f : TorusIdx → ℝ) :
     rcases hZ2 a with rfl | rfl <;> rcases hZ2 b with rfl | rfl <;>
       · simp [zmod2_one_add_one]; linarith
 
-/-- Explicit four-equation component form of Faraday's law on $C(T)$ (`\label{4.11}`). -/
+/-- Explicit four-equation component form of Faraday's law on $C(T)$
+(Eq. (4.11), `Maxwell_arxiv.tex:795–800`). -/
 theorem faraday_torus_iff_components (E : ℝ → TorusForm1) (B : ℝ → TorusForm2) :
     (∀ t, dcTorus1 (E t) = -dtTorus2 B t) ↔
       (∀ t,
@@ -147,7 +149,8 @@ theorem faraday_torus_iff_components (E : ℝ → TorusForm1) (B : ℝ → Torus
           -dtTorus2 B t (0, 0))) :=
   forall_congr' fun t => dcTorus1_eq_iff (E t) (-dtTorus2 B t)
 
-/-- Explicit four-equation component form of electric Gauss's law on $C(T)$ (`\label{4.12}`). -/
+/-- Explicit four-equation component form of electric Gauss's law on $C(T)$
+(Eq. (4.12), `Maxwell_arxiv.tex:802–807`). -/
 theorem gauss_electric_torus_iff_components (D : ℝ → TorusForm1) (Q : ℝ → TorusForm2) :
     (∀ t, dcTorus1 (D t) = Q t) ↔
       (∀ t,
@@ -157,7 +160,8 @@ theorem gauss_electric_torus_iff_components (D : ℝ → TorusForm1) (Q : ℝ �
         ((D t).c1 (0, 0) - (D t).c1 (0, 1) + (D t).c2 (1, 0) - (D t).c2 (0, 0) = Q t (0, 0))) :=
   forall_congr' fun t => dcTorus1_eq_iff (D t) (Q t)
 
-/-- Explicit eight-equation component form of Ampère's law on $C(T)$ (`\label{4.13}`). -/
+/-- Explicit eight-equation component form of Ampère's law on $C(T)$
+(Eq. (4.13), `Maxwell_arxiv.tex:809–818`). -/
 theorem ampere_torus_iff_components (H : ℝ → TorusForm0) (D J : ℝ → TorusForm1) :
     (∀ t, dcTorus0 (H t) = dtTorus1 D t + J t) ↔
       (∀ t,
@@ -192,7 +196,7 @@ theorem ampere_torus_iff_components (H : ℝ → TorusForm0) (D J : ℝ → Toru
         simp [zmod2_one_add_one, h3, h4, h7, h8]
 
 /-- Explicit eight-equation component form of the electric constitutive law
-$D = \varepsilon_0 \ast E$ on $C(T)$ (`\label{4.14}`). -/
+$D = \varepsilon_0 \ast E$ on $C(T)$ (Eq. (4.14), `Maxwell_arxiv.tex:821–825`). -/
 theorem constitutive_D_torus_iff (D E : TorusForm1) (ε₀ : ℝ) :
     D = ε₀ • starTorus1 E ↔
       (D.c1 (1, 1) = -ε₀ * E.c2 (1, 0) ∧
@@ -215,7 +219,7 @@ theorem constitutive_D_torus_iff (D E : TorusForm1) (ε₀ : ℝ) :
         simp [zmod2_one_add_one, h5, h6, h7, h8]
 
 /-- Explicit four-equation component form of the magnetic constitutive law
-$B = \mu_0 \ast H$ on $C(T)$ (`\label{4.15}`). -/
+$B = \mu_0 \ast H$ on $C(T)$ (Eq. (4.15), `Maxwell_arxiv.tex:827–829`). -/
 theorem constitutive_B_torus_iff (B : TorusForm2) (H : TorusForm0) (μ₀ : ℝ) :
     B = μ₀ • starTorus0 H ↔
       (B (1, 1) = μ₀ * H (1, 1) ∧
@@ -395,8 +399,9 @@ private lemma deriv_lift9To12 {y : ℝ → Fin 9 → ℝ}
   all_goals rfl
 
 /-- The lifted $12$-component analytical trajectory `torusGeneralSolution12 c` is
-differentiable and satisfies both $\frac{d}{dt}[EH]^\top = \mathcal{M}[EH]^\top$ (`\label{4.18}`)
-and the Gauss constraint $\mathcal{M}_1[EH]^\top = 0$ (`\label{4.19}`). -/
+differentiable and satisfies both $\frac{d}{dt}[EH]^\top = \mathcal{M}[EH]^\top$
+(Eq. (4.18), `Maxwell_arxiv.tex:865–867`) and the Gauss constraint $\mathcal{M}_1[EH]^\top = 0$
+(Eq. (4.19), `Maxwell_arxiv.tex:869–871`). -/
 theorem torusGeneralSolution12_solves_ode (c : Fin 9 → ℝ) :
     (∀ i, Differentiable ℝ (fun t => torusGeneralSolution12 c t i)) ∧
     (∀ t i, deriv (fun s => torusGeneralSolution12 c s i) t =
@@ -532,5 +537,8 @@ theorem maxwellTorus_nonvacuous :
     dsimp only [H] at h10
     simp only [unpackEH_snd, torusGeneralSolution12_apply, lift9To12_apply] at h10
     simp [torusGeneralSolution9_apply, c, vecH6_eq] at h10
+
+attribute [nolint defsWithUnderscore] matM1Rref matM1RowOp matM1RowOpInv
+  DifferentiableTorus0 DifferentiableTorus1
 
 end Papers.arxiv_2510_26427

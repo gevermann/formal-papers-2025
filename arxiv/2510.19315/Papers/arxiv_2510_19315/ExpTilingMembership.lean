@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Exponential-Space Membership of the `2^n`-Tiling Problem
 
-This module proves the upper bound of Proposition 4 (`prop:tiling`) of `arXiv:2510.19315`:
+This module proves the upper bound of Proposition 7 (`prop:tiling`) of `arXiv:2510.19315v1`:
 `ExpTilingProblem ∈ Cslib.Complexity.EXPSPACE encExpTilingInstance`.
 
 A row of `W = 2^n` tiles from `inst.tiles` is represented as a fixed-width bitstring of length
@@ -785,7 +785,7 @@ private theorem polyTime_tilingEdge :
         (ComputableInPolyTime.bool_and' hvalU hvalV) polyTime_matchesVertically))
     (ComputableInPolyTime.bool_and' (ComputableInPolyTime.bool_and' hvalU htopU) hisDst)
 
-/-- **Upper bound of Proposition 4 (`prop:tiling`)**: the `2^n`-tiling problem lies in
+/-- **Upper bound of Proposition 7 (`prop:tiling`)**: the `2^n`-tiling problem lies in
 `EXPSPACE`. -/
 theorem expTilingProblem_mem_EXPSPACE :
     ExpTilingProblem ∈ Cslib.Complexity.EXPSPACE encExpTilingInstance := by

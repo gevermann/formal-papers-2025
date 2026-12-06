@@ -230,6 +230,13 @@ theorem divergence_empty (M : Machine S E) : M.divergence ∅ = ∅ := by
   | nil => exact hne rfl
   | cons e _ => exact hmem e List.mem_cons_self
 
+/-- Under the literal Kleene-star reading `σ ∈ 𝒩_C*` (`main.tex:471`), allowing the empty
+sequence `σ = []` makes every state trivially divergent (`M.MTr s [] s` holds for all `s`). -/
+theorem divergence_star_eq_univ (M : Machine S E) (newEvents : Set E) :
+    { s | ∃ σ : List E, (∀ e ∈ σ, e ∈ newEvents) ∧ M.MTr s σ s } = Set.univ :=
+  Set.ext fun _ ↦
+    ⟨fun _ ↦ trivial, fun _ ↦ ⟨[], fun _ h ↦ absurd h (List.not_mem_nil), .refl⟩⟩
+
 /-- An Event-B machine `M` is **event deterministic** (`def:evdet`, `main.tex:628-631`) if
 every trace `σ` determines a unique refusal set in `failure(M)` (taken with `newEvents = ∅`
 for an abstract machine). -/
@@ -329,13 +336,13 @@ theorem newEvents_id (E : Type u) : (EventMapping.id E).newEvents = ∅ := by
 
 /-- Characterization of membership in `EventMapping.newEvents`. -/
 theorem mem_newEvents_iff (r : EventMapping E_C E_A) (e : E_C) :
-    e ∈ r.newEvents ↔ r.eventMap e = none :=
-  Iff.rfl
+    e ∈ r.newEvents ↔ r.eventMap e = none := by rfl
 
 /-- An event is not a new event iff it maps to some abstract event. -/
 theorem not_mem_newEvents_iff (r : EventMapping E_C E_A) (e : E_C) :
     e ∉ r.newEvents ↔ ∃ a, r.eventMap e = some a := by
-  simp only [mem_newEvents_iff, Option.ne_none_iff_exists']
+  rw [r.mem_newEvents_iff]
+  exact Option.ne_none_iff_exists'
 
 /-- The total surjection `ψ_{C,A} : { e : E_C // e ∉ r.newEvents } → E_A`
 (`def:ref`, `main.tex:302`). -/
@@ -347,7 +354,8 @@ def psi (r : EventMapping E_C E_A) (e : { e : E_C // e ∉ r.newEvents }) : E_A 
 theorem eventMap_coe_eq_some_psi (r : EventMapping E_C E_A)
     (e : { e : E_C // e ∉ r.newEvents }) :
     r.eventMap e.1 = some (r.psi e) := by
-  simp [psi]
+  change r.eventMap e.1 = some (Option.get (r.eventMap e.1) _)
+  simp
 
 /-- `r.psi` is surjective onto `E_A` (`def:ref`, `main.tex:302-303`). -/
 theorem psi_surjective (r : EventMapping E_C E_A) : Function.Surjective r.psi := by
@@ -391,26 +399,26 @@ def concealRename (r : EventMapping E_C E_A) (σ : List E_C) : List E_A :=
 /-- Clause 1 of `def:renaming` (`main.tex:363`): `τ_{C,A}(⟨⟩) = ⟨⟩`. -/
 @[simp]
 theorem concealRename_nil (r : EventMapping E_C E_A) :
-    r.concealRename [] = [] := by
-  simp [concealRename]
+    r.concealRename [] = [] := by rfl
 
 /-- Clause 2 of `def:renaming` (`main.tex:364`): concealing a leading `skip`-refining event. -/
 theorem concealRename_cons_new (r : EventMapping E_C E_A) {e : E_C} (he : e ∈ r.newEvents)
     (σ : List E_C) :
     r.concealRename (e :: σ) = r.concealRename σ := by
-  simp [concealRename, he.out]
+  simp [concealRename, (r.mem_newEvents_iff e).mp he]
 
 /-- Clause 3 of `def:renaming` (`main.tex:365`): renaming a leading visible event. -/
 theorem concealRename_cons_visible (r : EventMapping E_C E_A) {e : E_C} {a : E_A}
     (he : r.eventMap e = some a) (σ : List E_C) :
     r.concealRename (e :: σ) = a :: r.concealRename σ := by
-  simp [concealRename, he]
+  change List.filterMap r.eventMap (e :: σ) = a :: List.filterMap r.eventMap σ
+  simp [he]
 
 /-- `τ_{C,A}` distributes over trace concatenation. -/
 @[simp]
 theorem concealRename_append (r : EventMapping E_C E_A) (σ₁ σ₂ : List E_C) :
     r.concealRename (σ₁ ++ σ₂) = r.concealRename σ₁ ++ r.concealRename σ₂ :=
-  List.filterMap_append
+  List.filterMap_append (f := r.eventMap) (l := σ₁) (l' := σ₂)
 
 /-- `τ_{C,A}` maps any trace consisting solely of `skip`-refining events to `[]`. -/
 theorem concealRename_eq_nil_of_mem_newEvents (r : EventMapping E_C E_A) {ρ : List E_C}
@@ -434,8 +442,7 @@ def concealRenameSet (r : EventMapping E_C E_A) (T : Set (List E_C)) : Set (List
 
 /-- Characterization of membership in `concealRenameSet`. -/
 theorem mem_concealRenameSet_iff (r : EventMapping E_C E_A) (T : Set (List E_C)) (σ : List E_A) :
-    σ ∈ r.concealRenameSet T ↔ ∃ π ∈ T, r.concealRename π = σ :=
-  Iff.rfl
+    σ ∈ r.concealRenameSet T ↔ ∃ π ∈ T, r.concealRename π = σ := by rfl
 
 /-- On the identity event mapping, `concealRenameSet` is the identity on trace sets. -/
 @[simp]
@@ -485,7 +492,7 @@ is enabled at `s`. -/
 theorem not_mem_absRefusal_refusal_iff {S_C : Type w} (r : EventMapping E_C E_A)
     (C : Machine S_C E_C) (s : S_C) (y : E_A) :
     y ∉ r.absRefusal (C.refusal s) ↔ ∃ e, r.eventMap e = some y ∧ e ∈ C.enabled s := by
-  rw [mem_absRefusal_iff]
+  rw [r.mem_absRefusal_iff]
   push Not
   simp only [Machine.not_mem_refusal_iff]
 
@@ -516,8 +523,7 @@ theorem concealRenameInf_iff (r : EventMapping E_C E_A)
     r.ConcealRenameInf π σ ↔
       ∃ idx : ℕ → ℕ, StrictMono idx ∧
         (∀ n, r.eventMap (π (idx n)) = some (σ n)) ∧
-        (∀ k, (∀ n, k ≠ idx n) → π k ∈ r.newEvents) :=
-  Iff.rfl
+        (∀ k, (∀ n, k ≠ idx n) → π k ∈ r.newEvents) := by rfl
 
 /-- Any two strictly increasing enumerations of the non-`𝒩_C` positions of `π` coincide. -/
 private theorem strictMono_enum_eq {p : ℕ → Prop} {f g : ℕ → ℕ}
@@ -644,8 +650,7 @@ def concealRenameInfSet (r : EventMapping E_C E_A) (T : Set (ωSequence E_C)) :
 /-- Characterization of membership in `concealRenameInfSet`. -/
 theorem mem_concealRenameInfSet_iff (r : EventMapping E_C E_A) (T : Set (ωSequence E_C))
     (σ : ωSequence E_A) :
-    σ ∈ r.concealRenameInfSet T ↔ ∃ π ∈ T, r.ConcealRenameInf π σ :=
-  Iff.rfl
+    σ ∈ r.concealRenameInfSet T ↔ ∃ π ∈ T, r.ConcealRenameInf π σ := by rfl
 
 /-- Flattening an ω-sequence of segments `ρ_k ++ [e_k]` (with `ρ_k` in `𝒩_C` and `e_k` mapping
 to `σ k`) satisfies `ConcealRenameInf` with target `σ`. -/
@@ -723,14 +728,13 @@ def TraceRefines (r : EventMapping E_C E_A)
 /-- Characterization of `TraceRefines` as a set inclusion. -/
 theorem traceRefines_subset_iff (r : EventMapping E_C E_A)
     (A : Machine S_A E_A) (C : Machine S_C E_C) :
-    TraceRefines r A C ↔ r.concealRenameSet C.traces ⊆ A.traces :=
-  Iff.rfl
+    TraceRefines r A C ↔ r.concealRenameSet C.traces ⊆ A.traces := by rfl
 
 /-- Characterization of `TraceRefines` elementwise. -/
 theorem traceRefines_iff (r : EventMapping E_C E_A)
     (A : Machine S_A E_A) (C : Machine S_C E_C) :
     TraceRefines r A C ↔ ∀ π ∈ C.traces, r.concealRename π ∈ A.traces := by
-  simp only [TraceRefines, EventMapping.concealRenameSet, Set.image_subset_iff]
+  rw [traceRefines_subset_iff r, EventMapping.concealRenameSet, Set.image_subset_iff]
   rfl
 
 /-- Failure trace refinement `A ⊑_f C` (`def:failure_trace_ref`, `main.tex:446-448`):
@@ -745,8 +749,7 @@ theorem failureRefines_iff (r : EventMapping E_C E_A)
     (A : Machine S_A E_A) (C : Machine S_C E_C) :
     FailureRefines r A C ↔
       ∀ σ X, (σ, X) ∈ C.failures r.newEvents →
-        (r.concealRename σ, r.absRefusal X) ∈ A.failures ∅ :=
-  Iff.rfl
+        (r.concealRename σ, r.absRefusal X) ∈ A.failures ∅ := by rfl
 
 /-- Trace divergence refinement `A ⊑_td C` (`eq:definition_convergent`, `main.tex:474`):
 `A ⊑_t C ∧ divergence_C = ∅`. -/
@@ -757,8 +760,7 @@ def TraceDivergenceRefines (r : EventMapping E_C E_A)
 /-- Characterization of `TraceDivergenceRefines`. -/
 theorem traceDivergenceRefines_iff (r : EventMapping E_C E_A)
     (A : Machine S_A E_A) (C : Machine S_C E_C) :
-    TraceDivergenceRefines r A C ↔ TraceRefines r A C ∧ C.divergence r.newEvents = ∅ :=
-  Iff.rfl
+    TraceDivergenceRefines r A C ↔ TraceRefines r A C ∧ C.divergence r.newEvents = ∅ := by rfl
 
 /-- Trace divergence refinement implies trace refinement. -/
 theorem TraceDivergenceRefines.traceRefines {r : EventMapping E_C E_A}
@@ -781,8 +783,7 @@ def FailureDivergenceRefines (r : EventMapping E_C E_A)
 /-- Characterization of `FailureDivergenceRefines`. -/
 theorem failureDivergenceRefines_iff (r : EventMapping E_C E_A)
     (A : Machine S_A E_A) (C : Machine S_C E_C) :
-    FailureDivergenceRefines r A C ↔ FailureRefines r A C ∧ C.divergence r.newEvents = ∅ :=
-  Iff.rfl
+    FailureDivergenceRefines r A C ↔ FailureRefines r A C ∧ C.divergence r.newEvents = ∅ := by rfl
 
 /-- Failure divergence refinement implies failure trace refinement. -/
 theorem FailureDivergenceRefines.failureRefines {r : EventMapping E_C E_A}

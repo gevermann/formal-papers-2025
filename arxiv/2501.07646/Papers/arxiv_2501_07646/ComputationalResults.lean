@@ -12,8 +12,11 @@ module
    original authors is implied.
 -/
 
-public import Papers.arxiv_2501_07646.GroupRingBridge
 public import Papers.arxiv_2501_07646.NoCounterexamples
+
+import Papers.arxiv_2501_07646.GroupRingBridge
+import Papers.arxiv_2501_07646.MiddleLinkBound
+import Papers.arxiv_2501_07646.Table1Witnesses
 
 /-!
 # Impossibility of Girth Pair `(4, 4)` and Computational Results (`m ≤ 13`)
@@ -23,8 +26,8 @@ with `2 ≤ |A| * |B|`, reduction of `IsValid` to `HasGirthPair 6 3` and Table 2
 degree-`2` bounds on `|B|` under `(3 : ℝ≥0∞) ≤ halfGirth O.middleLink`, extremal bounds for
 girth-`≥ 6` finite graphs with minimum degree `≥ 2` (`6 ≤ |V| ≤ 13`), nonexistence of type
 `(m, n)` / `(n, m)` counterexamples for `m ≤ 13, 2 ≤ m * n`
-(subsuming `\label{thm:computer_assisted}`), and the `Fin 4 × Fin 4` witness for Table 1
-(`table:3-3`), following Sections 1 and 5 of Garg–Mineyev (`arXiv:2501.07646v2`).
+(subsuming Theorem 3, `thm:computer_assisted`), and explicit witnesses for all 17 green `(3, 3)`
+pairs in Table 1 (`table:3-3`), following Sections 1 and 5 of Garg–Mineyev (`arXiv:2501.07646v2`).
 
 ## Main declarations
 
@@ -43,18 +46,19 @@ girth-`≥ 6` finite graphs with minimum degree `≥ 2` (`6 ≤ |V| ≤ 13`), no
   `ProductSubstructure.card_right_le_of_degree_eq_two_of_three_le_halfGirth`,
   `three_mul_degree_add_le_two_mul_card`,
   `two_le_card_degree_eq_two_of_six_le_egirth_of_card_le_thirteen`.
-- Theorem `\label{thm:computer_assisted}` & Table 1 witness:
+- Theorem 3 (`thm:computer_assisted`) & Table 1 witnesses:
   `ProductSubstructure.not_isCounterexampleStructure_of_card_left_le_thirteen`,
   `ProductSubstructure.not_isCounterexampleStructure_of_card_right_le_thirteen`,
   `not_hasCounterexampleOfType_of_six_or_seven`,
   `not_hasCounterexampleOfType_of_eight_le_le_thirteen`,
   `not_hasCounterexampleOfType_of_le_thirteen`, `not_hasCounterexampleOfType_computer_assisted`,
-  `table33_witness_4x4`.
+  `table33_witness_4x4`, `table1GreenPairs`, `table33_witness_all`.
 
 ## Source correspondence & discrepancies
 
 - `main.tex` (`arXiv:2501.07646v2`): Section 1
-  (`\label{thm:computer_assisted}`, lines 170--177) and Section 5 (lines 1763--1856, `table_4.tex`).
+  (Theorem 3, `thm:computer_assisted`, lines 170--177) and Section 5 (lines 1763--1856,
+  `table_4.tex`).
 - See `CounterexampleType.lean` for the `(1, 1)` singleton boundary case excluded by `2 ≤ m * n`.
 -/
 
@@ -923,7 +927,8 @@ theorem not_isCounterexampleStructure_of_card_left_eq_six_or_seven
     (hA : Fintype.card A = 6 ∨ Fintype.card A = 7) (hB : 6 ≤ Fintype.card B)
     (P : ProductSubstructure A B) :
     ¬ P.IsCounterexampleStructure :=
-  not_isCounterexample_of_six_to_thirteen (by omega) (by omega) (by omega) fun _ _ _ ↦ by omega
+  not_isCounterexample_of_six_to_thirteen (P := P) (by omega) (by omega) (by omega)
+    fun _ _ _ ↦ by omega
 
 /-- No counterexample product structure exists when `6 ≤ Fintype.card A` and
 `Fintype.card B ∈ {6, 7}`. -/
@@ -940,7 +945,8 @@ theorem not_isCounterexampleStructure_of_card_left_of_eight_le_le_thirteen
     (hA8 : 8 ≤ Fintype.card A) (hA13 : Fintype.card A ≤ 13)
     (hAB : Fintype.card A ≤ Fintype.card B) (P : ProductSubstructure A B) :
     ¬ P.IsCounterexampleStructure :=
-  not_isCounterexample_of_six_to_thirteen (by omega) hA13 (by omega) fun _ _ _ ↦ by omega
+  not_isCounterexample_of_six_to_thirteen (P := P) (by omega) hA13 (by omega)
+    fun _ _ _ ↦ by omega
 
 /-- No counterexample product structure exists when `8 ≤ Fintype.card B ≤ 13` and
 `Fintype.card B ≤ Fintype.card A`. -/
@@ -1050,6 +1056,90 @@ theorem table33_witness_4x4 :
     satisfiesT2_exampleTaiko4x4, not_isValid_exampleTaiko4x4, exampleTaiko4x4Orientation,
     hasNoFold_exampleTaiko4x4Orientation, hasNoPattern_exampleTaiko4x4Orientation,
     hasGirthPair_exampleTaiko4x4Orientation⟩
+
+private lemma table33_not_isValid_of_le_thirteen {m n : ℕ} (hm : m ≤ 13) (hmn : 2 ≤ m * n)
+    {P : ProductSubstructure (Fin m) (Fin n)} (hfull : P.IsFullPartition)
+    (heo : P.IsEvenOrOdd) : ¬ P.IsValid := fun hval ↦
+  P.not_isCounterexampleStructure_of_card_left_le_thirteen (by simpa using hm)
+    (by simpa using hmn) (P.isCounterexampleStructure_iff.mpr ⟨hfull, heo, hval⟩)
+
+private lemma table33_with_invalid {m n : ℕ} (hm : m ≤ 13) (hmn : 2 ≤ m * n)
+    (h : ∃ P : ProductSubstructure (Fin m) (Fin n),
+      P.IsFullPartition ∧ P.IsEvenOrOdd ∧ P.SatisfiesT2 ∧
+        ∃ O : P.Orientation, O.HasNoFold ∧ O.HasNoPattern ∧ O.HasGirthPair 3 3) :
+    ∃ P : ProductSubstructure (Fin m) (Fin n),
+      P.IsFullPartition ∧ P.IsEvenOrOdd ∧ P.SatisfiesT2 ∧ ¬ P.IsValid ∧
+        ∃ O : P.Orientation, O.HasNoFold ∧ O.HasNoPattern ∧ O.HasGirthPair 3 3 := by
+  rcases h with ⟨P, hfull, heo, ht2, O, hnf, hnp, hgp⟩
+  exact ⟨P, hfull, heo, ht2, table33_not_isValid_of_le_thirteen hm hmn hfull heo, O, hnf, hnp, hgp⟩
+
+private lemma table33_transpose_of_base {m n : ℕ} (hn : n ≤ 13) (hmn : 2 ≤ m * n)
+    (h : ∃ P : ProductSubstructure (Fin m) (Fin n),
+      P.IsFullPartition ∧ P.IsEvenOrOdd ∧ P.SatisfiesT2 ∧
+        ∃ O : P.Orientation, O.HasNoFold ∧ O.HasNoPattern ∧ O.HasGirthPair 3 3) :
+    ∃ P : ProductSubstructure (Fin n) (Fin m),
+      P.IsFullPartition ∧ P.IsEvenOrOdd ∧ P.SatisfiesT2 ∧ ¬ P.IsValid ∧
+        ∃ O : P.Orientation, O.HasNoFold ∧ O.HasNoPattern ∧ O.HasGirthPair 3 3 := by
+  rcases h with ⟨P, hfull, heo, _, O, hnf, _, hgp⟩
+  have hfull' : P.transpose.IsFullPartition :=
+    ProductSubstructure.isFullPartition_transpose_iff.mpr hfull
+  have heo' : P.transpose.IsEvenOrOdd :=
+    ProductSubstructure.isEvenOrOdd_transpose_iff.mpr heo
+  have hnf' : O.transpose.HasNoFold := O.hasNoFold_transpose_iff.mpr hnf
+  have hgp' : O.transpose.HasGirthPair 3 3 := (O.hasGirthPair_transpose_iff 3 3).mpr hgp
+  have hnp' : O.transpose.HasNoPattern :=
+    hnf'.hasNoPattern_iff_three_le_halfGirth.mpr hgp'.2
+  have hinvalid : ¬ P.transpose.IsValid :=
+    table33_not_isValid_of_le_thirteen hn (by rwa [mul_comm]) hfull' heo'
+  exact ⟨P.transpose, hfull', heo', ⟨O.transpose, hnf'⟩, hinvalid, O.transpose, hnf', hnp', hgp'⟩
+
+/-- All 17 green `(m, n)` pairs in Table 1 (`table:3-3`, `main.tex:1775--1849`) admitting
+full even-or-odd product structures satisfying `T₁`--`T₃` with girth pair `(3, 3)`. -/
+def table1GreenPairs : List (ℕ × ℕ) :=
+  [(4, 4), (4, 5), (4, 6), (4, 7), (4, 8), (4, 9),
+   (5, 4), (5, 5), (5, 6), (5, 7),
+   (6, 4), (6, 5), (6, 6),
+   (7, 4), (7, 5),
+   (8, 4), (9, 4)]
+
+lemma table1GreenPairs_def :
+    table1GreenPairs =
+      [(4, 4), (4, 5), (4, 6), (4, 7), (4, 8), (4, 9),
+       (5, 4), (5, 5), (5, 6), (5, 7),
+       (6, 4), (6, 5), (6, 6),
+       (7, 4), (7, 5),
+       (8, 4), (9, 4)] := by rfl
+
+/-- Complete witness theorem for Table 1 (`table:3-3`): every one of the 17 green pairs `(m, n)`
+in `table1GreenPairs` admits a full even-or-odd product structure on `Fin m × Fin n` satisfying
+`SatisfiesT2`, `HasNoPattern`, and girth pair `(3, 3)` while failing `IsValid`. -/
+theorem table33_witness_all :
+    ∀ p ∈ table1GreenPairs,
+      ∃ P : ProductSubstructure (Fin p.1) (Fin p.2),
+        P.IsFullPartition ∧ P.IsEvenOrOdd ∧ P.SatisfiesT2 ∧ ¬ P.IsValid ∧
+          ∃ O : P.Orientation, O.HasNoFold ∧ O.HasNoPattern ∧ O.HasGirthPair 3 3 := by
+  intro p hp
+  simp only [table1GreenPairs_def, List.mem_cons, List.not_mem_nil, or_false] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl
+  · rcases table33_witness_4x4 with ⟨P, hfull, heven, ht2, hinvalid, O, hnf, hnp, hgp⟩
+    exact ⟨P, hfull, P.isEvenOrOdd_iff.mpr (.inl heven), ht2, hinvalid, O, hnf, hnp, hgp⟩
+  · exact table33_with_invalid (by decide) (by decide) table33_witness_4x5
+  · exact table33_with_invalid (by decide) (by decide) table33_witness_4x6
+  · exact table33_with_invalid (by decide) (by decide) table33_witness_4x7
+  · exact table33_with_invalid (by decide) (by decide) table33_witness_4x8
+  · exact table33_with_invalid (by decide) (by decide) table33_witness_4x9
+  · exact table33_transpose_of_base (by decide) (by decide) table33_witness_4x5
+  · exact table33_with_invalid (by decide) (by decide) table33_witness_5x5
+  · exact table33_with_invalid (by decide) (by decide) table33_witness_5x6
+  · exact table33_with_invalid (by decide) (by decide) table33_witness_5x7
+  · exact table33_transpose_of_base (by decide) (by decide) table33_witness_4x6
+  · exact table33_transpose_of_base (by decide) (by decide) table33_witness_5x6
+  · exact table33_with_invalid (by decide) (by decide) table33_witness_6x6
+  · exact table33_transpose_of_base (by decide) (by decide) table33_witness_4x7
+  · exact table33_transpose_of_base (by decide) (by decide) table33_witness_5x7
+  · exact table33_transpose_of_base (by decide) (by decide) table33_witness_4x8
+  · exact table33_transpose_of_base (by decide) (by decide) table33_witness_4x9
 
 end MainComputerAssisted
 

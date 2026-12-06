@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2503_00927.AbadieSecondOrderCQ
-public import PaperLib.Optimization.LinearProgramming.MotzkinAlternative
 
+import PaperLib.Optimization.LinearProgramming.MotzkinAlternative
 import Mathlib.Analysis.Calculus.TangentCone.Basic
 
 /-!
@@ -23,10 +23,10 @@ multiplier definitions, and the second-order KKT necessary optimality theorem fr
 of N. V. Tuyen (*On second-order Karush--Kuhn--Tucker optimality conditions for $C^{1,1}$ vector
 optimization problems*, `arXiv:2503.00927`):
 
-- **Definition 3.5 (`\ref{efficient_def}`)**: Global and local efficient (`IsEfficient`,
+- **Definition 3.5 (`main.tex:430-437`)**: Global and local efficient (`IsEfficient`,
   `IsLocalEfficient`) and weak efficient (`IsWeakEfficient`, `IsLocalWeakEfficient`) solutions
   to `(VOP)`.
-- **Theorem 3.6 (`\ref{first_order-nec}`)**: `not_exists_strictObj_dir_of_isLocalWeakEfficient` —
+- **Theorem 3.6 (`main.tex:440-446`)**: `not_exists_strictObj_dir_of_isLocalWeakEfficient` —
   first-order necessary optimality condition under `(ACQ)`, plus first-order KKT extraction
   `exists_firstOrderKKT_of_not_exists_strictObj_dir`.
 - Critical direction set `criticalDirections` ($\mathcal{C}(\bar{x})$), directional critical
@@ -34,16 +34,17 @@ optimization problems*, `arXiv:2503.00927`):
   `dirObjActiveIndices` ($L(\bar{x}; u)$), and orthogonal complement `orthogonalComplement`.
 - Weak and strong second-order KKT multiplier predicates `IsWeakSecondOrderKKT` and
   `IsStrongSecondOrderKKT`, with `sSup` / `sInf` reformulations (Remarks 3.8 and 3.10).
-- **Theorem 3.7 (`\ref{theo2}`)**: `exists_weakSecondOrderKKT_of_isLocalWeakEfficient` — necessary
-  second-order KKT optimality conditions for local weak efficient solutions under `(ASCQ)`.
+- **Theorem 3.7 (`main.tex:465-477`)**: `exists_weakSecondOrderKKT_of_isLocalWeakEfficient` —
+  necessary second-order KKT optimality conditions for local weak efficient solutions under
+  `(ASCQ)`.
 
 ## Source correspondence
 
-- Section 3.2 (`main.tex`, lines 427–557): Definition
-  `\ref{efficient_def}`, Theorem `\ref{first_order-nec}`, Theorem `\ref{theo2}`, Remark 3.8.
+- Section 3.2 (`main.tex:427-557`): Definition 3.5 (`main.tex:430-437`), Theorem 3.6
+  (`main.tex:440-446`), Theorem 3.7 (`main.tex:465-477`), Remark 3.8 (`main.tex:548-554`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology InnerProductSpace Pointwise Matrix
@@ -82,28 +83,32 @@ private lemma mem_posTangentConeAt_iff_seq {E : Type*} [NormedAddCommGroup E] [N
 
 section EfficiencyAndFirstOrder
 
-/-- **Definition 3.5 (`\ref{efficient_def}`, `(i)`)**: `xBar ∈ feasibleSet g` is an efficient
+/-- **Definition 3.5 (`main.tex:430-437`, `(i)`)**: `xBar ∈ feasibleSet g` is an efficient
 solution to `(VOP)` if no `x ∈ feasibleSet g` satisfies `f x ≤ f xBar` with `f x ≠ f xBar`. -/
+@[expose, nolint defsWithUnderscore]
 def IsEfficient {n m p : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   xBar ∈ feasibleSet g ∧ ¬ ∃ x ∈ feasibleSet g, VecLtNe (f x) (f xBar)
 
-/-- **Definition 3.5 (`\ref{efficient_def}`, `(i)`)**: `xBar ∈ feasibleSet g` is a weak efficient
+/-- **Definition 3.5 (`main.tex:430-437`, `(i)`)**: `xBar ∈ feasibleSet g` is a weak efficient
 solution to `(VOP)` if no `x ∈ feasibleSet g` satisfies `f x l < f xBar l` for all `l`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeakEfficient {n m p : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   xBar ∈ feasibleSet g ∧ ¬ ∃ x ∈ feasibleSet g, VecStrictLt (f x) (f xBar)
 
-/-- **Definition 3.5 (`\ref{efficient_def}`, `(ii)`)**: `xBar ∈ feasibleSet g` is a local
+/-- **Definition 3.5 (`main.tex:430-437`, `(ii)`)**: `xBar ∈ feasibleSet g` is a local
 efficient solution to `(VOP)` if it is efficient in `U ∩ feasibleSet g` for some neighborhood
 `U ∈ 𝓝 xBar`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocalEfficient {n m p : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   xBar ∈ feasibleSet g ∧ ∃ U ∈ 𝓝 xBar, ¬ ∃ x ∈ U ∩ feasibleSet g, VecLtNe (f x) (f xBar)
 
-/-- **Definition 3.5 (`\ref{efficient_def}`, `(ii)`)**: `xBar ∈ feasibleSet g` is a local weak
+/-- **Definition 3.5 (`main.tex:430-437`, `(ii)`)**: `xBar ∈ feasibleSet g` is a local weak
 efficient solution to `(VOP)` if it is weak efficient in `U ∩ feasibleSet g` for some
 neighborhood `U ∈ 𝓝 xBar`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocalWeakEfficient {n m p : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) : Prop :=
   xBar ∈ feasibleSet g ∧ ∃ U ∈ 𝓝 xBar, ¬ ∃ x ∈ U ∩ feasibleSet g, VecStrictLt (f x) (f xBar)
@@ -128,7 +133,7 @@ lemma isLocalWeakEfficient_of_isLocalEfficient {n m p : ℕ} [Nonempty (Fin m)]
   refine h.2.choose_spec.2 ⟨x, hx, ⟨fun l ↦ (hlt l).le, fun heq ↦ ?_⟩⟩
   exact (hlt l₀).ne (congrFun heq l₀)
 
-/-- **Theorem 3.6 (`\ref{first_order-nec}`)**: If `xBar` is a local weak efficient solution to
+/-- **Theorem 3.6 (`main.tex:440-446`)**: If `xBar` is a local weak efficient solution to
 `(VOP)` and `(ACQ)` holds at `xBar`, then there is no `u : EuclideanSpace ℝ (Fin n)` satisfying
 `⟪∇f_l(xBar), u⟫ < 0` for all `l` and `⟪∇g_i(xBar), u⟫ ≤ 0` for all `i ∈ I(xBar)`. -/
 theorem not_exists_strictObj_dir_of_isLocalWeakEfficient {n m p : ℕ}
@@ -230,6 +235,7 @@ section CriticalConesAndMultipliers
 /-- Critical direction set `𝒞(xBar)` of `(VOP)` at `xBar`: directions `u` with
 `⟪∇f_l(xBar), u⟫ ≤ 0` for all `l`, `⟪∇f_l(xBar), u⟫ = 0` for at least one `l`, and
 `⟪∇g_i(xBar), u⟫ ≤ 0` for all `i ∈ I(xBar)`. -/
+@[expose, nolint defsWithUnderscore]
 def criticalDirections {n m p : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ) (xBar : EuclideanSpace ℝ (Fin n)) :
     Set (EuclideanSpace ℝ (Fin n)) :=
@@ -244,11 +250,13 @@ lemma zero_mem_criticalDirections {n m p : ℕ} [Nonempty (Fin m)]
   refine ⟨fun _ ↦ by simp, ⟨Classical.arbitrary (Fin m), by simp⟩, fun _ _ ↦ by simp⟩
 
 /-- Directional critical cone `𝒞(xBar, u) = {w | ∀ i ∈ I(xBar; u), ⟪∇g_i(xBar), w⟫ ≤ 0}`. -/
+@[expose, nolint defsWithUnderscore]
 def dirCriticalCone {n p : ℕ} (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar u : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {w | ∀ i ∈ dirActiveIndices g xBar u, ⟪gradient (fun x ↦ g x i) xBar, w⟫_ℝ ≤ 0}
 
 /-- Directionally active objective index set `L(xBar; u) = {l | ⟪∇f_l(xBar), u⟫ = 0}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirObjActiveIndices {n m : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (xBar u : EuclideanSpace ℝ (Fin n)) : Finset (Fin m) :=
   Finset.univ.filter fun l ↦ ⟪gradient (fun x ↦ f x l) xBar, u⟫_ℝ = 0
@@ -260,18 +268,20 @@ lemma mem_dirObjActiveIndices_iff {n m : ℕ} {f : EuclideanSpace ℝ (Fin n) �
   simp [dirObjActiveIndices]
 
 /-- Orthogonal hyperplane `u⊥ = {w | ⟪u, w⟫ = 0}`. -/
-def orthogonalComplement {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] (u : H) :
-    Set H :=
+@[expose, nolint defsWithUnderscore]
+def orthogonalComplement {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (u : H) : Set H :=
   {w | ⟪u, w⟫_ℝ = 0}
 
 @[simp, grind =]
 lemma mem_orthogonalComplement_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     {u w : H} : w ∈ orthogonalComplement u ↔ ⟪u, w⟫_ℝ = 0 := Iff.rfl
 
-/-- **Weak second-order KKT multipliers** (`\eqref{equa:22}`–`\eqref{equa:26}`): `(lam, μ)` with
-`lam ≥ 0`, `lam ≠ 0`, `μ ≥ 0`, stationarity, second-order `max` inner-product nonnegativity,
+/-- **Weak second-order KKT multipliers** (`Eq. (3.10)–(3.14)`, `main.tex:466-474`): `(lam, μ)`
+with `lam ≥ 0`, `lam ≠ 0`, `μ ≥ 0`, stationarity, second-order `max` inner-product nonnegativity,
 complementary slackness outside `L(xBar; uBar)` and `I(xBar; uBar)`, and nonnegativity of
 `∑ lam_l ⟪∇f_l(xBar), w⟫` on `𝒞(xBar, uBar) ∩ uBar⊥`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeakSecondOrderKKT {n m p : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ) (xBar uBar : EuclideanSpace ℝ (Fin n))
     (lam : Fin m → ℝ) (μ : Fin p → ℝ) : Prop :=
@@ -285,10 +295,11 @@ def IsWeakSecondOrderKKT {n m p : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m
   (∀ w ∈ dirCriticalCone g xBar uBar ∩ orthogonalComplement uBar,
     0 ≤ ∑ l, lam l * ⟪gradient (fun x ↦ f x l) xBar, w⟫_ℝ)
 
-/-- **Strong second-order KKT multipliers** (`\eqref{equ:34}`–`\eqref{equa:17}`): `(lam, μ)` with
-strictly positive `lam l > 0` for all `l`, `μ ≥ 0`, stationarity, strict second-order `min`
+/-- **Strong second-order KKT multipliers** (`Eq. (3.17)–(3.21)`, `main.tex:561-571`): `(lam, μ)`
+with strictly positive `lam l > 0` for all `l`, `μ ≥ 0`, stationarity, strict second-order `min`
 inner-product positivity, complementary slackness outside `I(xBar; uBar)`, and strict positivity
 of `∑ lam_l ⟪∇f_l(xBar), w⟫` on `(𝒞(xBar, uBar) ∩ uBar⊥) \ {0}`. -/
+@[expose, nolint defsWithUnderscore]
 def IsStrongSecondOrderKKT {n m p : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ) (xBar uBar : EuclideanSpace ℝ (Fin n))
     (lam : Fin m → ℝ) (μ : Fin p → ℝ) : Prop :=
@@ -301,9 +312,9 @@ def IsStrongSecondOrderKKT {n m p : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin
   (∀ w ∈ (dirCriticalCone g xBar uBar ∩ orthogonalComplement uBar) \ {0},
     0 < ∑ l, lam l * ⟪gradient (fun x ↦ f x l) xBar, w⟫_ℝ)
 
-/-- **Remark 3.8**: The second-order inequality `\eqref{equa:23}` in `IsWeakSecondOrderKKT` is
-equivalently written in terms of `sSup` over the limiting second-order subdifferentials
-`∂²f_l(xBar)(uBar)` and `∂²g_i(xBar)(uBar)`. -/
+/-- **Remark 3.8 (`main.tex:548-554`)**: The second-order inequality `Eq. (3.11)`
+(`main.tex:468`) in `IsWeakSecondOrderKKT` is equivalently written in terms of `sSup` over the
+limiting second-order subdifferentials `∂²f_l(xBar)(uBar)` and `∂²g_i(xBar)(uBar)`. -/
 lemma weakSecondOrderKKT_secondOrderCond_iff_sSup {n m p : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar uBar : EuclideanSpace ℝ (Fin n)) (lam : Fin m → ℝ) (μ : Fin p → ℝ) :
@@ -331,9 +342,9 @@ lemma weakSecondOrderKKT_secondOrderCond_iff_sSup {n m p : ℕ}
     ext r; simp [eq_comm]
   simp only [maxSecondOrderInner_def, heq_f, heq_g]
 
-/-- **Remark 3.10**: The second-order inequality `\eqref{equ:35}` in `IsStrongSecondOrderKKT` is
-equivalently written in terms of `sInf` over the limiting second-order subdifferentials
-`∂²f_l(xBar)(uBar)` and `∂²g_i(xBar)(uBar)`. -/
+/-- **Remark 3.10 (`main.tex:653-659`)**: The second-order inequality `Eq. (3.18)`
+(`main.tex:564`) in `IsStrongSecondOrderKKT` is equivalently written in terms of `sInf` over the
+limiting second-order subdifferentials `∂²f_l(xBar)(uBar)` and `∂²g_i(xBar)(uBar)`. -/
 lemma strongSecondOrderKKT_secondOrderCond_iff_sInf {n m p : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ)
     (xBar uBar : EuclideanSpace ℝ (Fin n)) (lam : Fin m → ℝ) (μ : Fin p → ℝ) :
@@ -365,10 +376,10 @@ end CriticalConesAndMultipliers
 
 section SecondOrderNecessary
 
-/-- **Theorem 3.7 (`\ref{theo2}`)**: Let `xBar` be a local weak efficient solution to `(VOP)`
+/-- **Theorem 3.7 (`main.tex:465-477`)**: Let `xBar` be a local weak efficient solution to `(VOP)`
 with `C^{1,1}` objectives and constraints. Suppose `(ASCQ)` holds at `xBar` for every critical
 direction `u ∈ 𝒞(xBar)`. Then for every `uBar ∈ 𝒞(xBar)`, there exists a pair of weak
-second-order KKT multipliers `(lam, μ)` satisfying `\eqref{equa:22}`–`\eqref{equa:26}`. -/
+second-order KKT multipliers `(lam, μ)` satisfying Eq. (3.10)–(3.14) (`main.tex:466-474`). -/
 theorem exists_weakSecondOrderKKT_of_isLocalWeakEfficient {n m p : ℕ}
     {f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ} {g : EuclideanSpace ℝ (Fin n) → Fin p → ℝ}
     (hf : ∀ l, IsC11 (fun x ↦ f x l)) (hg : ∀ i, IsC11 (fun x ↦ g x i))

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,7 +45,7 @@ decision processes (Sections 2.2 and 3 of Dufour–Prieto-Rumeau 2025, `arXiv:25
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasurableSpace MeasureTheory Preorder ProbabilityTheory Set
 open scoped ENNReal NNReal ProbabilityTheory Topology
@@ -140,7 +140,7 @@ lemma strategicMeasure_map_frestrictLe_zero (M : AbsorbingMDP X A d) (π : Polic
     (strategicMeasure M π).map (frestrictLe 0) =
       (initStateAction M π).map
         (MeasurableEquiv.piUnique (fun _ : Finset.Iic 0 ↦ X × A)).symm := by
-  rw [strategicMeasure_def, Kernel.trajMeasure, Measure.map_comp _ _ (measurable_frestrictLe 0),
+  rw [strategicMeasure_def M π, Kernel.trajMeasure, Measure.map_comp _ _ (measurable_frestrictLe 0),
     Kernel.traj_map_frestrictLe, Kernel.partialTraj_self, Measure.id_comp]
 
 /-- Glue a length-`m` prefix and the `(m + 1)`-st coordinate into a length-`(m + 1)` prefix. -/
@@ -174,7 +174,7 @@ lemma strategicMeasure_map_frestrictLe_succ_eq_map (M : AbsorbingMDP X A d) (π 
         omega
       simp [hi]
   rw [hcomp, ← Measure.map_map (measurable_appendPrefixStep m) (by fun_prop),
-    strategicMeasure_map_frestrictLe_succ]
+    strategicMeasure_map_frestrictLe_succ M π m]
 
 /-- Before the switching epoch `k`, `switchedPolicy M π₀ φ k` agrees with `π₀` on all finite
 prefixes `m < k`. -/
@@ -184,7 +184,7 @@ lemma strategicMeasure_map_frestrictLe_switchedPolicy (M : AbsorbingMDP X A d)
       (strategicMeasure M π₀).map (frestrictLe m) := by
   induction m with
   | zero =>
-    rw [strategicMeasure_map_frestrictLe_zero, strategicMeasure_map_frestrictLe_zero]
+    rw [strategicMeasure_map_frestrictLe_zero M _, strategicMeasure_map_frestrictLe_zero M π₀]
     simp [initStateAction_def, switchedPolicy_def, hmk]
   | succ r ihr =>
     rw [strategicMeasure_map_frestrictLe_succ_eq_map, strategicMeasure_map_frestrictLe_succ_eq_map,

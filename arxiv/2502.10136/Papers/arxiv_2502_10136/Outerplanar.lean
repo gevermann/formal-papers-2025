@@ -21,7 +21,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 /-!
 # Outerplanar Graphs: Exact Radius Capture Number and Corollaries
 
-Completes Section 5.1 (`\label{sec:outerplanar}`, `main.tex`,
+Completes Section 5.1 (`main.tex`,
 lines 375–397) and the uniform-face girth sharpness remark (`main.tex:164`) of Tanja Dravec,
 Vesna Iršič Chenoweth, and Andrej Taranenko, *The radius capture number* (`arXiv:2502.10136`),
 verified under standard Lean axioms.
@@ -32,8 +32,8 @@ verified under standard Lean axioms.
   capture radius `R - 1` on any connected graph admitting a `BoundedDiamTreeDecomp G R` (`1 ≤ R`).
 * `Papers.arxiv_2502_10136.radiusCaptureNumber_of_isOuterplanar_of_isAcyclic`: every finite
   connected acyclic outerplanar graph has `radiusCaptureNumber G = 0`.
-* `Papers.arxiv_2502_10136.radiusCaptureNumber_of_isOuterplanar`: Theorem
-  (`\label{thm:outerplanar}`, `main.tex:382–384`) proving
+* `Papers.arxiv_2502_10136.radiusCaptureNumber_of_isOuterplanar`: Theorem 16
+  (`main.tex:382–384`) proving
   `radiusCaptureNumber G = ((C.card / 2 - 1 : ℕ) : ℕ∞)` for a longest inner face `C` of a finite
   connected outerplanar graph `G`.
 * `Papers.arxiv_2502_10136.radiusCaptureNumber_of_isOuterplanar_eq_maxInnerFaceLen`: general
@@ -51,8 +51,8 @@ verified under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 5.1 (`\label{sec:outerplanar}`, `main.tex:380–395`):
-  * Theorem (`\label{thm:outerplanar}`, `main.tex:382–384`):
+* Section 5.1 (`main.tex:380–395`):
+  * Theorem 16 (`main.tex:382–384`):
     `BoundedDiamTreeDecomp.isRadiusCaptureWin`, `radiusCaptureNumber_of_isOuterplanar`,
     `radiusCaptureNumber_of_isOuterplanar_eq_maxInnerFaceLen`,
     `radiusCaptureNumber_of_isOuterplanar_of_isAcyclic`.
@@ -396,7 +396,7 @@ theorem radiusCaptureNumber_of_isOuterplanar_eq_maxInnerFaceLen [Fintype V] {G :
     rw [← hmax_eq] at hge
     exact le_antisymm hle hge
 
-/-- **Theorem (`\label{thm:outerplanar}`, `main.tex:382–384`)**: for every finite connected
+/-- **Theorem 16 (`main.tex:382–384`)**: for every finite connected
 outerplanar graph `G` and longest inner face `C` of `G`,
 `radiusCaptureNumber G = ((C.card / 2 - 1 : ℕ) : ℕ∞)`. -/
 theorem radiusCaptureNumber_of_isOuterplanar [Finite V] {G : SimpleGraph V}

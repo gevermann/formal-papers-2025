@@ -4,13 +4,13 @@ version: "v0.4"
 
 project:
   name: "arxiv-2503.04590"
-  description: "Lean 4 formalization of \"Globally Finite time and Globally Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational inequality problems\" (arXiv:2503.04590)."
+  description: "Lean 4 formalization of \"Global Finite-time and Global Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational inequality problems\" (arXiv:2503.04590)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
 
 sources:
-  - title: "Globally Finite time and Globally Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational inequality problems"
+  - title: "Global Finite-time and Global Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational inequality problems"
     authors:
       - "Nam Van Tran"
       - "Le Thi Thanh Hai"
@@ -48,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

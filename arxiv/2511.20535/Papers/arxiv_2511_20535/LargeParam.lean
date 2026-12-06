@@ -15,8 +15,8 @@ public import Papers.arxiv_2511_20535.Defs
 /-!
 # Large-Parameter Dynamics (`‖c‖ > 1`) for $p$-adic Hénon-Like Maps
 
-Formalization of Section 5 (excluding Theorem 2(c) Haar measure) plus absorption into
-`largeParamC0 c ∪ largeParamJ0 c` and the Remark 2 witness for `1 < ‖c‖` in Bastos, Caprio, and
+Formalization of Section 5 (excluding Theorem 3.2(c) Haar measure) plus absorption into
+`largeParamC0 c ∪ largeParamJ0 c` and the Remark 3 witness for `1 < ‖c‖` in Bastos, Caprio, and
 Raizzaro (`arXiv:2511.20535v1`), under standard Lean axioms.
 
 ## Main declarations
@@ -25,22 +25,24 @@ Raizzaro (`arXiv:2511.20535v1`), under standard Lean axioms.
   `largeParamJ0_subset_backwardJuliaSet`, `largeParamJ_odd_eq_union_largeParamBSlice`,
   `largeParamJ_even_eq_union_largeParamASlice`, `backwardStep_largeParamJ_subset`,
   `largeParamJUnion_subset_backwardJuliaSet`.
-- Escape & Theorem 2: `tendsto_norm_largeParamG`, `largeParamFGH_subset_sdiff_backwardJuliaSet`,
+- Escape & Theorem 3.2: `tendsto_norm_largeParamG`, `largeParamFGH_subset_sdiff_backwardJuliaSet`,
   `backwardStep_largeParamM_subset`, `largeParamMUnion_subset_sdiff_backwardJuliaSet`,
   `largeParam_partition`, `backwardJuliaSet_of_one_lt_norm`, `backwardJuliaSet_of_norm_eq_prime`.
-- Absorption & Remark 2: `backwardStep_largeParamCSeq_subset`, `backwardStep_largeParamDSeq_subset`,
+- Absorption & Remark 3: `backwardStep_largeParamCSeq_subset`, `backwardStep_largeParamDSeq_subset`,
   `largeParamC0_union_largeParamJ0_inter_backwardJuliaSet_invariant`,
   `eventually_mem_largeParamC0_union_largeParamJ0_of_mem_backwardJuliaSet`,
   `remark2_escape_witness`.
 
-## Source correspondence & errata
-- `artigo_24_11_2025.tex`: Sec. 1 (line 141), Sec. 3 (Thm. 2(a)–(b),
-  Rmk. 2), Sec. 5 (Lemmas 5.1–5.4, partition, Thm. 2(a)–(b)).
-- Errata: Lem. 5.2 / Thm. 2(a) fail for `p < ‖c‖` at `(0, p⁻¹)` (repaired via `∩ backwardDomain c`);
-  Lem. 5.4 omits `H` in `f⁻¹(M_2) ⊂ M_1`; Rmk. 2 `(1, 1)` fails at `p = 3, 7`.
+## Source correspondence & formalization notes
+
+- `artigo_24_11_2025.tex`: Sec. 1 (line 141), Sec. 3 (Theorem 3.2(a)–(b), Remark 3),
+  Sec. 5 (Lemmas 5.1–5.6, partition, Theorem 3.2(a)–(b)).
+- Notes: Lemma 5.4 / Theorem 3.2(a) fail for `p < ‖c‖` at `(0, p⁻¹)` (repaired via
+  `∩ backwardDomain c`); Lemma 5.6 omits `H` in `f⁻¹(M_2) ⊂ M_1`; Remark 3 `(1, 1)` fails at
+  `p = 3, 7`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_20535
 
@@ -203,7 +205,7 @@ theorem largeParamJ0_subset_backwardJuliaSet {c : ℚ_[p]} (hc : 1 < ‖c‖) :
   subset_backwardJuliaSet_of_mapsTo_isBounded (fun _ hz ↦ hz.1) (largeParamJ0_mapsTo hc)
     (isBounded_largeParamJ0 c)
 
-/-! ### Lemma 5.2 (Slice Decompositions & Absorption of `largeParamJ`) -/
+/-! ### Lemmas 5.2–5.4 (Slice Decompositions & Absorption of `largeParamJ`) -/
 
 /-- Identity `largeParamJ c 1 = largeParamBSlice c 1` when `1 < ‖c‖`. -/
 theorem largeParamJ_one_eq_largeParamBSlice_one {c : ℚ_[p]} (hc : 1 < ‖c‖) :
@@ -524,7 +526,7 @@ theorem largeParamJUnion_subset_backwardJuliaSet {c : ℚ_[p]} (hc : 1 < ‖c‖
   (largeParamJUnion_subset_iUnion_iterate_inter hc).trans
     (iUnion_iterate_inter_subset_backwardJuliaSet hc)
 
-/-! ### Lemma 5.3: Escape Regions `F`, `G`, and `H` -/
+/-! ### Lemma 5.5: Escape Regions `F`, `G`, and `H` -/
 
 /-- `backwardStep c` maps `largeParamF c` into `largeParamG c` when `1 < ‖c‖`. -/
 theorem largeParamF_mapsTo_largeParamG {c : ℚ_[p]} (hc : 1 < ‖c‖) :
@@ -617,7 +619,7 @@ theorem largeParamFGH_disjoint_backwardJuliaSet {c : ℚ_[p]} (hc : 1 < ‖c‖)
     Disjoint (largeParamF c ∪ largeParamG c ∪ largeParamH c) (backwardJuliaSet c) :=
   Set.disjoint_left.mpr fun _ hz hzK ↦ (largeParamFGH_subset_sdiff_backwardJuliaSet hc hz).2 hzK
 
-/-! ### Lemma 5.4: Escape Regions `M_i` (Repaired `M_2` Inclusion) -/
+/-! ### Lemma 5.6: Escape Regions `M_i` (Repaired `M_2` Inclusion) -/
 
 private lemma exists_mem_range_fib_interval {c y : ℝ} (hc : 1 < c) (hy1 : 1 < y) :
     ∀ n : ℕ, y ≤ c ^ paperFib (2 * n + 1) →
@@ -782,7 +784,7 @@ theorem largeParamMUnion_subset_sdiff_backwardJuliaSet {c : ℚ_[p]} (hc : 1 < �
           exact (ih (2 * j + 1) (by omega) (by omega) hjM).2 hK'
   intro z hz; rcases (mem_largeParamMUnion_iff c z).mp hz with ⟨i, hi, hzi⟩; exact hmain i hi hzi
 
-/-! ### Partition of `backwardDomain c` & Theorem 2(a)–(b) -/
+/-! ### Partition of `backwardDomain c` & Theorem 3.2(a)–(b) -/
 
 private lemma rpow_inv_nat_pow {a : ℝ} (ha : 0 ≤ a) {k : ℕ} (hk : 0 < k) :
     ((a ^ ((k : ℝ)⁻¹)) ^ k) = a := by
@@ -1130,7 +1132,7 @@ theorem backwardJuliaSet_of_norm_eq_prime {c : ℚ_[p]} (hc : ‖c‖ = (p : ℝ
   · exact hC
   · exfalso; rcases Set.mem_iUnion.mp hU with ⟨_, ⟨_, hw, _⟩, _⟩; rw [hJ0] at hw; exact hw
 
-/-! ### Boundary Curves, Absorption into `largeParamC0 c ∪ largeParamJ0 c` & Remark 2 Witness -/
+/-! ### Boundary Curves, Absorption into `largeParamC0 c ∪ largeParamJ0 c` & Remark 3 Witness -/
 
 private lemma step_inv_curve {c : ℚ_[p]} {z : ℚ_[p] × ℚ_[p]} (hc : 1 < ‖c‖)
     (hQ : z ∈ backwardDomain c) (p₀ p₁ q₁ s₁ r₁ : ℕ) (hp1 : 0 < p₁) (hq1 : 0 < q₁)

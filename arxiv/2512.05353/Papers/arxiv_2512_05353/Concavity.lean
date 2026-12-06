@@ -54,21 +54,21 @@ and continuous single-direction tangent rotation in the prolate regime `r * G > 
 
 ## Source correspondence
 
-- `\label{zerovel}` (`Gerstnerarx.tex:7954-8023`): `relVelocity_eq_zero_iff`,
+- Eq. (14) (`Gerstnerarx.tex:7954-8023`): `relVelocity_eq_zero_iff`,
   `relVelocity_eq_zero_iff_cycloid_peak`, `deriv_trochoidCurve_eq_zero_iff`.
-- `\label{cycloid}` (`Gerstnerarx.tex:8078-8109`): `cycloid_relVelocity_eq`,
+- Eq. (15) (`Gerstnerarx.tex:8078-8109`): `cycloid_relVelocity_eq`,
   `cycloid_deriv_trochoidCurve_eq`.
-- `\label{limits}` (`Gerstnerarx.tex:8150-8279`): `cycloidSlope`,
+- Eq. (16) (`Gerstnerarx.tex:8150-8279`): `cycloidSlope`,
   `tendsto_cycloidSlope_nhdsLT`, `tendsto_cycloidSlope_nhdsGT`,
   `frenetCurvature_cycloid_eq`, `tendsto_frenetCurvature_cycloid_cusp`.
-- `\label{inflection}` (`Gerstnerarx.tex:8296-8597`):
+- Eq. (17) (`Gerstnerarx.tex:8296-8597`):
   `frenetCurvature_trochoidFromOrbit_eq_zero_iff`, `exists_zero_curvature_iff`,
   `inflection_altitude_eq`, `cycloid_cusp_altitude`.
-- `\label{changeinslope}` (`Gerstnerarx.tex:8719-8998`): `trochoidSlope`,
+- Eq. (18) (`Gerstnerarx.tex:8719-8998`): `trochoidSlope`,
   `hasDerivAt_trochoidSlope`, `deriv_trochoidSlope_eq_z`, `trochoidSlope_deriv_sign_curtate`,
   `relVelocity_signedTurnRate_eq`, `curtate_turning_reversal_signedTurnRate`,
   `prolate_turning_single_direction`.
-- Figure 7 (`\label{intrinsic}`, `Gerstnerarx.tex:9501-9604`):
+- Figure 7 (`Gerstnerarx.tex:9501-9604`):
   `inner_deriv_curveTangent_principalNormal_pos`, `curtate_turning_reversal_signedTurnRate`,
   `frenetFrame_trochoidCurve_peak_trough`.
 

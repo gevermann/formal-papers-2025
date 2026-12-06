@@ -79,28 +79,34 @@ open Turing.MultiTapeTM
 
 /-- Probabilistic polynomial-time algorithm (`main.tex:72-74`), represented by the canonical
 uniform strict PPT notion `Cslib.Probability.IsPPT`. -/
+@[nolint defsWithUnderscore]
 abbrev IsPPT := @Cslib.Probability.IsPPT
 
 /-- Oracle probabilistic polynomial-time algorithm (`main.tex:72-74`), represented by
 `Cslib.Probability.IsOraclePPT`. -/
+@[nolint defsWithUnderscore]
 abbrev IsOraclePPT := @Cslib.Probability.IsOraclePPT
 
 /-- Pseudorandom function family over `(inLen, outLen)` (`main.tex:91-93`), represented by
 `Cslib.Crypto.PseudorandomFunctionOver`. -/
+@[nolint defsWithUnderscore]
 abbrev PseudorandomFunctionOver := @Cslib.Crypto.PseudorandomFunctionOver
 
 /-- Length-preserving pseudorandom function family (`main.tex:91-93`), represented by
 `Cslib.Crypto.PseudorandomFunction`. -/
+@[nolint defsWithUnderscore]
 abbrev PseudorandomFunction := @Cslib.Crypto.PseudorandomFunction
 
 /-- An adversary for keyed uniform-target pre-image resistance receives the security parameter
 `n`, a public key `k : List Bool`, and a target digest `y : List Bool`, and outputs a candidate
 pre-image `x : List Bool`. -/
+@[nolint defsWithUnderscore]
 abbrev KeyedPreimageFinder := ℕ → List Bool × List Bool → ProbComp (List Bool)
 
 /-- The keyed uniform-target pre-image experiment (`main.tex:79-80`): sample an `n`-bit key `k`
 and a uniform target digest `y ∈ {0,1}^n`, run `adversary n (k, y)` to obtain `x`, and succeed
 iff `H k x = y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def preimageGame (H : List Bool → List Bool → List Bool)
     (adversary : KeyedPreimageFinder) (n : ℕ) : ProbComp Bool := do
   let k ← BitString.sampleList n
@@ -110,6 +116,7 @@ noncomputable def preimageGame (H : List Bool → List Bool → List Bool)
 
 /-- Keyed uniform-target pre-image resistance (`main.tex:79-80`): no uniform PPT adversary
 inverts a uniformly chosen target digest `y ∈ {0,1}^n` with non-negligible probability. -/
+@[nolint defsWithUnderscore]
 def PreimageResistant (H : List Bool → List Bool → List Bool) : Prop :=
   Game.Indistinguishable
     (fun adversary n => ProbComp.eval (preimageGame H adversary n))
@@ -129,11 +136,13 @@ theorem preimageResistant_iff {H : List Bool → List Bool → List Bool} :
 
 /-- An adversary for keyed second pre-image resistance receives `n`, a public key `k`, and a
 challenge input `x₁`, and outputs a candidate second pre-image `x₂`. -/
+@[nolint defsWithUnderscore]
 abbrev KeyedSecondPreimageFinder := ℕ → List Bool × List Bool → ProbComp (List Bool)
 
 /-- The keyed second pre-image experiment (`main.tex:82-83`): sample an `n`-bit key `k` and a
 random challenge message `x₁ ∈ {0,1}^n`, run `adversary n (k, x₁)` to obtain `x₂`, and succeed
 iff `x₂ ≠ x₁` and `H k x₁ = H k x₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def keyedSecondPreimageGame (H : List Bool → List Bool → List Bool)
     (adversary : KeyedSecondPreimageFinder) (n : ℕ) : ProbComp Bool := do
   let k ← BitString.sampleList n
@@ -153,6 +162,7 @@ theorem eval_keyedSecondPreimageGame (H : List Bool → List Bool → List Bool)
 
 /-- Keyed second pre-image resistance (`main.tex:82-83`): no uniform PPT adversary finds a
 distinct input with the same digest as a sampled message with non-negligible probability. -/
+@[nolint defsWithUnderscore]
 def KeyedSecondPreimageResistant (H : List Bool → List Bool → List Bool) : Prop :=
   Game.Indistinguishable
     (fun adversary n => ProbComp.eval (keyedSecondPreimageGame H adversary n))
@@ -199,6 +209,7 @@ theorem CryptographicHashFunction.toHashFamily {H : List Bool → List Bool → 
 /-- The theoretical law of a random oracle `O : {0,1}^* → {0,1}^∞` (`main.tex:95-102`):
 the infinite product probability measure assigning an independent fair-coin stream
 `Cslib.BitString.coinFlips` to every finite bitstring input `x : List Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def randomOracleMeasure : Measure (List Bool → ℕ → Bool) :=
   Measure.infinitePi fun _ : List Bool => Cslib.BitString.coinFlips
 
@@ -243,6 +254,7 @@ theorem randomOracleMeasure_map_eval_prod {x₁ x₂ : List Bool} (h : x₁ ≠ 
 /-- A sequence ensemble `S` of length schedule `L` is random relative to computational class `C`
 (`main.tex:753-755`) iff no distinguisher in `C` distinguishes `S n` from a uniform `L n`-bit
 string with non-negligible advantage. -/
+@[nolint defsWithUnderscore]
 def RandomRelativeTo (C : Distinguisher → Prop) (S : ℕ → PMF (List Bool)) (L : ℕ → ℕ) : Prop :=
   Game.Indistinguishable
     (fun D n => distinguishingGame (S n) (D n))
@@ -275,29 +287,36 @@ theorem randomRelativeTo_ppt_iff {S : ℕ → PMF (List Bool)} {L : ℕ → ℕ}
 /-! ### Section 8: Algebra of Lazy and Concrete Digest Operations (`main.tex:506-550`) -/
 
 /-- An infinite lazy digest stream indexed by natural numbers (`main.tex:506-550`). -/
+@[nolint defsWithUnderscore]
 abbrev DigestStream (α : Type*) := ℕ → α
 
 /-- Element-wise XOR of two `w`-bit digest streams (`main.tex:514-516`). -/
+@[nolint defsWithUnderscore]
 def streamXor {w : ℕ} (s₁ s₂ : DigestStream (BitVec w)) : DigestStream (BitVec w) :=
   fun i => s₁ i ^^^ s₂ i
 
 /-- Lazy affine slice: take every `step`-th element starting at `start` (`main.tex:518-520`). -/
+@[nolint defsWithUnderscore]
 def streamSlice {α : Type*} (s : DigestStream α) (start step : ℕ) : DigestStream α :=
   fun i => s (start + i * step)
 
 /-- Element-wise lazy map (`main.tex:522-524`). -/
+@[nolint defsWithUnderscore]
 def streamTransform {α β : Type*} (s : DigestStream α) (f : α → β) : DigestStream β :=
   fun i => f (s i)
 
 /-- Concrete projection taking the first `n` elements (`main.tex:533-535`). -/
+@[nolint defsWithUnderscore]
 def streamTruncate {α : Type*} (s : DigestStream α) (n : ℕ) : List α :=
   List.ofFn fun i : Fin n => s i
 
 /-- Concrete sampling at a finite list of indices (`main.tex:537-539`). -/
+@[nolint defsWithUnderscore]
 def streamSample {α : Type*} (s : DigestStream α) (indices : List ℕ) : List α :=
   indices.map s
 
 /-- Concrete left fold over the first `n` elements (`main.tex:541-546`). -/
+@[nolint defsWithUnderscore]
 def streamFold {α β : Type*} (s : DigestStream α) (f : β → α → β) (init : β) (n : ℕ) : β :=
   (streamTruncate s n).foldl f init
 
@@ -432,6 +451,7 @@ theorem streamFold_succ {α β : Type*} (s : DigestStream α) (f : β → α →
 
 /-- The basic `LazyDigest` stream (`main.tex:176-189`): on index `i`, evaluate `h` on `seed`
 and encoded index `encIdx i`, returning the first byte (`8` bits). -/
+@[nolint defsWithUnderscore]
 def lazyDigestStream (h : List Bool → List Bool → List Bool) (encIdx : ℕ → List Bool)
     (seed : List Bool) : DigestStream (List Bool) :=
   fun i => (h seed (encIdx i)).take 8
@@ -445,6 +465,7 @@ theorem lazyDigestStream_apply (h : List Bool → List Bool → List Bool) (encI
 /-- Full-block `LazyDigest` prefix generator (`main.tex:188-211`): evaluates a keyed function
 family `h` at `ℓ n` distinct `inLen n`-bit index encodings `x n 0, ..., x n (ℓ n - 1)` and
 concatenates the blocks, matching `Cslib.Crypto.prgFromPRF`. -/
+@[nolint defsWithUnderscore]
 abbrev lazyDigestBlockPrefix (h : List Bool → List Bool → List Bool)
     (ℓ inLen : ℕ → ℕ) (x : ∀ n, Fin (ℓ n) ↪ BitString (inLen n)) (seed : List Bool) :
     List Bool :=
@@ -482,6 +503,7 @@ theorem listRows_lazyDigestBlockPrefix {h : List Bool → List Bool → List Boo
 /-- Byte-projected `LazyDigest` prefix generator (`main.tex:188-189`): evaluates `h` at
 `x seed.length 0, ..., x seed.length (ℓ seed.length - 1)`, takes the first byte (`8` bits) of
 each digest, and concatenates them into an `8 * ℓ seed.length`-bit output. -/
+@[nolint defsWithUnderscore]
 def lazyDigestBytePrefix (h : List Bool → List Bool → List Bool)
     (ℓ inLen : ℕ → ℕ) (x : ∀ n, Fin (ℓ n) ↪ BitString (inLen n)) (seed : List Bool) :
     List Bool :=
@@ -531,12 +553,15 @@ theorem length_lazyDigestBytePrefix {h : List Bool → List Bool → List Bool}
   simp only [hterm, List.ofFn_const, List.sum_replicate, smul_eq_mul, mul_comm]
 
 /-- Epoch component of the 3-level hierarchical index split (`main.tex:239`). -/
+@[nolint defsWithUnderscore]
 def hierarchicalEpoch (i : ℕ) : ℕ := i / 2 ^ 40
 
 /-- Chunk component of the 3-level hierarchical index split (`main.tex:240`). -/
+@[nolint defsWithUnderscore]
 def hierarchicalChunk (i : ℕ) : ℕ := (i % 2 ^ 40) / 2 ^ 20
 
 /-- Position component of the 3-level hierarchical index split (`main.tex:241`). -/
+@[nolint defsWithUnderscore]
 def hierarchicalPos (i : ℕ) : ℕ := i % 2 ^ 20
 
 /-- The chunk coordinate always lies in `[0, 2^20)`. -/
@@ -610,6 +635,7 @@ theorem hierarchical_index_injective :
 
 /-- Three-level hierarchical `LazyDigest` (`main.tex:236-249`): derives an epoch seed, a chunk
 seed, and finally a first-byte output for position `i % 2^20`. -/
+@[nolint defsWithUnderscore]
 def hierarchicalLazyDigest (h : List Bool → List Bool → List Bool)
     (encTag : String → ℕ → List Bool) (encPos : ℕ → List Bool)
     (masterSeed : List Bool) : DigestStream (List Bool) :=
@@ -619,9 +645,11 @@ def hierarchicalLazyDigest (h : List Bool → List Bool → List Bool)
     (h chunkSeed (encPos (hierarchicalPos i))).take 8
 
 /-- Epoch component of the deterministic rekeying split (`main.tex:284`). -/
+@[nolint defsWithUnderscore]
 def rekeyingEpoch (i : ℕ) : ℕ := i / 2 ^ 32
 
 /-- Local index component of the deterministic rekeying split (`main.tex:285`). -/
+@[nolint defsWithUnderscore]
 def rekeyingLocalIndex (i : ℕ) : ℕ := i % 2 ^ 32
 
 /-- The local index within each rekeying epoch lies in `[0, 2^32)`. -/
@@ -662,6 +690,7 @@ theorem rekeying_index_injective :
 
 /-- Deterministic rekeying `LazyDigest` (`main.tex:281-294`): uses `seed` in epoch `0` and
 derives `h seed (encRekey epoch)` for `epoch > 0`. -/
+@[nolint defsWithUnderscore]
 def rekeyingLazyDigest (h : List Bool → List Bool → List Bool)
     (encRekey : ℕ → List Bool) (encLocal : ℕ → List Bool)
     (seed : List Bool) : DigestStream (List Bool) :=
@@ -674,6 +703,7 @@ def rekeyingLazyDigest (h : List Bool → List Bool → List Bool)
 /-- Sponge-based `LazyDigest` (`main.tex:258-272`), instantiated on the canonical Keccak
 extended-output sponge `Cslib.Crypto.Keccak.byteXof`: absorbs `seed ++ encIdx i` and squeezes
 one byte (`Fin 256`). -/
+@[nolint defsWithUnderscore]
 def spongeLazyDigest (layout : Keccak.SpongeLayout) (encIdx : ℕ → List (Fin 256))
     (seed : List (Fin 256)) : DigestStream (Fin 256) :=
   fun i => (Keccak.byteXof layout (seed ++ encIdx i) 1).headD 0
@@ -681,6 +711,7 @@ def spongeLazyDigest (layout : Keccak.SpongeLayout) (encIdx : ℕ → List (Fin 
 /-- Multi-hash XOR construction (`main.tex:404-414`): given `m` keyed functions `families` with
 output width `w` and independent keys `keys`, XORs their outputs bit-by-bit via
 `Cslib.BitString.listXor`. -/
+@[nolint defsWithUnderscore]
 def xorMultiHash {m : ℕ} (w : ℕ) (families : Fin m → List Bool → List Bool → List Bool)
     (keys : Fin m → List Bool) (query : List Bool) : List Bool :=
   BitString.listXor w (List.ofFn fun i : Fin m => families i (keys i) query)
@@ -723,6 +754,7 @@ theorem xorMultiHash_update_eq_listXor {m : ℕ} (w : ℕ)
 /-- Compositional `UltraSecureLazyDigest` (`main.tex:481-490`): element-wise XOR combining the
 four security-pillar streams (algorithm diversity, temporal isolation, structural redundancy,
 and capacity reservation). -/
+@[nolint defsWithUnderscore]
 def ultraSecureLazyDigest
     (xorStream rekeyStream hierStream spongeStream : DigestStream (BitVec 8)) :
     DigestStream (BitVec 8) :=

@@ -34,23 +34,23 @@ sign change of `\overline{G}_m` in terms of `m * T`.
 - `Papers.arxiv_2501_11652.reflGreen_nonpos_of_eq_neg_pi_div_four`,
   `reflGreen_leftCont_eq_zero_iff_of_eq_neg_pi_div_four`, `positividadg_part4_counterexample`:
   nonpositivity, repaired zero set `-P` at `m * T = -π / 4`, and counterexample documenting the
-  erratum in item 4 of `\label{positividadg}`.
+  discrepancy in item 4 of Theorem 5.5.
 - `Papers.arxiv_2501_11652.reflGreen_changes_sign_of_not_mem_Icc`,
   `reflGreen_changes_sign_on_square_of_not_mem_Icc`: sign change for `m * T ∉ [-π / 4, π / 4]`.
 
 ## Source correspondence
 
 Formalized from `arXiv:2501.11652v2` (`Artigo-reflection-piecewise-periodico-v2.tex`),
-Section 5.1, Theorem 5.5 (`\label{positividadg}`, compiled lines 1202–1214).
+Section 5.1, Theorem 5.5 (compiled lines 1202–1214).
 
 ## Formalization Notes
 
-In item 4 of `\label{positividadg}` (`m * T = -π / 4`, line 1208), the zero set is printed as `P`
+In item 4 of Theorem 5.5 (`m * T = -π / 4`, line 1208), the zero set is printed as `P`
 instead of `-P = {(-T, -T), (0, 0), (T, T), (-T, T)}`. Formalized with `reflGreenZeroSetNeg` and
 documented by `positividadg_part4_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -58,11 +58,11 @@ open scoped Topology
 namespace Papers.arxiv_2501_11652
 
 /-- Zero set `P = {(-T, -T), (0, 0), (T, T), (T, -T)}` for `m * T = π / 4`. -/
-def reflGreenZeroSetPos (T : ℝ) : Set (ℝ × ℝ) :=
+@[expose] def reflGreenZeroSetPos (T : ℝ) : Set (ℝ × ℝ) :=
   {(-T, -T), (0, 0), (T, T), (T, -T)}
 
 /-- Repaired zero set `-P = {(-T, -T), (0, 0), (T, T), (-T, T)}` for `m * T = -π / 4`. -/
-def reflGreenZeroSetNeg (T : ℝ) : Set (ℝ × ℝ) :=
+@[expose] def reflGreenZeroSetNeg (T : ℝ) : Set (ℝ × ℝ) :=
   {(-T, -T), (0, 0), (T, T), (-T, T)}
 
 /-- Definitional unfolding of `reflGreenZeroSetPos`. -/

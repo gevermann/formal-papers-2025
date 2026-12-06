@@ -19,12 +19,12 @@ public import Papers.arxiv_2510_26427.Maxwell3D
 /-!
 # Three-Dimensional Semi-Discrete Maxwell Extensions and Non-Vacuity Witnesses
 
-Formalization of the component-wise constitutive relations (`\label{3.11}`–`\label{3.14}`), their
-discrete non-equivalence, constructive existence of electromagnetic potentials
-(`\label{3.21}`–`\label{3.22}`), component-wise Lorentz-gauge wave equations, and unconditional
-non-degenerate joint-hypothesis witnesses for the Section 3 theorems of Volodymyr Sushch,
-*On a semi-discrete model of Maxwell's equations in three and two dimensions*
-(`arXiv:2510.26427v1`).
+Formalization of the component-wise constitutive relations (Eqs. (3.11)–(3.14),
+`Maxwell_arxiv.tex:462–476`), their discrete non-equivalence, constructive existence of
+electromagnetic potentials (Eqs. (3.21)–(3.22), `Maxwell_arxiv.tex:570–580`), component-wise
+Lorentz-gauge wave equations, and unconditional non-degenerate joint-hypothesis witnesses for the
+Section 3 theorems of Volodymyr Sushch, *On a semi-discrete model of Maxwell's equations in three
+and two dimensions* (`arXiv:2510.26427v1`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ non-degenerate joint-hypothesis witnesses for the Section 3 theorems of Volodymy
 
 ## Source correspondence
 
-- `Maxwell_arxiv.tex`, Section 3 (`\label{3.11}`–`\label{3.26}`).
+- `Maxwell_arxiv.tex`, Section 3, Eqs. (3.11)–(3.26) (`Maxwell_arxiv.tex:462–652`).
 -/
 
 public section

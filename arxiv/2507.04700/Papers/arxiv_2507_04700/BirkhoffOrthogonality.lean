@@ -32,7 +32,9 @@ Formalization of Section 3 (Corollaries 3.5–3.9) of Arpita Mal,
   specialization of Corollary 3.5 to `p = 2`.
 * `Papers.arxiv_2507_04700.supportingSet_hilbert_p2`,
   `Papers.arxiv_2507_04700.rightGateaux_hilbert_p2`,
-  `Papers.arxiv_2507_04700.leftGateaux_hilbert_p2` (Corollary 3.8):
+  `Papers.arxiv_2507_04700.isGreatest_rightGateaux_hilbert_p2`,
+  `Papers.arxiv_2507_04700.leftGateaux_hilbert_p2`,
+  `Papers.arxiv_2507_04700.isLeast_leftGateaux_hilbert_p2` (Corollary 3.8):
   Hilbert space `p = 2` subdifferential and one-sided Gâteaux derivatives.
 * `Papers.arxiv_2507_04700.isBirkhoffOrthogonal_hilbert_p2_iff` (Corollary 3.9):
   Hilbert space `p = 2` Birkhoff–James orthogonality to a subspace `V ≤ Z`.
@@ -46,7 +48,8 @@ Read against `subdiff.tex` (Section 3, lines 396–466):
 * Lines 418–425: `isBirkhoffOrthogonal_coord_iff`.
 * Lines 429–436: `isBirkhoffOrthogonal_subspace_p2_iff`.
 * Lines 440–455: `supportingSet_hilbert_p2`, `rightGateaux_hilbert_p2`,
-  `leftGateaux_hilbert_p2`.
+  `isGreatest_rightGateaux_hilbert_p2`, `leftGateaux_hilbert_p2`,
+  `isLeast_leftGateaux_hilbert_p2`.
 * Lines 458–465: `isBirkhoffOrthogonal_hilbert_p2_iff`.
 
 ## Formalization notes
@@ -68,7 +71,7 @@ section OrthogonalityAndHilbert
 variable (𝕜 : Type*) [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
   [NormedSpace.IsNumericalRadiusNorm 𝕜 X] {d : ℕ} {p : ℝ} [Fact (1 < p)]
 
-/-- **Corollary 3.5 (`\label{cor-05}`, Birkhoff–James orthogonality to a subspace)**:
+/-- **Corollary 3.5 (Birkhoff–James orthogonality to a subspace)**:
 When `dim X < ∞`, `V ≤ JointNumRadTuple 𝕜 X d p`, and `T ∉ V`, `w_p(T + S) ≥ w_p(T)` for all
 `S ∈ V` if and only if there exist `n`, `t_j > 0` with `∑ t_j = 1`, `x_j ∈ E_X`, `x_j* ∈ E_{X*}`,
 and `(x_j, x_j*) ∈ M_{w_p}(T)` such that
@@ -227,7 +230,7 @@ theorem isBirkhoffOrthogonal_subspace_iff [FiniteDimensional 𝕜 X] [Nontrivial
       _ = 1 * ‖T + S‖ := by rw [hf_supp.1]
       _ = ‖T + S‖ := one_mul _
 
-/-- **Corollary 3.6 (`\label{cor-09}`, coordinate-wise scalar perturbation orthogonality)**:
+/-- **Corollary 3.6 (coordinate-wise scalar perturbation orthogonality)**:
 When `dim X < ∞` and `T ∉ { (λ_1 S_1, ..., λ_d S_d) | λ ∈ 𝕜^d }`, `w_p(T + λ S) ≥ w_p(T)` for
 all `λ : Fin d → 𝕜` if and only if for every `1 ≤ i ≤ d`,
 `∑_{j=1}^n t_j conj(x_j*(T_i x_j)) |x_j*(T_i x_j)|^{p-2} x_j*(S_i x_j) = 0`. -/
@@ -297,7 +300,7 @@ theorem isBirkhoffOrthogonal_coord_iff [FiniteDimensional 𝕜 X] [Nontrivial X]
       ring
     rw [hterm, horth i, mul_zero]
 
-/-- **Corollary 3.7 (`\label{cor-07}`, Birkhoff–James orthogonality to a subspace for `p = 2`)**. -/
+/-- **Corollary 3.7 (Birkhoff–James orthogonality to a subspace for `p = 2`)**. -/
 theorem isBirkhoffOrthogonal_subspace_p2_iff [FiniteDimensional 𝕜 X] [Nontrivial X] [NeZero d]
     (V : Submodule 𝕜 (JointNumRadTuple 𝕜 X d 2))
     {T : JointNumRadTuple 𝕜 X d 2} (hTV : T ∉ V) :
@@ -443,7 +446,7 @@ private lemma hilbert_unit_mem_extreme {H : Type*} [NormedAddCommGroup H]
     rwa [smul_smul, smul_smul, h1, one_smul, one_smul] at hmul
   exact ⟨hy_unit, hyStar_unit⟩
 
-/-- **Corollary 3.8 (`\label{cor-04}`, Hilbert space `p = 2` subdifferential)**:
+/-- **Corollary 3.8 (Hilbert space `p = 2` subdifferential)**:
 For a finite-dimensional inner product space `H` and `T ≠ 0` in `(L(H)^d, w_2(·))`,
 `J_{w_2}(T) = co { w_2(T)^{-1} (⟪T_1 x, x⟫ (innerSL 𝕜 x) ⊗ x, ..., ⟪T_d x, x⟫ (innerSL 𝕜 x) ⊗ x) }`,
 where `⟪T_i x, x⟫ = conj(⟪x, T_i x⟫) = conj((innerSL 𝕜 x)(T_i x))`. -/
@@ -542,7 +545,7 @@ private lemma hilbert_p2_re_image_eq {H : Type*} [NormedAddCommGroup H]
       rw [star_mul, RCLike.star_def, inner_conj_symm, mul_comm]
     rw [← hst, RCLike.star_def, RCLike.conj_re]
 
-/-- **Corollary 3.8 (`\label{cor-04}`, Hilbert space `p = 2` right-hand Gâteaux derivative)**. -/
+/-- **Corollary 3.8 (Hilbert space `p = 2` right-hand Gâteaux derivative)**. -/
 theorem rightGateaux_hilbert_p2 {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace 𝕜 H] [NormedSpace.IsNumericalRadiusNorm 𝕜 H]
     [FiniteDimensional 𝕜 H] [Nontrivial H] [NeZero d]
@@ -558,7 +561,23 @@ theorem rightGateaux_hilbert_p2 {H : Type*} [NormedAddCommGroup H]
   dsimp only at himg
   exact rightGateaux_eq_mul_sSup_of_image_eq 𝕜 hT (inv_pos.mpr hT_pos) himg
 
-/-- **Corollary 3.8 (`\label{cor-04}`, Hilbert space `p = 2` left-hand Gâteaux derivative)**. -/
+/-- **Corollary 3.8 (attainment of Hilbert space `p = 2` right-hand Gâteaux
+derivative)**. -/
+theorem isGreatest_rightGateaux_hilbert_p2 {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace 𝕜 H] [NormedSpace.IsNumericalRadiusNorm 𝕜 H]
+    [FiniteDimensional 𝕜 H] [Nontrivial H] [NeZero d]
+    {T : JointNumRadTuple 𝕜 H d 2} (hT : T ≠ 0) (S : JointNumRadTuple 𝕜 H d 2) :
+    let _ : Fact (1 < (2 : ℝ)) := ⟨by norm_num⟩
+    IsGreatest ((‖T‖⁻¹ * ·) '' {μ | ∃ (x : H) (_hx : ‖x‖ = 1),
+      lpNorm 2 (fun i : Fin d ↦ ⟪T.toTuple i x, x⟫_𝕜) = ‖T‖ ∧
+      μ = ∑ i : Fin d, RCLike.re (star ⟪T.toTuple i x, x⟫_𝕜 * ⟪S.toTuple i x, x⟫_𝕜)})
+      (rightGateaux 𝕜 T S) := by
+  intro _
+  have himg := hilbert_p2_re_image_eq 𝕜 hT S
+  dsimp only at himg
+  exact isGreatest_of_image_eq 𝕜 hT himg
+
+/-- **Corollary 3.8 (Hilbert space `p = 2` left-hand Gâteaux derivative)**. -/
 theorem leftGateaux_hilbert_p2 {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace 𝕜 H] [NormedSpace.IsNumericalRadiusNorm 𝕜 H]
     [FiniteDimensional 𝕜 H] [Nontrivial H] [NeZero d]
@@ -574,7 +593,23 @@ theorem leftGateaux_hilbert_p2 {H : Type*} [NormedAddCommGroup H]
   dsimp only at himg
   exact leftGateaux_eq_mul_sInf_of_image_eq 𝕜 hT (inv_pos.mpr hT_pos) himg
 
-/-- **Corollary 3.9 (`\label{cor-08}`, Birkhoff–James orthogonality to a subspace in a Hilbert
+/-- **Corollary 3.8 (attainment of Hilbert space `p = 2` left-hand Gâteaux
+derivative)**. -/
+theorem isLeast_leftGateaux_hilbert_p2 {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace 𝕜 H] [NormedSpace.IsNumericalRadiusNorm 𝕜 H]
+    [FiniteDimensional 𝕜 H] [Nontrivial H] [NeZero d]
+    {T : JointNumRadTuple 𝕜 H d 2} (hT : T ≠ 0) (S : JointNumRadTuple 𝕜 H d 2) :
+    let _ : Fact (1 < (2 : ℝ)) := ⟨by norm_num⟩
+    IsLeast ((‖T‖⁻¹ * ·) '' {μ | ∃ (x : H) (_hx : ‖x‖ = 1),
+      lpNorm 2 (fun i : Fin d ↦ ⟪T.toTuple i x, x⟫_𝕜) = ‖T‖ ∧
+      μ = ∑ i : Fin d, RCLike.re (star ⟪T.toTuple i x, x⟫_𝕜 * ⟪S.toTuple i x, x⟫_𝕜)})
+      (leftGateaux 𝕜 T S) := by
+  intro _
+  have himg := hilbert_p2_re_image_eq 𝕜 hT S
+  dsimp only at himg
+  exact isLeast_of_image_eq 𝕜 hT himg
+
+/-- **Corollary 3.9 (Birkhoff–James orthogonality to a subspace in a Hilbert
 space for `p = 2`)**: When `dim H < ∞`, `V ≤ JointNumRadTuple 𝕜 H d 2`, and `T ∉ V`,
 `w_2(T + S) ≥ w_2(T)` for all `S ∈ V` if and only if there exist `n`, `t_j > 0` with `∑ t_j = 1`,
 and unit vectors `x_j ∈ S_H` with `(∑_i |⟪T_i x_j, x_j⟫|^2)^{1/2} = w_2(T)` such that

@@ -14,26 +14,25 @@ module
 public import Papers.arxiv_2505_11284.CutCorrection
 
 /-!
-# Section 4 Length Estimates and Non-Minimality (`thm:non-minimality`)
+# Section 4 Length Estimates and Non-Minimality (Theorem 1.2)
 
-Formalizes the length estimates and **Theorem 1.2** (`\label{thm:non-minimality}`,
-`main.tex:122–125, 133–137, 753–806`) of `arXiv:2505.11284`, proving that when `4 * a + 4 < b` and
-`α ≡ 1` on `(-1, 1)`, the abnormal curve `γ(t) = (0, t, 0)` admits strictly shorter `L²`-competing
-curves on `[0, ε]` for every `ε ∈ (0, 1)` and is therefore not locally a sub-Riemannian geodesic:
+Formalizes the length estimates and **Theorem 1.2** (`main.tex:122–125, 133–137, 753–806`)
+of `arXiv:2505.11284`, proving that when `4 * a + 4 < b` and `α ≡ 1` on `(-1, 1)`, the
+abnormal curve `γ(t) = (0, t, 0)` admits strictly shorter `L²`-competing curves on `[0, ε]`
+for every `ε ∈ (0, 1)` and is therefore not locally a sub-Riemannian geodesic:
 
 1. **Erratum counterexample (`main.tex:772`)**:
    `Papers.«arxiv-2505.11284».not_cut_integrand_le_three_fourths_at_zero` refutes the literal
    `3 / 4` integrand upper bound on `t ∈ (1, 3 / 2)` at `a = 0`, `α ≡ 1`, `h = 1 / 4`, `ρ = 1 / 8`
    (evaluated at `t = 11 / 8`).
-2. **Sharp length bounds (`\label{eq:lenk}`, `\label{eq:stima_L_k}`, `\label{eq:lengamma}`,
-   `\label{eq:square}`)**:
+2. **Sharp length bounds (Eq. (4.15), Eq. (4.16), Eq. (4.17), Eq. (4.18))**:
    `Papers.«arxiv-2505.11284».subRiemannianLengthOn_cutRectHorizCurve_cut_le` (valid for all
    `a : ℕ`, using `(2 - t) * t ^ a ≥ 1 / 2` and `√(1 + x) ≤ 1 + x / 2` for `x ≥ -1`),
    `Papers.«arxiv-2505.11284».subRiemannianLengthOn_cutRectHorizCurve_mid_eq`,
    `Papers.«arxiv-2505.11284».subRiemannianLengthOn_cutRectHorizCurve_rect_le`,
    `Papers.«arxiv-2505.11284».subRiemannianLengthOn_cutRectHorizCurve_total_le`, and
    `Papers.«arxiv-2505.11284».subRiemannianLengthOn_reparam_unit`.
-3. **Theorem 1.2 (`\label{thm:non-minimality}`)**:
+3. **Theorem 1.2**:
    `Papers.«arxiv-2505.11284».exists_shorter_competingCurve_modelGamma`,
    `Papers.«arxiv-2505.11284».not_isLocallySubRiemannianGeodesicOn_modelGamma`, and the
    `(b = 10, a = 1)` specialization
@@ -53,10 +52,8 @@ curves on `[0, ε]` for every `ε ∈ (0, 1)` and is therefore not locally a sub
 
 ## Source correspondence
 
-- `main.tex`: Section 1 (`\label{thm:non-minimality}`,
-  `main.tex:122–125, 133–137`) and Section 4 (`\label{eq:lenk}`, `\label{eq:stima_L_k}`,
-  `\label{eq:lengamma}`, `\label{eq:square}`, `\label{eq:first_estimates_total_length}`,
-  `main.tex:753–806`).
+- `main.tex`: Section 1 (Theorem 1.2, `main.tex:122–125, 133–137`) and Section 4
+  (Eq. (4.15), Eq. (4.16), Eq. (4.17), Eq. (4.18), Eq. (4.19), `main.tex:753–806`).
 -/
 
 public section

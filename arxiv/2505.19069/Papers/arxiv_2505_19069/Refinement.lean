@@ -13,7 +13,9 @@ module
 public import Mathlib.Logic.Relation
 public import Papers.arxiv_2505_19069.Defs
 import Mathlib.Basic.Finite.Prod
+import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Nat.Nth
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Tactic.Push
@@ -47,6 +49,10 @@ This module proves the main theoretical results of:
 - `coupledFDCheck_sound`, `coupledFDCheck_complete`, and
   `coupledFDCheck_iff_failureDivergenceRefines`: Soundness and completeness of the coupled
   state-space exploration criterion underlying Algorithm 1 (`alg:algB`, `main.tex:697-754`).
+- `isDivergentBool`, `alg1PairOK`, `alg1DFS`, `alg1DFS_eq_none_iff_coupledFDCheck`,
+  `alg1DFS_sound`, and `alg1DFS_counterexample_spec`: Computable, counterexample-producing DFS
+  formalization of Algorithm 1 (`alg:algB`, `main.tex:697-754`), proved equivalent to
+  `CoupledFDCheck` and sound for producing finite counterexample trace pairs `(t_c, t_a)`.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -575,8 +581,7 @@ theorem coupledStep_iff (r : EventMapping E_C E_A)
     (A : Machine S_A E_A) (C : Machine S_C E_C) (p q : S_C × S_A) :
     CoupledStep r A C p q ↔
       (∃ e_c ∈ r.newEvents, C.Tr p.1 e_c q.1 ∧ q.2 = p.2) ∨
-      (∃ e_c e_a, r.eventMap e_c = some e_a ∧ C.Tr p.1 e_c q.1 ∧ A.Tr p.2 e_a q.2) :=
-  Iff.rfl
+      (∃ e_c e_a, r.eventMap e_c = some e_a ∧ C.Tr p.1 e_c q.1 ∧ A.Tr p.2 e_a q.2) := by rfl
 
 /-- The set of state pairs `(s_c, s_a)` reachable from `(c₀, a₀)` via coupled transitions
 (`alg:algB`, `main.tex:697-754`). -/
@@ -589,8 +594,7 @@ def CoupledReachable (r : EventMapping E_C E_A)
 theorem mem_coupledReachable_iff (r : EventMapping E_C E_A)
     (A : Machine S_A E_A) (C : Machine S_C E_C) (c₀ : S_C) (a₀ : S_A) (p : S_C × S_A) :
     p ∈ CoupledReachable r A C c₀ a₀ ↔
-      Relation.ReflTransGen (CoupledStep r A C) (c₀, a₀) p :=
-  Iff.rfl
+      Relation.ReflTransGen (CoupledStep r A C) (c₀, a₀) p := by rfl
 
 /-- Termination bound for Algorithm 1 (`main.tex:686`): when both `S_C` and `S_A` are finite, the
 set of coupled reachable state pairs explored by the seen-set recursion is finite. -/
@@ -598,7 +602,7 @@ theorem coupledReachable_finite [Finite S_A] [Finite S_C]
     (r : EventMapping E_C E_A) (A : Machine S_A E_A) (C : Machine S_C E_C)
     (c₀ : S_C) (a₀ : S_A) :
     (CoupledReachable r A C c₀ a₀).Finite :=
-  Set.toFinite _
+  Set.toFinite (CoupledReachable r A C c₀ a₀)
 
 /-- The mathematical pair-level failure-divergence check performed over all coupled reachable
 pairs `(s_c, s_a)` in Algorithm 1 (`alg:algB`, `main.tex:697-754`, with the corrected refusal
@@ -622,8 +626,7 @@ theorem coupledFDCheck_iff (r : EventMapping E_C E_A)
         (∀ e_c e_a s_c', r.eventMap e_c = some e_a → C.Tr s_c e_c s_c' →
           ∃ s_a', A.Tr s_a e_a s_a') ∧
         (s_c ∈ C.stable r.newEvents → r.absRefusal (C.refusal s_c) = A.refusal s_a) ∧
-        (s_c ∉ C.stable r.newEvents → s_c ∉ C.divergence r.newEvents) :=
-  Iff.rfl
+        (s_c ∉ C.stable r.newEvents → s_c ∉ C.divergence r.newEvents) := by rfl
 
 /-- Every coupled reachable pair `(s_c, s_a)` is witnessed by a concrete trace `π` and its
 concealed-and-renamed abstract trace `τ_{C,A}(π)`. -/
@@ -785,5 +788,658 @@ theorem coupledFDCheck_iff_failureDivergenceRefines [Finite S_C]
     simp only [Set.mem_empty_iff_false, iff_false]
     exact hnodiv s (hreach_all s)
   · exact coupledFDCheck_complete hdet hinitC hinitA
+
+/-! ### Executable Counterexample-Producing DFS for Algorithm 1 (`alg:algB`) -/
+
+/-- One-step `newEvents`-reachability list from state `s` using explicit event and state lists. -/
+private def newStepList (r : EventMapping E_C E_A) (C : Machine S_C E_C)
+    [∀ s e s', Decidable (C.Tr s e s')]
+    (eventsC : List E_C) (statesC : List S_C) (s : S_C) : List S_C :=
+  statesC.filter fun s' ↦
+    eventsC.any fun e ↦ (r.eventMap e).isNone && decide (C.Tr s e s')
+
+private theorem mem_newStepList_iff {r : EventMapping E_C E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C}
+    (hev : ∀ e, e ∈ eventsC) (hst : ∀ s, s ∈ statesC) (s s' : S_C) :
+    s' ∈ newStepList r C eventsC statesC s ↔ ∃ e ∈ r.newEvents, C.Tr s e s' := by
+  simp only [newStepList, List.mem_filter, List.any_eq_true, Bool.and_eq_true,
+    Option.isNone_iff_eq_none, decide_eq_true_eq, hst s', true_and]
+  constructor
+  · rintro ⟨e, _, he, htr⟩
+    exact ⟨e, (r.mem_newEvents_iff e).mpr he, htr⟩
+  · rintro ⟨e, he, htr⟩
+    exact ⟨e, hev e, (r.mem_newEvents_iff e).mp he, htr⟩
+
+/-- Depth-first worklist loop checking whether `target` can reach itself via a nonempty
+`newEvents`-path. -/
+private def divDFSLoop [Fintype S_C] [DecidableEq S_C]
+    (r : EventMapping E_C E_A) (C : Machine S_C E_C)
+    [∀ s e s', Decidable (C.Tr s e s')]
+    (eventsC : List E_C) (statesC : List S_C)
+    (target : S_C) (seen : Finset S_C) (stack : List S_C) : Bool :=
+  match stack with
+  | [] => false
+  | s :: rest =>
+    if s = target then true
+    else if hmem : s ∈ seen then
+      divDFSLoop r C eventsC statesC target seen rest
+    else
+      let _ := hmem
+      divDFSLoop r C eventsC statesC target (insert s seen)
+        (newStepList r C eventsC statesC s ++ rest)
+termination_by (Fintype.card S_C - seen.card, stack.length)
+decreasing_by
+  · exact Prod.Lex.right _ (Nat.lt_succ_self _)
+  · apply Prod.Lex.left
+    have hlt : seen.card < (insert s seen).card :=
+      Finset.card_lt_card (Finset.ssubset_insert hmem)
+    have hle : (insert s seen).card ≤ Fintype.card S_C := Finset.card_le_univ _
+    omega
+
+/-- Computable divergence check: returns `true` iff `s ∈ C.divergence r.newEvents`. -/
+def isDivergentBool [Fintype S_C] [DecidableEq S_C]
+    (r : EventMapping E_C E_A) (C : Machine S_C E_C)
+    [∀ s e s', Decidable (C.Tr s e s')]
+    (eventsC : List E_C) (statesC : List S_C) (s : S_C) : Bool :=
+  divDFSLoop r C eventsC statesC s ∅ (newStepList r C eventsC statesC s)
+
+private theorem mTr_of_transGen_newStep {r : EventMapping E_C E_A} {C : Machine S_C E_C}
+    {s t : S_C}
+    (h : Relation.TransGen (fun u v ↦ ∃ e ∈ r.newEvents, C.Tr u e v) s t) :
+    ∃ σ : List E_C, σ ≠ [] ∧ (∀ e ∈ σ, e ∈ r.newEvents) ∧ C.MTr s σ t := by
+  induction h with
+  | single hstep =>
+    obtain ⟨e, he, htr⟩ := hstep
+    exact ⟨[e], List.cons_ne_nil _ _, fun x hx ↦ (List.mem_singleton.mp hx) ▸ he,
+      LTS.MTr.single _ htr⟩
+  | tail _ hstep ih =>
+    obtain ⟨σ, _, hmem, hmtr⟩ := ih
+    obtain ⟨e, he, htr⟩ := hstep
+    refine ⟨σ ++ [e], List.append_ne_nil_of_right_ne_nil _ (List.cons_ne_nil _ _),
+      fun x hx ↦ ?_, hmtr.stepR _ htr⟩
+    rcases List.mem_append.mp hx with h1 | h2
+    · exact hmem x h1
+    · exact (List.mem_singleton.mp h2) ▸ he
+
+private theorem divDFSLoop_sound [Fintype S_C] [DecidableEq S_C]
+    {r : EventMapping E_C E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C}
+    (hev : ∀ e, e ∈ eventsC) (hst : ∀ s, s ∈ statesC)
+    (target : S_C) (seen : Finset S_C) (stack : List S_C)
+    (hreach : ∀ u ∈ stack,
+      Relation.TransGen (fun x y ↦ ∃ e ∈ r.newEvents, C.Tr x e y) target u)
+    (hres : divDFSLoop r C eventsC statesC target seen stack = true) :
+    target ∈ C.divergence r.newEvents := by
+  match stack with
+  | [] => simp [divDFSLoop] at hres
+  | s :: rest =>
+    rw [divDFSLoop] at hres
+    by_cases heq : s = target
+    · subst heq
+      obtain ⟨σ, hne, hmem', hmtr⟩ := mTr_of_transGen_newStep (hreach s List.mem_cons_self)
+      exact (C.mem_divergence_iff r.newEvents s).mpr ⟨σ, hne, hmem', hmtr⟩
+    · simp only [heq, ↓reduceIte] at hres
+      by_cases hmem : s ∈ seen
+      · simp only [hmem, ↓reduceDIte] at hres
+        exact divDFSLoop_sound hev hst target seen rest
+          (fun u hu ↦ hreach u (List.mem_cons_of_mem _ hu)) hres
+      · simp only [hmem, ↓reduceDIte] at hres
+        refine divDFSLoop_sound hev hst target (insert s seen)
+          (newStepList r C eventsC statesC s ++ rest) (fun u hu ↦ ?_) hres
+        rcases List.mem_append.mp hu with hnew | hrest
+        · have hs := hreach s List.mem_cons_self
+          have hstep := (mem_newStepList_iff hev hst s u).mp hnew
+          exact Relation.TransGen.tail hs hstep
+        · exact hreach u (List.mem_cons_of_mem _ hrest)
+termination_by (Fintype.card S_C - seen.card, stack.length)
+decreasing_by
+  · exact Prod.Lex.right _ (Nat.lt_succ_self _)
+  · apply Prod.Lex.left
+    have hlt : seen.card < (insert s seen).card :=
+      Finset.card_lt_card (Finset.ssubset_insert hmem)
+    have hle : (insert s seen).card ≤ Fintype.card S_C := Finset.card_le_univ _
+    omega
+
+private theorem reflTransGen_mem_of_closed {α : Type*} {Step : α → α → Prop}
+    {S : Finset α} (hclosed : ∀ u ∈ S, ∀ v, Step u v → v ∈ S)
+    {x y : α} (hx : x ∈ S) (hpath : Relation.ReflTransGen Step x y) : y ∈ S := by
+  induction hpath with
+  | refl => exact hx
+  | tail _ hstep ih => exact hclosed _ ih _ hstep
+
+private theorem divDFSLoop_complete_aux [Fintype S_C] [DecidableEq S_C]
+    {r : EventMapping E_C E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C}
+    (hev : ∀ e, e ∈ eventsC) (hst : ∀ s, s ∈ statesC)
+    (target : S_C) (seen : Finset S_C) (stack : List S_C)
+    (hclosed : ∀ u ∈ seen, u ≠ target ∧
+      ∀ v, (∃ e ∈ r.newEvents, C.Tr u e v) → v ∈ seen ∨ v ∈ stack)
+    (hres : divDFSLoop r C eventsC statesC target seen stack = false) :
+    ∀ y, (y ∈ seen ∨ y ∈ stack) →
+      ¬ Relation.ReflTransGen (fun x z ↦ ∃ e ∈ r.newEvents, C.Tr x e z) y target := by
+  match stack with
+  | [] =>
+    intro y hy hpath
+    have hy_seen : y ∈ seen := by
+      rcases hy with h | h
+      · exact h
+      · simp at h
+    have hcl : ∀ u ∈ seen, ∀ v,
+        (∃ e ∈ r.newEvents, C.Tr u e v) → v ∈ seen := by
+      intro u hu v hv
+      rcases (hclosed u hu).2 v hv with h1 | h2
+      · exact h1
+      · simp at h2
+    exact (hclosed target (reflTransGen_mem_of_closed hcl hy_seen hpath)).1 rfl
+  | s :: rest =>
+    rw [divDFSLoop] at hres
+    by_cases heq : s = target
+    · simp only [heq, ↓reduceIte] at hres
+      cases hres
+    · simp only [heq, ↓reduceIte] at hres
+      by_cases hmem : s ∈ seen
+      · simp only [hmem, ↓reduceDIte] at hres
+        have hclosed' : ∀ u ∈ seen, u ≠ target ∧
+            ∀ v, (∃ e ∈ r.newEvents, C.Tr u e v) → v ∈ seen ∨ v ∈ rest := by
+          intro u hu
+          refine ⟨(hclosed u hu).1, fun v hv ↦ ?_⟩
+          rcases (hclosed u hu).2 v hv with h1 | h2
+          · exact Or.inl h1
+          · rcases List.mem_cons.mp h2 with rfl | hr
+            · exact Or.inl hmem
+            · exact Or.inr hr
+        have ih := divDFSLoop_complete_aux hev hst target seen rest hclosed' hres
+        intro y hy
+        apply ih y
+        rcases hy with h1 | h2
+        · exact Or.inl h1
+        · rcases List.mem_cons.mp h2 with rfl | hr
+          · exact Or.inl hmem
+          · exact Or.inr hr
+      · simp only [hmem, ↓reduceDIte] at hres
+        have hclosed' : ∀ u ∈ insert s seen, u ≠ target ∧
+            ∀ v, (∃ e ∈ r.newEvents, C.Tr u e v) →
+              v ∈ insert s seen ∨ v ∈ newStepList r C eventsC statesC s ++ rest := by
+          intro u hu
+          rcases Finset.mem_insert.mp hu with rfl | hu_seen
+          · refine ⟨heq, fun v hv ↦ Or.inr ?_⟩
+            exact List.mem_append_left _ ((mem_newStepList_iff hev hst u v).mpr hv)
+          · refine ⟨(hclosed u hu_seen).1, fun v hv ↦ ?_⟩
+            rcases (hclosed u hu_seen).2 v hv with h1 | h2
+            · exact Or.inl (Finset.mem_insert_of_mem h1)
+            · rcases List.mem_cons.mp h2 with rfl | hr
+              · exact Or.inl (Finset.mem_insert_self _ _)
+              · exact Or.inr (List.mem_append_right _ hr)
+        have ih := divDFSLoop_complete_aux hev hst target (insert s seen)
+          (newStepList r C eventsC statesC s ++ rest) hclosed' hres
+        intro y hy
+        apply ih y
+        rcases hy with h1 | h2
+        · exact Or.inl (Finset.mem_insert_of_mem h1)
+        · rcases List.mem_cons.mp h2 with rfl | hr
+          · exact Or.inl (Finset.mem_insert_self _ _)
+          · exact Or.inr (List.mem_append_right _ hr)
+termination_by (Fintype.card S_C - seen.card, stack.length)
+decreasing_by
+  · exact Prod.Lex.right _ (Nat.lt_succ_self _)
+  · apply Prod.Lex.left
+    have hlt : seen.card < (insert s seen).card :=
+      Finset.card_lt_card (Finset.ssubset_insert hmem)
+    have hle : (insert s seen).card ≤ Fintype.card S_C := Finset.card_le_univ _
+    omega
+
+/-- `isDivergentBool` returns `true` iff `s` is divergent (`s ∈ C.divergence r.newEvents`). -/
+theorem isDivergentBool_eq_true_iff [Fintype S_C] [DecidableEq S_C]
+    {r : EventMapping E_C E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C}
+    (hev : ∀ e, e ∈ eventsC) (hst : ∀ s, s ∈ statesC) (s : S_C) :
+    isDivergentBool r C eventsC statesC s = true ↔ s ∈ C.divergence r.newEvents := by
+  constructor
+  · intro h
+    refine divDFSLoop_sound hev hst s ∅ (newStepList r C eventsC statesC s) ?_ h
+    intro u hu
+    exact Relation.TransGen.single ((mem_newStepList_iff hev hst s u).mp hu)
+  · intro hdiv
+    by_contra hfalse
+    have hres : divDFSLoop r C eventsC statesC s ∅ (newStepList r C eventsC statesC s) = false :=
+      Bool.eq_false_iff.mpr hfalse
+    have hno := divDFSLoop_complete_aux hev hst s ∅ (newStepList r C eventsC statesC s)
+      (fun u hu ↦ absurd hu (Finset.notMem_empty u)) hres
+    rw [C.mem_divergence_iff] at hdiv
+    obtain ⟨σ, hne, hmem, hmtr⟩ := hdiv
+    cases σ with
+    | nil => exact hne rfl
+    | cons e es =>
+      rw [LTS.MTr.cons_iff] at hmtr
+      obtain ⟨s₁, htr, hmtr'⟩ := hmtr
+      have hs₁_in : s₁ ∈ newStepList r C eventsC statesC s :=
+        (mem_newStepList_iff hev hst s s₁).mpr ⟨e, hmem e List.mem_cons_self, htr⟩
+      have hmem_es : ∀ x ∈ es, x ∈ r.newEvents :=
+        fun x hx ↦ hmem x (List.mem_cons_of_mem _ hx)
+      have hpath : Relation.ReflTransGen (fun x z ↦ ∃ e' ∈ r.newEvents, C.Tr x e' z) s₁ s := by
+        clear hne htr hmem hs₁_in hno hres hfalse
+        induction es generalizing s₁ with
+        | nil =>
+          obtain rfl := hmtr'.nil_eq
+          exact Relation.ReflTransGen.refl
+        | cons e₂ es₂ ih =>
+          rw [LTS.MTr.cons_iff] at hmtr'
+          obtain ⟨s₂, htr₂, hmtr₂⟩ := hmtr'
+          exact Relation.ReflTransGen.head
+            ⟨e₂, hmem_es e₂ List.mem_cons_self, htr₂⟩
+            (ih s₂ hmtr₂ (fun x hx ↦ hmem_es x (List.mem_cons_of_mem _ hx)))
+      exact hno s₁ (Or.inr hs₁_in) hpath
+
+/-- Computable pair-level check performed at each visited pair `(s_c, s_a)` in Algorithm 1
+(`alg:algB`, `main.tex:697-754`, incorporating the refusal-set and non-divergence repairs). -/
+def alg1PairOK [Fintype S_A] [Fintype E_A] [Fintype S_C] [Fintype E_C]
+    [DecidableEq E_A] [DecidableEq S_C]
+    (r : EventMapping E_C E_A) (A : Machine S_A E_A) (C : Machine S_C E_C)
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    (eventsC : List E_C) (statesC : List S_C) (p : S_C × S_A) : Bool :=
+  decide (
+    (∀ e_c : E_C, ∀ e_a : E_A, r.eventMap e_c = some e_a →
+      (∃ s_c', C.Tr p.1 e_c s_c') → ∃ s_a', A.Tr p.2 e_a s_a') ∧
+    ((∀ e_c : E_C, r.eventMap e_c = none → ∀ s_c', ¬ C.Tr p.1 e_c s_c') →
+      ∀ y : E_A, (∀ e_c : E_C, r.eventMap e_c = some y → ∀ s_c', ¬ C.Tr p.1 e_c s_c') ↔
+        (∀ s_a', ¬ A.Tr p.2 y s_a')) ∧
+    ((¬ ∀ e_c : E_C, r.eventMap e_c = none → ∀ s_c', ¬ C.Tr p.1 e_c s_c') →
+      isDivergentBool r C eventsC statesC p.1 = false))
+
+private theorem alg1PairOK_eq_true_iff [Fintype S_A] [Fintype E_A] [Fintype S_C] [Fintype E_C]
+    [DecidableEq E_A] [DecidableEq S_C]
+    {r : EventMapping E_C E_A} {A : Machine S_A E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C}
+    (hev : ∀ e, e ∈ eventsC) (hst : ∀ s, s ∈ statesC) (p : S_C × S_A) :
+    alg1PairOK r A C eventsC statesC p = true ↔
+      (∀ e_c e_a s_c', r.eventMap e_c = some e_a → C.Tr p.1 e_c s_c' →
+        ∃ s_a', A.Tr p.2 e_a s_a') ∧
+      (p.1 ∈ C.stable r.newEvents → r.absRefusal (C.refusal p.1) = A.refusal p.2) ∧
+      (p.1 ∉ C.stable r.newEvents → p.1 ∉ C.divergence r.newEvents) := by
+  rw [alg1PairOK, decide_eq_true_eq]
+  have hstab_iff :
+      p.1 ∈ C.stable r.newEvents ↔
+        ∀ e_c : E_C, r.eventMap e_c = none → ∀ s_c', ¬ C.Tr p.1 e_c s_c' := by
+    rw [C.mem_stable_iff]
+    simp_rw [r.mem_newEvents_iff]
+  have href_iff :
+      r.absRefusal (C.refusal p.1) = A.refusal p.2 ↔
+        ∀ y : E_A,
+          (∀ e_c : E_C, r.eventMap e_c = some y → ∀ s_c', ¬ C.Tr p.1 e_c s_c') ↔
+            (∀ s_a', ¬ A.Tr p.2 y s_a') := by
+    rw [Set.ext_iff]
+    refine forall_congr' fun y ↦ ?_
+    rw [r.mem_absRefusal_iff, A.mem_refusal_iff]
+    simp_rw [C.mem_refusal_iff]
+  have hdiv_iff :
+      isDivergentBool r C eventsC statesC p.1 = false ↔ p.1 ∉ C.divergence r.newEvents := by
+    rw [Bool.eq_false_iff, ne_eq, isDivergentBool_eq_true_iff hev hst p.1]
+  have hstep_iff :
+      (∀ e_c : E_C, ∀ e_a : E_A, r.eventMap e_c = some e_a →
+        (∃ s_c', C.Tr p.1 e_c s_c') → ∃ s_a', A.Tr p.2 e_a s_a') ↔
+      (∀ e_c e_a s_c', r.eventMap e_c = some e_a → C.Tr p.1 e_c s_c' →
+        ∃ s_a', A.Tr p.2 e_a s_a') :=
+    ⟨fun h e_c e_a s_c' hm htr ↦ h e_c e_a hm ⟨s_c', htr⟩,
+     fun h e_c e_a hm ⟨s_c', htr⟩ ↦ h e_c e_a s_c' hm htr⟩
+  rw [hstep_iff, ← hstab_iff, ← href_iff, hdiv_iff]
+
+/-- Computable list of coupled successors `(s_c', s_a', t_c', t_a')` of `(s_c, s_a)` carrying
+extended concrete and abstract traces. -/
+private def coupledSuccs
+    (r : EventMapping E_C E_A) (A : Machine S_A E_A) (C : Machine S_C E_C)
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    (eventsC : List E_C) (statesC : List S_C) (statesA : List S_A)
+    (s_c : S_C) (s_a : S_A) (t_c : List E_C) (t_a : List E_A) :
+    List (S_C × S_A × List E_C × List E_A) :=
+  eventsC.flatMap fun e_c ↦
+    match r.eventMap e_c with
+    | none =>
+      (statesC.filter fun s_c' ↦ decide (C.Tr s_c e_c s_c')).map fun s_c' ↦
+        (s_c', s_a, t_c ++ [e_c], t_a)
+    | some e_a =>
+      (statesC.filter fun s_c' ↦ decide (C.Tr s_c e_c s_c')).flatMap fun s_c' ↦
+        (statesA.filter fun s_a' ↦ decide (A.Tr s_a e_a s_a')).map fun s_a' ↦
+          (s_c', s_a', t_c ++ [e_c], t_a ++ [e_a])
+
+private theorem coupledSuccs_sound
+    {r : EventMapping E_C E_A} {A : Machine S_A E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C} {statesA : List S_A}
+    {c₀ s_c s_c' : S_C} {a₀ s_a s_a' : S_A}
+    {t_c t_c' : List E_C} {t_a t_a' : List E_A}
+    (hmtrC : C.MTr c₀ t_c s_c) (hmtrA : A.MTr a₀ t_a s_a)
+    (hteq : t_a = r.concealRename t_c)
+    (hreach : (s_c, s_a) ∈ CoupledReachable r A C c₀ a₀)
+    (hmem : (s_c', s_a', t_c', t_a') ∈
+      coupledSuccs r A C eventsC statesC statesA s_c s_a t_c t_a) :
+    C.MTr c₀ t_c' s_c' ∧ A.MTr a₀ t_a' s_a' ∧ t_a' = r.concealRename t_c' ∧
+      (s_c', s_a') ∈ CoupledReachable r A C c₀ a₀ := by
+  simp only [coupledSuccs, List.mem_flatMap] at hmem
+  obtain ⟨e_c, _, hmem⟩ := hmem
+  cases hmap : r.eventMap e_c with
+  | none =>
+    rw [hmap] at hmem
+    simp only [List.mem_map, List.mem_filter, decide_eq_true_eq] at hmem
+    obtain ⟨u, ⟨_, htrC⟩, htuple⟩ := hmem
+    obtain ⟨rfl, rfl, rfl, rfl⟩ := Prod.mk.inj htuple
+    have he_new : e_c ∈ r.newEvents := (r.mem_newEvents_iff e_c).mpr hmap
+    have hstep : CoupledStep r A C (s_c, s_a) (u, s_a) := Or.inl ⟨e_c, he_new, htrC, rfl⟩
+    refine ⟨hmtrC.stepR _ htrC, hmtrA, ?_, Relation.ReflTransGen.tail hreach hstep⟩
+    rw [r.concealRename_append, r.concealRename_cons_new he_new, r.concealRename_nil,
+      List.append_nil, hteq]
+  | some e_a =>
+    rw [hmap] at hmem
+    obtain ⟨u, hu, hmem⟩ := List.mem_flatMap.mp hmem
+    simp only [List.mem_filter, decide_eq_true_eq] at hu
+    simp only [List.mem_map, List.mem_filter, decide_eq_true_eq] at hmem
+    obtain ⟨v, ⟨_, htrA⟩, htuple⟩ := hmem
+    simp only [Prod.mk.injEq] at htuple
+    rcases htuple with ⟨rfl, rfl, rfl, rfl⟩
+    have hstep : CoupledStep r A C (s_c, s_a) (u, v) := Or.inr ⟨e_c, e_a, hmap, hu.2, htrA⟩
+    refine ⟨hmtrC.stepR _ hu.2, hmtrA.stepR _ htrA, ?_, Relation.ReflTransGen.tail hreach hstep⟩
+    rw [r.concealRename_append, r.concealRename_cons_visible hmap, r.concealRename_nil, hteq]
+
+private theorem coupledSuccs_complete
+    {r : EventMapping E_C E_A} {A : Machine S_A E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C} {statesA : List S_A}
+    (hev : ∀ e, e ∈ eventsC) (hstC : ∀ s, s ∈ statesC) (hstA : ∀ s, s ∈ statesA)
+    {s_c : S_C} {s_a : S_A} (t_c : List E_C) (t_a : List E_A)
+    {q : S_C × S_A} (hstep : CoupledStep r A C (s_c, s_a) q) :
+    ∃ t_c' t_a', (q.1, q.2, t_c', t_a') ∈
+      coupledSuccs r A C eventsC statesC statesA s_c s_a t_c t_a := by
+  rcases hstep with ⟨e_c, he_new, htrC, heq⟩ | ⟨e_c, e_a, hmap, htrC, htrA⟩
+  · have hmap : r.eventMap e_c = none := (r.mem_newEvents_iff e_c).mp he_new
+    refine ⟨t_c ++ [e_c], t_a, ?_⟩
+    simp only [coupledSuccs, List.mem_flatMap]
+    refine ⟨e_c, hev e_c, ?_⟩
+    rw [hmap]
+    simp only [List.mem_map, List.mem_filter, decide_eq_true_eq]
+    exact ⟨q.1, ⟨hstC q.1, htrC⟩, by simp [heq]⟩
+  · refine ⟨t_c ++ [e_c], t_a ++ [e_a], ?_⟩
+    simp only [coupledSuccs, List.mem_flatMap]
+    refine ⟨e_c, hev e_c, ?_⟩
+    rw [hmap]
+    simp only [List.mem_flatMap, List.mem_map, List.mem_filter, decide_eq_true_eq]
+    exact ⟨q.1, ⟨hstC q.1, htrC⟩, q.2, ⟨hstA q.2, htrA⟩, rfl⟩
+
+/-- Worklist DFS implementing Algorithm 1 (`alg:algB`, `main.tex:697-754`): returns `none` when
+all coupled reachable pairs pass, or `some (t_c, t_a)` witnessing a counterexample trace pair. -/
+private def alg1DFSLoop [Fintype S_A] [Fintype E_A] [Fintype S_C] [Fintype E_C]
+    [DecidableEq S_A] [DecidableEq E_A] [DecidableEq S_C] [DecidableEq E_C]
+    (r : EventMapping E_C E_A) (A : Machine S_A E_A) (C : Machine S_C E_C)
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    (eventsC : List E_C) (statesC : List S_C) (statesA : List S_A)
+    (seen : Finset (S_C × S_A))
+    (stack : List (S_C × S_A × List E_C × List E_A)) :
+    Option (List E_C × List E_A) :=
+  match stack with
+  | [] => none
+  | (s_c, s_a, t_c, t_a) :: rest =>
+    if hmem : (s_c, s_a) ∈ seen then
+      alg1DFSLoop r A C eventsC statesC statesA seen rest
+    else
+      let _ := hmem
+      if alg1PairOK r A C eventsC statesC (s_c, s_a) then
+        let seen' := insert (s_c, s_a) seen
+        let succs := coupledSuccs r A C eventsC statesC statesA s_c s_a t_c t_a
+        alg1DFSLoop r A C eventsC statesC statesA seen' (succs ++ rest)
+      else
+        some (t_c, t_a)
+termination_by (Fintype.card (S_C × S_A) - seen.card, stack.length)
+decreasing_by
+  · exact Prod.Lex.right _ (Nat.lt_succ_self _)
+  · apply Prod.Lex.left
+    have hlt : seen.card < (insert (s_c, s_a) seen).card :=
+      Finset.card_lt_card (Finset.ssubset_insert hmem)
+    have hle : (insert (s_c, s_a) seen).card ≤ Fintype.card (S_C × S_A) :=
+      Finset.card_le_univ _
+    omega
+
+/-- Executable, counterexample-producing DFS for Algorithm 1 (`alg:algB`, `main.tex:697-754`,
+with the printed pseudocode slips repaired): returns `none` when `(c₀, a₀)` satisfies coupled
+failure-divergence refinement checking, or `some (t_c, t_a)` with a concrete/abstract
+counterexample trace pair. -/
+def alg1DFS [Fintype S_A] [Fintype E_A] [Fintype S_C] [Fintype E_C]
+    [DecidableEq S_A] [DecidableEq E_A] [DecidableEq S_C] [DecidableEq E_C]
+    (r : EventMapping E_C E_A) (A : Machine S_A E_A) (C : Machine S_C E_C)
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    (eventsC : List E_C) (statesC : List S_C) (statesA : List S_A)
+    (c₀ : S_C) (a₀ : S_A) : Option (List E_C × List E_A) :=
+  alg1DFSLoop r A C eventsC statesC statesA ∅ [(c₀, a₀, [], [])]
+
+private theorem alg1DFSLoop_eq_none_sound [Fintype S_A] [Fintype E_A] [Fintype S_C] [Fintype E_C]
+    [DecidableEq S_A] [DecidableEq E_A] [DecidableEq S_C] [DecidableEq E_C]
+    {r : EventMapping E_C E_A} {A : Machine S_A E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C} {statesA : List S_A}
+    (hev : ∀ e, e ∈ eventsC) (hstC : ∀ s, s ∈ statesC) (hstA : ∀ s, s ∈ statesA)
+    (c₀ : S_C) (a₀ : S_A) (seen : Finset (S_C × S_A))
+    (stack : List (S_C × S_A × List E_C × List E_A))
+    (hinit : (c₀, a₀) ∈ seen ∨ ∃ t_c t_a, (c₀, a₀, t_c, t_a) ∈ stack)
+    (hclosed : ∀ p ∈ seen,
+      alg1PairOK r A C eventsC statesC p = true ∧
+      ∀ q, CoupledStep r A C p q →
+        q ∈ seen ∨ ∃ t_c t_a, (q.1, q.2, t_c, t_a) ∈ stack)
+    (hres : alg1DFSLoop r A C eventsC statesC statesA seen stack = none) :
+    CoupledFDCheck r A C c₀ a₀ := by
+  match stack with
+  | [] =>
+    have h0 : (c₀, a₀) ∈ seen := by
+      rcases hinit with h | ⟨_, _, h⟩
+      · exact h
+      · simp at h
+    intro s_c s_a hreach
+    have hmem : (s_c, s_a) ∈ seen := by
+      have hgen : ∀ q, Relation.ReflTransGen (CoupledStep r A C) (c₀, a₀) q → q ∈ seen := by
+        intro q hq
+        induction hq with
+        | refl => exact h0
+        | tail _ hstep ihp =>
+          rcases (hclosed _ ihp).2 _ hstep with h1 | ⟨_, _, h2⟩
+          · exact h1
+          · simp at h2
+      exact hgen (s_c, s_a) hreach
+    exact (alg1PairOK_eq_true_iff hev hstC (s_c, s_a)).mp (hclosed _ hmem).1
+  | (s_c, s_a, t_c, t_a) :: rest =>
+    rw [alg1DFSLoop] at hres
+    by_cases hmem : (s_c, s_a) ∈ seen
+    · simp only [hmem, ↓reduceDIte] at hres
+      have hinit' : (c₀, a₀) ∈ seen ∨ ∃ t_c' t_a', (c₀, a₀, t_c', t_a') ∈ rest := by
+        rcases hinit with h | ⟨tc', ta', h⟩
+        · exact Or.inl h
+        · rcases List.mem_cons.mp h with heq | hr
+          · obtain ⟨rfl, rfl, _, _⟩ := Prod.mk.inj heq
+            exact Or.inl hmem
+          · exact Or.inr ⟨tc', ta', hr⟩
+      have hclosed' : ∀ p ∈ seen,
+          alg1PairOK r A C eventsC statesC p = true ∧
+          ∀ q, CoupledStep r A C p q →
+            q ∈ seen ∨ ∃ t_c' t_a', (q.1, q.2, t_c', t_a') ∈ rest := by
+        intro p hp
+        refine ⟨(hclosed p hp).1, fun q hq ↦ ?_⟩
+        rcases (hclosed p hp).2 q hq with h1 | ⟨tc', ta', h2⟩
+        · exact Or.inl h1
+        · rcases List.mem_cons.mp h2 with heq | hr
+          · obtain ⟨rfl, rfl, _, _⟩ := Prod.mk.inj heq
+            exact Or.inl hmem
+          · exact Or.inr ⟨tc', ta', hr⟩
+      exact alg1DFSLoop_eq_none_sound hev hstC hstA c₀ a₀ seen rest hinit' hclosed' hres
+    · simp only [hmem, ↓reduceDIte] at hres
+      by_cases hok : alg1PairOK r A C eventsC statesC (s_c, s_a) = true
+      · simp only [hok, ↓reduceIte] at hres
+        let seen' := insert (s_c, s_a) seen
+        let stack' := coupledSuccs r A C eventsC statesC statesA s_c s_a t_c t_a ++ rest
+        have hinit' : (c₀, a₀) ∈ seen' ∨ ∃ t_c' t_a', (c₀, a₀, t_c', t_a') ∈ stack' := by
+          rcases hinit with h | ⟨tc', ta', h⟩
+          · exact Or.inl (Finset.mem_insert_of_mem h)
+          · rcases List.mem_cons.mp h with heq | hr
+            · obtain ⟨rfl, rfl, _, _⟩ := Prod.mk.inj heq
+              exact Or.inl (Finset.mem_insert_self _ _)
+            · exact Or.inr ⟨tc', ta', List.mem_append_right _ hr⟩
+        have hclosed' : ∀ p ∈ seen',
+            alg1PairOK r A C eventsC statesC p = true ∧
+            ∀ q, CoupledStep r A C p q →
+              q ∈ seen' ∨ ∃ t_c' t_a', (q.1, q.2, t_c', t_a') ∈ stack' := by
+          intro p hp
+          rcases Finset.mem_insert.mp hp with rfl | hp_seen
+          · refine ⟨hok, fun q hq ↦ Or.inr ?_⟩
+            obtain ⟨tc', ta', hmem'⟩ :=
+              coupledSuccs_complete hev hstC hstA t_c t_a hq
+            exact ⟨tc', ta', List.mem_append_left _ hmem'⟩
+          · refine ⟨(hclosed p hp_seen).1, fun q hq ↦ ?_⟩
+            rcases (hclosed p hp_seen).2 q hq with h1 | ⟨tc', ta', h2⟩
+            · exact Or.inl (Finset.mem_insert_of_mem h1)
+            · rcases List.mem_cons.mp h2 with heq | hr
+              · obtain ⟨rfl, rfl, _, _⟩ := Prod.mk.inj heq
+                exact Or.inl (Finset.mem_insert_self _ _)
+              · exact Or.inr ⟨tc', ta', List.mem_append_right _ hr⟩
+        exact alg1DFSLoop_eq_none_sound hev hstC hstA c₀ a₀ seen' stack' hinit' hclosed' hres
+      · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hres
+        cases hres
+termination_by (Fintype.card (S_C × S_A) - seen.card, stack.length)
+decreasing_by
+  · exact Prod.Lex.right _ (Nat.lt_succ_self _)
+  · apply Prod.Lex.left
+    have hlt : seen.card < (insert (s_c, s_a) seen).card :=
+      Finset.card_lt_card (Finset.ssubset_insert hmem)
+    have hle : (insert (s_c, s_a) seen).card ≤ Fintype.card (S_C × S_A) :=
+      Finset.card_le_univ _
+    omega
+
+private theorem alg1DFSLoop_eq_some_sound [Fintype S_A] [Fintype E_A] [Fintype S_C] [Fintype E_C]
+    [DecidableEq S_A] [DecidableEq E_A] [DecidableEq S_C] [DecidableEq E_C]
+    {r : EventMapping E_C E_A} {A : Machine S_A E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C} {statesA : List S_A}
+    (hev : ∀ e, e ∈ eventsC) (hstC : ∀ s, s ∈ statesC)
+    (c₀ : S_C) (a₀ : S_A) (seen : Finset (S_C × S_A))
+    (stack : List (S_C × S_A × List E_C × List E_A))
+    (hstack : ∀ item ∈ stack,
+      C.MTr c₀ item.2.2.1 item.1 ∧ A.MTr a₀ item.2.2.2 item.2.1 ∧
+      item.2.2.2 = r.concealRename item.2.2.1 ∧
+      (item.1, item.2.1) ∈ CoupledReachable r A C c₀ a₀)
+    {t_c : List E_C} {t_a : List E_A}
+    (hres : alg1DFSLoop r A C eventsC statesC statesA seen stack = some (t_c, t_a)) :
+    t_a = r.concealRename t_c ∧ ∃ s_c s_a,
+      C.MTr c₀ t_c s_c ∧ A.MTr a₀ t_a s_a ∧
+      (s_c, s_a) ∈ CoupledReachable r A C c₀ a₀ ∧
+      ¬ ((∀ e_c e_a s_c', r.eventMap e_c = some e_a → C.Tr s_c e_c s_c' →
+            ∃ s_a', A.Tr s_a e_a s_a') ∧
+          (s_c ∈ C.stable r.newEvents → r.absRefusal (C.refusal s_c) = A.refusal s_a) ∧
+          (s_c ∉ C.stable r.newEvents → s_c ∉ C.divergence r.newEvents)) := by
+  match stack with
+  | [] => simp [alg1DFSLoop] at hres
+  | (s_c, s_a, tc₀, ta₀) :: rest =>
+    rw [alg1DFSLoop] at hres
+    by_cases hmem : (s_c, s_a) ∈ seen
+    · simp only [hmem, ↓reduceDIte] at hres
+      exact alg1DFSLoop_eq_some_sound hev hstC c₀ a₀ seen rest
+        (fun item hi ↦ hstack item (List.mem_cons_of_mem _ hi)) hres
+    · simp only [hmem, ↓reduceDIte] at hres
+      by_cases hok : alg1PairOK r A C eventsC statesC (s_c, s_a) = true
+      · simp only [hok, ↓reduceIte] at hres
+        refine alg1DFSLoop_eq_some_sound hev hstC c₀ a₀ (insert (s_c, s_a) seen)
+          (coupledSuccs r A C eventsC statesC statesA s_c s_a tc₀ ta₀ ++ rest) ?_ hres
+        intro item hi
+        rcases List.mem_append.mp hi with hs | hr
+        · obtain ⟨hmC, hmA, hteq, hreach⟩ := hstack (s_c, s_a, tc₀, ta₀) List.mem_cons_self
+          exact coupledSuccs_sound hmC hmA hteq hreach hs
+        · exact hstack item (List.mem_cons_of_mem _ hr)
+      · simp only [hok, Bool.false_eq_true, ↓reduceIte] at hres
+        simp only [Option.some.injEq, Prod.mk.injEq] at hres
+        obtain ⟨rfl, rfl⟩ := hres
+        obtain ⟨hmC, hmA, hteq, hreach⟩ := hstack (s_c, s_a, tc₀, ta₀) List.mem_cons_self
+        refine ⟨hteq, s_c, s_a, hmC, hmA, hreach, fun hpair ↦ ?_⟩
+        exact hok ((alg1PairOK_eq_true_iff hev hstC (s_c, s_a)).mpr hpair)
+termination_by (Fintype.card (S_C × S_A) - seen.card, stack.length)
+decreasing_by
+  · exact Prod.Lex.right _ (Nat.lt_succ_self _)
+  · apply Prod.Lex.left
+    have hlt : seen.card < (insert (s_c, s_a) seen).card :=
+      Finset.card_lt_card (Finset.ssubset_insert hmem)
+    have hle : (insert (s_c, s_a) seen).card ≤ Fintype.card (S_C × S_A) :=
+      Finset.card_le_univ _
+    omega
+
+/-- **Equivalence of executable Algorithm 1 DFS and `CoupledFDCheck`** (`alg:algB`,
+`main.tex:697-754`): `alg1DFS` returns `none` iff `CoupledFDCheck` holds. -/
+theorem alg1DFS_eq_none_iff_coupledFDCheck [Fintype S_A] [Fintype E_A] [Fintype S_C] [Fintype E_C]
+    [DecidableEq S_A] [DecidableEq E_A] [DecidableEq S_C] [DecidableEq E_C]
+    {r : EventMapping E_C E_A} {A : Machine S_A E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C} {statesA : List S_A}
+    (hev : ∀ e, e ∈ eventsC) (hstC : ∀ s, s ∈ statesC) (hstA : ∀ s, s ∈ statesA)
+    (c₀ : S_C) (a₀ : S_A) :
+    alg1DFS r A C eventsC statesC statesA c₀ a₀ = none ↔ CoupledFDCheck r A C c₀ a₀ := by
+  constructor
+  · intro hnone
+    exact alg1DFSLoop_eq_none_sound hev hstC hstA c₀ a₀ ∅ [(c₀, a₀, [], [])]
+      (Or.inr ⟨[], [], List.mem_cons_self⟩)
+      (fun p hp ↦ absurd hp (Finset.notMem_empty p)) hnone
+  · intro hchk
+    by_contra hne
+    cases hres : alg1DFS r A C eventsC statesC statesA c₀ a₀ with
+    | none => exact hne hres
+    | some cex =>
+      obtain ⟨_, s_c, s_a, _, _, hreach, hbad⟩ :=
+        alg1DFSLoop_eq_some_sound hev hstC c₀ a₀ ∅ [(c₀, a₀, [], [])]
+          (fun item hi ↦ by
+            simp only [List.mem_singleton] at hi
+            subst hi
+            exact ⟨.refl, .refl, r.concealRename_nil.symm, Relation.ReflTransGen.refl⟩)
+          hres
+      exact hbad (hchk s_c s_a hreach)
+
+/-- **Soundness of `alg1DFS`** (`alg:algB`, `main.tex:697-754`): when `alg1DFS` returns `none`,
+`A ⊑_t C`, `A ⊑_f C`, and no reachable state of `C` is divergent. -/
+theorem alg1DFS_sound [Fintype S_A] [Fintype E_A] [Fintype S_C] [Fintype E_C]
+    [DecidableEq S_A] [DecidableEq E_A] [DecidableEq S_C] [DecidableEq E_C]
+    {r : EventMapping E_C E_A} {A : Machine S_A E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C} {statesA : List S_A}
+    (hev : ∀ e, e ∈ eventsC) (hstC : ∀ s, s ∈ statesC) (hstA : ∀ s, s ∈ statesA)
+    {c₀ : S_C} {a₀ : S_A} (hinitC : C.init = {c₀}) (hinitA : A.init = {a₀})
+    (hres : alg1DFS r A C eventsC statesC statesA c₀ a₀ = none) :
+    TraceRefines r A C ∧ FailureRefines r A C ∧
+      ∀ s, C.CanReachInit s → s ∉ C.divergence r.newEvents :=
+  coupledFDCheck_sound hinitC hinitA
+    ((alg1DFS_eq_none_iff_coupledFDCheck hev hstC hstA c₀ a₀).mp hres)
+
+/-- **Counterexample specification of `alg1DFS`** (`alg:algB`, `main.tex:680, 697-754`):
+when `alg1DFS` returns `some (t_c, t_a)`, `(t_c, t_a)` is a valid concrete/abstract trace pair
+reaching a coupled pair violating `CoupledFDCheck`; if `A` is deterministic with `A.init = {a₀}`
+and `C.init = {c₀}`, this witnesses `¬ FailureDivergenceRefines r A C`. -/
+theorem alg1DFS_counterexample_spec [Fintype S_A] [Fintype E_A] [Fintype S_C] [Fintype E_C]
+    [DecidableEq S_A] [DecidableEq E_A] [DecidableEq S_C] [DecidableEq E_C]
+    {r : EventMapping E_C E_A} {A : Machine S_A E_A} {C : Machine S_C E_C}
+    [∀ s e s', Decidable (A.Tr s e s')] [∀ s e s', Decidable (C.Tr s e s')]
+    {eventsC : List E_C} {statesC : List S_C} {statesA : List S_A}
+    (hev : ∀ e, e ∈ eventsC) (hstC : ∀ s, s ∈ statesC)
+    {c₀ : S_C} {a₀ : S_A} {t_c : List E_C} {t_a : List E_A}
+    (hres : alg1DFS r A C eventsC statesC statesA c₀ a₀ = some (t_c, t_a)) :
+    t_a = r.concealRename t_c ∧
+    (∃ s_c s_a, C.MTr c₀ t_c s_c ∧ A.MTr a₀ t_a s_a ∧
+      (s_c, s_a) ∈ CoupledReachable r A C c₀ a₀ ∧
+      ¬ ((∀ e_c e_a s_c', r.eventMap e_c = some e_a → C.Tr s_c e_c s_c' →
+            ∃ s_a', A.Tr s_a e_a s_a') ∧
+          (s_c ∈ C.stable r.newEvents → r.absRefusal (C.refusal s_c) = A.refusal s_a) ∧
+          (s_c ∉ C.stable r.newEvents → s_c ∉ C.divergence r.newEvents))) ∧
+    (A.toLTS.Deterministic → C.init = {c₀} → A.init = {a₀} →
+      ¬ FailureDivergenceRefines r A C) := by
+  obtain ⟨hteq, s_c, s_a, hmC, hmA, hreach, hbad⟩ :=
+    alg1DFSLoop_eq_some_sound hev hstC c₀ a₀ ∅ [(c₀, a₀, [], [])]
+      (fun item hi ↦ by
+        simp only [List.mem_singleton] at hi
+        subst hi
+        exact ⟨.refl, .refl, r.concealRename_nil.symm, Relation.ReflTransGen.refl⟩)
+      hres
+  refine ⟨hteq, ⟨s_c, s_a, hmC, hmA, hreach, hbad⟩, fun hdet hinitC hinitA hfd ↦ ?_⟩
+  exact hbad (coupledFDCheck_complete hdet hinitC hinitA hfd s_c s_a hreach)
 
 end Papers.arxiv_2505_19069

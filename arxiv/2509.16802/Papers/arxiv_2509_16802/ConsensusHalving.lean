@@ -11,10 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2509_16802.Defs
-public import Papers.arxiv_2509_16802.Rounding
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
+import Papers.arxiv_2509_16802.Rounding
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Nat.Log
@@ -29,7 +30,7 @@ Formalizes Section 4 (`prop:T-lb`, `lem:Lipschitz`, `cor:consensushalving`) of a
 
 - `abs_sub_le_two_mul_transferImbalance`: for any valuation with marginals bounded by `1`,
   `|v A - v B| ≤ 2 * T_v(A, B)` (`main.tex:455`).
-- `transfer_discrepancy_lower_bound`: for every `k ≥ 2` and `n ≥ 1`, there exists a family of `n`
+- `transfer_discrepancy_lower_bound`: for every `k ≥ 2` and `n`, there exists a family of `n`
   additive valuations with marginals bounded by `1` whose `k`-color transfer-discrepancy is at
   least `(1 / 9) * √n` (`prop:T-lb`, `main.tex:445-458`), constructed explicitly via Walsh–Hadamard
   matrices.
@@ -37,7 +38,7 @@ Formalizes Section 4 (`prop:T-lb`, `lem:Lipschitz`, `cor:consensushalving`) of a
   differences (`lem:Lipschitz`, `main.tex:468-484`).
 - `consensus_halving_transfer_discrepancy`: every family of `n` arbitrary valuations admits a
   `2`-coloring with transfer-discrepancy at most `4 * √(n * log(2 * n))` (`cor:consensushalving`,
-  `main.tex:138-140, 464, 491-504`).
+  `main.tex:106-108, 464, 488-504`).
 -/
 
 public section
@@ -164,12 +165,17 @@ private theorem sq_sub_half_div_ge {k : ℕ} (hk : 2 ≤ k) (c : ℕ) :
     nlinarith
 
 /-- **Lower bound on `k`-color transfer-discrepancy** (`prop:T-lb`, `main.tex:445-458`):
-for every `k ≥ 2` and `n ≥ 1`, there exist `m` items and `n` additive valuations with marginals
+for every `k ≥ 2` and `n`, there exist `m` items and `n` additive valuations with marginals
 bounded by `1` whose `k`-color transfer-discrepancy is at least `(1 / 9) * √n`. -/
-theorem transfer_discrepancy_lower_bound {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) :
+theorem transfer_discrepancy_lower_bound {n k : ℕ} (hk : 2 ≤ k) :
     ∃ (m : ℕ) (V : Fin n → Valuation (Fin m)),
       (∀ i : Fin n, IsAdditiveValuation (V i) ∧ HasBoundedMarginals (V i) 1) ∧
       (1 / 9 : ℝ) * Real.sqrt (n : ℝ) ≤ (transferDiscrepancy (by omega : 0 < k) V : ℝ) := by
+  by_cases hn0 : n = 0
+  · subst hn0
+    refine ⟨0, Fin.elim0, fun i ↦ i.elim0, ?_⟩
+    simp
+  have hn : 1 ≤ n := Nat.pos_of_ne_zero hn0
   let d : ℕ := Nat.log 2 n
   let N : ℕ := 2 ^ d
   have hN_le : N ≤ n := Nat.pow_log_le_self 2 (by omega)
@@ -647,7 +653,7 @@ private theorem hasBoundedMarginals_signedTransferVal {M : Type*} [Fintype M] [D
         linarith
 
 /-- **Consensus halving upper bound for arbitrary non-additive valuations**
-(`cor:consensushalving`, `main.tex:138-140, 464, 491-504`): for any collection of `n` valuations
+(`cor:consensushalving`, `main.tex:106-108, 464, 488-504`): for any collection of `n` valuations
 (without bounded-marginal or monotonicity assumptions), the `2`-color transfer-discrepancy is at
 most `4 * √(n * log(2 * n))`. -/
 theorem consensus_halving_transfer_discrepancy {M : Type*} [Fintype M] [DecidableEq M]

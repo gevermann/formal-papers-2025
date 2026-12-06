@@ -37,7 +37,7 @@ Formalization of the second part of Section 5.4 of `arXiv:2501.11652v2`
   `tendsto_qBar_zero_right_general`, `qBarAtZeroLeft_eq_qBarZeroLeft_of_le_one`,
   `reflPieceGreenMinConjecture`, `reflPieceGreenMinConjecture_def`, and the verified `0 < T ≤ 1`
   specialization `reflPieceGreenMinConjecture_of_le_one`, lines 2152–2154).
-- Section 5.4.2 (`\label{secnume}`, lines 2168–2212): piecewise sum formula
+- Section 5.4.2 (lines 2168–2212): piecewise sum formula
   `fixedPointOpZero_reflPieceGreen_eq_sum`, Case 1 equivalence
   `reflPieceGreen_pos_iff_min_cands_pos_of_pos_params`, Case 2 bound
   `exists_fixedPointOpZero_lt_of_neg_param`, and Case 3 bound

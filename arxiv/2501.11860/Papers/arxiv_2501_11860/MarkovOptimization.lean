@@ -39,7 +39,7 @@ Section 3.2 of *Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v1
   `markov_k2_jumpPenalty_eq_log`, `markov_k2_jumpPenalty_eq_logb2`,
   `eq_QMAP_Markov_main_eta_counterexample`, `eq_QMAP_Markov_main_argmin_counterexample`: exact
   `k = 2` cell probabilities, full BD-QMAP objective reduction, dyadic jump-penalty identities, and
-  both jump-weight and `\arg\min` counterexamples to `\eqref{eq:QMAP-Markov-main}`.
+  both jump-weight and `\arg\min` counterexamples to Eq. (5).
 * `Papers.arxiv_2501_11860.segStart`, `segInterval`, `segIndex`, `piecewiseConstSeq`,
   `exists_runDecomposition`: piecewise-constant segment partition and exact run decomposition.
 
@@ -47,17 +47,17 @@ Section 3.2 of *Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v1
 
 * Section 3.2 (lines 315–330): `markovAtomKernel`, `markov_k2_cell_probs`,
   `markov_k2_regularizer_eq_jumpCount`, `markov_k2_bdqmapQuantizedObj_eq`,
-  `markov_k2_jumpPenalty_eq_logb2`, `\eqref{eq:def-Ik}` (`segStart`, `segInterval`).
+  `markov_k2_jumpPenalty_eq_logb2`, Eq. (6) (`segStart`, `segInterval`).
 
 ## Formalization notes
 
-* In `\eqref{eq:QMAP-Markov-main}` (lines 318–320), `η = -λ log q_0 - log(1 - q_0 + q_0 2^{-b})`
+* In Eq. (5) (lines 318–320), `η = -λ log q_0 - log(1 - q_0 + q_0 2^{-b})`
   omits the factor `λ` on the second logarithm and reverses its sign (`-` instead of `+`); see
   `eq_QMAP_Markov_main_eta_counterexample` and `eq_QMAP_Markov_main_argmin_counterexample`
   (proved in both `Real.logb 2` and `Real.log`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal unitInterval
@@ -78,7 +78,7 @@ private theorem measurable_quantize (b : ℕ) : Measurable (quantize b) := by
 
 /-- Transition kernel `κ(x, ·) = (1 - q_0) δ_x + q_0 π_c` for the piecewise-constant 1-Markov
 source. -/
-noncomputable def markovAtomKernel (πc : Measure ℝ) (q₀ : unitInterval) : Kernel ℝ ℝ :=
+@[expose] noncomputable def markovAtomKernel (πc : Measure ℝ) (q₀ : unitInterval) : Kernel ℝ ℝ :=
   Kernel.mk
     (fun x ↦ πc.atomMixture x ⟨1 - (q₀ : ℝ), sub_nonneg.mpr q₀.2.2, sub_le_self 1 q₀.2.1⟩)
     (Measure.measurable_atomMixture measurable_const measurable_id measurable_const)
@@ -134,7 +134,8 @@ theorem invariant_markovAtomKernel (πc : Measure ℝ) [IsProbabilityMeasure πc
 
 /-- Two-coordinate stationary marginal `(X_0, X_1)` of the 1-Markov source with slab
 `Uniform(x_m, x_M)`. -/
-noncomputable def markovPairMeasure (xm xM : ℝ) (q₀ : unitInterval) : Measure (Fin 2 → ℝ) :=
+@[expose] noncomputable def markovPairMeasure (xm xM : ℝ) (q₀ : unitInterval) :
+    Measure (Fin 2 → ℝ) :=
   let πc : Measure ℝ := TauCeti.Probability.uniformMeasure xm xM
   (πc ⊗ₘ markovAtomKernel πc q₀).map (fun p : ℝ × ℝ ↦ ![p.1, p.2])
 
@@ -187,7 +188,7 @@ theorem hasLaw_markovPair_of_markovChainLaw {Ω : Type*} [MeasurableSpace Ω] {P
   fin_cases j <;> rfl
 
 /-- Number of adjacent jumps `N_J(u^n) = |{i < n - 1 : u_i ≠ u_{i+1}}|`. -/
-def jumpCount {α : Type*} [DecidableEq α] {n : ℕ} (u : Fin n → α) : ℕ :=
+@[expose] def jumpCount {α : Type*} [DecidableEq α] {n : ℕ} (u : Fin n → α) : ℕ :=
   (Finset.univ.filter fun i : Fin (n - 1) ↦
     u ⟨i.1, by omega⟩ ≠ u ⟨i.1 + 1, by omega⟩).card
 
@@ -625,10 +626,10 @@ theorem markov_k2_jumpPenalty_eq_logb2 (b : ℕ) (hb : 1 ≤ b) (q₀ : unitInte
   field_simp [hb_ne]
   ring
 
-/-- Counterexample to the literal `η` formula in `\eqref{eq:QMAP-Markov-main}` (lines 318–320):
+/-- Counterexample to the literal `η` formula in Eq. (5) (lines 318–320):
 for `b = 1`, `M = 2` (`[0, 1]`), and `q_0 = 1 / 2`, the paper's stated jump coefficient
 `λ + (-λ log q_0 - log(1 - q_0 + q_0 2^{-b})) / b` disagrees with the exact `k = 2` BD-QMAP jump
-weight from `\eqref{eq:qmap-weights}` under both base-2 logarithms (`Real.logb 2`, where
+weight from Eq. (2) under both base-2 logarithms (`Real.logb 2`, where
 `logb 2 (2^b) / b = 1`) and natural logarithms (`Real.log`), because `η` omits `λ` on the
 second logarithm and reverses its sign. -/
 theorem eq_QMAP_Markov_main_eta_counterexample :
@@ -693,10 +694,10 @@ theorem eq_QMAP_Markov_main_eta_counterexample :
     linarith
 
 /-- Concrete `\arg\min` reversal counterexample to the literal objective in
-`\eqref{eq:QMAP-Markov-main}`: for `n = 2`, `b = 1`, `M = 2`, `m_0 = 2` (`[1, 2)`), `q_0 = 1 / 2`,
+Eq. (5): for `n = 2`, `b = 1`, `M = 2`, `m_0 = 2` (`[1, 2)`), `q_0 = 1 / 2`,
 `λ = 1 / 100`, and observation `Y = (1, 3 / 2)`, the true `k = 2` BD-QMAP objective strictly
 prefers the jumping candidate `uJump = (1, 3 / 2)` over the constant candidate
-`uConst = (√(13 / 8), √(13 / 8))`, whereas the literal `\eqref{eq:QMAP-Markov-main}` objective
+`uConst = (√(13 / 8), √(13 / 8))`, whereas the literal Eq. (5) objective
 strictly reverses the preference in favor of `uConst` under both natural and base-2 logarithms. -/
 theorem eq_QMAP_Markov_main_argmin_counterexample :
     let b : ℕ := 1
@@ -874,8 +875,8 @@ theorem eq_QMAP_Markov_main_argmin_counterexample :
 
 /-! ### Piecewise-constant segment decomposition and repaired Lemma 1 -/
 
-/-- Starting index `∑_{i < j} n_i` of segment `j` (`\eqref{eq:def-Ik}` in 0-based indexing). -/
-def segStart {k : ℕ} (lens : Fin (k + 1) → ℕ) (j : Fin (k + 1)) : ℕ :=
+/-- Starting index `∑_{i < j} n_i` of segment `j` (Eq. (6) in 0-based indexing). -/
+@[expose] def segStart {k : ℕ} (lens : Fin (k + 1) → ℕ) (j : Fin (k + 1)) : ℕ :=
   ∑ i : Fin (k + 1), if i < j then lens i else 0
 
 /-- Definitional unfolding of `segStart`. -/
@@ -916,7 +917,8 @@ theorem segStart_add_le_segStart_of_lt {k : ℕ} (lens : Fin (k + 1) → ℕ)
     · exact Nat.zero_le _
     · exact le_rfl
 
-/-- Index set `I_j(n)` of segment `j` inside `Fin n` (`\eqref{eq:def-Ik}`). -/
+/-- Index set `I_j(n)` of segment `j` inside `Fin n` (Eq. (6)). -/
+@[expose]
 def segInterval (n : ℕ) {k : ℕ} (lens : Fin (k + 1) → ℕ) (j : Fin (k + 1)) : Finset (Fin n) :=
   Finset.univ.filter fun l : Fin n ↦ segStart lens j ≤ l.1 ∧ l.1 < segStart lens j + lens j
 
@@ -932,7 +934,7 @@ theorem mem_segInterval {n k : ℕ} (lens : Fin (k + 1) → ℕ) (j : Fin (k + 1
   simp [segInterval]
 
 /-- Segment index `j : Fin (k + 1)` containing coordinate `i : ℕ`. -/
-def segIndex : ∀ {k : ℕ} (_lens : Fin (k + 1) → ℕ) (_i : ℕ), Fin (k + 1)
+@[expose] def segIndex : ∀ {k : ℕ} (_lens : Fin (k + 1) → ℕ) (_i : ℕ), Fin (k + 1)
   | 0, _, _ => 0
   | _ + 1, lens, i =>
       if i < lens 0 then 0 else (segIndex (fun j ↦ lens j.succ) (i - lens 0)).succ
@@ -982,6 +984,7 @@ private theorem segIndex_zero_val :
     simp [segIndex, h0]
 
 /-- Piecewise-constant sequence on `Fin n` with segment lengths `lens` and values `vals`. -/
+@[expose]
 def piecewiseConstSeq {n k : ℕ} (lens : Fin (k + 1) → ℕ) (vals : Fin (k + 1) → ℝ)
     (i : Fin n) : ℝ :=
   vals (segIndex lens i.1)

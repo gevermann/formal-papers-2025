@@ -1198,4 +1198,76 @@ theorem hybridZero_basisOmega_valid_iff_inql {Atom : Type u} [DecidableEq Atom] 
     simpa [Finset.union_empty] using hcut
   · exact soundness_inql_basisOmega_empty
 
+private theorem supports_conjList_hybridZero_iff {Atom : Type u} {𝔖 : Basis Atom}
+    {B : AtomicSystem Atom} (L : List (Proposition Atom)) :
+    Supports 𝔖 B (ofPropHybridZero (conjList L)) ↔
+      ∀ α ∈ L, Supports 𝔖 B (ofPropHybridZero α) := by
+  induction L with
+  | nil =>
+    rw [conjList_nil]
+    simp only [List.not_mem_nil, false_implies, implies_true, iff_true]
+    change Supports 𝔖 B (ofPropHybridZero (.imp .falsum .falsum))
+    rw [ofPropHybridZero_imp, supports_impE_iff, consequence_singleton_iff]
+    intro _ _ h; exact h
+  | cons a rest ih =>
+    cases rest with
+    | nil => simp
+    | cons b rest' =>
+      rw [conjList_cons_cons, ofPropHybridZero_and, supports_andI_iff, ih]
+      simp
+
+private theorem derivable_conjList_of_mem {Atom : Type u} [DecidableEq Atom]
+    {T : Set (Proposition Atom)} {Γ : Ctx Atom} (L : List (Proposition Atom))
+    (hL : ∀ α ∈ L, α ∈ Γ) :
+    DerivableIn (ND T) (Γ ⊢ conjList L) := by
+  induction L with
+  | nil =>
+    rw [conjList_nil]
+    exact derivableIn_weaken_ctx (derivableIn_nd₁_iff_derivableIn_nd_empty.mp derivableIn_top)
+      (Finset.empty_subset _)
+  | cons a rest ih =>
+    cases rest with
+    | nil =>
+      rw [conjList_singleton]
+      exact ⟨Derivation.ass (hL a (List.mem_cons_self ..))⟩
+    | cons b rest' =>
+      rw [conjList_cons_cons]
+      rcases (⟨Derivation.ass (hL a (List.mem_cons_self ..))⟩ : DerivableIn (ND T) (Γ ⊢ a))
+        with ⟨da⟩
+      rcases ih (fun α hα ↦ hL α (List.mem_cons_of_mem _ hα)) with ⟨drest⟩
+      exact ⟨Derivation.andI da drest⟩
+
+/-- Full sequent soundness and completeness of General Inquisitive Logic (`InqL` = `IPL` +
+generalized Kreisel–Putnam) for the hybrid $(\multimap, \land, \lor, 0)$ base-extension semantics
+over $\mathfrak{B}_\omega$ (repaired characterization of `main.tex:446-450`). -/
+theorem hybridZero_basisOmega_iff_inql {Atom : Type u} [DecidableEq Atom] [Infinite Atom]
+    {Γ : Ctx Atom} {φ : Proposition Atom} :
+    ValidConsequence (basisOmega Atom)
+        (ofPropHybridZero '' (Γ : Set (Proposition Atom))) (ofPropHybridZero φ) ↔
+      DerivableIn (ND (InqL Atom)) (Γ ⊢ φ) := by
+  constructor
+  · intro hval
+    let γ : Proposition Atom := conjList Γ.toList
+    have hvalImp : Valid (basisOmega Atom) (ofPropHybridZero (Proposition.imp γ φ)) := by
+      rw [valid_iff]
+      intro B hB
+      rw [ofPropHybridZero_imp, supports_impE_iff, consequence_singleton_iff]
+      intro C hBC hCγ
+      have hCΓ : ∀ χ ∈ ofPropHybridZero '' (Γ : Set (Proposition Atom)),
+          Supports (basisOmega Atom) C χ := by
+        rintro _ ⟨ψ, hψ, rfl⟩
+        exact (supports_conjList_hybridZero_iff Γ.toList).mp hCγ ψ (Finset.mem_toList.mpr hψ)
+      exact (consequence_iff _ _).mp ((validConsequence_iff _ _).mp hval B hB) C hBC hCΓ
+    have hderImp : DerivableIn (ND₁ (InqL Atom)) (Proposition.imp γ φ) :=
+      (hybridZero_basisOmega_valid_iff_inql (Proposition.imp γ φ)).mp hvalImp
+    have hderImpΓ : DerivableIn (ND (InqL Atom)) (Γ ⊢ Proposition.imp γ φ) :=
+      derivableIn_weaken_ctx (derivableIn_nd₁_iff_derivableIn_nd_empty.mp hderImp)
+        (Finset.empty_subset _)
+    have hderγ : DerivableIn (ND (InqL Atom)) (Γ ⊢ γ) :=
+      derivable_conjList_of_mem Γ.toList fun α hα ↦ Finset.mem_toList.mp hα
+    rcases hderImpΓ with ⟨dImp⟩
+    rcases hderγ with ⟨dγ⟩
+    exact ⟨Derivation.impE dImp dγ⟩
+  · exact soundness_inql_basisOmega
+
 end Papers.arxiv_2503_05355

@@ -230,7 +230,7 @@ theorem iteratedSpatialPartial_zero {d : ℕ} (w : EuclideanSpace ℝ (Fin d) �
 
 /-- Mixed time-space differential operator
 `D^{(α₀, β)} v(t, x) = \partial_t^{α₀} \partial_{x_1}^{β_1} \cdots \partial_{x_d}^{β_d} v(t, x)`
-corresponding to `\eqref{eq_defDalp}`. -/
+corresponding to Eq. (83). -/
 noncomputable def multiDeriv {d : ℕ} (α : ℕ × (Fin d → ℕ))
     (v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   iteratedDeriv α.1 (fun s ↦ iteratedSpatialPartial α.2 (v s) x) t
@@ -348,7 +348,7 @@ end Calculus
 section Operators
 
 /-- Generalized linear-frozen second-order evolutionary operator `\hat{\mathcal{D}} v(t, x)` from
-`\eqref{eq_hatD}`, evaluating drift `μ` and diffusion `σ` at the pilot function `vHat`. -/
+Eq. (90), evaluating drift `μ` and diffusion `σ` at the pilot function `vHat`. -/
 noncomputable def generalizedOp {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -381,7 +381,7 @@ theorem generalizedOp_apply {d q : ℕ}
           Matrix.trace (σ t x (vHat t x) * (σ t x (vHat t x)).transpose * hessianX v t x) := by
   rfl
 
-/-- Nonlinear evolutionary differential operator `\mathcal{D} v(t, x)` from `\eqref{eq_defD}`. -/
+/-- Nonlinear evolutionary differential operator `\mathcal{D} v(t, x)` from Eq. (2). -/
 noncomputable def quasilinearOp {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -407,7 +407,7 @@ theorem quasilinearOp_apply {d q : ℕ}
           Matrix.trace (σ t x (v t x) * (σ t x (v t x)).transpose * hessianX v t x) := by
   rfl
 
-/-- Solution predicate for the terminal-value quasilinear parabolic PDE `\eqref{eq_pde}` on
+/-- Solution predicate for the terminal-value quasilinear parabolic PDE Eq. (1) on
 `[0, T] × ℝ^d` with terminal condition `v(T, x) = g(x)`. -/
 structure IsQuasilinearPDESolution {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
@@ -422,8 +422,8 @@ structure IsQuasilinearPDESolution {d q : ℕ}
   terminal_eq : ∀ x : EuclideanSpace ℝ (Fin d), v T x = g x
 
 /-- Spatial Euler-Maruyama / RDM increment
-`ξ_h = μ(t, x, vHat(t, x)) h + σ(t, x, vHat(t, x)) √h z` from `\eqref{eq_def_xih}` and
-`\eqref{eq_defhatxi}`. -/
+`ξ_h = μ(t, x, vHat(t, x)) h + σ(t, x, vHat(t, x)) √h z` from Eq. (19) and
+Eq. (125). -/
 noncomputable def rdmShift {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -448,7 +448,7 @@ theorem rdmShift_apply {d q : ℕ}
     rdmShift μ σ vHat h t x z =
       h • μ t x (vHat t x) + (σ t x (vHat t x)).toEuclideanLin (Real.sqrt h • z) := by rfl
 
-/-- Generalized random difference operator `\hat{\mathcal{D}}_h v(t, x)` from `\eqref{eq_hatDh}`. -/
+/-- Generalized random difference operator `\hat{\mathcal{D}}_h v(t, x)` from Eq. (91). -/
 noncomputable def generalizedRdmOp {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     (ℙ : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin q))
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
@@ -475,7 +475,7 @@ theorem generalizedRdmOp_apply {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     generalizedRdmOp ℙ ξ μ σ vHat v h t x =
       (1 / h) * ∫ ω, (v (t + h) (x + rdmShift μ σ vHat h t x (ξ ω)) - v t x) ∂ℙ := by rfl
 
-/-- Random difference operator `\mathcal{D}_h v(t, x)` from `\eqref{eq_rdo}`. -/
+/-- Random difference operator `\mathcal{D}_h v(t, x)` from Eq. (15). -/
 noncomputable def rdmOp {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     (ℙ : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin q))
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
@@ -501,7 +501,7 @@ theorem rdmOp_apply {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     rdmOp ℙ ξ μ σ v h t x =
       (1 / h) * ∫ ω, (v (t + h) (x + rdmShift μ σ v h t x (ξ ω)) - v t x) ∂ℙ := by rfl
 
-/-- Random difference PDE residual `R(t, x, z; v)` from `\eqref{eq_defR}`. -/
+/-- Random difference PDE residual `R(t, x, z; v)` from Eq. (18). -/
 noncomputable def rdmResidual {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -528,7 +528,7 @@ theorem rdmResidual_apply {d q : ℕ}
     rdmResidual μ σ f h v t x z =
       (v (t + h) (x + rdmShift μ σ v h t x z) - v t x) / h - f t x (v t x) := by rfl
 
-/-- Continuous PINN squared-residual loss `L_{\mathrm{pinn}}(\hat{v})` from `\eqref{eq_loss}`. -/
+/-- Continuous PINN squared-residual loss `L_{\mathrm{pinn}}(\hat{v})` from Eq. (3). -/
 noncomputable def pinnLoss {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -549,7 +549,7 @@ theorem pinnLoss_def {d q : ℕ}
         |quasilinearOp μ σ vHat t x - f t x (vHat t x)| ^ 2 * p t x := by rfl
 
 /-- Continuous RDM squared-expected-residual loss `L_{\mathrm{rdm}}(\hat{v})` from
-`\eqref{eq_Lrdm}`. -/
+Eq. (20). -/
 noncomputable def rdmLoss {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     (ℙ : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin q))
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))

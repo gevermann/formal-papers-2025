@@ -44,14 +44,14 @@ This module defines the core mathematical objects of Section 1 of Ferreira and C
 
 ## Source correspondence
 
-* `\label{txcdfMOB}` (Equation 1, lines 66–71) in
+* Section 1, Equation 1 (lines 66–71) in
   `artigo_MOBXII-G.tex`: `mobxiiLink`, `burrXIIPdf`,
   `integral_burrXIIPdf`.
-* `\label{MOBXIIcdf}` (Equation 2, lines 72–74) in
+* Section 1, Equation 2 (lines 72–74) in
   `artigo_MOBXII-G.tex`: `mobxiiCdf`.
-* `\label{MOBXIIpdf}` (Equation 3, lines 76–78) in
+* Section 1, Equation 3 (lines 76–78) in
   `artigo_MOBXII-G.tex`: `mobxiiPdf`.
-* `\label{MOBXIIGhrf}` (Equation 4, lines 81–83) in
+* Section 1, Equation 4 (lines 81–83) in
   `artigo_MOBXII-G.tex`: `mobxiiSurvival`, `mobxiiHrf`.
 * Section 1 (unnumbered MOLL-G specialization, line 85) in
   `artigo_MOBXII-G.tex`: `mollCdf`, `mollPdf`.
@@ -68,7 +68,8 @@ namespace Papers.arxiv_2510_17567
 
 /-- The modified odd link function $W(u) = \frac{u}{1 - u(1 + u)/2} = \frac{2u}{2 - u(1 + u)}$
 mapping $[0, 1)$ strictly monotonically onto $[0, \infty)$. -/
-@[expose] noncomputable def mobxiiLink (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def mobxiiLink (u : ℝ) : ℝ :=
   2 * u / (2 - u * (1 + u))
 
 /-- Unfolding lemma for `mobxiiLink`. -/
@@ -176,6 +177,7 @@ theorem continuousOn_mobxiiLink_Ioo : ContinuousOn mobxiiLink (Set.Ioo (-2) 1) :
 /-- The Burr XII generator probability density function
 $r(v; \tau, \lambda) = \tau \lambda v^{\tau - 1} (1 + v^\tau)^{-(\lambda + 1)}$ for $v > 0$,
 and $0$ for $v \le 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def burrXIIPdf (τ lam v : ℝ) : ℝ :=
   if 0 < v then τ * lam * v ^ (τ - 1) * (1 + v ^ τ) ^ (-(lam + 1)) else 0
 
@@ -244,6 +246,7 @@ theorem integral_burrXIIPdf {τ lam w : ℝ} (hτ : 0 < τ) (hlam : 0 < lam) (hw
 and parameters $\tau, \lambda > 0$,
 $F(x) = 1 - \left(1 + \left[\frac{2 G(x)}{2 - G(x)(1 + G(x))}\right]^\tau\right)^{-\lambda}$
 for $0 < G(x) < 1$, extended continuously by $0$ for $G(x) \le 0$ and $1$ for $1 \le G(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiCdf (G : ℝ → ℝ) (τ lam x : ℝ) : ℝ :=
   if G x ≤ 0 then 0
   else if 1 ≤ G x then 1
@@ -281,6 +284,7 @@ $f(x) = \frac{2^\tau \tau \lambda g(x) [2 + G(x)^2] G(x)^{\tau - 1}}
 {\{2 - G(x)[1 + G(x)]\}^{\tau + 1}}
 \left\{1 + \left[\frac{2 G(x)}{2 - G(x)[1 + G(x)]}\right]^\tau\right\}^{-(\lambda + 1)}$
 on $0 < G(x) < 1$, and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiPdf (G g : ℝ → ℝ) (τ lam x : ℝ) : ℝ :=
   if 0 < G x ∧ G x < 1 then
     (2 ^ τ * τ * lam * g x * (2 + G x ^ 2) * G x ^ (τ - 1) /
@@ -304,6 +308,7 @@ theorem mobxiiPdf_of_not_mem_Ioo {G g : ℝ → ℝ} {x : ℝ} (hx : ¬ (0 < G x
   simp only [mobxiiPdf, hx, ↓reduceIte]
 
 /-- MOBXII-G survival function $S(x) = 1 - F(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiSurvival (G : ℝ → ℝ) (τ lam x : ℝ) : ℝ :=
   1 - mobxiiCdf G τ lam x
 
@@ -325,6 +330,7 @@ $h(x) = \frac{2^\tau \tau \lambda g(x) [2 + G(x)^2] G(x)^{\tau - 1}}
 {\{2 - G(x)[1 + G(x)]\}^{\tau + 1}}
 \left\{1 + \left[\frac{2 G(x)}{2 - G(x)[1 + G(x)]}\right]^\tau\right\}^{-1}$
 on $0 < G(x) < 1$, and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiHrf (G g : ℝ → ℝ) (τ lam x : ℝ) : ℝ :=
   if 0 < G x ∧ G x < 1 then
     (2 ^ τ * τ * lam * g x * (2 + G x ^ 2) * G x ^ (τ - 1) /
@@ -344,6 +350,7 @@ theorem mobxiiHrf_of_mem_Ioo {G g : ℝ → ℝ} {x : ℝ} (hGx₀ : 0 < G x) (h
 /-- Modified odd log-logistic-G (MOLL-G) cumulative distribution function ($\lambda = 1$ case):
 $F_{\text{MOLL-G}}(x) = \frac{[2 G(x)]^\tau}{[2 G(x)]^\tau + \{2 - G(x)[1 + G(x)]\}^\tau}$
 on $0 < G(x) < 1$, extended by $0$ for $G(x) \le 0$ and $1$ for $1 \le G(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mollCdf (G : ℝ → ℝ) (τ x : ℝ) : ℝ :=
   if G x ≤ 0 then 0
   else if 1 ≤ G x then 1
@@ -370,6 +377,7 @@ theorem mollCdf_of_mem_Ioo {G : ℝ → ℝ} {x : ℝ} (hGx₀ : 0 < G x) (hGx�
 $f_{\text{MOLL-G}}(x) = \frac{2^\tau \tau g(x) [2 + G(x)^2] G(x)^{\tau - 1}
 \{2 - G(x)[1 + G(x)]\}^{\tau - 1}}{([2 G(x)]^\tau + \{2 - G(x)[1 + G(x)]\}^\tau)^2}$
 on $0 < G(x) < 1$, and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def mollPdf (G g : ℝ → ℝ) (τ x : ℝ) : ℝ :=
   if 0 < G x ∧ G x < 1 then
     2 ^ τ * τ * g x * (2 + G x ^ 2) * G x ^ (τ - 1) * (2 - G x * (1 + G x)) ^ (τ - 1) /

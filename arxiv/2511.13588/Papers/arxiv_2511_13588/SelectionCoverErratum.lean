@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Agustin Castellano, Shijie Pan, Enrique
-   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v1),
+   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v2),
    https://arxiv.org/abs/2511.13588. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,13 +19,14 @@ import Mathlib.Tactic.Linarith
 # Counterexample for Proposition 3 Selection-Radius Erratum
 
 Provides an explicit 5-point `(ε / L_f)`-cover counterexample (`prop3_counterexample`) on `[-1, 1]`
-satisfying every standing paper assumption and Proposition 3 hypothesis, showing that
+satisfying every standing paper assumption and Proposition 3 hypothesis (including both the
+`(ε / L_f)`-cover condition and the `localFeasibilityRadius`-ball union condition), showing that
 `nonparamPolicy` at `lam = 4` violates recursive feasibility without tightening the covering radius
 by `(lam - L_J) / (lam + L_J)`.
 
 ## Source correspondence
 
-- Proposition 3 (`main.tex:273-280`): `prop3_counterexample`.
+- Proposition 3 (`main.tex:319-326`): `prop3_counterexample`.
 -/
 
 public section
@@ -579,6 +580,8 @@ theorem prop3_counterexample :
       IsDatasetConsistent f c (1 / 8) X U_set (1 / 2) J_ε xD uD jD ∧
       (∀ i : Fin 5, ∃ j : Fin 5, xD j = f (xD i) (uD i)) ∧
       Metric.IsCover (Real.toNNReal ((1 / 2 : ℝ) / 2)) X (Set.range xD) ∧
+      (∀ x ∈ X, ∃ i : Fin 5,
+        x ∈ Metric.closedBall (xD i) (localFeasibilityRadius f X 2 (xD i) (uD i))) ∧
       ¬ IsRecursivelyFeasible f X U_set (nonparamPolicy xD uD jD 4) := by
   intro f c X U_set J_0 J_ε π_ε xD uD jD
   obtain ⟨_, hJm1, hJmh, hJ0, hJh, hJ1, hlipJ, hshrunk, hpert, hbell⟩ := p3_exact_values
@@ -639,8 +642,26 @@ theorem prop3_counterexample :
     refine ENNReal.ofReal_le_ofReal ?_
     rw [dist_eq_norm, Real.norm_eq_abs]
     exact hi.trans (by norm_num)
+  have hcov_loc : ∀ x ∈ X, ∃ i : Fin 5,
+      x ∈ Metric.closedBall (xD i) (localFeasibilityRadius f X 2 (xD i) (uD i)) := by
+    intro x hx
+    obtain ⟨y, ⟨i, rfl⟩, hxy⟩ := hcov hx
+    have hXne : X ≠ Set.univ := by
+      intro huniv
+      have : (2 : ℝ) ∈ X := huniv ▸ Set.mem_univ _
+      norm_num [X] at this
+    have hcons_i : IsOneStepFeasibleConservative f X U_set (1 / 2) (xD i) (uD i) := by
+      have hdi := (isDatasetConsistent_iff.mp hdata) i
+      exact isOneStepFeasibleConservative_iff.mpr ⟨hdi.1, hdi.2.1, hdi.2.2.1⟩
+    have hrad := eps_div_le_localFeasibilityRadius (L_f := 2) (by norm_num) (by norm_num)
+      hXne hcons_i
+    have hdist : dist x (xD i) ≤ (1 / 2 : ℝ) / 2 := by
+      have h1 : dist x (xD i) ≤ (((1 / 2 : ℝ) / 2).toNNReal : ℝ) := by
+        simpa [edist_dist] using hxy
+      rwa [Real.coe_toNNReal _ (by norm_num)] at h1
+    exact ⟨i, Metric.mem_closedBall.mpr (hdist.trans hrad)⟩
   refine ⟨isCompact_Icc, isCompact_Icc, fun _ _ _ _ ↦ abs_nonneg _, ?_, ?_, hshrunk, hbell,
-    hpert, hlipJ, by norm_num, hdata, htraj, hcov, ?_⟩
+    hpert, hlipJ, by norm_num, hdata, htraj, hcov, hcov_loc, ?_⟩
   · rw [isEquilibriumOrigin_iff]
     exact ⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩, by norm_num [f]⟩
   · rw [isLipschitzDynamics_iff]

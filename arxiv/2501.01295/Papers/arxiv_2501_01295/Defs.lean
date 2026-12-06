@@ -65,19 +65,19 @@ Complementary Second Zagreb Index* (`arXiv:2501.01295v1`):
 
 - Section 1, CSZ index definition (lines 167–170): `complementarySecondZagrebIndex`,
   `complementarySecondZagrebIndexNat`, `cast_complementarySecondZagrebIndexNat`.
-- Section 1, join $K_k + \overline{K}_{n-k}$ and `\label{Fig-01}` (lines 172–185):
+- Section 1, join $K_k + \overline{K}_{n-k}$ and Figure 1 (lines 172–185):
   `splitCliqueIndepJoin`, `card_verts_splitCliqueIndepJoin`,
   `complementarySecondZagrebIndex_splitCliqueIndepJoin`.
-- Section 1, `\label{conj}` (lines 175–177): `natCast_lt_ceil_div_two_iff`,
+- Section 1, Conjecture 1 (lines 175–177): `natCast_lt_ceil_div_two_iff`,
   `natCast_lt_ceil_div_two_iff_lt_div`, `FurtulaOzConjectureFor`, `FurtulaOzConjecture`.
-- Section 1, `\label{prob}` (lines 192–196): `IsFurtulaOzOptimalCliqueOrder`,
+- Section 1, Problem 1 (lines 192–196): `IsFurtulaOzOptimalCliqueOrder`,
   `isConnectedCM2Maximizer_splitCliqueIndepJoin_iff`,
   `exists_maximizer_iso_splitCliqueIndepJoin_iff`.
 - Section 2, maximum-degree set $M(G)$ and $n$-order connected maximizers (lines 206, 253–255):
   `maxDegreeVerts`, `IsConnectedCM2Maximizer`, `exists_isConnectedCM2Maximizer`.
 - Section 2, $\ell$-degreed, bidegreed, and tridegreed graphs (lines 304–306):
   `HasNumDegrees`, `IsBidegreed`, `IsTridegreed`.
-- Section 2, `\label{eq1}` (lines 402–406): `degreeFiber`, `interFiberEdges`,
+- Section 2, Eq. (6) (lines 402–406): `degreeFiber`, `interFiberEdges`,
   `interFiberEdgeCount`, `complementarySecondZagrebIndex_eq_sum_fin_interFiberEdgeCount`,
   `complementarySecondZagrebIndex_eq_sum_range_interFiberEdgeCount`,
   `complementarySecondZagrebIndex_eq_of_degreeFinset_pair`,
@@ -88,7 +88,7 @@ Complementary Second Zagreb Index* (`arXiv:2501.01295v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -101,13 +101,15 @@ variable {V W : Type*} [Fintype V]
 
 /-- The **complementary second Zagreb index** (CSZ index) of a finite simple graph `G`,
 defined as $cM_2(G) = \sum_{uv \in E(G)} |d_u(G)^2 - d_v(G)^2|$. -/
+@[nolint defsWithUnderscore]
 def complementarySecondZagrebIndex (G : SimpleGraph V) [DecidableRel G.Adj] : ℝ :=
   G.edgeDegreeSum (fun x y ↦ |(x : ℝ) ^ 2 - (y : ℝ) ^ 2|) (fun _ _ ↦ abs_sub_comm _ _)
 
 /-- Definitional unfolding of `complementarySecondZagrebIndex` via `SimpleGraph.edgeDegreeSum`. -/
 theorem complementarySecondZagrebIndex_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     complementarySecondZagrebIndex G =
-      G.edgeDegreeSum (fun x y ↦ |(x : ℝ) ^ 2 - (y : ℝ) ^ 2|) (fun _ _ ↦ abs_sub_comm _ _) := rfl
+      G.edgeDegreeSum (fun x y ↦ |(x : ℝ) ^ 2 - (y : ℝ) ^ 2|) (fun _ _ ↦ abs_sub_comm _ _) := by
+  rfl
 
 /-- Explicit sum over `G.edgeFinset` for `complementarySecondZagrebIndex`. -/
 theorem complementarySecondZagrebIndex_eq_sum_edgeFinset (G : SimpleGraph V) [DecidableRel G.Adj] :
@@ -118,6 +120,7 @@ theorem complementarySecondZagrebIndex_eq_sum_edgeFinset (G : SimpleGraph V) [De
 
 /-- Natural-valued complementary second Zagreb index
 $\sum_{uv \in E(G)} |d_u(G)^2 - d_v(G)^2| \in \mathbb{N}$. -/
+@[nolint defsWithUnderscore]
 def complementarySecondZagrebIndexNat (G : SimpleGraph V) [DecidableRel G.Adj] : ℕ :=
   ∑ e ∈ G.edgeFinset,
     Sym2.lift ⟨fun u v ↦ Int.natAbs ((G.degree u : ℤ) ^ 2 - (G.degree v : ℤ) ^ 2),
@@ -128,7 +131,8 @@ theorem complementarySecondZagrebIndexNat_def (G : SimpleGraph V) [DecidableRel 
     complementarySecondZagrebIndexNat G =
       ∑ e ∈ G.edgeFinset,
         Sym2.lift ⟨fun u v ↦ Int.natAbs ((G.degree u : ℤ) ^ 2 - (G.degree v : ℤ) ^ 2),
-          fun _ _ ↦ by dsimp only; rw [← neg_sub, Int.natAbs_neg]⟩ e := rfl
+          fun _ _ ↦ by dsimp only; rw [← neg_sub, Int.natAbs_neg]⟩ e := by
+  rfl
 
 /-- Casting `complementarySecondZagrebIndexNat G` to `ℝ` recovers
 `complementarySecondZagrebIndex G`. -/
@@ -303,14 +307,17 @@ section SplitJoin
 
 /-- The split join graph $K_k + \overline{K}_{n - k}$ on `Fin k ⊕ Fin (n - k)`, formed as the
 complete join of `⊤` on `Fin k` and `⊥` on `Fin (n - k)`. -/
+@[expose, nolint defsWithUnderscore]
 def splitCliqueIndepJoin (n k : ℕ) : SimpleGraph (Fin k ⊕ Fin (n - k)) :=
   (⊤ : SimpleGraph (Fin k)).join (⊥ : SimpleGraph (Fin (n - k)))
 
 /-- Definitional unfolding of `splitCliqueIndepJoin` as `(⊤ : SimpleGraph (Fin k)).join ⊥`. -/
 theorem splitCliqueIndepJoin_def (n k : ℕ) :
-    splitCliqueIndepJoin n k = (⊤ : SimpleGraph (Fin k)).join (⊥ : SimpleGraph (Fin (n - k))) := rfl
+    splitCliqueIndepJoin n k = (⊤ : SimpleGraph (Fin k)).join (⊥ : SimpleGraph (Fin (n - k))) := by
+  rfl
 
 /-- Decidability of adjacency in `splitCliqueIndepJoin n k`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelSplitCliqueIndepJoinAdj (n k : ℕ) :
     DecidableRel (splitCliqueIndepJoin n k).Adj :=
   SimpleGraph.instDecidableRelJoinAdj (⊤ : SimpleGraph (Fin k)) (⊥ : SimpleGraph (Fin (n - k)))
@@ -509,12 +516,13 @@ section Maximizers
 variable {V W : Type*} [Fintype V]
 
 /-- The finset $M(G)$ of vertices of `G` attaining the maximum degree $\Delta(G)$. -/
+@[nolint defsWithUnderscore]
 def maxDegreeVerts (G : SimpleGraph V) [DecidableRel G.Adj] : Finset V :=
   Finset.univ.filter fun u ↦ G.degree u = G.maxDegree
 
 /-- Definitional unfolding of `maxDegreeVerts`. -/
 theorem maxDegreeVerts_def (G : SimpleGraph V) [DecidableRel G.Adj] :
-    maxDegreeVerts G = Finset.univ.filter fun u ↦ G.degree u = G.maxDegree := rfl
+    maxDegreeVerts G = Finset.univ.filter fun u ↦ G.degree u = G.maxDegree := by rfl
 
 /-- Independence of `maxDegreeVerts` from the `DecidableRel G.Adj` instance. -/
 theorem maxDegreeVerts_congr_decidable (G : SimpleGraph V) (inst₁ inst₂ : DecidableRel G.Adj) :
@@ -600,6 +608,7 @@ theorem eq_of_splitCliqueIndepJoin_iso {n k₁ k₂ : ℕ} (hk₁ : 1 ≤ k₁) 
 
 /-- A finite simple graph `G` on `V` is a **connected $cM_2$-maximizer** if `G` is connected and
 $cM_2(H) \le cM_2(G)$ for every connected graph `H` on `V`. -/
+@[nolint defsWithUnderscore]
 def IsConnectedCM2Maximizer (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   G.Connected ∧ ∀ (H : SimpleGraph V) [DecidableRel H.Adj],
     H.Connected → complementarySecondZagrebIndex H ≤ complementarySecondZagrebIndex G
@@ -608,7 +617,8 @@ def IsConnectedCM2Maximizer (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
 theorem isConnectedCM2Maximizer_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     IsConnectedCM2Maximizer G =
       (G.Connected ∧ ∀ (H : SimpleGraph V) [DecidableRel H.Adj],
-        H.Connected → complementarySecondZagrebIndex H ≤ complementarySecondZagrebIndex G) := rfl
+        H.Connected → complementarySecondZagrebIndex H ≤ complementarySecondZagrebIndex G) := by
+  rfl
 
 @[grind =] theorem isConnectedCM2Maximizer_iff (G : SimpleGraph V) [DecidableRel G.Adj] :
     IsConnectedCM2Maximizer G ↔
@@ -726,6 +736,7 @@ theorem natCast_lt_ceil_div_two_iff_lt_div {k n : ℕ} :
 
 /-- The **Furtula–Oz conjecture at order `n`**: every connected $cM_2$-maximizer of order `n` is
 isomorphic to $K_k + \overline{K}_{n - k}$ for some `k` with $k < \lceil n / 2 \rceil$. -/
+@[nolint defsWithUnderscore]
 def FurtulaOzConjectureFor (n : ℕ) : Prop :=
   ∀ {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj],
     Fintype.card V = n → IsConnectedCM2Maximizer G →
@@ -736,7 +747,8 @@ theorem furtulaOzConjectureFor_def (n : ℕ) :
     FurtulaOzConjectureFor n =
       (∀ {V : Type} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj],
         Fintype.card V = n → IsConnectedCM2Maximizer G →
-          ∃ k : ℕ, (k : ℤ) < ⌈(n : ℝ) / 2⌉ ∧ Nonempty (G ≃g splitCliqueIndepJoin n k)) := rfl
+          ∃ k : ℕ, (k : ℤ) < ⌈(n : ℝ) / 2⌉ ∧ Nonempty (G ≃g splitCliqueIndepJoin n k)) := by
+  rfl
 
 /-- Equivalence between `FurtulaOzConjectureFor n` and its `SimpleGraph (Fin n)` specialization. -/
 theorem furtulaOzConjectureFor_iff_fin (n : ℕ) :
@@ -752,11 +764,12 @@ theorem furtulaOzConjectureFor_iff_fin (n : ℕ) :
 
 /-- The **Furtula–Oz conjecture** (Furtula and Oz, *MATCH Commun. Math. Comput. Chem.* 93 (2025),
 247–263): for every $n \ge 5$, `FurtulaOzConjectureFor n` holds. -/
+@[nolint defsWithUnderscore]
 def FurtulaOzConjecture : Prop := ∀ n : ℕ, 5 ≤ n → FurtulaOzConjectureFor n
 
 /-- Definitional unfolding of `FurtulaOzConjecture`. -/
 theorem furtulaOzConjecture_def :
-    FurtulaOzConjecture = ∀ n : ℕ, 5 ≤ n → FurtulaOzConjectureFor n := rfl
+    FurtulaOzConjecture = ∀ n : ℕ, 5 ≤ n → FurtulaOzConjectureFor n := by rfl
 
 @[grind =] theorem furtulaOzConjecture_iff :
     FurtulaOzConjecture ↔ ∀ n : ℕ, 5 ≤ n → FurtulaOzConjectureFor n := Iff.rfl
@@ -771,6 +784,7 @@ theorem furtulaOzConjecture_iff_fin :
 
 /-- Optimality predicate for the clique order `k` in $K_k + \overline{K}_{n - k}$ as a function of
 `n`: `1 ≤ k ≤ n - 1` and `splitCliqueIndepJoin n k` maximizes $cM_2$ over `1 ≤ j ≤ n - 1`. -/
+@[nolint defsWithUnderscore]
 def IsFurtulaOzOptimalCliqueOrder (n k : ℕ) : Prop :=
   1 ≤ k ∧ k ≤ n - 1 ∧
     ∀ j : ℕ, 1 ≤ j → j ≤ n - 1 →
@@ -782,7 +796,7 @@ theorem isFurtulaOzOptimalCliqueOrder_def (n k : ℕ) :
     IsFurtulaOzOptimalCliqueOrder n k =
       (1 ≤ k ∧ k ≤ n - 1 ∧ ∀ j : ℕ, 1 ≤ j → j ≤ n - 1 →
         complementarySecondZagrebIndex (splitCliqueIndepJoin n j) ≤
-          complementarySecondZagrebIndex (splitCliqueIndepJoin n k)) := rfl
+          complementarySecondZagrebIndex (splitCliqueIndepJoin n k)) := by rfl
 
 /-- Polynomial natural-number characterization of `IsFurtulaOzOptimalCliqueOrder n k`. -/
 theorem isFurtulaOzOptimalCliqueOrder_iff_poly {n k : ℕ} :
@@ -799,6 +813,7 @@ theorem isFurtulaOzOptimalCliqueOrder_iff_poly {n k : ℕ} :
     complementarySecondZagrebIndexNat_splitCliqueIndepJoin hkn]
 
 /-- Decidability of `IsFurtulaOzOptimalCliqueOrder n k` via `Finset.Icc 1 (n - 1)`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsFurtulaOzOptimalCliqueOrder (n k : ℕ) :
     Decidable (IsFurtulaOzOptimalCliqueOrder n k) :=
   decidable_of_iff
@@ -890,12 +905,13 @@ section DegreeFibers
 variable {V W : Type*} [Fintype V]
 
 /-- A finite simple graph `G` is **$\ell$-degreed** if `G.degreeComplexity = ℓ`. -/
+@[nolint defsWithUnderscore]
 def HasNumDegrees (G : SimpleGraph V) [DecidableRel G.Adj] (ℓ : ℕ) : Prop :=
   G.degreeComplexity = ℓ
 
 /-- Definitional unfolding of `HasNumDegrees`. -/
 theorem hasNumDegrees_def (G : SimpleGraph V) [DecidableRel G.Adj] (ℓ : ℕ) :
-    HasNumDegrees G ℓ = (G.degreeComplexity = ℓ) := rfl
+    HasNumDegrees G ℓ = (G.degreeComplexity = ℓ) := by rfl
 
 @[simp, grind =] theorem hasNumDegrees_iff (G : SimpleGraph V) [DecidableRel G.Adj] (ℓ : ℕ) :
     HasNumDegrees G ℓ ↔ G.degreeComplexity = ℓ := Iff.rfl
@@ -915,21 +931,23 @@ theorem hasNumDegrees_one_iff_isRegular [Nonempty V] (G : SimpleGraph V) [Decida
   rw [hasNumDegrees_iff, G.degreeComplexity_eq_one_iff_isRegularOfDegree, G.isRegular_iff]
 
 /-- A finite simple graph `G` is **bidegreed** if it has exactly `2` distinct vertex degrees. -/
+@[nolint defsWithUnderscore]
 def IsBidegreed (G : SimpleGraph V) [DecidableRel G.Adj] : Prop := HasNumDegrees G 2
 
 /-- Definitional unfolding of `IsBidegreed`. -/
 theorem isBidegreed_def (G : SimpleGraph V) [DecidableRel G.Adj] :
-    IsBidegreed G = HasNumDegrees G 2 := rfl
+    IsBidegreed G = HasNumDegrees G 2 := by rfl
 
 @[simp, grind =] theorem isBidegreed_iff (G : SimpleGraph V) [DecidableRel G.Adj] :
     IsBidegreed G ↔ G.degreeComplexity = 2 := Iff.rfl
 
 /-- A finite simple graph `G` is **tridegreed** if it has exactly `3` distinct vertex degrees. -/
+@[nolint defsWithUnderscore]
 def IsTridegreed (G : SimpleGraph V) [DecidableRel G.Adj] : Prop := HasNumDegrees G 3
 
 /-- Definitional unfolding of `IsTridegreed`. -/
 theorem isTridegreed_def (G : SimpleGraph V) [DecidableRel G.Adj] :
-    IsTridegreed G = HasNumDegrees G 3 := rfl
+    IsTridegreed G = HasNumDegrees G 3 := by rfl
 
 @[simp, grind =] theorem isTridegreed_iff (G : SimpleGraph V) [DecidableRel G.Adj] :
     IsTridegreed G ↔ G.degreeComplexity = 3 := Iff.rfl
@@ -1035,19 +1053,20 @@ theorem isTridegreed_iff_exists_degreeFinset (G : SimpleGraph V) [DecidableRel G
   exact ⟨d₁, d₂, d₃, h₁₂, h₂₃, hset.trans heq⟩
 
 /-- The **degree fiber** $V_d = \{u \in V(G) : d_u(G) = d\}$ of vertices of degree `d` in `G`. -/
+@[nolint defsWithUnderscore]
 def degreeFiber (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) : Finset V :=
   Finset.univ.filter fun u ↦ G.degree u = d
 
 /-- Definitional unfolding of `degreeFiber`. -/
 theorem degreeFiber_def (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℕ) :
-    degreeFiber G d = Finset.univ.filter fun u ↦ G.degree u = d := rfl
+    degreeFiber G d = Finset.univ.filter fun u ↦ G.degree u = d := by rfl
 
 @[simp, grind =] theorem mem_degreeFiber_iff (G : SimpleGraph V) [DecidableRel G.Adj]
     (d : ℕ) (u : V) : u ∈ degreeFiber G d ↔ G.degree u = d := by simp [degreeFiber_def]
 
 /-- The degree fiber at `G.maxDegree` coincides with `maxDegreeVerts G`. -/
 theorem degreeFiber_maxDegree_eq_maxDegreeVerts (G : SimpleGraph V) [DecidableRel G.Adj] :
-    degreeFiber G G.maxDegree = maxDegreeVerts G := rfl
+    degreeFiber G G.maxDegree = maxDegreeVerts G := by rfl
 
 /-- Distinct degrees have disjoint degree fibers. -/
 theorem disjoint_degreeFiber (G : SimpleGraph V) [DecidableRel G.Adj] {d₁ d₂ : ℕ}
@@ -1082,6 +1101,7 @@ theorem degree_eq_sum_degreeFinset_card_neighborFinset_inter [DecidableEq V] (G 
 
 /-- The finset of edges of `G` having one endpoint in `degreeFiber G d₁` and the other in
 `degreeFiber G d₂`. -/
+@[nolint defsWithUnderscore]
 def interFiberEdges (G : SimpleGraph V) [DecidableRel G.Adj] (d₁ d₂ : ℕ) : Finset (Sym2 V) :=
   G.edgeFinset.filter fun e ↦
     Sym2.lift ⟨fun u v ↦
@@ -1094,7 +1114,7 @@ theorem interFiberEdges_def (G : SimpleGraph V) [DecidableRel G.Adj] (d₁ d₂ 
       G.edgeFinset.filter fun e ↦
         Sym2.lift ⟨fun u v ↦
             decide ((G.degree u = d₁ ∧ G.degree v = d₂) ∨ (G.degree u = d₂ ∧ G.degree v = d₁)),
-          fun _ _ ↦ by dsimp only; simp only [decide_eq_decide]; tauto⟩ e = true := rfl
+          fun _ _ ↦ by dsimp only; simp only [decide_eq_decide]; tauto⟩ e = true := by rfl
 
 @[simp] theorem mk_mem_interFiberEdges_iff (G : SimpleGraph V) [DecidableRel G.Adj] (d₁ d₂ : ℕ)
     (u v : V) :
@@ -1132,12 +1152,13 @@ theorem interFiberEdges_comm (G : SimpleGraph V) [DecidableRel G.Adj] (d₁ d₂
 
 /-- The number $a_{i,j} = |\{uv \in E(G) : u \in V_{d_1},\, v \in V_{d_2}\}|$ of edges between
 `degreeFiber G d₁` and `degreeFiber G d₂`. -/
+@[nolint defsWithUnderscore]
 def interFiberEdgeCount (G : SimpleGraph V) [DecidableRel G.Adj] (d₁ d₂ : ℕ) : ℕ :=
   #(interFiberEdges G d₁ d₂)
 
 /-- Definitional unfolding of `interFiberEdgeCount`. -/
 theorem interFiberEdgeCount_def (G : SimpleGraph V) [DecidableRel G.Adj] (d₁ d₂ : ℕ) :
-    interFiberEdgeCount G d₁ d₂ = #(interFiberEdges G d₁ d₂) := rfl
+    interFiberEdgeCount G d₁ d₂ = #(interFiberEdges G d₁ d₂) := by rfl
 
 /-- Symmetry of `interFiberEdgeCount` in `d₁` and `d₂`. -/
 theorem interFiberEdgeCount_comm (G : SimpleGraph V) [DecidableRel G.Adj] (d₁ d₂ : ℕ) :

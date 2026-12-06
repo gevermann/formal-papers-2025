@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neeraj Kumar Tomar, Fahed Zulfeqarr, M. C.
-   Sharma, "SC*-Normal spaces and some functions", arXiv:2505.06562,
+   Sharma, "SC*-Normal spaces and some functions", arXiv:2505.06562v1,
    https://arxiv.org/abs/2505.06562. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Instances.Real.Lemmas
 # Preliminaries and Generalized $SC^*$-Closed Sets
 
 This module formalizes Section 1 ("Preliminaries and Notations") of Tomar, Zulfeqarr, and Sharma
-("SC*-Normal spaces and some functions", arXiv:2505.06562), reusing regular open and regular
+("SC*-Normal spaces and some functions", arXiv:2505.06562v1), reusing regular open and regular
 closed sets (`TopologicalSpace.IsRegularOpen`, `TopologicalSpace.IsRegularClosed`) from
 `PaperLib.Topology.GeneralizedOpen.DeltaOpen`:
 
@@ -33,10 +33,11 @@ closed sets (`TopologicalSpace.IsRegularOpen`, `TopologicalSpace.IsRegularClosed
    $\mathrm{int}(\overline{U}) \subseteq U$ and is therefore semi-closed), so every subset is
    also $SC^*$-open and satisfies $SC^*\text{-}\mathrm{cl}(A) = A = SC^*\text{-}\mathrm{int}(A)$.
 3. **Generalized closed variants and hierarchy**: `IsGClosed`, `IsGOpen`, `IsGSCStarClosed`,
-   `IsGSCStarOpen`, `IsSCStarGClosed`, `IsSCStarGOpen`, the valid implications among closed,
-   $SC^*$-closed, $SC^*g$-closed, $gSC^*$-closed, and $g$-closed sets, and counterexamples to
-   $SC^*\text{-closed} \implies g\text{-closed}$ on Euclidean $\mathbb{R}$ and on the first
-   four-point finite topology.
+   `IsGSCStarOpen`, `IsSCStarGClosed`, `IsSCStarGOpen`, the implications in Remark 1.4 among
+   closed, $SC^*$-closed, $SC^*g$-closed, $gSC^*$-closed, and $g$-closed sets (`closed` implies
+   both $SC^*$-closed and $g$-closed, and $SC^*$-closed, $SC^*g$-closed, and $gSC^*$-closed
+   coincide), and counterexamples confirming that $SC^*\text{-closed} \implies g\text{-closed}$
+   fails on Euclidean $\mathbb{R}$ and on the first four-point finite topology.
 4. **Finite four-point examples**: `ex15Topology` and `ex16Topology` on `Fin 4` (with `0 = q`,
    `1 = r`, `2 = s`, `3 = t`), certifying the closed, $g$-closed, $SC^*$-closed, $gSC^*$-closed,
    and $SC^*g$-closed subsets.
@@ -87,18 +88,12 @@ closed sets (`TopologicalSpace.IsRegularOpen`, `TopologicalSpace.IsRegularClosed
 
 ## Formalization Notes
 
-1. Remark 1.4 asserts the implication $SC^*\text{-closed} \implies g\text{-closed}$. This
-   implication fails in general: every $c^*$-open set is semi-closed, so every subset of every
-   topological space is $SC^*$-closed (`isSCStarClosed_all`). Counterexamples include `(0, 1)` in
-   Euclidean $\mathbb{R}$ (`isSCStarClosed_Ioo_zero_one_real`, `not_isGClosed_Ioo_zero_one_real`)
-   and `{r}` in Example 1.5 (`isSCStarClosed_singleton_one_ex15`,
-   `not_isGClosed_singleton_one_ex15`).
-2. Example 1.5(2) omits the whole space $X$ from the list of $g$-closed subsets of $(X, \tau)$,
+1. Example 1.5(2) omits the whole space $X$ from the list of $g$-closed subsets of $(X, \tau)$,
    although $X$ is closed and hence $g$-closed (`isGClosed_univ_ex15`,
    `isGClosed_ex15Topology_iff`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_06562
 
@@ -125,6 +120,7 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- A subset $A \subseteq X$ of a topological space is **semi-open** if
 $A \subseteq \overline{\mathrm{int}(A)}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSemiOpen (A : Set X) : Prop :=
   A ⊆ closure (interior A)
 
@@ -174,6 +170,7 @@ theorem IsSemiOpen.union {A B : Set X} (hA : IsSemiOpen A) (hB : IsSemiOpen B) :
 
 /-- A subset $A \subseteq X$ of a topological space is **semi-closed** if its complement $A^c$ is
 semi-open. -/
+@[expose, nolint defsWithUnderscore]
 def IsSemiClosed (A : Set X) : Prop :=
   IsSemiOpen Aᶜ
 
@@ -237,6 +234,7 @@ theorem IsSemiClosed.inter {A B : Set X} (hA : IsSemiClosed A) (hB : IsSemiClose
 
 /-- The **semi-closure** $\mathrm{scl}(A)$ of a subset $A \subseteq X$ is the intersection of all
 semi-closed subsets of $X$ containing $A$. -/
+@[expose, nolint defsWithUnderscore]
 def semiClosure (A : Set X) : Set X :=
   ⋂₀ {F : Set X | IsSemiClosed F ∧ A ⊆ F}
 
@@ -291,6 +289,7 @@ theorem semiClosure_univ : semiClosure (Set.univ : Set X) = Set.univ :=
 
 /-- The **semi-interior** $s\text{-}\mathrm{int}(A)$ of a subset $A \subseteq X$ is the union of
 all semi-open subsets of $X$ contained in $A$. -/
+@[expose, nolint defsWithUnderscore]
 def semiInterior (A : Set X) : Set X :=
   ⋃₀ {U : Set X | IsSemiOpen U ∧ U ⊆ A}
 
@@ -369,6 +368,7 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- A subset $A \subseteq X$ of a topological space is **$c^*$-open** if
 $\mathrm{int}(\overline{A}) \subseteq A \subseteq \overline{\mathrm{int}(A)}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsCStarOpen (A : Set X) : Prop :=
   interior (closure A) ⊆ A ∧ A ⊆ closure (interior A)
 
@@ -417,6 +417,7 @@ theorem isCStarOpen_univ : IsCStarOpen (Set.univ : Set X) :=
 
 /-- A subset $A \subseteq X$ of a topological space is **$c^*$-closed** if its complement $A^c$ is
 $c^*$-open. -/
+@[expose, nolint defsWithUnderscore]
 def IsCStarClosed (A : Set X) : Prop :=
   IsCStarOpen Aᶜ
 
@@ -467,6 +468,7 @@ theorem isCStarClosed_univ : IsCStarClosed (Set.univ : Set X) :=
 
 /-- The **$c^*$-closure** $c^*\text{-}\mathrm{cl}(A)$ of a subset $A \subseteq X$ is the
 intersection of all $c^*$-closed subsets of $X$ containing $A$. -/
+@[expose, nolint defsWithUnderscore]
 def cStarClosure (A : Set X) : Set X :=
   ⋂₀ {F : Set X | IsCStarClosed F ∧ A ⊆ F}
 
@@ -509,6 +511,7 @@ theorem cStarClosure_univ : cStarClosure (Set.univ : Set X) = Set.univ :=
 
 /-- The **$c^*$-interior** $c^*\text{-}\mathrm{int}(A)$ of a subset $A \subseteq X$ is the union
 of all $c^*$-open subsets of $X$ contained in $A$. -/
+@[expose, nolint defsWithUnderscore]
 def cStarInterior (A : Set X) : Set X :=
   ⋃₀ {U : Set X | IsCStarOpen U ∧ U ⊆ A}
 
@@ -575,6 +578,7 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- A subset $A \subseteq X$ of a topological space is **$SC^*$-closed** if
 $\mathrm{scl}(A) \subseteq U$ whenever $A \subseteq U$ and $U$ is $c^*$-open in $X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarClosed (A : Set X) : Prop :=
   ∀ U : Set X, IsCStarOpen U → A ⊆ U → semiClosure A ⊆ U
 
@@ -596,6 +600,7 @@ theorem isSCStarClosed_all (A : Set X) : IsSCStarClosed A :=
 
 /-- A subset $A \subseteq X$ of a topological space is **$SC^*$-open** if its complement $A^c$ is
 $SC^*$-closed. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarOpen (A : Set X) : Prop :=
   IsSCStarClosed Aᶜ
 
@@ -622,6 +627,7 @@ theorem isSCStarOpen_all (A : Set X) : IsSCStarOpen A :=
 
 /-- The **$SC^*$-closure** $SC^*\text{-}\mathrm{cl}(A)$ of a subset $A \subseteq X$ is the
 intersection of all $SC^*$-closed subsets of $X$ containing $A$. -/
+@[expose, nolint defsWithUnderscore]
 def scStarClosure (A : Set X) : Set X :=
   ⋂₀ {F : Set X | IsSCStarClosed F ∧ A ⊆ F}
 
@@ -683,6 +689,7 @@ theorem scStarClosure_univ : scStarClosure (Set.univ : Set X) = Set.univ :=
 
 /-- The **$SC^*$-interior** $SC^*\text{-}\mathrm{int}(A)$ of a subset $A \subseteq X$ is the
 union of all $SC^*$-open subsets of $X$ contained in $A$. -/
+@[expose, nolint defsWithUnderscore]
 def scStarInterior (A : Set X) : Set X :=
   ⋃₀ {U : Set X | IsSCStarOpen U ∧ U ⊆ A}
 
@@ -768,6 +775,7 @@ variable {X : Type*} [TopologicalSpace X]
 
 /-- A subset $A \subseteq X$ of a topological space is **$g$-closed** if
 $\overline{A} \subseteq U$ whenever $A \subseteq U$ and $U$ is open in $X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsGClosed (A : Set X) : Prop :=
   ∀ U : Set X, IsOpen U → A ⊆ U → closure A ⊆ U
 
@@ -784,6 +792,7 @@ lemma isGClosed_iff {A : Set X} :
 
 /-- A subset $A \subseteq X$ of a topological space is **$g$-open** if its complement $A^c$ is
 $g$-closed. -/
+@[expose, nolint defsWithUnderscore]
 def IsGOpen (A : Set X) : Prop :=
   IsGClosed Aᶜ
 
@@ -818,6 +827,7 @@ theorem isGOpen_iff_subset_interior {A : Set X} :
 
 /-- A subset $A \subseteq X$ of a topological space is **$gSC^*$-closed** if
 $SC^*\text{-}\mathrm{cl}(A) \subseteq U$ whenever $A \subseteq U$ and $U$ is open in $X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsGSCStarClosed (A : Set X) : Prop :=
   ∀ U : Set X, IsOpen U → A ⊆ U → scStarClosure A ⊆ U
 
@@ -834,6 +844,7 @@ lemma isGSCStarClosed_iff {A : Set X} :
 
 /-- A subset $A \subseteq X$ of a topological space is **$gSC^*$-open** if its complement $A^c$ is
 $gSC^*$-closed. -/
+@[expose, nolint defsWithUnderscore]
 def IsGSCStarOpen (A : Set X) : Prop :=
   IsGSCStarClosed Aᶜ
 
@@ -877,6 +888,7 @@ theorem isGSCStarOpen_all (A : Set X) : IsGSCStarOpen A :=
 /-- A subset $A \subseteq X$ of a topological space is **$SC^*g$-closed** if
 $SC^*\text{-}\mathrm{cl}(A) \subseteq U$ whenever $A \subseteq U$ and $U$ is $SC^*$-open in
 $X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarGClosed (A : Set X) : Prop :=
   ∀ U : Set X, IsSCStarOpen U → A ⊆ U → scStarClosure A ⊆ U
 
@@ -893,6 +905,7 @@ lemma isSCStarGClosed_iff {A : Set X} :
 
 /-- A subset $A \subseteq X$ of a topological space is **$SC^*g$-open** if its complement $A^c$ is
 $SC^*g$-closed. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarGOpen (A : Set X) : Prop :=
   IsSCStarGClosed Aᶜ
 
@@ -1048,7 +1061,7 @@ private lemma ex15_mem_iff {U : Set (Fin 4)} :
 
 /-- First four-point topological space on `Fin 4` (with `0 = q`, `1 = r`, `2 = s`, `3 = t`),
 whose open subsets are `∅`, `{1, 3}`, `{0, 1, 3}`, `{1, 2, 3}`, and `Set.univ`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def ex15Topology : TopologicalSpace (Fin 4) where
   IsOpen U := U = ∅ ∨ U = {1, 3} ∨ U = {0, 1, 3} ∨ U = {1, 2, 3} ∨ U = Set.univ
   isOpen_univ := Or.inr (Or.inr (Or.inr (Or.inr rfl)))
@@ -1294,7 +1307,7 @@ private lemma ex16_mem_iff {U : Set (Fin 4)} :
 
 /-- Second four-point topological space on `Fin 4` (with `0 = q`, `1 = r`, `2 = s`, `3 = t`),
 whose open subsets are `∅`, `{0}`, `{1}`, `{0, 1}`, `{0, 2}`, `{0, 1, 2}`, and `Set.univ`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def ex16Topology : TopologicalSpace (Fin 4) where
   IsOpen U :=
     U = ∅ ∨ U = {0} ∨ U = {1} ∨ U = {0, 1} ∨ U = {0, 2} ∨ U = {0, 1, 2} ∨ U = Set.univ

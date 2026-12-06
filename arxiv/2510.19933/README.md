@@ -33,7 +33,7 @@ as finite-step Newton–Schulz / PolarExpress iterations) inside the Muon optimi
 | Module | Main Lean Declarations | Compiled Source Items (`arxiv_submission.tex`) |
 |:--- |:--- |:--- |
 | `Defs.lean` | `IsExactLMO`, `IsInexactLMO`, `IsGradientLipschitz`, `IsGradientLipschitz.inexactMomentumStep_descent`, `IsStochasticGradientOracle`, `momentum_error_unroll` | Exact LMO (Section 2, eq. 2), Assumption 1 (Section 2), Assumption 2 (Section 3), Lemma 2 (Appendix B.3), Assumption 3 (Section 3.2) |
-| `SpectralLMO.lean` | `matrixOpNorm`, `isDualNormPair_matrixOpNorm_nuclear`, `matrixNuclearNorm_le_sqrt_min_mul_frobenius`, `isExactLMO_matrixOpNorm_svd`, `isExactLMO_matrixOpNorm_polar`, `newtonSchulzStep`, `newtonSchulzIter`, `isInexactLMO_matrixOpNorm_newtonSchulzIter`, `inexactLMO_newtonSchulz_fin_two_witness` | Spectral/nuclear steepest descent (Section 2, eq. 1), norm compatibility $\rho = \sqrt{\min(m,n)}$ (Section 3.2), Newton–Schulz error model $(1 - \ell^2)^{2^t}$ (Appendix A) |
+| `SpectralLMO.lean` | `matrixOpNorm`, `isDualNormPair_matrixOpNorm_nuclear`, `matrixNuclearNorm_le_sqrt_min_mul_frobenius`, `isExactLMO_matrixOpNorm_of_compactSVD`, `exists_isExactLMO_matrixOpNorm_rect`, `isExactLMO_matrixOpNorm_svd`, `isExactLMO_matrixOpNorm_polar`, `newtonSchulzStep`, `newtonSchulzIter`, `newtonSchulzStepRect`, `newtonSchulzIterRect`, `isInexactLMO_matrixOpNorm_newtonSchulzIter`, `isInexactLMO_matrixOpNorm_newtonSchulzIter_rect`, `inexactLMO_newtonSchulz_fin_two_witness`, `inexactLMO_newtonSchulz_rect_witness` | Spectral/nuclear steepest descent on rectangular and square matrices (Section 2, eq. 1), norm compatibility $\rho = \sqrt{\min(m,n)}$ (Section 3.2), Newton–Schulz error model $(1 - \ell^2)^{2^t}$ (Appendix A) |
 | `Deterministic.lean` | `deterministic_min_grad_norm_le`, `deterministic_avg_grad_norm_const_le`, `optimalDeterministicStep`, `deterministic_avg_grad_norm_optimal_le`, `deterministic_const_iteration_complexity`, `adaptiveDeterministicStep`, `deterministic_adaptive_min_grad_norm_sq_le`, `deterministic_adaptive_min_grad_norm_bounded_le`, `deterministic_adaptive_iteration_complexity`, `exists_deterministic_quadratic_witness` | Theorem 1 (Section 3.1), Corollary 1 (Section 3.1), Corollary 2 (Section 3.1), Corollary 4 (Appendix B.1 constant-step complexity), Theorem 3 (Appendix B.2), Corollary 5 (Appendix B.2), Corollary 6 (Appendix B.2 adaptive-step complexity) |
 | `StochasticConstant.lean` | `momentum_error_one_step_repaired_le`, `momentum_error_one_step_const_le`, `momentum_error_unrolled_const_le`, `stochastic_avg_grad_norm_const_le`, `stochastic_avg_grad_norm_const_appendix_le`, `stochastic_avg_grad_norm_optimal_appendix_le`, `stochastic_avg_grad_norm_optimal_main_le` | Algorithm 1 (Section 3.2), Lemma 1 (Section 3.2), Theorem 2 (Section 3.2), Corollary 3 (Section 3.2) |
 | `StochasticTimeVarying.lean` | `momentum_error_time_varying_le`, `stochastic_general_convergence_bound` | Lemma 3 (Appendix B.4), Lemma 4 (Appendix B.4) |
@@ -56,11 +56,10 @@ as finite-step Newton–Schulz / PolarExpress iterations) inside the Muon optimi
 
 ## Formalization Notes
 
-The notes below record two minor statement/display discrepancies encountered when formalizing the
-time-varying stochastic momentum analysis of Egor Shulgin, Sultan AlRashed (Alrashed), Francesco
-Orabona, and Peter Richtárik, *"Beyond the Ideal: Analyzing the Inexact Muon Update"*
-(`arXiv:2510.19933v1`, `arxiv_submission.tex`), together with their
-formal counterexamples and amended bounds proved under standard Lean axioms.
+The notes below record two minor statement/display discrepancies and explicit formalization
+choices encountered when formalizing Egor Shulgin, Sultan AlRashed (Alrashed), Francesco Orabona,
+and Peter Richtárik, *"Beyond the Ideal: Analyzing the Inexact Muon Update"* (`arXiv:2510.19933v1`,
+`arxiv_submission.tex`) under standard Lean axioms.
 
 Neither discrepancy affects the deterministic results (Theorems 1 and 3, Corollaries 1, 2, 4, 5,
 and 6), the constant-parameter stochastic results (Lemma 1 for constant parameters, Theorem 2, and
@@ -86,7 +85,7 @@ fixed-$\alpha$ asymptotic $\tilde{O}(K^{-1/4})$ convergence rate in Theorem 4 as
   for time-varying sequences, Appendix B.4 proves the separate unrolled Lemma 3.) When
   $\gamma_{k-1} \gg \gamma_k$, the literal current-step drift term $L \gamma_k (1 + \delta_k)$ can
   be strictly smaller than the true drift.
-- **Formal counterexample (`Papers/arxiv-2510.19933/Errata.lean`)**:
+- **Formal counterexample (`Papers/arxiv_2510_19933/Errata.lean`)**:
   `Papers.arxiv_2510_19933.not_literalTimeVaryingMomentumBound` refutes
   `Papers.arxiv_2510_19933.LiteralTimeVaryingMomentumBound` on `E = ℝ` with canonical dual norms
   `TauCeti.isDualNormPair_norm` ($\rho = 1$), $f(x) = \frac{1}{2} x^2$ ($L = 1 > 0$, $f^* = 0$),
@@ -96,7 +95,7 @@ fixed-$\alpha$ asymptotic $\tilde{O}(K^{-1/4})$ convergence rate in Theorem 4 as
   right-hand side is at most $121/80 = 1.5125$.
 - **Formal repairs (`StochasticConstant.lean` & `StochasticTimeVarying.lean`)**:
   - `Papers.arxiv_2510_19933.momentum_error_one_step_repaired_le` proves the repaired time-varying
-    one-step bound with step-indexed drift `+ L * γ k * (1 + δ k)` (bounding the
+    one-step bound with previous-step drift `+ L * γ k * (1 + δ k)` for step `k + 1` (bounding the
     $(1 - \alpha_{k+1})$ factor by $1$ in the proof) and noise term
     $\rho \sigma \sqrt{\alpha_{k+1}} / \sqrt{2 - \alpha_{k+1}}$.
   - `Papers.arxiv_2510_19933.momentum_error_one_step_const_le` and
@@ -128,7 +127,7 @@ fixed-$\alpha$ asymptotic $\tilde{O}(K^{-1/4})$ convergence rate in Theorem 4 as
   $\gamma \mathbb{E}[\|g^0\|_\star] = \gamma \sigma$ on $(\mathbb{R}, |\cdot|)$, whereas for small
   $\alpha$ and large $\sigma$ the right-hand side $(C_1 \sigma \gamma \sqrt{\alpha} + C_2 L (1 + \delta) \gamma^2 / \alpha) \log 2$
   is strictly smaller than $\gamma \sigma$.
-- **Formal counterexample (`Papers/arxiv-2510.19933/Errata.lean`)**:
+- **Formal counterexample (`Papers/arxiv_2510_19933/Errata.lean`)**:
   `Papers.arxiv_2510_19933.not_literalLine1108MomentumSumBound` refutes
   `Papers.arxiv_2510_19933.LiteralLine1108MomentumSumBound` for arbitrary universal constants
   $C_1, C_2 \in \mathbb{R}$ on `E = ℝ` ($\rho = 1$) with $f(x) = \frac{1}{2} x^2$ ($L = 1 > 0$,
@@ -145,10 +144,34 @@ fixed-$\alpha$ asymptotic $\tilde{O}(K^{-1/4})$ convergence rate in Theorem 4 as
     `Papers.arxiv_2510_19933.stochastic_time_varying_asymptotic_le` recovers the exact two-part
     $O(K^{-1/4}) + O((\log K) / K^{1/4})$ rate once $\log K \ge \alpha^{-3/2}$.
 
+---
+
+### 3. Explicit Initialization, Finite-Horizon Thresholds, and Matrix Geometry
+
+- **Standard initialization $m^0 = g^0$**: Algorithm 1 (`arxiv_submission.tex:253`) lists $m^0$ as
+  an input, while the proofs of Lemma 1 (`arxiv_submission.tex:740`) and Lemma 3
+  (`arxiv_submission.tex:988`) use the standard initialization $m^0 = g^0$ to bound the initial
+  momentum error by $\rho \sigma$. The stochastic momentum theorems make `hm0 : m 0 = gStoch 0`
+  explicit.
+- **Explicit finite-horizon thresholds for $\mathcal{O}(\cdot)$ rates**: Corollary 3
+  (`stochastic_avg_grad_norm_optimal_appendix_le` and `stochastic_avg_grad_norm_optimal_main_le`,
+  `arxiv_submission.tex:295–309`) and Theorem 4 (`stochastic_time_varying_asymptotic_le`,
+  `arxiv_submission.tex:1077–1088`) formalize the paper's asymptotic $\mathcal{O}(\cdot)$ rates as
+  explicit finite-$K$ inequalities by making the threshold conditions ($\alpha^* < 1$,
+  $1/(\alpha^* K) \le \sqrt{\alpha^*}$, and $\alpha^{-3/2} \le \log K$) explicit.
+- **Rectangular vs. square matrix geometry (`SpectralLMO.lean`)**: Spectral/nuclear trace duality
+  (`isDualNormPair_matrixOpNorm_nuclear`), Frobenius norm compatibility
+  $\rho = \sqrt{\min(m, n)}$ (`matrixNuclearNorm_le_sqrt_min_mul_frobenius`), compact-SVD exact LMO
+  (`isExactLMO_matrixOpNorm_of_compactSVD`, `exists_isExactLMO_matrixOpNorm_rect`), and cubic
+  Newton–Schulz inexact LMO bounds (`newtonSchulzStepRect`, `newtonSchulzIterRect`,
+  `isInexactLMO_matrixOpNorm_newtonSchulzIter_rect`) hold for general rectangular matrices
+  `Matrix m n ℝ`, while `isExactLMO_matrixOpNorm_polar` applies to square invertible matrices
+  `Matrix.GeneralLinearGroup (Fin n) ℝ` via `Units.polarUnitary`.
+
 ## Source & Attribution
 
 - **Title**: *Beyond the Ideal: Analyzing the Inexact Muon Update*
-- **Author(s)**: Egor Shulgin, Sultan AlRashed (Alrashed), Francesco Orabona, Peter Richtárik (Richtárik)
+- **Author(s)**: Egor Shulgin, Sultan AlRashed (Alrashed), Francesco Orabona, Peter Richtárik
 - **Copyright**: Copyright © 2025 Egor Shulgin, Sultan AlRashed, Francesco Orabona, Peter Richtárik (retained under CC BY 4.0).
 - **Source**: https://arxiv.org/abs/2510.19933 (`arXiv:2510.19933v1`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)

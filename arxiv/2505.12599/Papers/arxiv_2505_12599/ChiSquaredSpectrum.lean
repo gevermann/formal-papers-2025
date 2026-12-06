@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Zhou, Shu Liu, Xinzhe Zuo, Wuchen Li,
-   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599,
+   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599v3,
    https://arxiv.org/abs/2505.12599. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -60,17 +60,17 @@ reversible Markov generator $Q$.
 
 ## Source correspondence
 
-`main.tex`:
-* Section 3.1 (`\label{sub:chi}`, lines 419–438): $\chi^2$ divergence potential, componentwise
-  damped Hamiltonian ODE (`\eqref{eq:chi-1}`), and $2n \times 2n$ affine-linear block matrix system
-  with $L$ (`\eqref{eq:chi-matrix}`).
-* Section 4.4.1 (`\label{sub:damping}`, lines 583–593): exact quadratic Bregman identity for the
-  $\chi^2$ divergence and flat-metric geodesic $\lambda$-strong convexity bound
+`main.tex` (`arXiv:2505.12599v3`):
+* Section 3.1 (lines 444–468): $\chi^2$ divergence potential, componentwise damped Hamiltonian ODE
+  (Eq. (26), line 447), and $2n \times 2n$ affine-linear block matrix system with $L$ (Eq. (27),
+  line 457).
+* Section 4.4.1 (lines 625–635): exact quadratic Bregman identity for the $\chi^2$ divergence and
+  flat-metric geodesic $\lambda$-strong convexity bound
   $0 < \lambda \le (\min_i \pi_i^{-1}) / \lambda_{\max}((-\omega)^\dagger)$.
-* Section 4.4.1 (`\label{lem: eigen}`, `\eqref{eq:eig-relation}`, lines 603–624): block determinant
-  factorization $\det(L - \mu I_{2n}) = \det(\mu(d + \mu) I_n - Q)$, real and complex eigenvalue
-  correspondence between $L$ and $Q$, and shared $0$ eigenvalue.
-* Section 4.4.1 (`\label{thm:chi}`, lines 626–649): largest negative eigenvalue comparison
+* Section 4.4.1 (Lemma 7, Eq. (35), lines 642–664): block determinant factorization
+  $\det(L - \mu I_{2n}) = \det(\mu(d + \mu) I_n - Q)$, real and complex eigenvalue correspondence
+  between $L$ and $Q$, and shared $0$ eigenvalue.
+* Section 4.4.1 (Theorem 8 and Remark 9, lines 666–688): largest negative eigenvalue comparison
   $\mu_* < \alpha_*$ for $|\alpha_*| < 1$ and $d \in [2\sqrt{|\alpha_*|}, |\alpha_*| + 1)$,
   strict monotonicity in $d$, and optimal rate $\mu_* = -\sqrt{|\alpha_*|}$ at
   $d = 2\sqrt{|\alpha_*|}$.
@@ -80,7 +80,7 @@ reversible Markov generator $Q$.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix MatrixOrder Polynomial
 
@@ -93,28 +93,30 @@ variable {V : Type*}
 
 /-- Euclidean gradient $\nabla_p \mathcal{U}(p)_i = \frac{p_i}{\pi_i} - 1$ of the $\chi^2$
 divergence at $p$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gradChiSqDiv (π p : V → ℝ) : V → ℝ :=
   fun i ↦ p i / π i - 1
 
 /-- Definitional expansion of `gradChiSqDiv`. -/
 lemma gradChiSqDiv_def (π p : V → ℝ) :
-    gradChiSqDiv π p = fun i ↦ p i / π i - 1 := rfl
+    gradChiSqDiv π p = fun i ↦ p i / π i - 1 := by rfl
 
 /-- Coordinatewise evaluation of `gradChiSqDiv`. -/
 @[simp, grind =] lemma gradChiSqDiv_apply (π p : V → ℝ) (i : V) :
-    gradChiSqDiv π p i = p i / π i - 1 := rfl
+    gradChiSqDiv π p i = p i / π i - 1 := by rfl
 
 /-- Constant Onsager response matrix $K = -\omega = -\mathrm{diag}(\pi)\,Q$ associated to the
 $\chi^2$ divergence and uniform activation $\theta_{ij} = 1$. -/
+@[nolint defsWithUnderscore]
 def chiSqOnsager (π : V → ℝ) (Q : Matrix V V ℝ) : Matrix V V ℝ := -edgeWeight π Q
 
 /-- Definitional expansion of `chiSqOnsager`. -/
 lemma chiSqOnsager_def (π : V → ℝ) (Q : Matrix V V ℝ) :
-    chiSqOnsager π Q = -edgeWeight π Q := rfl
+    chiSqOnsager π Q = -edgeWeight π Q := by rfl
 
 /-- Entrywise evaluation of `chiSqOnsager`. -/
 @[simp, grind =] lemma chiSqOnsager_apply (π : V → ℝ) (Q : Matrix V V ℝ) (i j : V) :
-    chiSqOnsager π Q i j = -(π i * Q i j) := rfl
+    chiSqOnsager π Q i j = -(π i * Q i j) := by rfl
 
 /-- Under detailed balance, `chiSqOnsager π Q` is symmetric. -/
 theorem isSymm_chiSqOnsager {π : V → ℝ} {Q : Matrix V V ℝ}
@@ -127,12 +129,13 @@ variable [Fintype V]
 
 /-- The $\chi^2$ divergence $\mathcal{U}(p) = \frac{1}{2}\sum_{i \in V} \frac{(p_i - \pi_i)^2}
 {\pi_i}$ of a state vector $p : V \to \mathbb{R}$ with respect to $\pi : V \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def chiSqDiv (π p : V → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ i, (p i - π i) ^ 2 / π i
 
 /-- Definitional expansion of `chiSqDiv`. -/
 lemma chiSqDiv_def (π p : V → ℝ) :
-    chiSqDiv π p = (1 / 2 : ℝ) * ∑ i, (p i - π i) ^ 2 / π i := rfl
+    chiSqDiv π p = (1 / 2 : ℝ) * ∑ i, (p i - π i) ^ 2 / π i := by rfl
 
 /-- The $\chi^2$ divergence vanishes at $p = \pi$. -/
 @[simp, grind =] lemma chiSqDiv_self (π : V → ℝ) : chiSqDiv π π = 0 := by
@@ -222,6 +225,7 @@ variable {V : Type*} [Fintype V]
 
 /-- Largest eigenvalue $\lambda_{\max}(A) = \max_{i \in V} \lambda_i(A)$ of a real symmetric matrix
 $A \in \mathbb{R}^{V \times V}$ on a nonempty finite state space $V$. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxSymmEigenvalue [Nonempty V] {A : Matrix V V ℝ} (hA : A.IsSymm) : ℝ :=
   have := Classical.decEq V
   Finset.univ.sup' Finset.univ_nonempty (Matrix.isHermitian_iff_isSymm.mpr hA).eigenvalues
@@ -387,6 +391,7 @@ variable {V : Type*}
 /-- The $2|V| \times 2|V|$ block matrix
 $L = \begin{bmatrix} 0 & -\mathrm{diag}(1/\pi) \\ K & -d I \end{bmatrix}$
 governing the damped Hamiltonian system for the $\chi^2$ divergence. -/
+@[nolint defsWithUnderscore]
 noncomputable def chiSqBlockMatrix [DecidableEq V] (π : V → ℝ) (Q : Matrix V V ℝ) (d : ℝ) :
     Matrix (V ⊕ V) (V ⊕ V) ℝ :=
   Matrix.fromBlocks 0 (-Matrix.diagonal (fun i ↦ (π i)⁻¹)) (chiSqOnsager π Q) (-d • 1)
@@ -394,7 +399,7 @@ noncomputable def chiSqBlockMatrix [DecidableEq V] (π : V → ℝ) (Q : Matrix 
 /-- Definitional expansion of `chiSqBlockMatrix`. -/
 lemma chiSqBlockMatrix_def [DecidableEq V] (π : V → ℝ) (Q : Matrix V V ℝ) (d : ℝ) :
     chiSqBlockMatrix π Q d =
-      Matrix.fromBlocks 0 (-Matrix.diagonal (fun i ↦ (π i)⁻¹)) (chiSqOnsager π Q) (-d • 1) := rfl
+      Matrix.fromBlocks 0 (-Matrix.diagonal (fun i ↦ (π i)⁻¹)) (chiSqOnsager π Q) (-d • 1) := by rfl
 
 section BlockODEEquivalence
 variable [Fintype V] [DecidableEq V]
@@ -405,7 +410,7 @@ variable [Fintype V] [DecidableEq V]
     Sum.elim p ψ ᵥ* chiSqBlockMatrix π Q d =
       Sum.elim (ψ ᵥ* chiSqOnsager π Q) (-(fun i ↦ p i / π i) - d • ψ) := by
   rw [chiSqBlockMatrix_def, Matrix.vecMul_fromBlocks]
-  have hinl : Sum.elim p ψ ∘ Sum.inl = p := rfl
+  have hinl : Sum.elim p ψ ∘ Sum.inl = p := by rfl
   have hinr : Sum.elim p ψ ∘ Sum.inr = ψ := rfl
   rw [hinl, hinr, Matrix.vecMul_zero, zero_add, Matrix.vecMul_neg, Matrix.vecMul_smul,
     Matrix.vecMul_one]
@@ -484,6 +489,7 @@ theorem chiSqComponentODE_iff_blockMatrix_deriv (π : V → ℝ) {Q : Matrix V V
 
 /-- Componentwise solution predicate on $s \subseteq \mathbb{R}$ for the `\texttt{Chi-squared}`
 damped Hamiltonian ODE system. -/
+@[expose, nolint defsWithUnderscore]
 def IsChiSqComponentODESol (π : V → ℝ) (Q : Matrix V V ℝ) (γ : ℝ → ℝ) (p ψ : ℝ → V → ℝ)
     (s : Set ℝ) : Prop :=
   ∀ t ∈ s,
@@ -494,6 +500,7 @@ def IsChiSqComponentODESol (π : V → ℝ) (Q : Matrix V V ℝ) (γ : ℝ → �
 
 /-- Block-matrix solution predicate on $s \subseteq \mathbb{R}$ for
 $\frac{\mathrm{d}}{\mathrm{d}t}[p, \psi] = [p, \psi] L + [0, \mathbbm{1}]$. -/
+@[nolint defsWithUnderscore]
 def IsChiSqBlockODESol (π : V → ℝ) (Q : Matrix V V ℝ) (γ : ℝ → ℝ) (p ψ : ℝ → V → ℝ)
     (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt (fun τ ↦ Sum.elim (p τ) (ψ τ))
@@ -676,23 +683,26 @@ theorem mem_spectrum_complex_chiSqBlockMatrix_iff {π : V → ℝ} (hπ : ∀ i,
   exact or_iff_right hpow
 
 /-- Upper real quadratic root $\mu_1(\alpha) = \frac{-d + \sqrt{d^2 + 4\alpha}}{2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def chiSqQuadRootPlus (d α : ℝ) : ℝ :=
   (-d + Real.sqrt (d ^ 2 + 4 * α)) / 2
 
 /-- Lower real quadratic root $\mu_2(\alpha) = \frac{-d - \sqrt{d^2 + 4\alpha}}{2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def chiSqQuadRootMinus (d α : ℝ) : ℝ :=
   (-d - Real.sqrt (d ^ 2 + 4 * α)) / 2
 
 /-- Definitional expansion of `chiSqQuadRootPlus`. -/
 lemma chiSqQuadRootPlus_def (d α : ℝ) :
-    chiSqQuadRootPlus d α = (-d + Real.sqrt (d ^ 2 + 4 * α)) / 2 := rfl
+    chiSqQuadRootPlus d α = (-d + Real.sqrt (d ^ 2 + 4 * α)) / 2 := by rfl
 
 /-- Definitional expansion of `chiSqQuadRootMinus`. -/
 lemma chiSqQuadRootMinus_def (d α : ℝ) :
-    chiSqQuadRootMinus d α = (-d - Real.sqrt (d ^ 2 + 4 * α)) / 2 := rfl
+    chiSqQuadRootMinus d α = (-d - Real.sqrt (d ^ 2 + 4 * α)) / 2 := by rfl
 
 /-- Complex square root $\sqrt{\Delta} \in \mathbb{C}$ of a real discriminant $\Delta \in
 \mathbb{R}$, equal to $\sqrt{\Delta}$ if $\Delta \ge 0$ and $i\sqrt{-\Delta}$ if $\Delta < 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def realDiscrimSqrt (Δ : ℝ) : ℂ :=
   if 0 ≤ Δ then (Real.sqrt Δ : ℂ) else Complex.I * (Real.sqrt (-Δ) : ℂ)
 
@@ -712,11 +722,13 @@ noncomputable def realDiscrimSqrt (Δ : ℝ) : ℂ :=
 
 /-- Upper complex quadratic root $\mu_1(\alpha) = \frac{-d + \sqrt{d^2 + 4\alpha}}{2} \in
 \mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def chiSqComplexQuadRootPlus (d α : ℝ) : ℂ :=
   (-(d : ℂ) + realDiscrimSqrt (d ^ 2 + 4 * α)) / 2
 
 /-- Lower complex quadratic root $\mu_2(\alpha) = \frac{-d - \sqrt{d^2 + 4\alpha}}{2} \in
 \mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def chiSqComplexQuadRootMinus (d α : ℝ) : ℂ :=
   (-(d : ℂ) - realDiscrimSqrt (d ^ 2 + 4 * α)) / 2
 
@@ -846,17 +858,18 @@ section SpectralGapAcceleration
 
 /-- Set $\{\alpha < 0 \mid M - \alpha I \text{ is not injective}\}$ of strictly negative real
 eigenvalues of a square matrix $M \in \mathbb{R}^{W \times W}$. -/
+@[nolint defsWithUnderscore]
 def negEigenvalues {W : Type*} [Fintype W] [DecidableEq W] (M : Matrix W W ℝ) : Set ℝ :=
   {α : ℝ | α < 0 ∧ ¬ Function.Injective (M - α • 1).mulVec}
 
 /-- Definitional expansion of `negEigenvalues`. -/
 lemma negEigenvalues_def {W : Type*} [Fintype W] [DecidableEq W] (M : Matrix W W ℝ) :
-    negEigenvalues M = {α : ℝ | α < 0 ∧ ¬ Function.Injective (M - α • 1).mulVec} := rfl
+    negEigenvalues M = {α : ℝ | α < 0 ∧ ¬ Function.Injective (M - α • 1).mulVec} := by rfl
 
 /-- Membership characterization for `negEigenvalues`. -/
 @[simp, grind =] lemma mem_negEigenvalues_iff {W : Type*} [Fintype W] [DecidableEq W]
     {M : Matrix W W ℝ} {α : ℝ} :
-    α ∈ negEigenvalues M ↔ α < 0 ∧ ¬ Function.Injective (M - α • 1).mulVec := Iff.rfl
+    α ∈ negEigenvalues M ↔ α < 0 ∧ ¬ Function.Injective (M - α • 1).mulVec := by rfl
 
 /-- Characterization of `negEigenvalues M` via `spectrum ℝ M`. -/
 lemma mem_negEigenvalues_iff_mem_spectrum {W : Type*} [Fintype W] [DecidableEq W]
@@ -871,13 +884,14 @@ theorem finite_negEigenvalues {W : Type*} [Fintype W] [DecidableEq W] (M : Matri
 
 /-- Largest negative eigenvalue $\alpha_* = \sup\{\alpha < 0 \mid M - \alpha I \text{ is not
 injective}\}$ of a square matrix $M \in \mathbb{R}^{W \times W}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def largestNegEigenvalue {W : Type*} [Fintype W] [DecidableEq W]
     (M : Matrix W W ℝ) : ℝ :=
   sSup (negEigenvalues M)
 
 /-- Definitional expansion of `largestNegEigenvalue`. -/
 lemma largestNegEigenvalue_def {W : Type*} [Fintype W] [DecidableEq W] (M : Matrix W W ℝ) :
-    largestNegEigenvalue M = sSup (negEigenvalues M) := rfl
+    largestNegEigenvalue M = sSup (negEigenvalues M) := by rfl
 
 section ReversibleSpectralGap
 variable {V : Type*} [Fintype V] [Nontrivial V] [DecidableEq V]
@@ -1218,6 +1232,7 @@ section BenchmarkWitness
 /-- Scaled Metropolis–Hastings generator $\frac{1}{4} Q^{\mathrm{MH}}$ on $\mathrm{Fin}\,2$ with
 target $\pi = (\frac{1}{3}, \frac{2}{3})$, satisfying $|\alpha_*| < 1$ so all hypotheses of the
 spectral acceleration theorem hold simultaneously on a concrete non-uniform reversible chain. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkScaledMHFinTwo : Matrix (Fin 2) (Fin 2) ℝ :=
   (1 / 4 : ℝ) • mhRateMatrix benchmarkTargetFinTwo ProbabilityTheory.swapMatrixFinTwo
 

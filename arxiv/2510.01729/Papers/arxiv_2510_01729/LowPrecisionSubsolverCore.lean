@@ -16,10 +16,10 @@ public import Papers.arxiv_2510_01729.Duality
 # Low-Precision $\ell_{2p}$ Regression Subsolver Core: Algorithm 2, Invariant, and `T_hi`
 
 This module defines Algorithm 2 (`\subsolver(A, b, \epsilon, M)`) of Ene–Nguyen–Vladu
-(`arXiv:2510.01729v1`) and proves its primal-dual invariant, Case-1 primal validity, Case-3 dual
+(`arXiv:2510.01729v1`) and proves its primal-dual invariant, Case 1 primal validity, Case 3 dual
 infeasibility certificate, and the counterexample and repaired high-scale bound for `T_hi`.
 Low-scale iteration bounds (`subsolver_t_lo_cert`, `subsolver_bound_t_lo`) and full convergence
-guarantees (`subsolver_guarantee`) live in `Papers.«arxiv-2510.01729».LowPrecisionSubsolver`.
+guarantees (`subsolver_guarantee`) live in `Papers.arxiv_2510_01729.LowPrecisionSubsolver`.
 
 ## Main declarations
 
@@ -32,12 +32,12 @@ guarantees (`subsolver_guarantee`) live in `Papers.«arxiv-2510.01729».LowPreci
   `lem_resistance_increase_average_counterexample`, `subsolver_case3`,
   `lem_bound_t_hi_counterexample`, `subsolver_bound_t_hi`.
 
-## Source correspondence and errata
+## Source correspondence and notes
 
 - `low-precision.tex:63-105, 160` and `omitted-proofs.tex:186-309`.
-- **Errata**: `omitted-proofs.tex:214` (`\label{lem:bound-t-hi}`) claims `T_{hi} ≤ n / (S^q ε^q)`,
+- **Notes**: `omitted-proofs.tex:214` (Lemma D.4) claims `T_{hi} ≤ n / (S^q ε^q)`,
   refuted in `lem_bound_t_hi_counterexample` and repaired in `subsolver_bound_t_hi`;
-  `omitted-proofs.tex:199, 295` (`\label{lem:resistance-increase-average}`) needs
+  `omitted-proofs.tex:199, 295` (Lemma D.3) needs
   `ε ≤ (√5 - 1) / 2` (`not_one_sub_ge_inv_one_add_sq_at_one`,
   `lem_resistance_increase_average_counterexample`).
 -/
@@ -412,7 +412,7 @@ private lemma subsolver_invariant_coord {q ε M : ℝ} (hq : 1 < q) (hε : 0 < �
     exact mul_le_mul_of_nonneg_left hα_sub
       (mul_nonneg (sq_nonneg M) (Real.rpow_nonneg (hr i).le q))
 
-/-- Dual progress invariant (`\label{lem:invariant}`, `omitted-proofs.tex:186-189`). -/
+/-- Dual progress invariant (Lemma D.1, `omitted-proofs.tex:186-189`). -/
 theorem subsolver_invariant {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     {p ε M : ℝ} (hp : 1 < p) (hε : 0 < ε) (hM : 0 < M)
     {r : Fin n → ℝ} (hr : ∀ i, 0 < r i) (hb : ∃ x : Fin n → ℝ, A *ᵥ x = b)
@@ -461,7 +461,7 @@ theorem subsolver_invariant {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     _ ≤ q * lpNormVec q r ^ (q - 1) * (energy A b r' - energy A b r) := hsum_ineq)
     (mul_pos hq0 (Real.rpow_pos_of_pos hnorm_pos _))
 
-/-- Case 1 primal validity (`\label{lem:valid-rule}`, `omitted-proofs.tex:191-195`). -/
+/-- Case 1 primal validity (Lemma D.2, `omitted-proofs.tex:191-195`). -/
 theorem subsolver_valid_rule (hn : 0 < n) {p ε M : ℝ} (hp : 1 < p) (hε : 0 ≤ ε) (hM : 0 ≤ M)
     {r x : Fin n → ℝ} (hr : ∀ i, 0 < r i)
     (hx : ∀ i : Fin n, x i ^ 2 * lpNormVec (p / (p - 1)) r ^ (p / (p - 1) - 1) /
@@ -505,7 +505,7 @@ theorem subsolver_valid_rule (hn : 0 < n) {p ε M : ℝ} (hp : 1 < p) (hε : 0 �
 theorem not_one_sub_ge_inv_one_add_sq_at_one : ¬ ((1 - (1 : ℝ)) ≥ 1 / (1 + 1) ^ 2) := by norm_num
 
 /-- Concrete `runSubsolver` counterexample refuting the unrestricted Case-3 dual lower bound
-`\label{lem:resistance-increase-average}` (`low-precision.tex:154`, `omitted-proofs.tex:199`) when
+Lemma D.3 (`low-precision.tex:154`, `omitted-proofs.tex:199`) when
 `ε = 1 > (√5 - 1) / 2`: on `d = 1, n = 512, p = 9, M = 1, ε = 1`, Algorithm 2 returns
 `.dual rHat` with `‖rHat‖_q = 1` and `energy A b rHat < M ^ 2 / (1 + ε) ^ 2`. -/
 theorem lem_resistance_increase_average_counterexample :
@@ -693,7 +693,7 @@ private lemma inv_one_add_sq_le_one_sub {ε : ℝ} (hε : 0 ≤ ε)
     (by linarith : 2 * ε + 1 ≤ Real.sqrt 5) 2).trans_eq (Real.sq_sqrt (by norm_num))
   nlinarith
 
-/-- Case 3 dual infeasibility certificate (`\label{lem:resistance-increase-average}`,
+/-- Case 3 dual infeasibility certificate (Lemma D.3,
 `omitted-proofs.tex:197-200`) for `0 < ε ≤ (√5 - 1) / 2`. -/
 theorem subsolver_case3 {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     {q ε M : ℝ} (hq : 1 ≤ q) (hε : 0 < ε) (hε_hi : ε ≤ (Real.sqrt 5 - 1) / 2)
@@ -743,7 +743,7 @@ section BoundTHi
 variable {d n : ℕ}
 
 /-- Counterexample refuting the literal claim `T_hi ≤ n / (S^q * ε^q)` of
-`\label{lem:bound-t-hi}` (`omitted-proofs.tex:214`) on `n = 2, d = 2, A = I_2, p = 2,
+Lemma D.4 (`omitted-proofs.tex:214`) on `n = 2, d = 2, A = I_2, p = 2,
 ε = 4/5, M = 1, b = ![√(49/(25√2)), √(179/(100√2))]`. -/
 theorem lem_bound_t_hi_counterexample :
     let A : Matrix (Fin 2) (Fin 2) ℝ := 1
@@ -891,7 +891,7 @@ theorem lem_bound_t_hi_counterexample :
       (by rw [show (S ^ 2) ^ 5 = (S ^ 5) ^ 2 by ring, hS5]; norm_num)
     rw [div_lt_iff₀ (by positivity)]; nlinarith
 
-/-- Sharp repaired high-scale iteration bound (`\label{lem:bound-t-hi}`, `omitted-proofs.tex:214`):
+/-- Sharp repaired high-scale iteration bound (Lemma D.4, `omitted-proofs.tex:214`):
 when `1 < S`, `|T'_hi| ≤ n / ((S^q - 1) * ε^q)` and `|T_hi| ≤ 1 + n / ((S^q - 1) * ε^q)`. -/
 theorem subsolver_bound_t_hi {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     (hn : 0 < n) {p ε M : ℝ} (hp : 1 < p) (hε : 0 < ε) (hM : 0 < M)

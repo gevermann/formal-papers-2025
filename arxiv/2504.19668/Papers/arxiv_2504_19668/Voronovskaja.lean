@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2504_19668.MellinTaylor
 public import Papers.arxiv_2504_19668.Operator
+public import Papers.arxiv_2504_19668.WeightedSpaces
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -26,7 +27,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 This module formalizes Theorem 3.4 of Satyaranjan Pradhan and Madan Mohan Soren,
 *"Weighted approximation By Max-product Kantrovich type Exponential Sampling Series"*
-(`arXiv:2504.19668v1`, `\label{section3}`):
+(`arXiv:2504.19668v1`, Section 3):
 
 1. `voronovskaja_maxProdKantorovich_upper`: the sharp quantitative upper Voronovskaja inequality
    for the nonlinear max-product Kantorovich exponential sampling operator `𝓜^ϰ_m(h, z)` with
@@ -45,7 +46,7 @@ and `voronovskaja_linearKantorovich` establishes the two-sided inequality for th
 operator.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -363,11 +364,13 @@ theorem voronovskaja_maxProdKantorovich_upper {ϰ h : ℝ → ℝ} {n : ℕ} (hn
   linarith
 
 /-- Linear discrete algebraic moment `𝓐^{lin}_k(ϰ, s) = ∑'_{j ∈ ℤ} ϰ(e^{-j} s) (j - log s)^k`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linearAlgMoment (ϰ : ℝ → ℝ) (k : ℕ) (s : ℝ) : ℝ :=
   ∑' j : ℤ, ϰ (Real.exp (-j) * s) * ((j : ℝ) - Real.log s) ^ k
 
 /-- Linear discrete absolute moment
 `m^{lin}_k(ϰ, s) = ∑'_{j ∈ ℤ} |ϰ(e^{-j} s)| * |j - log s|^k`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linearAbsMoment (ϰ : ℝ → ℝ) (k : ℕ) (s : ℝ) : ℝ :=
   ∑' j : ℤ, |ϰ (Real.exp (-j) * s)| * |(j : ℝ) - Real.log s| ^ k
 

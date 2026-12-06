@@ -427,7 +427,7 @@ theorem tendsto_surrogateIterates_of_spectralNorm_lt {m n : Type*} [Fintype m] [
   exact ⟨W_star, hW_fix, isMinOn_colObjective_of_isFixedPt_surrogateStep X hμ hlam hW_fix,
     hconv.congr fun k ↦ (surrogateIterates_def X μ lamC W₀ k).symm⟩
 
-/-- Specialization of Theorem 4.1(a)–(b) to `W₀ = 0` (`\label{alg:sf_iter}`, `main.tex:275`). -/
+/-- Specialization of Theorem 4.1(a)–(b) to `W₀ = 0` (Algorithm 2, `main.tex:275`). -/
 theorem tendsto_surrogateIterates_zero_of_spectralNorm_lt {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq n] (X : Matrix m n ℝ) {μ lamC : ℝ} (hlam : 0 ≤ lamC)
     (hbound : Matrix.spectralNorm X ^ 4 < μ) :

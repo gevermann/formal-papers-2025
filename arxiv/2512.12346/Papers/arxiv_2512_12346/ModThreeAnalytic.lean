@@ -118,8 +118,8 @@ private theorem summable_pow_div_qPochhammer {q t : ℂ} (hq : ‖q‖ < 1) (ht 
   rw [div_eq_mul_inv, norm_mul, norm_pow, mul_comm M]
   exact mul_le_mul_of_nonneg_left (hM n) (pow_nonneg (norm_nonneg t) n)
 
-/-- **Analytic Euler's first identity** (`\label{eq22}`, Andrews `(2.2.5)`) on $\mathbb{C}$: for
-$\lVert q \rVert < 1$ and $\lVert t \rVert < 1$,
+/-- **Analytic Euler's first identity** (`Andrews-Kumar-Yee_generalization_v1.tex:187`, Andrews
+`(2.2.5)`) on $\mathbb{C}$: for $\lVert q \rVert < 1$ and $\lVert t \rVert < 1$,
 $$\sum_{n=0}^{\infty} \frac{t^n}{(q; q)_n} = \frac{1}{(t; q)_\infty}.$$ -/
 theorem hasSum_pow_div_qPochhammer {q t : ℂ} (hq : ‖q‖ < 1) (ht : ‖t‖ < 1) :
     HasSum (fun n : ℕ ↦ t ^ n / TauCeti.qPochhammer q q n) (TauCeti.qPochhammerInf t q)⁻¹ := by
@@ -214,7 +214,8 @@ theorem hasSum_pow_div_qPochhammer {q t : ℂ} (hq : ‖q‖ < 1) (ht : ‖t‖ 
     eq_inv_of_mul_eq_one_left hmul_eq
   exact hFt ▸ (summable_pow_div_qPochhammer hq ht).hasSum
 
-/-- `tsum` form of analytic Euler's first identity (`\label{eq22}`, Andrews `(2.2.5)`). -/
+/-- `tsum` form of analytic Euler's first identity (`Andrews-Kumar-Yee_generalization_v1.tex:187`,
+Andrews `(2.2.5)`). -/
 theorem tsum_pow_div_qPochhammer {q t : ℂ} (hq : ‖q‖ < 1) (ht : ‖t‖ < 1) :
     (∑' n : ℕ, t ^ n / TauCeti.qPochhammer q q n) = (TauCeti.qPochhammerInf t q)⁻¹ :=
   (hasSum_pow_div_qPochhammer hq ht).tsum_eq

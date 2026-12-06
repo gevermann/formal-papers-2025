@@ -118,8 +118,8 @@ All declarations live inside `namespace Papers.arxiv_2503_05360`.
 - **Disclaimer of Warranties**: The source paper and all materials licensed under CC BY 4.0 are
   provided as-is and without warranties of any kind (see Section 5 of the CC BY 4.0 legal code at
   <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2503_05360.lean`,
-  `Papers/arxiv_2503_05360/*.lean`) and the accompanying documentation (`README.md`)
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2503_05360/*.lean`)
+  and the accompanying documentation (`README.md`)
   are an AI-generated formalization adapted from the source paper. Modifications consist of
   translating the definitions, proofs, and metatheorems into Lean 4 over canonical intuitionistic
   syntax and Hilbert/sequent calculi, including three statement repairs documented in
@@ -157,8 +157,8 @@ All declarations live inside `namespace Papers.arxiv_2503_05360`.
 From the repository root:
 
 ```bash
-lake build
-lake exe runLinter --no-build
-lake exe module-system PaperLib Papers
-lake exe axioms --module Papers.arxiv_2503_05360
+lake build --no-ansi -q
+lake exe module-system Papers
+lake exe axioms --module Papers.arxiv_2503_05360.Correspondence
+lake exe axioms --module Papers.arxiv_2503_05360.Errata
 ```

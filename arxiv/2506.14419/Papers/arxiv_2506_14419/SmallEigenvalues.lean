@@ -37,34 +37,34 @@ sharpness checks under standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.14419».exists_partition_zero`,
-  `Papers.«arxiv-2506.14419».eigenvalue_zero`.
-- `Papers.«arxiv-2506.14419».exists_partition_one_bounded`,
-  `Papers.«arxiv-2506.14419».exists_partition_one`,
-  `Papers.«arxiv-2506.14419».eigenvalue_one`,
-  `Papers.«arxiv-2506.14419».exists_partition_one_two_mul_add_two`.
-- `Papers.«arxiv-2506.14419».exists_partition_small_two_odd`,
-  `Papers.«arxiv-2506.14419».small_eigenvalue_two_odd`,
-  `Papers.«arxiv-2506.14419».exists_partition_small_two_even`,
-  `Papers.«arxiv-2506.14419».small_eigenvalue_two_even`,
-  `Papers.«arxiv-2506.14419».exists_partition_two_of_ge_fifteen`,
-  `Papers.«arxiv-2506.14419».eigenvalue_two_of_ge_fifteen`.
-- `Papers.«arxiv-2506.14419».exists_partition_small_three_odd`,
-  `Papers.«arxiv-2506.14419».small_eigenvalue_three_odd`,
-  `Papers.«arxiv-2506.14419».exists_partition_small_three_even`,
-  `Papers.«arxiv-2506.14419».small_eigenvalue_three_even`,
-  `Papers.«arxiv-2506.14419».exists_partition_three_of_ge_fifteen`,
-  `Papers.«arxiv-2506.14419».eigenvalue_three_of_ge_fifteen`.
-- `Papers.«arxiv-2506.14419».not_isEigenvalue_nine_two`,
-  `Papers.«arxiv-2506.14419».not_isEigenvalue_ten_two`,
-  `Papers.«arxiv-2506.14419».not_isEigenvalue_eight_three`,
-  `Papers.«arxiv-2506.14419».not_isEigenvalue_eleven_three`,
-  `Papers.«arxiv-2506.14419».small_eigenvalue_sharpness`.
+- `Papers.arxiv_2506_14419.exists_partition_zero`,
+  `Papers.arxiv_2506_14419.eigenvalue_zero`.
+- `Papers.arxiv_2506_14419.exists_partition_one_bounded`,
+  `Papers.arxiv_2506_14419.exists_partition_one`,
+  `Papers.arxiv_2506_14419.eigenvalue_one`,
+  `Papers.arxiv_2506_14419.exists_partition_one_two_mul_add_two`.
+- `Papers.arxiv_2506_14419.exists_partition_small_two_odd`,
+  `Papers.arxiv_2506_14419.small_eigenvalue_two_odd`,
+  `Papers.arxiv_2506_14419.exists_partition_small_two_even`,
+  `Papers.arxiv_2506_14419.small_eigenvalue_two_even`,
+  `Papers.arxiv_2506_14419.exists_partition_two_of_ge_fifteen`,
+  `Papers.arxiv_2506_14419.eigenvalue_two_of_ge_fifteen`.
+- `Papers.arxiv_2506_14419.exists_partition_small_three_odd`,
+  `Papers.arxiv_2506_14419.small_eigenvalue_three_odd`,
+  `Papers.arxiv_2506_14419.exists_partition_small_three_even`,
+  `Papers.arxiv_2506_14419.small_eigenvalue_three_even`,
+  `Papers.arxiv_2506_14419.exists_partition_three_of_ge_fifteen`,
+  `Papers.arxiv_2506_14419.eigenvalue_three_of_ge_fifteen`.
+- `Papers.arxiv_2506_14419.not_isEigenvalue_nine_two`,
+  `Papers.arxiv_2506_14419.not_isEigenvalue_ten_two`,
+  `Papers.arxiv_2506_14419.not_isEigenvalue_eight_three`,
+  `Papers.arxiv_2506_14419.not_isEigenvalue_eleven_three`,
+  `Papers.arxiv_2506_14419.small_eigenvalue_sharpness`.
 
 ## Source correspondence
 
 Corresponds to `transposition_eigenvalue_V3.tex`
-(`arXiv:2506.14419`, Section 3.3 and bounded base-eigenvalue witnesses for Section 4):
+(`arXiv:2506.14419v1`, Section 3.3 and bounded base-eigenvalue witnesses for Section 4):
 - Base eigenvalues $0$ and $1$ for $n \ge 15$ (lines 742–746, 765–769): `exists_partition_zero`,
   `eigenvalue_zero`, `exists_partition_one`, `eigenvalue_one`,
   `exists_partition_one_two_mul_add_two`.
@@ -77,7 +77,7 @@ Corresponds to `transposition_eigenvalue_V3.tex`
   `small_eigenvalue_sharpness`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 

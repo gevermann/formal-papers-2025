@@ -42,7 +42,8 @@ under standard Lean axioms:
 3. **Real Gaussian Theorem 1 (`α = 1`)**: almost sure exact recovery for both real matrices under
    `TauCeti.Probability.stdGaussianMatrix` and complex matrices under `realGaussianComplexMatrix`,
    plus the expected squared Frobenius error bound `(1 + r / (p - r - 1)) * ‖A - A_r‖_F²` for
-   `r + 2 ≤ p`.
+   real `A` (`r + 2 ≤ p`, matching the cited references `[HMT11, Thm 10.5]` and
+   `[TYUC17a, Fact A.2]`).
 4. **Joint non-vacuity witness** on `Fin 3 × Fin 4` (`r = 1, p = 3`) with `A ≠ 0` and
    `A - Matrix.bestRankApprox 1 A ≠ 0`.
 -/
@@ -1043,9 +1044,10 @@ theorem gaussianQB_exact_complex_of_realGaussian {M N p : ℕ} (A : Matrix (Fin 
   exact le_antisymm (Matrix.rank_mul_le_left A (G.map Complex.ofReal))
     (hsub_rk ▸ Matrix.rank_submatrix_le (A * G.map Complex.ofReal) ρ (Fin.castLE hA))
 
-/-- **Theorem 1 (`thm:gaussian`), expected Frobenius error (real Gaussian, `α = 1`)**:
-for any `A : Matrix (Fin M) (Fin N) ℝ` and `r + 2 ≤ p`,
-`𝔼[‖A - randomizedQB A Ω‖_F²] ≤ (1 + r / (p - r - 1)) * ‖A - bestRankApprox r A‖_F²`. -/
+/-- **Theorem 1 (`thm:gaussian`), expected Frobenius error (real Gaussian on real matrix,
+`α = 1`)**: for any `A : Matrix (Fin M) (Fin N) ℝ` and `r + 2 ≤ p`,
+`𝔼[‖A - randomizedQB A Ω‖_F²] ≤ (1 + r / (p - r - 1)) * ‖A - bestRankApprox r A‖_F²`
+(matching the cited sources `[HMT11, Thm 10.5]` and `[TYUC17a, Fact A.2]`). -/
 theorem gaussianQB_expected_error_real {M N p r : ℕ} (A : Matrix (Fin M) (Fin N) ℝ)
     (hr : r + 2 ≤ p) :
     ∫ Ω, Matrix.matrixFrobNorm (A - randomizedQB A Ω) ^ 2

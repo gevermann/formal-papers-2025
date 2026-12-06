@@ -29,7 +29,7 @@ Singular Braid group* (`arXiv:2504.09256`, staged read-only at
 ## Main declarations
 
 * `localBlockMatrix` and `generalLocalBlockMatrix`: block-diagonal matrix embeddings placing a
-  `2 × 2` or `k × k` block (`k = m - n + 2`) at consecutive indices `(i, …, i + k - 1)` inside an
+  `2 × 2` or `k × k` block (`k = m + 2 - n`) at consecutive indices `(i, …, i + k - 1)` inside an
   `n × n` or `m × m` matrix, with the identity matrix elsewhere.
 * `IsLocalBraidRep` and `IsHomogeneousBraidRep`: local and homogeneous local matrix
   representations of `TauCeti.BraidGroup n` into `Matrix.GeneralLinearGroup (Fin m) R`.
@@ -58,22 +58,22 @@ Singular Braid group* (`arXiv:2504.09256`, staged read-only at
 
 * Section 2 (lines 164–179): `generalLocalBlockMatrix`, `IsLocalBraidRep`, and
   `IsHomogeneousBraidRep` (Definition 4).
-* Section 2, `\label{LocalSMn}` (lines 183–211): `localBlockMatrix` and block-embedding lemmas
+* Section 2, Definition 5 (lines 183–211): `localBlockMatrix` and block-embedding lemmas
   underlying Definition 5.
-* Section 2, `\label{defBurau}` (lines 215–230): `burauBraidRep` (Definition 6).
-* Section 2, `\label{defF}` (lines 232–248): `fBraidRep` (Definition 7).
-* Section 2 (lines 255–270): `standardBlock`, `standardGenMatrix`, `standardBraidRep`,
+* Section 2, Definition 6 (lines 215–230): `burauBraidRep` (Definition 6).
+* Section 2, Definition 7 (lines 232–248): `fBraidRep` (Definition 7).
+* Section 2, Definition 8 (lines 255–270): `standardBlock`, `standardGenMatrix`, `standardBraidRep`,
   `standardBraidRepLaurent`, and `standardBraidRepComplex` (Definition 8).
-* Section 2, `\label{irred}` (lines 274–276): `IsIrreducibleMatrixRep`,
+* Section 2, Theorem 9 (lines 274–276): `IsIrreducibleMatrixRep`,
   `standardBraidRepComplex_isIrreducible_iff`, and `not_standardBraidRepComplex_two_isIrreducible`
   (Theorem 9).
-* Section 2, `\label{faith}` (lines 280–282) and Section 4 (line 640):
+* Section 2, Theorem 10 (lines 280–282) and Section 4 (line 640):
   `not_injective_standardBraidRepLaurent` (Theorem 10) and
   `commutator_pureSubgroup_le_ker_standardBraidRep`.
 
 ## Formalization Notes
 
-* Theorem 9 (`\label{irred}`, line 274 of `main.tex`) omits the
+* Theorem 9 (Section 2, line 274 of `main.tex`) omits the
   hypothesis `n ≥ 3` when stating that `ρ_S : B_n → GL_n(ℂ)` is irreducible if and only if
   `t ≠ 1`. For `n = 2` and any `t ∈ ℂˣ`, choosing `α ∈ ℂ` with `α ^ 2 = t` yields the proper
   nonzero `B_2`-invariant line spanned by `(α, 1)`
@@ -299,18 +299,39 @@ theorem localBlockMatrix_mul_comm {R : Type*} [Semiring R] (n i j : ℕ)
           rw [localBlockMatrix_apply_of_not_mem n i hi M hx b, ite_eq_right hxb, mul_zero]
       · intro hmem; exact absurd (Finset.mem_univ b) hmem
 
-/-- Embed a `k × k` matrix `M` (where `k = m - n + 2`) as `I_i ⊕ M ⊕ I_{n - i - 2}` inside an
-`m × m` matrix. -/
+/-- Embed a `k × k` matrix `M` (where `k = m + 2 - n`, matching `m - n + 2` over `ℤ` for
+`n ≤ m + 1`) as `I_i ⊕ M ⊕ I_{n - i - 2}` inside an `m × m` matrix. -/
 def generalLocalBlockMatrix {R : Type*} [Zero R] [One R]
-    (m n k i : ℕ) (hk : k = m - n + 2) (hi : i < n - 1) (hn : n ≤ m + 1)
+    (m n k i : ℕ) (hk : k = m + 2 - n) (hi : i < n - 1) (hn : n ≤ m + 1)
     (M : Matrix (Fin k) (Fin k) R) : Matrix (Fin m) (Fin m) R :=
-  have hbounds : i + 2 ≤ n ∧ n ≤ m + 1 ∧ k = m - n + 2 := ⟨by omega, hn, hk⟩
+  have hbounds : i + 2 ≤ n ∧ n ≤ m + 1 ∧ k = m + 2 - n := ⟨by omega, hn, hk⟩
   Matrix.of fun a b ↦
     if ha : i ≤ (a : ℕ) ∧ (a : ℕ) < i + k then
       if hb : i ≤ (b : ℕ) ∧ (b : ℕ) < i + k then
         M ⟨(a : ℕ) - i, by omega⟩ ⟨(b : ℕ) - i, by omega⟩
       else 0
     else if a = b then 1 else 0
+
+/-- At the boundary `n = m + 1`, `k = m + 2 - n = 1` and `generalLocalBlockMatrix` embeds a
+`1 × 1` matrix `M` at diagonal position `i`. -/
+theorem generalLocalBlockMatrix_one_eq_diagonal {R : Type*} [Zero R] [One R]
+    (m i : ℕ) (hi : i < m) (M : Matrix (Fin 1) (Fin 1) R) :
+    generalLocalBlockMatrix m (m + 1) 1 i (by omega) (by omega) (by omega) M =
+      Matrix.diagonal (fun a : Fin m ↦ if (a : ℕ) = i then M 0 0 else 1) := by
+  ext a b
+  have hiff (x : ℕ) : (i ≤ x ∧ x < i + 1) ↔ x = i := by omega
+  simp only [generalLocalBlockMatrix, Matrix.of_apply, Matrix.diagonal_apply, hiff]
+  by_cases ha : (a : ℕ) = i
+  · by_cases hb : (b : ℕ) = i
+    · have hab : a = b := Fin.ext (ha.trans hb.symm)
+      subst hab
+      simp [ha, Fin.eq_zero]
+    · have hab : a ≠ b := fun h ↦ hb (ha ▸ congrArg Fin.val h.symm)
+      simp [ha, hb, hab]
+  · by_cases hab : a = b
+    · subst hab
+      simp [ha]
+    · simp [ha, hab]
 
 /-- When `m = n` and `k = 2`, `generalLocalBlockMatrix` coincides with `localBlockMatrix`. -/
 theorem generalLocalBlockMatrix_two_eq_localBlockMatrix {R : Type*} [Zero R] [One R]
@@ -334,20 +355,20 @@ theorem generalLocalBlockMatrix_two_eq_localBlockMatrix {R : Type*} [Zero R] [On
     · simp [ha0, ha1, eq_false (by omega : ¬ (i ≤ (a : ℕ) ∧ (a : ℕ) < i + 2))]
 
 /-- A braid group representation `ρ : BraidGroup n →* GL_m(R)` is *local* if each generator `σ_i`
-acts via `I_i ⊕ M_i ⊕ I_{n - i - 2}` for some `M_i ∈ GL_k(R)` with `k = m - n + 2`. -/
+acts via `I_i ⊕ M_i ⊕ I_{n - i - 2}` for some `M_i ∈ GL_k(R)` with `k = m + 2 - n`. -/
 def IsLocalBraidRep {R : Type*} [CommRing R] {m n : ℕ}
     (ρ : TauCeti.BraidGroup n →* Matrix.GeneralLinearGroup (Fin m) R) : Prop :=
-  ∃ (k : ℕ) (hk : k = m - n + 2) (hn : n ≤ m + 1)
+  ∃ (k : ℕ) (hk : k = m + 2 - n) (hn : n ≤ m + 1)
     (M : Fin (n - 1) → Matrix.GeneralLinearGroup (Fin k) R),
     ∀ i : Fin (n - 1),
       (ρ (TauCeti.BraidGroup.sigma i) : Matrix (Fin m) (Fin m) R) =
         generalLocalBlockMatrix m n k i hk i.isLt hn (M i : Matrix (Fin k) (Fin k) R)
 
 /-- A braid group representation `ρ : BraidGroup n →* GL_m(R)` is *homogeneous* (local) if all
-generators `σ_i` act via the same block `M ∈ GL_k(R)` (`k = m - n + 2`). -/
+generators `σ_i` act via the same block `M ∈ GL_k(R)` (`k = m + 2 - n`). -/
 def IsHomogeneousBraidRep {R : Type*} [CommRing R] {m n : ℕ}
     (ρ : TauCeti.BraidGroup n →* Matrix.GeneralLinearGroup (Fin m) R) : Prop :=
-  ∃ (k : ℕ) (hk : k = m - n + 2) (hn : n ≤ m + 1)
+  ∃ (k : ℕ) (hk : k = m + 2 - n) (hn : n ≤ m + 1)
     (M : Matrix.GeneralLinearGroup (Fin k) R),
     ∀ i : Fin (n - 1),
       (ρ (TauCeti.BraidGroup.sigma i) : Matrix (Fin m) (Fin m) R) =

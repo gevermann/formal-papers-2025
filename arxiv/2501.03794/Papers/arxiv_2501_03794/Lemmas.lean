@@ -1,5 +1,16 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Andrius Grigutis, Eglė Matulevičiūtė,
+   Mindaugas Venckevičius, "Several facts about Theodor Wittstein, Gaetano Balducci, and some
+   expressions of the net single premiums under their mortality assumption", arXiv:2501.03794
+   (v1), https://arxiv.org/abs/2501.03794, DOI: https://doi.org/10.1007/s13385-025-00433-8.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2501_03794.Defs
 
 /-!
@@ -55,22 +66,23 @@ We establish:
 ## Source correspondence
 
 Cited from `sn-article.tex` (`arXiv:2501.03794v1`):
-- `\label{lem:spec_int}` (Section 5):
+- Lemma 1 (Section 4, `sn-article.tex:561-588`):
   `integral_discountFactor_pow_div_balducci`,
   `integral_discountFactor_pow_div_balducci_unit`,
   `oneYrMort_mul_integral_discountFactor_pow_div_balducci_sq`,
   `integral_discountFactor_pow_div_balducci_sq`,
   `oneYrMort_mul_integral_discountFactor_pow_div_balducci_sq_unit`,
   `integral_discountFactor_pow_div_balducci_sq_unit`.
-- `\label{lem:j_times}` (Section 5): `condSurvival_sub_add_div_of_isBalducciInterpolated`.
-- `\label{lem:no_greater}` (Section 5): `balducciYearDensity`, `uddYearDensity`,
+- Lemma 2 (Section 4, `sn-article.tex:590-607`):
+  `condSurvival_sub_add_div_of_isBalducciInterpolated`.
+- Lemma 3 (Section 4, `sn-article.tex:609-646`): `balducciYearDensity`, `uddYearDensity`,
   `integral_balducci_ge_udd_of_antitoneOn`, `integral_balducci_le_udd_of_monotoneOn`,
   `integral_balducci_ge_udd_of_deriv_nonpos`, `integral_balducci_le_udd_of_deriv_nonneg`,
   `sum_integral_balducci_ge_udd_of_antitoneOn`, `sum_integral_balducci_le_udd_of_monotoneOn`,
   `setIntegral_Ioi_balducci_ge_udd_of_antitoneOn`, `setIntegral_Ioi_balducci_le_udd_of_monotoneOn`,
   `setIntegral_Ioi_balducci_ge_udd_of_deriv_nonpos`,
   `setIntegral_Ioi_balducci_le_udd_of_deriv_nonneg`.
-- `\label{sec:intr}` (Section 1, net single premium comparison):
+- Section 1 (`sn-article.tex:153`): net single premium comparison:
   `intervalIntegral_discountFactor_balducci_ge_udd`,
   `sum_integral_discountFactor_balducci_ge_udd`,
   `integral_discountFactor_balducci_ge_udd`.
@@ -418,6 +430,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Conditional density of future lifetime on year $[k, k + 1)$ under Balducci's mortality
 assumption: $f_x(t) = \frac{{}_{k+1} p_x \cdot q_{x+k}}{(1 - (k + 1 - t) q_{x+k})^2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def balducciYearDensity (P : Measure Ω) (X : Ω → ℝ) (x : ℝ) (k : ℕ)
     (t : ℝ) : ℝ :=
   condSurvival P X x (k + 1) * oneYrMort P X (x + k) /
@@ -431,6 +444,7 @@ theorem balducciYearDensity_def (P : Measure Ω) (X : Ω → ℝ) (x : ℝ) (k :
 
 /-- Constant conditional density of future lifetime on year $[k, k + 1)$ under the uniform
 distribution of deaths (UDD) assumption: $f_x(t) = {}_{k|1} q_x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def uddYearDensity (P : Measure Ω) (X : Ω → ℝ) (x : ℝ) (k : ℕ) : ℝ :=
   deferredOneYrMort P X x k
 

@@ -798,4 +798,12 @@ theorem morse_birthDeathSequence {K : AbstractSimplicialComplex ι}
     Nonempty (BirthDeathSequence K (K.gradientFieldOfMorse hf₁) (K.gradientFieldOfMorse hf₂)) :=
   exists_birthDeathSequence (K.gradientFieldOfMorse hf₁) (K.gradientFieldOfMorse hf₂)
 end Theorem46
+
+attribute [nolint defsWithUnderscore]
+  tildeMorseComplex faceToDiscreteGradientField augMorseComplexEquiv birthDeathPairOfInsert
+  coverPair birthDeathPairOfCover triangleBoundaryPairAE1 triangleBoundaryPairBE2
+  birthDeathPair_singleton edgePair0 edgePair1 BirthDeathStep.symm BirthDeathStep.toChainHom
+  BirthDeathSequence.length BirthDeathSequence.append BirthDeathSequence.symm
+  BirthDeathSequence.toChainHom BirthDeathSequence.onlyBirthToBot birthDeathSequenceOfFields
+
 end Papers.arxiv_2508_15736

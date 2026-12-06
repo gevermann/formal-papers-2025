@@ -18,6 +18,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Matrix.Basic
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -65,26 +67,26 @@ Parametric Dynamical Systems with Time-Varying Inputs"* (`arXiv:2505.00473v2`).
 
 ## Source correspondence
 
-* Section 2.1 (`\label{sec:sys}`, `\label{eq:fom}`): `ParametricDAE`,
+* Section 2.1 (Eq. (1)): `ParametricDAE`,
   `ParametricDAE.IsSolution`, `ParametricDAE.outputTrajectory`,
   `ParametricDAE.isSolution_iff_ode_of_massMatrix_one`.
-* Section 4 (`\label{sec:pred_results}`, `\label{eq:err_ind}`): `meanRelativeL2Error`,
+* Section 4 (Eq. (11)): `meanRelativeL2Error`,
   `meanRelativeL2Error_nonneg`, `meanRelativeL2Error_self`, and (from v1)
   `outputErrorIndicator`, `outputErrorIndicator_nonneg`, `outputErrorIndicator_self`.
-* Section 4.1 (`\label{sec:Lorenz}`, `\label{eq:Lorenz}`): `lorenz63Sigma`, `lorenz63Rho`,
+* Section 4.1 (Eq. (12)): `lorenz63Sigma`, `lorenz63Rho`,
   `lorenz63Beta`, `lorenz63ParamDomain`, `lorenz63RHS`, `lorenz63DAE`,
   `lorenz63RHS_origin`, `lorenz63RHS_nontrivial_equilibrium`.
-* Section 4.2 (`\label{sec:FitzHugh}`, `\label{eq:FitzHugh}`, `\label{eq:FitzHughIB}`):
+* Section 4.2 (Eqs. (13)–(14)):
   `fitzHughNagumoParamDomain`, `fitzHughNagumoReaction`, `fitzHughNagumoStimulus`,
   `fitzHughNagumoStimulus_nonneg`, `IsFitzHughNagumoSolution`, `fitzHughNagumoBoundaryOutput`.
-* Section 4.3 (`\label{eq:fc_fick}`, `\label{eq:fc_charge}`, `\label{eq:ferr_reactionrate}`):
+* Section 4.3 (Eqs. (15)–(18)):
   `ferrocyanideParamDomain`, `ferrocyanideAngularFreq`, `ferrocyanideAngularFreq_mem_Icc`,
   `ferrocyanideVoltageInput`, `butlerVolmerReactionRate`,
   `butlerVolmerReactionRate_equilibrium_eq_zero`, `IsFerrocyanideSolution`,
   `ferrocyanideOutput`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_00473
 
@@ -92,7 +94,7 @@ open Matrix
 
 /-! ### Section 2.1: Parametric Differential-Algebraic Equation Systems -/
 
-/-- A parametric differential-algebraic equation (DAE) dynamical system (`\label{eq:fom}`) with
+/-- A parametric differential-algebraic equation (DAE) dynamical system (Eq. (1)) with
 `p` static parameters, `N` state variables, `nI` external inputs, and `no` output quantities of
 interest:
 $\frac{d}{dt}(\boldsymbol{E}(\boldsymbol{\mu})\boldsymbol{x}(t, \boldsymbol{\mu})) =
@@ -126,7 +128,8 @@ parameter `μ` iff `μ ∈ D.paramDomain`, `x 0 = D.initialState μ`, and
 $\frac{d}{dt}(\boldsymbol{E}(\boldsymbol{\mu})\boldsymbol{x}(t)) =
 F(\boldsymbol{x}(t), \boldsymbol{\mu}) +
 \boldsymbol{B}(\boldsymbol{\mu})\boldsymbol{u}(\boldsymbol{\mu}, t)$
-for every $t \in [0, T]$ (`\label{eq:fom}`). -/
+for every $t \in [0, T]$ (Eq. (1)). -/
+@[expose]
 def ParametricDAE.IsSolution {p N nI no : ℕ} (D : ParametricDAE p N nI no)
     (T : ℝ) (μ : Fin p → ℝ) (x : ℝ → Fin N → ℝ) : Prop :=
   μ ∈ D.paramDomain ∧
@@ -137,13 +140,14 @@ def ParametricDAE.IsSolution {p N nI no : ℕ} (D : ParametricDAE p N nI no)
 
 /-- Output trajectory $\boldsymbol{y}(t, \boldsymbol{\mu}) =
 \boldsymbol{C}(\boldsymbol{\mu})\boldsymbol{x}(t, \boldsymbol{\mu}) \in \mathbb{R}^{n_o}$
-extracted from a state trajectory `x` (`\label{eq:fom}`). -/
+extracted from a state trajectory `x` (Eq. (1)). -/
+@[expose]
 def ParametricDAE.outputTrajectory {p N nI no : ℕ} (D : ParametricDAE p N nI no)
     (μ : Fin p → ℝ) (x : ℝ → Fin N → ℝ) (t : ℝ) : Fin no → ℝ :=
   D.outputMatrix μ *ᵥ x t
 
 /-- When the mass matrix is the identity ($\boldsymbol{E}(\boldsymbol{\mu}) = I_N$), the DAE
-system (`\label{eq:fom}`) reduces directly to an explicit system of ODEs. -/
+system (Eq. (1)) reduces directly to an explicit system of ODEs. -/
 theorem ParametricDAE.isSolution_iff_ode_of_massMatrix_one {p N nI no : ℕ}
     (D : ParametricDAE p N nI no) {T : ℝ} {μ : Fin p → ℝ}
     (hE : D.massMatrix μ = 1) (x : ℝ → Fin N → ℝ) :
@@ -153,21 +157,25 @@ theorem ParametricDAE.isSolution_iff_ode_of_massMatrix_one {p N nI no : ℕ}
       ∀ t ∈ Set.Icc 0 T,
         HasDerivWithinAt x
           (D.nonlinearOp (x t) μ + D.inputMatrix μ *ᵥ D.externalInput μ t) (Set.Icc 0 T) t := by
-  simp [ParametricDAE.IsSolution, hE, Matrix.one_mulVec]
+  have hmul : (fun s ↦ D.massMatrix μ *ᵥ x s) = x := by
+    ext s i
+    simp [hE, Matrix.one_mulVec]
+  simp [ParametricDAE.IsSolution, hmul]
 
 /-! ### Section 4: Output Error Measures -/
 
 /-- Mean relative $\mathcal{L}_2$ error $\epsilon_k$ across `N` testing parameter samples
-(v2, `\label{eq:err_ind}`, Eq. (11)):
+(v2, Eq. (11)):
 $\epsilon_k = \frac{1}{N} \sum_{j=1}^N \frac{\|\hat{\boldsymbol{y}}_k^j - \boldsymbol{y}_k^j\|_2}
 {\|\boldsymbol{y}_k^j\|_2}$. -/
+@[expose]
 noncomputable def meanRelativeL2Error {ι : Type*}
     (evalIdx : Finset ι) (N : ℕ) (yTrue yPred : Fin N → ι → ℝ) : ℝ :=
   ((N : ℝ)⁻¹) * ∑ j : Fin N,
     Real.sqrt (∑ i ∈ evalIdx, (yPred j i - yTrue j i) ^ 2) /
       Real.sqrt (∑ i ∈ evalIdx, (yTrue j i) ^ 2)
 
-/-- The mean relative $\mathcal{L}_2$ error $\epsilon_k$ (`\label{eq:err_ind}`) is always
+/-- The mean relative $\mathcal{L}_2$ error $\epsilon_k$ (Eq. (11)) is always
 nonnegative. -/
 theorem meanRelativeL2Error_nonneg {ι : Type*}
     (evalIdx : Finset ι) (N : ℕ) (yTrue yPred : Fin N → ι → ℝ) :
@@ -184,12 +192,13 @@ theorem meanRelativeL2Error_self {ι : Type*}
     meanRelativeL2Error evalIdx N yTrue yTrue = 0 := by
   simp [meanRelativeL2Error]
 
-/-- Scalar output error indicator $\epsilon_y(\mu)$ (from `arXiv:2505.00473v1`,
-`\label{eq:err_ind}`):
+/-- Scalar output error indicator $\epsilon_y(\mu)$ (from the earlier `v1` preprint revision,
+Eq. (11) in v1):
 uses mean absolute error when the mean reference magnitude
 $\frac{1}{n_t}\sum_{i \in I} |y(t_i, \mu)| \le 1$, and mean relative error
 $\frac{1}{n_t}\sum_{i \in I} |\tilde{y}(t_i, \mu) - y(t_i, \mu)| / |y(t_i, \mu)|$
 otherwise. -/
+@[expose]
 noncomputable def outputErrorIndicator {ι : Type*}
     (evalIdx : Finset ι) (nt : ℕ) (yTrue yPred : ι → ℝ) : ℝ :=
   if ((nt : ℝ)⁻¹) * ∑ i ∈ evalIdx, |yTrue i| ≤ 1 then
@@ -219,28 +228,34 @@ theorem outputErrorIndicator_self {ι : Type*}
 /-! ### Section 4.1: Lorenz-63 Chaotic ODE Benchmark -/
 
 /-- Standard Lorenz-63 Prandtl parameter $\sigma = 10$ (Section 4.1). -/
+@[expose]
 def lorenz63Sigma : ℝ := 10
 
 /-- Standard Lorenz-63 Rayleigh parameter $\rho = 28$ (Section 4.1). -/
+@[expose]
 def lorenz63Rho : ℝ := 28
 
 /-- Standard Lorenz-63 geometric parameter $\beta = 8/3$ (Section 4.1). -/
+@[expose]
 noncomputable def lorenz63Beta : ℝ := 8 / 3
 
 /-- Initial-condition parameter domain
 $[-20, 20] \times [-20, 20] \times [10, 40] \subset \mathbb{R}^3$
 for the Lorenz-63 benchmark (Section 4.1). -/
+@[expose]
 def lorenz63ParamDomain : Set (Fin 3 → ℝ) :=
   {μ | μ 0 ∈ Set.Icc (-20) 20 ∧ μ 1 ∈ Set.Icc (-20) 20 ∧ μ 2 ∈ Set.Icc 10 40}
 
-/-- Right-hand side vector field of the Lorenz-63 ODE system (`\label{eq:Lorenz}`):
+/-- Right-hand side vector field of the Lorenz-63 ODE system (Eq. (12)):
 $(\sigma(y_2 - y_1),\; y_1(\rho - y_3) - y_2,\; y_1 y_2 - \beta y_3)^T$. -/
+@[expose]
 def lorenz63RHS (σ ρ β : ℝ) (y : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![σ * (y 1 - y 0), y 0 * (ρ - y 2) - y 1, y 0 * y 1 - β * y 2]
 
 /-- The Lorenz-63 benchmark formulated as a `ParametricDAE 3 3 1 3` with $\boldsymbol{E} = I_3$,
 zero external input $\boldsymbol{B} = 0$, full-state observation $\boldsymbol{C} = I_3$, and
 initial state $\boldsymbol{x}_0(\boldsymbol{\mu}) = \boldsymbol{\mu}$ (Section 4.1). -/
+@[expose]
 noncomputable def lorenz63DAE : ParametricDAE 3 3 1 3 where
   paramDomain := lorenz63ParamDomain
   massMatrix := fun _ ↦ 1
@@ -250,14 +265,14 @@ noncomputable def lorenz63DAE : ParametricDAE 3 3 1 3 where
   externalInput := fun _ _ ↦ 0
   initialState := fun μ ↦ μ
 
-/-- The origin $(0, 0, 0)$ is an equilibrium of the Lorenz-63 vector field (`\label{eq:Lorenz}`). -/
+/-- The origin $(0, 0, 0)$ is an equilibrium of the Lorenz-63 vector field (Eq. (12)). -/
 theorem lorenz63RHS_origin (σ ρ β : ℝ) :
     lorenz63RHS σ ρ β 0 = 0 := by
   ext i
   fin_cases i <;> simp [lorenz63RHS]
 
 /-- Any point $(s, s, \rho - 1)$ with $s^2 = \beta(\rho - 1)$ is a nontrivial convective
-equilibrium of the Lorenz-63 vector field (`\label{eq:Lorenz}`). -/
+equilibrium of the Lorenz-63 vector field (Eq. (12)). -/
 theorem lorenz63RHS_nontrivial_equilibrium (σ ρ β s : ℝ) (hs : s ^ 2 = β * (ρ - 1)) :
     lorenz63RHS σ ρ β ![s, s, ρ - 1] = 0 := by
   ext i
@@ -271,10 +286,12 @@ theorem lorenz63RHS_nontrivial_equilibrium (σ ρ β s : ℝ) (hs : s ^ 2 = β *
 
 /-- Parameter domain $[0.01, 0.04] \times [0.025, 0.075]$ for
 $\boldsymbol{\mu} = (\varepsilon, c)^T$ in the FitzHugh-Nagumo benchmark (Section 4.2). -/
+@[expose]
 noncomputable def fitzHughNagumoParamDomain : Set (Fin 2 → ℝ) :=
   {μ | μ 0 ∈ Set.Icc (1 / 100) (4 / 100) ∧ μ 1 ∈ Set.Icc (25 / 1000) (75 / 1000)}
 
 /-- Cubic FitzHugh-Nagumo reaction nonlinearity $f(v) = v(v - 0.1)(1 - v)$ (Section 4.2). -/
+@[expose]
 noncomputable def fitzHughNagumoReaction (v : ℝ) : ℝ :=
   v * (v - 1 / 10) * (1 - v)
 
@@ -288,6 +305,7 @@ lemma fitzHughNagumoReaction_one : fitzHughNagumoReaction 1 = 0 := by
   norm_num [fitzHughNagumoReaction]
 
 /-- Boundary stimulus current $i_0(t) = 5 \times 10^4 t^3 e^{-15 t}$ (Section 4.2). -/
+@[expose]
 noncomputable def fitzHughNagumoStimulus (t : ℝ) : ℝ :=
   50000 * t ^ 3 * Real.exp (-15 * t)
 
@@ -302,22 +320,58 @@ theorem fitzHughNagumoStimulus_nonneg {t : ℝ} (ht : 0 ≤ t) :
   positivity
 
 /-- Governing PDE, initial conditions, and Neumann boundary conditions for the FitzHugh-Nagumo
-model (`\label{eq:FitzHugh}`, `\label{eq:FitzHughIB}`) on $x \in [0, 1]$, $t \in [0, 5]$ with
-$b = 0.5$ and $\gamma = 2$. -/
+model (Eqs. (13)–(14)) on $x \in [0, 1]$, $t \in [0, 5]$ with
+$b = 0.5$ and $\gamma = 2$, using domain-restricted `HasDerivWithinAt` predicates. -/
+@[expose]
 noncomputable def IsFitzHughNagumoSolution (μ : Fin 2 → ℝ) (v w : ℝ → ℝ → ℝ) : Prop :=
   μ ∈ fitzHughNagumoParamDomain ∧
     (∀ x ∈ Set.Icc (0 : ℝ) 1, v x 0 = 0 ∧ w x 0 = 0) ∧
     (∀ t ∈ Set.Icc (0 : ℝ) 5,
-      deriv (fun x ↦ v x t) 0 = -fitzHughNagumoStimulus t ∧
-      deriv (fun x ↦ v x t) 1 = 0) ∧
-    (∀ x ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 5,
-      μ 0 * deriv (fun s ↦ v x s) t =
-        μ 0 * deriv (fun ξ ↦ deriv (fun η ↦ v η t) ξ) x +
-          fitzHughNagumoReaction (v x t) - w x t + μ 1 ∧
-      deriv (fun s ↦ w x s) t = (1 / 2) * v x t - 2 * w x t + μ 1)
+      HasDerivWithinAt (fun x ↦ v x t) (-fitzHughNagumoStimulus t) (Set.Icc (0 : ℝ) 1) 0 ∧
+      HasDerivWithinAt (fun x ↦ v x t) 0 (Set.Icc (0 : ℝ) 1) 1) ∧
+    ∃ vx vxx vt : ℝ → ℝ → ℝ,
+      ∀ x ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 5,
+        HasDerivWithinAt (fun η ↦ v η t) (vx x t) (Set.Icc (0 : ℝ) 1) x ∧
+        HasDerivWithinAt (fun ξ ↦ vx ξ t) (vxx x t) (Set.Icc (0 : ℝ) 1) x ∧
+        HasDerivWithinAt (fun s ↦ v x s) (vt x t) (Set.Icc (0 : ℝ) 5) t ∧
+        μ 0 * vt x t =
+          μ 0 * vxx x t + fitzHughNagumoReaction (v x t) - w x t + μ 1 ∧
+        HasDerivWithinAt (fun s ↦ w x s)
+          ((1 / 2) * v x t - 2 * w x t + μ 1) (Set.Icc (0 : ℝ) 5) t
+
+/-- Any solution `(v, w)` of `IsFitzHughNagumoSolution` is spatially differentiable on
+`[0, 1]` at every `t ∈ [0, 5]`. -/
+theorem IsFitzHughNagumoSolution.differentiableOn_space {μ : Fin 2 → ℝ} {v w : ℝ → ℝ → ℝ}
+    (hsol : IsFitzHughNagumoSolution μ v w) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 5) :
+    DifferentiableOn ℝ (fun x ↦ v x t) (Set.Icc (0 : ℝ) 1) := by
+  rcases hsol with ⟨_, _, _, _, _, _, hpde⟩
+  intro x hx
+  exact (hpde x hx t ht).1.differentiableWithinAt
+
+/-- Any solution `(v, w)` of `IsFitzHughNagumoSolution` has both state components differentiable
+in time on `[0, 5]` at every `x ∈ [0, 1]`. -/
+theorem IsFitzHughNagumoSolution.differentiableOn_time {μ : Fin 2 → ℝ} {v w : ℝ → ℝ → ℝ}
+    (hsol : IsFitzHughNagumoSolution μ v w) {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
+    DifferentiableOn ℝ (fun t ↦ v x t) (Set.Icc (0 : ℝ) 5) ∧
+      DifferentiableOn ℝ (fun t ↦ w x t) (Set.Icc (0 : ℝ) 5) := by
+  rcases hsol with ⟨_, _, _, _, _, _, hpde⟩
+  refine ⟨fun t ht ↦ (hpde x hx t ht).2.2.1.differentiableWithinAt,
+    fun t ht ↦ (hpde x hx t ht).2.2.2.2.differentiableWithinAt⟩
+
+/-- The domain-restricted spatial derivatives `derivWithin` of any `IsFitzHughNagumoSolution`
+at the boundaries `x = 0` and `x = 1` match the Neumann boundary conditions (Eq. (14)). -/
+theorem IsFitzHughNagumoSolution.derivWithin_boundary {μ : Fin 2 → ℝ} {v w : ℝ → ℝ → ℝ}
+    (hsol : IsFitzHughNagumoSolution μ v w) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 5) :
+    derivWithin (fun x ↦ v x t) (Set.Icc (0 : ℝ) 1) 0 = -fitzHughNagumoStimulus t ∧
+      derivWithin (fun x ↦ v x t) (Set.Icc (0 : ℝ) 1) 1 = 0 := by
+  rcases hsol with ⟨_, _, hbc, _⟩
+  have hu : UniqueDiffOn ℝ (Set.Icc (0 : ℝ) 1) := uniqueDiffOn_Icc zero_lt_one
+  refine ⟨(hbc t ht).1.derivWithin (hu 0 (Set.left_mem_Icc.mpr zero_le_one)),
+    (hbc t ht).2.derivWithin (hu 1 (Set.right_mem_Icc.mpr zero_le_one))⟩
 
 /-- Two-component boundary output $\boldsymbol{y}(t, \boldsymbol{\mu}) =
 (v(0, t, \boldsymbol{\mu}), w(0, t, \boldsymbol{\mu}))^T \in \mathbb{R}^2$ (Section 4.2). -/
+@[expose]
 def fitzHughNagumoBoundaryOutput (v w : ℝ → ℝ → ℝ) (t : ℝ) : Fin 2 → ℝ :=
   ![v 0 t, w 0 t]
 
@@ -325,10 +379,12 @@ def fitzHughNagumoBoundaryOutput (v w : ℝ → ℝ → ℝ) (t : ℝ) : Fin 2 �
 
 /-- Parameter domain $[5, 500] \times [500, 5000]$ for $\boldsymbol{\mu} = (f, \omega_r)^T$
 in the Ferrocyanide oxidation reaction benchmark (Section 4.3). -/
+@[expose]
 def ferrocyanideParamDomain : Set (Fin 2 → ℝ) :=
   {μ | μ 0 ∈ Set.Icc 5 500 ∧ μ 1 ∈ Set.Icc 500 5000}
 
 /-- Angular frequency $\omega = 2 \pi f$ associated with ordinary frequency $f$ (Section 4.3). -/
+@[expose]
 noncomputable def ferrocyanideAngularFreq (f : ℝ) : ℝ :=
   2 * Real.pi * f
 
@@ -342,6 +398,7 @@ theorem ferrocyanideAngularFreq_mem_Icc {f : ℝ} (hf : f ∈ Set.Icc (5 : ℝ) 
 
 /-- Sinusoidal external voltage input $u(\omega, t) = E_0 + A \cos(\omega t)$ with $E_0 = 0.107$
 and $A = 0.0536$ (Eq. (17)). -/
+@[expose]
 noncomputable def ferrocyanideVoltageInput (ω t : ℝ) : ℝ :=
   107 / 1000 + (536 / 10000) * Real.cos (ω * t)
 
@@ -354,9 +411,10 @@ theorem abs_ferrocyanideVoltageInput_sub_le (ω t : ℝ) :
   rw [hsub, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 536 / 10000)]
   exact mul_le_of_le_one_right (by norm_num) (Real.abs_cos_le_one _)
 
-/-- Butler-Volmer electrochemical reaction rate (`\label{eq:ferr_reactionrate}`):
+/-- Butler-Volmer electrochemical reaction rate (Eq. (18)):
 $f_r = k_r \{ c_{\mathrm{red}} e^{\beta g (E - E_r)} -
 c_{\mathrm{ox}} e^{-(1 - \beta) g (E - E_r)} \}$. -/
+@[expose]
 noncomputable def butlerVolmerReactionRate (kr Er β g cRed cOx E : ℝ) : ℝ :=
   kr * (cRed * Real.exp (β * g * (E - Er)) - cOx * Real.exp (-(1 - β) * g * (E - Er)))
 
@@ -366,9 +424,10 @@ theorem butlerVolmerReactionRate_equilibrium_eq_zero (kr Er β g c : ℝ) :
     butlerVolmerReactionRate kr Er β g c c Er = 0 := by
   simp [butlerVolmerReactionRate]
 
-/-- Coupled Fickian diffusion PDEs (`\label{eq:fc_fick}`), double-layer charge balance ODE
-(`\label{eq:fc_charge}`), and Butler-Volmer boundary flux conditions for the Ferrocyanide
-oxidation reaction model (Section 4.3). -/
+/-- Coupled Fickian diffusion PDEs (Eq. (15)), double-layer charge balance ODE
+(Eq. (16)), and Butler-Volmer boundary flux conditions for the Ferrocyanide
+oxidation reaction model (Section 4.3), expressed with domain-restricted `HasDerivWithinAt`. -/
+@[expose]
 noncomputable def IsFerrocyanideSolution
     (Dox Dred Cdl Fa kr Er β g : ℝ)
     (cOxInf cRedInf : ℝ → ℝ → ℝ)
@@ -377,20 +436,105 @@ noncomputable def IsFerrocyanideSolution
     (cOx cRed : ℝ → ℝ → ℝ)
     (ePot : ℝ → ℝ) : Prop :=
   μ ∈ ferrocyanideParamDomain ∧
-    (∀ z > 0, ∀ t ≥ 0,
-      deriv (fun s ↦ cOx z s) t = Dox * deriv (fun ζ ↦ deriv (fun η ↦ cOx η t) ζ) z ∧
-      deriv (fun s ↦ cRed z s) t = Dred * deriv (fun ζ ↦ deriv (fun η ↦ cRed η t) ζ) z) ∧
-    (∀ t ≥ 0,
-      let fr := butlerVolmerReactionRate kr Er β g
-        (cRed 0 t / cRedInf t (μ 1)) (cOx 0 t / cOxInf t (μ 1)) (ePot t)
-      Dred * deriv (fun ζ ↦ cRed ζ t) 0 = fr ∧
-      Dox * deriv (fun ζ ↦ cOx ζ t) 0 = -fr ∧
-      Cdl * deriv ePot t =
-        J (ePot t) (ferrocyanideVoltageInput (ferrocyanideAngularFreq (μ 0)) t) - Fa * fr)
+    ∃ cOxz cOxzz cRedz cRedzz : ℝ → ℝ → ℝ,
+      ∃ dEdt : ℝ → ℝ,
+        (∀ z ∈ Set.Ici (0 : ℝ), ∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt (fun η ↦ cOx η t) (cOxz z t) (Set.Ici (0 : ℝ)) z ∧
+          HasDerivWithinAt (fun η ↦ cRed η t) (cRedz z t) (Set.Ici (0 : ℝ)) z) ∧
+        (∀ z ∈ Set.Ioi (0 : ℝ), ∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt (fun ζ ↦ cOxz ζ t) (cOxzz z t) (Set.Ioi (0 : ℝ)) z ∧
+          HasDerivWithinAt (fun ζ ↦ cRedz ζ t) (cRedzz z t) (Set.Ioi (0 : ℝ)) z ∧
+          HasDerivWithinAt (fun s ↦ cOx z s) (Dox * cOxzz z t) (Set.Ici (0 : ℝ)) t ∧
+          HasDerivWithinAt (fun s ↦ cRed z s) (Dred * cRedzz z t) (Set.Ici (0 : ℝ)) t) ∧
+        (∀ t ∈ Set.Ici (0 : ℝ),
+          let fr := butlerVolmerReactionRate kr Er β g
+            (cRed 0 t / cRedInf t (μ 1)) (cOx 0 t / cOxInf t (μ 1)) (ePot t)
+          Dred * cRedz 0 t = fr ∧
+          Dox * cOxz 0 t = -fr ∧
+          HasDerivWithinAt ePot (dEdt t) (Set.Ici (0 : ℝ)) t ∧
+          Cdl * dEdt t =
+            J (ePot t) (ferrocyanideVoltageInput (ferrocyanideAngularFreq (μ 0)) t) - Fa * fr)
+
+/-- Any solution of `IsFerrocyanideSolution` has an electrode potential `ePot` that is
+differentiable within `[0, ∞)` at every `t ≥ 0`. -/
+theorem IsFerrocyanideSolution.differentiableWithinAt_ePot
+    {Dox Dred Cdl Fa kr Er β g : ℝ} {cOxInf cRedInf : ℝ → ℝ → ℝ} {J : ℝ → ℝ → ℝ}
+    {μ : Fin 2 → ℝ} {cOx cRed : ℝ → ℝ → ℝ} {ePot : ℝ → ℝ}
+    (hsol : IsFerrocyanideSolution Dox Dred Cdl Fa kr Er β g cOxInf cRedInf J μ cOx cRed ePot)
+    {t : ℝ} (ht : 0 ≤ t) :
+    DifferentiableWithinAt ℝ ePot (Set.Ici (0 : ℝ)) t := by
+  rcases hsol with ⟨_, _, _, _, _, _, _, _, hode⟩
+  exact (hode t ht).2.2.1.differentiableWithinAt
+
+/-- Non-vacuity witness for `IsFerrocyanideSolution`: for nonnegative diffusivities `Dox, Dred`
+and any current function `J` vanishing at `Er`, the nonzero, non-constant quadratic-in-space,
+linear-in-time diffusion profiles `1 + 2 * D * t + z * z` with positive bulk concentrations
+`1 + 2 * D * t` and constant equilibrium potential `ePot = fun _ ↦ Er` solve the system. -/
+theorem IsFerrocyanideSolution_equilibrium
+    {Dox Dred : ℝ} (hDox : 0 ≤ Dox) (hDred : 0 ≤ Dred)
+    (Cdl Fa kr Er β g : ℝ)
+    (J : ℝ → ℝ → ℝ) (hJ : ∀ u, J Er u = 0)
+    {μ : Fin 2 → ℝ} (hμ : μ ∈ ferrocyanideParamDomain) :
+    IsFerrocyanideSolution Dox Dred Cdl Fa kr Er β g
+      (fun t _ ↦ 1 + 2 * Dox * t) (fun t _ ↦ 1 + 2 * Dred * t) J μ
+      (fun z t ↦ 1 + 2 * Dox * t + z * z)
+      (fun z t ↦ 1 + 2 * Dred * t + z * z)
+      (fun _ ↦ Er) := by
+  refine ⟨hμ, fun z _ ↦ 2 * z, fun _ _ ↦ 2, fun z _ ↦ 2 * z, fun _ _ ↦ 2, 0, ?_, ?_, ?_⟩
+  · intro z _ t _
+    refine ⟨?_, ?_⟩
+    · have h : HasDerivWithinAt (fun η ↦ 1 + 2 * Dox * t + η * η) (0 + (1 * z + z * 1))
+          (Set.Ici (0 : ℝ)) z :=
+        (hasDerivWithinAt_const z (Set.Ici (0 : ℝ)) (1 + 2 * Dox * t)).add
+          ((hasDerivWithinAt_id z (Set.Ici (0 : ℝ))).mul
+            (hasDerivWithinAt_id z (Set.Ici (0 : ℝ))))
+      exact h.congr_deriv (by ring)
+    · have h : HasDerivWithinAt (fun η ↦ 1 + 2 * Dred * t + η * η) (0 + (1 * z + z * 1))
+          (Set.Ici (0 : ℝ)) z :=
+        (hasDerivWithinAt_const z (Set.Ici (0 : ℝ)) (1 + 2 * Dred * t)).add
+          ((hasDerivWithinAt_id z (Set.Ici (0 : ℝ))).mul
+            (hasDerivWithinAt_id z (Set.Ici (0 : ℝ))))
+      exact h.congr_deriv (by ring)
+  · intro z _ t _
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · have h : HasDerivWithinAt (fun ζ ↦ 2 * ζ) (0 * z + 2 * 1) (Set.Ioi (0 : ℝ)) z :=
+        (hasDerivWithinAt_const z (Set.Ioi (0 : ℝ)) (2 : ℝ)).mul
+          (hasDerivWithinAt_id z (Set.Ioi (0 : ℝ)))
+      exact h.congr_deriv (by ring)
+    · have h : HasDerivWithinAt (fun ζ ↦ 2 * ζ) (0 * z + 2 * 1) (Set.Ioi (0 : ℝ)) z :=
+        (hasDerivWithinAt_const z (Set.Ioi (0 : ℝ)) (2 : ℝ)).mul
+          (hasDerivWithinAt_id z (Set.Ioi (0 : ℝ)))
+      exact h.congr_deriv (by ring)
+    · have h : HasDerivWithinAt (fun s ↦ 1 + 2 * Dox * s + z * z)
+          (0 + (0 * t + 2 * Dox * 1) + 0) (Set.Ici (0 : ℝ)) t :=
+        ((hasDerivWithinAt_const t (Set.Ici (0 : ℝ)) (1 : ℝ)).add
+          ((hasDerivWithinAt_const t (Set.Ici (0 : ℝ)) (2 * Dox)).mul
+            (hasDerivWithinAt_id t (Set.Ici (0 : ℝ))))).add
+          (hasDerivWithinAt_const t (Set.Ici (0 : ℝ)) (z * z))
+      exact h.congr_deriv (by ring)
+    · have h : HasDerivWithinAt (fun s ↦ 1 + 2 * Dred * s + z * z)
+          (0 + (0 * t + 2 * Dred * 1) + 0) (Set.Ici (0 : ℝ)) t :=
+        ((hasDerivWithinAt_const t (Set.Ici (0 : ℝ)) (1 : ℝ)).add
+          ((hasDerivWithinAt_const t (Set.Ici (0 : ℝ)) (2 * Dred)).mul
+            (hasDerivWithinAt_id t (Set.Ici (0 : ℝ))))).add
+          (hasDerivWithinAt_const t (Set.Ici (0 : ℝ)) (z * z))
+      exact h.congr_deriv (by ring)
+  · intro t ht
+    have hOxPos : 1 + 2 * Dox * t ≠ 0 := by
+      have : 0 ≤ t := ht
+      nlinarith
+    have hRedPos : 1 + 2 * Dred * t ≠ 0 := by
+      have : 0 ≤ t := ht
+      nlinarith
+    refine ⟨?_, ?_, hasDerivWithinAt_const t _ Er, ?_⟩
+    · simp [div_self hRedPos, div_self hOxPos, butlerVolmerReactionRate_equilibrium_eq_zero]
+    · simp [div_self hRedPos, div_self hOxPos, butlerVolmerReactionRate_equilibrium_eq_zero]
+    · simp [div_self hRedPos, div_self hOxPos, butlerVolmerReactionRate_equilibrium_eq_zero, hJ]
 
 /-- Three-component output $\boldsymbol{y}(t, \boldsymbol{\mu}) =
 (J(E(t), u(\omega, t)), C_{\mathrm{ox}}(0, t), C_{\mathrm{red}}(0, t))^T \in \mathbb{R}^3$
 of the Ferrocyanide oxidation reaction benchmark (Section 4.3). -/
+@[expose]
 noncomputable def ferrocyanideOutput
     (J : ℝ → ℝ → ℝ) (μ : Fin 2 → ℝ) (cOx cRed : ℝ → ℝ → ℝ) (ePot : ℝ → ℝ) (t : ℝ) :
     Fin 3 → ℝ :=

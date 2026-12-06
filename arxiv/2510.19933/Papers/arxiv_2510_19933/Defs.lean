@@ -57,17 +57,16 @@ unrolling under standard Lean axioms.
 ## Source correspondence
 
 Read against `arxiv_submission.tex` (`arXiv:2510.19933v1`):
-* `\eqref{eq:lmo_definition}` (lines 134–136): `IsExactLMO`, `isExactLMO_iff_inner_eq`,
+* Eq. (2) (lines 134–136): `IsExactLMO`, `isExactLMO_iff_inner_eq`,
   `exists_isExactLMO`.
-* Assumption `\ref{assump:inexact_lmo_main}` / `\eqref{eq:inexact_assumption}` (lines 148–155):
+* Assumption 1 / Eq. (3) (lines 148–155):
   `IsInexactLMO`, `IsInexactLMO.norm_le`, `IsInexactLMO.inner_le`.
-* Assumption `\ref{assump:smoothness}` (lines 169–176) and per-step descent (lines 448–487):
+* Assumption 2 (lines 169–176) and per-step descent (lines 448–487):
   `IsGradientLipschitz`, `IsGradientLipschitz.descent_le`,
   `IsGradientLipschitz.inexactStep_descent`.
-* Assumption `\ref{assump:stochastic_oracle}` (lines 241–246) and Algorithm
-  `\ref{alg:stochastic_inaxact_lmo}` (lines 249–262): `IsStochasticGradientOracle`,
+* Assumption 3 (lines 241–246) and Algorithm 1 (lines 249–262): `IsStochasticGradientOracle`,
   `IsStochasticGradientOracle.integral_dualNorm_sum_smul_le`, `momentum_error_unroll`.
-* Lemma `\ref{lemma:inexact_descent_appendix}` (lines 652–717, 796–815, 1041–1049):
+* Lemma 2 (lines 652–717, 796–815, 1041–1049):
   `IsGradientLipschitz.inexactMomentumStep_descent`,
   `IsGradientLipschitz.inexactMomentumStep_grad_norm_le`,
   `IsGradientLipschitz.inexactMomentumStep_grad_norm_sharp_le`.

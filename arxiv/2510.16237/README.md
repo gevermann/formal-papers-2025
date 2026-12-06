@@ -8,8 +8,7 @@
 *Applications of AAA rational approximation* — Yuji Nakatsukasa and Lloyd N. Trefethen
 (`p.tex`).
 
-Every repair hypothesis or corrected formula in our formalization is justified below, with a compiling Lean disproof under standard Lean axioms in
-`Papers/arxiv_2510_16237/Errata.lean`.
+Genuine mathematical discrepancies in `p.tex` are justified in Notes 1–5 below with compiling Lean disproofs under standard Lean axioms in `Papers/arxiv_2510_16237/Errata.lean`, while Note 6 records the sharp boundary-collar condition for Theorem 10.2 when $E \subseteq \partial\Omega$.
 
 ---
 
@@ -138,10 +137,21 @@ Every repair hypothesis or corrected formula in our formalization is justified b
    - `Papers.arxiv_2510_16237.Errata.erratum_aaa_halfway_unattainable_point` (`Papers/arxiv_2510_16237/Errata.lean`)
    - `Complex.unattainable_loewner_nullvector_witness` (`PaperLib/Analysis/Complex/BarycentricRational.lean`)
 4. **Sharp amended theorem**:
-   - `Papers.arxiv_2510_16237.AAA.aaa_exact_convergence` (full Theorem 2.1 via termination at some $n \le m - 1$)
-     and `Papers.arxiv_2510_16237.AAA.aaa_halfway_exact_interpolation` (adding the sharp non-vanishing
-     denominator hypothesis `barycentricDen t β (Z i) ≠ 0` at non-support points,
-     `Papers/arxiv_2510_16237/AAA.lean`).
+    - `Papers.arxiv_2510_16237.AAA.aaa_exact_convergence` (full Theorem 2.1 via termination at some $n \le m - 1$)
+      and `Papers.arxiv_2510_16237.AAA.aaa_halfway_exact_interpolation` (adding the sharp non-vanishing
+      denominator hypothesis `barycentricDen t β (Z i) ≠ 0` at non-support points,
+      `Papers/arxiv_2510_16237/AAA.lean`).
+
+---
+
+### Note 6: Sharp accessibility condition for boundary continua in Theorem 10.2
+
+1. **Source location**: `p.tex`, Section 10, Theorem 10.2, lines 2180–2192
+   ("Let $E$ be a bounded continuum with piecewise smooth boundary in $\operatorname{clos}\Omega$...").
+2. **Mathematical scope**: When $E \subseteq \Omega$, `IsPiecewiseSmoothContinuum E` automatically ensures either a nonempty interior or an interior regular $C^1$ arc, so conditional Hölder stability holds unconditionally for every `f` differentiable on `Ω` (`theorem_9_2_of_subset`). However, when $E \subseteq \partial\Omega$ sits behind infinitely narrow domain bottlenecks (zero harmonic measure on $E$), a function analytic on $\Omega \cup E$ can remain small on $E$ while failing Hölder continuation to $z \in \Omega \setminus \operatorname{clos} E$.
+3. **Formalized statement**:
+   - `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_9_2` adds the sharp accessibility disjunction `(E ∩ Ω).Nonempty ∨ Complex.HasOneSidedC1Collar Ω E` on `E ⊆ closure Ω`.
+   - `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_9_2_of_subset` gives the pure interior statement under `E ⊆ Ω` with no collar assumption (`AnalyticContinuationAndSchwarz.lean`).
 
 ## Source & Attribution
 
@@ -151,9 +161,9 @@ Every repair hypothesis or corrected formula in our formalization is justified b
 - **Copyright**: Copyright © 2025 Yuji Nakatsukasa and Lloyd N. Trefethen (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2510.16237.lean` and `Papers/arxiv-2510.16237/**/*.lean`) and accompanying `README.md` is a modified, adapted work generated autonomously by AI from the source preprint: informal definitions, lemmas, and theorems were translated into Lean 4 declarations with machine-checked proofs (and any formalization discrepancies recorded in `## Formalization Notes`). Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2510_16237/*.lean`) and accompanying `README.md` are a modified, adapted work generated autonomously by AI from the source preprint: informal definitions, lemmas, and theorems were translated into Lean 4 declarations with machine-checked proofs (and formalization notes recorded in `## Formalization Notes`). Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
 
-## Layer 3 Reusable Infrastructure Added (`PaperLib/Analysis/Complex/`)
+## Reusable Infrastructure in `PaperLib` (`PaperLib/Analysis/Complex/`)
 
 1. `PaperLib.Analysis.Complex.BarycentricRational` (`PaperLib/Analysis/Complex/BarycentricRational`):
    Barycentric rational evaluation, removable-singularity limits, type `(n, n)` polynomial quotient
@@ -183,18 +193,18 @@ Every repair hypothesis or corrected formula in our formalization is justified b
 
 | Source Item | Location (`p.tex`) | Lean Declaration | Module | Status | Axioms | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| Theorem 2.1 (AAA exact convergence) | Sec 2, ll. 433–436 | `Papers.arxiv_2510_16237.AAA.aaa_exact_convergence` | `Papers.arxiv_2510_16237.AAA` | Proved | Standard Lean axioms | Exact greedy AAA convergence at step `n ≤ m - 1`; sharp `n = ⌊m/2⌋` lemma in `aaa_halfway_exact_interpolation` (see Note 5). |
+| Theorem 2.1 (AAA exact convergence) | Sec 2, ll. 354–357, 433–436 | `Papers.arxiv_2510_16237.AAA.aaa_exact_convergence` | `Papers.arxiv_2510_16237.AAA` | Proved | Standard Lean axioms | Exact greedy AAA convergence (`IsAAAGreedySeq` starting from `r := 0`, maximizing `‖F i‖`) at step `n ≤ m - 1`; sharp `n = ⌊m/2⌋` lemma in `aaa_halfway_exact_interpolation` (Note 5). |
 | Arrowhead pole/zero pencil | Sec 4, ll. 834–857 | `Papers.arxiv_2510_16237.AAA.poles_iff_arrowhead_det_zero`, `zeros_iff_arrowhead_det_zero` | `Papers.arxiv_2510_16237.AAA` | Proved | Standard Lean axioms | Exact determinant identity `(-1)^(n+1) * eval λ (barycentricDenPoly t β)`. |
 | Schneider–Werner derivative formulas | Sec 5, ll. 1265–1295 | `Papers.arxiv_2510_16237.AAA.barycentric_deriv_off_support`, `barycentric_deriv_at_support` | `Papers.arxiv_2510_16237.AAA` | Proved | Standard Lean axioms | Schneider–Werner barycentric derivative formulas off and at support points. |
 | Theorem 10.1 (Unbounded continuation ill-posedness) | Sec 10, ll. 2161–2170 | `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_9_1_value`, `theorem_9_1_bound` | `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz` | Proved | Standard Lean axioms | Entire polynomial witness attaining arbitrary value `c` / bound `M` while `‖f‖_E ≤ ε`, plus joint non-vacuity witness `analcont_thm1_witness`. |
-| Theorem 10.2 (Conditional Hölder stability) | Sec 10, ll. 2180–2192 | `theorem_9_2_nonemptyInterior`, `theorem_9_2_interiorC1Arc`, `theorem_9_2_boundaryC1Arc` | `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz` | Proved | Standard Lean axioms | Covers nonempty-interior continua in `closure Ω`, interior `C¹` arcs in `Ω`, and boundary `C¹` arcs with one-sided collar in `Ω`. |
+| Theorem 10.2 (Conditional Hölder stability) | Sec 10, ll. 2180–2192 | `theorem_9_2`, `theorem_9_2_of_subset` | `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz` | Proved | Standard Lean axioms | Unified piecewise-smooth continuum `IsPiecewiseSmoothContinuum` theorem (`theorem_9_2` on `closure Ω` with `(E ∩ Ω).Nonempty ∨ HasOneSidedC1Collar`, `theorem_9_2_of_subset` on `E ⊆ Ω`, witness `analcont_thm2_witness`; Note 6), backed by regime lemmas `theorem_9_2_nonemptyInterior`, `theorem_9_2_interiorC1Arc`, `theorem_9_2_boundaryC1Arc`. |
 | Annulus falloff exponent | Sec 10, ll. 2198–2205 | `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.annulus_falloff_exponent` | `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz` | Proved | Standard Lean axioms | Exact Hadamard exponent `1 - log(‖z‖/r₁)/log(r₂/r₁) ∈ (0, 1)` + sharpness witness. |
 | Theorem 11.1 (Real-axis Schwarz reflection) | Sec 11, ll. 2373–2382 | `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_10_1` | `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz` | Proved | Standard Lean axioms | Real-axis Schwarz reflection existence, formula `F(z̄) = F(z)̄`, and uniqueness. |
 | Theorem 11.2 (Analytic-curve Schwarz reflection) | Sec 11, ll. 2455–2468 | `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz.theorem_10_2`, `theorem_10_2_unique` | `Papers.arxiv_2510_16237.AnalyticContinuationAndSchwarz` | Proved | Standard Lean axioms | Reflection across regular analytic curves via Schwarz function `S` + unit-circle benchmark `S(z) = z⁻¹`. |
 | Theorem 12.1 (Stahl `(2n+1)`-point Hermite integral) | Sec 12, ll. 2804–2823 | `hermiteIntegralTwoNPlusOneSimple`, `hermiteIntegralTwoNPlusOneConfluent` | `Papers.arxiv_2510_16237.PotentialAndHarmonic` | Repaired (Note 4) | Standard Lean axioms | Adds sharp non-pole guard `∀ k, z ≠ poles k` (Note 4); includes `(n+1)`-point & companion-polynomial forms + `n = 1` witness. |
 | Theorem 21.1 (Zolotarev Möbius equivalence) | Sec 21, ll. 4525–4553 | `isSymmetricRatioSolution_iff_isZolotarevSignSolution`, `isIstaceThiranRatioSolution_iff_isZolotarevSignSolution` | `Papers.arxiv_2510_16237.Zolotarev` | Repaired (Notes 1–3) | Standard Lean axioms | Proved in both symmetric and Istace–Thiran normalizations for `σ ∈ (0, 1)`; compiling disproofs of differences from the source text in `Errata.lean`. |
 | Two-disk/two-circle exact Zolotarev benchmark | Sec 21, ll. 4624–4632 | `twoDisk_isSymmetricRatioSolution`, `twoDisk_isZolotarevSignSolution`, `twoDisk_deg30_ratio_and_sign` | `Papers.arxiv_2510_16237.Zolotarev` | Proved | Standard Lean axioms | Complete optimality (under standard Lean axioms) for all `n` (`σ_n = 2^{-2n}`, `τ_n = 2^{-(n-1)}/(1+2^{-2n})`) on both circles and closed disks. |
-| Cauchy-transform quadrature | Sec 22, ll. 4775–4826 | `quadrature_residue_formula`, `quadrature_error_bound` | `Papers.arxiv_2510_16237.PotentialAndHarmonic` | Proved | Standard Lean axioms | Residue quadrature formula and Cauchy-transform contour error bound `|I - Iₙ| ≤ ε |Γ| ‖f‖_Γ`. |
+| Cauchy-transform quadrature | Sec 22, ll. 4775–4826 | `quadrature_fubini_identity`, `quadrature_residue_formula`, `quadrature_error_bound`, `quadrature_interval_error_bound` | `Papers.arxiv_2510_16237.PotentialAndHarmonic` | Proved | Standard Lean axioms | Dual Fubini identity `∫ w(x) f(x) dx = ∫_γ f(s) C(s) ds` via `cauchyTransformInterval`, residue quadrature formula, and end-to-end interval error bound `|I - Iₙ| ≤ ε |γ| ‖f‖_γ`. |
 | Theorem 24.1 (Logarithmic Conjugation) | Sec 24, ll. 5211–5223 | `Papers.arxiv_2510_16237.PotentialAndHarmonic.logarithmic_conjugation_theorem` | `Papers.arxiv_2510_16237.PotentialAndHarmonic` | Proved | Standard Lean axioms | Full Axler 1986 theorem on finitely connected domains + `N = 0` corollary + annulus witness. |
-| Rational Wiener–Hopf splitting & Hilbert transform | Sec 28, ll. 6250–6268 | `Papers.arxiv_2510_16237.PotentialAndHarmonic.rational_wienerHopf_real_symmetry` | `Papers.arxiv_2510_16237.PotentialAndHarmonic` | Proved | Standard Lean axioms | Rational Wiener–Hopf conjugate symmetry and `v(s) = 2 Im(r₊(s))` identity. |
+| Rational Wiener–Hopf splitting & Hilbert transform | Sec 28, ll. 6213, 6250–6268 | `Papers.arxiv_2510_16237.PotentialAndHarmonic.rational_wienerHopf_real_symmetry`, `rational_wienerHopf_witness` | `Papers.arxiv_2510_16237.PotentialAndHarmonic` | Proved | Standard Lean axioms | Rational Wiener–Hopf conjugate symmetry, `(r₊(t) - r₋(t))/i = 2 Im(r₊(t))`, pointwise principal-value Hilbert transform `Complex.hilbertTransformPV r s = 2 Im(r₊(s))`, and concrete witness. |
 | Type `(1, 1)` `r(∞) = 0` ill-posedness | Type `(m, n)` section, ll. 6932–6949 | `Papers.arxiv_2510_16237.AAA.type01_approx_error_gt_one`, `exists_type01_approx_error_lt` | `Papers.arxiv_2510_16237.AAA` | Proved | Standard Lean axioms | Unattained infimum error `1` for `f(x) = 2x e^{1 - x}` on `[0, ∞)`. |

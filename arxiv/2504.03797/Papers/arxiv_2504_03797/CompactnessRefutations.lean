@@ -22,13 +22,13 @@ This module formalizes Sections 3.2 and 4 (plus the corresponding Appendix defin
 `arXiv:2504.03797v1` on canonical `Mathlib` and `PaperLib` carriers, separating the valid
 conditional theorems from the claims refuted on canonical first-order theories:
 
-1. **Compactness and saturated ultrapowers (`\label{def:compactness-construction}`,
+1. **Compactness and saturated ultrapowers (Definition 0.6,
    `main.tex:559-581`, `1431-1438`)**:
    - `compactness_ultraproduct_model` proves that every finitely satisfiable theory `T` is modeled
      by the ultraproduct along `Ultrafilter.directedUltrafilter T` via Łoś's theorem.
    - `ultrapower_models_theory` and `saturated_ultrapower_model_exists` build saturated ultrapower
      models via `Ultrafilter.saturatedUltrafilter`.
-2. **Refutation of uniqueness of `G(T)` (`\label{lem:compactness-model}`, `main.tex:185, 494,
+2. **Refutation of uniqueness of `G(T)` (Lemma 0.3, `main.tex:185, 494,
    577-580, 1397-1403, 1437`)**:
    - `compactness_model_not_unique_incomplete` produces non-isomorphic saturated ultrapowers for
      `T = ∅` over `Language.empty`.
@@ -42,21 +42,21 @@ conditional theorems from the claims refuted on canonical first-order theories:
    - `empty_lang_no_closed_terms` and `G_morphism_semantic_eq_not_preserved` refute both the
      claim that `⟦t⟧_{G(T)}` exhausts `G(T)` and the claim that `⟦t⟧_{G(T)} = ⟦s⟧_{G(T)}` is
      preserved across `TheoryHom`.
-4. **Well-definedness of `η_T` (`\label{prop:well_defined}`,
+4. **Well-definedness of `η_T` (Proposition 4.2,
    `main.tex:649-658, 1464-1475`)**:
    - `eta_well_defined_of_models_extension` proves the conditional statement when `M ⊨ T*`.
    - `eta_well_defined_false_complete` and `eta_well_defined_L_terms_false` refute the
      unconditional statement for `G(T) ⊨ T`, both on `T*`-terms (even for complete `T`) and on
      base `L`-terms.
-5. **Preservation of structure and evaluation (`\label{lem:preservation_final}`,
+5. **Preservation of structure and evaluation (Lemma 4.3,
 `main.tex:671-723, 1202-1246, 1477-1486`)**:
    - `eta_preserves_operations` proves that `termEvalHom T* M` preserves all `L*`-operations.
    - `henkin_no_surjection_to_endofunctions`, `cantor_no_injection_endofunctions`, and
      `sec6_2_evaluation_fixedPoint_false` refute the `f = [t_f]` surjection in `L695-698` and
      Section 6.2's unguarded diagonal fixed-point claim via Lawvere/Cantor.
 6. **Canonical Representation Property and `η_T` isomorphism
-   (`\label{lem:canonical-representation}`,
-   `\label{thm:main-rigorous-enhanced}` (i)–(ii), `main.tex:787-885, 1365-1384, 1451-1460`)**:
+   (Lemma 0.1,
+   Theorem 4.5(i)–(ii), `main.tex:787-885, 1365-1384, 1451-1460`)**:
    - `CanonicalRep`, `prop_eta_isomorphism_of_canonicalRep`, `canonicalRep_nonvacuity`, and
      `eta_naturality_conditional` formalize the conditional isomorphism and conditional pointwise
      naturality together with a joint non-vacuity witness.
@@ -68,24 +68,24 @@ conditional theorems from the claims refuted on canonical first-order theories:
 ## Source correspondence
 
 * `main.tex`:
-  - Section 3.2 (`L559-610`), `\label{def:compactness-construction}` (`L1431-1438`):
+  - Section 3.2 (`L559-610`), Definition 0.6 (`L1431-1438`):
     `compactness_ultraproduct_model`, `ultrapower_models_theory`,
     `saturated_ultrapower_model_exists`, `empty_lang_no_closed_terms`,
     `G_morphism_semantic_eq_not_preserved`.
-  - `\label{lem:compactness-model}` (`L1397-1403`):
+  - Lemma 0.3 (`L1397-1403`):
     `compactness_model_not_unique_incomplete`,
     `compactness_saturated_ultrapowers_not_unique_complete`,
     `trueArithmetic_nat_not_equiv_hyperfilter_ultrapower`, `hyperfilter_nat_uncountable`.
-  - `\label{prop:well_defined}` (`L649-658`), `\label{lem:eta_well_defined}` (`L1464-1475`):
+  - Proposition 4.2 (`L649-658`), Lemma 0.9 (`L1464-1475`):
     `eta_well_defined_of_models_extension`, `eta_well_defined_false_complete`,
     `eta_well_defined_L_terms_false`.
-  - `\label{lem:preservation_final}` (`L671-723`), `\label{prop:evaluation_compatibility}`
+  - Lemma 4.3 (`L671-723`), Proposition 0.10
     (`L1477-1486`), Section 6.2 (`L1202-1246`):
     `eta_preserves_operations`, `henkin_no_surjection_to_endofunctions`,
     `cantor_no_injection_endofunctions`, `sec6_2_evaluation_fixedPoint_false`.
-  - `\label{lem:canonical-representation}` (`L1365-1384`), `\label{prop:eta-isomorphism}`
-    (`L1451-1460`), `\label{thm:naturality_rigorous}` (`L729-782`), `\label{lem:eta_naturality}`
-    (`L1488-1494`), `\label{thm:main-rigorous-enhanced}` (i)–(ii) (`L787-885`):
+  - Lemma 0.1 (`L1365-1384`), Proposition 0.8
+    (`L1451-1460`), Theorem 4.4 (`L729-782`), Lemma 0.11
+    (`L1488-1494`), Theorem 4.5(i)–(ii) (`L787-885`):
     `CanonicalRep`, `prop_eta_isomorphism_of_canonicalRep`, `canonicalRep_nonvacuity`,
     `eta_naturality_conditional`, `canonical_representation_infinite_theory_false`,
     `canonical_representation_hyperfilter_nat_false`.
@@ -778,7 +778,7 @@ theorem sec6_2_evaluation_fixedPoint_false :
 
 /-! ### 6. Canonical Representation and `η_T` Isomorphism (`lem:canonical-representation`) -/
 
-/-- **Canonical Representation Property (`\label{lem:canonical-representation}`,
+/-- **Canonical Representation Property (Lemma 0.1,
 `main.tex:1376-1380`)**: every element `y : M` is the semantic interpretation of some closed term
 `t : L'.Term Empty`, and semantic equality forces provable equality `termRel T'`. -/
 @[expose] def CanonicalRep {L' : Language.{u, v}} (T' : L'.Theory) (M : Type w)

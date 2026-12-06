@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2510_01729.LowPrecisionSubsolverCore
 
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+
 /-!
 # Remark 1.2: Low-Precision $\ell_\infty$ Regression ($q = 1$)
 
@@ -30,12 +32,12 @@ its invariant and complexity bound, and the outer binary search (`solveLpInf`).
   `subsolverInf_guarantee`.
 - **Binary search and non-vacuity**: `solveLpInf`, `solveLpInf_guarantee`, `lpInf_fin3_witness`.
 
-## Source correspondence and errata
+## Source correspondence
 
-- `intro.tex:114-117` (`Remark 1.2`): `intro.tex:115` writes
-  $O(1/\epsilon^2 + n^{1/3}/\epsilon \log(n/\epsilon))$, omitting outer parentheses around
-  $1/\epsilon^2 + n^{1/3}/\epsilon$ multiplying $\log(n/\epsilon)$ (captured in
-  `subsolverInf_guarantee` and `solveLpInf_guarantee`).
+- `intro.tex:114-117` (`Remark 1.2`): establishes the exact $p = \infty$ ($q = 1$) subproblem
+  complexity $O(1 / \epsilon^2 + (n^{1/3} / \epsilon) \log(n / \epsilon))$ in
+  `subsolverInfBound`, `subsolverInfMaxSteps_le`, `subsolverInf_guarantee`, and
+  `solveLpInf_guarantee`.
 -/
 
 public section
@@ -515,14 +517,15 @@ theorem subsolverInf_valid_rule {ε M : ℝ} (hε : 0 ≤ ε) (hM : 0 ≤ M) {x 
       _ = ((1 + ε) * M) ^ 2 := by ring
   nlinarith [abs_nonneg (x i), mul_nonneg (by linarith : 0 ≤ 1 + ε) hM]
 
-/-- Explicit complexity bound for the `q = 1` subsolver (Remark 1.2, `intro.tex:115`). -/
+/-- Explicit complexity bound `14 * ((1 / ε) ^ 2 + (n ^ (1 / 3) / ε) * log (n / ε))`
+matching Remark 1.2 (`intro.tex:115`). -/
 noncomputable def subsolverInfBound (n : ℕ) (ε : ℝ) : ℝ :=
-  17 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε) * Real.log ((n : ℝ) / ε)
+  14 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε))
 
 /-- Definitional formula for `subsolverInfBound`. -/
 theorem subsolverInfBound_def (n : ℕ) (ε : ℝ) :
     subsolverInfBound n ε =
-      17 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε) * Real.log ((n : ℝ) / ε) := by rfl
+      14 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε)) := by rfl
 
 /-- Step budget `⌈subsolverInfBound n ε⌉₊ + 1` for `runSubsolverInf`. -/
 noncomputable def subsolverInfMaxSteps (n : ℕ) (ε : ℝ) : ℕ :=
@@ -540,6 +543,15 @@ private lemma exp_one_lt_three_inf : Real.exp 1 < 3 := by
   norm_num at hle
   linarith
 
+private lemma three_fifths_lt_log_two_inf : (3 / 5 : ℝ) < Real.log 2 := by
+  have hexp5 : Real.exp (3 / 5 : ℝ) ^ 5 < (2 : ℝ) ^ 5 := by
+    rw [← Real.exp_nat_mul]; norm_num
+    have h3 : Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
+    rw [h3]
+    exact (pow_lt_pow_left₀ exp_one_lt_three_inf (Real.exp_pos 1).le (by norm_num)).trans
+      (by norm_num)
+  exact (Real.lt_log_iff_exp_lt (by norm_num)).mpr (lt_of_pow_lt_pow_left₀ 5 (by norm_num) hexp5)
+
 private lemma one_third_lt_log_n_div_eps {n : ℕ} (hn : 0 < n) {ε : ℝ} (hε : 0 < ε)
     (hε_hi : ε ≤ (Real.sqrt 5 - 1) / 2) : (1 / 3 : ℝ) < Real.log ((n : ℝ) / ε) := by
   have h13 : (1 / 3 : ℝ) < Real.log (3 / 2) := by
@@ -556,11 +568,13 @@ private lemma one_third_lt_log_n_div_eps {n : ℕ} (hn : 0 < n) {ε : ℝ} (hε 
 private lemma eps_lt_one_of_le_phi_inf {ε : ℝ} (hε_hi : ε ≤ (Real.sqrt 5 - 1) / 2) : ε < 1 := by
   linarith [Real.sqrt_lt' (by norm_num) |>.mpr (by norm_num : (5 : ℝ) < 3 ^ 2)]
 
-/-- Explicit asymptotic upper bound on `subsolverInfMaxSteps n ε`. -/
+/-- Explicit asymptotic upper bound on `subsolverInfMaxSteps n ε`
+matching Remark 1.2 (`intro.tex:115`). -/
 theorem subsolverInfMaxSteps_le {n : ℕ} (hn : 0 < n) {ε : ℝ} (hε : 0 < ε)
     (hε_hi : ε ≤ (Real.sqrt 5 - 1) / 2) : (subsolverInfMaxSteps n ε : ℝ) ≤
-      23 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε) * Real.log ((n : ℝ) / ε) := by
+      16 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε)) := by
   have hlog_gt := one_third_lt_log_n_div_eps hn hε hε_hi
+  have hlog_nn : 0 ≤ Real.log ((n : ℝ) / ε) := by linarith
   have h1ε_gt1 : 1 < 1 / ε := (one_lt_div hε).mpr (eps_lt_one_of_le_phi_inf hε_hi)
   have h1ε_sq : 1 < (1 / ε) ^ 2 := by nlinarith
   have hbound_nn : 0 ≤ subsolverInfBound n ε := by
@@ -568,9 +582,7 @@ theorem subsolverInfMaxSteps_le {n : ℕ} (hn : 0 < n) {ε : ℝ} (hε : 0 < ε)
   have hceil : (subsolverInfMaxSteps n ε : ℝ) < subsolverInfBound n ε + 2 := by
     rw [subsolverInfMaxSteps_def, Nat.cast_add, Nat.cast_one]
     linarith [Nat.ceil_lt_add_one hbound_nn]
-  have hnn : 0 ≤ (n : ℝ) ^ (1 / 3 : ℝ) / ε := by positivity
-  have h2_le : 2 ≤ 6 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε) * Real.log ((n : ℝ) / ε) := by
-    nlinarith
+  have hterm_nn : 0 ≤ (n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε) := by positivity
   rw [subsolverInfBound_def] at hceil
   linarith
 
@@ -759,7 +771,7 @@ private lemma hiSetInf_card_le_bound {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d
     (hn : 0 < n) {ε M : ℝ} (hε : 0 < ε) (hε_hi : ε ≤ (Real.sqrt 5 - 1) / 2) (hM : 0 < M)
     {Tmax : ℕ} (hnorm_le : lpNormVec 1 (subsolverInfIterR A b ε M Tmax) ≤ 1 / ε) :
     ((subsolverInfHiSet A b ε M Tmax).card : ℝ) ≤
-      9 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε) * Real.log ((n : ℝ) / ε) := by
+      9 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε)) := by
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have hε1 : ε < 1 := eps_lt_one_of_le_phi_inf hε_hi
   have h1ε_gt1 : 1 < 1 / ε := (one_lt_div hε).mpr hε1
@@ -786,15 +798,19 @@ private lemma hiSetInf_card_le_bound {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d
       have h1 := (mul_le_mul_of_nonneg_left (log_one_add_eps_ge_half_inf hε.le hε1.le)
         (Nat.cast_nonneg _)).trans hlog
       exact ((le_div_iff₀ (by positivity)).mpr h1).trans_eq (by ring)
-    have h1ε_le : 1 / ε ≤ (1 / ε) ^ 2 := by nlinarith
-    have hX : 0 ≤ ((1 : ℕ) : ℝ) ^ (1 / 3 : ℝ) / ε := by positivity
+    have hlog_le : Real.log ((1 : ℝ) / ε) ≤ 1 / ε :=
+      (Real.log_le_sub_one_of_pos (one_div_pos.mpr hε)).trans (by linarith [one_div_pos.mpr hε])
     have hL : 0 ≤ Real.log ((1 : ℝ) / ε) := Real.log_nonneg ((one_le_div hε).mpr hε1.le)
+    have hX : 0 ≤ ((1 : ℕ) : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log (((1 : ℕ) : ℝ) / ε) := by
+      rw [Nat.cast_one]; positivity
     calc ((subsolverInfHiSet A b ε M Tmax).card : ℝ)
-        ≤ 2 * (1 / ε) * Real.log ((1 : ℝ) / ε) := hcard_le.trans_eq (by ring)
-      _ ≤ 9 * ((1 / ε) ^ 2 + ((1 : ℕ) : ℝ) ^ (1 / 3 : ℝ) / ε) * Real.log ((1 : ℝ) / ε) :=
-          mul_le_mul_of_nonneg_right (by linarith) hL
-      _ = 9 * ((1 / ε) ^ 2 + ((1 : ℕ) : ℝ) ^ (1 / 3 : ℝ) / ε) * Real.log (((1 : ℕ) : ℝ) / ε) := by
-          simp only [Nat.cast_one]
+        ≤ (2 / ε) * Real.log ((1 : ℝ) / ε) := hcard_le
+      _ ≤ (2 / ε) * (1 / ε) := mul_le_mul_of_nonneg_left hlog_le (by positivity)
+      _ = 2 * (1 / ε) ^ 2 := by ring
+      _ ≤ 9 * ((1 / ε) ^ 2 + ((1 : ℕ) : ℝ) ^ (1 / 3 : ℝ) / ε *
+            Real.log (((1 : ℕ) : ℝ) / ε)) := by
+          have h1ε_nn : 0 ≤ (1 / ε) ^ 2 := by positivity
+          linarith
   · let S := subsolverInfThresh n
     have h2S : (3 / 2 : ℝ) ≤ S := by
       refine le_of_pow_le_pow_left₀ (n := 3) (by norm_num) (subsolverInfThresh_pos hn).le ?_
@@ -864,15 +880,13 @@ private lemma hiSetInf_card_le_bound {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d
         _ = 3 * (n : ℝ) ^ (1 / 3 : ℝ) / ε := by ring
     have hlog1 : 1 ≤ 3 * Real.log ((n : ℝ) / ε) := by linarith
     have h1ε_nn : 0 ≤ (1 / ε) ^ 2 := by positivity
-    have hcard_le' : ((subsolverInfHiSet A b ε M Tmax).card : ℝ) ≤
-        3 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε) := by
-      have h3 : 3 * (n : ℝ) ^ (1 / 3 : ℝ) / ε = 3 * ((n : ℝ) ^ (1 / 3 : ℝ) / ε) := by ring
-      linarith
     calc ((subsolverInfHiSet A b ε M Tmax).card : ℝ)
-        ≤ 3 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε) := hcard_le'
-      _ ≤ 3 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε) * (3 * Real.log ((n : ℝ) / ε)) :=
+        ≤ 3 * ((n : ℝ) ^ (1 / 3 : ℝ) / ε) := hcard_le.trans_eq (by ring)
+      _ ≤ 3 * ((n : ℝ) ^ (1 / 3 : ℝ) / ε) * (3 * Real.log ((n : ℝ) / ε)) :=
           le_mul_of_one_le_right (by positivity) hlog1
-      _ = _ := by ring
+      _ = 9 * ((n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε)) := by ring
+      _ ≤ 9 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε)) := by
+          linarith
 
 private lemma loSetInf_card_le_bound {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     (hn : 0 < n) {ε M : ℝ} (hε : 0 < ε) (hε_hi : ε ≤ (Real.sqrt 5 - 1) / 2) (hM : 0 < M)
@@ -881,9 +895,8 @@ private lemma loSetInf_card_le_bound {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d
       (((subsolverInfLoSet A b ε M Tmax).card : ℝ)⁻¹ •
         ∑ k ∈ subsolverInfLoSet A b ε M Tmax, subsolverInfIterX A b ε M k)) :
     ((subsolverInfLoSet A b ε M Tmax).card : ℝ) ≤
-      (8 / ε ^ 2 + 5 * (n : ℝ) ^ (1 / 3 : ℝ) / ε) * Real.log ((n : ℝ) / ε) := by
+      5 * ((n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε)) := by
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-  have hε1 : ε < 1 := eps_lt_one_of_le_phi_inf hε_hi
   have hlog_pos : 0 < Real.log ((n : ℝ) / ε) := by
     linarith [one_third_lt_log_n_div_eps hn hε hε_hi]
   let T'_lo := subsolverInfLoSet A b ε M Tmax
@@ -898,7 +911,7 @@ private lemma loSetInf_card_le_bound {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d
     obtain ⟨i, hi_avg⟩ := hex_i
     simp only [Pi.smul_apply, Finset.sum_apply, smul_eq_mul] at hi_avg
     let w : ℕ → ℝ := fun t ↦ if 1 < subsolverInfIterGamma A b ε M t i then
-      Real.sqrt (subsolverInfIterGamma A b ε M t i) else 0
+      Real.sqrt (subsolverInfIterGamma A b ε M t i) - 1 else 0
     have hw_coord : ∀ t : ℕ, |subsolverInfIterX A b ε M t i| / M ≤ (1 + ε / 2) + w t := fun t ↦ by
       have hγ_ge1 : 1 ≤ subsolverInfIterGamma A b ε M t i := by
         rw [subsolverInfIterGamma_def]; exact one_le_subsolverInfGamma _ hε.le hM i
@@ -913,22 +926,22 @@ private lemma loSetInf_card_le_bound {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d
           (Real.sqrt_sq (div_nonneg (abs_nonneg _) hM.le)).symm.trans_le (Real.sqrt_le_sqrt hsq)
         have h1ε_rt : Real.sqrt (1 + ε) ≤ 1 + ε / 2 :=
           Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
-        have hw_nn : 0 ≤ w t := by dsimp [w]; split_ifs <;> positivity
+        have hw0 : w t = 0 := by dsimp [w]; split_ifs with h <;> [linarith; rfl]
         linarith
       · have hcond := (one_lt_subsolverInfGamma_iff hε hM i).mp
           (by simpa only [subsolverInfIterGamma_def] using hgt)
         have hγ_eq : subsolverInfIterGamma A b ε M t i =
             subsolverInfIterX A b ε M t i ^ 2 / M ^ 2 := by
           rw [subsolverInfIterGamma_def, subsolverInfGamma_def]; simp only [hcond, ↓reduceIte]
-        have hw_eq : w t = |subsolverInfIterX A b ε M t i| / M := by
-          dsimp [w]
-          rw [ite_eq_left_iff.mpr (fun h ↦ absurd hgt h), hγ_eq, div_eq_mul_inv,
-            Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs, Real.sqrt_inv, Real.sqrt_sq hM.le]
-          ring
+        have hx_eq : |subsolverInfIterX A b ε M t i| / M =
+            Real.sqrt (subsolverInfIterGamma A b ε M t i) := by
+          rw [hγ_eq, Real.sqrt_div (sq_nonneg _), Real.sqrt_sq_eq_abs, Real.sqrt_sq hM.le]
+        have hw_eq : w t = Real.sqrt (subsolverInfIterGamma A b ε M t i) - 1 := by
+          dsimp [w]; simp only [hgt, ↓reduceIte]
         linarith
     have hcert : (ε / 2) * T'_lo.card < ∑ t ∈ T'_lo.filter
         (fun t ↦ 1 < subsolverInfIterGamma A b ε M t i),
-        Real.sqrt (subsolverInfIterGamma A b ε M t i) := by
+        (Real.sqrt (subsolverInfIterGamma A b ε M t i) - 1) := by
       have h1 : (1 + ε) * T'_lo.card < ∑ t ∈ T'_lo, |subsolverInfIterX A b ε M t i| / M := by
         rw [abs_mul, abs_of_pos (inv_pos.mpr hcard_pos), inv_mul_eq_div,
           lt_div_iff₀ hcard_pos] at hi_avg
@@ -947,7 +960,7 @@ private lemma loSetInf_card_le_bound {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d
         dsimp [w]; split_ifs with h <;> [exact absurd h (Finset.mem_filter.mp ht).2; rfl]
       have hw_sum : ∑ t ∈ T'_lo, w t =
           ∑ t ∈ T'_lo.filter (fun t ↦ 1 < subsolverInfIterGamma A b ε M t i),
-            Real.sqrt (subsolverInfIterGamma A b ε M t i) := by
+            (Real.sqrt (subsolverInfIterGamma A b ε M t i) - 1) := by
         have hpart := Finset.sum_filter_add_sum_filter_not T'_lo
           (fun t ↦ 1 < subsolverInfIterGamma A b ε M t i) w
         rw [hzero, add_zero] at hpart
@@ -962,83 +975,72 @@ private lemma loSetInf_card_le_bound {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d
       by_contra hemp'; rw [Finset.not_nonempty_iff_eq_empty] at hemp'
       change K < ∑ t ∈ s, _ at hcert; rw [hemp', Finset.sum_empty] at hcert; linarith
     obtain ⟨t₀, ht₀⟩ := hs_ne; rw [Finset.mem_filter] at ht₀
-    have hγ_t₀_ge : 1 + ε ≤ subsolverInfIterGamma A b ε M t₀ i := by
-      rw [subsolverInfIterGamma_def] at ht₀ ⊢
-      exact one_plus_eps_le_subsolverInfGamma_of_one_lt hM ht₀.2
     have hγ_t₀_le : subsolverInfIterGamma A b ε M t₀ i ≤ subsolverInfThresh n :=
       (mem_subsolverInfLoSet.mp ht₀.1).2 i
-    have h1ε_le_S : 1 + ε ≤ subsolverInfThresh n := hγ_t₀_ge.trans hγ_t₀_le
     rcases eq_or_lt_of_le (Nat.succ_le_of_lt hn) with h1 | hn2
     · subst h1
       have hle1 := hγ_t₀_le; rw [subsolverInfThresh_def, Nat.cast_one, Real.one_rpow] at hle1
       linarith [ht₀.2]
     · let S := subsolverInfThresh n
       have hS_pos : 0 < S := subsolverInfThresh_pos hn
-      have hK_sum : K ≤ ∑ t ∈ s, subsolverInfIterGamma A b ε M t i ^ (1 / 2 : ℝ) :=
-        hcert.le.trans_eq (Finset.sum_congr rfl fun t _ ↦ Real.sqrt_eq_rpow _)
-      have hprod_lb := prod_lb_formal s hε.le h1ε_le_S (r := 2) (by norm_num)
-        (fun t ht ↦ ⟨by
-          rw [subsolverInfIterGamma_def]
-          exact one_plus_eps_le_subsolverInfGamma_of_one_lt hM (Finset.mem_filter.mp ht).2,
-          (mem_subsolverInfLoSet.mp (Finset.mem_filter.mp ht).1).2 i⟩)
-        hK_pos.le hK_sum
-      have hprod_ub := iterInf_prod_gamma_le (s := s) hn hε hM hnorm_le i
-        fun t ht ↦ (mem_subsolverInfLoSet.mp (Finset.mem_filter.mp ht).1).1
-      have hmin_le := hprod_lb.trans hprod_ub
-      have hK_bound : K ≤ max (5 / 2 * (n : ℝ) ^ (1 / 3 : ℝ)) (4 / ε) * Real.log ((n : ℝ) / ε) := by
-        rcases min_le_iff.mp hmin_le with hcaseS | hcaseE
-        · have hlog := Real.log_le_log (Real.rpow_pos_of_pos hS_pos _) hcaseS
-          rw [Real.log_rpow hS_pos] at hlog
-          have hlog2 : (3 / 5 : ℝ) < Real.log 2 := by
-            have hexp5 : Real.exp (3 / 5 : ℝ) ^ 5 < (2 : ℝ) ^ 5 := by
-              rw [← Real.exp_nat_mul]; norm_num
-              have h3 : Real.exp 3 = Real.exp 1 ^ 3 := by
-                rw [← Real.exp_nat_mul]; norm_num
-              rw [h3]
-              exact (pow_lt_pow_left₀ exp_one_lt_three_inf (Real.exp_pos 1).le (by norm_num)).trans
-                (by norm_num)
-            exact (Real.lt_log_iff_exp_lt (by norm_num)).mpr
-              (lt_of_pow_lt_pow_left₀ 5 (by norm_num) hexp5)
-          have hlogS : (2 / 5 : ℝ) < Real.log S := by
-            dsimp [S]; rw [subsolverInfThresh_def, Real.log_rpow hn_pos]
-            have hn2r : (2 : ℝ) ≤ n := by exact_mod_cast hn2
-            have hle := Real.log_le_log (by norm_num) hn2r
-            linarith
-          have hS_half : S ^ (1 / 2 : ℝ) = (n : ℝ) ^ (1 / 3 : ℝ) := by
-            dsimp [S]; rw [subsolverInfThresh_def, ← Real.rpow_mul hn_pos.le]; norm_num
-          rw [hS_half] at hlog
-          have hn13_pos : 0 < (n : ℝ) ^ (1 / 3 : ℝ) := Real.rpow_pos_of_pos hn_pos _
-          have h1 : K * (2 / 5 : ℝ) ≤ (n : ℝ) ^ (1 / 3 : ℝ) * Real.log ((n : ℝ) / ε) := by
-            have h2 := mul_le_mul_of_nonneg_left hlog hn13_pos.le
-            rw [← mul_assoc, mul_comm ((n : ℝ) ^ (1 / 3 : ℝ)) (K / _),
-              div_mul_cancel₀ _ hn13_pos.ne'] at h2
-            exact (mul_le_mul_of_nonneg_left hlogS.le hK_pos.le).trans h2
-          have hK1 : K ≤ 5 / 2 * (n : ℝ) ^ (1 / 3 : ℝ) * Real.log ((n : ℝ) / ε) := by linarith
-          exact hK1.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hlog_pos.le)
-        · have hlog := Real.log_le_log (Real.rpow_pos_of_pos (by linarith) _) hcaseE
-          rw [Real.log_rpow (by linarith)] at hlog
-          have hpow1ε : (1 + ε) ^ (1 / 2 : ℝ) ≤ 2 := by
-            have h1 : (1 + ε) ^ (1 / 2 : ℝ) ≤ 1 + ε := by
-              nth_rw 2 [← Real.rpow_one (1 + ε)]
-              exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
-            linarith
-          have hdiv : ε / 4 ≤ Real.log (1 + ε) / (1 + ε) ^ (1 / 2 : ℝ) :=
-            (by ring : ε / 4 = (ε / 2) / 2).symm ▸ div_le_div₀ (Real.log_nonneg (by linarith))
-              (log_one_add_eps_ge_half_inf hε.le hε1.le) (by positivity) hpow1ε
-          have h1 : K * (ε / 4) ≤ Real.log ((n : ℝ) / ε) :=
-            (mul_le_mul_of_nonneg_left hdiv hK_pos.le).trans
-              ((by ring : K * (Real.log (1 + ε) / (1 + ε) ^ (1 / 2 : ℝ)) =
-                K / (1 + ε) ^ (1 / 2 : ℝ) * Real.log (1 + ε)).symm ▸ hlog)
-          have h2 : K ≤ 4 / ε * Real.log ((n : ℝ) / ε) :=
-            ((le_div_iff₀ (by positivity)).mpr h1).trans_eq (by field_simp [hε.ne'])
-          exact h2.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hlog_pos.le)
-      have h4ε : 0 ≤ 4 / ε := by positivity
-      have hn13 : 0 ≤ 5 / 2 * (n : ℝ) ^ (1 / 3 : ℝ) := by positivity
-      have hmax_le : max (5 / 2 * (n : ℝ) ^ (1 / 3 : ℝ)) (4 / ε) ≤
-          4 / ε + 5 / 2 * (n : ℝ) ^ (1 / 3 : ℝ) := max_le (by linarith) (by linarith)
-      have hmul2 := mul_le_mul_of_nonneg_left
-        (hK_bound.trans (mul_le_mul_of_nonneg_right hmax_le hlog_pos.le))
-        (by positivity : 0 ≤ 2 / ε)
+      have hlogS : (2 / 5 : ℝ) < Real.log S := by
+        dsimp [S]; rw [subsolverInfThresh_def, Real.log_rpow hn_pos]
+        have hle := Real.log_le_log (by norm_num) (by exact_mod_cast hn2 : (2 : ℝ) ≤ n)
+        linarith [three_fifths_lt_log_two_inf]
+      have hS_half : Real.sqrt S = (n : ℝ) ^ (1 / 3 : ℝ) := by
+        rw [Real.sqrt_eq_rpow]; dsimp [S]
+        rw [subsolverInfThresh_def, ← Real.rpow_mul hn_pos.le]; norm_num
+      have hterm_le : ∀ t ∈ s, Real.sqrt (subsolverInfIterGamma A b ε M t i) - 1 ≤
+          (5 / 2) * (n : ℝ) ^ (1 / 3 : ℝ) * Real.log (subsolverInfIterGamma A b ε M t i) := by
+        intro t ht
+        have hg_gt : 1 < subsolverInfIterGamma A b ε M t i := (Finset.mem_filter.mp ht).2
+        have hg_pos : 0 < subsolverInfIterGamma A b ε M t i := lt_trans zero_lt_one hg_gt
+        have hg_le : subsolverInfIterGamma A b ε M t i ≤ S :=
+          (mem_subsolverInfLoSet.mp (Finset.mem_filter.mp ht).1).2 i
+        let g := subsolverInfIterGamma A b ε M t i
+        let U := Real.log S
+        let u := Real.log g
+        have hU_pos : 0 < U := lt_trans (by norm_num) hlogS
+        have hu_nn : 0 ≤ u := Real.log_nonneg hg_gt.le
+        have hu_le : u ≤ U := Real.log_le_log hg_pos hg_le
+        let a := u / U
+        have hconv := convexOn_exp.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (U / 2))
+          (by linarith [(div_le_one hU_pos).mpr hu_le] : 0 ≤ 1 - a)
+          (div_nonneg hu_nn hU_pos.le) (by ring : (1 - a) + a = 1)
+        have hcomb : (1 - a) * 0 + a * (U / 2) = u / 2 := by
+          dsimp [a]; field_simp [hU_pos.ne']; ring
+        have hexp_u : Real.exp (u / 2) = Real.sqrt g := by
+          rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hg_pos, mul_comm]; congr 1; ring
+        have hexp_U : Real.exp (U / 2) = Real.sqrt S := by
+          rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hS_pos, mul_comm]; congr 1; ring
+        rw [smul_eq_mul, smul_eq_mul, hcomb, hexp_u, Real.exp_zero, hexp_U,
+          smul_eq_mul, smul_eq_mul] at hconv
+        have h1 : Real.sqrt g - 1 ≤ a * (Real.sqrt S - 1) := by linarith
+        have hslope : (Real.sqrt S - 1) / U ≤ (5 / 2) * (n : ℝ) ^ (1 / 3 : ℝ) := by
+          have hdiv1 : (Real.sqrt S - 1) / U ≤ (n : ℝ) ^ (1 / 3 : ℝ) / (2 / 5) :=
+            div_le_div₀ (by positivity) (by linarith [hS_half]) (by norm_num) hlogS.le
+          exact hdiv1.trans_eq (by ring)
+        exact h1.trans ((by dsimp [a]; ring : a * (Real.sqrt S - 1) = ((Real.sqrt S - 1) / U) * u) ▸
+          mul_le_mul_of_nonneg_right hslope hu_nn)
+      have hsum_le : ∑ t ∈ s, (Real.sqrt (subsolverInfIterGamma A b ε M t i) - 1) ≤
+          (5 / 2) * (n : ℝ) ^ (1 / 3 : ℝ) * Real.log ((n : ℝ) / ε) := by
+        have h1 := Finset.sum_le_sum hterm_le
+        rw [← Finset.mul_sum] at h1
+        have hprod_pos : 0 < ∏ t ∈ s, subsolverInfIterGamma A b ε M t i :=
+          Finset.prod_pos fun t ht ↦ lt_trans zero_lt_one (Finset.mem_filter.mp ht).2
+        have hprod_ub := iterInf_prod_gamma_le (s := s) hn hε hM hnorm_le i
+          fun t ht ↦ (mem_subsolverInfLoSet.mp (Finset.mem_filter.mp ht).1).1
+        have hlog_eq : ∑ t ∈ s, Real.log (subsolverInfIterGamma A b ε M t i) =
+            Real.log (∏ t ∈ s, subsolverInfIterGamma A b ε M t i) :=
+          (Real.log_prod fun t ht ↦
+            (lt_trans zero_lt_one (Finset.mem_filter.mp ht).2).ne').symm
+        have hlog_le : Real.log (∏ t ∈ s, subsolverInfIterGamma A b ε M t i) ≤
+            Real.log ((n : ℝ) / ε) := Real.log_le_log hprod_pos hprod_ub
+        rw [hlog_eq] at h1
+        exact h1.trans (mul_le_mul_of_nonneg_left hlog_le (by positivity))
+      have hK_le : K ≤ (5 / 2) * (n : ℝ) ^ (1 / 3 : ℝ) * Real.log ((n : ℝ) / ε) :=
+        hcert.le.trans hsum_le
+      have hmul2 := mul_le_mul_of_nonneg_left hK_le (by positivity : 0 ≤ 2 / ε)
       have hlhs : (2 / ε) * K = (T'_lo.card : ℝ) := by dsimp [K]; field_simp [hε.ne']
       exact (hlhs ▸ hmul2).trans_eq (by ring)
 
@@ -1081,15 +1083,7 @@ theorem subsolverInf_guarantee {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → �
   have hTmax_le : (Tmax : ℝ) ≤ subsolverInfBound n ε := by
     have h1 : (Tmax : ℝ) = ((subsolverInfHiSet A b ε M Tmax).card : ℝ) +
         ((subsolverInfLoSet A b ε M Tmax).card : ℝ) := by exact_mod_cast hpart
-    have hlog_pos : 0 ≤ Real.log ((n : ℝ) / ε) :=
-      le_trans (by norm_num) (one_third_lt_log_n_div_eps hn hε hε_hi).le
-    have hlo_le' : ((subsolverInfLoSet A b ε M Tmax).card : ℝ) ≤
-        8 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε) * Real.log ((n : ℝ) / ε) := by
-      refine hlo_le.trans (mul_le_mul_of_nonneg_right ?_ hlog_pos)
-      have h1ε_sq : 8 / ε ^ 2 = 8 * (1 / ε) ^ 2 := by ring
-      have h5n : 5 * (n : ℝ) ^ (1 / 3 : ℝ) / ε = 5 * ((n : ℝ) ^ (1 / 3 : ℝ) / ε) := by ring
-      have hn_nn : 0 ≤ (n : ℝ) ^ (1 / 3 : ℝ) / ε := by positivity
-      linarith
+    have h1ε_nn : 0 ≤ (1 / ε) ^ 2 := by positivity
     rw [subsolverInfBound_def]; linarith
   have hTmax_gt : subsolverInfBound n ε < (Tmax : ℝ) := by
     dsimp [Tmax]; rw [subsolverInfMaxSteps_def, Nat.cast_add, Nat.cast_one]
@@ -1291,10 +1285,54 @@ private lemma solveLpInfLoop_spec {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d �
       refine ⟨hfeas, hU.trans (hpow_eq ▸ mul_le_mul_of_nonneg_left hL (by positivity)),
         le_rfl, Nat.le_add_right _ _, by simp⟩
 
+private lemma subsolverInfMaxSteps_quarter_le {n : ℕ} (hn : 0 < n) {ε : ℝ}
+    (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    (subsolverInfMaxSteps n (ε / 4) : ℝ) ≤
+      512 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε)) := by
+  have hδ : 0 < ε / 4 := by positivity
+  have hbase := subsolverInfMaxSteps_le hn hδ (quarter_le_phi_inf hε1)
+  have h1δ_sq : (1 / (ε / 4)) ^ 2 = 16 * (1 / ε) ^ 2 := by ring
+  rcases eq_or_lt_of_le (Nat.succ_le_of_lt hn) with h1 | hn2
+  · have hn1 : n = 1 := h1.symm; subst hn1
+    have hlog_le : Real.log (4 / ε) ≤ 4 / ε :=
+      (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith [one_div_pos.mpr hε])
+    have hterm : ((1 : ℕ) : ℝ) ^ (1 / 3 : ℝ) / (ε / 4) * Real.log (((1 : ℕ) : ℝ) / (ε / 4)) ≤
+        16 * (1 / ε) ^ 2 := by
+      rw [Nat.cast_one, Real.one_rpow, show 1 / (ε / 4) = 4 / ε by ring]
+      calc (4 / ε) * Real.log (4 / ε)
+          ≤ (4 / ε) * (4 / ε) := mul_le_mul_of_nonneg_left hlog_le (by positivity)
+        _ = 16 * (1 / ε) ^ 2 := by ring
+    have hlog_nn : 0 ≤ ((1 : ℕ) : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log (((1 : ℕ) : ℝ) / ε) := by
+      rw [Nat.cast_one, Real.one_rpow]
+      exact mul_nonneg (by positivity) (Real.log_nonneg ((one_le_div hε).mpr hε1))
+    linarith
+  · have hlog2_gt : (1 / 2 : ℝ) < Real.log 2 := by linarith [three_fifths_lt_log_two_inf]
+    have hlog2_le : Real.log 2 ≤ 1 := (Real.log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
+    have h2_le_div : (2 : ℝ) ≤ (n : ℝ) / ε :=
+      (by exact_mod_cast hn2 : (2 : ℝ) ≤ n).trans (le_div_self (by positivity) hε hε1)
+    have hlog_nε : 1 / 2 < Real.log ((n : ℝ) / ε) :=
+      hlog2_gt.trans_le (Real.log_le_log (by norm_num) h2_le_div)
+    have hlog_4 : Real.log 4 ≤ 4 * Real.log ((n : ℝ) / ε) := by
+      rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]; push_cast; linarith
+    have hlog_div : Real.log ((n : ℝ) / (ε / 4)) ≤ 5 * Real.log ((n : ℝ) / ε) := by
+      rw [show (n : ℝ) / (ε / 4) = 4 * ((n : ℝ) / ε) by ring,
+        Real.log_mul (by norm_num) (by positivity)]
+      linarith
+    have hterm : (n : ℝ) ^ (1 / 3 : ℝ) / (ε / 4) * Real.log ((n : ℝ) / (ε / 4)) ≤
+        20 * ((n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε)) := by
+      rw [show (n : ℝ) ^ (1 / 3 : ℝ) / (ε / 4) = 4 * ((n : ℝ) ^ (1 / 3 : ℝ) / ε) by ring]
+      exact (mul_le_mul_of_nonneg_left hlog_div (by positivity)).trans_eq (by ring)
+    have h1ε_nn : 0 ≤ (1 / ε) ^ 2 := by positivity
+    have hX_nn : 0 ≤ (n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε) := by
+      have hL : 0 ≤ Real.log ((n : ℝ) / ε) := by linarith
+      positivity
+    linarith
+
 /-- Remark 1.2 binary-search guarantee (`intro.tex:114-117`): for `0 < n`, `0 < ε ≤ 1`, and
 `∃ x, A *ᵥ x = b`, `solveLpInf A b ε` returns `(xOut, subs, solves)` with `A *ᵥ xOut = b`,
 `lpInfNormVec xOut ≤ (1 + ε) * lpInfMinVal A b`, `solves ≤ 1 + subs * subsolverInfMaxSteps`,
-and `subs ≤ 2 * (log (log n + 2) + log (1 / ε)) + 6`. -/
+`subs ≤ 2 * (log (log n + 2) + log (1 / ε)) + 6`, and
+`subsolverInfMaxSteps n (ε / 4) ≤ 512 * ((1 / ε) ^ 2 + (n ^ (1 / 3) / ε) * log (n / ε))`. -/
 theorem solveLpInf_guarantee {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     (hn : 0 < n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hb : ∃ x : Fin n → ℝ, A *ᵥ x = b) :
     let res := solveLpInf A b ε
@@ -1302,16 +1340,19 @@ theorem solveLpInf_guarantee {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ
     A *ᵥ res.1 = b ∧ lpInfNormVec res.1 ≤ (1 + ε) * lpInfMinVal A b ∧
       res.2.2 ≤ 1 + res.2.1 * subsolverInfMaxSteps n δ ∧
       (initL2Sol A b ≠ 0 →
-        (res.2.1 : ℝ) ≤ 2 * (Real.log (Real.log n + 2) + Real.log (1 / ε)) + 6) := by
+        (res.2.1 : ℝ) ≤ 2 * (Real.log (Real.log n + 2) + Real.log (1 / ε)) + 6) ∧
+      (subsolverInfMaxSteps n δ : ℝ) ≤
+        512 * ((1 / ε) ^ 2 + (n : ℝ) ^ (1 / 3 : ℝ) / ε * Real.log ((n : ℝ) / ε)) := by
   intro res δ
   have hδ : 0 < δ := by positivity
   have hδ_hi : δ ≤ (Real.sqrt 5 - 1) / 2 := quarter_le_phi_inf hε1
   have h1δ_gt1 : 1 < 1 + δ := by linarith
   have hlog1δ_pos : 0 < Real.log (1 + δ) := Real.log_pos h1δ_gt1
+  have hstep_le := subsolverInfMaxSteps_quarter_le hn hε hε1
   rw [show res = solveLpInf A b ε from rfl, solveLpInf]
   simp only [hn.ne', ↓reduceIte]
   by_cases hx0 : initL2Sol A b = 0
-  · refine ⟨?_, ?_, ?_, fun h ↦ absurd hx0 h⟩
+  · refine ⟨?_, ?_, ?_, fun h ↦ absurd hx0 h, hstep_le⟩
     · simp only [hx0, ↓reduceIte]
       simpa only [hx0] using (mulVec_initL2Sol hb).1
     · simp only [hx0, ↓reduceIte]
@@ -1361,7 +1402,7 @@ theorem solveLpInf_guarantee {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ
     have hspec := solveLpInfLoop_spec hn hδ hδ_hi hb fuel L U (initL2Sol A b) 0 1 hLU hL_inv
       hx0_feas hU_feas_norm hpow_fuel
     refine ⟨hspec.1, hspec.2.1.trans (mul_le_mul_of_nonneg_right
-      (one_add_quarter_cube_le hε.le hε1) (lpInfMinVal_nonneg A b)), ?_, fun _ ↦ ?_⟩
+      (one_add_quarter_cube_le hε.le hε1) (lpInfMinVal_nonneg A b)), ?_, fun _ ↦ ?_, hstep_le⟩
     · simpa only [Nat.sub_zero] using hspec.2.2.2.2
     · have hsubs_le : ((solveLpInfLoop A b δ fuel L U (initL2Sol A b) 0 1).2.1 : ℝ) ≤ fuel := by
         exact_mod_cast (by simpa only [zero_add] using hspec.2.2.2.1)
@@ -1369,17 +1410,7 @@ theorem solveLpInf_guarantee {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ
       have hlog_eps_nn : 0 ≤ Real.log (1 / ε) := Real.log_nonneg ((one_le_div hε).mpr hε1)
       have hlog_inner : 0 ≤ Real.log (Real.log n + 2) :=
         Real.log_nonneg (by linarith)
-      have hlog2 : (1 / 2 : ℝ) < Real.log 2 := by
-        have h5 : (3 / 5 : ℝ) < Real.log 2 := by
-          have hexp5 : Real.exp (3 / 5 : ℝ) ^ 5 < (2 : ℝ) ^ 5 := by
-            rw [← Real.exp_nat_mul]; norm_num
-            have h3 : Real.exp 3 = Real.exp 1 ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
-            rw [h3]
-            exact (pow_lt_pow_left₀ exp_one_lt_three_inf (Real.exp_pos 1).le
-              (by norm_num)).trans (by norm_num)
-          exact (Real.lt_log_iff_exp_lt (by norm_num)).mpr
-            (lt_of_pow_lt_pow_left₀ 5 (by norm_num) hexp5)
-        linarith
+      have hlog2 : (1 / 2 : ℝ) < Real.log 2 := by linarith [three_fifths_lt_log_two_inf]
       rcases Nat.eq_zero_or_pos (U - L).toNat with hD0 | hD_pos
       · have hfuel1 : (fuel : ℝ) = 1 := by simp [fuel, hD0]
         linarith

@@ -28,16 +28,29 @@ import Papers.arxiv_2510_15473.ProcessShift
 # Section 7: Smoothing Time Relation and Main Discrepancy Theorems
 
 Formalizes the core theorems of Section 7 of `arXiv:2510.15473v1`:
-1. Lemma `\ref{lem:TauglobalSmoothingRelation}` (`tauGlobalSmoothing_prob_ge`):
-   a `(τg, τl)`-good matching sequence is `(K, ε)`-smoothing within
-   `⌊(3 * log (K / ε) / log n) * τg⌋` rounds with probability at least `1 - n⁻²`.
-2. Theorem `\ref{thm:main-result}` (`mainResult_discr4_standard`, `mainResult_discr4_hs`,
-   `mainResult_standard`, `mainResult_hs`, `exists_mainResult_standard`, `exists_mainResult_hs`):
-   for arbitrary initial discrepancy `K ≥ 1`, achieves discrepancy `≤ 4` with probability
-   `≥ 1 - exp(-(1/200) * log n / log log n)` and discrepancy `≤ 3` with probability
-   `≥ 1 - exp(-(log n)^(1 - c))` in `O((log(Kn)/log n) * τg + (log n / log log n) * τl)` rounds.
+1. Lemma 19 (`Camera-Ready-arXiv-long.tex:2188-2195`, `tauGlobalSmoothing_prob_ge_marginal` and
+   `tauGlobalSmoothing_prob_ge`): a `(τg, τl)`-good (or marginally `(τg, τl)`-good) matching
+   sequence is `(K, ε)`-smoothing within `⌊(3 * log (K / ε) / log n) * τg⌋` rounds with
+   probability at least `1 - n⁻²`.
+2. Theorem 2.1 (`Camera-Ready-arXiv-long.tex:723-740`, `mainResult_discr4_standard`,
+   `mainResult_discr4_hs`, `mainResult_standard`, `mainResult_hs`,
+   `exists_mainResult_standard`, `exists_mainResult_hs`): for arbitrary initial discrepancy
+   `K ≥ 1`, achieves discrepancy `≤ 4` with probability `≥ 1 - exp(-(1/200) * log n / log log n)`
+   and discrepancy `≤ 3` with probability `≥ 1 - exp(-(log n)^(1 - c))` in
+   `O((log(Kn)/log n) * τg + (log n / log log n) * τl)` rounds.
 
 All proofs use standard Lean axioms only.
+
+## Formalization Notes
+
+* `mainResult_discr4_*`, `mainResult_*`, and `exists_mainResult_*` use `IsGoodMatchingSeq`
+  (which includes roundwise independence `iIndepFun M P`, as relied on in the paper's stage
+  restarts at `Camera-Ready-arXiv-long.tex:1885, 2236-2263`), while Lemma 19
+  (`tauGlobalSmoothing_prob_ge_marginal`) holds from `IsMarginallyGoodMatchingSeq` alone.
+* `mainResult_standard` and `mainResult_hs` make explicit `1 ≤ K` (so `log(K * n) / log n ≥ 1`)
+  and explicit large-`n` thresholds (`10^14 ≤ log n`, `min (c / 4) (1 / 4) * log (log n) ≥ 20`,
+  `32 * log (log n) ≤ (log n) ^ min (c / 4) (1 / 4)`), which are discharged asymptotically for
+  `n ≥ n₀(c)` in `exists_mainResult_standard` and `exists_mainResult_hs`.
 -/
 
 public section
@@ -203,7 +216,8 @@ private lemma isSmoothingSeq_of_blocks {V : Type*} [Fintype V] [DecidableEq V] {
 private lemma tauGlobalSmoothing_prob_ge_of_div {V Ω : Type*} [Fintype V] [DecidableEq V]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
-    {P : Measure Ω} [IsProbabilityMeasure P] (hM : IsGoodMatchingSeq M τg τl P)
+    {P : Measure Ω} [IsProbabilityMeasure P] (hmarg₀ : IsMarginallyGoodMatchingSeq M τg τl P)
+    (hM_match : ∀ t ω, (M t ω).IsMatching) (hM_meas : ∀ t, Measurable (M t))
     {K ε : ℝ} (hK : 0 < K) (hε0 : 0 < ε) (hdiv : 2 * (Fintype.card V : ℝ) ^ 2 ≤ K / ε)
     (hn : 16 ≤ Fintype.card V) :
     let n := (Fintype.card V : ℝ)
@@ -211,12 +225,11 @@ private lemma tauGlobalSmoothing_prob_ge_of_div {V Ω : Type*} [Fintype V] [Deci
     P.real {ω | IsSmoothingSeq (fun s ↦ M s ω) tStar K ε} ≥ 1 - 1 / n ^ 2 := by
   classical
   intro n tStar
-  have hMr := (isGoodMatchingSeq_iff M τg τl P).mp hM
-  have hmarg := (isMarginallyGoodMatchingSeq_iff M τg τl P).mp hMr.1
+  have hmarg := (isMarginallyGoodMatchingSeq_iff M τg τl P).mp hmarg₀
   have hn2 : (2 : ℝ) ≤ n := by dsimp only [n]; exact_mod_cast (by omega : 2 ≤ Fintype.card V)
   have hn16 : (16 : ℝ) ≤ n := by dsimp only [n]; exact_mod_cast hn
   have hn_pos : 0 < n := by positivity
-  have hτg_pos : 1 ≤ τg := tauGlobal_pos_of_isMarginallyGood hMr.1 (by omega)
+  have hτg_pos : 1 ≤ τg := tauGlobal_pos_of_isMarginallyGood hmarg₀ (by omega)
   let q := Real.log (K / ε) / Real.log (2 * n ^ 2)
   let x := 3 * Nat.ceil q
   obtain ⟨_, hx3, hx_le⟩ := three_mul_ceil_div_le hn2 hdiv
@@ -239,7 +252,7 @@ private lemma tauGlobalSmoothing_prob_ge_of_div {V Ω : Type*} [Fintype V] [Deci
       ext ω; simp [badBlock]
     rw [heq]
     exact MeasurableSet.iUnion fun u ↦
-      (measurable_rowDistSqUniform_interval hMr.2.2.2 (i * τg + 1) (i * τg + τg) u)
+      (measurable_rowDistSqUniform_interval hM_meas (i * τg + 1) (i * τg + τg) u)
         measurableSet_Ioi
   have hbad_prob : ∀ i, P.real (badBlock i) ≤ 1 / n ^ 3 := fun i ↦ by
     have hcomp_eq : (badBlock i)ᶜ = {ω | ∀ u : V,
@@ -297,7 +310,7 @@ private lemma tauGlobalSmoothing_prob_ge_of_div {V Ω : Type*} [Fintype V] [Deci
   have hgood_of_not_bad : ∀ i ∈ Finset.range x, ω ∉ badBlock i → goodPred i := fun i _ hi ↦ by
     simp only [badBlock, Set.mem_ofPred_eq, not_exists, not_lt] at hi
     refine isSmoothingSeq_of_rowDistSqUniform_le (fun s ↦ M (i * τg + s) ω)
-      (fun s ↦ hMr.2.2.1 (i * τg + s) ω) hτg_pos zero_lt_one hc0 fun u ↦ ?_
+      (fun s ↦ hM_match (i * τg + s) ω) hτg_pos zero_lt_one hc0 fun u ↦ ?_
     rw [matrixProd_shift (fun s ↦ balancingMatrix (M s ω)) (i * τg) 1 τg]
     refine (hi u).trans ?_
     have heq : (c / (2 * 1 * n)) ^ 2 = (16 * n ^ 6)⁻¹ := by
@@ -331,11 +344,11 @@ private lemma tauGlobalSmoothing_prob_ge_of_div {V Ω : Type*} [Fintype V] [Deci
       rw [← Nat.cast_sub hbad_le_x]
       exact_mod_cast hcard_sdiff
     linarith
-  have hsm_x := isSmoothingSeq_of_blocks (fun s ↦ M s ω) (fun s ↦ hMr.2.2.1 s ω)
+  have hsm_x := isSmoothingSeq_of_blocks (fun s ↦ M s ω) (fun s ↦ hM_match s ω)
     hτg_pos hc0 hK x goodFin (Finset.filter_subset _ _) fun i hi ↦ (Finset.mem_filter.mp hi).2
   rw [isSmoothingSeq_iff]
   refine ⟨htStar_pos, fun x₀ hx₀ ↦ ?_⟩
-  have hanti := discr_vecMul_matrixProd_antitone (fun s ↦ M s ω) (fun s ↦ hMr.2.2.1 s ω) x₀
+  have hanti := discr_vecMul_matrixProd_antitone (fun s ↦ M s ω) (fun s ↦ hM_match s ω) x₀
     hxτ_le
   refine hanti.trans ((hsm_x x₀ hx₀).trans ?_)
   change K * c ^ goodFin.card ≤ ε
@@ -357,7 +370,25 @@ private lemma tauGlobalSmoothing_prob_ge_of_div {V Ω : Type*} [Fintype V] [Deci
   calc K * c ^ goodFin.card ≤ K * c ^ q := mul_le_mul_of_nonneg_left hpow_le hK.le
     _ = ε := by rw [hcq]; field_simp [hK.ne']
 
-/-- Lemma `\ref{lem:TauglobalSmoothingRelation}`: a `(τg, τl)`-good matching sequence is
+/-- Lemma 19 (`Camera-Ready-arXiv-long.tex:2188-2195`): marginal `(τg, τl)`-goodness alone
+(without `iIndepFun M P`) implies `(K, ε)`-smoothing in `⌊3 * log(K / ε) / log n * τg⌋` rounds
+with probability at least `1 - n⁻²`. -/
+theorem tauGlobalSmoothing_prob_ge_marginal {V Ω : Type*} [Fintype V] [DecidableEq V]
+    [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
+    [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
+    {P : Measure Ω} [IsProbabilityMeasure P] (hmarg : IsMarginallyGoodMatchingSeq M τg τl P)
+    (hM_match : ∀ t ω, (M t ω).IsMatching) (hM_meas : ∀ t, Measurable (M t))
+    {K ε : ℝ} (hK : 2 * (Fintype.card V : ℝ) ^ 2 ≤ K) (hε0 : 0 < ε) (hε1 : ε ≤ 1)
+    (hn : 16 ≤ Fintype.card V) :
+    let n := (Fintype.card V : ℝ)
+    let tStar := Nat.floor (3 * Real.log (K / ε) / Real.log n * (τg : ℝ))
+    P.real {ω | IsSmoothingSeq (fun s ↦ M s ω) tStar K ε} ≥ 1 - 1 / n ^ 2 := by
+  have hK_pos : 0 < K := lt_of_lt_of_le (by positivity) hK
+  have hdiv : 2 * (Fintype.card V : ℝ) ^ 2 ≤ K / ε :=
+    hK.trans ((le_div_iff₀ hε0).mpr (mul_le_of_le_one_right hK_pos.le hε1))
+  exact tauGlobalSmoothing_prob_ge_of_div hmarg hM_match hM_meas hK_pos hε0 hdiv hn
+
+/-- Lemma 19 (`Camera-Ready-arXiv-long.tex:2188-2195`): a `(τg, τl)`-good matching sequence is
 `(K, ε)`-smoothing in `⌊3 * log(K / ε) / log n * τg⌋` rounds with probability at least `1 - n⁻²`. -/
 theorem tauGlobalSmoothing_prob_ge {V Ω : Type*} [Fintype V] [DecidableEq V]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
@@ -367,11 +398,9 @@ theorem tauGlobalSmoothing_prob_ge {V Ω : Type*} [Fintype V] [DecidableEq V]
     (hn : 16 ≤ Fintype.card V) :
     let n := (Fintype.card V : ℝ)
     let tStar := Nat.floor (3 * Real.log (K / ε) / Real.log n * (τg : ℝ))
-    P.real {ω | IsSmoothingSeq (fun s ↦ M s ω) tStar K ε} ≥ 1 - 1 / n ^ 2 := by
-  have hK_pos : 0 < K := lt_of_lt_of_le (by positivity) hK
-  have hdiv : 2 * (Fintype.card V : ℝ) ^ 2 ≤ K / ε :=
-    hK.trans ((le_div_iff₀ hε0).mpr (mul_le_of_le_one_right hK_pos.le hε1))
-  exact tauGlobalSmoothing_prob_ge_of_div hM hK_pos hε0 hdiv hn
+    P.real {ω | IsSmoothingSeq (fun s ↦ M s ω) tStar K ε} ≥ 1 - 1 / n ^ 2 :=
+  have hMr := (isGoodMatchingSeq_iff M τg τl P).mp hM
+  tauGlobalSmoothing_prob_ge_marginal hMr.1 hMr.2.2.1 hMr.2.2.2 hK hε0 hε1 hn
 
 end TauGlobalSmoothing
 
@@ -459,8 +488,8 @@ private lemma prob_excessTokens_after_smoothing_ge {V Ω : Type*} [Fintype V] [D
   have hdiv : 2 * n ^ 2 ≤ K / (1 / (2 * n)) := by
     rw [show K / (1 / (2 * n)) = 2 * K * n by field_simp [hn_pos.ne']]
     nlinarith
-  have hsm_prob := tauGlobalSmoothing_prob_ge_of_div hM hK_pos (by positivity : 0 < 1 / (2 * n))
-    hdiv hn
+  have hsm_prob := tauGlobalSmoothing_prob_ge_of_div hMr.1 hMr.2.2.1 hMr.2.2.2
+    hK_pos (by positivity : 0 < 1 / (2 * n)) hdiv hn
   rw [show K / (1 / (2 * n)) = 2 * K * n by field_simp [hn_pos.ne']] at hsm_prob
   change 1 - 1 / n ^ 2 ≤ P.real {ω | IsSmoothingSeq (fun s ↦ M s ω) t₀ K (1 / (2 * n))} at hsm_prob
   have := finite_subgraph_main G
@@ -787,9 +816,9 @@ private lemma tau_time_bound {n K c : ℝ} {τg τl : ℕ} (hK : 1 ≤ K)
   push_cast
   linarith
 
-/-- First part of Theorem `\ref{thm:main-result}` (`standardRun`): for any initial load `x₀` with
-`natDiscr x₀ ≤ K`, within `t₂ = t₀ + 2 * twoPhaseRound τg τl n` rounds `natDiscr ≤ 4` holds with
-probability at least `1 - exp(-(1/200) * log n / log log n)`. -/
+/-- First part of Theorem 2.1 (`Camera-Ready-arXiv-long.tex:723-740`, `standardRun`): for any
+initial load `x₀` with `natDiscr x₀ ≤ K`, within `t₂ = t₀ + 2 * twoPhaseRound τg τl n` rounds
+`natDiscr ≤ 4` holds with probability at least `1 - exp(-(1/200) * log n / log log n)`. -/
 theorem mainResult_discr4_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -912,7 +941,8 @@ theorem mainResult_discr4_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
   change _ ≥ _ at hp1 hp2
   linarith
 
-/-- First part of Theorem `\ref{thm:main-result}` for `hsRun` (`natDiscr ≤ 4`). -/
+/-- First part of Theorem 2.1 (`Camera-Ready-arXiv-long.tex:723-740`) for `hsRun`
+(`natDiscr ≤ 4`). -/
 theorem mainResult_discr4_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -934,10 +964,11 @@ theorem mainResult_discr4_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Finty
   refine hstd.trans_eq (congrArg P.real (Set.ext fun ω ↦ ?_))
   simp only [Set.mem_ofPred_eq, hsRun_load_eq_standardRun_coupled M hMr.2.2.1 coins hvalid ω]
 
-/-- Full Theorem `\ref{thm:main-result}` (`standardRun`) under explicit large-`n` thresholds:
-for any `c > 0`, within `τ ≤ C * ((log (K * n) / log n) * τg + (log n / log log n) * τl)` rounds,
-both `natDiscr ≤ 4` holds with probability `≥ 1 - exp(-(1/200) * log n / log log n)` and
-`natDiscr ≤ 3` holds with probability `≥ 1 - exp(-(log n)^(1 - c))`. -/
+/-- Full Theorem 2.1 (`Camera-Ready-arXiv-long.tex:723-740`, `standardRun`) under explicit
+large-`n` thresholds: for any `c > 0`, within
+`τ ≤ C * ((log (K * n) / log n) * τg + (log n / log log n) * τl)` rounds, both `natDiscr ≤ 4`
+holds with probability `≥ 1 - exp(-(1/200) * log n / log log n)` and `natDiscr ≤ 3` holds with
+probability `≥ 1 - exp(-(log n)^(1 - c))`. -/
 theorem mainResult_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -993,7 +1024,8 @@ theorem mainResult_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
     change _ ≥ _ at hdis4 hcomp
     linarith
 
-/-- Full Theorem `\ref{thm:main-result}` for `hsRun` under explicit large-`n` thresholds. -/
+/-- Full Theorem 2.1 (`Camera-Ready-arXiv-long.tex:723-740`) for `hsRun` under explicit large-`n`
+thresholds. -/
 theorem mainResult_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -1073,11 +1105,12 @@ private lemma large_n_thresholds_of_le {δ n : ℝ} (hδ0 : 0 < δ)
     exact h32.trans hterm
   exact ⟨hn14, hδ_ll, hδ_dom⟩
 
-/-- Asymptotic `O(...)` statement of Theorem `\ref{thm:main-result}` (`standardRun`):
-for every constant `c > 0`, there exist `C > 0` and `n₀ ≥ 16` depending only on `c` such that on
-every graph with `|V| ≥ n₀`, initial discrepancy `natDiscr x₀ ≤ K` (`K ≥ 1`), and `(τg, τl)`-good
-matching sequence `M`, within `τ ≤ C * ((log(K*n)/log n) * τg + (log n / log log n) * τl)`
-rounds both `natDiscr ≤ 4` and `natDiscr ≤ 3` hold with the stated high probabilities. -/
+/-- Asymptotic `O(...)` statement of Theorem 2.1 (`Camera-Ready-arXiv-long.tex:723-740`,
+`standardRun`): for every constant `c > 0`, there exist `C > 0` and `n₀ ≥ 16` depending only on `c`
+such that on every graph with `|V| ≥ n₀`, initial discrepancy `natDiscr x₀ ≤ K` (`K ≥ 1`), and
+`(τg, τl)`-good matching sequence `M`, within
+`τ ≤ C * ((log(K*n)/log n) * τg + (log n / log log n) * τl)` rounds both `natDiscr ≤ 4` and
+`natDiscr ≤ 3` hold with the stated high probabilities. -/
 theorem exists_mainResult_standard {c : ℝ} (hc0 : 0 < c) :
     ∃ C > 0, ∃ n₀ : ℕ, 16 ≤ n₀ ∧
       ∀ {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]
@@ -1111,7 +1144,8 @@ theorem exists_mainResult_standard {c : ℝ} (hc0 : 0 < c) :
   obtain ⟨hn14, hδ_ll, hδ_dom⟩ := large_n_thresholds_of_le hδ0 hle
   exact mainResult_standard hM hs x₀ hK hx₀ hc0 hn14 hδ_ll hδ_dom
 
-/-- Asymptotic `O(...)` statement of Theorem `\ref{thm:main-result}` for `hsRun`. -/
+/-- Asymptotic `O(...)` statement of Theorem 2.1 (`Camera-Ready-arXiv-long.tex:723-740`) for
+`hsRun`. -/
 theorem exists_mainResult_hs {c : ℝ} (hc0 : 0 < c) :
     ∃ C > 0, ∃ n₀ : ℕ, 16 ≤ n₀ ∧
       ∀ {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T] [MeasurableSpace Ω]

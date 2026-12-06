@@ -36,26 +36,26 @@ characterization.
 - `Papers.arxiv_2501_11652.greenKernel_strictAnti_in_M_of_pos`,
   `greenKernel_strictAnti_in_M_of_neg`, `param_lt_of_greenKernel_neg_pos_M` (+ `on_Ioo` versions
   and `m`-analogues): general `n`-th order monotonicity and sign-separation propositions
-  (`\label{decrece1}` and the `m`-analogue proposition).
+  (Proposition 4.1 and the `m`-analogue proposition).
 - `Papers.arxiv_2501_11652.fixedPointOp`, `fixedPointOpZero`,
   `param_eq_of_isGeneralParamBVPSystem`, `fixedPointOp_eq_of_zero`, `fixedPointOp_indep_of_zero`,
   `param_eq_fixedPointOpZero_sub`, `hasDerivAt_fixedPointOpZero_fst_zero`,
   `hasDerivAt_fixedPointOpZero_snd_zero`, `isGLB_fixedPoint_guarded`,
   `isGLB_fixedPoint_guarded_inf`: general `n`-th order fixed-point boundary operators
-  (`\label{opfixo}`,
-  guarded `\label{igualdadM}`), and critical-point identities (for `M₀`; the `m₀` case in `.tex`
+  (Eq. (4.8),
+  guarded Eq. (4.10)), and critical-point identities (for `M₀`; the `m₀` case in `.tex`
   lines 784–797 is analogous).
 
 ## Source correspondence
 
 Formalized from `arXiv:2501.11652v2` (`Artigo-reflection-piecewise-periodico-v2.tex`), Sections
 4.1–4.2 (compiled lines 489–805) and Remark 4.4 (lines 830–832, via `IntervalComparison.lean`):
-`\label{pp5}`, Propositions 4.1 and 4.2, guarded `\label{igualdadM}`, and
+Eq. (4.1), Propositions 4.1 and 4.2, guarded Eq. (4.10), and
 critical-point derivative identities.
 
 ## Formalization Notes
 
-In `\label{igualdadM}` (lines 705–713), omitting the guard `M > \overline{M}` makes the unguarded
+In Eq. (4.10) (lines 705–713), omitting the guard `M > \overline{M}` makes the unguarded
 infimum fall strictly below the positive-region threshold `M₀`: guarded here in
 `isGLB_fixedPoint_guarded` and disproved without the guard in `ComparisonApplications.lean`.
 -/
@@ -538,7 +538,7 @@ theorem greenKernel_general_param_variation_ae {n : ℕ} {a_coeff : Fin n → �
   · exact Finset.sum_congr rfl fun i _ ↦ by
       rw [hswap_tr i, ← intervalIntegral.integral_const_mul]; congr 1; ext s; ring
 
-/-- General `n`-th order specialization `\eqref{lloro}` when higher-order nonlocal coefficients
+/-- General `n`-th order specialization Eq. (4.4) when higher-order nonlocal coefficients
 `m^i, M^i` (`i ≥ 1`) agree: `H₀(t, s) = H₁(t, s) + (m₁⁰ - m₀⁰) ∫ H₁(t, r) H₀(-r, s) dr +
 (M₁⁰ - M₀⁰) ∫ H₁(t, r) H₀([r], s) dr` a.e. on `[-T, T]`, deduced directly from
 `greenKernel_general_param_variation_ae`. -/
@@ -587,7 +587,7 @@ private theorem eq_of_ae_eq_continuousAt_ab {a b s : ℝ} {f g : ℝ → ℝ}
     rw [Filter.EventuallyEq, ae_iff, Measure.restrict_apply' measurableSet_Icc] at hae; exact hae
   exact hU_pos.ne' (measure_mono_null hU_le hnull)
 
-/-- Pointwise `n`-th order parameter-variation identity `\eqref{lloro}` at any interior point
+/-- Pointwise `n`-th order parameter-variation identity Eq. (4.4) at any interior point
 `s ∈ (-T, T)` where both sides are continuous in `s`. -/
 theorem greenKernel_param_variation_of_continuousAt {n : ℕ} (hn : 0 < n)
     {a_coeff : Fin n → ℝ → ℝ} {α β : Fin n → Fin n → ℝ} {T : ℝ} {m₀ m₁ M₀ M₁ : Fin n → ℝ}
@@ -633,7 +633,7 @@ private theorem eq_of_ae_eq_tendsto_right_ab {a b s : ℝ} {f g : ℝ → ℝ}
     rw [Filter.EventuallyEq, ae_iff, Measure.restrict_apply' measurableSet_Icc] at hae; exact hae
   exact hpos.ne' (measure_mono_null hsub hnull)
 
-/-- Pointwise `n`-th order parameter-variation identity `\eqref{lloro}` at any interior point
+/-- Pointwise `n`-th order parameter-variation identity Eq. (4.4) at any interior point
 `s ∈ (-T, T)` where both sides are right-continuous in `s`. -/
 theorem greenKernel_param_variation_of_tendsto_right {n : ℕ} (hn : 0 < n)
     {a_coeff : Fin n → ℝ → ℝ} {α β : Fin n → Fin n → ℝ} {T : ℝ} {m₀ m₁ M₀ M₁ : Fin n → ℝ}
@@ -997,7 +997,7 @@ theorem fixedPointOpZero_def (T : ℝ) (G H : ℝ → ℝ → ℝ) (t s : ℝ) :
     fixedPointOp T 0 G H t s = fixedPointOpZero T G H t s := by
   simp [fixedPointOp_def, fixedPointOpZero_def]
 
-/-- Parameter formula `\eqref{mcerta}` for general `n`-th order BVPs `sys₀` (`M₀`) and
+/-- Parameter formula Eq. (4.6) for general `n`-th order BVPs `sys₀` (`M₀`) and
 `sys₁` (`M₁`) sharing `m` and higher-order coefficients `M^i` (`i ≥ 1`) at any continuity point
 `s ∈ (-T, T)`. -/
 theorem param_eq_of_isGeneralParamBVPSystem {n : ℕ} (hn : 0 < n) {a_coeff : Fin n → ℝ → ℝ}
@@ -1017,7 +1017,7 @@ theorem param_eq_of_isGeneralParamBVPSystem {n : ℕ} (hn : 0 < n) {a_coeff : Fi
       -H₀ t s + H₁ t s := by linarith
   linarith [eq_div_of_mul_eq hI h1]
 
-/-- Fixed-point operator equality `\eqref{exprem}` / `\eqref{opfixo}` for general `n`-th order
+/-- Fixed-point operator equality Eq. (4.7) / Eq. (4.8) for general `n`-th order
 BVPs when `H₀(t, s) = 0`. -/
 theorem fixedPointOp_eq_of_zero {n : ℕ} (hn : 0 < n) {a_coeff : Fin n → ℝ → ℝ}
     {α β : Fin n → Fin n → ℝ} {T : ℝ} {m M₀ M₁ : Fin n → ℝ} {H₀ H₁ : ℝ → ℝ → ℝ}
@@ -1054,7 +1054,7 @@ theorem fixedPointOp_indep_of_zero {n : ℕ} (hn : 0 < n) {a_coeff : Fin n → �
   rw [← fixedPointOp_eq_of_zero hn sys₀ sys₁ hM_tail₀₁ ht hs hcL hcR₁ hI₁ hzero,
     ← fixedPointOp_eq_of_zero hn sys₀ sys₂ hM_tail₀₂ ht hs hcL hcR₂ hI₂ hzero]
 
-/-- Identity `\eqref{maxmin}` expressing `M₀⁰` in terms of `fixedPointOpZero`, derived directly
+/-- Identity Eq. (4.11) expressing `M₀⁰` in terms of `fixedPointOpZero`, derived directly
 from general `n`-th order BVP systems `sys₀` (`M₀`) and `sysG` (`M₁⁰ = 0`). -/
 theorem param_eq_fixedPointOpZero_sub {n : ℕ} (hn : 0 < n) {a_coeff : Fin n → ℝ → ℝ}
     {α β : Fin n → Fin n → ℝ} {T : ℝ} {m M₀ M_ref : Fin n → ℝ} {G H₀ : ℝ → ℝ → ℝ}
@@ -1199,7 +1199,7 @@ private lemma update_tail_eq {n : ℕ} (hn : 0 < n) (M_tail : Fin n → ℝ) (a 
   have hne : i ≠ ⟨0, hn⟩ := fun h ↦ hi (congrArg Fin.val h)
   simp [Function.update_of_ne hne]
 
-/-- Guarded infimum characterization (`\eqref{igualdadM}`) for general `n`-th order BVPs when `M₀`
+/-- Guarded infimum characterization Eq. (4.10) for general `n`-th order BVPs when `M₀`
 is attained at `(t₀, s₀) ∈ (-T, T)^2`: `M₀` is the exact `IsGLB` (and minimum) of
 `{ M | M_bar < M ∧ ∃ (t, s) ∈ (-T, T)^2, M = \overline{T}_m^0(M, t, s) }`. (The dual `m₀`
 characterization of `.tex` lines 784–797 is analogous.) -/
@@ -1259,7 +1259,7 @@ theorem isGLB_fixedPoint_guarded {n : ℕ} (hn : 0 < n) {a_coeff : Fin n → ℝ
       linarith
   exact (hH_pos_Ioo M hM_gt hlt t ht s hs).ne' hH_zero
 
-/-- Guarded infimum characterization (`\eqref{igualdadM}`) for general `n`-th order BVPs when `M₀`
+/-- Guarded infimum characterization Eq. (4.10) for general `n`-th order BVPs when `M₀`
 is not attained inside `(-T, T)^2`: if `G > 0` on `(-T, T)^2`, `H M > 0` on `(-T, T)^2` for
 `M ∈ (M_bar, M₀]`, and values `M > M₀` arbitrarily close to `M₀` admit interior zeros with nonzero
 fixed-point denominator, then `IsGLB S M₀` and `M₀ ∉ S`. -/

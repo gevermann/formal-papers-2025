@@ -60,14 +60,14 @@ quasi-arithmetic means"* (`arXiv:2511.05411v1`).
 ## Source correspondence
 
 - `PalPas25-HolMin.tex` (`arXiv:2511.05411v1`):
-  - Section 3, proof of `\Thm{Main}` (lines 321–336): finite-intersection compactness reduction
+  - Section 3, proof of Theorem 3.1 (lines 321–336): finite-intersection compactness reduction
     and infinite Helly step (`exists_fin_inter_eq_empty_of_iInter_eq_empty`), plus
     coordinatewise comparison (`IsSeparatelyMono.le_of_coord_le`,
     `IsSeparatelyMonoOn.le_of_coord_le`).
-  - Section 3, proof of `\Thm{cont}` (lines 487–520): separate-to-joint continuity on products
+  - Section 3, proof of Theorem 3.2 (lines 487–520): separate-to-joint continuity on products
     of open intervals (`continuous_of_isSeparatelyMono_of_isSeparatelyContinuous`,
     `continuous_subtype_of_isSeparatelyMono_of_isSeparatelyContinuous`).
-  - Section 3, proofs of `\Cor{Mink}`, `\Cor{Höld}`, and `\Cor{Jens}` (lines 549–626):
+  - Section 3, proofs of Corollaries 3.3, 3.4, and 3.5 (lines 549–626):
     canonical sum, product, and midpoint operations (`posSumMap`, `posProdMap`,
     `intervalMidpointMap`).
 
@@ -76,7 +76,7 @@ quasi-arithmetic means"* (`arXiv:2511.05411v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_05411
 
@@ -88,7 +88,7 @@ variable {ι : Type*} {α : ι → Type*} {β : Type*} [∀ j, Preorder (α j)] 
 
 /-- A multivariable map `Φ : (∀ j, α j) → β` is *separately monotone* if it is monotone in each
 coordinate when all other coordinates are held fixed. -/
-def IsSeparatelyMono (Φ : (∀ j, α j) → β) : Prop :=
+@[expose] def IsSeparatelyMono (Φ : (∀ j, α j) → β) : Prop :=
   ∀ (x y : ∀ j, α j) (j : ι), (∀ j' ≠ j, x j' = y j') → x j ≤ y j → Φ x ≤ Φ y
 
 lemma isSeparatelyMono_def (Φ : (∀ j, α j) → β) :
@@ -99,7 +99,6 @@ lemma isSeparatelyMono_iff {Φ : (∀ j, α j) → β} :
     IsSeparatelyMono Φ ↔
       ∀ (x y : ∀ j, α j) (j : ι), (∀ j' ≠ j, x j' = y j') → x j ≤ y j → Φ x ≤ Φ y := Iff.rfl
 
-@[simp, grind =]
 lemma isSeparatelyMono_iff_update [DecidableEq ι] {Φ : (∀ j, α j) → β} :
     IsSeparatelyMono Φ ↔ ∀ (x : ∀ j, α j) (j : ι), Monotone fun t ↦ Φ (Function.update x j t) := by
   constructor
@@ -130,7 +129,7 @@ theorem IsSeparatelyMono.comp_monotone {γ : Type*} [Preorder γ] {Φ : (∀ j, 
 
 /-- A multivariable map `Φ : (∀ j, α j) → β` is *separately strictly monotone* if it is strictly
 monotone in each coordinate when all other coordinates are held fixed. -/
-def IsSeparatelyStrictMono (Φ : (∀ j, α j) → β) : Prop :=
+@[expose] def IsSeparatelyStrictMono (Φ : (∀ j, α j) → β) : Prop :=
   ∀ (x y : ∀ j, α j) (j : ι), (∀ j' ≠ j, x j' = y j') → x j < y j → Φ x < Φ y
 
 lemma isSeparatelyStrictMono_def (Φ : (∀ j, α j) → β) :
@@ -141,7 +140,6 @@ lemma isSeparatelyStrictMono_iff {Φ : (∀ j, α j) → β} :
     IsSeparatelyStrictMono Φ ↔
       ∀ (x y : ∀ j, α j) (j : ι), (∀ j' ≠ j, x j' = y j') → x j < y j → Φ x < Φ y := Iff.rfl
 
-@[simp, grind =]
 lemma isSeparatelyStrictMono_iff_update [DecidableEq ι] {Φ : (∀ j, α j) → β} :
     IsSeparatelyStrictMono Φ ↔
       ∀ (x : ∀ j, α j) (j : ι), StrictMono fun t ↦ Φ (Function.update x j t) := by
@@ -200,7 +198,7 @@ theorem IsSeparatelyMono.le_of_coord_le [Finite ι] {Φ : (∀ j, α j) → β}
 /-- A multivariable map `Ψ : (∀ j, α j) → β` is *separately monotone on* a subset
 `s : Set (∀ j, α j)` if it is monotone in each coordinate across points of `s` that agree in all
 other coordinates. -/
-def IsSeparatelyMonoOn (Ψ : (∀ j, α j) → β) (s : Set (∀ j, α j)) : Prop :=
+@[expose] def IsSeparatelyMonoOn (Ψ : (∀ j, α j) → β) (s : Set (∀ j, α j)) : Prop :=
   ∀ ⦃u⦄, u ∈ s → ∀ ⦃v⦄, v ∈ s → ∀ j : ι, (∀ j' ≠ j, u j' = v j') → u j ≤ v j → Ψ u ≤ Ψ v
 
 lemma isSeparatelyMonoOn_def (Ψ : (∀ j, α j) → β) (s : Set (∀ j, α j)) :
@@ -218,7 +216,6 @@ lemma isSeparatelyMonoOn_univ {Ψ : (∀ j, α j) → β} :
     IsSeparatelyMonoOn Ψ Set.univ ↔ IsSeparatelyMono Ψ := by
   simp [isSeparatelyMonoOn_iff, isSeparatelyMono_iff]
 
-@[simp, grind =]
 lemma isSeparatelyMonoOn_pi_iff_update [DecidableEq ι] {Ψ : (∀ j, α j) → β}
     {S : ∀ j, Set (α j)} :
     IsSeparatelyMonoOn Ψ (Set.univ.pi S) ↔
@@ -290,6 +287,7 @@ section CoordinatewiseTopology
 
 /-- A multivariable map `Φ : (∀ j, α j) → β` is *separately lower semicontinuous* if each
 single-coordinate slice `t ↦ Φ (Function.update x j t)` is lower semicontinuous. -/
+@[expose]
 def IsSeparatelyLowerSemicontinuous {ι : Type*} [DecidableEq ι] {α : ι → Type*} {β : Type*}
     [∀ j, TopologicalSpace (α j)] [Preorder β] (Φ : (∀ j, α j) → β) : Prop :=
   ∀ (x : ∀ j, α j) (j : ι), LowerSemicontinuous fun t ↦ Φ (Function.update x j t)
@@ -299,7 +297,6 @@ lemma isSeparatelyLowerSemicontinuous_def {ι : Type*} [DecidableEq ι] {α : ι
     IsSeparatelyLowerSemicontinuous Φ =
       ∀ (x : ∀ j, α j) (j : ι), LowerSemicontinuous fun t ↦ Φ (Function.update x j t) := rfl
 
-@[simp, grind =]
 lemma isSeparatelyLowerSemicontinuous_iff {ι : Type*} [DecidableEq ι] {α : ι → Type*}
     {β : Type*} [∀ j, TopologicalSpace (α j)] [Preorder β] {Φ : (∀ j, α j) → β} :
     IsSeparatelyLowerSemicontinuous Φ ↔
@@ -323,7 +320,7 @@ theorem LowerSemicontinuous.isSeparatelyLowerSemicontinuous {ι : Type*} [Decida
 
 /-- A multivariable map `Φ : (∀ j, α j) → β` is *separately continuous* if each single-coordinate
 slice `t ↦ Φ (Function.update x j t)` is continuous. -/
-def IsSeparatelyContinuous {ι : Type*} [DecidableEq ι] {α : ι → Type*} {β : Type*}
+@[expose] def IsSeparatelyContinuous {ι : Type*} [DecidableEq ι] {α : ι → Type*} {β : Type*}
     [∀ j, TopologicalSpace (α j)] [TopologicalSpace β] (Φ : (∀ j, α j) → β) : Prop :=
   ∀ (x : ∀ j, α j) (j : ι), Continuous fun t ↦ Φ (Function.update x j t)
 
@@ -332,7 +329,6 @@ lemma isSeparatelyContinuous_def {ι : Type*} [DecidableEq ι] {α : ι → Type
     IsSeparatelyContinuous Φ =
       ∀ (x : ∀ j, α j) (j : ι), Continuous fun t ↦ Φ (Function.update x j t) := rfl
 
-@[simp, grind =]
 lemma isSeparatelyContinuous_iff {ι : Type*} [DecidableEq ι] {α : ι → Type*} {β : Type*}
     [∀ j, TopologicalSpace (α j)] [TopologicalSpace β] {Φ : (∀ j, α j) → β} :
     IsSeparatelyContinuous Φ ↔
@@ -359,7 +355,7 @@ end CoordinatewiseTopology
 section CanonicalOperations
 
 /-- Coordinate sum on `(0, ∞)^k` for `0 < k`, taking values in `(0, ∞)`. -/
-def posSumMap (k : ℕ) (hk : 0 < k) (x : ∀ _ : Fin k, Set.Ioi (0 : ℝ)) : Set.Ioi (0 : ℝ) :=
+@[expose] def posSumMap (k : ℕ) (hk : 0 < k) (x : ∀ _ : Fin k, Set.Ioi (0 : ℝ)) : Set.Ioi (0 : ℝ) :=
   ⟨∑ j : Fin k, (x j : ℝ),
     Finset.sum_pos (fun j _ ↦ (x j).2) (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hk))⟩
 
@@ -398,7 +394,7 @@ theorem surjective_posSumMap {k : ℕ} (hk : 0 < k) : Function.Surjective (posSu
   exact mul_div_cancel₀ (y : ℝ) hkR.ne'
 
 /-- Coordinate product on `(0, ∞)^k`, taking values in `(0, ∞)`. -/
-def posProdMap (k : ℕ) (x : ∀ _ : Fin k, Set.Ioi (0 : ℝ)) : Set.Ioi (0 : ℝ) :=
+@[expose] def posProdMap (k : ℕ) (x : ∀ _ : Fin k, Set.Ioi (0 : ℝ)) : Set.Ioi (0 : ℝ) :=
   ⟨∏ j : Fin k, (x j : ℝ), Finset.prod_pos fun j _ ↦ (x j).2⟩
 
 lemma posProdMap_def (k : ℕ) (x : ∀ _ : Fin k, Set.Ioi (0 : ℝ)) :
@@ -442,7 +438,7 @@ theorem surjective_posProdMap {k : ℕ} (hk : 0 < k) : Function.Surjective (posP
   rw [hx0, hrest, mul_one]
 
 /-- Arithmetic midpoint map `(x₀ + x₁) / 2` on an order-connected subset `I ⊆ ℝ`. -/
-noncomputable def intervalMidpointMap {I : Set ℝ} [I.OrdConnected] (x : Fin 2 → I) : I :=
+@[expose] noncomputable def intervalMidpointMap {I : Set ℝ} [I.OrdConnected] (x : Fin 2 → I) : I :=
   ⟨((x 0 : ℝ) + (x 1 : ℝ)) / 2, by
     rcases le_total (x 0 : ℝ) (x 1 : ℝ) with hle | hle
     · exact Set.OrdConnected.out' (x 0).2 (x 1).2 ⟨by linarith, by linarith⟩
@@ -658,14 +654,13 @@ section NonVacuityCounterexample
 /-- Classical benchmark map `(x, y) ↦ x y / (x^2 + y^2)` on `(-1, 1)^2` (taking value `0` at
 `(0, 0)`), showing that separate continuity alone does not imply joint continuity without
 separate monotonicity. -/
-noncomputable def separateContCounterexample (x : ∀ _ : Fin 2, Set.Ioo (-1 : ℝ) 1) : ℝ :=
+@[expose] noncomputable def separateContCounterexample (x : ∀ _ : Fin 2, Set.Ioo (-1 : ℝ) 1) : ℝ :=
   ((x 0 : ℝ) * (x 1 : ℝ)) / ((x 0 : ℝ) ^ 2 + (x 1 : ℝ) ^ 2)
 
 lemma separateContCounterexample_def (x : ∀ _ : Fin 2, Set.Ioo (-1 : ℝ) 1) :
     separateContCounterexample x =
       ((x 0 : ℝ) * (x 1 : ℝ)) / ((x 0 : ℝ) ^ 2 + (x 1 : ℝ) ^ 2) := rfl
 
-@[simp, grind =]
 lemma separateContCounterexample_apply (x : ∀ _ : Fin 2, Set.Ioo (-1 : ℝ) 1) :
     separateContCounterexample x =
       ((x 0 : ℝ) * (x 1 : ℝ)) / ((x 0 : ℝ) ^ 2 + (x 1 : ℝ) ^ 2) := rfl
@@ -720,7 +715,7 @@ theorem not_continuous_separateContCounterexample :
     field_simp [hr_pos.ne']
     ring
   have hg0 : separateContCounterexample (fun _ ↦ t₀) = 0 := by
-    simp [t₀]
+    simp [separateContCounterexample_apply, t₀]
   rw [hg1, hg0, Real.dist_eq, sub_zero, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at hval
   exact lt_irrefl (1 / 2 : ℝ) hval
 

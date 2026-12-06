@@ -790,20 +790,19 @@ private lemma tendsto_profile_mul_pow_atTop {n : ℕ} (_hn : 2 ≤ n)
     rw [hident]
     exact mul_le_mul_of_nonneg_left hlower (pow_nonneg zero_le_two _)
 
-/-- **Lemma 2.2 (`BLYK_2025_.tex`)**: Radial integration-by-parts upper bound
-comparing `\int_{\mathbb{R}^n} (\lambda - \|\xi\|^2) F(\xi)\,d\xi` with the radial derivative
-integral `\int_0^\infty n\,\omega(n)\left(\frac{\lambda r^n}{n} - \frac{r^{n+2}}{n+2}\right)
-(-\psi'(r))\,dr`. -/
-theorem radial_integration_by_parts_bound {n : ℕ} (hn : 2 ≤ n)
+private lemma radial_integration_by_parts_aux {n : ℕ} (hn : 2 ≤ n)
     {lam M : ℝ} (hlam : 0 < lam) {K : ℝ≥0} {F : EuclideanSpace ℝ (Fin n) → ℝ}
     (hF_nn : ∀ x, 0 ≤ F x) (hF_le : ∀ x, F x ≤ M) (hF_lip : LipschitzWith K F)
     (hF_int : Integrable F volume)
     (hF_sq_int : Integrable (fun ξ ↦ ‖ξ‖ ^ 2 * F ξ) volume) :
-    ∫ ξ : EuclideanSpace ℝ (Fin n), (lam - ‖ξ‖ ^ 2) * F ξ ≤
-      ∫ r in Ioi (0 : ℝ),
-        (n : ℝ) * unitBallVolume n *
-          (lam * r ^ n / (n : ℝ) - r ^ (n + 2) / ((n : ℝ) + 2)) *
-          (-deriv (radialRearrangementProfile n F) r) := by
+    IntegrableOn (fun r ↦
+      (lam * r ^ n / (n : ℝ) - r ^ (n + 2) / ((n : ℝ) + 2)) *
+        (-deriv (radialRearrangementProfile n F) r)) (Ioi (0 : ℝ)) ∧
+      ∫ ξ : EuclideanSpace ℝ (Fin n), (lam - ‖ξ‖ ^ 2) * F ξ ≤
+        ∫ r in Ioi (0 : ℝ),
+          (n : ℝ) * unitBallVolume n *
+            (lam * r ^ n / (n : ℝ) - r ^ (n + 2) / ((n : ℝ) + 2)) *
+            (-deriv (radialRearrangementProfile n F) r) := by
   set ψ := radialRearrangementProfile n F
   set Fstar : EuclideanSpace ℝ (Fin n) → ℝ :=
     fun ξ ↦ (TauCeti.schwarzRearrangement volume (fun y ↦ ENNReal.ofReal (F y)) ξ).toReal
@@ -1128,10 +1127,45 @@ theorem radial_integration_by_parts_bound {n : ℕ} (hn : 2 ≤ n)
         ((∫ r in (0 : ℝ)..R_max, c * θ r * (-deriv ψ r)) -
           (∫ r in Ioi (0 : ℝ), (lam - r ^ 2) * ψ r * (c * r ^ (n - 1))))
     ring
+  have hfull_c : IntegrableOn (fun r ↦ c * θ r * (-deriv ψ r)) (Ioi (0 : ℝ)) := by
+    rw [hsplit_Ioi]
+    exact hhead_int'.union htail_neg_int
+  have hfull_θ : IntegrableOn (fun r ↦ θ r * (-deriv ψ r)) (Ioi (0 : ℝ)) := by
+    refine IntegrableOn.congr_fun (hfull_c.const_mul c⁻¹) (fun r _ ↦ ?_) measurableSet_Ioi
+    calc c⁻¹ * (c * θ r * (-deriv ψ r)) = (c⁻¹ * c) * (θ r * (-deriv ψ r)) := by ring
+      _ = θ r * (-deriv ψ r) := by rw [inv_mul_cancel₀ hc_pos.ne', one_mul]
+  refine ⟨hfull_θ, ?_⟩
   calc ∫ ξ : EuclideanSpace ℝ (Fin n), (lam - ‖ξ‖ ^ 2) * F ξ
       ≤ ∫ ξ, (lam - ‖ξ‖ ^ 2) * Fstar ξ := hstep1
     _ = ∫ r in Ioi (0 : ℝ), (lam - r ^ 2) * ψ r * (c * r ^ (n - 1)) := hstep2
     _ = ∫ r in Ioi (0 : ℝ), c * θ r * (-deriv ψ r) := hstep3
+
+/-- **Lemma 2.2 (`BLYK_2025_.tex`)**: Radial integration-by-parts upper bound
+comparing `\int_{\mathbb{R}^n} (\lambda - \|\xi\|^2) F(\xi)\,d\xi` with the radial derivative
+integral `\int_0^\infty n\,\omega(n)\left(\frac{\lambda r^n}{n} - \frac{r^{n+2}}{n+2}\right)
+(-\psi'(r))\,dr`. -/
+theorem radial_integration_by_parts_bound {n : ℕ} (hn : 2 ≤ n)
+    {lam M : ℝ} (hlam : 0 < lam) {K : ℝ≥0} {F : EuclideanSpace ℝ (Fin n) → ℝ}
+    (hF_nn : ∀ x, 0 ≤ F x) (hF_le : ∀ x, F x ≤ M) (hF_lip : LipschitzWith K F)
+    (hF_int : Integrable F volume)
+    (hF_sq_int : Integrable (fun ξ ↦ ‖ξ‖ ^ 2 * F ξ) volume) :
+    ∫ ξ : EuclideanSpace ℝ (Fin n), (lam - ‖ξ‖ ^ 2) * F ξ ≤
+      ∫ r in Ioi (0 : ℝ),
+        (n : ℝ) * unitBallVolume n *
+          (lam * r ^ n / (n : ℝ) - r ^ (n + 2) / ((n : ℝ) + 2)) *
+          (-deriv (radialRearrangementProfile n F) r) :=
+  (radial_integration_by_parts_aux hn hlam hF_nn hF_le hF_lip hF_int hF_sq_int).2
+
+/-- Integrability of the radial derivative integrand in `radial_integration_by_parts_bound`. -/
+theorem integrableOn_radial_integration_by_parts {n : ℕ} (hn : 2 ≤ n)
+    {lam M : ℝ} (hlam : 0 < lam) {K : ℝ≥0} {F : EuclideanSpace ℝ (Fin n) → ℝ}
+    (hF_nn : ∀ x, 0 ≤ F x) (hF_le : ∀ x, F x ≤ M) (hF_lip : LipschitzWith K F)
+    (hF_int : Integrable F volume)
+    (hF_sq_int : Integrable (fun ξ ↦ ‖ξ‖ ^ 2 * F ξ) volume) :
+    IntegrableOn (fun r ↦
+      (lam * r ^ n / (n : ℝ) - r ^ (n + 2) / ((n : ℝ) + 2)) *
+        (-deriv (radialRearrangementProfile n F) r)) (Ioi (0 : ℝ)) :=
+  (radial_integration_by_parts_aux hn hlam hF_nn hF_le hF_lip hF_int hF_sq_int).1
 
 /-! ### Lemma 2.3: Bathtub Extremal Shift and Upper Bound -/
 
@@ -1302,6 +1336,8 @@ theorem bathtub_integral_le {n : ℕ} (hn : 2 ≤ n)
     {g : ℝ → ℝ}
     (hg_bounds : ∀ r ∈ Ioi (0 : ℝ), 0 ≤ g r ∧ g r ≤ B)
     (hg_int : IntegrableOn g (Ioi (0 : ℝ)))
+    (hfull_int : IntegrableOn (fun r ↦
+      (lam * r ^ n / (n : ℝ) - r ^ (n + 2) / ((n : ℝ) + 2)) * g r) (Ioi (0 : ℝ)))
     (hg_le : ∫ r in Ioi (0 : ℝ), g r ≤ A) :
     ∫ r in Ioi (0 : ℝ),
         (lam * r ^ n / (n : ℝ) - r ^ (n + 2) / ((n : ℝ) + 2)) * g r ≤
@@ -1358,29 +1394,8 @@ theorem bathtub_integral_le {n : ℕ} (hn : 2 ≤ n)
       ((continuous_bathtubKernel n lam).intervalIntegrable t₀ (t₀ + δ))]
     dsimp only [Θ]
     ring
-  have hRHS_pos : 0 < B * (∫ r in t₀..(t₀ + δ), bathtubKernel n lam r) := by
-    refine mul_pos hB ?_
-    rw [intervalIntegral.integral_of_le (le_add_of_nonneg_right hδ_pos.le)]
-    have hpos_int : (∫ r in Ioc t₀ (t₀ + δ), c₀) ≤
-        ∫ r in Ioc t₀ (t₀ + δ), bathtubKernel n lam r := by
-      refine setIntegral_mono_on (integrableOn_const measure_Ioc_lt_top.ne)
-        (continuous_bathtubKernel n lam).integrableOn_Ioc measurableSet_Ioc fun r hr ↦ ?_
-      rcases le_total r (Real.sqrt lam) with hle | hge
-      · exact (strictMonoOn_bathtubKernel hn hlam ⟨ht₀_pos.le, ht₀_lt.le⟩
-          ⟨(ht₀_pos.trans hr.1).le, hle⟩ hr.1).le
-      · rw [← ht₀_eq_k]
-        rcases hr.2.eq_or_lt with rfl | hlt
-        · exact le_rfl
-        · exact (strictAntiOn_bathtubKernel hn hlam hge ht₀_gt.le hlt).le
-    rw [setIntegral_const, Measure.real_def, Real.volume_Ioc,
-      ENNReal.toReal_ofReal (by linarith), add_sub_cancel_left, smul_eq_mul] at hpos_int
-    exact (mul_pos hδ_pos hc₀_pos).trans_le hpos_int
-  -- If `bathtubKernel * g` is not integrable on `(0, ∞)`, the Bochner integral is `0 < RHS`.
   change ∫ r in Ioi (0 : ℝ), bathtubKernel n lam r * g r ≤ _
-  by_cases hfull_int : IntegrableOn (fun r ↦ bathtubKernel n lam r * g r) (Ioi (0 : ℝ))
-  swap
-  · rw [integral_undef hfull_int, ← hint_t₀]
-    exact hRHS_pos.le
+  change IntegrableOn (fun r ↦ bathtubKernel n lam r * g r) (Ioi (0 : ℝ)) at hfull_int
   -- Split `(0, ∞) = (0, R_max] ∪ (R_max, ∞)` and discard the nonpositive tail.
   have hsplit : Ioi (0 : ℝ) = Ioc 0 R_max ∪ Ioi R_max := (Ioc_union_Ioi_eq_Ioi hRmax_pos.le).symm
   have hdisj : Disjoint (Ioc (0 : ℝ) R_max) (Ioi R_max) := Ioc_disjoint_Ioi_same

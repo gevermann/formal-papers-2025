@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,10 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_17511.ConvexFace
+public import PaperLib.Analysis.Convex.Dubins
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
+import Papers.arxiv_2512_17511.ConvexFace
 import Mathlib.Tactic.Module
 
 /-!
@@ -51,7 +52,7 @@ of `arXiv:2512.17511`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open AffineSubspace Set
 
@@ -64,7 +65,7 @@ is compact. -/
 private lemma isCompact_of_convex_nonempty_interior_linearlyClosed_linearlyBounded
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [ProperSpace V]
     {K : Set V} (hKconv : Convex ℝ K) (hKint : (interior K).Nonempty)
-    (hKclosed : IsLinearlyClosed K) (hKbdd : IsLinearlyBounded K) : IsCompact K := by
+    (hKclosed : Set.IsLinearlyClosed K) (hKbdd : Set.IsLinearlyBounded K) : IsCompact K := by
   obtain ⟨c, hc⟩ := hKint
   have hKcl : IsClosed K := by
     rw [← closure_eq_iff_isClosed]
@@ -86,7 +87,8 @@ private lemma isCompact_of_convex_nonempty_interior_linearlyClosed_linearlyBound
       constructor
       · have : 1 - ε / 2 ≤ t := le_max_right _ _; linarith
       · have : t < 1 := max_lt zero_lt_one (by linarith); linarith
-    have h1 := (hKclosed c (x - c)).closure_subset_iff.mpr (Subset.refl _) hmem1
+    have h1 := (Set.isLinearlyClosed_iff.mp hKclosed c (x - c)).closure_subset_iff.mpr
+      (Subset.refl _) hmem1
     simpa using h1
   refine Metric.isCompact_of_isClosed_isBounded hKcl ?_
   by_contra hunbdd
@@ -145,7 +147,7 @@ private lemma isCompact_of_convex_nonempty_interior_linearlyClosed_linearlyBound
       rw [add_sub_cancel_left, smul_smul, hsc]; module
     rw [heq_pt]
     exact hKconv (hball (Metric.mem_ball_self hδ)) (hxK (φ k)) (sub_nonneg.mpr ht1) ht0 (by ring)
-  obtain ⟨R, hR⟩ := (hKbdd c (y₀ - c) hy₀_ne).subset_closedBall 0
+  obtain ⟨R, hR⟩ := (Set.isLinearlyBounded_iff.mp hKbdd c (y₀ - c) hy₀_ne).subset_closedBall 0
   have h1 : (max (|R| + 1) 0 : ℝ) ∈ {t : ℝ | c + t • (y₀ - c) ∈ K} :=
     hray_all _ (le_max_right _ _)
   have h2 := Metric.mem_closedBall.mp (hR h1)
@@ -159,7 +161,7 @@ private lemma isCompact_of_convex_linearlyClosed_linearlyBounded :
     ∀ {m : ℕ} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
       {K : Set V},
       Module.finrank ℝ V ≤ m →
-      Convex ℝ K → IsLinearlyClosed K → IsLinearlyBounded K → IsCompact K
+      Convex ℝ K → Set.IsLinearlyClosed K → Set.IsLinearlyBounded K → IsCompact K
   | 0, V, _, _, _, K, hm, _, _, _ => by
     have hfin0 : Module.finrank ℝ V = 0 := Nat.le_zero.mp hm
     have hsub : Subsingleton V := Module.finrank_zero_iff.mp hfin0
@@ -170,9 +172,10 @@ private lemma isCompact_of_convex_linearlyClosed_linearlyBounded :
     let K₀ : Set V := (fun v ↦ -x₀ + v) '' K
     have h0K₀ : (0 : V) ∈ K₀ := ⟨x₀, hx₀, neg_add_cancel x₀⟩
     have hK₀conv : Convex ℝ K₀ := hKconv.translate (-x₀)
-    have hK₀closed : IsLinearlyClosed K₀ := by
+    have hK₀closed : Set.IsLinearlyClosed K₀ := by
+      rw [Set.isLinearlyClosed_iff]
       intro y v
-      convert hKclosed (y + x₀) v using 1
+      convert Set.isLinearlyClosed_iff.mp hKclosed (y + x₀) v using 1
       ext t
       change (∃ z ∈ K, -x₀ + z = y + t • v) ↔ y + x₀ + t • v ∈ K
       refine ⟨fun ⟨z, hzK, hzeq⟩ ↦ ?_, fun hmem ↦ ⟨y + x₀ + t • v, hmem, by module⟩⟩
@@ -182,9 +185,10 @@ private lemma isCompact_of_convex_linearlyClosed_linearlyBounded :
           _ = x₀ + (y + t • v) := by rw [hzeq]
           _ = y + x₀ + t • v := by module
       rwa [← hzeq']
-    have hK₀bdd : IsLinearlyBounded K₀ := by
+    have hK₀bdd : Set.IsLinearlyBounded K₀ := by
+      rw [Set.isLinearlyBounded_iff]
       intro y v hv
-      convert hKbdd (y + x₀) v hv using 1
+      convert Set.isLinearlyBounded_iff.mp hKbdd (y + x₀) v hv using 1
       ext t
       change (∃ z ∈ K, -x₀ + z = y + t • v) ↔ y + x₀ + t • v ∈ K
       refine ⟨fun ⟨z, hzK, hzeq⟩ ↦ ?_, fun hmem ↦ ⟨y + x₀ + t • v, hmem, by module⟩⟩
@@ -303,9 +307,10 @@ private lemma isCompact_of_convex_linearlyClosed_linearlyBounded :
       have hWm : Module.finrank ℝ W ≤ m := Nat.lt_succ_iff.mp (hWlt.trans_le hm)
       let K_W : Set W := Subtype.val ⁻¹' K₀
       have hKWconv : Convex ℝ K_W := hK₀conv.linear_preimage W.subtype
-      have hKWclosed : IsLinearlyClosed K_W := fun y v ↦ hK₀closed y v
-      have hKWbdd : IsLinearlyBounded K_W := fun y v hv ↦
-        hK₀bdd y v (fun h : (v : V) = 0 ↦ hv (Subtype.ext h))
+      have hKWclosed : Set.IsLinearlyClosed K_W := Set.isLinearlyClosed_iff.mpr fun y v ↦
+        Set.isLinearlyClosed_iff.mp hK₀closed y v
+      have hKWbdd : Set.IsLinearlyBounded K_W := Set.isLinearlyBounded_iff.mpr fun y v hv ↦
+        Set.isLinearlyBounded_iff.mp hK₀bdd y v (fun h : (v : V) = 0 ↦ hv (Subtype.ext h))
       have hcompW : IsCompact K_W :=
         isCompact_of_convex_linearlyClosed_linearlyBounded hWm hKWconv hKWclosed hKWbdd
       have hK₀_img : K₀ = Subtype.val '' K_W := by
@@ -420,29 +425,23 @@ private lemma mem_convexHull_extremePoints_of_isCompact :
             _ = α • (z + (u₁ : V)) + β • (z + (u₂ : V)) := by module
         rw [hcomb]
         exact convex_generatedFace hKconv z hu₁ hu₂ hα hβ hαβ
-      have hK_lin_closed : IsLinearlyClosed K := fun p q ↦
-        hKcomp.isClosed.preimage (continuous_const.add (continuous_id.smul continuous_const))
-      have hK_lin_bdd : IsLinearlyBounded K := fun p q hq ↦ by
-        obtain ⟨R, hR⟩ := hKcomp.isBounded.subset_closedBall p
-        refine (Metric.isBounded_iff_subset_closedBall (0 : ℝ)).mpr ⟨|R| / ‖q‖ + 1, fun t ht ↦ ?_⟩
-        have hb := Metric.mem_closedBall.mp (hR ht)
-        rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs] at hb
-        rw [Metric.mem_closedBall, Real.dist_eq, sub_zero]
-        have h1 : |t| ≤ R / ‖q‖ := (le_div_iff₀ (norm_pos_iff.mpr hq)).mpr hb
-        have h2 : R / ‖q‖ ≤ |R| / ‖q‖ :=
-          div_le_div_of_nonneg_right (le_abs_self R) (norm_nonneg q)
-        linarith
-      have hFWclosed : IsLinearlyClosed F_W := by
+      have hK_lin_closed : Set.IsLinearlyClosed K := hKcomp.isClosed.isLinearlyClosed
+      have hK_lin_bdd : Set.IsLinearlyBounded K := hKcomp.isLinearlyBounded
+      have hFWclosed : Set.IsLinearlyClosed F_W := by
+        rw [Set.isLinearlyClosed_iff]
         intro u w
-        convert isLinearlyClosed_generatedFace hKconv hK_lin_closed hz (z + (u : V)) (w : V)
+        convert Set.isLinearlyClosed_iff.mp
+          (isLinearlyClosed_generatedFace hKconv hK_lin_closed hz) (z + (u : V)) (w : V)
           using 1
         ext t
         change z + ((u + t • w : W) : V) ∈ generatedFace K z ↔
           z + (u : V) + t • (w : V) ∈ generatedFace K z
         simp only [Submodule.coe_add, Submodule.coe_smul_of_tower, add_assoc]
-      have hFWbdd : IsLinearlyBounded F_W := by
+      have hFWbdd : Set.IsLinearlyBounded F_W := by
+        rw [Set.isLinearlyBounded_iff]
         intro u w hw
-        convert isLinearlyBounded_generatedFace hK_lin_bdd z (z + (u : V)) (w : V)
+        convert Set.isLinearlyBounded_iff.mp
+          (isLinearlyBounded_generatedFace hK_lin_bdd z) (z + (u : V)) (w : V)
           (fun h : (w : V) = 0 ↦ hw (Subtype.ext h)) using 1
         ext t
         change z + ((u + t • w : W) : V) ∈ generatedFace K z ↔
@@ -521,7 +520,7 @@ linearly closed, linearly bounded convex set `F` whose affine span has direction
 `finrank ≤ p` is a convex combination of at most `p + 1` extreme points of `F`
 (Klee 1963, result (3)). -/
 theorem exists_convexHull_extremePoints_le_of_finrank {F : Set E} (hFconv : Convex ℝ F)
-    (hFclosed : IsLinearlyClosed F) (hFbdd : IsLinearlyBounded F)
+    (hFclosed : Set.IsLinearlyClosed F) (hFbdd : Set.IsLinearlyBounded F)
     [Module.Finite ℝ (affineSpan ℝ F).direction] {p : ℕ}
     (hdim : Module.finrank ℝ (affineSpan ℝ F).direction ≤ p) {y : E} (hy : y ∈ F) :
     ∃ (n : ℕ) (_hn : n ≤ p + 1) (w : Fin n → ℝ) (e : Fin n → E),
@@ -558,17 +557,19 @@ theorem exists_convexHull_extremePoints_le_of_finrank {F : Set E} (hFconv : Conv
         _ = a • (y + (φ.symm u₁ : E)) + b • (y + (φ.symm u₂ : E)) := by module
     rw [hcomb]
     exact hFconv hu₁ hu₂ ha hb hab
-  have hKclosed : IsLinearlyClosed K := by
+  have hKclosed : Set.IsLinearlyClosed K := by
+    rw [Set.isLinearlyClosed_iff]
     intro u v
-    convert hFclosed (y + (φ.symm u : E)) (φ.symm v : E) using 1
+    convert Set.isLinearlyClosed_iff.mp hFclosed (y + (φ.symm u : E)) (φ.symm v : E) using 1
     ext t
     change y + (φ.symm (u + t • v) : E) ∈ F ↔ y + (φ.symm u : E) + t • (φ.symm v : E) ∈ F
     simp only [map_add, map_smul, Submodule.coe_add, Submodule.coe_smul_of_tower, add_assoc]
-  have hKbdd : IsLinearlyBounded K := by
+  have hKbdd : Set.IsLinearlyBounded K := by
+    rw [Set.isLinearlyBounded_iff]
     intro u v hv
     have hv' : (φ.symm v : E) ≠ 0 :=
       fun h ↦ hv (φ.symm.map_eq_zero_iff.mp (Subtype.ext h))
-    convert hFbdd (y + (φ.symm u : E)) (φ.symm v : E) hv' using 1
+    convert Set.isLinearlyBounded_iff.mp hFbdd (y + (φ.symm u : E)) (φ.symm v : E) hv' using 1
     ext t
     change y + (φ.symm (u + t • v) : E) ∈ F ↔ y + (φ.symm u : E) + t • (φ.symm v : E) ∈ F
     simp only [map_add, map_smul, Submodule.coe_add, Submodule.coe_smul_of_tower, add_assoc]
@@ -640,51 +641,18 @@ theorem exists_convexHull_extremePoints_le_of_finrank {F : Set E} (hFconv : Conv
       _ = y := by rw [hw_sum, one_smul, hz_comb, map_zero, Submodule.coe_zero, add_zero]
 
 /-- Dubins's theorem (1962) on extreme points of linear sections: if `x` is an extreme point of
-`C ∩ {z | L z = α}` for a linear map `L : E →ₗ[ℝ] (Fin d → ℝ)` and `generatedFace C x` is
-linearly closed and linearly bounded, then `x` is a convex combination of at most `d + 1`
-extreme points of `C`. -/
+`C ∩ {z | L z = α}` for a linear map `L : E →ₗ[ℝ] (Fin d → ℝ)`, where `C` is convex,
+linearly closed, and linearly bounded, then `x` is a convex combination of at most `d + 1`
+extreme points of `C` (via `PaperLib.Analysis.Convex.Dubins`). -/
 theorem dubins_extremePoint_inter_linear {d : ℕ} {C : Set E} (hC : Convex ℝ C)
-    (hclosed : IsLinearlyClosed C) (hbdd : IsLinearlyBounded C)
+    (hclosed : Set.IsLinearlyClosed C) (hbdd : Set.IsLinearlyBounded C)
     (L : E →ₗ[ℝ] (Fin d → ℝ)) (α : Fin d → ℝ)
     {x : E} (hx : x ∈ extremePoints ℝ (C ∩ {z | L z = α})) :
     ∃ (n : ℕ) (_hn : n ≤ d + 1) (w : Fin n → ℝ) (e : Fin n → E),
-      (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧ (∀ i, e i ∈ extremePoints ℝ C) ∧ ∑ i, w i • e i = x := by
-  obtain ⟨⟨hxC, hxL⟩, hxext⟩ := hx
-  have hdisj : Disjoint (parallelSubspace C x) (LinearMap.ker L) := by
-    rw [Submodule.disjoint_def]
-    intro v hvV hvK
-    obtain ⟨ε, hε, hp, hm⟩ := (mem_parallelSubspace_iff hC hxC).mp hvV
-    rw [LinearMap.mem_ker] at hvK
-    have hpH : x + ε • v ∈ C ∩ {z | L z = α} :=
-      ⟨hp, by rw [mem_ofPred_eq, map_add, map_smul, hxL, hvK, smul_zero, add_zero]⟩
-    have hmH : x - ε • v ∈ C ∩ {z | L z = α} :=
-      ⟨hm, by rw [mem_ofPred_eq, map_sub, map_smul, hxL, hvK, smul_zero, sub_zero]⟩
-    have hseg : x ∈ openSegment ℝ (x + ε • v) (x - ε • v) := by
-      refine ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, ?_⟩
-      module
-    have heq := hxext hpH hmH hseg
-    have hzero : ε • v = 0 := add_eq_left.mp heq
-    rcases smul_eq_zero.mp hzero with hε0 | hv0
-    · exact absurd hε0 hε.ne'
-    · exact hv0
-  have hinj : Function.Injective (L.comp (parallelSubspace C x).subtype) := by
-    rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
-    rintro ⟨v, hvV⟩ hker
-    simp only [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.subtype_apply] at hker
-    have hv0 : v = 0 := Submodule.disjoint_def.mp hdisj v hvV hker
-    exact Subtype.ext hv0
-  have : Module.Finite ℝ (affineSpan ℝ (generatedFace C x)).direction :=
-    Module.Finite.of_injective (L.comp (parallelSubspace C x).subtype) hinj
-  have hdim : Module.finrank ℝ (affineSpan ℝ (generatedFace C x)).direction ≤ d := by
-    change Module.finrank ℝ (parallelSubspace C x) ≤ d
-    have hle := LinearMap.finrank_le_finrank_of_injective hinj
-    simpa [Module.finrank_pi] using hle
-  obtain ⟨n, hn, w, e, hw0, hw1, he_face, hcomb⟩ :=
-    exists_convexHull_extremePoints_le_of_finrank (convex_generatedFace hC x)
-      (isLinearlyClosed_generatedFace hC hclosed hxC)
-      (isLinearlyBounded_generatedFace hbdd x) hdim (mem_generatedFace_self hxC)
-  refine ⟨n, hn, w, e, hw0, hw1, fun i ↦ ?_, hcomb⟩
-  exact (isExtreme_generatedFace hC hxC).extremePoints_subset_extremePoints (he_face i)
+      (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧ (∀ i, e i ∈ extremePoints ℝ C) ∧ ∑ i, w i • e i = x :=
+  ⟨d + 1, le_rfl,
+    Convex.exists_fin_convexCombo_mem_extremePoints_of_mem_extremePoints_inter
+      hC hclosed hbdd L α hx⟩
 
 end GeneralSpace
 

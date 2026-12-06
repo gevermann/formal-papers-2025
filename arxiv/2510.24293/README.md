@@ -24,7 +24,7 @@ The notes below record minor mathematical/notational discrepancies encountered w
 - **Location**: `BJNS-FLT-2025-arXiv.tex`, Section 4.3, Theorem 4.6, condition `(4.9)`.
 - **Observation**: Theorem 4.6 assumes both the standing mark-space square-integrability condition `(2.4)` ($\int_{\mathcal{X}} \|f(\cdot, x)\|_{L^1}^2\,\mathbb{Q}(dx) < \infty$) and
   $$\int_{\mathcal{X}} \left[\int_0^\infty \left(f(u, x) + \int_0^u R(u - r) f(r, x)\,dr\right) du\right]^2 \mathbb{Q}(dx) < \infty.$$
-  Since $f \ge 0$ and $R \ge 0$, Tonelli's theorem (`Papers.arxiv_2510_24293.setIntegral_Ici_add_halfLineConv_hawkesResolvent`) shows that for every $x \in \mathcal{X}$,
+  Since $f \ge 0$ and $R \ge 0$, Tonelli's theorem (`Papers.arxiv_2510_24293.setIntegral_Ici_add_halfLineConv_hawkesResolvent`) shows that for every $x \in \mathcal{X}$ with $f(\cdot, x) \in L^1([0, \infty))$ (which holds $\mathbb{Q}$-almost surely under the standing boundedness and $F \in L^1([0, \infty))$ hypotheses),
   $$\int_0^\infty \left(f(u, x) + \int_0^u R(u - r) f(r, x)\,dr\right) du = (1 + \|R\|_{L^1}) \|f(\cdot, x)\|_{L^1},$$
   so condition `(4.9)` holds automatically whenever `(2.4)` holds (`Papers.arxiv_2510_24293.integrable_sq_setIntegral_Ici_add_halfLineConv_hawkesResolvent`). In `Papers.arxiv_2510_24293.IsMarkedHawkesThinning.tendstoInMeasure_inv_mul_markWeightedCount`, condition `(4.9)` is retained explicitly as a hypothesis to preserve direct 1-to-1 correspondence with the theorem statement in `arXiv:2510.24293v1`.
 
@@ -49,7 +49,6 @@ All definitions, auxiliary Volterra renewal and martingale estimates, and functi
 
 ## Module Overview
 
-- `Papers/arxiv_2510_24293.lean` — Umbrella module re-exporting all 15 formalization modules.
 - `Papers/arxiv_2510_24293/VolterraKernel.lean` — Mean Hawkes kernel $F(t) = \int_{\mathcal{X}} f(t, x)\,\mathbb{Q}(dx)$, mark $L^1$ norm $H(x) = \int_0^\infty f(t, x)\,dt$, iterated convolutions $F_n$, and subcritical resolvent $R = \sum_{n \ge 1} F_n$.
 - `Papers/arxiv_2510_24293/VolterraRenewal.lean` — Neumann-series convergence, Gripenberg signed resolvent equations, causal convolution associativity, unique Volterra renewal solutions, and Cauchy–Schwarz $L^2$ convolution bounds.
 - `Papers/arxiv_2510_24293/ScalingAsymptotics.lean` — Uniform scaling remainders on $[0, b]$, exponential resolvent divergence witness for `(4.18)`, and the mark-fiber resolvent-excitation $L^1$ identity.
@@ -83,7 +82,7 @@ All definitions, auxiliary Volterra renewal and martingale estimates, and functi
 | Lemma 3.5, `(3.22)`–`(3.23)` | `IsMarkedHawkesThinning.integral_sq_predict_meanKernel_at_le`, `IsMarkedHawkesThinning.integral_sq_predict_kernel_at_le` |
 | Lemma 3.6, `(3.24)`–`(3.30)` | `centeredCount`, `hawkesInnovation`, `centeredCount_eq_innovation_add_resolvent`, `IsMarkedHawkesThinning.integral_sSup_Icc_sq_compensatedCount_le`, `IsMarkedHawkesThinning.tendsto_integral_sq_inv_mul_centeredCount` |
 | Theorem 4.1 | `IsMarkedHawkesThinning.tendsto_integral_sq_inv_mul_count_sub`, `IsMarkedHawkesThinning.tendstoInMeasure_inv_mul_count_sub` |
-| Remark 4.2, `(4.1)`–`(4.3)` | `hawkesInnovation_unit_eq_compensatedCount`, `IsMarkedHawkesThinning.integral_sSup_Icc_sq_centeredCount_unit_le`, `IsMarkedHawkesThinning.tendsto_sSup_Icc_integral_sq_inv_mul_count_unit_sub` |
+| Remark 4.2, `(4.1)`–`(4.3)` | `hawkesInnovation_unit_eq_compensatedCount`, `IsMarkedHawkesThinning.integral_sSup_Icc_sq_centeredCount_unit_le`, `IsMarkedHawkesThinning.tendsto_integral_sSup_Icc_sq_inv_mul_centeredCount_unit`, `IsMarkedHawkesThinning.tendsto_integral_sSup_Icc_sq_inv_mul_count_unit_sub`, `IsMarkedHawkesThinning.tendsto_sSup_Icc_integral_sq_inv_mul_count_unit_sub` |
 | Theorem 4.3 | `IsMarkedHawkesThinning.tendstoInMeasure_inv_mul_compoundMarkedCount` |
 | Example 4.4, `(4.4)`–`(4.5)` | `IsMarkedHawkesThinning.tendstoInMeasure_inv_mul_compoundHawkesSurplus` |
 | Remark 4.5, `(4.6)`–`(4.8)` | `integral_hawkesMarkL1Norm_eq_setIntegral_Ici_hawkesMeanKernel`, `one_add_setIntegral_Ici_hawkesResolvent`, `IsMarkedHawkesThinning.tendstoInMeasure_inv_mul_compoundHawkesSurplus_markIndependent` |

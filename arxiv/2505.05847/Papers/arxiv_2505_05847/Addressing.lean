@@ -65,6 +65,27 @@ theorem xorAlt_lt_pow_two {b h β : ℕ} (hb : b < 2 ^ β) (hh : h < 2 ^ β) :
     xorAlt b h < 2 ^ β :=
   Nat.xor_lt_two_pow hb hh
 
+/-- Bitwise XOR addressing on a power-of-two table `Fin (2 ^ β)` (`main.tex:327-329`,
+`main.tex:372`). -/
+def xorAltFin {β : ℕ} (b h : Fin (2 ^ β)) : Fin (2 ^ β) :=
+  ⟨xorAlt b.val h.val, xorAlt_lt_pow_two b.isLt h.isLt⟩
+
+@[simp] theorem xorAltFin_val {β : ℕ} (b h : Fin (2 ^ β)) :
+    (xorAltFin b h).val = xorAlt b.val h.val := by rfl
+
+/-- Bitwise XOR addressing on `Fin (2 ^ β)` is an involution: `(b ⊕ h) ⊕ h = b`
+(`main.tex:328`). -/
+theorem xorAltFin_involution {β : ℕ} (b h : Fin (2 ^ β)) :
+    xorAltFin (xorAltFin b h) h = b := by
+  apply Fin.ext
+  simp [xorAlt_involution]
+
+/-- Fixing `h : Fin (2 ^ β)`, bitwise XOR addressing `b ↦ b ⊕ h` is a bijection on `Fin (2 ^ β)`
+(`main.tex:327-329`). -/
+theorem xorAltFin_bijective {β : ℕ} (h : Fin (2 ^ β)) :
+    Function.Bijective (fun b : Fin (2 ^ β) ↦ xorAltFin b h) :=
+  Function.Involutive.bijective (fun b ↦ xorAltFin_involution b h)
+
 /-- Exact characterization of the standard Cuckoo filter power-of-two restriction: for `B ≥ 1`,
 `[B]` is closed under bitwise XOR if and only if `B = 2 ^ β` for some `β`
 (`main.tex:329`, `main.tex:372`). -/
@@ -267,10 +288,10 @@ theorem BucketedHashScheme.bucket₂_ne_bucket₁ {U F : Type*} {B : ℕ}
 theorem BucketedHashScheme.altBucket_bucketOf {U F : Type*} {B : ℕ}
     (h : BucketedHashScheme U B F) (x : U) (c : Bool) :
     h.altBucket (h.bucketOf x c) ⟨c, h.fp x⟩ = h.bucketOf x (!c) := by
-  rw [BucketedHashScheme.altBucket_eq]
+  rw [h.altBucket_eq]
   cases c
-  · simp [BucketedHashScheme.bucket₂_eq]
-  · simp [BucketedHashScheme.bucket₂_eq, subMod_addMod]
+  · simp [h.bucket₂_eq]
+  · simp [h.bucket₂_eq, subMod_addMod]
 
 /-- Double application of `altBucket` with flipped choice bit returns to the starting bucket. -/
 theorem BucketedHashScheme.altBucket_involution {U F : Type*} {B : ℕ}
@@ -293,10 +314,10 @@ theorem WindowedHashScheme.window₂_ne_window₁ {U F : Type*} {W : ℕ}
 theorem WindowedHashScheme.altWindow_windowOf {U F : Type*} {W : ℕ}
     (h : WindowedHashScheme U W F) (x : U) (c : Bool) :
     h.altWindow (h.windowOf x c) c (h.fp x) = h.windowOf x (!c) := by
-  rw [WindowedHashScheme.altWindow_eq]
+  rw [h.altWindow_eq]
   cases c
-  · simp [WindowedHashScheme.window₂_eq]
-  · simp [WindowedHashScheme.window₂_eq, subMod_addMod]
+  · simp [h.window₂_eq]
+  · simp [h.window₂_eq, subMod_addMod]
 
 /-- Double application of `altWindow` with flipped choice bit returns to the starting window. -/
 theorem WindowedHashScheme.altWindow_involution {U F : Type*} {W : ℕ}

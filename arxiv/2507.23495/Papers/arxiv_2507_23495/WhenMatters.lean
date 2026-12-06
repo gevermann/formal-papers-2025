@@ -27,43 +27,46 @@ averaging (MA) against model selection (MS):
 1. **Extreme Certainty Cases**: Convergence of model averaging and model
    selection actions to the unique optimal action under $\mathcal{G}_1$ as
    $P(\mathcal{G}_1 \mid \mathbf{D}) \to 1$ and under $\mathcal{G}_2$ as
-   $P(\mathcal{G}_1 \mid \mathbf{D}) \to 0$, together with a counterexample showing that
-   uniqueness of the limiting optimal action is essential.
+   $P(\mathcal{G}_1 \mid \mathbf{D}) \to 0$, together with counterexamples showing that
+   uniqueness of the limiting optimal action is essential and that maximum action divergence
+   under asymmetric losses need not occur at $p_1 = 1/2$.
 2. **Effect Size Differences**: Bounds for convex action averaging, a general
    counterexample showing Proposition 2 can fail for arbitrary multimodal continuous losses, and a
    sharp repair establishing $|a_{MA} - a_{MS}| \le |a^*_1 - a^*_2|$ when $R_1$ and $R_2$ are
    unimodal around $a^*_1$ and $a^*_2$.
 3. **Loss Function Sensitivity**: Definition of
    $\kappa$-sensitivity, a linear-loss counterexample refuting the general lower bound in
-   Proposition 3, and the Bayes-risk dominance inequality
-   $0 \le R_{\mathrm{MA}}(a_{MS}) - R_{\mathrm{MA}}(a_{MA})$.
-4. **Canonical Decision Examples (`\label{ex:treatment_decision}`, Sections 6.4–6.5)**: Binary
-treatment cost-benefit
-   thresholds, quadratic intervention loss, exact closed-form MA and MS actions, the exact
-   expected loss difference identity
+   Proposition 3 (both for Bayes loss-minimizing MA and convex action averaging), and the
+   Bayes-risk dominance inequality $0 \le R_{\mathrm{MA}}(a_{MS}) - R_{\mathrm{MA}}(a_{MA})$.
+4. **Canonical Decision Examples (`BivariateCausalDecisions.tex:164-186`, Sections 6.4–6.5)**:
+   Binary treatment cost-benefit thresholds, quadratic intervention loss, exact closed-form MA
+   and MS actions, the exact expected loss difference identity
    $\Delta L = \frac{1 + 2\lambda}{2} \Delta^2 \min(p_1, 1 - p_1)^2$, and comparative statics in
    posterior certainty, effect magnitude, and intervention cost $\lambda$.
 
 ## Source correspondence
 
 - `BivariateCausalDecisions.tex` (`arXiv:2507.23495v1`):
-  - Example 1 (`\label{ex:treatment_decision}`, lines 164–171): `treatmentLoss`,
+  - Example 1 (`BivariateCausalDecisions.tex:164-171`): `treatmentLoss`,
     `treatmentLoss_one_le_zero_iff`, `isOptimalActionOn_binary_treatment_one`,
     `isOptimalActionOn_binary_treatment_zero`.
-  - Example 2 (`\label{ex:continuous_intervention}`, lines 173–186) & Sections 6.4–6.5
-    (lines 480–556): `continuousInterventionLoss`, `quadraticInterventionLoss`,
-    `quadraticInterventionLoss_eq_sq`, `quadraticOptimalAction_isMinOn`,
-    `quadraticOptimalAction_unique`, `quadraticModelAveraging_eq`,
-    `quadraticModelSelection_eq`, `quadratic_expected_loss_diff_exact`, and comparative statics.
-  - Proposition 1 (`\label{prop:1}`, lines 256–263): `tendsto_modelAveragingAction_one`,
+  - Example 2 (`BivariateCausalDecisions.tex:173-186`) & Sections 6.4–6.5
+    (`BivariateCausalDecisions.tex:480-556`): `continuousInterventionLoss`,
+    `quadraticInterventionLoss`, `quadraticInterventionLoss_eq_sq`,
+    `quadraticOptimalAction_isMinOn`, `quadraticOptimalAction_unique`,
+    `quadraticModelAveraging_eq`, `quadraticModelSelection_eq`,
+    `quadratic_expected_loss_diff_exact`, and comparative statics.
+  - Proposition 1 (`BivariateCausalDecisions.tex:256-263`): `tendsto_modelAveragingAction_one`,
     `tendsto_dist_modelAveraging_modelSelection_one`, `tendsto_modelAveragingAction_zero`,
     `tendsto_dist_modelAveraging_modelSelection_zero`,
-    `convexActionAveraging_dist_ms_le_midpoint`, `counterexample_prop1_nonunique`.
-  - Proposition 2 (`\label{prop:2}`, lines 268–270): `convexActionAveraging_dist_le`,
+    `convexActionAveraging_dist_ms_le_midpoint`, `counterexample_prop1_nonunique`,
+    `counterexample_prop1_midpoint_divergence`.
+  - Proposition 2 (`BivariateCausalDecisions.tex:268-270`): `convexActionAveraging_dist_le`,
     `unimodal_modelAveraging_mem_Icc`, `unimodal_modelAveraging_dist_le`,
-    `counterexample_prop2_general_continuous`.
-  - Definition 1 (`\label{def:1}`, lines 275–279) & Proposition 3 (`\label{prop:3}`,
-    lines 292–300): `IsKappaSensitive`, `isKappaSensitive_iff_abs`, `counterexample_prop3`,
+    `unimodal_modelAveraging_dist_le_eps`, `counterexample_prop2_general_continuous`.
+  - Definition 1 (`BivariateCausalDecisions.tex:275-279`) & Proposition 3
+    (`BivariateCausalDecisions.tex:292-300`): `IsKappaSensitive`, `isKappaSensitive_iff_abs`,
+    `counterexample_prop3`, `counterexample_prop3_unique_and_actionAveraging`,
     `modelAveragedLoss_le_of_isModelAveragingAction`.
 
 ## Formalization Notes
@@ -159,7 +162,7 @@ theorem tendsto_modelAveragingAction_one {𝒜 : Type*} [MetricSpace 𝒜]
   tendsto_iff_seq_tendsto.mpr fun _ hp ↦
     seq_tendsto_modelAveragingAction_one hA hR₁ hR₂ huniq₁ hMA hp
 
-/-- Proposition 1, part 1 (`\label{prop:1}`, model selection comparison): As
+/-- Proposition 1, part 1 (`BivariateCausalDecisions.tex:256-263`, model selection comparison): As
 $P(\mathcal{G}_1 \mid \mathbf{D}) \to 1$ in $[0, 1]$, any model-selection action $a_{MS}(p_1)$
 eventually equals $a^*_1$ and $\mathrm{dist}(a_{MA}(p_1), a_{MS}(p_1)) \to 0$. -/
 theorem tendsto_dist_modelAveraging_modelSelection_one {𝒜 : Type*} [MetricSpace 𝒜]
@@ -217,7 +220,7 @@ theorem tendsto_modelAveragingAction_zero {𝒜 : Type*} [MetricSpace 𝒜]
     hlim.comp tendsto_one_sub_nhdsWithin_Icc
   simpa [b_MA] using hcomp
 
-/-- Proposition 1, part 2 (`\label{prop:1}`, model selection comparison): As
+/-- Proposition 1, part 2 (`BivariateCausalDecisions.tex:256-263`, model selection comparison): As
 $P(\mathcal{G}_1 \mid \mathbf{D}) \to 0$ in $[0, 1]$, any model-selection action $a_{MS}(p_1)$
 eventually equals $a^*_2$ and $\mathrm{dist}(a_{MA}(p_1), a_{MS}(p_1)) \to 0$. -/
 theorem tendsto_dist_modelAveraging_modelSelection_zero {𝒜 : Type*} [MetricSpace 𝒜]
@@ -275,6 +278,72 @@ theorem counterexample_prop1_nonunique :
       nlinarith [ha.1.1]
     · rw [isModelSelectionAction_of_ge hp₁.1, isOptimalActionOn_iff]
       exact ⟨⟨zero_le_one, le_rfl⟩, fun _ _ ↦ le_rfl⟩
+
+private theorem isOptimalActionOn_Icc01_linear_pos (c : ℝ) (hc : 0 < c) {R : ℝ → ℝ}
+    (hR : ∀ x y, R x - R y = c * (x - y)) (x : ℝ) :
+    IsOptimalActionOn (Icc 0 1) R x ↔ x = 0 := by
+  rw [isOptimalActionOn_iff]
+  constructor
+  · rintro ⟨hx, hmin⟩
+    have h0 : c * x ≤ 0 := by linarith [hmin 0 ⟨le_rfl, zero_le_one⟩, hR x 0]
+    exact le_antisymm (nonpos_of_mul_nonpos_right h0 hc) hx.1
+  · rintro rfl
+    refine ⟨⟨le_rfl, zero_le_one⟩, fun y hy ↦ ?_⟩
+    have hy0 : 0 ≤ c * y := mul_nonneg (le_of_lt hc) hy.1
+    linarith [hR y 0]
+
+private theorem isOptimalActionOn_Icc01_linear_neg (c : ℝ) (hc : 0 < c) {R : ℝ → ℝ}
+    (hR : ∀ x y, R x - R y = c * (y - x)) (x : ℝ) :
+    IsOptimalActionOn (Icc 0 1) R x ↔ x = 1 := by
+  rw [isOptimalActionOn_iff]
+  constructor
+  · rintro ⟨hx, hmin⟩
+    have h1 : c * (1 - x) ≤ 0 := by linarith [hmin 1 ⟨zero_le_one, le_rfl⟩, hR x 1]
+    have h1x : 1 - x ≤ 0 := nonpos_of_mul_nonpos_right h1 hc
+    linarith [hx.2]
+  · rintro rfl
+    refine ⟨⟨zero_le_one, le_rfl⟩, fun y hy ↦ ?_⟩
+    have hy1 : 0 ≤ c * (1 - y) := mul_nonneg (le_of_lt hc) (sub_nonneg.mpr hy.2)
+    linarith [hR y 1]
+
+private theorem isModelAveragingAction_Icc01_linear_pos (c : ℝ) (hc : 0 < c)
+    {R₁ R₂ : ℝ → ℝ} {p₁ : ℝ}
+    (hR : ∀ x y, modelAveragedLoss R₁ R₂ p₁ x - modelAveragedLoss R₁ R₂ p₁ y = c * (x - y))
+    (a : ℝ) :
+    IsModelAveragingAction (Icc 0 1) R₁ R₂ p₁ a ↔ a = 0 := by
+  have h := isOptimalActionOn_Icc01_linear_pos c hc hR a
+  simpa only [isModelAveragingAction_iff, isOptimalActionOn_iff, modelAveragedLoss_apply] using h
+
+/-- Counterexample showing that for Bayes loss-minimizing actions under asymmetric continuous
+losses with unique minimizers ($A = [0, 1]$, $R_1(a) = 2a$, $R_2(a) = 1 - a$), the maximum
+divergence $|a_{MA} - a_{MS}|$ need not occur at $p_1 = 1/2$: at $p_1 = 1/2$ both strategies
+uniquely select $0$ (distance $0$), whereas at $p_1 = 2/5$ we have $a_{MA} = 0$ and $a_{MS} = 1$
+(distance $1 > 0$). -/
+theorem counterexample_prop1_midpoint_divergence :
+    let A : Set ℝ := Icc 0 1
+    let R₁ : ℝ → ℝ := fun a ↦ 2 * a
+    let R₂ : ℝ → ℝ := fun a ↦ 1 - a
+    (∀ x, IsOptimalActionOn A R₁ x ↔ x = 0) ∧
+      (∀ x, IsOptimalActionOn A R₂ x ↔ x = 1) ∧
+      (∀ a, IsModelAveragingAction A R₁ R₂ 2⁻¹ a ↔ a = 0) ∧
+      (∀ a, IsModelSelectionAction A R₁ R₂ 2⁻¹ a ↔ a = 0) ∧
+      (∀ a, IsModelAveragingAction A R₁ R₂ (2 / 5) a ↔ a = 0) ∧
+      (∀ a, IsModelSelectionAction A R₁ R₂ (2 / 5) a ↔ a = 1) ∧
+      |(0 : ℝ) - 0| < |(0 : ℝ) - 1| := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, by norm_num⟩
+  · exact isOptimalActionOn_Icc01_linear_pos 2 (by norm_num) (fun x y ↦ by ring)
+  · exact isOptimalActionOn_Icc01_linear_neg 1 (by norm_num) (fun x y ↦ by ring)
+  · exact isModelAveragingAction_Icc01_linear_pos (1 / 2) (by norm_num)
+      (fun x y ↦ by simp only [modelAveragedLoss_apply]; ring)
+  · intro a
+    rw [isModelSelectionAction_of_ge le_rfl]
+    exact isOptimalActionOn_Icc01_linear_pos 2 (by norm_num) (fun x y ↦ by ring) a
+  · exact isModelAveragingAction_Icc01_linear_pos (1 / 5) (by norm_num)
+      (fun x y ↦ by simp only [modelAveragedLoss_apply]; ring)
+  · intro a
+    rw [isModelSelectionAction_of_lt (by norm_num)]
+    exact isOptimalActionOn_Icc01_linear_neg 1 (by norm_num) (fun x y ↦ by ring) a
 
 end ExtremeCertainty
 
@@ -455,6 +524,25 @@ theorem unimodal_modelAveraging_dist_le {A : Set ℝ} {R₁ R₂ : ℝ → ℝ} 
     rw [abs_of_nonneg (sub_nonneg.mpr hge)]
     constructor <;> linarith
 
+/-- Proposition 2 (`BivariateCausalDecisions.tex:268-270`, $\varepsilon$-form) for unimodal
+losses: if $|a^*_1 - a^*_2| \le \varepsilon$, then $|a_{MA} - a_{MS}| \le \varepsilon$. -/
+theorem unimodal_modelAveraging_dist_le_eps {A : Set ℝ} {R₁ R₂ : ℝ → ℝ}
+    {a₁ a₂ p₁ ε a_MA a_MS : ℝ}
+    (ha₁ : a₁ ∈ A) (ha₂ : a₂ ∈ A)
+    (hanti₁ : AntitoneOn R₁ (A ∩ Iic a₁)) (hmono₁ : MonotoneOn R₁ (A ∩ Ici a₁))
+    (hstrict₁ : ∀ x ∈ A, x ≠ a₁ → R₁ a₁ < R₁ x)
+    (hanti₂ : AntitoneOn R₂ (A ∩ Iic a₂)) (hmono₂ : MonotoneOn R₂ (A ∩ Ici a₂))
+    (hstrict₂ : ∀ x ∈ A, x ≠ a₂ → R₂ a₂ < R₂ x)
+    (hp₀ : 0 ≤ p₁) (hp₁ : p₁ ≤ 1)
+    (hMA : IsModelAveragingAction A R₁ R₂ p₁ a_MA)
+    (hMS : IsModelSelectionAction A R₁ R₂ p₁ a_MS)
+    (hε : |a₁ - a₂| ≤ ε) :
+    |a_MA - a_MS| ≤ ε :=
+  le_trans
+    (unimodal_modelAveraging_dist_le ha₁ ha₂ hanti₁ hmono₁ hstrict₁ hanti₂ hmono₂ hstrict₂
+      hp₀ hp₁ hMA hMS)
+    hε
+
 private noncomputable def prop2Loss₁ (a : ℝ) : ℝ :=
   if a ≤ -(1 / 20 : ℝ) then -(a + 1 / 20)
   else if a ≤ 1 / 20 then 100 * (a + 1 / 20)
@@ -561,6 +649,7 @@ section LossSensitivity
 /-- A loss function $L : \mathbb{R} \to \mathbb{R}$ is $\kappa$-sensitive on action set
 $A \subseteq \mathbb{R}$ if for all $a_1, a_2 \in A$ and $\delta \ge 0$ with
 $\delta \le |a_1 - a_2|$, $|L(a_1) - L(a_2)| \ge \kappa \delta$. -/
+@[nolint defsWithUnderscore]
 def IsKappaSensitive (A : Set ℝ) (L : ℝ → ℝ) (κ : ℝ) : Prop :=
   ∀ a₁ ∈ A, ∀ a₂ ∈ A, ∀ δ ≥ 0, δ ≤ |a₁ - a₂| → κ * δ ≤ |L a₁ - L a₂|
 
@@ -616,6 +705,33 @@ theorem counterexample_prop3 :
   · norm_num [modelAveragedLoss_apply]
   · norm_num
 
+/-- Strengthening of `counterexample_prop3`: on $A = [0, 1]$ with $L_1(a) = a$,
+$L_2(a) = 1 - a$, and $p_1 = 3/5$, $a_{MS} = 0$ and $a_{MA} = 0$ are the unique model-selection
+and Bayes model-averaging actions, and even under convex action averaging
+$a'_{MA} = p_1 a^*_1 + (1 - p_1) a^*_2 = 2/5$, the expected loss reduction is strictly negative
+($-2/25 < 0 < 4/25$). -/
+theorem counterexample_prop3_unique_and_actionAveraging :
+    let A : Set ℝ := Icc 0 1
+    let L₁ : ℝ → ℝ := fun a ↦ a
+    let L₂ : ℝ → ℝ := fun a ↦ 1 - a
+    let p₁ : ℝ := 3 / 5
+    (∀ a, IsModelSelectionAction A L₁ L₂ p₁ a ↔ a = 0) ∧
+      (∀ a, IsModelAveragingAction A L₁ L₂ p₁ a ↔ a = 0) ∧
+      modelAveragedLoss L₁ L₂ p₁ 0 -
+          modelAveragedLoss L₁ L₂ p₁ (p₁ * 0 + (1 - p₁) * 1) < 0 ∧
+      modelAveragedLoss L₁ L₂ p₁ 0 -
+          modelAveragedLoss L₁ L₂ p₁ (p₁ * 0 + (1 - p₁) * 1) <
+        1 * |(0 : ℝ) - 1| * min p₁ (1 - p₁) * (1 - p₁) := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro a
+    rw [isModelSelectionAction_of_ge (by norm_num)]
+    exact isOptimalActionOn_Icc01_linear_pos 1 one_pos (fun x y ↦ by ring) a
+  · exact isModelAveragingAction_Icc01_linear_pos (1 / 5) (by norm_num)
+      (fun x y ↦ by simp only [modelAveragedLoss_apply]; ring)
+  · norm_num [modelAveragedLoss_apply]
+  · norm_num
+
 /-- Under posterior structure distribution $(p_1, 1 - p_1)$, any model-averaging action $a_{MA}$
 achieves posterior expected loss no greater than any feasible action $a_{MS} \in A$. -/
 theorem modelAveragedLoss_le_of_isModelAveragingAction {𝒜 : Type*} {A : Set 𝒜}
@@ -629,7 +745,7 @@ theorem modelAveragedLoss_le_of_isModelAveragingAction {𝒜 : Type*} {A : Set �
 
 end LossSensitivity
 
-/-! ### Examples 1 & 2 and Quadratic Comparative Statics (`\label{ex:treatment_decision}`,
+/-! ### Examples 1 & 2 and Quadratic Comparative Statics (`BivariateCausalDecisions.tex:164-186`,
 Sections 6.4–6.5) -/
 
 section ExamplesAndQuadratic
@@ -637,6 +753,7 @@ section ExamplesAndQuadratic
 /-- Cost-benefit loss function
 $L(a, \mathcal{G}_i, \boldsymbol{\theta}_i) = c \cdot a - b \cdot \mathrm{ATE}_i \cdot a +
 \eta_i \cdot a$ for binary treatment decision $a \in \{0, 1\}$. -/
+@[nolint defsWithUnderscore]
 def treatmentLoss (c b ate η a : ℝ) : ℝ :=
   c * a - b * ate * a + η * a
 
@@ -681,6 +798,7 @@ theorem isOptimalActionOn_binary_treatment_zero (c b ate η : ℝ) :
 $L(a, \mathcal{G}_i, \boldsymbol{\theta}_i) = \frac{1}{2}(\tau_i(x + a) - Y^*)^2 + \lambda a^2$
 for causal effect function $\tau_i$, baseline $x$, target outcome $Y^*$, and action cost
 $\lambda \ge 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def continuousInterventionLoss (τ : ℝ → ℝ) (YStar lam x a : ℝ) : ℝ :=
   (1 / 2) * (τ (x + a) - YStar) ^ 2 + lam * a ^ 2
 
@@ -693,6 +811,7 @@ theorem continuousInterventionLoss_apply (τ : ℝ → ℝ) (YStar lam x a : ℝ
 /-- Quadratic marginal-effect intervention loss
 $L(a) = \frac{1}{2}(E - a)^2 + \lambda a^2$ aligning action $a \in \mathbb{R}$ with marginal
 causal effect $E$ under quadratic action penalty $\lambda \ge 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadraticInterventionLoss (E lam a : ℝ) : ℝ :=
   (1 / 2) * (E - a) ^ 2 + lam * a ^ 2
 
@@ -817,6 +936,7 @@ theorem quadraticModelSelection_eq {E₁ lam p₁ a_MS : ℝ} (hlam : 0 ≤ lam)
 /-- Expected posterior loss difference
 $\Delta L = R_{\mathrm{MA}}(a_{MS}) - R_{\mathrm{MA}}(a_{MA})$ for the quadratic intervention
 decision problem with marginal effect $E_1$ under $\mathcal{G}_1$ and $0$ under $\mathcal{G}_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadraticExpectedLossDiff (E₁ lam p₁ : ℝ) : ℝ :=
   modelAveragedLoss (quadraticInterventionLoss E₁ lam) (quadraticInterventionLoss 0 lam) p₁
       (if 2⁻¹ ≤ p₁ then E₁ / (1 + 2 * lam) else 0) -

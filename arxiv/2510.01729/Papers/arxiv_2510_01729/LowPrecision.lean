@@ -15,8 +15,8 @@ public import Papers.arxiv_2510_01729.LowPrecisionSubsolver
 /-!
 # Algorithm 1 and Theorem 1.1: Low-Precision $\ell_p$ Regression
 
-This module formalizes Algorithm 1 (`\label{alg:main-low}`, `low-precision.tex:27-61`) and
-Theorem 1.1 (`\label{thm:low-precision}`, `intro.tex:104-112`, `omitted-proofs.tex:228-236`) of
+This module formalizes Algorithm 1 (`low-precision.tex:27-61`) and
+Theorem 1.1 (`intro.tex:104-112`, `omitted-proofs.tex:228-236`) of
 Ene–Nguyen–Vladu (`arXiv:2510.01729v1`) for $\ell_p$ regression ($p \ge 2$).
 
 ## Main declarations
@@ -42,7 +42,7 @@ namespace Papers.arxiv_2510_01729
 open Filter Finset Real Set
 open scoped BigOperators Matrix
 
-/-! ### 1. Algorithm 1 Binary Search (`\label{alg:main-low}`, `low-precision.tex:27-61`) -/
+/-! ### 1. Algorithm 1 Binary Search (`low-precision.tex:27-61`) -/
 
 section Algorithm1
 
@@ -111,7 +111,7 @@ theorem lowPrecBinaryLoop_succ (A : Matrix (Fin d) (Fin n) ℝ) (b : Fin d → �
         | .incomplete => (bestX, subs + 1, solves')
       else (bestX, subs, solves) := by rfl
 
-/-- Full Algorithm 1 (`\label{alg:main-low}`, `low-precision.tex:27-61`) for `p ≥ 2` and step
+/-- Full Algorithm 1 (`low-precision.tex:27-61`) for `p ≥ 2` and step
 accuracy `δ`, returning the approximate primal solution `x`. -/
 noncomputable def runLowPrecAlg (A : Matrix (Fin d) (Fin n) ℝ) (b : Fin d → ℝ)
     (p δ : ℝ) : Fin n → ℝ :=
@@ -302,7 +302,7 @@ private lemma lowPrecBinaryLoop_spec {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d
       exact ⟨hfeas, hU.trans (hpow_eq ▸ mul_le_mul_of_nonneg_left hL (by positivity)),
         le_rfl, Nat.le_add_right _ _, by simp⟩
 
-/-- Guarantee for literal Algorithm 1 (`\label{alg:main-low}`, `low-precision.tex:27-61`)
+/-- Guarantee for literal Algorithm 1 (`low-precision.tex:27-61`)
 for `2 < p` and `0 < δ ≤ (√5 - 1) / 2`: returns `xOut` with `A *ᵥ xOut = b`,
 `‖xOut‖_p ≤ (1 + δ) ^ 3 * min_{Ax=b} ‖x‖_p`, subproblem count bounded by
 `2 * (log (log n + 2) + log (1 / δ)) + 4`, and each subproblem calling `runSubsolver` with
@@ -469,7 +469,7 @@ private lemma quarter_le_phi_lp {ε : ℝ} (hε1 : ε ≤ 1) :
   have hrt : (2 : ℝ) < Real.sqrt 5 := Real.lt_sqrt_of_sq_lt (by norm_num)
   linarith
 
-/-- **Theorem 1.1 (`\label{thm:low-precision}`, `intro.tex:104-112`,
+/-- **Theorem 1.1 (`intro.tex:104-112`,
 `omitted-proofs.tex:228-236`)**: For every `p ≥ 2`, there exist a universal constant `C₁ > 0`
 (here `C₁ = 16`) and a constant `C₂ > 0` depending only on `p` such that for any `0 < n`,
 `0 < ε ≤ (√5 - 1) / 2`, and feasible `∃ x, A *ᵥ x = b`, Algorithm 1 with `δ = ε / 4` returns

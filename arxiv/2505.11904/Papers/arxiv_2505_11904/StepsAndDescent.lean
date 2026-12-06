@@ -16,7 +16,7 @@ public import Papers.arxiv_2505_11904.MDLObjective
 # Algorithm Steps and Monotone MDL Descent for $k^*$-Means
 
 Formalizes the four per-cycle operations of $k^*$-means (`assign`, `update`, `maybe-split`, and
-`maybe-merge`) from Section 3.2 (`\label{subsec:minimising-dl}`, Algorithms 1–3) and the monotone
+`maybe-merge`) from Section 3.2 (Algorithms 1–3) and the monotone
 MDL descent lemmas of Appendix C of Mahon and Lapata (`arXiv:2505.11904v1`).
 
 ## Main declarations
@@ -62,7 +62,7 @@ approximations in Section 3.2.1/3.2.2 and Algorithms 2–3 versus the exact MDL 
 used in Appendix C.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_11904
 
@@ -74,6 +74,7 @@ variable {κ α : Type*} [DecidableEq κ] [DecidableEq α]
 
 /-- The `Finpartition S` formed by the nonempty assignment fibers `voronoiCluster S assign c`
 for `c ∈ S.image assign`. -/
+@[expose, nolint defsWithUnderscore]
 def voronoiPartition (S : Finset κ) (assign : κ → α) : Finpartition S :=
   Finpartition.ofExistsUnique
     ((S.image assign).image (voronoiCluster S assign))
@@ -197,6 +198,7 @@ variable {κ E : Type*} [DecidableEq κ] [NormedAddCommGroup E]
 
 /-- Canonical centroid table for the cells of `voronoiPartition S assign`, assigning `μ (assign y)`
 to the cell `voronoiCluster S assign (assign y)` containing `y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def voronoiCentroidMap (assign : κ → Finset κ) (μ : Finset κ → E)
     (B : Finset κ) : E :=
   if h : B.Nonempty then μ (assign h.choose) else 0
@@ -269,7 +271,7 @@ private lemma model_add_index_cost_le {S : Finset κ} {P' P : Finpartition S}
       exact mul_le_mul_of_nonneg_left (Real.log_le_log hpos hcard_real) (Nat.cast_nonneg _)
   linarith
 
-/-- **Appendix C, Lemma 1 (`\label{lemma:assign-decreases}`, monotone part)**: at each `assign`
+/-- **Appendix C, Lemma 1 (monotone part)**: at each `assign`
 step mapping every `y ∈ S` to a nearest cluster in `P.parts`, the MDL state cost either decreases
 or remains unchanged. -/
 theorem mdlStateCost_voronoiPartition_le {d : ℕ} {m : ℝ} (hdm : 0 ≤ (d : ℝ) * m)
@@ -288,7 +290,7 @@ theorem mdlStateCost_voronoiPartition_le {d : ℕ} {m : ℝ} (hdm : 0 ≤ (d : �
       (hvor y hy (P.part y) (P.part_mem.mpr hy))
   linarith
 
-/-- **Appendix C, Lemma 1 (`\label{lemma:assign-decreases}`, strict decrease part)**: if `assign`
+/-- **Appendix C, Lemma 1 (strict decrease part)**: if `assign`
 breaks distance ties in favor of the current cluster `P.part y` and at least one point `y ∈ S`
 is reassigned (`assign y ≠ P.part y`), then the MDL state cost strictly decreases. -/
 theorem mdlStateCost_voronoiPartition_lt_of_reassigned {d : ℕ} {m : ℝ} (hdm : 0 ≤ (d : ℝ) * m)
@@ -383,6 +385,7 @@ variable {κ : Type*} [DecidableEq κ]
 
 /-- Split a cluster `A ∈ P.parts` into two nonempty disjoint subclusters `A₁, A₂` with
 `A₁ ∪ A₂ = A`, producing a valid `Finpartition S` with `P.parts.card + 1` clusters. -/
+@[expose, nolint defsWithUnderscore]
 def splitPart {S : Finset κ} (P : Finpartition S) {A A₁ A₂ : Finset κ}
     (hA : A ∈ P.parts) (h₁ : A₁.Nonempty) (h₂ : A₂.Nonempty)
     (hdisj : Disjoint A₁ A₂) (hunion : A₁ ∪ A₂ = A) : Finpartition S :=
@@ -498,6 +501,7 @@ theorem splitPart_mdlObjective_sub {E : Type*} [NormedAddCommGroup E] [InnerProd
 
 /-- Merge two distinct clusters `A₁ ≠ A₂` in `P.parts` into `A₁ ∪ A₂`, producing a valid
 `Finpartition S` with `P.parts.card - 1` clusters. -/
+@[expose, nolint defsWithUnderscore]
 def mergeParts {S : Finset κ} (P : Finpartition S) {A₁ A₂ : Finset κ}
     (h₁ : A₁ ∈ P.parts) (h₂ : A₂ ∈ P.parts) (_hne : A₁ ≠ A₂) : Finpartition S :=
   Finpartition.ofExistsUnique
@@ -601,6 +605,7 @@ theorem mergeParts_mdlObjective_sub {E : Type*} [NormedAddCommGroup E] [InnerPro
 
 /-- Valid `maybe-split` step: either leaves `P` unchanged (`P' = P`) or splits a cluster of `P`
 into two nonempty disjoint subclusters with strictly smaller `mdlObjective`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMaybeSplitStep {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (d : ℕ) (m : ℝ) (S : Finset κ) (x : κ → E) (P P' : Finpartition S) : Prop :=
   P' = P ∨ ∃ (A A₁ A₂ : Finset κ) (hA : A ∈ P.parts) (h₁ : A₁.Nonempty) (h₂ : A₂.Nonempty)
@@ -627,6 +632,7 @@ theorem IsMaybeSplitStep.mdlObjective_lt_of_ne {E : Type*} [NormedAddCommGroup E
 
 /-- Valid `maybe-merge` step: either leaves `P` unchanged (`P' = P`) or merges two distinct
 clusters of `P` with strictly smaller `mdlObjective`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMaybeMergeStep {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (d : ℕ) (m : ℝ) (S : Finset κ) (x : κ → E) (P P' : Finpartition S) : Prop :=
   P' = P ∨ ∃ (A₁ A₂ : Finset κ) (h₁ : A₁ ∈ P.parts) (h₂ : A₂ ∈ P.parts) (hne : A₁ ≠ A₂),

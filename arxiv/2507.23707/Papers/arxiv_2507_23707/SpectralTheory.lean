@@ -1304,4 +1304,8 @@ theorem maxminSINR_polyhedral_characterization [NeZero N] [NeZero K]
 
 end AffineAndMaxMinSINR
 
+attribute [nolint defsWithUnderscore]
+  IsConditionalEigenpair IsStandardInterference.conditionalEigenvector
+  IsStandardInterference.conditionalEigenvalue krauseIter IsNormCoupledPair
+
 end Papers.arxiv_2507_23707

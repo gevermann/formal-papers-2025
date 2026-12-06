@@ -32,7 +32,7 @@ domain $[0, 1)^2$:
    unit vector `unstableUnitVec`, and slope irrationality `irrational_unstableSlope`.
 2. **Local unstable leaves for Arnold's cat map**: diagonal parametrization `catDiagPoint`, leaf
    intervals `catLeafInterval z`, local unstable leaves `catLeaf z`, exact length bounds,
-   homeomorphism `catLeaf_homeomorph`, and exact Fubini/Tonelli disintegration on $[0, 1)^2$.
+   homeomorphism `catLeafHomeomorph`, and exact Fubini/Tonelli disintegration on $[0, 1)^2$.
 3. **General hyperbolic orthonormal-frame leaf disintegration**: orthonormal frame
    `(orthPerpUnitVec M, unstableUnitVec M)`, slice characterization `orthLeafSlice M z`,
    unit-Jacobian Fubini/Tonelli disintegration on $[0, 1)^2$, and `integral_orthLeafLength_eq_one`.
@@ -40,8 +40,8 @@ domain $[0, 1)^2$:
 ## Source correspondence
 
 Corresponds to the unstable foliation construction, diagonal parametrization of $W_z$, length
-estimate $\ell_z \le \sqrt{(5 - \sqrt{5})/2}$, Fubini disintegration on $\mathbb{T}^2$ (eq. `(6)`
-/ `\label{fubini}`), and general hyperbolic $\mathrm{SL}(2, \mathbb{Z})$ unstable-direction
+estimate $\ell_z \le \sqrt{(5 - \sqrt{5})/2}$, Fubini disintegration on $\mathbb{T}^2$ (Eq. (6),
+`main.tex:293-295`), and general hyperbolic $\mathrm{SL}(2, \mathbb{Z})$ unstable-direction
 discussion in Sections 1–3 of Nicholas Chiem, `arXiv:2502.18628v1`.
 
 ## Formalization Notes
@@ -50,7 +50,7 @@ See `README.md#formalization-notes` Item 2 for the diagonal foliation Jacobian c
 `catLeafFubiniConst` in `integral_fundDom_eq_catLeaf_integral`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_18628
 
@@ -65,22 +65,22 @@ def IsHyperbolicSL2Z (M : Matrix (Fin 2) (Fin 2) ℤ) : Prop :=
   M.det = 1 ∧ 2 < M.trace
 
 theorem isHyperbolicSL2Z_def (M : Matrix (Fin 2) (Fin 2) ℤ) :
-    IsHyperbolicSL2Z M ↔ M.det = 1 ∧ 2 < M.trace :=
-  Iff.rfl
+    IsHyperbolicSL2Z M ↔ M.det = 1 ∧ 2 < M.trace := by
+  exact Iff.rfl
 
 /-- Leading eigenvalue `((tr M) + √((tr M)² - 4)) / 2` of a hyperbolic `SL(2, ℤ)` matrix. -/
 noncomputable def hyperbolicEigenvalue (M : Matrix (Fin 2) (Fin 2) ℤ) : ℝ :=
   ((M.trace : ℝ) + Real.sqrt ((M.trace : ℝ) ^ 2 - 4)) / 2
 
 theorem hyperbolicEigenvalue_def (M : Matrix (Fin 2) (Fin 2) ℤ) :
-    hyperbolicEigenvalue M = ((M.trace : ℝ) + Real.sqrt ((M.trace : ℝ) ^ 2 - 4)) / 2 :=
+    hyperbolicEigenvalue M = ((M.trace : ℝ) + Real.sqrt ((M.trace : ℝ) ^ 2 - 4)) / 2 := by
   rfl
 
 /-- Leading eigenvalue `(3 + √5) / 2` of Arnold's cat map. -/
 noncomputable def catMapEigenvalue : ℝ :=
   (3 + Real.sqrt 5) / 2
 
-theorem catMapEigenvalue_def : catMapEigenvalue = (3 + Real.sqrt 5) / 2 := rfl
+theorem catMapEigenvalue_def : catMapEigenvalue = (3 + Real.sqrt 5) / 2 := by rfl
 
 theorem catMap_isHyperbolicSL2Z : IsHyperbolicSL2Z TauCeti.catMap := by
   refine ⟨TauCeti.det_catMap, ?_⟩
@@ -181,7 +181,7 @@ noncomputable def unstableVec (M : Matrix (Fin 2) (Fin 2) ℤ) : Fin 2 → ℝ :
 theorem unstableVec_def (M : Matrix (Fin 2) (Fin 2) ℤ) :
     unstableVec M =
       if M 1 0 ≠ 0 then ![hyperbolicEigenvalue M - M 1 1, M 1 0]
-      else ![M 0 1, hyperbolicEigenvalue M - M 0 0] :=
+      else ![M 0 1, hyperbolicEigenvalue M - M 0 0] := by
   rfl
 
 theorem unstableVec_eq_of_isHyperbolicSL2Z {M : Matrix (Fin 2) (Fin 2) ℤ}
@@ -271,7 +271,7 @@ noncomputable def unstableUnitVec (M : Matrix (Fin 2) (Fin 2) ℤ) : Fin 2 → �
 
 theorem unstableUnitVec_def (M : Matrix (Fin 2) (Fin 2) ℤ) :
     unstableUnitVec M =
-      (Real.sqrt ((unstableVec M 0) ^ 2 + (unstableVec M 1) ^ 2))⁻¹ • unstableVec M :=
+      (Real.sqrt ((unstableVec M 0) ^ 2 + (unstableVec M 1) ^ 2))⁻¹ • unstableVec M := by
   rfl
 
 private lemma unstableVec_norm_pos {M : Matrix (Fin 2) (Fin 2) ℤ} (hM : IsHyperbolicSL2Z M) :
@@ -574,7 +574,7 @@ noncomputable def catDiagPoint (z : ℝ) : Fin 2 → ℝ :=
   ![z / Real.sqrt 2, 1 - z / Real.sqrt 2]
 
 theorem catDiagPoint_def (z : ℝ) :
-    catDiagPoint z = ![z / Real.sqrt 2, 1 - z / Real.sqrt 2] :=
+    catDiagPoint z = ![z / Real.sqrt 2, 1 - z / Real.sqrt 2] := by
   rfl
 
 /-- Lower parameter endpoint of the cat-map local unstable leaf `W_z` in `[0, 1)²`. -/
@@ -585,7 +585,7 @@ noncomputable def catLeafStart (z : ℝ) : ℝ :=
 theorem catLeafStart_def (z : ℝ) :
     catLeafStart z =
       max (-(catDiagPoint z 0) / unstableUnitVec TauCeti.catMap 0)
-        (-(catDiagPoint z 1) / unstableUnitVec TauCeti.catMap 1) :=
+        (-(catDiagPoint z 1) / unstableUnitVec TauCeti.catMap 1) := by
   rfl
 
 /-- Upper parameter endpoint of the cat-map local unstable leaf `W_z` in `[0, 1)²`. -/
@@ -596,7 +596,7 @@ noncomputable def catLeafEnd (z : ℝ) : ℝ :=
 theorem catLeafEnd_def (z : ℝ) :
     catLeafEnd z =
       min ((1 - catDiagPoint z 0) / unstableUnitVec TauCeti.catMap 0)
-        ((1 - catDiagPoint z 1) / unstableUnitVec TauCeti.catMap 1) :=
+        ((1 - catDiagPoint z 1) / unstableUnitVec TauCeti.catMap 1) := by
   rfl
 
 /-- Parameter interval `[catLeafStart z, catLeafEnd z)` for `W_z`. -/
@@ -604,7 +604,7 @@ noncomputable def catLeafInterval (z : ℝ) : Set ℝ :=
   Set.Ico (catLeafStart z) (catLeafEnd z)
 
 theorem catLeafInterval_def (z : ℝ) :
-    catLeafInterval z = Set.Ico (catLeafStart z) (catLeafEnd z) :=
+    catLeafInterval z = Set.Ico (catLeafStart z) (catLeafEnd z) := by
   rfl
 
 /-- Local unstable leaf `W_z` in the fundamental domain `[0, 1)²`. -/
@@ -613,14 +613,14 @@ noncomputable def catLeaf (z : ℝ) : Set (Fin 2 → ℝ) :=
 
 theorem catLeaf_def (z : ℝ) :
     catLeaf z =
-      (fun s ↦ catDiagPoint z + s • unstableUnitVec TauCeti.catMap) '' catLeafInterval z :=
+      (fun s ↦ catDiagPoint z + s • unstableUnitVec TauCeti.catMap) '' catLeafInterval z := by
   rfl
 
 /-- Euclidean length of the local unstable leaf `W_z`. -/
 noncomputable def catLeafLength (z : ℝ) : ℝ :=
   catLeafEnd z - catLeafStart z
 
-theorem catLeafLength_def (z : ℝ) : catLeafLength z = catLeafEnd z - catLeafStart z := rfl
+theorem catLeafLength_def (z : ℝ) : catLeafLength z = catLeafEnd z - catLeafStart z := by rfl
 
 private lemma unstableVec_catMap_norm_sq :
     (unstableVec TauCeti.catMap 0) ^ 2 + (unstableVec TauCeti.catMap 1) ^ 2 =
@@ -763,7 +763,7 @@ private lemma catDiagPoint_add_mem_fundDom_imp {z s : ℝ}
   exact ⟨(div_pos_iff_of_pos_right hsq2).mp hz_div_pos, (div_lt_one hsq2).mp hz_div_lt⟩
 
 /-- Homeomorphism between the local unstable leaf `W_z` and `[0, catLeafLength z)`. -/
-noncomputable def catLeaf_homeomorph (z : ℝ) :
+noncomputable def catLeafHomeomorph (z : ℝ) :
     catLeaf z ≃ₜ Set.Ico (0 : ℝ) (catLeafLength z) :=
   let u := unstableUnitVec TauCeti.catMap
   have hu : u 0 ^ 2 + u 1 ^ 2 = 1 := unstableUnitVec_sq_add_sq catMap_isHyperbolicSL2Z
@@ -817,7 +817,7 @@ noncomputable def catLeafFubiniConst : ℝ :=
   (3 + Real.sqrt 5) / (2 * Real.sqrt (5 + Real.sqrt 5))
 
 theorem catLeafFubiniConst_def :
-    catLeafFubiniConst = (3 + Real.sqrt 5) / (2 * Real.sqrt (5 + Real.sqrt 5)) :=
+    catLeafFubiniConst = (3 + Real.sqrt 5) / (2 * Real.sqrt (5 + Real.sqrt 5)) := by
   rfl
 
 theorem catLeafFubiniConst_pos : 0 < catLeafFubiniConst := by
@@ -967,7 +967,7 @@ noncomputable def orthPerpUnitVec (M : Matrix (Fin 2) (Fin 2) ℤ) : Fin 2 → �
   ![-(unstableUnitVec M 1), unstableUnitVec M 0]
 
 theorem orthPerpUnitVec_def (M : Matrix (Fin 2) (Fin 2) ℤ) :
-    orthPerpUnitVec M = ![-(unstableUnitVec M 1), unstableUnitVec M 0] :=
+    orthPerpUnitVec M = ![-(unstableUnitVec M 1), unstableUnitVec M 0] := by
   rfl
 
 theorem orthPerpUnitVec_sq_add_sq {M : Matrix (Fin 2) (Fin 2) ℤ} (hM : IsHyperbolicSL2Z M) :
@@ -996,7 +996,7 @@ noncomputable def orthLeafSlice (M : Matrix (Fin 2) (Fin 2) ℤ) (z : ℝ) : Set
 
 theorem orthLeafSlice_def (M : Matrix (Fin 2) (Fin 2) ℤ) (z : ℝ) :
     orthLeafSlice M z = {s : ℝ | z • orthPerpUnitVec M + s • unstableUnitVec M ∈
-      Set.pi Set.univ fun _ : Fin 2 ↦ Set.Ico (0 : ℝ) 1} :=
+      Set.pi Set.univ fun _ : Fin 2 ↦ Set.Ico (0 : ℝ) 1} := by
   rfl
 
 /-- Infimum endpoint of the orthogonal-frame leaf slice `orthLeafSlice M z`. -/
@@ -1013,7 +1013,7 @@ theorem orthLeafStart_def (M : Matrix (Fin 2) (Fin 2) ℤ) (z : ℝ) :
         (if 0 ≤ unstableUnitVec M 0 then -(z * orthPerpUnitVec M 0) / unstableUnitVec M 0
          else (1 - z * orthPerpUnitVec M 0) / unstableUnitVec M 0)
         (if 0 ≤ unstableUnitVec M 1 then -(z * orthPerpUnitVec M 1) / unstableUnitVec M 1
-         else (1 - z * orthPerpUnitVec M 1) / unstableUnitVec M 1) :=
+         else (1 - z * orthPerpUnitVec M 1) / unstableUnitVec M 1) := by
   rfl
 
 /-- Supremum endpoint of the orthogonal-frame leaf slice `orthLeafSlice M z`. -/
@@ -1030,7 +1030,7 @@ theorem orthLeafEnd_def (M : Matrix (Fin 2) (Fin 2) ℤ) (z : ℝ) :
         (if 0 ≤ unstableUnitVec M 0 then (1 - z * orthPerpUnitVec M 0) / unstableUnitVec M 0
          else -(z * orthPerpUnitVec M 0) / unstableUnitVec M 0)
         (if 0 ≤ unstableUnitVec M 1 then (1 - z * orthPerpUnitVec M 1) / unstableUnitVec M 1
-         else -(z * orthPerpUnitVec M 1) / unstableUnitVec M 1) :=
+         else -(z * orthPerpUnitVec M 1) / unstableUnitVec M 1) := by
   rfl
 
 /-- Euclidean length (1D Lebesgue measure) of the leaf slice `orthLeafSlice M z`. -/
@@ -1038,7 +1038,7 @@ noncomputable def orthLeafLength (M : Matrix (Fin 2) (Fin 2) ℤ) (z : ℝ) : �
   (volume (orthLeafSlice M z)).toReal
 
 theorem orthLeafLength_def (M : Matrix (Fin 2) (Fin 2) ℤ) (z : ℝ) :
-    orthLeafLength M z = (volume (orthLeafSlice M z)).toReal :=
+    orthLeafLength M z = (volume (orthLeafSlice M z)).toReal := by
   rfl
 
 private lemma mem_Ico_coord_of_Ioo {u w z s : ℝ} (hu : u ≠ 0)

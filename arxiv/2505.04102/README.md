@@ -41,10 +41,10 @@ source `Tseng_QVI_L.Altangerel_May.tex` (`\end{document}` at line 481).
     `Optimization.existsUnique_isQuasiVariationalInequalitySol_of_lt_inv_cond`, and
     [`remark2_existsUnique_qvi`](Papers/arxiv_2505_04102/Preliminaries.lean).
 
-### 2. Unsatisfiable step-size condition and Lyapunov factor in Theorem 3.2
+### 2. Unsatisfiable step-size condition, Lyapunov factor, and scaling sign in Theorem 3.2 and Remark 3
 
 - **Source location**: Section 3 (`Dynamical system of the Tseng type`), Theorem 3.2 (lines
-  211–241) in `Tseng_QVI_L.Altangerel_May.tex` (`arXiv:2505.04102v1`).
+  211–241) and Remark 3 (lines 243–249) in `Tseng_QVI_L.Altangerel_May.tex` (`arXiv:2505.04102v1`).
 - **Discrepancies**:
   1. Theorem 3.2 (line 213) assumes $(1 + \lambda L)(1 + \theta) < 2$, where
      $\theta = l + \sqrt{1 - 2\lambda\rho + \lambda^2 L^2}$. On every nontrivial Hilbert space,
@@ -57,16 +57,28 @@ source `Tseng_QVI_L.Altangerel_May.tex` (`\end{document}` at line 481).
      instead of $2c V(t)$, and line 240 deduces norm decay $e^{\Lambda t}$ from
      $V(t) \le V_0 e^{\Lambda t}$ (which gives $e^{(\Lambda / 2) t}$). Also line 236 prints
      $\sqrt{1 - \lambda\rho + \lambda^2 L^2}$ in place of $\sqrt{1 - 2\lambda\rho + \lambda^2 L^2}$.
+  3. Remark 3 (lines 243–249) states convergence for the time-rescaled system
+     $\dot{x}(t) = \alpha(t) f(x(t))$ assuming $\alpha \in C([0, +\infty))$ and
+     $\int_{t_0}^\infty \alpha(t)\,dt = +\infty$, without explicitly stating $\alpha(t) \ge 0$ on
+     $[0, \infty)$. Nonnegativity $\alpha(t) \ge 0$ is necessary for the rescaled Lyapunov
+     dissipation inequality $\dot{V}(t) \le -2 c \alpha(t) V(t)$ (negative $\alpha(t)$ reverses the
+     sign of $\alpha(t)\langle x - x^*, f(x)\rangle$ and permits faster-than-bound growth), and is
+     included as `hα_nonneg : ∀ t ∈ Set.Ici (0 : ℝ), 0 ≤ α t` in
+     [`remark3_rescaled_tseng_converges`](Papers/arxiv_2505_04102/DynamicalSystem.lean).
 - **Lean 4 counterexample and amended statement (Lean)**:
   - Unsatisfiability: [`two_le_one_add_mul_one_add_thetaConst`](Papers/arxiv_2505_04102/Preliminaries.lean)
     and [`thm32_hyp_unsatisfiable`](Papers/arxiv_2505_04102/DynamicalSystem.lean)
     prove $\neg ((1 + \lambda L)(1 + \theta) < 2)$ on every `[Nontrivial H]`.
-  - Amended statement and witness: [`thm32_inner_tsengField_le`](Papers/arxiv_2505_04102/DynamicalSystem.lean),
+  - Amended statements and witness: [`thm32_inner_tsengField_le`](Papers/arxiv_2505_04102/DynamicalSystem.lean),
     [`thm32_exp_converges`](Papers/arxiv_2505_04102/DynamicalSystem.lean),
     [`thm32_exponentiallyStable`](Papers/arxiv_2505_04102/DynamicalSystem.lean),
-    and [`thm32_stable`](Papers/arxiv_2505_04102/DynamicalSystem.lean)
-    establish global exponential decay and stability under $0 < \lambda L < 1$ and positivity of
-    `tsengContDecayRate L ρ l λ`, inhabited on `EuclideanSpace ℝ (Fin 2)` in
+    [`thm32_stable`](Papers/arxiv_2505_04102/DynamicalSystem.lean), and
+    [`remark3_rescaled_tseng_converges`](Papers/arxiv_2505_04102/DynamicalSystem.lean)
+    establish unique existence of the QVI solution (derived directly from
+    `0 < tsengContDecayRate L ρ l λ`), global exponential/time-rescaled decay and stability under
+    $0 < \lambda L < 1$, and (in Remark 3) unique existence and universal convergence across all
+    forward global ODE solutions on `[0, ∞)` when `0 ≤ α t`, inhabited on
+    `EuclideanSpace ℝ (Fin 2)` in
     [`thm32_nontrivial_witness`](Papers/arxiv_2505_04102/DynamicalSystem.lean).
 
 ### 3. Unsatisfiable step-size conditions and algebra typos in Theorem 4.1, Remark 5, and Proposition 2
@@ -98,7 +110,8 @@ source `Tseng_QVI_L.Altangerel_May.tex` (`\end{document}` at line 481).
     [`prop2_linear_convergence`](Papers/arxiv_2505_04102/DiscreteAlgorithm.lean),
     [`thm41_nontrivial_witness`](Papers/arxiv_2505_04102/DiscreteAlgorithm.lean),
     and [`prop2_nontrivial_witness`](Papers/arxiv_2505_04102/DiscreteAlgorithm.lean)
-    prove linear convergence under $0 < \lambda L < 1$ and `tsengDiscRate L ρ l λ < 1`.
+    establish unique existence of the QVI solution (derived directly from `tsengDiscRate < 1`)
+    and linear convergence under $0 < \lambda L < 1$ and `tsengDiscRate L ρ l λ < 1`.
 
 ### 4. Typographical and threshold notes in Example 1
 
@@ -149,7 +162,6 @@ source `Tseng_QVI_L.Altangerel_May.tex` (`\end{document}` at line 481).
 
 | Source section | Lean module | Main results formalized |
 |:--- |:--- |:--- |
-| Sections 1–4 umbrella | [`Papers/arxiv_2505_04102.lean`](Papers/arxiv_2505_04102/) | Re-exports all paper modules under `Papers.arxiv_2505_04102` |
 | Reusable QVI theory | [`PaperLib/Optimization/QuasiVariationalInequality.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/QuasiVariationalInequality.lean) | `Optimization.IsQuasiVariationalInequalitySol`, `Optimization.hilbertProjection_vadd`, `Optimization.norm_hilbertProjection_vadd_sub_le`, `Optimization.existsUnique_isQuasiVariationalInequalitySol`, `Optimization.existsUnique_isQuasiVariationalInequalitySol_of_lt_inv_cond` |
 | Section 2 (`Preliminaries`) | [`Preliminaries.lean`](Papers/arxiv_2505_04102/Preliminaries.lean) | `(QVI)`, Remark 1, `(VI)`, Definition 1, Proposition 1 & Remark 2 (strict Noor–Oettli and Nesterov–Scrimali unique existence + closed-endpoint counterexamples), Lemmas 2.1–2.3, algebraic lower bound `two_le_one_add_mul_one_add_thetaConst` |
 | Section 3 (`Dynamical system of the Tseng type`) | [`DynamicalSystem.lean`](Papers/arxiv_2505_04102/DynamicalSystem.lean) | Definition 2 (`IsEquilibrium`, `IsStableEquilibrium`, `IsExponentiallyStableEquilibrium`), `tsengField` (`(6)`), Theorem 3.1 (Lipschitzness `(7)`, global uniqueness on `ℝ` and `[0, ∞)`), Theorem 3.2 (unsatisfiability + repaired exponential stability/convergence + `Fin 2` witness), Remark 3 (time-rescaled system) |

@@ -38,6 +38,13 @@ The following discrepancies were identified when formalizing Lele Liu and Bo Nin
 
 - In Case 1 of the proof of `Lemma:Main` (Section 5, when $\delta = n - 2$ and $2m = n^2 - n - 2$), the preprint writes the degree counts as $4$ vertices of degree $n - 2$ and $n - 4$ vertices of degree $n - 1$. By the handshaking identity $k(n - 2) + (n - k)(n - 1) = n^2 - n - k$, the exact counts are $k = 2$ vertices of degree $n - 2$ and $n - 2$ vertices of degree $n - 1$. The theorem statement of `Lemma:Main` holds verbatim and is proved in `lemma_main` ([TechnicalLemmas.lean](Papers/arxiv_2510_26410/TechnicalLemmas.lean)).
 
+### 5. Implicit Nonemptiness in Weighted Chromatic Bounds (`coro:weighted-Edwards-Elphick`, `coro:weighted-Cvetkovic`, Lines 476–491)
+
+- **Source statements**: Corollaries 2.8 (`coro:weighted-Edwards-Elphick`, lines 476–481) and 2.9 (`coro:weighted-Cvetkovic`, lines 485–491) state $\chi(G) \geq 1 + \frac{\lambda(G)^2}{\|A(G)\|_F^2 - \lambda(G)^2}$ and $\chi(G) \geq 1 + \frac{\lambda(G)}{n - \lambda(G)}$ without explicitly writing $n \geq 1$.
+- **Note**: On the empty graph ($V = \emptyset$, $n = 0$), $\chi(G) = 0$, whereas the totalized left-hand side evaluates to $1 + 0 / 0 = 1$, making $1 \leq 0$ false.
+- **Formal counterexample**: `erratum_empty_vertex_set_chromatic_counterexample` in [ExamplesAndErrata.lean](Papers/arxiv_2510_26410/ExamplesAndErrata.lean) verifies both failures on `Empty`.
+- **Formalized statement**: `coro_weighted_edwards_elphick` and `coro_weighted_cvetkovic` in [MainSpectralTuran.lean](Papers/arxiv_2510_26410/MainSpectralTuran.lean) make the standing nonemptiness hypothesis `[Nonempty V]` explicit.
+
 ## Source & Attribution
 
 - **Title**: *A new spectral Turán theorem for weighted graphs and consequences*
@@ -55,6 +62,7 @@ All definitions, intermediate lemmas, propositions, theorems, corollaries, Remar
 Where equality characterizations or proof deductions in the preprint omit hypotheses or overconstrain disconnected/pendant supports, the amended statements are proved faithfully in Lean and documented with compiling counterexamples in `## Formalization Notes`. Specifically:
 
 - `thm:main`, `coro:Liu-Ning-26`, and `coro:spectral-vertex-degree-localized` add the non-edgeless assumption `G.edgeFinset.Nonempty`, and `thm:main` adds nonvanishing edge weights `∀ u v, G.Adj u v → w u v ≠ 0`.
+- `coro:weighted-Edwards-Elphick` and `coro:weighted-Cvetkovic` make explicit `[Nonempty V]`.
 - `lem:generalized-MS-inequality` and `coro:weighted-MS-inequality` characterize equality on `supp(x)` via an arbitrary `r ≥ 2` matching all local clique numbers on `supp(x)` rather than `ω(G)`, and `coro:weighted-MS-inequality` is proved directly rather than via `cl(e) ≤ min{cl(u), cl(v)}`.
 - Theorem 1.4 (`thm:spectral-localized-Turan-vertex`) and Corollary 2.7 (`coro:spectral-localized-Turan-vertex`) state the same localized Wilf result in Sections 1 and 2 and share `thm_spectral_localized_turan_vertex_le` and `thm_spectral_localized_turan_vertex_eq_iff`.
 - In Section 1, motivating Problem 1.1 (`problem-1`) is answered affirmatively by Theorem 1.1 (`thm_main_le`) together with Corollary 2.1 (`coro_bradac_2022`).
@@ -63,7 +71,6 @@ Where equality characterizations or proof deductions in the preprint omit hypoth
 
 | Module | Contents |
 |:--- |:--- |
-| [Papers/arxiv_2510_26410.lean](Papers/arxiv_2510_26410/) | Umbrella module re-exporting all submodules |
 | [Defs.lean](Papers/arxiv_2510_26410/Defs.lean) | Weighted spectral radius, Frobenius norm, Rayleigh and edge-incidence identities, clique factors (`edgeCliqueFactor`, `vertexCliqueFactor`), clique weight matrices (`vertexCliqueWeightMatrix`, `edgeCliqueWeightMatrix`), `IsSimplexVec` |
 | [MultipartiteDefs.lean](Papers/arxiv_2510_26410/MultipartiteDefs.lean) | `IsCompleteMultipartiteOn`, `IsRegularCompleteMultipartite`, `IsWeightedTuranExtremal`, `partVec`/`complPartVec`, and bridges to `LocalClique`, `SpectralTuran`, and `completeEquipartiteGraph` |
 | [InverseCliqueBounds.lean](Papers/arxiv_2510_26410/InverseCliqueBounds.lean) | Property P (`HasExternalCliqueNeighbor`, `lem_property_p`) and inverse-clique edge sum lower bounds (`thm_lowerbound_ce_minor`, `thm_lowerbound_ce_components`, `thm_lowerbound_ce_connected`, `thm_lowerbound_ce`) |

@@ -20,20 +20,19 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Verification on the First-Order Periodic Piecewise-Constant Problem (Section 4.3)
 
-Formalizes Section 4.3 of `arXiv:2501.11652v2`: Problems `\label{comprobar}` and
-`\label{comprobar2}`, Green's functions `G_m` and `H_{m, M}`, existence/uniqueness for `T ∈ (0,
-1]`, Proposition 4.6,
+Formalizes Section 4.3 of `arXiv:2501.11652v2`: Problems (4.13) and (4.14),
+Green's functions `G_m` and `H_{m, M}`, existence/uniqueness for `T ∈ (0, 1]`, Proposition 4.6,
 Remark 4.7, Proposition 4.8, Lemma 4.9, `qSimple`
 and fixed-point `T̄_m^0` analysis, constant-sign characterizations, and Lemma 4.3. Also
 instantiates `IsGreenKernelFor`, `IsGreenFunctionOn`, and the
 `IsIntervalNonlocalBVPSol` bridge on `simpleGreen` and `simplePieceGreen`.
 
-## Formalization Notes and scope notes
+## Formalization Notes
 
 - Remark 4.7 (L911–913) claims Proposition 4.6 holds for all `T > 0`,
-  whereas for `T > 1` `\eqref{ehm}` violates Proposition 4.6(3) when `[t] ≠ 0`
+  whereas for `T > 1` Eq. (4.17) violates Proposition 4.6(3) when `[t] ≠ 0`
   (`simplePieceGreen_remark911_discrepancy`).
-- Proposition 4.8 (`\label{simetriafacil}`, L919) prints `\hat{J} × \hat{J}` instead of
+- Proposition 4.8 (L919) prints `\hat{J} × \hat{J}` instead of
   `I × I`; the proof (L946) uses `I = [0, T]`, and `simplePieceGreen_symm` holds for all
   `0 < T`, `t ≠ s`.
 - At `M = m / (exp (-m * T) - 1)` (or `-1 / T` for `m = 0`), `simplePieceGreen` is negative
@@ -50,7 +49,7 @@ namespace Papers.arxiv_2501_11652
 
 public section
 
-/-! ### Auxiliary problem `\label{comprobar2}` and Green's function `G_m` -/
+/-! ### Auxiliary problem (4.14) and Green's function `G_m` -/
 
 /-- Solution of the first-order periodic ODE `v'(t) + m v(t) = σ(t)` a.e. on `[0, T]`,
 `v(0) = v(T)`, `v ∈ AC([0, T])`. -/
@@ -413,7 +412,7 @@ theorem integral_simpleGreen_eq_inv {T m t : ℝ} (hT : 0 < T) (hm : m ≠ 0) (h
   obtain ⟨v, _, hv_int, hv_uniq⟩ := existsUnique_isSimpleSolution hT hm (integrableOn_const_Icc 1)
   simpa only [mul_one] using ((hv_uniq _ hsol ht).trans (hv_int t ht)).symm
 
-/-! ### Piecewise-constant problem `\label{comprobar}` and explicit kernel `H_{m, M}` -/
+/-! ### Piecewise-constant problem (4.13) and explicit kernel `H_{m, M}` -/
 
 /-- Solution of the first-order periodic piecewise-constant BVP:
 `v'(t) + m v(t) + M v([t]) = σ(t)` a.e. on `[0, T]`, `v(0) = v(T)`, `v ∈ AC([0, T])`. -/
@@ -1063,25 +1062,19 @@ theorem simpleFixedPointOpZero_eq_fixedPointOpZero {T : ℝ} (hT : 0 ≤ T) (G H
       fixedPointOpZero T (fun x r ↦ if 0 ≤ r then G x r else 0) H t s := by
   rw [simpleFixedPointOpZero_def, fixedPointOpZero_def, ite_eq_left_iff.mpr fun h ↦ absurd hs h]
   congr 1
-  have hneg_ae : ∀ᵐ r, r ∈ uIoc (-T) 0 →
-      (0 : ℝ) = (if 0 ≤ r then G t r else 0) * H (truncZero r) s := by
-    filter_upwards [ae_ne 0] with r hr0 hr; rw [uIoc_of_le (by linarith)] at hr
-    simp only [not_le.mpr (lt_of_le_of_ne hr.2 hr0), ↓reduceIte, zero_mul]
-  have hi1 : IntervalIntegrable (fun r ↦ (if 0 ≤ r then G t r else 0) * H (truncZero r) s)
-      volume (-T) 0 := (intervalIntegrable_const :
-    IntervalIntegrable (fun _ : ℝ ↦ (0 : ℝ)) volume (-T) 0).congr_ae
-    ((ae_restrict_iff' measurableSet_uIoc).mpr hneg_ae)
-  have hpos_congr : EqOn (fun r ↦ (if 0 ≤ r then G t r else 0) * H (truncZero r) s)
-      (fun r ↦ G t r * H (truncZero r) s) (uIcc 0 T) := fun r hr ↦ by
-    rw [uIcc_of_le hT] at hr; simp only [hr.1, ↓reduceIte]
-  by_cases hi2 : IntervalIntegrable (fun r ↦ G t r * H (truncZero r) s) volume 0 T
-  · rw [← intervalIntegral.integral_add_adjacent_intervals hi1
-      (hi2.congr (hpos_congr.mono uIoc_subset_uIcc).symm),
-      intervalIntegral.integral_congr_ae (hneg_ae.mono fun _ h hx ↦ (h hx).symm),
-      intervalIntegral.integral_zero, zero_add, intervalIntegral.integral_congr hpos_congr]
-  · rw [intervalIntegral.integral_undef fun h ↦ hi2 ((h.mono_set
-      (uIcc_subset_uIcc (by simp [hT]) right_mem_uIcc)).congr (hpos_congr.mono uIoc_subset_uIcc)),
-      intervalIntegral.integral_undef hi2]
+  rw [intervalIntegral.integral_of_le hT, intervalIntegral.integral_of_le (by linarith)]
+  have hcongr : ∀ᵐ r, r ∈ Ioc (-T) T →
+      (Ioc 0 T).indicator (fun r ↦ G t r * H (truncZero r) s) r =
+        (if 0 ≤ r then G t r else 0) * H (truncZero r) s := by
+    filter_upwards [ae_ne 0] with r hr0 hr
+    rcases lt_or_gt_of_ne hr0 with hlt | hgt
+    · have hnotin : r ∉ Ioc 0 T := fun h ↦ absurd h.1 hlt.not_gt
+      simp [hnotin, hlt.not_ge]
+    · have hin : r ∈ Ioc 0 T := ⟨hgt, hr.2⟩
+      simp [hin, hgt.le]
+  rw [← setIntegral_congr_ae measurableSet_Ioc hcongr,
+    setIntegral_indicator measurableSet_Ioc,
+    inter_eq_right.mpr (Ioc_subset_Ioc_left (by linarith))]
 
 /-- Evaluation of `simpleFixedPointOpZero` on `0 ≤ t ≤ s ≤ T`: equals `exp(-m t) (m + M₀)`. -/
 theorem simpleFixedPointOpZero_eq_exp_mul {T m M₀ t s : ℝ} (hT : 0 < T) (hT1 : T ≤ 1)

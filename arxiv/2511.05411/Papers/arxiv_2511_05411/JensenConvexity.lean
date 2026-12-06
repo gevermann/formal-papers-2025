@@ -12,9 +12,11 @@ Modifications: mathematical statements and proofs translated and formalized in L
 no endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.QuasiArithmeticMean.Basic
 public import PaperLib.Analysis.QuasiArithmeticMean.SmoothnessNecessity
-public import Papers.arxiv_2511_05411.MinkowskiHolder
+public import Papers.arxiv_2511_05411.Preliminaries
 
+import Papers.arxiv_2511_05411.MinkowskiHolder
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -59,19 +61,27 @@ Matkowski–Páles–Pasteczka second-order smoothness characterization
   five equivalent conditions of `jensen_genQuasiArithMean_tfae`.
 - `jensen_sqrt_not_convex_witness`: square-root witness $f(x) = \sqrt{x}$ on $(0, \infty)$
   violating all five equivalent conditions of `jensen_genQuasiArithMean_tfae`.
+- `cor_jens_not_open_counterexample`: sharpness counterexample on $I = [0, 1]$ showing that
+  Corollary 3.5 (`(c) ⇒ (d)`) fails without the open-interval hypothesis.
 
 ## Source correspondence
 
 - `PalPas25-HolMin.tex` (`arXiv:2511.05411v1`):
-  - Section 3, `\Cor{Jens}` (`\label{CJens}`, lines 591–626): `jensenPsi`,
-    `jensen_genQuasiArithMean_tfae`.
+  - Section 3, Corollary 3.5 (lines 591–626): `jensenPsi`,
+    `jensen_genQuasiArithMean_tfae`, `cor_jens_not_open_counterexample`.
 
 ## Formalization Notes
 
-None.
+- Corollary 3.5 (lines 591–626) omits the word "open" for the interval $I$, while
+  its proof (`PalPas25-HolMin.tex:619–623`) invokes Theorems 3.1 and 3.2 (which assume open
+  intervals) and branch (e) requires $C^2$ differentiability on an open interval $I$. Moreover, on
+  the closed interval $I = [0, 1]$, taking $f(x) = x$ for $x < 1$ and $f(1) = 2$ satisfies the
+  two-variable Jensen convexity inequality `(c)` everywhere on $I$, yet $f$ is discontinuous at $1$
+  (`cor_jens_not_open_counterexample`). Thus `jensen_genQuasiArithMean_tfae` explicitly includes
+  `(hI : IsOpen I)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_05411
 
@@ -94,7 +104,7 @@ private lemma tfae_five {p₁ p₂ p₃ p₄ p₅ : Prop} (h₁₂ : p₁ → p�
 /-- Transformed midpoint functional $\Psi(u) = f((f^{-1}(u_0) + f^{-1}(u_1)) / 2)$ associated with
 the Jensen convexity characterization of generalized quasi-arithmetic means on an order-connected
 set `I ⊆ ℝ`. -/
-noncomputable def jensenPsi {I : Set ℝ} [Nonempty I] [I.OrdConnected] (f : I → ℝ)
+@[expose] noncomputable def jensenPsi {I : Set ℝ} [Nonempty I] [I.OrdConnected] (f : I → ℝ)
     (u : Fin 2 → ℝ) : ℝ :=
   f (intervalMidpointMap (fun j ↦ Function.invFun f (u j)))
 
@@ -396,6 +406,138 @@ theorem jensen_sqrt_not_convex_witness :
     fun hc ↦ hnot_d ((htfae.out 3 4).mp hc),
     hnot_d,
     fun he ↦ hnot_d ((htfae.out 5 4).mp he)⟩
+
+/-- Sharpness of `hI : IsOpen I` in `jensen_genQuasiArithMean_tfae`: on the closed interval
+$I = [0, 1]$, taking $f(x) = x$ for $x < 1$ and $f(1) = 2$ yields a strictly increasing generator
+satisfying the two-variable Jensen convexity inequality `(c)` everywhere on $I$, yet $f$ is not
+continuous. -/
+theorem cor_jens_not_open_counterexample :
+    let I : Set ℝ := Set.Icc 0 1
+    let f : I → ℝ := fun x ↦ if (x : ℝ) < 1 then (x : ℝ) else 2
+    StrictMono f ∧
+      (∀ x₁ x₂ y₁ y₂ : I,
+        (genQuasiArithMean f 2 ![intervalMidpointMap ![x₁, y₁], intervalMidpointMap ![x₂, y₂]] :
+            ℝ) ≤
+          ((genQuasiArithMean f 2 ![x₁, x₂] : ℝ) + (genQuasiArithMean f 2 ![y₁, y₂] : ℝ)) / 2) ∧
+      ¬ Continuous f := by
+  let I : Set ℝ := Set.Icc 0 1
+  let f : I → ℝ := fun x ↦ if (x : ℝ) < 1 then (x : ℝ) else 2
+  have hf : StrictMono f := by
+    intro x y hxy
+    have hy1 : (y : ℝ) ≤ 1 := y.2.2
+    have hxy' : (x : ℝ) < (y : ℝ) := hxy
+    dsimp only [f]
+    split_ifs <;> linarith
+  have hmean_val : ∀ a b : I,
+      (genQuasiArithMean f 2 ![a, b] : ℝ) =
+        if (a : ℝ) = 1 ∨ (b : ℝ) = 1 then 1 else ((a : ℝ) + (b : ℝ)) / 2 := by
+    intro a b
+    have ha0 : 0 ≤ (a : ℝ) := a.2.1
+    have ha1 : (a : ℝ) ≤ 1 := a.2.2
+    have hb0 : 0 ≤ (b : ℝ) := b.2.1
+    have hb1 : (b : ℝ) ≤ 1 := b.2.2
+    have hu : (∑ i : Fin 2, f (![a, b] i)) / (2 : ℝ) ∈ convexHull ℝ (Set.range f) :=
+      avg_mem_convexHull_range f zero_lt_two ![a, b]
+    have hsum : (∑ i : Fin 2, f (![a, b] i)) / (2 : ℝ) = (f a + f b) / 2 := by
+      simp [Fin.sum_univ_two]
+    split_ifs with h1
+    · have havg_ge : 1 ≤ (f a + f b) / 2 := by
+        dsimp only [f]
+        rcases h1 with ha_eq | hb_eq
+        · rw [ite_eq_right (by linarith)]
+          split_ifs <;> linarith
+        · rw [ite_eq_right (by linarith : ¬ (b : ℝ) < 1)]
+          split_ifs <;> linarith
+      have hle1 : (genQuasiArithMean f 2 ![a, b] : ℝ) ≤ 1 :=
+        (genQuasiArithMean f 2 ![a, b]).2.2
+      have hge1 : 1 ≤ (genQuasiArithMean f 2 ![a, b] : ℝ) := by
+        by_contra! hlt
+        let c : ℝ := ((genQuasiArithMean f 2 ![a, b] : ℝ) + 1) / 2
+        have hc0 : 0 ≤ c := by
+          dsimp only [c]; linarith [(genQuasiArithMean f 2 ![a, b]).2.1]
+        have hc1 : c < 1 := by dsimp only [c]; linarith
+        let z : I := ⟨c, hc0, hc1.le⟩
+        have hfz : f z ≤ (∑ i : Fin 2, f (![a, b] i)) / (2 : ℝ) := by
+          rw [hsum]
+          have : f z = c := ite_eq_left hc1
+          linarith
+        have hle_z : z ≤ genQuasiArithMean f 2 ![a, b] := by
+          rw [genQuasiArithMean_def]
+          exact le_genInv_of_le hf hu hfz
+        have hle_z' : c ≤ (genQuasiArithMean f 2 ![a, b] : ℝ) := hle_z
+        dsimp only [c] at hle_z'
+        linarith
+      linarith
+    · push Not at h1
+      have ha_lt : (a : ℝ) < 1 := lt_of_le_of_ne ha1 h1.1
+      have hb_lt : (b : ℝ) < 1 := lt_of_le_of_ne hb1 h1.2
+      let m : I := ⟨((a : ℝ) + (b : ℝ)) / 2, ⟨by linarith, by linarith⟩⟩
+      have hm_lt : (m : ℝ) < 1 := by dsimp [m]; linarith
+      have hfm : f m = (∑ i : Fin 2, f (![a, b] i)) / (2 : ℝ) := by
+        rw [hsum]
+        dsimp only [f, m]
+        rw [ite_eq_left hm_lt, ite_eq_left ha_lt, ite_eq_left hb_lt]
+      have hmean_eq : genQuasiArithMean f 2 ![a, b] = m := by
+        rw [genQuasiArithMean_def, Nat.cast_ofNat, ← hfm, genInv_apply hf m]
+      exact congrArg Subtype.val hmean_eq
+  refine ⟨hf, ?_, ?_⟩
+  · intro x₁ x₂ y₁ y₂
+    rw [hmean_val, hmean_val, hmean_val]
+    have hx₁ : (x₁ : ℝ) ≤ 1 := x₁.2.2
+    have hx₂ : (x₂ : ℝ) ≤ 1 := x₂.2.2
+    have hy₁ : (y₁ : ℝ) ≤ 1 := y₁.2.2
+    have hy₂ : (y₂ : ℝ) ≤ 1 := y₂.2.2
+    have hbound : ∀ u v : I,
+        ((u : ℝ) + (v : ℝ)) / 2 ≤
+          if (u : ℝ) = 1 ∨ (v : ℝ) = 1 then 1 else ((u : ℝ) + (v : ℝ)) / 2 := by
+      intro u v
+      have hu1 : (u : ℝ) ≤ 1 := u.2.2
+      have hv1 : (v : ℝ) ≤ 1 := v.2.2
+      split_ifs <;> linarith
+    have hR1_le1 :
+        (if (x₁ : ℝ) = 1 ∨ (x₂ : ℝ) = 1 then 1 else ((x₁ : ℝ) + (x₂ : ℝ)) / 2) ≤ 1 := by
+      split_ifs <;> linarith
+    have hR2_le1 :
+        (if (y₁ : ℝ) = 1 ∨ (y₂ : ℝ) = 1 then 1 else ((y₁ : ℝ) + (y₂ : ℝ)) / 2) ≤ 1 := by
+      split_ifs <;> linarith
+    by_cases hL :
+        (intervalMidpointMap ![x₁, y₁] : ℝ) = 1 ∨ (intervalMidpointMap ![x₂, y₂] : ℝ) = 1
+    · rw [ite_eq_left hL]
+      rcases hL with hL1 | hL2
+      · simp only [coe_intervalMidpointMap, Matrix.cons_val_zero, Matrix.cons_val_one] at hL1
+        have hx1_eq : (x₁ : ℝ) = 1 := by linarith
+        have hy1_eq : (y₁ : ℝ) = 1 := by linarith
+        rw [ite_eq_left (Or.inl hx1_eq), ite_eq_left (Or.inl hy1_eq)]
+        norm_num
+      · simp only [coe_intervalMidpointMap, Matrix.cons_val_zero, Matrix.cons_val_one] at hL2
+        have hx2_eq : (x₂ : ℝ) = 1 := by linarith
+        have hy2_eq : (y₂ : ℝ) = 1 := by linarith
+        rw [ite_eq_left (Or.inr hx2_eq), ite_eq_left (Or.inr hy2_eq)]
+        norm_num
+    · rw [ite_eq_right hL]
+      simp only [coe_intervalMidpointMap, Matrix.cons_val_zero, Matrix.cons_val_one]
+      have hb1 := hbound x₁ x₂
+      have hb2 := hbound y₁ y₂
+      linarith
+  · intro hc
+    have hc1 := hc.continuousAt (x := ⟨1, zero_le_one, le_rfl⟩)
+    obtain ⟨δ, hδ, hdist⟩ := Metric.continuousAt_iff.mp hc1 (1 / 2) (by norm_num)
+    let r : ℝ := min (δ / 2) (1 / 2)
+    have hr_pos : 0 < r := lt_min (half_pos hδ) (by norm_num)
+    have hr_le : r ≤ 1 / 2 := min_le_right _ _
+    have hr_lt : r < δ := (min_le_left _ _).trans_lt (half_lt_self hδ)
+    let y : I := ⟨1 - r, by linarith, by linarith⟩
+    have hy_dist : dist y ⟨1, zero_le_one, le_rfl⟩ < δ := by
+      change |1 - r - 1| < δ
+      rw [show 1 - r - 1 = -r by ring, abs_neg, abs_of_pos hr_pos]
+      exact hr_lt
+    have hval := hdist hy_dist
+    dsimp only at hval
+    rw [ite_eq_left (show (y : ℝ) < 1 by change 1 - r < 1; linarith),
+      ite_eq_right (show ¬ ((1 : ℝ) < 1) by norm_num), Real.dist_eq,
+      show (y : ℝ) - 2 = -(1 + r) by change 1 - r - 2 = -(1 + r); ring, abs_neg,
+      abs_of_pos (by linarith)] at hval
+    linarith
 
 end Witnesses
 

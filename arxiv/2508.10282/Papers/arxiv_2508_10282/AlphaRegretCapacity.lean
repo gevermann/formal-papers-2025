@@ -11,6 +11,8 @@ module
 
 public import Papers.arxiv_2508_10282.ConditionalRegretCapacity
 public import Papers.arxiv_2508_10282.ConditionalSibson
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Section V (Part 2): The Conditional $\alpha$-Regret-Capacity Theorem (Theorem 4)
@@ -34,8 +36,8 @@ Prediction"* (`arXiv:2508.10282v1`):
   training batches, the canonical `ℝ≥0∞` minimax batch $\alpha$-regret over all conditional
   predictors $\hat{p} : X^n \to \mathrm{PMF}(X)$ equals $I_\alpha^{w^*}(\theta, Y \mid X^n)$
   (Eqs. (54)–(55)) and is achieved by the conditional $\alpha$-NML predictor $\hat{p}_\alpha^*$
-  with prior $w^*$ (Eqs. (56)–(57), `\label{eq:p-alpha-star}`).
-* See `Papers.«arxiv-2508.10282».AlphaRegretExamples` for the counterexample to the missing
+  with prior $w^*$ (Eqs. (56)–(57)).
+* See `Papers.arxiv_2508_10282.AlphaRegretExamples` for the counterexample to the missing
   $(\alpha - 1)^{-1}$ prefactor in Eq. (68) (`eq68_missing_prefactor_counterexample`) and the
   domain-authentic non-vacuity witnesses for Theorem 4 (`exists_alpha_regret_capacity_witness`,
   `exists_alpha_regret_capacity_boundary_witness`).
@@ -1163,7 +1165,7 @@ positive marginal batch probability $p_{w^*}(x^n) > 0$ on every observable train
 Then:
 1. The conditional $\alpha$-NML predictor
    $\hat{p}_\alpha^* = \mathrm{condAlphaNMLPredictor}\ \alpha\ n\ p\ w^*$
-   (Eqs. (56)–(57), `\label{eq:p-alpha-star}`) achieves maximal batch $\alpha$-regret
+   (Eqs. (56)–(57)) achieves maximal batch $\alpha$-regret
    $\sup_{\theta \in \Theta} R_\alpha(\hat{p}_\alpha^*, \theta) =
    I_\alpha^{w^*}(\theta, Y \mid X^n)$;
 2. For every conditional predictor $\hat{p} : X^n \to \mathrm{PMF}(X)$ (without positivity

@@ -11,15 +11,15 @@ module
 -/
 
 public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Probability.Distributions.Exponential
-public import Mathlib.Probability.Distributions.Gamma
 public import TauCeti.Probability.Distributions.BetaPrime.Basic
-public import TauCeti.Probability.Distributions.Dirichlet.Basic
 public import TauCeti.Probability.Distributions.Gaussian.Multivariate
-public import TauCeti.Probability.Distributions.HalfStudentT.Basic
-public import TauCeti.Probability.Distributions.InverseGamma.Basic
 
+import Mathlib.Probability.Distributions.Exponential
+import Mathlib.Probability.Distributions.Gamma
 import PaperLib.InformationTheory.KullbackLeibler.MultivariateGaussian
+import TauCeti.Probability.Distributions.Dirichlet.Basic
+import TauCeti.Probability.Distributions.HalfStudentT.Basic
+import TauCeti.Probability.Distributions.InverseGamma.Basic
 
 /-!
 # Dependency-Aware Shrinkage Priors: Covariance Structure and Default Hierarchies
@@ -82,7 +82,7 @@ Bürkner, *Dependency-Aware Shrinkage Priors for High Dimensional Regression* (`
   Item 4.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10715
 
@@ -100,7 +100,7 @@ def daspScaleMatrix (lam : κ → ℝ) : Matrix κ κ ℝ :=
   Matrix.diagonal lam
 
 theorem daspScaleMatrix_def (lam : κ → ℝ) :
-    daspScaleMatrix lam = Matrix.diagonal lam :=
+    daspScaleMatrix lam = Matrix.diagonal lam := by
   rfl
 
 @[simp, grind =]
@@ -142,7 +142,7 @@ def daspCov (σ τ : ℝ) (lam : κ → ℝ) (Ω : Matrix κ κ ℝ) : Matrix κ
   (σ ^ 2 * τ ^ 2) • (daspScaleMatrix lam * Ω * daspScaleMatrix lam)
 
 theorem daspCov_def (σ τ : ℝ) (lam : κ → ℝ) (Ω : Matrix κ κ ℝ) :
-    daspCov σ τ lam Ω = (σ ^ 2 * τ ^ 2) • (daspScaleMatrix lam * Ω * daspScaleMatrix lam) :=
+    daspCov σ τ lam Ω = (σ ^ 2 * τ ^ 2) • (daspScaleMatrix lam * Ω * daspScaleMatrix lam) := by
   rfl
 
 @[simp, grind =]
@@ -242,7 +242,7 @@ noncomputable def daspPrior (σ τ : ℝ) (lam : κ → ℝ) (Ω : Matrix κ κ 
   multivariateGaussian 0 (daspCov σ τ lam Ω)
 
 theorem daspPrior_def (σ τ : ℝ) (lam : κ → ℝ) (Ω : Matrix κ κ ℝ) :
-    daspPrior σ τ lam Ω = multivariateGaussian 0 (daspCov σ τ lam Ω) :=
+    daspPrior σ τ lam Ω = multivariateGaussian 0 (daspCov σ τ lam Ω) := by
   rfl
 
 /-- Isotropic reduction of `daspPrior`: when `Ω = 1`, the DASP prior coincides with the

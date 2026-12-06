@@ -29,7 +29,8 @@ Nádor (*A note on embracing exchange sequences in oriented matroids*, arXiv:251
   `Papers.arxiv_2511_14526.zeroEmbracingSetExchangeDist`,
   `Papers.arxiv_2511_14526.IsZeroEmbracingExchangeSeq`,
   `Papers.arxiv_2511_14526.zeroEmbracingExchangeDist`: geometric `0`-embracing definitions and
-  metric API (`_def`, `_iff`, `_refl`, `_symm`, `_self`, `_le_iff_exists`).
+  metric API (`_def`, `_iff`, `_refl`, `_symm`, `_self`, `_le_iff_exists`,
+  `sdiff_ncard_eq_one_iff_exists_exchange`, `zeroEmbracingSetExchangeDist_eq_top_of_ncard_ne`).
 - `Papers.arxiv_2511_14526.ZeroEmbracingSimplexConjectureAt`,
   `Papers.arxiv_2511_14526.ZeroEmbracingSimplexConjecture`: Conjecture 1.1.
 - `Papers.arxiv_2511_14526.zeroEmbracingSimplexConjectureAt_zero`,
@@ -39,20 +40,20 @@ Nádor (*A note on embracing exchange sequences in oriented matroids*, arXiv:251
   `Papers.arxiv_2511_14526.witnessSimplexSeq`,
   `Papers.arxiv_2511_14526.witnessSimplex_dist_le`,
   `Papers.arxiv_2511_14526.nonEmbracingPlaneWitness`,
-  `Papers.arxiv_2511_14526.collinearZeroEmbracingWitness`: planar `d = 2` positive and negative
-  witnesses.
+  `Papers.arxiv_2511_14526.collinearZeroEmbracingWitness`,
+  `Papers.arxiv_2511_14526.unequalCardZeroEmbracingSetWitness`: planar `d = 2` positive and
+  negative witnesses.
 
 ## Source correspondence
 
-Source file `simplex.tex`, Section 1 (`\label{sec:intro}`, lines
-190–200; `\label{conj:embracing}`, lines 196–198).
+Source file `simplex.tex`, Section 1 (lines 190–200; Conjecture 1.1, lines 196–198).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14526
 
@@ -77,6 +78,7 @@ private lemma symmDiff_insert_insert_ncard {α : Type*} {a b : α} {S : Set α}
 section ZeroEmbracingDefs
 
 /-- A subset `A` of `EuclideanSpace ℝ (Fin d)` is **`0`-embracing** if `0 ∈ convexHull ℝ A`. -/
+@[expose, nolint defsWithUnderscore]
 def IsZeroEmbracingSet {d : ℕ} (A : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   (0 : EuclideanSpace ℝ (Fin d)) ∈ convexHull ℝ A
 
@@ -89,6 +91,7 @@ theorem isZeroEmbracingSet_def {d : ℕ} (A : Set (EuclideanSpace ℝ (Fin d))) 
 
 /-- A subset `A` of `EuclideanSpace ℝ (Fin d)` is a **`0`-embracing `d`-simplex** if it is
 finite, affinely independent, has cardinality `d + 1`, and contains `0` in its convex hull. -/
+@[expose, nolint defsWithUnderscore]
 def IsZeroEmbracingSimplex {d : ℕ} (A : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   A.Finite ∧ AffineIndepOn ℝ id A ∧ A.ncard = d + 1 ∧
     (0 : EuclideanSpace ℝ (Fin d)) ∈ convexHull ℝ A
@@ -148,26 +151,32 @@ theorem IsZeroEmbracingSimplex.affineDim_convexHull {d : ℕ} {A : Set (Euclidea
 
 /-- A **`0`-embracing set-exchange sequence** of length `q` from `A` to `B` is a sequence
 `T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))` of `0`-embracing sets in `A ∪ B` from `A` to
-`B` with consecutive symmetric differences of cardinality `2`. -/
+`B` where each step replaces one point of `T i.castSucc` with one point from
+`(A ∪ B) \ T i.castSucc` (equivalently, `|(T i.castSucc) \ (T i.succ)| = 1` and
+`|(T i.succ) \ (T i.castSucc)| = 1`). -/
+@[expose, nolint defsWithUnderscore]
 def IsZeroEmbracingSetExchangeSeq {d : ℕ} (A B : Set (EuclideanSpace ℝ (Fin d))) {q : ℕ}
     (T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   T 0 = A ∧ T (Fin.last q) = B ∧
     (∀ i : Fin (q + 1), T i ⊆ A ∪ B ∧ IsZeroEmbracingSet (T i)) ∧
-    ∀ i : Fin q, (symmDiff (T i.castSucc) (T i.succ)).ncard = 2
+    ∀ i : Fin q,
+      (T i.castSucc \ T i.succ).ncard = 1 ∧ (T i.succ \ T i.castSucc).ncard = 1
 
 /-- Unfolded definition of `IsZeroEmbracingSetExchangeSeq`. -/
 theorem isZeroEmbracingSetExchangeSeq_def {d : ℕ} (A B : Set (EuclideanSpace ℝ (Fin d))) {q : ℕ}
     (T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))) :
     IsZeroEmbracingSetExchangeSeq A B T = (T 0 = A ∧ T (Fin.last q) = B ∧
       (∀ i : Fin (q + 1), T i ⊆ A ∪ B ∧ IsZeroEmbracingSet (T i)) ∧
-      ∀ i : Fin q, (symmDiff (T i.castSucc) (T i.succ)).ncard = 2) := rfl
+      ∀ i : Fin q,
+        (T i.castSucc \ T i.succ).ncard = 1 ∧ (T i.succ \ T i.castSucc).ncard = 1) := rfl
 
 @[simp, grind =] theorem isZeroEmbracingSetExchangeSeq_iff {d : ℕ}
     {A B : Set (EuclideanSpace ℝ (Fin d))} {q : ℕ}
     {T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))} :
     IsZeroEmbracingSetExchangeSeq A B T ↔ T 0 = A ∧ T (Fin.last q) = B ∧
       (∀ i : Fin (q + 1), T i ⊆ A ∪ B ∧ IsZeroEmbracingSet (T i)) ∧
-      ∀ i : Fin q, (symmDiff (T i.castSucc) (T i.succ)).ncard = 2 := Iff.rfl
+      ∀ i : Fin q,
+        (T i.castSucc \ T i.succ).ncard = 1 ∧ (T i.succ \ T i.castSucc).ncard = 1 := Iff.rfl
 
 /-- Every `0`-embracing set `A` admits a length-`0` set-exchange sequence to itself. -/
 theorem isZeroEmbracingSetExchangeSeq_refl {d : ℕ} {A : Set (EuclideanSpace ℝ (Fin d))}
@@ -184,10 +193,110 @@ theorem isZeroEmbracingSetExchangeSeq_symm {d : ℕ} {A B : Set (EuclideanSpace 
     fun i ↦ Set.union_comm A B ▸ hT.2.2.1 i.rev, fun i ↦ ?_⟩
   have hcast : i.castSucc.rev = i.rev.succ := Fin.ext (by simp; omega)
   have hsucc : i.succ.rev = i.rev.castSucc := Fin.ext (by simp)
-  dsimp only; rw [hcast, hsucc, symmDiff_comm]; exact hT.2.2.2 i.rev
+  dsimp only; rw [hcast, hsucc]
+  exact (hT.2.2.2 i.rev).symm
+
+/-- Two sets `U` and `V` satisfy `|U \ V| = 1` and `|V \ U| = 1` iff `V` is obtained from `U` by
+replacing one point `a ∈ U` with one point `b ∉ U`. -/
+theorem sdiff_ncard_eq_one_iff_exists_exchange {α : Type*} {U V : Set α} :
+    ((U \ V).ncard = 1 ∧ (V \ U).ncard = 1) ↔
+      ∃ a ∈ U, ∃ b ∉ U, V = insert b (U \ {a}) := by
+  constructor
+  · rintro ⟨hUV, hVU⟩
+    rw [Set.ncard_eq_one] at hUV hVU
+    obtain ⟨a, ha⟩ := hUV
+    obtain ⟨b, hb⟩ := hVU
+    have hamem : a ∈ U \ V := ha ▸ Set.mem_singleton a
+    have hbmem : b ∈ V \ U := hb ▸ Set.mem_singleton b
+    refine ⟨a, hamem.1, b, hbmem.2, ?_⟩
+    have hab : a ≠ b := fun h ↦ hbmem.2 (h ▸ hamem.1)
+    ext z
+    simp only [Set.mem_insert_iff, Set.mem_sdiff, Set.mem_singleton_iff]
+    by_cases hzb : z = b
+    · simp [hzb, hbmem.1]
+    · by_cases hza : z = a
+      · subst hza; simp [hamem.2, hab]
+      · constructor
+        · intro hzV
+          refine Or.inr ⟨?_, hza⟩
+          by_contra hzU
+          have hzVU : z ∈ V \ U := ⟨hzV, hzU⟩
+          rw [hb, Set.mem_singleton_iff] at hzVU
+          exact hzb hzVU
+        · rintro (rfl | ⟨hzU, -⟩)
+          · exact (hzb rfl).elim
+          · by_contra hzV
+            have hzUV : z ∈ U \ V := ⟨hzU, hzV⟩
+            rw [ha, Set.mem_singleton_iff] at hzUV
+            exact hza hzUV
+  · rintro ⟨a, haU, b, hbU, rfl⟩
+    have hab : a ≠ b := fun h ↦ hbU (h ▸ haU)
+    have hUV : U \ insert b (U \ {a}) = {a} := by
+      ext z
+      simp only [Set.mem_sdiff, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨hzU, hnz⟩
+        by_contra hza
+        exact hnz (Or.inr ⟨hzU, hza⟩)
+      · rintro rfl
+        exact ⟨haU, fun h ↦ h.elim hab fun h' ↦ h'.2 rfl⟩
+    have hVU : insert b (U \ {a}) \ U = {b} := by
+      ext z
+      simp only [Set.mem_sdiff, Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨rfl | ⟨hzU, -⟩, hzU'⟩
+        · rfl
+        · exact (hzU' hzU).elim
+      · rintro rfl
+        exact ⟨Or.inl rfl, hbU⟩
+    rw [hUV, hVU, Set.ncard_singleton, Set.ncard_singleton]
+    exact ⟨rfl, rfl⟩
+
+/-- Every step of a `0`-embracing set-exchange sequence replaces one point `a ∈ T i.castSucc` with
+one point `b ∈ (A ∪ B) \ T i.castSucc`. -/
+theorem IsZeroEmbracingSetExchangeSeq.exists_exchange_step {d : ℕ}
+    {A B : Set (EuclideanSpace ℝ (Fin d))} {q : ℕ}
+    {T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))}
+    (hT : IsZeroEmbracingSetExchangeSeq A B T) (i : Fin q) :
+    ∃ a ∈ T i.castSucc, ∃ b ∈ (A ∪ B) \ T i.castSucc,
+      T i.succ = insert b (T i.castSucc \ {a}) := by
+  obtain ⟨a, ha, b, hb, hEq⟩ := sdiff_ncard_eq_one_iff_exists_exchange.mp (hT.2.2.2 i)
+  have hbAB : b ∈ A ∪ B := (hT.2.2.1 i.succ).1 (hEq ▸ Set.mem_insert _ _)
+  exact ⟨a, ha, b, ⟨hbAB, hb⟩, hEq⟩
+
+/-- Along a `0`-embracing set-exchange sequence starting at a finite set `A`, every intermediate set
+is finite and has the same cardinality as `A`. -/
+theorem IsZeroEmbracingSetExchangeSeq.finite_and_ncard_eq {d : ℕ}
+    {A B : Set (EuclideanSpace ℝ (Fin d))} {q : ℕ}
+    {T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))}
+    (hT : IsZeroEmbracingSetExchangeSeq A B T) (hA : A.Finite) (i : Fin (q + 1)) :
+    (T i).Finite ∧ (T i).ncard = A.ncard := by
+  rcases i with ⟨k, hk⟩
+  induction k with
+  | zero =>
+    have h0 : (⟨0, hk⟩ : Fin (q + 1)) = 0 := Fin.ext rfl
+    rw [h0, hT.1]
+    exact ⟨hA, rfl⟩
+  | succ k ih =>
+    have hk' : k < q := Nat.lt_of_succ_lt_succ hk
+    let j : Fin q := ⟨k, hk'⟩
+    have hj_cast : (⟨k, Nat.lt_succ_of_lt hk'⟩ : Fin (q + 1)) = j.castSucc := Fin.ext rfl
+    have hj_succ : (⟨k + 1, hk⟩ : Fin (q + 1)) = j.succ := Fin.ext rfl
+    obtain ⟨hfin, hcard⟩ := hj_cast ▸ ih (Nat.lt_succ_of_lt hk')
+    obtain ⟨a, ha, b, ⟨-, hb⟩, hEq⟩ := hT.exists_exchange_step j
+    rw [hj_succ, hEq]
+    have hdiff_fin : (T j.castSucc \ {a}).Finite := hfin.sdiff
+    have ha_notMem : a ∉ T j.castSucc \ {a} := fun h ↦ h.2 rfl
+    have hdiff_card : (T j.castSucc \ {a}).ncard + 1 = (T j.castSucc).ncard := by
+      rw [← Set.ncard_insert_of_notMem ha_notMem hdiff_fin,
+        Set.insert_sdiff_singleton, Set.insert_eq_of_mem ha]
+    have hb_diff : b ∉ T j.castSucc \ {a} := fun h ↦ hb h.1
+    refine ⟨hdiff_fin.insert b, ?_⟩
+    rw [Set.ncard_insert_of_notMem hb_diff hdiff_fin, hdiff_card, hcard]
 
 /-- The **`0`-embracing set-exchange distance** between `A` and `B` in
 `EuclideanSpace ℝ (Fin d)`, valued in `ℕ∞`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def zeroEmbracingSetExchangeDist {d : ℕ}
     (A B : Set (EuclideanSpace ℝ (Fin d))) : ℕ∞ :=
   sInf {x : ℕ∞ | ∃ (q : ℕ) (T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))),
@@ -223,6 +332,21 @@ theorem zeroEmbracingSetExchangeDist_symm {d : ℕ} (A B : Set (EuclideanSpace �
       hq ▸ zeroEmbracingSetExchangeDist_le_of_isZeroEmbracingSetExchangeSeq
         (isZeroEmbracingSetExchangeSeq_symm hT))
 
+/-- If `A` is finite and `A.ncard ≠ B.ncard`, no `0`-embracing set-exchange sequence connects `A`
+to `B`, so `zeroEmbracingSetExchangeDist A B = ⊤`. -/
+theorem zeroEmbracingSetExchangeDist_eq_top_of_ncard_ne {d : ℕ}
+    {A B : Set (EuclideanSpace ℝ (Fin d))} (hA : A.Finite) (hne : A.ncard ≠ B.ncard) :
+    zeroEmbracingSetExchangeDist A B = ⊤ := by
+  rw [zeroEmbracingSetExchangeDist_def]
+  have hempty : {x : ℕ∞ | ∃ (q : ℕ) (T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))),
+      (q : ℕ∞) = x ∧ IsZeroEmbracingSetExchangeSeq A B T} = ∅ := by
+    ext x; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨q, T, -, hT⟩
+    have hlast := (hT.finite_and_ncard_eq hA (Fin.last q)).2
+    rw [hT.2.1] at hlast
+    exact hne hlast.symm
+  rw [hempty, sInf_empty]
+
 /-- Finite upper bound characterization of `zeroEmbracingSetExchangeDist`. -/
 theorem zeroEmbracingSetExchangeDist_le_iff_exists {d : ℕ}
     {A B : Set (EuclideanSpace ℝ (Fin d))} (k : ℕ) :
@@ -244,9 +368,26 @@ theorem zeroEmbracingSetExchangeDist_le_iff_exists {d : ℕ}
     exact (zeroEmbracingSetExchangeDist_le_of_isZeroEmbracingSetExchangeSeq hT).trans
       (Nat.cast_le.mpr hqk)
 
+private lemma sdiff_ncard_eq_one_of_symmDiff_eq_two {α : Type*} {U V : Set α}
+    (hU : U.Finite) (hV : V.Finite) (hcard : U.ncard = V.ncard)
+    (hsd : (symmDiff U V).ncard = 2) :
+    (U \ V).ncard = 1 ∧ (V \ U).ncard = 1 := by
+  have hdisj1 : Disjoint (U ∩ V) (U \ V) := Set.disjoint_left.mpr fun _ hx hy ↦ hy.2 hx.2
+  have hdisj2 : Disjoint (U ∩ V) (V \ U) := Set.disjoint_left.mpr fun _ hx hy ↦ hy.2 hx.1
+  have hU_eq : (U ∩ V).ncard + (U \ V).ncard = U.ncard := by
+    rw [← Set.ncard_union_eq hdisj1 (hU.inter_of_left V) hU.sdiff, Set.inter_union_sdiff]
+  have hV_eq : (U ∩ V).ncard + (V \ U).ncard = V.ncard := by
+    rw [← Set.ncard_union_eq hdisj2 (hU.inter_of_left V) hV.sdiff, Set.inter_comm U V,
+      Set.inter_union_sdiff]
+  have hsymm : (U \ V).ncard + (V \ U).ncard = (symmDiff U V).ncard := by
+    rw [← Set.ncard_union_eq disjoint_sdiff_sdiff hU.sdiff hV.sdiff]
+    rfl
+  omega
+
 /-- A **`0`-embracing exchange sequence** of length `q` from `A` to `B` is a sequence
 `T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))` of `0`-embracing `d`-simplices in `A ∪ B` from
 `A` to `B` with consecutive symmetric differences of cardinality `2`. -/
+@[expose, nolint defsWithUnderscore]
 def IsZeroEmbracingExchangeSeq {d : ℕ} (A B : Set (EuclideanSpace ℝ (Fin d))) {q : ℕ}
     (T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))) : Prop :=
   T 0 = A ∧ T (Fin.last q) = B ∧
@@ -259,8 +400,12 @@ theorem IsZeroEmbracingExchangeSeq.isZeroEmbracingSetExchangeSeq {d : ℕ}
     {A B : Set (EuclideanSpace ℝ (Fin d))} {q : ℕ}
     {T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))}
     (hT : IsZeroEmbracingExchangeSeq A B T) :
-    IsZeroEmbracingSetExchangeSeq A B T :=
-  ⟨hT.1, hT.2.1, fun i ↦ ⟨(hT.2.2.1 i).1, (hT.2.2.1 i).2.isZeroEmbracingSet⟩, hT.2.2.2⟩
+    IsZeroEmbracingSetExchangeSeq A B T := by
+  refine ⟨hT.1, hT.2.1, fun i ↦ ⟨(hT.2.2.1 i).1, (hT.2.2.1 i).2.isZeroEmbracingSet⟩, fun i ↦ ?_⟩
+  have hU := (hT.2.2.1 i.castSucc).2
+  have hV := (hT.2.2.1 i.succ).2
+  exact sdiff_ncard_eq_one_of_symmDiff_eq_two hU.finite hV.finite
+    (hU.ncard_eq.trans hV.ncard_eq.symm) (hT.2.2.2 i)
 
 /-- Unfolded definition of `IsZeroEmbracingExchangeSeq`. -/
 theorem isZeroEmbracingExchangeSeq_def {d : ℕ} (A B : Set (EuclideanSpace ℝ (Fin d))) {q : ℕ}
@@ -294,6 +439,7 @@ theorem isZeroEmbracingExchangeSeq_symm {d : ℕ} {A B : Set (EuclideanSpace ℝ
 
 /-- The **`0`-embracing exchange distance** between `A` and `B` in `EuclideanSpace ℝ (Fin d)`,
 valued in `ℕ∞` (`⊤` when no `0`-embracing exchange sequence connects `A` and `B`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def zeroEmbracingExchangeDist {d : ℕ}
     (A B : Set (EuclideanSpace ℝ (Fin d))) : ℕ∞ :=
   sInf {x : ℕ∞ | ∃ (q : ℕ) (T : Fin (q + 1) → Set (EuclideanSpace ℝ (Fin d))),
@@ -357,6 +503,7 @@ theorem zeroEmbracingExchangeDist_le_iff_exists {d : ℕ} {A B : Set (EuclideanS
 
 /-- **Conjecture 1.1 (Caoduro–Khodamoradi–Paat–Shepherd) at dimension `d`**: any two `0`-embracing
 `d`-simplices in `EuclideanSpace ℝ (Fin d)` have `0`-embracing exchange distance at most `d + 1`. -/
+@[expose, nolint defsWithUnderscore]
 def ZeroEmbracingSimplexConjectureAt (d : ℕ) : Prop :=
   ∀ A B : Set (EuclideanSpace ℝ (Fin d)),
     IsZeroEmbracingSimplex A → IsZeroEmbracingSimplex B →
@@ -376,6 +523,7 @@ theorem zeroEmbracingSimplexConjectureAt_def (d : ℕ) :
 /-- **Conjecture 1.1 (Caoduro–Khodamoradi–Paat–Shepherd)**: for every `d : ℕ`, any two
 `0`-embracing `d`-simplices in `EuclideanSpace ℝ (Fin d)` have `0`-embracing exchange distance at
 most `d + 1`. -/
+@[expose, nolint defsWithUnderscore]
 def ZeroEmbracingSimplexConjecture : Prop := ∀ d : ℕ, ZeroEmbracingSimplexConjectureAt d
 
 /-- Unfolded definition of `ZeroEmbracingSimplexConjecture`. -/
@@ -551,15 +699,18 @@ theorem zeroEmbracingSimplexConjectureAt_one : ZeroEmbracingSimplexConjectureAt 
 /-! #### Concrete `d = 2` Positive and Negative Non-Vacuity Witnesses -/
 
 /-- Positive `d = 2` witness simplex `A = {(2, 0), (-1, 2), (-1, -2)}` in `ℝ²`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def witnessSimplexA : Set (EuclideanSpace ℝ (Fin 2)) :=
   {!₂[2, 0], !₂[-1, 2], !₂[-1, -2]}
 
 /-- Positive `d = 2` witness simplex `B = {(1, -1), (1, 3), (-2, -1)}` in `ℝ²`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def witnessSimplexB : Set (EuclideanSpace ℝ (Fin 2)) :=
   {!₂[1, -1], !₂[1, 3], !₂[-2, -1]}
 
 /-- Explicit 3-step `0`-embracing exchange sequence transforming `witnessSimplexA` into
 `witnessSimplexB`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessSimplexSeq : Fin 4 → Set (EuclideanSpace ℝ (Fin 2)) :=
   ![witnessSimplexA, {!₂[2, 0], !₂[1, 3], !₂[-1, -2]}, {!₂[2, 0], !₂[1, 3], !₂[-2, -1]},
     witnessSimplexB]
@@ -728,6 +879,38 @@ theorem collinearZeroEmbracingWitness :
     rintro z (rfl | rfl | rfl) <;> simp
   have hmem := affineSpan_le.mpr haff (hS.affineSpan_eq_top ▸ AffineSubspace.mem_top _ _ !₂[0, 1])
   simp at hmem
+
+/-- Non-triviality witness for `zeroEmbracingSetExchangeDist`: `A = {(-1, 0), (1, 0)}` and
+`B = {(-1, 0), (1, 0), (0, 1), (0, -1)}` are both `0`-embracing sets in `ℝ²`, yet no
+`0`-embracing set-exchange sequence connects them (`zeroEmbracingSetExchangeDist A B = ⊤`), since
+`1`-for-`1` point replacement preserves cardinality. -/
+theorem unequalCardZeroEmbracingSetWitness :
+    let A : Set (EuclideanSpace ℝ (Fin 2)) := {!₂[-1, 0], !₂[1, 0]}
+    let B : Set (EuclideanSpace ℝ (Fin 2)) := {!₂[-1, 0], !₂[1, 0], !₂[0, 1], !₂[0, -1]}
+    IsZeroEmbracingSet A ∧ IsZeroEmbracingSet B ∧ A.ncard = 2 ∧ B.ncard = 4 ∧
+      zeroEmbracingSetExchangeDist A B = ⊤ := by
+  intro A B
+  have hAemb : IsZeroEmbracingSet A := by
+    refine mem_convexHull_of_exists_fintype ![1 / 2, 1 / 2] ![!₂[-1, 0], !₂[1, 0]]
+      (fun i ↦ by fin_cases i <;> norm_num) (by norm_num [Fin.sum_univ_two])
+      (fun i ↦ by fin_cases i <;> simp [A]) ?_
+    ext j; fin_cases j <;> simp [Fin.sum_univ_two]
+  have hBemb : IsZeroEmbracingSet B := by
+    refine convexHull_mono ?_ hAemb
+    rintro x (rfl | rfl)
+    · exact Set.mem_insert _ _
+    · exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
+  have hAfin : A.Finite := (Set.finite_singleton _).insert _
+  have hAcard : A.ncard = 2 := Set.ncard_pair (pt_ne_x (by norm_num))
+  have h01ne : (!₂[0, 1] : EuclideanSpace ℝ (Fin 2)) ≠ !₂[0, -1] := fun h ↦ by
+    have h1 := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h
+    simp at h1; norm_num at h1
+  have hBcard : B.ncard = 4 := by
+    rw [Set.ncard_insert_of_notMem (by norm_num [PiLp.ext_iff, Fin.forall_fin_two]),
+      Set.ncard_insert_of_notMem (by norm_num [PiLp.ext_iff, Fin.forall_fin_two]),
+      Set.ncard_pair h01ne]
+  refine ⟨hAemb, hBemb, hAcard, hBcard,
+    zeroEmbracingSetExchangeDist_eq_top_of_ncard_ne hAfin (by omega)⟩
 
 end LowDimAndWitnesses
 

@@ -657,23 +657,21 @@ lemma BicoloredDigraph.sameMonoSCC_def (G : BicoloredDigraph V) (c : ArcColor) (
     G.SameMonoSCC c u v =
       (u = v ∨
         (u ≠ v ∧ (∃ P : List V, G.IsMonochromaticPathFromTo c P u v) ∧
-          (∃ Q : List V, G.IsMonochromaticPathFromTo c Q v u))) := by
-  unfold BicoloredDigraph.SameMonoSCC; rfl
+          (∃ Q : List V, G.IsMonochromaticPathFromTo c Q v u))) := by rfl
 
 /-- Characterization of `BicoloredDigraph.SameMonoSCC`. -/
 theorem BicoloredDigraph.sameMonoSCC_iff (G : BicoloredDigraph V) (c : ArcColor) (u v : V) :
     G.SameMonoSCC c u v ↔
       u = v ∨
         (u ≠ v ∧ (∃ P : List V, G.IsMonochromaticPathFromTo c P u v) ∧
-          (∃ Q : List V, G.IsMonochromaticPathFromTo c Q v u)) := by
-  unfold BicoloredDigraph.SameMonoSCC; rfl
+          (∃ Q : List V, G.IsMonochromaticPathFromTo c Q v u)) := by rfl
 
 /-- Mutual reachability `u ~_c v` holds if and only if `u` and `v` belong to the same strongly
 connected component of `G.colorDigraph c`. -/
 theorem BicoloredDigraph.sameMonoSCC_iff_toSCC_eq (G : BicoloredDigraph V) (c : ArcColor)
     (u v : V) :
     G.SameMonoSCC c u v ↔ (G.colorDigraph c).toSCC u = (G.colorDigraph c).toSCC v := by
-  rw [BicoloredDigraph.sameMonoSCC_iff, Digraph.toSCC_eq_iff]
+  rw [G.sameMonoSCC_iff, Digraph.toSCC_eq_iff]
   by_cases huv : u = v
   · subst huv; simp [ReflTransGen.refl]
   · rw [BicoloredDigraph.exists_isMonochromaticPathFromTo_iff_transGen _ _ huv,
@@ -773,13 +771,11 @@ def BicoloredDigraph.maxColor1SCCs (G : BicoloredDigraph V) : Set G.arc1.SCC := 
 
 /-- Definitional unfolding of `BicoloredDigraph.maxColor1SCCs`. -/
 lemma BicoloredDigraph.maxColor1SCCs_def (G : BicoloredDigraph V) :
-    G.maxColor1SCCs = {C | IsMax C} := by
-  unfold BicoloredDigraph.maxColor1SCCs; rfl
+    G.maxColor1SCCs = {C | IsMax C} := by rfl
 
 /-- Membership characterization for `BicoloredDigraph.maxColor1SCCs`. -/
 @[simp] theorem BicoloredDigraph.mem_maxColor1SCCs_iff (G : BicoloredDigraph V) (C : G.arc1.SCC) :
-    C ∈ G.maxColor1SCCs ↔ IsMax C := by
-  unfold BicoloredDigraph.maxColor1SCCs; rfl
+    C ∈ G.maxColor1SCCs ↔ IsMax C := by rfl
 
 /-- Maximal color-`1` cyclic classes are precisely the sink components of `G.arc1`. -/
 theorem BicoloredDigraph.mem_maxColor1SCCs_iff_isSink (G : BicoloredDigraph V) (C : G.arc1.SCC) :
@@ -791,13 +787,11 @@ def BicoloredDigraph.minColor2SCCs (G : BicoloredDigraph V) : Set G.arc2.SCC := 
 
 /-- Definitional unfolding of `BicoloredDigraph.minColor2SCCs`. -/
 lemma BicoloredDigraph.minColor2SCCs_def (G : BicoloredDigraph V) :
-    G.minColor2SCCs = {C | IsMin C} := by
-  unfold BicoloredDigraph.minColor2SCCs; rfl
+    G.minColor2SCCs = {C | IsMin C} := by rfl
 
 /-- Membership characterization for `BicoloredDigraph.minColor2SCCs`. -/
 @[simp] theorem BicoloredDigraph.mem_minColor2SCCs_iff (G : BicoloredDigraph V) (C : G.arc2.SCC) :
-    C ∈ G.minColor2SCCs ↔ IsMin C := by
-  unfold BicoloredDigraph.minColor2SCCs; rfl
+    C ∈ G.minColor2SCCs ↔ IsMin C := by rfl
 
 /-- A strongly connected component `C : D.SCC` is minimal if and only if its reverse counterpart
 `D.sccReverseEquiv.symm C` is a sink component of `D.reverse`. -/

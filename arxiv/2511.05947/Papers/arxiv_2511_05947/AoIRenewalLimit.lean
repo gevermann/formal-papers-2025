@@ -11,7 +11,7 @@ no endorsement by the original authors is implied. See README.md. -/
 
 public import PaperLib.Probability.Renewal.Reward.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Papers.arxiv_2511_05947.RenewalMoments
+import Papers.arxiv_2511_05947.RenewalMoments
 
 /-!
 # Staircase AoI Process and Renewal-Reward Convergence
@@ -39,7 +39,8 @@ axioms:
 * `aoiAt`, `slotAoI`, `cycleSlotAoI`, `cycleAoIArea`, `sum_cycleSlotAoI_area_eq_cycleAoIArea`:
   discrete AoI evolution and exact per-cycle staircase polygon area $Q_m$.
 * `finiteHorizonAoI`, `finiteHorizonAoIFromCycles`, `expectedCycleAoIArea`, `timeAverageAoI`,
-  `averageAoIFromMoments`, `averageAoIFromMoments_eq`: finite-horizon and steady-state formulas.
+  `averageAoIFromMoments`, `averageAoIFromMoments_eq`,
+  `averageAoIFromMoments_lt_expectedCycleAoIArea`: finite-horizon and steady-state formulas.
 * `cycleDuration`, `cycleReward`, `staircaseAoI`, `partialStaircaseArea`,
   `cumulativeStaircaseAoI`, `intervalIntegral_staircaseAoI_eq_cumulativeStaircaseAoI`: continuous-
   time staircase AoI process, sandwich bounds, and exact interval integration.
@@ -50,20 +51,20 @@ axioms:
 
 ## Source correspondence
 
-* `\label{AoI}`, `\label{aoi_eq1}` (Eq. (10)): `aoiAt`, `slotAoI`, `cycleSlotAoI`.
-* `\label{AoI_model}` (Fig. 2), `\label{aoi_eq4}` (Eq. (13)): `cycleAoIArea`,
+* §II.D, Eq. (10) (`AoI_PA_WPCN.tex:268-274`): `aoiAt`, `slotAoI`, `cycleSlotAoI`.
+* Fig. 2, Eq. (13) (`AoI_PA_WPCN.tex:260-265,301-305`): `cycleAoIArea`,
   `sum_slot_aoi_area_eq_cycleAoIArea`, `sum_cycleSlotAoI_area_eq_cycleAoIArea`, `staircaseAoI`,
   `partialStaircaseArea`, `cumulativeStaircaseAoI`,
   `intervalIntegral_staircaseAoI_eq_cumulativeStaircaseAoI`.
-* `\label{aoi_eq2}` (Eq. (11)): `finiteHorizonAoI`, `finiteHorizonAoIFromCycles`,
+* Eq. (11) (`AoI_PA_WPCN.tex:285-292`): `finiteHorizonAoI`, `finiteHorizonAoIFromCycles`,
   `finiteHorizonAoIFromCycles_eq_mul_mean`.
-* `\label{AoI_solution}` (line 294), `\label{aoi_eq3}` (Eq. (12)): `timeAverageAoI`,
+* §III, Eq. (12) (`AoI_PA_WPCN.tex:294-298`): `timeAverageAoI`,
   `ae_tendsto_renewalCountNat_div_cycleDuration`, `ae_tendsto_cumulativeStaircaseAoI_div`,
   `ae_tendsto_intervalIntegral_staircaseAoI_div`, `tendsto_integral_cumulativeStaircaseAoI_div`,
   `tendsto_integral_intervalIntegral_staircaseAoI_div`.
-* `\label{aoi_eq5}` (Eq. (14)), `\label{the_eq1}` (Eq. (17), first equality):
+* Eq. (14), Eq. (17) first equality (`AoI_PA_WPCN.tex:307-311,366`):
   `expectedCycleAoIArea`, `averageAoIFromMoments`, `averageAoIFromMoments_eq`,
-  `integral_cycleReward_eq_expectedCycleAoIArea`.
+  `averageAoIFromMoments_lt_expectedCycleAoIArea`, `integral_cycleReward_eq_expectedCycleAoIArea`.
 -/
 
 public section
@@ -81,6 +82,7 @@ section DiscreteAoI
 
 /-- Instantaneous Age of Information $A(t) = t - U(t)$ for observation time `t` and last received
 packet generation time `U_t`. -/
+@[nolint defsWithUnderscore]
 def aoiAt (t U_t : ℝ) : ℝ := t - U_t
 
 /-- Unfolding equation for `aoiAt`. -/
@@ -92,6 +94,7 @@ theorem aoiAt_self (t : ℝ) : aoiAt t t = 0 := by rw [aoiAt_def, sub_self]
 
 /-- Single-slot AoI update: resets to $\Delta_T$ on successful reception, else increments by
 $\Delta_T$. -/
+@[nolint defsWithUnderscore]
 def slotAoI (A_prev Δ_T : ℝ) (success : Bool) : ℝ :=
   if success then Δ_T else A_prev + Δ_T
 
@@ -110,6 +113,7 @@ theorem slotAoI_false (A_prev Δ_T : ℝ) : slotAoI A_prev Δ_T false = A_prev +
 
 /-- AoI sequence across a renewal cycle starting from initial age `A_init`: slot `1` resets to
 $\Delta_T$, and each subsequent slot increments by $\Delta_T$. -/
+@[nolint defsWithUnderscore]
 def cycleSlotAoI (A_init Δ_T : ℝ) : ℕ → ℝ
   | 0 => A_init
   | 1 => slotAoI A_init Δ_T true
@@ -140,6 +144,7 @@ theorem cycleSlotAoI_eq_mul (A_init Δ_T : ℝ) (j : ℕ) :
 
 /-- Area $Q_m = \frac{S_m(S_m + 1)}{2}\Delta_T^2$ under the AoI staircase curve over a cycle of
 `S_m` slots of duration `Δ_T`. -/
+@[nolint defsWithUnderscore]
 def cycleAoIArea (S_m : ℕ) (Δ_T : ℝ) : ℝ := (S_m : ℝ) * ((S_m : ℝ) + 1) / 2 * Δ_T ^ 2
 
 /-- Unfolding equation for `cycleAoIArea`. -/
@@ -182,6 +187,7 @@ theorem sum_cycleSlotAoI_area_eq_cycleAoIArea (A_init Δ_T : ℝ) (S_m : ℕ) :
   exact sum_slot_aoi_area_eq_cycleAoIArea S_m Δ_T
 
 /-- Finite-horizon discrete time-average AoI $\frac{1}{T} \sum_{t=1}^T A(t)$. -/
+@[nolint defsWithUnderscore]
 def finiteHorizonAoI (A : ℕ → ℝ) (T : ℕ) : ℝ :=
   (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, A (t + 1)
 
@@ -190,6 +196,7 @@ theorem finiteHorizonAoI_def (A : ℕ → ℝ) (T : ℕ) :
     finiteHorizonAoI A T = (1 / (T : ℝ)) * ∑ t ∈ Finset.range T, A (t + 1) := by rfl
 
 /-- Finite-horizon average AoI expressed from `M` cycle areas over horizon `T`. -/
+@[nolint defsWithUnderscore]
 def finiteHorizonAoIFromCycles (Q : ℕ → ℝ) (M : ℕ) (T : ℝ) : ℝ :=
   (1 / T) * ∑ m ∈ Finset.range M, Q m
 
@@ -210,6 +217,7 @@ theorem finiteHorizonAoIFromCycles_eq_mul_mean (Q : ℕ → ℝ) {M : ℕ} (hM :
 
 /-- Expected per-cycle AoI polygon area $\mathbb{E}[Q] = \frac{\mathbb{E}[S^2] + \mathbb{E}[S]}{2}
 \Delta_T^2$. -/
+@[nolint defsWithUnderscore]
 def expectedCycleAoIArea (ES ES2 Δ_T : ℝ) : ℝ := (ES2 + ES) / 2 * Δ_T ^ 2
 
 /-- Unfolding equation for `expectedCycleAoIArea`. -/
@@ -217,6 +225,7 @@ theorem expectedCycleAoIArea_def (ES ES2 Δ_T : ℝ) :
     expectedCycleAoIArea ES ES2 Δ_T = (ES2 + ES) / 2 * Δ_T ^ 2 := by rfl
 
 /-- Steady-state time-average AoI $\bar{A} = \frac{\mathbb{E}[Q]}{\Delta_T \mathbb{E}[S]}$. -/
+@[nolint defsWithUnderscore]
 def timeAverageAoI (EQ ES Δ_T : ℝ) : ℝ := EQ / (Δ_T * ES)
 
 /-- Unfolding equation for `timeAverageAoI`. -/
@@ -225,6 +234,7 @@ theorem timeAverageAoI_def (EQ ES Δ_T : ℝ) :
 
 /-- Steady-state average AoI obtained by substituting `expectedCycleAoIArea` into
 `timeAverageAoI`. -/
+@[nolint defsWithUnderscore]
 def averageAoIFromMoments (ES ES2 Δ_T : ℝ) : ℝ :=
   timeAverageAoI (expectedCycleAoIArea ES ES2 Δ_T) ES Δ_T
 
@@ -240,6 +250,20 @@ theorem averageAoIFromMoments_eq {ES ES2 Δ_T : ℝ} (hΔ : Δ_T ≠ 0) (hES : E
   rw [averageAoIFromMoments_def, timeAverageAoI_def, expectedCycleAoIArea_def]
   field_simp [hΔ, hES]
 
+/-- Whenever $\Delta_T > 0$, $\mathbb{E}[S] > 0$, $\mathbb{E}[S^2] \ge 0$, and
+$\Delta_T \mathbb{E}[S] > 1$, the normalized average AoI `averageAoIFromMoments` is strictly
+smaller than the unnormalized expected cycle area `expectedCycleAoIArea` (Eq. (14),
+`AoI_PA_WPCN.tex:309`). -/
+theorem averageAoIFromMoments_lt_expectedCycleAoIArea {ES ES2 Δ_T : ℝ}
+    (hΔ : 0 < Δ_T) (hES : 0 < ES) (hES2 : 0 ≤ ES2) (hnorm : 1 < Δ_T * ES) :
+    averageAoIFromMoments ES ES2 Δ_T < expectedCycleAoIArea ES ES2 Δ_T := by
+  have hQ : 0 < expectedCycleAoIArea ES ES2 Δ_T := by
+    rw [expectedCycleAoIArea_def]
+    have hsum : 0 < ES2 + ES := by linarith
+    positivity
+  rw [averageAoIFromMoments_def, timeAverageAoI_def, div_lt_iff₀ (mul_pos hΔ hES)]
+  exact lt_mul_of_one_lt_right hQ hnorm
+
 end DiscreteAoI
 
 /-! ### 2. Continuous-Time Staircase AoI Process and Exact Interval Integration -/
@@ -250,6 +274,7 @@ variable {Ω : Type*}
 
 /-- Physical duration $L_n(\omega) = S_n(\omega) \Delta_T \in \mathbb{R}_{\ge 0}$ of the `n`-th
 inter-reception renewal cycle. -/
+@[nolint defsWithUnderscore]
 def cycleDuration (S : ℕ → Ω → ℕ) (Δ_T : ℝ) (hΔ : 0 ≤ Δ_T) (n : ℕ) (ω : Ω) : ℝ≥0 :=
   ⟨(S n ω : ℝ) * Δ_T, mul_nonneg (Nat.cast_nonneg _) hΔ⟩
 
@@ -273,6 +298,7 @@ theorem cycleDuration_eq_zero_iff {S : ℕ → Ω → ℕ} {Δ_T : ℝ} (hΔ : 0
 
 /-- Per-cycle AoI polygon reward $Q_n(\omega) = \frac{S_n(\omega)(S_n(\omega) + 1)}{2} \Delta_T^2$
 associated with the `n`-th inter-reception cycle. -/
+@[nolint defsWithUnderscore]
 def cycleReward (S : ℕ → Ω → ℕ) (Δ_T : ℝ) (n : ℕ) (ω : Ω) : ℝ :=
   cycleAoIArea (S n ω) Δ_T
 
@@ -295,6 +321,7 @@ theorem cycleReward_nonneg (S : ℕ → Ω → ℕ) (Δ_T : ℝ) (n : ℕ) (ω :
 /-- Continuous-time right-continuous staircase AoI process $\Delta(\tau, \omega)$: within the
 `m`-th cycle $[t_m, t_{m+1})$ at elapsed time $r = \tau - t_m \ge 0$, the age equals
 $(\lfloor r / \Delta_T \rfloor + 1) \Delta_T$ (and `0` for $\tau < 0$). -/
+@[nolint defsWithUnderscore]
 def staircaseAoI (S : ℕ → Ω → ℕ) (Δ_T : ℝ) (hΔ : 0 < Δ_T) (τ : ℝ) (ω : Ω) : ℝ :=
   if hτ : 0 ≤ τ then
     let L := cycleDuration S Δ_T hΔ.le
@@ -315,6 +342,7 @@ theorem staircaseAoI_def (S : ℕ → Ω → ℕ) (Δ_T : ℝ) (hΔ : 0 < Δ_T) 
 
 /-- Area accumulated under the staircase curve over elapsed within-cycle duration `r ≥ 0`:
 `⌊r / Δ_T⌋₊` completed slots plus the current partial slot (and `0` for `r < 0`). -/
+@[nolint defsWithUnderscore]
 def partialStaircaseArea (Δ_T r : ℝ) : ℝ :=
   if 0 ≤ r then
     let k := ⌊r / Δ_T⌋₊
@@ -381,6 +409,7 @@ theorem partialStaircaseArea_le_cycleAoIArea {Δ_T : ℝ} (hΔ : 0 < Δ_T) {n : 
 
 /-- Cumulative area under the staircase AoI curve up to horizon `t : ℝ≥0`: all completed cycle
 areas plus the partial staircase area in the straddling cycle. -/
+@[nolint defsWithUnderscore]
 def cumulativeStaircaseAoI (S : ℕ → Ω → ℕ) (Δ_T : ℝ) (hΔ : 0 ≤ Δ_T) (t : ℝ≥0) (ω : Ω) : ℝ :=
   let L := cycleDuration S Δ_T hΔ
   completedRenewalReward L (cycleReward S Δ_T) t ω +

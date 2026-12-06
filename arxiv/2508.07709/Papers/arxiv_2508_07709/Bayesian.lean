@@ -18,7 +18,7 @@ import Mathlib.Analysis.InnerProductSpace.l2Space
 /-!
 # Bayesian Framework and Method III
 
-Formalization of Section 3 (`A Bayesian framework`, `\label{Sec:Bayes}`) of Martin Hanke and
+Formalization of Section 3 (`A Bayesian framework`, `HanSch25.tex:435-635`) of Martin Hanke and
 Otmar Scherzer, *Addendum on data driven regularization by projection* (`arXiv:2508.07709v1`),
 over arbitrary (possibly infinite-dimensional) complete real Hilbert spaces `X` and `Y`:
 
@@ -38,57 +38,64 @@ over arbitrary (possibly infinite-dimensional) complete real Hilbert spaces `X` 
    `L_n = (Y_n - Y°_n) Ξ = Z_n Λ = K_n U_n Λ = √n K_n J⁻¹`, Method III estimator
    `x_n^{III} = x°_n + U_n Λ L_n^\dagger (y - y°_n)`, its minimal-`E_n`-norm dual
    least-squares characterizations, SVD-choice independence, and canonical SVD-free `methodIII`.
-4. **Tikhonov / MAP estimation (`\label{eq:MAP}`) and `n α` scaling repair**:
-   exact Cameron–Martin Tikhonov estimator `tikhonovMAP` (`existsUnique_tikhonovMAP`), the
-   normal-equation equivalence `CompactSVD.tikhonov_minimizer_of_normalEq`, the empirical
-   normal-equation estimator `CompactSVD.centeredTikhonovMAP` with `n α` scaling, the `n`-rescaled
+4. **Tikhonov / MAP estimation (eq. (19)) and `n α` scaling repair**:
+   general prior Cameron–Martin Tikhonov estimator `priorTikhonovMAP`
+   (`existsUnique_priorTikhonovMAP`), empirical specialization `tikhonovMAP`
+   (`existsUnique_tikhonovMAP`), the normal-equation equivalence
+   `CompactSVD.tikhonov_minimizer_of_normalEq`, the empirical normal-equation estimator
+   `CompactSVD.centeredTikhonovMAP` with `n α` scaling (coinciding with `tikhonovMAP` on exact
+   data via `CompactSVD.centeredTikhonovMAP_eq_tikhonovMAP_of_exact`), the `n`-rescaled
    characterization `CompactSVD.tikhonov_unscaled_isMin`, the compact `ℓ^2` operator
    `invAddOneL2CLM`, and the counterexample `exists_unscaled_tikhonov_not_minimizer`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.07709».synthesisCLM_centeredSample_eq_sub`,
-  `Papers.«arxiv-2508.07709».synthesisCLM_centeredSample_allOnes`,
-  `Papers.«arxiv-2508.07709».CompactSVD.inner_rightVec_allOnes_eq_zero`,
-  `Papers.«arxiv-2508.07709».CompactSVD.covarianceEigenval`,
-  `Papers.«arxiv-2508.07709».CompactSVD.sampleCovariance_leftVec`,
-  `Papers.«arxiv-2508.07709».CompactSVD.sampleCovariance_apply_of_mem_orthogonal`,
-  `Papers.«arxiv-2508.07709».CompactSVD.singularVal_eq_sqrt_mul_covarianceEigenval`.
-* `Papers.«arxiv-2508.07709».cameronMartinInner_eq_operatorCameronMartinInner`,
-  `Papers.«arxiv-2508.07709».CompactSVD.cameronMartinEquiv`,
-  `Papers.«arxiv-2508.07709».CompactSVD.norm_sq_cameronMartinEquiv`,
-  `Papers.«arxiv-2508.07709».cameronMartinENormSq_sub_sampleMean_of_not_mem`.
-* `Papers.«arxiv-2508.07709».centeredEmpiricalOp_eq_comp_starProjection_of_exact`,
-  `Papers.«arxiv-2508.07709».CompactSVD.centeredAvoidInversionOp`,
-  `Papers.«arxiv-2508.07709».CompactSVD.methodIII`,
-  `Papers.«arxiv-2508.07709».CompactSVD.eq_methodIII_sub_sampleMean_iff_minNorm_leastSquares`,
-  `Papers.«arxiv-2508.07709».CompactSVD.existsUnique_minNorm_bayesLeastSquares`,
-  `Papers.«arxiv-2508.07709».CompactSVD.eq_methodIII_iff_minNorm_leastSquares_affine`,
-  `Papers.«arxiv-2508.07709».CompactSVD.existsUnique_methodIII_affine`,
-  `Papers.«arxiv-2508.07709».CompactSVD.methodIII_indep`,
-  `Papers.«arxiv-2508.07709».methodIII`, `Papers.«arxiv-2508.07709».CompactSVD.methodIII_eq`,
-  `Papers.«arxiv-2508.07709».tikhonovMAP`, `Papers.«arxiv-2508.07709».tikhonovMAP_isMin`,
-  `Papers.«arxiv-2508.07709».existsUnique_tikhonovMAP`,
-  `Papers.«arxiv-2508.07709».CompactSVD.tikhonov_minimizer_of_normalEq`,
-  `Papers.«arxiv-2508.07709».CompactSVD.centeredTikhonovMAP`,
-  `Papers.«arxiv-2508.07709».CompactSVD.centeredTikhonovMAP_eq`,
-  `Papers.«arxiv-2508.07709».CompactSVD.centeredTikhonovMAP_mem_empiricalAffineSubspace`,
-  `Papers.«arxiv-2508.07709».CompactSVD.centeredTikhonovMAP_isMin`,
-  `Papers.«arxiv-2508.07709».CompactSVD.tikhonov_unscaled_isMin`.
-* `Papers.«arxiv-2508.07709».invAddOneL2CLM`, `Papers.«arxiv-2508.07709».invAddOneL2CLM_apply`,
-  `Papers.«arxiv-2508.07709».injective_invAddOneL2CLM`,
-  `Papers.«arxiv-2508.07709».not_isClosed_range_invAddOneL2CLM`,
-  `Papers.«arxiv-2508.07709».exists_unscaled_tikhonov_not_minimizer`.
+* `Papers.arxiv_2508_07709.synthesisCLM_centeredSample_eq_sub`,
+  `Papers.arxiv_2508_07709.synthesisCLM_centeredSample_allOnes`,
+  `Papers.arxiv_2508_07709.CompactSVD.inner_rightVec_allOnes_eq_zero`,
+  `Papers.arxiv_2508_07709.CompactSVD.covarianceEigenval`,
+  `Papers.arxiv_2508_07709.CompactSVD.sampleCovariance_leftVec`,
+  `Papers.arxiv_2508_07709.CompactSVD.sampleCovariance_apply_of_mem_orthogonal`,
+  `Papers.arxiv_2508_07709.CompactSVD.singularVal_eq_sqrt_mul_covarianceEigenval`.
+* `Papers.arxiv_2508_07709.cameronMartinInner_eq_operatorCameronMartinInner`,
+  `Papers.arxiv_2508_07709.CompactSVD.cameronMartinEquiv`,
+  `Papers.arxiv_2508_07709.CompactSVD.norm_sq_cameronMartinEquiv`,
+  `Papers.arxiv_2508_07709.cameronMartinENormSq_sub_sampleMean_of_not_mem`.
+* `Papers.arxiv_2508_07709.centeredEmpiricalOp_eq_comp_starProjection_of_exact`,
+  `Papers.arxiv_2508_07709.CompactSVD.centeredAvoidInversionOp`,
+  `Papers.arxiv_2508_07709.CompactSVD.methodIII`,
+  `Papers.arxiv_2508_07709.CompactSVD.eq_methodIII_sub_sampleMean_iff_minNorm_leastSquares`,
+  `Papers.arxiv_2508_07709.CompactSVD.existsUnique_minNorm_bayesLeastSquares`,
+  `Papers.arxiv_2508_07709.CompactSVD.eq_methodIII_iff_minNorm_leastSquares_affine`,
+  `Papers.arxiv_2508_07709.CompactSVD.existsUnique_methodIII_affine`,
+  `Papers.arxiv_2508_07709.CompactSVD.methodIII_indep`,
+  `Papers.arxiv_2508_07709.methodIII`, `Papers.arxiv_2508_07709.CompactSVD.methodIII_eq`,
+  `Papers.arxiv_2508_07709.priorTikhonovMAP`, `Papers.arxiv_2508_07709.priorTikhonovMAP_isMin`,
+  `Papers.arxiv_2508_07709.existsUnique_priorTikhonovMAP`,
+  `Papers.arxiv_2508_07709.tikhonovMAP`, `Papers.arxiv_2508_07709.tikhonovMAP_isMin`,
+  `Papers.arxiv_2508_07709.existsUnique_tikhonovMAP`,
+  `Papers.arxiv_2508_07709.CompactSVD.tikhonov_minimizer_of_normalEq`,
+  `Papers.arxiv_2508_07709.CompactSVD.centeredTikhonovMAP`,
+  `Papers.arxiv_2508_07709.CompactSVD.centeredTikhonovMAP_eq`,
+  `Papers.arxiv_2508_07709.CompactSVD.centeredTikhonovMAP_mem_empiricalAffineSubspace`,
+  `Papers.arxiv_2508_07709.CompactSVD.centeredTikhonovMAP_isMin`,
+  `Papers.arxiv_2508_07709.CompactSVD.centeredTikhonovMAP_eq_tikhonovMAP_of_exact`,
+  `Papers.arxiv_2508_07709.CompactSVD.tikhonov_unscaled_isMin`.
+* `Papers.arxiv_2508_07709.invAddOneL2CLM`, `Papers.arxiv_2508_07709.invAddOneL2CLM_apply`,
+  `Papers.arxiv_2508_07709.injective_invAddOneL2CLM`,
+  `Papers.arxiv_2508_07709.not_isClosed_range_invAddOneL2CLM`,
+  `Papers.arxiv_2508_07709.exists_unscaled_tikhonov_not_minimizer`.
 
-## Source correspondence (`HanSch25.tex`, `arXiv:2508.07709v1`, Section 3 `\label{Sec:Bayes}`)
+## Source correspondence (`HanSch25.tex`, `arXiv:2508.07709v1`, Section 3)
 
 * Centered SVD `X_n - X°_n = U_n Λ Ξ*`, `λ_k = σ_k^2 / n`, and `Ξ^* 𝟏 = 0` (lines 541–561):
   `synthesisCLM_centeredSample_eq_sub`, `CompactSVD.sampleCovariance_leftVec`,
   `CompactSVD.covarianceEigenval`, `CompactSVD.singularVal_eq_sqrt_mul_covarianceEigenval`,
   `CompactSVD.inner_rightVec_allOnes_eq_zero`.
-* `\label{eq:J}` (lines 568–581): `cameronMartinInner_eq_operatorCameronMartinInner`,
+* Eq. (23) (lines 568–581): `cameronMartinInner_eq_operatorCameronMartinInner`,
   `CompactSVD.cameronMartinEquiv`, `CompactSVD.norm_sq_cameronMartinEquiv`.
-* `\label{eq:LnKn}`, `\label{eq:Bayes}`, `\label{eq:xnIII}`, and `\label{eq:MAP}` (lines 587–628):
+* Eqs. (18)–(19), (22), (24)–(25) (lines 444–460, 522–533, 587–628):
+  `priorTikhonovMAP`, `existsUnique_priorTikhonovMAP`,
   `CompactSVD.centeredAvoidInversionOp`,
   `CompactSVD.centeredAvoidInversionOp_eq_minimizerZ_comp_diagCLM`,
   `CompactSVD.centeredAvoidInversionOp_eq_centeredEmpiricalOp_comp`,
@@ -97,13 +104,14 @@ over arbitrary (possibly infinite-dimensional) complete real Hilbert spaces `X` 
   `CompactSVD.existsUnique_minNorm_bayesLeastSquares`, `CompactSVD.methodIII_indep`, `methodIII`,
   `tikhonovMAP`, `existsUnique_tikhonovMAP`, `CompactSVD.tikhonov_minimizer_of_normalEq`,
   `CompactSVD.centeredTikhonovMAP`, `CompactSVD.centeredTikhonovMAP_isMin`,
+  `CompactSVD.centeredTikhonovMAP_eq_tikhonovMAP_of_exact`,
   `CompactSVD.tikhonov_unscaled_isMin`, `exists_unscaled_tikhonov_not_minimizer`.
 
 ## Formalization notes
 
-In `HanSch25.tex:625-627` (`\label{eq:MAP}`, `\label{eq:xnIII}`, `arXiv:2508.07709v1`), the text
-states that replacing `L_n^\dagger` by `(L_n^* L_n + α I)^{-1} L_n^*` in `\label{eq:xnIII}`
-computes the MAP estimate `\label{eq:MAP}`. Under the isometric parameterization
+In `HanSch25.tex:625-627` (eqs. (19) and (25), `arXiv:2508.07709v1`), the text
+states that replacing `L_n^\dagger` by `(L_n^* L_n + α I)^{-1} L_n^*` in eq. (25)
+computes the MAP estimate (19). Under the isometric parameterization
 `x - x°_n = J^{-1} ξ = n^{-1/2} U_n Λ ξ` and `K_n(x - x°_n) = n^{-1/2} L_n ξ`, we have
 `‖K_n(x - x°_n) - (y - y°_n)‖^2 + α ‖x - x°_n‖_{E_n}^2 =`
 `n^{-1} (‖L_n ξ - √n (y - y°_n)‖^2 + (n α) ‖ξ‖^2)`.
@@ -196,6 +204,7 @@ theorem CompactSVD.inner_rightVec_allOnes_eq_zero {n : ℕ} {x : Fin n → X}
 
 /-- Positive eigenvalue `λ_k = σ_k^2 / n` of `sampleCovariance x` associated with the `k`-th
 singular value `σ_k = S.singularVal k` of `centeredSample x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def CompactSVD.covarianceEigenval {n : ℕ} {x : Fin n → X}
     (S : CompactSVD (centeredSample x))
     (k : Fin (Module.finrank ℝ (colSpan (centeredSample x)))) : ℝ :=
@@ -349,6 +358,7 @@ theorem cameronMartinNormSq_eq_zero_iff_of_mem {n : ℕ} {x : Fin n → X} (hn :
 
 /-- Coordinate linear equivalence `J : E_n ≃ₗ[ℝ] EuclideanSpace ℝ (Fin p')`,
 `u ↦ √n • Λ⁻¹ U_n^* u`, identifying `(E_n, ⟪·, ·⟫_{E_n})` isometrically with `ℝ^{p'}` (`1 ≤ n`). -/
+@[nolint defsWithUnderscore]
 noncomputable def CompactSVD.cameronMartinEquiv {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
     (S : CompactSVD (centeredSample x)) :
     centeredSubspace x ≃ₗ[ℝ]
@@ -467,6 +477,7 @@ theorem centeredEmpiricalOp_eq_comp_starProjection_of_exact {n : ℕ} {x : Fin n
 
 omit [CompleteSpace X] [CompleteSpace Y] in
 /-- Operator `L_n = [y_1 - y°_n, ..., y_n - y°_n] Ξ` avoiding inversion of `Λ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def CompactSVD.centeredAvoidInversionOp {n : ℕ} {x : Fin n → X}
     (S : CompactSVD (centeredSample x)) (yData : Fin n → Y) :
     EuclideanSpace ℝ (Fin (Module.finrank ℝ (colSpan (centeredSample x)))) →L[ℝ] Y :=
@@ -563,6 +574,7 @@ theorem CompactSVD.moorePenrose_centeredAvoidInversionOp_starProjection {n : ℕ
 
 /-- Method III (Bayesian dual least-squares projection in the discrete Cameron–Martin space):
 `x_n^{III} = x°_n + U_n Λ L_n^\dagger (y - y°_n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def CompactSVD.methodIII {n : ℕ} {x : Fin n → X}
     (S : CompactSVD (centeredSample x)) (yData : Fin n → Y) (y : Y) : X :=
   sampleMean x +
@@ -732,8 +744,7 @@ theorem CompactSVD.eq_methodIII_iff_minNorm_leastSquares_affine {n : ℕ} {x : F
     refine ⟨fun h v ↦ ?_, fun h z hz ↦ h ⟨z - sampleMean x,
       (mem_empiricalAffineSubspace_iff x z).mp hz⟩⟩
     have hv : sampleMean x + v.1 ∈ empiricalAffineSubspace x := by
-      rw [mem_empiricalAffineSubspace_iff, add_sub_cancel_left]
-      exact v.2
+      rw [mem_empiricalAffineSubspace_iff, add_sub_cancel_left]; exact v.2
     simpa only [add_sub_cancel_left] using h (sampleMean x + v.1) hv
   have hMinAff :
       (∀ x'' ∈ empiricalAffineSubspace x,
@@ -753,40 +764,25 @@ theorem CompactSVD.eq_methodIII_iff_minNorm_leastSquares_affine {n : ℕ} {x : F
           ‖(centeredSubspace yData).starProjection (centeredEmpiricalOp x yData z.1) -
             (centeredSubspace yData).starProjection (y - sampleMean yData)‖) →
         cameronMartinNormSq x u.1 ≤ cameronMartinNormSq x u'.1 := by
-    rw [hAff fun w ↦
-      (∀ z ∈ empiricalAffineSubspace x,
+    rw [hAff fun w ↦ (∀ z ∈ empiricalAffineSubspace x,
         ‖(centeredSubspace yData).starProjection (centeredEmpiricalOp x yData w) -
           (centeredSubspace yData).starProjection (y - sampleMean yData)‖ ≤
         ‖(centeredSubspace yData).starProjection
             (centeredEmpiricalOp x yData (z - sampleMean x)) -
           (centeredSubspace yData).starProjection (y - sampleMean yData)‖) →
       cameronMartinNormSq x u.1 ≤ cameronMartinNormSq x w]
-    refine forall_congr' fun u' ↦ imp_congr_left ?_
-    exact hAff fun w ↦
+    exact forall_congr' fun u' ↦ imp_congr_left (hAff fun w ↦
       ‖(centeredSubspace yData).starProjection (centeredEmpiricalOp x yData u'.1) -
         (centeredSubspace yData).starProjection (y - sampleMean yData)‖ ≤
       ‖(centeredSubspace yData).starProjection (centeredEmpiricalOp x yData w) -
-        (centeredSubspace yData).starProjection (y - sampleMean yData)‖
-  have h1 := S.eq_methodIII_sub_sampleMean_iff_minNorm_leastSquares hn yData y u
-  have hFst :
-      (∀ z ∈ empiricalAffineSubspace x,
-        ‖(centeredSubspace yData).starProjection
-            (centeredEmpiricalOp x yData (x' - sampleMean x)) -
-          (centeredSubspace yData).starProjection (y - sampleMean yData)‖ ≤
-        ‖(centeredSubspace yData).starProjection
-            (centeredEmpiricalOp x yData (z - sampleMean x)) -
-          (centeredSubspace yData).starProjection (y - sampleMean yData)‖) ↔
-      ∀ z : centeredSubspace x,
-        ‖(centeredSubspace yData).starProjection (centeredEmpiricalOp x yData u.1) -
-          (centeredSubspace yData).starProjection (y - sampleMean yData)‖ ≤
-        ‖(centeredSubspace yData).starProjection (centeredEmpiricalOp x yData z.1) -
-          (centeredSubspace yData).starProjection (y - sampleMean yData)‖ :=
-    hAff fun w ↦
-      ‖(centeredSubspace yData).starProjection (centeredEmpiricalOp x yData u.1) -
-        (centeredSubspace yData).starProjection (y - sampleMean yData)‖ ≤
-      ‖(centeredSubspace yData).starProjection (centeredEmpiricalOp x yData w) -
-        (centeredSubspace yData).starProjection (y - sampleMean yData)‖
-  rw [hFst, hMinAff, ← h1]
+        (centeredSubspace yData).starProjection (y - sampleMean yData)‖)
+  have hFst := hAff fun w ↦
+    ‖(centeredSubspace yData).starProjection (centeredEmpiricalOp x yData u.1) -
+      (centeredSubspace yData).starProjection (y - sampleMean yData)‖ ≤
+    ‖(centeredSubspace yData).starProjection (centeredEmpiricalOp x yData w) -
+      (centeredSubspace yData).starProjection (y - sampleMean yData)‖
+  rw [show (∀ z ∈ empiricalAffineSubspace x, _) ↔ ∀ z : centeredSubspace x, _ from hFst,
+    hMinAff, ← S.eq_methodIII_sub_sampleMean_iff_minNorm_leastSquares hn yData y u]
   exact sub_left_inj.symm
 
 /-- Unique existence (`1 ≤ n`) of the Method III solution in `empiricalAffineSubspace x`: there
@@ -833,6 +829,7 @@ theorem CompactSVD.methodIII_indep {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
 
 /-- Canonical SVD-free Method III estimator `x_n^{III}` defined via
 `canonicalCompactSVD (centeredSample x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def methodIII {n : ℕ} (x : Fin n → X) (yData : Fin n → Y) (y : Y) : X :=
   CompactSVD.methodIII (canonicalCompactSVD (centeredSample x)) yData y
 
@@ -848,11 +845,57 @@ theorem CompactSVD.methodIII_eq {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
   rw [methodIII_def]
   exact S.methodIII_indep hn (canonicalCompactSVD (centeredSample x)) yData y
 
-/-! ### 4. Tikhonov / MAP Estimation (`\label{eq:MAP}`, lines 625–628) -/
+/-! ### 4. Tikhonov / MAP Estimation (eq. (19), `HanSch25.tex:443-460, 625-628`) -/
+
+/-- General prior Cameron–Martin Tikhonov / MAP estimator for `x ~ N(x₀, Γ)` (eq. (19),
+`HanSch25.tex:456-458`): `x^{MAP} = x₀ + u*` where `u* ∈ Γ.cameronMartinSpace` is the unique
+global minimizer of `u ↦ ‖K (x₀ + u) - y‖^2 + α * ‖u‖_{E}^2`. -/
+@[nolint defsWithUnderscore]
+noncomputable def priorTikhonovMAP (K : X →L[ℝ] Y) (Γ : X →L[ℝ] X) (hΓ : Γ.IsPositive)
+    (x₀ : X) (y : Y) {α : ℝ} (hα : 0 < α) : X :=
+  x₀ + (ContinuousLinearMap.cameronMartinTikhonovShift K Γ hΓ x₀ y hα : X)
+
+theorem priorTikhonovMAP_def (K : X →L[ℝ] Y) (Γ : X →L[ℝ] X) (hΓ : Γ.IsPositive)
+    (x₀ : X) (y : Y) {α : ℝ} (hα : 0 < α) :
+    priorTikhonovMAP K Γ hΓ x₀ y hα =
+      x₀ + (ContinuousLinearMap.cameronMartinTikhonovShift K Γ hΓ x₀ y hα : X) := by rfl
+
+/-- `priorTikhonovMAP K Γ hΓ x₀ y hα - x₀` lies in `Γ.cameronMartinSpace`. -/
+theorem priorTikhonovMAP_sub_mem (K : X →L[ℝ] Y) (Γ : X →L[ℝ] X) (hΓ : Γ.IsPositive)
+    (x₀ : X) (y : Y) {α : ℝ} (hα : 0 < α) :
+    priorTikhonovMAP K Γ hΓ x₀ y hα - x₀ ∈ Γ.cameronMartinSpace := by
+  rw [priorTikhonovMAP_def, add_sub_cancel_left]
+  exact (ContinuousLinearMap.cameronMartinTikhonovShift K Γ hΓ x₀ y hα).2
+
+/-- Global optimality of `priorTikhonovMAP` for eq. (19) over `x₀ + Γ.cameronMartinSpace`. -/
+theorem priorTikhonovMAP_isMin (K : X →L[ℝ] Y) (Γ : X →L[ℝ] X) (hΓ : Γ.IsPositive)
+    (x₀ : X) (y : Y) {α : ℝ} (hα : 0 < α) (v : Γ.cameronMartinSpace) :
+    ‖K (priorTikhonovMAP K Γ hΓ x₀ y hα) - y‖ ^ 2 +
+        α * Γ.cameronMartinNormSq hΓ
+          ⟨priorTikhonovMAP K Γ hΓ x₀ y hα - x₀,
+            priorTikhonovMAP_sub_mem K Γ hΓ x₀ y hα⟩ ≤
+      ‖K (x₀ + v.1) - y‖ ^ 2 + α * Γ.cameronMartinNormSq hΓ v := by
+  have hsub : (⟨priorTikhonovMAP K Γ hΓ x₀ y hα - x₀,
+      priorTikhonovMAP_sub_mem K Γ hΓ x₀ y hα⟩ : Γ.cameronMartinSpace) =
+      ContinuousLinearMap.cameronMartinTikhonovShift K Γ hΓ x₀ y hα := by
+    ext; simp [priorTikhonovMAP_def]
+  rw [hsub, priorTikhonovMAP_def]
+  exact ContinuousLinearMap.cameronMartinTikhonovShift_isMin K Γ hΓ x₀ y hα v
+
+/-- Unique existence of the general Cameron–Martin Tikhonov / MAP minimizer (eq. (19),
+`HanSch25.tex:456-458`) on `x₀ + Γ.cameronMartinSpace`. -/
+theorem existsUnique_priorTikhonovMAP (K : X →L[ℝ] Y) (Γ : X →L[ℝ] X) (hΓ : Γ.IsPositive)
+    (x₀ : X) (y : Y) {α : ℝ} (hα : 0 < α) :
+    ∃! u : Γ.cameronMartinSpace,
+      ∀ v : Γ.cameronMartinSpace,
+        ‖K (x₀ + u.1) - y‖ ^ 2 + α * Γ.cameronMartinNormSq hΓ u ≤
+          ‖K (x₀ + v.1) - y‖ ^ 2 + α * Γ.cameronMartinNormSq hΓ v :=
+  ContinuousLinearMap.existsUnique_cameronMartin_tikhonov_minimizer K Γ hΓ x₀ y hα
 
 /-- Exact Tikhonov / MAP estimator on the empirical affine subspace `x°_n + E_n`:
 `x_n^{MAP} = x°_n + u*` where `u* ∈ E_n` is the unique global minimizer of
 `u ↦ ‖K (x°_n + u) - y‖^2 + α * cameronMartinNormSq x u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tikhonovMAP {n : ℕ} (K : X →L[ℝ] Y) (x : Fin n → X) (y : Y)
     {α : ℝ} (hα : 0 < α) : X :=
   sampleMean x +
@@ -866,6 +909,14 @@ theorem tikhonovMAP_def {n : ℕ} (K : X →L[ℝ] Y) (x : Fin n → X) (y : Y)
         (ContinuousLinearMap.cameronMartinTikhonovShift K (sampleCovariance x)
           (isPositive_sampleCovariance x) (sampleMean x) y hα : X) := by rfl
 
+/-- Empirical specialization identity: `tikhonovMAP K x y hα` is `priorTikhonovMAP`
+instantiated at `x₀ = sampleMean x` and `Γ = sampleCovariance x`. -/
+theorem tikhonovMAP_eq_priorTikhonovMAP {n : ℕ} (K : X →L[ℝ] Y) (x : Fin n → X) (y : Y)
+    {α : ℝ} (hα : 0 < α) :
+    tikhonovMAP K x y hα =
+      priorTikhonovMAP K (sampleCovariance x) (isPositive_sampleCovariance x)
+        (sampleMean x) y hα := by rfl
+
 /-- `tikhonovMAP K x y hα` belongs to `empiricalAffineSubspace x` (`x°_n + E_n`) for `1 ≤ n`. -/
 theorem tikhonovMAP_mem_empiricalAffineSubspace {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
     (K : X →L[ℝ] Y) (y : Y) {α : ℝ} (hα : 0 < α) :
@@ -875,7 +926,17 @@ theorem tikhonovMAP_mem_empiricalAffineSubspace {n : ℕ} {x : Fin n → X} (hn 
   exact (ContinuousLinearMap.cameronMartinTikhonovShift K (sampleCovariance x)
     (isPositive_sampleCovariance x) (sampleMean x) y hα).2
 
-/-- Global optimality of `tikhonovMAP` for `\label{eq:MAP}`: for `1 ≤ n` and `0 < α`,
+private lemma cameronMartinNormSq_sampleCovariance_eq {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
+    (v : (sampleCovariance x).cameronMartinSpace) :
+    cameronMartinNormSq x v.1 =
+      (sampleCovariance x).cameronMartinNormSq (isPositive_sampleCovariance x) v := by
+  have hsub : centeredSubspace x = (sampleCovariance x).cameronMartinSpace :=
+    centeredSubspace_eq_cameronMartinSpace hn
+  rw [cameronMartinNormSq_def, ContinuousLinearMap.cameronMartinNormSq_def]
+  exact cameronMartinInner_eq_operatorCameronMartinInner hn
+    ⟨v.1, (SetLike.ext_iff.mp hsub _).mpr v.2⟩ ⟨v.1, (SetLike.ext_iff.mp hsub _).mpr v.2⟩
+
+/-- Global optimality of `tikhonovMAP` for eq. (19): for `1 ≤ n` and `0 < α`,
 `x_n^{MAP} = tikhonovMAP K x y hα` minimizes
 `‖K z - y‖^2 + α ‖z - x°_n‖_{E_n}^2` over all `z ∈ empiricalAffineSubspace x`. -/
 theorem tikhonovMAP_isMin {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
@@ -892,25 +953,11 @@ theorem tikhonovMAP_isMin {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
     ⟨z - sampleMean x, (SetLike.ext_iff.mp hsub _).mp ((mem_empiricalAffineSubspace_iff x z).mp hz)⟩
   have hmin := ContinuousLinearMap.cameronMartinTikhonovShift_isMin K (sampleCovariance x)
     (isPositive_sampleCovariance x) (sampleMean x) y hα v
-  have hnorm_u :
-      cameronMartinNormSq x uStar.1 =
-        (sampleCovariance x).cameronMartinNormSq (isPositive_sampleCovariance x) uStar := by
-    rw [cameronMartinNormSq_def, ContinuousLinearMap.cameronMartinNormSq_def]
-    exact cameronMartinInner_eq_operatorCameronMartinInner hn
-      ⟨uStar.1, (SetLike.ext_iff.mp hsub _).mpr uStar.2⟩
-      ⟨uStar.1, (SetLike.ext_iff.mp hsub _).mpr uStar.2⟩
-  have hnorm_v :
-      cameronMartinNormSq x v.1 =
-        (sampleCovariance x).cameronMartinNormSq (isPositive_sampleCovariance x) v := by
-    rw [cameronMartinNormSq_def, ContinuousLinearMap.cameronMartinNormSq_def]
-    exact cameronMartinInner_eq_operatorCameronMartinInner hn
-      ⟨v.1, (SetLike.ext_iff.mp hsub _).mpr v.2⟩
-      ⟨v.1, (SetLike.ext_iff.mp hsub _).mpr v.2⟩
   have hz_eq : sampleMean x + v.1 = z := add_sub_cancel (sampleMean x) z
-  rw [tikhonovMAP_def, add_sub_cancel_left, hnorm_u]
-  simpa only [v, hz_eq, hnorm_v] using hmin
+  rw [tikhonovMAP_def, add_sub_cancel_left, cameronMartinNormSq_sampleCovariance_eq hn uStar]
+  simpa only [v, hz_eq, cameronMartinNormSq_sampleCovariance_eq hn v] using hmin
 
-/-- Unique existence of the Tikhonov / MAP minimizer `\label{eq:MAP}` on
+/-- Unique existence of the Tikhonov / MAP minimizer (eq. (19)) on
 `empiricalAffineSubspace x` (`1 ≤ n`, `0 < α`). -/
 theorem existsUnique_tikhonovMAP {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
     (K : X →L[ℝ] Y) (y : Y) {α : ℝ} (hα : 0 < α) :
@@ -935,32 +982,14 @@ theorem existsUnique_tikhonovMAP {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
             α * (sampleCovariance x).cameronMartinNormSq (isPositive_sampleCovariance x) v := by
     intro v
     have hv_aff : sampleMean x + v.1 ∈ empiricalAffineSubspace x := by
-      rw [mem_empiricalAffineSubspace_iff, add_sub_cancel_left, hsub]
-      exact v.2
-    have hnorm_u :
-        cameronMartinNormSq x u'.1 =
-          (sampleCovariance x).cameronMartinNormSq (isPositive_sampleCovariance x) u' := by
-      rw [cameronMartinNormSq_def, ContinuousLinearMap.cameronMartinNormSq_def]
-      exact cameronMartinInner_eq_operatorCameronMartinInner hn
-        ⟨u'.1, (SetLike.ext_iff.mp hsub _).mpr u'.2⟩
-        ⟨u'.1, (SetLike.ext_iff.mp hsub _).mpr u'.2⟩
-    have hnorm_v :
-        cameronMartinNormSq x v.1 =
-          (sampleCovariance x).cameronMartinNormSq (isPositive_sampleCovariance x) v := by
-      rw [cameronMartinNormSq_def, ContinuousLinearMap.cameronMartinNormSq_def]
-      exact cameronMartinInner_eq_operatorCameronMartinInner hn
-        ⟨v.1, (SetLike.ext_iff.mp hsub _).mpr v.2⟩
-        ⟨v.1, (SetLike.ext_iff.mp hsub _).mpr v.2⟩
+      rw [mem_empiricalAffineSubspace_iff, add_sub_cancel_left, hsub]; exact v.2
     have hx'_eq : sampleMean x + u'.1 = x' := add_sub_cancel (sampleMean x) x'
-    rw [hx'_eq, ← hnorm_u, ← hnorm_v]
+    rw [hx'_eq, ← cameronMartinNormSq_sampleCovariance_eq hn u',
+      ← cameronMartinNormSq_sampleCovariance_eq hn v]
     simpa only [add_sub_cancel_left] using hmin (sampleMean x + v.1) hv_aff
   have heq_u := ContinuousLinearMap.eq_cameronMartinTikhonovShift_of_isMin K (sampleCovariance x)
     (isPositive_sampleCovariance x) (sampleMean x) y hα hu'
-  have heq_val : x' - sampleMean x =
-      (ContinuousLinearMap.cameronMartinTikhonovShift K (sampleCovariance x)
-        (isPositive_sampleCovariance x) (sampleMean x) y hα : X) :=
-    congrArg Subtype.val heq_u
-  exact sub_eq_iff_eq_add'.mp heq_val
+  exact sub_eq_iff_eq_add'.mp (congrArg Subtype.val heq_u)
 
 /-- Tikhonov / MAP normal-equation optimality (`1 ≤ n`, `0 < α`): if
 `ξ_α : EuclideanSpace ℝ (Fin p')` solves `(L_n^* L_n + (n α) I) ξ_α = L_n^* (√n (y - y°_n))`,
@@ -1008,36 +1037,26 @@ theorem CompactSVD.tikhonov_minimizer_of_normalEq {n : ℕ} {x : Fin n → X} (h
     field_simp [hn_ne]
   rw [hu'_eq, hobj ξα, hobj (ξα + η)]
   refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hn_pos.le)
-  have hexp1 :
-      ‖L (ξα + η) - Real.sqrt n • (y - sampleMean yData)‖ ^ 2 =
-        ‖L ξα - Real.sqrt n • (y - sampleMean yData)‖ ^ 2 +
-          2 * ⟪L ξα - Real.sqrt n • (y - sampleMean yData), L η⟫_ℝ + ‖L η‖ ^ 2 := by
-    have hsplit :
-        L (ξα + η) - Real.sqrt n • (y - sampleMean yData) =
-          (L ξα - Real.sqrt n • (y - sampleMean yData)) + L η := by
-      rw [map_add]
-      abel
-    rw [hsplit, norm_add_sq_real]
-  have hexp2 : ‖ξα + η‖ ^ 2 = ‖ξα‖ ^ 2 + 2 * ⟪ξα, η⟫_ℝ + ‖η‖ ^ 2 := norm_add_sq_real ξα η
-  have hexp2' :
-      ((n : ℝ) * α) * ‖ξα + η‖ ^ 2 =
-        ((n : ℝ) * α) * ‖ξα‖ ^ 2 + 2 * (((n : ℝ) * α) * ⟪ξα, η⟫_ℝ) +
-          ((n : ℝ) * α) * ‖η‖ ^ 2 := by
-    rw [hexp2]
-    ring
+  have hexp1 : ‖L (ξα + η) - Real.sqrt n • (y - sampleMean yData)‖ ^ 2 =
+      ‖L ξα - Real.sqrt n • (y - sampleMean yData)‖ ^ 2 +
+        2 * ⟪L ξα - Real.sqrt n • (y - sampleMean yData), L η⟫_ℝ + ‖L η‖ ^ 2 := by
+    rw [show L (ξα + η) - Real.sqrt n • (y - sampleMean yData) =
+        (L ξα - Real.sqrt n • (y - sampleMean yData)) + L η by rw [map_add]; abel,
+      norm_add_sq_real]
+  have hexp2' : ((n : ℝ) * α) * ‖ξα + η‖ ^ 2 =
+      ((n : ℝ) * α) * ‖ξα‖ ^ 2 + 2 * (((n : ℝ) * α) * ⟪ξα, η⟫_ℝ) +
+        ((n : ℝ) * α) * ‖η‖ ^ 2 := by
+    rw [norm_add_sq_real ξα η]; ring
   have hcross :
       ⟪L ξα - Real.sqrt n • (y - sampleMean yData), L η⟫_ℝ + ((n : ℝ) * α) * ⟪ξα, η⟫_ℝ = 0 := by
     rw [← ContinuousLinearMap.adjoint_inner_left, ← real_inner_smul_left, ← inner_add_left,
       map_sub, sub_add_eq_add_sub, hnormal, sub_self, inner_zero_left]
-  have hnonneg : 0 ≤ ‖L η‖ ^ 2 + ((n : ℝ) * α) * ‖η‖ ^ 2 := by
-    have h1 : 0 ≤ ‖L η‖ ^ 2 := sq_nonneg _
-    have h2 : 0 ≤ ((n : ℝ) * α) * ‖η‖ ^ 2 := by positivity
-    linarith
+  have hnonneg : 0 ≤ ‖L η‖ ^ 2 + ((n : ℝ) * α) * ‖η‖ ^ 2 := by positivity
   linarith
 
-/-- Empirical Tikhonov / MAP estimator (`\label{eq:MAP}`, `\label{eq:xnIII}` with `n α`
-scaling):
+/-- Empirical Tikhonov / MAP estimator (eqs. (19) and (25) with `n α` scaling):
 `x_n^{MAP} = x°_n + J⁻¹ (L_n^* L_n + (n α) I)⁻¹ L_n^* (√n (y - y°_n))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def CompactSVD.centeredTikhonovMAP {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
     (S : CompactSVD (centeredSample x)) (yData : Fin n → Y) (y : Y) {α : ℝ}
     (hα : 0 < α) : X :=
@@ -1101,8 +1120,7 @@ theorem CompactSVD.centeredTikhonovMAP_isMin {n : ℕ} {x : Fin n → X} (hn : 1
   have hnormal : L.adjoint (L ξα) + ((n : ℝ) * α) • ξα =
       L.adjoint (Real.sqrt n • (y - sampleMean yData)) := by
     have hnormOp : L.tikhonovNormalOp ((n : ℝ) * α) ξα =
-        L.adjoint (L ξα) + ((n : ℝ) * α) • ξα :=
-      L.tikhonovNormalOp_apply ((n : ℝ) * α) ξα
+        L.adjoint (L ξα) + ((n : ℝ) * α) • ξα := L.tikhonovNormalOp_apply ((n : ℝ) * α) ξα
     rw [← hnormOp]
     exact L.tikhonovNormalOp_tikhonovNormalEquiv_symm h_nα _
   have hsub : S.centeredTikhonovMAP hn yData y hα - sampleMean x =
@@ -1111,11 +1129,37 @@ theorem CompactSVD.centeredTikhonovMAP_isMin {n : ℕ} {x : Fin n → X} (hn : 1
   rw [hsub]
   exact S.tikhonov_minimizer_of_normalEq hn yData y hα hnormal hx'
 
+/-- Exact-data coincidence (`1 ≤ n`, `0 < α`): when training data are exact (`y_k = K x_k`),
+`CompactSVD.centeredTikhonovMAP` agrees with the exact MAP minimizer `tikhonovMAP K x y hα`. -/
+theorem CompactSVD.centeredTikhonovMAP_eq_tikhonovMAP_of_exact {n : ℕ} {x : Fin n → X} (hn : 1 ≤ n)
+    (S : CompactSVD (centeredSample x)) {yData : Fin n → Y} {K : X →L[ℝ] Y}
+    (hexact : ∀ k, yData k = K (x k)) (y : Y) {α : ℝ} (hα : 0 < α) :
+    S.centeredTikhonovMAP hn yData y hα = tikhonovMAP K x y hα := by
+  have huniq := existsUnique_tikhonovMAP (x := x) hn K y hα
+  have hyMean : sampleMean yData = K (sampleMean x) := by
+    have hyfun : yData = K ∘ x := funext hexact
+    rw [hyfun, ← map_sampleMean K x]
+  have hres (z : X) (hz : z ∈ empiricalAffineSubspace x) :
+      centeredEmpiricalOp x yData (z - sampleMean x) - (y - sampleMean yData) = K z - y := by
+    rw [centeredEmpiricalOp_eq_comp_starProjection_of_exact hexact, ContinuousLinearMap.comp_apply,
+      Submodule.starProjection_eq_self_iff.mpr ((mem_empiricalAffineSubspace_iff x z).mp hz),
+      hyMean, map_sub]
+    abel
+  have hcMin : ∀ z ∈ empiricalAffineSubspace x,
+      ‖K (S.centeredTikhonovMAP hn yData y hα) - y‖ ^ 2 +
+          α * cameronMartinNormSq x (S.centeredTikhonovMAP hn yData y hα - sampleMean x) ≤
+        ‖K z - y‖ ^ 2 + α * cameronMartinNormSq x (z - sampleMean x) := by
+    intro z hz
+    rw [← hres _ (S.centeredTikhonovMAP_mem_empiricalAffineSubspace hn yData y hα), ← hres z hz]
+    exact S.centeredTikhonovMAP_isMin hn yData y hα hz
+  exact huniq.unique ⟨S.centeredTikhonovMAP_mem_empiricalAffineSubspace hn yData y hα, hcMin⟩
+    ⟨tikhonovMAP_mem_empiricalAffineSubspace hn K y hα, fun _ hz ↦ tikhonovMAP_isMin hn K y hα hz⟩
+
 /-- Variational characterization of the unscaled Tikhonov normal-equation estimator (`0 < α`):
 replacing `L_n^\dagger` by `(L_n^* L_n + α I)^{-1} L_n^*` without scaling `α` by `n` minimizes the
 `n`-rescaled functional
-`n ‖K_n (x' - x°_n) - (y - y°_n)‖^2 +
-  α ‖x' - x°_n‖_{E_n}^2` over `x' ∈ empiricalAffineSubspace x`. -/
+`n ‖K_n (x' - x°_n) - (y - y°_n)‖^2 + α ‖x' - x°_n‖_{E_n}^2` over
+`x' ∈ empiricalAffineSubspace x`. -/
 theorem CompactSVD.tikhonov_unscaled_isMin {n : ℕ} {x : Fin n → X}
     (S : CompactSVD (centeredSample x)) (yData : Fin n → Y) (y : Y) {α : ℝ}
     (hα : 0 < α) {x' : X} (hx' : x' ∈ empiricalAffineSubspace x) :
@@ -1136,30 +1180,16 @@ theorem CompactSVD.tikhonov_unscaled_isMin {n : ℕ} {x : Fin n → X}
     let α' : ℝ := α / (n : ℝ)
     have hα' : 0 < α' := div_pos hα hn_pos
     have hnα' : (n : ℝ) * α' = α := mul_div_cancel₀ α hn_pos.ne'
-    have h_nα' : 0 < (n : ℝ) * α' := mul_pos hn_pos hα'
     have hlam : ∀ {l₁ l₂ : ℝ} (hl₁ : 0 < l₁) (hl₂ : 0 < l₂),
         l₁ = l₂ → L.tikhonovNormalEquiv hl₁ = L.tikhonovNormalEquiv hl₂ := by
       rintro l₁ l₂ hl₁ hl₂ rfl; rfl
     have hx_eq : CompactSVD.centeredTikhonovMAP hn S yData y hα' = xUnscaled := by
-      rw [CompactSVD.centeredTikhonovMAP_eq hn S yData y hα', hlam h_nα' hα hnα']
+      rw [CompactSVD.centeredTikhonovMAP_eq hn S yData y hα',
+        hlam (mul_pos hn_pos hα') hα hnα']
     have hmin := CompactSVD.centeredTikhonovMAP_isMin hn S yData y hα' hx'
     rw [hx_eq] at hmin
     have hmul := mul_le_mul_of_nonneg_left hmin hn_pos.le
-    calc
-      (n : ℝ) * ‖centeredEmpiricalOp x yData (xUnscaled - sampleMean x) -
-            (y - sampleMean yData)‖ ^ 2 +
-          α * cameronMartinNormSq x (xUnscaled - sampleMean x)
-        = (n : ℝ) * (‖centeredEmpiricalOp x yData (xUnscaled - sampleMean x) -
-              (y - sampleMean yData)‖ ^ 2 +
-            α' * cameronMartinNormSq x (xUnscaled - sampleMean x)) := by
-          rw [mul_add, ← mul_assoc, hnα']
-      _ ≤ (n : ℝ) * (‖centeredEmpiricalOp x yData (x' - sampleMean x) -
-              (y - sampleMean yData)‖ ^ 2 +
-            α' * cameronMartinNormSq x (x' - sampleMean x)) := hmul
-      _ = (n : ℝ) * ‖centeredEmpiricalOp x yData (x' - sampleMean x) -
-              (y - sampleMean yData)‖ ^ 2 +
-            α * cameronMartinNormSq x (x' - sampleMean x) := by
-          rw [mul_add, ← mul_assoc, hnα']
+    simpa only [mul_add, ← mul_assoc, hnα'] using hmul
   · obtain rfl : n = 0 := by omega
     have hcov0 : sampleCovariance x = 0 := by ext v; simp [sampleCovariance_apply]
     have hcm0 : ∀ u : X, cameronMartinNormSq x u = 0 := fun u ↦ by
@@ -1167,8 +1197,7 @@ theorem CompactSVD.tikhonov_unscaled_isMin {n : ℕ} {x : Fin n → X}
       have hmem := (sampleCovariance x).moorePenrose_apply_mem_ker_orthogonal
         (isClosed_range_sampleCovariance x) u
       have hker : (sampleCovariance x).ker = ⊤ := by
-        rw [eq_top_iff]
-        intro v _
+        rw [eq_top_iff]; intro v _
         rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, hcov0, zero_apply]
       rw [hker, Submodule.top_orthogonal_eq_bot, Submodule.mem_bot] at hmem
       rw [hmem, inner_zero_right]
@@ -1202,36 +1231,33 @@ private lemma memℓp_invAddOne_mul (z : lp (fun _ : ℕ ↦ ℝ) 2) :
 
 /-- Compact diagonal operator `z ↦ ((m + 1)⁻¹ z_m)_{m ≥ 0}` on `ℓ^2(ℕ, ℝ)`, which is
 injective with non-closed range and operator norm at most `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def invAddOneL2CLM :
     lp (fun _ : ℕ ↦ ℝ) 2 →L[ℝ] lp (fun _ : ℕ ↦ ℝ) 2 :=
   LinearMap.mkContinuous
     { toFun := fun z ↦ ⟨fun m ↦ ((m : ℝ) + 1)⁻¹ * z m, memℓp_invAddOne_mul z⟩
       map_add' := fun z₁ z₂ ↦ by
-        ext m
-        change ((m : ℝ) + 1)⁻¹ * (z₁ + z₂) m =
+        ext m; change ((m : ℝ) + 1)⁻¹ * (z₁ + z₂) m =
           ((m : ℝ) + 1)⁻¹ * z₁ m + ((m : ℝ) + 1)⁻¹ * z₂ m
         rw [lp.coeFn_add, Pi.add_apply, mul_add]
       map_smul' := fun c z ↦ by
-        ext m
-        change ((m : ℝ) + 1)⁻¹ * (c • z) m = c * (((m : ℝ) + 1)⁻¹ * z m)
+        ext m; change ((m : ℝ) + 1)⁻¹ * (c • z) m = c * (((m : ℝ) + 1)⁻¹ * z m)
         rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, mul_left_comm] }
     1
     fun z ↦ by
       have h2 : (2 : ℝ≥0∞).toReal = 2 := by norm_num
+      have h1 := lp.norm_rpow_eq_tsum (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
+        (⟨fun m : ℕ ↦ ((m : ℝ) + 1)⁻¹ * z m, memℓp_invAddOne_mul z⟩ : lp (fun _ : ℕ ↦ ℝ) 2)
+      have h3 := lp.norm_rpow_eq_tsum (by norm_num : 0 < (2 : ℝ≥0∞).toReal) z
+      simp only [h2, Real.rpow_two] at h1 h3
       have hsq :
           ‖(⟨fun m : ℕ ↦ ((m : ℝ) + 1)⁻¹ * z m, memℓp_invAddOne_mul z⟩ :
               lp (fun _ : ℕ ↦ ℝ) 2)‖ ^ 2 ≤ ‖z‖ ^ 2 := by
-        have h1 := lp.norm_rpow_eq_tsum (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
-          (⟨fun m : ℕ ↦ ((m : ℝ) + 1)⁻¹ * z m, memℓp_invAddOne_mul z⟩ :
-            lp (fun _ : ℕ ↦ ℝ) 2)
-        have h3 := lp.norm_rpow_eq_tsum (by norm_num : 0 < (2 : ℝ≥0∞).toReal) z
-        simp only [h2, Real.rpow_two] at h1 h3
         rw [h1, h3]
         exact Summable.tsum_le_tsum (sq_norm_invAddOne_mul_le z)
           (by simpa only [h2, Real.rpow_two] using (memℓp_invAddOne_mul z).summable (by norm_num))
           (by simpa only [h2, Real.rpow_two] using z.2.summable (by norm_num))
-      rw [one_mul]
-      exact le_of_sq_le_sq hsq (norm_nonneg z)
+      rw [one_mul]; exact le_of_sq_le_sq hsq (norm_nonneg z)
 
 @[simp, grind =]
 theorem invAddOneL2CLM_apply (z : lp (fun _ : ℕ ↦ ℝ) 2) (m : ℕ) :
@@ -1242,8 +1268,7 @@ theorem norm_invAddOneL2CLM_le : ‖invAddOneL2CLM‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 /-- `invAddOneL2CLM` is injective on `lp (fun _ : ℕ ↦ ℝ) 2`. -/
-theorem injective_invAddOneL2CLM : Function.Injective invAddOneL2CLM := by
-  intro z₁ z₂ hEq
+theorem injective_invAddOneL2CLM : Function.Injective invAddOneL2CLM := fun z₁ z₂ hEq ↦ by
   ext m
   have hm : ((m : ℝ) + 1)⁻¹ * z₁ m = ((m : ℝ) + 1)⁻¹ * z₂ m := by
     have hzm := congrArg (fun f : lp (fun _ : ℕ ↦ ℝ) 2 ↦ f m) hEq
@@ -1262,24 +1287,16 @@ theorem not_isClosed_range_invAddOneL2CLM :
     have hsum : Summable (fun m : ℕ ↦ 1 / ((m + 1 : ℕ) : ℝ) ^ 2) :=
       (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr (by decide))
     refine hsum.congr fun m ↦ ?_
-    push_cast
-    rw [Real.norm_of_nonneg (by positivity), one_div, inv_pow]
+    push_cast; rw [Real.norm_of_nonneg (by positivity), one_div, inv_pow]
   let w : lp (fun _ : ℕ ↦ ℝ) 2 := ⟨fun m ↦ ((m : ℝ) + 1)⁻¹, hw_mem⟩
-  have htend :
-      Filter.Tendsto (fun N : ℕ ↦ ∑ m ∈ Finset.range N, lp.single 2 m (w m))
-        Filter.atTop (nhds w) :=
-    (lp.hasSum_single (by norm_num : (2 : ℝ≥0∞) ≠ ∞) w).tendsto_sum_nat
+  have htend := (lp.hasSum_single (by norm_num : (2 : ℝ≥0∞) ≠ ∞) w).tendsto_sum_nat
   have hterm : ∀ m : ℕ, lp.single (E := fun _ : ℕ ↦ ℝ) 2 m (w m) =
       invAddOneL2CLM (lp.single 2 m (1 : ℝ)) := fun m ↦ by
-    ext i
-    by_cases him : i = m
-    · subst him; simp [w]
-    · simp [him]
+    ext i; by_cases him : i = m <;> simp [him, w]
   have hmem_clos : w ∈ closure (invAddOneL2CLM.range : Set (lp (fun _ : ℕ ↦ ℝ) 2)) := by
-    refine mem_closure_of_tendsto htend (Filter.Eventually.of_forall fun N ↦ ?_)
-    refine ⟨∑ m ∈ Finset.range N, lp.single 2 m (1 : ℝ), ?_⟩
-    rw [map_sum]
-    exact Finset.sum_congr rfl fun m _ ↦ (hterm m).symm
+    refine mem_closure_of_tendsto htend (Filter.Eventually.of_forall fun N ↦
+      ⟨∑ m ∈ Finset.range N, lp.single 2 m (1 : ℝ), ?_⟩)
+    rw [map_sum]; exact Finset.sum_congr rfl fun m _ ↦ (hterm m).symm
   rw [hClosed.closure_eq] at hmem_clos
   obtain ⟨z, hz⟩ := hmem_clos
   have hz_one : ∀ m : ℕ, z m = 1 := fun m ↦ by
@@ -1328,21 +1345,19 @@ private lemma mem_empiricalAffineSubspace_pair_iff (u : lp (fun _ : ℕ ↦ ℝ)
     u ∈ empiricalAffineSubspace ![l2SingleZero, -l2SingleZero] ↔ ∃ t : ℝ, u = t • l2SingleZero := by
   rw [mem_empiricalAffineSubspace_iff, sampleMean_pair_l2SingleZero, sub_zero,
     centeredSubspace_eq_span]
-  refine ⟨fun hu ↦ ?_, ?_⟩
-  · induction hu using Submodule.span_induction with
-    | mem w hw =>
-      obtain ⟨k, rfl⟩ := hw
-      fin_cases k
-      · exact ⟨1, by simp [centeredSample_apply, sampleMean_pair_l2SingleZero]⟩
-      · exact ⟨-1, by simp [centeredSample_apply, sampleMean_pair_l2SingleZero]⟩
-    | zero => exact ⟨0, by simp⟩
-    | add a b _ _ ha hb =>
-      obtain ⟨ta, rfl⟩ := ha; obtain ⟨tb, rfl⟩ := hb; exact ⟨ta + tb, by rw [add_smul]⟩
-    | smul c a _ ha =>
-      obtain ⟨ta, rfl⟩ := ha; exact ⟨c * ta, by rw [smul_smul]⟩
-  · rintro ⟨t, rfl⟩
+  refine ⟨fun hu ↦ ?_, fun ⟨t, ht⟩ ↦ ht ▸ (by
     rw [← centeredSubspace_eq_span]
-    exact Submodule.smul_mem _ t mem_centeredSubspace_pair_l2SingleZero
+    exact Submodule.smul_mem _ t mem_centeredSubspace_pair_l2SingleZero)⟩
+  induction hu using Submodule.span_induction with
+  | mem w hw =>
+    obtain ⟨k, rfl⟩ := hw
+    fin_cases k
+    · exact ⟨1, by simp [centeredSample_apply, sampleMean_pair_l2SingleZero]⟩
+    · exact ⟨-1, by simp [centeredSample_apply, sampleMean_pair_l2SingleZero]⟩
+  | zero => exact ⟨0, by simp⟩
+  | add a b _ _ ha hb =>
+    obtain ⟨ta, rfl⟩ := ha; obtain ⟨tb, rfl⟩ := hb; exact ⟨ta + tb, by rw [add_smul]⟩
+  | smul c a _ ha => obtain ⟨ta, rfl⟩ := ha; exact ⟨c * ta, by rw [smul_smul]⟩
 
 private lemma sampleCovariance_pair_smul (t : ℝ) :
     sampleCovariance ![l2SingleZero, -l2SingleZero] (t • l2SingleZero) = t • l2SingleZero := by
@@ -1360,31 +1375,27 @@ private lemma cameronMartinNormSq_pair_smul (t : ℝ) :
   let x : Fin 2 → lp (fun _ : ℕ ↦ ℝ) 2 := ![l2SingleZero, -l2SingleZero]
   change cameronMartinNormSq x (t • l2SingleZero) = t ^ 2
   rw [cameronMartinNormSq_def, cameronMartinInner_def]
+  have hsc : sampleCovariance x (t • l2SingleZero) = t • l2SingleZero :=
+    sampleCovariance_pair_smul t
   have hker_orth : t • l2SingleZero ∈ (sampleCovariance x).kerᗮ := by
-    rw [Submodule.mem_orthogonal]
-    intro w hw
+    rw [Submodule.mem_orthogonal]; intro w hw
     rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe] at hw
     calc
-      ⟪w, t • l2SingleZero⟫_ℝ = ⟪w, sampleCovariance x (t • l2SingleZero)⟫_ℝ := by
-        rw [sampleCovariance_pair_smul]
+      ⟪w, t • l2SingleZero⟫_ℝ = ⟪w, sampleCovariance x (t • l2SingleZero)⟫_ℝ := by rw [hsc]
       _ = ⟪sampleCovariance x w, t • l2SingleZero⟫_ℝ :=
         (isSymmetric_sampleCovariance x w (t • l2SingleZero)).symm
       _ = 0 := by rw [hw, inner_zero_left]
-  have hmp :
-      (sampleCovariance x).moorePenrose (isClosed_range_sampleCovariance x) (t • l2SingleZero) =
-        t • l2SingleZero := by
-    calc
-      (sampleCovariance x).moorePenrose (isClosed_range_sampleCovariance x) (t • l2SingleZero)
-        = ((sampleCovariance x).moorePenrose (isClosed_range_sampleCovariance x) ∘L
-            sampleCovariance x) (t • l2SingleZero) := by
-            rw [ContinuousLinearMap.comp_apply, sampleCovariance_pair_smul]
-      _ = (sampleCovariance x).kerᗮ.starProjection (t • l2SingleZero) := by
-            rw [ContinuousLinearMap.moorePenrose_comp_eq_starProjection_ker_orthogonal]
-      _ = t • l2SingleZero := Submodule.starProjection_eq_self_iff.mpr hker_orth
-  rw [hmp, real_inner_smul_left, real_inner_smul_right, inner_l2SingleZero]
-  ring
+  have hmp : (sampleCovariance x).moorePenrose (isClosed_range_sampleCovariance x)
+      (t • l2SingleZero) = t • l2SingleZero := by
+    have h1 := congrArg (fun F : lp (fun _ : ℕ ↦ ℝ) 2 →L[ℝ] lp (fun _ : ℕ ↦ ℝ) 2 ↦
+      F (t • l2SingleZero)) ((sampleCovariance x).moorePenrose_comp_eq_starProjection_ker_orthogonal
+      (isClosed_range_sampleCovariance x))
+    rw [ContinuousLinearMap.comp_apply, hsc, Submodule.starProjection_eq_self_iff.mpr hker_orth]
+      at h1
+    exact h1
+  rw [hmp, real_inner_smul_left, real_inner_smul_right, inner_l2SingleZero]; ring
 
-/-- Concrete infinite-dimensional counterexample (`\label{eq:MAP}`, `\label{eq:xnIII}`,
+/-- Concrete infinite-dimensional counterexample (eqs. (19) and (25),
 `HanSch25.tex:625-627`): for `X = Y = lp (fun _ : ℕ ↦ ℝ) 2`, `K = invAddOneL2CLM`, `n = 2`,
 exact data `y_k = K x_k`, and `α = 1`, the unscaled estimator
 `x°_n + U_n Λ (L_n^* L_n + α I)^{-1} L_n^* (y - y°_n)` fails to minimize both the true MAP

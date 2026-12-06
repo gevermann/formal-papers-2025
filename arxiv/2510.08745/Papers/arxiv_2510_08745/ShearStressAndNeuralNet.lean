@@ -21,6 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -63,7 +64,7 @@ Mandal (`arXiv:2510.08745v1`), covering:
      Scenario 2 Case 2, and Scenario 3 Case 3 (`almmBnn_benchmark_scenarios_witness`).
 
 ## Source correspondence
-- `\label{reults and discussion}` (`\tau_{gw}`): `wallShearStress`, `smallDaWallShear`,
+- Section 6 (`\tau_{gw}`): `wallShearStress`, `smallDaWallShear`,
   `wallShearStress_smallDaComp`, `largeDaWallShear`, `wallShearStress_largeDaPorous`,
   `largeDaLeadingWallShear`, `iterWallShear`, `wallShearStress_iterPorousProfile`.
 - Figure 12(a)–(b): `smallDaWallShear_strictAnti_K`, `horizontalPermeability_strictAnti_K`,
@@ -84,7 +85,7 @@ None in the formulas formalized in this module; `horizontalPermeability_strictAn
 the verbal commentary on Figure 12(a).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 open PaperLib
@@ -94,7 +95,7 @@ namespace Papers.arxiv_2510_08745
 /-! ### Lower-Wall Shear Stress Formulas (`\tau_{gw} = du_p / dy|_{y=0}`) -/
 
 /-- Dimensionless lower-wall shear stress `\tau_{gw} = du_p / dy|_{y=0}`. -/
-noncomputable def wallShearStress (up : ℝ → ℝ) : ℝ := deriv up 0
+@[expose] noncomputable def wallShearStress (up : ℝ → ℝ) : ℝ := deriv up 0
 
 /-- Definitional unfolding lemma for `wallShearStress`. -/
 theorem wallShearStress_def (up : ℝ → ℝ) :
@@ -106,7 +107,7 @@ theorem wallShearStress_apply (up : ℝ → ℝ) :
 
 /-- Closed-form lower-wall shear stress from the matched small-Darcy composite solution:
 `\tau_{gw} = u_p^{\mathrm{out}} \sqrt{a / M} \, \varepsilon`. -/
-noncomputable def smallDaWallShear (M a F b ε : ℝ) : ℝ :=
+@[expose] noncomputable def smallDaWallShear (M a F b ε : ℝ) : ℝ :=
   smallDaOuter a F b ε * Real.sqrt (a / M) * ε
 
 /-- Definitional unfolding lemma for `smallDaWallShear`. -/
@@ -120,7 +121,7 @@ theorem smallDaWallShear_apply (M a F b ε : ℝ) :
       smallDaOuter a F b ε * Real.sqrt (a / M) * ε := rfl
 
 /-- Channel-level small-Darcy lower-wall shear stress on `ch : CompositePorousChannel`. -/
-noncomputable def channelSmallDaWallShear (ch : CompositePorousChannel) : ℝ :=
+@[expose] noncomputable def channelSmallDaWallShear (ch : CompositePorousChannel) : ℝ :=
   smallDaWallShear ch.viscosityRatio ch.coeffA ch.forchheimerNumber ch.coeffB ch.shapeParam
 
 /-- Definitional unfolding lemma for `channelSmallDaWallShear`. -/
@@ -221,7 +222,7 @@ theorem smallDaWallShear_eq_div_eps {M a F b ε : ℝ}
   field_simp [hε.ne', hden1.ne', hden2.ne']
 
 /-- Three-term regular perturbation lower-wall shear stress `C₁₀ + ε C₁₁ + ε ^ 2 C₁₂`. -/
-def largeDaWallShear (C₁₀ C₁₁ C₁₂ ε : ℝ) : ℝ :=
+@[expose] def largeDaWallShear (C₁₀ C₁₁ C₁₂ ε : ℝ) : ℝ :=
   C₁₀ + ε * C₁₁ + ε ^ 2 * C₁₂
 
 /-- Definitional unfolding lemma for `largeDaWallShear`. -/
@@ -287,7 +288,7 @@ theorem wallShearStress_largeDaPorous
   ring
 
 /-- Leading-order (`O(1)`) large-Darcy lower-wall shear stress `C₁₀(Q, f, λ, M, U)`. -/
-noncomputable def largeDaLeadingWallShear (Q f lam M U : ℝ) : ℝ :=
+@[expose] noncomputable def largeDaLeadingWallShear (Q f lam M U : ℝ) : ℝ :=
   (U + Q * (1 - lam) / f + lam ^ 2 / (2 * M) -
     Real.log (1 + f * (1 - lam)) * (Q / f ^ 2 - lam / f)) /
     (lam + M * Real.log (1 + f * (1 - lam)) / f)
@@ -369,7 +370,7 @@ theorem largeDaLeadingWallShear_eq_of_boundaryConds
 
 /-- Closed-form lower-wall shear stress for the linearized iterative porous velocity profile
 `iterPorousProfile M a ε P F₁ F₂`. -/
-noncomputable def iterWallShear (M a ε P F₁ F₂ : ℝ) : ℝ :=
+@[expose] noncomputable def iterWallShear (M a ε P F₁ F₂ : ℝ) : ℝ :=
   Real.sqrt ((a * ε ^ 2 + P) / M) * (F₂ - F₁)
 
 /-- Definitional unfolding lemma for `iterWallShear`. -/
@@ -775,112 +776,164 @@ theorem channelSmallDaWallShear_eq_of_same_porous_params
     channelSmallDaWallShear ch₁ = channelSmallDaWallShear ch₂ := by
   rw [channelSmallDaWallShear_def, channelSmallDaWallShear_def, hM, ha, hF, hb, hε]
 
-private lemma log_three_div_two_gt : (2 / 5 : ℝ) < Real.log (3 / 2) := by
-  have hexp_sq : Real.exp 1 ^ 2 < (3 / 2 : ℝ) ^ 5 := by
-    have h1 := Real.exp_one_lt_d9
-    have h0 := Real.exp_pos 1
-    nlinarith only [h1, h0]
-  have hexp2_lt : Real.exp 2 < (3 / 2 : ℝ) ^ 5 := by
-    calc
-      Real.exp 2 = Real.exp ((2 : ℕ) * (1 : ℝ)) := by norm_num
-      _ = Real.exp 1 ^ 2 := Real.exp_nat_mul 1 2
-      _ < (3 / 2 : ℝ) ^ 5 := hexp_sq
-  have hlog_lt := Real.log_lt_log (Real.exp_pos 2) hexp2_lt
-  rw [Real.log_exp, Real.log_pow] at hlog_lt
-  linarith
+private lemma largeDaLeadingWallShear_integral_eq {Q f lam M C : ℝ}
+    (hf : 0 < f) (hlam0 : 0 < lam) (hlam1 : lam < 1) (hM : 0 < M) :
+    C * lam - lam ^ 2 / (2 * M) +
+        ∫ y in lam..1, (M * C - lam - Q * (y - lam)) / (1 + f * (y - lam)) =
+      C * (lam + M * Real.log (1 + f * (1 - lam)) / f) - lam ^ 2 / (2 * M) -
+        Q * (1 - lam) / f + Real.log (1 + f * (1 - lam)) * (Q / f ^ 2 - lam / f) := by
+  let F : ℝ → ℝ := fun y ↦
+    ((M * C - lam + Q / f) / f) * Real.log (1 + f * (y - lam)) - (Q / f) * y
+  have hderiv : ∀ y ∈ Set.uIcc lam 1,
+      HasDerivAt F ((M * C - lam - Q * (y - lam)) / (1 + f * (y - lam))) y := by
+    intro y hy
+    have hylo : lam ≤ y := (Set.uIcc_of_le hlam1.le ▸ hy).1
+    have hpos : 0 < 1 + f * (y - lam) := by nlinarith
+    have h1 : HasDerivAt (fun t : ℝ ↦ 1 + f * (t - lam)) f y := by
+      simpa using (((hasDerivAt_id' y).sub_const lam).const_mul f).const_add 1
+    have hlog : HasDerivAt (fun t : ℝ ↦ Real.log (1 + f * (t - lam)))
+        (f / (1 + f * (y - lam))) y := h1.log hpos.ne'
+    have hF : HasDerivAt F
+        (((M * C - lam + Q / f) / f) * (f / (1 + f * (y - lam))) - Q / f * 1) y :=
+      (hlog.const_mul ((M * C - lam + Q / f) / f)).sub ((hasDerivAt_id' y).const_mul (Q / f))
+    convert hF using 1
+    field_simp [hf.ne', hpos.ne']
+    ring
+  have hcont : ContinuousOn (fun y ↦ (M * C - lam - Q * (y - lam)) / (1 + f * (y - lam)))
+      (Set.uIcc lam 1) := by
+    refine ContinuousOn.div ?_ ?_ fun y hy ↦ ?_
+    · fun_prop
+    · fun_prop
+    · have hylo : lam ≤ y := (Set.uIcc_of_le hlam1.le ▸ hy).1
+      nlinarith
+  have hint := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable
+  rw [hint]
+  dsimp only [F]
+  have hL : 1 + f * (lam - lam) = 1 := by ring
+  rw [hL, Real.log_one]
+  field_simp [hf.ne', hM.ne']
+  ring
 
-private lemma log_five_div_two_bounds :
-    (9 / 10 : ℝ) < Real.log (5 / 2) ∧ Real.log (5 / 2) < (11 / 12 : ℝ) := by
-  have h1_lt := Real.exp_one_lt_d9
-  have h1_gt := Real.exp_one_gt_d9
-  have h0 := Real.exp_pos 1
-  constructor
-  · have hexp9_lt : Real.exp 1 ^ 9 < (5 / 2 : ℝ) ^ 10 := by
-      have h2 : Real.exp 1 ^ 2 < (739 / 100 : ℝ) := by nlinarith only [h1_lt, h0]
-      have h4 : Real.exp 1 ^ 4 < (5462 / 100 : ℝ) := by
-        have h2_pos : 0 < Real.exp 1 ^ 2 := sq_pos_of_pos h0
-        nlinarith only [h2, h2_pos]
-      have h8 : Real.exp 1 ^ 8 < (2984 : ℝ) := by
-        have h4_pos : 0 < Real.exp 1 ^ 4 := pow_pos h0 4
-        nlinarith only [h4, h4_pos]
-      have h9 : Real.exp 1 ^ 9 < (8112 : ℝ) := by
-        have h8_pos : 0 < Real.exp 1 ^ 8 := pow_pos h0 8
-        nlinarith only [h8, h8_pos, h1_lt, h0]
-      linarith
-    have hexp9_lt' : Real.exp 9 < (5 / 2 : ℝ) ^ 10 := by
-      calc
-        Real.exp 9 = Real.exp ((9 : ℕ) * (1 : ℝ)) := by norm_num
-        _ = Real.exp 1 ^ 9 := Real.exp_nat_mul 1 9
-        _ < (5 / 2 : ℝ) ^ 10 := hexp9_lt
-    have hlog_lt := Real.log_lt_log (Real.exp_pos 9) hexp9_lt'
-    rw [Real.log_exp, Real.log_pow] at hlog_lt
-    linarith
-  · have hpow12_lt : (5 / 2 : ℝ) ^ 12 < Real.exp 1 ^ 11 := by
-      have h2 : (7388 / 1000 : ℝ) < Real.exp 1 ^ 2 := by nlinarith only [h1_gt]
-      have h4 : (5458 / 100 : ℝ) < Real.exp 1 ^ 4 := by nlinarith only [h2]
-      have h8 : (2978 : ℝ) < Real.exp 1 ^ 8 := by nlinarith only [h4]
-      have h10 : (22000 : ℝ) < Real.exp 1 ^ 10 := by nlinarith only [h8, h2]
-      have h11 : (59800 : ℝ) < Real.exp 1 ^ 11 := by nlinarith only [h10, h1_gt]
-      linarith
-    have hpow12_lt' : (5 / 2 : ℝ) ^ 12 < Real.exp 11 := by
-      calc
-        (5 / 2 : ℝ) ^ 12 < Real.exp 1 ^ 11 := hpow12_lt
-        _ = Real.exp ((11 : ℕ) * (1 : ℝ)) := (Real.exp_nat_mul 1 11).symm
-        _ = Real.exp 11 := by norm_num
-    have hlog_lt := Real.log_lt_log (by norm_num : (0 : ℝ) < (5 / 2) ^ 12) hpow12_lt'
-    rw [Real.log_exp, Real.log_pow] at hlog_lt
-    linarith
+private lemma largeDaLeadingWallShear_integral_self {Q f lam M U : ℝ}
+    (hf : 0 < f) (hlam0 : 0 < lam) (hlam1 : lam < 1) (hM : 0 < M) :
+    let C := largeDaLeadingWallShear Q f lam M U
+    C * lam - lam ^ 2 / (2 * M) +
+        ∫ y in lam..1, (M * C - lam - Q * (y - lam)) / (1 + f * (y - lam)) = U := by
+  dsimp only
+  rw [largeDaLeadingWallShear_integral_eq hf hlam0 hlam1 hM]
+  have hLpos : 0 < Real.log (1 + f * (1 - lam)) := Real.log_pos (by nlinarith)
+  have hden : lam + M * Real.log (1 + f * (1 - lam)) / f ≠ 0 := by positivity
+  rw [largeDaLeadingWallShear_def, div_mul_cancel₀ _ hden]
+  ring
 
-/-- **Figure 13(b) (large-Darcy strict increase across hematocrit ratio `f = 1 < 2 < 3`)**: at
+/-- **Figure 13(b) (parametric universal monotonicity in `f > 0`)**: for any `0 ≤ Q`, `0 < λ < 1`,
+`0 < M`, and upper-plate velocity `U` satisfying `λ ^ 2 / (2 M) + Q λ (1 - λ) / M +
+Q (1 - λ) ^ 2 / 2 < U` (ensuring positive fluid shear stress across the clear-fluid layer), the
+leading-order large-Darcy lower-wall shear stress `largeDaLeadingWallShear Q f λ M U` is strictly
+increasing for all `f > 0`. -/
+theorem largeDaLeadingWallShear_strictMonoOn {Q lam M U : ℝ}
+    (hQ : 0 ≤ Q) (hlam0 : 0 < lam) (hlam1 : lam < 1) (hM : 0 < M)
+    (hU : lam ^ 2 / (2 * M) + Q * lam * (1 - lam) / M + Q * (1 - lam) ^ 2 / 2 < U) :
+    StrictMonoOn (fun f ↦ largeDaLeadingWallShear Q f lam M U) (Set.Ioi 0) := by
+  intro f₁ hf₁ f₂ hf₂ hf_lt
+  change 0 < f₁ at hf₁
+  change 0 < f₂ at hf₂
+  let C₁ := largeDaLeadingWallShear Q f₁ lam M U
+  let C₂ := largeDaLeadingWallShear Q f₂ lam M U
+  let C₀ := (lam + Q * (1 - lam)) / M
+  have hA_C₀ : C₀ * lam - lam ^ 2 / (2 * M) +
+      ∫ y in lam..1, (M * C₀ - lam - Q * (y - lam)) / (1 + f₁ * (y - lam)) < U := by
+    have hmono :
+        ∫ y in lam..1, (M * C₀ - lam - Q * (y - lam)) / (1 + f₁ * (y - lam)) ≤
+          ∫ y in lam..1, Q * (1 - y) := by
+      refine intervalIntegral.integral_mono_on hlam1.le ?_ ?_ fun y hy ↦ ?_
+      · refine ContinuousOn.intervalIntegrable (ContinuousOn.div ?_ ?_ fun y hy ↦ ?_)
+        · fun_prop
+        · fun_prop
+        · have hylo : lam ≤ y := (Set.uIcc_of_le hlam1.le ▸ hy).1
+          nlinarith
+      · exact Continuous.intervalIntegrable (by fun_prop) _ _
+      · have hnum : M * C₀ - lam - Q * (y - lam) = Q * (1 - y) := by
+          dsimp only [C₀]; field_simp [hM.ne']; ring
+        rw [hnum]
+        have hq_nonneg : 0 ≤ Q * (1 - y) := mul_nonneg hQ (by linarith [hy.2])
+        have hden_ge : 1 ≤ 1 + f₁ * (y - lam) := by nlinarith [hy.1]
+        exact div_le_self hq_nonneg hden_ge
+    have hint_Q : ∫ y in lam..1, Q * (1 - y) = Q * (1 - lam) ^ 2 / 2 := by
+      have hd : ∀ y ∈ Set.uIcc lam 1, HasDerivAt (fun t : ℝ ↦ -Q * (1 - t) ^ 2 / 2)
+          (Q * (1 - y)) y := fun y _ ↦ by
+        have h1 : HasDerivAt (fun t : ℝ ↦ 1 - t) (-1) y := by
+          simpa using (hasDerivAt_id' y).const_sub 1
+        have hpow : HasDerivAt (fun t : ℝ ↦ (1 - t) ^ 2) (2 * (1 - y) ^ (2 - 1) * (-1)) y :=
+          h1.fun_pow 2
+        have hmul := (hpow.const_mul (-Q)).div_const 2
+        convert hmul using 1
+        ring
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+        (Continuous.intervalIntegrable (by fun_prop) _ _)]
+      ring
+    have hC₀_alg : C₀ * lam - lam ^ 2 / (2 * M) + Q * (1 - lam) ^ 2 / 2 =
+        lam ^ 2 / (2 * M) + Q * lam * (1 - lam) / M + Q * (1 - lam) ^ 2 / 2 := by
+      dsimp only [C₀]; field_simp [hM.ne']; ring
+    linarith
+  have hC₀_lt_C₁ : C₀ < C₁ := by
+    have hA_C₁ := largeDaLeadingWallShear_integral_self (Q := Q) (U := U) hf₁ hlam0 hlam1 hM
+    dsimp only at hA_C₁
+    rw [largeDaLeadingWallShear_integral_eq hf₁ hlam0 hlam1 hM] at hA_C₀ hA_C₁
+    have hL₁ : 0 < Real.log (1 + f₁ * (1 - lam)) := Real.log_pos (by nlinarith)
+    have hden₁ : 0 < lam + M * Real.log (1 + f₁ * (1 - lam)) / f₁ := by positivity
+    nlinarith
+  have hshear_pos : 0 < M * C₁ - lam - Q * (1 - lam) := by
+    have hMC₀ : M * C₀ = lam + Q * (1 - lam) := by dsimp only [C₀]; field_simp [hM.ne']
+    nlinarith
+  let g₁ : ℝ → ℝ := fun y ↦ (M * C₁ - lam - Q * (y - lam)) / (1 + f₁ * (y - lam))
+  let g₂ : ℝ → ℝ := fun y ↦ (M * C₁ - lam - Q * (y - lam)) / (1 + f₂ * (y - lam))
+  have hg₁_cont : ContinuousOn g₁ (Set.Icc lam 1) :=
+    ContinuousOn.div (by fun_prop) (by fun_prop) fun y hy ↦ by nlinarith [hy.1]
+  have hg₂_cont : ContinuousOn g₂ (Set.Icc lam 1) :=
+    ContinuousOn.div (by fun_prop) (by fun_prop) fun y hy ↦ by nlinarith [hy.1]
+  have hle_int : ∀ y ∈ Set.Icc lam 1, g₂ y ≤ g₁ y := by
+    intro y hy
+    have hnum_pos : 0 < M * C₁ - lam - Q * (y - lam) := by nlinarith [hy.2]
+    have hd1 : 0 < 1 + f₁ * (y - lam) := by nlinarith [hy.1]
+    have hd12 : 1 + f₁ * (y - lam) ≤ 1 + f₂ * (y - lam) := by nlinarith [hy.1]
+    exact div_le_div_of_nonneg_left hnum_pos.le hd1 hd12
+  have hex_lt : ∃ y ∈ Set.Icc lam 1, g₂ y < g₁ y := by
+    refine ⟨1, ⟨hlam1.le, le_rfl⟩, ?_⟩
+    have hnum_pos : 0 < M * C₁ - lam - Q * (1 - lam) := hshear_pos
+    have hd1 : 0 < 1 + f₁ * (1 - lam) := by nlinarith
+    have hd12 : 1 + f₁ * (1 - lam) < 1 + f₂ * (1 - lam) := by nlinarith
+    exact div_lt_div_of_pos_left hnum_pos hd1 hd12
+  have hint_lt : ∫ y in lam..1, g₂ y < ∫ y in lam..1, g₁ y :=
+    intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
+      hlam1 hg₂_cont hg₁_cont (fun y hy ↦ hle_int y (Set.Ioc_subset_Icc_self hy)) hex_lt
+  have hA₁ : C₁ * lam - lam ^ 2 / (2 * M) + ∫ y in lam..1, g₁ y = U :=
+    largeDaLeadingWallShear_integral_self (Q := Q) (U := U) hf₁ hlam0 hlam1 hM
+  have hA₂ := largeDaLeadingWallShear_integral_self (Q := Q) (U := U) hf₂ hlam0 hlam1 hM
+  dsimp only at hA₂
+  have hC₁_f₂_lt : C₁ * lam - lam ^ 2 / (2 * M) + ∫ y in lam..1, g₂ y < U := by linarith
+  rw [largeDaLeadingWallShear_integral_eq hf₂ hlam0 hlam1 hM] at hC₁_f₂_lt hA₂
+  have hL₂ : 0 < Real.log (1 + f₂ * (1 - lam)) := Real.log_pos (by nlinarith)
+  have hden₂ : 0 < lam + M * Real.log (1 + f₂ * (1 - lam)) / f₂ := by positivity
+  nlinarith
+
+/-- **Figure 13(b) (large-Darcy strict increase across all hematocrit ratios `f > 0`)**: at
 higher Darcy numbers where the variable-viscosity fluid shear coupling is active (`Q = 1, \lambda =
-1/2, M = 1, U = 1`), increasing the hematocrit/viscosity-variation parameter `f` across the
-benchmark values `f = 1, 2, 3` strictly increases the lower-wall shear stress `\tau_{gw}`. -/
+1/2, M = 1, U = 1`), increasing the hematocrit/viscosity-variation parameter `f` strictly increases
+the lower-wall shear stress `\tau_{gw}` across the entire positive range `f ∈ (0, \infty)`. -/
 theorem largeDaLeadingWallShear_strictMono_hemaRatio :
+    StrictMonoOn (fun f ↦ largeDaLeadingWallShear 1 f (1 / 2) 1 1) (Set.Ioi 0) :=
+  largeDaLeadingWallShear_strictMonoOn zero_le_one (by norm_num) (by norm_num) one_pos (by norm_num)
+
+/-- Benchmark ordering specialization of `largeDaLeadingWallShear_strictMono_hemaRatio` at
+`f = 1 < 2 < 3`. -/
+theorem fig13b_hemaRatio_benchmark_ordering :
     largeDaLeadingWallShear 1 1 (1 / 2) 1 1 <
       largeDaLeadingWallShear 1 2 (1 / 2) 1 1 ∧
     largeDaLeadingWallShear 1 2 (1 / 2) 1 1 <
-      largeDaLeadingWallShear 1 3 (1 / 2) 1 1 := by
-  have hl32 := log_three_div_two_gt
-  obtain ⟨hl52_gt, hl52_lt⟩ := log_five_div_two_bounds
-  have hl2_gt : (69 / 100 : ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
-  have hl2_lt : Real.log 2 < (70 / 100 : ℝ) := by linarith [Real.log_two_lt_d9]
-  have h1 : largeDaLeadingWallShear 1 1 (1 / 2) 1 1 =
-      (13 / 8 - Real.log (3 / 2) / 2) / (1 / 2 + Real.log (3 / 2)) := by
-    rw [largeDaLeadingWallShear_def]
-    rw [show (1 : ℝ) + 1 * (1 - 1 / 2) = 3 / 2 by norm_num]
-    ring
-  have h2 : largeDaLeadingWallShear 1 2 (1 / 2) 1 1 =
-      (11 / 8) / (1 / 2 + Real.log 2 / 2) := by
-    rw [largeDaLeadingWallShear_def]
-    rw [show (1 : ℝ) + 2 * (1 - 1 / 2) = 2 by norm_num]
-    ring
-  have h3 : largeDaLeadingWallShear 1 3 (1 / 2) 1 1 =
-      (31 / 24 + Real.log (5 / 2) / 18) / (1 / 2 + Real.log (5 / 2) / 3) := by
-    rw [largeDaLeadingWallShear_def]
-    rw [show (1 : ℝ) + 3 * (1 - 1 / 2) = 5 / 2 by norm_num]
-    ring
-  have hd1 : 0 < 1 / 2 + Real.log (3 / 2) := by linarith
-  have hd2 : 0 < 1 / 2 + Real.log 2 / 2 := by linarith
-  have hd3 : 0 < 1 / 2 + Real.log (5 / 2) / 3 := by linarith
-  rw [h1, h2, h3]
-  refine ⟨(div_lt_div_iff₀ hd1 hd2).mpr ?_, (div_lt_div_iff₀ hd2 hd3).mpr ?_⟩
-  · have hf1 : 13 / 8 - Real.log (3 / 2) / 2 < 57 / 40 := by linarith only [hl32]
-    have hf2 : 1 / 2 + Real.log 2 / 2 < 17 / 20 := by linarith only [hl2_lt]
-    have hL :
-        (13 / 8 - Real.log (3 / 2) / 2) * (1 / 2 + Real.log 2 / 2) < (57 / 40) * (17 / 20) :=
-      mul_lt_mul' hf1.le hf2 hd2.le (by norm_num)
-    have hR : (99 / 80 : ℝ) < (11 / 8) * (1 / 2 + Real.log (3 / 2)) := by linarith only [hl32]
-    linarith
-  · have hL :
-        (11 / 8) * (1 / 2 + Real.log (5 / 2) / 3) < (11 / 8) * (29 / 36) := by
-      linarith only [hl52_lt]
-    have hg1 : (161 / 120 : ℝ) < 31 / 24 + Real.log (5 / 2) / 18 := by linarith only [hl52_gt]
-    have hg2 : (169 / 200 : ℝ) < 1 / 2 + Real.log 2 / 2 := by linarith only [hl2_gt]
-    have hR :
-        (161 / 120) * (169 / 200) <
-          (31 / 24 + Real.log (5 / 2) / 18) * (1 / 2 + Real.log 2 / 2) :=
-      mul_lt_mul' hg1.le hg2 (by linarith only [hl2_gt]) (by linarith only [hl52_gt])
-    linarith
+      largeDaLeadingWallShear 1 3 (1 / 2) 1 1 :=
+  ⟨largeDaLeadingWallShear_strictMono_hemaRatio (by norm_num) (by norm_num) (by norm_num),
+   largeDaLeadingWallShear_strictMono_hemaRatio (by norm_num) (by norm_num) (by norm_num)⟩
 
 /-- **Figures 12–14 (`Da`-monotonicity)**: for fixed `0 < M, a, F, b` and `0 < Da₁ < Da₂` with
 `2 F b \le a^2 Da₂^{-3/2}` (satisfied across the entire small-Darcy benchmark regime
@@ -937,7 +990,7 @@ theorem smallDaWallShear_strictMono_Da {M a F b Da₁ Da₂ : ℝ}
 
 /-- The `1–10–1` (`31`-parameter) single-hidden-layer logistic-sigmoid feedforward network
 employed by MATLAB's `nftool` ALMM-BNN model (`Network_Diagram.png`, Section 6). -/
-def almmBnnNetwork (θ : EuclideanSpace ℝ (Fin 31)) : NeuralNetwork.ANN :=
+@[expose] def almmBnnNetwork (θ : EuclideanSpace ℝ (Fin 31)) : NeuralNetwork.ANN :=
   NeuralNetwork.ANN.singleHiddenLayer1DOfParams 10 θ
 
 /-- Definitional unfolding lemma for `almmBnnNetwork`. -/
@@ -963,7 +1016,7 @@ theorem almmBnnNetwork_paramCount (θ : EuclideanSpace ℝ (Fin 31)) :
   NeuralNetwork.ANN.paramCount_singleHiddenLayer1DOfParams 10 θ
 
 /-- Scalar realization `x ↦ \Phi_\theta(x)` of the `1–10–1` ALMM-BNN sigmoid network. -/
-noncomputable def almmBnnEval (θ : EuclideanSpace ℝ (Fin 31)) (x : ℝ) : ℝ :=
+@[expose] noncomputable def almmBnnEval (θ : EuclideanSpace ℝ (Fin 31)) (x : ℝ) : ℝ :=
   (almmBnnNetwork θ).realize Real.sigmoid ![x] 0
 
 /-- Definitional unfolding lemma for `almmBnnEval`. -/
@@ -995,7 +1048,7 @@ theorem contDiff_almmBnnEval (m : WithTop ℕ∞) (x : ℝ) :
 
 /-- Exact `70%` training, `15%` validation, `15%` testing partition predicate for the ALMM-BNN
 dataset. -/
-def IsTrainValTestSplit {ι : Type*} [Fintype ι] [DecidableEq ι]
+@[expose] def IsTrainValTestSplit {ι : Type*} [Fintype ι] [DecidableEq ι]
     (train val test : Finset ι) : Prop :=
   Disjoint train val ∧ Disjoint train test ∧ Disjoint val test ∧
   train ∪ val ∪ test = Finset.univ ∧
@@ -1026,7 +1079,7 @@ theorem exists_trainValTestSplit_fin20 :
 
 /-- Asymptotic reference wall shear stress generator across the small-Darcy (`Da \le 10^{-2}`) and
 large-Darcy (`Da > 10^{-2}`) training regimes. -/
-noncomputable def asymptoticWallShearRef (Q f lam M β a b F U Da : ℝ) : ℝ :=
+@[expose] noncomputable def asymptoticWallShearRef (Q f lam M β a b F U Da : ℝ) : ℝ :=
   if Da ≤ 1 / 100 then
     smallDaWallShear M a F b (1 / Real.sqrt Da)
   else
@@ -1433,5 +1486,10 @@ theorem almmBnn_benchmark_scenarios_witness :
      (almmBnn_pearsonR_bounds yS2C2 yS2C2).2 hvar2,
      (almmBnn_pearsonR_bounds yS3C3 yS3C3).2 hvar3⟩,
     hgrad1, ⟨N, θ, hmse⟩⟩
+
+attribute [nolint defsWithUnderscore]
+  wallShearStress smallDaWallShear channelSmallDaWallShear largeDaWallShear
+  largeDaLeadingWallShear iterWallShear almmBnnNetwork almmBnnEval IsTrainValTestSplit
+  asymptoticWallShearRef
 
 end Papers.arxiv_2510_08745

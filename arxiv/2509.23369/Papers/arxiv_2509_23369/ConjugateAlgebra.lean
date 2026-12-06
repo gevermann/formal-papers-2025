@@ -62,7 +62,7 @@ Formalization of Section 6 (`main.tex:764-918`) of Derek Courchesne and Sébasti
   (Remark 32), `main.tex:914-917` (Corollary 33): `ConjugateSystem`, `conjEval`, `conjEval_add`,
   `conjEval_smul`, `conjEval_mul`, `conjugateSystemAlgEquiv`, `conjugateDiagBasis`,
   `prod_conjEval_conjugateDiagBasis`, `neg_one_isUnit_and_not_exists_sq_multiperplex`,
-  `no_real_pow_hom_neg_one`.
+  `no_real_pow_hom_neg_one`, `no_real_pow_hom_of_not_isStrictlyPositivePerplex`.
 
 ## Formalization Notes
 
@@ -74,14 +74,16 @@ Formalization of Section 6 (`main.tex:764-918`) of Derek Courchesne and Sébasti
    and the conjugate-algebra axioms for `(‡, +, ∘)_x` and `x = ∏_p x^{‡̃_p}` are stated for
    arbitrary invertible elements `x ∈ 𝔻_n` (`x_{\hat k} ≠ 0`), whereas over `ℝ` an invertible
    element with negative idempotent coordinates such as `x = -1 ∈ 𝔻_n` admits no real square root
-   (`neg_one_isUnit_and_not_exists_sq_multiperplex`) and therefore admits no real-exponent power map
-   `f : ℝ → 𝔻_n` with `f 1 = -1` and `f (a + b) = f a * f b` (`no_real_pow_hom_neg_one`).
-   Restricting to `IsStrictlyPositivePerplex x` (`∀ k, 0 < projPerplex ℝ n k x`) restores
-   `conjEval_add`, `conjEval_smul`, `conjEval_mul`, and `prod_conjEval_conjugateDiagBasis`.
+   (`neg_one_isUnit_and_not_exists_sq_multiperplex`), and in fact any invertible `x ∈ 𝔻_n` failing
+   `IsStrictlyPositivePerplex x` admits no real-exponent power map `f : ℝ → 𝔻_n` with `f 1 = x`
+   and `f (a + b) = f a * f b` (`no_real_pow_hom_neg_one`,
+   `no_real_pow_hom_of_not_isStrictlyPositivePerplex`). Restricting to `IsStrictlyPositivePerplex x`
+   (`∀ k, 0 < projPerplex ℝ n k x`) is therefore exact and restores `conjEval_add`, `conjEval_smul`,
+   `conjEval_mul`, and `prod_conjEval_conjugateDiagBasis`.
    See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_23369
 
@@ -108,7 +110,7 @@ theorem conjZMod_mem_multiperplex (n : ℕ) (v : Fin (n + 1) → ZMod 2)
 
 /-- Restriction of any binary-indexed conjugation `Multicomplex.conjZMod ℝ (n + 1) v` to the
 multiperplex subalgebra `Multicomplex.multiperplex ℝ (n + 1)`. -/
-def restrictConjZMod (n : ℕ) (v : Fin (n + 1) → ZMod 2) :
+@[expose] def restrictConjZMod (n : ℕ) (v : Fin (n + 1) → ZMod 2) :
     Multicomplex.multiperplex ℝ (n + 1) ≃ₐ[ℝ] Multicomplex.multiperplex ℝ (n + 1) where
   toFun x := ⟨Multicomplex.conjZMod ℝ (n + 1) v x.1, conjZMod_mem_multiperplex n v x.2⟩
   invFun x := ⟨Multicomplex.conjZMod ℝ (n + 1) v x.1, conjZMod_mem_multiperplex n v x.2⟩
@@ -722,35 +724,35 @@ instance {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)} :
   coe_injective _ _ h := ConjugateSystem.ext h
 
 /-- Zero element of `ConjugateSystem x`. -/
-def csZero {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)} : ConjugateSystem x :=
+@[expose] def csZero {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)} : ConjugateSystem x :=
   ⟨0⟩
 
 /-- Multiplicative identity `1 = ‡_0` of `ConjugateSystem x`. -/
-def csOne {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)} : ConjugateSystem x :=
+@[expose] def csOne {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)} : ConjugateSystem x :=
   ⟨fun p ↦ if p = 0 then 1 else 0⟩
 
 /-- Coordinatewise addition on `ConjugateSystem x`. -/
-def csAdd {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)}
+@[expose] def csAdd {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)}
     (η ζ : ConjugateSystem x) : ConjugateSystem x :=
   ⟨fun p ↦ η p + ζ p⟩
 
 /-- Coordinatewise negation on `ConjugateSystem x`. -/
-def csNeg {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)}
+@[expose] def csNeg {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)}
     (η : ConjugateSystem x) : ConjugateSystem x :=
   ⟨fun p ↦ -η p⟩
 
 /-- Coordinatewise subtraction on `ConjugateSystem x`. -/
-def csSub {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)}
+@[expose] def csSub {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)}
     (η ζ : ConjugateSystem x) : ConjugateSystem x :=
   ⟨fun p ↦ η p - ζ p⟩
 
 /-- Coordinatewise `ℝ`-scalar multiplication on `ConjugateSystem x`. -/
-def csSmul {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)}
+@[expose] def csSmul {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)}
     (a : ℝ) (η : ConjugateSystem x) : ConjugateSystem x :=
   ⟨fun p ↦ a * η p⟩
 
 /-- Bitwise-XOR convolution multiplication on `ConjugateSystem x`. -/
-def csMul {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)}
+@[expose] def csMul {n : ℕ} {x : Multicomplex.multiperplex ℝ (n + 1)}
     (η ζ : ConjugateSystem x) : ConjugateSystem x :=
   ⟨fun r ↦ ∑ p : Fin (2 ^ n), η p * ζ (bitXor n p r)⟩
 
@@ -1142,7 +1144,7 @@ private theorem sum_walshSign (n : ℕ) (d : Fin (2 ^ n)) :
 
 /-- Walsh-Hadamard primitive idempotent `‡̃_p = 2^{-n} ∑_q (-1)^{⟨p, q⟩} ‡_q` in
 `ConjugateSystem x`. -/
-noncomputable def walshIdem {n : ℕ} (x : Multicomplex.multiperplex ℝ (n + 1))
+@[expose] noncomputable def walshIdem {n : ℕ} (x : Multicomplex.multiperplex ℝ (n + 1))
     (p : Fin (2 ^ n)) : ConjugateSystem x where
   coeff q := ((2 : ℝ) ^ n)⁻¹ * walshSign n p q
 
@@ -1398,6 +1400,32 @@ theorem no_real_pow_hom_neg_one (n : ℕ) :
         _ = f 1 := by norm_num
         _ = -1 := hf1
     exact (neg_one_isUnit_and_not_exists_sq_multiperplex n).2 ⟨f (1 / 2), hsq⟩
+
+/-- Exact maximality of `IsStrictlyPositivePerplex` in `Multicomplex.multiperplex ℝ (n + 1)`:
+for every invertible element `x` that is not strictly positive (`¬ IsStrictlyPositivePerplex x`),
+there exists no real-exponent power map `f : ℝ → Multicomplex.multiperplex ℝ (n + 1)` satisfying
+`f 1 = x` and `∀ a b, f (a + b) = f a * f b`. -/
+theorem no_real_pow_hom_of_not_isStrictlyPositivePerplex {n : ℕ}
+    {x : Multicomplex.multiperplex ℝ (n + 1)} (hx : IsUnit x)
+    (hneg : ¬ IsStrictlyPositivePerplex x) :
+    ¬ ∃ f : ℝ → Multicomplex.multiperplex ℝ (n + 1),
+        f 1 = x ∧ ∀ a b : ℝ, f (a + b) = f a * f b := by
+  simp only [IsStrictlyPositivePerplex, not_forall, not_lt] at hneg
+  obtain ⟨k, hk_le⟩ := hneg
+  have hunit_k : IsUnit (Multicomplex.projPerplex ℝ n k x) :=
+    RingHom.isUnit_map (Multicomplex.projPerplex ℝ n k).toRingHom hx
+  have hk_lt : Multicomplex.projPerplex ℝ n k x < 0 :=
+    lt_of_le_of_ne hk_le hunit_k.ne_zero
+  rintro ⟨f, hf1, hfadd⟩
+  have hsq : f (1 / 2) ^ 2 = x := by
+    calc
+      f (1 / 2) ^ 2 = f (1 / 2) * f (1 / 2) := sq (f (1 / 2))
+      _ = f ((1 / 2 : ℝ) + 1 / 2) := (hfadd (1 / 2) (1 / 2)).symm
+      _ = f 1 := by norm_num
+      _ = x := hf1
+  have hproj := congrArg (Multicomplex.projPerplex ℝ n k) hsq
+  rw [map_pow] at hproj
+  nlinarith [sq_nonneg (Multicomplex.projPerplex ℝ n k (f (1 / 2)))]
 
 end ConjugateSystemAlgebra
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junqing Cai, Guanghui Wang, Yun Wang,
    Zhiwei Zhang, "Ore-type condition for antidirected Hamilton cycles in oriented graphs",
-   arXiv:2511.11302, https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
+   arXiv:2511.11302 (v2), https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ Foundational definitions and basic algebraic/counting lemmas for *Ore-type condi
 antidirected Hamilton cycles in oriented graphs* (`arXiv:2511.11302`):
 
 1. **Ore-type degree invariant and antidirected Hamilton cycles**:
-   `oreSum` (`\sigma_{+-}(G)`), `alternatingCycleDirs`, and `HasAntiDirectedHamiltonCycle`.
+   `oreSum` (`σ_{+-}(G)`), `alternatingCycleDirs`, and `HasAntiDirectedHamiltonCycle`.
 2. **Restricted neighborhoods and degrees in vertex subsets**:
    `outNeighborsIn`, `inNeighborsIn`, `outDegreeIn`, `inDegreeIn`, `degreeIn`, with arc-count
    identities and oriented-graph upper bounds.
@@ -49,7 +49,7 @@ antidirected Hamilton cycles in oriented graphs* (`arXiv:2511.11302`):
 
 - `arXiv:2511.11302`
   `Ore-type_condition_for_antidirected_Hamilton_cycles_in_oriented_graphs.tex`:
-  - Section 1: `oreSum` (`\sigma_{+-}(G)`),
+  - Section 1: `oreSum` (`σ_{+-}(G)`),
     `HasAntiDirectedHamiltonCycle`.
   - Section 2: `outNeighborsIn`, `inNeighborsIn`,
     `outDegreeIn`, `inDegreeIn`, `degreeIn`.
@@ -57,7 +57,7 @@ antidirected Hamilton cycles in oriented graphs* (`arXiv:2511.11302`):
     `IsSpecialArc`, `IsAcceptable`, `IsDProperPath`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -69,7 +69,7 @@ section OreAndAntiDirected
 
 /-- The Ore-type degree parameter `σ_{+-}(D) = min {d^+(x) + d^-(y) | x ≠ y, ¬ D.Adj x y}`
 for a finite digraph `D`. -/
-noncomputable def oreSum {V : Type*} [Fintype V] (D : Digraph V) : ℕ :=
+@[expose] noncomputable def oreSum {V : Type*} [Fintype V] (D : Digraph V) : ℕ :=
   sInf ((fun p : V × V ↦ D.outDegree p.1 + D.inDegree p.2) ''
     {p : V × V | p.1 ≠ p.2 ∧ ¬ D.Adj p.1 p.2})
 
@@ -120,7 +120,7 @@ theorem exists_non_adj_of_isOriented {V : Type*} [Fintype V] {D : Digraph V}
 
 /-- A finite digraph `D` contains an antidirected Hamilton cycle if it contains a copy of
 `Digraph.orientedCycle (Fintype.card V) dirs` for some antidirected orientation `dirs`. -/
-def HasAntiDirectedHamiltonCycle {V : Type*} [Fintype V] (D : Digraph V) : Prop :=
+@[expose] def HasAntiDirectedHamiltonCycle {V : Type*} [Fintype V] (D : Digraph V) : Prop :=
   ∃ dirs : ZMod (Fintype.card V) → Bool,
     (Digraph.orientedCycle (Fintype.card V) dirs).IsAntiDirected ∧
       (Digraph.orientedCycle (Fintype.card V) dirs).ContainsCopy D
@@ -154,7 +154,7 @@ lemma hasAntiDirectedHamiltonCycle_def {V : Type*} [Fintype V] (D : Digraph V) :
     exact hij
 
 /-- Standard alternating direction tuple on `ZMod n` (`true` on even values, `false` on odd). -/
-def alternatingCycleDirs (n : ℕ) : ZMod n → Bool := fun i ↦ decide (Even i.val)
+@[expose] def alternatingCycleDirs (n : ℕ) : ZMod n → Bool := fun i ↦ decide (Even i.val)
 
 /-- For positive even `n`, `Digraph.orientedCycle n (alternatingCycleDirs n)` is antidirected. -/
 theorem isAntiDirected_orientedCycle_alternating {n : ℕ} (hn0 : 0 < n) (heven : Even n) :
@@ -189,7 +189,7 @@ theorem isAntiDirected_orientedCycle_alternating {n : ℕ} (hn0 : 0 < n) (heven 
   · subst hvu; rw [halt w, hdw] at hdv; simp at hdv
 
 /-- Standard alternating direction tuple on `Fin k` (`true` at even indices, `false` at odd). -/
-def alternatingPathDirs (k : ℕ) : Fin k → Bool := fun i ↦ decide (Even i.val)
+@[expose] def alternatingPathDirs (k : ℕ) : Fin k → Bool := fun i ↦ decide (Even i.val)
 
 @[simp] theorem alternatingPathDirs_apply (k : ℕ) (i : Fin k) :
     alternatingPathDirs k i = decide (Even i.val) := rfl
@@ -210,23 +210,23 @@ section SubsetDegrees
 variable {V : Type*}
 
 /-- The finset of out-neighbors of `v` lying inside `S : Finset V`. -/
-noncomputable def outNeighborsIn (D : Digraph V) (v : V) (S : Finset V) : Finset V := by
+@[expose] noncomputable def outNeighborsIn (D : Digraph V) (v : V) (S : Finset V) : Finset V := by
   classical exact S.filter (fun w ↦ D.Adj v w)
 
 /-- The finset of in-neighbors of `v` lying inside `S : Finset V`. -/
-noncomputable def inNeighborsIn (D : Digraph V) (v : V) (S : Finset V) : Finset V := by
+@[expose] noncomputable def inNeighborsIn (D : Digraph V) (v : V) (S : Finset V) : Finset V := by
   classical exact S.filter (fun u ↦ D.Adj u v)
 
 /-- The out-degree `d^+(v, S)` of `v` into `S : Finset V`. -/
-noncomputable def outDegreeIn (D : Digraph V) (v : V) (S : Finset V) : ℕ :=
+@[expose] noncomputable def outDegreeIn (D : Digraph V) (v : V) (S : Finset V) : ℕ :=
   #(outNeighborsIn D v S)
 
 /-- The in-degree `d^-(v, S)` of `v` from `S : Finset V`. -/
-noncomputable def inDegreeIn (D : Digraph V) (v : V) (S : Finset V) : ℕ :=
+@[expose] noncomputable def inDegreeIn (D : Digraph V) (v : V) (S : Finset V) : ℕ :=
   #(inNeighborsIn D v S)
 
 /-- The total degree `d(v, S) = d^+(v, S) + d^-(v, S)` of `v` in `S : Finset V`. -/
-noncomputable def degreeIn (D : Digraph V) (v : V) (S : Finset V) : ℕ :=
+@[expose] noncomputable def degreeIn (D : Digraph V) (v : V) (S : Finset V) : ℕ :=
   outDegreeIn D v S + inDegreeIn D v S
 
 @[simp] theorem mem_outNeighborsIn_iff {D : Digraph V} {v w : V} {S : Finset V} :
@@ -495,7 +495,8 @@ structure IsNicePartition [Fintype V] [DecidableEq V] (D : Digraph V) (ε K : �
 
 /-- A vertex `v` is `δ`-good relative to `(A, B, C, D_part)`
 (Definition 3). -/
-def IsGoodVertex [Fintype V] (D : Digraph V) (δ : ℝ) (A B C D_part : Finset V) (v : V) : Prop :=
+@[expose] def IsGoodVertex [Fintype V] (D : Digraph V) (δ : ℝ) (A B C D_part : Finset V)
+    (v : V) : Prop :=
   let n : ℝ := (Fintype.card V : ℝ)
   (v ∈ A →
     (#A : ℝ) / 2 - δ * n ≤ (outDegreeIn D v A : ℝ) ∧
@@ -517,7 +518,8 @@ def IsGoodVertex [Fintype V] (D : Digraph V) (δ : ℝ) (A B C D_part : Finset V
     (#C : ℝ) - δ * n ≤ (inDegreeIn D v C : ℝ))
 
 /-- A vertex is `δ`-bad if it is not `δ`-good. -/
-def IsBadVertex [Fintype V] (D : Digraph V) (δ : ℝ) (A B C D_part : Finset V) (v : V) : Prop :=
+@[expose] def IsBadVertex [Fintype V] (D : Digraph V) (δ : ℝ) (A B C D_part : Finset V)
+    (v : V) : Prop :=
   ¬ IsGoodVertex D δ A B C D_part v
 
 /-- Converse reversal swaps `A` and `C` in `IsGoodVertex`. -/
@@ -535,7 +537,8 @@ def IsBadVertex [Fintype V] (D : Digraph V) (δ : ℝ) (A B C D_part : Finset V)
 
 /-- An arc `u → v` is special for `(A, B, C, D_part)` if `(u, v) ∈ (A ∪ D) × (C ∪ D)` or
 `(u, v) ∈ (B ∪ C) × (A ∪ B)` (Section 4, line 536). -/
-def IsSpecialArc [DecidableEq V] (D : Digraph V) (A B C D_part : Finset V) (u v : V) : Prop :=
+@[expose] def IsSpecialArc [DecidableEq V] (D : Digraph V) (A B C D_part : Finset V)
+    (u v : V) : Prop :=
   D.Adj u v ∧ ((u ∈ A ∪ D_part ∧ v ∈ C ∪ D_part) ∨ (u ∈ B ∪ C ∧ v ∈ A ∪ B))
 
 @[simp] theorem isSpecialArc_reverse_swapAC [DecidableEq V] (D : Digraph V)
@@ -546,7 +549,7 @@ def IsSpecialArc [DecidableEq V] (D : Digraph V) (A B C D_part : Finset V) (u v 
 
 /-- A vertex `v` is acceptable for `(U₁, U₂)` if `d^-(v, U₁) ≥ n / 100` and `d^+(v, U₂) ≥ n / 100`
 (Definition 4). -/
-def IsAcceptable [Fintype V] (D : Digraph V) (U₁ U₂ : Finset V) (v : V) : Prop :=
+@[expose] def IsAcceptable [Fintype V] (D : Digraph V) (U₁ U₂ : Finset V) (v : V) : Prop :=
   (Fintype.card V : ℝ) / 100 ≤ (inDegreeIn D v U₁ : ℝ) ∧
     (Fintype.card V : ℝ) / 100 ≤ (outDegreeIn D v U₂ : ℝ)
 

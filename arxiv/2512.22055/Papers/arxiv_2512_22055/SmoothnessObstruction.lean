@@ -33,54 +33,58 @@ map") of Ronald Katende, *Why Smooth Stability Assumptions Fail for ReLU Learnin
 
 ## Main declarations
 
-* `Papers.«arxiv-2512.22055».hasGradientAt_reluLoss_of_pos` and
-  `Papers.«arxiv-2512.22055».hasGradientAt_reluLoss_of_neg`: Exact Fréchet gradients of
+* `Papers.arxiv_2512_22055.hasGradientAt_reluLoss_of_pos` and
+  `Papers.arxiv_2512_22055.hasGradientAt_reluLoss_of_neg`: Exact Fréchet gradients of
   $\mathcal{L}$ on the active and inactive open half-spaces.
-* `Papers.«arxiv-2512.22055».thetaMinus`, `thetaPlus`,
+* `Papers.arxiv_2512_22055.thetaMinus`, `thetaPlus`,
   `grad_diff_quotient_thetaPlus_thetaMinus`,
   `tendsto_norm_gradient_reluLoss_thetaPlus_sub_thetaMinus`,
   and `tendsto_grad_diff_quotient_atTop`: Normal boundary perturbation probes
   $\theta^\pm(\varepsilon) = \theta_0 \pm \varepsilon(x, 1)$, the $O(1)$ gradient jump, and
   divergence of the gradient difference quotient as $\varepsilon \to 0^+$.
-* `Papers.«arxiv-2512.22055».not_isGloballyGradLipschitzWith_reluLoss`,
+* `Papers.arxiv_2512_22055.not_isGloballyGradLipschitzWith_reluLoss`,
   `not_isGloballyGradLipschitzWith_reluLoss_of_ne_zero`,
   `not_exists_isGloballyGradLipschitzWith_reluLoss`,
   `not_exists_lipschitzWith_gradient_reluLoss`,
   `not_lipschitzWith_of_hasGradientAt_reluLoss_off_boundary`,
   `not_differentiableAt_reluLoss_of_mem_activationBoundary`,
-  `not_contDiff_two_reluLoss`, and `not_exists_uniform_hessian_bound_reluLoss`: Theorem 1
-  (`\label{thm:grad-not-lip}`), ruling out any global Lipschitz constant for $\nabla \mathcal{L}$
+  `not_contDiff_two_reluLoss`, and `not_exists_uniform_hessian_bound_reluLoss`: Theorem 1,
+  ruling out any global Lipschitz constant for $\nabla \mathcal{L}$
   and any classical globally smooth / uniformly bounded Hessian proxy.
-* `Papers.«arxiv-2512.22055».lipschitzOnWith_gradient_reluLoss_activeRegion` and
+* `Papers.arxiv_2512_22055.lipschitzOnWith_gradient_reluLoss_activeRegion` and
   `lipschitzOnWith_gradient_reluLoss_inactiveRegion`: Local gradient Lipschitzness within each
   fixed activation region.
-* `Papers.«arxiv-2512.22055».multiNeuronReluModel`, `multiNeuronReluLoss`, `multiNeuronSliceLoss`,
+* `Papers.arxiv_2512_22055.multiNeuronReluModel`, `multiNeuronReluLoss`, `multiNeuronSliceLoss`,
   `not_isGloballyGradLipschitzWith_multiNeuronReluLoss`, `multiNeuronReluLossFull`, and
   `not_isGloballyGradLipschitzWith_multiNeuronReluLossFull`: Width-robust generalization of the
   obstruction along both a single hidden neuron's parameter slice and the full joint parameter
-  space $\mathbb{R}^{2m}$ of a width-$m$ two-layer ReLU network (Remark 1
-  `\label{rem:generalization}`).
+  space $\mathbb{R}^{2m}$ of a width-$m$ two-layer ReLU network (Remark 1; arbitrary-depth and
+  arbitrary-width multi-layer extensions are formalized in
+  `Papers.arxiv_2512_22055.DeepNetworkObstruction` and
+  `Papers.arxiv_2512_22055.DeepNetworkWeightsObstruction`).
 
 ## Source correspondence
 
-* Section 3.2 (`\label{subsec:failure}`, lines 195–275):
-  - Theorem 1 (`\label{thm:grad-not-lip}`): `not_isGloballyGradLipschitzWith_reluLoss`,
+* Section 3.2 (lines 195–275):
+  - Theorem 1: `not_isGloballyGradLipschitzWith_reluLoss`,
     `not_isGloballyGradLipschitzWith_reluLoss_of_ne_zero`,
     `not_exists_isGloballyGradLipschitzWith_reluLoss`,
     `not_exists_lipschitzWith_gradient_reluLoss`,
     `not_lipschitzWith_of_hasGradientAt_reluLoss_off_boundary`,
     `not_differentiableAt_reluLoss_of_mem_activationBoundary`,
     `not_contDiff_two_reluLoss`, `not_exists_uniform_hessian_bound_reluLoss`.
-  - Figure 1 (`\label{fig:fig1}`): `thetaMinus`, `thetaPlus`,
+  - Figure 1: `thetaMinus`, `thetaPlus`,
     `tendsto_norm_gradient_reluLoss_thetaPlus_sub_thetaMinus`,
     `grad_diff_quotient_thetaPlus_thetaMinus`, `tendsto_grad_diff_quotient_atTop`.
   - Takeaway (global vs. local, lines 255–256):
     `lipschitzOnWith_gradient_reluLoss_activeRegion`,
     `lipschitzOnWith_gradient_reluLoss_inactiveRegion`.
-  - Remark 1 (`\label{rem:generalization}`, lines 258–269): `multiNeuronReluModel`,
+  - Remark 1 (lines 258–269): `multiNeuronReluModel`,
     `multiNeuronSliceLoss`, `not_isGloballyGradLipschitzWith_multiNeuronSliceLoss`,
     `multiNeuronReluLoss`, `not_isGloballyGradLipschitzWith_multiNeuronReluLoss`,
-    `multiNeuronReluLossFull`, `not_isGloballyGradLipschitzWith_multiNeuronReluLossFull`.
+    `multiNeuronReluLossFull`, `not_isGloballyGradLipschitzWith_multiNeuronReluLossFull`
+    (with multi-layer arbitrary-depth/width extensions in `DeepNetworkObstruction` and
+    `DeepNetworkWeightsObstruction`).
 -/
 
 public section

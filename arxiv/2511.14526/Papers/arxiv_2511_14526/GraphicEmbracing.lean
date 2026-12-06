@@ -57,19 +57,19 @@ We establish:
 
 Source file: `simplex.tex`:
 
-* `\label{sec:not}` (lines 212–218):
+* Section 1.1 (lines 212–218):
   `Papers.arxiv_2511_14526.graphicSignedMatroid_isEmbracing_iff`,
   `Papers.arxiv_2511_14526.graphicSignedMatroid_isEmbracing_of_isLoopAt`.
-* `\label{cl:onestep}` (line 282):
+* Claim 2.3 (line 282):
   `Papers.arxiv_2511_14526.one_step_embracing_exchange_path_eq_isBase`,
   `Papers.arxiv_2511_14526.one_step_embracing_exchange_path_eq`.
-* `\label{thm:directed}` (lines 237, 274):
+* Theorem 2.2 (lines 237, 274):
   `Papers.arxiv_2511_14526.graphicSignedMatroid_isEmbracing_iff_isEmbracingSpanningForest`,
   `Papers.arxiv_2511_14526.graphicSignedMatroid_isEmbracing_iff_isEmbracingSpanningTree`,
   `Papers.arxiv_2511_14526.graphicSignedMatroid_exists_monotone_embracing_seq`,
   `Papers.arxiv_2511_14526.graphicSignedMatroid_embracingExchangeDist_le_rank`,
   `Papers.arxiv_2511_14526.graphicSignedMatroid_embracingExchangeConjectureFor`.
-* `\label{sec:directed}` (line 293):
+* Section 2 (line 293):
   `Papers.arxiv_2511_14526.exists_strictlyMonotone_embracing_spanningTree_seq_of_disjoint`,
   `Papers.arxiv_2511_14526.graphicSignedMatroid_strictlyMonotone_of_disjoint`.
 
@@ -78,7 +78,7 @@ Source file: `simplex.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14526
 

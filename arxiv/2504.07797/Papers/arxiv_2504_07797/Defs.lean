@@ -40,31 +40,29 @@ assumptions for event-triggered source seeking control (ET-SSC) of a nonholonomi
 ## Source correspondence
 
 - `ROK_CDC2025_v1.tex`, Section 2 (`L63`–`L729`):
-  - `\label{eq:dotX_ETSSC_v1}`–`\label{eq:dotTheta_ETSSC_v1}` (`L68`–`L72`): `unicycleRhs`.
-  - `\label{eq:Q_ETSSC_v1}`, `\label{assumption1}` (`L79`, `L84`–`L86`): `signalField`,
+  - Eqs. (1)–(3) (`L68`–`L72`): `unicycleRhs`.
+  - Eq. (4), Assumption 1 (`L79`, `L84`–`L86`): `signalField`,
     `signalField_self`, `signalField_le`, `signalField_eq_iff`.
-  - `\label{eq:vt_ETSSC_v1}`–`\label{eq:wt_ETSSC_v1}` (`L94`–`L98`): `unicycleLinearVel`,
-    `unicycleAngularVel`.
-  - `\label{assum:w}`, `\label{eq:w1_w2}` (`L118`–`L124`): probing frequency relation
+  - Eqs. (5)–(6) (`L94`–`L98`): `unicycleLinearVel`, `unicycleAngularVel`.
+  - Assumption 2, Eq. (7) (`L118`–`L124`): probing frequency relation
     `ω₁ = ω₂ = 2 * ω₃` with `0 < ω₃`.
-  - `\label{eq:S_v1}` (`L178`): `ditherVector`.
-  - `\label{eq:Q_ETSSC_v3}` (`L370`–`L373`): `linearizedSignalField`.
-  - `\label{eq:hatG_ETSSC_v1}`–`\label{eq:calligraH}` (`L376`–`L391`): `demodulationVector`,
+  - Eq. (26) (`L178`): `ditherVector`.
+  - Eq. (38) (`L370`–`L373`): `linearizedSignalField`.
+  - Eqs. (39)–(42) (`L376`–`L391`): `demodulationVector`,
     `gradientEstimate`, `periodicGainMatrix`, `zeroStateDemodDisturbance`.
-  - `\label{eq:A_ETSSC_v2}`, `\label{eq:barDelta}` (`L267`–`L280`):
+  - Eqs. (30), (32), (34) (`L267`–`L280`):
     `avgStateMatrix`, `avgInputMatrix`, `avgDisturbance`.
-  - `\label{assumption2}`, `\label{eq:alpha}` (`L533`–`L555`):
-    `IsAdmissibleGain`.
-  - `\label{eq:U_event}`,
-    `\label{eq:U_MD4}` (`L561`–`L571`, `L690`, `L722`): `triggerError`, `eventTriggeredControl`.
-  - `\label{eq:Xi_event_1}`, `\label{def:staticEvent}` (`L595`–`L615`) and
-    `\label{eq:Xi_event_2}`, `\label{def:averageStaticEvent}` (`L702`–`L726`):
+  - Assumption 3, Eq. (49) (`L533`–`L555`): `IsAdmissibleGain`.
+  - Eqs. (50), (51), (77) (`L561`–`L571`, `L690`, `L722`): `triggerError`, `eventTriggeredControl`.
+  - Eq. (56), Definition 1 (`L595`–`L615`) and
+    Eq. (75), Definition 2 (`L702`–`L726`):
     `triggerFunctional`, `IsStaticTriggerNext`, `StaticTriggerSchedule`.
-  - `\label{eq:dhatG_ETSSC_v_5}` (`L694`): `avgGradientDynamicsRhs`.
-  - Constant-plant `(ΔA = 0, ΔB = 0, Δ̄_osc = 0)` specialization of
-    `\label{eq:dotq_ETSSC_v2}` (`L579`) with control `eq:U_event2` (`L570`):
-    `demodulatedClosedLoopRhs` (explicit formulas for `ΔA(t), ΔB(t), Δ̄(t)` in `L281` are
-    commented out in compiled `ROK_CDC2025_v1.tex`).
+  - Eq. (74) (`L694`): `avgGradientDynamicsRhs`.
+  - Eqs. (53)–(54) (`L579`–`L580`) with
+    Eqs. (29)–(33) (`L266`–`L281`) and Eq. (52) (`L570`):
+    `demodulatedClosedLoopRhs` parameterized by arbitrary time-varying perturbations
+    `(ΔA, ΔB, ΔOsc)` (explicit formulas in `L292`–`L353` are commented out in compiled
+    `ROK_CDC2025_v1.tex`).
 
 ## Formalization Notes
 
@@ -76,7 +74,7 @@ assumptions for event-triggered source seeking control (ET-SSC) of a nonholonomi
   of `zeroStateDemodDisturbance` (`README.md#formalization-notes` §2).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Matrix RealInnerProductSpace
@@ -87,7 +85,7 @@ noncomputable section
 
 /-- Quadratic scalar signal field `Q(x, y, θ)` (`eq:Q_ETSSC_v1`) with unique maximum `QStar` at
 `qStar = (xStar, yStar, thetaStar)`. -/
-def signalField (qStar : EuclideanSpace ℝ (Fin 3)) (QStar : ℝ)
+@[expose] def signalField (qStar : EuclideanSpace ℝ (Fin 3)) (QStar : ℝ)
     (q : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   QStar - (1 / 2 : ℝ) * (q 0 - qStar 0) ^ 2 - (1 / 2 : ℝ) * (q 1 - qStar 1) ^ 2 -
     (1 / 2 : ℝ) * (q 2 - qStar 2) ^ 2
@@ -130,7 +128,7 @@ lemma signalField_eq_iff (qStar q : EuclideanSpace ℝ (Fin 3)) (QStar : ℝ) :
   · exact sub_eq_zero.mp (sq_eq_zero_iff.mp h2)
 
 /-- Linear velocity tuning law `v(t)` (`eq:vt_ETSSC_v1`). -/
-def unicycleLinearVel (a₁ a₂ ω₁ ω₂ θ u₁ t : ℝ) : ℝ :=
+@[expose] def unicycleLinearVel (a₁ a₂ ω₁ ω₂ θ u₁ t : ℝ) : ℝ :=
   Real.cos θ * (a₁ * ω₁ * Real.cos (ω₁ * t) + u₁) +
     Real.sin θ * (a₂ * ω₂ * Real.sin (ω₂ * t) + u₁)
 
@@ -146,7 +144,7 @@ lemma unicycleLinearVel_apply (a₁ a₂ ω₁ ω₂ θ u₁ t : ℝ) :
         Real.sin θ * (a₂ * ω₂ * Real.sin (ω₂ * t) + u₁) := rfl
 
 /-- Angular velocity tuning law `ω(t)` (`eq:wt_ETSSC_v1`). -/
-def unicycleAngularVel (a₃ ω₃ u₂ t : ℝ) : ℝ :=
+@[expose] def unicycleAngularVel (a₃ ω₃ u₂ t : ℝ) : ℝ :=
   (a₃ * ω₃ / 2) * Real.cos (ω₃ * t) + u₂
 
 lemma unicycleAngularVel_def (a₃ ω₃ : ℝ) :
@@ -157,7 +155,7 @@ lemma unicycleAngularVel_apply (a₃ ω₃ u₂ t : ℝ) :
     unicycleAngularVel a₃ ω₃ u₂ t = (a₃ * ω₃ / 2) * Real.cos (ω₃ * t) + u₂ := rfl
 
 /-- Nonholonomic unicycle kinematics right-hand side (`eq:dotX_ETSSC_v1`–`eq:dotTheta_ETSSC_v1`). -/
-def unicycleRhs (v ω θ : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def unicycleRhs (v ω θ : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![v * Real.cos θ, v * Real.sin θ, ω]
 
 lemma unicycleRhs_def (v ω θ : ℝ) :
@@ -173,7 +171,7 @@ lemma unicycleRhs_apply_one (v ω θ : ℝ) : unicycleRhs v ω θ 1 = v * Real.s
 lemma unicycleRhs_apply_two (v ω θ : ℝ) : unicycleRhs v ω θ 2 = ω := rfl
 
 /-- Periodic dither vector `S(t)` (`eq:S_v1`). -/
-def ditherVector (a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def ditherVector (a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2
     ![(a₁ / 2) * Real.sin (ω₁ * t), -(a₂ / 2) * Real.cos (ω₂ * t),
       (a₃ / 2) * Real.sin (ω₃ * t)]
@@ -197,7 +195,7 @@ lemma ditherVector_apply_two (a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) :
     ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ t 2 = (a₃ / 2) * Real.sin (ω₃ * t) := rfl
 
 /-- Demodulation vector `M(t)` (`eq:M_ETSSC_v1`). -/
-def demodulationVector (a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def demodulationVector (a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2
     ![-(4 / a₁) * Real.sin (ω₁ * t), (4 / a₂) * Real.cos (ω₂ * t),
       -(4 / a₃) * Real.sin (ω₃ * t)]
@@ -222,7 +220,7 @@ lemma demodulationVector_apply_two (a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) :
 
 /-- Linearized quadratic map `Q(t, q̃)` (`eq:Q_ETSSC_v3`) obtained after dropping quadratic
 estimation-error terms. -/
-def linearizedSignalField (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ)
+@[expose] def linearizedSignalField (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ)
     (qTilde : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   QStar - a₁ ^ 2 / 16 - a₂ ^ 2 / 16 - a₃ ^ 2 / 16 +
     (a₁ ^ 2 / 16) * Real.cos (2 * ω₁ * t) -
@@ -255,7 +253,7 @@ lemma linearizedSignalField_apply (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t : �
         (a₃ / 2) * Real.sin (ω₃ * t) * qTilde 2 := rfl
 
 /-- Demodulated gradient estimate `Ĝ(t) = M(t) Q(t, q̃)` (`eq:hatG_ETSSC_v1`). -/
-def gradientEstimate (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ)
+@[expose] def gradientEstimate (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ)
     (qTilde : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   linearizedSignalField QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t qTilde •
     demodulationVector a₁ a₂ a₃ ω₁ ω₂ ω₃ t
@@ -273,7 +271,7 @@ lemma gradientEstimate_apply (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ)
         demodulationVector a₁ a₂ a₃ ω₁ ω₂ ω₃ t := rfl
 
 /-- Periodic time-varying gain matrix `ℋ(t)` (`eq:calligraH`) in `Ĝ(t) = ℋ(t) q̃ + Δ̂(t)`. -/
-def periodicGainMatrix (a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def periodicGainMatrix (a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 0 => 2 * Real.sin (ω₁ * t) ^ 2
@@ -301,7 +299,8 @@ lemma periodicGainMatrix_apply (a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) (i j :
       | 2, 2 => 2 * Real.sin (ω₃ * t) ^ 2 := rfl
 
 /-- Zero-state demodulation disturbance `Δ̂(t) = M(t) Q(t, 0)` (`eq:hatG_ETSSC_v2`). -/
-def zeroStateDemodDisturbance (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def zeroStateDemodDisturbance (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t : ℝ) :
+    EuclideanSpace ℝ (Fin 3) :=
   linearizedSignalField QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t 0 •
     demodulationVector a₁ a₂ a₃ ω₁ ω₂ ω₃ t
 
@@ -317,7 +316,7 @@ lemma zeroStateDemodDisturbance_apply (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ t 
         demodulationVector a₁ a₂ a₃ ω₁ ω₂ ω₃ t := rfl
 
 /-- Averaged system matrix `A` (`eq:A_ETSSC_v2`) involving the second Bessel function `J₂(a₃)`. -/
-def avgStateMatrix (a₁ a₃ ω₃ thetaStar : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def avgStateMatrix (a₁ a₃ ω₃ thetaStar : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 2 =>
@@ -341,7 +340,7 @@ lemma avgStateMatrix_apply (a₁ a₃ ω₃ thetaStar : ℝ) (i j : Fin 3) :
       | _, _ => 0 := rfl
 
 /-- Averaged input matrix `B` (`eq:B_ETSSC_v2`) involving the zeroth Bessel function `J₀(a₃)`. -/
-def avgInputMatrix (a₃ thetaStar : ℝ) : Matrix (Fin 3) (Fin 2) ℝ :=
+@[expose] def avgInputMatrix (a₃ thetaStar : ℝ) : Matrix (Fin 3) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 0 =>
@@ -363,7 +362,7 @@ lemma avgInputMatrix_apply (a₃ thetaStar : ℝ) (i : Fin 3) (j : Fin 2) :
       | _, _ => 0 := rfl
 
 /-- Constant average disturbance vector `Δ̄` (`eq:barDelta`). -/
-def avgDisturbance (a₁ a₃ ω₃ thetaStar : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def avgDisturbance (a₁ a₃ ω₃ thetaStar : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2
     ![(Real.sqrt 2 / 2) * a₁ * ω₃ * Real.cos (2 * thetaStar - Real.pi / 4) * Real.besselJ 2 a₃,
       -((Real.sqrt 2 / 2) * a₁ * ω₃ * Real.cos (2 * thetaStar - Real.pi / 4) * Real.besselJ 2 a₃),
@@ -395,7 +394,7 @@ lemma avgDisturbance_apply_two (a₁ a₃ ω₃ thetaStar : ℝ) :
     avgDisturbance a₁ a₃ ω₃ thetaStar 2 = 0 := rfl
 
 /-- Static event-triggering functional `Ξ(Ĝ, e)` (`eq:Xi_event_1` and `eq:Xi_event_2`). -/
-def triggerFunctional (σ α a₁ a₃ ω₃ : ℝ)
+@[expose] def triggerFunctional (σ α a₁ a₃ ω₃ : ℝ)
     (gHat err : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   σ * ‖gHat‖ - α * (‖err‖ + a₁ * ω₃ * |Real.besselJ 2 a₃|)
 
@@ -411,7 +410,7 @@ lemma triggerFunctional_apply (σ α a₁ a₃ ω₃ : ℝ)
 
 /-- Closed-loop average gradient-estimate right-hand side in rescaled time `t̄ = ω₃ t`
 (`eq:dhatG_ETSSC_v_5`). -/
-def avgGradientDynamicsRhs (a₁ a₃ ω₃ thetaStar : ℝ) (K : Matrix (Fin 2) (Fin 3) ℝ)
+@[expose] def avgGradientDynamicsRhs (a₁ a₃ ω₃ thetaStar : ℝ) (K : Matrix (Fin 2) (Fin 3) ℝ)
     (gAv eAv : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (1 / ω₃) •
     (Matrix.toEuclideanLin (avgStateMatrix a₁ a₃ ω₃ thetaStar - avgInputMatrix a₃ thetaStar * K)
@@ -439,7 +438,7 @@ lemma avgGradientDynamicsRhs_apply (a₁ a₃ ω₃ thetaStar : ℝ) (K : Matrix
 
 /-- Inter-event gradient-estimate error `e(s) = Ĝ(t_k) - Ĝ(s)` (`eq:e_event` and
 `eq:Eav_event_1`). -/
-def triggerError (gHat : ℝ → EuclideanSpace ℝ (Fin 3)) (t : ℕ → ℝ) (k : ℕ) (s : ℝ) :
+@[expose] def triggerError (gHat : ℝ → EuclideanSpace ℝ (Fin 3)) (t : ℕ → ℝ) (k : ℕ) (s : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   gHat (t k) - gHat s
 
@@ -456,7 +455,7 @@ lemma triggerError_at_start (gHat : ℝ → EuclideanSpace ℝ (Fin 3)) (t : ℕ
 
 /-- Zero-order-hold event-triggered control input `u_k = -K Ĝ(t_k)` (`eq:U_event` and
 `eq:U_MD4`). -/
-def eventTriggeredControl (K : Matrix (Fin 2) (Fin 3) ℝ)
+@[expose] def eventTriggeredControl (K : Matrix (Fin 2) (Fin 3) ℝ)
     (gHat : ℝ → EuclideanSpace ℝ (Fin 3)) (t : ℕ → ℝ) (k : ℕ) : EuclideanSpace ℝ (Fin 2) :=
   -(Matrix.toEuclideanLin K (gHat (t k)))
 
@@ -479,7 +478,7 @@ lemma eventTriggeredControl_eq_sub_triggerError (K : Matrix (Fin 2) (Fin 3) ℝ)
 
 /-- Next-event relation (`eq:tk+1_event` and `eq:tk+1_event_av`) covering both the finite-trigger
 branch (when no future instant satisfies `Ξ(s) < 0`) and the infimum-trigger branch. -/
-def IsStaticTriggerNext (Ξ : ℝ → ℝ) (tk tk1 : ℝ) : Prop :=
+@[expose] def IsStaticTriggerNext (Ξ : ℝ → ℝ) (tk tk1 : ℝ) : Prop :=
   ({s : ℝ | tk < s ∧ Ξ s < 0} = ∅) ∨
     ({s : ℝ | tk < s ∧ Ξ s < 0}.Nonempty ∧ tk1 = sInf {s : ℝ | tk < s ∧ Ξ s < 0})
 
@@ -507,7 +506,7 @@ structure StaticTriggerSchedule (Ξ : ℕ → ℝ → ℝ) : Type where
   next_event_eq : ∀ k : ℕ, t (k + 1) = sInf {s : ℝ | t k < s ∧ Ξ k s < 0}
 
 /-- Minimum real eigenvalue of a real symmetric `3 × 3` matrix `M`. -/
-def minEigenvalue {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : M.IsSymm) : ℝ :=
+@[expose] def minEigenvalue {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : M.IsSymm) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (Matrix.IsHermitian.eigenvalues hM)
 
 lemma minEigenvalue_def {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : M.IsSymm) :
@@ -515,18 +514,18 @@ lemma minEigenvalue_def {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : M.IsSymm) :
   rfl
 
 /-- Maximum real eigenvalue of a real symmetric `3 × 3` matrix `M`. -/
-def maxEigenvalue {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : M.IsSymm) : ℝ :=
+@[expose] def maxEigenvalue {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : M.IsSymm) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (Matrix.IsHermitian.eigenvalues hM)
 
 lemma maxEigenvalue_def {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : M.IsSymm) :
     maxEigenvalue hM = Finset.univ.sup' Finset.univ_nonempty (Matrix.IsHermitian.eigenvalues hM) :=
   rfl
 
-/-- Hurwitz and Lyapunov equation admissibility (`Assumption 2`, `eq:LyapEq`–`eq:alpha`, with the
+/-- Hurwitz and Lyapunov equation admissibility (`Assumption 3`, `eq:LyapEq`–`eq:alpha`, with the
 sharp perturbation bound `2 max(‖P B K‖, ‖P‖) / λ_min(Q) < α`): `A - BK` is Hurwitz, `(P, Q)` are
 symmetric positive-definite matrices solving `(A - BK)ᵀ P + P (A - BK) = -Q`, and `α` dominates
 the perturbation gains from `e_av` and `Δ̄`. -/
-def IsAdmissibleGain (a₁ a₃ ω₃ thetaStar α : ℝ) (K : Matrix (Fin 2) (Fin 3) ℝ)
+@[expose] def IsAdmissibleGain (a₁ a₃ ω₃ thetaStar α : ℝ) (K : Matrix (Fin 2) (Fin 3) ℝ)
     (P Q : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   let BK := avgInputMatrix a₃ thetaStar * K
   let Acl := avgStateMatrix a₁ a₃ ω₃ thetaStar - BK
@@ -551,7 +550,7 @@ lemma isAdmissibleGain_def (a₁ a₃ ω₃ thetaStar α : ℝ) (K : Matrix (Fin
 
 /-- Exact period average `[0, a₃² / (8 a₂), 0]ᵀ` of `zeroStateDemodDisturbance` over
 `[0, 2π / ω₃]` under `ω₁ = ω₂ = 2 ω₃` (`README.md#formalization-notes` §2). -/
-def avgZeroStateDemodDisturbance (a₂ a₃ : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def avgZeroStateDemodDisturbance (a₂ a₃ : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![0, a₃ ^ 2 / (8 * a₂), 0]
 
 lemma avgZeroStateDemodDisturbance_def (a₂ a₃ : ℝ) :
@@ -569,38 +568,43 @@ lemma avgZeroStateDemodDisturbance_apply_one (a₂ a₃ : ℝ) :
 lemma avgZeroStateDemodDisturbance_apply_two (a₂ a₃ : ℝ) :
     avgZeroStateDemodDisturbance a₂ a₃ 2 = 0 := rfl
 
-/-- Constant-plant specialization (`ΔA = 0`, `ΔB = 0`, `Δ̄_osc = 0`) of the demodulated
-closed-loop estimation-error dynamics right-hand side in physical time `s` (`eq:dotq_ETSSC_v2`,
-`L579`), driving `(A, B, Δ̄)` with the paper's event-triggered control law `u = -K Ĝ(s, q̃) - K e`
-(`eq:U_event2`, `L570`). Explicit formulas for `(ΔA(t), ΔB(t), Δ̄(t))` (`L281`) are commented out
-in compiled `ROK_CDC2025_v1.tex`. -/
-def demodulatedClosedLoopRhs (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar : ℝ)
+/-- Non-averaged demodulated closed-loop estimation-error dynamics right-hand side in physical
+time `s` (`eq:dotq_ETSSC_v2`–`eq:tildeDelta_ETSSC_v1`, `L579`–`L580`), driving
+`A(s) = A + ΔA(s)`, `B(s) = B + ΔB(s)`, `Δ(s) = Δ̄ + ΔOsc(s)` (`eq:A_ETSSC_v1`–`eq:Delta_ETSSC_v1`,
+`L266`–`L281`) with the event-triggered control law `u = -K Ĝ(s, q̃) - K e`
+(`eq:U_event2`, `L570`). -/
+@[expose] def demodulatedClosedLoopRhs (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar : ℝ)
+    (ΔA : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (ΔB : ℝ → Matrix (Fin 3) (Fin 2) ℝ)
+    (ΔOsc : ℝ → EuclideanSpace ℝ (Fin 3))
     (K : Matrix (Fin 2) (Fin 3) ℝ) (qTilde e : EuclideanSpace ℝ (Fin 3)) (s : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
-  Matrix.toEuclideanLin (avgStateMatrix a₁ a₃ ω₃ thetaStar) qTilde +
-    Matrix.toEuclideanLin (avgInputMatrix a₃ thetaStar)
+  Matrix.toEuclideanLin (avgStateMatrix a₁ a₃ ω₃ thetaStar + ΔA s) qTilde +
+    Matrix.toEuclideanLin (avgInputMatrix a₃ thetaStar + ΔB s)
       (-(Matrix.toEuclideanLin K (gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s qTilde)) -
         Matrix.toEuclideanLin K e) +
-    avgDisturbance a₁ a₃ ω₃ thetaStar
+    (avgDisturbance a₁ a₃ ω₃ thetaStar + ΔOsc s)
 
 lemma demodulatedClosedLoopRhs_def (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar : ℝ)
-    (K : Matrix (Fin 2) (Fin 3) ℝ) :
-    demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar K = fun qTilde e s ↦
-      Matrix.toEuclideanLin (avgStateMatrix a₁ a₃ ω₃ thetaStar) qTilde +
-        Matrix.toEuclideanLin (avgInputMatrix a₃ thetaStar)
+    (ΔA : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (ΔB : ℝ → Matrix (Fin 3) (Fin 2) ℝ)
+    (ΔOsc : ℝ → EuclideanSpace ℝ (Fin 3)) (K : Matrix (Fin 2) (Fin 3) ℝ) :
+    demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar ΔA ΔB ΔOsc K = fun qTilde e s ↦
+      Matrix.toEuclideanLin (avgStateMatrix a₁ a₃ ω₃ thetaStar + ΔA s) qTilde +
+        Matrix.toEuclideanLin (avgInputMatrix a₃ thetaStar + ΔB s)
           (-(Matrix.toEuclideanLin K (gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s qTilde)) -
             Matrix.toEuclideanLin K e) +
-        avgDisturbance a₁ a₃ ω₃ thetaStar := rfl
+        (avgDisturbance a₁ a₃ ω₃ thetaStar + ΔOsc s) := rfl
 
 @[simp]
 lemma demodulatedClosedLoopRhs_apply (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar : ℝ)
+    (ΔA : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (ΔB : ℝ → Matrix (Fin 3) (Fin 2) ℝ)
+    (ΔOsc : ℝ → EuclideanSpace ℝ (Fin 3))
     (K : Matrix (Fin 2) (Fin 3) ℝ) (qTilde e : EuclideanSpace ℝ (Fin 3)) (s : ℝ) :
-    demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar K qTilde e s =
-      Matrix.toEuclideanLin (avgStateMatrix a₁ a₃ ω₃ thetaStar) qTilde +
-        Matrix.toEuclideanLin (avgInputMatrix a₃ thetaStar)
+    demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar ΔA ΔB ΔOsc K qTilde e s =
+      Matrix.toEuclideanLin (avgStateMatrix a₁ a₃ ω₃ thetaStar + ΔA s) qTilde +
+        Matrix.toEuclideanLin (avgInputMatrix a₃ thetaStar + ΔB s)
           (-(Matrix.toEuclideanLin K (gradientEstimate QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s qTilde)) -
             Matrix.toEuclideanLin K e) +
-        avgDisturbance a₁ a₃ ω₃ thetaStar := rfl
+        (avgDisturbance a₁ a₃ ω₃ thetaStar + ΔOsc s) := rfl
 
 end
 

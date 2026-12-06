@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shuzhen Lv, Philip B. Zhang, "Joint
    equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal shadings",
-   arXiv:2501.00357, https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2501.00357 (v3), https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -25,7 +25,7 @@ Formalization under standard Lean axioms of dihedral equidistributions for minus
 `(123, 321)` mesh pattern pairs `A1`–`A16`, unsigned Stirling first-kind distributions for the
 length-`2` patterns `tildePat1` and `tildePat2`, and joint equidistribution, binomial convolution,
 Chu–Vandermonde closed forms, bivariate generating polynomials, and `n`-harmonic avoidance counts
-for `A17`–`A24` from Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357`).
+for `A17`–`A24` from Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357v3`).
 
 ## Main declarations
 
@@ -33,9 +33,13 @@ for `A17`–`A24` from Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357`).
   `isJointEquidistributed_antiPair_of_lt_16`, `isJointEquidistributed_table2AntiPair_of_lt_16`,
   `sameJointDist_antiPair_row`.
 - `Papers.arxiv_2501_00357.complement_tildePat2`, `meshCount_insertMax_tildePat1`,
-  `meshCount_insertMax_tildePat1c`, `meshCountDist_tildePat1_recurrence`,
-  `meshCountDist_tildePat1_eq_stirlingFirst`, `meshCountDist_tildePat2_eq_stirlingFirst`,
-  `isEquidistributed_tildePat1_tildePat2`.
+  `meshCount_insertMax_tildePat1c`, `meshCountDist_zero_eq_ite`,
+  `meshCountDist_tildePat1_recurrence`, `meshCountDist_tildePat1_eq_stirlingFirst`,
+  `meshCountDist_tildePat2_eq_stirlingFirst`, `isEquidistributed_tildePat1_tildePat2`,
+  `meshCountDist_zero_tildePat1_zero_ne_stirlingFirst`,
+  `meshCountDist_zero_tildePat2_zero_ne_stirlingFirst`,
+  `meshCountDist_tildePat1_eq_ite_stirlingFirst`,
+  `meshCountDist_tildePat2_eq_ite_stirlingFirst`.
 - `Papers.arxiv_2501_00357.firstElemDecompEquiv`, `jointMeshCount_pairA17_eq_sum`,
   `isJointEquidistributed_antiPair_16_to_23`, `sameJointDist_antiPair_16_to_23`,
   `jointMeshCount_antiPair_16_to_23_pos_pos`..`zero_zero`, `nHarmonicNumber`,
@@ -44,12 +48,21 @@ for `A17`–`A24` from Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357`).
 
 ## Source correspondence
 
-Corresponds to `mesh_pattern_123_321-r2.tex` (`arXiv:2501.00357`,
-lines 1100–1333): `\label{sec-an-sy}`, and Remark (`A000774`).
+Corresponds to `mesh_pattern_123_321-v3.tex` (`arXiv:2501.00357v3`, lines 1105–1337): Section 3,
+Subsection 3.1, Subsection 3.2, Theorem 4, Lemma 5, Equations (4)–(11), and Remark (`A000774`).
 
 ## Formalization Notes
 
-None.
+In Lemma 5 (`mesh_pattern_123_321-v3.tex`, lines 1255–1258), the statement writes
+`\widetilde{T}_{n,k} = c(n, k + 1)` without stating `1 ≤ n`, although its inductive proof
+anchors at `\widetilde{T}_{1,0} = c(1, 1) = 1` (line 1274) and Theorem 4's proof handles
+`\widetilde{T}_{0,0} = 1` separately from `c(i, k + 1)` (lines 1317–1318). At `n = 0, k = 0`,
+`meshCountDist 0 tildePat1 0 = 1 ≠ 0 = Nat.stirlingFirst 0 1`
+(`meshCountDist_zero_tildePat1_zero_ne_stirlingFirst`, and similarly
+`meshCountDist_zero_tildePat2_zero_ne_stirlingFirst`). Accordingly,
+`meshCountDist_tildePat1_eq_stirlingFirst` and `meshCountDist_tildePat2_eq_stirlingFirst` carry
+`hn : 1 ≤ n`, while `meshCountDist_zero_eq_ite`, `meshCountDist_tildePat1_eq_ite_stirlingFirst`,
+and `meshCountDist_tildePat2_eq_ite_stirlingFirst` cover all `n, k : ℕ`.
 -/
 
 public section
@@ -429,6 +442,35 @@ theorem meshCountDist_tildePat2_recurrence {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
         if k = 0 then 0 else MeshPattern.meshCountDist (n - 1) tildePat2 (k - 1) := by
   simp_rw [← (MeshPattern.isEquidistributed_def _ _).mp isEquidistributed_tildePat1_tildePat2 _ _]
   exact meshCountDist_tildePat1_recurrence hn k
+
+/-- Counterexample at `(n, k) = (0, 0)` to the literal `n = 0` specialization of Lemma 5:
+`meshCountDist 0 tildePat1 0 = 1 ≠ 0 = Nat.stirlingFirst 0 1`. -/
+theorem meshCountDist_zero_tildePat1_zero_ne_stirlingFirst :
+    MeshPattern.meshCountDist 0 tildePat1 0 ≠ Nat.stirlingFirst 0 (0 + 1) := by
+  rw [meshCountDist_zero_eq_ite tildePat1 0]; decide
+
+/-- Counterexample at `(n, k) = (0, 0)` for `tildePat2`:
+`meshCountDist 0 tildePat2 0 = 1 ≠ 0 = Nat.stirlingFirst 0 1`. -/
+theorem meshCountDist_zero_tildePat2_zero_ne_stirlingFirst :
+    MeshPattern.meshCountDist 0 tildePat2 0 ≠ Nat.stirlingFirst 0 (0 + 1) := by
+  rw [meshCountDist_zero_eq_ite tildePat2 0]; decide
+
+/-- Complete distribution of `tildePat1` across all `n, k : ℕ`, handling `n = 0` separately
+from `1 ≤ n`. -/
+theorem meshCountDist_tildePat1_eq_ite_stirlingFirst (n k : ℕ) :
+    MeshPattern.meshCountDist n tildePat1 k =
+      if n = 0 then (if k = 0 then 1 else 0) else Nat.stirlingFirst n (k + 1) := by
+  cases n with
+  | zero => simpa using meshCountDist_zero_eq_ite tildePat1 k
+  | succ m => simpa using meshCountDist_tildePat1_eq_stirlingFirst (Nat.succ_pos m) k
+
+/-- Complete distribution of `tildePat2` across all `n, k : ℕ`, handling `n = 0` separately
+from `1 ≤ n`. -/
+theorem meshCountDist_tildePat2_eq_ite_stirlingFirst (n k : ℕ) :
+    MeshPattern.meshCountDist n tildePat2 k =
+      if n = 0 then (if k = 0 then 1 else 0) else Nat.stirlingFirst n (k + 1) := by
+  rw [← (MeshPattern.isEquidistributed_def _ _).mp isEquidistributed_tildePat1_tildePat2 n k]
+  exact meshCountDist_tildePat1_eq_ite_stirlingFirst n k
 
 /-! ### First-element decomposition and binomial convolution for `pairA17` -/
 

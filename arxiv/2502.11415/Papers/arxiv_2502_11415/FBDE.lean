@@ -37,7 +37,7 @@ Compiled source `main.tex` (`arXiv:2502.11415v1`), Section II:
 - Lemma 2: `LQSystem.closedLoop_fbde_necessary`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 open scoped Matrix
@@ -62,6 +62,7 @@ section FBDE
 /-- Backward auxiliary co-state sequence $p_t$ ($0 \le t \le N$) defined by $p_N = H x_N$ and
 $p_t = Q_t x_t + S_t^\top u_t + A_t^\top p_{t+1}$, so that the paper's $\lambda_t$ ($t < N$) is
 $p_{t+1}$. -/
+@[expose]
 def costateAux (sys : LQSystem n m N) (x₀ : n → ℝ) (u : ℕ → m → ℝ) : ℕ → n → ℝ
   | t =>
     if h : t < N then
@@ -74,6 +75,7 @@ termination_by t => N - t
 
 /-- Co-state trajectory $\lambda_t$ ($t < N$) satisfying $\lambda_{N-1} = H x_N$ and
 $\lambda_{t-1} = Q_t x_t + S_t^\top u_t + A_t^\top \lambda_t$. -/
+@[expose]
 def costateTraj (sys : LQSystem n m N) (x₀ : n → ℝ) (u : ℕ → m → ℝ) (t : ℕ) : n → ℝ :=
   sys.costateAux x₀ u (t + 1)
 

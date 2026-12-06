@@ -59,19 +59,21 @@ bisection bracket and regularization-path monotonicity invariants.
 
 ## Source correspondence
 
-* Lemma 3.1 (`\label{lemma:rx}`, `main.tex:130-140`): `dotProduct_le_l1_mul_linfty`,
+* Lemma 3.1 (`main.tex:130-140`): `dotProduct_le_l1_mul_linfty`,
   `norm_toLp_one_eq_sum_abs`, `two_mul_l1_le_of_dotProduct_le_half_mul_linfty`,
   `two_mul_norm_toLp_one_le_of_dotProduct_le_half_mul_linfty`,
   `dotProduct_le_half_mul_linfty_iff`.
-* Theorem 3.2 (`main.tex:142-186`) and `\label{eqn:crit_lambda_lemma}` (`main.tex:169-180`):
+* Theorem 3.2 (`main.tex:142-186`) and Eq. (7) (`main.tex:168-180`):
   `criticalLambdaC_eq_two_mul_sup'_row_l1`, `criticalLambdaR_eq_two_mul_sup'_col_l1`,
   `colObjective_eq_quad_expansion`, `rowObjective_eq_quad_expansion`,
   `isMinOn_colObjective_zero_of_criticalLambdaC_le`, `isMinOn_colObjective_zero_iff`,
   `isLeast_criticalLambdaC`, `isMinOn_colObjective_iff_eq_zero_of_criticalLambdaC_le`,
+  `isMinOn_colObjective_iff_eq_zero_of_criticalLambdaC_lt`,
   `isMinOn_rowObjective_zero_of_criticalLambdaR_le`, `isMinOn_rowObjective_zero_iff`,
-  `isLeast_criticalLambdaR`, `isMinOn_rowObjective_iff_eq_zero_of_criticalLambdaR_le`.
-* Moore–Penrose middle factor (`main.tex:76, 116, 221`) and Algorithm 1 (`\label{alg:cur_co}`,
-  `main.tex:107, 114, 188-225`): `curResidual_sq_eq_add_sq`, `isMinOn_curMiddleFactor_sq`,
+  `isLeast_criticalLambdaR`, `isMinOn_rowObjective_iff_eq_zero_of_criticalLambdaR_le`,
+  `isMinOn_rowObjective_iff_eq_zero_of_criticalLambdaR_lt`.
+* Moore–Penrose middle factor (`main.tex:76, 116, 221`) and Algorithm 1
+  (`main.tex:107, 114, 188-225`): `curResidual_sq_eq_add_sq`, `isMinOn_curMiddleFactor_sq`,
   `isMinOn_curMiddleFactor`, `norm_curMiddleFactor_le_of_isMinOn`,
   `norm_eq_norm_curMiddleFactor_iff_of_isMinOn`, `curBisectionStep`, `curBisectionStep_le_of_le`,
   `curBisectionStep_width`, `mem_Icc_curBisectionStep_of_antitoneOn`,
@@ -82,8 +84,10 @@ bisection bracket and regularization-path monotonicity invariants.
 ## Formalization Notes
 
 * See `README.md#formalization-notes` for the factor-of-2 omission in Algorithm 1 lines 1 and
-  15 (`main.tex:193, 207`) and the inverted bisection update branches in Algorithm 1 lines 8–12
-  and 22–26 (`main.tex:200-204, 214-218`), repaired by `curBisectionStep`.
+  15 (`main.tex:193, 207`), the inverted bisection update branches in Algorithm 1 lines 8–12
+  and 22–26 (`main.tex:200-204, 214-218`) repaired by `curBisectionStep`, and the explicit
+  `[Nonempty]` / nonzero (`X ≠ 0`, `Cᵀ * X ≠ 0`, i.e., `λ_C^* > 0` at `main.tex:158`) guards
+  in Lemma 3.1 and Theorem 3.2.
 -/
 
 public section
@@ -359,6 +363,22 @@ theorem isMinOn_rowObjective_iff_eq_zero_of_criticalLambdaR_le {X : Matrix m n �
   have hlam_pos : 0 < lamR := (criticalLambdaR_pos_iff.mpr hN).trans_le hlam
   exact colLinftyPenalty_eq_zero_iff.mp ((mul_eq_zero.mp hlam_pen).resolve_left hlam_pos.ne')
 
+/-- Strict-threshold uniqueness of the zero minimizer strictly above `criticalLambdaR X C`:
+whenever `criticalLambdaR X C < lamR` (even if `Cᵀ * X = 0`), `W = 0` is the unique global
+minimizer of `rowObjective X C lamR`. -/
+theorem isMinOn_rowObjective_iff_eq_zero_of_criticalLambdaR_lt (X : Matrix m n ℝ)
+    (C : Matrix m c ℝ) {lamR : ℝ} (hlam : criticalLambdaR X C < lamR) (W : Matrix c m ℝ) :
+    IsMinOn (rowObjective X C lamR) Set.univ W ↔ W = 0 := by
+  refine ⟨fun hW ↦ ?_, fun h ↦ h ▸ isMinOn_rowObjective_zero_of_criticalLambdaR_le X C hlam.le⟩
+  have hle := (isMinOn_iff.mp hW) 0 (Set.mem_univ 0)
+  rw [rowObjective_zero_right, rowObjective_eq_quad_expansion] at hle
+  have hpen := two_mul_sum_dotProduct_le_mul_colLinftyPenalty X C le_rfl W
+  have hgap : 0 < lamR - criticalLambdaR X C := sub_pos.mpr hlam
+  have hdiff : (lamR - criticalLambdaR X C) * colLinftyPenalty W ≤ 0 := by
+    linarith [sq_nonneg ‖C * W * X‖]
+  have hpen0 : colLinftyPenalty W ≤ 0 := nonpos_of_mul_nonpos_right hdiff hgap
+  exact colLinftyPenalty_eq_zero_iff.mp (le_antisymm hpen0 (colLinftyPenalty_nonneg W))
+
 /-- When `rowGradientMatrix X C ≠ 0` and `criticalLambdaR X C ≤ lamR`, every global minimizer `W`
 of `rowObjective X C lamR` selects zero rows (`nonzeroColIndices W = ∅`). -/
 theorem nonzeroColIndices_eq_empty_of_isMinOn_rowObjective {X : Matrix m n ℝ}
@@ -527,6 +547,17 @@ theorem isMinOn_colObjective_iff_eq_zero_of_criticalLambdaC_le {X : Matrix m n �
       ((criticalLambdaR_transpose_self X).trans_le hlam),
     transpose_eq_zero]
 
+/-- Strict-threshold uniqueness of the zero minimizer strictly above `criticalLambdaC X`:
+whenever `criticalLambdaC X < lamC` (even if `X = 0`), `W = 0` is the unique global minimizer
+of `colObjective X lamC`. -/
+theorem isMinOn_colObjective_iff_eq_zero_of_criticalLambdaC_lt (X : Matrix m n ℝ) {lamC : ℝ}
+    (hlam : criticalLambdaC X < lamC) (W : Matrix n m ℝ) :
+    IsMinOn (colObjective X lamC) Set.univ W ↔ W = 0 := by
+  rw [isMinOn_colObjective_iff_rowObjective_transpose,
+    isMinOn_rowObjective_iff_eq_zero_of_criticalLambdaR_lt Xᵀ Xᵀ
+      ((criticalLambdaR_transpose_self X).trans_lt hlam),
+    transpose_eq_zero]
+
 /-- When `X ≠ 0` and `criticalLambdaC X ≤ lamC`, every global minimizer `W` of
 `colObjective X lamC` selects zero columns (`nonzeroRowIndices W = ∅`). -/
 theorem nonzeroRowIndices_eq_empty_of_isMinOn_colObjective {X : Matrix m n ℝ} (hX : X ≠ 0)
@@ -687,6 +718,7 @@ section BisectionAndMonotonicity
 `target < count` (`c < n_c`), `λ` is too small so `λ_min` increases to `mid`.
 Repairs the inverted branch updates in Algorithm 1 lines 8–12 and 22–26 (`main.tex:200-204`,
 `214-218`); see `Errata.lean` and `README.md#formalization-notes`. -/
+@[nolint defsWithUnderscore]
 noncomputable def curBisectionStep (target count : ℕ) (p : ℝ × ℝ) : ℝ × ℝ :=
   let mid := (p.1 + p.2) / 2
   if count < target then (p.1, mid)

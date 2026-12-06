@@ -64,17 +64,17 @@ Garg and Igor Mineyev, *"On zero-divisors and units in group rings of torsion-fr
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.07646v2`):
-  - Section 2.1 (`\label{subsect:disjoint_vertex}`, lines 206--226): `IsDisjointVertexCell`,
+  - Section 2.1.2 (disjoint vertex condition, lines 206--226): `IsDisjointVertexCell`,
     `IsKCell`, `ProductSubstructure`, `IsFullPartition`, `IsEven`, `IsOdd`, `IsEvenOrOdd`.
-  - Section 2.2 (`\label{ex:horizontal_edges}`, lines 232--245): `undirHorizGraphA`,
+  - Section 2.2 (Example 4, lines 232--245): `undirHorizGraphA`,
     `undirHorizGraphB`, `HorizEdge`, `exampleHorizEdges`,
     `edgeSet_undirHorizGraphA_exampleHorizEdges`, `edgeSet_undirHorizGraphB_exampleHorizEdges`.
-  - Section 2.3--2.4 (`\label{def:Ha}`, lines 247--325): `Orientation`, `IsOrientationFn`,
-    `orientationEquivFn`, `IsOrientable`, `Orientation.restrict`, `IsOrientable.mono`,
-    `not_isOrientable_of_card_eq_two`, `example2x2Unorientable`,
+  - Section 2.3--2.4 (Equations (3)--(5), Definitions 5--8, lines 247--325): `Orientation`,
+    `IsOrientationFn`, `orientationEquivFn`, `IsOrientable`, `Orientation.restrict`,
+    `IsOrientable.mono`, `not_isOrientable_of_card_eq_two`, `example2x2Unorientable`,
     `not_isOrientable_example2x2Unorientable`, `horizAB`, `vertEdges`, `taiko`.
-  - Section 2.6 (`\label{def:graphs}`,
-    Remark lines 513--522) and Section 3.1 (`\label{lemma:girthdecreasing}`, lines 756--766):
+  - Section 2.6 (Definitions 12--14,
+    Remark 15, lines 513--522) and Section 3.1 (Lemma 20, lines 756--766):
     `halfGirth`, `halfGirth_anti`, `halfGirth_le_of_isContained`, `ugirth`, `uhalfGirth`,
     `digraphDisjUnion`, `ugirth_digraphDisjUnion`, `Orientation.ugirth_horizAB`.
 
@@ -83,7 +83,7 @@ Garg and Igor Mineyev, *"On zero-divisors and units in group rings of torsion-fr
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal Sym2
 
@@ -97,7 +97,7 @@ variable {V W : Type*} {G G₁ G₂ : SimpleGraph V} {H : SimpleGraph W}
 /-- Extended half-girth `(G.egirth : ℝ≥0∞) / 2` of a simple graph (`⊤` when acyclic). -/
 noncomputable def halfGirth (G : SimpleGraph V) : ℝ≥0∞ := (G.egirth : ℝ≥0∞) / 2
 
-lemma halfGirth_def (G : SimpleGraph V) : halfGirth G = (G.egirth : ℝ≥0∞) / 2 := rfl
+lemma halfGirth_def (G : SimpleGraph V) : halfGirth G = (G.egirth : ℝ≥0∞) / 2 := by rfl
 
 @[simp] theorem halfGirth_bot : halfGirth (⊥ : SimpleGraph V) = ⊤ := by
   rw [halfGirth_def, egirth_bot, ENat.toENNReal_top, ENNReal.top_div_of_ne_top (by simp)]
@@ -250,12 +250,13 @@ variable {V V₁ V₂ : Type*}
 /-- Underlying extended girth `D.toSimpleGraphInclusive.egirth` of a digraph `D`. -/
 noncomputable def ugirth (D : Digraph V) : ℕ∞ := D.toSimpleGraphInclusive.egirth
 
-lemma ugirth_def (D : Digraph V) : ugirth D = D.toSimpleGraphInclusive.egirth := rfl
+lemma ugirth_def (D : Digraph V) : ugirth D = D.toSimpleGraphInclusive.egirth := by rfl
 
 /-- Underlying extended half-girth `halfGirth D.toSimpleGraphInclusive` of a digraph `D`. -/
 noncomputable def uhalfGirth (D : Digraph V) : ℝ≥0∞ := halfGirth D.toSimpleGraphInclusive
 
-lemma uhalfGirth_def (D : Digraph V) : uhalfGirth D = halfGirth D.toSimpleGraphInclusive := rfl
+lemma uhalfGirth_def (D : Digraph V) :
+    uhalfGirth D = halfGirth D.toSimpleGraphInclusive := by rfl
 
 /-- Underlying extended girth is antitone under spanning subdigraph inclusion. -/
 theorem ugirth_anti {D₁ D₂ : Digraph V} (h : D₁ ≤ D₂) : ugirth D₂ ≤ ugirth D₁ :=
@@ -294,13 +295,13 @@ def digraphDisjUnion (D₁ : Digraph V₁) (D₂ : Digraph V₂) : Digraph (V₁
 lemma digraphDisjUnion_def (D₁ : Digraph V₁) (D₂ : Digraph V₂) :
     digraphDisjUnion D₁ D₂ = ⟨fun u v ↦ match u, v with
       | Sum.inl x, Sum.inl y => D₁.Adj x y | Sum.inr x, Sum.inr y => D₂.Adj x y
-      | _, _ => False⟩ := rfl
+      | _, _ => False⟩ := by rfl
 
 @[simp, grind =] theorem digraphDisjUnion_adj_inl_inl (D₁ : Digraph V₁) (D₂ : Digraph V₂)
-    (x y : V₁) : (digraphDisjUnion D₁ D₂).Adj (Sum.inl x) (Sum.inl y) ↔ D₁.Adj x y := .rfl
+    (x y : V₁) : (digraphDisjUnion D₁ D₂).Adj (Sum.inl x) (Sum.inl y) ↔ D₁.Adj x y := by rfl
 
 @[simp, grind =] theorem digraphDisjUnion_adj_inr_inr (D₁ : Digraph V₁) (D₂ : Digraph V₂)
-    (x y : V₂) : (digraphDisjUnion D₁ D₂).Adj (Sum.inr x) (Sum.inr y) ↔ D₂.Adj x y := .rfl
+    (x y : V₂) : (digraphDisjUnion D₁ D₂).Adj (Sum.inr x) (Sum.inr y) ↔ D₂.Adj x y := by rfl
 
 @[simp] theorem digraphDisjUnion_adj_inl_inr (D₁ : Digraph V₁) (D₂ : Digraph V₂) (x : V₁)
     (y : V₂) : ¬ (digraphDisjUnion D₁ D₂).Adj (Sum.inl x) (Sum.inr y) := id
@@ -340,16 +341,16 @@ end UnderlyingGirth
 
 /-- Disjoint vertex condition on a cell `C ⊆ A × B`: distinct elements of `C` differ in both
 coordinates. -/
-def IsDisjointVertexCell {A B : Type*} (C : Finset (A × B)) : Prop :=
+@[expose] def IsDisjointVertexCell {A B : Type*} (C : Finset (A × B)) : Prop :=
   ∀ ⦃e₁⦄, e₁ ∈ C → ∀ ⦃e₂⦄, e₂ ∈ C → e₁ ≠ e₂ → e₁.1 ≠ e₂.1 ∧ e₁.2 ≠ e₂.2
 
 lemma isDisjointVertexCell_def {A B : Type*} (C : Finset (A × B)) :
     IsDisjointVertexCell C =
-      (∀ ⦃e₁⦄, e₁ ∈ C → ∀ ⦃e₂⦄, e₂ ∈ C → e₁ ≠ e₂ → e₁.1 ≠ e₂.1 ∧ e₁.2 ≠ e₂.2) := rfl
+      (∀ ⦃e₁⦄, e₁ ∈ C → ∀ ⦃e₂⦄, e₂ ∈ C → e₁ ≠ e₂ → e₁.1 ≠ e₂.1 ∧ e₁.2 ≠ e₂.2) := by rfl
 
 @[simp, grind =] theorem isDisjointVertexCell_iff {A B : Type*} {C : Finset (A × B)} :
     IsDisjointVertexCell C ↔
-      ∀ ⦃e₁⦄, e₁ ∈ C → ∀ ⦃e₂⦄, e₂ ∈ C → e₁ ≠ e₂ → e₁.1 ≠ e₂.1 ∧ e₁.2 ≠ e₂.2 := .rfl
+      ∀ ⦃e₁⦄, e₁ ∈ C → ∀ ⦃e₂⦄, e₂ ∈ C → e₁ ≠ e₂ → e₁.1 ≠ e₂.1 ∧ e₁.2 ≠ e₂.2 := by rfl
 
 /-- Every singleton subset `{e} ⊆ A × B` satisfies the disjoint vertex condition. -/
 theorem isDisjointVertexCell_singleton {A B : Type*} (e : A × B) :
@@ -366,14 +367,14 @@ theorem isDisjointVertexCell_pair {A B : Type*} [DecidableEq A] [DecidableEq B] 
   exacts [(hne rfl).elim, ⟨h1, h2⟩, ⟨h1.symm, h2.symm⟩, (hne rfl).elim]
 
 /-- A `k`-cell is a disjoint-vertex subset `C ⊆ A × B` of cardinality `k`. -/
-def IsKCell {A B : Type*} (k : ℕ) (C : Finset (A × B)) : Prop :=
+@[expose] def IsKCell {A B : Type*} (k : ℕ) (C : Finset (A × B)) : Prop :=
   IsDisjointVertexCell C ∧ C.card = k
 
 lemma isKCell_def {A B : Type*} (k : ℕ) (C : Finset (A × B)) :
-    IsKCell k C = (IsDisjointVertexCell C ∧ C.card = k) := rfl
+    IsKCell k C = (IsDisjointVertexCell C ∧ C.card = k) := by rfl
 
 @[simp, grind =] theorem isKCell_iff {A B : Type*} {k : ℕ} {C : Finset (A × B)} :
-    IsKCell k C ↔ IsDisjointVertexCell C ∧ C.card = k := .rfl
+    IsKCell k C ↔ IsDisjointVertexCell C ∧ C.card = k := by rfl
 
 /-- A product substructure `(A, B, P)` on finite sets `A` and `B`: a finite collection of
 nonempty pairwise-disjoint subsets of `A × B` each satisfying `IsDisjointVertexCell`. -/
@@ -396,14 +397,14 @@ instance instPartialOrder : PartialOrder (ProductSubstructure A B) :=
   PartialOrder.lift ProductSubstructure.cells fun _ _ ↦ ProductSubstructure.ext
 
 @[simp, grind =] theorem le_iff_cells_subset {P₁ P₂ : ProductSubstructure A B} :
-    P₁ ≤ P₂ ↔ P₁.cells ⊆ P₂.cells := .rfl
+    P₁ ≤ P₂ ↔ P₁.cells ⊆ P₂.cells := by rfl
 
 /-- Empty product substructure `⊥` with `cells = ∅`. -/
 instance instOrderBot : OrderBot (ProductSubstructure A B) where
   bot := ⟨∅, by simp, by simp, by simp⟩
   bot_le _ := Finset.empty_subset _
 
-@[simp, grind =] theorem cells_bot : (⊥ : ProductSubstructure A B).cells = ∅ := rfl
+@[simp, grind =] theorem cells_bot : (⊥ : ProductSubstructure A B).cells = ∅ := by rfl
 
 /-- Default empty product substructure `⊥`. -/
 instance instInhabited : Inhabited (ProductSubstructure A B) := ⟨⊥⟩
@@ -430,43 +431,46 @@ theorem card_cell_le_card_right {P : ProductSubstructure A B} {C : Finset (A × 
   simpa [Finset.card_image_of_injOn hinj] using Finset.card_le_univ (C.image Prod.snd)
 
 /-- Full partition predicate: every vertical edge in `A × B` lies in a cell of `P`. -/
-def IsFullPartition (P : ProductSubstructure A B) : Prop := ∀ e : A × B, ∃ C ∈ P.cells, e ∈ C
+@[expose] def IsFullPartition (P : ProductSubstructure A B) : Prop :=
+  ∀ e : A × B, ∃ C ∈ P.cells, e ∈ C
 
 lemma isFullPartition_def (P : ProductSubstructure A B) :
-    P.IsFullPartition = ∀ e : A × B, ∃ C ∈ P.cells, e ∈ C := rfl
+    P.IsFullPartition = ∀ e : A × B, ∃ C ∈ P.cells, e ∈ C := by rfl
 
 @[simp, grind =] theorem isFullPartition_iff {P : ProductSubstructure A B} :
-    P.IsFullPartition ↔ ∀ e : A × B, ∃ C ∈ P.cells, e ∈ C := .rfl
+    P.IsFullPartition ↔ ∀ e : A × B, ∃ C ∈ P.cells, e ∈ C := by rfl
 
 /-- Even product substructure predicate: every cell of `P` is a `2`-cell. -/
-def IsEven (P : ProductSubstructure A B) : Prop := ∀ C ∈ P.cells, C.card = 2
+@[expose] def IsEven (P : ProductSubstructure A B) : Prop := ∀ C ∈ P.cells, C.card = 2
 
-lemma isEven_def (P : ProductSubstructure A B) : P.IsEven = ∀ C ∈ P.cells, C.card = 2 := rfl
+lemma isEven_def (P : ProductSubstructure A B) : P.IsEven = ∀ C ∈ P.cells, C.card = 2 := by rfl
 
 @[simp, grind =] theorem isEven_iff {P : ProductSubstructure A B} :
-    P.IsEven ↔ ∀ C ∈ P.cells, C.card = 2 := .rfl
+    P.IsEven ↔ ∀ C ∈ P.cells, C.card = 2 := by rfl
 
 /-- `IsEven` is downward closed under `P₁ ≤ P₂`. -/
 theorem IsEven.mono {P₁ P₂ : ProductSubstructure A B} (hle : P₁ ≤ P₂) (h : P₂.IsEven) :
     P₁.IsEven := fun C hC ↦ h C (hle hC)
 
 /-- Odd product substructure predicate: one `1`-cell and all remaining cells `2`-cells. -/
-def IsOdd (P : ProductSubstructure A B) : Prop :=
+@[expose] def IsOdd (P : ProductSubstructure A B) : Prop :=
   (∃! C, C ∈ P.cells ∧ C.card = 1) ∧ ∀ C ∈ P.cells, C.card = 1 ∨ C.card = 2
 
 lemma isOdd_def (P : ProductSubstructure A B) :
-    P.IsOdd = ((∃! C, C ∈ P.cells ∧ C.card = 1) ∧ ∀ C ∈ P.cells, C.card = 1 ∨ C.card = 2) := rfl
+    P.IsOdd =
+      ((∃! C, C ∈ P.cells ∧ C.card = 1) ∧ ∀ C ∈ P.cells, C.card = 1 ∨ C.card = 2) := by rfl
 
 @[simp, grind =] theorem isOdd_iff {P : ProductSubstructure A B} :
-    P.IsOdd ↔ (∃! C, C ∈ P.cells ∧ C.card = 1) ∧ ∀ C ∈ P.cells, C.card = 1 ∨ C.card = 2 := .rfl
+    P.IsOdd ↔ (∃! C, C ∈ P.cells ∧ C.card = 1) ∧ ∀ C ∈ P.cells, C.card = 1 ∨ C.card = 2 := by rfl
 
 /-- Disjunction `P.IsEven ∨ P.IsOdd`. -/
 def IsEvenOrOdd (P : ProductSubstructure A B) : Prop := P.IsEven ∨ P.IsOdd
 
-lemma isEvenOrOdd_def (P : ProductSubstructure A B) : P.IsEvenOrOdd = (P.IsEven ∨ P.IsOdd) := rfl
+lemma isEvenOrOdd_def (P : ProductSubstructure A B) :
+    P.IsEvenOrOdd = (P.IsEven ∨ P.IsOdd) := by rfl
 
 @[simp, grind =] theorem isEvenOrOdd_iff {P : ProductSubstructure A B} :
-    P.IsEvenOrOdd ↔ P.IsEven ∨ P.IsOdd := .rfl
+    P.IsEvenOrOdd ↔ P.IsEven ∨ P.IsOdd := by rfl
 
 private lemma sum_card_cells_eq_card_mul {P : ProductSubstructure A B} (hfull : P.IsFullPartition) :
     ∑ C ∈ P.cells, C.card = Fintype.card A * Fintype.card B := by
@@ -533,7 +537,7 @@ theorem not_isFullPartition_and_isEvenOrOdd_of_card_right_eq_one
 
 /-- Undirected horizontal simple graph on `A`: `a` and `a'` are adjacent when paired in a `2`-cell
 of `P`. -/
-def undirHorizGraphA (P : ProductSubstructure A B) : SimpleGraph A where
+@[expose] def undirHorizGraphA (P : ProductSubstructure A B) : SimpleGraph A where
   Adj a a' :=
     ∃ b b' : B, ∃ C ∈ P.cells, C.card = 2 ∧ (a, b) ∈ C ∧ (a', b') ∈ C ∧ (a, b) ≠ (a', b')
   symm := ⟨fun _ _ ⟨b, b', C, hC, hc, h1, h2, hne⟩ ↦ ⟨b', b, C, hC, hc, h2, h1, hne.symm⟩⟩
@@ -541,12 +545,12 @@ def undirHorizGraphA (P : ProductSubstructure A B) : SimpleGraph A where
 
 @[simp, grind =] theorem undirHorizGraphA_adj (P : ProductSubstructure A B) (a a' : A) :
     P.undirHorizGraphA.Adj a a' ↔
-      ∃ b b' : B, ∃ C ∈ P.cells, C.card = 2 ∧ (a, b) ∈ C ∧ (a', b') ∈ C ∧ (a, b) ≠ (a', b') :=
-  .rfl
+      ∃ b b' : B, ∃ C ∈ P.cells, C.card = 2 ∧ (a, b) ∈ C ∧ (a', b') ∈ C ∧ (a, b) ≠ (a', b') := by
+  rfl
 
 /-- Undirected horizontal simple graph on `B`: `b` and `b'` are adjacent when paired in a `2`-cell
 of `P`. -/
-def undirHorizGraphB (P : ProductSubstructure A B) : SimpleGraph B where
+@[expose] def undirHorizGraphB (P : ProductSubstructure A B) : SimpleGraph B where
   Adj b b' :=
     ∃ a a' : A, ∃ C ∈ P.cells, C.card = 2 ∧ (a, b) ∈ C ∧ (a', b') ∈ C ∧ (a, b) ≠ (a', b')
   symm := ⟨fun _ _ ⟨a, a', C, hC, hc, h1, h2, hne⟩ ↦ ⟨a', a, C, hC, hc, h2, h1, hne.symm⟩⟩
@@ -554,8 +558,8 @@ def undirHorizGraphB (P : ProductSubstructure A B) : SimpleGraph B where
 
 @[simp, grind =] theorem undirHorizGraphB_adj (P : ProductSubstructure A B) (b b' : B) :
     P.undirHorizGraphB.Adj b b' ↔
-      ∃ a a' : A, ∃ C ∈ P.cells, C.card = 2 ∧ (a, b) ∈ C ∧ (a', b') ∈ C ∧ (a, b) ≠ (a', b') :=
-  .rfl
+      ∃ a a' : A, ∃ C ∈ P.cells, C.card = 2 ∧ (a, b) ∈ C ∧ (a', b') ∈ C ∧ (a, b) ≠ (a', b') := by
+  rfl
 
 @[simp] theorem undirHorizGraphA_bot : (⊥ : ProductSubstructure A B).undirHorizGraphA = ⊥ := by
   ext a a'; simp
@@ -685,13 +689,13 @@ noncomputable def orientationEquivFn (P : ProductSubstructure A B) :
           rcases hf.2.1 he₂ with hfb | hfb'; exacts [by simp [hfb], by simp [hfb']]) }
 
 /-- Orientability predicate on a product substructure `P`: existence of a compatible orientation. -/
-def IsOrientable (P : ProductSubstructure A B) : Prop := Nonempty P.Orientation
+@[expose] def IsOrientable (P : ProductSubstructure A B) : Prop := Nonempty P.Orientation
 
-lemma isOrientable_def (P : ProductSubstructure A B) : P.IsOrientable = Nonempty P.Orientation :=
-  rfl
+lemma isOrientable_def (P : ProductSubstructure A B) :
+    P.IsOrientable = Nonempty P.Orientation := by rfl
 
 @[simp, grind =] theorem isOrientable_iff {P : ProductSubstructure A B} :
-    P.IsOrientable ↔ Nonempty P.Orientation := .rfl
+    P.IsOrientable ↔ Nonempty P.Orientation := by rfl
 
 /-- Canonical empty orientation on the empty product substructure `⊥`. -/
 def botOrientation : (⊥ : ProductSubstructure A B).Orientation where
@@ -702,16 +706,16 @@ def botOrientation : (⊥ : ProductSubstructure A B).Orientation where
   compat _ hC := by simp at hC
 
 @[simp, grind =] theorem botOrientation_horizA :
-    (botOrientation : (⊥ : ProductSubstructure A B).Orientation).horizA = ⊥ := rfl
+    (botOrientation : (⊥ : ProductSubstructure A B).Orientation).horizA = ⊥ := by rfl
 
 @[simp, grind =] theorem botOrientation_horizB :
-    (botOrientation : (⊥ : ProductSubstructure A B).Orientation).horizB = ⊥ := rfl
+    (botOrientation : (⊥ : ProductSubstructure A B).Orientation).horizB = ⊥ := by rfl
 
 /-- The empty product substructure `⊥` is orientable. -/
 theorem isOrientable_bot : (⊥ : ProductSubstructure A B).IsOrientable := ⟨botOrientation⟩
 
 /-- Restrict an orientation of `P₂` to `P₁ ≤ P₂`. -/
-def Orientation.restrict {P₁ P₂ : ProductSubstructure A B} (hle : P₁ ≤ P₂)
+@[expose] def Orientation.restrict {P₁ P₂ : ProductSubstructure A B} (hle : P₁ ≤ P₂)
     (O : P₂.Orientation) : P₁.Orientation where
   horizA := O.horizA ⊓ P₁.undirHorizGraphA.toDigraph
   horizB := O.horizB ⊓ P₁.undirHorizGraphB.toDigraph
@@ -773,7 +777,7 @@ def Orientation.horizAB {P : ProductSubstructure A B} (O : P.Orientation) : Digr
   digraphDisjUnion O.horizA O.horizB
 
 lemma Orientation.horizAB_def {P : ProductSubstructure A B} (O : P.Orientation) :
-    O.horizAB = digraphDisjUnion O.horizA O.horizB := rfl
+    O.horizAB = digraphDisjUnion O.horizA O.horizB := by rfl
 
 /-- `O.horizAB` is an oriented (loopless, asymmetric) digraph with no antiparallel arcs. -/
 theorem Orientation.isOriented_horizAB {P : ProductSubstructure A B} (O : P.Orientation) :
@@ -792,10 +796,11 @@ theorem Orientation.isOriented_horizAB {P : ProductSubstructure A B} (O : P.Orie
 /-- Set `E(P)` of vertical edges `(a, b) ∈ A × B` covered by the cells of `P`. -/
 def vertEdges (P : ProductSubstructure A B) : Set (A × B) := {e | ∃ C ∈ P.cells, e ∈ C}
 
-lemma vertEdges_def (P : ProductSubstructure A B) : P.vertEdges = {e | ∃ C ∈ P.cells, e ∈ C} := rfl
+lemma vertEdges_def (P : ProductSubstructure A B) :
+    P.vertEdges = {e | ∃ C ∈ P.cells, e ∈ C} := by rfl
 
 @[simp, grind =] theorem mem_vertEdges_iff {P : ProductSubstructure A B} {e : A × B} :
-    e ∈ P.vertEdges ↔ ∃ C ∈ P.cells, e ∈ C := .rfl
+    e ∈ P.vertEdges ↔ ∃ C ∈ P.cells, e ∈ C := by rfl
 
 /-- Taiko product digraph on `A ⊕ B` combining horizontal arcs from `O.horizA` and `O.horizB` with
 vertical edges `(a, b) ∈ P.vertEdges`. -/
@@ -807,16 +812,16 @@ def Orientation.taiko {P : ProductSubstructure A B} (O : P.Orientation) : Digrap
     | Sum.inr _, Sum.inl _ => False
 
 @[simp, grind =] theorem Orientation.taiko_adj_inl_inl {P : ProductSubstructure A B}
-    (O : P.Orientation) (a a' : A) : O.taiko.Adj (Sum.inl a) (Sum.inl a') ↔ O.horizA.Adj a a' :=
-  .rfl
+    (O : P.Orientation) (a a' : A) : O.taiko.Adj (Sum.inl a) (Sum.inl a') ↔ O.horizA.Adj a a' := by
+  rfl
 
 @[simp, grind =] theorem Orientation.taiko_adj_inr_inr {P : ProductSubstructure A B}
-    (O : P.Orientation) (b b' : B) : O.taiko.Adj (Sum.inr b) (Sum.inr b') ↔ O.horizB.Adj b b' :=
-  .rfl
+    (O : P.Orientation) (b b' : B) : O.taiko.Adj (Sum.inr b) (Sum.inr b') ↔ O.horizB.Adj b b' := by
+  rfl
 
 @[simp, grind =] theorem Orientation.taiko_adj_inl_inr {P : ProductSubstructure A B}
     (O : P.Orientation) (a : A) (b : B) :
-    O.taiko.Adj (Sum.inl a) (Sum.inr b) ↔ (a, b) ∈ P.vertEdges := .rfl
+    O.taiko.Adj (Sum.inl a) (Sum.inr b) ↔ (a, b) ∈ P.vertEdges := by rfl
 
 @[simp] theorem Orientation.taiko_adj_inr_inl {P : ProductSubstructure A B} (O : P.Orientation)
     (b : B) (a : A) : ¬ O.taiko.Adj (Sum.inr b) (Sum.inl a) := id

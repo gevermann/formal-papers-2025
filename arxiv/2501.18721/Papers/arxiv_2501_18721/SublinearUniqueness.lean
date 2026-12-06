@@ -46,7 +46,7 @@ in the option valuation problem* (`arXiv:2501.18721v1`).
 
 ## Source correspondence
 
-- Theorems 4.1 and 4.3 (`\eqref{sublin}`, Section 5.3,
+- Theorems 4.1 and 4.3 (Section 5.3 sublinear growth bound,
   `main.tex` L380--411):
   `Papers.arxiv_2501_18721.cevIdSol`,
   `Papers.arxiv_2501_18721.cevIdSol_isCEVClosedCauchySol`,

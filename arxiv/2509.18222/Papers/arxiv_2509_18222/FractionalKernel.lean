@@ -36,7 +36,7 @@ memory of Vasily E. Tarasov (`arXiv:2509.18222v1`):
   Riemann–Liouville fractional integrals of kicked impulses;
 - evaluation of Riemann–Liouville fractional integrals and derivatives for constant drifts and
   finite linear combinations of shifted singular impulse kernels
-  `(Ici 0).indicator (fun _ ↦ 1) (s - kT) * (s - kT)^{\alpha - 1}`, establishing both the exact
+  `(Ioi 0).indicator (fun _ ↦ 1) (s - kT) * (s - kT)^{\alpha - 1}`, establishing both the exact
   inter-kick jump and annihilation of the Riemann–Liouville fractional derivative on open
   inter-kick intervals, together with left-limit convergence at kick times;
 - the discrete Volterra step-difference identity reducing cumulative fractional sums to
@@ -74,23 +74,23 @@ memory of Vasily E. Tarasov (`arXiv:2509.18222v1`):
 ## Source correspondence
 
 * `Lotka-Volterra_ArXiV_.tex` (`arXiv:2509.18222v1`):
-  - Equation `\eqref{EQ-Delta}` and kick sifting (`\eqref{LVE-X-4}`–`\eqref{LVE-Y-5}`,
-    `\eqref{LVE-X-3F2}`–`\eqref{LVE-Y-3F3}`, `\eqref{KM-X-1}`–`\eqref{KM-Y-2}`):
+  - Equation (9) and kick sifting (Eqs. (7)–(11),
+    Eqs. (34)–(37), Eqs. (56)–(59)):
     `kickMeasure`, `setIntegral_dirac_kick_of_mem`, `integral_Ioo_kickMeasure`,
     `integral_Ioc_kickMeasure`, `riemannLiouvilleKickIntegral`,
     `riemannLiouvilleKickIntegral_eq_sum`.
-  - Equations `\eqref{EQ-MX}`, `\eqref{EQ-MY}`, `\eqref{EQ-Caputo}`:
+  - Equations (25), (26), (29):
     `powerLawMemoryWeight`, `integral_powerLawMemoryWeight_mul_deriv_eq_caputoDeriv`.
-  - Equations `\eqref{EQ-FTFC}`, `\eqref{EQ5-4_30}`, `\eqref{EQ1-27}`, and power rule (line 429):
+  - Equations (30), (31), (32), and power rule (line 429):
     `rlIntegral_const_zero`, `caputoDeriv_const_add_rpow`, `rlIntegral_caputoDeriv_zero`.
-  - Impulse-response kernel `(t - kT)^{\alpha - 1} \theta(t - kT)` in `\eqref{LVE-X-3F3}` and
-    `\eqref{KM-X-2}`: `shiftedImpulseKernel`,
+  - Impulse-response kernel `(t - kT)^{\alpha - 1} \theta(t - kT)` in Eq. (36) and
+    Eq. (58): `shiftedImpulseKernel`,
     `rlIntegral_one_sub_shiftedImpulseKernel_of_le`,
     `rlIntegral_one_sub_shiftedImpulseKernel_of_gt`, `rlDeriv_shiftedImpulseKernel_of_gt`,
     `rlIntegral_one_sub_drift_add_impulses`, `rlDeriv_drift_add_impulses`,
     `tendsto_drift_add_impulses_nhdsLT`.
   - Memory difference function `\mathcal{V}_\alpha(z)` (lines 489, 637) and step subtraction
-    (`\eqref{LVE-X-3F5}`–`\eqref{LVE-X-3F7}`, `\eqref{KM-X-3}`–`\eqref{KM-X-5}`):
+    (Eqs. (41)–(45), Eqs. (60)–(64)):
     `memoryKernel`, `memoryKernel_one`, `tendsto_memoryKernel_nhdsLT_one`,
     `tendsto_memoryKernel_add_one_nhdsLT_one`, `one_add_sum_memoryKernel`, `volterraSum_succ_sub`.
 -/
@@ -107,6 +107,7 @@ namespace Papers.arxiv_2509_18222
 /-- The discrete power-law memory difference kernel
 $\mathcal{V}_\alpha(z) = (z + 1)^{\alpha - 1} - z^{\alpha - 1}$ for $\alpha \in \mathbb{R}$ and
 $z > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def memoryKernel (α z : ℝ) : ℝ :=
   (z + 1) ^ (α - 1) - z ^ (α - 1)
 
@@ -173,6 +174,7 @@ theorem tendsto_memoryKernel_add_one_nhdsLT_one {z : ℝ} (hz : 0 < z) :
 
 /-- The power-law fading memory weight
 $M_\alpha(t, \tau) = \frac{1}{\Gamma(1 - \alpha)} (t - \tau)^{-\alpha}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def powerLawMemoryWeight (α t τ : ℝ) : ℝ :=
   (t - τ) ^ (-α) / Real.Gamma (1 - α)
 
@@ -234,26 +236,32 @@ theorem rlIntegral_caputoDeriv_zero {α b t : ℝ} {f : ℝ → ℝ}
 /-! ### Shifted Singular Impulse Response Kernel -/
 
 /-- The causal shifted impulse response kernel
-$K_{k,T,\alpha}(s) = \theta(s - kT)(s - kT)^{\alpha - 1}$ activated at kick time $kT$, where
-$\theta = \mathbf{1}_{[0, \infty)}$ is `Set.indicator (Ici (0 : ℝ)) (fun _ ↦ 1)`. -/
+$K_{k,T,\alpha}(s) = \theta(s - kT)(s - kT)^{\alpha - 1}$ activated strictly after kick time
+$kT$, where $\theta = \mathbf{1}_{(0, \infty)}$ is `Set.indicator (Ioi (0 : ℝ)) (fun _ ↦ 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedImpulseKernel (k : ℕ) (T α s : ℝ) : ℝ :=
-  (Ici (0 : ℝ)).indicator (fun _ ↦ (1 : ℝ)) (s - k * T) * (s - k * T) ^ (α - 1)
+  (Ioi (0 : ℝ)).indicator (fun _ ↦ (1 : ℝ)) (s - k * T) * (s - k * T) ^ (α - 1)
 
 /-- Definitional unfolding of `shiftedImpulseKernel`. -/
 lemma shiftedImpulseKernel_def (k : ℕ) (T α s : ℝ) :
     shiftedImpulseKernel k T α s =
-      (Ici (0 : ℝ)).indicator (fun _ ↦ (1 : ℝ)) (s - k * T) * (s - k * T) ^ (α - 1) := by
+      (Ioi (0 : ℝ)).indicator (fun _ ↦ (1 : ℝ)) (s - k * T) * (s - k * T) ^ (α - 1) := by
   unfold shiftedImpulseKernel; rfl
+
+/-- Up to and including kick time $kT$, the causal impulse kernel vanishes identically. -/
+theorem shiftedImpulseKernel_of_le {k : ℕ} {T α s : ℝ} (hs : s ≤ k * T) :
+    shiftedImpulseKernel k T α s = 0 := by
+  rw [shiftedImpulseKernel_def, indicator_of_notMem (by simp [hs]), zero_mul]
 
 /-- Before kick time $kT$, the causal impulse kernel vanishes identically. -/
 theorem shiftedImpulseKernel_of_lt {k : ℕ} {T α s : ℝ} (hs : s < k * T) :
-    shiftedImpulseKernel k T α s = 0 := by
-  rw [shiftedImpulseKernel_def, indicator_of_notMem (by simp [hs]), zero_mul]
+    shiftedImpulseKernel k T α s = 0 :=
+  shiftedImpulseKernel_of_le hs.le
 
 /-- After kick time $kT$, the causal impulse kernel reduces to $(s - kT)^{\alpha - 1}$. -/
 theorem shiftedImpulseKernel_of_gt {k : ℕ} {T α s : ℝ} (hs : k * T < s) :
     shiftedImpulseKernel k T α s = (s - k * T) ^ (α - 1) := by
-  rw [shiftedImpulseKernel_def, indicator_of_mem (by simp [hs.le]), one_mul]
+  rw [shiftedImpulseKernel_def, indicator_of_mem (by simp [hs]), one_mul]
 
 /-- Up to kick time $t \le kT$, the $(1 - \alpha)$-order Riemann–Liouville fractional integral
 of `shiftedImpulseKernel k T α` vanishes identically. -/
@@ -343,6 +351,7 @@ theorem rlDeriv_shiftedImpulseKernel_of_gt {k : ℕ} {T α t : ℝ}
 /-- The scaled periodic Dirac kick measure
 $\mu_T = T \sum_{k=1}^\infty \delta_{kT}$ representing the formal Dirac comb
 $\sum_{k=1}^\infty \delta(\tau / T - k)\,d\tau$ on $(0, \infty)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def kickMeasure (T : ℝ) : Measure ℝ :=
   Measure.sum fun k : ℕ ↦ (ENNReal.ofReal T) • Measure.dirac (((k + 1 : ℕ) : ℝ) * T)
 
@@ -352,7 +361,7 @@ lemma kickMeasure_def (T : ℝ) :
       Measure.sum fun k : ℕ ↦ (ENNReal.ofReal T) • Measure.dirac (((k + 1 : ℕ) : ℝ) * T) := by
   unfold kickMeasure; rfl
 
-/-- Single-kick Dirac sifting identity (`\eqref{EQ-Delta}`): for $k \ge 1$, $T > 0$, and
+/-- Single-kick Dirac sifting identity (Eq. (9)): for $k \ge 1$, $T > 0$, and
 $kT < t$, integrating $f$ over $(0, t)$ against $T \delta_{kT}$ yields $T f(kT)$. -/
 theorem setIntegral_dirac_kick_of_mem {k : ℕ} {T t : ℝ} (hk : 1 ≤ k) (hT : 0 < T)
     (ht : (k : ℝ) * T < t) (f : ℝ → ℝ) :
@@ -446,6 +455,7 @@ theorem integral_Ioc_kickMeasure {T t : ℝ} {n : ℕ} (hT : 0 < T)
 /-- Left-sided Riemann–Liouville fractional integral of order $\alpha$ of a function $f$
 multiplied by the periodic Dirac kick comb `kickMeasure T`:
 $\frac{1}{\Gamma(\alpha)} \int_{(0, t)} (t - \tau)^{\alpha - 1} f(\tau)\,d\mu_T(\tau)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def riemannLiouvilleKickIntegral (α T : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ τ in Ioo 0 t, ((t - τ) ^ (α - 1) / Real.Gamma α) * f τ ∂(kickMeasure T)
 

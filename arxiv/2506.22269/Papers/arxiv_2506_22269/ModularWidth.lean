@@ -3,23 +3,26 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michal Dvořák, Dušan Knop, Michal Opler,
    Jan Pokorný, Ondřej Suchý, Krisztina Szilágyi, "Density of Traceable Graphs",
-   arXiv:2506.22269, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
+   arXiv:2506.22269v1, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.ExtremalGraphTheory.HamiltonianExtremal
 public import PaperLib.Combinatorics.StructuralDecomposition.ModularWidth
-public import Papers.arxiv_2506_22269.Cographs
-public import Papers.arxiv_2506_22269.Preliminaries
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
+import PaperLib.Combinatorics.StructuralDecomposition.DistanceToClass
+import Papers.arxiv_2506_22269.Cographs
+import Papers.arxiv_2506_22269.Preliminaries
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Edge Density of Traceable Graphs with Bounded Modular-Width
 
-This module formalizes Theorems 11 and 12 of *Density of Traceable Graphs* (`arXiv:2506.22269`,
+This module formalizes Theorems 11 and 12 of *Density of Traceable Graphs* (`arXiv:2506.22269v1`,
 Section 3):
 
 1. `lower_bound_hasModularWidth` and `lower_bound_modular_width`
@@ -43,17 +46,18 @@ Section 3):
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{thm:lower_bound_modular_width}` (L349–376, Theorem 11):
+  - `thm:lower_bound_modular_width` (L349–376, Theorem 11):
     `lower_bound_hasModularWidth`, `lower_bound_modular_width`,
     `lower_bound_modular_width_of_not_isCograph`, and `lower_bound_modular_width_max`. (Since
     cographs have `G.modularWidth = 0`, where `log_0(n)` is degenerate, we state the general
     modular-width bound via `HasModularWidth d` with `2 ≤ d`, via `2 ≤ G.modularWidth`, and via
     `max G.modularWidth 2`.)
-  - `\label{thm:upper_bound_modular_width}` (L378–391, Theorem 12): `upper_bound_modular_width`.
+  - `thm:upper_bound_modular_width` (L378–391, Theorem 12): `upper_bound_modular_width`.
 
 ## Formalization notes
 
-None.
+See `README.md` (`## Formalization Notes`) for the cograph base `mw(G) = 0` domain guard in
+Theorem 11 (`thm:lower_bound_modular_width`, `main.tex:238-241, 349-354`).
 -/
 
 public section
@@ -689,7 +693,7 @@ private theorem lower_bound_hasModularWidth_aux {d : ℕ} (hd : 2 ≤ d) :
       exact hquarter_final.trans htotal_R
 
 /-- Traceable graphs of modular-width at most `d` (`2 ≤ d`) on `n` vertices contain at least
-`(1 / 4) * n * Real.logb d n` edges (`thm:lower_bound_modular_width`, `arXiv:2506.22269`,
+`(1 / 4) * n * Real.logb d n` edges (`thm:lower_bound_modular_width`, `arXiv:2506.22269v1`,
 Section 3). -/
 theorem lower_bound_hasModularWidth {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hmw : G.HasModularWidth d)
@@ -698,7 +702,7 @@ theorem lower_bound_hasModularWidth {d : ℕ} (hd : 2 ≤ d) {V : Type*} [Fintyp
       (G.edgeFinset.card : ℝ) :=
   lower_bound_hasModularWidth_aux hd (Fintype.card V) rfl hmw hham
 
-/-- **Theorem 11** (`thm:lower_bound_modular_width`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 11** (`thm:lower_bound_modular_width`, `arXiv:2506.22269v1`, Section 3):
 Every traceable finite simple graph `G` on `n` vertices with `2 ≤ G.modularWidth` has at least
 `(1 / 4) * n * Real.logb G.modularWidth n` edges. -/
 theorem lower_bound_modular_width {V : Type*} [Fintype V] [DecidableEq V]
@@ -711,7 +715,7 @@ theorem lower_bound_modular_width {V : Type*} [Fintype V] [DecidableEq V]
   · simp [Fintype.card_eq_zero]
   · exact lower_bound_hasModularWidth hd G.hasModularWidth_modularWidth hham
 
-/-- Non-cograph form of **Theorem 11** (`thm:lower_bound_modular_width`, `arXiv:2506.22269`,
+/-- Non-cograph form of **Theorem 11** (`thm:lower_bound_modular_width`, `arXiv:2506.22269v1`,
 Section 3): every traceable finite non-cograph `G` satisfies `4 ≤ G.modularWidth` and hence has at
 least `(1 / 4) * n * Real.logb G.modularWidth n` edges. -/
 theorem lower_bound_modular_width_of_not_isCograph {V : Type*} [Fintype V] [DecidableEq V]
@@ -723,9 +727,9 @@ theorem lower_bound_modular_width_of_not_isCograph {V : Type*} [Fintype V] [Deci
   lower_bound_modular_width
     (by have h4 := four_le_modularWidth_of_not_isCograph hcog; omega) hham
 
-/-- Universal guarded form of **Theorem 11** (`thm:lower_bound_modular_width`, `arXiv:2506.22269`,
-Section 3), covering both cographs (`G.modularWidth = 0`) and non-cographs via base
-`max G.modularWidth 2`. -/
+/-- Universal guarded form of **Theorem 11** (`thm:lower_bound_modular_width`,
+`arXiv:2506.22269v1`, Section 3), covering both cographs (`G.modularWidth = 0`) and
+non-cographs via base `max G.modularWidth 2`. -/
 theorem lower_bound_modular_width_max {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hham : G.HasHamiltonianPath) :
     (1 / 4 : ℝ) * (Fintype.card V : ℝ) *
@@ -1229,7 +1233,7 @@ private lemma mwUpperGraph_card_edgeFinset_le (d : ℕ) (hd : 2 ≤ d) :
     rw [mwUpperV_card_succ]
     nlinarith
 
-/-- **Theorem 12** (`thm:upper_bound_modular_width`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 12** (`thm:upper_bound_modular_width`, `arXiv:2506.22269v1`, Section 3):
 For every `d ≥ 2` and infinitely many `n`, there exists a traceable finite simple graph `G` on `n`
 vertices with `G.modularWidth ≤ 2 * d` and at most `2 * n * Real.logb d n` edges. -/
 theorem upper_bound_modular_width (d : ℕ) (hd : 2 ≤ d) (N : ℕ) :

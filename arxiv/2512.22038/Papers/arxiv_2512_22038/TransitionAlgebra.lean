@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wataru Nozawa, "Mean-Field Analysis and Optimal
-   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038,
+   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038v1,
    https://arxiv.org/abs/2512.22038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 Formalization of the deterministic accuracy transition map, pre-scaling variance identities,
 quadratic ratio bounds, and the optimal filtering and invariance theorem for the mean-field
 rating and matchmaking model of Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a
-Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`).
+Dynamic Rating and Matchmaking System* (`arXiv:2512.22038v1`).
 
 ## Main declarations
 
@@ -62,29 +62,27 @@ Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`).
 ## Source correspondence
 
 * `main_1225.tex`:
-  * Theorem `\ref{thm:transition_function}` (`\eqref{eq:main_dynamics}`, `\eqref{eq:variance_term}`)
-    and Appendix `\ref{app:variance_derivation}`: `preScalingVar`, `transitionNum`,
-    `transitionPsi`, `preScalingVar_eq_expanded`.
-  * Appendix `\ref{app:invariance_proof}` (`\eqref{eq:app_Psi_formula}`--`\eqref{eq:app_K_star}`):
+  * Section 2.3, Theorem 2.3 (Eqs. (9)–(10), lines 442–457) and Appendix A.4 (lines 1286–1375):
+    `preScalingVar`, `transitionNum`, `transitionPsi`, `preScalingVar_eq_expanded`.
+  * Appendix A.5 (Eqs. (44)–(59), lines 1380–1549):
     `quadU`, `quadV`, `quadW`, `numP`, `numQ`, `envA`, `envB`, `envC`, `envD`, `optKForSigma`,
     `maxKVarRatio`, `preScalingVar_eq_quadratic`, `transitionNum_eq_affine`,
     `quad_discriminant_eq`, `preScalingVar_pos`, `env_bc_sub_da_neg`,
     `sq_transitionNum_div_preScalingVar_le`, `sq_transitionNum_div_preScalingVar_eq_iff`.
-  * Theorem `\ref{thm:invariance}` (`\eqref{eq:one_step_problem}`--`\eqref{eq:invariant_map_32}`):
+  * Section 3.2, Theorem 3.3 (Eqs. (13)–(15), lines 557–576):
     `kalmanGainStar`, `optimalScaleStar`, `invariantPhi`, `kalmanGainStar_pos`,
     `optimalScaleStar_pos`, `transitionPsi_kalmanGainStar_optimalScaleStar`,
     `transitionPsi_isMaxOn`, `transitionPsi_existsUnique_maximizer`.
 
 ## Formalization Notes
 
-None. Uniqueness of the maximizer in Theorem `\ref{thm:invariance}` implicitly uses `0 < λ`
-(at `λ = 0`, the transition map vanishes identically, proved in
-`not_existsUnique_maximizer_transitionPsi_zero_lam`), and positivity of `2 p w - q v` in
-Appendix `\ref{app:invariance_proof}` holds on `r ∈ [0, 1)` (the paper fixes `r ∈ (0, 1)`), with
-failure examples for `r < 0` explicitly recorded.
+Uniqueness of the maximizer in Theorem 3.3 implicitly uses `0 < λ` (at `λ = 0`, the transition
+map vanishes identically, proved in `not_existsUnique_maximizer_transitionPsi_zero_lam`), and
+positivity of `2 p w - q v` in Appendix A.5 holds on `r ∈ [0, 1)` (the paper fixes `r ∈ (0, 1)`),
+with failure examples for `r < 0` explicitly recorded.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22038.MeanFieldRating
 
@@ -101,14 +99,14 @@ theorem preScalingVar_def (β r K η σ : ℝ) :
     preScalingVar β r K η σ =
       σ ^ 2 * ((1 - K) ^ 2 + K ^ 2 + 2 * K * (1 - K) * η) +
         K ^ 2 * (β ^ 2 + 2 * (1 - η * r ^ 2)) +
-        2 * K * (1 - K) * (1 - η) * r * σ - 2 * K ^ 2 * (1 - η) * r * σ := rfl
+        2 * K * (1 - K) * (1 - η) * r * σ - 2 * K ^ 2 * (1 - η) * r * σ := by rfl
 
 /-- Covariance numerator `N(K, σ)` in the one-step accuracy transition map. -/
 noncomputable def transitionNum (r K η σ : ℝ) : ℝ :=
   r * σ * (1 - K * (1 - η)) + K * (1 - η * r ^ 2)
 
 theorem transitionNum_def (r K η σ : ℝ) :
-    transitionNum r K η σ = r * σ * (1 - K * (1 - η)) + K * (1 - η * r ^ 2) := rfl
+    transitionNum r K η σ = r * σ * (1 - K * (1 - η)) + K * (1 - η * r ^ 2) := by rfl
 
 /-- Deterministic one-step accuracy transition map `Ψ(r, K, η, σ)` with skill persistence `lam`
 and observation noise scale `β`. -/
@@ -117,18 +115,18 @@ noncomputable def transitionPsi (lam β r K η σ : ℝ) : ℝ :=
 
 theorem transitionPsi_def (lam β r K η σ : ℝ) :
     transitionPsi lam β r K η σ =
-      lam * transitionNum r K η σ / Real.sqrt (preScalingVar β r K η σ) := rfl
+      lam * transitionNum r K η σ / Real.sqrt (preScalingVar β r K η σ) := by rfl
 
 /-- Constant-in-`K` coefficient `u(σ) = σ²` in the quadratic expansion of `preScalingVar`. -/
 noncomputable def quadU (σ : ℝ) : ℝ := σ ^ 2
 
-theorem quadU_def (σ : ℝ) : quadU σ = σ ^ 2 := rfl
+theorem quadU_def (σ : ℝ) : quadU σ = σ ^ 2 := by rfl
 
 /-- Linear-in-`K` coefficient `v(σ) = 2 (1 - η) σ (r - σ)` in the quadratic expansion of
 `preScalingVar`. -/
 noncomputable def quadV (r η σ : ℝ) : ℝ := 2 * (1 - η) * σ * (r - σ)
 
-theorem quadV_def (r η σ : ℝ) : quadV r η σ = 2 * (1 - η) * σ * (r - σ) := rfl
+theorem quadV_def (r η σ : ℝ) : quadV r η σ = 2 * (1 - η) * σ * (r - σ) := by rfl
 
 /-- Quadratic-in-`K` coefficient `w(σ) = β² + 2 (1 - r²) + 2 (1 - η) (σ - r)²` in the quadratic
 expansion of `preScalingVar`. -/
@@ -136,30 +134,30 @@ noncomputable def quadW (β r η σ : ℝ) : ℝ :=
   β ^ 2 + 2 * (1 - r ^ 2) + 2 * (1 - η) * (σ - r) ^ 2
 
 theorem quadW_def (β r η σ : ℝ) :
-    quadW β r η σ = β ^ 2 + 2 * (1 - r ^ 2) + 2 * (1 - η) * (σ - r) ^ 2 := rfl
+    quadW β r η σ = β ^ 2 + 2 * (1 - r ^ 2) + 2 * (1 - η) * (σ - r) ^ 2 := by rfl
 
 /-- Constant-in-`K` coefficient `p(σ) = r σ` in the affine expansion of `transitionNum`. -/
 noncomputable def numP (r σ : ℝ) : ℝ := r * σ
 
-theorem numP_def (r σ : ℝ) : numP r σ = r * σ := rfl
+theorem numP_def (r σ : ℝ) : numP r σ = r * σ := by rfl
 
 /-- Linear-in-`K` coefficient `q(σ) = 1 - η r² - (1 - η) r σ` in the affine expansion of
 `transitionNum`. -/
 noncomputable def numQ (r η σ : ℝ) : ℝ := 1 - η * r ^ 2 - (1 - η) * r * σ
 
-theorem numQ_def (r η σ : ℝ) : numQ r η σ = 1 - η * r ^ 2 - (1 - η) * r * σ := rfl
+theorem numQ_def (r η σ : ℝ) : numQ r η σ = 1 - η * r ^ 2 - (1 - η) * r * σ := by rfl
 
 /-- Optimal Kalman-type update gain `K*(r) = (1 - r²) / (2 (1 - r²) + β²)`. -/
 noncomputable def kalmanGainStar (β r : ℝ) : ℝ :=
   (1 - r ^ 2) / (2 * (1 - r ^ 2) + β ^ 2)
 
 theorem kalmanGainStar_def (β r : ℝ) :
-    kalmanGainStar β r = (1 - r ^ 2) / (2 * (1 - r ^ 2) + β ^ 2) := rfl
+    kalmanGainStar β r = (1 - r ^ 2) / (2 * (1 - r ^ 2) + β ^ 2) := by rfl
 
 /-- Optimal signal-matched rating dispersion `σ*(r) = r`. -/
 noncomputable def optimalScaleStar (r : ℝ) : ℝ := r
 
-theorem optimalScaleStar_def (r : ℝ) : optimalScaleStar r = r := rfl
+theorem optimalScaleStar_def (r : ℝ) : optimalScaleStar r = r := by rfl
 
 /-- Reduced one-dimensional invariant accuracy map `Φ(r)` under optimal filtering. -/
 noncomputable def invariantPhi (lam β r : ℝ) : ℝ :=
@@ -167,27 +165,27 @@ noncomputable def invariantPhi (lam β r : ℝ) : ℝ :=
 
 theorem invariantPhi_def (lam β r : ℝ) :
     invariantPhi lam β r =
-      lam * Real.sqrt (r ^ 2 + (1 - r ^ 2) ^ 2 / (β ^ 2 + 2 * (1 - r ^ 2))) := rfl
+      lam * Real.sqrt (r ^ 2 + (1 - r ^ 2) ^ 2 / (β ^ 2 + 2 * (1 - r ^ 2))) := by rfl
 
 /-- Envelope numerator constant term `A = r⁴ - r² β² - 1`. -/
 noncomputable def envA (β r : ℝ) : ℝ := r ^ 4 - r ^ 2 * β ^ 2 - 1
 
-theorem envA_def (β r : ℝ) : envA β r = r ^ 4 - r ^ 2 * β ^ 2 - 1 := rfl
+theorem envA_def (β r : ℝ) : envA β r = r ^ 4 - r ^ 2 * β ^ 2 - 1 := by rfl
 
 /-- Envelope numerator `(σ - r)²` coefficient `B = -(1 - η²) r²`. -/
 noncomputable def envB (r η : ℝ) : ℝ := -(1 - η ^ 2) * r ^ 2
 
-theorem envB_def (r η : ℝ) : envB r η = -(1 - η ^ 2) * r ^ 2 := rfl
+theorem envB_def (r η : ℝ) : envB r η = -(1 - η ^ 2) * r ^ 2 := by rfl
 
 /-- Envelope denominator constant term `C = 2 r² - β² - 2`. -/
 noncomputable def envC (β r : ℝ) : ℝ := 2 * r ^ 2 - β ^ 2 - 2
 
-theorem envC_def (β r : ℝ) : envC β r = 2 * r ^ 2 - β ^ 2 - 2 := rfl
+theorem envC_def (β r : ℝ) : envC β r = 2 * r ^ 2 - β ^ 2 - 2 := by rfl
 
 /-- Envelope denominator `(σ - r)²` coefficient `D = -(1 - η²)`. -/
 noncomputable def envD (η : ℝ) : ℝ := -(1 - η ^ 2)
 
-theorem envD_def (η : ℝ) : envD η = -(1 - η ^ 2) := rfl
+theorem envD_def (η : ℝ) : envD η = -(1 - η ^ 2) := by rfl
 
 /-- Candidate `σ`-dependent optimal gain `K♯(σ) = (-p v + 2 q u) / (2 p w - q v)` maximizing
 `transitionNum² / preScalingVar` over `K`. -/
@@ -198,7 +196,7 @@ noncomputable def optKForSigma (β r η σ : ℝ) : ℝ :=
 theorem optKForSigma_def (β r η σ : ℝ) :
     optKForSigma β r η σ =
       (-numP r σ * quadV r η σ + 2 * numQ r η σ * quadU σ) /
-        (2 * numP r σ * quadW β r η σ - numQ r η σ * quadV r η σ) := rfl
+        (2 * numP r σ * quadW β r η σ - numQ r η σ * quadV r η σ) := by rfl
 
 /-- Fractional-linear upper envelope `(A + B (σ - r)²) / (C + D (σ - r)²)` for
 `transitionNum² / preScalingVar` maximized over `K`. -/
@@ -207,12 +205,12 @@ noncomputable def maxKVarRatio (β r η σ : ℝ) : ℝ :=
 
 theorem maxKVarRatio_def (β r η σ : ℝ) :
     maxKVarRatio β r η σ =
-      (envA β r + envB r η * (σ - r) ^ 2) / (envC β r + envD η * (σ - r) ^ 2) := rfl
+      (envA β r + envB r η * (σ - r) ^ 2) / (envC β r + envD η * (σ - r) ^ 2) := by rfl
 
 /-! ### Basic Evaluation and Symmetry Lemmas -/
 
 @[simp, grind =]
-theorem optimalScaleStar_apply (r : ℝ) : optimalScaleStar r = r := rfl
+theorem optimalScaleStar_apply (r : ℝ) : optimalScaleStar r = r := by rfl
 
 @[simp, grind =]
 theorem quadU_neg (σ : ℝ) : quadU (-σ) = quadU σ := by rw [quadU_def, quadU_def]; ring

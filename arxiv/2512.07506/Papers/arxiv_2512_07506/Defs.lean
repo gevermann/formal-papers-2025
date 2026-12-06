@@ -46,17 +46,17 @@ dynamics for discrete-time linear time-invariant systems with charge-balanced in
 ## Source correspondence
 
 - `main.tex` (`arXiv:2512.07506v1`):
-  - Section `prom_formu`: system dynamics `\eqref{main}`, Assumption `\label{charge-balance}`,
-    constraint `\eqref{input_constrain}`, and Definition of charge-balanced reachability and
-    controllability.
-  - Section 3 (`Non-repetitive blocks`): kernel basis `\eqref{def_Q}`, block matrix `\eqref{def_S}`,
-    lifted system `\eqref{lifted_1}`, Definition of lifted reachability/controllability, and
-    Lemma `\label{connect_reach_cntr}`.
+  - Section 2 (`main.tex:101-145`): system dynamics (1) (`main.tex:104-106`), Assumption 1
+    (`Assumption 2.1`, `main.tex:108-111`), constraint (2) (`main.tex:116-118`), and Definition 1
+    (`Definition 2.2`, `main.tex:122-124`) of charge-balanced reachability and controllability.
+  - Section 3 (`Non-repetitive blocks`, `main.tex:146-176`): kernel basis (4) (`main.tex:149-151`),
+    block matrix (5) (`main.tex:154-158`), lifted system (6) (`main.tex:160-162`), Definition 2
+    (`Definition 3.1`, `main.tex:164-166`), and Lemma 1 (`Lemma 3.2`, `main.tex:168-170`).
 
 ## Formalization notes
 
-See `Papers/arxiv_2512_07506/README.md` (`## Formalization Notes`) for the block-horizon
-condition `b ≥ n` noted in Section 3.2.
+See `README.md` (`## Formalization Notes`) for the block-horizon condition `b ≥ n` in Corollary 3
+and the fixed-`(h, Q)` parameterization of lifted reachability/controllability.
 -/
 
 namespace Papers.arxiv_2512_07506
@@ -64,13 +64,13 @@ namespace Papers.arxiv_2512_07506
 open Matrix
 open scoped Kronecker
 
-@[expose] public section
+public section
 
 section BlockVectors
 
 /-- The `p`-th control input block `U_p ∈ ℝ^{mh}` extracted from a discrete-time input sequence
 `u : ℕ → m → ℝ` with block length `h`. -/
-def blockVec {m : Type*} (u : ℕ → m → ℝ) (h p : ℕ) : Fin h × m → ℝ :=
+@[expose] def blockVec {m : Type*} (u : ℕ → m → ℝ) (h p : ℕ) : Fin h × m → ℝ :=
   fun q ↦ u (p * h + (q.1 : ℕ)) q.2
 
 /-- Defining equation for `blockVec`. -/
@@ -84,7 +84,7 @@ lemma blockVec_apply {m : Type*} (u : ℕ → m → ℝ) (h p : ℕ) (q : Fin h 
 
 /-- Reconstruct a discrete-time control sequence `ℕ → m → ℝ` from a sequence of blocks
 `U : ℕ → Fin h × m → ℝ` of length `h`. Returns `0` when `h = 0`. -/
-def ofBlockSeq {m : Type*} {h : ℕ} (U : ℕ → Fin h × m → ℝ) (k : ℕ) : m → ℝ :=
+@[expose] def ofBlockSeq {m : Type*} {h : ℕ} (U : ℕ → Fin h × m → ℝ) (k : ℕ) : m → ℝ :=
   if hh : h = 0 then 0
   else fun j ↦ U (k / h) (⟨k % h, Nat.mod_lt k (Nat.pos_of_ne_zero hh)⟩, j)
 
@@ -120,7 +120,7 @@ end BlockVectors
 section ChargeBalanceConstraint
 
 /-- The charge-balance constraint matrix `R = 1_hᵀ ⊗ I_m ∈ ℝ^{m × mh}`. -/
-def chargeBalanceMatrix (h : ℕ) (m : Type*) [DecidableEq m] :
+@[expose] def chargeBalanceMatrix (h : ℕ) (m : Type*) [DecidableEq m] :
     Matrix (Fin 1 × m) (Fin h × m) ℝ :=
   (Matrix.of fun (_ : Fin 1) (_ : Fin h) ↦ (1 : ℝ)) ⊗ₖ (1 : Matrix m m ℝ)
 
@@ -180,7 +180,7 @@ theorem chargeBalanceMatrix_mul_transpose (h : ℕ) (m : Type*) [Fintype m] [Dec
 
 /-- A discrete-time control sequence `u` is charge-balanced with block length `h` if every
 consecutive block of `h` inputs sums to zero. -/
-def IsChargeBalancedBlockSeq {m : Type*} (h : ℕ) (u : ℕ → m → ℝ) : Prop :=
+@[expose] def IsChargeBalancedBlockSeq {m : Type*} (h : ℕ) (u : ℕ → m → ℝ) : Prop :=
   ∀ p : ℕ, ∑ i : Fin h, u (p * h + (i : ℕ)) = 0
 
 /-- Defining equation for `IsChargeBalancedBlockSeq`. -/
@@ -195,7 +195,7 @@ lemma isChargeBalancedBlockSeq_iff {m : Type*} (h : ℕ) (u : ℕ → m → ℝ)
 /-- Target state `x_f` is reachable from `x₀` under charge-balanced inputs if there exist a block
 length `h ≥ 2`, block horizon `b ≥ 1`, and control inputs `u` satisfying `R U_p = 0` for all
 `p < b` such that `x_{b h} = x_f`. -/
-def IsChargeBalancedReachable {n m : Type*} [Fintype n]
+@[expose] def IsChargeBalancedReachable {n m : Type*} [Fintype n]
     [Fintype m] [DecidableEq m] (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     (x₀ x_f : n → ℝ) : Prop :=
   ∃ (h b : ℕ), 2 ≤ h ∧ 1 ≤ b ∧ ∃ u : ℕ → m → ℝ,
@@ -246,7 +246,7 @@ theorem isChargeBalancedReachable_iff_forall_block {n m : Type*} [Fintype n]
 
 /-- A discrete-time linear system `(A, B)` is controllable under charge-balanced inputs if every
 target state `x_f` is reachable under charge-balanced inputs from every initial state `x₀`. -/
-def IsChargeBalancedControllable {n m : Type*} [Fintype n]
+@[expose] def IsChargeBalancedControllable {n m : Type*} [Fintype n]
     [Fintype m] [DecidableEq m] (A : Matrix n n ℝ) (B : Matrix n m ℝ) : Prop :=
   ∀ x₀ x_f : n → ℝ, IsChargeBalancedReachable A B x₀ x_f
 
@@ -269,7 +269,7 @@ section KernelBasisAndHelmert
 
 /-- A matrix `Q ∈ ℝ^{(h × m) × k}` is an orthonormal kernel basis for the charge-balance
 constraint `R = chargeBalanceMatrix h m` if `R Q = 0`, `Qᵀ Q = 1`, and `range(Q) = ker(R)`. -/
-def IsChargeBalancedKernelBasis {h : ℕ} {m k : Type*} [Fintype m] [DecidableEq m]
+@[expose] def IsChargeBalancedKernelBasis {h : ℕ} {m k : Type*} [Fintype m] [DecidableEq m]
     [Fintype k] [DecidableEq k] (Q : Matrix (Fin h × m) k ℝ) : Prop :=
   chargeBalanceMatrix h m * Q = 0 ∧
     Qᵀ * Q = 1 ∧
@@ -433,7 +433,7 @@ theorem IsChargeBalancedKernelBasis.mul_transpose_eq_sub {h : ℕ} (hh : 1 ≤ h
 
 /-- The `h × (h - 1)` Helmert matrix whose columns form an orthonormal basis of
 `{x ∈ ℝ^h : ∑ x_i = 0}`. -/
-noncomputable def helmertMatrix (h : ℕ) : Matrix (Fin h) (Fin (h - 1)) ℝ :=
+@[expose] noncomputable def helmertMatrix (h : ℕ) : Matrix (Fin h) (Fin (h - 1)) ℝ :=
   Matrix.of fun (i : Fin h) (r : Fin (h - 1)) ↦
     if (i : ℕ) ≤ (r : ℕ) then
       1 / Real.sqrt (((r : ℕ) + 1 : ℝ) * ((r : ℕ) + 2 : ℝ))
@@ -741,7 +741,7 @@ private lemma helmert_mul_transpose_eq {h : ℕ} (hh : 1 ≤ h) :
       ring
 
 /-- The canonical orthonormal kernel basis `Q = V_h ⊗ I_m ∈ ℝ^{mh × m(h-1)}` for `ker(R)`. -/
-noncomputable def canonicalChargeBalanceBasis (h : ℕ) (m : Type*) [DecidableEq m] :
+@[expose] noncomputable def canonicalChargeBalanceBasis (h : ℕ) (m : Type*) [DecidableEq m] :
     Matrix (Fin h × m) (Fin (h - 1) × m) ℝ :=
   helmertMatrix h ⊗ₖ (1 : Matrix m m ℝ)
 
@@ -831,7 +831,7 @@ end KernelBasisAndHelmert
 section LiftedSystems
 
 /-- The single-block controllability matrix `S = [A^{h-1} B, A^{h-2} B, ..., B] ∈ ℝ^{n × mh}`. -/
-def blockControllabilityMatrix {n m : Type*} [Fintype n] [DecidableEq n]
+@[expose] def blockControllabilityMatrix {n m : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (h : ℕ) : Matrix n (Fin h × m) ℝ :=
   Matrix.of fun (i : n) (p : Fin h × m) ↦ (A ^ (h - 1 - (p.1 : ℕ)) * B) i p.2
 
@@ -884,7 +884,7 @@ theorem controlTrajectory_block_lifted {n m k : Type*} {h : ℕ} [Fintype n] [De
       Matrix.mulVec_mulVec]
 
 /-- Reachability for the non-repetitive lifted system `y_{p+1} = A^h y_p + (S Q) w_p`. -/
-def IsLiftedNonRepetitiveReachable {n m k : Type*} [Fintype n] [DecidableEq n]
+@[expose] def IsLiftedNonRepetitiveReachable {n m k : Type*} [Fintype n] [DecidableEq n]
     [Fintype m] [Fintype k]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (h : ℕ) (Q : Matrix (Fin h × m) k ℝ)
     (x₀ x_f : n → ℝ) : Prop :=
@@ -903,7 +903,7 @@ theorem isLiftedNonRepetitiveReachable_def {n m k : Type*} [Fintype n] [Decidabl
         Matrix.controlTrajectory (A ^ h) (blockControllabilityMatrix A B h * Q) x₀ w b = x_f := rfl
 
 /-- Controllability for the non-repetitive lifted system `y_{p+1} = A^h y_p + (S Q) w_p`. -/
-def IsLiftedNonRepetitiveControllable {n m k : Type*} [Fintype n] [DecidableEq n]
+@[expose] def IsLiftedNonRepetitiveControllable {n m k : Type*} [Fintype n] [DecidableEq n]
     [Fintype m] [Fintype k]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (h : ℕ) (Q : Matrix (Fin h × m) k ℝ) : Prop :=
   ∀ x₀ x_f : n → ℝ, IsLiftedNonRepetitiveReachable A B h Q x₀ x_f
@@ -916,7 +916,7 @@ theorem isLiftedNonRepetitiveControllable_def {n m k : Type*} [Fintype n] [Decid
       ∀ x₀ x_f : n → ℝ, IsLiftedNonRepetitiveReachable A B h Q x₀ x_f := rfl
 
 /-- Reachability of the lifted non-repetitive system implies reachability of `(A, B)` under
-charge-balanced inputs (Lemma `\label{connect_reach_cntr}`, part 1). -/
+charge-balanced inputs (Lemma 1 / `Lemma 3.2`, `main.tex:168-170`, part 1). -/
 theorem isChargeBalancedReachable_of_lifted {n m k : Type*} [Fintype n] [DecidableEq n]
     [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k]
     {A : Matrix n n ℝ} {B : Matrix n m ℝ} {h : ℕ} (hh : 2 ≤ h)
@@ -932,7 +932,7 @@ theorem isChargeBalancedReachable_of_lifted {n m k : Type*} [Fintype n] [Decidab
     exact htraj
 
 /-- Controllability of the lifted non-repetitive system implies controllability of `(A, B)` under
-charge-balanced inputs (Lemma `\label{connect_reach_cntr}`, part 2). -/
+charge-balanced inputs (Lemma 1 / `Lemma 3.2`, `main.tex:168-170`, part 2). -/
 theorem isChargeBalancedControllable_of_lifted {n m k : Type*} [Fintype n] [DecidableEq n]
     [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k]
     {A : Matrix n n ℝ} {B : Matrix n m ℝ} {h : ℕ} (hh : 2 ≤ h)

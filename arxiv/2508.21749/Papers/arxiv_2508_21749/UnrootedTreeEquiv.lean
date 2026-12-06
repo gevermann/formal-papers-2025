@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,8 +13,9 @@ module
 
 public import Papers.arxiv_2508_21749.UnrootedDefs
 public import Papers.arxiv_2508_21749.RootedDefs
-public import Papers.arxiv_2508_21749.RootedAugment
-public import Papers.arxiv_2508_21749.RootedTreeEquiv
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import Papers.arxiv_2508_21749.RootedAugment
+import Papers.arxiv_2508_21749.RootedTreeEquiv
 import PaperLib.Combinatorics.SimpleGraph.RootedTree
 
 /-!
@@ -32,8 +33,8 @@ Main declarations: `toRootedTreeOfUnrooted`, `ofRootedTreeToUnrooted`, `unrooted
 `rootedToUnrootedTree`, `unrootedTreeEquivRootedTree`, `card_unrootedTree`,
 `displays_ofRootedTreeToUnrooted`, `trivialUnrootedNetwork_exists`.
 
-Source: `main.tex` (`arXiv:2508.21749`), Section 1 (`196-205`)
-and Section 4 (`924-937`). Errata: None.
+Source: `main.tex` (`arXiv:2508.21749v3`), Section 1 (`230-239`)
+and Section 4 (`969-982`).
 -/
 
 public section
@@ -747,8 +748,8 @@ theorem displays_ofRootedTreeToUnrooted {m : ℕ} {V W : Type*} [Fintype V] [Fin
       exact List.disjoint_left.mp (hdisj hab₁ hab₂ hne_pair) hz₁' hz₂'
 
 /-- Every finite set of at most `t ≥ 1` unrooted binary phylogenetic trees on `n ≥ 3` leaves
-is displayed by an unrooted binary network with `(t - 1) * n` reticulations (`main.tex:196-205`,
-`924-934`). -/
+is displayed by an unrooted binary network with `(t - 1) * n` reticulations (`main.tex:230-239`,
+`969-972`). -/
 theorem trivialUnrootedNetwork_exists {n t : ℕ} (hn : 3 ≤ n) (ht : 1 ≤ t)
     (S : Finset (UnrootedTree n)) (hcard : S.card ≤ t) :
     ∃ N : UnrootedNetwork n ((t - 1) * n), ∀ T ∈ S, N.Displays T := by

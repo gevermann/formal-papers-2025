@@ -56,7 +56,7 @@ points to a verified counterexample on genuine matrix and Euclidean carriers in
 - **Note**:
   1. Assumption 1 defines the target eigenpair $(\lambda^\star, \mathbf{u}^\star)$ of a real
      symmetric matrix $\hat{\bm{\Sigma}}$ via the eigenvalue of largest *absolute value*, whereas
-     the top-1 variational problem (Eq. (1), line 154) and the proof of Lemma 2
+     the top-1 variational problem (Eq. (1), lines 135–140) and the proof of Lemma 2
      (line 651, $\lambda_{\max}(\bm{\Sigma}_{k,\ell})$) use the largest *algebraic* eigenvalue.
      Under inexact unit-vector deflation, $\bm{\Sigma}_{k,\ell}$ need not remain positive
      semidefinite: a small perturbation of $\mathbf{v}_{k',\ell-1}$ toward a much larger eigenvalue
@@ -175,8 +175,6 @@ counterexamples and amended theorems—are documented in `## Formalization Notes
 
 ## Module Map
 
-- [`Papers/arxiv_2502_17615.lean`](Papers/arxiv_2502_17615/): root module re-exporting all seven
-  formalization components.
 - [`Defs.lean`](Papers/arxiv_2502_17615/Defs.lean): empirical covariance, Rayleigh form, outer products, Hotelling
   deflation, ordered spectrum, variational top-$1$ / top-$K$ PCA, power iteration, Hebb's rule,
   and sequential deflation.

@@ -26,7 +26,7 @@ Formalizes the asymptotic behavior of the non-extinction probability
 $P_t = \mathbf{P}\{Y(t) > 0\} = 1 - \Phi(t; 0) = 1 - \exp(-I(t))$ of Mitov and Yanev
 (arXiv:2501.03270v1, Section 4):
 - Exponential-to-integral asymptotic bridge `isEquivalent_prob_pos_of_tendsto_zero`,
-- Theorem 4.1 (`\label{thm4-1}`, eq. `(12)`) and Comment 4.1 for
+- Theorem 4.1 (Section 4, eq. `(11)`) and Comment 4.1 for
   $\theta \ge 1$ and $\alpha / \gamma \ge 1$,
 - Theorem 4.2-(i)–(ii) and Comment 4.2 in the mixed
   boundary regimes ($\theta \ge 1$, $0 < \alpha / \gamma < 1$ and
@@ -335,7 +335,7 @@ theorem isEquivalent_prob_pos_of_tendsto_zero {Ω : Type*} [MeasurableSpace Ω] 
 
 /-! ### 3. Theorem 4.1 and Comment 4.1 ($\theta \ge 1$ and $\alpha / \gamma \ge 1$) -/
 
-/-- **Theorem 4.1** (`\label{thm4-1}`, eq. `(12)`): When $\theta \ge 1$ and $\alpha / \gamma \ge 1$,
+/-- **Theorem 4.1** (Section 4, eq. `(11)`): When $\theta \ge 1$ and $\alpha / \gamma \ge 1$,
 $$\mathbf{P}\{Y(t) > 0\} \sim R(t) q(t) + Q(t) r(t), \qquad t \to \infty.$$ -/
 theorem theorem_4_1 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {N : Ω → Measure ImmigrationMark} (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
@@ -361,7 +361,7 @@ theorem theorem_4_1 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (hRHS_pos.mono fun _ ht ↦ ht.ne') hRHS_zero
   exact (h.isEquivalent_prob_pos_of_tendsto_zero hN hI_zero hI_pos).trans h_conv
 
-/-- **Comment 4.1** (`\label{com41}`, case $\theta > \alpha / \gamma \ge 1$):
+/-- **Comment 4.1** (Section 4, case $\theta > \alpha / \gamma \ge 1$):
 $R = \int_{(0, \infty)} r(u)\,\mathrm{d}u < \infty$ and
 $P_t \sim R L_Q(t) t^{-\alpha / \gamma}$ as $t \to \infty$. -/
 theorem comment_4_1_gt_right {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -437,7 +437,7 @@ theorem comment_4_1_gt_right {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   exact (h.theorem_4_1 hN hθ1.le hαγ).trans
     (isEquivalent_add_of_isEquivalent_of_tendsto_zero hRq_asymp hRHS_pos h_div_zero)
 
-/-- **Comment 4.1** (`\label{com41}`, case $\alpha / \gamma > \theta \ge 1$):
+/-- **Comment 4.1** (Section 4, case $\alpha / \gamma > \theta \ge 1$):
 $Q = \int_{(0, \infty)} q(u)\,\mathrm{d}u < \infty$ and
 $P_t \sim Q L_R(t) t^{-\theta}$ as $t \to \infty$. -/
 theorem comment_4_1_gt_left {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -527,7 +527,7 @@ theorem comment_4_1_gt_left {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   rw [h_comm]
   exact isEquivalent_add_of_isEquivalent_of_tendsto_zero hQr_asymp hRHS_pos h_div_zero
 
-/-- **Comment 4.1** (`\label{com41}`, case $\theta = \alpha / \gamma > 1$):
+/-- **Comment 4.1** (Section 4, case $\theta = \alpha / \gamma > 1$):
 $P_t \sim [R L_Q(t) + Q L_R(t)] t^{-\theta}$ as $t \to \infty$. -/
 theorem comment_4_1_eq_gt_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {N : Ω → Measure ImmigrationMark} (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
@@ -616,7 +616,7 @@ theorem comment_4_1_eq_gt_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       (EventuallyEq.isEquivalent (Eventually.of_forall fun t ↦ ?_)))
   dsimp only [R_tot]; ring
 
-/-- **Comment 4.1** (`\label{com41}`, case $\theta = \alpha / \gamma = 1$):
+/-- **Comment 4.1** (Section 4, case $\theta = \alpha / \gamma = 1$):
 $R(t)$ and $Q(t)$ are slowly varying and
 $P_t \sim [R(t) L_Q(t) + Q(t) L_R(t)] t^{-1}$ as $t \to \infty$. -/
 theorem comment_4_1_eq_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -707,6 +707,18 @@ theorem theorem_4_2_ii {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   have hI_zero := tendsto_zero_of_isEquivalent_of_tendsto_zero h_conv
     (hRHS_pos.mono fun _ ht ↦ ht.ne') hRHS_zero
   exact (h.isEquivalent_prob_pos_of_tendsto_zero hN hI_zero hI_pos).trans h_conv
+
+/-- When $0 < \theta < 1$ and $\alpha / \gamma \ge 1$, the non-extinction probability vanishes:
+$\mathbb{P}\{Y(t) > 0\} \to 0$ as $t \to \infty$. -/
+theorem tendsto_prob_pos_zero_of_lt_one_of_one_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {N : Ω → Measure ImmigrationMark} (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
+    (hN : TauCeti.Probability.IsPoissonRandomMeasure P N (immigrationIntensity μ ν η r))
+    (hθ : θ < 1) (hαγ : 1 ≤ α / γ) :
+    Tendsto (fun t ↦ P.real {ω | 0 < immigrationBranchingCount t (N ω)}) atTop (𝓝 0) :=
+  tendsto_zero_of_isEquivalent_of_tendsto_zero (h.theorem_4_2_ii hN hθ hαγ)
+    ((h.isRegularlyVarying_r.eventually_pos.and (eventually_pos_cumQ h)).mono
+      fun _ ⟨hrt, hQt⟩ ↦ (mul_pos hrt hQt).ne')
+    ((tendsto_cumQ_mul_r_zero h hαγ).congr fun _ ↦ mul_comm _ _)
 
 /-- **Comment 4.2-(i)**: If $\theta \ge 1$ and $0 < \alpha / \gamma < 1$, then
 $R(t)$ is slowly varying and $P_t \sim R(t) L_Q(t) t^{-\alpha / \gamma}$ as $t \to \infty$. -/
@@ -989,7 +1001,7 @@ theorem theorem_4_3_iii {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   rw [h.prob_pos_eq hN ht, immigrationPGF_def, branchingImmigrationI_def]
   rfl
 
-/-- **Comment 4.3** (`\label{com43}`, case $\theta + \alpha / \gamma > 1$):
+/-- **Comment 4.3** (Section 4, case $\theta + \alpha / \gamma > 1$):
 $P_t \sim L_R(t) L_Q(t) \mathbb{B}(1 - \alpha / \gamma, 1 - \theta)
 t^{-(\theta + \alpha / \gamma - 1)} \to 0$ as $t \to \infty$. -/
 theorem comment_4_3_gt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -1036,7 +1048,7 @@ theorem comment_4_3_gt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
       (mul_ne_zero h1 h2)) hB_pos.ne'
   exact tendsto_zero_of_isEquivalent_of_tendsto_zero h_asymp₀ hg_ne h_decay
 
-/-- **Comment 4.3** (`\label{com43}`, case $\theta + \alpha / \gamma = 1$):
+/-- **Comment 4.3** (Section 4, case $\theta + \alpha / \gamma = 1$):
 $P_t \sim L_R(t) L_Q(t) \mathbb{B}(1 - \alpha / \gamma, 1 - \theta) \to 0$ as $t \to \infty$. -/
 theorem comment_4_3_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {N : Ω → Measure ImmigrationMark} (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Priti Prasanna Mondal, M. Rajesh Kannan,
-   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137,
+   Fouzul Atik, "When Are Standard Graph Products Isomorphic?", arXiv:2508.04137v1,
    https://arxiv.org/abs/2508.04137. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,14 +63,14 @@ intended-domain witnesses.
 ## Source correspondence
 
 Corresponds to `main.tex`, Section 3 (Main Results, lines 215–286):
-* Theorem 3.1 (lines 221–282): `oddCycleBoxTensorIso`,
+* Theorem 3.1 (`main.tex:221–282`): `oddCycleBoxTensorIso`,
   `nonempty_iso_boxProd_tensorProd_iff`, `nonempty_iso_boxProd_tensorProd_iff_isOddCycle`,
   `nonempty_iso_boxProd_tensorProd_iff_unrestricted`, `iso_boxProd_tensorProd_fin_one`.
-* Theorem 3.2 (lines 284–286): `roots_charpoly_adjMatrix_cycleGraph`,
+* Theorem 3.2 (`main.tex:284–286`): `roots_charpoly_adjMatrix_cycleGraph`,
   `roots_charpoly_adjMatrix_cycleGraph_zero_indexed`, `charpoly_adjMatrix_cycleGraph_two`,
   `roots_charpoly_cycleGraph_two_eq`, `roots_charpoly_cycleGraph_two_ne_cos`.
 
-## Mathematical notes
+## Formalization Notes
 
 * For single-vertex graphs `G = H = K₁` (`⊤ : SimpleGraph (Fin 1)`), `G □ H` and
   `G.tensorProd H` are both single-vertex edgeless graphs and hence isomorphic, even though `K₁` is
@@ -86,7 +86,7 @@ Corresponds to `main.tex`, Section 3 (Main Results, lines 215–286):
   (`roots_charpoly_adjMatrix_cycleGraph`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04137
 
@@ -182,6 +182,7 @@ private lemma box_adj_iff_tensor_adj_odd {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n)
 
 /-- Explicit graph isomorphism `cycleGraph n □ cycleGraph n ≃g (cycleGraph n).tensorProd
 (cycleGraph n)` for odd `n ≥ 3`, sending `(l, m)` to `(l + m, m - l)` modulo `n`. -/
+@[expose, nolint defsWithUnderscore]
 def oddCycleBoxTensorIso {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n) :
     cycleGraph n □ cycleGraph n ≃g (cycleGraph n).tensorProd (cycleGraph n) where
   toFun p := (p.1 + p.2, p.2 - p.1)

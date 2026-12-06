@@ -25,12 +25,12 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 Formalization of $\bar{\mathcal{E}}_\alpha(t, x; \eta) =
 \mathcal{E}_\alpha(t, y(\eta); y(x))\,|dy/d\eta|$, boundary/infinity asymptotics, exact
-zeroth and first $\eta$-moments via Feller duality ($2 - \alpha$), and `\eqref{SolE}` from
+zeroth and first $\eta$-moments via Feller duality ($2 - \alpha$), and Eq. (9) from
 Section 2 (`main.tex` L242--270) of Ladykova and Rozanova (`arXiv:2501.18721v1`).
 
 ## Main declarations
 
-- **Transformed CEV fundamental solution `\eqref{E}`**:
+- **Transformed CEV fundamental solution Eq. (8)**:
   - `Papers.arxiv_2501_18721.cevFundSol`,
     `Papers.arxiv_2501_18721.cevFundSol_pos`,
     `Papers.arxiv_2501_18721.cevFundSol_solvesCEVPDEOn`.
@@ -42,7 +42,7 @@ Section 2 (`main.tex` L242--270) of Ladykova and Rozanova (`arXiv:2501.18721v1`)
     `Papers.arxiv_2501_18721.tendsto_cevFundSol_atTop_x_of_one_lt`,
     `Papers.arxiv_2501_18721.not_isBigO_cevFundSol_inv_atTop_of_one_lt`,
     `Papers.arxiv_2501_18721.tendsto_cevFundSol_mul_rpow_atTop_eta_of_one_lt`.
-- **Exact moments and CEV convolution `\eqref{SolE}`**:
+- **Exact moments and CEV convolution Eq. (9)**:
   - `Papers.arxiv_2501_18721.integral_cevFundSol_Ioi_eta_of_one_lt`,
     `Papers.arxiv_2501_18721.integral_cevFundSol_Ioi_eta_of_lt_one`,
     `Papers.arxiv_2501_18721.integral_mul_cevFundSol_Ioi_eta_of_lt_one`,
@@ -55,7 +55,7 @@ Section 2 (`main.tex` L242--270) of Ladykova and Rozanova (`arXiv:2501.18721v1`)
 
 ## Source correspondence
 
-- **CEV fundamental kernel and convolution `\eqref{SolE}`** (Section 2,
+- **CEV fundamental kernel and convolution Eq. (9)** (Section 2,
   `main.tex` lines 242--270; Section 5.3, lines 380--391):
   `Papers.arxiv_2501_18721.cevFundSol`, `Papers.arxiv_2501_18721.cevConvolutionSol`,
   `Papers.arxiv_2501_18721.abs_cevConvolutionSol_le_of_linearGrowth`,
@@ -601,7 +601,7 @@ theorem tendsto_cevFundSol_atTop_eta_of_one_lt {σ α t x : ℝ}
   refine hprod.congr' ((eventually_gt_atTop (0 : ℝ)).mono fun η hη ↦ ?_)
   rw [Real.rpow_neg hη.le, ← mul_assoc, inv_mul_cancel₀ (Real.rpow_pos_of_pos hη _).ne', one_mul]
 
-/-! ### 5. Exact $\eta$-Integrals, First Moment, and Convolution `\eqref{SolE}` -/
+/-! ### 5. Exact $\eta$-Integrals, First Moment, and Convolution Eq. (9) -/
 
 private lemma fellerCoord_jacobian_factor {σ α η : ℝ} (hσ : 0 < σ) (hα : α ≠ 1) (hη : 0 < η) :
     |deriv (fellerCoord σ α) η| =
@@ -805,7 +805,7 @@ theorem integral_mul_cevFundSol_Ioi_eta_le_const_of_one_lt {σ α t x : ℝ}
   rw [integral_mul_cevFundSol_Ioi_eta_of_one_lt hσ hα ht hx]
   exact (mul_le_mul_of_nonneg_left hreg_le hx.le).trans_eq (by rw [← hxz]; ring)
 
-/-- CEV convolution solution operator `\eqref{SolE}`. -/
+/-- CEV convolution solution operator Eq. (9). -/
 noncomputable def cevConvolutionSol (σ α : ℝ) (Φ : ℝ → ℝ) (t x : ℝ) : ℝ :=
   ∫ η in Ioi 0, Φ η * cevFundSol σ α t x η
 

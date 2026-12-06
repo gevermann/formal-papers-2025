@@ -16,6 +16,7 @@ public import Papers.arxiv_2506_02468.SimultaneousApproximation
 public import Mathlib.Analysis.Calculus.BumpFunction.Basic
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
@@ -34,8 +35,11 @@ and provides joint non-vacuity witnesses for `thm1` through `thm6`.
   `cardinalBSpline_iteratedDeriv_eAbsMoment_lt_top`,
   `cardinalBSpline_iteratedDeriv_isContinuousBounded`: $B$-spline kernel bridges.
 * `isMixedCb_of_hasCompactSupport`, `isMixedCu_of_hasCompactSupport`: compact-support regularity.
-* `example1Bump`, `example1Func`, `example1Func_eq_on_prod`, `example1Func_eq_on`,
-  `example1Func_isMixedCb`, `example1_thm2_iii`, `example1_thm3`: Example 1 (`B_2`, rational).
+* `example1Bump`, `example1Raw`, `example1Raw_not_isMixedCb`, `example1Func`,
+  `example1Func_eq_on_prod`, `example1Func_eq_on`, `example1Func_isMixedCb`,
+  `example1Func_op_eq_raw_eventually`, `example1_thm2_iii`, `example1_raw_thm2_iii`,
+  `example1_thm3`, `example1_raw_thm3`, `cardinalBSpline_two_moment_three_not_const`:
+  Example 1 (`B_2`, rational).
 * `example2Func`, `example2Func_isMixedCb`, `example2Func_isMixedCu`,
   `example2Func_mixedPartial_one_one`, `example2_thm4`: Example 2 (`B_4`, `sin x * cos y`).
 * `nonvacuity_thm1_to_thm6`, `nonvacuity_thm6_example2`: joint non-vacuity witnesses for
@@ -47,7 +51,9 @@ Corresponds to `main.tex`, Section 4 (lines 725–829).
 
 ## Formalization Notes
 
-None for this module; see `DirectTheorems.lean` for Theorem 1 at `n = 0`.
+See `README.md ## Formalization Notes` for Theorem 1 at `n = 0`, `HasMomentSeries`, Theorem 3,
+Theorem 5, and Section 4 Example 1 (`example1Raw` unboundedness, local equivalence on
+`(-2, 2)^2`, and non-constancy of `algMoment (cardinalBSpline 2) 3`).
 -/
 
 public section
@@ -154,6 +160,7 @@ end CompactSupportRegularity
 section Example1
 
 /-- Smooth bump cutoff on `ℝ` equal to `1` on `[-2, 2]` and supported inside `(-3, 3)`. -/
+@[nolint defsWithUnderscore]
 def example1Bump : ContDiffBump (0 : ℝ) where
   rIn := 2
   rOut := 3
@@ -170,6 +177,7 @@ theorem example1Bump_rOut : example1Bump.rOut = 3 := by rw [example1Bump]
 
 /-- Smooth compactly supported extension of `(x, y) ↦ (1 + x) * y / (1 + x ^ 2)` from
 `[-2, 2] × [-2, 2]` to `ℝ × EuclideanSpace ℝ (Fin 1)`. -/
+@[nolint defsWithUnderscore]
 def example1Func (p : ℝ × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   example1Bump p.1 * example1Bump (p.2 0) * (((1 + p.1) * p.2 0) / (1 + p.1 ^ 2))
 
@@ -276,11 +284,304 @@ theorem example1_thm3 {n : ℕ} (hn : n ≤ 1) (pt : ℝ × EuclideanSpace ℝ (
     (fun _ r hr ↦ cardinalBSpline_algMoment_const (by norm_num) (by omega))
     (example1Func_isMixedCb (n + 1)) pt
 
+/-- Untruncated rational expression `(1 + x) * y / (1 + x ^ 2)` from Section 4, Example 1
+(`main.tex`, line 736), which is unbounded globally on `ℝ × EuclideanSpace ℝ (Fin 1)`. -/
+@[nolint defsWithUnderscore]
+def example1Raw (p : ℝ × EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  (1 + p.1) * p.2 0 / (1 + p.1 ^ 2)
+
+/-- Definitional unfolding of `example1Raw`. -/
+theorem example1Raw_def :
+    example1Raw = fun p : ℝ × EuclideanSpace ℝ (Fin 1) ↦
+      (1 + p.1) * p.2 0 / (1 + p.1 ^ 2) := by
+  funext p; rw [example1Raw]
+
+/-- Pointwise evaluation of `example1Raw`. -/
+@[simp]
+theorem example1Raw_apply (p : ℝ × EuclideanSpace ℝ (Fin 1)) :
+    example1Raw p = (1 + p.1) * p.2 0 / (1 + p.1 ^ 2) := by
+  rw [example1Raw]
+
+/-- The untruncated rational formula `example1Raw` is unbounded on
+`ℝ × EuclideanSpace ℝ (Fin 1)` and therefore does not belong to `C_b^0(ℝ × ℝ)`. -/
+theorem example1Raw_not_isMixedCb : ¬ IsMixedCb 1 0 example1Raw := by
+  intro hcb
+  obtain ⟨C, hC⟩ := (hcb.2 0 0 (by simp)).2
+  let p : ℝ × EuclideanSpace ℝ (Fin 1) := (0, EuclideanSpace.single 0 (|C| + 1))
+  have hle : |mixedPartial 0 0 example1Raw p| ≤ C := hC ⟨p, rfl⟩
+  rw [mixedPartial_zero] at hle
+  have heq : |example1Raw p| = |C| + 1 := by
+    simp [p, example1Raw_apply, abs_of_pos (by positivity : 0 < |C| + 1)]
+  linarith [le_abs_self C]
+
+private lemma mixedPartial_example1Func_eq_raw {l : ℕ} {j : Fin 1 → ℕ}
+    {q : ℝ × EuclideanSpace ℝ (Fin 1)} (hq1 : |q.1| < 2) (hq2 : |q.2 0| < 2) :
+    mixedPartial l j example1Func q = mixedPartial l j example1Raw q := by
+  refine mixedPartial_congr l j ?_
+  let U : Set (ℝ × EuclideanSpace ℝ (Fin 1)) := {p | |p.1| < 2 ∧ |p.2 0| < 2}
+  have hU_open : IsOpen U :=
+    (isOpen_lt (continuous_abs.comp continuous_fst) continuous_const).inter
+      (isOpen_lt (continuous_abs.comp
+        ((EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 1) 0).continuous.comp continuous_snd))
+        continuous_const)
+  filter_upwards [hU_open.mem_nhds ⟨hq1, hq2⟩] with p hp
+  exact (example1Func_eq_on_prod hp.1.le hp.2.le).trans (example1Raw_apply p).symm
+
+/-- On the interior square `(-2, 2) × (-2, 2)`, for sufficiently large `w`, `kantorovichHermiteOp`
+applied to `example1Func` equals `kantorovichHermiteOp` applied directly to `example1Raw`. -/
+theorem example1Func_op_eq_raw_eventually (n : ℕ) {pt : ℝ × EuclideanSpace ℝ (Fin 1)}
+    (hp1 : |pt.1| < 2) (hp2 : |pt.2 0| < 2) :
+    ∀ᶠ w : ℝ in Filter.atTop,
+      kantorovichHermiteOp 1 n w (cardinalBSpline 2) (fun _ ↦ cardinalBSpline 2)
+        example1Func pt =
+      kantorovichHermiteOp 1 n w (cardinalBSpline 2) (fun _ ↦ cardinalBSpline 2)
+        example1Raw pt := by
+  let δ : ℝ := min (2 - |pt.1|) (2 - |pt.2 0|)
+  have hδ : 0 < δ := lt_min (sub_pos.2 hp1) (sub_pos.2 hp2)
+  filter_upwards [Filter.eventually_ge_atTop (3 / δ)] with w hw
+  have hw0 : 0 < w := lt_of_lt_of_le (div_pos (by norm_num) hδ) hw
+  have h5w : 5 / (2 * w) < δ := by
+    have : 3 ≤ w * δ := (div_le_iff₀ hδ).1 hw
+    rw [div_lt_iff₀ (by positivity)]
+    linarith
+  rw [kantorovichHermiteOp_def, kantorovichHermiteOp_def]
+  congr 1; ext km
+  rw [kantorovichTerm_def, kantorovichTerm_def]
+  by_cases hzero :
+      cardinalBSpline 2 (w * pt.1 - km.1) *
+        ∏ i : Fin 1, cardinalBSpline 2 (w * pt.2 i - km.2 i) = 0
+  · simp only [hzero, zero_mul]
+  · have h1 : cardinalBSpline 2 (w * pt.1 - km.1) ≠ 0 :=
+      fun h ↦ hzero (by rw [h, zero_mul])
+    have h2 : cardinalBSpline 2 (w * pt.2 0 - km.2 0) ≠ 0 :=
+      fun h ↦ hzero (by simp only [Fin.prod_univ_one, h, mul_zero])
+    have hk1 : |w * pt.1 - km.1| ≤ 3 / 2 := by
+      by_contra! hgt
+      exact h1 (cardinalBSpline_eq_zero_of_abs_gt (by norm_num; exact hgt))
+    have hk2 : |w * pt.2 0 - km.2 0| ≤ 3 / 2 := by
+      by_contra! hgt
+      exact h2 (cardinalBSpline_eq_zero_of_abs_gt (by norm_num; exact hgt))
+    have hbox_eq : Set.EqOn
+        (fun u : ℝ ↦ ∫ v in boxCube w km.2, taylorPoly 1 n example1Func (u, v) pt)
+        (fun u : ℝ ↦ ∫ v in boxCube w km.2, taylorPoly 1 n example1Raw (u, v) pt)
+        (boxInterval w km.1) := by
+      intro u hu
+      refine MeasureTheory.setIntegral_congr_fun (measurableSet_boxCube w km.2) fun v hv ↦ ?_
+      rw [boxInterval_def, Set.mem_Icc] at hu
+      rw [boxCube_def] at hv
+      have hv0 : v 0 ∈ boxInterval w (km.2 0) := hv 0
+      rw [boxInterval_def, Set.mem_Icc] at hv0
+      have hwu : |w * u - km.1| ≤ 1 := abs_le.2
+        ⟨by linarith [(div_le_iff₀ hw0).1 hu.1], by linarith [(le_div_iff₀ hw0).1 hu.2]⟩
+      have hwv : |w * v 0 - km.2 0| ≤ 1 := abs_le.2
+        ⟨by linarith [(div_le_iff₀ hw0).1 hv0.1], by linarith [(le_div_iff₀ hw0).1 hv0.2]⟩
+      have hu_pt : |u - pt.1| ≤ 5 / (2 * w) := by
+        have hmul : w * |u - pt.1| ≤ 5 / 2 := by
+          rw [← abs_of_pos hw0, ← abs_mul, mul_sub]
+          calc |w * u - w * pt.1|
+              = |(w * u - km.1) - (w * pt.1 - km.1)| := by ring_nf
+            _ ≤ |w * u - km.1| + |w * pt.1 - km.1| := abs_sub _ _
+            _ ≤ 1 + 3 / 2 := add_le_add hwu hk1
+            _ = 5 / 2 := by norm_num
+        rw [le_div_iff₀ (by positivity)]
+        linarith
+      have hv_pt : |v 0 - pt.2 0| ≤ 5 / (2 * w) := by
+        have hmul : w * |v 0 - pt.2 0| ≤ 5 / 2 := by
+          rw [← abs_of_pos hw0, ← abs_mul, mul_sub]
+          calc |w * v 0 - w * pt.2 0|
+              = |(w * v 0 - km.2 0) - (w * pt.2 0 - km.2 0)| := by ring_nf
+            _ ≤ |w * v 0 - km.2 0| + |w * pt.2 0 - km.2 0| := abs_sub _ _
+            _ ≤ 1 + 3 / 2 := add_le_add hwv hk2
+            _ = 5 / 2 := by norm_num
+        rw [le_div_iff₀ (by positivity)]
+        linarith
+      have hu2 : |u| < 2 := by
+        have : |u| - |pt.1| ≤ |u - pt.1| := abs_sub_abs_le_abs_sub u pt.1
+        linarith [min_le_left (2 - |pt.1|) (2 - |pt.2 0|)]
+      have hv2 : |v 0| < 2 := by
+        have : |v 0| - |pt.2 0| ≤ |v 0 - pt.2 0| := abs_sub_abs_le_abs_sub (v 0) (pt.2 0)
+        linarith [min_le_right (2 - |pt.1|) (2 - |pt.2 0|)]
+      rw [taylorPoly_def, taylorPoly_def]
+      refine Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+      split_ifs
+      · rw [mixedPartial_example1Func_eq_raw hu2 hv2]
+      · rfl
+    rw [MeasureTheory.setIntegral_congr_fun (measurableSet_boxInterval w km.1) hbox_eq]
+
+/-- Direct Voronovskaja asymptotic formula on `(-2, 2) × (-2, 2)` for the untruncated formula
+`example1Raw` and quadratic $B$-spline kernels `B_2` (`n ≤ 1`). -/
+theorem example1_raw_thm3 {n : ℕ} (hn : n ≤ 1) {pt : ℝ × EuclideanSpace ℝ (Fin 1)}
+    (hp1 : |pt.1| < 2) (hp2 : |pt.2 0| < 2) :
+    Tendsto (fun w ↦ w ^ (n + 1) * (kantorovichHermiteOp 1 n w (cardinalBSpline 2)
+        (fun _ ↦ cardinalBSpline 2) example1Raw pt - example1Raw pt)) Filter.atTop
+      (𝓝 (voronovskajaLimit 1 n (fun c ↦ algMoment (cardinalBSpline 2) c 0)
+        (fun _ r ↦ algMoment (cardinalBSpline 2) r 0) example1Raw pt)) := by
+  have hlim :
+      voronovskajaLimit 1 n (fun c ↦ algMoment (cardinalBSpline 2) c 0)
+        (fun _ r ↦ algMoment (cardinalBSpline 2) r 0) example1Func pt =
+      voronovskajaLimit 1 n (fun c ↦ algMoment (cardinalBSpline 2) c 0)
+        (fun _ r ↦ algMoment (cardinalBSpline 2) r 0) example1Raw pt := by
+    rw [voronovskajaLimit_def, voronovskajaLimit_def]
+    refine Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    split_ifs
+    · rw [mixedPartial_example1Func_eq_raw hp1 hp2]
+    · rfl
+  rw [← hlim]
+  refine (example1_thm3 hn pt).congr' ?_
+  filter_upwards [example1Func_op_eq_raw_eventually n hp1 hp2] with w hw
+  rw [hw, example1Func_eq_on_prod hp1.le hp2.le, example1Raw_apply]
+
+/-- Quantitative `O(w⁻⁽ⁿ⁺¹⁾)` approximation bound on `(-2, 2) × (-2, 2)` for the untruncated
+formula `example1Raw` and quadratic $B$-spline kernels `B_2` at every order `n : ℕ`. -/
+theorem example1_raw_thm2_iii (n : ℕ) {pt : ℝ × EuclideanSpace ℝ (Fin 1)}
+    (hp1 : |pt.1| < 2) (hp2 : |pt.2 0| < 2) :
+    ∀ᶠ w : ℝ in Filter.atTop,
+      |kantorovichHermiteOp 1 n w (cardinalBSpline 2) (fun _ ↦ cardinalBSpline 2)
+          example1Raw pt - example1Raw pt| ≤
+        ((2 : ℝ) ^ ((n : ℤ) - 1) / w ^ (n + 1)) *
+          ∑ l ∈ Finset.range (n + 2),
+            ∑ j ∈ Fintype.piFinset (fun _ : Fin 1 ↦ Finset.range (n + 2)),
+              if l + multiAbs j = n + 1 then
+                (1 / ((Nat.factorial l : ℝ) * (multiFact j : ℝ))) *
+                  supNorm (mixedPartial l j example1Func) *
+                  (absMoment (cardinalBSpline 2) l + absMoment (cardinalBSpline 2) 0) *
+                  ∏ i : Fin 1, (absMoment (cardinalBSpline 2) (j i) +
+                    absMoment (cardinalBSpline 2) 0)
+              else 0 := by
+  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ),
+    example1Func_op_eq_raw_eventually n hp1 hp2] with w hw hop
+  rw [← hop, example1Raw_apply, ← example1Func_eq_on_prod hp1.le hp2.le]
+  have hmom : HasMomentSeries (cardinalBSpline 2) n := cardinalBSpline_hasMomentSeries 2 n
+  have hbdd : BddAbove (Set.range fun p ↦
+      |kantorovichHermiteOp 1 n w (cardinalBSpline 2) (fun _ ↦ cardinalBSpline 2)
+        example1Func p - example1Func p|) := by
+    have h1 := bddAbove_kantorovichHermiteOp_of_isMixedCb hw hmom (fun _ ↦ hmom)
+      (example1Func_isMixedCb n)
+    have h2 := ((example1Func_isMixedCb n).2 0 0 (by simp)).2
+    rw [mixedPartial_zero] at h2
+    exact ⟨supNorm (kantorovichHermiteOp 1 n w (cardinalBSpline 2) (fun _ ↦ cardinalBSpline 2)
+      example1Func) + supNorm example1Func, Set.forall_mem_range.2 fun p ↦
+      (abs_sub _ _).trans (add_le_add (abs_le_supNorm h1 p) (abs_le_supNorm h2 p))⟩
+  exact (abs_le_supNorm hbdd pt).trans (example1_thm2_iii n hw)
+
+private lemma intervalIntegrable_tent_ex (a b : ℝ) :
+    IntervalIntegrable (fun t : ℝ ↦ max (1 - |t|) 0) volume a b :=
+  ((continuous_const.sub continuous_abs).max continuous_const).intervalIntegrable a b
+
+private lemma integral_tent_Icc_ex {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb1 : b ≤ 1) :
+    ∫ t in a..b, max (1 - |t|) 0 = (b - a) - (b ^ 2 - a ^ 2) / 2 := by
+  have hcongr : Set.EqOn (fun t : ℝ ↦ max (1 - |t|) 0) (fun t ↦ 1 - t) (Set.uIcc a b) :=
+    fun t ht ↦ by
+      rw [Set.uIcc_of_le hab] at ht; dsimp only
+      rw [abs_of_nonneg (by linarith [ht.1]), max_eq_left (by linarith [ht.2])]
+  rw [intervalIntegral.integral_congr hcongr,
+    intervalIntegral.integral_sub (f := fun _ ↦ (1 : ℝ)) (g := fun t : ℝ ↦ t)
+      intervalIntegrable_const (continuous_id.intervalIntegrable a b)]
+  simp only [intervalIntegral.integral_const, smul_eq_mul, mul_one, integral_id]
+
+private lemma cardinalBSpline_two_five_div_four : cardinalBSpline 2 (5 / 4) = 1 / 32 := by
+  rw [cardinalBSpline_succ_eq_intervalIntegral]; simp_rw [cardinalBSpline_one_eq]
+  rw [show (5 / 4 - 1 / 2 : ℝ) = 3 / 4 by norm_num, show (5 / 4 + 1 / 2 : ℝ) = 7 / 4 by norm_num,
+    ← intervalIntegral.integral_add_adjacent_intervals
+      (intervalIntegrable_tent_ex (3 / 4) 1) (intervalIntegrable_tent_ex 1 (7 / 4)),
+    integral_tent_Icc_ex (by norm_num) (by norm_num) le_rfl]
+  have hcongr : Set.EqOn (fun t : ℝ ↦ max (1 - |t|) 0) (fun _ ↦ 0)
+      (Set.uIcc (1 : ℝ) (7 / 4)) := fun t ht ↦ by
+    rw [Set.uIcc_of_le (by norm_num)] at ht; dsimp only
+    rw [abs_of_nonneg (by linarith [ht.1]), max_eq_right (by linarith [ht.1])]
+  rw [intervalIntegral.integral_congr hcongr]; norm_num
+
+private lemma cardinalBSpline_two_one_div_four : cardinalBSpline 2 (1 / 4) = 11 / 16 := by
+  rw [cardinalBSpline_succ_eq_intervalIntegral]; simp_rw [cardinalBSpline_one_eq]
+  rw [show (1 / 4 - 1 / 2 : ℝ) = -(1 / 4 : ℝ) by norm_num,
+    show (1 / 4 + 1 / 2 : ℝ) = 3 / 4 by norm_num,
+    ← intervalIntegral.integral_add_adjacent_intervals
+      (intervalIntegrable_tent_ex (-(1 / 4 : ℝ)) 0) (intervalIntegrable_tent_ex 0 (3 / 4))]
+  have hneg : ∫ t in (-(1 / 4 : ℝ))..0, max (1 - |t|) 0 =
+      ∫ t in (0 : ℝ)..(1 / 4), max (1 - |t|) 0 := by
+    simpa using (intervalIntegral.integral_comp_neg
+      (f := fun t : ℝ ↦ max (1 - |t|) 0) (a := (0 : ℝ)) (b := 1 / 4)).symm
+  rw [hneg, integral_tent_Icc_ex le_rfl (by norm_num) (by norm_num),
+    integral_tent_Icc_ex le_rfl (by norm_num) (by norm_num)]
+  norm_num
+
+private lemma cardinalBSpline_two_neg_three_div_four : cardinalBSpline 2 (-(3 / 4)) = 9 / 32 := by
+  rw [cardinalBSpline_even 2 (3 / 4), cardinalBSpline_succ_eq_intervalIntegral]
+  simp_rw [cardinalBSpline_one_eq]
+  rw [show (3 / 4 - 1 / 2 : ℝ) = 1 / 4 by norm_num, show (3 / 4 + 1 / 2 : ℝ) = 5 / 4 by norm_num,
+    ← intervalIntegral.integral_add_adjacent_intervals
+      (intervalIntegrable_tent_ex (1 / 4) 1) (intervalIntegrable_tent_ex 1 (5 / 4)),
+    integral_tent_Icc_ex (by norm_num) (by norm_num) le_rfl]
+  have hcongr : Set.EqOn (fun t : ℝ ↦ max (1 - |t|) 0) (fun _ ↦ 0)
+      (Set.uIcc (1 : ℝ) (5 / 4)) := fun t ht ↦ by
+    rw [Set.uIcc_of_le (by norm_num)] at ht; dsimp only
+    rw [abs_of_nonneg (by linarith [ht.1]), max_eq_right (by linarith [ht.1])]
+  rw [intervalIntegral.integral_congr hcongr]; norm_num
+
+/-- Third discrete algebraic moment of `B_2` vanishes at `u = 0`. -/
+theorem cardinalBSpline_two_moment_three_at_zero :
+    algMoment (cardinalBSpline 2) 3 0 = 0 := by
+  rw [algMoment_def]
+  have hsum : (∑' k : ℤ, ((k : ℝ) - 0) ^ 3 * cardinalBSpline 2 (0 - k)) =
+      ∑ k ∈ ({-1, 0, 1} : Finset ℤ), ((k : ℝ) - 0) ^ 3 * cardinalBSpline 2 (0 - k) := by
+    refine tsum_eq_sum fun k hk ↦ ?_
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
+    have hgt : (2 + 1 : ℝ) / 2 < |(0 : ℝ) - k| := by
+      rw [zero_sub, abs_neg]
+      rcases (by omega : k ≤ -2 ∨ 2 ≤ k) with hk_neg | hk_pos
+      · have : (k : ℝ) ≤ -2 := by exact_mod_cast hk_neg
+        linarith [neg_le_abs (k : ℝ)]
+      · have : (2 : ℝ) ≤ k := by exact_mod_cast hk_pos
+        linarith [le_abs_self (k : ℝ)]
+    rw [cardinalBSpline_eq_zero_of_abs_gt hgt, mul_zero]
+  rw [hsum, Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
+  simp only [Int.cast_neg, Int.cast_one, Int.cast_zero, sub_zero, zero_sub, neg_neg]
+  rw [cardinalBSpline_two_one, cardinalBSpline_two_zero, cardinalBSpline_two_neg_one]
+  norm_num
+
+/-- Third discrete algebraic moment of `B_2` equals `3 / 64` at `u = 1 / 4`. -/
+theorem cardinalBSpline_two_moment_three_at_quarter :
+    algMoment (cardinalBSpline 2) 3 (1 / 4) = 3 / 64 := by
+  rw [algMoment_def]
+  have hsum : (∑' k : ℤ, ((k : ℝ) - 1 / 4) ^ 3 * cardinalBSpline 2 (1 / 4 - k)) =
+      ∑ k ∈ ({-1, 0, 1} : Finset ℤ),
+        ((k : ℝ) - 1 / 4) ^ 3 * cardinalBSpline 2 (1 / 4 - k) := by
+    refine tsum_eq_sum fun k hk ↦ ?_
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
+    have hgt : (2 + 1 : ℝ) / 2 < |(1 / 4 : ℝ) - k| := by
+      rcases (by omega : k ≤ -2 ∨ 2 ≤ k) with hk_neg | hk_pos
+      · have : (k : ℝ) ≤ -2 := by exact_mod_cast hk_neg
+        linarith [le_abs_self ((1 / 4 : ℝ) - k)]
+      · have : (2 : ℝ) ≤ k := by exact_mod_cast hk_pos
+        linarith [neg_le_abs ((1 / 4 : ℝ) - k)]
+    rw [cardinalBSpline_eq_zero_of_abs_gt hgt, mul_zero]
+  rw [hsum, Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
+  simp only [Int.cast_neg, Int.cast_one, Int.cast_zero]
+  rw [show (1 / 4 : ℝ) - -1 = 5 / 4 by norm_num,
+    show (1 / 4 : ℝ) - 0 = 1 / 4 by norm_num,
+    show (1 / 4 : ℝ) - 1 = -(3 / 4) by norm_num,
+    cardinalBSpline_two_five_div_four, cardinalBSpline_two_one_div_four,
+    cardinalBSpline_two_neg_three_div_four]
+  norm_num
+
+/-- The third discrete algebraic moment `m_3(B_2, u)` of the quadratic $B$-spline `B_2` is
+non-constant (`0 ≠ 3 / 64`), explaining why `example1_thm3` applies Theorem 3 specifically to
+`n ≤ 1` (while `example1_thm2_iii` gives the `O(w⁻⁽ⁿ⁺¹⁾)` rate for all `n : ℕ`). -/
+theorem cardinalBSpline_two_moment_three_not_const :
+    ¬ (∃ c : ℝ, ∀ u : ℝ, algMoment (cardinalBSpline 2) 3 u = c) := by
+  rintro ⟨c, hc⟩
+  have h0 := hc 0
+  have h1 := hc (1 / 4)
+  rw [cardinalBSpline_two_moment_three_at_zero] at h0
+  rw [cardinalBSpline_two_moment_three_at_quarter] at h1
+  linarith
+
 end Example1
 
 section Example2
 
 /-- Test function `f(x, y) = sin(x) * cos(y)` on `ℝ × EuclideanSpace ℝ (Fin 1)`. -/
+@[nolint defsWithUnderscore]
 def example2Func (p : ℝ × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   Real.sin p.1 * Real.cos (p.2 0)
 

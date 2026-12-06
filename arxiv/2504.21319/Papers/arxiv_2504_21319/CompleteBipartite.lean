@@ -27,7 +27,7 @@ of Deepthi–Kumar (`arXiv:2504.21319`):
    \{m+1-k, m+n\})$ (`uprootedSpanningTreeWithMaxChildKmnEquivWithEdge`, Equation (3.3)).
 3. Theorem 3.1 (`card_uprootedSpanningTreeWithMaxChild_kmn`):
    $|\mathfrak{T}_{m+n}^k| = m^{n-2} n^{m-k-1} (n-1)^{k-1} (m+n-k)$ for $1 \le k \le m$ and
-   $n \ge 2$.
+   $n \ge 1$.
 4. The bipartite identity (`sum_uprootedSpanningTreeWithMaxChild_kmn_eq`, Equations (3.1) and
    (3.4)): $m^{n-1} n^{m-1} = \sum_{k=1}^m m^{n-2} n^{m-k-1} (n-1)^{k-1} (m+n-k)$.
 
@@ -50,7 +50,7 @@ Corresponds to Section 1 ($K_{m,n}$) and Section 3 of `main.tex`:
 - Equations (3.1) and (3.4): `sum_uprootedSpanningTreeWithMaxChild_kmn_eq`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Matrix SimpleGraph Polynomial
 open scoped BigOperators
@@ -64,6 +64,7 @@ section CompleteBipartiteCount
 /-- Complete bipartite graph $K_{m,n}$ on the lexicographically ordered vertex set
 `Fin m ⊕ₗ Fin n`, where `toLex (Sum.inl i)` ($0 \le i < m$) is ordered before
 `toLex (Sum.inr j)` ($0 \le j < n$). -/
+@[expose]
 def completeBipartiteLex (m n : ℕ) : SimpleGraph (Fin m ⊕ₗ Fin n) :=
   (completeBipartiteGraph (Fin m) (Fin n)).comap ofLex
 
@@ -319,6 +320,7 @@ section RootedKmn
 /-- The subgraph $G_{m+n}^k = K_{m,n} \setminus \{e_{m+n, i} : m+2-k \le i \le m\}$ of Section 3
 (0-indexed: deleting edges between the top root `toLex (Sum.inr ⟨n - 1, _⟩)` and
 `toLex (Sum.inl i)` with `m + 1 - k ≤ i.1`). -/
+@[expose]
 def graphKmnSub (m n k : ℕ) (hn : 1 ≤ n) : SimpleGraph (Fin m ⊕ₗ Fin n) :=
   (completeBipartiteLex m n).deleteEdges
     {s(toLex (Sum.inr ⟨n - 1, by omega⟩), toLex (Sum.inl i)) |
@@ -604,12 +606,12 @@ private lemma reducedEdgeWeightedLapMatrix_graphKmnSub_submatrix
         simp [graphKmnSub]
       simp [h, hjne, hadj_ff]
 
-/-- **Theorem 3.1**: for $m \ge 1$, $n \ge 2$, and $1 \le k \le m$, the
+/-- **Theorem 3.1**: for $m \ge 1$, $n \ge 1$, and $1 \le k \le m$, the
 number of uprooted spanning trees of $K_{m,n}$ with root $m + n$ and highest child $m + 1 - k$
 satisfies
 $|\mathfrak{T}_{m+n}^k| = m^{n-2} n^{m-k-1} (n-1)^{k-1} (m+n-k)$. -/
 theorem card_uprootedSpanningTreeWithMaxChild_kmn {m n k : ℕ} (hk1 : 1 ≤ k) (hkm : k ≤ m)
-    (hn : 2 ≤ n) :
+    (hn : 1 ≤ n) :
     (Nat.card (UprootedSpanningTreeWithMaxChild (completeBipartiteLex m n)
         (toLex (Sum.inr ⟨n - 1, by omega⟩)) (toLex (Sum.inl ⟨m - k, by omega⟩))) : ℚ) =
       (m : ℚ) ^ ((n : ℤ) - 2) * (n : ℚ) ^ ((m : ℤ) - (k : ℤ) - 1) *
@@ -665,9 +667,6 @@ theorem card_uprootedSpanningTreeWithMaxChild_kmn {m n k : ℕ} (hk1 : 1 ≤ k) 
   have hm1 : 1 ≤ m := by omega
   have hm0 : (m : ℚ) ≠ 0 := by positivity
   have hn0 : (n : ℚ) ≠ 0 := by positivity
-  have hn1 : (n : ℚ) - 1 ≠ 0 := by
-    have : (2 : ℚ) ≤ (n : ℚ) := by exact_mod_cast hn
-    linarith
   let hinvD : Invertible D :=
     ⟨Matrix.diagonal (fun _ ↦ C (m : ℚ)⁻¹),
       by
@@ -745,109 +744,133 @@ theorem card_uprootedSpanningTreeWithMaxChild_kmn {m n k : ℕ} (hk1 : 1 ≤ k) 
       (n : ℚ) ^ (m - k) * ((n : ℚ) - 1) ^ (k - 1) := by
     rw [← hs_union, Finset.prod_union hs_disj, Finset.prod_congr rfl hd_s1,
       Finset.prod_congr rfl hd_s2, Finset.prod_const, Finset.prod_const, hs1_card, hs2_card]
-  set P : ℚ := (n : ℚ) ^ ((m : ℤ) - (k : ℤ) - 1)
-  set Q : ℚ := ((n : ℚ) - 1) ^ ((k : ℤ) - 2)
-  have hpow_n0 : (n : ℚ) ^ (m - k) = (n : ℚ) * P := by
-    dsimp only [P]
-    rw [← zpow_natCast (n : ℚ) (m - k),
-      show ((m - k : ℕ) : ℤ) = ((m : ℤ) - (k : ℤ) - 1) + 1 by zify [hkm]; omega,
-      zpow_add_one₀ hn0]
-    ring
-  have hpow_q1 : ((n : ℚ) - 1) ^ (k - 1) = ((n : ℚ) - 1) * Q := by
-    dsimp only [Q]
-    rw [← zpow_natCast ((n : ℚ) - 1) (k - 1),
-      show ((k - 1 : ℕ) : ℤ) = ((k : ℤ) - 2) + 1 by zify [hk1]; omega,
-      zpow_add_one₀ hn1]
-    ring
-  have hpow_qz : ((n : ℚ) - 1) ^ ((k : ℤ) - 1) = ((n : ℚ) - 1) * Q := by
-    dsimp only [Q]
-    rw [show ((k : ℤ) - 1) = ((k : ℤ) - 2) + 1 by omega, zpow_add_one₀ hn1]
-    ring
-  have hpow_m : (m : ℚ) ^ (n - 1) = (m : ℚ) * (m : ℚ) ^ ((n : ℤ) - 2) := by
-    rw [← zpow_natCast (m : ℚ) (n - 1),
-      show ((n - 1 : ℕ) : ℤ) = ((n : ℤ) - 2) + 1 by zify [(by omega : 1 ≤ n)]; omega,
-      zpow_add_one₀ hm0]
-    ring
-  have hS1 : (∑ i ∈ s₁, ∏ j ∈ (Finset.univ.erase i₀).erase i, d j) =
-      ((m : ℚ) - (k : ℚ)) * P * ((n : ℚ) - 1) ^ (k - 1) := by
-    by_cases hmk : m = k
-    · subst hmk
-      have hs1_empty : s₁ = ∅ := Finset.card_eq_zero.mp (by omega)
-      simp [hs1_empty]
-    · have herase_s1 : ∀ i ∈ s₁, (∏ j ∈ (Finset.univ.erase i₀).erase i, d j) =
-          P * ((n : ℚ) - 1) ^ (k - 1) := by
-        intro i hi
-        have hdisj' : Disjoint (s₁.erase i) s₂ := hs_disj.mono_left (Finset.erase_subset _ _)
-        have hunion' : (s₁.erase i) ∪ s₂ = (Finset.univ.erase i₀).erase i := by
-          ext x
-          simp only [Finset.mem_erase, Finset.mem_union, ← hs_union]
-          by_cases hxi : x = i
-          · subst x
-            have hnot : i ∉ s₂ := Finset.disjoint_left.mp hs_disj hi
-            simp [hi, hnot]
-          · simp [hxi]
-        rw [← hunion', Finset.prod_union hdisj',
-          Finset.prod_congr rfl (fun j hj ↦ hd_s1 j (Finset.mem_of_mem_erase hj)),
-          Finset.prod_congr rfl hd_s2, Finset.prod_const, Finset.prod_const,
-          Finset.card_erase_of_mem hi, hs1_card, hs2_card]
-        congr 1
-        dsimp only [P]
-        rw [← zpow_natCast (n : ℚ) (m - k - 1)]
-        congr 1
-        have h1 : 1 ≤ m - k := by omega
-        zify [hkm, h1]
-      rw [Finset.sum_congr rfl herase_s1, Finset.sum_const, hs1_card, nsmul_eq_mul,
-        Nat.cast_sub hkm]
+  by_cases hn2 : 2 ≤ n
+  · have hn1 : (n : ℚ) - 1 ≠ 0 := by
+      have : (2 : ℚ) ≤ (n : ℚ) := by exact_mod_cast hn2
+      linarith
+    set P : ℚ := (n : ℚ) ^ ((m : ℤ) - (k : ℤ) - 1)
+    set Q : ℚ := ((n : ℚ) - 1) ^ ((k : ℤ) - 2)
+    have hpow_n0 : (n : ℚ) ^ (m - k) = (n : ℚ) * P := by
+      dsimp only [P]
+      rw [← zpow_natCast (n : ℚ) (m - k),
+        show ((m - k : ℕ) : ℤ) = ((m : ℤ) - (k : ℤ) - 1) + 1 by zify [hkm]; omega,
+        zpow_add_one₀ hn0]
       ring
-  have hS2 : (∑ i ∈ s₂, ∏ j ∈ (Finset.univ.erase i₀).erase i, d j) =
-      ((k : ℚ) - 1) * (n : ℚ) ^ (m - k) * Q := by
-    by_cases hk_one : k = 1
-    · subst hk_one
-      have hs2_empty : s₂ = ∅ := Finset.card_eq_zero.mp (by omega)
-      simp [hs2_empty]
-    · have herase_s2 : ∀ i ∈ s₂, (∏ j ∈ (Finset.univ.erase i₀).erase i, d j) =
-          (n : ℚ) ^ (m - k) * Q := by
-        intro i hi
-        have hdisj' : Disjoint s₁ (s₂.erase i) := hs_disj.mono_right (Finset.erase_subset _ _)
-        have hunion' : s₁ ∪ (s₂.erase i) = (Finset.univ.erase i₀).erase i := by
-          ext x
-          simp only [Finset.mem_erase, Finset.mem_union, ← hs_union]
-          by_cases hxi : x = i
-          · subst x
-            have hnot : i ∉ s₁ := Finset.disjoint_right.mp hs_disj hi
-            simp [hi, hnot]
-          · simp [hxi]
-        rw [← hunion', Finset.prod_union hdisj',
-          Finset.prod_congr rfl hd_s1,
-          Finset.prod_congr rfl (fun j hj ↦ hd_s2 j (Finset.mem_of_mem_erase hj)),
-          Finset.prod_const, Finset.prod_const, Finset.card_erase_of_mem hi, hs1_card, hs2_card]
-        congr 1
-        dsimp only [Q]
-        rw [← zpow_natCast ((n : ℚ) - 1) (k - 1 - 1)]
-        congr 1
-        have h1 : 1 ≤ k - 1 := by omega
-        zify [hk1, h1]
-        omega
-      rw [Finset.sum_congr rfl herase_s2, Finset.sum_const, hs2_card, nsmul_eq_mul,
-        Nat.cast_sub hk1, Nat.cast_one]
+    have hpow_q1 : ((n : ℚ) - 1) ^ (k - 1) = ((n : ℚ) - 1) * Q := by
+      dsimp only [Q]
+      rw [← zpow_natCast ((n : ℚ) - 1) (k - 1),
+        show ((k - 1 : ℕ) : ℤ) = ((k : ℤ) - 2) + 1 by zify [hk1]; omega,
+        zpow_add_one₀ hn1]
       ring
-  have hS0 : (∑ i ∈ Finset.univ.erase i₀, ∏ j ∈ (Finset.univ.erase i₀).erase i, d j) =
-      ((m : ℚ) - (k : ℚ)) * P * ((n : ℚ) - 1) ^ (k - 1) +
+    have hpow_qz : ((n : ℚ) - 1) ^ ((k : ℤ) - 1) = ((n : ℚ) - 1) * Q := by
+      dsimp only [Q]
+      rw [show ((k : ℤ) - 1) = ((k : ℤ) - 2) + 1 by omega, zpow_add_one₀ hn1]
+      ring
+    have hpow_m : (m : ℚ) ^ (n - 1) = (m : ℚ) * (m : ℚ) ^ ((n : ℤ) - 2) := by
+      rw [← zpow_natCast (m : ℚ) (n - 1),
+        show ((n - 1 : ℕ) : ℤ) = ((n : ℤ) - 2) + 1 by zify [(by omega : 1 ≤ n)]; omega,
+        zpow_add_one₀ hm0]
+      ring
+    have hS1 : (∑ i ∈ s₁, ∏ j ∈ (Finset.univ.erase i₀).erase i, d j) =
+        ((m : ℚ) - (k : ℚ)) * P * ((n : ℚ) - 1) ^ (k - 1) := by
+      by_cases hmk : m = k
+      · subst hmk
+        have hs1_empty : s₁ = ∅ := Finset.card_eq_zero.mp (by omega)
+        simp [hs1_empty]
+      · have herase_s1 : ∀ i ∈ s₁, (∏ j ∈ (Finset.univ.erase i₀).erase i, d j) =
+            P * ((n : ℚ) - 1) ^ (k - 1) := by
+          intro i hi
+          have hdisj' : Disjoint (s₁.erase i) s₂ := hs_disj.mono_left (Finset.erase_subset _ _)
+          have hunion' : (s₁.erase i) ∪ s₂ = (Finset.univ.erase i₀).erase i := by
+            ext x
+            simp only [Finset.mem_erase, Finset.mem_union, ← hs_union]
+            by_cases hxi : x = i
+            · subst x
+              have hnot : i ∉ s₂ := Finset.disjoint_left.mp hs_disj hi
+              simp [hi, hnot]
+            · simp [hxi]
+          rw [← hunion', Finset.prod_union hdisj',
+            Finset.prod_congr rfl (fun j hj ↦ hd_s1 j (Finset.mem_of_mem_erase hj)),
+            Finset.prod_congr rfl hd_s2, Finset.prod_const, Finset.prod_const,
+            Finset.card_erase_of_mem hi, hs1_card, hs2_card]
+          congr 1
+          dsimp only [P]
+          rw [← zpow_natCast (n : ℚ) (m - k - 1)]
+          congr 1
+          have h1 : 1 ≤ m - k := by omega
+          zify [hkm, h1]
+        rw [Finset.sum_congr rfl herase_s1, Finset.sum_const, hs1_card, nsmul_eq_mul,
+          Nat.cast_sub hkm]
+        ring
+    have hS2 : (∑ i ∈ s₂, ∏ j ∈ (Finset.univ.erase i₀).erase i, d j) =
         ((k : ℚ) - 1) * (n : ℚ) ^ (m - k) * Q := by
-    rw [← hs_union, Finset.sum_union hs_disj, hs_union, hS1, hS2]
-  rw [hP0, hS0, hpow_n0, hpow_q1, hpow_qz, hpow_m]
-  dsimp only [c]
-  generalize P = p, Q = q, (m : ℚ) ^ ((n : ℤ) - 2) = rm
-  field_simp [hm0]
-  ring
+      by_cases hk_one : k = 1
+      · subst hk_one
+        have hs2_empty : s₂ = ∅ := Finset.card_eq_zero.mp (by omega)
+        simp [hs2_empty]
+      · have herase_s2 : ∀ i ∈ s₂, (∏ j ∈ (Finset.univ.erase i₀).erase i, d j) =
+            (n : ℚ) ^ (m - k) * Q := by
+          intro i hi
+          have hdisj' : Disjoint s₁ (s₂.erase i) := hs_disj.mono_right (Finset.erase_subset _ _)
+          have hunion' : s₁ ∪ (s₂.erase i) = (Finset.univ.erase i₀).erase i := by
+            ext x
+            simp only [Finset.mem_erase, Finset.mem_union, ← hs_union]
+            by_cases hxi : x = i
+            · subst x
+              have hnot : i ∉ s₁ := Finset.disjoint_right.mp hs_disj hi
+              simp [hi, hnot]
+            · simp [hxi]
+          rw [← hunion', Finset.prod_union hdisj',
+            Finset.prod_congr rfl hd_s1,
+            Finset.prod_congr rfl (fun j hj ↦ hd_s2 j (Finset.mem_of_mem_erase hj)),
+            Finset.prod_const, Finset.prod_const, Finset.card_erase_of_mem hi, hs1_card, hs2_card]
+          congr 1
+          dsimp only [Q]
+          rw [← zpow_natCast ((n : ℚ) - 1) (k - 1 - 1)]
+          congr 1
+          have h1 : 1 ≤ k - 1 := by omega
+          zify [hk1, h1]
+          omega
+        rw [Finset.sum_congr rfl herase_s2, Finset.sum_const, hs2_card, nsmul_eq_mul,
+          Nat.cast_sub hk1, Nat.cast_one]
+        ring
+    have hS0 : (∑ i ∈ Finset.univ.erase i₀, ∏ j ∈ (Finset.univ.erase i₀).erase i, d j) =
+        ((m : ℚ) - (k : ℚ)) * P * ((n : ℚ) - 1) ^ (k - 1) +
+          ((k : ℚ) - 1) * (n : ℚ) ^ (m - k) * Q := by
+      rw [← hs_union, Finset.sum_union hs_disj, hs_union, hS1, hS2]
+    rw [hP0, hS0, hpow_n0, hpow_q1, hpow_qz, hpow_m]
+    dsimp only [c]
+    generalize P = p, Q = q, (m : ℚ) ^ ((n : ℤ) - 2) = rm
+    field_simp [hm0]
+    ring
+  · have hn_eq : n = 1 := by omega
+    subst hn_eq
+    rw [hP0, Nat.sub_self, pow_zero, one_mul]
+    dsimp only [c]
+    simp only [Nat.cast_one, sub_self, zero_div, zero_mul, sub_zero, one_pow, _root_.one_zpow,
+      one_mul]
+    by_cases hk_eq : k = 1
+    · subst hk_eq
+      simp only [Nat.sub_self, pow_zero, Nat.cast_one, sub_self, zpow_zero, mul_one,
+        add_sub_cancel_right]
+      rw [show (1 : ℤ) - 2 = -1 by ring, _root_.zpow_neg_one, inv_mul_cancel₀ hm0]
+    · have hk2 : 2 ≤ k := by omega
+      have hpow1 : (0 : ℚ) ^ (k - 1) = 0 := zero_pow (by omega)
+      have hpow2 : (0 : ℚ) ^ ((k : ℤ) - 1) = 0 := zero_zpow _ (by omega)
+      rw [hpow1, hpow2]
+      ring
 
-/-- Natural-number form of **Theorem 3.1** for $1 \le k < m$ and $n \ge 2$. -/
+/-- Natural-number form of **Theorem 3.1** in the interior range $1 \le k < m$ and $n \ge 2$
+(where all exponents $n - 2$, $m - k - 1$, and $k - 1$ are non-negative as natural numbers;
+for $n = 1$ or $k = m$ where $n - 2$ or $m - k - 1$ becomes negative, see
+`card_uprootedSpanningTreeWithMaxChild_kmn`). -/
 theorem card_uprootedSpanningTreeWithMaxChild_kmn_nat {m n k : ℕ} (hk1 : 1 ≤ k) (hkm : k < m)
     (hn : 2 ≤ n) :
     Nat.card (UprootedSpanningTreeWithMaxChild (completeBipartiteLex m n)
         (toLex (Sum.inr ⟨n - 1, by omega⟩)) (toLex (Sum.inl ⟨m - k, by omega⟩))) =
       m ^ (n - 2) * n ^ (m - k - 1) * (n - 1) ^ (k - 1) * (m + n - k) := by
-  have hq := card_uprootedSpanningTreeWithMaxChild_kmn (m := m) (n := n) (k := k) hk1 (by omega) hn
+  have hq := card_uprootedSpanningTreeWithMaxChild_kmn (m := m) (n := n) (k := k) hk1 (by omega)
+    (by omega)
   rw [show ((n : ℤ) - 2) = ((n - 2 : ℕ) : ℤ) by omega,
       show ((m : ℤ) - (k : ℤ) - 1) = ((m - k - 1 : ℕ) : ℤ) by omega,
       show ((k : ℤ) - 1) = ((k - 1 : ℕ) : ℤ) by omega,
@@ -859,9 +882,9 @@ theorem card_uprootedSpanningTreeWithMaxChild_kmn_nat {m n k : ℕ} (hk1 : 1 ≤
   exact_mod_cast hq
 
 /-- **Complete bipartite identity (Equations (3.1) and (3.4))**: for $m \ge 1$ and
-$n \ge 2$, decomposing $\mathfrak{T}_{m+n} = \coprod_{k=1}^m \mathfrak{T}_{m+n}^k$ yields
+$n \ge 1$, decomposing $\mathfrak{T}_{m+n} = \coprod_{k=1}^m \mathfrak{T}_{m+n}^k$ yields
 $m^{n-1} n^{m-1} = \sum_{k=1}^m m^{n-2} n^{m-k-1} (n-1)^{k-1} (m+n-k)$. -/
-theorem sum_uprootedSpanningTreeWithMaxChild_kmn_eq {m n : ℕ} (hm : 1 ≤ m) (hn : 2 ≤ n) :
+theorem sum_uprootedSpanningTreeWithMaxChild_kmn_eq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     (m : ℚ) ^ (n - 1) * (n : ℚ) ^ (m - 1) =
       ∑ k ∈ Finset.Icc 1 m,
         (m : ℚ) ^ ((n : ℤ) - 2) * (n : ℚ) ^ ((m : ℤ) - (k : ℤ) - 1) *

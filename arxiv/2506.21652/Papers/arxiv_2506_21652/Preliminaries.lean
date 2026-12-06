@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iffat Jahan, Ananya Manas, "Pronormal
-   L-subgroups of an L-group", arXiv:2506.21652, https://arxiv.org/abs/2506.21652, DOI:
+   L-subgroups of an L-group", arXiv:2506.21652 (v1), https://arxiv.org/abs/2506.21652, DOI:
    https://doi.org/10.5391/IJFIS.2024.24.1.61. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,7 +16,7 @@ public import PaperLib.GroupTheory.LatticeSubgroup.Basic
 # Preliminaries on $L$-Subsets, $L$-Subgroups, and Level Cuts
 
 This module records the Section 2 preliminaries of Iffat Jahan and Ananya Manas,
-*Pronormal $L$-subgroups of an $L$-group* (`arXiv:2506.21652`, DOI
+*Pronormal $L$-subgroups of an $L$-group* (`arXiv:2506.21652v1`, DOI
 `10.5391/IJFIS.2024.24.1.61`), mapping every definition, remark, and theorem directly onto
 `PaperLib.GroupTheory.LatticeSubgroup.Basic`.
 
@@ -46,34 +46,37 @@ natural generality and specializes directly to any `CompletelyDistribLattice L`.
 Formalizes Section 2 (`Preliminaries`, lines 76–215) of
 `Pronormal_L-subgroups_of_an_L-group.tex`:
 - Lattice-valued subsets, tip, tail, level subsets, $L$-points, set product, image, preimage,
-  characteristic function, and sup-property (lines 79–118, 121, 195–197):
+  characteristic function, and sup-property (lines 79–118, 121, Definition 2.9 lines 195–197):
   `LSubset.tip`, `LSubset.tail`, `LSubset.level`, `LSubset.point`, `LSubset.setProd`,
   `LSubset.map`, `LSubset.comap`, `LSubset.char`, `LSubset.HasSupProperty`.
 - Monotonicity of level subsets (line 92) and associativity of set product on a semigroup
   (line 110): `level_subset_of_le`, `setProd_assoc`.
 - $L$-subgroups, attainment of tip at the identity, arbitrary intersections, generated
-  $L$-subgroups, and equivalence with $L$-subgroups of $1_G$ (lines 125–155):
+  $L$-subgroups, and equivalence with $L$-subgroups of $1_G$ (Definitions 2.1, 2.3, lines 125–155):
   `IsLSubgroup`, `LSubgroup`, `tip_eq_apply_one`, `apply_le_one`, `isLSubgroup_sInf`,
   `isLSubgroup_iInf`, `LSubgroup.gen`, `isLSubgroup_iff_le_ofSubgroup_top`.
-- Proper and trivial $L$-subgroups and tip-tail characterization (lines 157–169):
-  `LSubgroup.IsProperIn`, `LSubgroup.trivialSubgroup`, `isProperIn_iff_tip_ne_tail`.
-- Normal $L$-subgroups and closure under nonempty intersections (lines 179–188):
+- Proper and trivial $L$-subgroups and tip-tail characterization (Definitions 2.4–2.5,
+  lines 157–169): `LSubgroup.IsProperIn`, `LSubgroup.trivialSubgroup`,
+  `isProperIn_iff_tip_ne_tail`.
+- Normal $L$-subgroups and closure under nonempty intersections (Definition 2.7, lines 179–188):
   `LSubgroup.IsNormalIn`, `sInf_isNormalIn`, `iInf_isNormalIn`.
-- `\label{lev_gp}` (lines 135–138): `lev_gp` (via `isLSubgroup_iff_forall_nonempty_level`).
-- `\label{lev_sgp}` (lines 171–175): `lev_sgp` (via `LSubgroup.IsLSubgroupOf_iff_level`).
-- `\label{lev_norsgp}` (lines 190–193): `lev_norsgp` (via
+- Theorem 2.2 (lines 135–138): `lev_gp` (via `isLSubgroup_iff_forall_nonempty_level`).
+- Theorem 2.6 (lines 171–175): `lev_sgp` (via `LSubgroup.IsLSubgroupOf_iff_level`).
+- Theorem 2.8 (lines 190–193): `lev_norsgp` (via
   `LSubgroup.isNormalIn_iff_forall_levelSubgroup_normal`) and `lev_norsgp_nonempty_level` (via
   `LSubgroup.isNormalIn_iff_forall_nonempty_level`).
-- `\label{gen_form}` (lines 201–209): `gen_form` (via `LSubgroup.gen_le` and
+- Theorem 2.10 (lines 201–209): `gen_form` (via `LSubgroup.gen_le` and
   `LSubgroup.gen_form`).
-- `\label{gen_sup}` (lines 211–214): `gen_sup` (via `LSubgroup.gen_le` and `LSubgroup.gen_sup`).
+- Theorem 2.11 (lines 211–214): `gen_sup` (via `LSubgroup.gen_le` and `LSubgroup.gen_sup`).
 
 ## Formalization Notes
 
-None.
+- Section 2's standing `CompletelyDistribLattice L` assumption (`line 79`) is relaxed to
+  `CompleteLattice L` or `Order.Frame L` wherever distributivity is not needed; every theorem
+  specializes verbatim to any `CompletelyDistribLattice L`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_21652
 

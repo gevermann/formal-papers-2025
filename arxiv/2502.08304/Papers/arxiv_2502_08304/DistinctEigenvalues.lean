@@ -237,6 +237,7 @@ theorem perronFrobenius_esMatrix {V : Type*} [Fintype V] [DecidableEq V] [Nontri
 
 /-- The finite set of distinct real eigenvalues of a square real matrix `A`, defined as the
 distinct roots of its characteristic polynomial. -/
+@[nolint defsWithUnderscore]
 noncomputable def distinctMatrixEigenvalues {V : Type*} [Fintype V] [DecidableEq V]
     (A : Matrix V V ℝ) : Finset ℝ :=
   A.charpoly.roots.toFinset

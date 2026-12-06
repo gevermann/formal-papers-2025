@@ -29,15 +29,14 @@ coefficient bounds:
   formula $\omega_0(1) = 1$ and $\omega_m(1) = \frac{2}{3}((-1)^m - 2^{-m})$ for $m \ge 1$;
 * `hasSum_mobxiiFamilyOmegaCoeff_one_mul_pow`, `mobxiiCdf_one_eq_one_sub_tsum_rpow`:
   convergence of $\sum_{m=0}^\infty \omega_m(1) u^m = \frac{2 - u - u^2}{2 + u - u^2}$ on all of
-  $(-1, 1)$ and Equation (10) (`\label{MOLLexpcdf}`) for $\tau = 1$, arbitrary $\lambda \in
-  \mathbb{R}$, and every interior point $0 < G(x) < 1$;
-* `mobxiiCdf_one_one_eq_one_sub_tsum`: Equation (11) (`\label{MOBXIIexpcdf}`) on $0 < G(x) < 1$
+  $(-1, 1)$ and Equation (10) for $\tau = 1$, arbitrary $\lambda \in \mathbb{R}$, and every
+  interior point $0 < G(x) < 1$;
+* `mobxiiCdf_one_one_eq_one_sub_tsum`: Equation (11) on $0 < G(x) < 1$
   at $\tau = 1, \lambda = 1$;
 * `hasDerivAt_tsum_powerSeries_of_geom_bound`: termwise differentiation of real power series under
   geometric coefficient bounds;
 * `hasSum_mobxiiPdf_one_one_expG`, `mobxiiPdf_one_one_eq_tsum_expG`: Equation (12)
-  (`\label{MOBXIIexppdf}`) on the full open unit interval $0 < G(x) < 1$ at $\tau = 1,
-  \lambda = 1$.
+  on the full open unit interval $0 < G(x) < 1$ at $\tau = 1, \lambda = 1$.
 
 ## Main declarations
 
@@ -53,12 +52,12 @@ coefficient bounds:
 
 ## Source correspondence
 
-* `\label{MOLLexpcdf}` (Equation 10, lines 213–220) in
+* Section 3.1, Equation 10 (lines 213–220) in
   `artigo_MOBXII-G.tex`:
   `hasSum_mobxiiFamilyOmegaCoeff_one_mul_pow`, `mobxiiCdf_one_eq_one_sub_tsum_rpow`.
-* `\label{MOBXIIexpcdf}` (Equation 11, lines 222–229) in
+* Section 3.1, Equation 11 (lines 222–229) in
   `artigo_MOBXII-G.tex`: `mobxiiCdf_one_one_eq_one_sub_tsum`.
-* `\label{MOBXIIexppdf}` (Equation 12, lines 231–235) in
+* Section 3.1, Equation 12 (lines 231–235) in
   `artigo_MOBXII-G.tex`: `hasSum_mobxiiPdf_one_one_expG`,
   `mobxiiPdf_one_one_eq_tsum_expG`.
 

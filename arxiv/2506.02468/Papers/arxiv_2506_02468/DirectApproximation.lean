@@ -61,6 +61,7 @@ private abbrev eMomPoly4 (χ : ℝ → ℝ) (r : ℕ) : ℝ≥0∞ :=
 section CenteredErrorAndCb
 
 /-- Centered approximation remainder series for `kantorovichHermiteOp` with kernels `g, h`. -/
+@[nolint defsWithUnderscore]
 def centeredError (d n : ℕ) (w : ℝ) (g : ℝ → ℝ) (h : Fin d → ℝ → ℝ)
     (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (p : ℝ × EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑' km : ℤ × (Fin d → ℤ),

@@ -28,12 +28,12 @@ Cavalcante, Piotrowski, and Stańczak, `arXiv:2507.23707v1`.
 ## Main declarations
 
 * `AreOrthogonalChannels`, `IsZCompatibleNoConstraint`, `IsZCompatibleWithConstraint`,
-  `IsZCompatibleNoConstraint.diag_pos`: favorable propagation (`scheduling.tex:687`), Definition 5
+  `IsZCompatibleNoConstraint.diag_pos`: favorable propagation (`scheduling.tex:687`), Definition 6
   (`def.ch_compatible`, `scheduling.tex:692–695`), and necessary positive self-interference on all
   links (`scheduling.tex:673`).
 * `not_isInverseZMatrix_of_det_submatrix_two_nonpos`,
   `not_isZCompatibleNoConstraint_of_det_submatrix_two_nonpos`,
-  `not_isZCompatibleWithConstraint_of_det_submatrix_two_nonpos`: Remark 4 (`remark.zmatrix`,
+  `not_isZCompatibleWithConstraint_of_det_submatrix_two_nonpos`: Remark 6 (`remark.zmatrix`,
   `scheduling.tex:706–709`).
 * `simulationMatrix`, `simulationMatrix_entrywise_pos`,
   `simulationMatrix_det_submatrix_zero_two_lt_zero`, `not_isInverseZMatrix_simulationMatrix`:
@@ -85,7 +85,7 @@ theorem AreOrthogonalChannels.symm {L : ℕ} {h₁ h₂ : EuclideanSpace ℂ (Fi
     (h : AreOrthogonalChannels h₁ h₂) : AreOrthogonalChannels h₂ h₁ :=
   inner_eq_zero_symm.mp h
 
-/-- **Channel Z-compatibility without power constraints (Definition 5, `def.ch_compatible`,
+/-- **Channel Z-compatibility without power constraints (Definition 6, `def.ch_compatible`,
 `scheduling.tex:692–695`)**: the interference matrix `M` is an inverse Z-matrix. -/
 def IsZCompatibleNoConstraint {N : ℕ} (M : Matrix (Fin N) (Fin N) ℝ) : Prop :=
   M.IsInverseZMatrix
@@ -114,7 +114,7 @@ theorem IsZCompatibleNoConstraint.diag_pos {N : ℕ} {M : Matrix (Fin N) (Fin N)
     0 < M n n :=
   Matrix.IsInverseZMatrix.diag_pos hZ (Matrix.isEntrywiseNonneg_iff.mpr hM) n
 
-/-- **Channel Z-compatibility under a polyhedral power constraint (Definition 5,
+/-- **Channel Z-compatibility under a polyhedral power constraint (Definition 6,
 `def.ch_compatible`, `scheduling.tex:692–695`)**: every rank-one perturbed interference matrix
 `M + u a_kᵀ` (`k : Fin K`) is an inverse Z-matrix. -/
 def IsZCompatibleWithConstraint {N K : ℕ} (M : Matrix (Fin N) (Fin N) ℝ) (u : Fin N → ℝ)
@@ -149,7 +149,7 @@ end ChannelZCompatibility
 
 section SubmatrixObstructionAndSimulation
 
-/-- **Remark 4 (`remark.zmatrix`, `scheduling.tex:706–709`)**: for an entrywise nonnegative
+/-- **Remark 6 (`remark.zmatrix`, `scheduling.tex:706–709`)**: for an entrywise nonnegative
 interference matrix `M : Matrix (Fin N) (Fin N) ℝ` and two distinct users `i ≠ j`, if the `2 × 2`
 principal submatrix `M[i, j]` has nonpositive determinant, then `M` is not an inverse Z-matrix. -/
 theorem not_isInverseZMatrix_of_det_submatrix_two_nonpos {N : ℕ} {M : Matrix (Fin N) (Fin N) ℝ}
@@ -158,7 +158,7 @@ theorem not_isInverseZMatrix_of_det_submatrix_two_nonpos {N : ℕ} {M : Matrix (
     ¬ M.IsInverseZMatrix :=
   fun hZ ↦ (hZ.det_submatrix_two_pos (Matrix.isEntrywiseNonneg_iff.mpr hM) hij).not_ge hdet
 
-/-- Channel Z-compatibility form of Remark 4 (`remark.zmatrix`, `scheduling.tex:706–709`): a
+/-- Channel Z-compatibility form of Remark 6 (`remark.zmatrix`, `scheduling.tex:706–709`): a
 nonpositive `2 × 2` principal minor between users `i ≠ j` refutes `IsZCompatibleNoConstraint M`. -/
 theorem not_isZCompatibleNoConstraint_of_det_submatrix_two_nonpos {N : ℕ}
     {M : Matrix (Fin N) (Fin N) ℝ} (hM : ∀ i j, 0 ≤ M i j) {i j : Fin N} (hij : i ≠ j)
@@ -166,7 +166,7 @@ theorem not_isZCompatibleNoConstraint_of_det_submatrix_two_nonpos {N : ℕ}
     ¬ IsZCompatibleNoConstraint M :=
   not_isInverseZMatrix_of_det_submatrix_two_nonpos hM hij hdet
 
-/-- Power-constrained form of Remark 4 (`remark.zmatrix`, `scheduling.tex:702, 706–709, 786`): if
+/-- Power-constrained form of Remark 6 (`remark.zmatrix`, `scheduling.tex:702, 706–709, 786`): if
 for some constraint index `k`, the nonnegative matrix `M + u a_kᵀ` has a nonpositive `2 × 2`
 principal minor on users `i ≠ j`, then `¬ IsZCompatibleWithConstraint M u a`. -/
 theorem not_isZCompatibleWithConstraint_of_det_submatrix_two_nonpos {N K : ℕ}
@@ -183,16 +183,16 @@ $$\begin{bmatrix}
   3.4 & 7.4 \times 10^{-4} & 5.0 \times 10^{-1}
 \end{bmatrix}.$$ -/
 noncomputable def simulationMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.of ![![34 / 100, 14 / 10000, 94 / 1000],
+  Matrix.of ![![34 / 100, 14 / 100000, 94 / 1000],
               ![58 / 1000, 44 / 100, 43 / 1000],
-              ![34 / 10, 74 / 10000, 50 / 100]]
+              ![34 / 10, 74 / 100000, 50 / 100]]
 
 /-- Definitional expansion of `simulationMatrix`. -/
 theorem simulationMatrix_def :
     simulationMatrix =
-      Matrix.of ![![34 / 100, 14 / 10000, 94 / 1000],
+      Matrix.of ![![34 / 100, 14 / 100000, 94 / 1000],
                   ![58 / 1000, 44 / 100, 43 / 1000],
-                  ![34 / 10, 74 / 10000, 50 / 100]] := by rfl
+                  ![34 / 10, 74 / 100000, 50 / 100]] := by rfl
 
 /-- Every entry of `simulationMatrix` is strictly positive. -/
 theorem simulationMatrix_entrywise_pos (i j : Fin 3) : 0 < simulationMatrix i j := by
@@ -212,7 +212,7 @@ theorem simulationMatrix_det_submatrix_zero_two_lt_zero :
   rw [simulationMatrix_det_submatrix_zero_two]
   norm_num
 
-/-- By Remark 4 (`remark.zmatrix`), `simulationMatrix` is not an inverse Z-matrix
+/-- By Remark 6 (`remark.zmatrix`), `simulationMatrix` is not an inverse Z-matrix
 (`scheduling.tex:786`). -/
 theorem not_isInverseZMatrix_simulationMatrix : ¬ simulationMatrix.IsInverseZMatrix :=
   not_isInverseZMatrix_of_det_submatrix_two_nonpos
@@ -635,5 +635,10 @@ theorem stanczak_conjecture_disproof :
       not_convexOn_posOrthant_diagPerronFn_stanczakCounterexampleMatrix⟩⟩
 
 end StanczakConjectureDisproof
+
+attribute [nolint defsWithUnderscore]
+  AreOrthogonalChannels IsZCompatibleNoConstraint IsZCompatibleWithConstraint simulationMatrix
+  diagPerronFn strongInterferenceMatrix2x2 stanczakCounterexampleMatrix counterexamplePt1
+  counterexamplePt2 counterexampleComb
 
 end Papers.arxiv_2507_23707

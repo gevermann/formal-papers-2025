@@ -10,7 +10,9 @@ module
    implied. See README.md. -/
 
 public import PaperLib.Algebra.LinearRecurrence.GeneratingFunction
-public import Papers.arxiv_2512_07837.Sequences
+public import PaperLib.Algebra.LinearRecurrence.Horadam
+
+import Papers.arxiv_2512_07837.Sequences
 
 /-!
 # Horadam Binet Formulas and Generating Functions

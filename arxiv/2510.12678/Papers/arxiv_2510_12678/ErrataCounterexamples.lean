@@ -63,6 +63,7 @@ private lemma sqrt_four_eq_two : Real.sqrt (1 + 3) = 2 := by
 
 /-- Literal printed expression for the lane-1 steady-state current in equation `(9)` of
 `PSgeneralLongRiv.tex`, omitting the trailing `\Omega` factor in `c(1 - u - v + \Omega)\Omega`. -/
+@[nolint defsWithUnderscore]
 noncomputable def printedEq9CurrentEta (r : JumpRates) (q u v : ℝ) : ℝ :=
   aRate r * (1 - u - v + omega q u v) * (u - omega q u v) +
     aRate r * (v - omega q u v) * omega q u v +
@@ -130,6 +131,7 @@ theorem printedEq9CurrentEta_counterexample :
 /-- Literal printed second-order Taylor polynomial of `(u - \Omega)(v - \Omega)` around
 `(u, v) = (1/2 + \epsilon, 1/2 + \kappa)` in equation `(14)` of `PSgeneralLongRiv.tex`, with
 `+(1/2)\sqrt{1+q}` in the `\epsilon\kappa` coefficient. -/
+@[nolint defsWithUnderscore]
 noncomputable def printedEq14Term1Quad (q ε κ : ℝ) : ℝ :=
   ((1 + q - Real.sqrt (1 + q)) ^ 2) / (4 * q ^ 2) -
     (1 / 4) * Real.sqrt (1 + q) * (ε ^ 2 + κ ^ 2) +
@@ -145,6 +147,7 @@ lemma printedEq14Term1Quad_def (q ε κ : ℝ) :
 /-- True second-order Taylor polynomial of `(u - \Omega)(v - \Omega)` around
 `(u, v) = (1/2 + \epsilon, 1/2 + \kappa)`, with `-(1/2)\sqrt{1+q}` in the `\epsilon\kappa`
 coefficient as used in equation `(16)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def correctedEq14Term1Quad (q ε κ : ℝ) : ℝ :=
   ((1 + q - Real.sqrt (1 + q)) ^ 2) / (4 * q ^ 2) -
     (1 / 4) * Real.sqrt (1 + q) * (ε ^ 2 + κ ^ 2) +

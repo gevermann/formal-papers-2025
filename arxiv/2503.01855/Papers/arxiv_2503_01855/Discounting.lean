@@ -10,11 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Papers.arxiv_2503_01855.Representation
 
@@ -27,14 +27,13 @@ monotonicity and function-coherence under positive discount factors, time-transl
 of exponential discounting, and the six discounting regimes with their worked preference-reversal
 and business-cycle examples:
 
-1. Hyperbolic discounting `D_H(t) = 1 / (1 + k t)` (Section 6.1, Example 2),
-2. Quasi-hyperbolic (`β`–`δ`) discounting (Section 6.2, Example 3),
-3. Generalized hyperbolic discounting `D_G(t) = (1 + k t) ^ (-p)` (Section 6.3, Example 4),
+1. Hyperbolic discounting `D_H(t) = 1 / (1 + k t)` (Section 6.1, Example 6.1),
+2. Quasi-hyperbolic (`β`–`δ`) discounting (Section 6.2, Example 6.2),
+3. Generalized hyperbolic discounting `D_G(t) = (1 + k t) ^ (-p)` (Section 6.3, Example 6.3),
 4. Scale-dependent discounting `D_S(t, x) = D(t) ^ η(x)` and its derivative monotonicity criterion
-   `1 + η'(x) x log(D(t)) > 0` (Section 6.4,
-   Example 5),
-5. State-dependent discounting `D_W(t, s) = exp(-r(s) t)` (Section 6.5, Example 6), and
-6. Hybrid discounting `D_hyb(t) = λ D₁(t) + (1 - λ) D₂(t)` (Section 6.6, Example 7, Remark 1).
+   `1 + η'(x) x log(D(t)) > 0` (Section 6.4, Example 6.4),
+5. State-dependent discounting `D_W(t, s) = exp(-r(s) t)` (Section 6.5, Example 6.5), and
+6. Hybrid discounting `D_hyb(t) = λ D₁(t) + (1 - λ) D₂(t)` (Section 6.6, Example 6.6, Remark 6.1).
 
 ## Main declarations
 
@@ -45,61 +44,63 @@ and business-cycle examples:
   exponential discounting benchmark and stationarity.
 - `Papers.arxiv_2503_01855.hyperbolicDiscount`,
   `Papers.arxiv_2503_01855.hyperbolicInstantaneousRate`,
-  `Papers.arxiv_2503_01855.antiOn_hyperbolicInstantaneousRate`,
+  `Papers.arxiv_2503_01855.strictAntiOn_hyperbolicInstantaneousRate`,
   `Papers.arxiv_2503_01855.example_hyperbolic_preference_reversal`: hyperbolic discounting,
-  diminishing impatience, and Example 2.
+  diminishing impatience, and Example 6.1.
 - `Papers.arxiv_2503_01855.quasiHyperbolicDiscount`,
   `Papers.arxiv_2503_01855.quasiHyperbolicDiscount_future_ratio`,
+  `Papers.arxiv_2503_01855.quasiHyperbolicPiecewiseFunctional`,
   `Papers.arxiv_2503_01855.example_quasiHyperbolic_commitment_savings`: quasi-hyperbolic
-  discounting, future-period stationarity, and Example 3.
+  discounting, future-period stationarity, and Example 6.2.
 - `Papers.arxiv_2503_01855.generalizedHyperbolicDiscount`,
   `Papers.arxiv_2503_01855.tendsto_generalizedHyperbolicDiscount_exponential`,
   `Papers.arxiv_2503_01855.example_generalizedHyperbolic_investment_choice`: generalized
-  hyperbolic discounting, exponential limit, and Example 4.
+  hyperbolic discounting, exponential limit, and Example 6.3.
 - `Papers.arxiv_2503_01855.scaleDependentDiscount`,
   `Papers.arxiv_2503_01855.hasDerivAt_scaleDependentEffectiveReward`,
   `Papers.arxiv_2503_01855.strictMonoOn_scaleDependentEffectiveReward_of_deriv_pos`,
   `Papers.arxiv_2503_01855.invLogScaling`,
   `Papers.arxiv_2503_01855.example_scaleDependent_magnitude_effect`: scale-dependent discounting
-  calculus criterion and Example 5.
+  calculus criterion and Example 6.4.
 - `Papers.arxiv_2503_01855.stateDependentDiscount`,
   `Papers.arxiv_2503_01855.example_stateDependent_business_cycle`: state-dependent discounting
-  and Example 6.
+  and Example 6.5.
 - `Papers.arxiv_2503_01855.hybridDiscount`,
   `Papers.arxiv_2503_01855.example_hybrid_mixed_time_preference`,
-  `Papers.arxiv_2503_01855.not_timeTranslationInvariant_hyperbolic`: hybrid discounting,
-  Example 7, and non-stationarity (Remark 1).
+  `Papers.arxiv_2503_01855.not_timeTranslationInvariant_hyperbolic`,
+  `Papers.arxiv_2503_01855.not_timeTranslationInvariant_generalizedHyperbolic`: hybrid discounting,
+  Example 6.6, and non-stationarity (Remark 6.1).
 
 ## Source correspondence
 
 Corresponds to `wheeler28.tex` (`arXiv:2503.01855v1`), Section 6:
 
-- General effective utility `v(x, t) = u(D(t) x)` and `D_t` (Section 6): `effectiveUtility`,
-  `strictMono_effectiveUtility_of_pos`, `isFunctionCoherent_effectiveAcceptanceSet`,
-  `exponentialDiscount`, `isTimeTranslationInvariant_exponentialDiscount`.
-- Hyperbolic discounting & Example 2 (Section 6.1): `hyperbolicDiscount`,
-  `antiOn_hyperbolicInstantaneousRate`, `hyperbolicStreamUtility`,
+- General effective utility `v(x, t) = u(D(t) x)` and `D_t` (`wheeler28.tex:266-286`):
+  `effectiveUtility`, `strictMono_effectiveUtility_of_pos`,
+  `isFunctionCoherent_effectiveAcceptanceSet`, `exponentialDiscount`,
+  `isTimeTranslationInvariant_exponentialDiscount`.
+- Hyperbolic discounting & Example 6.1 (`wheeler28.tex:288-373`): `hyperbolicDiscount`,
+  `strictAntiOn_hyperbolicInstantaneousRate`, `hyperbolicStreamUtility`,
   `example_hyperbolic_preference_reversal`.
-- Quasi-hyperbolic discounting & Example 3 (Section 6.2): `quasiHyperbolicDiscount`,
+- Quasi-hyperbolic discounting & Example 6.2 (`wheeler28.tex:385-456`): `quasiHyperbolicDiscount`,
   `quasiHyperbolicDiscount_future_ratio`, `quasiHyperbolicPiecewiseFunctional`,
-  `example_quasiHyperbolic_commitment_savings`.
-- Generalized hyperbolic discounting & Example 4 (Section 6.3): `generalizedHyperbolicDiscount`,
-  `generalizedHyperbolicDiscount_one_param`,
+  `quasiHyperbolicPiecewiseFunctional_nonneg_iff`, `example_quasiHyperbolic_commitment_savings`.
+- Generalized hyperbolic discounting & Example 6.3 (`wheeler28.tex:462-542`):
+  `generalizedHyperbolicDiscount`, `generalizedHyperbolicDiscount_one_param`,
   `tendsto_generalizedHyperbolicDiscount_exponential`,
   `example_generalizedHyperbolic_investment_choice`.
-- Scale-dependent discounting & Example 5 (`\label{sec:scale-dependent-discounting}`,
-  Section 6.4): `scaleDependentDiscount`, `hasDerivAt_scaleDependentEffectiveReward`,
+- Scale-dependent discounting & Example 6.4 (`wheeler28.tex:549-602`): `scaleDependentDiscount`,
+  `hasDerivAt_scaleDependentEffectiveReward`,
   `strictMonoOn_scaleDependentEffectiveReward_of_deriv_pos`, `invLogScaling`,
   `strictMonoOn_invLogScaleDependent_of_nonneg`, `example_scaleDependent_magnitude_effect`.
-- State-dependent discounting & Example 6 (`\label{sec:state-dependent-discounting}`,
-  Section 6.5): `stateDependentDiscount`, `stateDependent_decreasing_in_rate`,
-  `example_stateDependent_business_cycle`.
-- Hybrid discounting, Example 7 & Remark 1 (`\label{sec:hybrid-discounting}`, Section 6.6):
-  `hybridDiscount`, `example_hybrid_mixed_time_preference`,
-  `not_timeTranslationInvariant_hyperbolic`, `not_timeTranslationInvariant_quasiHyperbolic`.
+- State-dependent discounting & Example 6.5 (`wheeler28.tex:618-680`): `stateDependentDiscount`,
+  `stateDependent_decreasing_in_rate`, `example_stateDependent_business_cycle`.
+- Hybrid discounting, Example 6.6 & Remark 6.1 (`wheeler28.tex:684-782`): `hybridDiscount`,
+  `example_hybrid_mixed_time_preference`, `not_timeTranslationInvariant_hyperbolic`,
+  `not_timeTranslationInvariant_generalizedHyperbolic`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Finset
 open scoped Topology
@@ -110,16 +111,17 @@ section EffectiveUtility
 
 /-- Effective intertemporal utility `v(x, t) = u(D(t) * x)` combining a discount factor `D(t)`
 with a utility function `u : ℝ → V`. -/
+@[nolint defsWithUnderscore]
 def effectiveUtility {V : Type*} (u : ℝ → V) (D : ℝ → ℝ) (x t : ℝ) : V :=
   u (D t * x)
 
 /-- Definitional equality for `effectiveUtility`. -/
 lemma effectiveUtility_def {V : Type*} (u : ℝ → V) (D : ℝ → ℝ) (x t : ℝ) :
-    effectiveUtility u D x t = u (D t * x) := rfl
+    effectiveUtility u D x t = u (D t * x) := by rfl
 
 /-- Pointwise evaluation of `effectiveUtility`. -/
 @[simp, grind =] lemma effectiveUtility_apply {V : Type*} (u : ℝ → V) (D : ℝ → ℝ) (x t : ℝ) :
-    effectiveUtility u D x t = u (D t * x) := rfl
+    effectiveUtility u D x t = u (D t * x) := by rfl
 
 /-- When `D t > 0` and `u` is strictly increasing, `x ↦ effectiveUtility u D x t` is strictly
 increasing for each fixed delay `t`. -/
@@ -153,12 +155,23 @@ theorem isFunctionCoherent_effectiveAcceptanceSet {V : Type*} [AddCommMonoid V] 
 
 /-- Time-translation invariance (stationarity) of a discount function `D : ℝ → ℝ`:
 `D(s + τ) * D(0) = D(s) * D(τ)` for all `s, τ ≥ 0`. -/
+@[nolint defsWithUnderscore]
 def IsTimeTranslationInvariant (D : ℝ → ℝ) : Prop :=
   ∀ s τ : ℝ, 0 ≤ s → 0 ≤ τ → D (s + τ) * D 0 = D s * D τ
 
+/-- Equivalence characterization of `IsTimeTranslationInvariant`. -/
+@[simp, grind =] lemma isTimeTranslationInvariant_iff {D : ℝ → ℝ} :
+    IsTimeTranslationInvariant D ↔
+      ∀ s τ : ℝ, 0 ≤ s → 0 ≤ τ → D (s + τ) * D 0 = D s * D τ := by rfl
+
 /-- Standard exponential discount function `D_E(t) = exp(-r * t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exponentialDiscount (r t : ℝ) : ℝ :=
   Real.exp (-r * t)
+
+/-- Definitional equality for `exponentialDiscount`. -/
+lemma exponentialDiscount_def (r t : ℝ) :
+    exponentialDiscount r t = Real.exp (-r * t) := by rfl
 
 /-- Exponential discounting is strictly positive for all `r, t`. -/
 theorem exponentialDiscount_pos (r t : ℝ) : 0 < exponentialDiscount r t :=
@@ -186,11 +199,12 @@ end EffectiveUtility
 section HyperbolicDiscounting
 
 /-- Hyperbolic discount function `D_H(t) = 1 / (1 + k * t)` (Section 6.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperbolicDiscount (k t : ℝ) : ℝ :=
   1 / (1 + k * t)
 
 /-- Definitional equality for `hyperbolicDiscount`. -/
-lemma hyperbolicDiscount_def (k t : ℝ) : hyperbolicDiscount k t = 1 / (1 + k * t) := rfl
+lemma hyperbolicDiscount_def (k t : ℝ) : hyperbolicDiscount k t = 1 / (1 + k * t) := by rfl
 
 /-- Positivity of hyperbolic discounting for `k > 0` and `t ≥ 0`. -/
 theorem hyperbolicDiscount_pos {k t : ℝ} (hk : 0 < k) (ht : 0 ≤ t) :
@@ -199,8 +213,13 @@ theorem hyperbolicDiscount_pos {k t : ℝ} (hk : 0 < k) (ht : 0 ≤ t) :
   positivity
 
 /-- Instantaneous discount rate `k / (1 + k * t)` of hyperbolic discounting. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperbolicInstantaneousRate (k t : ℝ) : ℝ :=
   k / (1 + k * t)
+
+/-- Definitional equality for `hyperbolicInstantaneousRate`. -/
+lemma hyperbolicInstantaneousRate_def (k t : ℝ) :
+    hyperbolicInstantaneousRate k t = k / (1 + k * t) := by rfl
 
 /-- Diminishing impatience: for `k > 0`, the hyperbolic discount rate `k / (1 + k * t)` is
 strictly decreasing in `t ≥ 0`. -/
@@ -220,10 +239,16 @@ theorem strictMono_hyperbolic_effective {V : Type*} [Preorder V] {u : ℝ → V}
 
 /-- Total effective utility `V = ∑ i, u(x_i / (1 + k * t_i))` for a finite stream of dated
 payments under hyperbolic discounting (Section 6.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperbolicStreamUtility {n : ℕ} (u : ℝ → ℝ) (k : ℝ) (x t : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, effectiveUtility u (hyperbolicDiscount k) (x i) (t i)
 
-/-- Example 2 (Investment Choice with Time-Driven Preference Reversal, Section 6.1):
+/-- Definitional equality for `hyperbolicStreamUtility`. -/
+lemma hyperbolicStreamUtility_def {n : ℕ} (u : ℝ → ℝ) (k : ℝ) (x t : Fin n → ℝ) :
+    hyperbolicStreamUtility u k x t =
+      ∑ i : Fin n, effectiveUtility u (hyperbolicDiscount k) (x i) (t i) := by rfl
+
+/-- Example 6.1 (Investment Choice with Time-Driven Preference Reversal, `wheeler28.tex:304-359`):
 with `k = 0.5` and `u(x) = log(1 + x)`, the agent prefers `$1000` at `t = 0` over `$1200` at
 `t = 1` in Project A, but reverses preference in Project B to favor `$1200` at `t = 6` over
 `$1000` at `t = 5`. -/
@@ -243,13 +268,18 @@ end HyperbolicDiscounting
 section QuasiHyperbolicDiscounting
 
 /-- Quasi-hyperbolic (`β`–`δ`) discount function over discrete periods `t : ℕ`:
-`D_Q(0) = 1` and `D_Q(t) = β * δ ^ t` for `t > 0` (Section 6.2). -/
+`D_Q(0) = 1` and `D_Q(t) = β * δ ^ t` for `t > 0` (`wheeler28.tex:387-395`). -/
+@[nolint defsWithUnderscore]
 noncomputable def quasiHyperbolicDiscount (β δ : ℝ) (t : ℕ) : ℝ :=
   if t = 0 then 1 else β * δ ^ t
 
+/-- Definitional equality for `quasiHyperbolicDiscount`. -/
+lemma quasiHyperbolicDiscount_def (β δ : ℝ) (t : ℕ) :
+    quasiHyperbolicDiscount β δ t = if t = 0 then 1 else β * δ ^ t := by rfl
+
 /-- Quasi-hyperbolic discount factor at `t = 0` equals `1`. -/
 @[simp] theorem quasiHyperbolicDiscount_zero (β δ : ℝ) :
-    quasiHyperbolicDiscount β δ 0 = 1 := rfl
+    quasiHyperbolicDiscount β δ 0 = 1 := by rfl
 
 /-- Quasi-hyperbolic discount factor at positive period `t > 0`. -/
 theorem quasiHyperbolicDiscount_of_pos (β δ : ℝ) {t : ℕ} (ht : 0 < t) :
@@ -281,15 +311,42 @@ theorem strictMono_quasiHyperbolic_effective {V : Type*} [Preorder V] {u : ℝ �
   exact hu (mul_lt_mul_of_pos_left hxy (quasiHyperbolicDiscount_pos hβ hδ t))
 
 /-- Piecewise continuous linear functional `l_j` (`j = 1_{t > 0}`) characterizing acceptance under
-quasi-hyperbolic discounting (Section 6.2). -/
+quasi-hyperbolic discounting (`wheeler28.tex:451-455`). -/
+@[nolint defsWithUnderscore]
 def quasiHyperbolicPiecewiseFunctional {V : Type*} [AddCommGroup V] [Module ℝ V]
     [TopologicalSpace V] (l₀ l₁ : V →L[ℝ] ℝ) (t : ℕ) : V →L[ℝ] ℝ :=
   if t = 0 then l₀ else l₁
 
-/-- Example 3 (Commitment Savings, Section 6.2): with `β = 0.7`, `δ = 0.95`, and `u(x) = √x`,
-the household prefers `$100` immediately over `$120` in 1 month (Plan A), but reverses preference
-when both payoffs are shifted by 12 months to favor `$120` in 13 months over `$100` in 12 months
-(Plan B). -/
+/-- Definitional equality for `quasiHyperbolicPiecewiseFunctional`. -/
+lemma quasiHyperbolicPiecewiseFunctional_def {V : Type*} [AddCommGroup V] [Module ℝ V]
+    [TopologicalSpace V] (l₀ l₁ : V →L[ℝ] ℝ) (t : ℕ) :
+    quasiHyperbolicPiecewiseFunctional l₀ l₁ t = if t = 0 then l₀ else l₁ := by rfl
+
+/-- Piecewise quasi-hyperbolic acceptance characterization (`wheeler28.tex:451-455`): if `l₀`
+represents present (`t = 0`) acceptance and `l₁` represents future (`t > 0`) acceptance, then
+`quasiHyperbolicPiecewiseFunctional l₀ l₁ t (u (D_Q(t) * x)) ≥ 0` characterizes the period-`t`
+acceptance set `{x | 0 ≤ u (D_Q(t) * x)}`. -/
+theorem quasiHyperbolicPiecewiseFunctional_nonneg_iff {V : Type*} [AddCommGroup V] [Module ℝ V]
+    [TopologicalSpace V] [Preorder V] [Zero V] {u : ℝ → V} {β δ : ℝ}
+    {l₀ l₁ : V →L[ℝ] ℝ}
+    (hl₀ : ∀ x : ℝ, x ∈ acceptanceSet (fun y ↦ u (quasiHyperbolicDiscount β δ 0 * y)) ↔
+      0 ≤ l₀ (u (quasiHyperbolicDiscount β δ 0 * x)))
+    (hl₁ : ∀ t : ℕ, 0 < t →
+      ∀ x : ℝ, x ∈ acceptanceSet (fun y ↦ u (quasiHyperbolicDiscount β δ t * y)) ↔
+        0 ≤ l₁ (u (quasiHyperbolicDiscount β δ t * x)))
+    (t : ℕ) (x : ℝ) :
+    x ∈ acceptanceSet (fun y ↦ u (quasiHyperbolicDiscount β δ t * y)) ↔
+      0 ≤ quasiHyperbolicPiecewiseFunctional l₀ l₁ t (u (quasiHyperbolicDiscount β δ t * x)) := by
+  by_cases ht : t = 0
+  · subst ht
+    simpa [quasiHyperbolicPiecewiseFunctional] using hl₀ x
+  · have htpos : 0 < t := Nat.pos_of_ne_zero ht
+    simpa [quasiHyperbolicPiecewiseFunctional, ht] using hl₁ t htpos x
+
+/-- Example 6.2 (Commitment Savings, `wheeler28.tex:403-429`): with `β = 0.7`, `δ = 0.95`, and
+`u(x) = √x`, the household prefers `$100` immediately over `$120` in 1 month (Plan A), but reverses
+preference when both payoffs are shifted by 12 months to favor `$120` in 13 months over `$100` in
+12 months (Plan B). -/
 theorem example_quasiHyperbolic_commitment_savings :
     let u : ℝ → ℝ := Real.sqrt
     let β : ℝ := 7 / 10
@@ -309,8 +366,13 @@ end QuasiHyperbolicDiscounting
 section GeneralizedHyperbolicDiscounting
 
 /-- Generalized hyperbolic discount function `D_G(t) = (1 + k * t) ^ (-p)` (Section 6.3). -/
+@[nolint defsWithUnderscore]
 noncomputable def generalizedHyperbolicDiscount (k p t : ℝ) : ℝ :=
   (1 + k * t) ^ (-p)
+
+/-- Definitional equality for `generalizedHyperbolicDiscount`. -/
+lemma generalizedHyperbolicDiscount_def (k p t : ℝ) :
+    generalizedHyperbolicDiscount k p t = (1 + k * t) ^ (-p) := by rfl
 
 /-- Positivity of generalized hyperbolic discounting for `k > 0` and `t ≥ 0`. -/
 theorem generalizedHyperbolicDiscount_pos {k t : ℝ} (hk : 0 < k) (ht : 0 ≤ t) (p : ℝ) :
@@ -353,9 +415,10 @@ theorem strictMono_generalizedHyperbolic_effective {V : Type*} [Preorder V] {u :
     StrictMono (fun x ↦ effectiveUtility u (generalizedHyperbolicDiscount k p) x t) :=
   strictMono_effectiveUtility_of_pos hu (generalizedHyperbolicDiscount_pos hk ht p)
 
-/-- Example 4 (Investment Choice, Section 6.3): with `k = 0.2` and `u(x) = x`, patient
-preferences (`p = 0.5`) favor Option B (`$110K` at `t = 2`, `$150K` at `t = 4`) over Option A
-(`$100K` at `t = 0`, `$120K` at `t = 5`), whereas impatient preferences (`p = 2`) favor Option A. -/
+/-- Example 6.3 (Investment Choice, `wheeler28.tex:476-518`): with `k = 0.2` and `u(x) = x`,
+patient preferences (`p = 0.5`) favor Option B (`$110K` at `t = 2`, `$150K` at `t = 4`) over
+Option A (`$100K` at `t = 0`, `$120K` at `t = 5`), whereas impatient preferences (`p = 2`) favor
+Option A. -/
 theorem example_generalizedHyperbolic_investment_choice :
     let k : ℝ := 1 / 5
     (100 + 120 * generalizedHyperbolicDiscount k (1 / 2) 5 <
@@ -415,13 +478,23 @@ end GeneralizedHyperbolicDiscounting
 section ScaleDependentDiscounting
 
 /-- Scale-dependent discount factor `D_S(t, x) = D(t) ^ η(x)`
-(`\label{sec:scale-dependent-discounting}`, Section 6.4). -/
+(`wheeler28.tex:553-556`, Section 6.4). -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleDependentDiscount (D : ℝ → ℝ) (η : ℝ → ℝ) (t x : ℝ) : ℝ :=
   D t ^ η x
 
+/-- Definitional equality for `scaleDependentDiscount`. -/
+lemma scaleDependentDiscount_def (D : ℝ → ℝ) (η : ℝ → ℝ) (t x : ℝ) :
+    scaleDependentDiscount D η t x = D t ^ η x := by rfl
+
 /-- Effective discounted reward `x ↦ D(t) ^ η(x) * x` under scale-dependent discounting. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleDependentEffectiveReward (D : ℝ → ℝ) (η : ℝ → ℝ) (t x : ℝ) : ℝ :=
   scaleDependentDiscount D η t x * x
+
+/-- Definitional equality for `scaleDependentEffectiveReward`. -/
+lemma scaleDependentEffectiveReward_def (D : ℝ → ℝ) (η : ℝ → ℝ) (t x : ℝ) :
+    scaleDependentEffectiveReward D η t x = scaleDependentDiscount D η t x * x := by rfl
 
 /-- Derivative formula for `x ↦ D(t) ^ η(x) * x` (`D(t) > 0`):
 `d/dx [D(t) ^ η(x) * x] = D(t) ^ η(x) * (1 + η'(x) * x * log(D(t)))`. -/
@@ -438,9 +511,9 @@ theorem hasDerivAt_scaleDependentEffectiveReward {D η : ℝ → ℝ} {t x dη :
   · dsimp only [id_eq]
     ring
 
-/-- Monotonicity criterion for scale-dependent discounting (Section 6.4): if `D(t) > 0` and
-`1 + η'(x) * x * log(D(t)) > 0` for all `x > 0`, then `x ↦ D(t) ^ η(x) * x` is strictly
-increasing on `(0, ∞)`. -/
+/-- Monotonicity criterion for scale-dependent discounting (`wheeler28.tex:558-561`, Section 6.4):
+if `D(t) > 0` and `1 + η'(x) * x * log(D(t)) > 0` for all `x > 0`, then `x ↦ D(t) ^ η(x) * x` is
+strictly increasing on `(0, ∞)`. -/
 theorem strictMonoOn_scaleDependentEffectiveReward_of_deriv_pos {D η η' : ℝ → ℝ} {t : ℝ}
     (hD : 0 < D t) (hη : ∀ x ∈ Ioi (0 : ℝ), HasDerivAt η (η' x) x)
     (hcrit : ∀ x ∈ Ioi (0 : ℝ), 0 < 1 + η' x * x * Real.log (D t)) :
@@ -453,10 +526,14 @@ theorem strictMonoOn_scaleDependentEffectiveReward_of_deriv_pos {D η η' : ℝ 
     rw [(hasDerivAt_scaleDependentEffectiveReward hD (hη x hx)).deriv]
     exact mul_pos (Real.rpow_pos_of_pos hD _) (hcrit x hx)
 
-/-- Inverse-logarithmic scaling function `η(x) = 1 / log x` for `x > 1` (Example 5,
-Section 6.4). -/
+/-- Inverse-logarithmic scaling function `η(x) = 1 / log x` for `x > 1` (Example 6.4,
+`wheeler28.tex:578`). -/
+@[nolint defsWithUnderscore]
 noncomputable def invLogScaling (x : ℝ) : ℝ :=
   1 / Real.log x
+
+/-- Definitional equality for `invLogScaling`. -/
+lemma invLogScaling_def (x : ℝ) : invLogScaling x = 1 / Real.log x := by rfl
 
 /-- For exponential base discounting `D(t) = exp(-t)` (`t ≥ 0`) and `η(x) = 1 / log x`, the
 derivative criterion `1 + η'(x) * x * log(D(t)) = 1 + t / (log x)^2 > 0` holds on `(1, ∞)`, so
@@ -505,10 +582,10 @@ theorem strictMonoOn_invLogScaleDependent_of_nonneg {t : ℝ} (ht : 0 ≤ t) :
       positivity
     exact mul_pos (Real.rpow_pos_of_pos hD _) hcrit
 
-/-- Example 5 (Magnitude Effect, Section 6.4): under `D_S(t, x) = exp(-t / log x)` and linear
-utility `u(x) = x`, Choice B (`$1000` at `t = 0` vs `$1500` at `t = 1`) favors the larger delayed
-reward `1000 < 1500 * exp(-1 / log 1500)`, small-scale Choice A' (`$3` vs `$4.50`) exhibits the
-reverse preference `4.5 * exp(-1 / log 4.5) < 3`, and at `(10, 15)` the exact inequality is
+/-- Example 6.4 (Magnitude Effect, `wheeler28.tex:564-594`): under `D_S(t, x) = exp(-t / log x)`
+and linear utility `u(x) = x`, Choice B (`$1000` at `t = 0` vs `$1500` at `t = 1`) favors the larger
+delayed reward `1000 < 1500 * exp(-1 / log 1500)`, small-scale Choice A' (`$3` vs `$4.50`) exhibits
+the reverse preference `4.5 * exp(-1 / log 4.5) < 3`, and at `(10, 15)` the exact inequality is
 `10 < 15 * exp(-1 / log 15)`. -/
 theorem example_scaleDependent_magnitude_effect :
     let v : ℝ → ℝ → ℝ := fun x t ↦ x * Real.exp (-t / Real.log x)
@@ -598,9 +675,14 @@ end ScaleDependentDiscounting
 section StateDependentDiscounting
 
 /-- State-dependent discount factor `D_W(t, s) = exp(-r(s) * t)`
-(`\label{sec:state-dependent-discounting}`, Section 6.5). -/
+(`wheeler28.tex:621-625`, Section 6.5). -/
+@[nolint defsWithUnderscore]
 noncomputable def stateDependentDiscount {S : Type*} (r : S → ℝ) (t : ℝ) (s : S) : ℝ :=
   Real.exp (-r s * t)
+
+/-- Definitional equality for `stateDependentDiscount`. -/
+lemma stateDependentDiscount_def {S : Type*} (r : S → ℝ) (t : ℝ) (s : S) :
+    stateDependentDiscount r t s = Real.exp (-r s * t) := by rfl
 
 /-- Positivity of state-dependent discounting in every state `s`. -/
 theorem stateDependentDiscount_pos {S : Type*} (r : S → ℝ) (t : ℝ) (s : S) :
@@ -621,9 +703,9 @@ theorem stateDependent_decreasing_in_rate {S : Type*} {r : S → ℝ} {s₁ s₂
   refine mul_lt_mul_of_pos_right (Real.exp_lt_exp.mpr ?_) hx
   nlinarith
 
-/-- Example 6 (Business Cycle, Section 6.5): with `r(s₁) = 0.05` (expansion) and `r(s₂) = 0.15`
-(recession), `$1000` maintenance payments at years `1, 3, 5` have strictly lower present value in
-recession than in expansion and decay strictly over time in both regimes. -/
+/-- Example 6.5 (Business Cycle, `wheeler28.tex:633-656`): with `r(s₁) = 0.05` (expansion) and
+`r(s₂) = 0.15` (recession), `$1000` maintenance payments at years `1, 3, 5` have strictly lower
+present value in recession than in expansion and decay strictly over time in both regimes. -/
 theorem example_stateDependent_business_cycle :
     let r : Bool → ℝ := fun s ↦ if s then 3 / 20 else 1 / 20
     (stateDependentDiscount r 1 true * 1000 < stateDependentDiscount r 1 false * 1000) ∧
@@ -640,9 +722,14 @@ end StateDependentDiscounting
 section HybridDiscounting
 
 /-- Hybrid discount function `D_hyb(t) = λ * D₁(t) + (1 - λ) * D₂(t)`
-(`\label{sec:hybrid-discounting}`, Section 6.6). -/
+(`wheeler28.tex:687-691`, Section 6.6). -/
+@[nolint defsWithUnderscore]
 def hybridDiscount (D₁ D₂ : ℝ → ℝ) (lam t : ℝ) : ℝ :=
   lam * D₁ t + (1 - lam) * D₂ t
+
+/-- Definitional equality for `hybridDiscount`. -/
+lemma hybridDiscount_def (D₁ D₂ : ℝ → ℝ) (lam t : ℝ) :
+    hybridDiscount D₁ D₂ lam t = lam * D₁ t + (1 - lam) * D₂ t := by rfl
 
 /-- Convex combination of positive discount functions remains strictly positive for `λ ∈ [0, 1]`. -/
 theorem hybridDiscount_pos {D₁ D₂ : ℝ → ℝ} {t lam : ℝ} (hD₁ : 0 < D₁ t) (hD₂ : 0 < D₂ t)
@@ -663,10 +750,11 @@ theorem strictMono_hybrid_effective {V : Type*} [Preorder V] {u : ℝ → V} (hu
     StrictMono (fun x ↦ effectiveUtility u (hybridDiscount D₁ D₂ lam) x t) :=
   strictMono_effectiveUtility_of_pos hu (hybridDiscount_pos hD₁ hD₂ hlam₀ hlam₁)
 
-/-- Example 7 (Mixed Time Preference, Section 6.6): mixing exponential `D₁(t) = exp(-0.5 * t)` and
-hyperbolic `D₂(t) = 1 / (1 + t)` with weight `λ = 0.5` and linear utility `u(x) = x` yields
-immediate preference for `$1000` at `t = 0` over `$1500` at `t = 1` (Scenario A), but reverses
-preference to favor `$1500` at `t = 11` over `$1000` at `t = 10` (Scenario B). -/
+/-- Example 6.6 (Mixed Time Preference, `wheeler28.tex:698-742`): mixing exponential
+`D₁(t) = exp(-0.5 * t)` and hyperbolic `D₂(t) = 1 / (1 + t)` with weight `λ = 0.5` and linear
+utility `u(x) = x` yields immediate preference for `$1000` at `t = 0` over `$1500` at `t = 1`
+(Scenario A), but reverses preference to favor `$1500` at `t = 11` over `$1000` at `t = 10`
+(Scenario B). -/
 theorem example_hybrid_mixed_time_preference :
     let D₁ : ℝ → ℝ := exponentialDiscount (1 / 2)
     let D₂ : ℝ → ℝ := hyperbolicDiscount 1
@@ -699,8 +787,8 @@ theorem example_hybrid_mixed_time_preference :
     have hexp11 : 0 < Real.exp (-(1 / 2 : ℝ) * 11) := Real.exp_pos _
     linarith
 
-/-- Remark 1 (Failure of Time-Translation Invariance, Section 6.6): for every `k > 0`, hyperbolic
-discounting `D_H(t) = 1 / (1 + k * t)` fails time-translation invariance. -/
+/-- Remark 6.1 (Failure of Time-Translation Invariance, `wheeler28.tex:780-781`): for every
+`k > 0`, hyperbolic discounting `D_H(t) = 1 / (1 + k * t)` fails time-translation invariance. -/
 theorem not_timeTranslationInvariant_hyperbolic {k : ℝ} (hk : 0 < k) :
     ¬ IsTimeTranslationInvariant (hyperbolicDiscount k) := by
   intro hinv
@@ -711,9 +799,9 @@ theorem not_timeTranslationInvariant_hyperbolic {k : ℝ} (hk : 0 < k) :
   rw [div_mul_div_comm, one_mul, div_eq_div_iff h2.ne' (mul_pos h1 h1).ne'] at h
   nlinarith
 
-/-- Remark 1 (Failure of Time-Translation Invariance, Section 6.6): for every `k > 0` and `p > 0`,
-generalized hyperbolic discounting `D_G(t) = (1 + k * t) ^ (-p)` fails time-translation
-invariance. -/
+/-- Remark 6.1 (Failure of Time-Translation Invariance, `wheeler28.tex:780-781`): for every
+`k > 0` and `p > 0`, generalized hyperbolic discounting `D_G(t) = (1 + k * t) ^ (-p)` fails
+time-translation invariance. -/
 theorem not_timeTranslationInvariant_generalizedHyperbolic {k p : ℝ} (hk : 0 < k) (hp : 0 < p) :
     ¬ IsTimeTranslationInvariant (generalizedHyperbolicDiscount k p) := by
   intro hinv

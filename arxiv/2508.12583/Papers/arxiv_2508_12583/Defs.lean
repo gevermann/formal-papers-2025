@@ -43,9 +43,12 @@ and quadratic Lyapunov functions.
   embedding into single-population `GameTheory.replicatorVecField`.
 - `Papers.arxiv_2508_12583.IsInteriorEquilibrium`,
   `Papers.arxiv_2508_12583.IsInteriorEquilibrium.isMixedNashEquilibrium`,
-  `Papers.arxiv_2508_12583.IsInteriorEquilibrium.isSaddlePointOn_neg_matrixBilinearPayoff`:
-  interior mixed strategy equilibrium satisfying the indifference equations for `(A, B)`, and
-  equivalence to `GameTheory.IsMixedNashEquilibrium` and `GameTheory.IsSaddlePointOn`.
+  `Papers.arxiv_2508_12583.IsInteriorEquilibrium.isSaddlePointOn_neg_matrixBilinearPayoff`,
+  `Papers.arxiv_2508_12583.isInteriorEquilibrium_iff_isMixedNashEquilibrium`,
+  `Papers.arxiv_2508_12583.isInteriorEquilibrium_iff_isSaddlePointOn_neg_matrixBilinearPayoff`:
+  interior mixed strategy equilibrium satisfying the indifference equations for `(A, B)`, forward
+  implications, and full equivalence on the strict interior to `GameTheory.IsMixedNashEquilibrium`
+  and `IsSaddlePointOn`.
 - `Papers.arxiv_2508_12583.controlledReplicatorVecField₁`,
   `Papers.arxiv_2508_12583.controlledReplicatorVecField₂` (with
   `controlledReplicatorVecField₁_def`, `controlledReplicatorVecField₂_def`): controlled replicator
@@ -80,7 +83,7 @@ exact parenthesized replicator drift so that cancellation yields `closedLoopVecF
 
 namespace Papers.arxiv_2508_12583
 
-@[expose] public section
+public section
 
 open Matrix GameTheory InformationTheory
 
@@ -90,6 +93,7 @@ variable {ι₁ ι₂ : Type*}
 
 /-- Block payoff matrix on `ι₁ ⊕ ι₂` embedding a two-population bimatrix game `(A, B)` into a
 symmetric single-population payoff matrix. -/
+@[expose, nolint defsWithUnderscore]
 def blockPayoffMatrix (A : Matrix ι₁ ι₂ ℝ) (B : Matrix ι₂ ι₁ ℝ) :
     Matrix (ι₁ ⊕ ι₂) (ι₁ ⊕ ι₂) ℝ :=
   Matrix.of fun p q ↦ match p, q with
@@ -120,6 +124,7 @@ theorem blockPayoffMatrix_inr_inr (A : Matrix ι₁ ι₂ ℝ) (B : Matrix ι₂
     blockPayoffMatrix A B (Sum.inr j) (Sum.inr j') = 0 := rfl
 
 /-- Closed-loop linearized vector field `-k_i (x_i - x_i^*)` for player 1 (Eq. (15)). -/
+@[expose, nolint defsWithUnderscore]
 def closedLoopVecField₁ (xStar : ι₁ → ℝ) (k : ι₁ → ℝ) (x : ι₁ → ℝ) (i : ι₁) : ℝ :=
   -k i * (x i - xStar i)
 
@@ -131,6 +136,7 @@ theorem closedLoopVecField₁_apply (xStar : ι₁ → ℝ) (k : ι₁ → ℝ) 
     closedLoopVecField₁ xStar k x i = -k i * (x i - xStar i) := rfl
 
 /-- Closed-loop linearized vector field `-c_j (y_j - y_j^*)` for player 2 (Eq. (15)). -/
+@[expose, nolint defsWithUnderscore]
 def closedLoopVecField₂ (yStar : ι₂ → ℝ) (c : ι₂ → ℝ) (y : ι₂ → ℝ) (j : ι₂) : ℝ :=
   -c j * (y j - yStar j)
 
@@ -148,6 +154,7 @@ section CoreDefs
 variable {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
 
 /-- Excess payoff `(A y)_i - xᵀ A y` of pure strategy `i` over mixed strategy `x` for player 1. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bimatrixPayoffDiff₁ (A : Matrix ι₁ ι₂ ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ)
     (i : ι₁) : ℝ :=
   A.mulVec y i - dotProduct x (A.mulVec y)
@@ -160,6 +167,7 @@ theorem bimatrixPayoffDiff₁_apply (A : Matrix ι₁ ι₂ ℝ) (x : ι₁ → 
     bimatrixPayoffDiff₁ A x y i = A.mulVec y i - dotProduct x (A.mulVec y) := rfl
 
 /-- Excess payoff `(B x)_j - yᵀ B x` of pure strategy `j` over mixed strategy `y` for player 2. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bimatrixPayoffDiff₂ (B : Matrix ι₂ ι₁ ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ)
     (j : ι₂) : ℝ :=
   B.mulVec x j - dotProduct y (B.mulVec x)
@@ -172,8 +180,9 @@ theorem bimatrixPayoffDiff₂_apply (B : Matrix ι₂ ι₁ ℝ) (x : ι₁ → 
     bimatrixPayoffDiff₂ B x y j = B.mulVec x j - dotProduct y (B.mulVec x) := rfl
 
 /-- Two-population replicator vector field `x_i ((A y)_i - xᵀ A y)` for player 1. -/
-noncomputable def bimatrixReplicatorVecField₁ (A : Matrix ι₁ ι₂ ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ)
-    (i : ι₁) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def bimatrixReplicatorVecField₁ (A : Matrix ι₁ ι₂ ℝ) (x : ι₁ → ℝ)
+    (y : ι₂ → ℝ) (i : ι₁) : ℝ :=
   x i * bimatrixPayoffDiff₁ A x y i
 
 lemma bimatrixReplicatorVecField₁_def (A : Matrix ι₁ ι₂ ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
@@ -185,8 +194,9 @@ theorem bimatrixReplicatorVecField₁_apply (A : Matrix ι₁ ι₂ ℝ) (x : ι
     bimatrixReplicatorVecField₁ A x y i = x i * (A.mulVec y i - dotProduct x (A.mulVec y)) := rfl
 
 /-- Two-population replicator vector field `y_j ((B x)_j - yᵀ B x)` for player 2. -/
-noncomputable def bimatrixReplicatorVecField₂ (B : Matrix ι₂ ι₁ ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ)
-    (j : ι₂) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def bimatrixReplicatorVecField₂ (B : Matrix ι₂ ι₁ ℝ) (x : ι₁ → ℝ)
+    (y : ι₂ → ℝ) (j : ι₂) : ℝ :=
   y j * bimatrixPayoffDiff₂ B x y j
 
 lemma bimatrixReplicatorVecField₂_def (B : Matrix ι₂ ι₁ ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
@@ -300,6 +310,7 @@ theorem four_mul_replicatorVecField_blockPayoff_zeroSum_inr (A : Matrix ι₁ ι
 
 /-- Interior mixed equilibrium criterion (Equations (6)–(7)): `(xStar, yStar)` lies in the
 strict interior of `simplexSet ι₁ × simplexSet ι₂` and equalizes every pure-strategy payoff. -/
+@[expose, nolint defsWithUnderscore]
 def IsInteriorEquilibrium (A : Matrix ι₁ ι₂ ℝ) (B : Matrix ι₂ ι₁ ℝ)
     (xStar : ι₁ → ℝ) (yStar : ι₂ → ℝ) : Prop :=
   xStar ∈ GameTheory.simplexSet ι₁ ∧
@@ -357,6 +368,7 @@ theorem bimatrixReplicatorVecField_pi_single [DecidableEq ι₁] [DecidableEq ι
 
 /-- Converts a simplex vector `x ∈ GameTheory.simplexSet ι` into a canonical
 `Convexity.StdSimplex ℝ ι`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def simplexSetToStdSimplex {ι : Type*} [Fintype ι] {x : ι → ℝ}
     (hx : x ∈ GameTheory.simplexSet ι) : Convexity.StdSimplex ℝ ι where
   weights := Finsupp.equivFunOnFinite.symm x
@@ -371,6 +383,7 @@ theorem simplexSetToStdSimplex_weights_apply {ι : Type*} [Fintype ι] {x : ι �
     (simplexSetToStdSimplex hx).weights i = x i := rfl
 
 /-- Controlled replicator vector field `x_i ((A y)_i - xᵀ A y) + u_i` for player 1 (Eq. (9)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def controlledReplicatorVecField₁ (A : Matrix ι₁ ι₂ ℝ)
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) (u : ι₁ → ℝ) (i : ι₁) : ℝ :=
   bimatrixReplicatorVecField₁ A x y i + u i
@@ -387,6 +400,7 @@ theorem controlledReplicatorVecField₁_apply (A : Matrix ι₁ ι₂ ℝ)
       x i * (A.mulVec y i - dotProduct x (A.mulVec y)) + u i := rfl
 
 /-- Controlled replicator vector field `y_j ((B x)_j - yᵀ B x) + v_j` for player 2 (Eq. (10)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def controlledReplicatorVecField₂ (B : Matrix ι₂ ι₁ ℝ)
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) (v : ι₂ → ℝ) (j : ι₂) : ℝ :=
   bimatrixReplicatorVecField₂ B x y j + v j
@@ -404,6 +418,7 @@ theorem controlledReplicatorVecField₂_apply (B : Matrix ι₂ ι₁ ℝ)
 
 /-- Feedback-linearizing control law `-x_i ((A y)_i - xᵀ A y) - k_i (x_i - x_i^*)` for player 1
 (corrected Eq. (14)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def flControl₁ (A : Matrix ι₁ ι₂ ℝ) (xStar : ι₁ → ℝ) (k : ι₁ → ℝ)
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) (i : ι₁) : ℝ :=
   -bimatrixReplicatorVecField₁ A x y i - k i * (x i - xStar i)
@@ -421,6 +436,7 @@ theorem flControl₁_apply (A : Matrix ι₁ ι₂ ℝ) (xStar : ι₁ → ℝ) 
 
 /-- Feedback-linearizing control law `-y_j ((B x)_j - yᵀ B x) - c_j (y_j - y_j^*)` for player 2
 (corrected Eq. (14)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def flControl₂ (B : Matrix ι₂ ι₁ ℝ) (yStar : ι₂ → ℝ) (c : ι₂ → ℝ)
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) (j : ι₂) : ℝ :=
   -bimatrixReplicatorVecField₂ B x y j - c j * (y j - yStar j)
@@ -458,7 +474,9 @@ theorem controlledReplicatorVecField₂_flControl₂ (B : Matrix ι₂ ι₁ ℝ
 
 /-- Kullback–Leibler divergence Lyapunov candidate (Equation (8)):
 `V(x, y) = D_KL(x^* ‖ x) + D_KL(y^* ‖ y)`. -/
-noncomputable def klLyapunov (xStar : ι₁ → ℝ) (yStar : ι₂ → ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def klLyapunov (xStar : ι₁ → ℝ) (yStar : ι₂ → ℝ)
+    (x : ι₁ → ℝ) (y : ι₂ → ℝ) : ℝ :=
   InformationTheory.discreteKLDiv xStar x + InformationTheory.discreteKLDiv yStar y
 
 lemma klLyapunov_def (xStar : ι₁ → ℝ) (yStar : ι₂ → ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ) :
@@ -472,6 +490,7 @@ theorem klLyapunov_apply (xStar : ι₁ → ℝ) (yStar : ι₂ → ℝ) (x : ι
 
 /-- Quadratic Lyapunov candidate (Section 6, Proof 2):
 `V_2(x, y) = ∑_i (1/2)(x_i - x_i^*)^2 + ∑_j (1/2)(y_j - y_j^*)^2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadLyapunov (xStar : ι₁ → ℝ) (yStar : ι₂ → ℝ)
     (x : ι₁ → ℝ) (y : ι₂ → ℝ) : ℝ :=
   (∑ i : ι₁, (1 / 2 : ℝ) * (x i - xStar i) ^ 2) +
@@ -490,6 +509,7 @@ theorem quadLyapunov_apply (xStar : ι₁ → ℝ) (yStar : ι₂ → ℝ) (x : 
 
 /-- Lie derivative of `quadLyapunov` along the closed-loop linearized dynamics (Eq. (15)):
 `-∑_i k_i (x_i - x_i^*)^2 - ∑_j c_j (y_j - y_j^*)^2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadLyapunovLieDeriv (xStar : ι₁ → ℝ) (yStar : ι₂ → ℝ)
     (k : ι₁ → ℝ) (c : ι₂ → ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ) : ℝ :=
   -(∑ i : ι₁, k i * (x i - xStar i) ^ 2) - (∑ j : ι₂, c j * (y j - yStar j) ^ 2)
@@ -514,12 +534,14 @@ variable {ι₁ ι₂ : Type u}
 
 /-- Two-player action type family indexed by `Bool` (`true ↦ ι₁` for player 1, `false ↦ ι₂`
 for player 2). -/
+@[nolint defsWithUnderscore]
 abbrev twoPlayerSpace (ι₁ ι₂ : Type u) : Bool → Type u
   | true => ι₁
   | false => ι₂
 
 /-- Two-player normal-form payoff function associated with payoff matrices `A` for player 1
 (`true`) and `B` for player 2 (`false`). -/
+@[expose, nolint defsWithUnderscore]
 def twoPlayerMatrixPayoff (A : Matrix ι₁ ι₂ ℝ) (B : Matrix ι₂ ι₁ ℝ) :
     Bool → (∀ b : Bool, twoPlayerSpace ι₁ ι₂ b) → ℝ
   | true, a => A (a true) (a false)
@@ -543,12 +565,14 @@ theorem twoPlayerMatrixPayoff_false (A : Matrix ι₁ ι₂ ℝ) (B : Matrix ι�
 variable [Fintype ι₁] [Fintype ι₂]
 
 /-- Componentwise `Fintype` instance for `twoPlayerSpace ι₁ ι₂`. -/
+@[nolint defsWithUnderscore]
 local instance instFintypeTwoPlayerSpace : ∀ b : Bool, Fintype (twoPlayerSpace ι₁ ι₂ b)
   | true => inferInstanceAs (Fintype ι₁)
   | false => inferInstanceAs (Fintype ι₂)
 
 /-- Bundle a pair `(x, y)` in `simplexSet ι₁ × simplexSet ι₂` as a two-player mixed strategy
 profile `∀ b : Bool, Convexity.StdSimplex ℝ (twoPlayerSpace ι₁ ι₂ b)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def twoPlayerMixedProfile {x : ι₁ → ℝ} {y : ι₂ → ℝ}
     (hx : x ∈ GameTheory.simplexSet ι₁) (hy : y ∈ GameTheory.simplexSet ι₂) :
     ∀ b : Bool, Convexity.StdSimplex ℝ (twoPlayerSpace ι₁ ι₂ b)
@@ -706,6 +730,95 @@ theorem IsInteriorEquilibrium.isSaddlePointOn_neg_matrixBilinearPayoff {A : Matr
       Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
   linarith
+
+/-- On the strict interior of `simplexSet ι₁ × simplexSet ι₂`,
+`IsInteriorEquilibrium A B xStar yStar` is equivalent to
+`GameTheory.IsMixedNashEquilibrium (twoPlayerMatrixPayoff A B) (twoPlayerMixedProfile hx hy)`
+(Equations (6)–(7)). -/
+theorem isInteriorEquilibrium_iff_isMixedNashEquilibrium
+    {A : Matrix ι₁ ι₂ ℝ} {B : Matrix ι₂ ι₁ ℝ}
+    {xStar : ι₁ → ℝ} {yStar : ι₂ → ℝ}
+    (hx : xStar ∈ GameTheory.simplexSet ι₁) (hy : yStar ∈ GameTheory.simplexSet ι₂)
+    (hx_pos : ∀ i : ι₁, 0 < xStar i) (hy_pos : ∀ j : ι₂, 0 < yStar j) :
+    IsInteriorEquilibrium A B xStar yStar ↔
+      GameTheory.IsMixedNashEquilibrium (twoPlayerMatrixPayoff A B)
+        (twoPlayerMixedProfile hx hy) := by
+  classical
+  refine ⟨fun h ↦ h.isMixedNashEquilibrium, fun hne ↦ ?_⟩
+  refine ⟨hx, hy, hx_pos, hy_pos, fun i ↦ ?_, fun j ↦ ?_⟩
+  · have hi := hne.mixedPayoff_update_single_eq_of_pos (i := true) (a := i)
+      (by simpa [twoPlayerMixedProfile_true, simplexSetToStdSimplex_weights_apply] using hx_pos i)
+    rw [mixedPayoff_twoPlayerMatrixPayoff_true, mixedPayoff_twoPlayerMatrixPayoff_true] at hi
+    simp only [Function.update_self, Function.update_of_ne (by decide : false ≠ true),
+      twoPlayerMixedProfile_true, twoPlayerMixedProfile_false,
+      simplexSetToStdSimplex_weights_apply, Convexity.StdSimplex.weights_single,
+      Finsupp.single_apply, dotProduct, ite_mul, one_mul, zero_mul,
+      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at hi
+    simpa [dotProduct] using hi
+  · have hj := hne.mixedPayoff_update_single_eq_of_pos (i := false) (a := j)
+      (by simpa [twoPlayerMixedProfile_false, simplexSetToStdSimplex_weights_apply] using hy_pos j)
+    rw [mixedPayoff_twoPlayerMatrixPayoff_false, mixedPayoff_twoPlayerMatrixPayoff_false] at hj
+    simp only [Function.update_self, Function.update_of_ne (by decide : true ≠ false),
+      twoPlayerMixedProfile_true, twoPlayerMixedProfile_false,
+      simplexSetToStdSimplex_weights_apply, Convexity.StdSimplex.weights_single,
+      Finsupp.single_apply, dotProduct, ite_mul, one_mul, zero_mul,
+      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at hj
+    simpa [dotProduct] using hj
+
+/-- On the strict interior of `simplexSet ι₁ × simplexSet ι₂` for a zero-sum game `(A, -Aᵀ)`,
+`IsInteriorEquilibrium A (-Aᵀ) xStar yStar` is equivalent to
+`IsSaddlePointOn Set.univ Set.univ (GameTheory.matrixBilinearPayoff fun i j ↦ -A i j)
+(simplexSetToStdSimplex hx) (simplexSetToStdSimplex hy)`. -/
+theorem isInteriorEquilibrium_iff_isSaddlePointOn_neg_matrixBilinearPayoff
+    {A : Matrix ι₁ ι₂ ℝ} {xStar : ι₁ → ℝ} {yStar : ι₂ → ℝ}
+    (hx : xStar ∈ GameTheory.simplexSet ι₁) (hy : yStar ∈ GameTheory.simplexSet ι₂)
+    (hx_pos : ∀ i : ι₁, 0 < xStar i) (hy_pos : ∀ j : ι₂, 0 < yStar j) :
+    IsInteriorEquilibrium A (-Aᵀ) xStar yStar ↔
+      IsSaddlePointOn Set.univ Set.univ (GameTheory.matrixBilinearPayoff fun i j ↦ -A i j)
+        (simplexSetToStdSimplex hx) (simplexSetToStdSimplex hy) := by
+  classical
+  refine ⟨fun h ↦ h.isSaddlePointOn_neg_matrixBilinearPayoff, fun hs ↦ ?_⟩
+  refine (isInteriorEquilibrium_iff_isMixedNashEquilibrium hx hy hx_pos hy_pos).mpr ?_
+  rw [GameTheory.isMixedNashEquilibrium_iff, Bool.forall_bool]
+  refine ⟨fun q ↦ ?_, fun p ↦ ?_⟩
+  · rw [mixedPayoff_twoPlayerMatrixPayoff_false, mixedPayoff_twoPlayerMatrixPayoff_false]
+    simp only [Function.update_self, Function.update_of_ne (by decide : true ≠ false),
+      twoPlayerMixedProfile_true, twoPlayerMixedProfile_false,
+      simplexSetToStdSimplex_weights_apply]
+    have hq := hs (simplexSetToStdSimplex hx) (Set.mem_univ _) q (Set.mem_univ _)
+    simp only [GameTheory.matrixBilinearPayoff_apply, simplexSetToStdSimplex_weights_apply] at hq
+    have h_xq : ∑ i : ι₁, ∑ j : ι₂, xStar i * (-A i j) * q.weights j =
+        dotProduct (fun j ↦ q.weights j) ((-Aᵀ).mulVec xStar) := by
+      rw [Finset.sum_comm]
+      simp only [dotProduct, Matrix.mulVec, Matrix.neg_apply, Matrix.transpose_apply,
+        Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
+    have h_xy : ∑ i : ι₁, ∑ j : ι₂, xStar i * (-A i j) * yStar j =
+        dotProduct yStar ((-Aᵀ).mulVec xStar) := by
+      rw [Finset.sum_comm]
+      simp only [dotProduct, Matrix.mulVec, Matrix.neg_apply, Matrix.transpose_apply,
+        Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
+    linarith
+  · rw [mixedPayoff_twoPlayerMatrixPayoff_true, mixedPayoff_twoPlayerMatrixPayoff_true]
+    simp only [Function.update_self, Function.update_of_ne (by decide : false ≠ true),
+      twoPlayerMixedProfile_true, twoPlayerMixedProfile_false,
+      simplexSetToStdSimplex_weights_apply]
+    have hp := hs p (Set.mem_univ _) (simplexSetToStdSimplex hy) (Set.mem_univ _)
+    simp only [GameTheory.matrixBilinearPayoff_apply, simplexSetToStdSimplex_weights_apply] at hp
+    have h_py : ∑ i : ι₁, ∑ j : ι₂, p.weights i * (-A i j) * yStar j =
+        -dotProduct (fun i ↦ p.weights i) (A.mulVec yStar) := by
+      simp only [dotProduct, Matrix.mulVec, neg_mul, mul_neg, Finset.sum_neg_distrib,
+        Finset.mul_sum]
+      congr 1
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+    have h_xy : ∑ i : ι₁, ∑ j : ι₂, xStar i * (-A i j) * yStar j =
+        -dotProduct xStar (A.mulVec yStar) := by
+      simp only [dotProduct, Matrix.mulVec, neg_mul, mul_neg, Finset.sum_neg_distrib,
+        Finset.mul_sum]
+      congr 1
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+    linarith
 
 end SameUniverseGame
 

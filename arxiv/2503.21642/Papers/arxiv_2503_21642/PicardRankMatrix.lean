@@ -44,10 +44,10 @@ index witness, the `g = 2` formula, and pair-subspace / period-degree lower boun
   `picardNumber_ereal_ge`.
 
 ## Source correspondence & errata
-- `arXiv:2503.21642` (`s2.tex`): `\label{Th:NS}` (`3-43`),
+- `arXiv:2503.21642` (`s2.tex`): Proposition 2.1 (`3-43`),
   blocks & erratum witness (`45-79`, `s2.tex:60-66` uses overlapping `i < i_0`, `i_0 < j` for
   `g ≥ 3`; disjoint ones are `j = i_0`, `i = i_0`), `g = 2` (`81-88`),
-  `\label{eq:ineq2001}` (`142-165`).
+  Proposition 2.3 / Equation (2) (`142-165`).
 -/
 
 public section
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2503_21642
 open PaperLib.AlgebraicGeometry PaperLib.AlgebraicGeometry.ComplexTorus Function
 open scoped Matrix TensorProduct
 
-/-! ### 1. Period-matrix linear map and Picard rank formula (`\label{Th:NS}`, `s2.tex:3-43`) -/
+/-! ### 1. Period-matrix linear map and Picard rank formula (`Proposition 2.1`, `s2.tex:3-43`) -/
 
 /-- Strictly upper-triangular index pairs `{(i, j) ∈ Fin g × Fin g | i < j}`. -/
 abbrev UpperPairs (g : ℕ) : Type := { p : Fin g × Fin g // p.1 < p.2 }

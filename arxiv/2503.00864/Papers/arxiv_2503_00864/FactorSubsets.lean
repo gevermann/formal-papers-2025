@@ -66,7 +66,7 @@ In `Hilbert.tex`:
   `IsFactorSubset.isClosed`, `IsFactorSubset.existsUnique_closestPoint`,
   `IsFactorSubset.factorSplittingEquiv`, `IsFactorSubset.cofactor_cofactor`,
   `IsFactorSubset.cofactor_anti`, `IsFactorSubset.trans`.
-- Subsection 3.2, `\label{lem: factorsubset}` (lines 222--260): `zFiber`, `zBarFiber`,
+- Subsection 3.2, Lemma 3.1 (lines 222--260): `zFiber`, `zBarFiber`,
   `projZBarFiber`, `interZFiber`, `factorSubsetProdEquiv`, `factorSubset_prod_of_disjoint_proj`.
 
 ## Formalization Notes

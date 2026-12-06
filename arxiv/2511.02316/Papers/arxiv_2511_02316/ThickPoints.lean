@@ -12,8 +12,6 @@ module
 
 public import Papers.arxiv_2511_02316.Preliminaries
 public import Papers.arxiv_2511_02316.FavoriteSitesIO
-import all Papers.arxiv_2511_02316.Defs
-import all Papers.arxiv_2511_02316.StoppingTimes
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.ProductMeasure
@@ -322,14 +320,15 @@ private theorem walkLaw_returnInBound (p : unitInterval) (u : ℕ) :
       have hae : {w : ℕ → ℤ | ∃ t : ℕ, 1 ≤ t ∧ t ≤ u ∧ w t = w 0} =ᵐ[walkLaw0 p]
           (noReturnBeforeEvent (u + 1))ᶜ := by
         filter_upwards [ae_init_and_unit_steps_walkLaw p 0] with w ⟨hw0, _⟩
-        change (∃ t : ℕ, 1 ≤ t ∧ t ≤ u ∧ w t = w 0) ↔ ¬ ∀ i : ℕ, 1 ≤ i → i < u + 1 → w i ≠ 0
-        rw [hw0]; push Not
+        rw [Set.mem_compl_iff, noReturnBeforeEvent_def, Set.mem_ofPred_eq, hw0]
+        push Not
         exact ⟨fun ⟨t, h1, h2, h3⟩ ↦ ⟨t, h1, by omega, h3⟩,
           fun ⟨t, h1, h2, h3⟩ ↦ ⟨t, h1, by omega, h3⟩⟩
       rw [measure_congr hae, prob_compl_eq_one_sub (measurableSet_noReturnBeforeEvent (u + 1)),
         gammaSeq_def, measureReal_def, ENNReal.ofReal_sub _ ENNReal.toReal_nonneg,
         ENNReal.ofReal_one, ENNReal.ofReal_toReal (measure_ne_top _ _)]
-    have hnn : 0 ≤ 1 - gammaSeq p (u + 1) := sub_nonneg.mpr (walkLaw_real_le_one' p 0 _)
+    have hnn : 0 ≤ 1 - gammaSeq p (u + 1) := by
+      rw [gammaSeq_def, walkLaw0_apply]; exact sub_nonneg.mpr (walkLaw_real_le_one' p 0 _)
     rw [hstep, hsum_A, ← ENNReal.ofReal_mul hnn, pow_succ']
 
 private theorem card_visits_ge_of_mem_returnInBound (u : ℕ) :
@@ -360,9 +359,11 @@ private theorem walkLaw0_real_iInter_compl_returnBlock (p : unitInterval) (u a b
     (walkLaw0 p).real (⋂ r ∈ Set.Ico a b, ((shift ℤ)^[r * (u * u)] ⁻¹' returnInBound u u)ᶜ) =
       (1 - (1 - gammaSeq p (u + 1)) ^ u) ^ (b - a) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hab; clear hab; rw [Nat.add_sub_cancel_left]
-  have h1g_nn : 0 ≤ 1 - gammaSeq p (u + 1) := sub_nonneg.mpr (walkLaw_real_le_one' p 0 _)
+  have h1g_nn : 0 ≤ 1 - gammaSeq p (u + 1) := by
+    rw [gammaSeq_def, walkLaw0_apply]; exact sub_nonneg.mpr (walkLaw_real_le_one' p 0 _)
   have h1g_le1 : 1 - gammaSeq p (u + 1) ≤ 1 := by
-    have : 0 ≤ gammaSeq p (u + 1) := measureReal_nonneg; linarith
+    have : 0 ≤ gammaSeq p (u + 1) := by rw [gammaSeq_def]; exact measureReal_nonneg
+    linarith
   have henn :
       walkLaw0 p (⋂ r ∈ Set.Ico a (a + k), ((shift ℤ)^[r * (u * u)] ⁻¹' returnInBound u u)ᶜ) =
       (1 - ENNReal.ofReal ((1 - gammaSeq p (u + 1)) ^ u)) ^ k := by
@@ -1093,7 +1094,7 @@ private theorem prob_thickPair_single_le {p : unitInterval}
             refine ⟨by omega, ?_⟩
             rw [show i - (i - k) = k by omega]; rcases hsk with h1 | h2 <;> [left; right] <;> omega
           · have hjk : j ≤ k := by
-              by_contra! hkj; have := hopen k (by omega) hkj
+              by_contra! hkj; have := (notInOpenSlice_def _ _ _).mp hopen k (by omega) hkj
               rcases hsk with h1 | h2 <;> [exact this.1 h1; exact this.2 h2]
             refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨k - j, ?_, by omega⟩)
             simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton]

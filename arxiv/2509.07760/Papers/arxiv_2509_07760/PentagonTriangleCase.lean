@@ -29,7 +29,7 @@ verified under standard Lean axioms.
 
 ## Main declarations
 
-- `orientedCycle_all_false_iso_all_true`: isomorphism between `\overrightarrow{C}_k` and its
+- `orientedCycleAllFalseIsoAllTrue`: isomorphism between `\overrightarrow{C}_k` and its
   all-backward orientation via negation on `ZMod k`.
 - `containsCopy_orientedCycle_of_minOutDegree`,
   `containsCopy_of_isOrientedCycle_of_minOutDegree`: `cor:cycles`, showing every sufficiently
@@ -45,9 +45,9 @@ verified under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2509.07760`, lines 866–1222):
-  - `\label{cor:cycles}`: `containsCopy_orientedCycle_of_minOutDegree`,
+  - Lemma 4.6: `containsCopy_orientedCycle_of_minOutDegree`,
     `containsCopy_of_isOrientedCycle_of_minOutDegree`.
-  - `\label{lmm:og=3}`: `c5TwoBack_of_oddGirth_three`, `c5OneBack_of_oddGirth_three`,
+  - Lemma 4.7: `c5TwoBack_of_oddGirth_three`, `c5OneBack_of_oddGirth_three`,
     `c5TwoSinkTwoSource_of_oddGirth_three`, `containsCopy_pentagons_of_oddGirth_three`.
 
 ## Formalization Notes
@@ -123,7 +123,7 @@ section ArbitraryOrientedCycles
 
 /-- The canonical all-forward `k`-cycle is isomorphic to the all-backward `k`-cycle via `i ↦ -i`
 on `ZMod k`. -/
-def orientedCycle_all_false_iso_all_true (k : ℕ) :
+def orientedCycleAllFalseIsoAllTrue (k : ℕ) :
     (Digraph.orientedCycle k (fun _ ↦ true)).Iso (Digraph.orientedCycle k (fun _ ↦ false)) where
   toEquiv := Equiv.neg (ZMod k)
   map_rel_iff' {i j} := by
@@ -133,7 +133,7 @@ def orientedCycle_all_false_iso_all_true (k : ℕ) :
 
 @[simp]
 theorem orientedCycle_all_false_iso_all_true_apply (k : ℕ) (i : ZMod k) :
-    orientedCycle_all_false_iso_all_true k i = -i := by
+    orientedCycleAllFalseIsoAllTrue k i = -i := by
   rfl
 
 private lemma containsCopy_orientedCycle_two {V : Type*} [Fintype V] (D : Digraph V)
@@ -439,7 +439,7 @@ theorem containsCopy_orientedCycle_of_minOutDegree {ε : ℝ} (hε0 : 0 < ε) (h
       rcases hdir with ht | hf
       · simpa [funext ht] using htrue
       · rw [show dirs = fun _ ↦ false from funext hf]
-        exact (orientedCycle_all_false_iso_all_true k).containsCopy_iff_left.mp htrue
+        exact (orientedCycleAllFalseIsoAllTrue k).containsCopy_iff_left.mp htrue
     · obtain ⟨i, hs1, hs2⟩ := exists_sink_of_not_isDirectedCycleOrientation hk3 dirs hdir
       have hclose' : (k - 1 : ℝ) < 2 * ε * (Fintype.card V : ℝ) := by
         have h1 := (div_lt_iff₀ h2ε).mp hlt_close; rw [mul_comm] at h1; linarith

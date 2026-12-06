@@ -43,17 +43,17 @@ Mathlib `SimpleGraph` carriers:
 
 ## Source correspondence
 
-Formalizes `WpGraphs_Sep_03.tex`, `\label{sec2}` (lines 304–515):
-- `\label{disconnected}`: `Papers.arxiv_2509_03847.lemma_disconnected`
-- `\label{mth1}`: `Papers.arxiv_2509_03847.theorem_mth1`
-- `\label{mainthm}`: `Papers.arxiv_2509_03847.theorem_mainthm`
+Formalizes Section 3 (`WpGraphs_Sep_03.tex:304-515`, `arXiv:2509.03847v1`):
+- Lemma 3.1 (`WpGraphs_Sep_03.tex:308-312`): `Papers.arxiv_2509_03847.lemma_disconnected`
+- Theorem 3.2 (`WpGraphs_Sep_03.tex:314-318`): `Papers.arxiv_2509_03847.theorem_mth1`
+- Theorem 3.3 (`WpGraphs_Sep_03.tex:412-426`): `Papers.arxiv_2509_03847.theorem_mainthm`
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_03847
 

@@ -41,13 +41,13 @@ alignment, and counterexamples for largest-magnitude or unoriented local solvers
 
 ## Source correspondence
 
-* Section 4 and Appendix B (`main.tex`, lines 306–312, 472–478,
-  506–518, 649–693, `arXiv:2502.17615v1`): `\label{asump:conv_top1}`,
-  `\label{eq:davis-kahan-app-result}`.
+* Section 4 and Appendix C (`main.tex`, lines 306–312, 472–478,
+  506–518, 649–693, `arXiv:2502.17615v1`): Assumption 1, Lemma 1, Lemma 2, Eq. (17), and
+  Appendix C.2.
 
 ## Formalization Notes
 
-* In `\label{asump:conv_top1}` (`main.tex:308`) and `\label{lem:davis-kahan-app}`
+* In Assumption 1 (`main.tex:308`) and Lemma 2
   (`main.tex:506–518`, `arXiv:2502.17615v1`), an inexactly deflated matrix can acquire a negative
   eigenvalue dominating all positive eigenvalues in magnitude with eigenvector orthogonal to
   $\mathbf{u}_k^\star$ (`largest_abs_eigenvalue_deflation_counterexample`), and an unoriented

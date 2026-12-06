@@ -41,24 +41,27 @@ $\mathrm{Iso}(X) \simeq_t^* \mathrm{Iso}(Y) \times \mathrm{Iso}(H)$.
   characterization, and greatest-element property in $\mathcal{F}_x^0$.
 - `Papers.arxiv_2503_00864.exists_hilbertFactor_decomposition`,
   `Papers.arxiv_2503_00864.hilbertFactor_unique_fibers`,
-  `Papers.arxiv_2503_00864.hilbertFactor_unique_equiv`: existence and uniqueness (across
-  arbitrary universes) of the Hilbert-factor decomposition.
+  `Papers.arxiv_2503_00864.hilbertFactor_unique_equiv`,
+  `Papers.arxiv_2503_00864.hilbertFactor_unique_lineFree_equiv`: existence and uniqueness
+  (across arbitrary universes) of the Hilbert-factor decomposition.
 - `Papers.arxiv_2503_00864.isometry_splits_of_hasNoSplittingLines`,
   `Papers.arxiv_2503_00864.isometryGroupProdMulEquiv`,
   `Papers.arxiv_2503_00864.isometryGroupProdContinuousMulEquiv`: canonical group isomorphism
   and topological group isomorphism
   $\mathrm{Iso}(X) \simeq_t^* \mathrm{Iso}(Y) \times \mathrm{Iso}(H)$.
 - `Papers.arxiv_2503_00864.nonvacuous_hilbertFactor_witness`,
-  `Papers.arxiv_2503_00864.zero_dim_splittingLines_union_counterexample`: non-vacuity witness on
-  $[0, 1] \times_{\ell^2} \mathbb{R}^2$ and the $0$-dimensional boundary counterexample on $[0, 1]$.
+  `Papers.arxiv_2503_00864.zero_dim_splittingLines_union_counterexample`,
+  `Papers.arxiv_2503_00864.empty_hilbertFactor_unique_and_isometryGroup_counterexample`: non-vacuity
+  witness on $[0, 1] \times_{\ell^2} \mathbb{R}^2$, $0$-dimensional boundary counterexample on
+  $[0, 1]$, and empty-space counterexample on $\emptyset$.
 
 ## Source correspondence
 
 In `Hilbert.tex`:
-- Section 1, `\label{thm: main}` (lines 147--158): `HasNoSplittingLines`,
+- Section 1, Theorem 1.1 (lines 147--158): `HasNoSplittingLines`,
   `exists_hilbertFactor_decomposition`, `hilbertFactor_unique_fibers`,
-  `hilbertFactor_unique_equiv`, `isometryGroupProdMulEquiv`, and
-  `isometryGroupProdContinuousMulEquiv`.
+  `hilbertFactor_unique_equiv`, `hilbertFactor_unique_lineFree_equiv`,
+  `isometryGroupProdMulEquiv`, and `isometryGroupProdContinuousMulEquiv`.
 - Section 5 (lines 364--379): `maximalHilbertFactor`, `lineFreeFactor`,
   `hasNoSplittingLines_lineFreeFactor`, `maximalHilbertFactor_eq_insert_sUnion_splittingLines`,
   `maximalHilbertFactor_eq_sUnion_splittingLines_of_ne_singleton`,
@@ -66,7 +69,7 @@ In `Hilbert.tex`:
 
 ## Formalization Notes
 
-- In `\label{thm: main}` (Section 1, lines 152--153 of `arXiv:2503.00864`), the statement that
+- In Theorem 1.1 (Section 1, lines 152--153 of `arXiv:2503.00864`), the statement that
   the maximal Hilbert space factor $H_x$ containing $x$ coincides with the union of all splitting
   lines through $x$ requires the $0$-dimensional boundary adjustment
   $H_x = \{x\} \cup \bigcup \{\ell \subseteq X \mid x \in \ell \text{ is a splitting line}\}$
@@ -74,6 +77,14 @@ In `Hilbert.tex`:
   splitting line passes through $x$). When $H$ is $0$-dimensional, no splitting line contains $x$,
   so the union is $\emptyset$ while $H_x = \{x\}$, as formalized on $X = [0, 1]$ by
   `zero_dim_splittingLines_union_counterexample`.
+- In Theorem 1.1 and the isometry-group splitting (Section 1, lines 148--158 of `arXiv:2503.00864`),
+  the paper tacitly assumes $X \neq \emptyset$ (explicitly fixing $x \in X$ at line 369). While
+  `exists_hilbertFactor_decomposition`, `hilbertFactor_unique_fibers`,
+  `hilbertFactor_unique_lineFree_equiv`, and `isometry_splits_of_hasNoSplittingLines` hold without
+  `[Nonempty X]`, the Hilbert-factor uniqueness `hilbertFactor_unique_equiv` and the isometry-group
+  isomorphisms `isometryGroupProdMulEquiv` and `isometryGroupProdContinuousMulEquiv` require
+  `[Nonempty X]`, since $\emptyset \simeq_i \emptyset \times_{\ell^2} H$ holds for every real
+  Hilbert space $H$, as witnessed by `empty_hilbertFactor_unique_and_isometryGroup_counterexample`.
 -/
 
 public section
@@ -567,6 +578,28 @@ theorem hilbertFactor_unique_equiv {X : Type u} [MetricSpace X] [CompleteSpace X
         rw [← dist_zero_right (f v), ← hf0, hf_iso.dist_eq, dist_zero_right] }
   exact ⟨⟨eY⟩, ⟨eH⟩, ⟨eHlin⟩⟩
 
+/-- Uniqueness of the line-free factor up to isometric equivalence across arbitrary universes,
+without requiring `[Nonempty X]`. -/
+theorem hilbertFactor_unique_lineFree_equiv {X : Type u} [MetricSpace X] [CompleteSpace X]
+    {Y₁ : Type v₁} {H₁ : Type w₁} {Y₂ : Type v₂} {H₂ : Type w₂}
+    [MetricSpace Y₁] [NormedAddCommGroup H₁] [InnerProductSpace ℝ H₁] [CompleteSpace H₁]
+    [MetricSpace Y₂] [NormedAddCommGroup H₂] [InnerProductSpace ℝ H₂] [CompleteSpace H₂]
+    (hY₁ : HasNoSplittingLines Y₁) (hY₂ : HasNoSplittingLines Y₂)
+    (I₁ : X ≃ᵢ WithLp 2 (Y₁ × H₁)) (I₂ : X ≃ᵢ WithLp 2 (Y₂ × H₂)) :
+    Nonempty (Y₁ ≃ᵢ Y₂) := by
+  rcases isEmpty_or_nonempty X with hEmpty | hNe
+  · have hEmptyY₁ : IsEmpty Y₁ :=
+      ⟨fun y ↦ hEmpty.false (I₁.symm (WithLp.toLp 2 (y, (0 : H₁))))⟩
+    have hEmptyY₂ : IsEmpty Y₂ :=
+      ⟨fun y ↦ hEmpty.false (I₂.symm (WithLp.toLp 2 (y, (0 : H₂))))⟩
+    exact ⟨{
+      toFun := fun y ↦ hEmptyY₁.elim y
+      invFun := fun y ↦ hEmptyY₂.elim y
+      left_inv := fun y ↦ hEmptyY₁.elim y
+      right_inv := fun y ↦ hEmptyY₂.elim y
+      isometry_toFun := Isometry.of_dist_eq fun y _ ↦ hEmptyY₁.elim y }⟩
+  · exact (hilbertFactor_unique_equiv hY₁ hY₂ I₁ I₂).1
+
 end MainTheorem
 
 /-! ### Canonical isomorphism of the isometry group -/
@@ -575,7 +608,7 @@ section IsometryGroup
 
 universe u v w
 
-variable {X : Type u} [MetricSpace X] [CompleteSpace X] [Nonempty X]
+variable {X : Type u} [MetricSpace X] [CompleteSpace X]
 variable {Y : Type v} {H : Type w} [MetricSpace Y] [NormedAddCommGroup H]
 variable [InnerProductSpace ℝ H] [CompleteSpace H]
 
@@ -586,6 +619,9 @@ theorem isometry_splits_of_hasNoSplittingLines
     ∃ (φY : Y ≃ᵢ Y) (φH : H ≃ᵢ H),
       ∀ (y : Y) (h : H),
         I (φ (I.symm (WithLp.toLp 2 (y, h)))) = WithLp.toLp 2 (φY y, φH h) := by
+  rcases isEmpty_or_nonempty X with hEmpty | hNe
+  · refine ⟨IsometryEquiv.refl Y, IsometryEquiv.refl H, fun y h ↦ ?_⟩
+    exact False.elim (hEmpty.false (I.symm (WithLp.toLp 2 (y, h))))
   have hfst_indep : ∀ (y : Y) (h h' : H),
       (I (φ (I.symm (WithLp.toLp 2 (y, h))))).fst =
         (I (φ (I.symm (WithLp.toLp 2 (y, h'))))).fst := by
@@ -642,7 +678,7 @@ theorem isometry_splits_of_hasNoSplittingLines
       simp [z, x]
     have hz_lhs : z ∈ {w : X | (I (φ.symm w)).snd = (I (φ.symm x)).snd} := hEq ▸ hz_rhs
     exact hz_lhs
-  let y₀ : Y := (I (Classical.arbitrary X)).fst
+  let y₀ : Y := (I hNe.some).fst
   let fY : Y → Y := fun y ↦ (I (φ (I.symm (WithLp.toLp 2 (y, (0 : H)))))).fst
   let gY : Y → Y := fun y ↦ (I (φ.symm (I.symm (WithLp.toLp 2 (y, (0 : H)))))).fst
   let fH : H → H := fun h ↦ (I (φ (I.symm (WithLp.toLp 2 (y₀, h))))).snd
@@ -705,6 +741,8 @@ private lemma splitIsometry_spec (hY : HasNoSplittingLines Y)
       WithLp.toLp 2 (splitIsometryFst hY I φ y, splitIsometrySnd hY I φ h) :=
   Classical.choose_spec
     (Classical.choose_spec (isometry_splits_of_hasNoSplittingLines hY I φ)) y h
+
+variable [Nonempty X]
 
 private lemma splitIsometry_unique (hY : HasNoSplittingLines Y)
     (I : X ≃ᵢ WithLp 2 (Y × H)) (φ : X ≃ᵢ X) {eY : Y ≃ᵢ Y} {eH : H ≃ᵢ H}
@@ -971,6 +1009,67 @@ theorem zero_dim_splittingLines_union_counterexample :
     rw [hMaxSing, hUnionEmpty]
     exact Set.singleton_ne_empty x
   exact ⟨hCompl, hNe, hNontriv, hNoLines, hMaxSing, hUnionEmpty, hNeq⟩
+
+/-- Empty-space boundary counterexample on $X = \emptyset$: `Empty` is a complete metric space with
+no splitting lines and decomposes isometrically as $\emptyset \times_{\ell^2} H$ for every real
+Hilbert space $H$. Consequently, uniqueness of the Hilbert factor up to isometric equivalence and
+the isometry-group splitting $(X \simeq_i X) \simeq^* (Y \simeq_i Y) \times (H \simeq_i H)$ both
+fail when $X = \emptyset$, witnessing the mathematical necessity of the `[Nonempty X]`
+assumption. -/
+theorem empty_hilbertFactor_unique_and_isometryGroup_counterexample :
+    CompleteSpace Empty ∧ HasNoSplittingLines Empty ∧
+      Nonempty (Empty ≃ᵢ WithLp 2 (Empty × PUnit.{1})) ∧
+      Nonempty (Empty ≃ᵢ WithLp 2 (Empty × ℝ)) ∧
+      ¬ Nonempty (PUnit.{1} ≃ᵢ ℝ) ∧ ¬ Nonempty (PUnit.{1} ≃ₗᵢ[ℝ] ℝ) ∧
+      ¬ Nonempty ((Empty ≃ᵢ Empty) ≃* (Empty ≃ᵢ Empty) × (ℝ ≃ᵢ ℝ)) ∧
+      ¬ Nonempty ((Empty ≃ᵢ Empty) ≃ₜ* (Empty ≃ᵢ Empty) × (ℝ ≃ᵢ ℝ)) := by
+  have hCompl : CompleteSpace Empty := inferInstance
+  have hNoLines : HasNoSplittingLines Empty := by
+    rw [hasNoSplittingLines_iff]
+    intro ℓ hℓ
+    obtain ⟨x, _⟩ := hℓ.isLine.nonempty
+    exact Empty.elim x
+  have hI₁ : Nonempty (Empty ≃ᵢ WithLp 2 (Empty × PUnit.{1})) :=
+    ⟨{ toFun := Empty.elim
+       invFun := fun p ↦ Empty.elim p.fst
+       left_inv := fun x ↦ Empty.elim x
+       right_inv := fun p ↦ Empty.elim p.fst
+       isometry_toFun := Isometry.of_dist_eq fun x _ ↦ Empty.elim x }⟩
+  have hI₂ : Nonempty (Empty ≃ᵢ WithLp 2 (Empty × ℝ)) :=
+    ⟨{ toFun := Empty.elim
+       invFun := fun p ↦ Empty.elim p.fst
+       left_inv := fun x ↦ Empty.elim x
+       right_inv := fun p ↦ Empty.elim p.fst
+       isometry_toFun := Isometry.of_dist_eq fun x _ ↦ Empty.elim x }⟩
+  have hnotIso : ¬ Nonempty (PUnit.{1} ≃ᵢ ℝ) := by
+    rintro ⟨e⟩
+    have h01 : e.symm (0 : ℝ) = e.symm (1 : ℝ) := Subsingleton.elim _ _
+    have : (0 : ℝ) = 1 := e.symm.injective h01
+    norm_num at this
+  have hnotLin : ¬ Nonempty (PUnit.{1} ≃ₗᵢ[ℝ] ℝ) := by
+    rintro ⟨e⟩
+    exact hnotIso ⟨e.toIsometryEquiv⟩
+  have hnotMul : ¬ Nonempty ((Empty ≃ᵢ Empty) ≃* (Empty ≃ᵢ Empty) × (ℝ ≃ᵢ ℝ)) := by
+    rintro ⟨e⟩
+    let t₁ : ℝ ≃ᵢ ℝ :=
+      { toFun := fun r ↦ r + 1
+        invFun := fun r ↦ r - 1
+        left_inv := fun r ↦ add_sub_cancel_right r 1
+        right_inv := fun r ↦ sub_add_cancel r 1
+        isometry_toFun := Isometry.of_dist_eq fun r₁ r₂ ↦ by
+          simp [Real.dist_eq] }
+    have hsub : e.symm (IsometryEquiv.refl Empty, t₁) =
+        e.symm (IsometryEquiv.refl Empty, IsometryEquiv.refl ℝ) := by
+      ext x
+      exact Empty.elim x
+    have heq := congrArg (fun φ ↦ (e φ).2 (0 : ℝ)) hsub
+    simp only [e.apply_symm_apply] at heq
+    change (0 : ℝ) + 1 = (0 : ℝ) at heq
+    norm_num at heq
+  have hnotCont : ¬ Nonempty ((Empty ≃ᵢ Empty) ≃ₜ* (Empty ≃ᵢ Empty) × (ℝ ≃ᵢ ℝ)) := by
+    rintro ⟨e⟩
+    exact hnotMul ⟨e.toMulEquiv⟩
+  exact ⟨hCompl, hNoLines, hI₁, hI₂, hnotIso, hnotLin, hnotMul, hnotCont⟩
 
 end Examples
 

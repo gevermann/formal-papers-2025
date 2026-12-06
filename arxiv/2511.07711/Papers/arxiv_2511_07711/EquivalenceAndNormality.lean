@@ -21,6 +21,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Topology.Connected.Basic
 public import Mathlib.Topology.Order.Basic
 
+import Mathlib.Tactic.Linter.Style
+
 /-!
 # Mayer-Form Equivalence, Normality Preservation, and Lossless Convexification
 
@@ -90,21 +92,21 @@ Four formalization refinements relative to literal statements in
   `lagrangeStronglyNormal_iff_mayerNormalExtremal` and `cp_for_micp_pontryagin` assume
   $\underline{u} \le \psi(u)$ on $\mathrm{conv}(\mathcal{U})$ so $(u, \psi(u)) \in
   \tilde{\mathcal{U}}_e$.
-- **Abnormal costate directions in Definition 1 (`main.tex` lines 368, 380, ,
-  )**: quantifying over all $(p_0, p_{c0}) \in
+- **Abnormal costate directions in Definition 1 (`main.tex:368`), Lemma 3 (`main.tex:380`), and
+  Theorem 1 (`main.tex:420`)**: quantifying over all $(p_0, p_{c0}) \in
   \mathbb{R}^{n+1} \setminus \{0\}$ fails along abnormal directions $(0, 1)$ when $\psi = 0$ and
   $|\mathcal{U}| \ge 2$; `lagrangeStronglyNormal_iff_mayerNormalExtremal` and
   `cp_for_micp_pontryagin` use normal-extremal Mayer strong normality
   (`IsMayerNormalExtremalStronglyNormal`, $p_c \equiv 1, p_0 \neq 0$).
-- **Pointwise-everywhere extreme-point membership (`main.tex` lines 374, 420,
-  , )**: Definition 1 guarantees
+- **Pointwise-everywhere extreme-point membership in Lemma 2 (`main.tex:374`) and Theorem 1
+  (`main.tex:420`)**: Definition 1 guarantees
   uniqueness only off a finite switching set $S$; `lemma_vertices_normality` and
   `cp_for_micp_pontryagin` establish membership off $S \cup \{0, t_f\}$ and construct an
   almost-everywhere equal finitely-jumped discrete control $u_{\mathrm{feas}}$ valued in
   $\mathcal{U}$ everywhere on $[0, t_f]$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_07711
 
@@ -118,6 +120,7 @@ section OptimalControlProblems
 /-- Admissibility for the Lagrange-form Mixed-Integer Problem (`prob:MICP`): `(x, u)` is a
 piecewise-admissible process with piecewise-continuous control $u(t) \in \mathcal{U}$ for
 $\dot{x} = A(t)x + B(t)u$ on $[0, t_f]$, $x(0) = x_0$, and $x(t_f) = x_f$. -/
+@[expose, nolint defsWithUnderscore]
 def IsLagrangeMicpAdmissible {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (Uset : Finset (EuclideanSpace ℝ (Fin m)))
     (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ) (x₀ xf : EuclideanSpace ℝ (Fin n))
@@ -151,6 +154,7 @@ lemma isLagrangeMicpAdmissible_iff {n m : ℕ} {A : ℝ → Matrix (Fin n) (Fin 
       x tf = xf := Iff.rfl
 
 /-- Integral objective $J(u) = \int_0^{t_f} \psi(u(t))\,dt$ of Problem 1 (`prob:MICP`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lagrangeCost {m : ℕ} (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ)
     (u : ℝ → EuclideanSpace ℝ (Fin m)) : ℝ :=
   ∫ t in (0 : ℝ)..tf, ψ (u t)
@@ -167,6 +171,7 @@ lemma lagrangeCost_eq_bolzaCost {n m : ℕ} (ψ : EuclideanSpace ℝ (Fin m) →
   simp [lagrangeCost_def, Dynamics.bolzaCost_apply]
 
 /-- Global optimality for the Lagrange-form Mixed-Integer Problem (`prob:MICP`). -/
+@[nolint defsWithUnderscore]
 def IsLagrangeMicpOptimal {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (Uset : Finset (EuclideanSpace ℝ (Fin m)))
     (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ) (x₀ xf : EuclideanSpace ℝ (Fin n))
@@ -179,6 +184,7 @@ def IsLagrangeMicpOptimal {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
 is a piecewise-admissible process with piecewise-continuous control $(u(t), \mu(t)) \in
 \mathcal{U}_e$ and integrable running cost $\psi(u(t))$ on $[0, t_f]$, $x(0) = x_0$,
 $x_c(0) = 0$, and $x(t_f) = x_f$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMayerMicpAdmissible {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (Uset : Finset (EuclideanSpace ℝ (Fin m)))
     (hU : Uset.Nonempty) (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ)
@@ -221,6 +227,7 @@ lemma isMayerMicpAdmissible_iff {n m : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) 
       x tf = xf := Iff.rfl
 
 /-- Global optimality for the Mayer-form Mixed-Integer Problem (`prob:MICP_Mayer`). -/
+@[nolint defsWithUnderscore]
 def IsMayerMicpOptimal {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (Uset : Finset (EuclideanSpace ℝ (Fin m)))
     (hU : Uset.Nonempty) (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ)
@@ -232,6 +239,7 @@ def IsMayerMicpOptimal {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
 /-- Admissibility for the Mayer-form Convex Problem (`prob:CP_Mayer`): `((x, x_c), (u, μ))` is a
 piecewise-admissible process with $(u(t), \mu(t)) \in \tilde{\mathcal{U}}_e$ for the augmented
 dynamics on $[0, t_f]$, $x(0) = x_0$, $x_c(0) = 0$, and $x(t_f) = x_f$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMayerCpAdmissible {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (Uset : Finset (EuclideanSpace ℝ (Fin m)))
     (hU : Uset.Nonempty) (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ)
@@ -265,6 +273,7 @@ lemma isMayerCpAdmissible_iff {n m : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) �
         (fun t ↦ WithLp.toLp 2 (x t, xc t)) (fun t ↦ (u t, μ t)) ∧ x tf = xf := Iff.rfl
 
 /-- Global optimality for the Mayer-form Convex Problem (`prob:CP_Mayer`). -/
+@[nolint defsWithUnderscore]
 def IsMayerCpOptimal {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (Uset : Finset (EuclideanSpace ℝ (Fin m)))
     (hU : Uset.Nonempty) (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ)

@@ -51,7 +51,7 @@ Piotrowski, and Stanczak, `arXiv:2507.23707v1`.
 ## Source correspondence
 
 * Source: `scheduling.tex` (`arXiv:2507.23707v1`).
-* `\label{sect.notation}`, `\label{def.sif}`, `\label{def.am}`.
+* Section II.A (`sect.notation`), Definition 1 (`def.sif`), Definition 2 (`def.am`).
 -/
 
 public section
@@ -1018,5 +1018,12 @@ theorem asymptoticMap_affine {M : Matrix (Fin N) (Fin N) ℝ} (hM : ∀ i j, 0 �
 end AsymptoticAPI
 
 end InterferenceMappings
+
+attribute [nolint defsWithUnderscore]
+  orthant posOrthant posPartVec absVec IsWeakPareto IsDownwardComprehensive unitConeSlice
+  MonotoneNorm.toFun instCoeFunMonotoneNormForallForallFinReal MonotoneNorm.toSeminorm
+  MonotoneNorm.scale weightedL1Norm seminormUnitConeSlice matrixOpNorm IsPolyhedralMonotoneNorm
+  IsGeneralInterferenceFn IsStandardInterferenceFn IsGeneralInterference IsStandardInterference
+  IsPositiveConcave asymptoticMap
 
 end Papers.arxiv_2507_23707

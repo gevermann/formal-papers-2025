@@ -24,15 +24,15 @@ import Mathlib.Topology.MetricSpace.Cauchy
 /-!
 # Ultrametric Structure and Completeness on Multiset Measures
 
-Formalizes the ultrametric foundation of Section 4 (`\ref{sec:behaveq}`, `main.tex:471-480, 523,
-551`) of `arXiv:2507.10980`:
+Formalizes the ultrametric foundation of Section 4 (`main.tex:471-480, 523, 551`) of
+`arXiv:2507.10980`:
 - Depth-`n` nullity `agreeDepth` (`μ ≡_n 0`), its ideal structure `agreeDepthIdeal`, and the
   shifted cylinder evaluation identity (`eq:blah3`, `main.tex:523`).
 - The ultrametric norm `‖μ‖ = 2^{-n}` (correcting the typographical `2^n` at `main.tex:474`) and
   ultrametric `MetricSpace` instances on `SignedMultisetMeasure Γ` and `ProbMultisetMeasure Γ`.
 - Completeness `CompleteSpace (ProbMultisetMeasure Γ)` proved via Mathlib's Kolmogorov extension
   theorem (`MeasureTheory.projectiveLimit`).
-- A Case-1 disproof `signedMultisetMeasure_not_completeSpace` showing that the full signed-measure
+- A counterexample `signedMultisetMeasure_not_completeSpace` showing that the full signed-measure
   space `SignedMultisetMeasure Γ` is not complete under `d` (`main.tex:551`).
 - The `CommMonoid` instance on `ProbMultisetMeasure Γ` induced by `toSigned`.
 -/
@@ -562,7 +562,7 @@ noncomputable instance instCompleteSpaceProbMultisetMeasure {Γ : Type*} [Fintyp
     (ultrametricNorm_lt_pow_iff _ n).mpr hAgree
   exact lt_trans hlt hn
 
-/-- **Case-1 Disproof (`main.tex:551`)**: for any nonempty finite alphabet `Γ`, the full signed
+/-- **Counterexample (`main.tex:551`)**: for any nonempty finite alphabet `Γ`, the full signed
 measure space `𝒮(ℕ^(Σ*))` is NOT complete under the ultrametric `d`.
 Witness: `μ_k = ∑_{j=0}^{k-1} (δ_{{a^{j+1}}} - δ_∅)` is Cauchy with `μ_k([0]_{n+1}) = -n` for
 all `k ≥ n`, violating finiteness of the negative Jordan variation of any limit signed measure. -/

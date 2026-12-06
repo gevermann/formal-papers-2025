@@ -22,30 +22,32 @@ Dmitriy Morozov, *Apex Representatives* (`arXiv:2502.17704v1`):
 
 1. **Shared restriction and column helpers**: `superlevelRestrict` (`c ∩ K_b^{n+1}`) and column
    cone-chain shorthands `coneVCol`, `coneRCol`.
-2. **Ordinary (closed-open, `sec:ordinary`)**: `ordinary_structure` (`clm:ordinary-structure`),
-   `ordinary_correct` (`clm:ordinary-correct`), and `ordinary_correct_chooseTime`.
-3. **Relative (open-closed, `sec:relative`)**: `relative_structure` (`clm:relative-structure`),
-   `relative_lazy_eq`, `relative_correct` (`clm:relative-correct`), and
-   `relative_correct_chooseTime`.
+2. **Ordinary (closed-open, `sec:ordinary`)**: `ordinary_structure` (`clm:ordinary-structure`,
+   for any full-rank upper-triangular decomposition `R = D * V`), `ordinary_correct`
+   (`clm:ordinary-correct`), and `ordinary_correct_chooseTime`.
+3. **Relative (open-closed, `sec:relative`)**: `relative_structure` (`clm:relative-structure`,
+   for any full-rank upper-triangular decomposition `R = D * V`), `relative_lazy_eq`,
+   `relative_correct` (`clm:relative-correct`), and `relative_correct_chooseTime`.
 4. **Extended (open-open, `sec:extended-oo`)**: `extended_oo_structure`
-   (`clm:extended-oo-structure`), `extended_oo_lazy_V_sup` (`clm:lazy-V-sup`),
-   `extended_oo_correct_succ`, `extended_oo_correct_zero` (`clm:extended-oo-correct`), their
-   `chooseTime` corollaries, and `extended_oo_zero_pair_impossible` (showing that in reduced cone
-   persistence `(K̂, {ω})`, no degree-`0` extended `(d, b)` pair `(σ, τ̂)` with
-   `maxTime τ < minTime σ` can exist, so `clm:extended-oo-correct` is non-vacuously realized in
-   degrees `q + 1 ≥ 1`).
+   (`clm:extended-oo-structure`, for any full-rank upper-triangular decomposition `R = D * V`),
+   `extended_oo_lazy_V_sup` (`clm:lazy-V-sup`), `extended_oo_correct_succ`,
+   `extended_oo_correct_zero` (`clm:extended-oo-correct`), their `chooseTime` corollaries, and
+   `extended_oo_zero_pair_impossible` (showing that in reduced cone persistence `(K̂, {ω})`, no
+   degree-`0` extended `(d, b)` pair `(σ, τ̂)` with `maxTime τ < minTime σ` can exist, so
+   `clm:extended-oo-correct` is non-vacuously realized in degrees `q + 1 ≥ 1`).
 5. **Extended (closed-closed, `sec:extended-cc`)**: `extended_cc_structure`
-   (`clm:extended-cc-structure`), `extended_cc_lazy_structure`, `extended_cc_correct`
-   (`clm:extended-cc-correct`), and `extended_cc_correct_chooseTime`.
+   (`clm:extended-cc-structure`, for any full-rank upper-triangular decomposition `R = D * V`),
+   `extended_cc_lazy_structure`, `extended_cc_correct` (`clm:extended-cc-correct`), and
+   `extended_cc_correct_chooseTime`.
 
 All results are proved under standard Lean axioms.
 
 ## Formalization Notes
 
 In `arXiv:2502.17704v1`, the lazy-reduction claim of the extended closed-closed case writes
-`τ ∈ (w_init - ∂z)` rather than `τ ∈ (w_init + ∂z)` (contrast `\label{clm:extended-cc-structure}`
-and the proof of `\label{clm:extended-cc-correct}`). The formalization uses the true `+` sign
-`(wLazy + ∂zLazy) τ ≠ 0`.
+`τ ∈ (w_init - ∂z)` rather than `τ ∈ (w_init + ∂z)` (contrast Claim 6.10
+(`clm:extended-cc-structure`) and the proof of Claim 6.13 (`clm:extended-cc-correct`)). The
+formalization uses the true `+` sign `(wLazy + ∂zLazy) τ ≠ 0`.
 -/
 
 public section
@@ -231,44 +233,93 @@ private theorem coneBaseOut_coneBoundary_coneApexPart (K : ZigzagDeltaComplex.{u
   rw [coneBaseOut_coneBoundary_eq, coneBaseOut_coneApexPart, map_zero, zero_add,
     coneApexOut_coneApexPart]
 
-private theorem coneApexOut_V_col_eq_zero_of_base (K : ZigzagDeltaComplex.{u}) (F : Type v)
-    [Field F] {N : ℕ} (ord : ConeFiltrationOrder K N) {j : Fin N} {q : ℕ}
-    {τ : K.Simplex (q + 1)} (hj : ord.equiv j = ⟨q + 1, .base τ⟩) :
-    coneApexOut K F q (colToConeChain ord ((coneV K F ord).col j) (q + 1)) = 0 := by
+private theorem coneBoundary_col_eq_of_mul (K : ZigzagDeltaComplex.{u}) (F : Type v) [CommRing F]
+    {N : ℕ} (ord : ConeFiltrationOrder K N) {R V : Matrix (Fin N) (Fin N) F}
+    (hDV : coneBoundaryMatrix K F ord * V = R) (j : Fin N) (p : ℕ) :
+    coneBoundary K F p (colToConeChain ord (V.col j) (p + 1)) =
+      colToConeChain ord (R.col j) p := by
+  rw [coneBoundary_colToConeChain]; congr 1; ext i
+  rw [Matrix.col_apply, ← congrFun (congrFun hDV i) j, Matrix.mulVec, Matrix.mul_apply]; rfl
+
+private theorem le_of_mem_col_of_isUpperTriangular {K : ZigzagDeltaComplex.{u}} {F : Type v}
+    [Ring F] {N : ℕ} (ord : ConeFiltrationOrder K N) {V : Matrix (Fin N) (Fin N) F}
+    (hV_tri : V.IsUpperTriangular) {j : Fin N} {p : ℕ} {c : ConeSimplex K p}
+    (hc : colToConeChain ord (V.col j) p c ≠ 0) : ord.equiv.symm ⟨p, c⟩ ≤ j := by
+  rw [colToConeChain_apply, Matrix.col_apply] at hc
+  exact not_lt.mp fun hlt ↦ hc (hV_tri hlt)
+
+private theorem le_of_mem_col_of_lowPivot {K : ZigzagDeltaComplex.{u}} {F : Type v}
+    [Ring F] {N : ℕ} (ord : ConeFiltrationOrder K N) {R : Matrix (Fin N) (Fin N) F}
+    {i j : Fin N} (hp : AlgebraicTopology.lowPivot? (R.col j) = some i)
+    {p : ℕ} {c : ConeSimplex K p}
+    (hc : colToConeChain ord (R.col j) p c ≠ 0) : ord.equiv.symm ⟨p, c⟩ ≤ i := by
+  rw [colToConeChain_apply, Matrix.col_apply] at hc
+  exact le_of_not_gt fun hlt ↦ hc <| by
+    simpa [Matrix.col_apply] using AlgebraicTopology.apply_eq_zero_of_lowPivot?_lt hp hlt
+
+private theorem coeff_self_col_ne_zero {K : ZigzagDeltaComplex.{u}} {F : Type v}
+    [Ring F] {N : ℕ} (ord : ConeFiltrationOrder K N) {V : Matrix (Fin N) (Fin N) F}
+    {j : Fin N} (hVj : V j j ≠ 0) {p : ℕ} {c : ConeSimplex K p}
+    (hj : ord.equiv j = ⟨p, c⟩) : colToConeChain ord (V.col j) p c ≠ 0 := by
+  rw [colToConeChain_apply_eq ord _ hj, Matrix.col_apply]
+  exact hVj
+
+private theorem coeff_lowPivot_col_ne_zero {K : ZigzagDeltaComplex.{u}} {F : Type v}
+    [Ring F] {N : ℕ} (ord : ConeFiltrationOrder K N) {R : Matrix (Fin N) (Fin N) F}
+    {i j : Fin N} (hp : AlgebraicTopology.lowPivot? (R.col j) = some i)
+    {p : ℕ} {c : ConeSimplex K p} (hi : ord.equiv i = ⟨p, c⟩) :
+    colToConeChain ord (R.col j) p c ≠ 0 := by
+  rw [colToConeChain_apply_eq ord _ hi, Matrix.col_apply]
+  simpa [Matrix.col_apply] using AlgebraicTopology.apply_of_lowPivot?_eq_some hp
+
+private theorem coneApexOut_col_eq_zero_of_base (K : ZigzagDeltaComplex.{u}) (F : Type v)
+    [Ring F] {N : ℕ} (ord : ConeFiltrationOrder K N) {V : Matrix (Fin N) (Fin N) F}
+    (hV_tri : V.IsUpperTriangular) {j : Fin N} {q : ℕ} {τ : K.Simplex (q + 1)}
+    (hj : ord.equiv j = ⟨q + 1, .base τ⟩) :
+    coneApexOut K F q (colToConeChain ord (V.col j) (q + 1)) = 0 := by
   ext τ'
   rw [coneApexOut_apply, Finsupp.zero_apply]
   by_contra hne
-  have hle := le_of_mem_V_col K F ord hne
+  have hle := le_of_mem_col_of_isUpperTriangular ord hV_tri hne
   exact not_lt.mpr hle (ord.base_lt_cone j _ (by rw [hj]; simp)
     (by rw [ord.equiv.apply_symm_apply]; simp))
 
-private theorem coneApexOut_R_col_eq_zero_of_lowPivot_base (K : ZigzagDeltaComplex.{u})
-    (F : Type v) [Field F] {N : ℕ} (ord : ConeFiltrationOrder K N) {i j : Fin N} {m : ℕ}
-    {σ : K.Simplex (m + 1)}
-    (hp : AlgebraicTopology.lowPivot? ((coneR K F ord).col j) = some i)
+private theorem coneApexOut_col_eq_zero_of_lowPivot_base (K : ZigzagDeltaComplex.{u})
+    (F : Type v) [Ring F] {N : ℕ} (ord : ConeFiltrationOrder K N)
+    {R : Matrix (Fin N) (Fin N) F} {i j : Fin N} {m : ℕ} {σ : K.Simplex (m + 1)}
+    (hp : AlgebraicTopology.lowPivot? (R.col j) = some i)
     (hi : ord.equiv i = ⟨m + 1, .base σ⟩) :
-    coneApexOut K F m (colToConeChain ord ((coneR K F ord).col j) (m + 1)) = 0 := by
+    coneApexOut K F m (colToConeChain ord (R.col j) (m + 1)) = 0 := by
   ext τ'
   rw [coneApexOut_apply, Finsupp.zero_apply]
   by_contra hne
-  have hle := le_of_mem_R_col K F ord hp hne
+  have hle := le_of_mem_col_of_lowPivot ord hp hne
   exact not_lt.mpr hle (ord.base_lt_cone i _ (by rw [hi]; simp)
     (by rw [ord.equiv.apply_symm_apply]; simp))
 
-private theorem boundary_coneBaseOut_R_col_eq_zero_of_lowPivot_base (K : ZigzagDeltaComplex.{u})
-    (F : Type v) [Field F] {N : ℕ} (ord : ConeFiltrationOrder K N) {i j : Fin N} {m : ℕ}
-    {σ : K.Simplex (m + 1)}
-    (hp : AlgebraicTopology.lowPivot? ((coneR K F ord).col j) = some i)
+private theorem boundary_coneBaseOut_col_eq_zero_of_lowPivot_base (K : ZigzagDeltaComplex.{u})
+    (F : Type v) [CommRing F] {N : ℕ} (ord : ConeFiltrationOrder K N)
+    {R V : Matrix (Fin N) (Fin N) F} (hDV : coneBoundaryMatrix K F ord * V = R)
+    {i j : Fin N} {m : ℕ} {σ : K.Simplex (m + 1)}
+    (hp : AlgebraicTopology.lowPivot? (R.col j) = some i)
     (hi : ord.equiv i = ⟨m + 1, .base σ⟩) :
     SemiSimplicialSet.boundary K.complex F m
-      (coneBaseOut K F (m + 1) (colToConeChain ord ((coneR K F ord).col j) (m + 1))) = 0 := by
+      (coneBaseOut K F (m + 1) (colToConeChain ord (R.col j) (m + 1))) = 0 := by
   have h0 : coneBaseOut K F m (coneBoundary K F m
-      (colToConeChain ord ((coneR K F ord).col j) (m + 1))) = 0 := by
-    rw [← coneBoundary_V_col_eq_R_col K F ord j (m + 1), coneBoundary_coneBoundary_apply,
-      map_zero]
-  rw [coneBaseOut_coneBoundary_eq, coneApexOut_R_col_eq_zero_of_lowPivot_base K F ord hp hi,
-    add_zero] at h0
+      (colToConeChain ord (R.col j) (m + 1))) = 0 := by
+    rw [← coneBoundary_col_eq_of_mul K F ord hDV j (m + 1),
+      coneBoundary_coneBoundary_apply, map_zero]
+  rw [coneBaseOut_coneBoundary_eq,
+    coneApexOut_col_eq_zero_of_lowPivot_base K F ord hp hi, add_zero] at h0
   exact h0
+
+private theorem coneV_isUpperTriangular (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F]
+    {N : ℕ} (ord : ConeFiltrationOrder K N) : (coneV K F ord).IsUpperTriangular := by
+  rw [coneV_def]; exact AlgebraicTopology.isUpperTriangular_reduceMatrixV _
+
+private theorem coneV_diag_ne_zero (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F]
+    {N : ℕ} (ord : ConeFiltrationOrder K N) (k : Fin N) : coneV K F ord k k ≠ 0 := by
+  rw [coneV_diag]; exact one_ne_zero
 
 private theorem prismCell_vert_congr {K : ZigzagDeltaComplex.{u}} {p : ℕ} (τ : K.Simplex p)
     {t₁ t₂ : ℤ} (ht : t₁ = t₂) (hmin₁ : K.minTime τ ≤ t₁) (hmax₁ : t₁ ≤ K.maxTime τ)
@@ -330,51 +381,55 @@ end PrivateHelpers
 
 section Ordinary
 
-/-- Structural properties of the ordinary (closed-open) representative `z = V[τ]`
-(`clm:ordinary-structure`): `[z] ∈ H_{q+1}(K(b, d])`, `τ ∈ z`, `∂z = R[τ]`, and `σ ∈ ∂z`. -/
+/-- Structural properties of the ordinary (closed-open) representative `z = V[τ]` for any
+full-rank upper-triangular decomposition `R = D * V` (`clm:ordinary-structure`):
+`[z] ∈ H_{q+1}(K(b, d])`, `τ ∈ z`, `∂z = R[τ]`, and `σ ∈ ∂z`. -/
 theorem ordinary_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F] {N : ℕ}
-    (ord : ConeFiltrationOrder K N) {i j : Fin N} {q : ℕ}
-    {σ : K.Simplex q} {τ : K.Simplex (q + 1)}
-    (hp : AlgebraicTopology.lowPivot? ((coneR K F ord).col j) = some i)
+    (ord : ConeFiltrationOrder K N) (R V : Matrix (Fin N) (Fin N) F)
+    (hDV : coneBoundaryMatrix K F ord * V = R)
+    (hV_tri : V.IsUpperTriangular) (hV_diag : ∀ k : Fin N, V k k ≠ 0)
+    {i j : Fin N} {q : ℕ} {σ : K.Simplex q} {τ : K.Simplex (q + 1)}
+    (hp : AlgebraicTopology.lowPivot? (R.col j) = some i)
     (hi : ord.equiv i = ⟨q, .base σ⟩) (hj : ord.equiv j = ⟨q + 1, .base τ⟩) :
     let b := K.minTime σ
     let d := K.minTime τ
-    let z := coneBaseOut K F (q + 1) (colToConeChain ord ((coneV K F ord).col j) (q + 1))
+    let z := coneBaseOut K F (q + 1) (colToConeChain ord (V.col j) (q + 1))
     K.IsBaseRelCycleOC F b d (q + 1) z ∧
       z τ ≠ 0 ∧
       SemiSimplicialSet.boundary K.complex F q z =
-        coneBaseOut K F q (colToConeChain ord ((coneR K F ord).col j) q) ∧
+        coneBaseOut K F q (colToConeChain ord (R.col j) q) ∧
       (SemiSimplicialSet.boundary K.complex F q z) σ ≠ 0 := by
   dsimp only
-  set vCol := colToConeChain ord ((coneV K F ord).col j) (q + 1)
-  set rCol := colToConeChain ord ((coneR K F ord).col j) q
+  set vCol := colToConeChain ord (V.col j) (q + 1)
+  set rCol := colToConeChain ord (R.col j) q
   set z := coneBaseOut K F (q + 1) vCol
   have hbdry : SemiSimplicialSet.boundary K.complex F q z = coneBaseOut K F q rCol := by
     have h1 : coneBaseOut K F q rCol = coneBaseOut K F q (coneBoundary K F q vCol) := by
-      rw [coneBoundary_V_col_eq_R_col K F ord j q]
-    rw [h1, coneBaseOut_coneBoundary_eq, coneApexOut_V_col_eq_zero_of_base K F ord hj, add_zero]
+      rw [coneBoundary_col_eq_of_mul K F ord hDV j q]
+    rw [h1, coneBaseOut_coneBoundary_eq,
+      coneApexOut_col_eq_zero_of_base K F ord hV_tri hj, add_zero]
   have hz_sub : z ∈ (K.sublevelChains F (K.minTime τ)).level (q + 1) := by
     refine mem_sublevelChains_of_apply_ne_zero fun τ' hτ' ↦ ?_
     rw [coneBaseOut_apply] at hτ'
     exact minTime_le_of_base_le ord (ord.equiv.apply_symm_apply _) hj
-      (le_of_mem_V_col K F ord hτ')
+      (le_of_mem_col_of_isUpperTriangular ord hV_tri hτ')
   have hdz_sub : SemiSimplicialSet.boundary K.complex F q z ∈
       (K.sublevelChains F (K.minTime σ)).level q := by
     rw [hbdry]
     refine mem_sublevelChains_of_apply_ne_zero fun σ' hσ' ↦ ?_
     rw [coneBaseOut_apply] at hσ'
     exact minTime_le_of_base_le ord (ord.equiv.apply_symm_apply _) hi
-      (le_of_mem_R_col K F ord hp hσ')
+      (le_of_mem_col_of_lowPivot ord hp hσ')
   have hrel : K.IsBaseRelCycleOC F (K.minTime σ) (K.minTime τ) (q + 1) z := by
     rw [ZigzagDeltaComplex.isBaseRelCycleOC_iff, ChainSubcomplex.isRelCycle_iff_succ,
       SemiSimplicialSet.chainComplex_d]
     exact ⟨hz_sub, hdz_sub⟩
   have hτ : z τ ≠ 0 := by
-    rw [coneBaseOut_apply, coeff_self_V_col_eq_one K F ord hj]
-    exact one_ne_zero
+    rw [coneBaseOut_apply]
+    exact coeff_self_col_ne_zero ord (hV_diag j) hj
   have hσ : (SemiSimplicialSet.boundary K.complex F q z) σ ≠ 0 := by
     rw [hbdry, coneBaseOut_apply]
-    exact coeff_lowPivot_R_col_ne_zero K F ord hp hi
+    exact coeff_lowPivot_col_ne_zero ord hp hi
   exact ⟨hrel, hτ, hbdry, hσ⟩
 
 /-- Lifting `z = V[τ]` along `(d, b)` with `wInit = 0` produces an apex representative in
@@ -400,7 +455,9 @@ theorem ordinary_correct (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F] {N 
   set b := K.minTime σ
   set d := K.minTime τ
   set z := coneBaseOut K F (q + 1) (colToConeChain ord ((coneV K F ord).col j) (q + 1))
-  obtain ⟨hz_oc, hτ_ne, _, hσ_ne⟩ := ordinary_structure K F ord hp hi hj
+  obtain ⟨hz_oc, hτ_ne, _, hσ_ne⟩ := ordinary_structure K F ord (coneR K F ord) (coneV K F ord)
+    (coneBoundaryMatrix_mul_coneV_eq_coneR K F ord) (coneV_isUpperTriangular K F ord)
+    (coneV_diag_ne_zero K F ord) hp hi hj
   rw [← liftCycleEasy_eq_liftCycle]
   have hpz := liftCycleEasy_isRelCycle_OC K F hbd.le hz_oc ht_alive ht_inter
   have hbd_pz := prismBoundary_liftCycleEasy_OC K F hbd.le hz_oc ht_alive ht_inter
@@ -456,23 +513,25 @@ end Ordinary
 section Relative
 
 /-- Structural properties of the relative (open-closed) representative
-`z = (∂(V[τ̂] ∩ (K̂ - K))) ∩ K` (`clm:relative-structure`):
-`[z] ∈ H_{q+1}(K[b, d))`, `τ ∈ z`, and `σ ∈ ∂z`. -/
+`z = (∂(V[τ̂] ∩ (K̂ - K))) ∩ K` for any full-rank upper-triangular decomposition `R = D * V`
+(`clm:relative-structure`): `[z] ∈ H_{q+1}(K[b, d))`, `τ ∈ z`, and `σ ∈ ∂z`. -/
 theorem relative_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F] {N : ℕ}
-    (ord : ConeFiltrationOrder K N) {i j : Fin N} {q : ℕ}
-    {σ : K.Simplex q} {τ : K.Simplex (q + 1)}
-    (hp : AlgebraicTopology.lowPivot? ((coneR K F ord).col j) = some i)
+    (ord : ConeFiltrationOrder K N) (R V : Matrix (Fin N) (Fin N) F)
+    (hDV : coneBoundaryMatrix K F ord * V = R)
+    (hV_tri : V.IsUpperTriangular) (hV_diag : ∀ k : Fin N, V k k ≠ 0)
+    {i j : Fin N} {q : ℕ} {σ : K.Simplex q} {τ : K.Simplex (q + 1)}
+    (hp : AlgebraicTopology.lowPivot? (R.col j) = some i)
     (hi : ord.equiv i = ⟨q + 1, .cone σ⟩) (hj : ord.equiv j = ⟨q + 2, .cone τ⟩) :
     let d := K.maxTime σ
     let b := K.maxTime τ
-    let γ := coneApexPart K F (q + 2) (colToConeChain ord ((coneV K F ord).col j) (q + 2))
+    let γ := coneApexPart K F (q + 2) (colToConeChain ord (V.col j) (q + 2))
     let z := coneBaseOut K F (q + 1) (coneBoundary K F (q + 1) γ)
     K.IsBaseRelCycleCO F b d (q + 1) z ∧
       z τ ≠ 0 ∧
       (SemiSimplicialSet.boundary K.complex F q z) σ ≠ 0 := by
   dsimp only
-  set vCol := colToConeChain ord ((coneV K F ord).col j) (q + 2)
-  set rCol := colToConeChain ord ((coneR K F ord).col j) (q + 1)
+  set vCol := colToConeChain ord (V.col j) (q + 2)
+  set rCol := colToConeChain ord (R.col j) (q + 1)
   set γ := coneApexPart K F (q + 2) vCol
   set z := coneBaseOut K F (q + 1) (coneBoundary K F (q + 1) γ)
   have hz_eq : z = coneApexOut K F (q + 1) vCol :=
@@ -487,7 +546,7 @@ theorem relative_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F] {
             coneBoundary K F (q + 1) γ := by
         rw [← map_add, coneBasePart_add_coneApexPart]
       have hr : rCol = coneBoundary K F (q + 1) vCol :=
-        (coneBoundary_V_col_eq_R_col K F ord j (q + 1)).symm
+        (coneBoundary_col_eq_of_mul K F ord hDV j (q + 1)).symm
       rw [hr, hsplit, map_add, coneApexOut_coneBoundary_coneBasePart, zero_add]
     rw [hcone] at h0
     exact eq_neg_of_add_eq_zero_left h0
@@ -495,23 +554,23 @@ theorem relative_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F] {
     refine mem_superlevelChains_of_apply_ne_zero fun τ' hτ' ↦ ?_
     rw [hz_eq, coneApexOut_apply] at hτ'
     exact maxTime_ge_of_cone_le ord (ord.equiv.apply_symm_apply _) hj
-      (le_of_mem_V_col K F ord hτ')
+      (le_of_mem_col_of_isUpperTriangular ord hV_tri hτ')
   have hdz_sup : SemiSimplicialSet.boundary K.complex F q z ∈
       (K.superlevelChains F (K.maxTime σ)).level q := by
     refine mem_superlevelChains_of_apply_ne_zero fun σ' hσ' ↦ ?_
     rw [hdz_eq, Finsupp.neg_apply, neg_ne_zero, coneApexOut_apply] at hσ'
     exact maxTime_ge_of_cone_le ord (ord.equiv.apply_symm_apply _) hi
-      (le_of_mem_R_col K F ord hp hσ')
+      (le_of_mem_col_of_lowPivot ord hp hσ')
   have hrel : K.IsBaseRelCycleCO F (K.maxTime τ) (K.maxTime σ) (q + 1) z := by
     rw [ZigzagDeltaComplex.isBaseRelCycleCO_iff, ChainSubcomplex.isRelCycle_iff_succ,
       SemiSimplicialSet.chainComplex_d]
     exact ⟨hz_sup, hdz_sup⟩
   have hτ : z τ ≠ 0 := by
-    rw [hz_eq, coneApexOut_apply, coeff_self_V_col_eq_one K F ord hj]
-    exact one_ne_zero
+    rw [hz_eq, coneApexOut_apply]
+    exact coeff_self_col_ne_zero ord (hV_diag j) hj
   have hσ : (SemiSimplicialSet.boundary K.complex F q z) σ ≠ 0 := by
     rw [hdz_eq, Finsupp.neg_apply, neg_ne_zero, coneApexOut_apply]
-    exact coeff_lowPivot_R_col_ne_zero K F ord hp hi
+    exact coeff_lowPivot_col_ne_zero ord hp hi
   exact ⟨hrel, hτ, hσ⟩
 
 /-- Under lazy reduction, `V[τ̂]` consists solely of cone simplices, so
@@ -560,7 +619,9 @@ theorem relative_correct (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F] {N 
   set b := K.maxTime τ
   set d := K.maxTime σ
   set zLazy := coneBaseOut K F (q + 1) (colToConeChain ord ((coneR K F ord).col j) (q + 1))
-  obtain ⟨hz_co, hτ_ne, hσ_ne⟩ := relative_structure K F ord hp hi hj
+  obtain ⟨hz_co, hτ_ne, hσ_ne⟩ := relative_structure K F ord (coneR K F ord) (coneV K F ord)
+    (coneBoundaryMatrix_mul_coneV_eq_coneR K F ord) (coneV_isUpperTriangular K F ord)
+    (coneV_diag_ne_zero K F ord) hp hi hj
   obtain ⟨_, hz_eq⟩ := relative_lazy_eq K F ord hp hi hj
   rw [hz_eq] at hz_co hτ_ne hσ_ne
   rw [← liftCycleEasy_eq_liftCycle]
@@ -618,17 +679,20 @@ end Relative
 section ExtendedOO
 
 /-- Structural properties of the extended (open-open) representative
-`z = ∂(V[τ̂] ∩ (K̂ - K) + V[τ̂] ∩ K_b^{n+1})` (`clm:extended-oo-structure`):
-for every degree `p : ℕ`, `[z] ∈ H_p(K[b, d])`, `σ ∈ z`, and `τ ∈ z`. -/
+`z = ∂(V[τ̂] ∩ (K̂ - K) + V[τ̂] ∩ K_b^{n+1})` for any full-rank upper-triangular decomposition
+`R = D * V` (`clm:extended-oo-structure`): for every degree `p : ℕ`, `[z] ∈ H_p(K[b, d])`,
+`σ ∈ z`, and `τ ∈ z`. -/
 theorem extended_oo_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F] {N : ℕ}
-    (ord : ConeFiltrationOrder K N) {i j : Fin N} {p : ℕ}
-    {σ : K.Simplex p} {τ : K.Simplex p}
-    (hp : AlgebraicTopology.lowPivot? ((coneR K F ord).col j) = some i)
+    (ord : ConeFiltrationOrder K N) (R V : Matrix (Fin N) (Fin N) F)
+    (hDV : coneBoundaryMatrix K F ord * V = R)
+    (hV_tri : V.IsUpperTriangular) (hV_diag : ∀ k : Fin N, V k k ≠ 0)
+    {i j : Fin N} {p : ℕ} {σ : K.Simplex p} {τ : K.Simplex p}
+    (hp : AlgebraicTopology.lowPivot? (R.col j) = some i)
     (hi : ord.equiv i = ⟨p, .base σ⟩) (hj : ord.equiv j = ⟨p + 1, .cone τ⟩)
     (hbd : K.maxTime τ < K.minTime σ) :
     let d := K.minTime σ
     let b := K.maxTime τ
-    let vCol := colToConeChain ord ((coneV K F ord).col j) (p + 1)
+    let vCol := colToConeChain ord (V.col j) (p + 1)
     let γ := coneApexPart K F (p + 1) vCol
     let β := coneBaseIn K F (p + 1) (superlevelRestrict K F b (coneBaseOut K F (p + 1) vCol))
     let c := γ + β
@@ -637,8 +701,8 @@ theorem extended_oo_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
   dsimp only
   set d := K.minTime σ
   set b := K.maxTime τ
-  set vCol := colToConeChain ord ((coneV K F ord).col j) (p + 1)
-  set rCol := colToConeChain ord ((coneR K F ord).col j) p
+  set vCol := colToConeChain ord (V.col j) (p + 1)
+  set rCol := colToConeChain ord (R.col j) p
   set γ := coneApexPart K F (p + 1) vCol
   set β₀ := superlevelRestrict K F b (coneBaseOut K F (p + 1) vCol)
   set α₀ := coneBaseOut K F (p + 1) vCol - β₀
@@ -660,7 +724,7 @@ theorem extended_oo_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
         _ = c + coneBaseIn K F (p + 1) α₀ := by
           rw [map_add]; dsimp only [c]; abel
     have hr_col : rCol = coneBoundary K F p vCol :=
-      (coneBoundary_V_col_eq_R_col K F ord j p).symm
+      (coneBoundary_col_eq_of_mul K F ord hDV j p).symm
     have hr : coneBaseOut K F p rCol = z + SemiSimplicialSet.boundary K.complex F p α₀ := by
       rw [hr_col, hv, map_add, map_add, coneBoundary_coneBaseIn, coneBaseOut_coneBaseIn]
     exact eq_sub_of_add_eq hr.symm
@@ -673,7 +737,7 @@ theorem extended_oo_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
     refine sub_mem (mem_sublevelChains_of_apply_ne_zero fun σ' hσ' ↦ ?_) ?_
     · rw [coneBaseOut_apply] at hσ'
       exact minTime_le_of_base_le ord (ord.equiv.apply_symm_apply _) hi
-        (le_of_mem_R_col K F ord hp hσ')
+        (le_of_mem_col_of_lowPivot ord hp hσ')
     · rw [ZigzagDeltaComplex.sublevelChains_level]
       exact Finsupp.supported_mono (K.sublevel_mono (by omega : b - 1 ≤ d) p) hdα₀_sub
   have hz_sup : z ∈ (K.superlevelChains F b).level p := by
@@ -681,7 +745,7 @@ theorem extended_oo_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
     refine add_mem (mem_superlevelChains_of_apply_ne_zero fun τ' hτ' ↦ ?_) ?_
     · rw [coneApexOut_apply] at hτ'
       exact maxTime_ge_of_cone_le ord (ord.equiv.apply_symm_apply _) hj
-        (le_of_mem_V_col K F ord hτ')
+        (le_of_mem_col_of_isUpperTriangular ord hV_tri hτ')
     · rw [ZigzagDeltaComplex.superlevelChains_level]
       apply K.boundary_mem_superlevel F b p
       rw [← ZigzagDeltaComplex.superlevelChains_level]
@@ -700,7 +764,7 @@ theorem extended_oo_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
         refine ⟨hz_int, ?_⟩
         change SemiSimplicialSet.boundary K.complex F q z = 0
         rw [hz_eq1, map_sub,
-          boundary_coneBaseOut_R_col_eq_zero_of_lowPivot_base K F ord hp hi,
+          boundary_coneBaseOut_col_eq_zero_of_lowPivot_base K F ord hDV hp hi,
           SemiSimplicialSet.boundary_boundary_apply, sub_zero]
   have hσ : z σ ≠ 0 := by
     rw [hz_eq1, Finsupp.sub_apply]
@@ -711,7 +775,7 @@ theorem extended_oo_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
           hdα₀_sub (Finsupp.mem_support_iff.mpr hne)
       omega
     rw [hdα₀_σ, sub_zero, coneBaseOut_apply]
-    exact coeff_lowPivot_R_col_ne_zero K F ord hp hi
+    exact coeff_lowPivot_col_ne_zero ord hp hi
   have hτ : z τ ≠ 0 := by
     rw [hz_eq2, Finsupp.add_apply]
     have hdβ₀_τ : SemiSimplicialSet.boundary K.complex F p β₀ τ = 0 := by
@@ -725,8 +789,8 @@ theorem extended_oo_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
         simpa [ZigzagDeltaComplex.mem_superlevel_iff] using
           hsup_add (Finsupp.mem_support_iff.mpr hne)
       omega
-    rw [hdβ₀_τ, add_zero, coneApexOut_apply, coeff_self_V_col_eq_one K F ord hj]
-    exact one_ne_zero
+    rw [hdβ₀_τ, add_zero, coneApexOut_apply]
+    exact coeff_self_col_ne_zero ord (hV_diag j) hj
   exact ⟨hrel, hσ, hτ⟩
 
 /-- Under lazy reduction, every base simplex in `V[τ̂]` lies in `K_b^{n+1}`, so `c = V[τ̂]` and
@@ -784,7 +848,9 @@ theorem extended_oo_correct_succ (K : ZigzagDeltaComplex.{u}) (F : Type v) [Fiel
   set d := K.minTime σ
   set b := K.maxTime τ
   set zLazy := coneBaseOut K F (q + 1) (colToConeChain ord ((coneR K F ord).col j) (q + 1))
-  obtain ⟨hz_cc, hσ_ne, hτ_ne⟩ := extended_oo_structure K F ord hp hi hj hbd
+  obtain ⟨hz_cc, hσ_ne, hτ_ne⟩ := extended_oo_structure K F ord (coneR K F ord) (coneV K F ord)
+    (coneBoundaryMatrix_mul_coneV_eq_coneR K F ord) (coneV_isUpperTriangular K F ord)
+    (coneV_diag_ne_zero K F ord) hp hi hj hbd
   obtain ⟨_, _, hz_eq⟩ := extended_oo_lazy_V_sup K F ord hp hi hj hbd
   rw [hz_eq] at hz_cc hσ_ne hτ_ne
   rw [← liftCycleEasy_eq_liftCycle]
@@ -858,7 +924,9 @@ theorem extended_oo_correct_zero (K : ZigzagDeltaComplex.{u}) (F : Type v) [Fiel
   set d := K.minTime σ
   set b := K.maxTime τ
   set zLazy := coneBaseOut K F 0 (colToConeChain ord ((coneR K F ord).col j) 0)
-  obtain ⟨_, hσ_ne, hτ_ne⟩ := extended_oo_structure K F ord hp hi hj hbd
+  obtain ⟨_, hσ_ne, hτ_ne⟩ := extended_oo_structure K F ord (coneR K F ord) (coneV K F ord)
+    (coneBoundaryMatrix_mul_coneV_eq_coneR K F ord) (coneV_isUpperTriangular K F ord)
+    (coneV_diag_ne_zero K F ord) hp hi hj hbd
   obtain ⟨_, _, hz_eq⟩ := extended_oo_lazy_V_sup K F ord hp hi hj hbd
   rw [hz_eq] at hσ_ne hτ_ne
   have hpz := liftCycleZero_isRelCycle_CC K F hbd.le zLazy t
@@ -1019,17 +1087,19 @@ end ExtendedOO
 section ExtendedCC
 
 /-- Structural properties of the extended (closed-closed) pair `(z, wInit)` with
-`z = V[τ̂] ∩ K_b^{n+1}` and `wInit = -∂(V[τ̂] ∩ (K̂ - K) + z) ∩ K`
-(`clm:extended-cc-structure`). -/
+`z = V[τ̂] ∩ K_b^{n+1}` and `wInit = -∂(V[τ̂] ∩ (K̂ - K) + z) ∩ K` for any full-rank
+upper-triangular decomposition `R = D * V` (`clm:extended-cc-structure`). -/
 theorem extended_cc_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F] {N : ℕ}
-    (ord : ConeFiltrationOrder K N) {i j : Fin N} {q : ℕ}
-    {σ : K.Simplex q} {τ : K.Simplex q}
-    (hp : AlgebraicTopology.lowPivot? ((coneR K F ord).col j) = some i)
+    (ord : ConeFiltrationOrder K N) (R V : Matrix (Fin N) (Fin N) F)
+    (hDV : coneBoundaryMatrix K F ord * V = R)
+    (hV_tri : V.IsUpperTriangular) (hV_diag : ∀ k : Fin N, V k k ≠ 0)
+    {i j : Fin N} {q : ℕ} {σ : K.Simplex q} {τ : K.Simplex q}
+    (hp : AlgebraicTopology.lowPivot? (R.col j) = some i)
     (hi : ord.equiv i = ⟨q, .base σ⟩) (hj : ord.equiv j = ⟨q + 1, .cone τ⟩)
     (hbd : K.minTime σ < K.maxTime τ) :
     let b := K.minTime σ
     let d := K.maxTime τ
-    let vCol := colToConeChain ord ((coneV K F ord).col j) (q + 1)
+    let vCol := colToConeChain ord (V.col j) (q + 1)
     let γ := coneApexPart K F (q + 1) vCol
     let z := superlevelRestrict K F b (coneBaseOut K F (q + 1) vCol)
     let wInit := - coneBaseOut K F q (coneBoundary K F q (γ + coneBaseIn K F (q + 1) z))
@@ -1044,8 +1114,8 @@ theorem extended_cc_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
   dsimp only
   set b := K.minTime σ
   set d := K.maxTime τ
-  set vCol := colToConeChain ord ((coneV K F ord).col j) (q + 1)
-  set rCol := colToConeChain ord ((coneR K F ord).col j) q
+  set vCol := colToConeChain ord (V.col j) (q + 1)
+  set rCol := colToConeChain ord (R.col j) q
   set γ := coneApexPart K F (q + 1) vCol
   set z := superlevelRestrict K F b (coneBaseOut K F (q + 1) vCol)
   set α₀ := coneBaseOut K F (q + 1) vCol - z
@@ -1067,7 +1137,7 @@ theorem extended_cc_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
         _ = (γ + coneBaseIn K F (q + 1) z) + coneBaseIn K F (q + 1) α₀ := by
           rw [map_add]; dsimp only [γ, z]; abel
     have hr_col : rCol = coneBoundary K F q vCol :=
-      (coneBoundary_V_col_eq_R_col K F ord j q).symm
+      (coneBoundary_col_eq_of_mul K F ord hDV j q).symm
     have hr : coneBaseOut K F q rCol =
         coneBaseOut K F q (coneBoundary K F q (γ + coneBaseIn K F (q + 1) z)) +
           SemiSimplicialSet.boundary K.complex F q α₀ := by
@@ -1088,7 +1158,7 @@ theorem extended_cc_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
     refine neg_mem (mem_superlevelChains_of_apply_ne_zero fun τ' hτ' ↦ ?_)
     rw [coneApexOut_apply] at hτ'
     exact maxTime_ge_of_cone_le ord (ord.equiv.apply_symm_apply _) hj
-      (le_of_mem_V_col K F ord hτ')
+      (le_of_mem_col_of_isUpperTriangular ord hV_tri hτ')
   have hwInit_sub : wInit ∈ (K.sublevelChains F b).level q := by
     rw [hwInit_eq1]
     refine sub_mem ?_ (mem_sublevelChains_of_apply_ne_zero fun σ' hσ' ↦ ?_)
@@ -1096,7 +1166,7 @@ theorem extended_cc_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
       exact Finsupp.supported_mono (K.sublevel_mono (by omega : b - 1 ≤ b) q) hdα₀_sub
     · rw [coneBaseOut_apply] at hσ'
       exact minTime_le_of_base_le ord (ord.equiv.apply_symm_apply _) hi
-        (le_of_mem_R_col K F ord hp hσ')
+        (le_of_mem_col_of_lowPivot ord hp hσ')
   have hwInit_sup : wInit ∈ (K.superlevelChains F b).level q := by
     have heq : wInit = (wInit + SemiSimplicialSet.boundary K.complex F q z) -
         SemiSimplicialSet.boundary K.complex F q z := (add_sub_cancel_right _ _).symm
@@ -1130,7 +1200,7 @@ theorem extended_cc_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
         rw [Nat.succ_sub_one, SemiSimplicialSet.chainComplex_d]
         change SemiSimplicialSet.boundary K.complex F m wInit = 0
         rw [hwInit_eq1, map_sub, SemiSimplicialSet.boundary_boundary_apply,
-          boundary_coneBaseOut_R_col_eq_zero_of_lowPivot_base K F ord hp hi, sub_zero]
+          boundary_coneBaseOut_col_eq_zero_of_lowPivot_base K F ord hDV hp hi, sub_zero]
   have hwInit_σ : wInit σ ≠ 0 := by
     rw [hwInit_eq1, Finsupp.sub_apply]
     have hdα₀_σ : SemiSimplicialSet.boundary K.complex F q α₀ σ = 0 := by
@@ -1140,11 +1210,10 @@ theorem extended_cc_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F
           hdα₀_sub (Finsupp.mem_support_iff.mpr hne)
       omega
     rw [hdα₀_σ, zero_sub, neg_ne_zero, coneBaseOut_apply]
-    exact coeff_lowPivot_R_col_ne_zero K F ord hp hi
+    exact coeff_lowPivot_col_ne_zero ord hp hi
   have hsum_τ : (wInit + SemiSimplicialSet.boundary K.complex F q z) τ ≠ 0 := by
-    rw [hwInit_add_dz_eq, Finsupp.neg_apply, neg_ne_zero, coneApexOut_apply,
-      coeff_self_V_col_eq_one K F ord hj]
-    exact one_ne_zero
+    rw [hwInit_add_dz_eq, Finsupp.neg_apply, neg_ne_zero, coneApexOut_apply]
+    exact coeff_self_col_ne_zero ord (hV_diag j) hj
   exact ⟨hrel, hwInit_int, hwInit_cyc, hwInit_σ, hwInit_add_dz, hsum_sup, hsum_τ⟩
 
 /-- Under lazy reduction, `V[τ̂] ∩ K ⊆ K_b^{n+1}`, so `zLazy = V[τ̂] ∩ K = z`,
@@ -1195,7 +1264,10 @@ theorem extended_cc_lazy_structure (K : ZigzagDeltaComplex.{u}) (F : Type v) [Fi
       rw [coneBasePart_def]; rfl
     rw [← hz_eq, hcb, add_comm (coneApexPart K F (q + 1) _), coneBasePart_add_coneApexPart,
       coneBoundary_V_col_eq_R_col K F ord j q]
-  obtain ⟨hrel, hw_int, _, hw_σ, _, _, hsum_τ⟩ := extended_cc_structure K F ord hp hi hj hbd
+  obtain ⟨hrel, hw_int, _, hw_σ, _, _, hsum_τ⟩ :=
+    extended_cc_structure K F ord (coneR K F ord) (coneV K F ord)
+      (coneBoundaryMatrix_mul_coneV_eq_coneR K F ord) (coneV_isUpperTriangular K F ord)
+      (coneV_diag_ne_zero K F ord) hp hi hj hbd
   dsimp only at hrel hw_int hw_σ hsum_τ
   rw [← hw_eq] at hw_int hw_σ hsum_τ
   rw [← hz_eq] at hrel hsum_τ
@@ -1226,7 +1298,10 @@ theorem extended_cc_correct (K : ZigzagDeltaComplex.{u}) (F : Type v) [Field F] 
   set d := K.maxTime τ
   set zLazy := coneBaseOut K F (q + 1) (colToConeChain ord ((coneV K F ord).col j) (q + 1))
   set wLazy := - coneBaseOut K F q (colToConeChain ord ((coneR K F ord).col j) q)
-  obtain ⟨_, _, hw_cyc, _, _, hsum_sup, _⟩ := extended_cc_structure K F ord hp hi hj hbd
+  obtain ⟨_, _, hw_cyc, _, _, hsum_sup, _⟩ :=
+    extended_cc_structure K F ord (coneR K F ord) (coneV K F ord)
+      (coneBoundaryMatrix_mul_coneV_eq_coneR K F ord) (coneV_isUpperTriangular K F ord)
+      (coneV_diag_ne_zero K F ord) hp hi hj hbd
   obtain ⟨hz_eq, hw_eq, _, hw_int, hw_σ, hsum_τ⟩ :=
     extended_cc_lazy_structure K F ord hp hi hj hbd
   dsimp only at hw_cyc hsum_sup hw_int hw_σ hsum_τ

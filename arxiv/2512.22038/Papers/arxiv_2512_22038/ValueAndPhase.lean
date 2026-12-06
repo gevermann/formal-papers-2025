@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wataru Nozawa, "Mean-Field Analysis and Optimal
-   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038,
+   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038v1,
    https://arxiv.org/abs/2512.22038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Convex.Continuous
 
 Formalization of the static matchmaking optimization problem, monotonicity of the accuracy value
 envelope, and the barrier-cost phase transition from Wataru Nozawa, *Mean-Field Analysis and
-Optimal Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`,
+Optimal Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038v1`,
 `main_1225.tex`).
 
 ## Main declarations
@@ -63,24 +63,24 @@ Optimal Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`,
 Read against `main_1225.tex`:
 - Sections 3.1.1–3.1.2 (lines 489–508): `IsAdmissibleSortingCost`, `instNetUtility`,
   `valueEnvelope`.
-- Section 3.2 (`\label{lem:V_increasing}`, lines 718–741): automatic continuity of `C` on `[0, 1)`,
+- Section 3.3 (Lemma 3.7, lines 718–741): automatic continuity of `C` on `[0, 1)`,
   existence of a maximizer, nonnegativity, monotonicity of `V`, and sharpness witness
   `valueEnvelope_barrierCost_two_eq_zero`.
-- Section 3.4 (`\eqref{eq:barrier_cost}` and `\label{prop:phase_transition}`, lines 841–890):
+- Section 3.5 (Eq. (19) and Proposition 3.11, lines 841–890):
   `barrierCost`, `optimalMatchmaking`, unique global optimality, explicit formula for
   `valueEnvelope (barrierCost κ)`, disordered/ordered phases, asymptotic limit `1`, and
   second-order phase transition at `r_c = √κ`.
 
 ## Formalization Notes
 
-None in the formalized statements (`\label{lem:V_increasing}` and `\label{prop:phase_transition}`).
-Note that `\label{lem:V_increasing}` asserts nondecreasing monotonicity (confirmed sharp by
+None in the formalized statements (Lemma 3.7 and Proposition 3.11).
+Note that Lemma 3.7 asserts nondecreasing monotonicity (confirmed sharp by
 `valueEnvelope_barrierCost_two_eq_zero`, where `valueEnvelope` vanishes identically on `[0, 1]`),
-whereas the informal proof prose (line 736) and `\label{rem:why_needed_for_separation}`
+whereas the informal proof prose (line 736) and Remark 3.8
 informally speak of strict monotonicity.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -133,7 +133,7 @@ def instNetUtility (C : ℝ → ℝ) (r η : ℝ) : ℝ := η * r ^ 2 - C η
 
 /-- Definitional unfolding of `instNetUtility`. -/
 theorem instNetUtility_def (C : ℝ → ℝ) (r η : ℝ) :
-    instNetUtility C r η = η * r ^ 2 - C η := rfl
+    instNetUtility C r η = η * r ^ 2 - C η := by rfl
 
 /-- Instantaneous net utility is even in the accuracy variable `r`. -/
 @[simp, grind =]
@@ -159,7 +159,7 @@ def valueEnvelope (C : ℝ → ℝ) (r : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `valueEnvelope`. -/
 theorem valueEnvelope_def (C : ℝ → ℝ) (r : ℝ) :
-    valueEnvelope C r = sSup ((fun η ↦ instNetUtility C r η) '' Ico 0 1) := rfl
+    valueEnvelope C r = sSup ((fun η ↦ instNetUtility C r η) '' Ico 0 1) := by rfl
 
 /-- The value envelope is even in `r`. -/
 @[simp, grind =]
@@ -312,7 +312,7 @@ theorem IsAdmissibleSortingCost.monotoneOn_valueEnvelope_Icc {C : ℝ → ℝ}
 def barrierCost (κ η : ℝ) : ℝ := κ * ((1 - η)⁻¹ - 1)
 
 /-- Definitional unfolding of `barrierCost`. -/
-theorem barrierCost_def (κ η : ℝ) : barrierCost κ η = κ * ((1 - η)⁻¹ - 1) := rfl
+theorem barrierCost_def (κ η : ℝ) : barrierCost κ η = κ * ((1 - η)⁻¹ - 1) := by rfl
 
 /-- The barrier cost vanishes at `η = 0`. -/
 @[simp, grind =]
@@ -411,7 +411,7 @@ def optimalMatchmaking (κ r : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `optimalMatchmaking`. -/
 theorem optimalMatchmaking_def (κ r : ℝ) :
-    optimalMatchmaking κ r = if r ≤ Real.sqrt κ then 0 else 1 - Real.sqrt κ / r := rfl
+    optimalMatchmaking κ r = if r ≤ Real.sqrt κ then 0 else 1 - Real.sqrt κ / r := by rfl
 
 /-- At `r = 0`, `optimalMatchmaking κ 0 = 0`. -/
 @[simp, grind =]

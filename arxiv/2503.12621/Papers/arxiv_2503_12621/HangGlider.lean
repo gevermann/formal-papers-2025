@@ -99,7 +99,7 @@ error regularization penalty, the posterior simulation error metric, and a non-d
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -114,35 +114,35 @@ standard Euclidean norm. -/
 abbrev GliderState : Type := EuclideanSpace ℝ (Fin 4)
 
 /-- Horizontal position coordinate `p_x` (in meters) of a hang glider state. -/
-def gliderPx (x : GliderState) : ℝ := x 0
+@[expose] def gliderPx (x : GliderState) : ℝ := x 0
 /-- Definitional unfolding of `gliderPx`. -/
 lemma gliderPx_def (x : GliderState) : gliderPx x = x 0 := rfl
 /-- Evaluation of `gliderPx` as coordinate `0`. -/
 @[simp, grind =] lemma gliderPx_apply (x : GliderState) : gliderPx x = x 0 := rfl
 
 /-- Vertical position coordinate `p_y` (in meters) of a hang glider state. -/
-def gliderPy (x : GliderState) : ℝ := x 1
+@[expose] def gliderPy (x : GliderState) : ℝ := x 1
 /-- Definitional unfolding of `gliderPy`. -/
 lemma gliderPy_def (x : GliderState) : gliderPy x = x 1 := rfl
 /-- Evaluation of `gliderPy` as coordinate `1`. -/
 @[simp, grind =] lemma gliderPy_apply (x : GliderState) : gliderPy x = x 1 := rfl
 
 /-- Horizontal velocity coordinate `v_x` (in meters per second) of a hang glider state. -/
-def gliderVx (x : GliderState) : ℝ := x 2
+@[expose] def gliderVx (x : GliderState) : ℝ := x 2
 /-- Definitional unfolding of `gliderVx`. -/
 lemma gliderVx_def (x : GliderState) : gliderVx x = x 2 := rfl
 /-- Evaluation of `gliderVx` as coordinate `2`. -/
 @[simp, grind =] lemma gliderVx_apply (x : GliderState) : gliderVx x = x 2 := rfl
 
 /-- Vertical velocity coordinate `v_y` (in meters per second) of a hang glider state. -/
-def gliderVy (x : GliderState) : ℝ := x 3
+@[expose] def gliderVy (x : GliderState) : ℝ := x 3
 /-- Definitional unfolding of `gliderVy`. -/
 lemma gliderVy_def (x : GliderState) : gliderVy x = x 3 := rfl
 /-- Evaluation of `gliderVy` as coordinate `3`. -/
 @[simp, grind =] lemma gliderVy_apply (x : GliderState) : gliderVy x = x 3 := rfl
 
 /-- Construct a `GliderState` from `(p_x, p_y, v_x, v_y)`. -/
-def mkGliderState (px py vx vy : ℝ) : GliderState := WithLp.toLp 2 ![px, py, vx, vy]
+@[expose] def mkGliderState (px py vx vy : ℝ) : GliderState := WithLp.toLp 2 ![px, py, vx, vy]
 /-- Definitional unfolding of `mkGliderState`. -/
 lemma mkGliderState_def (px py vx vy : ℝ) :
     mkGliderState px py vx vy = WithLp.toLp 2 ![px, py, vx, vy] := rfl
@@ -194,7 +194,7 @@ lemma mkGliderState_smul (c px py vx vy : ℝ) :
   ext i; fin_cases i <;> rfl
 
 /-- Fixed initial state `x̄₀ = [0 m, 1000 m, 13.277 m/s, -1.2875 m/s]ᵀ` of the hang glider. -/
-noncomputable def gliderInitialState : GliderState :=
+@[expose] noncomputable def gliderInitialState : GliderState :=
   mkGliderState 0 1000 (13277 / 1000) (-103 / 80)
 /-- Definitional unfolding of `gliderInitialState`. -/
 lemma gliderInitialState_def :
@@ -210,7 +210,7 @@ lemma gliderInitialState_def :
 @[grind =] lemma gliderVy_gliderInitialState : gliderVy gliderInitialState = -103 / 80 := rfl
 
 /-- Diagonal entries `(100 m, 10 m/s, 5 m/s)` of the terminal normalization matrix `Ω̃`. -/
-def gliderTerminalWeights : Fin 3 → ℝ := ![100, 10, 5]
+@[expose] def gliderTerminalWeights : Fin 3 → ℝ := ![100, 10, 5]
 /-- Definitional unfolding of `gliderTerminalWeights`. -/
 lemma gliderTerminalWeights_def : gliderTerminalWeights = ![100, 10, 5] := rfl
 /-- Zeroth terminal weight `Ω̃_{0,0} = 100`. -/
@@ -224,7 +224,7 @@ theorem gliderTerminalWeights_pos (i : Fin 3) : 0 < gliderTerminalWeights i := b
   fin_cases i <;> norm_num
 
 /-- State normalization weight vector `ω = [1000 m, 100 m, 10 m/s, 5 m/s]ᵀ`. -/
-def gliderStateWeights : Fin 4 → ℝ := ![1000, 100, 10, 5]
+@[expose] def gliderStateWeights : Fin 4 → ℝ := ![1000, 100, 10, 5]
 /-- Definitional unfolding of `gliderStateWeights`. -/
 lemma gliderStateWeights_def : gliderStateWeights = ![1000, 100, 10, 5] := rfl
 /-- Zeroth state weight `ω₀ = 1000`. -/
@@ -241,7 +241,7 @@ theorem gliderStateWeights_pos (i : Fin 4) : 0 < gliderStateWeights i := by
 
 /-- Quadratic terminal penalty `E(x)` penalizing deviations of `(p_y, v_x, v_y)` from the target
 terminal values `(900 m, v̄_{x,0}, v̄_{y,0})` normalized by `10⁻² Ω̃`. -/
-noncomputable def gliderTerminalCost (x : GliderState) : ℝ :=
+@[expose] noncomputable def gliderTerminalCost (x : GliderState) : ℝ :=
   ((gliderPy x - 900) / (100 * (1 / 100))) ^ 2 +
     ((gliderVx x - gliderVx gliderInitialState) / (10 * (1 / 100))) ^ 2 +
     ((gliderVy x - gliderVy gliderInitialState) / (5 * (1 / 100))) ^ 2
@@ -312,7 +312,7 @@ theorem gliderTerminalCost_eq_zero_iff (x : GliderState) :
 
 /-- Endpoint objective `J(x) = -(1 / 1000) p_x + E(x)` of the hang glider optimal control
 problem. -/
-noncomputable def gliderObjective (x : GliderState) : ℝ :=
+@[expose] noncomputable def gliderObjective (x : GliderState) : ℝ :=
   -(1 / 1000 : ℝ) * gliderPx x + gliderTerminalCost x
 
 /-- Definitional unfolding of `gliderObjective`. -/
@@ -324,7 +324,7 @@ lemma gliderObjective_def (x : GliderState) :
     gliderObjective x = -(1 / 1000 : ℝ) * gliderPx x + gliderTerminalCost x := rfl
 
 /-- Pointwise control admissibility constraint `0 ≤ u ≤ 1.5` for the lift coefficient `C_L`. -/
-def gliderControlAdmissible (u : ℝ) : Prop :=
+@[expose] def gliderControlAdmissible (u : ℝ) : Prop :=
   0 ≤ u ∧ u ≤ 3 / 2
 
 /-- Definitional unfolding of `gliderControlAdmissible`. -/
@@ -343,7 +343,7 @@ section TimeScaling
 
 /-- Feasibility of a trajectory `(tf, x, u)` for the continuous-time free-end-time hang glider
 optimal control problem driven by state dynamics `f`. -/
-def GliderContinuousFeasible (f : GliderState → ℝ → GliderState) (tf : ℝ)
+@[expose] def GliderContinuousFeasible (f : GliderState → ℝ → GliderState) (tf : ℝ)
     (x : ℝ → GliderState) (u : ℝ → ℝ) : Prop :=
   0 < tf ∧ x 0 = gliderInitialState ∧
     (∀ t ∈ Set.Icc 0 tf, HasDerivAt x (f (x t) (u t)) t) ∧
@@ -367,7 +367,7 @@ lemma gliderContinuousFeasible_def (f : GliderState → ℝ → GliderState) (tf
 
 /-- Time-scaled state dynamics `f̃(x, u, t_f) = t_f • f(x, u)` on the normalized numerical
 timescale `τ ∈ [0, 1]`. -/
-def gliderScaledDynamics (f : GliderState → ℝ → GliderState) (tf : ℝ)
+@[expose] def gliderScaledDynamics (f : GliderState → ℝ → GliderState) (tf : ℝ)
     (x : GliderState) (u : ℝ) : GliderState :=
   tf • f x u
 
@@ -433,7 +433,7 @@ theorem gliderScaled_objective_eq (tf : ℝ) (x : ℝ → GliderState) :
 
 /-- Optimality of `(tfStar, xStar, uStar)` for the continuous-time hang glider OCP with state
 dynamics `f`. -/
-def GliderContinuousOptimal (f : GliderState → ℝ → GliderState) (tfStar : ℝ)
+@[expose] def GliderContinuousOptimal (f : GliderState → ℝ → GliderState) (tfStar : ℝ)
     (xStar : ℝ → GliderState) (uStar : ℝ → ℝ) : Prop :=
   GliderContinuousFeasible f tfStar xStar uStar ∧
     ∀ tf x u, GliderContinuousFeasible f tf x u →
@@ -542,7 +542,7 @@ theorem embeddedButcherTableau_timeScaled_errorEstimate_eq {d : ℕ}
 
 /-- Direct multiple-shooting feasibility across `N` equidistant intervals with piecewise-constant
 controls `u : Fin N → ℝ` and a `d`-stage Runge–Kutta tableau `T`. -/
-def GliderMultipleShootingFeasible {d : ℕ} (T : ButcherTableau d) (N : ℕ)
+@[expose] def GliderMultipleShootingFeasible {d : ℕ} (T : ButcherTableau d) (N : ℕ)
     (f : GliderState → ℝ → GliderState) (tf : ℝ) (xNode : Fin (N + 1) → GliderState)
     (u : Fin N → ℝ) (Y : Fin N → Fin d → GliderState) : Prop :=
   0 < tf ∧ xNode 0 = gliderInitialState ∧
@@ -588,7 +588,7 @@ section RadauIIA
 
 /-- Classical 3-stage, order-5 stiffly accurate Radau IIA Runge–Kutta Butcher tableau with nodes
 `[(4 - √6) / 10, (4 + √6) / 10, 1]` and weights `[(16 - √6) / 36, (16 + √6) / 36, 1 / 9]`. -/
-noncomputable def radau2A3Tableau : ButcherTableau 3 where
+@[expose] noncomputable def radau2A3Tableau : ButcherTableau 3 where
   matrix := Matrix.of fun i j ↦
     match i.1, j.1 with
     | 0, 0 => (88 - 7 * Real.sqrt 6) / 360
@@ -790,7 +790,7 @@ section RegularizationAndSimulationError
 
 /-- Number of equidistant control and shooting intervals `N = 30` in the hang glider
 discretization. -/
-def gliderHorizonSteps : ℕ := 30
+@[expose] def gliderHorizonSteps : ℕ := 30
 
 /-- Definitional unfolding of `gliderHorizonSteps`. -/
 lemma gliderHorizonSteps_def : gliderHorizonSteps = 30 := rfl
@@ -800,7 +800,7 @@ lemma gliderHorizonSteps_def : gliderHorizonSteps = 30 := rfl
 
 /-- Generalized norm regularization penalty `ϕ(ê; E_max(e_max), 2, 2)` for the `N = 30` hang glider
 error estimates `ê : Fin 30 → GliderState` weighted by `e_max * ω`. -/
-noncomputable def gliderRegPenalty (emax : ℝ) (eHat : Fin 30 → GliderState) : ℝ :=
+@[expose] noncomputable def gliderRegPenalty (emax : ℝ) (eHat : Fin 30 → GliderState) : ℝ :=
   Optimization.weightedLpPenalty
     (fun p : Fin 30 × Fin 4 ↦ emax * gliderStateWeights p.2)
     (fun p : Fin 30 × Fin 4 ↦ eHat p.1 p.2) 2 2
@@ -898,7 +898,7 @@ theorem glider_regularization_tradeoff {W : Type*} {S : Set W} {J : W → ℝ}
 /-- Posterior weighted simulation error `E_sim` comparing a high-accuracy reference simulation
 `xSim : Fin 30 → GliderState` with the multiple-shooting node states `xNode : Fin 30 → GliderState`
 across the `N = 30` grid points. -/
-noncomputable def gliderSimError (xSim xNode : Fin 30 → GliderState) : ℝ :=
+@[expose] noncomputable def gliderSimError (xSim xNode : Fin 30 → GliderState) : ℝ :=
   (1 / 30 : ℝ) *
     ∑ k : Fin 30, ‖WithLp.toLp 2 (fun i : Fin 4 ↦ (xSim k i - xNode k i) / gliderStateWeights i)‖
 
@@ -1038,6 +1038,12 @@ private lemma witnessTrajectory_hasDerivAt (t : ℝ) :
   refine (hcomb.congr_of_eventuallyEq (Filter.Eventually.of_forall hfn)).congr_deriv ?_
   apply gliderState_ext <;> simp [witnessDynamics, witnessTrajectory, e0, e1, e2, e3, vx0, vy0]
 
+private noncomputable def witnessHeunRec : ℕ → GliderState :=
+  let g : GliderState → GliderState := fun y ↦ gliderScaledDynamics witnessDynamics 30 y 1
+  Nat.rec gliderInitialState fun _ prev ↦
+    heunEulerTableau.toButcherTableau.stageOut g (1 / 30) prev
+      (heunEulerTableau.toButcherTableau.explicitStages g (1 / 30) prev)
+
 /-- Joint non-vacuity witness on a coupled 4-dimensional hang glider dynamical system starting at
 `gliderInitialState`: instantiates `GliderContinuousFeasible`, 30-step `radau2A3Tableau` multiple
 shooting, 30-step `heunEulerTableau` explicit shooting and embedded error estimation,
@@ -1046,7 +1052,8 @@ strictly positive simulation error for Heun–Euler, and strictly positive regul
 theorem exists_glider_nondegenerate_witness :
     ∃ (f : GliderState → ℝ → GliderState) (tf : ℝ) (x : ℝ → GliderState) (u : ℝ → ℝ)
       (xGrid : Fin 31 → GliderState) (YRadau : Fin 30 → Fin 3 → GliderState)
-      (xNodeHeun : Fin 30 → GliderState) (eHat : Fin 30 → GliderState),
+      (xHeunGrid : Fin 31 → GliderState) (YHeun : Fin 30 → Fin 2 → GliderState)
+      (eHat : Fin 30 → GliderState),
       GliderContinuousFeasible f tf x u ∧
         xGrid 0 = gliderInitialState ∧
         (∀ k : Fin 30,
@@ -1057,16 +1064,23 @@ theorem exists_glider_nondegenerate_witness :
             radau2A3Tableau.stageOut
               (fun y ↦ gliderScaledDynamics f tf y (u ((k.1 : ℝ) * (tf / 30))))
               (1 / 30) (xGrid k.castSucc) (YRadau k)) ∧
+        xHeunGrid 0 = gliderInitialState ∧
+        (∀ k : Fin 30,
+          heunEulerTableau.toButcherTableau.IsStageSolution
+            (fun y ↦ gliderScaledDynamics f tf y (u ((k.1 : ℝ) * (tf / 30))))
+            (1 / 30) (xHeunGrid k.castSucc) (YHeun k) ∧
+          xHeunGrid k.succ =
+            heunEulerTableau.toButcherTableau.stageOut
+              (fun y ↦ gliderScaledDynamics f tf y (u ((k.1 : ℝ) * (tf / 30))))
+              (1 / 30) (xHeunGrid k.castSucc) (YHeun k)) ∧
         (∀ k : Fin 30,
           eHat k =
             heunEulerTableau.errorEstimate
               (fun y ↦ gliderScaledDynamics f tf y (u ((k.1 : ℝ) * (tf / 30))))
-              (1 / 30) (xGrid k.castSucc)
-              (heunEulerTableau.explicitStages
-                (fun y ↦ gliderScaledDynamics f tf y (u ((k.1 : ℝ) * (tf / 30))))
-                (1 / 30) (xGrid k.castSucc))) ∧
+              (1 / 30) (xHeunGrid k.castSucc) (YHeun k)) ∧
         (let xSim : Fin 30 → GliderState := fun k ↦ x (((k.1 : ℝ) + 1) * (tf / 30))
          let xNodeRadau : Fin 30 → GliderState := fun k ↦ xGrid k.succ
+         let xNodeHeun : Fin 30 → GliderState := fun k ↦ xHeunGrid k.succ
          gliderSimError xSim xNodeRadau = 0 ∧
            0 < gliderSimError xSim xNodeHeun ∧
            0 < gliderRegPenalty (1 / 100) eHat) := by
@@ -1078,13 +1092,12 @@ theorem exists_glider_nondegenerate_witness :
   let xGrid : Fin 31 → GliderState := fun k ↦ x (k.1 : ℝ)
   let YRadau : Fin 30 → Fin 3 → GliderState := fun k j ↦
     x ((k.1 : ℝ) + radau2A3Tableau.nodes j)
-  let xHeunGrid : ℕ → GliderState := Nat.rec gliderInitialState fun _ prev ↦
-    heunEulerTableau.stageOut g (1 / 30) prev (heunEulerTableau.explicitStages g (1 / 30) prev)
-  let xNodeHeun : Fin 30 → GliderState := fun k ↦ xHeunGrid (k.1 + 1)
+  let xHeunGrid : Fin 31 → GliderState := fun k ↦ witnessHeunRec k.1
+  let YHeun : Fin 30 → Fin 2 → GliderState := fun k ↦
+    heunEulerTableau.toButcherTableau.explicitStages g (1 / 30) (xHeunGrid k.castSucc)
   let eHat : Fin 30 → GliderState := fun k ↦
-    heunEulerTableau.errorEstimate g (1 / 30) (xGrid k.castSucc)
-      (heunEulerTableau.explicitStages g (1 / 30) (xGrid k.castSucc))
-  refine ⟨f, tf, x, u, xGrid, YRadau, xNodeHeun, eHat, ?_, ?_, ?_, ?_, ?_⟩
+    heunEulerTableau.errorEstimate g (1 / 30) (xHeunGrid k.castSucc) (YHeun k)
+  refine ⟨f, tf, x, u, xGrid, YRadau, xHeunGrid, YHeun, eHat, ?_, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · refine (gliderContinuousFeasible_iff).mpr ⟨by norm_num, ?_, fun t _ ↦ ?_, fun t _ ↦ ?_⟩
     · apply gliderState_ext <;> simp [x, witnessTrajectory, gliderInitialState]
     · exact witnessTrajectory_hasDerivAt t
@@ -1179,6 +1192,12 @@ theorem exists_glider_nondegenerate_witness :
     rw [ButcherTableau.stageOut_eq_last_of_isStageSolution radau2A3Tableau_isStifflyAccurate hstage]
     simp [xGrid, YRadau, Fin.last]
   · intro k
+    refine ⟨?_, rfl⟩
+    dsimp only [YHeun]
+    rw [heunEulerTableau_toButcherTableau]
+    exact heunTableau.isStageSolution_explicitStages heunTableau_isExplicit g (1 / 30)
+      (xHeunGrid k.castSucc)
+  · intro k
     rfl
   · dsimp only
     have hsim_eq : (fun k : Fin 30 ↦ x (((k.1 : ℝ) + 1) * (tf / 30))) =
@@ -1188,41 +1207,47 @@ theorem exists_glider_nondegenerate_witness :
     have hzero : gliderSimError (fun k : Fin 30 ↦ x (((k.1 : ℝ) + 1) * (tf / 30)))
         (fun k : Fin 30 ↦ xGrid k.succ) = 0 :=
       (gliderSimError_eq_zero_iff _ _).mpr hsim_eq
-    have hne : (fun k : Fin 30 ↦ x (((k.1 : ℝ) + 1) * (tf / 30))) ≠ xNodeHeun := by
+    have hne : (fun k : Fin 30 ↦ x (((k.1 : ℝ) + 1) * (tf / 30))) ≠
+        (fun k : Fin 30 ↦ xHeunGrid k.succ) := by
       intro heq
-      have h0 : gliderPx (x ((((0 : Fin 30).1 : ℝ) + 1) * (tf / 30))) = gliderPx (xNodeHeun 0) :=
+      have h0 : gliderPx (x ((((0 : Fin 30).1 : ℝ) + 1) * (tf / 30))) =
+          gliderPx (xHeunGrid (0 : Fin 30).succ) :=
         congrArg (fun v : Fin 30 → GliderState ↦ gliderPx (v 0)) heq
       have hx1 : gliderPx (x ((((0 : Fin 30).1 : ℝ) + 1) * (tf / 30))) =
           13277 / 1000 + (-103 / 80) / 2 - 1 / 6 := by
         simp only [x, witnessTrajectory, tf, Fin.val_zero]
         norm_num
-      have hheun1 : gliderPx (xNodeHeun 0) = 13277 / 1000 + (-103 / 80) / 2 := by
-        simp only [xNodeHeun, xHeunGrid, ButcherTableau.stageOut_apply,
+      have hheun1 : gliderPx (xHeunGrid (0 : Fin 30).succ) = 13277 / 1000 + (-103 / 80) / 2 := by
+        simp only [xHeunGrid, witnessHeunRec, ButcherTableau.stageOut_apply,
           heunEulerTableau_toButcherTableau, Fin.sum_univ_two, heunTableau_weights_apply,
           heunTableau_explicitStages_zero, heunTableau_explicitStages_one]
-        simp only [g, gliderScaledDynamics_apply, f, witnessDynamics, gliderInitialState]
+        simp only [gliderScaledDynamics_apply, witnessDynamics, gliderInitialState]
         norm_num
       linarith
     have hsim_pos :
-        0 < gliderSimError (fun k : Fin 30 ↦ x (((k.1 : ℝ) + 1) * (tf / 30))) xNodeHeun :=
+        0 < gliderSimError (fun k : Fin 30 ↦ x (((k.1 : ℝ) + 1) * (tf / 30)))
+          (fun k : Fin 30 ↦ xHeunGrid k.succ) :=
       lt_of_le_of_ne (gliderSimError_nonneg _ _)
         (Ne.symm (mt (gliderSimError_eq_zero_iff _ _).mp hne))
     have he0 : eHat 0 2 = 1 / 2 := by
+      have hx0 : xHeunGrid (0 : Fin 30).castSucc = gliderInitialState := rfl
       have herr := heunEulerTableau_errorEstimate_explicitStages g (1 / 30)
-        (xGrid (0 : Fin 30).castSucc)
+        (xHeunGrid (0 : Fin 30).castSucc)
       have herr2 := congrArg gliderVx herr
       change gliderVx (eHat 0) = gliderVx ((1 / 30 / 2) •
-        (g (xGrid (0 : Fin 30).castSucc) -
-          g (xGrid (0 : Fin 30).castSucc + (1 / 30) • g (xGrid (0 : Fin 30).castSucc)))) at herr2
-      rw [gliderVx_apply] at herr2
+        (g (xHeunGrid (0 : Fin 30).castSucc) -
+          g (xHeunGrid (0 : Fin 30).castSucc +
+            (1 / 30) • g (xHeunGrid (0 : Fin 30).castSucc)))) at herr2
+      rw [gliderVx_apply, hx0] at herr2
       rw [herr2]
-      simp only [g, gliderScaledDynamics_apply, f, witnessDynamics, xGrid, x, witnessTrajectory,
-        Fin.val_castSucc, Fin.val_zero, CharP.cast_eq_zero]
+      simp only [g, gliderScaledDynamics_apply, f, witnessDynamics, gliderInitialState]
       norm_num
     have hpen_pos : 0 < gliderRegPenalty (1 / 100) eHat := by
       rw [gliderRegPenalty_eq_sum_sq]
-      have hterm0 : (25 : ℝ) ≤
-          ∑ i : Fin 4, (eHat 0 i / ((1 / 100) * gliderStateWeights i)) ^ 2 := by
+      let term : Fin 30 → ℝ := fun k ↦
+        ∑ i : Fin 4, (eHat k i / ((1 / 100) * gliderStateWeights i)) ^ 2
+      have hterm0 : (25 : ℝ) ≤ term 0 := by
+        dsimp only [term]
         rw [Fin.sum_univ_four]
         have h2 : (eHat 0 2 / ((1 / 100) * gliderStateWeights 2)) ^ 2 = 25 := by
           rw [he0, gliderStateWeights_two]
@@ -1231,13 +1256,10 @@ theorem exists_glider_nondegenerate_witness :
         have h1s : 0 ≤ (eHat 0 1 / ((1 / 100) * gliderStateWeights 1)) ^ 2 := sq_nonneg _
         have h3s : 0 ≤ (eHat 0 3 / ((1 / 100) * gliderStateWeights 3)) ^ 2 := sq_nonneg _
         linarith
-      have hsum_le :
-          (∑ i : Fin 4, (eHat 0 i / ((1 / 100) * gliderStateWeights i)) ^ 2) ≤
-            ∑ k : Fin 30, ∑ i : Fin 4, (eHat k i / ((1 / 100) * gliderStateWeights i)) ^ 2 :=
-        Finset.single_le_sum (f := fun k : Fin 30 ↦
-            ∑ i : Fin 4, (eHat k i / ((1 / 100) * gliderStateWeights i)) ^ 2)
-          (fun k _ ↦ Finset.sum_nonneg fun i _ ↦ sq_nonneg _) (Finset.mem_univ 0)
-      linarith
+      have hsum_le : term 0 ≤ ∑ k : Fin 30, term k :=
+        Finset.single_le_sum (f := term)
+          (fun k _ ↦ Finset.sum_nonneg fun i _ ↦ sq_nonneg _) (Finset.mem_univ (0 : Fin 30))
+      exact lt_of_lt_of_le (by linarith) hsum_le
     exact ⟨hzero, hsim_pos, hpen_pos⟩
 
 end RegularizationAndSimulationError

@@ -98,7 +98,7 @@ private lemma integral_sum_finset {Ω ι : Type*} [MeasurableSpace Ω] (s : Fins
       Finset.sum_cons, integral_add (hf a (Finset.mem_cons_self a s)) hrest,
       ih fun i hi ↦ hf i (Finset.mem_cons_of_mem hi)]
 
-/-- Lower bound `1 ≤ M_{p_v}` for the convexity constant from `\eqref{eq_defSmu}`. -/
+/-- Lower bound `1 ≤ M_{p_v}` for the convexity constant from Eq. (99). -/
 theorem one_le_mpvConst (pv : ℝ) : 1 ≤ mpvConst pv := by
   rw [mpvConst_apply]; exact le_max_left 1 _
 
@@ -150,7 +150,7 @@ theorem add_two_rpow_le_mpvConst {a b pv : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h
         _ ≤ mpvConst pv * (a ^ pv + b ^ pv) := mul_le_mul_of_nonneg_right h23 (by positivity)
 
 /-- Three-term `p_v`-power inequality `(a + b + c)^{p_v} ≤ M_{p_v} (a^{p_v} + b^{p_v} + c^{p_v})`
-from `\eqref{eq_defSmu}`. -/
+from Eq. (99). -/
 theorem add_three_rpow_le_mpvConst {a b c pv : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hpv : 0 ≤ pv) : (a + b + c) ^ pv ≤ mpvConst pv * (a ^ pv + b ^ pv + c ^ pv) := by
   rcases eq_or_lt_of_le hpv with rfl | hpv0
@@ -199,7 +199,7 @@ theorem sum_abs_quad_prod_sq_eq_norm_pow_eight {q : ℕ} (z : EuclideanSpace ℝ
   simp_rw [hentry, ← Finset.mul_sum, ← Finset.sum_mul]
   rw [show ‖z‖ ^ 8 = (‖z‖ ^ 2) ^ 4 by ring, hsq]; ring
 
-/-- Lower bound `1 ≤ C_ξ` for the noise constant from `\eqref{eq_defCxi}`. -/
+/-- Lower bound `1 ≤ C_ξ` for the noise constant from Eq. (101). -/
 theorem one_le_noiseConstCxi {Ω : Type*} [MeasurableSpace Ω] {q : ℕ}
     (ℙ : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin q)) (pv : ℝ) :
     1 ≤ noiseConstCxi ℙ ξ pv := by
@@ -793,7 +793,7 @@ private lemma fderiv_uncurry_time_space {d : ℕ} {v : ℝ → EuclideanSpace �
     EuclideanSpace.inner_eq_star_dotProduct, dotProduct, star_trivial, gradX_apply,
     spatialPartial_apply, mul_comm]
 
-/-- First time-space directional derivative of `r ↦ v(t + r, x + r • μ₀)` (`\eqref{eq_PVPs}`). -/
+/-- First time-space directional derivative of `r ↦ v(t + r, x + r • μ₀)` (Eq. (107)). -/
 theorem IsC24On.hasDerivAt_time_space_line {d : ℕ} {T : ℝ}
     {v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ} (hv : IsC24On T v)
     {t s : ℝ} (hts : t + s ∈ Set.Icc 0 T) (x μ₀ : EuclideanSpace ℝ (Fin d)) :
@@ -843,7 +843,7 @@ theorem IsC24On.differentiableAt_time_space_slope {d : ℕ} {T : ℝ}
       s :=
   (hasDerivAt_time_space_slope_aux hv hts x μ₀).differentiableAt
 
-/-- Second time-space directional derivative bound for `R_2` (`\eqref{eq_estR2}`) at interior times
+/-- Second time-space directional derivative bound for `R_2` (Eq. (108)) at interior times
 `t + s ∈ (0, T)`. -/
 theorem IsC24On.abs_deriv_time_space_slope_le {d : ℕ} {T : ℝ}
     {v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ} (hv : IsC24On T v)
@@ -1065,7 +1065,7 @@ theorem IsC24On.differentiableAt_trace_hessian_line {d q : ℕ} {T : ℝ}
   (hasDerivAt_trace_hessian_line_aux hv hts x μ₀ σ₀).differentiableAt
 
 /-- First time-space directional derivative bound on the trace-Hessian slice for `R_3`
-(`\eqref{eq_estR3}`) at interior times `t + s ∈ (0, T)`. -/
+(Eq. (109)) at interior times `t + s ∈ (0, T)`. -/
 theorem IsC24On.abs_deriv_trace_hessian_line_le {d q : ℕ} {T : ℝ}
     {v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ} (hv : IsC24On T v)
     {t s : ℝ} (hts : t + s ∈ Set.Ioo 0 T) (x μ₀ : EuclideanSpace ℝ (Fin d))

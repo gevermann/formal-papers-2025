@@ -19,10 +19,9 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 /-!
 # Jordan Block Exponentials and Transient Dominance
 
-This module formalizes the positive transient-dominance theory in Section
-`\label{sec:SNO Applications}` of Shih-Yu Chang, *Spectral and Nilpotent Matrix Orderings:
-Comparison and Applications in Dynamic Systems* (`arXiv:2510.08579v1`,
-`OperatorCompare_SNO_v3.tex`, lines 1022–1144), proved under
+This module formalizes the positive transient-dominance theory in Section 5 (SNO Applications)
+of Shih-Yu Chang, *Spectral and Nilpotent Matrix Orderings: Comparison and Applications in Dynamic
+Systems* (`arXiv:2510.08579v1`, `OperatorCompare_SNO_v3.tex`, lines 1022–1144), proved under
 standard Lean axioms:
 
 1. **Jordan block exponentials and abscissa block-size invariant**
@@ -49,7 +48,9 @@ standard Lean axioms:
   `Papers.arxiv_2510_08579.maxJordanBlockSizeAtAbscissa_def`,
   `Papers.arxiv_2510_08579.maxJordanBlockSizeAtAbscissa_of_isSimilar_jordanNormalMatrix`.
 * `Papers.arxiv_2510_08579.transient_eventual_dominance_of_maxBlock_lt`,
-  `Papers.arxiv_2510_08579.transient_eventual_dominance_of_inStabilityClass`.
+  `Papers.arxiv_2510_08579.transient_eventual_dominance_of_inStabilityClass`,
+  `Papers.arxiv_2510_08579.transient_eventual_dominance_of_maxBlock_lt_of_inducedNorm`,
+  `Papers.arxiv_2510_08579.transient_eventual_dominance_of_inducedNorm`.
 * `Papers.arxiv_2510_08579.IsUnitaryJordan`,
   `Papers.arxiv_2510_08579.isUnitaryJordan_def`,
   `Papers.arxiv_2510_08579.isUnitaryJordan_iff`,
@@ -63,14 +64,26 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `OperatorCompare_SNO_v3.tex`,
-Section `\label{sec:SNO Applications}`:
-* `\label{thm:transient}` (`\label{eq1:thm:transient}`–`\label{eq4:thm:transient}`):
+Section 5 (SNO Applications):
+* Theorem 5 (Eqs. (14)–(17)):
   `exp_smul_upperJordanBlock_apply`, `maxJordanBlockSizeAtAbscissa`,
   `transient_eventual_dominance_of_maxBlock_lt`,
   `transient_eventual_dominance_of_inStabilityClass`,
+  `transient_eventual_dominance_of_maxBlock_lt_of_inducedNorm`,
+  `transient_eventual_dominance_of_inducedNorm`,
   `IsUnitaryJordan`, `l2OpNorm_exp_smul_upperJordanBlock_lt`,
   `transient_dominance_of_isUnitaryJordan`, `transient_sup_lt_of_isUnitaryJordan`,
   `transient_sup_lt_witness`.
+
+## Formalization Notes
+
+* In Theorem 5 (line 1023), part (1) holds for every matrix norm induced by a
+  vector norm `ν : ComplexVectorNorm n` (including every `ν.IsMonotonic`) by finite-dimensional
+  norm equivalence (`transient_eventual_dominance_of_maxBlock_lt_of_inducedNorm`,
+  `transient_eventual_dominance_of_inducedNorm`). Part (2) (`transient_sup_lt_of_isUnitaryJordan`)
+  is stated for `Matrix.l2OpNorm` (`solutionNormEnvelope`), because `IsUnitaryJordan` uses
+  unitary invariance `‖U * M * star U‖ = ‖M‖`, which holds for `Matrix.l2OpNorm` but fails in
+  general for arbitrary monotonic vector norms (such as weighted `ℓ²` or `ℓ¹`).
 -/
 
 public section
@@ -694,6 +707,109 @@ theorem transient_eventual_dominance_of_inStabilityClass {n : ℕ}
     tendsto_solutionNormEnvelope_zero_of_inStabilityClass h₁,
     tendsto_solutionNormEnvelope_zero_of_inStabilityClass h₂,
     transient_eventual_dominance_of_maxBlock_lt hn hα hm⟩
+
+/-- **Transient Dominance for arbitrary induced matrix norms (eventual envelope dominance)**:
+if `0 < n`, `A₁` and `A₂` have the same spectral abscissa, and
+`maxJordanBlockSizeAtAbscissa A₁ < maxJordanBlockSizeAtAbscissa A₂`, then for any vector norm
+`ν : ComplexVectorNorm n` (in particular any `ν.IsMonotonic`), there exists `T₁ > 0` such that
+`inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t` for all `t > T₁` (and
+hence on a dense subset of `Set.Ioi T₁`). -/
+theorem transient_eventual_dominance_of_maxBlock_lt_of_inducedNorm {n : ℕ} (hn : 0 < n)
+    (ν : ComplexVectorNorm n) {A₁ A₂ : Matrix (Fin n) (Fin n) ℂ}
+    (hα : A₁.spectralAbscissa = A₂.spectralAbscissa)
+    (hm : maxJordanBlockSizeAtAbscissa A₁ < maxJordanBlockSizeAtAbscissa A₂) :
+    ∃ T₁ > 0,
+      (∀ t > T₁, inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t) ∧
+      Set.Ioi T₁ ⊆
+        closure {t ∈ Set.Ioi T₁ |
+          inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t} := by
+  obtain ⟨c, C, hc, hC, hequiv⟩ := exists_pos_equiv_l2OpNorm ν
+  obtain ⟨_, C₁, T₀₁, _, hC₁, hT₀₁, _, hub₁⟩ := solutionNormEnvelope_asymptotic_bounds hn A₁
+  obtain ⟨c₂, _, T₀₂, hc₂, _, _, hlb₂, _⟩ := solutionNormEnvelope_asymptotic_bounds hn A₂
+  have hm₁ : 1 ≤ maxJordanBlockSizeAtAbscissa A₁ := by
+    obtain ⟨p, r, ν', hsum, hr, hsim⟩ := Matrix.exists_isSimilar_jordanNormalMatrix A₁
+    obtain ⟨_, _, _, ⟨i₀, _, hr_i₀⟩⟩ := jordanNormalMatrix_block_specs hn hr hsim
+    rw [← hr_i₀]; exact hr i₀
+  let m₁ := maxJordanBlockSizeAtAbscissa A₁
+  let m₂ := maxJordanBlockSizeAtAbscissa A₂
+  have hdeg : m₁ - 1 < m₂ - 1 := by omega
+  let T₁ : ℝ := max (max T₀₁ T₀₂) ((C * C₁) / (c * c₂) + 1)
+  have hT₁ : 0 < T₁ := lt_of_lt_of_le (zero_lt_one.trans_le hT₀₁)
+    ((le_max_left _ _).trans (le_max_left _ _))
+  have hall : ∀ t > T₁,
+      inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t := by
+    intro t ht
+    have ht1 : 1 < t :=
+      lt_of_le_of_lt (hT₀₁.trans ((le_max_left _ _).trans (le_max_left _ _))) ht
+    have htT₀₁ : T₀₁ ≤ t := ((le_max_left _ _).trans (le_max_left _ _)).trans ht.le
+    have ht0 : 0 ≤ t := (zero_lt_one.trans ht1).le
+    have hcc : 0 < c * c₂ := mul_pos hc hc₂
+    have ht_ratio : (C * C₁) / (c * c₂) < t := by
+      have h1 : (C * C₁) / (c * c₂) + 1 < t := lt_of_le_of_lt (le_max_right _ _) ht
+      linarith
+    have hk_pos : 1 ≤ (m₂ - 1) - (m₁ - 1) := by omega
+    have hpow_diff : (C * C₁) / (c * c₂) < t ^ ((m₂ - 1) - (m₁ - 1)) := by
+      calc (C * C₁) / (c * c₂) < t := ht_ratio
+        _ = t ^ 1 := (pow_one t).symm
+        _ ≤ t ^ ((m₂ - 1) - (m₁ - 1)) := pow_le_pow_right₀ ht1.le hk_pos
+    have hcoeff : (C * C₁) * t ^ (m₁ - 1) < (c * c₂) * t ^ (m₂ - 1) := by
+      have h1 : C * C₁ < (c * c₂) * t ^ ((m₂ - 1) - (m₁ - 1)) := by
+        linarith [(div_lt_iff₀ hcc).mp hpow_diff]
+      have h2 := mul_lt_mul_of_pos_right h1 (pow_pos (zero_lt_one.trans ht1) (m₁ - 1))
+      calc (C * C₁) * t ^ (m₁ - 1)
+          < (c * c₂) * t ^ ((m₂ - 1) - (m₁ - 1)) * t ^ (m₁ - 1) := h2
+        _ = (c * c₂) * (t ^ ((m₂ - 1) - (m₁ - 1)) * t ^ (m₁ - 1)) := by ring
+        _ = (c * c₂) * t ^ (m₂ - 1) := by rw [← pow_add, Nat.sub_add_cancel hdeg.le]
+    calc inducedSolutionNormEnvelope ν A₁ t
+        = inducedMatNorm ν (NormedSpace.exp (t • A₁)) := inducedSolutionNormEnvelope_def ν A₁ t
+      _ ≤ C * Matrix.l2OpNorm (NormedSpace.exp (t • A₁)) := (hequiv _).2
+      _ = C * solutionNormEnvelope A₁ t := by rw [solutionNormEnvelope_def]
+      _ ≤ C * (C₁ * (t ^ (m₁ - 1) * Real.exp (t * A₁.spectralAbscissa))) :=
+          mul_le_mul_of_nonneg_left (hub₁ t htT₀₁) hC.le
+      _ = ((C * C₁) * t ^ (m₁ - 1)) * Real.exp (t * A₂.spectralAbscissa) := by rw [hα]; ring
+      _ < ((c * c₂) * t ^ (m₂ - 1)) * Real.exp (t * A₂.spectralAbscissa) :=
+          mul_lt_mul_of_pos_right hcoeff (Real.exp_pos _)
+      _ = c * (c₂ * (t ^ (m₂ - 1) * Real.exp (t * A₂.spectralAbscissa))) := by ring
+      _ ≤ c * solutionNormEnvelope A₂ t := mul_le_mul_of_nonneg_left (hlb₂ t ht0) hc.le
+      _ = c * Matrix.l2OpNorm (NormedSpace.exp (t • A₂)) := by rw [solutionNormEnvelope_def]
+      _ ≤ inducedMatNorm ν (NormedSpace.exp (t • A₂)) := (hequiv _).1
+      _ = inducedSolutionNormEnvelope ν A₂ t := (inducedSolutionNormEnvelope_def ν A₂ t).symm
+  have heq_set : {t ∈ Set.Ioi T₁ |
+      inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t} = Set.Ioi T₁ := by
+    ext t; exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, hall t h⟩⟩
+  refine ⟨T₁, hT₁, hall, ?_⟩
+  rw [heq_set]
+  exact subset_closure
+
+/-- **Transient Dominance under Equal Spectra for arbitrary induced matrix norms**:
+if `A₁, A₂` belong to `InStabilityClass`, share identical sorted spectra
+`sortedEigenvalues A₁ = sortedEigenvalues A₂`, and satisfy
+`maxJordanBlockSizeAtAbscissa A₁ < maxJordanBlockSizeAtAbscissa A₂`, then for any vector norm
+`ν : ComplexVectorNorm n` (in particular any `ν.IsMonotonic`), both envelopes decay to `0` as
+`t → +∞` and there exists `T₁ > 0` above which
+`inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t` everywhere (hence densely
+on `Set.Ioi T₁`). -/
+theorem transient_eventual_dominance_of_inducedNorm {n : ℕ} (ν : ComplexVectorNorm n)
+    {A₁ A₂ : Matrix (Fin n) (Fin n) ℂ}
+    (h₁ : InStabilityClass A₁) (h₂ : InStabilityClass A₂)
+    (hspec : sortedEigenvalues A₁ = sortedEigenvalues A₂)
+    (hm : maxJordanBlockSizeAtAbscissa A₁ < maxJordanBlockSizeAtAbscissa A₂) :
+    A₁.spectralAbscissa = A₂.spectralAbscissa ∧
+      Tendsto (inducedSolutionNormEnvelope ν A₁) atTop (𝓝 0) ∧
+      Tendsto (inducedSolutionNormEnvelope ν A₂) atTop (𝓝 0) ∧
+      ∃ T₁ > 0,
+        (∀ t > T₁, inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t) ∧
+        Set.Ioi T₁ ⊆
+          closure {t ∈ Set.Ioi T₁ |
+            inducedSolutionNormEnvelope ν A₁ t < inducedSolutionNormEnvelope ν A₂ t} := by
+  have hn : 0 < n := pos_of_inStabilityClass h₁
+  have hα : A₁.spectralAbscissa = A₂.spectralAbscissa := by
+    rw [← sortedEigenvalues_zero_re_eq_spectralAbscissa hn A₁,
+      ← sortedEigenvalues_zero_re_eq_spectralAbscissa hn A₂, hspec]
+  exact ⟨hα,
+    tendsto_inducedSolutionNormEnvelope_zero_of_inStabilityClass ν h₁,
+    tendsto_inducedSolutionNormEnvelope_zero_of_inStabilityClass ν h₂,
+    transient_eventual_dominance_of_maxBlock_lt_of_inducedNorm hn ν hα hm⟩
 
 /-! ### 2. Unitary-Jordan Transient Dominance and Peak Supremum Comparison -/
 

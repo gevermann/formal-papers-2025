@@ -174,7 +174,7 @@ theorem controlledOp_apply {d q m : ℕ} (μ : ℝ → Euc d → Euc m → Euc d
     controlledOp μ σ κ v t x = partialT v t x + inner ℝ (μ t x κ) (gradX v t x) +
       (1 / 2 : ℝ) * Matrix.trace (σ t x κ * (σ t x κ).transpose * hessianX v t x) := by rfl
 
-/-- Guarded HJB solution predicate (`\eqref{eq_hjb}`) with `U.Nonempty` and `BddBelow`. -/
+/-- Guarded HJB solution predicate (Eq. (53)) with `U.Nonempty` and `BddBelow`. -/
 structure IsHJBSolution {d q m : ℕ} (U : Set (Euc m)) (μ : ℝ → Euc d → Euc m → Euc d)
     (σ : ℝ → Euc d → Euc m → Mat d q) (cost : ℝ → Euc d → Euc m → ℝ) (g : Euc d → ℝ) (T : ℝ)
     (v : ℝ → Euc d → ℝ) : Prop where
@@ -189,7 +189,7 @@ structure IsHJBSolution {d q m : ℕ} (U : Set (Euc m)) (μ : ℝ → Euc d → 
   /-- Exact terminal condition `v(T, x) = g(x)`. -/
   terminal_eq : ∀ x : Euc d, v T x = g x
 
-/-- Policy-improvement decomposition `(u, v)` (`\eqref{eq_utx}`, `\eqref{eq_vtx}`). -/
+/-- Policy-improvement decomposition `(u, v)` (Eq. (55), Eq. (56)). -/
 structure IsPolicyImprovementPair {d q m : ℕ} (U : Set (Euc m)) (μ : ℝ → Euc d → Euc m → Euc d)
     (σ : ℝ → Euc d → Euc m → Mat d q) (cost : ℝ → Euc d → Euc m → ℝ) (g : Euc d → ℝ) (T : ℝ)
     (u : ℝ → Euc d → Euc m) (v : ℝ → Euc d → ℝ) : Prop where
@@ -227,7 +227,7 @@ theorem isPolicyImprovementPair_iff_isHJBSolution {d q m : ℕ} {U : Set (Euc m)
     linarith [ciInf_le (hhjb.bddBelow_hamiltonian t ht x) ⟨u t x, hu_mem t ht x⟩,
       le_ciInf fun κ : U ↦ hu_min t ht x κ.2, hhjb.hjb_eq t ht x]
 
-/-- Controlled RDM residual `R(t, x, z; \hat{u}, \hat{v})` from `\eqref{eq_defDelMuv}`. -/
+/-- Controlled RDM residual `R(t, x, z; \hat{u}, \hat{v})` from Eq. (59). -/
 noncomputable def hjbRdmResidual {d q m : ℕ} (μ : ℝ → Euc d → Euc m → Euc d)
     (σ : ℝ → Euc d → Euc m → Mat d q) (cost : ℝ → Euc d → Euc m → ℝ) (h : ℝ)
     (uHat : ℝ → Euc d → Euc m) (vHat : ℝ → Euc d → ℝ) (t : ℝ) (x : Euc d) (z : Euc q) : ℝ :=
@@ -244,7 +244,7 @@ theorem hjbRdmResidual_apply {d q m : ℕ} (μ : ℝ → Euc d → Euc m → Euc
         (σ t x (uHat t x)).toEuclideanLin (Real.sqrt h • z)) -
         vHat t x + h * cost t x (uHat t x) := by rfl
 
-/-- Continuous Galerkin HJB weak-form loss `L(\hat{u}, \hat{v}, \rho)` (`\eqref{eq_defGhjb}`). -/
+/-- Continuous Galerkin HJB weak-form loss `L(\hat{u}, \hat{v}, \rho)` (Eq. (58)). -/
 noncomputable def hjbGalerkinLoss {Ω : Type*} [MeasurableSpace Ω] {d q m r : ℕ} (P : Measure Ω)
     (X : ℝ → Ω → Euc d) (ξ : Ω → Euc q) (μ : ℝ → Euc d → Euc m → Euc d)
     (σ : ℝ → Euc d → Euc m → Mat d q) (cost : ℝ → Euc d → Euc m → ℝ) (T h : ℝ)
@@ -259,7 +259,7 @@ theorem hjbGalerkinLoss_def {Ω : Type*} [MeasurableSpace Ω] {d q m r : ℕ} (P
     hjbGalerkinLoss P X ξ μ σ cost T h uHat vHat ρ = ∫ t in Set.Icc 0 (T - h),
       ∫ ω, hjbRdmResidual μ σ cost h uHat vHat t (X t ω) (ξ ω) • ρ t (X t ω) ∂P := by rfl
 
-/-- Constant test function specialization `L(\hat{u}, \hat{v}, 1)` (`\eqref{eq_wpmfhjb}`). -/
+/-- Constant test function specialization `L(\hat{u}, \hat{v}, 1)` (Eq. (57)). -/
 theorem hjbGalerkinLoss_const_one {Ω : Type*} [MeasurableSpace Ω] {d q m : ℕ} (P : Measure Ω)
     (X : ℝ → Ω → Euc d) (ξ : Ω → Euc q) (μ : ℝ → Euc d → Euc m → Euc d)
     (σ : ℝ → Euc d → Euc m → Mat d q) (cost : ℝ → Euc d → Euc m → ℝ) (T h : ℝ)
@@ -271,7 +271,7 @@ theorem hjbGalerkinLoss_const_one {Ω : Type*} [MeasurableSpace Ω] {d q m : ℕ
   rw [hjbGalerkinLoss_def]; simp_rw [integral_smul_const (E := Euc 1)]; simp
 
 /-- Mini-batch HJB Galerkin estimator `L(\hat{u}, \hat{v}, \rho; \mathbb{A})`
-(`\eqref{eq_defGhjbA}`). -/
+(Eq. (60)). -/
 noncomputable def hjbMiniBatchLoss {Ω : Type*} {d q m r M : ℕ}
     (XPath : Fin M → ℕ → Ω → Euc d) (ξPath : Fin M → ℕ → Ω → Euc q)
     (μ : ℝ → Euc d → Euc m → Euc d) (σ : ℝ → Euc d → Euc m → Mat d q)
@@ -342,7 +342,7 @@ theorem hjbMiniBatchLoss_indepFun
     hIndep hDisj
 
 include hMX hMξ hμ hσ hcost hu hv hρ hIndep hId hInt in
-/-- Disjoint mini-batch unbiasedness for `hjbMiniBatchLoss` (`\eqref{eq_defGhjbA}`). -/
+/-- Disjoint mini-batch unbiasedness for `hjbMiniBatchLoss` (Eq. (60)). -/
 theorem hjbMiniBatchLoss_inner_unbiased {N₁ N₂ : Finset ℕ} {M₁ M₂ : Finset (Fin M)}
     (hN₁ : N₁ ⊆ Finset.range N) (hN₂ : N₂ ⊆ Finset.range N) (hDisj : Disjoint M₁ M₂) :
     ∫ ω, inner ℝ (hjbMiniBatchLoss XPath ξPath μ σ cost T N uHat vHat ρ (N₁ ×ˢ M₁) ω)
@@ -356,7 +356,7 @@ theorem hjbMiniBatchLoss_inner_unbiased {N₁ N₂ : Finset ℕ} {M₁ M₂ : Fi
     (hjbBatchVecSum_integrable T hΨ hId hInt hN₂) (innerSL ℝ)
 
 include hμ hσ hcost hu hv hρ hId hInt in
-/-- Unbiasedness of `hjbMiniBatchLoss` on `N₀ ×ˢ M₀` (`\eqref{eq_defGhjbA}`, Algorithm 2). -/
+/-- Unbiasedness of `hjbMiniBatchLoss` on `N₀ ×ˢ M₀` (Eq. (60), Algorithm 2). -/
 theorem hjbMiniBatchLoss_expectation
     {N₀ : Finset ℕ} {M₀ : Finset (Fin M)} (hN₀ : N₀ ⊆ Finset.range N) (hM₀ : M₀.Nonempty) :
     ∫ ω, hjbMiniBatchLoss XPath ξPath μ σ cost T N uHat vHat ρ (N₀ ×ˢ M₀) ω ∂P =
@@ -391,7 +391,7 @@ end HJBExtension
 
 section ColeHopf
 
-/-- Quadratic-gradient HJB differential operator `\mathcal{R} v(t, x)` from `\eqref{eq_defRv}`. -/
+/-- Quadratic-gradient HJB differential operator `\mathcal{R} v(t, x)` from Eq. (170). -/
 noncomputable def quadHjbOp {d q : ℕ} (b : ℝ → Euc d → Euc d) (σ : ℝ → Euc d → Mat d q)
     (c : ℝ) (v : ℝ → Euc d → ℝ) (t : ℝ) (x : Euc d) : ℝ :=
   partialT v t x + inner ℝ (b t x) (gradX v t x) +
@@ -435,7 +435,7 @@ theorem quadHjb_hamiltonian_bddBelow {d q : ℕ} (b : ℝ → Euc d → Euc d) (
     rintro _ ⟨κ, rfl⟩; dsimp only; rw [quadHjb_hamiltonian_complete_sq]
     linarith [sq_nonneg ‖κ - (-c • (σ t x).transpose.toEuclideanLin (gradX v t x))‖]⟩
 
-/-- Global optimality of `\kappa^* = -c \sigma^\top \partial_x v` (`\eqref{eq_hjb_test}`). -/
+/-- Global optimality of `\kappa^* = -c \sigma^\top \partial_x v` (Eq. (75)). -/
 theorem quadHjb_hamiltonian_isMinOn {d q : ℕ} (b : ℝ → Euc d → Euc d) (σ : ℝ → Euc d → Mat d q)
     (c : ℝ) (v : ℝ → Euc d → ℝ) (t : ℝ) (x : Euc d) :
     IsMinOn (fun κ : Euc q ↦
@@ -471,7 +471,7 @@ theorem quadHjb_hamiltonian_iInf_eq {d q : ℕ} (b : ℝ → Euc d → Euc d) (�
       rw [quadHjb_hamiltonian_complete_sq]
       linarith [sq_nonneg ‖κ - (-c • (σ t x).transpose.toEuclideanLin (gradX v t x))‖])
 
-/-- Equivalence between `\eqref{eq_hjb_test}` and `\mathcal{R} v = 0` (`\eqref{eq_pde_ch}`). -/
+/-- Equivalence between Eq. (75) and `\mathcal{R} v = 0` (Eq. (169)). -/
 theorem quadHjb_hjb_eq_iff {d q : ℕ} (b : ℝ → Euc d → Euc d) (σ : ℝ → Euc d → Mat d q)
     (c : ℝ) (v : ℝ → Euc d → ℝ) (t : ℝ) (x : Euc d) :
     partialT v t x + (⨅ κ : Euc q,
@@ -480,7 +480,7 @@ theorem quadHjb_hjb_eq_iff {d q : ℕ} (b : ℝ → Euc d → Euc d) (σ : ℝ �
       quadHjbOp b σ c v t x = 0 := by
   rw [quadHjb_hamiltonian_iInf_eq, quadHjbOp_apply]; constructor <;> intro h <;> linarith
 
-/-- Exponential Cole-Hopf transformation `Y(t, x) = \exp(-c^2 v(t, x))` (`\eqref{eq_defYt}`). -/
+/-- Exponential Cole-Hopf transformation `Y(t, x) = \exp(-c^2 v(t, x))` (Eq. (172)). -/
 noncomputable def coleHopfExp {d : ℕ} (c : ℝ) (v : ℝ → Euc d → ℝ) (t : ℝ) (x : Euc d) : ℝ :=
   Real.exp (-c ^ 2 * v t x)
 

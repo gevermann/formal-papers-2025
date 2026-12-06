@@ -14,6 +14,7 @@ public import PaperLib.Dynamics.Hamiltonian.TwistMap.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Prod
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -73,6 +74,8 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
   `|p| ≤ |K₀| / (1 - γ)` for `γ < 1`.
 - `Papers.«arxiv-2503.13331».det_scalar_sub_zaslavskyJacMat`,
   `Papers.«arxiv-2503.13331».zaslavskyJacMat_charpoly`,
+  `Papers.«arxiv-2503.13331».det_scalar_sub_zaslavskyJacMat_real`,
+  `Papers.«arxiv-2503.13331».zaslavskyJacMat_charpoly_real`,
   `Papers.«arxiv-2503.13331».zaslavskyJacMat_det_one_sub_iff`,
   `Papers.«arxiv-2503.13331».zaslavskyJacMat_det_neg_one_sub_iff`,
   `Papers.«arxiv-2503.13331».foldCritParam`,
@@ -83,14 +86,14 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
   `Papers.«arxiv-2503.13331».zaslavsky_pd_bifurcation_of_charpoly`,
   `Papers.«arxiv-2503.13331».zaslavsky_pd_bifurcation_arccos`,
   `Papers.«arxiv-2503.13331».zaslavsky_pd_arccos_sign_counterexample`: Jacobian characteristic
-  equation, fold (`μ = 1`) and period-doubling (`μ = -1`) bifurcation loci with `Real.arccos`
-  sign resolution, and a concrete example showing that `n > 0` selects the negative branch
-  `-arccos(2(1+γ)/K₀)` over `+arccos(2(1+γ)/K₀)`.
+  equation over `ℂ` (and real specialization), fold (`μ = 1`) and period-doubling (`μ = -1`)
+  bifurcation loci with `Real.arccos` sign resolution, and a concrete example showing that
+  `n > 0` selects the negative branch `-arccos(2(1+γ)/K₀)` over `+arccos(2(1+γ)/K₀)`.
 
 ## Source correspondence
 
 From `mainArxiv2.tex` (Section 2, Single dissipative kicked rotor):
-- `\label{eq-zaslavsky1}`, `\label{eq-zaslavsky2}`: `zaslavskyMapLift`, `zaslavskyMap`,
+- Section 2, Eqs. (1)–(2) (Zaslavsky map): `zaslavskyMapLift`, `zaslavskyMap`,
   `zaslavskyMap_semiconj`.
 - Section 2, conservative and zero-dissipation limits: `arnoldCircleMap`,
   `zaslavskyMap_zero_dissipation`, `zaslavskyMapLift_one_dissipation`.
@@ -99,12 +102,13 @@ From `mainArxiv2.tex` (Section 2, Single dissipative kicked rotor):
   `hasFDerivAt_zaslavskyMapLift`, `zaslavskyMapLift_fderiv_apply`,
   `zaslavskyMapLift_fderiv_eq_zaslavskyJacMat_mulVec`, `zaslavskyInv`,
   `zaslavskyMap_leftInverse`, `zaslavskyMap_rightInverse`, `zaslavskyMap_bijective`.
-- `\label{eq-define-mn}` and Section 2.1 periodicity quantization: `avgMomentum`,
+- Section 2.1, periodicity quantization (`m p̄ = 2 n π`): `avgMomentum`,
   `zaslavsky_orbit_angle_telescoping`, `avgMomentum_periodic_mul_two_pi`.
 - Section 2.1 fixed-point equations and radial momentum cone bound:
   `zaslavskyMap_fixedPoint_iff`, `zaslavsky_fixedPoint_momentum_cone`.
 - Section 2.1 Jacobian characteristic equation, fold bifurcation, and period-doubling
   bifurcation: `det_scalar_sub_zaslavskyJacMat`, `zaslavskyJacMat_charpoly`,
+  `det_scalar_sub_zaslavskyJacMat_real`, `zaslavskyJacMat_charpoly_real`,
   `zaslavskyJacMat_det_one_sub_iff`, `zaslavskyJacMat_det_neg_one_sub_iff`, `foldCritParam`,
   `zaslavsky_fold_cond_iff`, `zaslavsky_fold_bifurcation`,
   `zaslavsky_fold_bifurcation_of_charpoly`, `pdCritParam`, `zaslavsky_pd_cond_iff`,
@@ -475,29 +479,44 @@ end FixedPoints
 
 section Bifurcations
 
-/-- Characteristic determinant `det (μ I - J)` of the Jacobian matrix `zaslavskyJacMat γ K₀ θ`
-equals the quadratic polynomial `μ ^ 2 - (γ + 1 - K₀ * Real.cos θ) * μ + γ`. -/
-theorem det_scalar_sub_zaslavskyJacMat (γ K₀ θ μ : ℝ) :
+/-- Characteristic determinant `det (μ I - J)` of the complexified Jacobian matrix
+`(zaslavskyJacMat γ K₀ θ).map Complex.ofReal` for `μ : ℂ` equals the quadratic polynomial
+`μ ^ 2 - ((γ + 1 - K₀ * Real.cos θ : ℝ) : ℂ) * μ + (γ : ℂ)`. -/
+theorem det_scalar_sub_zaslavskyJacMat (γ K₀ θ : ℝ) (μ : ℂ) :
+    Matrix.det (Matrix.scalar (Fin 2) μ - (zaslavskyJacMat γ K₀ θ).map Complex.ofReal) =
+      μ ^ 2 - ((γ + 1 - K₀ * Real.cos θ : ℝ) : ℂ) * μ + (γ : ℂ) := by
+  rw [Matrix.det_fin_two]
+  simp [zaslavskyJacMat_apply]
+  ring
+
+/-- Characteristic equation for complex eigenvalues/multipliers `μ : ℂ` of
+`zaslavskyJacMat γ K₀ θ`: `det (μ I - J) = 0` holds if and only if
+`μ ^ 2 - ((γ + 1 - K₀ * Real.cos θ : ℝ) : ℂ) * μ + (γ : ℂ) = 0`. -/
+theorem zaslavskyJacMat_charpoly (γ K₀ θ : ℝ) (μ : ℂ) :
+    Matrix.det (Matrix.scalar (Fin 2) μ - (zaslavskyJacMat γ K₀ θ).map Complex.ofReal) = 0 ↔
+      μ ^ 2 - ((γ + 1 - K₀ * Real.cos θ : ℝ) : ℂ) * μ + (γ : ℂ) = 0 := by
+  rw [det_scalar_sub_zaslavskyJacMat]
+
+/-- Real specialization of the characteristic determinant `det (μ I - J)` for `μ : ℝ`. -/
+theorem det_scalar_sub_zaslavskyJacMat_real (γ K₀ θ μ : ℝ) :
     Matrix.det (Matrix.scalar (Fin 2) μ - zaslavskyJacMat γ K₀ θ) =
       μ ^ 2 - (γ + 1 - K₀ * Real.cos θ) * μ + γ := by
   rw [Matrix.det_fin_two]
   simp [zaslavskyJacMat_apply]
   ring
 
-/-- Characteristic equation for eigenvalues/multipliers `μ` of `zaslavskyJacMat γ K₀ θ`:
-`det (μ I - J) = 0` holds if and only if
-`μ ^ 2 - (γ + 1 - K₀ * Real.cos θ) * μ + γ = 0`. -/
-theorem zaslavskyJacMat_charpoly (γ K₀ θ μ : ℝ) :
+/-- Real specialization of the characteristic equation `det (μ I - J) = 0` for `μ : ℝ`. -/
+theorem zaslavskyJacMat_charpoly_real (γ K₀ θ μ : ℝ) :
     Matrix.det (Matrix.scalar (Fin 2) μ - zaslavskyJacMat γ K₀ θ) = 0 ↔
       μ ^ 2 - (γ + 1 - K₀ * Real.cos θ) * μ + γ = 0 := by
-  rw [det_scalar_sub_zaslavskyJacMat]
+  rw [det_scalar_sub_zaslavskyJacMat_real]
 
 /-- Bridge connecting the fold Jacobian determinant condition `det (1 • I - J) = 0` at
 `θ_real : ℝ` to the `μ = 1` characteristic equation on `(θ_real : Real.Angle)`. -/
 theorem zaslavskyJacMat_det_one_sub_iff (γ K₀ θ_real : ℝ) :
     Matrix.det (Matrix.scalar (Fin 2) (1 : ℝ) - zaslavskyJacMat γ K₀ θ_real) = 0 ↔
       1 ^ 2 - (γ + 1 - K₀ * Real.Angle.cos (θ_real : Real.Angle)) * 1 + γ = 0 := by
-  rw [zaslavskyJacMat_charpoly, Real.Angle.cos_coe]
+  rw [zaslavskyJacMat_charpoly_real, Real.Angle.cos_coe]
 
 /-- Bridge connecting the period-doubling Jacobian determinant condition
 `det ((-1) • I - J) = 0` at `θ_real : ℝ` to the `μ = -1` characteristic equation on
@@ -505,7 +524,7 @@ theorem zaslavskyJacMat_det_one_sub_iff (γ K₀ θ_real : ℝ) :
 theorem zaslavskyJacMat_det_neg_one_sub_iff (γ K₀ θ_real : ℝ) :
     Matrix.det (Matrix.scalar (Fin 2) (-1 : ℝ) - zaslavskyJacMat γ K₀ θ_real) = 0 ↔
       (-1 : ℝ) ^ 2 - (γ + 1 - K₀ * Real.Angle.cos (θ_real : Real.Angle)) * (-1) + γ = 0 := by
-  rw [zaslavskyJacMat_charpoly, Real.Angle.cos_coe]
+  rw [zaslavskyJacMat_charpoly_real, Real.Angle.cos_coe]
 
 /-- Critical nonlinearity parameter `K₀^{fold, n} = 2 n π (1 - γ)` (up to sign) for the
 fold bifurcation on the `n`-th fixed-point branch. -/

@@ -12,7 +12,7 @@ with formal counterexamples and sharp amended formulations proved under standard
 
 ---
 
-### 1. Theorem 4 (Section III.B, Eqs. (49)–(50))
+### 1. Theorem 4 (Section III.B, Eqs. (49)–(50), `paper.tex:628–660`)
 
 #### Statement in `arXiv:2501.14340v1`
 
@@ -52,7 +52,8 @@ $$\rho = \frac{1}{4}\begin{pmatrix} 3 & -1 \\ -1 & 1 \end{pmatrix}, \qquad
 #### Formal Verification and Adjusted formulation
 
 - **Counterexamples** (`Papers/arxiv_2501_14340/ErrataCounterexamples.lean`):
-  - `errata_abs_sub_le_add`: verifies $|\rho - \sigma| \le \rho + \sigma$ for the qubit pair above.
+  - `errataRho_posDef`, `errataSigma_posDef`, `errata_abs_sub_le_add`: verify positive
+    definiteness and $|\rho - \sigma| \le \rho + \sigma$ for the qubit pair above.
   - `errata_maxFDivergence_abs_sub_one_gt_traceNorm`: proves
     $\|\rho - \sigma\|_1 < D_{|x - 1|}^{\max}(\rho \| \sigma)$.
   - `errata_theorem4_counterexample` and `errata_theorem4_quantumChiSq_counterexample`: verify that
@@ -69,7 +70,7 @@ $$\rho = \frac{1}{4}\begin{pmatrix} 3 & -1 \\ -1 & 1 \end{pmatrix}, \qquad
 
 ---
 
-### 2. Appendix Lemma 1 (Eqs. (57)–(59))
+### 2. Appendix Lemma 1 (Eqs. (57)–(59), `paper.tex:795–823`)
 
 #### Statement in `arXiv:2501.14340v1`
 
@@ -124,7 +125,7 @@ $\le n$.
 - **Source**: https://arxiv.org/abs/2501.14340 (`arXiv:2501.14340v1`); arXiv quant-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -133,10 +134,10 @@ $\le n$.
   `namespace Papers.arxiv_2501_14340` and proved unconditionally under **standard Lean axioms**
   (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms or `sorry`s.
 - Two statement discrepancies found in the compiled source (Theorem 4 under
-  $|\rho - \sigma| \le \rho + \sigma$, and Appendix Lemma 1 for general normal operators) are
-  documented in `## Formalization Notes`, proved via explicit counterexamples in
-  `ErrataCounterexamples.lean`, and paired with sharp amended formulations in
-  `PinskerBounds.lean` and `OperatorConvexity.lean`.
+  $|\rho - \sigma| \le \rho + \sigma$ at `paper.tex:628–660`, and Appendix Lemma 1 for general
+  normal operators at `paper.tex:795–823`) are documented in `## Formalization Notes`, proved via
+  explicit counterexamples in `ErrataCounterexamples.lean`, and paired with sharp amended
+  formulations in `PinskerBounds.lean` and `OperatorConvexity.lean`.
 - Empirical numerical figures (`final_chi_bound.png` and `aud_eis_final.png`, Monte Carlo plots of
   random $4 \times 4$ states) are non-theorem experimental illustrations; their underlying
   mathematical comparisons are formalized analytically in `PinskerBounds.lean` and
@@ -146,20 +147,19 @@ $\le n$.
 
 | Module | Paper Section(s) | Key Formalized Results |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2501_14340.lean`](Papers/arxiv_2501_14340/) | Root export | Re-exports all seven modules below |
 | [`ClassicalDivergence.lean`](Papers/arxiv_2501_14340/ClassicalDivergence.lean) | Section I, Def. 1, Eqs. (1)–(2); III.A–B classical prerequisites | `classicalFDiv`, `fDiv_probMeasureOfDist`, `classicalFDiv_nonneg`, `classicalFDiv_channel_le`, `classicalChiSq`, `classicalTV`, `nishiyama_sason_chiSq`, `binette_reverse_pinsker`, `binette_reverse_pinsker_min_max`, `binette_ternary_equality_witness` |
 | [`OperatorConvexity.lean`](Papers/arxiv_2501_14340/OperatorConvexity.lean) | Appendix Lemmas 1–2, simultaneous diagonalization | `exists_orthonormalBasis_eigenvectors_of_commute`, `trace_aeval_mul_comm_of_commute`, `trace_cfc_mul_simCFCLeft_mul_cfc`, `trace_inv_mul_simCFCLeft_mul_self`, `IsOperatorConvex`, `hansen_pedersen_operator_jensen`, `lem_opconvex` |
 | [`MaximalDivergence.lean`](Papers/arxiv_2501_14340/MaximalDivergence.lean) | Section I Def. 2; Section II.A Theorem 1 | `IsQuantumChannel`, `IsQuantumFDivergence`, `IsQuantumFDivergenceEReal`, `maxFDivergence`, `maxDivDistR`, `maxDivDistS`, `maxDivStateR`, `maxDivStateS`, `maxDivChannel`, `theorem_maintheo`, `theorem_maintheo_ereal`, `maxFDivergence_maxDivState` |
 | [`DataProcessing.lean`](Papers/arxiv_2501_14340/DataProcessing.lean) | Section II.B, Theorem 2, Corollary 1 | `maxRelativeEntropy`, `quantumChiSq`, `maxFDivergence_eq_re_trace_simCFCLeft`, `maxFDivergence_mul_eq_re_trace_simCFC`, `thm_dpi_rs`, `thm_dpi_rs_maxFDivergence`, `thm_dpi_rs_le_rho_sigma`, `thm_dpi`, `isQuantumFDivergence_maxFDivergence`, `isQuantumFDivergence_measuredFDivergence`, `isQuantumFDivergence_traceNorm`, `isQuantumFDivergence_quantumChiSq_sub_one_sq`, `corollary_ctq`, `corollary_ctq_ereal` |
 | [`PinskerBounds.lean`](Papers/arxiv_2501_14340/PinskerBounds.lean) | Section III.A Theorem 3; Section III.B Theorem 4 | `chiSq_pinsker`, `thm_improved_pinsker`, `traceNorm_sub_le_improved_chiSq`, `temme_decoherence_improved_bound`, `temme_decoherence_strict_improvement`, `depolarizing_gkls_temme_witness`, `maxFDivergence_le_reverse_pinsker`, `maxFDivergence_reverse_pinsker`, `thm_QrevPinskerbound_repaired`, `thm_QrevPinskerbound_repaired_ereal`, `thm_QrevPinskerbound_of_commute`, `thm_QrevPinskerbound_sharpness_witness` |
 | [`ReversePinskerComparisons.lean`](Papers/arxiv_2501_14340/ReversePinskerComparisons.lean) | Sections III.C & III.D | `exp_maxRelativeEntropy_eq_maxEigenvalue`, `exp_neg_maxRelativeEntropy_eq_minEigenvalue`, `hircheTomamichelZeta`, `hircheTomamichel_second_integral_eq`, `hircheTomamichel_ibp_left`, `hircheTomamichel_ibp_right`, `hircheTomamichelZeta_eq_binette`, `relativeEntropy_eq_maxFDivergence_mul_log_of_commute`, `relativeEntropy_le_binette_of_commute`, `audenaertEisertBound`, `binette_mul_log_le_audenaertEisert`, `binette_mul_log_lt_audenaertEisert_witness` |
-| [`ErrataCounterexamples.lean`](Papers/arxiv_2501_14340/ErrataCounterexamples.lean) | Formal counterexamples for Theorem 4 & Appendix Lemma 1 | `errata_abs_sub_le_add`, `errata_maxFDivergence_abs_sub_one_gt_traceNorm`, `errata_theorem4_counterexample`, `errata_theorem4_quantumChiSq_counterexample`, `errataNormalAB_not_isStarNormal`, `errataNormalAB_not_orthonormal_diagonalizable`, `errataNormalAB_lagrange_zero_fails`, `errataNormalAB_negative_eigenvalue_fin_one` |
+| [`ErrataCounterexamples.lean`](Papers/arxiv_2501_14340/ErrataCounterexamples.lean) | Formal counterexamples for Theorem 4 & Appendix Lemma 1 | `errataRho_posDef`, `errata_abs_sub_le_add`, `errata_maxFDivergence_abs_sub_one_gt_traceNorm`, `errata_theorem4_counterexample`, `errata_theorem4_quantumChiSq_counterexample`, `errataNormalAB_not_isStarNormal`, `errataNormalAB_not_orthonormal_diagonalizable`, `errataNormalAB_lagrange_zero_fails`, `errataNormalAB_negative_eigenvalue_fin_one` |
 
 ## Verification
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2501_14340
-lake exe axioms --module Papers.arxiv_2501_14340
+lake exe runLinter --no-build Papers
+lake exe module-system Papers
+lake exe axioms --root Papers
 ```

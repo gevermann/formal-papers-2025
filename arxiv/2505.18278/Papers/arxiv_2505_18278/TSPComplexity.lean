@@ -15,10 +15,11 @@ module
 public import CslibFrontier.Algorithms.Lean.TSP.HeldKarp
 public import CslibFrontier.Algorithms.WordRAM.HeldKarp
 public import CslibFrontier.Computability.Complexity.Problems.TSP
-public import CslibFrontier.Computability.Complexity.Problems.TSP.HeldKarp
 public import CslibFrontier.Computability.Complexity.Problems.TSP.Symmetric
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Basic.Real.Basic
+import CslibFrontier.Computability.Complexity.Problems.TSP.HeldKarp
+import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.ZMod.Defs
 import Mathlib.Tactic.Linarith
@@ -404,18 +405,61 @@ theorem heldKarp_wordRAM_time_isBigO :
       Cslib.Algorithms.WordRAM.HeldKarp.Instance.FitsWidth :=
   Cslib.Algorithms.WordRAM.HeldKarp.uniformComputableInO_heldKarp
 
+/-- Exact halting instruction count of the Word-RAM Bellman–Held–Karp `program` on instance `I`
+at word width `w` (defined via `Nat.find` on `Cslib.WordRAM.Executes`, defaulting to `0` when
+`I.FitsWidth w` fails). -/
+@[expose] noncomputable def heldKarpWordRAMSteps
+    (I : Cslib.Algorithms.WordRAM.HeldKarp.Instance) (w : ℕ) : ℕ :=
+  @dite ℕ
+    (∃ m, Cslib.WordRAM.Executes w Cslib.Algorithms.WordRAM.HeldKarp.program
+      (.init I.encode) (heldKarp I.dist) m)
+    (Classical.propDecidable _)
+    (fun h => @Nat.find _ (Classical.decPred _) h)
+    (fun _ => 0)
+
+theorem heldKarpWordRAMSteps_executes
+    {I : Cslib.Algorithms.WordRAM.HeldKarp.Instance} {w : ℕ} (hw : I.FitsWidth w) :
+    Cslib.WordRAM.Executes w Cslib.Algorithms.WordRAM.HeldKarp.program
+      (.init I.encode) (heldKarp I.dist) (heldKarpWordRAMSteps I w) := by
+  classical
+  obtain ⟨m, _, hm⟩ := Cslib.Algorithms.WordRAM.HeldKarp.executes_program hw
+  have hex : ∃ m, Cslib.WordRAM.Executes w Cslib.Algorithms.WordRAM.HeldKarp.program
+      (.init I.encode) (heldKarp I.dist) m := ⟨m, hm⟩
+  simp only [heldKarpWordRAMSteps, hex, ↓reduceDIte]
+  exact @Nat.find_spec _ (Classical.decPred _) hex
+
+theorem heldKarpWordRAMSteps_le
+    {I : Cslib.Algorithms.WordRAM.HeldKarp.Instance} {w : ℕ} (hw : I.FitsWidth w) :
+    heldKarpWordRAMSteps I w ≤ 80 * (I.n ^ 2 * 2 ^ I.n + 1) := by
+  classical
+  obtain ⟨m, hm_le, hm_exec⟩ := Cslib.Algorithms.WordRAM.HeldKarp.executes_program hw
+  have hex : ∃ m, Cslib.WordRAM.Executes w Cslib.Algorithms.WordRAM.HeldKarp.program
+      (.init I.encode) (heldKarp I.dist) m := ⟨m, hm_exec⟩
+  simp only [heldKarpWordRAMSteps, hex, ↓reduceDIte]
+  exact (Nat.find_le hm_exec).trans hm_le
+
 /-- **Eq. (1)** (§4.1.1, `main.tex:369-372`): real-valued `Asymptotics.IsBigO` time complexity
-$T(n) = \mathcal{O}(2^n \cdot n^2)$ for the Word-RAM Held–Karp step bound `80 (n² · 2ⁿ + 1)`. -/
-theorem heldKarp_time_bound_isBigO :
-    (fun n : ℕ => (80 * (n ^ 2 * 2 ^ n + 1) : ℝ)) =O[Filter.atTop]
+$T(n) = \mathcal{O}(2^n \cdot n^2)$ for the actual Word-RAM halting step count
+`heldKarpWordRAMSteps (I n) (w n)` across any family of `(n + 1)`-city instances with fitting
+word widths. -/
+theorem heldKarp_time_bound_isBigO
+    (I : ℕ → Cslib.Algorithms.WordRAM.HeldKarp.Instance) (w : ℕ → ℕ)
+    (hn : ∀ n, (I n).n = n) (hw : ∀ n, (I n).FitsWidth (w n)) :
+    (fun n : ℕ => (heldKarpWordRAMSteps (I n) (w n) : ℝ)) =O[Filter.atTop]
       (fun n : ℕ => (2 : ℝ) ^ n * (n : ℝ) ^ 2) := by
   rw [Asymptotics.isBigO_iff]
-  refine ⟨160, Filter.eventually_atTop.mpr ⟨1, fun n hn => ?_⟩⟩
-  have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  refine ⟨160, Filter.eventually_atTop.mpr ⟨1, fun n hn1_nat => ?_⟩⟩
+  have hsteps : heldKarpWordRAMSteps (I n) (w n) ≤ 80 * (n ^ 2 * 2 ^ n + 1) := by
+    simpa [hn n] using heldKarpWordRAMSteps_le (hw n)
+  have hstepsR : (heldKarpWordRAMSteps (I n) (w n) : ℝ) ≤
+      80 * ((n : ℝ) ^ 2 * (2 : ℝ) ^ n + 1) := by
+    exact_mod_cast hsteps
+  have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1_nat
   have hpow : (1 : ℝ) ≤ (2 : ℝ) ^ n := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
-  have hpos1 : (0 : ℝ) ≤ 80 * ((n : ℝ) ^ 2 * (2 : ℝ) ^ n + 1) := by positivity
+  have hpos1 : (0 : ℝ) ≤ (heldKarpWordRAMSteps (I n) (w n) : ℝ) := by positivity
   have hpos2 : (0 : ℝ) ≤ (2 : ℝ) ^ n * (n : ℝ) ^ 2 := by positivity
   rw [Real.norm_of_nonneg hpos1, Real.norm_of_nonneg hpos2]
+  have hnsq : (1 : ℝ) ≤ (n : ℝ) ^ 2 := by nlinarith
   have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ n * (n : ℝ) ^ 2 := by nlinarith
   nlinarith
 
@@ -772,10 +816,40 @@ ordering variables). -/
 @[expose] def mtzVarCount (m : ℕ) : ℕ :=
   m ^ 2 + m
 
-/-- Number of linear constraints in the MTZ ILP on `m` cities ($2m$ degree constraints +
-$(m - 1)^2$ MTZ subtour-elimination inequalities). -/
+/-- Number of linear constraints in the MTZ ILP on `m` cities ($m$ no-self-loop diagonal
+constraints $x_{ii} = 0$, $2m$ degree constraints, and $(m - 1)^2$ MTZ subtour-elimination
+inequalities). -/
 @[expose] def mtzConstraintCount (m : ℕ) : ℕ :=
-  2 * m + (m - 1) ^ 2
+  m + 2 * m + (m - 1) ^ 2
+
+/-- Number of nonzero coefficient entries in the sparse constraint matrix of the MTZ ILP on
+`m` cities ($m$ diagonal entries, $2m^2$ degree-row entries, and $3(m - 1)^2$ MTZ-row entries). -/
+@[expose] def mtzSparseMatrixNNZ (m : ℕ) : ℕ :=
+  m + 2 * m ^ 2 + 3 * (m - 1) ^ 2
+
+/-- `mtzVarCount (n + 2)` matches the total number of scalar decision variables `(x, u)` in
+`MTZSolution n`. -/
+theorem card_mtzVars_eq (n : ℕ) :
+    Fintype.card (Fin (n + 2) × Fin (n + 2)) + Fintype.card (Fin (n + 2)) =
+      mtzVarCount (n + 2) := by
+  simp [mtzVarCount, pow_two]
+
+/-- `mtzConstraintCount (n + 2)` matches the total number of structural constraints
+(`no_diag`, `out_deg`, `in_deg`, `mtz`) in `MTZSolution n`. -/
+theorem card_mtzConstraints_eq (n : ℕ) :
+    Fintype.card (Fin (n + 2)) + Fintype.card (Fin (n + 2)) + Fintype.card (Fin (n + 2)) +
+        Fintype.card ({i : Fin (n + 2) // i ≠ 0} × {j : Fin (n + 2) // j ≠ 0}) =
+      mtzConstraintCount (n + 2) := by
+  let e : {i : Fin (n + 2) // i ≠ 0} ≃ Fin (n + 1) :=
+    { toFun := fun i => i.1.pred i.2
+      invFun := fun k => ⟨k.succ, Fin.succ_ne_zero k⟩
+      left_inv := fun i => by ext; simp
+      right_inv := fun k => by simp }
+  have hcard : Fintype.card {i : Fin (n + 2) // i ≠ 0} = n + 1 := by
+    rw [Fintype.card_congr e, Fintype.card_fin]
+  simp only [Fintype.card_prod, Fintype.card_fin, hcard, mtzConstraintCount]
+  rw [show n + 2 - 1 = n + 1 from rfl]
+  ring
 
 /-- **Eq. (7)** (§4.1.4, `main.tex:476-479`): the MTZ ILP variable count scales as
 $M(n) = \mathcal{O}(n^2)$. -/
@@ -796,9 +870,44 @@ theorem mtzConstraintCount_isBigO :
   refine ⟨3, Filter.eventually_atTop.mpr ⟨1, fun m hm => ?_⟩⟩
   have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
   have hsub : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by simpa using Nat.cast_sub (R := ℝ) hm
-  have hcast : (mtzConstraintCount m : ℝ) = 2 * (m : ℝ) + ((m : ℝ) - 1) ^ 2 := by
+  have hcast : (mtzConstraintCount m : ℝ) = (m : ℝ) + 2 * (m : ℝ) + ((m : ℝ) - 1) ^ 2 := by
     simp [mtzConstraintCount, hsub]
   rw [hcast, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
   nlinarith
+
+/-- **Eq. (7)** (§4.1.4, `main.tex:476-479`): the sparse MTZ constraint-matrix nonzero count
+scales as $\mathcal{O}(m^2)$. -/
+theorem mtzSparseMatrixNNZ_isBigO :
+    (fun m : ℕ => (mtzSparseMatrixNNZ m : ℝ)) =O[Filter.atTop] (fun m : ℕ => (m : ℝ) ^ 2) := by
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨6, Filter.eventually_atTop.mpr ⟨1, fun m hm => ?_⟩⟩
+  have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  have hsub : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by simpa using Nat.cast_sub (R := ℝ) hm
+  have hcast :
+      (mtzSparseMatrixNNZ m : ℝ) = (m : ℝ) + 2 * (m : ℝ) ^ 2 + 3 * ((m : ℝ) - 1) ^ 2 := by
+    simp [mtzSparseMatrixNNZ, hsub]
+  rw [hcast, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
+  nlinarith
+
+/-- **Eq. (7)** (§4.1.4, `main.tex:474-479`): generic ILP solver memory bound
+$M(n) = \mathcal{O}(n^2)$. Any ILP formulation whose variable count `vars n` and constraint
+count `cons n` are $\mathcal{O}(n^2)$, and whose memory footprint `M n` grows at most linearly
+with `vars n + cons n`, satisfies $M(n) = \mathcal{O}(n^2)$. -/
+theorem ilpMemory_isBigO {vars cons M : ℕ → ℝ}
+    (hvars : vars =O[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ 2))
+    (hcons : cons =O[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ 2))
+    (hmem : M =O[Filter.atTop] (fun n : ℕ => vars n + cons n)) :
+    M =O[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ 2) :=
+  hmem.trans (hvars.add hcons)
+
+/-- **Eq. (7)** (§4.1.4, `main.tex:474-479`) instantiated for the MTZ ILP formulation: any
+memory model bounded linearly by `mtzVarCount m + mtzConstraintCount m + mtzSparseMatrixNNZ m`
+satisfies $M(m) = \mathcal{O}(m^2)$. -/
+theorem mtzMemory_isBigO {M : ℕ → ℝ}
+    (hmem : M =O[Filter.atTop]
+      (fun m : ℕ =>
+        (mtzVarCount m : ℝ) + (mtzConstraintCount m : ℝ) + (mtzSparseMatrixNNZ m : ℝ))) :
+    M =O[Filter.atTop] (fun m : ℕ => (m : ℝ) ^ 2) :=
+  hmem.trans ((mtzVarCount_isBigO.add mtzConstraintCount_isBigO).add mtzSparseMatrixNNZ_isBigO)
 
 end Papers.arxiv_2505_18278

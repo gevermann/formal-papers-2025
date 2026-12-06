@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749v3, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -41,11 +41,12 @@ logarithmic estimates used in the rooted and unrooted lower-bound arguments.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2508.21749v3`):
-  - `\label{obs:double-fac-eq}` (`main.tex:436-439`): `obs_double_fac_eq`, `obs_double_fac_eq_real`.
-  - `\label{obs:binom-bound}` (`main.tex:446-449`): `obs_binom_bound`.
-  - `\label{lem:not-quite-e}` (`main.tex:453-456`): `lem_not_quite_e`.
-  - `\label{lem:fac-bound}` (`main.tex:473-476`): `lem_fac_bound`.
-  - `\label{lem:double-fac-bound}` (`main.tex:496-499`): `lem_double_fac_bound`.
+  - Observation 1 (`obs:double-fac-eq`, `main.tex:493-495`):
+    `obs_double_fac_eq`, `obs_double_fac_eq_real`.
+  - Observation 2 (`obs:binom-bound`, `main.tex:504-506`): `obs_binom_bound`.
+  - Lemma 3 (`lem:not-quite-e`, `main.tex:510-526`): `lem_not_quite_e`.
+  - Lemma 4 (`lem:fac-bound`, `main.tex:529-548`): `lem_fac_bound`.
+  - Lemma 5 (`lem:double-fac-bound`, `main.tex:551-568`): `lem_double_fac_bound`.
 -/
 
 public section

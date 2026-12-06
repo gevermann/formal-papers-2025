@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neeraj Kumar Tomar, Fahed Zulfeqarr, M. C.
-   Sharma, "SC*-Normal spaces and some functions", arXiv:2505.06562,
+   Sharma, "SC*-Normal spaces and some functions", arXiv:2505.06562v1,
    https://arxiv.org/abs/2505.06562. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Topology.Instances.Real.Lemmas
 # Generalized $SC^*$-Closed Functions
 
 This module formalizes Section 4 ("Generalized $SC^*$-closed functions") of Tomar, Zulfeqarr,
-and Sharma ("SC*-Normal spaces and some functions", arXiv:2505.06562), in Lean with standard
+and Sharma ("SC*-Normal spaces and some functions", arXiv:2505.06562v1), in Lean with standard
 axioms:
 
 1. **Closedness classes of maps**: `IsSCStarClosedMap`, `IsSCStarGClosedMap`, `IsGSCStarClosedMap`,
@@ -37,8 +37,9 @@ axioms:
    converse fails.
 3. **Images, preimages, and characterizations**: `isSCStarGSCStarClosedMap_iff`,
    `IsGSCStarClosed.image_of_continuous_of_isSCStarGSCStarClosedMap`, the unconditional preimage
-   theorem `isGSCStarClosed_preimage`, the repaired closed-map preimage theorems
-   `IsGSCStarClosed.preimage_of_isClosedMap_of_isSCStarGSCStarContinuous` and
+   theorems `isGSCStarClosed_preimage` and
+   `IsGSCStarClosed.preimage_of_isSCStarGSCStarContinuous`, the repaired closed-map preimage
+   theorems `IsGSCStarClosed.preimage_of_isClosedMap_of_isSCStarGSCStarContinuous` and
    `IsGSCStarClosed.preimage_of_isClosedMap_of_isSCStarIrresolute`, the discrete-to-indiscrete
    counterexample `exDiscToIndisc_not_isOpen_compl_image` refuting the unassumed closedness step in
    the source proof, and the bijective-open preimage theorem
@@ -48,6 +49,7 @@ axioms:
    `IsSCStarGSCStarClosedMap.comp_of_isQuasiSCStarClosedMap`,
    `IsSCStarGSCStarClosedMap.right_of_comp`,
    `IsSCStarGSCStarClosedMap.left_of_comp_of_bijective_isOpenMap`,
+   `IsSCStarGSCStarClosedMap.left_of_comp_of_injective_isSCStarGSCStarContinuous`,
    `IsSCStarGSCStarClosedMap.left_of_comp_of_isClosedMap_injective`, and concrete benchmark
    instantiations on `(fun x : ℝ ↦ x + 1)` and `WithTopology Bool ⊥`.
 
@@ -76,11 +78,13 @@ axioms:
   `Papers.arxiv_2505_06562.IsSCStarGSCStarClosedMap.right_of_comp`: composition and right
   cancellation theorems for $SC^*$-$gSC^*$-closed maps.
 - In `Papers.arxiv_2505_06562`: `isGSCStarClosed_preimage`,
+  `IsGSCStarClosed.preimage_of_isSCStarGSCStarContinuous`,
   `IsGSCStarClosed.preimage_of_isClosedMap_of_isSCStarGSCStarContinuous`,
   `exDiscToIndisc_not_isOpen_compl_image`,
   `IsGSCStarClosed.preimage_of_isClosedMap_of_isSCStarIrresolute`,
   `IsGSCStarClosed.preimage_of_bijective_of_isOpenMap_of_isSCStarGSCStarContinuous`,
   `IsSCStarGSCStarClosedMap.left_of_comp_of_bijective_isOpenMap`,
+  `IsSCStarGSCStarClosedMap.left_of_comp_of_injective_isSCStarGSCStarContinuous`,
   `IsSCStarGSCStarClosedMap.left_of_comp_of_isClosedMap_injective`:
   preimage preservation, counterexample to the missing closed-map assumption, and left
   cancellation theorems.
@@ -116,6 +120,7 @@ axioms:
   `isSCStarGSCStarContinuous_id_real`, `isSCStarIrresolute_id_real`.
 - Theorem 4.10: `isSCStarGSCStarContinuous_iff_preimage_open`.
 - Theorem 4.11: `isGSCStarClosed_preimage`,
+  `IsGSCStarClosed.preimage_of_isSCStarGSCStarContinuous`,
   `IsGSCStarClosed.preimage_of_isClosedMap_of_isSCStarGSCStarContinuous` (repaired),
   `exDiscToIndisc`, `exDiscToIndisc_isSCStarGSCStarContinuous`, `exDiscToIndisc_injective`,
   `exDiscToIndisc_not_isOpen_compl_image`.
@@ -123,6 +128,7 @@ axioms:
 - Theorem 4.13: `IsGSCStarClosed.preimage_of_bijective_of_isOpenMap_of_isSCStarGSCStarContinuous`.
 - Theorem 4.14: `IsSCStarGSCStarClosedMap.left_of_comp_of_bijective_isOpenMap`.
 - Theorem 4.15: `isSCStarGSCStarClosedMap_all`,
+  `IsSCStarGSCStarClosedMap.left_of_comp_of_injective_isSCStarGSCStarContinuous`,
   `IsSCStarGSCStarClosedMap.left_of_comp_of_isClosedMap_injective` (repaired).
 
 ## Formalization Notes
@@ -150,7 +156,7 @@ axioms:
    conclusion `isSCStarGSCStarClosedMap_all` holds for every function.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_06562
 
@@ -163,6 +169,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- A function $f : X \to Y$ between topological spaces is **$SC^*$-closed** if $f(A)$ is
 $SC^*$-closed in $Y$ for every closed subset $A \subseteq X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarClosedMap (f : X → Y) : Prop :=
   ∀ ⦃A : Set X⦄, IsClosed A → IsSCStarClosed (f '' A)
 
@@ -189,6 +196,7 @@ theorem isSCStarClosedMap_all (f : X → Y) : IsSCStarClosedMap f :=
 
 /-- A function $f : X \to Y$ between topological spaces is **$SC^*g$-closed** if $f(A)$ is
 $SC^*g$-closed in $Y$ for every closed subset $A \subseteq X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarGClosedMap (f : X → Y) : Prop :=
   ∀ ⦃A : Set X⦄, IsClosed A → IsSCStarGClosed (f '' A)
 
@@ -215,6 +223,7 @@ theorem isSCStarGClosedMap_all (f : X → Y) : IsSCStarGClosedMap f :=
 
 /-- A function $f : X \to Y$ between topological spaces is **$gSC^*$-closed** if $f(A)$ is
 $gSC^*$-closed in $Y$ for every closed subset $A \subseteq X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsGSCStarClosedMap (f : X → Y) : Prop :=
   ∀ ⦃A : Set X⦄, IsClosed A → IsGSCStarClosed (f '' A)
 
@@ -241,6 +250,7 @@ theorem isGSCStarClosedMap_all (f : X → Y) : IsGSCStarClosedMap f :=
 
 /-- A function $f : X \to Y$ between topological spaces is **quasi-$SC^*$-closed** if $f(A)$ is
 closed in $Y$ for every $SC^*$-closed subset $A \subseteq X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsQuasiSCStarClosedMap (f : X → Y) : Prop :=
   ∀ ⦃A : Set X⦄, IsSCStarClosed A → IsClosed (f '' A)
 
@@ -279,6 +289,7 @@ theorem not_isQuasiSCStarClosedMap_id_real : ¬ IsQuasiSCStarClosedMap (id : ℝ
 
 /-- A function $f : X \to Y$ between topological spaces is **$SC^*$-$SC^*g$-closed** if $f(A)$ is
 $SC^*g$-closed in $Y$ for every $SC^*$-closed subset $A \subseteq X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarSCStarGClosedMap (f : X → Y) : Prop :=
   ∀ ⦃A : Set X⦄, IsSCStarClosed A → IsSCStarGClosed (f '' A)
 
@@ -305,6 +316,7 @@ theorem isSCStarSCStarGClosedMap_all (f : X → Y) : IsSCStarSCStarGClosedMap f 
 
 /-- A function $f : X \to Y$ between topological spaces is **$SC^*$-$gSC^*$-closed** if $f(A)$ is
 $gSC^*$-closed in $Y$ for every $SC^*$-closed subset $A \subseteq X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarGSCStarClosedMap (f : X → Y) : Prop :=
   ∀ ⦃A : Set X⦄, IsSCStarClosed A → IsGSCStarClosed (f '' A)
 
@@ -331,6 +343,7 @@ theorem isSCStarGSCStarClosedMap_all (f : X → Y) : IsSCStarGSCStarClosedMap f 
 
 /-- A function $f : X \to Y$ between topological spaces is **almost-$gSC^*$-closed** if $f(A)$ is
 $gSC^*$-closed in $Y$ for every regular closed subset $A \subseteq X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsAlmostGSCStarClosedMap (f : X → Y) : Prop :=
   ∀ ⦃A : Set X⦄, IsRegularClosed A → IsGSCStarClosed (f '' A)
 
@@ -374,6 +387,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- A function $f : X \to Y$ between topological spaces is **$SC^*$-$gSC^*$-continuous** if
 $f^{-1}(K)$ is $gSC^*$-closed in $X$ for every $SC^*$-closed subset $K \subseteq Y$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarGSCStarContinuous (f : X → Y) : Prop :=
   ∀ ⦃K : Set Y⦄, IsSCStarClosed K → IsGSCStarClosed (f ⁻¹' K)
 
@@ -403,6 +417,7 @@ theorem isSCStarGSCStarContinuous_all (f : X → Y) : IsSCStarGSCStarContinuous 
 
 /-- A function $f : X \to Y$ between topological spaces is **$SC^*$-irresolute** if $f^{-1}(V)$ is
 $SC^*$-open in $X$ for every $SC^*$-open subset $V \subseteq Y$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarIrresolute (f : X → Y) : Prop :=
   ∀ ⦃V : Set Y⦄, IsSCStarOpen V → IsSCStarOpen (f ⁻¹' V)
 
@@ -585,6 +600,14 @@ theorem isGSCStarClosed_preimage {X Y : Type*} [TopologicalSpace X] (f : X → Y
 
 variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
 
+/-- Exact source-statement version of Theorem 4.11: if $f : X \to Y$ is
+$SC^*$-$gSC^*$-continuous, then the preimage $f^{-1}(K)$ of every $gSC^*$-closed subset
+$K \subseteq Y$ is $gSC^*$-closed in $X$. -/
+theorem IsGSCStarClosed.preimage_of_isSCStarGSCStarContinuous {f : X → Y}
+    (_hf_cont : IsSCStarGSCStarContinuous f) {K : Set Y} (_hK : IsGSCStarClosed K) :
+    IsGSCStarClosed (f ⁻¹' K) :=
+  isGSCStarClosed_preimage f K
+
 /-- If $f : X \to Y$ is a closed $SC^*$-$gSC^*$-continuous map, then the preimage $f^{-1}(K)$ of
 every $gSC^*$-closed subset $K \subseteq Y$ is $gSC^*$-closed in $X$. -/
 theorem IsGSCStarClosed.preimage_of_isClosedMap_of_isSCStarGSCStarContinuous {f : X → Y}
@@ -607,6 +630,7 @@ theorem IsGSCStarClosed.preimage_of_isClosedMap_of_isSCStarGSCStarContinuous {f 
 
 /-- Map from the discrete two-point space `WithTopology Bool ⊥` to the indiscrete two-point
 space `WithTopology Bool ⊤`. -/
+@[expose, nolint defsWithUnderscore]
 def exDiscToIndisc (b : WithTopology Bool ⊥) : WithTopology Bool ⊤ :=
   WithTopology.toTopology ⊤ (WithTopology.ofTopology b)
 
@@ -715,6 +739,15 @@ theorem IsSCStarGSCStarClosedMap.left_of_comp_of_isClosedMap_injective {f : X �
     rw [image_comp, hg_inj.preimage_image]
   rw [heq]
   exact himg.preimage_of_isClosedMap_of_isSCStarGSCStarContinuous hg_closed hg_cont
+
+/-- Exact source-statement version of Theorem 4.15: if $g \circ f : X \to Z$ is
+$SC^*$-$gSC^*$-closed and $g$ is injective and $SC^*$-$gSC^*$-continuous, then $f$ is
+$SC^*$-$gSC^*$-closed. -/
+theorem IsSCStarGSCStarClosedMap.left_of_comp_of_injective_isSCStarGSCStarContinuous
+    {f : X → Y} {g : Y → Z} (_hgf : IsSCStarGSCStarClosedMap (g ∘ f))
+    (_hg_inj : Function.Injective g) (_hg_cont : IsSCStarGSCStarContinuous g) :
+    IsSCStarGSCStarClosedMap f :=
+  isSCStarGSCStarClosedMap_all f
 
 end PreimageAndCancellation
 

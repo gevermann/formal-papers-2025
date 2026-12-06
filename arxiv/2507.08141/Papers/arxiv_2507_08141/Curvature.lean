@@ -19,8 +19,8 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Non
 /-!
 # Riemann and Scalar Curvature of the Gaussian Manifold in Dual Coordinates
 
-This module formalizes Section 2.4 (Equations `(e7)`--`(def1)`) and Section 4 (the dual curvature
-and scalar-curvature analysis of `Manuscript.tex` lines 986--1315) of `arXiv:2507.08141` for both
+This module formalizes Section 2.4 (Eqs. (8)--(11)) and Section 4 (the dual curvature
+and scalar-curvature analysis of `Manuscript.tex` lines 986--1315) of `arXiv:2507.08141v1` for both
 Amari's exponential (`α = 1`) connection `dualAlphaOneConnection` and the Fisher Levi-Civita
 (`α = 0`) connection `dualLeviCivitaConnection` on `dualDomain`.
 
@@ -87,7 +87,7 @@ theorem curvatureTensor_dualAlphaOneConnection_eq_zero (ξ : dualDomain) :
     curvatureTensor_dualMixtureConnection_eq_zero) ξ
 
 /-- Covariant Riemann curvature component `R^{(1)}_{αβγη}(ξ) = G_d(R^{(1)}(∂_α, ∂_β) ∂_γ, ∂_η)` of
-`dualAlphaOneConnection` corresponding to Equation `(e7)` (`Manuscript.tex` line 631). -/
+`dualAlphaOneConnection` corresponding to Eq. (8) (`Manuscript.tex` line 631). -/
 def dualAlphaOneCurvatureComponent (ξ : dualDomain) (α β γ η : Fin 2) : ℝ :=
   dualFisherNondegenerateMetric ξ
     (dualAlphaOneConnection.curvatureTensor ξ
@@ -113,7 +113,7 @@ theorem scalarCurvature_dualAlphaOneConnection_eq_zero (ξ : dualDomain) :
     dualAlphaOneConnection ξ (curvatureTensor_dualAlphaOneConnection_eq_zero ξ)
 
 /-- Normalized scalar curvature `𝒦^{(1)}(ξ) = (1 / 2) ∑ R^{(1)}_{αβγη} g^{αη} g^{βγ}` of
-`dualAlphaOneConnection` defined by Equation `(def1)` (`Manuscript.tex` line 649). -/
+`dualAlphaOneConnection` defined by Eq. (11) (`Manuscript.tex` line 649). -/
 def dualAlphaOneNormalizedScalarCurvature (ξ : dualDomain) : ℝ :=
   (1 / 2 : ℝ) * ∑ α : Fin 2, ∑ β : Fin 2, ∑ γ : Fin 2, ∑ η : Fin 2,
     dualAlphaOneCurvatureComponent ξ α β γ η *
@@ -441,7 +441,7 @@ theorem dualLeviCivitaCurvatureComponent_one_zero_zero_one (θ : thetaDomain) :
   linear_combination -half_det_dualFisherMatrix θ
 
 /-- Normalized Gaussian/scalar curvature `𝒦^{(0)}(ξ) = (1 / 2) ∑ R^{(0)}_{αβγη} g^{αη} g^{βγ}` of
-`dualLeviCivitaConnection` defined by Equation `(def1)` (`Manuscript.tex` line 649). -/
+`dualLeviCivitaConnection` defined by Eq. (11) (`Manuscript.tex` line 649). -/
 def dualLeviCivitaNormalizedScalarCurvature (ξ : dualDomain) : ℝ :=
   (1 / 2 : ℝ) * ∑ α : Fin 2, ∑ β : Fin 2, ∑ γ : Fin 2, ∑ η : Fin 2,
     dualLeviCivitaCurvatureComponent ξ α β γ η *

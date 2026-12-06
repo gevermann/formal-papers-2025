@@ -12,7 +12,7 @@ Ciubotaru, *Explicit MPC for the constrained zonotope case with low-rank matrix 
 - **Source**: https://arxiv.org/abs/2511.02433 (`arXiv:2511.02433v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original work is licensed under CC BY 4.0 without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of the CC BY 4.0 legal code (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2511_02433.lean` and `Papers/arxiv_2511_02433/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from `arXiv:2511.02433v2`. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2511_02433/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from `arXiv:2511.02433v2`. No endorsement by, or affiliation with, the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -70,13 +70,13 @@ open-conjecture hypotheses:
 
 | Paper section | Module | Main declarations |
 | :--- | :--- | :--- |
-| Section 2 (Defs. 2.1–2.2, Eqs. (1)–(6), Example 2.3) | `Papers/arxiv_2511_02433/PolyhedraAndZonotopes.lean` | `Papers.arxiv_2511_02433.IsHalfspacePolytope`, `Papers.arxiv_2511_02433.halfspaceFace`, `Papers.arxiv_2511_02433.hypercubeMatrix`, `Papers.arxiv_2511_02433.czAffineMap`, `Papers.arxiv_2511_02433.toSet_czAffineMap`, `Papers.arxiv_2511_02433.constrainedZonotope_minkowskiSum`, `Papers.arxiv_2511_02433.constrainedZonotope_inter`, `Papers.arxiv_2511_02433.toSet_czAffinePreimageInter`, `Papers.arxiv_2511_02433.example4CZ_ssubset_example4Zono` |
-| Section 3 (Eqs. (7)–(16), Lemma 3.1) | `Papers/arxiv_2511_02433/ConstrainedZonotope.lean` | `Papers.arxiv_2511_02433.mpcRollout_stage`, `Papers.arxiv_2511_02433.mpcRollout_terminal`, `Papers.arxiv_2511_02433.mpcCondensedQ_posDef`, `Papers.arxiv_2511_02433.isMinOn_mpcCost_iff_isMinOn_mpqpObj`, `Papers.arxiv_2511_02433.mem_centeredZonotope_kron`, `Papers.arxiv_2511_02433.czTheta2D`, `Papers.arxiv_2511_02433.mem_czMpcFeasibleSet_iff`, `Papers.arxiv_2511_02433.mpqpObj_subst_czGenerator`, `Papers.arxiv_2511_02433.isMinOn_mpqpObj_iff_exists_czGenerator`, `Papers.arxiv_2511_02433.isMinOn_mpqpObj_iff_exists_isQPPrimalOpt` |
-| Section 4.1 (Proposition 4.1, Corollary 4.2, Eqs. (17)–(25)) | `Papers/arxiv_2511_02433/CriticalRegion.lean` | `Papers.arxiv_2511_02433.czMatrixT`, `Papers.arxiv_2511_02433.czMatrixK`, `Papers.arxiv_2511_02433.czMatrixS`, `Papers.arxiv_2511_02433.czVecs`, `Papers.arxiv_2511_02433.czOptInputLaw`, `Papers.arxiv_2511_02433.czCriticalRegion`, `Papers.arxiv_2511_02433.secondOrderCond_iff_ker_inter_eq_bot`, `Papers.arxiv_2511_02433.posDef_reducedHessian_iff`, `Papers.arxiv_2511_02433.isMinOn_mpqpObj_of_mem_czCriticalRegion`, `Papers.arxiv_2511_02433.eq_czOptGenLaw_of_mem_czCriticalRegionStrict`, `Papers.arxiv_2511_02433.czFullKKTEq_iff_reduced`, `Papers.arxiv_2511_02433.isMinOn_mpqpObj_of_mem_czCriticalRegionReduced` |
-| Section 4.2 (Lemmas 4.3–4.4, Proposition 4.5, Remarks 4.7–4.8, Eqs. (26)–(31)) | `Papers/arxiv_2511_02433/MatrixUpdates.lean`, `PaperLib/LinearAlgebra/Matrix/PermutedGrevilleUpdate.lean` | `Papers.arxiv_2511_02433.range_mul_eq_ker_inter_of_range_eq_ker`, `Papers.arxiv_2511_02433.sparseKernelMatrix`, `Papers.arxiv_2511_02433.dotProduct_eq_zero_iff_exists_sparseKernelMatrix`, `Papers.arxiv_2511_02433.linearIndependent_cols_sparseKernelMatrix`, `Papers.arxiv_2511_02433.kktSquareMatrix_appendRow_eq`, `Papers.arxiv_2511_02433.isUnit_kktSquareMatrix_appendRow_iff`, `Papers.arxiv_2511_02433.inv_kktSquareMatrix_appendRow`, `Matrix.pinv_fromCols_replicateCol_mul_permMatrix`, `Matrix.permMatrix_cycleLastTo_eq_sum`, `Papers.arxiv_2511_02433.pinv_czMatrixT_insert_fin` |
-| Section 4.2 (Proposition 4.9, Eqs. (32)–(33)) | `Papers/arxiv_2511_02433/QuickCheck.lean` | `Papers.arxiv_2511_02433.czReducedActiveSet`, `Papers.arxiv_2511_02433.czQuickCheckCond`, `Papers.arxiv_2511_02433.convex_czCriticalRegionStrict`, `Papers.arxiv_2511_02433.czReducedActiveSet_nonempty_of_strictCriticalRegion`, `Papers.arxiv_2511_02433.czQuickCheckCond_nonvacuous`, `Papers.arxiv_2511_02433.czQuickCheck_erratum_counterexample` |
-| Section 5 (Algorithms 1–2, Eqs. (34)–(35)) | `Papers/arxiv_2511_02433/Algorithm.lean` | `Papers.arxiv_2511_02433.czBitXor`, `Papers.arxiv_2511_02433.czHyperPairDisjoint`, `Papers.arxiv_2511_02433.czUnconstrainedCoords`, `Papers.arxiv_2511_02433.mem_czCandidateChildren_spec`, `Papers.arxiv_2511_02433.mem_czCandidateChildren_iff`, `Papers.arxiv_2511_02433.ncard_validIndicators_le`, `Papers.arxiv_2511_02433.czRecursiveStep`, `Papers.arxiv_2511_02433.czRecursiveStep_sound` |
-| Section 6 (benchmark & joint non-vacuity) | `Papers/arxiv_2511_02433/ConstrainedZonotope.lean`, `Papers/arxiv_2511_02433/Algorithm.lean` | `Papers.arxiv_2511_02433.simMatrixA`, `Papers.arxiv_2511_02433.simMatrixB`, `Papers.arxiv_2511_02433.simCondensedQ_posDef`, `Papers.arxiv_2511_02433.zero_mem_simBenchmark_czMpcFeasibleSet`, `Papers.arxiv_2511_02433.czProposition6_nonvacuous` |
+| Section 2 (Defs. 2.1–2.2, Eqs. (1)–(8), Example 2.3) | `Papers/arxiv_2511_02433/PolyhedraAndZonotopes.lean` | `Papers.arxiv_2511_02433.IsHalfspacePolytope`, `Papers.arxiv_2511_02433.halfspaceFace`, `Papers.arxiv_2511_02433.hypercubeMatrix`, `Papers.arxiv_2511_02433.czAffineMap`, `Papers.arxiv_2511_02433.toSet_czAffineMap`, `Papers.arxiv_2511_02433.constrainedZonotope_minkowskiSum`, `Papers.arxiv_2511_02433.constrainedZonotope_inter`, `Papers.arxiv_2511_02433.toSet_czAffinePreimageInter`, `Papers.arxiv_2511_02433.example4CZ_ssubset_example4Zono` |
+| Section 3 (Eqs. (9)–(26), Lemma 3.1) | `Papers/arxiv_2511_02433/ConstrainedZonotope.lean` | `Papers.arxiv_2511_02433.mpcRollout_stage`, `Papers.arxiv_2511_02433.mpcRollout_terminal`, `Papers.arxiv_2511_02433.mpcCondensedQ_posDef`, `Papers.arxiv_2511_02433.isMinOn_mpcCost_iff_isMinOn_mpqpObj`, `Papers.arxiv_2511_02433.mem_centeredZonotope_kron`, `Papers.arxiv_2511_02433.czTheta2D`, `Papers.arxiv_2511_02433.mem_czMpcFeasibleSet_iff`, `Papers.arxiv_2511_02433.mpqpObj_subst_czGenerator`, `Papers.arxiv_2511_02433.isMinOn_mpqpObj_iff_exists_czGenerator`, `Papers.arxiv_2511_02433.isMinOn_mpqpObj_iff_exists_isQPPrimalOpt` |
+| Section 4.1 (Proposition 4.1, Corollary 4.2, Eqs. (28)–(50)) | `Papers/arxiv_2511_02433/CriticalRegion.lean` | `Papers.arxiv_2511_02433.czMatrixT`, `Papers.arxiv_2511_02433.czMatrixK`, `Papers.arxiv_2511_02433.czMatrixS`, `Papers.arxiv_2511_02433.czVecs`, `Papers.arxiv_2511_02433.czOptInputLaw`, `Papers.arxiv_2511_02433.czCriticalRegion`, `Papers.arxiv_2511_02433.secondOrderCond_iff_ker_inter_eq_bot`, `Papers.arxiv_2511_02433.posDef_reducedHessian_iff`, `Papers.arxiv_2511_02433.isMinOn_mpqpObj_of_mem_czCriticalRegion`, `Papers.arxiv_2511_02433.eq_czOptGenLaw_of_mem_czCriticalRegionStrict`, `Papers.arxiv_2511_02433.czFullKKTEq_iff_reduced`, `Papers.arxiv_2511_02433.isMinOn_mpqpObj_of_mem_czCriticalRegionReduced` |
+| Section 4.2 (Lemmas 4.3–4.4, Proposition 4.5, Remarks 4.7–4.8, Eqs. (61)–(66)) | `Papers/arxiv_2511_02433/MatrixUpdates.lean`, `PaperLib/LinearAlgebra/Matrix/PermutedGrevilleUpdate.lean` | `Papers.arxiv_2511_02433.range_mul_eq_ker_inter_of_range_eq_ker`, `Papers.arxiv_2511_02433.sparseKernelMatrix`, `Papers.arxiv_2511_02433.dotProduct_eq_zero_iff_exists_sparseKernelMatrix`, `Papers.arxiv_2511_02433.linearIndependent_cols_sparseKernelMatrix`, `Papers.arxiv_2511_02433.kktSquareMatrix_appendRow_eq`, `Papers.arxiv_2511_02433.isUnit_kktSquareMatrix_appendRow_iff`, `Papers.arxiv_2511_02433.inv_kktSquareMatrix_appendRow`, `Matrix.pinv_fromCols_replicateCol_mul_permMatrix`, `Matrix.permMatrix_cycleLastTo_eq_sum`, `Papers.arxiv_2511_02433.pinv_czMatrixT_insert_fin` |
+| Section 4.2 (Proposition 4.9, Eqs. (67)–(68)) | `Papers/arxiv_2511_02433/QuickCheck.lean` | `Papers.arxiv_2511_02433.czReducedActiveSet`, `Papers.arxiv_2511_02433.czQuickCheckCond`, `Papers.arxiv_2511_02433.convex_czCriticalRegionStrict`, `Papers.arxiv_2511_02433.czReducedActiveSet_nonempty_of_strictCriticalRegion`, `Papers.arxiv_2511_02433.czQuickCheckCond_nonvacuous`, `Papers.arxiv_2511_02433.czQuickCheck_erratum_counterexample` |
+| Section 5 (Algorithms 1–2, Eqs. (69)–(70)) | `Papers/arxiv_2511_02433/Algorithm.lean` | `Papers.arxiv_2511_02433.czBitXor`, `Papers.arxiv_2511_02433.czHyperPairDisjoint`, `Papers.arxiv_2511_02433.czUnconstrainedCoords`, `Papers.arxiv_2511_02433.mem_czCandidateChildren_spec`, `Papers.arxiv_2511_02433.mem_czCandidateChildren_iff`, `Papers.arxiv_2511_02433.ncard_validIndicators_le`, `Papers.arxiv_2511_02433.czGrevilleStepFromPinvTol`, `Papers.arxiv_2511_02433.czMatrixSpectrum`, `Papers.arxiv_2511_02433.czMinEigenvalueMod`, `Papers.arxiv_2511_02433.czRecursiveStep`, `Papers.arxiv_2511_02433.czRecursiveStep_sound_tol`, `Papers.arxiv_2511_02433.czRecursiveStep_sound` |
+| Section 6 (Eq. (71), benchmark & joint non-vacuity) | `Papers/arxiv_2511_02433/ConstrainedZonotope.lean`, `Papers/arxiv_2511_02433/Algorithm.lean` | `Papers.arxiv_2511_02433.simMatrixA`, `Papers.arxiv_2511_02433.simMatrixB`, `Papers.arxiv_2511_02433.simCondensedQ_posDef`, `Papers.arxiv_2511_02433.zero_mem_simBenchmark_czMpcFeasibleSet`, `Papers.arxiv_2511_02433.czProposition6_nonvacuous` |
 
 ## Formalization Notes
 
@@ -84,11 +84,11 @@ Three minor, repairable formula and hypothesis discrepancies in `arXiv:2511.0243
 during formalization; each is accompanied by a compiling counterexample under standard Lean axioms,
 a repaired or genuine theorem statement, and all downstream proofs:
 
-1. **Sign of $\tilde{A}_{[0:N]}$ in $\theta_{2,\mathcal{D}}$ (Lemma 3.1, Equations (14b) and (15),
+1. **Sign of $\tilde{A}_{[0:N]}$ in $\theta_{2,\mathcal{D}}$ (Lemma 3.1, Equations (18b) and (19),
    `arXiv:2511.02433v2`)**:
-   Equation (14b) writes the lifted equality constraint as
+   Equation (18b) writes the lifted equality constraint as
    $F_{\mathcal{D}} \xi - \theta_{1,\mathcal{D}} - \theta_{2,\mathcal{D}} x_0 = \mathbf{0}$,
-   while Equation (15) prints $\theta_{2,\mathcal{D}} = [\tilde{A}_{[0:N]}^\top \; \mathbf{0}^\top]^\top$.
+   while Equation (19) prints $\theta_{2,\mathcal{D}} = [\tilde{A}_{[0:N]}^\top \; \mathbf{0}^\top]^\top$.
    In the proof of Lemma 3.1, eliminating the state trajectory places $-\tilde{A}_{[0:N]} x_0$
    on the right-hand side, so matching $F_{\mathcal{D}} \xi = \theta_{1,\mathcal{D}} + \theta_{2,\mathcal{D}} x_0$
    requires $-\tilde{A}_{[0:N]}$ in the top block.
@@ -101,10 +101,10 @@ a repaired or genuine theorem statement, and all downstream proofs:
      `Papers.arxiv_2511_02433.isMinOn_mpqpObj_iff_exists_czGenerator`.
 
 2. **Placement of $c_{\mathcal{D}}$ in the dual offset $s_{(\mathbb{A})}$ (Proposition 4.1,
-   Equation (19d), `arXiv:2511.02433v2`)**:
-   Equation (19d) prints $s_{(\mathbb{A})} = -T_{(\mathbb{A})}^+ G_{\mathcal{D}}^\top \tilde{Q}
+   Equation (44), `arXiv:2511.02433v2`)**:
+   Equation (44) prints $s_{(\mathbb{A})} = -T_{(\mathbb{A})}^+ G_{\mathcal{D}}^\top \tilde{Q}
    G_{\mathcal{D}} K_{(\mathbb{A})}^{-1} \kappa_{1,(\mathbb{A})} c_{\mathcal{D}}$, multiplying
-   $c_{\mathcal{D}}$ on the right. From KKT stationarity (Equation (20a)), the constant
+   $c_{\mathcal{D}}$ on the right. From KKT stationarity (Equation (46a)), the constant
    dual offset must add $c_{\mathcal{D}}$ inside the parentheses:
    $s_{(\mathbb{A})} = -T_{(\mathbb{A})}^+ G_{\mathcal{D}}^\top \tilde{Q}
    (G_{\mathcal{D}} K_{(\mathbb{A})}^{-1} \kappa_{1,(\mathbb{A})} + c_{\mathcal{D}})$.
@@ -117,7 +117,7 @@ a repaired or genuine theorem statement, and all downstream proofs:
      `Papers.arxiv_2511_02433.czDualLaw_eq_of_stationarity`, and
      `Papers.arxiv_2511_02433.isMinOn_mpqpObj_of_mem_czCriticalRegion`.
 
-3. **Unqualified reduced active-set quick check (Proposition 4.9, Equations (32)–(33),
+3. **Unqualified reduced active-set quick check (Proposition 4.9, Equations (67)–(68),
    `arXiv:2511.02433v2`)**:
    Proposition 4.9 states that for $\bar{\mathbb{A}} = \mathbb{A} \cup \{i\}$ with
    $\mathrm{CR}_{(\mathbb{A})} \neq \emptyset$, failure of
@@ -145,3 +145,7 @@ a repaired or genuine theorem statement, and all downstream proofs:
      `Papers.arxiv_2511_02433.czQuickCheckCond_nonvacuous` exhibits a concrete full-dimensional
      adjacent parent-to-child transition satisfying all Proposition 4.1 hypotheses and
      `czQuickCheckCond`.
+
+4. **Tolerance guards and capacitance factor notation in Algorithm 2 & Remark 4.8 (`main.tex:941–944, 1049–1050`)**:
+   - **Algorithm 2, Step 10 (`main.tex:1050`)**: The text in Step 9 writes *"Determine matrices $U, V$ as in (63)"* (where Equation (63) defines $U$ and $W$) and Step 10 tests $\min_{\lambda \in \Lambda(I_2 + V K_{(\mathbb{A})}^{-1} U)} |\lambda| > \varepsilon$; `czRecursiveStep` faithfully uses `Wmat` ($W$ from Equation (63)) and checks `ε < czMinEigenvalueMod cap` via `czMatrixSpectrum`. In `czRecursiveStep_sound_tol`, the standing hypothesis `0 ≤ ε` guarantees nonsingularity of `cap` whenever `ε < czMinEigenvalueMod cap`.
+   - **Remark 4.8 & Algorithm 2, Step 8 (`main.tex:941–944, 1048`)**: `czGrevilleStepFromPinvTol` implements the tolerance-thresholded Greville update branching on $\sqrt{c^\top c} > \varepsilon$, and `czRecursiveStep` uses `czGrevilleStepFromPinvTol` directly (`czGrevilleStepFromPinv` is the exact `ε = 0` specialization, `czGrevilleStepFromPinvTol_zero`). Whenever $0 < \sqrt{c^\top c} \le \varepsilon$, the regularized branch yields a numerical approximation rather than the exact Moore–Penrose pseudoinverse; accordingly, `czRecursiveStep_sound_tol` establishes exact `TpinvAbar = (czMatrixT FD YAbar).pinv` under `c = 0 ∨ ε < √(cᵀ c)`, while `czRecursiveStep_sound` proves all invariants unconditionally at `ε = 0`.

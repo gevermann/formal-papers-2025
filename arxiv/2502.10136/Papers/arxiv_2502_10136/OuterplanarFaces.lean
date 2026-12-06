@@ -28,14 +28,14 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 Formalizes the inner-face (induced cycle) theory, `maxInnerFaceLen`, acyclicity and girth
 characterizations, block-gate projection and block isometry, and cyclic-order noncrossing
-block embedding of an inner face from Section 5.1 (`\label{sec:outerplanar}`,
-`main.tex`, lines 375–394) of Tanja Dravec, Vesna Iršič
+block embedding of an inner face from Section 5.1
+(`main.tex`, lines 375–394) of Tanja Dravec, Vesna Iršič
 Chenoweth, and Andrej Taranenko, *The radius capture number* (`arXiv:2502.10136`), verified under
 standard Lean axioms.
 
 ## Source correspondence
 
-* Section 5.1 (`\label{sec:outerplanar}`, `main.tex:375–394`):
+* Section 5.1 (`main.tex:375–394`):
   * Inner faces (`main.tex:382–383`): `IsInnerFace`, `maxInnerFaceLen`,
     `maxInnerFaceLen_eq_zero_iff_isAcyclic`, `exists_isInnerFace_card_eq_girth`.
   * Block-gate projection and isometry: `mem_of_mem_support_of_isBlock`, `edist_induce_isBlock`,

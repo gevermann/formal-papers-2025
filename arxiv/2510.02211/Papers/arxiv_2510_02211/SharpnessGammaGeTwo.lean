@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, "Bounds on the propagation radius
-in power domination", arXiv:2510.02211 (2026-01-20), https://arxiv.org/abs/2510.02211.
+in power domination", arXiv:2510.02211v2 (2026-01-21), https://arxiv.org/abs/2510.02211.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ import Papers.arxiv_2510_02211.ForcingReversals
 Extremal graph families and join reduction establishing sharpness of the piecewise upper bound on
 $\mathrm{rad}_p(G)$ for graphs with minimum degree $\delta(G) \ge 2$ and power domination number
 $\gamma_p(G) \ge 2$ in Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, *Bounds on
-the propagation radius in power domination* (`arXiv:2510.02211`):
+the propagation radius in power domination* (`arXiv:2510.02211v2`):
 
 1. **Triangle-attached path family $D(k)$ (`Papers.arxiv_2510_02211.dGraph`)**: for every
    $k \ge 2$, $D(k)$ is connected of order $3k$, minimum degree $2$, power domination number $k$,
@@ -76,22 +76,26 @@ the propagation radius in power domination* (`arXiv:2510.02211`):
 
 ## Source correspondence
 
-- `\label{thm:upper_bound_geq_2}` (sharpness for $\delta = 2$ and for $\gamma_p = 2$):
+- **Theorem 5.2** (sharpness for $\delta = 2$ and for $\gamma_p = 2$,
+  `Bounds_on_the_propagation_radius_in_power_domination_v2.tex:715–767, 799–934`):
   `Papers.arxiv_2510_02211.propagationRadius_dGraph_eq_upperBound`,
   `Papers.arxiv_2510_02211.propagationRadius_fGraph_eq_card_sub_minDegree_sub_two`,
   `Papers.arxiv_2510_02211.propagationRadius_fGraph_eq_upperBound`.
-- `\label{fig:d_5}`: `Papers.arxiv_2510_02211.DGraphVertex`,
+- **Figure 7** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:718–763`):
+  `Papers.arxiv_2510_02211.DGraphVertex`,
   `Papers.arxiv_2510_02211.dGraph`, `Papers.arxiv_2510_02211.dGraphSpine`,
   `Papers.arxiv_2510_02211.connected_dGraph`, `Papers.arxiv_2510_02211.minDegree_dGraph`,
   `Papers.arxiv_2510_02211.powerDominationNumber_dGraph`,
   `Papers.arxiv_2510_02211.propagationRadius_dGraph`.
-- `\label{lem:join_gamma_2}`: `Papers.arxiv_2510_02211.isPowerDominatingSet_of_join_inl`,
+- **Lemma 5.3** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:770–797`):
+  `Papers.arxiv_2510_02211.isPowerDominatingSet_of_join_inl`,
   `Papers.arxiv_2510_02211.isPowerDominatingSet_of_join_inr`,
   `Papers.arxiv_2510_02211.powerDominationNumber_join_eq_two`,
   `Papers.arxiv_2510_02211.propagationRadius_join_eq_one`,
   `Papers.arxiv_2510_02211.minDegree_join`,
   `Papers.arxiv_2510_02211.powerDominationNumber_and_propagationRadius_join`.
-- `\label{fig:f_sharp_examples}`: `Papers.arxiv_2510_02211.FGraphVertex`,
+- **Figure 8** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:804–930`):
+  `Papers.arxiv_2510_02211.FGraphVertex`,
   `Papers.arxiv_2510_02211.fGraph`, `Papers.arxiv_2510_02211.fGraphAddFourIso`,
   `Papers.arxiv_2510_02211.card_fGraphVertex`, `Papers.arxiv_2510_02211.connected_fGraph`,
   `Papers.arxiv_2510_02211.minDegree_fGraph`,
@@ -103,7 +107,7 @@ the propagation radius in power domination* (`arXiv:2510.02211`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_02211
 
@@ -132,7 +136,7 @@ def dGraph (k : ℕ) : SimpleGraph (DGraphVertex k) where
 lemma dGraph_def (k : ℕ) :
     (dGraph k).Adj = fun u v ↦
       (u.1 = v.1 ∧ u.2 ≠ v.2) ∨
-        (u.2 = 0 ∧ v.2 = 0 ∧ (u.1.1 + 1 = v.1.1 ∨ v.1.1 + 1 = u.1.1)) := rfl
+        (u.2 = 0 ∧ v.2 = 0 ∧ (u.1.1 + 1 = v.1.1 ∨ v.1.1 + 1 = u.1.1)) := by rfl
 
 /-- Decidable adjacency relation on `Papers.arxiv_2510_02211.dGraph`. -/
 instance instDecidableRelDGraphAdj (k : ℕ) : DecidableRel (dGraph k).Adj := fun u v ↦
@@ -150,7 +154,7 @@ lemma dGraph_adj {k : ℕ} (u v : DGraphVertex k) :
 -/
 def dGraphSpine (k : ℕ) : Set (DGraphVertex k) := {x | x.2 = 0}
 
-lemma dGraphSpine_def (k : ℕ) : dGraphSpine k = {x | x.2 = 0} := rfl
+lemma dGraphSpine_def (k : ℕ) : dGraphSpine k = {x | x.2 = 0} := by rfl
 
 @[simp, grind =]
 lemma mem_dGraphSpine {k : ℕ} (x : DGraphVertex k) : x ∈ dGraphSpine k ↔ x.2 = 0 := Iff.rfl
@@ -713,7 +717,7 @@ theorem powerDominationNumber_twoK2Graph : powerDominationNumber twoK2Graph = 2 
 
 /-- Vertex carrier of the sharpness graph `Papers.arxiv_2510_02211.fGraph δ` (`δ ≠ 2`), of
 cardinality `δ + 3`. -/
-def FGraphVertex : ℕ → Type
+@[expose] def FGraphVertex : ℕ → Type
   | 0 => Fin 3
   | 1 => Fin 2 ⊕ Fin 2
   | 2 => Fin 5
@@ -767,7 +771,7 @@ instance instDecidableEqFGraphVertex : (δ : ℕ) → DecidableEq (FGraphVertex 
 /-- The sharpness graph family $F(\delta)$ (`δ ≠ 2`):
 $F(0) = \overline{K_3}$, $F(1) = 2K_2$, $F(3) = K_{3,3}$, $F(6) = \overline{K_3} + K_{3,3}$, and
 $F(\delta + 4) = 2K_2 + F(\delta)$ for all $\delta \ne 2$. -/
-def fGraph : (δ : ℕ) → SimpleGraph (FGraphVertex δ)
+@[expose] def fGraph : (δ : ℕ) → SimpleGraph (FGraphVertex δ)
   | 0 => ⊥
   | 1 => twoK2Graph
   | 2 => ⊥
@@ -777,14 +781,16 @@ def fGraph : (δ : ℕ) → SimpleGraph (FGraphVertex δ)
   | 6 => (⊥ : SimpleGraph (Fin 3)).join (fGraph 3)
   | m + 7 => twoK2Graph.join (fGraph (m + 3))
 
-@[simp, grind =] lemma fGraph_zero : fGraph 0 = (⊥ : SimpleGraph (Fin 3)) := rfl
-@[simp, grind =] lemma fGraph_one : fGraph 1 = twoK2Graph := rfl
-@[simp, grind =] lemma fGraph_three : fGraph 3 = completeBipartiteGraph (Fin 3) (Fin 3) := rfl
-@[simp, grind =] lemma fGraph_four : fGraph 4 = twoK2Graph.join (fGraph 0) := rfl
-@[simp, grind =] lemma fGraph_five : fGraph 5 = twoK2Graph.join (fGraph 1) := rfl
-@[simp, grind =] lemma fGraph_six : fGraph 6 = (⊥ : SimpleGraph (Fin 3)).join (fGraph 3) := rfl
+@[simp, grind =] lemma fGraph_zero : fGraph 0 = (⊥ : SimpleGraph (Fin 3)) := by rfl
+@[simp, grind =] lemma fGraph_one : fGraph 1 = twoK2Graph := by rfl
+@[simp, grind =] lemma fGraph_three :
+    fGraph 3 = completeBipartiteGraph (Fin 3) (Fin 3) := by rfl
+@[simp, grind =] lemma fGraph_four : fGraph 4 = twoK2Graph.join (fGraph 0) := by rfl
+@[simp, grind =] lemma fGraph_five : fGraph 5 = twoK2Graph.join (fGraph 1) := by rfl
+@[simp, grind =] lemma fGraph_six :
+    fGraph 6 = (⊥ : SimpleGraph (Fin 3)).join (fGraph 3) := by rfl
 @[simp, grind =] lemma fGraph_add_seven (m : ℕ) :
-    fGraph (m + 7) = twoK2Graph.join (fGraph (m + 3)) := rfl
+    fGraph (m + 7) = twoK2Graph.join (fGraph (m + 3)) := by rfl
 
 /-- Decidable adjacency relation on `Papers.arxiv_2510_02211.fGraph`. -/
 instance instDecidableRelFGraphAdj : (δ : ℕ) → DecidableRel (fGraph δ).Adj

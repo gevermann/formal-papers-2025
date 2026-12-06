@@ -31,7 +31,7 @@ uniformly on compact sets.
 ## Main declarations
 
 * `Papers.arxiv_2502_01358.diffusionPotential_tendsto_moreauPotential`: pointwise convergence
-  $G_T^t(x) \to M_G^t(x)$ as $T \to 0^+$ (`\label{sec:relation_to_diffusion}`, Lemma,
+  $G_T^t(x) \to M_G^t(x)$ as $T \to 0^+$ (Section II-B, Lemma 3,
   lines 258–260).
 * `Papers.arxiv_2502_01358.diffusionPotential_tendstoUniformlyOn_moreauPotential`: uniform
   convergence $G_T^t \to M_G^t$ on every compact set $K \subset \mathbb{R}^d$ as $T \to 0^+$
@@ -41,7 +41,7 @@ uniformly on compact sets.
 
 Read against `main.tex` (`arXiv:2502.01358`):
 
-* `\label{sec:relation_to_diffusion}` Lemma (lines 258–263):
+* Section II-B, Lemma 3 (lines 258–263):
   `diffusionPotential_tendsto_moreauPotential`,
   `diffusionPotential_tendstoUniformlyOn_moreauPotential`.
 
@@ -310,7 +310,7 @@ private lemma diffusionPotential_le_of_ball_bound {G : EuclideanSpace ℝ (Fin d
     ring
   linarith
 
-/-- **Zero-Temperature Limit Lemma (`\label{sec:relation_to_diffusion}`, pointwise convergence)**:
+/-- **Zero-Temperature Limit (Lemma 3, Section II-B, pointwise convergence)**:
 For any continuous bounded-below potential $G : \mathbb{R}^d \to \mathbb{R}$, $t > 0$, and
 $x \in \mathbb{R}^d$, the tempered diffusion potential converges to the Moreau envelope as
 $T \to 0^+$: $G_T^t(x) \to M_G^t(x)$. -/
@@ -373,7 +373,7 @@ theorem diffusionPotential_tendsto_moreauPotential {G : EuclideanSpace ℝ (Fin 
   rw [Real.dist_eq, abs_lt]
   refine ⟨by linarith, by linarith⟩
 
-/-- **Zero-Temperature Limit Lemma (`\label{sec:relation_to_diffusion}`, uniform convergence on
+/-- **Zero-Temperature Limit (Lemma 3, Section II-B, uniform convergence on
 compact sets)**: For any continuous bounded-below potential $G : \mathbb{R}^d \to \mathbb{R}$
 (in particular whenever $\nabla G$ is locally Lipschitz continuous) and $t > 0$, $G_T^t \to M_G^t$
 uniformly on every compact set $K \subset \mathbb{R}^d$ as $T \to 0^+$. -/

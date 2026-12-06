@@ -51,7 +51,7 @@ Sébastien Tremblay, *Binary Representation in Multicomplex and Clifford Algebra
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_23369
 
@@ -62,7 +62,7 @@ variable {ι K V : Type*} [CommRing K] [NonUnitalNonAssocRing V] [Module K V]
 /-- A basis `b` of a `K`-algebra `V` admits multiplier function `s : ι → ι → K` and index
 function `r : ι → ι → ι` if every product `b p * b q` lies on the axis `K • b (r p q)` with
 scalar coefficient `s p q`. -/
-def HasMultIndex (b : Module.Basis ι K V) (s : ι → ι → K) (r : ι → ι → ι) : Prop :=
+@[expose] def HasMultIndex (b : Module.Basis ι K V) (s : ι → ι → K) (r : ι → ι → ι) : Prop :=
   ∀ p q : ι, b p * b q = s p q • b (r p q)
 
 @[simp]
@@ -110,7 +110,7 @@ variable {ι K : Type*} [CommRing K]
 
 /-- If two bases of `K`-algebras share the exact same multiplier and index functions `(s, r)`,
 the canonical basis equivalence is a non-unital `K`-algebra homomorphism. -/
-noncomputable def nonUnitalAlgHomOfSameMultIndex
+@[expose] noncomputable def nonUnitalAlgHomOfSameMultIndex
     {V₁ V₂ : Type*} [NonUnitalNonAssocRing V₁] [Module K V₁]
     [IsScalarTower K V₁ V₁] [SMulCommClass K V₁ V₁]
     [NonUnitalNonAssocRing V₂] [Module K V₂]
@@ -235,7 +235,7 @@ section BinaryRepresentation
 
 /-- Fixed-length `k`-bit binary representation of `n : Fin (2 ^ k)`, where bit `j` is the
 coefficient of `2 ^ j` (`0` is least significant, `k - 1` is most significant). -/
-def bin (k : ℕ) (n : Fin (2 ^ k)) : Fin k → Fin 2 :=
+@[expose] def bin (k : ℕ) (n : Fin (2 ^ k)) : Fin k → Fin 2 :=
   fun j ↦ ⟨(n.1 / 2 ^ j.1) % 2, Nat.mod_lt _ (by omega)⟩
 
 theorem bin_def (k : ℕ) (n : Fin (2 ^ k)) :
@@ -265,7 +265,7 @@ theorem val_sum_lt : ∀ (k : ℕ) (b : Fin k → Fin 2),
 
 /-- Inverse of the base-2 numeral representation function, sending a `k`-tuple of bits to the
 natural number `∑ j, b_j * 2 ^ j < 2 ^ k`. -/
-def val (k : ℕ) (b : Fin k → Fin 2) : Fin (2 ^ k) :=
+@[expose] def val (k : ℕ) (b : Fin k → Fin 2) : Fin (2 ^ k) :=
   ⟨∑ j : Fin k, (b j).1 * 2 ^ j.1, val_sum_lt k b⟩
 
 theorem val_def (k : ℕ) (b : Fin k → Fin 2) :
@@ -337,7 +337,7 @@ theorem bin_val : ∀ (k : ℕ) (b : Fin k → Fin 2), bin k (val k b) = b
       exact ih
 
 /-- Equivalence between `Fin (2 ^ k)` and `k`-bit binary tuples `Fin k → Fin 2`. -/
-def binEquiv (k : ℕ) : Fin (2 ^ k) ≃ (Fin k → Fin 2) where
+@[expose] def binEquiv (k : ℕ) : Fin (2 ^ k) ≃ (Fin k → Fin 2) where
   toFun := bin k
   invFun := val k
   left_inv := val_bin k
@@ -362,7 +362,7 @@ theorem val_zero (k : ℕ) : val k 0 = 0 := by
   simp [val_apply]
 
 /-- Componentwise (bitwise) XOR operation on `Fin (2 ^ k)`. -/
-def bitXor (k : ℕ) (p q : Fin (2 ^ k)) : Fin (2 ^ k) :=
+@[expose] def bitXor (k : ℕ) (p q : Fin (2 ^ k)) : Fin (2 ^ k) :=
   val k fun j ↦ bin k p j + bin k q j
 
 theorem bitXor_def (k : ℕ) (p q : Fin (2 ^ k)) :
@@ -418,7 +418,7 @@ theorem bitXor_cancel_left (k : ℕ) (p q : Fin (2 ^ k)) :
   rw [← bitXor_assoc, bitXor_self, zero_bitXor]
 
 /-- Componentwise (bitwise) AND operation on `Fin (2 ^ k)`. -/
-def bitAnd (k : ℕ) (p q : Fin (2 ^ k)) : Fin (2 ^ k) :=
+@[expose] def bitAnd (k : ℕ) (p q : Fin (2 ^ k)) : Fin (2 ^ k) :=
   val k fun j ↦ bin k p j * bin k q j
 
 theorem bitAnd_def (k : ℕ) (p q : Fin (2 ^ k)) :
@@ -449,7 +449,7 @@ theorem zero_bitAnd (k : ℕ) (p : Fin (2 ^ k)) :
   rw [bitAnd_comm, bitAnd_zero]
 
 /-- Binary inner product `⟨p, q⟩ = ∑_{j=0}^{k-1} p_j ∧ q_j` on `Fin (2 ^ k)`. -/
-def bitInner (k : ℕ) (p q : Fin (2 ^ k)) : ℕ :=
+@[expose] def bitInner (k : ℕ) (p q : Fin (2 ^ k)) : ℕ :=
   ∑ j : Fin k, (bin k p j).1 * (bin k q j).1
 
 theorem bitInner_def (k : ℕ) (p q : Fin (2 ^ k)) :
@@ -471,11 +471,11 @@ theorem zero_bitInner (k : ℕ) (p : Fin (2 ^ k)) :
   rw [bitInner_comm, bitInner_zero]
 
 /-- Embedding `Fin (2 ^ n)` into the lower half of `Fin (2 ^ (n + 1))`. -/
-def lowHalf (n : ℕ) (p : Fin (2 ^ n)) : Fin (2 ^ (n + 1)) :=
+@[expose] def lowHalf (n : ℕ) (p : Fin (2 ^ n)) : Fin (2 ^ (n + 1)) :=
   ⟨p.1, lt_of_lt_of_le p.2 (Nat.pow_le_pow_right (by omega) (Nat.le_succ n))⟩
 
 /-- Embedding `Fin (2 ^ n)` into the upper half `p + 2 ^ n` of `Fin (2 ^ (n + 1))`. -/
-def highHalf (n : ℕ) (p : Fin (2 ^ n)) : Fin (2 ^ (n + 1)) :=
+@[expose] def highHalf (n : ℕ) (p : Fin (2 ^ n)) : Fin (2 ^ (n + 1)) :=
   ⟨p.1 + 2 ^ n, by
     rw [pow_succ']
     have := p.2

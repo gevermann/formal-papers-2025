@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2511_03448.Formulation
+public import Papers.arxiv_2511_03448.Methods
 public import PaperLib.Optimization.Bilevel.Classical
 public import PaperLib.Optimization.Bilevel.Decomposition
 public import Mathlib.Data.Set.Finite.Basic
@@ -32,12 +33,13 @@ under standard Lean axioms on canonical `Optimization.Bilevel` carriers:
   recovery, upper-relaxation lower bounds, and the Moore–Bard lower-relaxation fathoming
   obstruction (`miblp_lower_relaxation_fathoming_counterexample`).
 - **Section 5**: `EuclideanMOBilevelProgram`, scalar recovery,
-  fixed-weight semi-vectorial scalarization, and upper-augmented semi-vectorial scalarization
-  (`upperAugmentedWeightedBilevel`).
+  fixed-weight semi-vectorial scalarization, exact strict-positivity upper-augmented
+  semi-vectorial scalarization (`upperAugmentedPosWeightedBilevel`), and `ε`-margin
+  scalarization (`upperAugmentedWeightedBilevel`).
 - **Section 6.1**: `EuclideanSingleLevelProgram`,
   `bobdOfPartition`, BOBD single-level/bilevel equivalence, `bobdCubicExample`, and Algorithm 1
   Step-4 hybrid sampled-upper / classical-lower guarantees.
-- **Section 6.2 (`eq:start_NAS`–`eq:end_NAS`)**: `NASBilevelProblem`, canonical bilevel embedding,
+- **Section 6.2 (Eqs. (42)–(44))**: `NASBilevelProblem`, canonical bilevel embedding,
   upper-domain surjectivity, and finite grid-search existence.
 
 ## Main declarations
@@ -45,8 +47,10 @@ under standard Lean axioms on canonical `Optimization.Bilevel` carriers:
 - `Papers.arxiv_2511_03448.EuclideanMixedIntBilevelProgram`, `continuousDiscreteBilevel`,
   `miblp_upper_relaxation_lower_bound`, `miblp_lower_relaxation_fathoming_counterexample`
 - `Papers.arxiv_2511_03448.EuclideanMOBilevelProgram`, `mo_bilevel_inducible_iff_scalar`,
-  `mo_bilevel_optimum_iff_scalar`, `upperAugmentedWeightedBilevel`,
-  `upperAugmentedWeighted_inducible_maps_to_mo`, `upperAugmentedWeighted_inf_bound`
+  `mo_bilevel_optimum_iff_scalar`, `upperAugmentedPosWeightedBilevel`,
+  `upperAugmentedPosWeighted_inducible_maps_to_mo`, `upperAugmentedPosWeighted_inf_bound`,
+  `upperAugmentedWeightedBilevel`, `upperAugmentedWeighted_inducible_maps_to_mo`,
+  `upperAugmentedWeighted_inf_bound`
 - `Papers.arxiv_2511_03448.EuclideanSingleLevelProgram`, `bobdOfPartition`, `bobdCubicExample`,
   `bobd_optimisticOptimum_iff_globalMin_of_attained`, `bobd_optimal_value_eq`,
   `IsBOBDSampledBest`, `bobd_algo_exact_recovery_when_sampled`
@@ -60,19 +64,21 @@ Anchored to `main.tex` (`arXiv:2511.03448v1`):
   `mixedIntReactionSet_eq_reactionSet_of_lowerInt_empty`,
   `mixedIntInducibleRegion_eq_inducibleRegion_of_empty`, `miblp_upper_relaxation_lower_bound`,
   `miblp_lower_relaxation_fathoming_counterexample`.
-- Section 5, `\label{def:multi_bilevel}` (`main.tex:418-438`): `EuclideanMOBilevelProgram`,
+- Section 5, Definition 3 (`main.tex:418-438`, Eqs. (34)–(36)): `EuclideanMOBilevelProgram`,
   `mem_moInducibleRegion_iff_constraints`, `mo_bilevel_inducible_iff_scalar`,
   `mo_bilevel_optimum_iff_scalar`, `mo_weighted_lower_inducible_subset`,
-  `mo_weighted_lower_inf_bound`, `upperAugmentedWeightedBilevel`,
+  `mo_weighted_lower_inf_bound`, `upperAugmentedPosWeightedBilevel`,
+  `upperAugmentedPosWeighted_inducible_maps_to_mo`, `upperAugmentedPosWeighted_inf_bound`,
+  `upperAugmentedPosWeighted_inf_eq_weighted_inf`, `upperAugmentedWeightedBilevel`,
   `upperAugmentedWeighted_inducible_maps_to_mo`, `upperAugmentedWeighted_inf_bound`.
-- Section 6.1, `\label{algo:BOBD}` (`main.tex:468-552`):
+- Section 6.1, Definition 4 and Algorithm 1 (`main.tex:468-552`, Eqs. (37)–(41)):
   `EuclideanSingleLevelProgram`, `bobdOfPartition`, `bobdCubicExample`,
   `bobdCubicExample_globalMin_and_bilevel_optimum`, `bobd_inducible_maps_to_singleLevel_feasible`,
   `bobd_globalMin_implies_optimisticOptimum`, `bobd_optimisticOptimum_iff_globalMin_of_attained`,
   `bobd_optimal_value_eq`, `IsBOBDSampledBest`, `bobd_algo_exists_step4_best`,
   `bobd_algo_step4_feasible`, `bobd_algo_step4_best_among_sampled`,
   `bobd_algo_exact_recovery_when_sampled`.
-- Section 6.2 (`main.tex:573-656`, `eq:start_NAS`–`eq:end_NAS`): `NASBilevelProblem`,
+- Section 6.2 (`main.tex:573-656`, Eqs. (42)–(44)): `NASBilevelProblem`,
   `NASBilevelProblem.toBilevelProgram`, `nas_inducibleRegion_upperProj_eq_univ`,
   `nas_inducibleRegion_nonempty`, `nas_grid_search_exists_optimum_of_choiceFn`,
   `nas_grid_search_exists_optimum`, `nas_grid_search_exists_optimum_of_compact_weights`.
@@ -156,63 +162,136 @@ theorem miblp_upper_relaxation_lower_bound (prob : MixedIntBilevelProgram ιX ι
           mixedIntInducibleRegion prob) :=
   ⟨mixedIntInducibleRegion_subset_upperRelax prob, sInf_upperRelax_le_sInf_mixedInt prob hne hbdd⟩
 
-/-- **Moore–Bard lower-integrality relaxation fathoming obstruction**: there exists
-`prob : EuclideanMixedIntBilevelProgram 1 1 0 3` such that both `prob` and its lower-level
-relaxation (`lowerInt := ∅`) have nonempty inducible regions, yet relaxing lower-level integrality
-fails to contain `mixedIntInducibleRegion prob` and strictly increases the infimal upper-level
-objective value (`0 < 1 / 2`), invalidating standard MILP LP-relaxation fathoming. -/
+/-- **Moore–Bard lower-integrality relaxation fathoming obstruction**: there exist a linear bilevel
+program `lp : EuclideanLinearBilevelProgram 1 1 0 3` and a mixed-integer bilevel program
+`prob : EuclideanMixedIntBilevelProgram 1 1 0 3` with `prob.base = lp.toBilevelProgram` such that
+both `prob` and its lower-level relaxation (`lowerInt := ∅`) have nonempty inducible regions and
+bounded-below upper-objective image sets, yet relaxing lower-level integrality fails to contain
+`mixedIntInducibleRegion prob`, shifts the attained optimistic optimum value from `0` to `1 / 2`,
+and strictly increases the infimal upper-level objective value (`0 < 1 / 2`), invalidating
+standard MILP LP-relaxation fathoming. -/
 theorem miblp_lower_relaxation_fathoming_counterexample :
-    ∃ prob : EuclideanMixedIntBilevelProgram 1 1 0 3,
+    ∃ (lp : EuclideanLinearBilevelProgram 1 1 0 3)
+      (prob : EuclideanMixedIntBilevelProgram 1 1 0 3),
+      prob.base = lp.toBilevelProgram ∧
       let probRelax : EuclideanMixedIntBilevelProgram 1 1 0 3 :=
         { base := prob.base, upperInt := prob.upperInt, lowerInt := ∅ }
       (mixedIntInducibleRegion prob).Nonempty ∧ (mixedIntInducibleRegion probRelax).Nonempty ∧
       ¬ (mixedIntInducibleRegion prob ⊆ mixedIntInducibleRegion probRelax) ∧
+      BddBelow ((fun z ↦ prob.base.upperObj z.1 z.2) '' mixedIntInducibleRegion prob) ∧
+      BddBelow ((fun z ↦ prob.base.upperObj z.1 z.2) '' mixedIntInducibleRegion probRelax) ∧
+      (∃ z, IsMixedIntOptimisticOptimum prob z ∧ prob.base.upperObj z.1 z.2 = 0) ∧
+      (∃ w, IsMixedIntOptimisticOptimum probRelax w ∧ prob.base.upperObj w.1 w.2 = 1 / 2) ∧
+      sInf ((fun z ↦ prob.base.upperObj z.1 z.2) '' mixedIntInducibleRegion prob) = 0 ∧
+      sInf ((fun z ↦ prob.base.upperObj z.1 z.2) '' mixedIntInducibleRegion probRelax) = 1 / 2 ∧
       sInf ((fun z ↦ prob.base.upperObj z.1 z.2) '' mixedIntInducibleRegion prob) <
         sInf ((fun z ↦ prob.base.upperObj z.1 z.2) '' mixedIntInducibleRegion probRelax) := by
-  obtain ⟨P₀, hU₀, _, hΨZ, hΨR, hV₀, hVR₀⟩ := exists_lowerRelax_invalid_lowerBound
-  let base : EuclideanBilevelProgram 1 1 0 3 :=
-    { upperObj := P₀.base.upperObj, lowerObj := P₀.base.lowerObj,
-      upperCon := Fin.elim0, lowerCon := P₀.base.lowerCon }
-  have hInd (sU sL : Set (Fin 1)) :
-      mixedIntInducibleRegion { base := base, upperInt := sU, lowerInt := sL } =
-        mixedIntInducibleRegion { base := P₀.base, upperInt := sU, lowerInt := sL } := by
-    ext ⟨x, y⟩
-    simp [mem_mixedIntInducibleRegion_iff, mem_mixedIntReactionSet_iff,
-      BilevelProgram.mem_constraintSet_iff, BilevelProgram.mem_lowerFeasibleSet_iff, base]
-  let P₀R : MixedIntBilevelProgram (Fin 1) (Fin 1) Empty (Fin 3) :=
-    { base := P₀.base, upperInt := ∅, lowerInt := ∅ }
-  have hz₀ : ((0 : Fin 1 → ℝ), fun _ ↦ (0 : ℝ)) ∈ mixedIntInducibleRegion P₀ := by
-    have hy : (fun _ : Fin 1 ↦ (0 : ℝ)) ∈ mixedIntReactionSet P₀ 0 := by simp [hΨZ]
-    exact mem_mixedIntInducibleRegion_iff.mpr ⟨P₀.base.mem_constraintSet_iff.mpr
-      ⟨fun p ↦ Empty.elim p, P₀.base.mem_lowerFeasibleSet_iff.mp
-        (mem_mixedIntReactionSet_iff.mp hy).1⟩, by simp [hU₀], hy⟩
-  have hz₁ : ((0 : Fin 1 → ℝ), fun _ ↦ (1 / 2 : ℝ)) ∈ mixedIntInducibleRegion P₀R := by
-    have hy : (fun _ : Fin 1 ↦ (1 / 2 : ℝ)) ∈ mixedIntReactionSet P₀R 0 := by simp [P₀R, hΨR]
-    exact mem_mixedIntInducibleRegion_iff.mpr ⟨P₀.base.mem_constraintSet_iff.mpr
-      ⟨fun p ↦ Empty.elim p, P₀.base.mem_lowerFeasibleSet_iff.mp
-        (mem_mixedIntReactionSet_iff.mp hy).1⟩, by simp [P₀R], hy⟩
-  have hz₀_not : ((0 : Fin 1 → ℝ), fun _ ↦ (0 : ℝ)) ∉ mixedIntInducibleRegion P₀R := fun hmem ↦ by
-    have hy := (mem_mixedIntInducibleRegion_iff.mp hmem).2.2
-    rw [hΨR, Set.mem_singleton_iff] at hy
-    exact absurd (congr_fun hy 0) (by norm_num)
-  have hImg₀ : ((fun z ↦ P₀.base.upperObj z.1 z.2) '' mixedIntInducibleRegion P₀) = {(0 : ℝ)} :=
+  let lp : EuclideanLinearBilevelProgram 1 1 0 3 :=
+    { upperCostX := 0
+      upperCostY := fun _ ↦ 1
+      upperMatX := fun p ↦ Fin.elim0 p
+      upperMatY := fun p ↦ Fin.elim0 p
+      upperRhs := Fin.elim0
+      lowerCost := fun _ ↦ -1
+      lowerMatX := 0
+      lowerMatY := Matrix.of fun q _ ↦ match q with | 0 => 1 | 1 => -1 | 2 => -2
+      lowerRhs := fun q ↦ match q with | 0 => 0 | 1 => -1 | 2 => -1 }
+  let prob : EuclideanMixedIntBilevelProgram 1 1 0 3 :=
+    { base := lp.toBilevelProgram, upperInt := ∅, lowerInt := Set.univ }
+  let probRelax : EuclideanMixedIntBilevelProgram 1 1 0 3 :=
+    { base := prob.base, upperInt := prob.upperInt, lowerInt := ∅ }
+  have hupperObj : ∀ (x y : Fin 1 → ℝ), lp.toBilevelProgram.upperObj x y = y 0 := fun x y ↦ by
+    simp [lp, dotProduct]
+  have hlowerObj : ∀ (x y : Fin 1 → ℝ), lp.toBilevelProgram.lowerObj x y = -y 0 := fun x y ↦ by
+    simp [lp, dotProduct]
+  have hΩ : ∀ x y, y ∈ lp.toBilevelProgram.lowerFeasibleSet x ↔ 0 ≤ y 0 ∧ y 0 ≤ 1 / 2 :=
+    fun x y ↦ by
+      rw [BilevelProgram.mem_lowerFeasibleSet_iff]
+      constructor
+      · intro h
+        have h0 := h 0; have h2 := h 2
+        simp [lp, Matrix.mulVec, dotProduct] at h0 h2
+        constructor <;> linarith
+      · rintro ⟨hy0, hyhalf⟩ q
+        fin_cases q <;> simp [lp, Matrix.mulVec, dotProduct] <;> linarith
+  have hΨZ : ∀ x, mixedIntReactionSet prob x = {fun _ ↦ (0 : ℝ)} := fun x ↦ by
+    ext y
+    simp only [mem_mixedIntReactionSet_iff, prob, hΩ, mem_mixedIntPoints_iff, Set.mem_univ,
+      forall_const, Set.mem_singleton_iff, hlowerObj]
+    constructor
+    · rintro ⟨⟨hy0, hyhalf⟩, hint, _⟩
+      obtain ⟨k, hk⟩ := hint 0
+      have hk0 : k = 0 := by
+        have hk0' : 0 ≤ k := by exact_mod_cast (hk.symm ▸ hy0 : (0 : ℝ) ≤ (k : ℝ))
+        have hk1 : k < 1 := by
+          exact_mod_cast (show (k : ℝ) < 1 by linarith [hk.symm ▸ hyhalf])
+        omega
+      ext i; fin_cases i; simp [← hk, hk0]
+    · rintro rfl
+      refine ⟨⟨by norm_num, by norm_num⟩, fun _ ↦ ⟨0, by simp⟩, fun z ⟨hz0, hzhalf⟩ hzint ↦ ?_⟩
+      obtain ⟨k, hk⟩ := hzint 0
+      have hk0 : k = 0 := by
+        have hk0' : 0 ≤ k := by exact_mod_cast (hk.symm ▸ hz0 : (0 : ℝ) ≤ (k : ℝ))
+        have hk1 : k < 1 := by
+          exact_mod_cast (show (k : ℝ) < 1 by linarith [hk.symm ▸ hzhalf])
+        omega
+      have hz_eq : z 0 = 0 := by simp [← hk, hk0]
+      simp [hz_eq]
+  have hΨR : ∀ x, mixedIntReactionSet probRelax x = {fun _ ↦ (1 / 2 : ℝ)} := fun x ↦ by
+    ext y
+    simp only [mem_mixedIntReactionSet_iff, probRelax, prob, hΩ, mem_mixedIntPoints_iff,
+      Set.mem_empty_iff_false, false_imp_iff, implies_true, true_and, Set.mem_singleton_iff,
+      hlowerObj]
+    constructor
+    · rintro ⟨⟨_, hyhalf⟩, hmin⟩
+      have h12 := hmin (fun _ ↦ 1 / 2) ⟨by norm_num, by norm_num⟩ trivial
+      ext i; fin_cases i; dsimp; linarith
+    · rintro rfl
+      refine ⟨⟨by norm_num, by norm_num⟩, fun z ⟨_, hzhalf⟩ _ ↦ ?_⟩
+      linarith
+  have hz₀ : ((0 : Fin 1 → ℝ), fun _ ↦ (0 : ℝ)) ∈ mixedIntInducibleRegion prob := by
+    have hy : (fun _ : Fin 1 ↦ (0 : ℝ)) ∈ mixedIntReactionSet prob 0 := by simp [hΨZ]
+    exact mem_mixedIntInducibleRegion_iff.mpr ⟨prob.base.mem_constraintSet_iff.mpr
+      ⟨fun p ↦ Fin.elim0 p, prob.base.mem_lowerFeasibleSet_iff.mp
+        (mem_mixedIntReactionSet_iff.mp hy).1⟩, by simp [prob], hy⟩
+  have hz₁ : ((0 : Fin 1 → ℝ), fun _ ↦ (1 / 2 : ℝ)) ∈ mixedIntInducibleRegion probRelax := by
+    have hy : (fun _ : Fin 1 ↦ (1 / 2 : ℝ)) ∈ mixedIntReactionSet probRelax 0 := by simp [hΨR]
+    exact mem_mixedIntInducibleRegion_iff.mpr ⟨prob.base.mem_constraintSet_iff.mpr
+      ⟨fun p ↦ Fin.elim0 p, prob.base.mem_lowerFeasibleSet_iff.mp
+        (mem_mixedIntReactionSet_iff.mp hy).1⟩, by simp [probRelax, prob], hy⟩
+  have hV₀ : ∀ z ∈ mixedIntInducibleRegion prob, prob.base.upperObj z.1 z.2 = 0 := fun z hz ↦ by
+    have hy := (mem_mixedIntInducibleRegion_iff.mp hz).2.2
+    rw [hΨZ, Set.mem_singleton_iff] at hy
+    dsimp [prob]; rw [hupperObj, hy]
+  have hVR₀ : ∀ z ∈ mixedIntInducibleRegion probRelax, prob.base.upperObj z.1 z.2 = 1 / 2 :=
+    fun z hz ↦ by
+      have hy := (mem_mixedIntInducibleRegion_iff.mp hz).2.2
+      rw [hΨR, Set.mem_singleton_iff] at hy
+      dsimp [prob]; rw [hupperObj, hy]
+  have hz₀_not : ((0 : Fin 1 → ℝ), fun _ ↦ (0 : ℝ)) ∉ mixedIntInducibleRegion probRelax :=
+    fun hmem ↦ by
+      have hy := (mem_mixedIntInducibleRegion_iff.mp hmem).2.2
+      rw [hΨR, Set.mem_singleton_iff] at hy
+      exact absurd (congr_fun hy 0) (by norm_num)
+  have hImg₀ :
+      ((fun z ↦ prob.base.upperObj z.1 z.2) '' mixedIntInducibleRegion prob) = {(0 : ℝ)} :=
     Set.eq_singleton_iff_unique_mem.mpr
       ⟨⟨_, hz₀, hV₀ _ hz₀⟩, by rintro _ ⟨z, hz, rfl⟩; exact hV₀ z hz⟩
-  have hImgR : ((fun z ↦ P₀.base.upperObj z.1 z.2) '' mixedIntInducibleRegion P₀R) = {1 / 2} :=
+  have hImgR :
+      ((fun z ↦ prob.base.upperObj z.1 z.2) '' mixedIntInducibleRegion probRelax) = {1 / 2} :=
     Set.eq_singleton_iff_unique_mem.mpr
       ⟨⟨_, hz₁, hVR₀ _ hz₁⟩, by rintro _ ⟨z, hz, rfl⟩; exact hVR₀ z hz⟩
-  refine ⟨{ base := base, upperInt := P₀.upperInt, lowerInt := P₀.lowerInt }, ?_⟩
-  dsimp only
-  rw [hInd P₀.upperInt P₀.lowerInt, hInd P₀.upperInt ∅]
-  have hP₀ : ({ base := P₀.base, upperInt := P₀.upperInt, lowerInt := P₀.lowerInt } :
-      MixedIntBilevelProgram (Fin 1) (Fin 1) Empty (Fin 3)) = P₀ := rfl
-  have hP₀R : ({ base := P₀.base, upperInt := P₀.upperInt, lowerInt := ∅ } :
-      MixedIntBilevelProgram (Fin 1) (Fin 1) Empty (Fin 3)) = P₀R := by simp [P₀R, hU₀]
-  rw [hP₀, hP₀R]
-  refine ⟨⟨_, hz₀⟩, ⟨_, hz₁⟩, fun hsub ↦ hz₀_not (hsub hz₀), ?_⟩
-  change sInf ((fun z ↦ P₀.base.upperObj z.1 z.2) '' mixedIntInducibleRegion P₀) <
-    sInf ((fun z ↦ P₀.base.upperObj z.1 z.2) '' mixedIntInducibleRegion P₀R)
-  rw [hImg₀, hImgR, csInf_singleton, csInf_singleton]; norm_num
+  have hopt₀ : IsMixedIntOptimisticOptimum prob ((0 : Fin 1 → ℝ), fun _ ↦ (0 : ℝ)) :=
+    isMixedIntOptimisticOptimum_iff.mpr ⟨hz₀, fun w hw ↦ by rw [hV₀ _ hz₀, hV₀ w hw]⟩
+  have hopt₁ : IsMixedIntOptimisticOptimum probRelax ((0 : Fin 1 → ℝ), fun _ ↦ (1 / 2 : ℝ)) :=
+    isMixedIntOptimisticOptimum_iff.mpr ⟨hz₁, fun w hw ↦ by rw [hVR₀ _ hz₁, hVR₀ w hw]⟩
+  refine ⟨lp, prob, rfl, ⟨_, hz₀⟩, ⟨_, hz₁⟩, fun hsub ↦ hz₀_not (hsub hz₀), ?_, ?_,
+    ⟨_, hopt₀, hV₀ _ hz₀⟩, ⟨_, hopt₁, hVR₀ _ hz₁⟩, ?_, ?_, ?_⟩
+  · rw [hImg₀]; exact bddBelow_singleton
+  · rw [hImgR]; exact bddBelow_singleton
+  · rw [hImg₀, csInf_singleton]
+  · rw [hImgR, csInf_singleton]
+  · rw [hImg₀, hImgR, csInf_singleton, csInf_singleton]; norm_num
 
 end MixedInteger
 
@@ -331,6 +410,153 @@ theorem upperAugmentedWeighted_inf_bound {ε : ℝ} (hε : 0 < ε)
   refine csInf_le_csInf hbdd (hne.image _) ?_
   rintro _ ⟨⟨⟨x, lam⟩, y⟩, hz, rfl⟩
   exact ⟨(x, y), upperAugmentedWeighted_inducible_maps_to_mo M i₀ hε hz, rfl⟩
+
+/-- **Exact upper-augmented semi-vectorial scalarization**: promotes strictly positive
+lower-level scalarization weights `lam : {lam : ιf → ℝ // ∀ k, 0 < lam k}` (`lam k > 0`) into
+the upper-level decision vector `(x, lam)` without a closed `ε`-margin truncation. -/
+def upperAugmentedPosWeightedBilevel :
+    BilevelProgram (U × {lam : ιf → ℝ // ∀ k, 0 < lam k}) L ιU ιL where
+  upperObj := fun xlam y ↦ M.upperObj xlam.1 y i₀
+  lowerObj := fun xlam y ↦ Multiobjective.weightedObj xlam.2.1 (M.lowerObj xlam.1) y
+  upperCon := fun p xlam y ↦ M.upperCon p xlam.1 y
+  lowerCon := fun q xlam y ↦ M.lowerCon q xlam.1 y
+
+theorem upperAugmentedPosWeightedBilevel_def :
+    upperAugmentedPosWeightedBilevel M i₀ =
+      { upperObj := fun xlam y ↦ M.upperObj xlam.1 y i₀
+        lowerObj := fun xlam y ↦ Multiobjective.weightedObj xlam.2.1 (M.lowerObj xlam.1) y
+        upperCon := fun p xlam y ↦ M.upperCon p xlam.1 y
+        lowerCon := fun q xlam y ↦ M.lowerCon q xlam.1 y } := by rfl
+
+@[simp] lemma upperAugmentedPosWeightedBilevel_upperObj
+    (xlam : U × {lam : ιf → ℝ // ∀ k, 0 < lam k}) (y : L) :
+    (upperAugmentedPosWeightedBilevel M i₀).upperObj xlam y = M.upperObj xlam.1 y i₀ := by rfl
+
+@[simp] lemma upperAugmentedPosWeightedBilevel_lowerObj
+    (xlam : U × {lam : ιf → ℝ // ∀ k, 0 < lam k}) (y : L) :
+    (upperAugmentedPosWeightedBilevel M i₀).lowerObj xlam y =
+      Multiobjective.weightedObj xlam.2.1 (M.lowerObj xlam.1) y := by rfl
+
+@[simp] lemma upperAugmentedPosWeightedBilevel_upperCon (p : ιU)
+    (xlam : U × {lam : ιf → ℝ // ∀ k, 0 < lam k}) (y : L) :
+    (upperAugmentedPosWeightedBilevel M i₀).upperCon p xlam y = M.upperCon p xlam.1 y := by rfl
+
+@[simp] lemma upperAugmentedPosWeightedBilevel_lowerCon (q : ιL)
+    (xlam : U × {lam : ιf → ℝ // ∀ k, 0 < lam k}) (y : L) :
+    (upperAugmentedPosWeightedBilevel M i₀).lowerCon q xlam y = M.lowerCon q xlam.1 y := by rfl
+
+/-- Slice characterization of `upperAugmentedPosWeightedBilevel` via `M.weightedLowerBilevel`. -/
+theorem mem_upperAugmentedPosWeighted_inducible_iff (x : U)
+    (lam : {lam : ιf → ℝ // ∀ k, 0 < lam k}) (y : L) :
+    ((x, lam), y) ∈ (upperAugmentedPosWeightedBilevel M i₀).inducibleRegion ↔
+      (x, y) ∈ (M.weightedLowerBilevel i₀ lam.1).inducibleRegion := by
+  have hreac : (upperAugmentedPosWeightedBilevel M i₀).reactionSet (x, lam) =
+      (M.weightedLowerBilevel i₀ lam.1).reactionSet x := by
+    ext y'; simp [BilevelProgram.mem_reactionSet_iff, BilevelProgram.mem_lowerFeasibleSet_iff]
+  simp only [BilevelProgram.mem_inducibleRegion_iff, BilevelProgram.mem_constraintSet_iff,
+    upperAugmentedPosWeightedBilevel_upperCon, upperAugmentedPosWeightedBilevel_lowerCon,
+    MOBilevelProgram.weightedLowerBilevel_upperCon,
+    MOBilevelProgram.weightedLowerBilevel_lowerCon, hreac]
+
+/-- Every inducible point `((x, lam), y)` of `upperAugmentedPosWeightedBilevel M i₀` projects to
+`(x, y) ∈ M.moInducibleRegion`. -/
+theorem upperAugmentedPosWeighted_inducible_maps_to_mo
+    {x : U} {lam : {lam : ιf → ℝ // ∀ k, 0 < lam k}} {y : L}
+    (hz : ((x, lam), y) ∈ (upperAugmentedPosWeightedBilevel M i₀).inducibleRegion) :
+    (x, y) ∈ M.moInducibleRegion := by
+  rw [mem_upperAugmentedPosWeighted_inducible_iff] at hz
+  exact M.weighted_inducibleRegion_subset_mo i₀ lam.2 hz
+
+/-- Infimal objective bound for the exact strict-positivity upper-augmented semi-vectorial
+scalarization (`lam k > 0`). -/
+theorem upperAugmentedPosWeighted_inf_bound
+    (hne : (upperAugmentedPosWeightedBilevel M i₀).inducibleRegion.Nonempty)
+    (hbdd : BddBelow ((fun z : U × L ↦ M.upperObj z.1 z.2 i₀) '' M.moInducibleRegion)) :
+    sInf ((fun z : U × L ↦ M.upperObj z.1 z.2 i₀) '' M.moInducibleRegion) ≤
+      sInf ((fun z : (U × {lam : ιf → ℝ // ∀ k, 0 < lam k}) × L ↦
+          M.upperObj z.1.1 z.2 i₀) ''
+        (upperAugmentedPosWeightedBilevel M i₀).inducibleRegion) := by
+  refine csInf_le_csInf hbdd (hne.image _) ?_
+  rintro _ ⟨⟨⟨x, lam⟩, y⟩, hz, rfl⟩
+  exact ⟨(x, y), upperAugmentedPosWeighted_inducible_maps_to_mo M i₀ hz, rfl⟩
+
+/-- Any inducible point of the `ε`-margin scalarization (`0 < ε`) embeds directly into
+`upperAugmentedPosWeightedBilevel M i₀`. -/
+theorem upperAugmentedWeighted_inducible_to_posWeighted {ε : ℝ} (hε : 0 < ε)
+    {x : U} {lam : ιf → ℝ} {y : L}
+    (hz : ((x, lam), y) ∈ (upperAugmentedWeightedBilevel M i₀ ε).inducibleRegion) :
+    ∃ hlam : ∀ k, 0 < lam k,
+      ((x, ⟨lam, hlam⟩), y) ∈ (upperAugmentedPosWeightedBilevel M i₀).inducibleRegion := by
+  rcases (mem_upperAugmentedWeighted_inducible_iff M i₀ ε x lam y).mp hz with ⟨hge, hW⟩
+  exact ⟨fun k ↦ hε.trans_le (hge k),
+    (mem_upperAugmentedPosWeighted_inducible_iff M i₀ x ⟨lam, _⟩ y).mpr hW⟩
+
+/-- By positive scaling homogeneity of `Multiobjective.weightedObj`, every inducible point of
+`upperAugmentedPosWeightedBilevel M i₀` scales to an inducible point of
+`upperAugmentedWeightedBilevel M i₀ ε` (`0 < ε`, `[Nonempty ιf]`) with the same `(x, y)`. -/
+theorem upperAugmentedPosWeighted_inducible_to_weighted [Nonempty ιf] {ε : ℝ} (hε : 0 < ε)
+    {x : U} {lam : {lam : ιf → ℝ // ∀ k, 0 < lam k}} {y : L}
+    (hz : ((x, lam), y) ∈ (upperAugmentedPosWeightedBilevel M i₀).inducibleRegion) :
+    ∃ lam' : ιf → ℝ,
+      ((x, lam'), y) ∈ (upperAugmentedWeightedBilevel M i₀ ε).inducibleRegion := by
+  rw [mem_upperAugmentedPosWeighted_inducible_iff] at hz
+  obtain ⟨k₀, -, hk₀⟩ := Finset.exists_min_image Finset.univ lam.1 Finset.univ_nonempty
+  have hm : 0 < lam.1 k₀ := lam.2 k₀
+  let c : ℝ := ε / lam.1 k₀
+  have hc : 0 < c := div_pos hε hm
+  refine ⟨fun k ↦ c * lam.1 k, (mem_upperAugmentedWeighted_inducible_iff M i₀ ε x _ y).mpr
+    ⟨fun k ↦ ?_, ?_⟩⟩
+  · calc
+      ε = c * lam.1 k₀ := by simp [c, div_mul_cancel₀ _ hm.ne']
+      _ ≤ c * lam.1 k := mul_le_mul_of_nonneg_left (hk₀ k (Finset.mem_univ k)) hc.le
+  · simp only [BilevelProgram.mem_inducibleRegion_iff, BilevelProgram.mem_reactionSet_iff,
+      MOBilevelProgram.weightedLowerBilevel_constraintSet,
+      MOBilevelProgram.weightedLowerBilevel_lowerFeasibleSet] at hz ⊢
+    refine ⟨hz.1, hz.2.1, fun z hzΩ ↦ ?_⟩
+    rw [MOBilevelProgram.weightedLowerBilevel_lowerObj,
+      MOBilevelProgram.weightedLowerBilevel_lowerObj,
+      Multiobjective.weightedObj_smul_left, Multiobjective.weightedObj_smul_left,
+      mul_le_mul_iff_right₀ hc]
+    simpa [MOBilevelProgram.weightedLowerBilevel_lowerObj] using hz.2.2 z hzΩ
+
+/-- Exact `(x, y)`-projection equality between `upperAugmentedPosWeightedBilevel M i₀` and
+`upperAugmentedWeightedBilevel M i₀ ε` for any `0 < ε` when `ιf` is nonempty. -/
+theorem upperAugmentedPosWeighted_proj_eq_weighted_proj [Nonempty ιf] {ε : ℝ} (hε : 0 < ε) :
+    ((fun z : (U × {lam : ιf → ℝ // ∀ k, 0 < lam k}) × L ↦ (z.1.1, z.2)) ''
+        (upperAugmentedPosWeightedBilevel M i₀).inducibleRegion) =
+      ((fun z : (U × (ιf → ℝ)) × L ↦ (z.1.1, z.2)) ''
+        (upperAugmentedWeightedBilevel M i₀ ε).inducibleRegion) := by
+  ext ⟨x, y⟩
+  constructor
+  · rintro ⟨⟨⟨x', lam⟩, y'⟩, hz, hxy⟩
+    rcases Prod.ext_iff.mp hxy with ⟨rfl, rfl⟩
+    obtain ⟨lam', hz'⟩ := upperAugmentedPosWeighted_inducible_to_weighted M i₀ hε hz
+    exact ⟨((x', lam'), y'), hz', rfl⟩
+  · rintro ⟨⟨⟨x', lam⟩, y'⟩, hz, hxy⟩
+    rcases Prod.ext_iff.mp hxy with ⟨rfl, rfl⟩
+    obtain ⟨hlam, hz'⟩ := upperAugmentedWeighted_inducible_to_posWeighted M i₀ hε hz
+    exact ⟨((x', ⟨lam, hlam⟩), y'), hz', rfl⟩
+
+/-- Equality of infimal upper-level objective values between the exact strict-positivity
+scalarization (`lam k > 0`) and the `ε`-margin scalarization (`lam k ≥ ε > 0`). -/
+theorem upperAugmentedPosWeighted_inf_eq_weighted_inf [Nonempty ιf] {ε : ℝ} (hε : 0 < ε) :
+    sInf ((fun z : (U × {lam : ιf → ℝ // ∀ k, 0 < lam k}) × L ↦ M.upperObj z.1.1 z.2 i₀) ''
+        (upperAugmentedPosWeightedBilevel M i₀).inducibleRegion) =
+      sInf ((fun z : (U × (ιf → ℝ)) × L ↦ M.upperObj z.1.1 z.2 i₀) ''
+        (upperAugmentedWeightedBilevel M i₀ ε).inducibleRegion) := by
+  have himg :
+      ((fun z : (U × {lam : ιf → ℝ // ∀ k, 0 < lam k}) × L ↦ M.upperObj z.1.1 z.2 i₀) ''
+          (upperAugmentedPosWeightedBilevel M i₀).inducibleRegion) =
+        ((fun z : (U × (ιf → ℝ)) × L ↦ M.upperObj z.1.1 z.2 i₀) ''
+          (upperAugmentedWeightedBilevel M i₀ ε).inducibleRegion) := by
+    change ((fun xy : U × L ↦ M.upperObj xy.1 xy.2 i₀) ∘
+        (fun z : (U × {lam : ιf → ℝ // ∀ k, 0 < lam k}) × L ↦ (z.1.1, z.2))) ''
+          (upperAugmentedPosWeightedBilevel M i₀).inducibleRegion =
+      ((fun xy : U × L ↦ M.upperObj xy.1 xy.2 i₀) ∘
+        (fun z : (U × (ιf → ℝ)) × L ↦ (z.1.1, z.2))) ''
+          (upperAugmentedWeightedBilevel M i₀ ε).inducibleRegion
+    rw [Set.image_comp, Set.image_comp, upperAugmentedPosWeighted_proj_eq_weighted_proj M i₀ hε]
+  rw [himg]
 
 end SemiVectorial
 
@@ -698,11 +924,15 @@ theorem nonvacuity_upperAugmentedWeighted_mo :
       (x : Fin 1 → ℝ) (lam : Fin 2 → ℝ) (y : Fin 1 → ℝ),
       ((x, lam), y) ∈ (upperAugmentedWeightedBilevel M 0 (1 / 2)).inducibleRegion ∧
       (x, y) ∈ M.moInducibleRegion ∧
+      BddBelow ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) ∧
+      BddBelow ((fun z ↦ M.upperObj z.1.1 z.2 0) ''
+        (upperAugmentedWeightedBilevel M 0 (1 / 2)).inducibleRegion) ∧
+      sInf ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) ≠ 0 ∧
       sInf ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) ≤
         sInf ((fun z ↦ M.upperObj z.1.1 z.2 0) ''
           (upperAugmentedWeightedBilevel M 0 (1 / 2)).inducibleRegion) := by
   let M : EuclideanMOBilevelProgram 1 1 1 2 1 2 :=
-    { upperObj := fun x y _ ↦ (x 0 - 1 / 2) ^ 2 + (y 0 - 1 / 3) ^ 2
+    { upperObj := fun x y _ ↦ (x 0 - 1 / 2) ^ 2 + (y 0 - 1 / 3) ^ 2 + 3
       lowerObj := fun _ y k ↦ match k with | 0 => (y 0) ^ 2 | 1 => (y 0 - 1) ^ 2
       upperCon := fun _ x _ ↦ (x 0) ^ 2 - 1
       lowerCon := fun q _ y ↦ match q with | 0 => -y 0 | 1 => y 0 - 1 }
@@ -722,10 +952,78 @@ theorem nonvacuity_upperAugmentedWeighted_mo :
       M, lam, y]
     nlinarith [sq_nonneg (z 0 - 1 / 2)]
   have hε : (0 : ℝ) < 1 / 2 := by norm_num
-  have hbdd : BddBelow ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) := by
-    refine ⟨0, ?_⟩; rintro _ ⟨⟨x', y'⟩, -, rfl⟩; dsimp [M]; positivity
-  exact ⟨M, x, lam, y, hz, upperAugmentedWeighted_inducible_maps_to_mo M 0 hε hz,
+  have hmo : (x, y) ∈ M.moInducibleRegion := upperAugmentedWeighted_inducible_maps_to_mo M 0 hε hz
+  have hge3 : ∀ x' y', 3 ≤ M.upperObj x' y' 0 := fun x' y' ↦ by
+    dsimp [M]; linarith [sq_nonneg (x' 0 - 1 / 2), sq_nonneg (y' 0 - 1 / 3)]
+  have hbdd : BddBelow ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) :=
+    ⟨3, by rintro _ ⟨⟨x', y'⟩, -, rfl⟩; exact hge3 x' y'⟩
+  have hbddW : BddBelow ((fun z ↦ M.upperObj z.1.1 z.2 0) ''
+      (upperAugmentedWeightedBilevel M 0 (1 / 2)).inducibleRegion) :=
+    ⟨3, by rintro _ ⟨⟨⟨x', _⟩, y'⟩, -, rfl⟩; exact hge3 x' y'⟩
+  have hsInf_ge3 :
+      (3 : ℝ) ≤ sInf ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) :=
+    le_csInf ⟨_, ⟨(x, y), hmo, rfl⟩⟩ (by rintro _ ⟨⟨x', y'⟩, -, rfl⟩; exact hge3 x' y')
+  exact ⟨M, x, lam, y, hz, hmo, hbdd, hbddW, by linarith,
     upperAugmentedWeighted_inf_bound M 0 hε ⟨((x, lam), y), hz⟩ hbdd⟩
+
+/-- Concrete non-vacuity witness for `upperAugmentedPosWeighted_inducible_maps_to_mo`,
+`upperAugmentedPosWeighted_inf_bound`, and `upperAugmentedPosWeighted_inf_eq_weighted_inf` using
+strictly positive weights `lam = (1 / 4, 1 / 4)` below the `1 / 2` margin. -/
+theorem nonvacuity_upperAugmentedPosWeighted_mo :
+    ∃ (M : EuclideanMOBilevelProgram 1 1 1 2 1 2)
+      (x : Fin 1 → ℝ) (lam : {lam : Fin 2 → ℝ // ∀ k, 0 < lam k}) (y : Fin 1 → ℝ),
+      (∀ k, lam.1 k < 1 / 2) ∧
+      ((x, lam), y) ∈ (upperAugmentedPosWeightedBilevel M 0).inducibleRegion ∧
+      (x, y) ∈ M.moInducibleRegion ∧
+      BddBelow ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) ∧
+      BddBelow ((fun z ↦ M.upperObj z.1.1 z.2 0) ''
+        (upperAugmentedPosWeightedBilevel M 0).inducibleRegion) ∧
+      BddBelow ((fun z ↦ M.upperObj z.1.1 z.2 0) ''
+        (upperAugmentedWeightedBilevel M 0 (1 / 2)).inducibleRegion) ∧
+      sInf ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) ≠ 0 ∧
+      sInf ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) ≤
+        sInf ((fun z ↦ M.upperObj z.1.1 z.2 0) ''
+          (upperAugmentedPosWeightedBilevel M 0).inducibleRegion) ∧
+      sInf ((fun z ↦ M.upperObj z.1.1 z.2 0) ''
+          (upperAugmentedPosWeightedBilevel M 0).inducibleRegion) =
+        sInf ((fun z ↦ M.upperObj z.1.1 z.2 0) ''
+          (upperAugmentedWeightedBilevel M 0 (1 / 2)).inducibleRegion) := by
+  let M : EuclideanMOBilevelProgram 1 1 1 2 1 2 :=
+    { upperObj := fun x y _ ↦ (x 0 - 1 / 2) ^ 2 + (y 0 - 1 / 3) ^ 2 + 3
+      lowerObj := fun _ y k ↦ match k with | 0 => (y 0) ^ 2 | 1 => (y 0 - 1) ^ 2
+      upperCon := fun _ x _ ↦ (x 0) ^ 2 - 1
+      lowerCon := fun q _ y ↦ match q with | 0 => -y 0 | 1 => y 0 - 1 }
+  let x : Fin 1 → ℝ := fun _ ↦ 1 / 2
+  let lam : {lam : Fin 2 → ℝ // ∀ k, 0 < lam k} :=
+    ⟨fun _ ↦ 1 / 4, fun _ ↦ by norm_num⟩
+  let y : Fin 1 → ℝ := fun _ ↦ 1 / 2
+  have hz : ((x, lam), y) ∈ (upperAugmentedPosWeightedBilevel M 0).inducibleRegion := by
+    rw [mem_upperAugmentedPosWeighted_inducible_iff, BilevelProgram.mem_inducibleRegion_iff,
+      MOBilevelProgram.weightedLowerBilevel_constraintSet, MOBilevelProgram.mem_constraintSet_iff,
+      BilevelProgram.mem_reactionSet_iff, MOBilevelProgram.weightedLowerBilevel_lowerFeasibleSet,
+      MOBilevelProgram.mem_lowerFeasibleSet_iff]
+    refine ⟨⟨fun _ ↦ by norm_num [M, x], fun q ↦ by fin_cases q <;> norm_num [M, y]⟩,
+      fun q ↦ by fin_cases q <;> norm_num [M, y], fun z _ ↦ ?_⟩
+    simp only [MOBilevelProgram.weightedLowerBilevel_lowerObj, Multiobjective.weightedObj_fin_two,
+      M, lam, y]
+    nlinarith [sq_nonneg (z 0 - 1 / 2)]
+  have hmo : (x, y) ∈ M.moInducibleRegion := upperAugmentedPosWeighted_inducible_maps_to_mo M 0 hz
+  have hge3 : ∀ x' y', 3 ≤ M.upperObj x' y' 0 := fun x' y' ↦ by
+    dsimp [M]; linarith [sq_nonneg (x' 0 - 1 / 2), sq_nonneg (y' 0 - 1 / 3)]
+  have hbdd : BddBelow ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) :=
+    ⟨3, by rintro _ ⟨⟨x', y'⟩, -, rfl⟩; exact hge3 x' y'⟩
+  have hbddP : BddBelow ((fun z ↦ M.upperObj z.1.1 z.2 0) ''
+      (upperAugmentedPosWeightedBilevel M 0).inducibleRegion) :=
+    ⟨3, by rintro _ ⟨⟨⟨x', _⟩, y'⟩, -, rfl⟩; exact hge3 x' y'⟩
+  have hbddW : BddBelow ((fun z ↦ M.upperObj z.1.1 z.2 0) ''
+      (upperAugmentedWeightedBilevel M 0 (1 / 2)).inducibleRegion) :=
+    ⟨3, by rintro _ ⟨⟨⟨x', _⟩, y'⟩, -, rfl⟩; exact hge3 x' y'⟩
+  have hsInf_ge3 :
+      (3 : ℝ) ≤ sInf ((fun z ↦ M.upperObj z.1 z.2 0) '' M.moInducibleRegion) :=
+    le_csInf ⟨_, ⟨(x, y), hmo, rfl⟩⟩ (by rintro _ ⟨⟨x', y'⟩, -, rfl⟩; exact hge3 x' y')
+  exact ⟨M, x, lam, y, fun _ ↦ by norm_num [lam], hz, hmo, hbdd, hbddP, hbddW, by linarith,
+    upperAugmentedPosWeighted_inf_bound M 0 ⟨((x, lam), y), hz⟩ hbdd,
+    upperAugmentedPosWeighted_inf_eq_weighted_inf M 0 (by norm_num)⟩
 
 /-- Concrete non-vacuity witness for `nas_grid_search_exists_optimum_of_compact_weights` on a
 2-architecture quadratic training/validation NAS problem over `[-2, 2]`. -/

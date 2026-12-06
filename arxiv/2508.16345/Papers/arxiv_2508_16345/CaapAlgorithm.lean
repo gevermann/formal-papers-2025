@@ -8,8 +8,7 @@ module
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
+   endorsement by the original authors is implied. See README.md. -/
 
 public import Papers.arxiv_2508_16345.ShieldSynthesis
 public import Papers.arxiv_2508_16345.DecisionTreeRegions
@@ -50,20 +49,20 @@ synthesis pipeline:
 
 ## Source correspondence
 
-* `\label{def:deltaP}` (`master.tex:748-758`) — `IsMaximalExpansionVec`,
+* Definition 3 (`master.tex:748-758`) — `IsMaximalExpansionVec`,
   `isLegalExpansion_initial_of_mem`, `exists_isMaximalExpansionVec`,
   `exists_nonunique_isMaximalExpansionVec`, `exists_nonconvex_isLegalExpansion`.
-* `\label{alg:caap}` (`master.tex:760-865`, `maxparts_new.tex:110-117`) — `brokenRegions`,
+* Algorithm 1 (`master.tex:760-865`, `maxparts_new.tex:110-117`) — `brokenRegions`,
   `repairAlongDim`, `caapInnerNoReset`, `caapExpandRegion`, `IsValidResidualState`,
   `caapCoarsen`, `caapCoarsen_length_le`.
-* `\label{appendix:regionsToD}` (`master.tex:924-942`) and `\label{sec:maxParts}`
+* Appendix E (`master.tex:924-942`) and Section 4
   (`maxparts_new.tex:1-27`) — `caapCompactTree`, `caapCompactTree_equivalentOn`,
   `isShield_of_equivalentOn`, `isShield_caapCompactTree_of_gridShield`,
   `twoDimShieldExample_caap_strict_reduction`.
 
 ## Formalization Notes
 
-* In `arXiv:2508.16345v1`, Appendix C (`\label{alg:caap}`, `master.tex:804, 824, 860`):
+* In `arXiv:2508.16345v1`, Appendix C (Algorithm 1, `master.tex:804, 824, 860`):
   1. Line 12 (`master.tex:804`) writes $\mathcal{R}' \gets (p^{\max}, p^{\max} + \Delta'_p)$
      instead of $(p^{\min}, p^{\min} + \Delta'_p)$ (cf. `master.tex:763`); as proved in
      `disjoint_typoCandidate_of_nonneg`, $(p^{\max}, p^{\max} + \Delta'_p)$ is disjoint from
@@ -326,7 +325,10 @@ theorem repairAlongDim_eq_repairAlongDimFinset [DecidableEq A] (M : BoundsTable 
     (pMin Δ : Fin k → ℤ) (d : Fin k) :
     repairAlongDim M (fun p ↦ (actFinset p : Set A)) P_orig P_fixed pMin Δ d =
       repairAlongDimFinset M actFinset P_orig P_fixed pMin Δ d := by
-  classical unfold repairAlongDim repairAlongDimFinset; dsimp only; split_ifs <;> rfl
+  classical
+  show repairAlongDim M (fun p ↦ (actFinset p : Set A)) P_orig P_fixed pMin Δ d =
+    repairAlongDimFinset M actFinset P_orig P_fixed pMin Δ d
+  unfold repairAlongDim repairAlongDimFinset; dsimp only; split_ifs <;> rfl
 /-- Specification of `repairAlongDim`: `some Δ''` is returned iff `Δ''` equals the iterated 1D
 bound jump along `d`, strictly exceeds `Δ d`, and yields a legal expansion. -/
 theorem repairAlongDim_eq_some_iff {M : BoundsTable k} {cellAction : (Fin k → ℤ) → Set A}
@@ -358,8 +360,8 @@ theorem disjoint_typoCandidate_of_nonneg [NeZero k] {R : IndexRegion k} (hR : R.
       ∀ i, R.pMin i < R.pMax i + Δ' i := by
   refine ⟨⟨R.pMin, R.pMin_mem_cells hR⟩, Set.disjoint_left.mpr fun p hpR hpTypo ↦ ?_,
     fun i ↦ lt_of_lt_of_le (hR i) (by linarith [hΔ' i])⟩
-  have h0 : Fin k := ⟨0, NeZero.pos k⟩
-  exact not_lt_of_ge (hpTypo h0).1 (hpR h0).2
+  rw [IndexRegion.mem_cells_iff] at hpR hpTypo
+  exact not_lt_of_ge (hpTypo ⟨0, NeZero.pos k⟩).1 (hpR ⟨0, NeZero.pos k⟩).2
 private lemma notMem_of_sdiff_min {exhausted : Finset (Fin k)}
     (hex : (Finset.univ \ exhausted).Nonempty) :
     (Finset.univ \ exhausted).min' hex ∉ exhausted :=
@@ -444,16 +446,12 @@ private lemma treeCellAction_noResetCounterexampleTree (p : Fin 2 → ℤ) :
 `caapInnerNoReset` permanently exhausts `d = 0`, expands `d = 1` to `![1, 2]`, and returns
 `![1, 2]`, which fails `IsMaximalExpansionVec` since incrementing `d = 0` to `![2, 2]` is legal. -/
 theorem exists_counterexample_caapInnerNoReset_not_isMaximalExpansionVec :
-    let M := unitBounds2D ![2, 3]
-    let T := noResetCounterexampleTree
-    let R₀₀ : IndexRegion 2 := ⟨![0, 0], ![1, 1]⟩
-    let R₀₁ : IndexRegion 2 := ⟨![0, 1], ![1, 2]⟩
-    let R₀₂ : IndexRegion 2 := ⟨![0, 2], ![1, 3]⟩
-    let R_right : IndexRegion 2 := ⟨![1, 0], ![2, 3]⟩
+    let M := unitBounds2D ![2, 3]; let T := noResetCounterexampleTree
+    let R₀₀ : IndexRegion 2 := ⟨![0, 0], ![1, 1]⟩; let R₀₁ : IndexRegion 2 := ⟨![0, 1], ![1, 2]⟩
+    let R₀₂ : IndexRegion 2 := ⟨![0, 2], ![1, 3]⟩; let R_right : IndexRegion 2 := ⟨![1, 0], ![2, 3]⟩
     let P_fixed : Finset (IndexRegion 2) := {R₀₀}
     let P_rem : Finset (IndexRegion 2) := {R₀₁, R₀₂, R_right}
-    let pMin : Fin 2 → ℤ := R₀₁.pMin
-    let Δ₀ : Fin 2 → ℤ := R₀₁.pMax - R₀₁.pMin
+    let pMin : Fin 2 → ℤ := R₀₁.pMin; let Δ₀ : Fin 2 → ℤ := R₀₁.pMax - R₀₁.pMin
     (T.leafBoxes (M.domainRegion.toStateBox M)).length = 4 ∧
       IsLegalExpansion M (M.treeCellAction T) P_rem P_fixed ⟨pMin, pMin + Δ₀⟩ ∧
       repairAlongDim M (M.treeCellAction T) P_rem P_fixed pMin Δ₀ 0 = none ∧
@@ -758,7 +756,7 @@ theorem isValidResidualState_def (M : BoundsTable k) (cellAction : (Fin k → �
       (P_rem : Set (IndexRegion k)).PairwiseDisjoint IndexRegion.cells ∧
       (∀ Rf ∈ P_fixed, ∀ Rr ∈ P_rem, Disjoint Rf.cells Rr.cells) ∧
       (⋃ R ∈ P_fixed, R.cells) ∪ (⋃ R ∈ P_rem, R.cells) = M.domainRegion.cells :=
-  isValidResidualState_iff
+  isValidResidualState_iff (M := M)
 /-- Update the residual partition `P_rem` after fixing an expanded region `R_exp` by replacing each
 `R ∈ P_rem` with `R.sdiffResidual R_exp` (dropping regions covered by `R_exp`). -/
 def residualStep (P_rem : Finset (IndexRegion k)) (R_exp : IndexRegion k) :
@@ -778,7 +776,8 @@ theorem residualStep_def (P_rem : Finset (IndexRegion k)) (R_exp : IndexRegion k
 theorem sdiffResidual_eq_none_of_ge_init (R₀ : IndexRegion k) {Δ : Fin k → ℤ}
     (hΔ : ∀ i, R₀.pMax i - R₀.pMin i ≤ Δ i) :
     R₀.sdiffResidual ⟨R₀.pMin, R₀.pMin + Δ⟩ = none := by
-  rw [IndexRegion.sdiffResidual_eq_none_iff]; intro p hp i
+  rw [IndexRegion.sdiffResidual_eq_none_iff]; intro p hp
+  rw [IndexRegion.mem_cells_iff] at hp ⊢; intro i
   have hi := hΔ i; have hpi := hp i; exact ⟨hpi.1, by change p i < R₀.pMin i + Δ i; omega⟩
 /-- Fixing `R_exp = ⟨R₀.pMin, R₀.pMin + Δ⟩` (`Δ ≥ R₀.pMax - R₀.pMin`) for `R₀ ∈ P_rem` strictly
 decreases the cardinality of the residual region set `P_rem`. -/
@@ -843,8 +842,7 @@ theorem isValidResidualState_step {M : BoundsTable k} {cellAction : (Fin k → �
   · intro Q₁ h₁ Q₂ h₂ hne
     obtain ⟨R₁, hR₁, hs₁⟩ := mem_residualStep_iff.mp (Finset.mem_coe.mp h₁)
     obtain ⟨R₂, hR₂, hs₂⟩ := mem_residualStep_iff.mp (Finset.mem_coe.mp h₂)
-    have hRne : R₁ ≠ R₂ := fun heq ↦ by
-      subst heq; rw [hs₁] at hs₂; exact hne (Option.some.inj hs₂)
+    have hRne : R₁ ≠ R₂ := fun heq ↦ by subst heq; rw [hs₁] at hs₂; exact hne (Option.some.inj hs₂)
     exact (hinv.disjoint_rem hR₁ hR₂ hRne).mono ((hQ_cells hR₁ hs₁).2 ▸ Set.sdiff_subset)
       ((hQ_cells hR₂ hs₂).2 ▸ Set.sdiff_subset)
   · obtain ⟨R, hR, hsdiff⟩ := mem_residualStep_iff.mp hQ; rw [(hQ_cells hR hsdiff).2]
@@ -856,8 +854,10 @@ theorem isValidResidualState_step {M : BoundsTable k} {cellAction : (Fin k → �
     constructor
     · rintro (⟨Rf, rfl | hRf, hp⟩ | ⟨Q, ⟨R, hR, hsdiff⟩, hpQ⟩)
       · have hgrid := (satisfiesRule1_iff.mp hR1_exp).2.1
-        have hp_dom : p ∈ M.domainRegion.cells := fun i ↦
-          ⟨le_trans (IndexRegion.inGrid_iff.mp hgrid i).1 (hp i).1,
+        rw [IndexRegion.mem_cells_iff] at hp
+        have hp_dom : p ∈ M.domainRegion.cells := IndexRegion.mem_cells_iff.mpr fun i ↦ by
+          rw [BoundsTable.domainRegion_pMin, BoundsTable.domainRegion_pMax, Pi.zero_apply]
+          exact ⟨le_trans (IndexRegion.inGrid_iff.mp hgrid i).1 (hp i).1,
             lt_of_lt_of_le (hp i).2 (IndexRegion.inGrid_iff.mp hgrid i).2⟩
         rw [← hinv.union_eq_domain] at hp_dom
         simpa only [Set.mem_union, Set.mem_iUnion] using hp_dom
@@ -1094,7 +1094,8 @@ theorem caapCoarsen_eval_eq {M : BoundsTable k} {T : AxisDecisionTree k A}
   have hpmin : x.1.pMin ∈ x.1.cells := x.1.pMin_mem_cells hval
   have hsmin : M.stateAt x.1.pMin ∈ x.1.toStateSet M :=
     (x.1.stateAt_mem_toStateSet_iff M x.1.pMin).mpr hpmin
-  exact (hacts s hs).trans ((hacts (M.stateAt x.1.pMin) hsmin).symm.trans (hcell x.1.pMin hpmin))
+  exact (hacts s hs).trans
+    ((hacts (M.stateAt x.1.pMin) hsmin).symm.trans (by simpa using hcell x.1.pMin hpmin))
 /-- Functionality equivalence of `caapCompactTree`: for any `AxisDecisionTree k A` compatible with
 `(M, P_init)`, `caapCompactTree M T P_init` evaluates identically to `T` on
 `M.domainRegion.toStateSet M`. -/
@@ -1105,7 +1106,7 @@ theorem caapCompactTree_equivalentOn {M : BoundsTable k} {T : AxisDecisionTree k
   by_cases hdom : M.domainRegion.IsValid
   · exact regionsToDecisionTree_equivalentOn M M.domainRegion
       (caapCoarsen M (M.treeCellAction T) P_init) T hdom
-      (IndexRegion.inGrid_iff.mpr fun _ ↦ ⟨le_rfl, le_rfl⟩)
+      (IndexRegion.inGrid_iff.mpr fun _ ↦ by simp)
       (caapCoarsen_pairwise_disjoint hinit) (caapCoarsen_covers_domain hinit)
       (fun _ hx _ hs ↦ caapCoarsen_eval_eq hconst hinit hx hs)
   · rw [AxisDecisionTree.equivalentOn_iff]; intro s hs
@@ -1189,15 +1190,9 @@ def twoDimGridShieldTree : AxisDecisionTree 2 Bool :=
   .node 0 1 (.node 1 1 (.leaf {true}) (.leaf ∅)) (.node 1 1 (.leaf ∅) (.leaf ∅))
 private def twoDimShieldActFinset (p : Fin 2 → ℤ) : Finset Bool :=
   if p 0 < 1 ∧ p 1 < 1 then {true} else ∅
-private lemma twoDimShieldBounds_bound_zero (i : Fin 2) : twoDimShieldBounds.bound i 0 = 0 :=
-  BoundsTable.ofFinBounds_bound_coe (fun _ ↦ 2) (fun _ ↦ ![(0 : ℝ), 1, 3])
-    (fun _ ↦ row013_strictMono) i (0 : Fin 3)
-private lemma twoDimShieldBounds_bound_one (i : Fin 2) : twoDimShieldBounds.bound i 1 = 1 :=
-  BoundsTable.ofFinBounds_bound_coe (fun _ ↦ 2) (fun _ ↦ ![(0 : ℝ), 1, 3])
-    (fun _ ↦ row013_strictMono) i (1 : Fin 3)
-private lemma twoDimShieldBounds_bound_two (i : Fin 2) : twoDimShieldBounds.bound i 2 = 3 :=
-  BoundsTable.ofFinBounds_bound_coe (fun _ ↦ 2) (fun _ ↦ ![(0 : ℝ), 1, 3])
-    (fun _ ↦ row013_strictMono) i (2 : Fin 3)
+private lemma twoDimShieldBounds_bound (i : Fin 2) (m : Fin 3) :
+    twoDimShieldBounds.bound i (m : ℤ) = ![(0 : ℝ), 1, 3] m :=
+  BoundsTable.ofFinBounds_bound_coe (fun _ ↦ 2) (fun _ ↦ ![(0 : ℝ), 1, 3]) _ i m
 private lemma eval_twoDimGridShieldTree (s : ESpace 2) :
     twoDimGridShieldTree.eval s = if s 0 < 1 ∧ s 1 < 1 then {true} else ∅ := by
   unfold twoDimGridShieldTree
@@ -1205,18 +1200,17 @@ private lemma eval_twoDimGridShieldTree (s : ESpace 2) :
   · rw [AxisDecisionTree.eval_node_of_lt _ _ _ _ h0,
       AxisDecisionTree.eval_node_of_lt _ _ _ _ h1, AxisDecisionTree.eval_leaf]; simp [h0, h1]
   · rw [AxisDecisionTree.eval_node_of_lt _ _ _ _ h0,
-      AxisDecisionTree.eval_node_of_le _ _ _ _ (not_lt.mp h1), AxisDecisionTree.eval_leaf]
-    simp [h0, h1]
+      AxisDecisionTree.eval_node_of_le _ _ _ _ (not_lt.mp h1)]; simp [h0, h1]
   · rw [AxisDecisionTree.eval_node_of_le _ _ _ _ (not_lt.mp h0),
       AxisDecisionTree.eval_node_of_lt _ _ _ _ h1, AxisDecisionTree.eval_leaf]; simp [h0]
   · rw [AxisDecisionTree.eval_node_of_le _ _ _ _ (not_lt.mp h0),
-      AxisDecisionTree.eval_node_of_le _ _ _ _ (not_lt.mp h1), AxisDecisionTree.eval_leaf]
-    simp [h0]
+      AxisDecisionTree.eval_node_of_le _ _ _ _ (not_lt.mp h1)]; simp [h0]
 private lemma treeCellAction_twoDimGridShieldTree (p : Fin 2 → ℤ) :
     twoDimShieldBounds.treeCellAction twoDimGridShieldTree p =
       (twoDimShieldActFinset p : Set Bool) := by
   have hlt : ∀ i : Fin 2, (twoDimShieldBounds.stateAt p) i < 1 ↔ p i < 1 := fun i ↦ by
-    rw [BoundsTable.stateAt_apply, ← twoDimShieldBounds_bound_one i]
+    rw [BoundsTable.stateAt_apply, ← show twoDimShieldBounds.bound i (1 : Fin 3) = 1 from
+      twoDimShieldBounds_bound i 1]
     exact (twoDimShieldBounds.strictMono_bound i).lt_iff_lt
   rw [BoundsTable.treeCellAction_apply, eval_twoDimGridShieldTree]
   unfold twoDimShieldActFinset; simp only [hlt 0, hlt 1]; split_ifs <;> simp
@@ -1250,10 +1244,11 @@ theorem twoDimShieldExample_caap_strict_reduction :
     have hsi := mem_twoDimCaapEMDP_states_iff.mp hs i
     have hsz : (twoDimShieldBounds.size i : ℤ) = 2 := rfl
     rw [BoundsTable.domainRegion_pMin, BoundsTable.domainRegion_pMax, Pi.zero_apply, hsz,
-      twoDimShieldBounds_bound_zero, twoDimShieldBounds_bound_two]
-    exact ⟨hsi.1, by linarith [hsi.2]⟩
+      show (0 : ℤ) = ((0 : Fin 3) : ℤ) from rfl, twoDimShieldBounds_bound i 0,
+      show (2 : ℤ) = ((2 : Fin 3) : ℤ) from rfl, twoDimShieldBounds_bound i 2]
+    exact ⟨by norm_num; linarith [hsi.1], by norm_num; linarith [hsi.2]⟩
   have hconst : twoDimShieldBounds.TreeCellConstant twoDimGridShieldTree := by
-    intro p _ s hs
+    rw [BoundsTable.treeCellConstant_iff]; intro p _ s hs
     rw [← BoundsTable.treeCellAction_apply, treeCellAction_twoDimGridShieldTree,
       eval_twoDimGridShieldTree]
     have hs_mem := IndexRegion.mem_toStateSet_iff.mp hs
@@ -1263,7 +1258,7 @@ theorem twoDimShieldExample_caap_strict_reduction :
     have hpmax : ∀ i : Fin 2, (IndexRegion.unitCell p).pMax i = p i + 1 := fun i ↦ by
       have hgt := IndexRegion.unitCell_isValid p i; rw [hpmin] at hgt; by_contra hne
       let q : Fin 2 → ℤ := Function.update p i ((IndexRegion.unitCell p).pMax i - 1)
-      have hq : q ∈ (IndexRegion.unitCell p).cells := fun j ↦ by
+      have hq : q ∈ (IndexRegion.unitCell p).cells := IndexRegion.mem_cells_iff.mpr fun j ↦ by
         rcases eq_or_ne j i with rfl | hj
         · simp [q, hpmin]; omega
         · have hjv := IndexRegion.unitCell_isValid p j; rw [hpmin] at hjv
@@ -1276,53 +1271,56 @@ theorem twoDimShieldExample_caap_strict_reduction :
       refine ⟨fun hlt ↦ ?_, fun hlt ↦ ?_⟩
       · by_contra hge
         have hb : 1 ≤ twoDimShieldBounds.bound i (p i) := by
-          rw [← twoDimShieldBounds_bound_one i]
+          rw [← show twoDimShieldBounds.bound i (1 : Fin 3) = 1 from twoDimShieldBounds_bound i 1]
           exact (twoDimShieldBounds.strictMono_bound i).monotone (by omega)
         linarith
       · have hb : twoDimShieldBounds.bound i (p i + 1) ≤ 1 := by
-          rw [← twoDimShieldBounds_bound_one i]
+          rw [← show twoDimShieldBounds.bound i (1 : Fin 3) = 1 from twoDimShieldBounds_bound i 1]
           exact (twoDimShieldBounds.strictMono_bound i).monotone (by omega)
         linarith
     unfold twoDimShieldActFinset; simp only [hiff 0, hiff 1]; split_ifs <;> simp
   let C₀₀ : Set (ESpace 2) := gridCell γ ω 0
   let s₀ : ESpace 2 := WithLp.toLp 2 ![(1 / 4 : ℝ), 1 / 4]
-  have hs₀_C₀₀ : s₀ ∈ C₀₀ := fun i ↦ by fin_cases i <;> norm_num [s₀, C₀₀, ω, γ]
+  have hs₀_C₀₀ : s₀ ∈ C₀₀ := mem_gridCell_iff.mpr fun i ↦ by fin_cases i <;> norm_num [s₀, ω, γ]
   have hs₀_M : s₀ ∈ twoDimCaapEMDP.states := fun i ↦ by fin_cases i <;> norm_num [s₀, box2D]
-  have hC₀₀_grid : C₀₀ ∈ gridCells twoDimCaapEMDP.states γ ω := ⟨⟨0, rfl⟩, ⟨s₀, hs₀_C₀₀, hs₀_M⟩⟩
-  have hC₀₀_init : C₀₀ ∈ initSafeCells twoDimCaapEMDP.states γ ω φ := ⟨hC₀₀_grid, fun s hs i ↦ by
-    have hi := hs i; norm_num [ω, γ] at hi; exact ⟨hi.1, le_of_lt hi.2⟩⟩
+  have hC₀₀_grid : C₀₀ ∈ gridCells twoDimCaapEMDP.states γ ω :=
+    mem_gridCells_iff.mpr ⟨⟨0, rfl⟩, ⟨s₀, hs₀_C₀₀, hs₀_M⟩⟩
+  have hC₀₀_init : C₀₀ ∈ initSafeCells twoDimCaapEMDP.states γ ω φ :=
+    mem_initSafeCells_iff.mpr ⟨hC₀₀_grid, fun s hs i ↦ by
+      have hi := (mem_gridCell_iff.mp hs) i; norm_num [ω, γ] at hi; exact ⟨hi.1, hi.2.le⟩⟩
   have htrue_reach : ∀ C', cellReachable twoDimCaapEMDP γ ω C₀₀ true C' → C' = C₀₀ := by
-    intro C' hr; rcases hr.2.2 with ⟨_, _, s', ⟨hs'C', _⟩, hpos⟩
+    intro C' hr; rcases (cellReachable_iff.mp hr).2.2 with ⟨_, _, s', ⟨hs'C', _⟩, hpos⟩
     have hs'box : ∀ i : Fin 2, 0 ≤ s' i ∧ s' i ≤ 1 / 2 := by
       simp only [twoDimCaapEMDP, ↓reduceIte] at hpos
       split_ifs at hpos with hb <;> [exact hb; linarith]
     have hs'C₀₀ : s' ∈ C₀₀ := mem_gridCell_iff.mpr fun i ↦ by
       have hi := hs'box i; norm_num [ω, γ]; exact ⟨hi.1, by linarith [hi.2]⟩
-    exact (eq_stateCell_of_mem_gridCells hr.2.1 hs'C').trans (eq_stateCell_of_mem_gridCell hs'C₀₀)
+    exact (eq_stateCell_of_mem_gridCells (cellReachable_iff.mp hr).2.1 hs'C').trans
+      (eq_stateCell_of_mem_gridCell hs'C₀₀)
   have hC₀₀_safe : C₀₀ ∈ safeCells twoDimCaapEMDP γ ω φ := by
     refine subset_safeCells_of_postFixed twoDimCaapEMDP γ ω φ (fun C hC ↦ ?_)
       (Set.mem_singleton C₀₀)
-    rw [Set.mem_singleton_iff] at hC; subst hC
+    rw [Set.mem_singleton_iff] at hC; subst hC; rw [mem_safeStepOrderHom_iff]
     exact ⟨hC₀₀_init, hC₀₀_grid, true, fun C' _ hr ↦ Set.mem_singleton_iff.mpr (htrue_reach C' hr)⟩
   have hfalse_not : false ∉ mostPermissiveShield twoDimCaapEMDP γ ω φ C₀₀ := by
     intro hfalse
     let s₁ : ESpace 2 := WithLp.toLp 2 ![(3 / 2 : ℝ), 3 / 2]
     let C₁₁ : Set (ESpace 2) := gridCell γ ω ![1, 1]
-    have hs₁_C₁₁ : s₁ ∈ C₁₁ := fun i ↦ by fin_cases i <;> norm_num [s₁, C₁₁, ω, γ]
+    have hs₁_C₁₁ : s₁ ∈ C₁₁ := mem_gridCell_iff.mpr fun i ↦ by fin_cases i <;> norm_num [s₁, ω, γ]
     have hs₁_M : s₁ ∈ twoDimCaapEMDP.states := fun i ↦ by fin_cases i <;> norm_num [s₁, box2D]
     have hC₁₁_grid : C₁₁ ∈ gridCells twoDimCaapEMDP.states γ ω :=
-      ⟨⟨![1, 1], rfl⟩, ⟨s₁, hs₁_C₁₁, hs₁_M⟩⟩
-    have hreach11 : cellReachable twoDimCaapEMDP γ ω C₀₀ false C₁₁ := ⟨hC₀₀_grid, hC₁₁_grid,
-      s₀, ⟨hs₀_C₀₀, hs₀_M⟩, s₁, ⟨hs₁_C₁₁, hs₁_M⟩, by
+      mem_gridCells_iff.mpr ⟨⟨![1, 1], rfl⟩, ⟨s₁, hs₁_C₁₁, hs₁_M⟩⟩
+    have hreach11 : cellReachable twoDimCaapEMDP γ ω C₀₀ false C₁₁ := cellReachable_iff.mpr
+      ⟨hC₀₀_grid, hC₁₁_grid, s₀, ⟨hs₀_C₀₀, hs₀_M⟩, s₁, ⟨hs₁_C₁₁, hs₁_M⟩, by
         simp only [twoDimCaapEMDP, Bool.false_eq_true, ↓reduceIte]
         rw [ite_eq_left_iff.mpr (fun hn ↦ False.elim (hn fun i ↦ by fin_cases i <;> norm_num [s₁]))]
         norm_num⟩
-    have hs₁_φ := (safeCells_subset_initSafeCells twoDimCaapEMDP γ ω φ
-      (hfalse.2 C₁₁ hC₁₁_grid hreach11)).2 hs₁_C₁₁ 0
+    have hs₁_φ := (mem_initSafeCells_iff.mp (safeCells_subset_initSafeCells twoDimCaapEMDP γ ω φ
+      ((mem_mostPermissiveShield_iff.mp hfalse).2 C₁₁ hC₁₁_grid hreach11))).2 hs₁_C₁₁ 0
     norm_num [s₁] at hs₁_φ
   have hC₀₀_mps : mostPermissiveShield twoDimCaapEMDP γ ω φ C₀₀ = {true} := by
-    ext a; cases a <;> [simp [hfalse_not];
-      exact ⟨fun _ ↦ rfl, fun _ ↦ ⟨hC₀₀_safe, fun C' _ hr ↦ (htrue_reach C' hr) ▸ hC₀₀_safe⟩⟩]
+    ext a; cases a <;> [simp [hfalse_not]; exact ⟨fun _ ↦ rfl, fun _ ↦
+      mem_mostPermissiveShield_iff.mpr ⟨hC₀₀_safe, fun C' _ hr ↦ (htrue_reach C' hr) ▸ hC₀₀_safe⟩⟩]
   have hempty_of_ge1 : ∀ {s : ESpace 2} (i : Fin 2), 1 ≤ s i →
       mostPermissiveShield twoDimCaapEMDP γ ω φ (stateCell γ ω s) = ∅ := by
     intro s i h1; apply mostPermissiveShield_eq_empty_of_notMem
@@ -1332,18 +1330,17 @@ theorem twoDimShieldExample_caap_strict_reduction :
       rw [hp_def, cellIndex_apply]; exact Nat.le_floor (by norm_num [γ, ω]; linarith)
     let q : ESpace 2 := WithLp.toLp 2 fun j ↦ (p j : ℝ) + 1 / 2
     have hq_mem : q ∈ stateCell γ ω s := by
-      change q ∈ gridCell γ ω p; rw [mem_gridCell_iff]; intro j; norm_num [q, γ, ω]
+      rw [stateCell_def, ← hp_def, mem_gridCell_iff]; intro j; norm_num [q, γ, ω]
     have hq_phi := (hsub hq_mem i).2
     have hpir : (1 : ℝ) ≤ (p i : ℝ) := by exact_mod_cast hpi
-    have hqi : q i = (p i : ℝ) + 1 / 2 := rfl
-    linarith
+    have hqi : q i = (p i : ℝ) + 1 / 2 := rfl; linarith
   have htree : ∀ s ∈ twoDimCaapEMDP.states, twoDimGridShieldTree.eval s =
       inducedStrategy γ ω (mostPermissiveShield twoDimCaapEMDP γ ω φ) s := by
     intro s hs; rw [eval_twoDimGridShieldTree, inducedStrategy_apply]
     split_ifs with h01
-    · have hsC : s ∈ C₀₀ := fun i ↦ by
+    · have hsC : s ∈ C₀₀ := mem_gridCell_iff.mpr fun i ↦ by
         have hsi := mem_twoDimCaapEMDP_states_iff.mp hs i
-        fin_cases i <;> norm_num [C₀₀, ω, γ] <;> [exact ⟨hsi.1, h01.1⟩; exact ⟨hsi.1, h01.2⟩]
+        fin_cases i <;> norm_num [ω, γ] <;> [exact ⟨hsi.1, h01.1⟩; exact ⟨hsi.1, h01.2⟩]
       rw [eq_stateCell_of_mem_gridCell hsC, hC₀₀_mps]
     · symm
       by_cases h0 : s 0 < 1
@@ -1365,17 +1362,21 @@ theorem twoDimShieldExample_caap_strict_reduction :
       simp only [Finset.notMem_empty, Set.iUnion_of_empty, Set.iUnion_empty, Set.empty_union,
         Set.mem_iUnion]
       constructor
-      · rintro ⟨R, hR, hp⟩ i
+      · rintro ⟨R, hR, hp⟩; rw [IndexRegion.mem_cells_iff] at hp ⊢; intro i
         have hin := IndexRegion.inGrid_iff.mp (satisfiesRule1_iff.mp (hdec_r1 R hR)).2.1 i
+        rw [BoundsTable.domainRegion_pMin, BoundsTable.domainRegion_pMax, Pi.zero_apply]
         exact ⟨le_trans hin.1 (hp i).1, lt_of_lt_of_le (hp i).2 hin.2⟩
-      · intro hp
+      · intro hp; rw [IndexRegion.mem_cells_iff] at hp
         have hp0 : p 0 = 0 ∨ p 0 = 1 := by have h := hp 0; simp [twoDimShieldBounds] at h; omega
         have hp1 : p 1 = 0 ∨ p 1 = 1 := by have h := hp 1; simp [twoDimShieldBounds] at h; omega
+        have mk (a b : ℤ) (ha : p 0 = a) (hb : p 1 = b) : p ∈ (⟨![a, b], ![a + 1, b + 1]⟩ :
+            IndexRegion 2).cells := IndexRegion.mem_cells_iff.mpr fun i ↦ by
+          fin_cases i <;> simp [ha, hb]
         rcases hp0 with h0 | h0 <;> rcases hp1 with h1 | h1
-        · exact ⟨⟨![0, 0], ![1, 1]⟩, by decide, fun i ↦ by fin_cases i <;> simp [h0, h1]⟩
-        · exact ⟨⟨![0, 1], ![1, 2]⟩, by decide, fun i ↦ by fin_cases i <;> simp [h0, h1]⟩
-        · exact ⟨⟨![1, 0], ![2, 1]⟩, by decide, fun i ↦ by fin_cases i <;> simp [h0, h1]⟩
-        · exact ⟨⟨![1, 1], ![2, 2]⟩, by decide, fun i ↦ by fin_cases i <;> simp [h0, h1]⟩
+        · exact ⟨⟨![0, 0], ![1, 1]⟩, by decide, mk 0 0 h0 h1⟩
+        · exact ⟨⟨![0, 1], ![1, 2]⟩, by decide, mk 0 1 h0 h1⟩
+        · exact ⟨⟨![1, 0], ![2, 1]⟩, by decide, mk 1 0 h0 h1⟩
+        · exact ⟨⟨![1, 1], ![2, 2]⟩, by decide, mk 1 1 h0 h1⟩
   have hshield : twoDimCaapEMDP.IsShield φ T_compact.eval :=
     isShield_caapCompactTree_of_gridShield hγ hω hdom htree hconst hinit
   have hcard : twoDimUnitCells.card = 4 := by decide
@@ -1411,28 +1412,25 @@ theorem twoDimShieldExample_caap_strict_reduction :
         have hlo := hge 0; have hhi := (hgrid 0).2; simp [twoDimShieldBounds] at hlo hhi; omega
       have h1 : Δ 1 = 1 ∨ Δ 1 = 2 := by
         have hlo := hge 1; have hhi := (hgrid 1).2; simp [twoDimShieldBounds] at hlo hhi; omega
+      have hbad (v : Fin 2 → ℤ) (hv : ¬ IsLegalExpansion twoDimShieldBounds actF twoDimUnitCells ∅
+          ⟨![0, 0], ![0, 0] + v⟩) (heq : Δ = v) : Δ = ![1, 1] := False.elim (hv (heq ▸ hmax.1))
       rcases h0 with hd0 | hd0 <;> rcases h1 with hd1 | hd1
       · ext i; fin_cases i <;> simp [hd0, hd1]
-      · have hΔeq : Δ = ![1, 2] := by ext i; fin_cases i <;> simp [hd0, hd1]
-        exact False.elim ((@of_decide_eq_false _ (decideIsLegalExpansionFinset twoDimShieldBounds
+      · exact hbad ![1, 2] (@of_decide_eq_false _ (decideIsLegalExpansionFinset twoDimShieldBounds
           twoDimShieldActFinset twoDimUnitCells ∅ ⟨![0, 0], ![0, 0] + ![1, 2]⟩) (by decide))
-          (hΔeq ▸ hmax.1))
-      · have hΔeq : Δ = ![2, 1] := by ext i; fin_cases i <;> simp [hd0, hd1]
-        exact False.elim ((@of_decide_eq_false _ (decideIsLegalExpansionFinset twoDimShieldBounds
+          (by ext i; fin_cases i <;> simp [hd0, hd1])
+      · exact hbad ![2, 1] (@of_decide_eq_false _ (decideIsLegalExpansionFinset twoDimShieldBounds
           twoDimShieldActFinset twoDimUnitCells ∅ ⟨![0, 0], ![0, 0] + ![2, 1]⟩) (by decide))
-          (hΔeq ▸ hmax.1))
-      · have hΔeq : Δ = ![2, 2] := by ext i; fin_cases i <;> simp [hd0, hd1]
-        exact False.elim ((@of_decide_eq_false _ (decideIsLegalExpansionFinset twoDimShieldBounds
+          (by ext i; fin_cases i <;> simp [hd0, hd1])
+      · exact hbad ![2, 2] (@of_decide_eq_false _ (decideIsLegalExpansionFinset twoDimShieldBounds
           twoDimShieldActFinset twoDimUnitCells ∅ ⟨![0, 0], ![0, 0] + ![2, 2]⟩) (by decide))
-          (hΔeq ▸ hmax.1))
+          (by ext i; fin_cases i <;> simp [hd0, hd1])
     rw [hΔ0]
-    have hr0 : (⟨![0, 0], ![0, 0] + ![1, 1]⟩ : IndexRegion 2) = ⟨![0, 0], ![1, 1]⟩ := by
-      ext i <;> fin_cases i <;> rfl
-    have hins_emp : insert (⟨![0, 0], ![1, 1]⟩ : IndexRegion 2)
-        (∅ : Finset (IndexRegion 2)) = {⟨![0, 0], ![1, 1]⟩} := rfl
+    have hr0 : (⟨![0, 0], ![0, 0] + ![1, 1]⟩ : IndexRegion 2) = ⟨![0, 0], ![1, 1]⟩ := by decide
+    have hins : ({⟨![0, 0], ![1, 1]⟩} : Finset (IndexRegion 2)) = insert ⟨![0, 0], ![1, 1]⟩ ∅ := rfl
     let P₁ : Finset (IndexRegion 2) := {⟨![0, 1], ![1, 2]⟩, ⟨![1, 0], ![2, 1]⟩, ⟨![1, 1], ![2, 2]⟩}
     have hres1 : residualStep twoDimUnitCells ⟨![0, 0], ![1, 1]⟩ = P₁ := by decide
-    rw [hr0, hins_emp, hres1, caapCoarsenLoop]
+    rw [hr0, ← hins, hres1, caapCoarsenLoop]
     have hne1 : P₁.Nonempty := by decide
     simp only [hne1, ↓reduceDIte, List.length_cons]
     have hlow1 : chooseLowestRegion P₁ hne1 = ⟨![0, 1], ![1, 2]⟩ := by
@@ -1464,8 +1462,7 @@ theorem twoDimShieldExample_caap_strict_reduction :
             twoDimShieldActFinset P₁ {⟨![0, 0], ![1, 1]⟩} ![0, 1] ![1, 1]) (by decide)
         exact hnot11 (hΔ1_11 ▸ hmax1)
       ext i; fin_cases i <;> simp [hd1_0, hd1_1]
-    have hr1 : (⟨![0, 1], ![0, 1] + ![2, 1]⟩ : IndexRegion 2) = ⟨![0, 1], ![2, 2]⟩ := by
-      ext i <;> fin_cases i <;> rfl
+    have hr1 : (⟨![0, 1], ![0, 1] + ![2, 1]⟩ : IndexRegion 2) = ⟨![0, 1], ![2, 2]⟩ := by decide
     rw [hΔ₁_eq, hr1]
     have hres2 : (residualStep P₁ ⟨![0, 1], ![2, 2]⟩).card = 1 := by decide
     have hlen_tail := caapCoarsenLoop_length_le twoDimShieldBounds actF
@@ -1478,11 +1475,21 @@ theorem twoDimShieldExample_caap_strict_reduction :
       ite_eq_left_iff.mpr fun hn ↦ False.elim (hn ⟨by simp [s₀]; norm_num, by simp [s₀]; norm_num⟩)]
   let π : Trajectory (ESpace 2) Bool := ⟨fun _ ↦ s₀, fun _ ↦ true⟩
   have hπ_out : twoDimCaapEMDP.IsOutcome T_compact.eval π := by
+    rw [EMDP.isOutcome_iff, EMDP.isRun_iff]
     refine ⟨fun _ ↦ ⟨hs₀_M, ?_⟩, fun _ ↦ by simp [π, hs₀_eval]⟩
     simp only [π, twoDimCaapEMDP, ↓reduceIte]
     rw [ite_eq_left_iff.mpr (fun hn ↦ False.elim (hn fun i ↦ by fin_cases i <;> norm_num [s₀]))]
     norm_num
-  exact ⟨hcard, hlt_len, hshield, ⟨π, ⟨hs₀_phi, hs₀_M⟩, hπ_out, hshield π hπ_out⟩⟩
+  exact ⟨hcard, hlt_len, hshield,
+    ⟨π, ⟨hs₀_phi, hs₀_M⟩, hπ_out, (EMDP.isShield_iff.mp hshield) π hπ_out⟩⟩
 end EndToEndShieldCoarsening
+
+attribute [nolint defsWithUnderscore]
+  IsMaximalExpansionVec instDecidableIsMaximalExpansionVec decideIsLegalExpansionFinset
+  decideIsMaximalExpansionVecFinset unitBounds2D twoDimUnitCells instDecidableRegionRule3
+  brokenRegions advanceRepairBound repairAlongDim repairAlongDimFinset caapInnerNoReset
+  noResetCounterexampleTree caapExpandRegionLoop caapExpandRegion residualStep LexLtCorner
+  chooseLowestRegion caapCoarsenLoop caapCoarsen caapCompactTree twoDimCaapEMDP
+  twoDimShieldBounds twoDimGridShieldTree
 
 end Papers.arxiv_2508_16345

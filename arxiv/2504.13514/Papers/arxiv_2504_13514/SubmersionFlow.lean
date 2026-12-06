@@ -127,6 +127,7 @@ theorem finrank_ker_mfderiv_of_mgradient_ne_zero {f : M → ℝ} {x : M} (hx : m
 variable (I) in
 /-- The normalized gradient vector field `(‖∇f(x)‖ ^ 2)⁻¹ • ∇f(x)` associated with a real-valued
 function `f` on a Riemannian manifold. -/
+@[nolint defsWithUnderscore]
 def normalizedGradient (f : M → ℝ) (x : M) : TangentSpace I x :=
   (‖mgradient I f x‖ ^ 2)⁻¹ • mgradient I f x
 
@@ -226,6 +227,7 @@ end NormalizedGradient
 section LevelSetSplitting
 
 /-- The level set `f ⁻¹' {f x₀}` passing through `x₀`. -/
+@[nolint defsWithUnderscore]
 def levelSet {M : Type*} (f : M → ℝ) (x₀ : M) : Set M := f ⁻¹' {f x₀}
 
 /-- Unapplied set-level definition of `levelSet`. -/
@@ -359,6 +361,7 @@ theorem surjective_of_mgradient_ne_zero_of_isProperMap [Nonempty M] {f : M → �
 
 /-- Global-flow product splitting homeomorphism `ℝ × levelSet f x₀ ≃ₜ M` induced by a smooth
 proper function `f : M → ℝ` with nowhere-vanishing Riemannian gradient. -/
+@[nolint defsWithUnderscore]
 def levelSetFlowHomeomorph {f : M → ℝ}
     (hf : ContMDiff I 𝓘(ℝ) (⊤ : ℕ∞) f) (hgrad : ∀ x, mgradient I f x ≠ 0)
     (hproper : IsProperMap f) (x₀ : M) : ℝ × levelSet f x₀ ≃ₜ M := by

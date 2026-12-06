@@ -239,11 +239,11 @@ private lemma isStarNormal_aeval_unitary {𝒦 : Type*} [NormedAddCommGroup 𝒦
   rw [ContinuousLinearMap.star_eq_adjoint]
   exact (hcomm_fg f f).symm
 
-/-- **Unitary von Neumann inequality**: for any unitary operator `U` on a nontrivial complex
-Hilbert space `𝒦` and any complex polynomial `f : Polynomial ℂ`,
+/-- **Unitary von Neumann inequality**: for any unitary operator `U` on a complex Hilbert space
+`𝒦` and any complex polynomial `f : Polynomial ℂ`,
 `‖f(U)‖ ≤ sup_{|z| = 1} |f(z)|`. -/
 theorem norm_aeval_unitary_le_sSup_circle {𝒦 : Type*} [NormedAddCommGroup 𝒦]
-    [InnerProductSpace ℂ 𝒦] [CompleteSpace 𝒦] [Nontrivial 𝒦]
+    [InnerProductSpace ℂ 𝒦] [CompleteSpace 𝒦]
     (U : 𝒦 ≃ₗᵢ[ℂ] 𝒦) (f : Polynomial ℂ) :
     ‖Polynomial.aeval U.toLinearIsometry.toContinuousLinearMap f‖ ≤
       sSup ((fun z : ℂ ↦ ‖Polynomial.eval z f‖) '' Metric.sphere (0 : ℂ) 1) := by
@@ -288,11 +288,7 @@ theorem meanSquare_vonNeumann_inequality {ℙ : Measure Ω}
     (hDil : AdmitsMomentDilation ℙ A) (f : Polynomial ℂ) (a : H) :
     (∫ ω, ‖Polynomial.aeval (A ω) f a‖ ^ 2 ∂ℙ) ≤
       (sSup ((fun z : ℂ ↦ ‖Polynomial.eval z f‖) '' Metric.sphere (0 : ℂ) 1)) ^ 2 * ‖a‖ ^ 2 := by
-  by_cases ha : a = 0
-  · simp [ha]
-  have : Nontrivial H := ⟨⟨a, 0, ha⟩⟩
   obtain ⟨𝒦, _, _, _, W, U, P, hP_sa, hP_idem, hDil_eq⟩ := hDil
-  have : Nontrivial 𝒦 := W.injective.nontrivial
   let Uop := U.toLinearIsometry.toContinuousLinearMap
   have hpoly_expand {E : Type v} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
       (T : E →L[ℂ] E) (x : E) :

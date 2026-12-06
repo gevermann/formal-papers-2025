@@ -37,13 +37,13 @@ revision dated 2026-02-14).
 ## Source correspondence
 
 Corresponds to `260213.tex` (Section 5.2, ll. 940–1006):
-- Proposition 5.3 & `\label{Lemma. Irreducible BK-sets don't intersect}` (Lemma 5.4):
+- Proposition 5.3 & Lemma 5.4 (`260213.tex`, ll. 941–962):
   `IsIndep.rk_add_rk_eq_of_isBKSet`, `IsIndep.eq_or_disjoint_of_isIrreducibleSet_isBKSet`,
   `IsIndep.disjoint_of_ne_of_isIrreducibleSet_isBKSet`.
 - Definition 5.5 & Corollary 5.6: `BKFiltration`, `BKFiltration.IsMaximal`,
   `BKFiltration.isMaximal_def`, `BKFiltration.IsMaximal.length_eq_card_birkhoffPoset`,
   `exists_maximal_bkFiltration`.
-- `\label{Theorem. BK-partition}` (Theorem 5.7): `BKPartition`, `BKPartition.ext`,
+- Theorem 5.7 (`260213.tex`, ll. 984–1006): `BKPartition`, `BKPartition.ext`,
   `BKPartition.biUnion_Iio_eq`, `BKPartition.parts_eq`, `existsUnique_bkPartition`,
   `BKPartition.instUnique`, `BKPartition.parts_nonempty`, `BKPartition.step_isBK`.
 
@@ -53,7 +53,7 @@ None.
 
 namespace Papers.arxiv_2509_02963
 
-@[expose] public section
+public section
 
 open Set Function Polymatroid
 
@@ -129,7 +129,7 @@ structure BKFiltration {α : Type*} (P : Polymatroid α) where
 
 /-- A BK-filtration `F` is maximal if every successive contraction
 `(P.restrict (F.ground i.succ)).contract (F.ground i.castSucc)` is irreducible. -/
-def BKFiltration.IsMaximal {α : Type*} {P : Polymatroid α} (F : BKFiltration P) : Prop :=
+@[expose] def BKFiltration.IsMaximal {α : Type*} {P : Polymatroid α} (F : BKFiltration P) : Prop :=
   ∀ i : Fin F.n,
     IsIrreducible ((P.restrict (F.ground i.succ)).contract (F.ground i.castSucc))
 
@@ -137,8 +137,7 @@ def BKFiltration.IsMaximal {α : Type*} {P : Polymatroid α} (F : BKFiltration P
 lemma BKFiltration.isMaximal_def {α : Type*} {P : Polymatroid α} (F : BKFiltration P) :
     F.IsMaximal ↔
       ∀ i : Fin F.n,
-        IsIrreducible ((P.restrict (F.ground i.succ)).contract (F.ground i.castSucc)) :=
-  Iff.rfl
+        IsIrreducible ((P.restrict (F.ground i.succ)).contract (F.ground i.castSucc)) := by rfl
 
 private lemma BKFiltration.ground_subset {α : Type*} {P : Polymatroid α}
     (F : BKFiltration P) (j : Fin (F.n + 1)) : F.ground j ⊆ P.E :=

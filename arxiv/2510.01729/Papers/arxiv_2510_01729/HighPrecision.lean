@@ -18,9 +18,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # High-Precision $\ell_p$ IRLS Algorithm: Invariant, Convergence, and Witness
 
-This module builds on `Papers.«arxiv-2510.01729».HighPrecisionCore` to establish the full
-potential-gap invariant (`\label{lem:high-prec-invariant}`), the `n = 1` exactness lemma, the
-$\log(1/\varepsilon)$ convergence guarantee of Algorithm 3 (`\label{thm:high-precision}`), and a
+This module builds on `Papers.arxiv_2510_01729.HighPrecisionCore` to establish the full
+potential-gap invariant (Lemma E.2), the `n = 1` exactness lemma, the
+$\log(1/\varepsilon)$ convergence guarantee of Algorithm 3 (Theorem 1.2), and a
 concrete `Fin 3` witness for Ene–Nguyen–Vladu (`arXiv:2510.01729v1`).
 
 ## Main declarations
@@ -32,9 +32,9 @@ concrete `Fin 3` witness for Ene–Nguyen–Vladu (`arXiv:2510.01729v1`).
 
 ## Source correspondence
 
-- `omitted-proofs.tex:429-438, 738-807` (`\label{lem:high-prec-invariant}`):
+- `omitted-proofs.tex:429-438, 738-807` (Lemma E.2):
   `high_prec_invariant`.
-- `intro.tex:148-158`, `omitted-proofs.tex:442-457` (`\label{thm:high-precision}`):
+- `intro.tex:148-158`, `omitted-proofs.tex:442-457` (Theorem 1.2):
   `thm_high_precision`, `thm_high_precision_of_two_le`.
 - Note on `omitted-proofs.tex:444`: omits the factor `16p` on the right-hand side before
   concluding `‖x^{(t)}‖_p^p ≤ (1 + ε) ‖x*‖_p^p`; the invariant `‖x‖_p^p - OPT^p ≤ 16 p M` and
@@ -54,7 +54,7 @@ section Invariant
 
 variable {d n : ℕ}
 
-/-- Inductive potential-gap invariant for `highPrecStep` (`\label{lem:high-prec-invariant}`,
+/-- Inductive potential-gap invariant for `highPrecStep` (Lemma E.2,
 `omitted-proofs.tex:429-438, 738-807`): whenever `A *ᵥ x = b`, `0 < M`, `‖x‖_p^p - OPT^p ≤ 16 p M`,
 and `0 < schurAugmentedDenom A (highPrecGrad p x) (fun _ ↦ 1)`, `(x', M') = highPrecStep A p x M`
 satisfies `A *ᵥ x' = b`, `0 < M'`, `‖x'‖_p^p - OPT^p ≤ 16 p M'`, and either `M' = M / 2` with
@@ -443,7 +443,7 @@ private lemma highPrec_k2_bound {p A_n A_r κ R₂ : ℝ} (hp : 2 ≤ p)
     0 ≤ (2 ^ 13 * p * κ) * Real.log R₂)
   linarith only [hceil_lt, hmul_le]
 
-/-- **Theorem 1.2 (`\label{thm:high-precision}`, `intro.tex:148-158`,**
+/-- **Theorem 1.2 (`intro.tex:148-158`,**
 **`omitted-proofs.tex:442-457`)**: for any `p ≥ 2`, `0 < ε ≤ 1`, and feasible `A *ᵥ x = b`,
 `runHighPrec A b p ε` returns `(x, subproblems)` with `A *ᵥ x = b`, `‖x‖_p ≤ (1 + ε) * lpMinVal`,
 and `subproblems ≤ highPrecConst * p ^ 2 * log(max 2 n) * log(max 2 (n / ε))`, while each

@@ -26,7 +26,7 @@ propagation of propositional resizing to all levels `j ≥ i`, the left adjoint 
 h-propositions on the nose so that the counit reduces to the identity morphism up to `eqToHom`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -46,7 +46,7 @@ theorem propResizingAt_def (κ : ℕ → Cardinal.{u}) (i : ℕ) :
   rfl
 
 /-- Logical characterization for `PropResizingAt`. -/
-@[simp, grind =]
+@[grind =]
 theorem propResizingAt_iff {κ : ℕ → Cardinal.{u}} {i : ℕ} :
     PropResizingAt κ i ↔
       ∀ P ∈ universeTowerAt κ i, IsHProp P →
@@ -60,7 +60,7 @@ noncomputable def smallPropWitness (P : ZFSet.{u}) : ZFSet.{u} :=
 
 /-- Unfolding equation for `smallPropWitness`. -/
 theorem smallPropWitness_def (P : ZFSet.{u}) :
-    smallPropWitness P = ({∅} : ZFSet.{u}).sep fun _ ↦ P.Nonempty :=
+    smallPropWitness P = ({∅} : ZFSet.{u}).sep fun _ ↦ P.Nonempty := by
   rfl
 
 /-- Membership characterization for `smallPropWitness`. -/
@@ -141,6 +141,7 @@ section ResizingAdjunction
 
 /-- Chosen small proposition representative `P^{resize} ∈ PropInU (U_0)` extracted from
 `hres : PropResizingAt κ i` (`prop:resizing-adjunction`, Step 1). -/
+@[expose]
 noncomputable def propResWitness {κ : ℕ → Cardinal.{u}} {i : ℕ}
     (hres : PropResizingAt κ i) (P : PropInU (universeTowerAt κ i)) :
     PropInU (universeTowerAt κ 0) :=
@@ -157,6 +158,7 @@ noncomputable def propResEquiv {κ : ℕ → Cardinal.{u}} {i : ℕ}
 
 /-- Canonical inclusion functor `ι : PropInU (U_0) ⥤ PropInU (U_i)`
 (`prop:resizing-adjunction`). -/
+@[expose]
 noncomputable def propInclusion {κ : ℕ → Cardinal.{u}} (hκ_mono : StrictMono κ) (i : ℕ) :
     PropInU (universeTowerAt κ 0) ⥤ PropInU (universeTowerAt κ i) :=
   PropInU.liftFunctor (universeTowerAt_subset_of_le hκ_mono (Nat.zero_le i))
@@ -164,7 +166,7 @@ noncomputable def propInclusion {κ : ℕ → Cardinal.{u}} (hκ_mono : StrictMo
 /-- Unfolding equation for `propInclusion`. -/
 theorem propInclusion_def {κ : ℕ → Cardinal.{u}} (hκ_mono : StrictMono κ) (i : ℕ) :
     propInclusion hκ_mono i =
-      PropInU.liftFunctor (universeTowerAt_subset_of_le hκ_mono (Nat.zero_le i)) :=
+      PropInU.liftFunctor (universeTowerAt_subset_of_le hκ_mono (Nat.zero_le i)) := by
   rfl
 
 /-- Object action of `propInclusion`. -/
@@ -173,7 +175,7 @@ theorem propInclusion_obj {κ : ℕ → Cardinal.{u}} (hκ_mono : StrictMono κ)
     (Q : PropInU (universeTowerAt κ 0)) :
     (propInclusion hκ_mono i).obj Q =
       ⟨(UniverseSetCat.liftFunctor (universeTowerAt_subset_of_le hκ_mono (Nat.zero_le i))).obj
-        Q.obj, Q.property⟩ :=
+        Q.obj, Q.property⟩ := by
   rfl
 
 /-- Morphism action of `propInclusion`. -/
@@ -183,11 +185,12 @@ theorem propInclusion_map {κ : ℕ → Cardinal.{u}} (hκ_mono : StrictMono κ)
     (propInclusion hκ_mono i).map f =
       ObjectProperty.homMk
         ((UniverseSetCat.liftFunctor (universeTowerAt_subset_of_le hκ_mono (Nat.zero_le i))).map
-          f.hom) :=
+          f.hom) := by
   rfl
 
 /-- Propositional resizing functor `PropRes_i : PropInU (U_i) ⥤ PropInU (U_0)` mapping
 `P ↦ P^{resize}` and `f ↦ ε_{P'} ∘ f ∘ ε_P⁻¹` (`prop:resizing-adjunction`, Steps 1–3). -/
+@[expose]
 noncomputable def propResFunctor {κ : ℕ → Cardinal.{u}} {i : ℕ}
     (hres : PropResizingAt κ i) :
     PropInU (universeTowerAt κ i) ⥤ PropInU (universeTowerAt κ 0) where
@@ -207,7 +210,7 @@ noncomputable def propResFunctor {κ : ℕ → Cardinal.{u}} {i : ℕ}
 @[simp]
 theorem propResFunctor_obj {κ : ℕ → Cardinal.{u}} {i : ℕ} (hres : PropResizingAt κ i)
     (P : PropInU (universeTowerAt κ i)) :
-    (propResFunctor hres).obj P = propResWitness hres P :=
+    (propResFunctor hres).obj P = propResWitness hres P := by
   rfl
 
 /-- Pointwise evaluation of `(propResFunctor hres).map f`. -/
@@ -216,7 +219,7 @@ theorem propResFunctor_map_apply {κ : ℕ → Cardinal.{u}} {i : ℕ} (hres : P
     {P P' : PropInU (universeTowerAt κ i)} (f : P ⟶ P')
     (x : (propResWitness hres P).obj.obj.val) :
     ((propResFunctor hres).map f).hom.hom x =
-      propResEquiv hres P' (f.hom.hom ((propResEquiv hres P).symm x)) :=
+      propResEquiv hres P' (f.hom.hom ((propResEquiv hres P).symm x)) := by
   rfl
 
 /-- Smallness of the resized morphism `PropRes_i(f) = ε_{P'} ∘ f ∘ ε_P⁻¹` in `U_0`
@@ -256,7 +259,7 @@ theorem propResHomEquiv_apply {κ : ℕ → Cardinal.{u}} (hκ_mono : StrictMono
     (hres : PropResizingAt κ i) (P : PropInU (universeTowerAt κ i))
     (Q : PropInU (universeTowerAt κ 0)) (g : (propResFunctor hres).obj P ⟶ Q)
     (p : P.obj.obj.val) :
-    (propResHomEquiv hκ_mono hres P Q g).hom.hom p = g.hom.hom (propResEquiv hres P p) :=
+    (propResHomEquiv hκ_mono hres P Q g).hom.hom p = g.hom.hom (propResEquiv hres P p) := by
   rfl
 
 /-- Pointwise evaluation of `(propResHomEquiv ...).symm`. -/
@@ -265,7 +268,7 @@ theorem propResHomEquiv_symm_apply {κ : ℕ → Cardinal.{u}} (hκ_mono : Stric
     (Q : PropInU (universeTowerAt κ 0)) (h : P ⟶ (propInclusion hκ_mono i).obj Q)
     (q : (propResWitness hres P).obj.obj.val) :
     ((propResHomEquiv hκ_mono hres P Q).symm h).hom.hom q =
-      h.hom.hom ((propResEquiv hres P).symm q) :=
+      h.hom.hom ((propResEquiv hres P).symm q) := by
   rfl
 
 /-- The resizing functor `propResFunctor hres` is left adjoint to the inclusion
@@ -382,6 +385,7 @@ theorem normalizedPropResAt_toSmall_of_mem_zero {κ : ℕ → Cardinal.{u}}
   exact ite_eq_left_iff.mpr fun h ↦ False.elim (h hP0)
 
 /-- Chosen small proposition object in `PropInU (U_0)` associated to a resizing assignment `r`. -/
+@[expose]
 noncomputable def propResChoiceWitness {κ : ℕ → Cardinal.{u}} {i : ℕ}
     (r : PropResizingAssignment κ i) (P : PropInU (universeTowerAt κ i)) :
     PropInU (universeTowerAt κ 0) :=
@@ -400,6 +404,7 @@ noncomputable def propResChoiceEquiv {κ : ℕ → Cardinal.{u}} {i : ℕ}
 
 /-- Propositional resizing functor `PropInU (U_i) ⥤ PropInU (U_0)` induced by a chosen resizing
 assignment `r : PropResizingAssignment κ i`. -/
+@[expose]
 noncomputable def propResChoiceFunctor {κ : ℕ → Cardinal.{u}} {i : ℕ}
     (r : PropResizingAssignment κ i) :
     PropInU (universeTowerAt κ i) ⥤ PropInU (universeTowerAt κ 0) where
@@ -420,8 +425,7 @@ noncomputable def propResChoiceFunctor {κ : ℕ → Cardinal.{u}} {i : ℕ}
 @[simp]
 theorem propResChoiceFunctor_obj {κ : ℕ → Cardinal.{u}} {i : ℕ}
     (r : PropResizingAssignment κ i) (P : PropInU (universeTowerAt κ i)) :
-    (propResChoiceFunctor r).obj P = propResChoiceWitness r P :=
-  rfl
+    (propResChoiceFunctor r).obj P = propResChoiceWitness r P := by rfl
 
 /-- Pointwise evaluation of `(propResChoiceFunctor r).map f`. -/
 @[simp]
@@ -429,8 +433,7 @@ theorem propResChoiceFunctor_map_apply {κ : ℕ → Cardinal.{u}} {i : ℕ}
     (r : PropResizingAssignment κ i) {P P' : PropInU (universeTowerAt κ i)} (f : P ⟶ P')
     (x : (propResChoiceWitness r P).obj.obj.val) :
     ((propResChoiceFunctor r).map f).hom.hom x =
-      propResChoiceEquiv r P' (f.hom.hom ((propResChoiceEquiv r P).symm x)) :=
-  rfl
+      propResChoiceEquiv r P' (f.hom.hom ((propResChoiceEquiv r P).symm x)) := by rfl
 
 /-- Hom-set bijection for `propResChoiceFunctor r` and `propInclusion hκ_mono i`. -/
 noncomputable def propResChoiceHomEquiv {κ : ℕ → Cardinal.{u}} (hκ_mono : StrictMono κ) {i : ℕ}

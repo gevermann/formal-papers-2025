@@ -93,12 +93,14 @@ open scoped ENNReal NNReal
 
 /-- The range-membership decision problem of a deterministic generator `G`: pairs `(n, S)` such
 that `S = G s` for some `n`-bit seed `s` (`main.tex:664-670`). -/
-@[expose] def generatorImage (G : List Bool → List Bool) : Set (ℕ × List Bool) :=
+@[expose, nolint defsWithUnderscore]
+def generatorImage (G : List Bool → List Bool) : Set (ℕ × List Bool) :=
   {(n, S) : ℕ × List Bool | ∃ s : List Bool, s.length = n ∧ G s = S}
 
 /-- Verifier for `generatorImage G`: reads the first `n` bits of certificate `w` and checks
 whether `G (w.take n) = S`. -/
-@[expose] def generatorImageVerifier (G : List Bool → List Bool)
+@[expose, nolint defsWithUnderscore]
+def generatorImageVerifier (G : List Bool → List Bool)
     (p : (ℕ × List Bool) × List Bool) : Bool :=
   G (p.2.take p.1.1) == p.1.2
 
@@ -724,7 +726,8 @@ theorem specification_queries_exponential_lower_bound {D : Type} [Fintype D] [De
 sample an `n`-bit key `k` and a uniform `n`-bit target output `y`, run an oracle adversary
 `adversary n y` with oracle access to `family k`, and succeed iff it returns an `n`-bit index `x`
 with `family k x = y`. -/
-@[expose] noncomputable def prfTargetSearchGame (family : List Bool → List Bool → List Bool)
+@[expose, nolint defsWithUnderscore]
+noncomputable def prfTargetSearchGame (family : List Bool → List Bool → List Bool)
     (adversary : ℕ → List Bool → WordOracleComp Unit (List Bool)) (n : ℕ) : ProbComp Bool := do
   let key ← BitString.sampleList n
   let target ← BitString.sampleList n

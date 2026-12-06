@@ -88,7 +88,11 @@ theorem birthDeathHomotopyLinear_def {K : AbstractSimplicialComplex ι}
     (R : Type v) [Ring R] (x : K.MorseChain R V₂ m) :
     birthDeathHomotopyLinear bd R m x =
       Finsupp.single bd.upperCrit (-(x bd.lowerCrit * bd.sign R)) := by
-  simp [birthDeathHomotopyLinear]
+  have h : birthDeathHomotopyLinear bd R m x =
+      Finsupp.single bd.upperCrit (-(x bd.lowerCrit * bd.sign R)) := by
+    unfold birthDeathHomotopyLinear
+    simp
+  exact h
 
 /-- Vanishing of `birthDeathHomotopyLinear` outside degree `m`. -/
 @[simp]
@@ -96,7 +100,10 @@ theorem birthDeathHomotopyLinear_ne {K : AbstractSimplicialComplex ι}
     {V₁ V₂ : K.DiscreteGradientField} {m : ℕ} (bd : BirthDeathPair K V₁ V₂ m)
     (R : Type v) [Ring R] {q : ℕ} (hq : q ≠ m) :
     birthDeathHomotopyLinear bd R q = 0 := by
-  simp [birthDeathHomotopyLinear, hq]
+  have h : birthDeathHomotopyLinear bd R q = 0 := by
+    unfold birthDeathHomotopyLinear
+    simp [hq]
+  exact h
 
 /-- Evaluation of `birthDeathHomotopyLinear` at the paired lower critical cell `α̃`. -/
 @[simp]
@@ -105,7 +112,7 @@ theorem birthDeathHomotopyLinear_apply_lowerCrit {K : AbstractSimplicialComplex 
     (R : Type v) [Ring R] (r : R) :
     birthDeathHomotopyLinear bd R m (Finsupp.single bd.lowerCrit r) =
       Finsupp.single bd.upperCrit (-(r * bd.sign R)) := by
-  rw [birthDeathHomotopyLinear_def, Finsupp.single_eq_same]
+  rw [birthDeathHomotopyLinear_def bd, Finsupp.single_eq_same]
 
 /-- Vanishing of `birthDeathHomotopyLinear` on any lifted `V₁`-critical `m`-cell. -/
 @[simp]
@@ -775,5 +782,11 @@ def example38HomotopyEquiv (R : Type v) [Ring R] :
   birthDeathHomotopyEquiv example38BirthDeath R
 
 end Example38
+
+attribute [nolint defsWithUnderscore]
+  birthDeathHomotopyLinear birthDeathHomotopyEquiv birthDeathHomotopyEquivRat
+  birthTransition_homologyIso birthTransition_homologyLinearEquiv example38Complex example38Pair₀
+  example38Pair₁ example38Pair₂ example38Pair₄ example38Pair₅ example38Field₁ example38Field₂
+  example38BirthDeath example38HomotopyEquiv
 
 end Papers.arxiv_2508_15736

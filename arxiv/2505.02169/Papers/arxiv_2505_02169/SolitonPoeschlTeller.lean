@@ -54,6 +54,7 @@ open MeasureTheory Filter Set Complex Finset Polynomial
 open scoped Nat Topology
 
 /-- Section 6 Example 2 potential `q(x) = μ sech x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qEx2 (μ x : ℝ) : ℝ := μ / Real.cosh x
 theorem qEx2_def : qEx2 = fun μ x ↦ μ / Real.cosh x := by rfl
 @[simp] theorem qEx2_apply (μ x : ℝ) : qEx2 μ x = μ / Real.cosh x := by rfl

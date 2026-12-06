@@ -39,7 +39,7 @@ unique solvability of `-u_{xx} + u = g`.
 * **Elliptic regularity**: `inner_h2SecondDeriv_value_eq`,
   `existsUnique_elliptic1D_h2_inter_h10`, `dense_h2_inter_h10_values`.
 
-Supports Section 4 (`\label{ex2}`, `\label{p5}`–`\label{p8}`) of
+Supports Section 4 (Problem `(P')`, Propositions 4.1–4.4) of
 `arXiv:2502.06454v1` (`main.tex`). Source discrepancies: None.
 -/
 
@@ -55,19 +55,25 @@ attribute [local instance] TauCeti.W1p0.instNormedAddCommGroup TauCeti.W1p0.inst
 /-! ### Canonical 1D Sobolev spaces -/
 
 /-- The Lebesgue space `L²(Ω)` on an open subset `Ω ⊆ ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev L2Space (Omega : Opens ℝ) := Lp ℝ 2 (volume.restrict (Omega : Set ℝ))
 /-- The first-order zero-boundary Sobolev space `H₀¹(Ω)` on an open subset `Ω ⊆ ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev H10Space (Omega : Opens ℝ) := TauCeti.W1p0 volume Omega 2
 /-- The second-order Sobolev space `H²(Ω)` on an open subset `Ω ⊆ ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev H2Space (Omega : Opens ℝ) := TauCeti.Wkp volume Omega 2 2
 /-- The second-order zero-boundary Sobolev space `H₀²(Ω)` on an open subset `Ω ⊆ ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev H20Space (Omega : Opens ℝ) := TauCeti.Wkp0 volume Omega 2 2
 /-- The dual Sobolev space `H⁻²(Ω) = (H₀²(Ω))'*` on an open subset `Ω ⊆ ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev HMinus2Space (Omega : Opens ℝ) := StrongDual ℝ (H20Space Omega)
 
 /-! ### Weak derivatives and projections as continuous linear maps -/
 
 /-- Canonical continuous embedding `H₀¹(Ω) →L[ℝ] L²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def h10ValueL (Omega : Opens ℝ) : H10Space Omega →L[ℝ] L2Space Omega := TauCeti.W1p0.valueL
 @[simp]
 theorem h10ValueL_apply (Omega : Opens ℝ) (u : H10Space Omega) :
@@ -75,6 +81,7 @@ theorem h10ValueL_apply (Omega : Opens ℝ) (u : H10Space Omega) :
   TauCeti.W1p0.valueL_apply u
 
 /-- Weak first-derivative operator `u ↦ u_x` on `H₀¹(Ω)`. -/
+@[nolint defsWithUnderscore]
 def h10DerivL (Omega : Opens ℝ) : H10Space Omega →L[ℝ] L2Space Omega :=
   TauCeti.W1p.gradientL.comp (TauCeti.w1p0Submodule volume Omega 2).toSubmodule.subtypeL
 @[simp]
@@ -84,12 +91,14 @@ theorem h10DerivL_apply (Omega : Opens ℝ) (u : H10Space Omega) :
     TauCeti.W1p.gradientL_apply]
 
 /-- Canonical continuous projection `H²(Ω) →L[ℝ] L²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def h2ValueL (Omega : Opens ℝ) : H2Space Omega →L[ℝ] L2Space Omega := TauCeti.Wkp.valueL 2
 
 theorem h2ValueL_apply (Omega : Opens ℝ) (u : H2Space Omega) :
     h2ValueL Omega u = TauCeti.Wkp.value 2 u := TauCeti.Wkp.valueL_apply 2 u
 
 /-- Weak first-derivative operator `u ↦ u_x` on `H²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def h2FirstDerivL (Omega : Opens ℝ) : H2Space Omega →L[ℝ] L2Space Omega :=
   TauCeti.W1p.gradientL.comp (TauCeti.Wkp.firstOrderL 1)
 
@@ -99,6 +108,7 @@ theorem h2FirstDerivL_apply (Omega : Opens ℝ) (u : H2Space Omega) :
     TauCeti.Wkp.firstOrderL_apply, TauCeti.Wkp.firstOrder_one]
 
 /-- Weak second-derivative operator `u ↦ u_{xx}` on `H²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def h2SecondDerivL (Omega : Opens ℝ) : H2Space Omega →L[ℝ] L2Space Omega :=
   ((ContinuousLinearMap.apply ℝ ℝ 1).compLpL 2 (volume.restrict (Omega : Set ℝ))).comp
     (TauCeti.Wkp.iteratedGradientL 1)
@@ -131,6 +141,7 @@ theorem norm_h2SecondDerivL_eq (Omega : Opens ℝ) (u : H2Space Omega) :
   rw [hx, norm_clm_real_apply_one]
 
 /-- Continuous inclusion `H₀²(Ω) →L[ℝ] H₀¹(Ω)` forgetting the second derivative. -/
+@[nolint defsWithUnderscore]
 def h20ToH10L (Omega : Opens ℝ) : H20Space Omega →L[ℝ] H10Space Omega :=
   ((TauCeti.Wkp.firstOrderL 1).comp
     (TauCeti.wkp0Submodule volume Omega 2 2).toSubmodule.subtypeL).codRestrict
@@ -223,6 +234,7 @@ private theorem h20DerivToW1pL_mem_w1p0Submodule (Omega : Opens ℝ) (w : H20Spa
 
 /-- Weak first-derivative operator `w ↦ w_x` viewed as a continuous linear map
 `H₀²(Ω) →L[ℝ] H₀¹(Ω)`. -/
+@[nolint defsWithUnderscore]
 def h20DerivToH10L (Omega : Opens ℝ) : H20Space Omega →L[ℝ] H10Space Omega :=
   (h20DerivToW1pL Omega).codRestrict (TauCeti.w1p0Submodule volume Omega 2).toSubmodule
     (h20DerivToW1pL_mem_w1p0Submodule Omega)
@@ -231,6 +243,7 @@ private def h20ValueLAux (Omega : Opens ℝ) : H20Space Omega →L[ℝ] L2Space 
   (h2ValueL Omega).comp (TauCeti.wkp0Submodule volume Omega 2 2).toSubmodule.subtypeL
 
 /-- Canonical continuous embedding `H₀²(Ω) →L[ℝ] L²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def h20ValueL (Omega : Opens ℝ) : H20Space Omega →L[ℝ] L2Space Omega :=
   h20ValueLAux Omega
 
@@ -242,6 +255,7 @@ private def h20FirstDerivLAux (Omega : Opens ℝ) : H20Space Omega →L[ℝ] L2S
   (h2FirstDerivL Omega).comp (TauCeti.wkp0Submodule volume Omega 2 2).toSubmodule.subtypeL
 
 /-- Weak first-derivative operator `w ↦ w_x` on `H₀²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def h20FirstDerivL (Omega : Opens ℝ) : H20Space Omega →L[ℝ] L2Space Omega :=
   h20FirstDerivLAux Omega
 
@@ -253,6 +267,7 @@ private def h20SecondDerivLAux (Omega : Opens ℝ) : H20Space Omega →L[ℝ] L2
   (h2SecondDerivL Omega).comp (TauCeti.wkp0Submodule volume Omega 2 2).toSubmodule.subtypeL
 
 /-- Weak second-derivative operator `w ↦ w_{xx}` on `H₀²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def h20SecondDerivL (Omega : Opens ℝ) : H20Space Omega →L[ℝ] L2Space Omega :=
   h20SecondDerivLAux Omega
 
@@ -543,6 +558,7 @@ private def embedH10ToLInfty (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (
 
 /-- **1D Sobolev embedding `H₀²(Ω) ↪ L^∞(Ω)`.** On a bounded open set `Ω ⊆ ℝ`, every `w ∈ H₀²(Ω)`
 embeds continuously into `L^∞(Ω)`. -/
+@[nolint defsWithUnderscore]
 def embedH20ToLInfty (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (Omega : Set ℝ)) :
     H20Space Omega →L[ℝ] Lp ℝ ⊤ (volume.restrict (Omega : Set ℝ)) :=
   (embedH10ToLInfty Omega hOmega).comp (h20ToH10L Omega)
@@ -585,6 +601,7 @@ private def mulH20L2Aux (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (Omega
   (holderLTopTwoTwo Omega).comp (embedH20ToLInfty Omega hOmega)
 
 /-- Continuous bilinear multiplication `(w, u) ↦ w · u` from `H₀²(Ω) × L²(Ω)` into `L²(Ω)`. -/
+@[nolint defsWithUnderscore]
 def mulH20L2 (Omega : Opens ℝ) (hOmega : Bornology.IsBounded (Omega : Set ℝ)) :
     H20Space Omega →L[ℝ] L2Space Omega →L[ℝ] L2Space Omega :=
   mulH20L2Aux Omega hOmega

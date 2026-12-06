@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laura Rinaldi, Alvise Sommariva, Marco
    Vianello, "Effective numerical integration on complex shaped elements by discrete signed
-   measures", arXiv:2510.23069, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
+   measures", arXiv:2510.23069v1, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -76,7 +76,7 @@ density representation of `boxChebyshevMeasure` live in `Papers.arxiv_2510_23069
 ## Source correspondence
 
 * `main_arxiv.tex` (arXiv:2510.23069v1):
-  - Section 2 Remark 1 (L196–199): `boxChristoffelDiag`, `sqrt_boxChristoffelDiag_unitSquare_le`.
+  - Section 2, Remark 2.1 (L196–199): `boxChristoffelDiag`, `sqrt_boxChristoffelDiag_unitSquare_le`.
   - Section 3.1 (L292–302): `boxSet`, `gaussChebBoxNode`, `gaussChebBoxWeight`,
     `card_gaussChebBox_fin_two`, `card_boundedDegree_fin_two`,
     `integral_poly_eq_sum_gaussChebBox`.
@@ -88,7 +88,7 @@ density representation of `boxChebyshevMeasure` live in `Papers.arxiv_2510_23069
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23069
 
@@ -102,14 +102,14 @@ noncomputable section
 section BoxDomains
 
 /-- The 1D affine map sending `[-1, 1]` onto `[a, b]`: `t ↦ ((a + b) + (b - a) * t) / 2`. -/
-def boxCoordAffine (a b t : ℝ) : ℝ := ((a + b) + (b - a) * t) / 2
+@[expose] def boxCoordAffine (a b t : ℝ) : ℝ := ((a + b) + (b - a) * t) / 2
 
 theorem boxCoordAffine_def (a b t : ℝ) :
     boxCoordAffine a b t = ((a + b) + (b - a) * t) / 2 := rfl
 
 /-- The 1D inverse affine map sending `[a, b]` onto `[-1, 1]`:
 `x ↦ (2 * x - (a + b)) / (b - a)`. -/
-def boxCoordAffineInv (a b x : ℝ) : ℝ := (2 * x - (a + b)) / (b - a)
+@[expose] def boxCoordAffineInv (a b x : ℝ) : ℝ := (2 * x - (a + b)) / (b - a)
 
 theorem boxCoordAffineInv_def (a b x : ℝ) :
     boxCoordAffineInv a b x = (2 * x - (a + b)) / (b - a) := rfl
@@ -165,7 +165,7 @@ theorem measurable_boxCoordAffineInv (a b : ℝ) : Measurable (boxCoordAffineInv
   (continuous_boxCoordAffineInv a b).measurable
 
 /-- Closed Cartesian bounding box `∏ k, [a k, b k]` in `EuclideanSpace ℝ (Fin d)`. -/
-def boxSet {d : ℕ} (a b : Fin d → ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] def boxSet {d : ℕ} (a b : Fin d → ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ k, x k ∈ Set.Icc (a k) (b k)}
 
 theorem boxSet_def {d : ℕ} (a b : Fin d → ℝ) :
@@ -255,7 +255,7 @@ theorem toLp_image_pi_Icc_eq_boxSet {d : ℕ} (a b : Fin d → ℝ) :
   exact ⟨fun ⟨_, hy, rfl⟩ k ↦ hy k, fun hx ↦ ⟨WithLp.ofLp x, hx, rfl⟩⟩
 
 /-- Multidimensional affine map sending `[-1, 1]^d` onto `boxSet a b`. -/
-def boxAffine {d : ℕ} (a b : Fin d → ℝ) (y : EuclideanSpace ℝ (Fin d)) :
+@[expose] def boxAffine {d : ℕ} (a b : Fin d → ℝ) (y : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun k ↦ boxCoordAffine (a k) (b k) (y k)
 
@@ -267,7 +267,7 @@ theorem boxAffine_apply {d : ℕ} (a b : Fin d → ℝ) (y : EuclideanSpace ℝ 
     boxAffine a b y k = ((a k + b k) + (b k - a k) * y k) / 2 := rfl
 
 /-- Inverse multidimensional affine map sending `boxSet a b` onto `[-1, 1]^d`. -/
-def boxAffineInv {d : ℕ} (a b : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
+@[expose] def boxAffineInv {d : ℕ} (a b : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun k ↦ boxCoordAffineInv (a k) (b k) (x k)
 
@@ -308,7 +308,7 @@ theorem measurable_boxAffineInv {d : ℕ} (a b : Fin d → ℝ) : Measurable (bo
 
 /-- Homeomorphism `EuclideanSpace ℝ (Fin d) ≃ₜ EuclideanSpace ℝ (Fin d)` mapping `[-1, 1]^d` onto
 `boxSet a b` whenever `a k < b k` for every coordinate `k`. -/
-def boxHomeomorph {d : ℕ} (a b : Fin d → ℝ) (hab : ∀ k, a k < b k) :
+@[expose] def boxHomeomorph {d : ℕ} (a b : Fin d → ℝ) (hab : ∀ k, a k < b k) :
     EuclideanSpace ℝ (Fin d) ≃ₜ EuclideanSpace ℝ (Fin d) where
   toFun := boxAffine a b
   invFun := boxAffineInv a b
@@ -353,7 +353,7 @@ end BoxDomains
 section ProductMeasure
 
 /-- Product Chebyshev measure on `EuclideanSpace ℝ (Fin d)` supported on `[-1, 1]^d`. -/
-def unitChebyshevMeasure (d : ℕ) : Measure (EuclideanSpace ℝ (Fin d)) :=
+@[expose] def unitChebyshevMeasure (d : ℕ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   (Measure.pi fun _ : Fin d ↦ Polynomial.Chebyshev.measureT).map (WithLp.toLp 2)
 
 theorem unitChebyshevMeasure_def (d : ℕ) :
@@ -361,7 +361,7 @@ theorem unitChebyshevMeasure_def (d : ℕ) :
       (Measure.pi fun _ : Fin d ↦ Polynomial.Chebyshev.measureT).map (WithLp.toLp 2) := rfl
 
 /-- Product Chebyshev measure on `EuclideanSpace ℝ (Fin d)` supported on `boxSet a b`. -/
-def boxChebyshevMeasure {d : ℕ} (a b : Fin d → ℝ) : Measure (EuclideanSpace ℝ (Fin d)) :=
+@[expose] def boxChebyshevMeasure {d : ℕ} (a b : Fin d → ℝ) : Measure (EuclideanSpace ℝ (Fin d)) :=
   (unitChebyshevMeasure d).map (boxAffine a b)
 
 theorem boxChebyshevMeasure_def {d : ℕ} (a b : Fin d → ℝ) :
@@ -551,7 +551,7 @@ end ProductMeasure
 section OrthonormalBasis
 
 /-- 1D normalized Chebyshev mode transplanted to `[a, b]`. -/
-def chebMode1D (a b : ℝ) (m : ℕ) (x : ℝ) : ℝ :=
+@[expose] def chebMode1D (a b : ℝ) (m : ℕ) (x : ℝ) : ℝ :=
   TauCeti.normalizedChebyshevT m (boxCoordAffineInv a b x)
 
 theorem chebMode1D_def (a b : ℝ) (m : ℕ) (x : ℝ) :
@@ -613,7 +613,7 @@ theorem chebMode1D_right_sq {a b : ℝ} (hab : a < b) (m : ℕ) :
 
 /-- Tensor-product normalized Chebyshev basis polynomial on `boxSet a b`, indexed by
 multi-index `α : Fin d → ℕ`. -/
-def boxChebBasisPoly {d : ℕ} (a b : Fin d → ℝ) (α : Fin d → ℕ)
+@[expose] def boxChebBasisPoly {d : ℕ} (a b : Fin d → ℝ) (α : Fin d → ℕ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∏ k : Fin d, chebMode1D (a k) (b k) (α k) (x k)
 
@@ -750,13 +750,13 @@ theorem integral_boxChebBasisPoly_mul {d : ℕ} {a b : Fin d → ℝ} (hab : ∀
 
 /-- Equivalence between `Fin ((n + d).choose d)` and bounded-degree multi-indices
 `{α : Fin d → ℕ // ∑ k, α k ≤ n}`. -/
-def boundedDegreeFinEquiv (d n : ℕ) :
+@[expose] def boundedDegreeFinEquiv (d n : ℕ) :
     Fin ((n + d).choose d) ≃ {α : Fin d → ℕ // ∑ k : Fin d, α k ≤ n} :=
   (Finset.equivFinOfCardEq (Chebyshev.card_boundedDegreeMultiIndices d n)).symm.trans
     (Equiv.subtypeEquivRight fun _ ↦ Chebyshev.mem_boundedDegreeMultiIndices_iff)
 
 /-- Orthonormal Chebyshev basis function on `boxSet a b` indexed by `Fin ((n + d).choose d)`. -/
-def boxChebBasisFun (d n : ℕ) (a b : Fin d → ℝ) (j : Fin ((n + d).choose d)) :
+@[expose] def boxChebBasisFun (d n : ℕ) (a b : Fin d → ℝ) (j : Fin ((n + d).choose d)) :
     EuclideanSpace ℝ (Fin d) → ℝ :=
   boxChebBasisPoly a b (boundedDegreeFinEquiv d n j).1
 
@@ -902,7 +902,7 @@ section TensorGaussChebyshev
 
 /-- Tensorial `(n + 1)^d`-point Gauss–Chebyshev quadrature node on `boxSet a b`, indexed by
 `j : Fin d → Fin (n + 1)`. -/
-def gaussChebBoxNode {d : ℕ} (a b : Fin d → ℝ) (n : ℕ) (j : Fin d → Fin (n + 1)) :
+@[expose] def gaussChebBoxNode {d : ℕ} (a b : Fin d → ℝ) (n : ℕ) (j : Fin d → Fin (n + 1)) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun k ↦ Chebyshev.affineChebyshevZeroNode (a k) (b k) n (j k)
 
@@ -917,7 +917,7 @@ theorem gaussChebBoxNode_apply {d : ℕ} (a b : Fin d → ℝ) (n : ℕ) (j : Fi
 
 /-- Constant positive tensorial Gauss–Chebyshev quadrature weight `(π / (n + 1))^d` on
 `Fin d → Fin (n + 1)`. -/
-def gaussChebBoxWeight (d n : ℕ) : (Fin d → Fin (n + 1)) → ℝ :=
+@[expose] def gaussChebBoxWeight (d n : ℕ) : (Fin d → Fin (n + 1)) → ℝ :=
   fun _ ↦ (Real.pi / (n + 1 : ℝ)) ^ d
 
 theorem gaussChebBoxWeight_def (d n : ℕ) (j : Fin d → Fin (n + 1)) :
@@ -1075,7 +1075,7 @@ section ChristoffelBound
 
 /-- Diagonal of the degree-`n` Christoffel reproducing kernel (reciprocal Christoffel function)
 for the orthonormal Chebyshev basis on `boxSet a b`: `K_n(x, x) = ∑_{‖α‖₁ ≤ n} p_α(x)^2`. -/
-def boxChristoffelDiag {d : ℕ} (a b : Fin d → ℝ) (n : ℕ)
+@[expose] def boxChristoffelDiag {d : ℕ} (a b : Fin d → ℝ) (n : ℕ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ α ∈ Chebyshev.boundedDegreeMultiIndices d n, boxChebBasisPoly a b α x ^ 2
 

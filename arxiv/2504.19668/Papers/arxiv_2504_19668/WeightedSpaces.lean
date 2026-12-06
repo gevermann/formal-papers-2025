@@ -49,16 +49,16 @@ Max-product Kantrovich type Exponential Sampling Series"* (`arXiv:2504.19668v1`)
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.19668v1`, `\label{section2}`):
+Corresponds to `main.tex` (`arXiv:2504.19668v1`, Section 2):
 - Function spaces `𝓑(ℝ₊)`, `𝓥(ℝ₊)`, `𝓥_+(ℝ₊)`, `𝓑^w(ℝ₊)`, `𝓥^w(ℝ₊)`, `𝓥^w_+(ℝ₊)` and norm
   `‖h‖_w` (`main.tex` lines 154--168).
-- Definition 2.1 (`\label{def1}`, `main.tex` lines 170--175): `weightedLogModulus`.
-- Lemma 2.2 (`\label{lma4}`, `main.tex` lines 177--188): `weightedLogModulus_mono`,
+- Definition 2.1 (`main.tex` lines 170--175): `weightedLogModulus`.
+- Lemma 2.2 (`main.tex` lines 177--188): `weightedLogModulus_mono`,
   `weightedLogModulus_le_three_mul_weightedNorm`, `weightedLogModulus_mul_le`,
   `abs_sub_le_weightedLogModulus`, `tendsto_weightedLogModulus_zero`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -68,6 +68,7 @@ namespace Papers.arxiv_2504_19668
 /-! ### Logarithmic weight `w(z) = 1 / (1 + Real.log z ^ 2)` -/
 
 /-- The logarithmic weight `w(z) = 1 / (1 + Real.log z ^ 2)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logWeight (z : ℝ) : ℝ := 1 / (1 + Real.log z ^ 2)
 
 /-- Function-level unfolding equation for `logWeight`. -/
@@ -108,6 +109,7 @@ theorem continuousOn_logWeight : ContinuousOn logWeight (Ioi 0) := by
 
 /-- A function `h : ℝ → ℝ` is log-uniformly continuous on `(0, ∞)` if for every `ε > 0` there is
 `ρ > 0` such that `|Real.log z₁ - Real.log z₂| ≤ ρ` implies `|h z₁ - h z₂| < ε` for `z₁, z₂ > 0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLogUniformContinuous (h : ℝ → ℝ) : Prop :=
   ∀ ε > 0, ∃ ρ > 0, ∀ z₁ > 0, ∀ z₂ > 0,
     |Real.log z₁ - Real.log z₂| ≤ ρ → |h z₁ - h z₂| < ε
@@ -134,14 +136,17 @@ theorem isLogUniformContinuous_iff_uniformContinuous_comp_exp (h : ℝ → ℝ) 
     rwa [Real.dist_eq, Real.exp_log hz₁, Real.exp_log hz₂] at hres
 
 /-- Bounded functions `𝓑(ℝ₊)` on `(0, ∞)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsBoundedOnPos (h : ℝ → ℝ) : Prop :=
   ∃ K > 0, ∀ z > 0, |h z| ≤ K
 
 /-- Log-uniformly continuous and bounded functions `𝓥(ℝ₊)` on `(0, ∞)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLogUnifContBounded (h : ℝ → ℝ) : Prop :=
   IsLogUniformContinuous h ∧ IsBoundedOnPos h
 
 /-- Nonnegative log-uniformly continuous and bounded functions `𝓥_+(ℝ₊)` on `(0, ∞)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLogUnifContBoundedNonneg (h : ℝ → ℝ) : Prop :=
   IsLogUnifContBounded h ∧ ∀ z > 0, 0 ≤ h z
 
@@ -149,6 +154,7 @@ def IsLogUnifContBoundedNonneg (h : ℝ → ℝ) : Prop :=
 
 /-- Weighted boundedness `h ∈ 𝓑^w(ℝ₊)`: there exists `K > 0` with `logWeight z * |h z| ≤ K` for
 all `z > 0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeightedBounded (h : ℝ → ℝ) : Prop :=
   ∃ K > 0, ∀ z > 0, logWeight z * |h z| ≤ K
 
@@ -164,6 +170,7 @@ theorem isWeightedBounded_of_isBoundedOnPos {h : ℝ → ℝ} (hh : IsBoundedOnP
     _ ≤ K := hb z hz
 
 /-- Weighted supremum norm `‖h‖_w = sup_{z > 0} w(z) |h(z)|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedNorm (h : ℝ → ℝ) : ℝ :=
   sSup ((fun z : ℝ ↦ logWeight z * |h z|) '' Ioi 0)
 
@@ -264,10 +271,12 @@ theorem weightedNorm_smul (c : ℝ) (h : ℝ → ℝ) : weightedNorm (c • h) =
       rw [Real.sSup_of_not_bddAbove hbdd', Real.sSup_of_not_bddAbove hbdd, mul_zero]
 
 /-- The weighted space `𝓥^w(ℝ₊) = { h : ℝ → ℝ | w · h ∈ 𝓥(ℝ₊) }`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeightedLogUnifCont (h : ℝ → ℝ) : Prop :=
   IsLogUnifContBounded (fun z : ℝ ↦ logWeight z * h z)
 
 /-- The nonnegative weighted space `𝓥^w_+(ℝ₊) = { h ∈ 𝓥^w(ℝ₊) | ∀ z > 0, 0 ≤ h z }`. -/
+@[expose, nolint defsWithUnderscore]
 def IsWeightedLogUnifContNonneg (h : ℝ → ℝ) : Prop :=
   IsWeightedLogUnifCont h ∧ ∀ z > 0, 0 ≤ h z
 
@@ -302,6 +311,7 @@ private def modulusSet (h : ℝ → ℝ) (ρ : ℝ) : Set ℝ :=
 
 /-- Weighted logarithmic modulus of continuity `ϒ(h, ρ)` (Definition 2.1):
 `sup { |h(u * z) - h(z)| / ((1 + log^2 z)(1 + log^2 u)) | z > 0, u > 0, |log u| ≤ ρ }`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedLogModulus (h : ℝ → ℝ) (ρ : ℝ) : ℝ :=
   sSup { y : ℝ | ∃ z u : ℝ, 0 < z ∧ 0 < u ∧ |Real.log u| ≤ ρ ∧
     y = |h (u * z) - h z| / ((1 + Real.log z ^ 2) * (1 + Real.log u ^ 2)) }

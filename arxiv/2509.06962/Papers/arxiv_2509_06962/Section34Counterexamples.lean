@@ -56,7 +56,7 @@ Metric Spaces"* (`arXiv:2509.06962`):
 
 ## Formalization notes
 
-See `Papers/arxiv_2509_06962/README.md` for full mathematical exposition of each discrepancy.
+See `README.md` for full mathematical exposition of each discrepancy.
 -/
 
 public section
@@ -69,26 +69,30 @@ open scoped ENNReal NNReal Topology
 section Section34NonReducibility
 
 /-- Standard normal cumulative distribution function `Φ(x) = P(N(0, 1) < x)`. -/
-@[expose] noncomputable def stdNormalCdf (x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def stdNormalCdf (x : ℝ) : ℝ :=
   (ProbabilityTheory.gaussianReal 0 1).real (Set.Iio x)
 
 /-- Parameterized piecewise formula from the non-reducibility example on `EuclideanSpace ℝ (Fin 2)`
 with positive-quadrant cone `P = {v | 0 ≤ v 0 ∧ 0 ≤ v 1}` and arbitrary off-cone weight
 `δ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → ℝ`. -/
-@[expose] noncomputable def sec34DistFunWith
+@[expose, nolint defsWithUnderscore]
+noncomputable def sec34DistFunWith
     (δ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → ℝ)
     (u v : EuclideanSpace ℝ (Fin 2)) (t : ℝ) : ℝ :=
   if 0 ≤ (u - v) 0 ∧ 0 ≤ (u - v) 1 then stdNormalCdf (t - ‖u - v‖)
   else stdNormalCdf t * δ u v
 
 /-- Specialization of `sec34DistFunWith` at the constant off-cone weight `δ u v = 1 / 2`. -/
-@[expose] noncomputable def sec34DistFun :
+@[expose, nolint defsWithUnderscore]
+noncomputable def sec34DistFun :
     EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → ℝ → ℝ :=
   sec34DistFunWith (fun _ _ ↦ 1 / 2)
 
 /-- Linear map `T u = (u + (‖u‖ / ‖A u‖) • A u) / 2`, where `A` is counterclockwise rotation by
 `π / 2`. -/
-@[expose] noncomputable def sec34Map (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def sec34Map (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   let Au : EuclideanSpace ℝ (Fin 2) := !₂[-(u 1), u 0]
   (1 / 2 : ℝ) • (u + (‖u‖ / ‖Au‖) • Au)
 

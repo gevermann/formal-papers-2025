@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Gamma
 /-!
 # CEV Convolution Cauchy Verification ($\alpha \ne 1$) and Ekström--Tysk Theorem 4.1
 
-Formalization of joint continuity at $t = 0^+$, classical Cauchy verification of `\eqref{SolE}`
+Formalization of joint continuity at $t = 0^+$, classical Cauchy verification of Eq. (9)
 for $\alpha \ne 1$, boundary decay at $x \to 0^+$ for $\alpha > 1$, the closed-half-line call
 convolution solution `cevConvolutionClosedCall`, and Ekström--Tysk $o(x^\lambda)$ growth
 (Theorem 4.1) from Sections 2 and 5.3 of Ekaterina A. Ladykova and Olga S. Rozanova,
@@ -28,7 +28,7 @@ convolution solution `cevConvolutionClosedCall`, and Ekström--Tysk $o(x^\lambda
 ## Main declarations
 
 - `Papers.arxiv_2501_18721.cevConvolutionCauchy_isCEVCauchySol`: classical CEV Cauchy
-  verification of `\eqref{SolE}` ($\alpha \ne 1$).
+  verification of Eq. (9) ($\alpha \ne 1$).
 - `Papers.arxiv_2501_18721.tendsto_cevConvolutionSol_nhdsGT_zero_of_one_lt_of_zero_growth`,
   `Papers.arxiv_2501_18721.tendsto_cevConvolutionCauchy_nhdsGT_zero_of_one_lt_of_zero_growth`:
   boundary limit at $x = 0^+$ for $\alpha > 1$ and $O(\eta)$ initial data.
@@ -40,7 +40,7 @@ convolution solution `cevConvolutionClosedCall`, and Ekström--Tysk $o(x^\lambda
 
 ## Source correspondence
 
-- `\eqref{SolE}` (Section 2, `main.tex` L265--269):
+- Eq. (9) (Section 2, `main.tex` L265--269):
   `Papers.arxiv_2501_18721.cevConvolutionCauchy_isCEVCauchySol`,
   `Papers.arxiv_2501_18721.cevConvolutionClosedCall_isCEVClosedCauchySol`.
 - Theorem 4.1 (Section 5.3, `main.tex` L380--395):

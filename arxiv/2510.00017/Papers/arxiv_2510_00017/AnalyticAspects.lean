@@ -14,12 +14,12 @@ public import Mathlib.Analysis.Meromorphic.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.NumberTheory.DirichletCharacter.Basic
-public import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import Mathlib.NumberTheory.LSeries.ZMod
 public import Papers.arxiv_2510_00017.GroupAndGalois
 
 import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 
 /-!
@@ -36,13 +36,13 @@ This module formalizes Section 6 of Es-said En-naoui, *The Exponential Congruenc
   `chiK_mul_of_mem_kSignSubgroup_left`, and `chiK_mul_of_mem_kSignSubgroup_right`: restricted
   multiplicativity of `chiK` on `kSignSubgroup n k`.
 - `Papers.«arxiv-2510.00017».dirichletCharOfKSign` and `dirichletCharOfKSign_apply`: when
-  `kSignSubgroup n k = ⊤` (`3 ≤ n`, `1 ≤ k`), `chiKC n k` defines a `DirichletCharacter ℂ n`.
+  `kSignSubgroup n k = ⊤` (`[NeZero n]`, `1 ≤ k`), `chiKC n k` defines a `DirichletCharacter ℂ n`.
 - `Papers.«arxiv-2510.00017».legendreDirichletChar` and `legendreDirichletChar_apply`: for an odd
   prime `p`, the Dirichlet character `DirichletCharacter ℂ p` coinciding with
   `chiKC p ((p - 1) / 2)`.
 - `Papers.«arxiv-2510.00017».sum_expCongSym_eq_zero`, `sum_expCongSym_eq_zero_of_nonempty`, and
   `sum_chiKC_eq_zero`: orthogonality relations `∑ a : ZMod n, expCongSym (a.val : ℤ) n k = 0` and
-  `∑ a : ZMod n, chiKC n k a = 0` when `3 ≤ n`, `1 ≤ k`, and `R_{-1}` is nonempty.
+  `∑ a : ZMod n, chiKC n k a = 0` when `[NeZero n]`, `1 ≤ k`, and `R_{-1}` is nonempty.
 - `Papers.«arxiv-2510.00017».weightedExpSum`, `weightedExpSum_eq_sub`, and
   `norm_weightedExpSum_le`: decomposition and upper bound `‖S(m)‖ ≤ |R_1| + |R_{-1}| ≤ φ(n)`.
 - `Papers.«arxiv-2510.00017».chiKLSeries`, `LSeriesSummable_chiKC`,
@@ -137,17 +137,17 @@ theorem chiK_eq_zero_of_not_isUnit {n k : ℕ} [NeZero n] (hk : 1 ≤ k) {x : ZM
   rw [Int.cast_natCast, ZMod.natCast_zmod_val] at hu
   exact hx hu
 
-/-- Restricted multiplicativity of `chiK`: for `3 ≤ n` and units `u, v ∈ kSignSubgroup n k`,
+/-- Restricted multiplicativity of `chiK`: for `[NeZero n]` and units `u, v ∈ kSignSubgroup n k`,
 `chiK n k (u * v) = chiK n k u * chiK n k v`. -/
-theorem chiK_mul_of_mem_kSignSubgroup {n : ℕ} (hn : 3 ≤ n) [NeZero n] (k : ℕ)
+theorem chiK_mul_of_mem_kSignSubgroup {n : ℕ} [NeZero n] (k : ℕ)
     {u v : (ZMod n)ˣ} (hu : u ∈ kSignSubgroup n k) (hv : v ∈ kSignSubgroup n k) :
     chiK n k ((u : ZMod n) * (v : ZMod n)) = chiK n k u * chiK n k v := by
   rw [← Units.val_mul, chiK_units, chiK_units, chiK_units]
-  exact unitExpCongSym_mul_of_mem_kSignSubgroup hn k hu hv
+  exact unitExpCongSym_mul_of_mem_kSignSubgroup k hu hv
 
-/-- Restricted left-factor multiplicativity of `chiK`: for `3 ≤ n` and `u ∈ kSignSubgroup n k`,
+/-- Restricted left-factor multiplicativity of `chiK`: for `[NeZero n]` and `u ∈ kSignSubgroup n k`,
 `chiK n k (u * v) = chiK n k u * chiK n k v` for every unit `v : (ZMod n)ˣ`. -/
-theorem chiK_mul_of_mem_kSignSubgroup_left {n : ℕ} (hn : 3 ≤ n) [NeZero n] (k : ℕ)
+theorem chiK_mul_of_mem_kSignSubgroup_left {n : ℕ} [NeZero n] (k : ℕ)
     {u v : (ZMod n)ˣ} (hu : u ∈ kSignSubgroup n k) :
     chiK n k ((u : ZMod n) * (v : ZMod n)) = chiK n k u * chiK n k v := by
   have hu' : (((u : ZMod n).val : ℤ) : ZMod n) ^ k = 1 ∨
@@ -161,44 +161,43 @@ theorem chiK_mul_of_mem_kSignSubgroup_left {n : ℕ} (hn : 3 ≤ n) [NeZero n] (
         ((((u : ZMod n).val : ℤ) * ((v : ZMod n).val : ℤ) : ℤ) : ZMod n) := by
     push_cast
     rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val]
-  rw [hmul, chiK_intCast, expCongSym_mul_of_kSign_left hn k hu', chiK_def, chiK_def]
+  rw [hmul, chiK_intCast, expCongSym_mul_of_kSign_left k hu', chiK_def, chiK_def]
 
-/-- Restricted right-factor multiplicativity of `chiK`: for `3 ≤ n` and `v ∈ kSignSubgroup n k`,
-`chiK n k (u * v) = chiK n k u * chiK n k v` for every unit `u : (ZMod n)ˣ`. -/
-theorem chiK_mul_of_mem_kSignSubgroup_right {n : ℕ} (hn : 3 ≤ n) [NeZero n] (k : ℕ)
+/-- Restricted right-factor multiplicativity of `chiK`: for `[NeZero n]` and
+`v ∈ kSignSubgroup n k`, `chiK n k (u * v) = chiK n k u * chiK n k v` for every unit
+`u : (ZMod n)ˣ`. -/
+theorem chiK_mul_of_mem_kSignSubgroup_right {n : ℕ} [NeZero n] (k : ℕ)
     {u v : (ZMod n)ˣ} (hv : v ∈ kSignSubgroup n k) :
     chiK n k ((u : ZMod n) * (v : ZMod n)) = chiK n k u * chiK n k v := by
   rw [mul_comm (u : ZMod n) (v : ZMod n), mul_comm (chiK n k u) (chiK n k v)]
-  exact chiK_mul_of_mem_kSignSubgroup_left hn k hv
+  exact chiK_mul_of_mem_kSignSubgroup_left k hv
 
-/-- When `3 ≤ n`, `1 ≤ k`, and every unit lies in `kSignSubgroup n k` (`kSignSubgroup n k = ⊤`),
-`chiKC n k` defines a Dirichlet character `DirichletCharacter ℂ n`. -/
-def dirichletCharOfKSign {n k : ℕ} (hn : 3 ≤ n) (hk : 1 ≤ k)
+/-- When `[NeZero n]`, `1 ≤ k`, and every unit lies in `kSignSubgroup n k`
+(`kSignSubgroup n k = ⊤`), `chiKC n k` defines a Dirichlet character `DirichletCharacter ℂ n`. -/
+def dirichletCharOfKSign {n k : ℕ} [NeZero n] (hk : 1 ≤ k)
     (hall : kSignSubgroup n k = ⊤) : DirichletCharacter ℂ n where
   toFun := chiKC n k
   map_one' := by simp [chiKC_def]
   map_mul' a b := by
-    have : NeZero n := ⟨by omega⟩
     by_cases ha : IsUnit a
     · by_cases hb : IsUnit b
       · obtain ⟨u, rfl⟩ := ha
         obtain ⟨v, rfl⟩ := hb
         have hu : u ∈ kSignSubgroup n k := hall ▸ Subgroup.mem_top u
         simp only [chiKC_def, ← Int.cast_mul]
-        exact congrArg Int.cast (chiK_mul_of_mem_kSignSubgroup_left hn k hu)
+        exact congrArg Int.cast (chiK_mul_of_mem_kSignSubgroup_left k hu)
       · have hab : ¬ IsUnit (a * b) := fun h ↦ hb (isUnit_of_mul_isUnit_right h)
         simp [chiKC_def, chiK_eq_zero_of_not_isUnit hk hb, chiK_eq_zero_of_not_isUnit hk hab]
     · have hab : ¬ IsUnit (a * b) := fun h ↦ ha (isUnit_of_mul_isUnit_left h)
       simp [chiKC_def, chiK_eq_zero_of_not_isUnit hk ha, chiK_eq_zero_of_not_isUnit hk hab]
   map_nonunit' a ha := by
-    have : NeZero n := ⟨by omega⟩
     simp [chiKC_def, chiK_eq_zero_of_not_isUnit hk ha]
 
 /-- Evaluation of `dirichletCharOfKSign` on `a : ZMod n`. -/
 @[simp]
-theorem dirichletCharOfKSign_apply {n k : ℕ} (hn : 3 ≤ n) (hk : 1 ≤ k)
+theorem dirichletCharOfKSign_apply {n k : ℕ} [NeZero n] (hk : 1 ≤ k)
     (hall : kSignSubgroup n k = ⊤) (a : ZMod n) :
-    dirichletCharOfKSign hn hk hall a = chiKC n k a := by rfl
+    dirichletCharOfKSign hk hall a = chiKC n k a := by rfl
 
 /-- For an odd prime `p`, the map `x ↦ chiKC p ((p - 1) / 2) x` defines a Dirichlet character
 `DirichletCharacter ℂ p`. -/
@@ -257,12 +256,31 @@ private lemma sum_zmod_eq_sum_units {n : ℕ} [NeZero n] {k : ℕ} (hk : 1 ≤ k
     change (unitExpCongSym u k : ℂ) * f a = (unitExpCongSym u k : ℂ) * f (u : ZMod n)
     rw [hspec]
 
-/-- Theorem 6.2 (`Orthogonality Relation`, two-sided nonemptiness form): for `3 ≤ n` and
+private lemma three_le_of_resNeg_nonempty {n k : ℕ} [NeZero n]
+    (hne : (resNeg n k).Nonempty) : 3 ≤ n := by
+  obtain ⟨g, hg⟩ := hne
+  rw [mem_resNeg_iff, unitExpCongSym_def] at hg
+  by_cases h1 : g ^ k = 1
+  · simp [h1] at hg
+  · by_cases hneg : g ^ k = -1
+    · have hne1 : (1 : ZMod n) ≠ -1 := fun h ↦ h1 (hneg.trans (Units.ext h).symm)
+      have hn0 : n ≠ 0 := NeZero.ne n
+      have hn1 : n ≠ 1 := by
+        rintro rfl
+        exact hne1 (Subsingleton.elim _ _)
+      have hn2 : n ≠ 2 := by
+        rintro rfl
+        exact hne1 (by decide)
+      omega
+    · simp [h1, hneg] at hg
+
+/-- Theorem 6.2 (`Orthogonality Relation`, two-sided nonemptiness form): for `[NeZero n]` and
 `1 ≤ k`, if both `R_1` (`resPos n k`) and `R_{-1}` (`resNeg n k`) are nonempty, then
 `∑ a : ZMod n, expCongSym (a.val : ℤ) n k = 0`. -/
-theorem sum_expCongSym_eq_zero_of_nonempty {n k : ℕ} (hn : 3 ≤ n) [NeZero n] (hk : 1 ≤ k)
+theorem sum_expCongSym_eq_zero_of_nonempty {n k : ℕ} [NeZero n] (hk : 1 ≤ k)
     (hpos : (resPos n k).Nonempty) (hne : (resNeg n k).Nonempty) :
     ∑ a : ZMod n, expCongSym (a.val : ℤ) n k = 0 := by
+  have hn : 3 ≤ n := three_le_of_resNeg_nonempty hne
   have hC : (∑ a : ZMod n, (expCongSym (a.val : ℤ) n k : ℂ)) = 0 := by
     have h1 : (∑ a : ZMod n, (expCongSym (a.val : ℤ) n k : ℂ)) =
         ∑ a : ZMod n, chiKC n k a * 1 := by
@@ -317,19 +335,19 @@ theorem sum_expCongSym_eq_zero_of_nonempty {n k : ℕ} (hn : 3 ≤ n) [NeZero n]
     ring
   exact_mod_cast hC
 
-/-- Orthogonality relation: for `3 ≤ n` and `1 ≤ k`, if `R_{-1}` is nonempty (there exists
+/-- Orthogonality relation: for `[NeZero n]` and `1 ≤ k`, if `R_{-1}` is nonempty (there exists
 `g : (ZMod n)ˣ` with `g ^ k = -1`), then the sum of `(a / n)_k` over all `a : ZMod n` vanishes. -/
-theorem sum_expCongSym_eq_zero {n k : ℕ} (hn : 3 ≤ n) [NeZero n] (hk : 1 ≤ k)
+theorem sum_expCongSym_eq_zero {n k : ℕ} [NeZero n] (hk : 1 ≤ k)
     (hne : (resNeg n k).Nonempty) :
     ∑ a : ZMod n, expCongSym (a.val : ℤ) n k = 0 :=
-  sum_expCongSym_eq_zero_of_nonempty hn hk ⟨1, mem_resPos_iff.mpr (by simp)⟩ hne
+  sum_expCongSym_eq_zero_of_nonempty hk ⟨1, mem_resPos_iff.mpr (by simp)⟩ hne
 
-/-- Complex orthogonality relation: for `3 ≤ n`, `1 ≤ k`, and `(resNeg n k).Nonempty`,
+/-- Complex orthogonality relation: for `[NeZero n]`, `1 ≤ k`, and `(resNeg n k).Nonempty`,
 `∑ a : ZMod n, chiKC n k a = 0`. -/
-theorem sum_chiKC_eq_zero {n k : ℕ} (hn : 3 ≤ n) [NeZero n] (hk : 1 ≤ k)
+theorem sum_chiKC_eq_zero {n k : ℕ} [NeZero n] (hk : 1 ≤ k)
     (hne : (resNeg n k).Nonempty) :
     ∑ a : ZMod n, chiKC n k a = 0 := by
-  simp only [chiKC_def, chiK_def, ← Int.cast_sum, sum_expCongSym_eq_zero hn hk hne, Int.cast_zero]
+  simp only [chiKC_def, chiK_def, ← Int.cast_sum, sum_expCongSym_eq_zero hk hne, Int.cast_zero]
 
 /-- The weighted exponential sum `S(m) = ∑_{a mod n} (a / n)_k e^{2π i a m / n}`. -/
 noncomputable def weightedExpSum (n k : ℕ) [NeZero n] (m : ℤ) : ℂ :=
@@ -468,24 +486,23 @@ theorem chiKLSeries_legendre_eulerProduct (p : ℕ) [Fact p.Prime] (hp : Odd p) 
   rw [chiKLSeries_def]
   exact DirichletCharacter.LSeries_eulerProduct_hasProd (legendreDirichletChar p hp) hs
 
-/-- When `3 ≤ n`, `1 ≤ k`, and `kSignSubgroup n k = ⊤`, `L(s, χ_k)` coincides with
-`DirichletCharacter.LFunction` of `dirichletCharOfKSign hn hk hall` for `1 < s.re`. -/
-theorem chiKLSeries_eq_LFunction_of_kSign_top {n k : ℕ} (hn : 3 ≤ n) [NeZero n] (hk : 1 ≤ k)
+/-- When `[NeZero n]`, `1 ≤ k`, and `kSignSubgroup n k = ⊤`, `L(s, χ_k)` coincides with
+`DirichletCharacter.LFunction` of `dirichletCharOfKSign hk hall` for `1 < s.re`. -/
+theorem chiKLSeries_eq_LFunction_of_kSign_top {n k : ℕ} [NeZero n] (hk : 1 ≤ k)
     (hall : kSignSubgroup n k = ⊤) {s : ℂ} (hs : 1 < s.re) :
-    chiKLSeries n k s = DirichletCharacter.LFunction (dirichletCharOfKSign hn hk hall) s := by
+    chiKLSeries n k s = DirichletCharacter.LFunction (dirichletCharOfKSign hk hall) s := by
   rw [chiKLSeries_def, DirichletCharacter.LFunction_eq_LSeries _ hs]
   rfl
 
-/-- Euler product representation when `kSignSubgroup n k = ⊤`: for `3 ≤ n`, `1 ≤ k`,
+/-- Euler product representation when `kSignSubgroup n k = ⊤`: for `[NeZero n]`, `1 ≤ k`,
 `kSignSubgroup n k = ⊤`, and `1 < s.re`, `L(s, χ_k)` equals the Euler product over primes. -/
-theorem chiKLSeries_eulerProduct_of_kSign_top {n k : ℕ} (hn : 3 ≤ n) (hk : 1 ≤ k)
+theorem chiKLSeries_eulerProduct_of_kSign_top {n k : ℕ} [NeZero n] (hk : 1 ≤ k)
     (hall : kSignSubgroup n k = ⊤) {s : ℂ} (hs : 1 < s.re) :
     HasProd (fun q : Nat.Primes ↦
       (1 - chiKC n k (q : ZMod n) * (q : ℂ) ^ (-s))⁻¹)
       (chiKLSeries n k s) := by
-  have : NeZero n := ⟨by omega⟩
   rw [chiKLSeries_def]
-  exact DirichletCharacter.LSeries_eulerProduct_hasProd (dirichletCharOfKSign hn hk hall) hs
+  exact DirichletCharacter.LSeries_eulerProduct_hasProd (dirichletCharOfKSign hk hall) hs
 
 /-- For `[NeZero n]` and `1 < s.re`, `ZMod.LFunction (chiKC n k) s` coincides with
 `chiKLSeries n k s`. -/
@@ -493,21 +510,22 @@ theorem ZMod_LFunction_chiKC_eq (n k : ℕ) [NeZero n] {s : ℂ} (hs : 1 < s.re)
     ZMod.LFunction (chiKC n k) s = chiKLSeries n k s := by
   rw [ZMod.LFunction_eq_LSeries (chiKC n k) hs, chiKLSeries_def]
 
-/-- Analytic continuation of `ZMod.LFunction (chiKC n k)`: for `3 ≤ n`, `1 ≤ k`, and
+/-- Analytic continuation of `ZMod.LFunction (chiKC n k)`: for `[NeZero n]`, `1 ≤ k`, and
 `(resNeg n k).Nonempty`, `ZMod.LFunction (chiKC n k)` is everywhere differentiable on `ℂ`. -/
-theorem differentiable_ZMod_LFunction_chiKC {n k : ℕ} (hn : 3 ≤ n) [NeZero n] (hk : 1 ≤ k)
+theorem differentiable_ZMod_LFunction_chiKC {n k : ℕ} [NeZero n] (hk : 1 ≤ k)
     (hne : (resNeg n k).Nonempty) :
     Differentiable ℂ (ZMod.LFunction (chiKC n k)) :=
-  ZMod.differentiable_LFunction_of_sum_zero (sum_chiKC_eq_zero hn hk hne)
+  ZMod.differentiable_LFunction_of_sum_zero (sum_chiKC_eq_zero hk hne)
 
 /-- Functional equation for `ZMod.completedLFunction (chiKC n k)` when `k` is even: for
-`3 ≤ n`, `1 ≤ k`, `Even k`, `(resNeg n k).Nonempty`, and all `s : ℂ`,
+`[NeZero n]`, `1 ≤ k`, `Even k`, `(resNeg n k).Nonempty`, and all `s : ℂ`,
 `ZMod.completedLFunction (chiKC n k) (1 - s)` equals
 `(n : ℂ) ^ (s - 1) * ZMod.completedLFunction (𝓕 (chiKC n k)) s`. -/
-theorem ZMod_completedLFunction_chiKC_one_sub {n k : ℕ} (hn : 3 ≤ n) [NeZero n] (hk : 1 ≤ k)
+theorem ZMod_completedLFunction_chiKC_one_sub {n k : ℕ} [NeZero n] (hk : 1 ≤ k)
     (hk_even : Even k) (hne : (resNeg n k).Nonempty) (s : ℂ) :
     ZMod.completedLFunction (chiKC n k) (1 - s) =
       (n : ℂ) ^ (s - 1) * ZMod.completedLFunction (𝓕 (chiKC n k)) s := by
+  have hn : 3 ≤ n := three_le_of_resNeg_nonempty hne
   have heven : Function.Even (chiKC n k) := by
     intro x
     have hx_neg : (-x : ZMod n) = (((-(x.val : ℤ)) : ℤ) : ZMod n) := by
@@ -519,11 +537,16 @@ theorem ZMod_completedLFunction_chiKC_one_sub {n k : ℕ} (hn : 3 ≤ n) [NeZero
     have h0 : (0 : ZMod n) = ((0 : ℤ) : ZMod n) := by simp
     rw [chiKC_def, h0, chiK_intCast, expCongSym_zero_left (by omega) hk, Int.cast_zero]
   exact ZMod.completedLFunction_one_sub_even heven s
-    (Or.inr (sum_chiKC_eq_zero hn hk hne)) (Or.inr hzero)
+    (Or.inr (sum_chiKC_eq_zero hk hne)) (Or.inr hzero)
 
 /-- Completed function `Λ(s, χ_k) = π^{-s/2} Γ(s/2) L(s, χ_k)` associated with `L(s, χ_k)`. -/
 noncomputable def completedChiKLSeries (n k : ℕ) (s : ℂ) : ℂ :=
   (Real.pi : ℂ) ^ (-s / 2) * Complex.Gamma (s / 2) * chiKLSeries n k s
+
+/-- Unfolding equation for `completedChiKLSeries`. -/
+theorem completedChiKLSeries_def (n k : ℕ) (s : ℂ) :
+    completedChiKLSeries n k s =
+      (Real.pi : ℂ) ^ (-s / 2) * Complex.Gamma (s / 2) * chiKLSeries n k s := by rfl
 
 /-- Zeta-type functional equation predicate asserting existence of a meromorphic continuation
 `Λ` of `completedChiKLSeries n k` and a constant `W : ℂ` satisfying `Λ s = W * Λ (1 - s)`. -/
@@ -532,6 +555,14 @@ def ZetaTypeFunctionalEquation (n k : ℕ) : Prop :=
     Meromorphic Λ ∧
     (∀ s : ℂ, 1 < s.re → Λ s = completedChiKLSeries n k s) ∧
     ∀ s : ℂ, Λ s = W * Λ (1 - s)
+
+/-- Unfolding equivalence for `ZetaTypeFunctionalEquation`. -/
+theorem ZetaTypeFunctionalEquation_iff (n k : ℕ) :
+    ZetaTypeFunctionalEquation n k ↔
+      ∃ (Λ : ℂ → ℂ) (W : ℂ),
+        Meromorphic Λ ∧
+        (∀ s : ℂ, 1 < s.re → Λ s = completedChiKLSeries n k s) ∧
+        ∀ s : ℂ, Λ s = W * Λ (1 - s) := by exact Iff.rfl
 
 /-- Non-vacuity of `ZetaTypeFunctionalEquation`: for `n = 1` and `k = 1`, `completedRiemannZeta`
 is meromorphic on `ℂ`, agrees with `completedChiKLSeries 1 1 s` for `1 < s.re`, and satisfies

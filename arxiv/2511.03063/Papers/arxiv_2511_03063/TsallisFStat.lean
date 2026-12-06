@@ -46,13 +46,13 @@ $F_q = \Delta_q / S_q^{\mathrm{total}}$, and multi-locus micro-averaged $F_q$.
 ## Source correspondence
 
 In `IEEE-conference-template-062824.tex` (`arXiv:2511.03063v1`):
-- Eq. `\label{eq:fst}` (Wright's fixation index $F_{\mathrm{ST}}$ and weighted variance):
+- Eq. (2) (Wright's fixation index $F_{\mathrm{ST}}$ and weighted variance):
   `pooledFreq`, `weightedAlleleVar`, `totalHeterozygosity`, `withinHeterozygosity`,
   `wrightFst`, `totalHeterozygosity_sub_withinHeterozygosity`, `wrightFst_eq_var_div`.
 - Section 3.1 ($S_q^{\mathrm{total}}(\ell)$ and $S_q^{\mathrm{within}}(\ell)$):
   `totalTsallisEntropy`, `withinTsallisEntropy`, `tendsto_totalTsallisEntropy_one`,
   `tendsto_withinTsallisEntropy_one`.
-- Eqs. `\label{eq:absolute}` & `\label{eq:relative}` (Section 3.2):
+- Eqs. (5) & (6) (Section 3.2):
   `absTsallisDiff`, `tsallisFStat`, `microAvgTsallisFStat`, `tendsto_absTsallisDiff_one`,
   `tendsto_tsallisFStat_one`.
 - Section 3.3, *Non-Negativity and Bounds* ($\Delta_q(\ell) \ge 0$ and $0 \le F_q(\ell) \le 1$):
@@ -69,7 +69,7 @@ In `IEEE-conference-template-062824.tex` (`arXiv:2511.03063v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,10 +83,11 @@ section PooledAndVariance
 variable {ι : Type*}
 
 /-- Marginal (pooled) allele frequency $\bar{p} = \sum_{k \in \iota} w_k p_k$. -/
+@[nolint defsWithUnderscore]
 def pooledFreq [Fintype ι] (w p : ι → ℝ) : ℝ := ∑ k : ι, w k * p k
 
 /-- Definitional unfolding of `pooledFreq`. -/
-lemma pooledFreq_def [Fintype ι] (w p : ι → ℝ) : pooledFreq w p = ∑ k : ι, w k * p k := rfl
+lemma pooledFreq_def [Fintype ι] (w p : ι → ℝ) : pooledFreq w p = ∑ k : ι, w k * p k := by rfl
 
 /-- Pooled frequency of a constant allele frequency $c$ under normalized weights is $c$. -/
 theorem pooledFreq_const [Fintype ι] {w : ι → ℝ} (hw : ∑ k : ι, w k = 1) (c : ℝ) :
@@ -143,12 +144,13 @@ theorem pooledFreq_eq_one_iff [Fintype ι] {w p : ι → ℝ} (hw : IsProbDist w
 
 /-- Weighted allele-frequency variance across subpopulations:
 $\mathrm{Var}_w(p) = \sum_{k \in \iota} w_k (p_k - \bar{p})^2$. -/
+@[nolint defsWithUnderscore]
 def weightedAlleleVar [Fintype ι] (w p : ι → ℝ) : ℝ :=
   ∑ k : ι, w k * (p k - pooledFreq w p) ^ 2
 
 /-- Definitional unfolding of `weightedAlleleVar`. -/
 lemma weightedAlleleVar_def [Fintype ι] (w p : ι → ℝ) :
-    weightedAlleleVar w p = ∑ k : ι, w k * (p k - pooledFreq w p) ^ 2 := rfl
+    weightedAlleleVar w p = ∑ k : ι, w k * (p k - pooledFreq w p) ^ 2 := by rfl
 
 /-- Second-moment expansion $\mathrm{Var}_w(p) = \sum_k w_k p_k^2 - \bar{p}^2$ when
 $\sum_k w_k = 1$. -/
@@ -182,30 +184,33 @@ theorem weightedAlleleVar_eq_zero_iff [Fintype ι] {w : ι → ℝ} (hwpos : ∀
 /-! ### 1. Wright's heterozygosity partition and $F_{\mathrm{ST}}$ (Eq. 2) -/
 
 /-- Total population expected heterozygosity $H_T = H_e(\bar{p}) = 2\bar{p}(1 - \bar{p})$. -/
+@[nolint defsWithUnderscore]
 def totalHeterozygosity [Fintype ι] (w p : ι → ℝ) : ℝ :=
   binaryHeterozygosity (pooledFreq w p)
 
 /-- Definitional unfolding of `totalHeterozygosity`. -/
 lemma totalHeterozygosity_def [Fintype ι] (w p : ι → ℝ) :
-    totalHeterozygosity w p = binaryHeterozygosity (pooledFreq w p) := rfl
+    totalHeterozygosity w p = binaryHeterozygosity (pooledFreq w p) := by rfl
 
 /-- Mean within-subpopulation expected heterozygosity
 $H_S = \sum_{k \in \iota} w_k H_e(p_k)$. -/
+@[nolint defsWithUnderscore]
 def withinHeterozygosity [Fintype ι] (w p : ι → ℝ) : ℝ :=
   ∑ k : ι, w k * binaryHeterozygosity (p k)
 
 /-- Definitional unfolding of `withinHeterozygosity`. -/
 lemma withinHeterozygosity_def [Fintype ι] (w p : ι → ℝ) :
-    withinHeterozygosity w p = ∑ k : ι, w k * binaryHeterozygosity (p k) := rfl
+    withinHeterozygosity w p = ∑ k : ι, w k * binaryHeterozygosity (p k) := by rfl
 
 /-- Wright's biallelic fixation index $F_{\mathrm{ST}} = (H_T - H_S) / H_T$. -/
+@[nolint defsWithUnderscore]
 def wrightFst [Fintype ι] (w p : ι → ℝ) : ℝ :=
   (totalHeterozygosity w p - withinHeterozygosity w p) / totalHeterozygosity w p
 
 /-- Definitional unfolding of `wrightFst`. -/
 lemma wrightFst_def [Fintype ι] (w p : ι → ℝ) :
     wrightFst w p =
-      (totalHeterozygosity w p - withinHeterozygosity w p) / totalHeterozygosity w p := rfl
+      (totalHeterozygosity w p - withinHeterozygosity w p) / totalHeterozygosity w p := by rfl
 
 /-- Heterozygosity partition identity $H_T - H_S = 2\,\mathrm{Var}_w(p)$ from Eq. (2). -/
 theorem totalHeterozygosity_sub_withinHeterozygosity [Fintype ι] {w : ι → ℝ}
@@ -239,42 +244,47 @@ section TsallisFStatistic
 variable {ι L : Type*}
 
 /-- Per-locus total Tsallis $q$-entropy $S_q^{\mathrm{total}} = S_q(\mathrm{Bern}(\bar{p}))$. -/
+@[nolint defsWithUnderscore]
 def totalTsallisEntropy [Fintype ι] (q : ℝ) (w p : ι → ℝ) : ℝ :=
   binaryTsallisEntropy q (pooledFreq w p)
 
 /-- Definitional unfolding of `totalTsallisEntropy`. -/
 lemma totalTsallisEntropy_def [Fintype ι] (q : ℝ) (w p : ι → ℝ) :
-    totalTsallisEntropy q w p = binaryTsallisEntropy q (pooledFreq w p) := rfl
+    totalTsallisEntropy q w p = binaryTsallisEntropy q (pooledFreq w p) := by rfl
 
 /-- Per-locus within-subpopulation Tsallis $q$-entropy
 $S_q^{\mathrm{within}} = \sum_{k \in \iota} w_k S_q(\mathrm{Bern}(p_k))$. -/
+@[nolint defsWithUnderscore]
 def withinTsallisEntropy [Fintype ι] (q : ℝ) (w p : ι → ℝ) : ℝ :=
   ∑ k : ι, w k * binaryTsallisEntropy q (p k)
 
 /-- Definitional unfolding of `withinTsallisEntropy`. -/
 lemma withinTsallisEntropy_def [Fintype ι] (q : ℝ) (w p : ι → ℝ) :
-    withinTsallisEntropy q w p = ∑ k : ι, w k * binaryTsallisEntropy q (p k) := rfl
+    withinTsallisEntropy q w p = ∑ k : ι, w k * binaryTsallisEntropy q (p k) := by rfl
 
 /-- Per-locus absolute $q$-differentiation (Jensen–Tsallis gap)
 $\Delta_q = S_q^{\mathrm{total}} - S_q^{\mathrm{within}}$ (Eq. 5). -/
+@[nolint defsWithUnderscore]
 def absTsallisDiff [Fintype ι] (q : ℝ) (w p : ι → ℝ) : ℝ :=
   totalTsallisEntropy q w p - withinTsallisEntropy q w p
 
 /-- Definitional unfolding of `absTsallisDiff`. -/
 lemma absTsallisDiff_def [Fintype ι] (q : ℝ) (w p : ι → ℝ) :
-    absTsallisDiff q w p = totalTsallisEntropy q w p - withinTsallisEntropy q w p := rfl
+    absTsallisDiff q w p = totalTsallisEntropy q w p - withinTsallisEntropy q w p := by rfl
 
 /-- Per-locus relative Tsallis $q$-statistic
 $F_q = \Delta_q / S_q^{\mathrm{total}}$ (Eq. 6). -/
+@[nolint defsWithUnderscore]
 def tsallisFStat [Fintype ι] (q : ℝ) (w p : ι → ℝ) : ℝ :=
   absTsallisDiff q w p / totalTsallisEntropy q w p
 
 /-- Definitional unfolding of `tsallisFStat`. -/
 lemma tsallisFStat_def [Fintype ι] (q : ℝ) (w p : ι → ℝ) :
-    tsallisFStat q w p = absTsallisDiff q w p / totalTsallisEntropy q w p := rfl
+    tsallisFStat q w p = absTsallisDiff q w p / totalTsallisEntropy q w p := by rfl
 
 /-- Multi-locus micro-averaged Tsallis $q$-statistic across loci $\ell \in L$:
 $F_q = \sum_{\ell \in L} \Delta_q(\ell) / \sum_{\ell \in L} S_q^{\mathrm{total}}(\ell)$. -/
+@[nolint defsWithUnderscore]
 def microAvgTsallisFStat [Fintype ι] [Fintype L] (q : ℝ) (w : ι → ℝ) (p : ι → L → ℝ) : ℝ :=
   (∑ ℓ : L, absTsallisDiff q w (fun k ↦ p k ℓ)) /
     (∑ ℓ : L, totalTsallisEntropy q w (fun k ↦ p k ℓ))
@@ -283,7 +293,7 @@ def microAvgTsallisFStat [Fintype ι] [Fintype L] (q : ℝ) (w : ι → ℝ) (p 
 lemma microAvgTsallisFStat_def [Fintype ι] [Fintype L] (q : ℝ) (w : ι → ℝ) (p : ι → L → ℝ) :
     microAvgTsallisFStat q w p =
       (∑ ℓ : L, absTsallisDiff q w (fun k ↦ p k ℓ)) /
-        (∑ ℓ : L, totalTsallisEntropy q w (fun k ↦ p k ℓ)) := rfl
+        (∑ ℓ : L, totalTsallisEntropy q w (fun k ↦ p k ℓ)) := by rfl
 
 /-- Continuity of $q \mapsto S_q^{\mathrm{total}}$ at $q = 1$. -/
 theorem tendsto_totalTsallisEntropy_one [Fintype ι] {w p : ι → ℝ} (hw : IsProbDist w)

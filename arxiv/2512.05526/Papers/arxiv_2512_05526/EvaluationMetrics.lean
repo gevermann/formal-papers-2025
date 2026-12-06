@@ -21,11 +21,10 @@ import Mathlib.Data.Finset.Sort
 /-!
 # Predictive Performance, Expected Calibration Error, and OoD Detection Metrics
 
-This module formalizes the evaluation metrics from Section 6.2 (`sm_experiments.tex`) and
-Appendix H (`sm_exp_appendix.tex`, `\label{app:algo-ece}`
-Algorithm `alg:ece` and `\label{app:algo-ood}` Algorithm `alg:auroc-auprc`) of Caprio, Manchingal,
-and Cuzzolin, *Credal and Interval Deep Evidential Classifications* (`arXiv:2512.05526v1`), under
-standard Lean axioms.
+This module formalizes the evaluation metrics from Section 6.2 (`sm_experiments.tex:81-260`) and
+Appendix A.1–A.2 (`sm_exp_appendix.tex:6-139`, Algorithm 3 ECE and Algorithm 4 AUROC/AUPRC) of
+Caprio, Manchingal, and Cuzzolin, *Credal and Interval Deep Evidential Classifications*
+(`arXiv:2512.05526v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,11 +43,11 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `sm_experiments.tex`: `predConf`, `predClass`,
+* `sm_experiments.tex:81-86`: `predConf`, `predClass`,
   `predictiveAccuracy`, `multiclassBrierScore`, `expectedCalibrationError`.
-* `sm_exp_appendix.tex` (`\label{app:algo-ece}`, Algorithm `alg:ece`): `eceBinIndex`,
+* `sm_exp_appendix.tex:6-69` (Appendix A.1, Algorithm 3): `eceBinIndex`,
   `eceBinSet`, `binMeanConf`, `binEmpiricalAcc`, `expectedCalibrationError` theorems.
-* `sm_exp_appendix.tex` (`\label{app:algo-ood}`, Algorithm `alg:auroc-auprc`):
+* `sm_exp_appendix.tex:71-139` (Appendix A.2, Algorithm 4):
   `confUncertaintyScore`, `rocTpr`, `rocFpr`, `rocAucScore`, `rocTrapezoidalAuc`,
   `rocTrapezoidalAuc_eq_rocAucScore`, `precisionAt`, `auprcScore`, `auprcScore_eq_sum_delta_recall`.
 
@@ -57,7 +56,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -74,7 +73,7 @@ variable {Y : Type*}
 def predConf [Fintype Y] [Nonempty Y] (p : Y → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty p
 lemma predConf_def [Fintype Y] [Nonempty Y] (p : Y → ℝ) :
-    predConf p = Finset.univ.sup' Finset.univ_nonempty p := rfl
+    predConf p = Finset.univ.sup' Finset.univ_nonempty p := by rfl
 /-- Every class probability is bounded above by `predConf p`. -/
 lemma le_predConf [Fintype Y] [Nonempty Y] (p : Y → ℝ) (c : Y) : p c ≤ predConf p :=
   Finset.le_sup' p (Finset.mem_univ c)
@@ -86,16 +85,17 @@ lemma predConf_nonneg_of_nonneg [Fintype Y] [Nonempty Y] {p : Y → ℝ}
 lemma predConf_le_one_of_simplex [Fintype Y] [Nonempty Y] {p : Y → ℝ}
     (hp : p ∈ simplexSet Y) : predConf p ≤ 1 := by
   rw [predConf_def]
+  have hp' := mem_simplexSet_iff.mp hp
   exact Finset.sup'_le Finset.univ_nonempty p fun c _ ↦
-    hp.2 ▸ Finset.single_le_sum (fun j _ ↦ hp.1 j) (Finset.mem_univ c)
+    hp'.2 ▸ Finset.single_le_sum (fun j _ ↦ hp'.1 j) (Finset.mem_univ c)
 /-- For `p ∈ simplexSet Y`, `predConf p ∈ [0, 1]`. -/
 lemma predConf_mem_Icc_of_simplex [Fintype Y] [Nonempty Y] {p : Y → ℝ}
     (hp : p ∈ simplexSet Y) : predConf p ∈ Set.Icc (0 : ℝ) 1 :=
-  ⟨predConf_nonneg_of_nonneg hp.1, predConf_le_one_of_simplex hp⟩
+  ⟨predConf_nonneg_of_nonneg (mem_simplexSet_iff.mp hp).1, predConf_le_one_of_simplex hp⟩
 /-- Every `StdSimplex ℝ≥0 Y` casts to a probability vector in `simplexSet Y`. -/
 lemma stdSimplex_coe_mem_simplexSet [Fintype Y] (π : StdSimplex ℝ≥0 Y) :
     (fun c ↦ (π.weights c : ℝ)) ∈ simplexSet Y :=
-  ⟨fun c ↦ (π.weights c).coe_nonneg, π.sum_coe_weights⟩
+  mem_simplexSet_iff.mpr ⟨fun c ↦ (π.weights c).coe_nonneg, π.sum_coe_weights⟩
 /-- For `π : StdSimplex ℝ≥0 Y`, its predicted confidence lies in `[0, 1]`. -/
 lemma predConf_mem_Icc_of_stdSimplex [Fintype Y] [Nonempty Y] (π : StdSimplex ℝ≥0 Y) :
     predConf (fun c ↦ (π.weights c : ℝ)) ∈ Set.Icc (0 : ℝ) 1 :=
@@ -121,7 +121,7 @@ def predictiveAccuracy [Fintype Y] [Nonempty Y] [DecidableEq Y] {ι : Type*}
 lemma predictiveAccuracy_def [Fintype Y] [Nonempty Y] [DecidableEq Y] {ι : Type*}
     (s : Finset ι) (p : ι → Y → ℝ) (truth : ι → Y) :
     predictiveAccuracy s p truth =
-      ProbabilityTheory.classificationAccuracy s (fun i ↦ predClass (p i)) truth := rfl
+      ProbabilityTheory.classificationAccuracy s (fun i ↦ predClass (p i)) truth := by rfl
 /-- Nonnegativity of `predictiveAccuracy`. -/
 lemma predictiveAccuracy_nonneg [Fintype Y] [Nonempty Y] [DecidableEq Y] {ι : Type*}
     (s : Finset ι) (p : ι → Y → ℝ) (truth : ι → Y) : 0 ≤ predictiveAccuracy s p truth :=
@@ -151,7 +151,7 @@ lemma multiclassBrierScore_def [Fintype Y] [DecidableEq Y] {ι : Type*}
       (Fintype.card Y : ℝ) *
         Statistics.brierScore (s ×ˢ Finset.univ)
           (fun iy : ι × Y ↦ if iy.2 = truth iy.1 then (1 : ℝ) else 0)
-          (fun iy : ι × Y ↦ p iy.1 iy.2) := rfl
+          (fun iy : ι × Y ↦ p iy.1 iy.2) := by rfl
 /-- Nonnegativity of `multiclassBrierScore`. -/
 lemma multiclassBrierScore_nonneg [Fintype Y] [DecidableEq Y] {ι : Type*}
     (s : Finset ι) (p : ι → Y → ℝ) (truth : ι → Y) : 0 ≤ multiclassBrierScore s p truth :=
@@ -187,8 +187,8 @@ theorem multiclassBrierScore_le_two [Fintype Y] [DecidableEq Y] {ι : Type*}
   · simp [hs]
   · rw [div_le_iff₀ (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hs))]
     refine (Finset.sum_le_sum (g := fun _ ↦ (2 : ℝ)) fun i hi ↦ ?_).trans (by simp [mul_comm])
-    have hp0 := (hp i hi).1
-    have hp1 := (hp i hi).2
+    have hp0 := (mem_simplexSet_iff.mp (hp i hi)).1
+    have hp1 := (mem_simplexSet_iff.mp (hp i hi)).2
     have hle1 : ∀ c : Y, p i c ≤ 1 := fun c ↦
       hp1 ▸ Finset.single_le_sum (fun j _ ↦ hp0 j) (Finset.mem_univ c)
     calc
@@ -218,14 +218,14 @@ def eceBinIndex (B : ℕ) (hB : 0 < B) (c : ℝ) : Fin B :=
   ⟨min (Nat.floor ((B : ℝ) * c)) (B - 1),
     lt_of_le_of_lt (Nat.min_le_right _ _) (Nat.sub_lt hB Nat.one_pos)⟩
 lemma eceBinIndex_val (B : ℕ) (hB : 0 < B) (c : ℝ) :
-    (eceBinIndex B hB c : ℕ) = min (Nat.floor ((B : ℝ) * c)) (B - 1) := rfl
+    (eceBinIndex B hB c : ℕ) = min (Nat.floor ((B : ℝ) * c)) (B - 1) := by rfl
 
 /-- Set of sample indices $S_b \subseteq s$ falling into bin `b : Fin B`. -/
 def eceBinSet (s : Finset ι) (B : ℕ) (hB : 0 < B) (conf : ι → ℝ) (b : Fin B) : Finset ι :=
   s.filter fun i ↦ eceBinIndex B hB (conf i) = b
 lemma eceBinSet_def (s : Finset ι) (B : ℕ) (hB : 0 < B) (conf : ι → ℝ) (b : Fin B) :
-    eceBinSet s B hB conf b = s.filter fun i ↦ eceBinIndex B hB (conf i) = b := rfl
-@[simp, grind =] lemma mem_eceBinSet_iff {s : Finset ι} {B : ℕ} {hB : 0 < B} {conf : ι → ℝ}
+    eceBinSet s B hB conf b = s.filter fun i ↦ eceBinIndex B hB (conf i) = b := by rfl
+lemma mem_eceBinSet_iff {s : Finset ι} {B : ℕ} {hB : 0 < B} {conf : ι → ℝ}
     {b : Fin B} {i : ι} : i ∈ eceBinSet s B hB conf b ↔ i ∈ s ∧ eceBinIndex B hB (conf i) = b :=
   Finset.mem_filter
 /-- The bin family `eceBinSet s B hB conf` is a `ProbabilityTheory.IsClusterPartition`. -/
@@ -245,7 +245,7 @@ totalized to `0` when `S_b = ∅`. -/
 def binMeanConf (S_b : Finset ι) (conf : ι → ℝ) : ℝ :=
   (∑ i ∈ S_b, conf i) / (S_b.card : ℝ)
 lemma binMeanConf_def (S_b : Finset ι) (conf : ι → ℝ) :
-    binMeanConf S_b conf = (∑ i ∈ S_b, conf i) / (S_b.card : ℝ) := rfl
+    binMeanConf S_b conf = (∑ i ∈ S_b, conf i) / (S_b.card : ℝ) := by rfl
 /-- Nonnegativity of `binMeanConf` when confidences on `S_b` are nonnegative. -/
 lemma binMeanConf_nonneg {S_b : Finset ι} {conf : ι → ℝ} (h0 : ∀ i ∈ S_b, 0 ≤ conf i) :
     0 ≤ binMeanConf S_b conf :=
@@ -263,7 +263,7 @@ lemma binMeanConf_le_one {S_b : Finset ι} {conf : ι → ℝ} (h1 : ∀ i ∈ S
 def binEmpiricalAcc {β : Type*} [DecidableEq β] (S_b : Finset ι) (pred truth : ι → β) : ℝ :=
   ProbabilityTheory.classificationAccuracy S_b pred truth
 lemma binEmpiricalAcc_def {β : Type*} [DecidableEq β] (S_b : Finset ι) (pred truth : ι → β) :
-    binEmpiricalAcc S_b pred truth = ProbabilityTheory.classificationAccuracy S_b pred truth :=
+    binEmpiricalAcc S_b pred truth = ProbabilityTheory.classificationAccuracy S_b pred truth := by
   rfl
 /-- Indicator-sum formula for `binEmpiricalAcc`. -/
 lemma binEmpiricalAcc_eq_sum_div {β : Type*} [DecidableEq β] (S_b : Finset ι)
@@ -299,7 +299,7 @@ lemma expectedCalibrationError_def [Fintype Y] [Nonempty Y] [DecidableEq Y]
           |binEmpiricalAcc (eceBinSet s B hB (fun i ↦ predConf (p i)) b)
               (fun i ↦ predClass (p i)) truth -
             binMeanConf (eceBinSet s B hB (fun i ↦ predConf (p i)) b)
-              (fun i ↦ predConf (p i))| := rfl
+              (fun i ↦ predConf (p i))| := by rfl
 
 /-- Canceling empty bins and per-bin sample counts simplifies `expectedCalibrationError` to the
 normalized sum of within-bin absolute residual sums. -/
@@ -400,7 +400,7 @@ variable {ι₁ ι₂ Y : Type*}
 out-of-distribution ranking. -/
 def confUncertaintyScore [Fintype Y] [Nonempty Y] (p : Y → ℝ) : ℝ := -predConf p
 lemma confUncertaintyScore_def [Fintype Y] [Nonempty Y] (p : Y → ℝ) :
-    confUncertaintyScore p = -predConf p := rfl
+    confUncertaintyScore p = -predConf p := by rfl
 /-- For any probability vector `p ∈ simplexSet Y`, `confUncertaintyScore p ∈ [-1, 0]`. -/
 lemma confUncertaintyScore_mem_Icc_of_simplex [Fintype Y] [Nonempty Y] {p : Y → ℝ}
     (hp : p ∈ simplexSet Y) : confUncertaintyScore p ∈ Set.Icc (-1 : ℝ) 0 := by
@@ -426,7 +426,7 @@ private lemma filter_ge_div_antitone {α : Type*} (s : Finset α) (u : α → �
 def rocTpr (sOOD : Finset ι₂) (uOOD : ι₂ → ℝ) (t : ℝ) : ℝ :=
   ((sOOD.filter fun j ↦ t ≤ uOOD j).card : ℝ) / (sOOD.card : ℝ)
 lemma rocTpr_def (sOOD : Finset ι₂) (uOOD : ι₂ → ℝ) (t : ℝ) :
-    rocTpr sOOD uOOD t = ((sOOD.filter fun j ↦ t ≤ uOOD j).card : ℝ) / (sOOD.card : ℝ) := rfl
+    rocTpr sOOD uOOD t = ((sOOD.filter fun j ↦ t ≤ uOOD j).card : ℝ) / (sOOD.card : ℝ) := by rfl
 /-- Nonnegativity of `rocTpr`. -/
 lemma rocTpr_nonneg (sOOD : Finset ι₂) (uOOD : ι₂ → ℝ) (t : ℝ) : 0 ≤ rocTpr sOOD uOOD t :=
   div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
@@ -470,7 +470,7 @@ theorem rocTpr_eq_one_sub_empiricalTpr {sOOD : Finset ι₂} (hsOOD : sOOD.Nonem
 def rocFpr (sID : Finset ι₁) (uID : ι₁ → ℝ) (t : ℝ) : ℝ :=
   ((sID.filter fun i ↦ t ≤ uID i).card : ℝ) / (sID.card : ℝ)
 lemma rocFpr_def (sID : Finset ι₁) (uID : ι₁ → ℝ) (t : ℝ) :
-    rocFpr sID uID t = ((sID.filter fun i ↦ t ≤ uID i).card : ℝ) / (sID.card : ℝ) := rfl
+    rocFpr sID uID t = ((sID.filter fun i ↦ t ≤ uID i).card : ℝ) / (sID.card : ℝ) := by rfl
 /-- Nonnegativity of `rocFpr`. -/
 lemma rocFpr_nonneg (sID : Finset ι₁) (uID : ι₁ → ℝ) (t : ℝ) : 0 ≤ rocFpr sID uID t :=
   div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
@@ -494,7 +494,7 @@ def rocAucScore (sID : Finset ι₁) (sOOD : Finset ι₂) (uID : ι₁ → ℝ)
   ProbabilityTheory.empiricalAuc (fun j : sOOD ↦ uOOD j.1) (fun i : sID ↦ uID i.1)
 lemma rocAucScore_def (sID : Finset ι₁) (sOOD : Finset ι₂) (uID : ι₁ → ℝ) (uOOD : ι₂ → ℝ) :
     rocAucScore sID sOOD uID uOOD =
-      ProbabilityTheory.empiricalAuc (fun j : sOOD ↦ uOOD j.1) (fun i : sID ↦ uID i.1) := rfl
+      ProbabilityTheory.empiricalAuc (fun j : sOOD ↦ uOOD j.1) (fun i : sID ↦ uID i.1) := by rfl
 
 /-- Double-sum representation of `rocAucScore` over `sID` and `sOOD` via
 `ProbabilityTheory.rocIndicator`. -/
@@ -556,7 +556,7 @@ lemma rocTrapezoidalAuc_def (sID : Finset ι₁) (sOOD : Finset ι₂)
     (uID : ι₁ → ℝ) (uOOD : ι₂ → ℝ) :
     rocTrapezoidalAuc sID sOOD uID uOOD =
       rocTrapezoidalAux (rocFpr sID uID) (rocTpr sOOD uOOD) 0 0
-        ((sID.image uID ∪ sOOD.image uOOD).sort (· ≥ ·)) := rfl
+        ((sID.image uID ∪ sOOD.image uOOD).sort (· ≥ ·)) := by rfl
 
 private lemma rocTrapezoidalAux_ofFn (fpr tpr : ℝ → ℝ) :
     ∀ {n : ℕ} (v : Fin n → ℝ) (f0 r0 : ℝ),
@@ -745,7 +745,7 @@ lemma precisionAt_def (sID : Finset ι₁) (sOOD : Finset ι₂) (uID : ι₁ �
     precisionAt sID sOOD uID uOOD t =
       Statistics.binaryPrecision
         ((sOOD.filter fun j ↦ t ≤ uOOD j).card : ℝ)
-        ((sID.filter fun i ↦ t ≤ uID i).card : ℝ) := rfl
+        ((sID.filter fun i ↦ t ≤ uID i).card : ℝ) := by rfl
 /-- Nonnegativity of `precisionAt`. -/
 lemma precisionAt_nonneg (sID : Finset ι₁) (sOOD : Finset ι₂) (uID : ι₁ → ℝ) (uOOD : ι₂ → ℝ)
     (t : ℝ) : 0 ≤ precisionAt sID sOOD uID uOOD t := by
@@ -764,7 +764,7 @@ def auprcScore (sID : Finset ι₁) (sOOD : Finset ι₂) (uID : ι₁ → ℝ) 
   (∑ j ∈ sOOD, precisionAt sID sOOD uID uOOD (uOOD j)) / (sOOD.card : ℝ)
 lemma auprcScore_def (sID : Finset ι₁) (sOOD : Finset ι₂) (uID : ι₁ → ℝ) (uOOD : ι₂ → ℝ) :
     auprcScore sID sOOD uID uOOD =
-      (∑ j ∈ sOOD, precisionAt sID sOOD uID uOOD (uOOD j)) / (sOOD.card : ℝ) := rfl
+      (∑ j ∈ sOOD, precisionAt sID sOOD uID uOOD (uOOD j)) / (sOOD.card : ℝ) := by rfl
 
 private lemma card_filter_le_eq_add_eq {α : Type*} (s : Finset α) (u : α → ℝ) (t : ℝ) :
     (s.filter fun a ↦ t ≤ u a).card =

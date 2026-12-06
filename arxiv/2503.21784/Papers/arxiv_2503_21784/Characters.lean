@@ -14,6 +14,7 @@ module
 public import PaperLib.Algebra.DifferentialGraded.Derivation.Basic
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.GroupTheory.Finiteness
 public import Papers.arxiv_2503_21784.Groupoid
 
 import Mathlib.GroupTheory.Perm.Fin
@@ -51,7 +52,9 @@ together with standing-assumption-compliant sharpness counterexamples.
   `Papers.«arxiv-2503.21784».paperGradedDerivationLieSubalgebra`,
   `Papers.«arxiv-2503.21784».charBracketCharacter`, `Papers.«arxiv-2503.21784».EvenAltCharacter`,
   `Papers.«arxiv-2503.21784».derivationLieEquivCharacter`,
-  `Papers.«arxiv-2503.21784».commutator_not_isPaperGradedDerivation_witness`.
+  `Papers.«arxiv-2503.21784».commutator_not_isPaperGradedDerivation_witness`,
+  `Papers.«arxiv-2503.21784».group_fg_perm3_prod_int`,
+  `Papers.«arxiv-2503.21784».commutator_not_isPaperGradedDerivation_on_fg_group`.
 
 ## Source correspondence
 
@@ -82,10 +85,11 @@ together with standing-assumption-compliant sharpness counterexamples.
   closes on `paperGradedDerivationSubmodule` when all group elements have even degree, whereas on
   `Equiv.Perm (Fin 3) × ℤ` over any `CharZero` ring (including `ℂ`) two odd inner graded derivations
   have a commutator failing `IsPaperGradedDerivation`
-  (`commutator_not_isPaperGradedDerivation_witness`).
+  (`commutator_not_isPaperGradedDerivation_witness`,
+  `commutator_not_isPaperGradedDerivation_on_fg_group`).
 -/
 
-@[expose] public section
+public section
 
 open DirectSum CategoryTheory MonoidAlgebra
 
@@ -112,7 +116,7 @@ variable {K : Type*} [CommRing K] {G : Type*} [Group G]
 variable (K) in
 /-- A `K`-linear operator `d` on `MonoidAlgebra K G` satisfies the graded Leibniz rule along `deg`
 if `d (u * v) = d u * v + (-1)^i • (u * d v)` for all homogeneous `u ∈ A_i` and `v ∈ A_j`. -/
-def IsPaperGradedDerivation (deg : G →* Multiplicative ℤ)
+@[expose] def IsPaperGradedDerivation (deg : G →* Multiplicative ℤ)
     (d : MonoidAlgebra K G →ₗ[K] MonoidAlgebra K G) : Prop :=
   ∀ ⦃i j : ℤ⦄ ⦃u v : MonoidAlgebra K G⦄,
     u ∈ gradeByDeg K deg i → v ∈ gradeByDeg K deg j →
@@ -192,7 +196,7 @@ theorem isGradedDerivation_one_iff_isPaperGradedDerivation {deg : G →* Multipl
 variable (K) in
 /-- The `K`-submodule of `End_K(K[G])` consisting of operators satisfying
 `IsPaperGradedDerivation`. -/
-def paperGradedDerivationSubmodule (deg : G →* Multiplicative ℤ) :
+@[expose] def paperGradedDerivationSubmodule (deg : G →* Multiplicative ℤ) :
     Submodule K (MonoidAlgebra K G →ₗ[K] MonoidAlgebra K G) where
   carrier := { d | IsPaperGradedDerivation K deg d }
   zero_mem' {_ _ _ _} _ _ := by simp
@@ -204,7 +208,7 @@ def paperGradedDerivationSubmodule (deg : G →* Multiplicative ℤ) :
 
 theorem paperGradedDerivationSubmodule_def (deg : G →* Multiplicative ℤ) :
     (paperGradedDerivationSubmodule K deg : Set (MonoidAlgebra K G →ₗ[K] MonoidAlgebra K G)) =
-      { d | IsPaperGradedDerivation K deg d } := rfl
+      { d | IsPaperGradedDerivation K deg d } := by rfl
 
 @[simp, grind =] theorem mem_paperGradedDerivationSubmodule {deg : G →* Multiplicative ℤ}
     {d : MonoidAlgebra K G →ₗ[K] MonoidAlgebra K G} :
@@ -241,11 +245,11 @@ variable {K : Type*} [AddCommGroup K] {deg : G →* Multiplicative ℤ}
   rw [IsIso.hom_inv_id, χ.map_id] at h; exact eq_neg_of_add_eq_zero_left h.symm
 
 /-- Evaluation of `χ : GammaCharacter K deg` on `(u, v) ∈ ±G × ±G` via `gammaHomOfPair`. -/
-def evalPair (χ : GammaCharacter K deg) (u v : SignedGroup G) : K :=
+@[expose] def evalPair (χ : GammaCharacter K deg) (u v : SignedGroup G) : K :=
   χ.toFun (gammaHomOfPair deg u v)
 
 theorem evalPair_def (χ : GammaCharacter K deg) (u v : SignedGroup G) :
-    χ.evalPair u v = χ.toFun (gammaHomOfPair deg u v) := rfl
+    χ.evalPair u v = χ.toFun (gammaHomOfPair deg u v) := by rfl
 
 /-- Any morphism `f : a ⟶ b` in `Γ` evaluates under `χ` to `χ.evalPair f.val.1 f.val.2`. -/
 theorem toFun_eq_evalPair (χ : GammaCharacter K deg) {a b : GammaObj deg} (f : a ⟶ b) :
@@ -279,29 +283,29 @@ instance instAddCommGroup : AddCommGroup (GammaCharacter K deg) where
   zsmul_neg' _ _ := ext_evalPair fun _ _ ↦ SubNegMonoid.zsmul_neg' ..
 
 @[simp] theorem zero_toFun {a b : GammaObj deg} (f : a ⟶ b) :
-    (0 : GammaCharacter K deg).toFun f = 0 := rfl
+    (0 : GammaCharacter K deg).toFun f = 0 := by rfl
 @[simp] theorem add_toFun (χ₁ χ₂ : GammaCharacter K deg) {a b : GammaObj deg} (f : a ⟶ b) :
-    (χ₁ + χ₂).toFun f = χ₁.toFun f + χ₂.toFun f := rfl
+    (χ₁ + χ₂).toFun f = χ₁.toFun f + χ₂.toFun f := by rfl
 @[simp] theorem neg_toFun (χ : GammaCharacter K deg) {a b : GammaObj deg} (f : a ⟶ b) :
-    (-χ).toFun f = -χ.toFun f := rfl
+    (-χ).toFun f = -χ.toFun f := by rfl
 @[simp] theorem sub_toFun (χ₁ χ₂ : GammaCharacter K deg) {a b : GammaObj deg} (f : a ⟶ b) :
-    (χ₁ - χ₂).toFun f = χ₁.toFun f - χ₂.toFun f := rfl
+    (χ₁ - χ₂).toFun f = χ₁.toFun f - χ₂.toFun f := by rfl
 @[simp] theorem nsmul_toFun (n : ℕ) (χ : GammaCharacter K deg) {a b : GammaObj deg} (f : a ⟶ b) :
-    (n • χ).toFun f = n • χ.toFun f := rfl
+    (n • χ).toFun f = n • χ.toFun f := by rfl
 @[simp] theorem zsmul_toFun (n : ℤ) (χ : GammaCharacter K deg) {a b : GammaObj deg} (f : a ⟶ b) :
-    (n • χ).toFun f = n • χ.toFun f := rfl
+    (n • χ).toFun f = n • χ.toFun f := by rfl
 @[simp] theorem zero_evalPair (u v : SignedGroup G) :
-    (0 : GammaCharacter K deg).evalPair u v = 0 := rfl
+    (0 : GammaCharacter K deg).evalPair u v = 0 := by rfl
 @[simp] theorem add_evalPair (χ₁ χ₂ : GammaCharacter K deg) (u v : SignedGroup G) :
-    (χ₁ + χ₂).evalPair u v = χ₁.evalPair u v + χ₂.evalPair u v := rfl
+    (χ₁ + χ₂).evalPair u v = χ₁.evalPair u v + χ₂.evalPair u v := by rfl
 @[simp] theorem neg_evalPair (χ : GammaCharacter K deg) (u v : SignedGroup G) :
-    (-χ).evalPair u v = -χ.evalPair u v := rfl
+    (-χ).evalPair u v = -χ.evalPair u v := by rfl
 @[simp] theorem sub_evalPair (χ₁ χ₂ : GammaCharacter K deg) (u v : SignedGroup G) :
-    (χ₁ - χ₂).evalPair u v = χ₁.evalPair u v - χ₂.evalPair u v := rfl
+    (χ₁ - χ₂).evalPair u v = χ₁.evalPair u v - χ₂.evalPair u v := by rfl
 @[simp] theorem nsmul_evalPair (n : ℕ) (χ : GammaCharacter K deg) (u v : SignedGroup G) :
-    (n • χ).evalPair u v = n • χ.evalPair u v := rfl
+    (n • χ).evalPair u v = n • χ.evalPair u v := by rfl
 @[simp] theorem zsmul_evalPair (n : ℤ) (χ : GammaCharacter K deg) (u v : SignedGroup G) :
-    (n • χ).evalPair u v = n • χ.evalPair u v := rfl
+    (n • χ).evalPair u v = n • χ.evalPair u v := by rfl
 
 /-- Additivity of `evalPair` on composable pairs `(u₁, v₁)` and `(u₂, v₂)`. -/
 theorem evalPair_comp (χ : GammaCharacter K deg) {u₁ v₁ u₂ v₂ : SignedGroup G}
@@ -315,7 +319,7 @@ theorem evalPair_comp (χ : GammaCharacter K deg) {u₁ v₁ u₂ v₂ : SignedG
 
 /-- Construct a `GammaCharacter` from `F : SignedGroup G → SignedGroup G → K` satisfying the
 groupoid cocycle identity on composable pairs. -/
-def ofEvalPair (F : SignedGroup G → SignedGroup G → K)
+@[expose] def ofEvalPair (F : SignedGroup G → SignedGroup G → K)
     (hcomp : ∀ {u₁ v₁ u₂ v₂ : SignedGroup G}, signedTarget u₁ v₁ = signedSource deg u₂ v₂ →
       F (signedDegSign deg v₂ * v₂ * u₁) (v₂ * v₁) = F u₂ v₂ + F u₁ v₁) :
     GammaCharacter K deg where
@@ -325,7 +329,7 @@ def ofEvalPair (F : SignedGroup G → SignedGroup G → K)
 @[simp, grind =] theorem ofEvalPair_evalPair (F : SignedGroup G → SignedGroup G → K)
     {hcomp : ∀ {u₁ v₁ u₂ v₂ : SignedGroup G}, signedTarget u₁ v₁ = signedSource deg u₂ v₂ →
       F (signedDegSign deg v₂ * v₂ * u₁) (v₂ * v₁) = F u₂ v₂ + F u₁ v₁}
-    (u v : SignedGroup G) : (ofEvalPair F hcomp).evalPair u v = F u v := rfl
+    (u v : SignedGroup G) : (ofEvalPair F hcomp).evalPair u v = F u v := by rfl
 
 /-- When `K` is `2`-torsion-free (`NoZeroSMulDivisors ℤ K`), every character on `Γ` is invariant
 under simultaneous sign flip `(negSign u, negSign v)` via the order-`2` loop `(negSign b, neg 1)`.
@@ -334,7 +338,7 @@ theorem evalPair_negSign_both [NoZeroSMulDivisors ℤ K] (χ : GammaCharacter K 
     (u v : SignedGroup G) : χ.evalPair (negSign u) (negSign v) = χ.evalPair u v := by
   let b := signedTarget u v
   have hs1 : signedDegSign deg (neg (1 : G)) = 1 := Prod.ext (by simp) rfl
-  have hn1 : neg (1 : G) = negSign 1 := rfl
+  have hn1 : neg (1 : G) = negSign 1 := by rfl
   have ht : signedTarget (negSign b) (neg (1 : G)) = b := by
     change negSign b * (neg (1 : G))⁻¹ = b
     rw [hn1, negSign_inv, inv_one, mul_negSign_right, mul_one, negSign_negSign]
@@ -369,14 +373,14 @@ instance instModule : Module K (GammaCharacter K deg) where
   zero_smul _ := ext_evalPair fun _ _ ↦ zero_smul K _
 
 @[simp] theorem smul_toFun (r : K) (χ : GammaCharacter K deg) {a b : GammaObj deg} (f : a ⟶ b) :
-    (r • χ).toFun f = r • χ.toFun f := rfl
+    (r • χ).toFun f = r • χ.toFun f := by rfl
 @[simp] theorem smul_evalPair (r : K) (χ : GammaCharacter K deg) (u v : SignedGroup G) :
-    (r • χ).evalPair u v = r • χ.evalPair u v := rfl
+    (r • χ).evalPair u v = r • χ.evalPair u v := by rfl
 end Module
 end GammaCharacter
 
 /-- A character `χ` on `Γ` is locally finite if `{u ∈ ±G | χ(u, v) ≠ 0}` is finite for all `v`. -/
-def IsLocallyFiniteCharacter {K : Type*} [AddCommGroup K] {deg : G →* Multiplicative ℤ}
+@[expose] def IsLocallyFiniteCharacter {K : Type*} [AddCommGroup K] {deg : G →* Multiplicative ℤ}
     (χ : GammaCharacter K deg) : Prop :=
   ∀ v : SignedGroup G, Set.Finite { u : SignedGroup G | χ.evalPair u v ≠ 0 }
 
@@ -393,7 +397,7 @@ theorem IsLocallyFiniteCharacter.finite_pos {K : Type*} [AddCommGroup K]
 
 /-- A character `χ` on `Γ` is sign-alternating if `χ(-u, v) = -χ(u, v)` and `χ(u, -v) = -χ(u, v)`.
 -/
-def IsAltCharacter {K : Type*} [AddCommGroup K] {deg : G →* Multiplicative ℤ}
+@[expose] def IsAltCharacter {K : Type*} [AddCommGroup K] {deg : G →* Multiplicative ℤ}
     (χ : GammaCharacter K deg) : Prop :=
   ∀ u v : SignedGroup G,
     χ.evalPair (negSign u) v = -χ.evalPair u v ∧ χ.evalPair u (negSign v) = -χ.evalPair u v
@@ -416,16 +420,17 @@ corresponding to `paperGradedDerivationSubmodule K deg`. -/
 namespace LocallyFiniteAltCharacter
 variable {K : Type*} [CommRing K] {deg : G →* Multiplicative ℤ}
 
-theorem toGammaCharacter_injective : Function.Injective
-    (toGammaCharacter : LocallyFiniteAltCharacter K deg → GammaCharacter K deg) :=
+theorem toGammaCharacter_injective :
+    @Function.Injective (LocallyFiniteAltCharacter K deg) (GammaCharacter K deg)
+      toGammaCharacter :=
   fun _ _ h ↦ LocallyFiniteAltCharacter.ext (GammaCharacter.ext_iff.mp h)
 
 /-- Evaluation of a locally finite alternating character on a pair `(u, v) ∈ ±G × ±G`. -/
-def evalPair (χ : LocallyFiniteAltCharacter K deg) (u v : SignedGroup G) : K :=
+@[expose] def evalPair (χ : LocallyFiniteAltCharacter K deg) (u v : SignedGroup G) : K :=
   χ.toGammaCharacter.evalPair u v
 
 theorem evalPair_def (χ : LocallyFiniteAltCharacter K deg) (u v : SignedGroup G) :
-    χ.evalPair u v = χ.toGammaCharacter.evalPair u v := rfl
+    χ.evalPair u v = χ.toGammaCharacter.evalPair u v := by rfl
 
 @[ext] theorem ext_evalPair {χ₁ χ₂ : LocallyFiniteAltCharacter K deg}
     (h : ∀ u v : SignedGroup G, χ₁.evalPair u v = χ₂.evalPair u v) : χ₁ = χ₂ :=
@@ -528,15 +533,15 @@ instance instModule : Module K (LocallyFiniteAltCharacter K deg) where
   zero_smul _ := toGammaCharacter_injective (zero_smul K _)
 
 @[simp] theorem zero_evalPair (u v : SignedGroup G) :
-    (0 : LocallyFiniteAltCharacter K deg).evalPair u v = 0 := rfl
+    (0 : LocallyFiniteAltCharacter K deg).evalPair u v = 0 := by rfl
 @[simp] theorem add_evalPair (χ₁ χ₂ : LocallyFiniteAltCharacter K deg) (u v : SignedGroup G) :
-    (χ₁ + χ₂).evalPair u v = χ₁.evalPair u v + χ₂.evalPair u v := rfl
+    (χ₁ + χ₂).evalPair u v = χ₁.evalPair u v + χ₂.evalPair u v := by rfl
 @[simp] theorem neg_evalPair (χ : LocallyFiniteAltCharacter K deg) (u v : SignedGroup G) :
-    (-χ).evalPair u v = -χ.evalPair u v := rfl
+    (-χ).evalPair u v = -χ.evalPair u v := by rfl
 @[simp] theorem sub_evalPair (χ₁ χ₂ : LocallyFiniteAltCharacter K deg) (u v : SignedGroup G) :
-    (χ₁ - χ₂).evalPair u v = χ₁.evalPair u v - χ₂.evalPair u v := rfl
+    (χ₁ - χ₂).evalPair u v = χ₁.evalPair u v - χ₂.evalPair u v := by rfl
 @[simp] theorem smul_evalPair (r : K) (χ : LocallyFiniteAltCharacter K deg)
-    (u v : SignedGroup G) : (r • χ).evalPair u v = r • χ.evalPair u v := rfl
+    (u v : SignedGroup G) : (r • χ).evalPair u v = r • χ.evalPair u v := by rfl
 end LocallyFiniteAltCharacter
 end Characters
 
@@ -589,7 +594,7 @@ noncomputable def charOfDerivation {deg : G →* Multiplicative ℤ}
 
 @[simp, grind =] theorem charOfDerivation_evalPair {deg : G →* Multiplicative ℤ}
     (d : paperGradedDerivationSubmodule K deg) (u v : SignedGroup G) :
-    (charOfDerivation d).evalPair u v = (u.1 * v.1) • (d.1 (single v.2 1)).coeff u.2 := rfl
+    (charOfDerivation d).evalPair u v = (u.1 * v.1) • (d.1 (single v.2 1)).coeff u.2 := by rfl
 
 theorem charOfDerivation_evalPair_pos {deg : G →* Multiplicative ℤ}
     (d : paperGradedDerivationSubmodule K deg) (h g : G) :
@@ -610,7 +615,7 @@ private lemma coeff_elemOfChar {deg : G →* Multiplicative ℤ}
 
 /-- Graded derivation `d_χ` associated to a locally finite alternating character `χ`, sending each
 group basis element `single g 1` to `∑ᶠ h : G, single h (χ(pos h, pos g))`. -/
-@[no_expose] noncomputable def derivationOfCharacter {deg : G →* Multiplicative ℤ}
+noncomputable def derivationOfCharacter {deg : G →* Multiplicative ℤ}
     (χ : LocallyFiniteAltCharacter K deg) : paperGradedDerivationSubmodule K deg :=
   ⟨(MonoidAlgebra.basis G K).constr K (elemOfChar χ),
     isPaperGradedDerivation_iff_single.mpr fun g₂ g₁ ↦ by
@@ -661,10 +666,10 @@ noncomputable def derivationEquivCharacter (deg : G →* Multiplicative ℤ) :
 
 @[simp] theorem derivationEquivCharacter_apply (deg : G →* Multiplicative ℤ)
     (d : paperGradedDerivationSubmodule K deg) :
-    derivationEquivCharacter K deg d = charOfDerivation d := rfl
+    derivationEquivCharacter K deg d = charOfDerivation d := by rfl
 @[simp] theorem derivationEquivCharacter_symm_apply (deg : G →* Multiplicative ℤ)
     (χ : LocallyFiniteAltCharacter K deg) :
-    (derivationEquivCharacter K deg).symm χ = derivationOfCharacter χ := rfl
+    (derivationEquivCharacter K deg).symm χ = derivationOfCharacter χ := by rfl
 
 /-- Evaluation of any graded derivation `d` on `single g 1` via its character `χ`, expressed in the
 shifted form `(-1)^{|g|} • (single g 1 * ∑ᶠ t : G, single t (χ((-1)^{|g|}, g * t), pos g))`. -/
@@ -723,8 +728,11 @@ theorem coboundaryGammaChar_evalPair [DecidableEq (SignedGroup G)] (deg : G →*
     (coboundaryGammaChar K deg a).evalPair u v =
       (if signedTarget u v = a then (1 : K) else 0) -
         (if signedSource deg u v = a then (1 : K) else 0) := by
-  dsimp only [coboundaryGammaChar, GammaCharacter.ofEvalPair_evalPair]
-  split_ifs <;> rfl
+  unfold coboundaryGammaChar
+  dsimp only [GammaCharacter.evalPair, GammaCharacter.ofEvalPair]
+  rw [gammaHomOfPair_val]
+  by_cases h1 : signedTarget u v = a <;> by_cases h2 : signedSource deg u v = a <;>
+    simp [h1, h2]
 
 /-- Every coboundary character `coboundaryGammaChar K deg a` is locally finite on any group `G`. -/
 theorem isLocallyFiniteCharacter_coboundaryGammaChar (deg : G →* Multiplicative ℤ)
@@ -808,7 +816,7 @@ theorem charBracket_def {deg : G →* Multiplicative ℤ}
     (χ₁ χ₂ : LocallyFiniteAltCharacter K deg) (u v : SignedGroup G) :
     charBracket χ₁ χ₂ u v = (u.1 * v.1) • ∑ᶠ h : G,
       (χ₁.evalPair (pos u.2) (pos h) * χ₂.evalPair (pos h) (pos v.2) -
-        χ₂.evalPair (pos u.2) (pos h) * χ₁.evalPair (pos h) (pos v.2)) := rfl
+        χ₂.evalPair (pos u.2) (pos h) * χ₁.evalPair (pos h) (pos v.2)) := by rfl
 
 @[simp, grind =] theorem charBracket_pos_pos {deg : G →* Multiplicative ℤ}
     (χ₁ χ₂ : LocallyFiniteAltCharacter K deg) (a g : G) :
@@ -883,7 +891,7 @@ theorem commutator_mem_paperGradedDerivationSubmodule_of_even {deg : G →* Mult
 variable (K) in
 /-- `LieSubalgebra` of `Module.End K (MonoidAlgebra K G)` formed by paper graded derivations when
 all group elements have even degree. -/
-def paperGradedDerivationLieSubalgebra (deg : G →* Multiplicative ℤ)
+@[expose] def paperGradedDerivationLieSubalgebra (deg : G →* Multiplicative ℤ)
     (heven : ∀ g : G, Even (degVal deg g)) :
     LieSubalgebra K (Module.End K (MonoidAlgebra K G)) :=
   { paperGradedDerivationSubmodule K deg with
@@ -953,11 +961,12 @@ instance instModule : Module K (EvenAltCharacter K deg heven) where
   add_smul _ _ _ := EvenAltCharacter.ext (add_smul ..)
   zero_smul _ := EvenAltCharacter.ext (zero_smul K _)
 
-@[simp] theorem zero_val : (0 : EvenAltCharacter K deg heven).val = 0 := rfl
-@[simp] theorem add_val (x y : EvenAltCharacter K deg heven) : (x + y).val = x.val + y.val := rfl
-@[simp] theorem neg_val (x : EvenAltCharacter K deg heven) : (-x).val = -x.val := rfl
-@[simp] theorem sub_val (x y : EvenAltCharacter K deg heven) : (x - y).val = x.val - y.val := rfl
-@[simp] theorem smul_val (r : K) (x : EvenAltCharacter K deg heven) : (r • x).val = r • x.val := rfl
+@[simp] theorem zero_val : (0 : EvenAltCharacter K deg heven).val = 0 := by rfl
+@[simp] theorem add_val (x y : EvenAltCharacter K deg heven) : (x + y).val = x.val + y.val := by rfl
+@[simp] theorem neg_val (x : EvenAltCharacter K deg heven) : (-x).val = -x.val := by rfl
+@[simp] theorem sub_val (x y : EvenAltCharacter K deg heven) : (x - y).val = x.val - y.val := by rfl
+@[simp] theorem smul_val (r : K) (x : EvenAltCharacter K deg heven) :
+    (r • x).val = r • x.val := by rfl
 
 /-- Lie bracket `{χ₁, χ₂}` on `EvenAltCharacter K deg heven`. -/
 noncomputable instance instBracket : Bracket (EvenAltCharacter K deg heven)
@@ -965,7 +974,7 @@ noncomputable instance instBracket : Bracket (EvenAltCharacter K deg heven)
   bracket x y := ⟨charBracketCharacter heven x.val y.val⟩
 
 @[simp] theorem bracket_val (x y : EvenAltCharacter K deg heven) :
-    ⁅x, y⁆.val = charBracketCharacter heven x.val y.val := rfl
+    ⁅x, y⁆.val = charBracketCharacter heven x.val y.val := by rfl
 
 private noncomputable def toLieSubalg (x : EvenAltCharacter K deg heven) :
     paperGradedDerivationLieSubalgebra K deg heven :=
@@ -1042,7 +1051,7 @@ noncomputable def derivationLieEquivCharacter
 
 @[simp] theorem derivationLieEquivCharacter_apply_val (deg : G →* Multiplicative ℤ)
     (heven : ∀ g : G, Even (degVal deg g)) (d : paperGradedDerivationLieSubalgebra K deg heven) :
-    (derivationLieEquivCharacter K deg heven d).val = charOfDerivation ⟨d.1, d.2⟩ := rfl
+    (derivationLieEquivCharacter K deg heven d).val = charOfDerivation ⟨d.1, d.2⟩ := by rfl
 
 variable (K) in
 /-- **Odd-degree counterexample to ordinary commutator closure**: on the finitely generated group
@@ -1127,6 +1136,40 @@ theorem commutator_not_isPaperGradedDerivation_witness [CharZero K] :
   have hfour : ((4 : ℕ) : K) = 0 := by
     rw [show ((4 : ℕ) : K) = 4 from by norm_num]; linear_combination hcoeff
   exact (Nat.cast_ne_zero.mpr (by decide : 4 ≠ 0)) hfour
+
+/-- The counterexample group `Equiv.Perm (Fin 3) × Multiplicative ℤ` is finitely generated. -/
+theorem group_fg_perm3_prod_int : Group.FG (Equiv.Perm (Fin 3) × Multiplicative ℤ) := by
+  classical
+  let S : Finset (Equiv.Perm (Fin 3) × Multiplicative ℤ) :=
+    insert (1, Multiplicative.ofAdd (1 : ℤ))
+      (Finset.univ.image fun σ : Equiv.Perm (Fin 3) ↦ (σ, (1 : Multiplicative ℤ)))
+  refine Group.fg_iff.mpr ⟨(S : Set _), eq_top_iff.mpr fun p _ ↦ ?_, S.finite_toSet⟩
+  let H := Subgroup.closure (S : Set (Equiv.Perm (Fin 3) × Multiplicative ℤ))
+  have hp1 : (p.1, (1 : Multiplicative ℤ)) ∈ H := Subgroup.subset_closure <|
+    Finset.mem_coe.mpr (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ (Finset.mem_univ p.1)))
+  have hz : ((1 : Equiv.Perm (Fin 3)), Multiplicative.ofAdd (1 : ℤ)) ∈ H :=
+    Subgroup.subset_closure <| Finset.mem_coe.mpr (Finset.mem_insert_self _ _)
+  have hp2 : ((1 : Equiv.Perm (Fin 3)), p.2) ∈ H := by
+    rw [show ((1 : Equiv.Perm (Fin 3)), p.2) =
+        ((1 : Equiv.Perm (Fin 3)), Multiplicative.ofAdd (1 : ℤ)) ^ Multiplicative.toAdd p.2 from
+      Prod.ext (by simp) (by
+        change p.2 = (Multiplicative.ofAdd (1 : ℤ)) ^ Multiplicative.toAdd p.2
+        rw [← ofAdd_zsmul, smul_eq_mul, mul_one, ofAdd_toAdd])]
+    exact H.zpow_mem hz _
+  rw [show p = (p.1, (1 : Multiplicative ℤ)) * ((1 : Equiv.Perm (Fin 3)), p.2) from
+    Prod.ext (mul_one p.1).symm (one_mul p.2).symm]
+  exact H.mul_mem hp1 hp2
+
+variable (K) in
+/-- Standing-assumption-explicit odd-degree counterexample to ordinary commutator closure on a
+finitely generated group (`Group.FG G`). -/
+theorem commutator_not_isPaperGradedDerivation_on_fg_group [CharZero K] :
+    ∃ (G : Type) (_ : Group G) (_ : Group.FG G) (deg : G →* Multiplicative ℤ)
+      (d₁ d₂ : paperGradedDerivationSubmodule K deg),
+      ¬ IsPaperGradedDerivation K deg (d₁.1 ∘ₗ d₂.1 - d₂.1 ∘ₗ d₁.1) := by
+  obtain ⟨d₁, d₂, h⟩ := commutator_not_isPaperGradedDerivation_witness K
+  exact ⟨Equiv.Perm (Fin 3) × Multiplicative ℤ, inferInstance, group_fg_perm3_prod_int,
+    MonoidHom.snd _ _, d₁, d₂, h⟩
 
 end CharacterBracket
 end Papers.arxiv_2503_21784

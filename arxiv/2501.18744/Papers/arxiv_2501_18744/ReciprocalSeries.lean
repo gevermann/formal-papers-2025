@@ -42,10 +42,10 @@ partition sum at degree $n$ to a convolution with reciprocal partition sums.
 Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 *"On the $q$-factorization of power series"* (arXiv:2501.18744v2),
 `PowerSeriesFactorizations-Revision-2.tex`:
-- Lemma `\ref{lem}` (Lemma 4.1): `lemma_four_one`, `lemma_four_one_toFinset`,
+- Lemma 4.1 (lines 264–273): `lemma_four_one`, `lemma_four_one_toFinset`,
   `mul_logPartitionCoeff_eq_sum_recip`.
 - Reciprocal power series representation (`[ss22, p. 3, Lemma 1]`, cited in the proof of
-  Theorem `\ref{thm2}` and in Section 5): `recipPartitionCoeff`,
+  Theorem 1.2 and in Section 5): `recipPartitionCoeff`,
   `mk_recipPartitionCoeff_mul_qFactorSeries`, `mk_recipPartitionCoeff_eq_inv`,
   `coeff_inv_qFactorSeries`, `coeff_inv_mk_eq_recipPartitionCoeff`.
 
@@ -54,7 +54,7 @@ Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_18744
 
@@ -160,7 +160,7 @@ $$\sum_{\lambda \vdash k}
 {\prod_{i=1}^k m_i(\lambda)!}.$$
 Never inspects `r 0` (agrees with the true reciprocal Taylor series whenever $K$ has
 characteristic zero). -/
-noncomputable def recipPartitionCoeff {K : Type*} [Field K] (r : ℕ → K) (k : ℕ) : K :=
+@[expose] noncomputable def recipPartitionCoeff {K : Type*} [Field K] (r : ℕ → K) (k : ℕ) : K :=
   ∑ p : k.Partition,
     ((-1 : K) ^ p.parts.card * (p.parts.card.factorial : K) *
       ∏ i ∈ Finset.Icc 1 k, r i ^ p.parts.count i) /
@@ -429,7 +429,7 @@ Because natural-number subtraction gives `0 - 1 = 0`, `logPartitionCoeff r 0 = 1
 with `[X^d] log (qFactorSeries r)` for all $d \ge 1$, while `(d : K) * logPartitionCoeff r d`
 matches $d \cdot [X^d] \log(\mathrm{qFactorSeries}\; r)$ for every $d \in \mathbb{N}$. Never
 inspects `r 0`. -/
-noncomputable def logPartitionCoeff {K : Type*} [Field K] (r : ℕ → K) (d : ℕ) : K :=
+@[expose] noncomputable def logPartitionCoeff {K : Type*} [Field K] (r : ℕ → K) (d : ℕ) : K :=
   ∑ p : d.Partition,
     ((-1 : K) ^ (p.parts.card - 1) * ((p.parts.card - 1).factorial : K) *
       ∏ i ∈ Finset.Icc 1 d, r i ^ p.parts.count i) /

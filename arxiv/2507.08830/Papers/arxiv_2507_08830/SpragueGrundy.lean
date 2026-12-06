@@ -98,7 +98,7 @@ Proposition 4.3 multi-heap induction step. Concrete `p = 5` evaluators, countere
 
 namespace Papers.arxiv_2507_08830
 
-@[expose] public section
+public section
 
 open Function
 
@@ -106,7 +106,7 @@ open Function
 
 /-- Literal minimum excluded value over `{0, ..., p - 1}` as stated in Theorem 4.1 of the paper,
 returning `0` if `Finset.range p ⊆ S`. -/
-def mexP (p : ℕ) (S : Finset ℕ) : ℕ :=
+@[expose] def mexP (p : ℕ) (S : Finset ℕ) : ℕ :=
   if h : (Finset.range p \ S).Nonempty then (Finset.range p \ S).min' h else 0
 
 /-- Definitional unfolding of `mexP`. -/
@@ -237,7 +237,7 @@ theorem not_isPPosition_iff_mumberLiteralCompound_eq_one :
 
 /-- Nonzero-residue minimum excluded value over `{1, ..., p - 1}`, returning `0` if
 `Finset.Ico 1 p ⊆ S`. -/
-def mexPNZ (p : ℕ) (S : Finset ℕ) : ℕ :=
+@[expose] def mexPNZ (p : ℕ) (S : Finset ℕ) : ℕ :=
   if h : (Finset.Ico 1 p \ S).Nonempty then (Finset.Ico 1 p \ S).min' h else 0
 
 /-- Definitional unfolding of `mexPNZ`. -/
@@ -434,7 +434,7 @@ theorem val_injective (p : ℕ) : Function.Injective (fun h : SingleHeap p ↦ h
   fun _ _ heq ↦ SingleHeap.ext heq
 
 /-- Embedding a single heap `h` as a singleton `MuMPos p`. -/
-def toMuMPos {p : ℕ} (h : SingleHeap p) : MuMPos p :=
+@[expose] def toMuMPos {p : ℕ} (h : SingleHeap p) : MuMPos p :=
   ⟨{h.1}, isValidMuMPos_singleton.mpr h.2⟩
 
 /-- Definitional unfolding of `SingleHeap.toMuMPos`. -/
@@ -449,7 +449,7 @@ end SingleHeap
 
 /-- The single-heap MuM game digraph for modulus `p`, where `h → h'` iff `h' = h - r` for some
 `1 ≤ r < p` with `r < h`. -/
-def singleHeapMuMDigraph (p : ℕ) : Digraph (SingleHeap p) where
+@[expose] def singleHeapMuMDigraph (p : ℕ) : Digraph (SingleHeap p) where
   Adj h h' := ∃ r : ℕ, 1 ≤ r ∧ r < p ∧ r < h.1 ∧ h'.1 = h.1 - r
 
 /-- Adjacency characterization for `singleHeapMuMDigraph`. -/
@@ -932,6 +932,10 @@ theorem isPPosition_mumCompoundDigraph_cartSum_iff (p : ℕ) [Fact p.Prime] (H�
     (hwfH := mumCompoundDigraph_wellFounded_flip p)
     (hfinH := mumCompoundDigraph_isOutLocallyFinite p)
     H₁ H₂
+
+attribute [nolint defsWithUnderscore]
+  mexP mumberLiteral mumberLiteralCompound mexPNZ mumber mumberCompound
+  SingleHeap.val instInhabitedSingleHeap SingleHeap.toMuMPos singleHeapMuMDigraph
 
 end
 

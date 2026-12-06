@@ -33,7 +33,7 @@ Deep Unrolled Douglas-Rachford Splitting* (`arXiv:2508.11869v1`):
    contraction $\rho = \sqrt{1 - 2 c_1 (1 - c_2) / L_{\mathrm{op}}^2} \in [0, 1)$.
 3. **Inexact DR form & conditional resolvent-error summability (`main.tex:908-918, 995-1018`)**:
    resolvent residual $\epsilon^k = \tilde{u}^{k+1} - (I + M)^{-1}(w^k - q)$, rewriting
-   Algorithm 2 in Corollary 1's inexact DR form, and proving $\sum_k \|\epsilon^k\| < \infty$
+   Algorithm 2 in Corollary 5's inexact DR form, and proving $\sum_k \|\epsilon^k\| < \infty$
    under residual contraction and summable shadow increments $\sum_k \|w^{k+1} - w^k\| < \infty$.
 
 ## Main declarations
@@ -48,7 +48,7 @@ Deep Unrolled Douglas-Rachford Splitting* (`arXiv:2508.11869v1`):
 
 ## Source correspondence
 
-- `main.tex`, Appendix A (`\label{eq:line_search1}`, lines 908–1018).
+- `main.tex`, Appendix A (`eq:line_search1`, lines 908–1018).
 
 ## Formalization Notes
 
@@ -71,7 +71,8 @@ section WolfeAndErrors
 /-- The weak Wolfe line-search conditions (`eq:line_search1` and `eq:line_search2`,
 `main.tex:925-933`) at iterate $\tilde{u}$ with step size $\eta > 0$ and parameters
 $0 < c_1 < c_2 < 1$. -/
-@[expose] def SatisfiesWolfeConditions {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore]
+def SatisfiesWolfeConditions {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (w uTilde : EuclideanSpace ℝ (Fin n ⊕ Fin m))
     (c₁ c₂ η : ℝ) : Prop :=
@@ -278,7 +279,7 @@ theorem wolfe_leastSquares_residual_contraction {n m : ℕ} {P : Matrix (Fin n) 
 
 /-- Inexact resolvent residual $\epsilon^k = \tilde{u}^{k+1} - (I + M)^{-1}(w^k - q)$
 for an initial state `st₀` (`main.tex:908` & `997`). -/
-@[expose] noncomputable def drgdResolventErrorFrom {n m : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdResolventErrorFrom {n m : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
     (η : ℕ → ℝ) (st₀ : DRGDState n m) (k : ℕ) : EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
@@ -295,7 +296,7 @@ theorem drgdResolventErrorFrom_apply {n m : ℕ}
         invIdAddKktLinOp P A ((drgdSeqFrom P A c b η st₀ k).w - kktVec c b) := rfl
 
 /-- Inexact resolvent residual from zero initial state (`drgdInitState`). -/
-@[expose] noncomputable def drgdResolventError {n m : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdResolventError {n m : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
     (η : ℕ → ℝ) (k : ℕ) : EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
@@ -309,7 +310,7 @@ theorem drgdResolventError_def {n m : ℕ}
     drgdResolventError P A c b η k =
       drgdResolventErrorFrom P A c b η (drgdInitState n m) k := rfl
 
-/-- Rewriting Algorithm 2 from `st₀` in Corollary 1's inexact DR form (`main.tex:912-917`). -/
+/-- Rewriting Algorithm 2 from `st₀` in Corollary 5's inexact DR form (`main.tex:912-917`). -/
 theorem drgdSeqFrom_w_succ_eq_inexactDR {n m : ℕ} {P : Matrix (Fin n) (Fin n) ℝ}
     (hP : P.PosSemidef) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialiang He, Jintao Luo, Shuguo Zhang,
-   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399,
+   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399v1,
    https://arxiv.org/abs/2510.17399. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.MetricSpace.Polish
 # Proof of Mathias' Conjecture, Silver's Theorem, and Mathias' Analytic Theorem
 
 This module formalizes Section 2 and the classical analytic consequences from Section 1 of
-`arXiv:2510.17399` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+`arXiv:2510.17399v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Disjointification of a sequence in a MAD family** (`disjointifySeq`): given an injective
    sequence `A : ℕ → Descriptive.InfSubNat` with pairwise finite intersections, replacing each
@@ -638,5 +638,7 @@ theorem exists_madFamily_not_analytic :
     ∃ 𝒜 : Set Descriptive.InfSubNat, IsMadFamily 𝒜 ∧ ¬ MeasureTheory.AnalyticSet 𝒜 := by
   obtain ⟨𝒜, h𝒜⟩ := exists_isMadFamily
   exact ⟨𝒜, h𝒜, no_analytic_madFamily 𝒜 h𝒜⟩
+
+attribute [nolint defsWithUnderscore] disjointifySeq pSet tildeMap
 
 end Papers.arxiv_2510_17399

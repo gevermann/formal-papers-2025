@@ -101,13 +101,14 @@ $\mu \in \mathcal{P}_2(E)$ and $\int_E \langle x, y \rangle^2 \, d\mu(y) \le B \
 for all $x \in E$. -/
 def IsBesselProbMeasure (B : ℝ) (μ : Measure E) : Prop :=
   IsProbabilityMeasure μ ∧ TauCeti.HasFiniteMoment 2 μ ∧ 0 ≤ B ∧
-    ∀ x : E, ∫ y, ⟪x, y⟫_ℝ ^ 2 ∂μ ≤ B * ‖x‖ ^ 2
+    ∀ x : E, Integrable (fun y : E ↦ ⟪x, y⟫_ℝ ^ 2) μ ∧ ∫ y, ⟪x, y⟫_ℝ ^ 2 ∂μ ≤ B * ‖x‖ ^ 2
 
 /-- Definitional equation for `IsBesselProbMeasure`. -/
 theorem isBesselProbMeasure_def (B : ℝ) (μ : Measure E) :
     IsBesselProbMeasure B μ =
       (IsProbabilityMeasure μ ∧ TauCeti.HasFiniteMoment 2 μ ∧ 0 ≤ B ∧
-        ∀ x : E, ∫ y, ⟪x, y⟫_ℝ ^ 2 ∂μ ≤ B * ‖x‖ ^ 2) := by
+        ∀ x : E, Integrable (fun y : E ↦ ⟪x, y⟫_ℝ ^ 2) μ ∧
+          ∫ y, ⟪x, y⟫_ℝ ^ 2 ∂μ ≤ B * ‖x‖ ^ 2) := by
   rfl
 
 /-- Unfolding characterization of `IsBesselProbMeasure`. -/
@@ -115,7 +116,8 @@ theorem isBesselProbMeasure_def (B : ℝ) (μ : Measure E) :
 theorem isBesselProbMeasure_iff (B : ℝ) (μ : Measure E) :
     IsBesselProbMeasure B μ ↔
       IsProbabilityMeasure μ ∧ TauCeti.HasFiniteMoment 2 μ ∧ 0 ≤ B ∧
-        ∀ x : E, ∫ y, ⟪x, y⟫_ℝ ^ 2 ∂μ ≤ B * ‖x‖ ^ 2 := by
+        ∀ x : E, Integrable (fun y : E ↦ ⟪x, y⟫_ℝ ^ 2) μ ∧
+          ∫ y, ⟪x, y⟫_ℝ ^ 2 ∂μ ≤ B * ‖x‖ ^ 2 := by
   rfl
 
 theorem IsBesselProbMeasure.isProbabilityMeasure {B : ℝ} {μ : Measure E}
@@ -130,14 +132,24 @@ theorem IsBesselProbMeasure.bound_nonneg {B : ℝ} {μ : Measure E}
     (h : IsBesselProbMeasure B μ) : 0 ≤ B :=
   h.2.2.1
 
+theorem IsBesselProbMeasure.integrable_inner_sq {B : ℝ} {μ : Measure E}
+    (h : IsBesselProbMeasure B μ) (x : E) :
+    Integrable (fun y : E ↦ ⟪x, y⟫_ℝ ^ 2) μ :=
+  (h.2.2.2 x).1
+
 theorem IsBesselProbMeasure.upper_bound {B : ℝ} {μ : Measure E}
     (h : IsBesselProbMeasure B μ) (x : E) :
     ∫ y, ⟪x, y⟫_ℝ ^ 2 ∂μ ≤ B * ‖x‖ ^ 2 :=
-  h.2.2.2 x
+  (h.2.2.2 x).2
 
 theorem HasProbFrameBounds.isBesselProbMeasure {A B : ℝ} {μ : Measure E}
-    (h : HasProbFrameBounds A B μ) : IsBesselProbMeasure B μ :=
-  ⟨h.isProbabilityMeasure, h.hasFiniteMoment, h.upper_pos.le, fun x ↦ h.upper_bound x⟩
+    (h : HasProbFrameBounds A B μ) : IsBesselProbMeasure B μ := by
+  refine ⟨h.isProbabilityMeasure, h.hasFiniteMoment, h.upper_pos.le, fun x ↦ ⟨?_, h.upper_bound x⟩⟩
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp
+  · refine Integrable.of_integral_ne_zero (ne_of_gt ?_)
+    have hpos : 0 < A * ‖x‖ ^ 2 := mul_pos h.lower_pos (sq_pos_of_pos (norm_pos_iff.mpr hx))
+    exact hpos.trans_le (h.lower_bound x)
 
 /-- Any probability measure with finite second moment satisfies the Bessel upper inequality
 with bound $M_2(\mu)$. -/
@@ -163,7 +175,8 @@ $M_2(\mu)$. -/
 theorem isBesselProbMeasure_secondMoment [BorelSpace E]
     {μ : Measure E} [IsProbabilityMeasure μ] (hμ : TauCeti.HasFiniteMoment 2 μ) :
     IsBesselProbMeasure (secondMoment μ) μ :=
-  ⟨inferInstance, hμ, secondMoment_nonneg μ, integral_inner_sq_le_secondMoment_mul hμ⟩
+  ⟨inferInstance, hμ, secondMoment_nonneg μ,
+    fun x ↦ ⟨integrable_inner_sq hμ x, integral_inner_sq_le_secondMoment_mul hμ x⟩⟩
 
 /-- A pair $(A, B)$ consists of **optimal probabilistic frame bounds** for $\mu$ if $(A, B)$ are
 frame bounds for $\mu$ and every other pair of frame bounds $(A', B')$ satisfies

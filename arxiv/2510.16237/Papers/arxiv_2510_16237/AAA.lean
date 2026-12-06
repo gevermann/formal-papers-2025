@@ -25,24 +25,24 @@ import Mathlib.Topology.Order.Compact
 /-!
 # The AAA Rational Approximation Algorithm
 
-Formalization of Sections 2, 4, 5, and 30 of `p.tex`
+Formalization of Sections 2, 4, 5, and 32 of `p.tex`
 (*Applications of AAA rational approximation*, Yuji Nakatsukasa and Lloyd N. Trefethen):
 
-1. **Exact-arithmetic AAA algorithm and convergence (`\label{sec:AAA}`, Theorem 2.1)**:
+1. **Exact-arithmetic AAA algorithm and convergence (Section 2, Theorem 2.1)**:
    discrete `ℓ∞` error `maxSampleError` and norm `maxSampleNorm`, support/remainder indexing,
    exact AAA states `IsAAAState` and greedy sequences `IsAAAGreedySeq`, existence of greedy
    sequences `exists_aaa_greedy_seq`, exact-arithmetic convergence `aaa_exact_convergence`, and
    the half-way `n = ⌊m/2⌋` Loewner nullvector interpolation theorem
    `aaa_halfway_exact_interpolation`.
-2. **Generalized arrowhead eigenvalue pencil (`\label{sec:poles}`, `\label{ch2-gep}`)**:
+2. **Generalized arrowhead eigenvalue pencil (Section 4, Eq. (8))**:
    spectral characterizations `poles_iff_arrowhead_det_zero` and `zeros_iff_arrowhead_det_zero` of
    zeros of the barycentric denominator and numerator, together with the explicit eigenvector
    verification `arrowhead_eigenvector_mulVec_eq`.
-3. **Schneider--Werner barycentric derivative formulas (`\label{sec:diff}`)**:
+3. **Schneider--Werner barycentric derivative formulas (Section 5)**:
    complex differentiability and exact derivative formulas away from support points
-   (`barycentric_deriv_off_support`, `\label{diff-baryrep1}`) and at support points
-   (`barycentric_deriv_at_support`, `\label{diff-baryrepsupp}`).
-4. **Ill-posedness of best type `(1, 1)` approximation with `r(∞) = 0` (`\label{sec:mn}`)**:
+   (`barycentric_deriv_off_support`, Eq. (14)) and at support points
+   (`barycentric_deriv_at_support`, Eq. (15)).
+4. **Ill-posedness of best type `(1, 1)` approximation with `r(∞) = 0` (Section 32)**:
    the test function `mnTestFun x = 2 * x * Real.exp (1 - x)`, its range and `ℓ∞` error `1`
    against the constant `1` (`mnTestFun_range_bounds`, `const_one_error_eq_one`), strict lower
    bound `> 1` for every pole-free type `(0, 1)` approximant (`type01_approx_error_gt_one`), and
@@ -91,22 +91,23 @@ In `p.tex`:
   `arrowhead_eigenvector_mulVec_eq`.
 * Section 5 (`p.tex:1265–1310`):
   `barycentric_deriv_off_support`, `barycentric_deriv_at_support`.
-* Type `(m, n)` rational approximation (`p.tex:6932–6949`):
+* Section 32, Type `(m, n)` rational approximation (`p.tex:6932–6949`):
   `mnTestFun`, `mnTestFun_range_bounds`, `const_one_error_eq_one`,
   `type01_approx_error_gt_one`, `exists_type01_approx_error_lt`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 
 namespace Papers.arxiv_2510_16237.AAA
 
-/-! ### Section 1: Discrete Error Norms and Exact-Arithmetic AAA Iteration (`\label{sec:AAA}`) -/
+/-! ### Section 1: Discrete Error Norms and Exact-Arithmetic AAA Iteration (Section 2) -/
 
 section AAAAlgorithm
 
 /-- Discrete `ℓ∞` approximation error `max_i ‖r(Z i) - F i‖` on a nonempty sample set (`0 < m`). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxSampleError {m : ℕ} (hm : 0 < m) (Z F : Fin m → ℂ) (r : ℂ → ℂ) : ℝ :=
   Finset.univ.sup' (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hm)) fun i ↦
     ‖r (Z i) - F i‖
@@ -115,9 +116,11 @@ noncomputable def maxSampleError {m : ℕ} (hm : 0 < m) (Z F : Fin m → ℂ) (r
 theorem maxSampleError_def {m : ℕ} (hm : 0 < m) (Z F : Fin m → ℂ) (r : ℂ → ℂ) :
     maxSampleError hm Z F r =
       Finset.univ.sup' (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hm)) fun i ↦
-        ‖r (Z i) - F i‖ := rfl
+        ‖r (Z i) - F i‖ := by
+  unfold maxSampleError; rfl
 
 /-- Discrete `ℓ∞` norm `max_i ‖F i‖` of a nonempty sample value vector (`0 < m`). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxSampleNorm {m : ℕ} (hm : 0 < m) (F : Fin m → ℂ) : ℝ :=
   Finset.univ.sup' (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hm)) fun i ↦ ‖F i‖
 
@@ -125,7 +128,8 @@ noncomputable def maxSampleNorm {m : ℕ} (hm : 0 < m) (F : Fin m → ℂ) : ℝ
 theorem maxSampleNorm_def {m : ℕ} (hm : 0 < m) (F : Fin m → ℂ) :
     maxSampleNorm hm F =
       Finset.univ.sup' (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hm)) fun i ↦
-        ‖F i‖ := rfl
+        ‖F i‖ := by
+  unfold maxSampleNorm; rfl
 
 /-- Pointwise sample error is bounded above by `maxSampleError`. -/
 theorem le_maxSampleError {m : ℕ} (hm : 0 < m) (Z F : Fin m → ℂ) (r : ℂ → ℂ) (i : Fin m) :
@@ -165,10 +169,12 @@ theorem maxSampleNorm_pos_of_ne_zero {m : ℕ} (hm : 0 < m) {F : Fin m → ℂ} 
   exact (norm_pos_iff.mpr hi).trans_le (le_maxSampleNorm hm F i)
 
 /-- Arithmetic mean `(∑ i, F i) / m` of the sample values `F`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sampleMean {m : ℕ} (F : Fin m → ℂ) : ℂ :=
   (∑ i, F i) / m
 
 /-- Finset of sample indices outside the range of `supp : Fin (k + 1) → Fin m`. -/
+@[nolint defsWithUnderscore]
 def remFinset {m k : ℕ} (supp : Fin (k + 1) → Fin m) : Finset (Fin m) :=
   Finset.univ \ Finset.image supp Finset.univ
 
@@ -183,6 +189,7 @@ private lemma remFinset_card {m k : ℕ} {supp : Fin (k + 1) → Fin m}
     Finset.card_image_of_injective _ hsupp, Finset.card_univ, Fintype.card_fin]
 
 /-- Canonical order-preserving enumeration of the non-support indices `remFinset supp`. -/
+@[nolint defsWithUnderscore]
 noncomputable def remIndex {m k : ℕ} (supp : Fin (k + 1) → Fin m) :
     Fin (remFinset supp).card ↪o Fin m :=
   (remFinset supp).orderEmbOfFin rfl
@@ -196,38 +203,46 @@ private lemma exists_remIndex_eq {m k : ℕ} {supp : Fin (k + 1) → Fin m} {i :
   exact hmem
 
 /-- Chosen support nodes `t j = Z (supp j)`. -/
+@[nolint defsWithUnderscore]
 def suppNodes {m k : ℕ} (Z : Fin m → ℂ) (supp : Fin (k + 1) → Fin m) : Fin (k + 1) → ℂ :=
   fun j ↦ Z (supp j)
 
 /-- Chosen support values `ft j = F (supp j)`. -/
+@[nolint defsWithUnderscore]
 def suppVals {m k : ℕ} (F : Fin m → ℂ) (supp : Fin (k + 1) → Fin m) : Fin (k + 1) → ℂ :=
   fun j ↦ F (supp j)
 
 /-- Remaining non-support sample nodes `Z (remIndex supp i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def remNodes {m k : ℕ} (Z : Fin m → ℂ) (supp : Fin (k + 1) → Fin m) :
     Fin (remFinset supp).card → ℂ :=
   fun i ↦ Z (remIndex supp i)
 
 /-- Remaining non-support sample values `F (remIndex supp i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def remVals {m k : ℕ} (F : Fin m → ℂ) (supp : Fin (k + 1) → Fin m) :
     Fin (remFinset supp).card → ℂ :=
   fun i ↦ F (remIndex supp i)
 
 /-- The `(m - k - 1) × (k + 1)` Loewner matrix on the remaining non-support sample points. -/
+@[nolint defsWithUnderscore]
 noncomputable def aaaLoewnerMatrix {m k : ℕ} (Z F : Fin m → ℂ) (supp : Fin (k + 1) → Fin m) :
     Matrix (Fin (remFinset supp).card) (Fin (k + 1)) ℂ :=
   Complex.loewnerMatrix (remNodes Z supp) (remVals F supp) (suppNodes Z supp) (suppVals F supp)
 
 /-- Barycentric rational approximant associated with support indices `supp` and weights `β`. -/
+@[nolint defsWithUnderscore]
 noncomputable def aaaApprox {m k : ℕ} (Z F : Fin m → ℂ) (supp : Fin (k + 1) → Fin m)
     (β : Fin (k + 1) → ℂ) : ℂ → ℂ :=
   Complex.barycentricEval (suppNodes Z supp) (suppVals F supp) β
 
 /-- Unit `ℓ²` normalization `∑ j, ‖β j‖² = 1` for barycentric weights. -/
+@[nolint defsWithUnderscore]
 def IsUnitWeight {k : ℕ} (β : Fin (k + 1) → ℂ) : Prop :=
   ∑ j, ‖β j‖ ^ 2 = 1
 
 /-- `β` minimizes `‖A *ᵥ v‖₂²` over all unit-norm weight vectors `v` for the Loewner matrix `A`. -/
+@[nolint defsWithUnderscore]
 def IsLoewnerMinWeight {m k : ℕ} (Z F : Fin m → ℂ) (supp : Fin (k + 1) → Fin m)
     (β : Fin (k + 1) → ℂ) : Prop :=
   IsUnitWeight β ∧
@@ -237,19 +252,22 @@ def IsLoewnerMinWeight {m k : ℕ} (Z F : Fin m → ℂ) (supp : Fin (k + 1) →
 
 /-- An exact-arithmetic AAA state at step `k` consists of `k + 1` distinct support indices `supp`
 and a unit-norm Loewner-minimizing weight vector `β`. -/
+@[nolint defsWithUnderscore]
 def IsAAAState {m k : ℕ} (Z F : Fin m → ℂ) (supp : Fin (k + 1) → Fin m)
     (β : Fin (k + 1) → ℂ) : Prop :=
   Function.Injective supp ∧ IsLoewnerMinWeight Z F supp β
 
-/-- An exact-arithmetic AAA greedy sequence: starting from a sample index maximizing
-`‖F i - sampleMean F‖`, extending at each step by a remaining non-support index maximizing
-`‖F i - r_k(Z i)‖`, solving the unit-norm Loewner minimization problem at every step, and using
-nonzero weights at the final full-interpolation step `k = m - 1`. -/
+/-- An exact-arithmetic AAA greedy sequence: starting from a sample index maximizing `‖F i‖`
+(corresponding to the zero initial approximant `r = 0`), extending at each step by a remaining
+non-support index maximizing `‖F i - r_k(Z i)‖`, solving the unit-norm Loewner minimization
+problem at every step, and using nonzero weights at the final full-interpolation step
+`k = m - 1`. -/
+@[nolint defsWithUnderscore]
 def IsAAAGreedySeq {m : ℕ} (hm : 0 < m) (Z F : Fin m → ℂ)
     (supp : ∀ k : Fin m, Fin (k.1 + 1) → Fin m)
     (β : ∀ k : Fin m, Fin (k.1 + 1) → ℂ) : Prop :=
   (∀ k : Fin m, IsAAAState Z F (supp k) (β k)) ∧
-    (∀ i : Fin m, ‖F i - sampleMean F‖ ≤ ‖F (supp ⟨0, hm⟩ 0) - sampleMean F‖) ∧
+    (∀ i : Fin m, ‖F i‖ ≤ ‖F (supp ⟨0, hm⟩ 0)‖) ∧
     (∀ (k : ℕ) (hk1 : k + 1 < m),
       (∀ j : Fin (k + 1), supp ⟨k + 1, hk1⟩ j.castSucc = supp ⟨k, Nat.lt_of_succ_lt hk1⟩ j) ∧
       supp ⟨k + 1, hk1⟩ (Fin.last (k + 1)) ∈ remFinset (supp ⟨k, Nat.lt_of_succ_lt hk1⟩) ∧
@@ -405,7 +423,7 @@ theorem exists_aaa_greedy_seq {m : ℕ} (hm : 0 < m) (Z F : Fin m → ℂ) :
       IsAAAGreedySeq hm Z F supp β := by
   classical
   obtain ⟨i₀, _, hi₀_max⟩ := Finset.exists_max_image Finset.univ
-    (fun i : Fin m ↦ ‖F i - sampleMean F‖)
+    (fun i : Fin m ↦ ‖F i‖)
     (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hm))
   let supp : ∀ k : Fin m, Fin (k.1 + 1) → Fin m := fun k ↦ (greedyStep hm Z F i₀ k.1).1.1 k.2
   let β : ∀ k : Fin m, Fin (k.1 + 1) → ℂ := fun k ↦ (greedyStep hm Z F i₀ k.1).1.2 k.2
@@ -452,7 +470,7 @@ private lemma full_support_error_eq_zero {m : ℕ} (hm : 0 < m) {Z F : Fin m →
   intro i
   rw [hpoint i, sub_self, norm_zero]
 
-/-- **Theorem 2.1 (Exact-Arithmetic Convergence of AAA, `\label{sec:AAA}`)**:
+/-- **Theorem 2.1 (Exact-Arithmetic Convergence of AAA, Section 2)**:
 For any nonempty distinct sample set `Z : Fin m → ℂ`, sample values `F : Fin m → ℂ`,
 tolerance `tol ≥ 0`, and any exact-arithmetic AAA greedy sequence `(supp, β)`, the iteration
 terminates at some step `n ≤ m - 1` with a barycentric rational approximant
@@ -533,7 +551,7 @@ theorem loewnerMinWeight_mulVec_eq_zero_of_halfway {m : ℕ} (hm : 0 < m) {Z F :
   ext i
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp (hzero i))
 
-/-- **Half-Way Exact Interpolation (`\label{sec:AAA}`, `p.tex:439–440`)**:
+/-- **Half-Way Exact Interpolation (Section 2, `p.tex:439–440`)**:
 At step `k = ⌊m / 2⌋`, the Loewner matrix has strictly fewer rows than columns, so a unit-norm
 Loewner nullvector `β` always exists; moreover, if all weights `β j` are nonzero and
 `Complex.barycentricDen (suppNodes Z supp) β (Z i) ≠ 0` at every non-support sample point, then
@@ -580,11 +598,11 @@ theorem aaa_halfway_exact_interpolation {m : ℕ} (hm : 0 < m) {Z F : Fin m → 
 
 end AAAAlgorithm
 
-/-! ### Section 2: Generalized Arrowhead Pencil (`\label{sec:poles}`, `\label{ch2-gep}`) -/
+/-! ### Section 2: Generalized Arrowhead Pencil (Section 4, Eq. (8)) -/
 
 section ArrowheadPencil
 
-/-- **Poles via the Generalized Arrowhead Eigenvalue Problem (`\label{ch2-gep}`)**:
+/-- **Poles via the Generalized Arrowhead Eigenvalue Problem (Eq. (8))**:
 For `μ ∉ Set.range t`, `Complex.barycentricDen t β μ = 0` if and only if
 `det (Complex.arrowheadMatrix t β - μ • Complex.arrowheadMassMatrix n) = 0`. -/
 theorem poles_iff_arrowhead_det_zero {n : ℕ} {t β : Fin (n + 1) → ℂ} {μ : ℂ}
@@ -593,7 +611,7 @@ theorem poles_iff_arrowhead_det_zero {n : ℕ} {t β : Fin (n + 1) → ℂ} {μ 
       Complex.barycentricDen t β μ = 0 :=
   Complex.det_arrowheadMatrix_sub_smul_eq_zero_iff hμ
 
-/-- **Zeros via the Generalized Arrowhead Eigenvalue Problem (`\label{ch2-gep}`)**:
+/-- **Zeros via the Generalized Arrowhead Eigenvalue Problem (Eq. (8))**:
 For `μ ∉ Set.range t`, `Complex.barycentricNum t f β μ = 0` if and only if
 `det (Complex.arrowheadMatrix t (fun k ↦ f k * β k) -
   μ • Complex.arrowheadMassMatrix n) = 0`. -/
@@ -639,11 +657,11 @@ theorem arrowhead_eigenvector_mulVec_eq {n : ℕ} {t β : Fin (n + 1) → ℂ} {
 
 end ArrowheadPencil
 
-/-! ### Section 3: Schneider--Werner Barycentric Derivative Formulas (`\label{sec:diff}`) -/
+/-! ### Section 3: Schneider--Werner Barycentric Derivative Formulas (Section 5) -/
 
 section SchneiderWernerDeriv
 
-/-- **Schneider--Werner Derivative Formula Off Support Points (`\label{diff-baryrep1}`)**:
+/-- **Schneider--Werner Derivative Formula Off Support Points (Eq. (14))**:
 At any `z ∉ Set.range t` where `Complex.barycentricDen t β z ≠ 0`, `Complex.barycentricEval t f β`
 is complex-differentiable with derivative
 `(∑ k, β k * (r z - f k) / (z - t k) ^ 2) / Complex.barycentricDen t β z`. -/
@@ -654,7 +672,7 @@ theorem barycentric_deriv_off_support {n : ℕ} {t f β : Fin (n + 1) → ℂ} {
         Complex.barycentricDen t β z) z :=
   Complex.hasDerivAt_barycentricEval_of_ne hz hden
 
-/-- **Schneider--Werner Derivative Formula At Support Points (`\label{diff-baryrepsupp}`)**:
+/-- **Schneider--Werner Derivative Formula At Support Points (Eq. (15))**:
 If `t` is injective and `β j ≠ 0`, then `Complex.barycentricEval t f β` is complex-differentiable
 at `t j` with derivative
 `-(∑ k ∈ Finset.univ.erase j, β k * (f j - f k) / (t j - t k)) / β j`. -/
@@ -666,11 +684,12 @@ theorem barycentric_deriv_at_support {n : ℕ} {t f β : Fin (n + 1) → ℂ}
 
 end SchneiderWernerDeriv
 
-/-! ### Section 4: Ill-Posedness of Best Type `(1, 1)` Approximation (`\label{sec:mn}`) -/
+/-! ### Section 4: Ill-Posedness of Best Type `(1, 1)` Approximation (Section 32) -/
 
 section IllPosedTypeOneOne
 
-/-- Test function `f(x) = 2 x e^{1 - x}` on `[0, ∞)` (`\label{sec:mn}`, `p.tex:6936`). -/
+/-- Test function `f(x) = 2 x e^{1 - x}` on `[0, ∞)` (Section 32, `p.tex:6936`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mnTestFun (x : ℝ) : ℝ := 2 * x * Real.exp (1 - x)
 
 /-- Range bounds and boundary values for `mnTestFun`: `0 ≤ mnTestFun x ≤ 2` for all `x ≥ 0`,

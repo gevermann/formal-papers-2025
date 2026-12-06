@@ -10,11 +10,11 @@ module
 -/
 
 public import Papers.arxiv_2506_02220.GramDistribution
-public import Papers.arxiv_2506_02220.LaplaceAsymptotics
 public import Papers.arxiv_2506_02220.OrthogonalQR
 public import Papers.arxiv_2506_02220.RegularizedSDP
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Papers.arxiv_2506_02220.LaplaceAsymptotics
 import TauCeti.Analysis.Matrix.PosDef
 
 /-!
@@ -59,16 +59,13 @@ with a non-degenerate intended-domain witness:
 
 ## Source correspondence
 
-- `main.tex` (`\label{thm: characterization of free energy}`,
-  lines 94-106 and 345-386): `freeEnergy_asymptotic`.
-- `main.tex`
-  (`\label{thm: characterization of correlation function}`, lines 113-125 and 388-426):
+- `main.tex` (Theorem 2, lines 94-106 and 345-386): `freeEnergy_asymptotic`.
+- `main.tex` (Theorem 3, Equations (4)-(5), lines 113-125 and 388-426):
   `tendsto_prob_gram_sub_gwMaximizer_frobenius`, `tendsto_correlationMatrix_atTop`,
   `characterization_of_correlation_function`.
-- `main.tex` (`\label{thm: characterization of spherical model}`,
-  lines 77-89 and 542-575): `indepFun_gramSchmidt_boltzmannMeasure`,
-  `map_gramSchmidtQ_boltzmannMeasure`, `tendsto_prob_gramSchmidtR_sub_rightCholesky_frobenius`,
-  `rightCholesky_gwMaximizer_spec`.
+- `main.tex` (Theorem 1, Equation (3), lines 77-89 and 542-575):
+  `indepFun_gramSchmidt_boltzmannMeasure`, `map_gramSchmidtQ_boltzmannMeasure`,
+  `tendsto_prob_gramSchmidtR_sub_rightCholesky_frobenius`, `rightCholesky_gwMaximizer_spec`.
 
 ## Formalization notes
 
@@ -694,7 +691,7 @@ private theorem unnormIntegrand_log_asymptotic (k : ℕ) (β : ℝ)
     abs_sub_le _ _ _
   linarith
 
-/-- **Theorem 2 (`thm: characterization of free energy`)**: the normalized free energy
+/-- **Theorem 2 (`main.tex:94-106`)**: the normalized free energy
 `normalizedFreeEnergy n k β A` satisfies `Qₙ(β) = n q⋆_β + O(1)` as `n → ∞`. -/
 theorem freeEnergy_asymptotic (k : ℕ) (β : ℝ) (A : Matrix (Fin k) (Fin k) ℝ) :
     ∃ C > 0, ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n →
@@ -855,7 +852,7 @@ private theorem prob_one_of_ae {α : Type*} [MeasurableSpace α] (μ : Measure �
   have hμs : μ s = 1 := le_antisymm ((measure_mono (Set.subset_univ _)).trans_eq hu) (hu ▸ hle)
   rw [Measure.real_def, hμs, ENNReal.toReal_one]
 
-/-- **Theorem 3 (Frobenius concentration, `\label{eqn: concentration with rate WTS}`)**: for any
+/-- **Theorem 3 (Frobenius concentration, Equation (4), `main.tex:116-118`)**: for any
 `b ∈ (0, 1/2)`, the probability under `boltzmannMeasure n k β A` that `‖Xᵀ * X - S⋆_β‖_F <
 n^{-1/2 + b}` tends to `1` as `n → ∞`. -/
 theorem tendsto_prob_gram_sub_gwMaximizer_frobenius (k : ℕ) (β : ℝ)
@@ -1268,7 +1265,7 @@ section MainStatements
 
 open scoped Matrix.Norms.Frobenius
 
-/-- **Theorem 3 (`thm: characterization of correlation function`)**: combined statement covering
+/-- **Theorem 3 (`main.tex:113-125`)**: combined statement covering
 Frobenius-norm concentration of `Xᵀ * X` around `gwMaximizer β A`, convergence of
 `correlationMatrix n k β A` to `gwMaximizer β A`, and the zero-temperature limit
 `tr(A * gwMaximizer β A) → gwMaxCutValue A`. -/
@@ -1307,9 +1304,9 @@ theorem map_gramSchmidtQ_boltzmannMeasure {n k : ℕ} (hk : k + 1 ≤ n) (β : �
     (boltzmannMeasure n k β A) (map_orthogonal_mul_boltzmannMeasure n k β A)
     (ae_transpose_mul_self_posDef_boltzmannMeasure hk β A)
 
-/-- **Theorem 1 (part (iii), `\label{eqn: main for R}`)**: for any `b ∈ (0, 1/2)`, the probability
-under `boltzmannMeasure n k β A` that `‖gramSchmidtR X - rightCholesky (gwMaximizer β A)‖_F <
-n^{-1/2 + b}` tends to `1` as `n → ∞`. -/
+/-- **Theorem 1 (part (iii), Equation (3), `main.tex:83-85`)**: for any `b ∈ (0, 1/2)`, the
+probability under `boltzmannMeasure n k β A` that
+`‖gramSchmidtR X - rightCholesky (gwMaximizer β A)‖_F < n^{-1/2 + b}` tends to `1` as `n → ∞`. -/
 theorem tendsto_prob_gramSchmidtR_sub_rightCholesky_frobenius (k : ℕ) (β : ℝ)
     (A : Matrix (Fin k) (Fin k) ℝ) {b : ℝ} (hb : b ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
     Tendsto (fun n : ℕ ↦ (boltzmannMeasure n k β A).real

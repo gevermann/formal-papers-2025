@@ -33,7 +33,7 @@ connectivity-restricted variant).
 * `treeAmp` — amplitude-tree node weight `‖ψ_p‖₂` at level `ℓ` along vertex ordering `e`.
 * `statePrepStageDiag`, `statePrepStageUnitary`, `statePrepLevelUnitary`, `statePrepUnitary` —
   exact level-by-level state-preparation unitary decomposition `S_ψ`.
-* `twoQutritExampleState` — the 2-qutrit state of Section 4.1 (Fig. 4).
+* `twoQutritExampleState` — the 2-qutrit state of Section 4.1 (Fig. 10).
 
 ## Main results
 
@@ -470,10 +470,10 @@ theorem statePrepUnitary_ket_zero {d n : ℕ} [NeZero d] (e : Fin n ≃ Fin n)
     Cslib.Quantum.ket_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
     ↓reduceIte]
 
-/-! ### 4. Verification of the 2-Qutrit Amplitude-Tree Example (Section 4.1, Fig. 4) -/
+/-! ### 4. Verification of the 2-Qutrit Amplitude-Tree Example (Section 4.1, Fig. 10) -/
 
 /-- The 2-qutrit state `|ψ⟩ = (0.7, 0.1, 0.1, 0.3, 0.6, 0.1, 0.1, 0.1, 0.1)ᵀ` from Section 4.1
-(`main.tex:484-566`, Fig. 4). -/
+(`main.tex:484-566`, Fig. 10). -/
 noncomputable def twoQutritExampleState : QuditState 3 2 :=
   WithLp.toLp 2 fun x : Fin 2 → ZMod 3 ↦
     match (x 0).val, (x 1).val with
@@ -491,7 +491,7 @@ theorem twoQutritExampleState_apply (a b : ZMod 3) :
       | _, _ => (1 / 10 : ℂ) := by
   rw [twoQutritExampleState]; rfl
 
-/-- **Section 4.1 2-Qutrit Example (`main.tex:484-566`, Fig. 4)**: verifies unit norm, exact
+/-- **Section 4.1 2-Qutrit Example (`main.tex:484-566`, Fig. 10)**: verifies unit norm, exact
 level-1 tree amplitudes `(√0.51, √0.46, √0.03)`, exact level-2 splitting angles
 `θ₃ = arccos(√0.5 / √0.51)`, `θ₄ = arccos(√0.45 / √0.46)`, `θ₅ = arccos(√0.02 / √0.03)`,
 `θ₆ = arccos(0.7 / √0.5)`, `θ₇ = arccos(0.3 / √0.45)`, `θ₈ = arccos(0.1 / √0.02)`, and that
@@ -642,6 +642,25 @@ theorem twoQutrit_theta1_ne_unrooted :
   have hsq2 : (Real.cos (Real.arccos (Real.sqrt (54 / 100)))) ^ 2 = 54 / 100 := by
     rw [hcos2, Real.sq_sqrt (by norm_num)]
   have hne2 : (Real.cos (Real.arccos (54 / 100 : ℝ))) ^ 2 ≠ 54 / 100 := by
+    rw [hcos1]; norm_num
+  refine ⟨fun h ↦ hne2 (by rw [h, hsq2]), hne2, hsq2⟩
+
+/-- Witness for the missing square root in `θ₂` in the Section 4.1 2-qutrit example
+(`main.tex:562`): using the unrooted ratio `0.51 / 0.54` instead of `√(0.51 / 0.54)` gives a
+strictly different angle whose squared cosine is `(51 / 54)^2 ≠ 51 / 54`. -/
+theorem twoQutrit_theta2_ne_unrooted :
+    Real.arccos (51 / 54 : ℝ) ≠ Real.arccos (Real.sqrt (51 / 54)) ∧
+    (Real.cos (Real.arccos (51 / 54 : ℝ))) ^ 2 ≠ (51 / 54 : ℝ) ∧
+    (Real.cos (Real.arccos (Real.sqrt (51 / 54)))) ^ 2 = (51 / 54 : ℝ) := by
+  have hcos1 : Real.cos (Real.arccos (51 / 54 : ℝ)) = 51 / 54 :=
+    Real.cos_arccos (by norm_num) (by norm_num)
+  have hsq_le : Real.sqrt (51 / 54) ≤ 1 := by
+    rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by norm_num)
+  have hcos2 : Real.cos (Real.arccos (Real.sqrt (51 / 54))) = Real.sqrt (51 / 54) :=
+    Real.cos_arccos (by linarith [Real.sqrt_nonneg (51 / 54)]) hsq_le
+  have hsq2 : (Real.cos (Real.arccos (Real.sqrt (51 / 54)))) ^ 2 = 51 / 54 := by
+    rw [hcos2, Real.sq_sqrt (by norm_num)]
+  have hne2 : (Real.cos (Real.arccos (51 / 54 : ℝ))) ^ 2 ≠ 51 / 54 := by
     rw [hcos1]; norm_num
   refine ⟨fun h ↦ hne2 (by rw [h, hsq2]), hne2, hsq2⟩
 

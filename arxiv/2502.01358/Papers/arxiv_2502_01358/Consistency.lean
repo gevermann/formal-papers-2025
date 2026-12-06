@@ -40,9 +40,9 @@ continuity of the curve of Gibbs measures $(\pi^\tau)_{\tau \in (0, t_{\max})}$.
 
 Read against `main.tex` (`arXiv:2502.01358`):
 
-* `\label{cor:cont_normalization}` (lines 211–213):
+* Corollary 1 (lines 211–213):
   `integrable_exp_neg_perturbedPotential_max`, `perturbedPartition_lipschitzOn`.
-* `\label{prop:curve_lipschitz}` (lines 228–250): `perturbedGibbs_tvDist_lipschitzOn`.
+* Proposition 2 (lines 228–250): `perturbedGibbs_tvDist_lipschitzOn`.
 
 ## Formalization Notes
 
@@ -61,31 +61,6 @@ namespace Papers.arxiv_2502_01358
 section PartitionAndGibbs
 
 variable {d : ℕ}
-
-private lemma subgradGrowth_nonneg (G : EuclideanSpace ℝ (Fin d) → ℝ) (s : ℝ) :
-    0 ≤ subgradGrowth G s := by
-  rw [subgradGrowth_def]
-  refine Real.sSup_nonneg ?_
-  rintro _ ⟨p, _, rfl⟩
-  exact norm_nonneg p
-
-private lemma subgradGrowth_mono {F G : EuclideanSpace ℝ (Fin d) → ℝ} {t_max : ℝ}
-    (hass : DazAssumptions F G t_max) {s₁ s₂ : ℝ} (hs₁ : 0 ≤ s₁) (hs₁₂ : s₁ ≤ s₂) :
-    subgradGrowth G s₁ ≤ subgradGrowth G s₂ := by
-  let S₁ := norm '' {p : EuclideanSpace ℝ (Fin d) |
-    ∃ x : EuclideanSpace ℝ (Fin d), ‖x‖ ≤ s₁ ∧ p ∈ Optimization.regularSubdifferential G x}
-  by_cases hne : S₁.Nonempty
-  · rw [subgradGrowth_def, subgradGrowth_def]
-    refine csSup_le_csSup (hass.bddAbove_subgrad s₂ (hs₁.trans hs₁₂)) hne ?_
-    rintro _ ⟨p, ⟨x, hx, hp⟩, rfl⟩
-    exact ⟨p, ⟨x, hx.trans hs₁₂, hp⟩, rfl⟩
-  · rw [Set.not_nonempty_iff_eq_empty] at hne
-    have h0 : subgradGrowth G s₁ = 0 := by
-      rw [subgradGrowth_def]
-      change sSup S₁ = 0
-      rw [hne, Real.sSup_empty]
-    rw [h0]
-    exact subgradGrowth_nonneg G s₂
 
 private lemma moreauPotential_continuous_space {G : EuclideanSpace ℝ (Fin d) → ℝ}
     (hbdd : BddBelow (Set.range G)) {t : ℝ} (ht : 0 < t) :
@@ -163,7 +138,49 @@ private lemma moreauPotential_continuous_space {G : EuclideanSpace ℝ (Fin d) �
   · have h := hstep y x hxy_le1 (by simp) hxy_bound
     linarith
 
-/-- **Corollary 1 (`\label{cor:cont_normalization}`, integrability at $t_{\max}$)**: Under
+private lemma aestronglyMeasurable_exp_neg_perturbedPotential
+    {F G : EuclideanSpace ℝ (Fin d) → ℝ} {t_max : ℝ}
+    (hass : DazAssumptions F G t_max) {t : ℝ} (ht : 0 ≤ t) :
+    AEStronglyMeasurable (fun x : EuclideanSpace ℝ (Fin d) ↦
+      Real.exp (-perturbedPotential F G t x)) volume := by
+  rcases eq_or_lt_of_le ht with rfl | ht_pos
+  · simpa [perturbedPotential_zero] using hass.integrable_target.aestronglyMeasurable
+  · have heq : (fun x : EuclideanSpace ℝ (Fin d) ↦
+        Real.exp (-perturbedPotential F G t x)) =
+        fun x ↦ Real.exp (-(F x + moreauPotential G t x)) := by
+      ext x; rw [perturbedPotential_def]
+    rw [heq]
+    have hM : AEMeasurable (moreauPotential G t) volume :=
+      (moreauPotential_continuous_space hass.bddBelow_G ht_pos).measurable.aemeasurable
+    exact (Real.measurable_exp.comp_aemeasurable
+      (hass.aemeasurable_F.add hM).neg).aestronglyMeasurable
+
+private lemma integrable_subgradGrowth
+    {F G : EuclideanSpace ℝ (Fin d) → ℝ} {t_max : ℝ}
+    (hass : DazAssumptions F G t_max) :
+    Integrable (fun x : EuclideanSpace ℝ (Fin d) ↦
+      subgradGrowth G ‖x‖ ^ 2 * Real.exp (-perturbedPotential F G t_max x)) volume := by
+  have hmeas_exp := aestronglyMeasurable_exp_neg_perturbedPotential hass hass.ht_max.le
+  have hmeas_phi : AEStronglyMeasurable (fun x : EuclideanSpace ℝ (Fin d) ↦
+      subgradGrowth G ‖x‖ ^ 2) volume :=
+    ((hass.monotone_subgradGrowth.measurable.comp continuous_norm.measurable).pow_const
+      2).aestronglyMeasurable
+  refine ⟨hmeas_phi.mul hmeas_exp, ?_⟩
+  rw [hasFiniteIntegral_iff_eNorm]
+  have heq : (fun x : EuclideanSpace ℝ (Fin d) ↦
+      ‖subgradGrowth G ‖x‖ ^ 2 * Real.exp (-perturbedPotential F G t_max x)‖ₑ) =
+      fun x ↦ eSubgradGrowth G ‖x‖ ^ 2 *
+        ENNReal.ofReal (Real.exp (-perturbedPotential F G t_max x)) := by
+    ext x
+    have hnn : 0 ≤ subgradGrowth G ‖x‖ ^ 2 * Real.exp (-perturbedPotential F G t_max x) := by
+      positivity
+    rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg hnn, ENNReal.ofReal_mul (sq_nonneg _),
+      ENNReal.ofReal_pow (subgradGrowth_nonneg _ _),
+      hass.ofReal_subgradGrowth_eq (norm_nonneg x)]
+  rw [heq]
+  exact hass.lintegral_subgradGrowth_lt_top
+
+/-- **Corollary 1 (integrability at $t_{\max}$)**: Under
 Assumption 1, the weight $\exp(-U^{t_{\max}}(x))$ is Lebesgue integrable on
 $\mathbb{R}^d$. -/
 theorem integrable_exp_neg_perturbedPotential_max {F G : EuclideanSpace ℝ (Fin d) → ℝ} {t_max : ℝ}
@@ -174,15 +191,9 @@ theorem integrable_exp_neg_perturbedPotential_max {F G : EuclideanSpace ℝ (Fin
   obtain ⟨m_G, hm_G⟩ := hass.bddBelow_G
   have hm_F' : ∀ x, m_F ≤ F x := fun x ↦ hm_F ⟨x, rfl⟩
   have hm_G' : ∀ x, m_G ≤ G x := fun x ↦ hm_G ⟨x, rfl⟩
-  have hmeas : Measurable (fun x : EuclideanSpace ℝ (Fin d) ↦
-      Real.exp (-perturbedPotential F G t_max x)) := by
-    have heq : (fun x : EuclideanSpace ℝ (Fin d) ↦
-        Real.exp (-perturbedPotential F G t_max x)) =
-        fun x ↦ Real.exp (-(F x + moreauPotential G t_max x)) := by
-      ext x; rw [perturbedPotential_def]
-    rw [heq]
-    exact Real.measurable_exp.comp (Measurable.neg (hass.measurable_F.add
-      (moreauPotential_continuous_space hass.bddBelow_G hass.ht_max).measurable))
+  have hmeas : AEStronglyMeasurable (fun x : EuclideanSpace ℝ (Fin d) ↦
+      Real.exp (-perturbedPotential F G t_max x)) volume :=
+    aestronglyMeasurable_exp_neg_perturbedPotential hass hass.ht_max.le
   have hpoint_le : ∀ x : EuclideanSpace ℝ (Fin d),
       Real.exp (-perturbedPotential F G t_max x) ≤ Real.exp (-(m_F + m_G)) := by
     intro x
@@ -196,7 +207,7 @@ theorem integrable_exp_neg_perturbedPotential_max {F G : EuclideanSpace ℝ (Fin
     have hball_int : IntegrableOn (fun x : EuclideanSpace ℝ (Fin d) ↦
         Real.exp (-perturbedPotential F G t_max x)) (Metric.closedBall 0 s₀) volume := by
       refine Measure.integrableOn_of_bounded (measure_closedBall_lt_top.ne)
-        hmeas.aestronglyMeasurable (M := Real.exp (-(m_F + m_G))) ?_
+        hmeas (M := Real.exp (-(m_F + m_G))) ?_
       refine Eventually.of_forall fun x ↦ ?_
       rw [Real.norm_of_nonneg (Real.exp_pos _).le]
       exact hpoint_le x
@@ -206,8 +217,8 @@ theorem integrable_exp_neg_perturbedPotential_max {F G : EuclideanSpace ℝ (Fin
           subgradGrowth G s₀ ^ (-2 : ℝ) *
             (subgradGrowth G ‖x‖ ^ 2 * Real.exp (-perturbedPotential F G t_max x)))
           (Metric.closedBall 0 s₀)ᶜ volume :=
-        (hass.integrable_subgradGrowth.const_mul _).integrableOn
-      refine hdom.mono' hmeas.aestronglyMeasurable ?_
+        ((integrable_subgradGrowth hass).const_mul _).integrableOn
+      refine hdom.mono' hmeas.restrict ?_
       rw [ae_restrict_iff' measurableSet_closedBall.compl]
       refine Eventually.of_forall fun x hx ↦ ?_
       rw [Set.mem_compl_iff, Metric.mem_closedBall, dist_zero_right, not_le] at hx
@@ -335,7 +346,7 @@ theorem integrable_exp_neg_perturbedPotential_max {F G : EuclideanSpace ℝ (Fin
     subst hd_zero
     rw [← integrableOn_univ]
     refine Measure.integrableOn_of_bounded (isCompact_univ.measure_lt_top.ne)
-      hmeas.aestronglyMeasurable (M := Real.exp (-(m_F + m_G))) ?_
+      hmeas (M := Real.exp (-(m_F + m_G))) ?_
     refine Eventually.of_forall fun x ↦ ?_
     rw [Real.norm_of_nonneg (Real.exp_pos _).le]
     exact hpoint_le x
@@ -345,16 +356,8 @@ private lemma integrable_exp_neg_perturbedPotential {F G : EuclideanSpace ℝ (F
     Integrable (fun x : EuclideanSpace ℝ (Fin d) ↦
       Real.exp (-perturbedPotential F G t x)) volume := by
   have hmeas : AEStronglyMeasurable (fun x : EuclideanSpace ℝ (Fin d) ↦
-      Real.exp (-perturbedPotential F G t x)) volume := by
-    rcases eq_or_lt_of_le ht0 with rfl | ht_pos
-    · simpa [perturbedPotential_zero] using hass.integrable_target.aestronglyMeasurable
-    · have heq : (fun x : EuclideanSpace ℝ (Fin d) ↦
-          Real.exp (-perturbedPotential F G t x)) =
-          fun x ↦ Real.exp (-(F x + moreauPotential G t x)) := by
-        ext x; rw [perturbedPotential_def]
-      rw [heq]
-      exact (Real.measurable_exp.comp (Measurable.neg (hass.measurable_F.add
-        (moreauPotential_continuous_space hass.bddBelow_G ht_pos).measurable))).aestronglyMeasurable
+      Real.exp (-perturbedPotential F G t x)) volume :=
+    aestronglyMeasurable_exp_neg_perturbedPotential hass ht0
   refine (integrable_exp_neg_perturbedPotential_max hass).mono' hmeas ?_
   refine Eventually.of_forall fun x ↦ ?_
   rw [Real.norm_of_nonneg (Real.exp_pos _).le]
@@ -417,47 +420,19 @@ theorem perturbedPartition_lipschitzOn {F G : EuclideanSpace ℝ (Fin d) → ℝ
     ∃ L : ℝ, 0 ≤ L ∧ ∀ s ∈ Set.Ioo 0 t_max, ∀ t ∈ Set.Ioo 0 t_max,
       |perturbedPartition F G t - perturbedPartition F G s| ≤ L * |t - s| := by
   obtain ⟨C, hC_pos, hM_lip⟩ := moreauPotential_time_lipschitz_bound hass
-  have hphi_mono : Monotone (subgradGrowth G) := by
-    intro s₁ s₂ hs₁₂
-    by_cases hs₂ : 0 ≤ s₂
-    · by_cases hs₁ : 0 ≤ s₁
-      · exact subgradGrowth_mono hass hs₁ hs₁₂
-      · push Not at hs₁
-        have hemp : {p : EuclideanSpace ℝ (Fin d) |
-            ∃ x : EuclideanSpace ℝ (Fin d), ‖x‖ ≤ s₁ ∧
-              p ∈ Optimization.regularSubdifferential G x} = ∅ := by
-          ext p; simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_exists, not_and]
-          intro x hx _; linarith [norm_nonneg x]
-        rw [subgradGrowth_def, hemp, Set.image_empty, Real.sSup_empty]
-        exact subgradGrowth_nonneg G s₂
-    · push Not at hs₂
-      have hs₁ : s₁ < 0 := lt_of_le_of_lt hs₁₂ hs₂
-      have hemp₁ : {p : EuclideanSpace ℝ (Fin d) |
-          ∃ x : EuclideanSpace ℝ (Fin d), ‖x‖ ≤ s₁ ∧
-            p ∈ Optimization.regularSubdifferential G x} = ∅ := by
-          ext p; simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_exists, not_and]
-          intro x hx _; linarith [norm_nonneg x]
-      rw [subgradGrowth_def, hemp₁, Set.image_empty, Real.sSup_empty]
-      exact subgradGrowth_nonneg G s₂
-  have hmeas_weight : Measurable (fun x : EuclideanSpace ℝ (Fin d) ↦
-      (subgradGrowth G ‖x‖ + C) ^ 2 * Real.exp (-perturbedPotential F G t_max x)) := by
-    refine (((hphi_mono.measurable.comp continuous_norm.measurable).add measurable_const).pow_const
-      2).mul ?_
-    have heq : (fun x : EuclideanSpace ℝ (Fin d) ↦
-        Real.exp (-perturbedPotential F G t_max x)) =
-        fun x ↦ Real.exp (-(F x + moreauPotential G t_max x)) := by
-      ext x; rw [perturbedPotential_def]
-    rw [heq]
-    exact Real.measurable_exp.comp (Measurable.neg (hass.measurable_F.add
-      (moreauPotential_continuous_space hass.bddBelow_G hass.ht_max).measurable))
+  have hmeas_weight : AEStronglyMeasurable (fun x : EuclideanSpace ℝ (Fin d) ↦
+      (subgradGrowth G ‖x‖ + C) ^ 2 * Real.exp (-perturbedPotential F G t_max x)) volume :=
+    ((((hass.monotone_subgradGrowth.measurable.comp continuous_norm.measurable).add
+      measurable_const).pow_const 2).aestronglyMeasurable).mul
+      (aestronglyMeasurable_exp_neg_perturbedPotential hass hass.ht_max.le)
   have hweight_int : Integrable (fun x : EuclideanSpace ℝ (Fin d) ↦
       (subgradGrowth G ‖x‖ + C) ^ 2 * Real.exp (-perturbedPotential F G t_max x)) volume := by
     have hdom : Integrable (fun x : EuclideanSpace ℝ (Fin d) ↦
         2 * (subgradGrowth G ‖x‖ ^ 2 * Real.exp (-perturbedPotential F G t_max x)) +
           2 * C ^ 2 * Real.exp (-perturbedPotential F G t_max x)) volume :=
-      (hass.integrable_subgradGrowth.const_mul 2).add
+      ((integrable_subgradGrowth hass).const_mul 2).add
         ((integrable_exp_neg_perturbedPotential_max hass).const_mul (2 * C ^ 2))
-    refine hdom.mono' hmeas_weight.aestronglyMeasurable (Eventually.of_forall fun x ↦ ?_)
+    refine hdom.mono' hmeas_weight (Eventually.of_forall fun x ↦ ?_)
     rw [Real.norm_of_nonneg (by positivity)]
     have hsq : (subgradGrowth G ‖x‖ + C) ^ 2 ≤ 2 * subgradGrowth G ‖x‖ ^ 2 + 2 * C ^ 2 := by
       nlinarith [sq_nonneg (subgradGrowth G ‖x‖ - C)]

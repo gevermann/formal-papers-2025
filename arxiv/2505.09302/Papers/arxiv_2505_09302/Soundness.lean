@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José Luis Castiglioni, Rodolfo C.
    Ertola-Biraben, "Rough sets semantics for the three-valued extension of first-order Priest's
-   da Costa logic", arXiv:2505.09302, https://arxiv.org/abs/2505.09302. Original paper copyright
+   da Costa logic", arXiv:2505.09302v1, https://arxiv.org/abs/2505.09302. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import «Papers».arxiv_2505_09302.Deduction
-public import «Papers».arxiv_2505_09302.RoughBridge
+public import «Papers».arxiv_2505_09302.DeductionBase
+public import «Papers».arxiv_2505_09302.Semantics
+import «Papers».arxiv_2505_09302.RoughBridge
 
 /-!
 # Soundness of $\mathbf{ID}_3$ Relative to Two-Node Kripke Models and Rough Sets (Section 5)
@@ -23,13 +24,13 @@ rough-set semantics (`rough_soundness`, combining `kripke_soundness` with Theore
 
 ## Main declarations
 
-- `Papers.«arxiv-2505.09302».kripke_soundness`: $\Gamma \vdash_{\mathbf{ID}_3} \alpha \implies
+- `Papers.arxiv_2505_09302.kripke_soundness`: $\Gamma \vdash_{\mathbf{ID}_3} \alpha \implies
   \Gamma \Vdash \alpha$.
-- `Papers.«arxiv-2505.09302».rough_soundness`: $\Gamma \vdash_{\mathbf{ID}_3} \alpha \implies
+- `Papers.arxiv_2505_09302.rough_soundness`: $\Gamma \vdash_{\mathbf{ID}_3} \alpha \implies
   \Gamma \vDash \alpha$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_09302
 
@@ -177,42 +178,6 @@ private theorem finDerives_sound {Rel : ℕ+ → Type u} {Var : Type v}
       (fun v hv ↦ ?_) k).mp hγy
     have hvy : v ≠ y := fun h ↦ hyγ (h ▸ hv)
     simp [hvy]
-  | @constDomain _ x α' _ hx _ ih =>
-    have hall := ih M k hΔ
-    by_cases hα : M.forces k α'
-    · exact Or.inl hα
-    · right
-      intro k' hkk' u
-      rcases hall k le_rfl u with hα' | hQ'
-      · have hα_eq := (TwoNodeKripkeModel.forces_congr_assign M.toTwoNodeKripkeStructure
-          (e₁ := (M.update x u).assign) (e₂ := M.assign)
-          (fun v hv ↦ by
-            have hvx : v ≠ x := fun h ↦ hx (h ▸ hv)
-            simp [TwoNodeKripkeModel.update, hvx]) k).mp hα'
-        exact absurd hα_eq hα
-      · exact TwoNodeKripkeModel.forces_mono hkk' hQ'
-  | doubleNegShift _ ih =>
-    have hall := ih M k hΔ
-    intro k' hkk' hneg
-    refine hneg .half (TwoNode.le_half k') fun k'' hk'' u ↦ ?_
-    have hk''h : k'' = .half := le_antisymm (TwoNode.le_half k'') hk''
-    subst hk''h
-    by_contra hα
-    exact hall .half (TwoNode.le_half k) u .half le_rfl fun k''' hk''' hα''' ↦
-      hα (le_antisymm (TwoNode.le_half k''') hk''' ▸ hα''')
-  | dualNegOr _ _ ih₁ ih₂ =>
-    rcases ih₁ M k hΔ with ⟨k₁, _, hk₁⟩
-    rcases ih₂ M k hΔ with ⟨k₂, _, hk₂⟩
-    refine ⟨.one, TwoNode.one_le k, ?_⟩
-    rintro (hα | hβ)
-    · exact hk₁ (TwoNodeKripkeModel.forces_mono (TwoNode.one_le k₁) hα)
-    · exact hk₂ (TwoNodeKripkeModel.forces_mono (TwoNode.one_le k₂) hβ)
-  | dualNegShift _ ih =>
-    have hall := ih M k hΔ
-    refine ⟨.one, TwoNode.one_le k, ?_⟩
-    rintro ⟨u, hu⟩
-    rcases hall k le_rfl u with ⟨k', _, hk'⟩
-    exact hk' (TwoNodeKripkeModel.forces_mono (TwoNode.one_le k') hu)
 
 /-- Soundness of $\mathbf{ID}_3$ relative to constant-domain two-node Kripke models
 (Section 5, lines 830 & 1000): `Γ ⊢_{ID_3} α → Γ ⊩ α`. -/

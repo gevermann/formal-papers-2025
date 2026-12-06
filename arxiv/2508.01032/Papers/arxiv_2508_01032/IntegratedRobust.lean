@@ -41,7 +41,7 @@ and Appendix D (`AppendixF.tex`) of "Service Time Window Design in Last-Mile Del
    and infeasible-budget check. All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open Finset MeasureTheory InnerProductSpace
 open scoped Matrix
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2508_01032
 section IntegratedDROAndRM
 
 /-- Repaired robust wing-cost multiplier `√(aW(aL - aW)) + √(aW(aU - aW))`. -/
-noncomputable def rmExactCoeff (w : TimeWindowWeights) : ℝ :=
+@[expose] noncomputable def rmExactCoeff (w : TimeWindowWeights) : ℝ :=
   √(w.aW * (w.aL - w.aW)) + √(w.aW * (w.aU - w.aW))
 
 /-- Definitional unfolding of `rmExactCoeff`. -/
@@ -61,8 +61,9 @@ lemma rmExactCoeff_def (w : TimeWindowWeights) :
     rmExactCoeff w = √(w.aW * (w.aL - w.aW)) + √(w.aW * (w.aU - w.aW)) := rfl
 
 /-- Nonnegativity of `rmExactCoeff`. -/
-theorem rmExactCoeff_nonneg (w : TimeWindowWeights) : 0 ≤ rmExactCoeff w :=
-  add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+theorem rmExactCoeff_nonneg (w : TimeWindowWeights) : 0 ≤ rmExactCoeff w := by
+  rw [rmExactCoeff_def w]
+  exact add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
 
 /-- At `aL = aU = 1` and `aW < 1`, `rmExactCoeff w` equals `paperGamma w.aW w.aL +
 paperGamma w.aW w.aU`. -/
@@ -76,7 +77,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
   (D : Digraph V) [DecidableRel D.Adj] (depot : V)
 
 /-- Feasibility for the integrated DRO model `OM` (`eq:om`) over `MomentAmbiguitySet`. -/
-def IsOMDROFeasible (μHat : EuclideanSpace ℝ (NetworkArc D)) (CHat : Matrix (NetworkArc D)
+@[expose] def IsOMDROFeasible (μHat : EuclideanSpace ℝ (NetworkArc D)) (CHat : Matrix (NetworkArc D)
     (NetworkArc D) ℝ) (α₁ α₂ TB : ℝ) (x : NetworkArc D → ℝ)
     (y : Customer depot → NetworkArc D → ℝ) (l u : Customer depot → ℝ) : Prop :=
   IsRouteFlow D depot x y ∧ (∀ k, IsWindowFeasible (l k) (u k)) ∧
@@ -102,7 +103,7 @@ theorem isOMDROFeasible_iff {μHat : EuclideanSpace ℝ (NetworkArc D)}
   rw [isOMDROFeasible_def, sSup_tourTime_momentAmbiguitySet μHat hCHat hα₁ hα₂ x]
 
 /-- Objective of the integrated DRO model `OM` (`eq:om_obj`) over `MomentAmbiguitySet`. -/
-noncomputable def omDROObj (w : Customer depot → TimeWindowWeights)
+@[expose] noncomputable def omDROObj (w : Customer depot → TimeWindowWeights)
     (μHat : EuclideanSpace ℝ (NetworkArc D)) (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ)
     (α₁ α₂ : ℝ) (y : Customer depot → NetworkArc D → ℝ) (l u : Customer depot → ℝ) : ℝ :=
   ∑ k : Customer depot, windowCost (w k).aW (w k).aL (w k).aU
@@ -134,7 +135,7 @@ theorem omDROObj_eq_sum_droAmbiguityCost (w : Customer depot → TimeWindowWeigh
     (droAmbiguityCost_eq_sSup (w k) μHat hCHat hα₁ hα₂ (y k) (l k) (u k)).symm
 
 /-- Optimality for the integrated DRO model `OM`. -/
-def IsOMDROOptimal (w : Customer depot → TimeWindowWeights)
+@[expose] def IsOMDROOptimal (w : Customer depot → TimeWindowWeights)
     (μHat : EuclideanSpace ℝ (NetworkArc D)) (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ)
     (α₁ α₂ TB : ℝ) (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
     (l u : Customer depot → ℝ) : Prop :=
@@ -155,7 +156,7 @@ lemma isOMDROOptimal_def (w : Customer depot → TimeWindowWeights)
             omDROObj D depot w μHat CHat α₁ α₂ y' l' u') := rfl
 
 /-- Deterministic route feasibility for `RM` / `RM'` / `MP(RM)` (`eq:RM2_budget`). -/
-def IsRMFeasible (μHat : EuclideanSpace ℝ (NetworkArc D))
+@[expose] def IsRMFeasible (μHat : EuclideanSpace ℝ (NetworkArc D))
     (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ) (α₁ TB : ℝ)
     (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ) : Prop :=
   IsRouteFlow D depot x y ∧ x ⬝ᵥ μHat.ofLp + √(α₁ * arrivalVar CHat x) ≤ TB
@@ -168,7 +169,7 @@ lemma isRMFeasible_def (μHat : EuclideanSpace ℝ (NetworkArc D))
       (IsRouteFlow D depot x y ∧ x ⬝ᵥ μHat.ofLp + √(α₁ * arrivalVar CHat x) ≤ TB) := rfl
 
 /-- Repaired deterministic objective for `RM` over `MomentAmbiguitySet`. -/
-noncomputable def rmExactObj (w : Customer depot → TimeWindowWeights)
+@[expose] noncomputable def rmExactObj (w : Customer depot → TimeWindowWeights)
     (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ) (α₁ α₂ : ℝ)
     (y : Customer depot → NetworkArc D → ℝ) : ℝ :=
   ∑ k : Customer depot, (2 * (w k).aW * √(α₁ * arrivalVar CHat (y k)) +
@@ -192,7 +193,7 @@ theorem rmExactObj_nonneg (w : Customer depot → TimeWindowWeights)
     (mul_nonneg (rmExactCoeff_nonneg (w k)) (Real.sqrt_nonneg _))
 
 /-- Paper `RM` objective (`eq:RM2_obj`) using `paperGamma`. -/
-noncomputable def rmPaperObj (w : Customer depot → TimeWindowWeights)
+@[expose] noncomputable def rmPaperObj (w : Customer depot → TimeWindowWeights)
     (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ) (α₂ : ℝ)
     (y : Customer depot → NetworkArc D → ℝ) : ℝ :=
   ∑ k : Customer depot,
@@ -220,7 +221,7 @@ theorem rmExactObj_eq_rmPaperObj_of_zero_alpha1_unit_weights
     rmExactCoeff_eq_paperGamma_of_unit (hW k) (hL k) (hU k)]
 
 /-- Optimality for the repaired deterministic model `RM`. -/
-def IsRMOptimal (w : Customer depot → TimeWindowWeights)
+@[expose] def IsRMOptimal (w : Customer depot → TimeWindowWeights)
     (μHat : EuclideanSpace ℝ (NetworkArc D)) (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ)
     (α₁ α₂ TB : ℝ) (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ) : Prop :=
   IsRMFeasible D depot μHat CHat α₁ TB x y ∧
@@ -237,7 +238,7 @@ lemma isRMOptimal_def (w : Customer depot → TimeWindowWeights)
           rmExactObj D depot w CHat α₁ α₂ y ≤ rmExactObj D depot w CHat α₁ α₂ y') := rfl
 
 /-- Optimality for the paper's `RM` objective (`eq:RM2`). -/
-def IsRMPaperOptimal (w : Customer depot → TimeWindowWeights)
+@[expose] def IsRMPaperOptimal (w : Customer depot → TimeWindowWeights)
     (μHat : EuclideanSpace ℝ (NetworkArc D)) (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ)
     (α₁ α₂ TB : ℝ) (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ) : Prop :=
   IsRMFeasible D depot μHat CHat α₁ TB x y ∧
@@ -437,7 +438,7 @@ section SqrtFactor
 variable {A : Type*} [Fintype A] [DecidableEq A]
 
 /-- Spectral square-root linear map `y ↦ (√λ_k ⟨u_k, y⟩)_k` into `EuclideanSpace ℝ A`. -/
-noncomputable def sqrtLinearMap {M : Matrix A A ℝ} (hM : M.PosSemidef) :
+@[expose] noncomputable def sqrtLinearMap {M : Matrix A A ℝ} (hM : M.PosSemidef) :
     (A → ℝ) →ₗ[ℝ] EuclideanSpace ℝ A where
   toFun y := WithLp.toLp 2 fun k ↦
     √(hM.isHermitian.eigenvalues k) * ((hM.isHermitian.eigenvectorBasis k).ofLp ⬝ᵥ y)
@@ -506,7 +507,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
   (D : Digraph V) [DecidableRel D.Adj] (depot : V)
 
 /-- Feasibility for `RM'` (`eq:RM-S'`) with conic auxiliary variables `ϑ`. -/
-def IsRMPrimeFeasible (μHat : EuclideanSpace ℝ (NetworkArc D))
+@[expose] def IsRMPrimeFeasible (μHat : EuclideanSpace ℝ (NetworkArc D))
     (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ) (α₁ α₂ TB : ℝ)
     (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
     (ϑ : Customer depot → ℝ) : Prop :=
@@ -522,7 +523,7 @@ lemma isRMPrimeFeasible_def (μHat : EuclideanSpace ℝ (NetworkArc D))
         ∀ k, 0 ≤ ϑ k ∧ arrivalVar (robustCov CHat α₂) (y k) ≤ (ϑ k) ^ 2) := rfl
 
 /-- Objective for `RM'` (`eq:RM-S'_obj`) parameterized by customer multipliers `c k`. -/
-noncomputable def rmPrimeObj (c : Customer depot → ℝ)
+@[expose] noncomputable def rmPrimeObj (c : Customer depot → ℝ)
     (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ) (w : Customer depot → TimeWindowWeights)
     (α₁ : ℝ) (y : Customer depot → NetworkArc D → ℝ) (ϑ : Customer depot → ℝ) : ℝ :=
   ∑ k : Customer depot, (2 * (w k).aW * √(α₁ * arrivalVar CHat (y k)) + c k * ϑ k)
@@ -550,7 +551,7 @@ theorem isRMPrimeFeasible_iff_secondOrderCone (μHat : EuclideanSpace ℝ (Netwo
   tauto
 
 /-- Optimality for `RM'`. -/
-def IsRMPrimeOptimal (μHat : EuclideanSpace ℝ (NetworkArc D))
+@[expose] def IsRMPrimeOptimal (μHat : EuclideanSpace ℝ (NetworkArc D))
     (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ) (w : Customer depot → TimeWindowWeights)
     (α₁ α₂ TB : ℝ) (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
     (ϑ : Customer depot → ℝ) : Prop :=
@@ -662,7 +663,7 @@ theorem isRMOptimal_of_isRMPrimeOptimal (μHat : EuclideanSpace ℝ (NetworkArc 
 
 /-- Continuous SOCP relaxation of `RM'` (`Integrated.tex:197`) obtained by relaxing binary
 integrality `x a = 0 ∨ x a = 1` to `0 ≤ x a ∧ x a ≤ 1`. -/
-def IsRMSOCPFeasible (μHat : EuclideanSpace ℝ (NetworkArc D))
+@[expose] def IsRMSOCPFeasible (μHat : EuclideanSpace ℝ (NetworkArc D))
     (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ) (α₁ α₂ TB : ℝ)
     (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
     (ϑ : Customer depot → ℝ) : Prop :=
@@ -793,7 +794,7 @@ section StdDevConvexAndGrad
 variable {A : Type*} [Fintype A]
 
 /-- Robust arrival-time standard deviation `φ(y) = √(yᵀ Q y)`. -/
-noncomputable def robStdDev (Q : Matrix A A ℝ) (y : A → ℝ) : ℝ := √(arrivalVar Q y)
+@[expose] noncomputable def robStdDev (Q : Matrix A A ℝ) (y : A → ℝ) : ℝ := √(arrivalVar Q y)
 
 /-- Definitional unfolding of `robStdDev`. -/
 lemma robStdDev_def (Q : Matrix A A ℝ) (y : A → ℝ) : robStdDev Q y = √(arrivalVar Q y) := rfl
@@ -858,7 +859,7 @@ variable [DecidableEq A]
 
 /-- Explicit OA subgradient vector of `robStdDev Q` at `y_hat` (`Integrated.tex:220` repaired on
 the diagonal entry `(Q a a) * y_hat a`). -/
-noncomputable def robStdDevGrad (Q : Matrix A A ℝ) (y_hat : A → ℝ) (a : A) : ℝ :=
+@[expose] noncomputable def robStdDevGrad (Q : Matrix A A ℝ) (y_hat : A → ℝ) (a : A) : ℝ :=
   if 0 < arrivalVar Q y_hat then
     (Q a a * y_hat a + ∑ b ∈ Finset.univ.erase a, Q a b * y_hat b) / robStdDev Q y_hat
   else 0
@@ -966,7 +967,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
   (D : Digraph V) [DecidableRel D.Adj] (depot : V)
 
 /-- Feasibility for the outer-approximation master problem `MP(RM)` (`eq:MP(RM-S)`). -/
-def IsMPRMFeasible (μHat : EuclideanSpace ℝ (NetworkArc D))
+@[expose] def IsMPRMFeasible (μHat : EuclideanSpace ℝ (NetworkArc D))
     (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ) (α₁ α₂ TB : ℝ)
     (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
     (ω : Customer depot → ℝ) : Prop :=
@@ -982,7 +983,7 @@ lemma isMPRMFeasible_def (μHat : EuclideanSpace ℝ (NetworkArc D))
         ∀ k, robStdDev (robustCov CHat α₂) (y k) ≤ ω k ∧ 0 ≤ ω k) := rfl
 
 /-- Optimality for the outer-approximation master problem `MP(RM)`. -/
-def IsMPRMOptimal (μHat : EuclideanSpace ℝ (NetworkArc D))
+@[expose] def IsMPRMOptimal (μHat : EuclideanSpace ℝ (NetworkArc D))
     (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ) (w : Customer depot → TimeWindowWeights)
     (α₁ α₂ TB : ℝ) (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
     (ω : Customer depot → ℝ) : Prop :=
@@ -1091,7 +1092,7 @@ theorem mprm_oaCut_valid {μHat : EuclideanSpace ℝ (NetworkArc D)}
 
 /-- Feasibility for the single-cut aggregated outer-approximation master `MP(RM)`
 (`Integrated.tex:223`). -/
-def IsMPRMSingleCutFeasible (μHat : EuclideanSpace ℝ (NetworkArc D))
+@[expose] def IsMPRMSingleCutFeasible (μHat : EuclideanSpace ℝ (NetworkArc D))
     (CHat : Matrix (NetworkArc D) (NetworkArc D) ℝ) (w : Customer depot → TimeWindowWeights)
     (α₁ α₂ TB : ℝ) (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
     (ω : ℝ) : Prop :=
@@ -1192,7 +1193,7 @@ local instance instDecidableRelCompleteDigraphIR (V : Type*) :
   Digraph.Top.adjDecidable V
 
 /-- Correlated positive-definite matrix `2 I + 1 1ᵀ` on any finite index type `A`. -/
-def correlatedPDCov (A : Type*) [DecidableEq A] : Matrix A A ℝ :=
+@[expose] def correlatedPDCov (A : Type*) [DecidableEq A] : Matrix A A ℝ :=
   (2 : ℝ) • (1 : Matrix A A ℝ) + Matrix.vecMulVec (fun _ ↦ 1) (fun _ ↦ 1)
 
 /-- Definitional unfolding of `correlatedPDCov`. -/
@@ -1200,8 +1201,8 @@ lemma correlatedPDCov_def (A : Type*) [DecidableEq A] :
     correlatedPDCov A =
       (2 : ℝ) • (1 : Matrix A A ℝ) + Matrix.vecMulVec (fun _ ↦ 1) (fun _ ↦ 1) := rfl
 
-/-- `correlatedPDCov A` is strictly positive definite when `[Finite A]` and `[DecidableEq A]`. -/
-theorem correlatedPDCov_posDef (A : Type*) [Finite A] [DecidableEq A] :
+/-- `correlatedPDCov A` is strictly positive definite when `[DecidableEq A]`. -/
+theorem correlatedPDCov_posDef (A : Type*) [DecidableEq A] :
     (correlatedPDCov A).PosDef :=
   (Matrix.PosDef.one.smul (by norm_num : (0 : ℝ) < 2)).add_posSemidef
     (by simpa [star_trivial] using Matrix.posSemidef_vecMulVec_self_star (fun _ : A ↦ (1 : ℝ)))
@@ -1242,10 +1243,10 @@ reverse cycle `[0, 2, 1]`, and an infeasible-budget negative check. -/
 theorem integratedRobust_witness_fin3 :
     let C₁ : List (Fin 3) := [0, 1, 2]
     let C₂ : List (Fin 3) := [0, 2, 1]
-    let x₁ := routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) C₁
-    let y₁ := routeY_of_cycle (D := Digraph.completeDigraph (Fin 3)) (depot := (0 : Fin 3)) C₁
-    let x₂ := routeX_of_cycle (D := Digraph.completeDigraph (Fin 3)) C₂
-    let y₂ := routeY_of_cycle (D := Digraph.completeDigraph (Fin 3)) (depot := (0 : Fin 3)) C₂
+    let x₁ := routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) C₁
+    let y₁ := routeYOfCycle (D := Digraph.completeDigraph (Fin 3)) (depot := (0 : Fin 3)) C₁
+    let x₂ := routeXOfCycle (D := Digraph.completeDigraph (Fin 3)) C₂
+    let y₂ := routeYOfCycle (D := Digraph.completeDigraph (Fin 3)) (depot := (0 : Fin 3)) C₂
     let μHat : EuclideanSpace ℝ (NetworkArc (Digraph.completeDigraph (Fin 3))) :=
       WithLp.toLp 2 (fun _ ↦ (10 : ℝ))
     let CHat := correlatedPDCov (NetworkArc (Digraph.completeDigraph (Fin 3)))
@@ -1295,7 +1296,7 @@ theorem integratedRobust_witness_fin3 :
       x₁ ⟨(1, 0), trivial⟩ = 0 ∧ x₁ ⟨(1, 1), trivial⟩ = 0 ∧ x₁ ⟨(1, 2), trivial⟩ = 1 ∧
       x₁ ⟨(2, 0), trivial⟩ = 1 ∧ x₁ ⟨(2, 1), trivial⟩ = 0 ∧ x₁ ⟨(2, 2), trivial⟩ = 0 := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      · dsimp only [x₁, C₁]; rw [routeX_of_cycle_def]; norm_num
+      · dsimp only [x₁, C₁]; rw [routeXOfCycle_def]; norm_num
   have hy1_1_eval :
       y₁ ⟨1, by decide⟩ ⟨(0, 0), trivial⟩ = 0 ∧ y₁ ⟨1, by decide⟩ ⟨(0, 1), trivial⟩ = 1 ∧
       y₁ ⟨1, by decide⟩ ⟨(0, 2), trivial⟩ = 0 ∧ y₁ ⟨1, by decide⟩ ⟨(1, 0), trivial⟩ = 0 ∧
@@ -1303,19 +1304,19 @@ theorem integratedRobust_witness_fin3 :
       y₁ ⟨1, by decide⟩ ⟨(2, 0), trivial⟩ = 0 ∧ y₁ ⟨1, by decide⟩ ⟨(2, 1), trivial⟩ = 0 ∧
       y₁ ⟨1, by decide⟩ ⟨(2, 2), trivial⟩ = 0 := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      · dsimp only [y₁, C₁]; rw [routeY_of_cycle_def]; norm_num
+      · dsimp only [y₁, C₁]; rw [routeYOfCycle_def]; norm_num
   have hy1_2_eval :
       y₁ k₂ ⟨(0, 0), trivial⟩ = 0 ∧ y₁ k₂ ⟨(0, 1), trivial⟩ = 1 ∧ y₁ k₂ ⟨(0, 2), trivial⟩ = 0 ∧
       y₁ k₂ ⟨(1, 0), trivial⟩ = 0 ∧ y₁ k₂ ⟨(1, 1), trivial⟩ = 0 ∧ y₁ k₂ ⟨(1, 2), trivial⟩ = 1 ∧
       y₁ k₂ ⟨(2, 0), trivial⟩ = 0 ∧ y₁ k₂ ⟨(2, 1), trivial⟩ = 0 ∧ y₁ k₂ ⟨(2, 2), trivial⟩ = 0 := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      · dsimp only [y₁, k₂, C₁]; rw [routeY_of_cycle_def]; norm_num
+      · dsimp only [y₁, k₂, C₁]; rw [routeYOfCycle_def]; norm_num
   have hy2_2_eval :
       y₂ k₂ ⟨(0, 0), trivial⟩ = 0 ∧ y₂ k₂ ⟨(0, 1), trivial⟩ = 0 ∧ y₂ k₂ ⟨(0, 2), trivial⟩ = 1 ∧
       y₂ k₂ ⟨(1, 0), trivial⟩ = 0 ∧ y₂ k₂ ⟨(1, 1), trivial⟩ = 0 ∧ y₂ k₂ ⟨(1, 2), trivial⟩ = 0 ∧
       y₂ k₂ ⟨(2, 0), trivial⟩ = 0 ∧ y₂ k₂ ⟨(2, 1), trivial⟩ = 0 ∧ y₂ k₂ ⟨(2, 2), trivial⟩ = 0 := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      · dsimp only [y₂, k₂, C₂]; rw [routeY_of_cycle_def]; norm_num
+      · dsimp only [y₂, k₂, C₂]; rw [routeYOfCycle_def]; norm_num
   have hx1_sum : (∑ a, x₁ a) = 3 := by rw [sum_cd3]; linarith
   have hx1_sq : x₁ ⬝ᵥ x₁ = 3 := by rw [dotProduct, sum_cd3]; norm_num [hx1_eval]
   have hx1_mean : x₁ ⬝ᵥ μHat.ofLp = 30 := by

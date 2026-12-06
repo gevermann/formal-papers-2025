@@ -13,9 +13,9 @@ no endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Probability.ProbabilisticMetric.Archimedean
-public import PaperLib.Probability.ProbabilisticMetric.TriangleConvolution
 public import PaperLib.Probability.ProbabilisticMetric.TriangleFunction
 
+import PaperLib.Probability.ProbabilisticMetric.TriangleConvolution
 import Papers.arxiv_2510_26439.Necessity
 import Papers.arxiv_2510_26439.Preliminaries
 import Papers.arxiv_2510_26439.Sufficiency

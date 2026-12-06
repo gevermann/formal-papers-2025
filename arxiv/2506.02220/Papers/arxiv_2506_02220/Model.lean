@@ -46,17 +46,26 @@ together with the log-determinant regularized Goemans-Williamson semidefinite pr
 
 ## Source correspondence
 
-- `main.tex` (`\label{eqn: spherical model}`): `boltzmannWeight`,
+- `main.tex` (Equation (1), lines 49-51): `boltzmannWeight`,
   `boltzmannWeight_colsToMatrix`, `boltzmannMeasure`.
-- `main.tex` (`\label{eqn: Goemans-Williamson with logdet}`):
+- `main.tex` (Equation (2), lines 59-65):
   `Matrix.elliptope`, `gwRegularizedObj`, `gwOptimalValue`, `gwMaxCutValue`.
-- `main.tex` (`\label{thm: characterization of free energy}`):
+- `main.tex` (Theorem 2, lines 94-106):
   `partitionFunction`, `normalizedFreeEnergy`.
-- `main.tex`
-  (`\label{thm: characterization of correlation function}`): `correlationMatrix`.
-- `main.tex` (`\label{theorem: main for S}`, footnote):
+- `main.tex` (Theorem 3, lines 110-125): `correlationMatrix`.
+- `main.tex` (Theorem 4, footnote, lines 142-164):
   `TauCeti.strictLowerTriangle`, `TauCeti.correlationMatrix`, `strictLowerSupport`,
   `wishartNormConst`, `wishartNormConst_eq_paper_formula`, `strictLowerDensity`.
+
+## Formalization notes
+
+- **Radial-shell Dirac-delta normalization**:
+  `partitionFunction` adopts the unit-radial-shell normalization $\delta(1 - \|x_i\|)$ used in
+  Proposition 2.2 (`main.tex:192`) and the proofs of Theorems 4–5 (`main.tex:219, 627, 646`),
+  matching the $2^k C_{n,k}$ prefactor in `strictLowerDensity` and `strictUpperDensity` rather
+  than $\delta(1 - \|x_i\|^2) = \frac{1}{2}\delta(1 - \|x_i\|)$ printed in Equation (1) and
+  Theorem 2. This constant factor cancels identically in `normalizedFreeEnergy` and
+  `boltzmannMeasure`.
 -/
 
 public section
@@ -129,8 +138,8 @@ theorem transpose_colsToMatrix_mul_colsToMatrix_diag {n k : ℕ}
     simp
   simp [hx]
 
-/-- Trace identity matching the Hamiltonian `∑ i j, ⟪xᵢ, xⱼ⟫ * Aᵢⱼ` in
-`\label{eqn: spherical model}`. -/
+/-- Trace identity matching the Hamiltonian `∑ i j, ⟪xᵢ, xⱼ⟫ * Aᵢⱼ` in Equation (1)
+(`main.tex:50`). -/
 theorem trace_mul_transpose_colsToMatrix_mul_self {n k : ℕ} (A : Matrix (Fin k) (Fin k) ℝ)
     (x : Fin k → sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
     (A * ((colsToMatrix x)ᵀ * colsToMatrix x)).trace =
@@ -173,8 +182,8 @@ theorem boltzmannWeight_def (n k : ℕ) (β : ℝ) (A : Matrix (Fin k) (Fin k) �
     boltzmannWeight n k β A X = Real.exp (β * (n : ℝ) * (A * (Xᵀ * X)).trace) := by
   rw [boltzmannWeight]
 
-/-- Expansion of `boltzmannWeight` on column vectors `colsToMatrix x`, matching
-`\label{eqn: spherical model}`. -/
+/-- Expansion of `boltzmannWeight` on column vectors `colsToMatrix x`, matching Equation (1)
+(`main.tex:50`). -/
 theorem boltzmannWeight_colsToMatrix {n k : ℕ} (β : ℝ) (A : Matrix (Fin k) (Fin k) ℝ)
     (x : Fin k → sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
     boltzmannWeight n k β A (colsToMatrix x) =
@@ -734,7 +743,7 @@ theorem wishartNormConst_pos {n k : ℕ} (hk : k ≤ n) :
     TauCeti.multivariateGamma_pos ha
   exact div_pos h1 h2
 
-/-- Equivalence with the paper's explicit formula in the footnote to `\label{theorem: main for S}`:
+/-- Equivalence with the paper's explicit formula in the footnote to Theorem 4 (`main.tex:157`):
 `C_{n,k} = (√(2π))^{nk} / (π^{(k²-k)/4} 2^{nk/2} ∏_{j=0}^{k-1} Γ((n-j)/2))`. -/
 theorem wishartNormConst_eq_paper_formula (n k : ℕ) :
     wishartNormConst n k =

@@ -18,10 +18,9 @@ public import Papers.arxiv_2510_08934.CarrylessPairing
 /-!
 # Local Syntactic Proof Checker and Primitive Recursiveness
 
-Formalization of Section 3 (`\label{sec:proof-checking}`: line codes, axiom heads `K` and `S`,
-Modus Ponens alignment, and bounded witness `W(φ, D)`) and Section 4.1 of Milan Rosko, *On the
-Golden Ratio and Stable
-Self-Application* (`arXiv:2510.08934v1`).
+Formalization of Section 3 (`content.tex:206–290`: line codes, axiom heads `K` and `S`,
+Modus Ponens alignment, and bounded witness `W(φ, D)`) and Section 4.1 (`content.tex:296–308`)
+of Milan Rosko, *On the Golden Ratio and Stable Self-Application* (`arXiv:2510.08934v1`).
 
 Formula codes are encoded on `ℕ` via `carrylessPair` over the canonical formula carrier
 `PropForm ℕ` (`PaperLib.Logic.ProofTheory.SequentCalculus.Defs`), restricted to its
@@ -69,12 +68,14 @@ namespace Papers.arxiv_2510_08934
 /-! ### Implicational Formulas and Carryless Gödel Coding -/
 
 /-- Implicational fragment predicate on `PropForm α`: true iff `φ` contains no `PropForm.bot`. -/
+@[nolint defsWithUnderscore]
 def IsImplicational {α : Type*} : PropForm α → Prop
   | .var _ => True
   | .bot => False
   | .imp φ ψ => IsImplicational φ ∧ IsImplicational ψ
 
 /-- Computable Boolean recognizer for the implicational fragment of `PropForm α`. -/
+@[nolint defsWithUnderscore]
 def isImplicationalBool {α : Type*} : PropForm α → Bool
   | .var _ => true
   | .bot => false
@@ -89,6 +90,7 @@ theorem isImplicationalBool_eq_true {α : Type*} (φ : PropForm α) :
   | imp φ ψ ih1 ih2 => simp [isImplicationalBool, IsImplicational, ih1, ih2]
 
 /-- Decidability of `IsImplicational`. -/
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsImplicational {α : Type*} :
     DecidablePred (@IsImplicational α) := fun φ ↦
   decidable_of_iff (isImplicationalBool φ = true) (isImplicationalBool_eq_true φ)
@@ -111,6 +113,7 @@ theorem isImplicational_imp {α : Type*} (φ ψ : PropForm α) :
 
 /-- Carryless Gödel encoding `PropForm ℕ → ℕ`: `var n ↦ π_CL(0, n)`,
 `imp φ ψ ↦ π_CL(1, π_CL(⌈φ⌉, ⌈ψ⌉))`, `bot ↦ π_CL(2, 0)`. -/
+@[nolint defsWithUnderscore]
 def encodePropForm : PropForm ℕ → ℕ
   | .var n => carrylessPair 0 n
   | .bot => carrylessPair 2 0
@@ -133,6 +136,7 @@ theorem encodePropForm_imp (φ ψ : PropForm ℕ) :
 
 /-- Explicit inverse decoder `decodePropForm? : ℕ → Option (PropForm ℕ)` using well-founded
 subcode descent on `c`. -/
+@[nolint defsWithUnderscore]
 def decodePropForm? (c : ℕ) : Option (PropForm ℕ) :=
   if evenBits c = 0 then some (.var (oddBits c))
   else if evenBits c = 1 then
@@ -194,6 +198,7 @@ theorem encodePropForm_of_decodePropForm?_eq_some {c : ℕ} {φ : PropForm ℕ}
       rw [encodePropForm_bot, ← h2.1, ← h2.2, carrylessPair_evenBits_oddBits]
 
 /-- Computable Boolean checker deciding whether `c : ℕ` encodes an implicational formula. -/
+@[nolint defsWithUnderscore]
 def isImplFormCodeBool (c : ℕ) : Bool :=
   if evenBits c = 0 then true
   else if evenBits c = 1 then
@@ -205,6 +210,7 @@ decreasing_by
   · exact (subcodes_lt_of_evenBits_eq_one (by assumption)).2
 
 /-- Predicate recognizing codes of formulas in the implicational fragment. -/
+@[nolint defsWithUnderscore]
 def IsImplFormCode (c : ℕ) : Prop :=
   isImplFormCodeBool c = true
 
@@ -214,6 +220,7 @@ theorem isImplFormCode_def (c : ℕ) :
   rfl
 
 /-- Decidability of `IsImplFormCode`. -/
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsImplFormCode : DecidablePred IsImplFormCode :=
   fun c ↦ decidable_of_iff (isImplFormCodeBool c = true) (by rw [isImplFormCode_def])
 
@@ -283,6 +290,7 @@ theorem isImplFormCode_encodePropForm {φ : PropForm ℕ} :
 
 /-- `parseImpCode c` parses the outer implication structure of a code `c`, returning
 `some (A, B)` when `evenBits c = 1` and `none` otherwise. -/
+@[nolint defsWithUnderscore]
 def parseImpCode (c : ℕ) : Option (ℕ × ℕ) :=
   if evenBits c = 1 then some (evenBits (oddBits c), oddBits (oddBits c)) else none
 
@@ -355,6 +363,7 @@ theorem isImplFormCode_of_parseImpCode_eq_some {c a b : ℕ} (hc : IsImplFormCod
 /-! ### Line Codes, Axiom Heads (K, S), MP Alignment, and Bounded Witnesses -/
 
 /-- Canonical tag `0` marking an axiom-instance proof line. -/
+@[nolint defsWithUnderscore]
 def axiomTag : ℕ := 0
 
 /-- Definitional unfolding of `axiomTag`. -/
@@ -362,48 +371,56 @@ theorem axiomTag_def : axiomTag = 0 := by rfl
 
 /-- Tag `mpTag p q = π_CL(1, π_CL(p, q))` marking a Modus Ponens step citing earlier lines `p`
 and `q`. -/
+@[nolint defsWithUnderscore]
 def mpTag (p q : ℕ) : ℕ := carrylessPair 1 (carrylessPair p q)
 
 /-- Definitional unfolding of `mpTag`. -/
 theorem mpTag_def (p q : ℕ) : mpTag p q = carrylessPair 1 (carrylessPair p q) := by rfl
 
 /-- Line code `ℓ = π_CL(t, φ)` pairing a tag `t` with a formula code `φ`. -/
+@[nolint defsWithUnderscore]
 def encodeLineCode (t φ : ℕ) : ℕ := carrylessPair t φ
 
 /-- Definitional unfolding of `encodeLineCode`. -/
 theorem encodeLineCode_def (t φ : ℕ) : encodeLineCode t φ = carrylessPair t φ := by rfl
 
 /-- Extracting the tag `even(ℓ)` from a line code `ℓ`. -/
+@[nolint defsWithUnderscore]
 def lineTag (l : ℕ) : ℕ := evenBits l
 
 /-- Definitional unfolding of `lineTag`. -/
 theorem lineTag_def (l : ℕ) : lineTag l = evenBits l := by rfl
 
 /-- Extracting the formula code `odd(ℓ)` from a line code `ℓ`. -/
+@[nolint defsWithUnderscore]
 def lineFormula (l : ℕ) : ℕ := oddBits l
 
 /-- Definitional unfolding of `lineFormula`. -/
 theorem lineFormula_def (l : ℕ) : lineFormula l = oddBits l := by rfl
 
 /-- Predicate identifying an axiom-instance tag (`t = 0`). -/
+@[nolint defsWithUnderscore]
 def isAxiomTag (t : ℕ) : Prop := t = axiomTag
 
 /-- Definitional unfolding of `isAxiomTag`. -/
 theorem isAxiomTag_def (t : ℕ) : isAxiomTag t = (t = axiomTag) := by rfl
 
 /-- Predicate identifying a Modus Ponens tag (`even(t) = 1`). -/
+@[nolint defsWithUnderscore]
 def isMPTag (t : ℕ) : Prop := evenBits t = 1
 
 /-- Definitional unfolding of `isMPTag`. -/
 theorem isMPTag_def (t : ℕ) : isMPTag t = (evenBits t = 1) := by rfl
 
 /-- Left cited premise index `even(odd(t))` stored in a Modus Ponens tag `t`. -/
+@[nolint defsWithUnderscore]
 def mpTagLeft (t : ℕ) : ℕ := evenBits (oddBits t)
 
 /-- Definitional unfolding of `mpTagLeft`. -/
 theorem mpTagLeft_def (t : ℕ) : mpTagLeft t = evenBits (oddBits t) := by rfl
 
 /-- Right cited implication index `odd(odd(t))` stored in a Modus Ponens tag `t`. -/
+@[nolint defsWithUnderscore]
 def mpTagRight (t : ℕ) : ℕ := oddBits (oddBits t)
 
 /-- Definitional unfolding of `mpTagRight`. -/
@@ -428,6 +445,7 @@ theorem mpTagRight_def (t : ℕ) : mpTagRight t = oddBits (oddBits t) := by rfl
 @[simp] theorem not_isMPTag_axiomTag : ¬ isMPTag axiomTag := by simp [isMPTag, axiomTag]
 
 /-- Combinator `K` axiom schema `A → (B → A)`. -/
+@[nolint defsWithUnderscore]
 def kSchema {α : Type*} (A B : PropForm α) : PropForm α := A.imp (B.imp A)
 
 /-- Definitional unfolding of `kSchema`. -/
@@ -436,6 +454,7 @@ theorem kSchema_def {α : Type*} (A B : PropForm α) :
   rfl
 
 /-- Combinator `S` axiom schema `(A → (B → C)) → ((A → B) → (A → C))`. -/
+@[nolint defsWithUnderscore]
 def sSchema {α : Type*} (A B C : PropForm α) : PropForm α :=
   (A.imp (B.imp C)).imp ((A.imp B).imp (A.imp C))
 
@@ -445,16 +464,19 @@ theorem sSchema_def {α : Type*} (A B C : PropForm α) :
   rfl
 
 /-- Schematic uniform substitution replacing each variable `i : α` by `σ i : PropForm β`. -/
+@[nolint defsWithUnderscore]
 def substSchema {α β : Type*} (σ : α → PropForm β) : PropForm α → PropForm β
   | .var i => σ i
   | .bot => .bot
   | .imp φ ψ => (substSchema σ φ).imp (substSchema σ ψ)
 
 /-- Outer schematic pattern `0 → (1 → 0)` for axiom head `K`. -/
+@[nolint defsWithUnderscore]
 def kPattern : PropForm (Fin 3) :=
   (PropForm.var 0).imp ((PropForm.var 1).imp (PropForm.var 0))
 
 /-- Outer schematic pattern `(0 → (1 → 2)) → ((0 → 1) → (0 → 2))` for axiom head `S`. -/
+@[nolint defsWithUnderscore]
 def sPattern : PropForm (Fin 3) :=
   ((PropForm.var 0).imp ((PropForm.var 1).imp (PropForm.var 2))).imp
     (((PropForm.var 0).imp (PropForm.var 1)).imp ((PropForm.var 0).imp (PropForm.var 2)))
@@ -473,6 +495,7 @@ theorem substSchema_sPattern {β : Type*} (σ : Fin 3 → PropForm β) :
 
 /-- Syntactic head check for axiom schema `K`: `c` is a valid implicational code whose outer
 implication tree has shape `a → (b → a')` with `a = a'`. -/
+@[nolint defsWithUnderscore]
 def isKHeadCode (c : ℕ) : Prop :=
   IsImplFormCode c ∧
     match parseImpCode c with
@@ -484,6 +507,7 @@ def isKHeadCode (c : ℕ) : Prop :=
 
 /-- Syntactic head check for axiom schema `S`: `c` is a valid implicational code whose outer
 implication tree has shape `(a → (b → c')) → ((a' → b') → (a'' → c''))` with matching codes. -/
+@[nolint defsWithUnderscore]
 def isSHeadCode (c : ℕ) : Prop :=
   IsImplFormCode c ∧
     match parseImpCode c with
@@ -498,6 +522,7 @@ def isSHeadCode (c : ℕ) : Prop :=
     | none => False
 
 /-- Syntactic axiom-head recognizer accepting instances of either `K` or `S`. -/
+@[nolint defsWithUnderscore]
 def isAxiomHeadCode (c : ℕ) : Prop :=
   isKHeadCode c ∨ isSHeadCode c
 
@@ -600,6 +625,7 @@ theorem isAxiomHeadCode_iff_substSchema (c : ℕ) :
 /-- Modus Ponens alignment at line index `j` of derivation `D`: line `j` carries an MP tag citing
 earlier lines `p, q < j`, the formula on `q` parses as `A → B`, the formula on `p` equals `A`, and
 the formula on `j` equals `B`. -/
+@[nolint defsWithUnderscore]
 def IsMPAligned (D : List ℕ) (j : ℕ) : Prop :=
   j < D.length ∧
     let lj := D.getD j 0
@@ -630,6 +656,7 @@ theorem isMPAligned_iff (D : List ℕ) (j : ℕ) :
 
 /-- Acceptance of line `j` in derivation `D`: either `j` has an axiom tag and matches `K` or `S`,
 or `j` passes Modus Ponens alignment. -/
+@[nolint defsWithUnderscore]
 def IsAcceptedLine (D : List ℕ) (j : ℕ) : Prop :=
   j < D.length ∧
     ((isAxiomTag (lineTag (D.getD j 0)) ∧ isAxiomHeadCode (lineFormula (D.getD j 0))) ∨
@@ -646,6 +673,7 @@ theorem isAcceptedLine_iff (D : List ℕ) (j : ℕ) :
 /-- Bounded witness predicate `W(φ, D)`: `D` is nonempty, `φ` is a valid implicational formula code,
 the last line of `D` carries `φ`, and every line of `D` is accepted by an axiom-head check or MP
 alignment. -/
+@[nolint defsWithUnderscore]
 def IsBoundedWitness (φ : ℕ) (D : List ℕ) : Prop :=
   D ≠ [] ∧ IsImplFormCode φ ∧ D.getLast?.map lineFormula = some φ ∧
     ∀ j < D.length, IsAcceptedLine D j

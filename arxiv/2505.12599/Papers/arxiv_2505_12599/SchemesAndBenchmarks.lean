@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Zhou, Shu Liu, Xinzhe Zuo, Wuchen Li,
-   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599,
+   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599v3,
    https://arxiv.org/abs/2505.12599. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,13 +22,14 @@ import Mathlib.Combinatorics.SimpleGraph.Hasse
 # Numerical Schemes, Warm-Start & Restart Guarantees, and Graph Benchmarks for Accelerated MCMC
 
 This module formalizes under standard Lean axioms the numerical time-discretization and
-particle-sampling schemes for `arXiv:2505.12599` (accelerated Markov chain Monte Carlo on finite
+particle-sampling schemes for `arXiv:2505.12599v3` (accelerated Markov chain Monte Carlo on finite
 state spaces), their exact warm-start velocity-matching, adaptive step-size termination, and
 ODE/particle restart positivity guarantees, together with the simple-random-walk
-Metropolis–Hastings construction on connected graphs and the four benchmark graph configurations
-(`SimpleGraph.cycleGraph 3`, the 8-node two-loop bottleneck graph `twoLoopGraph`, the 64-node
-6-dimensional hypercube `SimpleGraph.hypercubeGraph 6`, and the `25 × 25` lattice bimodal
-Gaussian mixture on `Combinatorics.Grid.rectGridGraph 25 25`).
+Metropolis–Hastings construction on connected graphs and the graph benchmark configurations
+(`SimpleGraph.cycleGraph 3`, the 8-node two-loop bottleneck graph `twoLoopGraph`, the 8192-node
+13-dimensional hypercube `SimpleGraph.hypercubeGraph 13` 1D Ising model and 2D Ising models on
+`Combinatorics.Grid.rectGridGraph`, and the `25 × 25` lattice bimodal Gaussian mixture on
+`Combinatorics.Grid.rectGridGraph 25 25`).
 
 ## Main declarations
 
@@ -56,26 +57,43 @@ Gaussian mixture on `Combinatorics.Grid.rectGridGraph 25 25`).
   `isIrreducibleGenerator_mhRateMatrix_simpleWalkKernel`, `c3Target`,
   `largestNegEigenvalue_c3_mh`, `c3_chiSq_acceleration_benchmark`, `twoLoopGraph`,
   `twoLoopTarget`, `twoLoopDamping`, `half_le_twoLoopDamping`, `twoLoopDamping_pos`,
-  `twoLoop_mh_ergodic`, `hypercubeBimodalTarget`, `sum_hypercubeBimodalWeight_six`,
-  `hypercubeDamping`, `hypercubeDamping_ge`, `hypercubeDamping_pos`, `hypercube_mh_ergodic`,
-  `latticeGaussianMixture`, `lattice_mh_ergodic`.
+  `twoLoop_mh_ergodic`, `isingSpin`, `isingCriticalBeta`, `isingCriticalBeta_pos`,
+  `isingGraphWeight`, `isingGraphTarget`, `isPosProbDist_isingGraphTarget`,
+  `isingGraph_mh_ergodic`, `ising1DWeight`, `ising1DTarget`,
+  `ising1DWeight_eq_isingGraphWeight_pathGraph`, `card_hypercube_thirteen`,
+  `isPosProbDist_ising1DTarget`, `ising1D_mh_ergodic`, `ising2DWeight`, `ising2DTarget`,
+  `isPosProbDist_ising2DTarget`, `ising2D_mh_ergodic`, `card_ising2D_three`, `card_ising2D_four`,
+  `hypercubeBimodalWeight`, `hypercubeBimodalTarget`, `sum_hypercubeBimodalWeight_six`,
+  `isPosProbDist_hypercubeBimodalTarget`, `hypercubeDamping`, `hypercubeDamping_ge`,
+  `hypercubeDamping_pos`, `hypercube_mh_ergodic`, `latticeGaussianMixture`, `lattice_mh_ergodic`.
 
 ## Source correspondence
 
-`main.tex`:
-* Section 5.1 (`\label{sec:alg}`, `\eqref{eq:symplectic}`, lines 679–700): staggered splitting and
-  symplectic Euler integrators and total-mass conservation.
-* Section 5.2 (`\label{alg:MH2}`, lines 701–729): jump transition matrix `P = I + Δt Q̄^r_ψ`,
-  step-size stochasticity bound, mean-field consistency, and empirical histogram distribution.
-* Section 5.3 (`\label{sub:restart}`, lines 730–796): warm-start
-  velocity-matching identities, factor-of-10 step-size decimation, and ODE/particle restarts.
-* Section 6 (`\label{sec:num}`, `\eqref{eq:Gaussian-mixture}`, lines 798–952): simple-random-walk
-  Metropolis–Hastings on connected graphs, damping schedules, and `C₃`, two-loop, hypercube, and
-  lattice benchmarks.
+`main.tex` (`arXiv:2505.12599v3`):
+* Section 5.1 (Eq. (37), lines 721–742): staggered splitting and symplectic Euler integrators and
+  total-mass conservation.
+* Section 5.2 (Algorithms 2–3, lines 743–868): jump transition matrix `P = I + Δt Q̄^r_ψ`, step-size
+  stochasticity bound, mean-field consistency, and empirical histogram distribution.
+* Section 5.3 (lines 870–899): warm-start velocity-matching identities, factor-of-10 step-size
+  decimation, and ODE/particle restarts.
+* Section 6 (Eq. (38), lines 902–1277) and Appendix F.2 (lines 1688–1721): simple-random-walk
+  Metropolis–Hastings on connected graphs, damping schedules, `C₃`, two-loop, `25 × 25` lattice,
+  and 1D/2D Ising hypercube benchmarks (with the earlier-revision `Q₆` bimodal benchmark
+  `hypercubeBimodalTarget`/`hypercube_mh_ergodic` also preserved for backward compatibility).
 
 ## Formalization Notes
 
-None.
+* **Ising hypercube benchmark alignment (`main.tex` lines 1233–1276 and 1688–1721)**:
+  Section 6.4 of `arXiv:2505.12599v3` replaces an earlier revision's 6-hypercube antipodal bimodal
+  benchmark with the 1D critical Ising model on $L = 13$ sites ($Q_{13}$, $2^{13} = 8192$ states,
+  $\beta = \frac{\ln(1 + \sqrt{2})}{2}$, formalized by `ising1DWeight`, `ising1DTarget`,
+  `ising1D_mh_ergodic`, and `card_hypercube_thirteen`), alongside 2D Ising models on finite
+  rectangular grids in Appendix F.2 (`ising2DWeight`, `ising2DTarget`, `ising2D_mh_ergodic`,
+  `card_ising2D_three`, `card_ising2D_four`). The earlier revision's 6-hypercube bimodal
+  definitions and theorems (`hypercubeBimodalWeight`, `hypercubeBimodalTarget`,
+  `sum_hypercubeBimodalWeight_six`, `isPosProbDist_hypercubeBimodalTarget`, `hypercubeDamping`,
+  `hypercube_mh_ergodic`) are retained in Section 5.3b for backward compatibility of existing public
+  declarations.
 -/
 
 public section
@@ -90,6 +108,7 @@ section StaggeredEuler
 variable {V : Type*} [Fintype V]
 
 /-- State drift $A(p, \psi) = \psi \mathbin{{}_v*} \mathbb{K}(\omega, \Theta(p))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def amcmcDriftP (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix V V ℝ)
     (p ψ : V → ℝ) : V → ℝ := ψ ᵥ* onsagerMatrix ω (Θ p)
 /-- Definitional expansion of `amcmcDriftP`. -/
@@ -101,6 +120,7 @@ lemma amcmcDriftP_def (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix V V ℝ
 
 /-- Momentum drift $B(p, \psi, \gamma)_i = -\gamma \psi_i - \frac{1}{2}\sum_{j \ne i} \omega_{ij}
 \mathrm{d\Theta}(p)_{ij}(\psi_i - \psi_j)^2 - \nabla_p\mathcal{U}(p)_i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def amcmcDriftPsi [DecidableEq V] (ω : Matrix V V ℝ)
     (dΘ : (V → ℝ) → V → V → ℝ) (gradU : (V → ℝ) → V → ℝ) (p ψ : V → ℝ) (γ : ℝ) : V → ℝ :=
   fun i ↦ -γ * ψ i -
@@ -151,6 +171,7 @@ theorem isAMCMCSol_iff_drifts [DecidableEq V] {ω : Matrix V V ℝ} {Θ : (V →
 
 /-- Staggered splitting Euler step: $p^{(k+1)} = p^{(k)} + \Delta t \cdot A(p^{(k)}, \psi^{(k)})$
 and $\psi^{(k+1)} = \psi^{(k)} + \Delta t \cdot B(p^{(k+1)}, \psi^{(k)}, \gamma^{(k)})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def staggeredEulerStep [DecidableEq V] (ω : Matrix V V ℝ)
     (Θ : (V → ℝ) → Matrix V V ℝ) (dΘ : (V → ℝ) → V → V → ℝ) (gradU : (V → ℝ) → V → ℝ)
     (γ dt : ℝ) (p ψ : V → ℝ) : (V → ℝ) × (V → ℝ) :=
@@ -201,6 +222,7 @@ theorem amcmcDriftPsi_const_mobility [DecidableEq V] (ω : Matrix V V ℝ)
   ext i; simp [amcmcDriftPsi_apply]
 
 /-- Symplectic Euler step for a separable damped Hamiltonian with constant metric operator $K$. -/
+@[nolint defsWithUnderscore]
 noncomputable def symplecticEulerStep (K : Matrix V V ℝ) (gradU : (V → ℝ) → V → ℝ)
     (γ dt : ℝ) (p ψ : V → ℝ) : (V → ℝ) × (V → ℝ) :=
   let pNext := p + dt • (ψ ᵥ* K); (pNext, ψ + dt • (-γ • ψ - gradU pNext))
@@ -276,6 +298,7 @@ theorem vecMul_eulerTransition_amcmcJumpGenerator [DecidableEq V] {ω : Matrix V
     amcmcDriftP_def]
 
 /-- Empirical probability distribution $\rho_i = \mathrm{bin}(i) / \sum_j \mathrm{bin}(j)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalDist (bin : V → ℕ) : V → ℝ := fun i ↦ (bin i : ℝ) / ∑ j, (bin j : ℝ)
 /-- Definitional expansion of `empiricalDist`. -/
 lemma empiricalDist_def (bin : V → ℕ) :
@@ -319,6 +342,7 @@ section WarmStartAndRestart
 variable {V : Type*}
 
 /-- Warm-start momentum initialization $\psi_j = -p_j / \pi_j$ (`Chi-squared` and `con-Fisher`). -/
+@[nolint defsWithUnderscore]
 noncomputable def warmStartPsiConst (π p : V → ℝ) : V → ℝ := fun j ↦ -(p j / π j)
 /-- Definitional expansion of `warmStartPsiConst`. -/
 lemma warmStartPsiConst_def (π p : V → ℝ) : warmStartPsiConst π p = fun j ↦ -(p j / π j) := by rfl
@@ -327,6 +351,7 @@ lemma warmStartPsiConst_def (π p : V → ℝ) : warmStartPsiConst π p = fun j 
     warmStartPsiConst π p j = -(p j / π j) := by rfl
 
 /-- Warm-start momentum initialization $\psi_j = -\log(p_j / \pi_j)$ (`KL` and `log-Fisher`). -/
+@[nolint defsWithUnderscore]
 noncomputable def warmStartPsiLog (π p : V → ℝ) : V → ℝ := fun j ↦ -Real.log (p j / π j)
 /-- Definitional expansion of `warmStartPsiLog`. -/
 lemma warmStartPsiLog_def (π p : V → ℝ) :
@@ -336,6 +361,7 @@ lemma warmStartPsiLog_def (π p : V → ℝ) :
     warmStartPsiLog π p j = -Real.log (p j / π j) := by rfl
 
 /-- Single-state particle restart histogram adding one particle to state $i$. -/
+@[nolint defsWithUnderscore]
 def singleParticleRestartBin [DecidableEq V] (bin : V → ℕ) (i : V) : V → ℕ :=
   Function.update bin i (bin i + 1)
 /-- Definitional expansion of `singleParticleRestartBin`. -/
@@ -349,6 +375,7 @@ lemma singleParticleRestartBin_apply_of_ne [DecidableEq V] (bin : V → ℕ) {i 
     singleParticleRestartBin bin i j = bin j := by simp [singleParticleRestartBin_def, hji]
 
 /-- Simultaneous particle-swarm restart histogram adding one particle to every empty state. -/
+@[nolint defsWithUnderscore]
 def particleRestartBin (bin : V → ℕ) : V → ℕ := fun i ↦ if bin i = 0 then 1 else bin i
 /-- Definitional expansion of `particleRestartBin`. -/
 lemma particleRestartBin_def (bin : V → ℕ) :
@@ -566,6 +593,7 @@ variable [Fintype V]
 
 /-- Simple-random-walk candidate transition kernel $q_{ij} = \mathrm{deg}(i)^{-1} \mathbf{1}_{i
 \sim j}$ on an undirected graph $G$. -/
+@[nolint defsWithUnderscore]
 noncomputable def simpleWalkKernel (G : SimpleGraph V) [DecidableRel G.Adj] : Matrix V V ℝ :=
   Matrix.of fun i j ↦ if G.Adj i j then (G.degree i : ℝ)⁻¹ else 0
 /-- Definitional expansion of `simpleWalkKernel`. -/
@@ -643,6 +671,7 @@ section GraphBenchmarks
 /-! #### 5.1 Circular graph `C₃` and exact `Chi-squared` spectral acceleration -/
 
 /-- Skewed strictly positive target distribution $\pi = [0.9913, 0.0044, 0.0043]$ on `C₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def c3Target : Fin 3 → ℝ := ![9913 / 10000, 44 / 10000, 43 / 10000]
 /-- Definitional expansion of `c3Target`. -/
 lemma c3Target_def : c3Target = ![(9913 / 10000 : ℝ), 44 / 10000, 43 / 10000] := by rfl
@@ -758,6 +787,7 @@ private def twoLoopAdj (i j : Fin 8) : Prop :=
 
 /-- The 8-node two-loop bottleneck graph on $\mathrm{Fin}\,8$ consisting of two 3-cycles
 `{0, 1, 2}` and `{5, 6, 7}` bridged by `2 — 3 — 4 — 5`. -/
+@[nolint defsWithUnderscore]
 def twoLoopGraph : SimpleGraph (Fin 8) where
   Adj := twoLoopAdj
   symm := ⟨fun _ _ h ↦ by simp only [twoLoopAdj, Fin.ext_iff] at h ⊢; omega⟩
@@ -767,7 +797,8 @@ def twoLoopGraph : SimpleGraph (Fin 8) where
     twoLoopGraph.Adj i j ↔ (i : ℕ) + 1 = j ∨ (j : ℕ) + 1 = i ∨
       (i = 0 ∧ j = 2) ∨ (i = 2 ∧ j = 0) ∨ (i = 5 ∧ j = 7) ∨ (i = 7 ∧ j = 5) := by rfl
 /-- Decidability of adjacency in `twoLoopGraph`. -/
-instance instDecidableRelTwoLoopGraphAdj : DecidableRel twoLoopGraph.Adj :=
+@[nolint defsWithUnderscore]
+scoped instance instDecidableRelTwoLoopGraphAdj : DecidableRel twoLoopGraph.Adj :=
   fun _ _ ↦ decidable_of_iff' _ twoLoopGraph_adj
 /-- `twoLoopGraph` is connected. -/
 theorem connected_twoLoopGraph : twoLoopGraph.Connected :=
@@ -777,6 +808,7 @@ theorem connected_twoLoopGraph : twoLoopGraph.Connected :=
 
 /-- Bottleneck target $\pi = [\frac{4}{27}, \frac{4}{27}, \frac{4}{27}, \frac{1}{18},
 \frac{1}{18}, \frac{4}{27}, \frac{4}{27}, \frac{4}{27}]$ on `twoLoopGraph`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoLoopTarget : Fin 8 → ℝ :=
   ![4 / 27, 4 / 27, 4 / 27, 1 / 18, 1 / 18, 4 / 27, 4 / 27, 4 / 27]
 /-- Definitional expansion of `twoLoopTarget`. -/
@@ -790,6 +822,7 @@ theorem isPosProbDist_twoLoopTarget : IsPosProbDist twoLoopTarget :=
 
 /-- Piecewise Nesterov/`con-Fisher` damping schedule $\gamma(t) = 1 / 2$ for $t < 3$ and
 $\max(3 / (t - 2), 3 / 5)$ for $t \ge 3$ on the two-loop bottleneck benchmark. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoLoopDamping (t : ℝ) : ℝ :=
   if t < 3 then 1 / 2 else max (3 / (t - 2)) (3 / 5)
 /-- Definitional expansion of `twoLoopDamping`. -/
@@ -822,15 +855,282 @@ theorem twoLoop_mh_ergodic :
     isReversibleMeasure_mhRateMatrix_simpleWalkKernel twoLoopGraph
       isPosProbDist_twoLoopTarget.pos⟩
 
-/-! #### 5.3 Hypercube graph on `Fin 6 → Bool` with antipodal bimodal target -/
+/-! #### 5.3 Ising models on hypercube graphs (`L = 13` 1D and 2D free-boundary lattices) -/
+
+private lemma isPosProbDist_div_sum {W : Type*} [Fintype W] [Nonempty W] {w : W → ℝ}
+    (hw : ∀ x, 0 < w x) : IsPosProbDist (fun x ↦ w x / ∑ y, w y) := by
+  have hZ : 0 < ∑ y, w y := Finset.sum_pos (fun y _ ↦ hw y) Finset.univ_nonempty
+  refine isPosProbDist_of_pos_of_sum_eq_one (fun x ↦ div_pos (hw x) hZ) ?_
+  simp only [← Finset.sum_div]; exact div_self hZ.ne'
+
+/-- Ising spin encoding $\sigma_i \in \{-1, 1\}$ from a Boolean spin coordinate. -/
+@[nolint defsWithUnderscore]
+def isingSpin (b : Bool) : ℝ := if b then 1 else -1
+/-- Definitional expansion of `isingSpin`. -/
+lemma isingSpin_def (b : Bool) : isingSpin b = if b then 1 else -1 := by rfl
+/-- Every Ising spin squares to $1$. -/
+@[simp, grind =] lemma isingSpin_sq (b : Bool) : isingSpin b ^ 2 = 1 := by
+  cases b <;> norm_num [isingSpin]
+
+/-- Critical inverse temperature $\beta = \frac{\ln(1 + \sqrt{2})}{2}$ used in the Ising
+benchmarks (`main.tex` line 1245). -/
+@[nolint defsWithUnderscore]
+noncomputable def isingCriticalBeta : ℝ := Real.log (1 + Real.sqrt 2) / 2
+/-- Definitional expansion of `isingCriticalBeta`. -/
+lemma isingCriticalBeta_def : isingCriticalBeta = Real.log (1 + Real.sqrt 2) / 2 := by rfl
+/-- Strict positivity $0 < \beta$ of `isingCriticalBeta`. -/
+theorem isingCriticalBeta_pos : 0 < isingCriticalBeta :=
+  div_pos (Real.log_pos (by linarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)]))
+    (by norm_num)
+
+/-- Unnormalized Ising Boltzmann weight
+$\exp\!\bigl(\beta \sum_{(i,j) \in E_{\mathrm{lat}}} \sigma_i \sigma_j\bigr)$ with unit couplings
+$J_{ij} = 1$ on an arbitrary finite lattice graph $G_{\mathrm{lat}}$. -/
+@[nolint defsWithUnderscore]
+noncomputable def isingGraphWeight {S : Type*} [Fintype S] (G_lat : SimpleGraph S)
+    [DecidableRel G_lat.Adj] (β : ℝ) (σ : S → Bool) : ℝ :=
+  Real.exp (β * ((1 / 2 : ℝ) * ∑ i : S, ∑ j : S,
+    if G_lat.Adj i j then isingSpin (σ i) * isingSpin (σ j) else 0))
+/-- Definitional expansion of `isingGraphWeight`. -/
+lemma isingGraphWeight_def {S : Type*} [Fintype S] (G_lat : SimpleGraph S)
+    [DecidableRel G_lat.Adj] (β : ℝ) (σ : S → Bool) :
+    isingGraphWeight G_lat β σ =
+      Real.exp (β * ((1 / 2 : ℝ) * ∑ i : S, ∑ j : S,
+        if G_lat.Adj i j then isingSpin (σ i) * isingSpin (σ j) else 0)) := by rfl
+/-- Strict positivity of `isingGraphWeight`. -/
+theorem isingGraphWeight_pos {S : Type*} [Fintype S] (G_lat : SimpleGraph S)
+    [DecidableRel G_lat.Adj] (β : ℝ) (σ : S → Bool) : 0 < isingGraphWeight G_lat β σ :=
+  Real.exp_pos _
+
+/-- Normalized Ising Gibbs target distribution
+$\pi(\sigma) = \frac{1}{Z}\exp\bigl(\beta \sum_{(i,j) \in E_{\mathrm{lat}}} \sigma_i \sigma_j\bigr)$
+on the hypercube state space $S \to \mathrm{Bool}$. -/
+@[nolint defsWithUnderscore]
+noncomputable def isingGraphTarget {S : Type*} [Fintype S] [DecidableEq S] (G_lat : SimpleGraph S)
+    [DecidableRel G_lat.Adj] (β : ℝ) (σ : S → Bool) : ℝ :=
+  isingGraphWeight G_lat β σ / ∑ τ : S → Bool, isingGraphWeight G_lat β τ
+/-- Definitional expansion of `isingGraphTarget`. -/
+lemma isingGraphTarget_def {S : Type*} [Fintype S] [DecidableEq S] (G_lat : SimpleGraph S)
+    [DecidableRel G_lat.Adj] (β : ℝ) (σ : S → Bool) :
+    isingGraphTarget G_lat β σ =
+      isingGraphWeight G_lat β σ / ∑ τ : S → Bool, isingGraphWeight G_lat β τ := by rfl
+
+/-- `isingGraphTarget G_lat β` is a strictly positive probability distribution on
+$S \to \mathrm{Bool}$. -/
+theorem isPosProbDist_isingGraphTarget {S : Type*} [Fintype S] [DecidableEq S]
+    (G_lat : SimpleGraph S) [DecidableRel G_lat.Adj] (β : ℝ) :
+    IsPosProbDist (isingGraphTarget G_lat β) :=
+  isPosProbDist_div_sum (isingGraphWeight_pos G_lat β)
+
+/-- Ergodicity, reversibility, and $Z$-invariance of single-spin-flip `mhRateMatrix` on the
+configuration hypercube `SimpleGraph.hammingGraph S Bool` for any nonempty finite lattice
+`G_lat`. -/
+theorem isingGraph_mh_ergodic {S : Type*} [Fintype S] [DecidableEq S] [Nonempty S]
+    (G_lat : SimpleGraph S) [DecidableRel G_lat.Adj] (β : ℝ) :
+    ProbabilityTheory.IsStochasticMatrix
+        (simpleWalkKernel (SimpleGraph.hammingGraph S Bool)) ∧
+      (mhRateMatrix (isingGraphTarget G_lat β)
+        (simpleWalkKernel (SimpleGraph.hammingGraph S Bool))).IsIrreducibleGenerator ∧
+      ProbabilityTheory.IsReversibleMeasure
+        (mhRateMatrix (isingGraphTarget G_lat β)
+          (simpleWalkKernel (SimpleGraph.hammingGraph S Bool)))
+        (isingGraphTarget G_lat β) ∧
+      mhRateMatrix (isingGraphWeight G_lat β)
+          (simpleWalkKernel (SimpleGraph.hammingGraph S Bool)) =
+        mhRateMatrix (isingGraphTarget G_lat β)
+          (simpleWalkKernel (SimpleGraph.hammingGraph S Bool)) := by
+  obtain ⟨s₀⟩ := ‹Nonempty S›
+  have _ : Nontrivial (S → Bool) :=
+    ⟨fun _ ↦ false, fun _ ↦ true, fun h ↦ by have := congrFun h s₀; simp at this⟩
+  set Z : ℝ := ∑ τ : S → Bool, isingGraphWeight G_lat β τ
+  have hZ : 0 < Z :=
+    Finset.sum_pos (fun τ _ ↦ isingGraphWeight_pos G_lat β τ) Finset.univ_nonempty
+  have hscale : isingGraphWeight G_lat β = Z • isingGraphTarget G_lat β := by
+    ext σ; simp only [Pi.smul_apply, smul_eq_mul, isingGraphTarget_def]
+    exact (mul_div_cancel₀ _ hZ.ne').symm
+  exact ⟨isStochasticMatrix_simpleWalkKernel SimpleGraph.connected_hammingGraph,
+    isIrreducibleGenerator_mhRateMatrix_simpleWalkKernel SimpleGraph.connected_hammingGraph
+      (isPosProbDist_isingGraphTarget G_lat β),
+    isReversibleMeasure_mhRateMatrix_simpleWalkKernel (SimpleGraph.hammingGraph S Bool)
+      (isPosProbDist_isingGraphTarget G_lat β).pos,
+    by rw [hscale, mhRateMatrix_smul_pos hZ]⟩
+
+/-- Unnormalized 1D Ising Boltzmann weight with free boundary conditions on $L$ sites:
+$\exp\!\bigl(\beta \sum_{k=0}^{L-2} \sigma_k \sigma_{k+1}\bigr)$. -/
+@[nolint defsWithUnderscore]
+noncomputable def ising1DWeight (L : ℕ) (β : ℝ) (σ : Fin L → Bool) : ℝ :=
+  Real.exp (β * ∑ k : Fin (L - 1),
+    isingSpin (σ ⟨k.1, by omega⟩) * isingSpin (σ ⟨k.1 + 1, by omega⟩))
+/-- Definitional expansion of `ising1DWeight`. -/
+lemma ising1DWeight_def (L : ℕ) (β : ℝ) (σ : Fin L → Bool) :
+    ising1DWeight L β σ =
+      Real.exp (β * ∑ k : Fin (L - 1),
+        isingSpin (σ ⟨k.1, by omega⟩) * isingSpin (σ ⟨k.1 + 1, by omega⟩)) := by rfl
+
+/-- Exact equality between `ising1DWeight L β` and
+`isingGraphWeight (SimpleGraph.pathGraph L) β`. -/
+theorem ising1DWeight_eq_isingGraphWeight_pathGraph (L : ℕ) (β : ℝ) (σ : Fin L → Bool) :
+    ising1DWeight L β σ = isingGraphWeight (SimpleGraph.pathGraph L) β σ := by
+  rw [ising1DWeight_def, isingGraphWeight_def]
+  congr 2
+  set f : Fin L → Fin L → ℝ := fun i j ↦ isingSpin (σ i) * isingSpin (σ j)
+  have hf_symm : ∀ i j, f j i = f i j := fun i j ↦ mul_comm _ _
+  have hadj_split : ∀ i j : Fin L,
+      (if (SimpleGraph.pathGraph L).Adj i j then f i j else 0) =
+        (if (i : ℕ) + 1 = j then f i j else 0) +
+          (if (j : ℕ) + 1 = i then f i j else 0) := by
+    intro i j
+    simp only [SimpleGraph.pathGraph_adj]
+    split_ifs <;> try omega
+    all_goals ring
+  have hsum_symm :
+      (∑ i : Fin L, ∑ j : Fin L, if (j : ℕ) + 1 = i then f i j else 0) =
+        ∑ i : Fin L, ∑ j : Fin L, if (i : ℕ) + 1 = j then f i j else 0 := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
+    simp [hf_symm i j]
+  have hhalf :
+      (1 / 2 : ℝ) * ∑ i : Fin L, ∑ j : Fin L,
+          (if (SimpleGraph.pathGraph L).Adj i j then f i j else 0) =
+        ∑ i : Fin L, ∑ j : Fin L, if (i : ℕ) + 1 = j then f i j else 0 := by
+    simp_rw [hadj_split, Finset.sum_add_distrib, hsum_symm]; ring
+  rw [hhalf]
+  cases L with
+  | zero => simp
+  | succ m =>
+    have hinner : ∀ i : Fin (m + 1),
+        (∑ j : Fin (m + 1), if (i : ℕ) + 1 = j then f i j else 0) =
+          if h : (i : ℕ) < m then f i ⟨i.1 + 1, by omega⟩ else 0 := by
+      intro i
+      by_cases hi : (i : ℕ) < m
+      · simp only [hi, ↓reduceDIte]
+        rw [Finset.sum_eq_single ⟨i.1 + 1, by omega⟩]
+        · simp
+        · intro j _ hj; exact ite_eq_right_iff.mpr fun heq ↦ (hj (Fin.ext heq.symm)).elim
+        · intro hmem; exact (hmem (Finset.mem_univ _)).elim
+      · simp only [hi, ↓reduceDIte]
+        rw [Finset.sum_eq_zero]
+        intro j _; exact ite_eq_right_iff.mpr fun heq ↦ by omega
+    simp_rw [hinner]
+    rw [Fin.sum_univ_castSucc]
+    simp only [Fin.val_castSucc, Fin.is_lt, ↓reduceDIte, Fin.val_last, lt_self_iff_false,
+      add_zero]
+    rfl
+
+/-- Normalized 1D Ising target distribution on $L$ sites (`main.tex` Section 6.4,
+lines 1237–1258). -/
+@[nolint defsWithUnderscore]
+noncomputable def ising1DTarget (L : ℕ) (β : ℝ) (σ : Fin L → Bool) : ℝ :=
+  ising1DWeight L β σ / ∑ τ : Fin L → Bool, ising1DWeight L β τ
+/-- Definitional expansion of `ising1DTarget`. -/
+lemma ising1DTarget_def (L : ℕ) (β : ℝ) (σ : Fin L → Bool) :
+    ising1DTarget L β σ = ising1DWeight L β σ / ∑ τ : Fin L → Bool, ising1DWeight L β τ := by rfl
+
+/-- `ising1DTarget L β` coincides with `isingGraphTarget (SimpleGraph.pathGraph L) β`. -/
+theorem ising1DTarget_eq_isingGraphTarget_pathGraph (L : ℕ) (β : ℝ) :
+    ising1DTarget L β = isingGraphTarget (SimpleGraph.pathGraph L) β := by
+  ext σ
+  simp only [ising1DTarget_def, isingGraphTarget_def, ising1DWeight_eq_isingGraphWeight_pathGraph]
+
+/-- Cardinality $2^{13} = 8192$ of the $L = 13$ Ising hypercube state space (`main.tex` line 1252).
+-/
+theorem card_hypercube_thirteen : Fintype.card (Fin 13 → Bool) = 8192 := by
+  norm_num [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+
+/-- `ising1DTarget L β` is a strictly positive probability distribution on `Fin L → Bool`. -/
+theorem isPosProbDist_ising1DTarget (L : ℕ) (β : ℝ) : IsPosProbDist (ising1DTarget L β) :=
+  isPosProbDist_div_sum fun σ ↦ by rw [ising1DWeight_def]; exact Real.exp_pos _
+
+/-- Ergodicity, reversibility, and $Z$-invariance of single-spin-flip `mhRateMatrix` on
+`SimpleGraph.hypercubeGraph 13` for the v3 Section 6.4 1D critical Ising model ($L = 13$,
+$\beta = \frac{\ln(1 + \sqrt{2})}{2}$, $2^{13} = 8192$ states). -/
+theorem ising1D_mh_ergodic :
+    ProbabilityTheory.IsStochasticMatrix (simpleWalkKernel (SimpleGraph.hypercubeGraph 13)) ∧
+      (mhRateMatrix (ising1DTarget 13 isingCriticalBeta)
+        (simpleWalkKernel (SimpleGraph.hypercubeGraph 13))).IsIrreducibleGenerator ∧
+      ProbabilityTheory.IsReversibleMeasure
+        (mhRateMatrix (ising1DTarget 13 isingCriticalBeta)
+          (simpleWalkKernel (SimpleGraph.hypercubeGraph 13)))
+        (ising1DTarget 13 isingCriticalBeta) ∧
+      mhRateMatrix (ising1DWeight 13 isingCriticalBeta)
+          (simpleWalkKernel (SimpleGraph.hypercubeGraph 13)) =
+        mhRateMatrix (ising1DTarget 13 isingCriticalBeta)
+          (simpleWalkKernel (SimpleGraph.hypercubeGraph 13)) := by
+  have _ : Nontrivial (Fin 13 → Bool) :=
+    ⟨fun _ ↦ false, fun _ ↦ true, fun h ↦ by have := congrFun h 0; simp at this⟩
+  set Z : ℝ := ∑ τ : Fin 13 → Bool, ising1DWeight 13 isingCriticalBeta τ
+  have hZ : 0 < Z :=
+    Finset.sum_pos (fun τ _ ↦ by rw [ising1DWeight_def]; exact Real.exp_pos _)
+      Finset.univ_nonempty
+  have hscale : ising1DWeight 13 isingCriticalBeta = Z • ising1DTarget 13 isingCriticalBeta := by
+    ext σ; simp only [Pi.smul_apply, smul_eq_mul, ising1DTarget_def]
+    exact (mul_div_cancel₀ _ hZ.ne').symm
+  exact ⟨isStochasticMatrix_simpleWalkKernel (SimpleGraph.connected_hypercubeGraph 13),
+    isIrreducibleGenerator_mhRateMatrix_simpleWalkKernel (SimpleGraph.connected_hypercubeGraph 13)
+      (isPosProbDist_ising1DTarget 13 isingCriticalBeta),
+    isReversibleMeasure_mhRateMatrix_simpleWalkKernel (SimpleGraph.hypercubeGraph 13)
+      (isPosProbDist_ising1DTarget 13 isingCriticalBeta).pos,
+    by rw [hscale, mhRateMatrix_smul_pos hZ]⟩
+
+/-- Unnormalized 2D Ising Boltzmann weight on `Combinatorics.Grid.rectGridGraph r c`
+(`main.tex` lines 1237–1245 and Appendix F.2, Table 3). -/
+@[nolint defsWithUnderscore]
+noncomputable def ising2DWeight (r c : ℕ) (β : ℝ) (σ : Fin r × Fin c → Bool) : ℝ :=
+  isingGraphWeight (Combinatorics.Grid.rectGridGraph r c) β σ
+/-- Definitional expansion of `ising2DWeight`. -/
+lemma ising2DWeight_def (r c : ℕ) (β : ℝ) (σ : Fin r × Fin c → Bool) :
+    ising2DWeight r c β σ = isingGraphWeight (Combinatorics.Grid.rectGridGraph r c) β σ := by rfl
+
+/-- Normalized 2D Ising target distribution on `Combinatorics.Grid.rectGridGraph r c`. -/
+@[nolint defsWithUnderscore]
+noncomputable def ising2DTarget (r c : ℕ) (β : ℝ) (σ : Fin r × Fin c → Bool) : ℝ :=
+  isingGraphTarget (Combinatorics.Grid.rectGridGraph r c) β σ
+/-- Definitional expansion of `ising2DTarget`. -/
+lemma ising2DTarget_def (r c : ℕ) (β : ℝ) (σ : Fin r × Fin c → Bool) :
+    ising2DTarget r c β σ = isingGraphTarget (Combinatorics.Grid.rectGridGraph r c) β σ := by rfl
+
+/-- `ising2DTarget r c β` is a strictly positive probability distribution on
+`Fin r × Fin c → Bool`. -/
+theorem isPosProbDist_ising2DTarget (r c : ℕ) (β : ℝ) : IsPosProbDist (ising2DTarget r c β) :=
+  isPosProbDist_isingGraphTarget (Combinatorics.Grid.rectGridGraph r c) β
+
+/-- Ergodicity, reversibility, and $Z$-invariance of single-spin-flip `mhRateMatrix` on the 2D
+Ising configuration hypercube for any positive grid dimensions $r, c > 0$. -/
+theorem ising2D_mh_ergodic {r c : ℕ} (hr : 0 < r) (hc : 0 < c) (β : ℝ) :
+    ProbabilityTheory.IsStochasticMatrix
+        (simpleWalkKernel (SimpleGraph.hammingGraph (Fin r × Fin c) Bool)) ∧
+      (mhRateMatrix (ising2DTarget r c β)
+        (simpleWalkKernel (SimpleGraph.hammingGraph (Fin r × Fin c) Bool))).IsIrreducibleGenerator ∧
+      ProbabilityTheory.IsReversibleMeasure
+        (mhRateMatrix (ising2DTarget r c β)
+          (simpleWalkKernel (SimpleGraph.hammingGraph (Fin r × Fin c) Bool)))
+        (ising2DTarget r c β) ∧
+      mhRateMatrix (ising2DWeight r c β)
+          (simpleWalkKernel (SimpleGraph.hammingGraph (Fin r × Fin c) Bool)) =
+        mhRateMatrix (ising2DTarget r c β)
+          (simpleWalkKernel (SimpleGraph.hammingGraph (Fin r × Fin c) Bool)) := by
+  have _ : Nonempty (Fin r × Fin c) := ⟨⟨⟨0, hr⟩, ⟨0, hc⟩⟩⟩
+  exact isingGraph_mh_ergodic (Combinatorics.Grid.rectGridGraph r c) β
+
+/-- Cardinality $2^{9} = 512$ of the $3 \times 3$ 2D Ising state space (Appendix F.2). -/
+theorem card_ising2D_three : Fintype.card (Fin 3 × Fin 3 → Bool) = 512 := by
+  norm_num [Fintype.card_fun, Fintype.card_bool, Fintype.card_prod, Fintype.card_fin]
+
+/-- Cardinality $2^{16} = 65536$ of the $4 \times 4$ 2D Ising state space (Appendix F.2). -/
+theorem card_ising2D_four : Fintype.card (Fin 4 × Fin 4 → Bool) = 65536 := by
+  norm_num [Fintype.card_fun, Fintype.card_bool, Fintype.card_prod, Fintype.card_fin]
+
+/-! #### 5.3b Hypercube graph on `Fin 6 → Bool` with antipodal bimodal target (earlier revision) -/
 
 /-- Unnormalized bimodal weight assigning $16$ to the two antipodal vertices and $1$ elsewhere. -/
+@[nolint defsWithUnderscore]
 def hypercubeBimodalWeight {d : ℕ} (x : Fin d → Bool) : ℝ :=
   if x = (fun _ ↦ false) ∨ x = (fun _ ↦ true) then 16 else 1
 /-- Definitional expansion of `hypercubeBimodalWeight`. -/
 lemma hypercubeBimodalWeight_def {d : ℕ} (x : Fin d → Bool) : hypercubeBimodalWeight x =
     if x = (fun _ ↦ false) ∨ x = (fun _ ↦ true) then 16 else 1 := by rfl
 /-- Normalized bimodal target $\pi = \frac{1}{Z}[16, 1, \dots, 1, 16]$ on `Fin 6 → Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hypercubeBimodalTarget (x : Fin 6 → Bool) : ℝ :=
   hypercubeBimodalWeight x / ∑ y : Fin 6 → Bool, hypercubeBimodalWeight y
 /-- Definitional expansion of `hypercubeBimodalTarget`. -/
@@ -843,7 +1143,8 @@ theorem sum_hypercubeBimodalWeight_six :
   have hne : (fun _ : Fin 6 ↦ false) ≠ (fun _ : Fin 6 ↦ true) := fun h ↦ by
     have := congrFun h 0; simp at this
   have hdec : ∀ y : Fin 6 → Bool, hypercubeBimodalWeight y =
-      1 + (if y = (fun _ ↦ false) then 15 else 0) + (if y = (fun _ ↦ true) then 15 else 0) := by
+      1 + (if y = (fun _ ↦ false) then 15 else 0) +
+        (if y = (fun _ ↦ true) then 15 else 0) := by
     intro y; rw [hypercubeBimodalWeight_def]
     by_cases hf : y = (fun _ ↦ false)
     · subst hf; simp [hne]; norm_num
@@ -855,18 +1156,13 @@ theorem sum_hypercubeBimodalWeight_six :
     Finset.sum_ite_eq' Finset.univ (fun _ : Fin 6 ↦ true)]
   norm_num [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
 
-private lemma isPosProbDist_div_sum {W : Type*} [Fintype W] [Nonempty W] {w : W → ℝ}
-    (hw : ∀ x, 0 < w x) : IsPosProbDist (fun x ↦ w x / ∑ y, w y) := by
-  have hZ : 0 < ∑ y, w y := Finset.sum_pos (fun y _ ↦ hw y) Finset.univ_nonempty
-  refine isPosProbDist_of_pos_of_sum_eq_one (fun x ↦ div_pos (hw x) hZ) ?_
-  simp only [← Finset.sum_div]; exact div_self hZ.ne'
-
 /-- `hypercubeBimodalTarget` is a strictly positive probability distribution on `Fin 6 → Bool`. -/
 theorem isPosProbDist_hypercubeBimodalTarget : IsPosProbDist hypercubeBimodalTarget :=
   isPosProbDist_div_sum fun x ↦ by rw [hypercubeBimodalWeight_def]; split_ifs <;> norm_num
 
 /-- Nesterov/`con-Fisher` damping schedule $\gamma(t) = \max(2\sqrt{-\alpha_*} / t, 17 / 100)$
 for the hypercube benchmark. -/
+@[nolint defsWithUnderscore]
 noncomputable def hypercubeDamping (αs t : ℝ) : ℝ := max (2 * Real.sqrt (-αs) / t) (17 / 100)
 /-- Definitional expansion of `hypercubeDamping`. -/
 lemma hypercubeDamping_def :
@@ -909,6 +1205,7 @@ theorem hypercube_mh_ergodic :
 /-! #### 5.4 `25 × 25` lattice graph and bimodal Gaussian mixture -/
 
 /-- Uniform grid embedding of $\mathrm{Fin}\,25 \times \mathrm{Fin}\,25$ into $[0, 1]^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def latticePoint25 (u : Fin 25 × Fin 25) : ℝ × ℝ := ((u.1 : ℝ) / 24, (u.2 : ℝ) / 24)
 /-- Definitional expansion of `latticePoint25`. -/
 lemma latticePoint25_def (u : Fin 25 × Fin 25) :
@@ -923,6 +1220,7 @@ lemma latticePoint25_def (u : Fin 25 × Fin 25) :
 /-- Unnormalized bimodal Gaussian mixture weight $\exp(-10\|x - x_1\|_2^2) +
 \exp(-40\|x - x_2\|_2^2)$ on the `25 × 25` lattice with $x_1 = (0.25, 0.25)$ and
 $x_2 = (0.75, 0.75)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def latticeGaussianWeight (u : Fin 25 × Fin 25) : ℝ :=
   let x := latticePoint25 u
   Real.exp (-10 * ((x.1 - 1 / 4) ^ 2 + (x.2 - 1 / 4) ^ 2)) +
@@ -935,6 +1233,7 @@ lemma latticeGaussianWeight_def (u : Fin 25 × Fin 25) : latticeGaussianWeight u
 
 /-- Normalized bimodal Gaussian mixture target distribution on $\mathrm{Fin}\,25 \times
 \mathrm{Fin}\,25$. -/
+@[nolint defsWithUnderscore]
 noncomputable def latticeGaussianMixture (u : Fin 25 × Fin 25) : ℝ :=
   latticeGaussianWeight u / ∑ v : Fin 25 × Fin 25, latticeGaussianWeight v
 /-- Definitional expansion of `latticeGaussianMixture`. -/

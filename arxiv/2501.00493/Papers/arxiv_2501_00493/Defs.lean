@@ -594,8 +594,7 @@ def EntailsSequents.{u, v} {V : Type v} (Φ : List (Sequent V)) (s : Sequent V) 
 theorem entailsSequents_iff.{u, v} {V : Type v} (Φ : List (Sequent V)) (s : Sequent V) :
     EntailsSequents.{u} Φ s ↔
       ∀ (G : Type u) [ResiduatedBooleanAlgebra G] (v : V → G),
-        (∀ p ∈ Φ, p.lhs.eval v ≤ p.rhs.eval v) → s.lhs.eval v ≤ s.rhs.eval v := by
-  rfl
+        (∀ p ∈ Φ, p.lhs.eval v ≤ p.rhs.eval v) → s.lhs.eval v ≤ s.rhs.eval v := by rfl
 
 /-- Semantic consequence for general bunched sequents is equivalent to semantic consequence for
 their formula translations via `Bunch.toFormula` (`example.tex:548`). -/

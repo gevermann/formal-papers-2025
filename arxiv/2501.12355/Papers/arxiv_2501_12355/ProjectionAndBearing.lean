@@ -69,18 +69,19 @@ graph-theoretic foundations for bearing-only formation control (BOFC) on directe
 
 - `tex/preliminary.tex`, `tex/one-to-many.tex`, and `tex/extended-LFF.tex`
   (`arXiv:2501.12355v3`, Sections 2 and 3):
-  - `\label{bearing_vector}` and Definition 1: `bearingVec`, `bearingFunction`, `IsRealizable`.
-  - `\label{undirBOFC}`, `\label{projmat}`, `\label{undirBOFC_mat}`: `projMatrix`, `projOp`,
+  - Eq. (3) (`tex/preliminary.tex:18`) and Definition 1 (`tex/preliminary.tex:25-27`):
+    `bearingVec`, `bearingFunction`, `IsRealizable`.
+  - Eqs. (4)–(6) (`tex/preliminary.tex:43-53`): `projMatrix`, `projOp`,
     `incidenceMatrix`, `bearingRigidityMatrix`, `undirectedBofcField`.
-  - `\label{eqn:law_di}`: `outIncidenceMatrix`, `bofcAgentVel`, `directedBofcField`.
-  - Definition 2 (`\label{def:HCLFF}`): `IsLFFGraph`.
-  - Lemma 5 (`\label{lem.proj}`): `posDef_projMatrix_add_of_areNonParallel`,
+  - Eq. (9) (`tex/preliminary.tex:84`): `outIncidenceMatrix`, `bofcAgentVel`, `directedBofcField`.
+  - Definition 2 (`tex/preliminary.tex:91-99`): `IsLFFGraph`.
+  - Lemma 5 (`tex/one-to-many.tex:276-278`): `posDef_projMatrix_add_of_areNonParallel`,
     `isUnit_projMatrix_add_of_areNonParallel`, `posDef_sum_projMatrix_of_exists_areNonParallel`.
-  - Definition 4 (`\label{prop:1}`): `IsOrderedLFFGraph`, `IsLFFGraph.isOrderedLFFGraph`,
-    `IsOrderedLFFGraph.isAcyclic`.
+  - Definition 4 (`tex/extended-LFF.tex:14-24`): `IsOrderedLFFGraph`,
+    `IsLFFGraph.isOrderedLFFGraph`, `IsOrderedLFFGraph.isAcyclic`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_12355
 
@@ -91,6 +92,7 @@ section UnitAndBearing
 variable {d : ℕ}
 
 /-- Normalize a vector in Euclidean space to unit length (`0` maps to `0`). -/
+@[expose]
 noncomputable def unitVec {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   ‖x‖⁻¹ • x
 
@@ -142,7 +144,7 @@ theorem inner_unitVec_self {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) :
   rw [real_inner_self_eq_norm_sq, norm_unitVec hx, one_pow]
 
 /-- Unit bearing vector pointing from `x` to `y` (`0` when `x = y`). -/
-noncomputable def bearingVec {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def bearingVec {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   unitVec (y - x)
 
@@ -191,11 +193,12 @@ section ProjectionMatrix
 variable {d : ℕ}
 
 /-- Orthogonal projection matrix onto `x^\perp` (`1 - \hat x \hat x^T`, equal to `1` at `0`). -/
+@[expose]
 noncomputable def projMatrix {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   1 - Matrix.vecMulVec (unitVec x).ofLp (unitVec x).ofLp
 
 /-- Linear operator on Euclidean space induced by `projMatrix x`. -/
-noncomputable def projOp {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def projOp {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
   (projMatrix x).toEuclideanLin
 
@@ -395,7 +398,7 @@ variable {d : ℕ}
 
 /-- Two vectors in Euclidean space are non-parallel if both are nonzero and neither is a scalar
 multiple of the other. -/
-def AreNonParallel {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) : Prop :=
+@[expose] def AreNonParallel {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) : Prop :=
   x ≠ 0 ∧ y ≠ 0 ∧ ∀ c : ℝ, y ≠ c • x
 
 /-- Definitional unfolding of `AreNonParallel`. -/
@@ -593,7 +596,7 @@ section MinEigenvalueAndWeyl
 variable {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
 
 /-- Minimum real eigenvalue of a Hermitian matrix on a finite nonempty index type. -/
-noncomputable def minEigenvalue {A : Matrix n n ℝ} (hA : A.IsHermitian) : ℝ :=
+@[expose] noncomputable def minEigenvalue {A : Matrix n n ℝ} (hA : A.IsHermitian) : ℝ :=
   hA.eigenvalues₀ ⟨Fintype.card n - 1, Nat.sub_lt Fintype.card_pos one_pos⟩
 
 /-- Definitional unfolding of `minEigenvalue`. -/
@@ -719,7 +722,7 @@ end MinEigenvalueAndWeyl
 section BearingFormations
 
 /-- A configuration `p` is well-defined for a digraph `G` if adjacent agents do not collide. -/
-def IsWellDefinedConfig {n d : ℕ} (G : Digraph (Fin n))
+@[expose] def IsWellDefinedConfig {n d : ℕ} (G : Digraph (Fin n))
     (p : Fin n → EuclideanSpace ℝ (Fin d)) : Prop :=
   ∀ ⦃i j : Fin n⦄, G.Adj i j → p i ≠ p j
 
@@ -739,7 +742,7 @@ abbrev BearingVector {n : ℕ} (G : Digraph (Fin n)) (d : ℕ) : Type :=
   { e : Fin n × Fin n // G.Adj e.1 e.2 } → EuclideanSpace ℝ (Fin d)
 
 /-- Bearing function `F_B(p)` mapping a configuration to its edge-indexed bearing vectors. -/
-noncomputable def bearingFunction {n d : ℕ} (G : Digraph (Fin n))
+@[expose] noncomputable def bearingFunction {n d : ℕ} (G : Digraph (Fin n))
     (p : Fin n → EuclideanSpace ℝ (Fin d)) : BearingVector G d :=
   fun e ↦ bearingVec (p e.1.1) (p e.1.2)
 
@@ -761,6 +764,7 @@ theorem norm_bearingFunction_eq_one {n d : ℕ} {G : Digraph (Fin n)}
 
 /-- A bearing formation `(G, g)` is realizable if `g = bearingFunction G p` for some well-defined
 configuration `p`. -/
+@[expose]
 def IsRealizable {n d : ℕ} (G : Digraph (Fin n)) (g : BearingVector G d) : Prop :=
   ∃ p : Fin n → EuclideanSpace ℝ (Fin d), IsWellDefinedConfig G p ∧ bearingFunction G p = g
 
@@ -791,7 +795,7 @@ theorem IsRealizable.neg {n d : ℕ} {G : Digraph (Fin n)} {g : BearingVector G 
     Pi.neg_apply, Pi.neg_apply, neg_sub_neg, ← neg_sub, unitVec_neg]
 
 /-- Finite set of out-neighbors `{j | G.Adj i j}` of vertex `i` in `G`. -/
-noncomputable def outNeighborsFinset {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
+@[expose] noncomputable def outNeighborsFinset {n : ℕ} (G : Digraph (Fin n)) (i : Fin n) :
     Finset (Fin n) := by
   classical exact Finset.univ.filter fun j ↦ G.Adj i j
 
@@ -808,6 +812,7 @@ theorem card_outNeighborsFinset_eq_outDegree {n : ℕ} (G : Digraph (Fin n)) (i 
   rw [Digraph.outDegree_eq_card_filter, outNeighborsFinset]
 
 /-- Directed bearing-only formation control velocity of agent `i`. -/
+@[expose]
 noncomputable def bofcAgentVel {n d : ℕ} (G : Digraph (Fin n)) (gDes : BearingVector G d)
     (p : Fin n → EuclideanSpace ℝ (Fin d)) (i : Fin n) : EuclideanSpace ℝ (Fin d) := by
   classical
@@ -846,6 +851,7 @@ theorem bofcAgentVel_eq_neg_sum_outNeighborsFinset {n d : ℕ} (G : Digraph (Fin
   rw [h1, h2]
 
 /-- Aggregated directed BOFC vector field across all `n` agents. -/
+@[expose]
 noncomputable def directedBofcField {n d : ℕ} (G : Digraph (Fin n)) (gDes : BearingVector G d)
     (p : Fin n → EuclideanSpace ℝ (Fin d)) : Fin n → EuclideanSpace ℝ (Fin d) :=
   fun i ↦ bofcAgentVel G gDes p i
@@ -861,13 +867,14 @@ theorem directedBofcField_apply {n d : ℕ} (G : Digraph (Fin n)) (gDes : Bearin
     directedBofcField G gDes p i = bofcAgentVel G gDes p i := rfl
 
 /-- Flatten an indexed family of Euclidean vectors into a coordinate vector. -/
+@[expose]
 def flattenVec {α : Type*} {d : ℕ} (v : α → EuclideanSpace ℝ (Fin d)) : (α × Fin d) → ℝ :=
   fun ⟨a, k⟩ ↦ v a k
 
 /-- Block graph incidence matrix `\bar H`: for arc `e = (i, j)` (`i` tail, `j` head), assigns `+I_d`
 to head `j` and `-I_d` to tail `i` so `(\bar H p)_e = p_j - p_i` and the bearing rigidity matrix
 equals `\mathrm{diag}(P_{g_e} / d_e) \bar H`. -/
-def incidenceMatrix {n : ℕ} (G : Digraph (Fin n)) (d : ℕ) :
+@[expose] def incidenceMatrix {n : ℕ} (G : Digraph (Fin n)) (d : ℕ) :
     Matrix ({ e : Fin n × Fin n // G.Adj e.1 e.2 } × Fin d) (Fin n × Fin d) ℝ :=
   Matrix.of fun ⟨e, α⟩ ⟨v, β⟩ ↦
     if α = β then (if v = e.1.2 then (1 : ℝ) else 0) - (if v = e.1.1 then 1 else 0) else 0
@@ -877,12 +884,12 @@ def incidenceMatrix {n : ℕ} (G : Digraph (Fin n)) (d : ℕ) :
 the directed BOFC field `u_i = -\sum_{ij \in \mathcal E} P_{g_{ij}} g_{ij}`. (Note: the paper's
 entrywise display for `\bar H_{\otimes}` omits the minus sign while keeping the plus sign on its
 `transpose` formula; keeping `-I_d` on the tail preserves both formulas consistently.) -/
-def outIncidenceMatrix {n : ℕ} (G : Digraph (Fin n)) (d : ℕ) :
+@[expose] def outIncidenceMatrix {n : ℕ} (G : Digraph (Fin n)) (d : ℕ) :
     Matrix ({ e : Fin n × Fin n // G.Adj e.1 e.2 } × Fin d) (Fin n × Fin d) ℝ :=
   Matrix.of fun ⟨e, α⟩ ⟨v, β⟩ ↦ if α = β then (if v = e.1.1 then (-1 : ℝ) else 0) else 0
 
 /-- Bearing rigidity matrix `R_B(p) = \mathrm{diag}(P_{p_j - p_i} / ‖p_j - p_i‖) \bar H`. -/
-noncomputable def bearingRigidityMatrix {n d : ℕ} (G : Digraph (Fin n))
+@[expose] noncomputable def bearingRigidityMatrix {n d : ℕ} (G : Digraph (Fin n))
     (p : Fin n → EuclideanSpace ℝ (Fin d)) :
     Matrix ({ e : Fin n × Fin n // G.Adj e.1 e.2 } × Fin d) (Fin n × Fin d) ℝ :=
   Matrix.of fun ⟨e, α⟩ ⟨v, β⟩ ↦
@@ -892,6 +899,7 @@ noncomputable def bearingRigidityMatrix {n d : ℕ} (G : Digraph (Fin n))
 
 /-- Undirected BOFC vector field `\bar H^T \mathrm{diag}(P_{g_e}) g^{\mathrm{des}}`, assigning
 `-P_{g_{ij}} g_{ij}` to tail `i` and `+P_{g_{ij}} g_{ij}` to head `j` for each arc `e = (i, j)`. -/
+@[expose]
 noncomputable def undirectedBofcField {n d : ℕ} (G : Digraph (Fin n)) (gDes : BearingVector G d)
     (p : Fin n → EuclideanSpace ℝ (Fin d)) (i : Fin n) : EuclideanSpace ℝ (Fin d) := by
   classical
@@ -1119,7 +1127,7 @@ section LFFAndOLFF
 /-- A leader-first follower (LFF) graph on `Fin n`: `n ≥ 2`, vertex `0` has no outgoing edges,
 vertex `1` has unique outgoing edge to `0`, every `i ≥ 2` has out-degree `2`, and all edges point
 to smaller indices. -/
-def IsLFFGraph {n : ℕ} (G : Digraph (Fin n)) : Prop :=
+@[expose] def IsLFFGraph {n : ℕ} (G : Digraph (Fin n)) : Prop :=
   2 ≤ n ∧ (∀ i : Fin n, i.val = 0 → ∀ j, ¬ G.Adj i j) ∧
     (∀ i : Fin n, i.val = 1 → ∀ j, G.Adj i j ↔ j.val = 0) ∧
     (∀ i : Fin n, 2 ≤ i.val → (outNeighborsFinset G i).card = 2) ∧
@@ -1143,7 +1151,7 @@ theorem isLFFGraph_iff {n : ℕ} {G : Digraph (Fin n)} :
 /-- An ordered leader-first follower (OLFF) graph on `Fin n`: `n ≥ 2`, vertex `0` has no outgoing
 edges, vertex `1` has unique outgoing edge to `0`, every `i ≥ 2` has at least `2` outgoing edges,
 and all edges point to smaller indices. -/
-def IsOrderedLFFGraph {n : ℕ} (G : Digraph (Fin n)) : Prop :=
+@[expose] def IsOrderedLFFGraph {n : ℕ} (G : Digraph (Fin n)) : Prop :=
   2 ≤ n ∧ (∀ i : Fin n, i.val = 0 → ∀ j, ¬ G.Adj i j) ∧
     (∀ i : Fin n, i.val = 1 → ∀ j, G.Adj i j ↔ j.val = 0) ∧
     (∀ i : Fin n, 2 ≤ i.val → 2 ≤ (outNeighborsFinset G i).card) ∧
@@ -1283,5 +1291,12 @@ theorem exists_isOrderedLFFGraph_not_isLFFGraph :
     norm_num at hcard
 
 end LFFAndOLFF
+
+attribute [nolint defsWithUnderscore]
+  unitVec bearingVec projMatrix projOp AreNonParallel minEigenvalue
+  IsWellDefinedConfig BearingVector bearingFunction IsRealizable
+  outNeighborsFinset bofcAgentVel directedBofcField flattenVec
+  incidenceMatrix outIncidenceMatrix bearingRigidityMatrix
+  undirectedBofcField IsLFFGraph IsOrderedLFFGraph
 
 end Papers.arxiv_2501_12355

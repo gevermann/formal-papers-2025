@@ -18,24 +18,27 @@ public import Papers.arxiv_2505_16032.OperatorBounds
 This module formalizes genuine-carrier counterexamples under standard Lean axioms showing exact
 mathematical discrepancies in `arXiv:2505.16032v1` (`main.tex`):
 
-1. **Unrepaired Lemma 4.7 (`\label{thm:conv_maintext}`, `main.tex:487-490`)**: without a fixed-point
+1. **Unrepaired Lemma 4.7 (`main.tex:487-490`)**: without a fixed-point
    existence or bounded-orbit hypothesis, a Frobenius-nonexpansive and asymptotically regular
    self-map `nonexpansiveNoFixedPtMap` on `Matrix n m ℝ` (including `Matrix (Fin 2) (Fin 2) ℝ`)
    can have an empty fixed-point set and no convergent iterate sequence.
-2. **Algorithm 1 lines 1 and 15 (`\label{alg:cur_co}`, `main.tex:193, 207`)**: setting
+2. **Algorithm 1 lines 1 and 15 (`main.tex:193, 207`)**: setting
    `λ_C^* = ‖Xᵀ X Xᵀ‖_∞` and `λ_R^* = ‖Cᵀ X Xᵀ‖_1` omits the factor of `2` proved in Theorem 3.2
    (`main.tex:145, 149`), so `W = 0` is never optimal when `X ≠ 0` (resp. `Cᵀ X ≠ 0`), and on
    `X = C = diag(6/5, 1)` bisection on `[0, 216/125]` misses the `n_c = 1` (resp. `n_r = 1`) locus
    `[2, 432/125)`.
-3. **Algorithm 1 lines 8–12 and 22–26 (`\label{alg:cur_co}`, `main.tex:200-204, 214-218`)**:
+3. **Algorithm 1 lines 8–12 and 22–26 (`main.tex:200-204, 214-218`)**:
    `literalAlg1BisectionStep` sets `λ_min = λ` when `target > count` and `λ_max = λ` when
    `target < count`, opposite to decreasing selection counts. Even with corrected `λ^*`, this
    discards the valid interval on `diag(5/4, 1)` (`c = 1` / `r = 1`) and `diag(2, 1)`
    (`c = 2` / `r = 2`), whereas repaired `curBisectionStep` preserves the valid interval.
-4. **Equation `(eqn:R_reshape)` (`main.tex:126`)**: the 1-based column-major subscript
-   `i + (j - 1) * n` copies the stride `n` from `(eqn:C_reshape)` instead of `c`, causing
-   index mismatches (`1 + (2 - 1) * c ≠ 1 + (2 - 1) * n`) and out-of-bounds indices
+4. **Eq. (6) (`main.tex:124-127, 184`)**: the 1-based column-major subscript
+   `i + (j - 1) * n` copies the stride `n` from Eq. (5) (`main.tex:119-121`) instead of `c`,
+   causing index mismatches (`1 + (2 - 1) * c ≠ 1 + (2 - 1) * n`) and out-of-bounds indices
    (`m * c < c + (m - 1) * n`) whenever `c < n` and `2 ≤ m` (e.g. `c = 1, m = 3, n = 2`).
+5. **Lemma 3.1 & Theorem 3.2 boundary guards (`main.tex:130-158`)**: without `[Nonempty]`
+   (`Fin 0`), the critical-threshold equivalences fail for `lam < 0`; and at `λ = λ^* = 0`
+   (`X = 0` or `Cᵀ X = 0`), `W = 0` is not the unique minimizer.
 
 ## Main declarations
 
@@ -48,11 +51,16 @@ mathematical discrepancies in `arXiv:2505.16032v1` (`main.tex`):
   `alg1_line1_bisection_failure_fin2`.
 * `l1OpNorm_rowGradient_lt_criticalLambdaR`, `not_isMinOn_rowObjective_zero_at_alg1_line15`,
   `alg1_line15_bisection_failure_fin2`.
-* `literalAlg1BisectionStep`, `alg1_inverted_bisection_too_many_col_fin2`,
+* `literalAlg1BisectionStep`, `literalAlg1BisectionStep_def`,
+  `alg1_inverted_bisection_too_many_col_fin2`,
   `alg1_inverted_bisection_too_few_col_fin2`, `alg1_inverted_bisection_too_many_row_fin2`,
   `alg1_inverted_bisection_too_few_row_fin2`.
 * `rowReshaped_true_index_le`, `rowReshaped_literal_index_ne`,
   `rowReshaped_literal_index_out_of_bounds`, `rowReshaped_index_mismatch_concrete`.
+* `literal_lemma31_empty_false`, `literal_isMinOn_colObjective_zero_iff_empty_false`,
+  `literal_isMinOn_rowObjective_zero_iff_empty_false`,
+  `colObjective_zero_nonunique_at_criticalLambdaC`,
+  `rowObjective_zero_nonunique_at_criticalLambdaR`.
 -/
 
 public section
@@ -153,6 +161,7 @@ private theorem tendsto_iterate_shiftHalfSqrt_diff_zero (x : ℝ) :
 /-- Counterexample matrix self-map `W ↦ Matrix.of fun i j ↦ (W i j + √((W i j)^2 + 1)) / 2`,
 which is globally Frobenius-nonexpansive and asymptotically regular yet fixed-point free whenever
 the matrix index types are nonempty. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonexpansiveNoFixedPtMap {n m : Type*} (W : Matrix n m ℝ) : Matrix n m ℝ :=
   Matrix.of fun i j ↦ (W i j + Real.sqrt ((W i j) ^ 2 + 1)) / 2
 
@@ -262,9 +271,8 @@ theorem not_exists_tendsto_nonexpansiveNoFixedPtMap {n m : Type*} [Nonempty n] [
     (tendsto_iterate_shiftHalfSqrt_atTop (W₀ i₀ j₀))) (W_star i₀ j₀ + 1)
   linarith [ge_of_tendsto hentry (Filter.eventually_atTop.mpr ⟨K, hK⟩)]
 
-/-- Concrete `2 × 2` counterexample showing that unrepaired Lemma 4.7 (`\label{thm:conv_maintext}`,
-`main.tex:487-490`) fails without assuming `(Function.fixedPoints T).Nonempty` (or a bounded
-orbit). -/
+/-- Concrete `2 × 2` counterexample showing that unrepaired Lemma 4.7 (`main.tex:487-490`) fails
+without assuming `(Function.fixedPoints T).Nonempty` (or a bounded orbit). -/
 theorem unrepaired_lemma47_counterexample_fin2 :
     IsNonexpansiveOn Set.univ (nonexpansiveNoFixedPtMap (n := Fin 2) (m := Fin 2)) ∧
       IsAsymptoticallyRegularOn Set.univ (nonexpansiveNoFixedPtMap (n := Fin 2) (m := Fin 2)) ∧
@@ -597,7 +605,7 @@ private theorem isMinOn_rowObjective_diagonal_iff_transpose {d : Fin 2 → ℝ} 
 
 end DiagonalFin2
 
-/-! ### 2. Algorithm 1 Line 1 (`\label{alg:cur_co}`, `main.tex:193`): Missing Factor of 2 -/
+/-! ### 2. Algorithm 1 Line 1 (`main.tex:193`): Missing Factor of 2 -/
 
 section Alg1Line1
 
@@ -663,7 +671,7 @@ theorem alg1_line1_bisection_failure_fin2 :
 
 end Alg1Line1
 
-/-! ### 3. Algorithm 1 Line 15 (`\label{alg:cur_co}`, `main.tex:207`): Missing Factor of 2 -/
+/-! ### 3. Algorithm 1 Line 15 (`main.tex:207`): Missing Factor of 2 -/
 
 section Alg1Line15
 
@@ -742,11 +750,19 @@ section Alg1InvertedBisection
 
 /-- Literal bisection bracket update from Algorithm 1 lines 8–12 and 22–26 (`main.tex:200-204`,
 `214-218`): `if target > count then lamMin := mid else if target < count then lamMax := mid`. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalAlg1BisectionStep (target count : ℕ) (p : ℝ × ℝ) : ℝ × ℝ :=
   let mid := (p.1 + p.2) / 2
   if count < target then (mid, p.2)
   else if target < count then (p.1, mid)
   else p
+
+/-- Definitional unfolding of `literalAlg1BisectionStep`. -/
+theorem literalAlg1BisectionStep_def (target count : ℕ) (p : ℝ × ℝ) :
+    literalAlg1BisectionStep target count p =
+      if count < target then ((p.1 + p.2) / 2, p.2)
+      else if target < count then (p.1, (p.1 + p.2) / 2)
+      else p := by rfl
 
 /-- Counterexample to Algorithm 1 lines 10–11 (`c < n_c ↦ λ_max = λ_C`, `main.tex:202-204`): on
 `X = Matrix.diagonal ![5 / 4, 1]` with `c = 1`, step 1 tests `λ_mid = 125 / 64 < 2` (`n_c = 2 > 1`),
@@ -977,7 +993,7 @@ theorem alg1_inverted_bisection_too_few_row_fin2 :
 
 end Alg1InvertedBisection
 
-/-! ### 5. Eq. `(eqn:R_reshape)` (`main.tex:126`): Stride `n` vs. `c` Index Mismatch -/
+/-! ### 5. Eq. (6) (`main.tex:124-127, 184`): Stride `n` vs. `c` Index Mismatch -/
 
 section RowReshapedSubscript
 
@@ -997,13 +1013,13 @@ theorem rowReshaped_true_index_le {m c i j : ℕ} (hi1 : 1 ≤ i) (hic : i ≤ c
   have hmc := nat_add_sub_one_mul (c := c) (hj1.trans hjm)
   omega
 
-/-- Whenever `c < n`, at `(i, j) = (1, 2)` the literal `(eqn:R_reshape)` subscript `i + (j - 1) * n`
+/-- Whenever `c < n`, at `(i, j) = (1, 2)` the literal Eq. (6) subscript `i + (j - 1) * n`
 disagrees with the true column-major offset `i + (j - 1) * c`. -/
 theorem rowReshaped_literal_index_ne {c n : ℕ} (hcn : c < n) :
     1 + (2 - 1) * c < 1 + (2 - 1) * n ∧ 1 + (2 - 1) * n ≠ 1 + (2 - 1) * c := by
   omega
 
-/-- Whenever `c < n` and `2 ≤ m`, the literal `(eqn:R_reshape)` subscript `i + (j - 1) * n`
+/-- Whenever `c < n` and `2 ≤ m`, the literal Eq. (6) subscript `i + (j - 1) * n`
 evaluated at `(i, j) = (c, m)` strictly exceeds the flattened dimension `m * c`. -/
 theorem rowReshaped_literal_index_out_of_bounds {m n c : ℕ} (hcn : c < n) (hm : 2 ≤ m) :
     m * c < c + (m - 1) * n := by
@@ -1011,7 +1027,7 @@ theorem rowReshaped_literal_index_out_of_bounds {m n c : ℕ} (hcn : c < n) (hm 
   have hmc := nat_add_sub_one_mul (c := c) (by omega : 1 ≤ m)
   omega
 
-/-- Concrete `(eqn:R_reshape)` witness with `c = 1`, `m = 3`, `n = 2`: `vec(W)` has dimension
+/-- Concrete Eq. (6) witness with `c = 1`, `m = 3`, `n = 2`: `vec(W)` has dimension
 `Fintype.card (Fin 3 × Fin 1) = 3`, whereas `i + (j - 1) * n` mismatches at `(1, 2)` (`3 ≠ 2`)
 and exceeds `3` at `(1, 3)` (`5 > 3`). -/
 theorem rowReshaped_index_mismatch_concrete :
@@ -1025,5 +1041,104 @@ theorem rowReshaped_index_mismatch_concrete :
   · simp [Fintype.card_prod]
 
 end RowReshapedSubscript
+
+/-! ### 6. Lemma 3.1 & Theorem 3.2 Boundary Guards: Empty Index Types and Zero Thresholds -/
+
+section Lemma31AndTheorem32Boundary
+
+open scoped InnerProductSpace
+
+/-- Without `[Nonempty m]` (`Fin 0`), Lemma 3.1 (`main.tex:130-133`) fails for negative `lam`:
+`∀ x : Fin 0 → ℝ, v ⬝ᵥ x ≤ (-1 / 2) * ‖x‖` holds vacuously while `2 * ∑ k, |v k| = 0 > -1`. -/
+theorem literal_lemma31_empty_false (v : Fin 0 → ℝ) :
+    (∀ x : Fin 0 → ℝ, v ⬝ᵥ x ≤ ((-1 : ℝ) / 2) * ‖x‖) ∧
+      ¬ (2 * (∑ k : Fin 0, |v k|) ≤ (-1 : ℝ)) := by
+  refine ⟨fun x ↦ ?_, ?_⟩
+  · have hdot : v ⬝ᵥ x = 0 := by simp [dotProduct]
+    have hnorm : ‖x‖ = 0 := by simp [Subsingleton.elim x 0]
+    rw [hdot, hnorm, mul_zero]
+  · simp
+
+/-- Without `[Nonempty n]` (or `[Nonempty m]`), `IsMinOn (colObjective X lamC) Set.univ 0` holds
+for `lamC = -1 < 0 = criticalLambdaC X`. -/
+theorem literal_isMinOn_colObjective_zero_iff_empty_false :
+    let X : Matrix (Fin 2) (Fin 0) ℝ := 0
+    IsMinOn (colObjective X (-1)) Set.univ 0 ∧ ¬ (criticalLambdaC X ≤ (-1 : ℝ)) := by
+  refine ⟨fun W _ ↦ ?_, ?_⟩
+  · have hW : W = 0 := Subsingleton.elim W 0
+    subst hW; exact le_rfl
+  · simp [criticalLambdaC_zero]
+
+/-- Without `[Nonempty c]` (or `[Nonempty m]`), `IsMinOn (rowObjective X C lamR) Set.univ 0` holds
+for `lamR = -1 < 0 = criticalLambdaR X C`. -/
+theorem literal_isMinOn_rowObjective_zero_iff_empty_false :
+    let X : Matrix (Fin 2) (Fin 2) ℝ := 0
+    let C : Matrix (Fin 2) (Fin 0) ℝ := 0
+    IsMinOn (rowObjective X C (-1)) Set.univ 0 ∧ ¬ (criticalLambdaR X C ≤ (-1 : ℝ)) := by
+  refine ⟨fun W _ ↦ ?_, ?_⟩
+  · have hW : W = 0 := Subsingleton.elim W 0
+    subst hW; exact le_rfl
+  · have hC :
+        criticalLambdaR (0 : Matrix (Fin 2) (Fin 2) ℝ) (0 : Matrix (Fin 2) (Fin 0) ℝ) = 0 := by
+      simp [criticalLambdaR_def]
+    rw [hC]; norm_num
+
+/-- When `X = 0`, `criticalLambdaC X = 0` (`main.tex:158` requires `λ_C^* > 0`), and at
+`lamC = criticalLambdaC 0 = 0`, `W = 1 ≠ 0` is also a global minimizer of `colObjective`. -/
+theorem colObjective_zero_nonunique_at_criticalLambdaC :
+    let X : Matrix (Fin 2) (Fin 2) ℝ := 0
+    let W : Matrix (Fin 2) (Fin 2) ℝ := 1
+    criticalLambdaC X = 0 ∧
+      IsMinOn (colObjective X (criticalLambdaC X)) Set.univ W ∧
+      W ≠ 0 := by
+  refine ⟨criticalLambdaC_zero, fun V _ ↦ ?_, one_ne_zero⟩
+  simp [colObjective_def]
+
+/-- Even with `X ≠ 0` and `C ≠ 0`, if `Cᵀ * X = 0` then `criticalLambdaR X C = 0`, and at
+`lamR = criticalLambdaR X C = 0`, a nonzero `W` can globally minimize `rowObjective`. -/
+theorem rowObjective_zero_nonunique_at_criticalLambdaR :
+    let X : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![0], ![1]]
+    let C : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![1], ![0]]
+    let W : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![1, 0]]
+    X ≠ 0 ∧ C ≠ 0 ∧ Cᵀ * X = 0 ∧
+      criticalLambdaR X C = 0 ∧
+      IsMinOn (rowObjective X C (criticalLambdaR X C)) Set.univ W ∧
+      W ≠ 0 := by
+  let X : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![0], ![1]]
+  let C : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![1], ![0]]
+  let W : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![1, 0]]
+  have hX : X ≠ 0 := by
+    intro h
+    have h1 : X 1 0 = 0 := congrFun (congrFun h 1) 0
+    simp [X] at h1
+  have hC : C ≠ 0 := by
+    intro h
+    have h0 : C 0 0 = 0 := congrFun (congrFun h 0) 0
+    simp [C] at h0
+  have hCX : Cᵀ * X = 0 := by
+    ext i j
+    fin_cases i; fin_cases j
+    simp [X, C, Matrix.mul_apply]
+  have hcrit : criticalLambdaR X C = 0 :=
+    criticalLambdaR_eq_zero_iff.mpr (rowGradientMatrix_eq_zero_iff.mpr hCX)
+  have hCWX : C * W * X = 0 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [X, C, W, Matrix.mul_apply]
+  have hW : W ≠ 0 := by
+    intro h
+    have h0 : W 0 0 = 0 := congrFun (congrFun h 0) 0
+    simp [W] at h0
+  refine ⟨hX, hC, hCX, hcrit, fun V _ ↦ ?_, hW⟩
+  change rowObjective X C (criticalLambdaR X C) W ≤ rowObjective X C (criticalLambdaR X C) V
+  rw [hcrit, rowObjective_def, rowObjective_def, zero_mul, zero_mul, add_zero, add_zero, hCWX,
+    sub_zero]
+  have hinner : ⟪X, C * V * X⟫_ℝ = 0 := by
+    rw [frobenius_inner_rowGradientMatrix_eq_sum_dotProduct,
+      rowGradientMatrix_eq_zero_iff.mpr hCX]
+    simp
+  rw [norm_sub_sq_real, hinner]
+  linarith [sq_nonneg ‖C * V * X‖]
+
+end Lemma31AndTheorem32Boundary
 
 end Papers.arxiv_2505_16032

@@ -41,8 +41,9 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `artigo_24_11_2025.tex`: Section 5, proof of the infinite Haar
-  measure of $\mathcal{K}^-(f_c)$ for $|c|_p > p$.
+- `artigo_24_11_2025.tex`: Theorem 3.2(c) (`line 277`) and Section 5 (`lines 835–857`), proof of
+  the infinite Haar measure of $\mathcal{K}^-(f_c)$ for $|c|_p > p$ (whereas the Abstract,
+  Section 1, and Section 7 at `lines 98, 141, 953` loosely summarize the condition as $|c|_p > 1$).
 
 ## Formalization Notes
 
@@ -54,7 +55,7 @@ under standard Lean axioms.
   $p^{(k - 1) F_{n + 2}}$, since the factors are $p$-adic spheres rather than closed balls.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_20535
 
@@ -267,7 +268,7 @@ variable (p : ℕ) [hp : Fact p.Prime]
 
 /-- The annular product sets `T_n = {x | ‖x‖ = p^((k-1)F_{n+1})} ×ˢ {y | ‖y‖ = p^((k-1)F_n)}`
 for `k ≥ 2`. -/
-noncomputable def largeParamT (k n : ℕ) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] noncomputable def largeParamT (k n : ℕ) : Set (ℚ_[p] × ℚ_[p]) :=
   {x : ℚ_[p] | ‖x‖ = (p : ℝ) ^ ((k - 1) * paperFib (n + 1))} ×ˢ
     {y : ℚ_[p] | ‖y‖ = (p : ℝ) ^ ((k - 1) * paperFib n)}
 
@@ -435,7 +436,7 @@ theorem largeParamT_subset_backwardJuliaSet {c : ℚ_[p]} {k : ℕ} (hk : 3 ≤ 
 
 /-- Positive-measure seed in `backwardJuliaSet c` when `‖c‖ = p^2`:
 `{x | ‖x‖ = p} ×ˢ Metric.closedBall (c + (p : ℚ_[p])⁻¹) 1`. -/
-noncomputable def largeParamSeedTwo (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
+@[expose] noncomputable def largeParamSeedTwo (c : ℚ_[p]) : Set (ℚ_[p] × ℚ_[p]) :=
   {x : ℚ_[p] | ‖x‖ = (p : ℝ)} ×ˢ Metric.closedBall (c + (p : ℚ_[p])⁻¹) 1
 
 theorem largeParamSeedTwo_def (c : ℚ_[p]) :

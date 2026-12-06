@@ -47,12 +47,12 @@ and convex-hull characterizations of `e`-embracing bases in vector and affine or
 ## Source correspondence
 
 Source file `simplex.tex`:
-- Section 1.1 (`\label{sec:not}`, line 220): `IsEmbracing`, `IsEmbracingExchangeSeq`,
+- Section 1.1 (line 220): `IsEmbracing`, `IsEmbracingExchangeSeq`,
   `embracingExchangeDist`.
-- Section 1.2 (`\label{sec:our}`, lines 229–233; `\label{conj:matroid1}`):
+- Section 1.2 (lines 229–233; Conjecture 1.2):
   `vectorSignedMatroid_isEmbracing_iff`, `affineSignedMatroid_isEmbracing_iff`,
   `EmbracingExchangeConjectureFor`, `EmbracingExchangeConjecture`.
-- Section 2 (`\label{sec:directed}`, line 295): `IsMonotoneEmbracingSeq`,
+- Section 2 (line 295): `IsMonotoneEmbracingSeq`,
   `IsStrictlyMonotoneEmbracingSeq`, `IsStrictlyMonotoneEmbracingSeq.isMonotoneEmbracingSeq`,
   `MonotoneEmbracingExchangeQuestion`.
 
@@ -80,6 +80,7 @@ variable {α : Type*} {M : SignedMatroid α} {e : α} {A B : Set α}
 
 /-- A basis `B` of `M.toMatroid` avoiding `e ∈ M.E` is **`e`-embracing** if every element of
 `M.anchoredFundCircuit e B` distinct from `e` lies in its positive part. -/
+@[nolint defsWithUnderscore]
 def IsEmbracing (M : SignedMatroid α) (e : α) (B : Set α) : Prop :=
   M.toMatroid.IsBase B ∧ e ∈ M.E \ B ∧
     ∀ x ∈ (M.anchoredFundCircuit e B).support, x ≠ e → x ∈ (M.anchoredFundCircuit e B).pos
@@ -121,6 +122,7 @@ theorem IsEmbracing.neg_eq_singleton (h : IsEmbracing M e B) :
 /-- An **`e`-embracing exchange sequence** of length `q` from `A` to `B` is a sequence
 `T : Fin (q + 1) → Set α` of `e`-embracing bases starting at `A` and ending at `B` such that
 consecutive bases have symmetric difference of cardinality `2`. -/
+@[nolint defsWithUnderscore]
 def IsEmbracingExchangeSeq (M : SignedMatroid α) (e : α) (A B : Set α)
     {q : ℕ} (T : Fin (q + 1) → Set α) : Prop :=
   T 0 = A ∧ T (Fin.last q) = B ∧ (∀ i : Fin (q + 1), IsEmbracing M e (T i)) ∧
@@ -141,6 +143,7 @@ theorem isEmbracingExchangeSeq_iff {q : ℕ} {T : Fin (q + 1) → Set α} :
 
 /-- An `e`-embracing exchange sequence `T` to `B` is **monotone** if `(T i ∩ B).ncard` is
 nondecreasing along the sequence. -/
+@[nolint defsWithUnderscore]
 def IsMonotoneEmbracingSeq (M : SignedMatroid α) (e : α) (A B : Set α)
     {q : ℕ} (T : Fin (q + 1) → Set α) : Prop :=
   IsEmbracingExchangeSeq M e A B T ∧
@@ -161,6 +164,7 @@ theorem isMonotoneEmbracingSeq_iff {q : ℕ} {T : Fin (q + 1) → Set α} :
 
 /-- An `e`-embracing exchange sequence `T` from `A` to `B` is **strictly monotone** if its
 length equals `(A \ B).ncard`. -/
+@[nolint defsWithUnderscore]
 def IsStrictlyMonotoneEmbracingSeq (M : SignedMatroid α) (e : α) (A B : Set α)
     {q : ℕ} (T : Fin (q + 1) → Set α) : Prop :=
   IsEmbracingExchangeSeq M e A B T ∧ q = (A \ B).ncard
@@ -319,6 +323,7 @@ theorem IsStrictlyMonotoneEmbracingSeq.isMonotoneEmbracingSeq {q : ℕ} {T : Fin
 
 /-- The **`e`-embracing exchange distance** between `A` and `B` in `M`, taking values in `ℕ∞`
 (`⊤` when no `e`-embracing exchange sequence connects `A` and `B`). -/
+@[nolint defsWithUnderscore]
 noncomputable def embracingExchangeDist (M : SignedMatroid α) (e : α) (A B : Set α) : ℕ∞ :=
   sInf {d : ℕ∞ | ∃ (q : ℕ) (T : Fin (q + 1) → Set α),
     (q : ℕ∞) = d ∧ IsEmbracingExchangeSeq M e A B T}
@@ -404,6 +409,7 @@ variable {α : Type*}
 /-- **Conjecture 1.2** specialized to a signed-circuit oriented matroid
 `M` of rank `r : ℕ`: if `M.toMatroid.rank = r`, then for every element `e` and any two
 `e`-embracing bases `A` and `B`, `embracingExchangeDist M e A B ≤ r`. -/
+@[nolint defsWithUnderscore]
 def EmbracingExchangeConjectureFor (M : SignedMatroid α) (r : ℕ) : Prop :=
   M.toMatroid.rank = r →
     ∀ (e : α) (A B : Set α), IsEmbracing M e A → IsEmbracing M e B →
@@ -469,9 +475,10 @@ theorem embracingExchangeConjectureFor_one (M : SignedMatroid α) :
 
 universe u
 
-/-- **Conjecture 1.2** (`\label{conj:matroid1}`, Bérczi and Nádor, `arXiv:2511.14526v1`): for every
+/-- **Conjecture 1.2** (Section 1.2, Bérczi and Nádor, `arXiv:2511.14526v1`): for every
 finite signed-circuit oriented matroid `M`, every element `e`, and any two `e`-embracing bases `A`
 and `B`, the `e`-embracing exchange distance between `A` and `B` is at most `M.toMatroid.rank`. -/
+@[nolint defsWithUnderscore]
 def EmbracingExchangeConjecture : Prop :=
   ∀ (α : Type u) (M : SignedMatroid α) (e : α) (A B : Set α),
     IsEmbracing M e A → IsEmbracing M e B →
@@ -501,6 +508,7 @@ theorem EmbracingExchangeConjecture.embracingExchangeConjectureFor
 /-- **Monotone Embracing Exchange Question** (`simplex.tex`, Section 2, line 295): whether every
 pair of `e`-embracing bases `A` and `B` of a finite oriented matroid `M` admits a monotone
 `e`-embracing exchange sequence transforming `A` into `B`. -/
+@[nolint defsWithUnderscore]
 def MonotoneEmbracingExchangeQuestion : Prop :=
   ∀ (α : Type u) (M : SignedMatroid α) (e : α) (A B : Set α),
     IsEmbracing M e A → IsEmbracing M e B →

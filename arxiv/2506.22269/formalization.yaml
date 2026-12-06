@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2506.22269"
-  description: "Lean 4 formalization of \"Density of Traceable Graphs\" (arXiv:2506.22269)."
+  description: "Lean 4 formalization of \"Density of Traceable Graphs\" (arXiv:2506.22269v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -27,6 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2506.22269"
     source_category: "arxiv"
     arxiv: "2506.22269"
+    arxiv_version: "v1"
     venue: "arXiv math.CO (2025)"
 
 related_formalizations:
@@ -43,9 +44,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

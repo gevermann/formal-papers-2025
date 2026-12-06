@@ -49,24 +49,25 @@ spaces* (`arXiv:2506.14333v1`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».counterexample_top_without_measurable_sections`: failure at `q = ∞`
+* `Papers.arxiv_2506_14333.counterexample_top_without_measurable_sections`: failure at `q = ∞`
   without global section measurability.
-* `Papers.«arxiv-2506.14333».TorusShearIdx`, `Papers.«arxiv-2506.14333».TorusShearOmega`,
-  `Papers.«arxiv-2506.14333».TorusShearGroup`, `Papers.«arxiv-2506.14333».torusShearAut`,
-  `Papers.«arxiv-2506.14333».continuous_torusShearAut`,
-  `Papers.«arxiv-2506.14333».not_measurable_uncurry_torusShearAut`,
-  `Papers.«arxiv-2506.14333».counterexample_continuous_aut_not_jointly_measurable`: continuous
+* `Papers.arxiv_2506_14333.TorusShearIdx`, `Papers.arxiv_2506_14333.TorusShearOmega`,
+  `Papers.arxiv_2506_14333.TorusShearGroup`, `Papers.arxiv_2506_14333.torusShearAut`,
+  `Papers.arxiv_2506_14333.continuous_torusShearAut`,
+  `Papers.arxiv_2506_14333.not_measurable_uncurry_torusShearAut`,
+  `Papers.arxiv_2506_14333.counterexample_continuous_aut_not_jointly_measurable`: continuous
   Braconnier automorphism family on an uncountable Tychonoff torus whose uncurried action is not
   product-Borel measurable.
 
 ## Source correspondence
 
-* Section 2 (`\label{lm:IfA(u)}`, `\label{th:bdd_Lqp_two}`, `\label{cr:Lp_group}`,
-  `\label{cr:Lp_compactgroup}`): `counterexample_top_without_measurable_sections`,
+* Section 2, Lemma 2.3 (`Bdd_Lq_Lp_arXiv.tex:140-148`), Theorem 2.4
+  (`Bdd_Lq_Lp_arXiv.tex:174-239`), Corollary 2.7 (`Bdd_Lq_Lp_arXiv.tex:280-286`), and Corollary 2.8
+  (`Bdd_Lq_Lp_arXiv.tex:292-312`): `counterexample_top_without_measurable_sections`,
   `counterexample_continuous_aut_not_jointly_measurable`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_14333
 
@@ -159,7 +160,7 @@ theorem counterexample_top_without_measurable_sections {p : ℝ≥0∞} (hp : 1 
       by_cases hx : x ∈ vitaliSubset <;> simp [f, hx]
     · obtain ⟨x₀, hx₀⟩ : vitaliSubset.Nonempty :=
         ⟨Int.fract (Quotient.out (Quotient.mk vitaliSetoid 0)),
-          Quotient.mk vitaliSetoid 0, rfl⟩
+          (mem_vitaliSubset_iff _).mpr ⟨Quotient.mk vitaliSetoid 0, rfl⟩⟩
       have hle : ‖f x₀‖ₑ ≤ eLpNormEssSup (m0 := ⊤) f ν' := by
         have hae := ae_le_eLpNormEssSup (α := ℝ) (ε := ℂ) (m0 := ⊤) (f := f) (μ := ν')
         rw [@Measure.ae_count_iff ℝ ⊤] at hae
@@ -202,19 +203,23 @@ end SectionMeasurabilityCounterexample
 section CompactGroupJointMeasurabilityCounterexample
 
 /-- Uncountable index type `Set (ℕ → Bool)` of cardinality `2^𝔠`. -/
+@[nolint defsWithUnderscore]
 abbrev TorusShearIdx : Type := Set (ℕ → Bool)
 
 /-- Compact Hausdorff Tychonoff index space `TorusShearIdx → Bool`. -/
+@[nolint defsWithUnderscore]
 abbrev TorusShearOmega : Type := TorusShearIdx → Bool
 
 /-- Canonical uncountable compact Hausdorff abelian Tychonoff torus product
 `(TorusShearIdx → AddCircle (1 : ℝ)) × (TorusShearIdx → AddCircle (1 : ℝ))`. -/
+@[nolint defsWithUnderscore]
 abbrev TorusShearGroup : Type :=
   (TorusShearIdx → AddCircle (1 : ℝ)) × (TorusShearIdx → AddCircle (1 : ℝ))
 
 /-- Coordinatewise shear topological automorphism
 `(x, y) ↦ (x, fun i ↦ y i + if u i then x i else 0)` of `TorusShearGroup`, with inverse
 `(x, y) ↦ (x, fun i ↦ y i - if u i then x i else 0)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def torusShearAut (u : TorusShearOmega) : TorusShearGroup ≃ₜ+ TorusShearGroup where
   toFun g := (g.1, fun i ↦ g.2 i + if u i then g.1 i else 0)
   invFun g := (g.1, fun i ↦ g.2 i - if u i then g.1 i else 0)
@@ -254,22 +259,22 @@ noncomputable def torusShearAut (u : TorusShearOmega) : TorusShearGroup ≃ₜ+ 
 
 @[simp]
 theorem torusShearAut_fst (u : TorusShearOmega) (g : TorusShearGroup) :
-    (torusShearAut u g).1 = g.1 :=
+    (torusShearAut u g).1 = g.1 := by
   rfl
 
 @[simp]
 theorem torusShearAut_snd (u : TorusShearOmega) (g : TorusShearGroup) (i : TorusShearIdx) :
-    (torusShearAut u g).2 i = g.2 i + if u i then g.1 i else 0 :=
+    (torusShearAut u g).2 i = g.2 i + if u i then g.1 i else 0 := by
   rfl
 
 @[simp]
 theorem torusShearAut_symm_fst (u : TorusShearOmega) (g : TorusShearGroup) :
-    ((torusShearAut u).symm g).1 = g.1 :=
+    ((torusShearAut u).symm g).1 = g.1 := by
   rfl
 
 @[simp]
 theorem torusShearAut_symm_snd (u : TorusShearOmega) (g : TorusShearGroup) (i : TorusShearIdx) :
-    ((torusShearAut u).symm g).2 i = g.2 i - if u i then g.1 i else 0 :=
+    ((torusShearAut u).symm g).2 i = g.2 i - if u i then g.1 i else 0 := by
   rfl
 
 private lemma continuous_bool_ite_torus {X : Type*} [TopologicalSpace X]

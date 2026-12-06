@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2508_10282.AlphaRegretCapacity
+import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Boundary Counterexamples: Necessity of `hbatch_pos` in Theorems 1 and 4
@@ -422,17 +423,9 @@ theorem thm1_condMixture_fails_without_hbatch_pos :
   have hmix2 : ∀ y : Fin 3,
       condMixturePredictor 1 threeClassFamily threeClassPrior (fun _ ↦ 2) y = (3 : ℝ≥0∞)⁻¹ := by
     intro y
-    have hsum0 : ∑ y' : Fin 3,
-        priorJointProb 1 threeClassFamily threeClassPrior (fun _ ↦ 2) y' = 0 := by
-      rw [sum_priorJointProb_eq_priorBatchProb hm threeClassPrior,
-        priorBatchProb_threeClass_two, threeClassPrior_singleton]
-    change (if 0 < ∑ y' : Fin 3,
-        priorJointProb 1 threeClassFamily threeClassPrior (fun _ ↦ 2) y' then
-      ENNReal.ofReal (priorJointProb 1 threeClassFamily threeClassPrior (fun _ ↦ 2) y /
-        ∑ y' : Fin 3, priorJointProb 1 threeClassFamily threeClassPrior (fun _ ↦ 2) y')
-      else (Fintype.card (Fin 3) : ℝ≥0∞)⁻¹) = (3 : ℝ≥0∞)⁻¹
-    rw [hsum0]
-    simp
+    rw [condMixturePredictor_of_nonpos hm threeClassPrior (fun _ ↦ 2) y
+      (by rw [priorBatchProb_threeClass_two, threeClassPrior_singleton])]
+    norm_num
   have hsupp2 : ∀ x (y : Fin 3), iidBatchPMF 1 (threeClassFamily 2) x ≠ 0 →
       threeClassFamily 2 y ≠ 0 →
       condMixturePredictor 1 threeClassFamily threeClassPrior x y ≠ 0 := by

@@ -18,18 +18,18 @@ with sharp repairs and compiling counterexamples for four localized source discr
 
 ## Module Structure
 
-All declarations live in `namespace Papers.arxiv_2510_25569` and are exported by
-`Papers/arxiv_2510_25569.lean`:
+All declarations live in `namespace Papers.arxiv_2510_25569` across the modules below (import concrete
+leaf modules directly):
 
 | Module | Contents |
 | --- | --- |
 | `Defs.lean` | Risks (`Cslib.MachineLearning.{trueRisk, empiricalRisk}`), bound predicates, conditional risks/counts, Partition Problem, and Categorical / Dirichlet / Gaussian majority-vote carriers |
-| `GeneralBounds.lean` | Proposition 1 (`prop:general`), factor-2 specialization, Corollary 1 (`cor:triple-single`), repaired Corollary 2 (`cor:triple`) + counterexample |
+| `GeneralBounds.lean` | Proposition 1 (`prop:general`), factor-2 specialization, outer-measure complement helper (`prob_compl_ge_one_sub_of_le`), Corollary 1 (`cor:triple-single`), repaired Corollary 2 (`cor:triple`) + counterexample |
 | `Maurer.lean` | Lemma 1 (`lem:exp_to_sum`), Stirling upper bound, `2 * arcsin √t` Riemann bound, Maurer's sharp `2√m` binomial bound for all `m ≥ 1`, and a.e.-boundary `binaryKL` Jensen inequality |
 | `CategoricalDirichlet.lean` | Propositions 2–3 (Categorical), Gamma-coupling monotonicity of `TauCeti.regularizedIncompleteBeta`, repaired Propositions 4–5 (Dirichlet) + counterexamples |
 | `Gaussian.lean` | Propositions 6–8 (Binary Gaussian), Lemma 2 (`lem:gaussian_multi_1`), repaired Proposition 9 (Multiclass Gaussian) + counterexamples |
-| `PacBayes.lean` | Theorem 2 (`theo:classical_kl`) and Theorem 1 (`prop:conditional_PB`) on arbitrary measurable hypothesis spaces |
-| `DataDependentPacBayes.lean` | Repaired Theorem 3 (`theo:data-dependent_kl`) for both fixed priors and data-dependent Markov-kernel priors + three counterexamples |
+| `PacBayes.lean` | Theorem 2 (`theo:classical_kl`) and Theorem 1 (`prop:conditional_PB`) on arbitrary measurable hypothesis spaces (both failure-event and `1 - δ` probability forms) |
+| `DataDependentPacBayes.lean` | Repaired Theorem 3 (`theo:data-dependent_kl`) for fixed priors and data-dependent Markov-kernel priors (both failure-event and `1 - δ` probability forms) + three counterexamples |
 | `Witnesses.lean` | Concrete, non-degenerate joint-hypothesis non-vacuity witnesses for all headline results |
 
 ## Theorem Map (1:1 with `main.tex`)
@@ -39,8 +39,8 @@ All declarations live in `namespace Papers.arxiv_2510_25569` and are exported by
 | Definition (Deterministic & Stochastic bounds) | `main.tex:266-271` | `IsDeterministicBound`, `IsStochasticBound` |
 | Definition (S2D bound) | `main.tex:277-282` | `IsS2DBound` |
 | Proposition 1 (`prop:general`) | `main.tex:293-299` | `stochasticRisk_eq_errorCondRisk_mul_add`, `stochastic_deterministic_relation`, `deterministicRisk_le_div_of_bounds`, `isS2DBound_of_condRisk_bounds`, `deterministicRisk_le_two_mul_stochasticRisk` |
-| Theorem 1 (`prop:conditional_PB`) | `main.tex:313-322` | `conditional_pacBayes_event`, `conditional_pacBayes_correct`, `conditional_pacBayes_error`, `conditional_pacBayes` |
-| Corollary 1 (`cor:triple-single`) | `main.tex:326-339` | `triple_bound_single_compl`, `triple_bound_single` |
+| Theorem 1 (`prop:conditional_PB`) | `main.tex:313-322` | `conditional_pacBayes_event`, `conditional_pacBayes_correct`, `conditional_pacBayes_error`, `conditional_pacBayes`, `conditional_pacBayes_event_prob`, `conditional_pacBayes_correct_prob`, `conditional_pacBayes_error_prob`, `conditional_pacBayes_prob` |
+| Corollary 1 (`cor:triple-single`) | `main.tex:326-339` | `triple_bound_single_compl`, `triple_bound_single_of_compl`, `triple_bound_single` |
 | Corollary 2 (`cor:triple`) | `main.tex:348-363` | `triple_bound` (repaired; see Formalization Notes) |
 | Proposition 2 (`prop:categorical`) | `main.tex:385-402` | `categorical_stochastic_pointwise`, `categorical_correctCondRisk`, `categorical_errorCondRisk`, `categorical_factor_two_bound` |
 | Definition (The Partition Problem) | `main.tex:412-418` | `partitionDiff`, `IsOptimalPartition`, `partitionMaxSum`, `exists_isOptimalPartition` |
@@ -51,8 +51,8 @@ All declarations live in `namespace Papers.arxiv_2510_25569` and are exported by
 | Proposition 7 (`prop:partition_binary_gaussian`) | `main.tex:489-494` | `partition_lower_bound_binary_gaussian` |
 | Proposition 8 (`prop:max_binary_gaussian`) | `main.tex:497-502` | `max_lower_bound_binary_gaussian` |
 | Proposition 9 (`prop:gaussian_multi`) | `main.tex:508-544` | `gaussian_multi_nonstrict_risk`, `gaussian_multi_strict_risk`, `gaussian_multi_accuracy` (repaired) |
-| Theorem 2 (`theo:classical_kl`) | `main.tex:805-810` | `classical_pacBayes_kl` |
-| Theorem 3 (`theo:data-dependent_kl`) | `main.tex:817-823` | `dataDependent_pacBayes_kl_general`, `dataDependent_pacBayes_kl_proportional`, `dataDependent_pacBayes_kl_cross`, `dataDependent_pacBayes_kl_cross_proportional` (repaired) |
+| Theorem 2 (`theo:classical_kl`) | `main.tex:805-810` | `classical_pacBayes_kl`, `classical_pacBayes_kl_prob` |
+| Theorem 3 (`theo:data-dependent_kl`) | `main.tex:817-823` | `dataDependent_pacBayes_kl_general`, `dataDependent_pacBayes_kl_proportional`, `dataDependent_pacBayes_kl_cross`, `dataDependent_pacBayes_kl_cross_proportional`, `dataDependent_pacBayes_kl_general_prob`, `dataDependent_pacBayes_kl_proportional_prob`, `dataDependent_pacBayes_kl_cross_prob`, `dataDependent_pacBayes_kl_cross_proportional_prob` (repaired) |
 | Lemma 1 (`lem:exp_to_sum`) | `main.tex:846-851` | `lintegral_convex_empiricalRisk_le_binomial_sum`, `integral_convex_empiricalRisk_le_binomial_sum` |
 | Lemma 2 (`lem:gaussian_multi_1`) | `main.tex:1055-1061` | `gaussian_linear_projection_law` |
 
@@ -61,7 +61,7 @@ All declarations live in `namespace Papers.arxiv_2510_25569` and are exported by
 During formalization of `arXiv:2510.25569` (`main.tex`), four
 localized discrepancies between the printed formulas and their intended mathematical statements were
 identified, witnessed by compiling counterexamples under standard Lean axioms, and paired with sharp
-repaired theorems:
+repaired theorems, alongside explicit domain guards and dual probability/failure-event statements:
 
 1. **Corollary 2 (`cor:triple`, `main.tex:352`)**: The third premise is printed as
    $\tilde{c}_S^Q(\mathbf{h}) \ge \tilde{c}_S^Q(\mathbf{h})$ (a tautology) rather than the lower
@@ -125,6 +125,18 @@ repaired theorems:
      Markov-kernel data-dependent bounds via Young's inequality (`dataDependent_pacBayes_kl_cross`
      and `dataDependent_pacBayes_kl_cross_proportional`, giving $4\sqrt{j(m - j)}/\delta^2$ without
      extra measurability assumptions).
+
+5. **Implicit domain guards and outer-measure probability forms**: Standard implicit side
+   conditions are stated explicitly to prevent Lean totalizations (`/ 0`, `ENNReal.toReal ⊤ = 0`,
+   zero-measure conditioning `D[|E] = 0`): nonzero conditioning-event measure `D(E) ≠ 0`, `m ≥ 1`,
+   `δ > 0`, `[NeZero n]` (for `n`-voter Dirichlet/Gaussian denominators), `voteVec f x ≠ 0`
+   (when dividing by `‖f(x)‖`), `klDiv Q P ≠ ⊤` (infinite KL renders the bound vacuous), and
+   `0 < condCount` in quotient forms of Theorem 1 (while `conditional_pacBayes_event` and
+   `conditional_pacBayes_event_prob` also provide the un-divided product form without assuming
+   `0 < condCount`). Every PAC-Bayes theorem and Corollary 1 is formalized in both outer-measure
+   failure-event form (`ℙ(bad) ≤ δ`) and unconditional `1 - δ` probability form
+   (`ENNReal.ofReal (1 - δ) ≤ ℙ(good)` via `prob_compl_ge_one_sub_of_le`, requiring no
+   measurability assumption on the bad/good sets).
 
 ## Upstream Libraries Reused
 

@@ -73,6 +73,9 @@ structure ZornShiftAlgebra (α : ℝ) (hα : 0 < α) where
   toWeightedLp :
     SequenceSpace.WeightedLp 1 (zornExpWeight α) (zornExpWeight_pos hα) ZornImaginary
 
+attribute [nolint defsWithUnderscore] ZornShiftAlgebra.toWeightedLp
+
+@[nolint defsWithUnderscore]
 instance instFunLikeZornShiftAlgebra {α : ℝ} (hα : 0 < α) :
     FunLike (ZornShiftAlgebra α hα) ℕ ZornImaginary where
   coe X := X.toWeightedLp
@@ -88,6 +91,7 @@ theorem ZornShiftAlgebra.ext_apply {α : ℝ} {hα : 0 < α} {X Y : ZornShiftAlg
 theorem ZornShiftAlgebra.coe_toWeightedLp {α : ℝ} {hα : 0 < α} (X : ZornShiftAlgebra α hα)
     (n : ℕ) : X.toWeightedLp n = X n := by rfl
 
+@[nolint defsWithUnderscore]
 instance instNormedAddCommGroupZornShiftAlgebra {α : ℝ} (hα : 0 < α) :
     NormedAddCommGroup (ZornShiftAlgebra α hα) where
   zero := ⟨0⟩
@@ -129,6 +133,7 @@ theorem ZornShiftAlgebra.add_apply {α : ℝ} {hα : 0 < α} (X Y : ZornShiftAlg
 theorem ZornShiftAlgebra.sub_apply {α : ℝ} {hα : 0 < α} (X Y : ZornShiftAlgebra α hα) (n : ℕ) :
     (X - Y) n = X n - Y n := by rfl
 
+@[nolint defsWithUnderscore]
 instance instNormedSpaceZornShiftAlgebra {α : ℝ} (hα : 0 < α) :
     NormedSpace ℝ (ZornShiftAlgebra α hα) where
   smul r X := ⟨r • X.toWeightedLp⟩
@@ -179,6 +184,7 @@ theorem summable_zornShift_lie {α : ℝ} (hα : 0 < α) (X Y : ZornShiftAlgebra
               ring
     _ = 2 * ∑ ij ∈ Finset.antidiagonal n, f ij.1 * g ij.2 := (Finset.mul_sum _ _ _).symm
 
+@[nolint defsWithUnderscore]
 instance instBracketZornShiftAlgebra {α : ℝ} (hα : 0 < α) :
     Bracket (ZornShiftAlgebra α hα) (ZornShiftAlgebra α hα) where
   bracket X Y := ⟨SequenceSpace.WeightedLp.ofSummableOne
@@ -193,6 +199,7 @@ theorem ZornShiftAlgebra.lie_apply {α : ℝ} {hα : 0 < α}
     ⁅X, Y⁆ n = ∑ ij ∈ Finset.antidiagonal n, ⁅X ij.1, Y ij.2⁆ := by rfl
 
 /-- Coordinatewise inclusion of `ZornShiftAlgebra α hα` into `ZornEnvelope α hα`. -/
+@[nolint defsWithUnderscore]
 def zornShiftToEnvelope {α : ℝ} (hα : 0 < α) (X : ZornShiftAlgebra α hα) :
     ZornEnvelope α hα :=
   ⟨SequenceSpace.WeightedLp.ofSummableOne (fun n ↦ (⟨(X n).val⟩ : ZornOctonion)) <| by
@@ -286,6 +293,7 @@ theorem zornShiftToEnvelope_smul {α : ℝ} (hα : 0 < α) (r : ℝ) (A : ZornSh
     simp only [ZornEnvelope.smul_apply, ZornOctonion.val_smul, zornShiftToEnvelope_apply,
       ZornShiftAlgebra.smul_apply, ZornImaginary.val_smul]
 
+@[nolint defsWithUnderscore]
 instance instNormedMalcevRingZornShiftAlgebra {α : ℝ} (hα : 0 < α) :
     NormedMalcevRing (ZornShiftAlgebra α hα) :=
   @NormedMalcevRing.mk (ZornShiftAlgebra α hα)
@@ -329,6 +337,7 @@ instance instNormedMalcevRingZornShiftAlgebra {α : ℝ} (hα : 0 < α) :
       rw [← hlieXZ, ← hjac X Y ⁅X, Z⁆] at hm
       simpa [AltMalcev.lie_def, zornShiftToEnvelope_lie] using hm)
 
+@[nolint defsWithUnderscore]
 instance instNormedMalcevAlgebraZornShiftAlgebra {α : ℝ} (hα : 0 < α) :
     NormedMalcevAlgebra ℝ (ZornShiftAlgebra α hα) :=
   @NormedMalcevAlgebra.mk ℝ _ (ZornShiftAlgebra α hα)
@@ -374,6 +383,7 @@ section ZornShiftProperties
 
 /-- Isometric `MalcevHom` embedding of `ZornShiftAlgebra α hα` into the commutator Malcev algebra
 `AltMalcev (ZornEnvelope α hα)` (`main.tex:556`, `770`). -/
+@[nolint defsWithUnderscore]
 def zornShiftToAlt {α : ℝ} (hα : 0 < α) :
     MalcevHom ℝ (ZornShiftAlgebra α hα) (AltMalcev (ZornEnvelope α hα)) where
   toFun X := AltMalcev.of (zornShiftToEnvelope hα X)
@@ -418,6 +428,7 @@ theorem isSpecialMalcev_zornShiftAlgebra {α : ℝ} (hα : 0 < α) :
   IsSpecialMalcev.of_altMalcevEmbedding (zornShiftToAlt hα) (injective_zornShiftToAlt hα)
 
 /-- Basis shift generator `e_i S^n` in `ZornShiftAlgebra α hα` (`main.tex:548`, `558`, `765`). -/
+@[nolint defsWithUnderscore]
 def zornShiftGen (α : ℝ) (hα : 0 < α) (i : Fin 7) (n : ℕ) : ZornShiftAlgebra α hα :=
   ⟨SequenceSpace.WeightedLp.single 1 n (zornImagUnit i)⟩
 

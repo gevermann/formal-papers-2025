@@ -66,7 +66,7 @@ framework (`FirstOrder.Language.HintikkaCode`).
   `constituentPositiveSentence`, `constituentSentence`, `realize_constituentSentence_iff`,
   `not_realize_constituentSentence_and_of_ne`, `existsUnique_constituentSpec_realize`,
   `card_constituents_of_width`, `card_compatible_constituents_of_width`.
-- Section II.A, Theorem 2 (eq. (6), `\label{const_dis}`, lines 137–143):
+- Section II.A, Theorem 2 (eq. (6), lines 137–143):
   `infiniteWorldHintikkaDNF`, `realize_infiniteWorldHintikkaDNF_iff`,
   `mem_realizedHintikkaCodes_iff_entails`.
 - Section II.A, Worked Example (eqs. (7)–(9), lines 145–170): `bookExampleLanguage`,
@@ -76,7 +76,7 @@ framework (`FirstOrder.Language.HintikkaCode`).
   `natBookStructure_models_everyPersonOwnsBook`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_05744
 
@@ -88,6 +88,7 @@ universe u v w
 
 /-- The purely relational infinite-world language with binary predicate symbols indexed by `P` and
 no function or constant symbols. -/
+@[expose, nolint defsWithUnderscore]
 def relationalWorldLanguage (P : Type u) : FirstOrder.Language.{0, u} where
   Functions _ := PEmpty
   Relations
@@ -144,6 +145,7 @@ theorem realize_sentence_iff_elim0 {L : FirstOrder.Language} {M : Type w} [L.Str
 /-- The unconditional Hintikka distributive normal form of any first-order sentence `m` in a finite
 relational language `L`: the finite disjunction of all depth-$d$ Hintikka constituent sentences
 `c.toFormula` realized together with `m`, where $d = m.\mathrm{quantifierRank}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def infiniteWorldHintikkaDNF {L : FirstOrder.Language.{u, v}} [L.IsRelational]
     [Finite (Σ l, L.Relations l)] (m : L.Sentence) : L.Sentence :=
   BoundedFormula.iSup (L := L)
@@ -218,7 +220,7 @@ theorem mem_realizedHintikkaCodes_iff_entails {L : FirstOrder.Language.{u, v}} [
 
 /-- A countably infinite structure on `ℕ` over `relationalWorldLanguage Unit` where $R(x, y)$ holds
 if and only if $x = 0$ and $y = 0$. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def natRelPointedStructure : (relationalWorldLanguage Unit).Structure ℕ where
   funMap {_n} f _ := PEmpty.elim f
   RelMap {n} r xs :=
@@ -230,7 +232,7 @@ def natRelPointedStructure : (relationalWorldLanguage Unit).Structure ℕ where
 
 /-- A countably infinite structure on `ℕ` over `relationalWorldLanguage Unit` where $R(x, y)$ is
 always false. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def natRelEmptyStructure : (relationalWorldLanguage Unit).Structure ℕ where
   funMap {_n} f _ := PEmpty.elim f
   RelMap {n} r _ :=
@@ -308,6 +310,7 @@ theorem errata_thm2_reversed_entailment_hintikka_counterexample :
 /-- A 2-variable Q-pattern assigns a pair of signs $(\delta_r, \delta'_r) \in \{+1, -1\}^2$
 (represented as `Bool × Bool`) to each binary predicate `r : P`, specifying the truth values of
 $R_r(x_0, x_1)$ and $R_r(x_1, x_0)$. -/
+@[nolint defsWithUnderscore]
 abbrev QPattern (P : Type u) : Type u :=
   P → Bool × Bool
 
@@ -318,6 +321,7 @@ theorem card_qPattern (P : Type u) [Fintype P] [DecidableEq P] :
 
 /-- The combinatorial parameter $K = 4^{|\mathbf{P}| \times |\mathbf{E}|^2} / 2$ counting
 pair-indexed signed Q-combinations modulo orientation symmetry. -/
+@[nolint defsWithUnderscore]
 def paperQSentenceCount (numPred numEnt : ℕ) : ℕ :=
   4 ^ (numPred * numEnt ^ 2) / 2
 
@@ -345,6 +349,7 @@ theorem paperQSentenceCount_pos {numPred numEnt : ℕ} (hP : 0 < numPred) (hE : 
 /-- The 2-variable first-order Q-formula
 $Q_q(x_0, x_1) = \bigwedge_{r \in \mathbf{P}} (\delta_r R_r(x_0, x_1) \land
 \delta'_r R_r(x_1, x_0))$ in `(worldLanguage P E).BoundedFormula Empty 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qFormula {P : Type u} {E : Type v} [Fintype P] (q : QPattern P) :
     (worldLanguage P E).BoundedFormula Empty 2 :=
   finsetInfBoundedFormula Finset.univ fun r : P ↦
@@ -354,6 +359,7 @@ noncomputable def qFormula {P : Type u} {E : Type v} [Fintype P] (q : QPattern P
       (Relations.boundedFormula₂ (L := worldLanguage P E) r (&1) (&0))
 
 /-- The grounded Q-sentence $Q_q(a, b)$ evaluated on two entity constants `a b : E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qGroundedSentence {P : Type u} {E : Type v} [Fintype P] (q : QPattern P)
     (a b : E) : (worldLanguage P E).Sentence :=
   finsetInfSentence Finset.univ fun r : P ↦
@@ -361,6 +367,7 @@ noncomputable def qGroundedSentence {P : Type u} {E : Type v} [Fintype P] (q : Q
 
 /-- The unique Q-pattern realized by an ordered pair of elements `(x, y)` in a first-order
 structure `M` over `worldLanguage P E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realizedQPattern {P : Type u} {E : Type v} (M : Type w)
     [(worldLanguage P E).Structure M] (x y : M) : QPattern P :=
   fun r ↦ by
@@ -427,6 +434,7 @@ theorem existsUnique_qPattern_realize {P : Type u} {E : Type v} [Fintype P] (M :
 /-- An attributive pattern assigns a sign $\delta_i \in \{+1, -1\}$ (as `Bool`) to each Q-pattern
 $i \in \mathcal{I}_{\mathcal{Q}}$, specifying which Q-relations an entity $x$ realizes with at
 least one entity $b$. -/
+@[nolint defsWithUnderscore]
 abbrev AttributivePattern (P : Type u) : Type u :=
   QPattern P → Bool
 
@@ -438,6 +446,7 @@ theorem card_attributivePattern (P : Type u) [Fintype P] [DecidableEq P] :
 
 /-- The 1-variable attributive constituent formula
 $C_t(x) = \bigwedge_{q \in \mathcal{I}_{\mathcal{Q}}} \delta_{t(q)} (\exists b,\, Q_q(x, b))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def attributiveFormula {P : Type u} {E : Type v} [Fintype P]
     (t : AttributivePattern P) : (worldLanguage P E).BoundedFormula Empty 1 := by
   classical
@@ -446,6 +455,7 @@ noncomputable def attributiveFormula {P : Type u} {E : Type v} [Fintype P]
 
 /-- The unique attributive pattern realized by an element `x : M` in a structure `M`, recording
 which Q-patterns `q` are realized by `(x, y)` for some `y : M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realizedAttributivePattern {P : Type u} {E : Type v} (M : Type w)
     [(worldLanguage P E).Structure M] (x : M) : AttributivePattern P :=
   fun q ↦ by
@@ -505,21 +515,25 @@ theorem existsUnique_attributivePattern_realize {P : Type u} {E : Type v} [Finty
 
 /-- A constituent specification $C^w$ is a finite set of attributive patterns that are exemplified
 in the world; its cardinality is its width $w$. -/
+@[nolint defsWithUnderscore]
 abbrev ConstituentSpec (P : Type u) : Type u :=
   Finset (AttributivePattern P)
 
 /-- The width $w = |C|$ of a constituent specification `C`, i.e., the number of distinct
 attributive constituents present in `C`. -/
+@[nolint defsWithUnderscore]
 def ConstituentSpec.width {P : Type u} (C : ConstituentSpec P) : ℕ :=
   C.card
 
 /-- The positive existential constituent conjunction $\bigwedge_{t \in C} \exists x,\, C_t(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentPositiveSentence {P : Type u} {E : Type v} [Fintype P]
     (C : ConstituentSpec P) : (worldLanguage P E).Sentence :=
   finsetInfSentence C fun t ↦ (attributiveFormula (E := E) t).ex
 
 /-- The universal closure sentence $\forall x,\, \bigvee_{t \in C} C_t(x)$ ensuring that every
 entity in the world realizes one of the attributive constituents in `C`. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentExhaustiveSentence {P : Type u} {E : Type v} [Fintype P]
     (C : ConstituentSpec P) : (worldLanguage P E).Sentence :=
   (finsetSupBoundedFormula C fun t ↦ attributiveFormula (E := E) t).all
@@ -528,12 +542,14 @@ noncomputable def constituentExhaustiveSentence {P : Type u} {E : Type v} [Finty
 $C^w = \left(\bigwedge_{t \in C} \exists x,\, C_t(x)\right) \land
 \left(\forall x,\, \bigvee_{t \in C} C_t(x)\right)$, asserting that the set of attributive
 constituents realized in the world is exactly `C`. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentSentence {P : Type u} {E : Type v} [Fintype P]
     (C : ConstituentSpec P) : (worldLanguage P E).Sentence :=
   constituentPositiveSentence (E := E) C ⊓ constituentExhaustiveSentence (E := E) C
 
 /-- The constituent realized by a first-order structure `M`, consisting of all attributive patterns
 realized by at least one element of `M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def realizedConstituent {P : Type u} {E : Type v} [Fintype P] (M : Type w)
     [(worldLanguage P E).Structure M] : ConstituentSpec P := by
   classical
@@ -651,7 +667,7 @@ theorem card_compatible_constituents_of_width {α : Type*} [Fintype α] [Decidab
 
 /-- A countably infinite structure on `ℕ` over `worldLanguage Unit Unit` where $R(x, y)$ holds iff
 $x = 0 \land y = 0$. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def natPointedStructure : (worldLanguage Unit Unit).Structure ℕ where
   funMap {n} f _ :=
     match n, f with
@@ -666,7 +682,7 @@ def natPointedStructure : (worldLanguage Unit Unit).Structure ℕ where
 
 /-- A countably infinite structure on `ℕ` over `worldLanguage Unit Unit` where $R(x, y)$ is always
 false. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def natEmptyRelStructure : (worldLanguage Unit Unit).Structure ℕ where
   funMap {n} f _ :=
     match n, f with
@@ -733,6 +749,7 @@ theorem errata_thm2_positive_only_not_mutually_exclusive :
   exact ⟨h0_mem, h1_mem⟩
 
 /-- The literal reversed constituent entailment condition $m \models C^j$ on `ConstituentSpec`. -/
+@[nolint defsWithUnderscore]
 def SentenceEntailsConstituent {P : Type u} {E : Type v} [Fintype P]
     (m : (worldLanguage P E).Sentence) (C : ConstituentSpec P) : Prop :=
   ∀ (M : Type (max u v)) [(worldLanguage P E).Structure M],
@@ -788,7 +805,7 @@ theorem errata_thm2_reversed_entailment_counterexample :
   exact hne (hC1.symm.trans hC2)
 
 /-- Countably infinite structure on `ℕ` where $R(x, y) \iff x = y$. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def natDiagStructure : (worldLanguage Unit Unit).Structure ℕ where
   funMap {n} f _ :=
     match n, f with
@@ -802,7 +819,7 @@ def natDiagStructure : (worldLanguage Unit Unit).Structure ℕ where
     | _ + 3, r => PEmpty.elim r
 
 /-- Countably infinite structure on `ℕ` where $R(x, y) \iff x \ne y$. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def natNonDiagStructure : (worldLanguage Unit Unit).Structure ℕ where
   funMap {n} f _ :=
     match n, f with
@@ -931,6 +948,9 @@ inductive BookUnaryPred : Type
   | book
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqBookUnaryPred
+
+@[nolint defsWithUnderscore]
 instance : Fintype BookUnaryPred where
   elems := {.person, .book}
   complete x := by cases x <;> decide
@@ -940,6 +960,9 @@ inductive BookBinaryPred : Type
   | owns
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqBookBinaryPred
+
+@[nolint defsWithUnderscore]
 instance : Fintype BookBinaryPred where
   elems := {.owns}
   complete x := by cases x; decide
@@ -947,6 +970,7 @@ instance : Fintype BookBinaryPred where
 /-- The purely relational first-order language for the worked example "Every person owns a book",
 having genuine unary predicates $\mathrm{Person}(x)$, $\mathrm{Book}(y)$ and binary predicate
 $\mathrm{Owns}(x, y)$. -/
+@[expose, nolint defsWithUnderscore]
 def bookExampleLanguage : FirstOrder.Language.{0, 0} where
   Functions _ := PEmpty
   Relations
@@ -985,14 +1009,17 @@ instance instFiniteRelationsBookExampleLanguage :
     subst h'; rfl
 
 /-- The 1-variable formula $\mathrm{Person}(x_0)$ in `bookExampleLanguage`. -/
+@[nolint defsWithUnderscore]
 def personFormula : bookExampleLanguage.BoundedFormula Empty 1 :=
   Relations.boundedFormula₁ (L := bookExampleLanguage) .person (&0)
 
 /-- The 2-variable formula $\mathrm{Book}(x_1)$ in `bookExampleLanguage`. -/
+@[nolint defsWithUnderscore]
 def bookSecondVarFormula : bookExampleLanguage.BoundedFormula Empty 2 :=
   Relations.boundedFormula₁ (L := bookExampleLanguage) .book (&1)
 
 /-- The 2-variable formula $\mathrm{Owns}(x_0, x_1)$ in `bookExampleLanguage`. -/
+@[nolint defsWithUnderscore]
 def ownsFormula : bookExampleLanguage.BoundedFormula Empty 2 :=
   Relations.boundedFormula₂ (L := bookExampleLanguage) .owns (&0) (&1)
 
@@ -1020,6 +1047,7 @@ theorem realize_ownsFormula {M : Type w} [bookExampleLanguage.Structure M] (x y 
 /-- The first-order sentence
 $m = \forall x (\mathrm{Person}(x) \to \exists y (\mathrm{Book}(y) \land \mathrm{Owns}(x, y)))$
 formalizing "Every person owns a book" (eq. (7)). -/
+@[nolint defsWithUnderscore]
 def everyPersonOwnsBookSentence : bookExampleLanguage.Sentence :=
   (personFormula.imp (bookSecondVarFormula ⊓ ownsFormula).ex).all
 
@@ -1076,6 +1104,7 @@ theorem realize_everyPersonOwnsBookSentence_iff_dnf (M : Type w)
 /-- The modified attributive constituent formula $C'_t(x)$ for the worked example (lines 151–160),
 conjoining $[\mathrm{Person}(x) \land \exists y (\mathrm{Book}(y) \land \mathrm{Owns}(x, y))]$ or
 $[\neg \mathrm{Person}(x)]$ with the depth-1 Hintikka attributive constituent `c.toFormula`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bookExampleModifiedAttributiveFormula
     (c : bookExampleLanguage.HintikkaCode 1 1) (isPerson : Bool) :
     bookExampleLanguage.BoundedFormula Empty 1 :=
@@ -1127,7 +1156,7 @@ theorem realize_everyPersonOwnsBookSentence_iff_modifiedAttributive (M : Type w)
 
 /-- A countably infinite structure on `ℕ` over `bookExampleLanguage` in which even natural numbers
 `2k` are people, odd natural numbers `2k + 1` are books, and each person `2k` owns book `2k + 1`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 def natBookStructure : bookExampleLanguage.Structure ℕ where
   funMap {_n} f _ := PEmpty.elim f
   RelMap {n} r xs :=

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,15 +16,15 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# EXPSPACE-Hardness of UHAT Non-Emptiness, Corollary 7, and Doubly Exponential Counter
+# EXPSPACE-Hardness of UHAT Non-Emptiness, Corollary 10, and Doubly Exponential Counter
 
 This module proves exact soundness and completeness of the constant-width `UHAT` tiling reduction
 `tilingToUHAT` using `tilingToUHAT_pipeline_spec`, establishing:
 
 * `hasExpTiling_iff_tilingToUHAT_nonempty`:
   `HasExpTiling inst ↔ (tilingToUHAT false inst).language.Nonempty`.
-* **Proposition 5 (`prop:UHAT-hardness`)**: `uhatNonEmpty_expspaceHard`.
-* **Corollary 7 (L590–593)**: `strictFutureRightmostUHATNonEmpty_expspaceHard` and
+* **Proposition 8 (`prop:UHAT-hardness`)**: `uhatNonEmpty_expspaceHard`.
+* **Corollary 10 (L590–593)**: `strictFutureRightmostUHATNonEmpty_expspaceHard` and
   `strictPastLeftmostUHATNonEmpty_expspaceHard`.
 * **Binary-counter UHAT family**: `binaryCounterUHAT_nonempty` and
   `binaryCounterUHAT_word_length_ge` (`2 ^ (2 ^ n) ≤ w.length` for every accepted word `w`).
@@ -719,9 +719,9 @@ theorem hasExpTiling_iff_tilingToUHAT_nonempty (inst : ExpTilingInstance) :
     rw [hT, language_emptyUHAT]
     exact ⟨fun ⟨hn, hf, _⟩ ↦ absurd ⟨hn, hf⟩ hvalid, fun ⟨_, hw⟩ ↦ hw.elim⟩
 
-/-! ### Proposition 5 (`prop:UHAT-hardness`) & Corollary 7 (L590–593) -/
+/-! ### Proposition 8 (`prop:UHAT-hardness`) & Corollary 10 (L590–593) -/
 
-/-- **Proposition 5 (`prop:UHAT-hardness`)**: the non-emptiness problem for UHATs is
+/-- **Proposition 8 (`prop:UHAT-hardness`)**: the non-emptiness problem for UHATs is
 `EXPSPACE`-hard under polynomial-time many-one reductions. -/
 theorem uhatNonEmpty_expspaceHard :
     PolyTimeHard @Cslib.Complexity.EXPSPACE encUHAT UHATNonEmpty := by
@@ -732,7 +732,7 @@ theorem uhatNonEmpty_expspaceHard :
        fun ⟨_, h⟩ ↦ (hasExpTiling_iff_tilingToUHAT_nonempty inst).mpr h⟩⟩
   exact expTilingProblem_expspaceHard.trans hRed
 
-/-- **Corollary 7 (L590–593), strict-future rightmost case**: non-emptiness for UHATs using only
+/-- **Corollary 10 (L590–593), strict-future rightmost case**: non-emptiness for UHATs using only
 strict future masking and rightmost tie-breaking is `EXPSPACE`-hard. -/
 theorem strictFutureRightmostUHATNonEmpty_expspaceHard :
     PolyTimeHard @Cslib.Complexity.EXPSPACE encUHAT StrictFutureRightmostUHATNonEmpty := by
@@ -744,7 +744,7 @@ theorem strictFutureRightmostUHATNonEmpty_expspaceHard :
        fun ⟨_, _, h⟩ ↦ (hasExpTiling_iff_tilingToUHAT_nonempty inst).mpr h⟩⟩
   exact expTilingProblem_expspaceHard.trans hRed
 
-/-- **Corollary 7 (L590–593), strict-past leftmost case**: non-emptiness for UHATs using only
+/-- **Corollary 10 (L590–593), strict-past leftmost case**: non-emptiness for UHATs using only
 strict past masking and leftmost tie-breaking is `EXPSPACE`-hard (via `UHAT.reverse`). -/
 theorem strictPastLeftmostUHATNonEmpty_expspaceHard :
     PolyTimeHard @Cslib.Complexity.EXPSPACE encUHAT StrictPastLeftmostUHATNonEmpty := by

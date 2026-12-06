@@ -83,7 +83,18 @@ Applications to Modal Logic* (`arXiv:2509.25880v1`, EPTCS 430, 2025, pp. 1–7):
 
 ## Formalization notes
 
-None.
+Example 2 (`main.tex`, lines 107–109) is an informal prose illustration sketching piece-position
+encodings $((\mathbf{8}^2 \cup \mathbf{1})^{16})^{\mathbf{2} \times \mathbb{N}}$ and
+turn-extended encodings $((\mathbf{8}^2 \cup \mathbf{1})^{16} \times \mathbf{2})^{\mathbf{2} \times
+\mathbb{N}}$, noting that additional rules of chess might require further changes to grant
+determinability. `Papers.arxiv_2509_25880.IsChessTurnStep` formalizes a simplified Markovian
+alternating single-piece move relation (allowing any non-captured piece of the active player to move
+to any square not occupied by that player's pieces or the opponent's King, capturing any opponent
+piece there and flipping the turn bits), abstracting away piece-specific movement rules, check,
+castling, en passant, promotion, and history-dependent draw rules so that extending states solely by
+the turn bit `Fin 2` yields determinability (`chessTurnExtendedContext_isDeterminable`); the
+periodic witness `chessTriangulationInstance` showing `chessBoardOnlyContext_not_isDeterminable`
+uses only legal standard chess moves.
 -/
 
 public section

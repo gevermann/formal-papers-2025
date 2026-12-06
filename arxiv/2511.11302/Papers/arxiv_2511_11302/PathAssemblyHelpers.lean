@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junqing Cai, Guanghui Wang, Yun Wang,
    Zhiwei Zhang, "Ore-type condition for antidirected Hamilton cycles in oriented graphs",
-   arXiv:2511.11302, https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
+   arXiv:2511.11302 (v2), https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -39,7 +39,7 @@ oriented graphs* (`arXiv:2511.11302`).
 
 - `arXiv:2511.11302`
   `Ore-type_condition_for_antidirected_Hamilton_cycles_in_oriented_graphs.tex`:
-  - Section 4 (`\label{LEM-ACpath}`, properties `(XY)`, `(CD)`, `(DD)`, `(AD)`): path
+  - Section 4 (Lemma 4.6, properties `(XY)`, `(CD)`, `(DD)`, `(AD)`): path
     gluing, inductive chain builders, and common-neighbor estimates.
 
 ## Formalization Notes
@@ -47,7 +47,7 @@ oriented graphs* (`arXiv:2511.11302`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -161,7 +161,7 @@ theorem IsAltPath.toCopy [DecidableEq V] {D : Digraph V} {k : ℕ} {P : Fin (k +
     rwa [hi_eq] at hstep
 
 /-- Prepend a vertex `u` at the front of `P : Fin (k + 1) → V`. -/
-def prependVertex {k : ℕ} (u : V) (P : Fin (k + 1) → V) : Fin (k + 2) → V :=
+@[expose] def prependVertex {k : ℕ} (u : V) (P : Fin (k + 1) → V) : Fin (k + 2) → V :=
   Fin.cases u P
 
 @[simp] theorem prependVertex_zero {k : ℕ} (u : V) (P : Fin (k + 1) → V) :
@@ -216,7 +216,7 @@ theorem IsAltPath.prepend_out {D : Digraph V} {k : ℕ} {P : Fin (k + 1) → V}
         exact hstep
 
 /-- Append a vertex `w` at the end of `P : Fin (k + 1) → V`. -/
-def appendVertex {k : ℕ} (P : Fin (k + 1) → V) (w : V) : Fin (k + 2) → V :=
+@[expose] def appendVertex {k : ℕ} (P : Fin (k + 1) → V) (w : V) : Fin (k + 2) → V :=
   Fin.lastCases w P
 
 @[simp] theorem appendVertex_castSucc {k : ℕ} (P : Fin (k + 1) → V) (w : V) (j : Fin (k + 1)) :
@@ -297,7 +297,7 @@ theorem IsAltPath.append_in_of_odd {D : Digraph V} {k : ℕ} (hk : Odd k)
       exact hstep
 
 /-- Concatenate `P₁ : Fin (k₁ + 1) → V` followed by `P₂ : Fin (k₂ + 1) → V`. -/
-def joinAltPaths {k₁ k₂ : ℕ} (P₁ : Fin (k₁ + 1) → V) (P₂ : Fin (k₂ + 1) → V) :
+@[expose] def joinAltPaths {k₁ k₂ : ℕ} (P₁ : Fin (k₁ + 1) → V) (P₂ : Fin (k₂ + 1) → V) :
     Fin (k₁ + k₂ + 2) → V :=
   fun i ↦
     if h : i.val ≤ k₁ then P₁ ⟨i.val, Nat.lt_succ_of_le h⟩
@@ -410,7 +410,8 @@ theorem IsAltPath.join_of_odd [DecidableEq V] {D : Digraph V} {k₁ k₂ : ℕ} 
           exact hstep
 
 /-- Join `P₁` and `P₂` via a middle vertex `w`: `P₁ ⋯ P₁(last) → w ← P₂(0) ⋯ P₂(last)`. -/
-def joinViaOutNeighbor {k₁ k₂ : ℕ} (P₁ : Fin (k₁ + 1) → V) (P₂ : Fin (k₂ + 1) → V) (w : V) :
+@[expose] def joinViaOutNeighbor {k₁ k₂ : ℕ}
+    (P₁ : Fin (k₁ + 1) → V) (P₂ : Fin (k₂ + 1) → V) (w : V) :
     Fin ((k₁ + 1) + k₂ + 2) → V :=
   joinAltPaths (appendVertex P₁ w) P₂
 

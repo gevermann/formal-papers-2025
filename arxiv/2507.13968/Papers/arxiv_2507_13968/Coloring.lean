@@ -30,33 +30,33 @@ graphs, and exact computations on non-degenerate benchmark graphs.
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.13968».closedWalkCycleHom`,
-  `Papers.«arxiv-2507.13968».exists_surjective_homBareMap_cycleGraph_of_closed_walk`:
+* `Papers.arxiv_2507_13968.closedWalkCycleHom`,
+  `Papers.arxiv_2507_13968.exists_surjective_homBareMap_cycleGraph_of_closed_walk`:
   graph homomorphism $C_n \to_g G$ induced by a closed walk of length $n \ge 3$ and surjectivity
   of the induced continuous vertex map $B(C_n) \to B(G)$.
-* `Papers.«arxiv-2507.13968».completeSurjectionSet`,
-  `Papers.«arxiv-2507.13968».completeSurjectionNumber`,
-  `Papers.«arxiv-2507.13968».isGreatest_completeSurjectionNumber`:
+* `Papers.arxiv_2507_13968.completeSurjectionSet`,
+  `Papers.arxiv_2507_13968.completeSurjectionNumber`,
+  `Papers.arxiv_2507_13968.isGreatest_completeSurjectionNumber`:
   the complete-surjection invariant $\theta(G)$, nonemptiness and boundedness above on finite
-  nonempty graphs, cardinality bounds under vertex-map or no-isolated-vertex hypotheses, and
+  graphs, cardinality bounds under vertex-map or no-isolated-vertex hypotheses, and
   the $\overline{K_3} \to K_2$ counterexample when `IsVertexMap` is dropped.
-* `Papers.«arxiv-2507.13968».not_forall_isIncidenceMap_surjective_completeGraph_fin2`,
-  `Papers.«arxiv-2507.13968».exists_surjective_isIncidenceMap_k3_to_k2`:
+* `Papers.arxiv_2507_13968.not_forall_isIncidenceMap_surjective_completeGraph_fin2`,
+  `Papers.arxiv_2507_13968.exists_surjective_isIncidenceMap_k3_to_k2`:
   counterexamples showing that literal `IsIncidenceMap` fails the coloring characterizations on
   $K_2$ and $K_3 \to K_2$ due to dangling edges.
-* `Papers.«arxiv-2507.13968».colorable_iff_exists_isFaithfulIncidenceMap`,
-  `Papers.«arxiv-2507.13968».isLeast_chromaticNumber_toNat_faithfulIncidenceMap`,
-  `Papers.«arxiv-2507.13968».chromaticNumber_eq_iff_forall_coloring_homBareMap_surjective`,
-  `Papers.«arxiv-2507.13968».chromaticNumber_eq_iff_forall_isFaithfulIncidenceMap_surjective`:
+* `Papers.arxiv_2507_13968.colorable_iff_exists_isFaithfulIncidenceMap`,
+  `Papers.arxiv_2507_13968.isLeast_chromaticNumber_toNat_faithfulIncidenceMap`,
+  `Papers.arxiv_2507_13968.chromaticNumber_eq_iff_forall_coloring_homBareMap_surjective`,
+  `Papers.arxiv_2507_13968.chromaticNumber_eq_iff_forall_isFaithfulIncidenceMap_surjective`:
   faithful incidence-map and homomorphism characterizations of $n$-colorability and $\chi(G)$.
-* `Papers.«arxiv-2507.13968».chromaticNumber_le_completeSurjectionNumber`,
-  `Papers.«arxiv-2507.13968».exists_cycleGraph_completeSurjectionNumber_eq`,
-  `Papers.«arxiv-2507.13968».exists_cycleGraph_completeSurjectionNumber_ge`,
-  `Papers.«arxiv-2507.13968».forall_exists_cycleGraph_gap_ge`:
+* `Papers.arxiv_2507_13968.chromaticNumber_le_completeSurjectionNumber`,
+  `Papers.arxiv_2507_13968.exists_cycleGraph_completeSurjectionNumber_eq`,
+  `Papers.arxiv_2507_13968.exists_cycleGraph_completeSurjectionNumber_ge`,
+  `Papers.arxiv_2507_13968.forall_exists_cycleGraph_gap_ge`:
   the bound $\chi(G) \le \theta(G)$ and explicit cycle graphs $C_m$ with $\chi(C_m) \le 3$ and
   $\theta(C_m) = n$ for every $n \ge 3$.
-* `Papers.«arxiv-2507.13968».completeGraph_fin3_benchmark`,
-  `Papers.«arxiv-2507.13968».cycleGraph5_benchmark`:
+* `Papers.arxiv_2507_13968.completeGraph_fin3_benchmark`,
+  `Papers.arxiv_2507_13968.cycleGraph5_benchmark`:
   exact values $\chi(K_3) = \theta(K_3) = 3$ and $\chi(C_5) = \theta(C_5) = 3$ on connected
   non-degenerate benchmark graphs.
 
@@ -78,17 +78,17 @@ Corresponds to Section 5 (`Main.tex`, lines 853–896):
     `colorable_iff_exists_isFaithfulIncidenceMap`,
     `isLeast_chromaticNumber_toNat_faithfulIncidenceMap`,
     `chromaticNumber_eq_sInf_faithfulIncidenceMap`.
-  * Theorem 5.1 (`\label{ColoringintermsofVertexMaps}`, lines 874–886) —
+  * Theorem 5.1 (lines 874–886) —
     `chromaticNumber_eq_iff_forall_coloring_homBareMap_surjective`,
     `chromaticNumber_eq_iff_forall_isFaithfulIncidenceMap_surjective`.
-  * Remark 5.2 and Inequality (5.1) (`\label{Chromaticislessthantheta}`, lines 888–895) —
+  * Remark 5.2 and Inequality (5.1) (lines 888–895) —
     `chromaticNumber_le_completeSurjectionNumber`,
     `chromaticNumber_toNat_le_completeSurjectionNumber`, `chromaticNumber_cycleGraph_le_three`,
     `exists_cycleGraph_completeSurjectionNumber_eq`,
     `exists_cycleGraph_completeSurjectionNumber_ge`, `forall_exists_cycleGraph_gap_ge`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_13968
 
@@ -126,6 +126,7 @@ private lemma closedWalkCycleHom_step {G : SimpleGraph V} {n : ℕ} {u : V} (W :
 
 /-- The strong graph homomorphism `SimpleGraph.cycleGraph n →g G` sending `i : Fin n` to the
 `i`-th vertex along a closed walk `W : G.Walk u u` of length `n ≥ 3`. -/
+@[nolint defsWithUnderscore]
 def closedWalkCycleHom {G : SimpleGraph V} {n : ℕ} (hn : 3 ≤ n) {u : V} (W : G.Walk u u)
     (hlen : W.length = n) : SimpleGraph.cycleGraph n →g G where
   toFun i := W.getVert i.val
@@ -139,7 +140,7 @@ def closedWalkCycleHom {G : SimpleGraph V} {n : ℕ} (hn : 3 ≤ n) {u : V} (W :
 @[simp, grind =]
 lemma closedWalkCycleHom_apply {G : SimpleGraph V} {n : ℕ} (hn : 3 ≤ n) {u : V}
     (W : G.Walk u u) (hlen : W.length = n) (i : Fin n) :
-    closedWalkCycleHom hn W hlen i = W.getVert i.val := rfl
+    closedWalkCycleHom hn W hlen i = W.getVert i.val := by rfl
 
 /-- If a closed walk `W` of length `n ≥ 3` visits every vertex of `G`, then `closedWalkCycleHom`
 is surjective on vertices. -/
@@ -195,9 +196,11 @@ theorem homBareMap_closedWalkCycleHom_surjective {G : SimpleGraph V} {n : ℕ} (
       · have hkn : k + 1 = n := by omega
         simp [b, hkn, ← hlen, SimpleGraph.Walk.getVert_length, SimpleGraph.Walk.getVert_zero]
     refine ⟨.edge ⟨s(a, b), hadj⟩, ?_⟩
+    rw [homBareMap_edge]
     apply congrArg BareRep.edge
     apply Subtype.ext
-    simpa [Sym2.map_mk, closedWalkCycleHom_apply, hmap] using hke
+    have hma : closedWalkCycleHom hn W hlen a = W.getVert k := rfl
+    dsimp only; rw [Sym2.map_mk, hma, hmap]; exact hke
 
 /-- **Surjection from a Cycle Graph via a Closed Spanning Walk**: a closed walk `W` of length
 `n ≥ 3` covering all vertices and edges of `G` induces a graph homomorphism
@@ -225,6 +228,7 @@ theorem exists_surjective_homBareMap_cycleGraph_of_closed_walk_no_isolated {G : 
 
 /-- The set of natural numbers `n` such that `BareRep G` admits a continuous surjection onto
 `BareRep (SimpleGraph.completeGraph (Fin n))`. -/
+@[nolint defsWithUnderscore]
 def completeSurjectionSet (G : SimpleGraph V) : Set ℕ :=
   {n : ℕ | ∃ f : BareRep G → BareRep (SimpleGraph.completeGraph (Fin n)),
     Continuous f ∧ Function.Surjective f}
@@ -233,7 +237,7 @@ def completeSurjectionSet (G : SimpleGraph V) : Set ℕ :=
 lemma completeSurjectionSet_def (G : SimpleGraph V) :
     completeSurjectionSet G =
       {n : ℕ | ∃ f : BareRep G → BareRep (SimpleGraph.completeGraph (Fin n)),
-        Continuous f ∧ Function.Surjective f} := rfl
+        Continuous f ∧ Function.Surjective f} := by rfl
 
 /-- Membership characterization for `completeSurjectionSet`. -/
 @[simp, grind =]
@@ -244,12 +248,13 @@ lemma mem_completeSurjectionSet_iff {G : SimpleGraph V} {n : ℕ} :
 
 /-- The **complete-surjection invariant** $\theta(G)$, defined as the supremum of all `n : ℕ`
 admitting a continuous surjection `BareRep G → BareRep (SimpleGraph.completeGraph (Fin n))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def completeSurjectionNumber (G : SimpleGraph V) : ℕ :=
   sSup (completeSurjectionSet G)
 
 /-- Definitional unfolding of `completeSurjectionNumber`. -/
 lemma completeSurjectionNumber_def (G : SimpleGraph V) :
-    completeSurjectionNumber G = sSup (completeSurjectionSet G) := rfl
+    completeSurjectionNumber G = sSup (completeSurjectionSet G) := by rfl
 
 /-- Zero belongs to `completeSurjectionSet G` if and only if `V` is empty. -/
 theorem zero_mem_completeSurjectionSet_iff (G : SimpleGraph V) :
@@ -292,10 +297,13 @@ theorem one_mem_completeSurjectionSet [Nonempty V] (G : SimpleGraph V) :
     exact (((SimpleGraph.completeGraph (Fin 1)).mem_edgeSet.mp he1).ne
       (Subsingleton.elim a b)).elim
 
-/-- For any nonempty vertex type, `completeSurjectionSet G` is nonempty. -/
-theorem nonempty_completeSurjectionSet [Nonempty V] (G : SimpleGraph V) :
-    (completeSurjectionSet G).Nonempty :=
-  ⟨1, one_mem_completeSurjectionSet G⟩
+/-- For any vertex type, `completeSurjectionSet G` is nonempty (via `0` if empty, `1` if
+nonempty). -/
+theorem nonempty_completeSurjectionSet (G : SimpleGraph V) :
+    (completeSurjectionSet G).Nonempty := by
+  by_cases hV : Nonempty V
+  · exact ⟨1, one_mem_completeSurjectionSet G⟩
+  · exact ⟨0, (zero_mem_completeSurjectionSet_iff G).mpr (not_nonempty_iff.mp hV)⟩
 
 /-- The edge set of `completeGraph (Fin n)` has cardinality `n * (n - 1) / 2`. -/
 lemma natCard_edgeSet_completeGraph_fin (n : ℕ) :
@@ -333,17 +341,15 @@ theorem bddAbove_completeSurjectionSet [Finite V] (G : SimpleGraph V) :
     BddAbove (completeSurjectionSet G) :=
   ⟨Nat.card (BareRep G), fun _ hn ↦ le_natCard_bareRep_of_mem_completeSurjectionSet' hn⟩
 
-/-- On any finite graph with nonempty vertex type, `completeSurjectionNumber G` is both attained in
+/-- On any finite graph, `completeSurjectionNumber G` is both attained in
 `completeSurjectionSet G` and an upper bound for every element of `completeSurjectionSet G`. -/
-theorem isGreatest_completeSurjectionNumber [Finite V] [Nonempty V] (G : SimpleGraph V) :
+theorem isGreatest_completeSurjectionNumber [Finite V] (G : SimpleGraph V) :
     IsGreatest (completeSurjectionSet G) (completeSurjectionNumber G) :=
   ⟨Nat.sSup_mem (nonempty_completeSurjectionSet G) (bddAbove_completeSurjectionSet G),
     fun _ hn ↦ le_csSup (bddAbove_completeSurjectionSet G) hn⟩
 
-/-- On any finite graph with nonempty vertex type, `completeSurjectionNumber G` belongs to
-`completeSurjectionSet G`. -/
-theorem mem_completeSurjectionSet_completeSurjectionNumber [Finite V] [Nonempty V]
-    (G : SimpleGraph V) :
+/-- On any finite graph, `completeSurjectionNumber G` belongs to `completeSurjectionSet G`. -/
+theorem mem_completeSurjectionSet_completeSurjectionNumber [Finite V] (G : SimpleGraph V) :
     completeSurjectionNumber G ∈ completeSurjectionSet G :=
   (isGreatest_completeSurjectionNumber G).1
 
@@ -416,7 +422,7 @@ private lemma card_edgeSet_le_of_isVertexMap_surjective [Finite V] {G : SimpleGr
     obtain ⟨x, hx⟩ := hsurj (.edge e')
     cases x with
     | vert v =>
-      rcases hv v with ⟨w, hw⟩
+      rcases isVertexMap_iff.mp hv v with ⟨w, hw⟩
       rw [hw] at hx; cases hx
     | edge e => exact ⟨e, hx⟩
   let φ : G.edgeSet → Option (SimpleGraph.completeGraph (Fin n)).edgeSet := fun e ↦
@@ -609,7 +615,8 @@ theorem exists_surjective_isIncidenceMap_k3_to_k2 :
     have hle := h2.chromaticNumber_le
     rw [hchi] at hle
     norm_cast at hle
-  · refine ⟨?_, fun v ↦ ?_, fun _ ↦ ⟨⟨s(0, 1), by decide⟩, rfl⟩⟩
+  · refine isIncidenceMap_iff.mpr ⟨?_, isVertexMap_iff.mpr fun v ↦ ?_,
+      isEdgeMap_iff.mpr fun _ ↦ ⟨⟨s(0, 1), by decide⟩, rfl⟩⟩
     · rw [continuous_bareRep_iff_preserves_incidence]
       intro v _ _
       fin_cases v
@@ -647,7 +654,7 @@ private lemma surjective_of_surjective_homBareMap {G : SimpleGraph V} {n : ℕ}
   intro i
   obtain ⟨x, hx⟩ := hsurj (.vert i)
   cases x with
-  | vert v => exact ⟨v, BareRep.vert.inj hx⟩
+  | vert v => rw [homBareMap_vert] at hx; exact ⟨v, BareRep.vert.inj hx⟩
   | edge e => simp only [homBareMap_edge, reduceCtorEq] at hx
 
 private lemma surjective_homBareMap_of_chromaticNumber_eq {G : SimpleGraph V} {n : ℕ}
@@ -657,7 +664,7 @@ private lemma surjective_homBareMap_of_chromaticNumber_eq {G : SimpleGraph V} {n
     (SimpleGraph.chromaticNumber_eq_iff_forall_surjective ⟨c⟩).mp hchi c
   rintro (i | ⟨e1, he1⟩)
   · obtain ⟨v, rfl⟩ := hc_surj i
-    exact ⟨.vert v, rfl⟩
+    exact ⟨.vert v, homBareMap_vert c v⟩
   · induction e1 using Sym2.ind with | _ i j =>
     have hij : i ≠ j := (SimpleGraph.completeGraph (Fin n)).mem_edgeSet.mp he1
     by_contra hmiss
@@ -665,6 +672,7 @@ private lemma surjective_homBareMap_of_chromaticNumber_eq {G : SimpleGraph V} {n
       intro u v huv ⟨hu, hv⟩
       apply hmiss
       refine ⟨.edge ⟨s(u, v), huv⟩, ?_⟩
+      rw [homBareMap_edge]
       apply congrArg BareRep.edge
       apply Subtype.ext
       simp [Sym2.map_mk, hu, hv]
@@ -790,9 +798,9 @@ theorem chromaticNumber_eq_sInf_faithfulIncidenceMap (G : SimpleGraph V) :
       exact hcol ⟨n, colorable_iff_exists_isFaithfulIncidenceMap.mpr ⟨f, hf⟩⟩
     rw [htop, hS_empty, Set.image_empty, sInf_empty]
 
-/-- **Chromatic Number Bounded by Complete-Surjection Number**: for every finite graph `G` with
-nonempty vertex type, $\chi(G) \le \theta(G)$. -/
-theorem chromaticNumber_le_completeSurjectionNumber [Finite V] [Nonempty V] (G : SimpleGraph V) :
+/-- **Chromatic Number Bounded by Complete-Surjection Number**: for every finite graph `G`,
+$\chi(G) \le \theta(G)$. -/
+theorem chromaticNumber_le_completeSurjectionNumber [Finite V] (G : SimpleGraph V) :
     G.chromaticNumber ≤ (completeSurjectionNumber G : ℕ∞) := by
   have := Fintype.ofFinite V
   have hcol : G.Colorable G.chromaticNumber.toNat := G.colorable_chromaticNumber_of_fintype
@@ -800,7 +808,8 @@ theorem chromaticNumber_le_completeSurjectionNumber [Finite V] [Nonempty V] (G :
     SimpleGraph.chromaticNumber_ne_top_iff_exists.mpr ⟨_, hcol⟩
   have hleast := isLeast_chromaticNumber_toNat_faithfulIncidenceMap_of_finite G
   obtain ⟨f, hf, hsurj⟩ := hleast.1
-  have hmem : G.chromaticNumber.toNat ∈ completeSurjectionSet G := ⟨f, hf.1.1, hsurj⟩
+  have hmem : G.chromaticNumber.toNat ∈ completeSurjectionSet G :=
+    ⟨f, (isIncidenceMap_iff.mp (isFaithfulIncidenceMap_iff.mp hf).1).1, hsurj⟩
   have hle : G.chromaticNumber.toNat ≤ completeSurjectionNumber G :=
     (isGreatest_completeSurjectionNumber G).2 hmem
   calc
@@ -808,9 +817,8 @@ theorem chromaticNumber_le_completeSurjectionNumber [Finite V] [Nonempty V] (G :
     _ ≤ (completeSurjectionNumber G : ℕ∞) := Nat.cast_le.mpr hle
 
 /-- Natural-number form of `chromaticNumber_le_completeSurjectionNumber`: for every finite graph
-`G` with nonempty vertex type, `G.chromaticNumber.toNat ≤ completeSurjectionNumber G`. -/
-theorem chromaticNumber_toNat_le_completeSurjectionNumber [Finite V] [Nonempty V]
-    (G : SimpleGraph V) :
+`G`, `G.chromaticNumber.toNat ≤ completeSurjectionNumber G`. -/
+theorem chromaticNumber_toNat_le_completeSurjectionNumber [Finite V] (G : SimpleGraph V) :
     G.chromaticNumber.toNat ≤ completeSurjectionNumber G := by
   have hle := chromaticNumber_le_completeSurjectionNumber G
   have := Fintype.ofFinite V

@@ -51,7 +51,7 @@ Appendix of `arXiv:2503.10504v2` (including simultaneous `omega1` and `omega2` c
     `appendixWXSecond`, `appendixWXMateZ`, `isValidWitness_appendixWX`.
   - Appendix (`TikZ/XX.tikz`, type `(X, X)`): `appendixXXFirst`,
     `appendixXXSecond`, `appendixXXMateZ`, `isValidWitness_appendixXX`.
-  - Section 5 (`\label{sec:results}`): `isSubsquareConsistent_both_appendixXX`.
+  - Section 5: `isSubsquareConsistent_both_appendixXX`.
 -/
 
 public section
@@ -493,5 +493,11 @@ theorem isSubsquareConsistent_both_appendixXX :
     isSubsquareConsistentWith_iff.mpr
       ⟨isSquareSubsquareConsistentWith_iff_check10.mpr (by rw [hP]; decide),
        isSquareSubsquareConsistentWith_iff_check10.mpr (by rw [hQ]; decide)⟩⟩
+
+attribute [nolint defsWithUnderscore]
+  appendixVXFirst appendixVXSecond appendixVXMateZ
+  appendixWWFirst appendixWWSecond appendixWWMateZ
+  appendixWXFirst appendixWXSecond appendixWXMateZ
+  appendixXXFirst appendixXXSecond appendixXXMateZ
 
 end Papers.arxiv_2503_10504

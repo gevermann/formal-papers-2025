@@ -109,8 +109,9 @@ proved in `Papers.arxiv_2508_09596.Defs` and `Papers.arxiv_2508_09596.Convergenc
      (in particular when every realized block $F'_I(x_k)$ has full column rank $n$), the
      $\kappa_{\alpha, \beta}^2(F'(x_k))$ rate holds with the repaired denominator $(1 + \eta)^2$:
      `Papers.arxiv_2508_09596.theorem_2_1_conditional_block_orthKer`,
-     `Papers.arxiv_2508_09596.theorem_2_1_conditional_block_fullRank`, and
-     `Papers.arxiv_2508_09596.theorem_2_1_converges_in_expectation_block_fullRank`.
+     `Papers.arxiv_2508_09596.theorem_2_1_conditional_block_fullRank`,
+     `Papers.arxiv_2508_09596.theorem_2_1_converges_in_expectation_block_fullRank`, and
+     `Papers.arxiv_2508_09596.theorem_2_1_converges_in_expectation_block_fullRank_exists`.
   2. **General subsampling regime ($1 \le \beta \le \alpha \le m$) under Assumption 2.1 alone**:
      Using the greedy block energy dominance bound
      $\frac{1}{\binom{m}{\alpha}} \sum_{J \in \Omega^\alpha} \|F_{\mathcal{I}_k(J)}(x_k)\|_2^2 \ge \frac{\beta}{m} \|F(x_k)\|_2^2$
@@ -118,8 +119,9 @@ proved in `Papers.arxiv_2508_09596.Defs` and `Papers.arxiv_2508_09596.Convergenc
      convergence in expectation holds for all $1 \le \beta \le \alpha \le m$ without any block
      column-rank hypothesis, with rate
      $1 - \frac{\beta}{m} \cdot \frac{2\gamma(1 - \eta) - \gamma^2}{(1 + \eta)^2 \kappa(F'(x_k))^2}$:
-     `Papers.arxiv_2508_09596.theorem_2_1_random_greedy_subsampling` and
-     `Papers.arxiv_2508_09596.theorem_2_1_converges_in_expectation_of_standingAssumptions`.
+     `Papers.arxiv_2508_09596.theorem_2_1_random_greedy_subsampling`,
+     `Papers.arxiv_2508_09596.theorem_2_1_converges_in_expectation_of_standingAssumptions`, and
+     `Papers.arxiv_2508_09596.theorem_2_1_converges_in_expectation`.
 
 ### 5. Non-Injectivity of the Greedy Block Map `J ↦ I_k(J)`
 
@@ -142,7 +144,7 @@ proved in `Papers.arxiv_2508_09596.Defs` and `Papers.arxiv_2508_09596.Convergenc
   control-set draw $J \in \Omega^\alpha$ with weight $1/\binom{m}{\alpha}$, preserving exact
   probabilities with multiplicities.
 
-### 6. Explicit Parameter-Range, Invariant-Ball, and Uniform Condition-Number Hypotheses
+### 6. Explicit Parameter-Range and Rate-Parameterization Guardrails
 
 * **Relaxation parameter range in Lemma 2.1**: In `AML25.tex`, Lemma 2.1 does not state an explicit
   range for $\gamma$ (whereas Algorithm 1 specifies $\gamma \in (0, 2)$ and Theorem 2.1 specifies
@@ -150,17 +152,25 @@ proved in `Papers.arxiv_2508_09596.Defs` and `Papers.arxiv_2508_09596.Convergenc
   `lemma_2_1_general_weight_sigmaMax`, `lemma_2_1_aligned_weight`, and `lemma_2_1_residual_weight`
   explicitly require `0 ≤ γ` (and `0 ≤ 2 * γ * (1 - η) - γ ^ 2` for the contraction bounds in
   `lemma_2_1_aligned_weight` and `lemma_2_1_residual_weight`, i.e., $\gamma \in [0, 2(1 - \eta)]$).
-* **Invariant-ball and uniform condition-number hypotheses in multi-step Theorem 2.1**:
-  Assumption 2.1(ii) (`RowBoundedFullRankJacobian`) only assumes full column rank and row-norm
-  lower bounds on the closed domain $D \subseteq \mathbb{R}^n$, and the condition numbers
-  $\kappa(F'(x_k))$ and $\kappa_{\alpha, \beta}(F'(x_k))$ depend on $x_k$. Accordingly, the
-  end-to-end multi-step convergence theorems
+* **No invariant-ball containment or extra $\bar{\kappa}$ hypothesis required for Theorem 2.1**:
+  Under `LocalTangentialCone` (`AML25.tex` Assumption 2.1(i)), the kernel and rank of every block
+  Jacobian $F'_I(x)$—and hence of the full Jacobian $F'(x)$—are globally constant on $\mathbb{R}^n$
+  (`ker_blockJacobian_eq_of_localTangentialCone`, `rank_blockJacobian_eq_of_localTangentialCone`).
+  Together with $x_* \in D$ (`AML25.tex` Line 229), this propagates full column rank of $F'(x)$
+  to all of $\mathbb{R}^n$ (`rank_jacobianMatrix_eq_n_of_standingAssumptions`) without requiring
+  `Metric.closedBall x_star ‖x₀ - x_star‖ ⊆ D`. Moreover, since $F \in C^1$, Weyl's singular-value
+  perturbation inequality and compactness of the invariant closed ball
+  `Metric.closedBall x_star ‖x₀ - x_star‖` (invariant under every step by
+  `rgfbkResidualStep_mem_closedBall`) yield a uniform condition-number upper bound $\bar{\kappa} \ge 1$
+  on the ball automatically. Consequently, `theorem_2_1_converges_in_expectation` (under
+  `StandingAssumptions` + $x_* \in D$ alone) and
+  `theorem_2_1_converges_in_expectation_block_fullRank_exists` (for $C^1$ maps with full column
+  rank on realized blocks over the closed ball) require **neither** ball containment in $D$ **nor**
+  an explicit $\bar{\kappa}$ hypothesis. The explicit-rate variants
   `theorem_2_1_converges_in_expectation_of_standingAssumptions` and
-  `theorem_2_1_converges_in_expectation_block_fullRank` explicitly assume that the initial error
-  ball lies in $D$ (`Metric.closedBall x_star ‖x₀ - x_star‖ ⊆ D`, which is invariant under every
-  residual-weighted RGFBK step by `rgfbkResidualStep_mem_closedBall`) and that a uniform upper
-  bound `κ_bar ≥ 1` holds on $D$ (`∀ x ∈ D, matrixCondNum (jacobianMatrix F x) ≤ κ_bar` or
-  `∀ x ∈ D, stochasticGreedyCondNum (jacobianMatrix F x) (F x) α β ≤ κ_bar`).
+  `theorem_2_1_converges_in_expectation_block_fullRank` accept $\bar{\kappa} \ge 1$ bounded only on
+  the invariant closed ball `Metric.closedBall x_star ‖x₀ - x_star‖` solely to state the
+  closed-form geometric rate $\rho$ explicitly in terms of $\bar{\kappa}$.
 
 ### Minor Notational Typos Handled Silently
 
@@ -181,12 +191,12 @@ proved in `Papers.arxiv_2508_09596.Defs` and `Papers.arxiv_2508_09596.Convergenc
 - **Source**: https://arxiv.org/abs/2508.09596 (`arXiv:2508.09596v1`); arXiv math.NA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 All definitions, intermediate lemmas, main convergence theorems, counterexamples to formalization notes,
-non-vacuity witnesses, and numerical-example problem definitions in `Papers/arxiv-2508.09596/` are
+non-vacuity witnesses, and numerical-example problem definitions in `Papers/arxiv_2508_09596/` are
 proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with no
 external axioms and no `sorry`.
 
@@ -202,16 +212,15 @@ H-equation; Example 3.2: Broyden Tridiagonal Function) and stopping criterion ar
 
 ## Module Structure
 
-All declarations reside in `namespace Papers.arxiv_2508_09596` and are exported via the umbrella
-module `Papers/arxiv-2508.09596.lean`:
+All declarations reside in `namespace Papers.arxiv_2508_09596` across the four standalone modules in
+`Papers/arxiv_2508_09596/`:
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv-2508.09596/Defs.lean` | Subvectors, row submatrices, singular values $\sigma_{\max}/\sigma_{\min}$, spectral condition number $\kappa(A)$, uniform sample space $\Omega^\alpha$, greedy block selector $\mathcal{I}_k(J_k)$, stochastic greedy condition number $\kappa_{\alpha,\beta}(A)$, combinatorial random-greedy residual dominance, weighted linear residual objective, RGFBK update step, minimum-norm optimality at $\gamma = 1$, and sketched Newton equivalence. |
-| `Papers/arxiv-2508.09596/Convergence.lean` | Assumption 2.1 (`LocalTangentialCone`, `RowBoundedFullRankJacobian`, `StandingAssumptions`), Proposition 2.1 (Eq. 3.1 and sharp Eq. 3.2), Lemma 2.1 (exact expansion, general-weight, aligned-weight, and residual-weight bounds), closed-ball invariance, Theorem 2.1 (full-column-rank/row-space block regime and general $1 \le \beta \le \alpha \le m$ random-greedy subsampling regime over arbitrary closed domains $D$), multi-step geometric decay, convergence in expectation to $0$, and optimal relaxation parameter $\gamma = 1 - \eta$. |
-| `Papers/arxiv-2508.09596/Counterexamples.lean` | Formal counterexamples under standard Lean axioms for all five compiled source discrepancies in `AML25.tex`, each verified against all standing hypotheses of Assumption 2.1. |
-| `Papers/arxiv-2508.09596/Examples.lean` | Genuine nonlinear overdetermined ($3 \times 2$) non-vacuity witness instantiating both convergence regimes of Theorem 2.1, plus the Section 3 stopping criterion, discrete Chandrasekhar H-equation (Eq. (12)), and Broyden Tridiagonal Function. |
-| `Papers/arxiv-2508.09596.lean` | Top-level umbrella re-exporting all four submodules. |
+| `Papers/arxiv_2508_09596/Defs.lean` | Subvectors, row submatrices, singular values $\sigma_{\max}/\sigma_{\min}$, spectral condition number $\kappa(A)$, uniform sample space $\Omega^\alpha$, greedy block selector $\mathcal{I}_k(J_k)$, stochastic greedy condition number $\kappa_{\alpha,\beta}(A)$, combinatorial random-greedy residual dominance, weighted linear residual objective, RGFBK update step, minimum-norm optimality at $\gamma = 1$, and sketched Newton equivalence. |
+| `Papers/arxiv_2508_09596/Convergence.lean` | Assumption 2.1 (`LocalTangentialCone`, `RowBoundedFullRankJacobian`, `StandingAssumptions`), Proposition 2.1 (Eq. 3.1 and sharp Eq. 3.2), Lemma 2.1 (exact expansion, general-weight, aligned-weight, and residual-weight bounds), closed-ball invariance, global kernel/rank constancy (`ker_blockJacobian_eq_of_localTangentialCone`, `rank_jacobianMatrix_eq_n_of_standingAssumptions`), Theorem 2.1 (unconditional `theorem_2_1_converges_in_expectation`, explicit-rate `theorem_2_1_converges_in_expectation_of_standingAssumptions`, and full-column-rank block regimes `theorem_2_1_converges_in_expectation_block_fullRank` / `_exists`), multi-step geometric decay, convergence in expectation to $0$, and optimal relaxation parameter $\gamma = 1 - \eta$. |
+| `Papers/arxiv_2508_09596/Counterexamples.lean` | Formal counterexamples under standard Lean axioms for all five compiled source discrepancies in `AML25.tex`, each verified against all standing hypotheses of Assumption 2.1. |
+| `Papers/arxiv_2508_09596/Examples.lean` | Genuine nonlinear overdetermined ($3 \times 2$) non-vacuity witnesses instantiating both convergence regimes of Theorem 2.1, plus the Section 3 stopping criterion, discrete Chandrasekhar H-equation (Eq. (12)), and Broyden Tridiagonal Function. |
 
 ## Paper-to-Lean Correspondence
 
@@ -224,7 +233,7 @@ module `Papers/arxiv-2508.09596.lean`:
 | Assumption 2.1 (Lines 161–173) | `LocalTangentialCone`, `RowBoundedFullRankJacobian`, `StandingAssumptions` | Faithful componentwise tangential cone + $C^1$ row-bounded full-column-rank Jacobian on closed $D$. |
 | Proposition 2.1 Eqs. (3.1)–(3.2) (Lines 176–187) | `tangentialCone_subvector_sq_le`, `tangentialCone_subvector_diff_sq_ge` | Sharp factor $1/(1+\eta)^2$ in Eq. (3.2); see `## Formalization Notes` §2 (`counterexample_prop_2_1_literal_denom`). |
 | Lemma 2.1 (Lines 189–225) | `norm_rgfbkStep_sub_sq_eq`, `lemma_2_1_general_weight_exact`, `lemma_2_1_general_weight_sigmaMax`, `lemma_2_1_aligned_weight`, `lemma_2_1_residual_weight` | Residual-weight Eq. (9) holds unconditionally; general-weight Line 192 repaired; see `## Formalization Notes` §3 (`counterexample_lemma_2_1_general_weight`). |
-| Theorem 2.1 and Eq. (10) (Lines 228–256) | `theorem_2_1_conditional_block_orthKer`, `theorem_2_1_conditional_block_fullRank`, `theorem_2_1_random_greedy_subsampling`, `theorem_2_1_converges_in_expectation_block_fullRank`, `theorem_2_1_converges_in_expectation_of_standingAssumptions` | Both full-column-rank block rate and general $1 \le \beta \le \alpha \le m$ random-greedy subsampling rate proved; see `## Formalization Notes` §4 (`counterexample_theorem_2_1_literal_subsampling`) and non-vacuity witnesses `nonvacuity_theorem_2_1_standingAssumptions`, `nonvacuity_theorem_2_1_block_fullRank`. |
+| Theorem 2.1 and Eq. (10) (Lines 228–256) | `theorem_2_1_conditional_block_orthKer`, `theorem_2_1_conditional_block_fullRank`, `theorem_2_1_random_greedy_subsampling`, `theorem_2_1_converges_in_expectation`, `theorem_2_1_converges_in_expectation_of_standingAssumptions`, `theorem_2_1_converges_in_expectation_block_fullRank`, `theorem_2_1_converges_in_expectation_block_fullRank_exists` | Both unconditional `StandingAssumptions` convergence (no extra ball or $\bar{\kappa}$ hypotheses) and full-column-rank block rate proved; see `## Formalization Notes` §4 (`counterexample_theorem_2_1_literal_subsampling`) and non-vacuity witnesses `nonvacuity_theorem_2_1_converges_in_expectation`, `nonvacuity_theorem_2_1_standingAssumptions`, `nonvacuity_theorem_2_1_block_fullRank`. |
 | Optimal relaxation remark (Lines 259–263) | `convergenceRateDrop`, `convergenceRateFactor`, `one_sub_eta_mem_Ioo`, `convergenceRateDrop_eq_at_one_sub_eta`, `convergenceRateDrop_le_at_one_sub_eta`, `convergenceRateFactor_ge_at_one_sub_eta` | Proves $\gamma = 1 - \eta$ optimizes the convergence factor over $\gamma \in \mathbb{R}$. |
 | Section 3 Stopping criterion & Examples 3.1–3.2 (Lines 286–379) | `stoppingTolerance`, `chandrasekharNode`, `chandrasekharResidual`, `broydenTridiagonal`, `broydenTridiagonal_contDiff` | Exact discrete problem definitions and structural properties. |
 
@@ -232,7 +241,19 @@ module `Papers/arxiv-2508.09596.lean`:
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2508_09596'
-lake exe axioms --module 'Papers.arxiv_2508_09596'
+lake exe runLinter --no-build \
+  Papers.arxiv_2508_09596.Defs \
+  Papers.arxiv_2508_09596.Convergence \
+  Papers.arxiv_2508_09596.Counterexamples \
+  Papers.arxiv_2508_09596.Examples
+lake exe module-system \
+  Papers.arxiv_2508_09596.Defs \
+  Papers.arxiv_2508_09596.Convergence \
+  Papers.arxiv_2508_09596.Counterexamples \
+  Papers.arxiv_2508_09596.Examples
+lake exe axioms \
+  --module Papers.arxiv_2508_09596.Defs \
+  --module Papers.arxiv_2508_09596.Convergence \
+  --module Papers.arxiv_2508_09596.Counterexamples \
+  --module Papers.arxiv_2508_09596.Examples
 ```

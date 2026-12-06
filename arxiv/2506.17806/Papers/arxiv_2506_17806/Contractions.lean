@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arsalan Hojjat Ansari, Olaoluwa Jeremiah
    Omidire, "Convergence of C-Class Enriched Hardy-Rogers Contractions in some Banach Spaces",
-   arXiv:2506.17806, https://arxiv.org/abs/2506.17806. Original paper copyright (c) 2025 the
+   arXiv:2506.17806v1, https://arxiv.org/abs/2506.17806v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -60,7 +60,7 @@ Contractions in Some Banach Spaces* (`arXiv:2506.17806`).
     `Papers.arxiv_2506_17806.IsEnrichedJungckHardyRogersContraction.exists_cClass`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_17806
 
@@ -116,6 +116,7 @@ section EnrichedHardyRogers
 with parameter $\delta \ge 0$ and weights $c_0, \dots, c_4 \ge 0$ satisfying $\sum_{i=0}^4 c_i < 1$
 if $\|\delta(u - v) + (P u - P v)\| \le c_0 \|u - v\| + c_1 \|u - P u\| + c_2 \|u - P v\| +
 c_3 \|v - P u\| + c_4 \|v - P v\|$ for all $u, v \in Z$. -/
+@[nolint defsWithUnderscore]
 def IsEnrichedHardyRogersContraction {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     (δ : ℝ) (c : Fin 5 → ℝ) (P : Z → Z) : Prop :=
   0 ≤ δ ∧ (∀ i, 0 ≤ c i) ∧ (∑ i, c i < 1) ∧
@@ -129,7 +130,7 @@ lemma isEnrichedHardyRogersContraction_def {Z : Type*} [NormedAddCommGroup Z] [N
       (0 ≤ δ ∧ (∀ i, 0 ≤ c i) ∧ (∑ i, c i < 1) ∧
         ∀ u v : Z, ‖δ • (u - v) + (P u - P v)‖ ≤
           c 0 * ‖u - v‖ + c 1 * ‖u - P u‖ + c 2 * ‖u - P v‖ +
-            c 3 * ‖v - P u‖ + c 4 * ‖v - P v‖) :=
+            c 3 * ‖v - P u‖ + c 4 * ‖v - P v‖) := by
   rfl
 
 /-- Unfolding characterization of `IsEnrichedHardyRogersContraction δ c P`. -/
@@ -178,6 +179,7 @@ Hardy–Rogers contraction* with respect to $S$ (with parameters $\delta \ge 0$ 
 $c_0, \dots, c_4 \ge 0$, $\sum_{i=0}^4 c_i < 1$) if $S$ and $P$ commute and
 $\|\delta(S u - S v) + (P u - P v)\| \le c_0 \|S u - S v\| + c_1 \|S u - P u\| +
 c_2 \|S u - P v\| + c_3 \|S v - P u\| + c_4 \|S v - P v\|$ for all $u, v \in Z$. -/
+@[nolint defsWithUnderscore]
 def IsEnrichedJungckHardyRogersContraction {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     (δ : ℝ) (c : Fin 5 → ℝ) (S P : Z → Z) : Prop :=
   0 ≤ δ ∧ (∀ i, 0 ≤ c i) ∧ (∑ i, c i < 1) ∧ Function.Commute S P ∧
@@ -192,7 +194,7 @@ lemma isEnrichedJungckHardyRogersContraction_def {Z : Type*} [NormedAddCommGroup
       (0 ≤ δ ∧ (∀ i, 0 ≤ c i) ∧ (∑ i, c i < 1) ∧ Function.Commute S P ∧
         ∀ u v : Z, ‖δ • (S u - S v) + (P u - P v)‖ ≤
           c 0 * ‖S u - S v‖ + c 1 * ‖S u - P u‖ + c 2 * ‖S u - P v‖ +
-            c 3 * ‖S v - P u‖ + c 4 * ‖S v - P v‖) :=
+            c 3 * ‖S v - P u‖ + c 4 * ‖S v - P v‖) := by
   rfl
 
 /-- Unfolding characterization of `IsEnrichedJungckHardyRogersContraction δ c S P`. -/
@@ -250,6 +252,7 @@ contraction* with parameter $\delta \ge 0$, convex weights $c_0, \dots, c_4 \ge 
 and control triple $(\psi, \varphi, G) \in \Psi \times \Phi_u \times \mathcal{C}$ if
 $\psi(\|\delta(u - v) + (P u - P v)\|) \le G(\psi(R), \varphi(R))$ for all $u, v \in Z$, where
 $R = c_0 \|u - v\| + c_1 \|u - P u\| + c_2 \|u - P v\| + c_3 \|v - P u\| + c_4 \|v - P v\|$. -/
+@[nolint defsWithUnderscore]
 def IsEnrichedHardyRogersCClassContraction {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
     (δ : ℝ) (c : Fin 5 → ℝ) (ψ φ : ℝ → ℝ) (G : ℝ → ℝ → ℝ) (P : Z → Z) : Prop :=
   0 ≤ δ ∧ (∀ i, 0 ≤ c i) ∧ (∑ i, c i = 1) ∧
@@ -268,7 +271,7 @@ lemma isEnrichedHardyRogersCClassContraction_def {Z : Type*} [NormedAddCommGroup
         ∀ u v : Z,
           let R := c 0 * ‖u - v‖ + c 1 * ‖u - P u‖ + c 2 * ‖u - P v‖ +
             c 3 * ‖v - P u‖ + c 4 * ‖v - P v‖
-          ψ ‖δ • (u - v) + (P u - P v)‖ ≤ G (ψ R) (φ R)) :=
+          ψ ‖δ • (u - v) + (P u - P v)‖ ≤ G (ψ R) (φ R)) := by
   rfl
 
 /-- Unfolding characterization of `IsEnrichedHardyRogersCClassContraction δ c ψ φ G P`. -/
@@ -362,6 +365,7 @@ $(\psi, \varphi, G) \in \Psi \times \Phi_u \times \mathcal{C}$) if $S$ and $P$ c
 $\psi(\|\delta(S u - S v) + (P u - P v)\|) \le G(\psi(R), \varphi(R))$ for all $u, v \in Z$, where
 $R = c_0 \|S u - S v\| + c_1 \|S u - P u\| + c_2 \|S u - P v\| + c_3 \|S v - P u\| +
 c_4 \|S v - P v\|$. -/
+@[nolint defsWithUnderscore]
 def IsEnrichedJungckHardyRogersCClassContraction {Z : Type*} [NormedAddCommGroup Z]
     [NormedSpace ℝ Z] (δ : ℝ) (c : Fin 5 → ℝ) (ψ φ : ℝ → ℝ) (G : ℝ → ℝ → ℝ)
     (S P : Z → Z) : Prop :=
@@ -383,7 +387,7 @@ lemma isEnrichedJungckHardyRogersCClassContraction_def {Z : Type*} [NormedAddCom
         ∀ u v : Z,
           let R := c 0 * ‖S u - S v‖ + c 1 * ‖S u - P u‖ + c 2 * ‖S u - P v‖ +
             c 3 * ‖S v - P u‖ + c 4 * ‖S v - P v‖
-          ψ ‖δ • (S u - S v) + (P u - P v)‖ ≤ G (ψ R) (φ R)) :=
+          ψ ‖δ • (S u - S v) + (P u - P v)‖ ≤ G (ψ R) (φ R)) := by
   rfl
 
 /-- Unfolding characterization of `IsEnrichedJungckHardyRogersCClassContraction δ c ψ φ G S P`. -/

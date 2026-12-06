@@ -76,14 +76,14 @@ $b$-Suprametric Spaces* (`arXiv:2506.11205v1`), Section 2:
 ## Source correspondence
 
 - `manuscript.tex` (`arXiv:2506.11205v1`), Section 1.1 & Section 2:
-  - Definition 1 (`\label{metrics}`, lines 161--196): `BMetric.IsSemiMetric`, `BMetric.IsBMetric`,
+  - Definition 1 (lines 161--196): `BMetric.IsSemiMetric`, `BMetric.IsBMetric`,
     `BMetric.IsStrongBMetric`, `BMetric.IsBSuprametric`, `BMetric.IsSuprametric`,
     `BMetric.IsStrongBSuprametric`, `BMetric.IsInterpolativeMetric`, `BMetric.ConvergesTo`,
-    `BMetric.IsCauchySeq`, and `BMetric.IsComplete` (from
-    `PaperLib.Topology.BMetricSpace.Basic` and `PaperLib.Topology.SuprametricSpace.Basic`).
-  - Lemma 1 (`\label{not_new}`, lines 262--287): `exists_isBMetric_of_interpolative`,
+    `BMetric.IsCauchySeq`, and `BMetric.IsComplete` (from `PaperLib.Topology.BMetricSpace.Basic`
+    and `PaperLib.Topology.MetricSpace.SuprametricSpace.Basic`).
+  - Lemma 1 (lines 262--287): `exists_isBMetric_of_interpolative`,
     `isBMetric_max_of_interpolative_hypotheses`, and `isBMetric_of_interpolative_hypotheses`.
-  - Example 1 (`\label{supexm}`, lines 289--305):
+  - Example 1 (lines 289--305):
     - Counterexamples for the literal printed formula: `literalExpDistance`,
       `literalExpDistance_def`, `literalExpDistance_of_ne`, `literalExpDistance_self`,
       `literalExpDistance_asymmetric`, `not_isSemiMetric_literalExpDistance`,
@@ -99,7 +99,7 @@ $b$-Suprametric Spaces* (`arXiv:2506.11205v1`), Section 2:
 
 ## Formalization Notes
 
-- **Example 1 (`\label{supexm}`, `manuscript.tex` lines 290--304, `arXiv:2506.11205v1`)**:
+- **Example 1 (`manuscript.tex` lines 289--305, `arXiv:2506.11205v1`)**:
   The displayed definition writes $S(x, y) = \exp(x - y)$ for $x \ne y$ and $0$ otherwise, omitting
   the absolute value present in the cited source (Jleli and Samet, 2018, Example 2.4). Without the
   absolute value, $S(1, 0) = e \ne e^{-1} = S(0, 1)$, so $S$ fails symmetry and is not a semimetric,

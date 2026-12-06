@@ -29,12 +29,12 @@ corresponding to `conv_analysis.tex` (lines 91–143) and
    exact optimum Hessians `hessianMat_lossLqThetaAffine_at_opt` (`Aᵀ ∇²ψ(θ_q) A`) and
    `hessianMat_lossLqEtaAffine_at_opt` (`A⁻¹ ∇²φ(η_q) A⁻ᵀ`), and coordinate invariance of the
    Fisher–Rao natural gradient trajectory `natGradFlowEtaAffine` at rate `2`.
-2. **Source discrepancy note on intermediate display equations (7)–(8)**:
+2. **Source discrepancy note on intermediate display equations (22)–(23)**:
    `conv_analysis.tex` line 101 states `∇²ψ̄(θ̄) = Aᵀ ∇²ψ(θ) A`, whereas intermediate equations
-   (7)–(8) (`conv_analysis.tex` lines 111–112) swap the congruence factors `Aᵀ · A` and
+   (22)–(23) (`conv_analysis.tex` lines 111–112) swap the congruence factors `Aᵀ · A` and
    `A⁻¹ · A⁻ᵀ` (`eq7_eq8_swapped_factors_counterexample`); setting `optAffineMatrix c q :=
    (1 / √c) • D_q⁻¹` with `D_q = posDefSqrt (posDef_hessianMat_psi (phiE q))` restores equation
-   (9) (`∇²L_q(η̄_q) = (∇²L_q(θ̄_q))⁻¹ = c • 1`) and proves Theorem 4 unchanged. -/
+   (24) (`∇²L_q(η̄_q) = (∇²L_q(θ̄_q))⁻¹ = c • 1`) and proves Theorem 4 unchanged. -/
 public section
 namespace Papers.arxiv_2504_19259
 open Filter InnerProductSpace Matrix Optimization Real Set

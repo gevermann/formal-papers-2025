@@ -74,10 +74,10 @@ The reduction proceeds in three steps:
 
 Anchored to `opt-wo-cc-to-pess-wo-cc.tex` (`arXiv:2503.01563v3`,
 2026-05-07):
-- `\label{eq:bilevel-epsilon}`, `\label{eq:bilevel-epsilon-lower}`: `epsilonCoupledOptimistic`,
+- Eqs. (12)–(13) (`opt-wo-cc-to-pess-wo-cc.tex:11-32`): `epsilonCoupledOptimistic`,
   `mem_epsilonCoupledOptimistic_lowerFeasible_iff`,
   `mem_epsilonCoupledOptimistic_lowerArgmin_iff`, `epsilonCoupledOptimistic_isFeasible_iff`.
-- `\label{lemma:opt-wo-cc-to-bilevel-epsilon}`:
+- Lemma 3.5 (`opt-wo-cc-to-pess-wo-cc.tex:43-53`):
   `opt_wo_cc_to_epsilonCoupledOptimistic_feasible`,
   `exists_opt_wo_cc_to_epsilonCoupledOptimistic_feasible_of_attains`,
   `epsilonCoupledOptimistic_isGloballyOptimal_proj_of_attains`,
@@ -85,14 +85,13 @@ Anchored to `opt-wo-cc-to-pess-wo-cc.tex` (`arXiv:2503.01563v3`,
   `epsilonCoupledOptimistic_globalOptima_proj_of_attains`,
   `epsilonCoupledOptimistic_globalOptima_proj`,
   `epsilonCoupledOptimistic_optValue_of_attains`, `epsilonCoupledOptimistic_optValue`.
-- `\label{eq:bilevel-epsilon-wo-coupling}`, `\label{lemma:henke-penalized-eps-version}`:
+- Eq. (14) and Lemma 3.6 (`opt-wo-cc-to-pess-wo-cc.tex:100-115`):
   `epsilonUncoupledOptimistic`, `penalizedCoupledOptimistic_epsilon_eq`,
   `exists_poly_penalty_epsilonCoupledOptimistic_eq_of_attains`,
   `exists_poly_penalty_epsilonCoupledOptimistic_eq`.
-- `\label{eq:bilevel-epsilon-wo-coupling-pessimistic}`,
-  `\label{prop:opt-wo-cc-to-pess-wo-cc-for-epsilon-problem}`: `epsilonUncoupledPessimistic`,
-  `epsilonUncoupledOptimistic_eq_epsilonUncoupledPessimistic`.
-- `\label{thm:opt-wo-cc-to-pess-wo-cc}`:
+- Eq. (15) and Proposition 3.7 (`opt-wo-cc-to-pess-wo-cc.tex:117-130`):
+  `epsilonUncoupledPessimistic`, `epsilonUncoupledOptimistic_eq_epsilonUncoupledPessimistic`.
+- Theorem 3.8 (`opt-wo-cc-to-pess-wo-cc.tex:143-151`):
   `exists_poly_penalty_uncoupledOptimistic_to_pessimistic_of_attains`,
   `exists_poly_penalty_uncoupledOptimistic_to_pessimistic`.
 
@@ -101,13 +100,13 @@ Anchored to `opt-wo-cc-to-pess-wo-cc.tex` (`arXiv:2503.01563v3`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01563
 
 open scoped Matrix
 
-/-! ### 1. Auxiliary coupled optimistic problem (11) and lower-level problem (12) -/
+/-! ### 1. Auxiliary coupled optimistic problem (12) and lower-level problem (13) -/
 
 section EpsilonCoupledDef
 
@@ -115,7 +114,7 @@ section EpsilonCoupledDef
 the leader chooses `(x, ȳ)` with `G x ≥ g` and `C x + D ȳ ≥ b` to minimize `c^T x + d^T ȳ`,
 the follower minimizes `f^T y` subject to `C x + D y ≥ b`, `f^T ȳ - f^T y = ε`, and `ε ≥ 0`,
 and the single coupling constraint `-ε ≥ 0` enforces `ε = 0`. -/
-def epsilonCoupledOptimistic {ι_x ι_y μ_u μ_l R : Type*} [Ring R]
+@[expose] def epsilonCoupledOptimistic {ι_x ι_y μ_u μ_l R : Type*} [Ring R]
     (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l R) :
     CoupledOptimisticBilevel (ι_x ⊕ ι_y) (ι_y ⊕ Unit) (μ_u ⊕ μ_l) Unit
       (((μ_l ⊕ Unit) ⊕ Unit) ⊕ Unit) R where
@@ -687,14 +686,14 @@ theorem epsilonCoupledOptimistic_optValue
 
 end Lemma35
 
-/-! ### 3. Uncoupled penalized optimistic problem (13) and Lemma 3.6 -/
+/-! ### 3. Uncoupled penalized optimistic problem (14) and Lemma 3.6 -/
 
 section EpsilonUncoupledOpt
 
 /-- Uncoupled penalized optimistic bilevel reformulation obtained from
 `epsilonCoupledOptimistic P` by moving the coupling constraint `-ε ≥ 0` into the upper-level
 follower objective with penalty parameter `κ`. -/
-def epsilonUncoupledOptimistic {ι_x ι_y μ_u μ_l R : Type*} [Ring R]
+@[expose] def epsilonUncoupledOptimistic {ι_x ι_y μ_u μ_l R : Type*} [Ring R]
     (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l R) (κ : R) :
     UncoupledOptimisticBilevel (ι_x ⊕ ι_y) (ι_y ⊕ Unit) (μ_u ⊕ μ_l)
       (((μ_l ⊕ Unit) ⊕ Unit) ⊕ Unit) R where
@@ -1263,13 +1262,13 @@ theorem exists_poly_penalty_epsilonCoupledOptimistic_eq {ι_x ι_y μ_u μ_l : T
 
 end EpsilonUncoupledOpt
 
-/-! ### 4. Uncoupled pessimistic problem (14), Proposition 3.7, and Theorem 3.8 -/
+/-! ### 4. Uncoupled pessimistic problem (15), Proposition 3.7, and Theorem 3.8 -/
 
 section EpsilonUncoupledPess
 
 /-- Uncoupled pessimistic counterpart of `epsilonUncoupledOptimistic P κ` with the exact same
 problem data. -/
-def epsilonUncoupledPessimistic {ι_x ι_y μ_u μ_l R : Type*} [Ring R]
+@[expose] def epsilonUncoupledPessimistic {ι_x ι_y μ_u μ_l R : Type*} [Ring R]
     (P : UncoupledOptimisticBilevel ι_x ι_y μ_u μ_l R) (κ : R) :
     UncoupledPessimisticBilevel (ι_x ⊕ ι_y) (ι_y ⊕ Unit) (μ_u ⊕ μ_l)
       (((μ_l ⊕ Unit) ⊕ Unit) ⊕ Unit) R where

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dylan Wyrzykowski, "Cycling along Euler
-   road", arXiv:2509.10460, https://arxiv.org/abs/2509.10460, DOI:
+   road", arXiv:2509.10460v1, https://arxiv.org/abs/2509.10460, DOI:
    https://doi.org/10.1007/s00022-025-00782-5. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -73,7 +73,7 @@ formalization notes in Sections 1 and 2 of Dylan Wyrzykowski, *"Cycling along Eu
   `eulerLine_equatorialEmbed`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_10460
 
@@ -91,25 +91,29 @@ def subTriangle {A : Fin 4 → EuclideanSpace ℝ (Fin 2)}
 /-- Each sub-triangle of a cyclic quadrilateral has orthocenter equal to $P_{1, i}^3$. -/
 theorem subTriangle_orthocenter_eq {A : Fin 4 → EuclideanSpace ℝ (Fin 2)}
     (hA : Function.Injective A) (hS : IsInscribedUnitSphere A) (i : Fin 4) :
-    (subTriangle hA hS i).orthocenter = subPolygonPLambdaPoint A 1 i :=
-  (pLambdaPoint_one_eq_triangle_orthocenter (subTriangle hA hS i) (hS.subPolygon i)).symm
+    (subTriangle hA hS i).orthocenter = subPolygonPLambdaPoint A 1 i := by
+  rw [subPolygonPLambdaPoint_def]
+  exact (pLambdaPoint_one_eq_triangle_orthocenter (subTriangle hA hS i) (hS.subPolygon i)).symm
 
 /-- Each sub-triangle of a cyclic quadrilateral has nine-point circle centered at
 $P_{1/2, i}^3$ with radius $1/2$. -/
 theorem subTriangle_ninePointCircle_eq {A : Fin 4 → EuclideanSpace ℝ (Fin 2)}
     (hA : Function.Injective A) (hS : IsInscribedUnitSphere A) (i : Fin 4) :
     (subTriangle hA hS i).ninePointCircle =
-      EuclideanGeometry.Sphere.mk (subPolygonPLambdaPoint A (1 / 2) i) (1 / 2) :=
-  triangle_ninePointCircle_eq_sphere (subTriangle hA hS i) (hS.subPolygon i)
+      EuclideanGeometry.Sphere.mk (subPolygonPLambdaPoint A (1 / 2) i) (1 / 2) := by
+  rw [subPolygonPLambdaPoint_def]
+  exact triangle_ninePointCircle_eq_sphere (subTriangle hA hS i) (hS.subPolygon i)
 
 /-- Each sub-triangle of a cyclic quadrilateral has nine-point center equal to
 $P_{1/2, i}^3$. -/
 theorem subTriangle_ninePointCircle_center_eq {A : Fin 4 → EuclideanSpace ℝ (Fin 2)}
     (hA : Function.Injective A) (hS : IsInscribedUnitSphere A) (i : Fin 4) :
-    (subTriangle hA hS i).ninePointCircle.center = subPolygonPLambdaPoint A (1 / 2) i :=
-  (pLambdaPoint_half_eq_triangle_ninePointCenter (subTriangle hA hS i) (hS.subPolygon i)).symm
+    (subTriangle hA hS i).ninePointCircle.center = subPolygonPLambdaPoint A (1 / 2) i := by
+  rw [subPolygonPLambdaPoint_def]
+  exact (pLambdaPoint_half_eq_triangle_ninePointCenter (subTriangle hA hS i)
+    (hS.subPolygon i)).symm
 
-/-- Section 2 (`(\lambda, n, d) = (1/2, 4, 2)`, Footnote 3 & Figure 2 of `arXiv:2509.10460v1`):
+/-- Section 2 (`(\lambda, n, d) = (1/2, 4, 2)`, Footnote 4 & Figure 2 of `arXiv:2509.10460v1`):
 for a cyclic quadrilateral $A_0 A_1 A_2 A_3$ on the unit circle, the nine-point centers $N_i$ of
 the four sub-triangles lie on the circle of radius $1/2$ centered at the Poncelet/Euler point
 $E = P_{1/2}^4$, the nine-point circles of all four sub-triangles pass through $E$, the homothety
@@ -269,16 +273,18 @@ theorem pLambdaPoint_equatorialEmbed {d₁ d₂ n : ℕ} (hd : d₁ ≤ d₂)
 theorem subPolygonPLambdaPoint_equatorialEmbed {d₁ d₂ n : ℕ} (hd : d₁ ≤ d₂)
     (A : Fin (n + 1) → EuclideanSpace ℝ (Fin d₁)) (lam : ℝ) (i : Fin (n + 1)) :
     subPolygonPLambdaPoint (fun k ↦ equatorialEmbed hd (A k)) lam i =
-      equatorialEmbed hd (subPolygonPLambdaPoint A lam i) :=
-  pLambdaPoint_equatorialEmbed hd (subPolygon A i) lam
+      equatorialEmbed hd (subPolygonPLambdaPoint A lam i) := by
+  rw [subPolygonPLambdaPoint_def, subPolygonPLambdaPoint_def]
+  exact pLambdaPoint_equatorialEmbed hd (subPolygon A i) lam
 
 /-- Section 2: homothety centers $\mathbf{T} = P_{\lambda / (\lambda + 1)}^n$ commute with the
 equatorial embedding $\mathbb{R}^{d_1} \hookrightarrow \mathbb{R}^{d_2}$. -/
 theorem homothetyCenter_equatorialEmbed {d₁ d₂ n : ℕ} (hd : d₁ ≤ d₂)
     (A : Fin n → EuclideanSpace ℝ (Fin d₁)) (lam : ℝ) :
     homothetyCenter (fun i ↦ equatorialEmbed hd (A i)) lam =
-      equatorialEmbed hd (homothetyCenter A lam) :=
-  pLambdaPoint_equatorialEmbed hd A (lam / (lam + 1))
+      equatorialEmbed hd (homothetyCenter A lam) := by
+  rw [homothetyCenter_def, homothetyCenter_def]
+  exact pLambdaPoint_equatorialEmbed hd A (lam / (lam + 1))
 
 /-- Section 2: the Euler line of a $(d_1 - 1)$-spherical polygon is the equatorial shadow of
 the Euler line of its image in $\mathbb{S}^{d_2 - 1}(O, 1)$. -/
@@ -293,9 +299,10 @@ theorem eulerLine_equatorialEmbed {d₁ d₂ n : ℕ} (hd : d₁ ≤ d₂)
   · rintro ⟨_, ⟨lam, rfl⟩, rfl⟩
     exact ⟨lam, rfl⟩
 
-/-- Counterexample configuration for Theorem 2.2 (`\label{themG}` of `arXiv:2509.10460v1`) parts 3
-and 4 at $\lambda = -1$: three vertices $A_0 = (1, 0)$, $A_1 = (0, 1)$, $A_2 = (-1, 0)$ on the
-unit circle $\mathbb{S}^1(O, 1) \subset \mathbb{R}^2$ ($n = 3 > 2, d = 2 > 1$). -/
+/-- Counterexample configuration for Theorem 2.2 (`CyclingAlongEulerRoad_ArXiv.tex:158-166`,
+`arXiv:2509.10460v1`) parts 3 and 4 at $\lambda = -1$: three vertices $A_0 = (1, 0)$,
+$A_1 = (0, 1)$, $A_2 = (-1, 0)$ on the unit circle $\mathbb{S}^1(O, 1) \subset \mathbb{R}^2$
+($n = 3 > 2, d = 2 > 1$). -/
 noncomputable def cexVertices : Fin 3 → EuclideanSpace ℝ (Fin 2)
   | 0 => WithLp.toLp 2 ![1, 0]
   | 1 => WithLp.toLp 2 ![0, 1]
@@ -319,7 +326,7 @@ theorem cexVertices_injective : Function.Injective cexVertices := by
     have h0 := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) hij
     norm_num [cexVertices] at h0
 
-/-- Erratum counterexample for Theorem 2.2 part 3 at $\lambda = -1$: no homothety
+/-- Discrepancy counterexample for Theorem 2.2 part 3 at $\lambda = -1$: no homothety
 $\Phi_{\mathbf{T}}^{-(-1)} = \Phi_{\mathbf{T}}^1$ maps $A_0$ to $P_{-1, 0}^2 = (1, -1)$. -/
 theorem cexVertices_no_homothety_neg_one (T : EuclideanSpace ℝ (Fin 2)) :
     AffineMap.homothety T (-(-1 : ℝ)) (cexVertices 0) ≠
@@ -330,7 +337,7 @@ theorem cexVertices_no_homothety_neg_one (T : EuclideanSpace ℝ (Fin 2)) :
   have h1 := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h
   simp [subPolygon, cexVertices, Fin.sum_univ_two, Fin.succAbove] at h1
 
-/-- Erratum counterexample for Theorem 2.2 part 4 at $\lambda = -1$: the lines
+/-- Discrepancy counterexample for Theorem 2.2 part 4 at $\lambda = -1$: the lines
 $A_0 P_{-1, 0}^2$ ($x = 1$) and $A_2 P_{-1, 2}^2$ ($x = -1$) are disjoint parallel lines, so
 the lines $A_i P_{-1, i}^2$ do not concur. -/
 theorem cexVertices_lines_disjoint_neg_one :
@@ -358,8 +365,9 @@ theorem cexVertices_lines_disjoint_neg_one :
     linarith
   linarith
 
-/-- Erratum counterexample bundling the direct negations of Theorem 2.2 (`\label{themG}` of
-`arXiv:2509.10460v1`) parts 3 and 4 at $\lambda = -1$ for `cexVertices`. -/
+/-- Discrepancy counterexample bundling the direct negations of Theorem 2.2
+(`CyclingAlongEulerRoad_ArXiv.tex:158-166`, `arXiv:2509.10460v1`) parts 3 and 4 at
+$\lambda = -1$ for `cexVertices`. -/
 theorem cexVertices_not_theorem_2_2_parts_3_4 :
     ¬ (∃ T : EuclideanSpace ℝ (Fin 2),
       ∀ i : Fin 3,
@@ -374,10 +382,10 @@ theorem cexVertices_not_theorem_2_2_parts_3_4 :
   · rintro ⟨T, -, hT⟩
     exact Set.disjoint_left.mp cexVertices_lines_disjoint_neg_one (hT 0) (hT 2)
 
-/-- Erratum counterexample for Section 2 (`line 95` & Footnote 2 of `arXiv:2509.10460v1`):
-vertices of an orthocentric tetrahedron ($d = 3$) inscribed in $\mathbb{S}^2(O, 1)$, whose four
-altitudes concur at the Monge point/orthocenter $M = (0, 0, 1/2) = P_{1/2}$, whereas
-$P_1 = (0, 0, 1) \neq M$. -/
+/-- Discrepancy counterexample for Section 2 (`CyclingAlongEulerRoad_ArXiv.tex:95`, Footnote 2
+of `arXiv:2509.10460v1`): vertices of an orthocentric tetrahedron ($d = 3$) inscribed in
+$\mathbb{S}^2(O, 1)$, whose four altitudes concur at the Monge point/orthocenter
+$M = (0, 0, 1/2) = P_{1/2}$, whereas $P_1 = (0, 0, 1) \neq M$. -/
 noncomputable def orthocentricTetrahedronPoints : Fin 4 → EuclideanSpace ℝ (Fin 3)
   | 0 => WithLp.toLp 2 ![0, 0, 1]
   | 1 => WithLp.toLp 2 ![1, 0, 0]
@@ -470,9 +478,10 @@ theorem orthocentricTetrahedron_mongePoint_mem_altitude (i : Fin 4) :
   | add x y _ _ hx hy => rw [inner_add_right, hx, hy, add_zero]
   | smul a x _ hx => rw [inner_smul_right, hx, mul_zero]
 
-/-- Footnote-2 erratum counterexample (`arXiv:2509.10460v1`, Section 2, line 95 & Footnote 2):
-for the orthocentric tetrahedron `orthocentricTetrahedron` in $\mathbb{R}^3$, its Monge
-point/orthocenter equals $P_{1/2}$ rather than $P_1$. -/
+/-- Footnote-2 discrepancy counterexample (`arXiv:2509.10460v1`, Section 2,
+`CyclingAlongEulerRoad_ArXiv.tex:95`, Footnote 2): for the orthocentric tetrahedron
+`orthocentricTetrahedron` in $\mathbb{R}^3$, its Monge point/orthocenter equals $P_{1/2}$ rather
+than $P_1$. -/
 theorem orthocentricTetrahedron_mongePoint_eq_half_ne_one :
     orthocentricTetrahedron.mongePoint =
         pLambdaPoint orthocentricTetrahedron.points (1 / 2) ∧

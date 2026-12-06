@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Pi
 This module establishes the determinant-truncated spherical-shell identity
 `integral_boltzmannWeight_detCutoff_gramSchmidtR` used to pass from finite radial shells in
 `ℝ^{n × k}` to the strictly upper-triangular integral representation of Theorem 5
-(`\label{thm: main for R}`).
+(`main.tex:582-592`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ This module establishes the determinant-truncated spherical-shell identity
 
 ## Source correspondence
 
-- `main.tex` (`\label{thm: main for R}`, lines 622-649):
+- `main.tex` (Theorem 5, lines 622-649):
   `integral_boltzmannWeight_detCutoff_gramSchmidtR`.
 -/
 

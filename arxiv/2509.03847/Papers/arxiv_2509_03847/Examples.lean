@@ -17,7 +17,7 @@ public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 /-!
 # Examples and Witnesses for $\mathbf{W}_p$ and $\alpha$-Critical Graphs
 
-This module formalizes Example 4.7 of Hoang, Levit, and Mandrescu (`arXiv:2509.03847`)
+This module formalizes Example 4.7 of Hoang, Levit, and Mandrescu (`arXiv:2509.03847v1`)
 together with concrete intended-domain and boundary witnesses on canonical `SimpleGraph` carriers
 under standard Lean axioms:
 
@@ -34,7 +34,8 @@ under standard Lean axioms:
      `PaperLib.Combinatorics.SimpleGraph.WellCovered`, as both define `SimpleGraph.wheelGraph`)
      and proofs that $\alpha(G \circ K_p) = |V|$ and $G \circ K_p \in \mathbf{W}_p$ for every
      nonempty finite graph $G$ and $p \ge 1$.
-   - Proof that $G \circ K_p$ is not $\alpha$-critical whenever $G$ contains at least one edge,
+   - Proof that $G \circ K_p$ is not $\alpha$-critical whenever $G$ contains at least one edge
+     (and in particular whenever $G$ is connected with $n(G) > 1$),
      together with the sharp boundary witness $\overline{K_2} \circ K_p$
      ($n(\overline{K_2}) = 2 > 1$, edgeless), which is $\alpha$-critical for every $p \ge 1$.
 3. **Join $(K_{n_1} \sqcup K_{n_2}) + (K_{m_1} \sqcup K_{m_2})$ via `SimpleGraph.join`**:
@@ -52,22 +53,22 @@ under standard Lean axioms:
 * `cliqueCorona`, `cliqueCorona_adj_inl_inl`, `cliqueCorona_adj_inl_inr`,
   `cliqueCorona_adj_inr_inl`, `cliqueCorona_adj_inr_inr`, `cliqueCorona_indepNum`,
   `cliqueCorona_isWpGraph`, `not_isCriticalEdge_cliqueCorona_of_adj`,
-  `not_isAlphaCritical_cliqueCorona_of_exists_adj`, `isAlphaCritical_cliqueCorona_bot_fin_two`.
+  `not_isAlphaCritical_cliqueCorona_of_exists_adj`,
+  `not_isAlphaCritical_cliqueCorona_of_connected`, `isAlphaCritical_cliqueCorona_bot_fin_two`.
 * `example47cGraph`, `example47cGraph_indepNum`, `example47cGraph_isWpGraph`,
   `not_isAlphaCritical_example47cGraph`, `locallyTriangleFree_example47cGraph`.
 
 ## Source correspondence
 
-Formalizes `WpGraphs_Sep_03.tex`, Section 4, Example 4.7
-(lines 674–680).
+Formalizes Section 4, Example 4.7 (`WpGraphs_Sep_03.tex:674-680`).
 
 ## Formalization Notes
 
-Part (b) of Example 4.7 omits the hypothesis that `G` has at least one edge; see
-`README.md#formalization-notes`.
+Part (b) of Example 4.7 (`WpGraphs_Sep_03.tex:677`) omits the hypothesis that `G` has at least
+one edge; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_03847
 
@@ -580,6 +581,19 @@ theorem not_isAlphaCritical_cliqueCorona_of_exists_adj {V : Type*} [Finite V]
   obtain ⟨u, v, hadj⟩ := h
   intro hac
   exact not_isCriticalEdge_cliqueCorona_of_adj hp hadj (hac hadj)
+
+/-- In particular, for any connected graph `G` with $n(G) > 1$ and $p \ge 1$, the clique corona
+$G \circ K_p$ is not $\alpha$-critical. -/
+theorem not_isAlphaCritical_cliqueCorona_of_connected {V : Type*} [Finite V]
+    {G : SimpleGraph V} {p : ℕ} (hp : 1 ≤ p) (hconn : G.Connected) (hn : 1 < Nat.card V) :
+    ¬ IsAlphaCritical (cliqueCorona G p) := by
+  have : Fintype V := Fintype.ofFinite V
+  rw [Nat.card_eq_fintype_card, Fintype.one_lt_card_iff] at hn
+  obtain ⟨u, v, huv⟩ := hn
+  obtain ⟨w⟩ := hconn u v
+  cases w with
+  | nil => exact (huv rfl).elim
+  | @cons _ w _ hadj _ => exact not_isAlphaCritical_cliqueCorona_of_exists_adj hp ⟨u, w, hadj⟩
 
 /-- Sharpness witness for the clique corona example: for the edgeless graph $G = \overline{K_2}$
 on `Fin 2` ($n(G) = 2 > 1$) and every $p \ge 1$, the clique corona

@@ -30,11 +30,13 @@ integral criterion, global scaling invariance, unbounded geodesic ball volume, a
 completeness for spaces of discrete regular curves in Habermann and Hartman, *Brownian motion on
 spaces of discrete regular curves* (`arXiv:2510.24593v1`, DOI `10.1214/26-ECP768`).
 
-The volume-growth bounds, homothety invariance, unbounded volume, and divergence of Grigor'yan's
-integral are proved under standard Lean axioms; `grigoryan_stochastic_completeness`,
+All declarations in this module—including `grigoryan_stochastic_completeness`,
 `isStochasticallyComplete_regularCurveManifold`, `regularPolygon_completeness_witness`, and
-`regularPolygon_stochasticCompleteness_witness` additionally invoke the registered Grigor'yan
-volume-growth pillar `ProbabilityTheory.isStochasticallyComplete_of_grigoryan`.
+`regularPolygon_stochasticCompleteness_witness`—are proved under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`), invoking the proved `PaperLib` theorem
+`ProbabilityTheory.isStochasticallyComplete_of_tendsto_integral_div_log_geodesicBallVolume`
+(derived from `ProbabilityTheory.isStochasticallyComplete_of_grigoryan` in
+`PaperLib.Probability.Diffusion.GrigoryanCriterion`).
 
 ## Main declarations
 
@@ -58,12 +60,12 @@ volume-growth pillar `ProbabilityTheory.isStochasticallyComplete_of_grigoryan`.
 
 Informal source: `main.tex` (`arXiv:2510.24593v1`):
 
-- Theorem 2 (`\label{thm:stocomplete}`, lines 159–161; proof at lines 309–316):
+- Theorem 2 (`main.tex:159-161`; proof at `main.tex:309-316`):
   `tendsto_integral_div_log_geodesicBallVolume_regularCurveManifold`,
   `isStochasticallyComplete_regularCurveManifold`, `regularPolygon_completeness_witness`,
   `regularPolygon_stochasticCompleteness_witness`.
-- Theorem 3 (`\label{thm:grigoryan}`, lines 166–172): `grigoryan_stochastic_completeness`.
-- Proposition 7 (`\label{propn:growthcontrol}`, lines 267–305): `sobolevGeodesicBallVolume`,
+- Theorem 3 (`main.tex:166-172`): `grigoryan_stochastic_completeness`.
+- Proposition 7 (`main.tex:267-305`): `sobolevGeodesicBallVolume`,
   `sqrt_det_sobolevMetricMatrix_le_on_geodesicBall`,
   `sobolevGeodesicBallVolume_le_pow_mul_exp`,
   `geodesicBallVolume_regularCurveManifold_le_pow_mul_exp`.
@@ -86,6 +88,7 @@ noncomputable section
 
 /-- Real Riemannian volume $V_{g^m}(v_0, r)$ of the geodesic ball $B_{g^m}(v_0, r)$ in
 `SobolevCurveSpace d n m`. -/
+@[nolint defsWithUnderscore]
 def sobolevGeodesicBallVolume {d n : ℕ} (m : ℕ) (v₀ : DiscreteRegularCurves d n) (r : ℝ) : ℝ :=
   (TauCeti.riemannianVolume 𝓘(ℝ, CurveAmbient d n) (SobolevCurveSpace d n m)
     (TauCeti.WithMetric.toWithMetric (sobolevMetric d n m) '' geodesicBall m v₀ r)).toReal

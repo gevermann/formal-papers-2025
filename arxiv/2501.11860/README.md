@@ -29,7 +29,7 @@ discrepancies and repairs documented upfront and in `## Formalization Notes`.
 ## Formalization Notes
 
 During formalization of Ali Zafari and Shirin Jalali, *"Bayesian Despeckling of Structured
-Sources"*, `arXiv:2501.11860v1`, five displayed-formula or statement-scope discrepancies required
+Sources"*, `arXiv:2501.11860v1`, six displayed-formula or statement-scope discrepancies required
 clarification, counterexamples, and repaired statements under the paper's standing assumptions:
 
 1. **Constant $\eta$ in Eq. (5) (Section 3.2)**:
@@ -72,21 +72,29 @@ clarification, counterexamples, and repaired statements under the paper's standi
      `Papers.arxiv_2501_11860.eq_P_Ec_2_counterexample` and repaired in
      `Papers.arxiv_2501_11860.binomial_ge_eq_sum_shiftedGeometric` and
      `Papers.arxiv_2501_11860.binomial_jumpCount_le_tail` (`GeometricTail.lean`).
-4. **Support-constrained vs. Genie-Aided ML estimation and `T = 1, 2` constant in Theorem 1 (Eq. (9)) and Corollary 1 (Section 3.2 and Section 4.2)**:
-   - Theorem 1 (Eq. (9)) and Corollary 1 state the MSE lower bound for the solution $\hat{X}^n$
-     of the support-constrained BD-QMAP optimization Eq. (5) over $\mathcal{X}^n = [x_m, x_M]^n$
-     with known jump count $k(n)$. However, every $[x_m, x_M]^n$-valued estimator has MSE at most
-     $(x_M - x_m)^2$, which is strictly smaller than the stated lower bound when $x_M - x_m$ is
-     small relative to $x_m$ (`[x_m, x_M] = [1, 1001/1000]`, `q_0 = 1/1000`). Disproved under all
-     standing hypotheses in `Papers.arxiv_2501_11860.thm1_constrained_counterexample`
-     (`MSEBound.lean`). Consistent with Section 4.2, Section 5.2, and Figure 2, the proof bounds
-     the unconstrained Genie-Aided ML despeckler `genieMLEstimator`, formalized in
-     `Papers.arxiv_2501_11860.thm_MSE_lower_bound`,
-     `Papers.arxiv_2501_11860.thm_MSE_lower_bound_renewal`, and
-     `Papers.arxiv_2501_11860.cor_mse_bound_convergence` (`MSEBound.lean`), together with the
-     sharpened `T = 1, 2` linear constant `c_1 = 3 - √(2 / π) - √π` (since `Γ(3/2) = √π / 2`,
-     `Papers.arxiv_2501_11860.thm1_c1_gamma_eval`) and the printed constant
-     `3 - √(2 / π) - 2 √π` retained as `Papers.arxiv_2501_11860.thm_MSE_lower_bound_paper_c1`.
+4. **Support-constrained vs. Genie-Aided ML estimation, explicit $\upsilon_n$ guards, and `T = 1, 2` / `c_2` constants in Theorem 1 (Eq. (9)) and Corollary 1 (Section 3.2 and Section 4.2)**:
+   - Theorem 1 (Eq. (9), `main.tex:346-365`) and Corollary 1 (`main.tex:400-408`) state the MSE
+     lower bound for the solution $\hat{X}^n$ of the support-constrained BD-QMAP optimization Eq. (5)
+     over $\mathcal{X}^n = [x_m, x_M]^n$ with known jump count $k(n)$. However, every
+     $[x_m, x_M]^n$-valued estimator has MSE at most $(x_M - x_m)^2$, which is strictly smaller than
+     the stated lower bound when $x_M - x_m$ is small relative to $x_m$ (`[x_m, x_M] = [1, 1001/1000]`,
+     `q_0 = 1/1000`). Disproved under all standing hypotheses for all measurable $[x_m, x_M]^n$-valued
+     estimators in `Papers.arxiv_2501_11860.thm1_constrained_counterexample` and explicitly for a
+     measurable known-$k(n)$ constrained BD-QMAP minimizer in
+     `Papers.arxiv_2501_11860.thm1_constrained_bdqmap_counterexample` (`MSEBound.lean`). Consistent
+     with Section 4.2 (`main.tex:594-767`), Section 5.2 (`main.tex:926-929`), and Figure 2
+     (`main.tex:956`), the proof bounds the unconstrained Genie-Aided ML despeckler
+     `genieMLEstimator`, formalized in `Papers.arxiv_2501_11860.thm_MSE_lower_bound` (with
+     explicit domain/totalization guards `0 < ε < 1`, `1 ≤ n q_0 (1 - ε)`, and `1 ≤ n q_0 ε`
+     ensuring `⌊n q_0 (1 ± ε)⌋₊ ≥ 1`, `t_1 > 0`, `t_2 > 0`, and `1 - ε > 0` in `upsilonTerm`),
+     `Papers.arxiv_2501_11860.thm_MSE_lower_bound_sharp` (untruncated bound for all `n ≥ 1`
+     without `ε`), `Papers.arxiv_2501_11860.thm_MSE_lower_bound_renewal`, and
+     `Papers.arxiv_2501_11860.cor_mse_bound_convergence` (discharging all `ε_n = (n q_0)^{-1/4}`
+     guards eventually). Both the sharpened `T = 1, 2` linear constant `c_1 = 3 - √(2 / π) - √π`
+     (`Papers.arxiv_2501_11860.thm1_c1_gamma_eval`, since `Γ(3/2) = √π / 2`) and the printed
+     constant `3 - √(2 / π) - 2 √π` (`Papers.arxiv_2501_11860.thm_MSE_lower_bound_paper_c1`), as
+     well as the printed Corollary 1 `- q_0^2 c_2` sign (`main.tex:404` vs `+ q_0^2 c_2` at
+     `main.tex:350`, `cor1_paper_lt_sharp`), are proved.
 5. **Fidelity sum lower limit in the Section 5.1 BD-QMAP$_b$ display (vs. Eq. (3) in Section 2)**:
    - The unnumbered BD-QMAP$_b$ optimization display in Section 5.1 begins the sum at $i = k$,
      dropping the first $k - 1$ log-likelihood fidelity terms whenever $k \ge 2$, whereas the
@@ -99,6 +107,21 @@ clarification, counterexamples, and repaired statements under the paper's standi
      `Papers.arxiv_2501_11860.viterbiCost_min_eq_bdqmapDiscreteObj_min`, and
      `Papers.arxiv_2501_11860.viterbiCost_min_eq_bdqmapDiscreteObj_qmapWeights_min`
      (`ViterbiTrellis.lean`).
+6. **Finite-$b$ first quantization cell $(x_m, x_m + 2^{-b})$ in Section 3.1 (`main.tex:294-314`)**:
+   - At finite quantization precision $b$, every $u \in (x_m, x_m + 2^{-b})$ quantizes to
+     $[u]_b = x_m$ and incurs zero regularization penalty in `bdqmapQuantizedObj`, so any
+     $|Y_i| \in (x_m, x_m + 2^{-b})$ achieves strictly smaller objective at $|Y_i|$ than at $x_m$
+     (`Papers.arxiv_2501_11860.memoryless_small_b_interior_gap`), matching the paper's `"assuming
+     that b is large"` qualification (`main.tex:305`). Exact `IsBdqmapMinimizer` optimality of
+     `memorylessSymbolEstimator` holds over `([x_m, x_M) \ (x_m, x_m + 2^{-b}))^n`
+     (`Papers.arxiv_2501_11860.memorylessSymbolEstimator_minimizes_bdqmapQuantizedObj`) and over the
+     full finite $b$-bit quantized grid `Xb^n` without any excluded cell
+     (`Papers.arxiv_2501_11860.memorylessSymbolEstimator_minimizes_on_quantizedSet`). Over the full
+     un-excised domain `[x_m, x_M)^n`, `memorylessSymbolEstimator` achieves `O(2^{-b})`
+     near-optimality (`Papers.arxiv_2501_11860.memorylessSymbolEstimator_nearOptimal_Ico`), and for
+     $M = 2^b$ and sufficiently large $b$ the first-cell observation restriction `hy_dom` holds
+     automatically for all $|Y_i| \in [x_m, x_M)$
+     (`Papers.arxiv_2501_11860.memoryless_hy_dom_of_large_b`, `MemorylessThresholding.lean`).
 
 ## Module Map
 
@@ -106,7 +129,7 @@ clarification, counterexamples, and repaired statements under the paper's standi
 | :--- | :--- |
 | `Quantization.lean` | `b`-bit quantization (`quantize`, `quantizedSet`), `k`-th order empirical distribution (`empDist`), speckle Gaussian log-likelihood (`hasLaw_mul_stdGaussian_pi`, `neg_log_gaussianPDFReal_prod_eq`), BD-QMAP and BD-QMAP$_b$ objectives (`bdqmapQuantizedObj`, `bdqmapObj`, `IsBdqmapMinimizer`, `IsBdqmapDiscreteMinimizer`, `bdqmapMinimizer_le_discreteMinimizer`, and `nonvacuity_bdqmapMinimizer_le_discreteMinimizer`). |
 | `ViterbiTrellis.lean` | Finite-state trellis decomposition (`trellisObj`, `trellisTailObj`, `trellisObj_eq_prefix_add_trellisTailObj`, `bdqmapDiscreteObj_eq_trellisObj`), index-range counterexamples for the Section 5.1 BD-QMAP$_b$ display (`eq_qmap_b_despeckle_index_counterexample`, `eq_qmap_b_despeckle_index_qmapWeights_counterexample`), and exact Viterbi dynamic programming optimality (`viterbiCost_min_eq_trellisObj_min`, `viterbiCost_min_eq_bdqmapDiscreteObj_min`, `viterbiCost_min_eq_bdqmapDiscreteObj_qmapWeights_min`). |
-| `MemorylessThresholding.lean` | Structured memoryless `k = 1` source (`memorylessAtomMixture`, `memoryless_k1_cell_probs`, `memoryless_k1_cell_probs_pos`, `memoryless_k1_regularizer_eq`, `memoryless_bdqmapQuantizedObj_eq`), thresholding interval (`thresholdInterval`, `memorylessSymbolObj`, `memorylessSymbolEstimator`, `memorylessSymbolEstimator_isMinimizer`, `memorylessSymbolEstimator_isMinimizer_Icc`), large-`b` `γ(b) = O(1/b)` and penalty convergence (`memoryless_gamma_isBigO`, `memorylessPenalty_tendsto`), global BD-QMAP optimality bridge (`memorylessSymbolEstimator_minimizes_bdqmapQuantizedObj`, `nonvacuity_memorylessSymbolEstimator_minimizes_bdqmapQuantizedObj`), and small-`b` interior gap (`memoryless_small_b_interior_gap`). |
+| `MemorylessThresholding.lean` | Structured memoryless `k = 1` source (`memorylessAtomMixture`, `memoryless_k1_cell_probs`, `memoryless_k1_cell_probs_pos`, `memoryless_k1_regularizer_eq`, `memoryless_bdqmapQuantizedObj_eq`), thresholding interval (`thresholdInterval`, `memorylessSymbolObj`, `memorylessSymbolEstimator`, `memorylessSymbolEstimator_isMinimizer`, `memorylessSymbolEstimator_isMinimizer_Icc`), large-`b` `γ(b) = O(1/b)` and penalty convergence (`memoryless_gamma_isBigO`, `memorylessPenalty_tendsto`), global BD-QMAP optimality bridge (`memorylessSymbolEstimator_minimizes_bdqmapQuantizedObj`, `nonvacuity_memorylessSymbolEstimator_minimizes_bdqmapQuantizedObj`), full-domain `O(2^{-b})` near-optimality (`memorylessSymbolEstimator_nearOptimal_Ico`), discrete-grid optimality (`memorylessSymbolEstimator_minimizes_on_quantizedSet`), large-`b` first-cell discharge (`memoryless_hy_dom_of_large_b`), and finite-`b` interior gap (`memoryless_small_b_interior_gap`). |
 | `GeometricTail.lean` | Positive-support `Geometric(q_0)` measure (`ProbabilityTheory.shiftedGeometricMeasure`), moment generating function (`mgf_shiftedGeometricMeasure`), Lemma 2 Chernoff bounds (`geometric_sum_ge_tail`, `geometric_sum_le_tail`, `geometric_sum_two_sided_tail`), and binomial jump-count tails (`binomial_ge_eq_sum_shiftedGeometric`, `binomial_jumpCount_ge_tail`, `binomial_jumpCount_le_tail`, `eq_P_Ec_2_counterexample`). |
 | `ChiStirling.lean` | Single-segment ML speckle MSE (`speckleSegmentMSE`, `speckleSegmentMSE_eq`), Robbins' two-sided Gamma bounds (`robbins_gamma_bounds`, `gamma_ratio_le_robbins`, `speckleSegmentMSE_ge_robbins`), and `1 / 4 + O(T⁻¹)` tail asymptotics (`robbins_asymptotic_quarter`). |
 | `MarkovOptimization.lean` | Stationary reversible 1-Markov atom-mixture kernel (`markovAtomKernel`, `isReversible_markovAtomKernel`, `invariant_markovAtomKernel`, `hasLaw_markovPair_of_markovChainLaw`), `k = 2` quantized cell probabilities & jump-count regularizer (`markov_k2_cell_probs`, `markov_k2_regularizer_eq_jumpCount`, `markov_k2_bdqmapQuantizedObj_eq`), Eq. (5) counterexamples (`eq_QMAP_Markov_main_eta_counterexample`, `eq_QMAP_Markov_main_argmin_counterexample`), and segment run decomposition (`exists_runDecomposition`). |
@@ -115,7 +138,7 @@ clarification, counterexamples, and repaired statements under the paper's standi
 | `PrefixRenewal.lean` | Injective prefix renewal coupling on finite Bernoulli sequences (`bernoulli_segMSE_sum_ge`) and Chernoff-truncated geometric segment-MSE lower bound (`truncated_geom_segMSE_sum_ge`). |
 | `RenewalMSE.lean` | Genie-Aided ML estimator (`genieMLEstimator`, `genieML_pathMSE_eq`, `genieMLEstimator_minimizes_fixedPartition_nll`), exact Fubini/Bernoulli MSE identity (`genieML_mse_eq_bernoulli`), `Binomial(n - 1, q_0)` jump-count law (`hasLaw_jumpCount_markovChain`), canonical Markov-speckle process (`exists_canonicalMarkovSpeckleProcess`), and support-constrained MSE upper bound (`constrained_estimator_mse_le`). |
 | `BernoulliAsymptotics.lean` | Segment-MSE Cauchy-Schwarz subadditivity (`speckleSegmentMSE_subadditive`), Fekete block-splitting lower bound (`bernoulli_segMSE_ge_limit`), and Corollary 1 `O(n^{-1/4})` asymptotics of `υ_n` (`upsilonTerm_isBigO`, `cor_log_bound`, `cor_omega1`, `cor_omega2`). |
-| `MSEBound.lean` | Repaired Theorem 1 (`thm_MSE_lower_bound`, `thm_MSE_lower_bound_paper_c1`, `thm_MSE_lower_bound_renewal`, `thm_MSE_lower_bound_sharp`), Corollary 1 (`cor_mse_bound_convergence`), Robbins tail evaluation (`integral_robbinsTailTerm_shiftedGeometricMeasure`), joint-hypothesis witness (`nonvacuity_thm_MSE_lower_bound`), and support-constrained counterexample (`thm1_constrained_counterexample`). |
+| `MSEBound.lean` | Repaired Theorem 1 (`thm_MSE_lower_bound`, `thm_MSE_lower_bound_paper_c1`, `thm_MSE_lower_bound_renewal`, `thm_MSE_lower_bound_sharp`), Corollary 1 (`cor_mse_bound_convergence`), Robbins tail evaluation (`integral_robbinsTailTerm_shiftedGeometricMeasure`), joint-hypothesis witness (`nonvacuity_thm_MSE_lower_bound`), and support-constrained / known-`k(n)` BD-QMAP counterexamples (`thm1_constrained_counterexample`, `thm1_constrained_bdqmap_counterexample`). |
 
 ## Source & Attribution
 

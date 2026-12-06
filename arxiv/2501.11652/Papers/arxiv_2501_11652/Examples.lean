@@ -8,7 +8,6 @@ module
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2501_11652.Defs
 public import Papers.arxiv_2501_11652.KernelReduction
 public import Papers.arxiv_2501_11652.PeriodicPiecewise
 public import Papers.arxiv_2501_11652.ConstantSignUnitRegions
@@ -21,6 +20,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2501_11652.Defs
 import Papers.arxiv_2501_11652.Example2Cert
 import Papers.arxiv_2501_11652.ReflectionGreen
 import Papers.arxiv_2501_11652.ReflectionGreenSign

@@ -10,19 +10,22 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Computability.Complexity.RealRAM.Defs
+public import PaperLib.Computability.Complexity.RealRAM.TimeComplexity
 public import Papers.arxiv_2512_11916.DimensionalityIncrease
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Data.Fin.Tuple.Basic
+import PaperLib.Computability.Complexity.RealRAM.Basic
 
 /-!
 # Increase Obstructions, Refutations of Theorem 5, and Sharp Repaired Theorems
 
-Formalization of the finite-dataset Euclidean angle-preservation counterexamples, Case-2
-refutations of Theorem 5 across all $D < D'$, and sharp repaired dimensionality increase theorems
-(both via globally conformal spherical lifting into $\mathcal{S}^{D'} \setminus \{\mathsf{N}\}$
-and via isometric zero-padding) from Section 3 of Nicholas J. Daras,
-*Conformal dimensionality reduction / increase* (`arXiv:2512.11916v1`).
+Formalization of the finite-dataset Euclidean angle-preservation counterexamples, refutations of
+Theorem 5 across all $D < D'$, and sharp repaired dimensionality increase theorems (both via
+globally conformal spherical lifting into $\mathcal{S}^{D'} \setminus \{\mathsf{N}\}$ and via
+isometric zero-padding with an explicit Real-RAM polynomial-time witness) from Section 3 of
+Nicholas J. Daras, *Conformal dimensionality reduction / increase* (`arXiv:2512.11916v1`).
 
 ## Main declarations
 
@@ -36,10 +39,12 @@ and via isometric zero-padding) from Section 3 of Nicholas J. Daras,
   `Papers.arxiv_2512_11916.not_isCentralAnglePreserving_stereoIncrease_forall`,
   `Papers.arxiv_2512_11916.theorem5_algorithm_refutation`,
   `Papers.arxiv_2512_11916.theorem5_hypotheses_nonvacuous`: explicit counterexamples and
-  Case-2 refutations across all $D < D'$.
+  refutations across all $D < D'$.
 * `Papers.arxiv_2512_11916.repaired_dimensionality_increase_conformal`,
   `Papers.arxiv_2512_11916.padZeroEmbed`,
   `Papers.arxiv_2512_11916.padZeroEmbedOpsCount`,
+  `Papers.arxiv_2512_11916.padZeroRealRAMProg`,
+  `Papers.arxiv_2512_11916.realRAM_computableInPolyTime_padZeroEmbed`,
   `Papers.arxiv_2512_11916.repaired_dimensionality_increase_isometric`,
   `Papers.arxiv_2512_11916.exists_polynomialTime_anglePreserving_increase`: sharp repaired
   dimensionality increase theorems via conformal spherical lifting and isometric zero-padding.
@@ -537,18 +542,526 @@ theorem repaired_dimensionality_increase_isometric (D D' n : ℕ) (h : D ≤ D')
   · intro ν μ
     exact (padZeroEmbed D D' h).angle_map (X ν) (X μ)
 
+section RealRAMWitness
+
+open PaperLib.Computability RealRAM
+
+private def padZeroInit (D D' : ℕ) : List Instr :=
+  [.iConst 3 1,
+   .iConst 4 ((D' : ℤ) + 1),
+   .iConst 5 ((D : ℤ) + 1),
+   .iMul 2 0 5,
+   .iAdd 2 2 3,
+   .iMov 11 2,
+   .rStore 11 0,
+   .iMul 6 0 4,
+   .iSub 6 6 3]
+
+private def padZeroBranch : List Instr :=
+  ifZero 9 [.rConst 0 0] [.iMul 10 7 5, .iAdd 10 10 8, .rLoad 0 10]
+
+private def padZeroBody : List Instr :=
+  seq (seq [.iDiv 7 6 4, .iMod 8 6 4, .iLt 9 8 5] padZeroBranch)
+    [.iAdd 11 2 6, .rStore 11 0, .iSub 6 6 3]
+
+private def padZeroCore (D D' : ℕ) : List Instr :=
+  seq (ifZero 0 [] (seq (padZeroInit D D') (whileNZ 6 padZeroBody)))
+    [.iConst 1 ((D' : ℤ) + 1)]
+
+/-- Fixed Real-RAM program computing `padZeroEmbed D D' h` over `encodeEuclideanPoints`. -/
+def padZeroRealRAMProg (D D' : ℕ) : List Instr :=
+  seq (padZeroCore D D') [.halt]
+
+private lemma padZeroInit_exitsAt (D D' : ℕ) {s : State} (hs : s.pc = 0) (hh : s.halted = false) :
+    ExitsAt (padZeroInit D D') s 9 (execList (padZeroInit D D') s) := by
+  simpa [padZeroInit] using
+    exitsAt_of_isStraightLine (prog := padZeroInit D D') (by simp [padZeroInit, IsStraightLine])
+      hs hh
+
+private lemma padZeroBody_exitsAt {s : State} (hs : s.pc = 0) (hh : s.halted = false) :
+    ∃ tBody s',
+      ExitsAt padZeroBody s tBody s' ∧
+      tBody ≤ 11 ∧
+      s'.imem 0 = s.imem 0 ∧
+      s'.imem 2 = s.imem 2 ∧
+      s'.imem 3 = s.imem 3 ∧
+      s'.imem 4 = s.imem 4 ∧
+      s'.imem 5 = s.imem 5 ∧
+      s'.imem 6 = s.imem 6 - s.imem 3 ∧
+      (∀ addr, addr ≠ 0 →
+        addr ≠ (s.imem 2 + s.imem 6).natAbs → s'.rmem addr = s.rmem addr) ∧
+      s'.rmem (s.imem 2 + s.imem 6).natAbs =
+        (if s.imem 6 % s.imem 4 < s.imem 5 then
+          s.rmem ((s.imem 6 / s.imem 4) * s.imem 5 + s.imem 6 % s.imem 4).natAbs
+        else 0) ∧
+      s'.writtenR ⊆ s.writtenR ∪ {0, (s.imem 2 + s.imem 6).natAbs} ∧
+      s'.writtenI ⊆ s.writtenI ∪ Finset.range 12 := by
+  let p1 : List Instr := [.iDiv 7 6 4, .iMod 8 6 4, .iLt 9 8 5]
+  let pThen : List Instr := [.rConst 0 0]
+  let pElse : List Instr := [.iMul 10 7 5, .iAdd 10 10 8, .rLoad 0 10]
+  let p3 : List Instr := [.iAdd 11 2 6, .rStore 11 0, .iSub 6 6 3]
+  have hp1 : ExitsAt p1 s 3 (execList p1 s) :=
+    exitsAt_of_isStraightLine (by simp [p1, IsStraightLine]) hs hh
+  let s1 := execList p1 s
+  have hs1_h : s1.halted = false := hp1.2.2.2
+  have hs1_i0 : s1.imem 0 = s.imem 0 := by simp [s1, p1]
+  have hs1_i2 : s1.imem 2 = s.imem 2 := by simp [s1, p1]
+  have hs1_i3 : s1.imem 3 = s.imem 3 := by simp [s1, p1]
+  have hs1_i4 : s1.imem 4 = s.imem 4 := by simp [s1, p1]
+  have hs1_i5 : s1.imem 5 = s.imem 5 := by simp [s1, p1]
+  have hs1_i6 : s1.imem 6 = s.imem 6 := by simp [s1, p1]
+  have hs1_i7 : s1.imem 7 = s.imem 6 / s.imem 4 := by simp [s1, p1]
+  have hs1_i8 : s1.imem 8 = s.imem 6 % s.imem 4 := by simp [s1, p1]
+  have hs1_i9 : s1.imem 9 = if s.imem 6 % s.imem 4 < s.imem 5 then 1 else 0 := by
+    simp [s1, p1]
+  have hs1_rm : s1.rmem = s.rmem := by simp [s1, p1]
+  have hs1_wR : s1.writtenR = s.writtenR := by simp [s1, p1]
+  have hs1_wI : s1.writtenI ⊆ s.writtenI ∪ Finset.range 12 := by
+    intro x hx
+    simp only [s1, p1, execList_cons, execList_nil, execInstr_iDiv, execInstr_iMod, execInstr_iLt,
+      State.writeI_writtenI, Finset.mem_insert] at hx
+    rcases hx with rfl | rfl | rfl | hx
+    · exact Finset.mem_union_right _ (by simp)
+    · exact Finset.mem_union_right _ (by simp)
+    · exact Finset.mem_union_right _ (by simp)
+    · exact Finset.mem_union_left _ hx
+  have hbr := ifZero_exitsAt (cond := 9) (pThen := pThen) (pElse := pElse)
+    (s := { s1 with pc := 0 }) rfl hs1_h
+    (fun _ ↦ exitsAt_of_isStraightLine (by simp [pThen, IsStraightLine]) rfl hs1_h)
+    (fun _ ↦ exitsAt_of_isStraightLine (by simp [pElse, IsStraightLine]) rfl hs1_h)
+  obtain ⟨t2, s2, hExit2, hThen2, hElse2⟩ := hbr
+  have ht2_le : t2 ≤ 5 := by
+    by_cases hcond : s1.imem 9 = 0
+    · rw [(hThen2 hcond).1]; simp [pThen]
+    · rw [(hElse2 hcond).1]; simp [pElse]
+  have hs2_props :
+      s2.imem 0 = s.imem 0 ∧ s2.imem 2 = s.imem 2 ∧ s2.imem 3 = s.imem 3 ∧
+      s2.imem 4 = s.imem 4 ∧ s2.imem 5 = s.imem 5 ∧ s2.imem 6 = s.imem 6 ∧
+      (∀ addr, addr ≠ 0 → s2.rmem addr = s.rmem addr) ∧
+      (s2.rmem 0 =
+        if s.imem 6 % s.imem 4 < s.imem 5 then
+          s.rmem ((s.imem 6 / s.imem 4) * s.imem 5 + s.imem 6 % s.imem 4).natAbs
+        else 0) ∧
+      s2.writtenR ⊆ s.writtenR ∪ {0} ∧
+      s2.writtenI ⊆ s.writtenI ∪ Finset.range 12 := by
+    by_cases hcond : s1.imem 9 = 0
+    · have hs2 := (hThen2 hcond).2
+      have hnotlt : ¬ s.imem 6 % s.imem 4 < s.imem 5 := by
+        rw [hs1_i9] at hcond; split_ifs at hcond <;> simp_all
+      rw [hs2]
+      refine ⟨by simpa [pThen] using hs1_i0, by simpa [pThen] using hs1_i2,
+        by simpa [pThen] using hs1_i3, by simpa [pThen] using hs1_i4,
+        by simpa [pThen] using hs1_i5, by simpa [pThen] using hs1_i6, ?_, ?_, ?_, ?_⟩
+      · intro addr haddr
+        simp [pThen, haddr, hs1_rm]
+      · simp [pThen, hnotlt]
+      · intro x hx
+        simp only [pThen, execList_cons, execList_nil, execInstr_rConst, State.writeR_writtenR,
+          Finset.mem_insert, hs1_wR] at hx
+        rcases hx with rfl | hx
+        · exact Finset.mem_union_right _ (Finset.mem_singleton_self 0)
+        · exact Finset.mem_union_left _ hx
+      · simpa [pThen] using hs1_wI
+    · have hs2 := (hElse2 hcond).2
+      have hlt : s.imem 6 % s.imem 4 < s.imem 5 := by
+        rw [hs1_i9] at hcond; split_ifs at hcond <;> simp_all
+      rw [hs2]
+      refine ⟨by simpa [pElse] using hs1_i0, by simpa [pElse] using hs1_i2,
+        by simpa [pElse] using hs1_i3, by simpa [pElse] using hs1_i4,
+        by simpa [pElse] using hs1_i5, by simpa [pElse] using hs1_i6, ?_, ?_, ?_, ?_⟩
+      · intro addr haddr
+        simp [pElse, haddr, hs1_rm]
+      · simp [pElse, hlt, hs1_i7, hs1_i5, hs1_i8, hs1_rm]
+      · intro x hx
+        simp only [pElse, execList_cons, execList_nil, execInstr_iMul, execInstr_iAdd,
+          execInstr_rLoad, State.writeI_writtenR, State.writeR_writtenR, Finset.mem_insert,
+          hs1_wR] at hx
+        rcases hx with rfl | hx
+        · exact Finset.mem_union_right _ (Finset.mem_singleton_self 0)
+        · exact Finset.mem_union_left _ hx
+      · intro x hx
+        simp only [pElse, execList_cons, execList_nil, execInstr_iMul, execInstr_iAdd,
+          execInstr_rLoad, State.writeR_writtenI, State.writeI_writtenI, Finset.mem_insert] at hx
+        rcases hx with rfl | rfl | hx
+        · exact Finset.mem_union_right _ (by simp)
+        · exact Finset.mem_union_right _ (by simp)
+        · exact hs1_wI hx
+  rcases hs2_props with
+    ⟨hs2_i0, hs2_i2, hs2_i3, hs2_i4, hs2_i5, hs2_i6, hs2_rm_ne, hs2_rm0, hs2_wR, hs2_wI⟩
+  have h12 := seq_exitsAt hs hp1 hExit2
+  have hp3 : ExitsAt p3 { s2 with pc := 0 } 3 (execList p3 { s2 with pc := 0 }) :=
+    exitsAt_of_isStraightLine (by simp [p3, IsStraightLine]) rfl hExit2.2.2.2
+  have h123 := seq_exitsAt hs h12 hp3
+  let s3 := execList p3 { s2 with pc := 0 }
+  have hdst_eq : (s2.imem 2 + s2.imem 6).natAbs = (s.imem 2 + s.imem 6).natAbs := by
+    rw [hs2_i2, hs2_i6]
+  refine ⟨3 + t2 + 3, { s3 with pc := padZeroBody.length }, h123, by omega, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_⟩
+  · simpa [s3, p3] using hs2_i0
+  · simpa [s3, p3] using hs2_i2
+  · simpa [s3, p3] using hs2_i3
+  · simpa [s3, p3] using hs2_i4
+  · simpa [s3, p3] using hs2_i5
+  · simp [s3, p3, hs2_i6, hs2_i3]
+  · intro addr h0 hdst
+    have hdst' : addr ≠ (s2.imem 2 + s2.imem 6).natAbs := by rwa [hdst_eq]
+    have hrm : s3.rmem addr = s2.rmem addr := by
+      simp [s3, p3, hdst']
+    exact hrm.trans (hs2_rm_ne addr h0)
+  · have h0_val : s3.rmem (s.imem 2 + s.imem 6).natAbs = s2.rmem 0 := by
+      simp [s3, p3, hdst_eq]
+    exact h0_val.trans hs2_rm0
+  · intro x hx
+    simp only [s3, p3, execList_cons, execList_nil, execInstr_iAdd, execInstr_rStore,
+      execInstr_iSub, State.writeI_writtenR, State.writeR_writtenR, Finset.mem_insert,
+      State.writeI_imem_self] at hx
+    rcases hx with rfl | hx
+    · have hx_eq : (s2.imem 2 + s2.imem 6).natAbs = (s.imem 2 + s.imem 6).natAbs := hdst_eq
+      rw [hx_eq]
+      exact Finset.mem_union_right _ (by simp)
+    · have hx' := hs2_wR hx
+      rcases Finset.mem_union.mp hx' with hxs | hx0
+      · exact Finset.mem_union_left _ hxs
+      · rw [Finset.mem_singleton.mp hx0]
+        exact Finset.mem_union_right _ (by simp)
+  · intro x hx
+    simp only [s3, p3, execList_cons, execList_nil, execInstr_iAdd, execInstr_rStore,
+      execInstr_iSub, State.writeI_writtenI, State.writeR_writtenI, Finset.mem_insert] at hx
+    rcases hx with rfl | rfl | hx
+    · exact Finset.mem_union_right _ (by simp)
+    · exact Finset.mem_union_right _ (by simp)
+    · exact hs2_wI hx
+
+/-- Correctness and $O(n)$ Real-RAM polynomial-time computability of `padZeroEmbed D D' h` via
+`padZeroRealRAMProg D D'`. -/
+theorem realRAM_computableInPolyTime_padZeroEmbed (D D' : ℕ) (h : D < D') :
+    PaperLib.Computability.RealRAM.ComputableInPolyTime
+      (PaperLib.Computability.RealRAM.encodeEuclideanPoints (d := D + 1))
+      (fun s (out : List (EuclideanSpace ℝ (Fin (D' + 1)))) ↦
+        s.imem 0 = out.length ∧
+        s.imem 1 = (D' + 1 : ℤ) ∧
+        ∀ k (hk : k < out.length) (i : Fin (D' + 1)),
+          s.rmem ((s.imem 2).natAbs + k * (D' + 1) + i.1) = out[k] i)
+      List.length
+      (fun pts out ↦ out = pts.map (padZeroEmbed D D' h.le)) := by
+  rw [computableInPolyTime_iff]
+  refine ⟨1, ?_⟩
+  rw [computableInTime_iff]
+  refine ⟨padZeroRealRAMProg D D', 13 * (D' + 1) + 15, by positivity, fun pts ↦ ?_⟩
+  set n := pts.length
+  set s0 := State.init (encodeEuclideanPoints (d := D + 1) pts).1
+    (encodeEuclideanPoints (d := D + 1) pts).2
+  have hs0_i0 : s0.imem 0 = (n : ℤ) := by simp [s0, n]
+  have hs0_r : ∀ addr, s0.rmem addr = (encodeEuclideanPoints (d := D + 1) pts).1 addr :=
+    fun _ ↦ rfl
+  let outBranch := ifZero 0 [] (seq (padZeroInit D D') (whileNZ 6 padZeroBody))
+  have hBranch : ∃ tB sB,
+      ExitsAt outBranch s0 tB sB ∧
+      tB ≤ 13 * n * (D' + 1) + 12 ∧
+      sB.imem 0 = (n : ℤ) ∧
+      (0 < n → ∀ k (hk : k < n) (i : Fin (D' + 1)),
+        sB.rmem ((sB.imem 2).natAbs + k * (D' + 1) + i.1) =
+          padZeroEmbed D D' h.le pts[k] i) := by
+    by_cases hn0 : n = 0
+    · have hi0_zero : s0.imem 0 = 0 := by rw [hs0_i0, hn0]; rfl
+      refine ⟨1, { s0 with pc := outBranch.length, steps := s0.steps + 1 }, ?_, ?_, ?_, ?_⟩
+      · exact ifZero_exitsAt_then (cond := 0) (pThen := [])
+          (pElse := seq (padZeroInit D D') (whileNZ 6 padZeroBody)) rfl rfl hi0_zero
+          (exitsAt_of_isStraightLine (by simp [IsStraightLine]) rfl rfl)
+      · simp [hn0]
+      · simpa using hs0_i0
+      · intro hlt; omega
+    · have hn_pos : 0 < n := Nat.pos_of_ne_zero hn0
+      have hi0_ne : s0.imem 0 ≠ 0 := by rw [hs0_i0]; exact_mod_cast hn0
+      let s0' : State := { s0 with pc := 0, steps := s0.steps + 1 }
+      have hInit := padZeroInit_exitsAt D D' (s := s0') rfl rfl
+      let s1 := execList (padZeroInit D D') s0'
+      have hs1_h : s1.halted = false := hInit.2.2.2
+      have hs1_i0 : s1.imem 0 = (n : ℤ) := by simp [s1, s0', padZeroInit, hs0_i0]
+      have hs1_i2 : s1.imem 2 = (n * (D + 1) + 1 : ℤ) := by
+        simp [s1, s0', padZeroInit, hs0_i0]
+      have hs1_i3 : s1.imem 3 = 1 := by simp [s1, s0', padZeroInit]
+      have hs1_i4 : s1.imem 4 = (D' + 1 : ℤ) := by simp [s1, s0', padZeroInit]
+      have hs1_i5 : s1.imem 5 = (D + 1 : ℤ) := by simp [s1, s0', padZeroInit]
+      have hs1_i6 : s1.imem 6 = ((n * (D' + 1) - 1 : ℕ) : ℤ) := by
+        have h1le : 1 ≤ n * (D' + 1) := Nat.mul_pos hn_pos (Nat.succ_pos D')
+        rw [Int.ofNat_sub h1le, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
+        simp [s1, s0', padZeroInit, hs0_i0]
+      have hdst1 : ((n : ℤ) * ((D : ℤ) + 1) + 1).natAbs = n * (D + 1) + 1 := by
+        have : (n : ℤ) * ((D : ℤ) + 1) + 1 = ((n * (D + 1) + 1 : ℕ) : ℤ) := by push_cast; ring
+        rw [this, Int.natAbs_natCast]
+      have hs1_out0 : s1.rmem (n * (D + 1) + 1) = s0.rmem 0 := by
+        simp [s1, s0', padZeroInit, hs0_i0, hdst1]
+      have hs1_in : ∀ addr, 1 ≤ addr → addr < n * (D + 1) → s1.rmem addr = s0.rmem addr := by
+        intro addr h1 hlt
+        have hne : addr ≠ n * (D + 1) + 1 := by omega
+        simp [s1, s0', padZeroInit, hs0_i0, hdst1, hne]
+      let Inv : (ℕ → ℝ) → (ℕ → ℤ) → Prop := fun rm im ↦
+        im 0 = (n : ℤ) ∧
+        im 2 = (n * (D + 1) + 1 : ℤ) ∧
+        im 3 = 1 ∧
+        im 4 = (D' + 1 : ℤ) ∧
+        im 5 = (D + 1 : ℤ) ∧
+        (∃ t : ℕ, t < n * (D' + 1) ∧ im 6 = (t : ℤ) ∧
+          rm (n * (D + 1) + 1) = s0.rmem 0 ∧
+          (∀ m, t < m → m < n * (D' + 1) →
+            rm (n * (D + 1) + 1 + m) =
+              if m % (D' + 1) < D + 1 then
+                s0.rmem ((m / (D' + 1)) * (D + 1) + m % (D' + 1))
+              else 0) ∧
+          (∀ addr, 1 ≤ addr → addr < n * (D + 1) → rm addr = s0.rmem addr))
+      let variant : (ℕ → ℝ) → (ℕ → ℤ) → ℕ := fun _ im ↦ (im 6).natAbs
+      let W_R : Finset ℕ :=
+        {0} ∪ Finset.Ico (n * (D + 1) + 1) (n * (D + 1) + 1 + n * (D' + 1))
+      let W_I : Finset ℕ := Finset.range 12
+      have hInv1 : Inv s1.rmem s1.imem := by
+        refine ⟨hs1_i0, hs1_i2, hs1_i3, hs1_i4, hs1_i5, n * (D' + 1) - 1, ?_, hs1_i6, hs1_out0,
+          ?_, hs1_in⟩
+        · exact Nat.sub_lt (Nat.mul_pos hn_pos (Nat.succ_pos D')) zero_lt_one
+        · intro m hm hlt; omega
+      have hStep : ∀ s : State, s.pc = 0 → s.halted = false → Inv s.rmem s.imem →
+          s.imem 6 ≠ 0 →
+          ∃ tBody s',
+            ExitsAt padZeroBody { s with pc := 0, steps := s.steps + 1 } tBody s' ∧
+            tBody ≤ 11 ∧
+            Inv s'.rmem s'.imem ∧
+            variant s'.rmem s'.imem < variant s.rmem s.imem ∧
+            s'.writtenR ⊆ s.writtenR ∪ W_R ∧
+            s'.writtenI ⊆ s.writtenI ∪ W_I := by
+        intro s _ hsh hInvS hcond
+        rcases hInvS with ⟨hi0, hi2, hi3, hi4, hi5, t, ht_lt, hi6, hout0, htail, hin⟩
+        have ht_pos : 0 < t := by
+          by_contra ht0
+          have h0 : t = 0 := by omega
+          rw [h0] at hi6
+          exact hcond (by simpa using hi6)
+        obtain ⟨tBody, s', hBody, htB_le, hs'_i0, hs'_i2, hs'_i3, hs'_i4, hs'_i5, hs'_i6,
+          hs'_rm_ne, hs'_rm_dst, hs'_wR, hs'_wI⟩ :=
+          padZeroBody_exitsAt (s := { s with pc := 0, steps := s.steps + 1 }) rfl hsh
+        dsimp only at hs'_i0 hs'_i2 hs'_i3 hs'_i4 hs'_i5 hs'_i6 hs'_rm_ne hs'_rm_dst hs'_wR hs'_wI
+        have hdst_addr : (s.imem 2 + s.imem 6).natAbs = n * (D + 1) + 1 + t := by
+          rw [hi2, hi6]
+          have : (n : ℤ) * ((D : ℤ) + 1) + 1 + (t : ℤ) =
+              ((n * (D + 1) + 1 + t : ℕ) : ℤ) := by push_cast; ring
+          rw [this, Int.natAbs_natCast]
+        rw [hdst_addr] at hs'_rm_ne hs'_rm_dst hs'_wR
+        refine ⟨tBody, s', hBody, htB_le, ⟨?_, ?_, ?_, ?_, ?_, t - 1, by omega, ?_, ?_, ?_, ?_⟩,
+          ?_, hs'_wR.trans (Finset.union_subset Finset.subset_union_left
+            (fun x hx ↦ Finset.mem_union_right _ ?_)), hs'_wI⟩
+        · rw [hs'_i0, hi0]
+        · rw [hs'_i2, hi2]
+        · rw [hs'_i3, hi3]
+        · rw [hs'_i4, hi4]
+        · rw [hs'_i5, hi5]
+        · rw [hs'_i6, hi6, hi3]; omega
+        · have hne0 : n * (D + 1) + 1 ≠ 0 := by omega
+          have hne_dst : n * (D + 1) + 1 ≠ n * (D + 1) + 1 + t := by omega
+          rw [hs'_rm_ne (n * (D + 1) + 1) hne0 hne_dst, hout0]
+        · intro m hm hmlt
+          by_cases hmt : m = t
+          · subst m
+            rw [hs'_rm_dst, hi6, hi4, hi5]
+            have hD' : ((D' : ℤ) + 1) = ((D' + 1 : ℕ) : ℤ) := by push_cast; rfl
+            have hmod : ((t : ℤ) % ((D' : ℤ) + 1)) = ((t % (D' + 1) : ℕ) : ℤ) := by
+              rw [hD']; exact (Int.natCast_emod t (D' + 1)).symm
+            have hdiv : ((t : ℤ) / ((D' : ℤ) + 1)) = ((t / (D' + 1) : ℕ) : ℤ) := by
+              rw [hD']; exact (Int.natCast_ediv t (D' + 1)).symm
+            rw [hmod, hdiv]
+            split_ifs with hltZ hltN hltN
+            · have hinAddr_ge : 1 ≤ (t / (D' + 1)) * (D + 1) + t % (D' + 1) := by
+                by_contra h0
+                have hq0 : t / (D' + 1) = 0 := by
+                  by_contra hq
+                  have : 1 ≤ (t / (D' + 1)) * (D + 1) := Nat.mul_pos (Nat.pos_of_ne_zero hq)
+                    (Nat.succ_pos D)
+                  omega
+                have hr0 : t % (D' + 1) = 0 := by omega
+                have hdiv_add := Nat.div_add_mod t (D' + 1)
+                rw [hq0, hr0, mul_zero, zero_add] at hdiv_add
+                omega
+              have hinAddr_lt : (t / (D' + 1)) * (D + 1) + t % (D' + 1) < n * (D + 1) := by
+                have hdiv_lt : t / (D' + 1) < n :=
+                  (Nat.div_lt_iff_lt_mul (Nat.succ_pos D')).mpr ht_lt
+                have hmul_le : (t / (D' + 1) + 1) * (D + 1) ≤ n * (D + 1) :=
+                  Nat.mul_le_mul_right (D + 1) hdiv_lt
+                have hltN' : t % (D' + 1) < D + 1 := by omega
+                linarith
+              have hnat :
+                  (((t / (D' + 1) : ℕ) : ℤ) * ((D : ℤ) + 1) +
+                    ((t % (D' + 1) : ℕ) : ℤ)).natAbs =
+                    (t / (D' + 1)) * (D + 1) + t % (D' + 1) := by
+                have : ((t / (D' + 1) : ℕ) : ℤ) * ((D : ℤ) + 1) +
+                    ((t % (D' + 1) : ℕ) : ℤ) =
+                    (((t / (D' + 1)) * (D + 1) + t % (D' + 1) : ℕ) : ℤ) := by
+                  push_cast; ring
+                rw [this, Int.natAbs_natCast]
+              rw [hnat]
+              exact hin _ hinAddr_ge hinAddr_lt
+            · exfalso; exact hltN (by omega)
+            · exfalso; exact hltZ (by omega)
+            · rfl
+          · have hmt' : t < m := by omega
+            have hne0 : n * (D + 1) + 1 + m ≠ 0 := by omega
+            have hne_dst : n * (D + 1) + 1 + m ≠ n * (D + 1) + 1 + t := by omega
+            rw [hs'_rm_ne _ hne0 hne_dst, htail m hmt' hmlt]
+        · intro addr h1 hlt
+          have hne0 : addr ≠ 0 := by omega
+          have hne_dst : addr ≠ n * (D + 1) + 1 + t := by omega
+          rw [hs'_rm_ne addr hne0 hne_dst, hin addr h1 hlt]
+        · dsimp [variant]
+          rw [hs'_i6, hi6, hi3]
+          omega
+        · simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+          rcases hx with rfl | rfl
+          · exact Finset.mem_union_left _ (Finset.mem_singleton_self 0)
+          · exact Finset.mem_union_right _ (Finset.mem_Ico.mpr ⟨by omega, by omega⟩)
+      obtain ⟨t2, s2, hExit2, ht2_le, hInv2, hcond2, _, _⟩ :=
+        whileNZ_exitsAt_of_variant 6 padZeroBody Inv variant 11 W_R W_I hStep
+          (s := { s1 with pc := 0 }) rfl hs1_h hInv1
+      rcases hInv2 with ⟨hi2_0, hi2_2, _, _, _, t2_val, ht2_lt, hi2_6, hout2_0, htail2, _⟩
+      have ht2_zero : t2_val = 0 := by
+        rw [hi2_6] at hcond2; omega
+      have hExitSeq : ExitsAt (seq (padZeroInit D D') (whileNZ 6 padZeroBody))
+          { s0 with pc := 0, steps := s0.steps + 1 } (9 + t2)
+          { s2 with pc := (seq (padZeroInit D D') (whileNZ 6 padZeroBody)).length } :=
+        seq_exitsAt rfl hInit hExit2
+      have hExitBranch := ifZero_exitsAt_else (cond := 0) (pThen := [])
+        (pElse := seq (padZeroInit D D') (whileNZ 6 padZeroBody)) rfl rfl hi0_ne hExitSeq
+      have htB_bound : 1 + (9 + t2) + 1 ≤ 13 * n * (D' + 1) + 12 := by
+        have hvar1 : variant ({ s1 with pc := 0 }.rmem) ({ s1 with pc := 0 }.imem) =
+            n * (D' + 1) - 1 := by
+          dsimp [variant]; rw [hs1_i6, Int.natAbs_natCast]
+        rw [hvar1] at ht2_le
+        have : (n * (D' + 1) - 1) * (11 + 2) ≤ n * (D' + 1) * 13 :=
+          Nat.mul_le_mul_right 13 (Nat.sub_le _ 1)
+        linarith
+      refine ⟨1 + (9 + t2) + 1, _, hExitBranch, htB_bound, ?_, ?_⟩
+      · simpa using hi2_0
+      · intro _ k hk i
+        simp only [hi2_2]
+        have hnat2 : ((n : ℤ) * ((D : ℤ) + 1) + 1).natAbs = n * (D + 1) + 1 := by
+          have : (n : ℤ) * ((D : ℤ) + 1) + 1 = ((n * (D + 1) + 1 : ℕ) : ℤ) := by
+            push_cast; ring
+          rw [this, Int.natAbs_natCast]
+        rw [hnat2]
+        let m := k * (D' + 1) + i.1
+        have hm_lt : m < n * (D' + 1) := by
+          have h2 : (k + 1) * (D' + 1) ≤ n * (D' + 1) := Nat.mul_le_mul_right (D' + 1) hk
+          calc m = k * (D' + 1) + i.1 := rfl
+            _ < k * (D' + 1) + (D' + 1) := by omega
+            _ = (k + 1) * (D' + 1) := by ring
+            _ ≤ n * (D' + 1) := h2
+        have hq : m / (D' + 1) = k := by
+          dsimp only [m]
+          rw [mul_comm k (D' + 1), Nat.mul_add_div (Nat.succ_pos D'), Nat.div_eq_of_lt i.2,
+            add_zero]
+        have hr : m % (D' + 1) = i.1 := by
+          dsimp only [m]
+          rw [mul_comm k (D' + 1), Nat.mul_add_mod, Nat.mod_eq_of_lt i.2]
+        by_cases hm0 : m = 0
+        · have hk0 : k = 0 := by
+            have := congrArg (· / (D' + 1)) hm0
+            simpa [hq] using this
+          have hi0' : i.1 = 0 := by
+            have := congrArg (· % (D' + 1)) hm0
+            simpa [hr] using this
+          have hm_add : n * (D + 1) + 1 + k * (D' + 1) + i.1 = n * (D + 1) + 1 := by omega
+          rw [hm_add, hout2_0, hs0_r]
+          have h0_coord := encodeEuclideanPoints_rmem_coord pts hk ⟨0, Nat.succ_pos D⟩
+          simp only [hk0, zero_mul, add_zero] at h0_coord
+          rw [h0_coord]
+          have hi_lt : (i : ℕ) < D + 1 := by omega
+          simp only [hk0]
+          change (pts[0] ⟨0, Nat.succ_pos D⟩) =
+            (if hi : (i : ℕ) < D + 1 then pts[0] ⟨i.1, hi⟩ else 0)
+          split_ifs
+          exact congrArg (pts[0] ·) (Fin.ext hi0'.symm)
+        · have hm_pos : t2_val < m := by omega
+          have hm_add : n * (D + 1) + 1 + k * (D' + 1) + i.1 = n * (D + 1) + 1 + m := by omega
+          rw [hm_add, htail2 m hm_pos hm_lt, hq, hr]
+          change (if i.1 < D + 1 then s0.rmem (k * (D + 1) + i.1) else 0) =
+            (if hi : (i : ℕ) < D + 1 then pts[k] ⟨i.1, hi⟩ else 0)
+          split_ifs with hi_lt
+          · rw [hs0_r]
+            exact encodeEuclideanPoints_rmem_coord pts hk ⟨i.1, hi_lt⟩
+          · rfl
+  obtain ⟨tB, sB, hExitB, htB_le, hsB_i0, hsB_rm⟩ := hBranch
+  let pSet1 : List Instr := [.iConst 1 ((D' : ℤ) + 1)]
+  have hSet1 : ExitsAt pSet1 { sB with pc := 0 } 1 (execList pSet1 { sB with pc := 0 }) :=
+    exitsAt_of_isStraightLine (by simp [pSet1, IsStraightLine]) rfl hExitB.2.2.2
+  have hCore : ExitsAt (padZeroCore D D') s0 (tB + 1)
+      { execList pSet1 { sB with pc := 0 } with pc := (padZeroCore D D').length } :=
+    seq_exitsAt rfl hExitB hSet1
+  let sc : State := { execList pSet1 { sB with pc := 0 } with pc := (padZeroCore D D').length }
+  have hEmbCore : EmbedsAt (padZeroRealRAMProg D D') 0 (padZeroCore D D') := by
+    rw [padZeroRealRAMProg, RealRAM.seq_def]; exact embedsAt_progConcat_left _ [.halt]
+  have hEmbHalt : EmbedsAt (padZeroRealRAMProg D D') (padZeroCore D D').length [.halt] := by
+    rw [padZeroRealRAMProg, RealRAM.seq_def]; exact embedsAt_progConcat_right _ [.halt]
+  have hrun_core : run (padZeroRealRAMProg D D') (tB + 1) s0 = sc := by
+    have hs0_pc : ({ s0 with pc := 0 + s0.pc } : State) = s0 := by ext <;> simp [s0]
+    have hr := run_embedsAt_of_exitsAt hEmbCore hCore
+    rw [hs0_pc] at hr
+    exact hr
+  have hget_halt : (padZeroRealRAMProg D D')[(padZeroCore D D').length]? = some .halt := by
+    have hg := hEmbHalt 0 (by simp); simpa [Instr.shiftTarget] using hg
+  let tExact := (tB + 1) + 1
+  have hrun_halt : run (padZeroRealRAMProg D D') tExact s0 =
+      { sc with steps := sc.steps + 1, halted := true } := by
+    rw [run_add, hrun_core, run_succ, run_zero]
+    rw [step_of_getElem?_some (by simp [sc, hSet1.2.2.2]) (by simpa [sc] using hget_halt)]
+    simp [sc]
+  have ht_le : tExact ≤ (13 * (D' + 1) + 15) * n ^ 1 + (13 * (D' + 1) + 15) := by
+    have hmul : 13 * n * (D' + 1) ≤ (13 * (D' + 1) + 15) * n := by nlinarith
+    simp only [pow_one]
+    omega
+  refine ⟨tExact, ht_le, by rw [haltsIn_def, hrun_halt], pts.map (padZeroEmbed D D' h.le), rfl,
+    ?_, ?_, ?_⟩
+  · rw [hrun_halt]
+    simpa [sc, pSet1] using hsB_i0
+  · rw [hrun_halt]
+    simp [sc, pSet1]
+  · intro k hk i
+    rw [hrun_halt]
+    have hkn : k < n := by simpa [n] using hk
+    have hn_pos : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le k) hkn
+    have hrm_eq :
+        ({ sc with steps := sc.steps + 1, halted := true } : State).rmem
+          ((({ sc with steps := sc.steps + 1, halted := true } : State).imem 2).natAbs +
+            k * (D' + 1) + i.1) =
+          sB.rmem ((sB.imem 2).natAbs + k * (D' + 1) + i.1) := by
+      simp [sc, pSet1]
+    rw [hrm_eq, hsB_rm hn_pos k hkn i]
+    simp
+
+end RealRAMWitness
+
 /-- Sharp repaired existence of a polynomial-time, globally injective, distance-preserving,
 point-angle-preserving, and central-angle-preserving dimensionality increase map from
 $\mathbb{R}^{D+1}$ into $\mathbb{R}^{D'+1}$ for all `D < D'` (realized by `padZeroEmbed` in
-`padZeroEmbedOpsCount n D D'` operations). -/
+`padZeroEmbedOpsCount n D D'` coordinate operations and by `padZeroRealRAMProg D D'` in
+Real-RAM polynomial time). -/
 theorem exists_polynomialTime_anglePreserving_increase (D D' : ℕ) (h : D < D') :
     ∃ f : EuclideanSpace ℝ (Fin (D + 1)) → EuclideanSpace ℝ (Fin (D' + 1)),
       Function.Injective f ∧
       (∀ x y, dist (f x) (f y) = dist x y) ∧
       IsPointAnglePreserving f ∧
-      IsCentralAnglePreserving f := by
+      IsCentralAnglePreserving f ∧
+      (∀ x i, f x i = if hi : (i : ℕ) < D + 1 then x ⟨i, hi⟩ else 0) ∧
+      (∀ n, padZeroEmbedOpsCount n D D' = n * (D' - D) ∧
+        padZeroEmbedOpsCount n D D' ≤ n * D') ∧
+      PaperLib.Computability.RealRAM.ComputableInPolyTime
+        (PaperLib.Computability.RealRAM.encodeEuclideanPoints (d := D + 1))
+        (fun s (out : List (EuclideanSpace ℝ (Fin (D' + 1)))) ↦
+          s.imem 0 = out.length ∧
+          s.imem 1 = (D' + 1 : ℤ) ∧
+          ∀ k (hk : k < out.length) (i : Fin (D' + 1)),
+            s.rmem ((s.imem 2).natAbs + k * (D' + 1) + i.1) = out[k] i)
+        List.length
+        (fun pts out ↦ out = pts.map f) := by
   refine ⟨padZeroEmbed D D' h.le, (padZeroEmbed D D' h.le).injective,
-    (padZeroEmbed D D' h.le).dist_map, ?_, ?_⟩
+    (padZeroEmbed D D' h.le).dist_map, ?_, ?_, fun x i ↦ rfl,
+    fun n ↦ ⟨rfl, Nat.mul_le_mul_left n (Nat.sub_le D' D)⟩,
+    realRAM_computableInPolyTime_padZeroEmbed D D' h⟩
   · intro x₀ x₁ x₂
     simp only [← map_sub]
     exact (padZeroEmbed D D' h.le).angle_map (x₀ - x₁) (x₂ - x₁)

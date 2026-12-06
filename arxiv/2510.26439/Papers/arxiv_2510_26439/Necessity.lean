@@ -51,19 +51,19 @@ necessarily:
 
 ## Source correspondence
 
-* `\label{tau eq}` (`main.tex`, lines 803–811): strictly generalized by
+* Lemma 3.3 (`main.tex`, lines 803–811): strictly generalized by
   `ProbabilityTheory.tauOp_eq_iSup_lt_of_isRawTriangleFunction`, which requires only that
   `tauOp T L` defines a raw triangle function (without `IsTNormPreOp` or `IsTConormPreOp`).
-* `\label{main result}`, necessity part (a) (`main.tex`, lines 815–876):
+* Theorem 3.1, necessity part (a) (`main.tex`, lines 815–876):
   `Papers.arxiv_2510_26439.satisfiesLCS_of_isRawTriangleFunction_tauOp`,
   `Papers.arxiv_2510_26439.tauOp_step_step_of_isRawTriangleFunction`,
   `Papers.arxiv_2510_26439.isTConorm_of_isRawTriangleFunction_tauOp`,
   `Papers.arxiv_2510_26439.continuous_of_isRawTriangleFunction_tauOp`,
   `Papers.arxiv_2510_26439.necessity_part_a`.
-* `\label{main result}`, necessity part (b) (`main.tex`, lines 896–915):
+* Theorem 3.1, necessity part (b) (`main.tex`, lines 896–915):
   `Papers.arxiv_2510_26439.tauOp_constInterior_of_isRawTriangleFunction`,
   `Papers.arxiv_2510_26439.isTNorm_of_isRawTriangleFunction_tauOp`.
-* `\label{main result}`, necessity part (c) (`main.tex`, lines 938–991):
+* Theorem 3.1, necessity part (c) (`main.tex`, lines 938–991):
   `Papers.arxiv_2510_26439.isWeaklyLeftContinuousOp_of_isRawTriangleFunction_tauOp` and
   `isLeftContinuousOp_of_isRawTriangleFunction_tauOp_of_exists_idempotent`.
 

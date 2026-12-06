@@ -1,5 +1,16 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Andrius Grigutis, Eglė Matulevičiūtė,
+   Mindaugas Venckevičius, "Several facts about Theodor Wittstein, Gaetano Balducci, and some
+   expressions of the net single premiums under their mortality assumption", arXiv:2501.03794
+   (v1), https://arxiv.org/abs/2501.03794, DOI: https://doi.org/10.1007/s13385-025-00433-8.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2501_03794.Defs
 
 import Mathlib.MeasureTheory.Function.Floor
@@ -24,7 +35,8 @@ premiums under their mortality assumption* (`arXiv:2501.03794v1`).
   `Papers.arxiv_2501_03794.hasPDF_id_uddTableMeasure`,
   `Papers.arxiv_2501_03794.ae_nonneg_uddTableMeasure`,
   `Papers.arxiv_2501_03794.lifetimeSurvival_uddTableMeasure_nat`,
-  `isUDDInterpolated_uddTableMeasure`: UDD probability realization on `(ℝ, id)`.
+  `Papers.arxiv_2501_03794.isUDDInterpolated_uddTableMeasure`: UDD probability realization on
+  `(ℝ, id)`.
 - `Papers.arxiv_2501_03794.balducciTablePDF`, `Papers.arxiv_2501_03794.balducciTableMeasure`,
   `Papers.arxiv_2501_03794.isProbabilityMeasure_balducciTableMeasure`,
   `Papers.arxiv_2501_03794.hasPDF_id_balducciTableMeasure`,
@@ -66,26 +78,26 @@ premiums under their mortality assumption* (`arXiv:2501.03794v1`).
 ## Source correspondence
 
 Cited from `sn-article.tex` (`arXiv:2501.03794v1`, Section 1):
-- `\label{sec:intr}` (lines 95–115): `uddTablePDF`, `uddTableMeasure`, `balducciTablePDF`,
+- Eqs. (1)–(2) (`sn-article.tex:95-115`): `uddTablePDF`, `uddTableMeasure`, `balducciTablePDF`,
   `balducciTableMeasure`, and discrete survival table realizations.
-- `\label{cond_dens_Bal}`: `hasDerivAt_condSurvival_add_of_isBalducciInterpolated`,
+- Eq. (4) (`sn-article.tex:128-131`): `hasDerivAt_condSurvival_add_of_isBalducciInterpolated`,
   `condDensity_add_of_isBalducciInterpolated`, `condDensity_add_of_isBalducciInterpolated'`.
-- `\label{cond_dens_UDD}`: `hasDerivAt_condSurvival_add_of_isUDDInterpolated`,
+- Eq. (5) (`sn-article.tex:134-137`): `hasDerivAt_condSurvival_add_of_isUDDInterpolated`,
   `condDensity_add_of_isUDDInterpolated`, `condDensity_add_of_isUDDInterpolated_eq_cohort`.
-- `\label{expectation}`: `integral_condAtAge_Ico_eq_balducci`,
+- Eq. (6) (`sn-article.tex:139-142`): `integral_condAtAge_Ico_eq_balducci`,
   `integral_condAtAge_indicator_Ico_eq_sum_balducci`, `integral_condAtAge_eq_tsum_balducci`,
   `integral_condAtAge_eq_integral_Ioi_balducci`, `integral_condAtAge_Ico_eq_udd`,
   `integral_condAtAge_indicator_Ico_eq_sum_udd`, `integral_condAtAge_eq_tsum_udd`,
   `integral_condAtAge_eq_integral_Ioi_udd`.
-- `\label{FM_B}`: `hasDerivAt_lifetimeSurvival_add_of_isBalducciInterpolated`,
+- Eq. (7) (`sn-article.tex:156-158`): `hasDerivAt_lifetimeSurvival_add_of_isBalducciInterpolated`,
   `forceOfMortality_add_of_isBalducciInterpolated`,
   `antitoneOn_forceOfMortality_of_isBalducciInterpolated`,
   `strictAntiOn_forceOfMortality_of_isBalducciInterpolated`.
-- `\label{FM_UDD}`: `hasDerivAt_lifetimeSurvival_add_of_isUDDInterpolated`,
+- Eq. (8) (`sn-article.tex:160-162`): `hasDerivAt_lifetimeSurvival_add_of_isUDDInterpolated`,
   `forceOfMortality_add_of_isUDDInterpolated`,
   `monotoneOn_forceOfMortality_of_isUDDInterpolated`,
   `strictMonoOn_forceOfMortality_of_isUDDInterpolated`.
-- `\label{sec:intr}` (lines 170–173): `condMort_one_sub_add_of_isBalducciInterpolated`,
+- Section 1 (`sn-article.tex:170-173`): `condMort_one_sub_add_of_isBalducciInterpolated`,
   `isBalducciInterpolated_iff_condMort_one_sub`,
   `condMort_one_sub_add_of_isUDDInterpolated`, `isUDDInterpolated_iff_condMort_one_sub`.
 -/
@@ -192,6 +204,7 @@ private lemma ae_nonneg_of_neg_eq_zero {ρ : ℝ → ℝ} (hneg : ∀ u < 0, ρ 
 
 /-- Probability density on `ℝ` realizing UDD fractional-age interpolation of a discrete survival
 table `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uddTablePDF (S : ℕ → ℝ) (u : ℝ) : ℝ :=
   if 0 ≤ u then S ⌊u⌋₊ - S (⌊u⌋₊ + 1) else 0
 
@@ -234,6 +247,7 @@ theorem measurable_uddTablePDF (S : ℕ → ℝ) : Measurable (uddTablePDF S) :=
 
 /-- Lebesgue-density probability measure on `ℝ` realizing UDD interpolation of a discrete survival
 table `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uddTableMeasure (S : ℕ → ℝ) : Measure ℝ :=
   volume.withDensity fun u ↦ ENNReal.ofReal (uddTablePDF S u)
 
@@ -305,6 +319,7 @@ theorem isUDDInterpolated_uddTableMeasure {S : ℕ → ℝ} (hS : IsDiscreteSurv
 
 /-- Probability density on `ℝ` realizing Balducci harmonic fractional-age interpolation of a
 discrete survival table `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def balducciTablePDF (S : ℕ → ℝ) (u : ℝ) : ℝ :=
   if 0 ≤ u then
     let m : ℕ := ⌊u⌋₊
@@ -379,6 +394,7 @@ theorem measurable_balducciTablePDF (S : ℕ → ℝ) : Measurable (balducciTabl
 
 /-- Lebesgue-density probability measure on `ℝ` realizing Balducci interpolation of a discrete
 survival table `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def balducciTableMeasure (S : ℕ → ℝ) : Measure ℝ :=
   volume.withDensity fun u ↦ ENNReal.ofReal (balducciTablePDF S u)
 

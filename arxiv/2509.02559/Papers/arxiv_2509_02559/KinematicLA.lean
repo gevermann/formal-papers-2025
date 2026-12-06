@@ -72,11 +72,11 @@ Concept*, `arXiv:2509.02559`).
 
 Two formalization notes apply to Section 4.2 of `arXiv:2509.02559v1`:
 
-1. **Support-constraint equality in iterative KLA**: Equations `\label{eq:kin1}` and
-   `\label{eq:kin2}` omit $\mathbf{D}\mathbf{U} - \mathbf{u} = \mathbf{0}$ from their displayed
-   constraints, although $\mathbf{u}^{\mathrm{T}}\mathbf{V}$ appears in `\label{eq:kin}` and
-   `\label{eq:kin2}` assumes $\mathbf{D}\mathbf{U} = \mathbf{0}$. `IsKLAIterFeasible` includes
-   $\mathbf{D}\mathbf{U} - \mathbf{u} = \mathbf{0}$ explicitly.
+1. **Support-constraint equality in iterative KLA**: Equations (29)–(31)
+   (`paper_05.tex:569–604`) omit $\mathbf{D}\mathbf{U} - \mathbf{u} = \mathbf{0}$ from their
+   displayed constraints, although $\mathbf{u}^{\mathrm{T}}\mathbf{V}$ appears in Eq. (29) and
+   Eq. (31) assumes $\mathbf{D}\mathbf{U} = \mathbf{0}$. `IsKLAIterFeasible` includes
+   $\mathbf{D}\mathbf{U} - \mathbf{u} = \mathbf{0}$ (Eq. (10), `paper_05.tex:308`) explicitly.
 2. **Nonnegativity hypotheses for implicit reinforcement compatibility**: Deducing
    $\mathbf{C}\mathbf{U} \ge \mathbf{0}$ from joint kinematics requires $0 \le \widetilde{\mu}$,
    $0 \le R_y$, and vanishing distortions $\boldsymbol{\delta}_i = \mathbf{0}$ on reinforced
@@ -125,7 +125,8 @@ noncomputable def klaObjective (M : MasonryAssembly nb ni nr nc)
 theorem klaObjective_def (M : MasonryAssembly nb ni nr nc) (Fd U : Fin nb × Fin 3 → ℝ) :
     klaObjective M Fd U = U ⬝ᵥ (M.reinforcementYield • reinfPullVec M - Fd) := by rfl
 
-/-- Iterative KLA objective (`\label{eq:kin2}` for perfect constraints $\mathbf{u} = \mathbf{0}$):
+/-- Iterative KLA objective (Eq. (31), `paper_05.tex:596–604`, for perfect constraints
+$\mathbf{u} = \mathbf{0}$):
 $\boldsymbol{\delta}^{\mathrm{T}}\mathbf{X}^{\star} -
 (\boldsymbol{\beta}^{\star})^{\mathrm{T}}\Delta\mathbf{N}^{\mathrm{T}}\mathbf{X}^{\star} +
 \mathbf{U}^{\mathrm{T}}(R_y \mathbf{c} - \mathbf{F}^d)$. -/
@@ -143,7 +144,7 @@ theorem klaIterObjective_def (M : MasonryAssembly nb ni nr nc) (Fd : Fin nb × F
       bstar ⬝ᵥ ((flowDiffMatrix M)ᵀ *ᵥ Xstar) +
       U ⬝ᵥ (M.reinforcementYield • reinfPullVec M - Fd) := by rfl
 
-/-- Feasibility for iterative KLA (`\label{eq:kin2}` with `\label{eq:kin_constraint}`):
+/-- Feasibility for iterative KLA (Eq. (31) with Eq. (10), `paper_05.tex:308,596–604`):
 $\mathbf{B}\mathbf{U} - \boldsymbol{\delta} - \mathbf{N}\boldsymbol{\beta} +
 \Delta\mathbf{N}\boldsymbol{\beta}^{\star} = 0$, $\mathbf{D}\mathbf{U} - \mathbf{u} = 0$,
 $\mathbf{U}^{\mathrm{T}}\mathbf{F}^\ell = 1$, and $\boldsymbol{\beta} \ge 0$. -/
@@ -187,8 +188,8 @@ theorem isKLAIterOptimal_def (M : MasonryAssembly nb ni nr nc) (Fd : Fin nb × F
     IsKLAIterOptimal M Fd del u Fl bstar Xstar U b =
       (IsKLAIterFeasible M del u Fl bstar U b ∧
         ∀ U' b', IsKLAIterFeasible M del u Fl bstar U' b' →
-          klaIterObjective M Fd del Xstar bstar U ≤ klaIterObjective M Fd del Xstar bstar U') := by
-  rfl
+          klaIterObjective M Fd del Xstar bstar U ≤
+            klaIterObjective M Fd del Xstar bstar U') := by rfl
 
 @[simp, grind =]
 theorem isKLAIterOptimal_iff {M : MasonryAssembly nb ni nr nc}
@@ -227,8 +228,8 @@ theorem isAssociativeKLAFeasible_iff {M : MasonryAssembly nb ni nr nc}
 theorem isAssociativeKLAFeasible_iff_iter (M : MasonryAssembly nb ni nr nc)
     (Fl U : Fin nb × Fin 3 → ℝ) (b : Fin ni × Fin 5 → ℝ) :
     IsAssociativeKLAFeasible M Fl U b ↔ IsKLAIterFeasible M 0 0 Fl 0 U b := by
-  simp only [isAssociativeKLAFeasible_iff, isKLAIterFeasible_iff, sub_zero, Matrix.mulVec_zero,
-    add_zero]
+  simp only [isAssociativeKLAFeasible_iff (M := M), isKLAIterFeasible_iff, sub_zero,
+    Matrix.mulVec_zero, add_zero]
 
 /-- Optimality for homogeneous associative KLA: `(U, b)` is `IsAssociativeKLAFeasible` and
 minimizes `klaObjective M Fd`. -/
@@ -274,7 +275,7 @@ along `compatMatrix M` yields `M.reinforcementYield • reinfPullVec M`. -/
 theorem compatMatrix_transpose_reinfWrench_const (M : MasonryAssembly nb ni nr nc) :
     (compatMatrix M)ᵀ *ᵥ reinfWrench M (fun _ ↦ M.reinforcementYield) =
       M.reinforcementYield • reinfPullVec M := by
-  rw [← reinfMatrix_transpose_mulVec_eq, reinfMatrix_transpose_mulVec_const]
+  rw [← reinfMatrix_transpose_mulVec_eq M, reinfMatrix_transpose_mulVec_const M]
 
 /-- Fixed-point compatibility reduction: at `bstar = b`, the iterative compatibility equation
 reduces to the dilatant compatibility equation. -/
@@ -452,7 +453,7 @@ theorem genRhs_dotProduct {ω : Type} [Fintype ω] (M : MasonryAssembly nb ni nr
     (X : Fin ni × Fin 3 → ℝ) (V : Fin nc → ℝ) (z : ω → ℝ) :
     genRhs M del u bstar e ⬝ᵥ genDualVec X V z =
       e ⬝ᵥ z - (del - flowDiffMatrix M *ᵥ bstar) ⬝ᵥ X - u ⬝ᵥ V := by
-  simp only [dotProduct, Fintype.sum_sum_type, genRhs_inl, genRhs_inr_inl, genRhs_inr_inr,
+  simp only [dotProduct, Fintype.sum_sum_type, genRhs_inl M, genRhs_inr_inl M, genRhs_inr_inr M,
     genDualVec_inl, genDualVec_inr_inl, genDualVec_inr_inr, Pi.sub_apply, mul_neg,
     Finset.sum_neg_distrib]
   ring
@@ -478,7 +479,7 @@ theorem genMat2_transpose_mulVec {ω : Type} [Fintype ω] (M : MasonryAssembly n
     (X : Fin ni × Fin 3 → ℝ) (V : Fin nc → ℝ) (z : ω → ℝ) :
     (genMat2 M)ᵀ *ᵥ genDualVec X V z = (flowMatrix M)ᵀ *ᵥ X := by
   ext ik
-  simp [Matrix.mulVec, dotProduct, Fintype.sum_sum_type]
+  simp [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, genMat2_inl M, genMat2_inr M]
 
 /-- Characterization of `IsMixPrimalFeasible` for the unified block LP
 `(genMat1 M E, genMat2 M)`. -/
@@ -663,7 +664,7 @@ theorem klaMixPrimalOptimal_iff (M : MasonryAssembly nb ni nr nc)
 theorem klaRhs_zero_dotProduct (M : MasonryAssembly nb ni nr nc)
     (X : Fin ni × Fin 3 → ℝ) (V : Fin nc → ℝ) (lam : ℝ) :
     genRhs M 0 0 0 (fun _ ↦ 1) ⬝ᵥ genDualVec X V (fun _ : Unit ↦ lam) = lam := by
-  rw [genRhs_dotProduct, Matrix.mulVec_zero, sub_zero, zero_dotProduct, zero_dotProduct,
+  rw [genRhs_dotProduct M, Matrix.mulVec_zero, sub_zero, zero_dotProduct, zero_dotProduct,
     sub_zero, sub_zero]
   simp [dotProduct]
 
@@ -673,7 +674,7 @@ theorem klaMixDualFeasible_sla2_iff (M : MasonryAssembly nb ni nr nc)
     IsMixDualFeasible (genMat1 M (klaRowMat Fl)) (genMat2 M)
         (genCost M Fd) 0 (genDualVec X V (fun _ ↦ lam)) ↔
       IsSLA2Feasible M Fd Fl lam (X + reinfWrench M (fun _ ↦ M.reinforcementYield)) V := by
-  rw [genMixDualFeasible_sla2_iff, isSLA2Feasible_iff, klaRowMat_transpose_mulVec]
+  rw [genMixDualFeasible_sla2_iff M, isSLA2Feasible_iff, klaRowMat_transpose_mulVec]
 
 /-- Embedding of an `IsSLA2Feasible` triple `(lam, X, V)` into KLA mixed dual feasibility. -/
 theorem klaMixDualFeasible_of_sla2 (M : MasonryAssembly nb ni nr nc)
@@ -682,7 +683,7 @@ theorem klaMixDualFeasible_of_sla2 (M : MasonryAssembly nb ni nr nc)
     IsMixDualFeasible (genMat1 M (klaRowMat Fl)) (genMat2 M)
       (genCost M Fd) 0 (genDualVec (X - reinfWrench M (fun _ ↦ M.reinforcementYield)) V
         (fun _ ↦ lam)) := by
-  rwa [klaMixDualFeasible_sla2_iff, sub_add_cancel]
+  rwa [klaMixDualFeasible_sla2_iff M, sub_add_cancel]
 
 /-- Weak LP duality between homogeneous associative KLA and repaired SLA2: every SLA2 feasible
 multiplier `lam` is bounded above by `klaObjective M Fd U` for every associative KLA feasible

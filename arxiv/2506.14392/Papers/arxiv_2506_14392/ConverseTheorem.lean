@@ -19,6 +19,7 @@ public import Papers.arxiv_2506_14392.MKZBasic
 public import Papers.arxiv_2506_14392.MKZSobolev
 public import Papers.arxiv_2506_14392.MKZOperators
 public import Papers.arxiv_2506_14392.DirectTheorem
+public import Papers.arxiv_2506_14392.ConverseCounterexample
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -41,9 +42,11 @@ open Filter MeasureTheory Topology
 
 /-! ### 1. Lemma 6.1: Voronovskaya-Type Inequality -/
 
-/-- Lemma 6.1, eq. (6.1) (pointwise): For `n ≥ 1`, `f ∈ W^2_0(\varphi)[0, 1)`,
-`\widetilde{D} f ∈ W^2(\varphi)[0, 1)`, and `\widetilde{D}^2 f ∈ W^2(\varphi)[0, 1)` (i.e.
-`\widetilde{D}^3 f ∈ L_∞[0, 1)`),
+/-- Lemma 6.1, eq. (6.1) (pointwise, `2025-06-17-ArXiv-MKZ-GS-IG-PP-RU.tex:757-784`):
+For `n ≥ 1`, `f ∈ W^2_0(\varphi)[0, 1)`, `\widetilde{D} f ∈ W^2(\varphi)[0, 1)`, and
+`\widetilde{D}^2 f ∈ W^2(\varphi)[0, 1)` (invoked implicitly in the paper's proof at
+`2025-06-17-ArXiv-MKZ-GS-IG-PP-RU.tex:778` via Proposition 3.1(f); see
+`voronovskaya_counterexample_without_inW2Phi` for its necessity),
 `|\widetilde{M}_n(f, x) - f(x) + \lambda(n) \widetilde{D}^2 f(x)| ≤ \theta(n) ‖\widetilde{D}^3 f‖`.
 Note that the paper's hypothesis `\widetilde{D} f ∈ W^2_0(\varphi)[0, 1)` implies
 `\widetilde{D} f ∈ W^2(\varphi)[0, 1)`. -/
@@ -112,7 +115,7 @@ theorem abs_voronovskaya_le {n : ℕ} (hn : 1 ≤ n) {f : ℝ → ℝ} (hf : InW
         hsum_abs.tsum_le_tsum hterm_le hsum_dom
     _ = thetaSeq n * essSupIco (wD (wD (wD f))) := by rw [tsum_mul_right, thetaSeq_def]
 
-/-- Lemma 6.1, eq. (6.1) (uniform norm):
+/-- Lemma 6.1, eq. (6.1) (uniform norm, `2025-06-17-ArXiv-MKZ-GS-IG-PP-RU.tex:757-784`):
 `‖\widetilde{M}_n f - f + \lambda(n) \widetilde{D}^2 f‖_{[0, 1)} ≤
 \theta(n) ‖\widetilde{D}^3 f‖_{L_∞[0, 1)}`. -/
 theorem supNormIco_voronovskaya_le {n : ℕ} (hn : 2 ≤ n) {f : ℝ → ℝ} (hf : InW2PhiZero f)
@@ -123,7 +126,8 @@ theorem supNormIco_voronovskaya_le {n : ℕ} (hn : 2 ≤ n) {f : ℝ → ℝ} (h
   exact ciSup_le fun x =>
     abs_voronovskaya_le (by omega) hf ((inW2PhiZero_iff _).mp hwd).1 hwd2 x.2
 
-/-- Lemma 6.1 in `CB01` form: when `g2 : CB01` represents `\widetilde{D}^2 f` on `[0, 1)`,
+/-- Lemma 6.1 in `CB01` form (`2025-06-17-ArXiv-MKZ-GS-IG-PP-RU.tex:757-784`): when `g2 : CB01`
+represents `\widetilde{D}^2 f` on `[0, 1)`,
 `‖\widetilde{M}_n f - f + \lambda(n) g2‖ ≤ \theta(n) ‖\widetilde{D}^3 f‖`. -/
 theorem norm_voronovskaya_le {n : ℕ} (hn : 1 ≤ n) (f g2 : CB01)
     (hf : InW2PhiZero (extendIco f)) (hwd : InW2Phi (wD (extendIco f)))

@@ -14,10 +14,10 @@ module
    Adaptation notice: This Lean 4 module is an AI-generated formalization adapted and modified
      from the source preprint above. No endorsement by the original authors is implied. -/
 
-public import Mathlib.Probability.StrongLaw
 public import Papers.arxiv_2510_24293.HawkesL2Convergence
 
 import PaperLib.Probability.PointProcess.HawkesCluster.DyadicBridge
+import Papers.arxiv_2510_24293.HawkesThinningMeasurability
 import Papers.arxiv_2510_24293.ScalingAsymptotics
 
 /-!
@@ -27,7 +27,8 @@ Formalizes Section 4.1 (and the Section 4.2–4.3 functional definitions) of `ar
 - **Theorem 4.1**: $L^2(\mathbb{P})$ and in-probability functional law of large
   numbers $T^{-1} N(Tv, A) \to v m \mathbb{Q}(A)(\|R\|_{L^1} + 1)$ for general mark spaces.
 - **Remark 4.2**: singleton mark space ($\mathcal{X} = \mathrm{Unit}$)
-  reduction $J(\cdot, \mathrm{univ}) = M(\cdot, \mathrm{univ})$ and uniform-in-$v \in [0, b]$
+  reduction $J(\cdot, \mathrm{univ}) = M(\cdot, \mathrm{univ})$, maximal $L^2(\mathbb{P})$
+  bound, maximal $L^2(\mathbb{P})$ convergence, and uniform-in-$v \in [0, b]$
   $L^2(\mathbb{P})$ convergence.
 - **Compound and weighted functionals**: `compoundMarkedCount` ($C^A_t$), `compoundHawkesSurplus`
   ($\mathcal{R}_t$), and `markWeightedCount` ($D^\varphi_t$), whose limit theorems are established
@@ -42,6 +43,8 @@ Formalizes Section 4.1 (and the Section 4.2–4.3 functional definitions) of `ar
   consequence of Theorem 4.1.
 - `hawkesInnovation_unit_eq_compensatedCount`,
   `IsMarkedHawkesThinning.integral_sSup_Icc_sq_centeredCount_unit_le`,
+  `IsMarkedHawkesThinning.tendsto_integral_sSup_Icc_sq_inv_mul_centeredCount_unit`,
+  `IsMarkedHawkesThinning.tendsto_integral_sSup_Icc_sq_inv_mul_count_unit_sub`,
   `IsMarkedHawkesThinning.tendsto_sSup_Icc_integral_sq_inv_mul_count_unit_sub`:
   Remark 4.2.
 
@@ -52,6 +55,8 @@ Formalizes Section 4.1 (and the Section 4.2–4.3 functional definitions) of `ar
   `tendstoInMeasure_inv_mul_count_sub`.
 - Remark 4.2: `hawkesInnovation_unit_eq_compensatedCount`,
   `integral_sSup_Icc_sq_centeredCount_unit_le`,
+  `tendsto_integral_sSup_Icc_sq_inv_mul_centeredCount_unit`,
+  `tendsto_integral_sSup_Icc_sq_inv_mul_count_unit_sub`,
   `tendsto_sSup_Icc_integral_sq_inv_mul_count_unit_sub`.
 - Section 4.2–4.3 definitions: `compoundMarkedCount`, `compoundHawkesSurplus`,
   `markWeightedCount`.
@@ -84,8 +89,7 @@ def compoundMarkedCount (N : MarkedPointProcess Ω 𝒳) (Z : ℕ → Ω → ℝ
 /-- Definitional expansion of `compoundMarkedCount`. -/
 theorem compoundMarkedCount_def (N : MarkedPointProcess Ω 𝒳) (Z : ℕ → Ω → ℝ)
     (t : ℝ) (A : Set 𝒳) (ω : Ω) :
-    compoundMarkedCount N Z t A ω = ∑ n ∈ Finset.range (N.countNat t A ω), Z n ω := by
-  unfold compoundMarkedCount; rfl
+    compoundMarkedCount N Z t A ω = ∑ n ∈ Finset.range (N.countNat t A ω), Z n ω := by rfl
 
 /-- Cramér–Lundberg compound marked Hawkes surplus process
 $\mathcal{R}_t = r + c t - \sum_{k=1}^K \sum_{n=1}^{N((0, t], \{x_k\})} Z^{(k)}_n$
@@ -98,8 +102,7 @@ def compoundHawkesSurplus {K : ℕ} (N : MarkedPointProcess Ω 𝒳)
 theorem compoundHawkesSurplus_def {K : ℕ} (N : MarkedPointProcess Ω 𝒳)
     (x : Fin K → 𝒳) (Z : Fin K → ℕ → Ω → ℝ) (r c t : ℝ) (ω : Ω) :
     compoundHawkesSurplus N x Z r c t ω =
-      r + c * t - ∑ k : Fin K, compoundMarkedCount N (Z k) t {x k} ω := by
-  unfold compoundHawkesSurplus; rfl
+      r + c * t - ∑ k : Fin K, compoundMarkedCount N (Z k) t {x k} ω := by rfl
 
 /-- Mark-weighted marked Hawkes counting functional
 $D^\varphi_t = \int_{(0, t]} \int_{\mathcal{X}} \varphi(x)\,N(ds, dx)$ (`Section 4.3`). -/
@@ -384,7 +387,7 @@ theorem tendsto_integral_sq_inv_mul_count_sub [IsProbabilityMeasure P]
             integral_const, probReal_univ, one_smul]
           ring
 
-/-- **Theorem 4.1 (`\label{LLN}`, in probability)**: for any $A \in \mathcal{X}$ and $v \ge 0$,
+/-- **Theorem 4.1 (in probability)**: for any $A \in \mathcal{X}$ and $v \ge 0$,
 $$T^{-1} N(Tv, A) \longrightarrow v m \mathbb{Q}(A)(\|R\|_{L^1} + 1) \quad \text{in } \mathbb{P}
   \text{ as } T \to \infty.$$ -/
 theorem tendstoInMeasure_inv_mul_count_sub [IsProbabilityMeasure P]
@@ -531,11 +534,7 @@ private lemma aestronglyMeasurable_sSup_Icc_sq_of_rightCont {u : ℝ → Ω → 
     exact tendsto_atTop_ciSup (fun i j hij ↦ pow_le_pow_left₀ (hs_nn i) (hs_mono hij) 2) hbdd_seq
   exact aestronglyMeasurable_of_tendsto_ae atTop hS_sm hae_lim
 
-/-- **Remark 4.2, maximal $L^2$ bound on a singleton mark space**:
-when $\mathcal{X} = \mathrm{Unit}$, $J(\cdot, \mathrm{univ}) = M(\cdot, \mathrm{univ})$ so
-$$\mathbb{E}\left[\sup_{t \in [0, T]} |n(t, \mathrm{univ})|^2\right] \le
-  4 (1 + \|R\|_{L^1})^3 m T.$$ -/
-theorem integral_sSup_Icc_sq_centeredCount_unit_le [IsProbabilityMeasure P]
+private lemma integrable_and_integral_sSup_Icc_sq_centeredCount_unit_le [IsProbabilityMeasure P]
     {Q : Measure Unit} [IsProbabilityMeasure Q] {f : ℝ × Unit → ℝ}
     (hm : 0 ≤ m) (hf : Measurable f) (hf₀ : ∀ t x, 0 ≤ f (t, x))
     (hbdd : ∃ B, ∀ t x, f (t, x) ≤ B)
@@ -543,6 +542,7 @@ theorem integral_sSup_Icc_sq_centeredCount_unit_le [IsProbabilityMeasure P]
     (hFlt : ∫ t in Ici 0, hawkesMeanKernel Q f t < 1)
     {N : MarkedPointProcess Ω Unit} {𝒩 : Ω → Measure (ℝ × (Unit × ℝ))}
     (h : IsMarkedHawkesThinning P Q m f N 𝒩) {T : ℝ} (hT : 0 ≤ T) :
+    Integrable (fun ω ↦ sSup ((fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 T)) P ∧
     ∫ ω, sSup ((fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 T) ∂P ≤
       4 * (1 + ∫ r in Ici 0, hawkesResolvent Q f r) ^ 3 * m * T := by
   let R := hawkesResolvent Q f
@@ -839,6 +839,7 @@ theorem integral_sSup_Icc_sq_centeredCount_unit_le [IsProbabilityMeasure P]
           (sq_nonneg _).trans (le_csSup hω.2.2.2 ⟨0, ⟨le_rfl, hT⟩, rfl⟩)
         rw [Real.norm_eq_abs, abs_of_nonneg hnn]
         exact hω.2.1)
+  refine ⟨hn_sup_int, ?_⟩
   calc
     ∫ ω, sSup ((fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 T) ∂P
         ≤ ∫ ω, (1 + R1) ^ 2 * M_sup ω ∂P :=
@@ -849,6 +850,439 @@ theorem integral_sSup_Icc_sq_centeredCount_unit_le [IsProbabilityMeasure P]
             (h.integral_sSup_Icc_sq_compensatedCount_le hm hf hf₀ ⟨B₀, hB'⟩ hFi hFlt
               MeasurableSet.univ hT) (sq_nonneg _)
     _ = 4 * (1 + R1) ^ 3 * m * T := by rw [hQ_univ]; ring
+
+/-- **Remark 4.2, maximal $L^2$ bound on a singleton mark space**:
+when $\mathcal{X} = \mathrm{Unit}$, $J(\cdot, \mathrm{univ}) = M(\cdot, \mathrm{univ})$ so
+$$\mathbb{E}\left[\sup_{t \in [0, T]} |n(t, \mathrm{univ})|^2\right] \le
+  4 (1 + \|R\|_{L^1})^3 m T.$$ -/
+theorem integral_sSup_Icc_sq_centeredCount_unit_le [IsProbabilityMeasure P]
+    {Q : Measure Unit} [IsProbabilityMeasure Q] {f : ℝ × Unit → ℝ}
+    (hm : 0 ≤ m) (hf : Measurable f) (hf₀ : ∀ t x, 0 ≤ f (t, x))
+    (hbdd : ∃ B, ∀ t x, f (t, x) ≤ B)
+    (hFi : IntegrableOn (hawkesMeanKernel Q f) (Ici 0))
+    (hFlt : ∫ t in Ici 0, hawkesMeanKernel Q f t < 1)
+    {N : MarkedPointProcess Ω Unit} {𝒩 : Ω → Measure (ℝ × (Unit × ℝ))}
+    (h : IsMarkedHawkesThinning P Q m f N 𝒩) {T : ℝ} (hT : 0 ≤ T) :
+    ∫ ω, sSup ((fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 T) ∂P ≤
+      4 * (1 + ∫ r in Ici 0, hawkesResolvent Q f r) ^ 3 * m * T :=
+  (h.integrable_and_integral_sSup_Icc_sq_centeredCount_unit_le hm hf hf₀ hbdd hFi hFlt hT).2
+
+/-- **Remark 4.2 (`(4.3)`), maximal $L^2(\mathbb{P})$ convergence of centered counts on a
+singleton mark space**: when $\mathcal{X} = \mathrm{Unit}$, for every $b \ge 0$,
+$$\mathbb{E}\left[\sup_{v \in [0, b]}
+  \left(T^{-1}\left|N(Tv, \mathrm{univ}) - \mathbb{E}[N(Tv, \mathrm{univ})]\right|\right)^2\right]
+  \longrightarrow 0 \quad \text{as } T \to \infty.$$ -/
+theorem tendsto_integral_sSup_Icc_sq_inv_mul_centeredCount_unit [IsProbabilityMeasure P]
+    {Q : Measure Unit} [IsProbabilityMeasure Q] {f : ℝ × Unit → ℝ}
+    (hm : 0 ≤ m) (hf : Measurable f) (hf₀ : ∀ t x, 0 ≤ f (t, x))
+    (hbdd : ∃ B, ∀ t x, f (t, x) ≤ B)
+    (hFi : IntegrableOn (hawkesMeanKernel Q f) (Ici 0))
+    (hFlt : ∫ t in Ici 0, hawkesMeanKernel Q f t < 1)
+    {N : MarkedPointProcess Ω Unit} {𝒩 : Ω → Measure (ℝ × (Unit × ℝ))}
+    (h : IsMarkedHawkesThinning P Q m f N 𝒩) {b : ℝ} (hb : 0 ≤ b) :
+    Tendsto (fun T : ℝ ↦ ∫ ω, sSup ((fun v ↦
+        (T⁻¹ * centeredCount P N (T * v) univ ω) ^ 2) '' Icc 0 b) ∂P)
+      atTop (𝓝 0) := by
+  let R1 := ∫ r in Ici 0, hawkesResolvent Q f r
+  let C_max : ℝ := 4 * (1 + R1) ^ 3 * m * b
+  have hupper_lim : Tendsto (fun T : ℝ ↦ C_max * T⁻¹) atTop (𝓝 0) := by
+    simpa using tendsto_const_nhds.mul (tendsto_inv_atTop_zero (𝕜 := ℝ))
+  have hae_eq {T : ℝ} (hT : 0 < T) :
+      (fun ω ↦ sSup ((fun v ↦ (T⁻¹ * centeredCount P N (T * v) univ ω) ^ 2) '' Icc 0 b)) =ᵐ[P]
+        fun ω ↦ (T⁻¹) ^ 2 *
+          sSup ((fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 (T * b)) := by
+    filter_upwards [h.ae_explosionTime_eq_top] with ω hexp
+    let S : Set ℝ := (fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 (T * b)
+    have hS_ne : S.Nonempty := ⟨(centeredCount P N 0 univ ω) ^ 2, 0, ⟨le_rfl, mul_nonneg hT.le hb⟩,
+      rfl⟩
+    have hS_bdd : BddAbove S := by
+      refine ⟨(N.count (T * b) univ ω + ∫ ω', N.count (T * b) univ ω' ∂P) ^ 2, ?_⟩
+      rintro _ ⟨t, ht, rfl⟩
+      have hcnt_le : N.count t univ ω ≤ N.count (T * b) univ ω := by
+        rw [MarkedPointProcess.count_def, MarkedPointProcess.count_def]
+        exact measureReal_mono (prod_mono (Ioc_subset_Ioc_right ht.2) Subset.rfl)
+          (N.pointMeasure_Ioc_prod_lt_top_of_explosionTime_eq_top (T * b) univ hexp).ne
+      have hint_le : ∫ ω', N.count t univ ω' ∂P ≤ ∫ ω', N.count (T * b) univ ω' ∂P := by
+        refine integral_mono_ae
+          (h.integrable_count hm hf hf₀ hbdd hFi hFlt MeasurableSet.univ ht.1)
+          (h.integrable_count hm hf hf₀ hbdd hFi hFlt MeasurableSet.univ (mul_nonneg hT.le hb)) ?_
+        filter_upwards [h.ae_explosionTime_eq_top] with ω' hexp'
+        rw [MarkedPointProcess.count_def, MarkedPointProcess.count_def]
+        exact measureReal_mono (prod_mono (Ioc_subset_Ioc_right ht.2) Subset.rfl)
+          (N.pointMeasure_Ioc_prod_lt_top_of_explosionTime_eq_top (T * b) univ hexp').ne
+      have habs : |centeredCount P N t univ ω| ≤
+          N.count (T * b) univ ω + ∫ ω', N.count (T * b) univ ω' ∂P := by
+        rw [centeredCount_def]
+        calc
+          |N.count t univ ω - ∫ ω', N.count t univ ω' ∂P|
+              ≤ |N.count t univ ω| + |∫ ω', N.count t univ ω' ∂P| := abs_sub _ _
+          _ ≤ N.count (T * b) univ ω + ∫ ω', N.count (T * b) univ ω' ∂P := by
+                rw [abs_of_nonneg (N.count_nonneg t univ ω),
+                  abs_of_nonneg (integral_nonneg fun ω' ↦ N.count_nonneg t univ ω')]
+                exact add_le_add hcnt_le hint_le
+      exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) habs 2)
+    have himg_eq :
+        ((fun v ↦ (T⁻¹ * centeredCount P N (T * v) univ ω) ^ 2) '' Icc 0 b) =
+          ((fun y ↦ (T⁻¹) ^ 2 * y) '' S) := by
+      ext z
+      constructor
+      · rintro ⟨v, hv, rfl⟩
+        exact ⟨(centeredCount P N (T * v) univ ω) ^ 2,
+          ⟨T * v, ⟨mul_nonneg hT.le hv.1, mul_le_mul_of_nonneg_left hv.2 hT.le⟩, rfl⟩,
+          by ring⟩
+      · rintro ⟨_, ⟨t, ht, rfl⟩, rfl⟩
+        refine ⟨T⁻¹ * t, ⟨mul_nonneg (inv_nonneg.mpr hT.le) ht.1, ?_⟩, ?_⟩
+        · rw [inv_mul_le_iff₀ hT]; exact ht.2
+        · dsimp only; rw [mul_inv_cancel_left₀ hT.ne']; ring
+    rw [himg_eq]
+    have hc : 0 < (T⁻¹) ^ 2 := sq_pos_of_pos (inv_pos.mpr hT)
+    have ⟨B_S, hB_S⟩ := hS_bdd
+    have himg_bdd : BddAbove ((fun y ↦ (T⁻¹) ^ 2 * y) '' S) :=
+      ⟨(T⁻¹) ^ 2 * B_S, by
+        rintro _ ⟨y, hy, rfl⟩; exact mul_le_mul_of_nonneg_left (hB_S hy) hc.le⟩
+    refine le_antisymm ?_ ?_
+    · refine csSup_le (hS_ne.image _) ?_
+      rintro _ ⟨y, hy, rfl⟩
+      exact mul_le_mul_of_nonneg_left (le_csSup hS_bdd hy) hc.le
+    · rw [← le_div_iff₀' hc]
+      refine csSup_le hS_ne fun y hy ↦ ?_
+      rw [le_div_iff₀' hc]
+      exact le_csSup himg_bdd ⟨y, hy, rfl⟩
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper_lim
+    ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦ ?_)
+    ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦ ?_)
+  · refine integral_nonneg_of_ae ?_
+    filter_upwards [hae_eq hT, h.ae_explosionTime_eq_top] with ω hω_eq hexp
+    rw [hω_eq]
+    have h0 : (centeredCount P N 0 univ ω) ^ 2 ≤
+        sSup ((fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 (T * b)) := by
+      refine le_csSup ?_ ⟨0, ⟨le_rfl, mul_nonneg hT.le hb⟩, rfl⟩
+      refine ⟨(N.count (T * b) univ ω + ∫ ω', N.count (T * b) univ ω' ∂P) ^ 2, ?_⟩
+      rintro _ ⟨t, ht, rfl⟩
+      have hcnt_le : N.count t univ ω ≤ N.count (T * b) univ ω := by
+        rw [MarkedPointProcess.count_def, MarkedPointProcess.count_def]
+        exact measureReal_mono (prod_mono (Ioc_subset_Ioc_right ht.2) Subset.rfl)
+          (N.pointMeasure_Ioc_prod_lt_top_of_explosionTime_eq_top (T * b) univ hexp).ne
+      have hint_le : ∫ ω', N.count t univ ω' ∂P ≤ ∫ ω', N.count (T * b) univ ω' ∂P := by
+        refine integral_mono_ae
+          (h.integrable_count hm hf hf₀ hbdd hFi hFlt MeasurableSet.univ ht.1)
+          (h.integrable_count hm hf hf₀ hbdd hFi hFlt MeasurableSet.univ (mul_nonneg hT.le hb)) ?_
+        filter_upwards [h.ae_explosionTime_eq_top] with ω' hexp'
+        rw [MarkedPointProcess.count_def, MarkedPointProcess.count_def]
+        exact measureReal_mono (prod_mono (Ioc_subset_Ioc_right ht.2) Subset.rfl)
+          (N.pointMeasure_Ioc_prod_lt_top_of_explosionTime_eq_top (T * b) univ hexp').ne
+      have habs : |centeredCount P N t univ ω| ≤
+          N.count (T * b) univ ω + ∫ ω', N.count (T * b) univ ω' ∂P := by
+        rw [centeredCount_def]
+        calc
+          |N.count t univ ω - ∫ ω', N.count t univ ω' ∂P|
+              ≤ |N.count t univ ω| + |∫ ω', N.count t univ ω' ∂P| := abs_sub _ _
+          _ ≤ N.count (T * b) univ ω + ∫ ω', N.count (T * b) univ ω' ∂P := by
+                rw [abs_of_nonneg (N.count_nonneg t univ ω),
+                  abs_of_nonneg (integral_nonneg fun ω' ↦ N.count_nonneg t univ ω')]
+                exact add_le_add hcnt_le hint_le
+      exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) habs 2)
+    exact mul_nonneg (sq_nonneg _) ((sq_nonneg _).trans h0)
+  · calc
+      ∫ ω, sSup ((fun v ↦ (T⁻¹ * centeredCount P N (T * v) univ ω) ^ 2) '' Icc 0 b) ∂P
+          = ∫ ω, (T⁻¹) ^ 2 *
+              sSup ((fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 (T * b)) ∂P :=
+            integral_congr_ae (hae_eq hT)
+      _ = (T⁻¹) ^ 2 *
+            ∫ ω, sSup ((fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 (T * b)) ∂P :=
+          integral_const_mul _ _
+      _ ≤ (T⁻¹) ^ 2 * (4 * (1 + R1) ^ 3 * m * (T * b)) :=
+          mul_le_mul_of_nonneg_left
+            (h.integral_sSup_Icc_sq_centeredCount_unit_le hm hf hf₀ hbdd hFi hFlt
+              (mul_nonneg hT.le hb)) (sq_nonneg _)
+      _ = C_max * T⁻¹ := by dsimp only [C_max]; field_simp [hT.ne']
+
+private lemma abs_inv_mul_integral_count_unit_sub_le [IsProbabilityMeasure P]
+    {Q : Measure Unit} [IsProbabilityMeasure Q] {f : ℝ × Unit → ℝ}
+    (hm : 0 ≤ m) (hf : Measurable f) (hf₀ : ∀ t x, 0 ≤ f (t, x))
+    (hbdd : ∃ B, ∀ t x, f (t, x) ≤ B)
+    (hFi : IntegrableOn (hawkesMeanKernel Q f) (Ici 0))
+    (hFlt : ∫ t in Ici 0, hawkesMeanKernel Q f t < 1)
+    {N : MarkedPointProcess Ω Unit} {𝒩 : Ω → Measure (ℝ × (Unit × ℝ))}
+    (h : IsMarkedHawkesThinning P Q m f N 𝒩) {b : ℝ} (hb : 0 ≤ b)
+    {T : ℝ} (hT : 0 < T) {v : ℝ} (hv : v ∈ Icc 0 b) :
+    |T⁻¹ * (∫ ω, N.count (T * v) univ ω ∂P) -
+        v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)| ≤
+      sSup ((fun u ↦ |T⁻¹ * (∫ ω, N.count (T * u) univ ω ∂P) -
+        u * m * Q.real univ * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)|) '' Icc 0 b) := by
+  let R1 := ∫ r in Ici 0, hawkesResolvent Q f r
+  have hR1_nn : 0 ≤ R1 :=
+    setIntegral_nonneg measurableSet_Ici fun r _ ↦ hawkesResolvent_nonneg Q f r
+  have hQ_univ : Q.real univ = 1 := by simp [Measure.real]
+  have hv_eq : v * m * (R1 + 1) = v * m * Q.real univ * (R1 + 1) := by rw [hQ_univ]; ring
+  rw [show ∫ r in Ici 0, hawkesResolvent Q f r = R1 from rfl, hv_eq]
+  refine le_csSup ?_ ⟨v, hv, rfl⟩
+  refine ⟨Q.real univ * m * (1 + R1) * b + |b * m * Q.real univ * (R1 + 1)|, ?_⟩
+  rintro _ ⟨u, hu, rfl⟩
+  have hcnt_nn : 0 ≤ ∫ ω, N.count (T * u) univ ω ∂P :=
+    integral_nonneg fun ω ↦ N.count_nonneg _ _ _
+  have hcnt_le : ∫ ω, N.count (T * u) univ ω ∂P ≤ Q.real univ * m * (1 + R1) * (T * u) := by
+    rw [h.integral_count_eq_Q_mul_integral_intensity hm hf hf₀ hbdd hFi hFlt
+      MeasurableSet.univ (mul_nonneg hT.le hu.1)]
+    have hlam_aesm : AEStronglyMeasurable
+        (fun s ↦ ∫ ω, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s ∂P)
+        (volume.restrict (Ioc 0 (T * u))) := by
+      have hcfg_m : Measurable (fun q : Ω × ℝ ↦ hawkesIntensityCfg m f (𝒩 q.1) q.2) :=
+        @Measurable.comp (Ω × ℝ) (Measure (ℝ × (Unit × ℝ)) × ℝ) ℝ
+          inferInstance inferInstance inferInstance
+          (fun p ↦ hawkesIntensityCfg m f p.1 p.2) (fun q ↦ (𝒩 q.1, q.2))
+          (measurable_hawkesIntensityCfg m hf hf₀)
+          (Measurable.prodMk (h.isPoissonRandomMeasure.measurable.comp measurable_fst)
+            measurable_snd)
+      exact (hcfg_m.stronglyMeasurable.integral_prod_left' (μ := P)).aestronglyMeasurable
+        |>.restrict.congr
+        (Eventually.of_forall fun s ↦ integral_congr_ae
+          (h.ae_hawkesIntensity_eq_hawkesIntensityCfg.mono fun ω hω ↦ (hω s).symm))
+    have hlam_int : IntegrableOn
+        (fun s ↦ ∫ ω, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s ∂P)
+        (Ioc 0 (T * u)) :=
+      (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := m * (1 + R1))).mono'
+        hlam_aesm ((ae_restrict_mem measurableSet_Ioc).mono fun s _ ↦ by
+          rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg fun ω ↦
+            hawkesIntensityOfMeasure_nonneg hm hf₀ _ s)]
+          exact h.integral_hawkesIntensity_le hm hf hf₀ hbdd hFi hFlt s)
+    have hint_le :
+        ∫ s in Ioc 0 (T * u), (∫ ω, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s ∂P) ≤
+          m * (1 + R1) * (T * u) := by
+      calc
+        ∫ s in Ioc 0 (T * u), (∫ ω, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s ∂P)
+            ≤ ∫ _ in Ioc 0 (T * u), m * (1 + R1) :=
+              setIntegral_mono_on hlam_int
+                (integrableOn_const (hs := measure_Ioc_lt_top.ne)) measurableSet_Ioc
+                fun s _ ↦ h.integral_hawkesIntensity_le hm hf hf₀ hbdd hFi hFlt s
+        _ = m * (1 + R1) * (T * u) := by
+              rw [setIntegral_const, Measure.real, Real.volume_Ioc, sub_zero,
+                ENNReal.toReal_ofReal (mul_nonneg hT.le hu.1), smul_eq_mul, mul_comm]
+    exact (mul_le_mul_of_nonneg_left hint_le measureReal_nonneg).trans_eq (by ring)
+  calc
+    |T⁻¹ * (∫ ω, N.count (T * u) univ ω ∂P) - u * m * Q.real univ * (R1 + 1)|
+        ≤ |T⁻¹ * (∫ ω, N.count (T * u) univ ω ∂P)| + |u * m * Q.real univ * (R1 + 1)| :=
+          abs_sub _ _
+    _ ≤ Q.real univ * m * (1 + R1) * b + |b * m * Q.real univ * (R1 + 1)| := by
+          rw [abs_of_nonneg (mul_nonneg (inv_nonneg.mpr hT.le) hcnt_nn),
+            abs_of_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hu.1 hm) measureReal_nonneg)
+              (add_nonneg hR1_nn zero_le_one)),
+            abs_of_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hb hm) measureReal_nonneg)
+              (add_nonneg hR1_nn zero_le_one))]
+          have h1 : T⁻¹ * (∫ ω, N.count (T * u) univ ω ∂P) ≤
+              Q.real univ * m * (1 + R1) * b := by
+            calc
+              T⁻¹ * (∫ ω, N.count (T * u) univ ω ∂P)
+                  ≤ T⁻¹ * (Q.real univ * m * (1 + R1) * (T * u)) :=
+                    mul_le_mul_of_nonneg_left hcnt_le (inv_nonneg.mpr hT.le)
+              _ = Q.real univ * m * (1 + R1) * u := by field_simp [hT.ne']
+              _ ≤ Q.real univ * m * (1 + R1) * b :=
+                    mul_le_mul_of_nonneg_left hu.2
+                      (mul_nonneg (mul_nonneg measureReal_nonneg hm)
+                        (add_nonneg zero_le_one hR1_nn))
+          have h2 : u * m * Q.real univ * (R1 + 1) ≤ b * m * Q.real univ * (R1 + 1) :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hu.2 hm)
+                measureReal_nonneg) (add_nonneg hR1_nn zero_le_one)
+          linarith
+
+private lemma integrable_and_sSup_Icc_sq_inv_mul_count_unit_sub_le [IsProbabilityMeasure P]
+    {Q : Measure Unit} [IsProbabilityMeasure Q] {f : ℝ × Unit → ℝ}
+    (hm : 0 ≤ m) (hf : Measurable f) (hf₀ : ∀ t x, 0 ≤ f (t, x))
+    (hbdd : ∃ B, ∀ t x, f (t, x) ≤ B)
+    (hFi : IntegrableOn (hawkesMeanKernel Q f) (Ici 0))
+    (hFlt : ∫ t in Ici 0, hawkesMeanKernel Q f t < 1)
+    {N : MarkedPointProcess Ω Unit} {𝒩 : Ω → Measure (ℝ × (Unit × ℝ))}
+    (h : IsMarkedHawkesThinning P Q m f N 𝒩) {b : ℝ} (hb : 0 ≤ b)
+    {T : ℝ} (hT : 0 < T) :
+    Integrable (fun ω ↦ sSup ((fun v ↦
+        (T⁻¹ * N.count (T * v) univ ω -
+          v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2) '' Icc 0 b)) P ∧
+    (∀ v ∈ Icc 0 b,
+      AEStronglyMeasurable (fun ω ↦
+        (T⁻¹ * N.count (T * v) univ ω -
+          v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2) P ∧
+      ∀ᵐ ω ∂P,
+        (T⁻¹ * N.count (T * v) univ ω -
+          v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2 ≤
+          sSup ((fun v ↦ (T⁻¹ * N.count (T * v) univ ω -
+            v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2) '' Icc 0 b)) ∧
+    0 ≤ ∫ ω, sSup ((fun v ↦
+        (T⁻¹ * N.count (T * v) univ ω -
+          v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2) '' Icc 0 b) ∂P ∧
+    ∫ ω, sSup ((fun v ↦
+        (T⁻¹ * N.count (T * v) univ ω -
+          v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2) '' Icc 0 b) ∂P ≤
+      8 * (1 + ∫ r in Ici 0, hawkesResolvent Q f r) ^ 3 * m * b * T⁻¹ +
+        2 * (sSup ((fun v ↦ |T⁻¹ * (∫ ω, N.count (T * v) univ ω ∂P) -
+          v * m * Q.real univ * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)|) '' Icc 0 b)) ^ 2 := by
+  let R1 := ∫ r in Ici 0, hawkesResolvent Q f r
+  let biasSup : ℝ := sSup ((fun v ↦
+    |T⁻¹ * (∫ ω, N.count (T * v) univ ω ∂P) - v * m * Q.real univ * (R1 + 1)|) '' Icc 0 b)
+  let u : ℝ → Ω → ℝ := fun v ω ↦ T⁻¹ * N.count (T * v) univ ω - v * m * (R1 + 1)
+  let S_u : Ω → ℝ := fun ω ↦ sSup ((fun v ↦ (u v ω) ^ 2) '' Icc 0 b)
+  let Z : Ω → ℝ := fun ω ↦ sSup ((fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 (T * b))
+  have hR1_nn : 0 ≤ R1 :=
+    setIntegral_nonneg measurableSet_Ici fun r _ ↦ hawkesResolvent_nonneg Q f r
+  have hu_meas : ∀ v ∈ Icc 0 b, AEStronglyMeasurable (u v) P := fun v hv ↦
+    ((h.integrable_count hm hf hf₀ hbdd hFi hFlt MeasurableSet.univ
+      (mul_nonneg hT.le hv.1)).aestronglyMeasurable.const_mul T⁻¹).sub
+      aestronglyMeasurable_const
+  have hae_bdd : ∀ᵐ ω ∂P,
+      (∀ v ∈ Icc 0 b, ContinuousWithinAt (fun s ↦ u s ω) (Ici v) v) ∧
+      BddAbove ((fun v ↦ (u v ω) ^ 2) '' Icc 0 b) ∧
+      S_u ω ≤ 2 * (T⁻¹) ^ 2 * Z ω + 2 * biasSup ^ 2 ∧
+      0 ≤ S_u ω := by
+    filter_upwards [h.ae_explosionTime_eq_top] with ω hexp
+    have hu_rc : ∀ v ∈ Icc 0 b, ContinuousWithinAt (fun s ↦ u s ω) (Ici v) v := by
+      intro v _
+      have hcnt_rc : ContinuousWithinAt (fun s ↦ N.count (T * s) univ ω) (Ici v) v := by
+        have h1 := N.continuousWithinAt_Ici_count (T * v) univ hexp
+        have hmul : ContinuousWithinAt (fun s : ℝ ↦ T * s) (Ici v) v :=
+          (continuousAt_const.mul continuousAt_id).continuousWithinAt
+        have hmap : MapsTo (fun s : ℝ ↦ T * s) (Ici v) (Ici (T * v)) := fun s hs ↦
+          mul_le_mul_of_nonneg_left hs hT.le
+        exact h1.comp hmul hmap
+      have hlin : ContinuousWithinAt (fun s : ℝ ↦ s * m * (R1 + 1)) (Ici v) v :=
+        ((continuousAt_id.mul continuousAt_const).mul continuousAt_const).continuousWithinAt
+      exact (continuousWithinAt_const.mul hcnt_rc).sub hlin
+    have hu_bdd : BddAbove ((fun v ↦ (u v ω) ^ 2) '' Icc 0 b) := by
+      refine ⟨(T⁻¹ * N.count (T * b) univ ω + b * m * (R1 + 1)) ^ 2, ?_⟩
+      rintro _ ⟨v, hv, rfl⟩
+      have hcnt_le : N.count (T * v) univ ω ≤ N.count (T * b) univ ω := by
+        rw [MarkedPointProcess.count_def, MarkedPointProcess.count_def]
+        exact measureReal_mono
+          (prod_mono (Ioc_subset_Ioc_right (mul_le_mul_of_nonneg_left hv.2 hT.le)) Subset.rfl)
+          (N.pointMeasure_Ioc_prod_lt_top_of_explosionTime_eq_top (T * b) univ hexp).ne
+      have habs : |u v ω| ≤ T⁻¹ * N.count (T * b) univ ω + b * m * (R1 + 1) := by
+        dsimp only [u]
+        calc
+          |T⁻¹ * N.count (T * v) univ ω - v * m * (R1 + 1)|
+              ≤ |T⁻¹ * N.count (T * v) univ ω| + |v * m * (R1 + 1)| := abs_sub _ _
+          _ ≤ T⁻¹ * N.count (T * b) univ ω + b * m * (R1 + 1) := by
+                rw [abs_of_nonneg (mul_nonneg (inv_nonneg.mpr hT.le) (N.count_nonneg _ _ _)),
+                  abs_of_nonneg (mul_nonneg (mul_nonneg hv.1 hm) (add_nonneg hR1_nn zero_le_one))]
+                exact add_le_add
+                  (mul_le_mul_of_nonneg_left hcnt_le (inv_nonneg.mpr hT.le))
+                  (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hv.2 hm)
+                    (add_nonneg hR1_nn zero_le_one))
+      exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) habs 2)
+    have hZ_bdd : BddAbove ((fun t ↦ (centeredCount P N t univ ω) ^ 2) '' Icc 0 (T * b)) := by
+      refine ⟨(N.count (T * b) univ ω + ∫ ω', N.count (T * b) univ ω' ∂P) ^ 2, ?_⟩
+      rintro _ ⟨t, ht, rfl⟩
+      have hcnt_le : N.count t univ ω ≤ N.count (T * b) univ ω := by
+        rw [MarkedPointProcess.count_def, MarkedPointProcess.count_def]
+        exact measureReal_mono (prod_mono (Ioc_subset_Ioc_right ht.2) Subset.rfl)
+          (N.pointMeasure_Ioc_prod_lt_top_of_explosionTime_eq_top (T * b) univ hexp).ne
+      have hint_le : ∫ ω', N.count t univ ω' ∂P ≤ ∫ ω', N.count (T * b) univ ω' ∂P := by
+        refine integral_mono_ae
+          (h.integrable_count hm hf hf₀ hbdd hFi hFlt MeasurableSet.univ ht.1)
+          (h.integrable_count hm hf hf₀ hbdd hFi hFlt MeasurableSet.univ (mul_nonneg hT.le hb)) ?_
+        filter_upwards [h.ae_explosionTime_eq_top] with ω' hexp'
+        rw [MarkedPointProcess.count_def, MarkedPointProcess.count_def]
+        exact measureReal_mono (prod_mono (Ioc_subset_Ioc_right ht.2) Subset.rfl)
+          (N.pointMeasure_Ioc_prod_lt_top_of_explosionTime_eq_top (T * b) univ hexp').ne
+      have habs : |centeredCount P N t univ ω| ≤
+          N.count (T * b) univ ω + ∫ ω', N.count (T * b) univ ω' ∂P := by
+        rw [centeredCount_def]
+        calc
+          |N.count t univ ω - ∫ ω', N.count t univ ω' ∂P|
+              ≤ |N.count t univ ω| + |∫ ω', N.count t univ ω' ∂P| := abs_sub _ _
+          _ ≤ N.count (T * b) univ ω + ∫ ω', N.count (T * b) univ ω' ∂P := by
+                rw [abs_of_nonneg (N.count_nonneg t univ ω),
+                  abs_of_nonneg (integral_nonneg fun ω' ↦ N.count_nonneg t univ ω')]
+                exact add_le_add hcnt_le hint_le
+      exact (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) habs 2)
+    have hSu_le : S_u ω ≤ 2 * (T⁻¹) ^ 2 * Z ω + 2 * biasSup ^ 2 := by
+      refine csSup_le ⟨(u 0 ω) ^ 2, 0, ⟨le_rfl, hb⟩, rfl⟩ ?_
+      rintro _ ⟨v, hv, rfl⟩
+      have h_eq : u v ω = T⁻¹ * centeredCount P N (T * v) univ ω +
+          (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1)) := by
+        dsimp only [u]; rw [centeredCount_def]; ring
+      have hsq : (u v ω) ^ 2 ≤ 2 * (T⁻¹) ^ 2 * (centeredCount P N (T * v) univ ω) ^ 2 +
+          2 * (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1)) ^ 2 := by
+        rw [h_eq]
+        have h2 := two_mul_le_add_sq (T⁻¹ * centeredCount P N (T * v) univ ω)
+          (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1))
+        nlinarith [sq_nonneg (T⁻¹ * centeredCount P N (T * v) univ ω -
+          (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1))),
+          mul_pow T⁻¹ (centeredCount P N (T * v) univ ω) 2]
+      have hZ_v : (centeredCount P N (T * v) univ ω) ^ 2 ≤ Z ω :=
+        le_csSup hZ_bdd ⟨T * v, ⟨mul_nonneg hT.le hv.1, mul_le_mul_of_nonneg_left hv.2 hT.le⟩, rfl⟩
+      have hbias_v := h.abs_inv_mul_integral_count_unit_sub_le hm hf hf₀ hbdd hFi hFlt hb hT hv
+      have hbias_sq :
+          (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1)) ^ 2 ≤ biasSup ^ 2 :=
+        (sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) hbias_v 2)
+      exact hsq.trans (add_le_add
+        (mul_le_mul_of_nonneg_left hZ_v (by positivity))
+        (mul_le_mul_of_nonneg_left hbias_sq (by norm_num)))
+    have hSu_nn : 0 ≤ S_u ω := (sq_nonneg _).trans (le_csSup hu_bdd ⟨0, ⟨le_rfl, hb⟩, rfl⟩)
+    exact ⟨hu_rc, hu_bdd, hSu_le, hSu_nn⟩
+  have hSu_aesm : AEStronglyMeasurable S_u P :=
+    aestronglyMeasurable_sSup_Icc_sq_of_rightCont hb hu_meas
+      (hae_bdd.mono fun _ hω ↦ hω.1) (hae_bdd.mono fun _ hω ↦ hω.2.1)
+  have hZ := h.integrable_and_integral_sSup_Icc_sq_centeredCount_unit_le
+    hm hf hf₀ hbdd hFi hFlt (mul_nonneg hT.le hb)
+  have hSu_int : Integrable S_u P :=
+    ((hZ.1.const_mul (2 * (T⁻¹) ^ 2)).add (integrable_const (2 * biasSup ^ 2))).mono' hSu_aesm
+      (hae_bdd.mono fun ω hω ↦ by
+        rw [Real.norm_eq_abs, abs_of_nonneg hω.2.2.2]
+        exact hω.2.2.1)
+  refine ⟨hSu_int, ?_, ?_, ?_⟩
+  · intro v hv
+    refine ⟨(hu_meas v hv).pow 2, ?_⟩
+    filter_upwards [hae_bdd] with ω hω
+    exact le_csSup hω.2.1 ⟨v, hv, rfl⟩
+  · exact integral_nonneg_of_ae (hae_bdd.mono fun _ hω ↦ hω.2.2.2)
+  · calc
+      ∫ ω, S_u ω ∂P
+          ≤ ∫ ω, (2 * (T⁻¹) ^ 2 * Z ω + 2 * biasSup ^ 2) ∂P :=
+            integral_mono_ae hSu_int
+              ((hZ.1.const_mul (2 * (T⁻¹) ^ 2)).add (integrable_const (2 * biasSup ^ 2)))
+              (hae_bdd.mono fun _ hω ↦ hω.2.2.1)
+      _ = 2 * (T⁻¹) ^ 2 * ∫ ω, Z ω ∂P + 2 * biasSup ^ 2 := by
+            rw [integral_add (hZ.1.const_mul _) (integrable_const _), integral_const_mul,
+              integral_const, probReal_univ, one_smul]
+      _ ≤ 2 * (T⁻¹) ^ 2 * (4 * (1 + R1) ^ 3 * m * (T * b)) + 2 * biasSup ^ 2 :=
+            add_le_add (mul_le_mul_of_nonneg_left hZ.2 (by positivity)) le_rfl
+      _ = 8 * (1 + R1) ^ 3 * m * b * T⁻¹ + 2 * biasSup ^ 2 := by
+            field_simp [hT.ne']; ring
+
+/-- **Remark 4.2, maximal $L^2(\mathbb{P})$ LLN on a singleton mark space**:
+when $\mathcal{X} = \mathrm{Unit}$, for every $b \ge 0$,
+$$\mathbb{E}\left[\sup_{v \in [0, b]}
+  \left(T^{-1} N(Tv, \mathrm{univ}) - v m (\|R\|_{L^1} + 1)\right)^2\right]
+  \longrightarrow 0 \quad \text{as } T \to \infty.$$ -/
+theorem tendsto_integral_sSup_Icc_sq_inv_mul_count_unit_sub [IsProbabilityMeasure P]
+    {Q : Measure Unit} [IsProbabilityMeasure Q] {f : ℝ × Unit → ℝ}
+    (hm : 0 ≤ m) (hf : Measurable f) (hf₀ : ∀ t x, 0 ≤ f (t, x))
+    (hbdd : ∃ B, ∀ t x, f (t, x) ≤ B)
+    (hFi : IntegrableOn (hawkesMeanKernel Q f) (Ici 0))
+    (hFlt : ∫ t in Ici 0, hawkesMeanKernel Q f t < 1)
+    (htF : IntegrableOn (fun t ↦ t * hawkesMeanKernel Q f t) (Ici 0))
+    {N : MarkedPointProcess Ω Unit} {𝒩 : Ω → Measure (ℝ × (Unit × ℝ))}
+    (h : IsMarkedHawkesThinning P Q m f N 𝒩) {b : ℝ} (hb : 0 ≤ b) :
+    Tendsto (fun T : ℝ ↦ ∫ ω, sSup ((fun v ↦
+        (T⁻¹ * N.count (T * v) univ ω -
+          v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2) '' Icc 0 b) ∂P)
+      atTop (𝓝 0) := by
+  let R1 := ∫ r in Ici 0, hawkesResolvent Q f r
+  let biasSup (T : ℝ) : ℝ := sSup ((fun v ↦
+    |T⁻¹ * (∫ ω, N.count (T * v) univ ω ∂P) - v * m * Q.real univ * (R1 + 1)|) '' Icc 0 b)
+  have hbias_lim : Tendsto biasSup atTop (𝓝 0) :=
+    h.tendsto_sSup_inv_mul_integral_count_sub hm hf hf₀ hbdd hFi hFlt htF MeasurableSet.univ hb
+  let C_max : ℝ := 8 * (1 + R1) ^ 3 * m * b
+  have hupper_lim : Tendsto (fun T : ℝ ↦ C_max * T⁻¹ + 2 * (biasSup T) ^ 2) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun T : ℝ ↦ C_max * T⁻¹) atTop (𝓝 0) := by
+      simpa using tendsto_const_nhds.mul (tendsto_inv_atTop_zero (𝕜 := ℝ))
+    have h2 : Tendsto (fun T : ℝ ↦ 2 * (biasSup T) ^ 2) atTop (𝓝 0) := by
+      simpa using (hbias_lim.pow 2).const_mul 2
+    simpa using h1.add h2
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper_lim
+    ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦
+      (h.integrable_and_sSup_Icc_sq_inv_mul_count_unit_sub_le hm hf hf₀ hbdd hFi hFlt hb hT).2.2.1)
+    ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦
+      (h.integrable_and_sSup_Icc_sq_inv_mul_count_unit_sub_le hm hf hf₀ hbdd hFi hFlt hb hT).2.2.2)
 
 /-- **Remark 4.2, uniform-in-$v \in [0, b]$ $L^2(\mathbb{P})$ LLN on a
 singleton mark space**: when $\mathcal{X} = \mathrm{Unit}$, for every $b \ge 0$,
@@ -868,267 +1302,33 @@ theorem tendsto_sSup_Icc_integral_sq_inv_mul_count_unit_sub [IsProbabilityMeasur
         (T⁻¹ * N.count (T * v) univ ω -
           v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2 ∂P) '' Icc 0 b))
       atTop (𝓝 0) := by
-  let R1 := ∫ r in Ici 0, hawkesResolvent Q f r
-  have hR1_nn : 0 ≤ R1 :=
-    setIntegral_nonneg measurableSet_Ici fun r _ ↦ hawkesResolvent_nonneg Q f r
-  have hQ_univ : Q.real univ = 1 := by simp [Measure.real]
-  let biasSup (T : ℝ) : ℝ := sSup ((fun v ↦
-    |T⁻¹ * (∫ ω, N.count (T * v) univ ω ∂P) - v * m * Q.real univ * (R1 + 1)|) '' Icc 0 b)
-  have hbias_lim : Tendsto biasSup atTop (𝓝 0) :=
-    h.tendsto_sSup_inv_mul_integral_count_sub hm hf hf₀ hbdd hFi hFlt htF MeasurableSet.univ hb
-  let K_univ : ℝ := 2 * (1 + R1 ^ 2) *
-    (3 * (1 + 1 ^ 2 * ∫ x, (hawkesMarkL1Norm f x) ^ 2 ∂Q +
-      1 * (∫ w in Ici 0, hawkesMeanKernel Q f w) ^ 2) * m * (1 + R1))
-  let C_var : ℝ := 2 * (K_univ * b)
-  have hKuniv_nn : 0 ≤ K_univ := by
-    dsimp only [K_univ]
-    refine mul_nonneg (mul_nonneg (by norm_num) (add_nonneg zero_le_one (sq_nonneg R1)))
-      (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) ?_) hm) (add_nonneg zero_le_one hR1_nn))
-    exact add_nonneg (add_nonneg zero_le_one
-      (mul_nonneg (sq_nonneg _) (integral_nonneg fun x ↦ sq_nonneg _)))
-      (mul_nonneg zero_le_one (sq_nonneg _))
-  have hCvar_nn : 0 ≤ C_var := by
-    dsimp only [C_var]; positivity
-  have hupper_lim : Tendsto (fun T : ℝ ↦ C_var * T⁻¹ + 2 * (biasSup T) ^ 2) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun T : ℝ ↦ C_var * T⁻¹) atTop (𝓝 0) := by
-      simpa using tendsto_const_nhds.mul (tendsto_inv_atTop_zero (𝕜 := ℝ))
-    have h2 : Tendsto (fun T : ℝ ↦ 2 * (biasSup T) ^ 2) atTop (𝓝 0) := by
-      simpa using (hbias_lim.pow 2).const_mul 2
-    simpa using h1.add h2
-  rcases hbdd with ⟨B, hB⟩
-  let B₀ : ℝ := max B 0
-  have hB' : ∀ t x, f (t, x) ≤ B₀ := fun t x ↦ (hB t x).trans (le_max_left B 0)
-  have hf_int_u : ∀ᵐ x ∂Q, IntegrableOn (fun t ↦ f (t, x)) (Ici 0) :=
-    Eventually.of_forall fun () ↦ by
-      have hF_eq : EqOn (fun t ↦ f (t, ())) (hawkesMeanKernel Q f) (Ici 0) := fun t ht ↦ by
-        have hint_x : Integrable (fun x : Unit ↦ f (t, x)) Q := by
-          have heq : (fun x : Unit ↦ f (t, x)) = fun _ ↦ f (t, ()) := funext fun ⟨⟩ ↦ rfl
-          rw [heq]; exact integrable_const _
-        have huniv_u : ({()} : Set Unit) = univ := by ext ⟨⟩; simp
-        rw [hawkesMeanKernel_of_nonneg Q f ht, integral_fintype hint_x]
-        simp [huniv_u, hQ_univ]
-      exact hFi.congr_fun hF_eq.symm measurableSet_Ici
-  have hH_int_u : Integrable (fun x : Unit ↦ (hawkesMarkL1Norm f x) ^ 2) Q := by
-    have heq : (fun x : Unit ↦ (hawkesMarkL1Norm f x) ^ 2) =
-        fun _ ↦ (hawkesMarkL1Norm f ()) ^ 2 := by
-      ext ⟨⟩; rfl
-    rw [heq]; exact integrable_const _
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper_lim
-    (Eventually.of_forall fun T ↦ le_csSup_of_le ?_ ⟨0, ⟨le_rfl, hb⟩, rfl⟩
-      (integral_nonneg fun _ ↦ sq_nonneg _))
+  have hmax := h.tendsto_integral_sSup_Icc_sq_inv_mul_count_unit_sub
+    hm hf hf₀ hbdd hFi hFlt htF hb
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmax
     ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦ ?_)
-  · let T₀ := max T 0
-    have hT₀ : 0 ≤ T₀ := le_max_right T 0
-    refine ⟨2 * (T⁻¹) ^ 2 * (∫ ω, (N.count (T₀ * b) univ ω) ^ 2 ∂P) +
-      2 * (b * m * (R1 + 1)) ^ 2, ?_⟩
+    ((eventually_gt_atTop (0 : ℝ)).mono fun T hT ↦ ?_)
+  · have hstep :=
+      h.integrable_and_sSup_Icc_sq_inv_mul_count_unit_sub_le hm hf hf₀ hbdd hFi hFlt hb hT
+    refine le_csSup_of_le ?_ ⟨0, ⟨le_rfl, hb⟩, rfl⟩ (integral_nonneg fun _ ↦ sq_nonneg _)
+    refine ⟨∫ ω, sSup ((fun v ↦ (T⁻¹ * N.count (T * v) univ ω -
+        v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2) '' Icc 0 b) ∂P, ?_⟩
     rintro _ ⟨v, hv, rfl⟩
-    have hTv_le : T * v ≤ T₀ * b := by
-      rcases le_or_gt T 0 with hTle | hTgt
-      · exact (mul_nonpos_of_nonpos_of_nonneg hTle hv.1).trans (mul_nonneg hT₀ hb)
-      · dsimp only [T₀]; rw [max_eq_left hTgt.le]; exact mul_le_mul_of_nonneg_left hv.2 hTgt.le
-    have hcnt_Tb_sq : Integrable (fun ω ↦ (N.count (T₀ * b) univ ω) ^ 2) P := by
-      have h1 := h.integrable_sq_centeredCount hm hf hf₀ ⟨B₀, hB'⟩ hf_int_u hFi hFlt hH_int_u
-        MeasurableSet.univ (mul_nonneg hT₀ hb)
-      have h2 := h.integrable_count hm hf hf₀ ⟨B₀, hB'⟩ hFi hFlt MeasurableSet.univ
-        (mul_nonneg hT₀ hb)
-      have heq : (fun ω ↦ (N.count (T₀ * b) univ ω) ^ 2) =
-          fun ω ↦ (centeredCount P N (T₀ * b) univ ω) ^ 2 +
-            (2 * ∫ ω', N.count (T₀ * b) univ ω' ∂P) * N.count (T₀ * b) univ ω -
-            (∫ ω', N.count (T₀ * b) univ ω' ∂P) ^ 2 := by
-        ext ω; rw [centeredCount_def]; ring
-      rw [heq]; exact (h1.add (h2.const_mul _)).sub (integrable_const _)
-    have hpt_bd : ∀ᵐ ω ∂P,
-        (T⁻¹ * N.count (T * v) univ ω - v * m * (R1 + 1)) ^ 2 ≤
-          2 * (T⁻¹) ^ 2 * (N.count (T₀ * b) univ ω) ^ 2 + 2 * (b * m * (R1 + 1)) ^ 2 := by
-      filter_upwards [h.ae_explosionTime_eq_top] with ω hexp
-      have hsq2 : (T⁻¹ * N.count (T * v) univ ω - v * m * (R1 + 1)) ^ 2 ≤
-          2 * (T⁻¹) ^ 2 * (N.count (T * v) univ ω) ^ 2 + 2 * (v * m * (R1 + 1)) ^ 2 := by
-        have h2 := two_mul_le_add_sq (T⁻¹ * N.count (T * v) univ ω) (-(v * m * (R1 + 1)))
-        nlinarith [sq_nonneg (T⁻¹ * N.count (T * v) univ ω + v * m * (R1 + 1)),
-          mul_pow T⁻¹ (N.count (T * v) univ ω) 2]
-      have hcnt_v_le : (N.count (T * v) univ ω) ^ 2 ≤ (N.count (T₀ * b) univ ω) ^ 2 := by
-        rw [MarkedPointProcess.count_def, MarkedPointProcess.count_def]
-        exact pow_le_pow_left₀ measureReal_nonneg
-          (measureReal_mono (prod_mono (Ioc_subset_Ioc_right hTv_le) Subset.rfl)
-            (N.pointMeasure_Ioc_prod_lt_top_of_explosionTime_eq_top (T₀ * b) univ hexp).ne) 2
-      have hv_sq : (v * m * (R1 + 1)) ^ 2 ≤ (b * m * (R1 + 1)) ^ 2 :=
-        pow_le_pow_left₀ (mul_nonneg (mul_nonneg hv.1 hm) (add_nonneg hR1_nn zero_le_one))
-          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hv.2 hm)
-            (add_nonneg hR1_nn zero_le_one)) 2
-      nlinarith [sq_nonneg T⁻¹]
-    have hcnt_Tv_sq :
-        Integrable (fun ω ↦ (T⁻¹ * N.count (T * v) univ ω - v * m * (R1 + 1)) ^ 2) P := by
-      have haesm : AEStronglyMeasurable
-          (fun ω ↦ (T⁻¹ * N.count (T * v) univ ω - v * m * (R1 + 1)) ^ 2) P := by
-        rcases le_or_gt (T * v) 0 with hTv0 | hTv0
-        · have hzero : (fun ω ↦ (T⁻¹ * N.count (T * v) univ ω - v * m * (R1 + 1)) ^ 2) =
-              fun _ ↦ (0 - v * m * (R1 + 1)) ^ 2 := by
-            ext ω; rw [N.count_of_nonpos hTv0, mul_zero]
-          rw [hzero]; exact aestronglyMeasurable_const
-        · exact (((h.integrable_count hm hf hf₀ ⟨B₀, hB'⟩ hFi hFlt MeasurableSet.univ
-            hTv0.le).aestronglyMeasurable.const_mul _).sub aestronglyMeasurable_const).pow 2
-      refine ((hcnt_Tb_sq.const_mul (2 * (T⁻¹) ^ 2)).add
-        (integrable_const (2 * (b * m * (R1 + 1)) ^ 2))).mono' haesm
-        (hpt_bd.mono fun ω hω ↦ ?_)
-      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-      exact hω
-    calc
-      ∫ ω, (T⁻¹ * N.count (T * v) univ ω -
-          v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2 ∂P
-          ≤ ∫ ω, (2 * (T⁻¹) ^ 2 * (N.count (T₀ * b) univ ω) ^ 2 +
-              2 * (b * m * (R1 + 1)) ^ 2) ∂P := by
-            dsimp only [R1] at hcnt_Tv_sq hpt_bd
-            exact integral_mono_ae hcnt_Tv_sq
-              ((hcnt_Tb_sq.const_mul (2 * (T⁻¹) ^ 2)).add (integrable_const _)) hpt_bd
-      _ = 2 * (T⁻¹) ^ 2 * (∫ ω, (N.count (T₀ * b) univ ω) ^ 2 ∂P) +
-            2 * (b * m * (R1 + 1)) ^ 2 := by
-          rw [integral_add (hcnt_Tb_sq.const_mul _) (integrable_const _), integral_const_mul,
-            integral_const, probReal_univ, one_smul]
-  · refine csSup_le ⟨∫ ω, (T⁻¹ * N.count (T * 0) univ ω -
+    have hv_prop := hstep.2.1 v hv
+    exact integral_mono_ae (hstep.1.mono' hv_prop.1
+      (hv_prop.2.mono fun ω hω ↦ by
+        rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]; exact hω))
+      hstep.1 hv_prop.2
+  · have hstep :=
+      h.integrable_and_sSup_Icc_sq_inv_mul_count_unit_sub_le hm hf hf₀ hbdd hFi hFlt hb hT
+    refine csSup_le ⟨∫ ω, (T⁻¹ * N.count (T * 0) univ ω -
         0 * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2 ∂P,
       0, ⟨le_rfl, hb⟩, rfl⟩ ?_
     rintro _ ⟨v, hv, rfl⟩
-    have hcnt_Tv_int : Integrable (fun ω ↦ (centeredCount P N (T * v) univ ω) ^ 2) P :=
-      h.integrable_sq_centeredCount hm hf hf₀ ⟨B₀, hB'⟩ hf_int_u hFi hFlt hH_int_u
-        MeasurableSet.univ (mul_nonneg hT.le hv.1)
-    have hvar_le : ∫ ω, (centeredCount P N (T * v) univ ω) ^ 2 ∂P ≤ K_univ * (T * b) := by
-      calc
-        ∫ ω, (centeredCount P N (T * v) univ ω) ^ 2 ∂P
-            ≤ K_univ * (T * v) := by
-              simpa only [K_univ, hQ_univ] using
-                h.integral_sq_centeredCount_le hm hf hf₀ ⟨B₀, hB'⟩ hf_int_u hFi hFlt hH_int_u
-                  MeasurableSet.univ (mul_nonneg hT.le hv.1)
-        _ ≤ K_univ * (T * b) :=
-              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hv.2 hT.le) hKuniv_nn
-    have hbias_v : |T⁻¹ * (∫ ω, N.count (T * v) univ ω ∂P) - v * m * (R1 + 1)| ≤ biasSup T := by
-      have hv_eq : v * m * (R1 + 1) = v * m * Q.real univ * (R1 + 1) := by rw [hQ_univ]; ring
-      rw [hv_eq]
-      refine le_csSup ?_ ⟨v, hv, rfl⟩
-      refine ⟨Q.real univ * m * (1 + R1) * b + |b * m * Q.real univ * (R1 + 1)|, ?_⟩
-      rintro _ ⟨u, hu, rfl⟩
-      have hcnt_nn : 0 ≤ ∫ ω, N.count (T * u) univ ω ∂P :=
-        integral_nonneg fun ω ↦ N.count_nonneg _ _ _
-      have hcnt_le : ∫ ω, N.count (T * u) univ ω ∂P ≤ Q.real univ * m * (1 + R1) * (T * u) := by
-        rw [h.integral_count_eq_Q_mul_integral_intensity hm hf hf₀ ⟨B₀, hB'⟩ hFi hFlt
-          MeasurableSet.univ (mul_nonneg hT.le hu.1)]
-        have hlam_aesm : AEStronglyMeasurable
-            (fun s ↦ ∫ ω, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s ∂P)
-            (volume.restrict (Ioc 0 (T * u))) := by
-          have hcfg_m : Measurable (fun q : Ω × ℝ ↦ hawkesIntensityCfg m f (𝒩 q.1) q.2) :=
-            @Measurable.comp (Ω × ℝ) (Measure (ℝ × (Unit × ℝ)) × ℝ) ℝ
-              inferInstance inferInstance inferInstance
-              (fun p ↦ hawkesIntensityCfg m f p.1 p.2) (fun q ↦ (𝒩 q.1, q.2))
-              (measurable_hawkesIntensityCfg m hf hf₀)
-              (Measurable.prodMk (h.isPoissonRandomMeasure.measurable.comp measurable_fst)
-                measurable_snd)
-          exact (hcfg_m.stronglyMeasurable.integral_prod_left' (μ := P)).aestronglyMeasurable
-            |>.restrict.congr
-            (Eventually.of_forall fun s ↦ integral_congr_ae
-              (h.ae_hawkesIntensity_eq_hawkesIntensityCfg.mono fun ω hω ↦ (hω s).symm))
-        have hlam_int : IntegrableOn
-            (fun s ↦ ∫ ω, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s ∂P)
-            (Ioc 0 (T * u)) :=
-          (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := m * (1 + R1))).mono'
-            hlam_aesm ((ae_restrict_mem measurableSet_Ioc).mono fun s _ ↦ by
-              rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg fun ω ↦
-                hawkesIntensityOfMeasure_nonneg hm hf₀ _ s)]
-              exact h.integral_hawkesIntensity_le hm hf hf₀ ⟨B₀, hB'⟩ hFi hFlt s)
-        have hint_le :
-            ∫ s in Ioc 0 (T * u), (∫ ω, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s ∂P) ≤
-              m * (1 + R1) * (T * u) := by
-          calc
-            ∫ s in Ioc 0 (T * u), (∫ ω, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s ∂P)
-                ≤ ∫ _ in Ioc 0 (T * u), m * (1 + R1) :=
-                  setIntegral_mono_on hlam_int
-                    (integrableOn_const (hs := measure_Ioc_lt_top.ne)) measurableSet_Ioc
-                    fun s _ ↦ h.integral_hawkesIntensity_le hm hf hf₀ ⟨B₀, hB'⟩ hFi hFlt s
-            _ = m * (1 + R1) * (T * u) := by
-                  rw [setIntegral_const, Measure.real, Real.volume_Ioc, sub_zero,
-                    ENNReal.toReal_ofReal (mul_nonneg hT.le hu.1), smul_eq_mul, mul_comm]
-        exact (mul_le_mul_of_nonneg_left hint_le measureReal_nonneg).trans_eq (by ring)
-      calc
-        |T⁻¹ * (∫ ω, N.count (T * u) univ ω ∂P) - u * m * Q.real univ * (R1 + 1)|
-            ≤ |T⁻¹ * (∫ ω, N.count (T * u) univ ω ∂P)| + |u * m * Q.real univ * (R1 + 1)| :=
-              abs_sub _ _
-        _ ≤ Q.real univ * m * (1 + R1) * b + |b * m * Q.real univ * (R1 + 1)| := by
-              rw [abs_of_nonneg (mul_nonneg (inv_nonneg.mpr hT.le) hcnt_nn),
-                abs_of_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hu.1 hm) measureReal_nonneg)
-                  (add_nonneg hR1_nn zero_le_one)),
-                abs_of_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hb hm) measureReal_nonneg)
-                  (add_nonneg hR1_nn zero_le_one))]
-              have h1 : T⁻¹ * (∫ ω, N.count (T * u) univ ω ∂P) ≤
-                  Q.real univ * m * (1 + R1) * b := by
-                calc
-                  T⁻¹ * (∫ ω, N.count (T * u) univ ω ∂P)
-                      ≤ T⁻¹ * (Q.real univ * m * (1 + R1) * (T * u)) :=
-                        mul_le_mul_of_nonneg_left hcnt_le (inv_nonneg.mpr hT.le)
-                  _ = Q.real univ * m * (1 + R1) * u := by field_simp [hT.ne']
-                  _ ≤ Q.real univ * m * (1 + R1) * b :=
-                        mul_le_mul_of_nonneg_left hu.2
-                          (mul_nonneg (mul_nonneg measureReal_nonneg hm)
-                            (add_nonneg zero_le_one hR1_nn))
-              have h2 : u * m * Q.real univ * (R1 + 1) ≤ b * m * Q.real univ * (R1 + 1) :=
-                mul_le_mul_of_nonneg_right
-                  (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hu.2 hm)
-                    measureReal_nonneg) (add_nonneg hR1_nn zero_le_one)
-              linarith
-    have h_l_int :
-        Integrable (fun ω ↦ (T⁻¹ * N.count (T * v) univ ω - v * m * (R1 + 1)) ^ 2) P := by
-      have h_eq : (fun ω ↦ (T⁻¹ * N.count (T * v) univ ω - v * m * (R1 + 1)) ^ 2) =
-          fun ω ↦ (T⁻¹ * centeredCount P N (T * v) univ ω +
-            (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1))) ^ 2 := by
-        ext ω; rw [centeredCount_def]; ring
-      rw [h_eq]
-      have h1 : Integrable (fun ω ↦ (T⁻¹ * centeredCount P N (T * v) univ ω) ^ 2) P := by
-        have hmul : (fun ω ↦ (T⁻¹ * centeredCount P N (T * v) univ ω) ^ 2) =
-            fun ω ↦ (T⁻¹) ^ 2 * (centeredCount P N (T * v) univ ω) ^ 2 := by ext ω; ring
-        rw [hmul]; exact hcnt_Tv_int.const_mul _
-      have h2 : Integrable (fun ω ↦ centeredCount P N (T * v) univ ω) P := by
-        have heq_c : centeredCount P N (T * v) univ =
-            fun ω ↦ N.count (T * v) univ ω - ∫ ω', N.count (T * v) univ ω' ∂P :=
-          funext (centeredCount_def P N (T * v) univ)
-        rw [heq_c]
-        exact (h.integrable_count hm hf hf₀ ⟨B₀, hB'⟩ hFi hFlt MeasurableSet.univ
-          (mul_nonneg hT.le hv.1)).sub (integrable_const _)
-      have h3 : (fun ω ↦ (T⁻¹ * centeredCount P N (T * v) univ ω +
-          (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1))) ^ 2) =
-          fun ω ↦ (T⁻¹ * centeredCount P N (T * v) univ ω) ^ 2 +
-            (2 * T⁻¹ * (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1))) *
-              centeredCount P N (T * v) univ ω +
-            (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1)) ^ 2 := by
-        ext ω; ring
-      rw [h3]
-      exact (h1.add (h2.const_mul _)).add (integrable_const _)
-    calc
-      ∫ ω, (T⁻¹ * N.count (T * v) univ ω -
-          v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1)) ^ 2 ∂P
-          ≤ ∫ ω, (2 * (T⁻¹) ^ 2 * (centeredCount P N (T * v) univ ω) ^ 2 +
-              2 * (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1)) ^ 2) ∂P := by
-            dsimp only [R1] at h_l_int
-            refine integral_mono h_l_int
-              ((hcnt_Tv_int.const_mul _).add (integrable_const _)) fun ω ↦ ?_
-            have h_eq : T⁻¹ * N.count (T * v) univ ω -
-                v * m * ((∫ r in Ici 0, hawkesResolvent Q f r) + 1) =
-                T⁻¹ * centeredCount P N (T * v) univ ω +
-                  (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1)) := by
-              rw [centeredCount_def]; ring
-            rw [h_eq]
-            have h2 := two_mul_le_add_sq (T⁻¹ * centeredCount P N (T * v) univ ω)
-              (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1))
-            nlinarith [sq_nonneg (T⁻¹ * centeredCount P N (T * v) univ ω -
-              (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1))),
-              mul_pow T⁻¹ (centeredCount P N (T * v) univ ω) 2]
-      _ = 2 * (T⁻¹) ^ 2 * (∫ ω, (centeredCount P N (T * v) univ ω) ^ 2 ∂P) +
-            2 * (T⁻¹ * (∫ ω', N.count (T * v) univ ω' ∂P) - v * m * (R1 + 1)) ^ 2 := by
-          rw [integral_add (hcnt_Tv_int.const_mul _) (integrable_const _), integral_const_mul,
-            integral_const, probReal_univ, one_smul]
-      _ ≤ 2 * (T⁻¹) ^ 2 * (K_univ * (T * b)) + 2 * (biasSup T) ^ 2 :=
-          add_le_add (mul_le_mul_of_nonneg_left hvar_le (by positivity))
-            (mul_le_mul_of_nonneg_left
-              ((sq_abs _).symm.trans_le (pow_le_pow_left₀ (abs_nonneg _) hbias_v 2))
-              (by norm_num))
-      _ = C_var * T⁻¹ + 2 * (biasSup T) ^ 2 := by
-          dsimp only [C_var]; field_simp [hT.ne']
+    have hv_prop := hstep.2.1 v hv
+    exact integral_mono_ae (hstep.1.mono' hv_prop.1
+      (hv_prop.2.mono fun ω hω ↦ by
+        rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]; exact hω))
+      hstep.1 hv_prop.2
 
 end IsMarkedHawkesThinning
 

@@ -18,41 +18,43 @@ numbered theorem, and worked numerical instance in `main.tex`
 (`arXiv:2511.03448v1`) is formalized:
 
 - **Section 2 (`Formulation.lean`)**: Continuous bilevel formulation,
-  set-valued reaction-mapping formulation, Table 1 identities, single-valued and set-valued optimistic (`\psi^o`) and
-  pessimistic (`\psi^p`) follower positions, **Theorem 1** on existence
+  set-valued reaction-mapping formulation, Table 1 identities, single-valued and set-valued optimistic (`ψ^o`) and
+  pessimistic (`ψ^p`) follower positions, **Theorem 1** on existence
   of optimistic bilevel optima under parametric lower-level MFCQ, and **Theorem 2** on existence of pessimistic bilevel optima in both the uncoupled
   and coupled upper-constraint settings (with hypothesis refinements documented in `## Formalization Notes`).
 - **Section 3 (`Methods.lean`)**:
-  - **KKT single-level reduction (`\label{sec:KKT}`, `eq:KKT_start`–`eq:KKT_end`)**: coordinate
+  - **KKT single-level reduction (Section 3.1, `main.tex:313-328`, Eqs. (16)–(21))**: coordinate
     stationarity `∇_y L(x, y, λ) = 0`, KKT reduced feasible set, and equivalence with optimistic
     bilevel optimality under convex differentiable lower-level data satisfying either lower-level
     MFCQ or Slater's condition.
-  - **LP duality single-level reduction (`eq:linearBilevelStart`–`eq:linearBilevelDualEnd`)**:
+  - **LP duality single-level reduction (Section 3.2, `main.tex:329-350`, Eqs. (22)–(29))**:
     explicit lower-level dual linear program, weak and strong LP duality, and equivalence between
     the linear bilevel problem and its single-level primal-dual reformulation.
-  - **Value-function (`φ`-mapping) reduction (`eq:phi_start`–`eq:phi_end`)**: `EReal` and real
+  - **Value-function (`φ`-mapping) reduction (Section 3.3, `main.tex:352-363`, Eqs. (30)–(33))**: `EReal` and real
     value-function characterizations of the inducible region and optimistic optima, with automatic
     slice lower-boundedness for uncoupled continuous problems on compact constraint regions.
-  - **Savard–Gauvin steepest descent (`eq:auxULObj`)**: binding lower-level constraint index set,
+  - **Savard–Gauvin steepest descent (Section 3.4, `main.tex:364-392`)**: binding lower-level constraint index set,
     auxiliary linear-quadratic subproblem, partial-derivative directional objective expansion,
     linearized complementarity equivalence, first-order path feasibility, and strict upper-level
     objective decrease along feasible reaction paths.
-  - **Penalty formulations (Section 3.5)**: exterior constraint-violation penalty characterization
+  - **Penalty formulations (Section 3.5, `main.tex:393-395`)**: exterior constraint-violation penalty characterization
     and nonnegativity / zero-locus equivalence for the KKT complementarity penalty.
 - **Sections 4–6 (`Applications.lean`)**:
   - **Mixed-integer bilevel optimization (Section 4)**: `EuclideanMixedIntBilevelProgram`,
     continuous-discrete specialization, upper-integrality relaxation lower bounds, and the
     Moore–Bard counterexample showing that relaxing lower-level integrality can strictly increase
     the optimal upper-level value.
-  - **Multiobjective bilevel optimization**: Pareto reaction mapping,
+  - **Multiobjective bilevel optimization (Section 5, Definition 3, `main.tex:418-438`, Eqs. (34)–(36))**: Pareto reaction mapping,
     optimistic Pareto-efficient solutions, scalar `(s = t = 1)` recovery, fixed-weight
-    semi-vectorial scalarization, and upper-augmented `(x, λ)` semi-vectorial scalarization.
-  - **Bilevel Optimization-Based Decomposition (`\label{def:singleLevel}`, `eq:startDecom`–`eq:endDecom`)**:
+    semi-vectorial scalarization, exact strict-positivity (`λ_k > 0`) upper-augmented
+    semi-vectorial scalarization (`upperAugmentedPosWeightedBilevel`), and its `(x, y)`-projection
+    and infimal-value equivalence with the `ε`-margin variant (`upperAugmentedWeightedBilevel`).
+  - **Bilevel Optimization-Based Decomposition (Section 6.1, Definition 4 and Algorithm 1, `main.tex:468-552`, Eqs. (37)–(41))**:
     variable/constraint partition constructor (`u ∪ l = x`, `u ∩ l = ∅`), equivalence between
     single-level global minima and BOBD optimistic optima under `UpperOnlyConstraints` and slice
     attainment, equality of optimal values, and feasibility / sampled-optimality / exact-recovery
-    guarantees for hybrid sampled Algorithm 1 (`algo:BOBD`).
-  - **Neural Architecture Search (`eq:start_NAS`–`eq:end_NAS`)**: `NASBilevelProblem`, canonical
+    guarantees for hybrid sampled Algorithm 1.
+  - **Neural Architecture Search (Section 6.2, `main.tex:573-656`, Eqs. (42)–(44))**: `NASBilevelProblem`, canonical
     embedding into `BilevelProgram`, upper-projection surjectivity and inducible nonemptiness under
     training attainment, and optimal architecture existence for finite grid-search NAS.
 - **Worked Instances, Witnesses & Smooth Counterexamples (`Examples.lean`)**:
@@ -72,7 +74,6 @@ do not state mathematical propositions and lie outside formal proof scope.
 
 | File | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2511_03448.lean` | Root umbrella re-exporting all formalization modules |
 | `Papers/arxiv_2511_03448/Formulation.lean` | Section 2: bilevel formulations, choice functions, Theorems 1 & 2 |
 | `Papers/arxiv_2511_03448/Methods.lean` | Section 3: KKT, LP duality, value function, Savard–Gauvin descent, penalties |
 | `Papers/arxiv_2511_03448/Applications.lean` | Sections 4–6: MIBLP, multiobjective bilevel, BOBD & Algorithm 1, NAS |
@@ -94,7 +95,7 @@ together with smooth (`C^∞`) polynomial counterexamples on canonical Euclidean
 
 ---
 
-### 1. Theorem 1 (`\label{theo:optimistic}`, `main.tex` lines 215–217): Parametric Lower-Level MFCQ Scope
+### 1. Theorem 1 (`main.tex:215-217`): Parametric Lower-Level MFCQ Scope
 
 #### Source Statement
 Theorem 1 states:
@@ -130,9 +131,10 @@ and $y \in \Omega(x)$:
    competitor $y \in \Omega(x) \setminus \{y' : (x, y') \in \Phi\}$ can invalidate lower-level
    optimality at a limit point unless lower-level MFCQ also holds on $\Omega(x)$ outside $\Phi$.
    - **Counterexample (`Papers.arxiv_2511_03448.erratum_theo1_restricted_mfcq_counterexample`)**:
-     On `EuclideanBilevelProgram 1 1 4 2` with $F(x, y) = x_0$, $f(x, y) = -y_0$, coupled box
-     constraints $0 \le x_0 \le 1$, $0 \le y_0 \le 1$ defining $\Phi = [0, 1]^2$, and lower
-     constraints $-y_0 \le 0$ and $(y_0 - 1)(y_0 - 2)^2 + x_0^2 \le 0$, all functions are
+     On `EuclideanBilevelProgram 1 1 4 2` with $F(x, y) = x_0$, $f(x, y) = -y_0$, upper
+     constraints $0 \le x_0 \le 1$, $0 \le y_0 \le 1$ defining the box $[0, 1]^2$, and lower
+     constraints $-y_0 \le 0$ and $(y_0 - 1)(y_0 - 2)^2 + x_0^2 \le 0$ yielding
+     $\Phi = \{(x_0, y_0) \in [0, 1]^2 : (y_0 - 1)(y_0 - 2)^2 + x_0^2 \le 0\}$, all functions are
      $C^\infty$, $\Phi$ is nonempty and compact, $I$ is nonempty, and both `HasLowerMFCQ` and joint
      $(x, y)$-MFCQ hold at every point of $\Phi$, yet $2 \in \Omega(0)$ forces $\Psi(0) = \{2\}$
      outside $\Phi$, so $I$ has no point with $x_0 = 0$ and $\inf_I F = 0$ is not attained.
@@ -145,7 +147,7 @@ and $y \in \Omega(x)$:
 
 ---
 
-### 2. Theorem 2 (`\label{theo:pessimistic}`, `main.tex` lines 238–240): Coupled Upper Constraints and Nonempty Reaction Slices
+### 2. Theorem 2 (`main.tex:238-240`): Coupled Upper Constraints and Nonempty Reaction Slices
 
 #### Source Statement
 Theorem 2 states:

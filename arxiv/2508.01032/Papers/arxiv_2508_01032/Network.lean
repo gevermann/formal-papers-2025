@@ -41,7 +41,7 @@ functions, and the integrated routing polytope $S_{xy}$ from Sections 2 and 4 of
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -77,7 +77,7 @@ structure TimeWindowWeights where
 namespace TimeWindowWeights
 
 /-- Sum of risk-tolerance ratios `a_w / a_ℓ + a_w / a_u`. -/
-noncomputable def ratioSum (w : TimeWindowWeights) : ℝ :=
+@[expose] noncomputable def ratioSum (w : TimeWindowWeights) : ℝ :=
   w.aW / w.aL + w.aW / w.aU
 
 /-- Definitional unfolding of `TimeWindowWeights.ratioSum`. -/
@@ -107,7 +107,7 @@ section ArrivalAndCost
 
 /-- Arrival time `τ(y, t) = ∑ a, y a * t a` along route vector `y` and travel times
 `t : EuclideanSpace ℝ A`. -/
-def arrivalTime {A : Type*} [Fintype A] (y : A → ℝ) (t : EuclideanSpace ℝ A) : ℝ :=
+@[expose] def arrivalTime {A : Type*} [Fintype A] (y : A → ℝ) (t : EuclideanSpace ℝ A) : ℝ :=
   ∑ a : A, y a * t.ofLp a
 
 /-- Definitional unfolding of `arrivalTime`. -/
@@ -115,7 +115,7 @@ lemma arrivalTime_def {A : Type*} [Fintype A] (y : A → ℝ) (t : EuclideanSpac
     arrivalTime y t = ∑ a : A, y a * t.ofLp a := rfl
 
 /-- Arrival time `y ⬝ᵥ t` on plain coordinate vectors `y t : A → ℝ`. -/
-def arrivalTimeVec {A : Type*} [Fintype A] (y t : A → ℝ) : ℝ :=
+@[expose] def arrivalTimeVec {A : Type*} [Fintype A] (y t : A → ℝ) : ℝ :=
   ∑ a : A, y a * t a
 
 /-- Definitional unfolding of `arrivalTimeVec`. -/
@@ -162,7 +162,7 @@ theorem arrivalTime_nonneg {A : Type*} [Fintype A] {y : A → ℝ} {t : Euclidea
   sum_nonneg fun a _ ↦ mul_nonneg (hy a) (ht a)
 
 /-- Earliness hinge metric `h_ℓ(τ, ℓ) = max (ℓ - τ) 0`. -/
-def earliness (τ l : ℝ) : ℝ := max (l - τ) 0
+@[expose] def earliness (τ l : ℝ) : ℝ := max (l - τ) 0
 
 /-- Definitional unfolding of `earliness`. -/
 lemma earliness_def (τ l : ℝ) : earliness τ l = max (l - τ) 0 := rfl
@@ -183,7 +183,7 @@ theorem earliness_eq_zero_iff {τ l : ℝ} : earliness τ l = 0 ↔ l ≤ τ := 
   rw [earliness_def, max_eq_right_iff, sub_nonpos]
 
 /-- Tardiness hinge metric `h_u(τ, u) = max (τ - u) 0`. -/
-def tardiness (τ u : ℝ) : ℝ := max (τ - u) 0
+@[expose] def tardiness (τ u : ℝ) : ℝ := max (τ - u) 0
 
 /-- Definitional unfolding of `tardiness`. -/
 lemma tardiness_def (τ u : ℝ) : tardiness τ u = max (τ - u) 0 := rfl
@@ -204,7 +204,7 @@ theorem tardiness_eq_zero_iff {τ u : ℝ} : tardiness τ u = 0 ↔ τ ≤ u := 
   rw [tardiness_def, max_eq_right_iff, sub_nonpos]
 
 /-- Service time window cost `a_w * (u - ℓ) + a_ℓ * h_ℓ(ℓ) + a_u * h_u(u)`. -/
-def windowCost (aW aL aU : ℝ) (hL hU : ℝ → ℝ) (l u : ℝ) : ℝ :=
+@[expose] def windowCost (aW aL aU : ℝ) (hL hU : ℝ → ℝ) (l u : ℝ) : ℝ :=
   aW * (u - l) + aL * hL l + aU * hU u
 
 /-- Definitional unfolding of `windowCost`. -/
@@ -216,7 +216,7 @@ lemma windowCost_def (aW aL aU : ℝ) (hL hU : ℝ → ℝ) (l u : ℝ) :
     windowCost aW aL aU hL hU l u = aW * (u - l) + aL * hL l + aU * hU u := rfl
 
 /-- Feasibility of a service time window `[ℓ, u]`: `0 ≤ ℓ ∧ ℓ ≤ u`. -/
-def IsWindowFeasible (l u : ℝ) : Prop := 0 ≤ l ∧ l ≤ u
+@[expose] def IsWindowFeasible (l u : ℝ) : Prop := 0 ≤ l ∧ l ≤ u
 
 /-- Definitional unfolding of `IsWindowFeasible`. -/
 lemma isWindowFeasible_def (l u : ℝ) : IsWindowFeasible l u = (0 ≤ l ∧ l ≤ u) := rfl
@@ -244,7 +244,7 @@ section RoutePolytope
 /-- Membership in the feasible route polytope `S_{xy}` (`eq:routes`): binary arc selection
 `x ∈ {0, 1}^{|A|}`, nonnegative customer flow `y ≥ 0`, unit out-degree and in-degree constraints
 on `x`, single-unit depot-to-customer flow conservation for `y^k`, and coupling `y^k ≤ x`. -/
-def IsRouteFlow {V : Type*} [Fintype V] [DecidableEq V]
+@[expose] def IsRouteFlow {V : Type*} [Fintype V] [DecidableEq V]
     (D : Digraph V) [DecidableRel D.Adj] (depot : V)
     (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ) : Prop :=
   (∀ a, x a = 0 ∨ x a = 1) ∧
@@ -639,24 +639,24 @@ theorem y_mem_zero_one (h : IsRouteFlow D depot x y) (k : Customer depot) (a : N
 end IsRouteFlow
 
 /-- Arc indicator `x` associated with a vertex list `C`. -/
-def routeX_of_cycle {V : Type*} [DecidableEq V] {D : Digraph V}
+@[expose] def routeXOfCycle {V : Type*} [DecidableEq V] {D : Digraph V}
     (C : List V) (a : NetworkArc D) : ℝ :=
   if h : a.1.1 ∈ C then
     have hlen : 0 < C.length := lt_of_le_of_lt (Nat.zero_le _) (List.idxOf_lt_length_iff.mpr h)
     if a.1.2 = C[(C.idxOf a.1.1 + 1) % C.length]'(Nat.mod_lt _ hlen) then 1 else 0
   else 0
 
-/-- Definitional unfolding of `routeX_of_cycle`. -/
-lemma routeX_of_cycle_def {V : Type*} [DecidableEq V] {D : Digraph V}
+/-- Definitional unfolding of `routeXOfCycle`. -/
+lemma routeXOfCycle_def {V : Type*} [DecidableEq V] {D : Digraph V}
     (C : List V) (a : NetworkArc D) :
-    routeX_of_cycle C a =
+    routeXOfCycle C a =
       if h : a.1.1 ∈ C then
         have hlen : 0 < C.length := lt_of_le_of_lt (Nat.zero_le _) (List.idxOf_lt_length_iff.mpr h)
         if a.1.2 = C[(C.idxOf a.1.1 + 1) % C.length]'(Nat.mod_lt _ hlen) then 1 else 0
       else 0 := rfl
 
 /-- Customer path-prefix indicator `y^k` associated with a vertex list `C`. -/
-def routeY_of_cycle {V : Type*} [DecidableEq V] {D : Digraph V} {depot : V}
+@[expose] def routeYOfCycle {V : Type*} [DecidableEq V] {D : Digraph V} {depot : V}
     (C : List V) (k : Customer depot) (a : NetworkArc D) : ℝ :=
   if h : a.1.1 ∈ C then
     have hlen : 0 < C.length := lt_of_le_of_lt (Nat.zero_le _) (List.idxOf_lt_length_iff.mpr h)
@@ -664,10 +664,10 @@ def routeY_of_cycle {V : Type*} [DecidableEq V] {D : Digraph V} {depot : V}
         C.idxOf a.1.1 < C.idxOf k.1 then 1 else 0
   else 0
 
-/-- Definitional unfolding of `routeY_of_cycle`. -/
-lemma routeY_of_cycle_def {V : Type*} [DecidableEq V] {D : Digraph V} {depot : V}
+/-- Definitional unfolding of `routeYOfCycle`. -/
+lemma routeYOfCycle_def {V : Type*} [DecidableEq V] {D : Digraph V} {depot : V}
     (C : List V) (k : Customer depot) (a : NetworkArc D) :
-    routeY_of_cycle C k a =
+    routeYOfCycle C k a =
       if h : a.1.1 ∈ C then
         have hlen : 0 < C.length := lt_of_le_of_lt (Nat.zero_le _) (List.idxOf_lt_length_iff.mpr h)
         if a.1.2 = C[(C.idxOf a.1.1 + 1) % C.length]'(Nat.mod_lt _ hlen) ∧
@@ -704,24 +704,24 @@ private lemma permCycleList_next_eq {V : Type*} [Fintype V] [DecidableEq V]
       exact Function.iterate_minimalPeriod
     rw [← hv_eq, hstep]
 
-/-- Compatibility of `IsRouteFlow` with `routeX_of_cycle` on `permCycleList`. -/
+/-- Compatibility of `IsRouteFlow` with `routeXOfCycle` on `permCycleList`. -/
 theorem IsRouteFlow.x_eq_routeX_of_cycle {V : Type*} [Fintype V] [DecidableEq V]
     {D : Digraph V} [DecidableRel D.Adj] {depot : V}
     {x : NetworkArc D → ℝ} {y : Customer depot → NetworkArc D → ℝ}
     (h : IsRouteFlow D depot x y) (a : NetworkArc D) :
-    x a = routeX_of_cycle (Digraph.permCycleList h.oneFactorPerm depot) a := by
+    x a = routeXOfCycle (Digraph.permCycleList h.oneFactorPerm depot) a := by
   have ha_mem : a.1.1 ∈ Digraph.permCycleList h.oneFactorPerm depot := h.mem_permCycleList a.1.1
-  rw [h.x_eq_ite, routeX_of_cycle]
+  rw [h.x_eq_ite, routeXOfCycle]
   simp only [ha_mem, ↓reduceDIte, permCycleList_next_eq h a.1.1]
 
-/-- Compatibility of `IsRouteFlow` with `routeY_of_cycle` on `permCycleList`. -/
+/-- Compatibility of `IsRouteFlow` with `routeYOfCycle` on `permCycleList`. -/
 theorem IsRouteFlow.y_eq_routeY_of_cycle {V : Type*} [Fintype V] [DecidableEq V]
     {D : Digraph V} [DecidableRel D.Adj] {depot : V}
     {x : NetworkArc D → ℝ} {y : Customer depot → NetworkArc D → ℝ}
     (h : IsRouteFlow D depot x y) (k : Customer depot) (a : NetworkArc D) :
-    y k a = routeY_of_cycle (Digraph.permCycleList h.oneFactorPerm depot) k a := by
+    y k a = routeYOfCycle (Digraph.permCycleList h.oneFactorPerm depot) k a := by
   have ha_mem : a.1.1 ∈ Digraph.permCycleList h.oneFactorPerm depot := h.mem_permCycleList a.1.1
-  rw [h.y_eq_cycle_prefix_indicator k a, routeY_of_cycle]
+  rw [h.y_eq_cycle_prefix_indicator k a, routeYOfCycle]
   simp only [ha_mem, ↓reduceDIte, permCycleList_next_eq h a.1.1]
 
 private lemma pred_cycle_idx_succ {r n : ℕ} (hr : r < n) :
@@ -770,12 +770,12 @@ private noncomputable def cyclePerm {V : Type*} [Fintype V] [DecidableEq V]
         _ = v := hget_idx v }
 
 /-- Converse characterization: every Hamiltonian directed cycle `C` starting at `depot` produces
-a valid route flow `(routeX_of_cycle C, routeY_of_cycle C)` in `S_{xy}`. -/
+a valid route flow `(routeXOfCycle C, routeYOfCycle C)` in `S_{xy}`. -/
 theorem isRouteFlow_of_isDirectedCycle {V : Type*} [Fintype V] [DecidableEq V]
     {D : Digraph V} [DecidableRel D.Adj] {depot : V} {C : List V}
     (hC : D.IsDirectedCycle C) (hlen : C.length = Fintype.card V)
     (hhead : C.head? = some depot) :
-    IsRouteFlow D depot (routeX_of_cycle C) (routeY_of_cycle C) := by
+    IsRouteFlow D depot (routeXOfCycle C) (routeYOfCycle C) := by
   have hCpos : 0 < C.length := hC.isDirectedPath.length_pos
   let σ : Equiv.Perm V := cyclePerm C hC.nodup hlen hCpos
   have hmem : ∀ v : V, v ∈ C := fun v ↦ List.mem_toFinset.mp
@@ -802,12 +802,12 @@ theorem isRouteFlow_of_isDirectedCycle {V : Type*} [Fintype V] [DecidableEq V]
         rw [hget, h1, h2]; exact hC.adj_getLast_head
     rwa [hget_idx v] at hsucc
   have hX_simp : ∀ a : NetworkArc D,
-      routeX_of_cycle C a = if a.1.2 = σ a.1.1 then 1 else 0 := fun a ↦ by
-    simp [routeX_of_cycle, hmem a.1.1, σ, cyclePerm]
+      routeXOfCycle C a = if a.1.2 = σ a.1.1 then 1 else 0 := fun a ↦ by
+    simp [routeXOfCycle, hmem a.1.1, σ, cyclePerm]
   have hY_simp : ∀ (k : Customer depot) (a : NetworkArc D),
-      routeY_of_cycle C k a =
+      routeYOfCycle C k a =
         if a.1.2 = σ a.1.1 ∧ C.idxOf a.1.1 < C.idxOf k.1 then 1 else 0 := fun k a ↦ by
-    simp [routeY_of_cycle, hmem a.1.1, σ, cyclePerm]
+    simp [routeYOfCycle, hmem a.1.1, σ, cyclePerm]
   have hdepot0 : C.idxOf depot = 0 := by
     have h0 : C[0]'hCpos = depot := by
       have := (List.head?_eq_some_head hC.ne_nil).symm.trans hhead
@@ -894,7 +894,7 @@ theorem exists_isRouteFlow_completeDigraph_fin3 :
   have hC : (Digraph.completeDigraph (Fin 3)).IsDirectedCycle C := by
     refine ⟨List.cons_ne_nil _ _, by decide, ?_, trivial⟩
     simp [C, List.isChain_cons_cons, Digraph.completeDigraph]
-  exact ⟨routeX_of_cycle C, routeY_of_cycle C,
+  exact ⟨routeXOfCycle C, routeYOfCycle C,
     isRouteFlow_of_isDirectedCycle hC (by decide) rfl⟩
 
 /-- Non-tautology witness on `Fin 3`: `Digraph.emptyDigraph (Fin 3)` admits no route flow. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203, https://arxiv.org/abs/2501.18203. Original paper
+   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -39,7 +39,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Iterative Two-Stage (ITS) Algorithm, Subproblem MISOCPs, and Benchmarks
 
-Formalizes Section 4.2, Appendix A, and Appendix B of Chen, Li, Wang, and Ye (`arXiv:2501.18203`):
+Formalizes Section 4.2, Appendix A, and Appendix B of Chen, Li, Wang, and Ye (`arXiv:2501.18203v1`):
 
 - **Step 1 & Step 2 subproblems**: `IsStep1Optimal` (EW design), `IsStep2Optimal` (EW pricing),
   finiteness of feasible sets (`finite_designFeasible`, `finite_pricingFeasible`,
@@ -50,14 +50,16 @@ Formalizes Section 4.2, Appendix A, and Appendix B of Chen, Li, Wang, and Ye (`a
   objective-image cardinality (`itsIterate_stabilizes_within_card`), and block optimality within
   iteration (Proposition 4).
 - **Appendix A subproblem MISOCPs**: rotated SOC equivalence, Step 1 (`JDPEW'`), Step 2
-  (`JDPEW''`), and exact equivalence theorems under `HasTightConicDomain`.
+  (`JDPEW''`), and exact equivalence theorems under `HasValidDomain` + `∀ j, 0 ≤ RHat M j` and
+  (with tight cone equality `t_j * w_j = 1`) under `HasTightConicDomain`.
 - **Appendix B benchmarks**: `BM-1`–`BM-3` models and profit domination relative to `JDPEW`.
 - **Non-vacuity witness**: instantiates `itsIterate` and `BM-1`–`BM-3` on `sampleParams`.
 
 ## Source correspondence
 
-Corresponds to `IISE-Trans.tex`: Section 4.2,
-Appendix A, and Appendix B.
+Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203v1`): Section 4.2
+(`IISE-Trans.tex:481–555`), Appendix A (`IISE-Trans.tex:967–1080`), and Appendix B
+(`IISE-Trans.tex:1086–1196`).
 -/
 
 public section
@@ -157,7 +159,7 @@ theorem finite_designFeasible {𝒩 ℳ 𝒲 ℒ : Type*} [Fintype 𝒩] [Finite
     (M : JDPEWParams 𝒩 ℳ 𝒲 ℒ) :
     ({p : (𝒩 → ℳ → ℝ) × (𝒩 → ℝ) | IsDesignFeasible M p.1 p.2}).Finite :=
   (Set.finite_range (designOfBool (𝒩 := 𝒩) (ℳ := ℳ))).subset fun _ hp ↦
-    mem_range_designOfBool_of_feasible hp
+    mem_range_designOfBool_of_feasible (M := M) hp
 
 /-- The pricing feasible set of `JDPEW` is finite. -/
 theorem finite_pricingFeasible {𝒩 ℳ 𝒲 ℒ : Type*} [Finite 𝒩] [Fintype 𝒲] [Fintype ℒ]
@@ -660,6 +662,22 @@ private lemma lossObj_eq_sum_inv {𝒩 ℳ 𝒲 ℒ : Type*}
     exact Finset.sum_congr rfl fun i' _ ↦ by rw [hP i' j, prefWeight_def, bundlePrice_def]; ring
   rw [hden, lossGroupCoeff]; ring
 
+private lemma lossGroupCoeff_nonneg {𝒩 ℳ 𝒲 ℒ : Type*}
+    [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
+    {M : JDPEWParams 𝒩 ℳ 𝒲 ℒ} (hM : M.HasValidDomain) (hR : ∀ j, 0 ≤ RHat M j)
+    {X : 𝒩 → ℳ → ℝ} {Z : 𝒩 → ℒ → ℝ}
+    (hX : ∀ i j, IsBinary (X i j)) (hZ : ∀ i, IsSos1 (Z i)) (j : ℳ) :
+    0 ≤ lossGroupCoeff M X Z j := by
+  refine mul_nonneg (hM.lam_nonneg j) (add_nonneg (mul_nonneg (hM.u0_pos j).le (hR j))
+    (Finset.sum_nonneg fun i _ ↦ ?_))
+  have hpw := (prefWeight_bundlePrice_bounds hM (hZ i) j).1
+  rw [prefWeight_def, bundlePrice_def] at hpw
+  have hPmul : PHat M i j * discountFactor M Z i ≤ PHat M i j := by
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left
+      (discountFactor_mem_Icc hM (hZ i)).2 (PHat_nonneg hM i j)
+  have hRm := sub_le_RHat M i j
+  exact mul_nonneg (mul_nonneg (by linarith) (by linarith)) (hX i j).nonneg
+
 private lemma lossObj_le_weighted_t {𝒩 ℳ 𝒲 ℒ : Type*}
     [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
     {M : JDPEWParams 𝒩 ℳ 𝒲 ℒ} (hM : M.HasTightConicDomain)
@@ -671,6 +689,18 @@ private lemma lossObj_le_weighted_t {𝒩 ℳ 𝒲 ℒ : Type*}
   gcongr with j _
   · exact (lossGroupCoeff_pos hM hX hZ j).le
   · exact (div_le_iff₀ (choiceDenom_pos hM.toHasValidDomain hX hZ hP j)).mpr (hhyp j)
+
+private lemma lossObj_le_weighted_t_of_RHat_nonneg {𝒩 ℳ 𝒲 ℒ : Type*}
+    [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
+    {M : JDPEWParams 𝒩 ℳ 𝒲 ℒ} (hM : M.HasValidDomain) (hR : ∀ j, 0 ≤ RHat M j)
+    {X : 𝒩 → ℳ → ℝ} {y : 𝒩 → ℝ} {Z : 𝒩 → ℒ → ℝ} {P : 𝒩 → ℳ → ℝ} {t : ℳ → ℝ}
+    (hX : ∀ i j, IsBinary (X i j)) (hZ : ∀ i, IsSos1 (Z i))
+    (hP : ∀ i j, P i j = bundlePrice M Z i j) (hhyp : ∀ j, 1 ≤ t j * choiceDenom M P X j) :
+    jdpewLossObj M X y Z ≤ misocpWeightedT M X y Z t := by
+  rw [lossObj_eq_sum_inv M hP, misocpWeightedT, misocpWeightedT]
+  gcongr with j _
+  · exact lossGroupCoeff_nonneg hM hR hX hZ j
+  · exact (div_le_iff₀ (choiceDenom_pos hM hX hZ hP j)).mpr (hhyp j)
 
 private lemma tight_of_weighted_t_eq_lossObj {𝒩 ℳ 𝒲 ℒ : Type*}
     [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
@@ -914,6 +944,63 @@ theorem step1_optimal_iff_exists_step1MISOCP_optimal {𝒩 ℳ 𝒲 ℒ : Type*}
     jdpewObj_eq_const_sub_loss hM.toHasValidDomain (isJDPEWFeasible_iff.mpr ⟨hopt.1, hP⟩)] at hobj
   linarith
 
+private lemma step1MISOCP_feasible_ge_loss_of_RHat_nonneg {𝒩 ℳ 𝒲 ℒ : Type*}
+    [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
+    {M : JDPEWParams 𝒩 ℳ 𝒲 ℒ} (hM : M.HasValidDomain) (hR : ∀ j, 0 ≤ RHat M j)
+    {Zstar : 𝒩 → ℒ → ℝ} {Pstar : 𝒩 → ℳ → ℝ} (hP : IsPricingFeasible M Zstar Pstar)
+    {X : 𝒩 → ℳ → ℝ} {y : 𝒩 → ℝ} {t w : ℳ → ℝ} {g : 𝒩 → ℳ → ℝ}
+    (hf : IsStep1MISOCPFeasible M Zstar X y t w g) :
+    jdpewLossObj M X y Zstar ≤ step1MISOCPObj M Zstar y t g := by
+  have hf' := isStep1MISOCPFeasible_iff.mp hf
+  have hD := isDesignFeasible_iff.mp hf'.1
+  have hP' := isPricingFeasible_iff.mp hP
+  have hg : ∀ i j, g i j = X i j * t j := fun i j ↦
+    bilinearMcCormick_eq_mul_of_isBinary (hD.2.2.2 i j) (hf'.2.2.2.1 i j)
+  have hhyp : ∀ j, 1 ≤ t j * choiceDenom M Pstar X j := fun j ↦ by
+    rw [choiceDenom_eq_expanded M hP'.2.2.1 j, ← hf'.2.2.1 j]; exact hf'.2.1 j
+  rw [step1MISOCPObj_eq_weighted_t M (X := X) (y := y) hP'.1 hg]
+  exact lossObj_le_weighted_t_of_RHat_nonneg hM hR hD.2.2.2 hP'.1 hP'.2.2.1 hhyp
+
+/-- Sharp Step 1 MISOCP optimality implication under `HasValidDomain` and `∀ j, 0 ≤ RHat M j`. -/
+theorem step1MISOCP_optimal_implies_step1_optimal_of_RHat_nonneg {𝒩 ℳ 𝒲 ℒ : Type*}
+    [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
+    {M : JDPEWParams 𝒩 ℳ 𝒲 ℒ} (hM : M.HasValidDomain) (hR : ∀ j, 0 ≤ RHat M j)
+    {Zstar : 𝒩 → ℒ → ℝ} {Pstar : 𝒩 → ℳ → ℝ} (hP : IsPricingFeasible M Zstar Pstar)
+    {X : 𝒩 → ℳ → ℝ} {y : 𝒩 → ℝ} {t w : ℳ → ℝ} {g : 𝒩 → ℳ → ℝ}
+    (hopt : IsStep1MISOCPOptimal M Zstar X y t w g) :
+    IsStep1Optimal M Pstar X y := by
+  have hD := (isStep1MISOCPFeasible_iff.mp hopt.1).1
+  obtain ⟨t₀, w₀, g₀, hf₀, heq₀⟩ := step1MISOCP_lift_feasible hM hP hD
+  have hval_eq : step1MISOCPObj M Zstar y t g = jdpewLossObj M X y Zstar :=
+    le_antisymm (heq₀ ▸ hopt.2 X y t₀ w₀ g₀ hf₀)
+      (step1MISOCP_feasible_ge_loss_of_RHat_nonneg hM hR hP hopt.1)
+  refine isStep1Optimal_iff.mpr ⟨hD, fun X' y' hD' ↦ ?_⟩
+  obtain ⟨t', w', g', hf', heq'⟩ := step1MISOCP_lift_feasible hM hP hD'
+  have hloss : jdpewLossObj M X y Zstar ≤ jdpewLossObj M X' y' Zstar := by
+    rw [← hval_eq, ← heq']; exact hopt.2 X' y' t' w' g' hf'
+  rw [jdpewObj_eq_const_sub_loss hM (isJDPEWFeasible_iff.mpr ⟨hD', hP⟩),
+    jdpewObj_eq_const_sub_loss hM (isJDPEWFeasible_iff.mpr ⟨hD, hP⟩)]
+  linarith
+
+/-- Sharp iff characterization of Step 1 optimality via the Step 1 MISOCP (`JDPEW'`) under
+`HasValidDomain` and `∀ j, 0 ≤ RHat M j`. -/
+theorem step1_optimal_iff_exists_step1MISOCP_optimal_of_RHat_nonneg {𝒩 ℳ 𝒲 ℒ : Type*}
+    [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
+    {M : JDPEWParams 𝒩 ℳ 𝒲 ℒ} (hM : M.HasValidDomain) (hR : ∀ j, 0 ≤ RHat M j)
+    {Zstar : 𝒩 → ℒ → ℝ} {Pstar : 𝒩 → ℳ → ℝ} (hP : IsPricingFeasible M Zstar Pstar)
+    {X : 𝒩 → ℳ → ℝ} {y : 𝒩 → ℝ} :
+    IsStep1Optimal M Pstar X y ↔ ∃ t w g, IsStep1MISOCPOptimal M Zstar X y t w g := by
+  refine ⟨fun hopt ↦ ?_, fun ⟨_, _, _, hopt⟩ ↦
+    step1MISOCP_optimal_implies_step1_optimal_of_RHat_nonneg hM hR hP hopt⟩
+  obtain ⟨t, w, g, hf, heq⟩ := step1MISOCP_lift_feasible hM hP hopt.1
+  refine ⟨t, w, g, isStep1MISOCPOptimal_iff.mpr ⟨hf, fun X' y' t' w' g' hf' ↦ ?_⟩⟩
+  have hle' := step1MISOCP_feasible_ge_loss_of_RHat_nonneg hM hR hP hf'
+  have hobj := hopt.2 X' y' (isStep1MISOCPFeasible_iff.mp hf').1
+  rw [jdpewObj_eq_const_sub_loss hM
+      (isJDPEWFeasible_iff.mpr ⟨(isStep1MISOCPFeasible_iff.mp hf').1, hP⟩),
+    jdpewObj_eq_const_sub_loss hM (isJDPEWFeasible_iff.mpr ⟨hopt.1, hP⟩)] at hobj
+  linarith
+
 /-- Objective of the Step 2 MISOCP reformulation (`JDPEW''`) in Appendix A.2. -/
 noncomputable def step2MISOCPObj {𝒩 ℳ 𝒲 ℒ : Type*}
     [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
@@ -1105,6 +1192,63 @@ theorem step2_optimal_iff_exists_step2MISOCP_optimal {𝒩 ℳ 𝒲 ℒ : Type*}
   rw [jdpewObj_eq_const_sub_loss hM.toHasValidDomain
       (isJDPEWFeasible_iff.mpr ⟨hD, (isStep2MISOCPFeasible_iff.mp hf').1⟩),
     jdpewObj_eq_const_sub_loss hM.toHasValidDomain (isJDPEWFeasible_iff.mpr ⟨hD, hopt.1⟩)] at hobj
+  linarith
+
+private lemma step2MISOCP_feasible_ge_loss_of_RHat_nonneg {𝒩 ℳ 𝒲 ℒ : Type*}
+    [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
+    {M : JDPEWParams 𝒩 ℳ 𝒲 ℒ} (hM : M.HasValidDomain) (hR : ∀ j, 0 ≤ RHat M j)
+    {Xstar : 𝒩 → ℳ → ℝ} {ystar : 𝒩 → ℝ} (hD : IsDesignFeasible M Xstar ystar)
+    {Z : 𝒩 → ℒ → ℝ} {P : 𝒩 → ℳ → ℝ} {t w : ℳ → ℝ} {g : 𝒩 → ℳ → ℒ → ℝ}
+    (hf : IsStep2MISOCPFeasible M Xstar Z P t w g) :
+    jdpewLossObj M Xstar ystar Z ≤ step2MISOCPObj M Xstar ystar t g := by
+  have hf' := isStep2MISOCPFeasible_iff.mp hf
+  have hD' := isDesignFeasible_iff.mp hD
+  have hP := isPricingFeasible_iff.mp hf'.1
+  have hg : ∀ i j h, g i j h = Z i h * t j := fun i j h ↦
+    bilinearMcCormick_eq_mul_of_isBinary (((isSos1_iff _).mp (hP.1 i)).1 h) (hf'.2.2.2.1 i j h)
+  have hhyp : ∀ j, 1 ≤ t j * choiceDenom M P Xstar j := fun j ↦ by
+    rw [choiceDenom_eq_expanded M hP.2.2.1 j, ← hf'.2.2.1 j]; exact hf'.2.1 j
+  rw [step2MISOCPObj_eq_weighted_t M (Xstar := Xstar) (ystar := ystar) hP.1 hg]
+  exact lossObj_le_weighted_t_of_RHat_nonneg hM hR hD'.2.2.2 hP.1 hP.2.2.1 hhyp
+
+/-- Sharp Step 2 MISOCP optimality implication under `HasValidDomain` and `∀ j, 0 ≤ RHat M j`. -/
+theorem step2MISOCP_optimal_implies_step2_optimal_of_RHat_nonneg {𝒩 ℳ 𝒲 ℒ : Type*}
+    [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
+    {M : JDPEWParams 𝒩 ℳ 𝒲 ℒ} (hM : M.HasValidDomain) (hR : ∀ j, 0 ≤ RHat M j)
+    {Xstar : 𝒩 → ℳ → ℝ} {ystar : 𝒩 → ℝ} (hD : IsDesignFeasible M Xstar ystar)
+    {Z : 𝒩 → ℒ → ℝ} {P : 𝒩 → ℳ → ℝ} {t w : ℳ → ℝ} {g : 𝒩 → ℳ → ℒ → ℝ}
+    (hopt : IsStep2MISOCPOptimal M Xstar ystar Z P t w g) :
+    IsStep2Optimal M Xstar ystar Z P := by
+  have hP := (isStep2MISOCPFeasible_iff.mp hopt.1).1
+  obtain ⟨t₀, w₀, g₀, hf₀, heq₀⟩ := step2MISOCP_lift_feasible hM hD hP
+  have hval_eq : step2MISOCPObj M Xstar ystar t g = jdpewLossObj M Xstar ystar Z :=
+    le_antisymm (heq₀ ▸ hopt.2 Z P t₀ w₀ g₀ hf₀)
+      (step2MISOCP_feasible_ge_loss_of_RHat_nonneg hM hR hD hopt.1)
+  refine isStep2Optimal_iff.mpr ⟨hP, fun Z' P' hP' ↦ ?_⟩
+  obtain ⟨t', w', g', hf', heq'⟩ := step2MISOCP_lift_feasible hM hD hP'
+  have hloss : jdpewLossObj M Xstar ystar Z ≤ jdpewLossObj M Xstar ystar Z' := by
+    rw [← hval_eq, ← heq']; exact hopt.2 Z' P' t' w' g' hf'
+  rw [jdpewObj_eq_const_sub_loss hM (isJDPEWFeasible_iff.mpr ⟨hD, hP'⟩),
+    jdpewObj_eq_const_sub_loss hM (isJDPEWFeasible_iff.mpr ⟨hD, hP⟩)]
+  linarith
+
+/-- Sharp iff characterization of Step 2 optimality via the Step 2 MISOCP (`JDPEW''`) under
+`HasValidDomain` and `∀ j, 0 ≤ RHat M j`. -/
+theorem step2_optimal_iff_exists_step2MISOCP_optimal_of_RHat_nonneg {𝒩 ℳ 𝒲 ℒ : Type*}
+    [Fintype 𝒩] [Nonempty 𝒩] [Fintype ℳ] [Fintype 𝒲] [Fintype ℒ]
+    {M : JDPEWParams 𝒩 ℳ 𝒲 ℒ} (hM : M.HasValidDomain) (hR : ∀ j, 0 ≤ RHat M j)
+    {Xstar : 𝒩 → ℳ → ℝ} {ystar : 𝒩 → ℝ} (hD : IsDesignFeasible M Xstar ystar)
+    {Z : 𝒩 → ℒ → ℝ} {P : 𝒩 → ℳ → ℝ} :
+    IsStep2Optimal M Xstar ystar Z P ↔ ∃ t w g, IsStep2MISOCPOptimal M Xstar ystar Z P t w g := by
+  refine ⟨fun hopt ↦ ?_, fun ⟨_, _, _, hopt⟩ ↦
+    step2MISOCP_optimal_implies_step2_optimal_of_RHat_nonneg hM hR hD hopt⟩
+  obtain ⟨t, w, g, hf, heq⟩ := step2MISOCP_lift_feasible hM hD hopt.1
+  refine ⟨t, w, g, isStep2MISOCPOptimal_iff.mpr ⟨hf, fun Z' P' t' w' g' hf' ↦ ?_⟩⟩
+  have hle' := step2MISOCP_feasible_ge_loss_of_RHat_nonneg hM hR hD hf'
+  have hobj := hopt.2 Z' P' (isStep2MISOCPFeasible_iff.mp hf').1
+  rw [jdpewObj_eq_const_sub_loss hM
+      (isJDPEWFeasible_iff.mpr ⟨hD, (isStep2MISOCPFeasible_iff.mp hf').1⟩),
+    jdpewObj_eq_const_sub_loss hM (isJDPEWFeasible_iff.mpr ⟨hD, hopt.1⟩)] at hobj
   linarith
 
 end AppendixAMISOCP

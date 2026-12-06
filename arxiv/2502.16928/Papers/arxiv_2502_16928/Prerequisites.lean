@@ -11,18 +11,21 @@ module
 -/
 
 public import PaperLib.Algebra.LinearRecurrence.Basic
+public import Mathlib.Algebra.Polynomial.Reverse
 public import Mathlib.Analysis.Analytic.OfScalars
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Rat.Floor
+public import Mathlib.RingTheory.PowerSeries.Basic
 
 import PaperLib.Algebra.LinearRecurrence.Lucas
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Technical Preparations for Modular Representations of C-Recursive Sequences
 
-This module formalizes Section 2 (`\label{SectionPrerequisites}`) of Mihai Prunescu and
+This module formalizes Section 2 (`main.tex:128–195`) of Mihai Prunescu and
 Joseph M. Shunia, *On modular representations of C-recursive integer sequences*
 (`arXiv:2502.16928v1`), under standard Lean axioms.
 
@@ -59,8 +62,11 @@ We establish:
   `Papers.arxiv_2502_16928.nat_eq_floor_mul_genFunEval_emod_of_ge_of_tail_lt_one`:
   monotonicity of the extraction base from `c` to `d ≥ c`.
 * `Papers.arxiv_2502_16928.corBiggerBaseCounterexample`,
-  `Papers.arxiv_2502_16928.corBiggerBaseCounterexample_spec`: positive C-finite sequence whose
-  extraction formula holds at `c = 3` for all `n ≥ 1` (`m = 1`) yet fails at `d = 4, n = 1`.
+  `Papers.arxiv_2502_16928.corBiggerBaseCounterexample_spec`,
+  `Papers.arxiv_2502_16928.corBiggerBaseCounterexample_genFun`,
+  `Papers.arxiv_2502_16928.theoApplication_single_base_counterexample`: concrete C-finite
+  counterexamples showing the failure of `m = 1` base monotonicity and bare single-base div-mod
+  hypotheses.
 * `Papers.arxiv_2502_16928.neg_floor_neg_div_eq_floor_div_add_one`,
   `Papers.arxiv_2502_16928.neg_ediv_neg_eq_ediv_add_one`,
   `Papers.arxiv_2502_16928.natCast_mul_emod_eq_of_lt`,
@@ -73,24 +79,25 @@ We establish:
 
 ## Source correspondence
 
-* `\label{LemmaGeneralInequality}` (Lemma 2.1): `exists_norm_lt_pow_succ_of_isCFinite`,
+* Lemma 2.1 (`main.tex:133–134`): `exists_norm_lt_pow_succ_of_isCFinite`,
   `exists_abs_lt_pow_succ_of_isCFinite_int`, `exists_lt_pow_succ_of_isCFinite_nat`.
-* `\label{ThmExtraction1}` (Theorem 2.1): `nat_eq_floor_mul_genFunEval_emod_of_lt_pow_sub_two`,
+* Theorem 2.1 (`main.tex:136–138`): `nat_eq_floor_mul_genFunEval_emod_of_lt_pow_sub_two`,
   `nat_eq_floor_mul_genFunEval_emod_of_lt_rpow_div_three`.
-* `\label{CorBiggerBase}` (Corollary 2.1): `nat_eq_floor_mul_genFunEval_emod_of_ge`,
+* Corollary 2.1 (`main.tex:142–144`): `nat_eq_floor_mul_genFunEval_emod_of_ge`,
   `nat_eq_floor_mul_genFunEval_emod_of_ge_one`,
   `nat_eq_floor_mul_genFunEval_emod_of_ge_of_tail_lt_one`, `corBiggerBaseCounterexample`,
-  `corBiggerBaseCounterexample_spec`.
-* `\label{lemma1}` (Lemma 2.2): `neg_floor_neg_div_eq_floor_div_add_one`,
+  `corBiggerBaseCounterexample_spec`, `corBiggerBaseCounterexample_genFun`,
+  `theoApplication_single_base_counterexample`.
+* Lemma 2.2 (`main.tex:148–150`): `neg_floor_neg_div_eq_floor_div_add_one`,
   `neg_ediv_neg_eq_ediv_add_one`.
-* `\label{lemma2}` (Lemma 2.3): `natCast_mul_emod_eq_of_lt`, `nat_mul_mod_eq_of_lt`.
-* `\label{lemma3}` (Lemma 2.4): `add_one_emod_eq_of_not_modEq_sub_one`.
-* `\label{LemmaMain}` (Lemma 2.5): `emod_emod_eq_abs_mul_of_neg`,
+* Lemma 2.3 (`main.tex:151–153`): `natCast_mul_emod_eq_of_lt`, `nat_mul_mod_eq_of_lt`.
+* Lemma 2.4 (`main.tex:154–156`): `add_one_emod_eq_of_not_modEq_sub_one`.
+* Lemma 2.5 (`main.tex:160–172`): `emod_emod_eq_abs_mul_of_neg`,
   `neg_emod_emod_eq_mul_one_add_of_pos`.
 
 ## Notes on Corollary 2.1
 
-* Corollary 2.1 (`\label{CorBiggerBase}`, `arXiv:2502.16928v1`, Section 2) states without
+* Corollary 2.1 (`main.tex:142–144`, `arXiv:2502.16928v1`, Section 2) states without
   qualification on `m` that if `t(n) = ⌊c^(n^2) f(c^(-n))⌋ mod c^n` holds for all `n ≥ m`, then it
   also holds for every `d ≥ c` and all `n ≥ m`. For `m ≥ 2` (`c ≥ 2`, `c^(-m) < R`), this holds
   unconditionally (`nat_eq_floor_mul_genFunEval_emod_of_ge`), because the `mod c^k` bounds force
@@ -926,6 +933,77 @@ theorem corBiggerBaseCounterexample_spec :
     decide
   exact ⟨hcfin, hpos, hR3, hrep3, hR4, hfail4⟩
 
+/-- Generating-function verification for `corBiggerBaseCounterexample`: setting `A = 3 - X`,
+`B = 1 - X - X ^ 2`, and `d = 2`, all Section 1 standing assumptions hold (`0 < A.coeff 0`,
+`0 < B.coeff 0`, `A.degree < 2`, `B.degree = 2`, `(reflect 2 B).coeff 0 ≠ 0`, and
+`(B : PowerSeries ℤ) * PowerSeries.mk (corBiggerBaseCounterexample ·) = (A : PowerSeries ℤ)`). -/
+theorem corBiggerBaseCounterexample_genFun :
+    let A : Polynomial ℤ := 3 - Polynomial.X
+    let B : Polynomial ℤ := 1 - Polynomial.X - Polynomial.X ^ 2
+    0 < A.coeff 0 ∧ 0 < B.coeff 0 ∧
+      A.degree < (2 : WithBot ℕ) ∧ B.degree = (2 : WithBot ℕ) ∧
+      (Polynomial.reflect 2 B).coeff 0 ≠ 0 ∧
+      (B : PowerSeries ℤ) * PowerSeries.mk (fun n ↦ (corBiggerBaseCounterexample n : ℤ)) =
+        (A : PowerSeries ℤ) := by
+  dsimp only
+  set A : Polynomial ℤ := 3 - Polynomial.X
+  set B : Polynomial ℤ := 1 - Polynomial.X - Polynomial.X ^ 2
+  have hA0 : 0 < A.coeff 0 := by simp [A]
+  have hB0 : 0 < B.coeff 0 := by simp [B]
+  have hAdeg : A.degree < (2 : WithBot ℕ) := by
+    refine (Polynomial.degree_sub_le _ _).trans_lt (max_lt ?_ ?_)
+    · exact Polynomial.degree_C_le.trans_lt (by decide)
+    · rw [Polynomial.degree_X]; decide
+  have hB_nat : B.natDegree ≤ 2 := by
+    rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
+    intro k hk
+    simp only [B, Polynomial.coeff_sub, Polynomial.coeff_one, Polynomial.coeff_X,
+      Polynomial.coeff_X_pow]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+    norm_num
+  have hB2 : B.coeff 2 = -1 := by
+    simp [B, Polynomial.coeff_one, Polynomial.coeff_X, Polynomial.coeff_X_pow]
+  have hBdeg : B.degree = (2 : WithBot ℕ) :=
+    le_antisymm (Polynomial.degree_le_natDegree.trans (WithBot.coe_le_coe.mpr hB_nat))
+      (Polynomial.le_degree_of_ne_zero (by rw [hB2]; decide))
+  have hα : (Polynomial.reflect 2 B).coeff 0 ≠ 0 := by
+    rw [Polynomial.coeff_reflect, Polynomial.revAt_zero, hB2]
+    decide
+  have hgen :
+      (B : PowerSeries ℤ) * PowerSeries.mk (fun n ↦ (corBiggerBaseCounterexample n : ℤ)) =
+        (A : PowerSeries ℤ) := by
+    ext n
+    rw [Polynomial.coeff_coe, PowerSeries.coeff_mul]
+    rcases n with _ | _ | k
+    · simp [A, B, corBiggerBaseCounterexample_zero]
+    · rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+      simp [A, B, Finset.sum_range_succ, corBiggerBaseCounterexample_zero,
+        corBiggerBaseCounterexample_one]
+    · rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+      simp only [Polynomial.coeff_coe, PowerSeries.coeff_mk]
+      rw [Finset.sum_range_succ', Finset.sum_range_succ', Finset.sum_range_succ']
+      have hhi : ∑ x ∈ Finset.range k,
+          B.coeff (x + 1 + 1 + 1) * (corBiggerBaseCounterexample (k + 2 - (x + 1 + 1 + 1)) : ℤ) =
+          0 := by
+        refine Finset.sum_eq_zero fun x hx ↦ ?_
+        have hB0' : B.coeff (x + 1 + 1 + 1) = 0 := by
+          simp only [B, Polynomial.coeff_sub, Polynomial.coeff_one, Polynomial.coeff_X,
+            Polynomial.coeff_X_pow]
+          rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+          norm_num
+        rw [hB0', zero_mul]
+      have hB0' : B.coeff 0 = 1 := by simp [B]
+      have hB1' : B.coeff 1 = -1 := by simp [B, Polynomial.coeff_one, Polynomial.coeff_X]
+      have hA_coeff : A.coeff (k + 2) = 0 :=
+        Polynomial.coeff_eq_zero_of_degree_lt
+          (hAdeg.trans_le (WithBot.coe_le_coe.mpr (show 2 ≤ k + 2 by omega)))
+      rw [hhi, zero_add, hB0', hB1', hB2, hA_coeff, show k + 2 - 0 = k + 2 by omega,
+        show k + 2 - 1 = k + 1 by omega, show k + 2 - 2 = k by omega,
+        corBiggerBaseCounterexample_add_two]
+      push_cast
+      ring
+  exact ⟨hA0, hB0, hAdeg, hBdeg, hα, hgen⟩
+
 /-! ### 5. Modular arithmetic identities and the mod-mod reduction -/
 
 private lemma floor_rat_div_eq_ediv (x : ℤ) {B : ℤ} (hB : 0 < B) :
@@ -1113,5 +1191,167 @@ theorem neg_emod_emod_eq_mul_one_add_of_pos {A B C a : ℤ} (hA : 0 < A) (hB : 0
   have hrhs_nonneg : 0 ≤ a * (1 + q % C) := mul_nonneg ha.le (by omega)
   have hrhs_lt : a * (1 + q % C) < C := by linarith
   exact Int.emod_eq_of_lt hrhs_nonneg hrhs_lt
+
+/-- Insufficiency of a bare single-base `m = 1` div-mod assumption without tying `A, B` to `t` via
+its rational generating function (or assuming eventual div-mod): there exist a nonzero C-finite
+`t : ℕ → ℕ` and `A = 3 + X, B = 1 - 3*X + 2*X^2` (`α₂ = 2 > 0`) satisfying the div-mod formula at
+`c = 3` for all `n ≥ 1`, yet failing the `mod-mod` formula for every `e ≥ 2`. -/
+theorem theoApplication_single_base_counterexample :
+    let A_tilde : Polynomial ℤ := Polynomial.reflect 2 (3 + Polynomial.X)
+    let B_tilde : Polynomial ℤ := Polynomial.reflect 2 (1 - 3 * Polynomial.X + 2 * Polynomial.X ^ 2)
+    ∃ t : ℕ → ℕ, t ≠ 0 ∧ LinearRecurrence.IsCFinite (fun n ↦ (t n : ℂ)) ∧
+      0 < A_tilde.leadingCoeff ∧ 0 < B_tilde.leadingCoeff ∧ B_tilde.coeff 0 = 2 ∧
+      (∀ n : ℕ, 1 ≤ n → (t n : ℤ) =
+        ⌊(((3 : ℤ) ^ (n ^ 2) * A_tilde.eval ((3 : ℤ) ^ n) : ℤ) : ℚ) /
+          ((B_tilde.eval ((3 : ℤ) ^ n) : ℤ) : ℚ)⌋ % (3 : ℤ) ^ n) ∧
+      ¬ ∃ e : ℕ, 2 ≤ e ∧ ∀ n : ℕ, 1 ≤ n → (t n : ℚ) =
+        -1 + (1 / 2 : ℚ) * ((((-(e : ℤ) ^ (n ^ 2) * A_tilde.eval ((e : ℤ) ^ n)) %
+            B_tilde.eval ((e : ℤ) ^ n)) % (e : ℤ) ^ n : ℤ) : ℚ) := by
+  dsimp only
+  let t : ℕ → ℕ := fun n ↦ if n < 7 then
+    (((3 : ℤ) ^ (n ^ 2) * (3 * (3 : ℤ) ^ (2 * n) + (3 : ℤ) ^ n)) /
+      ((3 : ℤ) ^ (2 * n) - 3 * (3 : ℤ) ^ n + 2) % (3 : ℤ) ^ n).toNat else 7 * 2 ^ n - 4
+  have hreflA : Polynomial.reflect 2 (3 + Polynomial.X : Polynomial ℤ) =
+      3 * Polynomial.X ^ 2 + Polynomial.X := by
+    have h1 : Polynomial.reflect 2 (Polynomial.C (3 : ℤ) * Polynomial.X ^ 0) =
+        Polynomial.C (3 : ℤ) * Polynomial.X ^ 2 := by
+      simpa using (Polynomial.reflect_C_mul_X_pow 2 0 (c := (3 : ℤ)))
+    have h2 : Polynomial.reflect 2 (Polynomial.X : Polynomial ℤ) = Polynomial.X := by
+      simpa using (Polynomial.reflect_monomial 2 1 (R := ℤ))
+    have hsum : (3 + Polynomial.X : Polynomial ℤ) =
+        Polynomial.C (3 : ℤ) * Polynomial.X ^ 0 + Polynomial.X := by simp
+    rw [hsum, Polynomial.reflect_add, h1, h2]
+    simp
+  have hreflB : Polynomial.reflect 2 (1 - 3 * Polynomial.X + 2 * Polynomial.X ^ 2 : Polynomial ℤ) =
+      Polynomial.X ^ 2 - 3 * Polynomial.X + 2 := by
+    have h1 : Polynomial.reflect 2 (1 : Polynomial ℤ) = Polynomial.X ^ 2 := Polynomial.reflect_one 2
+    have h2 : Polynomial.reflect 2 (Polynomial.C (-3 : ℤ) * Polynomial.X) =
+        Polynomial.C (-3 : ℤ) * Polynomial.X := by
+      simpa using (Polynomial.reflect_C_mul_X_pow 2 1 (c := (-3 : ℤ)))
+    have h3 : Polynomial.reflect 2 (Polynomial.C (2 : ℤ) * Polynomial.X ^ 2) =
+        Polynomial.C (2 : ℤ) := by
+      simpa using (Polynomial.reflect_C_mul_X_pow 2 2 (c := (2 : ℤ)))
+    have hsum : (1 - 3 * Polynomial.X + 2 * Polynomial.X ^ 2 : Polynomial ℤ) =
+        1 + Polynomial.C (-3 : ℤ) * Polynomial.X + Polynomial.C (2 : ℤ) * Polynomial.X ^ 2 := by
+      simp [map_neg, map_ofNat]; ring
+    rw [hsum, Polynomial.reflect_add, Polynomial.reflect_add, h1, h2, h3]
+    simp; ring
+  refine ⟨t, fun h ↦ by have := congrFun h 2; norm_num [t] at this, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [LinearRecurrence.isCFinite_iff]
+    refine ⟨⟨9, fun i ↦ if i.1 = 7 then -2 else if i.1 = 8 then 3 else 0⟩, fun m ↦ ?_⟩
+    simp only [Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ]; norm_num
+    have h7 : 4 ≤ 7 * 2 ^ (m + 7) := by
+      have : 1 ≤ 2 ^ (m + 7) := Nat.one_le_pow _ 2 (by decide); omega
+    have h8 : 4 ≤ 7 * 2 ^ (m + 8) := by
+      have : 1 ≤ 2 ^ (m + 8) := Nat.one_le_pow _ 2 (by decide); omega
+    have h9 : 4 ≤ 7 * 2 ^ (m + 9) := by
+      have : 1 ≤ 2 ^ (m + 9) := Nat.one_le_pow _ 2 (by decide); omega
+    simp only [t, ite_eq_right (by omega : ¬ m + 7 < 7), ite_eq_right (by omega : ¬ m + 8 < 7),
+      ite_eq_right (by omega : ¬ m + 9 < 7)]
+    rw [Nat.cast_sub h7, Nat.cast_sub h8, Nat.cast_sub h9]; push_cast
+    rw [show m + 9 = (m + 7) + 2 by omega, show m + 8 = (m + 7) + 1 by omega]; ring
+  · rw [hreflA, Polynomial.leadingCoeff,
+      show (3 * Polynomial.X ^ 2 + Polynomial.X : Polynomial ℤ).natDegree = 2 by compute_degree!]
+    simp [Polynomial.coeff_X]
+  · rw [hreflB, Polynomial.leadingCoeff,
+      show (Polynomial.X ^ 2 - 3 * Polynomial.X + 2 : Polynomial ℤ).natDegree = 2 by
+        compute_degree!]
+    simp [Polynomial.coeff_X]
+  · rw [hreflB]; simp
+  · intro n hn; rw [hreflA, hreflB]
+    have hBpos : 0 < (3 : ℤ) ^ (2 * n) - 3 * (3 : ℤ) ^ n + 2 := by
+      have h1 : (3 : ℤ) ≤ 3 ^ n := le_trans (by decide) (pow_le_pow_right₀ (by decide) hn)
+      have : (3 : ℤ) ^ (2 * n) = ((3 : ℤ) ^ n) ^ 2 := by rw [← pow_mul, mul_comm 2 n]
+      nlinarith
+    rcases lt_or_ge n 7 with hn7 | hn7
+    · simp only [t, ite_eq_left hn7, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul,
+        Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_ofNat]
+      rw [show 3 * ((3 : ℤ) ^ n) ^ 2 = 3 * (3 : ℤ) ^ (2 * n) by rw [← pow_mul, mul_comm 2 n],
+        show ((3 : ℤ) ^ n) ^ 2 = (3 : ℤ) ^ (2 * n) by rw [← pow_mul, mul_comm 2 n],
+        floor_rat_div_eq_ediv _ hBpos,
+        Int.toNat_of_nonneg (Int.emod_nonneg _ (pow_ne_zero n (by decide)))]
+    · set x : ℤ := (3 : ℤ) ^ n; set u : ℕ → ℤ := fun k ↦ 7 * (2 : ℤ) ^ k - 4
+      have htel : ∀ m : ℕ, x ^ m * (3 * x ^ 2 + x) = (x ^ 2 - 3 * x + 2) *
+          (∑ k ∈ Finset.range (m + 1), u k * x ^ (m - k)) + (u (m + 1) * x - 2 * u m) := by
+        intro m; induction m with
+        | zero => simp [u]; ring
+        | succ m ih =>
+          have hshift : ∑ k ∈ Finset.range (m + 2), u k * x ^ (m + 1 - k) =
+              x * (∑ k ∈ Finset.range (m + 1), u k * x ^ (m - k)) + u (m + 1) := by
+            rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, mul_one, Finset.mul_sum]
+            congr 1; refine Finset.sum_congr rfl fun k hk ↦ ?_
+            have hk_le : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+            rw [Nat.succ_sub hk_le, pow_succ]; ring
+          have hu : u (m + 2) = 3 * u (m + 1) - 2 * u m := by simp [u, pow_succ]; ring
+          rw [pow_succ', mul_assoc, ih, hshift, hu]; ring
+      have hmod_sum : ∀ m : ℕ,
+          (∑ k ∈ Finset.range (m + 1), u k * x ^ (m - k)) % x = u m % x := by
+        intro m; induction m with
+        | zero => simp
+        | succ m _ =>
+          have hshift : ∑ k ∈ Finset.range (m + 2), u k * x ^ (m + 1 - k) =
+              x * (∑ k ∈ Finset.range (m + 1), u k * x ^ (m - k)) + u (m + 1) := by
+            rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, mul_one, Finset.mul_sum]
+            congr 1; refine Finset.sum_congr rfl fun k hk ↦ ?_
+            have hk_le : k ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+            rw [Nat.succ_sub hk_le, pow_succ]; ring
+          rw [hshift, add_comm, Int.add_mul_emod_self_left]
+      have hbound : ∀ k : ℕ, 7 ≤ k → (7 : ℤ) * 2 ^ (k + 1) - 4 < (3 : ℤ) ^ k - 3 := by
+        intro k hk; obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk; clear hk
+        induction m with
+        | zero => norm_num
+        | succ m ih =>
+          rw [show m + 1 + 7 = (m + 7) + 1 by omega, pow_succ (2 : ℤ) ((m + 7) + 1),
+            pow_succ (3 : ℤ) (m + 7)]
+          have h3 : (2 : ℤ) ≤ (3 : ℤ) ^ (m + 7) :=
+            le_trans (by decide : (2 : ℤ) ≤ 3 ^ 1)
+              (pow_le_pow_right₀ (by decide : (1 : ℤ) ≤ 3) (by omega))
+          linarith
+      have hx_ge : (2187 : ℤ) ≤ x :=
+        le_trans (by decide) (pow_le_pow_right₀ (by decide : (1 : ℤ) ≤ 3) hn7)
+      have hu_n0 : 0 ≤ u n := by
+        have : (1 : ℤ) ≤ 2 ^ n := one_le_pow₀ (by decide); simp [u]; linarith
+      have hu_n1 : u (n + 1) < x - 3 := hbound n hn7
+      have hu_mul : 2 * u n ≤ u (n + 1) := by simp [u, pow_succ]; linarith
+      have hr0 : 0 ≤ u (n + 1) * x - 2 * u n := by nlinarith
+      have hrB : u (n + 1) * x - 2 * u n < x ^ 2 - 3 * x + 2 := by nlinarith
+      have hx_eq : x ^ 2 - 3 * x + 2 = (3 : ℤ) ^ (2 * n) - 3 * (3 : ℤ) ^ n + 2 := by
+        simp [x, ← pow_mul, mul_comm 2 n]
+      have hdiv : (x ^ n * (3 * x ^ 2 + x)) / (x ^ 2 - 3 * x + 2) =
+          ∑ k ∈ Finset.range (n + 1), u k * x ^ (n - k) := by
+        rw [htel n, add_comm, Int.add_mul_ediv_left _ _ (hx_eq ▸ hBpos).ne',
+          Int.ediv_eq_zero_of_lt hr0 hrB, zero_add]
+      have hpow_sq : (3 : ℤ) ^ (n ^ 2) = x ^ n := by simp [x, ← pow_mul, sq]
+      simp only [t, ite_eq_right (by omega : ¬ n < 7), Polynomial.eval_add, Polynomial.eval_sub,
+        Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_ofNat]
+      rw [← hpow_sq.symm]
+      change ((7 * 2 ^ n - 4 : ℕ) : ℤ) =
+        ⌊((x ^ n * (3 * x ^ 2 + x) : ℤ) : ℚ) / ((x ^ 2 - 3 * x + 2 : ℤ) : ℚ)⌋ % x
+      rw [floor_rat_div_eq_ediv _ (hx_eq ▸ hBpos), hdiv, hmod_sum n,
+        Int.emod_eq_of_lt hu_n0 (by linarith)]
+      have hnat : 4 ≤ 7 * 2 ^ n := by have : 1 ≤ 2 ^ n := Nat.one_le_pow n 2 (by decide); omega
+      rw [Nat.cast_sub hnat]; simp [u]
+  · rintro ⟨e, he2, he⟩; rw [hreflA, hreflB] at he
+    have ht1 : t 1 = 0 := by decide
+    have ht2 : t 2 = 4 := by decide
+    rcases lt_or_ge e 28 with he28 | he28
+    · have h1 := he 1 (by decide); have h2 := he 2 (by decide)
+      rw [ht1] at h1; rw [ht2] at h2
+      interval_cases e <;> first | (norm_num at h1; done) | norm_num at h2
+    · have h1 := he 1 (by decide); rw [ht1] at h1
+      simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_pow,
+        Polynomial.eval_X, Polynomial.eval_ofNat, pow_one, one_pow] at h1
+      set ez : ℤ := (e : ℤ)
+      have hez28 : (28 : ℤ) ≤ ez := by dsimp [ez]; exact_mod_cast he28
+      have hdecomp : -ez * (3 * ez ^ 2 + ez) =
+          (ez ^ 2 - 3 * ez + 2) * -(3 * ez + 11) + (ez ^ 2 - 27 * ez + 22) := by ring
+      have hr0 : 0 ≤ ez ^ 2 - 27 * ez + 22 := by nlinarith
+      have hrB : ez ^ 2 - 27 * ez + 22 < ez ^ 2 - 3 * ez + 2 := by nlinarith
+      have hm1 : (-ez * (3 * ez ^ 2 + ez)) % (ez ^ 2 - 3 * ez + 2) = ez ^ 2 - 27 * ez + 22 := by
+        rw [hdecomp, add_comm, Int.add_mul_emod_self_left, Int.emod_eq_of_lt hr0 hrB]
+      have hm2 : (ez ^ 2 - 27 * ez + 22) % ez = 22 := by
+        rw [show ez ^ 2 - 27 * ez + 22 = 22 + ez * (ez - 27) by ring, Int.add_mul_emod_self_left,
+          Int.emod_eq_of_lt (by decide) (by linarith)]
+      rw [hm1, hm2] at h1; norm_num at h1
 
 end Papers.arxiv_2502_16928

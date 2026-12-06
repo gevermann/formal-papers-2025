@@ -48,7 +48,7 @@ standard Lean axioms:
 
 namespace Papers.arxiv_2507_08830
 
-@[expose] public section
+public section
 
 /-! ### 1. Computable `p = 5` evaluators and soundness bridges -/
 
@@ -1060,6 +1060,11 @@ theorem erratum_table3_three_three_six_grundy :
     (by decide)).trans (by decide : grundyCompoundMemo5Fuel small3Memo5 150 [3, 4, 6] = 4)
   exact ⟨H₁, H₂, rfl, by decide, by decide, hg1, by rw [hg1]; decide,
     rfl, by decide, by decide, hg2, by rw [hg2]; decide⟩
+
+attribute [nolint defsWithUnderscore]
+  mexPNZList5 mexListAux subMovesList5 isStrandedList5 fullMovesList5 compoundMovesList5
+  mumberList5Fuel mumberCompoundList5Fuel insertNat5 sortNat5 lookupMemo5
+  grundyCompoundMemo5Fuel small3Memo5 table3Rows
 
 end
 

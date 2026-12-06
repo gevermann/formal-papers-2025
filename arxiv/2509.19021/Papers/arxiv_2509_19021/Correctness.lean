@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Atharv Pandey, Lakshmanan Kuppusamy, "A
-   Predictive Framework for Base-n Radix Sort Optimization", arXiv:2509.19021,
-   https://arxiv.org/abs/2509.19021. Original paper copyright (c) 2025 the author(s), licensed
+   Adapted (AI-generated Lean 4 formalization) from: Atharv Pandey, Lakshmanan Kuppusamy,
+   "Optimization of Base-n Radix Sort for Skewed Datasets", arXiv:2509.19021v1,
+   https://arxiv.org/abs/2509.19021v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Data.List.Pairwise
 
 Proves functional correctness, stability, scatter-index equivalence, and exact worked traces for
 Algorithms 1 and 2 of Pandey and Kuppusamy, *Optimization of Base-$n$ Radix Sort for Skewed
-Datasets* (`arXiv:2509.19021`, Sections 2, 4, and Appendix):
+Datasets* (`arXiv:2509.19021v1`, Sections 2, 4, and Appendix):
 
 - `countingSortByDigit_perm`, `countingSortByDigit_stable_key`, `countingSortByDigit_pairwise_mod`:
   Algorithm 2 (`Counting-Sort-by-Digit`) is a stable permutation extending sortedness modulo `div`

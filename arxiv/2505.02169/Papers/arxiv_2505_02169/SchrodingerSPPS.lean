@@ -195,6 +195,7 @@ private lemma measurePreserving_shiftSub (x : ℝ) :
 /-! ### 1. Section 3.1: Reduction to Schrödinger equations -/
 
 /-- First Schrödinger potential `q₁(x) = -i q'(x) - q(x)²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsPot1 (q : ℝ → ℝ) (x : ℝ) : ℂ :=
   -(Complex.I * ((deriv q x : ℝ) : ℂ)) - (q x : ℂ) ^ 2
 theorem zsPot1_def :
@@ -203,6 +204,7 @@ theorem zsPot1_def :
     zsPot1 q x = -(Complex.I * ((deriv q x : ℝ) : ℂ)) - (q x : ℂ) ^ 2 := by rfl
 
 /-- Second Schrödinger potential `q₂(x) = i q'(x) - q(x)²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsPot2 (q : ℝ → ℝ) (x : ℝ) : ℂ :=
   Complex.I * ((deriv q x : ℝ) : ℂ) - (q x : ℂ) ^ 2
 theorem zsPot2_def :
@@ -215,12 +217,14 @@ theorem zsPot2_eq_star_zsPot1 (q : ℝ → ℝ) (x : ℝ) : zsPot2 q x = star (z
   simp [zsPot1_apply, zsPot2_apply]
 
 /-- Combined Zakharov-Shabat combination `u(x) = n₁(x) + i n₂(x)`. -/
+@[nolint defsWithUnderscore]
 def zsU (n : ℝ → ℂ × ℂ) (x : ℝ) : ℂ := (n x).1 + Complex.I * (n x).2
 theorem zsU_def : zsU = fun n x ↦ (n x).1 + Complex.I * (n x).2 := by rfl
 @[simp] theorem zsU_apply (n : ℝ → ℂ × ℂ) (x : ℝ) : zsU n x = (n x).1 + Complex.I * (n x).2 := by
   rfl
 
 /-- Combined Zakharov-Shabat combination `v(x) = n₁(x) - i n₂(x)`. -/
+@[nolint defsWithUnderscore]
 def zsV (n : ℝ → ℂ × ℂ) (x : ℝ) : ℂ := (n x).1 - Complex.I * (n x).2
 theorem zsV_def : zsV = fun n x ↦ (n x).1 - Complex.I * (n x).2 := by rfl
 @[simp] theorem zsV_apply (n : ℝ → ℂ × ℂ) (x : ℝ) : zsV n x = (n x).1 - Complex.I * (n x).2 := by
@@ -330,6 +334,7 @@ theorem IsZSSolution.schrodinger_v {q : ℝ → ℝ} {ρ : ℂ} {n : ℝ → ℂ
   rwa [hq2, hv, hρ] at h
 
 /-- Left Schrödinger-reduced Jost solution `u_L = φ₁ + i φ₂` for `q₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsU_L (q : ℝ → ℝ) (ρ : ℂ) (x : ℝ) : ℂ :=
   (zsJostPhi q ρ x).1 + Complex.I * (zsJostPhi q ρ x).2
 theorem zsU_L_def :
@@ -338,6 +343,7 @@ theorem zsU_L_def :
     zsU_L q ρ x = (zsJostPhi q ρ x).1 + Complex.I * (zsJostPhi q ρ x).2 := by rfl
 
 /-- Left Schrödinger-reduced Jost solution `v_L = φ₁ - i φ₂` for `q₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsV_L (q : ℝ → ℝ) (ρ : ℂ) (x : ℝ) : ℂ :=
   (zsJostPhi q ρ x).1 - Complex.I * (zsJostPhi q ρ x).2
 theorem zsV_L_def :
@@ -346,6 +352,7 @@ theorem zsV_L_def :
     zsV_L q ρ x = (zsJostPhi q ρ x).1 - Complex.I * (zsJostPhi q ρ x).2 := by rfl
 
 /-- Right Schrödinger-reduced Jost solution `u_R = ψ₂ - i ψ₁` for `q₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsU_R (q : ℝ → ℝ) (ρ : ℂ) (x : ℝ) : ℂ :=
   (zsJostPsi q ρ x).2 - Complex.I * (zsJostPsi q ρ x).1
 theorem zsU_R_def :
@@ -354,6 +361,7 @@ theorem zsU_R_def :
     zsU_R q ρ x = (zsJostPsi q ρ x).2 - Complex.I * (zsJostPsi q ρ x).1 := by rfl
 
 /-- Right Schrödinger-reduced Jost solution `v_R = ψ₂ + i ψ₁` for `q₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsV_R (q : ℝ → ℝ) (ρ : ℂ) (x : ℝ) : ℂ :=
   (zsJostPsi q ρ x).2 + Complex.I * (zsJostPsi q ρ x).1
 theorem zsV_R_def :
@@ -457,6 +465,7 @@ theorem zsU_R_eq_star_zsV_R_neg (q : ℝ → ℝ) (r : ℝ) (x : ℝ) :
 /-! ### 2. Section 3.2: Schrödinger SPPS, Hardy Space, Endpoint Sum, and Abel Recurrence -/
 
 /-- Fourier-Laguerre SPPS coefficient `a_n(x)` for the right Levin kernel `A(x, t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def schrRightSPPSCoeff (Q : ℝ → ℂ) (x : ℝ) (n : ℕ) : ℂ :=
   Polynomial.laguerreExpCoeff (fun u ↦ ODE.levinKernelRight Q x (x + u)) n
 theorem schrRightSPPSCoeff_def :
@@ -467,6 +476,7 @@ theorem schrRightSPPSCoeff_def :
       Polynomial.laguerreExpCoeff (fun u ↦ ODE.levinKernelRight Q x (x + u)) n := by rfl
 
 /-- Fourier-Laguerre SPPS coefficient `b_n(x)` for the left Levin kernel `B(x, t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def schrLeftSPPSCoeff (Q : ℝ → ℂ) (x : ℝ) (n : ℕ) : ℂ :=
   Polynomial.laguerreExpCoeff (fun u ↦ ODE.levinKernelLeft Q x (x - u)) n
 theorem schrLeftSPPSCoeff_def :
@@ -678,6 +688,7 @@ theorem zsV_L_half_I_ne_zero {q : ℝ → ℝ} (hq_cont : Continuous q)
     (pair_eq_zero_of_real_linear h1 h2 (by linarith) (by linarith))
 
 /-- Abel second solution `(481)` associated to `e`: `η(x) = e(x) ∫_0^x dt / e(t)²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def abelSecondRight (e : ℝ → ℂ) (x : ℝ) : ℂ :=
   e x * ∫ t in (0 : ℝ)..x, (e t ^ 2)⁻¹
 theorem abelSecondRight_def :
@@ -686,6 +697,7 @@ theorem abelSecondRight_def :
     abelSecondRight e x = e x * ∫ t in (0 : ℝ)..x, (e t ^ 2)⁻¹ := by rfl
 
 /-- Abel second solution `(486)` associated to `g`: `ξ(x) = g(x) ∫_x^0 dt / g(t)²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def abelSecondLeft (g : ℝ → ℂ) (x : ℝ) : ℂ :=
   g x * ∫ t in x..(0 : ℝ), (g t ^ 2)⁻¹
 theorem abelSecondLeft_def :

@@ -28,7 +28,7 @@ Abstract)* (`arXiv:2511.22380`), proved unconditionally under standard Lean axio
 
 ## Main definitions
 
-- `vecDecision`: Raynal's `(t + 1)`-round Vectorized FloodSet protocol (Program 5).
+- `vecDecision`: Raynal's `(t + 1)`-round Vectorized FloodSet protocol (Program 6).
 - `vecOptDecision`: the optimal early-stopping protocol implementing `\kbp^\opt` on `\exchange^R`.
 
 ## Main results
@@ -617,7 +617,7 @@ theorem vec_ck_iff {n t : ℕ} (ht : t < n) (r : RunId n t) (m : ℕ) {i : Fin n
 
 /-! ### Raynal's Protocol vs. Optimal Early-Stopping Vectorized FloodSet -/
 
-/-- Raynal's original decision protocol (Program 5, `alg:raynal`, lines 1148–1168): wait until
+/-- Raynal's original decision protocol (Program 6, `alg:raynal`, lines 1148–1168): wait until
 round `t + 1`, then decide `0` if `0` appears in `V_i`, else `1`. -/
 def vecDecision (n t : ℕ) : DecisionProtocol n (fun _ ↦ VecState n) :=
   fun _ s ↦ if t + 1 ≤ s.time then Action.decide (vecMinVal s.vals) else Action.noop

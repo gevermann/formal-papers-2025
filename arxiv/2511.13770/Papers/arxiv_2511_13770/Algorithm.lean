@@ -61,6 +61,7 @@ variable {M F T : Type*} [Fintype M] [DecidableEq M] [Fintype F] [Fintype T]
 
 /-- Noncomputable solver for the local best-response subproblem (Eq. (17)):
 selects a minimum-cost admissible action for agent `i` at `x ∈ A^n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def chooseAdmissibleBestResponse (m : AirspaceOverloadModel M F T) (κ : ℝ)
     {x : F → ℝ} (hx : x ∈ m.jointFeasibleSet) (i : M) : AgentAction m.owner i :=
   (Finset.exists_min_image (m.admissibleActionFinset x i)
@@ -90,7 +91,11 @@ structure SweepState (F : Type*) where
   /-- True if `IsFeasible` triggered early termination during the current sweep. -/
   earlyStopped : Bool
 
+attribute [nolint defsWithUnderscore]
+  SweepState.profile SweepState.improved SweepState.earlyStopped
+
 /-- Single inner-loop step for agent `i` in Algorithm 1 (lines 7–14). -/
+@[nolint defsWithUnderscore]
 noncomputable def domAgentStep (m : AirspaceOverloadModel M F T) (κ : ℝ)
     (st : SweepState F) (i : M) : SweepState F :=
   by classical
@@ -112,11 +117,13 @@ noncomputable def domAgentStep (m : AirspaceOverloadModel M F T) (κ : ℝ)
       st
 
 /-- One full sequential sweep over `order : List M` (lines 5–15 of Algorithm 1). -/
+@[nolint defsWithUnderscore]
 noncomputable def domSweep (m : AirspaceOverloadModel M F T) (κ : ℝ)
     (order : List M) (x : F → ℝ) : SweepState F :=
   order.foldl (m.domAgentStep κ) { profile := x, improved := false, earlyStopped := false }
 
 /-- Multi-round execution of Algorithm 1 up to `fuel` outer sweeps. -/
+@[nolint defsWithUnderscore]
 noncomputable def runDOM (m : AirspaceOverloadModel M F T) (κ : ℝ)
     (order : List M) : ℕ → (F → ℝ) → SweepState F
   | 0, x => { profile := x, improved := false, earlyStopped := false }
@@ -209,6 +216,7 @@ private lemma domAgentStep_invariant (m : AirspaceOverloadModel M F T) (κ : ℝ
         Or.inl ⟨rfl, rfl⟩, fun _ _ _ b hb ↦ (le_of_not_gt hcost).trans (hbr.le hb)⟩
 
 /-- Reachability by zero or more `RestrictedBestResponseStep`s from `x` to `y`. -/
+@[nolint defsWithUnderscore]
 def ReachableRestrictedBR (m : AirspaceOverloadModel M F T) (κ : ℝ) (x y : F → ℝ) : Prop :=
   ∃ (k : ℕ) (path : Fin (k + 1) → F → ℝ),
     path 0 = x ∧ path (Fin.last k) = y ∧ m.IsRestrictedBestResponsePath κ path
@@ -217,8 +225,7 @@ def ReachableRestrictedBR (m : AirspaceOverloadModel M F T) (κ : ℝ) (x y : F 
 theorem reachableRestrictedBR_def (m : AirspaceOverloadModel M F T) (κ : ℝ) (x y : F → ℝ) :
     m.ReachableRestrictedBR κ x y =
       (∃ (k : ℕ) (path : Fin (k + 1) → F → ℝ),
-        path 0 = x ∧ path (Fin.last k) = y ∧ m.IsRestrictedBestResponsePath κ path) := by
-  rfl
+        path 0 = x ∧ path (Fin.last k) = y ∧ m.IsRestrictedBestResponsePath κ path) := by rfl
 
 private lemma isRestrictedBestResponsePath_snoc (m : AirspaceOverloadModel M F T) (κ : ℝ) {k : ℕ}
     {path : Fin (k + 1) → F → ℝ} (hpath : m.IsRestrictedBestResponsePath κ path) {z : F → ℝ}

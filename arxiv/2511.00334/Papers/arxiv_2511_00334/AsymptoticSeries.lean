@@ -69,7 +69,7 @@ standard Lean axioms.
 * Equivalence-relation remark (`TreeMultipleBLCarXiv.tex`, line 228, `arXiv:2511.00334`):
   `SeriesThetaMod.refl`, `SeriesThetaMod.symm`, `SeriesThetaMod.trans`,
   `seriesThetaMod_equivalence`.
-* Proposition 1 (`\label{prop:0}`, `TreeMultipleBLCarXiv.tex`, lines 230–237, `arXiv:2511.00334`):
+* Proposition 1 (`TreeMultipleBLCarXiv.tex`, lines 230–237, `arXiv:2511.00334`):
   `SeriesThetaMod.add`, `SeriesThetaMod.mul`, `seriesThetaMod_add_and_mul`.
 
 ## Formalization Notes
@@ -89,6 +89,7 @@ open scoped BigOperators
 /-- A sequence of formal power series $S : \mathbb{N} \to \mathbb{R}\llbracket X \rrbracket$ is
 eventually nonnegative if for every degree $k$, its $k$-th coefficient is eventually nonnegative
 along `Filter.atTop`. -/
+@[nolint defsWithUnderscore]
 def IsEventuallyNonnegSeries (S : ℕ → PowerSeries ℝ) : Prop :=
   ∀ k : ℕ, ∀ᶠ t in atTop, 0 ≤ PowerSeries.coeff k (S t)
 
@@ -104,6 +105,7 @@ theorem isEventuallyNonnegSeries_iff {S : ℕ → PowerSeries ℝ} :
 /-- Asymptotic equivalence of power-series sequences modulo $x^m$: for every $k < m$, the $k$-th
 coefficient of $S(t)$ has the same exact asymptotic order $\Theta$ as the $k$-th coefficient of
 $T(t)$ as $t \to \infty$. -/
+@[nolint defsWithUnderscore]
 def SeriesThetaMod (m : ℕ) (S T : ℕ → PowerSeries ℝ) : Prop :=
   ∀ k < m, (fun t ↦ PowerSeries.coeff k (S t)) =Θ[atTop] (fun t ↦ PowerSeries.coeff k (T t))
 
@@ -133,6 +135,7 @@ theorem SeriesThetaMod.coeff_isTheta {m k : ℕ} {S T : ℕ → PowerSeries ℝ}
 
 /-- Constructs a sequence of real formal power series from its coefficient functions
 $a : \mathbb{N} \to \mathbb{N} \to \mathbb{R}$, sending $t$ to $\sum_{k \ge 0} a_k(t) X^k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mkSeries (a : ℕ → ℕ → ℝ) (t : ℕ) : PowerSeries ℝ :=
   PowerSeries.mk fun k ↦ a k t
 
@@ -151,6 +154,7 @@ theorem coeff_mkSeries (a : ℕ → ℕ → ℝ) (t k : ℕ) :
 
 /-- Embeds a sequence of integer polynomials $P : \mathbb{N} \to \mathbb{Z}[X]$ into a sequence of
 real formal power series $\mathbb{N} \to \mathbb{R}\llbracket X \rrbracket$. -/
+@[nolint defsWithUnderscore]
 noncomputable def polySeqToSeries (P : ℕ → Polynomial ℤ) (t : ℕ) : PowerSeries ℝ :=
   ((P t).map (Int.castRingHom ℝ)).toPowerSeries
 
@@ -243,6 +247,7 @@ theorem SeriesThetaMod.trans {m : ℕ} {S T U : ℕ → PowerSeries ℝ}
   fun k hk ↦ (hST k hk).trans (hTU k hk)
 
 /-- Transitivity instance enabling `calc` chains with `SeriesThetaMod m`. -/
+@[nolint defsWithUnderscore]
 instance instTransSeriesThetaMod (m : ℕ) :
     Trans (SeriesThetaMod m) (SeriesThetaMod m) (SeriesThetaMod m) where
   trans := SeriesThetaMod.trans

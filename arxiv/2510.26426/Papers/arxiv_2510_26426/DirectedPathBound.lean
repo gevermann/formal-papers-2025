@@ -223,7 +223,7 @@ satisfy `∀ w, F.outBranchingLevel v w ≤ t`, the forward-arc count is bounded
 `2 * forwardArcCount D F v ≤ Fintype.card V * t * (t + 1)` (and hence
 `(forwardArcCount D F v : ℝ) ≤ |V| * t * (t + 1) / 2`). -/
 theorem forwardArcCount_le_card_mul_tri_of_level_le {V : Type*} [Fintype V] {D F : Digraph V}
-    {v : V} {t : ℕ} (hEul : D.IsEulerian) (hF : D.IsFinalOutBranchingAt F v)
+    {v : V} {t : ℕ} (hEul : IsEulerian D) (hF : D.IsFinalOutBranchingAt F v)
     (hlvl : ∀ w : V, F.outBranchingLevel v w ≤ t) :
     2 * forwardArcCount D F v ≤ Fintype.card V * t * (t + 1) ∧
       (forwardArcCount D F v : ℝ) ≤ (Fintype.card V : ℝ) * (t : ℝ) * ((t : ℝ) + 1) / 2 :=
@@ -238,8 +238,8 @@ section DirectedPathBoundTheorem
 contains, from any prescribed vertex `v`, a simple directed path `P` starting at `v` of arc-length
 `P.length - 1 ≥ √(2d) - 3/2`. -/
 theorem exists_isDirectedPath_length_ge_of_isEulerian {V : Type*} [Fintype V] {D : Digraph V}
-    (hloop : D.IsLoopless) (hEul : D.IsEulerian) {n : ℕ} (hn : Fintype.card V = n)
-    {d : ℝ} (hd : D.avgOutDegree = d) (v : V) :
+    (hloop : D.IsLoopless) (hEul : IsEulerian D) {n : ℕ} (hn : Fintype.card V = n)
+    {d : ℝ} (hd : avgOutDegree D = d) (v : V) :
     ∃ P : List V, D.IsDirectedPath P ∧ P.head? = some v ∧
       Real.sqrt (2 * d) - 3 / 2 ≤ ((P.length - 1 : ℕ) : ℝ) := by
   obtain ⟨P, hP, hPhead, hPmax⟩ := exists_longest_isDirectedPath_from D v
@@ -272,20 +272,20 @@ theorem exists_isDirectedPath_length_ge_of_isEulerian {V : Type*} [Fintype V] {D
 
 /-- Every loopless finite Eulerian digraph `D` admits, from any prescribed starting vertex `v`, a
 simple directed path `P` starting at `v` whose arc-length `P.length - 1` is at least
-`√(2 * D.avgOutDegree) - 3/2`. -/
+`√(2 * avgOutDegree D) - 3/2`. -/
 theorem exists_isDirectedPath_length_ge_from {V : Type*} [Fintype V] {D : Digraph V}
-    (hloop : D.IsLoopless) (hEul : D.IsEulerian) (v : V) :
+    (hloop : D.IsLoopless) (hEul : IsEulerian D) (v : V) :
     ∃ P : List V, D.IsDirectedPath P ∧ P.head? = some v ∧
-      Real.sqrt (2 * D.avgOutDegree) - 3 / 2 ≤ ((P.length - 1 : ℕ) : ℝ) :=
+      Real.sqrt (2 * avgOutDegree D) - 3 / 2 ≤ ((P.length - 1 : ℕ) : ℝ) :=
   exists_isDirectedPath_length_ge_of_isEulerian hloop hEul rfl rfl v
 
 /-- `TauCeti.ArrowWalk` formulation: every loopless finite Eulerian digraph `D` admits, from any
 prescribed starting vertex `v`, a simple directed walk `p` (`p.IsPath`) starting at `v` of length
-at least `√(2 * D.avgOutDegree) - 3/2`. -/
+at least `√(2 * avgOutDegree D) - 3/2`. -/
 theorem exists_arrowWalk_isPath_length_ge_from {V : Type*} [Fintype V] {D : Digraph V}
-    (hloop : D.IsLoopless) (hEul : D.IsEulerian) (v : V) :
+    (hloop : D.IsLoopless) (hEul : IsEulerian D) (v : V) :
     ∃ (w : V) (p : TauCeti.ArrowWalk D.AdjHom v w), p.IsPath ∧
-      Real.sqrt (2 * D.avgOutDegree) - 3 / 2 ≤ (p.length : ℝ) := by
+      Real.sqrt (2 * avgOutDegree D) - 3 / 2 ≤ (p.length : ℝ) := by
   obtain ⟨P, hP, hPhead, hlen⟩ := exists_isDirectedPath_length_ge_from hloop hEul v
   let w : V := P.getLast hP.ne_nil
   let p : TauCeti.ArrowWalk D.AdjHom v w :=
@@ -312,12 +312,12 @@ section Witnesses
 `3 ≥ √6 - 3/2`. -/
 theorem loopless_top_fin_four_path_witness :
     (⊤ : Digraph (Fin 4)).loopless.IsLoopless ∧
-      (⊤ : Digraph (Fin 4)).loopless.IsEulerian ∧
-      (⊤ : Digraph (Fin 4)).loopless.avgOutDegree = 3 ∧
+      IsEulerian (⊤ : Digraph (Fin 4)).loopless ∧
+      avgOutDegree (⊤ : Digraph (Fin 4)).loopless = 3 ∧
       (⊤ : Digraph (Fin 4)).loopless.IsDirectedPath ([0, 1, 2, 3] : List (Fin 4)) ∧
       ([0, 1, 2, 3] : List (Fin 4)).head? = some 0 ∧
       ([0, 1, 2, 3] : List (Fin 4)).length - 1 = 3 ∧
-      Real.sqrt (2 * (⊤ : Digraph (Fin 4)).loopless.avgOutDegree) - 3 / 2 ≤
+      Real.sqrt (2 * avgOutDegree (⊤ : Digraph (Fin 4)).loopless) - 3 / 2 ≤
         ((([0, 1, 2, 3] : List (Fin 4)).length - 1 : ℕ) : ℝ) := by
   let D : Digraph (Fin 4) := (⊤ : Digraph (Fin 4)).loopless
   let P : List (Fin 4) := [0, 1, 2, 3]
@@ -328,8 +328,7 @@ theorem loopless_top_fin_four_path_witness :
       simp only [D, mem_outNeighborSet_iff, loopless_adj, top_adj, true_and,
         Set.mem_compl_iff, Set.mem_singleton_iff, ne_comm]
     rw [hset, Set.ncard_compl, Nat.card_eq_fintype_card, Fintype.card_fin, Set.ncard_singleton]
-  have havg : D.avgOutDegree = 3 := by
-    dsimp only [Digraph.avgOutDegree]
+  have havg : avgOutDegree D = 3 := by
     rw [avgOutDegree_def, Fintype.card_fin]
     have hsum : ∑ v : Fin 4, (D.outDegree v : ℝ) = 12 := by
       calc
@@ -344,7 +343,7 @@ theorem loopless_top_fin_four_path_witness :
     decide
   have hpath : D.IsDirectedPath P :=
     isDirectedPath_iff.mpr ⟨List.cons_ne_nil _ _, by decide, hchain⟩
-  have hsqrt : Real.sqrt (2 * D.avgOutDegree) - 3 / 2 ≤ ((P.length - 1 : ℕ) : ℝ) := by
+  have hsqrt : Real.sqrt (2 * avgOutDegree D) - 3 / 2 ≤ ((P.length - 1 : ℕ) : ℝ) := by
     have hlen : ((P.length - 1 : ℕ) : ℝ) = 3 := by norm_num [P]
     rw [havg, hlen]
     have hsq : Real.sqrt (2 * 3) ≤ 3 + 3 / 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
@@ -356,14 +355,14 @@ Eulerian with `avgOutDegree = 0` and singleton directed path `[0]` of arc-length
 `0 ≥ √0 - 3/2 = -3/2`. -/
 theorem bot_fin_one_path_witness :
     (⊥ : Digraph (Fin 1)).IsLoopless ∧
-      (⊥ : Digraph (Fin 1)).IsEulerian ∧
-      (⊥ : Digraph (Fin 1)).avgOutDegree = 0 ∧
+      IsEulerian (⊥ : Digraph (Fin 1)) ∧
+      avgOutDegree (⊥ : Digraph (Fin 1)) = 0 ∧
       (⊥ : Digraph (Fin 1)).IsDirectedPath ([0] : List (Fin 1)) ∧
       ([0] : List (Fin 1)).head? = some 0 ∧
       ([0] : List (Fin 1)).length - 1 = 0 ∧
-      Real.sqrt (2 * (⊥ : Digraph (Fin 1)).avgOutDegree) - 3 / 2 ≤
+      Real.sqrt (2 * avgOutDegree (⊥ : Digraph (Fin 1))) - 3 / 2 ≤
         ((([0] : List (Fin 1)).length - 1 : ℕ) : ℝ) := by
-  have hsqrt : Real.sqrt (2 * (⊥ : Digraph (Fin 1)).avgOutDegree) - 3 / 2 ≤
+  have hsqrt : Real.sqrt (2 * avgOutDegree (⊥ : Digraph (Fin 1))) - 3 / 2 ≤
       ((([0] : List (Fin 1)).length - 1 : ℕ) : ℝ) := by
     simp only [avgOutDegree_eq_arcCount_div, arcCount_bot, Nat.cast_zero, zero_div, mul_zero,
       Real.sqrt_zero, List.length_singleton, Nat.sub_self]

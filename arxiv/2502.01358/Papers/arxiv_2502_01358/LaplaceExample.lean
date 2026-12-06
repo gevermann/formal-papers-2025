@@ -42,7 +42,7 @@ Read against `main.tex` (`arXiv:2502.01358`):
 
 * Section IV-A1 Laplace distribution (line 448):
   `laplace_moreauPotential_eq_huber`, `laplace_moreauPotential_unit`.
-* `\label{ass}` joint satisfiability check: `quadratic_satisfies_dazAssumptions`.
+* Assumption 1 joint satisfiability check: `quadratic_satisfies_dazAssumptions`.
 
 ## Formalization Notes
 
@@ -169,8 +169,7 @@ theorem quadratic_satisfies_dazAssumptions (d : ℕ) {t_max : ℝ} (ht_max : 0 <
     have h := TauCeti.proximalMap_half_norm_sq (Real.toNNReal t) x
     rwa [Real.coe_toNNReal _ ht] at h
   refine
-    { measurable_F := hG_cont.measurable
-      bddBelow_F := hG_bdd
+    { bddBelow_F := hG_bdd
       bddBelow_G := hG_bdd
       integrable_target := by
         have h1 : (fun x : EuclideanSpace ℝ (Fin d) ↦ Real.exp (-(G x + G x))) =
@@ -192,35 +191,20 @@ theorem quadratic_satisfies_dazAssumptions (d : ℕ) {t_max : ℝ} (ht_max : 0 <
         rw [hprox_G t ht x, norm_smul, Real.norm_of_nonneg (by positivity)]
         have hinv_le : (1 + t)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
         nlinarith [norm_nonneg x]
-      bddAbove_subgrad := by
-        intro s _
-        refine ⟨max s 0, ?_⟩
-        rintro _ ⟨p, ⟨x, hx, hp⟩, rfl⟩
-        rw [hsub_G x, mem_singleton_iff] at hp
-        subst hp
-        exact hx.trans (le_max_left _ _)
-      integrable_subgradGrowth := by
-        have hphi_eq : ∀ x : EuclideanSpace ℝ (Fin d), subgradGrowth G ‖x‖ = ‖x‖ := by
+      lintegral_subgradGrowth_lt_top := by
+        have hephi_eq : ∀ x : EuclideanSpace ℝ (Fin d),
+            eSubgradGrowth G ‖x‖ = ENNReal.ofReal ‖x‖ := by
           intro x
           refine le_antisymm ?_ ?_
-          · rw [subgradGrowth_def]
-            refine Real.sSup_le ?_ (norm_nonneg x)
-            rintro _ ⟨p, ⟨z, hz, hp⟩, rfl⟩
+          · rw [eSubgradGrowth_def]
+            refine iSup₂_le fun p ⟨z, hz, hp⟩ ↦ ?_
             rw [hsub_G z, mem_singleton_iff] at hp
             subst hp
-            exact hz
-          · rw [subgradGrowth_def]
-            have hbdd_x : BddAbove (norm '' {p : EuclideanSpace ℝ (Fin d) |
-                ∃ z : EuclideanSpace ℝ (Fin d), ‖z‖ ≤ ‖x‖ ∧
-                  p ∈ Optimization.regularSubdifferential G z}) := by
-              refine ⟨‖x‖, ?_⟩
-              rintro _ ⟨p, ⟨z, hz, hp⟩, rfl⟩
-              rw [hsub_G z, mem_singleton_iff] at hp
-              subst hp
-              exact hz
+            exact ENNReal.ofReal_le_ofReal hz
+          · rw [eSubgradGrowth_def]
             have hx_mem : x ∈ Optimization.regularSubdifferential G x := by
               rw [hsub_G x]; exact mem_singleton x
-            exact le_csSup hbdd_x ⟨x, ⟨x, le_rfl, hx_mem⟩, rfl⟩
+            exact le_iSup₂_of_le x ⟨x, le_rfl, hx_mem⟩ le_rfl
         let c : ℝ := 1 / 2 + 1 / (2 * (1 + t_max))
         have hc_pos : 0 < c := by dsimp [c]; positivity
         have hmeas : AEStronglyMeasurable (fun x : EuclideanSpace ℝ (Fin d) ↦
@@ -254,16 +238,28 @@ theorem quadratic_satisfies_dazAssumptions (d : ℕ) {t_max : ℝ} (ht_max : 0 <
           rw [h1]
           exact mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le
         have heq_fn : (fun x : EuclideanSpace ℝ (Fin d) ↦
-            subgradGrowth G ‖x‖ ^ 2 * Real.exp (-perturbedPotential G G t_max x)) =
+            eSubgradGrowth G ‖x‖ ^ 2 *
+              ENNReal.ofReal (Real.exp (-perturbedPotential G G t_max x))) =
             (fun x : EuclideanSpace ℝ (Fin d) ↦
-              ‖x‖ ^ 2 * Real.exp (-c * ‖x‖ ^ 2)) := by
+              ‖‖x‖ ^ 2 * Real.exp (-c * ‖x‖ ^ 2)‖ₑ) := by
           ext x
-          rw [hphi_eq x, perturbedPotential_def, hmoreau_G t_max ht_max.le x]
+          rw [hephi_eq x, perturbedPotential_def, hmoreau_G t_max ht_max.le x]
+          have hnn : 0 ≤ ‖x‖ ^ 2 * Real.exp (-c * ‖x‖ ^ 2) := by positivity
+          rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg hnn, ENNReal.ofReal_mul (sq_nonneg _),
+            ENNReal.ofReal_pow (norm_nonneg _)]
           dsimp [G, c]
-          congr 2
+          congr 3
           ring
-        rw [heq_fn]
-        exact hdom_int }
+        have hfin := hdom_int.hasFiniteIntegral
+        rw [hasFiniteIntegral_iff_eNorm] at hfin
+        have hlint_eq : (∫⁻ x : EuclideanSpace ℝ (Fin d),
+            eSubgradGrowth G ‖x‖ ^ 2 *
+              ENNReal.ofReal (Real.exp (-perturbedPotential G G t_max x))) =
+            ∫⁻ x : EuclideanSpace ℝ (Fin d),
+              ‖‖x‖ ^ 2 * Real.exp (-c * ‖x‖ ^ 2)‖ₑ :=
+          lintegral_congr (fun x ↦ congrFun heq_fn x)
+        rw [hlint_eq]
+        exact hfin }
 
 end ExamplesAndNonVacuity
 

@@ -17,8 +17,9 @@ public import Papers.arxiv_2506_14333.GroupOperators
 # Compact Group Operators, Necessity, and Exact Norms (Corollary 2.8)
 
 Formalization of the compact-group boundedness, necessity, and exact-norm parts of Corollary 2.8
-(`\label{cr:Lp_compactgroup}`) from A. R. Mirotin, *Boundedness of Hausdorff-type operators with
-two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`), without `[SigmaFinite μ]`.
+(Corollary 8, `Bdd_Lq_Lp_arXiv.tex:292-312`) from A. R. Mirotin, *Boundedness of Hausdorff-type
+operators with two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`), without
+`[SigmaFinite μ]`.
 
 On a compact group, every continuous automorphism has Haar modulus `1`, so weak agreement holds
 without requiring `Measurable A`; the primary compact boundedness and exact-norm theorems assume
@@ -28,33 +29,33 @@ measurability from `hA : Measurable A` under `[SecondCountableTopology G]`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».hausdorffOneVarNorm_const_one`,
-  `Papers.«arxiv-2506.14333».agreesWeaklyWith_compact_mul`,
-  `Papers.«arxiv-2506.14333».agreesWeaklyWith_compact_add`.
-* `Papers.«arxiv-2506.14333».ae_integrable_hausdorffCompactGroupOp`,
-  `Papers.«arxiv-2506.14333».eLpNorm_hausdorffCompactGroupOp_le`,
-  `Papers.«arxiv-2506.14333».memLp_hausdorffCompactGroupOp`,
-  `Papers.«arxiv-2506.14333».hausdorffCompactGroupOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffCompactGroupOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffCompactGroupOpCLM_of_ae_eq`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffCompactGroupOpCLM_le` (plus `_of_secondCountable` and
+* `Papers.arxiv_2506_14333.hausdorffOneVarNorm_const_one`,
+  `Papers.arxiv_2506_14333.agreesWeaklyWith_compact_mul`,
+  `Papers.arxiv_2506_14333.agreesWeaklyWith_compact_add`.
+* `Papers.arxiv_2506_14333.ae_integrable_hausdorffCompactGroupOp`,
+  `Papers.arxiv_2506_14333.eLpNorm_hausdorffCompactGroupOp_le`,
+  `Papers.arxiv_2506_14333.memLp_hausdorffCompactGroupOp`,
+  `Papers.arxiv_2506_14333.hausdorffCompactGroupOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffCompactGroupOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffCompactGroupOpCLM_of_ae_eq`,
+  `Papers.arxiv_2506_14333.norm_hausdorffCompactGroupOpCLM_le` (plus `_of_secondCountable` and
   additive `*CompactAddGroupOp*` counterparts).
-* `Papers.«arxiv-2506.14333».integrable_and_ofReal_integral_le_of_compactGroup_eLpNorm`,
-  `Papers.«arxiv-2506.14333».integrable_and_ofReal_integral_le_of_compactAddGroup_eLpNorm`,
-  `Papers.«arxiv-2506.14333».integrable_and_integral_le_of_compactGroupOp`,
-  `Papers.«arxiv-2506.14333».integrable_and_integral_le_of_compactAddGroupOp`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffCompactGroupOpCLM_eq`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffCompactAddGroupOpCLM_eq`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffCompactGroupOpCLM_eq_of_secondCountable`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffCompactAddGroupOpCLM_eq_of_secondCountable`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffCompactAddGroupOpCLM_unitAddCircle_neg_eq`.
+* `Papers.arxiv_2506_14333.integrable_and_ofReal_integral_le_of_compactGroup_eLpNorm`,
+  `Papers.arxiv_2506_14333.integrable_and_ofReal_integral_le_of_compactAddGroup_eLpNorm`,
+  `Papers.arxiv_2506_14333.integrable_and_integral_le_of_compactGroupOp`,
+  `Papers.arxiv_2506_14333.integrable_and_integral_le_of_compactAddGroupOp`,
+  `Papers.arxiv_2506_14333.norm_hausdorffCompactGroupOpCLM_eq`,
+  `Papers.arxiv_2506_14333.norm_hausdorffCompactAddGroupOpCLM_eq`,
+  `Papers.arxiv_2506_14333.norm_hausdorffCompactGroupOpCLM_eq_of_secondCountable`,
+  `Papers.arxiv_2506_14333.norm_hausdorffCompactAddGroupOpCLM_eq_of_secondCountable`,
+  `Papers.arxiv_2506_14333.norm_hausdorffCompactAddGroupOpCLM_unitAddCircle_neg_eq`.
 
 ## Source correspondence
 
-* Section 2, Corollary 2.8(i) (`\label{cr:Lp_compactgroup}`): compact-group operators
-  (`hausdorffCompactGroupOpCLM`, `hausdorffCompactAddGroupOpCLM`).
-* Section 2, Corollary 2.8(ii) (`\label{cr:Lp_compactgroup}`): necessity and exact norm equality
-  (`integrable_and_ofReal_integral_le_of_compactGroup_eLpNorm`,
+* Section 2, Corollary 2.8(i) (Corollary 8(i), `Bdd_Lq_Lp_arXiv.tex:292-295`): compact-group
+  operators (`hausdorffCompactGroupOpCLM`, `hausdorffCompactAddGroupOpCLM`).
+* Section 2, Corollary 2.8(ii) (Corollary 8(ii), `Bdd_Lq_Lp_arXiv.tex:297-312`): necessity and exact
+  norm equality (`integrable_and_ofReal_integral_le_of_compactGroup_eLpNorm`,
   `integrable_and_ofReal_integral_le_of_compactAddGroup_eLpNorm`,
   `integrable_and_integral_le_of_compactGroupOp`,
   `integrable_and_integral_le_of_compactAddGroupOp`, `norm_hausdorffCompactGroupOpCLM_eq`,
@@ -156,6 +157,7 @@ theorem memLp_hausdorffCompactGroupOp {p : ℝ≥0∞} (hp : 1 ≤ p) {Φ : Ω �
 /-- Bundled bounded `ℂ`-linear one-variable Hausdorff operator `Lp ℂ p ν →L[ℂ] Lp ℂ p ν` on a
 compact group for `1 ≤ p ≤ ∞` with `Φ ∈ L¹(μ)`, without `[SigmaFinite μ]` or
 `[SecondCountableTopology G]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffCompactGroupOpCLM {p : ℝ≥0∞} [Fact (1 ≤ p)] {Φ : Ω → ℂ}
     (hΦ : Measurable Φ) (hΦ_int : Integrable Φ μ) {A : Ω → (G ≃ₜ* G)}
     (hA_joint : Measurable (Function.uncurry fun u x ↦ A u x)) :
@@ -199,6 +201,7 @@ variable [SecondCountableTopology G]
 
 /-- Second-countable specialization of `hausdorffCompactGroupOpCLM` deriving joint measurability
 from `hA : Measurable A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffCompactGroupOpCLM_of_secondCountable {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {Φ : Ω → ℂ} (hΦ : Measurable Φ) (hΦ_int : Integrable Φ μ) {A : Ω → (G ≃ₜ* G)}
     (hA : Measurable A) :
@@ -263,6 +266,7 @@ theorem memLp_hausdorffCompactAddGroupOp {p : ℝ≥0∞} (hp : 1 ≤ p) {Φ : �
 /-- Bundled bounded `ℂ`-linear one-variable Hausdorff operator `Lp ℂ p ν →L[ℂ] Lp ℂ p ν` on a
 compact additive group for `1 ≤ p ≤ ∞` with `Φ ∈ L¹(μ)`, without `[SigmaFinite μ]` or
 `[SecondCountableTopology G]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffCompactAddGroupOpCLM {p : ℝ≥0∞} [Fact (1 ≤ p)] {Φ : Ω → ℂ}
     (hΦ : Measurable Φ) (hΦ_int : Integrable Φ μ) {A : Ω → (G ≃ₜ+ G)}
     (hA_joint : Measurable (Function.uncurry fun u x ↦ A u x)) :
@@ -307,6 +311,7 @@ variable [SecondCountableTopology G]
 
 /-- Second-countable specialization of `hausdorffCompactAddGroupOpCLM` deriving joint measurability
 from `hA : Measurable A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffCompactAddGroupOpCLM_of_secondCountable {p : ℝ≥0∞} [Fact (1 ≤ p)]
     {Φ : Ω → ℂ} (hΦ : Measurable Φ) (hΦ_int : Integrable Φ μ) {A : Ω → (G ≃ₜ+ G)}
     (hA : Measurable A) :

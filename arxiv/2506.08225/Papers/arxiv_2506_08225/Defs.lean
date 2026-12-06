@@ -296,7 +296,7 @@ theorem isRightExtension_iff (T w : List α) :
     IsRightExtension T w ↔ ∃ c : α, IsCRightExtension T w c :=
   Iff.rfl
 
-/-- **Definition 1** (`\label{def:suffixient}`, `main.tex:160–162`): `S ⊆ [n]` is *suffixient* for
+/-- **Definition 1** (`main.tex:160–162`): `S ⊆ [n]` is *suffixient* for
 `T` if every one-character right-extension of every right-maximal substring of `T` suffixes some
 prefix `T.take (x + 1)` with `x ∈ S`. -/
 def IsSuffixient (T : List α) (S : Finset (Fin T.length)) : Prop :=
@@ -306,7 +306,7 @@ theorem isSuffixient_iff (T : List α) (S : Finset (Fin T.length)) :
     IsSuffixient T S ↔ ∀ w : List α, IsRightExtension T w → ∃ x ∈ S, w <:+ T.take (x.val + 1) :=
   Iff.rfl
 
-/-- **Definition 2** (`\label{def:supermaximal-extensions}`, `main.tex:168–170`): `w` is a
+/-- **Definition 2** (`main.tex:168–170`): `w` is a
 *supermaximal extension* if `w` is a one-character right-extension of a right-maximal string `u` and
 is not a suffix of any other right-extension `w'` whose base `u'` differs from `u` (equivalently
 `w' ≠ w`). -/
@@ -318,15 +318,15 @@ theorem isSupermaximalExtension_iff (T w : List α) :
       IsRightExtension T w ∧ ∀ w' : List α, IsRightExtension T w' → w' ≠ w → ¬ (w <:+ w') :=
   Iff.rfl
 
-/-- Membership predicate of **Definition 3** (`\label{def:smallest-suffixient}`,
-`main.tex:174–176`): given a strict total order `lt` on `Fin T.length`, `x` is selected iff
-`T[1..x]` is the `lt`-maximum prefix suffixed by some supermaximal extension `w`. -/
+/-- Membership predicate of **Definition 3** (`main.tex:174–176`): given a strict total order `lt`
+on `Fin T.length`, `x` is selected iff `T[1..x]` is the `lt`-maximum prefix suffixed by some
+supermaximal extension `w`. -/
 def InSmallestSuffixient (T : List α) (lt : Fin T.length → Fin T.length → Prop)
     (x : Fin T.length) : Prop :=
   ∃ w : List α, IsSupermaximalExtension T w ∧ w <:+ T.take (x.val + 1) ∧
     ∀ y : Fin T.length, w <:+ T.take (y.val + 1) → y ≠ x → lt y x
 
-/-- **Definition 3** (`\label{def:smallest-suffixient}`, `main.tex:174–176`): the suffixient set
+/-- **Definition 3** (`main.tex:174–176`): the suffixient set
 induced by any total order `lt` on `[n]`. -/
 noncomputable def smallestSuffixientSet (T : List α)
     (lt : Fin T.length → Fin T.length → Prop) : Finset (Fin T.length) := by
@@ -341,7 +341,7 @@ theorem mem_smallestSuffixientSet_iff (T : List α)
   classical
   simp [smallestSuffixientSet, InSmallestSuffixient]
 
-/-- **Problem 2** (`\label{problem2}`, `main.tex:134–136`): `S` is a suffixient set of minimum
+/-- **Problem 2** (`main.tex:134–136`): `S` is a suffixient set of minimum
 cardinality for `T`. -/
 def IsMinSuffixient (T : List α) (S : Finset (Fin T.length)) : Prop :=
   IsSuffixient T S ∧ ∀ S' : Finset (Fin T.length), IsSuffixient T S' → S.card ≤ S'.card

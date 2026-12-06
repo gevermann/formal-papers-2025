@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianjun Jin, Huabing Li, "Boundedness and
-   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335,
+   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v2),
    https://arxiv.org/abs/2505.09335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,13 +38,14 @@ operator $H_{\lambda, \mu, \nu}$ when $1 \le q \le r < \infty$.
 
 ## Source correspondence
 
-* `HLP-p-adic.tex`, Section 2 (`\label{ll-4}`): `hlp_bounded_necessity`,
+* `HLP-p-adic.tex`, Section 2 (Lemma 2.8 at `HLP-p-adic.tex:361-501`): `hlp_bounded_necessity`,
   `hlp_bounded_necessity_alpha`.
-* `HLP-p-adic.tex`, Section 3 (`\label{th-1}`): `hlp_caseI_bound`, `hlp_caseI_bounded`,
-  `hlp_caseII_bounded`, `hlp_bounded_iff`, `hlp_bounded_iff_alpha`.
+* `HLP-p-adic.tex`, Section 1 (Theorem 1.3 at `HLP-p-adic.tex:182-198`) and Section 3
+  (`HLP-p-adic.tex:504-678`): `hlp_caseI_bound`, `hlp_caseI_bounded`, `hlp_caseII_bounded`,
+  `hlp_bounded_iff`, `hlp_bounded_iff_alpha`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal

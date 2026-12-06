@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shuzhen Lv, Philip B. Zhang, "Joint
    equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal shadings",
-   arXiv:2501.00357, https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2501.00357 (v3), https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -21,7 +21,7 @@ import Mathlib.Order.Prod.Lex.Basic
 Largest-element slot-insertion recurrences and dihedral reductions under standard Lean axioms for
 the symmetric `(123, 321)` mesh pattern pairs `S19`..`S22` in Shuzhen Lv and Philip B. Zhang,
 *"Joint equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal
-shadings"* (`arXiv:2501.00357`, `mesh_pattern_123_321-r2.tex`).
+shadings"* (`arXiv:2501.00357v3`, `mesh_pattern_123_321-v3.tex`).
 
 ## Main declarations
 
@@ -45,19 +45,20 @@ shadings"* (`arXiv:2501.00357`, `mesh_pattern_123_321-r2.tex`).
 
 ## Source correspondence
 
-Corresponds to `mesh_pattern_123_321-r2.tex` (`arXiv:2501.00357`):
-- `\label{sub-recur-relat}`, `\label{A2_n,k,l}`: `revComplement_fst_pairS19`..`thm_pairs_S19_S20`.
-- `\label{sub-Wilf}`, `\label{fig-pair21}`:
+Corresponds to `mesh_pattern_123_321-v3.tex` (`arXiv:2501.00357v3`):
+- Subsection 2.3 (lines 746–954), Theorem 1, and Equations (1)–(3):
+  `revComplement_fst_pairS19`..`thm_pairs_S19_S20`.
+- Subsection 2.4 (lines 956–1101), Conjecture 2, Theorem 3, and Figure 4:
   `revComplement_fst_pairS21`..`s21LexFirstSwapStep_not_injective_fin4`.
 
 ## Formalization Notes
 
-In the proof of `\label{thm-pairs-21-22}` (`mesh_pattern_123_321-r2.tex`, lines 978–1095), the
+In the proof of Theorem 3 (`mesh_pattern_123_321-v3.tex`, lines 983–1101), the
 auxiliary map `f : S_n(q_1) → S_n(q_2)` obtained by repeatedly swapping the first and third
 entries of the lexicographically first occurrence of `q_2` is not injective at `n = 4`: both
 `3241` and `4213` avoid `q_1` and map in one step to `1243 ∈ S_4(q_2)`
 (`s21LexFirstSwapStep_not_injective_fin4`). The Wilf-equivalence statement of
-`\label{thm-pairs-21-22}` holds unconditionally and is proved via a right-endpoint threshold
+Theorem 3 holds unconditionally and is proved via a right-endpoint threshold
 slot-insertion recurrence (`avoidFrom`, `thm_pairs_S21_S22_wilf`).
 -/
 

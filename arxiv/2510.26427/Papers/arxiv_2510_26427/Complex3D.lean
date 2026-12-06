@@ -22,8 +22,8 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.StdBasis
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
 
 /-!
 # Three-Dimensional Discrete Exterior Calculus Complex
@@ -53,10 +53,10 @@ Maxwell's equations in three and two dimensions* (`arXiv:2510.26427v1`).
 
 ## Source correspondence
 
-- `Maxwell_arxiv.tex`, Section 2 (`\label{2.1}`–`\label{2.22}`).
+- `Maxwell_arxiv.tex`, Section 2, Eqs. (2.2)–(2.22) (`Maxwell_arxiv.tex:180–389`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_26427
 
@@ -64,22 +64,22 @@ namespace Papers.arxiv_2510_26427
 abbrev Grid3 := ℤ × ℤ × ℤ
 
 /-- Forward shift $\tau_1(k, s, m) = (k + 1, s, m)$ along the first coordinate. -/
-def tau1 (p : Grid3) : Grid3 := (p.1 + 1, p.2.1, p.2.2)
+@[expose] def tau1 (p : Grid3) : Grid3 := (p.1 + 1, p.2.1, p.2.2)
 
 /-- Forward shift $\tau_2(k, s, m) = (k, s + 1, m)$ along the second coordinate. -/
-def tau2 (p : Grid3) : Grid3 := (p.1, p.2.1 + 1, p.2.2)
+@[expose] def tau2 (p : Grid3) : Grid3 := (p.1, p.2.1 + 1, p.2.2)
 
 /-- Forward shift $\tau_3(k, s, m) = (k, s, m + 1)$ along the third coordinate. -/
-def tau3 (p : Grid3) : Grid3 := (p.1, p.2.1, p.2.2 + 1)
+@[expose] def tau3 (p : Grid3) : Grid3 := (p.1, p.2.1, p.2.2 + 1)
 
 /-- Backward shift $\sigma_1(k, s, m) = (k - 1, s, m)$ along the first coordinate. -/
-def sigma1 (p : Grid3) : Grid3 := (p.1 - 1, p.2.1, p.2.2)
+@[expose] def sigma1 (p : Grid3) : Grid3 := (p.1 - 1, p.2.1, p.2.2)
 
 /-- Backward shift $\sigma_2(k, s, m) = (k, s - 1, m)$ along the second coordinate. -/
-def sigma2 (p : Grid3) : Grid3 := (p.1, p.2.1 - 1, p.2.2)
+@[expose] def sigma2 (p : Grid3) : Grid3 := (p.1, p.2.1 - 1, p.2.2)
 
 /-- Backward shift $\sigma_3(k, s, m) = (k, s, m - 1)$ along the third coordinate. -/
-def sigma3 (p : Grid3) : Grid3 := (p.1, p.2.1, p.2.2 - 1)
+@[expose] def sigma3 (p : Grid3) : Grid3 := (p.1, p.2.1, p.2.2 - 1)
 
 @[simp] theorem tau1_apply (k s m : ℤ) : tau1 (k, s, m) = (k + 1, s, m) := rfl
 @[simp] theorem tau2_apply (k s m : ℤ) : tau2 (k, s, m) = (k, s + 1, m) := rfl
@@ -295,19 +295,19 @@ instance : Module ℝ Form3D2 where
     ext p <;> exact congr_fun ((inferInstance : Module ℝ (Grid3 → ℝ)).zero_smul _) p
 
 /-- Forward finite-difference operator $(\Delta_k f)(k, s, m) = f(k + 1, s, m) - f(k, s, m)$. -/
-def delta1 : (Grid3 → ℝ) →ₗ[ℝ] (Grid3 → ℝ) where
+@[expose] def delta1 : (Grid3 → ℝ) →ₗ[ℝ] (Grid3 → ℝ) where
   toFun f p := f (tau1 p) - f p
   map_add' f g := by ext p; simp; ring
   map_smul' r f := by ext p; simp; ring
 
 /-- Forward finite-difference operator $(\Delta_s f)(k, s, m) = f(k, s + 1, m) - f(k, s, m)$. -/
-def delta2 : (Grid3 → ℝ) →ₗ[ℝ] (Grid3 → ℝ) where
+@[expose] def delta2 : (Grid3 → ℝ) →ₗ[ℝ] (Grid3 → ℝ) where
   toFun f p := f (tau2 p) - f p
   map_add' f g := by ext p; simp; ring
   map_smul' r f := by ext p; simp; ring
 
 /-- Forward finite-difference operator $(\Delta_m f)(k, s, m) = f(k, s, m + 1) - f(k, s, m)$. -/
-def delta3 : (Grid3 → ℝ) →ₗ[ℝ] (Grid3 → ℝ) where
+@[expose] def delta3 : (Grid3 → ℝ) →ₗ[ℝ] (Grid3 → ℝ) where
   toFun f p := f (tau3 p) - f p
   map_add' f g := by ext p; simp; ring
   map_smul' r f := by ext p; simp; ring
@@ -338,19 +338,19 @@ theorem delta3_mul (f g : Grid3 → ℝ) (p : Grid3) :
   simp; ring
 
 /-- Discrete exterior derivative $d^c : K^0(3) \to K^1(3)$. -/
-def dc0 : Form3D0 →ₗ[ℝ] Form3D1 where
+@[expose] def dc0 : Form3D0 →ₗ[ℝ] Form3D1 where
   toFun Φ := ⟨delta1 Φ, delta2 Φ, delta3 Φ⟩
   map_add' Φ Ψ := by ext <;> simp <;> ring
   map_smul' r Φ := by ext <;> simp <;> ring
 
 /-- Discrete exterior derivative $d^c : K^1(3) \to K^2(3)$. -/
-def dc1 : Form3D1 →ₗ[ℝ] Form3D2 where
+@[expose] def dc1 : Form3D1 →ₗ[ℝ] Form3D2 where
   toFun A := ⟨delta1 A.c2 - delta2 A.c1, delta1 A.c3 - delta3 A.c1, delta2 A.c3 - delta3 A.c2⟩
   map_add' A B := by ext <;> simp <;> ring
   map_smul' r A := by ext <;> simp <;> ring
 
 /-- Discrete exterior derivative $d^c : K^2(3) \to K^3(3)$. -/
-def dc2 : Form3D2 →ₗ[ℝ] Form3D3 where
+@[expose] def dc2 : Form3D2 →ₗ[ℝ] Form3D3 where
   toFun B := delta1 B.c23 - delta2 B.c13 + delta3 B.c12
   map_add' A B := by ext p; simp; ring
   map_smul' r A := by ext p; simp; ring
@@ -412,50 +412,50 @@ noncomputable def cochainComplex3D : CochainComplex (ModuleCat ℝ) ℕ :=
         rfl)
 
 /-- Cup product $K^0(3) \times K^0(3) \to K^0(3)$. -/
-def cup00 (Φ Ψ : Form3D0) : Form3D0 := fun p => Φ p * Ψ p
+@[expose] def cup00 (Φ Ψ : Form3D0) : Form3D0 := fun p => Φ p * Ψ p
 
 /-- Cup product $K^0(3) \times K^1(3) \to K^1(3)$. -/
-def cup01 (Φ : Form3D0) (A : Form3D1) : Form3D1 where
+@[expose] def cup01 (Φ : Form3D0) (A : Form3D1) : Form3D1 where
   c1 p := Φ p * A.c1 p
   c2 p := Φ p * A.c2 p
   c3 p := Φ p * A.c3 p
 
 /-- Cup product $K^1(3) \times K^0(3) \to K^1(3)$. -/
-def cup10 (A : Form3D1) (Φ : Form3D0) : Form3D1 where
+@[expose] def cup10 (A : Form3D1) (Φ : Form3D0) : Form3D1 where
   c1 p := A.c1 p * Φ (tau1 p)
   c2 p := A.c2 p * Φ (tau2 p)
   c3 p := A.c3 p * Φ (tau3 p)
 
 /-- Cup product $K^0(3) \times K^2(3) \to K^2(3)$. -/
-def cup02 (Φ : Form3D0) (B : Form3D2) : Form3D2 where
+@[expose] def cup02 (Φ : Form3D0) (B : Form3D2) : Form3D2 where
   c12 p := Φ p * B.c12 p
   c13 p := Φ p * B.c13 p
   c23 p := Φ p * B.c23 p
 
 /-- Cup product $K^2(3) \times K^0(3) \to K^2(3)$. -/
-def cup20 (B : Form3D2) (Φ : Form3D0) : Form3D2 where
+@[expose] def cup20 (B : Form3D2) (Φ : Form3D0) : Form3D2 where
   c12 p := B.c12 p * Φ (tau1 (tau2 p))
   c13 p := B.c13 p * Φ (tau1 (tau3 p))
   c23 p := B.c23 p * Φ (tau2 (tau3 p))
 
 /-- Cup product $K^1(3) \times K^1(3) \to K^2(3)$. -/
-def cup11 (A B : Form3D1) : Form3D2 where
+@[expose] def cup11 (A B : Form3D1) : Form3D2 where
   c12 p := A.c1 p * B.c2 (tau1 p) - A.c2 p * B.c1 (tau2 p)
   c13 p := A.c1 p * B.c3 (tau1 p) - A.c3 p * B.c1 (tau3 p)
   c23 p := A.c2 p * B.c3 (tau2 p) - A.c3 p * B.c2 (tau3 p)
 
 /-- Cup product $K^0(3) \times K^3(3) \to K^3(3)$. -/
-def cup03 (Φ : Form3D0) (Ψ : Form3D3) : Form3D3 := fun p => Φ p * Ψ p
+@[expose] def cup03 (Φ : Form3D0) (Ψ : Form3D3) : Form3D3 := fun p => Φ p * Ψ p
 
 /-- Cup product $K^3(3) \times K^0(3) \to K^3(3)$. -/
-def cup30 (Ψ : Form3D3) (Φ : Form3D0) : Form3D3 := fun p => Ψ p * Φ (tau1 (tau2 (tau3 p)))
+@[expose] def cup30 (Ψ : Form3D3) (Φ : Form3D0) : Form3D3 := fun p => Ψ p * Φ (tau1 (tau2 (tau3 p)))
 
 /-- Cup product $K^1(3) \times K^2(3) \to K^3(3)$. -/
-def cup12 (A : Form3D1) (B : Form3D2) : Form3D3 := fun p =>
+@[expose] def cup12 (A : Form3D1) (B : Form3D2) : Form3D3 := fun p =>
   A.c1 p * B.c23 (tau1 p) - A.c2 p * B.c13 (tau2 p) + A.c3 p * B.c12 (tau3 p)
 
 /-- Cup product $K^2(3) \times K^1(3) \to K^3(3)$. -/
-def cup21 (B : Form3D2) (A : Form3D1) : Form3D3 := fun p =>
+@[expose] def cup21 (B : Form3D2) (A : Form3D1) : Form3D3 := fun p =>
   B.c12 p * A.c3 (tau1 (tau2 p)) - B.c13 p * A.c2 (tau1 (tau3 p)) + B.c23 p * A.c1 (tau2 (tau3 p))
 
 @[simp] theorem cup00_apply (Φ Ψ : Form3D0) (p : Grid3) : cup00 Φ Ψ p = Φ p * Ψ p := rfl
@@ -509,12 +509,13 @@ theorem dc1_cup00 (Φ Ψ : Form3D0) :
 $\Phi$ and $1$-form $A$. -/
 theorem dc2_cup01 (Φ : Form3D0) (A : Form3D1) :
     dc1 (cup01 Φ A) = cup11 (dc0 Φ) A + cup02 Φ (dc1 A) := by
-  ext p <;> simp <;> ring
+  cases A; ext p <;> simp <;> ring
 
 /-- Discrete Leibniz rule $d^c(A \cup \Phi) = d^c A \cup \Phi - A \cup d^c \Phi$ for a $1$-form
 $A$ and $0$-form $\Phi$. -/
 theorem dc2_cup10 (A : Form3D1) (Φ : Form3D0) :
     dc1 (cup10 A Φ) = cup20 (dc1 A) Φ - cup11 A (dc0 Φ) := by
+  cases A
   ext p
   · simp [tau1_tau2]; ring
   · simp [tau1_tau3]; ring
@@ -524,7 +525,7 @@ theorem dc2_cup10 (A : Form3D1) (Φ : Form3D0) :
 $\Phi$ and $2$-form $B$. -/
 theorem dc3_cup02 (Φ : Form3D0) (B : Form3D2) :
     dc2 (cup02 Φ B) = cup12 (dc0 Φ) B + cup03 Φ (dc2 B) := by
-  ext p; simp; ring
+  cases B; ext p; simp; ring
 
 /-- Discrete Leibniz rule $d^c(A \cup B) = d^c A \cup B - A \cup d^c B$ for $1$-forms $A, B$. -/
 theorem dc3_cup11 (A B : Form3D1) :
@@ -537,19 +538,20 @@ theorem dc3_cup11 (A B : Form3D1) :
 $B$ and $0$-form $\Phi$. -/
 theorem dc3_cup20 (B : Form3D2) (Φ : Form3D0) :
     dc2 (cup20 B Φ) = cup30 (dc2 B) Φ + cup21 B (dc0 Φ) := by
+  cases B
   ext p
   simp [tau1_tau2, tau1_tau3, tau2_tau3]
   ring
 
 /-- Discrete Hodge star $\ast : K^0(3) \to K^3(3)$, $(\ast \Phi)_{k,s,m} = \Phi_{k,s,m}$. -/
-def star0 : Form3D0 →ₗ[ℝ] Form3D3 where
+@[expose] def star0 : Form3D0 →ₗ[ℝ] Form3D3 where
   toFun Φ := Φ
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- Discrete Hodge star $\ast : K^1(3) \to K^2(3)$ sending
 $(A^1, A^2, A^3) \mapsto (A^3_{k,s,\sigma m}, -A^2_{k,\sigma s,m}, A^1_{\sigma k,s,m})$. -/
-def star1 : Form3D1 →ₗ[ℝ] Form3D2 where
+@[expose] def star1 : Form3D1 →ₗ[ℝ] Form3D2 where
   toFun A := ⟨fun p => A.c3 (sigma3 p), fun p => -A.c2 (sigma2 p), fun p => A.c1 (sigma1 p)⟩
   map_add' A B := by ext <;> simp; ring
   map_smul' r A := by ext <;> simp
@@ -557,7 +559,7 @@ def star1 : Form3D1 →ₗ[ℝ] Form3D2 where
 /-- Discrete Hodge star $\ast : K^2(3) \to K^1(3)$ sending
 $(B^{12}, B^{13}, B^{23}) \mapsto (B^{23}_{k,\sigma s,\sigma m}, -B^{13}_{\sigma k,s,\sigma m},
 B^{12}_{\sigma k,\sigma s,m})$. -/
-def star2 : Form3D2 →ₗ[ℝ] Form3D1 where
+@[expose] def star2 : Form3D2 →ₗ[ℝ] Form3D1 where
   toFun B := ⟨fun p => B.c23 (sigma2 (sigma3 p)), fun p => -B.c13 (sigma1 (sigma3 p)),
     fun p => B.c12 (sigma1 (sigma2 p))⟩
   map_add' A B := by ext <;> simp; ring
@@ -565,7 +567,7 @@ def star2 : Form3D2 →ₗ[ℝ] Form3D1 where
 
 /-- Discrete Hodge star $\ast : K^3(3) \to K^0(3)$,
 $(\ast \Psi)_{k,s,m} = \Psi_{\sigma k,\sigma s,\sigma m}$. -/
-def star3 : Form3D3 →ₗ[ℝ] Form3D0 where
+@[expose] def star3 : Form3D3 →ₗ[ℝ] Form3D0 where
   toFun Ψ p := Ψ (sigma1 (sigma2 (sigma3 p)))
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -584,26 +586,26 @@ def star3 : Form3D3 →ₗ[ℝ] Form3D0 where
     star3 Ψ p = Ψ (sigma1 (sigma2 (sigma3 p))) := rfl
 
 /-- Inverse discrete Hodge star $\ast^{-1} : K^3(3) \to K^0(3)$. -/
-def starInv0 : Form3D3 →ₗ[ℝ] Form3D0 where
+@[expose] def starInv0 : Form3D3 →ₗ[ℝ] Form3D0 where
   toFun Ψ := Ψ
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- Inverse discrete Hodge star $\ast^{-1} : K^2(3) \to K^1(3)$. -/
-def starInv1 : Form3D2 →ₗ[ℝ] Form3D1 where
+@[expose] def starInv1 : Form3D2 →ₗ[ℝ] Form3D1 where
   toFun B := ⟨fun p => B.c23 (tau1 p), fun p => -B.c13 (tau2 p), fun p => B.c12 (tau3 p)⟩
   map_add' A B := by ext <;> simp; ring
   map_smul' r A := by ext <;> simp
 
 /-- Inverse discrete Hodge star $\ast^{-1} : K^1(3) \to K^2(3)$. -/
-def starInv2 : Form3D1 →ₗ[ℝ] Form3D2 where
+@[expose] def starInv2 : Form3D1 →ₗ[ℝ] Form3D2 where
   toFun A := ⟨fun p => A.c3 (tau1 (tau2 p)), fun p => -A.c2 (tau1 (tau3 p)),
     fun p => A.c1 (tau2 (tau3 p))⟩
   map_add' A B := by ext <;> simp; ring
   map_smul' r A := by ext <;> simp
 
 /-- Inverse discrete Hodge star $\ast^{-1} : K^0(3) \to K^3(3)$. -/
-def starInv3 : Form3D0 →ₗ[ℝ] Form3D3 where
+@[expose] def starInv3 : Form3D0 →ₗ[ℝ] Form3D3 where
   toFun Φ p := Φ (tau1 (tau2 (tau3 p)))
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -625,18 +627,20 @@ def starInv3 : Form3D0 →ₗ[ℝ] Form3D3 where
 @[simp] theorem star0_starInv0 (Ψ : Form3D3) : star0 (starInv0 Ψ) = Ψ := rfl
 
 @[simp] theorem starInv1_star1 (A : Form3D1) : starInv1 (star1 A) = A := by
-  ext p <;> simp
+  cases A; ext p <;> simp
 
 @[simp] theorem star1_starInv1 (B : Form3D2) : star1 (starInv1 B) = B := by
-  ext p <;> simp
+  cases B; ext p <;> simp
 
 @[simp] theorem starInv2_star2 (B : Form3D2) : starInv2 (star2 B) = B := by
+  cases B
   ext p
   · simp [tau1_tau2]
   · simp [tau1_tau3]
   · simp [tau2_tau3]
 
 @[simp] theorem star2_starInv2 (A : Form3D1) : star2 (starInv2 A) = A := by
+  cases A
   ext p
   · simp [sigma2_sigma3]
   · simp [sigma1_sigma3]
@@ -699,7 +703,7 @@ theorem dc2_star1_star2 (B : Form3D2) : dc2 (star1 (star2 B)) = star0 (star3 (dc
 /-- Evaluation $\langle V, \Psi \rangle = \sum_{k=1}^N \sum_{s=1}^S \sum_{m=1}^M \Psi_{k,s,m}$
 of a $3$-form $\Psi$ over the finite unit chain
 $V = \sum_{k=1}^N \sum_{s=1}^S \sum_{m=1}^M V_{k,s,m}$. -/
-def evalVolume (N S M : ℕ) (Ψ : Form3D3) : ℝ :=
+@[expose] def evalVolume (N S M : ℕ) (Ψ : Form3D3) : ℝ :=
   ∑ k ∈ Finset.Icc (1 : ℤ) N, ∑ s ∈ Finset.Icc (1 : ℤ) S, ∑ m ∈ Finset.Icc (1 : ℤ) M,
     Ψ (k, s, m)
 
@@ -710,22 +714,22 @@ def evalVolume (N S M : ℕ) (Ψ : Form3D3) : ℝ :=
 
 /-- Discrete inner product $(\Phi, \Omega)_V = \langle V, \Phi \cup \ast \Omega \rangle$ for
 $0$-forms. -/
-def inner0 (N S M : ℕ) (Φ Ω : Form3D0) : ℝ :=
+@[expose] def inner0 (N S M : ℕ) (Φ Ω : Form3D0) : ℝ :=
   evalVolume N S M (cup03 Φ (star0 Ω))
 
 /-- Discrete inner product $(\Phi, \Omega)_V = \langle V, \Phi \cup \ast \Omega \rangle$ for
 $1$-forms. -/
-def inner1 (N S M : ℕ) (Φ Ω : Form3D1) : ℝ :=
+@[expose] def inner1 (N S M : ℕ) (Φ Ω : Form3D1) : ℝ :=
   evalVolume N S M (cup12 Φ (star1 Ω))
 
 /-- Discrete inner product $(\Phi, \Omega)_V = \langle V, \Phi \cup \ast \Omega \rangle$ for
 $2$-forms. -/
-def inner2 (N S M : ℕ) (Φ Ω : Form3D2) : ℝ :=
+@[expose] def inner2 (N S M : ℕ) (Φ Ω : Form3D2) : ℝ :=
   evalVolume N S M (cup21 Φ (star2 Ω))
 
 /-- Discrete inner product $(\Phi, \Omega)_V = \langle V, \Phi \cup \ast \Omega \rangle$ for
 $3$-forms. -/
-def inner3 (N S M : ℕ) (Φ Ω : Form3D3) : ℝ :=
+@[expose] def inner3 (N S M : ℕ) (Φ Ω : Form3D3) : ℝ :=
   evalVolume N S M (cup30 Φ (star3 Ω))
 
 theorem inner0_eq_sum (N S M : ℕ) (Φ Ω : Form3D0) :
@@ -822,15 +826,15 @@ theorem evalVolume_dc2 (N S M : ℕ) (B : Form3D2) :
   rw [h1, h2, h3]
 
 /-- Discrete codifferential $\delta^c = -\ast^{-1} d^c \ast : K^1(3) \to K^0(3)$. -/
-def deltac1 : Form3D1 →ₗ[ℝ] Form3D0 :=
+@[expose] def deltac1 : Form3D1 →ₗ[ℝ] Form3D0 :=
   -(starInv0 ∘ₗ dc2 ∘ₗ star1)
 
 /-- Discrete codifferential $\delta^c = \ast^{-1} d^c \ast : K^2(3) \to K^1(3)$. -/
-def deltac2 : Form3D2 →ₗ[ℝ] Form3D1 :=
+@[expose] def deltac2 : Form3D2 →ₗ[ℝ] Form3D1 :=
   starInv1 ∘ₗ dc1 ∘ₗ star2
 
 /-- Discrete codifferential $\delta^c = -\ast^{-1} d^c \ast : K^3(3) \to K^2(3)$. -/
-def deltac3 : Form3D3 →ₗ[ℝ] Form3D2 :=
+@[expose] def deltac3 : Form3D3 →ₗ[ℝ] Form3D2 :=
   -(starInv2 ∘ₗ dc0 ∘ₗ star3)
 
 theorem deltac1_def : deltac1 = -(starInv0 ∘ₗ dc2 ∘ₗ star1) := rfl
@@ -942,13 +946,13 @@ theorem inner3_dc2_eq (N S M : ℕ) (Φ : Form3D2) (Ω : Form3D3) :
 
 /-- Discrete Laplacian $\Delta^c = \delta^c d^c : K^0(3) \to K^0(3)$ on $0$-forms (where
 $\delta^c \Phi = 0$). -/
-def laplacian0 : Form3D0 →ₗ[ℝ] Form3D0 :=
+@[expose] def laplacian0 : Form3D0 →ₗ[ℝ] Form3D0 :=
   deltac1 ∘ₗ dc0
 
 theorem laplacian0_apply (Φ : Form3D0) : laplacian0 Φ = deltac1 (dc0 Φ) := rfl
 
 /-- Discrete Laplacian $\Delta^c = d^c \delta^c + \delta^c d^c : K^1(3) \to K^1(3)$ on $1$-forms. -/
-def laplacian1 : Form3D1 →ₗ[ℝ] Form3D1 :=
+@[expose] def laplacian1 : Form3D1 →ₗ[ℝ] Form3D1 :=
   dc0 ∘ₗ deltac1 + deltac2 ∘ₗ dc1
 
 theorem laplacian1_def : laplacian1 = dc0 ∘ₗ deltac1 + deltac2 ∘ₗ dc1 := rfl
@@ -961,5 +965,19 @@ def laplacian2 : Form3D2 →ₗ[ℝ] Form3D2 :=
 $d^c \Psi = 0$). -/
 def laplacian3 : Form3D3 →ₗ[ℝ] Form3D3 :=
   dc2 ∘ₗ deltac3
+
+attribute [nolint defsWithUnderscore] Grid3 tau1 tau2 tau3 sigma1 sigma2 sigma3
+  Form3D0 Form3D1.c1 Form3D1.c2 Form3D1.c3 Form3D2.c12 Form3D2.c13 Form3D2.c23 Form3D3
+  instZeroForm3D1 instAddForm3D1 instNegForm3D1 instSubForm3D1
+  instSMulNatForm3D1 instSMulIntForm3D1 instSMulRealForm3D1
+  instAddCommGroupForm3D1 instModuleRealForm3D1
+  instZeroForm3D2 instAddForm3D2 instNegForm3D2 instSubForm3D2
+  instSMulNatForm3D2 instSMulIntForm3D2 instSMulRealForm3D2
+  instAddCommGroupForm3D2 instModuleRealForm3D2
+  delta1 delta2 delta3 dc0 dc1 dc2 cochainComplex3D
+  cup00 cup01 cup10 cup02 cup20 cup11 cup03 cup30 cup12 cup21
+  star0 star1 star2 star3 starInv0 starInv1 starInv2 starInv3
+  evalVolume inner0 inner1 inner2 inner3 evalBoundary2
+  deltac1 deltac2 deltac3 laplacian0 laplacian1 laplacian2 laplacian3
 
 end Papers.arxiv_2510_26427

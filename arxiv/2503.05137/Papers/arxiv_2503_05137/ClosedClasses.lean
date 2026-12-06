@@ -12,8 +12,8 @@ module
 
 public import PaperLib.Probability.MarkovChain.OcinneidePerturbation
 public import PaperLib.Probability.MarkovChain.Unichain
-public import PaperLib.Probability.MarkovChain.FundamentalMatrix
 
+import PaperLib.Probability.MarkovChain.FundamentalMatrix
 import Mathlib.Algebra.BigOperators.Option
 import Mathlib.Data.Nat.Find
 
@@ -61,7 +61,7 @@ Corresponds to `main-2.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 open Finset ProbabilityTheory
@@ -200,14 +200,14 @@ def Communicates (P : Matrix S S ℝ) (x y : S) : Prop :=
 
 /-- Definitional equality for `Communicates`. -/
 theorem communicates_def (P : Matrix S S ℝ) (x y : S) :
-    Communicates P x y = ((∃ m : ℕ, 0 < (P ^ m) x y) ∧ (∃ n : ℕ, 0 < (P ^ n) y x)) :=
+    Communicates P x y = ((∃ m : ℕ, 0 < (P ^ m) x y) ∧ (∃ n : ℕ, 0 < (P ^ n) y x)) := by
   rfl
 
 /-- Unfolding equivalence for `Communicates`. -/
 @[simp, grind =]
 theorem communicates_iff (P : Matrix S S ℝ) (x y : S) :
-    Communicates P x y ↔ (∃ m : ℕ, 0 < (P ^ m) x y) ∧ (∃ n : ℕ, 0 < (P ^ n) y x) :=
-  Iff.rfl
+    Communicates P x y ↔ (∃ m : ℕ, 0 < (P ^ m) x y) ∧ (∃ n : ℕ, 0 < (P ^ n) y x) := by
+  rfl
 
 /-- Communication is reflexive (in zero steps). -/
 theorem communicates_refl (P : Matrix S S ℝ) (x : S) : Communicates P x x :=
@@ -238,14 +238,14 @@ def commClass (P : Matrix S S ℝ) (x : S) : Set S :=
 
 /-- Definitional equality for `commClass`. -/
 theorem commClass_def (P : Matrix S S ℝ) (x : S) :
-    commClass P x = {y : S | Communicates P x y} :=
+    commClass P x = {y : S | Communicates P x y} := by
   rfl
 
 /-- Membership characterization for `commClass`. -/
 @[simp, grind =]
 theorem mem_commClass_iff (P : Matrix S S ℝ) (x y : S) :
-    y ∈ commClass P x ↔ Communicates P x y :=
-  Iff.rfl
+    y ∈ commClass P x ↔ Communicates P x y := by
+  rfl
 
 /-- A subset `C : Set S` is a closed communicating class of `P` if it is the communicating class
 of some state and no transition leaves `C`. -/
@@ -255,15 +255,15 @@ def IsClosedClass (P : Matrix S S ℝ) (C : Set S) : Prop :=
 /-- Definitional equality for `IsClosedClass`. -/
 theorem isClosedClass_def (P : Matrix S S ℝ) (C : Set S) :
     IsClosedClass P C =
-      ((∃ y : S, C = commClass P y) ∧ ∀ x ∈ C, ∀ z ∉ C, P x z = 0) :=
+      ((∃ y : S, C = commClass P y) ∧ ∀ x ∈ C, ∀ z ∉ C, P x z = 0) := by
   rfl
 
 /-- Unfolding equivalence for `IsClosedClass`. -/
 @[simp, grind =]
 theorem isClosedClass_iff (P : Matrix S S ℝ) (C : Set S) :
     IsClosedClass P C ↔
-      (∃ y : S, C = commClass P y) ∧ ∀ x ∈ C, ∀ z ∉ C, P x z = 0 :=
-  Iff.rfl
+      (∃ y : S, C = commClass P y) ∧ ∀ x ∈ C, ∀ z ∉ C, P x z = 0 := by
+  rfl
 
 /-- Every closed communicating class is nonempty. -/
 theorem IsClosedClass.nonempty {P : Matrix S S ℝ} {C : Set S} (hC : IsClosedClass P C) :
@@ -315,13 +315,13 @@ def classRestriction {S : Type*} (P : Matrix S S ℝ) (C : Set S) : Matrix C C �
 
 /-- Definitional equality for `classRestriction`. -/
 theorem classRestriction_def {S : Type*} (P : Matrix S S ℝ) (C : Set S) :
-    classRestriction P C = P.submatrix Subtype.val Subtype.val :=
+    classRestriction P C = P.submatrix Subtype.val Subtype.val := by
   rfl
 
 /-- Entrywise evaluation of `classRestriction`. -/
 @[simp, grind =]
 theorem classRestriction_apply {S : Type*} (P : Matrix S S ℝ) (C : Set S) (x y : C) :
-    classRestriction P C x y = P x.1 y.1 :=
+    classRestriction P C x y = P x.1 y.1 := by
   rfl
 
 /-- Restricting a row-stochastic matrix to a closed class preserves row-stochasticity. -/
@@ -635,8 +635,7 @@ def ClosedClassDecomposition.transientSet {P : Matrix S S ℝ} (D : ClosedClassD
 /-- Definitional equality for `ClosedClassDecomposition.transientSet`. -/
 theorem ClosedClassDecomposition.transientSet_def {P : Matrix S S ℝ}
     (D : ClosedClassDecomposition P) :
-    D.transientSet = (⋃ k, D.classes k)ᶜ :=
-  rfl
+    D.transientSet = (⋃ k, D.classes k)ᶜ := by rfl
 
 /-- Membership characterization for `ClosedClassDecomposition.transientSet`. -/
 @[simp, grind =]
@@ -1398,5 +1397,9 @@ theorem stationary_decomposition {P : Matrix S S ℝ} (hP : IsStochasticMatrix P
   rw [← hpx, heq, hsum]
 
 end AbsorptionAndDecomposition
+
+attribute [nolint defsWithUnderscore] Communicates commClass IsClosedClass classRestriction
+  classStationary ClosedClassDecomposition.m ClosedClassDecomposition.classes
+  ClosedClassDecomposition.transientSet absorbedTransientMatrix absorptionProb
 
 end Papers.arxiv_2503_05137

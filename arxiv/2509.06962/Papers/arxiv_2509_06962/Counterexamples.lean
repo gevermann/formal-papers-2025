@@ -72,14 +72,14 @@ Kannan and Chatterjea-type Mappings in Probabilistic Cone Metric Spaces"* (`arXi
     `Papers.arxiv_2509_06962.def23_cone_order_incompatibility`.
   - Section 3.1, Theorem 3.1 proof (lines 225–227):
     `Papers.arxiv_2509_06962.thm31_four_alpha_ge_one`.
-  - Section 3.2, Theorem 3.2 (`\label{thm:chatterjea-pcm}`, lines 238–270):
+  - Section 3.2, Theorem 3.2 (lines 238–270):
     `Papers.arxiv_2509_06962.hadzicShiftDistFun_isStdProbConeMetric_prod`,
     `Papers.arxiv_2509_06962.hadzicShiftDistFun_isComplete`,
     `Papers.arxiv_2509_06962.succ_isProbChatterjeaContraction_hadzic`,
     `Papers.arxiv_2509_06962.succ_no_fixedPt`,
     `Papers.arxiv_2509_06962.thm32_fails_without_hType`,
     `Papers.arxiv_2509_06962.thm32_eight_alpha_ge_one`.
-  - Section 3.3, Theorem 3.3 (`\label{thm:zamfirescu-pcm}`, lines 274–296):
+  - Section 3.3, Theorem 3.3 (lines 274–296):
     `Papers.arxiv_2509_06962.succ_isProbBanachContraction_hadzic`,
     `Papers.arxiv_2509_06962.succ_isProbZamfirescuContraction_hadzic`,
     `Papers.arxiv_2509_06962.thm33_fails_without_hType`,
@@ -87,7 +87,7 @@ Kannan and Chatterjea-type Mappings in Probabilistic Cone Metric Spaces"* (`arXi
 
 ## Formalization notes
 
-See `Papers/arxiv_2509_06962/README.md` (`## Formalization Notes`) for full mathematical
+See `README.md` (`## Formalization Notes`) for full mathematical
 exposition of each discrepancy.
 -/
 
@@ -189,7 +189,8 @@ section ChatterjeaCounterexample
 /-- Positive antitone loss function `hadzicScaleLoss u = if u ≤ 1 then 1 / u else 1 / (1 + log u)`
 on `(0, ∞)`, satisfying `hadzicScaleLoss u → 0` as `u → ∞`, `hadzicScaleLoss u → ∞` as `u → 0⁺`,
 and `∑_{j} hadzicScaleLoss (2^j / 2) = +∞`. -/
-@[expose] noncomputable def hadzicScaleLoss (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def hadzicScaleLoss (u : ℝ) : ℝ :=
   if u ≤ 1 then 1 / u else 1 / (1 + Real.log u)
 
 lemma hadzicScaleLoss_def (u : ℝ) :
@@ -372,7 +373,8 @@ for `t ≤ 0`, `0`; for `t > 0`, `exp (- ∑ j ∈ Ico (min m n) (max m n), hadz
 Notice that `(ℕ, hadzicShiftDistFun, tNormProd)` is a complete Menger space in which `Nat.succ`
 is simultaneously a probabilistic Banach contraction (`α = 1/2`), a probabilistic Chatterjea
 contraction (`α = 1/4`), and a probabilistic Zamfirescu contraction, yet has no fixed point. -/
-@[expose] noncomputable def hadzicShiftDistFun (m n : ℕ) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def hadzicShiftDistFun (m n : ℕ) (t : ℝ) : ℝ :=
   if t ≤ 0 then 0
   else Real.exp (- ∑ j ∈ Finset.Ico (min m n) (max m n), hadzicScaleLoss ((2 : ℝ) ^ j * t))
 

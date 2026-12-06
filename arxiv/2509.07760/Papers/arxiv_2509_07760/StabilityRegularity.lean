@@ -28,12 +28,12 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence (`main.tex`)
 
-- `\label{Diregularity}` (`main.tex:1528-1530`): `diregularity_minOutDegree`,
+- Lemma 5.1 (Diregularity, `main.tex:1528-1530`): `diregularity_minOutDegree`,
   `diregularity_minOutDegree_with_cluster_lb`.
 - Directed Embedding Lemma (`main.tex:1532-1534`):
   `containsCopy_digraphBlowup_transitiveTournament_of_reducedDigraph`,
   `containsCopy_digraphBlowup_transitiveTournament_of_reducedDigraph_of_two_le`.
-- `\label{thm:app-of-AES}` (`main.tex:161-163, 1535-1552`):
+- Theorem 1.2 (`main.tex:161-163, 1535-1552`):
   `exists_subdigraph_colorable_of_isFree_blowup`.
 - Section 5 Remark (`main.tex:1554-1560`): `remarkThreePartite`,
   `remarkThreePartite_isLoopless`, `remarkThreePartite_orientedCycle_three_isFree`,
@@ -42,9 +42,11 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-None for Section 5 (the proof of `thm:app-of-AES` omits explicit mention of the garbage set `V₀`,
-whose incident arcs number at most `2 |V₀| n ≤ 2 ε n^2 = o(n^2)` and are included in the formal
-arc-deletion count).
+See `README.md#formalization-notes`: `main.tex:1517` writes *"in the undirected case"* when defining
+pair density, immediately followed at `main.tex:1521-1530` by the directed reduced digraph `R` and
+Lemma 5.1 (`Diregularity`); `reducedDigraph` and `diregularity_minOutDegree` use directed pair
+density (`Digraph.dirPairDensity`) and directed `ε`-uniformity (`Digraph.IsDirUniform`). (The
+proof of `thm:app-of-AES` also accounts for arcs incident to `V₀`, at most `2 |V₀| n ≤ 2 ε n^2`.)
 -/
 
 public section
@@ -381,7 +383,7 @@ theorem diregularity_minOutDegree_with_cluster_lb
   exact ⟨k, m, U, hk₀_le, hkk₁, hk0, le_trans (by simp only [m_min]; omega) hm_min,
     hUdisj, hUcard, hV₀_bound, hbadPairs_bound, hR_deg⟩
 
-/-- Minimum-out-degree form of the Diregularity Lemma (`\label{Diregularity}`,
+/-- Minimum-out-degree form of the Diregularity Lemma (Lemma 5.1,
 `main.tex:1528-1530`). -/
 theorem diregularity_minOutDegree
     {ε d δ : ℝ} (hε0 : 0 < ε) (h2εd : 2 * ε < d) (hdδ : d < δ) (hδ1 : δ < 1) (k₀ : ℕ) :

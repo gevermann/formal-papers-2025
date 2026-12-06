@@ -24,7 +24,7 @@ Corollary 1–2 refutations and repairs live in `ModSixteenCorollaries`.)
 
 ## Main declarations
 
-- Section 3 identities (`\eqref{F0-F1}`, `\eqref{F0pF1}`, `\eqref{F0-hlp-1}`, `\eqref{F0-hlp-2}`):
+- Section 3 identities (Eq. (3.1), Eq. (3.2), Eq. (3.3), Eq. (3.4)):
   `f0Series_sub_f1Series_mul_tprod_pentagonal`,
   `f0Series_sub_f1Series_eq_tprod_pentagonal_ringInverse`,
   `f0Series_add_f1Series_mul_tprod_pentagonal`,
@@ -47,15 +47,15 @@ Corollary 1–2 refutations and repairs live in `ModSixteenCorollaries`.)
 ## Source correspondence (`GEA-MEL_2-color_even1colr.tex`)
 
 - §1: repaired Theorems 1–2 and literal disproofs.
-- §3 (`\eqref{F0-F1}`–`\eqref{F0-hlp-2}`): exact Jacobi triple product derivation.
+- §3 (Eq. (3.1)–Eq. (3.4)): exact Jacobi triple product derivation.
 
 ## Formalization Notes
 
-1. In Theorem 1 (`\label{thm mainF0}`, `GEA-MEL_2-color_even1colr.tex:121-126`) and
-   `\eqref{F0-hlp-2}` (`line 366`), `(q^{16}, q^6, q^{10}; q^{16})_\infty` has wrong signs on
+1. In Theorem 1 (`GEA-MEL_2-color_even1colr.tex:121-126`) and
+   Eq. (3.4) (`line 366`), `(q^{16}, q^6, q^{10}; q^{16})_\infty` has wrong signs on
    `q^6, q^{10}`; the true numerator is `(q^{16}, -q^6, -q^{10}; q^{16})_\infty` (disproved at
    `q^6`: `24 ≠ 22`).
-2. In Theorem 2 (`\label{thm mainF1}`, `GEA-MEL_2-color_even1colr.tex:134-139`, `line 379`),
+2. In Theorem 2 (`GEA-MEL_2-color_even1colr.tex:134-139`, `line 379`),
    `q (q^{16}, q^2, q^{14}; q^{16})_\infty` has wrong signs on `q^2, q^{14}`; the true numerator
    is `q (q^{16}, -q^2, -q^{14}; q^{16})_\infty` (disproved at `q^3`: `4 ≠ 2`).
 3. The resulting refutations and repaired overlined interpretations for Corollaries 1 and 2
@@ -175,7 +175,7 @@ section SectionThree
 section CommRingEqs
 variable (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R]
 
-/-- Cleared-denominator generating-series form of `\eqref{F0-F1}`:
+/-- Cleared-denominator generating-series form of Eq. (3.1):
 `(f0Series R - f1Series R) * (-X; X^2)_\infty * (X; X)_\infty = 1`. -/
 theorem f0Series_sub_f1Series_mul_tprod_pentagonal :
     (f0Series R - f1Series R) * (∏' n : ℕ, (1 + (X : R⟦X⟧) ^ (2 * n + 1))) *
@@ -190,14 +190,14 @@ theorem f0Series_sub_f1Series_mul_tprod_pentagonal :
     rw [PowerSeries.tprod_one_sub_odd_mul_expand_two]; ring]
   simpa only [mul_assoc] using h
 
-/-- `Ring.inverse` form of `\eqref{F0-F1}`. -/
+/-- `Ring.inverse` form of Eq. (3.1). -/
 theorem f0Series_sub_f1Series_eq_tprod_pentagonal_ringInverse :
     f0Series R - f1Series R =
       Ring.inverse ((∏' n : ℕ, (1 + (X : R⟦X⟧) ^ (2 * n + 1))) * pentagonalSeries R) :=
   eq_ringInverse_of_mul_eq_one (by simpa only [mul_assoc] using
     f0Series_sub_f1Series_mul_tprod_pentagonal R)
 
-/-- Cleared-denominator generating-series form of `\eqref{F0pF1}`:
+/-- Cleared-denominator generating-series form of Eq. (3.2):
 `(f0Series R + f1Series R) * (X; X^2)_\infty * (X; X)_\infty = 1`. -/
 theorem f0Series_add_f1Series_mul_tprod_pentagonal :
     (f0Series R + f1Series R) * (∏' n : ℕ, (1 - (X : R⟦X⟧) ^ (2 * n + 1))) *
@@ -212,7 +212,7 @@ theorem f0Series_add_f1Series_mul_tprod_pentagonal :
     nth_rw 1 [← PowerSeries.tprod_one_sub_odd_mul_expand_two (R := R)]; ring]
   exact h
 
-/-- `Ring.inverse` form of `\eqref{F0pF1}`. -/
+/-- `Ring.inverse` form of Eq. (3.2). -/
 theorem f0Series_add_f1Series_eq_tprod_pentagonal_ringInverse :
     f0Series R + f1Series R =
       Ring.inverse ((∏' n : ℕ, (1 - (X : R⟦X⟧) ^ (2 * n + 1))) * pentagonalSeries R) :=
@@ -224,7 +224,7 @@ end CommRingEqs
 section FieldEqs
 variable (K : Type*) [Field K] [TopologicalSpace K] [T2Space K]
 
-/-- Quotient form of `\eqref{F0-F1}` over a topological field `K`. -/
+/-- Quotient form of Eq. (3.1) over a topological field `K`. -/
 theorem f0Series_sub_f1Series_eq_tprod_pentagonal_inv :
     f0Series K - f1Series K =
       ((∏' n : ℕ, (1 + (X : K⟦X⟧) ^ (2 * n + 1))) * pentagonalSeries K)⁻¹ := by
@@ -234,7 +234,7 @@ theorem f0Series_sub_f1Series_eq_tprod_pentagonal_inv :
   rw [mul_assoc, map_mul, hc, mul_zero] at h0
   exact zero_ne_one h0
 
-/-- Quotient form of `\eqref{F0pF1}` over a topological field `K`. -/
+/-- Quotient form of Eq. (3.2) over a topological field `K`. -/
 theorem f0Series_add_f1Series_eq_tprod_pentagonal_inv :
     f0Series K + f1Series K =
       ((∏' n : ℕ, (1 - (X : K⟦X⟧) ^ (2 * n + 1))) * pentagonalSeries K)⁻¹ := by
@@ -405,7 +405,7 @@ private theorem hasSum_two_nsmul_of_coeff_zero {R ι : Type*} [CommRing R] [Topo
   rw [map_nsmul, hs d, Finset.smul_sum]
   exact hasSum_sum_of_ne_finset_zero fun i hi ↦ by rw [map_nsmul, hF d i hi, smul_zero]
 
-/-- Even-index selection in `\eqref{F0-hlp-1}`:
+/-- Even-index selection in Eq. (3.3):
 `∑' k : ℤ, (1 + (-1)^k) X^{2k^2+k} = 2 • ∑' m : ℤ, X^{8m^2+2m}`. -/
 theorem tsum_one_add_negOnePow_smul_eq (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
     ∑' k : ℤ, (1 + (k.negOnePow : ℤ)) • (X : R⟦X⟧) ^ (2 * k ^ 2 + k).toNat =
@@ -542,7 +542,7 @@ private theorem tprod_mod16_jacobi_aux {R : Type*} [CommRing R] [TopologicalSpac
         fun n ↦ 1 + (X : R⟦X⟧) ^ a * ((X : R⟦X⟧) ^ a * (X : R⟦X⟧) ^ b) ^ n)]
   rw [← h]; ring
 
-/-- Jacobi triple product specialization (`q ↦ q^{16}, x = q^{-6}`) for `\eqref{F0-hlp-2}`:
+/-- Jacobi triple product specialization (`q ↦ q^{16}, x = q^{-6}`) for Eq. (3.4):
 `∑' m : ℤ, X ^ (8m^2 + 2m) =
   (X^{16}; X^{16})_\infty (-X^6; X^{16})_\infty (-X^{10}; X^{16})_\infty`. -/
 theorem tprod_mod16_six_ten_eq_tsum (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
@@ -692,7 +692,7 @@ private theorem map_tprod_one_sub_X_pow_mul_succ {A R : Type*} [CommRing A] [Top
       fun n : ℕ ↦ 1 - (X : R⟦X⟧) ^ (a * n + a) := by funext n; rw [mul_add, mul_one]
   rw [hs1, hs2, map_tprod_one_sub_X_pow_lin _ ha a]
 
-/-- **Repaired Theorem 1** (`\label{thm mainF0}`, cleared-denominator form over any Hausdorff
+/-- **Repaired Theorem 1** (cleared-denominator form over any Hausdorff
 commutative ring `R`): `f0Series R * ((X; X^2)_\infty (X^2; X^2)_\infty^2) =
 (X^{16}; X^{16})_\infty (-X^6; X^{16})_\infty (-X^{10}; X^{16})_\infty`. -/
 theorem f0Series_mul_tprod_eq (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
@@ -712,7 +712,7 @@ theorem f0Series_mul_tprod_eq (R : Type*) [CommRing R] [TopologicalSpace R] [T2S
     map_tprod_one_add_X_pow_lin _ (NeZero.ne 16) 10] at h
   exact h
 
-/-- **Repaired Theorem 1** (`\label{thm mainF0}`, `Ring.inverse` form over any Hausdorff
+/-- **Repaired Theorem 1** (`Ring.inverse` form over any Hausdorff
 commutative ring `R`). -/
 theorem f0Series_eq_tprod_ringInverse (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
     f0Series R =
@@ -724,7 +724,7 @@ theorem f0Series_eq_tprod_ringInverse (R : Type*) [CommRing R] [TopologicalSpace
           (∏' n : ℕ, (1 - (X : R⟦X⟧) ^ (2 * (n + 1)))) ^ 2) :=
   eq_ringInverse_mul_of_mul_eq isUnit_tprod_mod_denom (f0Series_mul_tprod_eq R)
 
-/-- **Repaired Theorem 1** (`\label{thm mainF0}`, quotient form over any topological field
+/-- **Repaired Theorem 1** (quotient form over any topological field
 `K`). -/
 theorem f0Series_eq_tprod_inv (K : Type*) [Field K] [TopologicalSpace K] [T2Space K] :
     f0Series K =
@@ -736,7 +736,7 @@ theorem f0Series_eq_tprod_inv (K : Type*) [Field K] [TopologicalSpace K] [T2Spac
   eq_mul_inv_of_mul_eq (by rw [tprod_mod_denom_constantCoeff]; exact one_ne_zero)
     (f0Series_mul_tprod_eq K)
 
-/-- **Repaired Theorem 2** (`\label{thm mainF1}`, cleared-denominator form over any Hausdorff
+/-- **Repaired Theorem 2** (cleared-denominator form over any Hausdorff
 commutative ring `R`): `f1Series R * ((X; X^2)_\infty (X^2; X^2)_\infty^2) =
 X (X^{16}; X^{16})_\infty (-X^2; X^{16})_\infty (-X^{14}; X^{16})_\infty`. -/
 theorem f1Series_mul_tprod_eq (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
@@ -756,7 +756,7 @@ theorem f1Series_mul_tprod_eq (R : Type*) [CommRing R] [TopologicalSpace R] [T2S
     map_tprod_one_add_X_pow_lin _ (NeZero.ne 16) 14] at h
   exact h
 
-/-- **Repaired Theorem 2** (`\label{thm mainF1}`, `Ring.inverse` form over any Hausdorff
+/-- **Repaired Theorem 2** (`Ring.inverse` form over any Hausdorff
 commutative ring `R`). -/
 theorem f1Series_eq_tprod_ringInverse (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
     f1Series R =
@@ -768,7 +768,7 @@ theorem f1Series_eq_tprod_ringInverse (R : Type*) [CommRing R] [TopologicalSpace
           (∏' n : ℕ, (1 - (X : R⟦X⟧) ^ (2 * (n + 1)))) ^ 2) :=
   eq_ringInverse_mul_of_mul_eq isUnit_tprod_mod_denom (f1Series_mul_tprod_eq R)
 
-/-- **Repaired Theorem 2** (`\label{thm mainF1}`, quotient form over any topological field
+/-- **Repaired Theorem 2** (quotient form over any topological field
 `K`). -/
 theorem f1Series_eq_tprod_inv (K : Type*) [Field K] [TopologicalSpace K] [T2Space K] :
     f1Series K =
@@ -935,7 +935,7 @@ theorem X_pow_4_dvd_literal_rhs2 {R : Type*} [CommRing R] [TopologicalSpace R] [
     show (X : R⟦X⟧) ^ 4 = X * X ^ 3 by ring]
   exact mul_dvd_mul_left X hm
 
-/-- **Disproof of literal Theorem 1** (`\label{thm mainF0}`, cleared-denominator form over
+/-- **Disproof of literal Theorem 1** (cleared-denominator form over
 `ℤ`): the unsigned numerator `(X^{16}, X^6, X^{10}; X^{16})_\infty` differs from the true
 numerator at `X^6` (`-1 ≠ 1`, corresponding to `22 ≠ 24`). -/
 theorem literal_thm_mainF0_false :
@@ -973,7 +973,7 @@ theorem literal_thm_mainF0_field_false (K : Type*) [Field K] [CharZero K] [Topol
   simp only [map_add, map_sub, PowerSeries.coeff_one, PowerSeries.coeff_X_pow] at hc
   norm_num at hc
 
-/-- **Disproof of literal Theorem 2** (`\label{thm mainF1}`, cleared-denominator form over
+/-- **Disproof of literal Theorem 2** (cleared-denominator form over
 `ℤ`): the unsigned numerator `X (X^{16}, X^2, X^{14}; X^{16})_\infty` differs from the true
 numerator at `X^3` (`-1 ≠ 1`, corresponding to `2 ≠ 4`). -/
 theorem literal_thm_mainF1_false :

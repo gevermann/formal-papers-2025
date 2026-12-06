@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203, https://arxiv.org/abs/2501.18203. Original paper
+   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,8 +40,8 @@ import Mathlib.Tactic.Ring
 /-!
 # $\mathrm{NP}$-Hardness of the Reduced Assortment Problem (`CAP`)
 
-Formalizes Proposition 1 and Appendix C (`IISE-Trans.tex`, `arXiv:2501.18203`) under standard Lean
-axioms: the two-group `CAP` carrier and binary encoding (`CAPItem`, `CAPInstance`, `capObj`,
+Formalizes Proposition 1 and Appendix C (`IISE-Trans.tex`, `arXiv:2501.18203v1`) under standard
+Lean axioms: the two-group `CAP` carrier and binary encoding (`CAPItem`, `CAPInstance`, `capObj`,
 `IsCAPFeasible`, `IsCAPOptimal`, `capLanguage`, `capFlatList`, `encodeCAP`), optimality structure
 for Cases 1–3 (`capObj_flip_x1_eq`/`x2_eq`/`strict_gt`, `cap_optimal_eq_y`, `capObj_le_diag`),
 univariate calculus (`capReducedF`, `hasDerivAt_capReducedF`, `capReducedF_sub_eq`,
@@ -161,7 +161,7 @@ lemma capLanguage_def :
 lemma mem_capLanguage_iff (I : CAPInstance) :
     I ∈ capLanguage ↔ 0 < I.u01 ∧ 0 < I.u02 ∧ 0 < I.thetaDen ∧ 0 < I.targetDen ∧
       ∃ x1 x2 y, IsCAPFeasible I x1 x2 y ∧
-        (I.targetNum : ℝ) / (I.targetDen : ℝ) ≤ capObj I x1 x2 y := Iff.rfl
+        (I.targetNum : ℝ) / (I.targetDen : ℝ) ≤ capObj I x1 x2 y := by rfl
 
 /-- Canonical flattened natural-number list encoding `[u01, u02, thetaDen, targetNum, targetDen]`
 followed by each item's 5-tuple `[u1, u2, r1, r2, thetaNum]`. -/
@@ -184,7 +184,7 @@ private lemma length_flatMap_capItem (items : List CAPItem) :
 /-- Length of `capFlatList I` is `5 + 5 * I.items.length`. -/
 @[simp]
 lemma length_capFlatList (I : CAPInstance) : (capFlatList I).length = 5 + 5 * I.items.length := by
-  rw [capFlatList_def, List.length_append, length_flatMap_capItem]; rfl
+  rw [capFlatList_def, List.length_append, length_flatMap_capItem I.items]; rfl
 
 private lemma flatMap_capItem_injective :
     Function.Injective (List.flatMap fun it : CAPItem ↦
@@ -755,7 +755,7 @@ theorem exists_mem_and_not_mem_capLanguage :
 
 /-! ### Section 5: Appendix C Discrepancy Counterexamples -/
 
-/-- Erratum witness: for every `C > 0`, the printed target `(2 C^2 - 2 C) / (C + 1)^2` is
+/-- Discrepancy witness: for every `C > 0`, the printed target `(2 C^2 - 2 C) / (C + 1)^2` is
 strictly smaller than the true maximum `capReducedF C C = 2 C^2 / (C + 1)^2`. -/
 theorem erratum_paper_target_ne_capReducedF {C : ℝ} (hC : 0 < C) :
     (2 * C ^ 2 - 2 * C) / (C + 1) ^ 2 < capReducedF C C := by
@@ -763,13 +763,13 @@ theorem erratum_paper_target_ne_capReducedF {C : ℝ} (hC : 0 < C) :
   rw [capReducedF_at_C hC1.ne']
   exact div_lt_div_of_pos_right (by linarith) (sq_pos_of_pos hC1)
 
-/-- Erratum witness on `[4, 3, 3]` (`C = 5`): selecting `z = 4` strictly exceeds the printed
+/-- Discrepancy witness on `[4, 3, 3]` (`C = 5`): selecting `z = 4` strictly exceeds the printed
 target `(2 * 5^2 - 2 * 5) / (5 + 1)^2 = 10/9`, admitting a `Partition` no-instance. -/
 theorem erratum_paper_target_false_positive_433 :
     (2 * (5 : ℝ) ^ 2 - 2 * 5) / (5 + 1) ^ 2 < capReducedF 5 4 := by
   rw [capReducedF_def]; norm_num
 
-/-- Erratum witness: with the printed inverted advertising cost `θ_i = ((C + 1)^2 / 2) c_i`,
+/-- Discrepancy witness: with the printed inverted advertising cost `θ_i = ((C + 1)^2 / 2) c_i`,
 every nonempty assortment (`z > 0`) has strictly negative objective whenever `C ≥ 1`. -/
 theorem erratum_inverted_theta_neg {C z : ℝ} (hC : 1 ≤ C) (hz : 0 < z) :
     (1 / 2 : ℝ) * (z / (1 + z)) + (1 / 2 : ℝ) * ((6 * z) / (2 + 2 * z)) -

@@ -53,18 +53,16 @@ Representation of Graphs under Star Topology* (`arXiv:2507.13968v1`).
 ## Source correspondence
 
 Corresponds to Section 4 (`Main.tex`, lines 675–852):
-Lemma 4.17 (`\label{ContinuousVertexMapsFactorization}`), Figure 3 (`fig3SevenGraph`,
-`fig3SixGraph`, `fig3SevenGraphContractIso`), Theorem 4.18
-(`\label{FactorizationofContinuousVertexMaps}`), Corollary 4.19
-(`\label{ContinuousVertexMapsPreimage}`), Corollary 4.20, and Theorem 4.21
-(`\label{ContinuousVertexMapsareWeakHomomorphisms}`).
+Lemma 4.17 (lines 677–726), Figure 3 (`fig3SevenGraph`, `fig3SixGraph`,
+`fig3SevenGraphContractIso`), Theorem 4.18 (lines 759–786), Corollary 4.19 (lines 821–836),
+Corollary 4.20 (lines 838–840), and Theorem 4.21 (lines 842–851).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_13968
 
-universe u v
+universe u v u₁ u₂
 
 /-! ### Vertex-Identification Descent and Figure 3 -/
 
@@ -95,10 +93,11 @@ theorem not_exists_factor_vertexIdBareMap_id_k2 :
     ¬ ∃ h : BareRep ((SimpleGraph.completeGraph (Fin 2)).contractEdge s(0, 1)) →
         BareRep (SimpleGraph.completeGraph (Fin 2)),
       h ∘ vertexIdBareMap (SimpleGraph.completeGraph (Fin 2)) 0 1 = id :=
-  not_exists_factor_vertexIdBareMap_of_vert_ne (by decide)
+  not_exists_factor_vertexIdBareMap_of_vert_ne fun h ↦ by cases BareRep.vert.inj h
 
 /-- Counterexample map $B(K_3) \to B(K_2)$ sending all three vertices and the edges `s(0, 1)` and
 `s(0, 2)` to `.vert 0`, while sending `s(1, 2)` to the dangling edge `.edge ⟨s(0, 1), _⟩`. -/
+@[expose, nolint defsWithUnderscore]
 def danglingVertexMapK3 :
     BareRep (SimpleGraph.completeGraph (Fin 3)) → BareRep (SimpleGraph.completeGraph (Fin 2))
   | .vert _ => .vert 0
@@ -108,7 +107,7 @@ def danglingVertexMapK3 :
 /-- Evaluation of `danglingVertexMapK3` on any vertex of $K_3$. -/
 @[simp, grind =]
 lemma danglingVertexMapK3_vert (v : Fin 3) :
-    danglingVertexMapK3 (.vert v) = .vert 0 := rfl
+    danglingVertexMapK3 (.vert v) = .vert 0 := by rfl
 
 /-- Evaluation of `danglingVertexMapK3` on an edge `e` equal to `s(1, 2)`. -/
 @[simp]
@@ -137,11 +136,11 @@ theorem continuous_danglingVertexMapK3 : Continuous danglingVertexMapK3 := by
 
 /-- `danglingVertexMapK3` is a vertex map. -/
 theorem isVertexMap_danglingVertexMapK3 : IsVertexMap danglingVertexMapK3 :=
-  fun _ ↦ ⟨0, rfl⟩
+  isVertexMap_iff.mpr fun _ ↦ ⟨0, rfl⟩
 
 /-- `danglingVertexMapK3` identifies vertices `0` and `1` (sending both to `.vert 0`). -/
 theorem danglingVertexMapK3_vert_zero_eq_one :
-    danglingVertexMapK3 (.vert 0) = danglingVertexMapK3 (.vert 1) := rfl
+    danglingVertexMapK3 (.vert 0) = danglingVertexMapK3 (.vert 1) := by rfl
 
 /-- Even though `danglingVertexMapK3` is a continuous vertex map on the connected graph $K_3$
 with `f (.vert 0) = f (.vert 1)` and `f (.edge s(0, 1)) = f (.vert 0)`, it does not factor through
@@ -319,10 +318,10 @@ theorem exists_factor_vertexIdBareMap_iff {G : SimpleGraph V} {H : SimpleGraph W
     have hcont : Continuous h :=
       (isQuotientMap_vertexIdBareMap G u v).continuous_iff.mpr (hcomp ▸ hf_cont)
     have hvert : IsVertexMap h := by
-      intro c; obtain ⟨x, rfl⟩ := Quotient.exists_rep c
+      rw [isVertexMap_iff]; intro c; obtain ⟨x, rfl⟩ := Quotient.exists_rep c
       change ∃ w, h (.vert (SimpleGraph.contractProj s(u, v) x)) = .vert w
       rw [← vertexIdBareMap_vert G u v x, ← Function.comp_apply (f := h), hcomp]
-      exact hf_vert x
+      exact isVertexMap_iff.mp hf_vert x
     exact ⟨h, hcont, hvert, hcomp⟩
 
 private lemma continuous_isVertexMap_edge_image_ne {G : SimpleGraph V} {H : SimpleGraph W}
@@ -332,7 +331,7 @@ private lemma continuous_isVertexMap_edge_image_ne {G : SimpleGraph V} {H : Simp
       f (.edge ⟨s(a, b), hadj⟩) =
         .edge ⟨s(vertRestrict hf_vert a, vertRestrict hf_vert b), h'⟩ := by
   have hwh : H.Adj (vertRestrict hf_vert a) (vertRestrict hf_vert b) :=
-    (isWeakHom_vertRestrict hf_cont hf_vert hadj).resolve_left hne
+    (isWeakHom_iff.mp (isWeakHom_vertRestrict hf_cont hf_vert) hadj).resolve_left hne
   have hia := continuous_preserves_incidence hf_cont
     (e := ⟨s(a, b), hadj⟩) (Sym2.mem_mk_left a b)
   have hib := continuous_preserves_incidence hf_cont
@@ -375,7 +374,7 @@ theorem exists_factor_vertexIdBareMap_of_collapsesMonoEdges {G : SimpleGraph V} 
     · have hxu : f (.vert x) = f (.vert u) := by
         rw [← vert_vertRestrict hf_vert x, ← vert_vertRestrict hf_vert u, hxr]
       have hxv : f (.vert x) = f (.vert v) := hxu.trans huv
-      rw [hf_col hu hxu, hf_col hv hxv]
+      rw [collapsesMonoEdges_iff.mp hf_col hu hxu, collapsesMonoEdges_iff.mp hf_col hv hxv]
     · obtain ⟨_, hexu⟩ := continuous_isVertexMap_edge_image_ne hf_cont hf_vert hu hxr
       obtain ⟨_, hexv⟩ := continuous_isVertexMap_edge_image_ne hf_cont hf_vert hv
         (huv_r ▸ hxr)
@@ -384,8 +383,8 @@ theorem exists_factor_vertexIdBareMap_of_collapsesMonoEdges {G : SimpleGraph V} 
         (Subtype.ext (congrArg (fun z ↦ s(vertRestrict hf_vert x, z)) huv_r))
   obtain ⟨h, hcont, hvert, hh⟩ :=
     (exists_factor_vertexIdBareMap_iff hf_cont hf_vert u v).mpr
-      ⟨huv, fun hadj ↦ hf_col hadj huv, h_common⟩
-  refine ⟨h, hcont, hvert, fun c₁ c₂ hadj hc_eq ↦ ?_, hh⟩
+      ⟨huv, fun hadj ↦ collapsesMonoEdges_iff.mp hf_col hadj huv, h_common⟩
+  refine ⟨h, hcont, hvert, collapsesMonoEdges_iff.mpr fun c₁ c₂ hadj hc_eq ↦ ?_, hh⟩
   obtain ⟨_, x, y, hxy, rfl, rfl⟩ := SimpleGraph.contractEdge_adj_iff.mp hadj
   have hpair : s(x, y) ≠ s(u, v) := fun hp ↦
     hadj.ne (SimpleGraph.contractProj_eq_iff.mpr (Or.inr hp))
@@ -396,12 +395,13 @@ theorem exists_factor_vertexIdBareMap_of_collapsesMonoEdges {G : SimpleGraph V} 
       = h (vertexIdBareMap G u v (.edge ⟨s(x, y), hxy⟩)) :=
         congrArg h (vertexIdBareMap_edge_of_ne hxy hpair).symm
     _ = f (.edge ⟨s(x, y), hxy⟩) := congrFun hh _
-    _ = f (.vert x) := hf_col hxy hf_xy
+    _ = f (.vert x) := collapsesMonoEdges_iff.mp hf_col hxy hf_xy
     _ = h (.vert (SimpleGraph.contractProj s(u, v) x)) := by
         rw [← hh, Function.comp_apply, vertexIdBareMap_vert]
 
 /-- Seven-vertex source graph on `Fin 7` (`v_1..v_7` mapped to `0..6`) with edge `s(4, 5)` ready for
 contraction into `fig3SixGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def fig3SevenGraph : SimpleGraph (Fin 7) where
   Adj i j :=
     s(i, j) = s(6, 3) ∨ s(i, j) = s(6, 4) ∨ s(i, j) = s(6, 5) ∨
@@ -411,6 +411,7 @@ def fig3SevenGraph : SimpleGraph (Fin 7) where
   loopless.irrefl i := by fin_cases i <;> decide
 
 /-- Decidable adjacency instance for `fig3SevenGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelFig3SevenGraphAdj : DecidableRel fig3SevenGraph.Adj := by
   intro i j; dsimp [fig3SevenGraph]; infer_instance
 
@@ -419,7 +420,7 @@ lemma fig3SevenGraph_def (i j : Fin 7) :
     fig3SevenGraph.Adj i j =
       (s(i, j) = s(6, 3) ∨ s(i, j) = s(6, 4) ∨ s(i, j) = s(6, 5) ∨
         s(i, j) = s(3, 0) ∨ s(i, j) = s(3, 1) ∨ s(i, j) = s(3, 4) ∨
-        s(i, j) = s(4, 1) ∨ s(i, j) = s(4, 2) ∨ s(i, j) = s(4, 5) ∨ s(i, j) = s(5, 2)) := rfl
+        s(i, j) = s(4, 1) ∨ s(i, j) = s(4, 2) ∨ s(i, j) = s(4, 5) ∨ s(i, j) = s(5, 2)) := by rfl
 
 /-- Adjacency characterization for `fig3SevenGraph`. -/
 @[simp, grind =]
@@ -431,6 +432,7 @@ lemma fig3SevenGraph_adj (i j : Fin 7) :
 
 /-- Six-vertex target graph on `Fin 6` (`v_1, v_2, v_3, v_4, v_5, v_7` mapped to `0..5`) obtained by
 identifying vertices `4` and `5` in `fig3SevenGraph`. -/
+@[expose, nolint defsWithUnderscore]
 def fig3SixGraph : SimpleGraph (Fin 6) where
   Adj i j :=
     s(i, j) = s(5, 3) ∨ s(i, j) = s(5, 4) ∨ s(i, j) = s(3, 0) ∨
@@ -439,6 +441,7 @@ def fig3SixGraph : SimpleGraph (Fin 6) where
   loopless.irrefl i := by fin_cases i <;> decide
 
 /-- Decidable adjacency instance for `fig3SixGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelFig3SixGraphAdj : DecidableRel fig3SixGraph.Adj := by
   intro i j; dsimp [fig3SixGraph]; infer_instance
 
@@ -446,7 +449,7 @@ instance instDecidableRelFig3SixGraphAdj : DecidableRel fig3SixGraph.Adj := by
 lemma fig3SixGraph_def (i j : Fin 6) :
     fig3SixGraph.Adj i j =
       (s(i, j) = s(5, 3) ∨ s(i, j) = s(5, 4) ∨ s(i, j) = s(3, 0) ∨
-        s(i, j) = s(3, 1) ∨ s(i, j) = s(3, 4) ∨ s(i, j) = s(4, 1) ∨ s(i, j) = s(4, 2)) := rfl
+        s(i, j) = s(3, 1) ∨ s(i, j) = s(3, 4) ∨ s(i, j) = s(4, 1) ∨ s(i, j) = s(4, 2)) := by rfl
 
 /-- Adjacency characterization for `fig3SixGraph`. -/
 @[simp, grind =]
@@ -457,6 +460,7 @@ lemma fig3SixGraph_adj (i j : Fin 6) :
 
 /-- Explicit graph isomorphism between `fig3SevenGraph.contractEdge s(4, 5)` and
 `fig3SixGraph`. -/
+@[nolint defsWithUnderscore]
 def fig3SevenGraphContractIso : fig3SevenGraph.contractEdge s(4, 5) ≃g fig3SixGraph where
   toFun := Quotient.lift (![0, 1, 2, 3, 4, 4, 5] : Fin 7 → Fin 6) fun x y hxy ↦ by
     rcases SimpleGraph.edgeSetoid_rel_iff.mp hxy with rfl | hpair
@@ -464,15 +468,15 @@ def fig3SevenGraphContractIso : fig3SevenGraph.contractEdge s(4, 5) ≃g fig3Six
     · fin_cases x <;> fin_cases y <;> revert hpair <;> decide
   invFun a := SimpleGraph.contractProj s(4, 5) (![0, 1, 2, 3, 4, 6] a)
   left_inv c := by
-    obtain ⟨x, rfl⟩ := Quotient.exists_rep c
+    induction c using Quotient.ind with | _ x =>
     change SimpleGraph.contractProj s(4, 5) (![0, 1, 2, 3, 4, 6] (![0, 1, 2, 3, 4, 4, 5] x)) =
       SimpleGraph.contractProj s(4, 5) x
     rw [SimpleGraph.contractProj_eq_iff]; fin_cases x <;> decide
   right_inv a := by fin_cases a <;> rfl
   map_rel_iff' := by
     intro c₁ c₂
-    obtain ⟨x, rfl⟩ := Quotient.exists_rep c₁
-    obtain ⟨y, rfl⟩ := Quotient.exists_rep c₂
+    induction c₁ using Quotient.ind with | _ x =>
+    induction c₂ using Quotient.ind with | _ y =>
     change fig3SixGraph.Adj (![0, 1, 2, 3, 4, 4, 5] x) (![0, 1, 2, 3, 4, 4, 5] y) ↔
       (fig3SevenGraph.contractEdge s(4, 5)).Adj
         (SimpleGraph.contractProj s(4, 5) x) (SimpleGraph.contractProj s(4, 5) y)
@@ -512,7 +516,7 @@ theorem not_exists_contraction_incidence_factor_danglingVertexMapK3 :
     cases hge : g (.edge ⟨s(a, b), hab⟩) with
     | vert u => exact ⟨u, rfl⟩
     | edge eL =>
-      rcases hh.2.2 eL with ⟨eH, heH⟩
+      rcases isEdgeMap_iff.mp (isIncidenceMap_iff.mp hh).2.2 eL with ⟨eH, heH⟩
       have hval : h (g (.edge ⟨s(a, b), hab⟩)) = .edge eH := by rw [hge, heH]
       rw [← Function.comp_apply (f := h), hf, danglingVertexMapK3_edge_ne hne] at hval; cases hval
   obtain ⟨u₀₁, hu₀₁⟩ := hg_edge_vert h01 (by decide)
@@ -539,7 +543,7 @@ theorem not_exists_contraction_incidence_factor_danglingVertexMapK3 :
       SimpleGraph.Subgraph.induce_adj]
     exact ⟨h1_01, hg2, by simp [h12]⟩
   rw [← (hg.preimage_vert_eq_induce_and_connected u₀₁).1] at hmem12
-  rcases hh.2.1 u₀₁ with ⟨w, hw⟩
+  rcases isVertexMap_iff.mp (isIncidenceMap_iff.mp hh).2.1 u₀₁ with ⟨w, hw⟩
   have hval : danglingVertexMapK3 (.edge ⟨s(1, 2), h12⟩) = .vert w := by
     rw [← hf, Function.comp_apply, Set.mem_singleton_iff.mp hmem12, hw]
   rw [danglingVertexMapK3_edge_eq (show s((1 : Fin 3), 2) = s(1, 2) by decide)] at hval; cases hval
@@ -568,7 +572,7 @@ private lemma exists_contraction_faithfulIncidence_factor_aux :
     · have hne_adj : ∀ ⦃u v : V⦄, G.Adj u v → f (.vert u) ≠ f (.vert v) :=
         fun u v hadj heq ↦ hadj_eq ⟨u, v, hadj, heq⟩
       have hf_edge : IsEdgeMap f := by
-        rintro ⟨e1, he1⟩; induction e1 using Sym2.ind with | _ u v =>
+        rw [isEdgeMap_iff]; rintro ⟨e1, he1⟩; induction e1 using Sym2.ind with | _ u v =>
         have huv : G.Adj u v := G.mem_edgeSet.mp he1
         have hu := continuous_preserves_incidence hf_cont
           (e := ⟨s(u, v), he1⟩) (Sym2.mem_mk_left u v)
@@ -580,7 +584,8 @@ private lemma exists_contraction_faithfulIncidence_factor_aux :
           · exact ⟨e', he'⟩
         · exact ⟨e', he'⟩
       refine ⟨V, ‹Finite V›, G, id, f, IsContractionMap.id G, ?_, rfl⟩
-      exact isFaithfulIncidenceMap_iff.mpr ⟨⟨hf_cont, hf_vert, hf_edge⟩, hf_col⟩
+      exact isFaithfulIncidenceMap_iff.mpr
+        ⟨isIncidenceMap_iff.mpr ⟨hf_cont, hf_vert, hf_edge⟩, hf_col⟩
 
 /-- **Contraction-then-Faithful-Incidence Factorization**: every continuous vertex map
 `f : BareRep G → BareRep H` on a finite graph `G` that collapses monochromatic edges factors as a
@@ -604,7 +609,7 @@ theorem exists_contraction_incidence_factor_of_connected {V : Type u} {W : Type 
       L.Connected ∧ h ∘ g = f := by
   obtain ⟨U, hU_fin, L, g, h, hg, hh, hcomp⟩ :=
     exists_contraction_faithfulIncidence_factor hf_cont hf_vert hf_col
-  exact ⟨U, hU_fin, L, g, h, hg, hh.1, hh,
+  exact ⟨U, hU_fin, L, g, h, hg, (isFaithfulIncidenceMap_iff.mp hh).1, hh,
     connected_of_continuous_surjective_bareRep hG hg.continuous hg.surjective, hcomp⟩
 
 private lemma isEmpty_of_finite_natCard_eq_zero {α : Type*} [Finite α] (h : Nat.card α = 0) :
@@ -628,7 +633,7 @@ private lemma natCard_ne_subtype_add_one {α : Type*} [Finite α] (x₀ : α) :
   have hfin : Finite {x : α // x ≠ x₀} := inferInstance
   rw [← Nat.card_congr eqv, Nat.card_sum, Nat.card_unique (α := PUnit.{1})]
 
-private def attachLeaves {W K : Type u} (H : SimpleGraph W) (a : K → W) :
+private def attachLeaves {W : Type v} {K : Type u} (H : SimpleGraph W) (a : K → W) :
     SimpleGraph (W ⊕ K) where
   Adj x y := match x, y with
     | Sum.inl w₁, Sum.inl w₂ => H.Adj w₁ w₂
@@ -643,14 +648,14 @@ private def attachLeaves {W K : Type u} (H : SimpleGraph W) (a : K → W) :
     · exact h
   loopless.irrefl x := by cases x <;> simp
 
-private lemma attachLeaves_inl_mem_edgeSet {W K : Type u} (H : SimpleGraph W) (a : K → W)
-    (e : H.edgeSet) :
+private lemma attachLeaves_inl_mem_edgeSet {W : Type v} {K : Type u} (H : SimpleGraph W)
+    (a : K → W) (e : H.edgeSet) :
     Sym2.map Sum.inl e.1 ∈ (attachLeaves H a).edgeSet := by
   rcases e with ⟨e1, he1⟩
   induction e1 using Sym2.ind with | _ w₁ w₂ =>
   exact (attachLeaves H a).mem_edgeSet.mpr (H.mem_edgeSet.mp he1)
 
-private noncomputable def contractEdgeIsoOfRel {α β : Type u} {G : SimpleGraph α}
+private noncomputable def contractEdgeIsoOfRel {α : Type u} {β : Type v} {G : SimpleGraph α}
     {G' : SimpleGraph β} (u₀ v₀ : α) (toFun0 : α → β) (invFun0 : β → α)
     (hrel : ∀ x y : α, (SimpleGraph.edgeSetoid s(u₀, v₀)).r x y → toFun0 x = toFun0 y)
     (hleft : ∀ x : α, (SimpleGraph.edgeSetoid s(u₀, v₀)).r (invFun0 (toFun0 x)) x)
@@ -692,8 +697,8 @@ private noncomputable def contractEdgeIsoOfRel {α β : Type u} {G : SimpleGraph
         exact hmap_adj p q hpq fun hr ↦ hne (hpa.symm.trans ((SimpleGraph.contractProj_eq_iff.mpr
           (SimpleGraph.edgeSetoid_rel_iff.mp hr)).trans hqb)) }
 
-private noncomputable def attachLeavesStepIso {W K : Type u} (H : SimpleGraph W) (a : K → W)
-    (k₀ : K) :
+private noncomputable def attachLeavesStepIso {W : Type v} {K : Type u} (H : SimpleGraph W)
+    (a : K → W) (k₀ : K) :
     (attachLeaves H a).contractEdge s(Sum.inl (a k₀), Sum.inr k₀) ≃g
       attachLeaves H (fun k : {k : K // k ≠ k₀} ↦ a k.1) := by
   classical
@@ -752,7 +757,7 @@ private noncomputable def attachLeavesStepIso {W K : Type u} (H : SimpleGraph W)
       | inr _ => cases hpq
 
 private lemma exists_isContractionMap_attachLeaves :
-    ∀ (n : ℕ) {W K : Type u} [Finite K] (H : SimpleGraph W) (a : K → W),
+    ∀ (n : ℕ) {W : Type v} {K : Type u} [Finite K] (H : SimpleGraph W) (a : K → W),
       Nat.card K = n →
       ∃ h' : BareRep (attachLeaves H a) → BareRep H,
         IsContractionMap (attachLeaves H a) H h' ∧
@@ -773,7 +778,8 @@ private lemma exists_isContractionMap_attachLeaves :
           cases x with
           | inl _ => exact (by cases y with | inl _ => rfl | inr k => exact isEmptyElim k)
           | inr k => exact isEmptyElim k }
-    refine ⟨isoBareHomeomorph iso, IsContractionMap.iso iso, fun _ ↦ rfl,
+    refine ⟨isoBareHomeomorph iso, IsContractionMap.iso iso,
+      fun w ↦ by rw [isoBareHomeomorph_apply, homBareMap_vert]; rfl,
       fun k ↦ isEmptyElim k, fun e ↦ ?_⟩
     rw [isoBareHomeomorph_apply, homBareMap_edge]; congr 1; apply Subtype.ext
     rcases e with ⟨e1, _⟩; induction e1 using Sym2.ind with | _ w₁ w₂ =>
@@ -830,10 +836,10 @@ private lemma exists_isContractionMap_attachLeaves :
 /-- **Unconditional Incidence-then-Contraction Factorization**: every continuous vertex map
 `f : BareRep G → BareRep H` on a finite graph `G` factors as an incidence map followed by a
 contraction map (requiring neither connectedness of `G` nor `CollapsesMonoEdges f`). -/
-theorem exists_incidence_contraction_factor {V W : Type u} [Finite V] {G : SimpleGraph V}
-    {H : SimpleGraph W} {f : BareRep G → BareRep H} (hf_cont : Continuous f)
+theorem exists_incidence_contraction_factor {V : Type u} {W : Type v} [Finite V]
+    {G : SimpleGraph V} {H : SimpleGraph W} {f : BareRep G → BareRep H} (hf_cont : Continuous f)
     (hf_vert : IsVertexMap f) :
-    ∃ (U : Type u) (L' : SimpleGraph U) (g' : BareRep G → BareRep L')
+    ∃ (U : Type (max u v)) (L' : SimpleGraph U) (g' : BareRep G → BareRep L')
       (h' : BareRep L' → BareRep H),
       IsIncidenceMap g' ∧ IsContractionMap L' H h' ∧ h' ∘ g' = f := by
   classical
@@ -884,7 +890,9 @@ theorem exists_incidence_contraction_factor {V W : Type u} [Finite V] {G : Simpl
   obtain ⟨h', hh'_con, hh'_inl, hh'_inr, hh'_edge⟩ :=
     exists_isContractionMap_attachLeaves (Nat.card S_coll) H collVert rfl
   refine ⟨W ⊕ S_coll, L', g', h',
-    ⟨hg'_cont, fun x ↦ ⟨Sum.inl (vertRestrict hf_vert x), rfl⟩, fun e ↦ ⟨g'_edge e, rfl⟩⟩,
+    isIncidenceMap_iff.mpr
+      ⟨hg'_cont, isVertexMap_iff.mpr fun x ↦ ⟨Sum.inl (vertRestrict hf_vert x), rfl⟩,
+        isEdgeMap_iff.mpr fun e ↦ ⟨g'_edge e, rfl⟩⟩,
     hh'_con, ?_⟩
   ext x; cases x with
   | vert v => change h' (.vert (Sum.inl (vertRestrict hf_vert v))) = f (.vert v)
@@ -898,15 +906,16 @@ theorem exists_incidence_contraction_factor {V W : Type u} [Finite V] {G : Simpl
       have hsame : h' (.vert (Sum.inl (collVert ⟨e, he⟩))) = h' (.vert (Sum.inr ⟨e, he⟩)) := by
         rw [hh'_inl, hh'_inr]
       have hadj : L'.Adj (Sum.inl (collVert ⟨e, he⟩)) (Sum.inr ⟨e, he⟩) := rfl
-      rw [hh'_con.collapsesMonoEdges hadj hsame, hh'_inl, hcollVert ⟨e, he⟩]
+      rw [collapsesMonoEdges_iff.mp hh'_con.collapsesMonoEdges hadj hsame, hh'_inl,
+        hcollVert ⟨e, he⟩]
     · have he_edge : f (.edge e) ∈ edgeRepSet H :=
         compl_vertSet H ▸ (he : f (.edge e) ∈ (vertSet H)ᶜ)
       have hg_e : g'_edge e = ⟨Sym2.map Sum.inl ((mem_edgeRepSet_iff.mp he_edge).choose).1,
           attachLeaves_inl_mem_edgeSet H collVert _⟩ := by simp [g'_edge, he]
       rw [hg_e, hh'_edge]; exact (mem_edgeRepSet_iff.mp he_edge).choose_spec.symm
 
-private def bridgeGraph {S W : Type u} (G_S : SimpleGraph S) (H : SimpleGraph W) (f₀ : S → W) :
-    SimpleGraph (S ⊕ W) where
+private def bridgeGraph {S : Type u} {W : Type v} (G_S : SimpleGraph S) (H : SimpleGraph W)
+    (f₀ : S → W) : SimpleGraph (S ⊕ W) where
   Adj x y := match x, y with
     | Sum.inl x₁, Sum.inl x₂ => G_S.Adj x₁ x₂
     | Sum.inl x, Sum.inr w => w = f₀ x ∨ H.Adj (f₀ x) w
@@ -916,7 +925,7 @@ private def bridgeGraph {S W : Type u} (G_S : SimpleGraph S) (H : SimpleGraph W)
     cases x <;> cases y <;> [exact G_S.adj_symm h; exact h; exact h; exact H.adj_symm h]
   loopless.irrefl x := by cases x <;> simp
 
-private noncomputable def bridgeGraphStepIso {S W : Type u} {G_S : SimpleGraph S}
+private noncomputable def bridgeGraphStepIso {S : Type u} {W : Type v} {G_S : SimpleGraph S}
     {H : SimpleGraph W} {f₀ : S → W} (hf₀ : IsWeakHom G_S H f₀) (x₀ : S) :
     (bridgeGraph G_S H f₀).contractEdge s(Sum.inl x₀, Sum.inr (f₀ x₀)) ≃g
       bridgeGraph (G_S.induce {x : S | x ≠ x₀}) H (fun x ↦ f₀ x.1) := by
@@ -963,9 +972,9 @@ private noncomputable def bridgeGraphStepIso {S W : Type u} {G_S : SimpleGraph S
         by_cases hxp : xp = x₀ <;> by_cases hxq : xq = x₀
         · subst hxp hxq; exact False.elim (hpq.ne rfl)
         · subst hxp; simp only [toFun0, dite_eq_left, dite_eq_right hxq]
-          exact (hf₀ hpq).imp id H.adj_symm
+          exact (isWeakHom_iff.mp hf₀ hpq).imp id H.adj_symm
         · subst hxq; simp only [toFun0, dite_eq_right hxp, dite_eq_left]
-          exact (hf₀ hpq).imp Eq.symm id
+          exact (isWeakHom_iff.mp hf₀ hpq).imp Eq.symm id
         · simp only [toFun0, dite_eq_right hxp, dite_eq_right hxq]; exact hpq
       | inr wq =>
         by_cases hxp : xp = x₀
@@ -983,7 +992,7 @@ private noncomputable def bridgeGraphStepIso {S W : Type u} {G_S : SimpleGraph S
       | inr _ => exact hpq
 
 private lemma exists_isContractionMap_bridgeGraph :
-    ∀ (n : ℕ) {S W : Type u} [Finite S] (G_S : SimpleGraph S) (H : SimpleGraph W)
+    ∀ (n : ℕ) {S : Type u} {W : Type v} [Finite S] (G_S : SimpleGraph S) (H : SimpleGraph W)
       (f₀ : S → W), Nat.card S = n → IsWeakHom G_S H f₀ →
       ∃ h' : BareRep (bridgeGraph G_S H f₀) → BareRep H,
         IsContractionMap (bridgeGraph G_S H f₀) H h' ∧
@@ -1002,7 +1011,8 @@ private lemma exists_isContractionMap_bridgeGraph :
           cases x with
           | inl s => exact isEmptyElim s
           | inr _ => exact (by cases y with | inl s => exact isEmptyElim s | inr _ => rfl) }
-    exact ⟨isoBareHomeomorph iso, IsContractionMap.iso iso, fun s ↦ isEmptyElim s, fun _ ↦ rfl⟩
+    exact ⟨isoBareHomeomorph iso, IsContractionMap.iso iso, fun s ↦ isEmptyElim s,
+      fun w ↦ by rw [isoBareHomeomorph_apply, homBareMap_vert]; rfl⟩
   | succ m ih =>
     intro S W hS G_S H f₀ hn hf₀
     have hne_S : Nonempty S := (Nat.card_pos_iff.mp (by omega)).1
@@ -1012,7 +1022,8 @@ private lemma exists_isContractionMap_bridgeGraph :
     let f₀' : S' → W := fun x ↦ f₀ x.1
     have hcard_S' : Nat.card S' = m := by
       change Nat.card {x : S // x ≠ x₀} = m; have hsum := natCard_ne_subtype_add_one x₀; omega
-    obtain ⟨h'', hh''_con, hh''_inl, hh''_inr⟩ := ih (S := S') G' H f₀' hcard_S' fun _ _ h ↦ hf₀ h
+    obtain ⟨h'', hh''_con, hh''_inl, hh''_inr⟩ :=
+      ih (S := S') G' H f₀' hcard_S' (isWeakHom_iff.mpr fun _ _ h ↦ isWeakHom_iff.mp hf₀ h)
     let stepIso := bridgeGraphStepIso hf₀ x₀
     have hadj_step : (bridgeGraph G_S H f₀).Adj (Sum.inl x₀) (Sum.inr (f₀ x₀)) := Or.inl rfl
     let stepMap := vertexIdBareMap (bridgeGraph G_S H f₀) (Sum.inl x₀) (Sum.inr (f₀ x₀))
@@ -1038,10 +1049,10 @@ private lemma exists_isContractionMap_bridgeGraph :
 /-- **Faithful Incidence-then-Contraction Factorization**: every continuous vertex map
 `f : BareRep G → BareRep H` on a finite graph `G` that collapses monochromatic edges factors as a
 faithful incidence map followed by a contraction map. -/
-theorem exists_faithfulIncidence_contraction_factor {V W : Type u} [Finite V] {G : SimpleGraph V}
-    {H : SimpleGraph W} {f : BareRep G → BareRep H} (hf_cont : Continuous f)
+theorem exists_faithfulIncidence_contraction_factor {V : Type u} {W : Type v} [Finite V]
+    {G : SimpleGraph V} {H : SimpleGraph W} {f : BareRep G → BareRep H} (hf_cont : Continuous f)
     (hf_vert : IsVertexMap f) (hf_col : CollapsesMonoEdges f) :
-    ∃ (U : Type u) (L' : SimpleGraph U) (g' : BareRep G → BareRep L')
+    ∃ (U : Type (max u v)) (L' : SimpleGraph U) (g' : BareRep G → BareRep L')
       (h' : BareRep L' → BareRep H),
       IsFaithfulIncidenceMap g' ∧ IsContractionMap L' H h' ∧ h' ∘ g' = f := by
   let f₀ := vertRestrict hf_vert
@@ -1053,21 +1064,26 @@ theorem exists_faithfulIncidence_contraction_factor {V W : Type u} [Finite V] {G
     exists_isContractionMap_bridgeGraph (Nat.card V) G H f₀ rfl hf₀
   refine ⟨V ⊕ W, L', g', h', isFaithfulIncidenceMap_homBareMap homInl, hh'_con, ?_⟩
   have hcomp_cont : Continuous (h' ∘ g') := hh'_con.continuous.comp (continuous_homBareMap homInl)
-  have hcomp_vert : IsVertexMap (h' ∘ g') := fun v ↦ by
-    change ∃ w, h' (.vert (Sum.inl v)) = .vert w
-    exact ⟨f₀ v, hh'_inl v⟩
-  have hcomp_col : CollapsesMonoEdges (h' ∘ g') := by
-    intro a b hab heq
+  have hcomp_vert : IsVertexMap (h' ∘ g') := isVertexMap_iff.mpr fun v ↦ by
+    change ∃ w, h' (homBareMap homInl (.vert v)) = .vert w
+    rw [homBareMap_vert]; exact ⟨f₀ v, hh'_inl v⟩
+  have hcomp_col : CollapsesMonoEdges (h' ∘ g') := collapsesMonoEdges_iff.mpr fun a b hab heq ↦ by
     have hge : homBareMap homInl (.edge ⟨s(a, b), hab⟩) =
-        .edge ⟨s(Sum.inl a, Sum.inl b), hab⟩ :=
-      congrArg BareRep.edge (Subtype.ext (Sym2.map_mk homInl a b))
-    change h' (homBareMap homInl (.edge ⟨s(a, b), hab⟩)) = h' (.vert (Sum.inl a))
-    rw [hge]
-    exact hh'_con.collapsesMonoEdges (show L'.Adj (Sum.inl a) (Sum.inl b) from hab) heq
+        .edge ⟨s(Sum.inl a, Sum.inl b), hab⟩ := by
+      rw [homBareMap_edge]; exact congrArg BareRep.edge (Subtype.ext (Sym2.map_mk homInl a b))
+    change h' (homBareMap homInl (.edge ⟨s(a, b), hab⟩)) = h' (homBareMap homInl (.vert a))
+    rw [hge, homBareMap_vert]
+    rw [Function.comp_apply, Function.comp_apply, show g' (.vert a) = .vert (Sum.inl a) from
+      homBareMap_vert homInl a, show g' (.vert b) = .vert (Sum.inl b) from
+      homBareMap_vert homInl b] at heq
+    exact collapsesMonoEdges_iff.mp hh'_con.collapsesMonoEdges
+      (show L'.Adj (Sum.inl a) (Sum.inl b) from hab) heq
   have hvert_eq : vertRestrict hcomp_vert = vertRestrict hf_vert := by
     ext v
     apply BareRep.vert.inj
     rw [vert_vertRestrict hcomp_vert v, vert_vertRestrict hf_vert v]
+    change h' (homBareMap homInl (.vert v)) = f (.vert v)
+    rw [homBareMap_vert]
     exact (hh'_inl v).trans (vert_vertRestrict hf_vert v)
   rw [eq_weakHomBareMap_of_collapsesMonoEdges hcomp_cont hcomp_vert hcomp_col,
     eq_weakHomBareMap_of_collapsesMonoEdges hf_cont hf_vert hf_col]
@@ -1248,9 +1264,56 @@ end PreimageStructure
 
 section FactorizationUniqueness
 
+private lemma eq_of_contraction_incidence_factor_eq
+    {V : Type u} {W : Type v} {A : Type u₁} {B : Type u₂}
+    {G : SimpleGraph V} {H : SimpleGraph W} {M₁ : SimpleGraph A} {M₂ : SimpleGraph B}
+    {f : BareRep G → BareRep H}
+    {p₁ : BareRep G → BareRep M₁} {q₁ : BareRep M₁ → BareRep H}
+    {p₂ : BareRep G → BareRep M₂} {q₂ : BareRep M₂ → BareRep H}
+    (hp₁ : IsContractionMap G M₁ p₁) (hq₁ : IsIncidenceMap q₁) (hfp₁ : q₁ ∘ p₁ = f)
+    (hp₂ : IsContractionMap G M₂ p₂) (hq₂ : IsIncidenceMap q₂) (hfp₂ : q₂ ∘ p₂ = f)
+    {a b : V} (hab : p₁ (.vert a) = p₁ (.vert b)) : p₂ (.vert a) = p₂ (.vert b) := by
+  obtain ⟨m₁, hm₁⟩ := isVertexMap_iff.mp hp₁.isVertexMap a
+  have hb : p₁ (.vert b) = .vert m₁ := hab.symm.trans hm₁
+  have hconn := (hp₁.preimage_vert_eq_induce_and_connected m₁).2
+  obtain ⟨wlk⟩ := hconn ⟨a, hm₁⟩ ⟨b, hb⟩
+  have hwalk : ∀ {x y : {x : V | p₁ (.vert x) = .vert m₁}},
+      (G.induce {x : V | p₁ (.vert x) = .vert m₁}).Walk x y →
+        p₂ (.vert x.1) = p₂ (.vert y.1) := by
+    intro x y wp
+    induction wp with
+    | nil => rfl
+    | @cons x y z hxy _ ih =>
+      refine Eq.trans ?_ ih
+      have hadj : G.Adj x.1 y.1 := hxy
+      have hp₁e : p₁ (.edge ⟨s(x.1, y.1), hadj⟩) = .vert m₁ :=
+        (collapsesMonoEdges_iff.mp hp₁.collapsesMonoEdges hadj (x.2.trans y.2.symm)).trans x.2
+      obtain ⟨w, hw⟩ := isVertexMap_iff.mp (isIncidenceMap_iff.mp hq₁).2.1 m₁
+      have hfe : f (.edge ⟨s(x.1, y.1), hadj⟩) = .vert w := by
+        rw [← hfp₁, Function.comp_apply, hp₁e, hw]
+      have hp₂e_vert : ∃ m₂ : B, p₂ (.edge ⟨s(x.1, y.1), hadj⟩) = .vert m₂ := by
+        cases hval : p₂ (.edge ⟨s(x.1, y.1), hadj⟩) with
+        | vert m₂ => exact ⟨m₂, rfl⟩
+        | edge e₂ =>
+          rcases isEdgeMap_iff.mp (isIncidenceMap_iff.mp hq₂).2.2 e₂ with ⟨eH, heH⟩
+          have hcontra : (.edge eH : BareRep H) = .vert w := by
+            rw [← heH, ← hval, ← Function.comp_apply (f := q₂), hfp₂, hfe]
+          cases hcontra
+      obtain ⟨m₂, hm₂⟩ := hp₂e_vert
+      have hx := continuous_preserves_incidence hp₂.continuous
+        (e := ⟨s(x.1, y.1), hadj⟩) (Sym2.mem_mk_left x.1 y.1)
+      have hy := continuous_preserves_incidence hp₂.continuous
+        (e := ⟨s(x.1, y.1), hadj⟩) (Sym2.mem_mk_right x.1 y.1)
+      rw [hm₂] at hx hy
+      exact (hx.elim id fun ⟨_, _, _, h, _⟩ ↦ nomatch h).trans
+        (hy.elim id fun ⟨_, _, _, h, _⟩ ↦ nomatch h).symm
+  exact hwalk wlk
+
 /-- Canonical graph isomorphism between the intermediate graphs `L₁` and `L₂` of any two
 contraction-followed-by-incidence factorizations of the same map `f : BareRep G → BareRep H`. -/
-noncomputable def isoOfContractionIncidenceFactor {V U₁ U₂ : Type u} {W : Type v}
+@[nolint defsWithUnderscore]
+noncomputable def isoOfContractionIncidenceFactor
+    {V : Type u} {U₁ : Type u₁} {U₂ : Type u₂} {W : Type v}
     {G : SimpleGraph V} {L₁ : SimpleGraph U₁} {L₂ : SimpleGraph U₂} {H : SimpleGraph W}
     {f : BareRep G → BareRep H} {g₁ : BareRep G → BareRep L₁} {h₁ : BareRep L₁ → BareRep H}
     {g₂ : BareRep G → BareRep L₂} {h₂ : BareRep L₂ → BareRep H}
@@ -1259,62 +1322,20 @@ noncomputable def isoOfContractionIncidenceFactor {V U₁ U₂ : Type u} {W : Ty
     L₁ ≃g L₂ :=
   let toV (u₁ : U₁) : V := (hg₁.vert_surjective u₁).choose
   let invV (u₂ : U₂) : V := (hg₂.vert_surjective u₂).choose
-  let toF (u₁ : U₁) : U₂ := (hg₂.isVertexMap (toV u₁)).choose
-  let invF (u₂ : U₂) : U₁ := (hg₁.isVertexMap (invV u₂)).choose
+  let toF (u₁ : U₁) : U₂ := (isVertexMap_iff.mp hg₂.isVertexMap (toV u₁)).choose
+  let invF (u₂ : U₂) : U₁ := (isVertexMap_iff.mp hg₁.isVertexMap (invV u₂)).choose
   have htoV : ∀ u₁, g₁ (.vert (toV u₁)) = .vert u₁ :=
     fun u₁ ↦ (hg₁.vert_surjective u₁).choose_spec
   have hinvV : ∀ u₂, g₂ (.vert (invV u₂)) = .vert u₂ :=
     fun u₂ ↦ (hg₂.vert_surjective u₂).choose_spec
   have htoF : ∀ u₁, g₂ (.vert (toV u₁)) = .vert (toF u₁) :=
-    fun u₁ ↦ (hg₂.isVertexMap (toV u₁)).choose_spec
+    fun u₁ ↦ (isVertexMap_iff.mp hg₂.isVertexMap (toV u₁)).choose_spec
   have hinvF : ∀ u₂, g₁ (.vert (invV u₂)) = .vert (invF u₂) :=
-    fun u₂ ↦ (hg₁.isVertexMap (invV u₂)).choose_spec
-  have heq_imp : ∀ {A B : Type u} {M₁ : SimpleGraph A} {M₂ : SimpleGraph B}
-      {p₁ : BareRep G → BareRep M₁} {q₁ : BareRep M₁ → BareRep H}
-      {p₂ : BareRep G → BareRep M₂} {q₂ : BareRep M₂ → BareRep H},
-      IsContractionMap G M₁ p₁ → IsIncidenceMap q₁ → q₁ ∘ p₁ = f →
-      IsContractionMap G M₂ p₂ → IsIncidenceMap q₂ → q₂ ∘ p₂ = f →
-      ∀ {a b : V}, p₁ (.vert a) = p₁ (.vert b) → p₂ (.vert a) = p₂ (.vert b) := by
-    intro A B M₁ M₂ p₁ q₁ p₂ q₂ hp₁ hq₁ hfp₁ hp₂ hq₂ hfp₂ a b hab
-    obtain ⟨m₁, hm₁⟩ := hp₁.isVertexMap a
-    have hb : p₁ (.vert b) = .vert m₁ := hab.symm.trans hm₁
-    have hconn := (hp₁.preimage_vert_eq_induce_and_connected m₁).2
-    obtain ⟨wlk⟩ := hconn ⟨a, hm₁⟩ ⟨b, hb⟩
-    have hwalk : ∀ {x y : {x : V | p₁ (.vert x) = .vert m₁}},
-        (G.induce {x : V | p₁ (.vert x) = .vert m₁}).Walk x y →
-          p₂ (.vert x.1) = p₂ (.vert y.1) := by
-      intro x y wp
-      induction wp with
-      | nil => rfl
-      | @cons x y z hxy _ ih =>
-        refine Eq.trans ?_ ih
-        have hadj : G.Adj x.1 y.1 := hxy
-        have hp₁e : p₁ (.edge ⟨s(x.1, y.1), hadj⟩) = .vert m₁ :=
-          (hp₁.collapsesMonoEdges hadj (x.2.trans y.2.symm)).trans x.2
-        obtain ⟨w, hw⟩ := hq₁.2.1 m₁
-        have hfe : f (.edge ⟨s(x.1, y.1), hadj⟩) = .vert w := by
-          rw [← hfp₁, Function.comp_apply, hp₁e, hw]
-        have hp₂e_vert : ∃ m₂ : B, p₂ (.edge ⟨s(x.1, y.1), hadj⟩) = .vert m₂ := by
-          cases hval : p₂ (.edge ⟨s(x.1, y.1), hadj⟩) with
-          | vert m₂ => exact ⟨m₂, rfl⟩
-          | edge e₂ =>
-            rcases hq₂.2.2 e₂ with ⟨eH, heH⟩
-            have hcontra : (.edge eH : BareRep H) = .vert w := by
-              rw [← heH, ← hval, ← Function.comp_apply (f := q₂), hfp₂, hfe]
-            cases hcontra
-        obtain ⟨m₂, hm₂⟩ := hp₂e_vert
-        have hx := continuous_preserves_incidence hp₂.continuous
-          (e := ⟨s(x.1, y.1), hadj⟩) (Sym2.mem_mk_left x.1 y.1)
-        have hy := continuous_preserves_incidence hp₂.continuous
-          (e := ⟨s(x.1, y.1), hadj⟩) (Sym2.mem_mk_right x.1 y.1)
-        rw [hm₂] at hx hy
-        exact (hx.elim id fun ⟨_, _, _, h, _⟩ ↦ nomatch h).trans
-          (hy.elim id fun ⟨_, _, _, h, _⟩ ↦ nomatch h).symm
-    exact hwalk wlk
+    fun u₂ ↦ (isVertexMap_iff.mp hg₁.isVertexMap (invV u₂)).choose_spec
   have h12 : ∀ {a b : V}, g₁ (.vert a) = g₁ (.vert b) → g₂ (.vert a) = g₂ (.vert b) :=
-    heq_imp hg₁ hh₁ hf₁ hg₂ hh₂ hf₂
+    eq_of_contraction_incidence_factor_eq hg₁ hh₁ hf₁ hg₂ hh₂ hf₂
   have h21 : ∀ {a b : V}, g₂ (.vert a) = g₂ (.vert b) → g₁ (.vert a) = g₁ (.vert b) :=
-    heq_imp hg₂ hh₂ hf₂ hg₁ hh₁ hf₁
+    eq_of_contraction_incidence_factor_eq hg₂ hh₂ hf₂ hg₁ hh₁ hf₁
   have hleft : Function.LeftInverse invF toF := fun u₁ ↦ BareRep.vert.inj (G := L₁) <| by
     have h := h21 ((hinvV (toF u₁)).trans (htoF u₁).symm)
     rw [hinvF (toF u₁), htoV u₁] at h; exact h
@@ -1339,7 +1360,8 @@ noncomputable def isoOfContractionIncidenceFactor {V U₁ U₂ : Type u} {W : Ty
 /-- **Uniqueness of Contraction-Incidence Factorization**: any two contraction-followed-by-incidence
 factorizations of the same map `f : BareRep G → BareRep H` have isomorphic intermediate graphs
 `L₁ ≃g L₂`. -/
-theorem nonempty_iso_of_contraction_incidence_factor {V U₁ U₂ : Type u} {W : Type v}
+theorem nonempty_iso_of_contraction_incidence_factor
+    {V : Type u} {U₁ : Type u₁} {U₂ : Type u₂} {W : Type v}
     {G : SimpleGraph V} {L₁ : SimpleGraph U₁} {L₂ : SimpleGraph U₂} {H : SimpleGraph W}
     {f : BareRep G → BareRep H} {g₁ : BareRep G → BareRep L₁} {h₁ : BareRep L₁ → BareRep H}
     {g₂ : BareRep G → BareRep L₂} {h₂ : BareRep L₂ → BareRep H}
@@ -1356,6 +1378,7 @@ section WeakHomCharacterization
 
 /-- Counterexample map $B(K_2) \to B(K_2)$ sending both vertices to `.vert 0` (so its vertex
 restriction is a constant weak homomorphism) while sending the edge `s(0, 1)` to `.vert 1`. -/
+@[nolint defsWithUnderscore]
 def nonContinuousWeakHomMapK2 :
     BareRep (SimpleGraph.completeGraph (Fin 2)) → BareRep (SimpleGraph.completeGraph (Fin 2))
   | .vert _ => .vert 0
@@ -1370,9 +1393,9 @@ theorem exists_isVertexMap_isWeakHom_not_continuous :
       (hf : IsVertexMap f),
       IsWeakHom (SimpleGraph.completeGraph (Fin 2)) (SimpleGraph.completeGraph (Fin 2))
         (vertRestrict hf) ∧ ¬ Continuous f := by
-  have hf : IsVertexMap nonContinuousWeakHomMapK2 := fun _ ↦ ⟨0, rfl⟩
+  have hf : IsVertexMap nonContinuousWeakHomMapK2 := isVertexMap_iff.mpr fun _ ↦ ⟨0, rfl⟩
   refine ⟨nonContinuousWeakHomMapK2, hf, ?_, ?_⟩
-  · intro u v _
+  · rw [isWeakHom_iff]; intro u v _
     left
     apply BareRep.vert.inj
     rw [vert_vertRestrict hf u, vert_vertRestrict hf v]
@@ -1401,7 +1424,7 @@ theorem isWeakHom_iff_exists_continuous_bareRep {V W : Type*} {G : SimpleGraph V
   · intro hf₀
     exact ⟨weakHomBareMap hf₀, continuous_weakHomBareMap hf₀, weakHomBareMap_vert hf₀⟩
   · rintro ⟨f, hf_cont, hf_eq⟩
-    have hf_vert : IsVertexMap f := fun u ↦ ⟨f₀ u, hf_eq u⟩
+    have hf_vert : IsVertexMap f := isVertexMap_iff.mpr fun u ↦ ⟨f₀ u, hf_eq u⟩
     have hrest : vertRestrict hf_vert = f₀ := by
       ext u; apply BareRep.vert.inj; rw [vert_vertRestrict hf_vert u, hf_eq u]
     simpa [hrest] using isWeakHom_vertRestrict hf_cont hf_vert
@@ -1430,7 +1453,7 @@ theorem continuous_of_isVertexMap_of_collapsesMonoEdges_iff {V W : Type*} {G : S
     by_cases hmono : vertRestrict hf a = vertRestrict hf b
     · have hfab : f (.vert a) = f (.vert b) := by
         rw [← vert_vertRestrict hf a, ← vert_vertRestrict hf b, hmono]
-      have hcol_e := hcol hab hfab
+      have hcol_e := collapsesMonoEdges_iff.mp hcol hab hfab
       rcases Sym2.mem_iff.mp hve with rfl | rfl
       · exact Or.inl hcol_e.symm
       · exact Or.inl (hcol_e.trans hfab).symm

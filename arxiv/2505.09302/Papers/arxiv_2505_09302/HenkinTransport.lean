@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José Luis Castiglioni, Rodolfo C.
    Ertola-Biraben, "Rough sets semantics for the three-valued extension of first-order Priest's
-   da Costa logic", arXiv:2505.09302, https://arxiv.org/abs/2505.09302. Original paper copyright
+   da Costa logic", arXiv:2505.09302v1, https://arxiv.org/abs/2505.09302. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import «Papers».arxiv_2505_09302.Soundness
+public import «Papers».arxiv_2505_09302.DeductionBase
+import «Papers».arxiv_2505_09302.Deduction
 
 /-!
 # Variable-Renaming Derivation Transport (Section 5)
@@ -19,7 +20,7 @@ Proves injective-on-finite-support renaming (`finDerives_mapVars_of_injOn`) and 
 embedding (`not_derives_mapVars_of_inj`) for `ID_3` (`arXiv:2505.09302v1`, Section 5, line 995).
 Main declarations: `finDerives_mapVars_of_injOn`, `not_derives_mapVars_of_inj`.
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2505_09302
 universe u v
 /-! ### Injective variable-renaming transport for `FinDerives` -/
@@ -1414,32 +1415,6 @@ theorem finDerives_mapVars_of_injOn {Rel : ℕ+ → Type u} {Var₁ : Type*} {Va
       rcases List.mem_cons.mp hφ with rfl | hφ'
       · exact List.mem_cons_self
       · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hφ'))
-  | @constDomain Δ' x α' Q hx _ ih =>
-    have hfx : f x ∉ (α'.mapVars f).freeVars := by
-      intro hmem
-      rcases Finset.mem_image.mp (Formula.freeVars_mapVars_subset f α' hmem) with ⟨u, hu, hfu⟩
-      have hux : u = x := hinj (hαF (by simp [Formula.freeVars_subset_allVars _ hu]))
-        (hαF (by simp)) hfu
-      subst hux
-      exact hx hu
-    simpa only [Formula.mapVars_all, Formula.mapVars_or] using
-      FinDerives.constDomain hfx (ih f F hinj
-        (fun v hv ↦ hαF (by simp at hv ⊢; tauto)) hΔF)
-  | doubleNegShift _ ih =>
-    simpa only [Formula.mapVars_all, Formula.mapVars_neg] using
-      FinDerives.doubleNegShift (ih f F hinj
-        (fun v hv ↦ hαF (by simp at hv ⊢; tauto)) hΔF)
-  | @dualNegOr Δ' α' β' _ _ ih₁ ih₂ =>
-    have h1 := ih₁ f F hinj (fun v hv ↦ hαF (by
-      simp only [Formula.allVars_dualNeg, Formula.allVars_or, Finset.mem_union] at hv ⊢
-      exact Or.inl hv)) hΔF
-    have h2 := ih₂ f F hinj (fun v hv ↦ hαF (by
-      simp only [Formula.allVars_dualNeg, Formula.allVars_or, Finset.mem_union] at hv ⊢
-      exact Or.inr hv)) hΔF
-    simpa only [Formula.mapVars_dualNeg, Formula.mapVars_or] using FinDerives.dualNegOr h1 h2
-  | dualNegShift _ ih =>
-    simpa only [Formula.mapVars_all, Formula.mapVars_dualNeg, Formula.mapVars_ex] using
-      FinDerives.dualNegShift (ih f F hinj (fun v hv ↦ hαF (by simp at hv ⊢; tauto)) hΔF)
 
 /-- Conservative embedding of `ID_3` derivability along any injective variable map `f`. -/
 theorem not_derives_mapVars_of_inj {Rel : ℕ+ → Type u} {Var₁ : Type*} {Var₂ : Type*}

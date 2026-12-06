@@ -18,9 +18,8 @@ public import Papers.arxiv_2505_11284.NonMinimality
 /-!
 # Strictly Abnormal Degenerate Geodesics and Metric Dependence (Example 1.3)
 
-Combines **Theorem 1.1** (`\label{thm:esempio-dipendenza-metrica}`), **Corollary 2.5**
-(`\label{thm:abnormal-normal}`), interior Lie-bracket degeneracy (`main.tex:89–93`), and
-**Theorem 1.2** (`\label{thm:non-minimality}`) to formalize **Example 1.3** (`main.tex:133–137`)
+Combines **Theorem 1.1**, **Corollary 2.5**, interior Lie-bracket degeneracy
+(`main.tex:89–93`), and **Theorem 1.2** to formalize **Example 1.3** (`main.tex:133–137`)
 and the negative answer to metric-independence of strictly abnormal geodesics (`main.tex:65–66`):
 
 - `Papers.«arxiv-2505.11284».exists_eps_strictlyAbnormal_geodesic_degenerate_modelGamma`:

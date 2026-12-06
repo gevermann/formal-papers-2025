@@ -859,6 +859,131 @@ theorem literalAbsorbingLaplacian_not_probPreserving_K3 :
     Matrix.diagonal_apply, literalAbsorbingAdj_apply, ↓reduceIte, hdeg] at h0
   norm_num at h0
 
+/-- On $K_3$, the normalized literal absorbing Laplacian
+$\hat{L} = (D - \hat{A}) / \|D - \hat{A}\|_2$ (`main.tex:126`) fails CTRW probability conservation
+for every $t > 0$ starting from the valid probability distribution $\vec{e}_0$. -/
+theorem literalAbsorbingLaplacian_exp_not_isProbDist_K3 {t : ℝ} (ht : 0 < t) :
+    IsProbDist (Pi.single (0 : Fin 3) (1 : ℝ)) ∧
+      ¬ IsProbDist
+        (NormedSpace.exp ((-t) • literalAbsorbingLaplacian (⊤ : SimpleGraph (Fin 3)) 0) *ᵥ
+          Pi.single (0 : Fin 3) (1 : ℝ)) := by
+  let e₀ : Fin 3 → ℝ := Pi.single (0 : Fin 3) (1 : ℝ)
+  have he₀_dist : IsProbDist e₀ := by
+    rw [isProbDist_iff]
+    refine ⟨fun i ↦ ?_, ?_⟩
+    · by_cases hi : i = 0 <;> simp [e₀, hi]
+    · simp [e₀]
+  refine ⟨he₀_dist, ?_⟩
+  let A : Matrix (Fin 3) (Fin 3) ℝ :=
+    literalAbsorbingLaplacianUnnorm (⊤ : SimpleGraph (Fin 3)) 0
+  have hdeg : (⊤ : SimpleGraph (Fin 3)).degree (0 : Fin 3) = 2 := by decide
+  have hAe₀ : A *ᵥ e₀ = e₀ := by
+    ext i
+    simp only [A, mulVec, dotProduct, e₀, Pi.single_apply, mul_ite, mul_one, mul_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, literalAbsorbingLaplacianUnnorm_eq,
+      Matrix.sub_apply, SimpleGraph.degMatrix, Matrix.diagonal_apply, literalAbsorbingAdj_apply]
+    by_cases hi : i = 0
+    · subst hi; simp [hdeg]; norm_num
+    · simp [hi]
+  have hnorm_pos : 0 < literalAbsorbingLaplacianNorm (⊤ : SimpleGraph (Fin 3)) 0 := by
+    rw [literalAbsorbingLaplacianNorm_eq]
+    apply norm_pos_iff.mpr
+    intro h0
+    let e : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 e₀
+    have heval := congrArg
+      (fun f : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) ↦ (f e) 0) h0
+    simp only [zero_apply, PiLp.zero_apply] at heval
+    have hvec : ((Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℝ) A) e) 0 = (A *ᵥ e₀) 0 := rfl
+    rw [hvec, hAe₀] at heval
+    simp [e₀] at heval
+  let Lhat : Matrix (Fin 3) (Fin 3) ℝ :=
+    literalAbsorbingLaplacian (⊤ : SimpleGraph (Fin 3)) 0
+  let r : ℝ := (literalAbsorbingLaplacianNorm (⊤ : SimpleGraph (Fin 3)) 0)⁻¹
+  have hr_pos : 0 < r := inv_pos.mpr hnorm_pos
+  have hLhat_e₀ : Lhat *ᵥ e₀ = r • e₀ := by
+    change literalAbsorbingLaplacian (⊤ : SimpleGraph (Fin 3)) 0 *ᵥ e₀ = r • e₀
+    rw [literalAbsorbingLaplacian_eq]
+    exact (Matrix.smul_mulVec r A e₀).trans (by rw [hAe₀])
+  let v : ℝ → Fin 3 → ℝ := fun s ↦ Real.exp (-(r * s)) • e₀
+  have hconst : ∀ i : Fin 3, ∀ s : ℝ,
+      HasDerivAt (fun u : ℝ ↦ (NormedSpace.exp (u • Lhat) *ᵥ v u) i) 0 s := by
+    intro i s
+    have hfun : (fun u : ℝ ↦ (NormedSpace.exp (u • Lhat) *ᵥ v u) i) =
+        fun u : ℝ ↦ ∑ j : Fin 3, NormedSpace.exp (u • Lhat) i j * v u j := by
+      ext u; simp [mulVec, dotProduct]
+    rw [hfun]
+    have hterm : ∀ j : Fin 3, HasDerivAt
+        (fun u : ℝ ↦ NormedSpace.exp (u • Lhat) i j * v u j)
+        ((NormedSpace.exp (s • Lhat) * Lhat) i j * v s j +
+          NormedSpace.exp (s • Lhat) i j * (-(r * v s j))) s := by
+      intro j
+      have hexp : HasDerivAt (fun u : ℝ ↦ NormedSpace.exp (u • Lhat) i j)
+          ((NormedSpace.exp (s • Lhat) * Lhat) i j) s :=
+        hasDerivAt_exp_real_smul_matrix Lhat s i j
+      have hv_deriv : HasDerivAt (fun u : ℝ ↦ v u j) (-(r * v s j)) s := by
+        have hd : HasDerivAt (fun u : ℝ ↦ Real.exp (-(r * u)))
+            (Real.exp (-(r * s)) * (-r)) s := by
+          simpa [Function.comp_def, mul_one] using
+            ((hasDerivAt_id s).const_mul r).neg.exp
+        have hmul := hd.mul_const (e₀ j)
+        simpa [v, Pi.smul_apply, smul_eq_mul, mul_assoc, mul_comm, mul_left_comm] using hmul
+      exact hexp.mul hv_deriv
+    have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun j _ ↦ hterm j
+    have hcancel :
+        ∑ j : Fin 3, ((NormedSpace.exp (s • Lhat) * Lhat) i j * v s j +
+          NormedSpace.exp (s • Lhat) i j * (-(r * v s j))) = 0 := by
+      rw [Finset.sum_add_distrib]
+      have h1 : ∑ j : Fin 3, (NormedSpace.exp (s • Lhat) * Lhat) i j * v s j =
+          Real.exp (-(r * s)) * ((NormedSpace.exp (s • Lhat) *ᵥ (Lhat *ᵥ e₀)) i) := by
+        calc ∑ j : Fin 3, (NormedSpace.exp (s • Lhat) * Lhat) i j * v s j
+            = Real.exp (-(r * s)) * ∑ j : Fin 3,
+                (NormedSpace.exp (s • Lhat) * Lhat) i j * e₀ j := by
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun j _ ↦ ?_
+              simp only [v, Pi.smul_apply, smul_eq_mul]
+              ring
+          _ = Real.exp (-(r * s)) * (((NormedSpace.exp (s • Lhat) * Lhat) *ᵥ e₀) i) := rfl
+          _ = Real.exp (-(r * s)) * ((NormedSpace.exp (s • Lhat) *ᵥ (Lhat *ᵥ e₀)) i) := by
+              rw [Matrix.mulVec_mulVec]
+      have h2 : ∑ j : Fin 3, NormedSpace.exp (s • Lhat) i j * (-(r * v s j)) =
+          -(Real.exp (-(r * s)) * r * ((NormedSpace.exp (s • Lhat) *ᵥ e₀) i)) := by
+        calc ∑ j : Fin 3, NormedSpace.exp (s • Lhat) i j * (-(r * v s j))
+            = ∑ j : Fin 3, -(Real.exp (-(r * s)) * r *
+                (NormedSpace.exp (s • Lhat) i j * e₀ j)) := by
+              refine Finset.sum_congr rfl fun j _ ↦ ?_
+              simp only [v, Pi.smul_apply, smul_eq_mul]
+              ring
+          _ = -(Real.exp (-(r * s)) * r * ((NormedSpace.exp (s • Lhat) *ᵥ e₀) i)) := by
+              rw [Finset.sum_neg_distrib, ← Finset.mul_sum]
+              rfl
+      rw [h1, hLhat_e₀, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, h2]
+      ring
+    rwa [hcancel] at hsum
+  have hval : NormedSpace.exp (t • Lhat) *ᵥ v t = v 0 := by
+    ext i
+    have hc := is_const_of_deriv_eq_zero
+      (fun s ↦ (hconst i s).differentiableAt) (fun s ↦ (hconst i s).deriv) t 0
+    simpa [NormedSpace.exp_zero] using hc
+  have hexp_eq : NormedSpace.exp ((-t) • Lhat) *ᵥ e₀ = v t := by
+    calc NormedSpace.exp ((-t) • Lhat) *ᵥ e₀
+        = NormedSpace.exp ((-t) • Lhat) *ᵥ v 0 := by simp [v]
+      _ = NormedSpace.exp ((-t) • Lhat) *ᵥ (NormedSpace.exp (t • Lhat) *ᵥ v t) := by rw [hval]
+      _ = (NormedSpace.exp ((-t) • Lhat) * NormedSpace.exp (t • Lhat)) *ᵥ v t := by
+          rw [Matrix.mulVec_mulVec]
+      _ = (1 : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ v t := by
+          rw [← exp_add_smul_matrix, neg_add_cancel, zero_smul, NormedSpace.exp_zero]
+      _ = v t := by simp
+  intro hdist
+  have hsum_one := hdist.sum_eq_one
+  change ∑ i : Fin 3, (NormedSpace.exp ((-t) • Lhat) *ᵥ e₀) i = 1 at hsum_one
+  rw [hexp_eq] at hsum_one
+  have hv_sum : ∑ i : Fin 3, v t i = Real.exp (-(r * t)) := by
+    simp [v, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, e₀]
+  rw [hv_sum] at hsum_one
+  have hlt : Real.exp (-(r * t)) < 1 :=
+    Real.exp_lt_one_iff.mpr (neg_neg_iff_pos.mpr (mul_pos hr_pos ht))
+  linarith
+
 /-- Every column of the exact absorbing Laplacian $L_{\mathrm{abs}}$ sums to zero. -/
 theorem absorbingLaplacian_col_sum_eq_zero (G : SimpleGraph V) [DecidableRel G.Adj] (m j : V) :
     ∑ i : V, absorbingLaplacian G m i j = 0 := by

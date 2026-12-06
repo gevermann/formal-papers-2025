@@ -47,7 +47,7 @@ the `MDLCost` specification in Algorithm 1, and Appendix B of Mahon and Lapata
 - Section 3.1: `gaussianUnitPDF`, `neg_log_gaussianUnitPDF`,
   `clusterSumSq`, `sampleVariance`, `clusterSumSq_eq_card_mul_sampleVariance`, `mdlModelCost`,
   `mdlIndexCost`, `mdlResidualCost`, `mdlObjective`.
-- Algorithm 1 (`\label{alg:k-star-means}`, `MDLCost`): `fullGaussianDL`, `mdlStateCost`.
+- Algorithm 1 (`MDLCost`): `fullGaussianDL`, `mdlStateCost`.
 - Appendix B: `fullGaussianDL_eq_mdlObjective_add_const`,
   `fullGaussianDL_le_iff_mdlObjective_le`, `isMinOn_fullGaussianDL_iff_mdlObjective`.
 
@@ -55,7 +55,7 @@ the `MDLCost` specification in Algorithm 1, and Appendix B of Mahon and Lapata
 None in this module; see `README.md#formalization-notes` for algorithm heuristic discrepancies.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_11904
 
@@ -65,6 +65,7 @@ section GaussianLikelihood
 
 /-- Isotropic unit-variance Gaussian density
 $p(x \mid c) = (2\pi)^{-d/2} \exp(-\frac{1}{2}\|x - c\|^2)$ on $\mathbb{R}^d$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gaussianUnitPDF (d : ℕ) (c x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ((2 * Real.pi) ^ ((d : ℝ) / 2))⁻¹ * Real.exp (-(1 / 2 : ℝ) * ‖x - c‖ ^ 2)
 
@@ -100,6 +101,7 @@ variable {κ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Within-cluster total sum of squares $Q(A) = \sum_{y \in A} \|x_y - \mu(A)\|^2$ around the
 empirical centroid $\mu(A) = A.\mathrm{centroid}\;\mathbb{R}\;x$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def clusterSumSq (A : Finset κ) (x : κ → E) : ℝ :=
   clusterWCSS A x (A.centroid ℝ x)
 
@@ -123,6 +125,7 @@ lemma clusterSumSq_nonneg (A : Finset κ) (x : κ → E) : 0 ≤ clusterSumSq A 
 
 /-- Empirical within-cluster variance $\mathrm{Var}(A) = \frac{1}{|A|} Q(A)$, defaulting to
 $0$ on empty clusters via totalized division. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sampleVariance (A : Finset κ) (x : κ → E) : ℝ :=
   clusterSumSq A x / (A.card : ℝ)
 
@@ -139,6 +142,7 @@ theorem clusterSumSq_eq_card_mul_sampleVariance {A : Finset κ} (hA : A.Nonempty
 
 /-- Total within-cluster sum of squares $\sum_{A \in P.\mathrm{parts}} Q(A)$ of a finite
 partition `P : Finpartition S`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def totalSumSq [DecidableEq κ] {S : Finset κ} (P : Finpartition S) (x : κ → E) : ℝ :=
   ∑ A ∈ P.parts, clusterSumSq A x
 
@@ -170,6 +174,7 @@ variable {κ : Type*} [DecidableEq κ]
 
 /-- Model description cost $|P| \cdot d \cdot m$ in bits for $|P|$ clusters in dimension $d$
 at floating-point precision $m$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mdlModelCost (d : ℕ) (m : ℝ) {S : Finset κ} (P : Finpartition S) : ℝ :=
   (P.parts.card : ℝ) * (d : ℝ) * m
 
@@ -179,6 +184,7 @@ lemma mdlModelCost_def (d : ℕ) (m : ℝ) {S : Finset κ} (P : Finpartition S) 
 
 /-- Cluster-index description cost $|S| \log |P|$ for encoding cluster assignments of $|S|$
 points among $|P|$ clusters. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mdlIndexCost {S : Finset κ} (P : Finpartition S) : ℝ :=
   (S.card : ℝ) * Real.log (P.parts.card : ℝ)
 
@@ -188,6 +194,7 @@ lemma mdlIndexCost_def {S : Finset κ} (P : Finpartition S) :
 
 /-- Reduced residual description cost $\frac{1}{2} \sum_{A \in P.\mathrm{parts}} Q(A)$ in
 Equation (1). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mdlResidualCost {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {S : Finset κ} (x : κ → E) (P : Finpartition S) : ℝ :=
   (1 / 2 : ℝ) * totalSumSq P x
@@ -199,6 +206,7 @@ lemma mdlResidualCost_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
 
 /-- Reduced MDL clustering objective of Equation (1):
 $$\mathrm{MDL}(P) = |P| d m + |S| \log |P| + \frac{1}{2} \sum_{A \in P.\mathrm{parts}} Q(A).$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mdlObjective {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (d : ℕ) (m : ℝ) (S : Finset κ) (x : κ → E) (P : Finpartition S) : ℝ :=
   mdlModelCost d m P + mdlIndexCost P + mdlResidualCost x P
@@ -212,6 +220,7 @@ lemma mdlObjective_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
 $$|P| d m + |S| \log |P| + \sum_{y \in S} \left(-\log p\bigl(x_y \mid c(P, y)\bigr)\right),$$
 where $c(P, y) = (P.\mathrm{part}\;y).\mathrm{centroid}\;\mathbb{R}\;x$ is the empirical centroid
 of the unique cluster in $P$ containing $y$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fullGaussianDL (d : ℕ) (m : ℝ) (S : Finset κ)
     (x : κ → EuclideanSpace ℝ (Fin d)) (P : Finpartition S) : ℝ :=
   mdlModelCost d m P + mdlIndexCost P +
@@ -227,6 +236,7 @@ lemma fullGaussianDL_def (d : ℕ) (m : ℝ) (S : Finset κ)
 centroid table `μ : Finset κ → E`:
 $$|P| d m + |S| \log |P| + \frac{1}{2} \sum_{A \in P.\mathrm{parts}} \mathrm{WCSS}(A, x, \mu(A)).$$
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mdlStateCost {E : Type*} [NormedAddCommGroup E]
     (d : ℕ) (m : ℝ) (S : Finset κ) (x : κ → E) (P : Finpartition S) (μ : Finset κ → E) : ℝ :=
   mdlModelCost d m P + mdlIndexCost P + (1 / 2 : ℝ) * partitionWCSS P.parts id x μ

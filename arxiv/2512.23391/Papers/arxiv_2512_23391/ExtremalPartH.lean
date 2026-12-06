@@ -20,8 +20,8 @@ import Papers.arxiv_2512_23391.SmallValues
 # Extremal-Part Decompositions for `H(n)` in Section 5
 
 Formalizes the greatest-part and smallest-part decompositions of `\mathcal{H}(n)` and the
-resulting `q`-series identities in Section 5 (`\eqref{H-gpt}`, `\eqref{H-spt}`, and
-`\eqref{gen H2}`) for `arXiv:2512.23391` by George E. Andrews and Mohamed El Bachraoui.
+resulting `q`-series identities in Section 5 (Eq. (5.4), Eq. (5.5), and
+Eq. (5.6)) for `arXiv:2512.23391` by George E. Andrews and Mohamed El Bachraoui.
 
 ## Main declarations
 
@@ -30,33 +30,33 @@ resulting `q`-series identities in Section 5 (`\eqref{H-gpt}`, `\eqref{H-spt}`, 
 - `exists_mem_HMaxSet_all_three`, `exists_mem_HMinSet_all_three`: non-vacuity witnesses showing
   all three parity-color extremal classes are inhabited in `\mathcal{H}`.
 - `coeff_hSeries_eq_gpt_range`, `hSeries_eq_gpt_sum`, `literal_H_gpt_false`: repaired
-  greatest-part identity `\eqref{H-gpt}` (with `n ≥ 0` on the LHS) and disproof of the literal
+  greatest-part identity Eq. (5.4) (with `n ≥ 0` on the LHS) and disproof of the literal
   `n ≥ 1` statement at `coeff 0`.
-- `hSeries_eq_spt_sum`, `literal_H_spt_false`: repaired smallest-part identity `\eqref{H-spt}`
+- `hSeries_eq_spt_sum`, `literal_H_spt_false`: repaired smallest-part identity Eq. (5.5)
   (with `n ≥ 0` on the LHS) and disproof of the literal `n ≥ 1` statement at `coeff 0`.
 - `h_gpt_combined_eq_hSeries_sub_one`, `h_spt_combined_eq_hSeries_sub_one`, `hSeries_eq_qPochInf`,
   `hSeries_sub_one_eq_qPochInf_sub_one`, `h_genH2_identities` (and `*_inv` field versions),
   `literal_gen_H2_false`, `literal_gen_H2_field_false`: Section 5 combined identities
-  `\eqref{gen H2}` with repaired denominator `(1 + q^{2n+1})(1 + q^{2n+2})` and disproof of the
+  Eq. (5.6) with repaired denominator `(1 + q^{2n+1})(1 + q^{2n+2})` and disproof of the
   literal `(1 + q^{2n+1})(1 + q^{2n+1})` denominator at `coeff 3`.
 
 ## Source correspondence (`GEA-MEL_2-color_even1colr.tex`)
 
-- §5 (`\eqref{H-gpt}`): `HMaxSet`, `H_eq_sum_maxPart`, `hSeries_eq_gpt_sum`,
+- §5 (Eq. (5.4)): `HMaxSet`, `H_eq_sum_maxPart`, `hSeries_eq_gpt_sum`,
   `literal_H_gpt_false`.
-- §5 (`\eqref{H-spt}`): `HMinSet`, `H_eq_sum_minPart`, `hSeries_eq_spt_sum`,
+- §5 (Eq. (5.5)): `HMinSet`, `H_eq_sum_minPart`, `hSeries_eq_spt_sum`,
   `literal_H_spt_false`.
-- §5 (`\eqref{gen H2}`): `h_gpt_combined_eq_hSeries_sub_one`, `h_spt_combined_eq_hSeries_sub_one`,
+- §5 (Eq. (5.6)): `h_gpt_combined_eq_hSeries_sub_one`, `h_spt_combined_eq_hSeries_sub_one`,
   `hSeries_sub_one_eq_qPochInf_sub_one`, `h_genH2_identities`, `literal_gen_H2_false`,
   `literal_gen_H2_field_false`.
 
 ## Formalization Notes
 
-1. In `\eqref{H-gpt}` (`GEA-MEL_2-color_even1colr.tex:469-472`) and `\eqref{H-spt}`
+1. In Eq. (5.4) (`GEA-MEL_2-color_even1colr.tex:469-472`) and Eq. (5.5)
    (`GEA-MEL_2-color_even1colr.tex:475-478`), the LHS sums from `n ≥ 1` (`0` at `q^0`), while
    the RHS begins with `1 +` (`1` at `q^0`); starting the LHS at `n ≥ 0` (`H(0) = 1`) repairs
    both identities.
-2. In the middle expression of `\eqref{gen H2}` (`GEA-MEL_2-color_even1colr.tex:483`),
+2. In the middle expression of Eq. (5.6) (`GEA-MEL_2-color_even1colr.tex:483`),
    `q / ((1 + q^{2n+1})(1 + q^{2n+1}))` should be `q / ((1 + q^{2n+1})(1 + q^{2n+2}))`; the
    literal expression has `q^3` coefficient `3` rather than `H(3) = 4`.
 -/
@@ -245,8 +245,7 @@ def HMaxSet (n : ℕ) (x : ColoredPart) : Finset (TwoColorPartition n) :=
 
 /-- Definitional expansion of `HMaxSet`. -/
 theorem HMaxSet_def (n : ℕ) (x : ColoredPart) :
-    HMaxSet n x = (HSet n).filter fun π ↦ x ∈ π.parts ∧ ∀ y ∈ π.parts, y ≤ x := by
-  dsimp [HMaxSet]
+    HMaxSet n x = (HSet n).filter fun π ↦ x ∈ π.parts ∧ ∀ y ∈ π.parts, y ≤ x := by rfl
 
 @[simp, grind =]
 theorem mem_HMaxSet {n : ℕ} {x : ColoredPart} {π : TwoColorPartition n} :
@@ -256,7 +255,7 @@ theorem mem_HMaxSet {n : ℕ} {x : ColoredPart} {π : TwoColorPartition n} :
 
 theorem HMaxSet_eq_filter_maxPart {n : ℕ} (hn : 0 < n) (x : ColoredPart) :
     HMaxSet n x = (HSet n).filter fun π ↦ maxPart hn π = x := by
-  ext π; simp [maxPart_eq_iff hn]
+  ext π; simp [maxPart_eq_iff hn (x := x)]
 
 /-- Subset of `\mathcal{H}(n)` consisting of partitions having `x` as smallest part. -/
 def HMinSet (n : ℕ) (x : ColoredPart) : Finset (TwoColorPartition n) :=
@@ -264,8 +263,7 @@ def HMinSet (n : ℕ) (x : ColoredPart) : Finset (TwoColorPartition n) :=
 
 /-- Definitional expansion of `HMinSet`. -/
 theorem HMinSet_def (n : ℕ) (x : ColoredPart) :
-    HMinSet n x = (HSet n).filter fun π ↦ x ∈ π.parts ∧ ∀ y ∈ π.parts, x ≤ y := by
-  dsimp [HMinSet]
+    HMinSet n x = (HSet n).filter fun π ↦ x ∈ π.parts ∧ ∀ y ∈ π.parts, x ≤ y := by rfl
 
 @[simp, grind =]
 theorem mem_HMinSet {n : ℕ} {x : ColoredPart} {π : TwoColorPartition n} :
@@ -275,7 +273,7 @@ theorem mem_HMinSet {n : ℕ} {x : ColoredPart} {π : TwoColorPartition n} :
 
 theorem HMinSet_eq_filter_minPart {n : ℕ} (hn : 0 < n) (x : ColoredPart) :
     HMinSet n x = (HSet n).filter fun π ↦ minPart hn π = x := by
-  ext π; simp [minPart_eq_iff hn]
+  ext π; simp [minPart_eq_iff hn (x := x)]
 
 /-- Greatest-part decomposition of `H n` (`0 < n`) into even-blue, odd-blue, and odd-red
 greatest-part classes. -/
@@ -673,7 +671,7 @@ theorem exists_mem_HMinSet_all_three :
 
 end ExtremalCombinatoricsH
 
-/-! ### Section 5 Identities and Disproofs (`\eqref{H-gpt}`, `\eqref{H-spt}`, `\eqref{gen H2}`) -/
+/-! ### Section 5 Identities and Disproofs (Eq. (5.4), Eq. (5.5), Eq. (5.6)) -/
 
 section SeriesDecompositionsH
 
@@ -929,7 +927,7 @@ private theorem spt_term_combine_h {R : Type*} [CommRing R] [TopologicalSpace R]
           rw [hinv1, hinv2, pow_succ (X : R⟦X⟧) (2 * m + 1)]; ring
     _ = _ := by rw [hs1, hs2]; ring
 
-/-- Topology-free coefficient form of `\eqref{H-gpt}` for `0 < n` over any commutative ring. -/
+/-- Topology-free coefficient form of Eq. (5.4) for `0 < n` over any commutative ring. -/
 theorem coeff_hSeries_eq_gpt_range (R : Type*) [CommRing R] {n : ℕ} (hn : 0 < n) :
     (hSeries R).coeff n =
       ∑ m ∈ Finset.range n,
@@ -971,7 +969,7 @@ theorem coeff_hSeries_eq_gpt_range (R : Type*) [CommRing R] {n : ℕ} (hn : 0 < 
 section CommRingSectionFiveH
 variable (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R]
 
-/-- Repaired greatest-part generating-series identity `\eqref{H-gpt}` in `R⟦X⟧`, starting the
+/-- Repaired greatest-part generating-series identity Eq. (5.4) in `R⟦X⟧`, starting the
 left-hand sum at `n ≥ 0` (`H(0) = 1`). -/
 theorem hSeries_eq_gpt_sum :
     hSeries R = 1 +
@@ -995,7 +993,7 @@ theorem hSeries_eq_gpt_sum :
   · rw [PowerSeries.coeff_one, ite_eq_right_iff.mpr (fun h ↦ absurd h hn.ne'), zero_add,
       coeff_hSeries_eq_gpt_range R hn]
 
-/-- Repaired smallest-part generating-series identity `\eqref{H-spt}` in `R⟦X⟧`, starting the
+/-- Repaired smallest-part generating-series identity Eq. (5.5) in `R⟦X⟧`, starting the
 left-hand sum at `n ≥ 0` (`H(0) = 1`). -/
 theorem hSeries_eq_spt_sum :
     hSeries R = 1 +
@@ -1040,7 +1038,7 @@ theorem hSeries_eq_spt_sum :
       H_eq_sum_minPart hn]
     push_cast; ring
 
-/-- Infinite `q`-Pochhammer form of `\eqref{gen H}`:
+/-- Infinite `q`-Pochhammer form of Eq. (2.5):
 `hSeries R = qPochInf (-X^2) (X^2) * qPochInf (-X) (X^2) ^ 2`. -/
 theorem hSeries_eq_qPochInf :
     hSeries R =
@@ -1060,7 +1058,7 @@ theorem hSeries_sub_one_eq_qPochInf_sub_one :
       qPochInf (-((X : R⟦X⟧) ^ 2)) (X ^ 2) * qPochInf (-(X : R⟦X⟧)) (X ^ 2) ^ 2 - 1 := by
   rw [hSeries_eq_qPochInf]
 
-/-- Combined greatest-part form of `\eqref{gen H2}` in `R⟦X⟧`. -/
+/-- Combined greatest-part form of Eq. (5.6) in `R⟦X⟧`. -/
 theorem h_gpt_combined_eq_hSeries_sub_one :
     (∑' m : ℕ, (X : R⟦X⟧) ^ (2 * m + 1) *
       QAnalogue.qPochhammer (-((X : R⟦X⟧) ^ 2)) (X ^ 2) m *
@@ -1079,7 +1077,7 @@ theorem h_gpt_combined_eq_hSeries_sub_one :
       (fun _ _ _ ↦ coeff_X_pow_mul_eq_zero_of_lt (by omega) _)]
   congr 1; funext m; exact (gpt_term_combine_h m).symm
 
-/-- Repaired combined smallest-part form of `\eqref{gen H2}` in `R⟦X⟧`, using the corrected
+/-- Repaired combined smallest-part form of Eq. (5.6) in `R⟦X⟧`, using the corrected
 denominator `(1 + X^{2m+1})(1 + X^{2m+2})`. -/
 theorem h_spt_combined_eq_hSeries_sub_one :
     (∑' m : ℕ, (X : R⟦X⟧) ^ (2 * m + 1) *
@@ -1101,7 +1099,7 @@ theorem h_spt_combined_eq_hSeries_sub_one :
       (fun _ _ _ ↦ coeff_X_pow_mul_eq_zero_of_lt (by omega) _)]
   congr 1; funext m; exact (spt_term_combine_h m).symm
 
-/-- Repaired Section 5 `q`-series chain `\eqref{gen H2}` in `R⟦X⟧`. -/
+/-- Repaired Section 5 `q`-series chain Eq. (5.6) in `R⟦X⟧`. -/
 theorem h_genH2_identities :
     (∑' m : ℕ, (X : R⟦X⟧) ^ (2 * m + 1) *
       QAnalogue.qPochhammer (-((X : R⟦X⟧) ^ 2)) (X ^ 2) m *
@@ -1131,7 +1129,7 @@ end CommRingSectionFiveH
 section FieldSectionFiveH
 variable (K : Type*) [Field K] [TopologicalSpace K] [T2Space K]
 
-/-- Combined greatest-part form of `\eqref{gen H2}` over a Hausdorff field `K`. -/
+/-- Combined greatest-part form of Eq. (5.6) over a Hausdorff field `K`. -/
 theorem h_gpt_combined_eq_hSeries_sub_one_inv :
     (∑' m : ℕ, (X : K⟦X⟧) ^ (2 * m + 1) *
       QAnalogue.qPochhammer (-((X : K⟦X⟧) ^ 2)) (X ^ 2) m *
@@ -1143,7 +1141,7 @@ theorem h_gpt_combined_eq_hSeries_sub_one_inv :
   rw [ringInverse_eq_inv_of_isUnit (isUnit_one_add_X_pow (by omega)),
     ringInverse_eq_inv_of_isUnit ((isUnit_one_add_X_pow (by omega)).pow 2)]
 
-/-- Repaired combined smallest-part form of `\eqref{gen H2}` over a Hausdorff field `K`. -/
+/-- Repaired combined smallest-part form of Eq. (5.6) over a Hausdorff field `K`. -/
 theorem h_spt_combined_eq_hSeries_sub_one_inv :
     (∑' m : ℕ, (X : K⟦X⟧) ^ (2 * m + 1) *
       (qPochInf (-((X : K⟦X⟧) ^ (2 * m + 1))) (X ^ 2) *
@@ -1158,7 +1156,7 @@ theorem h_spt_combined_eq_hSeries_sub_one_inv :
     ringInverse_eq_inv_of_isUnit
       ((isUnit_one_add_X_pow (by omega)).mul (isUnit_one_add_X_pow (by omega)))]
 
-/-- Repaired Section 5 `q`-series chain `\eqref{gen H2}` over a Hausdorff field `K`. -/
+/-- Repaired Section 5 `q`-series chain Eq. (5.6) over a Hausdorff field `K`. -/
 theorem h_genH2_identities_inv :
     (∑' m : ℕ, (X : K⟦X⟧) ^ (2 * m + 1) *
       QAnalogue.qPochhammer (-((X : K⟦X⟧) ^ 2)) (X ^ 2) m *
@@ -1185,9 +1183,9 @@ theorem h_genH2_identities_inv :
 
 end FieldSectionFiveH
 
-/-! ### Disproofs of Literal Errata in `\eqref{H-gpt}`, `\eqref{H-spt}`, and `\eqref{gen H2}` -/
+/-! ### Disproofs of Literal Errata in Eq. (5.4), Eq. (5.5), and Eq. (5.6) -/
 
-/-- Disproof of the literal statement of `\eqref{H-gpt}` (`GEA-MEL_2-color_even1colr.tex:469-472`)
+/-- Disproof of the literal statement of Eq. (5.4) (`GEA-MEL_2-color_even1colr.tex:469-472`)
 starting the left-hand sum at `n ≥ 1`: at `coeff 0`, the LHS is `0` while the RHS is `1`. -/
 theorem literal_H_gpt_false :
     hSeries ℤ - 1 ≠ 1 +
@@ -1207,7 +1205,7 @@ theorem literal_H_gpt_false :
     ite_eq_left_iff.mpr (fun h0 ↦ absurd rfl h0), coeff_hSeries, h_zero_eq] at hc
   norm_num at hc
 
-/-- Disproof of the literal statement of `\eqref{H-spt}` (`GEA-MEL_2-color_even1colr.tex:475-478`)
+/-- Disproof of the literal statement of Eq. (5.5) (`GEA-MEL_2-color_even1colr.tex:475-478`)
 starting the left-hand sum at `n ≥ 1`: at `coeff 0`, the LHS is `0` while the RHS is `1`. -/
 theorem literal_H_spt_false :
     hSeries ℤ - 1 ≠ 1 +
@@ -1340,7 +1338,7 @@ private theorem coeff_three_repaired_sub_literal_genH2 (R : Type*) [CommRing R]
   rw [hcoeff1, map_sub, map_sub, hP0_0, hG1_0, hG2_0, hG1_1, hG2_1]
   ring
 
-/-- Disproof of the literal middle equality in `\eqref{gen H2}`
+/-- Disproof of the literal middle equality in Eq. (5.6)
 (`GEA-MEL_2-color_even1colr.tex:480-486`) over `ℤ⟦X⟧`: the first sum (`hSeries ℤ - 1`) has
 `coeff 3 = H 3 = 4`, whereas the literal middle sum with denominator
 `(1 + q^{2n+1})(1 + q^{2n+1})` has `coeff 3 = 3`. -/
@@ -1368,7 +1366,7 @@ theorem literal_gen_H2_false :
   norm_num at hsub
 
 /-- Field form of `literal_gen_H2_false`: over any Hausdorff field `K`, the literal middle sum
-in `\eqref{gen H2}` (`GEA-MEL_2-color_even1colr.tex:483`) differs from the first sum (their
+in Eq. (5.6) (`GEA-MEL_2-color_even1colr.tex:483`) differs from the first sum (their
 difference at `coeff 3` is `1 ≠ 0` in `K`, corresponding to `4 ≠ 3` over `ℤ`). -/
 theorem literal_gen_H2_field_false (K : Type*) [Field K] [TopologicalSpace K] [T2Space K] :
     (∑' m : ℕ, (X : K⟦X⟧) ^ (2 * m + 1) *

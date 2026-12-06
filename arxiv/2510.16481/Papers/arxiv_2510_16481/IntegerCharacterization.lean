@@ -10,11 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.LinearAlgebra.AffineSpace.SubspaceCardinality
-public import PaperLib.LinearAlgebra.FiniteDimensional.GaussianBinomialBounds
 public import PaperLib.LinearAlgebra.FiniteDimensional.SubspaceCount
 public import Papers.arxiv_2510_16481.HadamardPolytope
+public import TauCeti.InformationTheory.Coding.EuclideanDual
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
+import PaperLib.LinearAlgebra.AffineSpace.SubspaceCardinality
+import PaperLib.LinearAlgebra.FiniteDimensional.GaussianBinomialBounds
 import Mathlib.Algebra.Field.ZMod
 
 /-!
@@ -92,7 +94,7 @@ subspaces of $\mathbb{F}_2^m$, and Corollary 1 from `arXiv:2510.16481`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16481
 
@@ -113,13 +115,14 @@ section DotOrthogonal
 
 /-- Dot-product orthogonal complement $U^\perp \le \mathbb{F}_2^m$ of a subspace
 $U \le \mathbb{F}_2^m$, specialized from `Submodule.euclideanDual`. -/
+@[nolint defsWithUnderscore]
 def dotOrthogonal {m : ℕ} (U : Submodule (ZMod 2) (Fin m → ZMod 2)) :
     Submodule (ZMod 2) (Fin m → ZMod 2) :=
   Submodule.euclideanDual U
 
 /-- Definitional unfolding of `dotOrthogonal` as `Submodule.euclideanDual`. -/
 theorem dotOrthogonal_def {m : ℕ} (U : Submodule (ZMod 2) (Fin m → ZMod 2)) :
-    dotOrthogonal U = Submodule.euclideanDual U := rfl
+    dotOrthogonal U = Submodule.euclideanDual U := by rfl
 
 /-- Set-level characterization of `dotOrthogonal U`. -/
 theorem coe_dotOrthogonal {m : ℕ} (U : Submodule (ZMod 2) (Fin m → ZMod 2)) :
@@ -263,6 +266,7 @@ theorem hadamardInt_coord_add_eq_mul {m : ℕ} {v : EuclideanSpace ℝ (Fin m �
 
 /-- The coordinate support `coordSupp v` of an integer point `v ∈ hadamardIntPoints m 1`
 bundled as a `Submodule (ZMod 2) (Fin m → ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 def coordSuppSubmodule {m : ℕ} {v : EuclideanSpace ℝ (Fin m → ZMod 2)}
     (hv : v ∈ hadamardIntPoints m 1) : Submodule (ZMod 2) (Fin m → ZMod 2) where
   carrier := coordSupp v
@@ -279,13 +283,13 @@ def coordSuppSubmodule {m : ℕ} {v : EuclideanSpace ℝ (Fin m → ZMod 2)}
 @[simp, grind =]
 theorem coe_coordSuppSubmodule {m : ℕ} {v : EuclideanSpace ℝ (Fin m → ZMod 2)}
     (hv : v ∈ hadamardIntPoints m 1) :
-    (coordSuppSubmodule hv : Set (Fin m → ZMod 2)) = coordSupp v := rfl
+    (coordSuppSubmodule hv : Set (Fin m → ZMod 2)) = coordSupp v := by rfl
 
 /-- Membership characterization for `coordSuppSubmodule hv`. -/
 @[simp, grind =]
 theorem mem_coordSuppSubmodule_iff {m : ℕ} {v : EuclideanSpace ℝ (Fin m → ZMod 2)}
     (hv : v ∈ hadamardIntPoints m 1) {a : Fin m → ZMod 2} :
-    a ∈ coordSuppSubmodule hv ↔ v a ≠ 0 := Iff.rfl
+    a ∈ coordSuppSubmodule hv ↔ v a ≠ 0 := by exact Iff.rfl
 
 end IntegerCoordinates
 
@@ -464,6 +468,7 @@ theorem prop1_integer_points_characterization {m : ℕ}
 
 /-- Uniform average of the Hadamard columns `hadamardCol m c` over a nonempty affine subspace
 `A : AffineSubspace (ZMod 2) (Fin m → ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def affineSubspacePoint {m : ℕ}
     (A : AffineSubspace (ZMod 2) (Fin m → ZMod 2))
     (_hA : (A : Set (Fin m → ZMod 2)).Nonempty) :
@@ -608,13 +613,14 @@ theorem affineSubspacePoint_eq_of_mem_hadamardIntPoints {m : ℕ}
 
 /-- Uniform average of the Hadamard columns `hadamardCol m c` over a linear subspace
 `W : Submodule (ZMod 2) (Fin m → ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearSubspacePoint {m : ℕ}
     (W : Submodule (ZMod 2) (Fin m → ZMod 2)) : EuclideanSpace ℝ (Fin m → ZMod 2) :=
   affineSubspacePoint W.toAffineSubspace ⟨0, W.zero_mem⟩
 
 /-- Definitional unfolding of `linearSubspacePoint` via `affineSubspacePoint`. -/
 theorem linearSubspacePoint_def {m : ℕ} (W : Submodule (ZMod 2) (Fin m → ZMod 2)) :
-    linearSubspacePoint W = affineSubspacePoint W.toAffineSubspace ⟨0, W.zero_mem⟩ := rfl
+    linearSubspacePoint W = affineSubspacePoint W.toAffineSubspace ⟨0, W.zero_mem⟩ := by rfl
 
 /-- For every linear subspace `W`, `linearSubspacePoint W` is an integer point in
 `hadamardPolytope m`. -/
@@ -700,6 +706,7 @@ theorem affineSpan_vertexSupp_nonempty {m : ℕ}
 
 /-- Explicit bijection between integer points `v ∈ hadamardIntPoints m 1` of the Hadamard polytope
 and nonempty affine subspaces of `Fin m → ZMod 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hadamardIntAffineSubspaceEquiv (m : ℕ) :
     {v : EuclideanSpace ℝ (Fin m → ZMod 2) // v ∈ hadamardIntPoints m 1} ≃
       {A : AffineSubspace (ZMod 2) (Fin m → ZMod 2) //
@@ -730,7 +737,7 @@ theorem coe_hadamardIntAffineSubspaceEquiv_symm_apply (m : ℕ)
     (A : {A : AffineSubspace (ZMod 2) (Fin m → ZMod 2) //
       (A : Set (Fin m → ZMod 2)).Nonempty}) :
     ((hadamardIntAffineSubspaceEquiv m).symm A : EuclideanSpace ℝ (Fin m → ZMod 2)) =
-      affineSubspacePoint A.1 A.2 := rfl
+      affineSubspacePoint A.1 A.2 := by rfl
 
 end Prop1AndConverse
 

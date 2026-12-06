@@ -22,7 +22,7 @@ import Papers.arxiv_2508_16306.ScheduleCalculus
 /-!
 # `d = 1` Counterexample to the Literal Statement of Theorem 3.1 (`arXiv:2508.16306v1`)
 
-This module proves that Theorem 3.1 (, `main.tex`, lines 206–216)
+This module proves that Theorem 3.1 (`main.tex`, lines 206–216)
 fails as literally stated when `d = 1`, including under its existential quantifier over the
 step-size schedule `(c, t)`, for every constant `C : ℝ` and every score-estimation error level
 `εScore > 0`. Because `K > 1 * (log(1 / δ) + T)` only enforces `c < 1` rather than `c ≤ 1 / 2`
@@ -49,12 +49,11 @@ relative entropy scales as `Ω(T εScore^2 / η)` while the literal upper bound 
 
 ## Source correspondence
 
-* `main.tex`, Theorem 3.1 (,
-  lines 206–216).
+* `main.tex`, Theorem 3.1 (lines 206–216).
 
 ## Formalization Notes
 
-* Discrepancy in Theorem 3.1 (, lines 206–216): the hypothesis
+* Discrepancy in Theorem 3.1 (`main.tex`, lines 206–216): the hypothesis
   `K > d (log(1 / δ) + T)` yields `c < 1` rather than `c ≤ 1 / 2`, allowing the unique schedule
   rate `c = 1 - η` to approach `1` and causing `klDiv (p_{t_1}) (p̂_{t_1})` to exceed any
   multiple `C` of the stated upper bound at `d = 1`.
@@ -645,8 +644,8 @@ private lemma scoreEstimationBound_congr_grid {d : ℕ}
 
 /-! ### Main Counterexample Theorems -/
 
-/-- Counterexample to the literal `d = 1` case of Theorem 3.1 (,
-`main.tex`, lines 206–216): for every constant `C : ℝ` and every `εScore > 0`, there exist
+/-- Counterexample to the literal `d = 1` case of Theorem 3.1 (`main.tex`, lines 206–216):
+for every constant `C : ℝ` and every `εScore > 0`, there exist
 `0 < δ < 1 ≤ T` (with `δ < T`) and `K : ℕ` with `1 * (log (1 / δ) + T) < K` such that:
 
 1. there exist a rate `c` and valid grid `t` with `0 < c < 1`, `c < (log (1 / δ) + T) / K`,
@@ -768,7 +767,7 @@ theorem exists_counterexample_main_theorem_dim_one (C : ℝ) {εScore : ℝ} (h�
   exact hkl_lt
 
 /-- Direct syntactic negation of the literal `d = 1` case of Theorem 3.1
-(, `main.tex`, lines 206–216): there is no constant `C > 0` such
+(`main.tex`, lines 206–216): there is no constant `C > 0` such
 that for every `K : ℕ` and `0 < δ ≤ 1 ≤ T` with `δ < T` and `1 * (log (1 / δ) + T) < K`, there
 exist a rate `c : ℝ` and grid `t : ℕ → ℝ` satisfying `IsValidGrid t K δ T` and
 `IsStepSchedule t K c` for which the literal Theorem 3.1 KL upper bound holds across all

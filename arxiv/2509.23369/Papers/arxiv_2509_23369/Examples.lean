@@ -72,7 +72,7 @@ the six concrete `ℝ`-algebras on canonical carriers with explicit `Module.Basi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_23369
 
@@ -94,11 +94,11 @@ theorem complexBasis_one : complexBasis 1 = Complex.I := by
   simp [complexBasis_eq]
 
 /-- Multiplier function `s(p, q) = (-1)^{p ∧ q}` for `ℂ` over `ℝ`. -/
-def complexMult (p q : Fin 2) : ℝ :=
+@[expose] def complexMult (p q : Fin 2) : ℝ :=
   (-1 : ℝ) ^ bitInner 1 p q
 
 /-- Index function `r(p, q) = p ⊕ q` for `ℂ` over `ℝ`. -/
-def complexIndex (p q : Fin 2) : Fin 2 :=
+@[expose] def complexIndex (p q : Fin 2) : Fin 2 :=
   bitXor 1 p q
 
 theorem complexMult_def (p q : Fin 2) : complexMult p q = (-1 : ℝ) ^ bitInner 1 p q :=
@@ -159,11 +159,11 @@ theorem splitComplexBasis_eq : ⇑splitComplexBasis = ![1, QuadraticAlgebra.omeg
   · exact splitComplexBasis_one
 
 /-- Multiplier function `s(p, q) = 1` for the split-complex numbers over `ℝ`. -/
-def splitComplexMult : Fin 2 → Fin 2 → ℝ :=
+@[expose] def splitComplexMult : Fin 2 → Fin 2 → ℝ :=
   fun _ _ ↦ 1
 
 /-- Index function `r(p, q) = p ⊕ q` for the split-complex numbers over `ℝ`. -/
-def splitComplexIndex (p q : Fin 2) : Fin 2 :=
+@[expose] def splitComplexIndex (p q : Fin 2) : Fin 2 :=
   bitXor 1 p q
 
 theorem splitComplexMult_def (p q : Fin 2) : splitComplexMult p q = 1 :=
@@ -222,11 +222,11 @@ theorem dualNumberBasis_eq : ⇑dualNumberBasis = ![1, DualNumber.eps] := by
   · exact dualNumberBasis_one
 
 /-- Multiplier function `s(p, q) = 1 - (p ∧ q)` for the dual numbers over `ℝ`. -/
-def dualNumberMult (p q : Fin 2) : ℝ :=
+@[expose] def dualNumberMult (p q : Fin 2) : ℝ :=
   1 - (bitInner 1 p q : ℝ)
 
 /-- Index function `r(p, q) = p ⊕ q` for the dual numbers over `ℝ`. -/
-def dualNumberIndex (p q : Fin 2) : Fin 2 :=
+@[expose] def dualNumberIndex (p q : Fin 2) : Fin 2 :=
   bitXor 1 p q
 
 theorem dualNumberMult_def (p q : Fin 2) : dualNumberMult p q = 1 - (bitInner 1 p q : ℝ) :=
@@ -304,7 +304,7 @@ def quatMult (p q : Fin 4) : ℝ :=
   | _, _ => 1
 
 /-- Index function `r(p, q) = bitXor 2 p q` for the quaternions over `ℝ`. -/
-def quatIndex (p q : Fin 4) : Fin 4 :=
+@[expose] def quatIndex (p q : Fin 4) : Fin 4 :=
   bitXor 2 p q
 
 theorem quatIndex_def (p q : Fin 4) : quatIndex p q = bitXor 2 p q :=
@@ -412,11 +412,11 @@ theorem bicomplexBasis_eq :
   · exact bicomplexBasis_three
 
 /-- Multiplier function `s(p, q) = (-1)^{⟨p, q⟩}` for the bicomplex numbers over `ℝ`. -/
-def bicomplexMult (p q : Fin 4) : ℝ :=
+@[expose] def bicomplexMult (p q : Fin 4) : ℝ :=
   (-1 : ℝ) ^ bitInner 2 p q
 
 /-- Index function `r(p, q) = bitXor 2 p q` for the bicomplex numbers over `ℝ`. -/
-def bicomplexIndex (p q : Fin 4) : Fin 4 :=
+@[expose] def bicomplexIndex (p q : Fin 4) : Fin 4 :=
   bitXor 2 p q
 
 theorem bicomplexMult_def (p q : Fin 4) : bicomplexMult p q = (-1 : ℝ) ^ bitInner 2 p q :=
@@ -503,6 +503,7 @@ theorem cl11ToQuatAlg_ι (v : Fin 2 → ℝ) :
   CliffordAlgebra.lift_ι_apply _ _ v
 
 /-- Quaternion-algebra generators `(i, j, ij)` inside `CliffordAlgebra Q₁₁`. -/
+@[expose]
 noncomputable def cl11QuatBasis : QuaternionAlgebra.Basis (CliffordAlgebra Q₁₁) (-1 : ℝ) 0 1 where
   i := CliffordAlgebra.ι Q₁₁ ![1, 0]
   j := CliffordAlgebra.ι Q₁₁ ![0, 1]
@@ -522,6 +523,7 @@ noncomputable def cl11QuatBasis : QuaternionAlgebra.Basis (CliffordAlgebra Q₁�
     rw [hq, map_zero]
 
 /-- Inverse `ℝ`-algebra homomorphism `QuaternionAlgebra ℝ (-1) 0 1 →ₐ[ℝ] CliffordAlgebra Q₁₁`. -/
+@[expose]
 noncomputable def quatAlgToCl11 : QuaternionAlgebra ℝ (-1) 0 1 →ₐ[ℝ] CliffordAlgebra Q₁₁ :=
   cl11QuatBasis.liftHom
 
@@ -606,7 +608,7 @@ def cl11Mult (p q : Fin 4) : ℝ :=
   | _, _ => 1
 
 /-- Index function `r(p, q) = bitXor 2 p q` for `CliffordAlgebra Q₁₁` over `ℝ`. -/
-def cl11Index (p q : Fin 4) : Fin 4 :=
+@[expose] def cl11Index (p q : Fin 4) : Fin 4 :=
   bitXor 2 p q
 
 theorem cl11Index_def (p q : Fin 4) : cl11Index p q = bitXor 2 p q :=

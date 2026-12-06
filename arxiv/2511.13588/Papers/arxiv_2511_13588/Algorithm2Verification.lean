@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Agustin Castellano, Shijie Pan, Enrique
-   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v1),
+   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v2),
    https://arxiv.org/abs/2511.13588. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,29 +19,28 @@ import Mathlib.Tactic.Linarith
 # Algorithm 2: Hypercube Verification and Tree Splitting
 
 Formalizes Section 5 (Algorithm 2 / Figure 2), Appendix A (Algorithm 2), and Appendix B.5
-of *Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v1`).
+of *Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v2`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.13588».HypercubeCell`, `Papers.«arxiv-2511.13588».cellSet`:
+- `Papers.arxiv_2511_13588.HypercubeCell`, `Papers.arxiv_2511_13588.cellSet`:
   axis-aligned $\ell_\infty$-hypercube cells in `Fin n → ℝ`.
-- `Papers.«arxiv-2511.13588».splitChild`: $3^n$-ary trisection of a cell (`appen:c5`).
-- `Papers.«arxiv-2511.13588».splitChild_center_mid`,
-  `Papers.«arxiv-2511.13588».iUnion_cellSet_splitChild`,
-  `Papers.«arxiv-2511.13588».disjoint_ball_splitChild`: center preservation, exact covering,
+- `Papers.arxiv_2511_13588.splitChild`: $3^n$-ary trisection of a cell (`appen:c5`).
+- `Papers.arxiv_2511_13588.splitChild_center_mid`,
+  `Papers.arxiv_2511_13588.iUnion_cellSet_splitChild`,
+  `Papers.arxiv_2511_13588.disjoint_ball_splitChild`: center preservation, exact covering,
   and open-interior disjointness under trisection.
-- `Papers.«arxiv-2511.13588».CellTree`, `Papers.«arxiv-2511.13588».CellTree.refine`:
+- `Papers.arxiv_2511_13588.CellTree`, `Papers.arxiv_2511_13588.CellTree.refine`:
   recursive adaptive cell-verification tree (`alg:verification`, `alg:2`).
-- `Papers.«arxiv-2511.13588».refine_feasibility_terminates`: Stage (a) termination within depth
+- `Papers.arxiv_2511_13588.refine_feasibility_terminates`: Stage (a) termination within depth
   `⌈log_3(h₀ L_f / ε)⌉` and certified one-step feasibility across `cellSet c₀`.
-- `Papers.«arxiv-2511.13588».refine_optimality_terminates`: Stage (b) `relErrorBound ≤ β`
+- `Papers.arxiv_2511_13588.refine_optimality_terminates`: Stage (b) `relErrorBound ≤ β`
   termination depth guarantee.
 
 ## Source correspondence
 
-- `\label{alg:verification}`, `\label{alg:2}`, `\label{appen:c5}`, `\label{assu:15}`,
-  `\label{rem:4}` (`main.tex:435-466`, `605-668`, `950-990`, `1020-1021`,
-  `figs/algo-and-figure.pdf`): all declarations in this module.
+- `alg:verification`, `alg:2`, `appen:c5`, `assu:15`, `rem:4` (`main.tex:542-548`,
+  `1128-1235`, `1265-1266`, `figs/algobox-and-picture.png`): all declarations in this module.
 -/
 
 public section
@@ -55,7 +54,7 @@ namespace Papers.arxiv_2511_13588
 section HypercubeGeometry
 
 /-- Axis-aligned hypercube ($\ell_\infty$-ball) cell in `Fin n → ℝ` (`appen:c5`, `assu:15`,
-`main.tex:951-958`). -/
+`main.tex:1196-1203`). -/
 @[ext]
 structure HypercubeCell (n : ℕ) where
   /-- Center point of the cell. -/
@@ -63,14 +62,16 @@ structure HypercubeCell (n : ℕ) where
   /-- Cell half-width ($\ell_\infty$-radius). -/
   halfWidth : ℝ
 
+attribute [nolint defsWithUnderscore] HypercubeCell.center HypercubeCell.halfWidth
+
 /-- Set of states represented by a hypercube cell: `Metric.closedBall c.center c.halfWidth`. -/
+@[nolint defsWithUnderscore]
 def cellSet {n : ℕ} (c : HypercubeCell n) : Set (Fin n → ℝ) :=
   Metric.closedBall c.center c.halfWidth
 
 /-- Definitional formula for `cellSet`. -/
 theorem cellSet_def {n : ℕ} (c : HypercubeCell n) :
-    cellSet c = Metric.closedBall c.center c.halfWidth := by
-  rfl
+    cellSet c = Metric.closedBall c.center c.halfWidth := by rfl
 
 /-- Coordinatewise characterization of `x ∈ cellSet c` when `0 ≤ c.halfWidth`. -/
 theorem mem_cellSet_iff {n : ℕ} {c : HypercubeCell n} (hh : 0 ≤ c.halfWidth) {x : Fin n → ℝ} :
@@ -79,7 +80,8 @@ theorem mem_cellSet_iff {n : ℕ} {c : HypercubeCell n} (hh : 0 ≤ c.halfWidth)
   simp only [Pi.sub_apply, Real.norm_eq_abs]
 
 /-- $3^n$-ary trisection child cell of `c` indexed by offset digits `d : Fin n → Fin 3`
-(`appen:c5`, `main.tex:957-958`, `978`). -/
+(`appen:c5`, `main.tex:1203`, `1223`). -/
+@[nolint defsWithUnderscore]
 def splitChild {n : ℕ} (c : HypercubeCell n) (d : Fin n → Fin 3) : HypercubeCell n where
   center i := c.center i + (2 * c.halfWidth / 3) * (((d i : ℕ) : ℝ) - 1)
   halfWidth := c.halfWidth / 3
@@ -87,23 +89,23 @@ def splitChild {n : ℕ} (c : HypercubeCell n) (d : Fin n → Fin 3) : Hypercube
 /-- Definitional formula for the child center. -/
 @[simp]
 theorem splitChild_center {n : ℕ} (c : HypercubeCell n) (d : Fin n → Fin 3) (i : Fin n) :
-    (splitChild c d).center i = c.center i + (2 * c.halfWidth / 3) * (((d i : ℕ) : ℝ) - 1) := by
-  rfl
+    (splitChild c d).center i = c.center i + (2 * c.halfWidth / 3) * (((d i : ℕ) : ℝ) - 1) :=
+  by rfl
 
 /-- Definitional formula for the child half-width (`h_{k+1} = h_k / 3`). -/
 @[simp]
 theorem splitChild_halfWidth {n : ℕ} (c : HypercubeCell n) (d : Fin n → Fin 3) :
-    (splitChild c d).halfWidth = c.halfWidth / 3 := by
-  rfl
+    (splitChild c d).halfWidth = c.halfWidth / 3 := by rfl
 
-/-- Center preservation (`main.tex:958`, footnote 3): the middle child `d = fun _ ↦ 1` preserves
+/-- Center preservation (`main.tex:1203`, footnote 3): the middle child `d = fun _ ↦ 1` preserves
 the parent center `c.center`. -/
 theorem splitChild_center_mid {n : ℕ} (c : HypercubeCell n) :
     (splitChild c (fun _ ↦ 1)).center = c.center := by
   funext i
+  rw [splitChild_center]
   simp
 
-/-- **Exact covering of trisection (`appen:c5`, `rem:4`, `main.tex:978-979`)**:
+/-- **Exact covering of trisection (`appen:c5`, `rem:4`, `main.tex:1223`, `1265`)**:
 for `0 ≤ c.halfWidth`, the $3^n$ children of `c` cover `cellSet c` exactly. -/
 theorem iUnion_cellSet_splitChild {n : ℕ} {c : HypercubeCell n} (hh : 0 ≤ c.halfWidth) :
     (⋃ d : Fin n → Fin 3, cellSet (splitChild c d)) = cellSet c := by
@@ -155,8 +157,8 @@ theorem iUnion_cellSet_splitChild {n : ℕ} {c : HypercubeCell n} (hh : 0 ≤ c.
     rw [splitChild_center, splitChild_halfWidth]
     exact hd i
 
-/-- **Disjoint open interiors (`rem:4`, `main.tex:1020`)**: distinct children `d₁ ≠ d₂` of a cell
-with `0 < c.halfWidth` have disjoint open $\ell_\infty$-balls. -/
+/-- **Disjoint open interiors (`rem:4`, `main.tex:1200`, `1265`)**: distinct children `d₁ ≠ d₂` of
+a cell with `0 < c.halfWidth` have disjoint open $\ell_\infty$-balls. -/
 theorem disjoint_ball_splitChild {n : ℕ} {c : HypercubeCell n} (hh : 0 < c.halfWidth)
     {d₁ d₂ : Fin n → Fin 3} (hne : d₁ ≠ d₂) :
     Disjoint (Metric.ball (splitChild c d₁).center (splitChild c d₁).halfWidth)
@@ -190,6 +192,7 @@ inductive CellTree (n : ℕ) : Type
   | node (children : (Fin n → Fin 3) → CellTree n) : CellTree n
 
 /-- Union of all leaf hypercubes in a `CellTree`. -/
+@[nolint defsWithUnderscore]
 def CellTree.leafUnion {n : ℕ} : CellTree n → Set (Fin n → ℝ)
   | .leaf c => cellSet c
   | .node ch => ⋃ d : Fin n → Fin 3, (ch d).leafUnion
@@ -197,16 +200,15 @@ def CellTree.leafUnion {n : ℕ} : CellTree n → Set (Fin n → ℝ)
 /-- Unfolding of `CellTree.leafUnion` on a leaf. -/
 @[simp]
 theorem CellTree.leafUnion_leaf {n : ℕ} (c : HypercubeCell n) :
-    (CellTree.leaf c).leafUnion = cellSet c := by
-  rfl
+    (CellTree.leaf c).leafUnion = cellSet c := by rfl
 
 /-- Unfolding of `CellTree.leafUnion` on an internal node. -/
 @[simp]
 theorem CellTree.leafUnion_node {n : ℕ} (ch : (Fin n → Fin 3) → CellTree n) :
-    (CellTree.node ch).leafUnion = ⋃ d : Fin n → Fin 3, (ch d).leafUnion := by
-  rfl
+    (CellTree.node ch).leafUnion = ⋃ d : Fin n → Fin 3, (ch d).leafUnion := by rfl
 
 /-- Universal leaf predicate on a `CellTree`. -/
+@[nolint defsWithUnderscore]
 def CellTree.AllLeaves {n : ℕ} (P : HypercubeCell n → Prop) : CellTree n → Prop
   | .leaf c => P c
   | .node ch => ∀ d : Fin n → Fin 3, (ch d).AllLeaves P
@@ -214,15 +216,13 @@ def CellTree.AllLeaves {n : ℕ} (P : HypercubeCell n → Prop) : CellTree n →
 /-- Unfolding of `CellTree.AllLeaves` on a leaf. -/
 @[simp]
 theorem CellTree.allLeaves_leaf {n : ℕ} {P : HypercubeCell n → Prop} (c : HypercubeCell n) :
-    (CellTree.leaf c).AllLeaves P ↔ P c := by
-  rfl
+    (CellTree.leaf c).AllLeaves P ↔ P c := by rfl
 
 /-- Unfolding of `CellTree.AllLeaves` on an internal node. -/
 @[simp]
 theorem CellTree.allLeaves_node {n : ℕ} {P : HypercubeCell n → Prop}
     (ch : (Fin n → Fin 3) → CellTree n) :
-    (CellTree.node ch).AllLeaves P ↔ ∀ d : Fin n → Fin 3, (ch d).AllLeaves P := by
-  rfl
+    (CellTree.node ch).AllLeaves P ↔ ∀ d : Fin n → Fin 3, (ch d).AllLeaves P := by rfl
 
 /-- Pointwise implication on `CellTree.AllLeaves`. -/
 theorem CellTree.AllLeaves.imp {n : ℕ} {P Q : HypercubeCell n → Prop} {t : CellTree n}
@@ -240,6 +240,7 @@ theorem CellTree.AllLeaves.merge {n : ℕ} {P Q R : HypercubeCell n → Prop} {t
   | node ch ih => exact fun d ↦ ih d (hP d) (hQ d)
 
 /-- Number of leaves in a `CellTree`. -/
+@[nolint defsWithUnderscore]
 def CellTree.leafCount {n : ℕ} : CellTree n → ℕ
   | .leaf _ => 1
   | .node ch => ∑ d : Fin n → Fin 3, (ch d).leafCount
@@ -247,22 +248,22 @@ def CellTree.leafCount {n : ℕ} : CellTree n → ℕ
 /-- Leaf count of a single leaf. -/
 @[simp]
 theorem CellTree.leafCount_leaf {n : ℕ} (c : HypercubeCell n) :
-    (CellTree.leaf c).leafCount = 1 := by
-  rfl
+    (CellTree.leaf c).leafCount = 1 := by rfl
 
 /-- Leaf count of an internal node. -/
 @[simp]
 theorem CellTree.leafCount_node {n : ℕ} (ch : (Fin n → Fin 3) → CellTree n) :
-    (CellTree.node ch).leafCount = ∑ d : Fin n → Fin 3, (ch d).leafCount := by
-  rfl
+    (CellTree.node ch).leafCount = ∑ d : Fin n → Fin 3, (ch d).leafCount := by rfl
 
 /-- Splitting a single cell `c` into its $3^n$ trisection children yields $3^n$ child leaves
-(`alg:2`, `main.tex:630, 656`). -/
+(`alg:2`, `main.tex:1154`, `1182`). -/
 theorem CellTree.leafCount_splitChild {n : ℕ} (c : HypercubeCell n) :
     (CellTree.node fun d ↦ CellTree.leaf (splitChild c d)).leafCount = 3 ^ n := by
+  cases c
   simp
 
 /-- Maximum leaf depth in a `CellTree`. -/
+@[nolint defsWithUnderscore]
 def CellTree.maxDepth {n : ℕ} : CellTree n → ℕ
   | .leaf _ => 0
   | .node ch => 1 + Finset.univ.sup (fun d : Fin n → Fin 3 ↦ (ch d).maxDepth)
@@ -270,8 +271,7 @@ def CellTree.maxDepth {n : ℕ} : CellTree n → ℕ
 /-- Maximum depth of a single leaf is `0`. -/
 @[simp]
 theorem CellTree.maxDepth_leaf {n : ℕ} (c : HypercubeCell n) :
-    (CellTree.leaf c).maxDepth = 0 := by
-  rfl
+    (CellTree.leaf c).maxDepth = 0 := by rfl
 
 /-- Maximum depth of an internal node. -/
 @[simp]
@@ -295,6 +295,7 @@ theorem CellTree.exists_leaf_of_mem {n : ℕ} {P : HypercubeCell n → Prop} {t 
 /-- Bounded-depth recursive verification-and-splitting procedure (`alg:verification`, `alg:2`):
 tests `accept c`, accepting `c` as a leaf when `accept c` holds or depth `maxD = 0`, and otherwise
 splitting into its $3^n$ trisection children. -/
+@[nolint defsWithUnderscore]
 def CellTree.refine {n : ℕ} (accept : HypercubeCell n → Prop) :
     ℕ → HypercubeCell n → CellTree n
   | 0, c => .leaf c
@@ -396,7 +397,7 @@ theorem CellTree.allLeaves_refine {n : ℕ} (accept : HypercubeCell n → Prop) 
       · right
         rw [hw, splitChild_halfWidth, div_div, mul_comm 3 (3 ^ k), ← pow_succ]
 
-/-- **Algorithm 2 Stage (a) termination depth (`main.tex:958-960`, `986`)**:
+/-- **Algorithm 2 Stage (a) termination depth (`main.tex:1136`, `1203`)**:
 in positive dimension (`[NeZero n]`), for any initial cell `c₀` with `0 < c₀.halfWidth` and
 `cellSet c₀ ⊆ X` whose points all have conservative one-step feasible controls `u_opt`, setting
 `D = Nat.ceil (Real.log (c₀.halfWidth * L_f / ε) / Real.log 3)` guarantees
@@ -478,7 +479,7 @@ theorem refine_feasibility_terminates {n : ℕ} [NeZero n] {U : Type*} [NormedAd
   exact oneStepFeasible_of_mem_closedBall_localFeasibilityRadius' hX hlip hLf hl_acc.2.1
     ⟨hx_ball, hc₀_sub hx⟩
 
-/-- **Algorithm 2 Stage (b) termination depth (`main.tex:647-666`, `987-990`)**:
+/-- **Algorithm 2 Stage (b) termination depth (`main.tex:1173-1192`, `1232`)**:
 at depth `D = Nat.ceil (Real.log (c₀.halfWidth * (2 + β) * lam / (β * η)) / Real.log 3)`,
 every leaf has radius
 `l.halfWidth ≤ (β / ((2 + β) * lam)) * η ≤ (β / ((2 + β) * lam)) * (J_ε l.center + η)`,

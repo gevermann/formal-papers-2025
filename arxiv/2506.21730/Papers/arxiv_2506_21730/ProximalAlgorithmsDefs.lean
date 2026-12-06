@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,10 +19,10 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 # Accelerated Proximal-Gradient Definitions and Energy Identity (`arXiv:2506.21730v1`, Section 4)
 
 Core definitions, proximal descent inequalities, subdifferential Polyak–Łojasiewicz framework,
-discrete energy identity, and Erratum 3 counterexample for Section 4 of Zepeng Wang and Juan
-Peypouquet, *Fast convex optimization
-via inertial systems with asymptotically vanishing viscosity and Hessian-driven damping*
-(`arXiv:2506.21730v1`, `2025-07-17`), verified under standard Lean axioms.
+discrete energy identity, and statement-discrepancy counterexample for Section 4 of Zepeng Wang
+and Juan Peypouquet, *Fast convex optimization via inertial systems with asymptotically vanishing
+viscosity and Hessian-driven damping* (`arXiv:2506.21730v1`, `2025-07-17`), verified under
+standard Lean axioms.
 
 For a real Hilbert space `H`, a convex `L`-smooth function `f : H → ℝ`, and a proper, convex,
 lower semicontinuous extended-real regularizer `g : H → EReal`, this module provides:
@@ -65,28 +65,27 @@ lower semicontinuous extended-real regularizer `g : H → EReal`, this module pr
 Read against `main.tex` (`arXiv:2506.21730v1`, `2025-07-17`,
 Section 4, lines 612–728):
 
-* Problem `\eqref{Problem: P_prox}`, Algorithm `\eqref{Algo: APM}`, and identity
-  `\eqref{E: iterates_prox}` (lines 614–633): `Papers.arxiv_2506_21730.IsAPMSeq`,
-  `Papers.arxiv_2506_21730.apmState`, `Papers.arxiv_2506_21730.apmX`,
-  `Papers.arxiv_2506_21730.apmY`, `Papers.arxiv_2506_21730.isAPMSeq_apmX_apmY`,
-  `Papers.arxiv_2506_21730.apply_apm_y_ne_top`, `Papers.arxiv_2506_21730.apm_x_sub_y_succ`,
-  `Papers.arxiv_2506_21730.IsSubdiffPolyakLojasiewicz`.
-* `\label{Lem: prox_bound_SC}` (lines 638–642):
+* Problem (4.1), Algorithm `(APM)`, and identity Eq. (4.2) (lines 614–633):
+  `Papers.arxiv_2506_21730.IsAPMSeq`, `Papers.arxiv_2506_21730.apmState`,
+  `Papers.arxiv_2506_21730.apmX`, `Papers.arxiv_2506_21730.apmY`,
+  `Papers.arxiv_2506_21730.isAPMSeq_apmX_apmY`, `Papers.arxiv_2506_21730.apply_apm_y_ne_top`,
+  `Papers.arxiv_2506_21730.apm_x_sub_y_succ`, `Papers.arxiv_2506_21730.IsSubdiffPolyakLojasiewicz`.
+* Lemma 4.1 (lines 638–642):
   `Papers.arxiv_2506_21730.erealCompositeObj_sub_smul_gradMapping_le_of_strongConvexOn`,
   `Papers.arxiv_2506_21730.erealCompositeObj_sub_smul_gradMapping_le_of_convexOn`,
   `Papers.arxiv_2506_21730.compositeObj_sub_smul_gradMapping_le_of_strongConvexOn`,
   `Papers.arxiv_2506_21730.compositeObj_sub_smul_gradMapping_le_of_convexOn`.
-* `\label{L:PL_prox}` (lines 645–667):
+* Lemma 4.2 (lines 645–667):
   `Papers.arxiv_2506_21730.two_mul_compositeObj_sub_le_norm_gradMapping_sq`.
-* Energy `\eqref{E: E_k_prox}` and `\label{P: E_k_bound_prox}` (lines 677–728):
+* Energy Eq. (4.3) and Proposition 4.3 (lines 677–728):
   `Papers.arxiv_2506_21730.apmEnergy`, `Papers.arxiv_2506_21730.apmEnergy_succ_sub_eq`,
   `Papers.arxiv_2506_21730.erratum_apmEnergy_succ_sub_xx_typo_ne`.
 
-## Source erratum
+## Formalization notes
 
-* **Typo `‖x_{k+1} - x_{k+1}‖^2` in `\label{P: E_k_bound_prox}` (lines 687, 725, 759–760):**
+* **Typo `‖x_{k+1} - x_{k+1}‖^2` in Proposition 4.3 (`main.tex:687,725,759-760`):**
   Lines 687 and 725 print `‖x_{k+1} - x_{k+1}‖^2` (identically zero) in place of
-  `‖x_{k+1} - y_{k+1}‖^2 = ‖φ_{k+1}‖^2` obtained by substituting `\eqref{E: iterates_prox}` into
+  `‖x_{k+1} - y_{k+1}‖^2 = ‖φ_{k+1}‖^2` obtained by substituting Eq. (4.2) into
   line 720. `Papers.arxiv_2506_21730.apmEnergy_succ_sub_eq` establishes the exact repaired
   identity with `‖x (k + 1) - y (k + 1)‖ ^ 2`, while
   `Papers.arxiv_2506_21730.erratum_apmEnergy_succ_sub_xx_typo_ne` shows on `H = ℝ` with
@@ -575,7 +574,7 @@ theorem two_mul_compositeObj_sub_le_norm_gradMapping_sq {μ L FStar : ℝ} {f : 
 
 end ProxBounds
 
-/-! ### Discrete energy sequence, repaired energy increment identity, and Erratum 3 -/
+/-! ### Discrete energy sequence, repaired energy increment identity, and counterexample -/
 
 section EnergyDefs
 

@@ -25,8 +25,8 @@ matrix $M \in \{\mathrm{false}, \mathrm{true}\}^{m \times n}$:
 3. The standard two-dimensional dynamic programming table `stdDP` (`dp_quad` / `dp_lin_1arr`
    recurrence), its maximal side/area summaries `stdDPMaxSide` and `stdDPMaxArea`, and equivalence
    with `maxSquareSide` and `maxSquareArea`.
-4. The single-pass frequency-based state transition (Algorithm 1, `\label{alg:freqbased}` in
-   `arXiv:2503.18974v4`): `FreqSquareState`, `initFreqSquareState`, `stepCell`, `endRow`,
+4. The single-pass frequency-based state transition (Algorithm 1 in
+   `arXiv:2503.18974v4`): `FreqSquareState`, `initFreqSquareState`, `stepCell`, `startRow`,
    `stepRowPrefix`, `stepRow`, `runRowsPrefix`, `runFreqSquare`, `maximalSquareSideAlg`, and
    `maximalSquareAreaAlg`.
 
@@ -40,23 +40,22 @@ matrix $M \in \{\mathrm{false}, \mathrm{true}\}^{m \times n}$:
 - `stdDP`, `stdDPMaxSide`, `stdDPMaxArea`,
   `le_stdDP_iff_hasSquareEndingAt`, `stdDPMaxSide_eq_maxSquareSide`,
   `stdDPMaxArea_eq_maxSquareArea`: standard DP table and correctness.
-- `FreqSquareState`, `initFreqSquareState`, `stepCell`, `endRow`,
+- `FreqSquareState`, `initFreqSquareState`, `stepCell`, `startRow`,
   `stepRowPrefix`, `stepRow`, `runRowsPrefix`, `runFreqSquare`,
   `maximalSquareSideAlg`, `maximalSquareAreaAlg`: single-pass frequency algorithm.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.18974v4`, Sec. 1–2; `v1` `\label{sec:related_work}` / Eq. (1)):
+- `main.tex` (`arXiv:2503.18974v4`, Sec. 1–2; earlier `v1` Section 2.1 / Eq. (1)):
   `stdDP`, `stdDP_succ_succ_of_true`, `stdDPMaxSide`, `stdDPMaxArea`,
   `stdDPMaxArea_eq_maxSquareArea`.
-- `main.tex` (`arXiv:2503.18974v4`, `\label{alg:freqbased}`; `v1` `\label{lst:cpp_code}`,
-  `\label{alg:corrected}`):
-  `FreqSquareState`, `initFreqSquareState`, `stepCell`, `endRow`,
+- `main.tex` (`arXiv:2503.18974v4`, Algorithm 1; earlier `v1` Listing 1 / Algorithm 1):
+  `FreqSquareState`, `initFreqSquareState`, `stepCell`, `startRow`,
   `stepRow`, `runFreqSquare`, `maximalSquareSideAlg`,
   `maximalSquareAreaAlg`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_18974
 
@@ -67,7 +66,7 @@ section Subsquares
 /-- Predicate asserting that the contiguous $h \times w$ block of entries ending at bottom-right
 corner $(i, j)$ in binary matrix $M \in \{\mathrm{false}, \mathrm{true}\}^{m \times n}$ consists
 entirely of `true` entries (holding vacuously when $h = 0$ or $w = 0$). -/
-def HasRectOfOnesEndingAt {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
+@[expose] def HasRectOfOnesEndingAt {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin m) (j : Fin n) (h w : ℕ) : Prop :=
   ∃ (hh : h ≤ i.1 + 1) (hw : w ≤ j.1 + 1),
     ∀ (dr : Fin h) (dc : Fin w),
@@ -150,7 +149,7 @@ theorem HasRectOfOnesEndingAt.mono {m n : ℕ} {M : Matrix (Fin m) (Fin n) Bool}
 
 /-- Predicate asserting that binary matrix $M$ contains a $k \times k$ subsquare of `true` entries
 with bottom-right corner at $(i, j)$. -/
-def HasSquareEndingAt {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
+@[expose] def HasSquareEndingAt {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin m) (j : Fin n) (k : ℕ) : Prop :=
   HasRectOfOnesEndingAt M i j k k
 
@@ -253,7 +252,7 @@ theorem hasSquareEndingAt_succ_succ_iff {m n : ℕ} (M : Matrix (Fin m) (Fin n) 
 /-- Predicate asserting that binary matrix $M \in \{\mathrm{false}, \mathrm{true}\}^{m \times n}$
 contains a contiguous $k \times k$ submatrix consisting entirely of `true` entries
 (holding vacuously for $k = 0$, even when $m = 0$ or $n = 0$). -/
-def HasSquareOfOnes {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (k : ℕ) : Prop :=
+@[expose] def HasSquareOfOnes {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (k : ℕ) : Prop :=
   ∃ (r₀ : Fin (m + 1 - k)) (c₀ : Fin (n + 1 - k)),
     ∀ (dr dc : Fin k), M ⟨r₀.1 + dr.1, by omega⟩ ⟨c₀.1 + dc.1, by omega⟩ = true
 
@@ -329,11 +328,11 @@ theorem hasSquareOfOnes_iff_exists_endingAt {m n k : ℕ} (M : Matrix (Fin m) (F
     exact hM ⟨dr, hdr⟩ ⟨dc, hdc⟩
 
 /-- Side length of the largest square submatrix of `true` entries in $M$. -/
-def maxSquareSide {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ :=
+@[expose] def maxSquareSide {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ :=
   ((Finset.range (min m n + 1)).filter (HasSquareOfOnes M)).sup id
 
 /-- Area of the largest square submatrix of `true` entries in $M$. -/
-def maxSquareArea {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ :=
+@[expose] def maxSquareArea {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ :=
   maxSquareSide M * maxSquareSide M
 
 /-- Definitional equality for `Matrix.maxSquareSide`. -/
@@ -398,7 +397,7 @@ end Subsquares
 section ColConsecAndStdDP
 
 /-- Number of consecutive `true` entries ending after row prefix $r \le m$ in column $j$ of $M$. -/
-def colConsecOnes {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
+@[expose] def colConsecOnes {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     (r : ℕ) → r ≤ m → Fin n → ℕ
   | 0, _, _ => 0
   | r + 1, hr, j => if M ⟨r, hr⟩ j then colConsecOnes M r (Nat.le_of_succ_le hr) j + 1 else 0
@@ -514,7 +513,7 @@ theorem hasRectOfOnesEndingAt_iff_forall_colConsecOnes_of_pos {m n : ℕ}
 /-- Standard two-dimensional dynamic programming recurrence (Eq. (1)): for indices $(i, j)$ inside
 $M$, `stdDP M i j` gives the side length of the largest square of `true` entries ending at $(i, j)$,
 returning `0` out of bounds or when $M_{i, j} = \mathrm{false}$. -/
-def stdDP {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ → ℕ → ℕ
+@[expose] def stdDP {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ → ℕ → ℕ
   | 0, j => if h : 0 < m ∧ j < n then (if M ⟨0, h.1⟩ ⟨j, h.2⟩ then 1 else 0) else 0
   | i + 1, 0 => if h : i + 1 < m ∧ 0 < n then (if M ⟨i + 1, h.1⟩ ⟨0, h.2⟩ then 1 else 0) else 0
   | i + 1, j + 1 =>
@@ -625,10 +624,12 @@ theorem le_stdDP_iff_hasSquareEndingAt {m n : ℕ} (M : Matrix (Fin m) (Fin n) B
   le_stdDP_iff_hasSquareEndingAt_aux M i.1 i.isLt j.1 j.isLt k
 
 /-- Maximal side length computed by the standard dynamic programming table `Matrix.stdDP`. -/
+@[expose]
 def stdDPMaxSide {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ :=
   Finset.univ.sup fun p : Fin m × Fin n ↦ stdDP M p.1.1 p.2.1
 
 /-- Maximal square area computed by the standard dynamic programming table `Matrix.stdDP`. -/
+@[expose]
 def stdDPMaxArea {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ :=
   stdDPMaxSide M * stdDPMaxSide M
 
@@ -672,27 +673,27 @@ end ColConsecAndStdDP
 
 section FreqSquareAlgorithm
 
-/-- State of the single-pass frequency-based maximal square detection algorithm over $n$ columns. -/
+/-- State of the single-pass frequency-based maximal square detection algorithm over $n$ columns,
+corresponding to the $n + 3$ registers (`freq`, `found_max_side`, `check_max_side_length`,
+`counter`) in Algorithm 1. -/
 @[ext]
 structure FreqSquareState (n : ℕ) where
   /-- Column-wise count of consecutive `true` entries extending upward from the current row. -/
   freq : Fin n → ℕ
-  /-- Side length of the largest square of ones confirmed so far. -/
+  /-- Side length of the largest square of ones confirmed so far (`found_max_side`). -/
   foundMaxWidth : ℕ
-  /-- Horizontal width threshold required to confirm the next larger square. -/
-  checkMaxWidth : ℕ
-  /-- Vertical height threshold required to confirm the next larger square. -/
-  checkMaxHeight : ℕ
-  /-- Current horizontal run length of columns satisfying `freq j ≥ checkMaxHeight`. -/
+  /-- Smallest unverified candidate square side length (`check_max_side_length`). -/
+  checkMaxSideLength : ℕ
+  /-- Current horizontal run length of columns satisfying `freq j ≥ checkMaxSideLength`. -/
   counter : ℕ
 
 /-- Initial state before scanning row $0$ (`freq = 0`, `foundMaxWidth = 0`,
-`checkMaxWidth = checkMaxHeight = 1`, `counter = 0`). -/
+`checkMaxSideLength = 1`, `counter = 0`). -/
+@[expose]
 def initFreqSquareState (n : ℕ) : FreqSquareState n where
   freq := fun _ ↦ 0
   foundMaxWidth := 0
-  checkMaxWidth := 1
-  checkMaxHeight := 1
+  checkMaxSideLength := 1
   counter := 0
 
 /-- Column frequency component of `Matrix.initFreqSquareState`. -/
@@ -703,30 +704,27 @@ lemma initFreqSquareState_freq (n : ℕ) : (initFreqSquareState n).freq = fun _ 
 @[simp, grind =]
 lemma initFreqSquareState_foundMaxWidth (n : ℕ) : (initFreqSquareState n).foundMaxWidth = 0 := rfl
 
-/-- Initial `checkMaxWidth` of `Matrix.initFreqSquareState`. -/
+/-- Initial `checkMaxSideLength` of `Matrix.initFreqSquareState`. -/
 @[simp, grind =]
-lemma initFreqSquareState_checkMaxWidth (n : ℕ) : (initFreqSquareState n).checkMaxWidth = 1 := rfl
-
-/-- Initial `checkMaxHeight` of `Matrix.initFreqSquareState`. -/
-@[simp, grind =]
-lemma initFreqSquareState_checkMaxHeight (n : ℕ) : (initFreqSquareState n).checkMaxHeight = 1 := rfl
+lemma initFreqSquareState_checkMaxSideLength (n : ℕ) :
+    (initFreqSquareState n).checkMaxSideLength = 1 := rfl
 
 /-- Initial `counter` of `Matrix.initFreqSquareState`. -/
 @[simp, grind =]
 lemma initFreqSquareState_counter (n : ℕ) : (initFreqSquareState n).counter = 0 := rfl
 
-/-- Single-cell transition of Algorithm 1 / Listing 1 at column $j$ on cell entry `val`. -/
+/-- Single-cell transition of Algorithm 1 at column $j$ on cell entry `val`. -/
+@[expose]
 def stepCell {n : ℕ} (s : FreqSquareState n) (j : Fin n) (val : Bool) : FreqSquareState n :=
   if val then
     let f' := s.freq j + 1
     let freq' := Function.update s.freq j f'
-    if s.checkMaxHeight ≤ f' then
+    if s.checkMaxSideLength ≤ f' then
       let c' := s.counter + 1
-      if s.checkMaxWidth = c' then
+      if s.checkMaxSideLength = c' then
         { freq := freq'
           foundMaxWidth := s.foundMaxWidth + 1
-          checkMaxWidth := s.checkMaxWidth + 1
-          checkMaxHeight := s.checkMaxHeight + 1
+          checkMaxSideLength := s.checkMaxSideLength + 1
           counter := 0 }
       else
         { s with
@@ -747,13 +745,12 @@ lemma stepCell_def {n : ℕ} (s : FreqSquareState n) (j : Fin n) (val : Bool) :
       if val then
         let f' := s.freq j + 1
         let freq' := Function.update s.freq j f'
-        if s.checkMaxHeight ≤ f' then
+        if s.checkMaxSideLength ≤ f' then
           let c' := s.counter + 1
-          if s.checkMaxWidth = c' then
+          if s.checkMaxSideLength = c' then
             { freq := freq'
               foundMaxWidth := s.foundMaxWidth + 1
-              checkMaxWidth := s.checkMaxWidth + 1
-              checkMaxHeight := s.checkMaxHeight + 1
+              checkMaxSideLength := s.checkMaxSideLength + 1
               counter := 0 }
           else
             { s with
@@ -773,7 +770,7 @@ resets `freq j` to `0` when `val = false`. -/
 @[simp, grind =]
 lemma stepCell_freq {n : ℕ} (s : FreqSquareState n) (j : Fin n) (val : Bool) :
     (stepCell s j val).freq = Function.update s.freq j (if val then s.freq j + 1 else 0) := by
-  cases val <;> simp only [stepCell_def]
+  cases val <;> simp only [stepCell_def s]
   · simp
   · split_ifs <;> rfl
 
@@ -782,69 +779,72 @@ lemma stepCell_freq {n : ℕ} (s : FreqSquareState n) (j : Fin n) (val : Bool) :
 lemma stepCell_false {n : ℕ} (s : FreqSquareState n) (j : Fin n) :
     stepCell s j false = { s with freq := Function.update s.freq j 0, counter := 0 } := rfl
 
-/-- Evaluation of `Matrix.stepCell` when `val = true` and `s.freq j + 1 < s.checkMaxHeight`. -/
+/-- Evaluation of `Matrix.stepCell` when `val = true` and `s.freq j + 1 < s.checkMaxSideLength`. -/
 lemma stepCell_true_of_lt {n : ℕ} (s : FreqSquareState n) (j : Fin n)
-    (hlt : s.freq j + 1 < s.checkMaxHeight) :
+    (hlt : s.freq j + 1 < s.checkMaxSideLength) :
     stepCell s j true =
       { s with freq := Function.update s.freq j (s.freq j + 1), counter := 0 } := by
   simp [stepCell_def, Nat.not_le_of_lt hlt]
 
-/-- Evaluation of `Matrix.stepCell` when `val = true`, `s.checkMaxHeight ≤ s.freq j + 1`, and
-`s.counter + 1 ≠ s.checkMaxWidth`. -/
+/-- Evaluation of `Matrix.stepCell` when `val = true`, `s.checkMaxSideLength ≤ s.freq j + 1`, and
+`s.counter + 1 ≠ s.checkMaxSideLength`. -/
 lemma stepCell_true_of_le_ne {n : ℕ} (s : FreqSquareState n) (j : Fin n)
-    (hle : s.checkMaxHeight ≤ s.freq j + 1) (hne : s.checkMaxWidth ≠ s.counter + 1) :
+    (hle : s.checkMaxSideLength ≤ s.freq j + 1) (hne : s.checkMaxSideLength ≠ s.counter + 1) :
     stepCell s j true =
       { s with freq := Function.update s.freq j (s.freq j + 1), counter := s.counter + 1 } := by
   simp [stepCell_def, hle, hne]
 
-/-- Evaluation of `Matrix.stepCell` when `val = true`, `s.checkMaxHeight ≤ s.freq j + 1`, and
-`s.checkMaxWidth = s.counter + 1` (square confirmation step). -/
+/-- Evaluation of `Matrix.stepCell` when `val = true`, `s.checkMaxSideLength ≤ s.freq j + 1`, and
+`s.checkMaxSideLength = s.counter + 1` (square confirmation step). -/
 lemma stepCell_true_of_trigger {n : ℕ} (s : FreqSquareState n) (j : Fin n)
-    (hle : s.checkMaxHeight ≤ s.freq j + 1) (heq : s.checkMaxWidth = s.counter + 1) :
+    (hle : s.checkMaxSideLength ≤ s.freq j + 1) (heq : s.checkMaxSideLength = s.counter + 1) :
     stepCell s j true =
       { freq := Function.update s.freq j (s.freq j + 1)
         foundMaxWidth := s.foundMaxWidth + 1
-        checkMaxWidth := s.checkMaxWidth + 1
-        checkMaxHeight := s.checkMaxHeight + 1
+        checkMaxSideLength := s.checkMaxSideLength + 1
         counter := 0 } := by
-  simp [stepCell_def, hle, heq]
+  simp [stepCell_def, hle]
+  simp [heq]
 
 /-- Monotonicity of `foundMaxWidth` under a single cell transition. -/
 theorem stepCell_foundMaxWidth_le {n : ℕ} (s : FreqSquareState n) (j : Fin n) (val : Bool) :
     s.foundMaxWidth ≤ (stepCell s j val).foundMaxWidth := by
   cases val
-  · simp [stepCell_false]
-  · simp only [stepCell_def, ite_true]
+  · simp [stepCell_false s]
+  · simp only [stepCell_def s, ite_true]
     split_ifs <;> simp
 
 /-- Upper bound on the increment of `foundMaxWidth` under a single cell transition. -/
 theorem stepCell_foundMaxWidth_le_succ {n : ℕ} (s : FreqSquareState n) (j : Fin n) (val : Bool) :
     (stepCell s j val).foundMaxWidth ≤ s.foundMaxWidth + 1 := by
   cases val
-  · simp [stepCell_false]
-  · simp only [stepCell_def, ite_true]
+  · simp [stepCell_false s]
+  · simp only [stepCell_def s, ite_true]
     split_ifs <;> simp
 
-/-- End-of-row counter reset (`counter = 0` at the end of the outer loop body). -/
-def endRow {n : ℕ} (s : FreqSquareState n) : FreqSquareState n :=
+/-- Start-of-row counter reset (`counter := 0` at line 4 of Algorithm 1 before scanning a row). -/
+@[expose]
+def startRow {n : ℕ} (s : FreqSquareState n) : FreqSquareState n :=
   { s with counter := 0 }
 
-/-- Definitional equality for `Matrix.endRow`. -/
-lemma endRow_def {n : ℕ} (s : FreqSquareState n) :
-    endRow s = { s with counter := 0 } := rfl
+/-- Definitional equality for `Matrix.startRow`. -/
+lemma startRow_def {n : ℕ} (s : FreqSquareState n) :
+    startRow s = { s with counter := 0 } := by
+  cases s
+  rfl
 
-@[simp, grind =] lemma endRow_freq {n : ℕ} (s : FreqSquareState n) : (endRow s).freq = s.freq := rfl
-@[simp, grind =] lemma endRow_foundMaxWidth {n : ℕ} (s : FreqSquareState n) :
-    (endRow s).foundMaxWidth = s.foundMaxWidth := rfl
-@[simp, grind =] lemma endRow_checkMaxWidth {n : ℕ} (s : FreqSquareState n) :
-    (endRow s).checkMaxWidth = s.checkMaxWidth := rfl
-@[simp, grind =] lemma endRow_checkMaxHeight {n : ℕ} (s : FreqSquareState n) :
-    (endRow s).checkMaxHeight = s.checkMaxHeight := rfl
-@[simp, grind =] lemma endRow_counter {n : ℕ} (s : FreqSquareState n) :
-    (endRow s).counter = 0 := rfl
+@[simp, grind =] lemma startRow_freq {n : ℕ} (s : FreqSquareState n) :
+    (startRow s).freq = s.freq := rfl
+@[simp, grind =] lemma startRow_foundMaxWidth {n : ℕ} (s : FreqSquareState n) :
+    (startRow s).foundMaxWidth = s.foundMaxWidth := rfl
+@[simp, grind =] lemma startRow_checkMaxSideLength {n : ℕ} (s : FreqSquareState n) :
+    (startRow s).checkMaxSideLength = s.checkMaxSideLength := rfl
+@[simp, grind =] lemma startRow_counter {n : ℕ} (s : FreqSquareState n) :
+    (startRow s).counter = 0 := rfl
 
 /-- Inner loop prefix: processes columns $0, \dots, k - 1$ of `row : Fin n → Bool` starting from
 state `s`. -/
+@[expose]
 def stepRowPrefix {n : ℕ} (s : FreqSquareState n) (row : Fin n → Bool) :
     (k : ℕ) → k ≤ n → FreqSquareState n
   | 0, _ => s
@@ -862,13 +862,15 @@ lemma stepRowPrefix_succ {n : ℕ} (s : FreqSquareState n) (row : Fin n → Bool
     stepRowPrefix s row (k + 1) hk =
       stepCell (stepRowPrefix s row k (Nat.le_of_succ_le hk)) ⟨k, hk⟩ (row ⟨k, hk⟩) := rfl
 
-/-- Processing all $n$ columns of a row followed by the end-of-row counter reset. -/
+/-- Processing a row: resets `counter := 0` at row-start (`Matrix.startRow`) and then scans all
+$n$ columns left to right. -/
+@[expose]
 def stepRow {n : ℕ} (s : FreqSquareState n) (row : Fin n → Bool) : FreqSquareState n :=
-  endRow (stepRowPrefix s row n le_rfl)
+  stepRowPrefix (startRow s) row n le_rfl
 
 /-- Definitional equality for `Matrix.stepRow`. -/
 lemma stepRow_def {n : ℕ} (s : FreqSquareState n) (row : Fin n → Bool) :
-    stepRow s row = endRow (stepRowPrefix s row n le_rfl) := rfl
+    stepRow s row = stepRowPrefix (startRow s) row n le_rfl := rfl
 
 /-- Equivalence between `Matrix.stepRowPrefix` and `Fin.foldl` over `Fin k`. -/
 theorem stepRowPrefix_eq_foldl {n : ℕ} (s : FreqSquareState n) (row : Fin n → Bool)
@@ -877,18 +879,19 @@ theorem stepRowPrefix_eq_foldl {n : ℕ} (s : FreqSquareState n) (row : Fin n �
       Fin.foldl k (fun acc j ↦ stepCell acc ⟨j.1, Nat.lt_of_lt_of_le j.isLt hk⟩
         (row ⟨j.1, Nat.lt_of_lt_of_le j.isLt hk⟩)) s := by
   induction k with
-  | zero => rfl
+  | zero => simp [stepRowPrefix_zero s]
   | succ k ih =>
-    rw [stepRowPrefix_succ, Fin.foldl_succ_last, ih (Nat.le_of_succ_le hk)]
+    rw [stepRowPrefix_succ s, Fin.foldl_succ_last, ih (Nat.le_of_succ_le hk)]
     rfl
 
-/-- Equivalence between `Matrix.stepRow` and `Matrix.endRow` applied to `Fin.foldl n`. -/
+/-- Equivalence between `Matrix.stepRow` and `Fin.foldl n` starting from `Matrix.startRow s`. -/
 theorem stepRow_eq_foldl {n : ℕ} (s : FreqSquareState n) (row : Fin n → Bool) :
-    stepRow s row = endRow (Fin.foldl n (fun acc j ↦ stepCell acc j (row j)) s) := by
-  rw [stepRow_def, stepRowPrefix_eq_foldl]
+    stepRow s row = Fin.foldl n (fun acc j ↦ stepCell acc j (row j)) (startRow s) := by
+  rw [stepRow_def s, stepRowPrefix_eq_foldl (startRow s)]
 
 /-- Outer loop prefix: processes rows $0, \dots, r - 1$ of matrix $M$ starting from
 `Matrix.initFreqSquareState n`. -/
+@[expose]
 def runRowsPrefix {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
     (r : ℕ) → r ≤ m → FreqSquareState n
   | 0, _ => initFreqSquareState n
@@ -907,6 +910,7 @@ lemma runRowsPrefix_succ {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
       stepRow (runRowsPrefix M r (Nat.le_of_succ_le hr)) (fun j ↦ M ⟨r, hr⟩ j) := rfl
 
 /-- Final algorithm state after scanning all $m$ rows of matrix $M$. -/
+@[expose]
 def runFreqSquare {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : FreqSquareState n :=
   runRowsPrefix M m le_rfl
 
@@ -933,10 +937,12 @@ theorem runFreqSquare_eq_foldl {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) :
   rw [runFreqSquare_def, runRowsPrefix_eq_foldl]
 
 /-- Maximal square side length returned by the frequency-based algorithm (`foundMaxWidth`). -/
+@[expose]
 def maximalSquareSideAlg {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ :=
   (runFreqSquare M).foundMaxWidth
 
 /-- Maximal square area returned by Listing 1 / Algorithm 1 (`foundMaxWidth * foundMaxWidth`). -/
+@[expose]
 def maximalSquareAreaAlg {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) : ℕ :=
   maximalSquareSideAlg M * maximalSquareSideAlg M
 

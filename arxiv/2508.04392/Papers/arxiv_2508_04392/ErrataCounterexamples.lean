@@ -36,16 +36,16 @@ Lean axioms.
 * `fullCornerSeq_one_zero_eq_one`, `not_strictMono_fullCornerSeq_one`,
   `fullCornerSeq_last_end_eq`, `not_strictMono_fullCornerSeq_last`,
   `not_strictMono_fullCornerSeq_star`: endpoint coincidences in `fullCornerSeq` at `q = 1, N`
-  (`\eqref{Efform-order}`, Lemma 3.1).
+  (Eq. (3.12), Lemma 3.1).
 * `firstCoordFun`, `firstCoordFun_contDiff`, `firstCoordFun_contDiffOn`,
   `firstCoordFun_holderOnWith`: smooth `1`-Lipschitz projection `x ↦ x 0` on `unitCube 2`.
-* `counterexample_oscf2`: boundary hypercube point exceeding `\eqref{Oscf2}`.
+* `counterexample_oscf2`: boundary hypercube point exceeding Eq. (4.4).
 * `counterexample_bqjest_same_row`, `counterexample_bqjest_cross_row`, `counterexample_cqi_est`:
-  adjacent sampled jumps and carry center distance exceeding `\eqref{bqjest}` and `\eqref{cqi-est}`.
+  adjacent sampled jumps and carry center distance exceeding Eq. (4.6) and Eq. (4.9).
 * `approxKST_boundary_error_ge`, `counterexample_term1_44`, `counterexample_unpatched_theorem_4_1`,
   `bddAbove_approxKST_error_unitCube`, `not_tendsto_approxKST_sup_unitCube`: uniform `Ω(1)` error
-  at `(0, gridStep N) ∈ unitCube 2` for `N ≥ 12`, refuting `\eqref{term1-44}`, unpatched
-  `\eqref{approximA}` on `unitCube 2`, and uniform convergence on `unitCube 2` as `N → ∞`.
+  at `(0, gridStep N) ∈ unitCube 2` for `N ≥ 12`, refuting Eq. (4.7), unpatched
+  Eq. (4.2) on `unitCube 2`, and uniform convergence on `unitCube 2` as `N → ∞`.
 -/
 
 public section
@@ -63,7 +63,7 @@ private lemma gridStep_lt_one_of_two_le {N : ℕ} (hN : 2 ≤ N) : gridStep N < 
   rw [gridStep_apply, div_lt_one (by exact_mod_cast (by omega : 0 < N))]
   exact_mod_cast (by omega : 1 < N)
 
-/-! ### Full-grid corner sequence endpoints (`\eqref{Efform-order}`, Lemma 3.1) -/
+/-! ### Full-grid corner sequence endpoints (Eq. (3.12), Lemma 3.1) -/
 
 /-- At level `q = 1`, the first two entries of `fullCornerSeq` both vanish for `1 ≤ N`. -/
 theorem fullCornerSeq_one_zero_eq_one {d N : ℕ} (hN : 1 ≤ N) (ν : ℝ) (lam : Fin d → ℝ) :
@@ -137,9 +137,10 @@ theorem not_strictMono_fullCornerSeq_star {d N : ℕ} (hd : 2 ≤ d) (hN : 2 ≤
     not_strictMono_fullCornerSeq_one (by omega) _ _,
     not_strictMono_fullCornerSeq_last (by omega) _ _⟩
 
-/-! ### Smooth Lipschitz test function and boundary oscillation (`\eqref{Oscf2}`) -/
+/-! ### Smooth Lipschitz test function and boundary oscillation (Eq. (4.4)) -/
 
 /-- First-coordinate linear projection `x ↦ x 0` on `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def firstCoordFun (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   x 0
 
@@ -176,7 +177,7 @@ private lemma two_rpow_half_lt_two : (2 : ℝ) ^ ((1 : ℝ) / 2) < 2 := by
   rw [← Real.sqrt_eq_rpow]
   exact sqrt_two_lt_two
 
-/-- Counterexample to `\eqref{Oscf2}` at `d = 2, N = 2, q = 2, α = 1, c_α = 1`: an active relocated
+/-- Counterexample to Eq. (4.4) at `d = 2, N = 2, q = 2, α = 1, c_α = 1`: an active relocated
 boundary hypercube `C_2^{(-1, 0)}` contains a point `x ∈ unitCube 2` whose oscillation from the
 relocated center `c_2^{(-1, 0)}` strictly exceeds `c_α (√d (N - 1) δ / 2)^α`. -/
 theorem counterexample_oscf2 :
@@ -213,9 +214,9 @@ theorem counterexample_oscf2 :
   rw [hval, Real.rpow_one, gridGap_apply]
   linarith [sqrt_two_lt_two]
 
-/-! ### Adjacent sampled-data jumps (`\eqref{bqjest}`) -/
+/-! ### Adjacent sampled-data jumps (Eq. (4.6)) -/
 
-/-- Same-row counterexample to `\eqref{bqjest}` at `d = 2, q = N, k = 0`: for every `N ≥ 2`,
+/-- Same-row counterexample to Eq. (4.6) at `d = 2, q = N, k = 0`: for every `N ≥ 2`,
 indices `0` and `1` lie in the same row (`j_2 = -1`) yet their sampled jump on `firstCoordFun`
 equals `(3N - 1) / (2N³) > (1 / N) (N δ)`. -/
 theorem counterexample_bqjest_same_row {N : ℕ} (hN : 2 ≤ N) :
@@ -272,7 +273,7 @@ private lemma sampleSeq_wrap_values {N : ℕ} (hN : 1 ≤ N) (q : ℕ) :
   · rw [sampleSeq_apply, sampledVal_apply, firstCoordFun_apply, hypercubeCenter_apply, htN1_0]
     simp
 
-/-- Cross-row counterexample to `\eqref{bqjest}` at `d = 2` between `k = N` (`(N - 1, -1)`) and
+/-- Cross-row counterexample to Eq. (4.6) at `d = 2` between `k = N` (`(N - 1, -1)`) and
 `k + 1 = N + 1` (`(-1, 0)`): for every `N ≥ 2` and level `q`, the adjacent sampled jump on
 `firstCoordFun` equals `1 / N > (1 / N) (N δ)`. -/
 theorem counterexample_bqjest_cross_row {N : ℕ} (hN : 2 ≤ N) (q : ℕ) :
@@ -294,7 +295,7 @@ theorem counterexample_bqjest_cross_row {N : ℕ} (hN : 2 ≤ N) (q : ℕ) :
   have hN1 : (1 : ℝ) < N := by exact_mod_cast (by omega : 1 < N)
   nlinarith
 
-/-! ### Boundary non-convergence and active-level error (`\eqref{term1-44}`, `\eqref{approximA}`) -/
+/-! ### Boundary non-convergence and active-level error (Eq. (4.7), Eq. (4.2)) -/
 
 private lemma shapeS_one_div_nine_gt : (1 / 288 : ℝ) < shapeS (1 / 9) := by
   have hpi : 0 < Real.pi := Real.pi_pos
@@ -541,10 +542,10 @@ theorem approxKST_boundary_error_ge {N : ℕ} (hN : 12 ≤ N) :
   rw [hf_zero, zero_sub, abs_neg, abs_of_nonneg (by linarith)]
   exact happrox_ge
 
-/-- Counterexample to `\eqref{term1-44}` on active covered levels: there exist `N ≥ 2` and
+/-- Counterexample to Eq. (4.7) on active covered levels: there exist `N ≥ 2` and
 `x ∈ unitCube 2` admitting an active covering set `Q ⊆ Finset.Icc 1 N` of cardinality `≥ N - 2`
 such that for *every* `Q ⊆ Finset.Icc 1 N` with `N - 2 ≤ Q.card`, the covered-level error sum on
-`firstCoordFun` strictly exceeds the claimed bound in `\eqref{term1-44}`. -/
+`firstCoordFun` strictly exceeds the claimed bound in Eq. (4.7). -/
 theorem counterexample_term1_44 :
     HolderOnWith 1 1 firstCoordFun (unitCube 2) ∧
       ∃ N : ℕ, 2 ≤ N ∧
@@ -609,8 +610,8 @@ theorem counterexample_term1_44 :
     linarith
   linarith
 
-/-- Counterexample to unpatched Theorem 4.1 (`\eqref{approximA}`) on `unitCube 2`: `firstCoordFun`
-is continuous and `1`-Hölder on `unitCube 2` yet violates `\eqref{approximA}` at `N = 20000`. -/
+/-- Counterexample to unpatched Theorem 4.1 (Eq. (4.2)) on `unitCube 2`: `firstCoordFun`
+is continuous and `1`-Hölder on `unitCube 2` yet violates Eq. (4.2) at `N = 20000`. -/
 theorem counterexample_unpatched_theorem_4_1 :
     HolderOnWith 1 1 firstCoordFun (unitCube 2) ∧
       ContinuousOn firstCoordFun (unitCube 2) ∧
@@ -680,7 +681,7 @@ theorem not_tendsto_approxKST_sup_unitCube :
     (le_csSup (bddAbove_approxKST_error_unitCube (by omega)) ⟨_, hx_cube, rfl⟩)
   linarith
 
-/-- Counterexample to `\eqref{cqi-est}` (`d = 2, N = 2, q = 1`, consecutive row-major indices
+/-- Counterexample to Eq. (4.9) (`d = 2, N = 2, q = 1`, consecutive row-major indices
 `k = 2` and `k + 1 = 3`): the carry transition from `(1, -1)` to `(-1, 0)` has center distance
 `√(73 / 64) > √(2 - 1 + δ²) = √(17 / 16)`. -/
 theorem counterexample_cqi_est :

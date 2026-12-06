@@ -24,8 +24,7 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Reparam
 
 General metric and geodesic properties of rank-`2` cylinder sub-Riemannian manifolds
 `(M, 𝒟, g)` (`main.tex:233–240`) and the Martinet surface characterization of **Remark 2.3**
-(`\label{rem:our_martinet_surface}`, `main.tex:296–308`), proved entirely under standard Lean
-axioms:
+(`main.tex:296–308`), proved entirely under standard Lean axioms:
 
 1. **Uniform coercivity, speed integrability, and affine reparametrization**:
    `Papers.«arxiv-2505.11284».exists_uniform_coercivity_on_compact`,
@@ -40,7 +39,7 @@ axioms:
    `Papers.«arxiv-2505.11284».IsSubRiemannianGeodesicOn.ae_horizSpeed_eq_one`,
    `Papers.«arxiv-2505.11284».IsSubRiemannianGeodesicOn.isLengthMinimizerOn`,
    `Papers.«arxiv-2505.11284».isSubRiemannianGeodesicOn_of_isLengthMinimizerOn_unitSpeed`.
-3. **Remark 2.3 (`\label{rem:our_martinet_surface}`, `main.tex:296–308`)**:
+3. **Remark 2.3 (`main.tex:296–308`)**:
    `Papers.«arxiv-2505.11284».volumeThreeForm`,
    `Papers.«arxiv-2505.11284».martinetThreeForm_annihilatorOneForm_apply`,
    `Papers.«arxiv-2505.11284».martinetThreeForm_annihilatorOneForm_eq`,
@@ -52,13 +51,13 @@ axioms:
 ## Source correspondence
 
 - `main.tex` Section 2:
-  - Distance & geodesic–minimizer equivalence (`\label{eq:def_distance}`, `main.tex:233–240`):
+  - Distance & geodesic–minimizer equivalence (Eq. (2.7), `main.tex:233–240`):
     `Papers.«arxiv-2505.11284».subRiemannianEDist_le_length_on`,
     `Papers.«arxiv-2505.11284».subRiemannianEDist_triangle`,
     `Papers.«arxiv-2505.11284».subRiemannianEDist_eq_zero_iff`,
     `Papers.«arxiv-2505.11284».IsSubRiemannianGeodesicOn.isLengthMinimizerOn`,
     `Papers.«arxiv-2505.11284».isSubRiemannianGeodesicOn_of_isLengthMinimizerOn_unitSpeed`.
-  - Remark 2.3 (`\label{rem:our_martinet_surface}`, `main.tex:296–308`):
+  - Remark 2.3 (`main.tex:296–308`):
     `Papers.«arxiv-2505.11284».martinetThreeForm_annihilatorOneForm_eq`,
     `Papers.«arxiv-2505.11284».mem_martinetSurface_annihilatorOneForm_iff`,
     `Papers.«arxiv-2505.11284».mem_martinetSurface_iff_partialX1_eq_zero`,

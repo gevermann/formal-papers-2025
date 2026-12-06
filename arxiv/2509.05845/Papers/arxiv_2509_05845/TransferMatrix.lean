@@ -13,6 +13,7 @@ public import PaperLib.Algebra.LinearRecurrence.Basic
 public import PaperLib.Algebra.LinearRecurrence.SkolemMahlerLech
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Papers.arxiv_2509_05845.Defs
 import PaperLib.Algebra.LinearRecurrence.Closure
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -63,13 +64,14 @@ and genuine-carrier counterexamples to single-matrix power-trace representations
 
 ## Source correspondence
 
-Corresponds to `arXiv:2509.05845`:
-- Section 3 (`\label{thm:transfer_general}`, Remark at lines 133–135, lines 125–146, 210–231).
-- Section 4 (`\label{eq:linear-rec-trace}`, lines 290–296).
+Corresponds to `arXiv:2509.05845v1`:
+- Section 3 (Theorem 3.1, Remark 3.1 at lines 133–135, Theorems 3.2–3.3 and 3.5, lines 125–146,
+  210–231).
+- Section 4 (Eq. (1), lines 290–296).
 
 ## Formalization Notes
 
-1. In `\label{thm:transfer_general}` (lines 125–131), the single-window trace identity
+1. In Theorem 3.1 (lines 125–131), the single-window trace identity
    $P(\mathcal{C}_n^{(k)}, q) = \mathrm{tr}(A_{k,q}^n)$ holds for diameter-free graphs and hence for
    all odd $n > k$ (`localChromaticCount_eq_trace`, `chromaticCount_eq_trace_of_odd`). Across both
    parities, diameter edges at even $n$ obstruct representing $P(\mathcal{C}_n^{(k)}, q)$ as
@@ -78,7 +80,7 @@ Corresponds to `arXiv:2509.05845`:
    `chromaticCount_eq_trace_of_odd` with `chromaticCount_two_mul_eq_trace` nevertheless establishes
    the linear-recurrence conclusion unconditionally for $r \mapsto P(\mathcal{C}_{r+2k}^{(k)}, q)$
    (`isCFinite_chromaticCount_shift`).
-2. In `\label{thm:paired-window}` (lines 210–231), shifting a paired window $m$ steps around a
+2. In Theorem 3.5 (lines 210–231), shifting a paired window $m$ steps around a
    $2m$-cycle swaps the two opposite windows, so $P(\mathcal{C}_{2m}^{(k)}, q) = \mathrm{tr}(J M^m)$
    (`chromaticCount_two_mul_eq_trace`). When $m$ is odd, $\mathrm{tr}(J M^m) = \mathrm{tr}((JM)^m)$
    (`chromaticCount_two_mul_eq_trace_of_odd`), whereas at $(k, q) = (3, 3)$ one has

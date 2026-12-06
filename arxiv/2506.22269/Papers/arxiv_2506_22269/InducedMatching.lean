@@ -3,22 +3,23 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michal Dvořák, Dušan Knop, Michal Opler,
    Jan Pokorný, Ondřej Suchý, Krisztina Szilágyi, "Density of Traceable Graphs",
-   arXiv:2506.22269, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
+   arXiv:2506.22269v1, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.ExtremalGraphTheory.HamiltonianExtremal
 public import PaperLib.Combinatorics.SimpleGraph.InducedMatchingNum
-public import Papers.arxiv_2506_22269.Preliminaries
 
+import Papers.arxiv_2506_22269.Preliminaries
 import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Edge Density of Traceable Graphs with Bounded Induced Matching Number
 
-This module formalizes Theorems 5 and 6 of *Density of Traceable Graphs* (`arXiv:2506.22269`,
+This module formalizes Theorems 5 and 6 of *Density of Traceable Graphs* (`arXiv:2506.22269v1`,
 Section 3):
 
 1. `lower_bound_maximum_induced_matching` (`thm:lower_bound_maximum_induced_matching`):
@@ -36,17 +37,17 @@ Section 3):
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{thm:lower_bound_maximum_induced_matching}` (L264–280, Theorem 5):
+  - `thm:lower_bound_maximum_induced_matching` (L264–280, Theorem 5):
     `lower_bound_maximum_induced_matching` (plus the `P_5` counterexample
     `not_compl_edge_gap_bound_pathGraph_five` to the unguarded `(n - 2)` intermediate step in
     L273–279; the full proof subtracts both consecutive and gap-1 pairs along `P` and still yields
     `n^2 / (8 * p)`).
-  - `\label{thm:upper_bound_maximum_induced_matching}` (L282–287, Theorem 6):
+  - `thm:upper_bound_maximum_induced_matching` (L282–287, Theorem 6):
     `upper_bound_maximum_induced_matching`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2506_22269/README.md` (`## Formalization Notes`) for the intermediate
+See `README.md` (`## Formalization Notes`) for the intermediate
 proof-step note on Theorem 5 (`thm:lower_bound_maximum_induced_matching`, `main.tex:273-279`,
 witnessed by `pathGraph 5`).
 -/
@@ -284,7 +285,7 @@ private lemma closeEdges_card_le (m : ℕ) (S : Finset (Sym2 (Fin m)))
     (Finset.card_image_le).trans (by simp)
   exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by omega))
 
-/-- **Theorem 5** (`thm:lower_bound_maximum_induced_matching`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 5** (`thm:lower_bound_maximum_induced_matching`, `arXiv:2506.22269v1`, Section 3):
 Every traceable finite simple graph `G` on `n ≥ 2` vertices with maximum induced matching size
 `p = G.inducedMatchingNum` has at least `n^2 / (8 * p)` edges. -/
 theorem lower_bound_maximum_induced_matching {V : Type*} [Fintype V] [DecidableEq V]
@@ -909,7 +910,7 @@ private lemma chainedCliquesGraph_card_edgeFinset_le {p k : ℕ} (hk : 4 ≤ k) 
     (Finset.card_image_le).trans (by simp)
   exact (Finset.card_le_card hsub).trans ((Finset.card_union_le _ _).trans (by omega))
 
-/-- **Theorem 6** (`thm:upper_bound_maximum_induced_matching`, `arXiv:2506.22269`, Section 3):
+/-- **Theorem 6** (`thm:upper_bound_maximum_induced_matching`, `arXiv:2506.22269v1`, Section 3):
 For every `p ≥ 1` and infinitely many `n`, there exists a traceable graph `G` on `n` vertices
 with `mim(G) = p` and at most `n^2 / (2 * p)` edges. -/
 theorem upper_bound_maximum_induced_matching (p : ℕ) (hp : 1 ≤ p) (N : ℕ) :

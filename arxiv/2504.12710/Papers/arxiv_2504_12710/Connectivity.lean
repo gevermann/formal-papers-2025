@@ -28,7 +28,7 @@ and `O(d^{n-1})` total size.
 ## Main definitions
 * `forwardSumChain`, `stairSumCircuit`: stair-like nearest-neighbor circuit implementing a long-
   range `SUM_{u,v}` gate along any simple path in `G` using at most `4 * length` `SUM_d` gates
-  and at most `8 * length` total gates (Fig. 4).
+  and at most `8 * length` total gates (Fig. 9).
 
 ## Main results
 * `tracks_stairSumCircuit`, `sumCount_stairSumCircuit_le`, `size_stairSumCircuit_le`,
@@ -49,7 +49,7 @@ namespace Papers.arxiv_2504_12710
 open scoped Matrix
 open Matrix
 
-/-! ### 1. Forward `SUM_d` chain and stair-like circuit along a path (Fig. 4) -/
+/-! ### 1. Forward `SUM_d` chain and stair-like circuit along a path (Fig. 9) -/
 
 /-- Chain of adjacent `SUM_d` gates `SUM_{v_0,v_1}, SUM_{v_1,v_2}, ..., SUM_{v_{k-1},v_k}` along
 a nodup list of vertices. -/
@@ -172,7 +172,7 @@ private theorem allGates_forwardSumChain {d N : ℕ} [NeZero d] {G : SimpleGraph
     exact hch'.1
 
 /-- Stair-like nearest-neighbor circuit implementing `SUM_{v_0, v_L}` along a simple path
-`v_0 :: ... :: v_L` (with `L ≥ 1`) in `G` (Section 3.6, Fig. 4). -/
+`v_0 :: ... :: v_L` (with `L ≥ 1`) in `G` (Section 3.6, Fig. 9). -/
 noncomputable def stairSumCircuit {d N : ℕ} [NeZero d] (vs : List (Fin N)) (vL : Fin N)
     (hne : vs ≠ []) (hnd : vs.Nodup) (hvL : vL ∉ vs) : QuditCircuit d N :=
   let vLast : Fin N := vs.getLast hne

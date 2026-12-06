@@ -12,23 +12,19 @@
 
 ## Overview
 
-This package formalizes all mathematical definitions, data structures, algorithms, capacity bounds, probability analyses, and correctness claims from Viktor Krapivensky, *"glass: ordered set data structure for client-side order books"* (`arXiv:2506.13991`), in Lean 4 (`v4.36.0`). All declarations live in `namespace Papers.arxiv_2506_13991` and are re-exported from `Papers/arxiv_2506_13991.lean`.
+This package formalizes all mathematical definitions, data structures, algorithms, capacity bounds, probability analyses, and correctness claims from Viktor Krapivensky, *"glass: ordered set data structure for client-side order books"* (`arXiv:2506.13991v1`), in Lean 4 (`v4.36.0`). All declarations live in `namespace Papers.arxiv_2506_13991` across the modules under `Papers/arxiv_2506_13991/`.
 
 ### Upstream Dependencies Reused
 
 - **`cslib-frontier`** (`CslibFrontier.DataStructure.OrderedSet.Basic`): `Cslib.DataStructure.OrderedSet.{LeastResult, least, least_spec, GreatestResult, greatest, greatest_spec, greatest_eq_iff, predecessor, predecessor_eq_none_iff, predecessor_eq_some_iff}` provide the canonical ordered-set extrema and predecessor semantics used in `OrderedSet.lean`, `BitOps.lean`, `GlassTrie.lean`, `Preemption.lean`, and `AllocatorAndEncoding.lean`.
 - **`Mathlib`**: `ProbabilityTheory.binomial` and `ProbabilityTheory.binomial_real_singleton` (`Mathlib.Probability.Distributions.Binomial`), `ZMod` (`Mathlib.Data.ZMod.Basic`), `Finset.sort` (`Mathlib.Data.Finset.Sort`), `WithTop` (`Mathlib.Order.WithBot`), `Nat.log` (`Mathlib.Data.Nat.Log`), and `Equiv.Perm` (`Mathlib.GroupTheory.Perm.Basic`).
 
-## Axioms
-
-- **Unproved placeholders (`sorry` / `admit`) or `native_decide`**: None.
-
 ## Module Structure & Statement Correspondence
 
 | Paper section (`main.tex`) | Mathematical content | Lean module & main declarations (`Papers.arxiv_2506_13991.*`) |
 |---|---|---|
 | §2–§3 (`main.tex:99-158`) | Ordered map ADT (`insert`, `erase`, `find`, `min`, `max`, `next`, `prev`), order book, Procedure `adjust(π, Δ)` | `OrderedSet.lean`: `OrderedMap`, `OrderBook`, `OrderBook.adjust`, `OrderBook.{adjustRaw_pos, adjust_amount_self, adjust_find_ne, adjust_deletes_of_zero, adjust_stores_of_pos}`, `orderBook_adjust_witness` |
-| §4.1 (`main.tex:206-265`) | Bitmask-compressed radix trie (`glass`), bitmask-driven extrema/successor/predecessor, Figure 2 | `GlassTrie.lean`: `TrieBranch`, `TrieNode`, `GlassTrie`, `TrieNode.{minKey_spec, maxKey_spec, nextKey_spec, prevKey_spec}`, `GlassTrie.{minKey_eq, maxKey_eq, nextKey_eq, prevKey_eq, internalNodeCount_le_capacityBound}`, `glassTrie_witness` |
+| §4.1 (`main.tex:206-265`) | Uncompressed `2^C`-ary trie (`glass`) with child-presence bitmasks, bitmask-driven extrema/successor/predecessor, Figure 2 | `GlassTrie.lean`: `TrieBranch`, `TrieNode`, `GlassTrie`, `TrieNode.{minKey_spec, maxKey_spec, nextKey_spec, prevKey_spec}`, `GlassTrie.{minKey_eq, maxKey_eq, nextKey_eq, prevKey_eq, internalNodeCount_le_capacityBound}`, `glassTrie_witness` |
 | §4.2 (`main.tex:266-338`) | Index-pointer slot allocator, array growth, `allocate-node`, `deallocate-node`, batch allocation | `AllocatorAndEncoding.lean`: `SlotAllocator`, `SlotAllocator.{init_valid, growArray_valid, allocateNode_valid, deallocateNode_valid, allocateMany_eq_allocateSeq}` |
 | §4.3 (`main.tex:339-363`) | Bitmask zeroing for next/previous set bit, edge case at `i = W - 1` | `BitOps.lean`: `zeroLowerBitsMask`, `zeroHigherBitsMask`, `zeroLowerBitsMask_eq_negOne_shift`, `modWidthShift_fails_at_top_bit`, `nextSetBit_eq_least_gt`, `prevSetBit_eq_predecessor` |
 | §4.4 (`main.tex:364-438, 1085`) | Worst-case internal-node capacity bound, exact tightness, binary-search inverse, Tables 1–3 | `TrieCapacity.lean`: `rootBits`, `levelBound`, `capacityBound`, `totalInternalNodes_le_capacityBound`, `capacityBound_tight`, `maxSizeForCapacity_spec`, `capacityBound_50_5`, `paper_capacity_table_verified` |
@@ -58,7 +54,7 @@ During formalization of `arXiv:2506.13991`, four localized mathematical discrepa
 
 3. **Cached-path length `d` convention (`main.tex:751, 756, 805, 971-977`, `arXiv:2506.13991`)**:
    - `main.tex:751, 756` define `d ≤ L` as the number of nodes in the cached path (e.g., `d = L = 4` for a full path in a 4-level trie), whereas `main.tex:805` (`d = 3` for 4 nodes) and `main.tex:971-977` (`Z = min(d, λ)`, `I = max(0, Z + B + 1 - L)`, and `I = d + 1` on root deletion) use `d` as the number of edges (`nodeCount - 1`).
-   - **Verified counterexample**: `Papers.arxiv_2506_13991.CachedPath.cachedPath_nodeCount_offByOne_counterexample` shows that substituting node count `d = L = 4` into `Z = min(d, λ)` when `B = 0` (e.g., keys `{6, 7}` in a 4-level binary trie with cached path for `7` while erasing `6`, so `λ = 3` and the pre-leaf survives) yields `I = 1`, falsely discarding the surviving pre-leaf.
+   - **Verified counterexample**: `Papers.arxiv_2506_13991.CachedPath.cachedPath_nodeCount_offByOne_counterexample` shows that substituting node count `d = L = 4` into `Z = min(d, λ)` when `B = 0` (e.g., keys `{6, 7}` in a 4-level binary trie with cached path for `6` while erasing `6`, so `λ = 4` and the pre-leaf survives) yields `I = 1`, falsely discarding the surviving pre-leaf.
    - **Sharp repair**: Separating `nodeCount` from the edge count `R = nodeCount - 1` makes `Z = min(nodeCount - 1, λ)` and `I = max(0, Z + B + 1 - L)` exact (`UniformDepthTree.redBlue_intersection_card` and `truncatedNodeCount_exact`).
 
 4. **Hash-table `"don't know"` probabilities and 16-bit maximum size (`main.tex:1072-1086, 1115`, `arXiv:2506.13991`)**:

@@ -43,18 +43,20 @@ $\mathbb{C}$, the $m = 2$ Andrews--Bachraoui specialization, and a concrete nume
 
 ## Source correspondence
 
-* `\label{thm18}`, `\label{eq111}`: `glaisherModDenom`, `qPochhammer_mul_eq_mul_prod_Icc`,
+* Theorem 1.8, eq. `(1.11)` (`Andrews-Kumar-Yee_generalization_v1.tex:157-162`):
+  `glaisherModDenom`, `qPochhammer_mul_eq_mul_prod_Icc`,
   `glaisherModDenom_step`, `one_add_sum_glaisherMod_mul_ringInverse`,
   `one_add_sum_glaisherMod_eq_div_field`, `one_add_sum_glaisherMod_eq_div`,
   `one_add_sum_glaisherMod_three_two_one_half`.
-* `\label{rmk2}` (finite specialization): `one_add_sum_two_glaisherMod_eq_div`.
+* Remark 2 (`Andrews-Kumar-Yee_generalization_v1.tex:169-171`, finite specialization):
+  `one_add_sum_two_glaisherMod_eq_div`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_12346
 
@@ -68,6 +70,7 @@ variable {R : Type*} [CommRing R]
 $\left(\prod_{r=1}^{m-j} (q^r; q^m)_n\right)
 \left(\prod_{r=m-j+1}^{m-1} (q^r; q^m)_{n-1}\right)$
 appearing in the $(n, j)$-summand of the Glaisher $q$-series decomposition. -/
+@[expose]
 def glaisherModDenom (q : R) (m n j : ℕ) : R :=
   (∏ r ∈ Finset.Icc 1 (m - j), TauCeti.qPochhammer (q ^ r) (q ^ m) n) *
     (∏ r ∈ Finset.Icc (m - j + 1) (m - 1), TauCeti.qPochhammer (q ^ r) (q ^ m) (n - 1))
@@ -76,8 +79,8 @@ def glaisherModDenom (q : R) (m n j : ℕ) : R :=
 theorem glaisherModDenom_def (q : R) (m n j : ℕ) :
     glaisherModDenom q m n j =
       (∏ r ∈ Finset.Icc 1 (m - j), TauCeti.qPochhammer (q ^ r) (q ^ m) n) *
-        (∏ r ∈ Finset.Icc (m - j + 1) (m - 1), TauCeti.qPochhammer (q ^ r) (q ^ m) (n - 1)) :=
-  rfl
+        (∏ r ∈ Finset.Icc (m - j + 1) (m - 1), TauCeti.qPochhammer (q ^ r) (q ^ m) (n - 1)) := by
+  rw [glaisherModDenom]
 
 /-- At $n = 0$, every factor in `glaisherModDenom q m 0 j` has length `0`, so the product is `1`. -/
 @[simp, grind =]

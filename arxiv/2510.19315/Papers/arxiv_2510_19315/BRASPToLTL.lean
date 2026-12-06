@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ B-RASP program across all six `(Mask, TieBreak)` combinations, and proves:
 
 * `exists_computableInO_braspToLTL`: `braspToLTL` is computable in exponential time and space
   `O(2 ^ ((braspSize P + 1) ^ k))`, used together with `LTLNonEmpty ∈ PSPACE` to establish the
-  `EXPSPACE` upper bound for `BRASPNonEmpty` in Theorem 2 (`thm:UHAT-emptiness`).
+  `EXPSPACE` upper bound for `BRASPNonEmpty` in Theorem 5 (`thm:UHAT-emptiness`).
 -/
 
 public section
@@ -105,6 +105,7 @@ theorem BRASPProgram.isWellFormed_eq_min (P : BRASPProgram) :
         (P.ops.zipIdx.all fun p ↦ p.1.isBoundedBy (P.alphSize + p.2)) &&
         decide (min (P.alphSize + P.ops.length + 1) P.outputVec <
           P.alphSize + P.ops.length)) := by
+  cases P
   unfold BRASPProgram.isWellFormed
   congr 1; exact decide_eq_decide.mpr (by omega)
 
@@ -368,10 +369,10 @@ theorem braspToLTL_of_isWellFormed_false {P : BRASPProgram} (h : P.isWellFormed 
   simp [braspToLTL, h]
 
 theorem braspToLTL_alphSize (P : BRASPProgram) : (braspToLTL P).alphSize = P.alphSize := by
-  unfold braspToLTL; split_ifs <;> rfl
+  cases P; unfold braspToLTL; split_ifs <;> rfl
 
 theorem braspToLTL_outputPos (P : BRASPProgram) : (braspToLTL P).outputPos = P.outputPos := by
-  unfold braspToLTL; split_ifs <;> rfl
+  cases P; unfold braspToLTL; split_ifs <;> rfl
 
 /-! ### Semantic Equivalence Proof -/
 

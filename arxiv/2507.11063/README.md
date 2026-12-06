@@ -8,7 +8,7 @@
 - **Source**: https://arxiv.org/abs/2507.11063 (`arXiv:2507.11063v1`); arXiv cs.LG / math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -26,9 +26,16 @@ This formalization covers the mathematical definitions, normalized representatio
 
 | Module | Source Section | Contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2507_11063.lean` | Root | Public exports for the formalization |
-| `Papers/arxiv_2507_11063/MILPFormulation.lean` | §§3.1–3.2 (`\eqref{MILP_def}`) | MILP formulation, feasible sets, feature classes, indicator |
-| `Papers/arxiv_2507_11063/NormalizedRepresentation.lean` | §3.3 (`\eqref{MILP_compact}`) | Normalized constraints/instances, empirical proportions, replication invariance |
+| `Papers/arxiv_2507_11063/MILPFormulation.lean` | §§3.1–3.2 (Eq. (1)) | MILP formulation, feasible sets, feature classes, indicator |
+| `Papers/arxiv_2507_11063/NormalizedRepresentation.lean` | §3.3 (Eq. (2)) | Normalized constraints/instances, empirical proportions, replication invariance |
 | `Papers/arxiv_2507_11063/PairAndConstraintDistance.lean` | §3.4 (Theorems 1–2) | Pair metric $d_{w,v}$, constraint metric $d_c$, Wasserstein equivalence, attainment |
 | `Papers/arxiv_2507_11063/InstanceDistance.lean` | §3.4 (Theorem 3) | Instance metric $d_{\mathbf{P}}$, Wasserstein equivalence, attainment, separation examples |
 | `Papers/arxiv_2507_11063/GreedyHeuristic.lean` | §§3.4 & 4 | Iterative greedy matching heuristic, upper bounds, top-$k$ retrieval accuracy |
+
+## Formalization Notes
+
+- **Implicit non-emptiness and positivity preconditions**:
+  - In Section 3.1 (Eq. (1)) and Section 3.3 (Eq. (2)) of `main.tex` (`arXiv:2507.11063v1`), constraints, objectives, and instances are implicitly nonempty so that the empirical proportions $p_c(\hat{w}_j, \hat{v}_k, i) = n(\hat{w}_j, \hat{v}_k, i) / n_i$ and $p_{\mathbf{P}}(\mathbf{P}, c_i) = m_i / m$ are well-defined probability distributions summing to $1$. In Lean, `MILPConstraint.support_nonempty` ($n_i > 0$), `MILPObjective.support_nonempty` ($n_0 > 0$), and `MILPInstance.numConstraints_pos` ($m > 0$) make these preconditions explicit in `MILPFormulation.lean`.
+  - In Section 3.4, `main.tex` states $\alpha > 0$ and $\beta > 0$ explicitly for Theorem 1 and $\zeta > 0$ explicitly for Theorem 3, while leaving $\gamma > 0$ implicit in the definition of $d_c$. Strict positivity `0 < γ` is mathematically required for identity of indiscernibles ($d_c(c_1, c_2) = 0 \implies c_1 = c_2$) in Theorem 2 (`PairAndConstraintDistance.lean`: `constraintDist_eq_zero_iff`, `MetricNormConstraint.instMetricSpace`), whereas nonnegativity and the triangle inequality (`constraintDist_nonneg`, `constraintDist_triangle`) hold for all `0 ≤ γ`.
+- **Two-level greedy heuristic (`GreedyHeuristic.lean`)**: Section 3.4 (`main.tex`) introduces the greedy heuristic as a two-level algorithm—first computing constraint-level distances greedily under $d_{w,v}$ with total complexity $O(|\mathcal{C}(w)|^2 \times |\mathcal{C}(v)|^2 \times |\mathbb{M}(\mathbf{P}_s)| \times |\mathbb{M}(\mathbf{P}_t)|)$, and then matching constraints greedily at the instance level in $O(|\mathbb{M}(\mathbf{P}_s)| \times |\mathbb{M}(\mathbf{P}_t)|)$—while parenthetically referring to the constraint ground distance as $d_c$. In Lean, `greedyInstanceDist` uses `greedyConstraintDist` ($d_c^{\mathrm{greedy}}$) as the ground cost for instance-level greedy constraint matching as well as for the objective term $\zeta d_c^{\mathrm{greedy}}(c_0(\mathbf{P}_1), c_0(\mathbf{P}_2))$, and `instanceDist_le_greedyInstanceDist` proves $d_{\mathbf{P}} \leq d_{\mathbf{P}}^{\mathrm{greedy}}$ unconditionally for $\alpha, \beta, \gamma > 0$ and $\zeta \geq 0$.
+

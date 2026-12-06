@@ -13,6 +13,7 @@ public import Papers.arxiv_2508_10282.ConditionalSibson
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Sion
+import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Unconditional Minimax Duality for Theorems 1 and 4 (Eqs. (9) and (55))
@@ -287,7 +288,9 @@ private lemma minimaxBatchRegret_ne_top {Θ X : Type*} [Fintype X] [Nonempty X]
     minimaxBatchRegret n p ≤ ENNReal.ofReal (Real.log (Fintype.card X)) := by
   rw [minimaxBatchRegret_def]
   let unif : (Fin n → X) → PMF X := fun _ ↦ uniformPMF X
-  refine (iInf_le _ unif).trans (iSup_le fun θ ↦ ?_)
+  refine (iInf_le _ unif).trans ?_
+  rw [maxBatchRegretENN_def]
+  refine iSup_le fun θ ↦ ?_
   rw [batchRegretENN_eq_ofReal_batchRegret p unif θ fun _ y _ _ ↦ by simp [unif, uniformPMF]]
   refine ENNReal.ofReal_le_ofReal ?_
   rw [batchRegret_def, ← mul_one (Real.log (Fintype.card X)),
@@ -322,8 +325,10 @@ theorem minimaxBatchRegret_eq_iSup_condMutualInfoENN {Θ X : Type*}
     refine iInf_le_of_le (fun _ ↦ uniformPMF X) ?_
     rw [maxBatchRegretENN_def]; exact iSup_le fun θ ↦ (IsEmpty.false θ).elim
   set C_enn : ℝ≥0∞ := ⨆ (w : Measure Θ) (_ : IsProbabilityMeasure w), condMutualInfoENN n p w
-  have hlower : C_enn ≤ minimaxBatchRegret n p := le_iInf fun pHat ↦ iSup₂_le fun w hw ↦
-    @condMutualInfoENN_le_maxBatchRegretENN Θ X _ _ _ _ _ n p hp_meas w hw pHat
+  have hlower : C_enn ≤ minimaxBatchRegret n p := by
+    rw [minimaxBatchRegret_def]
+    exact le_iInf fun pHat ↦ iSup₂_le fun w hw ↦
+      @condMutualInfoENN_le_maxBatchRegretENN Θ X _ _ _ _ _ n p hp_meas w hw pHat
   set C : ℝ := C_enn.toReal
   have hC_eq : ENNReal.ofReal C = C_enn := ENNReal.ofReal_toReal
     (ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hlower.trans (minimaxBatchRegret_ne_top n p)))
@@ -409,7 +414,10 @@ theorem minimaxBatchRegret_eq_iSup_condMutualInfoENN {Θ X : Type*}
     (fun θ ↦ sum_mul_sum_convexOn hε0 (fun t ↦ -Real.log t) hneg_log
       _ (fun x ↦ iidBatchPMF_toReal_nonneg n (p θ) x) _ _ fun _ _ ↦ ENNReal.toReal_nonneg) hfin
   let pHat : (Fin n → X) → PMF X := epsSimplexToPMF hε0 hq
-  refine (iInf_le _ pHat).trans (iSup_le fun θ ↦ ?_)
+  rw [minimaxBatchRegret_def]
+  refine (iInf_le _ pHat).trans ?_
+  rw [maxBatchRegretENN_def]
+  refine iSup_le fun θ ↦ ?_
   have hg_eq : g q θ = batchRegret p pHat θ := by
     dsimp [g]; rw [batchRegret_def]
     refine Finset.sum_congr rfl fun x _ ↦ congrArg _ (Finset.sum_congr rfl fun y _ ↦ ?_)

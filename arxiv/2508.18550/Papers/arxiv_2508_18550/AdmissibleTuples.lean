@@ -2,25 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zijie Gu, "A Generalization of Diophantine
-   Tuples", arXiv:2508.18550, https://arxiv.org/abs/2508.18550. Original paper copyright (c)
-   2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-- Source: Zijie Gu, "A Generalisation of Diophantine Tuples", arXiv:2508.18550
-  (https://arxiv.org/abs/2508.18550, staged revision dated 2025-12-02).
-- Copyright: Copyright (c) 2025 Zijie Gu. Retained under CC BY 4.0.
-- License: Creative Commons Attribution 4.0 International (CC BY 4.0),
-  https://creativecommons.org/licenses/by/4.0/
-  (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
-- Disclaimer of warranties: Provided without warranties of any kind per CC BY 4.0 Section 5.
-- Adaptation notice: This Lean 4 module is an AI-generated formalization adapted and modified
-  from the source preprint above.
-- Non-endorsement: Nothing herein constitutes or implies endorsement by the original author.
+   Tuples", arXiv:2508.18550 (v2), https://arxiv.org/abs/2508.18550. Original paper copyright
+   (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Mathlib.Basic.Complex.Basic
@@ -36,7 +23,7 @@ import TauCeti.Algebra.Polynomial.DivX
 This module formalizes the foundational definitions, root-multiplicity criteria, monomial-power
 non-squareness theorem, classical rational and finite-field benchmarks, and multiplicative
 character characterizations from Zijie Gu's *A Generalisation of Diophantine Tuples*
-(`arXiv:2508.18550`, staged revision dated `2025-12-02`):
+(`arXiv:2508.18550v2`, staged revision dated `2025-12-02`):
 
 1. **Trailing-power division and admissible polynomials**: `divXPow` divides out a power
    of $X$ via iterated `Polynomial.divX`, giving the unique factorization
@@ -65,7 +52,7 @@ character characterizations from Zijie Gu's *A Generalisation of Diophantine Tup
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
+All declarations reside in `namespace Papers.arxiv_2508_18550`:
 
 - `divXPow`, `X_pow_natTrailingDegree_mul_divXPow`,
   `eval_zero_divXPow_natTrailingDegree_ne_zero`,
@@ -104,7 +91,7 @@ All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
   `genDiophantineTupleFinset`, `genDiophantineTupleCount`.
 - Section 2, Definition 2.1 (lines 132–145): `mulChar_exists_eq_iff_map_conditions`,
   `mulChar_isLeast_orderOf_pow_eq_one`.
-- Section 4, `\label{thm:admissible-nonsquare}` (lines 329–355):
+- Section 4, Theorem 4.7 (lines 329–355):
   `odd_rootMultiplicity_comp_C_mul_X_pow`,
   `IsAdmissible.exists_odd_rootMultiplicity_comp_X_pow`,
   `IsAdmissible.not_isSquare_comp_X_pow_algClosure`,

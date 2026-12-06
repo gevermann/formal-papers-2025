@@ -44,7 +44,7 @@ verified under standard Lean axioms.
 - `main.tex` (`arXiv:2509.07760`):
   - Section 1: `chromaticProfile_directedOddCycle`,
     `chromaticProfileExact_directedTriangle`.
-  - Section 3 (`\label{sec3}`, Construction `A_n`): `aGraph`, `prop_three_one`,
+  - Section 3 (Construction 2, `A_n`): `aGraph`, `prop_three_one`,
     `directedCycle_of_minOutDegree_ge`.
 
 ## Formalization Notes

@@ -21,8 +21,8 @@ import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 # Extremal-Part Decompositions for `F(n)` in Section 5
 
 Formalizes the greatest-part and smallest-part decompositions of `\mathcal{F}(n)` and the
-resulting `q`-series identities in Section 5 (`\eqref{F-gpt}`, `\eqref{F-spt}`, and
-`\eqref{gen F2}`) for `arXiv:2512.23391` by George E. Andrews and Mohamed El Bachraoui.
+resulting `q`-series identities in Section 5 (Eq. (5.1), Eq. (5.2), and
+Eq. (5.3)) for `arXiv:2512.23391` by George E. Andrews and Mohamed El Bachraoui.
 
 ## Main declarations
 
@@ -37,26 +37,26 @@ resulting `q`-series identities in Section 5 (`\eqref{F-gpt}`, `\eqref{F-spt}`, 
   `card_eq_sum_three_types`, `F_eq_sum_maxPart`, `F_eq_sum_minPart`: extremal-part decompositions
   of `\mathcal{F}(n)` under `ColoredPart` order (`\lambda_b > \lambda_r`).
 - `fSeries_eq_gpt_sum`, `fSeries_eq_gpt_sum_inv`: greatest-part `q`-series identity
-  `\eqref{F-gpt}` over commutative rings and fields.
+  Eq. (5.1) over commutative rings and fields.
 - `fSeries_eq_one_add_spt_sum`, `fSeries_eq_one_add_spt_sum_inv`, `literal_F_spt_false`:
-  repaired smallest-part identity `\eqref{F-spt}` with leading `1 +` and disproof of the literal
+  repaired smallest-part identity Eq. (5.2) with leading `1 +` and disproof of the literal
   omitted-`1` statement at `coeff 0`.
 - `f_gpt_combined_eq_fSeries`, `one_add_f_spt_combined_eq_fSeries`, `f_genF2_identities` (and
-  `*_inv` field versions): Section 5 combined identities `\eqref{gen F2}`.
+  `*_inv` field versions): Section 5 combined identities Eq. (5.3).
 
 ## Source correspondence (`GEA-MEL_2-color_even1colr.tex`)
 
-- §5 (`\eqref{F-gpt}`): `FMaxSet`, `F_eq_sum_maxPart`, `fSeries_eq_gpt_sum`.
-- §5 (`\eqref{F-spt}`): `FMinSet`, `F_eq_sum_minPart`, `fSeries_eq_one_add_spt_sum`,
+- §5 (Eq. (5.1)): `FMaxSet`, `F_eq_sum_maxPart`, `fSeries_eq_gpt_sum`.
+- §5 (Eq. (5.2)): `FMinSet`, `F_eq_sum_minPart`, `fSeries_eq_one_add_spt_sum`,
   `literal_F_spt_false`.
-- §5 (`\eqref{gen F2}`): `f_gpt_combined_eq_fSeries`, `one_add_f_spt_combined_eq_fSeries`,
+- §5 (Eq. (5.3)): `f_gpt_combined_eq_fSeries`, `one_add_f_spt_combined_eq_fSeries`,
   `f_genF2_identities`.
 
 ## Formalization Notes
 
-In `\eqref{F-spt}` (`GEA-MEL_2-color_even1colr.tex:450-455`), the three smallest-part sums cover
+In Eq. (5.2) (`GEA-MEL_2-color_even1colr.tex:450-455`), the three smallest-part sums cover
 only nonempty partitions (`n ≥ 1`) and vanish at `q^0`, whereas `F(0) = 1`; the repaired
-identity prepends `1 +`, matching `\eqref{gen F2}`.
+identity prepends `1 +`, matching Eq. (5.3).
 -/
 
 public section
@@ -402,7 +402,7 @@ def FMaxSet (n : ℕ) (x : ColoredPart) : Finset (TwoColorPartition n) :=
 
 /-- Definitional expansion of `FMaxSet`. -/
 theorem FMaxSet_def (n : ℕ) (x : ColoredPart) :
-    FMaxSet n x = (FSet n).filter fun π ↦ x ∈ π.parts ∧ ∀ y ∈ π.parts, y ≤ x := by dsimp [FMaxSet]
+    FMaxSet n x = (FSet n).filter fun π ↦ x ∈ π.parts ∧ ∀ y ∈ π.parts, y ≤ x := by rfl
 
 @[simp, grind =]
 theorem mem_FMaxSet {n : ℕ} {x : ColoredPart} {π : TwoColorPartition n} :
@@ -411,7 +411,7 @@ theorem mem_FMaxSet {n : ℕ} {x : ColoredPart} {π : TwoColorPartition n} :
 
 theorem FMaxSet_eq_filter_maxPart {n : ℕ} (hn : 0 < n) (x : ColoredPart) :
     FMaxSet n x = (FSet n).filter fun π ↦ maxPart hn π = x := by
-  ext π; simp [maxPart_eq_iff hn]
+  ext π; simp [maxPart_eq_iff hn (x := x)]
 
 /-- Subset of `\mathcal{F}(n)` consisting of partitions having `x` as smallest part. -/
 def FMinSet (n : ℕ) (x : ColoredPart) : Finset (TwoColorPartition n) :=
@@ -419,7 +419,7 @@ def FMinSet (n : ℕ) (x : ColoredPart) : Finset (TwoColorPartition n) :=
 
 /-- Definitional expansion of `FMinSet`. -/
 theorem FMinSet_def (n : ℕ) (x : ColoredPart) :
-    FMinSet n x = (FSet n).filter fun π ↦ x ∈ π.parts ∧ ∀ y ∈ π.parts, x ≤ y := by dsimp [FMinSet]
+    FMinSet n x = (FSet n).filter fun π ↦ x ∈ π.parts ∧ ∀ y ∈ π.parts, x ≤ y := by rfl
 
 @[simp, grind =]
 theorem mem_FMinSet {n : ℕ} {x : ColoredPart} {π : TwoColorPartition n} :
@@ -428,7 +428,7 @@ theorem mem_FMinSet {n : ℕ} {x : ColoredPart} {π : TwoColorPartition n} :
 
 theorem FMinSet_eq_filter_minPart {n : ℕ} (hn : 0 < n) (x : ColoredPart) :
     FMinSet n x = (FSet n).filter fun π ↦ minPart hn π = x := by
-  ext π; simp [minPart_eq_iff hn]
+  ext π; simp [minPart_eq_iff hn (x := x)]
 
 private theorem mem_three_types_of_part {n : ℕ} (x : ColoredPart) (hx_pos : 0 < x.size)
     (hx_le : x.size ≤ n) (hx_col : Even x.size → x.color = .blue) :
@@ -813,7 +813,7 @@ private theorem mk_card_bounded_eq_X_pow_mul_ringInverse {R : Type*} [CommRing R
 
 end ExtremalCombinatorics
 
-/-! ### Generating Series Decompositions: `\eqref{F-gpt}`, `\eqref{F-spt}`, and `\eqref{gen F2}` -/
+/-! ### Generating Series Decompositions: Eq. (5.1), Eq. (5.2), and Eq. (5.3) -/
 
 section SeriesDecompositions
 
@@ -1018,7 +1018,7 @@ private theorem spt_term_combine {R : Type*} [CommRing R] [TopologicalSpace R] [
 section CommRingSectionFive
 variable (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R]
 
-/-- Greatest-part generating-series identity `\eqref{F-gpt}` in `R⟦X⟧`. -/
+/-- Greatest-part generating-series identity Eq. (5.1) in `R⟦X⟧`. -/
 theorem fSeries_eq_gpt_sum :
     fSeries R =
       (∑' m : ℕ, (X : R⟦X⟧) ^ (2 * m) *
@@ -1064,7 +1064,7 @@ theorem fSeries_eq_gpt_sum :
       Finset.sum_congr rfl h3, F_eq_sum_maxPart hn]
     push_cast; rfl
 
-/-- Repaired smallest-part generating-series identity `\eqref{F-spt}` in `R⟦X⟧`, including the
+/-- Repaired smallest-part generating-series identity Eq. (5.2) in `R⟦X⟧`, including the
 leading `1 +` for the empty partition. -/
 theorem fSeries_eq_one_add_spt_sum :
     fSeries R = 1 +
@@ -1106,7 +1106,7 @@ theorem fSeries_eq_one_add_spt_sum :
       F_eq_sum_minPart hn]
     push_cast; rfl
 
-/-- Infinite `q`-Pochhammer form of `\eqref{gen F}`:
+/-- Infinite `q`-Pochhammer form of Eq. (1.1):
 `fSeries R = Ring.inverse (qPochInf (X^2) (X^2) * qPochInf X (X^2) ^ 2)`. -/
 theorem fSeries_eq_qPochInf_ringInverse :
     fSeries R =
@@ -1118,7 +1118,7 @@ theorem fSeries_eq_qPochInf_ringInverse :
     rw [qPochInf_def]; congr 1; funext n; rw [← pow_mul, ← pow_succ']
   rw [fSeries_eq_tprod_ringInverse, he, ho, mul_comm]
 
-/-- Combined greatest-part form of `\eqref{gen F2}` in `R⟦X⟧`. -/
+/-- Combined greatest-part form of Eq. (5.3) in `R⟦X⟧`. -/
 theorem f_gpt_combined_eq_fSeries :
     (∑' m : ℕ, (X : R⟦X⟧) ^ (2 * m) *
       Ring.inverse (QAnalogue.qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) m *
@@ -1135,7 +1135,7 @@ theorem f_gpt_combined_eq_fSeries :
       (fun _ _ _ ↦ coeff_X_pow_mul_eq_zero_of_lt (by omega) _)]
   congr 1; funext m; exact (gpt_term_combine m).symm
 
-/-- Combined smallest-part form of `\eqref{gen F2}` in `R⟦X⟧`. -/
+/-- Combined smallest-part form of Eq. (5.3) in `R⟦X⟧`. -/
 theorem one_add_f_spt_combined_eq_fSeries :
     1 + (∑' m : ℕ, (X : R⟦X⟧) ^ (2 * m + 1) *
       Ring.inverse (qPochInf ((X : R⟦X⟧) ^ (2 * m + 2)) (X ^ 2) *
@@ -1153,7 +1153,7 @@ theorem one_add_f_spt_combined_eq_fSeries :
       (fun _ _ _ ↦ coeff_X_pow_mul_eq_zero_of_lt (by omega) _)]
   congr 1; funext m; exact (spt_term_combine m).symm
 
-/-- Combined Section 5 `q`-series chain `\eqref{gen F2}` in `R⟦X⟧`. -/
+/-- Combined Section 5 `q`-series chain Eq. (5.3) in `R⟦X⟧`. -/
 theorem f_genF2_identities :
     (∑' m : ℕ, (X : R⟦X⟧) ^ (2 * m) *
       Ring.inverse (QAnalogue.qPochhammer ((X : R⟦X⟧) ^ 2) (X ^ 2) m *
@@ -1179,7 +1179,7 @@ end CommRingSectionFive
 section FieldSectionFive
 variable (K : Type*) [Field K] [TopologicalSpace K] [T2Space K]
 
-/-- Greatest-part generating-series identity `\eqref{F-gpt}` over a Hausdorff field `K`. -/
+/-- Greatest-part generating-series identity Eq. (5.1) over a Hausdorff field `K`. -/
 theorem fSeries_eq_gpt_sum_inv :
     fSeries K =
       (∑' m : ℕ, (X : K⟦X⟧) ^ (2 * m) *
@@ -1205,7 +1205,7 @@ theorem fSeries_eq_gpt_sum_inv :
       (((isUnit_qPochhammer (by simp) m).mul (isUnit_qPochhammer (by simp) (m + 1))).mul
         (isUnit_qPochhammer (by simp) m))
 
-/-- Repaired smallest-part generating-series identity `\eqref{F-spt}` over a Hausdorff field `K`,
+/-- Repaired smallest-part generating-series identity Eq. (5.2) over a Hausdorff field `K`,
 including the leading `1 +` for the empty partition. -/
 theorem fSeries_eq_one_add_spt_sum_inv :
     fSeries K = 1 +
@@ -1232,14 +1232,14 @@ theorem fSeries_eq_one_add_spt_sum_inv :
     exact ringInverse_eq_inv_of_isUnit
       ((isUnit_qPochInf (by simp) (by simp)).mul ((isUnit_qPochInf (by simp) (by simp)).pow 2))
 
-/-- Infinite `q`-Pochhammer form of `\eqref{gen F}` over a Hausdorff field `K`. -/
+/-- Infinite `q`-Pochhammer form of Eq. (1.1) over a Hausdorff field `K`. -/
 theorem fSeries_eq_qPochInf_inv :
     fSeries K = (qPochInf ((X : K⟦X⟧) ^ 2) (X ^ 2) * qPochInf (X : K⟦X⟧) (X ^ 2) ^ 2)⁻¹ := by
   rw [fSeries_eq_qPochInf_ringInverse]
   exact ringInverse_eq_inv_of_isUnit
     ((isUnit_qPochInf (by simp) (by simp)).mul ((isUnit_qPochInf (by simp) (by simp)).pow 2))
 
-/-- Combined greatest-part form of `\eqref{gen F2}` over a Hausdorff field `K`. -/
+/-- Combined greatest-part form of Eq. (5.3) over a Hausdorff field `K`. -/
 theorem f_gpt_combined_eq_fSeries_inv :
     (∑' m : ℕ, (X : K⟦X⟧) ^ (2 * m) *
       (QAnalogue.qPochhammer ((X : K⟦X⟧) ^ 2) (X ^ 2) m *
@@ -1253,7 +1253,7 @@ theorem f_gpt_combined_eq_fSeries_inv :
     ringInverse_eq_inv_of_isUnit (isUnit_one_sub_X_pow (by omega)),
     ringInverse_eq_inv_of_isUnit ((isUnit_one_sub_X_pow (by omega)).pow 2)]
 
-/-- Combined smallest-part form of `\eqref{gen F2}` over a Hausdorff field `K`. -/
+/-- Combined smallest-part form of Eq. (5.3) over a Hausdorff field `K`. -/
 theorem one_add_f_spt_combined_eq_fSeries_inv :
     1 + (∑' m : ℕ, (X : K⟦X⟧) ^ (2 * m + 1) *
       (qPochInf ((X : K⟦X⟧) ^ (2 * m + 2)) (X ^ 2) *
@@ -1267,7 +1267,7 @@ theorem one_add_f_spt_combined_eq_fSeries_inv :
     ringInverse_eq_inv_of_isUnit (isUnit_one_sub_X_pow (by omega)),
     ringInverse_eq_inv_of_isUnit ((isUnit_one_sub_X_pow (by omega)).pow 2)]
 
-/-- Combined Section 5 `q`-series chain `\eqref{gen F2}` over a Hausdorff field `K`. -/
+/-- Combined Section 5 `q`-series chain Eq. (5.3) over a Hausdorff field `K`. -/
 theorem f_genF2_identities_inv :
     (∑' m : ℕ, (X : K⟦X⟧) ^ (2 * m) *
       (QAnalogue.qPochhammer ((X : K⟦X⟧) ^ 2) (X ^ 2) m *
@@ -1290,7 +1290,7 @@ theorem f_genF2_identities_inv :
 
 end FieldSectionFive
 
-/-- Disproof of the literal statement of `\eqref{F-spt}` (`GEA-MEL_2-color_even1colr.tex:450-455`)
+/-- Disproof of the literal statement of Eq. (5.2) (`GEA-MEL_2-color_even1colr.tex:450-455`)
 without the leading `1 +`: at `coeff 0`, the RHS vanishes (`0`), whereas `(fSeries ℤ).coeff 0 =
 F 0 = 1`. -/
 theorem literal_F_spt_false :

@@ -16,9 +16,9 @@ public import Papers.arxiv_2502_05455.FermionAlgebra
 /-!
 # Exactly Solvable Multi-Meixner Spinless Fermions
 
-Formalizes Section 3.2 of `arXiv:2502.05455v1` (`main.tex` lines 498–548): the infinite-lattice
-spinless fermion system on `FockSpace (Fin n → ℕ)` associated with the multivariate Meixner
-Hamiltonian `meixnerHam`.
+Formalizes Section 3.2 of `arXiv:2502.05455v1` (`main.tex:498-548`, equations `(3.15)`–`(3.20)`):
+the infinite-lattice spinless fermion system on `FockSpace (Fin n → ℕ)` associated with the
+multivariate Meixner Hamiltonian `meixnerHam`.
 
 ## Main declarations
 
@@ -27,19 +27,32 @@ Hamiltonian `meixnerHam`.
   adjoint relations, canonical anticommutation relations, and CAR operator norm bounds.
 * `hasSum_meixnerModeAnnihilate_inversion`, `hasSum_meixnerModeCreate_inversion`: norm-convergent
   position-space mode inversions.
-* `meixnerFermionHamApply`, `meixnerFermionHam`, `hasSum_meixnerFermionHam`,
-  `meixnerFermionHam_single`, `inner_meixnerFermionHam_eq`: position-space fermion Hamiltonian on
-  `fockCore (Fin n → ℕ)` and its symmetry.
+* `meixnerFermionHamApply`, `meixnerFermionHam`, `meixnerFermionHamDomain`,
+  `meixnerFermionHamPMap`, `hasSum_meixnerFermionHam`, `meixnerFermionHam_single`,
+  `inner_meixnerFermionHam_eq`, `inner_meixnerFermionHamPMap_eq`: position-space fermion
+  Hamiltonian on `fockCore (Fin n → ℕ)` and as an unbounded `LinearPMap` on its dense
+  summability domain `meixnerFermionHamDomain`, together with symmetry.
 * `hasSum_meixnerFermionHam_diag`, `meixnerModeAnnihilate_mem_fockCore`,
-  `meixnerFermionHam_comm_annihilate`, `inner_meixnerFermionHam_comm_create`,
-  `hasSum_meixnerFermionHam_comm_create`: diagonalization on `fockCore`, exact annihilation
-  commutator, weak creation commutator, and strong core-approximant creation commutator.
+  `meixnerModeCreate_mem_meixnerFermionHamDomain`, `meixnerFermionHam_comm_annihilate`,
+  `meixnerFermionHamApply_comm_create`, `meixnerFermionHamPMap_comm_create`,
+  `inner_meixnerFermionHam_comm_create`, `hasSum_meixnerFermionHam_comm_create`: diagonalization
+  on `fockCore`, exact core annihilation commutator, exact strong creation commutator on
+  `meixnerFermionHamDomain`, weak creation commutator, and core-approximant creation commutator.
 * `meixnerEnergy_pos_of_ne_zero`, `meixnerFermion_standing_witness`: strict positivity of excited
   mode energies and non-vacuity witness instantiating the standing assumptions.
 
 ## Formalization Notes
 
-None.
+Because the infinite-lattice Meixner Hamiltonian `H_f` is unbounded on `FockSpace (Fin n → ℕ)`
+and momentum-space creators `ĉ_m†` map finite-particle vectors out of `fockCore (Fin n → ℕ)` into
+infinite superpositions, `meixnerFermionHamPMap` models `H_f` as an unbounded `LinearPMap` on its
+dense summability domain `meixnerFermionHamDomain` (which strictly contains `fockCore`). We prove
+that `ĉ_m†` maps `fockCore` into `meixnerFermionHamDomain`
+(`meixnerModeCreate_mem_meixnerFermionHamDomain`) and establish the strong commutator
+`[H_f, ĉ_m†] ψ = E(m) ĉ_m† ψ` directly on `fockCore` (`meixnerFermionHamApply_comm_create`,
+`meixnerFermionHamPMap_comm_create`), alongside the weak (`inner_meixnerFermionHam_comm_create`)
+and core-approximant (`hasSum_meixnerFermionHam_comm_create`) forms. Concrete Fock spaces are
+real `ℓ²` (`FockSpace`), matching the real-valued Hamiltonian and eigenfunctions in `main.tex`.
 -/
 
 namespace Papers.arxiv_2502_05455
@@ -531,6 +544,120 @@ theorem inner_meixnerFermionHam_eq {n : ℕ} (β : ℝ) (c : Fin n → ℝ)
       ContinuousLinearMap.adjoint_inner_right]
   exact h1.unique h2
 
+/-- Natural summability domain of the unbounded Meixner fermion Hamiltonian `H_f` on
+`FockSpace (Fin n → ℕ)`. -/
+def meixnerFermionHamDomain {n : ℕ} (β : ℝ) (c : Fin n → ℝ) [LinearOrder (Fin n → ℕ)] :
+    Submodule ℝ (FockSpace (Fin n → ℕ)) where
+  carrier := {φ | Summable fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦
+    meixnerHam β c p.1 p.2 • fockCreateCLM p.1 (fockAnnihilateCLM p.2 φ)}
+  zero_mem' := by
+    simp only [Set.mem_ofPred_eq, map_zero, smul_zero]
+    exact summable_zero
+  add_mem' {φ₁ φ₂} h₁ h₂ := by
+    simpa only [Set.mem_ofPred_eq, map_add, smul_add] using h₁.add h₂
+  smul_mem' r {φ} h := by
+    have h' := (hasSum_smul_fock r h.hasSum).summable
+    refine h'.congr fun p ↦ ?_
+    simp [map_smul, smul_comm r]
+
+/-- Membership characterization for `meixnerFermionHamDomain`. -/
+theorem mem_meixnerFermionHamDomain_iff {n : ℕ} (β : ℝ) (c : Fin n → ℝ)
+    [LinearOrder (Fin n → ℕ)] (φ : FockSpace (Fin n → ℕ)) :
+    φ ∈ meixnerFermionHamDomain β c ↔
+      Summable fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦
+        meixnerHam β c p.1 p.2 • fockCreateCLM p.1 (fockAnnihilateCLM p.2 φ) :=
+  Iff.rfl
+
+/-- `meixnerFermionHamDomain` contains the dense algebraic core `fockCore (Fin n → ℕ)`. -/
+theorem fockCore_le_meixnerFermionHamDomain {n : ℕ} (β : ℝ) (c : Fin n → ℝ)
+    [LinearOrder (Fin n → ℕ)] :
+    fockCore (Fin n → ℕ) ≤ meixnerFermionHamDomain β c :=
+  fun φ hφ ↦ (hasSum_meixnerFermionHam β c ⟨φ, hφ⟩).summable
+
+/-- Density of `meixnerFermionHamDomain β c` in `FockSpace (Fin n → ℕ)`. -/
+theorem meixnerFermionHamDomain_dense {n : ℕ} (β : ℝ) (c : Fin n → ℝ)
+    [LinearOrder (Fin n → ℕ)] :
+    (meixnerFermionHamDomain β c).topologicalClosure = ⊤ := by
+  rw [eq_top_iff, ← fockCore_dense (Fin n → ℕ)]
+  exact Submodule.topologicalClosure_mono (fockCore_le_meixnerFermionHamDomain β c)
+
+/-- Convergence of the position-space Hamiltonian series on `meixnerFermionHamDomain`. -/
+theorem hasSum_meixnerFermionHamApply {n : ℕ} (β : ℝ) (c : Fin n → ℝ)
+    [LinearOrder (Fin n → ℕ)] {φ : FockSpace (Fin n → ℕ)}
+    (hφ : φ ∈ meixnerFermionHamDomain β c) :
+    HasSum (fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦
+        meixnerHam β c p.1 p.2 • fockCreateCLM p.1 (fockAnnihilateCLM p.2 φ))
+      (meixnerFermionHamApply β c φ) :=
+  hφ.hasSum
+
+/-- Unbounded Meixner fermion Hamiltonian `H_f` as a densely defined `LinearPMap` on
+`meixnerFermionHamDomain β c`. -/
+@[expose] def meixnerFermionHamPMap {n : ℕ} (β : ℝ) (c : Fin n → ℝ) [LinearOrder (Fin n → ℕ)] :
+    FockSpace (Fin n → ℕ) →ₗ.[ℝ] FockSpace (Fin n → ℕ) where
+  domain := meixnerFermionHamDomain β c
+  toFun :=
+    { toFun := fun φ ↦ meixnerFermionHamApply β c φ.1
+      map_add' := fun φ₁ φ₂ ↦ by
+        have h1 := hasSum_meixnerFermionHamApply β c φ₁.2
+        have h2 := hasSum_meixnerFermionHamApply β c φ₂.2
+        have h12 := hasSum_meixnerFermionHamApply β c
+          ((meixnerFermionHamDomain β c).add_mem φ₁.2 φ₂.2)
+        exact h12.unique ((h1.add h2).congr_fun fun p ↦ by simp [map_add, smul_add])
+      map_smul' := fun r φ ↦ by
+        have h := hasSum_meixnerFermionHamApply β c φ.2
+        have hr := hasSum_meixnerFermionHamApply β c
+          ((meixnerFermionHamDomain β c).smul_mem r φ.2)
+        exact hr.unique ((h.const_smul r).congr_fun fun p ↦ by
+          simp [map_smul, smul_comm r]) }
+
+/-- Unfolding lemma for `meixnerFermionHamPMap`. -/
+theorem meixnerFermionHamPMap_def {n : ℕ} (β : ℝ) (c : Fin n → ℝ) [LinearOrder (Fin n → ℕ)]
+    (φ : meixnerFermionHamDomain β c) :
+    meixnerFermionHamPMap β c φ = meixnerFermionHamApply β c φ.1 := (rfl)
+
+/-- Compatibility of `meixnerFermionHamPMap` with `meixnerFermionHam` on `fockCore`. -/
+theorem meixnerFermionHamPMap_eq_meixnerFermionHam {n : ℕ} (β : ℝ) (c : Fin n → ℝ)
+    [LinearOrder (Fin n → ℕ)] (ψ : fockCore (Fin n → ℕ)) :
+    meixnerFermionHamPMap β c ⟨ψ.1, fockCore_le_meixnerFermionHamDomain β c ψ.2⟩ =
+      (meixnerFermionHam β c ψ).1 := (rfl)
+
+/-- Symmetry of the unbounded operator `meixnerFermionHamPMap` on `meixnerFermionHamDomain`. -/
+theorem inner_meixnerFermionHamPMap_eq {n : ℕ} (β : ℝ) (c : Fin n → ℝ)
+    [LinearOrder (Fin n → ℕ)] (ψ χ : meixnerFermionHamDomain β c) :
+    ⟪meixnerFermionHamPMap β c ψ, χ.1⟫_ℝ = ⟪ψ.1, meixnerFermionHamPMap β c χ⟫_ℝ := by
+  have h1 : HasSum (fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦
+      meixnerHam β c p.1 p.2 *
+        ⟪fockCreateCLM p.1 (fockAnnihilateCLM p.2 ψ.1), χ.1⟫_ℝ)
+      ⟪meixnerFermionHamPMap β c ψ, χ.1⟫_ℝ := by
+    have h1a := (hasSum_meixnerFermionHamApply β c ψ.2).map
+      (InnerProductSpace.toDual ℝ (FockSpace (Fin n → ℕ)) χ.1)
+      (InnerProductSpace.toDual ℝ (FockSpace (Fin n → ℕ)) χ.1).continuous
+    rw [InnerProductSpace.toDual_apply_apply, real_inner_comm] at h1a
+    refine h1a.congr_fun fun p ↦ ?_
+    simp only [Function.comp_apply, InnerProductSpace.toDual_apply_apply,
+      inner_smul_right, real_inner_comm]
+  have h2_raw : HasSum (fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦
+      meixnerHam β c p.1 p.2 *
+        ⟪ψ.1, fockCreateCLM p.1 (fockAnnihilateCLM p.2 χ.1)⟫_ℝ)
+      ⟪ψ.1, meixnerFermionHamPMap β c χ⟫_ℝ := by
+    have h2a := (hasSum_meixnerFermionHamApply β c χ.2).map
+      (InnerProductSpace.toDual ℝ (FockSpace (Fin n → ℕ)) ψ.1)
+      (InnerProductSpace.toDual ℝ (FockSpace (Fin n → ℕ)) ψ.1).continuous
+    rw [InnerProductSpace.toDual_apply_apply] at h2a
+    refine h2a.congr_fun fun p ↦ ?_
+    simp only [Function.comp_apply, InnerProductSpace.toDual_apply_apply, inner_smul_right]
+  have h2 : HasSum (fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦
+      meixnerHam β c p.1 p.2 *
+        ⟪fockCreateCLM p.1 (fockAnnihilateCLM p.2 ψ.1), χ.1⟫_ℝ)
+      ⟪ψ.1, meixnerFermionHamPMap β c χ⟫_ℝ := by
+    have hsw := (Equiv.hasSum_iff (Equiv.prodComm (Fin n → ℕ) (Fin n → ℕ))).2 h2_raw
+    refine hsw.congr_fun fun p ↦ ?_
+    simp only [Function.comp_apply, Equiv.prodComm_apply, Prod.fst_swap, Prod.snd_swap]
+    rw [meixnerHam_symm β c p.2 p.1, ← fockAnnihilateCLM_adjoint p.2,
+      ContinuousLinearMap.adjoint_inner_right, ← fockCreateCLM_adjoint p.1,
+      ContinuousLinearMap.adjoint_inner_right]
+  exact h1.unique h2
+
 /-! ### 4. Diagonalization and Commutation Relations -/
 
 private lemma meixnerFermionHamApply_zero {n : ℕ} (β : ℝ) (c : Fin n → ℝ)
@@ -878,33 +1005,23 @@ private lemma abs_meixnerHam_le {n : ℕ} {β : ℝ} (hβ : 0 < β) {c : Fin n �
         Real.sqrt (meixnerBirth β (latticeStepDown x j) * meixnerDeath c j x) else 0
       else 0
     have h1 : |t1| ≤ M * S := by
-      dsimp [t1]
-      split_ifs
+      dsimp [t1]; split_ifs
       · rw [abs_of_nonneg (add_nonneg hB.1 (hDx j).1)]
-        dsimp [M]
-        linarith [hB.2, (hDx j).2]
-      · simp only [abs_zero]
-        positivity
+        dsimp [M]; linarith [hB.2, (hDx j).2]
+      · simp only [abs_zero]; positivity
     have h2 : |t2| ≤ M * S := by
-      dsimp [t2]
-      split_ifs
+      dsimp [t2]; split_ifs
       · rw [abs_of_nonneg (Real.sqrt_nonneg _)]
         refine (hsqrt_le hB.1 (hDup j).1).trans ?_
-        dsimp [M]
-        linarith [hB.2, (hDup j).2]
-      · simp only [abs_zero]
-        positivity
+        dsimp [M]; linarith [hB.2, (hDup j).2]
+      · simp only [abs_zero]; positivity
     have h3 : |t3| ≤ M * S := by
-      dsimp [t3]
-      split_ifs
+      dsimp [t3]; split_ifs
       · rw [abs_of_nonneg (Real.sqrt_nonneg _)]
         refine (hsqrt_le (hBdn j).1 (hDx j).1).trans ?_
-        dsimp [M]
-        linarith [(hBdn j).2, (hDx j).2]
-      · simp only [abs_zero]
-        positivity
-      · simp only [abs_zero]
-        positivity
+        dsimp [M]; linarith [(hBdn j).2, (hDx j).2]
+      · simp only [abs_zero]; positivity
+      · simp only [abs_zero]; positivity
     change |t1 - t2 - t3| ≤ 3 * (M * S)
     calc
       |t1 - t2 - t3| ≤ |t1 - t2| + |t3| := abs_sub _ _
@@ -929,6 +1046,51 @@ private lemma summable_graph_ite {α : Type*} [DecidableEq α] (step : α → α
     fun p hp ↦ ?_).1 hg'
   have hne : p.2 ≠ step p.1 := fun h ↦ hp ⟨p.1, Prod.ext rfl h.symm⟩
   simp [hne]
+
+private lemma summable_norm_meixnerNeighbors_bound {n : ℕ} {E : Type*} [NormedAddCommGroup E]
+    (F : (Fin n → ℕ) × (Fin n → ℕ) → E) (g : (Fin n → ℕ) → ℝ) (hg : Summable g)
+    (hg0 : ∀ x, 0 ≤ g x)
+    (hzero : ∀ x y, y ∉ meixnerNeighbors x → F (x, y) = 0)
+    (hbound : ∀ x y, ‖F (x, y)‖ ≤ g x) :
+    Summable fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦ ‖F p‖ := by
+  let D : (Fin n → ℕ) × (Fin n → ℕ) → ℝ := fun p ↦
+    (if p.2 = p.1 then g p.1 else 0) +
+      (∑ j : Fin n, if p.2 = latticeStepUp p.1 j then g p.1 else 0) +
+      (∑ j : Fin n, if p.2 = latticeStepDown p.1 j then g p.1 else 0)
+  have hD_sum : Summable D :=
+    ((summable_graph_ite id hg).add
+      (summable_sum fun j _ ↦ summable_graph_ite (fun x ↦ latticeStepUp x j) hg)).add
+      (summable_sum fun j _ ↦ summable_graph_ite (fun x ↦ latticeStepDown x j) hg)
+  refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun p ↦ ?_) hD_sum
+  have h0 : ∀ p : (Fin n → ℕ) × (Fin n → ℕ),
+      0 ≤ if p.2 = p.1 then g p.1 else 0 := fun p ↦ by
+    split_ifs <;> [exact hg0 p.1; exact le_rfl]
+  have h1 : ∀ p : (Fin n → ℕ) × (Fin n → ℕ),
+      0 ≤ ∑ l : Fin n, if p.2 = latticeStepUp p.1 l then g p.1 else 0 := fun p ↦
+    Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact hg0 p.1; exact le_rfl]
+  have h2 : ∀ p : (Fin n → ℕ) × (Fin n → ℕ),
+      0 ≤ ∑ l : Fin n, if p.2 = latticeStepDown p.1 l then g p.1 else 0 := fun p ↦
+    Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact hg0 p.1; exact le_rfl]
+  by_cases hmem : p.2 ∈ meixnerNeighbors p.1
+  · refine (hbound p.1 p.2).trans ?_
+    rw [meixnerNeighbors_def, Finset.mem_insert, Finset.mem_union, Finset.mem_image,
+      Finset.mem_image] at hmem
+    dsimp [D]
+    rcases hmem with hself | ⟨⟨j, _, hup⟩ | ⟨j, _, hdn⟩⟩
+    · have : (if p.2 = p.1 then g p.1 else 0) = g p.1 := ite_eq_left hself
+      linarith [h1 p, h2 p]
+    · have hj := Finset.single_le_sum (f := fun l : Fin n ↦
+          if p.2 = latticeStepUp p.1 l then g p.1 else 0)
+        (fun _ _ ↦ by split_ifs <;> [exact hg0 p.1; exact le_rfl]) (Finset.mem_univ j)
+      rw [ite_eq_left hup.symm] at hj
+      linarith [h0 p, h2 p]
+    · have hj := Finset.single_le_sum (f := fun l : Fin n ↦
+          if p.2 = latticeStepDown p.1 l then g p.1 else 0)
+        (fun _ _ ↦ by split_ifs <;> [exact hg0 p.1; exact le_rfl]) (Finset.mem_univ j)
+      rw [ite_eq_left hdn.symm] at hj
+      linarith [h0 p, h1 p]
+  · rw [hzero p.1 p.2 hmem, norm_zero]
+    exact add_nonneg (add_nonneg (h0 p) (h1 p)) (h2 p)
 
 /-- Strong core-approximant creation commutator
 `∑' x, φ_m(x) • (H_f (c_x† ψ) - c_x† (H_f ψ)) = E(m) • ĉ_m† ψ` on `fockCore`. -/
@@ -966,63 +1128,12 @@ theorem hasSum_meixnerFermionHam_comm_create {n : ℕ} {β : ℝ} (hβ : 0 < β)
           mul_le_mul (mul_le_mul_of_nonneg_left hHyx (abs_nonneg _)) hcreate
             (norm_nonneg _) (by positivity)
       _ = (C * ‖ψ.1‖) * ((1 + ∑ i, (x i : ℝ)) * |meixnerPhi β c hc hc_inj m x|) := by ring
-  have hprod_norm : Summable fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦ ‖F p.1 p.2‖ := by
-    let D : (Fin n → ℕ) × (Fin n → ℕ) → ℝ := fun p ↦
-      (if p.2 = p.1 then g p.1 else 0) +
-        (∑ j : Fin n, if p.2 = latticeStepUp p.1 j then g p.1 else 0) +
-        (∑ j : Fin n, if p.2 = latticeStepDown p.1 j then g p.1 else 0)
-    have hD_sum : Summable D :=
-      ((summable_graph_ite id hg_sum).add
-        (summable_sum fun j _ ↦ summable_graph_ite (fun x ↦ latticeStepUp x j) hg_sum)).add
-        (summable_sum fun j _ ↦ summable_graph_ite (fun x ↦ latticeStepDown x j) hg_sum)
-    refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun p ↦ ?_) hD_sum
-    by_cases hmem : p.2 ∈ meixnerNeighbors p.1
-    · rw [meixnerNeighbors_def, Finset.mem_insert, Finset.mem_union, Finset.mem_image,
-        Finset.mem_image] at hmem
-      rcases hmem with hself | ⟨⟨j, _, hup⟩ | ⟨j, _, hdn⟩⟩
-      · have hg0 : g p.1 ≤ D p := by
-          dsimp [D]
-          have h0 : (if p.2 = p.1 then g p.1 else 0) = g p.1 := ite_eq_left hself
-          have h1 : 0 ≤ ∑ j : Fin n, if p.2 = latticeStepUp p.1 j then g p.1 else 0 :=
-            Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]
-          have h2 : 0 ≤ ∑ j : Fin n, if p.2 = latticeStepDown p.1 j then g p.1 else 0 :=
-            Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]
-          linarith
-        exact (hF_norm_le p.1 p.2).trans hg0
-      · have hg0 : g p.1 ≤ D p := by
-          dsimp [D]
-          have h0 : 0 ≤ if p.2 = p.1 then g p.1 else 0 := by
-            split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]
-          have h1 : g p.1 ≤ ∑ l : Fin n, if p.2 = latticeStepUp p.1 l then g p.1 else 0 := by
-            have := Finset.single_le_sum (f := fun l : Fin n ↦
-                if p.2 = latticeStepUp p.1 l then g p.1 else 0)
-              (fun _ _ ↦ by split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]) (Finset.mem_univ j)
-            simpa [hup] using this
-          have h2 : 0 ≤ ∑ l : Fin n, if p.2 = latticeStepDown p.1 l then g p.1 else 0 :=
-            Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]
-          linarith
-        exact (hF_norm_le p.1 p.2).trans hg0
-      · have hg0 : g p.1 ≤ D p := by
-          dsimp [D]
-          have h0 : 0 ≤ if p.2 = p.1 then g p.1 else 0 := by
-            split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]
-          have h1 : 0 ≤ ∑ l : Fin n, if p.2 = latticeStepUp p.1 l then g p.1 else 0 :=
-            Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]
-          have h2 : g p.1 ≤ ∑ l : Fin n, if p.2 = latticeStepDown p.1 l then g p.1 else 0 := by
-            have := Finset.single_le_sum (f := fun l : Fin n ↦
-                if p.2 = latticeStepDown p.1 l then g p.1 else 0)
-              (fun _ _ ↦ by split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]) (Finset.mem_univ j)
-            simpa [hdn] using this
-          linarith
-        exact (hF_norm_le p.1 p.2).trans hg0
-    · have h0 : F p.1 p.2 = 0 := by
+  have hprod_norm : Summable fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦ ‖F p.1 p.2‖ :=
+    summable_norm_meixnerNeighbors_bound (fun p ↦ F p.1 p.2) g hg_sum hg_nonneg
+      (fun x y hmem ↦ by
         dsimp [F]
-        rw [meixnerHam_eq_zero_of_not_mem_meixnerNeighbors β c hmem, mul_zero, zero_smul]
-      rw [h0, norm_zero]
-      refine add_nonneg (add_nonneg ?_ ?_) ?_
-      · split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]
-      · exact Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]
-      · exact Finset.sum_nonneg fun _ _ ↦ by split_ifs <;> [exact hg_nonneg p.1; exact le_rfl]
+        rw [meixnerHam_eq_zero_of_not_mem_meixnerNeighbors β c hmem, mul_zero, zero_smul])
+      hF_norm_le
   have hprod : Summable (fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦ F p.1 p.2) :=
     Summable.of_norm hprod_norm
   have hrow : ∀ x : Fin n → ℕ, HasSum (fun y ↦ F x y)
@@ -1075,6 +1186,232 @@ theorem hasSum_meixnerFermionHam_comm_create {n : ℕ} {β : ℝ} (hβ : 0 < β)
     hfib_y.unique hprod_y
   rw [← heq_target]
   exact hprod.hasSum.prod_fiberwise hrow
+
+/-- Anticommutation of `fockAnnihilateCLM y` with `meixnerModeCreate m`:
+`c_y (ĉ_m† ψ) = φ_m(y) ψ - ĉ_m† (c_y ψ)`. -/
+theorem fockAnnihilateCLM_meixnerModeCreate {n : ℕ} {β : ℝ} (hβ : 0 < β) {c : Fin n → ℝ}
+    (hc : ∀ i, 0 < c i) (hc_inj : Function.Injective c) (hc_sum : ∑ i, c i < 1)
+    [LinearOrder (Fin n → ℕ)] (y m : Fin n → ℕ) (ψ : FockSpace (Fin n → ℕ)) :
+    fockAnnihilateCLM y (meixnerModeCreate β c hc hc_inj m ψ) =
+      meixnerPhi β c hc hc_inj m y • ψ -
+        meixnerModeCreate β c hc hc_inj m (fockAnnihilateCLM y ψ) := by
+  have hcm : HasSum (fun z : Fin n → ℕ ↦ meixnerPhi β c hc hc_inj m z • fockCreateCLM z ψ)
+      (meixnerModeCreate β c hc hc_inj m ψ) := by
+    refine (hasSum_apply_fock ψ
+      (hasSum_meixnerModeCreate hβ hc hc_inj hc_sum m)).congr_fun fun z ↦ ?_
+    simp
+  have h1 : HasSum (fun z : Fin n → ℕ ↦
+      meixnerPhi β c hc hc_inj m z • fockAnnihilateCLM y (fockCreateCLM z ψ))
+      (fockAnnihilateCLM y (meixnerModeCreate β c hc hc_inj m ψ)) := by
+    refine (hcm.map (fockAnnihilateCLM y) (fockAnnihilateCLM y).continuous).congr_fun fun z ↦ ?_
+    simp
+  have h2 : HasSum (fun z : Fin n → ℕ ↦
+      meixnerPhi β c hc hc_inj m z • fockCreateCLM z (fockAnnihilateCLM y ψ))
+      (meixnerModeCreate β c hc hc_inj m (fockAnnihilateCLM y ψ)) := by
+    refine (hasSum_apply_fock (fockAnnihilateCLM y ψ)
+      (hasSum_meixnerModeCreate hβ hc hc_inj hc_sum m)).congr_fun fun z ↦ ?_
+    simp
+  have hsum : HasSum (fun z : Fin n → ℕ ↦
+      if y = z then meixnerPhi β c hc hc_inj m z • ψ else 0)
+      (fockAnnihilateCLM y (meixnerModeCreate β c hc hc_inj m ψ) +
+        meixnerModeCreate β c hc hc_inj m (fockAnnihilateCLM y ψ)) := by
+    refine (h1.add h2).congr_fun fun z ↦ ?_
+    rw [← smul_add, fockCLM_anticomm_create_annihilate_pi]
+    split_ifs <;> simp
+  have hite : HasSum (fun z : Fin n → ℕ ↦
+      if y = z then meixnerPhi β c hc hc_inj m z • ψ else 0)
+      (meixnerPhi β c hc hc_inj m y • ψ) := by
+    refine (hasSum_ite_eq y (meixnerPhi β c hc hc_inj m y • ψ)).congr_fun fun z ↦ ?_
+    by_cases hyz : y = z
+    · subst hyz; simp
+    · simp [hyz, Ne.symm hyz]
+  exact eq_sub_of_add_eq (hsum.unique hite)
+
+private lemma fockCreateCLM_meixnerModeCreate_anticomm {n : ℕ} {β : ℝ} (hβ : 0 < β)
+    {c : Fin n → ℝ} (hc : ∀ i, 0 < c i) (hc_inj : Function.Injective c) (hc_sum : ∑ i, c i < 1)
+    [LinearOrder (Fin n → ℕ)] (x m : Fin n → ℕ) (ψ : FockSpace (Fin n → ℕ)) :
+    fockCreateCLM x (meixnerModeCreate β c hc hc_inj m ψ) =
+      -(meixnerModeCreate β c hc hc_inj m (fockCreateCLM x ψ)) := by
+  have h1 : HasSum (fun z : Fin n → ℕ ↦
+      meixnerPhi β c hc hc_inj m z • fockCreateCLM x (fockCreateCLM z ψ))
+      (fockCreateCLM x (meixnerModeCreate β c hc hc_inj m ψ)) := by
+    have hcm : HasSum (fun z : Fin n → ℕ ↦ meixnerPhi β c hc hc_inj m z • fockCreateCLM z ψ)
+        (meixnerModeCreate β c hc hc_inj m ψ) := by
+      refine (hasSum_apply_fock ψ
+        (hasSum_meixnerModeCreate hβ hc hc_inj hc_sum m)).congr_fun fun z ↦ ?_
+      simp
+    refine (hcm.map (fockCreateCLM x) (fockCreateCLM x).continuous).congr_fun fun z ↦ ?_
+    simp
+  have h2 : HasSum (fun z : Fin n → ℕ ↦
+      meixnerPhi β c hc hc_inj m z • fockCreateCLM z (fockCreateCLM x ψ))
+      (meixnerModeCreate β c hc hc_inj m (fockCreateCLM x ψ)) := by
+    refine (hasSum_apply_fock (fockCreateCLM x ψ)
+      (hasSum_meixnerModeCreate hβ hc hc_inj hc_sum m)).congr_fun fun z ↦ ?_
+    simp
+  have hzero : HasSum (fun _ : Fin n → ℕ ↦ (0 : FockSpace (Fin n → ℕ)))
+      (fockCreateCLM x (meixnerModeCreate β c hc hc_inj m ψ) +
+        meixnerModeCreate β c hc hc_inj m (fockCreateCLM x ψ)) := by
+    refine (h1.add h2).congr_fun fun z ↦ ?_
+    rw [← smul_add, fockCLM_anticomm_create_pi, smul_zero]
+  exact eq_neg_of_add_eq_zero_left (hzero.unique hasSum_zero)
+
+/-- Convergence of the position-space Meixner Hamiltonian series on `ĉ_m† ψ` for any
+`ψ ∈ fockCore (Fin n → ℕ)`, evaluating explicitly to `ĉ_m† (H_f ψ) + E(m) • ĉ_m† ψ`. -/
+theorem hasSum_meixnerFermionHamApply_modeCreate {n : ℕ} {β : ℝ} (hβ : 0 < β)
+    {c : Fin n → ℝ} (hc : ∀ i, 0 < c i) (hc_inj : Function.Injective c)
+    (hc_sum : ∑ i, c i < 1) [LinearOrder (Fin n → ℕ)] (m : Fin n → ℕ)
+    (ψ : fockCore (Fin n → ℕ)) :
+    HasSum (fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦
+        meixnerHam β c p.1 p.2 •
+          fockCreateCLM p.1
+            (fockAnnihilateCLM p.2 (meixnerModeCreate β c hc hc_inj m ψ.1)))
+      (meixnerModeCreate β c hc hc_inj m (meixnerFermionHam β c ψ).1 +
+        meixnerEnergy hc hc_inj m • meixnerModeCreate β c hc hc_inj m ψ.1) := by
+  let A : (Fin n → ℕ) × (Fin n → ℕ) → FockSpace (Fin n → ℕ) := fun p ↦
+    (meixnerHam β c p.1 p.2 * meixnerPhi β c hc hc_inj m p.2) • fockCreateCLM p.1 ψ.1
+  let B : (Fin n → ℕ) × (Fin n → ℕ) → FockSpace (Fin n → ℕ) := fun p ↦
+    meixnerHam β c p.1 p.2 •
+      fockCreateCLM p.1 (meixnerModeCreate β c hc hc_inj m (fockAnnihilateCLM p.2 ψ.1))
+  obtain ⟨C, hC, hH_le⟩ := abs_meixnerHam_le (n := n) hβ hc
+  let g : (Fin n → ℕ) → ℝ := fun y ↦
+    (C * ‖ψ.1‖) * ((1 + ∑ i, (y i : ℝ)) ^ 1 * |meixnerPhi β c hc hc_inj m y|)
+  have hg_sum : Summable g :=
+    (summable_abs_one_add_sum_pow_mul_meixnerPhi_row hβ hc hc_inj hc_sum m 1).mul_left
+      (C * ‖ψ.1‖)
+  have hg_nonneg : ∀ y, 0 ≤ g y := fun y ↦ by
+    dsimp [g]
+    have hsum_nn : 0 ≤ ∑ i, (y i : ℝ) := Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+    positivity
+  have hA_norm_le : ∀ x y, ‖A (x, y)‖ ≤ g y := fun x y ↦ by
+    dsimp [A, g]
+    rw [norm_smul, Real.norm_eq_abs, abs_mul, pow_one]
+    have hcreate : ‖fockCreateCLM x ψ.1‖ ≤ ‖ψ.1‖ := by
+      simpa using (fockCreateCLM x).le_opNorm ψ.1 |>.trans
+        (mul_le_of_le_one_left (norm_nonneg ψ.1) (norm_fockCreateCLM_le x))
+    have hHxy : |meixnerHam β c x y| ≤ C * (1 + ∑ i, (y i : ℝ)) := by
+      rw [meixnerHam_symm]; exact hH_le y x
+    calc
+      |meixnerHam β c x y| * |meixnerPhi β c hc hc_inj m y| * ‖fockCreateCLM x ψ.1‖
+        ≤ (C * (1 + ∑ i, (y i : ℝ))) * |meixnerPhi β c hc hc_inj m y| * ‖ψ.1‖ :=
+          mul_le_mul (mul_le_mul_of_nonneg_right hHxy (abs_nonneg _)) hcreate
+            (norm_nonneg _) (by positivity)
+      _ = (C * ‖ψ.1‖) * ((1 + ∑ i, (y i : ℝ)) * |meixnerPhi β c hc hc_inj m y|) := by ring
+  have hA_norm_sum : Summable fun p : (Fin n → ℕ) × (Fin n → ℕ) ↦ ‖A p‖ :=
+    (Equiv.summable_iff (Equiv.prodComm (Fin n → ℕ) (Fin n → ℕ))).1
+      (summable_norm_meixnerNeighbors_bound (fun p ↦ A (p.2, p.1)) g hg_sum hg_nonneg
+        (fun y x hmem ↦ by
+          dsimp [A]
+          rw [meixnerHam_eq_zero_of_not_mem_meixnerNeighbors β c hmem, zero_mul, zero_smul])
+        fun y x ↦ hA_norm_le x y)
+  have hA_prod : Summable A := Summable.of_norm hA_norm_sum
+  have hA_row : ∀ x : Fin n → ℕ, HasSum (fun y ↦ A (x, y))
+      ((meixnerEnergy hc hc_inj m * meixnerPhi β c hc hc_inj m x) • fockCreateCLM x ψ.1) := by
+    intro x
+    have hfin : HasSum (fun y ↦ A (x, y)) (∑ y ∈ meixnerNeighbors x, A (x, y)) := by
+      refine hasSum_sum_of_ne_finset_zero fun y hy ↦ ?_
+      dsimp [A]
+      rw [meixnerHam_eq_zero_of_snd_not_mem_meixnerNeighbors β c hy, zero_mul, zero_smul]
+    have hval : ∑ y ∈ meixnerNeighbors x, A (x, y) =
+        (meixnerEnergy hc hc_inj m * meixnerPhi β c hc hc_inj m x) • fockCreateCLM x ψ.1 := by
+      dsimp [A]
+      rw [← Finset.sum_smul, meixnerHam_phi_eig_finset hβ hc hc_inj x m]
+    rwa [hval] at hfin
+  have hA_x : HasSum (fun x : Fin n → ℕ ↦
+      (meixnerEnergy hc hc_inj m * meixnerPhi β c hc hc_inj m x) • fockCreateCLM x ψ.1)
+      (meixnerEnergy hc hc_inj m • meixnerModeCreate β c hc hc_inj m ψ.1) := by
+    have hc_x : HasSum (fun x : Fin n → ℕ ↦
+        meixnerPhi β c hc hc_inj m x • fockCreateCLM x ψ.1)
+        (meixnerModeCreate β c hc hc_inj m ψ.1) := by
+      refine (hasSum_apply_fock ψ.1
+        (hasSum_meixnerModeCreate hβ hc hc_inj hc_sum m)).congr_fun fun x ↦ ?_
+      simp
+    exact (hasSum_smul_fock (meixnerEnergy hc hc_inj m) hc_x).congr_fun fun x ↦ by
+      rw [smul_smul]
+  have hA_hasSum : HasSum A
+      (meixnerEnergy hc hc_inj m • meixnerModeCreate β c hc hc_inj m ψ.1) := by
+    have hfib := hA_prod.hasSum.prod_fiberwise hA_row
+    rw [← hfib.unique hA_x]
+    exact hA_prod.hasSum
+  have hB_hasSum : HasSum B
+      (-(meixnerModeCreate β c hc hc_inj m (meixnerFermionHam β c ψ).1)) := by
+    obtain ⟨S, hS⟩ := exists_finset_fockAnnihilate_eq_zero ψ.2
+    let P : Finset ((Fin n → ℕ) × (Fin n → ℕ)) := (S.biUnion meixnerNeighbors) ×ˢ S
+    have hB_zero : ∀ p ∉ P, B p = 0 := by
+      intro p hp
+      dsimp [B]
+      by_cases hp2 : p.2 ∈ S
+      · have hp1 : p.1 ∉ meixnerNeighbors p.2 := fun h ↦
+          hp (Finset.mem_product.2 ⟨Finset.mem_biUnion.2 ⟨p.2, hp2, h⟩, hp2⟩)
+        rw [meixnerHam_eq_zero_of_not_mem_meixnerNeighbors β c hp1, zero_smul]
+      · rw [hS p.2 hp2, map_zero, map_zero, smul_zero]
+    have hB_sum : ∑ p ∈ P, B p =
+        -(meixnerModeCreate β c hc hc_inj m (meixnerFermionHam β c ψ).1) := by
+      have hH_sum := (meixnerFermionHamApply_eq_finset_sum β c ψ.1 S hS).tsum_eq
+      rw [meixnerFermionHam_def, meixnerFermionHamApply_def, hH_sum, map_sum,
+        ← Finset.sum_neg_distrib]
+      dsimp [P, B]
+      rw [Finset.sum_product_right]
+      refine Finset.sum_congr rfl fun y hy ↦ ?_
+      have hsub : (∑ x ∈ S.biUnion meixnerNeighbors,
+          meixnerHam β c x y •
+            fockCreateCLM x (meixnerModeCreate β c hc hc_inj m (fockAnnihilateCLM y ψ.1))) =
+          ∑ x ∈ meixnerNeighbors y,
+            meixnerHam β c x y •
+              fockCreateCLM x (meixnerModeCreate β c hc hc_inj m (fockAnnihilateCLM y ψ.1)) := by
+        symm
+        refine Finset.sum_subset (Finset.subset_biUnion_of_mem meixnerNeighbors hy)
+          fun x _ hx ↦ ?_
+        rw [meixnerHam_eq_zero_of_not_mem_meixnerNeighbors β c hx, zero_smul]
+      rw [hsub, map_sum, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun x _ ↦ ?_
+      rw [fockCreateCLM_meixnerModeCreate_anticomm hβ hc hc_inj hc_sum, map_smul, smul_neg]
+    rw [← hB_sum]
+    exact hasSum_sum_of_ne_finset_zero hB_zero
+  have hsub := hA_hasSum.sub hB_hasSum
+  have htarget : meixnerEnergy hc hc_inj m • meixnerModeCreate β c hc hc_inj m ψ.1 -
+      -(meixnerModeCreate β c hc hc_inj m (meixnerFermionHam β c ψ).1) =
+      meixnerModeCreate β c hc hc_inj m (meixnerFermionHam β c ψ).1 +
+        meixnerEnergy hc hc_inj m • meixnerModeCreate β c hc hc_inj m ψ.1 := by
+    rw [sub_neg_eq_add, add_comm]
+  rw [htarget] at hsub
+  refine hsub.congr_fun fun p ↦ ?_
+  dsimp [A, B]
+  rw [fockAnnihilateCLM_meixnerModeCreate hβ hc hc_inj hc_sum, map_sub, map_smul, smul_sub,
+    smul_smul]
+
+/-- Momentum-space creators `ĉ_m†` map `fockCore (Fin n → ℕ)` into the unbounded Hamiltonian
+domain `meixnerFermionHamDomain β c`. -/
+theorem meixnerModeCreate_mem_meixnerFermionHamDomain {n : ℕ} {β : ℝ} (hβ : 0 < β)
+    {c : Fin n → ℝ} (hc : ∀ i, 0 < c i) (hc_inj : Function.Injective c)
+    (hc_sum : ∑ i, c i < 1) [LinearOrder (Fin n → ℕ)] (m : Fin n → ℕ)
+    {ψ : FockSpace (Fin n → ℕ)} (hψ : ψ ∈ fockCore (Fin n → ℕ)) :
+    meixnerModeCreate β c hc hc_inj m ψ ∈ meixnerFermionHamDomain β c :=
+  (hasSum_meixnerFermionHamApply_modeCreate hβ hc hc_inj hc_sum m ⟨ψ, hψ⟩).summable
+
+/-- Exact strong creation commutator `[H_f, ĉ_m†] ψ = E(m) ĉ_m† ψ` on `fockCore (Fin n → ℕ)`
+via `meixnerFermionHamApply`. -/
+theorem meixnerFermionHamApply_comm_create {n : ℕ} {β : ℝ} (hβ : 0 < β) {c : Fin n → ℝ}
+    (hc : ∀ i, 0 < c i) (hc_inj : Function.Injective c) (hc_sum : ∑ i, c i < 1)
+    [LinearOrder (Fin n → ℕ)] (m : Fin n → ℕ) (ψ : fockCore (Fin n → ℕ)) :
+    meixnerFermionHamApply β c (meixnerModeCreate β c hc hc_inj m ψ.1) -
+        meixnerModeCreate β c hc hc_inj m (meixnerFermionHamApply β c ψ.1) =
+      meixnerEnergy hc hc_inj m • meixnerModeCreate β c hc hc_inj m ψ.1 := by
+  have h := hasSum_meixnerFermionHamApply_modeCreate hβ hc hc_inj hc_sum m ψ
+  rw [meixnerFermionHamApply_def, h.tsum_eq, ← meixnerFermionHam_def]
+  exact add_sub_cancel_left _ _
+
+/-- Exact strong creation commutator `[H_f, ĉ_m†] ψ = E(m) ĉ_m† ψ` on `fockCore (Fin n → ℕ)`
+for the unbounded `LinearPMap` operator `meixnerFermionHamPMap`. -/
+theorem meixnerFermionHamPMap_comm_create {n : ℕ} {β : ℝ} (hβ : 0 < β) {c : Fin n → ℝ}
+    (hc : ∀ i, 0 < c i) (hc_inj : Function.Injective c) (hc_sum : ∑ i, c i < 1)
+    [LinearOrder (Fin n → ℕ)] (m : Fin n → ℕ) (ψ : fockCore (Fin n → ℕ)) :
+    meixnerFermionHamPMap β c
+          ⟨meixnerModeCreate β c hc hc_inj m ψ.1,
+            meixnerModeCreate_mem_meixnerFermionHamDomain hβ hc hc_inj hc_sum m ψ.2⟩ -
+        meixnerModeCreate β c hc hc_inj m
+          (meixnerFermionHamPMap β c ⟨ψ.1, fockCore_le_meixnerFermionHamDomain β c ψ.2⟩) =
+      meixnerEnergy hc hc_inj m • meixnerModeCreate β c hc hc_inj m ψ.1 :=
+  meixnerFermionHamApply_comm_create hβ hc hc_inj hc_sum m ψ
 
 /-! ### 5. Energy Positivity and Non-Vacuity Witness -/
 

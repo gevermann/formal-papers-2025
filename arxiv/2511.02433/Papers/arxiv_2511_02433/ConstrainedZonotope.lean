@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan S. Mihai, Florin Stoican, Martin
    Monnigmann, Bogdan D. Ciubotaru, "Explicit MPC for the constrained zonotope case with
-   low-rank matrix updates", arXiv:2511.02433 (v1), https://arxiv.org/abs/2511.02433. Original
+   low-rank matrix updates", arXiv:2511.02433 (v2), https://arxiv.org/abs/2511.02433. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,21 +24,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Condensed MPC Rollout, Quadratic Cost, and Lifted Constrained Zonotope mpQP
 
-Formalization of Section 3 (`sec:CZEMPC`, Equations (7)–(16), Lemma 5, and Erratum 1) and
-Section 6 (`sec:simulation`, Equation (36) benchmark dynamics and feasibility) of Mihai, Stoican,
+Formalization of Section 3 (Equations (9)–(26), Lemma 3.1) and
+Section 6 (Equation (71) benchmark dynamics and feasibility) of Mihai, Stoican,
 Mönnigmann, and Ciubotaru, "Explicit MPC for the constrained zonotope case with low-rank matrix
-updates" (`arXiv:2511.02433v1`), strictly inside `namespace Papers.arxiv_2511_02433`, under
+updates" (`arXiv:2511.02433v2`), strictly inside `namespace Papers.arxiv_2511_02433`, under
 standard Lean axioms.
 
 ## Formalization Notes
 
-- In `arXiv:2511.02433v1` (`main.tex`, Equation (15), line 286), $\theta_{2,\mathcal{D}}$ is
-  printed as
+- In `arXiv:2511.02433v2` (`main.tex`, Equations (18b) and (19), lines 619–629),
+  $\theta_{2,\mathcal{D}}$ is printed as
   $[\tilde{A}_{[0:N]}^\top \; \mathbf{0}^\top]^\top$, flipping the sign of $x_0$ in
-  $F_{\mathcal{D}} \xi - \theta_{1,\mathcal{D}} - \theta_{2,\mathcal{D}} x_0 = 0$ relative to line
-  295. `czTheta2D` uses $[-\tilde{A}_{[0:N]}^\top \; \mathbf{0}^\top]^\top$, while
-  `czTheta2DPrinted` preserves the printed matrix and
-  `czTheta2DPrinted_sign_erratum_counterexample` refutes it.
+  $F_{\mathcal{D}} \xi - \theta_{1,\mathcal{D}} - \theta_{2,\mathcal{D}} x_0 = 0$ relative to
+  Equation (26) (`main.tex:644`). `czTheta2D` uses
+  $[-\tilde{A}_{[0:N]}^\top \; \mathbf{0}^\top]^\top$, while `czTheta2DPrinted` preserves the
+  printed matrix and `czTheta2DPrinted_sign_erratum_counterexample` refutes it.
 -/
 
 public section
@@ -363,7 +363,8 @@ private lemma quadForm_affine_expand {α β γ : Type*} [Fintype α] [Fintype β
     dotProduct_mulVec_mul_mulVec, dotProduct_mulVec_mul_mulVec, dotProduct_mulVec_mul_mulVec]
   ring
 
-/-- Exact decomposition of `mpcCost` into `mpqpObj` plus `mpcCostConst` (Equations (8a)–(9a)). -/
+/-- Exact decomposition of `mpcCost` into `mpqpObj` plus `mpcCostConst`
+(Equations (10a)–(11a)). -/
 theorem mpcCost_eq_mpqpObj_add_const {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
     (N : ℕ) (Ad : Matrix n n ℝ) (Bd : Matrix n m ℝ) {Q S : Matrix n n ℝ} {R : Matrix m m ℝ}
     (hQ : Q.IsSymm) (hS : S.IsSymm) (hR : R.IsSymm) (x₀ : n → ℝ) (u : Fin N × m → ℝ) :
@@ -402,7 +403,7 @@ theorem isMinOn_mpcCost_iff_isMinOn_mpqpObj {n m : Type*} [Fintype n] [Decidable
 
 end KroneckerAndMPCCost
 
-/-! ### Kronecker-stacked zonotopes and lifted CZ-mpQP reformulation (Lemma 5) -/
+/-! ### Kronecker-stacked zonotopes and lifted CZ-mpQP reformulation (Lemma 3.1) -/
 
 section CZMPCReformulation
 
@@ -411,7 +412,7 @@ private lemma toLp_add_toLp_eq_toLp_iff {ι : Type*} (a b c : ι → ℝ) :
   rw [PiLp.ext_iff, funext_iff]; rfl
 
 /-- Stagewise membership characterization for Kronecker-stacked centered zonotopes
-$\langle \mathbf{1}_N \otimes c, I_N \otimes G \rangle$ (Equations (13a)–(13b)). -/
+$\langle \mathbf{1}_N \otimes c, I_N \otimes G \rangle$ (Equations (15)–(16)). -/
 theorem mem_centeredZonotope_kron {N : ℕ} {k g : Type*} [Fintype g]
     {c : k → ℝ} {G : Matrix k g ℝ} {v : Fin N × k → ℝ} :
     WithLp.toLp 2 v ∈
@@ -625,7 +626,7 @@ private lemma czConMatD_sub_eq_zero_iff (ξU : Fin N × gU → ℝ) (ξX : Fin N
       simp only [Sum.elim_inl, Sum.elim_inr, Pi.sub_apply, Pi.neg_apply, Pi.zero_apply]; linarith
     · simp [congr_fun he k]
 
-/-- **Lemma 5 (Feasibility equivalence)**: $\mathbf{u} \in \mathrm{czMpcFeasibleSet}$ iff
+/-- **Lemma 3.1 (Feasibility equivalence)**: $\mathbf{u} \in \mathrm{czMpcFeasibleSet}$ iff
 $\mathbf{u} = c_{\mathcal{D}} + G_{\mathcal{D}} \xi$ for some $\xi \in [-1, 1]^{\bar{D}}$ with
 $F_{\mathcal{D}} \xi - \theta_{1,\mathcal{D}} - \theta_{2,\mathcal{D}} x_0 = 0$. -/
 theorem mem_czMpcFeasibleSet_iff
@@ -667,7 +668,7 @@ section LiftedObjective
 variable {n m gU gX gT : Type*} [Fintype n] [Fintype m] [Fintype gU] [Fintype gX] [Fintype gT]
 
 /-- Lifted generator-space QP objective corresponding to substituting
-$\mathbf{u} = c_{\mathcal{D}} + G_{\mathcal{D}} \xi$ into `mpqpObj` (Equation (14a)). -/
+$\mathbf{u} = c_{\mathcal{D}} + G_{\mathcal{D}} \xi$ into `mpqpObj` (Equation (18a)). -/
 noncomputable def czLiftedObj (N : ℕ) (Qtilde : Matrix (Fin N × m) (Fin N × m) ℝ)
     (Htilde : Matrix n (Fin N × m) ℝ) (cU : m → ℝ) (GU : Matrix m gU ℝ) (x₀ : n → ℝ)
     (ξ : czGenIdx N gU gX gT → ℝ) : ℝ :=
@@ -752,7 +753,7 @@ section FintypeEquiv
 
 variable [Fintype gU] [Fintype gX] [Fintype gT]
 
-/-- **Lemma 5 (Global optimality equivalence)**: $\mathbf{u}^\star$ minimizes `mpqpObj` over
+/-- **Lemma 3.1 (Global optimality equivalence)**: $\mathbf{u}^\star$ minimizes `mpqpObj` over
 `czMpcFeasibleSet` iff $\mathbf{u}^\star = c_{\mathcal{D}} + G_{\mathcal{D}} \xi^\star$ for a
 minimizer $\xi^\star$ of `czLiftedObj` over `czLiftedFeasibleSet`. -/
 theorem isMinOn_mpqpObj_iff_exists_czGenerator {N : ℕ} {Ad : Matrix n n ℝ} {Bd : Matrix n m ℝ}
@@ -857,10 +858,11 @@ theorem isMinOn_mpqpObj_iff_exists_isQPPrimalOpt
 end FintypeEquiv
 end LiftedQPAndEquivalence
 
-/-- **Erratum 1 counterexample**: refutes the printed $\theta_{2,\mathcal{D}}^{\mathrm{printed}} =
-[\tilde{A}_{[0:N]}^\top \; 0]^\top$ on a non-degenerate $N = 1, n = 1, m = 1$ LTI system
-satisfying $Q \succeq 0$, $S \succ 0$, $R \succ 0$, $\mathcal{X} = [0, 2]$, $\mathcal{U} =
-[-1, 1]$, and $\mathcal{T} = [-2, 2]$ at $x_0 = 2 \in \mathcal{X}$. -/
+/-- **Sign discrepancy counterexample (Equations (18b) and (19))**: refutes the printed
+$\theta_{2,\mathcal{D}}^{\mathrm{printed}} = [\tilde{A}_{[0:N]}^\top \; 0]^\top$ on a
+non-degenerate $N = 1, n = 1, m = 1$ LTI system satisfying $Q \succeq 0$, $S \succ 0$, $R \succ 0$,
+$\mathcal{X} = [0, 2]$, $\mathcal{U} = [-1, 1]$, and $\mathcal{T} = [-2, 2]$ at
+$x_0 = 2 \in \mathcal{X}$. -/
 theorem czTheta2DPrinted_sign_erratum_counterexample :
     ∃ (Ad Q S : Matrix (Fin 1) (Fin 1) ℝ) (Bd R : Matrix (Fin 1) (Fin 1) ℝ)
       (cU : Fin 1 → ℝ) (GU : Matrix (Fin 1) (Fin 1) ℝ)
@@ -923,12 +925,12 @@ theorem czTheta2DPrinted_sign_erratum_counterexample :
 
 end CZMPCReformulation
 
-/-! ### Benchmark four-state two-input LTI system (Section 6, Equation (36)) -/
+/-! ### Benchmark four-state two-input LTI system (Section 6, Equation (71)) -/
 
 section SimulationBenchmark
 
 /-- State transition matrix $A \in \mathbb{R}^{4 \times 4}$ of the benchmark LTI system
-(Equation (36)). -/
+(Equation (71)). -/
 noncomputable def simMatrixA : Matrix (Fin 4) (Fin 4) ℝ :=
   !![84 / 100, 2 / 100, 0, -2 / 100; 1 / 100, 88 / 100, -3 / 100, -2 / 100;
      4 / 100, -8 / 100, 86 / 100, -2 / 100; -9 / 100, -2 / 100, -2 / 100, 88 / 100]
@@ -940,7 +942,7 @@ theorem simMatrixA_def : simMatrixA =
       ![4 / 100, -8 / 100, 86 / 100, -2 / 100],
       ![-9 / 100, -2 / 100, -2 / 100, 88 / 100]] i j := by rfl
 
-/-- Input matrix $B \in \mathbb{R}^{4 \times 2}$ of the benchmark LTI system (Equation (36)). -/
+/-- Input matrix $B \in \mathbb{R}^{4 \times 2}$ of the benchmark LTI system (Equation (71)). -/
 noncomputable def simMatrixB : Matrix (Fin 4) (Fin 2) ℝ :=
   !![-10 / 100, 3 / 100; -7 / 100, -7 / 100; -27 / 100, 13 / 100; 1 / 100, 0]
 theorem simMatrixB_def : simMatrixB =
@@ -1040,5 +1042,13 @@ theorem zero_mem_simBenchmark_czLiftedFeasibleSet (N : ℕ) :
   · rw [← mem_unitBox_iff_hypercubeMatrix_mulVec_sub_one_le_zero]; exact Convex.zero_mem_unitBox _
 
 end SimulationBenchmark
+
+attribute [nolint defsWithUnderscore]
+  mpcStateMatrixStage mpcStateMatrixTerminal mpcInputMatrixStage mpcInputMatrixTerminal
+  mpcStateMatrixFull mpcInputMatrixFull kronOnesVec kronIdMat mpcCost mpcCondensedQ
+  mpcCondensedH mpcCostConst mpqpObj czGenIdx czEqIdx czCenterD czGenD czConMatD
+  czTheta1D czTheta2D czTheta2DPrinted czMpcFeasibleSet czLiftedFeasibleSet czLiftedObj
+  czLiftedQPMatrix czLiftedQPRHS simMatrixA simMatrixB simQ simS simR simStateZono
+  simInputZono
 
 end Papers.arxiv_2511_02433

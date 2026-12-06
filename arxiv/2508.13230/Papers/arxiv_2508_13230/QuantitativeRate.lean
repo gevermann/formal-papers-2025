@@ -10,10 +10,10 @@ module
    implied. See README.md. -/
 
 public import Papers.arxiv_2508_13230.RadialViscousSolution
-public import Papers.arxiv_2508_13230.ViscosityComparison
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2508_13230.ViscosityComparison
 
 /-!
 # Quantitative Convergence Rate and Source-Statement Counterexamples
@@ -48,7 +48,7 @@ sharpness and source-statement counterexamples.
 
 Corresponds to `main.tex` (`arXiv:2508.13230v1`, Section 4 lines
 400–520):
-* `\label{thm:rateconvergence}` and Section 4 closing remark:
+* Theorem 4.1 (`main.tex:402-408`) and Section 4 closing remark (`main.tex:518-520`):
   `exists_neg_radialViscousDeriv_sub_le`,
   `exists_radialViscousSol_sub_radialLimitSol_le_linear`,
   `exists_viscousEikonalSol_sub_limitEikonalSol_le_linear`,
@@ -61,7 +61,7 @@ Corresponds to `main.tex` (`arXiv:2508.13230v1`, Section 4 lines
 
 ## Formalization notes
 
-In `arXiv:2508.13230v1`, `\label{thm:rateconvergence}` (Section 4, lines 402–408) states the bound
+In `arXiv:2508.13230v1`, Theorem 4.1 (Section 4, `main.tex:402-408`) states the bound
 `|u^ε(r) - u(r)| ≤ C ε |log ε| (1 - r - log r)` for `C > 0` independent of `ε, r ∈ (0, 1]`. Because
 `log 1 = 0` and `|log ε| → 0` as `ε → 1⁻`, the right-hand side vanishes at `ε = 1` and becomes
 arbitrarily small near `ε = 1`, whereas for `V ≡ 1` one has `u^1(1/2) ≤ 3/8 < 1/2 = u(1/2)`. The

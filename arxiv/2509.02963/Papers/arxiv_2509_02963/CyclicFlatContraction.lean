@@ -53,43 +53,42 @@ and a realizable non-cyclic-flat witness for Remark 4.11.
 ## Source correspondence
 
 Corresponds to `260213.tex` (Section 4.2, ll. 806–905):
-- `\label{Lemma. Defect of a contraction by a cyclic flat}` (Lemma 4.7, l. 816):
+- Lemma 4.7 (`260213.tex`, l. 816):
   `IsCyclicFlat.contract_defect_eq_defect_union`, `contract_defect_sdiff_eq`,
   `lemma_4_7_counterexample`.
-- `\label{Lemma. Contraction of a cyclic flat is cyclic flat}` (Lemma 4.8, l. 821):
+- Lemma 4.8 (`260213.tex`, l. 821):
   `IsCyclicFlat.contract_isCyclic_sdiff`, `IsCyclicFlat.contract_isCyclicFlat_sdiff_of_subset`,
   `IsCyclicFlat.contract_isCyclicFlat_closure_sdiff`, `IsCyclicFlat.contractCyclicFlatOrderIso`,
   `IsCyclicFlat.contract_rk_sdiff_eq_contract_inducedMatroid_rk`,
   `IsCyclicFlat.contract_rk_eq_contract_inducedMatroid_rk_of_cyclicFlat`,
   `lemma_4_8_counterexample`.
-- `\label{Proposition. Formula for the maximal cyclic in a contraction}` (Proposition 4.9, l. 846):
+- Proposition 4.9 (`260213.tex`, l. 846):
   `IsCyclicFlat.contract_cyclicCore_eq`, `IsCyclicFlat.contract_inducedMatroid_cyclicCore_eq`.
-- `\label{Theorem. Contraction by a cyclic flat}` (Theorem 4.10, l. 863):
+- Theorem 4.10 (`260213.tex`, l. 863):
   `IsCyclicFlat.contract_inducedMatroid_rk`, `IsCyclicFlat.contract_inducedMatroid`.
-- Remark 4.11 (non-cyclic flats, l. 889):
+- Remark 4.11 (non-cyclic flats, `260213.tex`, l. 889):
   `remark_4_11_non_cyclic_flat_witness`.
-- `\label{Corollary. Contraction by maximal cyclic is independent}` (Corollary 4.12, l. 894):
+- Corollary 4.12 (`260213.tex`, l. 894):
   `IsCyclicFlat.contract_restrict_cyclicCore`, `inducedMatroid_contract_cyclicCore_eq_freeOn`.
 
 ## Formalization Notes
 
 Two statement refinements in Section 4.2 of the compiled source are accompanied by sharp repaired
 theorems and realizable subspace counterexamples over `ℚ`:
-1. In `\label{Lemma. Defect of a contraction by a cyclic flat}` (Lemma 4.7, l. 816), the stated
-   formula `δ_F(I) = δ(I) - δ(F)` omits the union with `F`; the exact identity for `I ⊆ P.E \ F` is
+1. In Lemma 4.7 (`260213.tex`, l. 816), the stated formula `δ_F(I) = δ(I) - δ(F)` omits the union
+   with `F`; the exact identity for `I ⊆ P.E \ F` is
    `(P.contract F).defect I = P.defect (I ∪ F) - P.defect F` (`lemma_4_7_counterexample`).
-2. In `\label{Lemma. Contraction of a cyclic flat is cyclic flat}` (Lemma 4.8, l. 821), contracting
-   a cyclic flat `Z` by a cyclic flat `F` yields a cyclic flat `Z \ F` of `P.contract F` when
-   `F ⊆ Z`, and more generally `P.inducedMatroid.closure (Z ∪ F) \ F` for arbitrary cyclic flats
-   `Z, F`, whereas `Z \ F` need not be flat in `(P.contract F).inducedMatroid` when `F ⊈ Z`
-   (`lemma_4_8_counterexample`).
+2. In Lemma 4.8 (`260213.tex`, l. 821), contracting a cyclic flat `Z` by a cyclic flat `F` yields
+   a cyclic flat `Z \ F` of `P.contract F` when `F ⊆ Z`, and more generally
+   `P.inducedMatroid.closure (Z ∪ F) \ F` for arbitrary cyclic flats `Z, F`, whereas `Z \ F` need
+   not be flat in `(P.contract F).inducedMatroid` when `F ⊈ Z` (`lemma_4_8_counterexample`).
 In addition, `remark_4_11_non_cyclic_flat_witness` confirms Remark 4.11 (l. 889) by exhibiting a
 non-cyclic flat `F` for which `(P.contract F).inducedMatroid ≠ P.inducedMatroid ／ F`.
 -/
 
 namespace Papers.arxiv_2509_02963
 
-@[expose] public section
+public section
 
 open Set Function Polymatroid
 open scoped Matroid
@@ -346,7 +345,7 @@ theorem IsCyclicFlat.contract_isCyclicFlat_closure_sdiff {F Z : Set α}
 
 /-- Order isomorphism between the bundled cyclic flats of `(P.contract F).inducedMatroid` and the
 bundled cyclic flats of `P.inducedMatroid` containing `F`. -/
-noncomputable def IsCyclicFlat.contractCyclicFlatOrderIso {F : Set α}
+@[expose] noncomputable def IsCyclicFlat.contractCyclicFlatOrderIso {F : Set α}
     (hF : P.inducedMatroid.IsCyclicFlat F) :
     (P.contract F).inducedMatroid.CyclicFlat ≃o
       {Z : P.inducedMatroid.CyclicFlat // F ⊆ (Z : Set α)} where

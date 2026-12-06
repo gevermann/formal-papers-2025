@@ -24,20 +24,20 @@ import Mathlib.Topology.MetricSpace.Pseudo.Pi
 /-!
 # Semi-Explicit Numerical Scheme, Kernel `L¹` Bounds, and Well-Posedness
 
-Formalizes Section 3.1, Lemma 3, Remarks 4, 5, and 7, and Section 4.1 of `arXiv:2501.18428`
+Formalizes Section 3.1, Lemma 3, Remarks 5, 6, and 8, and Section 4.1 of `arXiv:2501.18428`
 under standard Lean axioms:
 
 1. Mesh/scheme definitions: `gridDt`, `gridDx`, `gridTime`, `gridPoint`, `discreteGrad`
-   (`\label{def.dis.grad}`), `posPart`/`negPart`, `sigmaGrid`, `discreteVelocity`
-   (`\label{h(x)}`), `schemeIC` (`\label{schemeIC}`), `schemeStepEq`
-   (`\label{numerical compacted scheme}`), `IsSchemeSolution`, `discreteTV` (`\label{TVestim}`),
-   `linftyAlpha`, `SatisfiesCFLTime`, `SatisfiesCFLRatio` (`\label{delta t}`,
-   `\label{delta t over delta x}`), and `alternativeModifiedCellAvg` / `alternativeSigmaGrid`
-   (`\label{def.alternative}`).
-2. Lemma 3 (`\label{kpdelta less than k}`, `\label{normKPM}`, `\label{Normcesaro}`) and Remark 7
-   (`\label{rem.alter1}`): `integral_norm_modifiedPeriodicKernel_le`, `sum_fejerKernel_gridPoint`,
-   `sum_abs_sigmaGrid_le`, `abs_discreteVelocity_le`, and `sum_abs_alternativeSigmaGrid_le`.
-3. Section 4.1 (`\label{sec.wellpos}`) & Remark 5: `scheme_step_exists_unique`,
+   (Eq. (25)), `posPart`/`negPart`, `sigmaGrid`, `discreteVelocity`
+   (Eq. (27)), `schemeIC` (Eq. (24)), `schemeStepEq`
+   (Eq. (26)), `IsSchemeSolution`, `discreteTV` (Eq. (33)),
+   `linftyAlpha`, `SatisfiesCFLTime`, `SatisfiesCFLRatio` (Eq. (30),
+   Eq. (31)), and `alternativeModifiedCellAvg` / `alternativeSigmaGrid`
+   (Eq. (28)).
+2. Lemma 3 (Eq. (40), Eq. (41)) and Remark 8: `integral_norm_modifiedPeriodicKernel_le`,
+   `sum_fejerKernel_gridPoint`, `sum_abs_sigmaGrid_le`, `abs_discreteVelocity_le`, and
+   `sum_abs_alternativeSigmaGrid_le`.
+3. Section 4.1 & Remark 6: `scheme_step_exists_unique`,
    `scheme_step_linfty_step`, `scheme_step_grad_nonneg`, `scheme_step_discreteTV_step`,
    `schemeIC_abs_le`, `schemeIC_grad_nonneg`, `discreteTV_schemeIC_le`, `scheme_wellposed`, and
    `adaptive_scheme_step`.
@@ -146,7 +146,7 @@ theorem periodic_gridPoint_add_one {u : ℝ → ℝ} {P : ℝ} (hper : ∀ x, u 
     rw [show (i.val : ℝ) * gridDx P N + gridDx P N = 2 * P by
       rw [← add_one_mul, hiR, mul_comm, gridDx_mul_two_nat P hN], ← hper 0, zero_add]
 
-/-- Discrete forward gradient `θ_{i + 1/2} = (v_{i+1} - v_i) / Δx` (`\label{def.dis.grad}`). -/
+/-- Discrete forward gradient `θ_{i + 1/2} = (v_{i+1} - v_i) / Δx` (Eq. (25)). -/
 noncomputable def discreteGrad (P : ℝ) (N : ℕ) (v : ZMod (2 * N) → ℝ)
     (i : ZMod (2 * N)) : ℝ := (v (i + 1) - v i) / gridDx P N
 theorem discreteGrad_def (P : ℝ) (N : ℕ) (v : ZMod (2 * N) → ℝ) (i : ZMod (2 * N)) :
@@ -210,7 +210,7 @@ noncomputable def sigmaGrid (K : ℝ → ℝ) (P : ℝ) (M N : ℕ) (j : ZMod (2
 theorem sigmaGrid_def (K : ℝ → ℝ) (P : ℝ) (M N : ℕ) (j : ZMod (2 * N)) :
     sigmaGrid K P M N j = cesaroRealKernel K P M (gridPoint P N j) := by rfl
 
-/-- Discrete nonlocal velocity `λ^M_i[v] = ∑_j Δx σ^P_{M, j} v_{i - j}` (`\label{h(x)}`). -/
+/-- Discrete nonlocal velocity `λ^M_i[v] = ∑_j Δx σ^P_{M, j} v_{i - j}` (Eq. (27)). -/
 noncomputable def discreteVelocity (P : ℝ) (K : ℝ → ℝ) (M N : ℕ)
     (v : ZMod (2 * N) → ℝ) (i : ZMod (2 * N)) : ℝ :=
   ∑ j ∈ Finset.range (2 * N),
@@ -242,7 +242,7 @@ theorem discreteVelocity_sub (P : ℝ) (K : ℝ → ℝ) (M N : ℕ)
       discreteVelocity P K M N v i - discreteVelocity P K M N w i := by
   simp only [discreteVelocity_def, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
 
-/-- Discretized initial datum `u^{P,0}_i = u_0(x_i)` (`\label{schemeIC}`). -/
+/-- Discretized initial datum `u^{P,0}_i = u_0(x_i)` (Eq. (24)). -/
 noncomputable def schemeIC (u₀ : ℝ → ℝ) (P : ℝ) (N : ℕ) : ZMod (2 * N) → ℝ :=
   fun i ↦ u₀ (gridPoint P N i)
 theorem schemeIC_def (u₀ : ℝ → ℝ) (P : ℝ) (N : ℕ) :
@@ -266,7 +266,7 @@ def schemeStepEqDt (dt P LP : ℝ) (K : ℝ → ℝ) (M N : ℕ)
           (-negPart (discreteVelocity P K M N uNext i) * discreteGrad P N uPrev (i - 1)) +
           LP * discreteVelocity P K M N uNext i := by exact Iff.rfl
 
-/-- One-step semi-explicit scheme equation (`\label{numerical compacted scheme}`). -/
+/-- One-step semi-explicit scheme equation (Eq. (26)). -/
 def schemeStepEq (T P LP : ℝ) (K : ℝ → ℝ) (M N NT : ℕ)
     (uPrev uNext : ZMod (2 * N) → ℝ) : Prop :=
   schemeStepEqDt (gridDt T NT) P LP K M N uPrev uNext
@@ -306,7 +306,7 @@ theorem schemeStepEq_iff_cases (T P LP : ℝ) (K : ℝ → ℝ) (M N NT : ℕ)
   schemeStepEqDt_iff_cases (gridDt T NT) P LP K M N uPrev uNext
 
 /-- Full discrete trajectory solving the semi-explicit scheme
-(`\label{schemeIC}`–`\label{h(x)}`). -/
+(Eq. (24)–Eq. (27)). -/
 def IsSchemeSolution (T P LP : ℝ) (K u₀ : ℝ → ℝ) (M N NT : ℕ)
     (u : Fin (NT + 1) → ZMod (2 * N) → ℝ) : Prop :=
   u 0 = schemeIC u₀ P N ∧
@@ -317,7 +317,7 @@ def IsSchemeSolution (T P LP : ℝ) (K u₀ : ℝ → ℝ) (M N NT : ℕ)
     IsSchemeSolution T P LP K u₀ M N NT u ↔ u 0 = schemeIC u₀ P N ∧
       ∀ n : Fin NT, schemeStepEq T P LP K M N NT (u n.castSucc) (u n.succ) := by exact Iff.rfl
 
-/-- Discrete total variation `TV(v) = ∑_i |v_{i+1} - v_i|` (`\label{TVestim}`). -/
+/-- Discrete total variation `TV(v) = ∑_i |v_{i+1} - v_i|` (Eq. (33)). -/
 noncomputable def discreteTV {N : ℕ} (v : ZMod (2 * N) → ℝ) : ℝ :=
   ∑ i ∈ Finset.range (2 * N), |v ((i : ZMod (2 * N)) + 1) - v (i : ZMod (2 * N))|
 theorem discreteTV_def {N : ℕ} (v : ZMod (2 * N) → ℝ) :
@@ -338,14 +338,14 @@ theorem linftyAlpha_def (P LP T : ℝ) (K u₀ : ℝ → ℝ) :
 theorem linftyAlpha_nonneg (P LP T : ℝ) (K u₀ : ℝ → ℝ) : 0 ≤ linftyAlpha P LP T K u₀ :=
   mul_nonneg (linftyNormPer_nonneg P u₀) (Real.exp_pos _).le
 
-/-- Multiplicative CFL condition on `Δt` (`\label{delta t}`). -/
+/-- Multiplicative CFL condition on `Δt` (Eq. (30)). -/
 def SatisfiesCFLTime (T P LP : ℝ) (K u₀ : ℝ → ℝ) (NT : ℕ) : Prop :=
   10 * LP * l1NormReal K * gridDt T NT * (linftyAlpha P LP T K u₀ + 1) < 1
 @[simp] theorem satisfiesCFLTime_iff (T P LP : ℝ) (K u₀ : ℝ → ℝ) (NT : ℕ) :
     SatisfiesCFLTime T P LP K u₀ NT ↔
       10 * LP * l1NormReal K * gridDt T NT * (linftyAlpha P LP T K u₀ + 1) < 1 := Iff.rfl
 
-/-- Multiplicative CFL condition on `Δt / Δx` (`\label{delta t over delta x}`). -/
+/-- Multiplicative CFL condition on `Δt / Δx` (Eq. (31)). -/
 def SatisfiesCFLRatio (T P LP : ℝ) (K u₀ : ℝ → ℝ) (N NT : ℕ) : Prop :=
   10 * l1NormReal K * (gridDt T NT / gridDx P N) * (linftyAlpha P LP T K u₀ + 1) < 1 ∧
     30 * linftyAlpha P LP T K u₀ * l1NormReal K * (gridDt T NT / gridDx P N) < 1
@@ -381,7 +381,7 @@ theorem satisfiesCFLRatio_of_div {T P LP : ℝ} {K u₀ : ℝ → ℝ} {N NT : �
       (by field_simp [hK.ne', hα.ne']; norm_num)
 
 /-- Cell average `K^P_{M, i}` of `K^P_M` on `[x_{i-1/2}, x_{i+1/2}]`
-(`\label{def.alternative}`). -/
+(Eq. (28)). -/
 noncomputable def alternativeModifiedCellAvg (K : ℝ → ℝ) (P : ℝ) (M N : ℕ)
     (i : ZMod (2 * N)) : ℝ :=
   (gridDx P N)⁻¹ *
@@ -392,7 +392,7 @@ theorem alternativeModifiedCellAvg_def (K : ℝ → ℝ) (P : ℝ) (M N : ℕ) (
       ∫ x in (gridPoint P N i - gridDx P N / 2)..(gridPoint P N i + gridDx P N / 2),
         (modifiedPeriodicKernel K P M (x : AddCircle (2 * P))).re := by rfl
 
-/-- Alternative discrete kernel `σ^P_{M, j}` from cell averages (`\label{def.alternative}`). -/
+/-- Alternative discrete kernel `σ^P_{M, j}` from cell averages (Eq. (28)). -/
 noncomputable def alternativeSigmaGrid (K : ℝ → ℝ) (P : ℝ) (M N : ℕ)
     (j : ZMod (2 * N)) : ℝ :=
   (2 * P)⁻¹ * ∑ i ∈ Finset.range (2 * N), gridDx P N *
@@ -405,7 +405,7 @@ theorem alternativeSigmaGrid_def (K : ℝ → ℝ) (P : ℝ) (M N : ℕ) (j : ZM
         (gridPoint P N (j - (i : ZMod (2 * N))) : AddCircle (2 * P))).re *
       alternativeModifiedCellAvg K P M N (i : ZMod (2 * N)) := by rfl
 
-/-! ### Lemma 3 and Remark 7: Kernel `L¹` and Discrete `ℓ¹` Estimates -/
+/-! ### Lemma 3 and Remark 8: Kernel `L¹` and Discrete `ℓ¹` Estimates -/
 
 private lemma periodic_modifiedPeriodicKernel (K : ℝ → ℝ) (P : ℝ) (M : ℕ) :
     Function.Periodic (fun x : ℝ ↦ modifiedPeriodicKernel K P M (x : AddCircle (2 * P)))
@@ -464,7 +464,7 @@ private lemma integral_circleFejerKernel_coe_re {P : ℝ} (hP : 0 < P) {N : ℕ}
     Complex.reCLM.integral_comp_comm hint_c
   rw [intervalIntegral.integral_of_le (by linarith), hre_comm, hpre0, hvol, Complex.ofReal_re]
 
-/-- **Lemma 3(a)** (`\label{normKPM}`): `‖K^P_M‖_{L¹(I_P)} ≤ 5 ‖K‖_{L¹(ℝ)}`. -/
+/-- **Lemma 3(a)** (Eq. (40)): `‖K^P_M‖_{L¹(I_P)} ≤ 5 ‖K‖_{L¹(ℝ)}`. -/
 theorem integral_norm_modifiedPeriodicKernel_le {K : ℝ → ℝ} (hK : Integrable K volume)
     {P : ℝ} (hP : 0 < P) {M : ℕ} (hM : 0 < M) :
     ∫ x in (-P)..P, ‖modifiedPeriodicKernel K P M (x : AddCircle (2 * P))‖ ≤
@@ -604,7 +604,7 @@ theorem sum_fejerKernel_gridPoint_re {P : ℝ} (hP : 0 < P) {M N : ℕ} (hM : 0 
       ((gridPoint P N j : AddCircle (2 * P)) - y)).re = 2 * N := by
   rw [← sum_range_zmod]; exact sum_fejerKernel_gridPoint_range_re hP hM hMN y
 
-/-- **Lemma 3(b)** (`\label{Normcesaro}`, `Finset.range` form):
+/-- **Lemma 3(b)** (Eq. (41), `Finset.range` form):
 `∑_j Δx |σ^P_{M, j}| ≤ 5 ‖K‖_{L¹(ℝ)}`. -/
 theorem sum_abs_sigmaGrid_range_le {K : ℝ → ℝ} (hK : Integrable K volume)
     {P : ℝ} (hP : 0 < P) {M N : ℕ} (hM : 0 < M) (hMN : M ≤ N) :
@@ -668,7 +668,7 @@ theorem sum_abs_sigmaGrid_range_le {K : ℝ → ℝ} (hK : Integrable K volume)
   rw [gridDx_mul_two_nat P hN, hhaar_eq] at hsum_le
   exact hsum_le.trans (integral_norm_modifiedPeriodicKernel_le hK hP hM)
 
-/-- **Lemma 3(b)** (`\label{Normcesaro}`):
+/-- **Lemma 3(b)** (Eq. (41)):
 `∑_{j ∈ ℤ/(2N)ℤ} Δx |σ^P_{M, j}| ≤ 5 ‖K‖_{L¹(ℝ)}`. -/
 theorem sum_abs_sigmaGrid_le {K : ℝ → ℝ} (hK : Integrable K volume)
     {P : ℝ} (hP : 0 < P) {M N : ℕ} (hM : 0 < M) (hMN : M ≤ N) [NeZero (2 * N)] :
@@ -694,7 +694,7 @@ theorem abs_discreteVelocity_le {K : ℝ → ℝ} (hK : Integrable K volume)
     _ ≤ (5 * l1NormReal K) * B :=
         mul_le_mul_of_nonneg_right (sum_abs_sigmaGrid_range_le hK hP hM hMN) hB
 
-/-- **Remark 7** (`\label{rem.alter1}`): discrete `ℓ¹` bound for `alternativeSigmaGrid`. -/
+/-- **Remark 8**: discrete `ℓ¹` bound for `alternativeSigmaGrid`. -/
 theorem sum_abs_alternativeSigmaGrid_range_le {K : ℝ → ℝ} (hK : Integrable K volume)
     {P : ℝ} (hP : 0 < P) {M N : ℕ} (hM : 0 < M) (hMN : M ≤ N) :
     ∑ j ∈ Finset.range (2 * N),
@@ -785,14 +785,14 @@ theorem sum_abs_alternativeSigmaGrid_range_le {K : ℝ → ℝ} (hK : Integrable
         rw [hper_norm.intervalIntegral_add_eq (-gridDx P N / 2) (-P), show -P + 2 * P = P by ring]
     _ ≤ 5 * l1NormReal K := integral_norm_modifiedPeriodicKernel_le hK hP hM
 
-/-- **Remark 7** (`\label{rem.alter1}`): discrete `ℓ¹` bound for `alternativeSigmaGrid`
+/-- **Remark 8**: discrete `ℓ¹` bound for `alternativeSigmaGrid`
 over `ZMod (2 * N)`. -/
 theorem sum_abs_alternativeSigmaGrid_le {K : ℝ → ℝ} (hK : Integrable K volume)
     {P : ℝ} (hP : 0 < P) {M N : ℕ} (hM : 0 < M) (hMN : M ≤ N) [NeZero (2 * N)] :
     ∑ j : ZMod (2 * N), gridDx P N * |alternativeSigmaGrid K P M N j| ≤ 5 * l1NormReal K := by
   rw [← sum_range_zmod]; exact sum_abs_alternativeSigmaGrid_range_le hK hP hM hMN
 
-/-! ### Section 4.1 & Remark 5: Contraction Mapping and Well-Posedness -/
+/-! ### Section 4.1 & Remark 6: Contraction Mapping and Well-Posedness -/
 
 private noncomputable def schemeStepOp (dt P LP : ℝ) (K : ℝ → ℝ) (M N : ℕ)
     (uPrev v : ZMod (2 * N) → ℝ) (i : ZMod (2 * N)) : ℝ :=
@@ -928,7 +928,7 @@ private lemma scheme_step_exists_unique_core {dt P LP B₀ : ℝ} {K : ℝ → �
     huNext_fix
 
 /-- **One-step existence and uniqueness** via Banach's fixed-point theorem
-(`\label{sec.wellpos}`). -/
+(Section 4.1). -/
 theorem scheme_step_exists_unique {T P LP : ℝ} {K u₀ : ℝ → ℝ} {M N NT : ℕ}
     (hK : Integrable K volume) (hP : 0 < P) (hM : 0 < M) (hMN : M ≤ N)
     (hT : 0 < T) (hNT : 0 < NT) (hLP : 0 ≤ LP)
@@ -978,7 +978,7 @@ theorem scheme_step_linfty_step {dt P LP : ℝ} {K : ℝ → ℝ} {M N : ℕ}
     rwa [← mul_assoc, inv_mul_cancel₀ hden_pos.ne', one_mul] at this
   exact (hMNext_ge i).trans hinv_le
 
-/-- One-step nonnegativity preservation for `θ_{i+1/2} + L^P` (`\label{theta_convexcombin}`). -/
+/-- One-step nonnegativity preservation for `θ_{i+1/2} + L^P` (Eq. (44)). -/
 theorem scheme_step_grad_nonneg {dt P LP : ℝ} {K : ℝ → ℝ} {M N : ℕ}
     (hK : Integrable K volume) (hP : 0 < P) (hM : 0 < M) (hMN : M ≤ N) (hdt : 0 < dt)
     {uPrev uNext : ZMod (2 * N) → ℝ} {B : ℝ} (huNext : ∀ i, |uNext i| ≤ B)
@@ -1214,7 +1214,7 @@ private lemma inv_one_sub_pow_le_exp {T LP : ℝ} {K : ℝ → ℝ} {r : ℝ}
     (by rw [hr_eq]; field_simp [Nat.cast_ne_zero.mpr hNT.ne']; ring)
 
 /-- **Theorem 1, Section 4.1 (Well-posedness, uniform `L^∞`, monotonicity, and `TV` bounds)**
-(`\label{thm.scheme}`, `\label{sec.wellpos}`, `\label{Linftybounddis}`, `\label{TVestim}`). -/
+(Theorem 1, Section 4.1, Eq. (32), Eq. (33)). -/
 theorem scheme_wellposed {T P LP : ℝ} {K u₀ du₀ : ℝ → ℝ} {M N NT : ℕ}
     (hK : IsKernelH2 K) (h3 : IsPeriodicParamsH3 P M)
     (h4 : IsPeriodicInitialDataH4 P LP u₀ du₀) (hMN : M ≤ N) (hT : 0 < T) (hNT : 0 < NT)
@@ -1310,7 +1310,7 @@ theorem scheme_wellposed {T P LP : ℝ} {K u₀ du₀ : ℝ → ℝ} {M N NT : �
           ⟨fun i ↦ ((hseq_prop (j + 1) hj_lt).2.1 i).trans (by linarith), hu_step⟩
     exact congrFun (hw_eq k hk) _
 
-/-- **Remark 5**: one-step adaptive well-posedness, gradient nonnegativity, and
+/-- **Remark 6**: one-step adaptive well-posedness, gradient nonnegativity, and
 `‖u^{n+1}‖_∞ ≤ 2 ‖u^n‖_∞` under the adaptive CFL conditions on `Δt_{n+1}` and `Δt_{n+1} / Δx`. -/
 theorem adaptive_scheme_step {dt P LP B : ℝ} {K : ℝ → ℝ} {M N : ℕ}
     (hK : Integrable K volume) (hP : 0 < P) (hM : 0 < M) (hMN : M ≤ N)

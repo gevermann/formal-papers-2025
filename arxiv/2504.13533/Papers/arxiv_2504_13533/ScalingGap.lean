@@ -21,46 +21,53 @@ import TauCeti.Probability.Distributions.Dirichlet.Moments
 import TauCeti.Probability.Distributions.Uniform.Basic
 
 /-!
-# Spectral gap, energy scaling, two-particle gap, and `POSTCOL` erratum
+# Spectral gap, energy scaling, two-particle gap, and Eq. (1.2) / Lemma 1.1 notes
 
 This module defines the spectral gap `Δ_{γ,N,E}` of the stochastic exchange model under standard
-Lean axioms, establishes its variational bounds and exact energy-scaling identity, computes the
-two-particle generator `L_{γ,2}` and spectral gap `Δ_{γ,2} = 2 ^ (γ + 1)`, and formalizes the
-counterexample demonstrating Erratum #1 for the literal `POSTCOL` mixing formula.
+Lean axioms, establishes its variational bounds and exact energy-scaling identity, proves the
+`N = 1` degeneracy witness for Lemma 1.1 (`SESGv2.tex:281`), computes the two-particle generator
+`L_{γ,2}` and spectral gap `Δ_{γ,2} = 2 ^ (γ + 1)`, and formalizes the counterexample showing that
+the literal Eq. (1.2) convex-mixing formula fails the Dirichlet form identity and `Δ_{0,2} = 2`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2504.13533».spectralGap`: the spectral gap `Δ_{γ,N,E}` (`\label{gapdef}`).
-* `Papers.«arxiv-2504.13533».le_spectralGap_of_forall`: variational lower-bound principle for
+* `Papers.arxiv_2504_13533.spectralGap`: the spectral gap `Δ_{γ,N,E}` (Eq. (1.8)).
+* `Papers.arxiv_2504_13533.le_spectralGap_of_forall`: variational lower-bound principle for
   `spectralGap`.
-* `Papers.«arxiv-2504.13533».spectralGap_scaling`: energy-scaling identity
-  `Δ_{γ,N,E} = (E / E') ^ γ * Δ_{γ,N,E'}` (Lemma `\label{scale}`, `\label{scaleB}`).
-* `Papers.«arxiv-2504.13533».kacGenerator_two`: explicit formula for the two-particle generator
-  `L_{γ,2}` (`\label{lndef2B}`).
-* `Papers.«arxiv-2504.13533».spectralGap_two`: exact two-particle spectral gap
-  `Δ_{γ,2,1} = 2 ^ (γ + 1)` (Lemma `\label{Delta2}`).
-* `Papers.«arxiv-2504.13533».mixingCollision`: literal `POSTCOL` convex-mixing collision map.
-* `Papers.«arxiv-2504.13533».mixingCollision_counterexample_Delta2`: counterexample showing that
+* `Papers.arxiv_2504_13533.spectralGap_scaling`: energy-scaling identity
+  `Δ_{γ,N,E} = (E / E') ^ γ * Δ_{γ,N,E'}` (Lemma 1.1, Eq. (1.9)).
+* `Papers.arxiv_2504_13533.spectralGap_one_degenerate`: `N = 1` degeneracy witness showing why
+  `N ≥ 2` is required in `spectralGap_scaling` and `spectralGap`.
+* `Papers.arxiv_2504_13533.kacGenerator_two`: explicit formula for the two-particle generator
+  `L_{γ,2}` (Eq. (1.11)).
+* `Papers.arxiv_2504_13533.spectralGap_two`: exact two-particle spectral gap
+  `Δ_{γ,2,1} = 2 ^ (γ + 1)` (Lemma 1.2).
+* `Papers.arxiv_2504_13533.mixingCollision`: literal Eq. (1.2) convex-mixing collision map.
+* `Papers.arxiv_2504_13533.mixingCollision_counterexample_Delta2`: counterexample showing that
   `mixingCollision` violates both the Dirichlet form identity and `Δ_{0,2} = 2`.
 
 ## Source correspondence
 
 From `arXiv:2504.13533v2` (`SESGv2.tex`, Section 1):
-* Spectral gap definition `\label{gapdef}` -> `spectralGap`, `spectralGap_def`,
+* Spectral gap definition (Eq. (1.8), `SESGv2.tex:271–273`) -> `spectralGap`, `spectralGap_def`,
   `spectralGap_nonempty_set`, `spectralGap_nonneg`, `spectralGap_le_dirichletForm_of_norm_eq_one`,
   `spectralGap_le_dirichletForm`, `spectralGap_mul_norm_sq_le`, `le_spectralGap_of_forall`.
-* Lemma `\label{scale}` and equation `\label{scaleB}` -> `spectralGap_scaling`.
-* Equation `\label{lndef2B}` and Lemma `\label{Delta2}` -> `kacGenerator_two`, `spectralGap_two`.
-* Equation `\label{POSTCOL}` (erratum verification) -> `mixingCollision`,
-  `mixingCollision_counterexample_Delta2`.
+* Lemma 1.1 and Eq. (1.9) (`SESGv2.tex:281–285`) -> `spectralGap_scaling`,
+  `spectralGap_one_degenerate`.
+* Eq. (1.11) and Lemma 1.2 (`SESGv2.tex:310–320`) -> `kacGenerator_two`, `spectralGap_two`.
+* Eq. (1.2) (`SESGv2.tex:180–182`) -> `mixingCollision`, `mixingCollision_counterexample_Delta2`.
 
 ## Formalization notes
 
-* Note on Eq. (1.2): the literal convex-combination formula
+* Note on Eq. (1.2) (`SESGv2.tex:180–182`): the literal convex-combination formula
   `((1 - α) η_i + α η_j, α η_i + (1 - α) η_j)` fails to produce conditional expectation given
-  coordinates outside `{i, j}`, breaking both the Dirichlet form identity and
-  Lemma `\label{Delta2}` for `γ = 0`; proved via `mixingCollision_counterexample_Delta2`. The
-  dynamics use the uniform repartition map `exchangeCollision` from `Generator.lean`.
+  coordinates outside `{i, j}`, breaking both the Dirichlet form identity and Lemma 1.2 for `γ = 0`;
+  proved via `mixingCollision_counterexample_Delta2`. The dynamics use the uniform repartition map
+  `exchangeCollision` from `Generator.lean`.
+* Note on Lemma 1.1 (`SESGv2.tex:281`): the source writes `N > 0`, whereas for `N = 1` the factor
+  `binom(1, 2) = 0` makes Eq. (1.3)/(1.6) divide by zero, the pair sum is empty, and `S_{1,E}` is a
+  singleton with no nonzero zero-mean `L²` functions (`spectralGap_one_degenerate`). Thus
+  `kacGenerator`, `dirichletForm`, `spectralGap`, and `spectralGap_scaling` require `2 ≤ N`.
 -/
 
 public section
@@ -76,7 +83,7 @@ namespace Papers.arxiv_2504_13533
 
 section SpectralGap
 
-/-- The spectral gap `Δ_{γ,N,E}` of `L_{γ,N,E}` (equation `\label{gapdef}`), defined as the
+/-- The spectral gap `Δ_{γ,N,E}` of `L_{γ,N,E}` (Eq. (1.8)), defined as the
 infimum of `E_{γ,N,E}(f, f)` over unit-norm `L²` functions orthogonal to constants. -/
 def spectralGap (γ : ℝ) (N : ℕ) (E : ℝ) (hN : 2 ≤ N) (hγ : 0 ≤ γ) (hE : 0 < E) : ℝ :=
   sInf { dirichletForm γ N E hN hγ hE f f |
@@ -211,7 +218,7 @@ theorem le_spectralGap_of_forall (γ : ℝ) (N : ℕ) (E : ℝ) (hN : 2 ≤ N) (
   rintro _ ⟨f, hnorm, hperp, rfl⟩
   exact hc f hnorm hperp
 
-/-- Energy-scaling law for the spectral gap (Lemma `\label{scale}`, equation `\label{scaleB}`):
+/-- Energy-scaling law for the spectral gap (Lemma 1.1, Eq. (1.9)):
 `Δ_{γ,N,E} = (E / E') ^ γ * Δ_{γ,N,E'}`. -/
 theorem spectralGap_scaling (γ : ℝ) (N : ℕ) {E E' : ℝ} (hN : 2 ≤ N) (hγ : 0 ≤ γ) (hE : 0 < E)
     (hE' : 0 < E') :
@@ -247,7 +254,51 @@ theorem spectralGap_scaling (γ : ℝ) (N : ℕ) {E E' : ℝ} (hN : 2 ≤ N) (h�
     intro x hx; rw [hS_eq] at hx; rcases hx with ⟨y, hy, rfl⟩
     exact mul_le_mul_of_nonneg_left (csInf_le hS'_bdd hy) hc_pos.le
 
-/-- Explicit formula for the two-particle Kac walk generator (equation `\label{lndef2B}`):
+/-- Non-degeneracy witness for `2 ≤ N` in Lemma 1.1 (`SESGv2.tex:281`): for `N = 1` and `0 < E`,
+`Nat.choose 1 2 = 0`, the pair index set `{p : Fin 1 × Fin 1 | p.1 < p.2}` is empty,
+`energySimplex 1 E` is a singleton, every `f ∈ EnergySpace 1 E` orthogonal to `1` vanishes, and
+the spectral-gap candidate set `{f : EnergySpace 1 E | ‖f‖ = 1 ∧ ⟪f, 1⟫ = 0}` is empty. -/
+theorem spectralGap_one_degenerate {E : ℝ} (hE : 0 < E) :
+    (Nat.choose 1 2 : ℝ) = 0 ∧
+    ((Finset.univ : Finset (Fin 1 × Fin 1)).filter (fun p ↦ p.1 < p.2) = ∅) ∧
+    energySimplex 1 E = {WithLp.toLp 2 (fun _ : Fin 1 ↦ E)} ∧
+    (∀ f : EnergySpace 1 E, ⟪f, constOne 1 E⟫_ℝ = 0 → f = 0) ∧
+    { f : EnergySpace 1 E | ‖f‖ = 1 ∧ ⟪f, constOne 1 E⟫_ℝ = 0 } = ∅ := by
+  let η₀ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ : Fin 1 ↦ E)
+  have hsimplex : energySimplex 1 E = {η₀} := by
+    ext η
+    simp only [mem_energySimplex_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨_, hsum⟩
+      ext i; fin_cases i
+      simpa [η₀] using hsum
+    · rintro rfl
+      refine ⟨fun _ ↦ hE.le, by simp [η₀]⟩
+  have hzero : ∀ f : EnergySpace 1 E, ⟪f, constOne 1 E⟫_ℝ = 0 → f = 0 := by
+    intro f hperp
+    have _ := isProbabilityMeasure_uniformSimplexMeasure (by omega : 1 ≤ 1) E
+    have hae_eq : ∀ᵐ η ∂uniformSimplexMeasure 1 E, η = η₀ :=
+      (ae_mem_energySimplex_uniformSimplexMeasure (by omega : 1 ≤ 1) hE).mono fun η hη ↦ by
+        rwa [hsimplex, Set.mem_singleton_iff] at hη
+    have hf_const : (f : EuclideanSpace ℝ (Fin 1) → ℝ) =ᵐ[uniformSimplexMeasure 1 E]
+        fun _ ↦ f η₀ :=
+      hae_eq.mono fun η hη ↦ by rw [hη]
+    have hval : f η₀ = 0 := by
+      have hint : ∫ η, f η ∂uniformSimplexMeasure 1 E = f η₀ := by
+        rw [integral_congr_ae hf_const, integral_const, probReal_univ, one_smul]
+      rw [← inner_constOne_eq_integral, hperp] at hint
+      exact hint.symm
+    ext1
+    exact hf_const.trans (by
+      filter_upwards [Lp.coeFn_zero ℝ 2 (uniformSimplexMeasure 1 E)] with η h0
+      rw [h0, Pi.zero_apply, hval])
+  refine ⟨by norm_num, by decide, hsimplex, hzero, ?_⟩
+  exact Set.eq_empty_iff_forall_notMem.mpr fun f ⟨hnorm, hperp⟩ ↦ by
+    have hf0 := hzero f hperp
+    rw [hf0, norm_zero] at hnorm
+    norm_num at hnorm
+
+/-- Explicit formula for the two-particle Kac walk generator (Eq. (1.11)):
 `L_{γ,2} f = -2 ^ (γ + 1) • (f - ⟪f, 1⟫ • 1)`. -/
 theorem kacGenerator_two (γ : ℝ) (hγ : 0 ≤ γ) (f : EnergySpace 2 1) :
     kacGenerator γ 2 1 (by omega) hγ one_pos f =
@@ -278,7 +329,7 @@ theorem kacGenerator_two (γ : ℝ) (hγ : 0 ≤ γ) (f : EnergySpace 2 1) :
   rw [inner_smul_right]
   linarith
 
-/-- Exact two-particle spectral gap (Lemma `\label{Delta2}`): `Δ_{γ,2,1} = 2 ^ (γ + 1)`
+/-- Exact two-particle spectral gap (Lemma 1.2): `Δ_{γ,2,1} = 2 ^ (γ + 1)`
 for all `γ ≥ 0`. -/
 theorem spectralGap_two (γ : ℝ) (hγ : 0 ≤ γ) :
     spectralGap γ 2 1 (by omega) hγ one_pos = (2 : ℝ) ^ (γ + 1) := by
@@ -303,7 +354,7 @@ end SpectralGap
 
 section MixingCollisionErratum
 
-/-- Literal `\label{POSTCOL}` mixing map from the source text, assigning
+/-- Literal Eq. (1.2) mixing map from the source text, assigning
 `(1 - α) * η i + α * η j` to `i`, `α * η i + (1 - α) * η j` to `j`, and leaving other
 coordinates unchanged. -/
 def mixingCollision {N : ℕ} (i j : Fin N) (α : ℝ) (η : EuclideanSpace ℝ (Fin N)) :
@@ -351,7 +402,7 @@ theorem continuous_mixingCollision {N : ℕ} (i j : Fin N) :
     · simp only [hki, hkj, ↓reduceIte]
       exact (PiLp.continuous_apply 2 (fun _ : Fin N ↦ ℝ) k).comp continuous_snd
 
-/-- Counterexample showing that the literal `\label{POSTCOL}` mixing formula (`mixingCollision`)
+/-- Counterexample showing that the literal Eq. (1.2) mixing formula (`mixingCollision`)
 fails both the Dirichlet form identity and the `N = 2`, `γ = 0` spectral gap bound
 (`Δ_{0,2} = 2`). -/
 theorem mixingCollision_counterexample_Delta2 :

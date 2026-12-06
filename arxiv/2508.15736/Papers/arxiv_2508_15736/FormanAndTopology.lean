@@ -152,7 +152,7 @@ theorem morseHomologyLinearEquivSimplicial_def [LinearOrder ι] {K : AbstractSim
       (morseHomologyIsoSimplicial R hf q).toLinearEquiv.trans
         (K.orderedSimplicialChainComplexHomologyEquiv R q) := by rfl
 
-/-- **Theorem 5.1 (`\label{thm:homology-isomorphism}`, rational homology isomorphism)**. -/
+/-- **Theorem 5.1 (`birth-death_transitions.tex:1293-1304`, rational homology isomorphism)**. -/
 def morseHomologyIsoSimplicialRat [LinearOrder ι] {K : AbstractSimplicialComplex ι}
     [Finite (TauCeti.SetLike.Face K)] {f : TauCeti.SetLike.Face K → ℝ}
     (hf : K.IsDiscreteMorse f) (q : ℕ) :
@@ -160,7 +160,7 @@ def morseHomologyIsoSimplicialRat [LinearOrder ι] {K : AbstractSimplicialComple
       (TauCeti.orderedSimplicialChainComplex K ℚ).homology q :=
   morseHomologyIsoSimplicial ℚ hf q
 
-/-- **Theorem 5.1 (`\label{thm:homology-isomorphism}`, rational `ℚ`-linear equivalence)**. -/
+/-- **Theorem 5.1 (`birth-death_transitions.tex:1293-1304`, rational `ℚ`-linear equivalence)**. -/
 def morseHomologyLinearEquivSimplicialRat [LinearOrder ι] {K : AbstractSimplicialComplex ι}
     [Finite (TauCeti.SetLike.Face K)] {f : TauCeti.SetLike.Face K → ℝ}
     (hf : K.IsDiscreteMorse f) (q : ℕ) :
@@ -768,5 +768,12 @@ theorem section5_nonvacuity_witness :
     bettiNumber_standardSuccSimplexBoundary_one_one ℚ,
     unique_morseFunction_quotient (standardSuccSimplexBoundary 1),
     connectedSpace_withUpperSet_discreteGradientField (standardSuccSimplexBoundary 1)⟩
+
+attribute [nolint defsWithUnderscore]
+  BirthDeathStep.toHomotopyEquiv BirthDeathSequence.toHomotopyEquiv discreteMorseHomotopyEquivBot
+  morseHomologyIsoSimplicial morseHomologyLinearEquivSimplicial morseHomologyIsoSimplicialRat
+  morseHomologyLinearEquivSimplicialRat morseHomologyIsoSimplicialInt
+  morseHomologyLinearEquivSimplicialInt altCritSumField altCritSum MorseFunction dimMorseFunction
+  IsBirthDeathTransitionStep TransitivelyConnected morseFunctionSetoid augMorseComplexOrderIso
 
 end Papers.arxiv_2508_15736

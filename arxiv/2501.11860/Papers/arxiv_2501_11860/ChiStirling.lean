@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.ChiSquared
 # Chi Radius Expectation and Robbins Stirling Bounds for Speckle Segments
 
 This module formalizes the chi-radius expectation identity and Robbins' non-asymptotic Stirling
-bounds used in Section 4 (`\eqref{eq:thm2-2}`–`\eqref{eq:thm2-mse-first-term}` and lines 410–418)
+bounds used in Section 4 (Eq. (18)–Eq. (22) and lines 410–418)
 of *Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v1`).
 
 ## Main declarations
@@ -45,7 +45,7 @@ of *Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v1`).
 
 ## Source correspondence
 
-* Section 4 (`\eqref{eq:thm2-2}`–`\eqref{eq:thm2-mse-first-term}`, lines 621–658):
+* Section 4 (Eq. (18)–Eq. (22), lines 621–658):
   `integral_norm_pi_stdGaussian`, `speckleSegmentMSE_eq`, `speckleSegmentMSE_one`,
   `speckleSegmentMSE_two`, `robbins_gamma_bounds`, `gamma_ratio_le_robbins`,
   `speckleSegmentMSE_ge_robbins`.
@@ -56,7 +56,7 @@ of *Bayesian Despeckling of Structured Sources* (`arXiv:2501.11860v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators Topology
@@ -67,7 +67,7 @@ namespace Papers.arxiv_2501_11860
 
 /-- Closed-form normalized per-segment speckle MSE for a constant segment of length `m`:
 `2 m - 2 √(2 m) Γ((m + 1) / 2) / Γ(m / 2)`. -/
-noncomputable def speckleSegmentMSE (m : ℕ) : ℝ :=
+@[expose] noncomputable def speckleSegmentMSE (m : ℕ) : ℝ :=
   2 * (m : ℝ) - 2 * √(2 * (m : ℝ)) * (Real.Gamma (((m : ℝ) + 1) / 2) / Real.Gamma ((m : ℝ) / 2))
 
 /-- Definitional unfolding of `speckleSegmentMSE`. -/
@@ -527,7 +527,7 @@ private theorem tendsto_stirling_tail (x : ℝ) (hx : 0 < x) :
         tendsto_inv_atTop_zero.comp (hx1_atTop.const_mul_atTop (by norm_num))
       simpa only [sub_zero] using hinv.sub hinv1
 
-/-- **Robbins' Stirling bounds** (`\eqref{eq:robbins}`, line 637): for every `x > 0`,
+/-- **Robbins' Stirling bounds** (`main.tex:637`): for every `x > 0`,
 `√(2 π) x^{x + 1/2} exp(-x + 1 / (12 x + 1)) ≤ Γ(x + 1)` and
 `Γ(x + 1) ≤ √(2 π) x^{x + 1/2} exp(-x + 1 / (12 x))`. -/
 theorem robbins_gamma_bounds {x : ℝ} (hx : 0 < x) :
@@ -631,7 +631,7 @@ theorem robbins_gamma_bounds {x : ℝ} (hx : 0 < x) :
     dsimp only [U] at hU_le
     linarith
 
-/-- Robbins ratio upper bound (`\eqref{eq:robbins}` consequence, lines 639–649) for `m ≥ 3`:
+/-- Robbins ratio upper bound (`main.tex:637` consequence, lines 639–649) for `m ≥ 3`:
 `Γ((m + 1) / 2) / Γ(m / 2) ≤ (1 / √e) √(m / 2) (1 - 1 / m)^{m / 2} / (1 - 2 / m)^{(m - 1) / 2}`. -/
 theorem gamma_ratio_le_robbins {m : ℕ} (hm : 3 ≤ m) :
     Real.Gamma (((m : ℝ) + 1) / 2) / Real.Gamma ((m : ℝ) / 2) ≤
@@ -704,7 +704,7 @@ theorem gamma_ratio_le_robbins {m : ℕ} (hm : 3 ≤ m) :
     _ = (1 / √(Real.exp 1)) * √((m : ℝ) / 2) *
           (1 - 1 / (m : ℝ)) ^ ((m : ℝ) / 2) / (1 - 2 / (m : ℝ)) ^ (((m : ℝ) - 1) / 2) := by ring
 
-/-- Lower bound on `speckleSegmentMSE m` for `m ≥ 3` (`\eqref{eq:thm2-mse-first-term}`):
+/-- Lower bound on `speckleSegmentMSE m` for `m ≥ 3` (Eq. (22)):
 `2 m (1 - (1 / √e) (1 - 1 / m)^{m / 2} / (1 - 2 / m)^{(m - 1) / 2}) ≤ speckleSegmentMSE m`. -/
 theorem speckleSegmentMSE_ge_robbins {m : ℕ} (hm : 3 ≤ m) :
     2 * (m : ℝ) * (1 - (1 / √(Real.exp 1)) *

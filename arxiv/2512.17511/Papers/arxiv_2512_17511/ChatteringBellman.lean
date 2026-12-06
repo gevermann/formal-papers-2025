@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ This module establishes two building blocks for Theorem 5.6 of Dufour–Prieto-R
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasurableSpace MeasureTheory Preorder ProbabilityTheory Set
 open scoped ENNReal NNReal ProbabilityTheory Topology
@@ -780,6 +780,7 @@ lemma exists_stationary_bellman
           (ae_of_all _ fun p ↦ by rw [Real.norm_eq_abs]; exact hrew_abs p k)
       have hnn : (0 : SignedMeasure (X × A)) ≤ (occupancyMeasure M φ.toPolicy).toSignedMeasure :=
         signedOccupancy_nonneg (hM := hM) ⟨φ.toPolicy, rfl⟩
+      rw [performanceVec_eq_rewardLinearMap hM φ.toPolicy]
       change signedIntegral (occupancyMeasure M φ.toPolicy).toSignedMeasure
         (fun p ↦ M.reward p k) = _
       rw [signedIntegral_def, toSignedMeasure_posPart_eq_measure,

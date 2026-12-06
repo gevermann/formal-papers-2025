@@ -41,12 +41,14 @@ Zelazo (`arXiv:2501.12355v3`), proved under standard Lean axioms:
    and Lyapunov non-increase `oneToManyLyapunov_antitone`.
 3. **Exponential stability and repaired Weyl rate monotonicity (Theorem 1 and Corollary 1)**:
    uniform quadratic coercivity `exists_pos_mul_norm_sq_le_oneToManyStateMatrix` on closed balls,
-   semi-global exponential convergence `oneToMany_semiGlobal_exp_stability`, uniform local
-   exponential convergence with automatic collision avoidance `oneToMany_local_exp_stability`, and
-   non-strict monotone growth (`≤`) of the minimum eigenvalue when adding leaders
+   ball-uniform semi-global exponential convergence `oneToMany_semiGlobal_ball_exp_stability`,
+   trajectory-wise `oneToMany_semiGlobal_exp_stability`, uniform local exponential convergence with
+   automatic collision avoidance `oneToMany_local_exp_stability`, follower speed bound
+   `norm_bofcAgentVel_oneToManyGraph_le` explaining why a single global rate across all `p_n(0)`
+   fails, and non-strict monotone growth (`≤`) of the minimum eigenvalue when adding leaders
    (`minEigenvalue_weightedOneToManyStateMatrix_mono`, `minEigenvalue_oneToManyTargetMatrix_le_add`;
    strict inequality fails for repeated minimum eigenvalues as shown in `ExamplesAndErrata.lean`).
-4. **Instability of the anti-target equilibrium (Lemma 6, `\label{lem:unstable_1dof}`)**:
+4. **Instability of the anti-target equilibrium (Lemma 6, `tex/special-1-to-many.tex:8-14`)**:
    sign-reversed Lyapunov derivative `hasDerivAt_oneToManyLyapunov_unstable`, radial non-decrease
    `oneToManyLyapunov_unstable_monotone`, and finite-time exit from small neighborhoods via
    exponential divergence `oneToManyUnstableEquilibrium_instability`.
@@ -63,8 +65,10 @@ Zelazo (`arXiv:2501.12355v3`), proved under standard Lean axioms:
 - `Papers.arxiv_2501_12355.oneToManyStateMatrix_posDef`,
   `Papers.arxiv_2501_12355.dotProduct_oneToManyStateMatrix_mulVec_pos`,
   `Papers.arxiv_2501_12355.oneToManyLyapunov_antitone`
-- `Papers.arxiv_2501_12355.oneToMany_semiGlobal_exp_stability`,
+- `Papers.arxiv_2501_12355.oneToMany_semiGlobal_ball_exp_stability`,
+  `Papers.arxiv_2501_12355.oneToMany_semiGlobal_exp_stability`,
   `Papers.arxiv_2501_12355.oneToMany_local_exp_stability`,
+  `Papers.arxiv_2501_12355.norm_bofcAgentVel_oneToManyGraph_le`,
   `Papers.arxiv_2501_12355.minEigenvalue_weightedOneToManyStateMatrix_mono`,
   `Papers.arxiv_2501_12355.minEigenvalue_oneToManyTargetMatrix_le_add`
 - `Papers.arxiv_2501_12355.hasDerivAt_oneToManyLyapunov_unstable`,
@@ -73,16 +77,17 @@ Zelazo (`arXiv:2501.12355v3`), proved under standard Lean axioms:
 ## Source correspondence
 
 - `tex/one-to-many.tex` and `tex/special-1-to-many.tex` (`arXiv:2501.12355v3`, Section 3.1):
-  - Theorem 1 (`\label{thm:1-to-many}`): `oneToManyLyapunov`, `oneToManyStateMatrix`,
+  - Theorem 1 (`tex/one-to-many.tex:306-310`): `oneToManyLyapunov`, `oneToManyStateMatrix`,
     `inner_bofcAgentVel_oneToMany_eq`, `hasDerivAt_oneToManyLyapunov`,
     `oneToManyStateMatrix_eq_smul_of_all_parallel`, `not_mem_ker_of_all_parallel`,
     `oneToManyStateMatrix_posDef`, `dotProduct_oneToManyStateMatrix_mulVec_pos`,
-    `oneToManyLyapunov_antitone`, `oneToMany_semiGlobal_exp_stability`,
-    `oneToMany_local_exp_stability`.
-  - Corollary 1 (`\label{cor_incleader}`, repaired to non-strict monotonicity `≤`):
+    `oneToManyLyapunov_antitone`, `oneToMany_semiGlobal_ball_exp_stability`,
+    `oneToMany_semiGlobal_exp_stability`, `oneToMany_local_exp_stability`,
+    `norm_bofcAgentVel_oneToManyGraph_le`.
+  - Corollary 1 (`tex/one-to-many.tex:384-386`, repaired to non-strict monotonicity `≤`):
     `minEigenvalue_weightedOneToManyStateMatrix_mono`,
     `minEigenvalue_oneToManyTargetMatrix_le_add`.
-  - Lemma 6 (`\label{lem:unstable_1dof}`): `hasDerivAt_oneToManyLyapunov_unstable`,
+  - Lemma 6 (`tex/special-1-to-many.tex:8-14`): `hasDerivAt_oneToManyLyapunov_unstable`,
     `oneToManyLyapunov_unstable_monotone`, `oneToManyUnstableEquilibrium_instability`.
 -/
 
@@ -174,7 +179,7 @@ theorem weightedOneToManyStateMatrix_posSemidef {n d : ℕ} (s : Finset (LeaderI
   exact posSemidef_sum_projMatrix s hw (fun j ↦ pLead j - x)
 
 /-- Time-varying state matrix `M(x) = \sum_{j < n - 1} ‖p_j - p^*‖⁻¹ P_{p_j - x}` governing the
-Lyapunov derivative `\label{eqn:vdot}` of the 1-to-many BOFC system. -/
+Lyapunov derivative (`tex/one-to-many.tex:314-321, 346-351`) of the 1-to-many BOFC system. -/
 @[expose] noncomputable def oneToManyStateMatrix {n d : ℕ}
     (pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d))
     (pStar x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
@@ -366,8 +371,8 @@ theorem IsOneToManyTrajectory.of_update {n d : ℕ} {hn : 1 ≤ n}
   rw [← oneToManyConfig_eq_update hn hlead (p_n t)]
   exact hode t ht
 
-/-- Exact quadratic identity (`\label{eqn:vdot}`) for the inner product of the follower error
-`x - p^*` with the 1-to-many BOFC velocity field. -/
+/-- Exact quadratic identity (`tex/one-to-many.tex:314-321, 346-351`) for the inner product of
+the follower error `x - p^*` with the 1-to-many BOFC velocity field. -/
 theorem inner_bofcAgentVel_oneToMany_eq {n d : ℕ}
     {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes)
     {pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
@@ -409,7 +414,7 @@ theorem inner_bofcAgentVel_oneToMany_eq {n d : ℕ}
     Matrix.ofLp_toLpLin, Matrix.toLin'_apply]
 
 /-- Time derivative `\dot V(p_n(t)) = -(p_n(t) - p^*)^T M(p_n(t)) (p_n(t) - p^*)` along any
-solution of the 1-to-many follower ODE (`\label{eqn:vdot}`). -/
+solution of the 1-to-many follower ODE (`tex/one-to-many.tex:314-321, 346-351`). -/
 theorem hasDerivAt_oneToManyLyapunov {n d : ℕ}
     {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes)
     {pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
@@ -1041,9 +1046,59 @@ theorem exists_pos_mul_norm_sq_le_oneToManyStateMatrix {n d : ℕ}
       _ ≤ (x - pStar).ofLp ⬝ᵥ (oneToManyStateMatrix pLead pStar x *ᵥ (x - pStar).ofLp) :=
           hK_lower x hxK
 
-/-- **Theorem 1 (`\label{thm:1-to-many}`), semi-global exponential stability**: under Assumption 1,
-every collision-free trajectory `p_n` on `[0, ∞)` converges exponentially to the unique equilibrium
-position `p^* = oneToManyEquilibriumPos hn gDes pLead`. -/
+/-- **Theorem 1 (`tex/one-to-many.tex:306-310`), ball-uniform semi-global exponential stability**:
+under Assumption 1, for every radius `R : ℝ`, there exists a uniform rate `lam > 0` depending
+only on `(gDes, pLead, R)` such that every collision-free trajectory `p_n` starting in
+`Metric.closedBall p^* R` converges exponentially to `p^*` at rate `lam`. -/
+theorem oneToMany_semiGlobal_ball_exp_stability {n d : ℕ}
+    {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes)
+    {pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
+    {p : Fin n → EuclideanSpace ℝ (Fin d)}
+    (hp : IsWellDefinedConfig (oneToManyGraph n) p)
+    (hbp : bearingFunction (oneToManyGraph n) p = gDes)
+    (hlead : ∀ j : LeaderIdx n, p j.1 = pLead j)
+    (R : ℝ) :
+    ∃ lam : ℝ, 0 < lam ∧
+      ∀ p_n : ℝ → EuclideanSpace ℝ (Fin d),
+        IsOneToManyTrajectory (by have := hasp.three_le; omega) gDes pLead p_n →
+        p_n 0 ∈ Metric.closedBall
+          (oneToManyEquilibriumPos (by have := hasp.three_le; omega) gDes pLead) R →
+        ∀ t : ℝ, 0 ≤ t →
+          ‖p_n t - oneToManyEquilibriumPos (by have := hasp.three_le; omega) gDes pLead‖ ≤
+            ‖p_n 0 - oneToManyEquilibriumPos (by have := hasp.three_le; omega) gDes pLead‖ *
+              Real.exp (-lam * t) := by
+  have hn : 1 ≤ n := by have := hasp.three_le; omega
+  let pStar := oneToManyEquilibriumPos hn gDes pLead
+  obtain ⟨c, hc, hcoerc⟩ :=
+    exists_pos_mul_norm_sq_le_oneToManyStateMatrix hasp hp hbp hlead R
+  refine ⟨c, hc, fun p_n htraj hp0 t ht ↦ ?_⟩
+  let V : ℝ → ℝ := fun s ↦ oneToManyLyapunov pStar (p_n s)
+  let V' : ℝ → ℝ := fun s ↦
+    - ((p_n s - pStar).ofLp ⬝ᵥ (oneToManyStateMatrix pLead pStar (p_n s) *ᵥ (p_n s - pStar).ofLp))
+  have hderiv : ∀ s ∈ Set.Ici (0 : ℝ), HasDerivAt V (V' s) s :=
+    fun s hs ↦ hasDerivAt_oneToManyLyapunov hasp hbp hlead (htraj.hasDerivAt hs)
+  have hle : ∀ s ∈ Set.Ici (0 : ℝ), V' s ≤ -(2 * c) * V s := by
+    intro s hs
+    have hmem : p_n s ∈ Metric.closedBall pStar R := by
+      rw [Metric.mem_closedBall, dist_eq_norm] at hp0 ⊢
+      exact (norm_sub_equilibrium_le_initial hasp hbp hlead htraj.1 hs).trans hp0
+    have hcs := hcoerc (p_n s) hmem
+    dsimp only [V', V, oneToManyLyapunov]
+    linarith
+  have hgron := TauCeti.le_mul_exp_of_hasDerivAt_le_neg_mul hderiv hle ht
+  dsimp only [V, oneToManyLyapunov] at hgron
+  have hsq : ‖p_n t - pStar‖ ^ 2 ≤ (‖p_n 0 - pStar‖ * Real.exp (-c * t)) ^ 2 := by
+    have hexp : Real.exp (-((2 * c) * (t - 0))) = Real.exp (-c * t) ^ 2 := by
+      rw [← Real.exp_nat_mul]
+      congr 1
+      ring
+    rw [hexp] at hgron
+    linarith
+  exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (Real.exp_pos _).le)).mp hsq
+
+/-- **Theorem 1 (`tex/one-to-many.tex:306-310`), semi-global exponential stability**: under
+Assumption 1, every collision-free trajectory `p_n` on `[0, ∞)` converges exponentially to the
+unique equilibrium position `p^* = oneToManyEquilibriumPos hn gDes pLead`. -/
 theorem oneToMany_semiGlobal_exp_stability {n d : ℕ}
     {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes)
     {pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
@@ -1059,34 +1114,34 @@ theorem oneToMany_semiGlobal_exp_stability {n d : ℕ}
           Real.exp (-lam * t) := by
   have hn : 1 ≤ n := by have := hasp.three_le; omega
   let pStar := oneToManyEquilibriumPos hn gDes pLead
-  obtain ⟨c, hc, hcoerc⟩ :=
-    exists_pos_mul_norm_sq_le_oneToManyStateMatrix hasp hp hbp hlead ‖p_n 0 - pStar‖
-  refine ⟨c, hc, fun t ht ↦ ?_⟩
-  let V : ℝ → ℝ := fun s ↦ oneToManyLyapunov pStar (p_n s)
-  let V' : ℝ → ℝ := fun s ↦
-    - ((p_n s - pStar).ofLp ⬝ᵥ (oneToManyStateMatrix pLead pStar (p_n s) *ᵥ (p_n s - pStar).ofLp))
-  have hderiv : ∀ s ∈ Set.Ici (0 : ℝ), HasDerivAt V (V' s) s :=
-    fun s hs ↦ hasDerivAt_oneToManyLyapunov hasp hbp hlead (htraj.hasDerivAt hs)
-  have hle : ∀ s ∈ Set.Ici (0 : ℝ), V' s ≤ -(2 * c) * V s := by
-    intro s hs
-    have hmem : p_n s ∈ Metric.closedBall pStar ‖p_n 0 - pStar‖ := by
-      rw [Metric.mem_closedBall, dist_eq_norm]
-      exact norm_sub_equilibrium_le_initial hasp hbp hlead htraj.1 hs
-    have hcs := hcoerc (p_n s) hmem
-    dsimp only [V', V, oneToManyLyapunov]
-    linarith
-  have hgron := TauCeti.le_mul_exp_of_hasDerivAt_le_neg_mul hderiv hle ht
-  dsimp only [V, oneToManyLyapunov] at hgron
-  have hsq : ‖p_n t - pStar‖ ^ 2 ≤ (‖p_n 0 - pStar‖ * Real.exp (-c * t)) ^ 2 := by
-    have hexp : Real.exp (-((2 * c) * (t - 0))) = Real.exp (-c * t) ^ 2 := by
-      rw [← Real.exp_nat_mul]
-      congr 1
-      ring
-    rw [hexp] at hgron
-    linarith
-  exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (Real.exp_pos _).le)).mp hsq
+  obtain ⟨lam, hlam, hbound⟩ :=
+    oneToMany_semiGlobal_ball_exp_stability hasp hp hbp hlead ‖p_n 0 - pStar‖
+  exact ⟨lam, hlam, hbound p_n htraj (by rw [Metric.mem_closedBall, dist_eq_norm])⟩
 
-/-- **Theorem 1 (`\label{thm:1-to-many}`), uniform local exponential stability with automatic
+/-- Uniform speed bound for the 1-to-many follower BOFC law: `‖\dot p_n‖ ≤ n - 1` whenever
+target bearings are unit vectors, explaining why a uniform global exponential rate independent of
+initial distance `‖p_n 0 - p^*‖` cannot hold across all `p_n 0 ∈ ℝ^d`. -/
+theorem norm_bofcAgentVel_oneToManyGraph_le {n d : ℕ} (hn : 1 ≤ n)
+    {gDes : BearingVector (oneToManyGraph n) d} (hg : ∀ e, ‖gDes e‖ = 1)
+    (p : Fin n → EuclideanSpace ℝ (Fin d)) :
+    ‖bofcAgentVel (oneToManyGraph n) gDes p (oneToManyFollower hn)‖ ≤ (n - 1 : ℝ) := by
+  rw [bofcAgentVel_oneToManyGraph_follower hn, norm_neg]
+  have hsum :
+      ‖∑ j : LeaderIdx n,
+          projOp (p j.1 - p (oneToManyFollower hn)) (gDes (oneToManyFollowerEdge hn j))‖ ≤
+        ∑ _j : LeaderIdx n, (1 : ℝ) := by
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+    exact (norm_projOp_le _ _).trans_eq (hg (oneToManyFollowerEdge hn j))
+  have heqv : LeaderIdx n ≃ Fin (n - 1) :=
+    { toFun := fun j ↦ ⟨j.1.val, j.2⟩
+      invFun := fun k ↦ ⟨⟨k.val, lt_of_lt_of_le k.isLt (Nat.sub_le n 1)⟩, k.isLt⟩
+      left_inv := fun ⟨⟨_, _⟩, _⟩ ↦ rfl
+      right_inv := fun ⟨_, _⟩ ↦ rfl }
+  have hcard : (Fintype.card (LeaderIdx n) : ℝ) = (n - 1 : ℝ) := by
+    rw [Fintype.card_congr heqv, Fintype.card_fin, Nat.cast_sub hn, Nat.cast_one]
+  simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, hcard] using hsum
+
+/-- **Theorem 1 (`tex/one-to-many.tex:306-310`), uniform local exponential stability with automatic
 collision avoidance**: there exist `r > 0` and `lam > 0` depending only on `(pLead, p^*)` such that
 every solution of the follower ODE starting in `Metric.ball p^* r` remains in `Metric.ball p^* r`,
 never collides with any leader, and decays exponentially at rate `lam`. -/
@@ -1163,11 +1218,11 @@ theorem oneToMany_local_exp_stability {n d : ℕ}
     linarith
   exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) (Real.exp_pos _).le)).mp hsq
 
-/-- **Corollary 1 (`\label{cor_incleader}`, repaired Weyl rate monotonicity)**: adding leaders
-(`s₁ ⊆ s₂`) with nonnegative weights does not decrease the minimum eigenvalue of the 1-to-many
-state matrix (`≤`). The strict inequality (`<`) claimed in `arXiv:2501.12355v3` fails when the
-state matrix has a repeated minimum eigenvalue (see `counterexample_cor1_oneToMany_minEigenvalue_eq`
-in `ExamplesAndErrata.lean`). -/
+/-- **Corollary 1 (`tex/one-to-many.tex:384-386`, repaired Weyl rate monotonicity)**: adding
+leaders (`s₁ ⊆ s₂`) with nonnegative weights does not decrease the minimum eigenvalue of the
+1-to-many state matrix (`≤`). The strict inequality (`<`) claimed in `arXiv:2501.12355v3` fails when
+the state matrix has a repeated minimum eigenvalue (see
+`counterexample_cor1_oneToMany_minEigenvalue_eq` in `ExamplesAndErrata.lean`). -/
 theorem minEigenvalue_weightedOneToManyStateMatrix_mono {n d : ℕ} [NeZero d]
     {s₁ s₂ : Finset (LeaderIdx n)} (hs : s₁ ⊆ s₂)
     {w : LeaderIdx n → ℝ} (hw : ∀ j ∈ s₂, 0 ≤ w j)
@@ -1187,11 +1242,10 @@ theorem minEigenvalue_weightedOneToManyStateMatrix_mono {n d : ℕ} [NeZero d]
     (weightedOneToManyStateMatrix_isHermitian s₁ w pLead x) hB
   convert hmono using 2
 
-/-- **Corollary 1 (`\label{cor_incleader}`, v3 target-bearing matrix form, repaired)**:
+/-- **Corollary 1 (`tex/one-to-many.tex:384-386`, v3 target-bearing matrix form, repaired)**:
 adding a leader `ℓ` with nonnegative weight `wNew ≥ 0` to `M = ∑ j ∈ s, γ • P_{gDes_{nj}}`
 satisfies the non-strict Weyl lower bound `minEigenvalue M ≤ minEigenvalue (M + wNew •
-P_{gDes_{nℓ}})`.
--/
+P_{gDes_{nℓ}})`. -/
 theorem minEigenvalue_oneToManyTargetMatrix_le_add {n d : ℕ} [NeZero d] (hn : 1 ≤ n)
     (gDes : BearingVector (oneToManyGraph n) d)
     (s : Finset (LeaderIdx n)) (ℓ : LeaderIdx n) {γ wNew : ℝ} (hwNew : 0 ≤ wNew)
@@ -1206,7 +1260,7 @@ end ExponentialStabilityAndWeyl
 section UnstableEquilibrium
 
 /-- Sign-reversed quadratic identity at the anti-target equilibrium `\bar p_n` when leader
-positions `\bar p_j` come from `\bar p \in F_B^{-1}(-gDes)` (`\label{lem:unstable_1dof}`). -/
+positions `\bar p_j` come from `\bar p \in F_B^{-1}(-gDes)` (`tex/special-1-to-many.tex:8-14`). -/
 theorem inner_bofcAgentVel_oneToMany_unstable_eq {n d : ℕ}
     {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes)
     {pLeadBar : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
@@ -1250,7 +1304,7 @@ theorem inner_bofcAgentVel_oneToMany_unstable_eq {n d : ℕ}
     Matrix.ofLp_toLpLin, Matrix.toLin'_apply]
 
 /-- Time derivative `\dot V(p_n(t)) = +(p_n(t) - \bar p_n)^T M(p_n(t)) (p_n(t) - \bar p_n) \ge 0`
-at the anti-target equilibrium (`\label{lem:unstable_1dof}`). -/
+at the anti-target equilibrium (`tex/special-1-to-many.tex:8-14`). -/
 theorem hasDerivAt_oneToManyLyapunov_unstable {n d : ℕ}
     {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes)
     {pLeadBar : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
@@ -1273,7 +1327,7 @@ theorem hasDerivAt_oneToManyLyapunov_unstable {n d : ℕ}
   exact hasDerivAt_oneToManyLyapunov_comp _ hode
 
 /-- Monotone non-decrease of `V(p_n(t)) = (1 / 2) ‖p_n(t) - \bar p_n‖^2` around the anti-target
-equilibrium (`\label{lem:unstable_1dof}`). -/
+equilibrium (`tex/special-1-to-many.tex:8-14`). -/
 theorem oneToManyLyapunov_unstable_monotone {n d : ℕ}
     {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes)
     {pLeadBar : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
@@ -1311,7 +1365,7 @@ theorem oneToManyLyapunov_unstable_monotone {n d : ℕ}
     simpa only [sub_self, zero_mul, neg_zero, Real.exp_zero, mul_one] using hgron
   exact neg_le_neg_iff.mp h1
 
-/-- **Lemma 6 (`\label{lem:unstable_1dof}`), Lyapunov / Chetaev instability**: there exists
+/-- **Lemma 6 (`tex/special-1-to-many.tex:8-14`)**, Lyapunov / Chetaev instability: there exists
 `ε₀ = (1 / 2) \min_j ‖\bar p_j - \bar p_n‖ > 0` such that for every `0 < ε ≤ ε₀` and every
 perturbed initial condition `p_n(0) ≠ \bar p_n` with `‖p_n(0) - \bar p_n‖ < ε`, any collision-free
 trajectory on `[0, ∞)` exits `Metric.ball \bar p_n ε` at some finite time `T > 0`. -/
@@ -1394,5 +1448,9 @@ theorem oneToManyUnstableEquilibrium_instability {n d : ℕ}
   linarith [hgrow T hT2.le]
 
 end UnstableEquilibrium
+
+attribute [nolint defsWithUnderscore]
+  oneToManyConfig weightedOneToManyStateMatrix oneToManyStateMatrix
+  oneToManyLyapunov IsOneToManyTrajectory
 
 end Papers.arxiv_2501_12355

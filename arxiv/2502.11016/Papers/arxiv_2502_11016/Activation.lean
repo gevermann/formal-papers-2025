@@ -46,7 +46,7 @@ corresponding to Sections 2 and 3 of `arXiv:2502.11016v1`:
 ## Source correspondence
 
 Corresponds to `document-principal2.tex` (`arXiv:2502.11016v1`):
-* Equation (1) (`\label{def-f*}`, lines 175–192): `posIntervalMax`, `negIntervalMin`,
+* Equation (1) (lines 175–192): `posIntervalMax`, `negIntervalMin`,
   `activationEnvelope` and its monotonicity, continuity, and bounding API.
 * Hypotheses `(H6)`, `(H6*)`, Remark 3.1 (lines 245–268): `IsH6Activation`,
   `IsH6StarActivation`, `IsH6Activation.apply_zero`, `IsH6StarActivation.apply_zero`.

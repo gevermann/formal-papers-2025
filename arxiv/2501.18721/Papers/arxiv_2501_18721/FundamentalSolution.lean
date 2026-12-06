@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Kepinski--Feller Fundamental Solution of Feller's Equation
 
-Formalization of the Kepinski--Feller fundamental solution `\eqref{E}`, its forward and backward
+Formalization of the Kepinski--Feller fundamental solution Eq. (8), its forward and backward
 Feller PDE verification, and its boundary/large-time asymptotics as $y \to 0^+$, $y \to +\infty$,
 and $t \to +\infty$ from Section 2 of Ekaterina A. Ladykova and Olga S. Rozanova,
 *On non-uniqueness in the option valuation problem* (`arXiv:2501.18721v1`).
@@ -35,7 +35,7 @@ and $t \to +\infty$ from Section 2 of Ekaterina A. Ladykova and Olga S. Rozanova
   - `Papers.arxiv_2501_18721.besselI_le_rpow_mul_exp_sq`,
     `Papers.arxiv_2501_18721.besselI_le_rpow_mul_exp`: global power-series upper bounds on
     `Real.besselI ν z` for $\nu \ge 0$ and $z \ge 0$.
-- **Feller fundamental solution `\eqref{E}` and PDE verification**:
+- **Feller fundamental solution Eq. (8) and PDE verification**:
   - `Papers.arxiv_2501_18721.fellerFundSol`, `Papers.arxiv_2501_18721.fellerFundSol_pos`,
     `Papers.arxiv_2501_18721.fellerFundSol_swap`,
     `Papers.arxiv_2501_18721.fellerFundSol_solvesFellerEqOn`,
@@ -51,7 +51,7 @@ and $t \to +\infty$ from Section 2 of Ekaterina A. Ladykova and Olga S. Rozanova
 
 ## Source correspondence
 
-- **Feller fundamental solution and properties** (`\eqref{E}`, Section 2,
+- **Feller fundamental solution and properties** (Eq. (8), Section 2,
   `main.tex` lines 199--225, 239):
   `Papers.arxiv_2501_18721.fellerFundSol`, `Papers.arxiv_2501_18721.fellerFundSol_pos`,
   `Papers.arxiv_2501_18721.fellerFundSol_swap`,
@@ -68,7 +68,7 @@ and $t \to +\infty$ from Section 2 of Ekaterina A. Ladykova and Olga S. Rozanova
 ## Formalization Notes
 
 - **Section 2, lines 187 and 199--204 of `arXiv:2501.18721v1` (forward vs. backward drift in
-  `\eqref{E}`)**: `\eqref{E}` solves the forward Fokker--Planck equation with
+  Eq. (8))**: Eq. (8) solves the forward Fokker--Planck equation with
   $c_{\mathrm{fwd}} = (1 - 2\alpha)/(1 - \alpha)$ (`fellerFundSol_solvesFellerEqOn`) and does
   not solve the backward equation with $c_{\mathrm{back}} = (3 - 2\alpha)/(1 - \alpha)$
   (`not_solvesFellerEqOn_fellerFundSol_backward`), whereas the transposed kernel
@@ -205,11 +205,11 @@ theorem besselI_le_rpow_mul_exp {ν z : ℝ} (hν : 0 ≤ ν) (hz : 0 ≤ z) :
           mul_le_mul_of_nonneg_left hsub (by positivity)
       _ = (z / 2) ^ ν * Real.exp z / Real.Gamma (ν + 1) := by ring
 
-/-! ### 2. Kepinski--Feller Fundamental Solution `\eqref{E}` and PDE Verification -/
+/-! ### 2. Kepinski--Feller Fundamental Solution Eq. (8) and PDE Verification -/
 
 /-- Kepinski--Feller fundamental solution
 $\mathcal{E}_\alpha(t, y; \xi) = \frac{1}{2t} (y/\xi)^{\nu/2} \exp(-(y+\xi)/(2t))
-I_{|\nu|}(\sqrt{y\xi}/t)$ of Feller's equation `\eqref{E}` for $b = 0$. -/
+I_{|\nu|}(\sqrt{y\xi}/t)$ of Feller's equation Eq. (8) for $b = 0$. -/
 noncomputable def fellerFundSol (α t y ξ : ℝ) : ℝ :=
   (1 / (2 * t)) * (y / ξ) ^ (fellerNu α / 2) * Real.exp (-(y + ξ) / (2 * t)) *
     Real.besselI |fellerNu α| (Real.sqrt (y * ξ) / t)
@@ -749,7 +749,7 @@ theorem tendsto_fellerFundSol_atTop_time {α y ξ : ℝ} (hy : 0 < y) (hξ : 0 <
       (mul_nonneg (Real.rpow_nonneg (by positivity) _) (Real.besselI_pos (by linarith) hz_pos).le)
       (by positivity)) (by positivity)
 
-/-- **Source Erratum 2a (backward vs. forward drift in `\eqref{E}`)**: For all $\alpha \ne 1$ and
+/-- **Source Erratum 2a (backward vs. forward drift in Eq. (8))**: For all $\alpha \ne 1$ and
 $\xi > 0$, $(t, y) \mapsto \mathcal{E}_\alpha(t, y; \xi)$ does not solve Feller's equation with
 the backward drift $c_{\mathrm{back}}(\alpha) = (3 - 2\alpha)/(1 - \alpha)$ printed on line 187
 of `arXiv:2501.18721v1`. -/

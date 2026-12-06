@@ -58,11 +58,12 @@ polynomial bit-encoding size (`≤ 16 * P.bitSize ^ 3`).
 
 Anchored to `pess-w-cc-to-opt-w-cc.tex` (`arXiv:2503.01563v3`,
 2026-05-07):
-- `\label{eq:coupling-constrs-comp-wise}`, `\label{lem:bo-zong-aux-lemma}`:
+- Eq. (7) (`pess-w-cc-to-opt-w-cc.tex:21-26`), Lemma 3.1 (`pess-w-cc-to-opt-w-cc.tex:31-47`):
   `zengSubproblemFeasible`, `zengSubproblemArgmin`, `satisfiesCouplingAt_iff_exists_zengSubproblem`.
-- `\label{cor:bo-zong-aux-lemma}`: `satisfiesAllCoupling_iff_exists_zengSubproblem`.
-- `\label{eq:bo-zeng-multi-follower}`: `mem_zengCoupledOptimistic_lowerArgmin_iff`.
-- `\label{thm:pwcc-to-owcc}`, `\label{eq:bo-zeng-orig-problem}`: `zengCoupledOptimistic`,
+- Corollary 3.2 (`pess-w-cc-to-opt-w-cc.tex:81-95`):
+  `satisfiesAllCoupling_iff_exists_zengSubproblem`.
+- Eq. (11) (`pess-w-cc-to-opt-w-cc.tex:162-167`): `mem_zengCoupledOptimistic_lowerArgmin_iff`.
+- Theorem 3.3 and Eqs. (10a)–(10b) (`pess-w-cc-to-opt-w-cc.tex:115-156`): `zengCoupledOptimistic`,
   `zengCoupledOptimistic_globalOptima_proj`, `zengCoupledOptimistic_optValueEReal`,
   `zengCoupledOptimistic_optValue`.
 
@@ -71,7 +72,7 @@ Anchored to `pess-w-cc-to-opt-w-cc.tex` (`arXiv:2503.01563v3`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01563
 
@@ -90,7 +91,7 @@ private lemma continuous_dotProduct_const {ι : Type*} [Fintype ι] (v : ι → 
 
 /-- Auxiliary follower feasible set $\{ y \mid C x + D y \ge b,\; f^\top y \le f^\top \bar{y} \}$
 at leader decision `x` and reference follower point `yBar`. -/
-def zengSubproblemFeasible (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
+@[expose] def zengSubproblemFeasible (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
     (x : ι_x → ℝ) (yBar : ι_y → ℝ) : Set (ι_y → ℝ) :=
   {y ∈ P.lowerFeasible x | P.f ⬝ᵥ y ≤ P.f ⬝ᵥ yBar}
 lemma zengSubproblemFeasible_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
@@ -103,7 +104,7 @@ lemma zengSubproblemFeasible_def (P : CoupledPessimisticBilevel ι_x ι_y μ_u �
 /-- Auxiliary follower optimal solution set
 $\tilde{S}^i(x, \bar{y}) = \arg\min_y \{ B_{i\cdot} y \mid C x + D y \ge b,\;
 f^\top y \le f^\top \bar{y} \}$ associated with the `i`-th coupling constraint. -/
-def zengSubproblemArgmin (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
+@[expose] def zengSubproblemArgmin (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l ℝ)
     (x : ι_x → ℝ) (yBar : ι_y → ℝ) (i : μ_c) : Set (ι_y → ℝ) :=
   {y ∈ zengSubproblemFeasible P x yBar |
     ∀ y' ∈ zengSubproblemFeasible P x yBar, (P.B *ᵥ y) i ≤ (P.B *ᵥ y') i}
@@ -228,7 +229,7 @@ section ReformulationDef
 /-- Explicit `CoupledOptimisticBilevel` reformulation of a `CoupledPessimisticBilevel` problem `P`
 with augmented leader variable `(x, ȳ) : ι_x ⊕ ι_y → R` and replicated follower variable
 `(y^i)_{i : μ_c} : μ_c × ι_y → R`. -/
-noncomputable def zengCoupledOptimistic {ι_x ι_y μ_u μ_c μ_l R : Type*} [Ring R]
+@[expose] noncomputable def zengCoupledOptimistic {ι_x ι_y μ_u μ_c μ_l R : Type*} [Ring R]
     (P : CoupledPessimisticBilevel ι_x ι_y μ_u μ_c μ_l R) :
     CoupledOptimisticBilevel (ι_x ⊕ ι_y) (μ_c × ι_y) (μ_u ⊕ μ_l) μ_c ((μ_c × μ_l) ⊕ μ_c) R :=
   let _ := Classical.decEq μ_c

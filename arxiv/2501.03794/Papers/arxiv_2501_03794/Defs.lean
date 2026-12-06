@@ -1,5 +1,16 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Andrius Grigutis, Eglė Matulevičiūtė,
+   Mindaugas Venckevičius, "Several facts about Theodor Wittstein, Gaetano Balducci, and some
+   expressions of the net single premiums under their mortality assumption", arXiv:2501.03794
+   (v1), https://arxiv.org/abs/2501.03794, DOI: https://doi.org/10.1007/s13385-025-00433-8.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.Analysis.SpecialFunctions.ExpLogIntegral.Basic
 public import PaperLib.Statistics.Survival.Defs
 
@@ -47,19 +58,19 @@ net single premium moments under Balducci's mortality assumption.
 ## Source correspondence
 
 Cited from `sn-article.tex` (`arXiv:2501.03794v1`):
-- `\label{sec:intr}` (Section 1): `lifetimeSurvival`, `condAtAge`, `futureLifetime`,
+- Section 1 (`sn-article.tex:95-137`): `lifetimeSurvival`, `condAtAge`, `futureLifetime`,
   `condSurvival`, `condMort`, `oneYrSurv`, `oneYrMort`, `deferredOneYrMort`, `expectedSurvivors`,
   `expectedDeaths`, `IsDiscreteSurvivalTable`.
-- `\label{UDD}`: `IsUDDInterpolated`, `isUDDInterpolated_iff_add`,
+- Eq. (1) (`sn-article.tex:98-100`): `IsUDDInterpolated`, `isUDDInterpolated_iff_add`,
   `condSurvival_add_of_isUDDInterpolated`.
-- `\label{Balducci}`: `IsBalducciInterpolated`, `isBalducciInterpolated_iff_add`,
+- Eq. (2) (`sn-article.tex:104-106`): `IsBalducciInterpolated`, `isBalducciInterpolated_iff_add`,
   `lifetimeSurvival_add_of_isBalducciInterpolated`,
   `condSurvival_add_of_isBalducciInterpolated`.
-- `\label{cond_density}`: `condDensity`.
-- `\label{FM_B}`: `forceOfMortality`.
-- `\label{sec:results}` and `\label{eq:exp_dif}` (Section 2): `forceOfInterest`, `discountFactor`,
+- Eq. (3) (`sn-article.tex:121-123`): `condDensity`.
+- Eq. (7) (`sn-article.tex:156-158`): `forceOfMortality`.
+- Section 2 and Eq. (13) (`sn-article.tex:186-215, 409-413`): `forceOfInterest`, `discountFactor`,
   `balducciEiDiff`, `balducciSubEiDiff`.
-- `\label{I_1}` and `\label{I_2}` (Section 5): `increasingMomentI1`, `increasingMomentI2`.
+- Section 5 (`sn-article.tex:786-799`): `increasingMomentI1`, `increasingMomentI2`.
 -/
 
 public section
@@ -76,6 +87,7 @@ section FutureLifetimePure
 variable {Ω : Type*}
 
 /-- Residual future lifetime $T_x(\omega) = X(\omega) - x$ at integer age $x$. -/
+@[nolint defsWithUnderscore]
 def futureLifetime (X : Ω → ℝ) (x : ℕ) (ω : Ω) : ℝ :=
   X ω - x
 
@@ -96,6 +108,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Lifetime survival function $s(u) = \mathbb{P}(X \ge u)$ of a real random variable $X$ under a
 measure $P$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lifetimeSurvival (P : Measure Ω) (X : Ω → ℝ) (u : ℝ) : ℝ :=
   P.real {ω | u ≤ X ω}
 
@@ -165,6 +178,7 @@ theorem tendsto_lifetimeSurvival_atTop (P : Measure Ω) (X : Ω → ℝ)
   exact tendsto_survivalFun_atTop (P.map X)
 
 /-- Conditional probability measure `P[| {ω | (x : ℝ) ≤ X ω}]` given survival to integer age `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condAtAge (P : Measure Ω) (X : Ω → ℝ) (x : ℕ) : Measure Ω :=
   ProbabilityTheory.cond P {ω | (x : ℝ) ≤ X ω}
 
@@ -241,6 +255,7 @@ section ActuarialFunctions
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Actuarial conditional survival function ${}_u p_x = s(x + u) / s(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def condSurvival (P : Measure Ω) (X : Ω → ℝ) (x u : ℝ) : ℝ :=
   lifetimeSurvival P X (x + u) / lifetimeSurvival P X x
 
@@ -332,6 +347,7 @@ theorem prob_futureLifetime_Ico_eq_sub {P : Measure Ω} [IsFiniteMeasure P] {X :
   rfl
 
 /-- Actuarial conditional mortality function ${}_u q_x = 1 - {}_u p_x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def condMort (P : Measure Ω) (X : Ω → ℝ) (x u : ℝ) : ℝ :=
   1 - condSurvival P X x u
 
@@ -404,6 +420,7 @@ theorem cdf_map_futureLifetime_condAtAge_of_neg {P : Measure Ω} [IsFiniteMeasur
     rw [hemp, measureReal_empty, zero_div]
 
 /-- One-year conditional survival probability $p_y = {}_1 p_y$. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneYrSurv (P : Measure Ω) (X : Ω → ℝ) (y : ℝ) : ℝ := condSurvival P X y 1
 
 /-- Definitional expansion of `oneYrSurv`. -/
@@ -415,6 +432,7 @@ theorem oneYrSurv_eq_div (P : Measure Ω) (X : Ω → ℝ) (y : ℝ) :
     oneYrSurv P X y = lifetimeSurvival P X (y + 1) / lifetimeSurvival P X y := by rfl
 
 /-- One-year conditional mortality probability $q_y = 1 - p_y$. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneYrMort (P : Measure Ω) (X : Ω → ℝ) (y : ℝ) : ℝ := 1 - oneYrSurv P X y
 
 /-- Definitional expansion of `oneYrMort`. -/
@@ -496,6 +514,7 @@ theorem condSurvival_add_one_eq_mul (P : Measure Ω) [IsFiniteMeasure P] (X : Ω
   condSurvival_add_of_nonneg P X x u zero_le_one
 
 /-- Deferred one-year mortality probability ${}_{k|1} q_x = {}_k p_x - {}_{k+1} p_x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def deferredOneYrMort (P : Measure Ω) (X : Ω → ℝ) (x : ℝ) (k : ℕ) : ℝ :=
   condSurvival P X x k - condSurvival P X x (k + 1)
 
@@ -514,6 +533,7 @@ theorem deferredOneYrMort_nonneg (P : Measure Ω) [IsFiniteMeasure P] (X : Ω �
   sub_nonneg.mpr (antitone_condSurvival P X x (by linarith))
 
 /-- Expected number of survivors $l_y = l_0 s(y)$ at age $y$ from an initial cohort $l_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedSurvivors (P : Measure Ω) (X : Ω → ℝ) (l₀ y : ℝ) : ℝ :=
   l₀ * lifetimeSurvival P X y
 
@@ -522,6 +542,7 @@ theorem expectedSurvivors_def (P : Measure Ω) (X : Ω → ℝ) (l₀ y : ℝ) :
     expectedSurvivors P X l₀ y = l₀ * lifetimeSurvival P X y := by rfl
 
 /-- Expected number of cohort deaths $d_y = l_y - l_{y+1}$ between ages $y$ and $y + 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedDeaths (P : Measure Ω) (X : Ω → ℝ) (l₀ y : ℝ) : ℝ :=
   expectedSurvivors P X l₀ y - expectedSurvivors P X l₀ (y + 1)
 
@@ -540,6 +561,7 @@ theorem expectedDeaths_div_expectedSurvivors {P : Measure Ω} {X : Ω → ℝ} {
 
 /-- Conditional lifetime density $f_x(u) = -\frac{\mathrm{d}}{\mathrm{d}u}({}_u p_x)$ given
 survival to age $x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def condDensity (P : Measure Ω) (X : Ω → ℝ) (x u : ℝ) : ℝ :=
   -deriv (condSurvival P X x) u
 
@@ -554,6 +576,7 @@ theorem condDensity_eq_deriv_condMort (P : Measure Ω) (X : Ω → ℝ) (x u : �
   rw [heq, deriv_const_sub, condDensity_def]
 
 /-- Force of mortality $\mu_y = -s'(y) / s(y)$ at age $y$. -/
+@[nolint defsWithUnderscore]
 noncomputable def forceOfMortality (P : Measure Ω) (X : Ω → ℝ) (y : ℝ) : ℝ :=
   -deriv (lifetimeSurvival P X) y / lifetimeSurvival P X y
 
@@ -571,6 +594,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Uniform distribution of deaths (UDD) fractional-age interpolation:
 $s(m + t) = (1 - t) s(m) + t s(m + 1)$ for all $m \in \mathbb{N}$ and $t \in [0, 1]$. -/
+@[nolint defsWithUnderscore]
 def IsUDDInterpolated (P : Measure Ω) (X : Ω → ℝ) : Prop :=
   ∀ m : ℕ, ∀ t ∈ Set.Icc (0 : ℝ) 1,
     lifetimeSurvival P X (m + t) =
@@ -615,6 +639,7 @@ theorem condSurvival_add_of_isUDDInterpolated {P : Measure Ω} {X : Ω → ℝ}
 
 /-- Balducci (harmonic) fractional-age interpolation: whenever $s(m + 1) > 0$,
 $(s(m + t))^{-1} = (1 - t) / s(m) + t / s(m + 1)$ for all $t \in [0, 1]$. -/
+@[nolint defsWithUnderscore]
 def IsBalducciInterpolated (P : Measure Ω) (X : Ω → ℝ) : Prop :=
   ∀ m : ℕ, 0 < lifetimeSurvival P X (m + 1) → ∀ t ∈ Set.Icc (0 : ℝ) 1,
     (lifetimeSurvival P X (m + t))⁻¹ =
@@ -741,6 +766,7 @@ theorem condSurvival_add_of_isBalducciInterpolated' {P : Measure Ω} {X : Ω →
 
 /-- Axioms for a discrete survival table $S : \mathbb{N} \to \mathbb{R}$: $S(0) = 1$,
 antitonicity, nonnegativity, and $\lim_{k \to \infty} S(k) = 0$. -/
+@[nolint defsWithUnderscore]
 def IsDiscreteSurvivalTable (S : ℕ → ℝ) : Prop :=
   S 0 = 1 ∧ Antitone S ∧ (∀ k, 0 ≤ S k) ∧ Tendsto S atTop (𝓝 0)
 
@@ -772,6 +798,7 @@ end Interpolation
 section DiscountAndExpIntegral
 
 /-- Force of interest $\delta = \log(1 + i)$ associated with annual interest rate $i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def forceOfInterest (i : ℝ) : ℝ :=
   Real.log (1 + i)
 
@@ -783,6 +810,7 @@ theorem forceOfInterest_def (i : ℝ) : forceOfInterest i = Real.log (1 + i) := 
 theorem forceOfInterest_zero : forceOfInterest 0 = 0 := by simp [forceOfInterest_def]
 
 /-- Annual discount factor $\nu = (1 + i)^{-1}$ associated with annual interest rate $i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discountFactor (i : ℝ) : ℝ := (1 + i)⁻¹
 
 /-- Definitional expansion of `discountFactor`. -/
@@ -855,6 +883,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Yearly difference of Cauchy principal-value exponential integrals
 $\mathrm{Ei}_k(\delta) = \mathrm{Ei}(-\delta p_{x+k} / q_{x+k}) -
 \mathrm{Ei}(-\delta / q_{x+k})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def balducciEiDiff (P : Measure Ω) (X : Ω → ℝ) (x : ℝ) (k : ℕ) (δ : ℝ) : ℝ :=
   Real.cauchyExpIntegral (-δ * oneYrSurv P X (x + k) / oneYrMort P X (x + k)) -
     Real.cauchyExpIntegral (-δ / oneYrMort P X (x + k))
@@ -873,6 +902,7 @@ theorem balducciEiDiff_zero (P : Measure Ω) (X : Ω → ℝ) (x : ℝ) (k : ℕ
 /-- Sub-annual difference of Cauchy principal-value exponential integrals
 $\mathrm{Ei}_k(\delta, d, j) = \mathrm{Ei}(-\delta (p_{x+k} / q_{x+k} + (d + 1) / j)) -
 \mathrm{Ei}(-\delta (p_{x+k} / q_{x+k} + d / j))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def balducciSubEiDiff (P : Measure Ω) (X : Ω → ℝ) (x : ℝ) (k : ℕ) (δ : ℝ)
     (d j : ℕ) : ℝ :=
   Real.cauchyExpIntegral
@@ -909,6 +939,7 @@ theorem balducciSubEiDiff_zero_one {P : Measure Ω} {X : Ω → ℝ} {x : ℝ} {
 
 /-- Auxiliary term $I_{1,k}$ in the second moment of uniformly increasing life insurance under
 Balducci's mortality assumption. -/
+@[nolint defsWithUnderscore]
 noncomputable def increasingMomentI1 (P : Measure Ω) (X : Ω → ℝ) (i x : ℝ) (k : ℕ) : ℝ :=
   discountFactor i ^ (2 * k) / oneYrMort P X (x + k) *
     ((1 - discountFactor i ^ 2) / forceOfInterest i +
@@ -944,6 +975,7 @@ theorem increasingMomentI1_eq_balducciEiDiff (P : Measure Ω) (X : Ω → ℝ) (
 
 /-- Auxiliary term $I_{2,k}$ in the second moment of uniformly increasing life insurance under
 Balducci's mortality assumption. -/
+@[nolint defsWithUnderscore]
 noncomputable def increasingMomentI2 (P : Measure Ω) (X : Ω → ℝ) (i x : ℝ) (k : ℕ) : ℝ :=
   discountFactor i ^ (2 * k) / oneYrMort P X (x + k) *
     ((1 - discountFactor i ^ 2) / oneYrMort P X (x + k) +

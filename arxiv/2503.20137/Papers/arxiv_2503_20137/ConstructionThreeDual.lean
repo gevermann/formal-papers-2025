@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2503_20137.ConstructionThreePrelim
+public import Papers.arxiv_2503_20137.RunClassification
 
 /-!
 # Section 3.3 Dual Generator Polynomial of `C₂` and `(5, r, 1)` Run Exclusion
@@ -364,7 +365,8 @@ theorem reverse_constrThreeDualGenPoly (hq_odd : Odd (Fintype.card F)) {ξ : E}
     exact constrThreeDualCoeff_sub_symm hq_odd hξ hk
   · exact congrArg _ (revAt_eq_self_of_lt hk)
 
-/-- Factorization `b(X) * (X ^ 4 - C β * X ^ 2 + 1) = X ^ (q + 1) + 1` (`Eq::equation11`). -/
+/-- Factorization `b(X) * (X ^ 4 - C β * X ^ 2 + 1) = X ^ (q + 1) + 1` (Eq. (10),
+`MDS_symbol-pair_codes.tex:745`). -/
 theorem constrThreeDualGenPoly_mul_constrThreeGenPolyTwo (hq_odd : Odd (Fintype.card F)) {ξ : E}
     (hξ : IsPrimitiveRoot ξ (2 * Fintype.card F + 2)) :
     constrThreeDualGenPoly F hq_odd hξ * constrThreeGenPolyTwo F hq_odd hξ =

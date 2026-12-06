@@ -88,6 +88,7 @@ variable {V W : Type*}
 
 /-- A simple graph `G` has **external clique neighbors** (Property P) if every vertex of every
 maximal clique in `G` has at least one neighbor outside that clique. -/
+@[nolint defsWithUnderscore]
 def HasExternalCliqueNeighbor (G : SimpleGraph V) : Prop :=
   ∀ s : Set V, Maximal G.IsClique s → ∀ v ∈ s, ∃ w : V, w ∉ s ∧ G.Adj v w
 

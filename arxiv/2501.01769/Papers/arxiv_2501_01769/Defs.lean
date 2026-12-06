@@ -79,6 +79,7 @@ open Filter Function ProbabilityTheory Set Topology
 
 /-- Vertex sign `sign(c)`: `+1` when the number of lower-endpoint coordinates `c k = a k` is even,
 `-1` when it is odd. -/
+@[nolint defsWithUnderscore]
 def vertexSign {d : ℕ} (a c : Fin d → EReal) : ℝ :=
   if Even (Finset.univ.filter fun k : Fin d ↦ c k = a k).card then 1 else -1
 
@@ -88,6 +89,7 @@ theorem vertexSign_def {d : ℕ} (a c : Fin d → EReal) :
       if Even (Finset.univ.filter fun k : Fin d ↦ c k = a k).card then 1 else -1 := (rfl)
 
 /-- The finite set of box vertices `fun i ↦ if i ∈ S then a i else b i` of `[a, b]`. -/
+@[nolint defsWithUnderscore]
 def boxVertices {d : ℕ} (a b : Fin d → EReal) : Finset (Fin d → EReal) :=
   @Finset.image (Finset (Fin d)) (Fin d → EReal) (Classical.decEq _)
     (fun S : Finset (Fin d) ↦ fun i ↦ if i ∈ S then a i else b i) Finset.univ
@@ -100,6 +102,7 @@ def boxVertices {d : ℕ} (a b : Fin d → EReal) : Finset (Fin d → EReal) :=
     ⟨fun ⟨S, _, hS⟩ ↦ ⟨S, hS⟩, fun ⟨S, hS⟩ ↦ ⟨S, Finset.mem_univ S, hS⟩⟩
 
 /-- The `d`-dimensional $H$-volume `V_H([a, b])` of a box `[a, b]` in `EReal^d`. -/
+@[nolint defsWithUnderscore]
 def hVolume {d : ℕ} (H : (Fin d → EReal) → ℝ) (a b : Fin d → EReal) : ℝ :=
   ∑ S : Finset (Fin d), (-1 : ℝ) ^ S.card * H (fun i ↦ if i ∈ S then a i else b i)
 
@@ -184,6 +187,7 @@ theorem hVolume_two_eq (H : (Fin 2 → EReal) → ℝ) (a b : Fin 2 → EReal) :
 /-! ### 2. Embeddings Between `[0, 1]` and $\bar{\mathbb{R}}$ and Copula Extensions -/
 
 /-- Canonical order-preserving embedding of `unitInterval` into `EReal`. -/
+@[nolint defsWithUnderscore]
 def unitToEReal (u : unitInterval) : EReal := ((u : ℝ) : EReal)
 
 /-- Definitional unfolding of `unitToEReal`. -/
@@ -202,6 +206,7 @@ theorem unitToEReal_def (u : unitInterval) : unitToEReal u = ((u : ℝ) : EReal)
   simp [unitToEReal_def]
 
 /-- Order-preserving continuous clamp from `EReal = [-∞, +∞]` onto `unitInterval = [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def erealToUnit (x : EReal) : unitInterval :=
   ⟨(max (0 : EReal) (min x 1)).toReal,
     ⟨EReal.toReal_nonneg (le_max_left _ _),
@@ -294,6 +299,7 @@ theorem continuous_erealToUnit : Continuous erealToUnit := by
   exact EReal.continuousOn_toReal.comp_continuous hg_cont hg_mem
 
 /-- Canonical extension of a multivariate copula `C : MultivariateCopula d` to `Fin d → EReal`. -/
+@[nolint defsWithUnderscore]
 def multivariateCopulaERealExtend {d : ℕ} (C : MultivariateCopula d) (x : Fin d → EReal) : ℝ :=
   C (fun i ↦ erealToUnit (x i))
 
@@ -322,6 +328,7 @@ theorem hVolume_multivariateCopulaERealExtend {d : ℕ} (C : MultivariateCopula 
   by_cases hi : i ∈ S <;> simp [hi, boxVertex_apply]
 
 /-- Canonical extension of a bivariate copula `C : Copula` to `Fin 2 → EReal`. -/
+@[nolint defsWithUnderscore]
 def copulaERealExtend (C : Copula) (x : Fin 2 → EReal) : ℝ :=
   C (erealToUnit (x 0)) (erealToUnit (x 1))
 
@@ -353,6 +360,7 @@ theorem hVolume_copulaERealExtend_rect (C : Copula) (u₁ u₂ v₁ v₂ : unitI
 $\bar{\mathbb{R}}^d = [-\infty, +\infty]^d$: values in `[0, 1]`, groundedness when any coordinate
 is `⊥` ($-\infty$), normalization `F(⊤, ..., ⊤) = 1`, coordinatewise right-continuity on `ℝ`, and
 nonnegative $H$-volume on all extended-real boxes `[a, b]` with `a ≤ b`. -/
+@[nolint defsWithUnderscore]
 def IsMultivariateCdf (d : ℕ) (F : (Fin d → EReal) → ℝ) : Prop :=
   (∀ x, F x ∈ Set.Icc (0 : ℝ) 1) ∧
     (∀ x : Fin d → EReal, (∃ j : Fin d, x j = ⊥) → F x = 0) ∧
@@ -422,6 +430,7 @@ theorem IsMultivariateCdf.mono_update {d : ℕ} {F : (Fin d → EReal) → ℝ}
 
 /-- Univariate `[0, 1]`-valued cumulative distribution function `G : EReal → unitInterval`,
 allowing arbitrary jump discontinuities from the left. -/
+@[nolint defsWithUnderscore]
 def IsUnivariateCdf (G : EReal → unitInterval) : Prop :=
   G ⊥ = 0 ∧ G ⊤ = 1 ∧ Monotone G ∧
     ∀ t : ℝ, ContinuousWithinAt (fun s : ℝ ↦ (G (s : EReal) : ℝ)) (Set.Ici t) t
@@ -439,6 +448,7 @@ theorem isUnivariateCdf_erealToUnit : IsUnivariateCdf erealToUnit :=
 
 /-- Sklar composition `F(x) = C(G_1(x_1), ..., G_d(x_d))` of a `d`-copula `C` with univariate
 marginals `G : Fin d → EReal → unitInterval`. -/
+@[nolint defsWithUnderscore]
 def sklarCdf {d : ℕ} (C : MultivariateCopula d) (G : Fin d → EReal → unitInterval)
     (x : Fin d → EReal) : ℝ :=
   C (fun i ↦ G i (x i))

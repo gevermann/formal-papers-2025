@@ -32,11 +32,12 @@ processes, simple varieties of trees and Khinchin families"*):
    truncation-depth formula for $\delta(t, t') = 2^{-\sup\{h : r_h(t) = r_h(t')\}}$, and the
    `PolishSpace` and `IsUltrametricDist` instances on `ProbabilityTheory.PlaneTree`.
 3. **Galton–Watson processes (Section 3.3)**:
-   the generation-$n$ population law `gwPopulationLaw` (starting from $Z_0 = Y$), `HasLaw`
-   identification with Ulam–Harris generation sizes, the minimal fixed-point characterization
-   `gwExtinctionProb_isLeast_tsum` for $q = \sum_{k \ge 0} p_k q^k$, the criticality phase
-   dichotomy ($m < 1$, $m = 1$ with $p_1 < 1$, $m > 1$), and singleton weights on finite and
-   infinite plane trees under `ProbabilityTheory.gwPlaneTreeMeasure`.
+   the generation-$n$ population law `gwPopulationLaw` (starting from $Z_0 = 1$,
+   $Z_1 = Y \sim \mu$), `HasLaw` identification with Ulam–Harris generation sizes, the minimal
+   fixed-point characterization `gwExtinctionProb_isLeast_tsum` for $q = \sum_{k \ge 0} p_k q^k$,
+   the criticality phase dichotomy ($m < 1$, $m = 1$ with $p_1 < 1$, $m > 1$), and singleton weights
+   on finite and infinite plane trees under `ProbabilityTheory.gwPlaneTreeMeasure`
+   (`gwTreeWeight_eq_orderedTreeWeight`).
 
 ## Main declarations
 
@@ -50,30 +51,34 @@ processes, simple varieties of trees and Khinchin families"*):
   `Papers.arxiv_2506_18370.planeTree_polishSpace`,
   `Papers.arxiv_2506_18370.planeTree_ultrametric`.
 - `Papers.arxiv_2506_18370.gwPopulationLaw`,
+  `Papers.arxiv_2506_18370.hasLaw_ulamHarrisGenSize_gwPopulationLaw`,
   `Papers.arxiv_2506_18370.hasLaw_ulamHarrisGenSize_succ_gwPopulationLaw`,
   `Papers.arxiv_2506_18370.gwFixedPointEq`,
   `Papers.arxiv_2506_18370.gwExtinctionProb_isLeast_tsum`,
   `Papers.arxiv_2506_18370.gwExtinctionProb_eq_one_of_subcritical`,
   `Papers.arxiv_2506_18370.gwExtinctionProb_eq_one_of_critical`,
   `Papers.arxiv_2506_18370.gwExtinctionProb_lt_one_of_supercritical`,
+  `Papers.arxiv_2506_18370.gwTreeWeight_eq_orderedTreeWeight`,
   `Papers.arxiv_2506_18370.gwPlaneTreeMeasure_singleton_finite_eq_weight`,
   `Papers.arxiv_2506_18370.gwPlaneTreeMeasure_singleton_infinite_eq_zero`.
 
 ## Source correspondence
 
-- Section 3.1 (`main.tex:314-330`): `FiniteOrderedTree`,
+- Section 3.1 (`main.tex:326-341`): `FiniteOrderedTree`,
   `treeSingle`, `treeJoin`, `treeNodeCount`, `finiteOrderedTreeEquivSeq`,
   `finiteOrderedTreeEquivFinPlaneTree`.
-- Section 3.2 (`main.tex:331-339`): `finitePlaneTreeSet`,
+- Section 3.2 (`main.tex:343-351`): `finitePlaneTreeSet`,
   `infinitePlaneTreeSet`, `finitePlaneTreeSet_union_infinitePlaneTreeSet`,
   `disjoint_finitePlaneTreeSet_infinitePlaneTreeSet`, `countable_finitePlaneTreeSet`,
   `measurableSet_finitePlaneTreeSet`, `measurableSet_infinitePlaneTreeSet`,
   `bddAbove_trunc_eq_set`, `sSup_trunc_eq_set_eq_commonDepth`,
   `planeTree_dist_eq_two_pow_neg_sSup`, `planeTree_polishSpace`, `planeTree_ultrametric`.
-- Section 3.3 (`main.tex:373-384`): `gwPopulationLaw`,
+- Section 3.3 (`main.tex:385-396`): `gwPopulationLaw`,
+  `hasLaw_ulamHarrisGenSize_gwPopulationLaw`,
   `hasLaw_ulamHarrisGenSize_succ_gwPopulationLaw`, `gwFixedPointEq`,
   `gwExtinctionProb_isLeast_tsum`, `gwExtinctionProb_eq_one_of_subcritical`,
   `gwExtinctionProb_eq_one_of_critical`, `gwExtinctionProb_lt_one_of_supercritical`,
+  `gwTreeWeight_eq_orderedTreeWeight`,
   `gwPlaneTreeMeasure_singleton_finite_eq_weight`,
   `gwPlaneTreeMeasure_singleton_infinite_eq_zero`.
 
@@ -388,13 +393,13 @@ end PolishSpaceTrees
 section GaltonWatsonProcesses
 
 /-- Law of the generation-$n$ population size $Z_n$ of a Galton–Watson process with offspring
-distribution $\mu$, indexed so that $Z_0 = Y \sim \mu$ (`gwDescendantMeasure μ (n + 1)`). -/
+distribution $\mu$, starting from a single ancestor $Z_0 = 1$ (`gwDescendantMeasure μ n`). -/
 noncomputable def gwPopulationLaw (μ : Measure ℕ) (n : ℕ) : Measure ℕ :=
-  gwDescendantMeasure μ (n + 1)
+  gwDescendantMeasure μ n
 
 /-- Definitional unfolding of `gwPopulationLaw`. -/
 theorem gwPopulationLaw_def (μ : Measure ℕ) (n : ℕ) :
-    gwPopulationLaw μ n = gwDescendantMeasure μ (n + 1) := by
+    gwPopulationLaw μ n = gwDescendantMeasure μ n := by
   rw [gwPopulationLaw]
 
 /-- `gwPopulationLaw μ n` is a probability measure whenever $\mu$ is. -/
@@ -403,37 +408,50 @@ instance instIsProbabilityMeasureGwPopulationLaw (μ : Measure ℕ) [IsProbabili
   rw [gwPopulationLaw_def]
   infer_instance
 
-/-- At index $n = 0$, $Z_0 = Y$ has law $\mu$. -/
+/-- At generation $n = 0$, $Z_0 = 1$ almost surely ($\delta_1$). -/
 @[simp]
-theorem gwPopulationLaw_zero (μ : Measure ℕ) [SFinite μ] : gwPopulationLaw μ 0 = μ := by
-  rw [gwPopulationLaw_def, zero_add, gwDescendantMeasure_one]
+theorem gwPopulationLaw_zero (μ : Measure ℕ) : gwPopulationLaw μ 0 = Measure.dirac 1 := by
+  rw [gwPopulationLaw_def, gwDescendantMeasure_zero]
+
+/-- At generation $n = 1$, $Z_1 = Y$ has law $\mu$. -/
+theorem gwPopulationLaw_one (μ : Measure ℕ) [SFinite μ] : gwPopulationLaw μ 1 = μ := by
+  rw [gwPopulationLaw_def, gwDescendantMeasure_one]
 
 /-- Random-sum recursion $Z_{n+1} = \sum_{j=1}^{Z_n} Y_j$ at the level of population laws. -/
 theorem gwPopulationLaw_succ (μ : Measure ℕ) (n : ℕ) :
     gwPopulationLaw μ (n + 1) = compoundRandomSumMeasure (gwPopulationLaw μ n) μ := by
   rw [gwPopulationLaw_def, gwPopulationLaw_def, gwDescendantMeasure_succ]
 
-/-- Mean population at generation $n$: $\mathbf{E}[Z_n] = m^{n+1}$. -/
+/-- Mean population at generation $n$: $\mathbf{E}[Z_n] = m^n$. -/
 theorem offspringMean_gwPopulationLaw (μ : Measure ℕ) [HasFiniteOffspringMean μ] (n : ℕ) :
-    offspringMean (gwPopulationLaw μ n) = (offspringMean μ) ^ (n + 1) := by
+    offspringMean (gwPopulationLaw μ n) = (offspringMean μ) ^ n := by
   rw [gwPopulationLaw_def, offspringMean_gwDescendantMeasure]
 
 /-- Probability generating function of `gwPopulationLaw μ n` on $[-1, 1]$. -/
 theorem pgf_gwPopulationLaw (μ : Measure ℕ) [IsProbabilityMeasure μ] (n : ℕ) {s : ℝ}
     (hs : s ∈ Set.Icc (-1 : ℝ) 1) :
     TauCeti.Probability.pgf id (gwPopulationLaw μ n) s =
-      (TauCeti.Probability.pgf id μ)^[n + 1] s := by
-  rw [gwPopulationLaw_def, pgf_gwDescendantMeasure μ (n + 1) hs]
+      (TauCeti.Probability.pgf id μ)^[n] s := by
+  rw [gwPopulationLaw_def, pgf_gwDescendantMeasure μ n hs]
+
+/-- Under `ProbabilityTheory.gwTreeMeasure μ`, the generation-$n$ alive Ulam–Harris
+population size $Z_n$ has law `gwPopulationLaw μ n`
+(in particular, $Z_0 = 1$ and $Z_1 = Y \sim \mu$). -/
+theorem hasLaw_ulamHarrisGenSize_gwPopulationLaw (μ : Measure ℕ) [IsProbabilityMeasure μ]
+    (n : ℕ) :
+    HasLaw (fun ω : List ℕ → ℕ ↦ ulamHarrisGenSize ω n) (gwPopulationLaw μ n)
+      (gwTreeMeasure μ) where
+  aemeasurable := (measurable_ulamHarrisGenSize n).aemeasurable
+  map_eq := by rw [gwPopulationLaw_def, gwTreeMeasure_map_ulamHarrisGenSize μ n]
 
 /-- Under `ProbabilityTheory.gwTreeMeasure μ`, the generation-$(n+1)$ alive Ulam–Harris
-population size has law `gwPopulationLaw μ n` (in particular, at $n = 0$, the root offspring
-count $Z_0 = \omega([])$ has law $\mu$). -/
+population size $Z_{n+1}$ has law `gwPopulationLaw μ (n + 1)`
+(in particular, at $n = 0$, the root offspring count $Z_1 = \omega([])$ has law $\mu$). -/
 theorem hasLaw_ulamHarrisGenSize_succ_gwPopulationLaw (μ : Measure ℕ) [IsProbabilityMeasure μ]
     (n : ℕ) :
-    HasLaw (fun ω : List ℕ → ℕ ↦ ulamHarrisGenSize ω (n + 1)) (gwPopulationLaw μ n)
-      (gwTreeMeasure μ) where
-  aemeasurable := (measurable_ulamHarrisGenSize (n + 1)).aemeasurable
-  map_eq := by rw [gwPopulationLaw_def, gwTreeMeasure_map_ulamHarrisGenSize μ (n + 1)]
+    HasLaw (fun ω : List ℕ → ℕ ↦ ulamHarrisGenSize ω (n + 1)) (gwPopulationLaw μ (n + 1))
+      (gwTreeMeasure μ) :=
+  hasLaw_ulamHarrisGenSize_gwPopulationLaw μ (n + 1)
 
 /-- Fixed-point equation $q = \sum_{k \ge 0} p_k q^k$ for the offspring distribution $\mu$. -/
 def gwFixedPointEq (μ : Measure ℕ) (q : ℝ) : Prop :=

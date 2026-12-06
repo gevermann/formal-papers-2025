@@ -14,6 +14,7 @@ public import Papers.arxiv_2512_07506.Defs
 public import Papers.arxiv_2512_07506.NonRepetitiveControllability
 public import Papers.arxiv_2512_07506.RepetitiveControl
 public import PaperLib.Optimization.Control.Controllability.Steering
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 import PaperLib.LinearAlgebra.KalmanObservability.Decomposition
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -50,9 +51,9 @@ This module formalizes Examples 1–4 and Remark 1 of
 ## Source correspondence
 
 - `main.tex` (`arXiv:2512.07506v1`):
-  - Example 1 (`\label{exmp_1}`, `main.tex:323-354`), Example 2 (`main.tex:388-390`), and
-    Remark 1 (`main.tex:393-395`).
-  - Example 3 (`main.tex:503-515`) and Example 4 (`main.tex:527-551`).
+  - Example 1 (`Example 3.7`, `main.tex:323-354`), Example 2 (`Example 3.10`, `main.tex:388-390`),
+    and Remark 1 (`Remark 3.11`, `main.tex:393-395`).
+  - Example 3 (`Example 4.6`, `main.tex:503-515`) and Example 4 (`Example 4.7`, `main.tex:527-551`).
 -/
 
 namespace Papers.arxiv_2512_07506
@@ -100,7 +101,7 @@ end MatrixRankHelpers
 
 section Example1AndRemark1
 
-/-- System matrix `A` from Example 1 (`\label{exmp_1}`, `main.tex:326-329`), representing a
+/-- System matrix `A` from Example 1 (`Example 3.7`, `main.tex:326-329`), representing a
 counterclockwise rotation by `2π / 3`. -/
 @[expose] noncomputable def ex1A : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun (i j : Fin 2) ↦
@@ -130,7 +131,7 @@ lemma ex1A_apply (i j : Fin 2) :
       | 1, 0 => Real.sqrt 3 / 2
       | _, _ => -(1 / 2 : ℝ) := rfl
 
-/-- Input matrix `B = [1, 0]ᵀ` from Example 1 (`\label{exmp_1}`, `main.tex:329-331`). -/
+/-- Input matrix `B = [1, 0]ᵀ` from Example 1 (`Example 3.7`, `main.tex:329-331`). -/
 @[expose] def ex1B : Matrix (Fin 2) (Fin 1) ℝ :=
   Matrix.of fun (i : Fin 2) (_ : Fin 1) ↦ match (i : ℕ) with | 0 => 1 | _ => 0
 
@@ -368,10 +369,16 @@ end Example1AndRemark1
 section Example2
 
 /-- Initial state `x₀ = [-0.2, 0.2]ᵀ` in Example 2 (`main.tex:389`). -/
-noncomputable def ex2x₀ : Fin 2 → ℝ := fun i ↦ match (i : ℕ) with | 0 => -(1 / 5 : ℝ) | _ => 1 / 5
+@[expose] noncomputable def ex2x₀ : Fin 2 → ℝ :=
+  fun i ↦ match (i : ℕ) with | 0 => -(1 / 5 : ℝ) | _ => 1 / 5
 
 /-- Target state `x_f = [1, -0.6]ᵀ` in Example 2 (`main.tex:389`). -/
-noncomputable def ex2x_f : Fin 2 → ℝ := fun i ↦ match (i : ℕ) with | 0 => 1 | _ => -(3 / 5 : ℝ)
+@[expose] noncomputable def ex2xf : Fin 2 → ℝ :=
+  fun i ↦ match (i : ℕ) with | 0 => 1 | _ => -(3 / 5 : ℝ)
+
+/-- Defining equation for `ex2xf`. -/
+theorem ex2xf_def :
+    ex2xf = fun i : Fin 2 ↦ match (i : ℕ) with | 0 => 1 | _ => -(3 / 5 : ℝ) := rfl
 
 /-- At `h = 4`, the lifted pair `(ex1A ^ 4, S_4 Q_4)` is controllable. -/
 theorem ex1_h4_isControllable :
@@ -407,7 +414,7 @@ theorem ex1_h4_isControllable :
 
 /-- **Example 2 (`main.tex:388-390`)**, case `(h = 2, b = 10)` (`N = 20` steps): the closed-form
 Gramian-inverse non-repetitive control law `U_p = Q w_p^*` is charge-balanced on every block,
-steers `ex2x₀` to `ex2x_f` in `20` steps, and minimizes lifted control energy. -/
+steers `ex2x₀` to `ex2xf` in `20` steps, and minimizes lifted control energy. -/
 theorem ex2_steering_h2_b10 :
     let h := 2
     let b := 10
@@ -415,19 +422,19 @@ theorem ex2_steering_h2_b10 :
     let Abar := ex1A ^ h
     let Bbar := blockControllabilityMatrix ex1A ex1B h * Q
     let G := Matrix.controllabilityGramian Abar Bbar b
-    let η := G⁻¹ *ᵥ (ex2x_f - (Abar ^ b) *ᵥ ex2x₀)
+    let η := G⁻¹ *ᵥ (ex2xf - (Abar ^ b) *ᵥ ex2x₀)
     let w := Matrix.gramianSteeringControl Abar Bbar b η
     let u := ofBlockSeq fun p ↦ Q *ᵥ w p
     (∀ p : ℕ, chargeBalanceMatrix h (Fin 1) *ᵥ blockVec u h p = 0) ∧
-    Matrix.controlTrajectory ex1A ex1B ex2x₀ u 20 = ex2x_f ∧
+    Matrix.controlTrajectory ex1A ex1B ex2x₀ u 20 = ex2xf ∧
     (∀ w' : ℕ → Fin (h - 1) × Fin 1 → ℝ,
-      Matrix.controlTrajectory Abar Bbar ex2x₀ w' b = ex2x_f →
+      Matrix.controlTrajectory Abar Bbar ex2x₀ w' b = ex2xf →
       Matrix.controlEnergy b w ≤ Matrix.controlEnergy b w') := by
   intro h b Q Abar Bbar G η w u
   have hG : G.PosDef :=
     posDef_controllabilityGramian_of_isControllable ex1_h2_isControllable (by decide)
   have hQ := isChargeBalancedKernelBasis_canonicalChargeBalanceBasis (by omega : 1 ≤ h) (Fin 1)
-  have hη : G *ᵥ η = ex2x_f - (Abar ^ b) *ᵥ ex2x₀ := by
+  have hη : G *ᵥ η = ex2xf - (Abar ^ b) *ᵥ ex2x₀ := by
     dsimp only [η]
     rw [Matrix.mulVec_mulVec,
       Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hG.det_pos.ne'), Matrix.one_mulVec]
@@ -437,12 +444,12 @@ theorem ex2_steering_h2_b10 :
   · have h20 : 20 = b * h := rfl
     rw [h20, controlTrajectory_block_lifted ex1A ex1B Q ex2x₀ u w b
       (fun p _ ↦ blockVec_ofBlockSeq _ p)]
-    exact Matrix.controlTrajectory_gramianSteeringControl_inv hG ex2x₀ ex2x_f
+    exact Matrix.controlTrajectory_gramianSteeringControl_inv hG ex2x₀ ex2xf
   · exact Matrix.controlEnergy_gramianSteeringControl_le hη hw'
 
 /-- **Example 2 (`main.tex:388-390`)**, case `(h = 4, b = 5)` (`N = 20` steps): the closed-form
 Gramian-inverse non-repetitive control law `U_p = Q w_p^*` is charge-balanced on every block,
-steers `ex2x₀` to `ex2x_f` in `20` steps, and minimizes lifted control energy. -/
+steers `ex2x₀` to `ex2xf` in `20` steps, and minimizes lifted control energy. -/
 theorem ex2_steering_h4_b5 :
     let h := 4
     let b := 5
@@ -450,19 +457,19 @@ theorem ex2_steering_h4_b5 :
     let Abar := ex1A ^ h
     let Bbar := blockControllabilityMatrix ex1A ex1B h * Q
     let G := Matrix.controllabilityGramian Abar Bbar b
-    let η := G⁻¹ *ᵥ (ex2x_f - (Abar ^ b) *ᵥ ex2x₀)
+    let η := G⁻¹ *ᵥ (ex2xf - (Abar ^ b) *ᵥ ex2x₀)
     let w := Matrix.gramianSteeringControl Abar Bbar b η
     let u := ofBlockSeq fun p ↦ Q *ᵥ w p
     (∀ p : ℕ, chargeBalanceMatrix h (Fin 1) *ᵥ blockVec u h p = 0) ∧
-    Matrix.controlTrajectory ex1A ex1B ex2x₀ u 20 = ex2x_f ∧
+    Matrix.controlTrajectory ex1A ex1B ex2x₀ u 20 = ex2xf ∧
     (∀ w' : ℕ → Fin (h - 1) × Fin 1 → ℝ,
-      Matrix.controlTrajectory Abar Bbar ex2x₀ w' b = ex2x_f →
+      Matrix.controlTrajectory Abar Bbar ex2x₀ w' b = ex2xf →
       Matrix.controlEnergy b w ≤ Matrix.controlEnergy b w') := by
   intro h b Q Abar Bbar G η w u
   have hG : G.PosDef :=
     posDef_controllabilityGramian_of_isControllable ex1_h4_isControllable (by decide)
   have hQ := isChargeBalancedKernelBasis_canonicalChargeBalanceBasis (by omega : 1 ≤ h) (Fin 1)
-  have hη : G *ᵥ η = ex2x_f - (Abar ^ b) *ᵥ ex2x₀ := by
+  have hη : G *ᵥ η = ex2xf - (Abar ^ b) *ᵥ ex2x₀ := by
     dsimp only [η]
     rw [Matrix.mulVec_mulVec,
       Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hG.det_pos.ne'), Matrix.one_mulVec]
@@ -472,7 +479,7 @@ theorem ex2_steering_h4_b5 :
   · have h20 : 20 = b * h := rfl
     rw [h20, controlTrajectory_block_lifted ex1A ex1B Q ex2x₀ u w b
       (fun p _ ↦ blockVec_ofBlockSeq _ p)]
-    exact Matrix.controlTrajectory_gramianSteeringControl_inv hG ex2x₀ ex2x_f
+    exact Matrix.controlTrajectory_gramianSteeringControl_inv hG ex2x₀ ex2xf
   · exact Matrix.controlEnergy_gramianSteeringControl_le hη hw'
 
 private lemma h1_not_ex1 : (1 : ℂ) ∉ complexSpectrum ex1A := by
@@ -501,66 +508,66 @@ private lemma ex1_pow_four_hasSimpleComplexSpectrum : HasSimpleComplexSpectrum (
 
 /-- **Example 2 (`main.tex:388-390`, via Corollary 3)**, case `(h = 2, b = 10)` (`N = 20` steps):
 invertibility of `blockControllabilityGramian`, closed-form `G_{2,10}⁻¹` block formula, charge
-balance, steering from `ex2x₀` to `ex2x_f` in `20` steps, and uniqueness of minimum energy over
+balance, steering from `ex2x₀` to `ex2xf` in `20` steps, and uniqueness of minimum energy over
 all charge-balanced inputs `u : ℕ → Fin 1 → ℝ`. -/
 theorem ex2_corollary3_h2_b10 :
     let h := 2
     let b := 10
     let Q := canonicalChargeBalanceBasis h (Fin 1)
     let G := blockControllabilityGramian ex1A ex1B Q b
-    let u_star := nonRepetitiveMinEnergyControl ex1A ex1B Q b ex2x₀ ex2x_f
+    let u_star := nonRepetitiveMinEnergyControl ex1A ex1B Q b ex2x₀ ex2xf
     IsUnit G ∧
-      (∀ p < b, nonRepetitiveMinEnergyBlock ex1A ex1B Q b ex2x₀ ex2x_f p =
+      (∀ p < b, nonRepetitiveMinEnergyBlock ex1A ex1B Q b ex2x₀ ex2xf p =
         (Q * Qᵀ * (blockControllabilityMatrix ex1A ex1B h)ᵀ * ((ex1A ^ h)ᵀ ^ (b - 1 - p)) *
-          G⁻¹) *ᵥ (ex2x_f - ((ex1A ^ h) ^ b) *ᵥ ex2x₀)) ∧
+          G⁻¹) *ᵥ (ex2xf - ((ex1A ^ h) ^ b) *ᵥ ex2x₀)) ∧
       (∀ p : ℕ, chargeBalanceMatrix h (Fin 1) *ᵥ blockVec u_star h p = 0) ∧
-      Matrix.controlTrajectory ex1A ex1B ex2x₀ u_star 20 = ex2x_f ∧
+      Matrix.controlTrajectory ex1A ex1B ex2x₀ u_star 20 = ex2xf ∧
       (∀ u : ℕ → Fin 1 → ℝ,
         (∀ p < b, chargeBalanceMatrix h (Fin 1) *ᵥ blockVec u h p = 0) →
-        Matrix.controlTrajectory ex1A ex1B ex2x₀ u 20 = ex2x_f →
+        Matrix.controlTrajectory ex1A ex1B ex2x₀ u 20 = ex2xf →
         Matrix.controlEnergy 20 u_star ≤ Matrix.controlEnergy 20 u ∧
         (Matrix.controlEnergy 20 u = Matrix.controlEnergy 20 u_star ↔
-          ∀ p < b, blockVec u h p = nonRepetitiveMinEnergyBlock ex1A ex1B Q b ex2x₀ ex2x_f p)) := by
+          ∀ p < b, blockVec u h p = nonRepetitiveMinEnergyBlock ex1A ex1B Q b ex2x₀ ex2xf p)) := by
   intro h b Q G u_star
   exact corollary3_nonRepetitiveMinEnergyControl_eq_inv ex1_isControllable h1_not_ex1
     (by omega) ex1_sq_hasSimpleComplexSpectrum
     (isChargeBalancedKernelBasis_canonicalChargeBalanceBasis (by omega) (Fin 1))
-    (by decide : Fintype.card (Fin 2) ≤ 10) ex2x₀ ex2x_f
+    (by decide : Fintype.card (Fin 2) ≤ 10) ex2x₀ ex2xf
 
 /-- **Example 2 (`main.tex:388-390`, via Corollary 3)**, case `(h = 4, b = 5)` (`N = 20` steps):
 invertibility of `blockControllabilityGramian`, closed-form `G_{4,5}⁻¹` block formula, charge
-balance, steering from `ex2x₀` to `ex2x_f` in `20` steps, and uniqueness of minimum energy over
+balance, steering from `ex2x₀` to `ex2xf` in `20` steps, and uniqueness of minimum energy over
 all charge-balanced inputs `u : ℕ → Fin 1 → ℝ`. -/
 theorem ex2_corollary3_h4_b5 :
     let h := 4
     let b := 5
     let Q := canonicalChargeBalanceBasis h (Fin 1)
     let G := blockControllabilityGramian ex1A ex1B Q b
-    let u_star := nonRepetitiveMinEnergyControl ex1A ex1B Q b ex2x₀ ex2x_f
+    let u_star := nonRepetitiveMinEnergyControl ex1A ex1B Q b ex2x₀ ex2xf
     IsUnit G ∧
-      (∀ p < b, nonRepetitiveMinEnergyBlock ex1A ex1B Q b ex2x₀ ex2x_f p =
+      (∀ p < b, nonRepetitiveMinEnergyBlock ex1A ex1B Q b ex2x₀ ex2xf p =
         (Q * Qᵀ * (blockControllabilityMatrix ex1A ex1B h)ᵀ * ((ex1A ^ h)ᵀ ^ (b - 1 - p)) *
-          G⁻¹) *ᵥ (ex2x_f - ((ex1A ^ h) ^ b) *ᵥ ex2x₀)) ∧
+          G⁻¹) *ᵥ (ex2xf - ((ex1A ^ h) ^ b) *ᵥ ex2x₀)) ∧
       (∀ p : ℕ, chargeBalanceMatrix h (Fin 1) *ᵥ blockVec u_star h p = 0) ∧
-      Matrix.controlTrajectory ex1A ex1B ex2x₀ u_star 20 = ex2x_f ∧
+      Matrix.controlTrajectory ex1A ex1B ex2x₀ u_star 20 = ex2xf ∧
       (∀ u : ℕ → Fin 1 → ℝ,
         (∀ p < b, chargeBalanceMatrix h (Fin 1) *ᵥ blockVec u h p = 0) →
-        Matrix.controlTrajectory ex1A ex1B ex2x₀ u 20 = ex2x_f →
+        Matrix.controlTrajectory ex1A ex1B ex2x₀ u 20 = ex2xf →
         Matrix.controlEnergy 20 u_star ≤ Matrix.controlEnergy 20 u ∧
         (Matrix.controlEnergy 20 u = Matrix.controlEnergy 20 u_star ↔
-          ∀ p < b, blockVec u h p = nonRepetitiveMinEnergyBlock ex1A ex1B Q b ex2x₀ ex2x_f p)) := by
+          ∀ p < b, blockVec u h p = nonRepetitiveMinEnergyBlock ex1A ex1B Q b ex2x₀ ex2xf p)) := by
   intro h b Q G u_star
   exact corollary3_nonRepetitiveMinEnergyControl_eq_inv ex1_isControllable h1_not_ex1
     (by omega) ex1_pow_four_hasSimpleComplexSpectrum
     (isChargeBalancedKernelBasis_canonicalChargeBalanceBasis (by omega) (Fin 1))
-    (by decide : Fintype.card (Fin 2) ≤ 5) ex2x₀ ex2x_f
+    (by decide : Fintype.card (Fin 2) ≤ 5) ex2x₀ ex2xf
 
 end Example2
 
 section Example3
 
 /-- System matrix `A = [[2, 1], [0, 1/2]]` from Example 3 (`main.tex:506-509`). -/
-noncomputable def ex3A : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def ex3A : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun (i j : Fin 2) ↦
     match (i : ℕ), (j : ℕ) with
     | 0, 0 => 2
@@ -568,14 +575,33 @@ noncomputable def ex3A : Matrix (Fin 2) (Fin 2) ℝ :=
     | 1, 0 => 0
     | _, _ => 1 / 2
 
+/-- Defining equation for `ex3A`. -/
+theorem ex3A_def :
+    ex3A =
+      Matrix.of fun (i j : Fin 2) ↦
+        match (i : ℕ), (j : ℕ) with
+        | 0, 0 => 2
+        | 0, 1 => 1
+        | 1, 0 => 0
+        | _, _ => 1 / 2 := rfl
+
 /-- Input matrix `B = I₂` from Example 3 (`main.tex:509-512`). -/
-def ex3B : Matrix (Fin 2) (Fin 2) ℝ := 1
+@[expose] def ex3B : Matrix (Fin 2) (Fin 2) ℝ := 1
+
+/-- Defining equation for `ex3B`. -/
+theorem ex3B_def : ex3B = (1 : Matrix (Fin 2) (Fin 2) ℝ) := rfl
 
 /-- Initial state `x₀ = [-0.2, 0.3]ᵀ` in Example 3 (`main.tex:514`). -/
-noncomputable def ex3x₀ : Fin 2 → ℝ := fun i ↦ match (i : ℕ) with | 0 => -(1 / 5 : ℝ) | _ => 3 / 10
+@[expose] noncomputable def ex3x₀ : Fin 2 → ℝ :=
+  fun i ↦ match (i : ℕ) with | 0 => -(1 / 5 : ℝ) | _ => 3 / 10
 
 /-- Target state `x_f = [1, -0.6]ᵀ` in Example 3 (`main.tex:514`). -/
-noncomputable def ex3x_f : Fin 2 → ℝ := fun i ↦ match (i : ℕ) with | 0 => 1 | _ => -(3 / 5 : ℝ)
+@[expose] noncomputable def ex3xf : Fin 2 → ℝ :=
+  fun i ↦ match (i : ℕ) with | 0 => 1 | _ => -(3 / 5 : ℝ)
+
+/-- Defining equation for `ex3xf`. -/
+theorem ex3xf_def :
+    ex3xf = fun i : Fin 2 ↦ match (i : ℕ) with | 0 => 1 | _ => -(3 / 5 : ℝ) := rfl
 
 /-- Characteristic polynomial of `ex3A` over `ℂ` is `(X - 2)(X - 1/2)` (`main.tex:514`). -/
 theorem ex3_charpoly :
@@ -586,19 +612,19 @@ theorem ex3_charpoly :
 
 /-- **Example 3 (`main.tex:503-515`)**: for `h = 2` and `b = 10`, Theorem 2 yields
 `rank(H_{10} S_2 Q_2) = 2` and charge-balanced controllability of `(ex3A, ex3B)`, and Lemma 4
-yields the unique minimum-energy repetitive control steering `ex3x₀` to `ex3x_f` in `N = 20`
+yields the unique minimum-energy repetitive control steering `ex3x₀` to `ex3xf` in `N = 20`
 steps (`b = 10` blocks). -/
 theorem ex3_repetitive_controllable_and_steering :
     let h := 2
     let b := 10
     let Q := canonicalChargeBalanceBasis h (Fin 2)
     let M := repetitiveTransferSum ex3A h b * (blockControllabilityMatrix ex3A ex3B h * Q)
-    let w_star := repetitiveMinEnergyCoord ex3A ex3B h Q b ex3x₀ ex3x_f
+    let w_star := repetitiveMinEnergyCoord ex3A ex3B h Q b ex3x₀ ex3xf
     let u_star := ofBlockSeq fun _ ↦ Q *ᵥ w_star
     M.rank = 2 ∧
     IsChargeBalancedControllable ex3A ex3B ∧
     (∀ p : ℕ, chargeBalanceMatrix h (Fin 2) *ᵥ blockVec u_star h p = 0) ∧
-    Matrix.controlTrajectory ex3A ex3B ex3x₀ u_star 20 = ex3x_f := by
+    Matrix.controlTrajectory ex3A ex3B ex3x₀ u_star 20 = ex3xf := by
   intro h b Q M w_star u_star
   have hroots : ∀ lam : ℂ, (Matrix.charpoly (ex3A.map (algebraMap ℝ ℂ))).IsRoot lam →
       lam = 2 ∨ lam = 1 / 2 := by
@@ -622,7 +648,7 @@ theorem ex3_repetitive_controllable_and_steering :
     rw [Module.finrank_pi]
     exact hrankM
   have htop : LinearMap.range M.mulVecLin = ⊤ := Submodule.eq_top_of_finrank_eq hfin
-  have hmem : ex3x_f - ((ex3A ^ h) ^ b) *ᵥ ex3x₀ ∈ LinearMap.range M.mulVecLin := by
+  have hmem : ex3xf - ((ex3A ^ h) ^ b) *ᵥ ex3x₀ ∈ LinearMap.range M.mulVecLin := by
     rw [htop]
     exact Submodule.mem_top
   have hQ := isChargeBalancedKernelBasis_canonicalChargeBalanceBasis (by omega : 1 ≤ h) (Fin 2)
@@ -633,20 +659,20 @@ theorem ex3_repetitive_controllable_and_steering :
   exact hQ.mulVec_eq_zero w_star
 
 /-- **Example 3 (`main.tex:514-515`, via Lemma 4)**: for `h = 2` and `b = 10`, the repetitive
-coordinate `w_star = repetitiveMinEnergyCoord ex3A ex3B 2 Q 10 ex3x₀ ex3x_f` yields a
-charge-balanced control steering `ex3x₀` to `ex3x_f` in `N = 20` steps with strictly minimum
+coordinate `w_star = repetitiveMinEnergyCoord ex3A ex3B 2 Q 10 ex3x₀ ex3xf` yields a
+charge-balanced control steering `ex3x₀` to `ex3xf` in `N = 20` steps with strictly minimum
 repetitive `(20)`-step control energy among all feasible constant block coordinates `w`. -/
 theorem ex3_repetitive_min_energy :
     let h := 2
     let b := 10
     let Q := canonicalChargeBalanceBasis h (Fin 2)
-    let w_star := repetitiveMinEnergyCoord ex3A ex3B h Q b ex3x₀ ex3x_f
+    let w_star := repetitiveMinEnergyCoord ex3A ex3B h Q b ex3x₀ ex3xf
     let u_star := ofBlockSeq fun _ ↦ Q *ᵥ w_star
     (∀ p : ℕ, chargeBalanceMatrix h (Fin 2) *ᵥ blockVec u_star h p = 0) ∧
-    Matrix.controlTrajectory ex3A ex3B ex3x₀ u_star 20 = ex3x_f ∧
+    Matrix.controlTrajectory ex3A ex3B ex3x₀ u_star 20 = ex3xf ∧
     (∀ w : Fin (h - 1) × Fin 2 → ℝ,
       Matrix.controlTrajectory (ex3A ^ h) (blockControllabilityMatrix ex3A ex3B h * Q) ex3x₀
-        (fun _ ↦ w) b = ex3x_f →
+        (fun _ ↦ w) b = ex3xf →
       Matrix.controlEnergy 20 u_star ≤ Matrix.controlEnergy 20 (ofBlockSeq fun _ ↦ Q *ᵥ w) ∧
       (Matrix.controlEnergy 20 (ofBlockSeq fun _ ↦ Q *ᵥ w) = Matrix.controlEnergy 20 u_star ↔
         w = w_star)) := by
@@ -662,7 +688,7 @@ theorem ex3_repetitive_min_energy :
   have htop : LinearMap.range
       (repetitiveTransferSum ex3A h b * (blockControllabilityMatrix ex3A ex3B h * Q)).mulVecLin =
       ⊤ := Submodule.eq_top_of_finrank_eq hfin
-  have hmem : ex3x_f - ((ex3A ^ h) ^ b) *ᵥ ex3x₀ ∈ LinearMap.range
+  have hmem : ex3xf - ((ex3A ^ h) ^ b) *ᵥ ex3x₀ ∈ LinearMap.range
       (repetitiveTransferSum ex3A h b *
         (blockControllabilityMatrix ex3A ex3B h * Q)).mulVecLin := by
     rw [htop]
@@ -681,7 +707,7 @@ end Example3
 section Example4
 
 /-- System matrix `A ∈ ℝ^{4 × 4}` from Example 4 (`main.tex:530-535`). -/
-def ex4A : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def ex4A : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun (i j : Fin 4) ↦
     match (i : ℕ), (j : ℕ) with
     | 0, 0 => 1  | 0, 1 => 2  | 0, 2 => -2 | 0, 3 => 1
@@ -689,14 +715,34 @@ def ex4A : Matrix (Fin 4) (Fin 4) ℝ :=
     | 2, 0 => -1 | 2, 1 => 1  | 2, 2 => 3  | 2, 3 => 1
     | _, 0 => -6 | _, 1 => 6  | _, 2 => -6 | _, _ => 8
 
+/-- Defining equation for `ex4A`. -/
+theorem ex4A_def :
+    ex4A =
+      Matrix.of fun (i j : Fin 4) ↦
+        match (i : ℕ), (j : ℕ) with
+        | 0, 0 => 1  | 0, 1 => 2  | 0, 2 => -2 | 0, 3 => 1
+        | 1, 0 => 1  | 1, 1 => 2  | 1, 2 => 2  | 1, 3 => -1
+        | 2, 0 => -1 | 2, 1 => 1  | 2, 2 => 3  | 2, 3 => 1
+        | _, 0 => -6 | _, 1 => 6  | _, 2 => -6 | _, _ => 8 := rfl
+
 /-- Input matrix `B ∈ ℝ^{4 × 2}` from Example 4 (`main.tex:535-540`). -/
-def ex4B : Matrix (Fin 4) (Fin 2) ℝ :=
+@[expose] def ex4B : Matrix (Fin 4) (Fin 2) ℝ :=
   Matrix.of fun (i : Fin 4) (j : Fin 2) ↦
     match (i : ℕ), (j : ℕ) with
     | 0, 0 => 1 | 0, _ => 0
     | 1, 0 => 0 | 1, _ => 1
     | 2, _ => 1
     | _, 0 => 0 | _, _ => 1
+
+/-- Defining equation for `ex4B`. -/
+theorem ex4B_def :
+    ex4B =
+      Matrix.of fun (i : Fin 4) (j : Fin 2) ↦
+        match (i : ℕ), (j : ℕ) with
+        | 0, 0 => 1 | 0, _ => 0
+        | 1, 0 => 0 | 1, _ => 1
+        | 2, _ => 1
+        | _, 0 => 0 | _, _ => 1 := rfl
 
 /-- `rank(ex4B) = 2 < 4`, violating Condition (iii) of Theorem 2 (`main.tex:542`). -/
 theorem ex4B_rank : ex4B.rank = 2 := by

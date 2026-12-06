@@ -31,8 +31,9 @@ Automata* (`arXiv:2510.14568`).
 
 ## Main definitions
 
-- `GCA.IsMinimalWrt` (**Definition 5**, `main.tex:1056`): `G` is minimal with respect to `F` if no
-  nontrivial proper normal subgroup of `G` is preserved by `F`.
+- `GCA.IsMinimalWrt` (**Definition 5**, `main.tex:1056`): `Fin m → S` is minimal with respect to `F`
+  if no complementary nonempty partition `I ⊔ J = Fin m` has both coordinate factors preserved
+  by `F`.
 - `cycleShift`: the sum `Δ(C)` of coordinate shift offsets around the cycle of a coordinate `t`
   (`main.tex:1085`).
 
@@ -401,13 +402,23 @@ theorem simpleProd_gca_structure {m : ℕ} (hsimple : IsSimpleGroup S)
 
 /-! ### Definition 5 (`IsMinimalWrt`), Equation `(Delta)`, and Theorem 5 (`simpleiso`) -/
 
-/-- **Definition 5** (`main.tex:1056`): a group `G` is *minimal with respect to* a GCA `F : GCA G`
-if no nontrivial proper normal subgroup `H ◁ G` satisfies `F(H^ℤ) ⊆ H^ℤ`. -/
-def GCA.IsMinimalWrt {G : Type*} [Group G] (F : GCA G) : Prop :=
-  ∀ H : Subgroup G, H.Normal → F.PreservesSubgroup H → H = ⊥ ∨ H = ⊤
+omit [Finite S] in
+/-- **Definition 5** (`main.tex:1056-1062`): `Fin m → S` is *minimal with respect to* a GCA
+`F : GCA (Fin m → S)` if there do not exist two nonempty, disjoint subsets `I, J ⊆ Fin m` with
+`I ∪ J = Finset.univ` such that `F` preserves both `(∏_{i ∈ I} S)^ℤ` (`coordSubgroup I`) and
+`(∏_{i ∈ J} S)^ℤ` (`coordSubgroup J`). -/
+def GCA.IsMinimalWrt {m : ℕ} (F : GCA (Fin m → S)) : Prop :=
+  ¬ ∃ (I J : Finset (Fin m)),
+    I.Nonempty ∧ J.Nonempty ∧ Disjoint I J ∧ I ∪ J = Finset.univ ∧
+    F.PreservesSubgroup (coordSubgroup I) ∧ F.PreservesSubgroup (coordSubgroup J)
 
-theorem GCA.isMinimalWrt_iff {G : Type*} [Group G] {F : GCA G} :
-    F.IsMinimalWrt ↔ ∀ H : Subgroup G, H.Normal → F.PreservesSubgroup H → H = ⊥ ∨ H = ⊤ := by rfl
+omit [Finite S] in
+theorem GCA.isMinimalWrt_iff {m : ℕ} {F : GCA (Fin m → S)} :
+    F.IsMinimalWrt ↔
+      ¬ ∃ (I J : Finset (Fin m)),
+        I.Nonempty ∧ J.Nonempty ∧ Disjoint I J ∧ I ∪ J = Finset.univ ∧
+        F.PreservesSubgroup (coordSubgroup I) ∧ F.PreservesSubgroup (coordSubgroup J) := by
+  rfl
 
 /-- Cumulative shift along `n` steps starting at coordinate `t`: `∑_{s=0}^{n-1} shift (r^[s] t)`. -/
 def pathShift {m : ℕ} (r : Equiv.Perm (Fin m)) (shift : Fin m → ℤ) (n : ℕ) (t : Fin m) : ℤ :=
@@ -522,17 +533,14 @@ private theorem iterate_perm_shift_aut {m : ℕ}
     rfl
 
 omit [Finite S] in
-/-- Characterization of Definition 5 (`IsMinimalWrt`) on `Fin m → S`: for `S` finite
-non-abelian simple, `Fin m → S` is minimal with respect to `F` iff the coordinate permutation `r`
-consists of a single cycle. -/
-theorem isMinimalWrt_iff_single_cycle {m : ℕ}
-    (hsimple : IsSimpleGroup S)
-    (hnonab : ¬ ∀ a b : S, a * b = b * a)
+/-- Characterization of Definition 5 (`IsMinimalWrt`) on `Fin m → S`: for any nontrivial group
+`S`, `Fin m → S` is minimal with respect to `F` iff the coordinate permutation `r` consists of a
+single cycle. -/
+theorem isMinimalWrt_iff_single_cycle {m : ℕ} [Nontrivial S]
     (F : GCA (Fin m → S)) (r : Equiv.Perm (Fin m)) (shift : Fin m → ℤ) (θ : Fin m → MulAut S)
     (hF : ∀ c z t, F c z t = θ t (c (z + shift t) (r t))) :
     F.IsMinimalWrt ↔ ∀ i j : Fin m, ∃ k : ℕ, r^[k] i = j := by
   classical
-  let _ : IsSimpleGroup S := hsimple
   have hpres_coord : ∀ I : Finset (Fin m),
       F.PreservesSubgroup (coordSubgroup (S := S) I) ↔ ∀ t : Fin m, t ∉ I → r t ∉ I := by
     intro I
@@ -553,8 +561,21 @@ theorem isMinimalWrt_iff_single_cycle {m : ℕ}
   constructor
   · intro hmin i j
     let I : Finset (Fin m) := (Finset.range (Function.minimalPeriod r i)).image (fun k ↦ r^[k] i)
-    have hI_nonempty : i ∈ I :=
-      Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (minimalPeriod_pos_perm r i), rfl⟩
+    have hI_nonempty : I.Nonempty :=
+      ⟨i, Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (minimalPeriod_pos_perm r i), rfl⟩⟩
+    have hI_fwd : ∀ t ∈ I, r t ∈ I := by
+      intro t ht
+      rcases Finset.mem_image.mp ht with ⟨k, hk, rfl⟩
+      have hklt : k < Function.minimalPeriod r i := Finset.mem_range.mp hk
+      by_cases hk1 : k + 1 < Function.minimalPeriod r i
+      · refine Finset.mem_image.mpr ⟨k + 1, Finset.mem_range.mpr hk1, ?_⟩
+        rw [← Nat.succ_eq_add_one, Function.iterate_succ_apply']
+      · have hkeq : k + 1 = Function.minimalPeriod r i := by omega
+        have hper : r (r^[k] i) = i := by
+          rw [← Function.iterate_succ_apply' r k i, Nat.succ_eq_add_one, hkeq]
+          exact Function.isPeriodicPt_minimalPeriod r i
+        rw [hper]
+        exact Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (minimalPeriod_pos_perm r i), rfl⟩
     have hI_closed : ∀ t : Fin m, t ∉ I → r t ∉ I := by
       intro t ht hrt
       rcases Finset.mem_image.mp hrt with ⟨k, hk, hkeq⟩
@@ -582,51 +603,37 @@ theorem isMinimalWrt_iff_single_cycle {m : ℕ}
           exact Finset.mem_image.mpr
             ⟨k - 1, Finset.mem_range.mpr (by have := Finset.mem_range.mp hk; omega), rfl⟩
       exact ht hmem
-    have hpres := (hpres_coord I).mpr hI_closed
-    rcases (GCA.isMinimalWrt_iff.mp hmin) (coordSubgroup I) (coordSubgroup_normal I) hpres with
-      hbot | htop
-    · exfalso
-      obtain ⟨s₀, hs₀⟩ := exists_ne (1 : S)
-      have hmem : coordInclSimple i s₀ ∈ coordSubgroup I := fun t ht ↦ by
-        have hne : t ≠ i := fun h ↦ ht (h ▸ hI_nonempty)
-        simp [coordInclSimple, hne]
-      rw [hbot, Subgroup.mem_bot] at hmem
-      have hval := congrFun hmem i
-      simp only [coordInclSimple, MonoidHom.coe_mk, OneHom.coe_mk, ↓reduceIte, Pi.one_apply] at hval
-      exact hs₀ hval
-    · have hj_mem : j ∈ I := by
-        by_contra hj
-        obtain ⟨s₀, hs₀⟩ := exists_ne (1 : S)
-        have hmem : coordInclSimple j s₀ ∈ coordSubgroup I := by rw [htop]; trivial
-        have h1 := hmem j hj
-        simp only [coordInclSimple, MonoidHom.coe_mk, OneHom.coe_mk, ↓reduceIte] at h1
-        exact hs₀ h1
-      rcases Finset.mem_image.mp hj_mem with ⟨k, _, hk⟩
-      exact ⟨k, hk⟩
+    have hpresI : F.PreservesSubgroup (coordSubgroup (S := S) I) :=
+      (hpres_coord I).mpr hI_closed
+    let J : Finset (Fin m) := Finset.univ \ I
+    have hpresJ : F.PreservesSubgroup (coordSubgroup (S := S) J) := by
+      rw [hpres_coord J]
+      intro t ht hrt
+      have htI : t ∈ I := by
+        by_contra hnot
+        exact ht (Finset.mem_sdiff.mpr ⟨Finset.mem_univ t, hnot⟩)
+      exact (Finset.mem_sdiff.mp hrt).2 (hI_fwd t htI)
+    have hj_mem : j ∈ I := by
+      by_contra hj
+      have hJ_nonempty : J.Nonempty := ⟨j, Finset.mem_sdiff.mpr ⟨Finset.mem_univ j, hj⟩⟩
+      exact hmin ⟨I, J, hI_nonempty, hJ_nonempty, disjoint_sdiff_self_right,
+        Finset.union_sdiff_of_subset (Finset.subset_univ I), hpresI, hpresJ⟩
+    rcases Finset.mem_image.mp hj_mem with ⟨k, _, hk⟩
+    exact ⟨k, hk⟩
   · intro htrans
     rw [GCA.isMinimalWrt_iff]
-    intro H hH_norm hH_pres
-    obtain ⟨I, rfl⟩ := normal_subgroup_eq_coordSubgroup hsimple hnonab H
-    have hclosed := (hpres_coord I).mp hH_pres
-    by_cases hI : I = ∅
-    · left
-      subst hI
-      rw [eq_bot_iff]
-      intro g hg
-      ext t; exact hg t (by simp)
-    · right
-      obtain ⟨i₀, hi₀⟩ := Finset.nonempty_iff_ne_empty.mpr hI
-      rw [eq_top_iff]
-      intro g _ t ht
-      obtain ⟨k, hk⟩ := htrans t i₀
-      have hnot_iter : ∀ s : ℕ, r^[s] t ∉ I := by
-        intro s
-        induction s with
-        | zero => exact ht
-        | succ s ih =>
-          rw [Function.iterate_succ_apply']
-          exact hclosed _ ih
-      exact absurd (hk ▸ hi₀) (hnot_iter k)
+    rintro ⟨I, J, ⟨i, hi⟩, ⟨j, hj⟩, hdisj, _, hpresI, _⟩
+    have hj_not_I : j ∉ I := Finset.disjoint_right.mp hdisj hj
+    have hclosed := (hpres_coord I).mp hpresI
+    obtain ⟨k, hk⟩ := htrans j i
+    have hnot_iter : ∀ s : ℕ, r^[s] j ∉ I := by
+      intro s
+      induction s with
+      | zero => exact hj_not_I
+      | succ s ih =>
+        rw [Function.iterate_succ_apply']
+        exact hclosed _ ih
+    exact absurd (hk ▸ hi) (hnot_iter k)
 
 /-- **Equation `(Delta)`** (`main.tex:1085`): there exists a positive iterate `K > 0` such that
 `F^[K]` acts on every coordinate `t` as a pure shift by a positive multiple of

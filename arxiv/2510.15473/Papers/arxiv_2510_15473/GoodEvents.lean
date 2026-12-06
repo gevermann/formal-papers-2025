@@ -24,8 +24,9 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Section 5.1 (Part 2): Good Mixing Events and Future Collision Expectations
 
-Formalizes Definitions `\ref{eq:LEvent}`, future collision weights `avgCollisionWeight`,
-and past/future measurability and independence tools from Section 5.1 of `arXiv:2510.15473v1`:
+Formalizes Definition 4 (`Camera-Ready-arXiv-long.tex:1537-1551`), future collision weights
+`avgCollisionWeight`, and past/future measurability and independence tools from Section 5.1 of
+`arXiv:2510.15473v1`:
 1. Future conditional expected collision count `condFutCollisionExp` given the milestone
    configuration and local mixing event `\Gamma_\ell^{(e(k))}(u)`, together with the averaged
    collision weights `avgCollisionWeight` (`avgCollisionWeight_props`, `condFutCollisionExp_le`).
@@ -36,11 +37,11 @@ All proofs use standard Lean axioms only.
 
 ## Source note
 
-* In Definition `\ref{eq:LEvent}` (`Camera-Ready-arXiv-long.tex:1537-1551`), `\cL^{(e(k))}(u)`
-  conditions on `cfg^{(e(k-1))}` (equivalently `\mathfrak{F}^{(e(k-1))}`) and requires the
-  bound for every token `i` located at `u` at round `e(k-1)`, which keeps `\cL^{(e(k))}(u)`
-  `\mathfrak{F}^{(e(k-1))}`-measurable and makes `\label{cl:good}`, and `\label{clm:abcdtwo}`
-  hold unconditionally.
+* In Definition 4 (`Camera-Ready-arXiv-long.tex:1537-1551`), `\cL^{(e(k))}(u)` conditions on
+  `cfg^{(e(k-1))}` (equivalently `\mathfrak{F}^{(e(k-1))}`) and requires the bound for every
+  token `i` located at `u` at round `e(k-1)`, which keeps `\cL^{(e(k))}(u)`
+  `\mathfrak{F}^{(e(k-1))}`-measurable and makes Claim 1 (`Camera-Ready-arXiv-long.tex:1723-1730`)
+  and Claim 3 (`Camera-Ready-arXiv-long.tex:1853-1861`) hold unconditionally.
 -/
 
 public section
@@ -602,7 +603,8 @@ theorem goodEventL_def {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T] 
             condFutCollisionExp M hM coins P τl (milestone τg τl (k - 1)) u cfg₁ i ≤
               (L : ℝ) - ε + (Real.log (Fintype.card V : ℝ) ^ 4)⁻¹} := by rfl
 
-/-- Local epoch good event `\cE^{(e(k))}(u)` (`\label{eq:LEvent}`; `gammaGlobal` at `k = 0`). -/
+/-- Local epoch good event `\cE^{(e(k))}(u)` (Definition 4,
+`Camera-Ready-arXiv-long.tex:1537-1551`; `gammaGlobal` at `k = 0`). -/
 def goodEventEAt {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T] [MeasurableSpace Ω]
     {G : SimpleGraph V} (M : ℕ → Ω → Subgraph G) (hM : ∀ s ω, (M s ω).IsMatching)
     (coins : ℕ → Sym2 V → ℕ → Ω → Bool) (cfg₀ : TokenConfig V T) (P : Measure Ω)

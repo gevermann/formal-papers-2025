@@ -50,10 +50,10 @@ Deepthi–Kumar (`arXiv:2504.21319`):
 ## Source correspondence
 
 Corresponds to Section 1 of `main.tex`:
-- `\label{Thm:MTT}`: `reducedLapMatrix`, `det_reducedLapMatrix_eq_spanningTreeCount`.
-- `\label{eq:xSPT}`: `spanningTreesWithEdge`, `spanningTreesWithoutEdgeEquiv`,
+- Theorem 1.1: `reducedLapMatrix`, `det_reducedLapMatrix_eq_spanningTreeCount`.
+- Equation (1.1): `spanningTreesWithEdge`, `spanningTreesWithoutEdgeEquiv`,
   `spanningTreeCount_eq_deleteEdges_add_withEdge`.
-- `\label{thm:modifiedMTT}`: `edgeWeightedLapMatrix`, `reducedEdgeWeightedLapMatrix`,
+- Theorem 1.2: `edgeWeightedLapMatrix`, `reducedEdgeWeightedLapMatrix`,
   `coeff_one_det_reducedEdgeWeightedLapMatrix`.
 - Uprooted tree definitions ($\mathcal{U}_G$): `IsUprootedAt`, `UprootedSpanningTree`,
   `UprootedSpanningTreeAt`, `UprootedSpanningTreeWithMaxChild`.
@@ -63,7 +63,7 @@ Corresponds to Section 1 of `main.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Matrix Polynomial SimpleGraph
 open scoped BigOperators
@@ -78,6 +78,7 @@ variable {V : Type*} (R : Type*) [Fintype V] [LinearOrder V]
 
 /-- The reduced Laplacian matrix $\widetilde{L}(G)$ obtained from `G.lapMatrix R` by deleting the
 row and column indexed by `r : V` in order-preserving fashion. -/
+@[expose]
 def reducedLapMatrix [AddGroupWithOne R] (G : SimpleGraph V) [DecidableRel G.Adj] (r : V) :
     Matrix (Fin (Fintype.card V - 1)) (Fin (Fintype.card V - 1)) R :=
   (G.lapMatrix R).submatrix (SimpleGraph.eraseOrderEmb r) (SimpleGraph.eraseOrderEmb r)
@@ -106,6 +107,7 @@ section ModifiedMatrixTree
 variable {V : Type*}
 
 /-- The set $\mathrm{SPT}(G; e)$ of spanning trees of `G` that contain the edge `e`. -/
+@[expose]
 def spanningTreesWithEdge (G : SimpleGraph V) (e : Sym2 V) : Set G.SpanningTree :=
   {T | e ∈ T.toSimpleGraph.edgeSet}
 
@@ -155,6 +157,7 @@ theorem spanningTreeCount_eq_deleteEdges_add_withEdge [Finite V] (G : SimpleGrap
 
 /-- The weighted Laplacian matrix $L_x(G; \{i_0, j_0\})$ obtained by giving the edge $\{i_0, j_0\}$
 weight `x : R` and all other edges of `G` weight `1`. -/
+@[expose]
 noncomputable def edgeWeightedLapMatrix (R : Type*) [Fintype V] [DecidableEq V] [CommRing R]
     (G : SimpleGraph V) (i₀ j₀ : V) (x : R) : Matrix V V R := by
   classical
@@ -171,6 +174,7 @@ theorem edgeWeightedLapMatrix_def (R : Type*) [Fintype V] [DecidableEq V] [CommR
 
 /-- The reduced weighted Laplacian matrix $\widetilde{L}_x(G; \{i_0, j_0\})$ obtained by deleting
 row and column `r` from $L_x(G; \{i_0, j_0\})$. -/
+@[expose]
 noncomputable def reducedEdgeWeightedLapMatrix
     (R : Type*) [Fintype V] [DecidableEq V] [LinearOrder V] [CommRing R]
     (G : SimpleGraph V) (i₀ j₀ : V) (x : R) (r : V) :
@@ -476,19 +480,23 @@ variable {V : Type*}
 
 /-- A spanning tree `T` rooted at `r` is *uprooted* if `r` is strictly greater than every child
 (neighbor in `T`) of `r`. -/
+@[expose]
 def IsUprootedAt [Preorder V] {G : SimpleGraph V} (T : G.SpanningTree) (r : V) : Prop :=
   ∀ c : V, T.toSimpleGraph.Adj r c → c < r
 
 /-- The type $\mathcal{U}_G$ of all uprooted spanning trees `(T, r)` of `G`. -/
+@[expose]
 def UprootedSpanningTree [Preorder V] (G : SimpleGraph V) : Type _ :=
   {p : G.SpanningTree × V // IsUprootedAt p.1 p.2}
 
 /-- The type $\mathcal{T}_r$ of uprooted spanning trees of `G` with fixed root `r`. -/
+@[expose]
 def UprootedSpanningTreeAt [Preorder V] (G : SimpleGraph V) (r : V) : Type _ :=
   {T : G.SpanningTree // IsUprootedAt T r}
 
 /-- The type $\mathcal{T}_r^{c_0}$ of uprooted spanning trees of `G` with root `r` whose highest
 child is `c₀`. -/
+@[expose]
 def UprootedSpanningTreeWithMaxChild [Preorder V] (G : SimpleGraph V) (r c₀ : V) : Type _ :=
   {T : G.SpanningTree //
     IsUprootedAt T r ∧ T.toSimpleGraph.Adj r c₀ ∧ ∀ c : V, T.toSimpleGraph.Adj r c → c ≤ c₀}

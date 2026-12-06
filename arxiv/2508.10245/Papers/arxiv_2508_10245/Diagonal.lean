@@ -10,6 +10,12 @@ module
 -/
 
 public import Papers.arxiv_2508_10245.ThreeDim
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # The Three-Dimensional Diagonal Geode Sequence (Theorem 3, Degree 35)

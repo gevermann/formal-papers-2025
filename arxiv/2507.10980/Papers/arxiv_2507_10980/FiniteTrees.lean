@@ -227,8 +227,8 @@ def IsBoundary (A : FiniteTree Γ) (x : FreeMonoid Γ) : Prop :=
 /-- Unfolding characterization of `A.IsBoundary x`. -/
 theorem isBoundary_iff (A : FiniteTree Γ) (x : FreeMonoid Γ) :
     A.IsBoundary x ↔
-      x ∉ A.carrier ∧ ∀ y : FreeMonoid Γ, IsWordPrefix y x → y ≠ x → y ∈ A.carrier := by
-  rfl
+      x ∉ A.carrier ∧ ∀ y : FreeMonoid Γ, IsWordPrefix y x → y ≠ x → y ∈ A.carrier :=
+  by rfl
 
 /-- The boundary `∂A` as a `Finset` when `Γ` is finite. -/
 noncomputable def boundary [Fintype Γ] (A : FiniteTree Γ) : Finset (FreeMonoid Γ) := by
@@ -303,7 +303,7 @@ theorem mem_boundary_iff [Fintype Γ] (A : FiniteTree Γ) (x : FreeMonoid Γ) :
 theorem boundary_prefix_incomparable [Fintype Γ] (A : FiniteTree Γ) :
     PairwisePrefixIncomparable (A.boundary : Set (FreeMonoid Γ)) := by
   intro x hx y hy hxy
-  rw [Finset.mem_coe, mem_boundary_iff] at hx hy
+  rw [Finset.mem_coe, A.mem_boundary_iff] at hx hy
   by_contra hne
   exact hx.1 (hy.2 x hxy hne)
 
@@ -398,7 +398,8 @@ theorem mem_insert_iff [Fintype Γ] (A : FiniteTree Γ) {x : FreeMonoid Γ}
     (hx : x ∈ A.boundary) (w : FreeMonoid Γ) :
     w ∈ (A.insert x hx).carrier ↔ w = x ∨ w ∈ A.carrier := by
   classical
-  simp [insert]
+  have h : (A.insert x hx).carrier = Insert.insert x A.carrier := rfl
+  simp [h]
 
 /-- Cardinality increases by `1` on inserting a boundary node. -/
 theorem card_insert [Fintype Γ] (A : FiniteTree Γ) {x : FreeMonoid Γ}
@@ -450,12 +451,14 @@ theorem disjoint_graft [Fintype Γ] (A : FiniteTree Γ) {x : FreeMonoid Γ}
 theorem graft_empty [Fintype Γ] (A : FiniteTree Γ) {x : FreeMonoid Γ}
     (hx : x ∈ A.boundary) : A.graft x empty hx = A := by
   ext w
+  rw [A.mem_graft_iff]
   simp [empty]
 
 /-- Grafting `{1}` at `x ∈ ∂A` equals `A.insert x hx`. -/
 theorem graft_singletonOne [Fintype Γ] (A : FiniteTree Γ) {x : FreeMonoid Γ}
     (hx : x ∈ A.boundary) : A.graft x singletonOne hx = A.insert x hx := by
   ext w
+  rw [A.mem_graft_iff, A.mem_insert_iff]
   simp [singletonOne, or_comm, eq_comm]
 
 /-- Membership characterization of `∂(A ∪ xB)`: `∂(A ∪ xB) = (∂A \ {x}) ∪ x(∂B)`. -/

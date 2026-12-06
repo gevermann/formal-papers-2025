@@ -10,17 +10,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2511_02316.LevelBounds
-import all Papers.arxiv_2511_02316.Defs
-import all Papers.arxiv_2511_02316.StoppingTimes
+public import Papers.arxiv_2511_02316.Defs
+public import Papers.arxiv_2511_02316.StoppingTimes
+import Papers.arxiv_2511_02316.LevelBounds
 import Mathlib.Probability.Independence.InfinitePi
 
 /-!
-# Equation (4.13), Theorem 1.2, and Non-Vacuity Realizations
+# Equation (3.16), Theorem 1.2, $p = 1$ Degeneracy, and Non-Vacuity Realizations
 
 Completes the formalization of Guangshuo Zhou, Zechun Hu, and Renming Song, *Favorite sites of
 one-dimensional asymmetric simple random walk* (`arXiv:2511.02316v1`):
-* Equation (4.13) (`limsup_maxFavAtLevel_div_log_eq_theta_ae`):
+* Compiled Equation (3.16)
+  (`limsup_maxFavAtLevel_div_log_eq_theta_ae`, `Hu-Song-Zhou-11-4.tex:597`):
   $\limsup_{m \to \infty} \mathcal{G}_m / \log m = \theta$ almost surely.
 * Theorem 1.2 (`thm_1_2_limsup_favoriteSiteCount_div_log_log_eq_ae`,
   `IsAsymmetricSimpleRandomWalk.thm_1_2_limsup_favoriteSiteCount_div_log_log_eq_ae`):
@@ -29,6 +30,9 @@ one-dimensional asymmetric simple random walk* (`arXiv:2511.02316v1`):
   `nonvacuity_main_theorems_witness`): explicit construction of a genuine asymmetric simple random
   walk realization for any $p \in (1/2, 1)$ (in particular $p = 3/4$) satisfying all standing
   hypotheses of Theorems 1.1 and 1.2 and Lemma 2.4 simultaneously.
+* Degeneracy counterexamples at $p = 1$ (`thm_1_1_false_at_one`, `thm_1_2_degenerate_at_one`):
+  demonstrates why the tacit non-degeneracy hypothesis $p < 1$ ($q > 0$) is necessary alongside
+  $1/2 < p$.
 -/
 
 public section
@@ -145,7 +149,8 @@ private theorem favoriteSiteCount_pos_of_pos {s : ℕ → ℤ} {n : ℕ} (hn : 1
     1 ≤ favoriteSiteCount s n := by
   obtain ⟨z, hz⟩ := exists_localTime_eq_maxLocalTime s n
   rw [favoriteSiteCount_eq_card_finset hn]
-  exact Finset.card_pos.mpr ⟨z, (mem_favoriteSiteFinset_iff hn).mpr hz⟩
+  exact Finset.card_pos.mpr
+    ⟨z, (mem_favoriteSiteFinset_iff hn).mpr (mem_favoriteSiteSet_iff.mpr hz)⟩
 
 /-- For every time $n \ge 1$ on a path whose level stopping times are finite,
 $\#\mathcal{K}(n) \le \mathcal{G}_{\xi(n)}$. -/
@@ -156,9 +161,11 @@ theorem favoriteSiteCount_le_maxFavAtLevel_maxLocalTime {s : ℕ → ℤ} {n : �
   set k := favoriteSiteCount s n
   have hm1 : 1 ≤ m := maxLocalTime_pos hn
   have hk1 : 1 ≤ k := favoriteSiteCount_pos_of_pos hn
+  have hEx : s ∈ eventCExists m k := by
+    rw [eventCExists_def, Set.mem_ofPred_eq]
+    exact ⟨n, rfl, rfl⟩
   have hC : s ∈ eventC m k :=
-    (mem_eventC_iff_mem_eventCExists hm1 hk1 (hne m hm1 k) (hne (m + 1) (by omega) 1)).mpr
-      ⟨n, rfl, rfl⟩
+    (mem_eventC_iff_mem_eventCExists hm1 hk1 (hne m hm1 k) (hne (m + 1) (by omega) 1)).mpr hEx
   exact (le_maxFavAtLevel_iff_mem_eventC hm1 (hne m hm1 k) (hne (m + 1) (by omega) 1)).mpr hC
 
 /-- For every level $m \ge 1$ on a path whose level stopping times are finite, there exists a time
@@ -172,8 +179,10 @@ theorem exists_time_favoriteSiteCount_eq_maxFavAtLevel {s : ℕ → ℤ} {m : �
       (eventC_one_of_nonempty hm (hne (m + 1) (by omega) 1))
   have hC : s ∈ eventC m k :=
     (le_maxFavAtLevel_iff_mem_eventC hm (hne m hm k) (hne (m + 1) (by omega) 1)).mp le_rfl
-  obtain ⟨n, hfav, hmax⟩ :=
+  have hEx : s ∈ eventCExists m k :=
     (mem_eventC_iff_mem_eventCExists hm hk1 (hne m hm k) (hne (m + 1) (by omega) 1)).mp hC
+  rw [eventCExists_def, Set.mem_ofPred_eq] at hEx
+  obtain ⟨n, hfav, hmax⟩ := hEx
   exact ⟨n, hmax ▸ maxLocalTime_le_self s n, hfav, hmax⟩
 
 private theorem tendsto_log_maxLocalTime_div_log_log {p : unitInterval} (hp : 1 / 2 < (p : ℝ))
@@ -376,5 +385,159 @@ theorem nonvacuity_main_theorems_witness :
   exact ⟨inferInstance, hp, hp1, hwalk,
     fun r hr ↦ hwalk.thm_1_1_favoriteSiteCount_eq_frequently_ae hp hp1 hr,
     hwalk.thm_1_2_limsup_favoriteSiteCount_div_log_log_eq_ae hp hp1⟩
+
+/-! ### 4. Degeneracy at $p = 1$ ($q = 0$) (`Hu-Song-Zhou-11-4.tex:72-78, 103-127`) -/
+
+private theorem ae_eq_id_walkLaw0_one :
+    ∀ᵐ s ∂walkLaw0 (1 : unitInterval), ∀ n : ℕ, s n = (n : ℤ) := by
+  have hae : ∀ᵐ s ∂walkLaw0 (1 : unitInterval),
+      s 0 = 0 ∧ ∀ n : ℕ, s (n + 1) = s n + 1 := by
+    rw [walkLaw0_def]
+    refine Filter.Eventually.and (markovChainLaw_dirac_ae_apply_zero (integerWalk 1) 0) ?_
+    rw [ae_all_iff]; intro n
+    let S : Set (ℤ × ℤ) := {q | q.2 = q.1 + 1}
+    have hS : MeasurableSet S := MeasurableSet.of_discrete
+    change ∀ᵐ s ∂markovChainLaw (Measure.dirac 0) (integerWalk 1), (s n, s (n + 1)) ∈ S
+    rw [ae_iff]
+    change markovChainLaw (Measure.dirac 0) (integerWalk 1)
+      ((fun s : ℕ → ℤ ↦ (s n, s (n + 1))) ⁻¹' Sᶜ) = 0
+    rw [← Measure.map_apply (by fun_prop) hS.compl, markovChainLaw_map_pair_succ,
+      Measure.compProd_apply hS.compl]
+    have hzero : ∀ z : ℤ, (integerWalk 1) z (Prod.mk z ⁻¹' S)ᶜ = 0 := fun z ↦ by
+      rw [integerWalk_apply, bernoulliMeasure_def]
+      simp [S]
+    simp_rw [Set.preimage_compl, hzero, lintegral_zero]
+  filter_upwards [hae] with s ⟨h0, hstep⟩ n
+  induction n with
+  | zero => exact h0
+  | succ k ih => rw [hstep k, ih]; push_cast; ring
+
+private theorem localTime_id_eq (z : ℤ) (n : ℕ) :
+    localTime (fun k : ℕ ↦ (k : ℤ)) z n = if 1 ≤ z ∧ z ≤ (n : ℤ) then 1 else 0 := by
+  split_ifs with hz
+  · rw [localTime_def]
+    have hfilt : (Finset.Ioc 0 n).filter (fun k : ℕ ↦ (k : ℤ) = z) = {z.toNat} := by
+      ext k
+      simp only [Finset.mem_filter, Finset.mem_Ioc, Finset.mem_singleton]
+      constructor
+      · rintro ⟨_, rfl⟩; simp
+      · rintro rfl; omega
+    rw [hfilt, Finset.card_singleton]
+  · refine localTime_eq_zero_of_forall_ne fun k hk hkz ↦ ?_
+    rw [Finset.mem_Ioc] at hk
+    exact hz ⟨by omega, by omega⟩
+
+private theorem favoriteSiteCount_id_eq {n : ℕ} (hn : 1 ≤ n) :
+    favoriteSiteCount (fun k : ℕ ↦ (k : ℤ)) n = n := by
+  have hmax : maxLocalTime (fun k : ℕ ↦ (k : ℤ)) n = 1 := by
+    apply le_antisymm
+    · rw [maxLocalTime_le_iff]; intro y; rw [localTime_id_eq]; split_ifs <;> omega
+    · calc (1 : ℕ) = localTime (fun k : ℕ ↦ (k : ℤ)) 1 n := by
+            rw [localTime_id_eq, ite_eq_left ⟨le_rfl, by exact_mod_cast hn⟩]
+        _ ≤ maxLocalTime (fun k : ℕ ↦ (k : ℤ)) n := localTime_le_maxLocalTime _ 1 n
+  have hfin : favoriteSiteFinset (fun k : ℕ ↦ (k : ℤ)) n =
+      (Finset.Ioc 0 n).image (fun k : ℕ ↦ (k : ℤ)) := by
+    ext z
+    rw [mem_favoriteSiteFinset_iff hn, mem_favoriteSiteSet_iff, hmax, localTime_id_eq]
+    simp only [Finset.mem_image, Finset.mem_Ioc]
+    constructor
+    · intro h
+      split_ifs at h with hz
+      · exact ⟨z.toNat, ⟨by omega, by omega⟩, by omega⟩
+    · rintro ⟨k, ⟨hk1, hkn⟩, rfl⟩
+      rw [ite_eq_left ⟨by omega, by omega⟩]
+  rw [favoriteSiteCount_eq_card_finset hn, hfin,
+    Finset.card_image_of_injective _ Nat.cast_injective, Nat.card_Ioc, Nat.sub_zero]
+
+/-- **Counterexample to Theorem 1.1 at $p = 1$** (`Hu-Song-Zhou-11-4.tex:72-78, 103-105`):
+at $p = 1$ ($q = 0$), the standing inequality $1 / 2 < p$ holds, yet $S_n = n$ almost surely, so
+$\#\mathcal{K}(n) = n$ for all $n \ge 1$ and for every $r \ge 1$ the event $\#\mathcal{K}(n) = r$
+occurs only once (almost surely not infinitely often, with probability $0$) both under
+`walkLaw0 1` and on the canonical i.i.d. partial-sum walk `canonicalStepMeasure 1`. -/
+theorem thm_1_1_false_at_one :
+    let p : unitInterval := 1
+    let P := canonicalStepMeasure p
+    let X : ℕ → (ℕ → ℤ) → ℤ := fun n ω ↦ ω n
+    let S : ℕ → (ℕ → ℤ) → ℤ := fun n ω ↦ ∑ i ∈ Finset.range n, ω i
+    1 / 2 < (p : ℝ) ∧
+      IsAsymmetricSimpleRandomWalk P p 0 X S ∧
+      (∀ r : ℕ, 1 ≤ r →
+        (∀ᵐ s ∂walkLaw0 p, ¬ ∃ᶠ n in atTop, favoriteSiteCount s n = r) ∧
+        (walkLaw0 p).real {s : ℕ → ℤ | ∃ᶠ n in atTop, favoriteSiteCount s n = r} = 0 ∧
+        (∀ᵐ ω ∂P, ¬ ∃ᶠ n in atTop, favoriteSiteCount (fun k ↦ S k ω) n = r)) := by
+  let p : unitInterval := 1
+  let P := canonicalStepMeasure p
+  let X : ℕ → (ℕ → ℤ) → ℤ := fun n ω ↦ ω n
+  let S : ℕ → (ℕ → ℤ) → ℤ := fun n ω ↦ ∑ i ∈ Finset.range n, ω i
+  have hp : 1 / 2 < (p : ℝ) := by norm_num [p]
+  have hwalk : IsAsymmetricSimpleRandomWalk P p 0 X S := by
+    simpa only [zero_add] using canonicalRealization_isAsymmetricSimpleRandomWalk p 0
+  refine ⟨hp, hwalk, fun r hr ↦ ?_⟩
+  have hae_walk : ∀ᵐ s ∂walkLaw0 p, ¬ ∃ᶠ n in atTop, favoriteSiteCount s n = r := by
+    filter_upwards [ae_eq_id_walkLaw0_one] with s hs hfreq
+    have hsid : s = fun k : ℕ ↦ (k : ℤ) := funext hs
+    obtain ⟨n, hn, hfav⟩ := (frequently_atTop.mp hfreq) (r + 1)
+    rw [hsid, favoriteSiteCount_id_eq (by omega)] at hfav
+    omega
+  have hprob_zero :
+      (walkLaw0 p).real {s : ℕ → ℤ | ∃ᶠ n in atTop, favoriteSiteCount s n = r} = 0 := by
+    rw [measureReal_def]
+    have h0 : walkLaw0 p {s : ℕ → ℤ | ∃ᶠ n in atTop, favoriteSiteCount s n = r} = 0 := by
+      simpa only [not_not] using ae_iff.mp hae_walk
+    simp [h0]
+  have hae_P : ∀ᵐ ω ∂P, ¬ ∃ᶠ n in atTop, favoriteSiteCount (fun k ↦ S k ω) n = r :=
+    ae_of_ae_map hwalk.hasLaw_walkLaw.aemeasurable <| by
+      rw [hwalk.hasLaw_walkLaw.map_eq]; exact hae_walk
+  exact ⟨hae_walk, hprob_zero, hae_P⟩
+
+/-- **Degeneracy of Theorem 1.2 and compiled Equations (1.2)–(1.3) at $p = 1$**
+(`Hu-Song-Zhou-11-4.tex:72-78, 108-125`): at $p = 1$ ($q = 0$), the standing inequality
+$1 / 2 < p$ holds, yet $\log(1 - 2q) = 0$ and $\log(2q) = 0$ (so $-1 / \log(1 - 2q)$ and
+$\lambda = -1 / \log(2q)$ are undefined), and almost surely $\#\mathcal{K}(n) / \log \log n \to
++\infty$ rather than having a finite $\limsup$. -/
+theorem thm_1_2_degenerate_at_one :
+    let p : unitInterval := 1
+    1 / 2 < (p : ℝ) ∧ qParam p = 0 ∧
+      Real.log (1 - 2 * qParam p) = 0 ∧ Real.log (2 * qParam p) = 0 ∧
+      (∀ᵐ s ∂walkLaw0 p,
+        Tendsto (fun n : ℕ ↦ (favoriteSiteCount s n : ℝ) / Real.log (Real.log (n : ℝ)))
+          atTop atTop) := by
+  have hq0 : qParam ((1 : unitInterval) : ℝ) = 0 := by
+    rw [qParam_apply]; norm_num
+  refine ⟨by norm_num, hq0, by rw [hq0]; norm_num, by rw [hq0]; norm_num, ?_⟩
+  have hdiv : Tendsto (fun n : ℕ ↦ (n : ℝ) / Real.log (Real.log (n : ℝ))) atTop atTop := by
+    have hsqrt : Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ) / 2) atTop atTop :=
+      (((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 2)).comp
+        tendsto_natCast_atTop_atTop).atTop_div_const (by norm_num : (0 : ℝ) < 2)).congr
+        fun n ↦ by simp [Real.sqrt_eq_rpow]
+    refine tendsto_atTop_mono' atTop ?_ hsqrt
+    have hlog_gt1_ev : ∀ᶠ n : ℕ in atTop, 1 < Real.log (n : ℝ) :=
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_gt_atTop 1
+    filter_upwards [eventually_ge_atTop (1 : ℕ), hlog_gt1_ev] with n hn hlog_gt1
+    have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
+    have hll_pos : 0 < Real.log (Real.log (n : ℝ)) := Real.log_pos hlog_gt1
+    have hll_le : Real.log (Real.log (n : ℝ)) ≤ 2 * Real.sqrt (n : ℝ) := by
+      have h1 : Real.log (Real.log (n : ℝ)) ≤ Real.log (n : ℝ) :=
+        (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
+      have hsq_pos : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr hn_pos
+      have h2 : Real.log (n : ℝ) ≤ 2 * Real.sqrt (n : ℝ) := by
+        have hsq : Real.sqrt (n : ℝ) ^ 2 = (n : ℝ) := Real.sq_sqrt (Nat.cast_nonneg n)
+        conv_lhs => rw [← hsq, Real.log_pow]
+        push_cast
+        have hlog_sq := Real.log_le_sub_one_of_pos hsq_pos
+        linarith
+      exact h1.trans h2
+    calc Real.sqrt (n : ℝ) / 2
+        = (n : ℝ) / (2 * Real.sqrt (n : ℝ)) := by
+          have hsq : Real.sqrt (n : ℝ) * Real.sqrt (n : ℝ) = (n : ℝ) :=
+            Real.mul_self_sqrt (Nat.cast_nonneg n)
+          field_simp; linarith
+      _ ≤ (n : ℝ) / Real.log (Real.log (n : ℝ)) :=
+          div_le_div_of_nonneg_left (Nat.cast_nonneg n) hll_pos hll_le
+  filter_upwards [ae_eq_id_walkLaw0_one] with s hs
+  have hsid : s = fun k : ℕ ↦ (k : ℤ) := funext hs
+  refine hdiv.congr' ?_
+  filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+  rw [hsid, favoriteSiteCount_id_eq hn]
 
 end Papers.arxiv_2511_02316

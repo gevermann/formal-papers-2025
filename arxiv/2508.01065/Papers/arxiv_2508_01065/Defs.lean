@@ -48,7 +48,7 @@ classification error, induced confusion matrices, column-wise Gershgorin radii, 
 
 - `sec:background`, Definition 1 (`Assay_Inequalities_7_02.tex`, lines 123–125): `IsPrevalence`.
 - Eq. (1) (line 150): `mixturePDF`.
-- Eq. (2) (`\label{eq:error}`, line 156) and Eq. (4) (`\label{eq:traceerror}`, line 176):
+- Eq. (2) (line 156) and Eq. (4) (line 176):
   `classificationError`, `classificationError_eq_trace`.
 - Definition 2 (lines 162–168): `confusionMatrix`.
 - Definition 3 (lines 196–202): `gershgorinColRadius`, `maxGershgorinRadius`.
@@ -70,11 +70,12 @@ open Function Matrix MeasureTheory Set
 
 /-- A discrete prevalence vector `q : ι → ℝ` over a finite class index type `ι` has nonnegative
 entries summing to `1` (Definition 1). -/
+@[nolint defsWithUnderscore]
 def IsPrevalence {ι : Type*} [Fintype ι] (q : ι → ℝ) : Prop :=
   (∀ k, 0 ≤ q k) ∧ ∑ k, q k = 1
 
 /-- Unfolding lemma for `IsPrevalence`. -/
-@[simp, grind =]
+@[grind =]
 lemma isPrevalence_iff {ι : Type*} [Fintype ι] (q : ι → ℝ) :
     IsPrevalence q ↔ (∀ k, 0 ≤ q k) ∧ ∑ k, q k = 1 := by
   rfl
@@ -97,6 +98,7 @@ lemma IsPrevalence.le_one {ι : Type*} [Fintype ι] {q : ι → ℝ} (hq : IsPre
     _ = 1 := hq.sum_eq_one
 
 /-- Convert a real prevalence vector into a `Convexity.StdSimplex NNReal ι` element. -/
+@[nolint defsWithUnderscore]
 noncomputable def IsPrevalence.toNNRealSimplex {ι : Type*} [Fintype ι]
     {q : ι → ℝ} (hq : IsPrevalence q) : Convexity.StdSimplex NNReal ι where
   weights := Finsupp.equivFunOnFinite.symm fun k ↦ Real.toNNReal (q k)
@@ -130,11 +132,12 @@ theorem isPrevalence_iff_mem_stdSimplex {ι : Type*} [Fintype ι] (q : ι → �
 
 /-- A function `p : Γ → ℝ` is a conditional probability density function with respect to a
 measure `μ` if it is measurable, pointwise nonnegative, and integrates to `1` over `Γ`. -/
+@[nolint defsWithUnderscore]
 def IsCondPDF {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ) (p : Γ → ℝ) : Prop :=
   Measurable p ∧ (∀ r, 0 ≤ p r) ∧ ∫ r, p r ∂μ = 1
 
 /-- Unfolding lemma for `IsCondPDF`. -/
-@[simp, grind =]
+@[grind =]
 lemma isCondPDF_iff {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ) (p : Γ → ℝ) :
     IsCondPDF μ p ↔ Measurable p ∧ (∀ r, 0 ≤ p r) ∧ ∫ r, p r ∂μ = 1 := by
   rfl
@@ -193,6 +196,7 @@ theorem IsCondPDF.isProbabilityMeasure_withDensity {Γ : Type*} [MeasurableSpace
     hp.integral_eq_one, ENNReal.ofReal_one]
 
 /-- The unconditional measurement density `𝒬(r) = ∑ k, q_k p_k(r)` (Eq. 1). -/
+@[nolint defsWithUnderscore]
 def mixturePDF {ι Γ : Type*} [Fintype ι] (q : ι → ℝ) (p : ι → Γ → ℝ) (r : Γ) : ℝ :=
   ∑ k, q k * p k r
 
@@ -234,11 +238,12 @@ lemma isCondPDF_mixturePDF {ι Γ : Type*} [Fintype ι] [MeasurableSpace Γ] {μ
 
 /-- An indexed family `U : ι → Set Γ` is a measurable partition of `Γ` if every `U j` is
 measurable, the sets are pairwise disjoint, and their union is `Set.univ`. -/
+@[nolint defsWithUnderscore]
 def IsMeasurablePartition {ι Γ : Type*} [MeasurableSpace Γ] (U : ι → Set Γ) : Prop :=
   (∀ j, MeasurableSet (U j)) ∧ Pairwise (Disjoint on U) ∧ (⋃ j, U j) = Set.univ
 
 /-- Unfolding lemma for `IsMeasurablePartition`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMeasurablePartition_iff {ι Γ : Type*} [MeasurableSpace Γ] (U : ι → Set Γ) :
     IsMeasurablePartition U ↔
       (∀ j, MeasurableSet (U j)) ∧ Pairwise (Disjoint on U) ∧ (⋃ j, U j) = Set.univ := by
@@ -274,6 +279,7 @@ lemma IsMeasurablePartition.sum_setIntegral {ι Γ : Type*} [Fintype ι] [Measur
 
 /-- The misclassification probability `ℰ = 1 - ∑ j, ∫_{D_j} q_j p_j(r) dμ` associated with
 prevalence `q`, conditional PDFs `p`, and decision partition `U` (Eq. 2). -/
+@[nolint defsWithUnderscore]
 noncomputable def classificationError {ι Γ : Type*} [Fintype ι] [MeasurableSpace Γ]
     (μ : Measure Γ) (q : ι → ℝ) (p : ι → Γ → ℝ) (U : ι → Set Γ) : ℝ :=
   1 - ∑ j, ∫ r in U j, q j * p j r ∂μ
@@ -286,6 +292,7 @@ lemma classificationError_def {ι Γ : Type*} [Fintype ι] [MeasurableSpace Γ]
 
 /-- The confusion matrix `P` induced by a partition `U` and conditional PDFs `p`, with entries
 `P_{j,k} = ∫_{D_j} p_k(r) dμ` (Definition 2, Eq. 3). -/
+@[nolint defsWithUnderscore]
 noncomputable def confusionMatrix {ι Γ : Type*} [MeasurableSpace Γ]
     (μ : Measure Γ) (p : ι → Γ → ℝ) (U : ι → Set Γ) : Matrix ι ι ℝ :=
   Matrix.of fun j k ↦ ∫ r in U j, p k r ∂μ
@@ -318,6 +325,7 @@ theorem classificationError_eq_trace {ι Γ : Type*} [Fintype ι] [DecidableEq �
   rw [integral_const_mul, mul_comm]
 
 /-- The `j`-th column-wise Gershgorin radius `ρ_j = 1 - P_{j,j}` (Definition 3). -/
+@[nolint defsWithUnderscore]
 def gershgorinColRadius {ι : Type*} (P : Matrix ι ι ℝ) (j : ι) : ℝ :=
   1 - P j j
 
@@ -334,6 +342,7 @@ lemma gershgorinColRadius_apply {ι : Type*} (P : Matrix ι ι ℝ) (j : ι) :
 
 /-- The largest column-wise Gershgorin radius `ρ_max = max_j {1 - P_{j,j}}` (Definition 3,
 Eq. 6). -/
+@[nolint defsWithUnderscore]
 def maxGershgorinRadius {ι : Type*} [Fintype ι] [Nonempty ι] (P : Matrix ι ι ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (gershgorinColRadius P)
 
@@ -372,11 +381,12 @@ lemma exists_gershgorinColRadius_eq_maxGershgorinRadius {ι : Type*} [Fintype ι
 /-- A square real matrix `P` is left-stochastic (column-stochastic) if its transpose is
 row-stochastic (`ProbabilityTheory.IsStochasticMatrix Pᵀ`), i.e., all entries are nonnegative and
 every column sums to `1` (Property P1). -/
+@[nolint defsWithUnderscore]
 def IsLeftStochastic {ι : Type*} [Fintype ι] (P : Matrix ι ι ℝ) : Prop :=
   ProbabilityTheory.IsStochasticMatrix Pᵀ
 
 /-- Unfolding lemma for `IsLeftStochastic`. -/
-@[simp, grind =]
+@[grind =]
 lemma isLeftStochastic_iff {ι : Type*} [Fintype ι] (P : Matrix ι ι ℝ) :
     IsLeftStochastic P ↔ (∀ j k, 0 ≤ P j k) ∧ ∀ k, ∑ j, P j k = 1 := by
   simp only [IsLeftStochastic, ProbabilityTheory.isStochasticMatrix_iff]

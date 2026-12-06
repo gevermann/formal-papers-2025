@@ -77,8 +77,9 @@ Read against
 
 ## Formalization Notes
 
-In `\label{eq:sigma_assumption}`–`\label{eq:vtilde_def}`, the source writes quadratic statistical
-similarity `‖∇F(x) - ∇FTilde(x) - ∇F(y) + ∇FTilde(y)‖^2 ≤ σ ‖x - y‖^2` and then defines
+In Section 3, Eq. (20)–(21) (`FW_rs_distributed_and_full_adaptive_long_version.tex:565-587`),
+the source writes quadratic statistical similarity
+`‖∇F(x) - ∇FTilde(x) - ∇F(y) + ∇FTilde(y)‖^2 ≤ σ ‖x - y‖^2` and then defines
 `d_FTilde(x) = FTilde(x) + (σ / 2) ‖x‖^2` without taking `√σ` (which is the actual Lipschitz
 constant of `∇(F - FTilde)`). `counterexample_quadratic_similarity_unscaled_sigma` exhibits a
 two-node distributed instance on `Metric.closedBall 0 1 ⊆ EuclideanSpace ℝ (Fin 1)` satisfying
@@ -102,6 +103,7 @@ open scoped InnerProductSpace BigOperators
 section DistributedObjective
 
 /-- Finite-network average objective `F(x) = (1 / |ι|) * ∑ j, f j x`. -/
+@[nolint defsWithUnderscore]
 def distributedAvg {ι H : Type*} [Fintype ι] (f : ι → H → ℝ) (x : H) : ℝ :=
   (1 / (Fintype.card ι : ℝ)) * ∑ j : ι, f j x
 
@@ -193,6 +195,7 @@ theorem lipschitzGrad_distributedAvg {ι H : Type*} [Fintype ι] [Nonempty ι]
 
 /-- Quadratic statistical similarity between gradients `gF` and
 `gFTilde` on `Q`: `‖gF x - gFTilde x - (gF y - gFTilde y)‖ ^ 2 ≤ σ * ‖x - y‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 def HasStatisticalSimilarityOn {H : Type*} [NormedAddCommGroup H]
     (Q : Set H) (σ : ℝ) (gF gFTilde : H → H) : Prop :=
   ∀ x ∈ Q, ∀ y ∈ Q, ‖gF x - gFTilde x - (gF y - gFTilde y)‖ ^ 2 ≤ σ * ‖x - y‖ ^ 2
@@ -214,6 +217,7 @@ theorem hasStatisticalSimilarityOn_iff {H : Type*} [NormedAddCommGroup H]
 
 /-- Linear (Lipschitz) statistical similarity between gradients `gF` and `gFTilde` on `Q`:
 `‖gF x - gFTilde x - (gF y - gFTilde y)‖ ≤ σ * ‖x - y‖`. -/
+@[nolint defsWithUnderscore]
 def HasLinearStatisticalSimilarityOn {H : Type*} [NormedAddCommGroup H]
     (Q : Set H) (σ : ℝ) (gF gFTilde : H → H) : Prop :=
   ∀ x ∈ Q, ∀ y ∈ Q, ‖gF x - gFTilde x - (gF y - gFTilde y)‖ ≤ σ * ‖x - y‖
@@ -266,6 +270,7 @@ section PreconditionedPotential
 
 /-- Quadratically regularized local potential
 `d_FTilde(x) = FTilde(x) + (σTilde / 2) * ‖x‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 def localPreconditionedPotential {E : Type*} [NormedAddCommGroup E]
     (FTilde : E → ℝ) (σTilde : ℝ) (x : E) : ℝ :=
   FTilde x + (σTilde / 2) * ‖x‖ ^ 2
@@ -525,6 +530,7 @@ theorem distributed_isRelativelyStronglyConvexOn {Q : Set H} (hQ : Convex ℝ Q)
     (Real.sqrt_pos.2 hσ) (hsim.toHasLinearStatisticalSimilarityOn hσ.le)
 
 /-- Relative condition number `1 + 2 * σTilde / μEuk`. -/
+@[nolint defsWithUnderscore]
 def distributedRelativeConditionNumber (μEuk σTilde : ℝ) : ℝ :=
   1 + 2 * σTilde / μEuk
 
@@ -662,6 +668,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 `α = adaptiveStepSize L γ (-⟪gF x, s - x⟫_ℝ) (bregmanDivergence hF s x)`, and next iterate
 `xNext = x + α • (s - x)`, acceptance is verified strictly via the local Bregman divergence test
 `bregmanDivergence hF xNext x ≤ α ^ γ * bregmanDivergence hF s x` without evaluating `F(xNext)`. -/
+@[nolint defsWithUnderscore]
 def IsDistributedAdaptiveFWStepOn (Q : Set H) (hF : H → ℝ) (gF : H → H)
     (x xNext s : H) (L γ α : ℝ) : Prop :=
   x ∈ Q ∧
@@ -738,6 +745,7 @@ theorem IsDistributedAdaptiveFWStepOn.toIsAdaptiveFWStepOn [CompleteSpace H]
 
 /-- Full trajectory predicate for Algorithm 2 with
 fixed smoothness parameter `L` and adaptive exponent sequence `γ : ℕ → ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsDistributedAdaptiveFWRunOn (Q : Set H) (hF : H → ℝ) (gF : H → H)
     (x s : ℕ → H) (L : ℝ) (γ α : ℕ → ℝ) : Prop :=
   ∀ k : ℕ, IsDistributedAdaptiveFWStepOn Q hF gF (x k) (x (k + 1)) (s k) L (γ k) (α k)

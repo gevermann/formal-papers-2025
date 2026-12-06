@@ -15,6 +15,7 @@ public import Papers.arxiv_2510_22342.Algorithms
 public import Papers.arxiv_2510_22342.GlobalConvergence
 
 import PaperLib.Optimization.FirstOrder.QuasiNewton
+import TauCeti.Analysis.Calculus.Gradient
 
 /-!
 # End-to-End Variant Convergence, Concrete Algorithm Counterexample, and Nonconvex Witness
@@ -22,9 +23,11 @@ import PaperLib.Optimization.FirstOrder.QuasiNewton
 Combines the concrete interval-Hessian algorithm sequences (`inthopFixedIterates`,
 `inthopA1Iterates`, and `inthopA2Iterates`) with the abstract trajectory convergence theory to
 establish unconditional global gradient-norm convergence and stationary accumulation points under
-compact iterate containment alone, refutes the printed `(1 + b) * A + c₁ * gTilde` denominator of
-the per-step decrease lemma directly on `inthopFixedIterates` for every `AlphaMethod`, and
-instantiates all three concrete variants on the two-dimensional nonconvex objective
+compact iterate containment alone—for any symmetric interval-Hessian enclosure oracle bounded on
+compact boxes, any uniformly positively bounded per-outer-step `chooseGTilde`, and any initial
+Armijo trial step `θ₀ > 0`—refutes the printed `(1 + b) * A + c₁ * gTilde` denominator of the
+per-step decrease lemma directly on `inthopFixedIterates` for every `AlphaMethod` and enclosure
+oracle, and instantiates all three concrete variants on the two-dimensional nonconvex objective
 `nonconvexDoubleWell`, verified under standard Lean axioms.
 
 ## Main declarations
@@ -45,17 +48,17 @@ instantiates all three concrete variants on the two-dimensional nonconvex object
 ## Source correspondence
 
 Anchored to `Version1.tex` (`arXiv:2510.22342v1`):
-- `L412–444`, `L548–591`, `L601–649`, `L685–687`, `L851–871` (`\label{algo:GlobalStructure}`,
+- `L412–444`, `L548–591`, `L601–649`, `L685–687`, `L851–871` (`Algorithm 1`,
   `Assumption 1`): end-to-end global convergence and stationary cluster point existence for
   `INTHOP:F`, `INTHOP:A1`, and `INTHOP:A2` without external `α` boundedness hypotheses.
 - `L820–847`: concrete `INTHOP:F` trajectory counterexample showing that
   distant nonconvexity inside `symBox x₀ δ₀` forces `2 α₀` to exceed `(1 + b) A` on the compact
-  iterate tube for every interval eigenvalue method `m : AlphaMethod`.
+  iterate tube for every interval eigenvalue method `m : AlphaMethod` and valid enclosure oracle.
 -/
 
 public section
 
-open ContinuousLinearMap Filter Matrix Optimization Set Topology
+open ContinuousLinearMap Filter Matrix NumericalAnalysis Optimization Set Topology
 open scoped ContDiff Matrix.Norms.L2Operator Pointwise RealInnerProductSpace
 
 namespace Papers.arxiv_2510_22342
@@ -69,116 +72,198 @@ section ConcreteVariantConvergence
 variable {n : ℕ}
 
 /-- Unconditional global gradient-norm convergence `‖∇f((seq k).x)‖ → 0` for `INTHOP:F`
-(`inthopFixedIterates`) on any `C²` objective whose iterates remain in a compact set `S`. -/
+(`inthopFixedIterates`) on any `C²` objective, symmetric interval-Hessian enclosure oracle
+`intHess` bounded on compact boxes, positively bounded outer-step scale `chooseGTilde`, and
+initial Armijo trial step `θ₀ > 0`, whenever iterates remain in a compact set `S`. -/
 theorem tendsto_grad_norm_zero_inthopFixedIterates [NeZero n] (m : AlphaMethod)
+    {intHess : (l u : Fin n → ℝ) → (∀ i, l i ≤ u i) → IntervalMatrix (Fin n) (Fin n)}
+    (hsym : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i), (intHess l u hlu).IsSymmetric)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (hf : ContDiff ℝ 2 f)
-    {c₁ gTilde η ν : ℝ} (hc₁ : 0 < c₁) (hgT : 0 < gTilde)
-    (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
+    (hEnc : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i),
+      IsIntervalHessianOn (intHess l u hlu) f l u)
+    (hBdd : IsBoundedOnCompactBoxes intHess)
+    {c₁ θ₀ η ν : ℝ} (hc₁ : 0 < c₁) (chooseGTilde : EuclideanSpace ℝ (Fin n) → ℝ)
+    (hθ₀ : 0 < θ₀) (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
     (δ₀ : ℝ) (hδ₀ : 0 ≤ δ₀) (x₀ : EuclideanSpace ℝ (Fin n))
     {S : Set (EuclideanSpace ℝ (Fin n))} (hS : IsCompact S)
-    (hxS : ∀ k, (inthopFixedIterates m f hf c₁ gTilde η ν δ₀ hδ₀ x₀ k).x ∈ S) :
-    Tendsto (fun k ↦ ‖gradient f (inthopFixedIterates m f hf c₁ gTilde η ν δ₀ hδ₀ x₀ k).x‖)
+    (hxS : ∀ k, (inthopFixedIterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ x₀ k).x ∈ S)
+    (hgT_bdd : ∃ gMin gMax, 0 < gMin ∧ ∀ x ∈ S, gMin ≤ chooseGTilde x ∧ chooseGTilde x ≤ gMax) :
+    Tendsto
+      (fun k ↦ ‖gradient f
+        (inthopFixedIterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ x₀ k).x‖)
       atTop (𝓝 0) := by
-  obtain ⟨αMax, _, hα⟩ := exists_alpha_bound_inthopFixedIterates m f hf c₁ gTilde η ν δ₀ hδ₀ x₀
-    hS hxS
-  exact (isInthopTrajectory_inthopFixedIterates m f hf hc₁ hgT hη0 hη1 hν0 hν1 δ₀ hδ₀
-    x₀).tendsto_grad_norm_zero hf hS hxS ⟨αMax, hα⟩
+  obtain ⟨gMin, gMax, hgMin, hgT⟩ := hgT_bdd
+  obtain ⟨αMax, _, hα⟩ := exists_alpha_bound_inthopFixedIterates m hsym hBdd f c₁ chooseGTilde
+    θ₀ η ν δ₀ hδ₀ x₀ hS hxS
+  have htraj := isInthopTrajectory_inthopFixedIterates_on m hsym hf hEnc hc₁ hθ₀ hη0 hη1 hν0 hν1
+    δ₀ hδ₀ x₀ hxS fun x hx ↦ lt_of_lt_of_le hgMin (hgT x hx).1
+  exact htraj.tendsto_grad_norm_zero hf hS hxS ⟨αMax, hα⟩
+    ⟨gMin, gMax, hgMin, fun k ↦
+      inthopFixedIterates_gTilde_bounds m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ x₀
+        hxS hgT k⟩
 
 /-- Existence of a stationary accumulation point `xStar ∈ S` (`gradient f xStar = 0`) for
 `INTHOP:F` (`inthopFixedIterates`) under compact iterate containment. -/
 theorem exists_stationary_clusterPt_inthopFixedIterates [NeZero n] (m : AlphaMethod)
+    {intHess : (l u : Fin n → ℝ) → (∀ i, l i ≤ u i) → IntervalMatrix (Fin n) (Fin n)}
+    (hsym : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i), (intHess l u hlu).IsSymmetric)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (hf : ContDiff ℝ 2 f)
-    {c₁ gTilde η ν : ℝ} (hc₁ : 0 < c₁) (hgT : 0 < gTilde)
-    (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
+    (hEnc : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i),
+      IsIntervalHessianOn (intHess l u hlu) f l u)
+    (hBdd : IsBoundedOnCompactBoxes intHess)
+    {c₁ θ₀ η ν : ℝ} (hc₁ : 0 < c₁) (chooseGTilde : EuclideanSpace ℝ (Fin n) → ℝ)
+    (hθ₀ : 0 < θ₀) (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
     (δ₀ : ℝ) (hδ₀ : 0 ≤ δ₀) (x₀ : EuclideanSpace ℝ (Fin n))
     {S : Set (EuclideanSpace ℝ (Fin n))} (hS : IsCompact S)
-    (hxS : ∀ k, (inthopFixedIterates m f hf c₁ gTilde η ν δ₀ hδ₀ x₀ k).x ∈ S) :
+    (hxS : ∀ k, (inthopFixedIterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ x₀ k).x ∈ S)
+    (hgT_bdd : ∃ gMin gMax, 0 < gMin ∧ ∀ x ∈ S, gMin ≤ chooseGTilde x ∧ chooseGTilde x ≤ gMax) :
     ∃ xStar ∈ S,
       MapClusterPt xStar atTop
-        (fun k ↦ (inthopFixedIterates m f hf c₁ gTilde η ν δ₀ hδ₀ x₀ k).x) ∧
+        (fun k ↦ (inthopFixedIterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ x₀ k).x) ∧
       gradient f xStar = 0 := by
-  obtain ⟨αMax, _, hα⟩ := exists_alpha_bound_inthopFixedIterates m f hf c₁ gTilde η ν δ₀ hδ₀ x₀
-    hS hxS
-  exact (isInthopTrajectory_inthopFixedIterates m f hf hc₁ hgT hη0 hη1 hν0 hν1 δ₀ hδ₀
-    x₀).exists_stationary_clusterPt hf hS hxS ⟨αMax, hα⟩
+  obtain ⟨gMin, gMax, hgMin, hgT⟩ := hgT_bdd
+  obtain ⟨αMax, _, hα⟩ := exists_alpha_bound_inthopFixedIterates m hsym hBdd f c₁ chooseGTilde
+    θ₀ η ν δ₀ hδ₀ x₀ hS hxS
+  have htraj := isInthopTrajectory_inthopFixedIterates_on m hsym hf hEnc hc₁ hθ₀ hη0 hη1 hν0 hν1
+    δ₀ hδ₀ x₀ hxS fun x hx ↦ lt_of_lt_of_le hgMin (hgT x hx).1
+  exact htraj.exists_stationary_clusterPt hf hS hxS ⟨αMax, hα⟩
+    ⟨gMin, gMax, hgMin, fun k ↦
+      inthopFixedIterates_gTilde_bounds m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ x₀
+        hxS hgT k⟩
 
 /-- Unconditional global gradient-norm convergence `‖∇f((seq k).x)‖ → 0` for `INTHOP:A1`
-(`inthopA1Iterates`) on any `C²` objective whose iterates remain in a compact set `S`. -/
+(`inthopA1Iterates`) on any `C²` objective, symmetric interval-Hessian enclosure oracle
+`intHess` bounded on compact boxes, positively bounded outer-step scale `chooseGTilde`, and
+initial Armijo trial step `θ₀ > 0`, whenever iterates remain in a compact set `S`. -/
 theorem tendsto_grad_norm_zero_inthopA1Iterates [NeZero n] (m : AlphaMethod)
+    {intHess : (l u : Fin n → ℝ) → (∀ i, l i ≤ u i) → IntervalMatrix (Fin n) (Fin n)}
+    (hsym : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i), (intHess l u hlu).IsSymmetric)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (hf : ContDiff ℝ 2 f)
-    {c₁ gTilde η ν : ℝ} (hc₁ : 0 < c₁) (hgT : 0 < gTilde)
-    (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
+    (hEnc : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i),
+      IsIntervalHessianOn (intHess l u hlu) f l u)
+    (hBdd : IsBoundedOnCompactBoxes intHess)
+    {c₁ θ₀ η ν : ℝ} (hc₁ : 0 < c₁) (chooseGTilde : EuclideanSpace ℝ (Fin n) → ℝ)
+    (hθ₀ : 0 < θ₀) (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
     (δ₀ : ℝ) (hδ₀ : 0 ≤ δ₀) (r : ℝ) (hr : 0 ≤ r) (β : ℝ) (hβ : 0 < β)
     (x₀ : EuclideanSpace ℝ (Fin n))
     {S : Set (EuclideanSpace ℝ (Fin n))} (hS : IsCompact S)
-    (hxS : ∀ k, (inthopA1Iterates m f hf c₁ gTilde η ν δ₀ hδ₀ r hr β hβ x₀ k).x ∈ S) :
-    Tendsto (fun k ↦ ‖gradient f (inthopA1Iterates m f hf c₁ gTilde η ν δ₀ hδ₀ r hr β hβ x₀ k).x‖)
+    (hxS : ∀ k,
+      (inthopA1Iterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ r hr β hβ x₀ k).x ∈ S)
+    (hgT_bdd : ∃ gMin gMax, 0 < gMin ∧ ∀ x ∈ S, gMin ≤ chooseGTilde x ∧ chooseGTilde x ≤ gMax) :
+    Tendsto
+      (fun k ↦ ‖gradient f
+        (inthopA1Iterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ r hr β hβ x₀ k).x‖)
       atTop (𝓝 0) := by
-  obtain ⟨αMax, _, hα⟩ :=
-    exists_alpha_bound_inthopA1Iterates m f hf c₁ gTilde η ν δ₀ hδ₀ r hr β hβ x₀ hS hxS
-  exact (isInthopTrajectory_inthopA1Iterates m f hf hc₁ hgT hη0 hη1 hν0 hν1 δ₀ hδ₀ r hr β hβ
-    x₀).tendsto_grad_norm_zero hf hS hxS ⟨αMax, hα⟩
+  obtain ⟨gMin, gMax, hgMin, hgT⟩ := hgT_bdd
+  obtain ⟨αMax, _, hα⟩ := exists_alpha_bound_inthopA1Iterates m hsym hBdd f c₁ chooseGTilde
+    θ₀ η ν δ₀ hδ₀ r hr β hβ x₀ hS hxS
+  have htraj := isInthopTrajectory_inthopA1Iterates_on m hsym hf hEnc hc₁ hθ₀ hη0 hη1 hν0 hν1
+    δ₀ hδ₀ r hr β hβ x₀ hxS fun x hx ↦ lt_of_lt_of_le hgMin (hgT x hx).1
+  exact htraj.tendsto_grad_norm_zero hf hS hxS ⟨αMax, hα⟩
+    ⟨gMin, gMax, hgMin, fun k ↦
+      inthopA1Iterates_gTilde_bounds m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ r hr β hβ x₀
+        hxS hgT k⟩
 
 /-- Existence of a stationary accumulation point `xStar ∈ S` (`gradient f xStar = 0`) for
 `INTHOP:A1` (`inthopA1Iterates`) under compact iterate containment. -/
 theorem exists_stationary_clusterPt_inthopA1Iterates [NeZero n] (m : AlphaMethod)
+    {intHess : (l u : Fin n → ℝ) → (∀ i, l i ≤ u i) → IntervalMatrix (Fin n) (Fin n)}
+    (hsym : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i), (intHess l u hlu).IsSymmetric)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (hf : ContDiff ℝ 2 f)
-    {c₁ gTilde η ν : ℝ} (hc₁ : 0 < c₁) (hgT : 0 < gTilde)
-    (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
+    (hEnc : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i),
+      IsIntervalHessianOn (intHess l u hlu) f l u)
+    (hBdd : IsBoundedOnCompactBoxes intHess)
+    {c₁ θ₀ η ν : ℝ} (hc₁ : 0 < c₁) (chooseGTilde : EuclideanSpace ℝ (Fin n) → ℝ)
+    (hθ₀ : 0 < θ₀) (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
     (δ₀ : ℝ) (hδ₀ : 0 ≤ δ₀) (r : ℝ) (hr : 0 ≤ r) (β : ℝ) (hβ : 0 < β)
     (x₀ : EuclideanSpace ℝ (Fin n))
     {S : Set (EuclideanSpace ℝ (Fin n))} (hS : IsCompact S)
-    (hxS : ∀ k, (inthopA1Iterates m f hf c₁ gTilde η ν δ₀ hδ₀ r hr β hβ x₀ k).x ∈ S) :
+    (hxS : ∀ k,
+      (inthopA1Iterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ r hr β hβ x₀ k).x ∈ S)
+    (hgT_bdd : ∃ gMin gMax, 0 < gMin ∧ ∀ x ∈ S, gMin ≤ chooseGTilde x ∧ chooseGTilde x ≤ gMax) :
     ∃ xStar ∈ S,
       MapClusterPt xStar atTop
-        (fun k ↦ (inthopA1Iterates m f hf c₁ gTilde η ν δ₀ hδ₀ r hr β hβ x₀ k).x) ∧
+        (fun k ↦
+          (inthopA1Iterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ r hr β hβ x₀ k).x) ∧
       gradient f xStar = 0 := by
-  obtain ⟨αMax, _, hα⟩ :=
-    exists_alpha_bound_inthopA1Iterates m f hf c₁ gTilde η ν δ₀ hδ₀ r hr β hβ x₀ hS hxS
-  exact (isInthopTrajectory_inthopA1Iterates m f hf hc₁ hgT hη0 hη1 hν0 hν1 δ₀ hδ₀ r hr β hβ
-    x₀).exists_stationary_clusterPt hf hS hxS ⟨αMax, hα⟩
+  obtain ⟨gMin, gMax, hgMin, hgT⟩ := hgT_bdd
+  obtain ⟨αMax, _, hα⟩ := exists_alpha_bound_inthopA1Iterates m hsym hBdd f c₁ chooseGTilde
+    θ₀ η ν δ₀ hδ₀ r hr β hβ x₀ hS hxS
+  have htraj := isInthopTrajectory_inthopA1Iterates_on m hsym hf hEnc hc₁ hθ₀ hη0 hη1 hν0 hν1
+    δ₀ hδ₀ r hr β hβ x₀ hxS fun x hx ↦ lt_of_lt_of_le hgMin (hgT x hx).1
+  exact htraj.exists_stationary_clusterPt hf hS hxS ⟨αMax, hα⟩
+    ⟨gMin, gMax, hgMin, fun k ↦
+      inthopA1Iterates_gTilde_bounds m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ hδ₀ r hr β hβ x₀
+        hxS hgT k⟩
 
 /-- Unconditional global gradient-norm convergence `‖∇f((seq k).x)‖ → 0` for `INTHOP:A2`
-(`inthopA2Iterates`) on any `C²` objective whose iterates remain in a compact set `S`. -/
+(`inthopA2Iterates`) on any `C²` objective, symmetric interval-Hessian enclosure oracle
+`intHess` bounded on compact boxes, positively bounded outer-step scale `chooseGTilde`, and
+initial Armijo trial step `θ₀ > 0`, whenever iterates remain in a compact set `S`. -/
 theorem tendsto_grad_norm_zero_inthopA2Iterates [NeZero n] (m : AlphaMethod)
+    {intHess : (l u : Fin n → ℝ) → (∀ i, l i ≤ u i) → IntervalMatrix (Fin n) (Fin n)}
+    (hsym : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i), (intHess l u hlu).IsSymmetric)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (hf : ContDiff ℝ 2 f)
-    {c₁ gTilde η ν : ℝ} (hc₁ : 0 < c₁) (hgT : 0 < gTilde)
-    (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
+    (hEnc : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i),
+      IsIntervalHessianOn (intHess l u hlu) f l u)
+    (hBdd : IsBoundedOnCompactBoxes intHess)
+    {c₁ θ₀ η ν : ℝ} (hc₁ : 0 < c₁) (chooseGTilde : EuclideanSpace ℝ (Fin n) → ℝ)
+    (hθ₀ : 0 < θ₀) (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
     (δ₀ δMin δMax : ℝ) (hδMin : 0 ≤ δMin) (hδ₀_lo : δMin ≤ δ₀) (hδ₀_hi : δ₀ ≤ δMax)
     (x₀ : EuclideanSpace ℝ (Fin n))
     {S : Set (EuclideanSpace ℝ (Fin n))} (hS : IsCompact S)
     (hxS : ∀ k,
-      (inthopA2Iterates m f hf c₁ gTilde η ν δ₀ δMin δMax hδMin hδ₀_lo hδ₀_hi x₀ k).x ∈ S) :
-    Tendsto (fun k ↦
-      ‖gradient f (inthopA2Iterates m f hf c₁ gTilde η ν δ₀ δMin δMax hδMin hδ₀_lo hδ₀_hi x₀ k).x‖)
+      (inthopA2Iterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ δMin δMax hδMin hδ₀_lo
+        hδ₀_hi x₀ k).x ∈ S)
+    (hgT_bdd : ∃ gMin gMax, 0 < gMin ∧ ∀ x ∈ S, gMin ≤ chooseGTilde x ∧ chooseGTilde x ≤ gMax) :
+    Tendsto
+      (fun k ↦ ‖gradient f
+        (inthopA2Iterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ δMin δMax hδMin hδ₀_lo
+          hδ₀_hi x₀ k).x‖)
       atTop (𝓝 0) := by
-  obtain ⟨αMax, _, hα⟩ :=
-    exists_alpha_bound_inthopA2Iterates m f hf c₁ gTilde η ν δ₀ δMin δMax hδMin hδ₀_lo hδ₀_hi x₀
-      hS hxS
-  exact (isInthopTrajectory_inthopA2Iterates m f hf hc₁ hgT hη0 hη1 hν0 hν1 δ₀ δMin δMax hδMin
-    hδ₀_lo hδ₀_hi x₀).tendsto_grad_norm_zero hf hS hxS ⟨αMax, hα⟩
+  obtain ⟨gMin, gMax, hgMin, hgT⟩ := hgT_bdd
+  obtain ⟨αMax, _, hα⟩ := exists_alpha_bound_inthopA2Iterates m hsym hBdd f c₁ chooseGTilde
+    θ₀ η ν δ₀ δMin δMax hδMin hδ₀_lo hδ₀_hi x₀ hS hxS
+  have htraj := isInthopTrajectory_inthopA2Iterates_on m hsym hf hEnc hc₁ hθ₀ hη0 hη1 hν0 hν1
+    δ₀ δMin δMax hδMin hδ₀_lo hδ₀_hi x₀ hxS fun x hx ↦ lt_of_lt_of_le hgMin (hgT x hx).1
+  exact htraj.tendsto_grad_norm_zero hf hS hxS ⟨αMax, hα⟩
+    ⟨gMin, gMax, hgMin, fun k ↦
+      inthopA2Iterates_gTilde_bounds m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ δMin δMax hδMin
+        hδ₀_lo hδ₀_hi x₀ hxS hgT k⟩
 
 /-- Existence of a stationary accumulation point `xStar ∈ S` (`gradient f xStar = 0`) for
 `INTHOP:A2` (`inthopA2Iterates`) under compact iterate containment. -/
 theorem exists_stationary_clusterPt_inthopA2Iterates [NeZero n] (m : AlphaMethod)
+    {intHess : (l u : Fin n → ℝ) → (∀ i, l i ≤ u i) → IntervalMatrix (Fin n) (Fin n)}
+    (hsym : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i), (intHess l u hlu).IsSymmetric)
     (f : EuclideanSpace ℝ (Fin n) → ℝ) (hf : ContDiff ℝ 2 f)
-    {c₁ gTilde η ν : ℝ} (hc₁ : 0 < c₁) (hgT : 0 < gTilde)
-    (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
+    (hEnc : ∀ (l u : Fin n → ℝ) (hlu : ∀ i, l i ≤ u i),
+      IsIntervalHessianOn (intHess l u hlu) f l u)
+    (hBdd : IsBoundedOnCompactBoxes intHess)
+    {c₁ θ₀ η ν : ℝ} (hc₁ : 0 < c₁) (chooseGTilde : EuclideanSpace ℝ (Fin n) → ℝ)
+    (hθ₀ : 0 < θ₀) (hη0 : 0 < η) (hη1 : η < 1) (hν0 : 0 < ν) (hν1 : ν < 1)
     (δ₀ δMin δMax : ℝ) (hδMin : 0 ≤ δMin) (hδ₀_lo : δMin ≤ δ₀) (hδ₀_hi : δ₀ ≤ δMax)
     (x₀ : EuclideanSpace ℝ (Fin n))
     {S : Set (EuclideanSpace ℝ (Fin n))} (hS : IsCompact S)
     (hxS : ∀ k,
-      (inthopA2Iterates m f hf c₁ gTilde η ν δ₀ δMin δMax hδMin hδ₀_lo hδ₀_hi x₀ k).x ∈ S) :
+      (inthopA2Iterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ δMin δMax hδMin hδ₀_lo
+        hδ₀_hi x₀ k).x ∈ S)
+    (hgT_bdd : ∃ gMin gMax, 0 < gMin ∧ ∀ x ∈ S, gMin ≤ chooseGTilde x ∧ chooseGTilde x ≤ gMax) :
     ∃ xStar ∈ S,
       MapClusterPt xStar atTop
         (fun k ↦
-          (inthopA2Iterates m f hf c₁ gTilde η ν δ₀ δMin δMax hδMin hδ₀_lo hδ₀_hi x₀ k).x) ∧
+          (inthopA2Iterates m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ δMin δMax hδMin hδ₀_lo
+            hδ₀_hi x₀ k).x) ∧
       gradient f xStar = 0 := by
-  obtain ⟨αMax, _, hα⟩ :=
-    exists_alpha_bound_inthopA2Iterates m f hf c₁ gTilde η ν δ₀ δMin δMax hδMin hδ₀_lo hδ₀_hi x₀
-      hS hxS
-  exact (isInthopTrajectory_inthopA2Iterates m f hf hc₁ hgT hη0 hη1 hν0 hν1 δ₀ δMin δMax hδMin
-    hδ₀_lo hδ₀_hi x₀).exists_stationary_clusterPt hf hS hxS ⟨αMax, hα⟩
+  obtain ⟨gMin, gMax, hgMin, hgT⟩ := hgT_bdd
+  obtain ⟨αMax, _, hα⟩ := exists_alpha_bound_inthopA2Iterates m hsym hBdd f c₁ chooseGTilde
+    θ₀ η ν δ₀ δMin δMax hδMin hδ₀_lo hδ₀_hi x₀ hS hxS
+  have htraj := isInthopTrajectory_inthopA2Iterates_on m hsym hf hEnc hc₁ hθ₀ hη0 hη1 hν0 hν1
+    δ₀ δMin δMax hδMin hδ₀_lo hδ₀_hi x₀ hxS fun x hx ↦ lt_of_lt_of_le hgMin (hgT x hx).1
+  exact htraj.exists_stationary_clusterPt hf hS hxS ⟨αMax, hα⟩
+    ⟨gMin, gMax, hgMin, fun k ↦
+      inthopA2Iterates_gTilde_bounds m intHess hsym f c₁ chooseGTilde θ₀ η ν δ₀ δMin δMax hδMin
+        hδ₀_lo hδ₀_hi x₀ hxS hgT k⟩
 
 end ConcreteVariantConvergence
 
@@ -189,6 +274,7 @@ section ConcreteCounterexampleAndWitness
 /-- Coercive degree-six nonconvex objective
 `sexticCounterObj z = (1 / 2) z₀² + 20 z₀⁴ (z₀ - 2)²` on `EuclideanSpace ℝ (Fin 1)` used to
 separate the active box curvature (`z₀ = 3 / 2`) from the compact iterate tube near `0`. -/
+@[nolint defsWithUnderscore]
 def sexticCounterObj (z : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (1 / 2 : ℝ) * (z 0) ^ 2 + 20 * (z 0) ^ 4 * (z 0 - 2) ^ 2
 
@@ -342,16 +428,22 @@ private lemma sexticCounterObj_diff_le {u v : ℝ} (hu : |u| ≤ 1 / 50) (hv : |
     _ ≤ (3 / 100 : ℝ) * |u - v| := mul_le_mul_of_nonneg_right hq_abs (abs_nonneg _)
 
 /-- Concrete `inthopFixedIterates` counterexample refuting the printed `(1 + b) * A + c₁ * gTilde`
-denominator of the per-step decrease bound across every interval eigenvalue method `m : AlphaMethod`
-and every `b ∈ Set.Icc (0 : ℝ) 5`: on `sexticCounterObj` starting at `x₀ = ![1 / 100]` with box
-width `δ₀ = 4`, the iterates remain in `closedBox ![-(1 / 50)] ![1 / 50]` where
-`‖hessianMatrix sexticCounterObj y‖ ≤ 2` (`A = 2`) on the thickened tube, yet nonconvex curvature
-inside `symBox x₀ 4` at `![3 / 2]` forces `2 * (seq 0).α ≥ 403 / 2` and makes the initial step
-decrease strictly smaller than the printed bound. -/
-theorem counterexample_differencelemma_inthopFixedIterates (m : AlphaMethod) :
+denominator of the per-step decrease bound across every interval eigenvalue method
+`m : AlphaMethod`, every symmetric interval-Hessian enclosure oracle `intHess`, and every
+`b ∈ Set.Icc (0 : ℝ) 5`:
+on `sexticCounterObj` starting at `x₀ = ![1 / 100]` with box width `δ₀ = 4`, the iterates remain
+in `closedBox ![-(1 / 50)] ![1 / 50]` where `‖hessianMatrix sexticCounterObj y‖ ≤ 2` (`A = 2`) on
+the thickened tube, yet nonconvex curvature inside `symBox x₀ 4` at `![3 / 2]` forces
+`2 * (seq 0).α ≥ 403 / 2` and makes the initial step decrease strictly smaller than the printed
+bound. -/
+theorem counterexample_differencelemma_inthopFixedIterates (m : AlphaMethod)
+    {intHess : (l u : Fin 1 → ℝ) → (∀ i, l i ≤ u i) → IntervalMatrix (Fin 1) (Fin 1)}
+    (hsym : ∀ (l u : Fin 1 → ℝ) (hlu : ∀ i, l i ≤ u i), (intHess l u hlu).IsSymmetric)
+    (hEnc : ∀ (l u : Fin 1 → ℝ) (hlu : ∀ i, l i ≤ u i),
+      IsIntervalHessianOn (intHess l u hlu) sexticCounterObj l u) :
     let x₀ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1 / 100]
-    let seq := inthopFixedIterates m sexticCounterObj contDiff_sexticCounterObj
-      10 1 (1 / 2) (1 / 2) 4 (by norm_num) x₀
+    let seq := inthopFixedIterates m intHess hsym sexticCounterObj
+      10 (fun _ ↦ 1) 1 (1 / 2) (1 / 2) 4 (by norm_num) x₀
     let S : Set (EuclideanSpace ℝ (Fin 1)) := closedBox ![-(1 / 50)] ![1 / 50]
     let G : ℝ := 1 / 10
     let A : ℝ := 2
@@ -368,18 +460,18 @@ theorem counterexample_differencelemma_inthopFixedIterates (m : AlphaMethod) :
             ((1 + b) * A + 10 * 1) := by
   intro x₀ seq S G A θMin
   have htraj : IsInthopTrajectory sexticCounterObj 10 1 (1 / 2) (1 / 2) (fun k ↦ (seq k).x)
-      (fun k ↦ (seq k).center) (fun k ↦ (seq k).α)
+      (fun k ↦ (seq k).center) (fun k ↦ (seq k).gTilde) (fun k ↦ (seq k).α)
       (inthopStepSeq sexticCounterObj 10 1 (1 / 2) (1 / 2) seq) :=
-    isInthopTrajectory_inthopFixedIterates m sexticCounterObj contDiff_sexticCounterObj
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      4 (by norm_num) x₀
+    isInthopTrajectory_inthopFixedIterates m hsym contDiff_sexticCounterObj hEnc
+      (by norm_num) (fun _ ↦ zero_lt_one) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) 4 (by norm_num) x₀
   have hxS : ∀ k, (seq k).x ∈ S := by
     intro k
     have hfk : sexticCounterObj (seq k).x ≤ sexticCounterObj (seq 0).x :=
       htraj.objective_antitone (contDiff_sexticCounterObj.differentiable (by decide))
         (Nat.zero_le k)
-    have h0x : (seq 0).x = x₀ := inthopFixedIterates_zero_x m sexticCounterObj
-      contDiff_sexticCounterObj 10 1 (1 / 2) (1 / 2) 4 (by norm_num) x₀
+    have h0x : (seq 0).x = x₀ := inthopFixedIterates_zero_x m intHess hsym sexticCounterObj
+      10 (fun _ ↦ 1) 1 (1 / 2) (1 / 2) 4 (by norm_num) x₀
     rw [h0x] at hfk
     have hx0_lt : sexticCounterObj x₀ < (1 / 2 : ℝ) * (1 / 50 : ℝ) ^ 2 := by
       simp only [sexticCounterObj_apply, x₀, Matrix.cons_val_zero]
@@ -467,8 +559,8 @@ theorem counterexample_differencelemma_inthopFixedIterates (m : AlphaMethod) :
         (2 * (seq 0).α) • (1 : Matrix (Fin 1) (Fin 1) ℝ)).PosSemidef := by
       dsimp only [seq]
       rw [inthopFixedIterates_zero_α]
-      exact posSemidef_hessian_add_symIntervalAlpha m sexticCounterObj x₀ 4 (by norm_num)
-        contDiff_sexticCounterObj zBad hzBad_mem
+      exact posSemidef_hessian_add_symIntervalAlphaWith m hsym contDiff_sexticCounterObj hEnc
+        x₀ 4 (by norm_num) zBad hzBad_mem
     have hdiag_bad : hessianMatrix sexticCounterObj zBad +
         (2 * (seq 0).α) • (1 : Matrix (Fin 1) (Fin 1) ℝ) =
         Matrix.diagonal ![-403 / 2 + 2 * (seq 0).α] := by
@@ -513,45 +605,45 @@ theorem counterexample_differencelemma_inthopFixedIterates (m : AlphaMethod) :
       change p₀.ofLp 0 = ((-s⁻¹) • gradient sexticCounterObj x₀).ofLp 0
       rw [inthopDirection_ofLp, hreg_eq, hinv]
       simp [Matrix.smul_mulVec, Matrix.one_mulVec]
-    let θ₀ := inthopStepSeq sexticCounterObj 10 1 (1 / 2) (1 / 2) seq 0
-    have hθ₀_nonneg : 0 ≤ θ₀ := by
-      dsimp only [θ₀]
+    let θstep := inthopStepSeq sexticCounterObj 10 1 (1 / 2) (1 / 2) seq 0
+    have hθstep_nonneg : 0 ≤ θstep := by
+      dsimp only [θstep]
       rw [inthopStepSeq_apply]
-      exact (PaperLib.Optimization.armijoBacktrackingStep_pos
-        (by norm_num : (0 : ℝ) < 1 / 2) _ _).le
-    have hθ₀_le_one : θ₀ ≤ 1 := by
-      dsimp only [θ₀]
-      rw [inthopStepSeq_apply, PaperLib.Optimization.armijoBacktrackingStep_def]
-      exact pow_le_one₀ (by norm_num) (by norm_num)
-    have hx1_eq : (seq 1).x = x₀ + θ₀ • p₀ := by
-      have hsucc := inthopFixedIterates_x_succ m sexticCounterObj contDiff_sexticCounterObj
-        10 1 (1 / 2) (1 / 2) 4 (by norm_num) x₀ 0
-      simpa only [seq, inthopFixedIterates_zero_x, inthopFixedIterates_zero_center, θ₀, p₀]
-        using hsucc
+      exact (backtrackingStep_pos zero_lt_one (by norm_num : (0 : ℝ) < 1 / 2) _ _).le
+    have hθstep_le_one : θstep ≤ 1 := by
+      dsimp only [θstep]
+      rw [inthopStepSeq_apply]
+      exact backtrackingStep_le_init zero_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
+        (by norm_num : (1 / 2 : ℝ) ≤ 1) _ _
+    have hx1_eq : (seq 1).x = x₀ + θstep • p₀ := by
+      have hsucc := inthopFixedIterates_x_succ m intHess hsym sexticCounterObj
+        10 (fun _ ↦ 1) 1 (1 / 2) (1 / 2) 4 (by norm_num) x₀ 0
+      simpa only [seq, inthopFixedIterates_zero_x, inthopFixedIterates_zero_center,
+        inthopFixedIterates_zero_gTilde, θstep, p₀] using hsucc
     have hstep_abs : |x₀ 0 - (seq 1).x 0| ≤ 1 / 19000 := by
-      have hsub : x₀ - (seq 1).x = (-θ₀) • p₀ := by
+      have hsub : x₀ - (seq 1).x = (-θstep) • p₀ := by
         rw [hx1_eq]; ext i; simp [smul_eq_mul]
       have heq_norm : |x₀ 0 - (seq 1).x 0| = ‖x₀ - (seq 1).x‖ := by
         have hlp : WithLp.toLp 2 ![x₀ 0 - (seq 1).x 0] = x₀ - (seq 1).x := by
           ext i; rw [Fin.eq_zero i]; simp
         rw [← hlp, norm_toLp_fin1]
       rw [heq_norm, hsub, norm_smul, hp₀_eq, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs,
-        abs_neg, abs_neg, abs_of_nonneg hθ₀_nonneg, abs_of_nonneg (inv_nonneg.mpr hs_pos.le)]
+        abs_neg, abs_neg, abs_of_nonneg hθstep_nonneg, abs_of_nonneg (inv_nonneg.mpr hs_pos.le)]
       have hinv_le : s⁻¹ ≤ 1 / 212 := by
         rw [inv_eq_one_div]
         exact one_div_le_one_div_of_le (by norm_num) hs_ge
       have hp_prod : s⁻¹ * ‖gradient sexticCounterObj x₀‖ ≤ (1 / 212 : ℝ) * (11 / 1000) :=
         mul_le_mul hinv_le hg0_bounds.2 (norm_nonneg _) (by norm_num)
-      have hθ_prod : θ₀ * (s⁻¹ * ‖gradient sexticCounterObj x₀‖) ≤
+      have hθ_prod : θstep * (s⁻¹ * ‖gradient sexticCounterObj x₀‖) ≤
           1 * ((1 / 212 : ℝ) * (11 / 1000)) :=
-        mul_le_mul hθ₀_le_one hp_prod (by positivity) zero_le_one
+        mul_le_mul hθstep_le_one hp_prod (by positivity) zero_le_one
       linarith
     have hx0_abs : |x₀ 0| ≤ 1 / 50 := by simp only [x₀, Matrix.cons_val_zero]; norm_num
     have hx1_mem : -(1 / 50 : ℝ) ≤ (seq 1).x 0 ∧ (seq 1).x 0 ≤ 1 / 50 := by
       simpa [S] using hxS 1 0
     have hx1_abs : |(seq 1).x 0| ≤ 1 / 50 := abs_le.mpr hx1_mem
-    have h0_eq : (seq 0).x = x₀ := inthopFixedIterates_zero_x m sexticCounterObj
-      contDiff_sexticCounterObj 10 1 (1 / 2) (1 / 2) 4 (by norm_num) x₀
+    have h0_eq : (seq 0).x = x₀ := inthopFixedIterates_zero_x m intHess hsym sexticCounterObj
+      10 (fun _ ↦ 1) 1 (1 / 2) (1 / 2) 4 (by norm_num) x₀
     have hlhs : sexticCounterObj x₀ - sexticCounterObj (seq 1).x ≤ (3 / 100 : ℝ) * (1 / 19000) := by
       rw [sexticCounterObj_apply, sexticCounterObj_apply]
       exact (sexticCounterObj_diff_le hx0_abs hx1_abs).trans
@@ -591,17 +683,25 @@ private lemma mem_box_of_nonconvexDoubleWell_le {z : EuclideanSpace ℝ (Fin 2)}
 
 /-- Concrete two-dimensional nonconvex convergence witness instantiating all three INTHOP algorithm
 variants (`inthopFixedIterates`, `inthopA1Iterates`, and `inthopA2Iterates`) for any interval
-eigenvalue method `m : AlphaMethod` on `nonconvexDoubleWell` starting at `![1 / 2, 1 / 2]`, where
-the exact Hessian `diagonal ![-1 / 4, 1]` is indefinite and the gradient is nonzero. -/
+eigenvalue method `m : AlphaMethod` on `nonconvexDoubleWell` starting at `![1 / 2, 1 / 2]` with
+dynamic gradient-majorant rule `chooseGTilde x = max 1 ‖∇f(x)‖ ≥ ‖∇f(x)‖`, where the exact
+Hessian `diagonal ![-1 / 4, 1]` is indefinite and the gradient is nonzero. -/
 theorem nonconvexDoubleWell_all_variants_converge (m : AlphaMethod) :
     let x₀ : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 2, 1 / 2]
     let S : Set (EuclideanSpace ℝ (Fin 2)) := closedBox ![-2, -2] ![2, 2]
-    let seqF := inthopFixedIterates m nonconvexDoubleWell contDiff_nonconvexDoubleWell
-      1 1 (1 / 4) (1 / 2) (1 / 10) (by norm_num) x₀
-    let seqA1 := inthopA1Iterates m nonconvexDoubleWell contDiff_nonconvexDoubleWell
-      1 1 (1 / 4) (1 / 2) (1 / 10) (by norm_num) 2 (by norm_num) 1 zero_lt_one x₀
-    let seqA2 := inthopA2Iterates m nonconvexDoubleWell contDiff_nonconvexDoubleWell
-      1 1 (1 / 4) (1 / 2) (1 / 10) (1 / 100) 1 (by norm_num) (by norm_num) (by norm_num) x₀
+    let intHess := fun l u hlu ↦
+      unitedIntervalHessian nonconvexDoubleWell l u hlu contDiff_nonconvexDoubleWell
+    let hsym := fun l u hlu ↦
+      unitedIntervalHessian_isSymmetric nonconvexDoubleWell l u hlu contDiff_nonconvexDoubleWell
+    let chooseGTilde : EuclideanSpace ℝ (Fin 2) → ℝ :=
+      fun x ↦ max 1 ‖gradient nonconvexDoubleWell x‖
+    let seqF := inthopFixedIterates m intHess hsym nonconvexDoubleWell
+      1 chooseGTilde 1 (1 / 4) (1 / 2) (1 / 10) (by norm_num) x₀
+    let seqA1 := inthopA1Iterates m intHess hsym nonconvexDoubleWell
+      1 chooseGTilde 1 (1 / 4) (1 / 2) (1 / 10) (by norm_num) 2 (by norm_num) 1 zero_lt_one x₀
+    let seqA2 := inthopA2Iterates m intHess hsym nonconvexDoubleWell
+      1 chooseGTilde 1 (1 / 4) (1 / 2) (1 / 10) (1 / 100) 1
+      (by norm_num) (by norm_num) (by norm_num) x₀
     ContDiff ℝ 2 nonconvexDoubleWell ∧
       ¬ ConvexOn ℝ Set.univ nonconvexDoubleWell ∧
       gradient nonconvexDoubleWell x₀ ≠ 0 ∧
@@ -619,7 +719,7 @@ theorem nonconvexDoubleWell_all_variants_converge (m : AlphaMethod) :
         Tendsto (fun k ↦ ‖gradient nonconvexDoubleWell (seqA2 k).x‖) atTop (𝓝 0) ∧
         (∃ xStar ∈ S, MapClusterPt xStar atTop (fun k ↦ (seqA2 k).x) ∧
           gradient nonconvexDoubleWell xStar = 0)) := by
-  intro x₀ S seqF seqA1 seqA2
+  intro x₀ S intHess hsym chooseGTilde seqF seqA1 seqA2
   have hbase := nonconvexDoubleWell_trajectory_converges
   have hnot_conv : ¬ ConvexOn ℝ Set.univ nonconvexDoubleWell := hbase.2.1
   have hg0 : gradient nonconvexDoubleWell x₀ ≠ 0 := hbase.2.2.1
@@ -634,29 +734,47 @@ theorem nonconvexDoubleWell_all_variants_converge (m : AlphaMethod) :
   have hdf : Differentiable ℝ nonconvexDoubleWell :=
     contDiff_nonconvexDoubleWell.differentiable (by decide)
   have hS_comp : IsCompact S := isCompact_closedBox ![-2, -2] ![2, 2]
+  have hEnc : ∀ (l u : Fin 2 → ℝ) (hlu : ∀ i, l i ≤ u i),
+      IsIntervalHessianOn (intHess l u hlu) nonconvexDoubleWell l u :=
+    fun l u hlu ↦
+      unitedIntervalHessian_isIntervalHessianOn nonconvexDoubleWell l u hlu
+        contDiff_nonconvexDoubleWell
+  have hBdd : IsBoundedOnCompactBoxes intHess :=
+    isBoundedOnCompactBoxes_unitedIntervalHessian nonconvexDoubleWell contDiff_nonconvexDoubleWell
+  have hchoose_pos : ∀ x, 0 < chooseGTilde x :=
+    fun x ↦ lt_of_lt_of_le one_pos (le_max_left 1 _)
+  have hgT_bdd : ∃ gMin gMax, 0 < gMin ∧
+      ∀ x ∈ S, gMin ≤ chooseGTilde x ∧ chooseGTilde x ≤ gMax := by
+    have hcont : ContinuousOn (fun z ↦ ‖gradient nonconvexDoubleWell z‖) S :=
+      (continuous_norm.comp
+        (ContDiff.continuous_gradient contDiff_nonconvexDoubleWell (by decide))).continuousOn
+    obtain ⟨G, hG⟩ := hS_comp.exists_bound_of_continuousOn hcont
+    refine ⟨1, max 1 G, one_pos, fun x hx ↦ ⟨le_max_left 1 _, ?_⟩⟩
+    exact max_le (le_max_left 1 G)
+      (le_trans (le_of_eq (Real.norm_of_nonneg (norm_nonneg _)).symm)
+        ((hG x hx).trans (le_max_right 1 G)))
   have hη0 : (0 : ℝ) < 1 / 4 := by norm_num
   have hη1 : (1 / 4 : ℝ) < 1 := by norm_num
   have hν0 : (0 : ℝ) < 1 / 2 := by norm_num
   have hν1 : (1 / 2 : ℝ) < 1 := by norm_num
   have hxF : ∀ k, (seqF k).x ∈ S := fun k ↦ by
-    have htraj := isInthopTrajectory_inthopFixedIterates m nonconvexDoubleWell
-      contDiff_nonconvexDoubleWell zero_lt_one zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (by norm_num)
-      x₀
+    have htraj := isInthopTrajectory_inthopFixedIterates m hsym contDiff_nonconvexDoubleWell hEnc
+      zero_lt_one hchoose_pos zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (by norm_num) x₀
     have hle := htraj.objective_antitone hdf (Nat.zero_le k)
     dsimp only at hle
     rw [inthopFixedIterates_zero_x, hx0_val] at hle
     exact mem_box_of_nonconvexDoubleWell_le hle
   have hxA1 : ∀ k, (seqA1 k).x ∈ S := fun k ↦ by
-    have htraj := isInthopTrajectory_inthopA1Iterates m nonconvexDoubleWell
-      contDiff_nonconvexDoubleWell zero_lt_one zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (by norm_num)
+    have htraj := isInthopTrajectory_inthopA1Iterates m hsym contDiff_nonconvexDoubleWell hEnc
+      zero_lt_one hchoose_pos zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (by norm_num)
       2 (by norm_num) 1 zero_lt_one x₀
     have hle := htraj.objective_antitone hdf (Nat.zero_le k)
     dsimp only at hle
     rw [inthopA1Iterates_zero_x, hx0_val] at hle
     exact mem_box_of_nonconvexDoubleWell_le hle
   have hxA2 : ∀ k, (seqA2 k).x ∈ S := fun k ↦ by
-    have htraj := isInthopTrajectory_inthopA2Iterates m nonconvexDoubleWell
-      contDiff_nonconvexDoubleWell zero_lt_one zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (1 / 100) 1
+    have htraj := isInthopTrajectory_inthopA2Iterates m hsym contDiff_nonconvexDoubleWell hEnc
+      zero_lt_one hchoose_pos zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (1 / 100) 1
       (by norm_num) (by norm_num) (by norm_num) x₀
     have hle := htraj.objective_antitone hdf (Nat.zero_le k)
     dsimp only at hle
@@ -664,26 +782,30 @@ theorem nonconvexDoubleWell_all_variants_converge (m : AlphaMethod) :
     exact mem_box_of_nonconvexDoubleWell_le hle
   refine ⟨contDiff_nonconvexDoubleWell, hnot_conv, hg0, hindef, hS_comp, ?_, ?_, ?_⟩
   · exact ⟨hxF,
-      tendsto_grad_norm_zero_inthopFixedIterates m nonconvexDoubleWell
-        contDiff_nonconvexDoubleWell zero_lt_one zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (by norm_num)
-        x₀ hS_comp hxF,
-      exists_stationary_clusterPt_inthopFixedIterates m nonconvexDoubleWell
-        contDiff_nonconvexDoubleWell zero_lt_one zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (by norm_num)
-        x₀ hS_comp hxF⟩
+      tendsto_grad_norm_zero_inthopFixedIterates m hsym nonconvexDoubleWell
+        contDiff_nonconvexDoubleWell hEnc hBdd zero_lt_one chooseGTilde zero_lt_one
+        hη0 hη1 hν0 hν1 (1 / 10) (by norm_num) x₀ hS_comp hxF hgT_bdd,
+      exists_stationary_clusterPt_inthopFixedIterates m hsym nonconvexDoubleWell
+        contDiff_nonconvexDoubleWell hEnc hBdd zero_lt_one chooseGTilde zero_lt_one
+        hη0 hη1 hν0 hν1 (1 / 10) (by norm_num) x₀ hS_comp hxF hgT_bdd⟩
   · exact ⟨hxA1,
-      tendsto_grad_norm_zero_inthopA1Iterates m nonconvexDoubleWell
-        contDiff_nonconvexDoubleWell zero_lt_one zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (by norm_num)
-        2 (by norm_num) 1 zero_lt_one x₀ hS_comp hxA1,
-      exists_stationary_clusterPt_inthopA1Iterates m nonconvexDoubleWell
-        contDiff_nonconvexDoubleWell zero_lt_one zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (by norm_num)
-        2 (by norm_num) 1 zero_lt_one x₀ hS_comp hxA1⟩
+      tendsto_grad_norm_zero_inthopA1Iterates m hsym nonconvexDoubleWell
+        contDiff_nonconvexDoubleWell hEnc hBdd zero_lt_one chooseGTilde zero_lt_one
+        hη0 hη1 hν0 hν1 (1 / 10) (by norm_num) 2 (by norm_num) 1 zero_lt_one x₀ hS_comp hxA1
+        hgT_bdd,
+      exists_stationary_clusterPt_inthopA1Iterates m hsym nonconvexDoubleWell
+        contDiff_nonconvexDoubleWell hEnc hBdd zero_lt_one chooseGTilde zero_lt_one
+        hη0 hη1 hν0 hν1 (1 / 10) (by norm_num) 2 (by norm_num) 1 zero_lt_one x₀ hS_comp hxA1
+        hgT_bdd⟩
   · exact ⟨hxA2,
-      tendsto_grad_norm_zero_inthopA2Iterates m nonconvexDoubleWell
-        contDiff_nonconvexDoubleWell zero_lt_one zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (1 / 100) 1
-        (by norm_num) (by norm_num) (by norm_num) x₀ hS_comp hxA2,
-      exists_stationary_clusterPt_inthopA2Iterates m nonconvexDoubleWell
-        contDiff_nonconvexDoubleWell zero_lt_one zero_lt_one hη0 hη1 hν0 hν1 (1 / 10) (1 / 100) 1
-        (by norm_num) (by norm_num) (by norm_num) x₀ hS_comp hxA2⟩
+      tendsto_grad_norm_zero_inthopA2Iterates m hsym nonconvexDoubleWell
+        contDiff_nonconvexDoubleWell hEnc hBdd zero_lt_one chooseGTilde zero_lt_one
+        hη0 hη1 hν0 hν1 (1 / 10) (1 / 100) 1 (by norm_num) (by norm_num) (by norm_num)
+        x₀ hS_comp hxA2 hgT_bdd,
+      exists_stationary_clusterPt_inthopA2Iterates m hsym nonconvexDoubleWell
+        contDiff_nonconvexDoubleWell hEnc hBdd zero_lt_one chooseGTilde zero_lt_one
+        hη0 hη1 hν0 hν1 (1 / 10) (1 / 100) 1 (by norm_num) (by norm_num) (by norm_num)
+        x₀ hS_comp hxA2 hgT_bdd⟩
 
 end ConcreteCounterexampleAndWitness
 

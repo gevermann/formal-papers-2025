@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialiang He, Jintao Luo, Shuguo Zhang,
-   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399,
+   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399v1,
    https://arxiv.org/abs/2510.17399. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -961,5 +961,11 @@ theorem exists_isIdealMadFamily_edFinIdeal :
     dsimp only
     rw [hempty]
     exact edFinIdeal.empty_mem
+
+attribute [nolint defsWithUnderscore]
+  FinAlphaSpace FubiniTree.Leaf FubiniTree.ideal FubiniTree.leafEquivOfEq FubiniTree.leafMaxCoord
+  FubiniTree.prependPath FubiniTree.rank FubiniTree.subtree FubiniTree.subtreeAux FubiniTree.toList
+  binCode binDecode binListEquiv finAlphaIdeal finAlphaSpaceOneEquiv finAlphaSpaceTwoEquiv
+  finAlphaTree fubiniProdIdeal fubiniSumIdeal zeroSetIdeal
 
 end Papers.arxiv_2510_17399

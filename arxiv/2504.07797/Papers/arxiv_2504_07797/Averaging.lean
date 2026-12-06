@@ -26,13 +26,14 @@ proximity for event-triggered source seeking control.
 ## Main declarations
 
 - Trigonometric velocity kinematics: `unicycleRhs_linearVel_zero`, `unicycleRhs_linearVel_one`,
-  `erratum_dotX_expansion_counterexample`.
+  `erratum_dotX_expansion_counterexample`, `erratum_dotY_expansion_counterexample`.
 - Quadratic field & demodulation decomposition: `signalField_add_dither_eq`,
-  `gradientEstimate_eq_periodicGain_add_disturbance`.
+  `gradientEstimate_eq_periodicGain_add_disturbance`, `demodulatedClosedLoopRhs_eq_expanded`.
 - Period averages over `T = 2π / ω₃`: `periodAverage_periodicGainMatrix`,
   `periodAverage_zeroStateDemodDisturbance_zero`, `periodAverage_zeroStateDemodDisturbance_one`,
   `periodAverage_zeroStateDemodDisturbance_two`,
-  `erratum_zeroStateDemodDisturbance_average_nonzero`.
+  `erratum_zeroStateDemodDisturbance_average_nonzero`, `IsZeroMeanPeriodicPerturbation`,
+  `isZeroMeanPeriodicPerturbation_zero`.
 - Euclidean bounds: `norm_ditherVector_le`, `norm_ditherVector_le_three_halves`,
   `norm_avgDisturbance_le`.
 - Global averaging proximity: `averaging_proximity_global`.
@@ -44,10 +45,12 @@ proximity for event-triggered source seeking control.
   - Eqs. (8)–(9) (`L128`–`L131`):
     `unicycleRhs_linearVel_zero`, `unicycleRhs_linearVel_one`.
   - Eq. (38) (`L370`–`L373`): `signalField_add_dither_eq`.
-  - Eq. (41) (`L385`): `gradientEstimate_eq_periodicGain_add_disturbance`.
-  - Eqs. (67)–(68) (`L667`–`L672`):
+  - Eq. (41) (`L385`), Eqs. (53)–(54) (`L579`–`L580`):
+    `gradientEstimate_eq_periodicGain_add_disturbance`, `demodulatedClosedLoopRhs_eq_expanded`.
+  - Eqs. (67)–(68) (`L667`–`L672`), `L281`:
     `periodAverage_periodicGainMatrix`, `periodAverage_zeroStateDemodDisturbance_zero`,
-    `periodAverage_zeroStateDemodDisturbance_one`, `periodAverage_zeroStateDemodDisturbance_two`.
+    `periodAverage_zeroStateDemodDisturbance_one`, `periodAverage_zeroStateDemodDisturbance_two`,
+    `IsZeroMeanPeriodicPerturbation`.
   - Appendix bounds (`L868`, `L985`):
     `norm_avgDisturbance_le`, `norm_ditherVector_le`, `norm_ditherVector_le_three_halves`.
   - Appendix Plotnikov averaging (`L972`): `averaging_proximity_global`.
@@ -92,7 +95,8 @@ theorem unicycleRhs_linearVel_one (a₁ a₂ ω₁ ω₂ ω₃ a₃ θ u₁ u₂
   ring
 
 /-- Counterexample showing that the expanded formula in `eq:dotX_ETSSC_v2` (`L128`–`L129`)
-differs from `v(t) cos θ(t)` when `a₁ = a₂ = ω₁ = ω₂ = 1`, `u₁ = 0`, `t = 0`, `θ = π / 4`. -/
+differs from `v(t) cos θ(t)` when `a₁ = a₂ = ω₁ = ω₂ = 1`, `ω₃ = 1 / 2` (`ω₁ = ω₂ = 2 ω₃`),
+`u₁ = 0`, `t = 0`, `θ = π / 4`. -/
 theorem erratum_dotX_expansion_counterexample :
     let θ := Real.pi / 4
     let rhsPaper :=
@@ -100,11 +104,28 @@ theorem erratum_dotX_expansion_counterexample :
         (1 / 2 : ℝ) * (1 + Real.sin (2 * θ) + Real.cos (2 * θ)) * 0 +
         ((1 * 1 / 2 : ℝ) * Real.cos (1 * 0) + (1 * 1 / 2 : ℝ) * Real.sin (1 * 0)) *
           (Real.sin (2 * θ) + Real.cos (2 * θ))
-    unicycleRhs (unicycleLinearVel 1 1 1 1 θ 0 0) (unicycleAngularVel 1 1 0 0) θ 0 ≠ rhsPaper := by
+    unicycleRhs (unicycleLinearVel 1 1 1 1 θ 0 0) (unicycleAngularVel 1 (1 / 2) 0 0) θ 0 ≠
+      rhsPaper := by
   dsimp only
   rw [unicycleRhs_linearVel_zero]
   have h2 : 2 * (Real.pi / 4) = Real.pi / 2 := by ring
   rw [h2, Real.sin_pi_div_two, Real.cos_pi_div_two]
+  norm_num
+
+/-- Counterexample showing that the expanded formula in `eq:dotY_ETSSC_v2` (`L130`–`L131`)
+differs from `v(t) sin θ(t)` when `a₁ = a₂ = ω₁ = ω₂ = 1`, `ω₃ = 1 / 2` (`ω₁ = ω₂ = 2 ω₃`),
+`u₁ = 0`, `t = 0`, `θ = 0`. -/
+theorem erratum_dotY_expansion_counterexample :
+    let θ : ℝ := 0
+    let rhsPaper : ℝ :=
+      (1 * 1 / 2 : ℝ) * Real.sin (1 * 0) +
+        (1 / 2 : ℝ) * (1 + Real.sin (2 * θ) - Real.cos (2 * θ)) * 0 +
+        ((1 * 1 / 2 : ℝ) * Real.cos (1 * 0) + (1 * 1 / 2 : ℝ) * Real.sin (1 * 0)) *
+          (Real.sin (2 * θ) - Real.cos (2 * θ))
+    unicycleRhs (unicycleLinearVel 1 1 1 1 θ 0 0) (unicycleAngularVel 1 (1 / 2) 0 0) θ 1 ≠
+      rhsPaper := by
+  dsimp only
+  rw [unicycleRhs_linearVel_one]
   norm_num
 
 /-! ### 2. Quadratic Signal Field Expansion and Demodulation Decomposition -/
@@ -151,6 +172,31 @@ theorem gradientEstimate_eq_periodicGain_add_disturbance
       Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, smul_eq_mul] <;>
     field_simp [ha₁, ha₂, ha₃] <;>
     ring
+
+/-- Exact closed-loop demodulated expansion (`eq:dotq_ETSSC_v2`–`eq:tildeDelta_ETSSC_v1`,
+`L579`–`L580`): substituting `Ĝ(s) = ℋ(s) q̃ + Δ̂(s)` (`eq:hatG_ETSSC_v2`) into
+`demodulatedClosedLoopRhs` yields `(A(s) - B(s) K ℋ(s)) q̃ - B(s) K e + (-B(s) K Δ̂(s) + Δ(s))`. -/
+theorem demodulatedClosedLoopRhs_eq_expanded
+    (QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar : ℝ) (ha₁ : a₁ ≠ 0) (ha₂ : a₂ ≠ 0) (ha₃ : a₃ ≠ 0)
+    (ΔA : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (ΔB : ℝ → Matrix (Fin 3) (Fin 2) ℝ)
+    (ΔOsc : ℝ → EuclideanSpace ℝ (Fin 3))
+    (K : Matrix (Fin 2) (Fin 3) ℝ) (qTilde e : EuclideanSpace ℝ (Fin 3)) (s : ℝ) :
+    let As := avgStateMatrix a₁ a₃ ω₃ thetaStar + ΔA s
+    let Bs := avgInputMatrix a₃ thetaStar + ΔB s
+    let Hs := periodicGainMatrix a₁ a₂ a₃ ω₁ ω₂ ω₃ s
+    demodulatedClosedLoopRhs QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar ΔA ΔB ΔOsc K qTilde e s =
+      Matrix.toEuclideanLin (As - Bs * K * Hs) qTilde -
+        Matrix.toEuclideanLin (Bs * K) e +
+        (-Matrix.toEuclideanLin (Bs * K) (zeroStateDemodDisturbance QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s) +
+          (avgDisturbance a₁ a₃ ω₃ thetaStar + ΔOsc s)) := by
+  dsimp only
+  rw [demodulatedClosedLoopRhs_apply,
+    gradientEstimate_eq_periodicGain_add_disturbance QStar a₁ a₂ a₃ ω₁ ω₂ ω₃ s ha₁ ha₂ ha₃]
+  ext i
+  simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.neg_apply, Matrix.toLpLin_apply,
+    Matrix.mulVec, dotProduct, Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_three,
+    Fin.sum_univ_two]
+  ring
 
 /-! ### 3. Period Averages over `T = 2π / ω₃` -/
 
@@ -553,6 +599,54 @@ theorem erratum_zeroStateDemodDisturbance_average_nonzero :
   rw [periodAverage_zeroStateDemodDisturbance_one 0 1 1 1 2 2 1 one_ne_zero (by norm_num)
     (by norm_num) zero_lt_one]
   norm_num
+
+/-- Zero-mean `T`-periodic plant perturbation predicate (`L281`, `T = 2π / ω₃`): `0 < ω₃`, and
+`ΔA`, `ΔB`, and `ΔOsc` are `(2π / ω₃)`-periodic, interval-integrable on `[0, 2π / ω₃]`, and
+have zero entrywise integral over `[0, 2π / ω₃]`. -/
+@[expose] def IsZeroMeanPeriodicPerturbation (ω₃ : ℝ)
+    (ΔA : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (ΔB : ℝ → Matrix (Fin 3) (Fin 2) ℝ)
+    (ΔOsc : ℝ → EuclideanSpace ℝ (Fin 3)) : Prop :=
+  0 < ω₃ ∧
+  (∀ s : ℝ, ΔA (s + 2 * Real.pi / ω₃) = ΔA s ∧
+    ΔB (s + 2 * Real.pi / ω₃) = ΔB s ∧
+    ΔOsc (s + 2 * Real.pi / ω₃) = ΔOsc s) ∧
+  (∀ i j : Fin 3,
+    IntervalIntegrable (fun γ ↦ ΔA γ i j) volume 0 (2 * Real.pi / ω₃) ∧
+    ∫ γ in (0 : ℝ)..(2 * Real.pi / ω₃), ΔA γ i j = 0) ∧
+  (∀ (i : Fin 3) (j : Fin 2),
+    IntervalIntegrable (fun γ ↦ ΔB γ i j) volume 0 (2 * Real.pi / ω₃) ∧
+    ∫ γ in (0 : ℝ)..(2 * Real.pi / ω₃), ΔB γ i j = 0) ∧
+  (∀ i : Fin 3,
+    IntervalIntegrable (fun γ ↦ ΔOsc γ i) volume 0 (2 * Real.pi / ω₃) ∧
+    ∫ γ in (0 : ℝ)..(2 * Real.pi / ω₃), ΔOsc γ i = 0)
+
+lemma isZeroMeanPeriodicPerturbation_def (ω₃ : ℝ)
+    (ΔA : ℝ → Matrix (Fin 3) (Fin 3) ℝ) (ΔB : ℝ → Matrix (Fin 3) (Fin 2) ℝ)
+    (ΔOsc : ℝ → EuclideanSpace ℝ (Fin 3)) :
+    IsZeroMeanPeriodicPerturbation ω₃ ΔA ΔB ΔOsc =
+      (0 < ω₃ ∧
+      (∀ s : ℝ, ΔA (s + 2 * Real.pi / ω₃) = ΔA s ∧
+        ΔB (s + 2 * Real.pi / ω₃) = ΔB s ∧
+        ΔOsc (s + 2 * Real.pi / ω₃) = ΔOsc s) ∧
+      (∀ i j : Fin 3,
+        IntervalIntegrable (fun γ ↦ ΔA γ i j) volume 0 (2 * Real.pi / ω₃) ∧
+        ∫ γ in (0 : ℝ)..(2 * Real.pi / ω₃), ΔA γ i j = 0) ∧
+      (∀ (i : Fin 3) (j : Fin 2),
+        IntervalIntegrable (fun γ ↦ ΔB γ i j) volume 0 (2 * Real.pi / ω₃) ∧
+        ∫ γ in (0 : ℝ)..(2 * Real.pi / ω₃), ΔB γ i j = 0) ∧
+      (∀ i : Fin 3,
+        IntervalIntegrable (fun γ ↦ ΔOsc γ i) volume 0 (2 * Real.pi / ω₃) ∧
+        ∫ γ in (0 : ℝ)..(2 * Real.pi / ω₃), ΔOsc γ i = 0)) := rfl
+
+/-- The constant-plant perturbation `(0, 0, 0)` satisfies `IsZeroMeanPeriodicPerturbation`
+whenever `0 < ω₃`. -/
+theorem isZeroMeanPeriodicPerturbation_zero (ω₃ : ℝ) (hω₃ : 0 < ω₃) :
+    IsZeroMeanPeriodicPerturbation ω₃ 0 0 0 := by
+  refine ⟨hω₃, fun _ ↦ ⟨rfl, rfl, rfl⟩,
+    fun _ _ ↦ ⟨intervalIntegrable_const, ?_⟩,
+    fun _ _ ↦ ⟨intervalIntegrable_const, ?_⟩,
+    fun _ ↦ ⟨intervalIntegrable_const, ?_⟩⟩ <;>
+    simp
 
 /-! ### 4. Uniform Euclidean Bounds on `S(t)` and `Δ̄` -/
 

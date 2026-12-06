@@ -45,8 +45,8 @@ Dissipative Kicked Rotors*, `arXiv:2506.10828v1`).
 
 ## Source correspondence
 
-- `nonlocal_ckr_PRE_final.tex`, `app:linear` (linearized momentum equation, `2 × 2` Fourier
-  block matrix, and characteristic equation `λ^2 - (γ + 1 + A(w)) λ + γ = 0`).
+- `nonlocal_ckr_PRE_final.tex`, Appendix B (lines 256–293; linearized momentum equation,
+  `2 × 2` Fourier block matrix, and characteristic equation `λ^2 - (γ + 1 + A(w)) λ + γ = 0`).
 
 ## Formalization Notes
 
@@ -829,7 +829,7 @@ theorem coupledRotorLinearMatrix_critical_spectrum (N : ℕ) [NeZero N] (hN : 2 
   exact (modeEigenvalueMinus_eq_neg_one_of_eq hγ1 hl).symm
 
 /-- Joint non-vacuity witness instantiating `coupledRotorLinearMatrix_critical_spectrum` on the
-paper's primary example `(γ, K₀, N, Pc) = (0.8, 2, 100, 32)` (`subsec:sync`, Fig. 1). -/
+paper's primary example `(γ, K₀, N, Pc) = (0.8, 2, 100, 32)` (Section III.A, `Fig. 1`). -/
 theorem paper_N100_Pc32_linearMatrix_witness :
     let γ : ℝ := 4 / 5
     let K₀ : ℝ := 2

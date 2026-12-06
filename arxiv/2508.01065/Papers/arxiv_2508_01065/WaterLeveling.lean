@@ -56,12 +56,13 @@ This module formalizes Section 4 and Section 5.1 of Patrone and Kearsley
   `binaryStrictSet₂`, `binaryBoundarySet`, `binaryDomain₁`, `binaryDomain₂`, `binaryPartition`,
   `isMeasurablePartition_binaryPartition`, `binaryMass₁`, `binaryMass₂`, `binaryBoundaryMass₁`,
   `binaryBoundaryMass₂`, `binaryMassDiff`.
-- Lemma 2 (`\label{lem:water}`, lines 398–437): `binaryMassDiff_antitone`,
+- Lemma 2 (lines 398–437): `binaryMassDiff_antitone`,
   `waterLeveling_minimizes_maxGershgorinRadius`,
+  `waterLeveling_minimizes_maxGershgorinRadius_of_pdf_measure_zero`,
   `waterLeveling_minimizes_maxGershgorinRadius_of_measure_zero`,
   `exists_balanced_boundary_partition`.
-- `sec:discussion`, Lemma 3 (`\label{lem3}`, lines 513–549): `exists_constant_diag_minimizer`.
-- Definition 5 and Lemma 4 (`\label{def:multi}`, `\label{lem4}`, lines 569–608):
+- `sec:discussion`, Lemma 3 (lines 513–549): `exists_constant_diag_minimizer`.
+- Definition 5 and Lemma 4 (lines 569–608):
   `bayesStrictDomain`, `IsBayesPartition`,
   `multiclass_equal_diag_bayes_minimizes_maxGershgorinRadius`.
 -/
@@ -75,6 +76,7 @@ namespace Papers.arxiv_2508_01065
 /-! ### Definition 4: Optimal Binary Classification Domains -/
 
 /-- Strict decision region `{r | t * p₂ r < p₁ r}` for class `1` (Eq. 29a). -/
+@[nolint defsWithUnderscore]
 def binaryStrictSet₁ {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ) : Set Γ :=
   {r | t * p₂ r < p₁ r}
 
@@ -92,6 +94,7 @@ lemma mem_binaryStrictSet₁_iff {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ)
   rfl
 
 /-- Strict decision region `{r | p₁ r < t * p₂ r}` for class `2` (Eq. 29b). -/
+@[nolint defsWithUnderscore]
 def binaryStrictSet₂ {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ) : Set Γ :=
   {r | p₁ r < t * p₂ r}
 
@@ -109,6 +112,7 @@ lemma mem_binaryStrictSet₂_iff {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ)
   rfl
 
 /-- Boundary set `{r | p₁ r = t * p₂ r}` (Eq. 29c). -/
+@[nolint defsWithUnderscore]
 def binaryBoundarySet {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ) : Set Γ :=
   {r | p₁ r = t * p₂ r}
 
@@ -126,6 +130,7 @@ lemma mem_binaryBoundarySet_iff {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ) 
   rfl
 
 /-- Binary classification domain `D₁(t) = {r | t * p₂ r < p₁ r} ∪ B₁` (Eq. 29a). -/
+@[nolint defsWithUnderscore]
 def binaryDomain₁ {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ) (B₁ : Set Γ) : Set Γ :=
   binaryStrictSet₁ p₁ p₂ t ∪ B₁
 
@@ -142,6 +147,7 @@ lemma mem_binaryDomain₁_iff {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ) (B
   rw [binaryDomain₁_def, mem_union, mem_binaryStrictSet₁_iff]
 
 /-- Binary classification domain `D₂(t) = {r | p₁ r < t * p₂ r} ∪ B₂` (Eq. 29b). -/
+@[nolint defsWithUnderscore]
 def binaryDomain₂ {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ) (B₂ : Set Γ) : Set Γ :=
   binaryStrictSet₂ p₁ p₂ t ∪ B₂
 
@@ -158,6 +164,7 @@ lemma mem_binaryDomain₂_iff {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ) (B
   rw [binaryDomain₂_def, mem_union, mem_binaryStrictSet₂_iff]
 
 /-- The two-class partition `Fin 2 → Set Γ` formed by `binaryDomain₁` and `binaryDomain₂`. -/
+@[nolint defsWithUnderscore]
 def binaryPartition {Γ : Type*} (p₁ p₂ : Γ → ℝ) (t : ℝ) (B₁ B₂ : Set Γ) : Fin 2 → Set Γ :=
   ![binaryDomain₁ p₁ p₂ t B₁, binaryDomain₂ p₁ p₂ t B₂]
 
@@ -263,6 +270,7 @@ theorem isMeasurablePartition_binaryPartition {Γ : Type*} [MeasurableSpace Γ] 
     · exact Or.inl (Or.inl hgt)
 
 /-- Strict class-1 mass `μ₁(t) = ∫_{D₁(t)} p₁ dμ` (Eq. 30). -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryMass₁ {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ)
     (p₁ p₂ : Γ → ℝ) (t : ℝ) : ℝ :=
   ∫ r in binaryStrictSet₁ p₁ p₂ t, p₁ r ∂μ
@@ -275,6 +283,7 @@ lemma binaryMass₁_def {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ)
   rfl
 
 /-- Strict class-2 mass `μ₂(t) = ∫_{D₂(t)} p₂ dμ` (Eq. 30). -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryMass₂ {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ)
     (p₁ p₂ : Γ → ℝ) (t : ℝ) : ℝ :=
   ∫ r in binaryStrictSet₂ p₁ p₂ t, p₂ r ∂μ
@@ -287,6 +296,7 @@ lemma binaryMass₂_def {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ)
   rfl
 
 /-- Boundary class-1 mass `μ_{b,1} = ∫_{B₁} p₁ dμ` (Eq. 30). -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryBoundaryMass₁ {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ)
     (p₁ : Γ → ℝ) (B₁ : Set Γ) : ℝ :=
   ∫ r in B₁, p₁ r ∂μ
@@ -299,6 +309,7 @@ lemma binaryBoundaryMass₁_def {Γ : Type*} [MeasurableSpace Γ] (μ : Measure 
   rfl
 
 /-- Boundary class-2 mass `μ_{b,2} = ∫_{B₂} p₂ dμ` (Eq. 30). -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryBoundaryMass₂ {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ)
     (p₂ : Γ → ℝ) (B₂ : Set Γ) : ℝ :=
   ∫ r in B₂, p₂ r ∂μ
@@ -311,6 +322,7 @@ lemma binaryBoundaryMass₂_def {Γ : Type*} [MeasurableSpace Γ] (μ : Measure 
   rfl
 
 /-- Diagonal mass difference `Δ(t) = μ₁(t) - μ₂(t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryMassDiff {Γ : Type*} [MeasurableSpace Γ] (μ : Measure Γ)
     (p₁ p₂ : Γ → ℝ) (t : ℝ) : ℝ :=
   binaryMass₁ μ p₁ p₂ t - binaryMass₂ μ p₁ p₂ t
@@ -531,6 +543,47 @@ theorem waterLeveling_minimizes_maxGershgorinRadius {Γ : Type*} [MeasurableSpac
         _ = gershgorinColRadius P' 1 := (gershgorinColRadius_apply P' 1).symm
         _ ≤ maxGershgorinRadius P' := gershgorinColRadius_le_maxGershgorinRadius P' 1
 
+/-- Special case of Lemma 2 (`lem:water`, first branch) when `Δ(tStar) = 0` and the boundary set
+`binaryBoundarySet p₁ p₂ tStar` has zero measure with respect to both `p₁` and `p₂`: any measurable
+partition `(B₁, B₂)` of the boundary minimizes `maxGershgorinRadius`. -/
+theorem waterLeveling_minimizes_maxGershgorinRadius_of_pdf_measure_zero {Γ : Type*}
+    [MeasurableSpace Γ] {μ : Measure Γ} {p₁ p₂ : Γ → ℝ}
+    (hp₁ : IsCondPDF μ p₁) (hp₂ : IsCondPDF μ p₂)
+    {tStar : ℝ} (ht : 0 < tStar)
+    (hdiff : binaryMassDiff μ p₁ p₂ tStar = 0)
+    (hzero₁ : binaryBoundaryMass₁ μ p₁ (binaryBoundarySet p₁ p₂ tStar) = 0)
+    (hzero₂ : binaryBoundaryMass₂ μ p₂ (binaryBoundarySet p₁ p₂ tStar) = 0)
+    {B₁ B₂ : Set Γ} (hB₁ : MeasurableSet B₁) (hB₂ : MeasurableSet B₂)
+    (hdisj : Disjoint B₁ B₂) (hcov : B₁ ∪ B₂ = binaryBoundarySet p₁ p₂ tStar) :
+    (confusionMatrix μ ![p₁, p₂] (binaryPartition p₁ p₂ tStar B₁ B₂)).IsSymm ∧
+      ∀ U' : Fin 2 → Set Γ, IsMeasurablePartition U' →
+        maxGershgorinRadius (confusionMatrix μ ![p₁, p₂] (binaryPartition p₁ p₂ tStar B₁ B₂)) ≤
+          maxGershgorinRadius (confusionMatrix μ ![p₁, p₂] U') := by
+  have hB₁_sub : B₁ ⊆ binaryBoundarySet p₁ p₂ tStar := hcov ▸ subset_union_left
+  have hB₂_sub : B₂ ⊆ binaryBoundarySet p₁ p₂ tStar := hcov ▸ subset_union_right
+  have hb₁ : binaryBoundaryMass₁ μ p₁ B₁ = 0 := by
+    apply le_antisymm _ (hp₁.setIntegral_nonneg B₁)
+    calc
+      binaryBoundaryMass₁ μ p₁ B₁
+        = ∫ r in B₁, p₁ r ∂μ := binaryBoundaryMass₁_def μ p₁ B₁
+      _ ≤ ∫ r in binaryBoundarySet p₁ p₂ tStar, p₁ r ∂μ :=
+          setIntegral_mono_set (hp₁.integrableOn _) (ae_of_all _ hp₁.nonneg)
+            (Filter.Eventually.of_forall fun _ hx ↦ hB₁_sub hx)
+      _ = 0 := hzero₁
+  have hb₂ : binaryBoundaryMass₂ μ p₂ B₂ = 0 := by
+    apply le_antisymm _ (hp₂.setIntegral_nonneg B₂)
+    calc
+      binaryBoundaryMass₂ μ p₂ B₂
+        = ∫ r in B₂, p₂ r ∂μ := binaryBoundaryMass₂_def μ p₂ B₂
+      _ ≤ ∫ r in binaryBoundarySet p₁ p₂ tStar, p₂ r ∂μ :=
+          setIntegral_mono_set (hp₂.integrableOn _) (ae_of_all _ hp₂.nonneg)
+            (Filter.Eventually.of_forall fun _ hx ↦ hB₂_sub hx)
+      _ = 0 := hzero₂
+  have hm : binaryMass₁ μ p₁ p₂ tStar = binaryMass₂ μ p₁ p₂ tStar :=
+    sub_eq_zero.mp hdiff
+  exact waterLeveling_minimizes_maxGershgorinRadius hp₁ hp₂ ht hB₁ hB₂ hdisj hcov
+    (by linarith)
+
 /-- Special case of Lemma 2 when `Δ(tStar) = 0` and the boundary set `binaryBoundarySet p₁ p₂ tStar`
 has `μ`-measure zero: any measurable partition `(B₁, B₂)` of the boundary minimizes
 `maxGershgorinRadius`. -/
@@ -547,17 +600,11 @@ theorem waterLeveling_minimizes_maxGershgorinRadius_of_measure_zero {Γ : Type*}
     (confusionMatrix μ p UStar).IsSymm ∧
       ∀ U' : Fin 2 → Set Γ, IsMeasurablePartition U' →
         maxGershgorinRadius (confusionMatrix μ p UStar) ≤
-          maxGershgorinRadius (confusionMatrix μ p U') := by
-  have hB₁_zero : μ B₁ = 0 := measure_mono_null (hcov ▸ subset_union_left) hzero
-  have hB₂_zero : μ B₂ = 0 := measure_mono_null (hcov ▸ subset_union_right) hzero
-  have hb₁ : binaryBoundaryMass₁ μ p₁ B₁ = 0 :=
-    IsCondPDF.setIntegral_eq_zero_of_measure_zero p₁ hB₁_zero
-  have hb₂ : binaryBoundaryMass₂ μ p₂ B₂ = 0 :=
-    IsCondPDF.setIntegral_eq_zero_of_measure_zero p₂ hB₂_zero
-  have hm : binaryMass₁ μ p₁ p₂ tStar = binaryMass₂ μ p₁ p₂ tStar :=
-    sub_eq_zero.mp hdiff
-  exact waterLeveling_minimizes_maxGershgorinRadius hp₁ hp₂ ht hB₁ hB₂ hdisj hcov
-    (by linarith)
+          maxGershgorinRadius (confusionMatrix μ p U') :=
+  waterLeveling_minimizes_maxGershgorinRadius_of_pdf_measure_zero hp₁ hp₂ ht hdiff
+    (IsCondPDF.setIntegral_eq_zero_of_measure_zero p₁ hzero)
+    (IsCondPDF.setIntegral_eq_zero_of_measure_zero p₂ hzero)
+    hB₁ hB₂ hdisj hcov
 
 /-- Under a `σ`-finite atomless reference measure `μ`, whenever `Δ(tStar)` straddles `0` across
 the boundary set `binaryBoundarySet p₁ p₂ tStar`, there exists a measurable partition `(B₁, B₂)`
@@ -1213,6 +1260,7 @@ theorem exists_constant_diag_minimizer {ι Γ : Type*} [Fintype ι] [Nonempty ι
 
 /-- Strict multiclass Bayes decision domain `{r | ∀ j, j ≠ k → q j * p j r < q k * p k r}`
 associated with prevalence `q` and conditional PDFs `p` (Definition 5, Eq. 51). -/
+@[nolint defsWithUnderscore]
 def bayesStrictDomain {ι Γ : Type*} (q : ι → ℝ) (p : ι → Γ → ℝ) (k : ι) : Set Γ :=
   {r | ∀ j, j ≠ k → q j * p j r < q k * p k r}
 
@@ -1232,12 +1280,13 @@ lemma mem_bayesStrictDomain_iff {ι Γ : Type*} (q : ι → ℝ) (p : ι → Γ 
 
 /-- A measurable partition `U : ι → Set Γ` is a Bayes partition for prevalence `q` and
 conditional PDFs `p` if `q_k p_k(r)` is maximal on `U k` for every `k` (Definition 5). -/
+@[nolint defsWithUnderscore]
 def IsBayesPartition {ι Γ : Type*} [MeasurableSpace Γ]
     (q : ι → ℝ) (p : ι → Γ → ℝ) (U : ι → Set Γ) : Prop :=
   IsMeasurablePartition U ∧ ∀ k, ∀ r ∈ U k, ∀ j, q j * p j r ≤ q k * p k r
 
 /-- Unfolding lemma for `IsBayesPartition`. -/
-@[simp, grind =]
+@[grind =]
 lemma isBayesPartition_iff {ι Γ : Type*} [MeasurableSpace Γ]
     (q : ι → ℝ) (p : ι → Γ → ℝ) (U : ι → Set Γ) :
     IsBayesPartition q p U ↔

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,12 +40,12 @@ import Mathlib.Tactic.Ring
 /-!
 # EXPSPACE and NEXP Completeness Results for UHATs and B-RASP
 
-This module establishes the main complexity classification theorems of `arXiv:2510.19315`:
-- **Theorem 2 (`thm:UHAT-emptiness`)**: `uhatNonEmpty_mem_EXPSPACE`,
+This module establishes the main complexity classification theorems of `arXiv:2510.19315v1`:
+- **Theorem 5 (`thm:UHAT-emptiness`)**: `uhatNonEmpty_mem_EXPSPACE`,
   `uhatNonEmpty_expspaceComplete`, `braspNonEmpty_mem_EXPSPACE`, `braspNonEmpty_expspaceComplete`.
-- **Corollary 10 (Section 4)**: `strictFutureLeftmostUHATNonEmpty_mem_NEXP`,
+- **Corollary 13 (Section 4)**: `strictFutureLeftmostUHATNonEmpty_mem_NEXP`,
   `strictPastRightmostUHATNonEmpty_mem_NEXP`.
-- **Theorem 15 (Section 6)**: `uhatEquiv_expspaceHard`, `uhatEquiv_mem_EXPSPACE`,
+- **Theorem 18 (Section 6)**: `uhatEquiv_expspaceHard`, `uhatEquiv_mem_EXPSPACE`,
   `uhatEquiv_expspaceComplete`.
 -/
 
@@ -212,7 +212,7 @@ theorem mem_NEXP_of_expReduce_to_NP {α β : Type}
   rw [hpairLen]
   omega
 
-/-! ### Theorem 2 (`thm:UHAT-emptiness`): EXPSPACE-Completeness of UHAT and B-RASP Non-Emptiness -/
+/-! ### Theorem 5 (`thm:UHAT-emptiness`): EXPSPACE-Completeness of UHAT and B-RASP Non-Emptiness -/
 
 private theorem uhat_mem_nonempty_iff_ltl (T : UHAT) :
     T ∈ UHATNonEmpty ↔ uhatToLTL T ∈ LTLNonEmpty := by
@@ -259,31 +259,31 @@ private theorem brasp_mem_nonempty_iff_ltl (P : BRASPProgram) :
       rw [hbot, LTLFormula.eval_bot] at hw_eval
       exact absurd hw_eval (by decide)
 
-/-- Upper bound of **Theorem 2 (`thm:UHAT-emptiness`)**: non-emptiness for UHATs is in
+/-- Upper bound of **Theorem 5 (`thm:UHAT-emptiness`)**: non-emptiness for UHATs is in
 `EXPSPACE`. -/
 theorem uhatNonEmpty_mem_EXPSPACE : UHATNonEmpty ∈ Cslib.Complexity.EXPSPACE encUHAT := by
   obtain ⟨k, hk⟩ := exists_computableInO_uhatToLTL
   exact mem_EXPSPACE_of_expReduce_to_PSPACE hk uhat_mem_nonempty_iff_ltl ltlNonEmpty_mem_PSPACE
 
-/-- **Theorem 2 (`thm:UHAT-emptiness`), UHAT case**: the non-emptiness problem for UHATs is
+/-- **Theorem 5 (`thm:UHAT-emptiness`), UHAT case**: the non-emptiness problem for UHATs is
 `EXPSPACE`-complete under polynomial-time many-one reductions. -/
 theorem uhatNonEmpty_expspaceComplete :
     PolyTimeComplete @Cslib.Complexity.EXPSPACE encUHAT UHATNonEmpty :=
   ⟨uhatNonEmpty_mem_EXPSPACE, uhatNonEmpty_expspaceHard⟩
 
-/-- Upper bound of **Theorem 2 (`thm:UHAT-emptiness`)**, B-RASP case: non-emptiness for B-RASP
+/-- Upper bound of **Theorem 5 (`thm:UHAT-emptiness`)**, B-RASP case: non-emptiness for B-RASP
 programs is in `EXPSPACE`. -/
 theorem braspNonEmpty_mem_EXPSPACE : BRASPNonEmpty ∈ Cslib.Complexity.EXPSPACE encBRASP := by
   obtain ⟨k, hk⟩ := exists_computableInO_braspToLTL
   exact mem_EXPSPACE_of_expReduce_to_PSPACE hk brasp_mem_nonempty_iff_ltl ltlNonEmpty_mem_PSPACE
 
-/-- **Theorem 2 (`thm:UHAT-emptiness`), B-RASP case**: the non-emptiness problem for B-RASP
+/-- **Theorem 5 (`thm:UHAT-emptiness`), B-RASP case**: the non-emptiness problem for B-RASP
 programs is `EXPSPACE`-complete under polynomial-time many-one reductions. -/
 theorem braspNonEmpty_expspaceComplete :
     PolyTimeComplete @Cslib.Complexity.EXPSPACE encBRASP BRASPNonEmpty :=
   ⟨braspNonEmpty_mem_EXPSPACE, braspNonEmpty_expspaceHard⟩
 
-/-! ### Corollary 10 (Section 4): NEXP Membership for Restricted UHATs -/
+/-! ### Corollary 13 (Section 4): NEXP Membership for Restricted UHATs -/
 
 /-- Decidable check that every attention layer of `T` uses mask `m` and tie-breaking `τ`. -/
 @[expose] def uhatUsesOnlyMaskTie (m : Mask) (τ : TieBreak) (T : UHAT) : Bool :=
@@ -417,7 +417,7 @@ private theorem exists_computableInO_uhatToLTLGuarded (m : Mask) (τ : TieBreak)
       _ ≤ 2 ^ (S + 1) ^ (C + 32 * D + D + 6) := Nat.pow_le_pow_right (by norm_num) hExp
   }
 
-/-- **Corollary 10 (Section 4), strict-future leftmost case**: non-emptiness for UHATs using only
+/-- **Corollary 13 (Section 4), strict-future leftmost case**: non-emptiness for UHATs using only
 strict future masking and leftmost tie-breaking is in `NEXP`. -/
 theorem strictFutureLeftmostUHATNonEmpty_mem_NEXP :
     StrictFutureLeftmostUHATNonEmpty ∈ Cslib.Complexity.NEXP encUHAT := by
@@ -441,7 +441,7 @@ theorem strictFutureLeftmostUHATNonEmpty_mem_NEXP :
     · rintro ⟨_, h, _⟩; exact absurd h hMT
     · rintro ⟨hα, _, _⟩; exact absurd hα (by decide)
 
-/-- **Corollary 10 (Section 4), strict-past rightmost case**: non-emptiness for UHATs using only
+/-- **Corollary 13 (Section 4), strict-past rightmost case**: non-emptiness for UHATs using only
 strict past masking and rightmost tie-breaking is in `NEXP`. -/
 theorem strictPastRightmostUHATNonEmpty_mem_NEXP :
     StrictPastRightmostUHATNonEmpty ∈ Cslib.Complexity.NEXP encUHAT := by
@@ -465,7 +465,7 @@ theorem strictPastRightmostUHATNonEmpty_mem_NEXP :
     · rintro ⟨_, h, _⟩; exact absurd h hMT
     · rintro ⟨hα, _, _⟩; exact absurd hα (by decide)
 
-/-! ### Theorem 15 (Section 6): EXPSPACE-Completeness of UHAT Equivalence -/
+/-! ### Theorem 18 (Section 6): EXPSPACE-Completeness of UHAT Equivalence -/
 
 private theorem polyTime_emptyUHAT : ComputableInPolyTime emptyUHAT encUnary encUHAT := by
   have hid := ComputableInPolyTime.id' (encIn := encUnary)
@@ -485,7 +485,7 @@ private theorem polyTime_emptyUHAT : ComputableInPolyTime emptyUHAT encUnary enc
         (ComputableInPolyTime.const (encOut := encOutputPos) OutputPos.last))))).of_enc_eq
           fun _ ↦ by rw [encUHAT_apply]; simp
 
-/-- Lower bound of **Theorem 15 (Section 6)**: equivalence of UHATs is `EXPSPACE`-hard. -/
+/-- Lower bound of **Theorem 18 (Section 6)**: equivalence of UHATs is `EXPSPACE`-hard. -/
 theorem uhatEquiv_expspaceHard :
     PolyTimeHard @Cslib.Complexity.EXPSPACE (encPair encUHAT encUHAT) UHATEquiv := by
   have hComplHard : PolyTimeHard @Cslib.Complexity.EXPSPACE encExpTilingInstance
@@ -748,7 +748,7 @@ private theorem polyTime_ltlAtFirst :
     (pt_eq hpos (ComputableInPolyTime.const OutputPos.first)) hform hLast).of_enc_eq fun R ↦ by
       congr 1; unfold ltlAtFirst; cases R.outputPos <;> rfl
 
-/-- Upper bound of **Theorem 15 (Section 6)**: equivalence of UHATs is in `EXPSPACE`. -/
+/-- Upper bound of **Theorem 18 (Section 6)**: equivalence of UHATs is in `EXPSPACE`. -/
 theorem uhatEquiv_mem_EXPSPACE :
     UHATEquiv ∈ Cslib.Complexity.EXPSPACE (encPair encUHAT encUHAT) := by
   suffices hCompl : UHATEquivᶜ ∈ Cslib.Complexity.EXPSPACE (encPair encUHAT encUHAT) by
@@ -1076,7 +1076,7 @@ theorem uhatEquiv_mem_EXPSPACE :
     · intro _ ⟨h1, h2, h3, _⟩
       exact hOk ⟨h1, h2, h3⟩
 
-/-- **Theorem 15 (Section 6)**: the equivalence problem for UHATs is `EXPSPACE`-complete under
+/-- **Theorem 18 (Section 6)**: the equivalence problem for UHATs is `EXPSPACE`-complete under
 polynomial-time many-one reductions. -/
 theorem uhatEquiv_expspaceComplete :
     PolyTimeComplete @Cslib.Complexity.EXPSPACE (encPair encUHAT encUHAT) UHATEquiv :=

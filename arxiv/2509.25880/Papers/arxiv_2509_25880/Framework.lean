@@ -59,7 +59,7 @@ set `Ω : Set (E × T → S)` of *instances* (timelines `ω : E × T → S`). We
 
 ## Source correspondence
 
-- Section 2 (`\label{Framework}`, lines 66–70): `Papers.arxiv_2509_25880.timeCurry`,
+- Section 2 (lines 66–70): `Papers.arxiv_2509_25880.timeCurry`,
   `Papers.arxiv_2509_25880.timeUncurry`, `Papers.arxiv_2509_25880.timeCurryEquiv`,
   `Papers.arxiv_2509_25880.entityCurry`, `Papers.arxiv_2509_25880.entityUncurry`,
   `Papers.arxiv_2509_25880.entityCurryEquiv`.

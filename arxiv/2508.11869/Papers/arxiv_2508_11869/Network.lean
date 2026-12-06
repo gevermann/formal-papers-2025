@@ -57,6 +57,11 @@ section DRGDNet
   /-- Layer prior step size $\eta^\ell \in \mathbb{R}$. -/
   etaPrior : ℝ
 
+attribute [nolint defsWithUnderscore] DRGDLayerParams.uTildeWeight DRGDLayerParams.uWWeight
+  DRGDLayerParams.uEtaWeight DRGDLayerParams.bEta DRGDLayerParams.vUTildeWeight
+  DRGDLayerParams.vWWeight DRGDLayerParams.wWWeight DRGDLayerParams.wUWeight
+  DRGDLayerParams.wUTildeWeight DRGDLayerParams.etaPrior
+
 /-- Matrix state $(\tilde{\mathbf{u}}^\ell, \mathbf{u}^\ell, \mathbf{w}^\ell)$ in
 $(\mathbb{R}^{(n+m) \times d})^3$ of DR-GD Net (`main.tex:352`). -/
 @[ext] structure DRGDNetState (n m d : ℕ) where
@@ -67,18 +72,22 @@ $(\mathbb{R}^{(n+m) \times d})^3$ of DR-GD Net (`main.tex:352`). -/
   /-- Matrix shadow iterate $\mathbf{w}^\ell$. -/
   w : Matrix (Fin n ⊕ Fin m) (Fin d) ℝ
 
+attribute [nolint defsWithUnderscore] DRGDNetState.uTilde DRGDNetState.u DRGDNetState.w
+
 /-- Rank-one broadcast $q \cdot \mathbf{1}^d \in \mathbb{R}^{(n+m) \times d}$ (`main.tex:351`). -/
-@[expose] def broadcastVec {n m : ℕ} (q : EuclideanSpace ℝ (Fin n ⊕ Fin m)) (d : ℕ) :
+@[expose, nolint defsWithUnderscore] def broadcastVec {n m : ℕ}
+    (q : EuclideanSpace ℝ (Fin n ⊕ Fin m)) (d : ℕ) :
     Matrix (Fin n ⊕ Fin m) (Fin d) ℝ :=
   Matrix.of fun idx _ ↦ q idx
 
 /-- Column-wise projection $\Pi_{\mathcal{C}}$ on $\mathbb{R}^{(n+m) \times d}$. -/
-@[expose] noncomputable def matrixProjKktCone {n m d : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def matrixProjKktCone {n m d : ℕ}
     (X : Matrix (Fin n ⊕ Fin m) (Fin d) ℝ) : Matrix (Fin n ⊕ Fin m) (Fin d) ℝ :=
   Matrix.of fun idx col ↦ projKktCone (WithLp.toLp 2 (fun idx' ↦ X idx' col)) idx
 
 /-- Initial state of Algorithm 3 (`alg:network`, line 2 of `main.tex:335`). -/
-@[expose] noncomputable def drgdNetInit {n m : ℕ} (c : EuclideanSpace ℝ (Fin n))
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetInit {n m : ℕ}
+    (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (d0 : ℕ) : DRGDNetState n m d0 where
   uTilde := 0
   u := matrixProjKktCone (-broadcastVec (kktVec c b) d0)
@@ -107,7 +116,7 @@ theorem drgdNetInit_col_eq_preIteration {n m : ℕ} (c : EuclideanSpace ℝ (Fin
     rw [congrArg (fun v : EuclideanSpace ℝ (Fin n ⊕ Fin m) ↦ projKktCone v idx) hcol_eq]; rfl
 
 /-- Matrix gradient block $\mathbf{g}^\ell$ (`alg:network`, line 5 of `main.tex:338`). -/
-@[expose] noncomputable def drgdNetGradient {n m dIn dOut : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetGradient {n m dIn dOut : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
     (p : DRGDLayerParams n m dIn dOut) (st : DRGDNetState n m dIn) :
@@ -134,11 +143,12 @@ theorem drgdNetGradient_eq_fig1 {n m dIn dOut : ℕ}
   rw [htr, Matrix.mul_sub, Matrix.mul_sub, Matrix.mul_assoc]; abel
 
 /-- Entrywise Hadamard product $X \odot Y$ of two matrices of the same shape. -/
-@[expose] def hadamardMul {α β : Type*} (X Y : Matrix α β ℝ) : Matrix α β ℝ :=
+@[expose, nolint defsWithUnderscore]
+def hadamardMul {α β : Type*} (X Y : Matrix α β ℝ) : Matrix α β ℝ :=
   Matrix.of fun i j ↦ X i j * Y i j
 
 /-- Single layer of DR-GD Net (`alg:network`, lines 4–8 of `main.tex:337-342`, `fig:layer`). -/
-@[expose] noncomputable def drgdNetLayer {n m dIn dOut : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetLayer {n m dIn dOut : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
     (p : DRGDLayerParams n m dIn dOut) (st : DRGDNetState n m dIn) :
@@ -162,8 +172,10 @@ structure DRGDNetArch (n m L : ℕ) where
   /-- Final output linear projection $P_u^L \in \mathbb{R}^{d^L \times 1}$. -/
   pOut : Matrix (Fin (d L)) (Fin 1) ℝ
 
+attribute [nolint defsWithUnderscore] DRGDNetArch.d DRGDNetArch.params DRGDNetArch.pOut
+
 /-- State at layer `l` produced by running DR-GD Net (`alg:network`, lines 2–9). -/
-@[expose] noncomputable def drgdNetRunArch {n m L : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetRunArch {n m L : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
     (arch : DRGDNetArch n m L) : (l : ℕ) → DRGDNetState n m (arch.d l)
@@ -185,7 +197,7 @@ structure DRGDNetArch (n m L : ℕ) where
 
 /-- Forward output $u \coloneqq \mathbf{u}^L P_u^L \in \mathbb{R}^{(n+m) \times 1}$ of
 Algorithm 3 (`alg:network`, line 10 of `main.tex:344`). -/
-@[expose] noncomputable def drgdNetForward {n m L : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetForward {n m L : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
     (arch : DRGDNetArch n m L) : Matrix (Fin n ⊕ Fin m) (Fin 1) ℝ :=
@@ -193,7 +205,7 @@ Algorithm 3 (`alg:network`, line 10 of `main.tex:344`). -/
 
 /-- Inner gradient-descent loop used in Algorithm 4 (`alg:network_multistep`, lines 5–9 of
 `main.tex:1121-1125`). -/
-@[expose] noncomputable def drgdNetInnerGD {n m dIn dOut : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetInnerGD {n m dIn dOut : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
     (p : DRGDLayerParams n m dIn dOut) (w0 : Matrix (Fin n ⊕ Fin m) (Fin dIn) ℝ)
@@ -209,7 +221,7 @@ Algorithm 3 (`alg:network`, line 10 of `main.tex:344`). -/
 
 /-- Multi-gradient-step layer of Algorithm 4 (`alg:network_multistep`, lines 4–12 of
 `main.tex:1120-1128`). -/
-@[expose] noncomputable def drgdNetMultiStepLayer {n m d : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetMultiStepLayer {n m d : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
     (unrollSteps : ℕ) (p : DRGDLayerParams n m d d) (st : DRGDNetState n m d) :
@@ -229,7 +241,8 @@ theorem drgdNetMultiStepLayer_one_eq_drgdNetLayer {n m d : ℕ}
 
 /-- Parameter instantiation of DR-GD Net (`main.tex:365-366`) with width $d^\ell = 1$,
 identity channel weights, zero gate weights/biases, and $\eta^\ell = 2\eta_k$. -/
-@[expose] noncomputable def drgdNetEmulationParams (n m : ℕ) (etaStep : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def drgdNetEmulationParams (n m : ℕ) (etaStep : ℝ) :
     DRGDLayerParams n m 1 1 where
   uTildeWeight := 1
   uWWeight := 1
@@ -243,12 +256,13 @@ identity channel weights, zero gate weights/biases, and $\eta^\ell = 2\eta_k$. -
   etaPrior := 2 * etaStep
 
 /-- Embed a vector $v \in \mathbb{R}^{n+m}$ as a $(n+m) \times 1$ column matrix. -/
-@[expose] def vecToColMatrix {n m : ℕ} (v : EuclideanSpace ℝ (Fin n ⊕ Fin m)) :
+@[expose, nolint defsWithUnderscore]
+def vecToColMatrix {n m : ℕ} (v : EuclideanSpace ℝ (Fin n ⊕ Fin m)) :
     Matrix (Fin n ⊕ Fin m) (Fin 1) ℝ :=
   Matrix.of fun idx _ ↦ v idx
 
 /-- Extract the column of a $(n+m) \times 1$ matrix as a vector in $\mathbb{R}^{n+m}$. -/
-@[expose] noncomputable def colMatrixToVec {n m : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def colMatrixToVec {n m : ℕ}
     (X : Matrix (Fin n ⊕ Fin m) (Fin 1) ℝ) : EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
   WithLp.toLp 2 (fun idx ↦ X idx 0)
 
@@ -345,7 +359,7 @@ theorem drgdNetLayer_emulates_drgdStep {n m : ℕ}
     by rw [hw_mat, colMatrixToVec_vecToColMatrix]⟩
 
 /-- Multi-layer emulation from an arbitrary initial 1-channel `DRGDNetState`. -/
-@[expose] noncomputable def drgdNetEmulateRunFrom {n m : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetEmulateRunFrom {n m : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
     (η : ℕ → ℝ) (net₀ : DRGDNetState n m 1) : ℕ → DRGDNetState n m 1
@@ -415,7 +429,7 @@ theorem drgdNet_emulates_drgdSeqFrom {n m : ℕ}
     exact drgdNetLayer_emulates_drgdStep P A c b (η k) (drgdSeqFrom P A c b η st₀ k)
 
 /-- Multi-layer emulation run of Algorithm 3 (`alg:network`) from `drgdNetInit c b 1`. -/
-@[expose] noncomputable def drgdNetEmulateRun {n m : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetEmulateRun {n m : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m))
     (η : ℕ → ℝ) (L : ℕ) : DRGDNetState n m 1 :=
@@ -445,7 +459,8 @@ theorem drgdNet_zeroInit_emulates_drgdSeq {n m : ℕ}
 
 /-- Emulation `DRGDNetArch` with width $d^\ell = 1$, `drgdNetEmulationParams`,
 and $P_u^L = I_1$. -/
-@[expose] noncomputable def drgdNetEmulationArch (n m L : ℕ) (η : ℕ → ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def drgdNetEmulationArch (n m L : ℕ) (η : ℕ → ℝ) :
     DRGDNetArch n m L where
   d := fun _ ↦ 1
   params := fun l ↦ drgdNetEmulationParams n m (η l)
@@ -472,7 +487,8 @@ theorem drgdNetForward_emulationArch_eq {n m L : ℕ}
 
 /-- Supervised regression training loss (`eq:loss`, `main.tex:376`) over a nonempty finite dataset
 $s$: $\frac{1}{2|s|} \sum_{i \in s} (\|x_i - x_i^*\|^2 + \|y_i - y_i^*\|^2)$. -/
-@[expose] noncomputable def drgdNetLoss {ι : Type*} {n m : ℕ} (s : Finset ι) (hs : s.Nonempty)
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetLoss {ι : Type*} {n m : ℕ}
+    (s : Finset ι) (hs : s.Nonempty)
     (pred sol : ι → EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) : ℝ :=
   (((Units.mk0 (2 * (s.card : ℝ))
     (mul_pos two_pos (Nat.cast_pos.mpr hs.card_pos)).ne')⁻¹ : ℝˣ) : ℝ) *

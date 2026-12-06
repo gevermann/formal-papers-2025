@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianjun Jin, Huabing Li, "Boundedness and
-   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335,
+   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v2),
    https://arxiv.org/abs/2505.09335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This file formalizes the two classical background Hardy-Littlewood-Pólya (HLP) theorems from
 Section 1 of Jianjun Jin and Huabing Li, *Boundedness and norm of certain $p$-adic
-Hardy-Littlewood-Pólya-type operators* (`arXiv:2505.09335`, `HLP-p-adic.tex`, lines 89-127):
+Hardy-Littlewood-Pólya-type operators* (`arXiv:2505.09335v2`, `HLP-p-adic.tex:89-127`):
 
 1. **Continuous HLP operator** `hlpRealOp` on $L^q(\mathbb{R}_+)$ ($q > 1$):
    `(hlpRealOp f y) = ∫ x in Set.Ioi (0 : ℝ), f x / max x y` is bounded on
@@ -57,14 +57,14 @@ Hardy-Littlewood-Pólya-type operators* (`arXiv:2505.09335`, `HLP-p-adic.tex`, l
 ## Source correspondence
 
 * `HLP-p-adic.tex` (Section 1, lines 89-127):
-  - Display `(HLP)` (lines 95-98): `hlpReal_bilinear_le`.
-  - Display `(HLP-1)` (lines 100-104): `hlpReal_norm_le`.
-  - First unnumbered Theorem (lines 111-116): `hlpReal_bounded_and_norm`.
-  - Second unnumbered Theorem (lines 122-127): `hlpSeq_bounded_and_norm` (the source prints
+  - Eq. (1.1) (`HLP-p-adic.tex:95-98`): `hlpReal_bilinear_le`.
+  - Eq. (1.2) (`HLP-p-adic.tex:100-104`): `hlpReal_norm_le`.
+  - Theorem 1.1 (`HLP-p-adic.tex:111-116`): `hlpReal_bounded_and_norm`.
+  - Theorem 1.2 (`HLP-p-adic.tex:122-127`): `hlpSeq_bounded_and_norm` (the source prints
     $\|\mathcal{H}\|_{l^p \rightarrow l^p}$ in place of $l^q \rightarrow l^q$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,7 +77,7 @@ section ContinuousHLPDefs
 
 /-- The classical continuous Hardy-Littlewood-Pólya integral operator on `(0, ∞)`:
 `hlpRealOp f y = ∫ x in Set.Ioi (0 : ℝ), f x / max x y`. -/
-def hlpRealOp (f : ℝ → ℝ) (y : ℝ) : ℝ :=
+@[expose] def hlpRealOp (f : ℝ → ℝ) (y : ℝ) : ℝ :=
   ∫ x in Set.Ioi (0 : ℝ), f x / max x y
 
 /-- Definitional unfolding lemma for `hlpRealOp`. -/
@@ -107,7 +107,7 @@ theorem hlpRealOp_nonneg {f : ℝ → ℝ} (hf : ∀ x ∈ Set.Ioi (0 : ℝ), 0 
 /-- Boundedness of the continuous Hardy-Littlewood-Pólya operator `hlpRealOp` on `L^q(Ioi 0)`:
 every `f ∈ L^q(Ioi 0)` has `x ↦ f x / max x y` integrable on `(0, ∞)` for a.e. `y > 0` and
 `hlpRealOp f ∈ L^q(Ioi 0)`, with a uniform operator norm bound `C ≥ 0`. -/
-def IsHlpRealBounded (q : ℝ) : Prop :=
+@[expose] def IsHlpRealBounded (q : ℝ) : Prop :=
   (∀ f : ℝ → ℝ, MemLp f (ENNReal.ofReal q) (volume.restrict (Set.Ioi (0 : ℝ))) →
     (∀ᵐ y ∂volume.restrict (Set.Ioi (0 : ℝ)),
       IntegrableOn (fun x ↦ f x / max x y) (Set.Ioi (0 : ℝ))) ∧
@@ -132,7 +132,7 @@ theorem isHlpRealBounded_def (q : ℝ) :
 
 /-- Operator norm of `hlpRealOp` on `L^q(Ioi 0)`, defined as the infimum of all nonnegative
 constants `C` satisfying `‖hlpRealOp f‖_q ≤ C ‖f‖_q` for every `f ∈ L^q(Ioi 0)`. -/
-def hlpRealOpNorm (q : ℝ) : ℝ :=
+@[expose] def hlpRealOpNorm (q : ℝ) : ℝ :=
   sInf {C : ℝ | 0 ≤ C ∧
     ∀ f : ℝ → ℝ, MemLp f (ENNReal.ofReal q) (volume.restrict (Set.Ioi (0 : ℝ))) →
       eLpNorm (hlpRealOp f) (ENNReal.ofReal q) (volume.restrict (Set.Ioi (0 : ℝ))) ≤
@@ -811,7 +811,7 @@ section DiscreteHLPDefs
 
 /-- The classical discrete Hardy-Littlewood-Pólya operator on `ℕ+ → ℝ`:
 `hlpSeqOp a n = ∑' m : ℕ+, a m / max (m : ℝ) (n : ℝ)`. -/
-def hlpSeqOp (a : ℕ+ → ℝ) (n : ℕ+) : ℝ :=
+@[expose] def hlpSeqOp (a : ℕ+ → ℝ) (n : ℕ+) : ℝ :=
   ∑' m : ℕ+, a m / (max (m : ℕ) (n : ℕ) : ℝ)
 
 /-- Definitional unfolding lemma for `hlpSeqOp`. -/
@@ -839,7 +839,7 @@ theorem hlpSeqOp_nonneg {a : ℕ+ → ℝ} (ha : ∀ m, 0 ≤ a m) (n : ℕ+) : 
 /-- Boundedness of the discrete Hardy-Littlewood-Pólya operator `hlpSeqOp` on `ℓ^q(ℕ+)`:
 every `a ∈ ℓ^q(ℕ+)` has summable defining series at every `n : ℕ+` and `hlpSeqOp a ∈ ℓ^q(ℕ+)`,
 with a uniform operator norm bound `C ≥ 0`. -/
-def IsHlpSeqBounded (q : ℝ) : Prop :=
+@[expose] def IsHlpSeqBounded (q : ℝ) : Prop :=
   (∀ a : ℕ+ → ℝ, Memℓp a (ENNReal.ofReal q) →
     (∀ n : ℕ+, Summable (fun m : ℕ+ ↦ a m / (max (m : ℕ) (n : ℕ) : ℝ))) ∧
     Memℓp (hlpSeqOp a) (ENNReal.ofReal q)) ∧
@@ -860,7 +860,7 @@ theorem isHlpSeqBounded_def (q : ℝ) :
 
 /-- Operator norm of `hlpSeqOp` on `ℓ^q(ℕ+)`, defined as the infimum of all nonnegative constants
 `C` satisfying `‖hlpSeqOp a‖_q ≤ C ‖a‖_q` for every `a ∈ ℓ^q(ℕ+)`. -/
-def hlpSeqOpNorm (q : ℝ) : ℝ :=
+@[expose] def hlpSeqOpNorm (q : ℝ) : ℝ :=
   sInf {C : ℝ | 0 ≤ C ∧
     ∀ a : ℕ+ → ℝ, Memℓp a (ENNReal.ofReal q) →
       (∑' n : ℕ+, |hlpSeqOp a n| ^ q) ^ (1 / q) ≤ C * (∑' m : ℕ+, |a m| ^ q) ^ (1 / q)}

@@ -126,7 +126,7 @@ theorem quadratic_composite_current_natDegree_le (g Erest : ℝ) (PmOfH Qh : Pol
   have hdeg := polyIonicCurrent_natDegree_le g Erest (PmOfH.comp Qh) Qh
   omega
 
-/-- General degree bound for `2n + 3` polynomial current reduction (`§3.1`, Eq. (10)): if `Ph`
+/-- General degree bound for `2n + 3` polynomial current reduction (`§3.1`, Eq. (11)): if `Ph`
 has degree `≤ 2` and `Pm = P_n(Ph)` with `deg P_n ≤ n`, then
 `deg(polyIonicCurrent g E_rest Pm Ph) ≤ 2n + 3`. -/
 theorem general_composite_current_natDegree_le (g Erest : ℝ) {n : ℕ}
@@ -143,7 +143,7 @@ theorem general_composite_current_natDegree_le (g Erest : ℝ) {n : ℕ}
 /-- Direct degree bound for `I(V) = g * m^\infty(V) * h^\infty(V) * (V - E_rest)` when
 `m^\infty(V) = ∑_{k=1}^n a_k V^k` (`deg Pm ≤ n`) and `h^\infty` has degree `≤ n + 2` (or
 `deg Pm ≤ 2n` and `deg Ph ≤ 2`): if `Pm.natDegree + Ph.natDegree ≤ 2 * n + 2`, then
-`deg(polyIonicCurrent g E_rest Pm Ph) ≤ 2 * n + 3` (`§3.1`, Eq. (8)–(10)). -/
+`deg(polyIonicCurrent g E_rest Pm Ph) ≤ 2 * n + 3` (`§3.1`, Eqs. (9)–(11)). -/
 theorem polyIonicCurrent_natDegree_le_two_mul_add_three (g Erest : ℝ) {n : ℕ}
     (Pm Ph : Polynomial ℝ) (hsum : Pm.natDegree + Ph.natDegree ≤ 2 * n + 2) :
     (polyIonicCurrent g Erest Pm Ph).natDegree ≤ 2 * n + 3 := by
@@ -151,7 +151,7 @@ theorem polyIonicCurrent_natDegree_le_two_mul_add_three (g Erest : ℝ) {n : ℕ
   omega
 
 /-- Explicit summation expansion of a fast-gating monomial sum
-`I(V) = (∑_{k=0}^n a_k V^{k+1})(V - E_rest)` (`§3.1`, Eq. (9)): writing `Pm = ∑ k, a_k X^k`
+`I(V) = (∑_{k=0}^n a_k V^{k+1})(V - E_rest)` (`§3.1`, Eq. (10)): writing `Pm = ∑ k, a_k X^k`
 and `Ph = X`, `polyIonicCurrent 1 E_rest Pm X` evaluates identically to
 `∑_{k=0}^n a_k V^{k+1} * (V - E_rest)`. -/
 theorem fastGating_monomial_sum_eq (Erest : ℝ) (n : ℕ) (a : ℕ → ℝ) (V : ℝ) :

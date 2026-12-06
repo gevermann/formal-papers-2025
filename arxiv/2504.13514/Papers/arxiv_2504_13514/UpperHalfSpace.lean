@@ -162,6 +162,7 @@ theorem mvfderiv_height_constantField (x : UpperHalfSpace E) (u : P) :
   rw [mvfderiv_height_apply, constantField_apply, ContinuousLinearEquiv.apply_symm_apply]
 
 /-- The canonical horizontal coordinate vector field `(x, t) ↦ t ∂_u` on `UpperHalfSpace E`. -/
+@[nolint defsWithUnderscore]
 def horizField (u : E) (x : UpperHalfSpace E) : TangentSpace J x :=
   height x • constantField (WithLp.toLp 2 (u, 0)) x
 
@@ -177,6 +178,7 @@ theorem tangentSpaceCastModel_horizField (u : E) (x : UpperHalfSpace E) :
   rw [horizField_apply, map_smul, constantField_apply, ContinuousLinearEquiv.apply_symm_apply]
 
 /-- The canonical downward vertical unit vector field `(x, t) ↦ -t ∂_t` on `UpperHalfSpace E`. -/
+@[nolint defsWithUnderscore]
 def verticalAntiTorquedField (x : UpperHalfSpace E) : TangentSpace J x :=
   (-height x) • constantField (WithLp.toLp 2 (0, 1)) x
 
@@ -444,6 +446,7 @@ local notation "P" => WithLp 2 (E × ℝ)
 local notation "J" => 𝓘(ℝ, P)
 
 /-- The linear potential `x ↦ ⟪x.fst, e₀⟫` on `UpperHalfSpace E`. -/
+@[nolint defsWithUnderscore]
 def torquedPotential (e₀ : E) (x : UpperHalfSpace E) : ℝ :=
   inner ℝ (x : P).fst e₀
 
@@ -473,6 +476,7 @@ private def torquedPotentialMap (e₀ : E) : C^∞⟮J, UpperHalfSpace E; 𝓘(�
 
 /-- The generating 1-form `ω = d(torquedPotential e₀)` for the global proper torqued
 counterexample on `UpperHalfSpace E`. -/
+@[nolint defsWithUnderscore]
 def torquedForm (e₀ : E) : SmoothForm J (UpperHalfSpace E) ℝ 1 :=
   mextDerivₗ J 0 (SmoothForm.ofFunction (torquedPotentialMap e₀))
 
@@ -496,6 +500,7 @@ theorem torquedForm_ne_zero {e₀ : E} (he₀ : ‖e₀‖ = 1) (x : UpperHalfSp
   exact one_ne_zero heval
 
 /-- The global proper torqued vector field `V(x, t) = exp(⟪x, e₀⟫) ∂_t` on `UpperHalfSpace E`. -/
+@[nolint defsWithUnderscore]
 def torquedCounterexampleField (e₀ : E) (x : UpperHalfSpace E) : TangentSpace J x :=
   Real.exp (torquedPotential e₀ x) • constantField (WithLp.toLp 2 (0, 1)) x
 
@@ -533,6 +538,7 @@ theorem torquedCounterexampleField_ne_zero (e₀ : E) (x : UpperHalfSpace E) :
   exact Real.exp_ne_zero _ hsnd
 
 /-- The conformal scalar `f(x, t) = -exp(⟪x, e₀⟫) / t` for the proper torqued counterexample. -/
+@[nolint defsWithUnderscore]
 def torquedCounterexampleScalar (e₀ : E) (x : UpperHalfSpace E) : ℝ :=
   -(Real.exp (torquedPotential e₀ x)) / height x
 
@@ -619,6 +625,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- The conformal scalar `f(x, t) = (√(1 + t²))⁻¹` paired with
 `antiTorquedCounterexampleField`. -/
+@[nolint defsWithUnderscore]
 def antiTorquedCounterexampleScalar (x : UpperHalfSpace E) : ℝ :=
   (Real.sqrt (1 + height x ^ 2))⁻¹
 
@@ -661,6 +668,7 @@ theorem exists_ne_antiTorquedCounterexampleScalar :
 /-- Conformal scalar `f(x, t) = t + t⁻¹ + 1` used in dimension one (`[Subsingleton E]`) to show
 that `verticalAntiTorquedField` is anti-torqued even with a proper non-constant scalar avoiding
 `-1`, `0`, and `1`. -/
+@[nolint defsWithUnderscore]
 def antiTorquedOneDimScalar (x : UpperHalfSpace E) : ℝ :=
   height x + (height x)⁻¹ + 1
 
@@ -790,6 +798,7 @@ local notation "J" => 𝓘(ℝ, P)
 
 /-- The vector field `V(x, t) = (-t / √(1 + t²)) ∂_t` providing a global non-constant-scalar
 anti-torqued vector field on `UpperHalfSpace E` in all dimensions. -/
+@[nolint defsWithUnderscore]
 def antiTorquedCounterexampleField (x : UpperHalfSpace E) : TangentSpace J x :=
   (-(height x) / Real.sqrt (1 + height x ^ 2)) • constantField (WithLp.toLp 2 (0, 1)) x
 

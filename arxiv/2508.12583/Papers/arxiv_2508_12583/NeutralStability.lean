@@ -494,16 +494,26 @@ section SimplexSumInvariance
 variable {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
 
 /-- **Forward simplex sum invariance for player 1**: if `x` solves the bimatrix replicator ODE on
-`[0, ∞)` with `∑ i, x 0 i = 1` and bounded average payoff `|x(t)ᵀ A y(t)| ≤ M`, then
+`[0, ∞)` with `∑ i, x 0 i = 1` against a continuous opponent trajectory `y`, then
 `∑ i, x t i = 1` for all `t ≥ 0`. -/
 theorem replicator_sum₁_eq_one_of_initial (A : Matrix ι₁ ι₂ ℝ)
-    {x : ℝ → ι₁ → ℝ} {y : ℝ → ι₂ → ℝ} {M : ℝ}
+    {x : ℝ → ι₁ → ℝ} {y : ℝ → ι₂ → ℝ}
     (hx0 : ∑ i : ι₁, x 0 i = 1)
     (hx_deriv : ∀ t ∈ Set.Ici (0 : ℝ), ∀ i : ι₁,
       HasDerivAt (fun s ↦ x s i) (bimatrixReplicatorVecField₁ A (x t) (y t) i) t)
-    (hM : ∀ t ≥ (0 : ℝ), |dotProduct (x t) (A.mulVec (y t))| ≤ M)
+    (hy_cont : ContinuousOn y (Set.Ici (0 : ℝ)))
     {t : ℝ} (ht : 0 ≤ t) :
     ∑ i : ι₁, x t i = 1 := by
+  have hx_cont : ContinuousOn x (Set.Ici (0 : ℝ)) :=
+    continuousOn_pi.mpr fun i s hs ↦ (hx_deriv s hs i).continuousAt.continuousWithinAt
+  have hpay_cont : ContinuousOn (fun s ↦ |dotProduct (x s) (A.mulVec (y s))|)
+      (Set.Icc (0 : ℝ) t) := by
+    have hcont : Continuous (fun p : (ι₁ → ℝ) × (ι₂ → ℝ) ↦ |dotProduct p.1 (A.mulVec p.2)|) := by
+      simp only [dotProduct, Matrix.mulVec]
+      fun_prop
+    exact hcont.comp_continuousOn ((hx_cont.prodMk hy_cont).mono Set.Icc_subset_Ici_self)
+  obtain ⟨s₀, _, hs₀⟩ := isCompact_Icc.exists_isMaxOn ⟨0, Set.left_mem_Icc.mpr ht⟩ hpay_cont
+  let M : ℝ := |dotProduct (x s₀) (A.mulVec (y s₀))|
   let V : ℝ → ℝ := fun s ↦ ((∑ i : ι₁, x s i) - 1) ^ 2
   let V' : ℝ → ℝ := fun s ↦
     2 * ((∑ i : ι₁, x s i) - 1) *
@@ -514,20 +524,22 @@ theorem replicator_sum₁_eq_one_of_initial (A : Matrix ι₁ ι₂ ℝ)
       (HasDerivAt.fun_sum fun i _ ↦ hx_deriv s hs i).sub_const 1
     simp only [V, V', sq]
     exact (hg.fun_mul hg).congr_deriv (by ring)
-  have hV_cont : ContinuousOn V (Set.Ici (0 : ℝ)) :=
-    fun s hs ↦ (hVd s hs).continuousAt.continuousWithinAt
-  have hV_le : ∀ s ∈ Set.Ici (0 : ℝ), V' s ≤ -(-(2 * M)) * V s := fun s hs ↦ by
+  have hV_cont : ContinuousOn V (Set.Icc (0 : ℝ) t) := fun s hs ↦
+    (hVd s (Set.Icc_subset_Ici_self hs)).continuousAt.continuousWithinAt
+  have hV_le : ∀ s ∈ Set.Ico (0 : ℝ) t, V' s ≤ -(-(2 * M)) * V s := fun s hs ↦ by
     dsimp only [V', V]
     rw [sum_bimatrixReplicatorVecField₁]
-    have hlow : -M ≤ dotProduct (x s) (A.mulVec (y s)) := (abs_le.mp (hM s hs)).1
+    have hbd : |dotProduct (x s) (A.mulVec (y s))| ≤ M := hs₀ (Set.Ico_subset_Icc_self hs)
+    have hlow : -M ≤ dotProduct (x s) (A.mulVec (y s)) := (abs_le.mp hbd).1
     have hsq : 0 ≤ ((∑ i : ι₁, x s i) - 1) ^ 2 := sq_nonneg _
     have hid : 2 * ((∑ i : ι₁, x s i) - 1) *
         ((1 - ∑ i : ι₁, x s i) * dotProduct (x s) (A.mulVec (y s))) =
         (-2 * dotProduct (x s) (A.mulVec (y s))) * ((∑ i : ι₁, x s i) - 1) ^ 2 := by ring
     rw [hid, neg_neg]
     nlinarith
-  have hgron := ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul hV_cont
-    (fun s hs ↦ (hVd s hs).hasDerivWithinAt) hV_le ht
+  have hgron := ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul_Icc hV_cont
+    (fun s hs ↦ (hVd s (Set.Ico_subset_Ici_self hs)).hasDerivWithinAt) hV_le
+    (Set.right_mem_Icc.mpr ht)
   have hV0 : V 0 = 0 := by simp [V, hx0]
   rw [hV0, zero_mul] at hgron
   have hsq_zero : ((∑ i : ι₁, x t i) - 1) ^ 2 = 0 :=
@@ -535,16 +547,26 @@ theorem replicator_sum₁_eq_one_of_initial (A : Matrix ι₁ ι₂ ℝ)
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp hsq_zero)
 
 /-- **Forward simplex sum invariance for player 2**: if `y` solves the bimatrix replicator ODE on
-`[0, ∞)` with `∑ j, y 0 j = 1` and bounded average payoff `|y(t)ᵀ B x(t)| ≤ M`, then
+`[0, ∞)` with `∑ j, y 0 j = 1` against a continuous opponent trajectory `x`, then
 `∑ j, y t j = 1` for all `t ≥ 0`. -/
 theorem replicator_sum₂_eq_one_of_initial (B : Matrix ι₂ ι₁ ℝ)
-    {x : ℝ → ι₁ → ℝ} {y : ℝ → ι₂ → ℝ} {M : ℝ}
+    {x : ℝ → ι₁ → ℝ} {y : ℝ → ι₂ → ℝ}
     (hy0 : ∑ j : ι₂, y 0 j = 1)
     (hy_deriv : ∀ t ∈ Set.Ici (0 : ℝ), ∀ j : ι₂,
       HasDerivAt (fun s ↦ y s j) (bimatrixReplicatorVecField₂ B (x t) (y t) j) t)
-    (hM : ∀ t ≥ (0 : ℝ), |dotProduct (y t) (B.mulVec (x t))| ≤ M)
+    (hx_cont : ContinuousOn x (Set.Ici (0 : ℝ)))
     {t : ℝ} (ht : 0 ≤ t) :
     ∑ j : ι₂, y t j = 1 := by
+  have hy_cont : ContinuousOn y (Set.Ici (0 : ℝ)) :=
+    continuousOn_pi.mpr fun j s hs ↦ (hy_deriv s hs j).continuousAt.continuousWithinAt
+  have hpay_cont : ContinuousOn (fun s ↦ |dotProduct (y s) (B.mulVec (x s))|)
+      (Set.Icc (0 : ℝ) t) := by
+    have hcont : Continuous (fun p : (ι₁ → ℝ) × (ι₂ → ℝ) ↦ |dotProduct p.2 (B.mulVec p.1)|) := by
+      simp only [dotProduct, Matrix.mulVec]
+      fun_prop
+    exact hcont.comp_continuousOn ((hx_cont.prodMk hy_cont).mono Set.Icc_subset_Ici_self)
+  obtain ⟨s₀, _, hs₀⟩ := isCompact_Icc.exists_isMaxOn ⟨0, Set.left_mem_Icc.mpr ht⟩ hpay_cont
+  let M : ℝ := |dotProduct (y s₀) (B.mulVec (x s₀))|
   let V : ℝ → ℝ := fun s ↦ ((∑ j : ι₂, y s j) - 1) ^ 2
   let V' : ℝ → ℝ := fun s ↦
     2 * ((∑ j : ι₂, y s j) - 1) *
@@ -555,51 +577,50 @@ theorem replicator_sum₂_eq_one_of_initial (B : Matrix ι₂ ι₁ ℝ)
       (HasDerivAt.fun_sum fun j _ ↦ hy_deriv s hs j).sub_const 1
     simp only [V, V', sq]
     exact (hg.fun_mul hg).congr_deriv (by ring)
-  have hV_cont : ContinuousOn V (Set.Ici (0 : ℝ)) :=
-    fun s hs ↦ (hVd s hs).continuousAt.continuousWithinAt
-  have hV_le : ∀ s ∈ Set.Ici (0 : ℝ), V' s ≤ -(-(2 * M)) * V s := fun s hs ↦ by
+  have hV_cont : ContinuousOn V (Set.Icc (0 : ℝ) t) := fun s hs ↦
+    (hVd s (Set.Icc_subset_Ici_self hs)).continuousAt.continuousWithinAt
+  have hV_le : ∀ s ∈ Set.Ico (0 : ℝ) t, V' s ≤ -(-(2 * M)) * V s := fun s hs ↦ by
     dsimp only [V', V]
     rw [sum_bimatrixReplicatorVecField₂]
-    have hlow : -M ≤ dotProduct (y s) (B.mulVec (x s)) := (abs_le.mp (hM s hs)).1
+    have hbd : |dotProduct (y s) (B.mulVec (x s))| ≤ M := hs₀ (Set.Ico_subset_Icc_self hs)
+    have hlow : -M ≤ dotProduct (y s) (B.mulVec (x s)) := (abs_le.mp hbd).1
     have hsq : 0 ≤ ((∑ j : ι₂, y s j) - 1) ^ 2 := sq_nonneg _
     have hid : 2 * ((∑ j : ι₂, y s j) - 1) *
         ((1 - ∑ j : ι₂, y s j) * dotProduct (y s) (B.mulVec (x s))) =
         (-2 * dotProduct (y s) (B.mulVec (x s))) * ((∑ j : ι₂, y s j) - 1) ^ 2 := by ring
     rw [hid, neg_neg]
     nlinarith
-  have hgron := ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul hV_cont
-    (fun s hs ↦ (hVd s hs).hasDerivWithinAt) hV_le ht
+  have hgron := ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul_Icc hV_cont
+    (fun s hs ↦ (hVd s (Set.Ico_subset_Ici_self hs)).hasDerivWithinAt) hV_le
+    (Set.right_mem_Icc.mpr ht)
   have hV0 : V 0 = 0 := by simp [V, hy0]
   rw [hV0, zero_mul] at hgron
   have hsq_zero : ((∑ j : ι₂, y t j) - 1) ^ 2 = 0 :=
     le_antisymm hgron (sq_nonneg _)
   exact sub_eq_zero.mp (sq_eq_zero_iff.mp hsq_zero)
 
-/-- **Combined simplex sum invariance** for zero-sum two-population replicator dynamics: a single
-bound `|x(t)ᵀ A y(t)| ≤ M` suffices to preserve `∑ i, x t i = 1` and `∑ j, y t j = 1` for all
-`t ≥ 0`. -/
+/-- **Combined simplex sum invariance** for zero-sum two-population replicator dynamics: unit
+probability mass `∑ i, x t i = 1` and `∑ j, y t j = 1` is preserved for all `t ≥ 0`. -/
 theorem replicator_sum_eq_one_of_initial (A : Matrix ι₁ ι₂ ℝ)
-    {x : ℝ → ι₁ → ℝ} {y : ℝ → ι₂ → ℝ} {M : ℝ}
+    {x : ℝ → ι₁ → ℝ} {y : ℝ → ι₂ → ℝ}
     (hx0 : ∑ i : ι₁, x 0 i = 1) (hy0 : ∑ j : ι₂, y 0 j = 1)
     (hx_deriv : ∀ t ∈ Set.Ici (0 : ℝ), ∀ i : ι₁,
       HasDerivAt (fun s ↦ x s i) (bimatrixReplicatorVecField₁ A (x t) (y t) i) t)
     (hy_deriv : ∀ t ∈ Set.Ici (0 : ℝ), ∀ j : ι₂,
       HasDerivAt (fun s ↦ y s j) (bimatrixReplicatorVecField₂ (-Aᵀ) (x t) (y t) j) t)
-    (hM : ∀ t ≥ (0 : ℝ), |dotProduct (x t) (A.mulVec (y t))| ≤ M)
     {t : ℝ} (ht : 0 ≤ t) :
     (∑ i : ι₁, x t i = 1) ∧ (∑ j : ι₂, y t j = 1) := by
-  refine ⟨replicator_sum₁_eq_one_of_initial A hx0 hx_deriv hM ht,
-    replicator_sum₂_eq_one_of_initial (-Aᵀ) (M := M) hy0 hy_deriv (fun s hs ↦ ?_) ht⟩
-  have hzs := dotProduct_add_dotProduct_neg_transpose_eq_zero A (x s) (y s)
-  have hneg : dotProduct (y s) ((-Aᵀ).mulVec (x s)) = -dotProduct (x s) (A.mulVec (y s)) := by
-    linarith
-  rw [hneg, abs_neg]
-  exact hM s hs
+  have hx_cont : ContinuousOn x (Set.Ici (0 : ℝ)) :=
+    continuousOn_pi.mpr fun i s hs ↦ (hx_deriv s hs i).continuousAt.continuousWithinAt
+  have hy_cont : ContinuousOn y (Set.Ici (0 : ℝ)) :=
+    continuousOn_pi.mpr fun j s hs ↦ (hy_deriv s hs j).continuousAt.continuousWithinAt
+  exact ⟨replicator_sum₁_eq_one_of_initial A hx0 hx_deriv hy_cont ht,
+    replicator_sum₂_eq_one_of_initial (-Aᵀ) hy0 hy_deriv hx_cont ht⟩
 
 /-- Forward simplex membership `x t ∈ simplexSet ι₁ ∧ y t ∈ simplexSet ι₂` along any strictly
 positive zero-sum replicator trajectory initialized with unit probability mass. -/
 theorem replicator_mem_simplexSet_of_initial (A : Matrix ι₁ ι₂ ℝ)
-    {x : ℝ → ι₁ → ℝ} {y : ℝ → ι₂ → ℝ} {M : ℝ}
+    {x : ℝ → ι₁ → ℝ} {y : ℝ → ι₂ → ℝ}
     (hx0 : ∑ i : ι₁, x 0 i = 1) (hy0 : ∑ j : ι₂, y 0 j = 1)
     (hx_pos : ∀ t ∈ Set.Ici (0 : ℝ), ∀ i : ι₁, 0 < x t i)
     (hy_pos : ∀ t ∈ Set.Ici (0 : ℝ), ∀ j : ι₂, 0 < y t j)
@@ -607,42 +628,40 @@ theorem replicator_mem_simplexSet_of_initial (A : Matrix ι₁ ι₂ ℝ)
       HasDerivAt (fun s ↦ x s i) (bimatrixReplicatorVecField₁ A (x t) (y t) i) t)
     (hy_deriv : ∀ t ∈ Set.Ici (0 : ℝ), ∀ j : ι₂,
       HasDerivAt (fun s ↦ y s j) (bimatrixReplicatorVecField₂ (-Aᵀ) (x t) (y t) j) t)
-    (hM : ∀ t ≥ (0 : ℝ), |dotProduct (x t) (A.mulVec (y t))| ≤ M)
     {t : ℝ} (ht : 0 ≤ t) :
     x t ∈ GameTheory.simplexSet ι₁ ∧ y t ∈ GameTheory.simplexSet ι₂ := by
   obtain ⟨hxs, hys⟩ :=
-    replicator_sum_eq_one_of_initial A hx0 hy0 hx_deriv hy_deriv hM ht
+    replicator_sum_eq_one_of_initial A hx0 hy0 hx_deriv hy_deriv ht
   exact ⟨GameTheory.mem_simplexSet_iff.mpr ⟨fun i ↦ (hx_pos t ht i).le, hxs⟩,
     GameTheory.mem_simplexSet_iff.mpr ⟨fun j ↦ (hy_pos t ht j).le, hys⟩⟩
 
 /-- **Complete Section 4 neutral stability summary**: for any strictly positive zero-sum
-replicator trajectory initialized with unit probability mass and bounded average payoff around
-an interior equilibrium `(xStar, yStar)`, the trajectory remains in the product simplex for all
-`t ≥ 0`, conserves `klLyapunov xStar yStar`, and never converges to `(xStar, yStar)` whenever
+replicator trajectory initialized with unit probability mass around an interior equilibrium
+`(xStar, yStar)`, the trajectory remains in the product simplex for all `t ≥ 0`, conserves
+`klLyapunov xStar yStar`, and never converges to `(xStar, yStar)` whenever
 `(x 0, y 0) ≠ (xStar, yStar)`. -/
 theorem neutralStability_zeroSum_replicator (A : Matrix ι₁ ι₂ ℝ)
     {xStar : ι₁ → ℝ} {yStar : ι₂ → ℝ}
     (hEq : IsInteriorEquilibrium A (-Aᵀ) xStar yStar)
-    {x : ℝ → ι₁ → ℝ} {y : ℝ → ι₂ → ℝ} {M : ℝ}
+    {x : ℝ → ι₁ → ℝ} {y : ℝ → ι₂ → ℝ}
     (hx0 : ∑ i : ι₁, x 0 i = 1) (hy0 : ∑ j : ι₂, y 0 j = 1)
     (hx_pos : ∀ t ∈ Set.Ici (0 : ℝ), ∀ i : ι₁, 0 < x t i)
     (hy_pos : ∀ t ∈ Set.Ici (0 : ℝ), ∀ j : ι₂, 0 < y t j)
     (hx_deriv : ∀ t ∈ Set.Ici (0 : ℝ), ∀ i : ι₁,
       HasDerivAt (fun s ↦ x s i) (bimatrixReplicatorVecField₁ A (x t) (y t) i) t)
     (hy_deriv : ∀ t ∈ Set.Ici (0 : ℝ), ∀ j : ι₂,
-      HasDerivAt (fun s ↦ y s j) (bimatrixReplicatorVecField₂ (-Aᵀ) (x t) (y t) j) t)
-    (hM : ∀ t ≥ (0 : ℝ), |dotProduct (x t) (A.mulVec (y t))| ≤ M) :
+      HasDerivAt (fun s ↦ y s j) (bimatrixReplicatorVecField₂ (-Aᵀ) (x t) (y t) j) t) :
     (∀ t ≥ (0 : ℝ), x t ∈ GameTheory.simplexSet ι₁ ∧ y t ∈ GameTheory.simplexSet ι₂) ∧
     (∀ t ≥ (0 : ℝ), klLyapunov xStar yStar (x t) (y t) = klLyapunov xStar yStar (x 0) (y 0)) ∧
     ((x 0, y 0) ≠ (xStar, yStar) →
       ¬ (Filter.Tendsto x Filter.atTop (nhds xStar) ∧
         Filter.Tendsto y Filter.atTop (nhds yStar))) := by
   have hx_sum : ∀ t ∈ Set.Ici (0 : ℝ), ∑ i : ι₁, x t i = 1 := fun t ht ↦
-    (replicator_sum_eq_one_of_initial A hx0 hy0 hx_deriv hy_deriv hM ht).1
+    (replicator_sum_eq_one_of_initial A hx0 hy0 hx_deriv hy_deriv ht).1
   have hy_sum : ∀ t ∈ Set.Ici (0 : ℝ), ∑ j : ι₂, y t j = 1 := fun t ht ↦
-    (replicator_sum_eq_one_of_initial A hx0 hy0 hx_deriv hy_deriv hM ht).2
+    (replicator_sum_eq_one_of_initial A hx0 hy0 hx_deriv hy_deriv ht).2
   refine ⟨fun t ht ↦ replicator_mem_simplexSet_of_initial A hx0 hy0 hx_pos hy_pos
-      hx_deriv hy_deriv hM ht,
+      hx_deriv hy_deriv ht,
     fun t ht ↦ klLyapunov_const_along_replicator A hEq hx_sum hy_sum
       hx_pos hy_pos hx_deriv hy_deriv ht,
     fun hne ↦ not_tendsto_equilibrium_of_ne_along_replicator A hEq hx_sum hy_sum

@@ -16,7 +16,7 @@ Wong, *Optimality of Simultaneous Consensus with Limited Information Exchange (E
 
 ## Module Structure
 
-Root export file: `Papers/arxiv_2511_22380.lean`.
+All modules live under `Papers/arxiv_2511_22380/` (import concrete leaf modules directly):
 
 | Module | Paper Section | Contents |
 | :--- | :--- | :--- |

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoît Collins, Sho Matsumoto, "Weingarten
-   Calculus with Virtual Isometries", arXiv:2510.21186v1, https://arxiv.org/abs/2510.21186, DOI:
+   Calculus with Virtual Isometries", arXiv:2510.21186v4, https://arxiv.org/abs/2510.21186, DOI:
    https://doi.org/10.3842/SIGMA.2026.077. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,10 +15,10 @@ import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Section 2.3 Series Preliminaries: Binomial Series, Regularized Expansion, and Gauss Summation
-(`arXiv:2510.21186v1`)
+(`arXiv:2510.21186v4`)
 
 Analytic series identities underlying Section 2.3 of Benoît Collins and Sho Matsumoto,
-*"Weingarten Calculus with Virtual Isometries"* (`arXiv:2510.21186v1`, *SIGMA* 22 (2026), 077):
+*"Weingarten Calculus with Virtual Isometries"* (`arXiv:2510.21186v4`, *SIGMA* 22 (2026), 077):
 integer binomial series, Gauss hypergeometric summation at $z = 1$, and the radially regularized
 double-series limit for moments of $P_n(x) = I_n - R_n(x)$ on $S^{2n-1}$.
 
@@ -33,9 +33,8 @@ double-series limit for moments of $P_n(x) = I_n - R_n(x)$ on $S^{2n-1}$.
 
 ## Source correspondence
 
-- `CollinsMatsumoto20251024.tex:511-535`: `hasSum_risingFactorial_neg_int_zpow`,
-  `tendsto_tsum_sphere_moment_rankOneDiffMatrix`.
-- `CollinsMatsumoto20251024.tex:554-571, 619-631`: `sum_choose_risingFactorial_div`,
+- `sigma26-077.tex`, §2.3 (proof of Theorem 2.6): `hasSum_risingFactorial_neg_int_zpow`,
+  `tendsto_tsum_sphere_moment_rankOneDiffMatrix`, `sum_choose_risingFactorial_div`,
   `gauss_hypergeometric_one_int`.
 
 ## Formalization Notes

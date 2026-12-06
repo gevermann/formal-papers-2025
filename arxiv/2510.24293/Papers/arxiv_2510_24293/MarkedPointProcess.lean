@@ -51,8 +51,8 @@ measure-restriction decompositions (`arXiv:2510.24293v1`, Section 2.1).
 ## Source correspondence
 
 `arXiv:2510.24293v1`, Section 2.1:
-- `\eqref{eq:Ngen-G}`: `MarkedPointProcess`, `explosionTime`
-- `\eqref{eq:NH-G}`: `pointMeasure`, `countNat`, `count`, `totalCountNat`, `totalCount`,
+- `(2.1)`: `MarkedPointProcess`, `explosionTime`
+- `(2.2)`: `pointMeasure`, `countNat`, `count`, `totalCountNat`, `totalCount`,
   `count_eq_tsum`
 
 ## Formalization Notes
@@ -196,7 +196,9 @@ theorem natGrid_explosionTime (x₀ : 𝒳) (ω : Ω) :
 `ENNReal.ofReal t < N.jumpTime M ω`. -/
 theorem exists_ofReal_lt_jumpTime (N : MarkedPointProcess Ω 𝒳) {t : ℝ} {ω : Ω}
     (ht : ENNReal.ofReal t < N.explosionTime ω) :
-    ∃ M : ℕ, ENNReal.ofReal t < N.jumpTime M ω := lt_iSup_iff.mp ht
+    ∃ M : ℕ, ENNReal.ofReal t < N.jumpTime M ω := by
+  rw [N.explosionTime_apply] at ht
+  exact lt_iSup_iff.mp ht
 
 /-- For a non-explosive sample path (`N.explosionTime ω = ⊤`), every real horizon `t` is strictly
 exceeded by some jump time `N.jumpTime M ω`. -/
@@ -432,11 +434,11 @@ theorem totalCount_def (N : MarkedPointProcess Ω 𝒳) (t : ℝ) (ω : Ω) :
 
 /-- Nonnegativity of `count`. -/
 theorem count_nonneg (N : MarkedPointProcess Ω 𝒳) (t : ℝ) (A : Set 𝒳) (ω : Ω) :
-    0 ≤ N.count t A ω := measureReal_nonneg
+    0 ≤ N.count t A ω := by rw [N.count_def]; exact measureReal_nonneg
 
 /-- Nonnegativity of `totalCount`. -/
 theorem totalCount_nonneg (N : MarkedPointProcess Ω 𝒳) (t : ℝ) (ω : Ω) :
-    0 ≤ N.totalCount t ω := measureReal_nonneg
+    0 ≤ N.totalCount t ω := by rw [N.totalCount_def]; exact measureReal_nonneg
 
 private lemma pointMeasure_Ioc_prod_eq_natCast_countNat_of_lt_explosionTime
     (N : MarkedPointProcess Ω 𝒳) {t : ℝ} (A : Set 𝒳) {ω : Ω}

@@ -15,10 +15,11 @@ module
      from the source preprint above. No endorsement by the original authors is implied. -/
 
 public import Papers.arxiv_2510_24293.HawkesKabanov
-public import Papers.arxiv_2510_24293.ScalingAsymptotics
 public import Papers.arxiv_2510_24293.VolterraRenewal
 
 import Mathlib.MeasureTheory.Integral.Prod
+import Papers.arxiv_2510_24293.HawkesThinningMeasurability
+import Papers.arxiv_2510_24293.ScalingAsymptotics
 
 /-!
 # Mean Intensity Volterra Equation and Uniform First-Moment Bound
@@ -90,7 +91,7 @@ private lemma integral_Ioc_kernelIter_conv_eq [IsProbabilityMeasure Q] {B : ℝ}
   have hB₀ : 0 ≤ B := (hf₀ 0 x₀).trans (hB 0 x₀)
   have hFm : Measurable F := measurable_hawkesMeanKernel hf
   have hF₀ : ∀ u ≥ 0, 0 ≤ F u := fun u _ ↦ hawkesMeanKernel_nonneg Q hf₀ u
-  have hFB : ∀ u ≥ 0, F u ≤ B := fun u _ ↦ hawkesMeanKernel_le_of_bdd hB₀ hB u
+  have hFB : ∀ u ≥ 0, F u ≤ B := fun u _ ↦ hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB u
   have hF_abs : ∀ s ∈ Icc 0 t, |F s| ≤ B := fun s hs ↦ by
     rw [abs_of_nonneg (hF₀ s hs.1)]; exact hFB s hs.1
   let B_j : ℝ := B * (∫ u in Ici 0, F u) ^ j
@@ -171,7 +172,7 @@ private lemma lintegral_hawkesIntensityENN_hawkesThinIter_le [IsProbabilityMeasu
         have htrunc_sf : SFinite (truncCfg (𝒩 ω)) := by
           have : ∀ j : ℕ, IsFiniteMeasure ((𝒩 ω).restrict (cfgDisjointCell 𝒳 j (𝒩 ω))) := fun j ↦
             ⟨by
-              rw [Measure.restrict_apply MeasurableSet.univ, univ_inter]
+              rw [Measure.restrict_apply MeasurableSet.univ, univ_inter, cfgDisjointCell_def]
               exact ((measure_mono sdiff_subset).trans
                 (measure_cfgOpenSublevel_le 𝒳 _ _ (𝒩 ω))).trans_lt ENNReal.coe_lt_top⟩
           rw [truncCfg_def]; infer_instance
@@ -189,9 +190,7 @@ private lemma lintegral_hawkesIntensityENN_hawkesThinIter_le [IsProbabilityMeasu
           ∫⁻ q in Ioo 0 t ×ˢ univ, ENNReal.ofReal (f (t - q.1, q.2))
               ∂(hawkesThinIter m f (𝒩 ω) (k + 1))
               = ∫⁻ p : ℝ × (𝒳 × ℝ), u (p, 𝒩 ω) ∂(truncCfg (𝒩 ω)) := by
-                change ∫⁻ q in Ioo 0 t ×ˢ univ, ENNReal.ofReal (f (t - q.1, q.2))
-                    ∂(hawkesThinStep m f (truncCfg (𝒩 ω)) (hawkesThinIter m f (𝒩 ω) k)) = _
-                rw [hawkesThinStep_def,
+                rw [hawkesThinIter_succ, hawkesThinStep_def,
                   ← lintegral_indicator (measurableSet_Ioo.prod MeasurableSet.univ),
                   lintegral_map' hg₀.aemeasurable hproj.aemeasurable,
                   ← lintegral_indicator (measurableSet_hawkesAcceptSet m hf _)]
@@ -313,7 +312,8 @@ private lemma lintegral_hawkesIntensityENN_hawkesThinIter_le [IsProbabilityMeasu
           _ = ENNReal.ofReal (∫ s in Ioc 0 t, F (t - s) *
                 (m * (1 + ∑ j ∈ Finset.range k, ∫ r in Ioc 0 s, hawkesKernelIter F j r))) := by
                 have hF_int_Ioc : IntegrableOn (fun s ↦ F (t - s)) (Ioc 0 t) := by
-                  have hFB : ∀ u ≥ 0, F u ≤ B := fun u _ ↦ hawkesMeanKernel_le_of_bdd hB₀ hB u
+                  have hFB : ∀ u ≥ 0, F u ≤ B :=
+                    fun u _ ↦ hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB u
                   exact (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := B)).mono'
                     ((measurable_hawkesMeanKernel hf).comp
                       (measurable_const.sub measurable_id)).aestronglyMeasurable
@@ -375,7 +375,8 @@ private lemma lintegral_hawkesIntensityENN_hawkesThinIter_le [IsProbabilityMeasu
                 ∫ r in Ioc 0 t, hawkesKernelIter F j r) := by
                 refine ENNReal.ofReal_le_ofReal ?_
                 have hF_int_Ioc : IntegrableOn (fun s ↦ F (t - s)) (Ioc 0 t) := by
-                  have hFB : ∀ u ≥ 0, F u ≤ B := fun u _ ↦ hawkesMeanKernel_le_of_bdd hB₀ hB u
+                  have hFB : ∀ u ≥ 0, F u ≤ B :=
+                    fun u _ ↦ hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB u
                   exact (integrableOn_const (hs := measure_Ioc_lt_top.ne) (C := B)).mono'
                     ((measurable_hawkesMeanKernel hf).comp
                       (measurable_const.sub measurable_id)).aestronglyMeasurable
@@ -577,22 +578,10 @@ private lemma hawkesIntensityENN_hawkesThinnedMeasureCfg_eq_iSup
     · simp [hcd]
 
 private lemma setIntegral_eq_toReal_setLIntegral_of_nonneg {α : Type*} [MeasurableSpace α]
-    (η : Measure α) {s : Set α} (hs : MeasurableSet s) {g : α → ℝ} (hg : Measurable g)
+    (η : Measure α) {s : Set α} (_hs : MeasurableSet s) {g : α → ℝ} (hg : Measurable g)
     (hg₀ : ∀ x, 0 ≤ g x) :
-    ∫ x in s, g x ∂η = (∫⁻ x in s, ENNReal.ofReal (g x) ∂η).toReal := by
-  by_cases hi : IntegrableOn g s η
-  · have h1 := ofReal_integral_eq_lintegral_ofReal hi (Eventually.of_forall hg₀)
-    rw [← h1, ENNReal.toReal_ofReal (setIntegral_nonneg hs fun x _ ↦ hg₀ x)]
-  · have htop : (∫⁻ x in s, ENNReal.ofReal (g x) ∂η) = ⊤ := by
-      by_contra hne
-      apply hi
-      refine ⟨hg.aestronglyMeasurable, ?_⟩
-      rw [HasFiniteIntegral]
-      have heq : (∫⁻ x in s, ‖g x‖ₑ ∂η) = ∫⁻ x in s, ENNReal.ofReal (g x) ∂η :=
-        setLIntegral_congr_fun hs fun x _ ↦ Real.eNorm_eq_ofReal (hg₀ x)
-      rw [heq]
-      exact lt_top_iff_ne_top.mpr hne
-    rw [integral_undef hi, htop, ENNReal.toReal_top]
+    ∫ x in s, g x ∂η = (∫⁻ x in s, ENNReal.ofReal (g x) ∂η).toReal :=
+  integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hg₀) hg.aestronglyMeasurable
 
 namespace IsMarkedHawkesThinning
 
@@ -831,7 +820,7 @@ theorem integral_hawkesIntensity_eq_resolvent [IsProbabilityMeasure P]
       (Eventually.of_forall fun s ↦ integral_congr_ae
         (h.ae_hawkesIntensity_eq_hawkesIntensityCfg.mono fun ω hω ↦ (hω s).symm))
   have hsol := eq_mul_one_add_setIntegral_of_const_volterra (measurable_hawkesMeanKernel hf)
-    hF₀ ⟨B₀, fun s _ ↦ hawkesMeanKernel_le_of_bdd hB₀ hB' s⟩ hFi hFlt
+    hF₀ ⟨B₀, fun s _ ↦ hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB' s⟩ hFi hFlt
     (u := fun s ↦ ∫ ω, hawkesIntensityOfMeasure m f (N.pointMeasure ω) s ∂P) (m := m) (T := t)
     (by
       have hint_Ioc : IntegrableOn

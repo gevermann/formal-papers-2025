@@ -80,14 +80,14 @@ follower (OLFF) digraphs under standard Lean axioms:
 ## Source correspondence
 
 - `tex/extended-LFF.tex` (`arXiv:2501.12355v3`, Section 3.2):
-  - `\label{sys:p1}`: `bofcAgentVel_orderedLFF_zero`, `bofcAgentVel_orderedLFF_one`,
-    `bofcAgentVel_orderedLFF_depends_lt`.
-  - Assumption 2 (`\label{asp:bfc_fc}`): `IsOrderedLFFAssumption`,
+  - Eq. (27) (`tex/extended-LFF.tex:50-56`): `bofcAgentVel_orderedLFF_zero`,
+    `bofcAgentVel_orderedLFF_one`, `bofcAgentVel_orderedLFF_depends_lt`.
+  - Assumption 2 (`tex/extended-LFF.tex:62-65`): `IsOrderedLFFAssumption`,
     `IsOrderedLFFAssumption.areNonParallel_bearing`,
     `IsOrderedLFFAssumption.isUnit_sum_projMatrix`, `IsOrderedLFFAssumption.neg`.
-  - Lemma 7 (`\label{lem:uni_tc}`): `orderedLFFTargetConfig`, `orderedLFFTargetConfig_unique`,
-    `orderedLFFTargetConfig_realizes`.
-  - Theorem 2 (`\label{the:pp1}`): `orderedLFFAntiTargetConfig`,
+  - Lemma 7 (`tex/extended-LFF.tex:70-80`): `orderedLFFTargetConfig`,
+    `orderedLFFTargetConfig_unique`, `orderedLFFTargetConfig_realizes`.
+  - Theorem 2 (`tex/extended-LFF.tex:86-89`): `orderedLFFAntiTargetConfig`,
     `orderedLFF_firstFollower_eq_zero_iff`, `orderedLFF_symmetric_equilibria`,
     `orderedLFF_firstFollower_dist_sq_hasDerivAt`, `orderedLFF_firstFollower_dist_eq`,
     `orderedLFF_firstFollower_exp_convergence`, `isClosed_unstableRay`,
@@ -105,7 +105,7 @@ open scoped InnerProductSpace RealInnerProductSpace Matrix
 
 section AssumptionTwo
 
-/-- Assumption 2 (`\label{asp:bfc_fc}`): `G` is an ordered LFF digraph, `(G, gDes)` is
+/-- Assumption 2 (`tex/extended-LFF.tex:62-65`): `G` is an ordered LFF digraph, `(G, gDes)` is
 realizable, and there exists a well-defined realizing configuration `p` such that no follower
 `i ≥ 2` is collinear with any two distinct out-neighbors `j ≠ k`. -/
 @[expose] def IsOrderedLFFAssumption {n d : ℕ} (G : Digraph (Fin n))
@@ -268,8 +268,8 @@ section LemmaSeven
       WithLp.toLp 2 (M⁻¹ *ᵥ rhs)
     else 0
 
-/-- Recursive target configuration (`\label{lem:uni_tc}`) determined by leader position `p₀` and
-leader–first-follower distance `dist p₁ p₀`. -/
+/-- Recursive target configuration (`tex/extended-LFF.tex:70-80`) determined by leader position
+`p₀` and leader–first-follower distance `dist p₁ p₀`. -/
 @[expose] noncomputable def orderedLFFTargetConfig {n d : ℕ} {G : Digraph (Fin n)}
     (hG : IsOrderedLFFGraph G) (gDes : BearingVector G d)
     (p₀ p₁ : EuclideanSpace ℝ (Fin d)) (i : Fin n) : EuclideanSpace ℝ (Fin d) :=
@@ -319,8 +319,8 @@ theorem orderedLFFTargetConfig_of_two_le {n d : ℕ} {G : Digraph (Fin n)}
   rw [orderedLFFTargetConfig_def, WellFounded.fix_eq]
   simp only [orderedLFFTargetConfigStep, dite_eq_left hm, orderedLFFTargetConfig_def]
 
-/-- Lemma 7 (`\label{lem:uni_tc}`): any configuration realizing `gDes` with leader position `p₀`
-and leader–first-follower distance `dist p₁ p₀` coincides with `orderedLFFTargetConfig`. -/
+/-- Lemma 7 (`tex/extended-LFF.tex:70-80`): any configuration realizing `gDes` with leader position
+`p₀` and leader–first-follower distance `dist p₁ p₀` coincides with `orderedLFFTargetConfig`. -/
 theorem orderedLFFTargetConfig_unique {n d : ℕ} [NeZero n] {G : Digraph (Fin n)}
     {gDes : BearingVector G d} (hasp : IsOrderedLFFAssumption G gDes)
     {p₀ p₁ : EuclideanSpace ℝ (Fin d)} {q : Fin n → EuclideanSpace ℝ (Fin d)}
@@ -439,7 +439,8 @@ end LemmaSeven
 
 section CascadeDynamicsAndSymmetry
 
-/-- On an ordered LFF digraph, the leader `0` has zero BOFC velocity (`\label{sys:p1}`). -/
+/-- On an ordered LFF digraph, the leader `0` has zero BOFC velocity
+(Eq. (27), `tex/extended-LFF.tex:50-56`). -/
 theorem bofcAgentVel_orderedLFF_zero {n d : ℕ} [NeZero n] {G : Digraph (Fin n)}
     (hG : IsOrderedLFFGraph G) (gDes : BearingVector G d)
     (p : Fin n → EuclideanSpace ℝ (Fin d)) :
@@ -448,7 +449,7 @@ theorem bofcAgentVel_orderedLFF_zero {n d : ℕ} [NeZero n] {G : Digraph (Fin n)
   exact Finset.sum_eq_zero fun j _ ↦ (hG.not_adj_zero j.1 (mem_outNeighborsFinset.mp j.2)).elim
 
 /-- On an ordered LFF digraph, the first follower `1` obeys
-`\dot p₁ = - P_{p₀ - p₁} gDes_{10}` (`\label{sys:p1}`). -/
+`\dot p₁ = - P_{p₀ - p₁} gDes_{10}` (Eq. (27), `tex/extended-LFF.tex:50-56`). -/
 theorem bofcAgentVel_orderedLFF_one {n d : ℕ} [NeZero n] {G : Digraph (Fin n)}
     (hG : IsOrderedLFFGraph G) (gDes : BearingVector G d)
     (p : Fin n → EuclideanSpace ℝ (Fin d)) :
@@ -466,8 +467,8 @@ theorem bofcAgentVel_orderedLFF_one {n d : ℕ} [NeZero n] {G : Digraph (Fin n)}
     rw [hattach, Finset.sum_singleton]
   rw [hsum]
 
-/-- Cascade locality (`\label{sys:p1}`): on an ordered LFF digraph, `bofcAgentVel G gDes p i`
-depends only on positions `p j` with `j.val ≤ i.val`. -/
+/-- Cascade locality (Eq. (27), `tex/extended-LFF.tex:50-56`): on an ordered LFF digraph,
+`bofcAgentVel G gDes p i` depends only on positions `p j` with `j.val ≤ i.val`. -/
 theorem bofcAgentVel_orderedLFF_depends_lt {n d : ℕ} {G : Digraph (Fin n)}
     (hG : IsOrderedLFFGraph G) (gDes : BearingVector G d)
     {p q : Fin n → EuclideanSpace ℝ (Fin d)} {i : Fin n}
@@ -906,5 +907,9 @@ theorem follower_minEigenvalue_inf'_mono {n d : ℕ} [NeZero d]
     (minEigenvalue_orderedLFFAgentStateMatrix_mono hle p i _ _)
 
 end CorollaryTwo
+
+attribute [nolint defsWithUnderscore]
+  IsOrderedLFFAssumption orderedLFFTargetConfigStep orderedLFFTargetConfig
+  orderedLFFAntiTargetConfig orderedLFFAgentStateMatrix
 
 end Papers.arxiv_2501_12355

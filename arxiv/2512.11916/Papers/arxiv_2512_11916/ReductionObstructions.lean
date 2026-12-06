@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 /-!
 # Reduction Obstructions, Refutations of Theorem 4, and Sharp Affine Repair
 
-Formalization of the geometric obstructions, Case-2 refutations of Theorem 4, and sharp affine
+Formalization of the geometric obstructions, refutations of Theorem 4, and sharp affine
 repair from Section 2 of Nicholas J. Daras, *Conformal dimensionality reduction / increase*
 (`arXiv:2512.11916v1`).
 
@@ -43,7 +43,7 @@ repair from Section 2 of Nicholas J. Daras, *Conformal dimensionality reduction 
 * `Papers.arxiv_2512_11916.theorem4_refutation`,
   `Papers.arxiv_2512_11916.theorem4_refutation_zeroMean`,
   `Papers.arxiv_2512_11916.theorem4_algorithm_refutation`,
-  `Papers.arxiv_2512_11916.theorem4_hypotheses_nonvacuous`: Case-2 refutations and non-vacuity.
+  `Papers.arxiv_2512_11916.theorem4_hypotheses_nonvacuous`: refutations and non-vacuity.
 * `Papers.arxiv_2512_11916.repaired_dimensionality_reduction`: sharp repaired reduction theorem
   when `Module.finrank ℝ (vectorSpan ℝ (Set.range X)) ≤ d + 1`.
 -/
@@ -479,7 +479,7 @@ theorem not_anglePreserving_stereoReduce_forall {D d : ℕ} (hd1 : 1 ≤ d) (hd 
     rw [sub_zero, sub_zero, ← InnerProductGeometry.inner_eq_zero_iff_angle_eq_pi_div_two]
     simp [y₀, y₂, EuclideanSpace.inner_single_left, hi01]
 
-/-! ### Universal Linear-Independence Obstructions and Case-2 Refutations of Theorem 4 -/
+/-! ### Universal Linear-Independence Obstructions and Refutations of Theorem 4 -/
 
 /-- Standard orthogonal simplex dataset of $D + 2$ points in $\mathbb{R}^{D+1}$: $X_0 = 0$ and
 $X_{i+1} = e_i$ for $i \in \mathrm{Fin}(D + 1)$. -/

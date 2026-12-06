@@ -27,7 +27,7 @@ Spaces"* (`arXiv:2509.06962`), on genuine `MeasureTheory.Lp` spaces:
 
 1. **Almost-everywhere cone subset (`aeConeSet`)**: the closed convex cone
    `aeConeSet p μ P = {X : Lp E p μ | ∀ᵐ ω ∂μ, X ω ∈ P}` associated with a closed cone `P ⊆ E`.
-2. **Proposition 4.1 (`\label{prop:random}`, repaired probabilistic bounds in `Lp`)**:
+2. **Proposition 4.1 (repaired probabilistic bounds in `Lp`)**:
    - `randomOperator_ae_lukasiewicz_bound`: for any self-map `T : Lp E p μ → Lp E p μ` on a
      probability space satisfying the pointwise almost-everywhere Kannan maximum inequality
      `‖(T X) ω - (T Y) ω‖ ≤ (2 * α) * max ‖X ω - (T X) ω‖ ‖Y ω - (T Y) ω‖` with `0 < α`,
@@ -35,7 +35,7 @@ Spaces"* (`arXiv:2509.06962`), on genuine `MeasureTheory.Lp` spaces:
      `tNormLukasiewicz (lpDistFun p μ X (T X) (t / (2 * α))) (lpDistFun p μ Y (T Y) (t / (2 * α)))`.
    - `randomOperator_ae_lukasiewicz_bound_of_lt_half`: sharp `t / α` variant matching Proposition
      4.1's exact argument for `‖(T X) ω - (T Y) ω‖ ≤ α * max ‖X ω - (T X) ω‖ ‖Y ω - (T Y) ω‖`.
-3. **Proposition 4.1 (`\label{prop:random}`, repaired norm-Kannan cone contraction in `Lp`)**:
+3. **Proposition 4.1 (repaired norm-Kannan cone contraction in `Lp`)**:
    - `randomOperator_isKannanContraction_of_ae`: lifts the pointwise a.s. maximum Kannan
      inequality with `0 < α < 1 / 2` and `1 ≤ p` to `IsKannanContraction α T` in `Lp E p μ`.
    - `randomOperator_cone_fixedPoint_of_lp_kannan`: on `aeConeSet p μ P` (`1 ≤ p`, complete Banach
@@ -65,7 +65,7 @@ Spaces"* (`arXiv:2509.06962`), on genuine `MeasureTheory.Lp` spaces:
 ## Source correspondence
 
 - `arXiv:2509.06962` (main compiled TeX source):
-  - Section 4.1, Proposition 4.1 (`\label{prop:random}`, lines 317–340):
+  - Section 4.1, Proposition 4.1 (lines 317–340):
     `Papers.arxiv_2509_06962.aeConeSet`, `Papers.arxiv_2509_06962.isClosed_aeConeSet`,
     `Papers.arxiv_2509_06962.randomOperator_ae_lukasiewicz_bound`,
     `Papers.arxiv_2509_06962.randomOperator_ae_lukasiewicz_bound_of_lt_half`,
@@ -77,7 +77,7 @@ Spaces"* (`arXiv:2509.06962`), on genuine `MeasureTheory.Lp` spaces:
 
 ## Formalization notes
 
-See `Papers/arxiv_2509_06962/README.md` (`## Formalization Notes`) for Proposition 4.1
+See `README.md` (`## Formalization Notes`) for Proposition 4.1
 (minimum vs Łukasiewicz union bound, `2 * α` vs `α` constant mismatch, and explicit
 cone-invariance assumption).
 -/
@@ -93,7 +93,8 @@ section RandomOperators
 
 /-- Closed convex cone `{X : Lp E p μ | ∀ᵐ ω ∂μ, X ω ∈ P}` in `Lp E p μ` associated with a
 closed cone `P ⊆ E`. -/
-@[expose] def aeConeSet {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] (p : ℝ≥0∞)
+@[expose, nolint defsWithUnderscore]
+def aeConeSet {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] (p : ℝ≥0∞)
     (μ : Measure Ω) (P : Set E) : Set (Lp E p μ) :=
   {X | ∀ᵐ ω ∂μ, X ω ∈ P}
 
@@ -120,7 +121,7 @@ theorem zero_mem_aeConeSet {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGro
   rw [hω, Pi.zero_apply]
   exact hP.zero_mem
 
-/-- **Proposition 4.1 (`\label{prop:random}`, repaired probabilistic bound in `Lp`)**:
+/-- **Proposition 4.1 (repaired probabilistic bound in `Lp`)**:
 If `T : Lp E p μ → Lp E p μ` satisfies the pointwise almost-everywhere inequality
 `‖(T X) ω - (T Y) ω‖ ≤ (2 * α) * max ‖X ω - (T X) ω‖ ‖Y ω - (T Y) ω‖` with `0 < α` on a
 probability space `(Ω, μ)`, then `lpDistFun p μ (T X) (T Y) t` is bounded below by the
@@ -184,7 +185,7 @@ theorem randomOperator_ae_lukasiewicz_bound {Ω E : Type*} [MeasurableSpace Ω]
   change max (μ.real A + μ.real B - 1) 0 ≤ μ.real C
   exact max_le (by linarith) hC_nonneg
 
-/-- **Proposition 4.1 (`\label{prop:random}`, exact `t / α` probabilistic bound in `Lp`)**:
+/-- **Proposition 4.1 (exact `t / α` probabilistic bound in `Lp`)**:
 If `T : Lp E p μ → Lp E p μ` satisfies the pointwise almost-everywhere Kannan maximum inequality
 `‖(T X) ω - (T Y) ω‖ ≤ α * max ‖X ω - (T X) ω‖ ‖Y ω - (T Y) ω‖` with `0 < α` on a probability
 space `(Ω, μ)`, then `lpDistFun p μ (T X) (T Y) t` is bounded below by
@@ -203,7 +204,7 @@ theorem randomOperator_ae_lukasiewicz_bound_of_lt_half {Ω E : Type*} [Measurabl
     simpa only [h2] using hT
   simpa only [h2] using randomOperator_ae_lukasiewicz_bound p μ (half_pos hα0) hT' X Y t
 
-/-- **Proposition 4.1 (`\label{prop:random}`, `Lp` Kannan contraction from a.s. bound)**:
+/-- **Proposition 4.1 (`Lp` Kannan contraction from a.s. bound)**:
 For `1 ≤ p` and `0 < α < 1 / 2`, any operator `T : Lp E p μ → Lp E p μ` satisfying the pointwise
 almost-everywhere Kannan maximum inequality
 `‖(T X) ω - (T Y) ω‖ ≤ α * max ‖X ω - (T X) ω‖ ‖Y ω - (T Y) ω‖` is a norm-Kannan contraction
@@ -261,7 +262,7 @@ theorem randomOperator_isKannanContraction_of_ae {Ω E : Type*} [MeasurableSpace
           ENNReal.toReal_add hfin1 hfin2, ← Lp.norm_def, ← Lp.norm_def,
           ← dist_eq_norm, ← dist_eq_norm]
 
-/-- **Proposition 4.1 (`\label{prop:random}`, repaired norm-Kannan cone contraction in `Lp`)**:
+/-- **Proposition 4.1 (repaired norm-Kannan cone contraction in `Lp`)**:
 For `1 ≤ p`, complete Banach space `E`, closed cone `P ⊆ E`, and a `‖·‖`-Kannan contraction
 `T : Lp E p μ → Lp E p μ` (`IsKannanContraction α T`) preserving `aeConeSet p μ P`:
 1. `T` is a probabilistic Kannan contraction with parameter `α` on `(Lp E p μ, metricDistFun)`.
@@ -302,7 +303,7 @@ theorem randomOperator_cone_fixedPoint_of_lp_kannan {Ω E : Type*} [MeasurableSp
   refine ⟨hprob, ⟨Xstar.1, ⟨Xstar.2, Subtype.ext_iff.mp hXfix⟩, fun Y ⟨hYmem, hYfix⟩ ↦ ?_⟩⟩
   exact congrArg Subtype.val (hXuniq ⟨Y, hYmem⟩ (Subtype.ext hYfix))
 
-/-- **Proposition 4.1 (`\label{prop:random}`, combined a.s. cone fixed-point theorem)**:
+/-- **Proposition 4.1 (combined a.s. cone fixed-point theorem)**:
 For `1 ≤ p`, complete Banach space `E`, closed cone `P ⊆ E`, `0 < α < 1 / 2`, and an operator
 `T : Lp E p μ → Lp E p μ` preserving `aeConeSet p μ P` and satisfying the pointwise a.s. Kannan
 maximum inequality `‖(T X) ω - (T Y) ω‖ ≤ α * max ‖X ω - (T X) ω‖ ‖Y ω - (T Y) ω‖`, `T` is a

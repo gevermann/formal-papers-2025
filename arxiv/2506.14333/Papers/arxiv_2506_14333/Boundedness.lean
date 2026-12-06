@@ -19,31 +19,31 @@ import TauCeti.MeasureTheory.Integral.MinkowskiIntegral
 /-!
 # Main `L^q → L^p` Boundedness Theorem for Two-variable Hausdorff-type Operators
 
-Formalization of Minkowski's integral inequality (`\eqref{2_two}`) and the main mixed-norm
-boundedness theorem (Section 2, Theorem 2.4) from A. R. Mirotin, *Boundedness of Hausdorff-type
-operators with two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`).
+Formalization of Minkowski's integral inequality (Eq. (7), `Bdd_Lq_Lp_arXiv.tex:186-190`) and
+the main mixed-norm boundedness theorem (Section 2, Theorem 2.4 / Theorem 4,
+`Bdd_Lq_Lp_arXiv.tex:174-239`) from A. R. Mirotin, *Boundedness of Hausdorff-type operators with
+two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».eLpNorm_integral_le_lintegral_eLpNorm`: Bochner Minkowski integral
+* `Papers.arxiv_2506_14333.eLpNorm_integral_le_lintegral_eLpNorm`: Bochner Minkowski integral
   inequality for `1 ≤ p < ∞` on products of s-finite measure spaces.
-* `Papers.«arxiv-2506.14333».ae_integrable_hausdorffOp`,
-  `Papers.«arxiv-2506.14333».hausdorffOp_ae_congr`,
-  `Papers.«arxiv-2506.14333».eLpNorm_hausdorffOp_le`,
-  `Papers.«arxiv-2506.14333».memLp_hausdorffOp`: `ν`-a.e. slice integrability, `ν'`-a.e.
+* `Papers.arxiv_2506_14333.ae_integrable_hausdorffOp`,
+  `Papers.arxiv_2506_14333.hausdorffOp_ae_congr`,
+  `Papers.arxiv_2506_14333.eLpNorm_hausdorffOp_le`,
+  `Papers.arxiv_2506_14333.memLp_hausdorffOp`: `ν`-a.e. slice integrability, `ν'`-a.e.
   congruence, and `L^q(ν') → L^p(ν)` seminorm bounds for `hausdorffOp` across all exponent regimes
   `1 ≤ p ≤ q ≤ ∞`.
-* `Papers.«arxiv-2506.14333».hausdorffOpCLM`, `Papers.«arxiv-2506.14333».coeFn_hausdorffOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffOpCLM_of_ae_eq`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffOpCLM_le`: bundled bounded `ℂ`-linear operator
+* `Papers.arxiv_2506_14333.hausdorffOpCLM`, `Papers.arxiv_2506_14333.coeFn_hausdorffOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffOpCLM_of_ae_eq`,
+  `Papers.arxiv_2506_14333.norm_hausdorffOpCLM_le`: bundled bounded `ℂ`-linear operator
   `Lp ℂ q ν' →L[ℂ] Lp ℂ p ν` and its operator norm bound.
 
 ## Source correspondence
 
-* Section 2 (`\label{th:bdd_Lqp_two}`, `\eqref{2_two}`, `\eqref{3_two}`, `\eqref{4_two}`,
-  `\eqref{10_two}`, `\eqref{20_two}`): `eLpNorm_integral_le_lintegral_eLpNorm`,
-  `ae_integrable_hausdorffOp`, `hausdorffOp_ae_congr`, `eLpNorm_hausdorffOp_le`,
-  `memLp_hausdorffOp`, `hausdorffOpCLM`, `coeFn_hausdorffOpCLM`,
+* Section 2, Theorem 2.4 (Theorem 4, `Bdd_Lq_Lp_arXiv.tex:174-239`, Eqs. (7)–(11)):
+  `eLpNorm_integral_le_lintegral_eLpNorm`, `ae_integrable_hausdorffOp`, `hausdorffOp_ae_congr`,
+  `eLpNorm_hausdorffOp_le`, `memLp_hausdorffOp`, `hausdorffOpCLM`, `coeFn_hausdorffOpCLM`,
   `coeFn_hausdorffOpCLM_of_ae_eq`, `norm_hausdorffOpCLM_le`.
 -/
 
@@ -395,6 +395,7 @@ private noncomputable def hausdorffOpLM [SigmaFinite μ] [SigmaFinite ν] {p q :
 
 /-- Bundled bounded `ℂ`-linear Hausdorff-type operator `Lp ℂ q ν' →L[ℂ] Lp ℂ p ν` for a jointly
 measurable kernel `Φ` of finite mixed norm and a jointly measurable weakly agreeing family `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffOpCLM [SigmaFinite μ] [SigmaFinite ν] {p q : ℝ≥0∞}
     [Fact (1 ≤ p)] [Fact (1 ≤ q)] (hpq : p ≤ q) (hΦ : Measurable (Function.uncurry Φ))
     (hA_meas : Measurable (Function.uncurry A)) (hagree : AgreesWeaklyWith A μ ν ν' m)

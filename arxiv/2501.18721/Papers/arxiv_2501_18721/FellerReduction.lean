@@ -44,7 +44,7 @@ Sections 2 and 4 of Ekaterina A. Ladykova and Olga S. Rozanova,
 
 ## Source correspondence
 
-- **Reduction to Feller's divergence equation** (`\eqref{FellerEq}`, Section 2,
+- **Reduction to Feller's divergence equation** (Eq. (7), Section 2,
   `main.tex` lines 177--189, 209, 244, 316--319):
   `Papers.arxiv_2501_18721.fellerCoord`, `Papers.arxiv_2501_18721.fellerInvCoord`,
   `Papers.arxiv_2501_18721.fellerNu`, `Papers.arxiv_2501_18721.fellerBackwardC`,

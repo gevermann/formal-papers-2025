@@ -96,10 +96,12 @@ assumptions, together with the corresponding Lean 4 counterexamples and amended 
      `\overline{q}'(T)` using `\overline{H}_{m, M}(T, -T) - \overline{G}_m(-T, T)` and cancels
      `\overline{G}_m(T, -T)` with `\overline{G}_m(-T, T)`, whereas `\overline{G}_m(T^-, -T) -
      \overline{G}_m(-T, T^-) = -1` and `\overline{G}_m((-T)^+, T) - \overline{G}_m(T, (-T)^+) = 1`,
-     giving `\overline{q}'(-T^+) - \overline{q}'(T^-) = 2 m ≠ 0` for `m ≠ 0` (at interior minimum
-     candidates this jump has the favorable sign `\overline{q}'(T^-) < 0 < \overline{q}'(-T^+)` when
-     `m > 0`, so Proposition 5.18 remains unaffected; note also lines 1757–1758
-     swap the subscripts `s → 0^+` and `s → 0^-` relative to lines 1818–1819).
+     giving `\overline{q}'(-T^+) - \overline{q}'(T^-) = 2 m ≠ 0` for `m ≠ 0` (`ConstantSignUnitMin.lean`
+     proves Proposition 5.18, `isGlb_qBar_of_le_one`, without relying on Proposition 5.17(4),
+     instead discarding `s = ±T` by direct comparison `\overline{q}(0^-) < \overline{q}(T)`
+     (`M > 0`) and `\overline{q}(0^+) < \overline{q}(T)` (`M < 0`), while at `M = 0` one has
+     `\overline{q}(0^+) = \overline{q}(T)`; note also lines 1757–1758 swap the subscripts
+     `s → 0^+` and `s → 0^-` relative to lines 1818–1819).
    - *Counterexamples*: `Papers.arxiv_2501_11652.qBar_secondDeriv_discrepancy` and
      `Papers.arxiv_2501_11652.carq_part4_discrepancy` (`ConstantSignUnit.lean`).
    - *Amended statements*: `hasDerivAt_deriv_qBar_of_le_one`, `hasDerivWithinAt_qBar_T`, and
@@ -169,10 +171,12 @@ open-conjecture predicate in the compiled LaTeX source of `arXiv:2501.11652v2`
   `reflPieceGreenMinConjecture` for `0 < T ≤ 1` and at the Example 6.6 parameters `(T, m, M) =
   (8 / 5, 21 / 100, 1 / 5)`) and are not assumed by any proved theorem.
 - **Numerical illustrations vs. analytical claims**: Plotting scripts in the unnumbered Appendix
-  (TeX lines 2496–2770) and numerical contour plots are non-theorem illustrations; meanwhile, the
-  concrete positivity claim in Example 6.6 (`T = 1.6`, `m = 0.21`, `M = 0.2`) that the paper checks
-  numerically is proved analytically under standard Lean axioms via rational interval bounds in
-  `Example2Cert.lean`.
+  (TeX lines 2496–2770), numerical contour plots, and Remark 5.12 (TeX lines 1455–1457, an
+  observational comment on Figure 10 for `M = m, T = 2.1` noting that the vertical asymptotes of
+  `\det A(m, m)` coincide with the spectrum `m = k π / T` of Problem (5.2)) are non-theorem
+  illustrations not formalized as Lean theorems; meanwhile, the concrete positivity claim in
+  Example 6.6 (`T = 1.6`, `m = 0.21`, `M = 0.2`) that the paper checks numerically is proved
+  analytically under standard Lean axioms via rational interval bounds in `Example2Cert.lean`.
 - **Statement discrepancies**: Eight typographical or sign/domain discrepancies in the compiled
   source text are documented with Lean counterexamples and amended statements in
   `## Formalization Notes`.
@@ -229,7 +233,7 @@ open-conjecture predicate in the compiled LaTeX source of `arXiv:2501.11652v2`
   equivalence (Proposition 5.6), continuity/jump/ODE/periodicity properties
   (Proposition 5.7), Remark 5.8, reflection-parameter anti-symmetry and
   constant-sign duality (Lemma 5.9 and Corollary 5.10), centrosymmetry of
-  `pieceMatrix` (Proposition 5.11), Remark 5.12, singular line `m + M = 0` and necessary
+  `pieceMatrix` (Proposition 5.11), singular line `m + M = 0` and necessary
   constant-sign conditions (Lemma 5.13 and Corollary 5.14), and `s`-derivative
   identity (Proposition 5.15).
 - `ConstantSignUnit.lean` — Section 5.3 (`T ∈ (0, 1]`): closed-form rank-one representation of

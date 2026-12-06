@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,28 +11,30 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_21749.Bounds
 public import Papers.arxiv_2508_21749.UnrootedDefs
-public import Papers.arxiv_2508_21749.UnrootedTreeEquiv
-public import PaperLib.Combinatorics.SimpleGraph.RootedTree
 public import PaperLib.Combinatorics.SimpleGraph.StarPartition
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Papers.arxiv_2508_21749.Bounds
+import Papers.arxiv_2508_21749.UnrootedTreeEquiv
+import PaperLib.Combinatorics.SimpleGraph.RootedTree
 
 /-!
 # Counting Leaf-Connecting Unrooted Phylogenetic Networks (`prop:u-num-networks`)
 
 Formalizes the enumeration of leaf-connecting unrooted binary phylogenetic networks in Section 4
 of Weller and Zeh, *When Many Trees Go to War: On Sets of Phylogenetic Trees With Almost No
-Common Structure* (`arXiv:2508.21749`):
+Common Structure* (`arXiv:2508.21749v3`):
 1. Canonical Trémaux spanning tree `canonTremaux` rooted at leaf `1` (`leafOne`), resolving the
-   edge-fixing gap in `main.tex:1061-1064` (see `ErrataCounterexamples.lean` and
+   edge-fixing gap in `main.tex:1106-1108` (see `ErrataCounterexamples.lean` and
    `README.md#formalization-notes`).
 2. Rigidity of Trémaux-labelled tuples (`uRetLabIso_eq`, `URetLabNet`, `card_uRetLabNet`).
 3. Injective tree coding `uTauMap : URetLabNet hn → UnrootedTree (n + 2 * r)` and Proposition
    `prop:u-num-networks` (`prop_u_num_networks`).
 
-## Source correspondence (`main.tex`, `arXiv:2508.21749`)
+## Source correspondence (`main.tex`, `arXiv:2508.21749v3`)
 
-- `\label{prop:u-num-networks}` (`970-1085`): `canonTremaux`, `URetLabTuple`, `URetLabIso`,
+- Proposition 14 (`prop:u-num-networks`, `1021-1132`): `canonTremaux`, `URetLabTuple`, `URetLabIso`,
   `uRetLabIso_eq`, `URetLabNet`, `uTauMap`, `uTauMap_injective`,
   `card_leafConnectingNetwork_mul_factorial_le`, `card_leafConnectingNetwork_le`,
   `prop_u_num_networks`.
@@ -216,7 +218,7 @@ private lemma walk_exit {V : Type*} {G : SimpleGraph V} {S : V → Prop} :
     · exact ⟨a, c, ‹_›, ha, hc, .tail a (Walk.start_mem_support w')⟩
 
 /-- Trémaux automorphism rigidity (repaired Claim (a) of `prop:u-num-networks`,
-`main.tex:1036-1071`): an isomorphism of Trémaux-labelled unrooted networks forces equality of
+`main.tex:1085-1118`): an isomorphism of Trémaux-labelled unrooted networks forces equality of
 tuples, since any automorphism fixing the leaves and a Trémaux spanning tree in a binary
 leaf-connecting network is the identity. -/
 theorem uRetLabIso_eq {n r : ℕ} {hn : 1 ≤ n}
@@ -652,14 +654,14 @@ private lemma uTauRaw_reticCount {n r : ℕ} {hn : 1 ≤ n}
   rw [hret_eq]
   omega
 
-/-- Injective map from `URetLabNet hn` into `UnrootedTree (n + 2 * r)` (`prop:u-num-networks` (b)).
--/
+/-- Injective map from `URetLabNet hn` into `UnrootedTree (n + 2 * r)` (`prop:u-num-networks` (b),
+`main.tex:1073-1083`). -/
 noncomputable def uTauMap {n r : ℕ} {hn : 1 ≤ n} :
     URetLabNet (n := n) (r := r) hn → UnrootedTree (n + 2 * r) :=
   Quotient.lift (fun t ↦ UnrootedNetwork.mk (uTauRaw t) (uTauRaw_reticCount t))
     (fun _ _ ⟨iso⟩ ↦ by rw [uRetLabIso_eq iso])
 
-/-- Injectivity of `uTauMap` (`main.tex:1023-1033`). -/
+/-- Injectivity of `uTauMap` (`main.tex:1080-1083`). -/
 theorem uTauMap_injective {n r : ℕ} (hn : 1 ≤ n) :
     Function.Injective (uTauMap (n := n) (r := r) (hn := hn)) := by
   refine Quotient.ind fun t₁ ↦ Quotient.ind fun t₂ heq ↦ ?_
@@ -741,7 +743,7 @@ theorem uTauMap_injective {n r : ℕ} (hn : 1 ≤ n) :
           nonTreeEdges t₂.1.toUnrootedNetwork.rep.1 (canonTremaux hn t₂.1).1) =
           t₂.2.symm k)).trans (t₂.2.apply_symm_apply k) }⟩
 
-/-- Counting inequality `|𝒩^u_{n,r}| * r! ≤ (2n + 4r - 5)!!` for `1 ≤ n` (`main.tex:1013-1017`).
+/-- Counting inequality `|𝒩^u_{n,r}| * r! ≤ (2n + 4r - 5)!!` for `1 ≤ n` (`main.tex:1061-1066`).
 -/
 theorem card_leafConnectingNetwork_mul_factorial_le {n r : ℕ} (hn : 1 ≤ n) :
     Fintype.card (LeafConnectingNetwork n r) * r ! ≤ (2 * n + 4 * r - 5)‼ := by
@@ -795,7 +797,7 @@ private lemma doubleFactorial_le_binom_mul_factorial_unrooted_one {n : ℕ} (hn 
     _ = n ! * 2 ^ (2 * n) := mul_comm _ _
 
 /-- Upper bound `|𝒩^u_{n,r}| ≤ n! * (r - 2)! * 2^(2n + 6r - 6)` in `ℕ` for `n ≥ 1`, `r ≥ 2`
-(`main.tex:976`). -/
+(`main.tex:1026, 1130`). -/
 theorem card_leafConnectingNetwork_le {n r : ℕ} (hn : 1 ≤ n) (hr : 2 ≤ r) :
     Fintype.card (LeafConnectingNetwork n r) ≤ n ! * (r - 2)! * 2 ^ (2 * n + 6 * r - 6) :=
   Nat.le_of_mul_le_mul_right
@@ -811,7 +813,7 @@ theorem card_leafConnectingNetwork_one_le {n : ℕ} (hn : 1 ≤ n) :
   rw [Nat.factorial_one, mul_one, show 2 * n + 4 * 1 - 5 = 2 * n - 1 by omega] at hmul
   exact hmul.trans (doubleFactorial_le_binom_mul_factorial_unrooted_one hn)
 
-/-- Proposition `prop:u-num-networks` (`main.tex:970-977`, sharp `r ≥ 2` repair): for `n ≥ 1`
+/-- Proposition `prop:u-num-networks` (`main.tex:1021-1027`, sharp `r ≥ 2` repair): for `n ≥ 1`
 and `r ≥ 2`, `|𝒩^u_{n,r}| ≤ (2n + 4r - 5)!! / r! ≤ n! * (r - 2)! * 2^(2n + 6r - 6)`. -/
 theorem prop_u_num_networks {n r : ℕ} (hn : 1 ≤ n) (hr : 2 ≤ r) :
     (Fintype.card (LeafConnectingNetwork n r) : ℝ) ≤

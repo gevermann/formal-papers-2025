@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ hypothesis of Dufour–Prieto-Rumeau 2025 (`arXiv:2512.17511`, `New-arXiv2.tex`)
   `## Formalization Notes` of `README.md`.
 -/
 
-@[expose] public section
+public section
 
 open AffineSubspace MeasureTheory Preorder ProbabilityTheory Set
 open scoped ENNReal
@@ -648,7 +648,7 @@ lemma two_le_finrank_ceParallelSubspace :
     · exact hg1
   simpa using hli.fintype_card_le_finrank
 
-/-- **Counterexample to Theorem 4.3, Item 2 (`\label{finite-face-equivalence}`, line 734)**:
+/-- **Counterexample to Theorem 4.3, Item 2 (`New-arXiv2.tex:734`)**:
 for `p = 1` (`p + 1 = 2`), `ceMixtureOccupancy ∈ 𝒪_{𝔽₂}` is a finite mixture of `2` deterministic
 stationary policies, yet `dim ℱ(ceMixtureOccupancy) ≥ 2 > 1 = p`. -/
 theorem not_finite_face_equivalence_part2 :
@@ -793,7 +793,7 @@ lemma constrainedOccupancySet_ceTargetAlpha_eq_singleton :
     subst hν
     exact ⟨ceMixtureOccupancy_mem_signedOccupancySet, ceMixtureOccupancy_reward⟩
 
-/-- **Counterexample to Proposition 4.5 equality (`\label{Optimal-order}`, line 772)**:
+/-- **Counterexample to Proposition 4.5 equality (`New-arXiv2.tex:768-774`)**:
 for `ceMDP` and target `α* = (1/2, 1/2) ∈ ℛ(Π)`, every `ν ∈ 𝒪(r, α*)` equals `ceMixtureOccupancy`
 and satisfies `dim(𝒱(ν)) ≥ 2` (so `p* + 1 ≥ 3`), while `ceMixtureOccupancy ∈ 𝔽₂` achieves
 `ℛ(ceMixtureOccupancy) = α*` with mixture order `2 < p* + 1`. -/
@@ -807,6 +807,7 @@ theorem not_optimal_order_equality :
           (parallelSubspace (signedOccupancySet isUniformlyAbsorbing_ceMDP.1) ν) + 1 := by
   obtain ⟨γ, hγ_order, hγ_occ⟩ := ceMixtureOccupancy_mem_order_two
   have hγ_perf : performanceVec isUniformlyAbsorbing_ceMDP.1 γ.toPolicy = ceTargetAlpha := by
+    rw [performanceVec_eq_rewardLinearMap]
     change rewardLinearMap ceMDP (signedOccupancyOf isUniformlyAbsorbing_ceMDP.1 γ.toPolicy) =
       ceTargetAlpha
     rw [hγ_occ]
@@ -815,6 +816,25 @@ theorem not_optimal_order_equality :
   rw [constrainedOccupancySet_ceTargetAlpha_eq_singleton, Set.mem_singleton_iff] at hν
   subst hν
   have hge := two_le_finrank_ceParallelSubspace
+  omega
+
+/-- Universal negation form of `not_optimal_order_equality`: Proposition 4.5's minimal-order
+equality (`min_n {γ ∈ 𝔽_n : ℛ(γ) = α} = min_{ν ∈ 𝒪(r, α)} dim 𝒱(ν) + 1`) fails in general
+under `[StandardBorelSpace A]` and `IsUniformlyAbsorbing M`. -/
+theorem not_optimal_order_equality_universal :
+    ¬ (∀ {X A : Type} [MeasurableSpace X] [TopologicalSpace A] [MeasurableSpace A]
+        [BorelSpace A] [CompactSpace A] [StandardBorelSpace A] {d : ℕ}
+        {M : AbsorbingMDP X A d} (hM : IsUniformlyAbsorbing M) {α : Fin d → ℝ},
+        α ∈ Set.range (performanceVec hM.1) →
+        ∀ (n : ℕ),
+          (∃ γ : StationaryPolicy M,
+            IsFiniteMixtureOfOrder hM.1 n γ ∧ performanceVec hM.1 γ.toPolicy = α) →
+          ∃ ν ∈ constrainedOccupancySet hM.1 α,
+            Module.finrank ℝ (parallelSubspace (signedOccupancySet hM.1) ν) + 1 ≤ n) := by
+  intro h
+  obtain ⟨hα, ⟨γ, hγ_ord, hγ_perf⟩, hmin⟩ := not_optimal_order_equality
+  obtain ⟨ν, hν, hle⟩ := h isUniformlyAbsorbing_ceMDP hα 2 ⟨γ, hγ_ord, hγ_perf⟩
+  have hge := hmin ν hν
   omega
 
 end CounterexampleProofs

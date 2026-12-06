@@ -22,7 +22,7 @@ public import TauCeti.Analysis.Matrix.Sqrt
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 
 /-!
-# Source-Errata Counterexamples for arXiv:2501.14340v1
+# Counterexamples for Source Discrepancies in arXiv:2501.14340v1
 
 This module constructs compiling Lean 4 counterexamples on explicit complex matrices
 (`Matrix (Fin 2) (Fin 2) ℂ` and `Matrix (Fin 1) (Fin 1) ℂ`) under standard Lean axioms for two
@@ -34,9 +34,9 @@ Quantum $f$-Divergence* (`arXiv:2501.14340v1`, `paper.tex`).
 
 - **Qubit counterexample pair & Hadamard equivalence (`errataRho`, `errataSigma`)**:
   `errataHadamard`, `errataRhoOrig`, `errataSigmaOrig`, `errataHadamard_conj_rhoOrig`,
-  `errataHadamard_conj_sigmaOrig`, `errataRho_isDensityMatrix`, `errataSigma_isDensityMatrix`,
-  `errataSigma_posDef`, `errata_abs_sub`, `errata_abs_sub_le_add`, `errata_sym_prod_posSemidef`,
-  `errata_traceNorm_sub`.
+  `errataHadamard_conj_sigmaOrig`, `errataRho_posDef`, `errataRho_isDensityMatrix`,
+  `errataSigma_isDensityMatrix`, `errataSigma_posDef`, `errata_abs_sub`, `errata_abs_sub_le_add`,
+  `errata_sym_prod_posSemidef`, `errata_traceNorm_sub`.
 - **Relative operator spectrum & maximal $f$-divergence evaluation**:
   `errata_sqrt_sigma`, `errata_inv_sqrt_sigma`, `errataRelOp`, `errataRelOp_eq_of`,
   `errataRelOp_isHermitian`, `errataRelOp_posDef`, `errataRelOp_minEigenvalue`,
@@ -55,18 +55,18 @@ Quantum $f$-Divergence* (`arXiv:2501.14340v1`, `paper.tex`).
 ## Source correspondence
 
 Corresponds to `paper.tex`:
-- Section III.B, Theorem 4 (`\label{thm:QrevPinskerbound}`, Eqs. (49)–(50) `\label{eq:cns}` /
-  `\label{eq:QuantumBinette}`, lines 628–643) and proof line 646 citing `[7, Eq. (64)]`
-  (`matsumoto2018`): `errataRho` through `errata_theorem4_quantumChiSq_counterexample`.
-- Appendix, Lemma 1 (`\label{lem:identity}`, Eqs. (57)–(59), lines 795–816), proof lines 802–804:
+- Section III.B, Theorem 4 (Eqs. (49)–(50), lines 628–643) and proof line 646 citing
+  `[7, Eq. (64)]` (Matsumoto 2018): `errataRho` through
+  `errata_theorem4_quantumChiSq_counterexample`.
+- Appendix, Lemma 1 (Eqs. (57)–(59), lines 795–816), proof lines 802–804:
   `errataNormalA` through `errataNormalAB_negative_eigenvalue_fin_one`.
 
 ## Formalization Notes
 
-1. **Section III.B, Theorem 4 (`\label{thm:QrevPinskerbound}`, Eqs. (49)–(50), lines 628–643) and
-   line 646**: Line 646 asserts that $|\rho - \sigma| \le \rho + \sigma$ (Eq. (49)) implies
-   coincidence of the maximal $f$-divergence for $f(x) = |x - 1|$ with the trace distance
-   $\|\rho - \sigma\|_1$, and Theorem 4 uses this to state Eq. (50),
+1. **Section III.B, Theorem 4 (Eqs. (49)–(50), lines 628–643) and line 646**: Line 646 asserts
+   that $|\rho - \sigma| \le \rho + \sigma$ (Eq. (49)) implies coincidence of the maximal
+   $f$-divergence for $f(x) = |x - 1|$ with the trace distance $\|\rho - \sigma\|_1$, and
+   Theorem 4 uses this to state Eq. (50),
    $D_f(\rho \| \sigma) \le \frac{\|\rho - \sigma\|_1}{2}
    (\frac{f(m)}{1 - m} + \frac{f(M)}{M - 1})$, whenever $|\rho - \sigma| \le \rho + \sigma$. For
    the strictly positive-definite qubit states
@@ -76,11 +76,11 @@ Corresponds to `paper.tex`:
    holds), yet $D_{|x - 1|}^{\max}(\rho \| \sigma) = 1/\sqrt{3} > 1/2 = \|\rho - \sigma\|_1$,
    and for $f(x) = (x - 1)^2$ the quantum $\chi^2$-divergence equals $1/3$ while the right-hand
    side of Eq. (50) equals $1/(2\sqrt{3}) < 1/3$.
-2. **Appendix, Lemma 1 (`\label{lem:identity}`, Eqs. (57)–(59), lines 795–816)**: The proof assumes
-   on lines 802–804 that for normal operators $A, B$, the product $AB$ admits an orthonormal
-   spectral decomposition $AB = \sum_i \lambda_i |u_i\rangle\langle u_i|$ with $\lambda_i \ge 0$
-   and satisfies $f(AB) = P(AB)$ for a Lagrange interpolant $P$ on the eigenvalues. For $A_1 = (1)$
-   and $B_1 = (-1)$ on $\mathbb{C}^1$, $A_1 B_1$ has eigenvalue $-1 < 0$; for
+2. **Appendix, Lemma 1 (Eqs. (57)–(59), lines 795–816)**: The proof assumes on lines 802–804
+   that for normal operators $A, B$, the product $AB$ admits an orthonormal spectral decomposition
+   $AB = \sum_i \lambda_i |u_i\rangle\langle u_i|$ with $\lambda_i \ge 0$ and satisfies
+   $f(AB) = P(AB)$ for a Lagrange interpolant $P$ on the eigenvalues. For $A_1 = (1)$ and
+   $B_1 = (-1)$ on $\mathbb{C}^1$, $A_1 B_1$ has eigenvalue $-1 < 0$; for
    $A = \mathrm{diag}(1, -1)$ and $B = \bigl(\begin{smallmatrix} 1 & 1 \\ 1 & 1 \end{smallmatrix}
    \bigr)$ on $\mathbb{C}^2$, $AB \ne 0$ satisfies $(AB)^2 = 0$, is neither normal nor
    diagonalizable in an orthonormal basis, has spectrum $\{0\}$, and satisfies $P(AB) = 0 \ne AB$
@@ -261,6 +261,19 @@ theorem errataRho_posSemidef : errataRho.PosSemidef := by
   rw [hid]
   exact add_nonneg (mul_nonneg (by simp) (star_mul_self_nonneg _))
     (mul_nonneg (by simp) (star_mul_self_nonneg _))
+
+/-- `errataRho` is strictly positive definite. -/
+theorem errataRho_posDef : errataRho.PosDef := by
+  rw [errataRho_isHermitian.posDef_fin_two_iff_trace_pos_and_det_pos]
+  have htr : errataRho.trace = 1 := by
+    simp [errataRho, Matrix.trace, Fin.sum_univ_two]
+    norm_num
+  have hdet : errataRho.det = 1 / 8 := by
+    rw [Matrix.det_fin_two]
+    simp [errataRho]
+    norm_num
+  rw [htr, hdet]
+  exact ⟨by norm_num, by norm_num⟩
 
 /-- `errataRho` is a quantum density matrix (`PosSemidef` and `trace = 1`). -/
 theorem errataRho_isDensityMatrix : errataRho.IsDensityMatrix := by
@@ -697,18 +710,25 @@ theorem errata_theorem4_quantumChiSq_counterexample :
       ((errataRho - errataSigma).traceNorm / 2) * (f m / (1 - m) + f M / (M - 1)) <
         quantumChiSq errataRho errataSigma := by
   intro f hrel m M
-  have hrel_eq : relOp errataRho errataSigma = errataRelOp := rfl
+  have hrel_eq : relOp errataRho errataSigma = errataRelOp := by rw [relOp_def]; rfl
   have hm_eq : m = errataRelOp_isHermitian.minEigenvalue :=
     Matrix.IsHermitian.minEigenvalue_congr hrel_eq hrel errataRelOp_isHermitian
-  have hM_eq : M = errataRelOp_isHermitian.maxEigenvalue := rfl
+  have hM_eq : M = errataRelOp_isHermitian.maxEigenvalue := by
+    have hcongr : ∀ {A B : Matrix (Fin 2) (Fin 2) ℂ},
+        A = B → ∀ (hA : A.IsHermitian) (hB : B.IsHermitian),
+          hA.maxEigenvalue = hB.maxEigenvalue := by
+      rintro A _ rfl _ _; rfl
+    exact hcongr hrel_eq hrel errataRelOp_isHermitian
   have hmax_abs :
       maxFDivergence (fun x ↦ |x - 1|) errataRho errataSigma =
         RCLike.re (CFC.sqrt errataSigma * cfc (fun x : ℝ ↦ |x - 1|) errataRelOp *
-          CFC.sqrt errataSigma).trace := rfl
+          CFC.sqrt errataSigma).trace := by
+    rw [maxFDivergence_def]; rfl
   have hchi_eq :
       quantumChiSq errataRho errataSigma =
-        RCLike.re (CFC.sqrt errataSigma * cfc f errataRelOp * CFC.sqrt errataSigma).trace :=
-    (maxFDivergence_sub_one_sq errataRho_isHermitian errataSigma_posDef).symm
+        RCLike.re (CFC.sqrt errataSigma * cfc f errataRelOp * CFC.sqrt errataSigma).trace := by
+    rw [← maxFDivergence_sub_one_sq errataRho_isHermitian errataSigma_posDef, maxFDivergence_def]
+    rfl
   refine ⟨errataRho_isDensityMatrix, errataSigma_isDensityMatrix, errataSigma_posDef,
     errata_abs_sub_le_add, isQuantumFDivergence_quantumChiSq_sub_one_sq.{0}, ?_, ?_⟩
   · rw [hmax_abs]; exact errata_maxFDivergence_abs_sub_one_gt_traceNorm

@@ -69,14 +69,14 @@ under standard Lean axioms:
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2511.15769v1`):
-* Section 6 (`main.tex:552-576`) and `\label{eq: Cauchy joint survival}`:
+* Section 6 (`main.tex:552-576`) and Eq. (37):
   `halfCauchySurvival`, `halfCauchyDensity`, `halfCauchyAccel`, `halfCauchyAccel_eq_afcAccel`,
   `isSmoothLifetimePair_halfCauchy`, `halfCauchy_jointSurvival_formula`,
   `deriv_mul_halfCauchyDensity_one`, `deriv_mul_halfCauchyDensity_one_sign`,
   `afcScaleScore_halfCauchyDensity_one`, `strictMonoOn_afcScaleScore_halfCauchyDensity_one_Ioo`,
   `strictMonoOn_afcScaleScore_halfCauchyDensity_one_Ioi`,
   `sInf_afcScaleScore_halfCauchyDensity_one_Ioo`, `sSup_afcScaleScore_halfCauchyDensity_one_Ioi`.
-* Theorem 5 (`\label{thm: half-cauchy}`, `main.tex:1377-1411`):
+* Theorem 5 (`main.tex:1377-1411`):
   `strictMonoOn_scaledHazard_halfCauchy`, `halfCauchy_hazardRatio_bounds_iff`.
 * Appendix A.5 (`main.tex:1161-1211`):
   `halfCauchyJointDensity`, `afcJointDensity_halfCauchy_eq`, `halfCauchyJointDensity_pos`,
@@ -258,7 +258,7 @@ theorem isSmoothLifetimePair_halfCauchy {α : ℝ} (hα : 0 < α) :
     rw [halfCauchyDensity_of_pos α hx]
     field_simp [Real.pi_ne_zero]
 
-/-- Closed-form joint survival identity `\label{eq: Cauchy joint survival}` (`main.tex:563`). -/
+/-- Closed-form joint survival identity Eq. (37) (`main.tex:563`). -/
 theorem halfCauchy_jointSurvival_formula (α : ℝ) {γ : ℝ} (hγ : 0 ≤ γ) (τ : ℝ) {x y : ℝ}
     (hx : 0 ≤ x) (hy : 0 ≤ y) :
     halfCauchySurvival α x * halfCauchySurvival 1 (halfCauchyAccel α γ τ x * y) =
@@ -463,7 +463,7 @@ private lemma arctan_lt_self_of_pos {u : ℝ} (hu : 0 < u) : Real.arctan u < u :
   have hfrac : 1 / (1 + c ^ 2) < 1 := (div_lt_one (by positivity)).mpr hc2
   nlinarith [mul_lt_mul_of_pos_right hfrac hu]
 
-/-- Theorem 5 (`\label{thm: half-cauchy}`, `main.tex:1377-1411`): for `α > 0`, the half-Cauchy
+/-- Theorem 5 (`main.tex:1377-1411`): for `α > 0`, the half-Cauchy
 scaled hazard function `ϕ(x) = x h₀(x)` is strictly increasing on `(0, ∞)`. -/
 theorem strictMonoOn_scaledHazard_halfCauchy {α : ℝ} (hα : 0 < α) :
     StrictMonoOn

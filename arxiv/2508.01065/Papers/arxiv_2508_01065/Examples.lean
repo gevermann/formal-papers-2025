@@ -71,15 +71,14 @@ Kearsley (`arXiv:2508.01065v1`):
   `weibullF_eq_weibullPDFReal`, `weibullG_eq_weibullPDFReal`, `weibull_log_ratio_strictMonoOn`,
   `isCondPDF_weibullF`, `isCondPDF_weibullG`, `exists_weibull_waterLevel_optimal`,
   `existsUnique_weibull_waterLevel_threshold`.
-- Eqs. (38a)–(38b) (`\label{eq:f1}`, `\label{eq:g1}`, lines 456–463) and Figure 3:
+- Eqs. (38a)–(38b) (lines 456–463) and Figure 3:
   `gaussian2DF`, `gaussian2DG`, `isCondPDF_gaussian2DF`, `isCondPDF_gaussian2DG`,
   `gaussian2D_boundary_iff`, `gaussian2D_gt_iff`, `gaussian2D_lt_iff`,
   `gaussian2D_boundary_measure_zero`, `exists_gaussian2D_waterLevel_optimal`.
-- `sec:discussion`, Example 1, Eqs. (39)–(41) (`\label{eq:u1}`–`\label{eq:exampmat}`,
-  lines 480–508) and Figure 4: `unitUniform`, `unif3PDF`, `unif3OptPartition`,
-  `confusionMatrix_unif3OptPartition`, `one_fifth_le_maxGershgorinRadius_unif3`,
-  `unif3ConstDiagPartition`.
-- `sec:discussion`, Lemma 4 (`\label{lem4}`, lines 569–608):
+- `sec:discussion`, Example 1, Eqs. (39)–(41) (lines 480–508) and Figure 4: `unitUniform`,
+  `unif3PDF`, `unif3OptPartition`, `confusionMatrix_unif3OptPartition`,
+  `one_fifth_le_maxGershgorinRadius_unif3`, `unif3ConstDiagPartition`.
+- `sec:discussion`, Lemma 4 (lines 569–608):
   `lemma4_threeClass_nonvacuous_witness`.
 -/
 
@@ -92,6 +91,7 @@ namespace Papers.arxiv_2508_01065
 /-! ### Section 4, Figure 2: Weibull Distributions -/
 
 /-- First Weibull PDF `f(x) = 2x exp(-x^2)` on `[0, ∞)` (Section 4, line 447). -/
+@[nolint defsWithUnderscore]
 noncomputable def weibullF (x : ℝ) : ℝ :=
   if 0 ≤ x then 2 * x * Real.exp (-x ^ 2) else 0
 
@@ -107,6 +107,7 @@ lemma weibullF_apply (x : ℝ) :
   unfold weibullF; rfl
 
 /-- Second Weibull PDF `g(x) = (x / 2) exp(-(x / 2)^2)` on `[0, ∞)` (Section 4, line 448). -/
+@[nolint defsWithUnderscore]
 noncomputable def weibullG (x : ℝ) : ℝ :=
   if 0 ≤ x then (x / 2) * Real.exp (-(x / 2) ^ 2) else 0
 
@@ -484,6 +485,7 @@ theorem existsUnique_weibull_waterLevel_threshold :
 /-! ### Section 4, Eqs. (38a)–(38b), Figure 3: Bivariate Gaussian Distributions -/
 
 /-- First bivariate Gaussian PDF `f(x, y) = (2π)⁻¹ exp(-x^2 / 2 - y^2 / 2)` (Eq. 38a). -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussian2DF (p : ℝ × ℝ) : ℝ :=
   (1 / (2 * Real.pi)) * Real.exp (-p.1 ^ 2 / 2 - p.2 ^ 2 / 2)
 
@@ -499,6 +501,7 @@ lemma gaussian2DF_apply (p : ℝ × ℝ) :
   unfold gaussian2DF; rfl
 
 /-- Second bivariate Gaussian PDF `g(x, y) = (4π)⁻¹ exp(-x^2 / 8 - (y - 2)^2 / 2)` (Eq. 38b). -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussian2DG (p : ℝ × ℝ) : ℝ :=
   (1 / (4 * Real.pi)) * Real.exp (-p.1 ^ 2 / 8 - (p.2 - 2) ^ 2 / 2)
 
@@ -712,6 +715,7 @@ theorem exists_gaussian2D_waterLevel_optimal :
 /-! ### Section 5.1, Example 1: Partially Disjoint Uniform Distributions -/
 
 /-- Unit-width uniform density `u(x; y)` centered at `y` (Eq. 39). -/
+@[nolint defsWithUnderscore]
 noncomputable def unitUniform (y x : ℝ) : ℝ :=
   if y - 1 / 2 ≤ x ∧ x ≤ y + 1 / 2 then 1 else 0
 
@@ -778,6 +782,7 @@ theorem isCondPDF_unitUniform (y : ℝ) : IsCondPDF volume (unitUniform y) := by
   ring
 
 /-- Three partially disjoint unit-width uniform densities `p₁, p₂, p₃` (Eq. 40). -/
+@[nolint defsWithUnderscore]
 noncomputable def unif3PDF : Fin 3 → ℝ → ℝ :=
   ![unitUniform (1 / 2), unitUniform (7 / 5), unitUniform 2]
 
@@ -787,6 +792,7 @@ theorem isCondPDF_unif3PDF (k : Fin 3) : IsCondPDF volume (unif3PDF k) := by
 
 /-- Optimal threshold partition `U*` with cutoffs `x_{1,2} = 9 / 10` and `x_{2,3} = 17 / 10`
 (Section 5.1, line 499). -/
+@[nolint defsWithUnderscore]
 noncomputable def unif3OptPartition : Fin 3 → Set ℝ :=
   ![Set.Iic (9 / 10), Set.Ioc (9 / 10) (17 / 10), Set.Ioi (17 / 10)]
 
@@ -932,6 +938,7 @@ theorem one_fifth_le_maxGershgorinRadius_unif3 {U' : Fin 3 → Set ℝ}
 
 /-- Alternative optimal partition with cutoff `x_{1,2} = 4 / 5` giving constant diagonal entries
 `4 / 5` and the same optimal `maxGershgorinRadius = 1 / 5` (Section 5.1, line 507; Lemma 3). -/
+@[nolint defsWithUnderscore]
 noncomputable def unif3ConstDiagPartition : Fin 3 → Set ℝ :=
   ![Set.Iic (4 / 5), Set.Ioc (4 / 5) (17 / 10), Set.Ioi (17 / 10)]
 

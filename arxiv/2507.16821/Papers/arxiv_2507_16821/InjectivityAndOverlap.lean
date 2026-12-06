@@ -28,10 +28,11 @@ Bilokon (2025).
 
 ## Main declarations
 
-- `Papers.arxiv_2507_16821.imbalanceNat_eq_iff_of_le`: for positive integers $y \le x$ and
-  $v \le u$, $\delta(x, y) = \delta(u, v)$ iff $(x, y) = \alpha (u, v)$ for some $\alpha \in
-  \mathbb{Q}_{>0}$.
-- `Papers.arxiv_2507_16821.imbalanceNat_eq_iff`: unordered projective equivalence
+- `Papers.arxiv_2507_16821.imbalanceNat_eq_iff_of_le`: for nonnegative integers $y \le x$
+  with $0 < x$ and $v \le u$ with $0 < u$, $\delta(x, y) = \delta(u, v)$ iff
+  $(x, y) = \alpha (u, v)$ for some $\alpha \in \mathbb{Q}_{>0}$.
+- `Papers.arxiv_2507_16821.imbalanceNat_eq_iff`: unordered projective equivalence for all
+  nonzero pairs $(x, y), (u, v) \in \mathbb{Z}_{\ge 0}^2$ ($0 < x + y$ and $0 < u + v$):
   $\delta(x, y) = \delta(u, v)$ iff $(x, y) = \alpha (u, v)$ or $(x, y) = \alpha (v, u)$ for
   some $\alpha \in \mathbb{Q}_{>0}$.
 - `Papers.arxiv_2507_16821.primeImbalanceSet_inter_mobiusConj`: complete proof that
@@ -49,9 +50,11 @@ Bilokon (2025).
 
 - Theorem 2 (`main.tex:120`) states `(x, y) = (u, v)` on the LHS (a typographical slip for
   $\delta(x, y) = \delta(u, v)$) and restricts the scaling factor to $\alpha \in \mathbb{Z}_{\ge 0}$
-  without accounting for rational ratios $\alpha \in \mathbb{Q}_{>0}$ or swap symmetry
-  $\delta(x, y) = \delta(y, x)$. We formalize the exact rational projective equivalence; see
-  `Papers/arxiv_2507_16821/Errata.lean` and `README.md#formalization-notes`.
+  without accounting for rational ratios $\alpha \in \mathbb{Q}_{>0}$, swap symmetry
+  $\delta(x, y) = \delta(y, x)$, or the indeterminate point $(0, 0)$ (and $\alpha = 0$ failing the
+  converse). We formalize the exact rational projective equivalence on all nonzero pairs
+  $0 < x + y$ and $0 < u + v$; see `Papers/arxiv_2507_16821/Errata.lean` and
+  `README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2507_16821
@@ -60,98 +63,114 @@ public section
 
 /-! ### Theorem 2: Projective ratio characterization of equal imbalances -/
 
-/-- Ordered projective characterization of equal imbalances (`Theorem 2`, repaired): for positive
-integers $y \le x$ and $v \le u$, $\delta(x, y) = \delta(u, v)$ iff there exists $\alpha \in
-\mathbb{Q}_{>0}$ with $(x, y) = \alpha (u, v)$. -/
-theorem imbalanceNat_eq_iff_of_le {x y u v : ℕ} (hx : 0 < x) (hy : 0 < y) (hyx : y ≤ x)
-    (hu : 0 < u) (hv : 0 < v) (hvu : v ≤ u) :
+/-- Ordered projective characterization of equal imbalances (`Theorem 2`, repaired): for
+nonnegative integers $y \le x$ with $0 < x$ and $v \le u$ with $0 < u$,
+$\delta(x, y) = \delta(u, v)$ iff there exists $\alpha \in \mathbb{Q}_{>0}$ with
+$(x, y) = \alpha (u, v)$. -/
+theorem imbalanceNat_eq_iff_of_le {x y u v : ℕ} (hx : 0 < x) (hyx : y ≤ x)
+    (hu : 0 < u) (hvu : v ≤ u) :
     imbalanceNat x y = imbalanceNat u v ↔
       ∃ α : ℚ, 0 < α ∧ (x : ℚ) = α * (u : ℚ) ∧ (y : ℚ) = α * (v : ℚ) := by
   have hx_pos : (0 : ℚ) < (x : ℚ) := Nat.cast_pos.mpr hx
-  have hy_pos : (0 : ℚ) < (y : ℚ) := Nat.cast_pos.mpr hy
   have hu_pos : (0 : ℚ) < (u : ℚ) := Nat.cast_pos.mpr hu
-  have hv_pos : (0 : ℚ) < (v : ℚ) := Nat.cast_pos.mpr hv
+  have hxy_pos : (0 : ℚ) < (x : ℚ) + (y : ℚ) := by
+    have : (0 : ℚ) ≤ (y : ℚ) := Nat.cast_nonneg y
+    linarith
+  have huv_pos : (0 : ℚ) < (u : ℚ) + (v : ℚ) := by
+    have : (0 : ℚ) ≤ (v : ℚ) := Nat.cast_nonneg v
+    linarith
   constructor
   · intro h
-    rw [imbalanceNat_of_le hyx, imbalanceNat_of_le hvu, div_eq_div_iff (by linarith) (by linarith)]
-      at h
+    rw [imbalanceNat_of_le hyx, imbalanceNat_of_le hvu,
+      div_eq_div_iff hxy_pos.ne' huv_pos.ne'] at h
     have hcross : (x : ℚ) * (v : ℚ) = (y : ℚ) * (u : ℚ) := by linarith
     refine ⟨(x : ℚ) / (u : ℚ), div_pos hx_pos hu_pos, ?_, ?_⟩
     · field_simp [hu_pos.ne']
     · rw [div_mul_eq_mul_div, hcross, mul_div_cancel_right₀ _ hu_pos.ne']
   · rintro ⟨α, hα, hxα, hyα⟩
     rw [imbalanceNat_of_le hyx, imbalanceNat_of_le hvu, hxα, hyα]
-    have h1 : α * (u : ℚ) + α * (v : ℚ) ≠ 0 := by positivity
-    have h2 : (u : ℚ) + (v : ℚ) ≠ 0 := by linarith
-    rw [div_eq_div_iff h1 h2]
+    have h1 : α * (u : ℚ) + α * (v : ℚ) ≠ 0 := by
+      have hsum : α * (u : ℚ) + α * (v : ℚ) = α * ((u : ℚ) + (v : ℚ)) := by ring
+      rw [hsum]
+      exact mul_ne_zero hα.ne' huv_pos.ne'
+    rw [div_eq_div_iff h1 huv_pos.ne']
     ring
 
 /-- Unordered projective characterization of equal imbalances (`Theorem 2`, repaired): for all
-positive integers $x, y, u, v > 0$, $\delta(x, y) = \delta(u, v)$ iff $(x, y) = \alpha (u, v)$ or
-$(x, y) = \alpha (v, u)$ for some $\alpha \in \mathbb{Q}_{>0}$. -/
-theorem imbalanceNat_eq_iff {x y u v : ℕ} (hx : 0 < x) (hy : 0 < y) (hu : 0 < u) (hv : 0 < v) :
+nonzero pairs $(x, y), (u, v) \in \mathbb{Z}_{\ge 0}^2$ ($0 < x + y$ and $0 < u + v$),
+$\delta(x, y) = \delta(u, v)$ iff $(x, y) = \alpha (u, v)$ or $(x, y) = \alpha (v, u)$ for some
+$\alpha \in \mathbb{Q}_{>0}$. -/
+theorem imbalanceNat_eq_iff {x y u v : ℕ} (hxy : 0 < x + y) (huv : 0 < u + v) :
     imbalanceNat x y = imbalanceNat u v ↔
       (∃ α : ℚ, 0 < α ∧ (x : ℚ) = α * (u : ℚ) ∧ (y : ℚ) = α * (v : ℚ)) ∨
         (∃ α : ℚ, 0 < α ∧ (x : ℚ) = α * (v : ℚ) ∧ (y : ℚ) = α * (u : ℚ)) := by
-  rcases le_total y x with hyx | hxy <;> rcases le_total v u with hvu | huv
-  · constructor
+  rcases le_total y x with hyx | hxy_le <;> rcases le_total v u with hvu | huv_le
+  · have hx : 0 < x := by omega
+    have hu : 0 < u := by omega
+    constructor
     · intro h
-      exact Or.inl ((imbalanceNat_eq_iff_of_le hx hy hyx hu hv hvu).mp h)
+      exact Or.inl ((imbalanceNat_eq_iff_of_le hx hyx hu hvu).mp h)
     · rintro (h | ⟨α, hα, hxα, hyα⟩)
-      · exact (imbalanceNat_eq_iff_of_le hx hy hyx hu hv hvu).mpr h
+      · exact (imbalanceNat_eq_iff_of_le hx hyx hu hvu).mpr h
       · have hyx_q : (y : ℚ) ≤ (x : ℚ) := Nat.cast_le.mpr hyx
         have huv_q : (u : ℚ) ≤ (v : ℚ) := by
           have : α * (u : ℚ) ≤ α * (v : ℚ) := by linarith
           exact le_of_mul_le_mul_left this hα
         have huv_nat : u = v := Nat.le_antisymm (Nat.cast_le.mp huv_q) hvu
         subst huv_nat
-        exact (imbalanceNat_eq_iff_of_le hx hy hyx hu hv le_rfl).mpr ⟨α, hα, hxα, hyα⟩
-  · constructor
+        exact (imbalanceNat_eq_iff_of_le hx hyx hu le_rfl).mpr ⟨α, hα, hxα, hyα⟩
+  · have hx : 0 < x := by omega
+    have hv : 0 < v := by omega
+    constructor
     · intro h
       rw [imbalanceNat_comm u v] at h
-      exact Or.inr ((imbalanceNat_eq_iff_of_le hx hy hyx hv hu huv).mp h)
+      exact Or.inr ((imbalanceNat_eq_iff_of_le hx hyx hv huv_le).mp h)
     · rintro (⟨α, hα, hxα, hyα⟩ | h)
       · have hyx_q : (y : ℚ) ≤ (x : ℚ) := Nat.cast_le.mpr hyx
         have hvu_q : (v : ℚ) ≤ (u : ℚ) := by
           have : α * (v : ℚ) ≤ α * (u : ℚ) := by linarith
           exact le_of_mul_le_mul_left this hα
-        have huv_nat : u = v := Nat.le_antisymm huv (Nat.cast_le.mp hvu_q)
+        have huv_nat : u = v := Nat.le_antisymm huv_le (Nat.cast_le.mp hvu_q)
         subst huv_nat
-        exact (imbalanceNat_eq_iff_of_le hx hy hyx hu hv le_rfl).mpr ⟨α, hα, hxα, hyα⟩
+        exact (imbalanceNat_eq_iff_of_le hx hyx hv le_rfl).mpr ⟨α, hα, hxα, hyα⟩
       · rw [imbalanceNat_comm u v]
-        exact (imbalanceNat_eq_iff_of_le hx hy hyx hv hu huv).mpr h
-  · constructor
+        exact (imbalanceNat_eq_iff_of_le hx hyx hv huv_le).mpr h
+  · have hy : 0 < y := by omega
+    have hu : 0 < u := by omega
+    constructor
     · intro h
       rw [imbalanceNat_comm x y] at h
-      obtain ⟨α, hα, hyα, hxα⟩ := (imbalanceNat_eq_iff_of_le hy hx hxy hu hv hvu).mp h
+      obtain ⟨α, hα, hyα, hxα⟩ := (imbalanceNat_eq_iff_of_le hy hxy_le hu hvu).mp h
       exact Or.inr ⟨α, hα, hxα, hyα⟩
     · rintro (⟨α, hα, hxα, hyα⟩ | ⟨α, hα, hxα, hyα⟩)
-      · have hxy_q : (x : ℚ) ≤ (y : ℚ) := Nat.cast_le.mpr hxy
+      · have hxy_q : (x : ℚ) ≤ (y : ℚ) := Nat.cast_le.mpr hxy_le
         have huv_q : (u : ℚ) ≤ (v : ℚ) := by
           have : α * (u : ℚ) ≤ α * (v : ℚ) := by linarith
           exact le_of_mul_le_mul_left this hα
         have huv_nat : u = v := Nat.le_antisymm (Nat.cast_le.mp huv_q) hvu
         subst huv_nat
         rw [imbalanceNat_comm x y]
-        exact (imbalanceNat_eq_iff_of_le hy hx hxy hu hv le_rfl).mpr ⟨α, hα, hyα, hxα⟩
+        exact (imbalanceNat_eq_iff_of_le hy hxy_le hu le_rfl).mpr ⟨α, hα, hyα, hxα⟩
       · rw [imbalanceNat_comm x y]
-        exact (imbalanceNat_eq_iff_of_le hy hx hxy hu hv hvu).mpr ⟨α, hα, hyα, hxα⟩
-  · constructor
+        exact (imbalanceNat_eq_iff_of_le hy hxy_le hu hvu).mpr ⟨α, hα, hyα, hxα⟩
+  · have hy : 0 < y := by omega
+    have hv : 0 < v := by omega
+    constructor
     · intro h
       rw [imbalanceNat_comm x y, imbalanceNat_comm u v] at h
-      obtain ⟨α, hα, hyα, hxα⟩ := (imbalanceNat_eq_iff_of_le hy hx hxy hv hu huv).mp h
+      obtain ⟨α, hα, hyα, hxα⟩ := (imbalanceNat_eq_iff_of_le hy hxy_le hv huv_le).mp h
       exact Or.inl ⟨α, hα, hxα, hyα⟩
     · rintro (⟨α, hα, hxα, hyα⟩ | ⟨α, hα, hxα, hyα⟩)
       · rw [imbalanceNat_comm x y, imbalanceNat_comm u v]
-        exact (imbalanceNat_eq_iff_of_le hy hx hxy hv hu huv).mpr ⟨α, hα, hyα, hxα⟩
-      · have hxy_q : (x : ℚ) ≤ (y : ℚ) := Nat.cast_le.mpr hxy
+        exact (imbalanceNat_eq_iff_of_le hy hxy_le hv huv_le).mpr ⟨α, hα, hyα, hxα⟩
+      · have hxy_q : (x : ℚ) ≤ (y : ℚ) := Nat.cast_le.mpr hxy_le
         have hvu_q : (v : ℚ) ≤ (u : ℚ) := by
           have : α * (v : ℚ) ≤ α * (u : ℚ) := by linarith
           exact le_of_mul_le_mul_left this hα
-        have huv_nat : u = v := Nat.le_antisymm huv (Nat.cast_le.mp hvu_q)
+        have huv_nat : u = v := Nat.le_antisymm huv_le (Nat.cast_le.mp hvu_q)
         subst huv_nat
         rw [imbalanceNat_comm x y]
-        exact (imbalanceNat_eq_iff_of_le hy hx hxy hu hv le_rfl).mpr ⟨α, hα, hyα, hxα⟩
+        exact (imbalanceNat_eq_iff_of_le hy hxy_le hv le_rfl).mpr ⟨α, hα, hyα, hxα⟩
 
 /-! ### Proposition 2: Exact characterization of $\mathcal{I} \cap \mu(\mathcal{I})$ -/
 

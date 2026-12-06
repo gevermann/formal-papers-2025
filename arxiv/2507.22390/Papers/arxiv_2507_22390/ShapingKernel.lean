@@ -54,18 +54,18 @@ descent analysis and two explicit continuously differentiable shaping kernel fam
 
 - Conditions `(V1)`–`(V2)` and definition of `A_ς`: `MOGDM.tex`,
   Section 3, lines 318–328.
-- Four foundational properties of `V_ς` and `A_ς`: `MOGDM.tex`, `\label{lemma3.1}`
-  (`\label{property1_lemma3.1}`–`\label{property4_lemma3.1}`), lines 344–351.
+- Four foundational properties of `V_ς` and `A_ς`: `MOGDM.tex`, Lemma 3.1
+  (items 1–4), lines 344–351.
 - Derivative lower bounds on `A_ς'` for positive and negative arguments: `MOGDM.tex`, proof of
-  `\label{Lemma3.3}`, lines 620–625 and 646–648.
-- Concrete exponential shaping function: `MOGDM.tex`, Section 4, lines 1182–1187.
+  Theorem 3.3, lines 620–625 and 646–648.
+- Concrete exponential shaping function: `MOGDM.tex`, Section 4, Eq. (15), lines 1182–1187.
 
 ## Formalization Notes
 
 None in the results covered by this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22390
 
@@ -74,6 +74,7 @@ namespace Papers.arxiv_2507_22390
 /-- Conditions defining a continuously differentiable shaping function `V : ℝ → ℝ` with level
 parameter `ς ∈ (0, 1)`, shift threshold `τ > 0`, lower-bound factor `c ∈ (0, 1]`, and nonnegative
 right-slope factor `c' ≥ 0`. -/
+@[nolint defsWithUnderscore]
 def IsShapingFunction (V : ℝ → ℝ) (ς τ c c' : ℝ) : Prop :=
   0 < ς ∧ ς < 1 ∧ 0 < τ ∧ 0 < c ∧ c ≤ 1 ∧ 0 ≤ c' ∧
     ContDiff ℝ 1 V ∧
@@ -212,7 +213,7 @@ end IsShapingFunction
 /-! ### Auxiliary Product Function `auxA` -/
 
 /-- Auxiliary product function `A(y) = y * V(y)` associated with a shaping kernel `V`. -/
-def auxA (V : ℝ → ℝ) (y : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def auxA (V : ℝ → ℝ) (y : ℝ) : ℝ :=
   y * V y
 
 /-- Explicit unfolding of `auxA`. -/
@@ -458,6 +459,7 @@ end IsShapingFunction
 /-! ### Concrete Exponential Shaping Function (`0 < c < 1`) -/
 
 /-- Base ratio `ς * (1 - c) / (1 - c * ς)` appearing in the exponential shaping function. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def expShapingBase (c ς : ℝ) : ℝ :=
   ς * (1 - c) / (1 - c * ς)
 
@@ -473,6 +475,7 @@ theorem expShapingBase_apply (c ς : ℝ) :
   rfl
 
 /-- Exponential shaping function `V(y) = ς * ((1 - c) * (expShapingBase c ς) ^ (y / τ) + c)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def expShaping (c τ ς y : ℝ) : ℝ :=
   ς * ((1 - c) * (expShapingBase c ς) ^ (y / τ) + c)
 
@@ -488,6 +491,7 @@ theorem expShaping_apply (c τ ς y : ℝ) :
   rfl
 
 /-- Right-derivative slope constant `-(1 - c) * log (expShapingBase c ς) / τ` for `expShaping`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def expShapingCPrime (c τ ς : ℝ) : ℝ :=
   -(1 - c) * Real.log (expShapingBase c ς) / τ
 
@@ -680,6 +684,7 @@ theorem exists_varsigma_expShaping_mul_lt {c τ ε : ℝ}
 
 /-- Piecewise quadratic-flat shaping function `V(y) = ς + (1 - ς) * (y / τ) ^ 2` for `y < 0` and
 `V(y) = ς` for `y ≥ 0`, realizing the `c = 1`, `c' = 0` regime. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def flatRightShaping (τ ς y : ℝ) : ℝ :=
   if y < 0 then ς + (1 - ς) * (y / τ) ^ 2 else ς
 

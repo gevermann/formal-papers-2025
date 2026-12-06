@@ -190,7 +190,7 @@ theorem isHalfLineVolterraResolvent_hawkesResolvent (hbdd : ∃ B, ∀ t x, f (t
   rw [hawkesResolvent_def]
   exact isHalfLineVolterraResolvent_halfLineResolvent_of_bdd (measurable_hawkesMeanKernel hf)
     (fun t _ ↦ hawkesMeanKernel_nonneg Q hf₀ t) hFi hFlt
-    ⟨max B 0, fun t _ ↦ hawkesMeanKernel_le_of_bdd (le_max_right B 0)
+    ⟨max B 0, fun t _ ↦ hawkesMeanKernel_le_of_bdd hf hf₀ (le_max_right B 0)
       (fun s x ↦ (hB s x).trans (le_max_left B 0)) t⟩
 
 /-- For a bounded nonnegative subcritical marked Hawkes kernel, `hawkesNegResolvent Q f` satisfies
@@ -217,7 +217,7 @@ theorem hawkesResolvent_le_of_bdd {B : ℝ} (hB : ∀ t x, f (t, x) ≤ B) (t : 
   rw [hawkesResolvent_eq_halfLineResolvent]
   exact halfLineResolvent_le_of_bdd (measurable_hawkesMeanKernel hf)
     (fun s _ ↦ hawkesMeanKernel_nonneg Q hf₀ s) hFi hFlt
-    (fun s _ ↦ hawkesMeanKernel_le_of_bdd hB₀ hB s) t
+    (fun s _ ↦ hawkesMeanKernel_le_of_bdd hf hf₀ hB₀ hB s) t
 
 /-- Pointwise summability and Neumann-series evaluation
 $\sum_{n = 0}^\infty F_{n + 1}(t) = R(t)$ for all $t \in \mathbb{R}$. -/
@@ -230,7 +230,7 @@ theorem hasSum_hawkesKernelIter (hbdd : ∃ B, ∀ t x, f (t, x) ≤ B) (t : ℝ
     rw [hawkesResolvent_eq_halfLineResolvent]
     exact hasSum_hawkesKernelIter_of_bdd (measurable_hawkesMeanKernel hf)
       (fun s _ ↦ hawkesMeanKernel_nonneg Q hf₀ s) hFi hFlt
-      (fun s _ ↦ hawkesMeanKernel_le_of_bdd (le_max_right B 0)
+      (fun s _ ↦ hawkesMeanKernel_le_of_bdd hf hf₀ (le_max_right B 0)
         (fun u x ↦ (hB u x).trans (le_max_left B 0)) s) (not_lt.mp ht)
 
 /-- Pointwise Neumann-series identity $R(t) = \sum_{n = 0}^\infty F_{n + 1}(t)$. -/
@@ -551,42 +551,67 @@ theorem setIntegral_Icc_setIntegral_Icc_sub_eq {R : ℝ → ℝ} {t : ℝ}
       Real.volume_Icc, sub_zero, ENNReal.toReal_ofReal hs.1]
   rw [hconv1]
 
+private lemma aestronglyMeasurable_Icc_comp_sub_left {g : ℝ → ℝ} {t : ℝ}
+    (hg : AEStronglyMeasurable g (volume.restrict (Icc 0 t))) :
+    AEStronglyMeasurable (fun s ↦ g (t - s)) (volume.restrict (Icc 0 t)) := by
+  have hi : AEStronglyMeasurable (fun s ↦ (Icc 0 t).indicator g (t - s)) volume := by
+    have hm : AEStronglyMeasurable ((Icc 0 t).indicator g) volume :=
+      (aestronglyMeasurable_indicator_iff measurableSet_Icc).mpr hg
+    exact hm.comp_quasiMeasurePreserving
+      ((Measure.measurePreserving_sub_left volume t).quasiMeasurePreserving)
+  refine (aestronglyMeasurable_indicator_iff measurableSet_Icc).mp
+    (hi.congr (Eventually.of_forall fun s ↦ ?_))
+  by_cases hs : s ∈ Icc 0 t
+  · have hts : t - s ∈ Icc 0 t := ⟨sub_nonneg.mpr hs.2, sub_le_self t hs.1⟩
+    simp [indicator_of_mem hs, indicator_of_mem hts]
+  · have hts : t - s ∉ Icc 0 t := fun h ↦ hs ⟨by linarith [h.2], by linarith [h.1]⟩
+    simp [indicator_of_notMem hs, indicator_of_notMem hts]
+
 /-- Uniform supremum bound $|u(t)| \le (1 + \int_0^\infty R)\,M$ for $u(t) = J(t) + (R * J)(t)$
-when $R \ge 0$ is integrable on $[0, \infty)$ and $|J| \le M$ on $[0, t]$. -/
+when $R \ge 0$ is integrable on $[0, \infty)$, $J$ is strongly measurable on $[0, t]$, and
+$|J| \le M$ on $[0, t]$. -/
 theorem abs_add_halfLineConv_le {R J : ℝ → ℝ} {t M : ℝ} (ht : 0 ≤ t)
     (hR₀ : ∀ s ≥ 0, 0 ≤ R s) (hRi : IntegrableOn R (Ici 0)) (hM : 0 ≤ M)
+    (hJm : AEStronglyMeasurable J (volume.restrict (Icc 0 t)))
     (hJ : ∀ s ∈ Icc 0 t, |J s| ≤ M) :
     |J t + halfLineConv R J t| ≤ (1 + ∫ s in Ici 0, R s) * M := by
   have hJt : |J t| ≤ M := hJ t ⟨ht, le_rfl⟩
   have hconv_le : |halfLineConv R J t| ≤ (∫ s in Ici 0, R s) * M := by
     rw [halfLineConv_apply]
-    by_cases hi : IntegrableOn (fun y ↦ R y * J (t - y)) (Icc 0 t)
-    · have hR_t : IntegrableOn R (Icc 0 t) := hRi.mono_set Icc_subset_Ici_self
-      calc
-        |∫ y in Icc 0 t, R y * J (t - y)|
-            ≤ ∫ y in Icc 0 t, |R y * J (t - y)| := abs_integral_le_integral_abs
-        _ ≤ ∫ y in Icc 0 t, R y * M :=
-              setIntegral_mono_on hi.norm (hR_t.mul_const M) measurableSet_Icc fun y hy ↦ by
-                rw [abs_mul, abs_of_nonneg (hR₀ y hy.1)]
-                exact mul_le_mul_of_nonneg_left
-                  (hJ (t - y) ⟨sub_nonneg.mpr hy.2, sub_le_self t hy.1⟩) (hR₀ y hy.1)
-        _ = (∫ y in Icc 0 t, R y) * M := integral_mul_const M R
-        _ ≤ (∫ s in Ici 0, R s) * M :=
-              mul_le_mul_of_nonneg_right
-                (setIntegral_mono_set hRi (ae_restrict_of_forall_mem measurableSet_Ici hR₀)
-                  (Eventually.of_forall Icc_subset_Ici_self)) hM
-    · rw [integral_undef hi, abs_zero]
-      exact mul_nonneg (setIntegral_nonneg measurableSet_Ici hR₀) hM
+    have hR_t : IntegrableOn R (Icc 0 t) := hRi.mono_set Icc_subset_Ici_self
+    have hJ_sub : AEStronglyMeasurable (fun y ↦ J (t - y)) (volume.restrict (Icc 0 t)) :=
+      aestronglyMeasurable_Icc_comp_sub_left hJm
+    have hi : IntegrableOn (fun y ↦ R y * J (t - y)) (Icc 0 t) :=
+      (hR_t.mul_const M).mono' (hR_t.aestronglyMeasurable.mul hJ_sub)
+        ((ae_restrict_mem measurableSet_Icc).mono fun y hy ↦ by
+          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hR₀ y hy.1)]
+          exact mul_le_mul_of_nonneg_left
+            (hJ (t - y) ⟨sub_nonneg.mpr hy.2, sub_le_self t hy.1⟩) (hR₀ y hy.1))
+    calc
+      |∫ y in Icc 0 t, R y * J (t - y)|
+          ≤ ∫ y in Icc 0 t, |R y * J (t - y)| := abs_integral_le_integral_abs
+      _ ≤ ∫ y in Icc 0 t, R y * M :=
+            setIntegral_mono_on hi.norm (hR_t.mul_const M) measurableSet_Icc fun y hy ↦ by
+              rw [abs_mul, abs_of_nonneg (hR₀ y hy.1)]
+              exact mul_le_mul_of_nonneg_left
+                (hJ (t - y) ⟨sub_nonneg.mpr hy.2, sub_le_self t hy.1⟩) (hR₀ y hy.1)
+      _ = (∫ y in Icc 0 t, R y) * M := integral_mul_const M R
+      _ ≤ (∫ s in Ici 0, R s) * M :=
+            mul_le_mul_of_nonneg_right
+              (setIntegral_mono_set hRi (ae_restrict_of_forall_mem measurableSet_Ici hR₀)
+                (Eventually.of_forall Icc_subset_Ici_self)) hM
   calc
     |J t + halfLineConv R J t| ≤ |J t| + |halfLineConv R J t| := abs_add_le _ _
     _ ≤ M + (∫ s in Ici 0, R s) * M := add_le_add hJt hconv_le
     _ = (1 + ∫ s in Ici 0, R s) * M := by ring
 
 /-- Cauchy–Schwarz renewal $L^2$ inequality: if $u(T) = J(T) + (R * J)(T)$ with $R \ge 0$
-integrable on $[0, \infty)$ and $s \mapsto R(T - s)\,J(s)^2$ integrable on $[0, T]$, then
+integrable on $[0, \infty)$, $J$ strongly measurable on $[0, T]$, and
+$s \mapsto R(T - s)\,J(s)^2$ integrable on $[0, T]$, then
 $u(T)^2 \le 2\,J(T)^2 + 2\,\|R\|_{L^1([0, \infty))} \int_{[0, T]} R(T - s)\,J(s)^2\,ds$. -/
 theorem sq_add_halfLineConv_le {R u J : ℝ → ℝ} {T : ℝ}
     (hR₀ : ∀ s ≥ 0, 0 ≤ R s) (hRi : IntegrableOn R (Ici 0))
+    (hJm : AEStronglyMeasurable J (volume.restrict (Icc 0 T)))
     (hRJ2 : IntegrableOn (fun s ↦ R (T - s) * (J s) ^ 2) (Icc 0 T))
     (hu : u T = J T + halfLineConv R J T) :
     (u T) ^ 2 ≤
@@ -600,55 +625,59 @@ theorem sq_add_halfLineConv_le {R u J : ℝ → ℝ} {T : ℝ}
   set C : ℝ := ∫ s in Icc 0 T, R (T - s) * (J s) ^ 2
   have hC₀ : 0 ≤ C := setIntegral_nonneg measurableSet_Icc fun s hs ↦
     mul_nonneg (hR₀ (T - s) (sub_nonneg.mpr hs.2)) (sq_nonneg (J s))
-  have hRI : 0 ≤ ∫ s in Ici 0, R s := setIntegral_nonneg measurableSet_Ici hR₀
-  by_cases hRJ1 : IntegrableOn (fun s ↦ J s * R (T - s)) (Icc 0 T)
-  · have hR_sub : IntegrableOn (fun s ↦ R (T - s)) (Icc 0 T) :=
-      integrableOn_Icc_comp_sub_left (hRi.mono_set Icc_subset_Ici_self)
-    set A : ℝ := ∫ s in Icc 0 T, R (T - s)
-    set B : ℝ := ∫ s in Icc 0 T, J s * R (T - s)
-    have hA₀ : 0 ≤ A := setIntegral_nonneg measurableSet_Icc fun s hs ↦
-      hR₀ (T - s) (sub_nonneg.mpr hs.2)
-    have hA_le : A ≤ ∫ s in Ici 0, R s := by
-      dsimp only [A]
-      rw [setIntegral_Icc_reflect_self]
-      exact setIntegral_mono_set hRi (ae_restrict_of_forall_mem measurableSet_Ici hR₀)
-        (Eventually.of_forall Icc_subset_Ici_self)
-    have hB_sq : B ^ 2 ≤ A * C := by
-      rcases hA₀.eq_or_lt with hA_eq | hA_pos
-      · have hae_zero : ∀ᵐ s ∂(volume.restrict (Icc 0 T)), R (T - s) = 0 :=
-          (integral_eq_zero_iff_of_nonneg_ae
-            (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦
-              hR₀ (T - s) (sub_nonneg.mpr hs.2)) hR_sub).mp hA_eq.symm
-        have hB_zero : B = 0 := by
-          dsimp only [B]
-          refine integral_eq_zero_of_ae ?_
-          filter_upwards [hae_zero] with s hs
-          simp [hs]
-        rw [hB_zero, ← hA_eq]
-        norm_num
-      · let f1 : ℝ → ℝ := fun s ↦ A ^ 2 * (R (T - s) * (J s) ^ 2)
-        let f2 : ℝ → ℝ := fun s ↦ (2 * A * B) * (J s * R (T - s))
-        let f3 : ℝ → ℝ := fun s ↦ B ^ 2 * R (T - s)
-        have hf1 : IntegrableOn f1 (Icc 0 T) := hRJ2.const_mul (A ^ 2)
-        have hf2 : IntegrableOn f2 (Icc 0 T) := hRJ1.const_mul (2 * A * B)
-        have hf3 : IntegrableOn f3 (Icc 0 T) := hR_sub.const_mul (B ^ 2)
-        have hq_nn : 0 ≤ ∫ s in Icc 0 T, ((f1 - f2) s + f3 s) := by
-          refine setIntegral_nonneg measurableSet_Icc fun s hs ↦ ?_
-          have heq : (f1 - f2) s + f3 s = R (T - s) * (A * J s - B) ^ 2 := by
-            dsimp only [f1, f2, f3, Pi.sub_apply]; ring
-          rw [heq]
-          exact mul_nonneg (hR₀ (T - s) (sub_nonneg.mpr hs.2)) (sq_nonneg _)
-        rw [integral_add (hf1.sub hf2) hf3] at hq_nn
-        dsimp only [Pi.sub_apply] at hq_nn
-        rw [integral_sub hf1 hf2] at hq_nn
-        dsimp only [f1, f2, f3] at hq_nn
-        rw [integral_const_mul, integral_const_mul, integral_const_mul] at hq_nn
-        have hprod : 0 ≤ A * (A * C - B ^ 2) := by linarith
-        have hsub_nn : 0 ≤ A * C - B ^ 2 := nonneg_of_mul_nonneg_right hprod hA_pos
-        linarith
-    exact hB_sq.trans (mul_le_mul_of_nonneg_right hA_le hC₀)
-  · rw [integral_undef hRJ1, zero_pow two_ne_zero]
-    exact mul_nonneg hRI hC₀
+  have hR_sub : IntegrableOn (fun s ↦ R (T - s)) (Icc 0 T) :=
+    integrableOn_Icc_comp_sub_left (hRi.mono_set Icc_subset_Ici_self)
+  have hRJ1 : IntegrableOn (fun s ↦ J s * R (T - s)) (Icc 0 T) := by
+    refine ((hR_sub.add hRJ2).const_mul (1 / 2 : ℝ)).mono'
+      (hJm.mul hR_sub.aestronglyMeasurable) ((ae_restrict_mem measurableSet_Icc).mono fun s hs ↦ ?_)
+    have hRnn : 0 ≤ R (T - s) := hR₀ (T - s) (sub_nonneg.mpr hs.2)
+    have h2 : 2 * |J s| ≤ 1 + (J s) ^ 2 := by nlinarith [sq_nonneg (|J s| - 1), sq_abs (J s)]
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hRnn]
+    dsimp only [Pi.add_apply]
+    nlinarith
+  set A : ℝ := ∫ s in Icc 0 T, R (T - s)
+  set B : ℝ := ∫ s in Icc 0 T, J s * R (T - s)
+  have hA₀ : 0 ≤ A := setIntegral_nonneg measurableSet_Icc fun s hs ↦
+    hR₀ (T - s) (sub_nonneg.mpr hs.2)
+  have hA_le : A ≤ ∫ s in Ici 0, R s := by
+    dsimp only [A]
+    rw [setIntegral_Icc_reflect_self]
+    exact setIntegral_mono_set hRi (ae_restrict_of_forall_mem measurableSet_Ici hR₀)
+      (Eventually.of_forall Icc_subset_Ici_self)
+  have hB_sq : B ^ 2 ≤ A * C := by
+    rcases hA₀.eq_or_lt with hA_eq | hA_pos
+    · have hae_zero : ∀ᵐ s ∂(volume.restrict (Icc 0 T)), R (T - s) = 0 :=
+        (integral_eq_zero_iff_of_nonneg_ae
+          (ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦
+            hR₀ (T - s) (sub_nonneg.mpr hs.2)) hR_sub).mp hA_eq.symm
+      have hB_zero : B = 0 := by
+        dsimp only [B]
+        refine integral_eq_zero_of_ae ?_
+        filter_upwards [hae_zero] with s hs
+        simp [hs]
+      rw [hB_zero, ← hA_eq]
+      norm_num
+    · let f1 : ℝ → ℝ := fun s ↦ A ^ 2 * (R (T - s) * (J s) ^ 2)
+      let f2 : ℝ → ℝ := fun s ↦ (2 * A * B) * (J s * R (T - s))
+      let f3 : ℝ → ℝ := fun s ↦ B ^ 2 * R (T - s)
+      have hf1 : IntegrableOn f1 (Icc 0 T) := hRJ2.const_mul (A ^ 2)
+      have hf2 : IntegrableOn f2 (Icc 0 T) := hRJ1.const_mul (2 * A * B)
+      have hf3 : IntegrableOn f3 (Icc 0 T) := hR_sub.const_mul (B ^ 2)
+      have hq_nn : 0 ≤ ∫ s in Icc 0 T, ((f1 - f2) s + f3 s) := by
+        refine setIntegral_nonneg measurableSet_Icc fun s hs ↦ ?_
+        have heq : (f1 - f2) s + f3 s = R (T - s) * (A * J s - B) ^ 2 := by
+          dsimp only [f1, f2, f3, Pi.sub_apply]; ring
+        rw [heq]
+        exact mul_nonneg (hR₀ (T - s) (sub_nonneg.mpr hs.2)) (sq_nonneg _)
+      rw [integral_add (hf1.sub hf2) hf3] at hq_nn
+      dsimp only [Pi.sub_apply] at hq_nn
+      rw [integral_sub hf1 hf2] at hq_nn
+      dsimp only [f1, f2, f3] at hq_nn
+      rw [integral_const_mul, integral_const_mul, integral_const_mul] at hq_nn
+      have hprod : 0 ≤ A * (A * C - B ^ 2) := by linarith
+      have hsub_nn : 0 ≤ A * C - B ^ 2 := nonneg_of_mul_nonneg_right hprod hA_pos
+      linarith
+  exact hB_sq.trans (mul_le_mul_of_nonneg_right hA_le hC₀)
 
 end VolterraRenewal
 

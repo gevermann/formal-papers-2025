@@ -56,7 +56,7 @@ Generalized Contractions in $b$-Suprametric Spaces* (`arXiv:2506.11205v1`), Sect
 ## Source correspondence
 
 - `manuscript.tex` (`arXiv:2506.11205v1`), Section 1.1:
-  - Definition 1 (`\label{metrics}`, lines 161--196): `BMetric.IsSemiMetric`, `BMetric.IsBMetric`,
+  - Definition 1 (lines 161--196): `BMetric.IsSemiMetric`, `BMetric.IsBMetric`,
     `BMetric.IsStrongBMetric`, `BMetric.IsBSuprametric`, `BMetric.IsSuprametric`,
     `BMetric.IsStrongBSuprametric`, `BMetric.IsInterpolativeMetric`, `BMetric.ConvergesTo`,
     `BMetric.IsCauchySeq`, `BMetric.IsComplete`, `BMetric.IsBoundedSet`,
@@ -65,11 +65,11 @@ Generalized Contractions in $b$-Suprametric Spaces* (`arXiv:2506.11205v1`), Sect
   - Definition 2 (lines 197--205): `BMetric.picardOrbit`, `BMetric.HasBoundedOrbit`,
     `BMetric.HasBoundedOrbits`, `picardOrbit_zero_eq`, `picardOrbit_succ_eq`,
     `picardOrbit_bounded_iff`.
-  - Definition 3 (`\label{continuity}`, lines 206--216): `BMetric.IsSeqSeparatelyContinuous`,
+  - Definition 3 (lines 206--216): `BMetric.IsSeqSeparatelyContinuous`,
     `BMetric.IsSeqJointlyContinuous`, `separatelyContinuous_iff`, `jointlyContinuous_iff`.
   - Definition 4 & properties (lines 218--227): `IsComparisonFunction`, `IsCComparisonFunction`,
     `isCComparisonFunction_iff_pos`, `theta1_apply_lt_self`, `theta2_subset_theta1`.
-  - Theorem 1 (`\label{berzic-matko}`, lines 229--235): `theorem1_berzig_matkowski`.
+  - Theorem 1 (lines 229--235): `theorem1_berzig_matkowski`.
 -/
 
 public section
@@ -200,7 +200,7 @@ section BerzigTheorem
 
 variable {X : Type*}
 
-/-- **Theorem 1 (`\label{berzic-matko}`, Berzig, 2024)**: Let $(X, \Delta)$ be a nonempty complete
+/-- **Theorem 1 (Berzig, 2024)**: Let $(X, \Delta)$ be a nonempty complete
 $b$-suprametric space and let $T : X \to X$ satisfy $\Delta(Tx, Ty) \le \theta(\Delta(x, y))$ for
 all $x, y \in X$, where $\theta \in \Theta_1$. Then $T$ has a unique fixed point $\xi \in X$, and
 for every $x \in X$ the Picard sequence $\{T^n x\}_{n=0}^\infty$ converges to $\xi$. -/

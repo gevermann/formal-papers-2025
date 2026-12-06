@@ -3,18 +3,18 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junqing Cai, Guanghui Wang, Yun Wang,
    Zhiwei Zhang, "Ore-type condition for antidirected Hamilton cycles in oriented graphs",
-   arXiv:2511.11302, https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
+   arXiv:2511.11302 (v2), https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.Digraph.RobustCriteria
-public import PaperLib.Combinatorics.Digraph.RobustHamilton
-public import PaperLib.Combinatorics.Digraph.RobustSplitting
 public import Papers.arxiv_2511_11302.Defs
 
+import PaperLib.Combinatorics.Digraph.RobustCriteria
+import PaperLib.Combinatorics.Digraph.RobustHamilton
+import PaperLib.Combinatorics.Digraph.RobustSplitting
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -35,15 +35,15 @@ bridging the paper's Ore-type degree condition to robust out-expansion and degre
    every nonempty finite simple graph contains a nonempty induced subgraph of minimum degree at
    least the average half-degree `e(G) / |V(G)|`.
 3. **Ore-type condition implies linear minimum semidegree (`minSemidegree_ge_of_oreSum`,
-   Proposition 3.7)**: every `n`-vertex oriented graph with `σ_{+-}(D) ≥ (n + 3 γ n) / 2` satisfies
+   Proposition 3.6)**: every `n`-vertex oriented graph with `σ_{+-}(D) ≥ (n + 3 γ n) / 2` satisfies
    `δ^0(D) ≥ γ n`.
 4. **Expander case (`containsCopy_of_oreSum_of_isRobustOutExpander` and
-   `hasAntiDirectedHamiltonCycle_of_oreSum_of_isRobustOutExpander`, Lemma 3.8)**:
-   combines Proposition 3.7 with Taylor's theorem
+   `hasAntiDirectedHamiltonCycle_of_oreSum_of_isRobustOutExpander`, Lemma 3.7)**:
+   combines Proposition 3.6 with Taylor's theorem
    (`Digraph.exists_orientedCycle_copy_of_isRobustOutExpander`).
 5. **Edge-density to vertex-degree discrepancy lemmas (`card_outDegreeIn_le_of_arcCountBetween_ge`,
    `card_inDegreeIn_le_of_arcCountBetween_ge`, `card_outDegreeIn_ge_of_arcCountBetween_le`,
-   `card_inDegreeIn_ge_of_arcCountBetween_le`, Lemma 3.9)**.
+   `card_inDegreeIn_ge_of_arcCountBetween_le`, Lemma 3.8)**.
 
 ## Main declarations
 
@@ -75,7 +75,7 @@ bridging the paper's Ore-type degree condition to robust out-expansion and degre
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -495,11 +495,11 @@ theorem exists_subgraph_minDegree_ge_avg {V : Type*} [Fintype V] [Nonempty V]
 
 end SubgraphMinDegree
 
-/-! ### Section 3: Ore-Type Condition Implies Linear Semidegree (Proposition 3.7) -/
+/-! ### Section 3: Ore-Type Condition Implies Linear Semidegree (Proposition 3.6) -/
 
 section OreSemidegree
 
-/-- **Ore-type condition implies linear minimum semidegree (Proposition 3.7)**: if `D` is a
+/-- **Ore-type condition implies linear minimum semidegree (Proposition 3.6)**: if `D` is a
 finite oriented graph on `n` vertices with
 `σ_{+-}(D) ≥ (n + 3 γ n) / 2`, then `δ^0(D) ≥ γ n`. -/
 theorem minSemidegree_ge_of_oreSum {V : Type*} [Fintype V] {D : Digraph V}
@@ -626,7 +626,7 @@ theorem minSemidegree_ge_of_oreSum {V : Type*} [Fintype V] {D : Digraph V}
 
 end OreSemidegree
 
-/-! ### Section 4: Expander Case (Lemma 3.8) -/
+/-! ### Section 4: Expander Case (Lemma 3.7) -/
 
 section ExpanderCase
 
@@ -674,13 +674,13 @@ theorem hasAntiDirectedHamiltonCycle_of_oreSum_of_isRobustOutExpander.{u} {γ : 
 
 end ExpanderCase
 
-/-! ### Section 5: Discrepancy Lemmas (Lemma 3.9) -/
+/-! ### Section 5: Discrepancy Lemmas (Lemma 3.8) -/
 
 section Discrepancy
 
 variable {V : Type*}
 
-/-- **Discrepancy lemma (i), out-degrees (Lemma 3.9 (i))**:
+/-- **Discrepancy lemma (i), out-degrees (Lemma 3.8 (i))**:
 if `e(X, Y) ≥ |X| * |Y| - c * n ^ 2` with `0 < r` and `0 < n`, then at most `(c / r) * n` vertices
 `x ∈ X` have `d^+(x, Y) ≤ |Y| - r * n`. -/
 theorem card_outDegreeIn_le_of_arcCountBetween_ge [Fintype V] (D : Digraph V)
@@ -712,7 +712,7 @@ theorem card_outDegreeIn_le_of_arcCountBetween_ge [Fintype V] (D : Digraph V)
   rw [div_mul_eq_mul_div, le_div_iff₀ hr]
   nlinarith
 
-/-- **Discrepancy lemma (i), in-degrees (Lemma 3.9 (i))**:
+/-- **Discrepancy lemma (i), in-degrees (Lemma 3.8 (i))**:
 if `e(X, Y) ≥ |X| * |Y| - c * n ^ 2` with `0 < r` and `0 < n`, then at most `(c / r) * n` vertices
 `y ∈ Y` have `d^-(y, X) ≤ |X| - r * n`. -/
 theorem card_inDegreeIn_le_of_arcCountBetween_ge [Fintype V] (D : Digraph V)
@@ -726,7 +726,7 @@ theorem card_inDegreeIn_le_of_arcCountBetween_ge [Fintype V] (D : Digraph V)
     rw [D.arcCountBetween_reverse]; linarith
   simpa using card_outDegreeIn_le_of_arcCountBetween_ge D.reverse Y X hr hn he'
 
-/-- **Discrepancy lemma (ii), out-degrees (Lemma 3.9 (ii))**:
+/-- **Discrepancy lemma (ii), out-degrees (Lemma 3.8 (ii))**:
 if `e(X, Y) ≤ c * n ^ 2` with `0 < r` and `0 < n`, then at most `(c / r) * n` vertices
 `x ∈ X` have `d^+(x, Y) ≥ r * n`. -/
 theorem card_outDegreeIn_ge_of_arcCountBetween_le [Fintype V] (D : Digraph V)
@@ -750,7 +750,7 @@ theorem card_outDegreeIn_ge_of_arcCountBetween_le [Fintype V] (D : Digraph V)
   rw [div_mul_eq_mul_div, le_div_iff₀ hr]
   nlinarith
 
-/-- **Discrepancy lemma (ii), in-degrees (Lemma 3.9 (ii))**:
+/-- **Discrepancy lemma (ii), in-degrees (Lemma 3.8 (ii))**:
 if `e(X, Y) ≤ c * n ^ 2` with `0 < r` and `0 < n`, then at most `(c / r) * n` vertices
 `y ∈ Y` have `d^-(y, X) ≥ r * n`. -/
 theorem card_inDegreeIn_ge_of_arcCountBetween_le [Fintype V] (D : Digraph V)

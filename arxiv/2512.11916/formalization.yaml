@@ -44,14 +44,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Theorem 4 is refuted both as an existential statement and for the paper's iterated stereographic algorithm (`stereoReduce`), and paired with a sharp affine-subspace repair; for Theorem 5, the proof's iterated inverse-stereographic algorithm (`stereoIncrease`) is refuted for discrete Euclidean angles (paired with a conformal repair), while the bare existential statement is proved via isometric zero-padding (`exists_polynomialTime_anglePreserving_increase`). See README.md (Formalization Notes)."
+  divergences: "Theorem 4 is refuted both as an existential statement and for the paper's iterated stereographic algorithm (`stereoReduce`), and paired with a sharp affine-subspace repair; for Theorem 5, the proof's iterated inverse-stereographic algorithm (`stereoIncrease`) is refuted for discrete Euclidean angles (paired with a conformal repair), while the existential statement is proved via isometric zero-padding with an explicit polynomial-time and operation-count witness (`exists_polynomialTime_anglePreserving_increase`). See README.md (Formalization Notes)."
 
 review:
   status: "agent-reviewed"

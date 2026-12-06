@@ -97,7 +97,7 @@ B_{2,q}$
     `betaQ_eq_deriv_jacksonIntegralOn_sub_one_div`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_20384
 
@@ -208,6 +208,7 @@ end ClassicalBernoulli
 section Proposition1
 
 /-- The subspace $E_n = \{P \in \mathbb{R}_{n+1}[X] \mid P(1 / (1 - q)) = 0\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftRootSubspace (q : ℝ) (n : ℕ) : Submodule ℝ ℝ[X] :=
   Polynomial.degreeLE ℝ ↑(n + 1) ⊓
     LinearMap.ker (Polynomial.aeval (1 / (1 - q)) : ℝ[X] →ₐ[ℝ] ℝ).toLinearMap
@@ -261,6 +262,7 @@ lemma comp_q_mul_X_add_one_sub_mem_degreeLE {q : ℝ} (hq1 : q ≠ 1) (n : ℕ)
 
 /-- The $\mathbb{R}$-linear map $\varphi_n : \mathbb{R}_n[X] \to E_n$ sending $P$ to
 $Q(q X + 1) - Q(X)$ where $Q$ is the polynomial $q$-antiderivative of $P$. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacksonShiftMap {q : ℝ} (hq1 : q ≠ 1) (n : ℕ) :
     Polynomial.degreeLE ℝ ↑n →ₗ[ℝ] shiftRootSubspace q n where
   toFun P :=
@@ -389,6 +391,7 @@ theorem finrank_shiftRootSubspace (q : ℝ) (n : ℕ) :
 
 /-- Linear isomorphism $\varphi_n : \mathbb{R}_n[X] \xrightarrow{\sim} E_n$ for $q > 0$,
 $q \ne 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacksonShiftEquiv (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1) (n : ℕ) :
     Polynomial.degreeLE ℝ ↑n ≃ₗ[ℝ] shiftRootSubspace q n :=
   have : FiniteDimensional ℝ (Polynomial.degreeLE ℝ ↑n) := by
@@ -400,7 +403,7 @@ noncomputable def jacksonShiftEquiv (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1) (n :
 @[simp, grind =]
 theorem jacksonShiftEquiv_apply {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (n : ℕ)
     (P : Polynomial.degreeLE ℝ ↑n) :
-    jacksonShiftEquiv q hq0 hq1 n P = jacksonShiftMap hq1 n P :=
+    jacksonShiftEquiv q hq0 hq1 n P = jacksonShiftMap hq1 n P := by
   rfl
 
 private lemma comp_q_mul_X_add_one_sub_natDegree {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1)
@@ -557,6 +560,7 @@ theorem existsUnique_qBernoulliPoly {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (n :
 /-- The $n$-th $q$-Bernoulli polynomial $B_{n,q}(X) \in \mathbb{R}[X]$ for $q > 0$, $q \ne 1$,
 defined as the unique preimage of $(q - 1) X^{n + 1} + X^n$ under `jacksonShiftEquiv` (and `0`
 otherwise). -/
+@[nolint defsWithUnderscore]
 noncomputable def qBernoulliPoly (q : ℝ) (n : ℕ) : ℝ[X] :=
   if hq : 0 < q ∧ q ≠ 1 then
     ((jacksonShiftEquiv q hq.1 hq.2 n).symm
@@ -706,19 +710,23 @@ theorem leadingCoeff_qBernoulliPoly {q : ℝ} (hq0 : 0 < q) (hq1 : q ≠ 1) (n :
   exact mul_right_cancel₀ hq1' (by simpa using hcoeff_eq)
 
 /-- The $n$-th $q$-Bernoulli number $B_{n,q} := B_{n,q}(0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def qBernoulliNum (q : ℝ) (n : ℕ) : ℝ := (qBernoulliPoly q n).eval 0
 
 /-- Unfolding of `qBernoulliNum`. -/
-theorem qBernoulliNum_def (q : ℝ) (n : ℕ) : qBernoulliNum q n = (qBernoulliPoly q n).eval 0 := rfl
+theorem qBernoulliNum_def (q : ℝ) (n : ℕ) : qBernoulliNum q n = (qBernoulliPoly q n).eval 0 := by
+  rfl
 
 /-- The polynomial $q$-antiderivative $F_{n,q}(X) = \int_0^X B_{n,q}(t)\,d_q t$ satisfying
 $F_{n,q}(0) = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def qBernoulliAntideriv (q : ℝ) (n : ℕ) : ℝ[X] :=
   polyQAntideriv q (qBernoulliPoly q n)
 
 /-- Unfolding of `qBernoulliAntideriv`. -/
 theorem qBernoulliAntideriv_def (q : ℝ) (n : ℕ) :
-    qBernoulliAntideriv q n = polyQAntideriv q (qBernoulliPoly q n) := rfl
+    qBernoulliAntideriv q n = polyQAntideriv q (qBernoulliPoly q n) := by
+  rfl
 
 /-- Vanishing of $F_{n,q}$ at $0$. -/
 @[simp, grind =]

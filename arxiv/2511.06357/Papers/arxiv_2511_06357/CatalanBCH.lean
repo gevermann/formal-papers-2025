@@ -11,6 +11,7 @@ module
 
 public import Papers.arxiv_2511_06357.Defs
 public import Mathlib.Combinatorics.Enumerative.Catalan.Tree
+public import Mathlib.Analysis.RCLike.Basic
 
 import Mathlib.Topology.Algebra.InfiniteSum.Module
 import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -18,9 +19,9 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Catalan Majorization and Convergence of the Non-Associative BCH Series
 
-Formalization of Section 3.1 (`\label{sec:convergence}`, Lemma 3.1, Theorem 3.2, Figure 1,
-Corollary 3.4, and Figure 2) of Nassim Athmouni, *Explicit Baker–Campbell–Hausdorff Radii in
-Special Banach–Malcev Algebras of Shifts* (`arXiv:2511.06357v1`), under standard Lean axioms:
+Formalization of Section 3.1 (Lemma 3.1, Theorem 3.2, Figure 1, Corollary 3.4, and Figure 2) of
+Nassim Athmouni, *Explicit Baker–Campbell–Hausdorff Radii in Special Banach–Malcev Algebras of
+Shifts* (`arXiv:2511.06357v1`), under standard Lean axioms:
 
 1. **Binary tree commutators and Lemma 3.1**: leaf labelings
    `Fin t.numLeaves → Bool` on `BinaryTree Unit`, iterated operation/commutator evaluation
@@ -32,7 +33,8 @@ Special Banach–Malcev Algebras of Shifts* (`arXiv:2511.06357v1`), under standa
    summability at `|r| = 1 / 4` vs. divergence for `r > 1 / 4`, homogeneous BCH components
    `bchHomogeneous`, truncated polynomial integrators `bchTrunc`, full BCH sum `bchSeries`,
    Step 2 bound `‖bchHomogeneous α x y n‖ ≤ K * catalan (n - 1) * B ^ (n - 1) * (‖x‖ + ‖y‖) ^ n`,
-   absolute convergence for `B * (‖x‖ + ‖y‖) < 1 / (4 * K)` and on closed sub-diamonds,
+   absolute convergence for `B * (‖x‖ + ‖y‖) < 1 / (4 * K)` and on closed sub-diamonds (including
+   over `ℂ`, `tendsto_bchTrunc_bchSeries_complex` and `map_bchSeries_of_malcevHom_of_rclike`),
    compatibility with continuous `MalcevHom` embeddings into `AltMalcev A`, and repaired
    Corollary 3.4 (`‖x‖, ‖y‖ < ρ / 2`) + inscribed Euclidean ball (`‖x‖^2 + ‖y‖^2 < ρ^2 / 2`) +
    unhalved-box counterexample `exists_box_outside_bchDiamond`.
@@ -47,17 +49,18 @@ Special Banach–Malcev Algebras of Shifts* (`arXiv:2511.06357v1`), under standa
   `Papers.arxiv_2511_06357.bchSeries`, `Papers.arxiv_2511_06357.norm_bchHomogeneous_le`
 - `Papers.arxiv_2511_06357.summable_norm_bchHomogeneous`,
   `Papers.arxiv_2511_06357.summable_norm_bchHomogeneous_closedDiamond`,
-  `Papers.arxiv_2511_06357.map_bchSeries_of_malcevHom`
+  `Papers.arxiv_2511_06357.map_bchSeries_of_malcevHom`,
+  `Papers.arxiv_2511_06357.tendsto_bchTrunc_bchSeries_of_normedSpace`,
+  `Papers.arxiv_2511_06357.tendsto_bchTrunc_bchSeries_complex`,
+  `Papers.arxiv_2511_06357.map_bchSeries_of_malcevHom_of_rclike`
 - `Papers.arxiv_2511_06357.summable_bchHomogeneous_of_norm_lt_half_bchRadius`,
   `Papers.arxiv_2511_06357.summable_bchHomogeneous_of_sq_add_sq_lt`,
   `Papers.arxiv_2511_06357.exists_box_outside_bchDiamond`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2511.06357v1`), Section 3.1
-  (`\label{sec:convergence}`, lines 217–393): Lemma 3.1,
-  Theorem 3.2, Figure 1, Corollary 3.4,
-  and Figure 2.
+- `main.tex` (`arXiv:2511.06357v1`), Section 3.1 (lines 217–393): Lemma 3.1, Theorem 3.2,
+  Figure 1, Corollary 3.4, and Figure 2.
 
 ## Formalization Notes
 
@@ -84,10 +87,12 @@ namespace Papers.arxiv_2511_06357
 section BinaryTreeEstimates
 
 /-- Number of `x`-leaves (`false`) in a leaf labeling `w : Fin n → Bool`. -/
+@[nolint defsWithUnderscore]
 def countX {n : ℕ} (w : Fin n → Bool) : ℕ :=
   (Finset.univ.filter fun i : Fin n ↦ w i = false).card
 
 /-- Number of `y`-leaves (`true`) in a leaf labeling `w : Fin n → Bool`. -/
+@[nolint defsWithUnderscore]
 def countY {n : ℕ} (w : Fin n → Bool) : ℕ :=
   (Finset.univ.filter fun i : Fin n ↦ w i = true).card
 
@@ -114,6 +119,7 @@ theorem sum_pow_countX_mul_pow_countY (n : ℕ) (rx ry : ℝ) :
   simp [add_comm]
 
 /-- Unique leaf index `0` of `BinaryTree.nil`. -/
+@[nolint defsWithUnderscore]
 def nilLeafIdx : Fin (BinaryTree.nil (α := Unit)).numLeaves :=
   ⟨0, by decide⟩
 
@@ -126,6 +132,7 @@ theorem nilLeafIdx_def :
 theorem nilLeafIdx_val : nilLeafIdx.1 = 0 := by rfl
 
 /-- Left-subtree restriction of a leaf labeling on `BinaryTree.node () l r`. -/
+@[nolint defsWithUnderscore]
 def leftLabeling {l r : BinaryTree Unit}
     (w : Fin (BinaryTree.node () l r).numLeaves → Bool) : Fin l.numLeaves → Bool :=
   fun i ↦ w (Fin.castAdd r.numLeaves i)
@@ -142,6 +149,7 @@ theorem leftLabeling_apply {l r : BinaryTree Unit}
     leftLabeling w i = w (Fin.castAdd r.numLeaves i) := by rfl
 
 /-- Right-subtree restriction of a leaf labeling on `BinaryTree.node () l r`. -/
+@[nolint defsWithUnderscore]
 def rightLabeling {l r : BinaryTree Unit}
     (w : Fin (BinaryTree.node () l r).numLeaves → Bool) : Fin r.numLeaves → Bool :=
   fun j ↦ w (Fin.natAdd l.numLeaves j)
@@ -159,6 +167,7 @@ theorem rightLabeling_apply {l r : BinaryTree Unit}
 
 /-- Recursive evaluation of a binary operation `op : M → M → M` along a full binary tree
 `t : BinaryTree Unit` with `{x, y}` leaf labeling `w : Fin t.numLeaves → Bool`. -/
+@[nolint defsWithUnderscore]
 def evalTreeOp {M : Type*} (op : M → M → M) (x y : M) :
     (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → M
   | .nil, w => if w nilLeafIdx then y else x
@@ -180,6 +189,7 @@ theorem evalTreeOp_node {M : Type*} (op : M → M → M) (x y : M) (l r : Binary
 
 /-- Nested commutator `[x, y]_T` prescribed by a full binary tree `t : BinaryTree Unit` and leaf
 labeling `w : Fin t.numLeaves → Bool` (`main.tex:230–234`, `278–281`). -/
+@[nolint defsWithUnderscore]
 def evalTreeBracket {M : Type*} [Bracket M M] (x y : M)
     (t : BinaryTree Unit) (w : Fin t.numLeaves → Bool) : M :=
   evalTreeOp (fun u v ↦ ⁅u, v⁆) x y t w
@@ -197,7 +207,7 @@ theorem evalTreeBracket_node {M : Type*} [Bracket M M] (x y : M) (l r : BinaryTr
     evalTreeBracket x y (.node () l r) w =
       ⁅evalTreeBracket x y l (leftLabeling w), evalTreeBracket x y r (rightLabeling w)⁆ := by rfl
 
-/-- Figure 1 (`\label{fig:binary-trees}`, `main.tex:284–316`) left-comb trees on `n = 2, 3, 4`
+/-- Figure 1 (`main.tex:284–316`) left-comb trees on `n = 2, 3, 4`
 leaves evaluate to `⁅x, y⁆`, `⁅⁅x, y⁆, x⁆`, and `⁅⁅⁅x, y⁆, x⁆, y⁆`. -/
 theorem evalTreeBracket_fig1 {M : Type*} [Bracket M M] (x y : M) :
     let t2 : BinaryTree Unit := .node () .nil .nil
@@ -254,7 +264,7 @@ theorem norm_evalTreeBracket_le_monomial {𝔤 : Type*} [SeminormedAddCommGroup 
     ‖evalTreeBracket x y t w‖ ≤ B ^ t.numNodes * (‖x‖ ^ countX w * ‖y‖ ^ countY w) :=
   norm_evalTreeOp_le_monomial (fun u v ↦ ⁅u, v⁆) hB0 hB x y t w
 
-/-- **Lemma 3.1 (`\label{lem:tree-estimate}`, `main.tex:229–234`)**: for every full binary tree
+/-- **Lemma 3.1 (`main.tex:229–234`)**: for every full binary tree
 `t : BinaryTree Unit` with `n = t.numLeaves` leaves and `{x, y}` leaf labeling `w`,
 `‖evalTreeBracket x y t w‖ ≤ B ^ (t.numLeaves - 1) * (‖x‖ + ‖y‖) ^ t.numLeaves`. -/
 theorem norm_evalTreeBracket_le {𝔤 : Type*} [NormedAddCommGroup 𝔤] [Bracket 𝔤 𝔤]
@@ -443,6 +453,7 @@ section GeneralBCH
 /-- Homogeneous degree-`n` component `Z_n(x, y)` of the non-associative BCH expansion (`Z_0 = 0`,
 and for `n = k + 1 ≥ 1`, summing `α t w • evalTreeBracket x y t w` over all full binary trees
 `t ∈ BinaryTree.treesOfNumNodesEq k` and `{x, y}` leaf labelings `w`; `main.tex:274–281`). -/
+@[nolint defsWithUnderscore]
 def bchHomogeneous {𝔤 : Type*} [AddCommMonoid 𝔤] [Module ℝ 𝔤] [Bracket 𝔤 𝔤]
     (α : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → ℝ) (x y : 𝔤) : ℕ → 𝔤
   | 0 => 0
@@ -466,6 +477,7 @@ theorem bchHomogeneous_succ {𝔤 : Type*} [AddCommMonoid 𝔤] [Module ℝ 𝔤
 
 /-- Truncated non-associative BCH polynomial `BCH_N(x, y) = ∑_{n = 1}^N Z_n(x, y)`
 (`main.tex:835`). -/
+@[nolint defsWithUnderscore]
 def bchTrunc {𝔤 : Type*} [AddCommMonoid 𝔤] [Module ℝ 𝔤] [Bracket 𝔤 𝔤]
     (α : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → ℝ) (N : ℕ) (x y : 𝔤) : 𝔤 :=
   ∑ k ∈ Finset.range N, bchHomogeneous α x y (k + 1)
@@ -477,6 +489,7 @@ theorem bchTrunc_apply {𝔤 : Type*} [AddCommMonoid 𝔤] [Module ℝ 𝔤] [Br
     bchTrunc α N x y = ∑ k ∈ Finset.range N, bchHomogeneous α x y (k + 1) := by rfl
 
 /-- Infinite non-associative BCH series `BCH(x, y) = ∑' k, Z_{k + 1}(x, y)` (`main.tex:225`). -/
+@[nolint defsWithUnderscore]
 def bchSeries {𝔤 : Type*} [NormedAddCommGroup 𝔤] [NormedSpace ℝ 𝔤] [Bracket 𝔤 𝔤]
     (α : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → ℝ) (x y : 𝔤) : 𝔤 :=
   ∑' k : ℕ, bchHomogeneous α x y (k + 1)
@@ -523,7 +536,7 @@ theorem norm_bchHomogeneous_le {𝔤 : Type*} [SeminormedAddCommGroup 𝔤] [Nor
         rw [Finset.sum_const, BinaryTree.treesOfNumNodesEq_card_eq_catalan, nsmul_eq_mul]
         ring
 
-/-- **Theorem 3.2 (`\label{thm:general-BCH}`, `main.tex:256–266`)**: in any Banach space `𝔤`
+/-- **Theorem 3.2 (`main.tex:256–266`)**: in any Banach space `𝔤`
 with a continuous bracket `‖⁅u, v⁆‖ ≤ B * ‖u‖ * ‖v‖` and BCH coefficient bound `|α t w| ≤ K`
 (`1 ≤ K`), the BCH series converges absolutely in norm whenever `B * (‖x‖ + ‖y‖) < 1 / (4 * K)`. -/
 theorem summable_norm_bchHomogeneous {𝔤 : Type*} [NormedAddCommGroup 𝔤] [NormedSpace ℝ 𝔤]
@@ -579,6 +592,27 @@ theorem tendsto_bchTrunc_bchSeries {𝔤 : Type*} [NormedMalcevRing 𝔤] [Norme
     Tendsto (fun N : ℕ ↦ bchTrunc α N x y) atTop (𝓝 (bchSeries α x y)) :=
   (Summable.of_norm (summable_norm_bchHomogeneous hB hK hα hconv)).hasSum.tendsto_sum_nat
 
+/-- Banach-space convergence corollary of **Theorem 3.2** (applying to real, complex, or
+`[RCLike 𝕜]` Banach–Malcev algebras via scalar restriction, `main.tex:136, 256`). -/
+theorem tendsto_bchTrunc_bchSeries_of_normedSpace {𝔤 : Type*} [NormedAddCommGroup 𝔤]
+    [NormedSpace ℝ 𝔤] [Bracket 𝔤 𝔤] [CompleteSpace 𝔤] {B K : ℝ}
+    (hB : ∀ u v : 𝔤, ‖⁅u, v⁆‖ ≤ B * ‖u‖ * ‖v‖)
+    {α : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → ℝ}
+    (hK : 1 ≤ K) (hα : ∀ t w, |α t w| ≤ K) {x y : 𝔤}
+    (hconv : B * (‖x‖ + ‖y‖) < 1 / (4 * K)) :
+    Tendsto (fun N : ℕ ↦ bchTrunc α N x y) atTop (𝓝 (bchSeries α x y)) :=
+  (Summable.of_norm (summable_norm_bchHomogeneous hB hK hα hconv)).hasSum.tendsto_sum_nat
+
+/-- Complex Banach–Malcev specialization of **Theorem 3.2** (`main.tex:136, 256`). -/
+theorem tendsto_bchTrunc_bchSeries_complex {𝔤 : Type*} [NormedMalcevRing 𝔤]
+    [NormedMalcevAlgebra ℂ 𝔤] [CompleteSpace 𝔤] {B K : ℝ}
+    (hB : ∀ u v : 𝔤, ‖⁅u, v⁆‖ ≤ B * ‖u‖ * ‖v‖)
+    {α : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → ℝ}
+    (hK : 1 ≤ K) (hα : ∀ t w, |α t w| ≤ K) {x y : 𝔤}
+    (hconv : B * (‖x‖ + ‖y‖) < 1 / (4 * K)) :
+    Tendsto (fun N : ℕ ↦ bchTrunc α N x y) atTop (𝓝 (bchSeries α x y)) :=
+  tendsto_bchTrunc_bchSeries_of_normedSpace hB hK hα hconv
+
 /-- Compatibility of `bchSeries` with a continuous `MalcevHom` embedding into an ambient
 commutator Malcev algebra `AltMalcev A` (`main.tex:145–152`, `185–193`): `ι (BCH(x, y)) =
 BCH(ι x, ι y)`. -/
@@ -618,6 +652,65 @@ theorem map_bchSeries_of_malcevHom {𝔤 A : Type*} [NormedMalcevRing 𝔤] [Nor
   rw [bchSeries_apply, bchSeries_apply, ← hmap]
   exact tsum_congr hhom
 
+/-- Compatibility of `bchSeries` with a continuous `MalcevHom` over `[RCLike 𝕜]` (covering both
+`ℝ` and `ℂ`, `main.tex:136, 145–152, 185–193`). -/
+theorem map_bchSeries_of_malcevHom_of_rclike (𝕜 : Type*) [RCLike 𝕜] {𝔤 A : Type*}
+    [NormedMalcevRing 𝔤] [NormedMalcevAlgebra 𝕜 𝔤] [NormedSpace ℝ 𝔤] [IsScalarTower ℝ 𝕜 𝔤]
+    [CompleteSpace 𝔤] [NonUnitalNormedRing A] [IsAlternative A] [NormedSpace 𝕜 A]
+    [NormedSpace ℝ A] [IsScalarTower ℝ 𝕜 A] [IsScalarTower ℝ A A] [SMulCommClass ℝ A A]
+    [IsScalarTower 𝕜 A A] [SMulCommClass 𝕜 A A]
+    (ι : MalcevHom 𝕜 𝔤 (AltMalcev A)) (hcont : Continuous ι)
+    {B K : ℝ} (hB : ∀ u v : 𝔤, ‖⁅u, v⁆‖ ≤ B * ‖u‖ * ‖v‖)
+    {α : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → ℝ}
+    (hK : 1 ≤ K) (hα : ∀ t w, |α t w| ≤ K) {x y : 𝔤}
+    (hconv : B * (‖x‖ + ‖y‖) < 1 / (4 * K)) :
+    ι (bchSeries α x y) = bchSeries α (ι x) (ι y) := by
+  have htree : ∀ (t : BinaryTree Unit) (w : Fin t.numLeaves → Bool),
+      ι (evalTreeBracket x y t w) = evalTreeBracket (ι x) (ι y) t w := by
+    intro t
+    induction t with
+    | nil =>
+      intro w
+      rw [evalTreeBracket_nil, evalTreeBracket_nil]
+      cases w nilLeafIdx <;> rfl
+    | node u l r ihl ihr =>
+      cases u
+      intro w
+      rw [evalTreeBracket_node, evalTreeBracket_node, ι.map_lie, ihl, ihr]
+  have : IsScalarTower ℝ 𝕜 (AltMalcev A) :=
+    ⟨fun a b z ↦ by
+      change AltMalcev.of ((a • b) • z.toRing) = AltMalcev.of (a • (b • z.toRing))
+      rw [smul_assoc]⟩
+  have hsmulR : ∀ (r : ℝ) (u : 𝔤), ι (r • u) = r • ι u := fun r u ↦ by
+    rw [← smul_one_smul 𝕜 r u, map_smul, smul_one_smul]
+  have hhom : ∀ k : ℕ, ι (bchHomogeneous α x y (k + 1)) = bchHomogeneous α (ι x) (ι y) (k + 1) :=
+    fun k ↦ by
+      rw [bchHomogeneous_succ, bchHomogeneous_succ, map_sum]
+      refine Finset.sum_congr rfl fun t _ ↦ ?_
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun w _ ↦ ?_
+      rw [hsmulR, htree]
+  have hsum : Summable fun k : ℕ ↦ bchHomogeneous α x y (k + 1) :=
+    .of_norm (summable_norm_bchHomogeneous hB hK hα hconv)
+  have hmap : ∑' k : ℕ, ι (bchHomogeneous α x y (k + 1)) =
+      ι (∑' k : ℕ, bchHomogeneous α x y (k + 1)) :=
+    (hsum.hasSum.map ι.toAddMonoidHom hcont).tsum_eq
+  rw [bchSeries_apply, bchSeries_apply, ← hmap]
+  exact tsum_congr hhom
+
+/-- Complex specialization of `map_bchSeries_of_malcevHom_of_rclike` (`main.tex:136, 145–152`). -/
+theorem map_bchSeries_of_malcevHom_complex {𝔤 A : Type*} [NormedMalcevRing 𝔤]
+    [NormedMalcevAlgebra ℂ 𝔤] [CompleteSpace 𝔤] [NonUnitalNormedRing A] [IsAlternative A]
+    [NormedSpace ℂ A] [IsScalarTower ℝ A A] [SMulCommClass ℝ A A]
+    [IsScalarTower ℂ A A] [SMulCommClass ℂ A A]
+    (ι : MalcevHom ℂ 𝔤 (AltMalcev A)) (hcont : Continuous ι)
+    {B K : ℝ} (hB : ∀ u v : 𝔤, ‖⁅u, v⁆‖ ≤ B * ‖u‖ * ‖v‖)
+    {α : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → ℝ}
+    (hK : 1 ≤ K) (hα : ∀ t w, |α t w| ≤ K) {x y : 𝔤}
+    (hconv : B * (‖x‖ + ‖y‖) < 1 / (4 * K)) :
+    ι (bchSeries α x y) = bchSeries α (ι x) (ι y) :=
+  map_bchSeries_of_malcevHom_of_rclike ℂ ι hcont hB hK hα hconv
+
 /-- **Repaired Corollary 3.4 (`main.tex:356–358` & `main.tex:1354`)**: if
 `‖x‖ < bchRadius K B / 2` and `‖y‖ < bchRadius K B / 2` (`0 < B`, `1 ≤ K`), then
 `B * (‖x‖ + ‖y‖) < 1 / (4 * K)` and the BCH series converges absolutely in norm. -/
@@ -638,7 +731,7 @@ theorem summable_bchHomogeneous_of_norm_lt_half_bchRadius {𝔤 : Type*} [Normed
     field_simp [hK0, hB0]
   exact hrad ▸ hmul
 
-/-- **Repaired Remark 3.6 / Figure 2 (`\label{fig:diamond-ball}`, `main.tex:370–389`)**: the
+/-- **Repaired Remark 3.6 / Figure 2 (`main.tex:370–389`)**: the
 largest Euclidean norm ball inscribed in the BCH diamond `B * (‖x‖ + ‖y‖) < 1 / (4 * K)` has
 radius `bchRadius K B / √2` (`‖x‖ ^ 2 + ‖y‖ ^ 2 < (bchRadius K B) ^ 2 / 2`), guaranteeing absolute
 BCH convergence. -/

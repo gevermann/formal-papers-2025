@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_15736.Connectedness
+public import PaperLib.AlgebraicTopology.SimplicialComplex.DiscreteMorseComplex
 
 /-!
 # Birth-Death Pairs and Single-Pair Morse Boundary Coefficient
@@ -96,12 +96,10 @@ def upperCell (bd : BirthDeathPair K V₁ V₂ m) : K.RealizationCell (m + 1) :=
   ⟨bd.pair.upper, by rw [bd.pair.card_eq, bd.lower_card]⟩
 
 @[simp]
-theorem lowerCell_val (bd : BirthDeathPair K V₁ V₂ m) : bd.lowerCell.1 = bd.pair.lower := by
-  rfl
+theorem lowerCell_val (bd : BirthDeathPair K V₁ V₂ m) : bd.lowerCell.1 = bd.pair.lower := by rfl
 
 @[simp]
-theorem upperCell_val (bd : BirthDeathPair K V₁ V₂ m) : bd.upperCell.1 = bd.pair.upper := by
-  rfl
+theorem upperCell_val (bd : BirthDeathPair K V₁ V₂ m) : bd.upperCell.1 = bd.pair.upper := by rfl
 
 /-- Inclusion `bd.lowerCell ⊆ bd.upperCell`. -/
 theorem lower_subset_upper (bd : BirthDeathPair K V₁ V₂ m) :
@@ -144,12 +142,10 @@ def upperCrit (bd : BirthDeathPair K V₁ V₂ m) : K.CriticalCell V₂ (m + 1) 
   ⟨bd.upperCell, bd.upper_isCritical_snd⟩
 
 @[simp]
-theorem lowerCrit_val (bd : BirthDeathPair K V₁ V₂ m) : bd.lowerCrit.1 = bd.lowerCell := by
-  rfl
+theorem lowerCrit_val (bd : BirthDeathPair K V₁ V₂ m) : bd.lowerCrit.1 = bd.lowerCell := by rfl
 
 @[simp]
-theorem upperCrit_val (bd : BirthDeathPair K V₁ V₂ m) : bd.upperCrit.1 = bd.upperCell := by
-  rfl
+theorem upperCrit_val (bd : BirthDeathPair K V₁ V₂ m) : bd.upperCrit.1 = bd.upperCell := by rfl
 
 /-- `α̃` is not `V₁`-critical. -/
 theorem not_isCritical_fst_lower (bd : BirthDeathPair K V₁ V₂ m) :
@@ -168,12 +164,13 @@ def liftCrit (bd : BirthDeathPair K V₁ V₂ m) {q : ℕ} (σ : K.CriticalCell 
 
 @[simp]
 theorem liftCrit_coe (bd : BirthDeathPair K V₁ V₂ m) {q : ℕ} (σ : K.CriticalCell V₁ q) :
-    (bd.liftCrit σ).1 = σ.1 := by
-  rfl
+    (bd.liftCrit σ).1 = σ.1 := by rfl
 
 theorem liftCrit_injective (bd : BirthDeathPair K V₁ V₂ m) {q : ℕ} :
-    Function.Injective (bd.liftCrit (q := q)) := fun _ _ h ↦
-  CriticalCell.ext (congrArg (fun x : K.CriticalCell V₂ q ↦ x.1.1.1) h)
+    Function.Injective (bd.liftCrit (q := q)) := fun σ₁ σ₂ h ↦
+  CriticalCell.ext <| by
+    have := congrArg (fun x : K.CriticalCell V₂ q ↦ x.1.1) h
+    simpa only [bd.liftCrit_coe] using congrArg Subtype.val this
 
 /-- Lifted `V₁`-critical `m`-cells never coincide with `bd.lowerCrit`. -/
 theorem liftCrit_ne_lowerCrit (bd : BirthDeathPair K V₁ V₂ m) (α : K.CriticalCell V₁ m) :
@@ -327,8 +324,7 @@ def BirthDeathPair.sign {K : AbstractSimplicialComplex ι} {V₁ V₂ : K.Discre
 theorem BirthDeathPair.sign_def {K : AbstractSimplicialComplex ι}
     {V₁ V₂ : K.DiscreteGradientField} {m : ℕ} (bd : BirthDeathPair K V₁ V₂ m)
     (R : Type v) [Ring R] :
-    bd.sign R = K.incidenceSign R bd.upperCell bd.lowerCell := by
-  rfl
+    bd.sign R = K.incidenceSign R bd.upperCell bd.lowerCell := by rfl
 
 /-- The simplicial incidence sign `bd.sign R` squares to `1` in `R`. -/
 theorem BirthDeathPair.sign_mul_self {K : AbstractSimplicialComplex ι}
@@ -446,5 +442,10 @@ theorem BirthDeathPair.morseBoundaryCoeff_pair {K : AbstractSimplicialComplex ι
   · intro hm; exact (hm (Finset.mem_univ _)).elim
 
 end SignsAndBoundaryPair
+
+attribute [nolint defsWithUnderscore]
+  BirthDeathPair.pair BirthDeathPair.ofErase BirthDeathPair.lowerCell BirthDeathPair.upperCell
+  BirthDeathPair.lowerCrit BirthDeathPair.upperCrit BirthDeathPair.liftCrit
+  BirthDeathPair.critEquivOfNe BirthDeathPair.sign
 
 end Papers.arxiv_2508_15736

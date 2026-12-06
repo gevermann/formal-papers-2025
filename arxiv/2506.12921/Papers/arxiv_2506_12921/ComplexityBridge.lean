@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sukrit Chakraborty, Prasanta Choudhury,
-   Arindam Mukherjee, "Shortest Paths in a Weighted Simplicial Complex", arXiv:2506.12921,
+   Arindam Mukherjee, "Shortest Paths in a Weighted Simplicial Complex", arXiv:2506.12921v1,
    https://arxiv.org/abs/2506.12921. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,33 +14,39 @@ public import CslibFrontier.Algorithms.Lean.Dijkstra.Cost
 public import CslibFrontier.Algorithms.WordRAM.Dijkstra.LogLinear
 public import Papers.arxiv_2506_12921.Algorithm
 
+import CslibFrontier.Algorithms.WordRAM.Dijkstra.ListEncode
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Linarith
 
 /-!
-# Complexity Bridge to `CslibFrontier` Dijkstra (Binary Heap and Word-RAM)
+# Complexity Analysis and `CslibFrontier` Bridge (Binary Heap, Memory, and Word-RAM)
 
-This file bridges the simplicial shortest-path problem of Chakraborty, Choudhury, and Mukherjee
-(`arXiv:2506.12921`, Section 3 Complexity paragraph) for natural-number weights to the verified
-graph Dijkstra implementations in `CslibFrontier`:
+This file formalizes the time and memory complexity analysis from Section 3 (Complexity paragraph,
+`main.tex:793–795`) of Chakraborty, Choudhury, and Mukherjee, *Shortest Paths in a Weighted
+Simplicial Complex* (`arXiv:2506.12921v1`), both for **arbitrary nonnegative real weights** and (via
+`CslibFrontier`) for `ℕ`-weighted Word-RAM execution:
 
-- `toDijkstraListInstance`: converts a finite `ℕ`-weighted `d`-complex `(K, wNat)` with a source
-  `σ₀` and vertex indexing `e : SimplexOfDim K (d - 1) ≃ Fin n` into a
-  `Cslib.Algorithms.Dijkstra.ListInstance` `G` on `n = |X_{d-1}|` vertices and
-  `G.m = d * (d + 1) * |X^d|` directed edges (`toDijkstraListInstance_m`).
-- `toDijkstraListInstance_dist_eq`: proves exact distance equivalence between
-  `Cslib.Algorithms.Dijkstra.ListInstance.dist` and `weightedDist (ofNatWeight K d wNat) hd`.
-- `simplicial_dijkstra_cslib_correct`: transfers `Cslib.Algorithms.Lean.Dijkstra.dijkstra_correct`
-  to weighted `d`-complexes.
-- `simplicial_dijkstra_binaryHeap_costHoare` and `simplicial_dijkstra_binaryHeap_logLinear`:
-  transfers `Cslib.Algorithms.Lean.Dijkstra.costHoare_dijkstra` and `exists_costHoare_logLinear`,
-  giving `O((d * (d + 1) * m + 1) log₂ n)` binary-heap operation cost (hence `O_d((n + m) log₂ n)`
-  for fixed dimension `d`).
-- `simplicial_dijkstra_wordRAM_logLinear`: transfers
-  `Cslib.Algorithms.WordRAM.Dijkstra.logLinearStatement` to give a concrete Word-RAM program
-  computing all simplicial shortest-path distances in `O((d * (d + 1) * m + 1) (⌊log₂ n⌋ + 1))`
-  instructions.
+- **General nonnegative real weights (`W : WeightedDComplex ι d`, `W.NonnegWeight`)**:
+  - `siftUpSteps_le_log` and `siftDownSteps_le_log`: binary-heap sift depth on `n` entries is at
+    most `⌊log₂ n⌋` (`O(log n)` per `extract-min` / `decrease-key`).
+  - `simplicial_dijkstra_real_binaryHeap_cost_le` and
+    `simplicial_dijkstra_real_binaryHeap_logLinear`: any terminating execution of Algorithm 1 on a
+    nonnegatively real-weighted `d`-complex computes exact `weightedDist` in
+    `O((n + C(d + 1, 2) m) log n)` binary-heap operations (`O((n + m) log n)` for fixed `d`).
+  - `simplicialDijkstraMemory`, `simplicial_dijkstra_memory_eq`, and
+    `simplicial_dijkstra_memory_linear`: exact `3 * n + (d + 1) * m` (incidence representation)
+    and `3 * n + d * (d + 1) * m` (neighbor-list representation) space accounting across tentative
+    distances, visited flags, priority queue, and adjacency information, giving `O(n + m)` total
+    memory for any fixed `d`.
+- **`ℕ`-weighted `CslibFrontier` & Word-RAM bridge** (since `Cslib.Algorithms.Dijkstra.ListInstance`
+  and `Cslib.WordRAM` operate on `ℕ` words):
+  - `toDijkstraListInstance`, `toDijkstraListInstance_dist_eq`,
+    `toDijkstraListInstance_encode_length`, `simplicial_dijkstra_cslib_correct`
+  - `simplicial_dijkstra_binaryHeap_costHoare`, `simplicial_dijkstra_binaryHeap_logLinear`
+  - `simplicial_dijkstra_wordRAM_logLinear`: flat Word-RAM execution in
+    `O_d((m + 1) log n)` instructions on an encoded input of `n + 2 * d * (d + 1) * m + 3`
+    (`O_d(n + m)`) words.
 -/
 
 public section
@@ -432,6 +438,322 @@ theorem simplicial_dijkstra_wordRAM_logLinear :
     rw [hdist (e σ), Cslib.Algorithms.WordRAM.Dijkstra.decodeDist_encodeDist]
     exact toDijkstraListInstance_dist_eq hd wNat e σ₀ σ₀ σ
 
+/-- The encoded Word-RAM input word list for a `ℕ`-weighted `d`-complex (`1 ≤ d`) has length
+`n + 2 * d * (d + 1) * m + 3` (`O_d(n + m)` words), where `n = |X_{d-1}|` and `m = |X^d|`. -/
+theorem toDijkstraListInstance_encode_length [Finite ι] {K : AbstractSimplicialComplex ι}
+    {d n : ℕ} (hd : 1 ≤ d) (wNat : SimplexOfDim K d → ℕ) (e : SimplexOfDim K (d - 1) ≃ Fin n)
+    (σ₀ : SimplexOfDim K (d - 1)) :
+    (toDijkstraListInstance wNat e σ₀).encode.length =
+      Nat.card (SimplexOfDim K (d - 1)) +
+        2 * (d * (d + 1) * Nat.card (SimplexOfDim K d)) + 3 := by
+  rw [Cslib.Algorithms.Dijkstra.ListInstance.encode_length,
+    toDijkstraListInstance_n wNat e σ₀, toDijkstraListInstance_m hd wNat e σ₀]
+
 end CslibFrontierComplexity
+
+section RealWeightComplexity
+
+variable {ι : Type*}
+
+/-- Number of parent-halving steps (`i ↦ i / 2`) in a 1-indexed binary heap `siftUp` from
+position `i` to the root `1`. -/
+def siftUpSteps : ℕ → ℕ
+  | 0 => 0
+  | 1 => 0
+  | i + 2 => 1 + siftUpSteps ((i + 2) / 2)
+
+/-- Every `siftUp` in a binary heap of size at most `n` takes at most `⌊log₂ n⌋` steps. -/
+theorem siftUpSteps_le_log : ∀ {i n : ℕ}, 1 ≤ i → i ≤ n → siftUpSteps i ≤ Nat.log 2 n := by
+  intro i
+  induction i using Nat.strong_induction_on with
+  | ind i ih =>
+    intro n hi hin
+    match i with
+    | 0 => omega
+    | 1 =>
+      simp [siftUpSteps]
+    | k + 2 =>
+      simp only [siftUpSteps]
+      have hdiv_lt : (k + 2) / 2 < k + 2 := Nat.div_lt_self (by omega) (by omega)
+      have hdiv_ge : 1 ≤ (k + 2) / 2 := by omega
+      have hdiv_le : (k + 2) / 2 ≤ n / 2 := Nat.div_le_div_right hin
+      have hsub := ih ((k + 2) / 2) hdiv_lt hdiv_ge hdiv_le
+      have hn2 : 2 ≤ n := by omega
+      have hlog : Nat.log 2 n = Nat.log 2 (n / 2) + 1 := Nat.log_of_one_lt_of_le (by omega) hn2
+      omega
+
+/-- Number of child-doubling levels (`i ↦ 2 * i`) in a 1-indexed binary heap `siftDown` of size
+`n` starting from position `i`. -/
+def siftDownSteps (n i : ℕ) : ℕ :=
+  if h : 1 ≤ i ∧ 2 * i ≤ n then 1 + siftDownSteps n (2 * i) else 0
+termination_by n - i
+decreasing_by omega
+
+private theorem siftDownSteps_le_sub_log (n : ℕ) :
+    ∀ k i : ℕ, n - i = k → 1 ≤ i → i ≤ n → siftDownSteps n i ≤ Nat.log 2 n - Nat.log 2 i := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    intro i hk hi hin
+    rw [siftDownSteps]
+    split_ifs with hcond
+    · have h2i_ge : 1 ≤ 2 * i := by omega
+      have h2i_le : 2 * i ≤ n := hcond.2
+      have hlt : n - 2 * i < k := by omega
+      have hrec := ih (n - 2 * i) hlt (2 * i) rfl h2i_ge h2i_le
+      have hlog2i : Nat.log 2 (2 * i) = Nat.log 2 i + 1 := by
+        have h2i2 : 2 ≤ 2 * i := by omega
+        rw [Nat.log_of_one_lt_of_le (by omega) h2i2, show 2 * i / 2 = i by omega]
+      have hlog_le : Nat.log 2 i + 1 ≤ Nat.log 2 n := by
+        rw [← hlog2i]
+        exact Nat.log_mono_right h2i_le
+      omega
+    · exact Nat.zero_le _
+
+/-- Every `siftDown` in a binary heap of size `n` takes at most `⌊log₂ n⌋` steps. -/
+theorem siftDownSteps_le_log {n i : ℕ} (hi : 1 ≤ i) (hin : i ≤ n) :
+    siftDownSteps n i ≤ Nat.log 2 n :=
+  (siftDownSteps_le_sub_log n (n - i) i rfl hi hin).trans (Nat.sub_le _ _)
+
+/-- Total runtime operation cost of a terminating execution `trace` of Algorithm 1 on an
+arbitrary real-weighted `d`-complex `W` starting from state `s₀`, charging `cInit` per
+`(d - 1)`-simplex initialization/insertion, `cExtract` per `extract-min`, `cDecrease` per strict
+`decrease-key`, and `cRelax` per inner-loop neighbor check. -/
+noncomputable def realBinaryHeapCost [Finite ι] [DecidableEq ι] {d : ℕ}
+    (W : WeightedDComplex ι d) (s₀ : DijkstraState W.complex d)
+    (trace : List (SimplexOfDim W.complex (d - 1)))
+    (cInit cExtract cDecrease cRelax : ℕ) : ℕ :=
+  Nat.card (SimplexOfDim W.complex (d - 1)) * cInit +
+    trace.length * cExtract +
+    strictDecreaseKeyCount W s₀ trace * cDecrease +
+    relaxationCount W s₀ trace * cRelax
+
+/-- Unfolding formula for `realBinaryHeapCost`. -/
+theorem realBinaryHeapCost_eq [Finite ι] [DecidableEq ι] {d : ℕ}
+    (W : WeightedDComplex ι d) (s₀ : DijkstraState W.complex d)
+    (trace : List (SimplexOfDim W.complex (d - 1)))
+    (cInit cExtract cDecrease cRelax : ℕ) :
+    realBinaryHeapCost W s₀ trace cInit cExtract cDecrease cRelax =
+      Nat.card (SimplexOfDim W.complex (d - 1)) * cInit +
+        trace.length * cExtract +
+        strictDecreaseKeyCount W s₀ trace * cDecrease +
+        relaxationCount W s₀ trace * cRelax := by rfl
+
+/-- **Explicit binary-heap runtime bound for arbitrary nonnegative real weights** (`main.tex:793`):
+for every finite weighted `d`-complex `W` (`1 ≤ d`, `W.NonnegWeight`) with `n = |X_{d-1}|` and
+`m = |X^d|`, every terminating execution of Algorithm 1 computes `weightedDist` and incurs total
+cost at most `C * (2 * n + 2 * Nat.choose (d + 1) 2 * m) * (Nat.log 2 n + 1)` whenever each
+heap operation costs at most `C * (⌊log₂ n⌋ + 1)` and each neighbor check costs at most `C`. -/
+theorem simplicial_dijkstra_real_binaryHeap_cost_le [Finite ι] [DecidableEq ι] {d : ℕ}
+    (hd : 1 ≤ d) {W : WeightedDComplex ι d} (hw : W.NonnegWeight)
+    {σ₀ : SimplexOfDim W.complex (d - 1)} {sFinal : DijkstraState W.complex d}
+    {trace : List (SimplexOfDim W.complex (d - 1))}
+    (htrace : DijkstraTrace W (DijkstraState.init W.complex d σ₀) sFinal trace)
+    {C cInit cExtract cDecrease cRelax : ℕ}
+    (hcInit : cInit ≤ C * (Nat.log 2 (Nat.card (SimplexOfDim W.complex (d - 1))) + 1))
+    (hcExtract : cExtract ≤ C * (Nat.log 2 (Nat.card (SimplexOfDim W.complex (d - 1))) + 1))
+    (hcDecrease : cDecrease ≤ C * (Nat.log 2 (Nat.card (SimplexOfDim W.complex (d - 1))) + 1))
+    (hcRelax : cRelax ≤ C) :
+    (∀ σ : SimplexOfDim W.complex (d - 1), sFinal.dist σ = weightedDist W hd σ₀ σ) ∧
+      realBinaryHeapCost W (DijkstraState.init W.complex d σ₀) trace
+          cInit cExtract cDecrease cRelax ≤
+        C * (2 * Nat.card (SimplexOfDim W.complex (d - 1)) +
+              2 * Nat.choose (d + 1) 2 * Nat.card (SimplexOfDim W.complex d)) *
+          (Nat.log 2 (Nat.card (SimplexOfDim W.complex (d - 1))) + 1) := by
+  refine ⟨algorithm_correct hw htrace, ?_⟩
+  set n := Nat.card (SimplexOfDim W.complex (d - 1))
+  set m := Nat.card (SimplexOfDim W.complex d)
+  set L := Nat.log 2 n + 1
+  have hlen : trace.length ≤ n := htrace.length_le_card
+  have hrel : relaxationCount W (DijkstraState.init W.complex d σ₀) trace ≤
+      Nat.choose (d + 1) 2 * m := relaxationCount_le hd htrace
+  have hdec : strictDecreaseKeyCount W (DijkstraState.init W.complex d σ₀) trace ≤
+      Nat.choose (d + 1) 2 * m := strictDecreaseKeyCount_le hd htrace
+  have h1 : n * cInit ≤ n * (C * L) := Nat.mul_le_mul_left n hcInit
+  have h2 : trace.length * cExtract ≤ n * (C * L) :=
+    (Nat.mul_le_mul_right cExtract hlen).trans (Nat.mul_le_mul_left n hcExtract)
+  have h3 : strictDecreaseKeyCount W (DijkstraState.init W.complex d σ₀) trace * cDecrease ≤
+      (Nat.choose (d + 1) 2 * m) * (C * L) :=
+    (Nat.mul_le_mul_right cDecrease hdec).trans (Nat.mul_le_mul_left _ hcDecrease)
+  have h4 : relaxationCount W (DijkstraState.init W.complex d σ₀) trace * cRelax ≤
+      (Nat.choose (d + 1) 2 * m) * (C * L) := by
+    have hC : C ≤ C * L := Nat.le_mul_of_pos_right C (Nat.succ_pos _)
+    exact (Nat.mul_le_mul_right cRelax hrel).trans
+      (Nat.mul_le_mul_left _ (hcRelax.trans hC))
+  unfold realBinaryHeapCost
+  calc
+    n * cInit + trace.length * cExtract +
+        strictDecreaseKeyCount W (DijkstraState.init W.complex d σ₀) trace * cDecrease +
+        relaxationCount W (DijkstraState.init W.complex d σ₀) trace * cRelax
+      ≤ n * (C * L) + n * (C * L) + (Nat.choose (d + 1) 2 * m) * (C * L) +
+          (Nat.choose (d + 1) 2 * m) * (C * L) := by omega
+    _ = C * (2 * n + 2 * Nat.choose (d + 1) 2 * m) * L := by ring
+
+/-- **Asymptotic `O((n + m) log n)` binary-heap runtime for arbitrary nonnegative real weights**
+(`main.tex:793`): for any fixed `d ≥ 1` and heap operation factor `C`, there is a monotone bound
+`f(n, m) = O((n + m) log n)` as `n → ∞` (uniformly in `m`) bounding the total runtime cost of
+every terminating execution of Algorithm 1 on any nonnegatively real-weighted `d`-complex. -/
+theorem simplicial_dijkstra_real_binaryHeap_logLinear (d : ℕ) (hd : 1 ≤ d) (C : ℕ) :
+    ∃ f : ℕ × ℕ → ℕ, Monotone f ∧
+      (fun p => (f p : ℝ)) =O[Filter.comap Prod.fst Filter.atTop]
+        (fun ((n, m) : ℕ × ℕ) => ((n + m) * Nat.log 2 n : ℝ)) ∧
+      ∀ {ι : Type*} [Finite ι] [DecidableEq ι] {W : WeightedDComplex ι d}
+        (_hw : W.NonnegWeight) {σ₀ : SimplexOfDim W.complex (d - 1)}
+        {sFinal : DijkstraState W.complex d}
+        {trace : List (SimplexOfDim W.complex (d - 1))},
+        DijkstraTrace W (DijkstraState.init W.complex d σ₀) sFinal trace →
+        ∀ cInit cExtract cDecrease cRelax : ℕ,
+          cInit ≤ C * (Nat.log 2 (Nat.card (SimplexOfDim W.complex (d - 1))) + 1) →
+          cExtract ≤ C * (Nat.log 2 (Nat.card (SimplexOfDim W.complex (d - 1))) + 1) →
+          cDecrease ≤ C * (Nat.log 2 (Nat.card (SimplexOfDim W.complex (d - 1))) + 1) →
+          cRelax ≤ C →
+          (∀ σ : SimplexOfDim W.complex (d - 1),
+            sFinal.dist σ = weightedDist W hd σ₀ σ) ∧
+          realBinaryHeapCost W (DijkstraState.init W.complex d σ₀) trace
+              cInit cExtract cDecrease cRelax ≤
+            f (Nat.card (SimplexOfDim W.complex (d - 1)),
+               Nat.card (SimplexOfDim W.complex d)) := by
+  let f : ℕ × ℕ → ℕ := fun (n, m) =>
+    C * (2 * n + 2 * Nat.choose (d + 1) 2 * m) * (Nat.log 2 n + 1)
+  refine ⟨f, ?_, ?_, ?_⟩
+  · intro ⟨n₁, m₁⟩ ⟨n₂, m₂⟩ ⟨hn, hm⟩
+    dsimp only [f]
+    gcongr
+  · refine Asymptotics.IsBigO.of_bound
+        ((4 * C * (1 + Nat.choose (d + 1) 2) : ℕ) : ℝ) ?_
+    filter_upwards [Filter.preimage_mem_comap (Filter.Ici_mem_atTop 2)] with ⟨n, m⟩ hn
+    have hn2 : 2 ≤ n := hn
+    have hlog_pos : 1 ≤ Nat.log 2 n :=
+      Nat.log_pos (by omega) hn2
+    have hL : Nat.log 2 n + 1 ≤ 2 * Nat.log 2 n := by omega
+    have hnm : 2 * n + 2 * Nat.choose (d + 1) 2 * m ≤
+        2 * (1 + Nat.choose (d + 1) 2) * (n + m) := by
+      have h1 : 2 * n ≤ 2 * (1 + Nat.choose (d + 1) 2) * n := by
+        nlinarith
+      have h2 : 2 * Nat.choose (d + 1) 2 * m ≤ 2 * (1 + Nat.choose (d + 1) 2) * m := by
+        nlinarith
+      linarith
+    have hbound : f (n, m) ≤
+        (4 * C * (1 + Nat.choose (d + 1) 2)) * ((n + m) * Nat.log 2 n) := by
+      calc
+        f (n, m) = C * (2 * n + 2 * Nat.choose (d + 1) 2 * m) * (Nat.log 2 n + 1) := rfl
+        _ ≤ C * (2 * (1 + Nat.choose (d + 1) 2) * (n + m)) * (2 * Nat.log 2 n) := by gcongr
+        _ = (4 * C * (1 + Nat.choose (d + 1) 2)) * ((n + m) * Nat.log 2 n) := by ring
+    rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
+    dsimp only
+    simpa only [Nat.cast_mul, Nat.cast_add] using (Nat.cast_le (α := ℝ).mpr hbound)
+  · intro ι _ _ W hw σ₀ sFinal trace htrace cInit cExtract cDecrease cRelax hcI hcE hcD hcR
+    exact simplicial_dijkstra_real_binaryHeap_cost_le hd hw htrace hcI hcE hcD hcR
+
+/-- At every step of a `DijkstraTrace`, the number of unvisited `(d - 1)`-simplices (and hence the
+active priority-queue occupancy) is at most `n = |X_{d-1}|`. -/
+theorem DijkstraTrace.unvisited_card_le [Finite ι] [DecidableEq ι] {d : ℕ}
+    {W : WeightedDComplex ι d} (s : DijkstraState W.complex d) :
+    (allSimplices W.complex (d - 1) \ s.visited).card ≤
+      Nat.card (SimplexOfDim W.complex (d - 1)) := by
+  classical
+  calc
+    (allSimplices W.complex (d - 1) \ s.visited).card
+      ≤ (allSimplices W.complex (d - 1)).card := Finset.card_le_card Finset.sdiff_subset
+    _ = Nat.card (SimplexOfDim W.complex (d - 1)) := card_allSimplices W.complex (d - 1)
+
+/-- Memory footprint (`main.tex:795`) of Algorithm 1 on a finite `d`-complex `K` using the
+`d`-simplex incidence representation: tentative distance array (`n`), visited boolean flags (`n`),
+priority queue (`≤ n`), and incident `d`-simplex lists (`∑_{σ ∈ X_{d-1}} deg_K(σ)`). -/
+noncomputable def simplicialDijkstraMemory [Finite ι] (K : AbstractSimplicialComplex ι)
+    (d : ℕ) : ℕ :=
+  Nat.card (SimplexOfDim K (d - 1)) +
+    Nat.card (SimplexOfDim K (d - 1)) +
+    Nat.card (SimplexOfDim K (d - 1)) +
+    ∑ σ ∈ allSimplices K (d - 1), degree K d σ
+
+/-- Unfolding formula for `simplicialDijkstraMemory`. -/
+theorem simplicialDijkstraMemory_def [Finite ι] (K : AbstractSimplicialComplex ι) (d : ℕ) :
+    simplicialDijkstraMemory K d =
+      Nat.card (SimplexOfDim K (d - 1)) +
+        Nat.card (SimplexOfDim K (d - 1)) +
+        Nat.card (SimplexOfDim K (d - 1)) +
+        ∑ σ ∈ allSimplices K (d - 1), degree K d σ := by
+  unfold simplicialDijkstraMemory
+  rfl
+
+/-- Memory footprint of Algorithm 1 on a finite `d`-complex `K` when storing explicit neighbor
+lists `S_σ` for every `σ ∈ X_{d-1}`. -/
+noncomputable def simplicialDijkstraNeighborMemory [Finite ι] [DecidableEq ι]
+    (K : AbstractSimplicialComplex ι) (d : ℕ) : ℕ :=
+  Nat.card (SimplexOfDim K (d - 1)) +
+    Nat.card (SimplexOfDim K (d - 1)) +
+    Nat.card (SimplexOfDim K (d - 1)) +
+    ∑ σ ∈ allSimplices K (d - 1), (neighborSet K d σ).card
+
+/-- Unfolding formula for `simplicialDijkstraNeighborMemory`. -/
+theorem simplicialDijkstraNeighborMemory_def [Finite ι] [DecidableEq ι]
+    (K : AbstractSimplicialComplex ι) (d : ℕ) :
+    simplicialDijkstraNeighborMemory K d =
+      Nat.card (SimplexOfDim K (d - 1)) +
+        Nat.card (SimplexOfDim K (d - 1)) +
+        Nat.card (SimplexOfDim K (d - 1)) +
+        ∑ σ ∈ allSimplices K (d - 1), (neighborSet K d σ).card := by
+  unfold simplicialDijkstraNeighborMemory
+  rfl
+
+/-- Exact memory formulas (`main.tex:795`) for arbitrary finite `d`-complexes (`1 ≤ d`):
+`3 * n + (d + 1) * m` with incident `d`-simplex lists, and `3 * n + d * (d + 1) * m` with
+explicit neighbor lists. -/
+theorem simplicial_dijkstra_memory_eq [Finite ι] [DecidableEq ι] (K : AbstractSimplicialComplex ι)
+    {d : ℕ} (hd : 1 ≤ d) :
+    simplicialDijkstraMemory K d =
+        3 * Nat.card (SimplexOfDim K (d - 1)) + (d + 1) * Nat.card (SimplexOfDim K d) ∧
+      simplicialDijkstraNeighborMemory K d =
+        3 * Nat.card (SimplexOfDim K (d - 1)) +
+          d * (d + 1) * Nat.card (SimplexOfDim K d) := by
+  have hinc : ∑ σ ∈ allSimplices K (d - 1), degree K d σ =
+      (d + 1) * Nat.card (SimplexOfDim K d) := sum_degree_eq_mul_card K hd
+  have hnb : ∑ σ ∈ allSimplices K (d - 1), (neighborSet K d σ).card =
+      d * (d + 1) * Nat.card (SimplexOfDim K d) :=
+    sum_card_neighborSet_eq K hd
+  constructor
+  · simp only [simplicialDijkstraMemory, hinc]
+    ring
+  · simp only [simplicialDijkstraNeighborMemory, hnb]
+    ring
+
+/-- **Linear `O(n + m)` memory complexity for arbitrary nonnegative real weights** (`main.tex:795`):
+for any fixed `d ≥ 1`, there is a monotone function `f(n, m) = O(n + m)` bounding the total
+memory requirement of Algorithm 1 (distance table, visited array, priority queue, and
+incidence/neighbor adjacency structures) on every finite weighted `d`-complex `W`. -/
+theorem simplicial_dijkstra_memory_linear (d : ℕ) (hd : 1 ≤ d) :
+    ∃ f : ℕ × ℕ → ℕ, Monotone f ∧
+      (fun p => (f p : ℝ)) =O[Filter.atTop]
+        (fun ((n, m) : ℕ × ℕ) => ((n + m : ℕ) : ℝ)) ∧
+      ∀ {ι : Type*} [Finite ι] [DecidableEq ι] (W : WeightedDComplex ι d),
+        simplicialDijkstraMemory W.complex d ≤
+            f (Nat.card (SimplexOfDim W.complex (d - 1)),
+               Nat.card (SimplexOfDim W.complex d)) ∧
+          simplicialDijkstraNeighborMemory W.complex d ≤
+            f (Nat.card (SimplexOfDim W.complex (d - 1)),
+               Nat.card (SimplexOfDim W.complex d)) := by
+  let f : ℕ × ℕ → ℕ := fun (n, m) => (d * (d + 1) + 3) * (n + m)
+  refine ⟨f, ?_, ?_, ?_⟩
+  · intro ⟨n₁, m₁⟩ ⟨n₂, m₂⟩ ⟨hn, hm⟩
+    dsimp only [f]
+    gcongr
+  · refine Asymptotics.IsBigO.of_bound ((d * (d + 1) + 3 : ℕ) : ℝ) ?_
+    refine Filter.Eventually.of_forall fun ⟨n, m⟩ => ?_
+    rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
+    dsimp only [f]
+    exact_mod_cast (le_rfl : (d * (d + 1) + 3) * (n + m) ≤ (d * (d + 1) + 3) * (n + m))
+  · intro ι _ _ W
+    obtain ⟨hmem, hnb⟩ := simplicial_dijkstra_memory_eq W.complex hd
+    have hdle : d + 1 ≤ d * (d + 1) := by nlinarith
+    constructor
+    · rw [hmem]
+      dsimp only [f]
+      nlinarith
+    · rw [hnb]
+      dsimp only [f]
+      nlinarith
+
+end RealWeightComplexity
 
 end Papers.arxiv_2506_12921

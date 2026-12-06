@@ -46,7 +46,7 @@ frame-center selection.
 
 ## Source correspondence
 
-- Section 4 (`\label{sect:Presentation_DMulti_MADS}`, lines 288–371, Definition 4.1, Algorithm 1):
+- Section 4 (`main.tex:288–371`, Definition 4.1, Algorithm 1):
   `linfNorm`, `IsPositiveSpanningSet`, `madsDirectionCol`, `canonicalSignedBasisMatrix`,
   `madsMesh`, `madsMeshSize`, `madsPollSet`, `constraintViolation`, `ConstrainedDominates`,
   `feasibleIncumbents`, `infeasibleIncumbents`, `eligibleIncumbents`.
@@ -56,7 +56,7 @@ frame-center selection.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02986
 
@@ -67,6 +67,7 @@ section LinfNorm
 variable {n : ℕ}
 
 /-- The `ℓ_∞` (supremum) norm on `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linfNorm (x : EuclideanSpace ℝ (Fin n)) : ℝ := ‖WithLp.ofLp x‖
 
 /-- Definitional unfolding of `linfNorm`. -/
@@ -126,6 +127,7 @@ theorem linfNorm_eq_sup' [NeZero n] (x : EuclideanSpace ℝ (Fin n)) :
     (Finset.le_sup' (fun j ↦ |WithLp.ofLp x j|) (Finset.mem_univ i))
 
 /-- The closed `ℓ_∞` ball `{x | linfNorm (x - center) ≤ radius}` in `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 def linfClosedBall (center : EuclideanSpace ℝ (Fin n)) (radius : ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) := {x | linfNorm (x - center) ≤ radius}
 
@@ -148,6 +150,7 @@ variable {n nD : ℕ}
 
 /-- A subset `D ⊆ EuclideanSpace ℝ (Fin n)` is a positive spanning set if every vector lies in the
 `NNReal`-submodule (convex cone) spanned by `D`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPositiveSpanningSet (D : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   ∀ v : EuclideanSpace ℝ (Fin n), v ∈ Submodule.span NNReal D
 
@@ -197,6 +200,7 @@ theorem isPositiveSpanningSet_range_iff {D : Fin nD → EuclideanSpace ℝ (Fin 
     exact Submodule.smul_mem _ c (Submodule.subset_span ⟨j, rfl⟩)
 
 /-- The `j`-th column of the MADS direction matrix `D = G Z` in `EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 def madsDirectionCol (G : Matrix (Fin n) (Fin n) ℝ) (Z : Matrix (Fin n) (Fin nD) ℤ)
     (j : Fin nD) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i ↦ (G * Z.map (Int.cast : ℤ → ℝ)) i j
@@ -213,6 +217,7 @@ theorem ofLp_madsDirectionCol (G : Matrix (Fin n) (Fin n) ℝ) (Z : Matrix (Fin 
     WithLp.ofLp (madsDirectionCol G Z j) i = (G * Z.map (Int.cast : ℤ → ℝ)) i j := rfl
 
 /-- Nonnegative integer linear combination `(G Z) z` of MADS matrix columns. -/
+@[expose, nolint defsWithUnderscore]
 def madsMeshDirections (G : Matrix (Fin n) (Fin n) ℝ) (Z : Matrix (Fin n) (Fin nD) ℤ)
     (z : Fin nD → ℕ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 ((G * Z.map (Int.cast : ℤ → ℝ)).mulVec fun j ↦ (z j : ℝ))
@@ -254,6 +259,7 @@ theorem isPositiveSpanningSet_madsDirectionCol_of_isUnit_det {G : Matrix (Fin n)
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- The canonical maximal positive basis integer matrix `[-I_n  I_n]` of size `n × (2 * n)`. -/
+@[expose, nolint defsWithUnderscore]
 def canonicalSignedBasisMatrix (n : ℕ) : Matrix (Fin n) (Fin (2 * n)) ℤ :=
   fun i j ↦ if j.1 < n then (if i.1 = j.1 then -1 else 0) else (if i.1 + n = j.1 then 1 else 0)
 
@@ -366,6 +372,7 @@ theorem isPositiveSpanningSet_canonicalSignedBasis (n : ℕ) :
   · rw [max_eq_left hv.le, max_eq_right (by linarith)]; ring
 
 /-- The MADS discrete mesh `M^k = ⋃_{x ∈ V} {x + δ ∑_j z_j D_j : z ∈ ℕ^{n_D}}`. -/
+@[expose, nolint defsWithUnderscore]
 def madsMesh (V : Set (EuclideanSpace ℝ (Fin n))) (δ : ℝ)
     (D : Fin nD → EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   ⋃ x ∈ V, {y | ∃ z : Fin nD → ℕ, y = x + δ • ∑ j, (z j : ℝ) • D j}
@@ -414,6 +421,7 @@ theorem madsMesh_canonicalSignedBasis_eq (V : Set (EuclideanSpace ℝ (Fin n))) 
 /-! ### Mesh size parameter `δ = min(Δ, Δ²)` and poll-set frame bounds -/
 
 /-- The standard MADS mesh size parameter `δ = min(Δ, Δ²)` associated with frame size `Δ`. -/
+@[expose, nolint defsWithUnderscore]
 def madsMeshSize (Δ : ℝ) : ℝ := min Δ (Δ ^ 2)
 
 /-- Definitional unfolding of `madsMeshSize`. -/
@@ -463,6 +471,7 @@ theorem tendsto_subseq_madsMeshSize_zero_iff {K : Set ℕ} {Δ : ℕ → ℝ} (h
   tendsto_madsMeshSize_nhds_zero_iff fun k ↦ (hΔ k).le
 
 /-- The MADS poll set `P^k = {x^k + δ^k d : d ∈ D^k_Δ}` centered at `xk`. -/
+@[expose, nolint defsWithUnderscore]
 def madsPollSet (xk : EuclideanSpace ℝ (Fin n)) (δ : ℝ)
     (D_Δ : Set (EuclideanSpace ℝ (Fin n))) : Set (EuclideanSpace ℝ (Fin n)) :=
   {y | ∃ d ∈ D_Δ, y = xk + δ • d}
@@ -486,6 +495,7 @@ theorem finite_madsPollSet (xk : EuclideanSpace ℝ (Fin n)) (δ : ℝ)
   exact heq ▸ hD.image _
 
 /-- Maximum `ℓ_∞` norm `b = max_j ‖D_j‖_∞` of the columns of a nonempty direction family `D`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maxDirectionLinfNorm [NeZero nD] (D : Fin nD → EuclideanSpace ℝ (Fin n)) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun j ↦ linfNorm (D j)
 
@@ -553,6 +563,7 @@ variable {n m : ℕ} {J : Type*} {X : Set (EuclideanSpace ℝ (Fin n))}
   {c : J → EuclideanSpace ℝ (Fin n) → EReal} {f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ}
 
 /-- Squared positive part `(max 0 z)²` on `EReal`, mapping `⊤ ↦ ⊤` and `⊥ ↦ 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def erealPosPartSq (z : EReal) : EReal :=
   if z = ⊤ then ⊤ else (((max (0 : ℝ) z.toReal) ^ 2 : ℝ) : EReal)
 
@@ -589,6 +600,7 @@ theorem erealPosPartSq_eq_zero_iff {z : EReal} : erealPosPartSq z = 0 ↔ z ≤ 
   | top => simp
 
 /-- Feasible dominance `x₁ ≺_f x₂`: both points lie in `feasibleSet X c` and `f x₁ < f x₂`. -/
+@[expose, nolint defsWithUnderscore]
 def DominatesFeasible (X : Set (EuclideanSpace ℝ (Fin n)))
     (c : J → EuclideanSpace ℝ (Fin n) → EReal) (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (x₁ x₂ : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -641,6 +653,7 @@ variable {n m : ℕ} {J : Type*} [Fintype J]
 
 /-- The progressive barrier constraint violation function `h(x)`, equal to
 `∑_{j ∈ J} (max(0, c_j(x)))²` for `x ∈ X` and `+∞` (`⊤`) outside `X`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def constraintViolation (X : Set (EuclideanSpace ℝ (Fin n)))
     (c : J → EuclideanSpace ℝ (Fin n) → EReal) (x : EuclideanSpace ℝ (Fin n)) : EReal :=
   @ite _ (x ∈ X) (Classical.propDecidable _) (∑ j, erealPosPartSq (c j x)) ⊤
@@ -702,6 +715,7 @@ variable (V : Finset (EuclideanSpace ℝ (Fin n))) (X : Set (EuclideanSpace ℝ 
   (c : J → EuclideanSpace ℝ (Fin n) → EReal) (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
 
 /-- Infeasible dominance `x₁ ≺_h x₂` on `X \ feasibleSet X c`. -/
+@[expose, nolint defsWithUnderscore]
 def DominatesInfeasible (x₁ x₂ : EuclideanSpace ℝ (Fin n)) : Prop :=
   x₁ ∈ X ∧ x₁ ∉ feasibleSet X c ∧ x₂ ∈ X ∧ x₂ ∉ feasibleSet X c ∧
     (∀ i, f x₁ i ≤ f x₂ i) ∧ constraintViolation X c x₁ ≤ constraintViolation X c x₂ ∧
@@ -715,6 +729,7 @@ theorem dominatesInfeasible_def (x₁ x₂ : EuclideanSpace ℝ (Fin n)) :
         ((∃ i, f x₁ i < f x₂ i) ∨ constraintViolation X c x₁ < constraintViolation X c x₂)) := rfl
 
 /-- Combined constrained dominance relation: `DominatesFeasible` or `DominatesInfeasible`. -/
+@[expose, nolint defsWithUnderscore]
 def ConstrainedDominates (x₁ x₂ : EuclideanSpace ℝ (Fin n)) : Prop :=
   DominatesFeasible X c f x₁ x₂ ∨ DominatesInfeasible X c f x₁ x₂
 
@@ -793,6 +808,7 @@ variable (V : Finset (EuclideanSpace ℝ (Fin n))) (X : Set (EuclideanSpace ℝ 
   (c : J → EuclideanSpace ℝ (Fin n) → EReal) (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
 
 /-- Feasible incumbent solutions `F^k` in `V` undominated via `DominatesFeasible`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def feasibleIncumbents : Finset (EuclideanSpace ℝ (Fin n)) :=
   @Finset.filter _ (fun x ↦ constraintViolation X c x = 0 ∧ ∀ y ∈ V, ¬ DominatesFeasible X c f y x)
     (Classical.decPred _) V
@@ -817,6 +833,7 @@ theorem feasibleIncumbents_eq_paretoFinset :
 
 /-- Infeasible nondominated cache points `U^k`: points in `V` with `0 < h(x)` undominated via
 `DominatesInfeasible`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def infeasibleNondominated : Finset (EuclideanSpace ℝ (Fin n)) :=
   @Finset.filter _
     (fun x ↦ 0 < constraintViolation X c x ∧ ∀ y ∈ V, ¬ DominatesInfeasible X c f y x)
@@ -831,6 +848,7 @@ theorem infeasibleNondominated_def :
 
 /-- Infeasible incumbent solutions `I^k` under barrier threshold `hMax`: objective-wise nondominated
 points among `{x ∈ U^k : constraintViolation X c x ≤ hMax}`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def infeasibleIncumbents (hMax : EReal) : Finset (EuclideanSpace ℝ (Fin n)) :=
   let U := infeasibleNondominated V X c f
   U.filter fun x ↦ constraintViolation X c x ≤ hMax ∧
@@ -946,6 +964,7 @@ section FrameSelection
 variable {n : ℕ}
 
 /-- Maximum frame size parameter `Δ^k_max = max_{(x, Δ) ∈ L} Δ` of a nonempty iterate list `L`. -/
+@[expose, nolint defsWithUnderscore]
 def maxFrameSize (L : Finset (EuclideanSpace ℝ (Fin n) × ℝ)) (hL : L.Nonempty) : ℝ :=
   L.sup' hL Prod.snd
 
@@ -954,6 +973,7 @@ theorem maxFrameSize_def (L : Finset (EuclideanSpace ℝ (Fin n) × ℝ)) (hL : 
     maxFrameSize L hL = L.sup' hL Prod.snd := rfl
 
 /-- Eligible current frame centers `{(x, Δ) ∈ L : τ^{w^+} Δ^k_max ≤ Δ}` in `L`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eligibleIncumbents (L : Finset (EuclideanSpace ℝ (Fin n) × ℝ)) (hL : L.Nonempty)
     (τ : ℝ) (wPlus : ℕ) : Finset (EuclideanSpace ℝ (Fin n) × ℝ) :=
   L.filter fun p ↦ τ ^ wPlus * maxFrameSize L hL ≤ p.2

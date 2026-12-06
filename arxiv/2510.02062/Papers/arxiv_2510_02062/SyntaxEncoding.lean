@@ -43,7 +43,7 @@ arithmetic* (`arXiv:2510.02062v1`, `skolem.tex`, lines 437–460).
 ## Source correspondence
 
 Corresponds to `skolem.tex` (`arXiv:2510.02062v1`):
-- Conclusion — Decidability of Skolem arithmetic (`\label{thm:dec}`, lines 437–460):
+- Conclusion — Decidability of Skolem arithmetic (Theorem 4, lines 437–460):
   `instComputableLanguageMulLanguage`, `mulTermToPresburgerTerm`,
   `mulTermCodeToPresburgerTermCode`, `computable_mulTermCodeToPresburgerTermCode`,
   `zeroTupleFormula`, `exsSentence`, `decidePresburgerZeroCode`,

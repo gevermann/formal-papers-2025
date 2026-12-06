@@ -26,7 +26,9 @@ and basic combinatorial bounds and evaluations from George E. Andrews and Aritra
 * `glaisherA`, `glaisherB`, `glaisherA_two_eq_glaisherB_two`, `glaisherA_eq_glaisherB`: $A_m(n)$,
   $B_m(n)$, Euler's theorem, and Glaisher's theorem.
 * `glaisherBModFinset`, `glaisherBMod`, `glaisherBMod_zero_mid`,
-  `glaisherB_eq_sum_glaisherBMod`: residue refinement $B_m^{(j)}(n)$ and residue decomposition.
+  `glaisherB_eq_sum_glaisherBMod`, `glaisherB_zero_ne_sum_glaisherBMod`,
+  `not_forall_glaisherB_eq_sum_glaisherBMod`: residue refinement $B_m^{(j)}(n)$, residue
+  decomposition for $n \ge 1$, and $n = 0$ boundary separation.
 * `glaisherCFinset`, `glaisherC`, `glaisherC_zero`, `glaisherC_eq_zero_of_lt`: companion count
   $C_m(n)$ and small-$n$ vanishing.
 * `IsSmallestPartExactPartition`, `glaisherDFinset`, `glaisherD`, `mem_glaisherDFinset`,
@@ -35,11 +37,16 @@ and basic combinatorial bounds and evaluations from George E. Andrews and Aritra
 
 ## Formalization notes
 
-None in the results proved in this module; see `Papers/arxiv_2512_12346/README.md` for the
-Case-1 base repair in eq. `(1.7)` (`(q^{m(n+1)}; q^m)_\infty` for `(q^{m(n+1)}; q)_\infty`).
+* **Eq. `(1.4)` (`Andrews-Kumar-Yee_generalization_v1.tex:106`)**: `glaisherB_eq_sum_glaisherBMod`
+  explicitly includes `hn : 1 ≤ n`. At $n = 0$, the empty partition of $0$ contributes $B_m(0) = 1$,
+  whereas an empty partition has no largest part so every $B_m^{(j)}(0) = 0$ and the residue sum
+  is $0 \ne 1$ (`glaisherB_zero_ne_sum_glaisherBMod`, `not_forall_glaisherB_eq_sum_glaisherBMod`).
+* **Eq. `(1.7)` base-$q^m$ repair**: see `ErrorSeries.lean` and `README.md` for the
+  Section-2-faithful base-$q^m$ expression `(q^{m(n+1)}; q^m)_\infty` and literal base-$q$
+  counterexamples.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_12346
 
@@ -51,7 +58,8 @@ open Finset
 def glaisherA (m n : ℕ) : ℕ := #(Nat.Partition.countRestricted n m)
 
 /-- Definitional unfolding of `glaisherA`. -/
-theorem glaisherA_def (m n : ℕ) : glaisherA m n = #(Nat.Partition.countRestricted n m) := rfl
+theorem glaisherA_def (m n : ℕ) : glaisherA m n = #(Nat.Partition.countRestricted n m) := by
+  rw [glaisherA]
 
 @[simp, grind =]
 theorem glaisherA_zero_right (m : ℕ) : glaisherA m 0 = 1 := by
@@ -68,7 +76,8 @@ theorem glaisherA_two (n : ℕ) : glaisherA 2 n = #(Nat.Partition.distincts n) :
 def glaisherB (m n : ℕ) : ℕ := #(Nat.Partition.restricted n (¬ m ∣ ·))
 
 /-- Definitional unfolding of `glaisherB`. -/
-theorem glaisherB_def (m n : ℕ) : glaisherB m n = #(Nat.Partition.restricted n (¬ m ∣ ·)) := rfl
+theorem glaisherB_def (m n : ℕ) : glaisherB m n = #(Nat.Partition.restricted n (¬ m ∣ ·)) := by
+  rw [glaisherB]
 
 @[simp, grind =]
 theorem glaisherB_zero_right (m : ℕ) : glaisherB m 0 = 1 := by
@@ -100,7 +109,8 @@ def glaisherBModFinset (m j n : ℕ) : Finset n.Partition :=
 /-- Definitional unfolding of `glaisherBModFinset`. -/
 theorem glaisherBModFinset_def (m j n : ℕ) :
     glaisherBModFinset m j n = (Nat.Partition.restricted n (¬ m ∣ ·)).filter
-      (fun p ↦ p.parts ≠ 0 ∧ p.largestPart % m = j) := rfl
+      (fun p ↦ p.parts ≠ 0 ∧ p.largestPart % m = j) := by
+  rw [glaisherBModFinset]
 
 @[simp, grind =]
 theorem mem_glaisherBModFinset {m j n : ℕ} {p : n.Partition} :
@@ -118,7 +128,8 @@ largest part is congruent to `j` modulo `m`. -/
 def glaisherBMod (m j n : ℕ) : ℕ := #(glaisherBModFinset m j n)
 
 /-- Definitional unfolding of `glaisherBMod`. -/
-theorem glaisherBMod_def (m j n : ℕ) : glaisherBMod m j n = #(glaisherBModFinset m j n) := rfl
+theorem glaisherBMod_def (m j n : ℕ) : glaisherBMod m j n = #(glaisherBModFinset m j n) := by
+  rw [glaisherBMod]
 
 @[simp, grind =]
 theorem glaisherBMod_zero_right (m j : ℕ) : glaisherBMod m j 0 = 0 := by simp [glaisherBMod_def]
@@ -163,6 +174,20 @@ theorem glaisherB_eq_sum_glaisherBMod {m n : ℕ} (hm : 2 ≤ m) (hn : 1 ≤ n) 
   ext p
   simp [parts_ne_zero_of_pos hn p]
 
+/-- At $n = 0$, the empty partition of `0` belongs to `glaisherB m 0` (`1`) but has no largest
+part, so every `glaisherBMod m j 0` vanishes and eq. `(1.4)` fails at `n = 0`. -/
+theorem glaisherB_zero_ne_sum_glaisherBMod (m : ℕ) :
+    glaisherB m 0 ≠ ∑ j ∈ Finset.Icc 1 (m - 1), glaisherBMod m j 0 := by
+  simp
+
+/-- Sharpness of the `1 ≤ n` guard in `glaisherB_eq_sum_glaisherBMod`: eq. `(1.4)` does not
+hold unconditionally at `n = 0`. -/
+theorem not_forall_glaisherB_eq_sum_glaisherBMod :
+    ¬ ∀ m : ℕ, 2 ≤ m → ∀ n : ℕ,
+      glaisherB m n = ∑ j ∈ Finset.Icc 1 (m - 1), glaisherBMod m j n := by
+  intro h
+  exact glaisherB_zero_ne_sum_glaisherBMod 2 (h 2 le_rfl 0)
+
 /-! ### 3. Partition count C_m(n) -/
 
 /-- Finset of partitions of `n` whose largest part is divisible by `m` and in which every part at
@@ -174,7 +199,8 @@ def glaisherCFinset (m n : ℕ) : Finset n.Partition :=
 /-- Definitional unfolding of `glaisherCFinset`. -/
 theorem glaisherCFinset_def (m n : ℕ) :
     glaisherCFinset m n = Finset.univ.filter fun p ↦
-      m ∣ p.largestPart ∧ ∀ x ∈ p.parts, x ≤ p.largestPart / m → p.parts.count x < m := rfl
+      m ∣ p.largestPart ∧ ∀ x ∈ p.parts, x ≤ p.largestPart / m → p.parts.count x < m := by
+  rw [glaisherCFinset]
 
 @[simp, grind =]
 theorem mem_glaisherCFinset {m n : ℕ} {p : n.Partition} :
@@ -187,7 +213,8 @@ theorem mem_glaisherCFinset {m n : ℕ} {p : n.Partition} :
 def glaisherC (m n : ℕ) : ℕ := #(glaisherCFinset m n)
 
 /-- Definitional unfolding of `glaisherC`. -/
-theorem glaisherC_def (m n : ℕ) : glaisherC m n = #(glaisherCFinset m n) := rfl
+theorem glaisherC_def (m n : ℕ) : glaisherC m n = #(glaisherCFinset m n) := by
+  rw [glaisherC]
 
 @[simp, grind =]
 theorem glaisherC_zero (m : ℕ) : glaisherC m 0 = 1 := by
@@ -215,7 +242,8 @@ def IsSmallestPartExactPartition (m n : ℕ) (s : Multiset ℕ) : Prop :=
 theorem isSmallestPartExactPartition_def (m n : ℕ) (s : Multiset ℕ) :
     IsSmallestPartExactPartition m n s ↔
       s.sum = n ∧ ∃ a ∈ s, (∀ b ∈ s, a ≤ b) ∧ s.count a = m ∧
-        ∀ b ∈ s, b ≠ a → s.count b < m := Iff.rfl
+        ∀ b ∈ s, b ≠ a → s.count b < m := by
+  rw [IsSmallestPartExactPartition]
 
 /-- Finset of nonnegative-part multisets summing to `n` in which the smallest part occurs `m`
 times and every larger part repeats `< m` times (empty when `m = 0`). -/
@@ -229,7 +257,8 @@ def glaisherDFinset (m n : ℕ) : Finset (Multiset ℕ) :=
 theorem glaisherDFinset_def (m n : ℕ) :
     glaisherDFinset m n = if m = 0 then ∅ else (Finset.range (n / m + 1)).biUnion fun a ↦
       ((Nat.Partition.countRestricted (n - m * a) m).filter
-        (fun p ↦ ∀ x ∈ p.parts, a < x)).image (fun p ↦ Multiset.replicate m a + p.parts) := rfl
+        (fun p ↦ ∀ x ∈ p.parts, a < x)).image (fun p ↦ Multiset.replicate m a + p.parts) := by
+  rw [glaisherDFinset]
 
 @[simp, grind =]
 theorem glaisherDFinset_zero_left (n : ℕ) : glaisherDFinset 0 n = ∅ := by simp [glaisherDFinset_def]
@@ -239,7 +268,8 @@ smallest part occurs exactly `m` times and every larger part repeats `< m` times
 def glaisherD (m n : ℕ) : ℕ := #(glaisherDFinset m n)
 
 /-- Definitional unfolding of `glaisherD`. -/
-theorem glaisherD_def (m n : ℕ) : glaisherD m n = #(glaisherDFinset m n) := rfl
+theorem glaisherD_def (m n : ℕ) : glaisherD m n = #(glaisherDFinset m n) := by
+  rw [glaisherD]
 
 @[simp, grind =]
 theorem glaisherD_zero_left (n : ℕ) : glaisherD 0 n = 0 := by simp [glaisherD_def]

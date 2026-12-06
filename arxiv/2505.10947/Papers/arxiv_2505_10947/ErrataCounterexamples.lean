@@ -783,7 +783,7 @@ end Erratum3RemarkExponential
 
 section Erratum4PrintedLMI
 
-/-- Initial-step decoupled LMI matrix from `main.tex:401-404` (`\eqref{eq:lmi_initial_step}`). -/
+/-- Initial-step decoupled LMI matrix from `main.tex:401-404` (Eq. (10a)). -/
 noncomputable def printedMultiStepInitialLMI {n m : Type*} [Fintype n]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
     (S₀ S₁ : Matrix n n ℝ) (ϖ : ℝ) (M : ℕ) (σ₁ : ℝ) : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
@@ -791,7 +791,7 @@ noncomputable def printedMultiStepInitialLMI {n m : Type*} [Fintype n]
     ((σ₁ / M) • (Aᵀ * S₀ * A) - S₀ + S₁ - ϖ • Q) ((σ₁ / M) • (Aᵀ * S₀ * B))
     ((σ₁ / M) • (Bᵀ * S₀ * A)) ((σ₁ / M) • (Bᵀ * S₀ * B) - ϖ • R)
 
-/-- Future-step decoupled LMI matrix from `main.tex:406-408` (`\eqref{eq:lmi_future_steps}`),
+/-- Future-step decoupled LMI matrix from `main.tex:406-408` (Eq. (10b)),
 with `- S_{i+1}` in the `(1,1)` block. -/
 noncomputable def printedMultiStepFutureLMI {n m : Type*} [Fintype n]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (Q : Matrix n n ℝ) (R : Matrix m m ℝ)
@@ -809,8 +809,7 @@ noncomputable def signFixedDecoupledFutureLMI {n m : Type*} [Fintype n]
     ((σnext / M) • (Bᵀ * S₀ * A)) ((σnext / M) • (Bᵀ * S₀ * B) - ϖ • R)
 
 /-- **Counterexample to printed Theorem 4.4 (`main.tex:394-425`)**: at $\gamma = 1/5 < 1/3$ on the
-scalar LQR benchmark, all printed hypotheses (`\eqref{eq:lmi_initial_step}`,
-`\eqref{eq:lmi_future_steps}`, `\eqref{eq:lmi_are_comparison}`, and `\eqref{eq:gamma_condition}`)
+scalar LQR benchmark, all printed hypotheses (Eqs. (10a)–(10c) and Eq. (12))
 hold for $M = 2$, $\sigma = (1/10, 19/10)$, $S_0 = \frac{1}{10} I_1$, $S_1 = I_1$,
 $S_2 = 100 I_1$, $\varpi = 1$, yet the closed-loop system $F_{1/5}^\star$ is **not** Schur
 stable and $V(x) = x^\top P_{1/5} x + x^\top S_0 x$ is **not** a generalized Lyapunov
@@ -959,7 +958,7 @@ theorem errata_printedMultiStepLMI_unstable_counterexample :
       fin_cases i; fin_cases j; exact hlim
   exact ⟨hlmi1, hlmi2, hcomp1, hcomp2, hγ_cond, hF_not, hglf_not⟩
 
-/-- Even if the sign error on $S_{i+1}$ in `\eqref{eq:lmi_future_steps}` is flipped to
+/-- Even if the sign error on $S_{i+1}$ in Eq. (10b) is flipped to
 $+S_{i+1}$, the decoupled future LMI remains impossible for stabilizable/detectable systems with
 $Q = 0$ (such as $A = 0, B = 1, C = 0, R = 1$). -/
 theorem errata_signFixedDecoupledLMI_infeasible
@@ -1109,7 +1108,7 @@ theorem errata_unboundedSublevel_counterexample :
   linarith
 
 /-- **Closed vs. strict sublevel boundary in the formal verifier condition (`main.tex:758, 766`)**:
-under the non-strict disjunction $V(x) \ge \rho$ in `\eqref{eq:verifier_condition}`, a continuous
+under the non-strict disjunction $V(x) \ge \rho$ in Eq. (20), a continuous
 positive-definite Lyapunov candidate with a plateau at height $\rho$ inside $X$ can satisfy
 `verifierCondition` everywhere on $X$ while $X \cap \mathcal{S}$ contains fixed points outside the
 region of attraction (unlike the strict sublevel $\{x \in X \mid V(x) < \rho\}$). -/

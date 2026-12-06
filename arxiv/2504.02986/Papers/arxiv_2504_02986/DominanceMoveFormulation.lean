@@ -44,20 +44,19 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- Section 5 (`\ref{sect:Single-objective reformulations}`):
-  - Theorem 5.1 (lines 449–467): `isLipschitzNearOn_domMovePsi1`,
+- Section 5 (`main.tex:449–565`):
+  - Theorem 5.1 (`main.tex:449–467`): `isLipschitzNearOn_domMovePsi1`,
     `isLipschitzNearOn_domMovePsi2`,
     `domMovePsi_jump_and_not_isSingleObjectiveFormulation` (counterexample to global Condition 1
     and the displayed $\max$-bound), `domMovePhi_not_eq_sum_sub_of_exists_lt` (counterexample to
     the multi-reference sum identity), `clarkeJahnDirDeriv_domMovePsi_neg` (unconditional
     Condition 2), and `isSingleObjectiveFormulation_domMovePhi_of_avoid_boundary` (repaired
     Theorem 5.1 outside the non-strict dominance boundary).
-  - Lemma 5.2 (`\ref{lem:formulation_dominance_prop}`, lines 471–506) and Figure 2
-    (`\ref{fig:counter-examples_for_psi_equality}`, lines 508–557):
+  - Lemma 5.2 (`main.tex:471–506`) and Figure 2 (`main.tex:508–557`):
     `domMovePsi_lt_of_strictlyDominates`, `domMovePsi_le_of_dominates`,
     `domMovePsi_dominance_props`, `domMovePsi_eq_of_dominates_incomparable`,
     `domMovePsi_eq_of_dominates_dominated`, `domMovePsi_eq_of_dominates_dominating`.
-  - Theorem 5.2 (lines 561–565): `isParetoOptimal_of_unique_min_domMovePsi`,
+  - Theorem 5.2 (`main.tex:561–565`): `isParetoOptimal_of_unique_min_domMovePsi`,
     `isParetoOptimal_of_isMinOn_unique_domMovePsi`.
 
 ## Formalization Notes
@@ -81,7 +80,7 @@ standard Lean axioms.
   (`isSingleObjectiveFormulation_domMovePhi_of_avoid_boundary`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology

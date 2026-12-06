@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Iffat Jahan, Ananya Manas, "Pronormal
-   L-subgroups of an L-group", arXiv:2506.21652, https://arxiv.org/abs/2506.21652, DOI:
+   L-subgroups of an L-group", arXiv:2506.21652 (v1), https://arxiv.org/abs/2506.21652, DOI:
    https://doi.org/10.5391/IJFIS.2024.24.1.61. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import Mathlib.Tactic.NormNum
 # Examples and Intended-Domain Witnesses for Pronormal $L$-Subgroups
 
 This module formalizes the concrete examples of pronormal $L$-subgroups from
-Jahan–Manas (`arXiv:2506.21652`) together with joint intended-domain witnesses over
+Jahan–Manas (`arXiv:2506.21652v1`) together with joint intended-domain witnesses over
 completely distributive lattices:
 
 1. **The 7-element modular non-distributive lattice `SevenLattice`** (`M = {l, f, a, b, c, d, u}`
@@ -61,15 +61,22 @@ completely distributive lattices:
 
 ## Source correspondence
 
-- `\label{example1}` (lines 270–330 of `Pronormal_L-subgroups_of_an_L-group.tex`):
+- Example 1 (`Pronormal_L-subgroups_of_an_L-group.tex:270–330`):
   `SevenLattice`, `example1Mu`, `example1Eta`, `example1Eta_le_mu`, `example1Eta_conj_c012`,
   `example1Eta_sup_conj_c012`, `example1Eta_u_swap`, `example1Eta_isPronormalIn_mu`.
-- Second example (lines 464–466 of `Pronormal_L-subgroups_of_an_L-group.tex`):
+- Example 2 (`Pronormal_L-subgroups_of_an_L-group.tex:464–466`):
   `example1Eta_levelSubgroup_a`, `example1Eta_not_isNormalIn_mu`.
 
 ## Formalization Notes
 
-None.
+- Section 2 (`Pronormal_L-subgroups_of_an_L-group.tex:79`) assumes throughout that `L` is a
+  complete and completely distributive lattice, whereas Example 1 (`lines 270–330`) forces the
+  7-element lattice `M = {l, f, a, b, c, d, u}` to satisfy the diamond relations
+  `a ⊔ b = b ⊔ c = a ⊔ c = d` and `a ⊓ b, a ⊓ c, b ⊓ c ≤ f < a, b, c`. Hence `M` contains
+  `M_3` and is modular non-distributive (`not_isDistribLattice_sevenLattice`,
+  `no_distrib_sevenLattice_example1`). Example 1 and Example 2 are formalized faithfully over
+  `CompleteLattice SevenLattice`, and complemented by genuine four-valued non-abelian witnesses
+  over `CompletelyDistribLattice` carriers (`unitInterval`, `Bool`, and `Fin 4`).
 -/
 
 public section
@@ -81,13 +88,7 @@ namespace Papers.arxiv_2506_21652
 /-- The 7-element modular non-distributive lattice `{l, f, a, b, c, d, u}` with order
 `l < f < {a, b, c} < d < u`. -/
 inductive SevenLattice : Type
-  | l
-  | f
-  | a
-  | b
-  | c
-  | d
-  | u
+  | l | f | a | b | c | d | u
   deriving DecidableEq, Repr
 
 namespace SevenLattice
@@ -342,15 +343,13 @@ lemma mem_kleinFour_iff (g : Perm (Fin 4)) :
       inv_mem' := by rintro x (rfl | rfl | rfl | rfl) <;> decide }
   have hklein : kleinFour = V := le_antisymm ((Subgroup.closure_le _).mpr <| by
       rintro x (rfl | rfl) <;> [exact Or.inr (Or.inl rfl); exact Or.inr (Or.inr (Or.inl rfl))])
-    (by
-      rintro x (rfl | rfl | rfl | rfl)
-      · exact Subgroup.one_mem _
-      · exact Subgroup.subset_closure (by simp)
-      · exact Subgroup.subset_closure (by simp)
-      · rw [show Equiv.swap (0 : Fin 4) 3 * Equiv.swap 1 2 =
-            (Equiv.swap 0 1 * Equiv.swap 2 3) * (Equiv.swap 0 2 * Equiv.swap 1 3) by decide]
-        exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-          (Subgroup.subset_closure (by simp)))
+    (by rintro x (rfl | rfl | rfl | rfl)
+        exacts [Subgroup.one_mem _, Subgroup.subset_closure (by simp),
+          Subgroup.subset_closure (by simp), by
+          rw [show Equiv.swap (0 : Fin 4) 3 * Equiv.swap 1 2 =
+              (Equiv.swap 0 1 * Equiv.swap 2 3) * (Equiv.swap 0 2 * Equiv.swap 1 3) by decide]
+          exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
+            (Subgroup.subset_closure (by simp))])
   rw [hklein]; rfl
 
 private lemma isKleinFour_eq_true_iff (g : Perm (Fin 4)) :
@@ -431,23 +430,21 @@ lemma d4Two_normalizer : Subgroup.normalizer (d4Two : Set (Perm (Fin 4))) = d4Tw
 lemma d4Three_normalizer : Subgroup.normalizer (d4Three : Set (Perm (Fin 4))) = d4Three :=
   normalizer_eq_self_of_isCoatom_not_normal d4Three_isCoatom d4Three_not_normal
 
+private lemma inf_eq_klein_of_bool {H₁ H₂ : Subgroup (Perm (Fin 4))} {f₁ f₂ : Perm (Fin 4) → Bool}
+    (hf1 : ∀ g, f₁ g = true ↔ g ∈ H₁) (hf2 : ∀ g, f₂ g = true ↔ g ∈ H₂)
+    (hb : ∀ g, (f₁ g && f₂ g) = isKleinFour g) : H₁ ⊓ H₂ = kleinFour := by
+  ext g; simp only [Subgroup.mem_inf, ← hf1, ← hf2, ← isKleinFour_eq_true_iff, ← Bool.and_eq_true,
+    hb g]
+
 /-- `d4One ⊓ d4Two = kleinFour`. -/
-lemma d4One_inf_d4Two : d4One ⊓ d4Two = kleinFour := by
-  have hb : ∀ g : Perm (Fin 4), (isD4One g && isD4Two g) = isKleinFour g := by decide
-  ext g; simp only [Subgroup.mem_inf, ← isD4One_eq_true_iff, ← isD4Two_eq_true_iff,
-    ← isKleinFour_eq_true_iff, ← Bool.and_eq_true, hb g]
-
+lemma d4One_inf_d4Two : d4One ⊓ d4Two = kleinFour :=
+  inf_eq_klein_of_bool isD4One_eq_true_iff isD4Two_eq_true_iff (by decide)
 /-- `d4Two ⊓ d4Three = kleinFour`. -/
-lemma d4Two_inf_d4Three : d4Two ⊓ d4Three = kleinFour := by
-  have hb : ∀ g : Perm (Fin 4), (isD4Two g && isD4Three g) = isKleinFour g := by decide
-  ext g; simp only [Subgroup.mem_inf, ← isD4Two_eq_true_iff, ← isD4Three_eq_true_iff,
-    ← isKleinFour_eq_true_iff, ← Bool.and_eq_true, hb g]
-
+lemma d4Two_inf_d4Three : d4Two ⊓ d4Three = kleinFour :=
+  inf_eq_klein_of_bool isD4Two_eq_true_iff isD4Three_eq_true_iff (by decide)
 /-- `d4One ⊓ d4Three = kleinFour`. -/
-lemma d4One_inf_d4Three : d4One ⊓ d4Three = kleinFour := by
-  have hb : ∀ g : Perm (Fin 4), (isD4One g && isD4Three g) = isKleinFour g := by decide
-  ext g; simp only [Subgroup.mem_inf, ← isD4One_eq_true_iff, ← isD4Three_eq_true_iff,
-    ← isKleinFour_eq_true_iff, ← Bool.and_eq_true, hb g]
+lemma d4One_inf_d4Three : d4One ⊓ d4Three = kleinFour :=
+  inf_eq_klein_of_bool isD4One_eq_true_iff isD4Three_eq_true_iff (by decide)
 
 /-- `d4One ⊔ d4Two = ⊤`. -/
 lemma d4One_sup_d4Two : d4One ⊔ d4Two = ⊤ :=
@@ -465,19 +462,16 @@ private def example1EtaFun (x : Perm (Fin 4)) : SevenLattice :=
 
 private lemma example1EtaFun_level_a_iff (x : Perm (Fin 4)) :
     SevenLattice.a ≤ example1EtaFun x ↔ x ∈ d4One := by
-  have h : ∀ g : Perm (Fin 4), decide (SevenLattice.a ≤ example1EtaFun g) = isD4One g := by decide
+  have h : ∀ g, decide (SevenLattice.a ≤ example1EtaFun g) = isD4One g := by decide
   rw [← isD4One_eq_true_iff, ← h x, decide_eq_true_eq]
-
 private lemma example1EtaFun_level_b_iff (x : Perm (Fin 4)) :
     SevenLattice.b ≤ example1EtaFun x ↔ x ∈ d4Two := by
-  have h : ∀ g : Perm (Fin 4), decide (SevenLattice.b ≤ example1EtaFun g) = isD4Two g := by decide
+  have h : ∀ g, decide (SevenLattice.b ≤ example1EtaFun g) = isD4Two g := by decide
   rw [← isD4Two_eq_true_iff, ← h x, decide_eq_true_eq]
-
 private lemma example1EtaFun_level_c_iff (x : Perm (Fin 4)) :
     SevenLattice.c ≤ example1EtaFun x ↔ x ∈ d4Three := by
   have h : ∀ g, decide (SevenLattice.c ≤ example1EtaFun g) = isD4Three g := by decide
   rw [← isD4Three_eq_true_iff, ← h x, decide_eq_true_eq]
-
 private lemma example1EtaFun_level_d_iff (x : Perm (Fin 4)) :
     SevenLattice.d ≤ example1EtaFun x ↔ x ∈ kleinFour := by
   have h : ∀ g, decide (SevenLattice.d ≤ example1EtaFun g) = isKleinFour g := by decide
@@ -500,13 +494,11 @@ private lemma example1EtaFun_level_eq (t : SevenLattice) :
 
 private lemma example1Mu_isLSubgroup : IsLSubgroup example1MuFun := by
   refine ⟨fun x y ↦ ?_, fun x ↦ ?_⟩ <;> simp only [example1MuFun]
-  · cases hx : isKleinFour x <;> cases hy : isKleinFour y
-    · simp only [Bool.false_eq_true, ↓reduceIte]; cases isKleinFour (x * y) <;> decide
-    · simp only [Bool.false_eq_true, ↓reduceIte]; cases isKleinFour (x * y) <;> decide
-    · simp only [Bool.false_eq_true, ↓reduceIte]; cases isKleinFour (x * y) <;> decide
-    · rw [(isKleinFour_eq_true_iff _).mpr
-        (kleinFour.mul_mem ((isKleinFour_eq_true_iff _).mp hx) ((isKleinFour_eq_true_iff _).mp hy))]
-      simp only [↓reduceIte]; decide
+  · cases hx : isKleinFour x <;> cases hy : isKleinFour y <;> try
+      (simp only [Bool.false_eq_true, ↓reduceIte]; cases isKleinFour (x * y) <;> decide)
+    rw [(isKleinFour_eq_true_iff _).mpr (kleinFour.mul_mem
+      ((isKleinFour_eq_true_iff _).mp hx) ((isKleinFour_eq_true_iff _).mp hy))]
+    simp only [↓reduceIte]; decide
   · rw [show isKleinFour x⁻¹ = isKleinFour x from
       Bool.eq_iff_iff.mpr (by simp only [isKleinFour_eq_true_iff, Subgroup.inv_mem_iff])]
 
@@ -515,15 +507,13 @@ private lemma example1Eta_isLSubgroup : IsLSubgroup example1EtaFun :=
 
 /-- The parent $L$-subgroup $\mu$ on `Equiv.Perm (Fin 4)` over `SevenLattice`. -/
 def example1Mu : LSubgroup (Perm (Fin 4)) SevenLattice where
-  memGrade := example1MuFun
-  min_le_mul' := by exact example1Mu_isLSubgroup.1
-  apply_inv' := by exact example1Mu_isLSubgroup.2
+  memGrade := example1MuFun; min_le_mul' := example1Mu_isLSubgroup.1
+  apply_inv' := example1Mu_isLSubgroup.2
 
 /-- The pronormal non-normal $L$-subgroup $\eta$ of `example1Mu` over `SevenLattice`. -/
 def example1Eta : LSubgroup (Perm (Fin 4)) SevenLattice where
-  memGrade := example1EtaFun
-  min_le_mul' := by exact example1Eta_isLSubgroup.1
-  apply_inv' := by exact example1Eta_isLSubgroup.2
+  memGrade := example1EtaFun; min_le_mul' := example1Eta_isLSubgroup.1
+  apply_inv' := example1Eta_isLSubgroup.2
 
 /-- Pointwise evaluation of `example1Mu` on `kleinFour` and its complement. -/
 theorem example1Mu_apply (x : Perm (Fin 4)) :
@@ -539,14 +529,14 @@ theorem example1Eta_apply (x : Perm (Fin 4)) :
       (x ∈ d4Two → x ∉ kleinFour → example1Eta x = .b) ∧
       (x ∈ d4Three → x ∉ kleinFour → example1Eta x = .c) ∧
       (x ∉ d4One → x ∉ d4Two → x ∉ d4Three → example1Eta x = .f) := by
-  have hk : x ∉ kleinFour → isKleinFour x = false := fun hv ↦
-    Bool.eq_false_iff.mpr fun h ↦ hv ((isKleinFour_eq_true_iff x).mp h)
-  have hd1 : x ∉ d4One → isD4One x = false := fun h ↦
-    Bool.eq_false_iff.mpr fun ht ↦ h ((isD4One_eq_true_iff x).mp ht)
-  have hd2 : x ∉ d4Two → isD4Two x = false := fun h ↦
-    Bool.eq_false_iff.mpr fun ht ↦ h ((isD4Two_eq_true_iff x).mp ht)
-  have hd3 : x ∉ d4Three → isD4Three x = false := fun h ↦
-    Bool.eq_false_iff.mpr fun ht ↦ h ((isD4Three_eq_true_iff x).mp ht)
+  have hk : x ∉ kleinFour → isKleinFour x = false :=
+    fun hv ↦ Bool.eq_false_iff.mpr fun h ↦ hv ((isKleinFour_eq_true_iff x).mp h)
+  have hd1 : x ∉ d4One → isD4One x = false :=
+    fun h ↦ Bool.eq_false_iff.mpr fun ht ↦ h ((isD4One_eq_true_iff x).mp ht)
+  have hd2 : x ∉ d4Two → isD4Two x = false :=
+    fun h ↦ Bool.eq_false_iff.mpr fun ht ↦ h ((isD4Two_eq_true_iff x).mp ht)
+  have hd3 : x ∉ d4Three → isD4Three x = false :=
+    fun h ↦ Bool.eq_false_iff.mpr fun ht ↦ h ((isD4Three_eq_true_iff x).mp ht)
   refine ⟨fun h ↦ by subst h; simp [example1Eta, example1EtaFun],
     fun hv h1 ↦ by simp [example1Eta, example1EtaFun, h1, (isKleinFour_eq_true_iff x).mpr hv],
     fun hx hv ↦ by simp [example1Eta, example1EtaFun,
@@ -585,18 +575,16 @@ theorem example1Eta_conj_c012 (x : Perm (Fin 4)) :
     have hc := Subgroup.mem_conj_iff (x := (c[0, 1, 2] : Perm (Fin 4))⁻¹)
       (g := x) (H := kleinFour)
     rw [Subgroup.conj_eq_self_of_normal, inv_inv] at hc; exact hc.symm
+  have hb : ∀ g : Perm (Fin 4),
+      (isD4One (c[0, 1, 2] * g * (c[0, 1, 2] : Perm (Fin 4))⁻¹) = isD4Three g ∧
+       isD4Two (c[0, 1, 2] * g * (c[0, 1, 2] : Perm (Fin 4))⁻¹) = isD4One g ∧
+       isD4Three (c[0, 1, 2] * g * (c[0, 1, 2] : Perm (Fin 4))⁻¹) = isD4Two g) := by decide
   have hd1 : (c[0, 1, 2] : Perm (Fin 4)) * x * c[0, 1, 2]⁻¹ ∈ d4One ↔ x ∈ d4Three := by
-    have hb : ∀ g : Perm (Fin 4),
-        isD4One (c[0, 1, 2] * g * (c[0, 1, 2] : Perm (Fin 4))⁻¹) = isD4Three g := by decide
-    rw [← isD4One_eq_true_iff, ← isD4Three_eq_true_iff, hb]
+    rw [← isD4One_eq_true_iff, ← isD4Three_eq_true_iff, (hb x).1]
   have hd2 : (c[0, 1, 2] : Perm (Fin 4)) * x * c[0, 1, 2]⁻¹ ∈ d4Two ↔ x ∈ d4One := by
-    have hb : ∀ g : Perm (Fin 4),
-        isD4Two (c[0, 1, 2] * g * (c[0, 1, 2] : Perm (Fin 4))⁻¹) = isD4One g := by decide
-    rw [← isD4Two_eq_true_iff, ← isD4One_eq_true_iff, hb]
+    rw [← isD4Two_eq_true_iff, ← isD4One_eq_true_iff, (hb x).2.1]
   have hd3 : (c[0, 1, 2] : Perm (Fin 4)) * x * c[0, 1, 2]⁻¹ ∈ d4Three ↔ x ∈ d4Two := by
-    have hb : ∀ g : Perm (Fin 4),
-        isD4Three (c[0, 1, 2] * g * (c[0, 1, 2] : Perm (Fin 4))⁻¹) = isD4Two g := by decide
-    rw [← isD4Three_eq_true_iff, ← isD4Two_eq_true_iff, hb]
+    rw [← isD4Three_eq_true_iff, ← isD4Two_eq_true_iff, (hb x).2.2]
   refine ⟨fun hx ↦ ?_, fun hx hxv ↦ ?_, fun hx hxv ↦ ?_, fun hx hxv ↦ ?_, fun h1x h2x h3x ↦ ?_⟩
   · rw [LSubgroup.conjPt_apply]; by_cases hx1 : x = 1
     · subst hx1; rw [(h1 1).mpr rfl, (example1Eta_apply 1).1 rfl]; decide
@@ -616,16 +604,15 @@ theorem example1Eta_sup_conj_c012 :
       (∀ x : Perm (Fin 4), x ≠ 1 → (example1Eta ⊔ example1Eta.conjPt .d c[0, 1, 2]) x = .d) ∧
       SevenLattice.d ≤ (example1Eta ⊔ example1Eta.conjPt .d c[0, 1, 2]) c[0, 1, 2] := by
   let Ufun : Perm (Fin 4) → SevenLattice := fun x ↦ if x == 1 then .u else .d
-  have hU_isLSub : IsLSubgroup Ufun := by
-    refine ⟨fun x y ↦ ?_, fun x ↦ ?_⟩ <;> simp only [Ufun]
-    · cases hx : (x == 1) <;> cases hy : (y == 1)
-      · simp only [Bool.false_eq_true, ↓reduceIte]; cases (x * y == 1) <;> decide
-      · rw [beq_iff_eq] at hy; subst hy
-        simp only [mul_one, hx, Bool.false_eq_true, ↓reduceIte]; decide
-      · rw [beq_iff_eq] at hx; subst hx
-        simp only [one_mul, hy, Bool.false_eq_true, ↓reduceIte]; decide
-      · rw [beq_iff_eq] at hx hy; subst hx hy; decide
-    · rw [show (x⁻¹ == 1) = (x == 1) from Bool.eq_iff_iff.mpr (by simp)]
+  have hU_isLSub : IsLSubgroup Ufun := ⟨fun x y ↦ by
+    simp only [Ufun]; cases hx : (x == 1) <;> cases hy : (y == 1)
+    · simp only [Bool.false_eq_true, ↓reduceIte]; cases (x * y == 1) <;> decide
+    · rw [beq_iff_eq] at hy; subst hy
+      simp only [mul_one, hx, Bool.false_eq_true, ↓reduceIte]; decide
+    · rw [beq_iff_eq] at hx; subst hx
+      simp only [one_mul, hy, Bool.false_eq_true, ↓reduceIte]; decide
+    · rw [beq_iff_eq] at hx hy; subst hx hy; decide,
+    fun x ↦ by simp only [Ufun, show (x⁻¹ == 1) = (x == 1) from Bool.eq_iff_iff.mpr (by simp)]⟩
   let U := LSubgroup.ofIsLSubgroup hU_isLSub
   let θ := example1Eta ⊔ example1Eta.conjPt .d c[0, 1, 2]
   have hθ_le : θ ≤ U := sup_le (fun x ↦ by
@@ -795,51 +782,38 @@ open scoped unitInterval commutatorElement
 
 private noncomputable def chain4Fun {G L : Type*} [Group G] (K3 K2 K1 : Subgroup G)
     (v0 v1 v2 v3 : L) (x : G) : L :=
-  @ite L (x ∈ K3) (Classical.propDecidable _) v3
-    (@ite L (x ∈ K2) (Classical.propDecidable _) v2
-      (@ite L (x ∈ K1) (Classical.propDecidable _) v1 v0))
+  @ite L (x ∈ K3) (Classical.propDecidable _) v3 (@ite L (x ∈ K2) (Classical.propDecidable _) v2
+    (@ite L (x ∈ K1) (Classical.propDecidable _) v1 v0))
 
 private lemma chain4Fun_eq_v3 {G L : Type*} [Group G] {K3 K2 K1 : Subgroup G}
     {v0 v1 v2 v3 : L} {x : G} (hx : x ∈ K3) : chain4Fun K3 K2 K1 v0 v1 v2 v3 x = v3 := by
   dsimp [chain4Fun]; split_ifs; rfl
-
 private lemma chain4Fun_eq_v2 {G L : Type*} [Group G] {K3 K2 K1 : Subgroup G}
     {v0 v1 v2 v3 : L} {x : G} (hx3 : x ∉ K3) (hx2 : x ∈ K2) :
-    chain4Fun K3 K2 K1 v0 v1 v2 v3 x = v2 := by
-  dsimp [chain4Fun]; split_ifs; rfl
-
+    chain4Fun K3 K2 K1 v0 v1 v2 v3 x = v2 := by dsimp [chain4Fun]; split_ifs; rfl
 private lemma chain4Fun_eq_v1 {G L : Type*} [Group G] {K3 K2 K1 : Subgroup G}
     (h32 : K3 ≤ K2) {v0 v1 v2 v3 : L} {x : G} (hx2 : x ∉ K2) (hx1 : x ∈ K1) :
     chain4Fun K3 K2 K1 v0 v1 v2 v3 x = v1 := by
   dsimp [chain4Fun]; split_ifs <;> [exact absurd (h32 ‹_›) hx2; rfl]
-
 private lemma chain4Fun_eq_v0 {G L : Type*} [Group G] {K3 K2 K1 : Subgroup G}
     (h32 : K3 ≤ K2) (h21 : K2 ≤ K1) {v0 v1 v2 v3 : L} {x : G} (hx1 : x ∉ K1) :
     chain4Fun K3 K2 K1 v0 v1 v2 v3 x = v0 := by
-  dsimp [chain4Fun]; split_ifs
-  exacts [absurd (h21 (h32 ‹_›)) hx1, absurd (h21 ‹_›) hx1, rfl]
-
+  dsimp [chain4Fun]; split_ifs; exacts [absurd (h21 (h32 ‹_›)) hx1, absurd (h21 ‹_›) hx1, rfl]
 private lemma chain4Fun_le_v3 {G L : Type*} [Group G] [Preorder L] {K3 K2 K1 : Subgroup G}
     {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2) (h23 : v2 ≤ v3) (x : G) :
     chain4Fun K3 K2 K1 v0 v1 v2 v3 x ≤ v3 := by
   dsimp [chain4Fun]; split_ifs; exacts [le_rfl, h23, h12.trans h23, h01.trans (h12.trans h23)]
-
 private lemma chain4Fun_le_v2 {G L : Type*} [Group G] [Preorder L] {K3 K2 K1 : Subgroup G}
     (h32 : K3 ≤ K2) (h21 : K2 ≤ K1) {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2)
     {x : G} (hx3 : x ∉ K3) : chain4Fun K3 K2 K1 v0 v1 v2 v3 x ≤ v2 := by
-  by_cases h2 : x ∈ K2
-  · rw [chain4Fun_eq_v2 hx3 h2]
-  · by_cases h1 : x ∈ K1
-    · rw [chain4Fun_eq_v1 h32 h2 h1]; exact h12
+  by_cases h2 : x ∈ K2; · rw [chain4Fun_eq_v2 hx3 h2]
+  · by_cases h1 : x ∈ K1; · rw [chain4Fun_eq_v1 h32 h2 h1]; exact h12
     · rw [chain4Fun_eq_v0 h32 h21 h1]; exact h01.trans h12
-
 private lemma chain4Fun_le_v1 {G L : Type*} [Group G] [Preorder L] {K3 K2 K1 : Subgroup G}
     (h32 : K3 ≤ K2) (h21 : K2 ≤ K1) {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) {x : G} (hx2 : x ∉ K2) :
     chain4Fun K3 K2 K1 v0 v1 v2 v3 x ≤ v1 := by
-  by_cases h1 : x ∈ K1
-  · rw [chain4Fun_eq_v1 h32 hx2 h1]
+  by_cases h1 : x ∈ K1; · rw [chain4Fun_eq_v1 h32 hx2 h1]
   · rw [chain4Fun_eq_v0 h32 h21 h1]; exact h01
-
 private lemma chain4Fun_ge_v0 {G L : Type*} [Group G] [Preorder L] {K3 K2 K1 : Subgroup G}
     {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2) (h23 : v2 ≤ v3) (x : G) :
     v0 ≤ chain4Fun K3 K2 K1 v0 v1 v2 v3 x := by
@@ -869,55 +843,45 @@ private noncomputable def chain4 {G L : Type*} [Group G] [CompleteLattice L]
     {K3 K2 K1 : Subgroup G} (h32 : K3 ≤ K2) (h21 : K2 ≤ K1)
     {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2) (h23 : v2 ≤ v3) : LSubgroup G L :=
   LSubgroup.ofIsLSubgroup (chain4_isLSubgroup h32 h21 h01 h12 h23)
-
 private lemma chain4_apply {G L : Type*} [Group G] [CompleteLattice L]
     {K3 K2 K1 : Subgroup G} (h32 : K3 ≤ K2) (h21 : K2 ≤ K1)
     {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2) (h23 : v2 ≤ v3) (x : G) :
     chain4 h32 h21 h01 h12 h23 x = chain4Fun K3 K2 K1 v0 v1 v2 v3 x :=
   LSubgroup.coe_ofIsLSubgroup _ x
-
 private lemma chain4_hasSupProperty {G L : Type*} [Group G] [CompleteLinearOrder L]
     {K3 K2 K1 : Subgroup G} (h32 : K3 ≤ K2) (h21 : K2 ≤ K1)
     {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2) (h23 : v2 ≤ v3) :
     LSubset.HasSupProperty (chain4 h32 h21 h01 h12 h23 : G → L) := by
   rw [LSubset.hasSupProperty_iff]; intro A ⟨x₀, hx₀⟩
   by_cases h3 : ∃ x ∈ A, x ∈ K3
-  · obtain ⟨x, hxA, hx3⟩ := h3
-    exact ⟨x, hxA, fun y _ ↦ by
+  · obtain ⟨x, hxA, hx3⟩ := h3; exact ⟨x, hxA, fun y _ ↦ by
       rw [chain4_apply, chain4_apply, chain4Fun_eq_v3 hx3]; exact chain4Fun_le_v3 h01 h12 h23 y⟩
   · push Not at h3; by_cases h2 : ∃ x ∈ A, x ∈ K2
-    · obtain ⟨x, hxA, hx2⟩ := h2
-      exact ⟨x, hxA, fun y hyA ↦ by
+    · obtain ⟨x, hxA, hx2⟩ := h2; exact ⟨x, hxA, fun y hyA ↦ by
         rw [chain4_apply, chain4_apply, chain4Fun_eq_v2 (h3 x hxA) hx2]
         exact chain4Fun_le_v2 h32 h21 h01 h12 (h3 y hyA)⟩
     · push Not at h2; by_cases h1 : ∃ x ∈ A, x ∈ K1
-      · obtain ⟨x, hxA, hx1⟩ := h1
-        exact ⟨x, hxA, fun y hyA ↦ by
+      · obtain ⟨x, hxA, hx1⟩ := h1; exact ⟨x, hxA, fun y hyA ↦ by
           rw [chain4_apply, chain4_apply, chain4Fun_eq_v1 h32 (h2 x hxA) hx1]
           exact chain4Fun_le_v1 h32 h21 h01 (h2 y hyA)⟩
-      · push Not at h1
-        exact ⟨x₀, hx₀, fun y hyA ↦ by
+      · push Not at h1; exact ⟨x₀, hx₀, fun y hyA ↦ by
           rw [chain4_apply, chain4_apply, chain4Fun_eq_v0 h32 h21 (h1 x₀ hx₀),
             chain4Fun_eq_v0 h32 h21 (h1 y hyA)]⟩
-
 private lemma chain4_normal {G L : Type*} [Group G] [CompleteLattice L]
     {K3 K2 K1 : Subgroup G} (h32 : K3 ≤ K2) (h21 : K2 ≤ K1)
     (h3n : K3.Normal) (h2n : K2.Normal) (h1n : K1.Normal)
     {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2) (h23 : v2 ≤ v3) :
     (chain4 h32 h21 h01 h12 h23).IsNormalIn ⊤ := by
-  refine ⟨le_top, fun x g ↦ inf_le_left.trans ?_⟩
-  rw [chain4_apply, chain4_apply]
+  refine ⟨le_top, fun x g ↦ inf_le_left.trans ?_⟩; rw [chain4_apply, chain4_apply]
   have hc : ∀ {K : Subgroup G}, K.Normal → (g * x * g⁻¹ ∈ K ↔ x ∈ K) := fun hK ↦
     ⟨fun h ↦ by simpa [mul_assoc] using hK.conj_mem _ h g⁻¹, fun h ↦ hK.conj_mem _ h g⟩
   dsimp [chain4Fun]; rw [hc h3n, hc h2n, hc h1n]
-
 private lemma chain4_tail {G L : Type*} [Group G] [CompleteLattice L]
     {K3 K2 K1 : Subgroup G} (h32 : K3 ≤ K2) (h21 : K2 ≤ K1)
     {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2) (h23 : v2 ≤ v3)
     {w : G} (hw : w ∉ K1) : LSubset.tail (chain4 h32 h21 h01 h12 h23 : G → L) = v0 :=
   le_antisymm ((LSubset.tail_le _ w).trans (by rw [chain4_apply, chain4Fun_eq_v0 h32 h21 hw]))
     (LSubset.le_tail_iff.mpr fun x ↦ by rw [chain4_apply]; exact chain4Fun_ge_v0 h01 h12 h23 x)
-
 private lemma chain4_tip {G L : Type*} [Group G] [CompleteLattice L]
     {K3 K2 K1 : Subgroup G} (h32 : K3 ≤ K2) (h21 : K2 ≤ K1)
     {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2) (h23 : v2 ≤ v3) :
@@ -929,9 +893,7 @@ private def kV4 : Subgroup (Perm (Fin 4) × Perm (Fin 2)) := kleinFour.prod ⊥
 private def kD1 : Subgroup (Perm (Fin 4) × Perm (Fin 2)) := d4One.prod ⊥
 private def kA4 : Subgroup (Perm (Fin 4) × Perm (Fin 2)) :=
   (MonoidHom.ker (Perm.sign : Perm (Fin 4) →* ℤˣ)).prod ⊥
-private def kS4 : Subgroup (Perm (Fin 4) × Perm (Fin 2)) :=
-  (⊤ : Subgroup (Perm (Fin 4))).prod ⊥
-
+private def kS4 : Subgroup (Perm (Fin 4) × Perm (Fin 2)) := (⊤ : Subgroup (Perm (Fin 4))).prod ⊥
 private lemma kBot_le_kV4 : kBot ≤ kV4 := bot_le
 private lemma kV4_le_kD1 : kV4 ≤ kD1 := Subgroup.prod_mono kleinFour_le_d4One le_rfl
 private lemma kD1_le_kS4 : kD1 ≤ kS4 := Subgroup.prod_mono le_top le_rfl
@@ -941,24 +903,30 @@ private lemma kV4_le_kA4 : kV4 ≤ kA4 := Subgroup.prod_mono (by
   rw [kleinFour, Subgroup.closure_le]
   rintro x (rfl | rfl) <;> simp only [SetLike.mem_coe, MonoidHom.mem_ker] <;> decide) le_rfl
 private lemma kA4_le_kS4 : kA4 ≤ kS4 := Subgroup.prod_mono le_top le_rfl
-
 private lemma prod_normal {G₁ G₂ : Type*} [Group G₁] [Group G₂]
     {H₁ : Subgroup G₁} {H₂ : Subgroup G₂} (h1 : H₁.Normal) (h2 : H₂.Normal) :
-    (H₁.prod H₂).Normal :=
-  ⟨fun _ ⟨hx1, hx2⟩ g ↦ ⟨h1.conj_mem _ hx1 g.1, h2.conj_mem _ hx2 g.2⟩⟩
+    (H₁.prod H₂).Normal := ⟨fun _ ⟨hx1, hx2⟩ g ↦ ⟨h1.conj_mem _ hx1 g.1, h2.conj_mem _ hx2 g.2⟩⟩
+
+private lemma chain4_le_of_le {G L : Type*} [Group G] [CompleteLattice L]
+    {K3 K2 K1 K1' : Subgroup G} {h32 : K3 ≤ K2} {h21 : K2 ≤ K1} {h21' : K2 ≤ K1'} (hK : K1 ≤ K1')
+    {v0 v1 v2 v3 w0 w1 w2 w3 : L} {hv01 : v0 ≤ v1} {hv12 : v1 ≤ v2} {hv23 : v2 ≤ v3}
+    {hw01 : w0 ≤ w1} {hw12 : w1 ≤ w2} {hw23 : w2 ≤ w3}
+    (h0 : v0 ≤ w0) (h1 : v1 ≤ w1) (h2 : v2 ≤ w2) (h3 : v3 ≤ w3) :
+    chain4 h32 h21 hv01 hv12 hv23 ≤ chain4 h32 h21' hw01 hw12 hw23 := fun x ↦ by
+  rw [chain4_apply, chain4_apply]; by_cases hx3 : x ∈ K3
+  · rw [chain4Fun_eq_v3 hx3, chain4Fun_eq_v3 hx3]; exact h3
+  · by_cases hx2 : x ∈ K2
+    · rw [chain4Fun_eq_v2 hx3 hx2, chain4Fun_eq_v2 hx3 hx2]; exact h2
+    · by_cases hx1 : x ∈ K1
+      · rw [chain4Fun_eq_v1 h32 hx2 hx1, chain4Fun_eq_v1 h32 hx2 (hK hx1)]; exact h1
+      · rw [chain4Fun_eq_v0 h32 h21 hx1]
+        exact h0.trans (chain4Fun_ge_v0 hw01 hw12 hw23 x)
 
 private lemma s4Prod_chain4_le {L : Type*} [CompleteLattice L]
     {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2) (h23 : v2 ≤ v3) :
     chain4 kBot_le_kV4 kV4_le_kD1 h01 h12 h23 ≤
-      chain4 kBot_le_kV4 kV4_le_kS4 h01 h12 h23 := fun x ↦ by
-  rw [chain4_apply, chain4_apply]
-  by_cases h1 : x ∈ kBot
-  · rw [chain4Fun_eq_v3 h1, chain4Fun_eq_v3 h1]
-  · by_cases h2 : x ∈ kV4
-    · rw [chain4Fun_eq_v2 h1 h2, chain4Fun_eq_v2 h1 h2]
-    · by_cases h3 : x ∈ kD1
-      · rw [chain4Fun_eq_v1 kBot_le_kV4 h2 h3, chain4Fun_eq_v1 kBot_le_kV4 h2 (kD1_le_kS4 h3)]
-      · rw [chain4Fun_eq_v0 kBot_le_kV4 kV4_le_kD1 h3]; exact chain4Fun_ge_v0 h01 h12 h23 x
+      chain4 kBot_le_kV4 kV4_le_kS4 h01 h12 h23 :=
+  chain4_le_of_le kD1_le_kS4 le_rfl le_rfl le_rfl le_rfl
 
 private lemma s4Prod_chain4_isPronormalIn {L : Type*} [CompleteLinearOrder L]
     {v0 v1 v2 v3 : L} (h01 : v0 ≤ v1) (h12 : v1 ≤ v2) (h23 : v2 ≤ v3) :
@@ -1078,58 +1046,71 @@ private lemma s4Prod_chain4_not_isNormalIn {L : Type*} [CompleteLattice L]
 scoped instance instFactZeroLeOne : Fact ((0 : ℝ) ≤ 1) := ⟨zero_le_one⟩
 
 /-- Grade `1 / 4` in `unitInterval`. -/
-noncomputable def qQuarter : I := ⟨1 / 4, by norm_num, by norm_num⟩
+@[expose] noncomputable def qQuarter : I := ⟨1 / 4, by norm_num, by norm_num⟩
 /-- Grade `1 / 3` in `unitInterval`. -/
-noncomputable def qThird : I := ⟨1 / 3, by norm_num, by norm_num⟩
+@[expose] noncomputable def qThird : I := ⟨1 / 3, by norm_num, by norm_num⟩
 /-- Grade `1 / 2` in `unitInterval`. -/
-noncomputable def qHalf : I := ⟨1 / 2, by norm_num, by norm_num⟩
+@[expose] noncomputable def qHalf : I := ⟨1 / 2, by norm_num, by norm_num⟩
 /-- Grade `3 / 4` in `unitInterval`. -/
-noncomputable def qThreeQuarters : I := ⟨3 / 4, by norm_num, by norm_num⟩
+@[expose] noncomputable def qThreeQuarters : I := ⟨3 / 4, by norm_num, by norm_num⟩
 
 private lemma qQuarter_le_qThird : qQuarter ≤ qThird := by change (1 / 4 : ℝ) ≤ 1 / 3; norm_num
 private lemma qThird_le_qHalf : qThird ≤ qHalf := by change (1 / 3 : ℝ) ≤ 1 / 2; norm_num
 private lemma qQuarter_le_qHalf : qQuarter ≤ qHalf := qQuarter_le_qThird.trans qThird_le_qHalf
-private lemma qHalf_le_qThreeQuarters : qHalf ≤ qThreeQuarters := by
-  change (1 / 2 : ℝ) ≤ 3 / 4; norm_num
-private lemma qThreeQuarters_le_one : qThreeQuarters ≤ (1 : I) := by
-  change (3 / 4 : ℝ) ≤ 1; norm_num
-private lemma qThird_le_qThreeQuarters : qThird ≤ qThreeQuarters :=
-  qThird_le_qHalf.trans qHalf_le_qThreeQuarters
-private lemma qQuarter_le_qThreeQuarters : qQuarter ≤ qThreeQuarters :=
-  qQuarter_le_qHalf.trans qHalf_le_qThreeQuarters
-private lemma qHalf_le_one : qHalf ≤ (1 : I) := qHalf_le_qThreeQuarters.trans qThreeQuarters_le_one
+private lemma q12_le_q34 : qHalf ≤ qThreeQuarters := by change (1 / 2 : ℝ) ≤ 3 / 4; norm_num
+private lemma q34_le_1 : qThreeQuarters ≤ (1 : I) := by change (3 / 4 : ℝ) ≤ 1; norm_num
+private lemma q13_le_q34 : qThird ≤ qThreeQuarters := qThird_le_qHalf.trans q12_le_q34
+private lemma q14_le_q34 : qQuarter ≤ qThreeQuarters := qQuarter_le_qHalf.trans q12_le_q34
+private lemma qHalf_le_one : qHalf ≤ (1 : I) := q12_le_q34.trans q34_le_1
 
 /-- Four-valued parent $L$-subgroup `unitMu` on `Perm (Fin 4) × Perm (Fin 2)` over `unitInterval`.
 -/
 noncomputable def unitMu : LSubgroup (Perm (Fin 4) × Perm (Fin 2)) I :=
-  chain4 kBot_le_kV4 kV4_le_kS4 qQuarter_le_qHalf qHalf_le_qThreeQuarters qThreeQuarters_le_one
+  chain4 kBot_le_kV4 kV4_le_kS4 qQuarter_le_qHalf q12_le_q34 q34_le_1
 
 /-- Four-valued pronormal non-normal $L$-subgroup `unitEta ≤ unitMu` over `unitInterval`. -/
 noncomputable def unitEta : LSubgroup (Perm (Fin 4) × Perm (Fin 2)) I :=
-  chain4 kBot_le_kV4 kV4_le_kD1 qQuarter_le_qHalf qHalf_le_qThreeQuarters qThreeQuarters_le_one
+  chain4 kBot_le_kV4 kV4_le_kD1 qQuarter_le_qHalf q12_le_q34 q34_le_1
 
 /-- Four-valued normal $L$-subgroup `unitTheta` of `unitMu` over `unitInterval`. -/
 noncomputable def unitTheta : LSubgroup (Perm (Fin 4) × Perm (Fin 2)) I :=
-  chain4 kBot_le_kV4 kV4_le_kA4 qQuarter_le_qHalf qHalf_le_qThreeQuarters qThreeQuarters_le_one
+  chain4 kBot_le_kV4 kV4_le_kA4 qQuarter_le_qHalf q12_le_q34 q34_le_1
+
+/-- Pointwise evaluation of `unitMu`. -/
+lemma unitMu_apply (x : Perm (Fin 4) × Perm (Fin 2)) :
+    unitMu x = @ite I (x = 1) (Classical.propDecidable _) (1 : I)
+      (@ite I (x.1 ∈ kleinFour ∧ x.2 = 1) (Classical.propDecidable _) qThreeQuarters
+        (@ite I (x.2 = 1) (Classical.propDecidable _) qHalf qQuarter)) := by
+  classical simp [unitMu, chain4_apply, chain4Fun, kBot, kV4, kS4]
+  split_ifs <;> simp_all [Subgroup.mem_prod]
+
+/-- Pointwise evaluation of `unitEta`. -/
+lemma unitEta_apply (x : Perm (Fin 4) × Perm (Fin 2)) :
+    unitEta x = @ite I (x = 1) (Classical.propDecidable _) (1 : I)
+      (@ite I (x.1 ∈ kleinFour ∧ x.2 = 1) (Classical.propDecidable _) qThreeQuarters
+        (@ite I (x.1 ∈ d4One ∧ x.2 = 1) (Classical.propDecidable _) qHalf qQuarter)) := by
+  classical simp [unitEta, chain4_apply, chain4Fun, kBot, kV4, kD1]
+  split_ifs <;> simp_all [Subgroup.mem_prod]
+
+/-- Pointwise evaluation of `unitTheta`. -/
+lemma unitTheta_apply (x : Perm (Fin 4) × Perm (Fin 2)) :
+    unitTheta x = @ite I (x = 1) (Classical.propDecidable _) (1 : I)
+      (@ite I (x.1 ∈ kleinFour ∧ x.2 = 1) (Classical.propDecidable _) qThreeQuarters
+        (@ite I (Perm.sign x.1 = 1 ∧ x.2 = 1) (Classical.propDecidable _) qHalf qQuarter)) := by
+  classical simp [unitTheta, chain4_apply, chain4Fun, kBot, kV4, kA4]
+  split_ifs <;> simp_all [Subgroup.mem_prod]
 
 /-- `unitEta` is a pronormal $L$-subgroup of `unitMu` over `unitInterval`. -/
 theorem unitEta_isPronormalIn_unitMu : unitEta.IsPronormalIn unitMu :=
-  s4Prod_chain4_isPronormalIn qQuarter_le_qHalf qHalf_le_qThreeQuarters qThreeQuarters_le_one
+  s4Prod_chain4_isPronormalIn qQuarter_le_qHalf q12_le_q34 q34_le_1
 
 /-- `unitTheta` is a normal $L$-subgroup of `unitMu` over `unitInterval`. -/
-theorem unitTheta_isNormalIn_unitMu : unitTheta.IsNormalIn unitMu := by
-  refine ⟨fun x ↦ ?_, fun x g ↦ (inf_le_inf_left _ le_top).trans ((chain4_normal kBot_le_kV4
-    kV4_le_kA4 Subgroup.normal_bot (prod_normal kleinFour_normal Subgroup.normal_bot)
-    (prod_normal (MonoidHom.normal_ker _) Subgroup.normal_bot)
-    qQuarter_le_qHalf qHalf_le_qThreeQuarters qThreeQuarters_le_one).2 x g)⟩
-  rw [unitTheta, chain4_apply, unitMu, chain4_apply]; by_cases h1 : x ∈ kBot
-  · rw [chain4Fun_eq_v3 h1, chain4Fun_eq_v3 h1]
-  · by_cases h2 : x ∈ kV4
-    · rw [chain4Fun_eq_v2 h1 h2, chain4Fun_eq_v2 h1 h2]
-    · by_cases h3 : x ∈ kA4
-      · rw [chain4Fun_eq_v1 kBot_le_kV4 h2 h3, chain4Fun_eq_v1 kBot_le_kV4 h2 (kA4_le_kS4 h3)]
-      · rw [chain4Fun_eq_v0 kBot_le_kV4 kV4_le_kA4 h3]
-        exact chain4Fun_ge_v0 qQuarter_le_qHalf qHalf_le_qThreeQuarters qThreeQuarters_le_one x
+theorem unitTheta_isNormalIn_unitMu : unitTheta.IsNormalIn unitMu :=
+  ⟨chain4_le_of_le kA4_le_kS4 le_rfl le_rfl le_rfl le_rfl, fun x g ↦
+    (inf_le_inf_left _ le_top).trans ((chain4_normal kBot_le_kV4 kV4_le_kA4 Subgroup.normal_bot
+      (prod_normal kleinFour_normal Subgroup.normal_bot)
+      (prod_normal (MonoidHom.normal_ker _) Subgroup.normal_bot)
+      qQuarter_le_qHalf q12_le_q34 q34_le_1).2 x g)⟩
 
 /-- Joint intended-domain witness on `Perm (Fin 4) × Perm (Fin 2)` over `unitInterval`
 (`CompletelyDistribLattice I`): `unitEta` takes four distinct values, `unitMu` satisfies the
@@ -1147,10 +1128,10 @@ theorem unit_pronormal_joint_witness :
       (LSubgroup.setProdNormal unitTheta_isNormalIn_unitMu
         unitEta_isPronormalIn_unitMu.le).IsPronormalIn unitMu := by
   have hsup := chain4_hasSupProperty kBot_le_kV4 kV4_le_kS4 qQuarter_le_qHalf
-    qHalf_le_qThreeQuarters qThreeQuarters_le_one
-  have hv := s4Prod_chain4_values qQuarter_le_qHalf qHalf_le_qThreeQuarters qThreeQuarters_le_one
+    q12_le_q34 q34_le_1
+  have hv := s4Prod_chain4_values qQuarter_le_qHalf q12_le_q34 q34_le_1
   exact ⟨hsup, hv.1, hv.2.1, hv.2.2.1, hv.2.2.2, unitEta_isPronormalIn_unitMu,
-    s4Prod_chain4_not_isNormalIn qQuarter_le_qHalf qHalf_le_qThreeQuarters qThreeQuarters_le_one
+    s4Prod_chain4_not_isNormalIn qQuarter_le_qHalf q12_le_q34 q34_le_1
       (fun h ↦ absurd (Subtype.coe_le_coe.mp h) (by norm_num [qHalf, qQuarter])),
     unitTheta_isNormalIn_unitMu, unitEta_isPronormalIn_unitMu.map Prod.fst_surjective hsup,
     unitEta_isPronormalIn_unitMu.normalizer (by rw [unitEta, unitMu, chain4_tip, chain4_tip]),
@@ -1160,13 +1141,9 @@ theorem unit_pronormal_joint_witness :
 /-! #### 3B. Four-Valued Class-2 Nilpotent Witness over `unitInterval` -/
 
 private def lBot : Subgroup (DihedralGroup 4 × Perm (Fin 2)) := ⊥
-private def lZ : Subgroup (DihedralGroup 4 × Perm (Fin 2)) :=
-  (Subgroup.zpowers (DihedralGroup.r 2)).prod ⊥
-private def lS0 : Subgroup (DihedralGroup 4 × Perm (Fin 2)) :=
-  (Subgroup.zpowers (DihedralGroup.sr 0)).prod ⊥
-private def lD4 : Subgroup (DihedralGroup 4 × Perm (Fin 2)) :=
-  (⊤ : Subgroup (DihedralGroup 4)).prod ⊥
-
+private def lZ : Subgroup (DihedralGroup 4 × Perm (Fin 2)) := (Subgroup.zpowers (.r 2)).prod ⊥
+private def lS0 : Subgroup (DihedralGroup 4 × Perm (Fin 2)) := (Subgroup.zpowers (.sr 0)).prod ⊥
+private def lD4 : Subgroup (DihedralGroup 4 × Perm (Fin 2)) := (⊤ : Subgroup _).prod ⊥
 private lemma lBot_le_lZ : lBot ≤ lZ := bot_le
 private lemma lZ_le_lD4 : lZ ≤ lD4 := Subgroup.prod_mono le_top le_rfl
 private lemma lBot_le_lS0 : lBot ≤ lS0 := bot_le
@@ -1191,7 +1168,7 @@ private lemma zpowers_r2_normal :
 /-- Four-valued class-$2$ nilpotent $L$-subgroup `unitNilMu` on `DihedralGroup 4 × Perm (Fin 2)`
 over `unitInterval`. -/
 noncomputable def unitNilMu : LSubgroup (DihedralGroup 4 × Perm (Fin 2)) I :=
-  chain4 lBot_le_lZ lZ_le_lD4 qQuarter_le_qHalf qHalf_le_qThreeQuarters qThreeQuarters_le_one
+  chain4 lBot_le_lZ lZ_le_lD4 qQuarter_le_qHalf q12_le_q34 q34_le_1
 
 /-- Four-valued subnormal non-normal $L$-subgroup `unitNilEta ≤ unitNilMu` over `unitInterval`. -/
 noncomputable def unitNilEta : LSubgroup (DihedralGroup 4 × Perm (Fin 2)) I :=
@@ -1199,7 +1176,31 @@ noncomputable def unitNilEta : LSubgroup (DihedralGroup 4 × Perm (Fin 2)) I :=
 
 /-- Four-valued normal $L$-subgroup `unitNilTheta ≤ unitNilMu` over `unitInterval`. -/
 noncomputable def unitNilTheta : LSubgroup (DihedralGroup 4 × Perm (Fin 2)) I :=
-  chain4 lBot_le_lZ lZ_le_lD4 qQuarter_le_qThird qThird_le_qThreeQuarters qThreeQuarters_le_one
+  chain4 lBot_le_lZ lZ_le_lD4 qQuarter_le_qThird q13_le_q34 q34_le_1
+
+/-- Pointwise evaluation of `unitNilMu`. -/
+lemma unitNilMu_apply (x : DihedralGroup 4 × Perm (Fin 2)) :
+    unitNilMu x = @ite I (x = 1) (Classical.propDecidable _) (1 : I)
+      (@ite I (x.1 ∈ Subgroup.zpowers (DihedralGroup.r 2) ∧ x.2 = 1) (Classical.propDecidable _)
+        qThreeQuarters (@ite I (x.2 = 1) (Classical.propDecidable _) qHalf qQuarter)) := by
+  classical simp [unitNilMu, chain4_apply, chain4Fun, lBot, lZ, lD4]
+  split_ifs <;> simp_all [Subgroup.mem_prod]
+
+/-- Pointwise evaluation of `unitNilEta`. -/
+lemma unitNilEta_apply (x : DihedralGroup 4 × Perm (Fin 2)) :
+    unitNilEta x = @ite I (x = 1) (Classical.propDecidable _) (1 : I)
+      (@ite I (x.1 ∈ Subgroup.zpowers (DihedralGroup.sr 0) ∧ x.2 = 1) (Classical.propDecidable _)
+        qHalf (@ite I (x.2 = 1) (Classical.propDecidable _) qThird qQuarter)) := by
+  classical simp [unitNilEta, chain4_apply, chain4Fun, lBot, lS0, lD4]
+  split_ifs <;> simp_all [Subgroup.mem_prod]
+
+/-- Pointwise evaluation of `unitNilTheta`. -/
+lemma unitNilTheta_apply (x : DihedralGroup 4 × Perm (Fin 2)) :
+    unitNilTheta x = @ite I (x = 1) (Classical.propDecidable _) (1 : I)
+      (@ite I (x.1 ∈ Subgroup.zpowers (DihedralGroup.r 2) ∧ x.2 = 1) (Classical.propDecidable _)
+        qThreeQuarters (@ite I (x.2 = 1) (Classical.propDecidable _) qThird qQuarter)) := by
+  classical simp [unitNilTheta, chain4_apply, chain4Fun, lBot, lZ, lD4]
+  split_ifs <;> simp_all [Subgroup.mem_prod]
 
 /-- Exact class-$2$ nilpotency of `unitNilMu` over `unitInterval`. -/
 theorem unitNilMu_isNilpotent :
@@ -1213,12 +1214,10 @@ theorem unitNilMu_isNilpotent :
   have htip : LSubset.tip (unitNilMu : _ → I) = 1 := by rw [unitNilMu, chain4_tip]
   have htail : LSubset.tail (unitNilMu : _ → I) = qQuarter := by
     rw [unitNilMu, chain4_tail _ _ _ _ _ hw_notD4]
-  let z1Bound : LSubgroup (DihedralGroup 4 × Perm (Fin 2)) I :=
-    chain4 lBot_le_lZ lZ_le_lD4 (le_rfl : qQuarter ≤ qQuarter) qQuarter_le_qThreeQuarters
-      qThreeQuarters_le_one
+  let z1Bound := chain4 lBot_le_lZ lZ_le_lD4 (le_rfl : qQuarter ≤ qQuarter) q14_le_q34 q34_le_1
   have hz1_ge : ∀ w, qQuarter ≤ z1Bound w := fun w ↦ by
     dsimp only [z1Bound]; rw [chain4_apply]
-    exact chain4Fun_ge_v0 le_rfl qQuarter_le_qThreeQuarters qThreeQuarters_le_one w
+    exact chain4Fun_ge_v0 le_rfl q14_le_q34 q34_le_1 w
   have hr2 : (DihedralGroup.r 2 : DihedralGroup 4) * DihedralGroup.r 2 = 1 := by decide
   have hcomm_D4 : ∀ u v : DihedralGroup 4, ⁅u, v⁆ = 1 ∨ ⁅u, v⁆ = DihedralGroup.r 2 := fun u v ↦ by
     cases u <;> cases v <;> rename_i i j <;> fin_cases i <;> fin_cases j <;> decide
@@ -1233,11 +1232,11 @@ theorem unitNilMu_isNilpotent :
     · by_cases hxZ : x ∈ lZ
       · have hy_le : unitNilMu y ≤ qThreeQuarters := by
           rw [unitNilMu, chain4_apply]
-          exact chain4Fun_le_v2 lBot_le_lZ lZ_le_lD4 qQuarter_le_qHalf qHalf_le_qThreeQuarters
+          exact chain4Fun_le_v2 lBot_le_lZ lZ_le_lD4 qQuarter_le_qHalf q12_le_q34
             fun h ↦ hx1 (by rw [Subgroup.mem_bot.mp h] at hyz; simpa using hyz.symm)
         have hzx : qThreeQuarters ≤ z1Bound x := by
           dsimp only [z1Bound]; rw [chain4_apply]; by_cases h1 : x ∈ lBot
-          · rw [chain4Fun_eq_v3 h1]; exact qThreeQuarters_le_one
+          · rw [chain4Fun_eq_v3 h1]; exact q34_le_1
           · rw [chain4Fun_eq_v2 h1 hxZ]
         exact inf_le_left.trans (hy_le.trans hzx)
       · have hnot : ¬ (y.2 = 1 ∧ z.2 = 1) := fun ⟨hy2, hz2⟩ ↦ hxZ <| by
@@ -1257,7 +1256,7 @@ theorem unitNilMu_isNilpotent :
       rw [htail]; exact inf_le_right.trans (by
         by_cases hx1 : x = 1
         · subst hx1; rw [unitNilMu.trivialSubgroup_one, hunit1]
-          exact qQuarter_le_qThreeQuarters.trans qThreeQuarters_le_one
+          exact q14_le_q34.trans q34_le_1
         · rw [unitNilMu.trivialSubgroup_apply_of_ne_one hx1, htail]))
     by_cases hx1 : x = 1
     · subst hx1; have h1 : z1Bound 1 = 1 := by
@@ -1323,22 +1322,15 @@ theorem unit_nilpotent_joint_witness :
     · rw [chain4Fun_eq_v3 h1, chain4Fun_eq_v3 h1]
     · by_cases h2 : x ∈ lS0
       · rw [chain4Fun_eq_v2 h1 h2]; by_cases hZ : x ∈ lZ
-        · rw [chain4Fun_eq_v2 h1 hZ]; exact qHalf_le_qThreeQuarters
+        · rw [chain4Fun_eq_v2 h1 hZ]; exact q12_le_q34
         · rw [chain4Fun_eq_v1 lBot_le_lZ hZ (lS0_le_lD4 h2)]
       · by_cases h3 : x ∈ lD4
         · rw [chain4Fun_eq_v1 lBot_le_lS0 h2 h3]; by_cases hZ : x ∈ lZ
-          · rw [chain4Fun_eq_v2 h1 hZ]; exact qThird_le_qThreeQuarters
+          · rw [chain4Fun_eq_v2 h1 hZ]; exact q13_le_q34
           · rw [chain4Fun_eq_v1 lBot_le_lZ hZ h3]; exact qThird_le_qHalf
         · rw [chain4Fun_eq_v0 lBot_le_lS0 lS0_le_lD4 h3, chain4Fun_eq_v0 lBot_le_lZ lZ_le_lD4 h3]
-  have hθμ : unitNilTheta ≤ unitNilMu := fun x ↦ by
-    rw [unitNilTheta, chain4_apply, unitNilMu, chain4_apply]; by_cases h1 : x ∈ lBot
-    · rw [chain4Fun_eq_v3 h1, chain4Fun_eq_v3 h1]
-    · by_cases h2 : x ∈ lZ
-      · rw [chain4Fun_eq_v2 h1 h2, chain4Fun_eq_v2 h1 h2]
-      · by_cases h3 : x ∈ lD4
-        · rw [chain4Fun_eq_v1 lBot_le_lZ h2 h3, chain4Fun_eq_v1 lBot_le_lZ h2 h3]
-          exact qThird_le_qHalf
-        · rw [chain4Fun_eq_v0 lBot_le_lZ lZ_le_lD4 h3, chain4Fun_eq_v0 lBot_le_lZ lZ_le_lD4 h3]
+  have hθμ : unitNilTheta ≤ unitNilMu :=
+    chain4_le_of_le le_rfl le_rfl qThird_le_qHalf le_rfl le_rfl
   have hw_notD4 : ((1 : DihedralGroup 4), Equiv.swap (0 : Fin 2) 1) ∉ lD4 := fun h ↦
     absurd (Subgroup.mem_bot.mp h.2) (by decide)
   have htip_η : LSubset.tip (unitNilEta : _ → I) = LSubset.tip unitNilMu := by
@@ -1374,7 +1366,7 @@ theorem unit_nilpotent_joint_witness :
     (inf_le_inf_left _ le_top).trans ((chain4_normal lBot_le_lZ lZ_le_lD4 Subgroup.normal_bot
       (prod_normal zpowers_r2_normal Subgroup.normal_bot)
       (prod_normal Subgroup.normal_top Subgroup.normal_bot)
-      qQuarter_le_qThird qThird_le_qThreeQuarters qThreeQuarters_le_one).2 x g)⟩
+      qQuarter_le_qThird q13_le_q34 q34_le_1).2 x g)⟩
   exact ⟨hnil, hv1, hv2, hv3, hv4, LSubgroup.IsSubnormalIn.of_isNilpotent hnil hημ htip_η htail_η,
     hnot_norm, fun hp ↦ hnot_norm ((LSubgroup.IsPronormalIn.isNormalIn_iff_of_isNilpotent
       hnil hημ htip_η htail_η).mpr hp), hnorm_θ, hnorm_θ.isSubnormalIn, hnorm_θ.isPronormalIn⟩
@@ -1382,7 +1374,8 @@ theorem unit_nilpotent_joint_witness :
 /-! #### 3C. Maximal Witness over `Bool` and Upper Well-Ordered Level-Cut Witness over `Fin 4` -/
 
 /-- Characteristic $L$-subgroup of `d4One` over `Bool`. -/
-noncomputable def boolMaximalEta : LSubgroup (Perm (Fin 4)) Bool := LSubgroup.ofSubgroup d4One
+@[expose] noncomputable def boolMaximalEta : LSubgroup (Perm (Fin 4)) Bool :=
+  LSubgroup.ofSubgroup d4One
 
 /-- Joint witness over `Bool` (`CompletelyDistribLattice Bool`): `boolMaximalEta` is maximal in
 `⊤`, hence pronormal in `⊤`, and is not normal in `⊤`. -/
@@ -1431,6 +1424,22 @@ noncomputable def fin4Eta : LSubgroup (Perm (Fin 4) × Perm (Fin 2)) (Fin 4) :=
   chain4 kBot_le_kV4 kV4_le_kD1
     (by decide : (0 : Fin 4) ≤ 1) (by decide : (1 : Fin 4) ≤ 2) (by decide : (2 : Fin 4) ≤ 3)
 
+/-- Pointwise evaluation of `fin4Mu`. -/
+lemma fin4Mu_apply (x : Perm (Fin 4) × Perm (Fin 2)) :
+    fin4Mu x = @ite (Fin 4) (x = 1) (Classical.propDecidable _) 3
+      (@ite (Fin 4) (x.1 ∈ kleinFour ∧ x.2 = 1) (Classical.propDecidable _) 2
+        (@ite (Fin 4) (x.2 = 1) (Classical.propDecidable _) 1 0)) := by
+  classical simp [fin4Mu, chain4_apply, chain4Fun, kBot, kV4, kS4]
+  split_ifs <;> simp_all [Subgroup.mem_prod]
+
+/-- Pointwise evaluation of `fin4Eta`. -/
+lemma fin4Eta_apply (x : Perm (Fin 4) × Perm (Fin 2)) :
+    fin4Eta x = @ite (Fin 4) (x = 1) (Classical.propDecidable _) 3
+      (@ite (Fin 4) (x.1 ∈ kleinFour ∧ x.2 = 1) (Classical.propDecidable _) 2
+        (@ite (Fin 4) (x.1 ∈ d4One ∧ x.2 = 1) (Classical.propDecidable _) 1 0)) := by
+  classical simp [fin4Eta, chain4_apply, chain4Fun, kBot, kV4, kD1]
+  split_ifs <;> simp_all [Subgroup.mem_prod]
+
 private lemma fin4Eta_one : fin4Eta 1 = (3 : Fin 4) := by
   rw [fin4Eta, chain4_apply, chain4Fun_eq_v3 (x := 1) kBot.one_mem]
 private lemma fin4Mu_one : fin4Mu 1 = (3 : Fin 4) := by
@@ -1452,31 +1461,25 @@ theorem fin4_level_witness :
       ¬ ((fin4Eta.levelSubgroup (1 : Fin 4) (by rw [fin4Eta_one]; decide)).subgroupOf
         (fin4Mu.levelSubgroup (1 : Fin 4) (by rw [fin4Mu_one]; decide))).Normal := by
   have huwo : ∀ S : Set (Fin 4), S.Nonempty → sSup S ∈ S := fun S ⟨x₀, hx₀⟩ ↦ by
-    have hmax : ∀ m ∈ S, (∀ y ∈ S, y ≤ m) → sSup S ∈ S := fun m hm hle ↦
-      (le_antisymm (sSup_le hle) (le_sSup hm)).symm ▸ hm
-    by_cases h3 : (3 : Fin 4) ∈ S
-    · exact hmax 3 h3 fun y _ ↦ by fin_cases y <;> decide
-    · by_cases h2 : (2 : Fin 4) ∈ S
-      · exact hmax 2 h2 fun y hy ↦ by fin_cases y <;> first | exact absurd hy h3 | decide
-      · by_cases h1 : (1 : Fin 4) ∈ S
-        · exact hmax 1 h1 fun y hy ↦ by
-            fin_cases y <;> first | exact absurd hy h3 | exact absurd hy h2 | decide
-        · exact hmax 0 (by fin_cases x₀ <;> dsimp at hx₀ <;> first
-            | exact hx₀ | exact absurd hx₀ h3 | exact absurd hx₀ h2 | exact absurd hx₀ h1)
-            fun y hy ↦ by fin_cases y <;> dsimp at hy <;> first
-              | exact absurd hy h3 | exact absurd hy h2 | exact absurd hy h1 | decide
-  have hprn : fin4Eta.IsPronormalIn fin4Mu := s4Prod_chain4_isPronormalIn
-    (by decide : (0 : Fin 4) ≤ 1) (by decide : (1 : Fin 4) ≤ 2) (by decide : (2 : Fin 4) ≤ 3)
-  have hv := s4Prod_chain4_values
-    (by decide : (0 : Fin 4) ≤ 1) (by decide : (1 : Fin 4) ≤ 2) (by decide : (2 : Fin 4) ≤ 3)
-  refine ⟨huwo, hv.1, hv.2.1, hv.2.2.1, hv.2.2.2, hprn, s4Prod_chain4_not_isNormalIn
-    (by decide : (0 : Fin 4) ≤ 1) (by decide : (1 : Fin 4) ≤ 2) (by decide : (2 : Fin 4) ≤ 3)
-    (by decide), fun t ht ↦ hprn.levelSubgroup huwo t ht, fun hN ↦ ?_⟩
+    classical
+    let F : Finset (Fin 4) := Finset.univ.filter (· ∈ S)
+    have hF : F.Nonempty := ⟨x₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx₀⟩⟩
+    have hm : F.max' hF ∈ S := (Finset.mem_filter.mp (F.max'_mem hF)).2
+    have hle : ∀ y ∈ S, y ≤ F.max' hF := fun y hy ↦
+      Finset.le_max' F y (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩)
+    exact (le_antisymm (sSup_le hle) (le_sSup hm)).symm ▸ hm
+  let h01 : (0 : Fin 4) ≤ 1 := by decide
+  let h12 : (1 : Fin 4) ≤ 2 := by decide
+  let h23 : (2 : Fin 4) ≤ 3 := by decide
+  have hprn : fin4Eta.IsPronormalIn fin4Mu := s4Prod_chain4_isPronormalIn h01 h12 h23
+  have hv := s4Prod_chain4_values h01 h12 h23
+  refine ⟨huwo, hv.1, hv.2.1, hv.2.2.1, hv.2.2.2, hprn,
+    s4Prod_chain4_not_isNormalIn h01 h12 h23 (by decide),
+    fun t ht ↦ hprn.levelSubgroup huwo t ht, fun hN ↦ ?_⟩
   have hv3 : fin4Eta (Equiv.swap 1 3, 1) = (1 : Fin 4) := hv.2.2.1
   have hconj := (Subgroup.normal_subgroupOf_iff (fun z hz ↦ by
     rw [LSubgroup.mem_levelSubgroup_iff] at hz ⊢
-    exact hz.trans (s4Prod_chain4_le (by decide : (0 : Fin 4) ≤ 1) (by decide : (1 : Fin 4) ≤ 2)
-      (by decide : (2 : Fin 4) ≤ 3) z))).mp hN (Equiv.swap 1 3, 1) (Equiv.swap 0 1, 1)
+    exact hz.trans (s4Prod_chain4_le h01 h12 h23 z))).mp hN (Equiv.swap 1 3, 1) (Equiv.swap 0 1, 1)
     (by rw [LSubgroup.mem_levelSubgroup_iff, hv3])
     (by rw [LSubgroup.mem_levelSubgroup_iff, fin4Mu, chain4_apply]; rw [chain4Fun_eq_v1 kBot_le_kV4]
         · intro h; rw [kV4, Subgroup.mem_prod, mem_kleinFour_iff] at h; exact absurd h.1 (by decide)

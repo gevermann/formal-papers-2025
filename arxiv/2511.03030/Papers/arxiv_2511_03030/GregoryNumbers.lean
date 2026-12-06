@@ -36,29 +36,29 @@ arccotangent recurrence from `Carl_Stormer_and_His_Numbers_with_author_names_07_
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.03030».archimedes_pi_bounds`,
-  `Papers.«arxiv-2511.03030».zu_pi_approx_rel_error`,
-  `Papers.«arxiv-2511.03030».zu_pi_best_rational_approx_four_digits`: Archimedes' bounds, Zu
+- `Papers.arxiv_2511_03030.archimedes_pi_bounds`,
+  `Papers.arxiv_2511_03030.zu_pi_approx_rel_error`,
+  `Papers.arxiv_2511_03030.zu_pi_best_rational_approx_four_digits`: Archimedes' bounds, Zu
   Chongzhi's relative error bound, and optimality among denominators `≤ 9999`.
-- `Papers.«arxiv-2511.03030».gregory`, `Papers.«arxiv-2511.03030».hasSum_gregory`,
-  `Papers.«arxiv-2511.03030».tendsto_sum_gregory`: Gregory numbers `t_x = Real.arctan (1 / x)`
+- `Papers.arxiv_2511_03030.gregory`, `Papers.arxiv_2511_03030.hasSum_gregory`,
+  `Papers.arxiv_2511_03030.tendsto_sum_gregory`: Gregory numbers `t_x = Real.arctan (1 / x)`
   and convergence of the MacLaurin–Gregory series for `|x| ≥ 1`.
-- `Papers.«arxiv-2511.03030».gaussianInt_prime_of_prime_norm`,
-  `Papers.«arxiv-2511.03030».gaussianInt_irreducible_of_prime_sq_add_sq`: Gaussian prime
+- `Papers.arxiv_2511_03030.gaussianInt_prime_of_prime_norm`,
+  `Papers.arxiv_2511_03030.gaussianInt_irreducible_of_prime_sq_add_sq`: Gaussian prime
   criterion and concrete examples (`1 ± i`, `3i ± 2`, `3 ± i`).
-- `Papers.«arxiv-2511.03030».arg_of_re_pos`,
-  `Papers.«arxiv-2511.03030».arg_pow_eq_mul_of_mem_Ioo`,
-  `Papers.«arxiv-2511.03030».coe_angle_eq_iff_exists_int_eight_mul_gregory_one`: complex
+- `Papers.arxiv_2511_03030.arg_of_re_pos`,
+  `Papers.arxiv_2511_03030.arg_pow_eq_mul_of_mem_Ioo`,
+  `Papers.arxiv_2511_03030.coe_angle_eq_iff_exists_int_eight_mul_gregory_one`: complex
   argument formulas and `Real.Angle` lifting lemmas.
-- `Papers.«arxiv-2511.03030».gregory_three`,
-  `Papers.«arxiv-2511.03030».gregory_eighteen_div_five`,
-  `Papers.«arxiv-2511.03030».vega_identity`, `Papers.«arxiv-2511.03030».gregory_seventy`,
-  `Papers.«arxiv-2511.03030».euler_identity`, `Papers.«arxiv-2511.03030».machin_identity`,
-  `Papers.«arxiv-2511.03030».stormer_1896_identity`,
-  `Papers.«arxiv-2511.03030».arccot`, `Papers.«arxiv-2511.03030».lehmerStep`,
-  `Papers.«arxiv-2511.03030».lehmerQuots`, `Papers.«arxiv-2511.03030».lehmerSeq`,
-  `Papers.«arxiv-2511.03030».arccot_eq_alternating_sum_lehmer`, and
-  `Papers.«arxiv-2511.03030».gregory_eq_alternating_sum_lehmer`.
+- `Papers.arxiv_2511_03030.gregory_three`,
+  `Papers.arxiv_2511_03030.gregory_eighteen_div_five`,
+  `Papers.arxiv_2511_03030.vega_identity`, `Papers.arxiv_2511_03030.gregory_seventy`,
+  `Papers.arxiv_2511_03030.euler_identity`, `Papers.arxiv_2511_03030.machin_identity`,
+  `Papers.arxiv_2511_03030.stormer_1896_identity`,
+  `Papers.arxiv_2511_03030.arccot`, `Papers.arxiv_2511_03030.lehmerStep`,
+  `Papers.arxiv_2511_03030.lehmerQuots`, `Papers.arxiv_2511_03030.lehmerSeq`,
+  `Papers.arxiv_2511_03030.arccot_eq_alternating_sum_lehmer`, and
+  `Papers.arxiv_2511_03030.gregory_eq_alternating_sum_lehmer`.
 
 ## Source correspondence
 

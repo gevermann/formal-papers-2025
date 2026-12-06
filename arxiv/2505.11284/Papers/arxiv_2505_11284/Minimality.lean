@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Reparam
 # Length-Minimizing Property and Geodesicity of Degenerate Abnormal Curves
 
 This module completes Section 3 and proves **Theorem 1.1**
-(`\label{thm:esempio-dipendenza-metrica}`, `main.tex:104–108, 604–610`) of `arXiv:2505.11284`:
+(`main.tex:104–108, 604–610`) of `arXiv:2505.11284`:
 for `Even b` with `b ≤ 2 * a`, there exists `ε ∈ (0, 1)` (independent of `α`) such that for every
 admissible metric coefficient `α ∈ C^∞((-1, 1), [0, 1])`, the abnormal line `γ(t) = (0, t, 0)`
 restricted to `[-ε, ε]` is a sub-Riemannian geodesic in `(M, 𝒟_b, g_{a,α})`:
@@ -50,7 +50,7 @@ restricted to `[-ε, ε]` is a sub-Riemannian geodesic in `(M, 𝒟_b, g_{a,α})
 ## Source correspondence
 
 - `main.tex`:
-  - Section 1 (`\label{thm:esempio-dipendenza-metrica}`, `main.tex:104–108`):
+  - Section 1 (Theorem 1.1, `main.tex:104–108`):
     `Papers.«arxiv-2505.11284».exists_eps_isSubRiemannianGeodesicOn_modelGamma`,
     `Papers.«arxiv-2505.11284».subRiemannianDist_modelGamma_eq_abs`.
   - Section 3 (`main.tex:470, 604–610`):

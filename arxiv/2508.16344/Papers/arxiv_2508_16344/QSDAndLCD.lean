@@ -21,7 +21,7 @@ public import Papers.arxiv_2508_16344.Duality
 This module formalizes the second half of Section 4 of Altaf Alshuhail (`arXiv:2508.16344v1`),
 characterizing symplectic quasi self-dual (QSD), symplectic self-dual, and symplectic LCD codes
 over `H₂₃` and `H₃₂`, proving disjointness of QSD and self-dual classes for positive `m`,
-recording formal witnesses for the `\label{SD2}` ambient-field and divisibility discrepancies, and
+recording formal witnesses for the Theorem 4.11 ambient-field and divisibility discrepancies, and
 reducing permutation equivalence of self-dual and LCD codes to their active component.
 
 ## Main declarations
@@ -54,19 +54,19 @@ reducing permutation equivalence of self-dual and LCD codes to their active comp
 ## Source correspondence
 
 - `codes_of_order_6.tex` (`arXiv:2508.16344v1`),
-  `\label{sec:duality}`:
-  - `\label{H23QSD}`, `\label{H32QSD}` (lines 680–715): `h23_isSymplecticQSD_iff`,
+  Section 4:
+  - Lemma 4.8, Lemma 4.9 (lines 680–715): `h23_isSymplecticQSD_iff`,
     `h32_isSymplecticQSD_iff`.
-  - `\label{SD}`, `\label{SD2}` (lines 734–802): `h23_isSymplecticSelfDual_iff`,
+  - Theorem 4.10, Theorem 4.11 (lines 734–802): `h23_isSymplecticSelfDual_iff`,
     `h32_isSymplecticSelfDual_iff`, `erratum_sd2_witness`,
     `h32_symplecticSelfDual_length_two_witness`, `h32_exists_isSymplecticSelfDual_even`,
     `h32_exists_isSymplecticQSD_even`.
-  - `\label{QSDnotSD}` (lines 805–822): `hzCode_not_isSymplecticQSD_and_isSymplecticSelfDual`,
+  - Proposition 4.12 (lines 805–822): `hzCode_not_isSymplecticQSD_and_isSymplecticSelfDual`,
     `hzCode_disjoint_qsd_selfDual`, `hzCode_qsd_inter_selfDual_eq_empty`,
     `bot_isSymplecticQSD_and_isSymplecticSelfDual_zero`.
-  - `\label{LCDH23}` and unlabelled `H₃₂` LCD theorem (lines 824–859): `h23_isSymplecticLCD_iff`,
+  - Theorem 4.13 and Theorem 4.14 (lines 824–859): `h23_isSymplecticLCD_iff`,
     `h32_isSymplecticLCD_iff`.
-  - `\label{permLCDH23}`, `\label{permLCDH32}` (lines 861–923):
+  - Proposition 4.15, Proposition 4.16 (lines 861–923):
     `h23_isPermutationEquivalent_of_isSymplecticSelfDual`,
     `h23_isPermutationEquivalent_of_isSymplecticLCD`,
     `h32_isPermutationEquivalent_of_isSymplecticSelfDual`,
@@ -74,9 +74,9 @@ reducing permutation equivalence of self-dual and LCD codes to their active comp
 
 ## Formalization Notes
 
-- In `\label{SD2}` (lines 774–776 of `arXiv:2508.16344v1`), the binary component condition for
+- In Theorem 4.11 (lines 774–776 of `arXiv:2508.16344v1`), the binary component condition for
   symplectic self-dual `H₃₂`-codes is printed as `C_a = F_3^n` instead of `C_a = F_2^n` (compare
-  `\label{thmdualH32}` on line 409, where `C^{\perp_S} = a F_2^n ⊕ b C_b^{\perp_S}`). We formalize
+  Theorem 4.2 on line 409, where `C^{\perp_S} = a F_2^n ⊕ b C_b^{\perp_S}`). We formalize
   the repaired characterization `compA C = ⊤ ∧ IsSymplecticSelfDual (compB C)` in
   `h32_isSymplecticSelfDual_iff` and record the length-2 witness `erratum_sd2_witness`.
 - On line 802 of `arXiv:2508.16344v1`, a prose remark states that symplectic-QSD and symplectic
@@ -86,9 +86,14 @@ reducing permutation equivalence of self-dual and LCD codes to their active comp
   symplectic self-dual `H₃₂`-codes exist for every `m : ℕ`, including `m = 1` (`n = 2`, `¬ 4 ∣ 2`);
   see `h32_symplecticSelfDual_length_two_witness`, `h32_exists_isSymplecticSelfDual_even`, and
   `h32_exists_isSymplecticQSD_even`.
+- In Proposition 4.12 (lines 805–821 of `arXiv:2508.16344v1`), the proof (line 820) uses `m > 0`
+  from the Section 3 standing convention `m ≥ 1` (line 267). The formalization states `(hm : 0 < m)`
+  explicitly in `hzCode_not_isSymplecticQSD_and_isSymplecticSelfDual`,
+  `hzCode_disjoint_qsd_selfDual`, and `hzCode_qsd_inter_selfDual_eq_empty`, and verifies sharpness
+  at `m = 0` in `bot_isSymplecticQSD_and_isSymplecticSelfDual_zero`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 

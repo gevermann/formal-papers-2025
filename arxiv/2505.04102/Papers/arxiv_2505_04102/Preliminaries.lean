@@ -60,7 +60,7 @@ both non-existence (`K x = {x + 1}`) and non-uniqueness (`K x = {x}`). Both resu
 corresponding strict inequalities (`prop1_existsUnique_qvi`, `remark2_existsUnique_qvi`).
 -/
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace
 
@@ -72,7 +72,7 @@ variable {H : Type*} [NormedAddCommGroup H]
 
 /-- An operator `F : H → H` is `L`-Lipschitz continuous (`0 < L`) if
 `‖F x - F y‖ ≤ L * ‖x - y‖` for all `x, y ∈ H`. -/
-def IsLipschitzOp (L : ℝ) (F : H → H) : Prop :=
+@[expose] def IsLipschitzOp (L : ℝ) (F : H → H) : Prop :=
   0 < L ∧ ∀ x y : H, ‖F x - F y‖ ≤ L * ‖x - y‖
 
 /-- Definitional equality for `IsLipschitzOp`. -/
@@ -93,7 +93,7 @@ section InnerPrelim
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- An operator `F : H → H` is globally monotone on `H`. -/
-def IsMonotoneOp (F : H → H) : Prop :=
+@[expose] def IsMonotoneOp (F : H → H) : Prop :=
   GameTheory.IsMonotoneOperatorOn Set.univ F
 
 /-- Definitional equality for `IsMonotoneOp`. -/
@@ -108,7 +108,7 @@ theorem isMonotoneOp_iff {F : H → H} :
   simp [IsMonotoneOp, GameTheory.isMonotoneOperatorOn_iff, real_inner_comm]
 
 /-- An operator `F : H → H` is globally `ρ`-strongly monotone on `H` with `0 < ρ`. -/
-def IsStronglyMonotoneOp (ρ : ℝ) (F : H → H) : Prop :=
+@[expose] def IsStronglyMonotoneOp (ρ : ℝ) (F : H → H) : Prop :=
   0 < ρ ∧ GameTheory.IsStronglyMonotoneOperatorOn Set.univ ρ F
 
 /-- Definitional equality for `IsStronglyMonotoneOp`. -/
@@ -166,7 +166,7 @@ section HilbertPrelim
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
 /-- Metric projection `P_C` onto a nonempty closed convex subset `C ⊆ H` in a Hilbert space. -/
-noncomputable def proj (C : Set H) (hne : C.Nonempty) (hclosed : IsClosed C)
+@[expose] noncomputable def proj (C : Set H) (hne : C.Nonempty) (hclosed : IsClosed C)
     (hconv : Convex ℝ C) (z : H) : H :=
   GameTheory.hilbertProjection C hne hclosed.isComplete hconv z
 
@@ -189,16 +189,13 @@ theorem proj_nonexpansive (C : Set H) (hne : C.Nonempty) (hclosed : IsClosed C)
     hconv).dist_le_mul u v
   simpa only [NNReal.coe_one, one_mul, dist_eq_norm, proj] using h
 
-/-- `x` solves `QVI(K, F)` if and only if `P_{K x}(x - α • F x) = x` for every `α > 0`. -/
+/-- `x` solves `QVI(K, F)` if and only if `P_{K x}(x - α • F x) = x` for any `α > 0`. -/
 theorem lemma1_qvi_iff_proj_eq {K : H → Set H} (hne : ∀ x, (K x).Nonempty)
-    (hclosed : ∀ x, IsClosed (K x)) (hconv : ∀ x, Convex ℝ (K x)) (F : H → H) (x : H) :
-    IsQVISol K F x ↔ ∀ α : ℝ, 0 < α → proj (K x) (hne x) (hclosed x) (hconv x) (x - α • F x) = x :=
-  ⟨fun h _ hα ↦
-    (Optimization.isQuasiVariationalInequalitySol_iff_hilbertProjection_eq (hne x)
-      (hclosed x).isComplete (hconv x) hα).mp h,
-   fun h ↦
-    (Optimization.isQuasiVariationalInequalitySol_iff_hilbertProjection_eq (hne x)
-      (hclosed x).isComplete (hconv x) one_pos).mpr (h 1 one_pos)⟩
+    (hclosed : ∀ x, IsClosed (K x)) (hconv : ∀ x, Convex ℝ (K x)) (F : H → H) (x : H)
+    {α : ℝ} (hα : 0 < α) :
+    IsQVISol K F x ↔ proj (K x) (hne x) (hclosed x) (hconv x) (x - α • F x) = x :=
+  Optimization.isQuasiVariationalInequalitySol_iff_hilbertProjection_eq (hne x)
+    (hclosed x).isComplete (hconv x) hα
 
 /-- Variational characterization of the metric projection (`≥ 0` form): `p = P_{K x}(z)` if and
 only if `p ∈ K x` and `0 ≤ inner ℝ (p - z) (y - p)` for all `y ∈ K x`. -/
@@ -221,7 +218,7 @@ theorem lemma2_proj_char_le {K : H → Set H} (hne : ∀ x, (K x).Nonempty)
 
 /-- Contraction modulus `θ = l + √(1 - 2 * λ * ρ + λ ^ 2 * L ^ 2)` for the projected gradient
 operator. -/
-noncomputable def thetaConst (L ρ l lam : ℝ) : ℝ :=
+@[expose] noncomputable def thetaConst (L ρ l lam : ℝ) : ℝ :=
   l + Real.sqrt (1 - 2 * lam * ρ + lam ^ 2 * L ^ 2)
 
 /-- Definitional equality for `thetaConst`. -/

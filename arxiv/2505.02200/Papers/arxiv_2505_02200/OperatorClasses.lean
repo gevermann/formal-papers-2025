@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, "Automatic boundedness of
-   some operators between ordered and topological vector spaces", arXiv:2505.02200,
+   some operators between ordered and topological vector spaces", arXiv:2505.02200v2,
    https://arxiv.org/abs/2505.02200. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,18 +15,19 @@ public import Papers.arxiv_2505_02200.Convergence
 /-!
 # Operator Classes and Collectively Qualified Sets of Operators
 
-Formalization of Definitions 1 and 2 from Emelyanov (`arXiv:2505.02200`):
+Formalization of Definitions 1.1 and 1.2 from Emelyanov (`arXiv:2505.02200v2`):
 
-- Single-operator classes (`def 1`): order-bounded (`LinearMap.IsOrderBounded`), order-continuous
-  (`IsOrderContinuous`), `ru`-continuous (`IsRuContinuous`), order-to-topology continuous
-  (`IsOrderToTopContinuous`), `ru`-to-topology continuous (`IsRuToTopContinuous`), order-to-topology
-  bounded (`IsOrderToTopBounded`), and their sequential (`σ`) versions.
-- Collective operator-set classes (`def 2`): collectively order-bounded (`IsCollOrderBounded`),
-  collectively order-continuous (`IsCollOrderContinuous`), collectively `ru`-continuous
-  (`IsCollRuContinuous`), collectively order-to-topology continuous (`IsCollOrderToTopContinuous`),
-  collectively `ru`-to-topology continuous (`IsCollRuToTopContinuous`), collectively
-  order-to-topology bounded (`IsCollOrderToTopBounded`), collectively continuous
-  (`IsCollContinuous`), collectively bounded (`IsCollBounded`), and sequential (`σ`) versions.
+- Single-operator classes (Definition 1.1): order-bounded (`PaperLib.LinearMap.IsOrderBounded`),
+  order-continuous (`IsOrderContinuous`), `ru`-continuous (`IsRuContinuous`), order-to-topology
+  continuous (`IsOrderToTopContinuous`), `ru`-to-topology continuous (`IsRuToTopContinuous`),
+  order-to-topology bounded (`IsOrderToTopBounded`), and their sequential (`σ`) versions.
+- Collective operator-set classes (Definition 1.2): collectively order-bounded
+  (`IsCollOrderBounded`), collectively order-continuous (`IsCollOrderContinuous`), collectively
+  `ru`-continuous (`IsCollRuContinuous`), collectively order-to-topology continuous
+  (`IsCollOrderToTopContinuous`), collectively `ru`-to-topology continuous
+  (`IsCollRuToTopContinuous`), collectively order-to-topology bounded (`IsCollOrderToTopBounded`),
+  collectively continuous (`IsCollContinuous`), collectively bounded (`IsCollBounded`), and
+  sequential (`σ`) versions.
 - Universe-polymorphic net evaluation bridges and singleton-set equivalences.
 
 ## Main declarations
@@ -43,10 +44,10 @@ Formalization of Definitions 1 and 2 from Emelyanov (`arXiv:2505.02200`):
 
 ## Source correspondence
 
-- Definition 1 (`\label{def 1}`, `autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 83–108): single
-  operator classes and sequential counterparts.
-- Definition 2 (`\label{def 2}`, `autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 134–175):
-  collective operator-set classes and sequential counterparts.
+- Definition 1.1 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 83–108): single operator classes
+  and sequential counterparts.
+- Definition 1.2 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 134–175): collective
+  operator-set classes and sequential counterparts.
 
 ## Formalization Notes
 

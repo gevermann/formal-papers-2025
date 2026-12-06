@@ -50,8 +50,8 @@ slice-decomposition lemmas used in the inductive rigidity proof, from Yongjie Sh
 ## Source correspondence
 
 - `Sharp-Gagliardo-Nirenberg-2025-10-30.tex` (`arXiv:2511.00393v1`), Section 1
-  (`\label{thm-BL}`, lines 180–188) and Section 3 (proof of `\label{thm-BL}`, lines 240–303):
-  - Discrete Brascamp–Lieb inequality (`\label{thm-BL}`, lines 180–186 and
+  (Theorem 1.2, lines 180–188) and Section 3 (proof of Theorem 1.2, lines 240–303):
+  - Discrete Brascamp–Lieb inequality (Theorem 1.2 / Eq. (1.6), lines 180–186 and
     267–303): `Papers.arxiv_2511_00393.lpNorm_le_prod_coordMax_rpow`.
   - Base case $n = 2$ inequality and rigidity (lines 241–266):
     `Papers.arxiv_2511_00393.lpNorm_le_prod_coordMax_rpow_two`,

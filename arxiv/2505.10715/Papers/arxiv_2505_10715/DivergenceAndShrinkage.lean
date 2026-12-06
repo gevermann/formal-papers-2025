@@ -57,22 +57,22 @@ Javier Enrique Aguilar and Paul-Christian Bürkner,
 ## Source correspondence
 
 * `content/02_methods.tex`, Section 2.2.3:
-  - Eq. (10) (line 142) and Eq. (11) (`\label{eq:KLpriors}`, line 149):
+  - Eq. (10) (line 142) and Eq. (11) (line 149):
     `klDiv_daspPrior_eq_klDiv_multivariateGaussian`, `toReal_klDiv_daspPrior_one_left`,
     `toReal_klDiv_daspPrior_one_right`, `klDiv_daspPrior_one_left_eq_zero_iff`,
     `toReal_klDiv_daspPrior_one_equicorr_fin_two`.
 * `content/02_methods.tex`, Section 2.2.6:
-  - Eq. (13) (`\label{eq:kappa1}`, line 218) and Horseshoe `Beta(1/2, 1/2)` shrinkage law
-    (line 227): `daspScalarShrinkage`, `daspScalarShrinkage_mem_Ioc`,
+  - Eq. (13) (line 218) and Horseshoe `Beta(1/2, 1/2)` shrinkage law (line 227):
+    `daspScalarShrinkage`, `daspScalarShrinkage_mem_Ioc`,
     `abs_one_sub_daspScalarShrinkage_mul_le`, `horseshoeHalfCauchyPrior_shrinkage_eq_beta`.
-  - Eq. (14) (`\label{eq:kappa_omega}`, line 232): `daspShrinkageMatrix`,
+  - Eq. (14) (line 232): `daspShrinkageMatrix`,
     `daspShrinkageMatrix_eq_of_injective`, `daspShrinkageMatrix_one_one`,
     `daspPosteriorMean_one_one_apply`.
   - Eq. (15) (lines 238–247): `daspPosteriorMean_fin2_equicorr_zero`,
     `daspPosteriorMean_fin2_equicorr_one`, `daspPosteriorMean_fin2_equicorr_at_zero`,
     `tendsto_daspPosteriorMean_fin2_equicorr_one_left`,
     `tendsto_daspPosteriorMean_fin2_equicorr_neg_one_right`.
-  - Eq. (16) (line 256) and Eq. (17) (`\label{eq:meff_dasp}`, line 264): `daspEffectiveParams`,
+  - Eq. (16) (line 256) and Eq. (17) (line 264): `daspEffectiveParams`,
     `daspEffectiveParams_one_one`, `daspEffectiveParams_mem_Icc`,
     `tendsto_daspEffectiveParams_nhdsWithin_zero`, `tendsto_daspEffectiveParams_atTop`.
 
@@ -93,7 +93,7 @@ Javier Enrique Aguilar and Paul-Christian Bürkner,
   Item 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10715
 
@@ -203,7 +203,7 @@ noncomputable def daspScalarShrinkage (lam_i : ℝ) : ℝ :=
   (1 + lam_i ^ 2)⁻¹
 
 theorem daspScalarShrinkage_def (lam_i : ℝ) :
-    daspScalarShrinkage lam_i = (1 + lam_i ^ 2)⁻¹ :=
+    daspScalarShrinkage lam_i = (1 + lam_i ^ 2)⁻¹ := by
   rfl
 
 /-- Every scalar shrinkage factor lies in `(0, 1]`, and strictly below `1` whenever `lam_i ≠ 0`. -/
@@ -257,7 +257,7 @@ noncomputable def daspShrinkageMatrix (X : Matrix ι κ ℝ) (τ : ℝ) (lam : �
   1 - (daspPrecision X τ lam Ω)⁻¹ * (Xᵀ * X)
 
 theorem daspShrinkageMatrix_def (X : Matrix ι κ ℝ) (τ : ℝ) (lam : κ → ℝ) (Ω : Matrix κ κ ℝ) :
-    daspShrinkageMatrix X τ lam Ω = 1 - (daspPrecision X τ lam Ω)⁻¹ * (Xᵀ * X) :=
+    daspShrinkageMatrix X τ lam Ω = 1 - (daspPrecision X τ lam Ω)⁻¹ * (Xᵀ * X) := by
   rfl
 
 /-- Full-column-rank agreement: when `X` has full column rank,
@@ -451,7 +451,7 @@ theorem daspEffectiveParams_mem_Icc (X : Matrix ι κ ℝ)
   have hsum_tr : ((daspPrecision X τ lam Ω)⁻¹ * (Xᵀ * X)).trace +
       ((daspPrecision X τ lam Ω)⁻¹ * P0).trace = (Fintype.card κ : ℝ) := by
     rw [← Matrix.trace_add, ← Matrix.mul_add]
-    have hQ_eq : Xᵀ * X + P0 = daspPrecision X τ lam Ω := rfl
+    have hQ_eq : Xᵀ * X + P0 = daspPrecision X τ lam Ω := by rw [daspPrecision_def]
     rw [hQ_eq, Matrix.nonsing_inv_mul _ hQ_det, Matrix.trace_one]
   rw [daspEffectiveParams_def]
   exact ⟨h1_nn, by linarith⟩
@@ -498,9 +498,11 @@ theorem tendsto_daspEffectiveParams_nhdsWithin_zero (X : Matrix ι κ ℝ)
           have := congrArg Inv.inv h1_inv
           simpa only [inv_inv, mul_inv] using this
         have hw := hGram_h.le_minEigenvalue_add hPτ_pd.isHermitian
+        have hQ_eq : Xᵀ * X + (τ⁻¹ ^ 2) • P_base = daspPrecision X τ lam Ω := by
+          rw [daspPrecision_def]
         have hcongr : (hGram_h.add hPτ_pd.isHermitian).minEigenvalue =
             hQ_pd.isHermitian.minEigenvalue :=
-          Matrix.IsHermitian.minEigenvalue_congr rfl (hGram_h.add hPτ_pd.isHermitian)
+          Matrix.IsHermitian.minEigenvalue_congr hQ_eq (hGram_h.add hPτ_pd.isHermitian)
             hQ_pd.isHermitian
         linarith [hGram_min, hw, hcongr, h1]
       have hQinv_norm : ‖(daspPrecision X τ lam Ω)⁻¹‖ ≤
@@ -577,7 +579,8 @@ theorem tendsto_daspEffectiveParams_atTop
             ((daspPrecision X τ lam Ω)⁻¹ * ((τ⁻¹ ^ 2) • P_base)).trace =
             (Fintype.card κ : ℝ) := by
           rw [← Matrix.trace_add, ← Matrix.mul_add]
-          have hQ_eq : Xᵀ * X + (τ⁻¹ ^ 2) • P_base = daspPrecision X τ lam Ω := rfl
+          have hQ_eq : Xᵀ * X + (τ⁻¹ ^ 2) • P_base = daspPrecision X τ lam Ω := by
+            rw [daspPrecision_def]
           rw [hQ_eq, Matrix.nonsing_inv_mul _ hQ_det, Matrix.trace_one]
         linarith
       have hQ_min : hG_pd.isHermitian.minEigenvalue ≤ hQ_pd.isHermitian.minEigenvalue := by
@@ -585,9 +588,11 @@ theorem tendsto_daspEffectiveParams_atTop
           hP_pd.smul (sq_pos_of_ne_zero (inv_ne_zero hτ))
         have hPτ_nn : 0 ≤ hPτ_pd.isHermitian.minEigenvalue := hPτ_pd.minEigenvalue_pos.le
         have hw := hG_pd.isHermitian.le_minEigenvalue_add hPτ_pd.isHermitian
+        have hQ_eq : Xᵀ * X + (τ⁻¹ ^ 2) • P_base = daspPrecision X τ lam Ω := by
+          rw [daspPrecision_def]
         have hcongr : (hG_pd.isHermitian.add hPτ_pd.isHermitian).minEigenvalue =
             hQ_pd.isHermitian.minEigenvalue :=
-          Matrix.IsHermitian.minEigenvalue_congr rfl (hG_pd.isHermitian.add hPτ_pd.isHermitian)
+          Matrix.IsHermitian.minEigenvalue_congr hQ_eq (hG_pd.isHermitian.add hPτ_pd.isHermitian)
             hQ_pd.isHermitian
         linarith [hPτ_nn, hw, hcongr]
       have hQinv_norm : ‖(daspPrecision X τ lam Ω)⁻¹‖ ≤ hG_pd.isHermitian.minEigenvalue⁻¹ := by

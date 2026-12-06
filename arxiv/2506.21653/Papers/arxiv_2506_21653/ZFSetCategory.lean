@@ -25,7 +25,7 @@ initial objects, binary products and coproducts, equalizers and coequalizers), M
 and `zfPushout`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -62,7 +62,7 @@ noncomputable def zfSetCatHomEquivFuns (X Y : ZFSetCat.{u}) :
 
 /-- Unfolding equation for `zfSetCatHomEquivFuns`. -/
 theorem zfSetCatHomEquivFuns_def (X Y : ZFSetCat.{u}) :
-    zfSetCatHomEquivFuns X Y = zfFuncEquiv X.val Y.val :=
+    zfSetCatHomEquivFuns X Y = zfFuncEquiv X.val Y.val := by
   rfl
 
 /-- Forward evaluation of `zfSetCatHomEquivFuns` as a ZFC function graph. -/
@@ -106,12 +106,12 @@ noncomputable def zfProdSnd (X Y : ZFSetCat.{u}) :
 
 /-- Unfolding equation for `zfProdFst`. -/
 theorem zfProdFst_def (X Y : ZFSetCat.{u}) :
-    zfProdFst X Y = fun p ↦ (zfProdEquiv X.val Y.val p).1 :=
+    zfProdFst X Y = fun p ↦ (zfProdEquiv X.val Y.val p).1 := by
   rfl
 
 /-- Unfolding equation for `zfProdSnd`. -/
 theorem zfProdSnd_def (X Y : ZFSetCat.{u}) :
-    zfProdSnd X Y = fun p ↦ (zfProdEquiv X.val Y.val p).2 :=
+    zfProdSnd X Y = fun p ↦ (zfProdEquiv X.val Y.val p).2 := by
   rfl
 
 /-- The binary fan over `ZFSetCat.mk (ZFSet.prod X.val Y.val)` is a limit cone. -/
@@ -140,7 +140,7 @@ def zfEqualizerι (X Y : ZFSetCat.{u}) (f g : X ⟶ Y) :
 
 /-- Unfolding equation for `zfEqualizerι`. -/
 theorem zfEqualizerι_def (X Y : ZFSetCat.{u}) (f g : X ⟶ Y) :
-    zfEqualizerι X Y f g = fun a ↦ (zfEqualizerEquiv X.val Y.val f g a).1 :=
+    zfEqualizerι X Y f g = fun a ↦ (zfEqualizerEquiv X.val Y.val f g a).1 := by
   rfl
 
 /-- Compatibility condition of `zfEqualizerι` with `f` and `g`. -/
@@ -216,12 +216,12 @@ noncomputable def zfCoprodInr (X Y : ZFSetCat.{u}) :
 
 /-- Unfolding equation for `zfCoprodInl`. -/
 theorem zfCoprodInl_def (X Y : ZFSetCat.{u}) :
-    zfCoprodInl X Y = fun x ↦ (zfCoprodEquiv X.val Y.val).symm (Sum.inl x) :=
+    zfCoprodInl X Y = fun x ↦ (zfCoprodEquiv X.val Y.val).symm (Sum.inl x) := by
   rfl
 
 /-- Unfolding equation for `zfCoprodInr`. -/
 theorem zfCoprodInr_def (X Y : ZFSetCat.{u}) :
-    zfCoprodInr X Y = fun y ↦ (zfCoprodEquiv X.val Y.val).symm (Sum.inr y) :=
+    zfCoprodInr X Y = fun y ↦ (zfCoprodEquiv X.val Y.val).symm (Sum.inr y) := by
   rfl
 
 /-- The binary cofan over `ZFSetCat.mk (zfCoprod X.val Y.val)` is a colimit cocone. -/
@@ -250,7 +250,7 @@ noncomputable def zfCoequalizerπ (R S : ZFSetCat.{u}) (p q : R ⟶ S) :
 
 /-- Unfolding equation for `zfCoequalizerπ`. -/
 theorem zfCoequalizerπ_def (R S : ZFSetCat.{u}) (p q : R ⟶ S) :
-    zfCoequalizerπ R S p q = fun s ↦ (zfCoequalizerEquiv R.val S.val p q).symm (Quot.mk _ s) :=
+    zfCoequalizerπ R S p q = fun s ↦ (zfCoequalizerEquiv R.val S.val p q).symm (Quot.mk _ s) := by
   rfl
 
 /-- Coequalizing relation for `zfCoequalizerπ`. -/
@@ -316,12 +316,12 @@ noncomputable def zfPullbackSnd (X Y Z : ZFSetCat.{u}) (f : X ⟶ Z) (g : Y ⟶ 
 
 /-- Unfolding equation for `zfPullbackFst`. -/
 theorem zfPullbackFst_def (X Y Z : ZFSetCat.{u}) (f : X ⟶ Z) (g : Y ⟶ Z) :
-    zfPullbackFst X Y Z f g = fun p ↦ (zfPullbackEquiv X.val Y.val Z.val f g p).1.1 :=
+    zfPullbackFst X Y Z f g = fun p ↦ (zfPullbackEquiv X.val Y.val Z.val f g p).1.1 := by
   rfl
 
 /-- Unfolding equation for `zfPullbackSnd`. -/
 theorem zfPullbackSnd_def (X Y Z : ZFSetCat.{u}) (f : X ⟶ Z) (g : Y ⟶ Z) :
-    zfPullbackSnd X Y Z f g = fun p ↦ (zfPullbackEquiv X.val Y.val Z.val f g p).1.2 :=
+    zfPullbackSnd X Y Z f g = fun p ↦ (zfPullbackEquiv X.val Y.val Z.val f g p).1.2 := by
   rfl
 
 /-- Commutativity of the explicit ZFC pullback square `zfPullbackFst ≫ f = zfPullbackSnd ≫ g`. -/
@@ -359,13 +359,13 @@ noncomputable def zfPushoutInr (Z X Y : ZFSetCat.{u}) (f : Z ⟶ X) (g : Z ⟶ Y
 /-- Unfolding equation for `zfPushoutInl`. -/
 theorem zfPushoutInl_def (Z X Y : ZFSetCat.{u}) (f : Z ⟶ X) (g : Z ⟶ Y) :
     zfPushoutInl Z X Y f g =
-      fun x ↦ (zfPushoutEquiv Z.val X.val Y.val f g).symm (Quot.mk _ (Sum.inl x)) :=
+      fun x ↦ (zfPushoutEquiv Z.val X.val Y.val f g).symm (Quot.mk _ (Sum.inl x)) := by
   rfl
 
 /-- Unfolding equation for `zfPushoutInr`. -/
 theorem zfPushoutInr_def (Z X Y : ZFSetCat.{u}) (f : Z ⟶ X) (g : Z ⟶ Y) :
     zfPushoutInr Z X Y f g =
-      fun y ↦ (zfPushoutEquiv Z.val X.val Y.val f g).symm (Quot.mk _ (Sum.inr y)) :=
+      fun y ↦ (zfPushoutEquiv Z.val X.val Y.val f g).symm (Quot.mk _ (Sum.inr y)) := by
   rfl
 
 /-- Commutativity of the explicit ZFC pushout square `f ≫ zfPushoutInl = g ≫ zfPushoutInr`. -/

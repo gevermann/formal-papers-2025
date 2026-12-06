@@ -23,7 +23,7 @@ transfinite stage generation `irStage` / `irUniverse` with rank adequacy (`lem:r
 `arXiv:2506.21653`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -234,29 +234,29 @@ namespace IRCode
 theorem el_def {hasId hasZeroQuot : Bool} (c : IRCode.{u} hasId hasZeroQuot) :
     c.el = irEl c.1 := by rfl
 /-- Smart constructor for the unit/star code. -/
-noncomputable def star {hasId hasZeroQuot : Bool} : IRCode.{u} hasId hasZeroQuot :=
+@[expose] noncomputable def star {hasId hasZeroQuot : Bool} : IRCode.{u} hasId hasZeroQuot :=
   ⟨irStarCode, IsIRCode.star⟩
 /-- Smart constructor for the natural-number code. -/
-noncomputable def nat {hasId hasZeroQuot : Bool} : IRCode.{u} hasId hasZeroQuot :=
+@[expose] noncomputable def nat {hasId hasZeroQuot : Bool} : IRCode.{u} hasId hasZeroQuot :=
   ⟨irNatCode, IsIRCode.nat⟩
 /-- Smart constructor for the empty/initial code (when `hasZeroQuot = true`). -/
-noncomputable def zero {hasId hasZeroQuot : Bool} (h : hasZeroQuot = true := by rfl) :
+@[expose] noncomputable def zero {hasId hasZeroQuot : Bool} (h : hasZeroQuot = true := by rfl) :
     IRCode.{u} hasId hasZeroQuot := ⟨irZeroCode, IsIRCode.zero h⟩
 /-- Smart constructor for a dependent product code `Π`. -/
-noncomputable def pi {hasId hasZeroQuot : Bool} (u : IRCode.{u} hasId hasZeroQuot)
+@[expose] noncomputable def pi {hasId hasZeroQuot : Bool} (u : IRCode.{u} hasId hasZeroQuot)
     (B : u.el → IRCode.{u} hasId hasZeroQuot) : IRCode.{u} hasId hasZeroQuot :=
   ⟨irPiCode u.1 (zfGraph fun a ↦ (B a).1), IsIRCode.pi u.2 (fun a ↦ (B a).1) fun a ↦ (B a).2⟩
 /-- Smart constructor for a dependent sum code `Σ`. -/
-noncomputable def sigma {hasId hasZeroQuot : Bool} (u : IRCode.{u} hasId hasZeroQuot)
+@[expose] noncomputable def sigma {hasId hasZeroQuot : Bool} (u : IRCode.{u} hasId hasZeroQuot)
     (B : u.el → IRCode.{u} hasId hasZeroQuot) : IRCode.{u} hasId hasZeroQuot :=
   ⟨irSigmaCode u.1 (zfGraph fun a ↦ (B a).1),
     IsIRCode.sigma u.2 (fun a ↦ (B a).1) fun a ↦ (B a).2⟩
 /-- Smart constructor for an identity code `Id` (when `hasId = true`). -/
-noncomputable def id {hasId hasZeroQuot : Bool} (h : hasId = true := by rfl)
+@[expose] noncomputable def id {hasId hasZeroQuot : Bool} (h : hasId = true := by rfl)
     (u : IRCode.{u} hasId hasZeroQuot) {s t : ZFSet.{u}} (hs : s ∈ u.el) (ht : t ∈ u.el) :
     IRCode.{u} hasId hasZeroQuot := ⟨irIdCode u.1 s t, IsIRCode.id h u.2 hs ht⟩
 /-- Smart constructor for a quotient code `Quot` (when `hasZeroQuot = true`). -/
-noncomputable def quot {hasId hasZeroQuot : Bool} (h : hasZeroQuot = true := by rfl)
+@[expose] noncomputable def quot {hasId hasZeroQuot : Bool} (h : hasZeroQuot = true := by rfl)
     (u : IRCode.{u} hasId hasZeroQuot) (R : u.el × u.el → IRCode.{u} hasId hasZeroQuot) :
     IRCode.{u} hasId hasZeroQuot :=
   ⟨irQuotCode u.1 (zfGraphPair fun p ↦ (R p).1),
@@ -417,7 +417,7 @@ theorem irRankAux_irQuotCode (sc so si : Ordinal.{u} → Ordinal.{u}) (u rc : ZF
   obtain ⟨hu, hrc⟩ := irQuotCode_inj.1 hquot.choose_spec.choose_spec; rw [← hrc, ← hu]
 
 /-- Syntactic rank function on raw ZFC code sets, shifting every immediate subcode by `+ 1`. -/
-noncomputable def irRawRank : ZFSet.{u} → Ordinal.{u} :=
+@[expose] noncomputable def irRawRank : ZFSet.{u} → Ordinal.{u} :=
   irRankAux (· + 1) _root_.id (· + 1)
 /-- Syntactic rank of `irStarCode` is `0`. -/
 @[simp] theorem irRawRank_irStarCode : irRawRank.{u} irStarCode.{u} = 0 :=
@@ -451,8 +451,8 @@ noncomputable def irRawRank : ZFSet.{u} → Ordinal.{u} :=
 namespace IRCode
 
 /-- Syntactic ordinal rank `IRCode.rank c` of a well-formed IR code `c`. -/
-noncomputable def rank {hasId hasZeroQuot : Bool} (c : IRCode.{u} hasId hasZeroQuot) :
-    Ordinal.{u} := irRawRank c.1
+@[expose] noncomputable def rank {hasId hasZeroQuot : Bool}
+    (c : IRCode.{u} hasId hasZeroQuot) : Ordinal.{u} := irRawRank c.1
 /-- Unfolding equation for `IRCode.rank`. -/
 theorem rank_def {hasId hasZeroQuot : Bool} (c : IRCode.{u} hasId hasZeroQuot) :
     c.rank = irRawRank c.1 := by rfl

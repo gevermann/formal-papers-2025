@@ -9,6 +9,7 @@ without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original authors is implied. See README.md. -/
 
+public import Mathlib.Probability.Distributions.Binomial
 public import Papers.arxiv_2501_11860.RenewalCoupling
 public import TauCeti.Probability.HasLaw
 public import TauCeti.Probability.Independence.InfinitePi
@@ -39,12 +40,12 @@ Sources* (`arXiv:2501.11860v1`).
 
 ## Source correspondence
 
-* Section 3.2, Theorem 1 (`\label{thm:MSE-lower-bound}`, lines 346–365) & Section 4
-  (`\eqref{eq:thm1-main-lower-bound}`–`\eqref{eq:thm2-mse-first-term}`, lines 577–658).
-* Section 5.2 (`\label{subsec:experiment-theoretical-lb}`, lines 926–929).
+* Section 3.2, Theorem 1 (`main.tex:346-365`) & Section 4
+  (Eq. (16)–Eq. (22), `main.tex:577-658`).
+* Section 5.2 (`main.tex:926-929`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators ENNReal NNReal unitInterval
@@ -54,7 +55,7 @@ namespace Papers.arxiv_2501_11860
 /-! ### Genie-Aided ML estimator and pathwise MSE decomposition -/
 
 /-- The contiguous constant run of indices in `Fin n` containing `i` for `x : Fin n → ℝ`. -/
-noncomputable def runIndices {n : ℕ} (x : Fin n → ℝ) (i : Fin n) : Finset (Fin n) :=
+@[expose] noncomputable def runIndices {n : ℕ} (x : Fin n → ℝ) (i : Fin n) : Finset (Fin n) :=
   Finset.univ.filter fun l : Fin n ↦ ∀ m : Fin n, min i l ≤ m → m ≤ max i l → x m = x i
 
 /-- Definitional unfolding of `runIndices`. -/
@@ -77,7 +78,7 @@ theorem card_runIndices_pos {n : ℕ} (x : Fin n → ℝ) (i : Fin n) : 0 < (run
 
 /-- Genie-Aided Maximum Likelihood despeckler: estimates `x_i` by the root-mean-square of `y`
 over the contiguous constant run `runIndices x i` containing `i`. -/
-noncomputable def genieMLEstimator {n : ℕ} (x y : Fin n → ℝ) (i : Fin n) : ℝ :=
+@[expose] noncomputable def genieMLEstimator {n : ℕ} (x y : Fin n → ℝ) (i : Fin n) : ℝ :=
   √((∑ l ∈ runIndices x i, y l ^ 2) / ((runIndices x i).card : ℝ))
 
 /-- Definitional unfolding of `genieMLEstimator`. -/

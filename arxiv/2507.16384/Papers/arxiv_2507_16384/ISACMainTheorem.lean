@@ -23,13 +23,13 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 Formalization of Theorem 1 and Remark 2 from Section 3
 of *Typicality with Feedback* (`arXiv:2507.16384v1`), under standard Lean axioms:
 
-- **Theorem 1 (`\label{theoISAC}`, `main.tex:414-424, 433-554`)**: `isac_converse` and
+- **Theorem 1 (`main.tex:414-424, 433-554`)**: `isac_converse` and
   `isac_converse_eq` proving that for $\varepsilon + \delta < 1$, any $(\varepsilon, \delta)$-
   achievable rate-distortion pair $(R, D)$ over a state-dependent discrete memoryless channel with
   causal feedback satisfies $R = I_{P_X P_S P_{Y \mid X, S}}(X; Y)$ and
   $\mathbb{E}[d(\hat{s}(X, Y), S)] \le D$ for the symbol-by-symbol Bayes optimal estimator
   `optimalStateEstimator` ($\hat{s}(x, y)$).
-- **Remark 2 (`\label{rem:range}`, `main.tex:426-428`)**:
+- **Remark 2 (`main.tex:426-428`)**:
   `isac_converse_fails_when_eps_add_delta_ge_one` exhibiting an explicit binary state-reveal
   channel where $(R, D) = (1, 0)$ is $(1, 0)$-achievable ($\varepsilon + \delta = 1$) while the
   marginal channel $P_{Y \mid X}$ has zero mutual information for every input law $P_X$.
@@ -42,9 +42,9 @@ of *Typicality with Feedback* (`arXiv:2507.16384v1`), under standard Lean axioms
 ## Source correspondence
 
 In `main.tex` (`arXiv:2507.16384v1`):
-- Theorem 1 (`\label{theoISAC}`, `main.tex:414-424, 433-554`): `isac_converse`,
+- Theorem 1 (`main.tex:414-424, 433-554`): `isac_converse`,
   `isac_converse_eq`.
-- Remark 2 (`\label{rem:range}`, `main.tex:426-428`):
+- Remark 2 (`main.tex:426-428`):
   `isac_converse_fails_when_eps_add_delta_ge_one`.
 
 ## Formalization Notes
@@ -113,7 +113,7 @@ private lemma tendsto_pmfShannonEntropyReal_of_pointwise {Y : Type*} [Fintype Y]
   refine tendsto_finset_sum_local Finset.univ fun y _ ↦ ?_
   exact Real.continuous_negMulLog.continuousAt.tendsto.comp (hpt y)
 
-/-- **Theorem 1 (`\label{theoISAC}`, `main.tex:414-424, 433-554`)**: for any `ε + δ < 1`, if a
+/-- **Theorem 1 (`main.tex:414-424, 433-554`)**: for any `ε + δ < 1`, if a
 rate-distortion pair `(R, D)` is `(ε, δ)`-achievable over SDMC `(pS, W)` with distortion measure
 `d`, then there exists an input PMF `pX : PMF X` satisfying
 `R ≤ channelMutualInfo pX (marginalStateChannel pS W)` and
@@ -752,7 +752,7 @@ theorem isac_converse_eq {X Y S : Type*} [Fintype X] [Fintype Y] [Fintype S] [No
   rw [hdist_mix]
   nlinarith [ht₀.1, ht₀.2]
 
-/-- **Remark 2 (`\label{rem:range}`, `main.tex:426-428`)**: Theorem 1 fails when
+/-- **Remark 2 (`main.tex:426-428`)**: Theorem 1 fails when
 `\varepsilon + \delta \ge 1`. On `X = Y = S = Bool` with uniform state
 `pS = PMF.uniformFintype Bool`, deterministic state-revealing
 channel `W s _ = PMF.pure s`, Hamming distortion `d s' s = if s' = s then 0 else 1`, and

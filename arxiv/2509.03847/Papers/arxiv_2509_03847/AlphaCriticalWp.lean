@@ -11,13 +11,13 @@ module
 -/
 
 public import Papers.arxiv_2509_03847.StructuralProperties
-public import Papers.arxiv_2509_03847.WpCharacterizations
+import Papers.arxiv_2509_03847.WpCharacterizations
 
 /-!
 # Characterization of $\alpha$-Critical Graphs in $\mathbf{W}_p$
 
-This module formalizes Section 4 of Hoang, Levit, and Mandrescu (`arXiv:2509.03847`,
-`WpGraphs_Sep_03.tex`, lines 518–671) on canonical Mathlib `SimpleGraph` carriers under standard
+This module formalizes Section 4 of Hoang, Levit, and Mandrescu (`arXiv:2509.03847v1`,
+`WpGraphs_Sep_03.tex:518-671`) on canonical Mathlib `SimpleGraph` carriers under standard
 Lean axioms:
 
 1. **Componentwise $\alpha$-criticality (`lemma_disconnected1`)**:
@@ -49,24 +49,25 @@ Lean axioms:
 
 ## Source correspondence
 
-Formalizes `WpGraphs_Sep_03.tex`, `\label{sec3}` (lines 518–671):
-- `\label{disconnected1}`: `Papers.arxiv_2509_03847.lemma_disconnected1`
-- `\label{HoangTrung_lem1}`: `Papers.arxiv_2509_03847.lemma_HoangTrung_lem1`
-- `\label{Gab_critical}`: `Papers.arxiv_2509_03847.lemma_Gab_critical`
-- `\label{mthm1}`: `Papers.arxiv_2509_03847.theorem_mthm1`
-- Locally triangle-free and triangle-free characterizations (lines 631–671):
-  `Papers.arxiv_2509_03847.corollary_locally_triangleFree`,
+Formalizes Section 4 (`WpGraphs_Sep_03.tex:518-671`):
+- Lemma 4.1 (`WpGraphs_Sep_03.tex:533-537`): `Papers.arxiv_2509_03847.lemma_disconnected1`
+- Lemma 4.2 (`WpGraphs_Sep_03.tex:539-542`): `Papers.arxiv_2509_03847.lemma_HoangTrung_lem1`
+- Lemma 4.3 (`WpGraphs_Sep_03.tex:547-550`): `Papers.arxiv_2509_03847.lemma_Gab_critical`
+- Theorem 4.4 (`WpGraphs_Sep_03.tex:579-583`): `Papers.arxiv_2509_03847.theorem_mthm1`
+- Corollary 4.5 (`WpGraphs_Sep_03.tex:631-636`):
+  `Papers.arxiv_2509_03847.corollary_locally_triangleFree`
+- Corollary 4.6 (`WpGraphs_Sep_03.tex:668-671`):
   `Papers.arxiv_2509_03847.corollary_triangleFree`
 
 ## Formalization Notes
 
-Theorem `\label{mthm1}` and its locally triangle-free and triangle-free corollaries omit the
-connectedness hypothesis $G.\mathrm{Connected}$, which is required for every $p \ge 2$ (witnessed by
-$K_2 \sqcup K_1$, $K_p \sqcup K_{p-1}$, and $\overline{K_2}$); see
-`README.md#formalization-notes`.
+Theorem 4.4 (`WpGraphs_Sep_03.tex:579-583`) and Corollaries 4.5–4.6
+(`WpGraphs_Sep_03.tex:631-671`) omit the connectedness hypothesis $G.\mathrm{Connected}$, which is
+required for every $p \ge 2$ (witnessed by $K_2 \sqcup K_1$, $K_p \sqcup K_{p-1}$, and
+$\overline{K_2}$); see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_03847
 

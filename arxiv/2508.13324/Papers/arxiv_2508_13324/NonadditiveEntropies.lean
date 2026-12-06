@@ -9,8 +9,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leandro Lyra Braga Dognini, Constantino
-   Tsallis, "Generalized Algebra Grounded on Nonadditive Entropies", arXiv:2508.13324,
-   https://arxiv.org/abs/2508.13324, DOI: https://doi.org/10.1063/5.0297601. Original paper
+   Tsallis, "Generalized Algebra Grounded on Nonadditive Entropies", arXiv:2508.13324v2,
+   https://arxiv.org/abs/2508.13324v2, DOI: https://doi.org/10.1063/5.0297601. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,9 +29,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Nonadditive Entropies and Classical $q$-Calculus (Abstract and Section 1)
 
-Lean 4 formalization of the Abstract (`main.tex:78`) and Section 1 (`\label{sec1}`,
-`main.tex:85–173`) of Leandro Lyra Braga Dognini and Constantino Tsallis,
-*Generalized Algebra Grounded on Nonadditive Entropies* (`arXiv:2508.13324`,
+Lean 4 formalization of the Abstract (`main.tex:79`) and Section 1 (`main.tex:86–175`) of
+Leandro Lyra Braga Dognini and Constantino Tsallis,
+*Generalized Algebra Grounded on Nonadditive Entropies* (`arXiv:2508.13324v2`,
 `main.tex`). Built directly on
 `PaperLib.InformationTheory.Entropy.QDeformed` and
 `PaperLib.InformationTheory.Entropy.GroupEntropy`, this module equips the Boltzmann–Gibbs,
@@ -83,49 +83,49 @@ uniform-maximality statements and the $q$-product bracket formula in Section 1.
 
 In `main.tex`:
 
-- Abstract (`main.tex:78`): exponential phase-space extensivity `bgEntropy_uniform_fin_two_pow` and
+- Abstract (`main.tex:79`): exponential phase-space extensivity `bgEntropy_uniform_fin_two_pow` and
   `bgEntropy_uniform_tendsto_of_asymptotic`, power-law extensivity `tsallisKEntropy_uniform_fin_pow`
   and `tsallisKEntropy_uniform_tendsto_of_asymptotic`, stretched-exponential extensivity
   `deltaKEntropy_uniform_fin_two_pow_pow` and `deltaKEntropy_uniform_tendsto_of_asymptotic`,
   $q$-product additivity on $[1, \infty]$ for $q \le 1$ (`qProd_log_and_assoc_of_le_one`), and
   unification $S_{q,\delta}$ (`qDeltaKEntropy_one_right`, `qDeltaKEntropy_one_mid`,
   `qDeltaKEntropy_one_one`).
-- Section 1 (`\label{sec1}`, `main.tex:85–173`):
-  - `main.tex:90–99` (`\label{BGentropy}`, Eq. (1); `\label{additive}`, Eq. (2)): `bgEntropy`,
+- Section 1 (`main.tex:86–175`):
+  - `main.tex:90–102` (Eq. (1) and Eq. (2)): `bgEntropy`,
     `bgEntropy_def`, `bgEntropy_eq_mul_sum_log_inv`, `bgEntropy_uniform`, `bgEntropy_le_uniform`,
     `bgEntropy_eq_uniform_iff`, `bgEntropy_prod`.
-  - `main.tex:104, 107` (`\label{qentropy}`, Eq. (3)): `tsallisKEntropy`, `tsallisKEntropy_def`,
+  - `main.tex:104–108` (Eq. (3)): `tsallisKEntropy`, `tsallisKEntropy_def`,
     `tsallisKEntropy_of_ne_one`, `tsallisKEntropy_one`, `tsallisKEntropy_eq_sum_qLog`,
     `tsallisKEntropy_eq_neg_sum_rpow_qLog`, `tsallisKEntropy_eq_neg_sum_mul_qLog_two_sub`.
-  - `main.tex:109–130` (Eqs. (4)–(6)): `qLog_paper_spec`, `qExp_paper_spec`,
+  - `main.tex:110–131` (Eqs. (4)–(6)): `qLog_paper_spec`, `qExp_paper_spec`,
     `range_qLog_paper_spec`.
-  - `main.tex:132–141` (`\label{nonadditive}`, Eq. (7)): `tsallisKEntropy_uniform_of_ne_one`,
+  - `main.tex:133–142` (Eq. (7)): `tsallisKEntropy_uniform_of_ne_one`,
     `tsallisKEntropy_uniform`, `tsallisKEntropy_le_uniform_of_pos`,
     `tsallisKEntropy_eq_uniform_of_pos_iff`, `tsallisKEntropy_neg_one_nonuniform_fin_two_gt`,
     `tsallisKEntropy_nonuniform_fin_two_gt_of_neg`, `tsallisKEntropy_nonadditive`,
     `tsallisKEntropy_strictlyComposable`, `tendsto_tsallisKEntropy_one`,
     `continuousAt_tsallisKEntropy_one` (trace-form + strict composability characterization of
-    $S_q$ in `main.tex:141`).
-  - `main.tex:145–158` (Eqs. (8)–(10), `\label{maximaldeltaentropy}`): `deltaKEntropy`,
+    $S_q$ in `main.tex:142`).
+  - `main.tex:145–159` (Eqs. (8)–(10)): `deltaKEntropy`,
     `deltaKEntropy_def`, `deltaKEntropy_uniform`, `deltaKEntropy_le_uniform`,
     `deltaKEntropy_eq_uniform_iff`, `deltaKEntropy_two_nonuniform_fin_two_gt`,
     `deltaKEntropy_nonuniform_fin_two_gt_of_two_le`, `not_concaveOn_deltaKTerm_of_one_lt`,
     `not_strictlyComposable_deltaKEntropy` (trace-form sum representation
     `deltaKEntropy_def`/`tsallisDeltaEntropy_def` and non-composability for $\delta > 0$,
-    $\delta \ne 1$ in `main.tex:153`), `tendsto_deltaKEntropy_one`,
+    $\delta \ne 1$ in `main.tex:154`), `tendsto_deltaKEntropy_one`,
     `continuousAt_deltaKEntropy_one`, `qDeltaKEntropy`, `qDeltaKEntropy_def`,
     `qDeltaKEntropy_eq_sum_qLog`, `qDeltaKEntropy_uniform`, `qDeltaKEntropy_one_right`,
     `qDeltaKEntropy_one_mid`, `qDeltaKEntropy_one_one`, `tendsto_qDeltaKEntropy_one_left`,
     `continuousAt_qDeltaKEntropy_one_left`, `qDeltaKEntropy_le_uniform`,
     `qDeltaKEntropy_eq_uniform_iff`, `qDeltaKEntropy_zero_one_eq_uniform_iff`.
-  - `main.tex:162–171` (Eqs. (11)–(12)): `qProd_of_one_lt_of_mem_range`, `qProd_paper_spec`,
+  - `main.tex:163–172` (Eqs. (11)–(12)): `qProd_of_one_lt_of_mem_range`, `qProd_paper_spec`,
     `erratum_qProd_bracket_of_one_lt_witness`, `qProd_log_and_assoc_of_mem_range`,
     `qProd_log_and_assoc_of_le_one`,
     `tsallisKEntropy_nonadditive_qDeltaKEntropy_fin_two_prod_witness`.
 
 ## Formalization notes
 
-- **Counterexample to uniform maximality for $q < 0$** (`main.tex:132–135`): The source states
+- **Counterexample to uniform maximality for $q < 0$** (`main.tex:133–136`): The source states
   that $S_q(\{p_i\})$ attains its maximum at $\{1/W\}$ without restricting $q > 0$. For $q < 0$
   and $k > 0$, $p \mapsto p^q$ is strictly convex on $(0, \infty)$, so $S_q$ attains its strict
   minimum at uniform; on `Fin 2`, `![1 / 4, 3 / 4]` strictly exceeds uniform for $q = -1$ and
@@ -133,7 +133,7 @@ In `main.tex`:
   `tsallisKEntropy_nonuniform_fin_two_gt_of_neg`). At $q = 0$, $S_0(\nu) = k(|X| - 1)$ is
   constant. Repaired Tsallis uniform maximality and rigidity hold for $k > 0, q > 0$
   (`tsallisKEntropy_le_uniform_of_pos`, `tsallisKEntropy_eq_uniform_of_pos_iff`).
-- **Counterexample to uniform maximality for $\delta > 1$** (`main.tex:147–151`): The source
+- **Counterexample to uniform maximality for $\delta > 1$** (`main.tex:148–152`): The source
   states that $S_\delta(\{p_i\})$ attains its maximum $k(\ln W)^\delta$ at $\{1/W\}$ for all
   $\delta > 0$. For every $\delta > 1$, the kernel $p \mapsto k p (\ln(1/p))^\delta$ fails
   concavity on $[0, 1]$ (`not_concaveOn_deltaKTerm_of_one_lt`), and on `Fin 2`,
@@ -143,7 +143,7 @@ In `main.tex`:
   (`deltaKEntropy_le_uniform`, `deltaKEntropy_eq_uniform_iff`), and for $S_{q,\delta}$ on
   $q \ge 0, 0 < \delta \le 1$ away from $(0, 1)$ (`qDeltaKEntropy_le_uniform`,
   `qDeltaKEntropy_eq_uniform_iff`, `qDeltaKEntropy_zero_one_eq_uniform_iff`).
-- **Range guard for the classical $q$-product bracket formula at $q > 1$** (`main.tex:164`):
+- **Range guard for the classical $q$-product bracket formula at $q > 1$** (`main.tex:165`):
   Eq. (11) writes $x \otimes_q y = [x^{1 - q} + y^{1 - q} - 1]_+^{1 / (1 - q)}$ unconditionally.
   For $q < 1$, this holds unconditionally (`qProd_of_lt_one` in
   `PaperLib.InformationTheory.Entropy.QDeformed`). For $q > 1$, it requires the range
@@ -153,7 +153,7 @@ In `main.tex`:
   at $(q, x, y) = (2, 3, 3)$ (`erratum_qProd_bracket_of_one_lt_witness`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -170,12 +170,14 @@ variable {X : Type*}
 
 /-- Boltzmann–Gibbs–von Neumann–Shannon entropic functional with scale factor $k : \mathbb{R}$,
 $S_{BG}(\nu) = k H(\nu) = k \sum_{x \in X} \nu(x) \ln(1 / \nu(x))$. -/
+@[nolint defsWithUnderscore]
 def bgEntropy [Fintype X] (k : ℝ) (ν : X → ℝ) : ℝ :=
   k * finiteShannonEntropy ν
 
 /-- Definitional unfolding of `bgEntropy`. -/
 lemma bgEntropy_def [Fintype X] (k : ℝ) (ν : X → ℝ) :
-    bgEntropy k ν = k * finiteShannonEntropy ν := rfl
+    bgEntropy k ν = k * finiteShannonEntropy ν := by
+  unfold bgEntropy; rfl
 
 /-- Zero distribution has zero `bgEntropy`. -/
 @[simp, grind =] lemma bgEntropy_zero [Fintype X] (k : ℝ) : bgEntropy k (0 : X → ℝ) = 0 := by
@@ -196,12 +198,14 @@ theorem bgEntropy_nonneg [Fintype X] {k : ℝ} (hk : 0 ≤ k) {ν : X → ℝ} (
 
 /-- Tsallis nonadditive entropic functional of order $q \in \mathbb{R}$ with scale factor
 $k : \mathbb{R}$, $S_q(\nu) = k H_q(\nu)$. -/
+@[nolint defsWithUnderscore]
 def tsallisKEntropy [Fintype X] (k q : ℝ) (ν : X → ℝ) : ℝ :=
   k * tsallisEntropy q ν
 
 /-- Definitional unfolding of `tsallisKEntropy`. -/
 lemma tsallisKEntropy_def [Fintype X] (k q : ℝ) (ν : X → ℝ) :
-    tsallisKEntropy k q ν = k * tsallisEntropy q ν := rfl
+    tsallisKEntropy k q ν = k * tsallisEntropy q ν := by
+  unfold tsallisKEntropy; rfl
 
 /-- At unit scale $k = 1$, `tsallisKEntropy 1 q ν` reduces to `tsallisEntropy q ν`. -/
 @[simp, grind =] lemma tsallisKEntropy_one_left [Fintype X] (q : ℝ) (ν : X → ℝ) :
@@ -233,12 +237,14 @@ theorem tsallisKEntropy_nonneg [Fintype X] {k q : ℝ} (hk : 0 ≤ k) (hq : 0 < 
 
 /-- Generalized entropic functional $S_\delta(\nu) = k \sum_{x \in X} \nu(x) (\ln(1/\nu(x)))^\delta$
 with scale factor $k : \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def deltaKEntropy [Fintype X] (k δ : ℝ) (ν : X → ℝ) : ℝ :=
   k * tsallisDeltaEntropy δ ν
 
 /-- Definitional unfolding of `deltaKEntropy`. -/
 lemma deltaKEntropy_def [Fintype X] (k δ : ℝ) (ν : X → ℝ) :
-    deltaKEntropy k δ ν = k * tsallisDeltaEntropy δ ν := rfl
+    deltaKEntropy k δ ν = k * tsallisDeltaEntropy δ ν := by
+  unfold deltaKEntropy; rfl
 
 /-- Zero distribution has zero `deltaKEntropy`. -/
 @[simp, grind =] lemma deltaKEntropy_zero [Fintype X] (k δ : ℝ) :
@@ -265,12 +271,14 @@ theorem deltaKEntropy_nonneg [Fintype X] {k : ℝ} (hk : 0 ≤ k) (δ : ℝ) {ν
 
 /-- Unified two-parameter entropic functional
 $S_{q,\delta}(\nu) = k S_{q,\delta}^{\mathrm{norm}}(\nu)$ with scale factor $k : \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def qDeltaKEntropy [Fintype X] (k q δ : ℝ) (ν : X → ℝ) : ℝ :=
   k * tsallisQDeltaEntropy q δ ν
 
 /-- Definitional unfolding of `qDeltaKEntropy`. -/
 lemma qDeltaKEntropy_def [Fintype X] (k q δ : ℝ) (ν : X → ℝ) :
-    qDeltaKEntropy k q δ ν = k * tsallisQDeltaEntropy q δ ν := rfl
+    qDeltaKEntropy k q δ ν = k * tsallisQDeltaEntropy q δ ν := by
+  unfold qDeltaKEntropy; rfl
 
 /-- Zero distribution has zero `qDeltaKEntropy`. -/
 @[simp, grind =] lemma qDeltaKEntropy_zero [Fintype X] (k q δ : ℝ) :
@@ -608,7 +616,7 @@ theorem tsallisKEntropy_nonuniform_fin_two_gt_of_neg {k q : ℝ} (hk : 0 < k) (h
   have h0 := (tsallisEntropy_eq_uniform_of_neg_iff hq hν hpos).mp heq.symm 0
   norm_num at h0
 
-/-- Nonadditivity of $S_q$ on independent product distributions (Eq. (7), `\label{nonadditive}`):
+/-- Nonadditivity of $S_q$ on independent product distributions (Eq. (7), `main.tex:138–141`):
 for $k \ne 0$, $S_q(\mu \otimes \nu) = S_q(\mu) + S_q(\nu) + \frac{1 - q}{k} S_q(\mu) S_q(\nu)$.
 -/
 theorem tsallisKEntropy_nonadditive [Fintype X] [Fintype Y] {k : ℝ} (hk : k ≠ 0) (q : ℝ)
@@ -627,7 +635,7 @@ theorem tsallisKEntropy_nonadditive [Fintype X] [Fintype Y] {k : ℝ} (hk : k �
   rw [hcross]
   ring
 
-/-- Strict composability of $S_q$ (`main.tex:141`): for $k \ne 0$ and every $q \in \mathbb{R}$,
+/-- Strict composability of $S_q$ (`main.tex:142`): for $k \ne 0$ and every $q \in \mathbb{R}$,
 `tsallisKEntropy k q` is strictly composable with respect to the polynomial group composition law
 $(x, y) \mapsto x + y + \frac{1 - q}{k} x y$. -/
 theorem tsallisKEntropy_strictlyComposable {k : ℝ} (hk : k ≠ 0) (q : ℝ) :
@@ -1059,7 +1067,7 @@ private lemma strictConvexOn_deltaCompose_of_lt_one {δ : ℝ} (hδ0 : 0 < δ) (
   have hsub_neg : δ - 1 < 0 := sub_neg.mpr hδ1
   exact Real.rpow_lt_rpow_of_neg hbase_pos hbase_lt hsub_neg
 
-/-- Non-composability of $S_\delta$ (`main.tex:153`): for every $k \ne 0$ and $\delta > 0$ with
+/-- Non-composability of $S_\delta$ (`main.tex:154`): for every $k \ne 0$ and $\delta > 0$ with
 $\delta \ne 1$, there is no binary composition law $\Phi : \mathbb{R} \to \mathbb{R} \to \mathbb{R}$
 making `deltaKEntropy k δ` strictly composable. -/
 theorem not_strictlyComposable_deltaKEntropy {k δ : ℝ} (hk : k ≠ 0) (hδ0 : 0 < δ) (hδ1 : δ ≠ 1) :
@@ -1219,7 +1227,7 @@ private lemma coe_one_sub_mul_sum_qLog_of_one_lt {q : ℝ} (hq : 1 < q) (x y : �
     EReal.coe_eq_coe_iff]
   linarith
 
-/-- Classical $q$-product explicit bracket formula for $q > 1$ (`main.tex:164`) under the
+/-- Classical $q$-product explicit bracket formula for $q > 1$ (`main.tex:165`) under the
 $\mathrm{range}(\ln_q)$ membership guard $\ln_q x + \ln_q y \in \mathrm{range}(\ln_q)$. -/
 theorem qProd_of_one_lt_of_mem_range {q : ℝ} (hq : 1 < q) {x y : ℝ≥0∞}
     (h : qLog q x + qLog q y ∈ Set.range (qLog q)) :
@@ -1245,7 +1253,7 @@ theorem qProd_of_one_lt_of_mem_range {q : ℝ} (hq : 1 < q) {x y : ℝ≥0∞}
     EReal.toENNReal_coe, EReal.toENNReal_coe]
 
 /-- Paper correspondence for the classical $q$-product $\otimes_q$ on $[0, \infty]$
-(`main.tex:164`): at $q = 1$ it is ordinary multiplication, for $q < 1$ it is unconditionally
+(`main.tex:165`): at $q = 1$ it is ordinary multiplication, for $q < 1$ it is unconditionally
 $(x^{1 - q} + y^{1 - q} - 1)_+^{1/(1 - q)}$, for $q > 1$ the same formula holds whenever
 $\ln_q x + \ln_q y \in \mathrm{range}(\ln_q)$, and for every $q \in \mathbb{R}$ it is commutative
 with unit $1$. -/
@@ -1262,7 +1270,7 @@ theorem qProd_paper_spec (q : ℝ) (x y : ℝ≥0∞) :
     qProd_comm q x y, qProd_one_left q y, qProd_one_right q x⟩
 
 /-- Counterexample to the unguarded classical $q$-product bracket formula for $q > 1$
-(`main.tex:164`): at $(q, x, y) = (2, 3, 3)$, $\ln_2(3) + \ln_2(3) = 4/3 \notin
+(`main.tex:165`): at $(q, x, y) = (2, 3, 3)$, $\ln_2(3) + \ln_2(3) = 4/3 \notin
 \mathrm{range}(\ln_2) = [-\infty, 1]$, so $3 \otimes_2 3 = 0$, whereas the unguarded bracket formula
 $(3^{1 - 2} + 3^{1 - 2} - 1)_+^{1/(1 - 2)} = (2/3 - 1)_+^{-1} = 0^{-1} = \top \ne 0$. -/
 theorem erratum_qProd_bracket_of_one_lt_witness :

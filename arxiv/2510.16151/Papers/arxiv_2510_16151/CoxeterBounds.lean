@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aida Abiad, Cristina Dalfó, Miquel Àngel
-   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151,
+   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151v1,
    https://arxiv.org/abs/2510.16151, DOI: https://doi.org/10.1109/tit.2025.3628011. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,9 +21,9 @@ public import Papers.arxiv_2510_16151.Coxeter
 # Capacity Bounds, Minor Polynomials, and Shannon Polynomials of the Coxeter Graph
 
 Exact `k`-independence numbers `α_1 = 12`, `α_2 = 7`, `α_3 = 4`, `α_4 = 1`, exact capacities
-`Θ(C^k) = ϑ(C^k)` for `k = 2, 3, 4`, the Kavi–Newman threshold `√2 - 1` (`ex:coxeter2`),
-minor polynomials `f_1, f_2, f_3, g_3, f_4` (`ex:f3+g3`, `Table 2`, `fig1`), and the greedy
-Shannon polynomials `s_1, s_2, s_3, s_4` (`ex:coxeter-shannon`) of the `28`-vertex Coxeter graph.
+`Θ(C^k) = ϑ(C^k)` for `k = 2, 3, 4`, the Kavi–Newman threshold `√2 - 1` (Example 3.7),
+minor polynomials `f_1, f_2, f_3, g_3, f_4` (Example 3.1, Table 2, Figure 3), and the greedy
+Shannon polynomials `s_1, s_2, s_3, s_4` (Example 4.6) of the `28`-vertex Coxeter graph.
 -/
 
 public section
@@ -37,6 +37,7 @@ namespace Papers.arxiv_2510_16151
 section CoxeterSpectralHelpers
 
 /-- Canonical index of the `k`-th distinct eigenvalue of `coxeterGraph` (`k = 0..4`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cIdx (k : Fin 5) : Fin (numDistinctEigenvalues coxeterGraph) :=
   k.cast coxeterGraph_numDistinctEigenvalues.symm
 
@@ -156,11 +157,12 @@ private lemma edist_gt_three_of_no_walk3 {u v : Fin 7 × Fin 4}
 
 end CoxeterSpectralHelpers
 
-/-! ### 2. Independence Numbers and Power Capacities (`ex:coxeter2`, `ex:f3+g3`) -/
+/-! ### 2. Independence Numbers and Power Capacities (Examples 3.1 and 3.7) -/
 
 section CoxeterPowerBounds
 
 /-- Explicit `12`-element independent set of `coxeterGraph`. -/
+@[nolint defsWithUnderscore]
 def coxeterIndepSetOne : Finset (Fin 7 × Fin 4) :=
   {(0, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 0),
     (2, 2), (3, 3), (4, 0), (4, 1), (5, 3), (6, 3)}
@@ -215,13 +217,14 @@ theorem coxeterGraph_indepNum_one_and_hoffman :
   exact ⟨le_antisymm hle12 h12_le, hhoff, hsha, hlt13⟩
 
 /-- Explicit `1`-minor polynomial `f_1(x) = (4 + √2)⁻¹ * (x + 1 + √2)` of `coxeterGraph`
-(`Table 2` and Figure `fig1`). -/
+(Table 2 and Figure 3). -/
+@[nolint defsWithUnderscore]
 noncomputable def coxeterMinorPolyOne : ℝ[X] :=
   minorPolyOne 3 (-1 - Real.sqrt 2)
 
-/-- **Coxeter `1`-minor polynomial (`Table 2`, `fig1`)**: `coxeterMinorPolyOne` is a `1`-minor
+/-- **Coxeter `1`-minor polynomial (Table 2, Figure 3)**: `coxeterMinorPolyOne` is a `1`-minor
 polynomial of `coxeterGraph` with trace `4 + 6√2` and exact spectral-node evaluations matching
-`Table 2`. -/
+Table 2. -/
 theorem coxeterMinorPolyOne_spec :
     IsMinorPolynomial coxeterGraph 1 coxeterMinorPolyOne ∧
       minorPolyTrace coxeterGraph coxeterMinorPolyOne = 4 + 6 * Real.sqrt 2 ∧
@@ -265,6 +268,7 @@ theorem coxeterMinorPolyOne_spec :
   exact ⟨hmp1.1, htr, he0, he1, he2, he3, he4⟩
 
 /-- Explicit `7`-element `2`-distance independent set of `coxeterGraph`. -/
+@[nolint defsWithUnderscore]
 def coxeterIndepSetTwo : Finset (Fin 7 × Fin 4) :=
   {(0, 0), (1, 1), (2, 1), (3, 0), (4, 2), (5, 3), (6, 2)}
 
@@ -276,7 +280,7 @@ private lemma coxeterIndepSetTwo_no_walk2 :
         ∀ w : Fin 7 × Fin 4, ¬ (coxeterGraph.Adj u w ∧ coxeterGraph.Adj w v) := by
   decide
 
-/-- `2`-distance independence number and capacity of `coxeterGraph` (`ex:coxeter2`):
+/-- `2`-distance independence number and capacity of `coxeterGraph` (Example 3.7):
 `α_2(C) = Θ(C^2) = ϑ(C^2) = 7`. -/
 theorem coxeterGraph_square_capacity :
     coxeterGraph.distIndepNum 2 = 7 ∧
@@ -333,13 +337,14 @@ theorem coxeterGraph_square_capacity :
   exact ⟨hα, hΘ, hϑ⟩
 
 /-- Explicit `2`-minor polynomial `f_2(x) = ((3 - (√2 - 1)) * 4)⁻¹ * (x - (√2 - 1)) * (x + 1)`
-of `coxeterGraph` (`Table 2` and Figure `fig1`). -/
+of `coxeterGraph` (Table 2 and Figure 3). -/
+@[nolint defsWithUnderscore]
 noncomputable def coxeterMinorPolyTwo : ℝ[X] :=
   minorPolyTwo 3 (Real.sqrt 2 - 1) (-1)
 
-/-- **Coxeter `2`-minor polynomial (`Table 2`, `fig1`)**: `coxeterMinorPolyTwo` is a `2`-minor
+/-- **Coxeter `2`-minor polynomial (Table 2, Figure 3)**: `coxeterMinorPolyTwo` is a `2`-minor
 polynomial of `coxeterGraph` with trace `7` and exact spectral-node evaluations matching
-`Table 2`. -/
+Table 2. -/
 theorem coxeterMinorPolyTwo_spec :
     IsMinorPolynomial coxeterGraph 2 coxeterMinorPolyTwo ∧
       minorPolyTrace coxeterGraph coxeterMinorPolyTwo = 7 ∧
@@ -393,6 +398,7 @@ theorem coxeterMinorPolyTwo_spec :
   exact ⟨hmp2.2.1, htr, he0, he1, he2, he3, he4⟩
 
 /-- Explicit `4`-element `3`-distance independent set of `coxeterGraph`. -/
+@[nolint defsWithUnderscore]
 def coxeterIndepSetThree : Finset (Fin 7 × Fin 4) :=
   {(0, 0), (2, 2), (3, 1), (4, 3)}
 
@@ -432,11 +438,13 @@ theorem coxeterGraph_kaviNewmanThreshold :
   rw [hsq]
   ring
 
-/-- Explicit `3`-minor polynomial `f_3(x) = (14⁻¹) * (x^3 - 5x + 2)` (`ex:f3+g3`). -/
+/-- Explicit `3`-minor polynomial `f_3(x) = (14⁻¹) * (x^3 - 5x + 2)` (Example 3.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def coxeterMinorPolyThreeF : ℝ[X] :=
   Polynomial.C (14⁻¹ : ℝ) * (Polynomial.X ^ 3 - 5 * Polynomial.X + Polynomial.C 2)
 
-/-- Explicit `3`-minor polynomial `g_3(x) = (56⁻¹) * (x^3 + 3x^2 + x - 1)` (`ex:f3+g3`). -/
+/-- Explicit `3`-minor polynomial `g_3(x) = (56⁻¹) * (x^3 + 3x^2 + x - 1)` (Example 3.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def coxeterMinorPolyThreeG : ℝ[X] :=
   Polynomial.C (56⁻¹ : ℝ) * (Polynomial.X ^ 3 + 3 * Polynomial.X ^ 2 + Polynomial.X - 1)
 
@@ -514,7 +522,7 @@ private lemma coxeterMinorPolyThreeG_eq :
     linear_combination -4 * hsq
   rw [hnum, hden]
 
-/-- **Coxeter `3`-minor polynomials and `C^3` capacity (`ex:f3+g3` and `ex:coxeter2`)**:
+/-- **Coxeter `3`-minor polynomials and `C^3` capacity (Examples 3.1 and 3.7)**:
 both `coxeterMinorPolyThreeF` and `coxeterMinorPolyThreeG` are `3`-minor polynomials of
 `coxeterGraph` with trace `4`, and `α_3(C) = Θ(C^3) = ϑ(C^3) = 4`. -/
 theorem coxeterGraph_cube_capacity_and_minorPolys :
@@ -656,7 +664,8 @@ theorem coxeterGraph_cube_capacity_and_minorPolys :
   exact ⟨hf_minor, hf_tr, hg_minor, hg_tr, by exact_mod_cast hα_real, by linarith, by linarith⟩
 
 /-- Explicit `4`-minor polynomial `f_4(x) = (56⁻¹) * (x^4 + x^3 - 5x^2 - 3x + 2)` of `coxeterGraph`
-(Table 2 / Figure `fig1`) and exact capacity `α_4(C) = Θ(C^4) = ϑ(C^4) = 1`. -/
+(Table 2 / Figure 3) and exact capacity `α_4(C) = Θ(C^4) = ϑ(C^4) = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coxeterMinorPolyFour : ℝ[X] :=
   Polynomial.C (56⁻¹ : ℝ) *
     (Polynomial.X ^ 4 + Polynomial.X ^ 3 - 5 * Polynomial.X ^ 2 - 3 * Polynomial.X + 2)
@@ -721,25 +730,29 @@ theorem coxeterGraph_fourth_capacity :
 
 end CoxeterPowerBounds
 
-/-! ### 3. Shannon Polynomials of `coxeterGraph` (`ex:coxeter-shannon`) -/
+/-! ### 3. Shannon Polynomials of `coxeterGraph` (Example 4.6) -/
 
 section CoxeterShannonPolynomials
 
 /-- Explicit Shannon polynomial `s_1(x) = (-56)⁻¹ (x - 2)` of `coxeterGraph`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coxeterShannonPolyOne : ℝ[X] :=
   Polynomial.C ((-56 : ℝ)⁻¹) * (Polynomial.X - Polynomial.C 2)
 
 /-- Explicit Shannon polynomial `s_2(x) = (28)⁻¹ (x^2 - x - 2)` of `coxeterGraph`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coxeterShannonPolyTwo : ℝ[X] :=
   Polynomial.C ((28 : ℝ)⁻¹) * (Polynomial.X ^ 2 - Polynomial.X - Polynomial.C 2)
 
 /-- Explicit Shannon polynomial `s_3(x)` of `coxeterGraph`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coxeterShannonPolyThree : ℝ[X] :=
   Polynomial.C ((-56 - 28 * Real.sqrt 2)⁻¹) *
     (Polynomial.X ^ 3 - Polynomial.C (Real.sqrt 2) * Polynomial.X ^ 2 -
       Polynomial.C (3 - Real.sqrt 2) * Polynomial.X + Polynomial.C (2 * Real.sqrt 2 - 2))
 
 /-- Explicit Shannon polynomial `s_4(x)` of `coxeterGraph` (`= coxeterMinorPolyFour`). -/
+@[nolint defsWithUnderscore]
 noncomputable def coxeterShannonPolyFour : ℝ[X] :=
   coxeterMinorPolyFour
 
@@ -839,9 +852,9 @@ private lemma coxeter_monicSubsetTrace_eq
     coxeter_eig3, coxeter_eig4]
   norm_num
 
-/-- **Coxeter Shannon polynomials (`ex:coxeter-shannon`)**: for `k = 1, 2, 3, 4`, the greedy
+/-- **Coxeter Shannon polynomials (Example 4.6)**: for `k = 1, 2, 3, 4`, the greedy
 Shannon polynomials `greedyShannonPoly coxeterGraph k` match `s_1, s_2, s_3, s_4` from
-Example `ex:coxeter-shannon`, giving ranks `20, 13, 7, 1` and bounds
+Example 4.6, giving ranks `20, 13, 7, 1` and bounds
 `Θ(C) ≤ 20`, `Θ(C^2) ≤ 13`, `Θ(C^3) ≤ 7`, and `Θ(C^4) = 1`. -/
 theorem coxeterGraph_shannonPolynomials :
     greedyShannonPoly coxeterGraph 1 = coxeterShannonPolyOne ∧

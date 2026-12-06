@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stanislav Semenov, "Smooth Integer Encoding
-   via Integral Balance", arXiv:2505.02259, https://arxiv.org/abs/2505.02259. Original paper
+   via Integral Balance", arXiv:2505.02259v1, https://arxiv.org/abs/2505.02259. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2505_02259.Defs
-public import Papers.arxiv_2505_02259.SeriesConvergence
 
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
@@ -20,15 +19,18 @@ import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.PolynomialExp
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Papers.arxiv_2505_02259.SeriesConvergence
 
 /-!
-# Smooth Sigmoid Encoding and Globally Smooth Integral Map
+# General Smooth Transition Encoding and Logistic Sigmoid Specialization
 
-Formalizes Section 6.5 and Appendix D of `arXiv:2505.02259`: analytic properties of the logistic
-transition weight $\sigma_s(x) = (1 + e^{sx})^{-1}$, uniform series convergence of the smoothly
-weighted counter function $f_N^{\mathrm{smooth}}(t)$, $C^\infty$ smoothness in both $t$ and $N$,
-Lebesgue integrability, the exact series evaluation of $I_{\mathrm{smooth}}(N)$, and its
-asymptotic vanishing $I_{\mathrm{smooth}}(N) \to 0$ as $N \to \infty$.
+Formalizes Section 8.5 and Appendix D of `arXiv:2505.02259v1`: both for a general smooth
+transition weight $\sigma : \mathbb{R} \to \mathbb{R}$ (`genSmoothEncodingFun`,
+`genSmoothIntegralMap`) and for the Appendix D logistic sigmoid specialization
+$\sigma_s(x) = (1 + e^{sx})^{-1}$ (`sigmoid`, `smoothEncodingFun`, `smoothIntegralMap`), proves
+uniform series convergence, $C^\infty$ smoothness in both $t$ and $N$, Lebesgue integrability,
+the exact series evaluation of $I_{\mathrm{smooth}}(N)$, and asymptotic vanishing
+$I_{\mathrm{smooth}}(N) \to 0$ as $N \to \infty$.
 
 ## Main declarations
 
@@ -37,29 +39,39 @@ asymptotic vanishing $I_{\mathrm{smooth}}(N) \to 0$ as $N \to \infty$.
   `Papers.arxiv_2505_02259.sigmoid_hasDerivAt`, `Papers.arxiv_2505_02259.contDiff_sigmoid`:
   positivity, exponential tail bound, antitonicity, derivative identity, and $C^\infty$ smoothness
   of $\sigma_s$.
+- `Papers.arxiv_2505_02259.contDiff_genSmoothEncodingFun`,
+  `Papers.arxiv_2505_02259.integrable_genSmoothEncodingFun`,
+  `Papers.arxiv_2505_02259.genSmoothIntegralMap_eq_tsum`,
+  `Papers.arxiv_2505_02259.contDiff_genSmoothEncodingFun_param`,
+  `Papers.arxiv_2505_02259.contDiff_genSmoothIntegralMap`,
+  `Papers.arxiv_2505_02259.tendsto_genSmoothIntegralMap_atTop_zero`: Section 8.5 theorems for
+  an arbitrary transition weight $\sigma : \mathbb{R} \to \mathbb{R}$ (covering smoothstep,
+  Gaussian tail, and sigmoid weights).
 - `Papers.arxiv_2505_02259.summable_sigmoid_mul_coeff`,
   `Papers.arxiv_2505_02259.contDiff_smoothEncodingFun`,
   `Papers.arxiv_2505_02259.integrable_smoothEncodingFun`,
-  `Papers.arxiv_2505_02259.smoothIntegralMap_eq_tsum`: convergence, $C^\infty$ smoothness in $t$,
-  integrability, and exact series representation of $I_{\mathrm{smooth}}(N)$.
-- `Papers.arxiv_2505_02259.contDiff_smoothEncodingFun_param`,
-  `Papers.arxiv_2505_02259.contDiff_smoothIntegralMap`: global $C^\infty$ smoothness of both
-  $f_N^{\mathrm{smooth}}(t)$ and $I_{\mathrm{smooth}}(N)$ with respect to $N \in \mathbb{R}$.
-- `Papers.arxiv_2505_02259.tendsto_smoothIntegralMap_atTop_zero`: asymptotic vanishing
-  $I_{\mathrm{smooth}}(N) \to 0$ as $N \to \infty$ via summation by parts.
+  `Papers.arxiv_2505_02259.smoothIntegralMap_eq_tsum`,
+  `Papers.arxiv_2505_02259.contDiff_smoothEncodingFun_param`,
+  `Papers.arxiv_2505_02259.contDiff_smoothIntegralMap`,
+  `Papers.arxiv_2505_02259.tendsto_smoothIntegralMap_atTop_zero`: Appendix D specializations for
+  the logistic sigmoid $\sigma_s$.
 
 ## Source correspondence
 
-Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259`):
+Source file: `smooth_integer_encoding.tex` (`arXiv:2505.02259v1`):
 
-- Section 6.5 (`lines 669–696`) and Appendix D (`lines 1129–1182`): `sigmoid_*`,
-  `summable_sigmoid_mul_coeff`, `contDiff_smoothEncodingFun`, `integrable_smoothEncodingFun`,
-  `smoothIntegralMap_eq_tsum`, `contDiff_smoothEncodingFun_param`, `contDiff_smoothIntegralMap`,
+- Section 8.5 (`lines 669–696`): `contDiff_genSmoothEncodingFun`,
+  `integrable_genSmoothEncodingFun`, `genSmoothIntegralMap_eq_tsum`,
+  `contDiff_genSmoothEncodingFun_param`, `contDiff_genSmoothIntegralMap`,
+  `tendsto_genSmoothIntegralMap_atTop_zero`.
+- Appendix D (`lines 1129–1182`): `sigmoid_*`, `summable_sigmoid_mul_coeff`,
+  `contDiff_smoothEncodingFun`, `integrable_smoothEncodingFun`, `smoothIntegralMap_eq_tsum`,
+  `contDiff_smoothEncodingFun_param`, `contDiff_smoothIntegralMap`,
   `tendsto_smoothIntegralMap_atTop_zero`.
 
 ## Formalization Notes
 
-None for Section 6.5 or Appendix D.
+None for Section 8.5 or Appendix D.
 -/
 
 public section
@@ -281,77 +293,104 @@ private lemma exists_bound_iteratedDeriv_gaussianBump (δ : ℝ) (k : ℕ) :
       abs_mul]
     exact mul_le_mul_of_nonneg_left (hB₀le (δ⁻¹ * (t - c))) (abs_nonneg _)
 
-/-- For `0 < s` and any `δ, N : ℝ`, `t ↦ smoothEncodingFun s δ N t` is `C^∞` on `ℝ`. -/
-theorem contDiff_smoothEncodingFun {s : ℝ} (hs : 0 < s) (δ N : ℝ) :
-    ContDiff ℝ ∞ (smoothEncodingFun s δ N) := by
+/-- For any transition weight `σ : ℝ → ℝ` with `Summable (fun n ↦ |σ (n + 1 - N) * coeff (n + 1)|)`,
+`t ↦ genSmoothEncodingFun σ δ N t` is `C^∞` on `ℝ`. -/
+theorem contDiff_genSmoothEncodingFun {σ : ℝ → ℝ} {δ N : ℝ}
+    (hsum : Summable (fun n : ℕ ↦ |σ ((n + 1 : ℝ) - N) * coeff (n + 1)|)) :
+    ContDiff ℝ ∞ (genSmoothEncodingFun σ δ N) := by
   let F : ℕ → ℝ → ℝ := fun n t ↦
-    sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t
-  have hfn : smoothEncodingFun s δ N = fun t ↦ ∑' n : ℕ, F n t := by
-    ext t; rw [smoothEncodingFun_def]
+    σ ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t
+  have hfn : genSmoothEncodingFun σ δ N = fun t ↦ ∑' n : ℕ, F n t := by
+    ext t; rw [genSmoothEncodingFun_def]
   rw [hfn]
   choose B hB0 hBle using exists_bound_iteratedDeriv_gaussianBump δ
-  refine contDiff_tsum (v := fun (k n : ℕ) ↦ |sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1)| * B k)
+  refine contDiff_tsum (v := fun (k n : ℕ) ↦ |σ ((n + 1 : ℝ) - N) * coeff (n + 1)| * B k)
     (fun n ↦ contDiff_const.mul (contDiff_gaussianBump δ _))
-    (fun k _ ↦ (summable_sigmoid_mul_coeff hs N).abs.mul_right (B k)) (fun k n t _ ↦ ?_)
+    (fun k _ ↦ hsum.mul_right (B k)) (fun k n t _ ↦ ?_)
   rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, Real.norm_eq_abs,
-    iteratedDeriv_const_mul_field (sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1))
+    iteratedDeriv_const_mul_field (σ ((n + 1 : ℝ) - N) * coeff (n + 1))
       (gaussianBump δ ((n + 1 : ℕ) : ℝ)), abs_mul]
   exact mul_le_mul_of_nonneg_left (hBle k ((n + 1 : ℕ) : ℝ) t) (abs_nonneg _)
 
-private lemma summable_smoothEncodingFun_term_norm {s δ : ℝ} (hs : 0 < s) (hδ : 0 < δ) (N : ℝ) :
+/-- For `0 < s` and any `δ, N : ℝ`, `t ↦ smoothEncodingFun s δ N t` is `C^∞` on `ℝ`. -/
+theorem contDiff_smoothEncodingFun {s : ℝ} (hs : 0 < s) (δ N : ℝ) :
+    ContDiff ℝ ∞ (smoothEncodingFun s δ N) := by
+  have hfn : smoothEncodingFun s δ N = genSmoothEncodingFun (sigmoid s) δ N :=
+    funext (smoothEncodingFun_eq_gen s δ N)
+  rw [hfn]
+  exact contDiff_genSmoothEncodingFun (summable_sigmoid_mul_coeff hs N).abs
+
+private lemma summable_genSmoothEncodingFun_term_norm {σ : ℝ → ℝ} {δ : ℝ} (hδ : 0 < δ) (N : ℝ)
+    (hsum : Summable (fun n : ℕ ↦ |σ ((n + 1 : ℝ) - N) * coeff (n + 1)|)) :
     Summable (fun n : ℕ ↦ ∫ t : ℝ,
-      ‖sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) *
-        gaussianBump δ ((n + 1 : ℕ) : ℝ) t‖) := by
+      ‖σ ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t‖) := by
   have heq : (fun n : ℕ ↦ ∫ t : ℝ,
-      ‖sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) *
-        gaussianBump δ ((n + 1 : ℕ) : ℝ) t‖) =
-      fun n : ℕ ↦ |sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1)| * (δ * √(2 * Real.pi)) := by
+      ‖σ ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t‖) =
+      fun n : ℕ ↦ |σ ((n + 1 : ℝ) - N) * coeff (n + 1)| * (δ * √(2 * Real.pi)) := by
     ext n
     have hnorm : (fun t : ℝ ↦
-        ‖sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) *
-          gaussianBump δ ((n + 1 : ℕ) : ℝ) t‖) =
-        fun t : ℝ ↦ |sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1)| *
+        ‖σ ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t‖) =
+        fun t : ℝ ↦ |σ ((n + 1 : ℝ) - N) * coeff (n + 1)| *
           gaussianBump δ ((n + 1 : ℕ) : ℝ) t := by
       ext t; rw [Real.norm_eq_abs, abs_mul, abs_of_pos (gaussianBump_pos _ ((n + 1 : ℕ) : ℝ) t)]
     rw [hnorm, MeasureTheory.integral_const_mul, gaussianBump_integral hδ]
   rw [heq]
-  exact (summable_sigmoid_mul_coeff hs N).abs.mul_right (δ * √(2 * Real.pi))
+  exact hsum.mul_right (δ * √(2 * Real.pi))
 
-/-- For `0 < s`, `0 < δ`, and `N : ℝ`, `smoothEncodingFun s δ N` is Lebesgue integrable on `ℝ`. -/
-theorem integrable_smoothEncodingFun {s δ : ℝ} (hs : 0 < s) (hδ : 0 < δ) (N : ℝ) :
-    Integrable (smoothEncodingFun s δ N) := by
+/-- For any transition weight `σ : ℝ → ℝ` with `0 < δ` and absolutely summable terms,
+`genSmoothEncodingFun σ δ N` is Lebesgue integrable on `ℝ`. -/
+theorem integrable_genSmoothEncodingFun {σ : ℝ → ℝ} {δ N : ℝ} (hδ : 0 < δ)
+    (hsum : Summable (fun n : ℕ ↦ |σ ((n + 1 : ℝ) - N) * coeff (n + 1)|)) :
+    Integrable (genSmoothEncodingFun σ δ N) := by
   let F : ℕ → ℝ → ℝ := fun n t ↦
-    sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t
+    σ ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t
   have hF_int : ∀ n : ℕ, Integrable (F n) := fun n ↦
     (integrable_gaussianBump hδ ((n + 1 : ℕ) : ℝ)).const_mul _
-  refine ⟨(contDiff_smoothEncodingFun hs δ N).continuous.aestronglyMeasurable, ?_⟩
+  refine ⟨(contDiff_genSmoothEncodingFun hsum).continuous.aestronglyMeasurable, ?_⟩
   rw [HasFiniteIntegral]
-  have hmono : ∫⁻ t : ℝ, ‖smoothEncodingFun s δ N t‖ₑ ≤ ∫⁻ t : ℝ, ∑' n : ℕ, ‖F n t‖ₑ :=
-    lintegral_mono (fun t ↦ by rw [smoothEncodingFun_def]; exact eNorm_tsum_le_tsum_eNorm)
+  have hmono : ∫⁻ t : ℝ, ‖genSmoothEncodingFun σ δ N t‖ₑ ≤ ∫⁻ t : ℝ, ∑' n : ℕ, ‖F n t‖ₑ :=
+    lintegral_mono (fun t ↦ by rw [genSmoothEncodingFun_def]; exact eNorm_tsum_le_tsum_eNorm)
   refine hmono.trans_lt ?_
   rw [lintegral_tsum (fun n ↦ (hF_int n).1.eNorm)]
   simp_rw [← ofReal_integral_norm_eq_lintegral_eNorm (hF_int _)]
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun n ↦ integral_nonneg (fun _ ↦ norm_nonneg _))
-    (summable_smoothEncodingFun_term_norm hs hδ N)]
+    (summable_genSmoothEncodingFun_term_norm hδ N hsum)]
   exact ENNReal.ofReal_lt_top
+
+/-- For `0 < s`, `0 < δ`, and `N : ℝ`, `smoothEncodingFun s δ N` is Lebesgue integrable on `ℝ`. -/
+theorem integrable_smoothEncodingFun {s δ : ℝ} (hs : 0 < s) (hδ : 0 < δ) (N : ℝ) :
+    Integrable (smoothEncodingFun s δ N) := by
+  have hfn : smoothEncodingFun s δ N = genSmoothEncodingFun (sigmoid s) δ N :=
+    funext (smoothEncodingFun_eq_gen s δ N)
+  rw [hfn]
+  exact integrable_genSmoothEncodingFun hδ (summable_sigmoid_mul_coeff hs N).abs
+
+/-- Exact series evaluation of the general smooth integral map for `0 < δ`:
+`genSmoothIntegralMap σ δ N = δ * √(2π) * ∑' n, σ ((n + 1 : ℝ) - N) * coeff (n + 1)`. -/
+theorem genSmoothIntegralMap_eq_tsum {σ : ℝ → ℝ} {δ N : ℝ} (hδ : 0 < δ)
+    (hsum : Summable (fun n : ℕ ↦ |σ ((n + 1 : ℝ) - N) * coeff (n + 1)|)) :
+    genSmoothIntegralMap σ δ N =
+      δ * √(2 * Real.pi) * ∑' n : ℕ, σ ((n + 1 : ℝ) - N) * coeff (n + 1) := by
+  let F : ℕ → ℝ → ℝ := fun n t ↦
+    σ ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t
+  have hF_int : ∀ n : ℕ, Integrable (F n) := fun n ↦
+    (integrable_gaussianBump hδ ((n + 1 : ℕ) : ℝ)).const_mul _
+  rw [genSmoothIntegralMap_def]
+  simp_rw [genSmoothEncodingFun_def]
+  rw [← MeasureTheory.integral_tsum_of_summable_integral_norm hF_int
+    (summable_genSmoothEncodingFun_term_norm hδ N hsum)]
+  have heval : (fun n : ℕ ↦ ∫ t : ℝ, F n t) =
+      fun n : ℕ ↦ (σ ((n + 1 : ℝ) - N) * coeff (n + 1)) * (δ * √(2 * Real.pi)) := by
+    ext n; dsimp [F]; rw [MeasureTheory.integral_const_mul, gaussianBump_integral hδ]
+  rw [heval, tsum_mul_right, mul_comm]
 
 /-- Exact series evaluation of the smooth integral map for `0 < s`, `0 < δ`, and `N : ℝ`:
 `smoothIntegralMap s δ N = δ * √(2π) * ∑' n, sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1)`. -/
 theorem smoothIntegralMap_eq_tsum {s δ : ℝ} (hs : 0 < s) (hδ : 0 < δ) (N : ℝ) :
     smoothIntegralMap s δ N =
       δ * √(2 * Real.pi) * ∑' n : ℕ, sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) := by
-  let F : ℕ → ℝ → ℝ := fun n t ↦
-    sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t
-  have hF_int : ∀ n : ℕ, Integrable (F n) := fun n ↦
-    (integrable_gaussianBump hδ ((n + 1 : ℕ) : ℝ)).const_mul _
-  rw [smoothIntegralMap_def]
-  simp_rw [smoothEncodingFun_def]
-  rw [← MeasureTheory.integral_tsum_of_summable_integral_norm hF_int
-    (summable_smoothEncodingFun_term_norm hs hδ N)]
-  have heval : (fun n : ℕ ↦ ∫ t : ℝ, F n t) =
-      fun n : ℕ ↦ (sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1)) * (δ * √(2 * Real.pi)) := by
-    ext n; dsimp [F]; rw [MeasureTheory.integral_const_mul, gaussianBump_integral hδ]
-  rw [heval, tsum_mul_right, mul_comm]
+  rw [smoothIntegralMap_eq_gen]
+  exact genSmoothIntegralMap_eq_tsum hδ (summable_sigmoid_mul_coeff hs N).abs
 
 /-! ### Global `C^∞` Smoothness with Respect to `N` -/
 
@@ -405,56 +444,34 @@ private lemma exists_bound_iteratedDeriv_sigmoid_one (k : ℕ) :
   rw [neg_one_mul] at hexp
   exact mul_le_mul_of_nonneg_left hexp hC0
 
-private lemma contDiff_tsum_sigmoid_mul {s : ℝ} (hs : 0 < s) {c : ℕ → ℝ} {B : ℝ}
-    (hc : ∀ n : ℕ, |c n| ≤ B) :
-    ContDiff ℝ ∞ (fun N : ℝ ↦ ∑' n : ℕ, sigmoid s ((n + 1 : ℝ) - N) * c n) := by
-  let g : ℕ → ℝ → ℝ := fun n N ↦ sigmoid s ((n + 1 : ℝ) - N) * c n
+private lemma contDiff_tsum_weight_mul {σ : ℝ → ℝ} (hσ : ContDiff ℝ ∞ σ)
+    (hσ_bound : ∀ (k : ℕ) (R : ℝ), ∃ u : ℕ → ℝ, Summable u ∧
+      ∀ n : ℕ, ∀ N ∈ Set.Ioo (-R) R, |iteratedDeriv k σ ((n + 1 : ℝ) - N)| ≤ u n)
+    {c : ℕ → ℝ} {B : ℝ} (hc : ∀ n : ℕ, |c n| ≤ B) :
+    ContDiff ℝ ∞ (fun N : ℝ ↦ ∑' n : ℕ, σ ((n + 1 : ℝ) - N) * c n) := by
+  let g : ℕ → ℝ → ℝ := fun n N ↦ σ ((n + 1 : ℝ) - N) * c n
   have hg_smooth : ∀ n : ℕ, ContDiff ℝ ∞ (g n) := fun n ↦
-    ((contDiff_sigmoid s).comp (contDiff_const.sub contDiff_id)).mul contDiff_const
-  choose C hC0 hCble using exists_bound_iteratedDeriv_sigmoid_one
+    (hσ.comp (contDiff_const.sub contDiff_id)).mul contDiff_const
   refine contDiff_iff_contDiffAt.mpr (fun N₀ ↦ ?_)
   set R : ℝ := |N₀| + 1
   set U : Set ℝ := Set.Ioo (-R) R
   have h0U : (0 : ℝ) ∈ U := ⟨by linarith [abs_nonneg N₀], by positivity⟩
   have hN₀U : N₀ ∈ U := ⟨by linarith [neg_le_abs N₀], by linarith [le_abs_self N₀]⟩
-  let u : ℕ → ℕ → ℝ := fun k n ↦
-    (s ^ k * C k * Real.exp (s * R) * max B 0 * Real.exp (-s)) * (Real.exp (-s)) ^ n
-  have hu_sum : ∀ k : ℕ, Summable (u k) := fun k ↦ (summable_exp_neg_mul hs).mul_left _
+  choose u₀ hu₀_sum hu₀_le using fun k ↦ hσ_bound k R
+  let u : ℕ → ℕ → ℝ := fun k n ↦ u₀ k n * max B 0
+  have hu_sum : ∀ k : ℕ, Summable (u k) := fun k ↦ (hu₀_sum k).mul_right _
   have hbound : ∀ (k n : ℕ) (N : ℝ), N ∈ U → ‖iteratedDeriv k (g n) N‖ ≤ u k n := by
     intro k n N hNU
-    have hg_eq : g n = fun y : ℝ ↦
-        (fun z : ℝ ↦ sigmoid 1 (s * (n + 1 : ℝ) - z)) (s * y) * c n := by
-      ext y
-      simp only [g, sigmoid_def]
-      rw [show s * ((n + 1 : ℝ) - y) = 1 * (s * (n + 1 : ℝ) - s * y) by ring]
-    have hψ_smooth : ContDiff ℝ k (fun z : ℝ ↦ sigmoid 1 (s * (n + 1 : ℝ) - z)) :=
-      ((contDiff_sigmoid 1).of_le (WithTop.coe_le_coe.mpr le_top)).comp
-        (contDiff_const.sub contDiff_id)
     have hderiv : iteratedDeriv k (g n) N =
-        s ^ k * (-1 : ℝ) ^ k * iteratedDeriv k (sigmoid 1) (s * ((n + 1 : ℝ) - N)) * c n := by
-      rw [hg_eq, iteratedDeriv_mul_const_field, iteratedDeriv_comp_const_mul hψ_smooth s,
-        iteratedDeriv_comp_const_sub]
-      simp only [smul_eq_mul]
-      rw [show s * (n + 1 : ℝ) - s * N = s * ((n + 1 : ℝ) - N) by ring]
-      ring
-    rw [Real.norm_eq_abs, hderiv, abs_mul, abs_mul, abs_mul, abs_pow, abs_pow, abs_neg, abs_one,
-      one_pow, mul_one, abs_of_pos hs]
-    have hexp_le : Real.exp (-(s * ((n + 1 : ℝ) - N))) ≤
-        Real.exp (s * R) * Real.exp (-s) * (Real.exp (-s)) ^ n := by
-      have hle : -(s * ((n + 1 : ℝ) - N)) ≤ s * R + (-s) + (n : ℝ) * (-s) := by
-        linarith [mul_le_mul_of_nonneg_left hNU.2.le hs.le]
-      refine (Real.exp_le_exp.mpr hle).trans_eq ?_
-      rw [Real.exp_add, Real.exp_add, Real.exp_nat_mul]
-    have hc_le : |c n| ≤ max B 0 := (hc n).trans (le_max_left _ _)
-    have hCk : 0 ≤ C k := hC0 k
-    calc
-      s ^ k * |iteratedDeriv k (sigmoid 1) (s * ((n + 1 : ℝ) - N))| * |c n|
-          ≤ s ^ k * (C k * Real.exp (-(s * ((n + 1 : ℝ) - N)))) * max B 0 := by
-        gcongr
-        exact hCble k _
-      _ ≤ s ^ k * (C k * (Real.exp (s * R) * Real.exp (-s) * (Real.exp (-s)) ^ n)) * max B 0 := by
-        gcongr
-      _ = u k n := by dsimp [u]; ring
+        (-1 : ℝ) ^ k * iteratedDeriv k σ ((n + 1 : ℝ) - N) * c n := by
+      have hfun : g n = fun y : ℝ ↦ σ ((n + 1 : ℝ) - y) * c n := rfl
+      rw [hfun, iteratedDeriv_mul_const_field]
+      change iteratedDeriv k (fun y : ℝ ↦ σ ((n + 1 : ℝ) - y)) N * c n = _
+      rw [iteratedDeriv_comp_const_sub]
+      simp [smul_eq_mul]
+    rw [Real.norm_eq_abs, hderiv, abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
+    exact mul_le_mul (hu₀_le k n N hNU) ((hc n).trans (le_max_left _ _))
+      (abs_nonneg _) ((abs_nonneg _).trans (hu₀_le k n N hNU))
   have hhasDeriv : ∀ (k : ℕ) (N : ℝ), N ∈ U →
       HasDerivAt (fun y : ℝ ↦ ∑' n : ℕ, iteratedDeriv k (g n) y)
         (∑' n : ℕ, iteratedDeriv (k + 1) (g n) N) N := by
@@ -485,32 +502,113 @@ private lemma contDiff_tsum_sigmoid_mul {s : ℝ} (hs : 0 < s) {c : ℕ → ℝ}
         (fun z hz ↦ hiter k hz) (hiter k hy)
   exact hcont_on.contDiffAt (isOpen_Ioo.mem_nhds hN₀U)
 
+/-- Helper showing that `sigmoid s` (`0 < s`) satisfies the local uniform summable derivative
+envelope on every bounded interval `(-R, R)`. -/
+private lemma sigmoid_deriv_bound {s : ℝ} (hs : 0 < s) (k : ℕ) (R : ℝ) :
+    ∃ u : ℕ → ℝ, Summable u ∧
+      ∀ n : ℕ, ∀ N ∈ Set.Ioo (-R) R, |iteratedDeriv k (sigmoid s) ((n + 1 : ℝ) - N)| ≤ u n := by
+  obtain ⟨C, hC0, hCble⟩ := exists_bound_iteratedDeriv_sigmoid_one k
+  refine ⟨fun n ↦ (s ^ k * C * Real.exp (s * R) * Real.exp (-s)) * (Real.exp (-s)) ^ n,
+    (summable_exp_neg_mul hs).mul_left _, fun n N hNU ↦ ?_⟩
+  have hsig_eq : sigmoid s = fun z : ℝ ↦ sigmoid 1 (s * z) := by
+    ext z; simp [sigmoid_def]
+  have hsig1 : ContDiff ℝ k (sigmoid 1) :=
+    (contDiff_sigmoid 1).of_le (WithTop.coe_le_coe.mpr le_top)
+  rw [hsig_eq, iteratedDeriv_comp_const_mul hsig1 s, abs_mul, abs_pow, abs_of_pos hs]
+  have hexp_le : Real.exp (-(s * ((n + 1 : ℝ) - N))) ≤
+      Real.exp (s * R) * Real.exp (-s) * (Real.exp (-s)) ^ n := by
+    have hle : -(s * ((n + 1 : ℝ) - N)) ≤ s * R + (-s) + (n : ℝ) * (-s) := by
+      linarith [mul_le_mul_of_nonneg_left hNU.2.le hs.le]
+    refine (Real.exp_le_exp.mpr hle).trans_eq ?_
+    rw [Real.exp_add, Real.exp_add, Real.exp_nat_mul]
+  calc
+    s ^ k * |iteratedDeriv k (sigmoid 1) (s * ((n + 1 : ℝ) - N))|
+        ≤ s ^ k * (C * Real.exp (-(s * ((n + 1 : ℝ) - N)))) :=
+      mul_le_mul_of_nonneg_left (hCble _) (by positivity)
+    _ ≤ s ^ k * (C * (Real.exp (s * R) * Real.exp (-s) * (Real.exp (-s)) ^ n)) := by gcongr
+    _ = (s ^ k * C * Real.exp (s * R) * Real.exp (-s)) * (Real.exp (-s)) ^ n := by ring
+
+/-- Any `C^∞` transition function satisfying exponential tail bounds on all iterated derivatives
+satisfies the local uniform summable derivative envelope. -/
+theorem genSmooth_deriv_bound_of_exp_decay {σ : ℝ → ℝ} {α : ℝ} (hα : 0 < α)
+    (hdecay : ∀ k : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, |iteratedDeriv k σ x| ≤ C * Real.exp (-α * x))
+    (k : ℕ) (R : ℝ) :
+    ∃ u : ℕ → ℝ, Summable u ∧
+      ∀ n : ℕ, ∀ N ∈ Set.Ioo (-R) R, |iteratedDeriv k σ ((n + 1 : ℝ) - N)| ≤ u n := by
+  obtain ⟨C, hC0, hCle⟩ := hdecay k
+  refine ⟨fun n ↦ (C * Real.exp (α * R) * Real.exp (-α)) * (Real.exp (-α)) ^ n,
+    (summable_exp_neg_mul hα).mul_left _, fun n N hNU ↦ ?_⟩
+  have hle : -α * ((n + 1 : ℝ) - N) ≤ α * R + (-α) + (n : ℝ) * (-α) := by
+    linarith [mul_le_mul_of_nonneg_left hNU.2.le hα.le]
+  refine (hCle _).trans ?_
+  calc
+    C * Real.exp (-α * ((n + 1 : ℝ) - N))
+        ≤ C * (Real.exp (α * R) * Real.exp (-α) * (Real.exp (-α)) ^ n) := by
+      refine mul_le_mul_of_nonneg_left ((Real.exp_le_exp.mpr hle).trans_eq ?_) hC0
+      rw [Real.exp_add, Real.exp_add, Real.exp_nat_mul]
+    _ = (C * Real.exp (α * R) * Real.exp (-α)) * (Real.exp (-α)) ^ n := by ring
+
+/-- For any `C^∞` transition weight `σ` satisfying the local uniform summable derivative envelope,
+`N ↦ genSmoothEncodingFun σ δ N t` is globally `C^∞` on `ℝ`. -/
+theorem contDiff_genSmoothEncodingFun_param {σ : ℝ → ℝ} (hσ : ContDiff ℝ ∞ σ)
+    (hbound : ∀ (k : ℕ) (R : ℝ), ∃ u : ℕ → ℝ, Summable u ∧
+      ∀ n : ℕ, ∀ N ∈ Set.Ioo (-R) R, |iteratedDeriv k σ ((n + 1 : ℝ) - N)| ≤ u n)
+    (δ t : ℝ) :
+    ContDiff ℝ ∞ (fun N : ℝ ↦ genSmoothEncodingFun σ δ N t) := by
+  have hfn : (fun N : ℝ ↦ genSmoothEncodingFun σ δ N t) =
+      fun N : ℝ ↦ ∑' n : ℕ,
+        σ ((n + 1 : ℝ) - N) * (coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t) := by
+    ext N
+    rw [genSmoothEncodingFun_def]
+    simp_rw [mul_assoc]
+  rw [hfn]
+  refine contDiff_tsum_weight_mul hσ hbound (B := 2) (fun n ↦ ?_)
+  rw [abs_mul, abs_of_pos (gaussianBump_pos _ _ _)]
+  exact (mul_le_of_le_one_right (abs_nonneg _) (gaussianBump_le_one _ _ _)).trans
+    (abs_coeff_succ_le_two n)
+
+/-- For any `C^∞` transition weight `σ` satisfying the local uniform summable derivative envelope
+and `0 < δ`, `N ↦ genSmoothIntegralMap σ δ N` is globally `C^∞` on `ℝ`. -/
+theorem contDiff_genSmoothIntegralMap {σ : ℝ → ℝ} (hσ : ContDiff ℝ ∞ σ)
+    (hbound : ∀ (k : ℕ) (R : ℝ), ∃ u : ℕ → ℝ, Summable u ∧
+      ∀ n : ℕ, ∀ N ∈ Set.Ioo (-R) R, |iteratedDeriv k σ ((n + 1 : ℝ) - N)| ≤ u n)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ContDiff ℝ ∞ (genSmoothIntegralMap σ δ) := by
+  have hsum : ∀ N : ℝ, Summable (fun n : ℕ ↦ |σ ((n + 1 : ℝ) - N) * coeff (n + 1)|) := by
+    intro N
+    obtain ⟨u, husum, hule⟩ := hbound 0 (|N| + 1)
+    have hmem : N ∈ Set.Ioo (-(|N| + 1)) (|N| + 1) :=
+      ⟨by linarith [neg_le_abs N], by linarith [le_abs_self N]⟩
+    refine Summable.of_nonneg_of_le (fun _ ↦ abs_nonneg _) (fun n ↦ ?_) (husum.mul_right 2)
+    rw [abs_mul]
+    have h0 := hule n N hmem
+    rw [iteratedDeriv_zero] at h0
+    exact mul_le_mul h0 (abs_coeff_succ_le_two n) (abs_nonneg _)
+      ((abs_nonneg _).trans h0)
+  have hfn : genSmoothIntegralMap σ δ =
+      fun N : ℝ ↦ (δ * √(2 * Real.pi)) * ∑' n : ℕ, σ ((n + 1 : ℝ) - N) * coeff (n + 1) := by
+    ext N
+    exact genSmoothIntegralMap_eq_tsum hδ (hsum N)
+  rw [hfn]
+  exact contDiff_const.mul (contDiff_tsum_weight_mul hσ hbound (B := 2) abs_coeff_succ_le_two)
+
 /-- For `0 < s` and any `δ, t : ℝ`, `N ↦ smoothEncodingFun s δ N t` is `C^∞` on `ℝ`. -/
 theorem contDiff_smoothEncodingFun_param {s : ℝ} (hs : 0 < s) (δ t : ℝ) :
     ContDiff ℝ ∞ (fun N : ℝ ↦ smoothEncodingFun s δ N t) := by
   have hfn : (fun N : ℝ ↦ smoothEncodingFun s δ N t) =
-      fun N : ℝ ↦ ∑' n : ℕ,
-        sigmoid s ((n + 1 : ℝ) - N) * (coeff (n + 1) * gaussianBump δ ((n + 1 : ℕ) : ℝ) t) := by
-    ext N
-    rw [smoothEncodingFun_def]
-    simp_rw [mul_assoc]
+      fun N : ℝ ↦ genSmoothEncodingFun (sigmoid s) δ N t := by
+    ext N; exact smoothEncodingFun_eq_gen s δ N t
   rw [hfn]
-  refine contDiff_tsum_sigmoid_mul hs (B := 2) (fun n ↦ ?_)
-  rw [abs_mul, abs_of_pos (gaussianBump_pos _ _ _)]
-  exact (mul_le_of_le_one_right (abs_nonneg _) (gaussianBump_le_one _ _ _)).trans
-    (abs_coeff_succ_le_two n)
+  exact contDiff_genSmoothEncodingFun_param (contDiff_sigmoid s) (sigmoid_deriv_bound hs) δ t
 
 /-- For `0 < s` and `0 < δ`, the smooth integral map `N ↦ smoothIntegralMap s δ N` is globally
 `C^∞` on `ℝ`. -/
 theorem contDiff_smoothIntegralMap {s δ : ℝ} (hs : 0 < s) (hδ : 0 < δ) :
     ContDiff ℝ ∞ (smoothIntegralMap s δ) := by
-  have hfn : smoothIntegralMap s δ =
-      fun N : ℝ ↦ (δ * √(2 * Real.pi)) *
-        ∑' n : ℕ, sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) := by
-    ext N
-    exact smoothIntegralMap_eq_tsum hs hδ N
+  have hfn : smoothIntegralMap s δ = genSmoothIntegralMap (sigmoid s) δ :=
+    funext (smoothIntegralMap_eq_gen s δ)
   rw [hfn]
-  exact contDiff_const.mul (contDiff_tsum_sigmoid_mul hs (B := 2) abs_coeff_succ_le_two)
+  exact contDiff_genSmoothIntegralMap (contDiff_sigmoid s) (sigmoid_deriv_bound hs) hδ
 
 /-! ### Asymptotic Vanishing as `N → ∞` -/
 
@@ -540,39 +638,43 @@ private lemma abs_partialSum_le_one (n : ℕ) : |partialSum n| ≤ 1 := by
       linarith
     exact (div_le_div₀ (by positivity) hnum (by positivity) hden).trans (by norm_num)
 
-/-- For `0 < s` and `0 < δ`, the smooth integral map vanishes at infinity:
-`smoothIntegralMap s δ N → 0` as `N → ∞`. -/
-theorem tendsto_smoothIntegralMap_atTop_zero {s δ : ℝ} (hs : 0 < s) (hδ : 0 < δ) :
-    Tendsto (smoothIntegralMap s δ) atTop (𝓝 0) := by
-  have heq : smoothIntegralMap s δ =
-      fun N : ℝ ↦ (δ * √(2 * Real.pi)) *
-        ∑' n : ℕ, sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1) := by
+/-- For any antitone transition weight `σ : ℝ → ℝ` with `σ(x) → 0` as `x → ∞`, `σ(x) → 1` as
+`x → -∞`, absolutely summable terms, and `0 < δ`, `genSmoothIntegralMap σ δ N → 0` as `N → ∞`. -/
+theorem tendsto_genSmoothIntegralMap_atTop_zero {σ : ℝ → ℝ}
+    (hanti : Antitone σ) (htop : Tendsto σ atTop (𝓝 0)) (hbot : Tendsto σ atBot (𝓝 1))
+    (hsum_abs : ∀ N : ℝ, Summable (fun n : ℕ ↦ |σ ((n + 1 : ℝ) - N) * coeff (n + 1)|))
+    {δ : ℝ} (hδ : 0 < δ) :
+    Tendsto (genSmoothIntegralMap σ δ) atTop (𝓝 0) := by
+  have hσ_nonneg : ∀ x : ℝ, 0 ≤ σ x := fun x ↦
+    le_of_tendsto htop ((eventually_ge_atTop x).mono fun _ hy ↦ hanti hy)
+  have hσ_le_one : ∀ x : ℝ, σ x ≤ 1 := fun x ↦
+    ge_of_tendsto hbot ((eventually_le_atBot x).mono fun _ hy ↦ hanti hy)
+  have heq : genSmoothIntegralMap σ δ =
+      fun N : ℝ ↦ (δ * √(2 * Real.pi)) * ∑' n : ℕ, σ ((n + 1 : ℝ) - N) * coeff (n + 1) := by
     ext N
-    exact smoothIntegralMap_eq_tsum hs hδ N
+    exact genSmoothIntegralMap_eq_tsum hδ (hsum_abs N)
   rw [heq]
   suffices hsum :
-      Tendsto (fun N : ℝ ↦ ∑' n : ℕ, sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1))
-        atTop (𝓝 0) by
+      Tendsto (fun N : ℝ ↦ ∑' n : ℕ, σ ((n + 1 : ℝ) - N) * coeff (n + 1)) atTop (𝓝 0) by
     simpa using hsum.const_mul (δ * √(2 * Real.pi))
   rw [Metric.tendsto_atTop]
   intro ε hε
   obtain ⟨K, hK⟩ := Metric.tendsto_atTop.mp tendsto_partialSum_zero (ε / 2) (half_pos hε)
   have hpoint : ∀ N : ℝ,
-      |∑' n : ℕ, sigmoid s ((n + 1 : ℝ) - N) * coeff (n + 1)| ≤
-        (1 - sigmoid s ((K + 1 : ℝ) - N)) + ε / 2 := by
+      |∑' n : ℕ, σ ((n + 1 : ℝ) - N) * coeff (n + 1)| ≤ (1 - σ ((K + 1 : ℝ) - N)) + ε / 2 := by
     intro N
-    let w : ℕ → ℝ := fun n ↦ sigmoid s ((n + 1 : ℝ) - N)
+    let w : ℕ → ℝ := fun n ↦ σ ((n + 1 : ℝ) - N)
     have hw_anti : ∀ n : ℕ, 0 ≤ w n - w (n + 1) := fun n ↦
-      sub_nonneg.mpr (sigmoid_antitone hs (by push_cast; linarith))
+      sub_nonneg.mpr (hanti (by push_cast; linarith))
     have hbound_m : ∀ m : ℕ, K ≤ m →
         |∑ n ∈ Finset.range (m + 1), w n * coeff (n + 1)| ≤ w m + (1 - w K) + ε / 2 := by
       intro m hm
       rw [sum_range_succ_mul_coeff_by_parts w m, ← Finset.sum_range_add_sum_Ico _ hm]
       have h1 : |w m * partialSum (m + 1)| ≤ w m := by
-        rw [abs_mul, abs_of_pos (sigmoid_pos _ _)]
-        exact mul_le_of_le_one_right (sigmoid_pos _ _).le (abs_partialSum_le_one (m + 1))
+        rw [abs_mul, abs_of_nonneg (hσ_nonneg _)]
+        exact mul_le_of_le_one_right (hσ_nonneg _) (abs_partialSum_le_one (m + 1))
       have h2 : |∑ n ∈ Finset.range K, (w n - w (n + 1)) * partialSum (n + 1)| ≤ 1 - w K := by
-        have hw0 : w 0 ≤ 1 := by simpa [w] using (sigmoid_lt_one s ((0 + 1 : ℝ) - N)).le
+        have hw0 : w 0 ≤ 1 := hσ_le_one _
         calc
           |∑ n ∈ Finset.range K, (w n - w (n + 1)) * partialSum (n + 1)|
               ≤ ∑ n ∈ Finset.range K, |(w n - w (n + 1)) * partialSum (n + 1)| :=
@@ -600,7 +702,7 @@ theorem tendsto_smoothIntegralMap_atTop_zero {s δ : ℝ} (hs : 0 < s) (hδ : 0 
               exact mul_le_mul_of_nonneg_left hS (hw_anti n))
           _ = (w K - w m) * (ε / 2) := by rw [← Finset.sum_mul, hsum_Ico]
           _ ≤ 1 * (ε / 2) := mul_le_mul_of_nonneg_right
-            (by linarith [sigmoid_lt_one s ((K + 1 : ℝ) - N), sigmoid_pos s ((m + 1 : ℝ) - N)])
+            (by linarith [hσ_le_one ((K + 1 : ℝ) - N), hσ_nonneg ((m + 1 : ℝ) - N)])
             (half_pos hε).le
           _ = ε / 2 := one_mul _
       have htri := abs_add_le (w m * partialSum (m + 1))
@@ -612,25 +714,34 @@ theorem tendsto_smoothIntegralMap_atTop_zero {s δ : ℝ} (hs : 0 < s) (hδ : 0 
       linarith
     have hlhs : Tendsto (fun m : ℕ ↦ |∑ n ∈ Finset.range (m + 1), w n * coeff (n + 1)|)
         atTop (𝓝 |∑' n : ℕ, w n * coeff (n + 1)|) :=
-      ((summable_sigmoid_mul_coeff hs N).hasSum.tendsto_sum_nat.comp
-        (tendsto_add_atTop_nat 1)).abs
-    have hw_lim : Tendsto w atTop (𝓝 0) := (tendsto_sigmoid_atTop hs).comp
+      (((hsum_abs N).of_abs).hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)).abs
+    have hw_lim : Tendsto w atTop (𝓝 0) := htop.comp
       ((tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds).atTop_add tendsto_const_nhds)
     have hrhs : Tendsto (fun m : ℕ ↦ w m + (1 - w K) + ε / 2) atTop
         (𝓝 (0 + (1 - w K) + ε / 2)) :=
       (hw_lim.add_const (1 - w K)).add_const (ε / 2)
     simpa [w] using le_of_tendsto_of_tendsto hlhs hrhs (eventually_atTop.mpr ⟨K, hbound_m⟩)
-  have hsig_bot : Tendsto (fun N : ℝ ↦ 1 - sigmoid s ((K + 1 : ℝ) - N)) atTop (𝓝 0) := by
+  have hsig_bot : Tendsto (fun N : ℝ ↦ 1 - σ ((K + 1 : ℝ) - N)) atTop (𝓝 0) := by
     have harg : Tendsto (fun N : ℝ ↦ (K + 1 : ℝ) - N) atTop atBot :=
       Filter.tendsto_atBot.mpr (fun b ↦ (eventually_ge_atTop ((K + 1 : ℝ) - b)).mono
         (fun _ h ↦ by linarith))
-    have hsub := (tendsto_const_nhds (x := (1 : ℝ))).sub ((tendsto_sigmoid_atBot hs).comp harg)
+    have hsub := (tendsto_const_nhds (x := (1 : ℝ))).sub (hbot.comp harg)
     simpa only [sub_self, Function.comp_apply] using hsub
   obtain ⟨N₀, hN₀⟩ := Metric.tendsto_atTop.mp hsig_bot (ε / 2) (half_pos hε)
   refine ⟨N₀, fun N hN ↦ ?_⟩
-  have hdiff : 1 - sigmoid s ((K + 1 : ℝ) - N) < ε / 2 := by
+  have hdiff : 1 - σ ((K + 1 : ℝ) - N) < ε / 2 := by
     simpa [Real.dist_eq] using (le_abs_self _).trans_lt (hN₀ N hN)
   rw [dist_zero_right, Real.norm_eq_abs]
   linarith [hpoint N]
+
+/-- For `0 < s` and `0 < δ`, the smooth integral map vanishes at infinity:
+`smoothIntegralMap s δ N → 0` as `N → ∞`. -/
+theorem tendsto_smoothIntegralMap_atTop_zero {s δ : ℝ} (hs : 0 < s) (hδ : 0 < δ) :
+    Tendsto (smoothIntegralMap s δ) atTop (𝓝 0) := by
+  have hfn : smoothIntegralMap s δ = genSmoothIntegralMap (sigmoid s) δ :=
+    funext (smoothIntegralMap_eq_gen s δ)
+  rw [hfn]
+  exact tendsto_genSmoothIntegralMap_atTop_zero (sigmoid_antitone hs) (tendsto_sigmoid_atTop hs)
+    (tendsto_sigmoid_atBot hs) (fun N ↦ (summable_sigmoid_mul_coeff hs N).abs) hδ
 
 end Papers.arxiv_2505_02259

@@ -11,7 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2506_20308.Assumptions
+public import Papers.arxiv_2506_20308.DiffusionSDE
+public import Papers.arxiv_2506_20308.SpaceTimeRegularity
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Papers.arxiv_2506_20308.SpaceTimeIto
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -21,6 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.Distributions.Gaussian.Real
+import TauCeti.MeasureTheory.Measure.NNReal
 
 /-!
 # Error Propagation, Fokker-Planck Adjoint, and Martingale/FBSDE Links (`arXiv:2506.20308v1`)
@@ -30,7 +34,8 @@ the linearized error PDE, `L^2(ℝ^d)` integration-by-parts duality between the 
 operator `\mathcal{L}` and its Fokker-Planck formal adjoint `\mathcal{L}^*`, the weighted error
 ODE and adjoint error representation at `(0, x₀)`, and exact equivalences between the random
 difference formulation, discretized martingale conditions, and the implicit Euler scheme for
-forward-backward stochastic differential equations (FBSDEs).
+forward-backward stochastic differential equations (FBSDEs), together with the continuous-time
+Itô martingale property and counterexample for the literal sign in Eq. (33).
 
 ## Main declarations
 
@@ -45,10 +50,13 @@ forward-backward stochastic differential equations (FBSDEs).
   `fokker_planck_error_repr`, `fokker_planck_error_repr_nonvacuity`: weighted error ODE,
   Fokker-Planck adjoint error representation at `(0, x₀)`, and its concrete 1D heat-kernel joint
   non-vacuity witness.
-- `Papers.arxiv_2506_20308.martingaleProcess`, `martingale_increment_integral_eq`,
-  `mul_integral_rdmResidual_eq`, `integral_rdmResidual_eq_zero_iff_eulerFBSDE`: martingale
-  process, conditional increment identity, and equivalences with discretized martingale and
-  implicit Euler FBSDE equations.
+- `Papers.arxiv_2506_20308.martingaleProcess`, `literalMartingaleProcess`,
+  `martingale_increment_integral_eq`, `martingaleProcess_sub_eq_multiLocalItoIntegral`,
+  `martingaleProcess_martingale_of_memLp`, `not_martingale_literalMartingaleProcess`,
+  `mul_integral_rdmResidual_eq`, `integral_rdmResidual_eq_zero_iff_eulerFBSDE`: repaired
+  martingale process, conditional increment identity, continuous-time martingale property via Itô's
+  formula, counterexample to the literal `+ \int_0^t f` sign, and equivalences with discretized
+  martingale and implicit Euler FBSDE equations.
 
 ## Source correspondence
 
@@ -61,14 +69,19 @@ forward-backward stochastic differential equations (FBSDEs).
 
 ## Formalization Notes
 
-None.
+In `manuscript_r1.tex:604-612`, `(eq_defMt)` and `(eq_mart_cond2)` write
+`\mathcal{M}_t := v(t, X_t) + \int_0^t f(s, X_s, v(s, X_s)) \, ds`, which has the opposite sign
+on `f` relative to `(eq_pde)` (`\mathcal{D} v = f`), `(eq_bsde)`, `(eq0_mart_cond3)` (`- h f`), and
+`(eq_EulerFBSDE)`. `martingaleProcess` and `martingale_increment_integral_eq` use the repaired
+`- \int f` sign, while `literalMartingaleProcess` and `not_martingale_literalMartingaleProcess`
+preserve and refute the literal `+ \int f` formula; see `README.md#formalization-notes`.
 -/
 
 public section
 
 namespace Papers.arxiv_2506_20308
 
-open MeasureTheory ProbabilityTheory Filter
+open MeasureTheory ProbabilityTheory Filter TauCeti TauCeti.Probability
 open scoped Topology Interval NNReal ENNReal Matrix.Norms.Frobenius
 
 /-! ### Section 2.4: Linearized Error Equation and Fokker-Planck Adjoint Representation -/
@@ -81,7 +94,7 @@ private lemma contDiff_spatialPartial {d n : ℕ} {G : EuclideanSpace ℝ (Fin d
   exact (hG.fderiv_right (m := n) (by norm_cast)).clm_apply contDiff_const
 
 /-- Linearized spatial convection-diffusion operator `\mathcal{L}` frozen at `v`
-(`\eqref{eq_decompD}`). -/
+(Eq. (23)). -/
 noncomputable def linearizedSpatialOp {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -110,7 +123,7 @@ theorem linearizedSpatialOp_apply {d q : ℕ}
         (1 / 2 : ℝ) *
           Matrix.trace (σ t x (v t x) * (σ t x (v t x)).transpose * hessianX w t x) := by rfl
 
-/-- Approximation error `\epsilon(t, x) = \hat{v}(t, x) - v(t, x)` from `\eqref{eq_def_rtx}`. -/
+/-- Approximation error `\epsilon(t, x) = \hat{v}(t, x) - v(t, x)` from Eq. (22). -/
 def approxError {d : ℕ} (v vHat : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
     (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   vHat t x - v t x
@@ -124,7 +137,7 @@ theorem approxError_apply {d : ℕ} (v vHat : ℝ → EuclideanSpace ℝ (Fin d)
     approxError v vHat t x = vHat t x - v t x := by rfl
 
 /-- Linearized residual `\hat{r}(t, x) = (\partial_t + \mathcal{L})\hat{v}(t, x) - f(t, x, v(t, x))`
-from `\eqref{eq_def_rtx}`. -/
+from Eq. (22). -/
 noncomputable def linearizedResidual {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -152,7 +165,7 @@ theorem linearizedResidual_apply {d q : ℕ}
       partialT vHat t x + linearizedSpatialOp μ σ v vHat t x - f t x (v t x) := by rfl
 
 /-- Exact error equation `(\partial_t + \mathcal{L}) \epsilon(t, x) = \hat{r}(t, x)` from
-`\eqref{eq_error_eq}`. -/
+Eq. (24). -/
 theorem error_pde_eq {d q : ℕ}
     {μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ}
@@ -189,8 +202,8 @@ theorem error_pde_eq {d q : ℕ}
     inner_sub_right, mul_sub, Matrix.trace_sub]
   linarith
 
-/-- Fokker-Planck formal `L^2(ℝ^d)` adjoint operator `\mathcal{L}^* p(t, x)` from `\eqref{eq_Ladj}`
-and `\eqref{eq_adjpde}`. -/
+/-- Fokker-Planck formal `L^2(ℝ^d)` adjoint operator `\mathcal{L}^* p(t, x)` from Eq. (26)
+and Eq. (28). -/
 noncomputable def fokkerPlanckAdjointOp {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -280,7 +293,7 @@ private lemma spatialPartial_ibp_volume {d : ℕ} {w u : EuclideanSpace ℝ (Fin
   simpa [Pi.mul_def, Function.comp_def, mul_comm] using hibp
 
 /-- Spatial smoothness and `L^1(ℝ^d)` decay ensuring `L^2` integration-by-parts duality between
-`\mathcal{L}` and `\mathcal{L}^*` at time `t` (`\eqref{eq_Ladj}`). -/
+`\mathcal{L}` and `\mathcal{L}^*` at time `t` (Eq. (26)). -/
 structure AdjointSpatialIntegrable {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -316,7 +329,7 @@ structure AdjointSpatialIntegrable {d q : ℕ}
     (fun y ↦ (σ t y (v t y) * (σ t y (v t y)).transpose) i j * p t y)) x)
 
 /-- Integration-by-parts duality `\int (\mathcal{L} \epsilon) p \, dx = \int \epsilon
-(\mathcal{L}^* p) \, dx` (`\eqref{eq_Ladj}`). -/
+(\mathcal{L}^* p) \, dx` (Eq. (26)). -/
 theorem integral_linearizedSpatialOp_mul_eq_adjoint {d q : ℕ}
     {μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ}
@@ -385,7 +398,7 @@ theorem integral_linearizedSpatialOp_mul_eq_adjoint {d q : ℕ}
         (h.int_a3 ij.1 ij.2) (h.int_a2 ij.1 ij.2) (h.int_a4 ij.1 ij.2), neg_neg]
 
 /-- Local time-space regularity and dominated-derivative conditions at time `t` for differentiating
-`\int \epsilon(t, x) p(t, x) \, dx` under the integral sign (`\eqref{eq_dt_vp}`). -/
+`\int \epsilon(t, x) p(t, x) \, dx` under the integral sign (Eq. (25)). -/
 structure WeightedErrorRegularAt {d q : ℕ}
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
     (σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ)
@@ -414,8 +427,8 @@ structure WeightedErrorRegularAt {d q : ℕ}
       |partialT (approxError v vHat) s x * p s x + approxError v vHat s x * partialT p s x| ≤ B x)
 
 /-- Weighted error ODE `\partial_t \int \epsilon p \, dx = \int \hat{r} p \, dx +
-\int \epsilon (\partial_t p - \mathcal{L}^* p) \, dx` (`\eqref{eq_dt_vp}`,
-`\eqref{eq_error_eq_lin}`). -/
+\int \epsilon (\partial_t p - \mathcal{L}^* p) \, dx` (Eq. (25),
+Eq. (27)). -/
 theorem hasDerivAt_weighted_approxError {d q : ℕ}
     {μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ}
@@ -508,8 +521,8 @@ theorem hasDerivAt_weighted_approxError {d q : ℕ}
     ring
   rwa [hdt_eq] at hdom
 
-/-- Fokker-Planck adjoint error representation at `(0, x₀)` (`\eqref{eq_adjpde}`,
-`\eqref{eq_v0x0}`). -/
+/-- Fokker-Planck adjoint error representation at `(0, x₀)` (Eq. (28),
+Eq. (29)). -/
 theorem fokker_planck_error_repr {d q : ℕ}
     {μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ}
@@ -972,21 +985,23 @@ end ErrorPropagation
 
 section MartingaleAndFBSDE
 
-/-- Associated martingale process `\mathcal{M}_t(\omega) = v(t, X_t(\omega)) +
-\int_0^t f(s, X_s(\omega), v(s, X_s(\omega))) \, ds` from `\eqref{eq_defMt}`. -/
+/-- Associated martingale process `\mathcal{M}_t(\omega) = v(t, X_t(\omega)) -
+\int_0^t f(s, X_s(\omega), v(s, X_s(\omega))) \, ds` for the PDE `\mathcal{D} v = f`
+(Eq. (1)), repairing the `+ \int_0^t f` sign typo in Eq. (33) so it matches
+Eq. (37) and Eq. (39). -/
 noncomputable def martingaleProcess {Ω : Type*} {d : ℕ}
     (f : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
     (X : ℝ → Ω → EuclideanSpace ℝ (Fin d))
     (t : ℝ) (ω : Ω) : ℝ :=
-  v t (X t ω) + ∫ s in (0 : ℝ)..t, f s (X s ω) (v s (X s ω))
+  v t (X t ω) - ∫ s in (0 : ℝ)..t, f s (X s ω) (v s (X s ω))
 
 theorem martingaleProcess_def {Ω : Type*} {d : ℕ}
     (f : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
     (v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
     (X : ℝ → Ω → EuclideanSpace ℝ (Fin d)) :
     martingaleProcess f v X =
-      fun t ω ↦ v t (X t ω) + ∫ s in (0 : ℝ)..t, f s (X s ω) (v s (X s ω)) := by rfl
+      fun t ω ↦ v t (X t ω) - ∫ s in (0 : ℝ)..t, f s (X s ω) (v s (X s ω)) := by rfl
 
 @[simp, grind =]
 theorem martingaleProcess_apply {Ω : Type*} {d : ℕ}
@@ -994,10 +1009,37 @@ theorem martingaleProcess_apply {Ω : Type*} {d : ℕ}
     (v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
     (X : ℝ → Ω → EuclideanSpace ℝ (Fin d)) (t : ℝ) (ω : Ω) :
     martingaleProcess f v X t ω =
+      v t (X t ω) - ∫ s in (0 : ℝ)..t, f s (X s ω) (v s (X s ω)) := by rfl
+
+/-- Literal process `v(t, X_t(\omega)) + \int_0^t f(s, X_s(\omega), v(s, X_s(\omega))) \, ds`
+written in Eq. (33) (`manuscript_r1.tex:604`), preserved to record the counterexample
+showing that the `+` sign fails the martingale condition under `\mathcal{D} v = f`. -/
+noncomputable def literalMartingaleProcess {Ω : Type*} {d : ℕ}
+    (f : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
+    (v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
+    (X : ℝ → Ω → EuclideanSpace ℝ (Fin d))
+    (t : ℝ) (ω : Ω) : ℝ :=
+  v t (X t ω) + ∫ s in (0 : ℝ)..t, f s (X s ω) (v s (X s ω))
+
+theorem literalMartingaleProcess_def {Ω : Type*} {d : ℕ}
+    (f : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
+    (v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
+    (X : ℝ → Ω → EuclideanSpace ℝ (Fin d)) :
+    literalMartingaleProcess f v X =
+      fun t ω ↦ v t (X t ω) + ∫ s in (0 : ℝ)..t, f s (X s ω) (v s (X s ω)) := by rfl
+
+@[simp, grind =]
+theorem literalMartingaleProcess_apply {Ω : Type*} {d : ℕ}
+    (f : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
+    (v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
+    (X : ℝ → Ω → EuclideanSpace ℝ (Fin d)) (t : ℝ) (ω : Ω) :
+    literalMartingaleProcess f v X t ω =
       v t (X t ω) + ∫ s in (0 : ℝ)..t, f s (X s ω) (v s (X s ω)) := by rfl
 
-/-- Martingale increment identity `\eqref{eq_mart_cond2}` under a conditioned probability measure
-`Px` satisfying `X_t = x` a.s. -/
+/-- Repaired martingale increment identity corresponding to Eq. (34) under a
+conditioned probability measure `Px` satisfying `X_t = x` a.s. (correcting the `+ \int f`
+sign typo in Eq. (33) and Eq. (34) to `- \int f`, consistent with
+Eq. (37)). -/
 theorem martingale_increment_integral_eq {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (Px : Measure Ω) [IsProbabilityMeasure Px]
     (f : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → ℝ)
@@ -1011,10 +1053,10 @@ theorem martingale_increment_integral_eq {Ω : Type*} [MeasurableSpace Ω] {d : 
     (hfub : Integrable (Function.uncurry fun s ω ↦ f s (X s ω) (v s (X s ω)))
       ((volume.restrict (Set.uIoc t (t + h))).prod Px)) :
     ∫ ω, (martingaleProcess f v X (t + h) ω - martingaleProcess f v X t ω) ∂Px =
-      (∫ ω, v (t + h) (X (t + h) ω) ∂Px) - v t x +
+      (∫ ω, v (t + h) (X (t + h) ω) ∂Px) - v t x -
         ∫ s in t..(t + h), ∫ ω, f s (X s ω) (v s (X s ω)) ∂Px := by
   have hae : (fun ω ↦ martingaleProcess f v X (t + h) ω - martingaleProcess f v X t ω) =ᵐ[Px]
-      fun ω ↦ (v (t + h) (X (t + h) ω) - v t x) +
+      fun ω ↦ (v (t + h) (X (t + h) ω) - v t x) -
         ∫ s in t..(t + h), f s (X s ω) (v s (X s ω)) := by
     filter_upwards [hXt, hint_0t, hint_th] with ω hω h0 h1
     simp only [martingaleProcess_apply, hω]
@@ -1032,10 +1074,187 @@ theorem martingale_increment_integral_eq {Ω : Type*} [MeasurableSpace Ω] {d : 
   have h1 : ∫ ω, (v (t + h) (X (t + h) ω) - v t x) ∂Px =
       (∫ ω, v (t + h) (X (t + h) ω) ∂Px) - v t x := by
     rw [integral_sub hint_v (integrable_const _), integral_const, probReal_univ, one_smul]
-  rw [integral_congr_ae hae, integral_add hsub hint_int, h1, intervalIntegral_integral_swap hfub]
+  rw [integral_congr_ae hae, integral_sub hsub hint_int, h1, intervalIntegral_integral_swap hfub]
 
-/-- Identity equating the discretized martingale residual `\eqref{eq0_mart_cond3}` with
-`h * 𝔼[R(t, x, ξ; v)]` (`\eqref{eq_mart_cond3}`). -/
+private lemma nnvolume_restrict_Iic_eq_Ioc_err (t : ℝ≥0) :
+    nnvolume.restrict (Set.Iic t) = nnvolume.restrict (Set.Ioc 0 t) := by
+  rw [← Set.Icc_bot, ← restrict_Ioc_eq_restrict_Icc]; rfl
+
+private lemma measurePreserving_coe_Ioc_Icc_err (t : ℝ≥0) :
+    MeasurePreserving ((↑) : ℝ≥0 → ℝ)
+      (nnvolume.restrict (Set.Ioc 0 t)) (volume.restrict (Set.Icc 0 (t : ℝ))) := by
+  refine ⟨NNReal.continuous_coe.measurable, ?_⟩
+  have hpre : ((↑) : ℝ≥0 → ℝ) ⁻¹' Set.Ioc (0 : ℝ) (t : ℝ) = Set.Ioc 0 t := by
+    ext s; simp [NNReal.coe_pos, NNReal.coe_le_coe]
+  have hinter : Set.Ioc (0 : ℝ) (t : ℝ) ∩ Set.Ici 0 = Set.Ioc (0 : ℝ) (t : ℝ) :=
+    Set.inter_eq_left.mpr fun _ hx ↦ hx.1.le
+  rw [← hpre, ← Measure.restrict_map NNReal.continuous_coe.measurable measurableSet_Ioc,
+    TauCeti.map_coe_nnvolume, Measure.restrict_restrict measurableSet_Ioc, hinter,
+    restrict_Ioc_eq_restrict_Icc]
+
+private lemma memLp_predictableLeftSample_grad_err {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {d q : ℕ} {P : Measure Ω} {T₀ : ℝ≥0} {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)}
+    (hX_cont : ∀ᵐ ω ∂P, Continuous (fun r ↦ X r ω)) (F : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
+    (σ : ℝ → EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin q) ℝ) {k : Fin q}
+    (hH_lp : MemLp (Function.uncurry fun (r : ℝ≥0) ω ↦ (Set.Iic T₀).indicator (fun _ ↦
+        ∑ i : Fin d, partialX i F (r : ℝ) (X r ω) * σ (r : ℝ) (X r ω) i k) r)
+      2 ((timeMeasure T₀).prod P)) :
+    MemLp (Function.uncurry fun (r : ℝ≥0) ω ↦ (Set.Iic T₀).indicator (fun _ ↦
+        ∑ i : Fin d, partialX i F (r : ℝ) (predictableLeftSample X r ω) *
+          σ (r : ℝ) (X r ω) i k) r)
+      2 ((timeMeasure T₀).prod P) := by
+  have hae : ∀ᵐ p ∂((timeMeasure T₀).prod P), Continuous (fun r ↦ X r p.2) :=
+    Measure.quasiMeasurePreserving_snd.ae hX_cont
+  refine hH_lp.ae_eq (hae.mono fun ⟨r, ω⟩ hcX ↦ ?_)
+  dsimp only [Function.uncurry_apply_pair]
+  simp only [predictableLeftSample_eq_of_continuous hcX r]
+
+/-- Along an `IsDiffusionSDESolution` and an anisotropic `C^{1,2}` solution `v` of the PDE
+`\mathcal{D} v = f` (Eq. (1)), the repaired `martingaleProcess` (`- \int_0^t f ds`)
+satisfies `M_t - M_0 = \int_0^t \partial_x v(s, X_s) \sigma(s, X_s, v(s, X_s)) dW_s` `P`-a.s.
+simultaneously for all `t ≤ T₀`. -/
+theorem martingaleProcess_sub_eq_multiLocalItoIntegral {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {d q : ℕ} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    {μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ}
+    {f : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
+    {T₀ : ℝ≥0} {X₀ : Ω → EuclideanSpace ℝ (Fin d)} {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)}
+    {v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hX : IsDiffusionSDESolution ℱ W P (fun t x ↦ μ t x (v t x))
+      (fun t x ↦ σ t x (v t x)) 0 T₀ X₀ X)
+    (hv : IsC12On 0 (T₀ : ℝ) v)
+    (hpde : ∀ t ∈ Set.Icc (0 : ℝ) (T₀ : ℝ), ∀ x : EuclideanSpace ℝ (Fin d),
+      quasilinearOp μ σ v t x = f t x (v t x)) :
+    ∀ᵐ ω ∂P, ∀ t ≤ T₀,
+      martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') (t : ℝ) ω -
+        martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') 0 ω =
+      multiLocalItoIntegral hX.isBrownian
+        (fun k r ω' ↦ (Set.Iic T₀).indicator (fun _ ↦
+          ∑ i : Fin d, partialX i v (r : ℝ) (predictableLeftSample X r ω') *
+            σ (r : ℝ) (X r ω') (v (r : ℝ) (X r ω')) i k) r) t ω := by
+  have hIto := hX.spacetime_ito (by simpa only [zero_add] using hv)
+  filter_upwards [hIto, hX.zero_ae_eq] with ω hω h0 t ht
+  have ht_ito := hω t ht
+  simp only [zero_add] at ht_ito
+  have hdrift :
+      ∫ s in Set.Iic t, (partialT v (s : ℝ) (X s ω) +
+        inner ℝ (μ (s : ℝ) (X s ω) (v (s : ℝ) (X s ω))) (gradX v (s : ℝ) (X s ω)) +
+        (1 / 2 : ℝ) * Matrix.trace (σ (s : ℝ) (X s ω) (v (s : ℝ) (X s ω)) *
+          (σ (s : ℝ) (X s ω) (v (s : ℝ) (X s ω))).transpose *
+            hessianX v (s : ℝ) (X s ω))) ∂nnvolume =
+      ∫ s in (0 : ℝ)..(t : ℝ), f s (X s.toNNReal ω) (v s (X s.toNNReal ω)) := by
+    have hcongr :
+        ∫ s in Set.Iic t, (partialT v (s : ℝ) (X s ω) +
+          inner ℝ (μ (s : ℝ) (X s ω) (v (s : ℝ) (X s ω))) (gradX v (s : ℝ) (X s ω)) +
+          (1 / 2 : ℝ) * Matrix.trace (σ (s : ℝ) (X s ω) (v (s : ℝ) (X s ω)) *
+            (σ (s : ℝ) (X s ω) (v (s : ℝ) (X s ω))).transpose *
+              hessianX v (s : ℝ) (X s ω))) ∂nnvolume =
+        ∫ s in Set.Iic t, f (s : ℝ) (X s ω) (v (s : ℝ) (X s ω)) ∂nnvolume := by
+      refine setIntegral_congr_fun measurableSet_Iic fun s hs ↦ ?_
+      have hsT : (s : ℝ) ∈ Set.Icc (0 : ℝ) (T₀ : ℝ) :=
+        ⟨s.coe_nonneg, NNReal.coe_le_coe.mpr (le_trans hs ht)⟩
+      simpa only [quasilinearOp_apply, generalizedOp_apply] using hpde (s : ℝ) hsT (X s ω)
+    rw [hcongr, nnvolume_restrict_Iic_eq_Ioc_err]
+    have hemb : MeasurableEmbedding ((↑) : ℝ≥0 → ℝ) :=
+      NNReal.isEmbedding_coe.measurableEmbedding (NNReal.range_coe ▸ measurableSet_Ici)
+    have hmp := hemb.integral_map (μ := nnvolume.restrict (Set.Ioc 0 t))
+      (fun s : ℝ ↦ f s (X s.toNNReal ω) (v s (X s.toNNReal ω)))
+    rw [(measurePreserving_coe_Ioc_Icc_err t).map_eq] at hmp
+    simp only [Real.toNNReal_coe] at hmp
+    rw [← hmp, ← restrict_Ioc_eq_restrict_Icc, intervalIntegral.integral_of_le t.coe_nonneg]
+  rw [hdrift] at ht_ito
+  simp only [martingaleProcess_apply, Real.toNNReal_coe, Real.toNNReal_zero, h0,
+    intervalIntegral.integral_same, sub_zero]
+  linarith
+
+/-- Under `L²` integrability of the diffusion integrand, the repaired `martingaleProcess`
+(`- \int_0^t f ds`) of a `C^{1,2}` PDE solution `v` is a genuine `(ℱ, P)`-martingale on
+`[0, T₀]`. -/
+theorem martingaleProcess_martingale_of_memLp {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {d q : ℕ} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    {μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    {σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ}
+    {f : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → ℝ}
+    {T₀ : ℝ≥0} {X₀ : Ω → EuclideanSpace ℝ (Fin d)} {X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)}
+    {v : ℝ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hX : IsDiffusionSDESolution ℱ W P (fun t x ↦ μ t x (v t x))
+      (fun t x ↦ σ t x (v t x)) 0 T₀ X₀ X)
+    (hv : IsC12On 0 (T₀ : ℝ) v)
+    (hpde : ∀ t ∈ Set.Icc (0 : ℝ) (T₀ : ℝ), ∀ x : EuclideanSpace ℝ (Fin d),
+      quasilinearOp μ σ v t x = f t x (v t x))
+    (h0_int : Integrable (fun ω ↦ v 0 (X₀ ω)) P)
+    (hH_lp : ∀ k : Fin q, MemLp (Function.uncurry fun (r : ℝ≥0) ω ↦
+      (Set.Iic T₀).indicator (fun _ ↦
+        ∑ i : Fin d, partialX i v (r : ℝ) (X r ω) *
+          σ (r : ℝ) (X r ω) (v (r : ℝ) (X r ω)) i k) r)
+      2 ((timeMeasure T₀).prod P)) :
+    let M : ℝ≥0 → Ω → ℝ := fun t ω ↦ martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') (t : ℝ) ω
+    (∀ t ≤ T₀, Integrable (M t) P) ∧
+    (∀ ⦃s t : ℝ≥0⦄, s ≤ t → t ≤ T₀ → ∫ ω, (M t ω - M s ω) ∂P = 0) ∧
+    (∀ ⦃s t : ℝ≥0⦄, s ≤ t → t ≤ T₀ → P[M t | ℱ s] =ᵐ[P] M s) := by
+  have := hX.isBrownian.isProbabilityMeasure
+  let H : Fin q → ℝ≥0 → Ω → ℝ := fun k r ω' ↦ (Set.Iic T₀).indicator (fun _ ↦
+    ∑ i : Fin d, partialX i v (r : ℝ) (predictableLeftSample X r ω') *
+      σ (r : ℝ) (X r ω') (v (r : ℝ) (X r ω')) i k) r
+  have hH_loc (k : Fin q) : LocallyBrownianIntegrable ℱ P (H k) := by
+    have heq : H k = fun (r : ℝ≥0) ω' ↦ ∑ i : Fin d, (Set.Iic T₀).indicator (fun _ ↦
+        partialX i v (0 + (r : ℝ)) (predictableLeftSample X r ω') *
+          ((Set.Iic T₀).indicator (fun _ ↦
+            σ (0 + (r : ℝ)) (X r ω') (v (0 + (r : ℝ)) (X r ω')) i k) r)) r := by
+      ext r ω'; dsimp only [H]
+      by_cases hr : r ≤ T₀ <;> simp [hr, zero_add]
+    rw [heq]
+    exact locallyBrownianIntegrable_finset_sum Finset.univ fun i _ ↦
+      locallyBrownianIntegrable_spacetime_grad (by simpa only [zero_add] using hv)
+        hX.adapted_X hX.ae_continuous_X hX.locallyBrownianIntegrable_diff i k
+  obtain ⟨hI_int, hI_zero, hI_mart⟩ := multiLocalItoIntegral_indicator_martingale
+    hX.isBrownian hX.ae_continuous_W (fun k ↦ (hH_loc k).isStronglyPredictable)
+    (fun k r _ hr ↦ Set.indicator_of_notMem (not_le.mpr hr) _)
+    (fun k ↦ memLp_predictableLeftSample_grad_err hX.ae_continuous_X v
+      (fun t x ↦ σ t x (v t x)) (hH_lp k))
+  have hM_ae : ∀ t ≤ T₀,
+      (fun ω ↦ martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') (t : ℝ) ω) =ᵐ[P]
+        fun ω ↦ v 0 (X₀ ω) + multiLocalItoIntegral hX.isBrownian H t ω := by
+    intro t ht
+    filter_upwards [martingaleProcess_sub_eq_multiLocalItoIntegral hX hv hpde,
+      hX.zero_ae_eq] with ω hω h0
+    have hM0 : martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') 0 ω = v 0 (X₀ ω) := by
+      simp [martingaleProcess_apply, h0]
+    linarith [hω t ht]
+  have hM_int : ∀ t ≤ T₀,
+      Integrable (fun ω ↦ martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') (t : ℝ) ω) P :=
+    fun t ht ↦ (h0_int.add (hI_int t)).congr (hM_ae t ht).symm
+  have hM_zero : ∀ ⦃s t : ℝ≥0⦄, s ≤ t → t ≤ T₀ →
+      ∫ ω, (martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') (t : ℝ) ω -
+        martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') (s : ℝ) ω) ∂P = 0 := by
+    intro s t hst ht
+    have hdiff :
+        (fun ω ↦ martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') (t : ℝ) ω -
+          martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') (s : ℝ) ω) =ᵐ[P]
+          fun ω ↦ multiLocalItoIntegral hX.isBrownian H t ω -
+            multiLocalItoIntegral hX.isBrownian H s ω := by
+      filter_upwards [hM_ae t ht, hM_ae s (hst.trans ht)] with ω h1 h2
+      linarith
+    rw [integral_congr_ae hdiff, integral_sub (hI_int t) (hI_int s), hI_zero t, hI_zero s,
+      sub_zero]
+  have hv0_cont : Continuous (v 0) :=
+    (hv.spatial_contDiff2 0 ⟨le_rfl, T₀.coe_nonneg⟩).continuous
+  have hv0_sm : StronglyMeasurable[ℱ 0] (fun ω ↦ v 0 (X₀ ω)) :=
+    hv0_cont.comp_stronglyMeasurable hX.stronglyMeasurable_init
+  refine ⟨hM_int, hM_zero, fun s t hst ht ↦ ?_⟩
+  have h1 : P[(fun ω ↦ martingaleProcess f v (fun s ω' ↦ X s.toNNReal ω') (t : ℝ) ω) | ℱ s] =ᵐ[P]
+      P[(fun ω ↦ v 0 (X₀ ω) + multiLocalItoIntegral hX.isBrownian H t ω) | ℱ s] :=
+    condExp_congr_ae (hM_ae t ht)
+  have h2 : P[(fun ω ↦ v 0 (X₀ ω) + multiLocalItoIntegral hX.isBrownian H t ω) | ℱ s] =ᵐ[P]
+      P[(fun ω ↦ v 0 (X₀ ω)) | ℱ s] + P[multiLocalItoIntegral hX.isBrownian H t | ℱ s] :=
+    condExp_add h0_int (hI_int t) (ℱ s)
+  have h3 : P[(fun ω ↦ v 0 (X₀ ω)) | ℱ s] =ᵐ[P] fun ω ↦ v 0 (X₀ ω) :=
+    EventuallyEq.of_eq (condExp_of_stronglyMeasurable (ℱ.le s)
+      (hv0_sm.mono (ℱ.mono _root_.zero_le)) h0_int)
+  exact h1.trans (h2.trans ((h3.add (hI_mart hst)).trans (hM_ae s (hst.trans ht)).symm))
+
+/-- Identity equating the discretized martingale residual Eq. (37) with
+`h * 𝔼[R(t, x, ξ; v)]` (Eq. (38)). -/
 theorem mul_integral_rdmResidual_eq {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     (P : Measure Ω) [IsProbabilityMeasure P]
     (ξ : Ω → EuclideanSpace ℝ (Fin q))
@@ -1057,7 +1276,7 @@ theorem mul_integral_rdmResidual_eq {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ
     mul_div_cancel₀ _ hh]
 
 /-- Exact equivalence between the RDM equation `𝔼[R(t_n, x, ξ; v)] = 0`, the discretized martingale
-condition `\eqref{eq0_mart_cond3}`, and the implicit Euler FBSDE scheme `\eqref{eq_EulerFBSDE}` on
+condition Eq. (37), and the implicit Euler FBSDE scheme Eq. (39) on
 the time grid `t_n = timeGrid T N n` (`h = T / N ≠ 0`). -/
 theorem integral_rdmResidual_eq_zero_iff_eulerFBSDE {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     (P : Measure Ω) [IsProbabilityMeasure P]
@@ -1089,6 +1308,131 @@ theorem integral_rdmResidual_eq_zero_iff_eulerFBSDE {Ω : Type*} [MeasurableSpac
     ⟨fun h0 ↦ by rw [h0, mul_zero], fun h0 ↦ (mul_eq_zero.mp h0).resolve_left hh⟩
   rw [hmul0, hid]
   exact ⟨Iff.rfl, ⟨fun h0 ↦ by linarith, fun h0 ↦ by linarith⟩⟩
+
+/-- **Discrepancy 4 (Section 2.5 martingale sign counterexample)**: on `MultiWienerSpace (Fin 1)`
+with `d = q = 1`, `T = 1`, `μ = 0`, `σ = 1`, `f = 1`, `g = 1`, and exact `C^{1,2}` PDE solution
+`v(t, x) = t` driven by standard 1D Brownian motion `X_t`, the repaired `martingaleProcess`
+(`- \int_0^t f ds`) is an exact martingale matching the zero RDM residual expectation (`- h f`),
+whereas the literal `literalMartingaleProcess` (`+ \int_0^t f ds` from Eq. (33)) has
+increment expectation `2 h ≠ 0` whenever `0 ≤ t`, `0 < h`, `t + h ≤ 1`. -/
+theorem not_martingale_literalMartingaleProcess :
+    let P := multiWienerMeasure (Fin 1)
+    let μ : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1) := fun _ _ _ ↦ 0
+    let σ : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ _ _ ↦ 1
+    let f : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ → ℝ := fun _ _ _ ↦ 1
+    let g : EuclideanSpace ℝ (Fin 1) → ℝ := fun _ ↦ 1
+    let v : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ := fun t _ ↦ t
+    let X : ℝ≥0 → MultiWienerSpace (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+      fun t ω ↦ WithLp.toLp 2 fun _ ↦ multiWienerCoord 0 t ω
+    let Xr : ℝ → MultiWienerSpace (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+      fun s ω ↦ X s.toNNReal ω
+    IsQuasilinearPDESolution μ σ f g 1 v ∧
+      IsC12On 0 1 v ∧
+      IsDiffusionSDESolution (multiWienerFiltration (Fin 1)) (multiWienerCoord (κ := Fin 1))
+        P (fun t x ↦ μ t x (v t x)) (fun t x ↦ σ t x (v t x)) 0 1 (fun _ ↦ 0) X ∧
+      (∀ t h : ℝ, 0 ≤ t → 0 < h → t + h ≤ 1 →
+        ∫ ω, (martingaleProcess f v Xr (t + h) ω - martingaleProcess f v Xr t ω) ∂P = 0 ∧
+        (∀ x : EuclideanSpace ℝ (Fin 1),
+          h * ∫ z, rdmResidual μ σ f h v t x z ∂stdGaussian (EuclideanSpace ℝ (Fin 1)) = 0) ∧
+        ∫ ω, (literalMartingaleProcess f v Xr (t + h) ω -
+          literalMartingaleProcess f v Xr t ω) ∂P = 2 * h ∧
+        ∫ ω, (literalMartingaleProcess f v Xr (t + h) ω -
+          literalMartingaleProcess f v Xr t ω) ∂P ≠ 0) := by
+  let P := multiWienerMeasure (Fin 1)
+  let μ : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1) := fun _ _ _ ↦ 0
+  let σ : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ → Matrix (Fin 1) (Fin 1) ℝ := fun _ _ _ ↦ 1
+  let f : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ → ℝ := fun _ _ _ ↦ 1
+  let g : EuclideanSpace ℝ (Fin 1) → ℝ := fun _ ↦ 1
+  let v : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ := fun t _ ↦ t
+  let X : ℝ≥0 → MultiWienerSpace (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+    fun t ω ↦ WithLp.toLp 2 fun _ ↦ multiWienerCoord 0 t ω
+  let Xr : ℝ → MultiWienerSpace (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+    fun s ω ↦ X s.toNNReal ω
+  have hpde : IsQuasilinearPDESolution μ σ f g 1 v := by
+    refine ⟨fun t _ x ↦ ?_, fun x ↦ rfl⟩
+    have hpt : partialT v t x = 1 := by
+      rw [partialT_apply]; exact (hasDerivAt_id t).deriv
+    have hgx : gradX v t x = 0 := by
+      ext i; rw [gradX_apply, show v t = fun _ ↦ t from rfl, fderiv_const_apply]; simp
+    have hhx : hessianX v t x = 0 := by
+      ext i j
+      rw [hessianX_apply, spatialPartial_apply,
+        show spatialPartial j (v t) = fun _ ↦ (0 : ℝ) from funext fun y ↦ by
+          rw [spatialPartial_apply, show v t = fun _ ↦ t from rfl, fderiv_const_apply]; simp,
+        fderiv_const_apply]
+      simp
+    simp only [quasilinearOp_apply, hpt, hgx, hhx, μ, σ, f]
+    simp
+  have hv_c12 : IsC12On 0 1 v := IsC12On.of_contDiff 0 1 contDiff_fst
+  have hsde : IsDiffusionSDESolution (multiWienerFiltration (Fin 1))
+      (multiWienerCoord (κ := Fin 1)) P (fun t x ↦ μ t x (v t x))
+      (fun t x ↦ σ t x (v t x)) 0 1 (fun _ ↦ 0) X := by
+    let hW := isFilteredIndepPreBrownian_multiWiener (Fin 1)
+    have hcW : ∀ k : Fin 1, ∀ᵐ ω ∂P, Continuous (fun r ↦ multiWienerCoord k r ω) :=
+      fun k ↦ .of_forall (continuous_multiWienerCoord k)
+    have hlin : IsLinearItoSDESolution (multiWienerFiltration (Fin 1))
+        (multiWienerCoord (κ := Fin 1)) P hW.coord_isFilteredPreBrownianReal
+        0 (fun _ _ ↦ 0) 0 (fun k _ _ ↦ WithLp.toLp 2 fun i ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ) i k)
+        (fun _ ↦ 0) X := by
+      rw [isLinearItoSDESolution_iff]
+      intro i
+      have hi0 : i = 0 := Subsingleton.elim i 0
+      subst hi0
+      have hX_eq : (fun (t : ℝ≥0) ω ↦ (X t ω).ofLp 0) = fun t ω ↦ multiWienerCoord 0 t ω := rfl
+      have hb_eq : (fun (s : ℝ≥0) ω ↦
+          Matrix.mulVec ((0 : ℝ≥0 → Matrix (Fin 1) (Fin 1) ℝ) s) (X s ω).ofLp 0 +
+            (0 : EuclideanSpace ℝ (Fin 1)).ofLp 0) = fun _ _ ↦ 0 := by
+        ext s ω; simp [Matrix.zero_mulVec]
+      have hσ_eq : (fun (k : Fin 1) (s : ℝ≥0) ω ↦
+          Matrix.mulVec ((0 : Fin 1 → ℝ≥0 → Matrix (Fin 1) (Fin 1) ℝ) k s) (X s ω).ofLp 0 +
+            (WithLp.toLp 2 (fun i' ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ) i' k)).ofLp 0) =
+          fun _ _ _ ↦ 1 := by
+        ext k s ω
+        have hk0 : k = 0 := Subsingleton.elim k 0
+        subst hk0
+        simp [Matrix.zero_mulVec]
+      rw [hX_eq, hb_eq, hσ_eq]
+      have hcont : ∀ ω : MultiWienerSpace (Fin 1), Continuous (fun t : ℝ≥0 ↦
+          multiWienerCoord 0 t ω) := continuous_multiWienerCoord 0
+      have had : StronglyAdapted (multiWienerFiltration (Fin 1))
+          (fun (t : ℝ≥0) ω ↦ multiWienerCoord 0 t ω) :=
+        fun t ↦ (adapted_multiWienerCoord 0 t).stronglyMeasurable
+      rw [isMultiItoProcess_iff]
+      refine ⟨stronglyMeasurable_const, memLp_const _,
+        had.isStronglyPredictable_of_continuous hcont, .of_forall hcont, fun t ↦ ?_,
+        TauCeti.brownianIntegrable_const_iff.mpr ⟨stronglyMeasurable_const, memLp_const _⟩,
+        fun _ ↦ TauCeti.brownianIntegrable_const_iff.mpr ⟨stronglyMeasurable_const, memLp_const _⟩,
+        fun t ↦ ?_⟩
+      · have h1 := (hW.coord_isFilteredPreBrownianReal 0).memLp_itoIntegral (.of_forall hcont)
+          (TauCeti.brownianIntegrable_const_iff.mpr
+            ⟨stronglyMeasurable_const, memLp_const (1 : ℝ)⟩) t
+        have h2 := ((hW.coord_isFilteredPreBrownianReal 0).itoIntegral_one_indist
+          (.of_forall hcont)).ae_eq_eval t
+        exact h1.ae_eq h2
+      · have hid := ((hW.coord_isFilteredPreBrownianReal 0).itoIntegral_one_indist
+          (.of_forall hcont)).ae_eq_eval t
+        filter_upwards [hid] with ω hω
+        have h1 : (hW.coord_isFilteredPreBrownianReal 0).itoIntegral (fun _ _ ↦ (1 : ℝ)) t ω =
+            multiWienerCoord 0 t ω := hω
+        simp [h1]
+    exact isDiffusionSDESolution_of_isLinearItoSDESolution hW hcW hlin 0 1
+      (by refine .of_forall fun ω r _ i ↦ ?_; simp [μ, Matrix.zero_mulVec])
+      (fun r _ ω i k ↦ by simp [σ, Matrix.zero_mulVec])
+  refine ⟨hpde, hv_c12, hsde, fun t h _ hh _ ↦ ?_⟩
+  refine ⟨by simp [intervalIntegral.integral_const, smul_eq_mul], fun x ↦ ?_, ?_, ?_⟩
+  · have hP : IsProbabilityMeasure (stdGaussian (EuclideanSpace ℝ (Fin 1))) := inferInstance
+    have hid := mul_integral_rdmResidual_eq (stdGaussian (EuclideanSpace ℝ (Fin 1))) id
+      (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 1) (fun _ _ _ ↦ 1) (fun t _ ↦ t)
+      hh.ne' t x (integrable_const _)
+    simp only [id_eq] at hid
+    rw [hid]
+    simp [probReal_univ]
+  · simp [literalMartingaleProcess_apply, intervalIntegral.integral_const, smul_eq_mul,
+      probReal_univ]
+    ring
+  · simp [literalMartingaleProcess_apply, intervalIntegral.integral_const, smul_eq_mul,
+      probReal_univ]
+    linarith
 
 end MartingaleAndFBSDE
 

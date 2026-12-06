@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,12 +13,12 @@ module
 public import Papers.arxiv_2510_19315.DefsCore
 
 /-!
-# B-RASP, RNN, Succinctness, Tiling, and Decision Problem Definitions (`arXiv:2510.19315`)
+# B-RASP, RNN, Succinctness, Tiling, and Decision Problem Definitions (`arXiv:2510.19315v1`)
 
 This module re-exports `DefsCore` (attention primitives, LTL, and UHATs) and formalizes the
 remaining recognizer models, succinctness notions, `2^n`-tiling problem, and decision problems from
 Section 2 and Section 3 of Pascal Bergsträßer, Ryan Cotterell, and Anthony W. Lin, *Transformers
-are Inherently Succinct* (`arXiv:2510.19315`).
+are Inherently Succinct* (`arXiv:2510.19315v1`).
 
 ## Main definitions
 
@@ -370,7 +370,7 @@ theorem BRASPOp.boundedBy_attn (bound : ℕ) (m : Mask) (τ : TieBreak)
     (BRASPOp.attn m τ s v d).BoundedBy bound ↔
       s.BoundedBy bound ∧ v.BoundedBy bound ∧ d.BoundedBy bound := Iff.rfl
 
-/-- A B-RASP program language recognizer (Section 2.3 of `arXiv:2510.19315`). -/
+/-- A B-RASP program language recognizer (Section 2.3 of `arXiv:2510.19315v1`). -/
 @[ext] structure BRASPProgram where
   /-- Size of the finite alphabet `Σ = Fin alphSize`. -/
   alphSize : ℕ
@@ -393,7 +393,7 @@ theorem BRASPProgram.wellFormed_iff (P : BRASPProgram) :
     P.WellFormed ↔
       0 < P.alphSize ∧
         (∀ (k : ℕ) (hk : k < P.ops.length), P.ops[k].BoundedBy (P.alphSize + k)) ∧
-        P.outputVec < P.alphSize + P.ops.length := Iff.rfl
+        P.outputVec < P.alphSize + P.ops.length := by rfl
 
 /-- Evaluate a single `BRASPOp` on a word of length `n` given previously computed Boolean
 vectors `vecs` (indexed `vecs[t][i]`). -/
@@ -514,7 +514,7 @@ theorem braspSize_eq_length (P : BRASPProgram) : braspSize P = (encBRASP P).leng
 /-! ### Recurrent Neural Networks (Section 2.4) -/
 
 /-- A Recurrent Neural Network (RNN) language acceptor `g : (ℝ^d × α) → ℝ^d` from Section 2.4
-of `arXiv:2510.19315`. -/
+of `arXiv:2510.19315v1`. -/
 @[ext] structure RealRNN (α : Type*) (d : ℕ) where
   /-- Initial state vector `x₀ ∈ ℝ^d`. -/
   init : Fin d → ℝ
@@ -528,7 +528,7 @@ of `arXiv:2510.19315`. -/
   { w | M.accept (w.foldl M.step M.init) = true }
 
 /-- Predicate expressing that `M` computes over real numbers representable with a fixed
-`k`-bit representation (Section 2.4 of `arXiv:2510.19315`). -/
+`k`-bit representation (Section 2.4 of `arXiv:2510.19315v1`). -/
 @[expose] def RealRNN.HasFixedPrecision {α : Type*} {d : ℕ} (M : RealRNN α d) (k : ℕ) : Prop :=
   ∃ repr : (Fin k → Bool) → ℝ,
     (∀ c : Fin d, M.init c ∈ Set.range repr) ∧
@@ -561,7 +561,7 @@ of `arXiv:2510.19315`. -/
   ∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, (f n : ℝ) ≤ (2 : ℝ) ^ ((2 : ℝ) ^ (ε * (n : ℝ)))
 
 /-- Class `C₁` can be exponentially more succinct than class `C₂` (Section 2.5 of
-`arXiv:2510.19315`): for every `f ∈ 2^{o(n)}`, there is `r₁ ∈ C₁` such that every `r₂ ∈ C₂`
+`arXiv:2510.19315v1`): for every `f ∈ 2^{o(n)}`, there is `r₁ ∈ C₁` such that every `r₂ ∈ C₂`
 recognizing the same language has `size₂ r₂ > f (size₁ r₁)`. -/
 @[expose] def ExpMoreSuccinct {C₁ C₂ : Type*}
     (valid₁ : C₁ → Prop) (valid₂ : C₂ → Prop)
@@ -601,7 +601,7 @@ theorem encWangTile_apply (t : Cslib.WangTile) :
       encPair encNat (encPair encNat (encPair encNat encNat)) (Cslib.WangTile.equivProd t) := rfl
 
 /-- An instance `(n, T, t_fin)` of the `2^n`-tiling problem from Section 3 of
-`arXiv:2510.19315`, reusing `Cslib.WangTile`. -/
+`arXiv:2510.19315v1`, reusing `Cslib.WangTile`. -/
 @[ext] structure ExpTilingInstance where
   /-- Width exponent `n > 0` (encoded in unary). -/
   n : ℕ

@@ -59,18 +59,18 @@ and Kearsley (`arXiv:2508.01065v1`).
   `IsLeftStochastic.isUnit_of_maxGershgorinRadius_lt_half`,
   `IsLeftStochastic.eigenvalue_one_sub_norm_le`,
   `IsLeftStochastic.one_sub_two_mul_maxGershgorinRadius_le_eigenvalue_norm`.
-- Figure 1 caption (`\label{fig:gershgorins}`, lines 225–227) and Section 2.2 (lines 235–236):
+- Figure 1 caption (lines 225–227) and Section 2.2 (lines 235–236):
   `IsLeftStochastic.gershgorinColDisc_one_sub_map_ofReal`,
   `IsLeftStochastic.zero_mem_gershgorinColDisc_one_sub_map_ofReal`,
   `IsLeftStochastic.gershgorinColDisc_one_sub_map_ofReal_subset`,
   `IsLeftStochastic.gershgorinColDisc_map_ofReal`,
   `IsLeftStochastic.one_mem_gershgorinColDisc_map_ofReal`,
   `IsLeftStochastic.gershgorinColDisc_map_ofReal_subset`.
-- `sec:bounds`, Eq. (9) (`\label{eq:ebound}`, lines 241–245):
+- `sec:bounds`, Eq. (9) (lines 241–245):
   `IsLeftStochastic.half_sup'_sum_abs_one_sub_eq_maxGershgorinRadius`,
   `classificationError_le_maxGershgorinRadius`,
   `exists_prevalence_classificationError_eq_maxGershgorinRadius`.
-- Lemma 1 proof, Eq. (22) (`\label{eq:l2bound}`, line 313):
+- Lemma 1 proof, Eq. (22) (line 313):
   `IsLeftStochastic.l2OpNorm_inv_sq_le`.
 - Corollary 2 proof, Eq. (26) (line 352):
   `IsLeftStochastic.l2OpNorm_inv_sq_le_of_isSymm`.

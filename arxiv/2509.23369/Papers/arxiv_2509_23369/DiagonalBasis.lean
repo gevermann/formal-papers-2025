@@ -32,11 +32,13 @@ Formalization of Section 4 of Derek Courchesne and Sébastien Tremblay,
   `s p q * T α (r p q) = T α p * T α q`.
 - `xor_diagBasis_matrix_ne_zero`: when `r = bitXor n` over a field `K`, every entry `T α p` is
   nonzero.
-- `xor_diagBasis_conditions` and `xor_diagBasis_conditions_charZero`: the six necessary
-  conditions relating `T` and `s` for an algebra with XOR index function to admit a diagonal basis.
-- `xor_diagBasis_conditions_of_idempotent`, `xor_diagBasis_conditions_of_one`, and
-  `xor_diagBasis_conditions_of_one_charZero`: simplified necessary conditions when
-  `b 0 * b 0 = b 0` or `b 0 = 1`.
+- `xor_diagBasis_conditions`, `xor_diagBasis_conditions_of_two_ne_zero`, and
+  `xor_diagBasis_conditions_charZero`: the six necessary conditions relating `T` and `s` for an
+  algebra with XOR index function to admit a diagonal basis.
+- `xor_diagBasis_conditions_of_idempotent`, `xor_diagBasis_conditions_of_one`,
+  `xor_diagBasis_conditions_of_one_of_two_ne_zero`, `xor_diagBasis_conditions_of_one_charZero`,
+  and `xor_diagBasis_item6_zmod2_counterexample`: simplified necessary conditions when
+  `b 0 * b 0 = b 0` or `b 0 = 1`, together with the `n = 0` `GF(2)` boundary counterexample.
 
 ## Source correspondence
 
@@ -50,21 +52,28 @@ Formalization of Section 4 of Derek Courchesne and Sébastien Tremblay,
 - `main.tex:509-533` (Theorem 13): `xor_diagBasis_col_zero`, `xor_diagBasis_sq`,
   `xor_diagBasis_symm`, `xor_diagBasis_diag_ne_zero`, `xor_diagBasis_zero_eq`,
   `xor_diagBasis_exists_two_sqRoots`, `xor_diagBasis_conditions`,
-  `xor_diagBasis_conditions_charZero`.
+  `xor_diagBasis_conditions_of_two_ne_zero`, `xor_diagBasis_conditions_charZero`,
+  `xor_diagBasis_item6_zmod2_counterexample`.
 - `main.tex:538-549` (Corollary 15):
   `HasMultIndex.self_zero_eq_one_of_mul_self`, `xor_diagBasis_conditions_of_idempotent`,
-  `xor_diagBasis_conditions_of_one`, `xor_diagBasis_conditions_of_one_charZero`.
+  `xor_diagBasis_conditions_of_one`, `xor_diagBasis_conditions_of_idempotent_of_two_ne_zero`,
+  `xor_diagBasis_conditions_of_one_of_two_ne_zero`, `xor_diagBasis_conditions_of_one_charZero`.
 
 ## Formalization Notes
 
-None (note that Theorem 13 item 6 in `main.tex:517`, asserting at least two distinct square roots of
-`s(p, p) s(0, 0)` in `K`, tacitly excludes the characteristic-2 one-dimensional degenerate case
-`n = 0` over `GF(2)` where `2 = 0` and `-1 = 1`; over arbitrary fields `xor_diagBasis_conditions`
-and `xor_diagBasis_conditions_of_one` make the `1 ≤ n` hypothesis explicit, while
-`xor_diagBasis_conditions_charZero` covers all `n ≥ 0` in characteristic zero).
+Theorem 13 item 6 in `main.tex:517` (and Corollary 15 item 6 in `main.tex:547`), asserting at
+least two distinct square roots of `s(p, p) s(0, 0)` in `K`, fails in the degenerate
+characteristic-2 one-dimensional case `n = 0` over `GF(2)` (`ZMod 2`), where `T = [1]` is
+invertible yet `1` has only a single square root in `ZMod 2`
+(`xor_diagBasis_item6_zmod2_counterexample`). Over an arbitrary field `K`, item 6 holds whenever
+`1 ≤ n` (`xor_diagBasis_conditions`, `xor_diagBasis_conditions_of_one`), which automatically forces
+`(2 : K) ≠ 0`; for all `n ≥ 0`, it holds whenever `(2 : K) ≠ 0`
+(`xor_diagBasis_conditions_of_two_ne_zero`, `xor_diagBasis_conditions_of_one_of_two_ne_zero`, and in
+particular under `[CharZero K]` in `xor_diagBasis_conditions_charZero`). See
+`README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_23369
 
@@ -74,7 +83,7 @@ variable {ι K V : Type*} [CommRing K] [NonUnitalNonAssocRing V] [Module K V]
 
 /-- A basis `b` of a `K`-algebra `V` is a multiplicative diagonal (or canonical) basis if
 `b α * b β = b α` for `α = β` and `b α * b β = 0` for `α ≠ β`. -/
-def IsDiagBasis (b : Module.Basis ι K V) : Prop :=
+@[expose] def IsDiagBasis (b : Module.Basis ι K V) : Prop :=
   ∀ α β : ι, b α * b β = @ite _ (α = β) (Classical.propDecidable _) (b α) 0
 
 theorem isDiagBasis_iff {b : Module.Basis ι K V} :
@@ -501,6 +510,26 @@ theorem xor_diagBasis_conditions {n : ℕ} {K V : Type*} [Field K]
    xor_diagBasis_zero_eq hb hbDiag p q,
    fun hn ↦ xor_diagBasis_exists_two_sqRoots hb hbDiag hn p⟩
 
+/-- Over any field `K` with `(2 : K) ≠ 0`, all six necessary conditions for a basis with index
+function `bitXor n` to admit a diagonal basis hold unconditionally for every `n : ℕ`. -/
+theorem xor_diagBasis_conditions_of_two_ne_zero {n : ℕ} {K V : Type*} [Field K]
+    [NonUnitalNonAssocRing V] [Module K V] [IsScalarTower K V V] [SMulCommClass K V V]
+    {b bDiag : Module.Basis (Fin (2 ^ n)) K V} {s : Fin (2 ^ n) → Fin (2 ^ n) → K}
+    (hb : HasMultIndex b s (bitXor n)) (hbDiag : IsDiagBasis bDiag)
+    (h2 : (2 : K) ≠ 0) (α p q : Fin (2 ^ n)) :
+    changeOfCoordMatrix bDiag b α 0 = s 0 0 ∧
+    changeOfCoordMatrix bDiag b α p ^ 2 = s p p * s 0 0 ∧
+    s p q = s q p ∧
+    s p p ≠ 0 ∧
+    (s p 0 = s 0 q ∧ s 0 q = s 0 0) ∧
+    (∃ x y : K, x ≠ y ∧ x ^ 2 = s p p * s 0 0 ∧ y ^ 2 = s p p * s 0 0) :=
+  ⟨xor_diagBasis_col_zero hb hbDiag α,
+   xor_diagBasis_sq hb hbDiag α p,
+   xor_diagBasis_symm hb hbDiag p q,
+   xor_diagBasis_diag_ne_zero hb hbDiag p,
+   xor_diagBasis_zero_eq hb hbDiag p q,
+   xor_diagBasis_exists_two_sqRoots_of_two_ne_zero hb hbDiag h2 p⟩
+
 /-- Over a characteristic-zero field `K`, all six necessary conditions for a basis with index
 function `bitXor n` to admit a diagonal basis hold unconditionally for every `n : ℕ`. -/
 theorem xor_diagBasis_conditions_charZero {n : ℕ} {K V : Type*} [Field K] [CharZero K]
@@ -514,12 +543,7 @@ theorem xor_diagBasis_conditions_charZero {n : ℕ} {K V : Type*} [Field K] [Cha
     s p p ≠ 0 ∧
     (s p 0 = s 0 q ∧ s 0 q = s 0 0) ∧
     (∃ x y : K, x ≠ y ∧ x ^ 2 = s p p * s 0 0 ∧ y ^ 2 = s p p * s 0 0) :=
-  ⟨xor_diagBasis_col_zero hb hbDiag α,
-   xor_diagBasis_sq hb hbDiag α p,
-   xor_diagBasis_symm hb hbDiag p q,
-   xor_diagBasis_diag_ne_zero hb hbDiag p,
-   xor_diagBasis_zero_eq hb hbDiag p q,
-   xor_diagBasis_exists_two_sqRoots_of_two_ne_zero hb hbDiag two_ne_zero p⟩
+  xor_diagBasis_conditions_of_two_ne_zero hb hbDiag two_ne_zero α p q
 
 /-- If `r 0 0 = 0` and `b 0` is idempotent (`b 0 * b 0 = b 0`), then `s 0 0 = 1`. -/
 theorem HasMultIndex.self_zero_eq_one_of_mul_self {ι K V : Type*} [Zero ι] [CommRing K]
@@ -570,6 +594,44 @@ theorem xor_diagBasis_conditions_of_one {n : ℕ} {K V : Type*} [Field K]
     (1 ≤ n → ∃ x y : K, x ≠ y ∧ x ^ 2 = s p p ∧ y ^ 2 = s p p) :=
   xor_diagBasis_conditions_of_idempotent hb hbDiag (by rw [hb0, mul_one]) α p q
 
+/-- Over any field `K` with `(2 : K) ≠ 0`, when `b 0 * b 0 = b 0`, all six simplified necessary
+conditions hold unconditionally for every `n : ℕ`. -/
+theorem xor_diagBasis_conditions_of_idempotent_of_two_ne_zero {n : ℕ} {K V : Type*} [Field K]
+    [NonUnitalNonAssocRing V] [Module K V] [IsScalarTower K V V]
+    [SMulCommClass K V V] {b bDiag : Module.Basis (Fin (2 ^ n)) K V}
+    {s : Fin (2 ^ n) → Fin (2 ^ n) → K}
+    (hb : HasMultIndex b s (bitXor n)) (hbDiag : IsDiagBasis bDiag)
+    (h2 : (2 : K) ≠ 0) (hb0 : b 0 * b 0 = b 0) (α p q : Fin (2 ^ n)) :
+    changeOfCoordMatrix bDiag b α 0 = 1 ∧
+    s 0 0 = 1 ∧
+    changeOfCoordMatrix bDiag b α p ^ 2 = s p p ∧
+    s p q = s q p ∧
+    s p p ≠ 0 ∧
+    (s p 0 = 1 ∧ s 0 q = 1) ∧
+    (∃ x y : K, x ≠ y ∧ x ^ 2 = s p p ∧ y ^ 2 = s p p) := by
+  have hs00 : s 0 0 = 1 := hb.self_zero_eq_one_of_mul_self (bitXor_zero n 0) hb0
+  obtain ⟨h1, h2', h3, h4, ⟨h5a, h5b⟩, h6⟩ :=
+    xor_diagBasis_conditions_of_two_ne_zero hb hbDiag h2 α p q
+  rw [hs00] at h1 h2' h5b h6
+  rw [mul_one] at h2' h6
+  exact ⟨h1, hs00, h2', h3, h4, ⟨h5a.trans h5b, h5b⟩, h6⟩
+
+/-- Over any field `K` with `(2 : K) ≠ 0`, when `b 0 = 1` in a unital algebra `V`, all six
+simplified necessary conditions hold unconditionally for every `n : ℕ`. -/
+theorem xor_diagBasis_conditions_of_one_of_two_ne_zero {n : ℕ} {K V : Type*} [Field K]
+    [Ring V] [Module K V] [IsScalarTower K V V] [SMulCommClass K V V]
+    {b bDiag : Module.Basis (Fin (2 ^ n)) K V} {s : Fin (2 ^ n) → Fin (2 ^ n) → K}
+    (hb : HasMultIndex b s (bitXor n)) (hbDiag : IsDiagBasis bDiag)
+    (h2 : (2 : K) ≠ 0) (hb0 : b 0 = 1) (α p q : Fin (2 ^ n)) :
+    changeOfCoordMatrix bDiag b α 0 = 1 ∧
+    s 0 0 = 1 ∧
+    changeOfCoordMatrix bDiag b α p ^ 2 = s p p ∧
+    s p q = s q p ∧
+    s p p ≠ 0 ∧
+    (s p 0 = 1 ∧ s 0 q = 1) ∧
+    (∃ x y : K, x ≠ y ∧ x ^ 2 = s p p ∧ y ^ 2 = s p p) :=
+  xor_diagBasis_conditions_of_idempotent_of_two_ne_zero hb hbDiag h2 (by rw [hb0, mul_one]) α p q
+
 /-- Over a characteristic-zero field `K`, when `b 0 * b 0 = b 0` (in particular when `b 0 = 1`),
 all six simplified necessary conditions hold unconditionally for every `n : ℕ`. -/
 theorem xor_diagBasis_conditions_of_idempotent_charZero {n : ℕ} {K V : Type*} [Field K]
@@ -584,12 +646,8 @@ theorem xor_diagBasis_conditions_of_idempotent_charZero {n : ℕ} {K V : Type*} 
     s p q = s q p ∧
     s p p ≠ 0 ∧
     (s p 0 = 1 ∧ s 0 q = 1) ∧
-    (∃ x y : K, x ≠ y ∧ x ^ 2 = s p p ∧ y ^ 2 = s p p) := by
-  have hs00 : s 0 0 = 1 := hb.self_zero_eq_one_of_mul_self (bitXor_zero n 0) hb0
-  obtain ⟨h1, h2, h3, h4, ⟨h5a, h5b⟩, h6⟩ := xor_diagBasis_conditions_charZero hb hbDiag α p q
-  rw [hs00] at h1 h2 h5b h6
-  rw [mul_one] at h2 h6
-  exact ⟨h1, hs00, h2, h3, h4, ⟨h5a.trans h5b, h5b⟩, h6⟩
+    (∃ x y : K, x ≠ y ∧ x ^ 2 = s p p ∧ y ^ 2 = s p p) :=
+  xor_diagBasis_conditions_of_idempotent_of_two_ne_zero hb hbDiag two_ne_zero hb0 α p q
 
 /-- Over a characteristic-zero field `K`, when `b 0 = 1` in a unital algebra `V`, all six
 simplified necessary conditions hold unconditionally for every `n : ℕ`. -/
@@ -606,6 +664,30 @@ theorem xor_diagBasis_conditions_of_one_charZero {n : ℕ} {K V : Type*} [Field 
     (s p 0 = 1 ∧ s 0 q = 1) ∧
     (∃ x y : K, x ≠ y ∧ x ^ 2 = s p p ∧ y ^ 2 = s p p) :=
   xor_diagBasis_conditions_of_idempotent_charZero hb hbDiag (by rw [hb0, mul_one]) α p q
+
+/-- Counterexample showing that item 6 of Theorem 13 (`main.tex:517`) and Corollary 15
+(`main.tex:547`) fails at `n = 0` over `GF(2)` (`ZMod 2`): the canonical 1-dimensional algebra over
+`ZMod 2` admits a diagonal basis and has `s 0 0 = 1`, yet `1 : ZMod 2` has only a single square
+root in `ZMod 2`. -/
+theorem xor_diagBasis_item6_zmod2_counterexample :
+    ∃ (b : Module.Basis (Fin (2 ^ 0)) (ZMod 2) (ZMod 2))
+      (s : Fin (2 ^ 0) → Fin (2 ^ 0) → ZMod 2),
+      HasMultIndex b s (bitXor 0) ∧
+      IsDiagBasis b ∧
+      b 0 = 1 ∧
+      ¬ ∃ x y : ZMod 2, x ≠ y ∧ x ^ 2 = s 0 0 * s 0 0 ∧ y ^ 2 = s 0 0 * s 0 0 := by
+  let b : Module.Basis (Fin (2 ^ 0)) (ZMod 2) (ZMod 2) :=
+    (Module.Basis.singleton (Fin 1) (ZMod 2)).reindex (finCongr (by norm_num : 1 = 2 ^ 0))
+  have hb_one : ∀ p : Fin (2 ^ 0), b p = 1 := fun p ↦ by
+    simp [b]
+  refine ⟨b, fun _ _ ↦ 1, ?_, ?_, hb_one 0, ?_⟩
+  · intro p q
+    simp [hb_one]
+  · intro α β
+    have hαβ : α = β := Fin.ext (by omega)
+    subst hαβ
+    simp [hb_one]
+  · decide
 
 end XorDiagonalBasis
 

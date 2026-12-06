@@ -36,7 +36,7 @@ client-side order books"* (`arXiv:2506.13991`, `main.tex:99-158`).
   `Papers.arxiv_2506_13991.OrderedMap.maxKey_spec`,
   `Papers.arxiv_2506_13991.OrderedMap.nextKey_eq_some_iff`,
   `Papers.arxiv_2506_13991.OrderedMap.prevKey_eq_some_iff`: exact ADT contract laws.
-* `Papers.arxiv_2506_13991.OrderBook.adjust_preserves_pos`,
+* `Papers.arxiv_2506_13991.OrderBook.adjustRaw_pos`,
   `Papers.arxiv_2506_13991.OrderBook.adjust_amount_self`,
   `Papers.arxiv_2506_13991.OrderBook.adjust_find_ne`,
   `Papers.arxiv_2506_13991.OrderBook.adjust_deletes_of_zero`: correctness of Procedure
@@ -91,7 +91,7 @@ theorem find_empty (k : α) : (empty : OrderedMap α β).find k = none := by rfl
 /-- The empty ordered map has size `0`. -/
 @[simp]
 theorem size_empty : (empty : OrderedMap α β).size = 0 := by
-  simp [size]
+  simp [size, empty]
 
 /-- Key `k` belongs to `m.dom` iff `m.find k` returns `some v` for some `v`. -/
 theorem mem_dom_iff {m : OrderedMap α β} {k : α} : k ∈ m.dom ↔ ∃ v, m.find k = some v := by
@@ -103,8 +103,8 @@ theorem mem_dom_iff_find_isSome (m : OrderedMap α β) (k : α) :
   m.mem_dom_iff_isSome k
 
 /-- The size of `m` is zero iff its domain is empty. -/
-theorem size_eq_zero_iff (m : OrderedMap α β) : m.size = 0 ↔ m.dom = ∅ := by
-  simp [size]
+theorem size_eq_zero_iff (m : OrderedMap α β) : m.size = 0 ↔ m.dom = ∅ :=
+  Finset.card_eq_zero (s := m.dom)
 
 /-- Key `k` is absent from `m.dom` iff `m.find k = none`. -/
 theorem not_mem_dom_iff {m : OrderedMap α β} {k : α} : k ∉ m.dom ↔ m.find k = none := by
@@ -195,12 +195,14 @@ theorem dom_erase [DecidableEq α] (m : OrderedMap α β) (k : α) :
 @[simp]
 theorem find_erase_self [DecidableEq α] (m : OrderedMap α β) (k : α) :
     (m.erase k).find k = none := by
-  simp [erase, find]
+  rw [find, erase]
+  exact Function.update_self k none m.lookup
 
 /-- Erasing `k` leaves lookup at any `k' ≠ k` unchanged. -/
 theorem find_erase_ne [DecidableEq α] (m : OrderedMap α β) {k k' : α} (hne : k' ≠ k) :
     (m.erase k).find k' = m.find k' := by
-  simp [erase, find, hne]
+  rw [find, find, erase]
+  exact Function.update_of_ne hne none m.lookup
 
 /-- Erasing a present key decreases `size` by `1`. -/
 theorem size_erase_of_mem [DecidableEq α] {m : OrderedMap α β} {k : α} (hk : k ∈ m.dom) :
@@ -227,12 +229,14 @@ theorem dom_set [DecidableEq α] (m : OrderedMap α β) (k : α) (v : β) :
 @[simp]
 theorem find_set_self [DecidableEq α] (m : OrderedMap α β) (k : α) (v : β) :
     (m.set k v).find k = some v := by
-  simp [set, find]
+  rw [find, set]
+  exact Function.update_self k (some v) m.lookup
 
 /-- `set k v` leaves lookup at any `k' ≠ k` unchanged. -/
 theorem find_set_ne [DecidableEq α] (m : OrderedMap α β) {k k' : α} (hne : k' ≠ k) (v : β) :
     (m.set k v).find k' = m.find k' := by
-  simp [set, find, hne]
+  rw [find, find, set]
+  exact Function.update_of_ne hne (some v) m.lookup
 
 /-- Erasing `k` then inserting `⟨k, v⟩` equals overwriting `k` with `v`. -/
 theorem insert_erase_eq_set [DecidableEq α] (m : OrderedMap α β) (k : α) (v : β) :
@@ -349,12 +353,12 @@ theorem nextKey_eq_some_iff (m : OrderedMap α β) (k a : α) :
 /-- `prevKey m k` is `none` iff no key in `m` is strictly smaller than `k`. -/
 theorem prevKey_eq_none_iff (m : OrderedMap α β) (k : α) :
     m.prevKey k = none ↔ ∀ b ∈ m.dom, k ≤ b :=
-  predecessor_eq_none_iff
+  predecessor_eq_none_iff (s := m.dom)
 
 /-- `prevKey m k` is `some a` iff `a` is the greatest key in `m` strictly smaller than `k`. -/
 theorem prevKey_eq_some_iff (m : OrderedMap α β) (k a : α) :
     m.prevKey k = some a ↔ a ∈ m.dom ∧ a < k ∧ ∀ b ∈ m.dom, b < k → b ≤ a :=
-  predecessor_eq_some_iff
+  predecessor_eq_some_iff (s := m.dom)
 
 end Ordered
 
@@ -501,7 +505,7 @@ theorem adjust_find_ne [DecidableEq α] (ob : OrderBook α) {π π' : α} (hne :
 theorem adjust_deletes_of_zero [DecidableEq α] (ob : OrderBook α) (π : α) (Δ : ℤ)
     (hzero : ob.amountAt π + Δ = 0) :
     π ∉ (ob.adjust π Δ (le_of_eq hzero.symm)).levels.dom := by
-  rw [← amountAt_eq_zero_iff, adjust_amount_self, hzero]
+  rw [← amountAt_eq_zero_iff, adjust_amount_self ob π Δ _, hzero]
 
 /-- If the adjusted amount at `π` is strictly positive, `adjust` stores that exact amount at `π`. -/
 theorem adjust_stores_of_pos [DecidableEq α] (ob : OrderBook α) (π : α) (Δ : ℤ)

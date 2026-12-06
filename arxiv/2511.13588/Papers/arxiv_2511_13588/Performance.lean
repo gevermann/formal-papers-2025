@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Agustin Castellano, Shijie Pan, Enrique
-   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v1),
+   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v2),
    https://arxiv.org/abs/2511.13588. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,47 +17,47 @@ import Mathlib.Tactic.Linarith
 /-!
 # Performance Guarantees and Suboptimality Bounds
 
-Formalizes Section 4.2, Appendix B.2 (Theorem 1), and Appendix B.3 (Theorem 2 and Remark
-`eq:err`) of *Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v1`).
+Formalizes Section 4.2, Appendix B.2 (Theorem 1), and Appendix B.3 (Theorem 2) of
+*Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v2`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.13588».jUb`, `Papers.«arxiv-2511.13588».jLb`: nonparametric upper and lower
+- `Papers.arxiv_2511_13588.jUb`, `Papers.arxiv_2511_13588.jLb`: nonparametric upper and lower
   cost-to-go envelopes (`def:J-ub`).
-- `Papers.«arxiv-2511.13588».jLb_le_val_le_jUb`: sandwiching of `J_ε` between `jLb` and `jUb`
+- `Papers.arxiv_2511_13588.jLb_le_val_le_jUb`: sandwiching of `J_ε` between `jLb` and `jUb`
   when `L_J ≤ lam`.
-- `Papers.«arxiv-2511.13588».bellmanOp`: Bellman evaluation operator under a stationary policy `π`.
-- `Papers.«arxiv-2511.13588».policyCost_le_of_bellmanOp_le`: Bellman superharmonic inequality
+- `Papers.arxiv_2511_13588.bellmanOp`: Bellman evaluation operator under a stationary policy `π`.
+- `Papers.arxiv_2511_13588.policyCost_le_of_bellmanOp_le`: Bellman superharmonic inequality
   `T^π J ≤ J → J^π ≤ J`.
-- `Papers.«arxiv-2511.13588».bellmanOp_jUb_le`,
-  `Papers.«arxiv-2511.13588».policyCost_nonparamPolicy_le_jUb`,
-  `Papers.«arxiv-2511.13588».policyCost_nonparamPolicy_le_jUb_of_stageLip`:
+- `Papers.arxiv_2511_13588.bellmanOp_jUb_le`,
+  `Papers.arxiv_2511_13588.policyCost_nonparamPolicy_le_jUb`,
+  `Papers.arxiv_2511_13588.policyCost_nonparamPolicy_le_jUb_of_stageLip`:
   repaired policy evaluation inequality (`thm:pi-eval`, `eq:lambda`).
-- `Papers.«arxiv-2511.13588».relGap_conservative_le`,
-  `Papers.«arxiv-2511.13588».relGap_original_le`,
-  `Papers.«arxiv-2511.13588».performance_guarantees_nonparamPolicy_of_stageLip`,
-  `Papers.«arxiv-2511.13588».performance_guarantees_nonparamPolicy`: conservative and original
+- `Papers.arxiv_2511_13588.relGap_conservative_le`,
+  `Papers.arxiv_2511_13588.relGap_original_le`,
+  `Papers.arxiv_2511_13588.performance_guarantees_nonparamPolicy_of_stageLip`,
+  `Papers.arxiv_2511_13588.performance_guarantees_nonparamPolicy`: conservative and original
   relative suboptimality bounds (`thm:performance-guarantees`, `eq:relative-performance`,
   `eq:true-relative-performance`).
-- `Papers.«arxiv-2511.13588».relErrorBound`, `Papers.«arxiv-2511.13588».relErrorBound_le_iff`,
-  `Papers.«arxiv-2511.13588».relGap_le_relErrorBound`: local relative error certificate
+- `Papers.arxiv_2511_13588.relErrorBound`, `Papers.arxiv_2511_13588.relErrorBound_le_iff`,
+  `Papers.arxiv_2511_13588.relGap_le_relErrorBound`: local relative error certificate
   (`eq:err`).
 
 ## Source correspondence
 
-- `\label{def:J-ub}` (`main.tex:299-306`): `jUb`, `jLb`, `jLb_le_val_le_jUb`.
-- `\label{thm:pi-eval}`, `\label{eq:lambda}` (`main.tex:309-325`, `main.tex:804-863`):
+- Definition 3 (`def:J-ub`, `main.tex:345-355`): `jUb`, `jLb`, `jLb_le_val_le_jUb`.
+- Theorem 1 & Eq. (7) (`thm:pi-eval`, `eq:lambda`, `main.tex:359-368`, `main.tex:851-936`):
   `bellmanOp`, `policyCost_le_of_bellmanOp_le`, `bellmanOp_jUb_le`,
   `policyCost_nonparamPolicy_le_jUb`, `policyCost_nonparamPolicy_le_jUb_of_stageLip`.
-- `\label{thm:performance-guarantees}` (`main.tex:327-347`, `main.tex:865-916`):
+- Theorem 2 (`thm:performance-guarantees`, `main.tex:377-401`, `main.tex:938-1015`):
   `relGap_conservative_le`, `relGap_original_le`,
   `performance_guarantees_nonparamPolicy_of_stageLip`, `performance_guarantees_nonparamPolicy`.
-- `\label{eq:err}` (`main.tex:917-922`): `relErrorBound`, `relErrorBound_le_iff`,
+- Remark in draft proof (`eq:err`, `main.tex:1016-1022`): `relErrorBound`, `relErrorBound_le_iff`,
   `relGap_le_relErrorBound`.
 
 ## Formalization notes
 
-Theorem 1 (`main.tex:309-318`) relies in its proof (`main.tex:851`) on bounding
+Theorem 1 (`main.tex:359-368`) relies in its proof (`main.tex:919`) on bounding
 `c(x, u_i) + γ J_ε(f(x, u_i)) - j_i ≤ L_J ‖x - x_i‖`, which requires Lipschitzness of the stage
 cost / fixed-action Q-function (`L_c + γ L_J L_f ≤ L_J` gives the exact `λ` threshold in
 `eq:lambda`, while arbitrary stage Lipschitz `L_c` holds with
@@ -77,8 +77,9 @@ section ValueEnvelopes
 
 variable {E : Type*} [SeminormedAddCommGroup E]
 
-/-- **Nonparametric upper envelope** (`def:J-ub`, `main.tex:302`):
+/-- **Nonparametric upper envelope** (`def:J-ub`, `main.tex:352`):
 $J_{\mathrm{ub}}^\lambda(x) = \min_{1 \le i \le N} \{\mathbf{J}_i + \lambda \|x - x_i\|\}$. -/
+@[nolint defsWithUnderscore]
 def jUb {N : ℕ} [NeZero N] (xD : Fin N → E) (jD : Fin N → ℝ) (lam : ℝ) (x : E) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (fun i : Fin N ↦ jD i + lam * ‖x - xD i‖)
 
@@ -115,8 +116,9 @@ theorem jUb_nonneg {N : ℕ} [NeZero N] {xD : Fin N → E} {jD : Fin N → ℝ} 
     0 ≤ jUb xD jD lam x :=
   le_jUb x fun i ↦ add_nonneg (hj i) (mul_nonneg hlam (norm_nonneg _))
 
-/-- **Nonparametric lower envelope** (`def:J-ub`, `main.tex:303`):
+/-- **Nonparametric lower envelope** (`def:J-ub`, `main.tex:353`):
 $J_{\mathrm{lb}}^\lambda(x) = \max_{1 \le i \le N} \{\mathbf{J}_i - \lambda \|x - x_i\|\}$. -/
+@[nolint defsWithUnderscore]
 def jLb {N : ℕ} [NeZero N] (xD : Fin N → E) (jD : Fin N → ℝ) (lam : ℝ) (x : E) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i : Fin N ↦ jD i - lam * ‖x - xD i‖)
 
@@ -152,7 +154,7 @@ end ValueEnvelopes
 
 section EnvelopeSandwich
 
-/-- **Envelope sandwiching** (`main.tex:306`): if `J_ε` is `L_J`-Lipschitz on `X`, `L_J ≤ lam`,
+/-- **Envelope sandwiching** (`main.tex:356`): if `J_ε` is `L_J`-Lipschitz on `X`, `L_J ≤ lam`,
 and every dataset entry satisfies `xD i ∈ X` and `jD i = J_ε (xD i)`, then
 `jLb xD jD lam x ≤ J_ε x ≤ jUb xD jD lam x` for all `x ∈ X`. -/
 theorem jLb_le_val_le_jUb {E : Type*} [NormedAddCommGroup E] {X : Set E} {J_ε : E → ℝ}
@@ -180,8 +182,9 @@ section BellmanOperatorAndLemma
 
 variable {E U : Type*}
 
-/-- **Bellman evaluation operator** (`main.tex:811`) under a stationary policy `π`:
+/-- **Bellman evaluation operator** (`main.tex:858`) under a stationary policy `π`:
 $(\mathcal{T}^\pi J)(x) = c(x, \pi(x)) + \gamma J(f(x, \pi(x)))$. -/
+@[nolint defsWithUnderscore]
 def bellmanOp (f : E → U → E) (c : E → U → ℝ) (γ : ℝ) (π : E → U) (J : E → ℝ) (x : E) : ℝ :=
   c x (π x) + γ * J (f x (π x))
 
@@ -191,14 +194,14 @@ theorem bellmanOp_def (f : E → U → E) (c : E → U → ℝ) (γ : ℝ) (π :
     bellmanOp f c γ π J x = c x (π x) + γ * J (f x (π x)) := by
   rfl
 
-/-- Monotonicity of `bellmanOp` when `0 ≤ γ` (`main.tex:815-816`). -/
+/-- Monotonicity of `bellmanOp` when `0 ≤ γ` (`main.tex:862-863`). -/
 theorem bellmanOp_mono {f : E → U → E} {c : E → U → ℝ} {γ : ℝ} (hγ : 0 ≤ γ) {π : E → U}
     {X : Set E} {J₁ J₂ : E → ℝ} (hJ : ∀ y ∈ X, J₁ y ≤ J₂ y) {x : E} (hfx : f x (π x) ∈ X) :
     bellmanOp f c γ π J₁ x ≤ bellmanOp f c γ π J₂ x := by
   rw [bellmanOp_def, bellmanOp_def]
   exact add_le_add_right (mul_le_mul_of_nonneg_left (hJ _ hfx) hγ) _
 
-/-- **Bellman superharmonic lemma** (`main.tex:823-832`): if `π` is recursively feasible on `X`,
+/-- **Bellman superharmonic lemma** (`main.tex:870-879`): if `π` is recursively feasible on `X`,
 stage costs are nonnegative on `X × U_set`, `0 ≤ γ`, `J` is nonnegative on `X`, and
 `bellmanOp f c γ π J x ≤ J x` on `X`, then the infinite-horizon stage-cost series is summable and
 `policyCost f c γ π x₀ ≤ J x₀` for all `x₀ ∈ X`. (Holds for the full range `γ ∈ (0, 1]` as well as
@@ -260,7 +263,7 @@ section Theorem1PolicyEvaluation
 
 variable {E U : Type*} [NormedAddCommGroup E] [NormedAddCommGroup U]
 
-/-- **Repaired Theorem 1 Bellman contraction step (`thm:pi-eval`, `main.tex:848-861`)**:
+/-- **Repaired Theorem 1 Bellman contraction step (`thm:pi-eval`, `main.tex:915-935`)**:
 for any stage-Lipschitz constant `L_c ≥ 0` on `X`, if
 `lam ≥ (L_c + 2 * γ * L_J * L_f) / (1 - γ * L_f)` (which reduces to
 `lam ≥ ((1 + γ * L_f) / (1 - γ * L_f)) * L_J` whenever `L_c + γ * L_J * L_f ≤ L_J`),
@@ -398,7 +401,7 @@ theorem policyCost_nonparamPolicy_le_jUb_of_stageLip {f : E → U → E} {c : E 
     (fun y hy ↦ bellmanOp_jUb_le_of_stageLip hγ₀ hε hlip hγLf hJ hLc_nn hc_lip hdata htraj
       hrec hlam hy) hx
 
-/-- **Repaired Theorem 1 (`thm:pi-eval`, `main.tex:309-318`, exact `eq:lambda` bound)**:
+/-- **Repaired Theorem 1 (`thm:pi-eval`, `main.tex:359-368`, exact `eq:lambda` bound)**:
 when `L_c + γ * L_J * L_f ≤ L_J` and `lam ≥ ((1 + γ * L_f) / (1 - γ * L_f)) * L_J`,
 `policyCost f c γ (nonparamPolicy xD uD jD lam) x ≤ jUb xD jD lam x` for all `x ∈ X`. -/
 theorem policyCost_nonparamPolicy_le_jUb {f : E → U → E} {c : E → U → ℝ} {γ : ℝ} (hγ₀ : 0 ≤ γ)
@@ -430,8 +433,9 @@ end Theorem1PolicyEvaluation
 
 section ErrorBoundDefinition
 
-/-- Local relative error bound `RErr` from Remark (`eq:err`, `main.tex:919`):
+/-- Local relative error bound `RErr` (`eq:err`, draft remark `main.tex:1016-1022`):
 $\mathrm{Err}(j_i, \lambda, d_i, \eta) = \frac{2 \lambda d_i}{j_i + \eta - \lambda d_i}$. -/
+@[nolint defsWithUnderscore]
 def relErrorBound (j_i lam d_i eta : ℝ) : ℝ :=
   (2 * lam * d_i) / (j_i + eta - lam * d_i)
 
@@ -456,7 +460,7 @@ theorem relErrorBound_le_iff {j_i lam d_i eta β : ℝ} (hlam : 0 < lam) (hβ : 
     linarith
 
 /-- **Theorem 2, second part (`thm:performance-guarantees`, `eq:true-relative-performance`,
-`main.tex:338-341`, `898-914`)**: if the conservative gap is bounded by `β ≥ 0` on `X`, `J_ε ≥ 0`,
+`main.tex:388-394`, `994-1015`)**: if the conservative gap is bounded by `β ≥ 0` on `X`, `J_ε ≥ 0`,
 `IsPerturbLipschitz J_ε J_0 X ε L` with `0 ≤ ε` and `L * ε < η`, then the relative optimality gap
 w.r.t. the original optimal cost `J_0` is at most `(β * η + L * ε) / (η - L * ε)`. -/
 theorem relGap_original_le {E : Type*} {X : Set E} (hXne : X.Nonempty) {J_π J_ε J_0 : E → ℝ}
@@ -507,8 +511,8 @@ section Theorem2PerformanceGuarantees
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- **Theorem 2, first part (`thm:performance-guarantees`, `eq:relative-performance`,
-`main.tex:330-337`)**: if `J_π ≤ jUb` on `X`, `J_ε` is `L_J`-Lipschitz on `X` with `L_J ≤ lam`,
-`J_ε ≥ 0` on `X`, `β > 0`, `η > 0`, and every `x ∈ X` is within distance
+`main.tex:377-387`, `940-961`)**: if `J_π ≤ jUb` on `X`, `J_ε` is `L_J`-Lipschitz on `X` with
+`L_J ≤ lam`, `J_ε ≥ 0` on `X`, `β > 0`, `η > 0`, and every `x ∈ X` is within distance
 `(β / ((2 + β) * lam)) * (jD i + η)` of some dataset point `xD i`, then the relative optimality gap
 w.r.t. the conservative cost `J_ε` is at most `β` pointwise and in supremum over `X`. -/
 theorem relGap_conservative_le {X : Set E} (hXne : X.Nonempty) {J_π J_ε : E → ℝ}
@@ -551,7 +555,7 @@ theorem relGap_conservative_le {X : Set E} (hXne : X.Nonempty) {J_π J_ε : E �
   rintro y ⟨x, hx, rfl⟩
   exact hpt x hx
 
-/-- Soundness of `relErrorBound` (`eq:err`, `main.tex:917-920`):
+/-- Soundness of `relErrorBound` (`eq:err`, draft remark `main.tex:1016-1022`):
 within a dataset ball centered at `xD i`, `(J_π x - J_ε x) / (J_ε x + η) ≤ relErrorBound ...`. -/
 theorem relGap_le_relErrorBound {X : Set E} {J_π J_ε : E → ℝ} {L_J lam η : ℝ}
     (hJ : IsValueLipschitz J_ε X L_J) (hlam : L_J ≤ lam) {N : ℕ} [NeZero N] {xD : Fin N → E}
@@ -571,12 +575,13 @@ theorem relGap_le_relErrorBound {X : Set E} {J_π J_ε : E → ℝ} {L_J lam η 
   rw [relErrorBound_def]
   exact div_le_div₀ hnum_nn hnum hden hden_le
 
-/-- **Composed Theorem 2 (`thm:performance-guarantees`, `main.tex:327-347`, stage-cost Lipschitz
+/-- **Composed Theorem 2 (`thm:performance-guarantees`, `main.tex:377-401`, stage-cost Lipschitz
 form)**: under the hypotheses of Theorem 1 (`policyCost_nonparamPolicy_le_jUb_of_stageLip`),
-`L_J ≤ lam`, `0 < β`, `0 < η`, `L * ε < η`, and sufficient dataset coverage (`eq:cover`), the
+`L_J ≤ lam`, `0 < β`, `0 < η`, `L * ε < η`, and sufficient dataset coverage (`main.tex:382`), the
 closed-loop cost `policyCost f c γ (nonparamPolicy xD uD jD lam)` satisfies both the conservative
-relative optimality bound `(9)` (`≤ β`) and the original relative optimality bound `(10)`
-(`≤ (β * η + L * ε) / (η - L * ε)`), pointwise and in supremum over `X`. -/
+relative optimality bound `eq:relative-performance` (`≤ β`) and the original relative optimality
+bound `eq:true-relative-performance` (`≤ (β * η + L * ε) / (η - L * ε)`), pointwise and in
+supremum over `X`. -/
 theorem performance_guarantees_nonparamPolicy_of_stageLip {U : Type*} [NormedAddCommGroup U]
     {f : E → U → E} {c : E → U → ℝ} {γ : ℝ} (hγ₀ : 0 ≤ γ) {X : Set E} (hXne : X.Nonempty)
     {U_set : Set U} {ε L_f L_u L_J L_c L lam β η : ℝ} {J_ε J_0 : E → ℝ} (hε : 0 ≤ ε)
@@ -610,10 +615,10 @@ theorem performance_guarantees_nonparamPolicy_of_stageLip {U : Type*} [NormedAdd
   have horig := relGap_original_le hXne hε hβ.le hη hpert hLε hJ_nn hcons.1
   exact ⟨hcons.1, hcons.2, horig.1, horig.2⟩
 
-/-- **Composed Theorem 2 (`thm:performance-guarantees`, `main.tex:327-347`, exact `eq:lambda`
+/-- **Composed Theorem 2 (`thm:performance-guarantees`, `main.tex:377-401`, exact `eq:lambda`
 threshold)**: when `L_c + γ * L_J * L_f ≤ L_J` and
-`lam ≥ ((1 + γ * L_f) / (1 - γ * L_f)) * L_J`, `nonparamPolicy xD uD jD lam` satisfies both `(9)`
-and `(10)` pointwise and in supremum over `X`. -/
+`lam ≥ ((1 + γ * L_f) / (1 - γ * L_f)) * L_J`, `nonparamPolicy xD uD jD lam` satisfies both
+`eq:relative-performance` and `eq:true-relative-performance` pointwise and in supremum over `X`. -/
 theorem performance_guarantees_nonparamPolicy {U : Type*} [NormedAddCommGroup U]
     {f : E → U → E} {c : E → U → ℝ} {γ : ℝ} (hγ₀ : 0 ≤ γ) {X : Set E} (hXne : X.Nonempty)
     {U_set : Set U} {ε L_f L_u L_J L_c L lam β η : ℝ} {J_ε J_0 : E → ℝ} (hε : 0 ≤ ε)

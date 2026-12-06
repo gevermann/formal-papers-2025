@@ -10,9 +10,9 @@ The notes below record mathematical discrepancies identified during the Lean 4 f
 Mohamad N. Nasser, *On extensions of the standard representation of the braid group to the Singular
 Braid group* (`arXiv:2504.09256v1`, `main.tex`).
 
-### 1. Missing $n \ge 3$ Hypothesis in Theorem 9 (`\label{irred}`, Section 2, line 274 of `arXiv:2504.09256v1`)
+### 1. Missing $n \ge 3$ Hypothesis in Theorem 9 (Section 2, line 274 of `arXiv:2504.09256v1`)
 
-- **Source statement**: Theorem 9 (`\label{irred}`, line 274 of `main.tex`) states without a
+- **Source statement**: Theorem 9 (Section 2, line 274 of `main.tex`) states without a
   restriction on $n$ that the complex standard representation
   $\rho_S : B_n \to GL_n(\mathbb{C})$ is irreducible if and only if $t \neq 1$.
 - **Note**: The equivalence holds for all $n \ge 3$, but fails for $n = 2$
@@ -29,9 +29,9 @@ Braid group* (`arXiv:2504.09256v1`, `main.tex`).
     `Papers.arxiv_2504_09256.standardBraidRepComplex_isIrreducible_iff` in
     `Papers/arxiv_2504_09256/Representations.lean`.
 
-### 2. Unconstrained Outer Diagonal Scalar $u \in (\mathbb{Z}[t^{\pm 1}])^\times$ in Theorem 13 (`\label{ThSB3}`, Section 3, lines 334–364 of `arXiv:2504.09256v1`)
+### 2. Unconstrained Outer Diagonal Scalar $u \in (\mathbb{Z}[t^{\pm 1}])^\times$ in Theorem 13 (Section 3, lines 334–364 of `arXiv:2504.09256v1`)
 
-- **Source statement**: Theorem 13 (`\label{ThSB3}`, lines 334–364 of `main.tex`, `arXiv:2504.09256v1`) states that for
+- **Source statement**: Theorem 13 (Section 3, lines 334–364 of `main.tex`, `arXiv:2504.09256v1`) states that for
   $n \ge 3$, every representation $\rho'_S : SB_n \to GL_n(\mathbb{Z}[t^{\pm 1}])$ extending
   $\rho_S : B_n \to GL_n(\mathbb{Z}[t^{\pm 1}])$ acts on $\tau_i$ ($1 \le i \le n - 1$) as
   $$I_{i-1} \oplus \begin{pmatrix} a & ct \\ c & a \end{pmatrix} \oplus I_{n-i-1}$$
@@ -56,9 +56,9 @@ Braid group* (`arXiv:2504.09256v1`, `main.tex`).
     `Papers.arxiv_2504_09256.singularBraidExtension_local_eq_of_three_le` in
     `Papers/arxiv_2504_09256/SingularExtensionsThree.lean`.
 
-### 3. Missing $n \ge 3$ Hypothesis in Theorem 16 (`\label{irredd}`, Section 4.1, lines 551–585 of `arXiv:2504.09256v1`)
+### 3. Missing $n \ge 3$ Hypothesis in Theorem 16 (Section 4.1, lines 551–585 of `arXiv:2504.09256v1`)
 
-- **Source statement**: Theorem 16 (`\label{irredd}`, lines 551–585 of `main.tex`, `arXiv:2504.09256v1`, following
+- **Source statement**: Theorem 16 (Section 4.1, lines 551–585 of `main.tex`, `arXiv:2504.09256v1`, following
   Lemma 14 at line 504 with $n \ge 2$) states without a lower bound $n \ge 3$ that an extension
   $\rho'_S : SB_n \to GL_n(\mathbb{C})$ of the form determined in Section 3 is irreducible when
   $t \neq 1$, and when $t = 1$ is irreducible if and only if $a + c \neq 1$.
@@ -130,7 +130,6 @@ formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
 
 | Module | Source Section | Contents |
 | --- | --- | --- |
-| `Papers/arxiv_2504_09256.lean` | Overview | Top-level umbrella importing all modules |
 | `Papers/arxiv_2504_09256/Presentations.lean` | Section 2 (Defs. 1–3) | Presentations of $SM_n$, $SB_n$, $VSM_n$, $VSB_n$ and canonical homomorphisms |
 | `Papers/arxiv_2504_09256/Representations.lean` | Section 2 (Defs. 4–8, Thm. 9) | Local representations, $\rho_B$, $\rho_F$, $\rho_S$, and irreducibility ($n \ge 3$) |
 | `Papers/arxiv_2504_09256/SingularExtensions.lean` | Section 2 (Def. 5), Section 3 (Thm. 12) | Local representations of $SM_n$/$SB_n$, singular standard families, and $n = 2$ classification |

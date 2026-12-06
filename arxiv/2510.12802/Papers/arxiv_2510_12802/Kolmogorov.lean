@@ -183,6 +183,7 @@ theorem information_content_lazyDigest
 /-- A real number `x : ℝ` is computable (`main.tex:335-341`) if there exist computable integer
 numerator and positive natural denominator sequences approximating `x` to within `2⁻ᵐ` at every
 precision `m : ℕ`. -/
+@[nolint defsWithUnderscore]
 def IsComputableReal (x : ℝ) : Prop :=
   ∃ (num : ℕ → ℤ) (den : ℕ → ℕ), Computable num ∧ Computable den ∧
     (∀ m, 0 < den m) ∧

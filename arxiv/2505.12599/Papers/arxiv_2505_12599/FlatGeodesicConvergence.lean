@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Zhou, Shu Liu, Xinzhe Zuo, Wuchen Li,
-   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599,
+   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599v3,
    https://arxiv.org/abs/2505.12599. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,11 +38,9 @@ equations, and second-order Euclidean Hessian characterizations on finite state 
 
 ## Source correspondence
 
-`main.tex`:
-* Section 4.3 (`\label{sub:convergence}`, `\eqref{eq:lambda-convex-flat}`,
-  `\eqref{eq:lyapunov_const_K}`,
-  `\eqref{eq:decay_lyapunov_const_K}`, lines 538–576).
-* Appendix C (`\label{append:Hessian}`, graph geodesic and Hessian equivalence, lines 1043–1069).
+`main.tex` (`arXiv:2505.12599v3`):
+* Section 4.3 (Eqs. (32)–(34) and Theorem 6, lines 574–616).
+* Appendix D (graph geodesic and Hessian equivalence, lines 1443–1467).
 
 ## Formalization Notes
 
@@ -63,6 +61,7 @@ variable {V : Type*} [Fintype V]
 /-- Flat-metric geodesic $\lambda$-strong convexity on $S \subseteq (V \to \mathbb{R})$ with
 respect to $K^\dagger$: $\mathcal{U}(p) + (\hat{p} - p) \cdot \nabla_p\mathcal{U}(p) +
 \frac{\lambda}{2}\,(\hat{p} - p) \cdot (K^\dagger (\hat{p} - p)) \le \mathcal{U}(\hat{p})$. -/
+@[nolint defsWithUnderscore]
 def IsFlatGeodesicallyStronglyConvex [DecidableEq V] (K : Matrix V V ℝ) (U : (V → ℝ) → ℝ)
     (gradU : (V → ℝ) → V → ℝ) (S : Set (V → ℝ)) (lam : ℝ) : Prop :=
   ∀ p ∈ S, ∀ pHat ∈ S,
@@ -135,6 +134,7 @@ theorem exists_isFlatGeodesicallyStronglyConvex_chiSqDiv [Nontrivial V] [Decidab
 /-- Constant-mobility Lyapunov functional $\mathcal{L}(t) = \frac{1}{2} e^{\sqrt{\lambda} t}
 \|\sqrt{\lambda}(p - \pi) + \psi K\|_{K^\dagger}^2 +
 e^{\sqrt{\lambda} t}(\mathcal{U}(p) - \mathcal{U}(\pi))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def flatLyapunov [DecidableEq V] (K : Matrix V V ℝ) (U : (V → ℝ) → ℝ) (π : V → ℝ)
     (lam t : ℝ) (p ψ : V → ℝ) : ℝ :=
   (1 / 2 : ℝ) * Real.exp (Real.sqrt lam * t) *
@@ -181,7 +181,7 @@ private lemma hasDerivAt_quadForm_symm {M : Matrix V V ℝ} (hM : M.IsSymm)
   simp only [Finset.sum_add_distrib, hswap, dotProduct, Matrix.mulVec, Finset.mul_sum, ← two_mul]
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- Exact time-derivative identity `\eqref{eq:decay_lyapunov_const_K}` for `flatLyapunov` along any
+/-- Exact time-derivative identity (Eq. (34)) for `flatLyapunov` along any
 constant-mobility `IsAMCMCSol` trajectory with $\gamma(t) = 2\sqrt{\lambda}$ ($\lambda > 0$). -/
 theorem hasDerivAt_flatLyapunov [DecidableEq V] {π : V → ℝ} {Q Θ₀ : Matrix V V ℝ}
     {U : (V → ℝ) → ℝ} {gradU : (V → ℝ) → V → ℝ} {lam : ℝ} {p ψ : ℝ → V → ℝ}
@@ -338,7 +338,7 @@ theorem antitoneOn_flatLyapunov [DecidableEq V] {π : V → ℝ} {Q Θ₀ : Matr
   have hts : t ∈ s := interior_subset ht
   exact deriv_flatLyapunov_nonpos (hd t hts) hKpsd hconv (hpS t hts) hπS
 
-/-- Theorem `thm:convergence_rate`: exponential potential decay
+/-- Theorem 6 (`main.tex` lines 596–598): exponential potential decay
 $\mathcal{U}(p(t)) - \mathcal{U}(\pi) \le e^{-\sqrt{\lambda} t}\mathcal{L}(t) \le
 e^{-\sqrt{\lambda} t}\mathcal{L}(0)$ under $\gamma(t) = 2\sqrt{\lambda}$. -/
 theorem sub_le_exp_neg_sqrt_mul_flatLyapunov [DecidableEq V] {π : V → ℝ} {Q Θ₀ : Matrix V V ℝ}
@@ -431,6 +431,7 @@ variable {V : Type*} [Fintype V]
 
 /-- Graph Wasserstein geodesic ODE (`IsAMCMCSol` with $\gamma = 0$ and $\nabla_p\mathcal{U} = 0$).
 -/
+@[nolint defsWithUnderscore]
 def IsGraphGeodesicSol [DecidableEq V] (ω : Matrix V V ℝ) (Θ : (V → ℝ) → Matrix V V ℝ)
     (dΘ : (V → ℝ) → V → V → ℝ) (p ψ : ℝ → V → ℝ) (s : Set ℝ) : Prop :=
   IsAMCMCSol ω Θ dΘ (fun _ _ ↦ 0) (fun _ ↦ 0) p ψ s

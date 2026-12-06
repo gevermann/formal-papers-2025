@@ -130,6 +130,7 @@ def buildBucketsM {σ : ℕ} (d : PreprocData σ) (n : ℕ) (xs : List (Fin n)) 
 
 theorem size_buildBucketsM {σ : ℕ} (d : PreprocData σ) (n : ℕ) (xs : List (Fin n)) :
     (buildBucketsM d n xs).ret.size = σ := by
+  cases d
   simp [buildBucketsM, size_bucketGroupM]
 
 private theorem totalBucketLen_buildBucketsM_le {σ : ℕ} (d : PreprocData σ) (n : ℕ)
@@ -728,7 +729,7 @@ private theorem ret_algLinearLoopM_iff {σ : ℕ} {T : List (Fin σ)}
       · intro hall j hj hbr j' hside
         exact hall j (by omega) hbr j' hside
 
-/-- **Algorithm 2** (`\label{alg:linear}`, `main.tex:340–367`): determines in `O(n)` time and
+/-- **Algorithm 2** (`main.tex:340–367`): determines in `O(n)` time and
 `O(n)` words whether `xs` represents a suffixient set for `T`. -/
 def algLinearM {σ : ℕ} (T : List (Fin σ)) (xs : List (Fin T.length)) :
     TimeM ResourceCost Bool := do
@@ -988,7 +989,7 @@ private theorem words_checkAllBucketsM (psv nsv : Array ℤ) (C : Array (List �
     · have hrec := ih (c + 1) (by omega); omega
     · simp [ResourceCost.zero_words]
 
-/-- **Algorithm 3** (`\label{alg:cardinality}`, `main.tex:408–427`): given a suffixient set `xs`,
+/-- **Algorithm 3** (`main.tex:408–427`): given a suffixient set `xs`,
 determines in `O(n)` time and `O(n)` words whether `xs.toFinset` has minimum cardinality among
 all suffixient sets for `T`. -/
 def algCardinalityM {σ : ℕ} (T : List (Fin σ)) (xs : List (Fin T.length)) :

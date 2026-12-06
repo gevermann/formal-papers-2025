@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Atharv Pandey, Lakshmanan Kuppusamy, "A
-   Predictive Framework for Base-n Radix Sort Optimization", arXiv:2509.19021,
-   https://arxiv.org/abs/2509.19021. Original paper copyright (c) 2025 the author(s), licensed
+   Adapted (AI-generated Lean 4 formalization) from: Atharv Pandey, Lakshmanan Kuppusamy,
+   "Optimization of Base-n Radix Sort for Skewed Datasets", arXiv:2509.19021v1,
+   https://arxiv.org/abs/2509.19021v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Papers.arxiv_2509_19021.Correctness
 
 Formalizes Section 5 (*Analysis of the Optimization*, `main.tex:564-627`) and Section 6.1
 (*Theoretical Analysis and Performance Prediction*, `main.tex:824-850`) of Pandey and Kuppusamy
-(`arXiv:2509.19021`), and connects the simplified Section 5 cost model directly to the exact
+(`arXiv:2509.19021v1`), and connects the simplified Section 5 cost model directly to the exact
 element-pass count of the executable `slprSortTimeM` implementation:
 
 - `stage1Cost`, `stage2Cost`, `stage3Cost`, `slprModelCost`, `bnrsModelCost`: the three-stage

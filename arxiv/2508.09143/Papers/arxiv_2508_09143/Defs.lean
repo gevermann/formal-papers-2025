@@ -79,30 +79,26 @@ def IDGPInstance.edgeInterval (I : IDGPInstance V) (e : Sym2 V) : Set ℝ :=
   Set.Icc (I.dLo e) (I.dHi e)
 
 theorem IDGPInstance.edgeInterval_def (I : IDGPInstance V) (e : Sym2 V) :
-    I.edgeInterval e = Set.Icc (I.dLo e) (I.dHi e) := by
-  rfl
+    I.edgeInterval e = Set.Icc (I.dLo e) (I.dHi e) := by rfl
 
 @[simp]
 theorem IDGPInstance.mem_edgeInterval_iff (I : IDGPInstance V) (e : Sym2 V) (r : ℝ) :
-    r ∈ I.edgeInterval e ↔ I.dLo e ≤ r ∧ r ≤ I.dHi e := by
-  rfl
+    r ∈ I.edgeInterval e ↔ I.dLo e ≤ r ∧ r ≤ I.dHi e := by rfl
 
 /-- Closed distance interval `[dLo s(u, v), dHi s(u, v)]` between vertices `u` and `v`. -/
 def IDGPInstance.distInterval (I : IDGPInstance V) (u v : V) : Set ℝ :=
   I.edgeInterval s(u, v)
 
 theorem IDGPInstance.distInterval_def (I : IDGPInstance V) (u v : V) :
-    I.distInterval u v = Set.Icc (I.dLo s(u, v)) (I.dHi s(u, v)) := by
-  rfl
+    I.distInterval u v = Set.Icc (I.dLo s(u, v)) (I.dHi s(u, v)) := by rfl
 
 @[simp]
 theorem IDGPInstance.mem_distInterval_iff (I : IDGPInstance V) (u v : V) (r : ℝ) :
-    r ∈ I.distInterval u v ↔ I.dLo s(u, v) ≤ r ∧ r ≤ I.dHi s(u, v) := by
-  rfl
+    r ∈ I.distInterval u v ↔ I.dLo s(u, v) ≤ r ∧ r ≤ I.dHi s(u, v) := by rfl
 
 theorem IDGPInstance.distInterval_symm (I : IDGPInstance V) (u v : V) :
     I.distInterval u v = I.distInterval v u := by
-  simp [IDGPInstance.distInterval_def, Sym2.eq_swap]
+  simp only [I.distInterval_def, Sym2.eq_swap]
 
 /-- Exact distance value `dLo s(u, v)` associated with an edge `{u, v}` (equal to `dHi s(u, v)`
 whenever `{u, v}` lies in `exactEdges`). -/
@@ -110,49 +106,44 @@ def IDGPInstance.exactDist (I : IDGPInstance V) (u v : V) : ℝ :=
   I.dLo s(u, v)
 
 theorem IDGPInstance.exactDist_def (I : IDGPInstance V) (u v : V) :
-    I.exactDist u v = I.dLo s(u, v) := by
-  rfl
+    I.exactDist u v = I.dLo s(u, v) := by rfl
 
 theorem IDGPInstance.exactDist_symm (I : IDGPInstance V) (u v : V) :
     I.exactDist u v = I.exactDist v u := by
-  simp [IDGPInstance.exactDist_def, Sym2.eq_swap]
+  simp only [I.exactDist_def, Sym2.eq_swap]
 
 theorem IDGPInstance.exactDist_pos (I : IDGPInstance V) {u v : V} (h : I.graph.Adj u v) :
     0 < I.exactDist u v :=
   I.dLo_pos (I.graph.mem_edgeSet.mpr h)
 
-/-- A realization of an `iDGP` instance in `ℝ³` (`\label{sec:1:eq:instance_iDGP}`): a vertex map
-`x : V → EuclideanSpace ℝ (Fin 3)` whose pairwise Euclidean norms lie in the prescribed edge
-intervals for all edges of `graph`. -/
+/-- A realization of an `iDGP` instance in `ℝ³` (Definition 1, Eq. (1), `2026_jogo.tex:93-101`):
+a vertex map `x : V → EuclideanSpace ℝ (Fin 3)` whose pairwise Euclidean norms lie in the
+prescribed edge intervals for all edges of `graph`. -/
 def IDGPInstance.IsRealization (I : IDGPInstance V)
     (x : V → EuclideanSpace ℝ (Fin 3)) : Prop :=
   ∀ ⦃u v : V⦄, I.graph.Adj u v → ‖x u - x v‖ ∈ I.distInterval u v
 
 theorem IDGPInstance.isRealization_def (I : IDGPInstance V)
     (x : V → EuclideanSpace ℝ (Fin 3)) :
-    I.IsRealization x = ∀ ⦃u v : V⦄, I.graph.Adj u v → ‖x u - x v‖ ∈ I.distInterval u v := by
-  rfl
+    I.IsRealization x = ∀ ⦃u v : V⦄, I.graph.Adj u v → ‖x u - x v‖ ∈ I.distInterval u v := by rfl
 
 @[simp]
 theorem IDGPInstance.isRealization_iff (I : IDGPInstance V)
     (x : V → EuclideanSpace ℝ (Fin 3)) :
     I.IsRealization x ↔
       ∀ ⦃u v : V⦄, I.graph.Adj u v →
-        I.dLo s(u, v) ≤ ‖x u - x v‖ ∧ ‖x u - x v‖ ≤ I.dHi s(u, v) := by
-  rfl
+        I.dLo s(u, v) ≤ ‖x u - x v‖ ∧ ‖x u - x v‖ ≤ I.dHi s(u, v) := by rfl
 
 /-- Predicate stating that all edges of `I` carry exact (degenerate singleton) distance bounds. -/
 def IDGPInstance.IsExactDGP (I : IDGPInstance V) : Prop :=
   ∀ ⦃e : Sym2 V⦄, e ∈ I.graph.edgeSet → I.dLo e = I.dHi e
 
 theorem IDGPInstance.isExactDGP_def (I : IDGPInstance V) :
-    I.IsExactDGP = ∀ ⦃e : Sym2 V⦄, e ∈ I.graph.edgeSet → I.dLo e = I.dHi e := by
-  rfl
+    I.IsExactDGP = ∀ ⦃e : Sym2 V⦄, e ∈ I.graph.edgeSet → I.dLo e = I.dHi e := by rfl
 
 @[simp]
 theorem IDGPInstance.isExactDGP_iff (I : IDGPInstance V) :
-    I.IsExactDGP ↔ ∀ ⦃e : Sym2 V⦄, e ∈ I.graph.edgeSet → I.dLo e = I.dHi e := by
-  rfl
+    I.IsExactDGP ↔ ∀ ⦃e : Sym2 V⦄, e ∈ I.graph.edgeSet → I.dLo e = I.dHi e := by rfl
 
 /-- Squared Euclidean distance on unordered vertex pairs `Sym2 V`. -/
 noncomputable def sym2DistSq (x : V → EuclideanSpace ℝ (Fin 3)) (e : Sym2 V) : ℝ :=
@@ -160,11 +151,10 @@ noncomputable def sym2DistSq (x : V → EuclideanSpace ℝ (Fin 3)) (e : Sym2 V)
 
 @[simp]
 theorem sym2DistSq_mk (x : V → EuclideanSpace ℝ (Fin 3)) (u v : V) :
-    sym2DistSq x s(u, v) = ‖x u - x v‖ ^ 2 := by
-  rfl
+    sym2DistSq x s(u, v) = ‖x u - x v‖ ^ 2 := by rfl
 
-/-- Quartic global minimization objective `\label{sec:1:eq:minglob_DGP}` for exact `DGP` instances:
-`∑_{e ∈ E} (‖x_u - x_v‖² - d_{u,v}²)²`. -/
+/-- Quartic global minimization objective (Eq. (2), `2026_jogo.tex:111`) for exact `DGP`
+instances: `∑_{e ∈ E} (‖x_u - x_v‖² - d_{u,v}²)²`. -/
 noncomputable def IDGPInstance.dgpGlobalObjective [Fintype V] (I : IDGPInstance V)
     (x : V → EuclideanSpace ℝ (Fin 3)) : ℝ := by
   classical
@@ -175,7 +165,7 @@ theorem IDGPInstance.dgpGlobalObjective_nonneg [Fintype V] (I : IDGPInstance V)
     0 ≤ I.dgpGlobalObjective x := by
   classical
   unfold IDGPInstance.dgpGlobalObjective
-  exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  exact Finset.sum_nonneg fun (e : Sym2 V) (_ : e ∈ I.graph.edgeFinset) ↦ sq_nonneg _
 
 /-- For an exact `DGP` instance, a configuration `x` is a realization if and only if it is a zero
 (hence global minimizer) of `dgpGlobalObjective`. -/
@@ -211,13 +201,11 @@ def predecessorsWith (prec : V → V → Prop) (v : V) : Set V :=
   {u : V | prec u v}
 
 theorem predecessorsWith_def (prec : V → V → Prop) (v : V) :
-    predecessorsWith prec v = {u : V | prec u v} := by
-  rfl
+    predecessorsWith prec v = {u : V | prec u v} := by rfl
 
 @[simp]
 theorem mem_predecessorsWith_iff (prec : V → V → Prop) (u v : V) :
-    u ∈ predecessorsWith prec v ↔ prec u v := by
-  rfl
+    u ∈ predecessorsWith prec v ↔ prec u v := by rfl
 
 /-- Set of predecessors `γ(v) = {u ∈ V | u < v}` for an ordered vertex type. -/
 def predecessors [LT V] (v : V) : Set V :=
@@ -225,16 +213,14 @@ def predecessors [LT V] (v : V) : Set V :=
 
 @[simp]
 theorem mem_predecessors_iff [LT V] (u v : V) :
-    u ∈ predecessors v ↔ u < v := by
-  rfl
+    u ∈ predecessors v ↔ u < v := by rfl
 
 /-- Set of vertices `N(v) = {u ∈ V | {u, v} ∈ E}` adjacent to `v` in `I.graph`. -/
 def IDGPInstance.neighbors (I : IDGPInstance V) (v : V) : Set V :=
   {u : V | s(u, v) ∈ I.graph.edgeSet}
 
 theorem IDGPInstance.neighbors_def (I : IDGPInstance V) (v : V) :
-    I.neighbors v = {u : V | s(u, v) ∈ I.graph.edgeSet} := by
-  rfl
+    I.neighbors v = {u : V | s(u, v) ∈ I.graph.edgeSet} := by rfl
 
 @[simp]
 theorem IDGPInstance.mem_neighbors_iff (I : IDGPInstance V) (u v : V) :
@@ -254,7 +240,8 @@ def IDGPInstance.adjPredecessorsWith (I : IDGPInstance V) (prec : V → V → Pr
 theorem IDGPInstance.mem_adjPredecessorsWith_iff (I : IDGPInstance V) (prec : V → V → Prop)
     (u v : V) :
     u ∈ I.adjPredecessorsWith prec v ↔ I.graph.Adj u v ∧ prec u v := by
-  simp [IDGPInstance.adjPredecessorsWith]
+  simp only [IDGPInstance.adjPredecessorsWith, Set.mem_inter_iff, I.mem_neighbors_iff,
+    mem_predecessorsWith_iff]
 
 /-- Set of adjacent predecessors `U_v = N(v) ∩ γ(v)` for `[LT V]`. -/
 def IDGPInstance.adjPredecessors [LT V] (I : IDGPInstance V) (v : V) : Set V :=
@@ -263,7 +250,7 @@ def IDGPInstance.adjPredecessors [LT V] (I : IDGPInstance V) (v : V) : Set V :=
 @[simp]
 theorem IDGPInstance.mem_adjPredecessors_iff [LT V] (I : IDGPInstance V) (u v : V) :
     u ∈ I.adjPredecessors v ↔ I.graph.Adj u v ∧ u < v := by
-  simp [IDGPInstance.adjPredecessors]
+  simp only [IDGPInstance.adjPredecessors, I.mem_adjPredecessorsWith_iff]
 
 /-- Cardinality `κ_v = |U_v|` of the set of adjacent predecessors of `v`. -/
 noncomputable def IDGPInstance.adjPredCountWith (I : IDGPInstance V) (prec : V → V → Prop)
@@ -271,39 +258,35 @@ noncomputable def IDGPInstance.adjPredCountWith (I : IDGPInstance V) (prec : V �
   (I.adjPredecessorsWith prec v).ncard
 
 theorem IDGPInstance.adjPredCountWith_def (I : IDGPInstance V) (prec : V → V → Prop) (v : V) :
-    I.adjPredCountWith prec v = (I.adjPredecessorsWith prec v).ncard := by
-  rfl
+    I.adjPredCountWith prec v = (I.adjPredecessorsWith prec v).ncard := by rfl
 
 /-- Cardinality `κ_v = |U_v|` for `[LT V]`. -/
 noncomputable def IDGPInstance.adjPredCount [LT V] (I : IDGPInstance V) (v : V) : ℕ :=
   I.adjPredCountWith (· < ·) v
 
-/-- Set of exact-distance edges `E₀ = {e ∈ E | dLo e = dHi e}` (`\label{sec:2:eq:E0}`). -/
+/-- Set of exact-distance edges `E₀ = {e ∈ E | dLo e = dHi e}`
+(Definition 2, `2026_jogo.tex:155-182`). -/
 def IDGPInstance.exactEdges (I : IDGPInstance V) : Set (Sym2 V) :=
   {e ∈ I.graph.edgeSet | I.dLo e = I.dHi e}
 
 theorem IDGPInstance.exactEdges_def (I : IDGPInstance V) :
-    I.exactEdges = {e ∈ I.graph.edgeSet | I.dLo e = I.dHi e} := by
-  rfl
+    I.exactEdges = {e ∈ I.graph.edgeSet | I.dLo e = I.dHi e} := by rfl
 
 @[simp]
 theorem IDGPInstance.mem_exactEdges_iff (I : IDGPInstance V) (e : Sym2 V) :
-    e ∈ I.exactEdges ↔ e ∈ I.graph.edgeSet ∧ I.dLo e = I.dHi e := by
-  rfl
+    e ∈ I.exactEdges ↔ e ∈ I.graph.edgeSet ∧ I.dLo e = I.dHi e := by rfl
 
 /-- Set of strict interval-distance edges `E_I = {e ∈ E | dLo e < dHi e}`
-(`\label{sec:2:eq:EI}`). -/
+(Definition 2, `2026_jogo.tex:155-182`). -/
 def IDGPInstance.intervalEdges (I : IDGPInstance V) : Set (Sym2 V) :=
   {e ∈ I.graph.edgeSet | I.dLo e < I.dHi e}
 
 theorem IDGPInstance.intervalEdges_def (I : IDGPInstance V) :
-    I.intervalEdges = {e ∈ I.graph.edgeSet | I.dLo e < I.dHi e} := by
-  rfl
+    I.intervalEdges = {e ∈ I.graph.edgeSet | I.dLo e < I.dHi e} := by rfl
 
 @[simp]
 theorem IDGPInstance.mem_intervalEdges_iff (I : IDGPInstance V) (e : Sym2 V) :
-    e ∈ I.intervalEdges ↔ e ∈ I.graph.edgeSet ∧ I.dLo e < I.dHi e := by
-  rfl
+    e ∈ I.intervalEdges ↔ e ∈ I.graph.edgeSet ∧ I.dLo e < I.dHi e := by rfl
 
 /-- The exact edges `E₀` and strict interval edges `E_I` partition `E`. -/
 theorem IDGPInstance.exactEdges_union_intervalEdges (I : IDGPInstance V) :
@@ -328,13 +311,11 @@ def StrictTriangleInequalities (a b c : ℝ) : Prop :=
   a < b + c ∧ b < a + c ∧ c < a + b
 
 theorem strictTriangleInequalities_def (a b c : ℝ) :
-    StrictTriangleInequalities a b c = (a < b + c ∧ b < a + c ∧ c < a + b) := by
-  rfl
+    StrictTriangleInequalities a b c = (a < b + c ∧ b < a + c ∧ c < a + b) := by rfl
 
 @[simp]
 theorem strictTriangleInequalities_iff (a b c : ℝ) :
-    StrictTriangleInequalities a b c ↔ a < b + c ∧ b < a + c ∧ c < a + b := by
-  rfl
+    StrictTriangleInequalities a b c ↔ a < b + c ∧ b < a + c ∧ c < a + b := by rfl
 
 /-- Three vertices `u, v, w` form an exact-distance non-degenerate triangle clique in `E₀` when
 all three unordered pairs lie in `exactEdges` and their exact distances satisfy the strict
@@ -347,8 +328,7 @@ def IDGPInstance.IsExactTriangleClique (I : IDGPInstance V) (u v w : V) : Prop :
 theorem IDGPInstance.isExactTriangleClique_iff (I : IDGPInstance V) (u v w : V) :
     I.IsExactTriangleClique u v w ↔
       s(u, v) ∈ I.exactEdges ∧ s(u, w) ∈ I.exactEdges ∧ s(v, w) ∈ I.exactEdges ∧
-        StrictTriangleInequalities (I.exactDist u v) (I.exactDist u w) (I.exactDist v w) := by
-  rfl
+        StrictTriangleInequalities (I.exactDist u v) (I.exactDist u w) (I.exactDist v w) := by rfl
 
 theorem IDGPInstance.IsExactTriangleClique.ne_left_mid {I : IDGPInstance V} {u v w : V}
     (h : I.IsExactTriangleClique u v w) : u ≠ v :=
@@ -372,8 +352,8 @@ theorem IDGPInstance.IsExactTriangleClique.isClique {I : IDGPInstance V} {u v w 
   all_goals first | exact (hab rfl).elim | exact huv | exact huv.symm
                   | exact huw | exact huw.symm | exact hvw | exact hvw.symm
 
-/-- Discretizability predicate (`\label{sec:2:def:iddgp}`) stating that a total vertex ordering
-`v : Fin n ≃ V` makes `I` an instance of the `iDDGP` in `ℝ³`:
+/-- Discretizability predicate (Definition 3, `2026_jogo.tex:186-199`) stating that a total vertex
+ordering `v : Fin n ≃ V` makes `I` an instance of the `iDDGP` in `ℝ³`:
 * `S1`: `{v₀, v₁, v₂}` induces a clique in `E₀` satisfying strict triangle inequalities;
 * `S2`: for every vertex `v_i` with `3 ≤ i` (i.e., the fourth vertex onward), there exist three
   adjacent predecessors `v_{i₃}, v_{i₂}, v_{i₁}` such that `{v_i, v_{i₂}}` and `{v_i, v_{i₁}}`
@@ -401,8 +381,7 @@ theorem IDGPInstance.isIDDGPOrder_iff (I : IDGPInstance V) {n : ℕ} (v : Fin n 
             v i₃ ∈ I.neighbors (v i) ∧
             s(v i, v i₂) ∈ I.exactEdges ∧
             s(v i, v i₁) ∈ I.exactEdges ∧
-            I.IsExactTriangleClique (v i₃) (v i₂) (v i₁) := by
-  rfl
+            I.IsExactTriangleClique (v i₃) (v i₂) (v i₁) := by rfl
 
 /-- Every vertex from the fourth onward in an `iDDGP` ordering has at least three adjacent
 predecessors (`κ_{v_i} ≥ 3`). -/

@@ -36,7 +36,7 @@ of characteristic zero.
   `Papers.arxiv_2501_18744.recipPartitionCoeff_composition`,
   `Papers.arxiv_2501_18744.example_five_one_recipr_denominator_counterexample`: generating-series
   and reciprocal formulas for integer compositions `Composition n`, plus the degree-$1$ discrepancy
-  for the shifted denominator printed in `\eqref{recipr}`.
+  for the shifted denominator printed in Eq. (5.3).
 - `Papers.arxiv_2501_18744.sum_logPartitionCoeff_compositions`,
   `Papers.arxiv_2501_18744.compExponent`,
   `Papers.arxiv_2501_18744.composition_exponents_from_thm2`,
@@ -65,12 +65,12 @@ Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 *"On the $q$-factorization of power series"* (arXiv:2501.18744v2),
 `PowerSeriesFactorizations-Revision-2.tex`, Section 5 (lines
 321–418):
-- Example 5.1 (lines 322–367), `\eqref{ancomps}`, `\eqref{simp2d}`, `\eqref{recipr}`:
+- Example 5.1 (lines 322–367), Eq. (5.1), Eq. (5.2), Eq. (5.3):
   `compositionSeries_mul_one_sub_two_X`, `inv_qFactorSeries_composition`,
   `recipPartitionCoeff_composition`, `example_five_one_recipr_denominator_counterexample`,
   `sum_logPartitionCoeff_compositions`, `compExponent`, `composition_exponents_from_thm2`,
   `composition_qFactorSeries_eq_qProdSeries`, `oeis_A059966_values`.
-- Example 5.2 (lines 369–418), `\eqref{fibexponents}`, `\eqref{Leq}`, `\eqref{recipr2}`:
+- Example 5.2 (lines 369–418), Eq. (5.4), Eq. (5.5), Eq. (5.6):
   `fibSuccSeries_mul_one_sub_X_sub_X_sq`, `inv_qFactorSeries_fibSucc`,
   `recipPartitionCoeff_fibSucc`, `sum_logPartitionCoeff_fib`,
   `sum_logPartitionCoeff_fib_zero_ne`, `fibExponent`, `fib_exponents_from_thm2`,
@@ -78,7 +78,7 @@ Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 
 ## Formalization Notes
 
-In Example 5.1, `\eqref{recipr}` (line 355 of `PowerSeriesFactorizations-Revision-2.tex`),
+In Example 5.1, Eq. (5.3) (line 355 of `PowerSeriesFactorizations-Revision-2.tex`),
 the proof prints the shifted denominator $1 + 2q + 4q^2 + 8q^3 + \cdots$ instead of the
 composition generating series $1 + q + 2q^2 + 4q^3 + \cdots = (1 - q)/(1 - 2q)$, whereas the
 next line (line 357) writes the true reciprocal $(1 - 2q)/(1 - q) = 1 - q - q^2 - q^3 - \cdots$.

@@ -37,15 +37,15 @@ The paper's informal/computational remarks—specifically the exhaustive verific
 | Module | Paper Section | Contents |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2510_16522/Basic.lean` | Section 1 | `density`, `kravitzSumset`, `linearCombSumset`, `PontiverosConjecture`, 6-coefficient refutation (`sixCoeff_sumset_eq_univ`), `maxAvoidCard`, `asymptoticAvoidDensity`, `extremalLowerSet` ($1/4$ lower bound), `extremalLowerSetSharpConjecture` (plus `erratum_sharp_conjecture_p_two`), and direct + Cauchy–Davenport $1/3$ upper bounds |
-| `Papers/arxiv_2510_16522/LinearProgram.lean` | Section 2 & Appendix (`LP_appendix.tex`) | `signedSet`, `atomicCount`, `atomicDensity`, `aggregateCount`, `aggregateDensity`, LP constraints `(1)`–`(5)`, exact $22 \times 53$ LP table and dual certificate for $X = \{0,2,3,4,7,8,9,10\}$, `appendix_card_le`, `unit_mem_kravitzSumset_of_coprime_six`, Theorem 1 (`main_lp`), `m_{1,1,2} ≤ 2/7`, and refutation of Conjecture 1 via Theorem 1 |
+| `Papers/arxiv_2510_16522/LinearProgram.lean` | Section 2 & Appendix (`LP_appendix.tex`) | `signedSet`, `atomicCount`, `atomicDensity`, `aggregateCount`, `aggregateDensity`, LP constraints `(1)`–`(5)`, exact $22 \times 53$ LP table and dual certificate for $X = \{0,2,3,4,7,8,9,10\}$, `appendix_card_le`, `unit_mem_kravitzSumset_of_coprime_six`, composite coprime-to-6 generalization (`kravitzSumset_eq_univ_of_coprime_six`), Theorem 1 (`main_lp`), `m_{1,1,2} ≤ 2/7`, and refutation of Conjecture 1 via Theorem 1 |
 | `Papers/arxiv_2510_16522/Combinatorial.lean` | Section 3 | `localMaxMod`, translation invariance, averaging bound, subset characterization, `localMaxInt`, integer-to-modular bridge, proof that $\Delta_{6,0}([0,41]) = 12$, Theorem 1 (`main_combinatorial`), conditional $3/11$ bound (`density_le_three_elevenths_of_localMaxInt_42`), and periodic composite-modulus construction (`exists_avoidSet_of_dvd`, plus `erratum_composite_density_counterexample`) |
 | `Papers/arxiv_2510_16522/Fourier.lean` | Section 4 | `autocorr`, convolution identity (`autocorr_eq_conv`), nonnegative Fourier weights (`fourierWeight`), positive-definite cosine expansion (`autocorr_eq_cosine_sum`), and extended LP coupling (`fourier_lp_constraint`) |
-| `Papers/arxiv_2510_16522.lean` | — | Root umbrella exporting all four modules |
 
 ## Main Declarations
 
 - `Papers.arxiv_2510_16522.PontiverosConjecture` and `not_pontiverosConjecture_sixCoeff`, `not_pontiverosConjecture_of_main`: Pontiveros's conjecture and both refutations (explicit 6-coefficient set and via Theorem 1).
 - `Papers.arxiv_2510_16522.appendix_card_le`: for every $n \ge 1$ and $A \subseteq \mathbb{Z}_n$ avoiding $6 \in A + A - 2A$, $7|A| \le 2n$.
+- `Papers.arxiv_2510_16522.kravitzSumset_eq_univ_of_coprime_six`, `kravitzSumset_eq_univ_of_coprime_six_real`: composite-modulus generalization of Theorem 1 ($|A| > \frac{2}{7}n \implies A + A - 2A = \mathbb{Z}_n$ whenever $\gcd(n, 6) = 1$).
 - `Papers.arxiv_2510_16522.main_lp`, `main_lp_real`, `main_combinatorial_gt_41`, `main_combinatorial`, `main_combinatorial_real`: Theorem 1 ($|A| > \frac{2}{7}p \implies A + A - 2A = \mathbb{F}_p$ for prime $p > 3$).
 - `Papers.arxiv_2510_16522.quarter_le_asymptoticAvoidDensity`, `asymptoticAvoidDensity_le_third`, `asymptoticAvoidDensity_le_two_sevenths`: asymptotic bounds $1/4 \le m_{1,1,2} \le 2/7 \le 1/3$.
 - `Papers.arxiv_2510_16522.localMaxInt_six_Icc_41`: $\Delta_{6,0}([0, 41]) = 12$.

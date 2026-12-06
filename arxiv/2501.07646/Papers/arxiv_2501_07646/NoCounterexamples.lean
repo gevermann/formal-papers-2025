@@ -14,6 +14,8 @@ module
 
 public import Papers.arxiv_2501_07646.CounterexampleType
 
+import Papers.arxiv_2501_07646.MiddleLinkBound
+
 /-!
 # Nonexistence of Small Counterexamples of Type $(m, n)$
 
@@ -54,21 +56,21 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.07646v2`):
-  - Section 1 (`\label{thm:noexampletypemn}`, lines 165--168):
+  - Section 1 (Theorem 2, lines 165--168):
     `not_hasCounterexampleOfType_of_two_le_le_five`, `not_hasCounterexampleOfType_of_le_five`.
-  - Section 4.3 (`\label{thm:noexampletype2n}`, lines 1568--1575):
+  - Section 4.3 (Theorem 45, lines 1568--1575):
     `not_hasCounterexampleOfType_two`,
     `ProductSubstructure.not_isCounterexampleStructure_of_card_left_eq_two`,
     `ProductSubstructure.not_isCounterexampleStructure_of_card_right_eq_two`.
-  - Section 4.3 (`\label{thm:noexampletype3n}`, lines 1577--1589):
+  - Section 4.3 (Theorem 46, lines 1577--1589):
     `not_hasCounterexampleOfType_three`,
     `ProductSubstructure.not_isCounterexampleStructure_of_card_left_eq_three`,
     `ProductSubstructure.not_isCounterexampleStructure_of_card_right_eq_three`.
-  - Section 4.3 (`\label{thm:4nnotpossible}`, lines 1592--1636):
+  - Section 4.3 (Theorem 47, lines 1592--1636):
     `not_hasCounterexampleOfType_four`,
     `ProductSubstructure.not_isCounterexampleStructure_of_card_left_eq_four`,
     `ProductSubstructure.not_isCounterexampleStructure_of_card_right_eq_four`.
-  - Section 4.3 (`\label{thm5nnotpossible}`, lines 1638--1662):
+  - Section 4.3 (Theorem 48, lines 1638--1662):
     `not_hasCounterexampleOfType_five`,
     `ProductSubstructure.not_isCounterexampleStructure_of_card_left_eq_five`,
     `ProductSubstructure.not_isCounterexampleStructure_of_card_right_eq_five`.

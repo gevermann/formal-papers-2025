@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 # Definitions for Non-Parametric Isolate-Detect (NPID)
 
 Faithful formalization of the statistical model, non-parametric CUSUM contrasts, Carlstein (1988)
-mean-dominant norms, the NPID expanding-interval algorithm, the §2.2 solution path and BIC
+mean-dominant norms, the NPID expanding-interval algorithm, the §2.3 solution path and BIC
 objective, and the §3.3 sparse grid variant from Andreas Anastasiou and Piotr Fryzlewicz,
 *"Non-parametric multiple change-point detection"* (`arXiv:2504.21379`).
 
@@ -38,28 +38,29 @@ objective, and the §3.3 sparse grid variant from Andreas Anastasiou and Piotr F
 
 ## Source correspondence
 
-* `main_arxiv.tex` (`arXiv:2504.21379`):
-  * `\eqref{our_model}`: `IsChangePointPartition`, `IsPiecewiseLaw`.
-  * `\eqref{mean_dominant}`: `MeanDominantNorm`, `l1MeanDominantNorm`, `l2MeanDominantNorm`,
+* `main_arxiv.tex` (`arXiv:2504.21379v1`):
+  * Eq. (1) (`main_arxiv.tex:106`): `IsChangePointPartition`, `IsPiecewiseLaw`.
+  * Eq. (2) (`main_arxiv.tex:137`): `MeanDominantNorm`, `l1MeanDominantNorm`, `l2MeanDominantNorm`,
     `lInfMeanDominantNorm`.
-  * `\eqref{empirical}`, `\eqref{contrast_non_par}`, `\eqref{CUSUM_F}`:
-    `ecdf`, `nonparamCusum`, `popCusum`, `aggregation`.
-  * `\eqref{def:deltaT}`, `\eqref{eq:K_intervals}`, `\eqref{expanding_points_s_e}`:
+  * Eq. (4) (`main_arxiv.tex:298`), Eq. (5) (`main_arxiv.tex:353`), Appendix B Eq. (16)
+    (`main_arxiv.tex:1199`): `ecdf`, `nonparamCusum`, `popCusum`, `aggregation`.
+  * Eqs. (6)–(8) (`main_arxiv.tex:392–406`):
     `minSpacing`, `numBlocks`, `rightGridPoint`, `leftGridPoint`, `rightEndpoints`, `leftEndpoints`.
-  * Section 2.1 (`NONPARAMETRICISOLATEDETECT`): `npid`, `npidSorted`.
-  * `\eqref{general_notation}`, Assumption `(A1)`: `segSpacing`, `segJump`, `minSignalStrength`.
-  * Section 2.2 (`\eqref{orderedcpts}`, `\eqref{BIC}`, `\eqref{S_T}`):
+  * Section 2.1 (`NONPARAMETRICISOLATEDETECT`, `main_arxiv.tex:410`): `npid`, `npidSorted`.
+  * Eq. (9) (`main_arxiv.tex:444`), Assumption `(A1)` (`main_arxiv.tex:452`):
+    `segSpacing`, `segJump`, `minSignalStrength`.
+  * Section 2.3 Eqs. (12)–(14) (`main_arxiv.tex:503–520`):
     `solutionPath`, `bicModel`, `profileLogLik`, `npidBic`.
-  * Section 3.3 (`\eqref{horizontal100}`): `sparseGrid`.
+  * Section 3.3 Eq. (15) (`main_arxiv.tex:678`): `sparseGrid`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` and `Papers/arxiv_2504_21379/Errata.lean` for
-discrepancies regarding the missing `λ_T ≤ δ_T / 3` isolation constraint and growing-`N(T)`
-uniformity in Theorem 1.
+See `README.md#formalization-notes`, `Papers/arxiv_2504_21379/ErrataIsolation.lean`, and
+`Papers/arxiv_2504_21379/Errata.lean` for discrepancies regarding the missing `λ_T ≤ δ_T / 3`
+isolation constraint and growing-`N(T)` uniformity in Theorem 1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -93,7 +94,9 @@ structure MeanDominantNorm (ι : Type*) [Fintype ι] where
   /-- Unit vector normalization `L(1) = 1` on nonempty finite index types. -/
   apply_one' : Nonempty ι → toFun (fun _ ↦ 1) = 1
 
-instance {ι : Type*} [Fintype ι] : CoeFun (MeanDominantNorm ι) (fun _ ↦ (ι → ℝ) → ℝ) :=
+/-- Coercion from `MeanDominantNorm ι` to functions `(ι → ℝ) → ℝ`. -/
+instance instCoeFunMeanDominantNorm {ι : Type*} [Fintype ι] :
+    CoeFun (MeanDominantNorm ι) (fun _ ↦ (ι → ℝ) → ℝ) :=
   ⟨MeanDominantNorm.toFun⟩
 
 namespace MeanDominantNorm
@@ -175,8 +178,8 @@ theorem apply_one (h : Nonempty ι) : L (fun _ ↦ 1) = 1 :=
 
 end MeanDominantNorm
 
-/-- The $L_1$ mean-dominant norm `(|ι|⁻¹) ∑ i, |x i|` (`\eqref{mean_dominant}`). -/
-def l1MeanDominantNorm (ι : Type*) [Fintype ι] : MeanDominantNorm ι where
+/-- The $L_1$ mean-dominant norm `(|ι|⁻¹) ∑ i, |x i|` (`§1 Eq. (2)`). -/
+@[expose] def l1MeanDominantNorm (ι : Type*) [Fintype ι] : MeanDominantNorm ι where
   toFun x := (Fintype.card ι : ℝ)⁻¹ * ∑ i : ι, |x i|
   nonneg' x := mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))
     (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
@@ -206,8 +209,8 @@ def l1MeanDominantNorm (ι : Type*) [Fintype ι] : MeanDominantNorm ι where
     have hne' : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
     simp [hne']
 
-/-- The $L_2$ mean-dominant norm `√((|ι|⁻¹) ∑ i, x i ^ 2)` (`\eqref{mean_dominant}`). -/
-def l2MeanDominantNorm (ι : Type*) [Fintype ι] : MeanDominantNorm ι where
+/-- The $L_2$ mean-dominant norm `√((|ι|⁻¹) ∑ i, x i ^ 2)` (`§1 Eq. (2)`). -/
+@[expose] def l2MeanDominantNorm (ι : Type*) [Fintype ι] : MeanDominantNorm ι where
   toFun x := √((Fintype.card ι : ℝ)⁻¹ * ∑ i : ι, x i ^ 2)
   nonneg' _ := Real.sqrt_nonneg _
   eq_zero_iff' x := by
@@ -291,8 +294,8 @@ def l2MeanDominantNorm (ι : Type*) [Fintype ι] : MeanDominantNorm ι where
     have hne' : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
     simp [hne']
 
-/-- The $L_\infty$ mean-dominant norm `⨆ i, |x i|` (`\eqref{mean_dominant}`). -/
-def lInfMeanDominantNorm (ι : Type*) [Fintype ι] : MeanDominantNorm ι where
+/-- The $L_\infty$ mean-dominant norm `⨆ i, |x i|` (`§1 Eq. (2)`). -/
+@[expose] def lInfMeanDominantNorm (ι : Type*) [Fintype ι] : MeanDominantNorm ι where
   toFun x := ⨆ i : ι, |x i|
   nonneg' x := by
     by_cases hne : Nonempty ι
@@ -398,9 +401,9 @@ end MeanDominantNorms
 
 section EmpiricalAndCusum
 
-/-- Sample empirical cumulative distribution function `\hat{F}_T(u)` (`\eqref{empirical}`)
+/-- Sample empirical cumulative distribution function `\hat{F}_T(u)` (`§2.1 Eq. (4)`)
 on `1 ≤ t ≤ T`. -/
-def ecdf (X : ℕ → ℝ) (T : ℕ) (u : ℝ) : ℝ :=
+@[expose] def ecdf (X : ℕ → ℝ) (T : ℕ) (u : ℝ) : ℝ :=
   ((T : ℝ)⁻¹) * ∑ t ∈ Finset.Icc 1 T, if X t ≤ u then (1 : ℝ) else 0
 
 /-- Unfolding identity for `ecdf`. -/
@@ -422,8 +425,8 @@ theorem ecdf_succ_eq_empiricalCdf (X : ℕ → ℝ) (n : ℕ) (u : ℝ) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   by_cases h : X (k + 1) ≤ u <;> simp [h]
 
-/-- Non-parametric CUSUM contrast `\tilde{B}_{s,e}^b(u)` (`\eqref{contrast_non_par}`). -/
-def nonparamCusum (X : ℕ → ℝ) (s b e : ℕ) (u : ℝ) : ℝ :=
+/-- Non-parametric CUSUM contrast `\tilde{B}_{s,e}^b(u)` (`§2.1 Eq. (5)`). -/
+@[expose] def nonparamCusum (X : ℕ → ℝ) (s b e : ℕ) (u : ℝ) : ℝ :=
   √(((e - b : ℕ) : ℝ) / (((b - s + 1 : ℕ) : ℝ) * ((e - s + 1 : ℕ) : ℝ))) *
       (∑ t ∈ Finset.Icc s b, if X t ≤ u then (1 : ℝ) else 0) -
     √(((b - s + 1 : ℕ) : ℝ) / (((e - b : ℕ) : ℝ) * ((e - s + 1 : ℕ) : ℝ))) *
@@ -438,8 +441,8 @@ theorem nonparamCusum_def (X : ℕ → ℝ) (s b e : ℕ) (u : ℝ) :
           (∑ t ∈ Finset.Icc (b + 1) e, if X t ≤ u then (1 : ℝ) else 0) :=
   rfl
 
-/-- Population non-parametric CUSUM `\tilde{F}_{s,e}^b(u)` (`\eqref{CUSUM_F}`). -/
-def popCusum (F : ℕ → Measure ℝ) (s b e : ℕ) (u : ℝ) : ℝ :=
+/-- Population non-parametric CUSUM `\tilde{F}_{s,e}^b(u)` (`App. B Eq. (16)`). -/
+@[expose] def popCusum (F : ℕ → Measure ℝ) (s b e : ℕ) (u : ℝ) : ℝ :=
   √(((e - b : ℕ) : ℝ) / (((b - s + 1 : ℕ) : ℝ) * ((e - s + 1 : ℕ) : ℝ))) *
       (∑ t ∈ Finset.Icc s b, cdf (F t) u) -
     √(((b - s + 1 : ℕ) : ℝ) / (((e - b : ℕ) : ℝ) * ((e - s + 1 : ℕ) : ℝ))) *
@@ -454,8 +457,8 @@ theorem popCusum_def (F : ℕ → Measure ℝ) (s b e : ℕ) (u : ℝ) :
           (∑ t ∈ Finset.Icc (b + 1) e, cdf (F t) u) :=
   rfl
 
-/-- Sample-evaluated vector `\boldsymbol{\tilde{B}}_{s,e}^b` (`\eqref{notation_vector}`). -/
-def aggVec (X : ℕ → ℝ) (T s b e : ℕ) : Fin T → ℝ :=
+/-- Sample-evaluated vector `\boldsymbol{\tilde{B}}_{s,e}^b` (`Supp. §S3 Eq. (S11)`). -/
+@[expose] def aggVec (X : ℕ → ℝ) (T s b e : ℕ) : Fin T → ℝ :=
   fun i ↦ nonparamCusum X s b e (X (i.val + 1))
 
 /-- Coordinate evaluation of `aggVec`. -/
@@ -465,8 +468,8 @@ theorem aggVec_apply (X : ℕ → ℝ) (T s b e : ℕ) (i : Fin T) :
   rfl
 
 /-- Sample-evaluated population vector `\boldsymbol{\tilde{F}}_{s,e}^b`
-(`\eqref{notation_vector}`). -/
-def popAggVec (X : ℕ → ℝ) (F : ℕ → Measure ℝ) (T s b e : ℕ) : Fin T → ℝ :=
+(`Supp. §S3 Eq. (S11)`). -/
+@[expose] def popAggVec (X : ℕ → ℝ) (F : ℕ → Measure ℝ) (T s b e : ℕ) : Fin T → ℝ :=
   fun i ↦ popCusum F s b e (X (i.val + 1))
 
 /-- Coordinate evaluation of `popAggVec`. -/
@@ -476,7 +479,7 @@ theorem popAggVec_apply (X : ℕ → ℝ) (F : ℕ → Measure ℝ) (T s b e : �
   rfl
 
 /-- Aggregated CUSUM contrast value `v_b = L(\boldsymbol{y}_b)` (`AGGREGATION`). -/
-def aggregation (X : ℕ → ℝ) (T s e : ℕ) (L : MeanDominantNorm (Fin T)) (b : ℕ) : ℝ :=
+@[expose] def aggregation (X : ℕ → ℝ) (T s e : ℕ) (L : MeanDominantNorm (Fin T)) (b : ℕ) : ℝ :=
   L (aggVec X T s b e)
 
 /-- Unfolding identity for `aggregation`. -/
@@ -556,8 +559,8 @@ end EmpiricalAndCusum
 section ModelAndNpid
 
 /-- Strictly increasing partition `0 = r_0 < r_1 < ... < r_N < r_{N+1} = T`
-(`\eqref{our_model}`). -/
-def IsChangePointPartition (T N : ℕ) (r : ℕ → ℕ) : Prop :=
+(`§1 Eq. (1)`). -/
+@[expose] def IsChangePointPartition (T N : ℕ) (r : ℕ → ℕ) : Prop :=
   r 0 = 0 ∧ r (N + 1) = T ∧ ∀ k ≤ N, r k < r (k + 1)
 
 /-- Unfolding equivalence for `IsChangePointPartition`. -/
@@ -586,7 +589,7 @@ theorem IsChangePointPartition.strictMono {T N : ℕ} {r : ℕ → ℕ}
 
 /-- Segment index `k ∈ {1, ..., N + 1}` containing time `t ∈ {1, ..., T}`: the smallest `k`
 with `t ≤ r k`. -/
-def timeSegment (N : ℕ) (r : ℕ → ℕ) (t : ℕ) : ℕ :=
+@[expose] def timeSegment (N : ℕ) (r : ℕ → ℕ) (t : ℕ) : ℕ :=
   ((List.range' 1 (N + 1)).find? fun k ↦ t ≤ r k).getD (N + 1)
 
 /-- Unfolding identity for `timeSegment`. -/
@@ -644,10 +647,10 @@ theorem IsChangePointPartition.timeSegment_eq_iff {T N : ℕ} {r : ℕ → ℕ}
     · have hmono : r k ≤ r (k₀ - 1) := hr.mono (by omega) (by omega)
       omega
 
-/-- `IsPiecewiseLaw P X T N r segDist`: the statistical model `\eqref{our_model}` where
+/-- `IsPiecewiseLaw P X T N r segDist`: the statistical model (`§1 Eq. (1)`) where
 `X_1, ..., X_T` are mutually independent measurable random variables with `X_t ~ segDist k`
 on `r_{k-1} + 1 ≤ t ≤ r_k` and distinct adjacent distributions `segDist k ≠ segDist (k + 1)`. -/
-def IsPiecewiseLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ → Ω → ℝ)
+@[expose] def IsPiecewiseLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ → Ω → ℝ)
     (T N : ℕ) (r : ℕ → ℕ) (segDist : ℕ → Measure ℝ) : Prop :=
   IsChangePointPartition T N r ∧
     (∀ k, 1 ≤ k → k ≤ N + 1 → IsProbabilityMeasure (segDist k)) ∧
@@ -669,15 +672,15 @@ theorem isPiecewiseLaw_iff {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
           P.map (X t) = segDist k) :=
   Iff.rfl
 
-/-- Individual segment length `\delta_j = r_j - r_{j-1}` (`\eqref{general_notation}`). -/
-def segSpacing (r : ℕ → ℕ) (j : ℕ) : ℕ := r j - r (j - 1)
+/-- Individual segment length `\delta_j = r_j - r_{j-1}` (`§2.2 Eq. (9)`). -/
+@[expose] def segSpacing (r : ℕ → ℕ) (j : ℕ) : ℕ := r j - r (j - 1)
 
 /-- Unfolding identity for `segSpacing`. -/
 theorem segSpacing_def (r : ℕ → ℕ) (j : ℕ) : segSpacing r j = r j - r (j - 1) := rfl
 
 /-- Minimum segment length `\delta_T = \min_{j=1,...,N+1} (r_j - r_{j-1})`
-(`\eqref{def:deltaT}`). -/
-def minSpacing (N : ℕ) (r : ℕ → ℕ) : ℕ :=
+(`§2.1 Eq. (6)`). -/
+@[expose] def minSpacing (N : ℕ) (r : ℕ → ℕ) : ℕ :=
   (Finset.Icc 1 (N + 1)).inf' (Finset.nonempty_Icc.mpr (by omega)) (segSpacing r)
 
 /-- Unfolding identity for `minSpacing`. -/
@@ -706,28 +709,28 @@ theorem minSpacing_pos {T N : ℕ} {r : ℕ → ℕ} (hr : IsChangePointPartitio
   rw [show j - 1 + 1 = j by omega] at hlt
   omega
 
-/-- Number of expanding blocks `K = ⌈T / λ_T⌉` (`\eqref{eq:K_intervals}`). -/
-def numBlocks (T lam : ℕ) : ℕ := (T + lam - 1) / lam
+/-- Number of expanding blocks `K = ⌈T / λ_T⌉` (`§2.1 Eq. (7)`). -/
+@[expose] def numBlocks (T lam : ℕ) : ℕ := (T + lam - 1) / lam
 
 /-- Unfolding identity for `numBlocks`. -/
 theorem numBlocks_def (T lam : ℕ) : numBlocks T lam = (T + lam - 1) / lam := rfl
 
 /-- Right-expanding grid endpoint `c_j^r = min (j * λ_T + 1) T` (`j ∈ 1..K`). -/
-def rightGridPoint (T lam j : ℕ) : ℕ := min (j * lam + 1) T
+@[expose] def rightGridPoint (T lam j : ℕ) : ℕ := min (j * lam + 1) T
 
 /-- Unfolding identity for `rightGridPoint`. -/
 theorem rightGridPoint_def (T lam j : ℕ) : rightGridPoint T lam j = min (j * lam + 1) T := rfl
 
 /-- Left-expanding grid startpoint `c_j^l = max (T - j * λ_T) 1` (`j ∈ 1..K`). -/
-def leftGridPoint (T lam j : ℕ) : ℕ :=
+@[expose] def leftGridPoint (T lam j : ℕ) : ℕ :=
   if T ≤ j * lam + 1 then 1 else T - j * lam
 
 /-- Unfolding identity for `leftGridPoint`. -/
 theorem leftGridPoint_def (T lam j : ℕ) :
     leftGridPoint T lam j = if T ≤ j * lam + 1 then 1 else T - j * lam := rfl
 
-/-- Right-expanding interval endpoints `R_{s,e}` (`\eqref{expanding_points_s_e}`). -/
-def rightEndpoints (T lam s e : ℕ) : List ℕ :=
+/-- Right-expanding interval endpoints `R_{s,e}` (`§2.1 Eq. (8)`). -/
+@[expose] def rightEndpoints (T lam s e : ℕ) : List ℕ :=
   ((List.range' 1 (numBlocks T lam)).map (rightGridPoint T lam)).filter
     (fun x ↦ s < x ∧ x < e) ++ [e]
 
@@ -737,8 +740,8 @@ theorem rightEndpoints_def (T lam s e : ℕ) :
       ((List.range' 1 (numBlocks T lam)).map (rightGridPoint T lam)).filter
         (fun x ↦ s < x ∧ x < e) ++ [e] := rfl
 
-/-- Left-expanding interval startpoints `L_{s,e}` (`\eqref{expanding_points_s_e}`). -/
-def leftEndpoints (T lam s e : ℕ) : List ℕ :=
+/-- Left-expanding interval startpoints `L_{s,e}` (`§2.1 Eq. (8)`). -/
+@[expose] def leftEndpoints (T lam s e : ℕ) : List ℕ :=
   ((List.range' 1 (numBlocks T lam)).map (leftGridPoint T lam)).filter
     (fun x ↦ s < x ∧ x < e) ++ [s]
 
@@ -796,7 +799,7 @@ theorem interleaveIntervals_cons_cons (s e e' s' : ℕ) (rs ls : List ℕ) :
   simp [interleaveIntervals]
 
 /-- Maximizing split point `b* = argmax_{s ≤ b < e} v_b` in `[s, e)`. -/
-def intervalArgmax (X : ℕ → ℝ) (T s e : ℕ) (L : MeanDominantNorm (Fin T)) : ℕ :=
+@[expose] def intervalArgmax (X : ℕ → ℝ) (T s e : ℕ) (L : MeanDominantNorm (Fin T)) : ℕ :=
   if hse : s < e then
     Classical.choose (Finset.exists_mem_eq_sup' (Finset.nonempty_Ico.mpr hse)
       (aggregation X T s e L))
@@ -834,8 +837,8 @@ theorem le_aggregation_intervalArgmax {X : ℕ → ℝ} {T s e : ℕ} {L : MeanD
 
 /-- First interval in the alternating schedule `[s, e]` whose maximum aggregated contrast
 strictly exceeds `zeta`. -/
-def firstDetection (X : ℕ → ℝ) (T s e lam : ℕ) (zeta : ℝ) (L : MeanDominantNorm (Fin T)) :
-    Option (Bool × ℕ × ℕ) :=
+@[expose] def firstDetection (X : ℕ → ℝ) (T s e lam : ℕ) (zeta : ℝ)
+    (L : MeanDominantNorm (Fin T)) : Option (Bool × ℕ × ℕ) :=
   (interleaveIntervals s e (rightEndpoints T lam s e) (leftEndpoints T lam s e)).find?
     fun p ↦ decide (p.2.1 < p.2.2 ∧ zeta < aggregation X T p.2.1 p.2.2 L
       (intervalArgmax X T p.2.1 p.2.2 L))
@@ -947,7 +950,8 @@ theorem npid_eq_cons_false {X : ℕ → ℝ} {T s e lam s' e' : ℕ} {zeta : ℝ
   rw [npid]; simp only [hse, ↓reduceDIte]; split <;> simp_all
 
 /-- Full-sequence NPID output sorted in increasing order (`\hat{r}_1, ..., \hat{r}_{\hat{N}}`). -/
-def npidSorted (X : ℕ → ℝ) (T lam : ℕ) (zeta : ℝ) (L : MeanDominantNorm (Fin T)) : List ℕ :=
+@[expose] def npidSorted (X : ℕ → ℝ) (T lam : ℕ) (zeta : ℝ) (L : MeanDominantNorm (Fin T)) :
+    List ℕ :=
   (npid X T 1 T lam zeta L).mergeSort (· ≤ ·)
 
 /-- Unfolding identity for `npidSorted`. -/
@@ -955,8 +959,8 @@ theorem npidSorted_def (X : ℕ → ℝ) (T lam : ℕ) (zeta : ℝ) (L : MeanDom
     npidSorted X T lam zeta L = (npid X T 1 T lam zeta L).mergeSort (· ≤ ·) := rfl
 
 /-- Distributional jump `\Delta_j(u) = F_{r_{j+1}}(u) - F_{r_j}(u)`
-(`\eqref{general_notation}`). -/
-def segJump (segDist : ℕ → Measure ℝ) (j : ℕ) (u : ℝ) : ℝ :=
+(`§2.2 Eq. (9)`). -/
+@[expose] def segJump (segDist : ℕ → Measure ℝ) (j : ℕ) (u : ℝ) : ℝ :=
   cdf (segDist (j + 1)) u - cdf (segDist j) u
 
 /-- Unfolding identity for `segJump`. -/
@@ -966,7 +970,7 @@ theorem segJump_def (segDist : ℕ → Measure ℝ) (j : ℕ) (u : ℝ) :
 /-- Minimum signal strength
 `\underline{m}_T = \min_{j=1..N} \tilde{C}_j \sqrt{\min(\delta_j, \delta_{j+1})} / \gamma_{j,T}`
 (Assumption `(A1)`, for `1 ≤ N`). -/
-def minSignalStrength (N : ℕ) (hN : 1 ≤ N) (r : ℕ → ℕ) (C_tilde gamma : ℕ → ℝ) : ℝ :=
+@[expose] def minSignalStrength (N : ℕ) (hN : 1 ≤ N) (r : ℕ → ℕ) (C_tilde gamma : ℕ → ℝ) : ℝ :=
   (Finset.Icc 1 N).inf' (Finset.nonempty_Icc.mpr hN) fun j ↦
     C_tilde j * √(min (segSpacing r j) (segSpacing r (j + 1)) : ℝ) / gamma j
 
@@ -986,15 +990,15 @@ theorem minSignalStrength_def (N : ℕ) (hN : 1 ≤ N) (r : ℕ → ℕ) (C_tild
 
 end ModelAndNpid
 
-/-! ### 4. Solution Path, Profile BIC, and Sparse Grid (§2.2, §3.3) -/
+/-! ### 4. Solution Path, Profile BIC, and Sparse Grid (§2.3, §3.3) -/
 
 section SolutionPathAndBic
 
-/-- Single pruning step for the §2.2 solution path algorithm: given current sorted estimates `S`
+/-- Single pruning step for the §2.3 solution path algorithm: given current sorted estimates `S`
 (with boundary `0` and `T`), computes the CUSUM norm `L(\boldsymbol{B}^{\tilde{r}_j})` on
 `[\tilde{r}_{j-1} + 1, \tilde{r}_{j+1}]` and removes a minimizer. -/
-def removeLeastContrast (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T)) (S : List ℕ) :
-    ℕ × List ℕ :=
+@[expose] def removeLeastContrast (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T))
+    (S : List ℕ) : ℕ × List ℕ :=
   match S with
   | [] => (0, [])
   | r0 :: _ =>
@@ -1047,8 +1051,8 @@ def solutionPathAux (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T)) :
 @[simp]
 theorem solutionPathAux_nil (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T))
     (acc : List ℕ) :
-    solutionPathAux X T L [] acc = acc := by
-  simp [solutionPathAux]
+    solutionPathAux X T L [] acc = acc :=
+  solutionPathAux.eq_1 X T L acc
 
 /-- Recursive step for `solutionPathAux`. -/
 theorem solutionPathAux_cons (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T))
@@ -1058,8 +1062,10 @@ theorem solutionPathAux_cons (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (
       solutionPathAux X T L res.2 (res.1 :: acc) := by
   conv_lhs => rw [solutionPathAux]
 
-/-- The §2.2 solution path vector `\boldsymbol{b} = (b_1, \dots, b_J)` (`\eqref{orderedcpts}`). -/
-def solutionPath (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T)) (S : List ℕ) : List ℕ :=
+/-- The §2.3 solution path vector `\boldsymbol{b} = (b_1, \dots, b_J)`
+(Eq. (12), `main_arxiv.tex:503`). -/
+@[expose] def solutionPath (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T)) (S : List ℕ) :
+    List ℕ :=
   solutionPathAux X T L (S.mergeSort (· ≤ ·)) []
 
 /-- Unfolding identity for `solutionPath`. -/
@@ -1068,8 +1074,8 @@ theorem solutionPath_def (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin 
   rfl
 
 /-- Candidate model `\mathcal{M}_j` taking the top `j` elements of the solution path sorted in
-increasing order (`\eqref{BIC}`). -/
-def bicModel (b : List ℕ) (j : ℕ) : List ℕ :=
+increasing order (Eq. (13), `main_arxiv.tex:511`). -/
+@[expose] def bicModel (b : List ℕ) (j : ℕ) : List ℕ :=
   (b.take j).mergeSort (· ≤ ·)
 
 /-- Unfolding identity for `bicModel`. -/
@@ -1078,7 +1084,7 @@ theorem bicModel_def (b : List ℕ) (j : ℕ) :
   rfl
 
 /-- Segment empirical CDF `\hat{F}_{a}^{b}(u)` on `(a, b]`. -/
-def segEcdf (X : ℕ → ℝ) (a b : ℕ) (u : ℝ) : ℝ :=
+@[expose] def segEcdf (X : ℕ → ℝ) (a b : ℕ) (u : ℝ) : ℝ :=
   (((b - a : ℕ) : ℝ)⁻¹) * ∑ t ∈ Finset.Icc (a + 1) b, if X t ≤ u then (1 : ℝ) else 0
 
 /-- Unfolding identity for `segEcdf`. -/
@@ -1087,9 +1093,9 @@ theorem segEcdf_def (X : ℕ → ℝ) (a b : ℕ) (u : ℝ) :
       (((b - a : ℕ) : ℝ)⁻¹) * ∑ t ∈ Finset.Icc (a + 1) b, if X t ≤ u then (1 : ℝ) else 0 :=
   rfl
 
-/-- Integrated empirical profile log-likelihood `S_T` (`\eqref{S_T}`) evaluated along sorted sample
-order statistics `(X_{[l]})_{l=2}^{T-1}`. -/
-def profileLogLik (X : ℕ → ℝ) (T : ℕ) (pts : List ℕ) : ℝ :=
+/-- Integrated empirical profile log-likelihood `S_T` (Eq. (14), `main_arxiv.tex:516`) evaluated
+along sorted sample order statistics `(X_{[l]})_{l=2}^{T-1}`. -/
+@[expose] def profileLogLik (X : ℕ → ℝ) (T : ℕ) (pts : List ℕ) : ℝ :=
   let ord := ((List.range' 1 T).map X).mergeSort (· ≤ ·)
   let pairs := pts.zip (pts.drop 1)
   (T : ℝ) * ∑ p ∈ pairs.toFinset, ∑ l ∈ Finset.Icc 2 (T - 1),
@@ -1110,8 +1116,8 @@ theorem profileLogLik_def (X : ℕ → ℝ) (T : ℕ) (pts : List ℕ) :
           (fhat * Real.log fhat + (1 - fhat) * Real.log (1 - fhat)) :=
   rfl
 
-/-- BIC criterion `BIC(j) = -S_T(...) + j * p_T` (`\eqref{BIC}`). -/
-def npidBic (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T)) (S : List ℕ) (pT : ℝ)
+/-- BIC criterion `BIC(j) = -S_T(...) + j * p_T` (Eq. (13), `main_arxiv.tex:511`). -/
+@[expose] def npidBic (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T)) (S : List ℕ) (pT : ℝ)
     (j : ℕ) : ℝ :=
   -profileLogLik X T (0 :: bicModel (solutionPath X T L S) j ++ [T]) + (j : ℝ) * pT
 
@@ -1123,8 +1129,8 @@ theorem npidBic_def (X : ℕ → ℝ) (T : ℕ) (L : MeanDominantNorm (Fin T)) (
   rfl
 
 /-- Sparse equally-spaced quantile grid `l_j = X_{[1]} + j R / (Q + 1)`
-(`\eqref{horizontal100}`). -/
-def sparseGrid (X : ℕ → ℝ) (T Q j : ℕ) : ℝ :=
+(Eq. (15), `main_arxiv.tex:678`). -/
+@[expose] def sparseGrid (X : ℕ → ℝ) (T Q j : ℕ) : ℝ :=
   let ord := ((List.range' 1 T).map X).mergeSort (· ≤ ·)
   let xMin := ord.headD 0
   let xMax := ord.getLastD xMin

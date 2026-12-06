@@ -62,7 +62,6 @@ All declarations are isolated inside `namespace Papers.arxiv_2501_01769` and sta
 - `Papers/arxiv_2501_01769/ArchimedeanGenerator.lean`: Section 2, Definitions 4–5 (`IsExtendedArchimedeanGen`, `genPseudoInv`, `eq_genPseudoInv_iff_of_le_zero`, `archimedeanGenOp`, `IsArchimedeanCopula`, `IsMultivariateArchimedeanCopula`, bridges `isArchimedeanCopula_ofFiniteArchimedean` and `isArchimedeanCopula_ofStrictLaplace`, and recursive $C$-powers `copulaPower`).
 - `Papers/arxiv_2501_01769/ArchimedeanAxiom.lean`: Idempotent behavior at `{0, 1}` (Section 2 Remark), strict contraction (amended Lemma 3.1), monotone decrease of $C$-powers (Lemma 3.2), box-partition telescoping $H$-volume identity, strictly increasing uniform grid partitions with vanishing mesh and two-parameter refinement limit, monotone recursive volume sequence $V_C^n(u)$, convergence $f_n(u) \to 0$, Theorem 2.1 (the Archimedean axiom), instantiations on discontinuous Sklar distributions (`bernoulliHalfUnit`, `archimedeanAxiom_sklar_discontinuous`), `Copula.indep`, `Copula.frechetLower`, and `Copula.clayton`, and the `Copula.frechetUpper` non-Archimedean obstruction.
 - `Papers/arxiv_2501_01769/Counterexamples.lean`: Compiling Lean 4 counterexamples on genuine carriers witnessing the four source statement/proof discrepancies documented in `## Formalization Notes`.
-- `Papers/arxiv_2501_01769.lean`: Public entry module exporting `Defs`, `ArchimedeanGenerator`, `ArchimedeanAxiom`, and `Counterexamples`.
 
 ## Source Correspondence
 

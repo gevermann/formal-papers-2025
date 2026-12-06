@@ -40,14 +40,15 @@ Lean axioms.
 
 Anchored to `opt-w-cc-to-opt-wo-cc.tex` (`arXiv:2503.01563v3`,
 2026-05-07):
-- `\label{thm:owcc-to-o-wo-cc}`: common-denominator scaling and dual/polyhedral cover helpers.
+- Theorem 3.4 (`opt-w-cc-to-opt-wo-cc.tex:12-38`): common-denominator scaling and dual/polyhedral
+  cover helpers.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01563
 
@@ -57,7 +58,7 @@ section PolyhedralCover
 
 /-- Product of all entry denominators across every matrix and vector of a rational
 `CoupledOptimisticBilevel` instance. -/
-def commonDenom {ι_x ι_y μ_u μ_c μ_l : Type*}
+@[expose] def commonDenom {ι_x ι_y μ_u μ_c μ_l : Type*}
     [Fintype ι_x] [Fintype ι_y] [Fintype μ_u] [Fintype μ_c] [Fintype μ_l]
     (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) : ℕ :=
   ratMatDenomProd P.G * ratVecDenomProd P.g * ratVecDenomProd P.c * ratVecDenomProd P.d *
@@ -116,7 +117,7 @@ lemma commonDenom_le_two_pow_bitSize {ι_x ι_y μ_u μ_c μ_l : Type*}
 
 /-- Integer-scaled copy of a rational `CoupledOptimisticBilevel` problem obtained by multiplying
 every entry by `commonDenom P`. -/
-def scaleBilevelToInt {ι_x ι_y μ_u μ_c μ_l : Type*}
+@[expose] def scaleBilevelToInt {ι_x ι_y μ_u μ_c μ_l : Type*}
     [Fintype ι_x] [Fintype ι_y] [Fintype μ_u] [Fintype μ_c] [Fintype μ_l]
     (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) :
     CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℤ :=
@@ -258,7 +259,7 @@ lemma weak_duality_slack_bound {R₀ μ_c V_idx : Type*}
 
 /-- Integer constraint matrix for a KKT-induced polyhedral piece indexed by an integer lower-level
 dual multiplier `(q_u, p_u)`. -/
-def polyMat {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype μ_l]
+@[expose] def polyMat {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype μ_l]
     (PZ : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℤ) (q_u : ℕ) (p_u : μ_l → ℤ) :
     Matrix ((μ_u ⊕ μ_l) ⊕ Unit) (ι_x ⊕ ι_y) ℤ :=
   Matrix.of (Sum.elim
@@ -275,7 +276,7 @@ lemma polyMat_def {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype μ_l]
           (fun j ↦ -(q_u : ℤ) * PZ.f j))) := rfl
 
 /-- Integer right-hand side vector for a KKT-induced polyhedral piece indexed by `(q_u, p_u)`. -/
-def polyRhs {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype μ_l]
+@[expose] def polyRhs {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype μ_l]
     (PZ : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℤ) (p_u : μ_l → ℤ) :
     (μ_u ⊕ μ_l) ⊕ Unit → ℤ :=
   Sum.elim (Sum.elim PZ.g PZ.b) (fun _ ↦ -∑ l : μ_l, p_u l * PZ.b l)
@@ -559,7 +560,7 @@ lemma scaled_dot_f {ι_x ι_y μ_u μ_c μ_l : Type*}
   simp only [dotProduct, Finset.mul_sum, hrow, mul_assoc]
 
 /-- Integer constraint matrix obtained by adjoining the coupling rows `(A, B)` to `polyMat`. -/
-def augPolyMat {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype μ_l]
+@[expose] def augPolyMat {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype μ_l]
     (PZ : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℤ) (q_u : ℕ) (p_u : μ_l → ℤ) :
     Matrix (((μ_u ⊕ μ_l) ⊕ Unit) ⊕ μ_c) (ι_x ⊕ ι_y) ℤ :=
   Matrix.of (Sum.elim (fun r ↦ polyMat PZ q_u p_u r)
@@ -572,7 +573,7 @@ lemma augPolyMat_def {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype μ_l]
         (fun i ↦ Sum.elim (PZ.A i) (PZ.B i))) := rfl
 
 /-- Integer right-hand side vector obtained by adjoining `a` to `polyRhs`. -/
-def augPolyRhs {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype μ_l]
+@[expose] def augPolyRhs {ι_x ι_y μ_u μ_c μ_l : Type*} [Fintype μ_l]
     (PZ : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℤ) (p_u : μ_l → ℤ) :
     ((μ_u ⊕ μ_l) ⊕ Unit) ⊕ μ_c → ℤ :=
   Sum.elim (polyRhs PZ p_u) PZ.a
@@ -612,7 +613,7 @@ lemma augPolyMat_rhs_entry_bound {ι_x ι_y μ_u μ_c μ_l : Type*}
     · exact (haZ_b i).trans hB₀_le_Bu
 
 /-- Scaled integer objective vector `(c, d)` on `ι_x ⊕ ι_y`. -/
-def cdVec {ι_x ι_y μ_u μ_c μ_l : Type*}
+@[expose] def cdVec {ι_x ι_y μ_u μ_c μ_l : Type*}
     [Fintype ι_x] [Fintype ι_y] [Fintype μ_u] [Fintype μ_c] [Fintype μ_l]
     (P : CoupledOptimisticBilevel ι_x ι_y μ_u μ_c μ_l ℚ) : ι_x ⊕ ι_y → ℤ :=
   Sum.elim (scaleBilevelToInt P).c (scaleBilevelToInt P).d

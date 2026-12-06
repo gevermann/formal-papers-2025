@@ -78,6 +78,7 @@ section IIDSGD
 
 /-- Finite-horizon prefix map defining the `t`-th SGD iterate on `Fin t → Q` driven by
 `step : EuclideanSpace ℝ (Fin d) → Q → EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zooSGDPrefix {d : ℕ} {Q : Type*}
     (step : EuclideanSpace ℝ (Fin d) → Q → EuclideanSpace ℝ (Fin d))
     (η : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) :
@@ -104,6 +105,7 @@ theorem zooSGDPrefix_succ {d : ℕ} {Q : Type*}
 
 /-- Sequence of SGD iterates `x t ω` on the infinite sample path space `ℕ → Q`, using fresh sample
 `ω t` at step `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zooSGDIterate {d : ℕ} {Q : Type*}
     (step : EuclideanSpace ℝ (Fin d) → Q → EuclideanSpace ℝ (Fin d))
     (η : ℝ) (x₀ : EuclideanSpace ℝ (Fin d)) (t : ℕ) (ω : ℕ → Q) :

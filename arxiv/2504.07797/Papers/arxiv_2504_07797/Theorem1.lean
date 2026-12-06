@@ -16,7 +16,7 @@ public import Papers.arxiv_2504_07797.Zeno
 # Main Event-Triggered Source Seeking Theorem and Intended-Domain Witnesses
 
 Main convergence and Zeno-exclusion theorem (**Theorem 1**, `thm:NETESC_4`) for the averaged
-closed-loop event-triggered system (`(55)`–`(59)`), wired directly to
+closed-loop event-triggered system (`(70)`–`(77)`), wired directly to
 `avgGradientEstimate_exp_decay`, `state_error_exp_convergence`, and
 `avgSystem_min_dwell_time_pos_outer_fin`, together with joint non-vacuity witnesses on the intended
 domain constructed from exact `TauCeti.flowOfLipschitz` trajectories.
@@ -60,24 +60,27 @@ noncomputable section
 /-! ### 1. Theorem 1: Event-Triggered Source Seeking Control (Averaged System) -/
 
 /-- **Theorem 1 (`thm:NETESC_4`, `L736`–`L748`)**:
-Under Assumptions 1–2 (`IsAdmissibleGain`), `0 < a₁, a₂ ≤ a₃`, `0 < ω₃`, `ω₁ = ω₂ = 2 ω₃`,
+Under Assumptions 1–3 (`IsAdmissibleGain`), `0 < a₁, a₂, a₃`, `0 < ω₃`, `ω₁ = ω₂ = 2 ω₃`,
 `0 < σ < 1`, `0 < α`, and a finite pre-residual-ball average static event-triggering prefix
 `0 = t 0 < t 1 < … < t N` on `triggerError qAv t k` (with `qAv` solving
 `avgGradientDynamicsRhs` continuously on `Ici 0`):
 1. `qAv(t̄)` decays exponentially on `[0, t N]` (`ineq:hatGav_Vav_dynamic_7_pf4`,
    `avgGradientEstimate_exp_decay`);
 2. the averaged pose offset `qAv (ω₃ * s) + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ s` converges
-   exponentially to the `(1 + √(λ_max(P)/λ_min(P))) (3 / 2) a₃` dither neighborhood for all
+   exponentially to the `(1 + √(λ_max(P)/λ_min(P))) ((1 / 2) √(a₁² + a₂² + a₃²))` dither
+   neighborhood (`eq:S_v2`, `L985`; simplifying to `≤ (3 / 2) a₃` when `a₁, a₂ ≤ a₃`) for all
    `s ≥ 0` with `ω₃ * s ≤ t N` (`eq:normQ_thm`, `state_error_exp_convergence`); and
 3. for every step `k < N` in the outer regime `a₁ * ω₃ * |J₂(a₃)| ≤ η * ‖qAv (t k)‖`
    (`qAv (t k) ≠ 0`, `0 ≤ η < σ / α`), the averaged inter-event interval `t (k + 1) - t k` admits a
    uniform positive lower bound
    `τ_av = riccatiThresholdTau ((1/ω₃) (‖A - BK‖ + 1)) ((1/ω₃) (‖BK‖ + η)) ((σ/α - η)/(1 + η))`
-   `> 0` precluding Zeno behavior (`avgSystem_min_dwell_time_pos_outer_fin`,
-   `README.md#formalization-notes` §§4–6). -/
+   `> 0` precluding Zeno behavior (`avgSystem_min_dwell_time_pos_outer_fin`; global `[0, ∞)`
+   schedules under `IsAdmissibleGain` are impossible by
+   `erratum_avgSystem_no_global_staticTriggerSchedule`, and `eq:alpha`/`eq:plotnikov`/non-averaged
+   Zeno are refuted in `Zeno.lean` and `Counterexamples.lean`). -/
 theorem theorem_1_eventTriggeredSourceSeeking
     {a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar σ α η : ℝ}
-    (ha₁0 : 0 < a₁) (ha₁ : a₁ ≤ a₃) (ha₂0 : 0 < a₂) (ha₂ : a₂ ≤ a₃) (ha₃ : 0 < a₃)
+    (ha₁0 : 0 < a₁) (_ha₂0 : 0 < a₂) (_ha₃ : 0 < a₃)
     (hω₃ : 0 < ω₃) (hω₁ : ω₁ = 2 * ω₃) (hω₂ : ω₂ = 2 * ω₃)
     (hσ0 : 0 < σ) (hσ1 : σ < 1) (hα : 0 < α)
     (hη0 : 0 ≤ η) (hη : η < σ / α)
@@ -114,7 +117,8 @@ theorem theorem_1_eventTriggeredSourceSeeking
         Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
           Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
             ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
-        (1 + Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym)) * ((3 / 2 : ℝ) * a₃)) ∧
+        (1 + Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym)) *
+          ((1 / 2 : ℝ) * Real.sqrt (a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2))) ∧
     (0 < τ_av ∧
       ∀ k < N, qAv (t k) ≠ 0 → a₁ * ω₃ * |Real.besselJ 2 a₃| ≤ η * ‖qAv (t k)‖ →
         τ_av ≤ t (k + 1) - t k) := by
@@ -123,7 +127,7 @@ theorem theorem_1_eventTriggeredSourceSeeking
   refine ⟨fun tBar htBar ↦ avgGradientEstimate_exp_decay ha₁0.le hω₃ hσ1 hQsym hQpos hPsym hPpos
       hlyap halpha_strict.le ht0 ht_mono htrig (hqAv_cont.mono Icc_subset_Ici_self) hqAv_deriv
       htBar,
-    fun s hs0 hsN ↦ state_error_exp_convergence ha₁0.le ha₁ ha₂0.le ha₂ ha₃.le hω₃ hω₁ hω₂
+    fun s hs0 hsN ↦ state_error_exp_convergence ha₁0.le hω₃ hω₁ hω₂
       hσ1 hQsym hQpos hPsym hPpos hlyap halpha_strict.le ht0 ht_mono htrig
       (hqAv_cont.mono Icc_subset_Ici_self) hqAv_deriv hs0 hsN, ?_⟩
   exact avgSystem_min_dwell_time_pos_outer_fin ha₁0.le hω₃ hσ0 hα hη0 hη ht0 ht_mono ht_lt
@@ -441,7 +445,7 @@ theorem intendedDomain_theorem_1_witness :
     ∃ (a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar σ α η : ℝ)
       (K : Matrix (Fin 2) (Fin 3) ℝ) (P Q : Matrix (Fin 3) (Fin 3) ℝ)
       (qAv : ℝ → EuclideanSpace ℝ (Fin 3)) (t : ℕ → ℝ) (N : ℕ),
-      0 < a₁ ∧ a₁ ≤ a₃ ∧ 0 < a₂ ∧ a₂ ≤ a₃ ∧ 0 < a₃ ∧ 0 < ω₃ ∧ ω₁ = 2 * ω₃ ∧ ω₂ = 2 * ω₃ ∧
+      0 < a₁ ∧ 0 < a₂ ∧ 0 < a₃ ∧ 0 < ω₃ ∧ ω₁ = 2 * ω₃ ∧ ω₂ = 2 * ω₃ ∧
       0 < σ ∧ σ < 1 ∧ 0 < α ∧ 0 ≤ η ∧ η < σ / α ∧
       IsAdmissibleGain a₁ a₃ ω₃ thetaStar α K P Q ∧
       t 0 = 0 ∧ Monotone t ∧ (∀ k < N, t k < t (k + 1)) ∧
@@ -476,7 +480,7 @@ theorem intendedDomain_theorem_1_witness :
     fun i j hij ↦ mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hij) ht1_pos.le
   have ht1_eq : t 1 = t1 := by simp [t]
   refine ⟨1, 1, 1, 2, 2, 1, 0, σ, α, η, K, P, 1, qAv, t, 1, ?_⟩
-  refine ⟨zero_lt_one, le_rfl, zero_lt_one, le_rfl, zero_lt_one, zero_lt_one, by norm_num,
+  refine ⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one, by norm_num,
     by norm_num, hσ0, hσ1, hα_pos, hη0, hη, hadm, ht0, ht_mono,
     ?_, ?_, ?_, hqAv_cont.continuousOn, ?_, zero_lt_one, ?_, ?_⟩
   · intro k hk

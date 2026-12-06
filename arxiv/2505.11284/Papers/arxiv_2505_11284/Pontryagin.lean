@@ -22,10 +22,9 @@ import Papers.arxiv_2505_11284.PontryaginControl
 /-!
 # Theorem 2.2: Pontryagin Maximum Principle for Sub-Riemannian Minimizers
 
-Proves **Theorem 2.2 (Pontryagin Maximum Principle)** (`\label{thm:pmp}`,
-`main.tex:270–286`) under standard Lean axioms by embedding the
-energy-minimization problem for constant-speed horizontal curves on `cylinderOpens Ω` into the
-fixed-horizon nonlinear Pontryagin Maximum Principle
+Proves **Theorem 2.2 (Pontryagin Maximum Principle)** (`main.tex:270–286`) under standard Lean
+axioms by embedding the energy-minimization problem for constant-speed horizontal curves on
+`cylinderOpens Ω` into the fixed-horizon nonlinear Pontryagin Maximum Principle
 (`Dynamics.pontryagin_maximum_principle_fixedHorizon`), and exports the geodesic corollary.
 
 ## Main declarations
@@ -39,8 +38,8 @@ fixed-horizon nonlinear Pontryagin Maximum Principle
 
 ## Source correspondence
 
-- `main.tex` Section 2, Theorem 2.2 (`\label{thm:pmp}`,
-  `main.tex:270–286`): `pontryagin_maximum_principle_normal_or_abnormal`,
+- `main.tex` Section 2, Theorem 2.2 (`main.tex:270–286`):
+  `pontryagin_maximum_principle_normal_or_abnormal`,
   `IsSubRiemannianGeodesicOn.isNormalCurveOn_or_isAbnormalCurveOn`.
 -/
 

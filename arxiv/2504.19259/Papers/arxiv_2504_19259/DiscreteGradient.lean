@@ -24,10 +24,11 @@ divergence on `openSimplex n` from `arXiv:2504.19259v1` under standard Lean axio
 (`Discrete-time_analsyis.tex`, `tmlr.tex`, `proofs.tex`): nonlinear/empirical/SGD updates
 (`etaGDTraj`, `thetaGDTraj`, `natGradTrajEta`), linearized quadratic dynamics and `θ`-coordinate
 linearization (`quadGDTraj`, `hasFDerivAt_natGradLqTheta_phiE`, `affine_map_quadGDTraj_one`),
-spectral rates (`thm_nesterov_convex_quadratics`, `convergesDiscreteRate_natGradLinTrajEta`), and
+spectral rates (`thm_nesterov_convex_quadratics`, `convergesDiscreteRate_natGradLinTrajEta`,
+`PosDef.l2CondNumber_eq_div`, `PosDef.one_le_l2CondNumber`), and
 Hessian conditioning (`etaSorted`, `kappaQ`, `lemma6_counterexample`, `lem_hessian_cond_number`).
 
-Source discrepancies (`arXiv:2504.19259v1`, `\label{lem:Hessian_cond_number}` &
+Source discrepancies (`arXiv:2504.19259v1`, Lemma 6, `Discrete-time_analsyis.tex:54–60` &
 `proofs.tex:207`): since
 `t ↦ 1 / t` reverses order on `(0, 1)`, Weyl's rank-one bound on `∇²φ(η_q)` gives
 `λ_min(∇²φ(η_q)) ≤ 1 / etaSecondMax` rather than `1 / etaSecondMin` (`lemma6_counterexample` at

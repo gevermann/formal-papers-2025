@@ -212,6 +212,21 @@ theorem two_mul_card_edgeFinset_eq_coeff_xyz {V : Type*} (G : SimpleGraph V) [Fi
     rw [Finset.sum_congr rfl htwo, Finset.sum_const, smul_eq_mul, mul_comm]
   rw [hcoeff_sum, hpairs_eq, hadj_card, Nat.cast_mul, Nat.cast_ofNat]
 
+/-- **Lemma 16 (Rational form, `main.tex:1145`)**: for any finite simple graph `G = (V, E)`,
+`|E| = (1 / 2) * [xyz] B(G; x, y, z)`. -/
+theorem card_edgeFinset_eq_half_coeff_xyz {V : Type*} (G : SimpleGraph V) [Fintype V]
+    [DecidableEq V] [DecidableRel G.Adj] :
+    (G.edgeFinset.card : ℚ) =
+      (1 / 2 : ℚ) *
+        ((bipartitionPoly G).coeff
+          (Finsupp.single 0 1 + Finsupp.single 1 1 + Finsupp.single 2 1) : ℚ) := by
+  have h : (2 : ℚ) * (G.edgeFinset.card : ℚ) =
+      ((bipartitionPoly G).coeff
+        (Finsupp.single 0 1 + Finsupp.single 1 1 + Finsupp.single 2 1) : ℚ) := by
+    exact_mod_cast two_mul_card_edgeFinset_eq_coeff_xyz G
+  rw [← h]
+  ring
+
 end DefinitionAndIdentities
 
 section Table9System

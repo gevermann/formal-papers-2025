@@ -195,7 +195,7 @@ section SlprDefs
 
 variable [LinearOrder α]
 
-/-- **Definition (`\label{def:a-below}`, `main.tex:195–197`)**: position `x` (with rank
+/-- **Definition 4** (`main.tex:195–197`): position `x` (with rank
 `i = bwtPos T x`) is `a`-*below* if `a + 1 ≤ i`, `(bwtRev T)[i - a - 1] ≠ (bwtRev T)[i]`, and
 `(bwtRev T)[k] = (bwtRev T)[i]` for all `k ∈ [i - a, i]`. -/
 structure IsABelow (T : List α) (x : Fin T.length) (a : ℕ) : Prop where
@@ -211,7 +211,7 @@ structure IsABelow (T : List α) (x : Fin T.length) (a : ℕ) : Prop where
     (bwtRev T)[k]'(by rw [length_bwtRev]; exact hk) =
       (bwtRev T)[(bwtPos T x).val]'(by rw [length_bwtRev]; exact (bwtPos T x).isLt)
 
-/-- **Definition (`\label{def:b-above}`, `main.tex:200–202`)**: position `x` (with rank
+/-- **Definition 5** (`main.tex:200–202`): position `x` (with rank
 `i = bwtPos T x`) is `b`-*above* if `i + b + 1 < T.length`, `(bwtRev T)[i + b + 1] ≠ (bwtRev T)[i]`,
 and `(bwtRev T)[k] = (bwtRev T)[i]` for all `k ∈ [i, i + b]`. -/
 structure IsBAbove (T : List α) (x : Fin T.length) (b : ℕ) : Prop where
@@ -286,14 +286,14 @@ def nextBreakOpt (T : List α) (i : ℕ) : Option ℕ :=
       else false).head?
   else none
 
-/-- **Definition (`\SBPR` array, `main.tex:240–242`)**: if rank `i` is `a`-below for some `a`, then
+/-- **Definition 6** (`SBPR` array, `main.tex:240–242`): if rank `i` is `a`-below for some `a`, then
 `sbpr T i = maxArgmin (lcpRev T) (i - a) i`; otherwise `sbpr T i = 0` (`1` in `1`-based). -/
 def sbpr (T : List α) (i : ℕ) : ℕ :=
   match prevBreakOpt T i with
   | some k => maxArgmin (lcpRev T) (k + 1) i
   | none => 0
 
-/-- **Definition (`\SAPR` array, `main.tex:240–242`)**: if rank `i` is `b`-above for some `b`, then
+/-- **Definition 6** (`SAPR` array, `main.tex:240–242`): if rank `i` is `b`-above for some `b`, then
 `sapr T i = maxArgmin (lcpRev T) (i + 1) (i + b + 1)`; otherwise `sapr T i = 0` (`1` in `1`-based).
 -/
 def sapr (T : List α) (i : ℕ) : ℕ :=
@@ -301,7 +301,7 @@ def sapr (T : List α) (i : ℕ) : ℕ :=
   | some k => maxArgmin (lcpRev T) (i + 1) k
   | none => 0
 
-/-- **Definition (`\SLPR` array, `main.tex:252–254`)**:
+/-- **Definition 7** (`SLPR` array, `main.tex:252–254`):
 `slpr T i = maxArgmaxPair (lcpRev T) (sbpr T i) (sapr T i)`. -/
 def slpr (T : List α) (i : ℕ) : ℕ :=
   maxArgmaxPair (lcpRev T) (sbpr T i) (sapr T i)
@@ -914,7 +914,7 @@ theorem lem_rm_from_left_bAbove {T : List α} (hT : IsValidText T)
   rw [hsub] at h1
   exact h1.trans heq_slices.symm
 
-/-- **Observation 2** (`\label{obs:right-max-from-left}`, `main.tex:221–223`):
+/-- **Observation 2** (`main.tex:221–223`):
 for `x` (`x.val ≠ 0`) that is `a`-below with `i = bwtPos T x` and `c = T[x]`, no `c`-run break
 `j < i - a` induces a run-break string sharing a longer common suffix with `T[0..x]` than the
 closest left run-break `i - a` does. -/
@@ -969,7 +969,7 @@ theorem obs_right_max_from_left {T : List α} (hT : IsValidText T)
     (le_lcpLen_drop_saRev_iff T hj'_lt hi _).mp (le_refl _) k (by omega) (by omega) hk2
   omega
 
-/-- **Observation 3** (`\label{obs:right-max-from-right}`, `main.tex:230–232`):
+/-- **Observation 3** (`main.tex:230–232`):
 for `x` (`x.val ≠ 0`) that is `b`-above with `i = bwtPos T x` and `c = T[x]`, no `c`-run break
 `j > i + b + 1` induces a run-break string sharing a longer common suffix with `T[0..x]` than the
 closest right run-break `i + b + 1` does. -/
@@ -1306,7 +1306,7 @@ private theorem isRightExtension_of_suffix_runBreak {T : List α} (hT : IsValidT
     · rw [← hw_eq]; exact slice_isInfix T _ _
     · exact (append_singleton_isInfix_iff_exists_rank hT u ho0).mpr ⟨other, rfl, hpref_other⟩
 
-/-- **Corollary 1** (`\label{corollary:slpr}`, `main.tex:246–248`):
+/-- **Corollary 1** (`main.tex:246–248`):
 for a valid text `T`, a non-sentinel position `x` (`x.val ≠ 0`), `i = bwtPos T x`, and
 `j = slpr T i`:
 1. `lcpRev[j] ≤ x.val` (no index underflow),

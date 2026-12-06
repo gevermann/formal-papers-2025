@@ -11,9 +11,14 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2508_07939.ErrorFunctionLemmas
-public import Papers.arxiv_2508_07939.GeneralizedGaussian
+public import PaperLib.Analysis.SpecialFunctions.ComplexErfi
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 
+import Papers.arxiv_2508_07939.ErrorFunctionLemmas
+import Papers.arxiv_2508_07939.GeneralizedGaussian
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
@@ -33,9 +38,10 @@ compiling counterexamples and repaired statements for source discrepancies.
 ## Main declarations
 
 * `integrableOn_Ioi_exp_neg_sq_mul_rpow`, `integral_Ioi_exp_neg_sq_mul_rpow`,
-  `integral_Ioi_exp_neg_sq_mul_pow`: integrability and Gamma-function evaluation of
-  $\int_0^\infty e^{-x^2} x^n\,dx = \frac{1}{2}\Gamma(\frac{n+1}{2})$ for real $n > -1$ and natural
-  numbers $n$.
+  `integral_Ioi_exp_neg_sq_mul_pow`, `not_integrableOn_Ioi_exp_neg_sq_mul_rpow_of_le_neg_one`,
+  `not_integral_Ioi_exp_neg_sq_mul_rpow_unrestricted`: integrability and Gamma-function evaluation
+  of $\int_0^\infty e^{-x^2} x^n\,dx = \frac{1}{2}\Gamma(\frac{n+1}{2})$ for real $n > -1$ and
+  natural numbers $n$, plus divergence for $n \le -1$ and a counterexample at $n = -2$.
 * `integrableOn_Ioi_exp_neg_sq_mul_log`, `integral_Ioi_exp_neg_sq_mul_log`,
   `integral_Ioi_exp_neg_sq_mul_log_two`: integrability and evaluation of
   $\int_0^\infty e^{-x^2} \ln(x)\,dx = -\frac{\sqrt{\pi}}{4}(\gamma + \ln 4) =
@@ -58,7 +64,7 @@ compiling counterexamples and repaired statements for source discrepancies.
   $\int_0^\infty e^{-x^2}\mathrm{erfc}(x)\,dx = \frac{\sqrt{\pi}}{4}$.
 * `not_general_gaussian_integral_formula`, `integrableOn_Ioi_exp_neg_quadratic`,
   `integral_Ioi_exp_neg_quadratic`, `integral_Ioi_exp_neg_mul_sq`: refutation of the unscaled
-  formula in `\eqref{general}` (which omits $\frac{\sqrt{\pi}}{2}$), the repaired formula
+  formula in Eq. (38) (which omits $\frac{\sqrt{\pi}}{2}$), the repaired formula
   $\int_0^\infty e^{-(ax^2+bx+c)}\,dx = \frac{\sqrt{\pi}\,e^{(b^2-4ac)/(4a)}}{2\sqrt{a}}
   \mathrm{erfc}(\frac{b\sqrt{a}}{2a})$ for $a > 0$, and the special case $b = c = 0$.
 
@@ -66,7 +72,8 @@ compiling counterexamples and repaired statements for source discrepancies.
 
 * `main.tex` (Section 4, "Gaussian Like Integral of Type-II"):
   - Theorem 4.1: `integrableOn_Ioi_exp_neg_sq_mul_rpow`, `integral_Ioi_exp_neg_sq_mul_rpow`,
-    `integral_Ioi_exp_neg_sq_mul_pow`.
+    `integral_Ioi_exp_neg_sq_mul_pow`, `not_integrableOn_Ioi_exp_neg_sq_mul_rpow_of_le_neg_one`,
+    `not_integral_Ioi_exp_neg_sq_mul_rpow_unrestricted`.
   - Theorem 4.2: `integrableOn_Ioi_exp_neg_sq_mul_log`, `integral_Ioi_exp_neg_sq_mul_log`,
     `integral_Ioi_exp_neg_sq_mul_log_two`.
   - Theorem 4.3: `integrableOn_Ioi_exp_neg_sq_mul_cos`, `integral_Ioi_exp_neg_sq_mul_cos`.
@@ -79,20 +86,25 @@ compiling counterexamples and repaired statements for source discrepancies.
   - Theorem 4.8: `integrableOn_Ioi_exp_neg_sq_mul_erfc`, `integral_Ioi_exp_neg_sq_mul_erfc`.
 * `main.tex` (Section 5, "Miscellaneous Results on other
   Generalizations of Gaussian Integrals"):
-  - Equation `\eqref{general}`: `not_general_gaussian_integral_formula`,
+  - Equation (38): `not_general_gaussian_integral_formula`,
     `integrableOn_Ioi_exp_neg_quadratic`, `integral_Ioi_exp_neg_quadratic`.
-  - Equation `\eqref{specialgeneral}`: `integral_Ioi_exp_neg_mul_sq`.
+  - Equation (39): `integral_Ioi_exp_neg_mul_sq`.
 
 ## Formalization notes
 
+* Theorem 4.1 (`main.tex`, lines 388–395) leaves the domain of $n$ implicit; its proof invokes
+  Definition 1 (`main.tex`, line 96, defined for $x > 0$) at $(n + 1)/2$, requiring $-1 < n$.
+  We formalize the sharp real case `-1 < n` (`integral_Ioi_exp_neg_sq_mul_rpow`) and the
+  unrestricted `n : ℕ` case (`integral_Ioi_exp_neg_sq_mul_pow`), and prove divergence for
+  `n ≤ -1` (`not_integrableOn_Ioi_exp_neg_sq_mul_rpow_of_le_neg_one`) and a counterexample at
+  `n = -2` (`not_integral_Ioi_exp_neg_sq_mul_rpow_unrestricted`).
 * In the proof of Theorem 4.6 (`main.tex`, lines 460–462), the
   prefactor $e^{1/4}$ from line 458 is misprinted as $e^{-1/4}$ in the final display; the theorem
   statement (line 453) is correct as stated (`not_sinh_intermediate_neg_quarter_exp`).
-* In Section 5, Equation `\eqref{general}` (`main.tex`, lines
-  491–493) omits the factor $\frac{\sqrt{\pi}}{2}$ on the right-hand side, which is present in
-  the accompanying proof (lines 497–498) and in the specialization `\eqref{specialgeneral}` (line
-  502); refuted at $(a, b, c) = (1, 0, 0)$ in `not_general_gaussian_integral_formula` and repaired
-  in `integral_Ioi_exp_neg_quadratic`.
+* In Section 5, Eq. (38) (`main.tex`, lines 491–493) omits the factor $\frac{\sqrt{\pi}}{2}$ on
+  the right-hand side, which is present in the accompanying proof (lines 497–498) and in the
+  specialization Eq. (39) (line 502); refuted at $(a, b, c) = (1, 0, 0)$ in
+  `not_general_gaussian_integral_formula` and repaired in `integral_Ioi_exp_neg_quadratic`.
 -/
 
 public section
@@ -127,6 +139,72 @@ theorem integral_Ioi_exp_neg_sq_mul_pow (n : ℕ) :
   rw [← integral_Ioi_exp_neg_sq_mul_rpow hn]
   refine setIntegral_congr_fun measurableSet_Ioi fun x hx ↦ ?_
   rw [Real.rpow_natCast]
+
+/-- Sharpness of the convergence threshold `-1 < n` in Theorem 4.1: for every real `n ≤ -1`,
+`x ↦ Real.exp (-x ^ 2) * x ^ n` is not integrable on `(0, ∞)`. -/
+theorem not_integrableOn_Ioi_exp_neg_sq_mul_rpow_of_le_neg_one {n : ℝ} (hn : n ≤ -1) :
+    ¬ IntegrableOn (fun x : ℝ ↦ Real.exp (-x ^ 2) * x ^ n) (Set.Ioi 0) := by
+  intro hint
+  have hint01 : IntegrableOn (fun x : ℝ ↦ Real.exp (-x ^ 2) * x ^ n) (Set.Ioc 0 1) :=
+    hint.mono_set Set.Ioc_subset_Ioi_self
+  have hinv_int : IntegrableOn (fun x : ℝ ↦ x⁻¹) (Set.Ioc 0 1) := by
+    have hmeas : AEStronglyMeasurable (fun x : ℝ ↦ x⁻¹) (volume.restrict (Set.Ioc 0 1)) :=
+      (continuousOn_inv₀.mono fun x (hx : x ∈ Set.Ioc (0 : ℝ) 1) ↦ hx.1.ne').aestronglyMeasurable
+        measurableSet_Ioc
+    refine (hint01.const_mul (Real.exp 1)).mono' hmeas ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
+    have hx_nonneg : 0 ≤ x := hx.1.le
+    have hsq : x ^ 2 ≤ 1 := by nlinarith [hx.1, hx.2]
+    have hexp : Real.exp (-1) ≤ Real.exp (-x ^ 2) := Real.exp_le_exp.mpr (by linarith)
+    have hrpow : x⁻¹ ≤ x ^ n := by
+      rw [← Real.rpow_neg_one x]
+      exact Real.rpow_le_rpow_of_exponent_ge hx.1 hx.2 hn
+    have hmul : Real.exp (-1) * x⁻¹ ≤ Real.exp (-x ^ 2) * x ^ n :=
+      mul_le_mul hexp hrpow (inv_nonneg.mpr hx_nonneg) (Real.exp_pos _).le
+    have hmul' : x⁻¹ ≤ Real.exp 1 * (Real.exp (-x ^ 2) * x ^ n) := by
+      have h1 := mul_le_mul_of_nonneg_left hmul (Real.exp_pos 1).le
+      rwa [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul] at h1
+    rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr hx_nonneg)]
+    exact hmul'
+  set C : ℝ := ∫ x in Set.Ioc (0 : ℝ) 1, x⁻¹
+  set a : ℝ := Real.exp (-(|C| + 1))
+  have ha_pos : 0 < a := Real.exp_pos _
+  have ha_le : a ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [abs_nonneg C])
+  have hsub : Set.Ioc a 1 ⊆ Set.Ioc (0 : ℝ) 1 := fun x hx ↦ ⟨ha_pos.trans hx.1, hx.2⟩
+  have hmono : ∫ x in Set.Ioc a 1, x⁻¹ ≤ ∫ x in Set.Ioc (0 : ℝ) 1, x⁻¹ :=
+    setIntegral_mono_set hinv_int
+      (ae_restrict_of_forall_mem measurableSet_Ioc fun x hx ↦ inv_nonneg.mpr hx.1.le)
+      (Eventually.of_forall hsub)
+  have hint_eq : ∫ x in Set.Ioc a 1, x⁻¹ = |C| + 1 := by
+    rw [← intervalIntegral.integral_of_le ha_le,
+      integral_inv_of_pos ha_pos zero_lt_one, one_div, Real.log_inv, Real.log_exp,
+      neg_neg]
+  linarith [le_abs_self C]
+
+/-- Counterexample at `n = -2` showing that the unrestricted real form of Theorem 4.1 fails
+without the convergence hypothesis `-1 < n` (under Mathlib's totalized Bochner integral, the
+non-integrable left-hand side evaluates to `0`, whereas `1 / 2 * Γ(-1 / 2) = -√π`). -/
+theorem not_integral_Ioi_exp_neg_sq_mul_rpow_unrestricted :
+    ¬ (∀ n : ℝ,
+      ∫ x in Set.Ioi (0 : ℝ), Real.exp (-x ^ 2) * x ^ n =
+        (1 / 2) * Real.Gamma ((n + 1) / 2)) := by
+  intro h
+  have h2 := h (-2)
+  have hnot := not_integrableOn_Ioi_exp_neg_sq_mul_rpow_of_le_neg_one (by norm_num : (-2 : ℝ) ≤ -1)
+  have hlhs : ∫ x in Set.Ioi (0 : ℝ), Real.exp (-x ^ 2) * x ^ (-2 : ℝ) = 0 :=
+    integral_undef hnot
+  have hgamma_add : Real.Gamma ((-1 / 2 : ℝ) + 1) = (-1 / 2 : ℝ) * Real.Gamma (-1 / 2) :=
+    Real.Gamma_add_one (by norm_num : (-1 / 2 : ℝ) ≠ 0)
+  have hgamma_half : Real.Gamma (-1 / 2 : ℝ) = -2 * Real.sqrt Real.pi := by
+    have h12 : (-1 / 2 : ℝ) + 1 = 1 / 2 := by ring
+    rw [h12, Real.Gamma_one_half_eq] at hgamma_add
+    linarith
+  have hrhs : (1 / 2 : ℝ) * Real.Gamma (((-2 : ℝ) + 1) / 2) = -Real.sqrt Real.pi := by
+    rw [show ((-2 : ℝ) + 1) / 2 = -1 / 2 by ring, hgamma_half]
+    ring
+  rw [hlhs, hrhs] at h2
+  have hsqrt_pos : 0 < Real.sqrt Real.pi := Real.sqrt_pos.mpr Real.pi_pos
+  linarith
 
 /-! ### Logarithmic Gaussian integral -/
 

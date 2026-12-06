@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Orzel, "Computing the Elementary
-   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009,
-   https://arxiv.org/abs/2509.05009. Original paper copyright (c) 2026 the author(s), licensed
+   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v1,
+   https://arxiv.org/abs/2509.05009v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,7 +33,7 @@ import TauCeti.Topology.KrullDimension.ClosedCover
 
 Commutative-algebra and affine-variety dimension machinery supporting Section 1, Section 2, and
 Section 3.2 of Ian Orzel, *"Computing the Elementary Symmetric Polynomials in Positive
-Characteristics"* (`arXiv:2509.05009`):
+Characteristics"* (`arXiv:2509.05009v1`):
 
 * Bridges between classical affine dimension `affineDim (orderTwoZeroSet f)` over algebraically
   closed fields and Krull dimension `orderTwoDim f`, plus base-change invariance.
@@ -41,7 +41,7 @@ Characteristics"* (`arXiv:2509.05009`):
 * Homogeneity of minimal primes of homogeneous ideals.
 * A unified `RatFunc F`-to-`F` specialization theorem (`ringKrullDim_spec_zero_ge`) proving both
   CKSV22 Lemma 5.8 (`orderTwoDim_sub_low_degree_le`) and border specialization for Section 3.2.
-* Lemma 1.4 (`lem:kumar_lemma`, `kumar_lemma`, `kumar_lemma_affineDim`).
+* Lemma 1.5 (`lem:kumar_lemma`, `kumar_lemma`, `kumar_lemma_affineDim`).
 -/
 
 public section
@@ -202,6 +202,14 @@ theorem orderTwoDim_map_eq {F K : Type*} [Field F] [Field K] [Algebra F K] {n : 
     orderTwoDim (MvPolynomial.map (algebraMap F K) f) = orderTwoDim f := by
   rw [orderTwoDim_eq_ringKrullDim_quotient, ← map_orderTwoIdeal,
     ringKrullDim_mvPolynomial_quotient_map, orderTwoDim_eq_ringKrullDim_quotient]
+
+/-- Over any field `F`, `orderTwoDim f` equals the classical affine dimension of the order-2 zero
+set of `f` over `AlgebraicClosure F`. -/
+theorem orderTwoDim_eq_affineDim_algebraicClosure {F : Type*} [Field F] {n : ℕ}
+    (f : MvPolynomial (Fin n) F) :
+    orderTwoDim f =
+      affineDim (orderTwoZeroSet (MvPolynomial.map (algebraMap F (AlgebraicClosure F)) f)) := by
+  rw [affineDim_orderTwoZeroSet_eq_orderTwoDim, orderTwoDim_map_eq]
 
 /-- For a finite family of subsets `V i ⊆ Fⁿ`, `affineDim (⋃ i, V i) ≤ ⨆ i, affineDim (V i)`. -/
 theorem affineDim_iUnion_le {F ι : Type*} [Field F] [Finite ι] {n : ℕ}
@@ -1388,11 +1396,11 @@ theorem orderTwoDim_sub_low_degree_le {F : Type*} [Field F] {n d : ℕ}
 
 end Specialization
 
-/-! ### Lemma 1.4 (`lem:kumar_lemma`) and Remark on algebraic closure -/
+/-! ### Lemma 1.5 (`lem:kumar_lemma`) and Remark on algebraic closure -/
 
 section KumarLemma
 
-/-- **Lemma 1.4** (`lem:kumar_lemma`, `main.tex`, L220–234; Kumar 2019 Lemma 1.7 / CKSV22
+/-- **Lemma 1.5** (`lem:kumar_lemma`, `main.tex`, L220–234; Kumar 2019 Lemma 1.7 / CKSV22
 Lemma 3.4): if `f ∈ F[x₁,…,xₙ]` is homogeneous of degree `d` and
 `f = ∑_{i=1}^k fᵢ gᵢ + h` with `fᵢ, gᵢ` constant-free and every monomial in `h` of degree `< d`,
 then `n ≤ orderTwoDim f + 2 * k`. -/
@@ -1452,7 +1460,7 @@ theorem kumar_lemma {F : Type*} [Field F] {n d k : ℕ}
         gcongr
         exact orderTwoDim_sub_low_degree_le hf hh
 
-/-- **Lemma 1.4** (`lem:kumar_lemma`, `main.tex`, L220–234) stated directly for the classical
+/-- **Lemma 1.5** (`lem:kumar_lemma`, `main.tex`, L220–234) stated directly for the classical
 affine dimension `affineDim (orderTwoZeroSet f)` over an algebraically closed field `F`. -/
 theorem kumar_lemma_affineDim {F : Type*} [Field F] [IsAlgClosed F] {n d k : ℕ}
     {f h : MvPolynomial (Fin n) F} (hf : f.IsHomogeneous d)

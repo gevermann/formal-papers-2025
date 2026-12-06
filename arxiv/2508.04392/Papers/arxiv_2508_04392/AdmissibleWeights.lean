@@ -35,16 +35,16 @@ C2 Smoothness* (`arXiv:2508.04392v1`).
 * `IsSepCondition`, `admissibleLambdaSet`, `tailSum`: separation inequalities on positive weight
   vectors `lam : Fin d → ℝ`, normalized admissible weight set `𝔸_h(ν)`, and tail sums `S_p`.
 * `admissibleLambdaSet_iff_tailSum`: equivalence between `lam ∈ admissibleLambdaSet d h ν` and the
-  backward tail-sum recurrence (`\eqref{admiss-lam-S}`).
+  backward tail-sum recurrence (Eq. (3.27)).
 * `qLower`, `qUpper`, `qLower_lt_tailSum_lt_qUpper`: explicit recurrence sequences `Q_p` and
-  `Q̃_p` strictly bracketing `tailSum` (`\eqref{Q-formula}`, `\eqref{QpQp}`).
+  `Q̃_p` strictly bracketing `tailSum` (Eq. (3.28), Eq. (3.29)).
 
 ## Source correspondence
 
-* `\eqref{lmbdcondforDdim}`: `IsSepCondition`.
-* `\eqref{SpQp}`–`\eqref{admiss-lam-S}`: `tailSum`, `admissibleLambdaSet`,
+* Eq. (3.13): `IsSepCondition`.
+* Eqs. (3.21)–(3.27): `tailSum`, `admissibleLambdaSet`,
   `admissibleLambdaSet_iff_tailSum`.
-* `\eqref{Q-formula}`, `\eqref{QpQp}`: `qLower`, `qUpper`, `qLower_lt_tailSum_lt_qUpper`.
+* Eq. (3.28), Eq. (3.29): `qLower`, `qUpper`, `qLower_lt_tailSum_lt_qUpper`.
 -/
 
 public section
@@ -57,6 +57,7 @@ open Finset Set
 
 /-- Hypercube separation condition on weight vectors `lam : Fin d → ℝ` for grid step `h` and
 gap parameter `ν`. -/
+@[nolint defsWithUnderscore]
 def IsSepCondition (d : ℕ) (h ν : ℝ) (lam : Fin d → ℝ) : Prop :=
   (∀ p, 0 < lam p) ∧
     ∀ p : Fin d,
@@ -82,6 +83,7 @@ theorem isSepCondition_iff (d : ℕ) (h ν : ℝ) (lam : Fin d → ℝ) :
 
 /-- Normalized admissible weight set of positive weights summing to `1` that satisfy the
 separation inequalities. -/
+@[nolint defsWithUnderscore]
 def admissibleLambdaSet (d : ℕ) (h ν : ℝ) : Set (Fin d → ℝ) :=
   {lam | IsSepCondition d h ν lam ∧ ∑ p : Fin d, lam p = 1}
 
@@ -97,6 +99,7 @@ theorem mem_admissibleLambdaSet_iff (d : ℕ) (h ν : ℝ) (lam : Fin d → ℝ)
       IsSepCondition d h ν lam ∧ ∑ p : Fin d, lam p = 1 := Iff.rfl
 
 /-- Tail sum `∑ k ≥ p, lam k` for 0-indexed coordinates `p : Fin d`. -/
+@[nolint defsWithUnderscore]
 def tailSum (d : ℕ) (lam : Fin d → ℝ) (p : Fin d) : ℝ :=
   ∑ k ∈ Finset.univ.filter (p ≤ ·), lam k
 
@@ -298,6 +301,7 @@ theorem admissibleLambdaSet_iff_tailSum {d : ℕ} (hd : 2 ≤ d) {h ν : ℝ} (h
 /-! ### Explicit recurrence bounds `Q_p` and `Q̃_p` -/
 
 /-- Lower tail-sum bound `Q_p` (1-indexed for `1 ≤ p ≤ d`). -/
+@[nolint defsWithUnderscore]
 noncomputable def qLower (d : ℕ) (h ν : ℝ) (p : ℕ) : ℝ :=
   (1 - (h / (ν + 1)) ^ (d - p + 1)) / (ν + 1 - h)
 
@@ -311,6 +315,7 @@ theorem qLower_apply (d : ℕ) (h ν : ℝ) (p : ℕ) :
     qLower d h ν p = (1 - (h / (ν + 1)) ^ (d - p + 1)) / (ν + 1 - h) := by rfl
 
 /-- Upper tail-sum bound `Q̃_p` (1-indexed for `1 ≤ p`). -/
+@[nolint defsWithUnderscore]
 noncomputable def qUpper (h ν : ℝ) (p : ℕ) : ℝ :=
   (1 - (h - ν) * ((ν + 1) / h) ^ (p - 1)) / (ν + 1 - h)
 

@@ -43,7 +43,7 @@ transition collapses the state space; see `coercNonUniqueSys` in
 `Papers/arxiv_2502_11415/Examples.lean` and `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 open scoped Matrix

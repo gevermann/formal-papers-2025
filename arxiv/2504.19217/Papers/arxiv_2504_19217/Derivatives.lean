@@ -24,8 +24,8 @@ import TauCeti.Analysis.PDE.HeatKernel.HeatEquation
 
 Establishes the kernel time-derivative formulas, differentiation under the integral sign for
 $H_\Omega(t)$ on $(0, \infty)$, the semigroup representation of the first three derivatives
-(in particular `\eqref{e:convexkey}`), monotonicity and convexity of $H_\Omega$ on $[0, \infty)$,
-nonpositivity of $H_\Omega'''$, and log-convexity of $H_\Omega$.
+(in particular `(0.2)` / `(e:convexkey)`), monotonicity and convexity of $H_\Omega$ on
+$[0, \infty)$, nonpositivity of $H_\Omega'''$, and log-convexity of $H_\Omega$.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ nonpositivity of $H_\Omega'''$, and log-convexity of $H_\Omega$.
   `(e:kernel)`, and $\frac{d^3}{dt^3} H_\Omega(t) \le 0$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -98,7 +98,7 @@ theorem deriv_heatKernel_eq {t : ℝ} (ht : 0 < t) (z : E) :
 
 /-- Quadratic polynomial `Q_n(u) = u² / 16 - (n + 2) u / 4 + n (n + 2) / 4` appearing in the
 second time derivative `∂_t² K_t(z) = Q_n(‖z‖² / t) * K_t(z) / t²`. -/
-def heatKernelSecondPoly (n u : ℝ) : ℝ :=
+@[expose] def heatKernelSecondPoly (n u : ℝ) : ℝ :=
   u ^ 2 / 16 - (n + 2) / 4 * u + n * (n + 2) / 4
 
 /-- Definitional expansion of `heatKernelSecondPoly`. -/

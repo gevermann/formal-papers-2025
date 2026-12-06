@@ -70,33 +70,33 @@ under standard Lean axioms.
 ## Source correspondence
 
 In `neurips_2024.tex` (`arXiv:2505.16037v1`):
-- Section 3.1, `\label{sec:model_Setup}` (lines 418–448): `intervalEndpointRegret`,
+- Section 3.1 (Interval-Conditioned Joint Router, lines 418–448): `intervalEndpointRegret`,
   `deployedGridScores`, `deployedGridScores_at_grid`, `deployedGridScores_at_interval`.
 - Section 3.2 (lines 451–468): `additiveJointRouter`, `additiveJointRouter_eq_add`.
-- Section 3.3, `\label{prop:piecewise-policy}` & Appendix A (lines 475–482, 876–886):
-  `optimalLambdaSet`, `optimalPolicyInterval`, `convex_optimalLambdaSet`,
+- Section 3.3, Proposition 3 (Piecewise Constant Optimal Policy) & Appendix A (lines 475–482,
+  876–886): `optimalLambdaSet`, `optimalPolicyInterval`, `convex_optimalLambdaSet`,
   `ordConnected_optimalLambdaSet`, `optimalTreatment_eq_iff`, `measurable_optimalTreatment`,
   `convex_optimalPolicyInterval`, `ordConnected_optimalPolicyInterval`,
   `iUnion_optimalPolicyInterval`, `pairwiseDisjoint_optimalPolicyInterval`,
   `card_nonempty_optimalPolicyInterval_le`.
-- Section 3.3, `\label{prop:affine-closure}` & Appendix A (lines 488–495, 888–917):
-  `intervalWeight`, `intervalWeight_mul_add_one_sub_mul`,
+- Section 3.3, Proposition 4 (Affine Closure of Utility Function) & Appendix A (lines 488–495,
+  888–917): `intervalWeight`, `intervalWeight_mul_add_one_sub_mul`,
   `costAwareUtility_eq_intervalWeight_comb`, `costAwareUtility_convex_comb_endpoints`.
-- Section 3.3, `\label{cor:two-models}` & Appendix A (lines 516–519, 919–925):
-  `twoModelInterpolator`, `twoModelInterpolator_eq_costAwareUtility`,
+- Section 3.3, Corollary 1 (Sufficiency of Two Models per Interval) & Appendix A (lines 516–519,
+  919–925): `twoModelInterpolator`, `twoModelInterpolator_eq_costAwareUtility`,
   `abs_twoModelInterpolator_sub_costAwareUtility_le`.
-- Section 3.3, `\label{prop:architecture-expressivity}` & Appendix A (lines 520–527, 927–940):
-  `exists_additiveJointRouter_of_separable_cost`, `exists_additiveJointRouter_fixed_query`,
-  `twoModelInterpolator_tempSoftmax_optimal_iff`.
+- Section 3.3, Proposition 5 (Expressivity of Additive Two-Model Joint Architecture) & Appendix A
+  (lines 520–527, 927–940): `exists_additiveJointRouter_of_separable_cost`,
+  `exists_additiveJointRouter_fixed_query`, `twoModelInterpolator_tempSoftmax_optimal_iff`.
 
 ## Formalization Notes
 
-- Appendix A proof of `\label{prop:piecewise-policy}` (line 885) states that the number of
+- Appendix A proof of Proposition 3 (line 885) states that the number of
   intervals partitioning $\mathbb{R}_{\ge 0}$ is bounded by $|\mathcal{T}| - 1$ rather than
   $|\mathcal{T}|$ (conflating $\le |\mathcal{T}| - 1$ switching points with $\le |\mathcal{T}|$
   intervals): witnessed by `errata_prop3_interval_count_gt_card_sub_one` and repaired by
   `card_nonempty_optimalPolicyInterval_le`.
-- `\label{prop:architecture-expressivity}` (lines 520–527, 927–940) asserts that an additive
+- Proposition 5 (lines 520–527, 927–940) asserts that an additive
   joint router $L((f_{\lambda_j}(x), f_{\lambda_{j+1}}(x)) + g(\lambda))$ with any differentiable
   embedding $g$ represents the optimal policy across general affine utilities: refuted for general
   query-dependent costs by `errata_prop5_general_cost_impossibility` and for arbitrary
@@ -123,6 +123,7 @@ variable {X T : Type*}
 $\frac{1}{2n} \sum_{\lambda \in \{\lambda_j, \lambda_{j+1}\}} \sum_{i=1}^n
 \mathrm{Regret}(f(x_i, \lambda))$ for fine-tuning a joint router `f : X → ℝ → T` across an
 interval $[\lambda_j, \lambda_{j+1}]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def intervalEndpointRegret [Fintype T] [Nonempty T] {n : ℕ}
     (x : Fin n → X) (a c : X → T → ℝ) (lam_j lam_next : ℝ) (f : X → ℝ → T) : ℝ :=
   2⁻¹ * (empiricalRegret x (costAwareUtility a c lam_j) (fun q ↦ f q lam_j) +
@@ -161,6 +162,7 @@ theorem intervalEndpointRegret_nonneg [Fintype T] [Nonempty T] {n : ℕ}
 individual router `f_ind i x` when `lam = Λ i`, the bracketing interval joint router
 `f_joint j x lam` when `Λ j.castSucc < lam ∧ lam < Λ j.succ`, and falls back to the nearest grid
 endpoint outside `[Λ 0, Λ (Fin.last m)]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def deployedGridScores {m : ℕ} (Λ : Fin (m + 1) → ℝ)
     (f_ind : Fin (m + 1) → X → T → ℝ) (f_joint : Fin m → X → ℝ → T → ℝ)
     (x : X) (lam : ℝ) : T → ℝ := by
@@ -251,6 +253,7 @@ theorem mem_grid_or_exists_bracketing_interval {m : ℕ} {Λ : Fin (m + 1) → �
 $f(x, \lambda) = L((f_{\lambda_j}(x), f_{\lambda_{j+1}}(x)) + g(\lambda))$, applying an affine
 layer `L` to the sum of concatenated endpoint predictions `(f_j x, f_next x)` and a cost
 embedding `g lam`. -/
+@[nolint defsWithUnderscore]
 def additiveJointRouter (L : ((T → ℝ) × (T → ℝ)) →ᵃ[ℝ] (T → ℝ))
     (f_j f_next : X → T → ℝ) (g : ℝ → (T → ℝ) × (T → ℝ)) (x : X) (lam : ℝ) : T → ℝ :=
   L ((f_j x, f_next x) + g lam)
@@ -293,6 +296,7 @@ variable {X T : Type*}
 
 /-- Set of nonnegative cost sensitivities $\lambda \ge 0$ at which treatment `t` is optimal for
 `costAwareUtility a c lam` on query `x`. -/
+@[nolint defsWithUnderscore]
 def optimalLambdaSet (a c : X → T → ℝ) (x : X) (t : T) : Set ℝ :=
   {lam : ℝ | 0 ≤ lam ∧ IsOptimalTreatment (costAwareUtility a c lam) x t}
 
@@ -346,6 +350,7 @@ theorem ordConnected_optimalLambdaSet (a c : X → T → ℝ) (x : X) (t : T) :
 /-- Tie-broken optimal policy fiber
 $\{\lambda \ge 0 \mid \min \arg\max_{s \in \mathcal{T}} \hat{Y}_x^\lambda(s) = t\}$ on which
 `optimalTreatment` selects `t`. -/
+@[nolint defsWithUnderscore]
 def optimalPolicyInterval [Fintype T] [Nonempty T] [LinearOrder T]
     (a c : X → T → ℝ) (x : X) (t : T) : Set ℝ :=
   {lam : ℝ | 0 ≤ lam ∧ optimalTreatment (costAwareUtility a c lam) x = t}
@@ -577,6 +582,7 @@ variable {X T : Type*}
 /-- Convex interpolation weight
 $\alpha(\lambda) := \frac{\lambda_{j+1} - \lambda}{\lambda_{j+1} - \lambda_j}$ locating `lam`
 inside an interval $[\lambda_j, \lambda_{j+1}]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def intervalWeight (lam_j lam_next lam : ℝ) : ℝ :=
   (lam_next - lam) / (lam_next - lam_j)
 
@@ -664,6 +670,7 @@ theorem costAwareUtility_convex_comb_endpoints {lam_j lam_next lam : ℝ} (h_lt 
 /-- Two-model interval interpolator
 $\alpha(\lambda) f_{\lambda_j}(x)_t + (1 - \alpha(\lambda)) f_{\lambda_{j+1}}(x)_t$ combining two
 endpoint predictors `f_j` and `f_next`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoModelInterpolator (lam_j lam_next : ℝ) (f_j f_next : X → T → ℝ)
     (x : X) (lam : ℝ) (t : T) : ℝ :=
   intervalWeight lam_j lam_next lam * f_j x t +

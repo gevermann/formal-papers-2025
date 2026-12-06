@@ -71,7 +71,7 @@ In `main.tex`:
 - Section 1 (lines 228–237, `g_1`, `g_2`, `𝒢`, `𝒜(θ, 2)`) and Section 3 (line 391,
   `ℓ_2 > ℓ_1`): `greedyFirstIdx`, `greedySecondIdx`, `greedyTwoTerm`, `twoTermUnderapproxSet`,
   `strictGreedySecondIdx`, `strictGreedyTwoTerm`, `strictTwoTermUnderapproxSet`.
-- Section 1, Theorem `\ref{m1}` (`\label{e6}`, line 244) and Remark 1.2 (lines 249–258):
+- Section 1, Theorem 1.1 (Equation (1.1), line 244) and Remark 1.2 (lines 249–258):
   `xiThreshold`, `remark_xiThreshold_zero_lt`, `isGreatest_xiThreshold`, `two_le_xiThreshold`.
 - Section 4 (lines 407–408 and 437): `fibShiftSeq`, `isFibTypeSeq_fibShiftSeq`,
   `lucasShiftSeq`, `isFibTypeSeq_lucasShiftSeq`.

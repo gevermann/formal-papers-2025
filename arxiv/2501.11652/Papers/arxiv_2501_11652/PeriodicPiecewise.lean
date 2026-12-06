@@ -29,10 +29,10 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Reparam
 
 Formalization of Section 5.2 of `arXiv:2501.11652v2`
 (`Artigo-reflection-piecewise-periodico-v2.tex`, compiled lines 1084–1096 and 1216–1540) for
-Problem `\label{im1}`: `v'(t) + m v(-t) + M v([t]) = h(t)` a.e. on `[-T, T]`, `v(T) = v(-T)`.
-Specifically, this module covers Proposition 5.6, `\eqref{exparti}`,
+Problem (5.1): `v'(t) + m v(-t) + M v([t]) = h(t)` a.e. on `[-T, T]`, `v(T) = v(-T)`.
+Specifically, this module covers Proposition 5.6, Eq. (5.5),
 Proposition 5.7, Remark 5.8, Lemma 5.9, Corollary 5.10,
-Proposition 5.11, Remark 5.12, Lemma 5.13, Corollary 5.14, and
+Proposition 5.11, Lemma 5.13, Corollary 5.14, and
 Proposition 5.15.
 
 Source discrepancies: none in the main statements of Section 5.2 (at line 1313 of Remark 5.8, the
@@ -53,7 +53,7 @@ private lemma Icc_integral_eq {T : ℝ} (hT : 0 ≤ T) (f : ℝ → ℝ) :
     ∫ s in (-T)..T, f s = ∫ s in Icc (-T) T, f s := by
   rw [intervalIntegral.integral_of_le (by linarith), integral_Icc_eq_integral_Ioc]
 
-/-! ### Problem `\label{im1}` and equivalence with the Fredholm integral equation -/
+/-! ### Problem (5.1) and equivalence with the Fredholm integral equation -/
 
 /-- A function `v` solves the periodic reflection-piecewise problem
 `v'(t) + m v(-t) + M v([t]) = h(t)` a.e. on `[-T, T]`, `v(T) = v(-T)`. -/

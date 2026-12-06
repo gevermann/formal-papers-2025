@@ -20,25 +20,32 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.PSeries
 
 /-!
-# Numerical Example 4.1: Analysis, Parameter Discrepancies, and Repaired Convergence
+# Numerical Example 4.1: Analysis, Parameter Discrepancies, and Convergence
 
-Formalization of Section 4, Example 4.1 (`\label{fig:modelacaox2}`, lines 724–805) of
-`arXiv:2502.11016v1`:
+Formalization of Section 4, Example 4.1 (lines 724–805) of `arXiv:2502.11016v1`:
 
 1. Activation-function verification for `min (Real.arctan |u|) 1`, `Real.tanh u`,
    `u / Real.sqrt (1 + u ^ 2)`, and `1 / (1 + Real.exp (-u)) - 1 / 2`.
 2. Formal disproofs of two parameter discrepancies in the literal statement of Example 4.1:
    - At `m = 0`, `a₂(0) = 1 / (0 + 1) = 1 ∉ (-1, 1)` (`ex41LiteralA_one_zero`), violating both
-     the standing domain condition `|a_i(m)| < 1` and hypothesis `(H1)`.
-   - For `g₁₁(u) = 1 / (1 + Real.exp (-u)) - 1 / 2`, the bound `|g₁₁(u)| ≤ 1 / 4` for `|u| > 1`
-     fails at `u = 2` (`not_isH6Activation_actLogisticCentered_quarter`), while `(H6)` holds with
-     `G₁₁ = 1 / 2` (`isH6Activation_actLogisticCentered_half`). Setting `G_{ij} = 1 / 2` globally
-     without time-shifting `a₂` destroys the M-matrix property (`not_isMMatrix_unshifted_half`).
-3. Repaired `3`-neuron, `2`-channel system `ex41System` (shifting `a₂` to `1 / (m + 2)` and setting
-   `G₁₁ = 1 / 2`, `G_{ij} = 1 / 4` elsewhere): verification of `(H1)`–`(H6)`, proof that
-   `ex41System.mHat ex41F ex41G` is a singular M-matrix (`ex41System_mHat_isSingularMMatrix`), and
-   global convergence to `(0, 0, 0)` (`ex41System_tendsto_solution_zero`), together with asymptotic
-   convergence for classical trajectories of the unshifted recurrence started at `σ ≥ 1`.
+     the standing domain condition `|a_i(m)| < 1` (`not_abs_lt_one_ex41LiteralA`) and hypothesis
+     `(H1)` (`not_satisfiesH1_ex41LiteralA`).
+   - For `g₁₁(u) = g₂₃(u) = g₃₃(u) = 1 / (1 + Real.exp (-u)) - 1 / 2`, the bound
+     `|g_{ij}(u)| ≤ 1 / 4` for `|u| > 1` fails at `u = 2`
+     (`not_isH6Activation_actLogisticCentered_quarter`), while `(H6)` holds with `L = 1 / 2`
+     (`isH6Activation_actLogisticCentered_half`) and `(H6*)` holds with `L = 1 / 4`
+     (`isH6StarActivation_actLogisticCentered_quarter`). Setting `G_{ij} = 1 / 2` destroys the
+     M-matrix property of `𝓜̂` (`ex41System_mHat_half_eq`, `not_isMMatrix_unshifted_half`) and
+     `𝓜⁺` (`not_isMMatrix_unshifted_mPlus_half`).
+3. Shifted `3`-neuron, `2`-channel system `ex41System` (`a₂(m) = 1 / (m + 2)`, retaining exact
+   `g₁₁ = g₂₃ = g₃₃ = actLogisticCentered`, `ex41F = 1`, and `ex41G = 1 / 4`): verification of
+   `(H1)`–`(H5)` and `SatisfiesBoundedH6Star`, exact equality `ex41System.mHat ex41F ex41G =
+   ex41PaperMHat`, proof that it is a singular M-matrix (`ex41System_mHat_isSingularMMatrix`),
+   and global convergence to `(0, 0, 0)` (`ex41System_tendsto_solution_zero`).
+4. Literal unshifted Example 4.1 recurrence `IsEx41LiteralSolution` (`a₂(m) = 1 / (m + 1)` and
+   `actLogisticCentered`): existence, uniqueness (`ex41Literal_existsUnique_solution`), and global
+   convergence to `(0, 0, 0)` for all `σ : ℕ` and `ψ : PastHistory 3`
+   (`ex41Literal_tendsto_solution_zero`).
 
 ## Main declarations
 
@@ -47,10 +54,13 @@ Formalization of Section 4, Example 4.1 (`\label{fig:modelacaox2}`, lines 724–
   `actLogisticCentered`, `isH6Activation_actLogisticCentered_half`,
   `isH6StarActivation_actLogisticCentered_quarter`,
   `not_isH6Activation_actLogisticCentered_quarter`
-* `ex41LiteralA`, `ex41LiteralA_one_zero`, `ex41PaperMHat`, `ex41PaperMHat_isSingularMMatrix`,
-  `not_isMMatrix_unshifted_half`
-* `ex41System`, `ex41F`, `ex41G`, `ex41System_mHat_eq`, `ex41System_mHat_isSingularMMatrix`,
-  `ex41System_tendsto_solution_zero`
+* `ex41LiteralA`, `ex41LiteralA_one_zero`, `not_abs_lt_one_ex41LiteralA`,
+  `not_satisfiesH1_ex41LiteralA`, `ex41PaperMHat`, `ex41PaperMHat_isSingularMMatrix`,
+  `not_isMMatrix_unshifted_half`, `not_isMMatrix_unshifted_mPlus_half`
+* `ex41System`, `ex41F`, `ex41G`, `ex41System_satisfiesH6`,
+  `ex41System_satisfiesBoundedH6Star`, `ex41System_mHat_eq`,
+  `ex41System_mHat_isSingularMMatrix`, `ex41System_tendsto_solution_zero`
+* `IsEx41LiteralSolution`, `ex41Literal_existsUnique_solution`, `ex41Literal_tendsto_solution_zero`
 
 ## Source correspondence
 
@@ -59,8 +69,8 @@ Section 4, Example 4.1 (lines 724–805).
 
 ## Formalization Notes
 
-Two parameter discrepancies in Example 4.1 (`arXiv:2502.11016v1`, lines 726 and 770) are recorded
-in `README.md#formalization-notes` and proved here via `ex41LiteralA_one_zero`,
+Two parameter discrepancies in Example 4.1 (`arXiv:2502.11016v1`, lines 726, 759, and 770) are
+recorded in `README.md#formalization-notes` and proved here via `ex41LiteralA_one_zero`,
 `not_isH6Activation_actLogisticCentered_quarter`, and `not_isMMatrix_unshifted_half`.
 -/
 
@@ -326,6 +336,28 @@ noncomputable def ex41LiteralA : Fin 3 → ℕ → ℝ
 at `m = 0`, `ex41LiteralA 1 0 = 1`. -/
 theorem ex41LiteralA_one_zero : ex41LiteralA 1 0 = 1 := by norm_num [ex41LiteralA]
 
+/-- `ex41LiteralA` violates the standing domain condition `∀ i m, |a_i(m)| < 1` at `(1, 0)`. -/
+theorem not_abs_lt_one_ex41LiteralA : ¬ ∀ i : Fin 3, ∀ m : ℕ, |ex41LiteralA i m| < 1 := by
+  intro h
+  have h10 := h 1 0
+  rw [ex41LiteralA_one_zero, abs_one] at h10
+  exact lt_irrefl 1 h10
+
+/-- `ex41LiteralA` violates `(H1)` because `⨆ m : ℕ, |ex41LiteralA 1 m| ≥ 1`. -/
+theorem not_satisfiesH1_ex41LiteralA :
+    ¬ ∀ i : Fin 3, (⨆ m : ℕ, |ex41LiteralA i m|) < 1 := by
+  intro h
+  have hbdd : BddAbove (Set.range fun m : ℕ ↦ |ex41LiteralA 1 m|) := by
+    refine ⟨1, ?_⟩
+    rintro _ ⟨m, rfl⟩
+    have hpos : 0 < (m : ℝ) + 1 := by positivity
+    dsimp only
+    rw [ex41LiteralA.eq_def, abs_of_pos (by positivity)]
+    exact (div_le_one hpos).mpr (by linarith)
+  have hle : (1 : ℝ) ≤ ⨆ m : ℕ, |ex41LiteralA 1 m| := by
+    simpa [ex41LiteralA_one_zero] using le_ciSup hbdd 0
+  exact (lt_of_le_of_lt hle (h 1)).false
+
 /-- The matrix `𝓜̂` displayed in Example 4.1 (`arXiv:2502.11016v1`, line 785). -/
 noncomputable def ex41PaperMHat : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![2 / 3, -1 / 3, 0], ![0, 2 / 3, -1 / 3], ![0, 0, 0]]
@@ -363,16 +395,27 @@ theorem ex41PaperMHat_isSingularMMatrix : ex41PaperMHat.IsSingularMMatrix := by
     rw [Matrix.det_fin_three]; norm_num [ex41PaperMHat]
   exact ⟨hM, hdet⟩
 
-/-- If `G` is set to `1 / 2` globally without shifting `a₂(m) = 1 / (m + 1)` (`a₂⁺ = 1`), the
-resulting comparison matrix has negative diagonal entry `-1 / 4` and is not an M-matrix. -/
+/-- If `G` is set to `1 / 2` in Example 4.1 (`â = (1/6, 0, 1/2)`), the resulting asymptotic
+comparison matrix `𝓜̂` has `(2, 2)` entry `1 / 2 - (1 / 2 + 1 / 4) = -1 / 4 < 0` and is not an
+M-matrix. -/
 theorem not_isMMatrix_unshifted_half :
     ¬ (Matrix.of
-        ![![(1 / 3 : ℝ), -1 / 3, 0], ![0, -1 / 3, -1 / 3], ![0, 0, -1 / 4]]).IsMMatrix := by
+        ![![(1 / 2 : ℝ), -1 / 3, 0], ![0, 2 / 3, -1 / 2], ![0, 0, -1 / 4]]).IsMMatrix := by
   intro hM
   have hdiag := hM.isP0Matrix.diag_nonneg 2
   norm_num at hdiag
 
-/-- Repaired non-autonomous Hopfield system for Example 4.1 (`a₂(m) = 1 / (m + 2)`). -/
+/-- Under `G = 1 / 2` and unshifted `a₂(m) = 1 / (m + 1)` (`a₂⁺ = 1`), the worst-case comparison
+matrix `𝓜⁺` has negative diagonal entries `-1 / 3` and `-1 / 4` and is not an M-matrix. -/
+theorem not_isMMatrix_unshifted_mPlus_half :
+    ¬ (Matrix.of
+        ![![(1 / 2 : ℝ), -1 / 3, 0], ![0, -1 / 3, -1 / 2], ![0, 0, -1 / 4]]).IsMMatrix := by
+  intro hM
+  have hdiag := hM.isP0Matrix.diag_nonneg 1
+  norm_num at hdiag
+
+/-- Non-autonomous Hopfield system for Example 4.1 with minimal 1-step shift `a₂(m) = 1 / (m + 2)`
+(to satisfy `|a₂(m)| < 1` at `m = 0`) and exact paper activations `g = actLogisticCentered`. -/
 noncomputable def ex41System : DiscreteHopfieldSystem 3 2 where
   a
     | 0, m => (1 / 6) * Real.cos (Real.pi * m)
@@ -420,21 +463,17 @@ noncomputable def ex41System : DiscreteHopfieldSystem 3 2 where
     | 1, 2, 1, u => Real.tanh u
     | 2, 2, 0, u => actSqrtFrac u
     | _, _, _, u => Real.tanh u
-  g
-    | 0, 0, u => actLogisticCentered u
-    | _, _, u => (1 / 2) * actLogisticCentered u
+  g _ _ u := actLogisticCentered u
   extInput
     | 0, m => 1 / ((m : ℝ) + 1) ^ 2
     | 1, m => (1 / 2 : ℝ) ^ m
     | 2, m => 1 / ((m : ℝ) + 1) ^ 5
 
-/-- Repaired discrete-delay activation bounds `F_{ijp} = 1` for Example 4.1. -/
+/-- Discrete-delay activation bounds `F_{ijp} = 1` from Example 4.1. -/
 def ex41F : Fin 3 → Fin 3 → Fin 2 → ℝ := fun _ _ _ ↦ 1
 
-/-- Repaired distributed-delay activation bounds (`G₁₁ = 1 / 2` and `1 / 4` otherwise). -/
-noncomputable def ex41G : Fin 3 → Fin 3 → ℝ
-  | 0, 0 => 1 / 2
-  | _, _ => 1 / 4
+/-- Distributed-delay activation bounds `G_{ij} = 1 / 4` from Example 4.1. -/
+noncomputable def ex41G : Fin 3 → Fin 3 → ℝ := fun _ _ ↦ 1 / 4
 
 /-- `ex41System` satisfies `(H1)`. -/
 theorem ex41System_satisfiesH1 : ex41System.SatisfiesH1 := by
@@ -540,30 +579,39 @@ theorem ex41System_satisfiesH5 : ex41System.SatisfiesH5 := by
       fun m ↦ by rw [abs_of_pos (by positivity)]
   · exact hp5.congr fun m ↦ by rw [abs_of_pos (by positivity)]
 
-/-- `ex41System` satisfies `(H6)` with repaired bounds `ex41F` and `ex41G`. -/
-theorem ex41System_satisfiesH6 : ex41System.SatisfiesH6 ex41F ex41G := by
-  rw [DiscreteHopfieldSystem.satisfiesH6_iff]
-  refine ⟨fun i j p ↦ ?_, fun i j ↦ ?_⟩
+/-- `ex41System` satisfies `SatisfiesBoundedH6Star` with the paper's exact bounds `ex41F = 1`
+and `ex41G = 1 / 4`. -/
+theorem ex41System_satisfiesBoundedH6Star :
+    ex41System.SatisfiesBoundedH6Star ex41F ex41G := by
+  rw [DiscreteHopfieldSystem.satisfiesBoundedH6Star_iff,
+    DiscreteHopfieldSystem.satisfiesH6Star_iff]
+  refine ⟨⟨fun i j p ↦ ?_, fun _ _ ↦ isH6StarActivation_actLogisticCentered_quarter⟩,
+    fun i j p ↦ ⟨1, fun u ↦ ?_⟩, fun _ _ ↦ ⟨1 / 2, fun u ↦ ?_⟩⟩
   · fin_cases i <;> fin_cases j <;> fin_cases p <;>
       simp only [ex41System, ex41F, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
     all_goals first
-      | exact isH6Activation_actMinArctan
-      | exact isH6Activation_tanh
-      | exact isH6Activation_actSqrtFrac
-  · have hhalf := isH6Activation_actLogisticCentered_half
-    rw [isH6Activation_iff] at hhalf
-    have hquarter : IsH6Activation (fun u : ℝ ↦ (1 / 2) * actLogisticCentered u) (1 / 4) := by
-      rw [isH6Activation_iff]
-      refine ⟨continuous_const.mul hhalf.1, by norm_num, fun u hu ↦ ?_, fun u hu hu0 ↦ ?_⟩
-      · rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-        linarith [hhalf.2.2.1 u hu]
-      · rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-        linarith [hhalf.2.2.2 u hu hu0]
-    fin_cases i <;> fin_cases j <;>
-      simp only [ex41System, ex41G, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+      | exact isH6Activation_actMinArctan.isH6StarActivation
+      | exact isH6Activation_tanh.isH6StarActivation
+      | exact isH6Activation_actSqrtFrac.isH6StarActivation
+  · fin_cases i <;> fin_cases j <;> fin_cases p <;>
+      simp only [ex41System, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
     all_goals first
-      | exact isH6Activation_actLogisticCentered_half
-      | exact hquarter
+      | exact isH6Activation_actMinArctan.abs_le u
+      | exact isH6Activation_tanh.abs_le u
+      | exact isH6Activation_actSqrtFrac.abs_le u
+  · simpa [ex41System] using isH6Activation_actLogisticCentered_half.abs_le u
+
+/-- `ex41System` satisfies `(H6)` if the distributed-delay bound is raised to `G_{ij} = 1 / 2`. -/
+theorem ex41System_satisfiesH6 :
+    ex41System.SatisfiesH6 ex41F (fun _ _ ↦ 1 / 2) := by
+  rw [DiscreteHopfieldSystem.satisfiesH6_iff]
+  refine ⟨fun i j p ↦ ?_, fun _ _ ↦ isH6Activation_actLogisticCentered_half⟩
+  fin_cases i <;> fin_cases j <;> fin_cases p <;>
+    simp only [ex41System, ex41F, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+  all_goals first
+    | exact isH6Activation_actMinArctan
+    | exact isH6Activation_tanh
+    | exact isH6Activation_actSqrtFrac
 
 private lemma limsup_const_mul_pos {c : ℝ} (hc : 0 < c) (u : ℕ → ℝ)
     (hnonneg : ∀ m, 0 ≤ u m) (hbdd : ∀ m, u m ≤ 1) :
@@ -660,10 +708,12 @@ private lemma limsup_abs_tanh_nat :
     simpa using hlim.abs
   exact ht.limsup_eq
 
-/-- Exact asymptotic comparison matrix `𝓜̂` for the repaired Example 4.1 system. -/
-theorem ex41System_mHat_eq :
-    ex41System.mHat ex41F ex41G =
-      Matrix.of ![![(1 / 2 : ℝ), -1 / 3, 0], ![0, 2 / 3, -1 / 3], ![0, 0, 0]] := by
+private lemma ex41System_mHat_const (G₀ : ℝ) :
+    ex41System.mHat ex41F (fun _ _ ↦ G₀) =
+      Matrix.of
+        ![![5 / 6 - (2 / 3) * G₀, -1 / 3, 0],
+          ![0, 2 / 3, -((2 / 3) * G₀ + 1 / 6)],
+          ![0, 0, 1 / 2 - (G₀ + 1 / 4)]] := by
   have ha0 : ex41System.aLimsup 0 = 1 / 6 := by
     rw [DiscreteHopfieldSystem.aLimsup_def]
     have heq : (fun m : ℕ ↦ |ex41System.a 0 m|) =
@@ -769,10 +819,11 @@ theorem ex41System_mHat_eq :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp only [DiscreteHopfieldSystem.mHat_apply, DiscreteHopfieldSystem.dHat_def,
-      Fin.sum_univ_two, Matrix.diagonal_apply, ex41F, ex41G,
+      Fin.sum_univ_two, Matrix.diagonal_apply, ex41F,
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
-  · rw [ha0, hc00, hb0 _ _ _ (by intro; rfl), hb0 _ _ _ (by intro; rfl)]; norm_num
+  · rw [ha0, hc00, hb0 _ _ _ (by intro; rfl), hb0 _ _ _ (by intro; rfl)]
+    simp only [ite_true]; ring
   · rw [hb010, hb011, hc0 _ _ (by intro; rfl)]; norm_num
   · rw [hb0 _ _ _ (by intro; rfl), hb0 _ _ _ (by intro; rfl), hc0 _ _ (by intro; rfl)]; norm_num
   · rw [hb0 _ _ _ (by intro; rfl), hb0 _ _ _ (by intro; rfl), hc0 _ _ (by intro; rfl)]; norm_num
@@ -780,33 +831,490 @@ theorem ex41System_mHat_eq :
   · rw [hb0 _ _ _ (by intro; rfl), hb121, hc12]; norm_num
   · rw [hb0 _ _ _ (by intro; rfl), hb0 _ _ _ (by intro; rfl), hc0 _ _ (by intro; rfl)]; norm_num
   · rw [hb0 _ _ _ (by intro; rfl), hb0 _ _ _ (by intro; rfl), hc0 _ _ (by intro; rfl)]; norm_num
-  · rw [ha2, hc22, hb220, hb0 _ _ _ (by intro; rfl)]; norm_num
+  · rw [ha2, hc22, hb220, hb0 _ _ _ (by intro; rfl)]
+    simp only [ite_true]; norm_num
 
-/-- The repaired comparison matrix `ex41System.mHat ex41F ex41G` is a singular M-matrix. -/
+/-- Exact asymptotic comparison matrix `𝓜̂` for `ex41System`, matching `ex41PaperMHat`
+(`arXiv:2502.11016v1`, line 785) entry-for-entry. -/
+theorem ex41System_mHat_eq :
+    ex41System.mHat ex41F ex41G = ex41PaperMHat := by
+  have hG : ex41G = fun _ _ ↦ (1 / 4 : ℝ) := rfl
+  rw [hG, ex41System_mHat_const (1 / 4)]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [ex41PaperMHat] <;> norm_num
+
+/-- Exact asymptotic comparison matrix `𝓜̂` for Example 4.1 when `G = 1 / 2`. -/
+theorem ex41System_mHat_half_eq :
+    ex41System.mHat ex41F (fun _ _ ↦ 1 / 2) =
+      Matrix.of ![![(1 / 2 : ℝ), -1 / 3, 0], ![0, 2 / 3, -1 / 2], ![0, 0, -1 / 4]] := by
+  rw [ex41System_mHat_const (1 / 2)]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp <;> norm_num
+
+/-- Setting `G = 1 / 2` destroys the M-matrix property of `ex41System.mHat`. -/
+theorem not_isMMatrix_ex41System_mHat_half :
+    ¬ (ex41System.mHat ex41F (fun _ _ ↦ 1 / 2)).IsMMatrix := by
+  rw [ex41System_mHat_half_eq]
+  exact not_isMMatrix_unshifted_half
+
+/-- `ex41System.mHat ex41F ex41G` is a singular M-matrix. -/
 theorem ex41System_mHat_isSingularMMatrix :
     (ex41System.mHat ex41F ex41G).IsSingularMMatrix := by
   rw [ex41System_mHat_eq]
-  have hZ : (Matrix.of
-      ![![(1 / 2 : ℝ), -1 / 3, 0], ![0, 2 / 3, -1 / 3], ![0, 0, 0]]).IsZMatrix := by
-    rw [Matrix.isZMatrix_iff]; intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all <;> norm_num
-  have hM : (Matrix.of
-      ![![(1 / 2 : ℝ), -1 / 3, 0], ![0, 2 / 3, -1 / 3], ![0, 0, 0]]).IsMMatrix :=
-    hZ.isMMatrix_iff_forall_principalMinor_nonneg.mpr
-      (principalMinor_upperTriangular_fin3 (by norm_num) (by norm_num) (by norm_num)
-        (by norm_num) (by norm_num) (by norm_num))
-  have hdet :
-      (Matrix.of ![![(1 / 2 : ℝ), -1 / 3, 0], ![0, 2 / 3, -1 / 3], ![0, 0, 0]]).det = 0 := by
-    rw [Matrix.det_fin_three]; norm_num
-  exact ⟨hM, hdet⟩
+  exact ex41PaperMHat_isSingularMMatrix
 
-/-- Global attractivity of `(0, 0, 0)` for the repaired Example 4.1 system `ex41System`: for all
-`σ : ℕ` and `ψ : PastHistory 3`, `ex41System.solution σ ψ (m : ℤ) → 0` as `m → ∞`. -/
+/-- Global attractivity of `(0, 0, 0)` for `ex41System`: for all `σ : ℕ` and
+`ψ : PastHistory 3`, `ex41System.solution σ ψ (m : ℤ) → 0` as `m → ∞`. -/
 theorem ex41System_tendsto_solution_zero (σ : ℕ) (ψ : PastHistory 3) :
     Tendsto (fun m : ℕ ↦ ex41System.solution σ ψ (m : ℤ)) atTop (𝓝 0) :=
-  ex41System.tendsto_solution_zero_of_h6 ex41System_satisfiesH1 ex41System_satisfiesH2
-    ex41System_satisfiesH3 ex41System_satisfiesH4 ex41System_satisfiesH5 ex41System_satisfiesH6
-    ex41System_mHat_isSingularMMatrix.isMMatrix σ ψ
+  ex41System.tendsto_solution_zero_of_boundedH6Star ex41System_satisfiesH1 ex41System_satisfiesH2
+    ex41System_satisfiesH3 ex41System_satisfiesH4 ex41System_satisfiesH5
+    ex41System_satisfiesBoundedH6Star ex41System_mHat_isSingularMMatrix.isMMatrix σ ψ
+
+/-- One-step right-hand side of the literal unshifted Example 4.1 recurrence (with
+`ex41LiteralA` and unmodified activations `actLogisticCentered`). -/
+noncomputable def ex41LiteralStep (m : ℕ) (x : ℤ → Fin 3 → ℝ) (i : Fin 3) : ℝ :=
+  ex41LiteralA i m * x ((m : ℤ) - (ex41System.ν i m : ℤ)) i +
+    (∑ j : Fin 3, ∑ p : Fin 2,
+      ex41System.b i j p m * ex41System.f i j p (x ((m : ℤ) - (ex41System.τ i j p m : ℤ)) j)) +
+    (∑ j : Fin 3, ex41System.c i j m *
+      ∑' l : ℕ, ex41System.ζ i j l * ex41System.g i j (x ((m : ℤ) - (l : ℤ)) j)) +
+    ex41System.extInput i m
+
+/-- Unfolding lemma for `ex41LiteralStep`. -/
+theorem ex41LiteralStep_def (m : ℕ) (x : ℤ → Fin 3 → ℝ) (i : Fin 3) :
+    ex41LiteralStep m x i =
+      ex41LiteralA i m * x ((m : ℤ) - (ex41System.ν i m : ℤ)) i +
+        (∑ j : Fin 3, ∑ p : Fin 2,
+          ex41System.b i j p m *
+            ex41System.f i j p (x ((m : ℤ) - (ex41System.τ i j p m : ℤ)) j)) +
+        (∑ j : Fin 3, ex41System.c i j m *
+          ∑' l : ℕ, ex41System.ζ i j l * ex41System.g i j (x ((m : ℤ) - (l : ℤ)) j)) +
+        ex41System.extInput i m := by rfl
+
+/-- Classical solution predicate for the literal unshifted Example 4.1 recurrence (using
+`ex41LiteralA` with `a₂(m) = 1 / (m + 1)` and unmodified `g = actLogisticCentered`). -/
+def IsEx41LiteralSolution (σ : ℕ) (ψ : PastHistory 3) (x : ℤ → Fin 3 → ℝ) : Prop :=
+  (∃ hx : IsBoundedOnNonpos x, historySlice x hx (σ : ℤ) = ψ) ∧
+    ∀ m : ℕ, σ ≤ m →
+      (∀ i j : Fin 3, Summable fun l : ℕ ↦
+        ex41System.ζ i j l * ex41System.g i j (x ((m : ℤ) - (l : ℤ)) j)) ∧
+      ∀ i : Fin 3, x ((m : ℤ) + 1) i = ex41LiteralStep m x i
+
+/-- Unfolding lemma for `IsEx41LiteralSolution`. -/
+theorem isEx41LiteralSolution_iff (σ : ℕ) (ψ : PastHistory 3) (x : ℤ → Fin 3 → ℝ) :
+    IsEx41LiteralSolution σ ψ x ↔
+      (∃ hx : IsBoundedOnNonpos x, historySlice x hx (σ : ℤ) = ψ) ∧
+        ∀ m : ℕ, σ ≤ m →
+          (∀ i j : Fin 3, Summable fun l : ℕ ↦
+            ex41System.ζ i j l * ex41System.g i j (x ((m : ℤ) - (l : ℤ)) j)) ∧
+          ∀ i : Fin 3, x ((m : ℤ) + 1) i = ex41LiteralStep m x i := by rfl
+
+/-- One-step time-shifted system (`m ↦ m + 1`) for the literal Example 4.1 recurrence, where
+`|a₂(m + 1)| = 1 / (m + 2) < 1` for all `m : ℕ`. -/
+private noncomputable def ex41LiteralTailSystem : DiscreteHopfieldSystem 3 2 where
+  a i m := ex41LiteralA i (m + 1)
+  abs_a_lt_one i m := by
+    fin_cases i
+    · have hcos : |Real.cos (Real.pi * ((m + 1 : ℕ) : ℝ))| ≤ 1 := Real.abs_cos_le_one _
+      simp only [ex41LiteralA, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 6)]
+      linarith
+    · have hpos : 0 < ((m + 1 : ℕ) : ℝ) + 1 := by positivity
+      simp only [ex41LiteralA]
+      rw [abs_of_pos (by positivity)]
+      exact (div_lt_one hpos).mpr (by push_cast; linarith)
+    · norm_num [ex41LiteralA]
+  ν i m := ex41System.ν i (m + 1)
+  b i j p m := ex41System.b i j p (m + 1)
+  τ i j p m := ex41System.τ i j p (m + 1)
+  c i j m := ex41System.c i j (m + 1)
+  ζ := ex41System.ζ
+  f := ex41System.f
+  g := ex41System.g
+  extInput i m := ex41System.extInput i (m + 1)
+
+private lemma limsup_nat_add_one (u : ℕ → ℝ)
+    (hnonneg : ∀ m : ℕ, 0 ≤ u m) (hbdd : ∃ C : ℝ, ∀ m : ℕ, u m ≤ C) :
+    Filter.limsup (fun m : ℕ ↦ u (m + 1)) Filter.atTop = Filter.limsup u Filter.atTop := by
+  obtain ⟨C, hC⟩ := hbdd
+  have hcob : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop u :=
+    Filter.isCoboundedUnder_le_of_eventually_le Filter.atTop (Eventually.of_forall hnonneg)
+  have hcob1 : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop (fun m : ℕ ↦ u (m + 1)) :=
+    Filter.isCoboundedUnder_le_of_eventually_le Filter.atTop
+      (Eventually.of_forall fun m ↦ hnonneg (m + 1))
+  have hbdd' : Filter.IsBoundedUnder (· ≤ ·) Filter.atTop u :=
+    ⟨C, Filter.eventually_map.mpr (Eventually.of_forall hC)⟩
+  have hbdd1 : Filter.IsBoundedUnder (· ≤ ·) Filter.atTop (fun m : ℕ ↦ u (m + 1)) :=
+    ⟨C, Filter.eventually_map.mpr (Eventually.of_forall fun m ↦ hC (m + 1))⟩
+  refine le_antisymm ?_ ?_
+  · refine Filter.le_limsup_of_le hbdd' fun b hb ↦ ?_
+    obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hb
+    exact Filter.limsup_le_of_le hcob1
+      (Filter.eventually_atTop.mpr ⟨N, fun m hm ↦ hN (m + 1) (by omega)⟩)
+  · refine Filter.le_limsup_of_le hbdd1 fun b hb ↦ ?_
+    obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hb
+    refine Filter.limsup_le_of_le hcob
+      (Filter.eventually_atTop.mpr ⟨N + 1, fun m hm ↦ ?_⟩)
+    obtain ⟨k, rfl⟩ : ∃ k : ℕ, m = k + 1 := ⟨m - 1, by omega⟩
+    exact hN k (by omega)
+
+private lemma ex41LiteralTailSystem_satisfiesH1 : ex41LiteralTailSystem.SatisfiesH1 := by
+  rw [DiscreteHopfieldSystem.satisfiesH1_iff]
+  intro i
+  rw [DiscreteHopfieldSystem.aSup_def]
+  fin_cases i
+  · refine lt_of_le_of_lt (ciSup_le fun m ↦ ?_) (by norm_num : (1 / 6 : ℝ) < 1)
+    have hcos : |Real.cos (Real.pi * ((m + 1 : ℕ) : ℝ))| ≤ 1 := Real.abs_cos_le_one _
+    simp only [ex41LiteralTailSystem, ex41LiteralA, abs_mul,
+      abs_of_pos (by norm_num : (0 : ℝ) < 1 / 6)]
+    linarith
+  · refine lt_of_le_of_lt (ciSup_le fun m ↦ ?_) (by norm_num : (1 / 2 : ℝ) < 1)
+    have hpos : 0 < ((m + 1 : ℕ) : ℝ) + 1 := by positivity
+    simp only [ex41LiteralTailSystem, ex41LiteralA]
+    rw [abs_of_pos (by positivity)]
+    exact (div_le_div_iff₀ hpos (by norm_num)).mpr (by push_cast; linarith)
+  · refine lt_of_le_of_lt (ciSup_le fun m ↦ ?_) (by norm_num : (1 / 2 : ℝ) < 1)
+    simp only [ex41LiteralTailSystem, ex41LiteralA]
+    norm_num
+
+private lemma tendsto_sub_floor_succ_div_four :
+    Tendsto (fun m : ℕ ↦ (m : ℤ) - (⌊((m + 1 : ℕ) : ℝ) / 4⌋.toNat : ℤ)) atTop atTop := by
+  refine tendsto_atTop.mpr fun B ↦ eventually_atTop.mpr ⟨(4 * (B + 2)).toNat, fun m hm ↦ ?_⟩
+  have hfl_nonneg : 0 ≤ ⌊((m + 1 : ℕ) : ℝ) / 4⌋ := Int.floor_nonneg.mpr (by positivity)
+  have hfl_le : (⌊((m + 1 : ℕ) : ℝ) / 4⌋ : ℝ) ≤ ((m + 1 : ℕ) : ℝ) / 4 := Int.floor_le _
+  have htoNat_eq : (⌊((m + 1 : ℕ) : ℝ) / 4⌋.toNat : ℤ) = ⌊((m + 1 : ℕ) : ℝ) / 4⌋ :=
+    Int.toNat_of_nonneg hfl_nonneg
+  have h4 : 4 * ⌊((m + 1 : ℕ) : ℝ) / 4⌋ ≤ (m : ℤ) + 1 := by
+    rw [← @Int.cast_le ℝ]
+    push_cast at hfl_le ⊢
+    linarith
+  have hB : 4 * (B + 2) ≤ (m : ℤ) := by
+    have h1 : 4 * (B + 2) ≤ ((4 * (B + 2)).toNat : ℤ) := Int.self_le_toNat _
+    have h2 : ((4 * (B + 2)).toNat : ℤ) ≤ (m : ℤ) := Int.ofNat_le.mpr hm
+    omega
+  omega
+
+private lemma ex41LiteralTailSystem_satisfiesH2 : ex41LiteralTailSystem.SatisfiesH2 := by
+  rw [DiscreteHopfieldSystem.satisfiesH2_iff]
+  refine ⟨fun i ↦ ?_, fun i j p ↦ ?_⟩
+  · fin_cases i <;> exact tendsto_sub_const_nat _
+  · fin_cases i <;> fin_cases j <;> fin_cases p <;>
+      first
+      | exact tendsto_sub_floor_succ_div_four
+      | exact tendsto_sub_const_nat _
+
+private lemma ex41LiteralTailSystem_satisfiesH3 : ex41LiteralTailSystem.SatisfiesH3 := by
+  have h3 := ex41System_satisfiesH3
+  rw [DiscreteHopfieldSystem.satisfiesH3_iff] at h3 ⊢
+  refine ⟨fun i j p ↦ ?_, fun i j ↦ ?_⟩
+  · obtain ⟨B, hB⟩ := h3.1 i j p
+    exact ⟨B, fun m ↦ hB (m + 1)⟩
+  · obtain ⟨C, hC⟩ := h3.2 i j
+    exact ⟨C, fun m ↦ hC (m + 1)⟩
+
+private lemma ex41LiteralTailSystem_satisfiesH4 : ex41LiteralTailSystem.SatisfiesH4 := by
+  have h4 := ex41System_satisfiesH4
+  rw [DiscreteHopfieldSystem.satisfiesH4_iff] at h4 ⊢
+  exact h4
+
+private lemma ex41LiteralTailSystem_satisfiesH5 : ex41LiteralTailSystem.SatisfiesH5 := by
+  have h5 := ex41System_satisfiesH5
+  rw [DiscreteHopfieldSystem.satisfiesH5_iff] at h5 ⊢
+  intro i
+  exact (summable_nat_add_iff 1).mpr (h5 i)
+
+private lemma ex41LiteralTailSystem_satisfiesBoundedH6Star :
+    ex41LiteralTailSystem.SatisfiesBoundedH6Star ex41F ex41G := by
+  have hb6 := ex41System_satisfiesBoundedH6Star
+  rw [DiscreteHopfieldSystem.satisfiesBoundedH6Star_iff,
+    DiscreteHopfieldSystem.satisfiesH6Star_iff] at hb6 ⊢
+  exact hb6
+
+private lemma ex41LiteralTailSystem_mHat_eq :
+    ex41LiteralTailSystem.mHat ex41F ex41G = ex41PaperMHat := by
+  have h3 := ex41System_satisfiesH3
+  rw [DiscreteHopfieldSystem.satisfiesH3_iff] at h3
+  have ha : ∀ i : Fin 3, ex41LiteralTailSystem.aLimsup i = ex41System.aLimsup i := by
+    intro i
+    rw [DiscreteHopfieldSystem.aLimsup_def, DiscreteHopfieldSystem.aLimsup_def]
+    fin_cases i
+    · refine limsup_nat_add_one (fun m ↦ |ex41System.a 0 m|) (fun _ ↦ abs_nonneg _)
+        ⟨1, fun m ↦ (ex41System.abs_a_lt_one 0 m).le⟩
+    · congr 1
+      ext m
+      simp only [ex41LiteralTailSystem, ex41LiteralA, ex41System]
+      push_cast; ring_nf
+    · rfl
+  have hb : ∀ i j : Fin 3, ∀ p : Fin 2,
+      ex41LiteralTailSystem.bLimsup i j p = ex41System.bLimsup i j p := by
+    intro i j p
+    rw [DiscreteHopfieldSystem.bLimsup_def, DiscreteHopfieldSystem.bLimsup_def]
+    obtain ⟨B, hB⟩ := h3.1 i j p
+    exact limsup_nat_add_one (fun m ↦ |ex41System.b i j p m|) (fun _ ↦ abs_nonneg _) ⟨B, hB⟩
+  have hc : ∀ i j : Fin 3, ex41LiteralTailSystem.cLimsup i j = ex41System.cLimsup i j := by
+    intro i j
+    rw [DiscreteHopfieldSystem.cLimsup_def, DiscreteHopfieldSystem.cLimsup_def]
+    obtain ⟨C, hC⟩ := h3.2 i j
+    exact limsup_nat_add_one (fun m ↦ |ex41System.c i j m|) (fun _ ↦ abs_nonneg _) ⟨C, hC⟩
+  rw [← ex41System_mHat_eq]
+  ext i j
+  simp [DiscreteHopfieldSystem.mHat_apply, DiscreteHopfieldSystem.dHat_def, ha, hb, hc]
+
+private lemma ex41LiteralTailSystem_tendsto_solution_zero (σ : ℕ) (ψ : PastHistory 3) :
+    Tendsto (fun m : ℕ ↦ ex41LiteralTailSystem.solution σ ψ (m : ℤ)) atTop (𝓝 0) := by
+  have hm : (ex41LiteralTailSystem.mHat ex41F ex41G).IsMMatrix := by
+    rw [ex41LiteralTailSystem_mHat_eq]
+    exact ex41PaperMHat_isSingularMMatrix.isMMatrix
+  exact ex41LiteralTailSystem.tendsto_solution_zero_of_boundedH6Star
+    ex41LiteralTailSystem_satisfiesH1 ex41LiteralTailSystem_satisfiesH2
+    ex41LiteralTailSystem_satisfiesH3 ex41LiteralTailSystem_satisfiesH4
+    ex41LiteralTailSystem_satisfiesH5 ex41LiteralTailSystem_satisfiesBoundedH6Star hm σ ψ
+
+private noncomputable def ex41LiteralOneStepHistory (ψ : PastHistory 3) : PastHistory 3 :=
+  let x₀ : ℤ → Fin 3 → ℝ := fun t ↦ if ht : t ≤ 0 then ψ ⟨t, ht⟩ else 0
+  let v₁ : Fin 3 → ℝ := ex41LiteralStep 0 x₀
+  PastHistory.ofBounded
+    (fun s : PastIndex ↦ if hs : s.1 = 0 then v₁ else ψ ⟨s.1 + 1, by have := s.2; omega⟩)
+    ⟨max ‖ψ‖ ‖v₁‖, fun s ↦ by
+      by_cases hs : s.1 = 0
+      · simp [hs]
+      · simp only [hs, ↓reduceDIte]
+        exact (ψ.norm_apply_le_norm _).trans (le_max_left _ _)⟩
+
+private noncomputable def ex41LiteralSolutionFun (σ : ℕ) (ψ : PastHistory 3) (t : ℤ) :
+    Fin 3 → ℝ :=
+  if σ = 0 then
+    ex41LiteralTailSystem.solution 0 (ex41LiteralOneStepHistory ψ) (t - 1)
+  else
+    ex41LiteralTailSystem.solution (σ - 1) ψ (t - 1)
+
+private lemma ex41LiteralStep_congr_nonpos {m : ℕ} (hm : m = 0)
+    {x₁ x₂ : ℤ → Fin 3 → ℝ} (h : ∀ t : ℤ, t ≤ 0 → x₁ t = x₂ t) :
+    ex41LiteralStep m x₁ = ex41LiteralStep m x₂ := by
+  subst hm
+  ext i
+  simp only [ex41LiteralStep, Nat.cast_zero, zero_sub]
+  have ha : x₁ (-(ex41System.ν i 0 : ℤ)) i = x₂ (-(ex41System.ν i 0 : ℤ)) i :=
+    congrFun (h _ (by omega)) i
+  have hb : ∀ j : Fin 3, ∀ p : Fin 2,
+      x₁ (-(ex41System.τ i j p 0 : ℤ)) j = x₂ (-(ex41System.τ i j p 0 : ℤ)) j :=
+    fun j p ↦ congrFun (h _ (by omega)) j
+  have hc : ∀ j : Fin 3, ∀ l : ℕ, x₁ (-(l : ℤ)) j = x₂ (-(l : ℤ)) j :=
+    fun j l ↦ congrFun (h _ (by omega)) j
+  simp_rw [ha, hb, hc]
+
+private lemma isEx41LiteralSolution_iff_eq (σ : ℕ) (ψ : PastHistory 3) (x : ℤ → Fin 3 → ℝ) :
+    IsEx41LiteralSolution σ ψ x ↔ x = ex41LiteralSolutionFun σ ψ := by
+  have hg_cont : ∀ i j : Fin 3, Continuous (ex41System.g i j) :=
+    fun _ _ ↦ isH6Activation_actLogisticCentered_half.continuous
+  have h4 := ex41System_satisfiesH4
+  rw [DiscreteHopfieldSystem.satisfiesH4_iff] at h4
+  constructor
+  · intro ⟨⟨hx, hslice⟩, hrec⟩
+    by_cases hσ : σ = 0
+    · subst hσ
+      let y : ℤ → Fin 3 → ℝ := fun t ↦ x (t + 1)
+      have hx0 : ∀ (t : ℤ) (ht : t ≤ 0), x t = ψ ⟨t, ht⟩ := fun t ht ↦ by
+        have := congrArg (fun p : PastHistory 3 ↦ p ⟨t, ht⟩) hslice
+        simpa [historySlice_apply] using this
+      have hx_eq_x0 : ∀ t : ℤ, t ≤ 0 →
+          x t = (fun u : ℤ ↦ if hu : u ≤ 0 then ψ ⟨u, hu⟩ else 0) t := fun t ht ↦ by
+        simp [ht, hx0 t ht]
+      have hx1 : x 1 = ex41LiteralStep 0 (fun u : ℤ ↦ if hu : u ≤ 0 then ψ ⟨u, hu⟩ else 0) := by
+        ext i
+        have hi := (hrec 0 le_rfl).2 i
+        simpa [Nat.cast_zero, zero_add] using
+          hi.trans (congrFun (ex41LiteralStep_congr_nonpos rfl hx_eq_x0) i)
+      have hy_bdd : IsBoundedOnNonpos y := by
+        rw [isBoundedOnNonpos_iff]
+        refine ⟨max ‖ψ‖ ‖x 1‖, fun s _ ↦ ?_⟩
+        by_cases hs0 : s = 0
+        · subst hs0; simp [y]
+        · have hs1 : s + 1 ≤ 0 := by omega
+          simpa [y, hx0 (s + 1) hs1] using
+            (ψ.norm_apply_le_norm ⟨s + 1, hs1⟩).trans (le_max_left _ _)
+      have hy_slice : historySlice y hy_bdd 0 = ex41LiteralOneStepHistory ψ := by
+        ext s i
+        simp only [historySlice_apply, zero_add, y, ex41LiteralOneStepHistory,
+          PastHistory.ofBounded_apply]
+        by_cases hs : s.1 = 0
+        · simp [hs, hx1]
+        · have hs1 : s.1 + 1 ≤ 0 := by have := s.2; omega
+          simp [hs, hx0 (s.1 + 1) hs1]
+      have hy_sol :
+          ex41LiteralTailSystem.IsClassicalSolution 0 (ex41LiteralOneStepHistory ψ) y := by
+        rw [DiscreteHopfieldSystem.isClassicalSolution_iff]
+        refine ⟨⟨hy_bdd, hy_slice⟩, fun k _ ↦ ⟨fun i j ↦ ?_, fun i ↦ ?_⟩⟩
+        · have hs := (hrec (k + 1) (by omega)).1 i j
+          refine hs.congr fun l ↦ ?_
+          simp only [ex41LiteralTailSystem, y]
+          congr 2
+          exact congrFun (congrArg x (by push_cast; ring)) j
+        · have hi := (hrec (k + 1) (by omega)).2 i
+          have hadd : ((k + 1 : ℕ) : ℤ) + 1 = (k : ℤ) + 1 + 1 := by push_cast; ring
+          simp only [y, ex41LiteralTailSystem]
+          rw [← hadd, hi]
+          simp only [ex41LiteralStep]
+          have ha_arg : ((k + 1 : ℕ) : ℤ) - (ex41System.ν i (k + 1) : ℤ) =
+              ((k : ℤ) - (ex41System.ν i (k + 1) : ℤ)) + 1 := by push_cast; ring
+          have hb_arg : ∀ j p, ((k + 1 : ℕ) : ℤ) - (ex41System.τ i j p (k + 1) : ℤ) =
+              ((k : ℤ) - (ex41System.τ i j p (k + 1) : ℤ)) + 1 := by
+            intro j p; push_cast; ring
+          have hc_arg : ∀ l : ℕ, ((k + 1 : ℕ) : ℤ) - (l : ℤ) =
+              ((k : ℤ) - (l : ℤ)) + 1 := by
+            intro l; push_cast; ring
+          simp_rw [ha_arg, hb_arg, hc_arg]
+      have hy_eq := hy_sol.eq_solution
+      ext t i
+      have ht := congrFun (congrArg (fun f : ℤ → Fin 3 → ℝ ↦ f (t - 1)) hy_eq) i
+      simpa [y, ex41LiteralSolutionFun, sub_add_cancel] using ht
+    · have hσ1 : 1 ≤ σ := Nat.pos_of_ne_zero hσ
+      let k₀ : ℕ := σ - 1
+      have hkσ : k₀ + 1 = σ := Nat.sub_add_cancel hσ1
+      let y : ℤ → Fin 3 → ℝ := fun t ↦ x (t + 1)
+      have hy_bdd : IsBoundedOnNonpos y := by
+        rw [isBoundedOnNonpos_iff]
+        refine ⟨‖ψ‖, fun s _ ↦ ?_⟩
+        have hs' : s + 1 - (σ : ℤ) ≤ 0 := by omega
+        have hslice_pt : x ((σ : ℤ) + (s + 1 - (σ : ℤ))) = ψ ⟨s + 1 - (σ : ℤ), hs'⟩ := by
+          have := congrArg (fun p : PastHistory 3 ↦ p ⟨s + 1 - (σ : ℤ), hs'⟩) hslice
+          simpa [historySlice_apply] using this
+        have heq : (σ : ℤ) + (s + 1 - (σ : ℤ)) = s + 1 := by ring
+        rw [heq] at hslice_pt
+        simpa [y, hslice_pt] using ψ.norm_apply_le_norm ⟨s + 1 - (σ : ℤ), hs'⟩
+      have hy_slice : historySlice y hy_bdd (k₀ : ℤ) = ψ := by
+        ext s i
+        have hslice_pt : x ((σ : ℤ) + s.1) = ψ s := by
+          have := congrArg (fun p : PastHistory 3 ↦ p s) hslice
+          simpa [historySlice_apply] using this
+        have heq : (k₀ : ℤ) + s.1 + 1 = (σ : ℤ) + s.1 := by omega
+        simp only [historySlice_apply, y]
+        rw [heq, hslice_pt]
+      have hy_sol : ex41LiteralTailSystem.IsClassicalSolution k₀ ψ y := by
+        rw [DiscreteHopfieldSystem.isClassicalSolution_iff]
+        refine ⟨⟨hy_bdd, hy_slice⟩, fun k _ ↦ ⟨fun i j ↦ ?_, fun i ↦ ?_⟩⟩
+        · have hs := (hrec (k + 1) (by omega)).1 i j
+          refine hs.congr fun l ↦ ?_
+          simp only [ex41LiteralTailSystem, y]
+          congr 2
+          exact congrFun (congrArg x (by push_cast; ring)) j
+        · have hi := (hrec (k + 1) (by omega)).2 i
+          have hadd : ((k + 1 : ℕ) : ℤ) + 1 = (k : ℤ) + 1 + 1 := by push_cast; ring
+          simp only [y, ex41LiteralTailSystem]
+          rw [← hadd, hi]
+          simp only [ex41LiteralStep]
+          have ha_arg : ((k + 1 : ℕ) : ℤ) - (ex41System.ν i (k + 1) : ℤ) =
+              ((k : ℤ) - (ex41System.ν i (k + 1) : ℤ)) + 1 := by push_cast; ring
+          have hb_arg : ∀ j p, ((k + 1 : ℕ) : ℤ) - (ex41System.τ i j p (k + 1) : ℤ) =
+              ((k : ℤ) - (ex41System.τ i j p (k + 1) : ℤ)) + 1 := by
+            intro j p; push_cast; ring
+          have hc_arg : ∀ l : ℕ, ((k + 1 : ℕ) : ℤ) - (l : ℤ) =
+              ((k : ℤ) - (l : ℤ)) + 1 := by
+            intro l; push_cast; ring
+          simp_rw [ha_arg, hb_arg, hc_arg]
+      have hy_eq := hy_sol.eq_solution
+      ext t i
+      have ht := congrFun (congrArg (fun f : ℤ → Fin 3 → ℝ ↦ f (t - 1)) hy_eq) i
+      simpa [y, ex41LiteralSolutionFun, hσ, k₀, sub_add_cancel] using ht
+  · rintro rfl
+    by_cases hσ : σ = 0
+    · subst hσ
+      have hy_bdd :=
+        ex41LiteralTailSystem.isBoundedOnNonpos_solution 0 (ex41LiteralOneStepHistory ψ)
+      rw [isBoundedOnNonpos_iff] at hy_bdd
+      have hx_bdd : IsBoundedOnNonpos (ex41LiteralSolutionFun 0 ψ) := by
+        rw [isBoundedOnNonpos_iff]
+        obtain ⟨C, hC⟩ := hy_bdd
+        refine ⟨C, fun s hs ↦ ?_⟩
+        simpa [ex41LiteralSolutionFun] using hC (s - 1) (by omega)
+      have hx0 : ∀ (t : ℤ) (ht : t ≤ 0), ex41LiteralSolutionFun 0 ψ t = ψ ⟨t, ht⟩ := by
+        intro t ht
+        have hle : t - 1 ≤ (0 : ℕ) := by omega
+        have hne : t - 1 ≠ 0 := by omega
+        simp [ex41LiteralSolutionFun, ex41LiteralTailSystem.solution_of_le 0 _ hle,
+          ex41LiteralOneStepHistory, hne]
+      have hx_slice : historySlice (ex41LiteralSolutionFun 0 ψ) hx_bdd 0 = ψ := by
+        ext s i
+        simp [historySlice_apply, hx0 s.1 s.2]
+      refine ⟨⟨hx_bdd, hx_slice⟩, fun m _ ↦ ⟨fun i j ↦ ?_, fun i ↦ ?_⟩⟩
+      · exact ex41System.summable_distributedTerm_of_isBoundedOnNonpos hx_bdd
+          (h4 i j).summable (hg_cont i j) (m : ℤ)
+      · by_cases hm0 : m = 0
+        · subst hm0
+          have hx1 : ex41LiteralSolutionFun 0 ψ ((0 : ℕ) + 1 : ℤ) =
+              ex41LiteralStep 0 (fun u : ℤ ↦ if hu : u ≤ 0 then ψ ⟨u, hu⟩ else 0) := by
+            simp [ex41LiteralSolutionFun, ex41LiteralTailSystem.solution_of_le 0 _ (le_refl 0),
+              ex41LiteralOneStepHistory]
+          have hcongr := ex41LiteralStep_congr_nonpos
+            (x₁ := fun u : ℤ ↦ if hu : u ≤ 0 then ψ ⟨u, hu⟩ else 0)
+            (x₂ := ex41LiteralSolutionFun 0 ψ) rfl fun t ht ↦ by simp [ht, hx0 t ht]
+          simpa [Nat.cast_zero, zero_add] using congrFun (hx1.trans hcongr) i
+        · obtain ⟨k, rfl⟩ : ∃ k : ℕ, m = k + 1 := ⟨m - 1, by omega⟩
+          have hstep := ex41LiteralTailSystem.solution_step 0 (ex41LiteralOneStepHistory ψ)
+            (Nat.zero_le k) i
+          have hadd : ((k + 1 : ℕ) : ℤ) + 1 - 1 = (k : ℤ) + 1 := by push_cast; ring
+          have ha_arg : (k : ℤ) + 1 - (ex41System.ν i (k + 1) : ℤ) - 1 =
+              (k : ℤ) - (ex41System.ν i (k + 1) : ℤ) := by ring
+          have hb_arg : ∀ j p, (k : ℤ) + 1 - (ex41System.τ i j p (k + 1) : ℤ) - 1 =
+              (k : ℤ) - (ex41System.τ i j p (k + 1) : ℤ) := by intro j p; ring
+          have hc_arg : ∀ l : ℕ, (k : ℤ) + 1 - (l : ℤ) - 1 = (k : ℤ) - (l : ℤ) := by
+            intro l; ring
+          simpa [ex41LiteralSolutionFun, ex41LiteralStep, ex41LiteralTailSystem, Nat.cast_add_one,
+            hadd, ha_arg, hb_arg, hc_arg] using hstep
+    · have hσ1 : 1 ≤ σ := Nat.pos_of_ne_zero hσ
+      let k₀ : ℕ := σ - 1
+      have hy_bdd := ex41LiteralTailSystem.isBoundedOnNonpos_solution k₀ ψ
+      rw [isBoundedOnNonpos_iff] at hy_bdd
+      have hx_bdd : IsBoundedOnNonpos (ex41LiteralSolutionFun σ ψ) := by
+        rw [isBoundedOnNonpos_iff]
+        obtain ⟨C, hC⟩ := hy_bdd
+        refine ⟨C, fun s hs ↦ ?_⟩
+        simpa [ex41LiteralSolutionFun, hσ] using hC (s - 1) (by omega)
+      have hx_slice : historySlice (ex41LiteralSolutionFun σ ψ) hx_bdd (σ : ℤ) = ψ := by
+        ext s i
+        have hle : (σ : ℤ) + s.1 - 1 ≤ (k₀ : ℤ) := by omega
+        have heq : (σ : ℤ) + s.1 - 1 - (k₀ : ℤ) = s.1 := by omega
+        simp only [historySlice_apply, ex41LiteralSolutionFun, hσ, ite_false]
+        rw [ex41LiteralTailSystem.solution_of_le k₀ ψ hle]
+        simp [heq]
+      refine ⟨⟨hx_bdd, hx_slice⟩, fun m hm ↦ ⟨fun i j ↦ ?_, fun i ↦ ?_⟩⟩
+      · exact ex41System.summable_distributedTerm_of_isBoundedOnNonpos hx_bdd
+          (h4 i j).summable (hg_cont i j) (m : ℤ)
+      · obtain ⟨k, rfl⟩ : ∃ k : ℕ, m = k + 1 := ⟨m - 1, by omega⟩
+        have hk : k₀ ≤ k := by omega
+        have hstep := ex41LiteralTailSystem.solution_step k₀ ψ hk i
+        have hadd : ((k + 1 : ℕ) : ℤ) + 1 - 1 = (k : ℤ) + 1 := by push_cast; ring
+        have ha_arg : (k : ℤ) + 1 - (ex41System.ν i (k + 1) : ℤ) - 1 =
+            (k : ℤ) - (ex41System.ν i (k + 1) : ℤ) := by ring
+        have hb_arg : ∀ j p, (k : ℤ) + 1 - (ex41System.τ i j p (k + 1) : ℤ) - 1 =
+            (k : ℤ) - (ex41System.τ i j p (k + 1) : ℤ) := by intro j p; ring
+        have hc_arg : ∀ l : ℕ, (k : ℤ) + 1 - (l : ℤ) - 1 = (k : ℤ) - (l : ℤ) := by
+          intro l; ring
+        simpa [ex41LiteralSolutionFun, hσ, k₀, ex41LiteralStep, ex41LiteralTailSystem,
+          Nat.cast_add_one, hadd, ha_arg, hb_arg, hc_arg] using hstep
+
+/-- For every initial time `σ : ℕ` and bounded initial history `ψ : PastHistory 3`, the literal
+unshifted Example 4.1 recurrence (`a₂(m) = 1 / (m + 1)` and `g = actLogisticCentered`) admits a
+unique classical solution. -/
+theorem ex41Literal_existsUnique_solution (σ : ℕ) (ψ : PastHistory 3) :
+    ∃! x : ℤ → Fin 3 → ℝ, IsEx41LiteralSolution σ ψ x :=
+  ⟨ex41LiteralSolutionFun σ ψ, (isEx41LiteralSolution_iff_eq σ ψ _).mpr rfl,
+    fun _ hx ↦ (isEx41LiteralSolution_iff_eq σ ψ _).mp hx⟩
+
+/-- Every classical solution `x` of the literal unshifted Example 4.1 recurrence
+(`a₂(m) = 1 / (m + 1)` and `g = actLogisticCentered`) converges to `(0, 0, 0)` as `m → ∞` for
+every `σ : ℕ` and `ψ : PastHistory 3`. -/
+theorem ex41Literal_tendsto_solution_zero (σ : ℕ) (ψ : PastHistory 3)
+    {x : ℤ → Fin 3 → ℝ} (hx : IsEx41LiteralSolution σ ψ x) :
+    Tendsto (fun m : ℕ ↦ x (m : ℤ)) atTop (𝓝 0) := by
+  have hx_eq : x = ex41LiteralSolutionFun σ ψ := (isEx41LiteralSolution_iff_eq σ ψ x).mp hx
+  rw [hx_eq, ← tendsto_add_atTop_iff_nat 1]
+  by_cases hσ : σ = 0
+  · subst hσ
+    simpa [ex41LiteralSolutionFun] using
+      ex41LiteralTailSystem_tendsto_solution_zero 0 (ex41LiteralOneStepHistory ψ)
+  · simpa [ex41LiteralSolutionFun, hσ] using
+      ex41LiteralTailSystem_tendsto_solution_zero (σ - 1) ψ
 
 end Example41DiscrepanciesAndConvergence
 

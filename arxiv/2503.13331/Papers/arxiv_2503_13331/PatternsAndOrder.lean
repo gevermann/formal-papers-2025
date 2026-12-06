@@ -37,15 +37,20 @@ proved under standard Lean axioms.
   `Papers.«arxiv-2503.13331».localPatchDiag_homogeneous`,
   `Papers.«arxiv-2503.13331».localPatchDiag_pure_alternating`,
   `Papers.«arxiv-2503.13331».meanAbsAngle_lt_localPatchDiag_pure_alternating`,
-  `Papers.«arxiv-2503.13331».localPatchDiag_two_block_hp`:
-  general bounds $0 \le Z \le 2\overline{|\theta|}$ and exact separation of homogeneous ($Z = 0$),
-  homogeneous-patched ($0 < Z < \overline{|\theta|}$), and pure alternating
-  ($Z = 2\overline{|\theta|}$ and $\overline{|\theta|} < Z$ for $\theta_0 \ne 0$) states.
+  `Papers.«arxiv-2503.13331».localPatchDiag_two_block_hp`,
+  `Papers.«arxiv-2503.13331».localPatchDiag_hp_of_patches`,
+  `Papers.«arxiv-2503.13331».localPatchDiag_ap_of_patches`,
+  `Papers.«arxiv-2503.13331».localPatchDiag_two_block_ap`:
+  general bounds $0 \le Z \le 2\overline{|\theta|}$, separation of general multi-patch
+  homogeneous-patched ($0 < Z < \overline{|\theta|}$) and alternating-patched
+  ($\overline{|\theta|} < Z < 2\overline{|\theta|}$) configurations, and representative
+  pure-alternating and two-block families.
 - `Papers.«arxiv-2503.13331».kuramotoZ1`, `Papers.«arxiv-2503.13331».daidoZ2`,
   `Papers.«arxiv-2503.13331».combinedOrderParam`:
   first-harmonic Kuramoto order parameter $Z_1$, second-harmonic Daido order parameter $Z_2$,
   and symmetry deviation $Q = |Z_2| - (2|Z_1|^2 - 1)$.
 - `Papers.«arxiv-2503.13331».combinedOrderParam_mem_Icc`,
+  `Papers.«arxiv-2503.13331».combinedOrderParam_eq_two_iff`,
   `Papers.«arxiv-2503.13331».combinedOrderParam_const`,
   `Papers.«arxiv-2503.13331».kuramotoZ1_balanced_pm_theta`,
   `Papers.«arxiv-2503.13331».daidoZ2_balanced_pm_theta`,
@@ -56,10 +61,10 @@ proved under standard Lean axioms.
   `Papers.«arxiv-2503.13331».combinedOrderParam_alternating_pm_theta`,
   `Papers.«arxiv-2503.13331».combinedOrderParam_eq_one_of_vanishing`,
   `Papers.«arxiv-2503.13331».combinedOrderParam_four_quadrature`:
-  range inclusion $Q \in [-1, 2]$, exact formula $Q = |\cos(2\psi)| - \cos(2\psi)$ (so
-  $Q = 0 \iff \cos(2\psi) \ge 0$) on $\pm\psi$-balanced configurations, explicit
-  $\pm(\pi/2)$ counterexample ($Z_1 = 0$, $Z_2 = -1$, $|Z_2| \ne 2|Z_1|^2 - 1$, $Q = 2$), and
-  $Q = 1$ when $Z_1 = Z_2 = 0$.
+  range inclusion $Q \in [-1, 2]$ (with $Q = 2 \iff |Z_2| = 1 \land Z_1 = 0$), exact formula
+  $Q = |\cos(2\psi)| - \cos(2\psi)$ (so $Q = 0 \iff \cos(2\psi) \ge 0$) on $\pm\psi$-balanced
+  configurations, explicit $\pm(\pi/2)$ counterexample ($Z_1 = 0$, $Z_2 = -1$,
+  $|Z_2| \ne 2|Z_1|^2 - 1$, $Q = 2$), and $Q = 1$ when $Z_1 = Z_2 = 0$.
 - `Papers.«arxiv-2503.13331».coarseSpin`, `Papers.«arxiv-2503.13331».coarseSpin_mem`,
   `Papers.«arxiv-2503.13331».coarseSpin_alternating_invariant`,
   `Papers.«arxiv-2503.13331».coarseSpin_succ_left`,
@@ -71,21 +76,23 @@ proved under standard Lean axioms.
 ## Source correspondence
 
 Sections 3.2–3.4 of `mainArxiv2.tex` (`arXiv:2503.13331v2`):
-- Subsection `\label{subsec-patch}` (lines 236–256): `localPatchDiag`, `meanAbsAngle`,
-  `meanAbsAngle_nonneg`, `localPatchDiag_nonneg`, `localPatchDiag_le_two_mul_meanAbsAngle`,
+- Section 3.2 (Regular states inside the strip region, lines 262–283): `localPatchDiag`,
+  `meanAbsAngle`, `meanAbsAngle_nonneg`, `localPatchDiag_nonneg`,
+  `localPatchDiag_le_two_mul_meanAbsAngle`, `localPatchDiag_eq_sum_succ`,
   `localPatchDiag_homogeneous`, `localPatchDiag_pure_alternating`,
-  `meanAbsAngle_lt_localPatchDiag_pure_alternating`, `localPatchDiag_two_block_hp`.
-- Subsection `\label{subsec-order-parameter}` and Eq. `\label{eq-Q}` (lines 260–274):
+  `meanAbsAngle_lt_localPatchDiag_pure_alternating`, `localPatchDiag_two_block_hp`,
+  `localPatchDiag_hp_of_patches`, `localPatchDiag_ap_of_patches`, `localPatchDiag_two_block_ap`.
+- Section 3.3 (Order parameter and phase diagram, Eq. (5), lines 286–309):
   `kuramotoZ1`, `daidoZ2`, `combinedOrderParam`, `norm_kuramotoZ1_le_one`,
-  `norm_daidoZ2_le_one`, `combinedOrderParam_mem_Icc`, `combinedOrderParam_const`,
-  `kuramotoZ1_balanced_pm_theta`, `daidoZ2_balanced_pm_theta`,
+  `norm_daidoZ2_le_one`, `combinedOrderParam_mem_Icc`, `combinedOrderParam_eq_two_iff`,
+  `combinedOrderParam_const`, `kuramotoZ1_balanced_pm_theta`, `daidoZ2_balanced_pm_theta`,
   `combinedOrderParam_balanced_pm_theta_eq`, `combinedOrderParam_balanced_pm_theta`,
   `combinedOrderParam_balanced_pm_pi_div_two_counterexample`,
   `combinedOrderParam_two_block_pm_theta`, `combinedOrderParam_alternating_pm_theta`,
   `combinedOrderParam_eq_one_of_vanishing`, `combinedOrderParam_four_quadrature`.
-- Subsection `\label{subsec-intermittency}` (lines 278–296): `coarseSpin`, `coarseSpin_mem`,
-  `coarseSpin_alternating_invariant`, `coarseSpin_succ_left`, `coarseSpin_succ_right`,
-  `coarseSpin_constant_sign_alternates`.
+- Section 3.4 (Spatiotemporal intermittency near chaos, lines 312–334): `coarseSpin`,
+  `coarseSpin_mem`, `coarseSpin_alternating_invariant`, `coarseSpin_succ_left`,
+  `coarseSpin_succ_right`, `coarseSpin_constant_sign_alternates`.
 -/
 
 public section
@@ -377,6 +384,255 @@ theorem localPatchDiag_two_block_hp {M : ℕ} (hM : 3 ≤ M) [NeZero (2 * M)]
     have hratio : 2 / (M : ℝ) < 1 := (div_lt_one hM_pos).mpr htwo_lt
     nlinarith
 
+/-- Rewriting the local patch diagnostic `Z` as the ring-averaged nearest-neighbor difference
+`N⁻¹ ∑ j, |θ (j + 1) - θ j|`. -/
+theorem localPatchDiag_eq_sum_succ {N : ℕ} [NeZero N] (θ : ZMod N → ℝ) :
+    localPatchDiag θ = (N : ℝ)⁻¹ * ∑ j : ZMod N, |θ (j + 1) - θ j| := by
+  have hleft : (∑ j : ZMod N, |θ j - θ (j - 1)|) = ∑ j : ZMod N, |θ (j + 1) - θ j| := by
+    simpa [sub_add_cancel] using
+      (Equiv.sum_comp (Equiv.subRight (1 : ZMod N)) (fun j ↦ |θ (j + 1) - θ j|))
+  have hright : (∑ j : ZMod N, |θ j - θ (j + 1)|) = ∑ j : ZMod N, |θ (j + 1) - θ j| := by
+    simp only [abs_sub_comm]
+  rw [localPatchDiag, Finset.sum_add_distrib, hleft, hright, mul_inv]
+  ring
+
+private theorem sum_edge_endpoints_le_sum_abs {N : ℕ} [NeZero N] (θ : ZMod N → ℝ)
+    (S : Finset (ZMod N)) (hno_adj : ∀ j ∈ S, j + 1 ∉ S) :
+    (∑ j ∈ S, (|θ j| + |θ (j + 1)|)) ≤ ∑ i : ZMod N, |θ i| := by
+  have hdisj : Disjoint S (S.image (· + 1)) := by
+    refine Finset.disjoint_left.mpr fun i hiS hiImg ↦ ?_
+    obtain ⟨j, hjS, rfl⟩ := Finset.mem_image.mp hiImg
+    exact hno_adj j hjS hiS
+  have hinj : Function.Injective (fun j : ZMod N ↦ j + 1) := add_left_injective 1
+  have himg : (∑ j ∈ S, |θ (j + 1)|) = ∑ i ∈ S.image (· + 1), |θ i| :=
+    (Finset.sum_image (f := fun i ↦ |θ i|) (fun a _ b _ h ↦ hinj h)).symm
+  rw [Finset.sum_add_distrib, himg, ← Finset.sum_union hdisj]
+  exact Finset.sum_le_univ_sum_of_nonneg (fun _ ↦ abs_nonneg _)
+
+private theorem sum_edge_endpoints_lt_sum_abs {N : ℕ} [NeZero N] (θ : ZMod N → ℝ)
+    (S : Finset (ZMod N)) (hno_adj : ∀ j ∈ S, j + 1 ∉ S)
+    (hint : ∃ i : ZMod N, i ∉ S ∧ i - 1 ∉ S ∧ θ i ≠ 0) :
+    (∑ j ∈ S, (|θ j| + |θ (j + 1)|)) < ∑ i : ZMod N, |θ i| := by
+  obtain ⟨i₀, hi₀_S, hi₀_pred, hi₀_ne⟩ := hint
+  have hdisj : Disjoint S (S.image (· + 1)) := by
+    refine Finset.disjoint_left.mpr fun i hiS hiImg ↦ ?_
+    obtain ⟨j, hjS, rfl⟩ := Finset.mem_image.mp hiImg
+    exact hno_adj j hjS hiS
+  have hinj : Function.Injective (fun j : ZMod N ↦ j + 1) := add_left_injective 1
+  have himg : (∑ j ∈ S, |θ (j + 1)|) = ∑ i ∈ S.image (· + 1), |θ i| :=
+    (Finset.sum_image (f := fun i ↦ |θ i|) (fun a _ b _ h ↦ hinj h)).symm
+  have hi₀_not_union : i₀ ∉ S ∪ S.image (· + 1) := by
+    intro hmem
+    rcases Finset.mem_union.mp hmem with hS | hImg
+    · exact hi₀_S hS
+    · obtain ⟨j, hjS, hj_eq⟩ := Finset.mem_image.mp hImg
+      have : j = i₀ - 1 := eq_sub_of_add_eq hj_eq
+      rw [this] at hjS
+      exact hi₀_pred hjS
+  rw [Finset.sum_add_distrib, himg, ← Finset.sum_union hdisj]
+  have hsdiff := Finset.sum_sdiff (Finset.subset_univ (S ∪ S.image (· + 1))) (f := fun i ↦ |θ i|)
+  have hi₀_mem_sdiff : i₀ ∈ Finset.univ \ (S ∪ S.image (· + 1)) :=
+    Finset.mem_sdiff.mpr ⟨Finset.mem_univ i₀, hi₀_not_union⟩
+  have hle_sdiff : |θ i₀| ≤ ∑ i ∈ Finset.univ \ (S ∪ S.image (· + 1)), |θ i| :=
+    Finset.single_le_sum (f := fun i ↦ |θ i|) (fun _ _ ↦ abs_nonneg _) hi₀_mem_sdiff
+  have hi₀_pos : 0 < |θ i₀| := abs_pos.mpr hi₀_ne
+  linarith
+
+/-- General multi-patch separation for homogeneous-patched (HP) states: let
+`B = {j | θ (j + 1) ≠ θ j}` be the domain-wall edges between aligned patches (where
+`θ (j + 1) = θ j` within each patch).
+1. If `B.Nonempty` (not globally homogeneous), then `0 < localPatchDiag θ`.
+2. If every aligned patch has length at least `2` (`∀ j ∈ B, j + 1 ∉ B`), then
+   `localPatchDiag θ ≤ meanAbsAngle θ`.
+3. If in addition at least one nonzero site lies in the interior of a patch of length at least `3`
+   (`∃ i, i ∉ B ∧ i - 1 ∉ B ∧ θ i ≠ 0`), then `0 < localPatchDiag θ < meanAbsAngle θ`. -/
+theorem localPatchDiag_hp_of_patches {N : ℕ} [NeZero N] (θ : ZMod N → ℝ)
+    (B : Finset (ZMod N)) (hB : B = Finset.univ.filter (fun j : ZMod N ↦ θ (j + 1) ≠ θ j)) :
+    (B.Nonempty → 0 < localPatchDiag θ) ∧
+      ((∀ j ∈ B, j + 1 ∉ B) → localPatchDiag θ ≤ meanAbsAngle θ) ∧
+      (B.Nonempty → (∀ j ∈ B, j + 1 ∉ B) → (∃ i : ZMod N, i ∉ B ∧ i - 1 ∉ B ∧ θ i ≠ 0) →
+        0 < localPatchDiag θ ∧ localPatchDiag θ < meanAbsAngle θ) := by
+  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr (NeZero.pos N)
+  have hinv_pos : (0 : ℝ) < (N : ℝ)⁻¹ := inv_pos.mpr hN_pos
+  have hsum_B :
+      (∑ j : ZMod N, |θ (j + 1) - θ j|) = ∑ j ∈ B, |θ (j + 1) - θ j| := by
+    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun j : ZMod N ↦ θ (j + 1) ≠ θ j)]
+    have hzero : (∑ j ∈ Finset.univ.filter (fun j : ZMod N ↦ ¬ θ (j + 1) ≠ θ j),
+        |θ (j + 1) - θ j|) = 0 := by
+      refine Finset.sum_eq_zero fun j hj ↦ ?_
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hj
+      rw [hj, sub_self, abs_zero]
+    rw [hzero, add_zero, hB]
+  have hpos_of_ne : B.Nonempty → 0 < localPatchDiag θ := by
+    rintro ⟨j₀, hj₀⟩
+    have hj₀_ne : θ (j₀ + 1) ≠ θ j₀ := by
+      rw [hB, Finset.mem_filter] at hj₀
+      exact hj₀.2
+    have hterm_pos : 0 < |θ (j₀ + 1) - θ j₀| := abs_pos.mpr (sub_ne_zero.mpr hj₀_ne)
+    have hterm_le : |θ (j₀ + 1) - θ j₀| ≤ ∑ j : ZMod N, |θ (j + 1) - θ j| :=
+      Finset.single_le_sum (f := fun j : ZMod N ↦ |θ (j + 1) - θ j|)
+        (fun j _ ↦ abs_nonneg _) (Finset.mem_univ j₀)
+    rw [localPatchDiag_eq_sum_succ]
+    exact mul_pos hinv_pos (lt_of_lt_of_le hterm_pos hterm_le)
+  have hle_of_no_adj : (∀ j ∈ B, j + 1 ∉ B) → localPatchDiag θ ≤ meanAbsAngle θ := by
+    intro hno_adj
+    rw [localPatchDiag_eq_sum_succ, meanAbsAngle, hsum_B]
+    refine mul_le_mul_of_nonneg_left ?_ (le_of_lt hinv_pos)
+    calc
+      (∑ j ∈ B, |θ (j + 1) - θ j|) ≤ ∑ j ∈ B, (|θ j| + |θ (j + 1)|) := by
+        refine Finset.sum_le_sum fun j _ ↦ ?_
+        simpa [add_comm] using abs_sub (θ (j + 1)) (θ j)
+      _ ≤ ∑ i : ZMod N, |θ i| := sum_edge_endpoints_le_sum_abs θ B hno_adj
+  refine ⟨hpos_of_ne, hle_of_no_adj, fun hne hno_adj hint ↦ ⟨hpos_of_ne hne, ?_⟩⟩
+  rw [localPatchDiag_eq_sum_succ, meanAbsAngle, hsum_B]
+  refine mul_lt_mul_of_pos_left ?_ hinv_pos
+  calc
+    (∑ j ∈ B, |θ (j + 1) - θ j|) ≤ ∑ j ∈ B, (|θ j| + |θ (j + 1)|) := by
+      refine Finset.sum_le_sum fun j _ ↦ ?_
+      simpa [add_comm] using abs_sub (θ (j + 1)) (θ j)
+    _ < ∑ i : ZMod N, |θ i| := sum_edge_endpoints_lt_sum_abs θ B hno_adj hint
+
+/-- General multi-patch separation for alternating-patched (AP) states: let
+`D = {j | θ (j + 1) ≠ -θ j}` be the defect edges between alternating patches (so on every
+non-defect edge `j ∉ D`, `θ (j + 1) = -θ j`).
+1. If every alternating patch has length at least `2` (`∀ j ∈ D, j + 1 ∉ D`), then
+   `meanAbsAngle θ ≤ localPatchDiag θ`.
+2. If in addition at least one nonzero site lies in the interior of an alternating patch of length
+   at least `3` (`∃ i, i ∉ D ∧ i - 1 ∉ D ∧ θ i ≠ 0`), then `meanAbsAngle θ < localPatchDiag θ`.
+3. If there is a defect edge `j` where `|θ (j + 1) - θ j| < |θ (j + 1)| + |θ j|` (e.g. a
+   same-sign domain wall `θ (j + 1) = θ j ≠ 0` between two alternating patches), then
+   `localPatchDiag θ < 2 * meanAbsAngle θ`. -/
+theorem localPatchDiag_ap_of_patches {N : ℕ} [NeZero N] (θ : ZMod N → ℝ)
+    (D : Finset (ZMod N)) (hD : D = Finset.univ.filter (fun j : ZMod N ↦ θ (j + 1) ≠ -θ j)) :
+    ((∀ j ∈ D, j + 1 ∉ D) → meanAbsAngle θ ≤ localPatchDiag θ) ∧
+      ((∀ j ∈ D, j + 1 ∉ D) → (∃ i : ZMod N, i ∉ D ∧ i - 1 ∉ D ∧ θ i ≠ 0) →
+        meanAbsAngle θ < localPatchDiag θ) ∧
+      ((∃ j : ZMod N, |θ (j + 1) - θ j| < |θ (j + 1)| + |θ j|) →
+        localPatchDiag θ < 2 * meanAbsAngle θ) := by
+  have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr (NeZero.pos N)
+  have hinv_pos : (0 : ℝ) < (N : ℝ)⁻¹ := inv_pos.mpr hN_pos
+  have hshift : (∑ j : ZMod N, |θ (j + 1)|) = ∑ i : ZMod N, |θ i| :=
+    Equiv.sum_comp (Equiv.addRight (1 : ZMod N)) (fun i ↦ |θ i|)
+  have hsum_all : (∑ j : ZMod N, (|θ j| + |θ (j + 1)|)) = 2 * ∑ i : ZMod N, |θ i| := by
+    rw [Finset.sum_add_distrib, hshift, two_mul]
+  have hcompl_eq :
+      (∑ j ∈ Finset.univ \ D, (|θ j| + |θ (j + 1)|)) =
+        2 * (∑ i : ZMod N, |θ i|) - ∑ j ∈ D, (|θ j| + |θ (j + 1)|) := by
+    have h := Finset.sum_sdiff (Finset.subset_univ D) (f := fun j ↦ |θ j| + |θ (j + 1)|)
+    rw [hsum_all] at h
+    linarith
+  have hcompl_diff :
+      (∑ j ∈ Finset.univ \ D, |θ (j + 1) - θ j|) =
+        ∑ j ∈ Finset.univ \ D, (|θ j| + |θ (j + 1)|) := by
+    refine Finset.sum_congr rfl fun j hj ↦ ?_
+    have hnot : j ∉ D := (Finset.mem_sdiff.mp hj).2
+    rw [hD, Finset.mem_filter] at hnot
+    have heq : θ (j + 1) = -θ j := by
+      by_contra hne
+      exact hnot ⟨Finset.mem_univ j, hne⟩
+    rw [heq, abs_neg]
+    have : |-θ j - θ j| = 2 * |θ j| := by
+      rw [show -θ j - θ j = -(2 * θ j) by ring, abs_neg, abs_mul,
+        abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    linarith
+  have hdiff_ge :
+      (∑ j ∈ Finset.univ \ D, |θ (j + 1) - θ j|) ≤ ∑ j : ZMod N, |θ (j + 1) - θ j| := by
+    rw [← Finset.sum_sdiff (Finset.subset_univ D) (f := fun j ↦ |θ (j + 1) - θ j|)]
+    have hD_nonneg : 0 ≤ ∑ j ∈ D, |θ (j + 1) - θ j| :=
+      Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+    linarith
+  refine ⟨?_, ?_, ?_⟩
+  · intro hno_adj
+    rw [meanAbsAngle, localPatchDiag_eq_sum_succ]
+    refine mul_le_mul_of_nonneg_left ?_ (le_of_lt hinv_pos)
+    have hD_le := sum_edge_endpoints_le_sum_abs θ D hno_adj
+    linarith
+  · intro hno_adj hint
+    rw [meanAbsAngle, localPatchDiag_eq_sum_succ]
+    refine mul_lt_mul_of_pos_left ?_ hinv_pos
+    have hD_lt := sum_edge_endpoints_lt_sum_abs θ D hno_adj hint
+    linarith
+  · rintro ⟨j₀, hj₀⟩
+    rw [localPatchDiag_eq_sum_succ, meanAbsAngle]
+    have hlt_sum :
+        (∑ j : ZMod N, |θ (j + 1) - θ j|) < ∑ j : ZMod N, (|θ j| + |θ (j + 1)|) := by
+      refine Finset.sum_lt_sum (fun j _ ↦ ?_) ⟨j₀, Finset.mem_univ j₀, ?_⟩
+      · simpa [add_comm] using abs_sub (θ (j + 1)) (θ j)
+      · linarith
+    rw [hsum_all] at hlt_sum
+    have := mul_lt_mul_of_pos_left hlt_sum hinv_pos
+    linarith
+
+/-- For a two-block alternating-patched (AP) configuration on a ring of size `2M` (`M ≥ 3`)
+joining two alternating patches of length `M` across two ferromagnetic domain walls,
+`Z` lies strictly inside `(meanAbsAngle θ, 2 * meanAbsAngle θ)`. -/
+theorem localPatchDiag_two_block_ap {M : ℕ} (hM : 3 ≤ M) [NeZero (2 * M)]
+    {θ₀ : ℝ} (hθ₀ : 0 < θ₀) {θ : ZMod (2 * M) → ℝ}
+    (hθ : ∀ j : ZMod (2 * M),
+      θ j = if j.val < M then (-1 : ℝ) ^ j.val * θ₀ else (-1 : ℝ) ^ (j.val + 1) * θ₀) :
+    meanAbsAngle θ < localPatchDiag θ ∧ localPatchDiag θ < 2 * meanAbsAngle θ := by
+  let D := Finset.univ.filter (fun j : ZMod (2 * M) ↦ θ (j + 1) ≠ -θ j)
+  have h1_val : (1 : ZMod (2 * M)).val = 1 := zmod_val_one_of_one_lt (by omega)
+  have hval_succ : ∀ j : ZMod (2 * M), (j + 1).val = (j.val + 1) % (2 * M) := fun j ↦ by
+    rw [ZMod.val_add, h1_val]
+  have hD_sub : ∀ j ∈ D, j.val = M - 1 ∨ j.val = 2 * M - 1 := by
+    intro j hj
+    rw [Finset.mem_filter] at hj
+    have hne := hj.2
+    by_contra hnot
+    push Not at hnot
+    have hj_lt : j.val < 2 * M := j.val_lt
+    apply hne
+    rw [hθ (j + 1), hθ j, hval_succ j]
+    rcases lt_or_ge j.val M with hlt | hge
+    · have hj1 : j.val + 1 < M := by omega
+      have hmod : (j.val + 1) % (2 * M) = j.val + 1 := Nat.mod_eq_of_lt (by omega)
+      simp only [hmod, hj1, hlt, ↓reduceIte, pow_succ]
+      ring
+    · have hj1_lt : j.val + 1 < 2 * M := by omega
+      have hmod : (j.val + 1) % (2 * M) = j.val + 1 := Nat.mod_eq_of_lt hj1_lt
+      have hnot1 : ¬ (j.val + 1 < M) := by omega
+      have hnot2 : ¬ (j.val < M) := by omega
+      simp only [hmod, hnot1, hnot2, ↓reduceIte]
+      rw [show j.val + 1 + 1 = (j.val + 1) + 1 by ring, pow_succ]
+      ring
+  have hno_adj : ∀ j ∈ D, j + 1 ∉ D := by
+    intro j hj hj1
+    rcases hD_sub j hj with hj_eq | hj_eq <;> rcases hD_sub (j + 1) hj1 with hj1_eq | hj1_eq
+    · rw [hval_succ, hj_eq, Nat.mod_eq_of_lt (by omega)] at hj1_eq; omega
+    · rw [hval_succ, hj_eq, Nat.mod_eq_of_lt (by omega)] at hj1_eq; omega
+    · rw [hval_succ, hj_eq, show 2 * M - 1 + 1 = 2 * M by omega, Nat.mod_self] at hj1_eq; omega
+    · rw [hval_succ, hj_eq, show 2 * M - 1 + 1 = 2 * M by omega, Nat.mod_self] at hj1_eq; omega
+  have hint : ∃ i : ZMod (2 * M), i ∉ D ∧ i - 1 ∉ D ∧ θ i ≠ 0 := by
+    refine ⟨(1 : ZMod (2 * M)), ?_, ?_, ?_⟩
+    · intro hmem
+      rcases hD_sub 1 hmem with h | h <;> rw [h1_val] at h <;> omega
+    · intro hmem
+      have h0 : ((1 : ZMod (2 * M)) - 1).val = 0 := by rw [sub_self, ZMod.val_zero]
+      rcases hD_sub (1 - 1) hmem with h | h <;> rw [h0] at h <;> omega
+    · rw [hθ 1, h1_val]
+      simp [show 1 < M by omega, ne_of_gt hθ₀]
+  have hwall : ∃ j : ZMod (2 * M), |θ (j + 1) - θ j| < |θ (j + 1)| + |θ j| := by
+    let j₀ : ZMod (2 * M) := ((M - 1 : ℕ) : ZMod (2 * M))
+    have hj₀_val : j₀.val = M - 1 := ZMod.val_natCast_of_lt (by omega)
+    have hj₀1_val : (j₀ + 1).val = M := by
+      rw [hval_succ, hj₀_val, show M - 1 + 1 = M by omega, Nat.mod_eq_of_lt (by omega)]
+    refine ⟨j₀, ?_⟩
+    have heq : θ (j₀ + 1) = θ j₀ := by
+      rw [hθ (j₀ + 1), hθ j₀, hj₀1_val, hj₀_val]
+      simp only [lt_irrefl M, show M - 1 < M by omega, ↓reduceIte]
+      rw [show M + 1 = (M - 1) + 2 by omega, pow_add]
+      norm_num
+    rw [heq, sub_self, abs_zero]
+    have hpos : 0 < |θ j₀| := by
+      rw [hθ j₀, hj₀_val]
+      simp only [show M - 1 < M by omega, ↓reduceIte, abs_mul, abs_neg_one_pow, one_mul,
+        abs_of_pos hθ₀]
+      exact hθ₀
+    linarith
+  have hap := localPatchDiag_ap_of_patches θ D rfl
+  exact ⟨hap.2.1 hno_adj hint, hap.2.2 hwall⟩
+
 /-! ### Section 3.3: Kuramoto, Daido, and combined order parameters -/
 
 /-- The first-harmonic Kuramoto order parameter $Z_1 = \frac{1}{N}\sum_{j=1}^N e^{i\theta_j}$. -/
@@ -426,6 +682,22 @@ theorem combinedOrderParam_mem_Icc {N : ℕ} (θ : Fin N → ℝ) :
   have h2_le : ‖daidoZ2 θ‖ ≤ 1 := norm_daidoZ2_le_one θ
   rw [combinedOrderParam, Set.mem_Icc]
   constructor <;> nlinarith [sq_nonneg ‖kuramotoZ1 θ‖]
+
+/-- The maximum value $Q = 2$ is attained if and only if $\|Z_2\| = 1$ and $Z_1 = 0$. -/
+theorem combinedOrderParam_eq_two_iff {N : ℕ} (θ : Fin N → ℝ) :
+    combinedOrderParam θ = 2 ↔ ‖daidoZ2 θ‖ = 1 ∧ kuramotoZ1 θ = 0 := by
+  have h1_le : ‖kuramotoZ1 θ‖ ≤ 1 := norm_kuramotoZ1_le_one θ
+  have h2_le : ‖daidoZ2 θ‖ ≤ 1 := norm_daidoZ2_le_one θ
+  constructor
+  · intro hQ
+    rw [combinedOrderParam] at hQ
+    have h1_sq : ‖kuramotoZ1 θ‖ ^ 2 = 0 := by
+      nlinarith [sq_nonneg ‖kuramotoZ1 θ‖]
+    have h1_norm : ‖kuramotoZ1 θ‖ = 0 := sq_eq_zero_iff.mp h1_sq
+    refine ⟨by linarith, norm_eq_zero.mp h1_norm⟩
+  · rintro ⟨h2, h1⟩
+    rw [combinedOrderParam, h2, h1, norm_zero]
+    ring
 
 /-- For a synchronized configuration of $N > 0$ oscillators with identical phase $\psi$,
 $Q = 0$. -/

@@ -50,7 +50,7 @@ Corresponds to `main.tex` (Section 1.1).
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal Nat
@@ -60,20 +60,25 @@ namespace Papers.arxiv_2506_02468
 section MultiIndices
 
 /-- Total order `|j| = ∑ i, j i` of a multi-index `j : Fin d → ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def multiAbs {d : ℕ} (j : Fin d → ℕ) : ℕ := ∑ i : Fin d, j i
 /-- Multi-factorial `j! = ∏ i, (j i)!` of a multi-index `j : Fin d → ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def multiFact {d : ℕ} (j : Fin d → ℕ) : ℕ := ∏ i : Fin d, (j i)!
 /-- Multi-index binomial coefficient `∏ i, Nat.choose (j i) (b i)`. -/
-def multiChoose {d : ℕ} (j b : Fin d → ℕ) : ℕ := ∏ i : Fin d, Nat.choose (j i) (b i)
+@[expose, nolint defsWithUnderscore]
+def multiChoose {d : ℕ} (j b : Fin d → ℕ) : ℕ :=
+  ∏ i : Fin d, Nat.choose (j i) (b i)
 /-- Multi-index power `y ^ j = ∏ i, y i ^ j i` for `y : Fin d → ℝ` and `j : Fin d → ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 def multiPow {d : ℕ} (y : Fin d → ℝ) (j : Fin d → ℕ) : ℝ := ∏ i : Fin d, y i ^ j i
 
-theorem multiAbs_def {d : ℕ} (j : Fin d → ℕ) : multiAbs j = ∑ i : Fin d, j i := rfl
-theorem multiFact_def {d : ℕ} (j : Fin d → ℕ) : multiFact j = ∏ i : Fin d, (j i)! := rfl
+theorem multiAbs_def {d : ℕ} (j : Fin d → ℕ) : multiAbs j = ∑ i : Fin d, j i := by rfl
+theorem multiFact_def {d : ℕ} (j : Fin d → ℕ) : multiFact j = ∏ i : Fin d, (j i)! := by rfl
 theorem multiChoose_def {d : ℕ} (j b : Fin d → ℕ) :
-    multiChoose j b = ∏ i : Fin d, Nat.choose (j i) (b i) := rfl
+    multiChoose j b = ∏ i : Fin d, Nat.choose (j i) (b i) := by rfl
 theorem multiPow_def {d : ℕ} (y : Fin d → ℝ) (j : Fin d → ℕ) :
-    multiPow y j = ∏ i : Fin d, y i ^ j i := rfl
+    multiPow y j = ∏ i : Fin d, y i ^ j i := by rfl
 @[simp] theorem multiAbs_zero (d : ℕ) : multiAbs (0 : Fin d → ℕ) = 0 := by simp [multiAbs]
 @[simp] theorem multiAbs_single {d : ℕ} (i : Fin d) (n : ℕ) :
     multiAbs (Pi.single i n) = n := by simp [multiAbs]
@@ -151,19 +156,22 @@ section MixedNormSpaces
 
 /-- Extended `L^{p,q}(ℝ × ℝ^d)` mixed seminorm integrating `y ∈ ℝ^d` (`L^q`) inside and
 `x ∈ ℝ` (`L^p`) outside, via `Prod.swap` on `MeasureTheory.eMixedLpNorm`. -/
+@[nolint defsWithUnderscore]
 def eMixedLpSpaceNorm (d : ℕ) (p q : ℝ≥0∞) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℂ) : ℝ≥0∞ :=
   eMixedLpNorm (f ∘ Prod.swap) q p volume volume
 /-- Real-valued `L^{p,q}(ℝ × ℝ^d)` mixed seminorm. -/
+@[nolint defsWithUnderscore]
 def mixedLpSpaceNorm (d : ℕ) (p q : ℝ≥0∞) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℂ) : ℝ :=
   (eMixedLpSpaceNorm d p q f).toReal
 /-- Membership in `L^{p,q}(ℝ × ℝ^d)`. -/
+@[nolint defsWithUnderscore]
 def memMixedLpSpace (d : ℕ) (p q : ℝ≥0∞) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℂ) : Prop :=
   MemMixedLp (f ∘ Prod.swap) q p volume volume
 
 theorem eMixedLpSpaceNorm_def (d : ℕ) (p q : ℝ≥0∞) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℂ) :
-    eMixedLpSpaceNorm d p q f = eMixedLpNorm (f ∘ Prod.swap) q p volume volume := rfl
+    eMixedLpSpaceNorm d p q f = eMixedLpNorm (f ∘ Prod.swap) q p volume volume := by rfl
 theorem mixedLpSpaceNorm_def (d : ℕ) (p q : ℝ≥0∞) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℂ) :
-    mixedLpSpaceNorm d p q f = (eMixedLpSpaceNorm d p q f).toReal := rfl
+    mixedLpSpaceNorm d p q f = (eMixedLpSpaceNorm d p q f).toReal := by rfl
 theorem memMixedLpSpace_def (d : ℕ) (p q : ℝ≥0∞) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℂ) :
     memMixedLpSpace d p q f ↔ MemMixedLp (f ∘ Prod.swap) q p volume volume := Iff.rfl
 theorem memMixedLpSpace_iff {d : ℕ} {p q : ℝ≥0∞} {f : ℝ × EuclideanSpace ℝ (Fin d) → ℂ} :
@@ -213,19 +221,22 @@ theorem eMixedLpSpaceNorm_top_top {d : ℕ} {f : ℝ × EuclideanSpace ℝ (Fin 
   rw [eMixedLpSpaceNorm_same hf, eLpNorm_exponent_top hf]
 
 /-- Extended `ℓ^{p,q}(ℤ × ℤ^d)` mixed sequence seminorm via `MeasureTheory.Measure.count`. -/
+@[nolint defsWithUnderscore]
 def eMixedSeqNorm (d : ℕ) (p q : ℝ≥0∞) (c : ℤ × (Fin d → ℤ) → ℂ) : ℝ≥0∞ :=
   eMixedLpNorm (c ∘ Prod.swap) q p Measure.count Measure.count
 /-- Real-valued `ℓ^{p,q}(ℤ × ℤ^d)` mixed sequence seminorm. -/
+@[nolint defsWithUnderscore]
 def mixedSeqNorm (d : ℕ) (p q : ℝ≥0∞) (c : ℤ × (Fin d → ℤ) → ℂ) : ℝ :=
   (eMixedSeqNorm d p q c).toReal
 /-- Membership in `ℓ^{p,q}(ℤ × ℤ^d)`. -/
+@[nolint defsWithUnderscore]
 def memMixedSeqSpace (d : ℕ) (p q : ℝ≥0∞) (c : ℤ × (Fin d → ℤ) → ℂ) : Prop :=
   MemMixedLp (c ∘ Prod.swap) q p Measure.count Measure.count
 
 theorem eMixedSeqNorm_def (d : ℕ) (p q : ℝ≥0∞) (c : ℤ × (Fin d → ℤ) → ℂ) :
-    eMixedSeqNorm d p q c = eMixedLpNorm (c ∘ Prod.swap) q p Measure.count Measure.count := rfl
+    eMixedSeqNorm d p q c = eMixedLpNorm (c ∘ Prod.swap) q p Measure.count Measure.count := by rfl
 theorem mixedSeqNorm_def (d : ℕ) (p q : ℝ≥0∞) (c : ℤ × (Fin d → ℤ) → ℂ) :
-    mixedSeqNorm d p q c = (eMixedSeqNorm d p q c).toReal := rfl
+    mixedSeqNorm d p q c = (eMixedSeqNorm d p q c).toReal := by rfl
 theorem memMixedSeqSpace_def (d : ℕ) (p q : ℝ≥0∞) (c : ℤ × (Fin d → ℤ) → ℂ) :
     memMixedSeqSpace d p q c ↔ MemMixedLp (c ∘ Prod.swap) q p Measure.count Measure.count := Iff.rfl
 theorem memMixedSeqSpace_iff {d : ℕ} {p q : ℝ≥0∞} {c : ℤ × (Fin d → ℤ) → ℂ} :
@@ -342,12 +353,15 @@ end MixedNormSpaces
 section FunctionSpacesAndDerivatives
 
 /-- `f : α → ℝ` belongs to `C_b(α)`: continuous and bounded. -/
+@[expose, nolint defsWithUnderscore]
 def IsContinuousBounded {α : Type*} [TopologicalSpace α] (f : α → ℝ) : Prop :=
   Continuous f ∧ BddAbove (Set.range fun x ↦ |f x|)
 /-- `f : α → ℝ` belongs to `C(α)` (uniformly continuous and bounded). -/
+@[expose, nolint defsWithUnderscore]
 def IsUniformlyContinuousBounded {α : Type*} [UniformSpace α] (f : α → ℝ) : Prop :=
   UniformContinuous f ∧ BddAbove (Set.range fun x ↦ |f x|)
 /-- Supremum norm `‖f‖_∞ = sup_x |f x|` on `ℝ`-valued functions. -/
+@[nolint defsWithUnderscore]
 def supNorm {α : Type*} (f : α → ℝ) : ℝ := sSup (Set.range fun x ↦ |f x|)
 
 theorem isContinuousBounded_def {α : Type*} [TopologicalSpace α] (f : α → ℝ) :
@@ -355,7 +369,7 @@ theorem isContinuousBounded_def {α : Type*} [TopologicalSpace α] (f : α → �
 theorem isUniformlyContinuousBounded_def {α : Type*} [UniformSpace α] (f : α → ℝ) :
     IsUniformlyContinuousBounded f ↔
       UniformContinuous f ∧ BddAbove (Set.range fun x ↦ |f x|) := Iff.rfl
-theorem supNorm_def {α : Type*} (f : α → ℝ) : supNorm f = sSup (Set.range fun x ↦ |f x|) := rfl
+theorem supNorm_def {α : Type*} (f : α → ℝ) : supNorm f = sSup (Set.range fun x ↦ |f x|) := by rfl
 /-- Every bounded uniformly continuous function is bounded and continuous. -/
 theorem IsUniformlyContinuousBounded.isContinuousBounded {α : Type*} [UniformSpace α]
     {f : α → ℝ} (hf : IsUniformlyContinuousBounded f) : IsContinuousBounded f :=
@@ -437,17 +451,19 @@ theorem IsUniformlyContinuousBounded.const_smul {α : Type*} [UniformSpace α] (
   ⟨hf.1.const_smul c, (hf.isContinuousBounded.const_smul c).2⟩
 
 /-- Direction list on `ℝ × EuclideanSpace ℝ (Fin d)` for `∂_x^l ∂_y^j`. -/
+@[nolint defsWithUnderscore]
 def mixedDirs {d : ℕ} (l : ℕ) (j : Fin d → ℕ) : List (ℝ × EuclideanSpace ℝ (Fin d)) :=
   List.replicate l ((1 : ℝ), 0) ++
     (List.finRange d).flatMap fun i ↦ List.replicate (j i) (0, EuclideanSpace.single i 1)
 /-- Mixed partial derivative `∂_x^l ∂_y^j f` on `ℝ × EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 def mixedPartial {d : ℕ} (l : ℕ) (j : Fin d → ℕ)
     (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) : ℝ × EuclideanSpace ℝ (Fin d) → ℝ :=
   TauCeti.iteratedFDerivAlong ℝ (mixedDirs l j) f
 
 theorem mixedPartial_def {d : ℕ} (l : ℕ) (j : Fin d → ℕ)
     (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) :
-    mixedPartial l j f = TauCeti.iteratedFDerivAlong ℝ (mixedDirs l j) f := rfl
+    mixedPartial l j f = TauCeti.iteratedFDerivAlong ℝ (mixedDirs l j) f := by rfl
 /-- Length of `mixedDirs l j` equals the total derivative order `l + |j|`. -/
 theorem mixedDirs_length {d : ℕ} (l : ℕ) (j : Fin d → ℕ) :
     (mixedDirs l j).length = l + multiAbs j := by
@@ -579,10 +595,12 @@ theorem mixedPartial_const_smul {d : ℕ} (l : ℕ) (j : Fin d → ℕ) (c : ℝ
     (by simpa [mixedDirs_length] using hn)
 
 /-- `f ∈ C_b^n(ℝ × ℝ^d)`: `C^n` with all mixed partials of order `≤ n` continuous and bounded. -/
+@[expose, nolint defsWithUnderscore]
 def IsMixedCb (d n : ℕ) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ContDiff ℝ n f ∧
     ∀ l : ℕ, ∀ j : Fin d → ℕ, l + multiAbs j ≤ n → IsContinuousBounded (mixedPartial l j f)
 /-- `f ∈ C^n(ℝ × ℝ^d)`: `C^n` with top-order partials uniformly continuous and bounded. -/
+@[expose, nolint defsWithUnderscore]
 def IsMixedCu (d n : ℕ) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ContDiff ℝ n f ∧
     ∀ l : ℕ, ∀ j : Fin d → ℕ, l + multiAbs j = n →

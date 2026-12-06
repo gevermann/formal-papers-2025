@@ -29,7 +29,7 @@ polynomials:
 ## Source correspondence
 
 Formalizes Section 4 (`main.tex:567-637`, equations `(4.2)`–`(4.8)`, `(II.2.12)`, `(II.2.17)`, and
-the Type (2) connectivity erratum at `main.tex:599-601,607,610,687`) of `arXiv:2502.05455v1`.
+the Type (2) connectivity discrepancy at `main.tex:598-612, 687`) of `arXiv:2502.05455v1`.
 -/
 
 namespace Papers.arxiv_2502_05455

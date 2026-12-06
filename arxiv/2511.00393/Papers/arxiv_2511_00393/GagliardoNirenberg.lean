@@ -61,24 +61,25 @@ characterizations on $\mathbb{Z}^n$ (`Fin n → ℤ`, $n \ge 2$) from Yongjie Sh
 ## Source correspondence
 
 - `Sharp-Gagliardo-Nirenberg-2025-10-30.tex` (`arXiv:2511.00393v1`), Section 1 and Section 3:
-  - Sharp Gagliardo–Nirenberg inequality and cuboid rigidity (`\label{thm-G-N}`,
+  - Sharp Gagliardo–Nirenberg inequality and cuboid rigidity (Theorem 1.1 / Eq. (1.1),
     lines 140–146 and 333–369):
     `Papers.arxiv_2511_00393.lpNorm_le_half_prod_latticePartial_rpow`,
     `Papers.arxiv_2511_00393.lpNorm_eq_half_prod_latticePartial_rpow_iff`.
-  - Sharp Sobolev inequality and cube rigidity (`\label{cor-Sobolev}`,
+  - Sharp Sobolev inequality and cube rigidity (Corollary 1.1 / Eq. (1.2),
     lines 148–154 and 371–377):
     `Papers.arxiv_2511_00393.lpNorm_le_inv_two_mul_oneFormLpNorm_graphDiff`,
     `Papers.arxiv_2511_00393.lpNorm_eq_inv_two_mul_oneFormLpNorm_graphDiff_iff`.
-  - Sharp isoperimetric inequality and cube rigidity (`\label{eq-isoperimetric}`, lines 156–160):
+  - Sharp isoperimetric inequality and cube rigidity (Eq. (1.3), lines 156–160):
     `Papers.arxiv_2511_00393.ncard_pow_le_inv_pow_mul_edgeBoundarySet_pow`,
     `Papers.arxiv_2511_00393.ncard_pow_eq_inv_pow_mul_edgeBoundarySet_pow_iff`,
     `Papers.arxiv_2511_00393.ncard_pow_eq_edgeBoundarySet_pow_iff_of_nonempty`.
 
 ## Formalization Notes
 
-- In `\label{eq-isoperimetric}` (`Sharp-Gagliardo-Nirenberg-2025-10-30.tex`, `arXiv:2511.00393v1`,
+- In Eq. (1.3) (`Sharp-Gagliardo-Nirenberg-2025-10-30.tex`, `arXiv:2511.00393v1`,
   Section 1, lines 156–160), equality $|A|^{n-1} = \frac{1}{2^n n^n} |\partial A|^n$ also holds
-  trivially for $A = \emptyset$ when $n \ge 2$. Here the rigidity characterization is stated both
+  trivially for $A = \emptyset$ when $n \ge 2$ (whereas cubes as defined in lines 234–236 are
+  nonempty). Here the rigidity characterization is stated both
   unconditionally (`A = ∅ ∨ IsIntCube A` in
   `Papers.arxiv_2511_00393.ncard_pow_eq_inv_pow_mul_edgeBoundarySet_pow_iff`) and for nonempty
   subsets $A$ (`IsIntCube A` in

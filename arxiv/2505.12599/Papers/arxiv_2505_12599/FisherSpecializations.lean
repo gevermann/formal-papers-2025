@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bohan Zhou, Shu Liu, Xinzhe Zuo, Wuchen Li,
-   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599,
+   "Accelerated Markov Chain Monte Carlo Algorithms on Discrete States", arXiv:2505.12599v3,
    https://arxiv.org/abs/2505.12599. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,11 +17,12 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Concrete Damped Hamiltonian Specializations and Uniqueness of Fisher Equilibria
 
-This module formalizes under standard Lean axioms Sections 3.1–3.4 and Appendix D (lines 1123–1143)
-of `arXiv:2505.12599`: the concrete `Chi-squared`, `KL`, `log-Fisher`, and `con-Fisher` damped
-Hamiltonian dynamics on finite state spaces, coordinate partial derivatives and chain-rule
-differentiation along trajectories, Hamiltonian energy dissipation and monotonicity, and uniqueness
-of the critical and stationary points of the relative Fisher information on the positive simplex.
+This module formalizes under standard Lean axioms Sections 3.1–3.4 and Appendix E
+(lines 1521–1541) of `arXiv:2505.12599v3`: the concrete `Chi-squared`, `KL`, `log-Fisher`, and
+`con-Fisher` damped Hamiltonian dynamics on finite state spaces, coordinate partial derivatives and
+chain-rule differentiation along trajectories, Hamiltonian energy dissipation and monotonicity, and
+uniqueness of the critical and stationary points of the relative Fisher information on the positive
+simplex.
 
 ## Main declarations
 
@@ -33,7 +34,7 @@ of the critical and stationary points of the relative Fisher information on the 
   `discreteKLDiv_nonneg_of_isProbDist`, `discreteKLDiv_eq_zero_iff_of_isProbDist`,
   `hasDerivAt_discreteKLDiv_coord`, `hasDerivAt_stateMobility_klGenerator_coord`,
   `isAMCMCSol_kl_iff`, `isAMCMCSol_kl_gauge_shift`.
-* **Section 3.3 (`log-Fisher`) and Lemma `lem:unique`**:
+* **Section 3.3 (`log-Fisher`) and Lemma 4**:
   `logFisherInfo_nonneg`, `logFisherInfo_eq_zero_iff_ratio_const`, `logFisherInfo_eq_zero_iff`,
   `hasDerivAt_logFisherInfo_coord_general`, `gradLogFisherInfo_eq_sum_sub`,
   `hasDerivAt_logFisherInfo_coord`, `gradLogFisherInfo_eq_const_iff`,
@@ -49,13 +50,17 @@ of the critical and stationary points of the relative Fisher information on the 
 
 ## Source correspondence
 
-`main.tex`:
-* Sections 3.1–3.4 (`\label{sub:chi}`, Lemma `\label{lem:unique}`, lines 419–495).
-* Appendix D (proof of Lemma `\label{lem:unique}`, lines 1123–1143).
+`main.tex` (`arXiv:2505.12599v3`):
+* Sections 3.1–3.4 (Lemma 4, lines 444–531).
+* Appendix E (proof of Lemma 4, lines 1521–1541).
 
 ## Formalization Notes
 
-None.
+* **KL gradient gauge shift (`main.tex` lines 485–495)**: The ambient Euclidean partial derivative
+  of $\mathrm{D}_{\mathrm{KL}}(p\|\pi)$ is $\log(p_i/\pi_i) + 1$ (`gradKlDiv`), whereas Eq. (30)
+  writes $\log(p_i/\pi_i)$ (`gradNormalizedKlDiv`); since $\mathbbm{1} \in \ker(\mathbb{K}(p))$,
+  the spatially constant $+1$ offset is absorbed by the momentum gauge transformation proved in
+  `isAMCMCSol_kl_gauge_shift`.
 -/
 
 public section
@@ -70,6 +75,7 @@ section SpecializationsAndUniqueness
 variable {V : Type*}
 
 /-- Constant all-ones mobility matrix $\Theta_{ij} = 1$ for uniform activation. -/
+@[nolint defsWithUnderscore]
 def uniformMobility (V : Type*) : Matrix V V ℝ :=
   Matrix.of fun _ _ ↦ 1
 
@@ -92,6 +98,7 @@ theorem isSymm_uniformMobility : (uniformMobility V).IsSymm := by
 
 /-- Coordinate partial derivative tensor $\partial_{p_i}\Theta_{ij}(p) =
 \partial_1\theta_{\mathrm{KL}}(p_i/\pi_i, p_j/\pi_j) / \pi_i$ of logarithmic-mean mobility. -/
+@[nolint defsWithUnderscore]
 noncomputable def dLogMeanMobility (π p : V → ℝ) (i j : V) : ℝ :=
   logMeanPartialLeft (p i / π i) (p j / π j) / π i
 
@@ -268,7 +275,7 @@ theorem isAMCMCSol_kl_gauge_shift [DecidableEq V] {π : V → ℝ} {Q : Matrix V
   isAMCMCSol_gauge_shift (isSymm_edgeWeight hRev) (fun _ _ ↦ isSymm_stateMobility _ _ _)
     (fun _ _ i ↦ by simp [gradKlDiv_apply, gradNormalizedKlDiv_apply]) hc
 
-/-! #### 1.3 Relative Fisher information (`log-Fisher`) and Lemma `lem:unique` -/
+/-! #### 1.3 Relative Fisher information (`log-Fisher`) and Lemma 4 -/
 
 private lemma sub_log_mul_sub_nonneg {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     0 ≤ (Real.log x - Real.log y) * (x - y) := by
@@ -528,7 +535,7 @@ theorem gradLogFisherInfo_eq_const_iff [DecidableEq V] {π p : V → ℝ} {Q : M
     have hdiv : ∀ k, π k / π k = 1 := fun k ↦ div_self (hπ.pos k).ne'
     simp [hdiv]
 
-/-- **Lemma `lem:unique` (`gradLogFisherInfo` form)**: for strictly positive target $\pi$,
+/-- **Lemma 4 (`gradLogFisherInfo` form)**: for strictly positive target $\pi$,
 irreducible generator $Q$, and $p \in \mathbb{P}_+(V)$,
 `gradLogFisherInfo (edgeWeight π Q) π p = 0 ↔ p = π`. -/
 theorem gradLogFisherInfo_eq_zero_iff [DecidableEq V] {π p : V → ℝ} {Q : Matrix V V ℝ}
@@ -540,7 +547,7 @@ theorem gradLogFisherInfo_eq_zero_iff [DecidableEq V] {π p : V → ℝ} {Q : Ma
   have hdiv : ∀ k, π k / π k = 1 := fun k ↦ div_self (hπ.pos k).ne'
   simp [hdiv]
 
-/-- **Lemma `lem:unique` (coordinate `deriv` form)**: for strictly positive target $\pi$,
+/-- **Lemma 4 (coordinate `deriv` form)**: for strictly positive target $\pi$,
 irreducible generator $Q$, and $p \in \mathbb{P}_+(V)$, all coordinate partial derivatives of
 `logFisherInfo (edgeWeight π Q) π` vanish at $p$ if and only if $p = \pi$. -/
 theorem logFisherInfo_critical_point_iff [DecidableEq V] {π p : V → ℝ} {Q : Matrix V V ℝ}

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaohao Liu, Heyan Wang, Wenjuan Chen, "The
-   completeness and congruences of quasi-Boolean algebras", arXiv:2510.23094,
+   completeness and congruences of quasi-Boolean algebras", arXiv:2510.23094v1,
    https://arxiv.org/abs/2510.23094. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ public import Papers.arxiv_2510_23094.FiniteQB
 # Extending Congruences from the Regular Boolean Subalgebra and Congruence Decomposition
 
 This module formalizes the second half of Section 5 (lines 625–919) of Xiaohao Liu, Heyan Wang,
-and Wenjuan Chen, *The completeness and congruences of quasi-Boolean algebras* (`arXiv:2510.23094`),
-under standard Lean axioms, covering regular-to-full congruence extensions, atomicity and
-generation in $\mathrm{Con}(\mathbf{Q})$, structural congruence decompositions on flat and non-flat
-quasi-Boolean algebras, and the concrete examples on $\mathbf{4}$, $\mathbf{F}_3$, $\mathbf{F}_5$,
-and $\mathbf{6}$.
+and Wenjuan Chen, *The completeness and congruences of quasi-Boolean algebras*
+(`arXiv:2510.23094v1`), under standard Lean axioms, covering regular-to-full congruence extensions,
+atomicity and generation in $\mathrm{Con}(\mathbf{Q})$, structural congruence decompositions on flat
+and non-flat quasi-Boolean algebras, and the concrete examples on $\mathbf{4}$, $\mathbf{F}_3$,
+$\mathbf{F}_5$, and $\mathbf{6}$.
 
 ## Main declarations
 
@@ -60,24 +60,24 @@ and $\mathbf{6}$.
 
 ## Formalization Notes
 
-* **Corollary 5.1(1) (`arXiv:2510.23094`, Section 5, lines 667–670)**: Proposition 5.1 allows
+* **Corollary 5.1(1) (`arXiv:2510.23094v1`, Section 5, lines 667–670)**: Proposition 5.1 allows
   $x = y \in \mathscr{IR}(Q)$, giving $\theta_{a, a} = \bot$ on $\mathbf{4}$
   (`qb4_counterexample_cor5_1_part1_diag`), and for $x = a \neq e = y$ on $\mathbf{6}$,
   $\bot < (\Delta_{\mathscr{R}(\mathbf{6})})_{a, e} < \nabla_{a, e}$
   (`qb6_counterexample_cor5_1_part1`). Sharp repairs: `covBy_nonFlatPairCon_of_ne`,
   `isAtom_nonFlatPairCon_iff`.
-* **Corollary 5.1(2) (`arXiv:2510.23094`, Section 5, lines 672–673)**: Joins of $\theta_{x, y}$ lie
-  below $\mathscr{R}(Q)^2 \cup \mathscr{IR}(Q)^2$, omitting $\chi$ and $\nabla$ on $\mathbf{4}$
+* **Corollary 5.1(2) (`arXiv:2510.23094v1`, Section 5, lines 672–673)**: Joins of $\theta_{x, y}$
+  lie below $\mathscr{R}(Q)^2 \cup \mathscr{IR}(Q)^2$, omitting $\chi$ and $\nabla$ on $\mathbf{4}$
   (`qb4_counterexample_cor5_1_part2`); sharp criterion in
   `eq_regularDiagExtCon_sup_iSup_nonFlatPairCon_iff`.
-* **Remark 5.2 (`arXiv:2510.23094`, Section 5, lines 724–726)**: Counterexample on $\mathbf{F}_5$
+* **Remark 5.2 (`arXiv:2510.23094v1`, Section 5, lines 724–726)**: Counterexample on $\mathbf{F}_5$
   (`f5_counterexample_remark5_2`); sharp criterion in `flatPairCon_eq_qbConGen_iff`.
-* **Example 5.4 (`arXiv:2510.23094`, Section 5, lines 911–914)**: Intransitivity of the 20-pair
+* **Example 5.4 (`arXiv:2510.23094v1`, Section 5, lines 911–914)**: Intransitivity of the 20-pair
   list (`example5_4_literalRel_not_equivalence`) and 18-pair repair $\chi^{\mathbf{6}}$
   (`chiCon_QB6_iff_repaired_pairs`, `remark5_5_bijective_f`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23094
 
@@ -87,7 +87,7 @@ section NonFlatPointwise
 variable {Q : Type*} [QuasiBooleanAlgebra Q]
 
 /-- Projection sending `a : Q` to the regular element `a ⊔ a` in `RegularSubalgebra Q`. -/
-def toRegSup (a : Q) : RegularSubalgebra Q := ⟨a ⊔ a, isRegular_sup_self a⟩
+@[expose] def toRegSup (a : Q) : RegularSubalgebra Q := ⟨a ⊔ a, isRegular_sup_self a⟩
 
 @[simp, grind =] theorem coe_toRegSup (a : Q) : (toRegSup a : Q) = a ⊔ a := rfl
 @[simp, grind =] theorem toRegSup_coe (rx : RegularSubalgebra Q) : toRegSup (rx : Q) = rx :=
@@ -104,7 +104,7 @@ def toRegSup (a : Q) : RegularSubalgebra Q := ⟨a ⊔ a, isRegular_sup_self a�
   RegularSubalgebra.ext (compl_sup_self_eq a)
 
 /-- Binary relation $\theta \cup \Delta_Q$ extending `θ : QBCon (RegularSubalgebra Q)` by `=`. -/
-def regularDiagExtRel (θ : QBCon (RegularSubalgebra Q)) (a b : Q) : Prop :=
+@[expose] def regularDiagExtRel (θ : QBCon (RegularSubalgebra Q)) (a b : Q) : Prop :=
   (∃ rx ry : RegularSubalgebra Q, rx.val = a ∧ ry.val = b ∧ θ rx ry) ∨ a = b
 
 theorem regularDiagExtRel_def (θ : QBCon (RegularSubalgebra Q)) (a b : Q) :
@@ -118,7 +118,7 @@ private lemma toRegSup_con_of_regularDiagExtRel {θ : QBCon (RegularSubalgebra Q
   · exact θ.refl (toRegSup a)
 
 /-- Diagonal congruence extension $\theta \cup \Delta_Q$ of `θ : QBCon (RegularSubalgebra Q)`. -/
-def regularDiagExtCon (θ : QBCon (RegularSubalgebra Q)) : QBCon Q where
+@[expose] def regularDiagExtCon (θ : QBCon (RegularSubalgebra Q)) : QBCon Q where
   r := regularDiagExtRel θ
   iseqv := ⟨fun _ ↦ Or.inr rfl,
     fun | Or.inl ⟨rx, ry, hx, hy, h⟩ => Or.inl ⟨ry, rx, hy, hx, θ.symm h⟩
@@ -196,7 +196,7 @@ theorem isAtom_regularDiagExtCon_iff {θ : QBCon (RegularSubalgebra Q)} :
 
 /-- Binary relation $\theta_{x, y} = \theta \cup \Delta \cup \{\langle x, y \rangle,
 \langle y, x \rangle, \langle x^\ast, y^\ast \rangle, \langle y^\ast, x^\ast \rangle\}$. -/
-def nonFlatPairRel (θ : QBCon (RegularSubalgebra Q)) (x y a b : Q) : Prop :=
+@[expose] def nonFlatPairRel (θ : QBCon (RegularSubalgebra Q)) (x y a b : Q) : Prop :=
   (∃ rx ry : RegularSubalgebra Q, rx.val = a ∧ ry.val = b ∧ θ rx ry) ∨
     a = b ∨ (a = x ∧ b = y) ∨ (a = y ∧ b = x) ∨ (a = xᶜ ∧ b = yᶜ) ∨ (a = yᶜ ∧ b = xᶜ)
 
@@ -279,7 +279,7 @@ private lemma toRegSup_con_of_nonFlatPairRel {θ : QBCon (RegularSubalgebra Q)} 
   · rw [heq_xcyc]
 
 /-- Pointwise congruence extension $\theta_{x, y}$ on a non-flat quasi-Boolean algebra `Q`. -/
-def nonFlatPairCon (hQ : ¬ IsFlat Q) (θ : QBCon (RegularSubalgebra Q)) {x y : Q}
+@[expose] def nonFlatPairCon (hQ : ¬ IsFlat Q) (θ : QBCon (RegularSubalgebra Q)) {x y : Q}
     (hx : IsIrregular x) (hy : y ∈ cloud (x ⊔ x) \ regularSet Q) : QBCon Q where
   r := nonFlatPairRel θ x y
   iseqv := equivalence_nonFlatPairRel hQ θ hx hy
@@ -433,7 +433,7 @@ theorem qb6_counterexample_cor5_1_part1 :
 
 /-- Block congruence $\mathscr{R}(Q)^2 \cup \mathscr{IR}(Q)^2$ separating regular and irregular
 elements. -/
-def splitRegIrregCon (Q : Type*) [QuasiBooleanAlgebra Q] : QBCon Q where
+@[expose] def splitRegIrregCon (Q : Type*) [QuasiBooleanAlgebra Q] : QBCon Q where
   r a b := (IsRegular a ∧ IsRegular b) ∨ (IsIrregular a ∧ IsIrregular b)
   iseqv := ⟨fun a ↦ (Classical.em (IsRegular a)).elim (fun ha ↦ Or.inl ⟨ha, ha⟩)
       (fun ha ↦ Or.inr ⟨ha, ha⟩),
@@ -453,7 +453,7 @@ def splitRegIrregCon (Q : Type*) [QuasiBooleanAlgebra Q] : QBCon Q where
 
 /-- Congruence $\mathscr{R}(Q)^2 \cup (\chi \cap \mathscr{IR}(Q)^2)$ bounding joins of
 `regularDiagExtCon` and `nonFlatPairCon`. -/
-def splitRegChiIrregCon (Q : Type*) [QuasiBooleanAlgebra Q] : QBCon Q where
+@[expose] def splitRegChiIrregCon (Q : Type*) [QuasiBooleanAlgebra Q] : QBCon Q where
   r a b := (IsRegular a ∧ IsRegular b) ∨ (IsIrregular a ∧ IsIrregular b ∧ chiCon Q a b)
   iseqv := ⟨fun a ↦ (Classical.em (IsRegular a)).elim (fun ha ↦ Or.inl ⟨ha, ha⟩)
       (fun ha ↦ Or.inr ⟨ha, ha, (chiCon Q).refl a⟩),
@@ -583,7 +583,7 @@ section FlatPointwise
 variable {Q : Type*} [QuasiBooleanAlgebra Q]
 
 /-- Four-branch piecewise binary relation $\theta_{x, y}$ on a quasi-Boolean algebra `Q`. -/
-def flatPairRel (x y a b : Q) : Prop :=
+@[expose] def flatPairRel (x y a b : Q) : Prop :=
   (x = xᶜ ∧ y = yᶜ ∧ (a = b ∨ (a = x ∧ b = y) ∨ (a = y ∧ b = x))) ∨
   (x = xᶜ ∧ y ≠ yᶜ ∧ (a = b ∨ (a = x ∧ b = y) ∨ (a = y ∧ b = x) ∨ (a = xᶜ ∧ b = yᶜ) ∨
     (a = yᶜ ∧ b = xᶜ) ∨ (a = y ∧ b = yᶜ) ∨ (a = yᶜ ∧ b = y))) ∨
@@ -617,7 +617,7 @@ theorem equivalence_flatPairRel (x y : Q) : Equivalence (flatPairRel x y) := by
   · rw [flatPairRel_iff] at hab hbc ⊢; grind
 
 /-- Pointwise congruence $\theta_{x, y}$ on a flat quasi-Boolean algebra `Q`. -/
-def flatPairCon (hQ : IsFlat Q) (x y : Q) : QBCon Q where
+@[expose] def flatPairCon (hQ : IsFlat Q) (x y : Q) : QBCon Q where
   r := flatPairRel x y
   iseqv := equivalence_flatPairRel x y
   sup' _ _ := flatPairRel_iff.mpr (Or.inl
@@ -727,7 +727,7 @@ end FlatDecomposition
 /-- The subtype carrier $\mathscr{IR}(Q)$ of irregular elements of a quasi-Boolean algebra `Q`. -/
 abbrev IrregularElem (Q : Type*) [QuasiBooleanAlgebra Q] : Type _ := {x : Q // IsIrregular x}
 /-- Involutive complementation on `IrregularElem Q` induced by `Compl.compl` on `Q`. -/
-def IrregularElem.compl {Q : Type*} [QuasiBooleanAlgebra Q] (a : IrregularElem Q) :
+@[expose] def IrregularElem.compl {Q : Type*} [QuasiBooleanAlgebra Q] (a : IrregularElem Q) :
     IrregularElem Q := ⟨a.valᶜ, a.property.compl⟩
 @[simp, grind =] theorem IrregularElem.compl_val {Q : Type*} [QuasiBooleanAlgebra Q]
     (a : IrregularElem Q) : a.compl.val = a.valᶜ := rfl
@@ -737,7 +737,7 @@ theorem IrregularElem.compl_involutive {Q : Type*} [QuasiBooleanAlgebra Q] :
     Function.Involutive (IrregularElem.compl (Q := Q)) := IrregularElem.compl_compl
 
 /-- Equivalence relation $\theta \cap \mathscr{IR}(Q)^2$ induced on `IrregularElem Q`. -/
-def irregSetoidOfCon {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCon Q) :
+@[expose] def irregSetoidOfCon {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCon Q) :
     Setoid (IrregularElem Q) :=
   ⟨fun a b ↦ θ a.val b.val, ⟨fun a ↦ θ.refl a.val, fun h ↦ θ.symm h, fun h₁ h₂ ↦ θ.trans h₁ h₂⟩⟩
 @[simp] theorem irregSetoidOfCon_rel {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCon Q)
@@ -747,7 +747,7 @@ theorem irregSetoidOfCon_compl_iff {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBC
     (irregSetoidOfCon θ).r a.compl b.compl ↔ (irregSetoidOfCon θ).r a b := θ.compl_iff
 
 /-- Congruence $\Delta_{\mathscr{R}(Q)} \cup \theta_{\mathscr{IR}(Q)}$ on a flat `QB`-algebra. -/
-def flatDecompCon {Q : Type*} [QuasiBooleanAlgebra Q] (hQ : IsFlat Q)
+@[expose] def flatDecompCon {Q : Type*} [QuasiBooleanAlgebra Q] (hQ : IsFlat Q)
     (θ_IR : Setoid (IrregularElem Q))
     (hcompl : ∀ a b : IrregularElem Q, θ_IR.r a.compl b.compl ↔ θ_IR.r a b) : QBCon Q where
   r a b := (a = ⊥ ∧ b = ⊥) ∨ ∃ (ha : IsIrregular a) (hb : IsIrregular b), θ_IR.r ⟨a, ha⟩ ⟨b, hb⟩
@@ -801,20 +801,20 @@ theorem flatPairCon_eq_flatDecompCon {Q : Type*} [QuasiBooleanAlgebra Q] (hQ : I
 /-! ### 5. Congruence characterization and decomposition on non-flat quasi-Boolean algebras -/
 
 /-- Union $\mathrm{cl}(S) = \bigcup_{t \in S} \mathrm{cl}(t)$ of clouds over `S : Set Q`. -/
-def cloudUnion {Q : Type*} [QuasiBooleanAlgebra Q] (S : Set Q) : Set Q := ⋃ t ∈ S, cloud t
+@[expose] def cloudUnion {Q : Type*} [QuasiBooleanAlgebra Q] (S : Set Q) : Set Q := ⋃ t ∈ S, cloud t
 theorem cloudUnion_def {Q : Type*} [QuasiBooleanAlgebra Q] (S : Set Q) :
     cloudUnion S = ⋃ t ∈ S, cloud t := rfl
-@[simp, grind =] theorem mem_cloudUnion_iff {Q : Type*} [QuasiBooleanAlgebra Q] {S : Set Q}
+@[grind =] theorem mem_cloudUnion_iff {Q : Type*} [QuasiBooleanAlgebra Q] {S : Set Q}
     {z : Q} : z ∈ cloudUnion S ↔ ∃ t ∈ S, z ∈ cloud t := by simp [cloudUnion_def]
 
 /-- Equivalence class $k / \theta_{\mathscr{R}(Q)}$ of `k : RegularSubalgebra Q` as a subset of
 `Q`. -/
-def regClassSet {Q : Type*} [QuasiBooleanAlgebra Q] (θ_R : QBCon (RegularSubalgebra Q))
+@[expose] def regClassSet {Q : Type*} [QuasiBooleanAlgebra Q] (θ_R : QBCon (RegularSubalgebra Q))
     (k : RegularSubalgebra Q) : Set Q := {x : Q | ∃ rx : RegularSubalgebra Q, rx.val = x ∧ θ_R rx k}
 theorem regClassSet_def {Q : Type*} [QuasiBooleanAlgebra Q] (θ_R : QBCon (RegularSubalgebra Q))
     (k : RegularSubalgebra Q) :
     regClassSet θ_R k = {x : Q | ∃ rx : RegularSubalgebra Q, rx.val = x ∧ θ_R rx k} := rfl
-@[simp, grind =] theorem mem_regClassSet_iff {Q : Type*} [QuasiBooleanAlgebra Q]
+@[grind =] theorem mem_regClassSet_iff {Q : Type*} [QuasiBooleanAlgebra Q]
     {θ_R : QBCon (RegularSubalgebra Q)} {k : RegularSubalgebra Q} {x : Q} :
     x ∈ regClassSet θ_R k ↔ ∃ rx : RegularSubalgebra Q, rx.val = x ∧ θ_R rx k := Iff.rfl
 
@@ -838,10 +838,11 @@ theorem exists_mem_cloudUnion_regClassSet_iff {Q : Type*} [QuasiBooleanAlgebra Q
     fun h ↦ ⟨toRegSup v, h, θ_R.refl (toRegSup v)⟩⟩
 
 /-- Quotient carrier $\mathscr{IR}(Q) / \theta_{\mathscr{IR}(Q)}$ of `IrregularElem Q`. -/
-def IrregQuot {Q : Type*} [QuasiBooleanAlgebra Q] (θ_IR : Setoid (IrregularElem Q)) : Type _ :=
+@[expose] def IrregQuot {Q : Type*} [QuasiBooleanAlgebra Q] (θ_IR : Setoid (IrregularElem Q)) :
+    Type _ :=
   _root_.Quotient θ_IR
 /-- Canonical quotient map `IrregularElem Q → IrregQuot θ_IR`. -/
-def IrregQuot.mk {Q : Type*} [QuasiBooleanAlgebra Q] (θ_IR : Setoid (IrregularElem Q))
+@[expose] def IrregQuot.mk {Q : Type*} [QuasiBooleanAlgebra Q] (θ_IR : Setoid (IrregularElem Q))
     (a : IrregularElem Q) : IrregQuot θ_IR := _root_.Quotient.mk θ_IR a
 @[simp, grind =] theorem IrregQuot.mk_eq_iff {Q : Type*} [QuasiBooleanAlgebra Q]
     {θ_IR : Setoid (IrregularElem Q)} {a b : IrregularElem Q} :
@@ -852,7 +853,7 @@ def IrregQuot.mk {Q : Type*} [QuasiBooleanAlgebra Q] (θ_IR : Setoid (IrregularE
   _root_.Quotient.inductionOn q h
 
 /-- Induced involutive complement operation on `IrregQuot θ_IR`. -/
-def irregQuotCompl {Q : Type*} [QuasiBooleanAlgebra Q] {θ_IR : Setoid (IrregularElem Q)}
+@[expose] def irregQuotCompl {Q : Type*} [QuasiBooleanAlgebra Q] {θ_IR : Setoid (IrregularElem Q)}
     (hcompl : ∀ a b : IrregularElem Q, θ_IR.r a.compl b.compl ↔ θ_IR.r a b) :
     IrregQuot θ_IR → IrregQuot θ_IR :=
   _root_.Quotient.map IrregularElem.compl fun a b h ↦ (hcompl a b).mpr h
@@ -874,66 +875,67 @@ theorem compl_mem_of_complSet_eq {α : Type*} [QuasiBooleanAlgebra α] {X : Set 
 /-- Structural congruence decomposition data `(C1)–(C2)` on a quasi-Boolean algebra `Q`. -/
 structure CongruenceDecompData (Q : Type*) [QuasiBooleanAlgebra Q] where
   /-- Congruence $\theta_{\mathscr{R}(Q)}$ on the regular Boolean subalgebra. -/
-  θ_R : QBCon (RegularSubalgebra Q)
+  θR : QBCon (RegularSubalgebra Q)
   /-- Equivalence relation $\theta_{\mathscr{IR}(Q)}$ on irregular elements. -/
-  θ_IR : Setoid (IrregularElem Q)
+  θIR : Setoid (IrregularElem Q)
   /-- Complement invariance $\theta_{\mathscr{IR}(Q)}^\ast = \theta_{\mathscr{IR}(Q)}$ (`(C1)`). -/
-  compl_inv : ∀ a b : IrregularElem Q, θ_IR.r a.compl b.compl ↔ θ_IR.r a b
+  compl_inv : ∀ a b : IrregularElem Q, θIR.r a.compl b.compl ↔ θIR.r a b
   /-- Cloud-class inclusion (`(C1)`). -/
-  cloud_sub : ∀ a b : IrregularElem Q, θ_IR.r a b → ∃ k : RegularSubalgebra Q,
-    a.val ∈ cloudUnion (regClassSet θ_R k) ∧ b.val ∈ cloudUnion (regClassSet θ_R k)
+  cloud_sub : ∀ a b : IrregularElem Q, θIR.r a b → ∃ k : RegularSubalgebra Q,
+    a.val ∈ cloudUnion (regClassSet θR k) ∧ b.val ∈ cloudUnion (regClassSet θR k)
   /-- Complement-invariant subset $X \subseteq \mathscr{R}(Q)/\theta_{\mathscr{R}(Q)}$ (`(C2)`). -/
-  X : Set θ_R.Quotient
+  X : Set θR.Quotient
   /-- Complement closure $X^\ast = X$ (`(C2)`). -/
   hX : complSet X = X
   /-- Linking map $f : X \to \mathscr{IR}(Q) / \theta_{\mathscr{IR}(Q)}$ (`(C2)`). -/
-  f : X → IrregQuot θ_IR
+  f : X → IrregQuot θIR
   /-- Injectivity of `f` (`(C2)`). -/
   hf_inj : Function.Injective f
   /-- Compatibility of `f` with complementation (`(C2)`). -/
   hf_compl : ∀ c : X, f ⟨c.1ᶜ, compl_mem_of_complSet_eq hX c.2⟩ = irregQuotCompl compl_inv (f c)
   /-- Cloud compatibility for `f` (`(C2)`). -/
   hf_cloud : ∀ c : X, ∃ (x : RegularSubalgebra Q) (y : IrregularElem Q),
-    θ_R.mkQuot x = c.1 ∧ y.val ∈ cloud x.val ∧ IrregQuot.mk θ_IR y = f c
+    θR.mkQuot x = c.1 ∧ y.val ∈ cloud x.val ∧ IrregQuot.mk θIR y = f c
 
 namespace CongruenceDecompData
 
 section General
 variable {Q : Type*} [QuasiBooleanAlgebra Q] (D : CongruenceDecompData Q)
 
-theorem theta_R_toRegSup_of_theta_IR {a b : IrregularElem Q} (h : D.θ_IR.r a b) :
-    D.θ_R (toRegSup a.val) (toRegSup b.val) :=
+theorem theta_R_toRegSup_of_theta_IR {a b : IrregularElem Q} (h : D.θIR.r a b) :
+    D.θR (toRegSup a.val) (toRegSup b.val) :=
   exists_mem_cloudUnion_regClassSet_iff.mp (D.cloud_sub a b h)
 
 /-- Regular component $\theta_{\mathscr{R}(Q)}$ viewed as a binary relation on `Q`. -/
-def regRel (a b : Q) : Prop := ∃ (ha : IsRegular a) (hb : IsRegular b), D.θ_R ⟨a, ha⟩ ⟨b, hb⟩
+@[expose] def regRel (a b : Q) : Prop :=
+  ∃ (ha : IsRegular a) (hb : IsRegular b), D.θR ⟨a, ha⟩ ⟨b, hb⟩
 /-- Irregular component $\theta_{\mathscr{IR}(Q)}$ viewed as a binary relation on `Q`. -/
-def irregRel (a b : Q) : Prop :=
-  ∃ (ha : IsIrregular a) (hb : IsIrregular b), D.θ_IR.r ⟨a, ha⟩ ⟨b, hb⟩
+@[expose] def irregRel (a b : Q) : Prop :=
+  ∃ (ha : IsIrregular a) (hb : IsIrregular b), D.θIR.r ⟨a, ha⟩ ⟨b, hb⟩
 /-- Cross-component $\theta_{\mathscr{R}(Q) \times \mathscr{IR}(Q)}$ (`(C3)`). -/
-def crossRel (a b : Q) : Prop :=
-  (∃ (ha : IsRegular a) (hb : IsIrregular b) (hc : D.θ_R.mkQuot ⟨a, ha⟩ ∈ D.X),
-    IrregQuot.mk D.θ_IR ⟨b, hb⟩ = D.f ⟨D.θ_R.mkQuot ⟨a, ha⟩, hc⟩) ∨
-  (∃ (ha : IsIrregular a) (hb : IsRegular b) (hc : D.θ_R.mkQuot ⟨b, hb⟩ ∈ D.X),
-    IrregQuot.mk D.θ_IR ⟨a, ha⟩ = D.f ⟨D.θ_R.mkQuot ⟨b, hb⟩, hc⟩)
+@[expose] def crossRel (a b : Q) : Prop :=
+  (∃ (ha : IsRegular a) (hb : IsIrregular b) (hc : D.θR.mkQuot ⟨a, ha⟩ ∈ D.X),
+    IrregQuot.mk D.θIR ⟨b, hb⟩ = D.f ⟨D.θR.mkQuot ⟨a, ha⟩, hc⟩) ∨
+  (∃ (ha : IsIrregular a) (hb : IsRegular b) (hc : D.θR.mkQuot ⟨b, hb⟩ ∈ D.X),
+    IrregQuot.mk D.θIR ⟨a, ha⟩ = D.f ⟨D.θR.mkQuot ⟨b, hb⟩, hc⟩)
 
 theorem crossRel_iff_exists_class (a b : Q) :
     D.crossRel a b ↔ ∃ c : D.X,
-      ((∃ ha : IsRegular a, D.θ_R.mkQuot ⟨a, ha⟩ = c.1) ∧
-        (∃ hb : IsIrregular b, IrregQuot.mk D.θ_IR ⟨b, hb⟩ = D.f c)) ∨
-      ((∃ ha : IsIrregular a, IrregQuot.mk D.θ_IR ⟨a, ha⟩ = D.f c) ∧
-        (∃ hb : IsRegular b, D.θ_R.mkQuot ⟨b, hb⟩ = c.1)) := by
+      ((∃ ha : IsRegular a, D.θR.mkQuot ⟨a, ha⟩ = c.1) ∧
+        (∃ hb : IsIrregular b, IrregQuot.mk D.θIR ⟨b, hb⟩ = D.f c)) ∨
+      ((∃ ha : IsIrregular a, IrregQuot.mk D.θIR ⟨a, ha⟩ = D.f c) ∧
+        (∃ hb : IsRegular b, D.θR.mkQuot ⟨b, hb⟩ = c.1)) := by
   refine ⟨?_, ?_⟩
   · rintro (⟨ha, hb, hc, hbf⟩ | ⟨ha, hb, hc, haf⟩)
-    · exact ⟨⟨D.θ_R.mkQuot ⟨a, ha⟩, hc⟩, Or.inl ⟨⟨ha, rfl⟩, ⟨hb, hbf⟩⟩⟩
-    · exact ⟨⟨D.θ_R.mkQuot ⟨b, hb⟩, hc⟩, Or.inr ⟨⟨ha, haf⟩, ⟨hb, rfl⟩⟩⟩
+    · exact ⟨⟨D.θR.mkQuot ⟨a, ha⟩, hc⟩, Or.inl ⟨⟨ha, rfl⟩, ⟨hb, hbf⟩⟩⟩
+    · exact ⟨⟨D.θR.mkQuot ⟨b, hb⟩, hc⟩, Or.inr ⟨⟨ha, haf⟩, ⟨hb, rfl⟩⟩⟩
   · rintro ⟨⟨_, hc⟩, (⟨⟨ha, hca⟩, ⟨hb, hbf⟩⟩ | ⟨⟨ha, haf⟩, ⟨hb, hcb⟩⟩)⟩
     · subst hca; exact Or.inl ⟨ha, hb, hc, hbf⟩
     · subst hcb; exact Or.inr ⟨ha, hb, hc, haf⟩
 
 /-- Combined relation $\theta = \theta_{\mathscr{R}(Q)} \cup \theta_{\mathscr{IR}(Q)} \cup
 \theta_{\mathscr{R}(Q) \times \mathscr{IR}(Q)}$ on `Q`. -/
-def decompRel (a b : Q) : Prop := D.regRel a b ∨ D.irregRel a b ∨ D.crossRel a b
+@[expose] def decompRel (a b : Q) : Prop := D.regRel a b ∨ D.irregRel a b ∨ D.crossRel a b
 theorem decompRel_def (a b : Q) :
     D.decompRel a b = (D.regRel a b ∨ D.irregRel a b ∨ D.crossRel a b) := rfl
 private lemma crossRel_symm {a b : Q} (h : D.crossRel a b) : D.crossRel b a := by
@@ -943,86 +945,86 @@ private lemma crossRel_symm {a b : Q} (h : D.crossRel a b) : D.crossRel b a := b
 
 /-- The combined relation `D.decompRel` is an equivalence relation on `Q`. -/
 theorem equivalence_decompRel : Equivalence D.decompRel := by
-  have hreg_cross {a b c : Q} {ha : IsRegular a} {hb : IsRegular b} (h₁ : D.θ_R ⟨a, ha⟩ ⟨b, hb⟩)
+  have hreg_cross {a b c : Q} {ha : IsRegular a} {hb : IsRegular b} (h₁ : D.θR ⟨a, ha⟩ ⟨b, hb⟩)
       (h₂ : D.crossRel b c) : D.crossRel a c := by
     rcases h₂ with ⟨hb', hc, hcb, hcf⟩ | ⟨hb', _, _, _⟩
-    · have hmk : D.θ_R.mkQuot ⟨a, ha⟩ = D.θ_R.mkQuot ⟨b, hb'⟩ := QBCon.mkQuot_eq_iff.mpr h₁
-      have hca : D.θ_R.mkQuot ⟨a, ha⟩ ∈ D.X := hmk ▸ hcb
+    · have hmk : D.θR.mkQuot ⟨a, ha⟩ = D.θR.mkQuot ⟨b, hb'⟩ := QBCon.mkQuot_eq_iff.mpr h₁
+      have hca : D.θR.mkQuot ⟨a, ha⟩ ∈ D.X := hmk ▸ hcb
       exact Or.inl ⟨ha, hc, hca, hcf.trans (congrArg D.f (Subtype.ext hmk.symm))⟩
     · exact False.elim (hb' hb)
   have hirreg_cross {a b c : Q} {ha : IsIrregular a} {hb : IsIrregular b}
-      (h₁ : D.θ_IR.r ⟨a, ha⟩ ⟨b, hb⟩) (h₂ : D.crossRel b c) : D.crossRel a c := by
+      (h₁ : D.θIR.r ⟨a, ha⟩ ⟨b, hb⟩) (h₂ : D.crossRel b c) : D.crossRel a c := by
     rcases h₂ with ⟨hb', _, _, _⟩ | ⟨hb', hc, hcc, hbf⟩
     · exact False.elim (hb hb')
     · exact Or.inr ⟨ha, hc, hcc, (IrregQuot.mk_eq_iff.mpr h₁).trans hbf⟩
   refine ⟨fun a ↦ (Classical.em (IsRegular a)).elim
-    (fun ha ↦ Or.inl ⟨ha, ha, D.θ_R.refl ⟨a, ha⟩⟩)
-    (fun ha ↦ Or.inr (Or.inl ⟨ha, ha, D.θ_IR.iseqv.refl ⟨a, ha⟩⟩)), ?_, ?_⟩
+    (fun ha ↦ Or.inl ⟨ha, ha, D.θR.refl ⟨a, ha⟩⟩)
+    (fun ha ↦ Or.inr (Or.inl ⟨ha, ha, D.θIR.iseqv.refl ⟨a, ha⟩⟩)), ?_, ?_⟩
   · rintro a b (⟨ha, hb, h⟩ | ⟨ha, hb, h⟩ | h)
-    · exact Or.inl ⟨hb, ha, D.θ_R.symm h⟩
-    · exact Or.inr (Or.inl ⟨hb, ha, D.θ_IR.iseqv.symm h⟩)
+    · exact Or.inl ⟨hb, ha, D.θR.symm h⟩
+    · exact Or.inr (Or.inl ⟨hb, ha, D.θIR.iseqv.symm h⟩)
     · exact Or.inr (Or.inr (D.crossRel_symm h))
   · rintro a b c (⟨ha, hb, h₁⟩ | ⟨ha, hb, h₁⟩ | h₁) h₂
     · rcases h₂ with ⟨_, hc, h₂⟩ | ⟨hb', _, _⟩ | h₂
-      · exact Or.inl ⟨ha, hc, D.θ_R.trans h₁ h₂⟩
+      · exact Or.inl ⟨ha, hc, D.θR.trans h₁ h₂⟩
       · exact False.elim (hb' hb)
       · exact Or.inr (Or.inr (hreg_cross h₁ h₂))
     · rcases h₂ with ⟨hb', _, _⟩ | ⟨_, hc, h₂⟩ | h₂
       · exact False.elim (hb hb')
-      · exact Or.inr (Or.inl ⟨ha, hc, D.θ_IR.iseqv.trans h₁ h₂⟩)
+      · exact Or.inr (Or.inl ⟨ha, hc, D.θIR.iseqv.trans h₁ h₂⟩)
       · exact Or.inr (Or.inr (hirreg_cross h₁ h₂))
     · rcases h₂ with ⟨hb', hc, h₂⟩ | ⟨hb', hc, h₂⟩ | h₂
-      · exact Or.inr (Or.inr (D.crossRel_symm (hreg_cross (D.θ_R.symm h₂) (D.crossRel_symm h₁))))
+      · exact Or.inr (Or.inr (D.crossRel_symm (hreg_cross (D.θR.symm h₂) (D.crossRel_symm h₁))))
       · exact Or.inr (Or.inr (D.crossRel_symm
-          (hirreg_cross (D.θ_IR.iseqv.symm h₂) (D.crossRel_symm h₁))))
+          (hirreg_cross (D.θIR.iseqv.symm h₂) (D.crossRel_symm h₁))))
       · rcases h₁, h₂ with ⟨⟨ha, hb, _, hbf⟩ | ⟨ha, hb, hcb, haf⟩,
                             ⟨hb', hc, hcb', hcf⟩ | ⟨hb'', hc, _, hbf'⟩⟩
         · exact False.elim (hb hb')
         · exact Or.inl ⟨ha, hc,
             QBCon.mkQuot_eq_iff.mp (congrArg Subtype.val (D.hf_inj (hbf.symm.trans hbf')))⟩
-        · have hsub : (⟨D.θ_R.mkQuot ⟨b, hb⟩, hcb⟩ : D.X) = ⟨D.θ_R.mkQuot ⟨b, hb'⟩, hcb'⟩ :=
+        · have hsub : (⟨D.θR.mkQuot ⟨b, hb⟩, hcb⟩ : D.X) = ⟨D.θR.mkQuot ⟨b, hb'⟩, hcb'⟩ :=
             Subtype.ext rfl
           exact Or.inr (Or.inl ⟨ha, hc,
             IrregQuot.mk_eq_iff.mp (haf.trans ((congrArg D.f hsub).trans hcf.symm))⟩)
         · exact False.elim (hb'' hb)
 
 private lemma theta_R_toRegSup_left {a b : Q} (ha : IsRegular a) (hb : IsIrregular b)
-    (hca : D.θ_R.mkQuot ⟨a, ha⟩ ∈ D.X)
-    (hbf : IrregQuot.mk D.θ_IR ⟨b, hb⟩ = D.f ⟨D.θ_R.mkQuot ⟨a, ha⟩, hca⟩) :
-    D.θ_R (toRegSup a) (toRegSup b) := by
-  rcases D.hf_cloud ⟨D.θ_R.mkQuot ⟨a, ha⟩, hca⟩ with ⟨x, y, hxa, hyx, hyf⟩
+    (hca : D.θR.mkQuot ⟨a, ha⟩ ∈ D.X)
+    (hbf : IrregQuot.mk D.θIR ⟨b, hb⟩ = D.f ⟨D.θR.mkQuot ⟨a, ha⟩, hca⟩) :
+    D.θR (toRegSup a) (toRegSup b) := by
+  rcases D.hf_cloud ⟨D.θR.mkQuot ⟨a, ha⟩, hca⟩ with ⟨x, y, hxa, hyx, hyf⟩
   have hsup_by := D.theta_R_toRegSup_of_theta_IR (IrregQuot.mk_eq_iff.mp (hbf.trans hyf.symm))
   have hy_eq : toRegSup y.val = x :=
     RegularSubalgebra.ext ((mem_cloud_iff.mp hyx).symm.trans x.property)
   have ha_eq : toRegSup a = ⟨a, ha⟩ := RegularSubalgebra.ext ha
   rw [ha_eq]
-  exact D.θ_R.trans (D.θ_R.symm (QBCon.mkQuot_eq_iff.mp hxa)) (D.θ_R.symm (hy_eq ▸ hsup_by))
+  exact D.θR.trans (D.θR.symm (QBCon.mkQuot_eq_iff.mp hxa)) (D.θR.symm (hy_eq ▸ hsup_by))
 
 private lemma theta_R_toRegSup_of_decompRel {a b : Q} (hab : D.decompRel a b) :
-    D.θ_R (toRegSup a) (toRegSup b) := by
+    D.θR (toRegSup a) (toRegSup b) := by
   rcases hab with ⟨ha, hb, h⟩ | ⟨ha, hb, h⟩ | (⟨ha, hb, hca, hbf⟩ | ⟨ha, hb, hcb, haf⟩)
   · have ha_eq : toRegSup a = ⟨a, ha⟩ := RegularSubalgebra.ext ha
     have hb_eq : toRegSup b = ⟨b, hb⟩ := RegularSubalgebra.ext hb
     rwa [ha_eq, hb_eq]
   · exact D.theta_R_toRegSup_of_theta_IR h
   · exact D.theta_R_toRegSup_left ha hb hca hbf
-  · exact D.θ_R.symm (D.theta_R_toRegSup_left hb ha hcb haf)
+  · exact D.θR.symm (D.theta_R_toRegSup_left hb ha hcb haf)
 
 private lemma crossRel_compl_left {a b : Q} (ha : IsRegular a) (hb : IsIrregular b)
-    (hca : D.θ_R.mkQuot ⟨a, ha⟩ ∈ D.X)
-    (hbf : IrregQuot.mk D.θ_IR ⟨b, hb⟩ = D.f ⟨D.θ_R.mkQuot ⟨a, ha⟩, hca⟩) :
+    (hca : D.θR.mkQuot ⟨a, ha⟩ ∈ D.X)
+    (hbf : IrregQuot.mk D.θIR ⟨b, hb⟩ = D.f ⟨D.θR.mkQuot ⟨a, ha⟩, hca⟩) :
     D.crossRel aᶜ bᶜ := by
-  have hmk : D.θ_R.mkQuot ⟨aᶜ, ha.compl⟩ = (D.θ_R.mkQuot ⟨a, ha⟩)ᶜ :=
-    QBHomClass.map_compl D.θ_R.mkQuot ⟨a, ha⟩
-  have hca' : D.θ_R.mkQuot ⟨aᶜ, ha.compl⟩ ∈ D.X := hmk ▸ compl_mem_of_complSet_eq D.hX hca
-  have hsub : (⟨D.θ_R.mkQuot ⟨aᶜ, ha.compl⟩, hca'⟩ : D.X) =
-      ⟨(D.θ_R.mkQuot ⟨a, ha⟩)ᶜ, compl_mem_of_complSet_eq D.hX hca⟩ := Subtype.ext hmk
+  have hmk : D.θR.mkQuot ⟨aᶜ, ha.compl⟩ = (D.θR.mkQuot ⟨a, ha⟩)ᶜ :=
+    QBHomClass.map_compl D.θR.mkQuot ⟨a, ha⟩
+  have hca' : D.θR.mkQuot ⟨aᶜ, ha.compl⟩ ∈ D.X := hmk ▸ compl_mem_of_complSet_eq D.hX hca
+  have hsub : (⟨D.θR.mkQuot ⟨aᶜ, ha.compl⟩, hca'⟩ : D.X) =
+      ⟨(D.θR.mkQuot ⟨a, ha⟩)ᶜ, compl_mem_of_complSet_eq D.hX hca⟩ := Subtype.ext hmk
   refine Or.inl ⟨ha.compl, hb.compl, hca', ?_⟩
-  rw [hsub, D.hf_compl ⟨D.θ_R.mkQuot ⟨a, ha⟩, hca⟩, ← hbf, irregQuotCompl_mk]; rfl
+  rw [hsub, D.hf_compl ⟨D.θR.mkQuot ⟨a, ha⟩, hca⟩, ← hbf, irregQuotCompl_mk]; rfl
 
 /-- Congruence $\theta = \theta_{\mathscr{R}(Q)} \cup \theta_{\mathscr{IR}(Q)} \cup
 \theta_{\mathscr{R}(Q) \times \mathscr{IR}(Q)}$ on `Q` synthesized from `D`. -/
-def decompCon : QBCon Q where
+@[expose] def decompCon : QBCon Q where
   r := D.decompRel
   iseqv := D.equivalence_decompRel
   sup' := by
@@ -1032,7 +1034,7 @@ def decompCon : QBCon Q where
     have hr : (⟨b ⊔ d, isRegular_sup b d⟩ : RegularSubalgebra Q) = toRegSup b ⊔ toRegSup d :=
       RegularSubalgebra.ext (coe_toRegSup_sup b d).symm
     rw [hl, hr]
-    exact D.θ_R.sup (D.theta_R_toRegSup_of_decompRel h₁) (D.theta_R_toRegSup_of_decompRel h₂)
+    exact D.θR.sup (D.theta_R_toRegSup_of_decompRel h₁) (D.theta_R_toRegSup_of_decompRel h₂)
   inf' := by
     intro a b c d h₁ h₂; refine Or.inl ⟨isRegular_inf a c, isRegular_inf b d, ?_⟩
     have hl : (⟨a ⊓ c, isRegular_inf a c⟩ : RegularSubalgebra Q) = toRegSup a ⊓ toRegSup c :=
@@ -1040,17 +1042,17 @@ def decompCon : QBCon Q where
     have hr : (⟨b ⊓ d, isRegular_inf b d⟩ : RegularSubalgebra Q) = toRegSup b ⊓ toRegSup d :=
       RegularSubalgebra.ext (coe_toRegSup_inf b d).symm
     rw [hl, hr]
-    exact D.θ_R.inf (D.theta_R_toRegSup_of_decompRel h₁) (D.theta_R_toRegSup_of_decompRel h₂)
+    exact D.θR.inf (D.theta_R_toRegSup_of_decompRel h₁) (D.theta_R_toRegSup_of_decompRel h₂)
   compl' := by
     rintro a b (⟨ha, hb, h⟩ | ⟨ha, hb, h⟩ | (⟨ha, hb, hca, hbf⟩ | ⟨ha, hb, hcb, haf⟩))
-    · exact Or.inl ⟨ha.compl, hb.compl, D.θ_R.compl h⟩
+    · exact Or.inl ⟨ha.compl, hb.compl, D.θR.compl h⟩
     · exact Or.inr (Or.inl ⟨ha.compl, hb.compl, (D.compl_inv ⟨a, ha⟩ ⟨b, hb⟩).mpr h⟩)
     · exact Or.inr (Or.inr (D.crossRel_compl_left ha hb hca hbf))
     · exact Or.inr (Or.inr (D.crossRel_symm (D.crossRel_compl_left hb ha hcb haf)))
 
 @[simp, grind =] theorem decompCon_apply (a b : Q) : D.decompCon a b ↔ D.decompRel a b := Iff.rfl
 @[simp] theorem comap_decompCon_regular :
-    D.decompCon.comap (QBEmbedding.regularSubtype Q).toQBHom = D.θ_R := by
+    D.decompCon.comap (QBEmbedding.regularSubtype Q).toQBHom = D.θR := by
   ext rx ry; simp only [QBCon.comap_apply, QBEmbedding.coe_toQBHom,
     QBEmbedding.regularSubtype_apply, decompCon_apply, decompRel_def]
   exact ⟨fun | Or.inl ⟨_, _, h⟩ => h | Or.inr (Or.inl ⟨hi, _, _⟩) => False.elim (hi rx.property)
@@ -1058,7 +1060,7 @@ def decompCon : QBCon Q where
              | Or.inr (Or.inr (Or.inr ⟨hi, _, _, _⟩)) => False.elim (hi rx.property),
          fun h ↦ Or.inl ⟨rx.property, ry.property, h⟩⟩
 theorem decompCon_irreg_iff (a b : IrregularElem Q) :
-    D.decompCon a.val b.val ↔ D.θ_IR.r a b := by
+    D.decompCon a.val b.val ↔ D.θIR.r a b := by
   rw [decompCon_apply, decompRel_def]
   exact ⟨fun | Or.inl ⟨hr, _, _⟩ => False.elim (a.property hr) | Or.inr (Or.inl ⟨_, _, h⟩) => h
              | Or.inr (Or.inr (Or.inl ⟨hr, _, _, _⟩)) => False.elim (a.property hr)
@@ -1069,28 +1071,28 @@ end General
 end CongruenceDecompData
 
 /-- Full-domain congruence decomposition data (`X = Set.univ`), where `f` is defined on all of
-`θ_R.Quotient`. -/
+`θR.Quotient`. -/
 structure FullCongruenceDecompData (Q : Type*) [QuasiBooleanAlgebra Q] where
   /-- Congruence $\theta_{\mathscr{R}(Q)}$ on the regular Boolean subalgebra. -/
-  θ_R : QBCon (RegularSubalgebra Q)
+  θR : QBCon (RegularSubalgebra Q)
   /-- Equivalence relation $\theta_{\mathscr{IR}(Q)}$ on irregular elements. -/
-  θ_IR : Setoid (IrregularElem Q)
+  θIR : Setoid (IrregularElem Q)
   /-- Complement invariance $\theta_{\mathscr{IR}(Q)}^\ast = \theta_{\mathscr{IR}(Q)}$. -/
-  compl_inv : ∀ a b : IrregularElem Q, θ_IR.r a.compl b.compl ↔ θ_IR.r a b
-  /-- Cloud-class inclusion for `θ_IR`. -/
-  cloud_sub : ∀ a b : IrregularElem Q, θ_IR.r a b →
+  compl_inv : ∀ a b : IrregularElem Q, θIR.r a.compl b.compl ↔ θIR.r a b
+  /-- Cloud-class inclusion for `θIR`. -/
+  cloud_sub : ∀ a b : IrregularElem Q, θIR.r a b →
     ∃ k : RegularSubalgebra Q,
-      a.val ∈ cloudUnion (regClassSet θ_R k) ∧ b.val ∈ cloudUnion (regClassSet θ_R k)
+      a.val ∈ cloudUnion (regClassSet θR k) ∧ b.val ∈ cloudUnion (regClassSet θR k)
   /-- Full-domain injective map $f : \mathscr{R}(Q)/\theta_{\mathscr{R}(Q)} \to
   \mathscr{IR}(Q)/\theta_{\mathscr{IR}(Q)}$. -/
-  f : θ_R.Quotient → IrregQuot θ_IR
+  f : θR.Quotient → IrregQuot θIR
   /-- Injectivity of `f`. -/
   hf_inj : Function.Injective f
   /-- Compatibility of `f` with complementation. -/
-  hf_compl : ∀ c : θ_R.Quotient, f cᶜ = irregQuotCompl compl_inv (f c)
+  hf_compl : ∀ c : θR.Quotient, f cᶜ = irregQuotCompl compl_inv (f c)
   /-- Cloud compatibility for `f`. -/
-  hf_cloud : ∀ c : θ_R.Quotient, ∃ (x : RegularSubalgebra Q) (y : IrregularElem Q),
-    θ_R.mkQuot x = c ∧ y.val ∈ cloud x.val ∧ IrregQuot.mk θ_IR y = f c
+  hf_cloud : ∀ c : θR.Quotient, ∃ (x : RegularSubalgebra Q) (y : IrregularElem Q),
+    θR.mkQuot x = c ∧ y.val ∈ cloud x.val ∧ IrregQuot.mk θIR y = f c
 
 namespace FullCongruenceDecompData
 
@@ -1098,8 +1100,8 @@ section Full
 variable {Q : Type*} [QuasiBooleanAlgebra Q] (D : FullCongruenceDecompData Q)
 
 /-- View `D : FullCongruenceDecompData Q` as a `CongruenceDecompData Q` with `X = Set.univ`. -/
-def toCongruenceDecompData : CongruenceDecompData Q where
-  θ_R := D.θ_R; θ_IR := D.θ_IR; compl_inv := D.compl_inv; cloud_sub := D.cloud_sub
+@[expose] def toCongruenceDecompData : CongruenceDecompData Q where
+  θR := D.θR; θIR := D.θIR; compl_inv := D.compl_inv; cloud_sub := D.cloud_sub
   X := Set.univ; hX := by ext; simp
   f c := D.f c.1; hf_inj _ _ h := Subtype.ext (D.hf_inj h)
   hf_compl c := D.hf_compl c.1; hf_cloud c := D.hf_cloud c.1
@@ -1107,7 +1109,7 @@ def toCongruenceDecompData : CongruenceDecompData Q where
 theorem equivalence_decompRel : Equivalence D.toCongruenceDecompData.decompRel :=
   D.toCongruenceDecompData.equivalence_decompRel
 /-- Congruence on `Q` synthesized from `D : FullCongruenceDecompData Q`. -/
-def fullDecompCon : QBCon Q := D.toCongruenceDecompData.decompCon
+@[expose] def fullDecompCon : QBCon Q := D.toCongruenceDecompData.decompCon
 @[simp, grind =] theorem fullDecompCon_apply (a b : Q) :
     D.fullDecompCon a b ↔ D.toCongruenceDecompData.decompRel a b := Iff.rfl
 
@@ -1115,7 +1117,7 @@ end Full
 end FullCongruenceDecompData
 
 /-- Canonical `CongruenceDecompData Q` extracted from an arbitrary congruence `θ : QBCon Q`. -/
-noncomputable def decompDataOfCon {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCon Q) :
+@[expose] noncomputable def decompDataOfCon {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCon Q) :
     CongruenceDecompData Q := by
   classical
   let θ_R : QBCon (RegularSubalgebra Q) := θ.comap (QBEmbedding.regularSubtype Q).toQBHom
@@ -1136,7 +1138,7 @@ noncomputable def decompDataOfCon {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCo
     have hxx : θ c.2.choose.val x.val := (QBCon.mkQuot_eq_iff (θ := θ_R)).mp (hsp.1.trans hxc.symm)
     exact IrregQuot.mk_eq_iff.mpr (θ.trans (θ.symm hsp.2.2) (θ.trans hxx hxy))
   exact
-    { θ_R := θ_R, θ_IR := θ_IR, compl_inv := irregSetoidOfCon_compl_iff θ
+    { θR := θ_R, θIR := θ_IR, compl_inv := irregSetoidOfCon_compl_iff θ
       cloud_sub := fun _ _ hab ↦ exists_mem_cloudUnion_regClassSet_iff.mpr (θ.sup hab hab)
       X := X, hX := hX, f := f
       hf_inj := fun c₁ c₂ h ↦ by
@@ -1153,36 +1155,37 @@ noncomputable def decompDataOfCon {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCo
         exact ⟨c.2.choose, c.2.choose_spec.choose, hsp.1, hsp.2.1, rfl⟩ }
 
 theorem mem_X_decompDataOfCon_iff {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCon Q)
-    (c : (decompDataOfCon θ).θ_R.Quotient) :
+    (c : (decompDataOfCon θ).θR.Quotient) :
     c ∈ (decompDataOfCon θ).X ↔ ∃ (x : RegularSubalgebra Q) (y : IrregularElem Q),
-      (decompDataOfCon θ).θ_R.mkQuot x = c ∧ y.val ∈ cloud x.val ∧ θ x.val y.val := Iff.rfl
+      (decompDataOfCon θ).θR.mkQuot x = c ∧ y.val ∈ cloud x.val ∧ θ x.val y.val :=
+  ⟨fun ⟨x, h⟩ ↦ ⟨x, h⟩, fun ⟨x, h⟩ ↦ ⟨x, h⟩⟩
 
 theorem decompDataOfCon_f_eq {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCon Q)
     (c : (decompDataOfCon θ).X) (x : RegularSubalgebra Q) (y : IrregularElem Q)
-    (hxc : (decompDataOfCon θ).θ_R.mkQuot x = c.1) (hxy : θ x.val y.val) :
-    (decompDataOfCon θ).f c = IrregQuot.mk (decompDataOfCon θ).θ_IR y := by
+    (hxc : (decompDataOfCon θ).θR.mkQuot x = c.1) (hxy : θ x.val y.val) :
+    (decompDataOfCon θ).f c = IrregQuot.mk (decompDataOfCon θ).θIR y := by
   have hsp := c.2.choose_spec.choose_spec
   have hdef : (decompDataOfCon θ).f c =
-      IrregQuot.mk (decompDataOfCon θ).θ_IR c.2.choose_spec.choose := rfl
+      IrregQuot.mk (decompDataOfCon θ).θIR c.2.choose_spec.choose := rfl
   have hxx : θ c.2.choose.val x.val :=
-    (QBCon.mkQuot_eq_iff (θ := (decompDataOfCon θ).θ_R)).mp (hsp.1.trans hxc.symm)
+    (QBCon.mkQuot_eq_iff (θ := (decompDataOfCon θ).θR)).mp (hsp.1.trans hxc.symm)
   exact hdef.trans (IrregQuot.mk_eq_iff.mpr (θ.trans (θ.symm hsp.2.2) (θ.trans hxx hxy)))
 
 private lemma decompDataOfCon_cross_left_iff {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCon Q)
     {a b : Q} (ha : IsRegular a) (hb : IsIrregular b) :
-    (∃ hca : (decompDataOfCon θ).θ_R.mkQuot ⟨a, ha⟩ ∈ (decompDataOfCon θ).X,
-      IrregQuot.mk (decompDataOfCon θ).θ_IR ⟨b, hb⟩ =
-        (decompDataOfCon θ).f ⟨(decompDataOfCon θ).θ_R.mkQuot ⟨a, ha⟩, hca⟩) ↔ θ a b := by
+    (∃ hca : (decompDataOfCon θ).θR.mkQuot ⟨a, ha⟩ ∈ (decompDataOfCon θ).X,
+      IrregQuot.mk (decompDataOfCon θ).θIR ⟨b, hb⟩ =
+        (decompDataOfCon θ).f ⟨(decompDataOfCon θ).θR.mkQuot ⟨a, ha⟩, hca⟩) ↔ θ a b := by
   let D := decompDataOfCon θ
   refine ⟨fun ⟨hca, hbf⟩ ↦ ?_, fun hab ↦ ?_⟩
   · have hsp := hca.choose_spec.choose_spec
-    have hax₀ : θ a hca.choose.val := (QBCon.mkQuot_eq_iff (θ := D.θ_R)).mp hsp.1.symm
+    have hax₀ : θ a hca.choose.val := (QBCon.mkQuot_eq_iff (θ := D.θR)).mp hsp.1.symm
     exact θ.trans hax₀ (θ.trans hsp.2.2 (θ.symm (IrregQuot.mk_eq_iff.mp hbf)))
   · have hab_sup : θ a (b ⊔ b) := ha.sup_eq_self ▸ θ.sup hab hab
-    have hca : D.θ_R.mkQuot ⟨a, ha⟩ ∈ D.X :=
+    have hca : D.θR.mkQuot ⟨a, ha⟩ ∈ D.X :=
       ⟨toRegSup b, ⟨b, hb⟩, QBCon.mkQuot_eq_iff.mpr (θ.symm hab_sup),
         by rw [coe_toRegSup, mem_cloud_iff, sup_idem_of_sup], θ.trans (θ.symm hab_sup) hab⟩
-    exact ⟨hca, (decompDataOfCon_f_eq θ ⟨D.θ_R.mkQuot ⟨a, ha⟩, hca⟩ ⟨a, ha⟩ ⟨b, hb⟩ rfl hab).symm⟩
+    exact ⟨hca, (decompDataOfCon_f_eq θ ⟨D.θR.mkQuot ⟨a, ha⟩, hca⟩ ⟨a, ha⟩ ⟨b, hb⟩ rfl hab).symm⟩
 
 /-- Synthesizing a congruence from `decompDataOfCon θ` recovers `θ` identically. -/
 @[simp] theorem decompCon_decompDataOfCon {Q : Type*} [QuasiBooleanAlgebra Q] (θ : QBCon Q) :
@@ -1212,21 +1215,22 @@ theorem bijective_f_decompDataOfCon_chiCon {Q : Type*} [QuasiBooleanAlgebra Q] :
   refine ⟨D.hf_inj, IrregQuot.ind fun y ↦ ?_⟩
   have hy_chi : chiCon Q (toRegSup y.val).val y.val :=
     chiCon_iff_sup_self.mpr (sup_idem_of_sup y.val y.val)
-  have hc : D.θ_R.mkQuot (toRegSup y.val) ∈ D.X :=
+  have hc : D.θR.mkQuot (toRegSup y.val) ∈ D.X :=
     ⟨toRegSup y.val, y, rfl, by rw [coe_toRegSup, mem_cloud_iff, sup_idem_of_sup], hy_chi⟩
-  exact ⟨⟨D.θ_R.mkQuot (toRegSup y.val), hc⟩,
-    decompDataOfCon_f_eq (chiCon Q) ⟨D.θ_R.mkQuot (toRegSup y.val), hc⟩ (toRegSup y.val) y rfl
+  exact ⟨⟨D.θR.mkQuot (toRegSup y.val), hc⟩,
+    decompDataOfCon_f_eq (chiCon Q) ⟨D.θR.mkQuot (toRegSup y.val), hc⟩ (toRegSup y.val) y rfl
       hy_chi⟩
 
 /-- Construct `FullCongruenceDecompData Q` recovering `chiCon Q` whenever every regular element's
 cloud contains an irregular element. -/
-noncomputable def fullDecompDataOfEveryCloudHasIrregular {Q : Type*} [QuasiBooleanAlgebra Q]
+@[expose] noncomputable def fullDecompDataOfEveryCloudHasIrregular
+    {Q : Type*} [QuasiBooleanAlgebra Q]
     (hirreg : ∀ r : RegularSubalgebra Q, ∃ y : IrregularElem Q, y.val ∈ cloud r.val) :
     FullCongruenceDecompData Q :=
   let D := decompDataOfCon (chiCon Q)
-  have hX_univ : ∀ c : D.θ_R.Quotient, c ∈ D.X := QBCon.Quotient.ind fun r ↦ by
+  have hX_univ : ∀ c : D.θR.Quotient, c ∈ D.X := QBCon.Quotient.ind fun r ↦ by
     rcases hirreg r with ⟨y, hy⟩; exact ⟨r, y, rfl, hy, mem_cloud_iff_chiCon.mp hy⟩
-  { θ_R := D.θ_R, θ_IR := D.θ_IR, compl_inv := D.compl_inv, cloud_sub := D.cloud_sub
+  { θR := D.θR, θIR := D.θIR, compl_inv := D.compl_inv, cloud_sub := D.cloud_sub
     f := fun c ↦ D.f ⟨c, hX_univ c⟩, hf_inj := fun _ _ h ↦ congrArg Subtype.val (D.hf_inj h)
     hf_compl := fun c ↦ D.hf_compl ⟨c, hX_univ c⟩, hf_cloud := fun c ↦ D.hf_cloud ⟨c, hX_univ c⟩ }
 
@@ -1258,7 +1262,7 @@ theorem isIrregular_QB6_iff (x : QB6) : IsIrregular x ↔ x = .a ∨ x = .e ∨ 
   rw [isIrregular_iff, isRegular_iff]; cases x <;> decide
 
 /-- Concrete instantiation of `FullCongruenceDecompData` on `QB4` recovering `chiCon QB4`. -/
-noncomputable def qb4ChiFullDecompData : FullCongruenceDecompData QB4 :=
+@[expose] noncomputable def qb4ChiFullDecompData : FullCongruenceDecompData QB4 :=
   fullDecompDataOfEveryCloudHasIrregular fun ⟨r, hr⟩ ↦ by
     rcases (isRegular_QB4_iff r).mp hr with rfl | rfl
     · exact ⟨⟨.a, qb4_isIrregular_a⟩, mem_cloud_iff.mpr rfl⟩
@@ -1269,7 +1273,7 @@ noncomputable def qb4ChiFullDecompData : FullCongruenceDecompData QB4 :=
   fullDecompCon_fullDecompDataOfEveryCloudHasIrregular _
 
 /-- Concrete instantiation of `FullCongruenceDecompData` on `QB6` recovering `chiCon QB6`. -/
-noncomputable def qb6ChiFullDecompData : FullCongruenceDecompData QB6 :=
+@[expose] noncomputable def qb6ChiFullDecompData : FullCongruenceDecompData QB6 :=
   fullDecompDataOfEveryCloudHasIrregular fun ⟨r, hr⟩ ↦ by
     rcases (isRegular_QB6_iff r).mp hr with rfl | rfl
     · exact ⟨⟨.a, qb6_isIrregular_a⟩, mem_cloud_iff.mpr rfl⟩
@@ -1293,14 +1297,14 @@ theorem tauCon_QB4_iff_pairs (u v : QB4) :
 
 theorem decompDataOfCon_tauCon_QB4_parts (u v : QB4) :
     let D := decompDataOfCon (tauCon QB4)
-    D.θ_R = ⊤ ∧
+    D.θR = ⊤ ∧
       (D.regRel u v ↔ (u = .zero ∧ v = .zero) ∨ (u = .zero ∧ v = .one) ∨
         (u = .one ∧ v = .zero) ∨ (u = .one ∧ v = .one)) ∧
       (D.irregRel u v ↔ (u = .a ∧ v = .a) ∨ (u = .b ∧ v = .b)) ∧ ¬ D.crossRel u v := by
   dsimp only; let D := decompDataOfCon (tauCon QB4)
-  have hθR : D.θ_R = ⊤ := QBCon.ext fun rx ry ↦
+  have hθR : D.θR = ⊤ := QBCon.ext fun rx ry ↦
     ⟨fun _ ↦ trivial, fun _ ↦ tauCon_iff.mpr (Or.inr ⟨rx.property, ry.property⟩)⟩
-  have hX_empty : ∀ c : D.θ_R.Quotient, c ∉ D.X := fun _ ⟨x, y, _, _, hxy⟩ ↦
+  have hX_empty : ∀ c : D.θR.Quotient, c ∉ D.X := fun _ ⟨x, y, _, _, hxy⟩ ↦
     (tauCon_iff.mp hxy).elim (fun heq ↦ y.property (heq ▸ x.property)) (fun h ↦ y.property h.2)
   have hreg : D.regRel u v ↔ IsRegular u ∧ IsRegular v :=
     ⟨fun ⟨hu, hv, _⟩ ↦ ⟨hu, hv⟩, fun ⟨hu, hv⟩ ↦ ⟨hu, hv, tauCon_iff.mpr (Or.inr ⟨hu, hv⟩)⟩⟩
@@ -1317,14 +1321,14 @@ theorem decompDataOfCon_tauCon_QB4_X_eq_empty :
     fun _ ⟨x, y, _, _, hxy⟩ ↦
       (tauCon_iff.mp hxy).elim (fun heq ↦ y.property (heq ▸ x.property)) (fun h ↦ y.property h.2)
   refine ⟨hempty, fun huniv ↦ ?_⟩
-  have hmem : (decompDataOfCon (tauCon QB4)).θ_R.mkQuot ⊥ ∈ (decompDataOfCon (tauCon QB4)).X :=
+  have hmem : (decompDataOfCon (tauCon QB4)).θR.mkQuot ⊥ ∈ (decompDataOfCon (tauCon QB4)).X :=
     huniv ▸ Set.mem_univ _
   rw [hempty] at hmem; exact hmem
 
-/-- Equivalence between `IrregQuot (decompDataOfCon (tauCon QB4)).θ_IR` (`{{a}, {b}}`) and
+/-- Equivalence between `IrregQuot (decompDataOfCon (tauCon QB4)).θIR` (`{{a}, {b}}`) and
 `Bool`. -/
-noncomputable def irregQuotTauQB4EquivBool :
-    IrregQuot (decompDataOfCon (tauCon QB4)).θ_IR ≃ Bool where
+@[expose] noncomputable def irregQuotTauQB4EquivBool :
+    IrregQuot (decompDataOfCon (tauCon QB4)).θIR ≃ Bool where
   toFun := _root_.Quotient.lift (fun x : IrregularElem QB4 ↦ decide (x.val = .b)) fun x y h ↦
     (tauCon_iff.mp h).elim (fun heq ↦ by rw [heq]) (fun hx ↦ False.elim (x.property hx.1))
   invFun b := cond b (IrregQuot.mk _ ⟨.b, qb4_isIrregular_b⟩)
@@ -1333,15 +1337,15 @@ noncomputable def irregQuotTauQB4EquivBool :
     rcases (isIrregular_QB4_iff x).mp hx with rfl | rfl <;> rfl
   right_inv b := by cases b <;> rfl
 
-/-- In the decomposition of `tauCon QB4`, `IrregQuot θ_IR` has size `2` and `f` is injective but not
+/-- In the decomposition of `tauCon QB4`, `IrregQuot θIR` has size `2` and `f` is injective but not
 surjective. -/
 theorem example5_2_remark5_4_f_injective_not_surjective :
     let D := decompDataOfCon (tauCon QB4)
-    Nat.card (IrregQuot D.θ_IR) = 2 ∧ Function.Injective D.f ∧ ¬ Function.Surjective D.f := by
+    Nat.card (IrregQuot D.θIR) = 2 ∧ Function.Injective D.f ∧ ¬ Function.Surjective D.f := by
   dsimp only; let D := decompDataOfCon (tauCon QB4)
   refine ⟨by rw [Nat.card_congr irregQuotTauQB4EquivBool]; simp, D.hf_inj, fun hsurj ↦ ?_⟩
-  rcases hsurj (IrregQuot.mk D.θ_IR ⟨.a, qb4_isIrregular_a⟩) with ⟨c, _⟩
-  exact (decompDataOfCon_tauCon_QB4_X_eq_empty.1 ▸ c.2 : c.1 ∈ (∅ : Set D.θ_R.Quotient))
+  rcases hsurj (IrregQuot.mk D.θIR ⟨.a, qb4_isIrregular_a⟩) with ⟨c, _⟩
+  exact (decompDataOfCon_tauCon_QB4_X_eq_empty.1 ▸ c.2 : c.1 ∈ (∅ : Set D.θR.Quotient))
 
 theorem f3_c_d_properties :
     F3.c ≠ F3.d ∧ (F3.c)ᶜ ≠ F3.c ∧ (F3.d)ᶜ ≠ F3.d ∧ IsIrregular F3.c ∧ IsIrregular F3.d := by
@@ -1362,7 +1366,7 @@ theorem flatPairCon_F3_c_d_eq_flatDecompCon_top :
   cases u <;> cases v <;> decide
 
 /-- The literal 20-pair relation on `QB6` written in the final example of Section 5. -/
-def example5_4_literalRel (u v : QB6) : Prop :=
+@[expose] def example54LiteralRel (u v : QB6) : Prop :=
   (u = .zero ∧ v = .zero) ∨ (u = .zero ∧ v = .one) ∨ (u = .one ∧ v = .zero) ∨
     (u = .one ∧ v = .one) ∨ (u = .a ∧ v = .a) ∨ (u = .e ∧ v = .e) ∨ (u = .f ∧ v = .f) ∨
     (u = .b ∧ v = .b) ∨ (u = .zero ∧ v = .a) ∨ (u = .zero ∧ v = .e) ∨ (u = .a ∧ v = .zero) ∨
@@ -1371,7 +1375,7 @@ def example5_4_literalRel (u v : QB6) : Prop :=
     (u = .b ∧ v = .f)
 
 theorem example5_4_literalRel_def (u v : QB6) :
-    example5_4_literalRel u v =
+    example54LiteralRel u v =
       ((u = .zero ∧ v = .zero) ∨ (u = .zero ∧ v = .one) ∨ (u = .one ∧ v = .zero) ∨
         (u = .one ∧ v = .one) ∨ (u = .a ∧ v = .a) ∨ (u = .e ∧ v = .e) ∨ (u = .f ∧ v = .f) ∨
         (u = .b ∧ v = .b) ∨ (u = .zero ∧ v = .a) ∨ (u = .zero ∧ v = .e) ∨ (u = .a ∧ v = .zero) ∨
@@ -1379,24 +1383,24 @@ theorem example5_4_literalRel_def (u v : QB6) :
         (u = .one ∧ v = .b) ∨ (u = .f ∧ v = .one) ∨ (u = .b ∧ v = .one) ∨ (u = .f ∧ v = .b) ∨
         (u = .b ∧ v = .f)) := rfl
 
-/-- `example5_4_literalRel` is not transitive and hence not an equivalence relation on `QB6`. -/
+/-- `example54LiteralRel` is not transitive and hence not an equivalence relation on `QB6`. -/
 theorem example5_4_literalRel_not_equivalence :
-    example5_4_literalRel .a .zero ∧ example5_4_literalRel .zero .one ∧
-      ¬ example5_4_literalRel .a .one ∧ ¬ Equivalence example5_4_literalRel := by
-  have ha0 : example5_4_literalRel .a .zero := by rw [example5_4_literalRel_def]; decide
-  have h01 : example5_4_literalRel .zero .one := by rw [example5_4_literalRel_def]; decide
-  have hnot_a1 : ¬ example5_4_literalRel .a .one := by rw [example5_4_literalRel_def]; decide
+    example54LiteralRel .a .zero ∧ example54LiteralRel .zero .one ∧
+      ¬ example54LiteralRel .a .one ∧ ¬ Equivalence example54LiteralRel := by
+  have ha0 : example54LiteralRel .a .zero := by rw [example5_4_literalRel_def]; decide
+  have h01 : example54LiteralRel .zero .one := by rw [example5_4_literalRel_def]; decide
+  have hnot_a1 : ¬ example54LiteralRel .a .one := by rw [example5_4_literalRel_def]; decide
   exact ⟨ha0, h01, hnot_a1, fun heqv ↦ hnot_a1 (heqv.trans ha0 h01)⟩
 
-/-- Removing `(0, 1)` and `(1, 0)` from `example5_4_literalRel` yields `chiCon QB6`. -/
+/-- Removing `(0, 1)` and `(1, 0)` from `example54LiteralRel` yields `chiCon QB6`. -/
 theorem chiCon_QB6_iff_repaired_pairs (u v : QB6) :
     chiCon QB6 u v ↔
-      example5_4_literalRel u v ∧ ¬ (u = .zero ∧ v = .one) ∧ ¬ (u = .one ∧ v = .zero) := by
+      example54LiteralRel u v ∧ ¬ (u = .zero ∧ v = .one) ∧ ¬ (u = .one ∧ v = .zero) := by
   rw [chiCon_iff_sup_self, example5_4_literalRel_def]; cases u <;> cases v <;> decide
 
 theorem decompDataOfCon_chiCon_QB6_parts (u v : QB6) :
     let D := decompDataOfCon (chiCon QB6)
-    D.θ_R = ⊥ ∧ (D.regRel u v ↔ (u = .zero ∧ v = .zero) ∨ (u = .one ∧ v = .one)) ∧
+    D.θR = ⊥ ∧ (D.regRel u v ↔ (u = .zero ∧ v = .zero) ∨ (u = .one ∧ v = .one)) ∧
       (D.irregRel u v ↔
         (u = .a ∧ v = .a) ∨ (u = .e ∧ v = .e) ∨ (u = .f ∧ v = .f) ∨ (u = .b ∧ v = .b) ∨
           (u = .a ∧ v = .e) ∨ (u = .e ∧ v = .a) ∨ (u = .f ∧ v = .b) ∨ (u = .b ∧ v = .f)) ∧
@@ -1405,7 +1409,7 @@ theorem decompDataOfCon_chiCon_QB6_parts (u v : QB6) :
           (u = .e ∧ v = .zero) ∨ (u = .one ∧ v = .f) ∨ (u = .one ∧ v = .b) ∨
           (u = .f ∧ v = .one) ∨ (u = .b ∧ v = .one)) := by
   dsimp only; let D := decompDataOfCon (chiCon QB6)
-  have hθR : D.θ_R = ⊥ := by
+  have hθR : D.θR = ⊥ := by
     ext rx ry; change chiCon QB6 rx.val ry.val ↔ rx = ry
     rw [chiCon_iff_sup_self, rx.property.sup_eq_self, ry.property.sup_eq_self,
       RegularSubalgebra.coe_inj]
@@ -1445,9 +1449,9 @@ theorem decompDataOfCon_chiCon_QB6_X_eq_univ :
   · exact ⟨⟨.one, isRegular_top⟩, ⟨.f, qb6_isIrregular_f⟩, rfl,
       mem_cloud_iff.mpr rfl, chiCon_iff_sup_self.mpr rfl⟩
 
-/-- Equivalence between `IrregQuot (decompDataOfCon (chiCon QB6)).θ_IR` and `Bool`. -/
-noncomputable def irregQuotChiQB6EquivBool :
-    IrregQuot (decompDataOfCon (chiCon QB6)).θ_IR ≃ Bool where
+/-- Equivalence between `IrregQuot (decompDataOfCon (chiCon QB6)).θIR` and `Bool`. -/
+@[expose] noncomputable def irregQuotChiQB6EquivBool :
+    IrregQuot (decompDataOfCon (chiCon QB6)).θIR ≃ Bool where
   toFun := _root_.Quotient.lift
     (fun x : IrregularElem QB6 ↦ decide (x.val ⊔ x.val = .one)) fun _ _ h ↦ by
       rw [chiCon_iff_sup_self.mp h]
@@ -1458,28 +1462,28 @@ noncomputable def irregQuotChiQB6EquivBool :
       exact IrregQuot.mk_eq_iff.mpr (chiCon_iff_sup_self.mpr rfl)
   right_inv b := by cases b <;> rfl
 
-/-- Equivalence between `(decompDataOfCon (chiCon QB6)).θ_R.Quotient` and `Bool`. -/
-noncomputable def regQuotChiQB6EquivBool :
-    (decompDataOfCon (chiCon QB6)).θ_R.Quotient ≃ Bool where
+/-- Equivalence between `(decompDataOfCon (chiCon QB6)).θR.Quotient` and `Bool`. -/
+@[expose] noncomputable def regQuotChiQB6EquivBool :
+    (decompDataOfCon (chiCon QB6)).θR.Quotient ≃ Bool where
   toFun := _root_.Quotient.lift
     (fun r : RegularSubalgebra QB6 ↦ decide (r.val = .one)) fun r₁ r₂ h ↦ by
       rw [r₁.property.sup_eq_self.symm.trans
         ((chiCon_iff_sup_self.mp h).trans r₂.property.sup_eq_self)]
-  invFun b := cond b ((decompDataOfCon (chiCon QB6)).θ_R.mkQuot ⊤)
-    ((decompDataOfCon (chiCon QB6)).θ_R.mkQuot ⊥)
+  invFun b := cond b ((decompDataOfCon (chiCon QB6)).θR.mkQuot ⊤)
+    ((decompDataOfCon (chiCon QB6)).θR.mkQuot ⊥)
   left_inv := QBCon.Quotient.ind fun ⟨r, hr⟩ ↦ by
     rcases (isRegular_QB6_iff r).mp hr with rfl | rfl <;> rfl
   right_inv b := by cases b <;> rfl
 
-/-- In the repaired six-element example (`chiCon QB6`), `X = Set.univ` and `IrregQuot θ_IR` both
+/-- In the repaired six-element example (`chiCon QB6`), `X = Set.univ` and `IrregQuot θIR` both
 have size `2`, and `f` is bijective. -/
 theorem remark5_5_bijective_f :
     let D := decompDataOfCon (chiCon QB6)
-    D.X = Set.univ ∧ Nat.card D.X = 2 ∧ Nat.card (IrregQuot D.θ_IR) = 2 ∧
+    D.X = Set.univ ∧ Nat.card D.X = 2 ∧ Nat.card (IrregQuot D.θIR) = 2 ∧
       Function.Bijective D.f := by
   dsimp only; let D := decompDataOfCon (chiCon QB6)
   have hX : D.X = Set.univ := decompDataOfCon_chiCon_QB6_X_eq_univ
-  let eqvX : D.X ≃ D.θ_R.Quotient :=
+  let eqvX : D.X ≃ D.θR.Quotient :=
     ⟨Subtype.val, fun q ↦ ⟨q, hX.symm ▸ Set.mem_univ q⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
   exact ⟨hX, by rw [Nat.card_congr (eqvX.trans regQuotChiQB6EquivBool)]; simp,
     by rw [Nat.card_congr irregQuotChiQB6EquivBool]; simp, bijective_f_decompDataOfCon_chiCon⟩

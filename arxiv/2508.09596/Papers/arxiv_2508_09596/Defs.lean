@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renjie Ding, Dongling Wang, "Random Greedy
-   Fast Block Kaczmarz Method for Solving Large-Scale Nonlinear Systems", arXiv:2508.09596,
+   Fast Block Kaczmarz Method for Solving Large-Scale Nonlinear Systems", arXiv:2508.09596 (v1),
    https://arxiv.org/abs/2508.09596. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,35 +24,35 @@ Solving Large-Scale Nonlinear Systems"* (`arXiv:2508.09596v1`, `AML25.tex`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.09596».subvector`, `Papers.«arxiv-2508.09596».rowSubmatrix`:
+* `Papers.arxiv_2508_09596.subvector`, `Papers.arxiv_2508_09596.rowSubmatrix`:
   coordinate subvector $x_J \in \mathbb{R}^{|J|}$ and row submatrix
   $A_J \in \mathbb{R}^{|J| \times n}$ indexed by $J \subseteq [m]$.
-* `Papers.«arxiv-2508.09596».sigmaMax`, `Papers.«arxiv-2508.09596».sigmaMin`,
-  `Papers.«arxiv-2508.09596».matrixCondNum`: largest singular value $\sigma_{\max}(A)$, smallest
+* `Papers.arxiv_2508_09596.sigmaMax`, `Papers.arxiv_2508_09596.sigmaMin`,
+  `Papers.arxiv_2508_09596.matrixCondNum`: largest singular value $\sigma_{\max}(A)$, smallest
   nonzero singular value $\sigma_{\min}(A)$, and spectral condition number
   $\kappa(A) = \sigma_{\max}(A) / \sigma_{\min}(A)$, together with upper and lower Euclidean stretch
   inequalities (`norm_toEuclideanLin_le_sigmaMax`,
   `sigmaMin_mul_norm_le_norm_toEuclideanLin_of_mem_orthKer`,
   `sigmaMin_mul_norm_le_norm_toEuclideanLin_of_rank_eq`).
-* `Papers.«arxiv-2508.09596».sampleSpace`, `Papers.«arxiv-2508.09596».greedyBlock`,
-  `Papers.«arxiv-2508.09596».greedyRealizations`,
-  `Papers.«arxiv-2508.09596».stochasticGreedyCondNum`:
+* `Papers.arxiv_2508_09596.sampleSpace`, `Papers.arxiv_2508_09596.greedyBlock`,
+  `Papers.arxiv_2508_09596.greedyRealizations`,
+  `Papers.arxiv_2508_09596.stochasticGreedyCondNum`:
   uniform random sample space $\Omega^\alpha = \{J \subseteq [m] \mid |J| = \alpha\}$,
   deterministic greedy block selector $\mathcal{I}_k(J_k)$ picking the $\beta$ largest residual
   entries from $J_k$, realization family $\mathcal{I}^{\alpha, \beta}$, and the stochastic greedy
   condition number
   $\kappa_{\alpha, \beta}(A) = \max_{I \in \mathcal{I}^{\alpha, \beta}} \kappa(A_I)$.
-* `Papers.«arxiv-2508.09596».mul_norm_subvector_greedyBlock_sq_ge`,
-  `Papers.«arxiv-2508.09596».sum_sampleSpace_norm_subvector_sq`,
-  `Papers.«arxiv-2508.09596».expectation_norm_subvector_greedyBlock_sq_ge`:
+* `Papers.arxiv_2508_09596.mul_norm_subvector_greedyBlock_sq_ge`,
+  `Papers.arxiv_2508_09596.sum_sampleSpace_norm_subvector_sq`,
+  `Papers.arxiv_2508_09596.expectation_norm_subvector_greedyBlock_sq_ge`:
   greedy block energy dominance
   $\|r_{\mathcal{I}_k(J_k)}\|_2^2 \ge \frac{\beta}{\alpha} \|r_{J_k}\|_2^2$,
   combinatorial double-counting identity over $\Omega^\alpha$, and expected squared residual bound
   $\frac{1}{\binom{m}{\alpha}} \sum_{J \in \Omega^\alpha} \|r_{\mathcal{I}_k(J)}\|_2^2 \ge
   \frac{\beta}{m} \|r\|_2^2$.
-* `Papers.«arxiv-2508.09596».jacobianMatrix`, `Papers.«arxiv-2508.09596».blockJacobian`,
-  `Papers.«arxiv-2508.09596».weightedLinearResidual`, `Papers.«arxiv-2508.09596».rgfbkStep`,
-  `Papers.«arxiv-2508.09596».rgfbkResidualStep`, `Papers.«arxiv-2508.09596».sketchVector`:
+* `Papers.arxiv_2508_09596.jacobianMatrix`, `Papers.arxiv_2508_09596.blockJacobian`,
+  `Papers.arxiv_2508_09596.weightedLinearResidual`, `Papers.arxiv_2508_09596.rgfbkStep`,
+  `Papers.arxiv_2508_09596.rgfbkResidualStep`, `Papers.arxiv_2508_09596.sketchVector`:
   Jacobian matrix $F'(x)$, row-block Jacobian $F'_I(x)$, weighted linear residual objective,
   pseudoinverse-free RGFBK update step, minimum-norm characterization at $\gamma = 1$, and
   sketched Newton equivalence.
@@ -60,15 +60,15 @@ Solving Large-Scale Nonlinear Systems"* (`arXiv:2508.09596v1`, `AML25.tex`).
 ## Source correspondence
 
 * `AML25.tex`, Section 1 (Lines 71–101):
-  - Eq. `\label{eq:problem}` (Line 72) and Notation (Lines 96–101) -> `subvector`, `rowSubmatrix`,
+  - Eq. (1) (Line 72) and Notation (Lines 96–101) -> `subvector`, `rowSubmatrix`,
     `sigmaMax`, `sigmaMin`, `matrixCondNum`
-  - Eq. `\label{sgc}` (Line 99) -> `stochasticGreedyCondNum`
+  - Eq. (5) (Line 99) -> `stochasticGreedyCondNum`
 * `AML25.tex`, Section 2 (Lines 103–156):
   - Random greedy block rule (Lines 108–112) -> `sampleSpace`, `greedyBlock`, `greedyRealizations`
-  - Eq. `\label{eq:weighted linear res}` (Line 118) -> `weightedLinearResidual`,
+  - Eq. (6) (Line 118) -> `weightedLinearResidual`,
     `weightedLinearResidual_rgfbkStep_one`,
     `norm_rgfbkStep_one_sub_le_of_weightedLinearResidual_zero`
-  - Eq. `\label{eq:update}` (Line 125) and Algorithm `\label{alg:RGFBK}` (Lines 130–147) ->
+  - Eq. (7) (Line 125) and Algorithm 1 (Lines 130–147) ->
     `rgfbkStep`, `rgfbkResidualStep`
   - Sketching Newton interpretation (Lines 150–155) -> `sketchVector`,
     `rgfbkResidualStep_eq_sketched_step`
@@ -97,6 +97,7 @@ variable {m n : ℕ}
 
 /-- The subvector $x_J \in \mathbb{R}^{|J|}$ (`EuclideanSpace ℝ J`) of $x \in \mathbb{R}^m$
 restricted to an index subset $J \subseteq [m]$. -/
+@[nolint defsWithUnderscore]
 def subvector (x : EuclideanSpace ℝ (Fin m)) (J : Finset (Fin m)) : EuclideanSpace ℝ J :=
   WithLp.toLp 2 (fun i : J ↦ x i.1)
 
@@ -145,6 +146,7 @@ theorem norm_subvector_sq_le (x : EuclideanSpace ℝ (Fin m)) (J : Finset (Fin m
 
 /-- The row submatrix $A_J \in \mathbb{R}^{|J| \times n}$ of $A \in \mathbb{R}^{m \times n}$
 indexed by rows in $J \subseteq [m]$. -/
+@[nolint defsWithUnderscore]
 def rowSubmatrix (A : Matrix (Fin m) (Fin n) ℝ) (J : Finset (Fin m)) : Matrix J (Fin n) ℝ :=
   A.submatrix Subtype.val id
 
@@ -175,6 +177,7 @@ variable {I : Type*} [Fintype I] {n : ℕ}
 
 /-- The maximum singular value $\sigma_{\max}(A)$ of a real matrix $A$, defined as its Euclidean
 spectral norm `Matrix.spectralNorm A` (which equals `A.singularValue 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sigmaMax (A : Matrix I (Fin n) ℝ) : ℝ :=
   Matrix.spectralNorm A
 
@@ -224,6 +227,7 @@ theorem norm_transpose_toEuclideanLin_sq_le_sigmaMax_sq (A : Matrix I (Fin n) �
 
 /-- The smallest nonzero singular value $\sigma_{\min}(A) = \sigma_{\mathrm{rank}(A) - 1}(A)$ of
 $A$ (`AML25.tex` Line 96). -/
+@[nolint defsWithUnderscore]
 noncomputable def sigmaMin (A : Matrix I (Fin n) ℝ) : ℝ :=
   A.singularValue (A.rank - 1)
 
@@ -298,6 +302,7 @@ theorem sigmaMin_sq_mul_norm_sq_le_of_rank_eq
 
 /-- The condition number $\kappa(A) = \sigma_{\max}(A) / \sigma_{\min}(A)$ of a real matrix $A$
 (`AML25.tex` Line 99). -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixCondNum (A : Matrix I (Fin n) ℝ) : ℝ :=
   sigmaMax A / sigmaMin A
 
@@ -323,6 +328,7 @@ variable {m n : ℕ}
 
 /-- The sample space $\Omega^\alpha = \{J \subseteq [m] \mid |J| = \alpha\}$ of uniform random
 subsets of $[m]$ of cardinality $\alpha$ (`AML25.tex` Line 108). -/
+@[nolint defsWithUnderscore]
 def sampleSpace (m α : ℕ) : Finset (Finset (Fin m)) :=
   Finset.powersetCard α (Finset.univ : Finset (Fin m))
 
@@ -347,6 +353,7 @@ theorem sampleSpace_nonempty {α : ℕ} (hα : α ≤ m) :
 
 /-- Deterministic total order on `Fin m` sorting indices in descending order of residual magnitude
 $|r_i|$, breaking ties by the canonical order on `Fin m`. -/
+@[nolint defsWithUnderscore]
 def residualDescLE (r : EuclideanSpace ℝ (Fin m)) (i j : Fin m) : Prop :=
   |r j| < |r i| ∨ (|r j| = |r i| ∧ i ≤ j)
 
@@ -354,12 +361,14 @@ def residualDescLE (r : EuclideanSpace ℝ (Fin m)) (i j : Fin m) : Prop :=
 theorem residualDescLE_def (r : EuclideanSpace ℝ (Fin m)) (i j : Fin m) :
     residualDescLE r i j ↔ |r j| < |r i| ∨ (|r j| = |r i| ∧ i ≤ j) := by rfl
 
-noncomputable instance instDecidableRelResidualDescLE (r : EuclideanSpace ℝ (Fin m)) :
+/-- Decidable relation instance for `residualDescLE`. -/
+@[nolint defsWithUnderscore]
+noncomputable scoped instance instDecidableRelResidualDescLE (r : EuclideanSpace ℝ (Fin m)) :
     DecidableRel (residualDescLE r) := by
   classical
   exact fun i j ↦ inferInstanceAs (Decidable (|r j| < |r i| ∨ (|r j| = |r i| ∧ i ≤ j)))
 
-instance instIsTransResidualDescLE (r : EuclideanSpace ℝ (Fin m)) :
+scoped instance instIsTransResidualDescLE (r : EuclideanSpace ℝ (Fin m)) :
     IsTrans (Fin m) (residualDescLE r) where
   trans a b c hab hbc := by
     rcases hab with hab | ⟨hab1, hab2⟩ <;> rcases hbc with hbc | ⟨hbc1, hbc2⟩
@@ -368,7 +377,7 @@ instance instIsTransResidualDescLE (r : EuclideanSpace ℝ (Fin m)) :
     · exact Or.inl (hab1 ▸ hbc)
     · exact Or.inr ⟨hbc1.trans hab1, le_trans hab2 hbc2⟩
 
-instance instAntisymmResidualDescLE (r : EuclideanSpace ℝ (Fin m)) :
+scoped instance instAntisymmResidualDescLE (r : EuclideanSpace ℝ (Fin m)) :
     Std.Antisymm (residualDescLE r) where
   antisymm a b hab hba := by
     rcases hab with hab | ⟨hab1, hab2⟩ <;> rcases hba with hba | ⟨hba1, hba2⟩
@@ -377,7 +386,7 @@ instance instAntisymmResidualDescLE (r : EuclideanSpace ℝ (Fin m)) :
     · exact False.elim (ne_of_lt hba hab1.symm)
     · exact le_antisymm hab2 hba2
 
-instance instTotalResidualDescLE (r : EuclideanSpace ℝ (Fin m)) :
+scoped instance instTotalResidualDescLE (r : EuclideanSpace ℝ (Fin m)) :
     Std.Total (residualDescLE r) where
   total a b := by
     rcases lt_trichotomy |r b| |r a| with hlt | heq | hgt
@@ -395,6 +404,7 @@ theorem abs_le_of_residualDescLE {r : EuclideanSpace ℝ (Fin m)} {i j : Fin m}
 
 /-- The deterministic greedy block $\mathcal{I}_k(J_k) \subseteq J_k$ selecting the $\beta$
 indices of $J_k$ with the largest residual magnitudes $|r_i|$ (`AML25.tex` Line 108). -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyBlock (r : EuclideanSpace ℝ (Fin m)) (β : ℕ) (J : Finset (Fin m)) :
     Finset (Fin m) :=
   ((J.sort (residualDescLE r)).take β).toFinset
@@ -558,6 +568,7 @@ theorem expectation_norm_subvector_greedyBlock_sq_ge (r : EuclideanSpace ℝ (Fi
 
 /-- The family $\mathcal{I}^{\alpha, \beta} = \{\mathcal{I}_k(J_k) \mid J_k \in \Omega^\alpha\}$
 of all realizations of the random greedy index block (`AML25.tex` Line 110). -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyRealizations (r : EuclideanSpace ℝ (Fin m)) (α β : ℕ) :
     Finset (Finset (Fin m)) :=
   (sampleSpace m α).image (greedyBlock r β)
@@ -577,7 +588,8 @@ theorem greedyRealizations_nonempty (r : EuclideanSpace ℝ (Fin m)) {α β : �
 
 /-- The **stochastic greedy condition number**
 $\kappa_{\alpha, \beta}(A) := \max_{I \in \mathcal{I}^{\alpha, \beta}} \kappa(A_I)$
-(`AML25.tex` Line 99, Eq. `\label{sgc}`). -/
+(`AML25.tex` Line 99, Eq. (5)). -/
+@[nolint defsWithUnderscore]
 noncomputable def stochasticGreedyCondNum (A : Matrix (Fin m) (Fin n) ℝ)
     (r : EuclideanSpace ℝ (Fin m)) (α β : ℕ) : ℝ :=
   if h : (greedyRealizations r α β).Nonempty then
@@ -621,6 +633,7 @@ variable {m n : ℕ}
 /-- The Jacobian matrix $F'(x) \in \mathbb{R}^{m \times n}$ of a mapping
 $F : \mathbb{R}^n \to \mathbb{R}^m$ at $x \in \mathbb{R}^n$, defined as the matrix representation
 of the Fréchet derivative `fderiv ℝ F x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacobianMatrix
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin m) (Fin n) ℝ :=
@@ -641,6 +654,7 @@ theorem jacobianMatrix_toEuclideanLin
 
 /-- The $i$-th row vector $F'_i(x)^T = \nabla F_i(x) \in \mathbb{R}^n$ of the Jacobian matrix
 $F'(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacobianRow
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) (i : Fin m) : EuclideanSpace ℝ (Fin n) :=
@@ -666,6 +680,7 @@ theorem inner_jacobianRow_eq_fderiv_apply
 
 /-- The row-block Jacobian submatrix $F'_I(x) \in \mathbb{R}^{|I| \times n}$ indexed by
 $I \subseteq [m]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockJacobian
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) (I : Finset (Fin m)) : Matrix I (Fin n) ℝ :=
@@ -699,7 +714,8 @@ theorem inner_blockJacobian_transpose_left
 /-- The weighted linear residual objective function
 $\|\omega^T (F_I(x_k) + F'_I(x_k)(y - x_k))\|_2^2 =
 \langle \omega, F_I(x_k) + F'_I(x_k)(y - x_k) \rangle^2$ (`AML25.tex` Line 118,
-Eq. `\label{eq:weighted linear res}`). -/
+Eq. (6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedLinearResidual
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) (I : Finset (Fin m))
@@ -725,6 +741,7 @@ theorem weightedLinearResidual_nonneg
 $\omega_k \in \mathbb{R}^{|I|}$ and relaxation parameter $\gamma$:
 $x_{k+1} = x_k - \gamma \frac{\omega_k^T F_I(x_k)}{\|F'_I(x_k)^T \omega_k\|_2^2}
 F'_I(x_k)^T \omega_k$ (`AML25.tex` Line 125 / Line 203). -/
+@[nolint defsWithUnderscore]
 noncomputable def rgfbkStep
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (γ : ℝ) (x : EuclideanSpace ℝ (Fin n)) (I : Finset (Fin m))
@@ -742,7 +759,7 @@ theorem rgfbkStep_def
         (blockJacobian F x I)ᵀ.toEuclideanLin ω := by rfl
 
 /-- When the unrelaxed parameter $\gamma = 1$ is chosen and $F'_I(x)^T \omega \ne 0$, the update
-`rgfbkStep F 1 x I ω` achieves zero weighted linear residual in Eq. `\label{eq:weighted linear res}`
+`rgfbkStep F 1 x I ω` achieves zero weighted linear residual in Eq. (6)
 (`AML25.tex` Lines 118–125). -/
 theorem weightedLinearResidual_rgfbkStep_one
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -782,6 +799,7 @@ theorem norm_rgfbkStep_one_sub_le_of_weightedLinearResidual_zero
 
 /-- The residual-weighted RGFBK update step choosing $\omega_k = F_{\mathcal{I}_k}(x_k)$
 (`AML25.tex` Lines 122, 140, 194, 229). -/
+@[nolint defsWithUnderscore]
 noncomputable def rgfbkResidualStep
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (γ : ℝ) (x : EuclideanSpace ℝ (Fin n)) (I : Finset (Fin m)) :
@@ -808,6 +826,7 @@ theorem rgfbkResidualStep_eq
 
 /-- The sketching vector $S_k \in \mathbb{R}^m$ with components $S_k^{(i)} = F_i(x_k)$ for
 $i \in \mathcal{I}_k$ and $0$ otherwise (`AML25.tex` Lines 150–154). -/
+@[nolint defsWithUnderscore]
 def sketchVector (r : EuclideanSpace ℝ (Fin m)) (I : Finset (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun i : Fin m ↦ if i ∈ I then r i else 0)

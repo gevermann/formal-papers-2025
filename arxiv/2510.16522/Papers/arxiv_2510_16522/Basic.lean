@@ -93,7 +93,7 @@ namespace Papers.arxiv_2510_16522
 section DensityAndSumsets
 
 /-- The density `|A| / n` of a finite subset `A ⊆ ZMod n`. -/
-@[expose] noncomputable def density {n : ℕ} (A : Finset (ZMod n)) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def density {n : ℕ} (A : Finset (ZMod n)) : ℝ :=
   (#A : ℝ) / n
 
 /-- Definitional unfolding of `density`. -/
@@ -132,7 +132,8 @@ theorem density_smul_unit {n : ℕ} (u : (ZMod n)ˣ) (A : Finset (ZMod n)) :
   rw [Finset.card_image_of_injective A hinj]
 
 /-- The Kravitz sumset `A + A - 2 • A` of a finite subset `A ⊆ ZMod n`. -/
-@[expose] def kravitzSumset {n : ℕ} (A : Finset (ZMod n)) : Finset (ZMod n) :=
+@[expose, nolint defsWithUnderscore]
+def kravitzSumset {n : ℕ} (A : Finset (ZMod n)) : Finset (ZMod n) :=
   A + A - (2 : ZMod n) • A
 
 /-- Definitional unfolding of `kravitzSumset`. -/
@@ -245,7 +246,8 @@ theorem kravitzSumset_eq_univ_of_forall_card_mem {p : ℕ} [NeZero p] (hp : p.Pr
     simpa [cu] using hunit
 
 /-- General sum of dilates `∑ i, (lam i : ZMod n) • A` in `ZMod n`. -/
-@[expose] def linearCombSumset {n k : ℕ} (lam : Fin k → ℤ) (A : Finset (ZMod n)) :
+@[expose, nolint defsWithUnderscore]
+def linearCombSumset {n k : ℕ} (lam : Fin k → ℤ) (A : Finset (ZMod n)) :
     Finset (ZMod n) :=
   ∑ i : Fin k, (lam i : ZMod n) • A
 
@@ -295,11 +297,11 @@ end DensityAndSumsets
 
 section PontiverosAndSixCoeff
 
-/-- **Pontiveros's conjecture** (`\label{j:pont}`, Conjecture 1.3 of Pontiveros 2013):
+/-- **Pontiveros's conjecture** (Conjecture 1, `main.tex:169`; Conjecture 1.3 of Pontiveros 2013):
 for any `k ≥ 1`, nonzero integers `λ₁, …, λ_k`, and `ε > 0`, there exists `δ > 0` such that
 every sufficiently large prime `p` admits a subset `A ⊆ ZMod p` with `|A| > (1/k - ε) p` and
 `|λ₁ A + … + λ_k A| ≤ (1 - δ) p`. -/
-@[expose] def PontiverosConjecture : Prop :=
+@[expose, nolint defsWithUnderscore] def PontiverosConjecture : Prop :=
   ∀ (k : ℕ), 0 < k → ∀ (lam : Fin k → ℤ), (∀ i, lam i ≠ 0) →
     ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∃ P : ℕ, ∀ p : ℕ, p.Prime → P ≤ p →
       ∃ A : Finset (ZMod p),
@@ -536,7 +538,8 @@ section ExtremalBounds
 
 /-- The maximal cardinality `M_{a,b,c}(n)` of a subset `A ⊆ ZMod n` (`n ≥ 1`) such that
 `a A + b A - c A ≠ ZMod n`. -/
-@[expose] noncomputable def maxAvoidCard (a b c : ℤ) (n : ℕ) [NeZero n] : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def maxAvoidCard (a b c : ℤ) (n : ℕ) [NeZero n] : ℕ :=
   sSup { k : ℕ | ∃ A : Finset (ZMod n), #A = k ∧
     (a : ZMod n) • A + (b : ZMod n) • A - (c : ZMod n) • A ≠ Finset.univ }
 
@@ -589,7 +592,7 @@ theorem card_le_maxAvoidCard_kravitz {n : ℕ} [NeZero n] {A : Finset (ZMod n)}
 
 /-- Totalized extremal cardinality `M_{a,b,c}(n)` for integer coefficients, returning `0` at
 `n = 0`. -/
-@[expose] noncomputable def maxAvoidCardInt (a b c : ℤ) (n : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def maxAvoidCardInt (a b c : ℤ) (n : ℕ) : ℕ :=
   if h : n = 0 then 0 else
     let _ : NeZero n := ⟨h⟩
     maxAvoidCard a b c n
@@ -613,7 +616,7 @@ theorem maxAvoidCardInt_eq (a b c : ℤ) (n : ℕ) [NeZero n] :
   simp [maxAvoidCardInt_def, NeZero.ne n]
 
 /-- The filter of primes tending to infinity. -/
-@[expose] def primeFilter : Filter ℕ :=
+@[expose, nolint defsWithUnderscore] def primeFilter : Filter ℕ :=
   Filter.atTop ⊓ Filter.principal { p : ℕ | p.Prime }
 
 /-- Definitional unfolding of `primeFilter`. -/
@@ -630,7 +633,7 @@ instance instNeBotPrimeFilter : primeFilter.NeBot := by
   exact ⟨p, hN p hpN, hp⟩
 
 /-- The asymptotic extremal density `m_{a,b,c} = limsup_{p → ∞} M_{a,b,c}(p) / p` over primes. -/
-@[expose] noncomputable def asymptoticAvoidDensity (a b c : ℤ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def asymptoticAvoidDensity (a b c : ℤ) : ℝ :=
   Filter.limsup (fun p : ℕ ↦ (maxAvoidCardInt a b c p : ℝ) / p) primeFilter
 
 /-- Definitional unfolding of `asymptoticAvoidDensity`. -/
@@ -668,7 +671,7 @@ theorem asymptoticAvoidDensity_le {a b c : ℤ} {c₀ : ℝ}
   Filter.limsup_le_of_le (avoidDensity_bddBelow a b c) h
 
 /-- The conjectured extremal subset `{1, …, ⌊(p + 1) / 4⌋} ⊆ ZMod p`. -/
-@[expose] def extremalLowerSet (p : ℕ) : Finset (ZMod p) :=
+@[expose, nolint defsWithUnderscore] def extremalLowerSet (p : ℕ) : Finset (ZMod p) :=
   (Finset.Icc 1 ((p + 1) / 4)).image ((↑) : ℕ → ZMod p)
 
 /-- Definitional unfolding of `extremalLowerSet`. -/
@@ -769,7 +772,7 @@ theorem quarter_le_asymptoticAvoidDensity :
 /-- Conjecture (`main.tex:217`): for every odd prime `p > 2`, `M_{1,1,2}(p) = ⌊(p + 1) / 4⌋`.
 (The prose writes "for all values of `p`", omitting `2 < p`; see `erratum_sharp_conjecture_p_two`
 and `README.md#formalization-notes`.) -/
-@[expose] def extremalLowerSetSharpConjecture : Prop :=
+@[expose, nolint defsWithUnderscore] def extremalLowerSetSharpConjecture : Prop :=
   ∀ p : ℕ, p.Prime → 2 < p → maxAvoidCardInt 1 1 2 p = (p + 1) / 4
 
 /-- Definitional unfolding of `extremalLowerSetSharpConjecture`. -/

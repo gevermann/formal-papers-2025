@@ -55,18 +55,15 @@ source paper.
 
 ## Source correspondence
 
-* `tex/main.tex` (`\label{thm:variance}` (a)) and `tex/appendix.tex`
-  (`\label{thm:variance-appendix}` (a)):
+* `tex/main.tex` (Theorem 3.1(a)) and `tex/appendix.tex` (Theorem C.1(a)):
   `estimatorVarianceENNReal_estimatorP1_eq_top_of_ne_zero`,
   `estimatorVarianceENNReal_rawEstimatorP1_eq_top_of_ne_zero`,
   `not_memLp_two_estimatorP1_of_ne_zero`, `lemma_variance_p1_repaired`, `thm_variance_p1`,
   `counterexample_lemma_variance_p1`.
-* `tex/main.tex` (`\label{thm:variance}` (b)) and `tex/appendix.tex`
-  (`\label{thm:variance-appendix}` (c)):
+* `tex/main.tex` (Theorem 3.1(b)) and `tex/appendix.tex` (Theorem C.1(c)):
   `memLp_two_estimatorP3`, `integral_joint_estimatorP3`, `lemma_variance_p3_repaired`,
   `thm_variance_p3_repaired`, `counterexample_lemma_variance_p3`.
-* `tex/main.tex` (`\label{thm:variance}` (b)) and `tex/appendix.tex`
-  (`\label{thm:variance-appendix}` (b)):
+* `tex/main.tex` (Theorem 3.1(b)) and `tex/appendix.tex` (Theorem C.1(b)):
   `estimatorVarianceENNReal_estimatorP2_eq_top_of_grad_ne_zero`,
   `estimatorVarianceENNReal_rawEstimatorP2_eq_top_of_grad_ne_zero`,
   `not_memLp_two_estimatorP2_of_grad_ne_zero`, `counterexample_lemma_variance_p2`,
@@ -74,18 +71,18 @@ source paper.
 
 ## Formalization Notes
 
-* In `tex/appendix.tex`, the condition `f x ≠ 0` from
-  `\label{thm:variance}` (a) and `\label{thm:variance-appendix}` (a) was omitted: on
+* In `tex/appendix.tex` (Lemma C.2), the condition `f x ≠ 0` from
+  Theorem 3.1(a) and Theorem C.1(a) was omitted: on
   `f y = ‖y‖^2 / 2` at `x = 0` (`f 0 = 0`, Hessian `I`), `estimatorP1` has finite variance
   (`counterexample_lemma_variance_p1`). Conversely, `f x ≠ 0` suffices for variance `⊤`
   (`estimatorVarianceENNReal_estimatorP1_eq_top_of_ne_zero`, `lemma_variance_p1_repaired`).
-* In `\label{thm:variance}` (b), `\label{thm:variance-appendix}` (c), and
-  `\label{lemma:variance-p3}`, the bound for `estimatorP3` retains only difference remainders
+* In Theorem 3.1(b), Theorem C.1(c), and Lemma C.5,
+  the bound for `estimatorP3` retains only difference remainders
   instead of full difference quotients; at `x = EuclideanSpace.single 0 10` on `‖y‖^2 / 2` the
   conditional excess exceeds the stated bound (`counterexample_lemma_variance_p3`), repaired by
   `lemma_variance_p3_repaired` and `thm_variance_p3_repaired`.
-* In `\label{thm:variance}` (b), `\label{thm:variance-appendix}` (b), and
-  `\label{lemma:variance-p2}`, dropping `⟪∇ f x, v⟫` leads to an invalid finite bound: whenever
+* In Theorem 3.1(b), Theorem C.1(b), and Lemma C.4,
+  dropping `⟪∇ f x, v⟫` leads to an invalid finite bound: whenever
   `∇ f x ≠ 0`, `estimatorP2` has variance `⊤` even when `varrho < ∞` and `varphi < ∞`
   (`estimatorVarianceENNReal_estimatorP2_eq_top_of_grad_ne_zero`,
   `counterexample_lemma_variance_p2`), while a finite bound holds when `∇ f x = 0`
@@ -521,7 +518,7 @@ private lemma half_norm_sq_geom_facts :
     summable_geometricStepsize (by norm_num) (by norm_num),
     isPositivePMF_geometricPMF (1 / 2) (by norm_num) (by norm_num)⟩
 
-/-! ### 1. Variance of `P_1` (`\label{thm:variance}` (a) & `\label{lemma:variance-p1}`) -/
+/-! ### 1. Variance of `P_1` (Theorem 3.1(a) & Lemma C.2) -/
 
 private lemma tsum_ite_one_eq_top (N : ℕ+) :
     (∑' n : ℕ+, if N ≤ n then (1 : ℝ≥0∞) else 0) = ⊤ := by
@@ -786,7 +783,7 @@ theorem counterexample_lemma_variance_p1 :
     exact ENNReal.ofReal_ne_top
   exact ⟨hfC2, hfL, hμ_pos, hμ_sum, hp, hposdef, hmemLp, hne_top⟩
 
-/-! ### 2. Variance of `P_3` (`\label{thm:variance}` (b) & `\label{lemma:variance-p3}`) -/
+/-! ### 2. Variance of `P_3` (Theorem 3.1(b) & Lemma C.5) -/
 
 /-- Square-integrability of the three-evaluation estimator `estimatorP3` under `ContDiff ℝ 2 f`,
 `L`-Lipschitz gradient, positive stepsizes, a positive PMF, and finite `varrho`. -/
@@ -1066,7 +1063,7 @@ theorem counterexample_lemma_variance_p3 :
   rw [hdecomp, hint_excess_eq, show μ 1 = 1 by simp [μ], hvarrho_one] at hbad
   linarith
 
-/-! ### 3. Variance of `P_2` (`\label{thm:variance}` (b) & `\label{lemma:variance-p2}`) -/
+/-! ### 3. Variance of `P_2` (Theorem 3.1(b) & Lemma C.4) -/
 
 private lemma estimatorVarianceENNReal_p2_scale_eq_top {d : ℕ} [NeZero d] {L : ℝ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ} (hfL : TauCeti.HasLipschitzGrad L f (∇ f))

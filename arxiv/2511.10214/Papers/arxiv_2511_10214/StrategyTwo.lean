@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federica Ferrarese, "Control strategies for
-   magnetized plasma: a polar coordinates framework", arXiv:2511.10214 (v1),
+   magnetized plasma: a polar coordinates framework", arXiv:2511.10214 (v2),
    https://arxiv.org/abs/2511.10214. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Topology.ContinuousOn
 
 Formalizes Section 3.2 (`sec:strategy2`) and Proposition 2 (`prop:istctrl_2`) of
 F. Ferrarese, *Control strategies for magnetized plasma: a polar coordinates framework*,
-`arXiv:2511.10214v1`.
+`arXiv:2511.10214v2`.
 
 ## Main declarations
 
@@ -59,7 +59,7 @@ inside `ℙ_{[-M, M]}` is written with a plus sign `+(ℛ_{r,m} + ℛ_{v,m}) / (
 for `h v_{r_m}^n`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_10214
 
@@ -85,7 +85,7 @@ theorem strategyTwoParticleCostScaled_def (pm : PolarParticle) (Erm : ℝ)
         (βr / 2) * (r1 - rBar0) ^ 2 +
         (h * αv / 2) * (vr1 - vrHat) ^ 2 +
         (h * βv / 2) * (vr1 - vrBar0) ^ 2 +
-        (h ^ 2 * γ / 2) * u ^ 2 :=
+        (h ^ 2 * γ / 2) * u ^ 2 := by
   rfl
 
 /-- Ensemble one-step discretized cost functional `𝒥^{h,N}(B)` (`eq:J_discr_strategy2` under
@@ -104,7 +104,7 @@ noncomputable def strategyTwoNumV (pm : PolarParticle) (Erm h αv βv vrBar0 vrH
 theorem strategyTwoNumV_def (pm : PolarParticle) (Erm h αv βv vrBar0 vrHat : ℝ) :
     strategyTwoNumV pm Erm h αv βv vrBar0 vrHat =
       αv * pm.vθ * (explicitVrDrift h Erm pm - vrHat) +
-        βv * pm.vθ * (explicitVrDrift h Erm pm - vrBar0) :=
+        βv * pm.vθ * (explicitVrDrift h Erm pm - vrBar0) := by
   rfl
 
 /-- Radial numerator `ℛ_{r,m}^{N,n}` (`eq:terms_in_B_strategy2`). -/
@@ -115,7 +115,7 @@ noncomputable def strategyTwoNumR (pm : PolarParticle) (Erm h αr βr rBar0 rHat
 theorem strategyTwoNumR_def (pm : PolarParticle) (Erm h αr βr rBar0 rHat : ℝ) :
     strategyTwoNumR pm Erm h αr βr rBar0 rHat =
       αr * pm.vθ * (pm.r + h * explicitVrDrift h Erm pm - rHat) +
-        βr * pm.vθ * (pm.r + h * explicitVrDrift h Erm pm - rBar0) :=
+        βr * pm.vθ * (pm.r + h * explicitVrDrift h Erm pm - rBar0) := by
   rfl
 
 /-- Velocity denominator `𝒮_{v,m}^{N,n}` (`eq:terms_in_B_strategy2`). -/
@@ -123,7 +123,7 @@ def strategyTwoDenV (pm : PolarParticle) (h αv βv : ℝ) : ℝ :=
   h * (αv + βv) * pm.vθ ^ 2
 
 theorem strategyTwoDenV_def (pm : PolarParticle) (h αv βv : ℝ) :
-    strategyTwoDenV pm h αv βv = h * (αv + βv) * pm.vθ ^ 2 :=
+    strategyTwoDenV pm h αv βv = h * (αv + βv) * pm.vθ ^ 2 := by
   rfl
 
 /-- Radial denominator `𝒮_{r,m}^{N,n}` (`eq:terms_in_B_strategy2`). -/
@@ -131,7 +131,7 @@ def strategyTwoDenR (pm : PolarParticle) (h αr βr : ℝ) : ℝ :=
   h ^ 2 * (αr + βr) * pm.vθ ^ 2
 
 theorem strategyTwoDenR_def (pm : PolarParticle) (h αr βr : ℝ) :
-    strategyTwoDenR pm h αr βr = h ^ 2 * (αr + βr) * pm.vθ ^ 2 :=
+    strategyTwoDenR pm h αr βr = h ^ 2 * (αr + βr) * pm.vθ ^ 2 := by
   rfl
 
 /-- Continuous-time (`h → 0⁺`) particle velocity numerator `ℛ_{v,m}^N` (`eq:Bk_strategy2`). -/
@@ -156,7 +156,7 @@ theorem strategyTwoControl_def (pm : PolarParticle) (Erm : ℝ)
       boxProj M hM
         (-(strategyTwoNumR pm Erm h αr βr rBar0 rHat +
             strategyTwoNumV pm Erm h αv βv vrBar0 vrHat) /
-          (γ + strategyTwoDenR pm h αr βr + strategyTwoDenV pm h αv βv)) :=
+          (γ + strategyTwoDenR pm h αr βr + strategyTwoDenV pm h αv βv)) := by
   rfl
 
 /-- Continuous-time (`h → 0⁺`) particle-level feedback control (`eq:Bk_strategy2`). -/
@@ -442,33 +442,49 @@ theorem cellMeanInterp_mem_Icc {ι : Type*} (C : Finset ι) (BN : ι → ℝ) {M
   exact mul_inv_cancel₀ hcard_ne
 
 /-- Joint intended-domain non-vacuity on the Section 4 Diocotron benchmark parameters
-(`α = 0.3`, `k = 3`, `r_0 = 6.5 ∈ [5, 8]`, `α_r = 100`, `α_v = 5`, `β_r = 10`, `β_v = 5`,
-`γ = 10^{-4}`, `M = 100`, `h = 0.5`): confirms strict positivity of the initial spatial density,
-strict positivity of all optimization and time-step parameters, and joint box admissibility
-`[-M, M]` of both the Strategy Two particle controls and their cell-averaged interpolation. -/
+(`α = 0.3`, `k = 3`, `r_0 = 6.5, r_1 = 7 ∈ [5, 8]`, `α_r = 100`, `α_v = 5`, `β_r = 10`, `β_v = 5`,
+`γ = 10^{-4}`, `M = 100`, `h = 0.5`): confirms strict positivity of the initial spatial density
+at every particle, joint box admissibility `[-M, M]` of both the Strategy Two particle controls and
+their cell-averaged interpolation on a two-particle ensemble. -/
 theorem benchmark_diocotron_joint_nonvacuity :
-    let p0 : PolarParticle := ⟨13 / 2, 0, 1, 2⟩
-    let P : Finset Unit := {()}
-    let p : Unit → PolarParticle := fun _ ↦ p0
-    let Er : Unit → ℝ := fun _ ↦ 0
+    let P : Finset (Fin 2) := Finset.univ
+    let p : Fin 2 → PolarParticle :=
+      fun m ↦ if m = 0 then ⟨13 / 2, 0, 1, 2⟩ else ⟨7, 1, -1, 1⟩
+    let Er : Fin 2 → ℝ := fun _ ↦ 0
     let hM : (0 : ℝ) ≤ 100 := by norm_num
-    let BN : Unit → ℝ := fun m ↦
+    let BN : Fin 2 → ℝ := fun m ↦
       strategyTwoControl (p m) (Er m) (1 / 2) 5 5 100 10 (1 / 10000)
         (cellMean P fun j ↦ (p j).vr) (cellMean P fun j ↦ (p j).r) 0 (13 / 2) 100 hM
-    0 < diocotronInitialSpatialDensity (3 / 10) 3 p0.r p0.θ ∧
+    (∀ m ∈ P, 0 < diocotronInitialSpatialDensity (3 / 10) 3 (p m).r (p m).θ) ∧
       (∀ m ∈ P, BN m ∈ Set.Icc (-100) 100) ∧
       cellMeanInterp P BN ∈ Set.Icc (-100) 100 := by
   dsimp only
   refine ⟨?_, ?_, ?_⟩
-  · rw [diocotronInitialSpatialDensity_def]
+  · intro m _
+    rw [diocotronInitialSpatialDensity_def]
+    have hθ : (if m = 0 then (⟨13 / 2, 0, 1, 2⟩ : PolarParticle) else ⟨7, 1, -1, 1⟩).θ =
+        if m = 0 then 0 else 1 := by
+      split_ifs <;> rfl
+    rw [hθ]
     have hpi : 0 < 2 * Real.pi := by positivity
-    have hcos : Real.cos ((3 : ℕ) * (0 : ℝ)) = 1 := by simp
-    rw [hcos]
+    have hcos_ge : -1 ≤ Real.cos (((3 : ℕ) : ℝ) * (if m = 0 then (0 : ℝ) else 1)) :=
+      (abs_le.mp (Real.abs_cos_le_one _)).1
+    have hmul : (3 / 10 : ℝ) * (-1) ≤
+        (3 / 10 : ℝ) * Real.cos (((3 : ℕ) : ℝ) * (if m = 0 then (0 : ℝ) else 1)) :=
+      mul_le_mul_of_nonneg_left hcos_ge (by norm_num)
+    have hfac :
+        0 < 1 + (3 / 10 : ℝ) * Real.cos (((3 : ℕ) : ℝ) * (if m = 0 then (0 : ℝ) else 1)) := by
+      linarith
     positivity
   · intro m _
     exact boxProj_mem_Icc 100 (by norm_num) _
-  · exact cellMeanInterp_mem_Icc ({()} : Finset Unit) _ ⟨(), Finset.mem_singleton_self ()⟩
+  · exact cellMeanInterp_mem_Icc (Finset.univ : Finset (Fin 2)) _ Finset.univ_nonempty
       (fun m _ ↦ boxProj_mem_Icc 100 (by norm_num) _)
+
+attribute [nolint defsWithUnderscore]
+  strategyTwoParticleCostScaled strategyTwoTotalCostScaled strategyTwoNumV strategyTwoNumR
+  strategyTwoDenV strategyTwoDenR strategyTwoNumVCont strategyTwoNumRCont
+  strategyTwoControl strategyTwoControlCont piecewiseCellInterp cellMeanInterp
 
 end Papers.arxiv_2511_10214
 end

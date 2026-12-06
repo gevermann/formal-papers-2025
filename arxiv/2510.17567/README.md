@@ -124,8 +124,9 @@ with the compiling counterexamples on genuine carriers and amended theorems prov
     `mobxiiIncompleteMomentSeries_one_one_eq_integral`, and
     `exists_pos_radius_hasSum_mobxiiIncompleteMomentTerm` (`MomentsAndLikelihood.lean`): proves
     the unconditional quantile-integral representation for `mobxiiMeasure` and convergence of the
-    incomplete-moment series on $(0, 1)$ for $\tau = 1, \lambda = 1$ and locally on $(0, r_0)$ for
-    all integers $n \ge 1$.
+    incomplete-moment series to $\int_{(-\infty, z]} x^r f(x)\,dx$ on $0 \le G(z) < 1$ for
+    $\tau = 1, \lambda = 1$ and locally on $0 \le G(z) < r_{n, \lambda}$ for all integers
+    $n \ge 1$ (without requiring $G(0) = 0$ or endpoint derivatives).
 
 ### 5. Omitted Terms in the Sample Log-Likelihood Display (Section 3.4, Equation 14)
 
@@ -165,10 +166,9 @@ with the compiling counterexamples on genuine carriers and amended theorems prov
 
 ## Scope
 
-All formalized definitions, lemmas, and theorems live inside `namespace Papers.arxiv_2510_17567`,
-exported via `Papers/arxiv_2510_17567.lean`, and depend only on **standard Lean axioms**
-(`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, megatheorems, or open
-conjecture hypotheses.
+All formalized definitions, lemmas, and theorems live inside `namespace Papers.arxiv_2510_17567`
+and depend only on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with
+zero custom axioms, megatheorems, or open conjecture hypotheses.
 
 Every analytical and distributional claim across Sections 1–4 and Section 6.3 of
 `arXiv:2510.17567v1` is formalized on canonical probability, calculus, and measure-theory carriers
@@ -195,8 +195,7 @@ on genuine carriers and amended theorems in `Errata.lean`, `MixtureUnitCase.lean
 | `Papers/arxiv_2510_17567/MixtureUnitCase.lean` | Closed-form $\tau = 1$ mixture coefficients $\omega_m(1) = +\frac{2}{3}[(-1)^m - 2^{-m}]$ ($m \ge 1$) and unconditional `HasSum` / `tsum` / termwise derivative proofs of the $\text{exp-G}$ expansions (Eqs. 10–12) for all $G(x) \in (0, 1)$. |
 | `Papers/arxiv_2510_17567/MixtureConvergence.lean` | Geometric upper bounds on $|\omega_m(n)|$ and $|\vartheta_m(n, \lambda)|$ via majorizing power series and uniform local analytic convergence of Eqs. 10–12 on $\{x \mid 0 < G(x) < r_0\}$ for all integer shape parameters $\tau = n \ge 1$ and $\lambda \in \mathbb{R}$. |
 | `Papers/arxiv_2510_17567/Quantile.lean` | Section 3.2 quantile analysis: closed-form link inverse `mobxiiLinkQuantile` and family quantile `mobxiiQuantile` (Eq. 13), two-sided inverse identities, exact `ProbabilityTheory.genInvCdf` composition theorem, Bowley skewness $\mathcal{B}$, and Moors kurtosis $\mathcal{M}$ (boundedness, nonnegativity, and positive-affine invariance). |
-| `Papers/arxiv_2510_17567/MomentsAndLikelihood.lean` | Section 3.3 moments, incomplete moments, unconditional `mobxiiMeasure` quantile-integral representations, convergent incomplete-moment series for $\tau = 1, \lambda = 1$ on $(0, 1)$ and locally on $(0, r_0)$ for integer $\tau = n \ge 1$, and Bonferroni and Lorenz curves. |
+| `Papers/arxiv_2510_17567/MomentsAndLikelihood.lean` | Section 3.3 moments, incomplete moments, unconditional `mobxiiMeasure` quantile-integral representations, convergent incomplete-moment series to $\int_{(-\infty, z]} x^r f(x)\,dx$ for $\tau = 1, \lambda = 1$ on $0 \le G(z) < 1$ and locally on $0 \le G(z) < r_{n,\lambda}$ for integer $\tau = n \ge 1$, and Bonferroni and Lorenz curves. |
 | `Papers/arxiv_2510_17567/LikelihoodAndResiduals.lean` | Section 3.4 expanded i.i.d. sample log-likelihood (Eq. 14) and Section 6.3 LMOBXIIW quantile residuals and normal-CDF inversion identity. |
 | `Papers/arxiv_2510_17567/Regression.lean` | Section 4 log-MOBXIIW (`LMOBXIIW`) location-scale and standard distributions (Eq. 15), Jacobian transformation from `mobxiiwPdf`, linear location-scale regression model (Eq. 16), and right-censored log-likelihood identity (Eq. 17). |
 | `Papers/arxiv_2510_17567/Errata.lean` | Formal counterexamples on genuine carriers and adjusted formulations for the five statement discrepancies in `arXiv:2510.17567v1` (see `## Formalization Notes`). |
-| `Papers/arxiv_2510_17567.lean` | Top-level umbrella re-exporting all modules of the formalization. |

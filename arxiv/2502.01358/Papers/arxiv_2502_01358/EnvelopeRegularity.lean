@@ -28,13 +28,16 @@ and quantitative time-Lipschitz continuity of $M_G^\tau(x)$.
 
 ## Main declarations
 
-* `Papers.arxiv_2502_01358.proxPoint_time_continuousOn`: continuity of
-  $t \mapsto \mathrm{prox}_{t G}(x)$ on $(0, t_{\max})$.
+* `Papers.arxiv_2502_01358.proxPoint_time_continuousOn` and
+  `Papers.arxiv_2502_01358.proxPoint_space_continuous`: continuity of
+  $t \mapsto \mathrm{prox}_{t G}(x)$ on $(0, t_{\max})$ and of $x \mapsto \mathrm{prox}_{t G}(x)$
+  on $\mathbb{R}^d$.
 * `Papers.arxiv_2502_01358.moreauPotential_time_hasDerivAt`,
-  `Papers.arxiv_2502_01358.moreauPotential_time_differentiableOn`, and
-  `Papers.arxiv_2502_01358.hamiltonJacobi_moreauPotential`: differentiability of
-  $\tau \mapsto M_G^\tau(x)$ on $(0, t_{\max})$ with derivative
-  $-\frac{1}{2 t^2} \|x - \mathrm{prox}_{t G}(x)\|^2$ and the
+  `Papers.arxiv_2502_01358.moreauPotential_time_differentiableOn`,
+  `Papers.arxiv_2502_01358.moreauPotential_hasGradientAt`, and
+  `Papers.arxiv_2502_01358.hamiltonJacobi_moreauPotential`: time differentiability of
+  $\tau \mapsto M_G^\tau(x)$ on $(0, t_{\max})$, spatial Fréchet gradient
+  $\nabla M_G^t(x) = \frac{1}{t}(x - \mathrm{prox}_{t G}(x))$, and the
   Hamilton–Jacobi remark (lines 166–171).
 * `Papers.arxiv_2502_01358.moreauPotential_time_lipschitz_bound`: quantitative time-Lipschitz
   estimate $|M_G^t(x) - M_G^s(x)| \le \frac{|s - t|}{2} (\phi(\|x\|) + C)^2$ on $(0, t_{\max})$.
@@ -43,11 +46,12 @@ and quantitative time-Lipschitz continuity of $M_G^\tau(x)$.
 
 Read against `main.tex` (`arXiv:2502.01358`):
 
-* `\label{lemma:prox_time_cont}` (lines 137–146): `proxPoint_time_continuousOn`.
-* `\label{lemma:moreau_diffble}` (lines 148–165) & Remark (lines 166–171):
+* Section II / Eq. (4) (line 92): `moreauPotential_hasGradientAt`.
+* Lemma 1 (lines 137–146): `proxPoint_time_continuousOn`.
+* Lemma 2 (lines 148–165) & Remark 1 (lines 166–171):
   `moreauPotential_time_hasDerivAt`, `moreauPotential_time_differentiableOn`,
   `hamiltonJacobi_moreauPotential`.
-* `\label{prop:Moreau_cont}` (lines 172–210): `moreauPotential_time_lipschitz_bound`.
+* Proposition 1 (lines 172–210): `moreauPotential_time_lipschitz_bound`.
 
 ## Formalization Notes
 
@@ -76,7 +80,7 @@ theorem proxPoint_time_continuousOn {F G : EuclideanSpace ℝ (Fin d) → ℝ} {
     Optimization.continuousOn_proximalMap_time hass.continuous_G hass.bddBelow_G
       hass.coercive_G (fun t ht y ↦ by simpa [proxSet_def] using hass.prox_subsingleton t ht y) x
 
-/-- **Lemma 2 (`\label{lemma:moreau_diffble}`, derivative formula)**: For any fixed
+/-- **Lemma 2 (derivative formula)**: For any fixed
 $x \in \mathbb{R}^d$ and $t \in (0, t_{\max})$, the map $\tau \mapsto M_G^\tau(x)$ has derivative
 $-\frac{1}{2 t^2} \|x - \mathrm{prox}_{t G}(x)\|^2$ at $t$. -/
 theorem moreauPotential_time_hasDerivAt {F G : EuclideanSpace ℝ (Fin d) → ℝ} {t_max : ℝ}
@@ -95,15 +99,224 @@ theorem moreauPotential_time_differentiableOn {F G : EuclideanSpace ℝ (Fin d) 
     DifferentiableOn ℝ (fun τ : ℝ ↦ moreauPotential G τ x) (Set.Ioo 0 t_max) :=
   fun _ ht ↦ (moreauPotential_time_hasDerivAt hass x ht).differentiableAt.differentiableWithinAt
 
-/-- **Remark (lines 166–171, Hamilton–Jacobi equation)**: Whenever $M_G^t$ has spatial Riesz
-gradient $\nabla M_G^t(x) = t^{-1}(x - \mathrm{prox}_{t G}(x))$, it solves the Hamilton–Jacobi
-equation $\partial_t M_G^t(x) + \frac{1}{2}\|\nabla M_G^t(x)\|^2 = 0$ on $(0, t_{\max})$. -/
+/-- **Spatial continuity of the proximal map**: For any fixed $t \in (0, t_{\max})$ under
+Assumption 1, $x \mapsto \mathrm{prox}_{t G}(x)$ is continuous on $\mathbb{R}^d$. -/
+theorem proxPoint_space_continuous {F G : EuclideanSpace ℝ (Fin d) → ℝ} {t_max : ℝ}
+    (hass : DazAssumptions F G t_max) {t : ℝ} (ht : t ∈ Set.Ioo 0 t_max) :
+    Continuous (proxPoint G t) := by
+  obtain ⟨m, hm⟩ := hass.bddBelow_G
+  have hm' : ∀ y : EuclideanSpace ℝ (Fin d), m ≤ G y := fun y ↦ hm ⟨y, rfl⟩
+  have ht_pos : 0 < t := ht.1
+  have hτt : 0 < Real.toNNReal t := Real.toNNReal_pos.2 ht_pos
+  let p : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) := proxPoint G t
+  have hp_mem : ∀ z : EuclideanSpace ℝ (Fin d),
+      p z ∈ TauCeti.moreauYosidaResolvent (fun y ↦ (G y : EReal)) (Real.toNNReal t) z := by
+    intro z
+    dsimp [p]
+    rw [proxPoint_def]
+    exact TauCeti.proximalMap_mem_of_nonempty
+      (Optimization.nonempty_moreauYosidaResolvent_of_coercive hass.continuous_G hass.coercive_G
+        hτt z)
+  refine continuous_iff_seqContinuous.2 fun u x hu ↦ ?_
+  obtain ⟨N, hN⟩ := (Metric.tendsto_nhds.1 hu 1 zero_lt_one).exists_forall_of_atTop
+  let R₀ : ℝ :=
+    max 1 ((Finset.range (N + 1)).sup' ⟨0, Finset.mem_range.2 (Nat.zero_lt_succ N)⟩
+      fun n ↦ ‖u n - x‖)
+  have hR₀_nonneg : 0 ≤ R₀ := le_trans zero_le_one (le_max_left _ _)
+  have hu_ball : ∀ n : ℕ, u n ∈ Metric.closedBall x R₀ := by
+    intro n
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    by_cases hn : n < N + 1
+    · exact (Finset.le_sup' (fun k ↦ ‖u k - x‖) (Finset.mem_range.2 hn)).trans
+        (le_max_right _ _)
+    · push Not at hn
+      exact (hN n (Nat.le_of_succ_le hn)).le.trans (le_max_left _ _)
+  have hball_ne : (Metric.closedBall x R₀).Nonempty := ⟨x, Metric.mem_closedBall_self hR₀_nonneg⟩
+  obtain ⟨xMax, _, hxMax⟩ :=
+    (isCompact_closedBall x R₀).exists_isMaxOn hball_ne hass.continuous_G.continuousOn
+  let M : ℝ := max (G xMax) m
+  let R : ℝ := Real.sqrt (2 * t * (M - m)) + R₀
+  have hball : ∀ n : ℕ, p (u n) ∈ Metric.closedBall x R := by
+    intro n
+    have hmin := TauCeti.apply_add_le_apply_add_of_mem_moreauYosidaResolvent hτt
+      (hp_mem (u n)) (u n)
+    rw [← EReal.coe_add, ← EReal.coe_add, EReal.coe_le_coe_iff, dist_eq_norm, dist_self,
+      Real.coe_toNNReal _ ht_pos.le] at hmin
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div,
+      add_zero] at hmin
+    have hm_le : m ≤ G (p (u n)) := hm' (p (u n))
+    have hGu_le : G (u n) ≤ M := (hxMax (hu_ball n)).trans (le_max_left _ _)
+    have hsq_le : ‖u n - p (u n)‖ ^ 2 ≤ 2 * t * (M - m) := by
+      have hdiv : ‖u n - p (u n)‖ ^ 2 / (2 * t) ≤ M - m := by linarith
+      have hdiv' := (div_le_iff₀ (by positivity : 0 < 2 * t)).1 hdiv
+      linarith
+    have hnorm_diff : ‖p (u n) - u n‖ ≤ Real.sqrt (2 * t * (M - m)) := by
+      rw [norm_sub_rev]
+      calc ‖u n - p (u n)‖ = Real.sqrt (‖u n - p (u n)‖ ^ 2) :=
+            (Real.sqrt_sq (norm_nonneg _)).symm
+        _ ≤ Real.sqrt (2 * t * (M - m)) := Real.sqrt_le_sqrt hsq_le
+    have hu_dist : ‖u n - x‖ ≤ R₀ := by simpa [Metric.mem_closedBall, dist_eq_norm] using hu_ball n
+    rw [Metric.mem_closedBall, dist_eq_norm]
+    calc ‖p (u n) - x‖ = ‖(p (u n) - u n) + (u n - x)‖ := by abel_nf
+      _ ≤ ‖p (u n) - u n‖ + ‖u n - x‖ := norm_add_le _ _
+      _ ≤ Real.sqrt (2 * t * (M - m)) + R₀ := add_le_add hnorm_diff hu_dist
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  by_contra hnot
+  rw [Filter.not_eventually] at hnot
+  obtain ⟨φ, hφ, hfar⟩ := Filter.extraction_of_frequently_atTop hnot
+  obtain ⟨q, _, ψ, hψ, hlim⟩ :=
+    (isCompact_closedBall x R).tendsto_subseq (fun n ↦ hball (φ n))
+  have hq_mem : q ∈ TauCeti.moreauYosidaResolvent (fun y ↦ (G y : EReal)) (Real.toNNReal t) x := by
+    rw [TauCeti.mem_moreauYosidaResolvent_iff_isMinOn, isMinOn_univ_iff]
+    intro z
+    rw [TauCeti.coe_edist_sq_div_eq_coe_dist_sq_div hτt,
+      TauCeti.coe_edist_sq_div_eq_coe_dist_sq_div hτt, dist_eq_norm, dist_eq_norm,
+      ← EReal.coe_add, ← EReal.coe_add, EReal.coe_le_coe_iff, Real.coe_toNNReal _ ht_pos.le]
+    let idx : ℕ → ℕ := φ ∘ ψ
+    have hidx_mono : StrictMono idx := hφ.comp hψ
+    have hu_sub : Tendsto (fun n ↦ u (idx n)) atTop (𝓝 x) :=
+      hu.comp hidx_mono.tendsto_atTop
+    have hp_sub : Tendsto (fun n ↦ p (u (idx n))) atTop (𝓝 q) := hlim
+    have hstep : ∀ n : ℕ,
+        G (p (u (idx n))) + ‖u (idx n) - p (u (idx n))‖ ^ 2 / (2 * t) ≤
+          G z + ‖u (idx n) - z‖ ^ 2 / (2 * t) := by
+      intro n
+      have hmin := TauCeti.apply_add_le_apply_add_of_mem_moreauYosidaResolvent hτt
+        (hp_mem (u (idx n))) z
+      rw [← EReal.coe_add, ← EReal.coe_add, EReal.coe_le_coe_iff, dist_eq_norm, dist_eq_norm,
+        Real.coe_toNNReal _ ht_pos.le] at hmin
+      exact hmin
+    have hlhs : Tendsto
+        (fun n ↦ G (p (u (idx n))) + ‖u (idx n) - p (u (idx n))‖ ^ 2 / (2 * t))
+        atTop (𝓝 (G q + ‖x - q‖ ^ 2 / (2 * t))) := by
+      refine (hass.continuous_G.continuousAt.tendsto.comp hp_sub).add ?_
+      exact (((hu_sub.sub hp_sub).norm.pow 2).div_const (2 * t))
+    have hrhs : Tendsto
+        (fun n ↦ G z + ‖u (idx n) - z‖ ^ 2 / (2 * t))
+        atTop (𝓝 (G z + ‖x - z‖ ^ 2 / (2 * t))) := by
+      refine tendsto_const_nhds.add ?_
+      exact (((hu_sub.sub tendsto_const_nhds).norm.pow 2).div_const (2 * t))
+    exact le_of_tendsto_of_tendsto hlhs hrhs (Eventually.of_forall hstep)
+  have hq_mem' : q ∈ proxSet G t x := by
+    rw [proxSet_def]
+    exact hq_mem
+  have hpx_mem' : p x ∈ proxSet G t x := by
+    rw [proxSet_def]
+    exact hp_mem x
+  have hq_eq : q = p x := hass.prox_subsingleton t ht x hq_mem' hpx_mem'
+  have hlim' : Tendsto (fun n ↦ p (u (φ (ψ n)))) atTop (𝓝 (p x)) := hq_eq ▸ hlim
+  obtain ⟨k, hk⟩ := (Metric.tendsto_nhds.1 hlim' ε hε).exists
+  exact hfar (ψ k) hk
+
+/-- **Spatial gradient of the Moreau envelope (Section II / Eq. (4), line 92)**: Under
+Assumption 1, for any $t \in (0, t_{\max})$ and $x \in \mathbb{R}^d$, $M_G^t$ is Fréchet
+differentiable at $x$ with Riesz gradient
+$\nabla M_G^t(x) = \frac{1}{t}(x - \mathrm{prox}_{t G}(x))$. -/
+theorem moreauPotential_hasGradientAt {F G : EuclideanSpace ℝ (Fin d) → ℝ} {t_max : ℝ}
+    (hass : DazAssumptions F G t_max) (x : EuclideanSpace ℝ (Fin d)) {t : ℝ}
+    (ht : t ∈ Set.Ioo 0 t_max) :
+    HasGradientAt (moreauPotential G t) ((1 / t) • (x - proxPoint G t x)) x := by
+  have ht_pos : 0 < t := ht.1
+  have hτt : 0 < Real.toNNReal t := Real.toNNReal_pos.2 ht_pos
+  let p := proxPoint G t
+  let g := (1 / t) • (x - p x)
+  rw [hasGradientAt_iff_isLittleO_nhds_zero]
+  have hbound : ∀ h : EuclideanSpace ℝ (Fin d),
+      ‖moreauPotential G t (x + h) - moreauPotential G t x - ⟪g, h⟫‖ ≤
+        ((1 / t) * ‖p x - p (x + h)‖ + (1 / (2 * t)) * ‖h‖) * ‖h‖ := by
+    intro h
+    have hatt_x : moreauPotential G t x = G (p x) + ‖x - p x‖ ^ 2 / (2 * t) := by
+      dsimp [p]
+      rw [moreauPotential_def, proxPoint_def]
+      simpa [Real.coe_toNNReal _ ht_pos.le] using
+        Optimization.moreauEnvelope_coe_eq_add_div hass.continuous_G hass.coercive_G hτt x
+    have hatt_xh : moreauPotential G t (x + h) =
+        G (p (x + h)) + ‖x + h - p (x + h)‖ ^ 2 / (2 * t) := by
+      dsimp [p]
+      rw [moreauPotential_def, proxPoint_def]
+      simpa [Real.coe_toNNReal _ ht_pos.le] using
+        Optimization.moreauEnvelope_coe_eq_add_div hass.continuous_G hass.coercive_G
+          hτt (x + h)
+    have hle_xh := moreauPotential_le_add_div hass.bddBelow_G ht_pos (x + h) (p x)
+    have hle_x := moreauPotential_le_add_div hass.bddBelow_G ht_pos x (p (x + h))
+    have hnorm_sq : ∀ u : EuclideanSpace ℝ (Fin d),
+        ‖u + h‖ ^ 2 / (2 * t) - ‖u‖ ^ 2 / (2 * t) = ⟪(1 / t) • u, h⟫ + ‖h‖ ^ 2 / (2 * t) := by
+      intro u
+      rw [← sub_div, norm_add_sq_real, inner_smul_left]
+      simp only [conj_trivial]
+      field_simp
+      ring
+    have hupper : moreauPotential G t (x + h) - moreauPotential G t x - ⟪g, h⟫ ≤
+        ((1 / t) * ‖p x - p (x + h)‖ + (1 / (2 * t)) * ‖h‖) * ‖h‖ := by
+      have h1 : moreauPotential G t (x + h) - moreauPotential G t x ≤
+          ‖(x - p x) + h‖ ^ 2 / (2 * t) - ‖x - p x‖ ^ 2 / (2 * t) := by
+        have hx1 : x + h - p x = (x - p x) + h := by abel
+        rw [hx1] at hle_xh
+        linarith
+      rw [hnorm_sq (x - p x)] at h1
+      have h2 : 0 ≤ (1 / t) * ‖p x - p (x + h)‖ * ‖h‖ := by positivity
+      have h3 : ‖h‖ ^ 2 / (2 * t) = (1 / (2 * t)) * ‖h‖ * ‖h‖ := by ring
+      dsimp [g]
+      linarith
+    have hlower : -(((1 / t) * ‖p x - p (x + h)‖ + (1 / (2 * t)) * ‖h‖) * ‖h‖) ≤
+        moreauPotential G t (x + h) - moreauPotential G t x - ⟪g, h⟫ := by
+      have h1 : ‖(x - p (x + h)) + h‖ ^ 2 / (2 * t) - ‖x - p (x + h)‖ ^ 2 / (2 * t) ≤
+          moreauPotential G t (x + h) - moreauPotential G t x := by
+        have hx1 : x + h - p (x + h) = (x - p (x + h)) + h := by abel
+        rw [hx1] at hatt_xh
+        linarith
+      rw [hnorm_sq (x - p (x + h))] at h1
+      have hsplit : ⟪(1 / t) • (x - p (x + h)), h⟫ - ⟪g, h⟫ = (1 / t) * ⟪p x - p (x + h), h⟫ := by
+        dsimp [g]
+        rw [inner_smul_left, inner_smul_left, ← mul_sub, ← inner_sub_left]
+        simp only [conj_trivial]
+        congr 1
+        congr 1
+        abel
+      have hcs : |⟪p x - p (x + h), h⟫| ≤ ‖p x - p (x + h)‖ * ‖h‖ := abs_real_inner_le_norm _ _
+      have hneg : -(‖p x - p (x + h)‖ * ‖h‖) ≤ ⟪p x - p (x + h), h⟫ := (abs_le.1 hcs).1
+      have hmul : -((1 / t) * ‖p x - p (x + h)‖ * ‖h‖) ≤ (1 / t) * ⟪p x - p (x + h), h⟫ := by
+        nlinarith [one_div_pos.2 ht_pos]
+      have hnn : 0 ≤ (1 / (2 * t)) * ‖h‖ ^ 2 := by positivity
+      have hsq : ‖h‖ ^ 2 / (2 * t) = (1 / (2 * t)) * ‖h‖ * ‖h‖ := by ring
+      linarith
+    rw [Real.norm_eq_abs, abs_le]
+    exact ⟨hlower, hupper⟩
+  have hcont_p : Continuous (proxPoint G t) := proxPoint_space_continuous hass ht
+  have htend : Tendsto (fun h : EuclideanSpace ℝ (Fin d) ↦
+      (1 / t) * ‖p x - p (x + h)‖ + (1 / (2 * t)) * ‖h‖) (𝓝 0) (𝓝 0) := by
+    have h1 : Tendsto (fun h : EuclideanSpace ℝ (Fin d) ↦ x + h) (𝓝 0) (𝓝 x) := by
+      simpa using (tendsto_const_nhds (x := x)).add
+        (tendsto_id : Tendsto id (𝓝 (0 : EuclideanSpace ℝ (Fin d))) (𝓝 0))
+    have h2 : Tendsto (fun h : EuclideanSpace ℝ (Fin d) ↦ p (x + h)) (𝓝 0) (𝓝 (p x)) :=
+      (hcont_p.continuousAt.tendsto).comp h1
+    have h3 : Tendsto (fun h : EuclideanSpace ℝ (Fin d) ↦ (1 / t) * ‖p x - p (x + h)‖)
+        (𝓝 0) (𝓝 0) := by
+      have hsub :
+          Tendsto (fun h : EuclideanSpace ℝ (Fin d) ↦ ‖p x - p (x + h)‖) (𝓝 0) (𝓝 0) := by
+        simpa [sub_self, norm_zero] using ((tendsto_const_nhds (x := p x)).sub h2).norm
+      simpa using (tendsto_const_nhds (x := (1 / t : ℝ))).mul hsub
+    have h4 : Tendsto (fun h : EuclideanSpace ℝ (Fin d) ↦ (1 / (2 * t)) * ‖h‖) (𝓝 0) (𝓝 0) := by
+      simpa using (tendsto_const_nhds (x := (1 / (2 * t) : ℝ))).mul
+        ((continuous_norm (E := EuclideanSpace ℝ (Fin d))).tendsto 0)
+    simpa using h3.add h4
+  rw [Asymptotics.isLittleO_iff]
+  intro c hc
+  filter_upwards [htend (Metric.ball_mem_nhds (0 : ℝ) hc)] with h hh
+  rw [Set.mem_preimage, Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hh
+  have hle_c : (1 / t) * ‖p x - p (x + h)‖ + (1 / (2 * t)) * ‖h‖ ≤ c := (abs_lt.1 hh).2.le
+  exact (hbound h).trans (mul_le_mul_of_nonneg_right hle_c (norm_nonneg h))
+
+/-- **Remark 1 (lines 166–171, Hamilton–Jacobi equation)**: Under Assumption 1, for every
+$x \in \mathbb{R}^d$ and $t \in (0, t_{\max})$, $M_G^t$ satisfies the Hamilton–Jacobi equation
+$\partial_t M_G^t(x) + \frac{1}{2}\|\nabla M_G^t(x)\|^2 = 0$. -/
 theorem hamiltonJacobi_moreauPotential {F G : EuclideanSpace ℝ (Fin d) → ℝ} {t_max : ℝ}
     (hass : DazAssumptions F G t_max) (x : EuclideanSpace ℝ (Fin d)) {t : ℝ}
-    (ht : t ∈ Set.Ioo 0 t_max)
-    (hgrad : HasGradientAt (moreauPotential G t) ((1 / t) • (x - proxPoint G t x)) x) :
+    (ht : t ∈ Set.Ioo 0 t_max) :
     deriv (fun τ : ℝ ↦ moreauPotential G τ x) t +
       (1 / 2) * ‖∇ (moreauPotential G t) x‖ ^ 2 = 0 := by
+  have hgrad := moreauPotential_hasGradientAt hass x ht
   have hfun : ∀ τ : ℝ,
       (fun z ↦ TauCeti.moreauEnvelope (fun y ↦ (G y : EReal)) (Real.toNNReal τ) z) =
         moreauPotential G τ := by
@@ -117,31 +330,6 @@ theorem hamiltonJacobi_moreauPotential {F G : EuclideanSpace ℝ (Fin d) → ℝ
     hass.bddBelow_G hass.coercive_G
     (fun τ hτ y ↦ by simpa [proxSet_def] using hass.prox_subsingleton τ hτ y) x ht hgrad'
   simpa [hfun] using hhj
-
-private lemma subgradGrowth_nonneg (G : EuclideanSpace ℝ (Fin d) → ℝ) (s : ℝ) :
-    0 ≤ subgradGrowth G s := by
-  rw [subgradGrowth_def]
-  refine Real.sSup_nonneg ?_
-  rintro _ ⟨p, _, rfl⟩
-  exact norm_nonneg p
-
-private lemma subgradGrowth_mono {F G : EuclideanSpace ℝ (Fin d) → ℝ} {t_max : ℝ}
-    (hass : DazAssumptions F G t_max) {s₁ s₂ : ℝ} (hs₁ : 0 ≤ s₁) (hs₁₂ : s₁ ≤ s₂) :
-    subgradGrowth G s₁ ≤ subgradGrowth G s₂ := by
-  let S₁ := norm '' {p : EuclideanSpace ℝ (Fin d) |
-    ∃ x : EuclideanSpace ℝ (Fin d), ‖x‖ ≤ s₁ ∧ p ∈ Optimization.regularSubdifferential G x}
-  by_cases hne : S₁.Nonempty
-  · rw [subgradGrowth_def, subgradGrowth_def]
-    refine csSup_le_csSup (hass.bddAbove_subgrad s₂ (hs₁.trans hs₁₂)) hne ?_
-    rintro _ ⟨p, ⟨x, hx, hp⟩, rfl⟩
-    exact ⟨p, ⟨x, hx.trans hs₁₂, hp⟩, rfl⟩
-  · rw [Set.not_nonempty_iff_eq_empty] at hne
-    have h0 : subgradGrowth G s₁ = 0 := by
-      rw [subgradGrowth_def]
-      change sSup S₁ = 0
-      rw [hne, Real.sSup_empty]
-    rw [h0]
-    exact subgradGrowth_nonneg G s₂
 
 /-- **Proposition 1**: For any fixed $x \in \mathbb{R}^d$, the map
 $\tau \mapsto M_G^\tau(x)$ is Lipschitz continuous on $(0, t_{\max})$; specifically, there exists

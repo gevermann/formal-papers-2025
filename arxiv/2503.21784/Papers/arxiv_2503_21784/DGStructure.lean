@@ -37,7 +37,7 @@ Formalizes Section 4 up to Corollary 4.5 of Arutyunov and Muravev,
   `Papers.«arxiv-2503.21784».degVal_signedTarget_eq_sub`,
   `Papers.«arxiv-2503.21784».GammaDegSubgroupoid`,
   `Papers.«arxiv-2503.21784».gammaDegIncl`, `Papers.«arxiv-2503.21784».degVal_sub_eq_of_hom`.
-- **Theorem 3.1**: `Papers.«arxiv-2503.21784».IsZeroCharConvolution`,
+- **Theorem 4.2**: `Papers.«arxiv-2503.21784».IsZeroCharConvolution`,
   `Papers.«arxiv-2503.21784».IsSupportedOnDegSubgroupoid`,
   `Papers.«arxiv-2503.21784».isSupportedOnDegSubgroupoid_iff_evalPair_pos`,
   `Papers.«arxiv-2503.21784».sq_zero_derivationOfCharacter_iff`,
@@ -45,10 +45,10 @@ Formalizes Section 4 up to Corollary 4.5 of Arutyunov and Muravev,
   `Papers.«arxiv-2503.21784».isDGAlgebra_derivationOfCharacter_iff`,
   `Papers.«arxiv-2503.21784».isDGAlgebra_iff_charOfDerivation`,
   `Papers.«arxiv-2503.21784».isChainDGAlgebra_derivationOfCharacter_iff`.
-- **Theorem 3.2, counterexamples, and Corollary 3.1**: `Papers.«arxiv-2503.21784».charMatrix`,
+- **Theorem 4.4, counterexamples, and Corollary 4.5**: `Papers.«arxiv-2503.21784».charMatrix`,
   `Papers.«arxiv-2503.21784».linMatrix`,
   `Papers.«arxiv-2503.21784».intertwines_iff_charMatrix_conj`,
-  `Papers.«arxiv-2503.21784».dgAlgEquiv_of_graded_aut_and_equality`,
+  `Papers.«arxiv-2503.21784».dgAlgEquivOfGradedAutAndEquality`,
   `Papers.«arxiv-2503.21784».nonempty_dgAlgEquiv_iff`,
   `Papers.«arxiv-2503.21784».dgAlgEquivEquivGradedAut`,
   `Papers.«arxiv-2503.21784».ungraded_aut_not_dgAlgEquiv_witness`,
@@ -68,7 +68,7 @@ Formalizes Section 4 up to Corollary 4.5 of Arutyunov and Muravev,
   `isDGAlgebra_iff_charOfDerivation`, `isChainDGAlgebra_derivationOfCharacter_iff`.
 - Definition 4.3 and Theorem 4.4: `TauCeti.DGAlgEquiv`,
   `charMatrix`, `linMatrix`, `intertwines_iff_charMatrix_conj`,
-  `dgAlgEquiv_of_graded_aut_and_equality`, `nonempty_dgAlgEquiv_iff`, `dgAlgEquivEquivGradedAut`.
+  `dgAlgEquivOfGradedAutAndEquality`, `nonempty_dgAlgEquiv_iff`, `dgAlgEquivEquivGradedAut`.
 - Corollary 4.5: `mapGammaObj`, `mapGammaHom`, `mapGammaFunctor`, `pullbackAltCharacter`,
   `domCongr_lifts_to_dgAlgEquiv_iff`, `domCongr_lifts_to_dgAlgEquiv_iff_evalPair`.
 
@@ -301,8 +301,9 @@ theorem isDGAlgebra_iff_charOfDerivation {deg : G →* Multiplicative ℤ}
     TauCeti.IsDGAlgebra (gradeByDeg K deg) d.1 ↔
       IsZeroCharConvolution (charOfDerivation d) ∧
         IsSupportedOnDegSubgroupoid 1 (charOfDerivation d) := by
-  have hd : (derivationOfCharacter (charOfDerivation d)).1 = d.1 :=
-    congrArg Subtype.val ((derivationEquivCharacter K deg).symm_apply_apply d)
+  have hd : (derivationOfCharacter (charOfDerivation d)).1 = d.1 := by
+    simpa only [derivationEquivCharacter_apply, derivationEquivCharacter_symm_apply] using
+      congrArg Subtype.val ((derivationEquivCharacter K deg).symm_apply_apply d)
   rw [← hd, isDGAlgebra_derivationOfCharacter_iff]
 
 /-- **Chain DG-algebra criterion (degree `-1`)**: `derivationOfCharacter χ` defines an
@@ -400,7 +401,7 @@ def dgPaperDerivation {deg : G →* Multiplicative ℤ}
 
 /-- Construct `TauCeti.DGAlgEquiv h₁ h₂` from a grade-preserving algebra automorphism `f`
 satisfying the character-matrix identity `X₂ C = C X₁`. -/
-noncomputable def dgAlgEquiv_of_graded_aut_and_equality {deg : G →* Multiplicative ℤ}
+noncomputable def dgAlgEquivOfGradedAutAndEquality {deg : G →* Multiplicative ℤ}
     {d₁ d₂ : MonoidAlgebra K G →ₗ[K] MonoidAlgebra K G}
     (h₁ : TauCeti.IsDGAlgebra (gradeByDeg K deg) d₁)
     (h₂ : TauCeti.IsDGAlgebra (gradeByDeg K deg) d₂)
@@ -415,11 +416,13 @@ noncomputable def dgAlgEquiv_of_graded_aut_and_equality {deg : G →* Multiplica
   toAlgEquiv := f
   map_mem' ha := hgrad ha
   map_d' a := by
-    have hd₁ : (derivationOfCharacter (charOfDerivation (dgPaperDerivation h₁))).1 = d₁ :=
-      congrArg Subtype.val
+    have hd₁ : (derivationOfCharacter (charOfDerivation (dgPaperDerivation h₁))).1 = d₁ := by
+      simpa only [derivationEquivCharacter_apply, derivationEquivCharacter_symm_apply,
+        coe_dgPaperDerivation] using congrArg Subtype.val
         ((derivationEquivCharacter K deg).symm_apply_apply (dgPaperDerivation h₁))
-    have hd₂ : (derivationOfCharacter (charOfDerivation (dgPaperDerivation h₂))).1 = d₂ :=
-      congrArg Subtype.val
+    have hd₂ : (derivationOfCharacter (charOfDerivation (dgPaperDerivation h₂))).1 = d₂ := by
+      simpa only [derivationEquivCharacter_apply, derivationEquivCharacter_symm_apply,
+        coe_dgPaperDerivation] using congrArg Subtype.val
         ((derivationEquivCharacter K deg).symm_apply_apply (dgPaperDerivation h₂))
     have hint := (intertwines_iff_charMatrix_conj f.toLinearMap
       (charOfDerivation (dgPaperDerivation h₁))
@@ -443,17 +446,19 @@ noncomputable def dgAlgEquivEquivGradedAut {deg : G →* Multiplicative ℤ}
             ∑ᶠ h : G, charMatrix (charOfDerivation (dgPaperDerivation h₁)) h g *
               linMatrix f.toLinearMap x h } where
   toFun e := ⟨e.toAlgEquiv, ⟨fun {_ _} ha ↦ e.map_mem' ha, by
-    have hd₁ : (derivationOfCharacter (charOfDerivation (dgPaperDerivation h₁))).1 = d₁ :=
-      congrArg Subtype.val
+    have hd₁ : (derivationOfCharacter (charOfDerivation (dgPaperDerivation h₁))).1 = d₁ := by
+      simpa only [derivationEquivCharacter_apply, derivationEquivCharacter_symm_apply,
+        coe_dgPaperDerivation] using congrArg Subtype.val
         ((derivationEquivCharacter K deg).symm_apply_apply (dgPaperDerivation h₁))
-    have hd₂ : (derivationOfCharacter (charOfDerivation (dgPaperDerivation h₂))).1 = d₂ :=
-      congrArg Subtype.val
+    have hd₂ : (derivationOfCharacter (charOfDerivation (dgPaperDerivation h₂))).1 = d₂ := by
+      simpa only [derivationEquivCharacter_apply, derivationEquivCharacter_symm_apply,
+        coe_dgPaperDerivation] using congrArg Subtype.val
         ((derivationEquivCharacter K deg).symm_apply_apply (dgPaperDerivation h₂))
     refine (intertwines_iff_charMatrix_conj e.toAlgEquiv.toLinearMap
       (charOfDerivation (dgPaperDerivation h₁))
       (charOfDerivation (dgPaperDerivation h₂))).mp fun a ↦ ?_
     rw [hd₁, hd₂]; exact (e.map_d a).symm⟩⟩
-  invFun f := dgAlgEquiv_of_graded_aut_and_equality h₁ h₂ f.1 f.2.1 f.2.2
+  invFun f := dgAlgEquivOfGradedAutAndEquality h₁ h₂ f.1 f.2.1 f.2.2
   left_inv _ := TauCeti.DGAlgEquiv.toAlgEquiv_injective rfl
   right_inv _ := Subtype.ext rfl
 
@@ -625,10 +630,12 @@ theorem ungraded_aut_conj_not_isDGAlgebra_witness [Nontrivial K] :
   let d₂ : paperGradedDerivationSubmodule K deg :=
     ⟨f.toLinearMap ∘ₗ d₁.1 ∘ₗ f.symm.toLinearMap, hd₂_mem⟩
   refine ⟨d₁, d₂, hd₁_dg, ?_, fun hd₂_dg ↦ ?_⟩
-  · have hd₁_eq : (derivationOfCharacter (charOfDerivation d₁)).1 = d₁.1 :=
-      congrArg Subtype.val ((derivationEquivCharacter K deg).symm_apply_apply d₁)
-    have hd₂_eq : (derivationOfCharacter (charOfDerivation d₂)).1 = d₂.1 :=
-      congrArg Subtype.val ((derivationEquivCharacter K deg).symm_apply_apply d₂)
+  · have hd₁_eq : (derivationOfCharacter (charOfDerivation d₁)).1 = d₁.1 := by
+      simpa only [derivationEquivCharacter_apply, derivationEquivCharacter_symm_apply] using
+        congrArg Subtype.val ((derivationEquivCharacter K deg).symm_apply_apply d₁)
+    have hd₂_eq : (derivationOfCharacter (charOfDerivation d₂)).1 = d₂.1 := by
+      simpa only [derivationEquivCharacter_apply, derivationEquivCharacter_symm_apply] using
+        congrArg Subtype.val ((derivationEquivCharacter K deg).symm_apply_apply d₂)
     refine (intertwines_iff_charMatrix_conj f.toLinearMap
       (charOfDerivation d₁) (charOfDerivation d₂)).mp fun a ↦ ?_
     rw [hd₁_eq, hd₂_eq]; simp [d₂, LinearMap.comp_apply]
@@ -925,7 +932,7 @@ theorem domCongr_lifts_to_dgAlgEquiv_iff {deg : G →* Multiplicative ℤ}
     rw [dgAlgEquivEquivGradedAut_apply_coe, hef] at heq
     have hr := hlin_rhs g (φ h); rw [φ.symm_apply_apply] at hr
     exact hr.symm.trans (heq.symm.trans (hlin_lhs g (φ h)))
-  · refine ⟨dgAlgEquiv_of_graded_aut_and_equality h₁ h₂ f hf_grad fun g x ↦ ?_, rfl⟩
+  · refine ⟨dgAlgEquivOfGradedAutAndEquality h₁ h₂ f hf_grad fun g x ↦ ?_, rfl⟩
     rw [hlin_lhs, hlin_rhs, hchar (φ.symm x) g, φ.apply_symm_apply]
 
 /-- `Aut(G)` DG-equivalence criterion on all signed pairs `(u, v) ∈ ±G × ±G`. -/

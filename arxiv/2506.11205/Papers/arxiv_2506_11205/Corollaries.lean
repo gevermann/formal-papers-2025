@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Topology.MetricSpace.SuprametricSpace.Contraction
 public import Papers.arxiv_2506_11205.Examples
-public import Papers.arxiv_2506_11205.MainTheorem
 
+import Papers.arxiv_2506_11205.MainTheorem
+import Papers.arxiv_2506_11205.Preliminaries
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Tactic
 
@@ -79,13 +81,13 @@ This module formalizes all corollaries and literature deductions from Hassan Kha
   - Theorem 2 (Karapinar et al., 2025, Theorem 2.2, lines 238--248):
     `isCauchySeq_iterate_of_isNonnegInterpolativeMetric`,
     `hasBoundedOrbits_of_isNonnegInterpolativeMetric`, `theorem2_karapinar`.
-  - Corollary 1 (`\label{strong-bsupra-gen-matko}`, lines 476--484):
+  - Corollary 1 (lines 476--484):
     `corollary1_strong_bsuprametric`, `corollary1_suprametric`,
     `corollary1_strong_bsupra_or_suprametric`.
   - Corollary 2 (Berzig, 2024, Theorem 3.2 & Theorem 2.1, lines 486--495):
     `corollary2_berzig_thm3_2`, `corollary2_berzig_thm2_1`.
-  - Corollary 3 (`\label{cirictype-bmetric}`, lines 497--503): `corollary3_cirictype_bmetric`.
-  - Corollary 4 (`\label{gen-iterpol}`, lines 507--515): `corollary4_gen_interpolative`,
+  - Corollary 3 (lines 497--503): `corollary3_cirictype_bmetric`.
+  - Corollary 4 (lines 507--515): `corollary4_gen_interpolative`,
     `corollary4_nonneg_interpolative`.
   - Czerwik (1993) / Kajántó–Lukács (2018) deduction (line 516):
     `corollary_czerwik_kajanto_bmetric`.
@@ -106,7 +108,7 @@ section Corollary1
 
 variable {X : Type*} {s c : ℝ} {Δ : X → X → ℝ} {θ : ℝ → ℝ} {T : X → X}
 
-/-- **Corollary 1 (`\label{strong-bsupra-gen-matko}`, strong $b$-suprametric case)**: on a nonempty
+/-- **Corollary 1 (strong $b$-suprametric case)**: on a nonempty
 complete strong $b$-suprametric space $(X, \Delta)$, automatic joint (and hence separate)
 sequential continuity of $\Delta$ removes the continuity hypothesis in Theorem 3. -/
 theorem corollary1_strong_bsuprametric [Nonempty X] (hΔ : IsStrongBSuprametric s c Δ)
@@ -119,7 +121,7 @@ theorem corollary1_strong_bsuprametric [Nonempty X] (hΔ : IsStrongBSuprametric 
   theorem3_bsupra_gen_matko hΔ.isBSuprametric hc hθ hcontr
     (Or.inr hΔ.isSeqSeparatelyContinuous) horb
 
-/-- **Corollary 1 (`\label{strong-bsupra-gen-matko}`, suprametric case)**: on a nonempty complete
+/-- **Corollary 1 (suprametric case)**: on a nonempty complete
 suprametric space $(X, \Delta)$, automatic joint (and hence separate) sequential continuity of
 $\Delta$ removes the continuity hypothesis in Theorem 3. -/
 theorem corollary1_suprametric [Nonempty X] (hΔ : IsSuprametric c Δ) (hc : IsComplete Δ)
@@ -132,7 +134,7 @@ theorem corollary1_suprametric [Nonempty X] (hΔ : IsSuprametric c Δ) (hc : IsC
   theorem3_bsupra_gen_matko hΔ.isBSuprametric_one hc hθ hcontr
     (Or.inr hΔ.isSeqSeparatelyContinuous) horb
 
-/-- **Corollary 1 (`\label{strong-bsupra-gen-matko}`, combined statement)**: let $(X, \Delta)$ be
+/-- **Corollary 1 (combined statement)**: let $(X, \Delta)$ be
 a nonempty complete strong $b$-suprametric space or a nonempty complete suprametric space,
 $\theta \in \Theta_1$, and $T : X \to X$ a Ćirić–Matkowski contraction with bounded orbits. Then
 $T$ has a unique fixed point $\xi$, and $\{T^n x\}$ converges to $\xi$ for every $x \in X$. -/
@@ -156,9 +158,10 @@ section Corollary2
 
 variable {X : Type*} {s c : ℝ} {Δ : X → X → ℝ} {θ : ℝ → ℝ} {T : X → X}
 
-/-- **Corollary 2 (Berzig, 2024, Theorem 3.2)**: deduced directly from Theorem 3 by observing
-that any Matkowski contraction $\Delta(Tx, Ty) \le \theta(\Delta(x, y))$ on a $b$-suprametric
-space is $\tau_\Delta$-continuous and satisfies the Ćirić–Matkowski contraction inequality. -/
+/-- **Corollary 2 (Berzig, 2024, Theorem 3.2)**: deduced directly from Theorem 3 on a nonempty
+complete $b$-suprametric space by observing that any Matkowski contraction
+$\Delta(Tx, Ty) \le \theta(\Delta(x, y))$ is $\tau_\Delta$-continuous and satisfies the
+Ćirić–Matkowski contraction inequality. -/
 theorem corollary2_berzig_thm3_2 [Nonempty X] (hΔ : IsBSuprametric s c Δ) (hc : IsComplete Δ)
     (hθ : IsComparisonFunction θ) (hcontr : ∀ x y : X, Δ (T x) (T y) ≤ θ (Δ x y))
     (horb : HasBoundedOrbits Δ T) :
@@ -170,7 +173,7 @@ theorem corollary2_berzig_thm3_2 [Nonempty X] (hΔ : IsBSuprametric s c Δ) (hc 
     (hT.isCiricMatkowskiContraction hΔ.isSemiMetric).dist_le
     (Or.inl (hT.continuous_inducedTopology hΔ)) horb
 
-/-- **Corollary 2 (Berzig, 2024, Theorem 2.1)**: specialization to complete strong
+/-- **Corollary 2 (Berzig, 2024, Theorem 2.1)**: specialization to nonempty complete strong
 $b$-suprametric spaces. -/
 theorem corollary2_berzig_thm2_1 [Nonempty X] (hΔ : IsStrongBSuprametric s c Δ)
     (hc : IsComplete Δ) (hθ : IsComparisonFunction θ)
@@ -217,8 +220,8 @@ theorem corollary4_gen_interpolative [Nonempty X] (hΔ : IsInterpolativeMetric �
   corollary3_cirictype_bmetric hΔ.isBMetric hc hθ hcontr
     (Or.inr hΔ.isSeqSeparatelyContinuous) horb
 
-/-- Extended $0 \le \alpha < 1$, $c \ge 0$ version of Corollary 4 for non-negative interpolative
-metric spaces (`IsNonnegInterpolativeMetric`). -/
+/-- Extended $0 \le \alpha < 1$, $c \ge 0$ version of Corollary 4 for nonempty complete
+nonnegative interpolative metric spaces (`IsNonnegInterpolativeMetric`). -/
 theorem corollary4_nonneg_interpolative [Nonempty X] (hΔ : IsNonnegInterpolativeMetric α c Δ)
     (hc : IsComplete Δ) (hθ : IsComparisonFunction θ)
     (hcontr : ∀ x y : X, Δ (T x) (T y) ≤ θ (max (Δ x y) (max (Δ x (T x)) (Δ y (T y)))))
@@ -359,8 +362,9 @@ theorem hasBoundedOrbits_of_isNonnegInterpolativeMetric
     (isCauchySeq_iterate_of_isNonnegInterpolativeMetric hΔ hθ hcontr x)
 
 /-- **Theorem 2 (Karapinar et al., 2025, Theorem 2.2)**: unconditional Ćirić–Matkowski
-fixed-point theorem for $0 \le \alpha < 1$, $c \ge 0$, and $\theta \in \Theta_2$
-(`IsCComparisonFunction θ`), deduced from Corollary 4 and automatic orbit boundedness. -/
+fixed-point theorem on a nonempty complete $(\alpha, c)$-interpolative metric space for
+$0 \le \alpha < 1$, $c \ge 0$, and $\theta \in \Theta_2$ (`IsCComparisonFunction θ`), deduced from
+Corollary 4 and automatic orbit boundedness. -/
 theorem theorem2_karapinar [Nonempty X] (hΔ : IsNonnegInterpolativeMetric α c Δ)
     (hc : IsComplete Δ) (hθ : IsCComparisonFunction θ)
     (hcontr : ∀ x y : X, Δ (T x) (T y) ≤ θ (max (Δ x y) (max (Δ x (T x)) (Δ y (T y))))) :
@@ -372,7 +376,8 @@ theorem theorem2_karapinar [Nonempty X] (hΔ : IsNonnegInterpolativeMetric α c 
 
 /-- **Czerwik (1993) and Kajántó–Lukács (2018) $b$-metric Matkowski theorem**: unconditional
 deduction from Corollary 3 for Matkowski contractions $\Delta(Tx, Ty) \le \theta(\Delta(x, y))$ on
-complete $b$-metric spaces, deriving orbit boundedness directly from the contraction condition. -/
+nonempty complete $b$-metric spaces, deriving orbit boundedness directly from the contraction
+condition. -/
 theorem corollary_czerwik_kajanto_bmetric [Nonempty X] (hΔ : IsBMetric s Δ) (hc : IsComplete Δ)
     (hθ : IsComparisonFunction θ) (hcontr : ∀ x y : X, Δ (T x) (T y) ≤ θ (Δ x y)) :
     (∃! ξ : X, Function.IsFixedPt T ξ) ∧

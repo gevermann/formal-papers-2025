@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Herbert Spohn, "The Popkov-Schütz two-lane
-   lattice gas: Universality for general jump rates", arXiv:2510.12678 (v1),
+   lattice gas: Universality for general jump rates", arXiv:2510.12678 (v2),
    https://arxiv.org/abs/2510.12678. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Basic
 # Popkov–Schütz Two-Lane Lattice Gas: Microscopic Rates, Rung Product Measure, and Currents
 
 Formalizes Section 2 of Herbert Spohn, *The Popkov-Schütz two-lane lattice gas: Universality for
-general jump rates* (`arXiv:2510.12678v1`): the eight nearest-neighbor exchange rates on a
+general jump rates* (`arXiv:2510.12678v2`): the eight nearest-neighbor exchange rates on a
 two-lane ladder with spatial reflection symmetry, the rung-product stationary Gibbs distribution,
 single-rung occupancy probabilities, and the exact steady-state current identity.
 
@@ -46,7 +46,7 @@ single-rung occupancy probabilities, and the exact steady-state current identity
 
 ## Formalization Notes
 
-In `PSgeneralLong.tex` (`arXiv:2510.12678v1`), equation `(9)` omits a trailing factor `\Omega` in
+In `PSgeneralLongRiv.tex` (`arXiv:2510.12678v2`), equation `(9)` omits a trailing factor `\Omega` in
 its third term (`c(1 - u - v + \Omega)` instead of `c(1 - u - v + \Omega)\Omega`). The corrected
 expression is used immediately by the author in equation `(12)` and is formalized in
 `expectedBondCurrentEta_eq_currentEta` and `currentEta`.
@@ -95,22 +95,30 @@ structure JumpRates where
   /-- Nonnegativity of `δTilde`. -/
   δTilde_nonneg : 0 ≤ δTilde
 
+attribute [nolint defsWithUnderscore] JumpRates.α JumpRates.β JumpRates.γ JumpRates.δ
+attribute [nolint defsWithUnderscore] JumpRates.αTilde JumpRates.βTilde JumpRates.γTilde
+attribute [nolint defsWithUnderscore] JumpRates.δTilde
+
 /-- Effective bias `a = \alpha - \tilde{\alpha}` on empty opposite-lane rungs. -/
+@[nolint defsWithUnderscore]
 def aRate (r : JumpRates) : ℝ := r.α - r.αTilde
 
 lemma aRate_def (r : JumpRates) : aRate r = r.α - r.αTilde := by unfold aRate; rfl
 
 /-- Effective bias `b = \beta - \tilde{\beta}` on occupied opposite-lane rungs. -/
+@[nolint defsWithUnderscore]
 def bRate (r : JumpRates) : ℝ := r.β - r.βTilde
 
 lemma bRate_def (r : JumpRates) : bRate r = r.β - r.βTilde := by unfold bRate; rfl
 
 /-- Cross-coupling bias `c = \gamma - \tilde{\delta}` appearing in the steady-state current. -/
+@[nolint defsWithUnderscore]
 def cRate (r : JumpRates) : ℝ := r.γ - r.δTilde
 
 lemma cRate_def (r : JumpRates) : cRate r = r.γ - r.δTilde := by unfold cRate; rfl
 
 /-- Cross-coupling bias `d = \delta - \tilde{\gamma}` appearing in the steady-state current. -/
+@[nolint defsWithUnderscore]
 def dRate (r : JumpRates) : ℝ := r.δ - r.γTilde
 
 lemma dRate_def (r : JumpRates) : dRate r = r.δ - r.γTilde := by unfold dRate; rfl
@@ -118,6 +126,7 @@ lemma dRate_def (r : JumpRates) : dRate r = r.δ - r.γTilde := by unfold dRate;
 /-- Stationarity condition ensuring that the rung-product Gibbs measure with coupling parameter
 `\nu` is invariant for the two-lane Popkov–Schütz dynamics:
 `a = b = \gamma \mathrm{e}^{-\nu} - \tilde{\gamma} = \delta - \tilde{\delta} \mathrm{e}^{-\nu}`. -/
+@[nolint defsWithUnderscore]
 def IsStationary (r : JumpRates) (ν : ℝ) : Prop :=
   aRate r = bRate r ∧
     aRate r = r.γ * Real.exp (-ν) - r.γTilde ∧
@@ -132,6 +141,7 @@ lemma isStationary_def (r : JumpRates) (ν : ℝ) :
 /-- Cyclic TASEP specialization
 (`\tilde{\alpha} = \tilde{\beta} = \tilde{\gamma} = \tilde{\delta} = 0`,
 `\alpha = \beta = \delta = 1`, `\gamma = 1 + q`) for `q > -1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tasepCyclicRates (q : ℝ) (hq : -1 < q) : JumpRates where
   α := 1
   β := 1
@@ -190,6 +200,7 @@ theorem tasepCyclicRates_isStationary (q : ℝ) (hq : -1 < q) :
 /-- Four-parameter family of stationary jump rates normalized to time scale `a = 1` for
 `q > -1` and arbitrary nonnegative backward rates
 `(\tilde{\alpha}, \tilde{\beta}, \tilde{\gamma}, \tilde{\delta}) \in [0, \infty)^4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def generalStationaryRates (q : ℝ) (hq : -1 < q)
     (αT βT γT δT : ℝ) (hαT : 0 ≤ αT) (hβT : 0 ≤ βT) (hγT : 0 ≤ γT) (hδT : 0 ≤ δT) :
     JumpRates where
@@ -275,6 +286,7 @@ theorem generalStationaryRates_isStationary (q : ℝ) (hq : -1 < q)
 /-! ### Microscopic nearest-neighbor exchange rates and bond currents -/
 
 /-- Real-valued occupation indicator (`1` if occupied, `0` if empty). -/
+@[nolint defsWithUnderscore]
 def occ (b : Bool) : ℝ := if b then 1 else 0
 
 @[simp] lemma occ_false : occ false = 0 := by unfold occ; rfl
@@ -285,6 +297,7 @@ lemma one_sub_occ (b : Bool) : 1 - occ b = occ (!b) := by
 
 /-- Total nearest-neighbor exchange rate `c_{j,j+1}^\eta` on lane 1 given local occupations
 `(\eta_j, \eta_{j+1}, \zeta_j, \zeta_{j+1})`. -/
+@[nolint defsWithUnderscore]
 def exchangeRateEta (r : JumpRates) (η₀ η₁ ζ₀ ζ₁ : Bool) : ℝ :=
   occ η₀ * (1 - occ η₁) *
     (r.α * (1 - occ ζ₀) * (1 - occ ζ₁) + r.β * occ ζ₀ * occ ζ₁ +
@@ -305,6 +318,7 @@ lemma exchangeRateEta_def (r : JumpRates) (η₀ η₁ ζ₀ ζ₁ : Bool) :
 
 /-- Total nearest-neighbor exchange rate `c_{j,j+1}^\zeta` on lane 2 given local occupations
 `(\eta_j, \eta_{j+1}, \zeta_j, \zeta_{j+1})`. -/
+@[nolint defsWithUnderscore]
 def exchangeRateZeta (r : JumpRates) (η₀ η₁ ζ₀ ζ₁ : Bool) : ℝ :=
   occ ζ₀ * (1 - occ ζ₁) *
     (r.αTilde * (1 - occ η₀) * (1 - occ η₁) + r.βTilde * occ η₀ * occ η₁ +
@@ -345,6 +359,7 @@ theorem exchangeRateZeta_nonneg (r : JumpRates) (η₀ η₁ ζ₀ ζ₁ : Bool)
 
 /-- Signed instantaneous particle current across bond `(j, j+1)` on lane 1 (rightward jump rate
 minus leftward jump rate). -/
+@[nolint defsWithUnderscore]
 def bondCurrentEta (r : JumpRates) (η₀ η₁ ζ₀ ζ₁ : Bool) : ℝ :=
   occ η₀ * (1 - occ η₁) *
     (r.α * (1 - occ ζ₀) * (1 - occ ζ₁) + r.β * occ ζ₀ * occ ζ₁ +
@@ -364,6 +379,7 @@ lemma bondCurrentEta_def (r : JumpRates) (η₀ η₁ ζ₀ ζ₁ : Bool) :
   unfold bondCurrentEta; rfl
 
 /-- Signed instantaneous particle current across bond `(j, j+1)` on lane 2. -/
+@[nolint defsWithUnderscore]
 def bondCurrentZeta (r : JumpRates) (η₀ η₁ ζ₀ ζ₁ : Bool) : ℝ :=
   occ ζ₀ * (1 - occ ζ₁) *
     (r.αTilde * (1 - occ η₀) * (1 - occ η₁) + r.βTilde * occ η₀ * occ η₁ +
@@ -391,6 +407,7 @@ theorem bondCurrentZeta_eq_neg_reflect (r : JumpRates) (η₀ η₁ ζ₀ ζ₁ 
 /-! ### Rung-product Gibbs distribution and single-rung probabilities -/
 
 /-- Correlation parameter `q = \mathrm{e}^{\nu} - 1 > -1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qParam (ν : ℝ) : ℝ := Real.exp ν - 1
 
 lemma qParam_def (ν : ℝ) : qParam ν = Real.exp ν - 1 := by unfold qParam; rfl
@@ -405,6 +422,7 @@ lemma neg_one_lt_qParam (ν : ℝ) : -1 < qParam ν := by
 
 /-- Quadratic discriminant `(1 + q(1 - u - v))^2 + 4 q u v` determining the rung pair occupancy
 `\Omega`. -/
+@[nolint defsWithUnderscore]
 def omegaDiscriminant (q u v : ℝ) : ℝ :=
   (1 + q * (1 - u - v)) ^ 2 + 4 * q * u * v
 
@@ -445,6 +463,7 @@ theorem omegaDiscriminant_pos {q u v : ℝ} (hq : -1 < q)
 /-- Joint rung occupancy `\Omega = p_{11}` as a function of `q > -1` and densities `u, v`,
 defined by `\frac{1}{2q}(-1 - q(1 - u - v) + \sqrt{(1 + q(1 - u - v))^2 + 4 q u v})` for
 `q \ne 0` and continuously extended by `u v` at `q = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def omega (q u v : ℝ) : ℝ :=
   if q = 0 then u * v
   else (-1 - q * (1 - u - v) + Real.sqrt (omegaDiscriminant q u v)) / (2 * q)
@@ -518,30 +537,35 @@ theorem omega_half_half {q : ℝ} (hq : -1 < q) :
   ring
 
 /-- Single-rung empty-empty probability `p_{00} = 1 - u - v + \Omega`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rungProb00 (q u v : ℝ) : ℝ := 1 - u - v + omega q u v
 
 lemma rungProb00_def (q u v : ℝ) : rungProb00 q u v = 1 - u - v + omega q u v := by
   unfold rungProb00; rfl
 
 /-- Single-rung empty-occupied probability `p_{01} = v - \Omega`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rungProb01 (q u v : ℝ) : ℝ := v - omega q u v
 
 lemma rungProb01_def (q u v : ℝ) : rungProb01 q u v = v - omega q u v := by
   unfold rungProb01; rfl
 
 /-- Single-rung occupied-empty probability `p_{10} = u - \Omega`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rungProb10 (q u v : ℝ) : ℝ := u - omega q u v
 
 lemma rungProb10_def (q u v : ℝ) : rungProb10 q u v = u - omega q u v := by
   unfold rungProb10; rfl
 
 /-- Single-rung occupied-occupied probability `p_{11} = \Omega`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rungProb11 (q u v : ℝ) : ℝ := omega q u v
 
 lemma rungProb11_def (q u v : ℝ) : rungProb11 q u v = omega q u v := by
   unfold rungProb11; rfl
 
 /-- Single-rung probability mass `p_{\eta,\zeta}` indexed by `Bool × Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rungProb (q u v : ℝ) : Bool × Bool → ℝ
   | (false, false) => rungProb00 q u v
   | (false, true) => rungProb01 q u v
@@ -671,6 +695,7 @@ theorem rungProb_pos {q u v : ℝ} (hq : -1 < q)
   · exact hp11_pos
 
 /-- Unnormalized single-rung Gibbs weight `\exp(-\nu \eta \zeta + \mu_1 \eta + \mu_2 \zeta)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gibbsWeight (ν μ₁ μ₂ : ℝ) (ez : Bool × Bool) : ℝ :=
   Real.exp (-ν * occ ez.1 * occ ez.2 + μ₁ * occ ez.1 + μ₂ * occ ez.2)
 
@@ -684,6 +709,7 @@ lemma gibbsWeight_pos (ν μ₁ μ₂ : ℝ) (ez : Bool × Bool) : 0 < gibbsWeig
 
 /-- Single-rung partition function
 `Z = \sum_{\eta,\zeta \in \{0,1\}} \exp(-\nu \eta \zeta + \mu_1 \eta + \mu_2 \zeta)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gibbsPartition (ν μ₁ μ₂ : ℝ) : ℝ :=
   ∑ ez : Bool × Bool, gibbsWeight ν μ₁ μ₂ ez
 
@@ -696,6 +722,7 @@ lemma gibbsPartition_pos (ν μ₁ μ₂ : ℝ) : 0 < gibbsPartition ν μ₁ μ
   exact Finset.sum_pos (fun ez _ => gibbsWeight_pos ν μ₁ μ₂ ez) Finset.univ_nonempty
 
 /-- Single-rung grand-canonical Gibbs mass function `P(\eta, \zeta)` on `Bool × Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gibbsPMF (ν μ₁ μ₂ : ℝ) : PMF (Bool × Bool) :=
   ⟨fun ez => ENNReal.ofReal (gibbsWeight ν μ₁ μ₂ ez / gibbsPartition ν μ₁ μ₂), by
     have hsum :
@@ -809,6 +836,7 @@ theorem gibbsPMF_eq_rungProb (ν μ₁ μ₂ : ℝ) (ez : Bool × Bool) :
 /-! ### Steady-state currents and algebraic decomposition -/
 
 /-- Two-rung product expectation `\langle J_{j,j+1}^\eta \rangle` of the lane-1 signed current. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedBondCurrentEta (r : JumpRates) (q u v : ℝ) : ℝ :=
   ∑ e₀ : Bool, ∑ e₁ : Bool, ∑ z₀ : Bool, ∑ z₁ : Bool,
     rungProb q u v (e₀, z₀) * rungProb q u v (e₁, z₁) * bondCurrentEta r e₀ e₁ z₀ z₁
@@ -820,6 +848,7 @@ lemma expectedBondCurrentEta_def (r : JumpRates) (q u v : ℝ) :
   unfold expectedBondCurrentEta; rfl
 
 /-- Two-rung product expectation `\langle J_{j,j+1}^\zeta \rangle` of the lane-2 signed current. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedBondCurrentZeta (r : JumpRates) (q u v : ℝ) : ℝ :=
   ∑ e₀ : Bool, ∑ e₁ : Bool, ∑ z₀ : Bool, ∑ z₁ : Bool,
     rungProb q u v (e₀, z₀) * rungProb q u v (e₁, z₁) * bondCurrentZeta r e₀ e₁ z₀ z₁
@@ -833,6 +862,7 @@ lemma expectedBondCurrentZeta_def (r : JumpRates) (q u v : ℝ) :
 /-- Steady-state current `j_\eta(u, v)` of lane 1 in its simplified algebraic form:
 `j_\eta(u, v) = a u (1 - u) + (d - a)(u - \Omega)(v - \Omega) + (c - a)(1 - u - v + \Omega)\Omega`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def currentEta (r : JumpRates) (q u v : ℝ) : ℝ :=
   aRate r * u * (1 - u) +
     (dRate r - aRate r) * (u - omega q u v) * (v - omega q u v) +
@@ -846,6 +876,7 @@ lemma currentEta_def (r : JumpRates) (q u v : ℝ) :
   unfold currentEta; rfl
 
 /-- Steady-state current `j_\zeta(u, v)` of lane 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def currentZeta (r : JumpRates) (q u v : ℝ) : ℝ :=
   - currentEta r q v u
 

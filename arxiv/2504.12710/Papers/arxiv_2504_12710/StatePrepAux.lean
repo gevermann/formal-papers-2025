@@ -377,8 +377,7 @@ def liftLayer {d k n : ℕ} [NeZero d] (f : Fin k ↪ Fin n) (L : QuditLayer d k
     exact L.disjoint.imp fun h ↦ by simp only [support_liftGate, Finset.disjoint_map]; exact h
 
 theorem liftLayer_gates {d k n : ℕ} [NeZero d] (f : Fin k ↪ Fin n) (L : QuditLayer d k) :
-    (liftLayer f L).gates = L.gates.map (liftGate f) := by
-  simp only [liftLayer]
+    (liftLayer f L).gates = L.gates.map (liftGate f) := by rfl
 
 theorem eval_liftLayer {d k n : ℕ} [NeZero d] (f : Fin k ↪ Fin n) (L : QuditLayer d k) :
     (liftLayer f L).eval = liftUnitary f L.eval := by
@@ -412,13 +411,12 @@ theorem liftCircuit_nil {d k n : ℕ} [NeZero d] (f : Fin k ↪ Fin n) :
 
 theorem liftCircuit_cons {d k n : ℕ} [NeZero d] (f : Fin k ↪ Fin n)
     (L : QuditLayer d k) (C : QuditCircuit d k) :
-    liftCircuit f (L :: C) = liftLayer f L :: liftCircuit f C := by
-  simp only [liftCircuit, List.map_cons]
+    liftCircuit f (L :: C) = liftLayer f L :: liftCircuit f C := by rfl
 
 theorem mem_liftCircuit_iff {d k n : ℕ} [NeZero d] (f : Fin k ↪ Fin n)
     (C : QuditCircuit d k) (L : QuditLayer d n) :
     L ∈ liftCircuit f C ↔ ∃ L₀ ∈ C, liftLayer f L₀ = L := by
-  simp only [liftCircuit, List.mem_map]
+  exact List.mem_map (b := L)
 
 theorem eval_liftCircuit {d k n : ℕ} [NeZero d] (f : Fin k ↪ Fin n) (C : QuditCircuit d k) :
     (liftCircuit f C).eval = liftUnitary f C.eval := by

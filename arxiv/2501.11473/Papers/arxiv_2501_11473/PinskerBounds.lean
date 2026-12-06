@@ -60,17 +60,22 @@ interior critical-point analysis, and generalized inverse bounds from `arXiv:250
   `exists_bool_fAlphaPinsker_paperTV_attained_of_one_div_le`,
   `iInf_fAlphaDiv_mutuallyAC_eq_fAlphaPinskerLower`, `binaryJointPsi_two_attained`,
   `exists_interior_critical_point_binaryJointPsi`, `injOn_fAlphaPinskerLowerReal`,
-  `not_surjOn_fAlphaPinskerLowerReal_Ico_of_ne_two`, and `paperTV_le_fAlphaPinskerInv_of_le`.
+  `not_surjOn_fAlphaPinskerLowerReal_Ico_of_ne_two`, `surjOn_fAlphaPinskerLowerReal_two`,
+  `bijOn_fAlphaPinskerLowerReal_two`, `paperTV_le_fAlphaPinskerInv`, and
+  `paperTV_le_fAlphaPinskerInv_of_le`.
 
 ## Source correspondence
 
-* `\label{sec:pinsker}`, `\label{rem:pinskerfuncinv}` in
-  `sections/pinsker.tex` and `\label{app:proofpinsker}` in
-  `sections/appendix.tex`.
+From `arXiv:2501.11473v1`:
+* `sections/pinsker.tex` (Section IV: Theorem 6, Remark 7, Theorem 8, Remark 9, Remark 10).
+* `sections/appendix.tex` (Appendix A: joint-range proof of Theorem 8).
 
 ## Formalization Notes
 
-None. -/
+* `sections/pinsker.tex` (Remark 10, lines 118–129): $g_\alpha$ fails to be surjective onto
+  $[0, \infty)$ only when $\alpha \neq 2$ (`not_surjOn_fAlphaPinskerLowerReal_Ico_of_ne_two`);
+  at $\alpha = 2$, $g_2$ is continuous and bijective from $[0, 1)$ onto $[0, \infty)$
+  (`surjOn_fAlphaPinskerLowerReal_two`, `bijOn_fAlphaPinskerLowerReal_two`). -/
 
 public section
 namespace Papers.arxiv_2501_11473
@@ -87,6 +92,7 @@ theorem reversePinskerConst_eq_paper_formula (α : ℝ) {u v : ℝ} (hu : 1 < u)
   congr 1; field_simp [sub_ne_zero.mpr hv.ne, sub_ne_zero.mpr hv.ne.symm]; ring
 
 /-- Pairwise minimum likelihood ratio $\Gamma_{\min}(X, P, Q) = \min_{x \in X} P(x) / Q(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairRatioMin {X : Type*} [Fintype X] [Nonempty X] (P Q : PMF X) : ℝ :=
   (Finset.univ.image fun x : X ↦ (P x).toReal / (Q x).toReal).min' (Finset.univ_nonempty.image _)
 /-- Definitional unfolding of `pairRatioMin`. -/
@@ -98,6 +104,7 @@ theorem pairRatioMin_def {X : Type*} [Fintype X] [Nonempty X] (P Q : PMF X) :
     (c : ℝ) : c ≤ pairRatioMin P Q ↔ ∀ x : X, c ≤ (P x).toReal / (Q x).toReal := by
   rw [pairRatioMin_def, Finset.le_min'_iff]; simp
 /-- Pairwise maximum likelihood ratio $\Gamma_{\max}(X, P, Q) = \max_{x \in X} P(x) / Q(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairRatioMax {X : Type*} [Fintype X] [Nonempty X] (P Q : PMF X) : ℝ :=
   (Finset.univ.image fun x : X ↦ (P x).toReal / (Q x).toReal).max' (Finset.univ_nonempty.image _)
 /-- Definitional unfolding of `pairRatioMax`. -/
@@ -143,6 +150,7 @@ theorem hockeyStickDivReal_eq_zero_of_notMem_Ioo {X : Type*} [Fintype X] [Nonemp
         (pairRatioMax_bounds P hQ).2 (not_lt.mp fun hlt ↦ hγ ⟨hlo, hlt⟩)
 
 /-- Piecewise-linear upper-envelope function $g(\gamma)$ parameterized by `Δ` and `[v, u]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reversePinskerEnvelopeBounds (Δ v u γ : ℝ) : ℝ :=
   if v < γ ∧ γ ≤ 1 ∧ 0 < γ then Δ * ((γ - v) / (1 - v))
   else if 1 < γ ∧ γ < u then Δ * ((u - γ) / (u - 1)) else 0
@@ -155,6 +163,7 @@ theorem reversePinskerEnvelopeBounds_def (Δ v u γ : ℝ) :
     reversePinskerEnvelopeBounds 0 v u γ = 0 := by
   rw [reversePinskerEnvelopeBounds_def]; split_ifs <;> simp
 /-- Pairwise piecewise-linear Hockey-stick upper envelope $g(\gamma)$ for `P, Q : PMF X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reversePinskerEnvelope {X : Type*} [Fintype X] [Nonempty X] [MeasurableSpace X]
     (P Q : PMF X) (γ : ℝ) : ℝ := reversePinskerEnvelopeBounds (paperTV P.toMeasure Q.toMeasure)
       (pairRatioMin P Q) (pairRatioMax P Q) γ
@@ -411,6 +420,7 @@ theorem fAlphaPinskerLowerReal_paperTV_le_fAlphaDiv_of_mutuallyAC {X : Type*} [M
   exact ⟨paperTV_lt_one_of_ac hPQ, h1, h2⟩
 
 /-- Binary $f_\alpha$-divergence $d_{f_\alpha}(p \Vert q)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryFAlphaDiv (α p q : ℝ) : ℝ :=
   p ^ α / q ^ (α - 1) + (1 - p) ^ α / (1 - q) ^ (α - 1) - 1
 /-- Definitional unfolding of `binaryFAlphaDiv`. -/
@@ -425,6 +435,7 @@ theorem binaryFAlphaDiv_one_sub (α p q : ℝ) :
     binaryFAlphaDiv α (1 - p) (1 - q) = binaryFAlphaDiv α p q := by
   rw [binaryFAlphaDiv_def, binaryFAlphaDiv_def, sub_sub_cancel, sub_sub_cancel, add_comm]
 /-- Binary joint-range slice function $\psi_\alpha(p, t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryJointPsi (α p t : ℝ) : ℝ :=
   p ^ α / (p + t) ^ (α - 1) + (1 - p) ^ α / (1 - p - t) ^ (α - 1) - 1
 /-- Definitional unfolding of `binaryJointPsi`. -/
@@ -865,6 +876,42 @@ theorem not_surjOn_fAlphaPinskerLowerReal_Ico_of_ne_two {α : ℝ} (hα : 1 < α
     ¬ Set.SurjOn (fAlphaPinskerLowerReal α) (Set.Ico 0 1) (Set.Ici 0) := by
   obtain ⟨y, hy_pos, hy_miss⟩ := not_surjOn_fAlphaPinskerLowerReal_of_ne_two hα hα2
   intro hsurj; obtain ⟨t, ht, hty⟩ := hsurj (mem_Ici.mpr hy_pos.le); exact hy_miss t ht hty
+
+/-- Boundary surjectivity at `α = 2`: `fAlphaPinskerLowerReal 2` maps `[0, 1)` onto `[0, ∞)`,
+refuting the unqualified non-surjectivity claim of Remark 10 at `α = 2`. -/
+theorem surjOn_fAlphaPinskerLowerReal_two :
+    Set.SurjOn (fAlphaPinskerLowerReal 2) (Set.Ico 0 1) (Set.Ici 0) := by
+  intro y hy
+  have hy0 : 0 ≤ y := hy
+  rcases lt_or_ge y 1 with hy1 | hy1
+  · refine ⟨Real.sqrt y / 2, ⟨div_nonneg (Real.sqrt_nonneg y) zero_le_two, ?_⟩, ?_⟩
+    · have hsq : Real.sqrt y < 1 := Real.sqrt_lt' one_pos |>.mpr (by linarith)
+      linarith
+    · rcases eq_or_lt_of_le hy0 with rfl | hypos
+      · simp
+      · have ht0 : 0 ≤ Real.sqrt y / 2 := div_nonneg (Real.sqrt_nonneg y) zero_le_two
+        have hsq : Real.sqrt y < 1 := Real.sqrt_lt' one_pos |>.mpr (by linarith)
+        have ht_lt : Real.sqrt y / 2 < 1 / 2 := by linarith
+        rw [fAlphaPinskerLowerReal_of_lt_supercritical ht0 (by linarith) le_rfl]
+        have h4 : 4 * (Real.sqrt y / 2) ^ 2 = y := by
+          rw [div_pow, Real.sq_sqrt hy0]; ring
+        norm_num [h4]
+  · have hy1p : 1 ≤ y + 1 := by linarith
+    have hypos : 0 < y + 1 := by linarith
+    have hinv_le : (y + 1)⁻¹ ≤ 1 / 2 := by
+      rw [one_div]; exact inv_anti₀ zero_lt_two (by linarith)
+    refine ⟨1 - (y + 1)⁻¹, ⟨by linarith, sub_lt_self 1 (inv_pos.mpr hypos)⟩, ?_⟩
+    rw [fAlphaPinskerLowerReal_of_le (by norm_num : (1 : ℝ) < 2) (by linarith)]
+    rw [sub_sub_cancel, show (1 - (2 : ℝ)) = -1 by norm_num, Real.rpow_neg_one, inv_inv]
+    ring
+
+/-- Boundary bijectivity at `α = 2`: `fAlphaPinskerLowerReal 2` is a bijection from `[0, 1)` onto
+`[0, ∞)`. -/
+theorem bijOn_fAlphaPinskerLowerReal_two :
+    Set.BijOn (fAlphaPinskerLowerReal 2) (Set.Ico 0 1) (Set.Ici 0) :=
+  ⟨fun _ ht ↦ fAlphaPinskerLowerReal_nonneg (by norm_num) ht.2,
+    injOn_fAlphaPinskerLowerReal (by norm_num), surjOn_fAlphaPinskerLowerReal_two⟩
+
 /-- Total-variation upper bound `paperTV μ ν ≤ fAlphaPinskerInv α (fAlphaDiv α μ ν)` (`1 < α`). -/
 theorem paperTV_le_fAlphaPinskerInv {X : Type*} [MeasurableSpace X] {α : ℝ} (hα : 1 < α)
     (μ ν : Measure X) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :

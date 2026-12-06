@@ -11,8 +11,10 @@ module
 -/
 
 public import PaperLib.Combinatorics.EdgeConnectivity.DiamBound
-public import Papers.arxiv_2503_03421.Preliminaries
+public import PaperLib.Combinatorics.SimpleGraph.UnitGraph
+public import Mathlib.Data.ZMod.Defs
 
+import Papers.arxiv_2503_03421.Preliminaries
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Prod
@@ -62,22 +64,22 @@ This module formalizes Theorems 2.3, 2.4, 2.5, and 2.8 of Sarkar, Hansda, and Ma
 ## Source correspondence
 
 `Apurba_1.tex` (Section 2):
-* Theorem `\label{Number of edges}`:
+* Theorem 2.3 (`Apurba_1.tex:149-152`):
   `two_mul_card_edgeFinset_unitGraph_pi_zmod_of_all_odd`,
   `card_edgeFinset_unitGraph_pi_zmod_of_all_odd`,
   `two_mul_card_edgeFinset_unitGraph_pi_zmod_of_exists_even`,
   `card_edgeFinset_unitGraph_pi_zmod_of_exists_even`.
-* Theorem `\label{bipartite}`:
+* Theorem 2.4 (`Apurba_1.tex:155-161`):
   `isBipartite_unitGraph_pi_zmod_of_exists_even`,
   `isBipartite_unitGraph_pi_zmod_of_existsUnique_even`.
-* Theorem `\label{leq2}` (1)--(3):
+* Theorem 2.5 (`Apurba_1.tex:176-186`) (1)--(3):
   `ediam_unitGraph_pi_odd_prime_pow_le_two`,
   `connected_unitGraph_pi_odd_prime_pow`,
   `diam_unitGraph_pi_odd_prime_pow_le_two`,
   `minDegree_unitGraph_pi_odd_prime_pow`,
   `edgeConnectivity_unitGraph_pi_odd_prime_pow`,
   `edgeConnectivity_toNat_unitGraph_pi_odd_prime_pow`.
-* Theorem `\label{leq3}` (1)--(3):
+* Theorem 2.8 (`Apurba_1.tex:253-262`) (1)--(3):
   `ediam_unitGraph_pi_odd_prod_two_pow_le_three`,
   `connected_unitGraph_pi_odd_prod_two_pow`,
   `diam_unitGraph_pi_odd_prod_two_pow_le_three`,
@@ -91,7 +93,7 @@ This module formalizes Theorems 2.3, 2.4, 2.5, and 2.8 of Sarkar, Hansda, and Ma
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_03421
 

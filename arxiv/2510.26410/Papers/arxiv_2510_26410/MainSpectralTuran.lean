@@ -63,7 +63,10 @@ Corresponds to Theorem 1.1 (`thm:main`), Corollary 1.1 (`coro:Liu-Ning-26`), Cor
 In Theorem 1.1 (`thm:main`) of `arXiv:2510.26410`, the equality characterization omits the
 hypotheses that `G` has at least one edge and nonzero edge weights `w(e) ≠ 0` on edges `e ∈ E(G)`
 (without `w(e) ≠ 0`, zero-weight edges are invisible to `A(G)` and `λ(G)`). `thm_main_eq_iff`
-adds `G.edgeFinset.Nonempty` and `∀ u v, G.Adj u v → w u v ≠ 0`.
+adds `G.edgeFinset.Nonempty` and `∀ u v, G.Adj u v → w u v ≠ 0`, and `coro_liu_ning_26_eq_iff`
+adds `G.edgeFinset.Nonempty`. Likewise, `coro_weighted_edwards_elphick` and
+`coro_weighted_cvetkovic` make explicit `[Nonempty V]`, since on `V = Empty` one has `χ(G) = 0`
+while the totalized left-hand side `1 + 0 / 0` equals `1`. See `README.md#formalization-notes`.
 -/
 
 public section

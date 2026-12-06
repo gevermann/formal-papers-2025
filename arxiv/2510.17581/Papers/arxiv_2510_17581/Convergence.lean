@@ -16,9 +16,9 @@ public import PaperLib.Optimization.FirstOrder.Smoothness
 
 Formalization of Sections 4.1–4.3.1 (`sections/conv_theory.tex`) of Macedo and Bueno (*An Inexact
 General Descent Method with Applications in Differential Equation-Constrained Optimization*,
-`arXiv:2510.17581v1`): coordinate-free inexact quadratic upper bound (`lem:iqub`), general
-inexact descent directions (`eq:gdi`), one-step descent inequalities (`lem:idl`, `lem:stronger`),
-admissible interval nonemptiness, and global convergence under bounded step sizes (`thm:bound_tk`).
+`arXiv:2510.17581v1`): coordinate-free inexact quadratic upper bound (Lemma 4.1), general
+inexact descent directions (Eqs. (14a)-(14b)), one-step descent inequalities (Lemmas 4.2-4.3),
+admissible interval nonemptiness, and global convergence under bounded step sizes (Theorem 4.3).
 
 ## Main declarations
 
@@ -41,25 +41,26 @@ admissible interval nonemptiness, and global convergence under bounded step size
 
 Corresponds to `sections/conv_theory.tex` (`arXiv:2510.17581v1`):
 
-* `\label{lem:iqub}` (`\eqref{eq:e_dz}`): `inexact_apply_le_add_inner_add_div_norm_sq`.
-* `\label{eq:gdi}` (`\eqref{eq:gdicond_a}`, `\eqref{eq:gdicond_b}`): `IsGeneralDescentDir`.
-* `\label{lem:idl}` (`\eqref{eq:idl}`): `inexact_descent_lemma`.
-* `\label{lem:stronger}` (`\eqref{eq:stronger_-1}`, `\eqref{eq:tk_int}`, and open-interval remark):
+* Lemma 4.1 (`sections/conv_theory.tex:7-20`): `inexact_apply_le_add_inner_add_div_norm_sq`.
+* General descent direction conditions (`Section 4.2, sections/conv_theory.tex:60-67`):
+  `IsGeneralDescentDir`.
+* Lemma 4.2 (`sections/conv_theory.tex:143-152`): `inexact_descent_lemma`.
+* Lemma 4.3 (`sections/conv_theory.tex:175-198`, and open-interval remark `lines 208-210`):
   `igdmDiscr`, `igdmStepLower`, `igdmStepUpper`, `inexact_descent_monotone_step`,
   `inexact_descent_monotone_of_mem_Ioo`, `igdmStepLower_nonneg`,
   `igdmStepLower_lt_igdmStepUpper`, `igdmStepUpper_le`, `igdmStepLower_zero_beta`,
   `igdmStepUpper_zero_beta`.
-* `\label{thm:bound_tk}`: `igdm_bounded_step_interval_nonempty`, `igdm_bounded_step_monotone`,
-  `igdm_bounded_step_summable_sq`, `igdm_bounded_step_tendsto_zero`,
-  `igdm_bounded_step_tendsto_grad_zero`, `igdm_bounded_step_clusterPt_stationary`,
-  `igdm_bounded_step_convergence`.
+* Theorem 4.3 (`sections/conv_theory.tex:231-246`): `igdm_bounded_step_interval_nonempty`,
+  `igdm_bounded_step_monotone`, `igdm_bounded_step_summable_sq`,
+  `igdm_bounded_step_tendsto_zero`, `igdm_bounded_step_tendsto_grad_zero`,
+  `igdm_bounded_step_clusterPt_stationary`, `igdm_bounded_step_convergence`.
 
 ## Formalization Notes
 
 None for the results in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set TauCeti Topology
 open scoped InnerProductSpace RealInnerProductSpace
@@ -100,7 +101,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- General descent direction condition for sequences of inexact gradients `g` and search
 directions `s` with positive parameters `c₁, c₂ : ℝ`:
 `c₁ * ‖g k‖ ^ 2 ≤ -⟪g k, s k⟫_ℝ` and `‖s k‖ ≤ c₂ * ‖g k‖` for all `k : ℕ`. -/
-def IsGeneralDescentDir (g s : ℕ → E) (c₁ c₂ : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsGeneralDescentDir (g s : ℕ → E) (c₁ c₂ : ℝ) : Prop :=
   ∀ k : ℕ, c₁ * ‖g k‖ ^ 2 ≤ -⟪g k, s k⟫_ℝ ∧ ‖s k‖ ≤ c₂ * ‖g k‖
 
 /-- Definitional unfolding of `IsGeneralDescentDir`. -/
@@ -146,7 +147,7 @@ theorem inexact_descent_lemma {L c₁ c₂ : ℝ} {f : E → ℝ} {grad : E → 
 
 /-- Discriminant `Δ = c₁ ^ 2 - (L + 1) * c₂ ^ 2 * β ^ 2` for the admissible step-size interval
 under relative gradient error `δ k ≤ β * ‖g k‖`. -/
-def igdmDiscr (L c₁ c₂ β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def igdmDiscr (L c₁ c₂ β : ℝ) : ℝ :=
   c₁ ^ 2 - (L + 1) * c₂ ^ 2 * β ^ 2
 
 /-- Definitional unfolding of `igdmDiscr`. -/
@@ -155,7 +156,7 @@ theorem igdmDiscr_def (L c₁ c₂ β : ℝ) :
   rfl
 
 /-- Lower endpoint `t₁ = (c₁ - √Δ) / (c₂ ^ 2 * (L + 1))` of the admissible step-size interval. -/
-noncomputable def igdmStepLower (L c₁ c₂ β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def igdmStepLower (L c₁ c₂ β : ℝ) : ℝ :=
   (c₁ - Real.sqrt (igdmDiscr L c₁ c₂ β)) / (c₂ ^ 2 * (L + 1))
 
 /-- Definitional unfolding of `igdmStepLower`. -/
@@ -164,7 +165,7 @@ theorem igdmStepLower_def (L c₁ c₂ β : ℝ) :
   rfl
 
 /-- Upper endpoint `t₂ = (c₁ + √Δ) / (c₂ ^ 2 * (L + 1))` of the admissible step-size interval. -/
-noncomputable def igdmStepUpper (L c₁ c₂ β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def igdmStepUpper (L c₁ c₂ β : ℝ) : ℝ :=
   (c₁ + Real.sqrt (igdmDiscr L c₁ c₂ β)) / (c₂ ^ 2 * (L + 1))
 
 /-- Definitional unfolding of `igdmStepUpper`. -/

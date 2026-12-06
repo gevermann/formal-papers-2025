@@ -2,25 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zijie Gu, "A Generalization of Diophantine
-   Tuples", arXiv:2508.18550, https://arxiv.org/abs/2508.18550. Original paper copyright (c)
-   2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-- Source: Zijie Gu, "A Generalisation of Diophantine Tuples", arXiv:2508.18550
-  (https://arxiv.org/abs/2508.18550, staged revision dated 2025-12-02).
-- Copyright: Copyright (c) 2025 Zijie Gu. Retained under CC BY 4.0.
-- License: Creative Commons Attribution 4.0 International (CC BY 4.0),
-  https://creativecommons.org/licenses/by/4.0/
-  (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
-- Disclaimer of warranties: Provided without warranties of any kind per CC BY 4.0 Section 5.
-- Adaptation notice: This Lean 4 module is an AI-generated formalization adapted and modified
-  from the source preprint above.
-- Non-endorsement: Nothing herein constitutes or implies endorsement by the original author.
+   Tuples", arXiv:2508.18550 (v2), https://arxiv.org/abs/2508.18550. Original paper copyright
+   (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -32,7 +19,7 @@ import PaperLib.NumberTheory.ExponentialSum.MulCharPoly
 # Weight-Stratified Character Sum Bounds and Main Asymptotic Formula
 
 This module completes the formalization of Zijie Gu's *A Generalisation of Diophantine Tuples*
-(`arXiv:2508.18550`, staged revision dated `2025-12-02`) by bounding the weight-$1$ and
+(`arXiv:2508.18550v2`, staged revision dated `2025-12-02`) by bounding the weight-$1$ and
 higher-weight character sums $R(\varepsilon)$, evaluating $\mathrm{Card}(D)$, and proving the main
 asymptotic formula for $N_f^{\binom{[m]}{d}}(q)$ over finite fields of odd characteristic:
 
@@ -46,7 +33,7 @@ asymptotic formula for $N_f^{\binom{[m]}{d}}(q)$ over finite fields of odd chara
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
+All declarations reside in `namespace Papers.arxiv_2508_18550`:
 
 - `weil_mulChar_eval_bound`,
   `natCast_rpow_sub_half_eq_pow_mul_sqrt`, `card_filter_prod_eq_of_ne_zero`,
@@ -77,7 +64,7 @@ All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
 ## Source correspondence
 
 `A_Generalization_of_Diophantine_Tuples.tex`:
-- Section 1, `\eqref{eq:shparlinski}` (lines 58–61) & `\label{mainthe}` (lines 98–109):
+- Section 1, Eq. (1.2) (lines 58–61) & Theorem 1.5 (lines 98–109):
   `exists_const_classical_diophantineTupleCount_sub_le`, `genDiophantineMainErrorConst`,
   `abs_genDiophantineTupleCount_sub_mainTerm_le_of_isAdmissible`,
   `exists_const_genDiophantineTupleCount_sub_le_of_two_le_natDegree`,
@@ -85,13 +72,13 @@ All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
   `exists_const_genDiophantineTupleCount_sub_le`, `nonvacuity_mainTheorem_deg_one_zmod_seven`,
   `nonvacuity_mainTheorem_deg_two_zmod_thirteen`.
 - Section 2, Theorem 2.2 (lines 147–152): `weil_mulChar_eval_bound`.
-- Section 3 & Section 4, `\label{claim}` (lines 198–208, 414–427):
+- Section 3 & Section 4, Claim 3.2 (lines 198–208, 414–427):
   `not_exists_const_card_compl_genDiophantineConfSet_le`,
   `genDiophantineSolErrorConst`, `abs_genDiophantineSolCount_sub_pow_le`,
   `exists_const_genDiophantineSolCount_sub_pow_le_of_two_le_natDegree`,
   `exists_const_genDiophantineSolCount_sub_pow_le_of_natDegree_eq_one`,
   `exists_const_genDiophantineSolCount_sub_pow_le`.
-- Section 4, `\label{lemma:epsilon1}` & Remark 4.2 (lines 230–271):
+- Section 4, Lemma 4.1 & Remark 4.3 (lines 230–271):
   `card_filter_prod_eq_of_ne_zero`, `card_filter_prod_eq_zero`,
   `genDiophantineCharSum_of_hammingWt_eq_one_eq`,
   `abs_genDiophantineCharSum_le_of_hammingWt_eq_one_sqrt`,
@@ -101,7 +88,7 @@ All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
   `abs_genDiophantineCharSum_le_rpow_of_hammingWt_eq_one`,
   `abs_genDiophantineCharSum_le_of_hammingWt_eq_one_of_two_le_natDegree`,
   `abs_genDiophantineCharSum_le_natDegree_mul_rpow_of_hammingWt_eq_one`.
-- Section 4, `\label{lemma:epsilon-greater-1}` (lines 273–279, 357–412):
+- Section 4, Lemma 4.4 (lines 273–279, 357–412):
   `higherWeightErrorConst`, `abs_genDiophantineCharSum_le_of_one_lt_hammingWt`,
   `exists_const_abs_genDiophantineCharSum_le_of_one_lt_hammingWt`.
 

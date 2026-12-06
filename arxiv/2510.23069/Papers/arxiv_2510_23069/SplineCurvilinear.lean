@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laura Rinaldi, Alvise Sommariva, Marco
    Vianello, "Effective numerical integration on complex shaped elements by discrete signed
-   measures", arXiv:2510.23069, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
+   measures", arXiv:2510.23069v1, https://arxiv.org/abs/2510.23069. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -59,9 +59,9 @@ elements by discrete signed measures* (arXiv:2510.23069) under standard Lean axi
 ## Source correspondence
 
 * `main_arxiv.tex` (arXiv:2510.23069v1):
-  - Section 2, Remark 1 (L196–199): `remark1_chebyshev_christoffel_bound`,
+  - Section 2, Remark 2.1 (L196–199): `remark1_chebyshev_christoffel_bound`,
     `remark1_unitSquare_christoffel_bound`.
-  - Section 3.1 (L279–302, eq. `\label{mom2d}`): `IsSplineBoundaryCurve`, `SplineBoundaryCurve`,
+  - Section 3.1, Eq. (9) (L279–302, L295): `IsSplineBoundaryCurve`, `SplineBoundaryCurve`,
     `SplineBoundaryCurve.boxMin`, `SplineBoundaryCurve.boxMax`, `splineGreenMoment`,
     `splineGreenMoment_eq_momentVec`, `splineCheapWeights`, `splineCheap_exact`,
     `splineCheap_christoffel_bound`, `splineCheap_absCont_stability`,
@@ -72,7 +72,7 @@ elements by discrete signed measures* (arXiv:2510.23069) under standard Lean axi
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -159,7 +159,7 @@ continuous on `[a, b]` (`a < b`), closed (`γ a = γ b`), injective on `[a, b)`,
 strict outer partition `t` (`0 < M`) each arc `k` has a strict subpartition `s k` (`0 < m k`)
 on whose closed panels `[s k j.castSucc, s k j.succ]` the curve equals real polynomial pairs
 `(φ k j, ψ k j)` of degree at most `δ k`. -/
-def IsSplineBoundaryCurve (a b : ℝ) (γ : ℝ → ℂ) (M : ℕ) (t : Fin (M + 1) → ℝ)
+@[expose] def IsSplineBoundaryCurve (a b : ℝ) (γ : ℝ → ℂ) (M : ℕ) (t : Fin (M + 1) → ℝ)
     (δ m : Fin M → ℕ) (s : ∀ k, Fin (m k + 1) → ℝ)
     (φ ψ : ∀ k, Fin (m k) → ℝ[X]) : Prop :=
   a < b ∧ ContinuousOn γ (Set.Icc a b) ∧ γ a = γ b ∧ Set.InjOn γ (Set.Ico a b) ∧
@@ -183,7 +183,6 @@ theorem isSplineBoundaryCurve_def (a b : ℝ) (γ : ℝ → ℂ) (M : ℕ) (t : 
           γ u = ⟨(φ k j).eval u, (ψ k j).eval u⟩)) :=
   rfl
 
-@[simp, grind =]
 theorem isSplineBoundaryCurve_iff {a b : ℝ} {γ : ℝ → ℂ} {M : ℕ} {t : Fin (M + 1) → ℝ}
     {δ m : Fin M → ℕ} {s : ∀ k, Fin (m k + 1) → ℝ}
     {φ ψ : ∀ k, Fin (m k) → ℝ[X]} :
@@ -246,7 +245,7 @@ theorem hpanel (S : SplineBoundaryCurve) (k : Fin S.M) (j : Fin (S.m k))
   S.spec.2.2.2.2.2.2.2.2.2.2 k j u hu
 
 /-- Trace `γ '' [[a, b]]` of the spline boundary curve in `ℂ`. -/
-def trace (S : SplineBoundaryCurve) : Set ℂ := S.γ '' Set.uIcc S.a S.b
+@[expose] def trace (S : SplineBoundaryCurve) : Set ℂ := S.γ '' Set.uIcc S.a S.b
 
 theorem trace_def (S : SplineBoundaryCurve) : S.trace = S.γ '' Set.uIcc S.a S.b := rfl
 
@@ -254,13 +253,13 @@ theorem trace_eq_image_Icc (S : SplineBoundaryCurve) : S.trace = S.γ '' Set.Icc
   rw [trace_def, Set.uIcc_of_le S.hab.le]
 
 /-- Bounded Jordan interior `filledHull C \ C` in `ℂ`. -/
-def interiorℂ (S : SplineBoundaryCurve) : Set ℂ := TauCeti.filledHull S.trace \ S.trace
+@[expose] def interiorℂ (S : SplineBoundaryCurve) : Set ℂ := TauCeti.filledHull S.trace \ S.trace
 
 theorem interiorℂ_def (S : SplineBoundaryCurve) :
     S.interiorℂ = TauCeti.filledHull S.trace \ S.trace := rfl
 
 /-- Open planar curvilinear domain `Ω ⊂ EuclideanSpace ℝ (Fin 2)` enclosed by `S`. -/
-def domain (S : SplineBoundaryCurve) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def domain (S : SplineBoundaryCurve) : Set (EuclideanSpace ℝ (Fin 2)) :=
   complexToEuclidean2 '' S.interiorℂ
 
 theorem domain_def (S : SplineBoundaryCurve) :
@@ -404,11 +403,11 @@ instance isFiniteMeasure_volume_restrict_domain (S : SplineBoundaryCurve) :
     exact S.isBounded_domain.measure_lt_top
 
 /-- Lower-left corner `(x_min, y_min)` of the minimal Cartesian bounding box of `S`. -/
-def boxMin (S : SplineBoundaryCurve) : Fin 2 → ℝ :=
+@[expose] def boxMin (S : SplineBoundaryCurve) : Fin 2 → ℝ :=
   ![sInf (Complex.re '' S.trace), sInf (Complex.im '' S.trace)]
 
 /-- Upper-right corner `(x_max, y_max)` of the minimal Cartesian bounding box of `S`. -/
-def boxMax (S : SplineBoundaryCurve) : Fin 2 → ℝ :=
+@[expose] def boxMax (S : SplineBoundaryCurve) : Fin 2 → ℝ :=
   ![sSup (Complex.re '' S.trace), sSup (Complex.im '' S.trace)]
 
 theorem boxMin_def (S : SplineBoundaryCurve) :
@@ -562,7 +561,7 @@ section SplineQuadrature
 
 /-- Chebyshev moment vector on `S.domain` computed strictly on the boundary panels by
 Green's theorem and Gauss–Legendre quadrature, oriented by `TauCeti.Contour.jordanSign`. -/
-def splineGreenMoment (S : SplineBoundaryCurve) (a₀ b₀ : Fin 2 → ℝ) (n : ℕ) :
+@[expose] def splineGreenMoment (S : SplineBoundaryCurve) (a₀ b₀ : Fin 2 → ℝ) (n : ℕ) :
     Fin ((n + 2).choose 2) → ℝ :=
   fun l ↦
     let α := (boundedDegreeFinEquiv 2 n l).1
@@ -598,7 +597,7 @@ theorem splineGreenMoment_apply (S : SplineBoundaryCurve) (a₀ b₀ : Fin 2 →
   rfl
 
 /-- Signed compression weights on `boxSet a₀ b₀` obtained from `splineGreenMoment`. -/
-def splineCheapWeights (S : SplineBoundaryCurve) (a₀ b₀ : Fin 2 → ℝ) (n : ℕ) :
+@[expose] def splineCheapWeights (S : SplineBoundaryCurve) (a₀ b₀ : Fin 2 → ℝ) (n : ℕ) :
     (Fin 2 → Fin (n + 1)) → ℝ :=
   cheapWeights (gaussChebBoxWeight 2 n) (boxChebBasisFun 2 n a₀ b₀)
     (gaussChebBoxNode a₀ b₀ n) (splineGreenMoment S a₀ b₀ n)

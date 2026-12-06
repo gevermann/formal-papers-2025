@@ -11,7 +11,7 @@ module
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -30,17 +30,18 @@ probability measures from Section II of Tianwei Hou, Yuanwei Liu, and Arumugam N
 - `Papers.arxiv_2502_12365.dist_userPoint_paPoint`: exact Euclidean distance formula
   `dist (userPoint x_u y_u) (paPoint x_l h) = √((x_l - x_u) ^ 2 + y_u ^ 2 + h ^ 2)` (eq. 2).
 - `Papers.arxiv_2502_12365.losChannelGain`, `smallScalePhase`, `passChannel`: large-scale
-  free-space path loss (eq. 1), composite free-space and waveguide phase shift (eq. 3), and LoS
+  free-space path loss (eq. 1), composite free-space and waveguide phase shift (eq. 4), and LoS
   channel coefficient (eq. 5).
 - `Papers.arxiv_2502_12365.channelGainConst`, `snr_eq_channelGainConst`: noise-normalized channel
-  gain constant `γ = (c / (4 * π * f_c * σ)) ^ 2` (eq. 16) and single-PA SNR formula (eq. 23).
+  gain constant `γ = (c / (4 * π * f_c * σ)) ^ 2` (eq. 18) and single-PA SNR formula (eq. 25).
 - `Papers.arxiv_2502_12365.floorCoordMeasure`, `floorAreaMeasure`: canonical uniform probability
-  measures on `[0, D]` and `[0, D] × [0, D]` with Bochner-to-interval-integral bridge lemmas.
+  measures on `[0, D]` and `[0, D] × [0, D]` (eq. 3) with Bochner-to-interval-integral bridge
+  lemmas.
 
 ## Source correspondence
 
 Compiled source: `Perform_PA_LoS.tex` (`arXiv:2502.12365v1`,
-Section II, equations `(1)`–`(5)` and `(16)`).
+Section II, equations `(1)`–`(5)` at `Perform_PA_LoS.tex:122-153`).
 
 ## Formalization Notes
 
@@ -60,27 +61,53 @@ open MeasureTheory Set
 noncomputable def apPoint (h : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![0, 0, h]
 
+theorem apPoint_def (h : ℝ) : apPoint h = WithLp.toLp 2 ![0, 0, h] := by
+  unfold apPoint
+  rfl
+
 /-- User position `U_i = [x_{ui}, y_{ui}, 0]` on the indoor floor in
 `EuclideanSpace ℝ (Fin 3)`. -/
 noncomputable def userPoint (x_u y_u : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![x_u, y_u, 0]
+
+theorem userPoint_def (x_u y_u : ℝ) : userPoint x_u y_u = WithLp.toLp 2 ![x_u, y_u, 0] := by
+  unfold userPoint
+  rfl
 
 /-- Pinching antenna (PA) position `L_i = [x_{li}, 0, h]` along the ceiling waveguide in
 `EuclideanSpace ℝ (Fin 3)`. -/
 noncomputable def paPoint (x_l h : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![x_l, 0, h]
 
+theorem paPoint_def (x_l h : ℝ) : paPoint x_l h = WithLp.toLp 2 ![x_l, 0, h] := by
+  unfold paPoint
+  rfl
+
 /-- Indoor room containment `[0, D] × [0, D] × [0, h]`. -/
 def inRoom (D h : ℝ) (p : EuclideanSpace ℝ (Fin 3)) : Prop :=
   p 0 ∈ Icc 0 D ∧ p 1 ∈ Icc 0 D ∧ p 2 ∈ Icc 0 h
+
+theorem inRoom_iff (D h : ℝ) (p : EuclideanSpace ℝ (Fin 3)) :
+    inRoom D h p ↔ p 0 ∈ Icc 0 D ∧ p 1 ∈ Icc 0 D ∧ p 2 ∈ Icc 0 h := by
+  unfold inRoom
+  rfl
 
 /-- Floor deployment predicate: user coordinates `(x_u, y_u)` lie in `[0, D] × [0, D]`. -/
 def onFloor (D : ℝ) (x_u y_u : ℝ) : Prop :=
   x_u ∈ Icc 0 D ∧ y_u ∈ Icc 0 D
 
+theorem onFloor_iff (D x_u y_u : ℝ) :
+    onFloor D x_u y_u ↔ x_u ∈ Icc 0 D ∧ y_u ∈ Icc 0 D := by
+  unfold onFloor
+  rfl
+
 /-- Waveguide deployment predicate: PA coordinate `x_l` lies in `[0, D]`. -/
 def onWaveguide (D : ℝ) (x_l : ℝ) : Prop :=
   x_l ∈ Icc 0 D
+
+theorem onWaveguide_iff (D x_l : ℝ) : onWaveguide D x_l ↔ x_l ∈ Icc 0 D := by
+  unfold onWaveguide
+  rfl
 
 theorem userPoint_inRoom {D h x_u y_u : ℝ} (hh : 0 ≤ h) (hu : onFloor D x_u y_u) :
     inRoom D h (userPoint x_u y_u) := by
@@ -104,21 +131,21 @@ theorem dist_sq_userPoint_paPoint (x_u y_u x_l h : ℝ) :
   simp [userPoint, paPoint, Fin.sum_univ_three, Real.norm_eq_abs]
   ring
 
-/-- Equation `(2)`: Euclidean distance
+/-- Equation `(2)` (`Perform_PA_LoS.tex:126`): Euclidean distance
 `‖U_i - L_i‖ = √((x_{li} - x_{ui}) ^ 2 + y_{ui} ^ 2 + h ^ 2)`. -/
 theorem dist_userPoint_paPoint (x_u y_u x_l h : ℝ) :
     dist (userPoint x_u y_u) (paPoint x_l h) = Real.sqrt ((x_l - x_u) ^ 2 + y_u ^ 2 + h ^ 2) := by
   rw [← dist_sq_userPoint_paPoint, Real.sqrt_sq dist_nonneg]
 
 /-- Reference distance `d_0 = ‖U_i - L_{i,0}‖ = √(y_{ui} ^ 2 + h ^ 2)` when `x_{li,0} = x_{ui}`
-(Equation `(17)`). -/
+(Equation `(19)`, `Perform_PA_LoS.tex:320`). -/
 theorem dist_userPoint_paPoint_aligned (x_u y_u h : ℝ) :
     dist (userPoint x_u y_u) (paPoint x_u h) = Real.sqrt (y_u ^ 2 + h ^ 2) := by
   rw [dist_userPoint_paPoint]
   ring_nf
 
 /-- Distance `‖U_i - L‖ = √((D / 2 - x_{ui}) ^ 2 + y_{ui} ^ 2 + h ^ 2)` to a central PA at
-`L = [D / 2, 0, h]` (Equation `(31)`). -/
+`L = [D / 2, 0, h]` (Equation `(33)`, `Perform_PA_LoS.tex:484`). -/
 theorem dist_userPoint_paPoint_center (D x_u y_u h : ℝ) :
     dist (userPoint x_u y_u) (paPoint (D / 2) h) =
       Real.sqrt ((D / 2 - x_u) ^ 2 + y_u ^ 2 + h ^ 2) := by
@@ -136,7 +163,8 @@ theorem le_dist_userPoint_paPoint {h : ℝ} (hh : 0 ≤ h) (x_u y_u x_l : ℝ) :
 
 /-! ### Large-scale and small-scale LoS channel model -/
 
-/-- Equation `(1)`: large-scale LoS free-space path gain `c / (4 * π * f_c * d)`. -/
+/-- Equation `(1)` (`Perform_PA_LoS.tex:122`):
+large-scale LoS free-space path gain `c / (4 * π * f_c * d)`. -/
 noncomputable def losChannelGain (c f_c d : ℝ) : ℝ :=
   c / (4 * Real.pi * f_c * d)
 
@@ -145,7 +173,7 @@ theorem losChannelGain_def (c f_c d : ℝ) :
   unfold losChannelGain
   rfl
 
-/-- Equation `(3)`: combined free-space and waveguide phase
+/-- Equation `(4)` (`Perform_PA_LoS.tex:140`): combined free-space and waveguide phase
 factor `exp (-I * 2 * π * (d + x) / λ)`. -/
 noncomputable def smallScalePhase (lam d x : ℝ) : ℂ :=
   Complex.exp (-Complex.I * (2 * Real.pi * (d + x) / lam))
@@ -155,8 +183,8 @@ theorem smallScalePhase_def (lam d x : ℝ) :
   unfold smallScalePhase
   rfl
 
-/-- Factorization identity in Equation `(3)`: product of free-space phase shift and waveguide
-phase shift equals `smallScalePhase lam d x`. -/
+/-- Factorization identity in Equation `(4)` (`Perform_PA_LoS.tex:140`): product of free-space
+phase shift and waveguide phase shift equals `smallScalePhase lam d x`. -/
 theorem smallScalePhase_eq_mul {lam : ℝ} (hlam : lam ≠ 0) (d x : ℝ) :
     Complex.exp (-Complex.I * (2 * Real.pi * d / lam)) *
       Complex.exp (-Complex.I * (2 * Real.pi * x / lam)) = smallScalePhase lam d x := by
@@ -174,10 +202,15 @@ theorem norm_smallScalePhase (lam d x : ℝ) : ‖smallScalePhase lam d x‖ = 1
     ring
   rw [harg, Complex.norm_exp_ofReal_mul_I]
 
-/-- Equation `(5)`: composite LoS channel coefficient
+/-- Equation `(5)` (`Perform_PA_LoS.tex:151`): composite LoS channel coefficient
 `(c / (4 * π * f_c * d)) * exp (-I * 2 * π * (d + x) / λ)`. -/
 noncomputable def passChannel (c f_c lam d x : ℝ) : ℂ :=
   (losChannelGain c f_c d : ℂ) * smallScalePhase lam d x
+
+theorem passChannel_def (c f_c lam d x : ℝ) :
+    passChannel c f_c lam d x = (losChannelGain c f_c d : ℂ) * smallScalePhase lam d x := by
+  unfold passChannel
+  rfl
 
 theorem norm_passChannel {c f_c d : ℝ} (hc : 0 ≤ c) (hf : 0 ≤ f_c) (hd : 0 ≤ d) (lam x : ℝ) :
     ‖passChannel c f_c lam d x‖ = losChannelGain c f_c d := by
@@ -185,7 +218,8 @@ theorem norm_passChannel {c f_c d : ℝ} (hc : 0 ≤ c) (hf : 0 ≤ f_c) (hd : 0
   rw [losChannelGain_def]
   positivity
 
-/-- Equation `(16)`: noise-normalized channel gain constant `γ = (c / (4 * π * f_c * σ)) ^ 2`. -/
+/-- Equation `(18)` (`Perform_PA_LoS.tex:314`):
+noise-normalized channel gain constant `γ = (c / (4 * π * f_c * σ)) ^ 2`. -/
 noncomputable def channelGainConst (c f_c sigma : ℝ) : ℝ :=
   (c / (4 * Real.pi * f_c * sigma)) ^ 2
 
@@ -203,7 +237,7 @@ theorem channelGainConst_pos {c f_c sigma : ℝ} (hc : 0 < c) (hf : 0 < f_c) (hs
   rw [channelGainConst_def]
   positivity
 
-/-- Single-PA received SNR identity (cf. Equation `(23)`):
+/-- Single-PA received SNR identity (cf. Equation `(25)`, `Perform_PA_LoS.tex:387`):
 `‖passChannel c f_c lam d x‖ ^ 2 * P / σ ^ 2 = channelGainConst c f_c sigma * P / d ^ 2`. -/
 theorem snr_eq_channelGainConst {c f_c d sigma : ℝ} (hc : 0 ≤ c) (hf : 0 ≤ f_c) (hd : d ≠ 0)
     (hd0 : 0 ≤ d) (hs : sigma ≠ 0) (lam x P : ℝ) :
@@ -213,14 +247,25 @@ theorem snr_eq_channelGainConst {c f_c d sigma : ℝ} (hc : 0 ≤ c) (hf : 0 ≤
 
 /-! ### Uniform spatial floor probability measures -/
 
-/-- Canonical uniform probability measure on `[0, D]` for a single user coordinate. -/
+/-- Canonical uniform probability measure on `[0, D]` for a single user coordinate
+(Equation `(3)`, `Perform_PA_LoS.tex:132`). -/
 noncomputable def floorCoordMeasure (D : ℝ) : Measure ℝ :=
   ENNReal.ofReal D⁻¹ • volume.restrict (Icc 0 D)
 
+theorem floorCoordMeasure_def (D : ℝ) :
+    floorCoordMeasure D = ENNReal.ofReal D⁻¹ • volume.restrict (Icc 0 D) := by
+  unfold floorCoordMeasure
+  rfl
+
 /-- Canonical uniform probability measure on `[0, D] × [0, D]` for two-dimensional floor
-user locations. -/
+user locations (Equation `(3)`, `Perform_PA_LoS.tex:132`). -/
 noncomputable def floorAreaMeasure (D : ℝ) : Measure (ℝ × ℝ) :=
   ENNReal.ofReal (D ^ 2)⁻¹ • volume.restrict (Icc 0 D ×ˢ Icc 0 D)
+
+theorem floorAreaMeasure_def (D : ℝ) :
+    floorAreaMeasure D = ENNReal.ofReal (D ^ 2)⁻¹ • volume.restrict (Icc 0 D ×ˢ Icc 0 D) := by
+  unfold floorAreaMeasure
+  rfl
 
 theorem isProbabilityMeasure_floorCoordMeasure {D : ℝ} (hD : 0 < D) :
     IsProbabilityMeasure (floorCoordMeasure D) := by

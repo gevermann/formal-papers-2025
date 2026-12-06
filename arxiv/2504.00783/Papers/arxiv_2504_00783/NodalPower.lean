@@ -68,12 +68,12 @@ feasible counterexamples for five Section IV statement discrepancies.
 
 ## Source correspondence
 
-Section IV (`\label{sec:PFA_SIM}`, `\label{eq:objft}`, `\label{eq:opt_pr_f}`) of Yassine Nabou,
-Lucian Toma, and Ion Necoara, *Modified projected Gauss-Newton method for constrained nonlinear
-least-squares: application to power flow analysis*, `arXiv:2504.00783v1`.
+Section IV (Eqs. (14)–(15), lines 432–478) of Yassine Nabou, Lucian Toma, and Ion Necoara,
+*Modified projected Gauss-Newton method for constrained nonlinear least-squares: application to
+power flow analysis*, `arXiv:2504.00783v1`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ComplexConjugate RealInnerProductSpace ContDiff
 
@@ -85,7 +85,8 @@ section ComplexPolarModel
 variable {N : ℕ}
 
 /-- Complex $N \times N$ bus admittance matrix $Y = G + \mathrm{i} B$. -/
-noncomputable def admittanceMatrix (G B : Matrix (Fin N) (Fin N) ℝ) : Matrix (Fin N) (Fin N) ℂ :=
+@[expose] noncomputable def admittanceMatrix (G B : Matrix (Fin N) (Fin N) ℝ) :
+    Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun i k ↦ (G i k : ℂ) + Complex.I * (B i k : ℂ)
 lemma admittanceMatrix_def (G B : Matrix (Fin N) (Fin N) ℝ) :
     admittanceMatrix G B = Matrix.of fun i k ↦ (G i k : ℂ) + Complex.I * (B i k : ℂ) := rfl
@@ -96,7 +97,7 @@ lemma star_admittanceMatrix_apply (G B : Matrix (Fin N) (Fin N) ℝ) (i k : Fin 
   simp [sub_eq_add_neg]
 
 /-- Polar complex bus voltage $v_i = u_i \exp(\mathrm{i} \theta_i)$ at bus `i`. -/
-noncomputable def polarVoltage (u θ : Fin N → ℝ) (i : Fin N) : ℂ :=
+@[expose] noncomputable def polarVoltage (u θ : Fin N → ℝ) (i : Fin N) : ℂ :=
   (u i : ℂ) * Complex.exp (Complex.I * (θ i : ℂ))
 lemma polarVoltage_def (u θ : Fin N → ℝ) :
     polarVoltage u θ = fun i ↦ (u i : ℂ) * Complex.exp (Complex.I * (θ i : ℂ)) := rfl
@@ -104,7 +105,7 @@ lemma polarVoltage_def (u θ : Fin N → ℝ) :
     polarVoltage u θ i = (u i : ℂ) * Complex.exp (Complex.I * (θ i : ℂ)) := rfl
 
 /-- Complex nodal power load vector $s = s_R + \mathrm{i} s_I$ in `EuclideanSpace ℂ (Fin N)`. -/
-noncomputable def complexLoad (sR sI : Fin N → ℝ) : EuclideanSpace ℂ (Fin N) :=
+@[expose] noncomputable def complexLoad (sR sI : Fin N → ℝ) : EuclideanSpace ℂ (Fin N) :=
   WithLp.toLp 2 fun i ↦ (sR i : ℂ) + Complex.I * (sI i : ℂ)
 lemma complexLoad_def (sR sI : Fin N → ℝ) :
     complexLoad sR sI = WithLp.toLp 2 fun i ↦ (sR i : ℂ) + Complex.I * (sI i : ℂ) := rfl
@@ -112,7 +113,7 @@ lemma complexLoad_def (sR sI : Fin N → ℝ) :
     complexLoad sR sI i = (sR i : ℂ) + Complex.I * (sI i : ℂ) := rfl
 
 /-- Nodal complex power injection $\mathrm{diag}(v v^{\mathsf{H}} Y^{\mathsf{H}})$. -/
-noncomputable def complexPowerInjection (Y : Matrix (Fin N) (Fin N) ℂ) (v : Fin N → ℂ) :
+@[expose] noncomputable def complexPowerInjection (Y : Matrix (Fin N) (Fin N) ℂ) (v : Fin N → ℂ) :
     EuclideanSpace ℂ (Fin N) := WithLp.toLp 2 (Matrix.diag (Matrix.vecMulVec v (star v) * Yᴴ))
 lemma complexPowerInjection_def (Y : Matrix (Fin N) (Fin N) ℂ) (v : Fin N → ℂ) :
     complexPowerInjection Y v = WithLp.toLp 2 (Matrix.diag (Matrix.vecMulVec v (star v) * Yᴴ)) :=
@@ -128,12 +129,12 @@ section AdmittancePolar
 variable (G B : Matrix (Fin N) (Fin N) ℝ) (u θ : Fin N → ℝ)
 
 /-- Polar active power injection $p_i(u, \theta)$ at bus `i`. -/
-noncomputable def activePower (i : Fin N) : ℝ :=
+@[expose] noncomputable def activePower (i : Fin N) : ℝ :=
   ∑ k : Fin N, u i * u k * (G i k * Real.cos (θ i - θ k) + B i k * Real.sin (θ i - θ k))
 lemma activePower_def (i : Fin N) : activePower G B u θ i =
     ∑ k : Fin N, u i * u k * (G i k * Real.cos (θ i - θ k) + B i k * Real.sin (θ i - θ k)) := rfl
 /-- Polar reactive power injection $q_i(u, \theta)$ at bus `i`. -/
-noncomputable def reactivePower (i : Fin N) : ℝ :=
+@[expose] noncomputable def reactivePower (i : Fin N) : ℝ :=
   -∑ k : Fin N, u i * u k * (B i k * Real.cos (θ i - θ k) - G i k * Real.sin (θ i - θ k))
 lemma reactivePower_def (i : Fin N) : reactivePower G B u θ i =
     -∑ k : Fin N, u i * u k * (B i k * Real.cos (θ i - θ k) - G i k * Real.sin (θ i - θ k)) := rfl
@@ -198,15 +199,16 @@ private lemma sum_fin_two_mul {M : Type*} [AddCommMonoid M] (g : Fin (2 * N) →
   rw [← Equiv.sum_comp (powerFlowIdxEquiv N) g, Fintype.sum_sum_type]; rfl
 
 /-- Voltage-magnitude coordinate vector $u \in \mathbb{R}^N$ extracted from `x`. -/
-def voltageCoord (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) : ℝ := x ⟨i.1, by omega⟩
+@[expose] def voltageCoord (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) : ℝ := x ⟨i.1, by omega⟩
 lemma voltageCoord_def (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) :
     voltageCoord x i = x ⟨i.1, by omega⟩ := rfl
 /-- Voltage-angle coordinate vector $\theta \in \mathbb{R}^N$ extracted from `x`. -/
-def angleCoord (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) : ℝ := x ⟨N + i.1, by omega⟩
+@[expose] def angleCoord (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) : ℝ :=
+  x ⟨N + i.1, by omega⟩
 lemma angleCoord_def (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) :
     angleCoord x i = x ⟨N + i.1, by omega⟩ := rfl
 /-- Packing of `u` and `θ` into `EuclideanSpace ℝ (Fin (2 * N))`. -/
-noncomputable def packPowerFlowState (u θ : Fin N → ℝ) : EuclideanSpace ℝ (Fin (2 * N)) :=
+@[expose] noncomputable def packPowerFlowState (u θ : Fin N → ℝ) : EuclideanSpace ℝ (Fin (2 * N)) :=
   WithLp.toLp 2 fun idx ↦ if h : idx.1 < N then u ⟨idx.1, h⟩ else θ ⟨idx.1 - N, by omega⟩
 lemma packPowerFlowState_def (u θ : Fin N → ℝ) : packPowerFlowState u θ =
     WithLp.toLp 2 fun idx ↦ if h : idx.1 < N then u ⟨idx.1, h⟩ else θ ⟨idx.1 - N, by omega⟩ := rfl
@@ -254,7 +256,7 @@ lemma packPowerFlowState_smul (c : ℝ) (u θ : Fin N → ℝ) :
     simp only [packPowerFlowState_apply, PiLp.smul_apply, Pi.smul_apply]; split_ifs <;> rfl
 
 /-- Continuous linear map extracting `voltageCoord x`. -/
-noncomputable def voltageProjL : EuclideanSpace ℝ (Fin (2 * N)) →L[ℝ] (Fin N → ℝ) :=
+@[expose] noncomputable def voltageProjL : EuclideanSpace ℝ (Fin (2 * N)) →L[ℝ] (Fin N → ℝ) :=
   ContinuousLinearMap.pi fun i ↦ EuclideanSpace.proj ⟨i.1, by omega⟩
 lemma voltageProjL_def :
     voltageProjL (N := N) = ContinuousLinearMap.pi fun i ↦ EuclideanSpace.proj ⟨i.1, by omega⟩ :=
@@ -262,14 +264,14 @@ lemma voltageProjL_def :
 @[simp, grind =] lemma voltageProjL_apply (x : EuclideanSpace ℝ (Fin (2 * N))) :
     voltageProjL x = voltageCoord x := rfl
 /-- Continuous linear map extracting `angleCoord x`. -/
-noncomputable def angleProjL : EuclideanSpace ℝ (Fin (2 * N)) →L[ℝ] (Fin N → ℝ) :=
+@[expose] noncomputable def angleProjL : EuclideanSpace ℝ (Fin (2 * N)) →L[ℝ] (Fin N → ℝ) :=
   ContinuousLinearMap.pi fun i ↦ EuclideanSpace.proj ⟨N + i.1, by omega⟩
 lemma angleProjL_def : angleProjL (N := N) =
     ContinuousLinearMap.pi fun i ↦ EuclideanSpace.proj ⟨N + i.1, by omega⟩ := rfl
 @[simp, grind =] lemma angleProjL_apply (x : EuclideanSpace ℝ (Fin (2 * N))) :
     angleProjL x = angleCoord x := rfl
 /-- Continuous linear state isomorphism `EuclideanSpace ℝ (Fin (2 * N)) ≃L[ℝ] (Fin N → ℝ) × ...`. -/
-noncomputable def powerFlowStateEquivL :
+@[expose] noncomputable def powerFlowStateEquivL :
     EuclideanSpace ℝ (Fin (2 * N)) ≃L[ℝ] (Fin N → ℝ) × (Fin N → ℝ) where
   toFun x := (voltageCoord x, angleCoord x)
   map_add' _ _ := rfl
@@ -314,7 +316,7 @@ theorem norm_packPowerFlowState_sq (u θ : Fin N → ℝ) :
   rw [← real_inner_self_eq_norm_sq, inner_packPowerFlowState]; simp [sq]
 
 /-- Box constraint set $[u_{\min}, u_{\max}]^N \times [-\pi, \pi]^N$. -/
-def powerFlowBox (N : ℕ) (uMin uMax : ℝ) : Set (EuclideanSpace ℝ (Fin (2 * N))) :=
+@[expose] def powerFlowBox (N : ℕ) (uMin uMax : ℝ) : Set (EuclideanSpace ℝ (Fin (2 * N))) :=
   {x | (∀ i : Fin N, uMin ≤ voltageCoord x i ∧ voltageCoord x i ≤ uMax) ∧
     (∀ i : Fin N, -Real.pi ≤ angleCoord x i ∧ angleCoord x i ≤ Real.pi)}
 lemma powerFlowBox_def (N : ℕ) (uMin uMax : ℝ) : powerFlowBox N uMin uMax =
@@ -361,7 +363,7 @@ section ResidualEquivalence
 variable (G B : Matrix (Fin N) (Fin N) ℝ) (sR sI : Fin N → ℝ)
 
 /-- Stacked real power-flow residual $(p(u, \theta) - s_R,\; q(u, \theta) - s_I)$. -/
-noncomputable def powerFlowResidual (x : EuclideanSpace ℝ (Fin (2 * N))) :
+@[expose] noncomputable def powerFlowResidual (x : EuclideanSpace ℝ (Fin (2 * N))) :
     EuclideanSpace ℝ (Fin (2 * N)) :=
   packPowerFlowState (fun i ↦ activePower G B (voltageCoord x) (angleCoord x) i - sR i)
     (fun i ↦ reactivePower G B (voltageCoord x) (angleCoord x) i - sI i)
@@ -437,44 +439,44 @@ section Partials
 variable (G B : Matrix (Fin N) (Fin N) ℝ) (u θ : Fin N → ℝ)
 
 /-- Diagonal voltage partial derivative $\partial p_i / \partial u_i$ of active power at bus `i`. -/
-noncomputable def dpDuDiag (i : Fin N) : ℝ := 2 * G i i * u i +
+@[expose] noncomputable def dpDuDiag (i : Fin N) : ℝ := 2 * G i i * u i +
   ∑ k ∈ Finset.univ.erase i, u k * (G i k * Real.cos (θ i - θ k) + B i k * Real.sin (θ i - θ k))
 lemma dpDuDiag_def (i : Fin N) : dpDuDiag G B u θ i = 2 * G i i * u i +
     ∑ k ∈ Finset.univ.erase i,
       u k * (G i k * Real.cos (θ i - θ k) + B i k * Real.sin (θ i - θ k)) := rfl
 /-- Off-diagonal voltage partial derivative $\partial p_i / \partial u_k$ ($k \neq i$). -/
-noncomputable def dpDuOffDiag (i k : Fin N) : ℝ :=
+@[expose] noncomputable def dpDuOffDiag (i k : Fin N) : ℝ :=
   u i * (G i k * Real.cos (θ i - θ k) + B i k * Real.sin (θ i - θ k))
 lemma dpDuOffDiag_def (i k : Fin N) : dpDuOffDiag G B u θ i k =
     u i * (G i k * Real.cos (θ i - θ k) + B i k * Real.sin (θ i - θ k)) := rfl
 /-- Diagonal angle partial derivative $\partial p_i / \partial \theta_i$ of active power. -/
-noncomputable def dpDthetaDiag (i : Fin N) : ℝ := ∑ k ∈ Finset.univ.erase i,
+@[expose] noncomputable def dpDthetaDiag (i : Fin N) : ℝ := ∑ k ∈ Finset.univ.erase i,
   u k * u i * (-G i k * Real.sin (θ i - θ k) + B i k * Real.cos (θ i - θ k))
 lemma dpDthetaDiag_def (i : Fin N) : dpDthetaDiag G B u θ i = ∑ k ∈ Finset.univ.erase i,
     u k * u i * (-G i k * Real.sin (θ i - θ k) + B i k * Real.cos (θ i - θ k)) := rfl
 /-- Off-diagonal angle partial derivative $\partial p_i / \partial \theta_k$ ($k \neq i$). -/
-noncomputable def dpDthetaOffDiag (i k : Fin N) : ℝ :=
+@[expose] noncomputable def dpDthetaOffDiag (i k : Fin N) : ℝ :=
   -u i * u k * (B i k * Real.cos (θ i - θ k) - G i k * Real.sin (θ i - θ k))
 lemma dpDthetaOffDiag_def (i k : Fin N) : dpDthetaOffDiag G B u θ i k =
     -u i * u k * (B i k * Real.cos (θ i - θ k) - G i k * Real.sin (θ i - θ k)) := rfl
 /-- Diagonal voltage partial derivative $\partial q_i / \partial u_i$ of reactive power. -/
-noncomputable def dqDuDiag (i : Fin N) : ℝ := -2 * B i i * u i -
+@[expose] noncomputable def dqDuDiag (i : Fin N) : ℝ := -2 * B i i * u i -
   ∑ k ∈ Finset.univ.erase i, u k * (B i k * Real.cos (θ i - θ k) - G i k * Real.sin (θ i - θ k))
 lemma dqDuDiag_def (i : Fin N) : dqDuDiag G B u θ i = -2 * B i i * u i -
     ∑ k ∈ Finset.univ.erase i,
       u k * (B i k * Real.cos (θ i - θ k) - G i k * Real.sin (θ i - θ k)) := rfl
 /-- Off-diagonal voltage partial derivative $\partial q_i / \partial u_k$ ($k \neq i$). -/
-noncomputable def dqDuOffDiag (i k : Fin N) : ℝ :=
+@[expose] noncomputable def dqDuOffDiag (i k : Fin N) : ℝ :=
   -u i * (B i k * Real.cos (θ i - θ k) - G i k * Real.sin (θ i - θ k))
 lemma dqDuOffDiag_def (i k : Fin N) : dqDuOffDiag G B u θ i k =
     -u i * (B i k * Real.cos (θ i - θ k) - G i k * Real.sin (θ i - θ k)) := rfl
 /-- Diagonal angle partial derivative $\partial q_i / \partial \theta_i$ of reactive power. -/
-noncomputable def dqDthetaDiag (i : Fin N) : ℝ := ∑ k ∈ Finset.univ.erase i,
+@[expose] noncomputable def dqDthetaDiag (i : Fin N) : ℝ := ∑ k ∈ Finset.univ.erase i,
   u k * u i * (B i k * Real.sin (θ i - θ k) + G i k * Real.cos (θ i - θ k))
 lemma dqDthetaDiag_def (i : Fin N) : dqDthetaDiag G B u θ i = ∑ k ∈ Finset.univ.erase i,
     u k * u i * (B i k * Real.sin (θ i - θ k) + G i k * Real.cos (θ i - θ k)) := rfl
 /-- Off-diagonal angle partial derivative $\partial q_i / \partial \theta_k$ ($k \neq i$). -/
-noncomputable def dqDthetaOffDiag (i k : Fin N) : ℝ :=
+@[expose] noncomputable def dqDthetaOffDiag (i k : Fin N) : ℝ :=
   -u k * u i * (G i k * Real.cos (θ i - θ k) + B i k * Real.sin (θ i - θ k))
 lemma dqDthetaOffDiag_def (i k : Fin N) : dqDthetaOffDiag G B u θ i k =
     -u k * u i * (G i k * Real.cos (θ i - θ k) + B i k * Real.sin (θ i - θ k)) := rfl
@@ -485,7 +487,7 @@ section Gradients
 variable (G B : Matrix (Fin N) (Fin N) ℝ)
 
 /-- Analytical Euclidean gradient $\nabla p_i(x) \in \mathbb{R}^{2N}$ of active power at bus `i`. -/
-noncomputable def activePowerGrad (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) :
+@[expose] noncomputable def activePowerGrad (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) :
     EuclideanSpace ℝ (Fin (2 * N)) :=
   packPowerFlowState
     (fun k ↦ if k = i then dpDuDiag G B (voltageCoord x) (angleCoord x) i
@@ -508,7 +510,7 @@ lemma activePowerGrad_def (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) :
       else dpDthetaOffDiag G B (voltageCoord x) (angleCoord x) i k := by simp [activePowerGrad_def]
 
 /-- Analytical Euclidean gradient $\nabla q_i(x) \in \mathbb{R}^{2N}$ of reactive power at `i`. -/
-noncomputable def reactivePowerGrad (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) :
+@[expose] noncomputable def reactivePowerGrad (x : EuclideanSpace ℝ (Fin (2 * N))) (i : Fin N) :
     EuclideanSpace ℝ (Fin (2 * N)) :=
   packPowerFlowState
     (fun k ↦ if k = i then dqDuDiag G B (voltageCoord x) (angleCoord x) i
@@ -682,7 +684,7 @@ section JacobianAndMerit
 variable (G B : Matrix (Fin N) (Fin N) ℝ)
 
 /-- Explicit Fréchet Jacobian operator $DF_{\mathrm{PF}}(x)$ at state `x`. -/
-noncomputable def powerFlowJacobian (x : EuclideanSpace ℝ (Fin (2 * N))) :
+@[expose] noncomputable def powerFlowJacobian (x : EuclideanSpace ℝ (Fin (2 * N))) :
     EuclideanSpace ℝ (Fin (2 * N)) →L[ℝ] EuclideanSpace ℝ (Fin (2 * N)) :=
   powerFlowStateEquivL.symm.toContinuousLinearMap.comp
     ((ContinuousLinearMap.pi fun i ↦ InnerProductSpace.toDual ℝ
@@ -746,7 +748,7 @@ theorem exists_lipschitz_fderiv_powerFlowResidual_on_box (uMin uMax : ℝ) :
     (fun z hz ↦ (hM ⟨z, hz, rfl⟩).trans (le_max_left M 1)) hy hx
 
 /-- Analytical gradient of $\frac{1}{2}\|F_{\mathrm{PF}}(x)\|^2$. -/
-noncomputable def powerFlowHalfSqSumGrad (x : EuclideanSpace ℝ (Fin (2 * N))) :
+@[expose] noncomputable def powerFlowHalfSqSumGrad (x : EuclideanSpace ℝ (Fin (2 * N))) :
     EuclideanSpace ℝ (Fin (2 * N)) := ∑ i : Fin N,
   ((activePower G B (voltageCoord x) (angleCoord x) i - sR i) • activePowerGrad G B x i +
     (reactivePower G B (voltageCoord x) (angleCoord x) i - sI i) • reactivePowerGrad G B x i)

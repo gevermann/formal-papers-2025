@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2501_04572.Defs
 
+import PaperLib.Optimization.Control.Riccati.InfiniteHorizon
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
@@ -22,15 +23,16 @@ optimality bridges for Sections 3 and 4 of Gibson and Acharya (`arXiv:2501.04572
 under standard Lean axioms:
 
 1. **Normalized gradient online linear regression**: single-step Lyapunov difference identity
-   (`normalizedReg_lyapunov_sub_eq`), finite-horizon telescoping cumulative squared
-   prediction-error bound (`normalizedReg_sum_Icc_error_sq_le`), uniform boundedness of all
-   signals, square-summability of prediction errors, and asymptotic convergence
-   $\hat{y}_t - y_t \to 0$ under uniform step-size bounds
-   $\alpha_t \in [\alpha_{\min}, \alpha_{\max}] \subset (0, 2)$
+   (`normalizedReg_lyapunov_sub_eq`), uniform boundedness of all signals under the literal step-size
+   condition $0 < \alpha_t < 2$ (`normalizedReg_bounded_of_lt_two`), finite-horizon telescoping
+   cumulative squared prediction-error bound (`normalizedReg_sum_Icc_error_sq_le`), and uniform
+   boundedness, square-summability of prediction errors, and asymptotic convergence
+   $\hat{y}_t - y_t \to 0$ under the sharp uniform positive lower bound
+   $\alpha_t \in [\alpha_{\min}, 2)$ with $\alpha_{\min} > 0$
    (`normalizedReg_bounded_and_tendsto_zero`).
 2. **Disturbed regression with $\sigma$-modification**: uniform boundedness of all parameter,
    output, error, gain, and gradient signals under bounded disturbances $|d_t| \le d$, normalization
-   $m > \max\{d, 1\}$, and uniform margin $\alpha_t + \sigma \le 2 - \delta$
+   $m > \max\{d, 1\}$, and coupled step-size condition $0 < \alpha_t$ and $\alpha_t + \sigma \le 2$
    (`leakyReg_uniformly_bounded`), together with the closed-ball sign property
    (`sigmaModGain_inner_nonneg_of_closedBall`).
 3. **Section 3 statement-discrepancy and sharpness witnesses**: divergence of prediction error when
@@ -49,6 +51,7 @@ under standard Lean axioms:
 ## Main declarations
 
 - `Papers.arxiv_2501_04572.normalizedReg_lyapunov_sub_eq`,
+  `Papers.arxiv_2501_04572.normalizedReg_bounded_of_lt_two`,
   `Papers.arxiv_2501_04572.normalizedReg_sum_Icc_error_sq_le`,
   `Papers.arxiv_2501_04572.normalizedReg_bounded_and_tendsto_zero`,
   `Papers.arxiv_2501_04572.not_theorem2_without_uniform_alpha_lower_bound`.
@@ -64,30 +67,33 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 3, Theorem 2 (`\label{thmad1}`, Equations (9)–(10),
-  `main.tex`, lines 246–275):
-  `normalizedReg_lyapunov_sub_eq`, `normalizedReg_sum_Icc_error_sq_le`,
-  `normalizedReg_bounded_and_tendsto_zero`, `not_theorem2_without_uniform_alpha_lower_bound`,
-  `normalizedReg_fin_two_witness`.
-- Section 3, Theorem 3 and Equation (12) (`\label{sig}`,
-  `main.tex`, lines 283–302):
+- Section 3, Theorem 2 (Equations (8)–(9), `main.tex`, lines 246–275):
+  `normalizedReg_lyapunov_sub_eq`, `normalizedReg_bounded_of_lt_two`,
+  `normalizedReg_sum_Icc_error_sq_le`, `normalizedReg_bounded_and_tendsto_zero`,
+  `not_theorem2_without_uniform_alpha_lower_bound`, `normalizedReg_fin_two_witness`.
+- Section 3, Theorem 3 and Equation (11) (`main.tex`, lines 283–302):
   `leakyReg_uniformly_bounded`, `sigmaModGain_inner_nonneg_of_closedBall`,
   `not_theorem3_without_sigma_upper_bound`, `not_theorem3_with_small_sigma_near_two_alpha`,
   `exists_sigmaModGain_inner_neg_of_convex`, `leakyReg_fin_two_witness`.
-- Section 4 (`\label{sec:oac}`, `main.tex`, lines 313–323):
+- Section 4 (`main.tex`, lines 313–323):
   `lqr_dare_optimal_feedback_eq`, `lqr_dare_closedLoop_cost_eq`.
 
 ## Formalization Notes
 
-- Section 3, Theorem 2 (`\label{thmad1}`, `arXiv:2501.04572v1`, lines 246–248) states that
-  $\alpha_t \in (0, 2)$ suffices for $\sum_{t=1}^\infty (\hat{y}_t - y_t)^2 < \infty$ and
-  $\lim_{t\to\infty} \hat{y}_t = y_t$; `not_theorem2_without_uniform_alpha_lower_bound` shows that
-  for $\alpha_t = 1/(t+1)^2 \in (0, 2)$, the prediction error remains strictly above $1/2$.
+- Section 3, Theorem 2 (`arXiv:2501.04572v1`, lines 246–248) states that $\alpha_t \in (0, 2)$
+  suffices for uniform signal boundedness, $\sum_{t=1}^\infty (\hat{y}_t - y_t)^2 < \infty$, and
+  $\lim_{t\to\infty} \hat{y}_t = y_t$; `normalizedReg_bounded_of_lt_two` proves uniform signal
+  boundedness under $\alpha_t \in (0, 2)$, `not_theorem2_without_uniform_alpha_lower_bound` shows
+  that for $\alpha_t = 1/(t+1)^2 \in (0, 2)$ the prediction error remains strictly above $1/2$, and
+  `normalizedReg_bounded_and_tendsto_zero` proves the full conclusion under the sharp uniform
+  lower bound $\exists \alpha_{\min} > 0,\; \forall t \ge 1,\; \alpha_{\min} \le \alpha_t < 2$.
 - Section 3, Theorem 3 (`arXiv:2501.04572v1`, lines 293–294) states uniform boundedness for any
   $\sigma > 0$ and $\alpha_t \in (0, 2)$ without coupling $\alpha_t$ and $\sigma$;
   `not_theorem3_without_sigma_upper_bound` ($\alpha_t = 1, \sigma = 3$) and
   `not_theorem3_with_small_sigma_near_two_alpha` ($\alpha_t = 19/10, \sigma = 4/5$) exhibit
-  exponentially diverging iterates.
+  exponentially diverging iterates on a bounded convex set $\Theta$, whereas
+  `leakyReg_uniformly_bounded` proves uniform boundedness under $0 < \alpha_t$ and
+  $\alpha_t + \sigma \le 2$.
 - Section 3, proof of Theorem 3 (`arXiv:2501.04572v1`, line 301) states that $\sigma_t \neq 0$ only
   when $\hat{\theta}_t^\top \tilde{\theta}_t > 0$; `exists_sigmaModGain_inner_neg_of_convex` shows
   this fails for a general compact convex set $\Theta = [1, 3]$ containing $\theta_* = 3$, whereas
@@ -95,7 +101,7 @@ under standard Lean axioms:
   the origin.
 -/
 
-@[expose] public section
+public section
 
 open scoped InnerProductSpace Matrix
 
@@ -229,130 +235,44 @@ theorem normalizedReg_lyapunov_sub_eq {n : ℕ} (θstar θ x : EuclideanSpace �
   field_simp [hden]
   ring
 
-private lemma normalizedReg_step_bound {n : ℕ} (θstar θ x : EuclideanSpace ℝ (Fin n))
-    {α m B α_min α_max : ℝ} (hm : 0 < m) (hx : ‖x‖ ≤ B)
-    (hα_min : 0 < α_min) (hα_max : α_max < 2) (hα_lo : α_min ≤ α) (hα_hi : α ≤ α_max) :
-    let y := linearModelOutput θstar x
-    let θ_next := gdStep (sqHalfLoss x y) (adaptiveLearningRate α m x) θ
-    ((α_min * (2 - α_max)) / (m + B ^ 2)) * (linearModelOutput θ x - y) ^ 2 ≤
-      ‖θ - θstar‖ ^ 2 - ‖θ_next - θstar‖ ^ 2 := by
-  dsimp only
-  have hden_pos : 0 < m + ⟪x, x⟫_ℝ := add_pos_of_pos_of_nonneg hm real_inner_self_nonneg
-  have hxx_le : ⟪x, x⟫_ℝ ≤ B ^ 2 := by
-    rw [real_inner_self_eq_norm_sq]
-    exact pow_le_pow_left₀ (norm_nonneg x) hx 2
-  have hden_le : m + ⟪x, x⟫_ℝ ≤ m + B ^ 2 := add_le_add_right hxx_le m
-  have hfrac_le : ⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ) ≤ 1 :=
-    div_le_one_of_le₀ (le_add_of_nonneg_left hm.le) hden_pos.le
-  have hα_pos : 0 < α := lt_of_lt_of_le hα_min hα_lo
-  have h2_sub_pos : 0 < 2 - α_max := sub_pos.mpr hα_max
-  have hfac_le : α_min * (2 - α_max) ≤ α * (2 - α * (⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ))) := by
-    have hinner : 2 - α_max ≤ 2 - α * (⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ)) := by nlinarith
-    exact mul_le_mul hα_lo hinner h2_sub_pos.le hα_pos.le
-  have herr_le : (linearModelOutput θ x - linearModelOutput θstar x) ^ 2 / (m + B ^ 2) ≤
-      (linearModelOutput θ x - linearModelOutput θstar x) ^ 2 / (m + ⟪x, x⟫_ℝ) :=
-    div_le_div_of_nonneg_left (sq_nonneg _) hden_pos hden_le
-  have hlyap := normalizedReg_lyapunov_sub_eq θstar θ x α m hm
-  dsimp only at hlyap
-  calc ((α_min * (2 - α_max)) / (m + B ^ 2)) *
-        (linearModelOutput θ x - linearModelOutput θstar x) ^ 2
-    _ = (α_min * (2 - α_max)) *
-        ((linearModelOutput θ x - linearModelOutput θstar x) ^ 2 / (m + B ^ 2)) := by ring
-    _ ≤ (α * (2 - α * (⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ)))) *
-        ((linearModelOutput θ x - linearModelOutput θstar x) ^ 2 / (m + ⟪x, x⟫_ℝ)) :=
-        mul_le_mul hfac_le herr_le (div_nonneg (sq_nonneg _) (add_pos_of_pos_of_nonneg hm
-          (sq_nonneg B)).le) (mul_nonneg hα_pos.le (by nlinarith))
-    _ = -(α * (-2 + α * (⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ))) *
-        ((linearModelOutput θ x - linearModelOutput θstar x) ^ 2 / (m + ⟪x, x⟫_ℝ))) := by ring
-    _ = ‖θ - θstar‖ ^ 2 -
-        ‖gdStep (sqHalfLoss x (linearModelOutput θstar x)) (adaptiveLearningRate α m x) θ -
-          θstar‖ ^ 2 := by rw [← hlyap]; ring
-
-/-- Telescoping cumulative squared prediction-error bound over `{1, …, T}` for normalized
-gradient descent on noiseless online linear regression. -/
-theorem normalizedReg_sum_Icc_error_sq_le {n : ℕ} (θstar : EuclideanSpace ℝ (Fin n))
-    (x : ℕ → EuclideanSpace ℝ (Fin n)) (α : ℕ → ℝ) (θhat : ℕ → EuclideanSpace ℝ (Fin n))
-    {m B α_min α_max : ℝ} {T : ℕ}
-    (hm : 0 < m) (hx : ∀ t ∈ Finset.Icc 1 T, ‖x t‖ ≤ B)
-    (hα_min : 0 < α_min) (hα_max : α_max < 2)
-    (hα : ∀ t ∈ Finset.Icc 1 T, α_min ≤ α t ∧ α t ≤ α_max)
-    (htraj : IsGdTraj (fun t ↦ sqHalfLoss (x t) (linearModelOutput θstar (x t)))
-      (fun t ↦ adaptiveLearningRate (α t) m (x t)) θhat) :
-    let y := fun t ↦ linearModelOutput θstar (x t)
-    ∑ t ∈ Finset.Icc 1 T, (linearModelOutput (θhat t) (x t) - y t) ^ 2 ≤
-      ((m + B ^ 2) / (α_min * (2 - α_max))) * ‖θhat 1 - θstar‖ ^ 2 := by
-  dsimp only
-  have hmB_pos : 0 < m + B ^ 2 := add_pos_of_pos_of_nonneg hm (sq_nonneg B)
-  have hα_prod_pos : 0 < α_min * (2 - α_max) := mul_pos hα_min (sub_pos.mpr hα_max)
-  set γ : ℝ := (α_min * (2 - α_max)) / (m + B ^ 2)
-  have hγ_pos : 0 < γ := div_pos hα_prod_pos hmB_pos
-  have hsum_le : γ * ∑ t ∈ Finset.Icc 1 T,
-      (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2 ≤
-      ‖θhat 1 - θstar‖ ^ 2 := by
-    rw [Finset.mul_sum]
-    calc ∑ t ∈ Finset.Icc 1 T,
-          γ * (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2
-      _ ≤ ∑ t ∈ Finset.Icc 1 T, (‖θhat t - θstar‖ ^ 2 - ‖θhat (t + 1) - θstar‖ ^ 2) := by
-          refine Finset.sum_le_sum fun t ht ↦ ?_
-          have hstep := normalizedReg_step_bound θstar (θhat t) (x t) hm (hx t ht)
-            hα_min hα_max (hα t ht).1 (hα t ht).2
-          dsimp only at hstep
-          rw [htraj t (Finset.mem_Icc.mp ht).1]
-          exact hstep
-      _ = ‖θhat 1 - θstar‖ ^ 2 - ‖θhat (T + 1) - θstar‖ ^ 2 :=
-          sum_Icc_one_sub_succ (fun t ↦ ‖θhat t - θstar‖ ^ 2) T
-      _ ≤ ‖θhat 1 - θstar‖ ^ 2 := sub_le_self _ (sq_nonneg _)
-  calc ∑ t ∈ Finset.Icc 1 T,
-        (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2
-    _ = γ⁻¹ * (γ * ∑ t ∈ Finset.Icc 1 T,
-        (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2) := by
-        rw [← mul_assoc, inv_mul_cancel₀ hγ_pos.ne', one_mul]
-    _ ≤ γ⁻¹ * ‖θhat 1 - θstar‖ ^ 2 := mul_le_mul_of_nonneg_left hsum_le (inv_nonneg.mpr hγ_pos.le)
-    _ = ((m + B ^ 2) / (α_min * (2 - α_max))) * ‖θhat 1 - θstar‖ ^ 2 := by
-        dsimp only [γ]; rw [inv_div]
-
-/-- Stability, uniform signal boundedness, square-summability of prediction errors, and
-asymptotic convergence $\hat{y}_t - y_t \to 0$ for normalized gradient descent on noiseless
-online linear regression under uniform step-size bounds $\alpha_t \in [\alpha_{\min}, \alpha_{\max}]
-\subset (0, 2)$. -/
-theorem normalizedReg_bounded_and_tendsto_zero {n : ℕ} (θstar : EuclideanSpace ℝ (Fin n))
+/-- Lyapunov monotonicity and uniform boundedness of all parameter, output, prediction-error,
+learning-rate, and gradient signals for normalized gradient descent on noiseless online linear
+regression under the literal step-size condition `0 < α t < 2`. -/
+theorem normalizedReg_bounded_of_lt_two {n : ℕ} (θstar : EuclideanSpace ℝ (Fin n))
     (x : ℕ → EuclideanSpace ℝ (Fin n)) (α : ℕ → ℝ) (θhat : ℕ → EuclideanSpace ℝ (Fin n))
     {m : ℝ}
     (hx : ∃ B ≥ 0, ∀ t ≥ 1, ‖x t‖ ≤ B)
     (hm : 0 < m)
-    (hα : ∃ α_min α_max, 0 < α_min ∧ α_max < 2 ∧ ∀ t ≥ 1, α_min ≤ α t ∧ α t ≤ α_max)
+    (hα : ∀ t ≥ 1, 0 < α t ∧ α t < 2)
     (htraj : IsGdTraj (fun t ↦ sqHalfLoss (x t) (linearModelOutput θstar (x t)))
       (fun t ↦ adaptiveLearningRate (α t) m (x t)) θhat) :
-    let y := fun t ↦ linearModelOutput θstar (x t)
-    let η := fun t ↦ adaptiveLearningRate (α t) m (x t)
-    let ℓ := fun t ↦ sqHalfLoss (x t) (y t)
     (∀ t ≥ 1, ‖θhat (t + 1) - θstar‖ ^ 2 ≤ ‖θhat t - θstar‖ ^ 2) ∧
     (∃ M_θ ≥ 0, ∀ t ≥ 1, ‖θhat t‖ ≤ M_θ) ∧
     (∃ M_err ≥ 0, ∀ t ≥ 1, ‖θhat t - θstar‖ ≤ M_err) ∧
     (∃ M_y ≥ 0, ∀ t ≥ 1, |linearModelOutput (θhat t) (x t)| ≤ M_y) ∧
-    (∃ M_e ≥ 0, ∀ t ≥ 1, |linearModelOutput (θhat t) (x t) - y t| ≤ M_e) ∧
-    (∃ M_η ≥ 0, ∀ t ≥ 1, |η t| ≤ M_η) ∧
-    (∃ M_g ≥ 0, ∀ t ≥ 1, ‖gradient (ℓ t) (θhat t)‖ ≤ M_g) ∧
-    (∃ c₁ > 0, ∀ T : ℕ,
-      ∑ t ∈ Finset.Icc 1 T, (linearModelOutput (θhat t) (x t) - y t) ^ 2 ≤
-        c₁ * ‖θhat 1 - θstar‖ ^ 2) ∧
-    Summable (fun t : ℕ ↦ (linearModelOutput (θhat (t + 1)) (x (t + 1)) - y (t + 1)) ^ 2) ∧
-    Filter.Tendsto (fun t : ℕ ↦ linearModelOutput (θhat t) (x t) - y t)
-      Filter.atTop (nhds 0) := by
-  dsimp only
+    (∃ M_e ≥ 0, ∀ t ≥ 1,
+      |linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)| ≤ M_e) ∧
+    (∃ M_η ≥ 0, ∀ t ≥ 1, |adaptiveLearningRate (α t) m (x t)| ≤ M_η) ∧
+    (∃ M_g ≥ 0, ∀ t ≥ 1,
+      ‖gradient (sqHalfLoss (x t) (linearModelOutput θstar (x t))) (θhat t)‖ ≤ M_g) := by
   obtain ⟨B, hB, hxB⟩ := hx
-  obtain ⟨α_min, α_max, hα_min, hα_max, hα_bds⟩ := hα
   have hmono : ∀ t ≥ 1, ‖θhat (t + 1) - θstar‖ ^ 2 ≤ ‖θhat t - θstar‖ ^ 2 := by
     intro t ht
-    have hstep := normalizedReg_step_bound θstar (θhat t) (x t) hm (hxB t ht)
-      hα_min hα_max (hα_bds t ht).1 (hα_bds t ht).2
-    dsimp only at hstep
-    rw [htraj t ht]
-    have hnn : 0 ≤ ((α_min * (2 - α_max)) / (m + B ^ 2)) *
-        (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2 :=
-      mul_nonneg (div_nonneg (mul_nonneg hα_min.le (sub_pos.mpr hα_max).le)
-        (add_pos_of_pos_of_nonneg hm (sq_nonneg B)).le) (sq_nonneg _)
-    linarith
+    have hlyap := normalizedReg_lyapunov_sub_eq θstar (θhat t) (x t) (α t) m hm
+    dsimp only at hlyap
+    have hden_pos : 0 < m + ⟪x t, x t⟫_ℝ := add_pos_of_pos_of_nonneg hm real_inner_self_nonneg
+    have hfrac_le : ⟪x t, x t⟫_ℝ / (m + ⟪x t, x t⟫_ℝ) ≤ 1 :=
+      div_le_one_of_le₀ (le_add_of_nonneg_left hm.le) hden_pos.le
+    have hα_pos : 0 < α t := (hα t ht).1
+    have hα_lt2 : α t < 2 := (hα t ht).2
+    have hfac_nonpos : α t * (-2 + α t * (⟪x t, x t⟫_ℝ / (m + ⟪x t, x t⟫_ℝ))) ≤ 0 := by
+      have hmid : α t * (⟪x t, x t⟫_ℝ / (m + ⟪x t, x t⟫_ℝ)) ≤ α t := by
+        simpa using mul_le_mul_of_nonneg_left hfrac_le hα_pos.le
+      exact mul_nonpos_of_nonneg_of_nonpos hα_pos.le (by linarith)
+    have herr_nn : 0 ≤ (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2 /
+        (m + ⟪x t, x t⟫_ℝ) := div_nonneg (sq_nonneg _) hden_pos.le
+    rw [isGdTraj_iff.mp htraj t ht]
+    linarith [mul_nonpos_of_nonpos_of_nonneg hfac_nonpos herr_nn]
   have herr_le : ∀ t ≥ 1, ‖θhat t - θstar‖ ≤ ‖θhat 1 - θstar‖ := by
     intro t ht
     have hsq : ‖θhat t - θstar‖ ^ 2 ≤ ‖θhat 1 - θstar‖ ^ 2 := by
@@ -381,27 +301,160 @@ theorem normalizedReg_bounded_and_tendsto_zero {n : ℕ} (θstar : EuclideanSpac
     calc |⟪θhat t - θstar, x t⟫_ℝ| ≤ ‖θhat t - θstar‖ * ‖x t‖ := abs_real_inner_le_norm _ _
       _ ≤ ‖θhat 1 - θstar‖ * B :=
           mul_le_mul (herr_le t ht) (hxB t ht) (norm_nonneg _) (norm_nonneg _)
-  have hη_le : ∀ t ≥ 1, |adaptiveLearningRate (α t) m (x t)| ≤ α_max / m := by
+  have hη_le : ∀ t ≥ 1, |adaptiveLearningRate (α t) m (x t)| ≤ 2 / m := by
     intro t ht
-    have hαt_pos : 0 < α t := lt_of_lt_of_le hα_min (hα_bds t ht).1
+    have hαt_pos : 0 < α t := (hα t ht).1
     rw [abs_of_nonneg (adaptiveLearningRate_nonneg hαt_pos.le hm (x t))]
     exact le_trans (adaptiveLearningRate_le_div_m hαt_pos.le hm (x t))
-      (div_le_div_of_nonneg_right (hα_bds t ht).2 hm.le)
+      (div_le_div_of_nonneg_right (hα t ht).2.le hm.le)
   have hg_le : ∀ t ≥ 1, ‖gradient (sqHalfLoss (x t) (linearModelOutput θstar (x t))) (θhat t)‖ ≤
       (‖θhat 1 - θstar‖ * B) * B := by
     intro t ht
     rw [gradient_sqHalfLoss, norm_smul, Real.norm_eq_abs, ← linearModelOutput_def]
     exact mul_le_mul (he_le t ht) (hxB t ht) (norm_nonneg _)
       (mul_nonneg (norm_nonneg _) hB)
-  set c₁ : ℝ := (m + B ^ 2) / (α_min * (2 - α_max))
-  have hc₁_pos : 0 < c₁ :=
-    div_pos (add_pos_of_pos_of_nonneg hm (sq_nonneg B)) (mul_pos hα_min (sub_pos.mpr hα_max))
+  refine ⟨hmono, ⟨_, add_nonneg (norm_nonneg _) (norm_nonneg _), hθ_le⟩,
+    ⟨_, norm_nonneg _, herr_le⟩,
+    ⟨_, mul_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)) hB, hy_le⟩,
+    ⟨_, mul_nonneg (norm_nonneg _) hB, he_le⟩,
+    ⟨2 / m, div_nonneg (by norm_num) hm.le, hη_le⟩,
+    ⟨_, mul_nonneg (mul_nonneg (norm_nonneg _) hB) hB, hg_le⟩⟩
+
+private lemma normalizedReg_step_bound {n : ℕ} (θstar θ x : EuclideanSpace ℝ (Fin n))
+    {α m B α_min : ℝ} (hm : 0 < m) (hx : ‖x‖ ≤ B)
+    (hα_min : 0 < α_min) (hα_lo : α_min ≤ α) (hα_lt : α < 2) :
+    let y := linearModelOutput θstar x
+    let θ_next := gdStep (sqHalfLoss x y) (adaptiveLearningRate α m x) θ
+    ((2 * m * α_min) / (m + B ^ 2) ^ 2) * (linearModelOutput θ x - y) ^ 2 ≤
+      ‖θ - θstar‖ ^ 2 - ‖θ_next - θstar‖ ^ 2 := by
+  dsimp only
+  have hden_pos : 0 < m + ⟪x, x⟫_ℝ := add_pos_of_pos_of_nonneg hm real_inner_self_nonneg
+  have hmB_pos : 0 < m + B ^ 2 := add_pos_of_pos_of_nonneg hm (sq_nonneg B)
+  have hxx_le : ⟪x, x⟫_ℝ ≤ B ^ 2 := by
+    rw [real_inner_self_eq_norm_sq]
+    exact pow_le_pow_left₀ (norm_nonneg x) hx 2
+  have hden_le : m + ⟪x, x⟫_ℝ ≤ m + B ^ 2 := add_le_add_right hxx_le m
+  have hfrac_le : ⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ) ≤ B ^ 2 / (m + B ^ 2) := by
+    rw [div_le_div_iff₀ hden_pos hmB_pos]
+    nlinarith
+  have hα_pos : 0 < α := lt_of_lt_of_le hα_min hα_lo
+  have hinner_pos : 0 < 2 * m / (m + B ^ 2) := by positivity
+  have hinner : 2 * m / (m + B ^ 2) ≤ 2 - α * (⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ)) := by
+    have hmul : α * (⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ)) ≤ 2 * (B ^ 2 / (m + B ^ 2)) :=
+      mul_le_mul hα_lt.le hfrac_le (div_nonneg real_inner_self_nonneg hden_pos.le) (by norm_num)
+    have hid : 2 - 2 * (B ^ 2 / (m + B ^ 2)) = 2 * m / (m + B ^ 2) := by
+      field_simp [hmB_pos.ne']
+      ring
+    linarith
+  have hfac_le : α_min * (2 * m / (m + B ^ 2)) ≤ α * (2 - α * (⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ))) :=
+    mul_le_mul hα_lo hinner hinner_pos.le hα_pos.le
+  have herr_le : (linearModelOutput θ x - linearModelOutput θstar x) ^ 2 / (m + B ^ 2) ≤
+      (linearModelOutput θ x - linearModelOutput θstar x) ^ 2 / (m + ⟪x, x⟫_ℝ) :=
+    div_le_div_of_nonneg_left (sq_nonneg _) hden_pos hden_le
+  have hlyap := normalizedReg_lyapunov_sub_eq θstar θ x α m hm
+  dsimp only at hlyap
+  calc ((2 * m * α_min) / (m + B ^ 2) ^ 2) *
+        (linearModelOutput θ x - linearModelOutput θstar x) ^ 2
+    _ = (α_min * (2 * m / (m + B ^ 2))) *
+        ((linearModelOutput θ x - linearModelOutput θstar x) ^ 2 / (m + B ^ 2)) := by
+        field_simp [hmB_pos.ne']
+    _ ≤ (α * (2 - α * (⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ)))) *
+        ((linearModelOutput θ x - linearModelOutput θstar x) ^ 2 / (m + ⟪x, x⟫_ℝ)) :=
+        mul_le_mul hfac_le herr_le (div_nonneg (sq_nonneg _) hmB_pos.le)
+          (mul_nonneg hα_pos.le (le_trans hinner_pos.le hinner))
+    _ = -(α * (-2 + α * (⟪x, x⟫_ℝ / (m + ⟪x, x⟫_ℝ))) *
+        ((linearModelOutput θ x - linearModelOutput θstar x) ^ 2 / (m + ⟪x, x⟫_ℝ))) := by ring
+    _ = ‖θ - θstar‖ ^ 2 -
+        ‖gdStep (sqHalfLoss x (linearModelOutput θstar x)) (adaptiveLearningRate α m x) θ -
+          θstar‖ ^ 2 := by rw [← hlyap]; ring
+
+/-- Telescoping cumulative squared prediction-error bound over `{1, …, T}` for normalized
+gradient descent on noiseless online linear regression under a uniform positive lower bound
+`α_min ≤ α t` and `α t < 2`. -/
+theorem normalizedReg_sum_Icc_error_sq_le {n : ℕ} (θstar : EuclideanSpace ℝ (Fin n))
+    (x : ℕ → EuclideanSpace ℝ (Fin n)) (α : ℕ → ℝ) (θhat : ℕ → EuclideanSpace ℝ (Fin n))
+    {m B α_min : ℝ} {T : ℕ}
+    (hm : 0 < m) (hx : ∀ t ∈ Finset.Icc 1 T, ‖x t‖ ≤ B)
+    (hα_min : 0 < α_min)
+    (hα : ∀ t ∈ Finset.Icc 1 T, α_min ≤ α t ∧ α t < 2)
+    (htraj : IsGdTraj (fun t ↦ sqHalfLoss (x t) (linearModelOutput θstar (x t)))
+      (fun t ↦ adaptiveLearningRate (α t) m (x t)) θhat) :
+    let y := fun t ↦ linearModelOutput θstar (x t)
+    ∑ t ∈ Finset.Icc 1 T, (linearModelOutput (θhat t) (x t) - y t) ^ 2 ≤
+      ((m + B ^ 2) ^ 2 / (2 * m * α_min)) * ‖θhat 1 - θstar‖ ^ 2 := by
+  dsimp only
+  have hmB_pos : 0 < m + B ^ 2 := add_pos_of_pos_of_nonneg hm (sq_nonneg B)
+  have hmB_sq_pos : 0 < (m + B ^ 2) ^ 2 := sq_pos_of_pos hmB_pos
+  have hden_pos : 0 < 2 * m * α_min := by positivity
+  set γ : ℝ := (2 * m * α_min) / (m + B ^ 2) ^ 2
+  have hγ_pos : 0 < γ := div_pos hden_pos hmB_sq_pos
+  have hsum_le : γ * ∑ t ∈ Finset.Icc 1 T,
+      (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2 ≤
+      ‖θhat 1 - θstar‖ ^ 2 := by
+    rw [Finset.mul_sum]
+    calc ∑ t ∈ Finset.Icc 1 T,
+          γ * (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2
+      _ ≤ ∑ t ∈ Finset.Icc 1 T, (‖θhat t - θstar‖ ^ 2 - ‖θhat (t + 1) - θstar‖ ^ 2) := by
+          refine Finset.sum_le_sum fun t ht ↦ ?_
+          have hstep := normalizedReg_step_bound θstar (θhat t) (x t) hm (hx t ht)
+            hα_min (hα t ht).1 (hα t ht).2
+          dsimp only at hstep
+          rw [isGdTraj_iff.mp htraj t (Finset.mem_Icc.mp ht).1]
+          exact hstep
+      _ = ‖θhat 1 - θstar‖ ^ 2 - ‖θhat (T + 1) - θstar‖ ^ 2 :=
+          sum_Icc_one_sub_succ (fun t ↦ ‖θhat t - θstar‖ ^ 2) T
+      _ ≤ ‖θhat 1 - θstar‖ ^ 2 := sub_le_self _ (sq_nonneg _)
+  calc ∑ t ∈ Finset.Icc 1 T,
+        (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2
+    _ = γ⁻¹ * (γ * ∑ t ∈ Finset.Icc 1 T,
+        (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2) := by
+        rw [← mul_assoc, inv_mul_cancel₀ hγ_pos.ne', one_mul]
+    _ ≤ γ⁻¹ * ‖θhat 1 - θstar‖ ^ 2 := mul_le_mul_of_nonneg_left hsum_le (inv_nonneg.mpr hγ_pos.le)
+    _ = ((m + B ^ 2) ^ 2 / (2 * m * α_min)) * ‖θhat 1 - θstar‖ ^ 2 := by
+        dsimp only [γ]; rw [inv_div]
+
+/-- Stability, uniform signal boundedness, square-summability of prediction errors, and
+asymptotic convergence $\hat{y}_t - y_t \to 0$ for normalized gradient descent on noiseless
+online linear regression under the sharp uniform positive lower bound
+$\alpha_t \in [\alpha_{\min}, 2)$ with $\alpha_{\min} > 0$. -/
+theorem normalizedReg_bounded_and_tendsto_zero {n : ℕ} (θstar : EuclideanSpace ℝ (Fin n))
+    (x : ℕ → EuclideanSpace ℝ (Fin n)) (α : ℕ → ℝ) (θhat : ℕ → EuclideanSpace ℝ (Fin n))
+    {m : ℝ}
+    (hx : ∃ B ≥ 0, ∀ t ≥ 1, ‖x t‖ ≤ B)
+    (hm : 0 < m)
+    (hα : ∃ α_min > 0, ∀ t ≥ 1, α_min ≤ α t ∧ α t < 2)
+    (htraj : IsGdTraj (fun t ↦ sqHalfLoss (x t) (linearModelOutput θstar (x t)))
+      (fun t ↦ adaptiveLearningRate (α t) m (x t)) θhat) :
+    let y := fun t ↦ linearModelOutput θstar (x t)
+    let η := fun t ↦ adaptiveLearningRate (α t) m (x t)
+    let ℓ := fun t ↦ sqHalfLoss (x t) (y t)
+    (∀ t ≥ 1, ‖θhat (t + 1) - θstar‖ ^ 2 ≤ ‖θhat t - θstar‖ ^ 2) ∧
+    (∃ M_θ ≥ 0, ∀ t ≥ 1, ‖θhat t‖ ≤ M_θ) ∧
+    (∃ M_err ≥ 0, ∀ t ≥ 1, ‖θhat t - θstar‖ ≤ M_err) ∧
+    (∃ M_y ≥ 0, ∀ t ≥ 1, |linearModelOutput (θhat t) (x t)| ≤ M_y) ∧
+    (∃ M_e ≥ 0, ∀ t ≥ 1, |linearModelOutput (θhat t) (x t) - y t| ≤ M_e) ∧
+    (∃ M_η ≥ 0, ∀ t ≥ 1, |η t| ≤ M_η) ∧
+    (∃ M_g ≥ 0, ∀ t ≥ 1, ‖gradient (ℓ t) (θhat t)‖ ≤ M_g) ∧
+    (∃ c₁ > 0, ∀ T : ℕ,
+      ∑ t ∈ Finset.Icc 1 T, (linearModelOutput (θhat t) (x t) - y t) ^ 2 ≤
+        c₁ * ‖θhat 1 - θstar‖ ^ 2) ∧
+    Summable (fun t : ℕ ↦ (linearModelOutput (θhat (t + 1)) (x (t + 1)) - y (t + 1)) ^ 2) ∧
+    Filter.Tendsto (fun t : ℕ ↦ linearModelOutput (θhat t) (x t) - y t)
+      Filter.atTop (nhds 0) := by
+  dsimp only
+  obtain ⟨B, hB, hxB⟩ := hx
+  obtain ⟨α_min, hα_min, hα_bds⟩ := hα
+  have hα_lt_two : ∀ t ≥ 1, 0 < α t ∧ α t < 2 :=
+    fun t ht ↦ ⟨lt_of_lt_of_le hα_min (hα_bds t ht).1, (hα_bds t ht).2⟩
+  have hbdd := normalizedReg_bounded_of_lt_two θstar x α θhat ⟨B, hB, hxB⟩ hm hα_lt_two htraj
+  set c₁ : ℝ := (m + B ^ 2) ^ 2 / (2 * m * α_min)
+  have hc₁_pos : 0 < c₁ := by positivity
   have hsum_Icc : ∀ T : ℕ,
       ∑ t ∈ Finset.Icc 1 T, (linearModelOutput (θhat t) (x t) - linearModelOutput θstar (x t)) ^ 2 ≤
         c₁ * ‖θhat 1 - θstar‖ ^ 2 := by
     intro T
     exact normalizedReg_sum_Icc_error_sq_le θstar x α θhat hm
-      (fun t ht ↦ hxB t (Finset.mem_Icc.mp ht).1) hα_min hα_max
+      (fun t ht ↦ hxB t (Finset.mem_Icc.mp ht).1) hα_min
       (fun t ht ↦ hα_bds t (Finset.mem_Icc.mp ht).1) htraj
   have hsum_range : ∀ T : ℕ,
       ∑ t ∈ Finset.range T,
@@ -441,14 +494,8 @@ theorem normalizedReg_bounded_and_tendsto_zero {n : ℕ} (θstar : EuclideanSpac
       rw [tendsto_zero_iff_norm_tendsto_zero]
       simpa only [Real.norm_eq_abs] using habs_lim
     exact (Filter.tendsto_add_atTop_iff_nat 1).mp hshift
-  refine ⟨hmono, ⟨_, add_nonneg (norm_nonneg _) (norm_nonneg _), hθ_le⟩,
-    ⟨_, norm_nonneg _, herr_le⟩,
-    ⟨_, mul_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)) hB, hy_le⟩,
-    ⟨_, mul_nonneg (norm_nonneg _) hB, he_le⟩,
-    ⟨_, div_nonneg (le_trans hα_min.le (hα_bds 1 le_rfl).1 |>.trans (hα_bds 1 le_rfl).2) hm.le,
-      hη_le⟩,
-    ⟨_, mul_nonneg (mul_nonneg (norm_nonneg _) hB) hB, hg_le⟩,
-    ⟨c₁, hc₁_pos, hsum_Icc⟩, hsummable, htendsto⟩
+  exact ⟨hbdd.1, hbdd.2.1, hbdd.2.2.1, hbdd.2.2.2.1, hbdd.2.2.2.2.1, hbdd.2.2.2.2.2.1,
+    hbdd.2.2.2.2.2.2, ⟨c₁, hc₁_pos, hsum_Icc⟩, hsummable, htendsto⟩
 
 /-- Counterexample showing that without a uniform positive lower bound on `α t` (even when
 `0 < α t < 2` for every `t ≥ 1`), the prediction error of normalized gradient descent can remain
@@ -518,7 +565,7 @@ theorem not_theorem2_without_uniform_alpha_lower_bound :
     | succ k hk ih =>
       have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hk)
       have hk1_pos : (0 : ℝ) < (k : ℝ) + 1 := by linarith
-      rw [htraj k hk, gdStep_def]
+      rw [isGdTraj_iff.mp htraj k hk, gdStep_def]
       dsimp only [ℓ, η, y, x, θstar, α, m]
       rw [gradient_sqHalfLoss, adaptiveLearningRate_def, linearModelOutput_def]
       simp only [WithLp.ofLp_sub, WithLp.ofLp_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
@@ -578,8 +625,8 @@ section LeakyRegression
 
 /-- Uniform boundedness of all parameter, output, prediction-error, learning-rate, leakage-gain,
 and loss-gradient signals for $\sigma$-modified gradient descent under bounded disturbances
-$|d_t| \le d$, normalization $m > \max\{d, 1\}$, and uniform step-size margin
-$\alpha_t + \sigma \le 2 - \delta$. -/
+$|d_t| \le d$, normalization $m > \max\{d, 1\}$, and coupled step-size bound
+$0 < \alpha_t$ with $\alpha_t + \sigma \le 2$. -/
 theorem leakyReg_uniformly_bounded {n : ℕ} {Θ : Set (EuclideanSpace ℝ (Fin n))}
     {θstar : EuclideanSpace ℝ (Fin n)} {x : ℕ → EuclideanSpace ℝ (Fin n)}
     {d_seq α : ℕ → ℝ} {θhat : ℕ → EuclideanSpace ℝ (Fin n)} {d m σ : ℝ}
@@ -590,7 +637,7 @@ theorem leakyReg_uniformly_bounded {n : ℕ} {Θ : Set (EuclideanSpace ℝ (Fin 
     (hd : ∀ t ≥ 1, |d_seq t| ≤ d)
     (hm : max d 1 < m)
     (hσ : 0 < σ)
-    (hα : ∃ δ > 0, ∀ t ≥ 1, 0 < α t ∧ α t + σ ≤ 2 - δ)
+    (hα : ∀ t ≥ 1, 0 < α t ∧ α t + σ ≤ 2)
     (htraj : IsLeakyGdTraj Θ
       (fun t ↦ sqHalfLoss (x t) (disturbedLinearModelOutput θstar (x t) (d_seq t)))
       (fun t ↦ adaptiveLearningRate (α t) m (x t)) σ θhat) :
@@ -607,9 +654,14 @@ theorem leakyReg_uniformly_bounded {n : ℕ} {Θ : Set (EuclideanSpace ℝ (Fin 
   dsimp only
   obtain ⟨R, hR, hΘR⟩ := hΘ
   obtain ⟨B, hB, hxB⟩ := hx
-  obtain ⟨δ, hδ, hα_bds⟩ := hα
   have hm1 : 1 < m := lt_of_le_of_lt (le_max_right d 1) hm
   have hm_pos : 0 < m := lt_trans zero_lt_one hm1
+  have hmB_pos : 0 < m + B ^ 2 := add_pos_of_pos_of_nonneg hm_pos (sq_nonneg B)
+  have hσ_lt2 : σ < 2 := by
+    have h1 := hα 1 le_rfl
+    linarith
+  set δ : ℝ := (2 - σ) * (m / (m + B ^ 2))
+  have hδ : 0 < δ := mul_pos (sub_pos.mpr hσ_lt2) (div_pos hm_pos hmB_pos)
   have hθstar_norm : ‖θstar‖ ≤ R := hΘR θstar hθstar
   set δ' : ℝ := min 1 δ
   have hδ'_pos : 0 < δ' := lt_min zero_lt_one hδ
@@ -628,10 +680,10 @@ theorem leakyReg_uniformly_bounded {n : ℕ} {Θ : Set (EuclideanSpace ℝ (Fin 
     induction t, ht using Nat.le_induction with
     | base => exact le_max_left _ _
     | succ k hk ih =>
-      have hk_step := htraj k hk
+      have hk_step := isLeakyGdTraj_iff.mp htraj k hk
       rw [leakyGdStep_def, gradient_sqHalfLoss, disturbedLinearModelOutput_def] at hk_step
-      have hαk_pos : 0 < α k := (hα_bds k hk).1
-      have hαk_lt2 : α k < 2 := by linarith [(hα_bds k hk).2]
+      have hαk_pos : 0 < α k := (hα k hk).1
+      have hαk_lt2 : α k < 2 := by linarith [(hα k hk).2]
       have hηk_nn : 0 ≤ adaptiveLearningRate (α k) m (x k) :=
         adaptiveLearningRate_nonneg hαk_pos.le hm_pos (x k)
       have hηk_le : adaptiveLearningRate (α k) m (x k) ≤ 2 / m :=
@@ -691,16 +743,27 @@ theorem leakyReg_uniformly_bounded {n : ℕ} {Θ : Set (EuclideanSpace ℝ (Fin 
           abel_nf
         have hden_pos : 0 < m + ⟪x k, x k⟫_ℝ :=
           add_pos_of_pos_of_nonneg hm_pos real_inner_self_nonneg
-        have hfrac_le : ⟪x k, x k⟫_ℝ / (m + ⟪x k, x k⟫_ℝ) ≤ 1 :=
-          div_le_one_of_le₀ (le_add_of_nonneg_left hm_pos.le) hden_pos.le
+        have hxx_le : ⟪x k, x k⟫_ℝ ≤ B ^ 2 := by
+          rw [real_inner_self_eq_norm_sq]
+          exact pow_le_pow_left₀ (norm_nonneg _) (hxB k hk) 2
+        have hfrac_le : ⟪x k, x k⟫_ℝ / (m + ⟪x k, x k⟫_ℝ) ≤ B ^ 2 / (m + B ^ 2) := by
+          rw [div_le_div_iff₀ hden_pos hmB_pos]
+          nlinarith
         have hlam_sum : adaptiveLearningRate (α k) m (x k) * ⟪x k, x k⟫_ℝ + σ ≤ 2 - δ' := by
           rw [adaptiveLearningRate_def]
-          have h1 : α k / (m + ⟪x k, x k⟫_ℝ) * ⟪x k, x k⟫_ℝ ≤ α k := by
+          have hαk_le : α k ≤ 2 - σ := by linarith [(hα k hk).2]
+          have h1 : α k / (m + ⟪x k, x k⟫_ℝ) * ⟪x k, x k⟫_ℝ ≤
+              (2 - σ) * (B ^ 2 / (m + B ^ 2)) := by
             calc α k / (m + ⟪x k, x k⟫_ℝ) * ⟪x k, x k⟫_ℝ
               _ = α k * (⟪x k, x k⟫_ℝ / (m + ⟪x k, x k⟫_ℝ)) := by ring
-              _ ≤ α k * 1 := mul_le_mul_of_nonneg_left hfrac_le hαk_pos.le
-              _ = α k := mul_one _
-          linarith [(hα_bds k hk).2]
+              _ ≤ (2 - σ) * (B ^ 2 / (m + B ^ 2)) :=
+                  mul_le_mul hαk_le hfrac_le (div_nonneg real_inner_self_nonneg hden_pos.le)
+                    (sub_pos.mpr hσ_lt2).le
+          have hid : (2 - σ) * (B ^ 2 / (m + B ^ 2)) + σ = 2 - δ := by
+            dsimp only [δ]
+            field_simp [hmB_pos.ne']
+            ring
+          linarith
         have hcontr := norm_leaky_contraction_step (θhat k - θstar) (x k) hσ hδ'_pos hδ'_le_one
           hηk_nn hlam_sum
         have hpert : ‖(adaptiveLearningRate (α k) m (x k) * d_seq k) • x k - σ • θstar‖ ≤
@@ -763,8 +826,8 @@ theorem leakyReg_uniformly_bounded {n : ℕ} {Θ : Set (EuclideanSpace ℝ (Fin 
           linarith [mul_le_mul (herr_bound t ht) (hxB t ht) (norm_nonneg _) hM_err_nn]
   have hη_le : ∀ t ≥ 1, |adaptiveLearningRate (α t) m (x t)| ≤ 2 / m := by
     intro t ht
-    have hαt_pos : 0 < α t := (hα_bds t ht).1
-    have hαt_lt2 : α t < 2 := by linarith [(hα_bds t ht).2]
+    have hαt_pos : 0 < α t := (hα t ht).1
+    have hαt_lt2 : α t < 2 := by linarith [(hα t ht).2]
     rw [abs_of_nonneg (adaptiveLearningRate_nonneg hαt_pos.le hm_pos (x t))]
     exact le_trans (adaptiveLearningRate_le_div_m hαt_pos.le hm_pos (x t))
       (div_le_div_of_nonneg_right hαt_lt2.le hm_pos.le)
@@ -828,7 +891,7 @@ theorem not_theorem3_without_sigma_upper_bound :
       Nat.rec 0 fun n prev ↦
         if n = 0 then EuclideanSpace.single 0 2
         else leakyGdStep (ℓ n) (η n) (sigmaModGain Θ σ prev) prev
-    Bornology.IsBounded Θ ∧ θstar ∈ Θ ∧
+    Convex ℝ Θ ∧ Bornology.IsBounded Θ ∧ θstar ∈ Θ ∧
     (∀ t : ℕ, t ≥ 1 → ‖x t‖ ≤ 0) ∧ 0 ≤ d ∧ (∀ t : ℕ, t ≥ 1 → |d_seq t| ≤ d) ∧
     max d 1 < m ∧ 0 < σ ∧ (∀ t : ℕ, t ≥ 1 → 0 < α t ∧ α t < 2) ∧
     θhat 1 = EuclideanSpace.single 0 2 ∧ IsLeakyGdTraj Θ ℓ η σ θhat ∧
@@ -849,7 +912,7 @@ theorem not_theorem3_without_sigma_upper_bound :
     Nat.rec 0 fun n prev ↦
       if n = 0 then EuclideanSpace.single 0 2
       else leakyGdStep (ℓ n) (η n) (sigmaModGain Θ σ prev) prev
-  change Bornology.IsBounded Θ ∧ θstar ∈ Θ ∧
+  change Convex ℝ Θ ∧ Bornology.IsBounded Θ ∧ θstar ∈ Θ ∧
     (∀ t : ℕ, t ≥ 1 → ‖x t‖ ≤ 0) ∧ 0 ≤ d ∧ (∀ t : ℕ, t ≥ 1 → |d_seq t| ≤ d) ∧
     max d 1 < m ∧ 0 < σ ∧ (∀ t : ℕ, t ≥ 1 → 0 < α t ∧ α t < 2) ∧
     θhat 1 = EuclideanSpace.single 0 2 ∧ IsLeakyGdTraj Θ ℓ η σ θhat ∧
@@ -873,7 +936,7 @@ theorem not_theorem3_without_sigma_upper_bound :
         dsimp only [Θ]
         rw [Metric.mem_closedBall, dist_zero_right, ih]
         linarith
-      rw [htraj k hk, leakyGdStep_def]
+      rw [isLeakyGdTraj_iff.mp htraj k hk, leakyGdStep_def]
       dsimp only [ℓ, η, y, x, θstar, d_seq, α, m, σ]
       rw [gradient_sqHalfLoss, disturbedLinearModelOutput_def, sigmaModGain_of_notMem 3 hnotMem]
       simp only [inner_zero_right, zero_add, sub_zero, smul_zero]
@@ -892,7 +955,8 @@ theorem not_theorem3_without_sigma_upper_bound :
     have hpow : ((Nat.floor (max M 0) + 1 : ℕ) : ℝ) < (2 : ℝ) ^ (Nat.floor (max M 0) + 1) := by
       exact_mod_cast Nat.lt_two_pow_self
     exact lt_of_le_of_lt hM hpow
-  refine ⟨Metric.isBounded_closedBall, Metric.mem_closedBall_self zero_le_one,
+  refine ⟨convex_closedBall 0 1, Metric.isBounded_closedBall,
+    Metric.mem_closedBall_self zero_le_one,
     fun _ _ ↦ by simp [x], le_rfl, fun _ _ ↦ by simp [d_seq, d], by norm_num, by norm_num,
     fun _ _ ↦ ⟨by norm_num, by norm_num⟩, rfl, htraj, hnorm_pow, hunb⟩
 
@@ -914,7 +978,7 @@ theorem not_theorem3_with_small_sigma_near_two_alpha :
       Nat.rec 0 fun n prev ↦
         if n = 0 then EuclideanSpace.single 0 2
         else leakyGdStep (ℓ n) (η n) (sigmaModGain Θ σ prev) prev
-    Bornology.IsBounded Θ ∧ θstar ∈ Θ ∧
+    Convex ℝ Θ ∧ Bornology.IsBounded Θ ∧ θstar ∈ Θ ∧
     (∀ t : ℕ, t ≥ 1 → ‖x t‖ ≤ 2) ∧ 0 ≤ d ∧ (∀ t : ℕ, t ≥ 1 → |d_seq t| ≤ d) ∧
     max d 1 < m ∧ 0 < σ ∧ (∀ t : ℕ, t ≥ 1 → 0 < α t ∧ α t < 2) ∧
     θhat 1 = EuclideanSpace.single 0 2 ∧ IsLeakyGdTraj Θ ℓ η σ θhat ∧
@@ -936,7 +1000,7 @@ theorem not_theorem3_with_small_sigma_near_two_alpha :
     Nat.rec 0 fun n prev ↦
       if n = 0 then EuclideanSpace.single 0 2
       else leakyGdStep (ℓ n) (η n) (sigmaModGain Θ σ prev) prev
-  change Bornology.IsBounded Θ ∧ θstar ∈ Θ ∧
+  change Convex ℝ Θ ∧ Bornology.IsBounded Θ ∧ θstar ∈ Θ ∧
     (∀ t : ℕ, t ≥ 1 → ‖x t‖ ≤ 2) ∧ 0 ≤ d ∧ (∀ t : ℕ, t ≥ 1 → |d_seq t| ≤ d) ∧
     max d 1 < m ∧ 0 < σ ∧ (∀ t : ℕ, t ≥ 1 → 0 < α t ∧ α t < 2) ∧
     θhat 1 = EuclideanSpace.single 0 2 ∧ IsLeakyGdTraj Θ ℓ η σ θhat ∧
@@ -973,7 +1037,7 @@ theorem not_theorem3_with_small_sigma_near_two_alpha :
         simp only [WithLp.ofLp_sub, WithLp.ofLp_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
           inner_zero_left, zero_add, fin_one_inner_single, fin_one_ofLp_single]
         ring
-      rw [htraj k hk, sigmaModGain_of_notMem σ hnotMem, hvec_step, norm_smul,
+      rw [isLeakyGdTraj_iff.mp htraj k hk, sigmaModGain_of_notMem σ hnotMem, hvec_step, norm_smul,
         Real.norm_eq_abs, ih]
       have hsub_idx : k + 1 - 1 = (k - 1) + 1 := by omega
       rw [hsub_idx, pow_succ']
@@ -989,7 +1053,8 @@ theorem not_theorem3_with_small_sigma_near_two_alpha :
     rw [hnorm_pow (k + 1) (Nat.le_add_left 1 k)]
     simp only [Nat.add_sub_cancel]
     linarith [hk k le_rfl]
-  refine ⟨Metric.isBounded_closedBall, Metric.mem_closedBall_self zero_le_one,
+  refine ⟨convex_closedBall 0 1, Metric.isBounded_closedBall,
+    Metric.mem_closedBall_self zero_le_one,
     fun _ _ ↦ by simp [x], le_rfl, fun _ _ ↦ by simp [d_seq, d],
     by norm_num, by norm_num, fun _ _ ↦ ⟨by norm_num, by norm_num⟩, rfl, htraj, hnorm_pow, hunb⟩
 
@@ -1274,7 +1339,7 @@ theorem normalizedReg_fin_two_witness :
       Nat.rec 0 fun n prev ↦ if n = 0 then 0 else gdStep (ℓ n) (η n) prev
     θstar ≠ 0 ∧ (∀ t : ℕ, x t ≠ 0) ∧
     (∃ B ≥ 0, ∀ t ≥ 1, ‖x t‖ ≤ B) ∧ 0 < m ∧
-    (∃ α_min α_max, 0 < α_min ∧ α_max < 2 ∧ ∀ t ≥ 1, α_min ≤ α t ∧ α t ≤ α_max) ∧
+    (∃ α_min > 0, ∀ t ≥ 1, α_min ≤ α t ∧ α t < 2) ∧
     IsGdTraj ℓ η θhat ∧
     Summable (fun t : ℕ ↦ (linearModelOutput (θhat (t + 1)) (x (t + 1)) - y (t + 1)) ^ 2) ∧
     Filter.Tendsto (fun t : ℕ ↦ linearModelOutput (θhat t) (x t) - y t)
@@ -1285,9 +1350,8 @@ theorem normalizedReg_fin_two_witness :
     fun t ↦ if Even t then WithLp.toLp 2 ![1, 0] else WithLp.toLp 2 ![0, 1]
   have hx_props := fin_two_witness_x_props
   dsimp only at hx_props
-  have hα_bdd : ∃ α_min α_max, 0 < α_min ∧ α_max < 2 ∧
-      ∀ t ≥ 1, α_min ≤ (1 : ℝ) ∧ (1 : ℝ) ≤ α_max :=
-    ⟨1 / 2, 3 / 2, by norm_num, by norm_num, fun _ _ ↦ ⟨by norm_num, by norm_num⟩⟩
+  have hα_bdd : ∃ α_min > 0, ∀ t ≥ 1, α_min ≤ (1 : ℝ) ∧ (1 : ℝ) < 2 :=
+    ⟨1 / 2, by norm_num, fun _ _ ↦ ⟨by norm_num, by norm_num⟩⟩
   have htraj : IsGdTraj (fun t ↦ sqHalfLoss (x t) (linearModelOutput θstar (x t)))
       (fun t ↦ adaptiveLearningRate 1 1 (x t))
       (Nat.rec 0 fun n prev ↦
@@ -1328,7 +1392,7 @@ theorem leakyReg_fin_two_witness :
     θstar ≠ 0 ∧ (∀ t : ℕ, x t ≠ 0) ∧ (∀ t : ℕ, d_seq t ≠ 0) ∧
     (∃ R ≥ 0, ∀ θ ∈ Θ, ‖θ‖ ≤ R) ∧ θstar ∈ Θ ∧
     (∃ B ≥ 0, ∀ t ≥ 1, ‖x t‖ ≤ B) ∧ 0 ≤ d ∧ (∀ t ≥ 1, |d_seq t| ≤ d) ∧
-    max d 1 < m ∧ 0 < σ ∧ (∃ δ > 0, ∀ t ≥ 1, 0 < α t ∧ α t + σ ≤ 2 - δ) ∧
+    max d 1 < m ∧ 0 < σ ∧ (∀ t ≥ 1, 0 < α t ∧ α t + σ ≤ 2) ∧
     IsLeakyGdTraj Θ ℓ η σ θhat ∧
     (∃ M_θ ≥ 0, ∀ t ≥ 1, ‖θhat t‖ ≤ M_θ) ∧
     (∃ M_e ≥ 0, ∀ t ≥ 1, |linearModelOutput (θhat t) (x t) - y t| ≤ M_e) := by
@@ -1352,8 +1416,8 @@ theorem leakyReg_fin_two_witness :
   have hd_bdd : ∀ t ≥ 1, |d_seq t| ≤ (1 / 2 : ℝ) := by
     intro t _
     by_cases hev : Even t <;> simp [d_seq, hev]
-  have hα_bdd : ∃ δ > 0, ∀ t ≥ 1, (0 : ℝ) < 1 ∧ (1 : ℝ) + 1 / 2 ≤ 2 - δ :=
-    ⟨1 / 2, by norm_num, fun _ _ ↦ ⟨zero_lt_one, by norm_num⟩⟩
+  have hα_bdd : ∀ t ≥ 1, (0 : ℝ) < 1 ∧ (1 : ℝ) + 1 / 2 ≤ 2 :=
+    fun _ _ ↦ ⟨zero_lt_one, by norm_num⟩
   have htraj : IsLeakyGdTraj Θ
       (fun t ↦ sqHalfLoss (x t) (disturbedLinearModelOutput θstar (x t) (d_seq t)))
       (fun t ↦ adaptiveLearningRate 1 2 (x t)) (1 / 2)

@@ -27,17 +27,17 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 Formalizes induced-cycle isometry via noncrossing interval gap separation, the shadow map
 $\sigma$, cycle antipodes, antipodal shadows $A(\sigma(v))$, Remark, and the
 outerplanar robber lower bound $\lfloor |V(C)| / 2 \rfloor - 1 \le \mathrm{rc}(G)$ from
-Section 5.1 (`\label{sec:outerplanar}`, `main.tex`, lines 375–394)
+Section 5.1 (`main.tex`, lines 375–394)
 of Tanja Dravec, Vesna Iršič Chenoweth, and Andrej Taranenko, *The radius capture number*
 (`arXiv:2502.10136`), verified under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 5.1 (`\label{sec:outerplanar}`, `main.tex:375–394`):
+* Section 5.1 (`main.tex:375–394`):
   * Induced-cycle isometry: `dist_induce_isInnerFace_eq_dist`.
   * Shadow map and antipodal shadows (`main.tex:386–388`): `shadowSet`, `cycleAntipodes`,
     `antipodalShadows`, `shadowSet_adj_bound`, `card_shadowSet_le_two`.
-  * Remark (`\label{claim1}`, `main.tex:389–391`): `exists_induce_isStepOrStay_antipodalShadows`,
+  * Remark 17 (`main.tex:389–391`): `exists_induce_isStepOrStay_antipodalShadows`,
     `exists_adj_or_eq_antipodalShadows`.
   * Lower bound (`main.tex:393`): `div_two_le_edist_of_mem_antipodalShadows`,
     `div_two_sub_one_le_radiusCaptureNumber_of_isInnerFace`.
@@ -639,7 +639,7 @@ theorem card_shadowSet_le_two [Finite V] {G : SimpleGraph V} (hG : G.Connected)
   obtain ⟨a, b, _, _, _, hsub, _⟩ := shadowSet_adj_bound hG hO hC (G.isStepOrStay_refl v)
   exact (Finset.card_le_card hsub).trans Finset.card_le_two
 
-/-- **Remark (`\label{claim1}`, `main.tex:389-391`)**, induced-cycle form: for every step-or-stay
+/-- **Remark 17 (`main.tex:389-391`)**, induced-cycle form: for every step-or-stay
 move `G.IsStepOrStay v u` and every `x ∈ antipodalShadows G C eC v`, there exists
 `y ∈ antipodalShadows G C eC u` such that `⟨x, _⟩` and `⟨y, _⟩` are step-or-stay in
 `G.induce (C : Set V)`. -/
@@ -672,7 +672,7 @@ theorem exists_induce_isStepOrStay_antipodalShadows [Finite V] {G : SimpleGraph 
     · exact Or.inl (eC.symm.injective (by simpa using heq))
     · exact Or.inr (by simpa using eC.map_rel_iff.mpr hadj_j)
 
-/-- **Remark (`\label{claim1}`, `main.tex:389-391`)**: for every step-or-stay move
+/-- **Remark 17 (`main.tex:389-391`)**: for every step-or-stay move
 `G.IsStepOrStay v u` and every `x ∈ antipodalShadows G C eC v`, there exists
 `y ∈ antipodalShadows G C eC u` with `G.IsStepOrStay x y`. -/
 theorem exists_adj_or_eq_antipodalShadows [Finite V] {G : SimpleGraph V} (hG : G.Connected)

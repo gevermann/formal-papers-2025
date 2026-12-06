@@ -49,14 +49,14 @@ witnesses.
 Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 *"On the $q$-factorization of power series"* (arXiv:2501.18744v2),
 `PowerSeriesFactorizations-Revision-2.tex`:
-- Eq. `\eqref{ps}` (1.1): analytic evaluation over $\mathbb{R}$ and $\mathbb{C}$.
+- Eq. (1.1) (lines 71–73): analytic evaluation over $\mathbb{R}$ and $\mathbb{C}$.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_18744
 

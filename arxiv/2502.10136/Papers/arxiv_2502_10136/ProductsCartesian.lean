@@ -20,7 +20,7 @@ import PaperLib.Combinatorics.FailedZeroForcing.Products
 import PaperLib.Combinatorics.SimpleGraph.StrongProduct.Basic
 
 /-!
-# Radius Capture Number: Product Basics, Lemma `l:farEnough`, and Cartesian Products
+# Radius Capture Number: Product Basics, Lemma 23, and Cartesian Products
 
 Formalizes the first part of Section 5.4 (*Graph products*,
 `main.tex`, lines 516–576) of Tanja Dravec, Vesna Iršič Chenoweth,
@@ -28,16 +28,17 @@ and Andrej Taranenko, *The radius capture number* (`arXiv:2502.10136`), under st
 
 ## Main declarations
 
-* Edge inclusions, layers, and weak retracts: `boxProd_le_strongProd`, `strongProd_le_lexProd`,
-  `boxProd_le_lexProd`, `boxProdLayerLeftIso`/`RightIso`, `lexProdLayerLeftIso`/`RightIso`
+* Edge inclusions, layers, step distance (`edist_le_one_of_isStepOrStay`), and weak retracts:
+  `boxProd_le_strongProd`, `strongProd_le_lexProd`, `boxProd_le_lexProd`,
+  `boxProdLayerLeftIso`/`RightIso`, `lexProdLayerLeftIso`/`RightIso`
   (complementing `SimpleGraph.strongProdLayerLeftIso`/`RightIso` and `Embedding.lexProdBase`/
   `Fiber`), `IsWeakRetractOf`, `isWeakRetractOf_{boxProd,strongProd}_{left,right}`,
   `isWeakRetractOf_lexProd_left`, `not_isHom_{fst,snd}_boxProd`, and
   `not_isRetractOf_{boxProd,strongProd,lexProd}_left_fin_two_fin_three`.
-* Lemma `\label{l:farEnough}`: `not_exists_farEnough_sequences_top_fin_one`,
+* Lemma 23: `not_exists_farEnough_sequences_top_fin_one`,
   `not_exists_evasion_invariant_top_fin_one`, `exists_farEnough_sequences_of_nontrivial`,
   `exists_evasion_invariant_of_nontrivial`.
-* Theorem `\label{thm:Cartesian}` & Hamming graphs: `radiusCaptureNumber_boxProd_le`,
+* Theorem 24 & Hamming graphs: `radiusCaptureNumber_boxProd_le`,
   `radiusCaptureNumber_boxProd_top_fin_one_lt`, `le_radiusCaptureNumber_boxProd`,
   `radiusCaptureNumber_boxProd_eq_of_eq_radius_sub_one`,
   `radiusCaptureNumber_boxProd_eq_of_eq_radius_sub_one_right`,
@@ -45,10 +46,10 @@ and Andrej Taranenko, *The radius capture number* (`arXiv:2502.10136`), under st
 
 ## Formalization Notes
 
-1. **`l:farEnough` (`main.tex:547-549`)**: Fails on `K₁` (`⊤ : SimpleGraph (Fin 1)`):
+1. **Lemma 23 (`main.tex:547-549`)**: Fails on `K₁` (`⊤ : SimpleGraph (Fin 1)`):
    `rc(K₁) = 0`, yet `K₁` has no edges or vertices at distance `≥ 1`. Moreover, Cartesian (ii)
    requires the interactive invariant `exists_evasion_invariant_of_nontrivial`.
-2. **`thm:Cartesian` (ii) (`main.tex:558`)**: Fails when a factor is `K₁` (`rc(K₁ □ K₂) = 0 < 1`);
+2. **Theorem 24 (ii) (`main.tex:558`)**: Fails when a factor is `K₁` (`rc(K₁ □ K₂) = 0 < 1`);
    holds for nontrivial connected graphs (`[Nontrivial V] [Nontrivial W]`).
 3. **Hamming graph corollary (`main.tex:572-574`)**: Fails for `q = 1, d ≥ 2`
    (`rc(H(2, 1)) = 0 ≠ 1`); holds for `(1 ≤ d ∧ 2 ≤ q) ∨ (d = 1 ∧ 1 ≤ q)`.
@@ -401,7 +402,7 @@ theorem not_isRetractOf_lexProd_left_fin_two_fin_three :
 
 end ProductBasics
 
-/-! ### 2. Lemma `l:farEnough`: Counterexample on `K₁` and Repaired Versions -/
+/-! ### 2. Lemma 23: Counterexample on `K₁` and Repaired Versions -/
 
 section FarEnough
 
@@ -414,7 +415,7 @@ theorem exists_adj_of_nontrivial_connected {V : Type*} [Nontrivial V] {G : Simpl
   | nil => exact absurd rfl hne
   | cons hadj _ => exact ⟨_, hadj⟩
 
-/-- **Erratum (`\label{l:farEnough}`, `main.tex:547-549`)**: literal statement fails for `K₁`
+/-- **Discrepancy (Lemma 23, `main.tex:547-549`)**: literal statement fails for `K₁`
 (`⊤ : SimpleGraph (Fin 1)`). -/
 theorem not_exists_farEnough_sequences_top_fin_one :
     (⊤ : SimpleGraph (Fin 1)).Connected ∧
@@ -429,7 +430,7 @@ theorem not_exists_farEnough_sequences_top_fin_one :
   exact (⊤ : SimpleGraph (Fin 1)).loopless.irrefl (c 0)
     (Subsingleton.elim (c 1) (c 0) ▸ hc 0)
 
-/-- The interactive evasion-invariant version of `\label{l:farEnough}` likewise fails on `K₁`. -/
+/-- The interactive evasion-invariant version of Lemma 23 likewise fails on `K₁`. -/
 theorem not_exists_evasion_invariant_top_fin_one :
     ¬ ∃ I : Fin 1 → Fin 1 → Prop,
       (∀ c₁ : Fin 1, ∃ r₁ : Fin 1, I c₁ r₁) ∧
@@ -493,7 +494,7 @@ private lemma exists_adj_pair_ge_of_not_win {V : Type*} {G : SimpleGraph V} (hG 
   obtain ⟨c₀⟩ := hG.nonempty
   exact hnot ⟨c₀, fun r₁ ↦ hwin_d (G.dist c₀ r₁) c₀ r₁ rfl⟩
 
-/-- **Repaired Lemma (`\label{l:farEnough}`, strict-edge sequences)**: for any nontrivial
+/-- **Repaired Lemma 23 (strict-edge sequences)**: for any nontrivial
 connected graph `G` with `radiusCaptureNumber G = (k : ℕ∞)`, there exist walks `c, r : ℕ → V`
 with strict edges at every step, `G.edist (c i) (r i) ≥ k + 1`, and
 `G.edist (c (i + 1)) (r i) ≥ k` for all `i : ℕ`. -/
@@ -530,7 +531,7 @@ theorem exists_farEnough_sequences_of_nontrivial {V : Type*} [Nontrivial V] {G :
     norm_cast at htri
     rw [← (hG (c (i + 1)) (r i)).coe_dist_eq_edist, Nat.cast_le]; omega
 
-/-- **Repaired interactive Lemma (`\label{l:farEnough}`, evasion invariant)**: for any nontrivial
+/-- **Repaired interactive Lemma 23 (evasion invariant)**: for any nontrivial
 connected graph `G` with `(k : ℕ∞) ≤ radiusCaptureNumber G`, there exists an invariant `I`
 maintaining `G.edist c r ≥ k + 1` after robber moves and `G.edist c' r ≥ k` after cop moves. -/
 theorem exists_evasion_invariant_of_nontrivial {V : Type*} [Nontrivial V] {G : SimpleGraph V}
@@ -622,8 +623,7 @@ theorem radiusCaptureNumber_boxProd_le {G : SimpleGraph V} {H : SimpleGraph W}
   rw [Iso.radiusCaptureNumber_eq (SimpleGraph.boxProdComm G H)]
   exact radiusCaptureNumber_boxProd_le_left hH
 
-/-- **Erratum (`\label{thm:Cartesian}` (ii), `main.tex:558`)**: `rc(K₁ □ K₂) = 0 < 1 = 0 + 0 + 1`.
--/
+/-- **Discrepancy (Theorem 24 (ii), `main.tex:558`)**: `rc(K₁ □ K₂) = 0 < 1 = 0 + 0 + 1`. -/
 theorem radiusCaptureNumber_boxProd_top_fin_one_lt :
     radiusCaptureNumber ((⊤ : SimpleGraph (Fin 1)) □ (⊤ : SimpleGraph (Fin 2))) = 0 ∧
       radiusCaptureNumber (⊤ : SimpleGraph (Fin 1)) +

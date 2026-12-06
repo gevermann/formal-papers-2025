@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoît Collins, Sho Matsumoto, "Weingarten
-   Calculus with Virtual Isometries", arXiv:2510.21186v1, https://arxiv.org/abs/2510.21186, DOI:
+   Calculus with Virtual Isometries", arXiv:2510.21186v4, https://arxiv.org/abs/2510.21186, DOI:
    https://doi.org/10.3842/SIGMA.2026.077. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,21 +13,22 @@ public import Papers.arxiv_2510_21186.RankOneMoments
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-# Section 2.4: Moments of Complex Reflection Matrices (`arXiv:2510.21186v1`)
+# Section 2.4: Moments of Complex Reflection Matrices (`arXiv:2510.21186v4`)
 
 This module formalizes Section 2.4 (*"Some examples for reflection matrices"*) of Benoît Collins
-and Sho Matsumoto, *"Weingarten Calculus with Virtual Isometries"* (`arXiv:2510.21186v1`, *SIGMA*
+and Sho Matsumoto, *"Weingarten Calculus with Virtual Isometries"* (`arXiv:2510.21186v4`, *SIGMA*
 22 (2026), 077), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - Mixed moments of $P_n(x) = I_n - R_n(x)$ with diagonal powers $r_{s s}^q$
-  (`\label{prop:moment_R_ex1}`, `L580-633`) via $(1 - p_{s s})^q$, `rankOneDiffMatrix_moment`,
-  and `sum_choose_risingFactorial_div`, plus pure diagonal-power and degree-$7$ evaluations
-  (`L635-656`);
-- Mixed moments with squared diagonal moduli $|r_{s s}|^2$ (`\label{prop:two_r}`, `L660-688`) and
-  two-diagonal norm-square evaluations (`\label{example:two_r}`, `L690-703`);
+  (`Proposition 2.7`, `sigma26-077.tex:568-622`) via $(1 - p_{s s})^q$,
+  `rankOneDiffMatrix_moment`, and `sum_choose_risingFactorial_div`, plus pure diagonal-power and
+  degree-$7$ evaluations (`sigma26-077.tex:624-645`);
+- Mixed moments with squared diagonal moduli $|r_{s s}|^2$ (`Proposition 2.10`,
+  `sigma26-077.tex:647-676`) and two-diagonal norm-square evaluations (`Example 2.11`,
+  `sigma26-077.tex:678-690`);
 - Distinct-row reflection moments $\mathbb{E}[r_{i_1 j_1} \cdots r_{i_m j_m}]$ avoiding row $n$
-  (`\label{eq:ascention_proto}`, `L706-751`), permutation moments yielding `ascensionFun`
-  (`\label{ex:permutation_r}`, `L755-764`), and Kummer's confluent hypergeometric representation
-  $M(-f, n + m - f, 1)$ (`L766-777`).
+  (`Proposition 2.12`, `Eq. (2.4)`, `sigma26-077.tex:693-739`), permutation moments yielding
+  `ascensionFun` (`Example 2.13`, `sigma26-077.tex:743-752`), and Kummer's confluent
+  hypergeometric representation $M(-f, n + m - f, 1)$ (`sigma26-077.tex:754-765`).
 
 ## Main declarations
 
@@ -47,16 +48,16 @@ and Sho Matsumoto, *"Weingarten Calculus with Virtual Isometries"* (`arXiv:2510.
 
 ## Source correspondence
 
-- `CollinsMatsumoto20251024.tex:580-656`:
+- `sigma26-077.tex:568-645`:
   `reflectionDiagPow_moment`, `reflectionDiagPow_moment_eq_zero_of_not_isSeqPerm`,
   `reflectionDiagPow_moment_eq_of_isSeqPerm`, `reflectionDiagPow_moment_of_isSeqPerm`,
   `reflectionMatrix_diag_pow_moment`, `reflectionMatrix_example_2_9_first`,
   `reflectionMatrix_example_2_9_second`.
-- `CollinsMatsumoto20251024.tex:660-703`:
+- `sigma26-077.tex:647-690`:
   `reflectionDiagNormSq_moment`, `reflectionDiagNormSq_moment_eq_zero_of_not_isSeqPerm`,
   `reflectionDiagNormSq_moment_eq_of_isSeqPerm`, `reflectionDiagNormSq_moment_of_isSeqPerm`,
   `reflectionMatrix_example_2_11`.
-- `CollinsMatsumoto20251024.tex:706-777`: `seqCoincidenceCount`, `reflectionRowDistinct_moment`,
+- `sigma26-077.tex:693-765`: `seqCoincidenceCount`, `reflectionRowDistinct_moment`,
   `reflectionRowDistinct_moment_eq_zero_of_not_isSeqPerm`,
   `reflectionRowDistinct_moment_eq_of_isSeqPerm`, `reflectionMatrix_perm_moment`,
   `kummerConfluentHypergeometric`, `summable_kummerConfluentHypergeometric`,
@@ -239,8 +240,8 @@ private lemma isSeqPerm_append_const_right_iff {m l k n : ℕ}
 
 /-! ### 2. Mixed Moments with Diagonal Reflection Powers -/
 
-/-- Unified mixed rank-one and diagonal reflection power moment formula
-(`\label{prop:moment_R_ex1}`, `CollinsMatsumoto20251024.tex:580-633`). -/
+/-- **Proposition 2.7**, unified mixed rank-one and diagonal reflection power moment formula
+(`sigma26-077.tex:568-622`). -/
 theorem reflectionDiagPow_moment {n m l q : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n) (s : Fin n) :
     ∫ x : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1,
@@ -321,7 +322,7 @@ theorem reflectionDiagPow_moment {n m l q : ℕ} (hn : 1 ≤ n)
     rw [rankOneDiffMatrix_moment_eq_zero_of_not_isSeqPerm hn _ _ _ _
       (fun hp ↦ hperm ((isSeqPerm_append_const_left_iff i j i' j' s).mp hp)), mul_zero]
 
-/-- Vanishing part of `\label{prop:moment_R_ex1}` (`CollinsMatsumoto20251024.tex:580-591`). -/
+/-- Vanishing part of `Proposition 2.7` (`sigma26-077.tex:568-579`). -/
 theorem reflectionDiagPow_moment_eq_zero_of_not_isSeqPerm {n m l q : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n) (s : Fin n)
     (hnot : ¬ IsSeqPerm (Fin.append i j') (Fin.append j i')) :
@@ -333,7 +334,7 @@ theorem reflectionDiagPow_moment_eq_zero_of_not_isSeqPerm {n m l q : ℕ} (hn : 
         ∂uniformSphereMeasure (EuclideanSpace ℂ (Fin n)) = 0 := by
   rw [reflectionDiagPow_moment hn i j i' j' s, ite_eq_right hnot]
 
-/-- Surviving value of `\label{prop:moment_R_ex1}` (`CollinsMatsumoto20251024.tex:592-604`). -/
+/-- Surviving value of `Proposition 2.7` (`sigma26-077.tex:580-592`). -/
 theorem reflectionDiagPow_moment_eq_of_isSeqPerm {n m l q : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n) (s : Fin n)
     (hperm : IsSeqPerm (Fin.append i j') (Fin.append j i')) :
@@ -352,8 +353,7 @@ theorem reflectionDiagPow_moment_eq_of_isSeqPerm {n m l q : ℕ} (hn : 1 ≤ n)
         else risingFactorial ((m : ℂ) - (seqMult (lastIndex hn) (Fin.append i j') : ℂ)) q) := by
   rw [reflectionDiagPow_moment hn i j i' j' s, ite_eq_left hperm]
 
-/-- Combined surviving form of `\label{prop:moment_R_ex1}`
-(`CollinsMatsumoto20251024.tex:592-604`). -/
+/-- Combined surviving form of `Proposition 2.7` (`sigma26-077.tex:580-592`). -/
 theorem reflectionDiagPow_moment_of_isSeqPerm {n m l q : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n) (s : Fin n)
     (hperm : IsSeqPerm (Fin.append i j') (Fin.append j i')) :
@@ -374,9 +374,9 @@ theorem reflectionDiagPow_moment_of_isSeqPerm {n m l q : ℕ} (hn : 1 ≤ n)
   ⟨(isSeqPerm_iff_forall_seqMult_eq _ _).mp hperm,
     reflectionDiagPow_moment_eq_of_isSeqPerm hn i j i' j' s hperm⟩
 
-/-! ### 3. Diagonal Power and Degree-7 Reflection Moment Evaluations (`L635-656`) -/
+/-! ### 3. Diagonal Power and Degree-7 Reflection Moment Evaluations (`sigma26-077.tex:624-645`) -/
 
-/-- Pure diagonal power moment of $R_n(x)$ (`CollinsMatsumoto20251024.tex:635-643`): for
+/-- **Example 2.8**, pure diagonal power moment of $R_n(x)$ (`sigma26-077.tex:624-632`): for
 $n \ge 1$ and $q \ge 1$, $\mathbb{E}[r_{s s}^q] = (n - 1) / (n + q - 1)$ for $s < n - 1$,
 else $0$. -/
 theorem reflectionMatrix_diag_pow_moment {n q : ℕ} (hn : 1 ≤ n) (hq : 1 ≤ q) (s : Fin n) :
@@ -483,7 +483,7 @@ private lemma example_2_9_rankOne_val {n : ℕ} (hn : 2 < n) (s : Fin n) :
   dsimp only [u, v', i₀, i₁, l]
   field_simp [risingFactorial_natCast_ne_zero hn1 2, risingFactorial_natCast_ne_zero hn1 7]
 
-/-- First degree-$7$ mixed reflection moment evaluation (`CollinsMatsumoto20251024.tex:646-651`):
+/-- **Example 2.9, first identity** (`sigma26-077.tex:635-640`):
 for $n > 2$, $\mathbb{E}[r_{12}^2 r_{n1}^2 \overline{r_{n2}}^2 r_{22}^3] =
 \mathbb{E}[p_{12}^2 p_{n1}^2 \overline{p_{n2}}^2 r_{22}^3] = 4 / (n(n+4)(n+5)(n+6))$. -/
 theorem reflectionMatrix_example_2_9_first {n : ℕ} (hn : 2 < n) :
@@ -531,7 +531,7 @@ theorem reflectionMatrix_example_2_9_first {n : ℕ} (hn : 2 < n) :
     natCast_add_ne_zero (n := n) (c := 5) (by omega),
     natCast_add_ne_zero (n := n) (c := 6) (by omega)]
 
-/-- Second degree-$7$ mixed reflection moment evaluation (`CollinsMatsumoto20251024.tex:652-656`):
+/-- **Example 2.9, second identity** (`sigma26-077.tex:641-645`):
 for $n > 2$, $\mathbb{E}[r_{12}^2 r_{n1}^2 \overline{r_{n2}}^2 r_{n n}^3] =
 \mathbb{E}[p_{12}^2 p_{n1}^2 \overline{p_{n2}}^2 r_{n n}^3] = 96 / n^{\uparrow 7}$. -/
 theorem reflectionMatrix_example_2_9_second {n : ℕ} (hn : 2 < n) :
@@ -566,8 +566,8 @@ theorem reflectionMatrix_example_2_9_second {n : ℕ} (hn : 2 < n) :
 
 /-! ### 4. Mixed Moments with Squared Diagonal Reflection Moduli -/
 
-/-- Unified mixed rank-one and diagonal reflection norm-square moment formula
-(`\label{prop:two_r}`, `CollinsMatsumoto20251024.tex:660-688`). -/
+/-- **Proposition 2.10**, unified mixed rank-one and diagonal reflection norm-square moment
+formula (`sigma26-077.tex:647-676`). -/
 theorem reflectionDiagNormSq_moment {n m l : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n) (s : Fin n) :
     ∫ x : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1,
@@ -670,7 +670,7 @@ theorem reflectionDiagNormSq_moment {n m l : ℕ} (hn : 1 ≤ n)
           (Fin.append i' c) (Fin.append j' c) s).mp hp))]
     ring
 
-/-- Vanishing part of `\label{prop:two_r}` (`CollinsMatsumoto20251024.tex:660-670`). -/
+/-- Vanishing part of `Proposition 2.10` (`sigma26-077.tex:647-658`). -/
 theorem reflectionDiagNormSq_moment_eq_zero_of_not_isSeqPerm {n m l : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n) (s : Fin n)
     (hnot : ¬ IsSeqPerm (Fin.append i j') (Fin.append j i')) :
@@ -682,7 +682,7 @@ theorem reflectionDiagNormSq_moment_eq_zero_of_not_isSeqPerm {n m l : ℕ} (hn :
         ∂uniformSphereMeasure (EuclideanSpace ℂ (Fin n)) = 0 := by
   rw [reflectionDiagNormSq_moment hn i j i' j' s, ite_eq_right hnot]
 
-/-- Surviving value of `\label{prop:two_r}` (`CollinsMatsumoto20251024.tex:671-683`). -/
+/-- Surviving value of `Proposition 2.10` (`sigma26-077.tex:659-671`). -/
 theorem reflectionDiagNormSq_moment_eq_of_isSeqPerm {n m l : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n) (s : Fin n)
     (hperm : IsSeqPerm (Fin.append i j') (Fin.append j i')) :
@@ -705,7 +705,7 @@ theorem reflectionDiagNormSq_moment_eq_of_isSeqPerm {n m l : ℕ} (hn : 1 ≤ n)
             (seqMult (lastIndex hn) (Fin.append i j') : ℂ)) := by
   rw [reflectionDiagNormSq_moment hn i j i' j' s, ite_eq_left hperm]
 
-/-- Combined surviving form of `\label{prop:two_r}` (`CollinsMatsumoto20251024.tex:671-683`). -/
+/-- Combined surviving form of `Proposition 2.10` (`sigma26-077.tex:659-671`). -/
 theorem reflectionDiagNormSq_moment_of_isSeqPerm {n m l : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (i' j' : Fin l → Fin n) (s : Fin n)
     (hperm : IsSeqPerm (Fin.append i j') (Fin.append j i')) :
@@ -755,7 +755,7 @@ private lemma integrable_pow_mul_reflection_norm_sq {n : ℕ} (i₀ s : Fin n) (
       (pow_le_pow_left₀ (norm_nonneg _) hp b) (by positivity) (by positivity))
     hsq (by positivity) (by positivity)
 
-/-- Four moment identities in `\label{example:two_r}` (`CollinsMatsumoto20251024.tex:690-703`):
+/-- Four moment identities in **Example 2.11** (`sigma26-077.tex:678-690`):
 for $n > 1$, $\mathbb{E}[|r_{n n}|^2] = \frac{1}{n}$,
 $\mathbb{E}[p_{11} |r_{n n}|^2] = \frac{1}{n(n+1)}$,
 $\mathbb{E}[p_{11} \overline{p_{11}} |r_{n n}|^2] = \frac{2}{n^2(n+1)}$, and
@@ -839,7 +839,8 @@ theorem reflectionMatrix_example_2_11 {n : ℕ} (hn : 1 < n) :
 /-! ### 6. Distinct-Row and Permutation Reflection Moments -/
 
 /-- Number of index coincidences $f(\bm{i}, \bm{j}) = |\{h \in \mathrm{Fin}\,m \mid i_h = j_h\}|$
-between two sequences (`CollinsMatsumoto20251024.tex:722`). -/
+between two sequences (`Proposition 2.12`, `sigma26-077.tex:710`). -/
+@[nolint defsWithUnderscore]
 def seqCoincidenceCount {m n : ℕ} (i j : Fin m → Fin n) : ℕ :=
   (Finset.univ.filter fun h : Fin m ↦ i h = j h).card
 
@@ -941,8 +942,8 @@ private lemma finset_prod_moment_eq {m n : ℕ} (hn : 1 ≤ n) (i j : Fin m → 
       hmult_seq]
   · rw [ite_eq_right (fun hp ↦ hji (hperm_iff.mp hp)), ite_eq_right hji]
 
-/-- Unified distinct-row reflection moment formula (`\label{eq:ascention_proto}`,
-`CollinsMatsumoto20251024.tex:706-751`). -/
+/-- **Proposition 2.12, Eq. (2.4)**, unified distinct-row reflection moment formula
+(`sigma26-077.tex:693-739`). -/
 theorem reflectionRowDistinct_moment {n m : ℕ} (hn : 1 ≤ n) (i j : Fin m → Fin n)
     (hi_inj : Function.Injective i) (hi_ne : ∀ h : Fin m, i h ≠ lastIndex hn) :
     ∫ x : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1,
@@ -1008,7 +1009,7 @@ theorem reflectionRowDistinct_moment {n m : ℕ} (hn : 1 ≤ n) (i j : Fin m →
       exact hh (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ h, hne⟩))),
       ite_eq_right hperm, mul_zero]
 
-/-- Vanishing part of `\label{eq:ascention_proto}` (`CollinsMatsumoto20251024.tex:706-717`). -/
+/-- Vanishing part of `Proposition 2.12` (`sigma26-077.tex:693-705`). -/
 theorem reflectionRowDistinct_moment_eq_zero_of_not_isSeqPerm {n m : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (hi_inj : Function.Injective i)
     (hi_ne : ∀ h : Fin m, i h ≠ lastIndex hn) (hnot : ¬ IsSeqPerm j i) :
@@ -1017,7 +1018,7 @@ theorem reflectionRowDistinct_moment_eq_zero_of_not_isSeqPerm {n m : ℕ} (hn : 
         ∂uniformSphereMeasure (EuclideanSpace ℂ (Fin n)) = 0 := by
   rw [reflectionRowDistinct_moment hn i j hi_inj hi_ne, ite_eq_right hnot]
 
-/-- Surviving value of `\label{eq:ascention_proto}` (`CollinsMatsumoto20251024.tex:706-723`). -/
+/-- Surviving value of `Proposition 2.12` (`Eq. (2.4)`, `sigma26-077.tex:706-711`). -/
 theorem reflectionRowDistinct_moment_eq_of_isSeqPerm {n m : ℕ} (hn : 1 ≤ n)
     (i j : Fin m → Fin n) (hi_inj : Function.Injective i)
     (hi_ne : ∀ h : Fin m, i h ≠ lastIndex hn) (hperm : IsSeqPerm j i) :
@@ -1029,8 +1030,8 @@ theorem reflectionRowDistinct_moment_eq_of_isSeqPerm {n m : ℕ} (hn : 1 ≤ n)
           (1 / risingFactorial (n : ℂ) (m - t)) := by
   rw [reflectionRowDistinct_moment hn i j hi_inj hi_ne, ite_eq_left hperm]
 
-/-- Symmetric-group permutation moment of $R_n(x)$ (`\label{ex:permutation_r}`,
-`CollinsMatsumoto20251024.tex:755-764`): for $k < n$ and $\sigma \in \mathfrak{S}_k$,
+/-- **Example 2.13**, symmetric-group permutation moment of $R_n(x)$
+(`sigma26-077.tex:743-752`): for $k < n$ and $\sigma \in \mathfrak{S}_k$,
 $\mathbb{E}[r_{1 \sigma(1)} \cdots r_{k \sigma(k)}] = \sum_{t=0}^{\mathsf{f}(\sigma)} (-1)^{k-t}
 \binom{\mathsf{f}(\sigma)}{t} \frac{1}{n^{\uparrow (k-t)}} = \mathrm{as}_{k, n}(\sigma)$. -/
 theorem reflectionMatrix_perm_moment {k n : ℕ} (hkn : k < n) (σ : Equiv.Perm (Fin k)) :
@@ -1058,11 +1059,12 @@ theorem reflectionMatrix_perm_moment {k n : ℕ} (hkn : k < n) (σ : Equiv.Perm 
   have hsum := reflectionRowDistinct_moment_eq_of_isSeqPerm hn i j hi_inj hi_ne hperm
   rw [hcoinc] at hsum; exact ⟨hsum, hsum.trans (ascensionFun_def k n σ).symm⟩
 
-/-! ### 7. Kummer's Confluent Hypergeometric Representation (`L766-777`) -/
+/-! ### 7. Kummer's Confluent Hypergeometric Representation (`sigma26-077.tex:754-765`) -/
 
 /-- Kummer's confluent hypergeometric series $M(a, b, z) = \sum_{k=0}^\infty \frac{a^{\uparrow
-k}}{b^{\uparrow k}} \frac{z^k}{k!}$ (`CollinsMatsumoto20251024.tex:769-771`), defined via `tsum`
+k}}{b^{\uparrow k}} \frac{z^k}{k!}$ (`Remark 2.14`, `sigma26-077.tex:757-759`), defined via `tsum`
 (defaulting to $0$ when not summable; see `summable_kummerConfluentHypergeometric`). -/
+@[nolint defsWithUnderscore]
 def kummerConfluentHypergeometric (a b z : ℂ) : ℂ :=
   ∑' k : ℕ, (risingFactorial a k / risingFactorial b k) * (z ^ k / (k.factorial : ℂ))
 
@@ -1081,7 +1083,7 @@ theorem kummerConfluentHypergeometric_zero_right (a b : ℂ) :
   · intro k hk; rw [zero_pow hk, zero_div, mul_zero]
 
 /-- Kummer's confluent hypergeometric series converges for all $a, b, z \in \mathbb{C}$ when
-$b \notin \{0, -1, -2, \dots\}$ (`CollinsMatsumoto20251024.tex:769-771`). -/
+$b \notin \{0, -1, -2, \dots\}$ (`sigma26-077.tex:757-759`). -/
 theorem summable_kummerConfluentHypergeometric (a b z : ℂ) (hb : ∀ j : ℕ, b + (j : ℂ) ≠ 0) :
     Summable fun k : ℕ ↦
       (risingFactorial a k / risingFactorial b k) * (z ^ k / (k.factorial : ℂ)) := by
@@ -1121,7 +1123,7 @@ theorem summable_kummerConfluentHypergeometric (a b z : ℂ) (hb : ∀ j : ℕ, 
   exact mul_le_mul_of_nonneg_right hratio (norm_nonneg (f k))
 
 /-- Kummer confluent hypergeometric representation of the ascension prototype sum
-(`CollinsMatsumoto20251024.tex:773-776`): for $n \ge 1$ and $f \le m$,
+(`Remark 2.14`, `sigma26-077.tex:760-764`): for $n \ge 1$ and $f \le m$,
 $\sum_{t=0}^f (-1)^{m-t} \binom{f}{t} \frac{1}{n^{\uparrow (m-t)}} =
 \frac{(-1)^{m-f}}{n^{\uparrow (m-f)}} M(-f, n + m - f, 1)$. -/
 theorem ascention_proto_eq_kummerConfluentHypergeometric {n m f : ℕ} (hn : 1 ≤ n) (hfm : f ≤ m) :

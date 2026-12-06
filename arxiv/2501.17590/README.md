@@ -11,7 +11,7 @@ compiled LaTeX source `BMZ18.tex` (`arXiv:2501.17590v1`, Antonio
 Baeza, Pep Mulet, and David Zorío, *High Order Extrapolation Techniques for WENO Finite-Difference
 Schemes Applied to NACA Airfoil Profiles*, DOI: `10.1007/978-3-319-63082-3_6`), where the six-page
 conference chapter condenses the authors' full analysis in *Journal of Scientific Computing* **69**
-(2016), 170–200 (`\cite{BaezaMuletZorio2016}`). Each item pairs a compiling Lean 4 counterexample
+(2016), 170–200 (Baeza, Mulet, and Zorío 2016). Each item pairs a compiling Lean 4 counterexample
 to the literal printed wording with a proof of the repaired mathematical statement.
 
 ---
@@ -83,22 +83,27 @@ to the literal printed wording with a proof of the repaired mathematical stateme
 
 ---
 
-### 3. Stencil-Length Condition `2 r_0 ≤ R` for Discontinuous Weight Decay
+### 3. Stencil-Length Condition `2 r_0 ≤ R` and Non-Zero Denominator Guard for Discontinuous Decay
 
-- **Source location**: `BMZ18.tex`, Section 3, lines 299–300
+- **Source location**: `BMZ18.tex`, Section 3, lines 293–301
   (`arXiv:2501.17590v1`).
-- **Printed statement**: Lines 299–300 state that
+- **Printed statement**: Lines 293–300 define $\omega = (R - r_0 + 1)^2 / \bigl((\sum_k I_k)(\sum_k 1/I_k)\bigr)$ and state that
   $$\omega = \mathcal{O}(h^2) \quad \text{if the stencil contains a discontinuity,}$$
   under the Section 3 standing relation $r_0 \le r \le R$ (note that Figure 1 illustrates $R = 3$,
   whereas Section 4 uses $R = 8, r = 4, r_0 = 2$).
-- **Note**: The harmonic-arithmetic decay $\omega \le (R - r_0 + 1)^2 I_{k_{\mathrm{sm}}} /
-  I_{k_{\mathrm{jump}}} = \mathcal{O}(h^2)$ requires at least one candidate substencil
-  $\{x_{k_{\mathrm{sm}}}, \dots, x_{k_{\mathrm{sm}} + r_0}\}$ to lie inside a smooth region while
-  another crosses the jump. When $r_0 \le R < 2 r_0$, the central cell $(x_{R - r_0}, x_{r_0})$
-  belongs to *every* substencil $\{x_k, \dots, x_{k + r_0}\}$ ($0 \le k \le R - r_0$), so a single
-  interior jump in $(x_{R - r_0}, x_{r_0})$ makes every $I_k(h) = \Theta(1)$ and keeps $\omega(h)$
-  bounded away from zero as $h \to 0^+$.
-- **Lean counterexample** (`Papers/arxiv_2501_17590/DiscontinuityAndAirfoil.lean`):
+- **Note**: Two conditions govern this bound:
+  1. **Stencil length ($2 r_0 \le R$)**: The harmonic-arithmetic decay $\omega \le (R - r_0 + 1)^2
+     I_{k_{\mathrm{sm}}} / I_{k_{\mathrm{jump}}} = \mathcal{O}(h^2)$ requires at least one candidate
+     substencil $\{x_{k_{\mathrm{sm}}}, \dots, x_{k_{\mathrm{sm}} + r_0}\}$ to lie inside a smooth
+     region while another crosses the jump. When $r_0 \le R < 2 r_0$, the central cell
+     $(x_{R - r_0}, x_{r_0})$ belongs to *every* substencil $\{x_k, \dots, x_{k + r_0}\}$ ($0 \le k
+     \le R - r_0$), so a single interior jump in $(x_{R - r_0}, x_{r_0})$ makes every $I_k(h) =
+     \Theta(1)$ and keeps $\omega(h)$ bounded away from zero as $h \to 0^+$.
+  2. **Non-vanishing denominators ($I_k \neq 0$)**: Because the unregularized formula divides by
+     each $I_k$, any flat substencil where $I_k = 0$ hits $1 / 0$ (and under totalized `0⁻¹ = 0`,
+     drops the zero indicator from $\sum_k I_k^{-1}$ so $\omega(h)$ remains a positive $\Theta(1)$
+     constant instead of decaying as $\mathcal{O}(h^2)$).
+- **Lean counterexamples** (`Papers/arxiv_2501_17590/DiscontinuityAndAirfoil.lean`):
   - Combining Figure 1's $R = 3$ with $r = 2, r_0 = 2$ (`R < 2 r_0`), let
     $u(x) = x$ for $x < 0$ and $u(x) = x + 1$ for $x \ge 0$
     (`Papers.arxiv_2501_17590.erratumJumpCounterexample`), which is $C^\infty$ with derivative
@@ -110,14 +115,20 @@ to the literal printed wording with a proof of the repaired mathematical stateme
     (`Papers.arxiv_2501_17590.tendsto_stencilGlobalWeight_erratumJump`), refuting
     $\omega(h) = \mathcal{O}(h^2)$
     (`Papers.arxiv_2501_17590.not_exists_stencilGlobalWeight_erratumJump_sq_bound`).
-- **Formalized statement**: Whenever at least one substencil is Lipschitz while another crosses a
-  jump (`Papers.arxiv_2501_17590.stencilGlobalWeight_le_of_lipschitz_and_jump`) — and
-  automatically for every isolated jump in $(x_0, x_R)$ of a piecewise-$C^1$ profile with nonzero
-  one-sided slopes whenever $2 r_0 \le R$ (including Section 4's $R = 8, r_0 = 2$) — every
-  $I_k(h) > 0$ for small $h > 0$ and $\omega(h) = \mathcal{O}(h^2)$, yielding first-order
-  $\mathcal{O}(h)$ non-oscillatory fallback to $u(x_*)$
-  (`Papers.arxiv_2501_17590.exists_stencilGlobalWeight_discontinuous_bound`,
-  `Papers.arxiv_2501_17590.exists_weightedExtrapolation_firstOrder_fallback`).
+  - On $(R, r, r_0) = (8, 4, 2)$ and the piecewise-constant step profile $u(x) = 0$ ($x < 0$),
+    $u(x) = 1$ ($x \ge 0$) at $\tau = 3/2$, $I_2(h) = 0$ for all $h > 0$ and Lean's totalized
+    global weight equals a positive constant independent of $h$, refuting $\omega(h) \le C h^2$
+    without $I_k \neq 0$ (`Papers.arxiv_2501_17590.not_exists_stencilGlobalWeight_step_sq_bound`).
+- **Formalized statement**: Whenever $2 r_0 \le R$ (including Section 4's $R = 8, r_0 = 2$) and the
+  unregularized denominators satisfy $I_k(h) \neq 0$, every isolated jump in $(x_0, x_R)$ between
+  piecewise-$C^1$ branches satisfies $I_k(h) > 0$, $\omega(h) = \mathcal{O}(h^2)$, and
+  $\mathcal{O}(h)$ non-oscillatory fallback to $u(x_*)$ without any first-derivative
+  restriction (`Papers.arxiv_2501_17590.exists_stencilGlobalWeight_discontinuous_bound`,
+  `Papers.arxiv_2501_17590.exists_weightedExtrapolation_firstOrder_fallback`). Moreover, if the
+  branches have non-vanishing derivatives of *any* finite orders $s_L + 1, s_R + 1 \ge 1$ at $x_d$,
+  then $I_k(h) > 0$ holds unconditionally for small $h > 0$
+  (`Papers.arxiv_2501_17590.exists_stencilGlobalWeight_discontinuous_bound_of_iteratedDeriv_ne_zero`,
+  `Papers.arxiv_2501_17590.exists_weightedExtrapolation_firstOrder_fallback_of_iteratedDeriv_ne_zero`).
 
 ## Source & Attribution
 
@@ -127,27 +138,34 @@ to the literal printed wording with a proof of the repaired mathematical stateme
 - **Source**: https://arxiv.org/abs/2501.17590 (`arXiv:2501.17590v1`, submitted 2025-01-29); DOI: https://doi.org/10.1007/978-3-319-63082-3_6; Baeza, A., Mulet, P., Zorío, D. (2017), *High Order Extrapolation Techniques for WENO Finite-Difference Schemes Applied to NACA Airfoil Profiles*, in *Numerical Mathematics and Advanced Applications — ENUMATH 2015*, Lecture Notes in Computational Science and Engineering, vol. 112, Springer.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2501_17590.lean` and `Papers/arxiv_2501_17590/*.lean`) and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2501_17590/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Foundations
 
-All formalized definitions, lemmas, and theorems in [`Papers/arxiv_2501_17590.lean`](Papers/arxiv_2501_17590/)
-and its four submodules are proved under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`), with zero custom axioms and zero imported megatheorems.
+All formalized definitions, lemmas, and theorems across the six modules under
+[`Papers/arxiv_2501_17590/`](Papers/arxiv_2501_17590/) are proved under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero imported
+megatheorems.
 
 - **Covered mathematical content (Sections 2–5)**:
   - Multi-dimensional hyperbolic conservation laws $u_t + \nabla \cdot f(u) = 0$ on
     `EuclideanSpace ℝ (Fin d)` and one-dimensional cell-centered Shu–Osher conservative
-    finite-difference discretization with characteristic flux splitting, fifth-order WENO5 linear
-    flux consistency ($\mathcal{O}(h^5)$ truncation bound on $C^6$ fluxes), exact $2k$ boundary
-    ghost-cell count, and third-order SSP Runge–Kutta time stepping (Section 2.1).
+    finite-difference discretization with third-order SSP Runge–Kutta time stepping, exact $2k$
+    boundary ghost-cell count, fifth-order linear ideal-weight WENO5 consistency, full nonlinear
+    Jiang–Shu WENO5 reconstruction (`weno5FluxPos`, `weno5FluxNeg`, `weno5SplitFlux`), and
+    Donat–Marquina (1996) / Marquina–Mulet (2003) characteristic flux splitting on biorthogonal
+    eigenframes (`donatMarquinaInterfaceFlux`, `donatMarquinaWeno5Flux`) with uniform compact
+    $\mathcal{O}(h^5)$ truncation bounds on $C^6$ system fluxes (Section 2.1).
   - Two-dimensional Cartesian embedded-boundary meshing $\mathcal{D} = ((\bar{x} + h_x \mathbb{Z})
     \times (\bar{y} + h_y \mathbb{Z})) \cap \Omega$, width-$k$ ghost cells, metric-projection
     existence of closest boundary points $P_0 \in \partial \Omega$ and interior normals
-    $\overrightarrow{n}(P) = \overrightarrow{P P_0}$, equally spaced normal-line stencils, the
-    three-step Dirichlet/outflow stencil-selection rule, and two-dimensional compressible Euler
-    reflecting slip-wall velocity reconstruction with kinetic-energy/pressure invariance and
-    normal/tangent orientation invariance (Section 2.2).
+    $\overrightarrow{n}(P) = \overrightarrow{P P_0}$, angle-driven selection between vertical and
+    horizontal mesh lines, the full Section 2.2 Steps 1–3 Cartesian grid-to-normal-line
+    interpolation and resampling pipeline (`cartesianGridPatchNode`, `cartesianGridToNormalValues`,
+    `normalLineResampleValues`, `cartesianBoundaryExtrapolation`, `cartesianReflectingGhostVel`)
+    with exact constant and 2D affine reproduction (`cartesianBoundaryExtrapolation_affine`), and
+    two-dimensional compressible Euler reflecting slip-wall velocity reconstruction with
+    kinetic-energy/pressure invariance and normal/tangent orientation invariance (Section 2.2).
   - Scale- and translation-invariant weighted boundary extrapolation on uniform $(R + 1)$-node
     stencils: closest-node index $j_0$, substencil Lagrange polynomials $p_k$ and Jiang–Shu-type
     smoothness indicators $I_k$, discrete Vandermonde least-squares polynomials $p$ of degree at
@@ -160,8 +178,9 @@ and its four submodules are proved under standard Lean axioms (`propext`, `Class
     airfoil profile and open exterior fluid domain $\Omega_{\mathrm{NACA0012}} \subset \mathbb{R}^2$,
     ghost-cell and closest-boundary-point witnesses, two-dimensional compressible Euler flow with
     adiabatic constant $\gamma = 7 / 5 = 1.4$ and Mach-2 freestream state, fifth-order $\mathcal{O}(h^5)$
-    smooth accuracy and $\mathcal{O}(h^2)$ shock-weight decay on $(R, r, r_0) = (8, 4, 2)$, and
-    orientation-invariant reflecting-wall ghost velocity reconstruction (Sections 4–5).
+    smooth accuracy, $\mathcal{O}(h^2)$ shock-weight decay, and 2D affine Cartesian Steps 1–3
+    reproduction on $(R, r, r_0) = (8, 4, 2)$, and orientation-invariant reflecting-wall ghost
+    velocity reconstruction (Sections 4–5).
 - **Numerical simulation figures**: In Section 4, the empirical $T = 5$ CFD density and pressure
   contour plots referenced in Figure 2 are numerical simulation outputs rather than
   formal mathematical theorem statements and are outside formal proof scope.
@@ -170,8 +189,9 @@ and its four submodules are proved under standard Lean axioms (`propext`, `Class
 
 | Paper Section (`BMZ18.tex`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| §2.1 Hyperbolic conservation laws, Shu–Osher WENO5 spatial discretization & RK3 | [`MeshingAndScheme.lean`](Papers/arxiv_2501_17590/MeshingAndScheme.lean) | `fluxDivergence`, `IsConservationLawSolution`, `cellCenter`, `ghostIndexSet1D`, `card_ghostIndexSet1D`, `shuOsherSpatialOp`, `sum_shuOsherSpatialOp_Ico`, `fluxSplitPos`, `fluxSplitNeg`, `weno5LinearSplitFlux`, `shuOsherSpatialOp_weno5LinearFluxPos_polynomial`, `abs_shuOsherSpatialOp_weno5LinearFluxPos_sub_neg_deriv_le`, `tvdrk3Step_shuOsherSampledOp_const` |
-| §2.2 2D Cartesian meshing, closest boundary projection, normal stencils & Euler reflecting BCs | [`MeshingAndScheme.lean`](Papers/arxiv_2501_17590/MeshingAndScheme.lean) | `computationalDomain`, `IsGhostCell`, `IsClosestBoundaryPoint`, `exists_isClosestBoundaryPoint`, `interiorNormalVec`, `dirichletNormalNode`, `selectBoundaryExtrapolation`, `reconstructReflectingVel`, `reflectingGhostVel`, `mem_eulerAdmissibleSet_mirrorReflectVel_iff`, `reflectingGhostVel_swap_points` |
+| §2.1 1D Shu–Osher discretization, linear WENO5 consistency & RK3 | [`ShuOsherScheme.lean`](Papers/arxiv_2501_17590/ShuOsherScheme.lean) | `coordUpdate`, `cellCenter`, `ghostIndexSet1D`, `card_ghostIndexSet1D`, `shuOsherSpatialOp`, `sum_shuOsherSpatialOp_Ico`, `fluxSplitPos`, `fluxSplitNeg`, `weno5LinearSplitFlux`, `exists_weno5LinearFluxPos_truncation_bound_Icc`, `tvdrk3Step_shuOsherSampledOp_const` |
+| §2.1 Nonlinear Jiang–Shu WENO5 & Donat–Marquina characteristic flux splitting | [`DonatMarquinaWeno5.lean`](Papers/arxiv_2501_17590/DonatMarquinaWeno5.lean) | `weno5FluxPos`, `weno5FluxNeg`, `weno5SplitFlux`, `exists_weno5FluxPos_truncation_bound_Icc`, `exists_weno5SplitFlux_truncation_bound_Icc`, `CharEigenframe`, `IsBiorthogonalFrame`, `donatMarquinaInterfaceFlux`, `donatMarquinaWeno5Flux`, `donatMarquinaWeno5Flux_const`, `exists_donatMarquinaWeno5Flux_truncation_bound_Icc` |
+| §2.1–2.2 Conservation laws, 2D Cartesian meshing, Steps 1–3 pipeline & Euler reflecting BCs | [`MeshingAndScheme.lean`](Papers/arxiv_2501_17590/MeshingAndScheme.lean) | `fluxDivergence`, `IsConservationLawSolution`, `computationalDomain`, `IsGhostCell`, `exists_isClosestBoundaryPoint`, `useVerticalMeshLines`, `cartesianGridPatchNode`, `cartesianGridToNormalValues`, `normalLineResampleValues`, `cartesianBoundaryExtrapolation`, `cartesianBoundaryExtrapolation_affine`, `selectBoundaryExtrapolation`, `reflectingGhostVel`, `cartesianReflectingGhostVel`, `reflectingGhostVel_swap_points` |
 | §1 & §3 Extrapolation operators, smoothness indicators, discrete least squares & global weights | [`ExtrapolationOperators.lean`](Papers/arxiv_2501_17590/ExtrapolationOperators.lean) | `uniformStencilNode`, `closestStencilIndex`, `substencilPoly`, `existsUnique_substencilPoly`, `smoothnessIndicator`, `smoothnessIndicator_eq_zero_one`, `exists_smoothnessIndicator_quadDiff_bounds`, `leastSquaresPoly`, `existsUnique_isLeastSquaresPoly`, `globalAverageWeight`, `stencilGlobalWeight`, `weightedExtrapolation` |
 | §3–§5 Smooth accuracy, `ω = 1 - O(h^{2 c_s})`, fifth-order `(8, 4, 2)` rate & $C^{r_0}$ sharpness | [`SmoothAsymptotics.lean`](Papers/arxiv_2501_17590/SmoothAsymptotics.lean) | `leastSquaresLebesgueConst`, `exists_leastSquaresPoly_taylor_error_bound`, `exists_smooth_stencilGlobalWeight_asymptotics`, `exists_weightedExtrapolation_smooth_error_bound`, `exists_weightedExtrapolation_fifth_order_bound`, `erratumSmoothCounterexample` |
-| §3–§5 Discontinuous `ω = O(h^2)` decay, `O(h)` shock fallback, `R < 2 r_0` sharpness & §4 NACA0012 Mach-2 Euler | [`DiscontinuityAndAirfoil.lean`](Papers/arxiv_2501_17590/DiscontinuityAndAirfoil.lean) | `stencilGlobalWeight_le_of_lipschitz_and_jump`, `exists_stencilGlobalWeight_discontinuous_bound`, `exists_weightedExtrapolation_firstOrder_fallback`, `erratumJumpCounterexample`, `naca0012Body`, `naca0012Exterior`, `isGhostCell_nacaQuarterChord`, `machTwoEulerCons`, `nacaReflectingGhostVel` |
+| §3–§5 Discontinuous `ω = O(h^2)` decay, `O(h)` fallback, `R < 2 r_0` / `I_k = 0` sharpness & §4 NACA0012 Mach-2 Euler | [`DiscontinuityAndAirfoil.lean`](Papers/arxiv_2501_17590/DiscontinuityAndAirfoil.lean) | `stencilGlobalWeight_le_of_lipschitz_and_jump`, `exists_stencilGlobalWeight_discontinuous_bound`, `exists_weightedExtrapolation_firstOrder_fallback`, `exists_stencilGlobalWeight_discontinuous_bound_of_iteratedDeriv_ne_zero`, `erratumJumpCounterexample`, `not_exists_stencilGlobalWeight_step_sq_bound`, `naca0012Body`, `naca0012Exterior`, `isGhostCell_nacaQuarterChord`, `machTwoEulerCons`, `nacaReflectingGhostVel`, `nacaBoundaryExtrapolation_weighted_affine` |

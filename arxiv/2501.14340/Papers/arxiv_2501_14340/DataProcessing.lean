@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2501_14340.MaximalDivergence
+public import Papers.arxiv_2501_14340.OperatorConvexity
 
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 import TauCeti.Analysis.CStarAlgebra.CStarMatrix
@@ -73,10 +74,10 @@ Corresponds to `paper.tex` (`arXiv:2501.14340v1`):
   `maxFDivergence_mul_log_eq_re_trace_sqrt_mul_log_mul_sqrt`, `maxRelativeEntropy`,
   `quantumChiSq`, `quantumChiSq_eq_re_trace_sq_mul_inv_sub_one`, `maxFDivergence_sq_sub_one`,
   `maxFDivergence_sub_one_sq`, `maxFDivergence_abs_sub_one_eq_re_trace_abs`.
-- Section II.C, Theorem 2 (`\label{thm:dpi}`, Eqs. (30)–(38), lines 430–476):
+- Section II.C, Theorem 2 (Eqs. (30)–(38), lines 430–476):
   `thm_dpi_rs`, `thm_dpi_rs_maxFDivergence`, `thm_dpi_rs_le_rho_sigma`,
   `thm_dpi_eq_of_maxDivChannel`, `thm_dpi`, and concrete inhabitants.
-- Section II.D, Corollary 1 (`\label{ctq}`, Eqs. (39)–(40), lines 486–497):
+- Section II.D, Corollary 1 (Eqs. (39)–(40), lines 486–497):
   `corollary_ctq`, `corollary_ctq_ereal`.
 
 ## Formalization Notes
@@ -84,7 +85,7 @@ Corresponds to `paper.tex` (`arXiv:2501.14340v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -184,7 +185,7 @@ noncomputable def maxRelativeEntropy {n : Type*} [Fintype n] [DecidableEq n] [No
 theorem maxRelativeEntropy_def {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
     (ρ σ : Matrix n n ℂ) (hρ : ρ.PosSemidef) :
     maxRelativeEntropy ρ σ hρ =
-      Real.log (relOp_posSemidef hρ σ).isHermitian.maxEigenvalue := rfl
+      Real.log (relOp_posSemidef hρ σ).isHermitian.maxEigenvalue := by rfl
 
 /-- Equivalent form `D_{max}(ρ ‖ σ) = log λ_{max}(ρ^{1/2} σ⁻¹ ρ^{1/2})`. -/
 theorem maxRelativeEntropy_eq_log_maxEigenvalue_sqrt_inv_sqrt
@@ -225,7 +226,7 @@ noncomputable def quantumChiSq {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Definitional unfolding of `quantumChiSq`. -/
 theorem quantumChiSq_def {n : Type*} [Fintype n] [DecidableEq n] (ρ σ : Matrix n n ℂ) :
-    quantumChiSq ρ σ = RCLike.re ((ρ - σ) ^ 2 * σ⁻¹).trace := rfl
+    quantumChiSq ρ σ = RCLike.re ((ρ - σ) ^ 2 * σ⁻¹).trace := by rfl
 
 private lemma trace_sq_sub_mul_inv {n : Type*} [Fintype n] [DecidableEq n]
     (ρ : Matrix n n ℂ) {σ : Matrix n n ℂ} (hσ : σ.PosDef) :
@@ -378,8 +379,9 @@ theorem thm_dpi_rs.{u, v} {f : ℝ → ℝ} (hf : IsOperatorConvex.{max u v} f)
       ext a b; simp [Complex.real_smul]
     rw [hsm]
     have hrel_psd :
-        ((CFC.sqrt σtilde)⁻¹ * W (rankOneProj (u i)) * (CFC.sqrt σtilde)⁻¹).PosSemidef :=
-      relOp_posSemidef (hW.posSemidef (rankOneProj_posSemidef (u i))) σtilde
+        ((CFC.sqrt σtilde)⁻¹ * W (rankOneProj (u i)) * (CFC.sqrt σtilde)⁻¹).PosSemidef := by
+      simpa only [relOp_def] using
+        relOp_posSemidef (hW.posSemidef (rankOneProj_posSemidef (u i))) σtilde
     exact hrel_psd.smul (hs_pos i).le
   have hτ_sum : ∑ i, τ i = 1 := by
     have hsum_s : ∑ i, (s i : ℂ) • W (rankOneProj (u i)) = σtilde := by
@@ -423,6 +425,7 @@ theorem thm_dpi_rs.{u, v} {f : ℝ → ℝ} (hf : IsOperatorConvex.{max u v} f)
   have hjensen := lem_opconvex hf
     (fun i ↦ div_nonneg (mul_nonneg (hrel.eigenvalues_nonneg i) (hs_pos i).le) (hs_pos i).le)
     hτ_psd hτ_sum
+  simp_rw [← maxDivDistR_def] at hjensen
   change cfc f (∑ i, (r i / s i) • τ i) ≤ ∑ i, f (r i / s i) • τ i at hjensen
   rw [hweighted_sum] at hjensen
   have htr_nonneg : 0 ≤ RCLike.re (CFC.sqrt σtilde *
@@ -440,7 +443,7 @@ theorem thm_dpi_rs.{u, v} {f : ℝ → ℝ} (hf : IsOperatorConvex.{max u v} f)
           simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
       _ = ((s i : ℝ) : ℂ) := by
           rw [cfc_sqrt_mul_inv hWs_pos, cfc_sqrt_inv_mul hWs_pos, Matrix.one_mul, Matrix.mul_one,
-            Matrix.trace_smul, smul_eq_mul, hW.2 (rankOneProj (u i)),
+            Matrix.trace_smul, smul_eq_mul, ((isQuantumChannel_def W).mp hW).2 (rankOneProj (u i)),
             trace_rankOneProj_orthonormal u i, mul_one]
   have hexp_diff :
       CFC.sqrt σtilde * ((∑ i, f (r i / s i) • τ i) - cfc f (relOp ρtilde σtilde)) *
@@ -518,16 +521,18 @@ operator convex. -/
 theorem isQuantumFDivergence_maxFDivergence.{u} {f : ℝ → ℝ}
     (hf_conv : ConvexOn ℝ (Set.Ici 0) f) (hf1 : f 1 = 0) (hf_op : IsOperatorConvex.{u} f) :
     IsQuantumFDivergence.{u} f (maxFDivergence f) :=
-  ⟨fun _ _ hρ hσ hσ_pos ↦ maxFDivergence_nonneg hf_conv hf1 hρ hσ hσ_pos,
-   fun _ _ hρ _ hσ_pos _ u p q hp hq ↦
-     maxFDivergence_eq_classicalFDiv_of_commute f hρ.isHermitian hσ_pos u p q hp hq,
-   fun W hW ρ σ hρ _ hσ_pos hWσ_pos ↦ thm_dpi hf_op W hW ρ σ hρ hσ_pos hWσ_pos⟩
+  (isQuantumFDivergence_def f (maxFDivergence f)).mpr
+    ⟨fun _ _ hρ hσ hσ_pos ↦ maxFDivergence_nonneg hf_conv hf1 hρ hσ hσ_pos,
+     fun _ _ hρ _ hσ_pos _ u p q hp hq ↦
+       maxFDivergence_eq_classicalFDiv_of_commute f hρ.isHermitian hσ_pos u p q hp hq,
+     fun W hW ρ σ hρ _ hσ_pos hWσ_pos ↦ thm_dpi hf_op W hW ρ σ hρ hσ_pos hWσ_pos⟩
 
 /-- Trace distance `‖ρ - σ‖₁` is a quantum $f$-divergence for $f(x) = |x - 1|$. -/
 theorem isQuantumFDivergence_traceNorm.{u} :
     IsQuantumFDivergence.{u} (fun x ↦ |x - 1|) (fun ρ σ ↦ (ρ - σ).traceNorm) := by
+  rw [isQuantumFDivergence_def]
   refine ⟨fun ρ σ _ _ _ ↦ Matrix.traceNorm_nonneg _, ?_, ?_⟩
-  · intro n _ _ ρ σ _ _ hσ_pos _ u p q hp hq; dsimp only
+  · intro n _ _ ρ σ _ _ hσ_pos _ u p q hp hq
     have hq_pos := posDef_eigenvalues_pos hσ_pos u q hq
     let U : Matrix n n ℂ := (EuclideanSpace.basisFun n ℂ).toBasis.toMatrix u.toBasis
     have hU : U ∈ Matrix.unitaryGroup n ℂ :=
@@ -567,6 +572,7 @@ theorem isQuantumFDivergence_traceNorm.{u} :
 $f$-divergence for $f(x) = |x - 1|$. -/
 theorem isQuantumFDivergenceEReal_traceNorm.{u} :
     IsQuantumFDivergenceEReal.{u} (fun x ↦ |x - 1|) (fun ρ σ ↦ ((ρ - σ).traceNorm : EReal)) := by
+  rw [isQuantumFDivergenceEReal_def]
   refine ⟨fun ρ σ _ _ ↦ EReal.coe_nonneg.mpr (Matrix.traceNorm_nonneg _), ?_, ?_⟩
   · intro n _ _ ρ σ hρ hσ hσ_pos hcomm u p q hp hq
     exact congrArg Real.toEReal
@@ -580,16 +586,14 @@ private lemma isQuantumFDivergence_congr.{u} {f : ℝ → ℝ}
     (heq : ∀ {n : Type u} [Fintype n] [DecidableEq n] (ρ σ : Matrix n n ℂ),
       ρ.IsDensityMatrix → σ.IsDensityMatrix → σ.PosDef → D₁ ρ σ = D₂ ρ σ) :
     IsQuantumFDivergence.{u} f D₁ := by
+  rw [isQuantumFDivergence_def]
   refine ⟨fun ρ σ hρ hσ hσ_pos ↦ ?_,
     fun ρ σ hρ hσ hσ_pos hcomm u p q hp hq ↦ ?_,
     fun W hW ρ σ hρ hσ hσ_pos hWσ_pos ↦ ?_⟩
-  · change 0 ≤ D₁ ρ σ
-    rw [heq ρ σ hρ hσ hσ_pos]
+  · rw [heq ρ σ hρ hσ hσ_pos]
     exact hD₂.nonneg hρ hσ hσ_pos
-  · change D₁ ρ σ = classicalFDiv f p q
-    exact (heq ρ σ hρ hσ hσ_pos).trans (hD₂.commute_eq hρ hσ hσ_pos hcomm u p q hp hq)
-  · change D₁ (W ρ) (W σ) ≤ D₁ ρ σ
-    rw [heq (W ρ) (W σ) (hW.isDensityMatrix hρ) (hW.isDensityMatrix hσ) hWσ_pos,
+  · exact (heq ρ σ hρ hσ hσ_pos).trans (hD₂.commute_eq hρ hσ hσ_pos hcomm u p q hp hq)
+  · rw [heq (W ρ) (W σ) (hW.isDensityMatrix hρ) (hW.isDensityMatrix hσ) hWσ_pos,
       heq ρ σ hρ hσ hσ_pos]
     exact hD₂.dpi W hW hρ hσ hσ_pos hWσ_pos
 
@@ -646,7 +650,7 @@ def IsPOVM {n : Type*} [DecidableEq n] {m : ℕ}
 @[simp, grind =]
 theorem isPOVM_def {n : Type*} [DecidableEq n] {m : ℕ}
     (E : Fin m → Matrix n n ℂ) :
-    IsPOVM E ↔ (∀ k, (E k).PosSemidef) ∧ ∑ k, E k = 1 := Iff.rfl
+    IsPOVM E ↔ (∀ k, (E k).PosSemidef) ∧ ∑ k, E k = 1 := by exact Iff.rfl
 
 /-- Classical outcome probability distribution induced by measuring `ρ` with a POVM `E`. -/
 noncomputable def povmDist {n : Type*} [Fintype n] {m : ℕ}
@@ -656,7 +660,7 @@ noncomputable def povmDist {n : Type*} [Fintype n] {m : ℕ}
 /-- Definitional unfolding of `povmDist`. -/
 theorem povmDist_def {n : Type*} [Fintype n] {m : ℕ}
     (E : Fin m → Matrix n n ℂ) (ρ : Matrix n n ℂ) (k : Fin m) :
-    povmDist E ρ k = RCLike.re (E k * ρ).trace := rfl
+    povmDist E ρ k = RCLike.re (E k * ρ).trace := by rfl
 
 /-- **Measured $f$-divergence** between `ρ` and `σ`, defined as the supremum of
 `classicalFDiv f (povmDist E ρ) (povmDist E σ)` over all finite POVMs `E`. -/
@@ -670,7 +674,7 @@ theorem measuredFDivergence_def (f : ℝ → ℝ) {n : Type*} [Fintype n] [Decid
     (ρ σ : Matrix n n ℂ) :
     measuredFDivergence f ρ σ =
       sSup {v : ℝ | ∃ (m : ℕ) (E : Fin m → Matrix n n ℂ),
-        IsPOVM E ∧ v = classicalFDiv f (povmDist E ρ) (povmDist E σ)} := rfl
+        IsPOVM E ∧ v = classicalFDiv f (povmDist E ρ) (povmDist E σ)} := by rfl
 
 private lemma re_trace_mul_nonneg_of_posSemidef {n : Type*} [Fintype n]
     {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
@@ -738,7 +742,7 @@ private lemma measuredFDivergence_set_bddAbove {f : ℝ → ℝ} (hf : ConvexOn 
     have hmat_eq : CFC.sqrt σ * (M • (1 : Matrix n n ℂ) - R) * CFC.sqrt σ = M • σ - ρ := by
       rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
         CFC.sqrt_mul_sqrt_self σ hσ_pos.posSemidef.nonneg]
-      congr 1; exact conjugate_cfc_sqrt_relOp ρ hσ_pos
+      congr 1; dsimp only [R]; rw [relOp_def, conjugate_cfc_sqrt_relOp ρ hσ_pos]
     rw [← hmat_eq]
     exact posSemidef_hermitian_mul_mul (Matrix.le_iff.mp hR_le)
       (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg σ)).isHermitian
@@ -784,8 +788,9 @@ private lemma measuredFDivergence_set_bddAbove {f : ℝ → ℝ} (hf : ConvexOn 
 theorem isQuantumFDivergence_measuredFDivergence.{u} {f : ℝ → ℝ}
     (hf : ConvexOn ℝ (Set.Ici 0) f) (hf1 : f 1 = 0) :
     IsQuantumFDivergence.{u} f (measuredFDivergence f) := by
+  rw [isQuantumFDivergence_def]
   refine ⟨?_, ?_, ?_⟩
-  · intro n _ _ ρ σ hρ hσ hσ_pos; dsimp only
+  · intro n _ _ ρ σ hρ hσ hσ_pos
     let E₀ : Fin 1 → Matrix n n ℂ := fun _ ↦ 1
     have h0 : classicalFDiv f (povmDist E₀ ρ) (povmDist E₀ σ) = 0 := by
       have hp0 : povmDist E₀ ρ 0 = 1 := by simpa [E₀, povmDist_def] using hρ.re_trace
@@ -794,7 +799,7 @@ theorem isQuantumFDivergence_measuredFDivergence.{u} {f : ℝ → ℝ}
     rw [measuredFDivergence_def, ← h0]
     exact le_csSup (measuredFDivergence_set_bddAbove hf hρ hσ hσ_pos)
       ⟨1, E₀, ⟨fun _ ↦ Matrix.PosSemidef.one, by simp [E₀]⟩, rfl⟩
-  · intro n _ _ ρ σ hρ hσ hσ_pos _ u p q hp hq; dsimp only
+  · intro n _ _ ρ σ hρ hσ hσ_pos _ u p q hp hq
     have hq_pos := posDef_eigenvalues_pos hσ_pos u q hq
     refine le_antisymm ?_ ?_
     · rw [measuredFDivergence_def]
@@ -865,7 +870,7 @@ theorem isQuantumFDivergence_measuredFDivergence.{u} {f : ℝ → ℝ}
         exact Equiv.sum_comp e (fun i ↦ f (p i / q i) * q i)
       rw [measuredFDivergence_def, ← hval]
       exact le_csSup (measuredFDivergence_set_bddAbove hf hρ hσ hσ_pos) ⟨_, E, hE, rfl⟩
-  · intro n m _ _ _ _ W hW ρ σ hρ hσ hσ_pos _; dsimp only
+  · intro n m _ _ _ _ W hW ρ σ hρ hσ hσ_pos _
     rw [measuredFDivergence_def]
     refine csSup_le (measuredFDivergence_set_nonempty f (W ρ) (W σ)) ?_
     rintro _ ⟨k, E, hE, rfl⟩
@@ -912,7 +917,8 @@ theorem isQuantumFDivergence_measuredFDivergence.{u} {f : ℝ → ℝ}
         exact CStarMatrix.nonneg_iff_posSemidef.mp hnonneg
       · ext i j
         simp only [Matrix.sum_apply, E', Matrix.of_apply]
-        rw [← Matrix.trace_sum, ← Matrix.sum_mul, hE.2, Matrix.one_mul, hW.2]
+        rw [← Matrix.trace_sum, ← Matrix.sum_mul, hE.2, Matrix.one_mul,
+          ((isQuantumChannel_def W).mp hW).2]
         by_cases hij : i = j
         · subst hij; simp [Matrix.trace]
         · simp [Matrix.trace, hij, Ne.symm hij]

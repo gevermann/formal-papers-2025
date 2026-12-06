@@ -55,14 +55,14 @@ under standard Lean axioms.
 ## Source correspondence
 
 * Section 3 (`main.tex`, lines 272–292, `arXiv:2502.17615v1`):
-  `\label{eq:eiggame_util}`, dependence on the first $k - 1$ players
-  (line 284), utility coincidence (line 286), and `\label{theo:nash_eq}` (lines 289–292).
-* Appendix A (`main.tex`, lines 446–468, `arXiv:2502.17615v1`):
-  spectral expansion and inductive proof of `\label{theo:nash_eq}`.
+  Eq. (6), dependence on the first $k - 1$ players
+  (line 284), utility coincidence (line 286), and Theorem 1 (lines 289–292).
+* Appendix B (`main.tex`, lines 446–468, `arXiv:2502.17615v1`):
+  spectral expansion and inductive proof of Theorem 1.
 
 ## Formalization Notes
 
-* In `\label{theo:nash_eq}` (`main.tex`, lines 289–292, `arXiv:2502.17615v1`), assuming only
+* In Theorem 1 (`main.tex`, lines 289–292, `arXiv:2502.17615v1`), assuming only
   $\lambda_1^\star > \dots > \lambda_K^\star > 0$ for $K < d$ allows $\lambda_K^\star =
   \lambda_{K+1}^\star$, in which case player $K$'s deflated objective is maximized across the
   two-dimensional eigenspace spanned by $\mathbf{u}_K^\star$ and $\mathbf{u}_{K+1}^\star$;

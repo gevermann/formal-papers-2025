@@ -44,6 +44,7 @@ open scoped Topology
 /-! ### 1. Section 6 Example 1: reflectionless soliton `q(x) = μ sech(μ x)` -/
 
 /-- Section 6 Example 1 potential `q(x) = μ sech(μ x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qEx1 (μ x : ℝ) : ℝ := μ / Real.cosh (μ * x)
 theorem qEx1_def : qEx1 = fun μ x ↦ μ / Real.cosh (μ * x) := by rfl
 @[simp] theorem qEx1_apply (μ x : ℝ) : qEx1 μ x = μ / Real.cosh (μ * x) := by rfl
@@ -269,6 +270,7 @@ theorem isZSEigenvalue_qEx1_pi_iff {ρ : ℂ} :
 /-! ### 2. Section 6 Example 3: non-soliton decaying potential `qEx3` -/
 
 /-- Section 6 Example 3 potential `q(x) = (π / 7) / (cosh x)^{π/3} - exp(-(x - 2)^2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def qEx3 (x : ℝ) : ℝ :=
   (Real.pi / 7) / (Real.cosh x) ^ (Real.pi / 3) - Real.exp (-(x - 2) ^ 2)
 theorem qEx3_def : qEx3 = fun x ↦
@@ -404,6 +406,7 @@ theorem integrable_moment_deriv_qEx3 :
 /-! ### 3. Section 6 Example 4: asymmetric reflectionless soliton `qEx4` -/
 
 /-- Section 6 Example 4 potential. -/
+@[nolint defsWithUnderscore]
 noncomputable def qEx4 (x : ℝ) : ℝ :=
   -4 * Real.sqrt 2 * (Real.sqrt 2 - 1) /
     ((Real.sqrt 2 - 1) ^ 2 * Real.exp (-2 * Real.sqrt 2 * x) + Real.exp (2 * Real.sqrt 2 * x))

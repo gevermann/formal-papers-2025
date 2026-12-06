@@ -94,13 +94,13 @@ Two formalization notes apply to Section 4.1 of `arXiv:2509.02559v1` (concrete w
 `twoBlockWall` are separated into `ErrataWitnesses.lean`):
 
 1. **Unilateral lower bound in SLA1**: Although prose states that reinforcements act only in
-   tension, `\label{eq:R}` and `\label{eq:stat1}` omit $\mathbf{0} \le \mathbf{R}$, permitting
-   negative forces to inflate `sla1Objective`.
+   tension, Eq. (16) (`paper_05.tex:375`) and Eq. (21) (`paper_05.tex:480`) omit
+   $\mathbf{0} \le \mathbf{R}$, permitting negative forces to inflate `sla1Objective`.
 2. **Interface admissibility offset in SLA2**: The offset $\widehat{\mathbf{R}}$ in
-   `\label{eq:leftR}`–`\label{eq:stat2}` modifies only rocking entries $3, 4$ and omits the shifts
-   $(R_y, \mu R_y, \mu R_y)$ on Coulomb no-tension and friction bounds. Thus `IsPaperSLA2Feasible`
-   can underpredict SLA1, while `exactReinfAdmissibilityOffset` restores exact equivalence
-   (`exists_isUnilateralSLA1Feasible_iff_exists_isSLA2Feasible`).
+   Eqs. (23)–(27) (`paper_05.tex:498–544`) modifies only rocking entries $3, 4$ and omits the
+   shifts $(R_y, \mu R_y, \mu R_y)$ on Coulomb no-tension and friction bounds. Thus
+   `IsPaperSLA2Feasible` can underpredict SLA1, while `exactReinfAdmissibilityOffset` restores
+   exact equivalence (`exists_isUnilateralSLA1Feasible_iff_exists_isSLA2Feasible`).
 -/
 
 public section
@@ -208,7 +208,7 @@ theorem isUnilateralStaticallyAdmissible_iff {M : MasonryAssembly nb ni nr nc}
     IsUnilateralStaticallyAdmissible M Fd Fl lam X V R ↔
       IsStaticallyAdmissible M Fd Fl lam X V R ∧ ∀ r, 0 ≤ R r := Iff.rfl
 
-/-- Mixed Complementarity Problem solution (`\label{eq:MCPkin}`–`\label{eq:MCPcomp}`) combining
+/-- Mixed Complementarity Problem solution (Eqs. (18)–(20), `paper_05.tex:409–440`) combining
 kinematic compatibility, static admissibility, contact complementarity
 $\boldsymbol{\beta}^{\mathrm{T}}\mathbf{N}^{\mathrm{T}}\mathbf{X} = 0$, and reinforcement
 complementarity $(\mathbf{C}\mathbf{U})^{\mathrm{T}}(\mathbf{R} - \mathbf{1}R_y) = 0$. -/
@@ -654,7 +654,7 @@ theorem unilateralSLA1_reinfSum_min_of_optimal (M : MasonryAssembly nb ni nr nc)
 
 /-! ### SLA2 Formulations, Exact Offset, and Equivalence (Section 4.1) -/
 
-/-- Literal offset vector $\widehat{\mathbf{R}}$ from `\label{eq:leftR}`–`\label{eq:NTX_R}`:
+/-- Literal offset vector $\widehat{\mathbf{R}}$ from Eqs. (23)–(25) (`paper_05.tex:503–534`):
 places `2 * ρᵢ * R_y` in component `4` for `.left` reinforcements, `2 * ρᵢ * R_y` in component
 `3` for `.right` reinforcements, and `0` in components `0`, `1`, `2`. -/
 noncomputable def paperReinfAdmissibilityOffset (M : MasonryAssembly nb ni nr nc) :

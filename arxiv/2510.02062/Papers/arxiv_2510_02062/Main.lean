@@ -19,7 +19,7 @@ import PaperLib.ModelTheory.Decidability.EffectiveProof
 # Recursion-Theoretic Computability and Decidability of Skolem Arithmetic
 
 Completes the recursion-theoretic computability of the semiskolemian formula compiler
-(`\label{thm:main}`, "Furthermore, given a formula `Φ` of Skolem arithmetic, the semiskolemian
+(Theorem 2, "Furthermore, given a formula `Φ` of Skolem arithmetic, the semiskolemian
 representation of the set defined by `Φ` is computable") and the recursion-theoretic decidability
 of Skolem arithmetic `skolemTheory` in Łukasz Kamiński's *Definable sets in
 Skolem arithmetic* (`arXiv:2510.02062v1`, `skolem.tex`, lines 190–196, 437–460).
@@ -47,12 +47,12 @@ Skolem arithmetic* (`arXiv:2510.02062v1`, `skolem.tex`, lines 190–196, 437–4
 ## Source correspondence
 
 Corresponds to `skolem.tex` (`arXiv:2510.02062v1`):
-- Definable sets — Main Theorem (`\label{thm:main}`, lines 190–196):
+- Definable sets — Main Theorem (Theorem 2, lines 190–196):
   `compileFormulaCode`, `computable_compileFormulaCode`, `relabelSumInrFormulaCode`,
   `compileOpenFormulaCode`, `computable_compileOpenFormulaCode`,
   `encodeSemiskolem_compileBoundedFormula`, `encodeSemiskolem_compileFormula`,
   `skolem_definable_iff_semiskolemian`, `skolem_compile_correct`.
-- Conclusion — Decidability of Skolem arithmetic (`\label{thm:dec}`, lines 437–460):
+- Conclusion — Decidability of Skolem arithmetic (Theorem 4, lines 437–460):
   `decideSentenceCode`, `computable_decideSentenceCode`, `decideSentenceCode_encodeSentence`,
   `skolemTheory_isDecidable`, `skolemTheory_isRE`, `not_isUndecidable_skolemTheory`,
   `exists_decidable_and_undecidable_satisfiable_mulTheory`.
@@ -546,14 +546,14 @@ theorem computable_compileOpenFormulaCode : Computable₂ compileOpenFormulaCode
   rw [compileOpenFormulaCode_def, encodeFormula_def, relabelSumInrFormulaCode_encodeBoundedFormula,
     encodeSemiskolem_compileBoundedFormula, compileFormula_def]
 
-/-- **Main Characterization Theorem** (`\label{thm:main}`, first statement): a subset
+/-- **Main Characterization Theorem** (Theorem 2, first statement): a subset
 $S \subseteq (\mathbb{N}_+)^d$ is parameter-free definable in Skolem arithmetic (`mulLanguage` on
 `ℕ+`) if and only if $S$ is semiskolemian. -/
 theorem skolem_definable_iff_semiskolemian {d : ℕ} (S : Set (Fin d → ℕ+)) :
     (∅ : Set ℕ+).Definable mulLanguage S ↔ IsSemiskolemian S :=
   definable_iff_isSemiskolemian S
 
-/-- **Main Effective Compilation Theorem** (`\label{thm:main}`, "Furthermore" clause):
+/-- **Main Effective Compilation Theorem** (Theorem 2, "Furthermore" clause):
 `compileFormula` produces a well-formed semiskolemian presentation evaluating to the exact set
 defined by `φ`, and its Gödel-code representation is computed by the binary computable function
 `compileOpenFormulaCode` (and `compileFormulaCode` on `BoundedFormula Empty d`). -/

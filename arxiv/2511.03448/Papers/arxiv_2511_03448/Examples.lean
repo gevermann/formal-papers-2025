@@ -41,7 +41,7 @@ and Recent Advancements"* (`arXiv:2511.03448v1`), proved under standard Lean axi
 2. **Joint Non-Vacuity and Optimistic-vs-Pessimistic Gap Witnesses (`main.tex:196-240`)**:
    coupled smooth instance `optimistic_exists_witness` and multi-follower gap instance
    `optimistic_vs_pessimistic_gap_witness` witnessing strict leader ambiguity `0 < 1`.
-3. **Smooth Polynomial Errata Counterexamples (`README.md#formalization-notes`)**: smooth
+3. **Smooth Polynomial Sharpness Counterexamples (`README.md#formalization-notes`)**: smooth
    `EuclideanBilevelProgram`
    counterexamples establishing sharpness of lower-level MFCQ on `pr₁(Φ) ×_slice Ω` in Theorem 1
    and of slice nonemptiness and `I^p` nonemptiness under coupled upper constraints in Theorem 2.
@@ -411,7 +411,7 @@ theorem optimistic_vs_pessimistic_gap_witness :
     ⟨(![0], ![1]), ((prob.isPessimisticOptimum_iff).mp hpess).1⟩,
     hopt, by norm_num [prob, mk1D], hpess, by norm_num [prob, mk1D], by norm_num [prob, mk1D]⟩
 
-/-! ### 3. Smooth Polynomial Errata Counterexamples on `EuclideanBilevelProgram`
+/-! ### 3. Smooth Polynomial Sharpness Counterexamples on `EuclideanBilevelProgram`
 (`README.md#formalization-notes`) -/
 
 /-- Smooth polynomial counterexample on `EuclideanBilevelProgram 1 1 2 3` with uncoupled upper

@@ -48,15 +48,15 @@ identity.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2509.05845`:
-- Section 3 (`\label{thm:closed-form-k3-odd}`, lines 149–206): `cubicSeq`, `cubicPoly`,
+Corresponds to `arXiv:2509.05845v1`:
+- Section 3 (Theorem 3.4, lines 149–206): `cubicSeq`, `cubicPoly`,
   `charpoly_singleWindowMatrix_three_three`, `trace_singleWindowMatrix_three_three_pow_real`,
   `trace_singleWindowMatrix_three_three_pow`, `closedFormSeq`,
   `abs_closedFormSeq_sub_goldenRatio_pow_le`.
 - Section 3 inline `n = 10` example (lines 235–242): `oppositeTieSet`, `card_oppositeTieSet`,
   `disjoint_oppositeTieSet`, `threeColorCount_ten_eq_local_sub`,
   `localChromaticCount_ten_three_three`, `threeColorCount_ten`.
-- Section 5 (`\label{fig:asymptotic}`, lines 441–463): `closedFormSeq_pos_of_nine_le`,
+- Section 5 (Figure 2, lines 441–463): `closedFormSeq_pos_of_nine_le`,
   `abs_log_closedFormSeq_sub_le`, `exists_abs_log_closedFormSeq_sub_le`.
 
 ## Formalization Notes
@@ -753,13 +753,13 @@ end GoldenAsymptotics
 section TenInclusionExclusion
 
 /-- Computable decidable equality on proper `Fin q`-colorings of `localCircularChordGraph n k`. -/
-instance instDecidableEqLocalCircularChordColoring (n k q : ℕ) [NeZero n] :
+local instance instDecidableEqLocalCircularChordColoring (n k q : ℕ) [NeZero n] :
     DecidableEq ((localCircularChordGraph n k).Coloring (Fin q)) :=
   fun c₁ c₂ ↦ decidable_of_iff ((c₁ : ZMod n → Fin q) = c₂)
     ⟨fun h ↦ RelHom.ext (congrFun h), fun h ↦ congrArg DFunLike.coe h⟩
 
 /-- Finite enumeration instance on proper `Fin q`-colorings of `localCircularChordGraph n k`. -/
-instance instFintypeLocalCircularChordColoring (n k q : ℕ) [NeZero n] :
+local instance instFintypeLocalCircularChordColoring (n k q : ℕ) [NeZero n] :
     Fintype ((localCircularChordGraph n k).Coloring (Fin q)) :=
   Fintype.ofEquiv
     {f : ZMod n → Fin q // ∀ u v : ZMod n, (localCircularChordGraph n k).Adj u v → f u ≠ f v}

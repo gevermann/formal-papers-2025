@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dylan Wyrzykowski, "Cycling along Euler
-   road", arXiv:2509.10460, https://arxiv.org/abs/2509.10460, DOI:
+   road", arXiv:2509.10460v1, https://arxiv.org/abs/2509.10460, DOI:
    https://doi.org/10.1007/s00022-025-00782-5. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -71,7 +71,7 @@ the sharp hypothesis $\lambda \neq -1$).
 - Section 2, Remark 2.3 (single point $n = 1$): `pLambdaPoint_single`, `eulerLine_single_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_10460
 
@@ -174,7 +174,7 @@ noncomputable def pLambdaPoint {d n : ℕ}
 
 /-- Definitional equation for `pLambdaPoint`. -/
 theorem pLambdaPoint_def {d n : ℕ} (A : Fin n → EuclideanSpace ℝ (Fin d)) (lam : ℝ) :
-    pLambdaPoint A lam = lam • ∑ j : Fin n, A j :=
+    pLambdaPoint A lam = lam • ∑ j : Fin n, A j := by
   rfl
 
 @[simp]
@@ -370,7 +370,7 @@ noncomputable def eulerLine {d n : ℕ} (A : Fin n → EuclideanSpace ℝ (Fin d
 
 /-- Unfolding lemma for `eulerLine`. -/
 theorem eulerLine_def {d n : ℕ} (A : Fin n → EuclideanSpace ℝ (Fin d)) :
-    eulerLine A = Set.range (pLambdaPoint A) :=
+    eulerLine A = Set.range (pLambdaPoint A) := by
   rfl
 
 @[simp]
@@ -417,7 +417,7 @@ theorem eulerLine_single_eq {d : ℕ} (A : Fin 1 → EuclideanSpace ℝ (Fin d))
 
 /-- The $(n-1)$-vertex sub-polygon $A_0 \ldots A_n \setminus A_i$ obtained by omitting the
 `i`-th vertex via `Fin.succAbove`. -/
-def subPolygon {d n : ℕ} (A : Fin (n + 1) → EuclideanSpace ℝ (Fin d)) (i : Fin (n + 1)) :
+@[expose] def subPolygon {d n : ℕ} (A : Fin (n + 1) → EuclideanSpace ℝ (Fin d)) (i : Fin (n + 1)) :
     Fin n → EuclideanSpace ℝ (Fin d) :=
   fun j ↦ A (i.succAbove j)
 
@@ -436,7 +436,7 @@ noncomputable def subPolygonPLambdaPoint {d n : ℕ}
 /-- Definitional equation for `subPolygonPLambdaPoint`. -/
 theorem subPolygonPLambdaPoint_def {d n : ℕ}
     (A : Fin (n + 1) → EuclideanSpace ℝ (Fin d)) (lam : ℝ) (i : Fin (n + 1)) :
-    subPolygonPLambdaPoint A lam i = pLambdaPoint (subPolygon A i) lam :=
+    subPolygonPLambdaPoint A lam i = pLambdaPoint (subPolygon A i) lam := by
   rfl
 
 /-- Algebraic relation $p_{\lambda, i}^{n-1} = p_\lambda^n - \lambda a_i$ (Eq. 2.2). -/
@@ -463,7 +463,7 @@ noncomputable def homothetyCenter {d n : ℕ}
 
 /-- Definitional equation for `homothetyCenter`. -/
 theorem homothetyCenter_def {d n : ℕ} (A : Fin n → EuclideanSpace ℝ (Fin d)) (lam : ℝ) :
-    homothetyCenter A lam = pLambdaPoint A (lam / (lam + 1)) :=
+    homothetyCenter A lam = pLambdaPoint A (lam / (lam + 1)) := by
   rfl
 
 /-- Theorem 2.2, Part 1 (Eq. 2.2): for every $\lambda \in \mathbb{R}$, the

@@ -79,7 +79,7 @@ Optimal Reinforcement Design of Masonry Structures: the Weak Reinforcement Conce
 ## Source correspondence
 
 * `paper_05.tex` (`arXiv:2509.02559`), Sections 2–4:
-  `\label{eq:Bi}`, `\label{eq:MCPkin}`–`\label{eq:MCPcomp}`.
+  Eq. (2), Eqs. (18)–(20) (`paper_05.tex:220,409–440`).
 
 ## Formalization notes
 

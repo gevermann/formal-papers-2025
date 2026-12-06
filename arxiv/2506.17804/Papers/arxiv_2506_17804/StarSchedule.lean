@@ -39,17 +39,24 @@ Theorem 1 in the regime $0 \le m \le n - 1$.
   knowledge $N$ after $m$ calls (`main.tex:60`).
 - `Papers.arxiv_2506_17804.totalGossip_starCallSeq`: exact evaluation
   `totalGossip (starCallSeq n m) = optimalGossipCount n m` for $0 \le m \le 2n - 3$ (`main.tex:60`).
+- `Papers.arxiv_2506_17804.secondPhaseCalls_printed_last_redundant`: witness showing the extra
+  $(2n - 2)$-th call $\{v_1, v_n\}$ from `main.tex:57`'s $1 \le t \le n - 1$ range yields zero
+  gossip gain after `starCallPool n`.
 - `Papers.arxiv_2506_17804.totalGossip_le_starCallSeq_of_le_sub_one`: optimality of
   `starCallSeq n m` in the regime $0 \le m \le n - 1$ (`main.tex:73`).
 
 ## Source correspondence
 
-- `main.tex`, Theorem 1 (`\label{main}`, lines 43--45), Section 2.1
-  (lines 53--62), and Section 2.2 (line 73).
+- `main.tex`, Theorem 1 (lines 43--45), Section 2.1 (lines 53--62), and Section 2.2 (line 73).
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes` (Item 4): in `main.tex:57` (`arXiv:2506.17804v1`), the
+second phase is written as $\epsilon_{n-1+t} = \{v_1, v_{t+1}\}$ for $1 \le t \le n - 1$ ($2n - 2$
+calls), whereas Theorem 1 (`main.tex:44-45`), the Abstract (`main.tex:32`), and `main.tex:60`
+($1 \le m' \le n - 1$) use $n - 2$ second-phase calls (`secondPhaseCalls n`, $2n - 3$ calls total).
+`secondPhaseCalls_printed_last_redundant` proves that the extra $t = n - 1$ call `{0, n - 1}`
+after `starCallPool n` achieves zero gossip gain and leaves total gossip unchanged at $n^2$.
 -/
 
 public section
@@ -466,6 +473,45 @@ theorem totalGossip_starCallSeq {n m : ℕ} (hn : 2 ≤ n) (hm : m ≤ 2 * n - 3
       rw [List.take_append, List.take_of_length_le hlen1, length_firstPhaseCalls]
     have hm_eq : m = n - 1 + (m - (n - 1)) := by omega
     rw [htake, totalGossip_starCallPool_phase2 hn (by omega), ← hm_eq]
+
+/-- **Formalization note witness for Section 2.1 (`main.tex:57`, `arXiv:2506.17804v1`)**:
+In `main.tex:57`, the second phase is written as $\epsilon_{n-1+t} = \{v_1, v_{t+1}\}$ for
+$1 \le t \le n - 1$ (giving $2n - 2$ calls), whereas Theorem 1 (`main.tex:44-45`), the Abstract
+(`main.tex:32`), and `main.tex:60` ($1 \le m' \le n - 1$) use only the first $n - 2$ second-phase
+calls (`secondPhaseCalls n`, $2n - 3$ calls total). For every $n \ge 2$, after `starCallPool n`
+($2n - 3$ calls), every don already knows all $n$ gossips, so appending the extra $t = n - 1$ call
+`{0, n - 1}` yields zero gossip gain (`stepGossipGain = 0`) and leaves total gossip unchanged at
+$n^2$. See `README.md#formalization-notes` (Item 4). -/
+theorem secondPhaseCalls_printed_last_redundant {n : ℕ} (hn : 2 ≤ n) :
+    let e_extra : Sym2 (Fin n) := s(⟨0, by omega⟩, ⟨n - 1, by omega⟩)
+    totalGossip (starCallPool n) = n ^ 2 ∧
+      stepGossipGain (gossipState (starCallPool n)) e_extra = 0 ∧
+      totalGossip (starCallPool n ++ [e_extra]) = n ^ 2 := by
+  intro e_extra
+  have hpool : starCallPool n = starCallSeq n (2 * n - 3) := by
+    rw [starCallSeq_def, List.take_of_length_le (length_starCallPool hn).le]
+  have hstate : ∀ v : Fin n, gossipState (starCallPool n) v = Finset.univ := by
+    intro v
+    have hph : starCallPool n = firstPhaseCalls n ++ (secondPhaseCalls n).take (n - 2) := by
+      rw [starCallPool_def, List.take_of_length_le (length_secondPhaseCalls n).le]
+    rw [hph, gossipState_starCallPool_phase2 (by omega) (le_refl _)]
+    split_ifs with hv
+    · rfl
+    · ext u
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+      omega
+  have htot : totalGossip (starCallPool n) = n ^ 2 := by
+    rw [hpool, totalGossip_starCallSeq hn (le_refl _), optimalGossipCount_of_ge_sub_one (by omega)]
+    have hsub : 2 * n - 2 - (2 * n - 3) = 1 := by omega
+    rw [hsub]
+    simp
+  have hgain : stepGossipGain (gossipState (starCallPool n)) e_extra = 0 := by
+    simp only [e_extra, stepGossipGain_mk, hstate, Finset.sdiff_self, Finset.card_empty, add_zero]
+  have hnd : ¬ e_extra.IsDiag := by
+    simp only [e_extra, Sym2.mk_isDiag_iff, Fin.ext_iff]
+    omega
+  refine ⟨htot, hgain, ?_⟩
+  rw [totalGossip_append_singleton_eq _ hnd, htot, hgain, add_zero]
 
 /-- **Section 2.1 State Characterization (Phase 1, `main.tex:57`)**: For $0 < n$ and
 $0 \le m \le n - 1$, after `starCallSeq n m`, vertex $0$ knows $\{0, \dots, m\}$, each vertex

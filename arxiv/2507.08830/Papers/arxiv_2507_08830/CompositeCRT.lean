@@ -79,13 +79,13 @@ This module formalizes Section 5 ("Analysis of Composite Moduli via CRT") and Ap
     `isPPosition_modMuMCompoundDigraph_iff_forall_prime_subgame`,
     `isPPosition_mum30_iff`, `example_mum30_winning_move`, `isPPosition_mum90_iff`, and
     `example_mum90_winning_move`.
-  - Appendix A.2 (`\label{mod-3-mod-5-simplified-mumbers}`, Table `\label{tab:mum15_decomp}`):
+  - Appendix A.2 ("Decomposition of MuM₁₅", Table 4):
     `mum15Decomp`, `mum15_crt_iff`, and `appendix_mum15_decomp_table`.
 -/
 
 namespace Papers.arxiv_2507_08830
 
-@[expose] public section
+public section
 
 open Function
 
@@ -93,7 +93,7 @@ open Function
 
 /-- A multiset `H` of natural numbers is a valid coprime MuM position for modulus `m` if every
 heap is at least `1` and coprime to `m`. -/
-def IsValidCoprimeMuMPos (m : ℕ) (H : Multiset ℕ) : Prop :=
+@[expose] def IsValidCoprimeMuMPos (m : ℕ) (H : Multiset ℕ) : Prop :=
   ∀ h ∈ H, 1 ≤ h ∧ Nat.Coprime h m
 
 /-- Definitional unfolding of `IsValidCoprimeMuMPos`. -/
@@ -207,7 +207,7 @@ theorem val_injective (m : ℕ) : Function.Injective (fun H : CoprimeMuMPos m �
   fun _ _ h ↦ CoprimeMuMPos.ext h
 
 /-- Restrict a valid coprime MuM position `H` for modulus `m` to any divisor `d ∣ m`. -/
-def ofDvd {m d : ℕ} (hd : d ∣ m) (H : CoprimeMuMPos m) : CoprimeMuMPos d :=
+@[expose] def ofDvd {m d : ℕ} (hd : d ∣ m) (H : CoprimeMuMPos m) : CoprimeMuMPos d :=
   ⟨H.1, fun _ hh ↦ ⟨H.2.pos hh, (H.2.coprime hh).coprime_dvd_right hd⟩⟩
 
 /-- Underlying multiset of `H.ofDvd hd`. -/
@@ -217,6 +217,7 @@ theorem ofDvd_val {m d : ℕ} (hd : d ∣ m) (H : CoprimeMuMPos m) :
 
 /-- Project a valid coprime MuM position `H` for modulus `m` to a prime-modulus `MuMPos p`
 for any prime factor `p ∣ m`. -/
+@[expose]
 def toPrimeMuMPos {m p : ℕ} [Fact p.Prime] (hp : p ∣ m) (H : CoprimeMuMPos m) : MuMPos p :=
   ⟨H.1, isValidCoprimeMuMPos_prime_iff.mp fun _ hh ↦ ⟨H.2.pos hh,
     (H.2.coprime hh).coprime_dvd_right hp⟩⟩
@@ -227,11 +228,11 @@ theorem toPrimeMuMPos_val {m p : ℕ} [Fact p.Prime] (hp : p ∣ m) (H : Coprime
     (H.toPrimeMuMPos hp).1 = H.1 := rfl
 
 /-- The product of all heap sizes in `H : CoprimeMuMPos m`, reduced modulo `m`. -/
-def prodModZMod {m : ℕ} (H : CoprimeMuMPos m) : ZMod m :=
+@[expose] def prodModZMod {m : ℕ} (H : CoprimeMuMPos m) : ZMod m :=
   (H.1.prod : ZMod m)
 
 /-- The product of all heap sizes in `H : CoprimeMuMPos m` as an element of `(ZMod m)ˣ`. -/
-def prodUnit {m : ℕ} (H : CoprimeMuMPos m) : (ZMod m)ˣ :=
+@[expose] def prodUnit {m : ℕ} (H : CoprimeMuMPos m) : (ZMod m)ˣ :=
   ZMod.unitOfCoprime H.1.prod H.2.coprime_prod
 
 /-- For any valid coprime MuM position `H`, `H.prodModZMod` is a unit in `ZMod m`. -/
@@ -266,7 +267,7 @@ theorem prodModZMod_ne_zero {m : ℕ} (hm : 1 < m) (H : CoprimeMuMPos m) :
 /-- Legal single-heap subtraction relation on multisets for composite modulus `m`: `H'` is
 obtained from `H` by choosing `h ∈ H` and `1 ≤ r < m` with `r < h` and `Nat.Coprime (h - r) m`,
 and replacing `h` with `h - r`. -/
-def ModMuMSubRel (m : ℕ) (H H' : Multiset ℕ) : Prop :=
+@[expose] def ModMuMSubRel (m : ℕ) (H H' : Multiset ℕ) : Prop :=
   ∃ h ∈ H, ∃ r : ℕ, 1 ≤ r ∧ r < m ∧ r < h ∧ Nat.Coprime (h - r) m ∧
     H' = (h - r) ::ₘ (H.erase h)
 
@@ -285,7 +286,7 @@ theorem IsValidCoprimeMuMPos.of_modMuMSubRel {m : ℕ} {H H' : Multiset ℕ}
   exact (hH.erase _).cons (by omega) hcop
 
 /-- The game digraph on `CoprimeMuMPos m` whose arcs are legal single-heap subtraction moves. -/
-def modMuMSubDigraph (m : ℕ) : Digraph (CoprimeMuMPos m) where
+@[expose] def modMuMSubDigraph (m : ℕ) : Digraph (CoprimeMuMPos m) where
   Adj H H' := ModMuMSubRel m H.1 H'.1
 
 /-- Adjacency characterization for `modMuMSubDigraph`. -/
@@ -333,7 +334,7 @@ theorem modMuMSubDigraph_isOutLocallyFinite (m : ℕ) :
 /-- A valid coprime MuM position `H` is *stranded* if `(H.1.prod : ZMod m) ≠ 1`, every heap in
 `H` is strictly smaller than `m`, and no legal subtraction move from `H` reaches a position with
 modular product `1`. -/
-def IsCoprimeStranded (m : ℕ) (H : CoprimeMuMPos m) : Prop :=
+@[expose] def IsCoprimeStranded (m : ℕ) (H : CoprimeMuMPos m) : Prop :=
   (H.1.prod : ZMod m) ≠ 1 ∧ (∀ h ∈ H.1, h < m) ∧
     (∀ H', (modMuMSubDigraph m).Adj H H' → (H'.1.prod : ZMod m) ≠ 1)
 
@@ -380,7 +381,7 @@ theorem two_le_card_of_isCoprimeStranded {m : ℕ} (hm : 1 < m) {H : CoprimeMuMP
 /-- The game digraph for general-modulus coprime MuM with compound consolidation: from a stranded
 position `H`, a player consolidates `H` to `Hc` with `Hc.1 = {H.1.prod}` and immediately performs
 a legal subtraction move from `Hc` to `H'`. -/
-def modMuMCompoundDigraph (m : ℕ) : Digraph (CoprimeMuMPos m) where
+@[expose] def modMuMCompoundDigraph (m : ℕ) : Digraph (CoprimeMuMPos m) where
   Adj H H' :=
     (modMuMSubDigraph m).Adj H H' ∨
       (IsCoprimeStranded m H ∧
@@ -595,13 +596,13 @@ theorem isPPosition_modMuMCompoundDigraph_iff {m : ℕ} (hm : 1 < m) (H : Coprim
 theorem isNPosition_modMuMCompoundDigraph_iff {m : ℕ} (hm : 1 < m) (H : CoprimeMuMPos m) :
     (modMuMCompoundDigraph m).IsNPosition (modMuMCompoundDigraph_wellFounded_flip m hm) H ↔
       (H.1.prod : ZMod m) ≠ 1 := by
-  rw [Digraph.isNPosition_iff_not_isPPosition, isPPosition_modMuMCompoundDigraph_iff hm]
+  rw [Digraph.isNPosition_iff_not_isPPosition, isPPosition_modMuMCompoundDigraph_iff hm H]
 
 /-! ### 3. Chinese Remainder Theorem state vector decomposition -/
 
 /-- The CRT decomposed state vector `V(H) = (V₁, …, V_N)` for a list of moduli `ms`, where
 `V_i = (H.prod : ZMod (ms[i]))`. -/
-def crtStateVec (ms : List ℕ) (H : Multiset ℕ) : ∀ i : Fin ms.length, ZMod (ms[i]) :=
+@[expose] def crtStateVec (ms : List ℕ) (H : Multiset ℕ) : ∀ i : Fin ms.length, ZMod (ms[i]) :=
   fun i ↦ (H.prod : ZMod (ms[i]))
 
 /-- Definitional unfolding of `crtStateVec`. -/
@@ -694,7 +695,7 @@ theorem crtStateVec_move_eq_mul_inv (ms : List ℕ) {H H' : Multiset ℕ} {h h' 
 
 /-- The canonical list of maximal prime-power factors `p ^ m.factorization p` over the distinct
 prime divisors `p` of `m`. -/
-def primePowerFactors (m : ℕ) : List ℕ :=
+@[expose] def primePowerFactors (m : ℕ) : List ℕ :=
   m.primeFactorsList.dedup.map fun p ↦ p ^ m.factorization p
 
 /-- Definitional unfolding of `primePowerFactors`. -/
@@ -1012,7 +1013,7 @@ theorem example_mum90_winning_move :
 
 /-- The CRT state decomposition of a heap multiset `H` for `m = 15 = 3 * 5` into
 `ZMod 3 × ZMod 5`. -/
-def mum15Decomp (H : Multiset ℕ) : ZMod 3 × ZMod 5 :=
+@[expose] def mum15Decomp (H : Multiset ℕ) : ZMod 3 × ZMod 5 :=
   ((H.prod : ZMod 3), (H.prod : ZMod 5))
 
 /-- Definitional unfolding of `mum15Decomp`. -/
@@ -1132,6 +1133,12 @@ theorem appendix_mum15_decomp_table :
   · intro H h₁ h₂ h₃ hh₁ hh₂ hh₃ h12 h23 hH
     rw [mum15_crt_iff H, hH]
     exact mum15_triple_losing_iff hh₁ hh₂ hh₃ h12 h23
+
+attribute [nolint defsWithUnderscore]
+  IsValidCoprimeMuMPos CoprimeMuMPos.val instInhabitedCoprimeMuMPos CoprimeMuMPos.ofDvd
+  CoprimeMuMPos.toPrimeMuMPos CoprimeMuMPos.prodModZMod CoprimeMuMPos.prodUnit ModMuMSubRel
+  modMuMSubDigraph IsCoprimeStranded modMuMCompoundDigraph crtStateVec primePowerFactors
+  mum15Decomp
 
 end
 

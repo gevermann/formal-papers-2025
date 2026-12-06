@@ -10,10 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.CStarAlgebra.Excision
 public import PaperLib.Analysis.CStarAlgebra.PureState
 public import TauCeti.Analysis.CStarAlgebra.Module.Self
 
+import PaperLib.Analysis.CStarAlgebra.Excision
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
 
@@ -55,19 +55,19 @@ Tanaka (`arXiv:2511.15086`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2511.15086`):
-  - Section 1 (`\label{dfBJ}`, Definitions 1.1–1.3): `BirkhoffJamesOrthogonal`,
+  - Section 1 (Definitions 1.1–1.3): `BirkhoffJamesOrthogonal`,
     `StrongBirkhoffJamesOrthogonal`, `QuasiStrongBirkhoffJamesOrthogonal`,
     `strongBirkhoffJamesOrthogonal_imp_quasiStrong`,
     `quasiStrongBirkhoffJamesOrthogonal_imp_birkhoffJames`,
     `strongBirkhoffJamesOrthogonal_imp_birkhoffJames`.
-  - Section 2 (`\label{Sec-np}`): `cstarInner`, `IsFullCStarModule`,
+  - Section 2: `cstarInner`, `IsFullCStarModule`,
     `isFullCStarModule_self`.
-  - Section 3 (`\label{algebra-to-module}` helper equivalences):
+  - Section 3 (helper equivalences for Proposition 3.2):
     `birkhoffJamesOrthogonal_iff_cstarInner`,
     `quasiStrongBirkhoffJamesOrthogonal_iff_cstarInner`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MulOpposite Set Topology Unitization
 open scoped ComplexOrder CStarAlgebra InnerProductSpace
@@ -82,7 +82,7 @@ variable (𝕜 : Type*) {X : Type*} [NormedField 𝕜] [NormedAddCommGroup X] [N
 
 /-- **Birkhoff–James orthogonality**: in a normed space `X` over `𝕜`, `x` is Birkhoff–James
 orthogonal to `y` if `‖x‖ ≤ ‖x + c • y‖` for every `c : 𝕜`. -/
-def BirkhoffJamesOrthogonal (x y : X) : Prop :=
+@[expose, nolint defsWithUnderscore] def BirkhoffJamesOrthogonal (x y : X) : Prop :=
   ∀ c : 𝕜, ‖x‖ ≤ ‖x + c • y‖
 
 /-- Definitional unfolding of `BirkhoffJamesOrthogonal`. -/
@@ -132,7 +132,7 @@ variable (A : Type*) {M : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A]
 
 /-- The `A`-valued inner product `⟨x, y⟩_A` of a right Hilbert `A`-module `M` represented via
 `CStarModule Aᵐᵒᵖ M`. -/
-def cstarInner (x y : M) : A :=
+@[expose, nolint defsWithUnderscore] def cstarInner (x y : M) : A :=
   unop (inner Aᵐᵒᵖ x y)
 
 /-- Definitional unfolding of `cstarInner`. -/
@@ -215,6 +215,7 @@ variable (A : Type*) {M : Type*} [NormedAddCommGroup M] [NormedSpace ℂ M] [SMu
 
 /-- **Strong Birkhoff–James orthogonality**: in a right Hilbert `A`-module `M`, `x` is strongly
 Birkhoff–James orthogonal to `y` if `x ⊥_BJ (y · a)` for every `a : A`. -/
+@[expose, nolint defsWithUnderscore]
 def StrongBirkhoffJamesOrthogonal (x y : M) : Prop :=
   ∀ a : A, BirkhoffJamesOrthogonal ℂ x (op a • y)
 
@@ -239,6 +240,7 @@ variable (A : Type*) {M : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A]
 quasi-strongly Birkhoff–James orthogonal to `y` if there exists a pure state
 `ρ ∈ extremePoints ℝ (TauCeti.stateSpace A)` such that `ρ ⟨x, x⟩_A = ‖x‖ ^ 2` and
 `ρ ⟨x, y⟩_A = 0`. -/
+@[expose, nolint defsWithUnderscore]
 def QuasiStrongBirkhoffJamesOrthogonal (x y : M) : Prop :=
   ∃ ρ ∈ extremePoints ℝ (TauCeti.stateSpace A),
     ρ (cstarInner A x x) = ((‖x‖ ^ 2 : ℝ) : ℂ) ∧ ρ (cstarInner A x y) = 0
@@ -259,7 +261,7 @@ theorem quasiStrongBirkhoffJamesOrthogonal_iff {x y : M} :
 variable (M) in
 /-- A right Hilbert `A`-module `M` is **full** if the complex linear span of all inner products
 `⟨x, y⟩_A` (`x, y ∈ M`) is norm-dense in `A`. -/
-def IsFullCStarModule : Prop :=
+@[expose, nolint defsWithUnderscore] def IsFullCStarModule : Prop :=
   (Submodule.span ℂ (Set.range fun p : M × M ↦ cstarInner A p.1 p.2)).topologicalClosure = ⊤
 
 /-- Definitional unfolding of `IsFullCStarModule`. -/
@@ -274,17 +276,17 @@ theorem isFullCStarModule_self [StarOrderedRing A] : IsFullCStarModule A A :=
 
 variable (M) in
 /-- Equivalence of strong and quasi-strong Birkhoff–James orthogonality on `M`. -/
-def BJEquivStrongQuasiStrong : Prop :=
+@[expose, nolint defsWithUnderscore] def BJEquivStrongQuasiStrong : Prop :=
   ∀ x y : M, StrongBirkhoffJamesOrthogonal A x y ↔ QuasiStrongBirkhoffJamesOrthogonal A x y
 
 variable (M) in
 /-- Equivalence of quasi-strong and ordinary Birkhoff–James orthogonality on `M`. -/
-def BJEquivQuasiStrong : Prop :=
+@[expose, nolint defsWithUnderscore] def BJEquivQuasiStrong : Prop :=
   ∀ x y : M, QuasiStrongBirkhoffJamesOrthogonal A x y ↔ BirkhoffJamesOrthogonal ℂ x y
 
 variable (M) in
 /-- Equivalence of strong and ordinary Birkhoff–James orthogonality on `M`. -/
-def BJEquivStrong : Prop :=
+@[expose, nolint defsWithUnderscore] def BJEquivStrong : Prop :=
   ∀ x y : M, StrongBirkhoffJamesOrthogonal A x y ↔ BirkhoffJamesOrthogonal ℂ x y
 
 end QuasiAndFullDef
@@ -631,12 +633,18 @@ theorem strongBirkhoffJamesOrthogonal_imp_quasiStrong [Nontrivial A] {x y : M}
     · rw [TauCeti.pullbackFunctional_apply]; exact hφ₁_xy
 
 /-- Strong Birkhoff–James orthogonality implies ordinary Birkhoff–James orthogonality in every
-right Hilbert `A`-module over a nontrivial $C^*$-algebra `A`. -/
-theorem strongBirkhoffJamesOrthogonal_imp_birkhoffJames [Nontrivial A] {x y : M}
+right Hilbert `A`-module over a $C^*$-algebra `A`. -/
+theorem strongBirkhoffJamesOrthogonal_imp_birkhoffJames {x y : M}
     (h : StrongBirkhoffJamesOrthogonal A x y) :
-    BirkhoffJamesOrthogonal ℂ x y :=
-  quasiStrongBirkhoffJamesOrthogonal_imp_birkhoffJames
-    (strongBirkhoffJamesOrthogonal_imp_quasiStrong h)
+    BirkhoffJamesOrthogonal ℂ x y := by
+  rcases subsingleton_or_nontrivial A with hsub | _
+  · have hx0 : x = 0 := by
+      rw [← norm_eq_zero, ← sq_eq_zero_iff, ← norm_cstarInner_self A x,
+        Subsingleton.elim (cstarInner A x x) 0, norm_zero]
+    rw [hx0]
+    exact birkhoffJamesOrthogonal_zero_left ℂ y
+  · exact quasiStrongBirkhoffJamesOrthogonal_imp_birkhoffJames
+      (strongBirkhoffJamesOrthogonal_imp_quasiStrong h)
 
 end Hierarchy
 

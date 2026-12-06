@@ -53,11 +53,11 @@ base-field factor builders (`linearFactorOverBase`, `quadConjFactorOverBase`,
 ## Source correspondence
 
 * `MDS_symbol-pair_codes.tex` (`arXiv:2503.20137v1`):
-  * Section 1, `\label{singleton_type_bound}`: `IsNonlinearBSymbolMDS`, `singleton_type_bound_card`,
+  * Section 1, Eq. (1) (lines `192–195`): `IsNonlinearBSymbolMDS`, `singleton_type_bound_card`,
     `singleton_type_bound_finrank`.
-  * Section 2.1, `\label{lem::Chen2017}`:
+  * Section 2.1, Lemmas 1–3 (lines `300–310`):
     `exists_constacyclic_primitiveRoot`, `lem_bch_bound`, `lem_ht_bound`, `lem_chen2017`.
-  * Section 2.2, `\label{Lem:Decomposition}`: `exists_rootsOfUnity_tuple`, `lem_decomposition`,
+  * Section 2.2, Lemma 4 (lines `351–354`): `exists_rootsOfUnity_tuple`, `lem_decomposition`,
     `lem_decomposition_two`.
 
 ## Formalization Notes
@@ -90,7 +90,6 @@ theorem isNonlinearBSymbolMDS_def (b : ℕ) {n : ℕ} {α : Type*} [Fintype α] 
   rfl
 
 /-- Characterization of `IsNonlinearBSymbolMDS`. -/
-@[simp]
 theorem isNonlinearBSymbolMDS_iff (b : ℕ) {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
     (C : Set (Fin n → α)) :
     IsNonlinearBSymbolMDS b C ↔

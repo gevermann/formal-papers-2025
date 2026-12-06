@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Order.UpperLower.DesignProblem
 public import PaperLib.Order.UpperLower.UpperSetSigma
-public import Papers.arxiv_2504_02766.Background
 
 /-!
 # Distributional Framework for Uncertainty in Co-Design (`arXiv:2504.02766v1`, Section 3.1)
@@ -27,13 +27,13 @@ in Appendix (`chapters/appendix.tex:7-21`) of
   unconditional measurability of `trace` on `upperSet`, unconditional measurability of binary
   `series`, `parallel`, `⊔`, and `⊓` with respect to `upperSet (DP₁ × DP₂)`, and
   product-$\sigma$-algebra measurability (`upperSet DP₁ ⊗ upperSet DP₂`) under
-  product-$\sigma$-algebra coincidence (in particular whenever the underlying posets or
-  design-problem spaces are countable/finite).
+  product-$\sigma$-algebra coincidence (in particular whenever the design-problem spaces themselves
+  are countable, e.g., when the underlying posets are finite).
 - **Lifting composition operations to distributions**:
-  unconditional `distDPTrace` and joint-distribution operations `distDPJoint*` on
+  unconditional `distDPTrace` and joint-distribution pushforward `distDPJointBinary` on
   `PosetDist (DP₁ × DP₂)`, and independent-product operations `distDPSeries`, `distDPParallel`,
-  `distDPUnion`, `distDPInter` under product-$\sigma$-algebra coincidence (with automatic
-  countable/finite specializations).
+  `distDPUnion`, `distDPInter` under product-$\sigma$-algebra coincidence (together with
+  countable design-problem / finite-poset specializations `*Countable`).
 
 ## Main declarations
 
@@ -61,35 +61,37 @@ in Appendix (`chapters/appendix.tex:7-21`) of
 
 Compiled source `chapters/uncertain_dp.tex` and
 `chapters/appendix.tex` (`arXiv:2504.02766v1`):
-- Definition (`\label{def:prob-dist-poset}`, `uncertain_dp.tex:22-25`): `PosetDist`.
-- Lemma (`\label{lem:inclusion-to-dist}`, `uncertain_dp.tex:29-39`, `appendix.tex:7-9`):
+- Definition 14 (`uncertain_dp.tex:22-25`): `PosetDist`.
+- Lemma 2 (`uncertain_dp.tex:29-39`, `appendix.tex:7-9`):
   `posetDiracInclusion`, `posetDiracInclusion_apply`, `posetDiracInclusion_injective`,
   `distPushforward`, `distPushforward_apply`, `distPushforward_dirac`, `distPushforward_comp`.
-- Lemma (`\label{lem:measurable-dp-connections}`, `uncertain_dp.tex:47-49`, `appendix.tex:11-16`):
+- Lemma 3 (`uncertain_dp.tex:47-49`, `appendix.tex:11-16`):
   `dp_trace_measurable`, `dp_series_measurable_upperSetProd`,
   `dp_parallel_measurable_upperSetProd`, `dp_union_measurable_upperSetProd`,
   `dp_inter_measurable_upperSetProd`, `dp_series_measurable_prod`, `dp_parallel_measurable_prod`,
-  `dp_union_measurable_prod`, `dp_inter_measurable_prod`, and countable/finite specializations.
-- Proposition (`\label{cor:dp-connections-uncertain}`, `uncertain_dp.tex:51-61`,
+  `dp_union_measurable_prod`, `dp_inter_measurable_prod`, and countable-DP specializations.
+- Proposition 4 (`uncertain_dp.tex:51-61`,
   `appendix.tex:18-21`): `distDPTrace`, `distDPJointBinary`, `distDPProdBinary`, `distDPSeries`,
-  `distDPParallel`, `distDPUnion`, `distDPInter`, and Dirac compatibility lemmas.
+  `distDPParallel`, `distDPUnion`, `distDPInter`, countable-DP specializations, and Dirac
+  compatibility lemmas.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02766
 
 open MeasureTheory MeasurableSpace Order ProbabilityTheory Set
 
 /-- Probability distributions on a poset `P` equipped with its upper-set $\sigma$-algebra
-`upperSet P` (`\label{def:prob-dist-poset}`, `uncertain_dp.tex:22-25`). -/
+`upperSet P` (Definition 14, `uncertain_dp.tex:22-25`). -/
 abbrev PosetDist (P : Type*) [PartialOrder P] :=
   @ProbabilityMeasure P (upperSet P)
 
 section InclusionAndPushforward
 
-/-- Canonical Dirac embedding `P ↪ PosetDist P` (`\label{lem:inclusion-to-dist}`,
+/-- Canonical Dirac embedding `P ↪ PosetDist P` (Lemma 2,
 `uncertain_dp.tex:30-37`). -/
+@[expose]
 noncomputable def posetDiracInclusion (P : Type*) [PartialOrder P] : P ↪ PosetDist P where
   toFun := upperSetDirac
   inj' := upperSetDirac_injective P
@@ -122,7 +124,8 @@ theorem posetDiracInclusion_injective (P : Type*) [PartialOrder P] :
   (posetDiracInclusion P).injective
 
 /-- Functorial pushforward `D(f) : PosetDist P → PosetDist Q` along an upper-set measurable
-map `f : P → Q` (`\label{lem:inclusion-to-dist}`, `uncertain_dp.tex:38-39`). -/
+map `f : P → Q` (Lemma 2, `uncertain_dp.tex:38-39`). -/
+@[expose]
 noncomputable def distPushforward {P Q : Type*} [PartialOrder P] [PartialOrder Q]
     (f : P → Q) (hf : @Measurable P Q (upperSet P) (upperSet Q) f) :
     PosetDist P → PosetDist Q :=
@@ -166,11 +169,11 @@ variable {F R P Q P₁ Q₁ P₂ Q₂ : Type*}
   [PartialOrder P₁] [PartialOrder Q₁] [PartialOrder P₂] [PartialOrder Q₂]
 
 /-- Finite posets induce finite (hence countable) spaces of design problems. -/
-instance instFiniteDesignProblem [Finite F] [Finite R] : Finite (DesignProblem F R) :=
+scoped instance instFiniteDesignProblem [Finite F] [Finite R] : Finite (DesignProblem F R) :=
   Finite.of_injective (fun dp : DesignProblem F R ↦ (dp : Set (F × R))) SetLike.coe_injective
 
 /-- Feedback/trace is unconditionally measurable with respect to `upperSet`
-(`\label{lem:measurable-dp-connections}`, `uncertain_dp.tex:47-49`, `appendix.tex:14-16`). -/
+(Lemma 3, `uncertain_dp.tex:47-49`, `appendix.tex:14-16`). -/
 theorem dp_trace_measurable :
     @Measurable (DesignProblem (P × R) (Q × R)) (DesignProblem P Q)
       (upperSet _) (upperSet _) DesignProblem.trace :=
@@ -178,7 +181,7 @@ theorem dp_trace_measurable :
     DesignProblem.trace_mono h
 
 /-- Series composition is measurable with respect to `upperSet` on the product poset
-`DesignProblem P Q × DesignProblem Q R` (`\label{lem:measurable-dp-connections}`,
+`DesignProblem P Q × DesignProblem Q R` (Lemma 3,
 `appendix.tex:15-16`). -/
 theorem dp_series_measurable_upperSetProd :
     @Measurable (DesignProblem P Q × DesignProblem Q R) (DesignProblem P R)
@@ -187,7 +190,7 @@ theorem dp_series_measurable_upperSetProd :
     p.1.series p.2) fun _ _ h ↦ DesignProblem.series_mono h.1 h.2
 
 /-- Parallel composition is measurable with respect to `upperSet` on the product poset
-(`\label{lem:measurable-dp-connections}`, `appendix.tex:15-16`). -/
+(Lemma 3, `appendix.tex:15-16`). -/
 theorem dp_parallel_measurable_upperSetProd :
     @Measurable (DesignProblem P₁ Q₁ × DesignProblem P₂ Q₂)
       (DesignProblem (P₁ × P₂) (Q₁ × Q₂))
@@ -196,7 +199,7 @@ theorem dp_parallel_measurable_upperSetProd :
     p.1.parallel p.2) fun _ _ h ↦ DesignProblem.parallel_mono h.1 h.2
 
 /-- Binary union (`⊔`) is measurable with respect to `upperSet` on the product poset
-(`\label{lem:measurable-dp-connections}`, `appendix.tex:15-16`). -/
+(Lemma 3, `appendix.tex:15-16`). -/
 theorem dp_union_measurable_upperSetProd :
     @Measurable (DesignProblem F R × DesignProblem F R) (DesignProblem F R)
       (upperSet _) (upperSet _) (fun p ↦ p.1 ⊔ p.2) :=
@@ -204,7 +207,7 @@ theorem dp_union_measurable_upperSetProd :
     fun _ _ h ↦ sup_le_sup h.1 h.2
 
 /-- Binary intersection (`⊓`) is measurable with respect to `upperSet` on the product poset
-(`\label{lem:measurable-dp-connections}`, `appendix.tex:15-16`). -/
+(Lemma 3, `appendix.tex:15-16`). -/
 theorem dp_inter_measurable_upperSetProd :
     @Measurable (DesignProblem F R × DesignProblem F R) (DesignProblem F R)
       (upperSet _) (upperSet _) (fun p ↦ p.1 ⊓ p.2) :=
@@ -308,7 +311,8 @@ variable {F R P Q P₁ Q₁ P₂ Q₂ : Type*}
   [PartialOrder P₁] [PartialOrder Q₁] [PartialOrder P₂] [PartialOrder Q₂]
 
 /-- Unconditional lifted feedback/trace on distributions of design problems
-(`\label{cor:dp-connections-uncertain}`, `uncertain_dp.tex:56`). -/
+(Proposition 4, `uncertain_dp.tex:56`). -/
+@[expose]
 noncomputable def distDPTrace (μ : PosetDist (DesignProblem (P × R) (Q × R))) :
     PosetDist (DesignProblem P Q) :=
   distPushforward DesignProblem.trace dp_trace_measurable μ
@@ -332,6 +336,7 @@ theorem distDPTrace_dirac (dp : DesignProblem (P × R) (Q × R)) :
 
 /-- Unconditional lifting of an upper-set measurable binary operation to joint distributions on
 `upperSet (DP₁ × DP₂)`. -/
+@[expose]
 noncomputable def distDPJointBinary
     {DP₁ DP₂ DP₃ : Type*} [PartialOrder DP₁] [PartialOrder DP₂] [PartialOrder DP₃]
     (op : DP₁ × DP₂ → DP₃)
@@ -353,7 +358,8 @@ theorem distDPJointBinary_apply
 
 /-- Lifting a product-measurable binary operation `op : DP₁ × DP₂ → DP₃` to independent
 distributions `μ` and `ν` via their product measure `μ × ν`
-(`\label{cor:dp-connections-uncertain}`, `uncertain_dp.tex:55`). -/
+(Proposition 4, `uncertain_dp.tex:55`). -/
+@[expose]
 noncomputable def distDPProdBinary
     {DP₁ DP₂ DP₃ : Type*} [PartialOrder DP₁] [PartialOrder DP₂] [PartialOrder DP₃]
     (op : DP₁ × DP₂ → DP₃)
@@ -413,7 +419,8 @@ theorem distDPProdBinary_dirac
   rfl
 
 /-- Lifted series composition on independent distributions of design problems under product
-$\sigma$-algebra coincidence (`\label{cor:dp-connections-uncertain}`, `uncertain_dp.tex:55`). -/
+$\sigma$-algebra coincidence (Proposition 4, `uncertain_dp.tex:55`). -/
+@[expose]
 noncomputable def distDPSeries
     (hprod : upperSet (DesignProblem P Q × DesignProblem Q R) =
       @Prod.instMeasurableSpace _ _
@@ -439,7 +446,8 @@ theorem distDPSeries_apply
     (dp_series_measurable_prod hprod) μ ν hY
 
 /-- Lifted parallel composition on independent distributions of design problems under product
-$\sigma$-algebra coincidence (`\label{cor:dp-connections-uncertain}`, `uncertain_dp.tex:55`). -/
+$\sigma$-algebra coincidence (Proposition 4, `uncertain_dp.tex:55`). -/
+@[expose]
 noncomputable def distDPParallel
     (hprod : upperSet (DesignProblem P₁ Q₁ × DesignProblem P₂ Q₂) =
       @Prod.instMeasurableSpace _ _
@@ -465,7 +473,8 @@ theorem distDPParallel_apply
     (dp_parallel_measurable_prod hprod) μ ν hY
 
 /-- Lifted union (`⊔`) on independent distributions of design problems under product
-$\sigma$-algebra coincidence (`\label{cor:dp-connections-uncertain}`, `uncertain_dp.tex:55`). -/
+$\sigma$-algebra coincidence (Proposition 4, `uncertain_dp.tex:55`). -/
+@[expose]
 noncomputable def distDPUnion
     (hprod : upperSet (DesignProblem F R × DesignProblem F R) =
       @Prod.instMeasurableSpace _ _
@@ -490,7 +499,8 @@ theorem distDPUnion_apply
   distDPProdBinary_apply (fun p ↦ p.1 ⊔ p.2) (dp_union_measurable_prod hprod) μ ν hY
 
 /-- Lifted intersection (`⊓`) on independent distributions of design problems under product
-$\sigma$-algebra coincidence (`\label{cor:dp-connections-uncertain}`, `uncertain_dp.tex:55`). -/
+$\sigma$-algebra coincidence (Proposition 4, `uncertain_dp.tex:55`). -/
+@[expose]
 noncomputable def distDPInter
     (hprod : upperSet (DesignProblem F R × DesignProblem F R) =
       @Prod.instMeasurableSpace _ _
@@ -513,6 +523,119 @@ theorem distDPInter_apply
         (ν : @Measure (DesignProblem F R) (upperSet _)))
         { p : DesignProblem F R × DesignProblem F R | p.1 ⊓ p.2 ∈ Y } :=
   distDPProdBinary_apply (fun p ↦ p.1 ⊓ p.2) (dp_inter_measurable_prod hprod) μ ν hY
+
+/-- Countable-DP specialization of `distDPSeries`. -/
+@[expose]
+noncomputable def distDPSeriesCountable
+    [Countable (DesignProblem P Q)] [Countable (DesignProblem Q R)]
+    (μ : PosetDist (DesignProblem P Q)) (ν : PosetDist (DesignProblem Q R)) :
+    PosetDist (DesignProblem P R) :=
+  distDPSeries (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν
+
+theorem distDPSeriesCountable_def
+    [Countable (DesignProblem P Q)] [Countable (DesignProblem Q R)]
+    (μ : PosetDist (DesignProblem P Q)) (ν : PosetDist (DesignProblem Q R)) :
+    distDPSeriesCountable μ ν =
+      distDPSeries (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν :=
+  rfl
+
+@[simp]
+theorem distDPSeriesCountable_apply
+    [Countable (DesignProblem P Q)] [Countable (DesignProblem Q R)]
+    (μ : PosetDist (DesignProblem P Q)) (ν : PosetDist (DesignProblem Q R))
+    {Y : Set (DesignProblem P R)} (hY : MeasurableSet[upperSet _] Y) :
+    ((distDPSeriesCountable μ ν : @Measure (DesignProblem P R) (upperSet _)) Y) =
+      (@Measure.prod (DesignProblem P Q) (DesignProblem Q R)
+        (upperSet _) (upperSet _)
+        (μ : @Measure (DesignProblem P Q) (upperSet _))
+        (ν : @Measure (DesignProblem Q R) (upperSet _)))
+        { p : DesignProblem P Q × DesignProblem Q R | p.1.series p.2 ∈ Y } :=
+  distDPSeries_apply (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν hY
+
+/-- Countable-DP specialization of `distDPParallel`. -/
+@[expose]
+noncomputable def distDPParallelCountable
+    [Countable (DesignProblem P₁ Q₁)] [Countable (DesignProblem P₂ Q₂)]
+    (μ : PosetDist (DesignProblem P₁ Q₁)) (ν : PosetDist (DesignProblem P₂ Q₂)) :
+    PosetDist (DesignProblem (P₁ × P₂) (Q₁ × Q₂)) :=
+  distDPParallel (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν
+
+theorem distDPParallelCountable_def
+    [Countable (DesignProblem P₁ Q₁)] [Countable (DesignProblem P₂ Q₂)]
+    (μ : PosetDist (DesignProblem P₁ Q₁)) (ν : PosetDist (DesignProblem P₂ Q₂)) :
+    distDPParallelCountable μ ν =
+      distDPParallel (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν :=
+  rfl
+
+@[simp]
+theorem distDPParallelCountable_apply
+    [Countable (DesignProblem P₁ Q₁)] [Countable (DesignProblem P₂ Q₂)]
+    (μ : PosetDist (DesignProblem P₁ Q₁)) (ν : PosetDist (DesignProblem P₂ Q₂))
+    {Y : Set (DesignProblem (P₁ × P₂) (Q₁ × Q₂))} (hY : MeasurableSet[upperSet _] Y) :
+    ((distDPParallelCountable μ ν :
+        @Measure (DesignProblem (P₁ × P₂) (Q₁ × Q₂)) (upperSet _)) Y) =
+      (@Measure.prod (DesignProblem P₁ Q₁) (DesignProblem P₂ Q₂)
+        (upperSet _) (upperSet _)
+        (μ : @Measure (DesignProblem P₁ Q₁) (upperSet _))
+        (ν : @Measure (DesignProblem P₂ Q₂) (upperSet _)))
+        { p : DesignProblem P₁ Q₁ × DesignProblem P₂ Q₂ | p.1.parallel p.2 ∈ Y } :=
+  distDPParallel_apply (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν hY
+
+/-- Countable-DP specialization of `distDPUnion`. -/
+@[expose]
+noncomputable def distDPUnionCountable
+    [Countable (DesignProblem F R)]
+    (μ ν : PosetDist (DesignProblem F R)) :
+    PosetDist (DesignProblem F R) :=
+  distDPUnion (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν
+
+theorem distDPUnionCountable_def
+    [Countable (DesignProblem F R)]
+    (μ ν : PosetDist (DesignProblem F R)) :
+    distDPUnionCountable μ ν =
+      distDPUnion (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν :=
+  rfl
+
+@[simp]
+theorem distDPUnionCountable_apply
+    [Countable (DesignProblem F R)]
+    (μ ν : PosetDist (DesignProblem F R))
+    {Y : Set (DesignProblem F R)} (hY : MeasurableSet[upperSet _] Y) :
+    ((distDPUnionCountable μ ν : @Measure (DesignProblem F R) (upperSet _)) Y) =
+      (@Measure.prod (DesignProblem F R) (DesignProblem F R)
+        (upperSet _) (upperSet _)
+        (μ : @Measure (DesignProblem F R) (upperSet _))
+        (ν : @Measure (DesignProblem F R) (upperSet _)))
+        { p : DesignProblem F R × DesignProblem F R | p.1 ⊔ p.2 ∈ Y } :=
+  distDPUnion_apply (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν hY
+
+/-- Countable-DP specialization of `distDPInter`. -/
+@[expose]
+noncomputable def distDPInterCountable
+    [Countable (DesignProblem F R)]
+    (μ ν : PosetDist (DesignProblem F R)) :
+    PosetDist (DesignProblem F R) :=
+  distDPInter (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν
+
+theorem distDPInterCountable_def
+    [Countable (DesignProblem F R)]
+    (μ ν : PosetDist (DesignProblem F R)) :
+    distDPInterCountable μ ν =
+      distDPInter (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν :=
+  rfl
+
+@[simp]
+theorem distDPInterCountable_apply
+    [Countable (DesignProblem F R)]
+    (μ ν : PosetDist (DesignProblem F R))
+    {Y : Set (DesignProblem F R)} (hY : MeasurableSet[upperSet _] Y) :
+    ((distDPInterCountable μ ν : @Measure (DesignProblem F R) (upperSet _)) Y) =
+      (@Measure.prod (DesignProblem F R) (DesignProblem F R)
+        (upperSet _) (upperSet _)
+        (μ : @Measure (DesignProblem F R) (upperSet _))
+        (ν : @Measure (DesignProblem F R) (upperSet _)))
+        { p : DesignProblem F R × DesignProblem F R | p.1 ⊓ p.2 ∈ Y } :=
+  distDPInter_apply (upperSet_prod_eq_prod_upperSet_of_countable _ _) μ ν hY
 
 end DistributionalLifting
 

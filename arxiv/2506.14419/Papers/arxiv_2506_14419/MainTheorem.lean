@@ -11,9 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2506_14419.Defs
-public import Papers.arxiv_2506_14419.OddCase
-public import Papers.arxiv_2506_14419.EvenCase
-public import Papers.arxiv_2506_14419.SmallEigenvalues
+
+import Papers.arxiv_2506_14419.OddCase
+import Papers.arxiv_2506_14419.EvenCase
+import Papers.arxiv_2506_14419.SmallEigenvalues
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -25,58 +26,58 @@ import TauCeti.Combinatorics.Enumerative.Partition.Conjugate
 Unconditional formalization of Theorems 1.1–1.4, Conjecture 1.1, Theorem 3.3, and Lemma 4.1 of
 Ku and Xu (`arXiv:2506.14419v1`) under standard Lean axioms:
 
-1. **Prior linear and quadratic segments**: `theorem_EK` (`\label{EK}`, $[-n, n]$ for $n \ge 31$)
-   and `theorem_Kra` (`\label{Kra}`, $[-y, -x] \cup [x, y]$ for $n \ge 48$).
-2. **Quadratic segment around zero**: `exists_partition_x`, `theorem_x` (`\label{x}`, $n \ge 27$),
-   and the small-$n$ extension `exists_partition_xx`, `theorem_xx` (`\label{xx}`, $n \ge 15$)
+1. **Prior linear and quadratic segments**: `theorem_EK` (Theorem 1.1, $[-n, n]$ for $n \ge 31$)
+   and `theorem_Kra` (Theorem 1.2, $[-y, -x] \cup [x, y]$ for $n \ge 48$).
+2. **Quadratic segment around zero**: `exists_partition_x`, `theorem_x` (Theorem 1.4, $n \ge 27$),
+   and the small-$n$ extension `exists_partition_xx`, `theorem_xx` (Theorem 3.3, $n \ge 15$)
    covering $\bigl[-\binom{\lfloor (n - 15) / 3 \rfloor}{2},
    \binom{\lfloor (n - 15) / 3 \rfloor}{2}\bigr]$ with first-row and first-column bounds
    $\le \lfloor (n - 1) / 2 \rfloor$.
 3. **Row-dropping / row-prepending identity and resolution of Kravchuk's conjecture**: `lemma_l`,
-   `lemma_l_prepend` (`\label{l}`), the gap-bridging interval theorem `section4_middle_segment` on
+   `lemma_l_prepend` (Lemma 4.1), the gap-bridging interval theorem `section4_middle_segment` on
    $\bigl[\binom{\lfloor (n - 15) / 3 \rfloor}{2}, \binom{\lfloor n / 3 \rfloor}{2}\bigr]$ for
-   $n \ge 76$, the main theorem `theorem_c` (`\label{c}`) and its direct `SimpleGraph` form
+   $n \ge 76$, the main theorem `theorem_c` (Theorem 1.3) and its direct `SimpleGraph` form
    `mem_spectrumMultiset_transpositionGraph_conjecture`, and `conjecture_kravchuk` (Conjecture 1.1).
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.14419».theorem_EK`
-- `Papers.«arxiv-2506.14419».theorem_Kra`
-- `Papers.«arxiv-2506.14419».exists_partition_x`, `Papers.«arxiv-2506.14419».theorem_x`
-- `Papers.«arxiv-2506.14419».exists_partition_xx`, `Papers.«arxiv-2506.14419».theorem_xx`
-- `Papers.«arxiv-2506.14419».lemma_l`, `Papers.«arxiv-2506.14419».lemma_l_prepend`
-- `Papers.«arxiv-2506.14419».section4_middle_segment`
-- `Papers.«arxiv-2506.14419».theorem_c`,
-  `Papers.«arxiv-2506.14419».mem_spectrumMultiset_transpositionGraph_conjecture`,
-  `Papers.«arxiv-2506.14419».conjecture_kravchuk`
+- `Papers.arxiv_2506_14419.theorem_EK`
+- `Papers.arxiv_2506_14419.theorem_Kra`
+- `Papers.arxiv_2506_14419.exists_partition_x`, `Papers.arxiv_2506_14419.theorem_x`
+- `Papers.arxiv_2506_14419.exists_partition_xx`, `Papers.arxiv_2506_14419.theorem_xx`
+- `Papers.arxiv_2506_14419.lemma_l`, `Papers.arxiv_2506_14419.lemma_l_prepend`
+- `Papers.arxiv_2506_14419.section4_middle_segment`
+- `Papers.arxiv_2506_14419.theorem_c`,
+  `Papers.arxiv_2506_14419.mem_spectrumMultiset_transpositionGraph_conjecture`,
+  `Papers.arxiv_2506_14419.conjecture_kravchuk`
 
 ## Source correspondence
 
 Corresponds to `transposition_eigenvalue_V3.tex`
 (`arXiv:2506.14419v1`, Sections 1, 3, and 4):
-- Theorem `\label{EK}` (lines 110–112): `theorem_EK`.
-- Theorem `\label{Kra}` (lines 116–118): `theorem_Kra`.
+- Theorem 1.1 (`EK`, lines 110–112): `theorem_EK`.
+- Theorem 1.2 (`Kra`, lines 116–118): `theorem_Kra`.
 - Conjecture 1.1 (lines 122–126): `conjecture_kravchuk`.
-- Theorem `\label{c}` (lines 130–134, 762–777): `theorem_c`,
+- Theorem 1.3 (`c`, lines 130–134, 762–777): `theorem_c`,
   `mem_spectrumMultiset_transpositionGraph_conjecture`.
-- Theorem `\label{x}` (lines 137–139, 196–207): `exists_partition_x`, `theorem_x`.
-- Theorem `\label{xx}` (lines 744–746): `exists_partition_xx`, `theorem_xx`.
-- Lemma `\label{l}` (lines 754–759): `lemma_l`, `lemma_l_prepend`.
+- Theorem 1.4 (`x`, lines 137–139, 196–207): `exists_partition_x`, `theorem_x`.
+- Theorem 3.3 (`xx`, lines 744–746): `exists_partition_xx`, `theorem_xx`.
+- Lemma 4.1 (`l`, lines 754–759): `lemma_l`, `lemma_l_prepend`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_14419
 
 /-! ### 1. Theorems 1.1 and 1.2 (Linear and Upper Quadratic Segments) -/
 
-/-- **Theorem `\label{EK}`** (Kravchuk): for $n \ge 31$, every integer in $[-n, n]$ is an
+/-- **Theorem 1.1** (Kravchuk): for $n \ge 31$, every integer in $[-n, n]$ is an
 eigenvalue of $\mathrm{Cay}(S_n, T_n)$. -/
 theorem theorem_EK {n : ℕ} (hn : 31 ≤ n) {k : ℤ} (hk1 : -(n : ℤ) ≤ k) (hk2 : k ≤ (n : ℤ)) :
     isEigenvalue n k :=
   SimpleGraph.mem_spectrumMultiset_transpositionGraph_of_abs_le (by omega) hk1 hk2
 
-/-- **Theorem `\label{Kra}`** (Kravchuk): for $n \ge 48$, every integer in $[-y, -x]$ and $[x, y]$
+/-- **Theorem 1.2** (Kravchuk): for $n \ge 48$, every integer in $[-y, -x]$ and $[x, y]$
 is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$, where
 $x = \binom{\lceil n / 3 \rceil + 1}{2} - 2(\lfloor 2n / 3 \rfloor - 1)$ and
 $y = \binom{\lfloor (2n + 1) / 3 \rfloor}{2}$. -/
@@ -89,7 +90,7 @@ theorem theorem_Kra {n : ℕ} (hn : 48 ≤ n) {k : ℤ}
     isEigenvalue n k :=
   SimpleGraph.mem_spectrumMultiset_transpositionGraph_kravchuk hn hk
 
-/-! ### 2. Theorems 1.4 (`\label{x}`) and 3.3 (`\label{xx}`) -/
+/-! ### 2. Theorems 1.4 (`x`) and 3.3 (`xx`) -/
 
 private theorem two_mul_choose_two_main (m : ℕ) :
     2 * (m.choose 2 : ℤ) = (m : ℤ) * ((m : ℤ) - 1) := by
@@ -135,7 +136,7 @@ private theorem exists_partition_conjugate_bounded {n M : ℕ} {k : ℤ}
   · rw [YoungDiagram.ofPartition_conjugate, YoungDiagram.colLen_transpose]
     exact hrow
 
-/-- Bounded-partition witness for **Theorem `\label{x}`**: for $n \ge 27$ and every integer
+/-- Bounded-partition witness for **Theorem 1.4** (`x`): for $n \ge 27$ and every integer
 $k \in \bigl[-\binom{\lfloor (n - 15) / 3 \rfloor}{2},
 \binom{\lfloor (n - 15) / 3 \rfloor}{2}\bigr]$, there exists $\lambda \vdash n$ with
 $\rho_\lambda = k$ whose first row and first column both have length at most
@@ -164,7 +165,7 @@ theorem exists_partition_x {n : ℕ} (hn : 27 ≤ n) {k : ℤ}
     · exact exists_partition_x2 hn ha1 ha2 heven hca1 hca2
     · exact exists_partition_x1 (by omega) ha1 ha2 hodd hca1 hca2
 
-/-- **Theorem `\label{x}`**: for $n \ge 27$, every integer in
+/-- **Theorem 1.4** (`x`): for $n \ge 27$, every integer in
 $\bigl[-\binom{\lfloor (n - 15) / 3 \rfloor}{2}, \binom{\lfloor (n - 15) / 3 \rfloor}{2}\bigr]$
 is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$. -/
 theorem theorem_x {n : ℕ} (hn : 27 ≤ n) {k : ℤ}
@@ -173,7 +174,7 @@ theorem theorem_x {n : ℕ} (hn : 27 ≤ n) {k : ℤ}
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_x hn hk1 hk2
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-- Bounded-partition witness for **Theorem `\label{xx}`**: for $n \ge 15$ and every integer
+/-- Bounded-partition witness for **Theorem 3.3** (`xx`): for $n \ge 15$ and every integer
 $k \in \bigl[-\binom{\lfloor (n - 15) / 3 \rfloor}{2},
 \binom{\lfloor (n - 15) / 3 \rfloor}{2}\bigr]$, there exists $\lambda \vdash n$ with
 $\rho_\lambda = k$ and first-row and first-column lengths at most $\lfloor (n - 1) / 2 \rfloor$. -/
@@ -200,7 +201,7 @@ theorem exists_partition_xx {n : ℕ} (hn : 15 ≤ n) {k : ℤ}
     · exact exists_partition_two_of_ge_fifteen hn
     · exact exists_partition_three_of_ge_fifteen hn
 
-/-- **Theorem `\label{xx}`**: for $n \ge 15$, every integer in
+/-- **Theorem 3.3** (`xx`): for $n \ge 15$, every integer in
 $\bigl[-\binom{\lfloor (n - 15) / 3 \rfloor}{2}, \binom{\lfloor (n - 15) / 3 \rfloor}{2}\bigr]$
 is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$. -/
 theorem theorem_xx {n : ℕ} (hn : 15 ≤ n) {k : ℤ}
@@ -209,9 +210,9 @@ theorem theorem_xx {n : ℕ} (hn : 15 ≤ n) {k : ℤ}
   obtain ⟨lam, hlam, _, _⟩ := exists_partition_xx hn hk1 hk2
   exact isEigenvalue_of_partition_eq lam hlam
 
-/-! ### 3. Section 4: Row-Shifting Lemma (`\label{l}`) and Main Conjecture Theorem (`\label{c}`) -/
+/-! ### 3. Section 4: Row-Shifting Lemma (Lemma 4.1) and Main Conjecture Theorem (Theorem 1.3) -/
 
-/-- **Lemma `\label{l}`** (Kravchuk): for every partition $\lambda = (\lambda_1, \dots, \lambda_k)
+/-- **Lemma 4.1** (Kravchuk): for every partition $\lambda = (\lambda_1, \dots, \lambda_k)
 \vdash n$ ($n \ge 1$), setting $\lambda_1 = Y(\lambda).\mathrm{rowLen}\ 0$, the tail partition
 $\lambda' = (\lambda_2, \dots, \lambda_k) \vdash n - \lambda_1$ satisfies
 $\rho_\lambda = \rho_{\lambda'} + \binom{\lambda_1}{2} - (n - \lambda_1)$. -/
@@ -223,7 +224,7 @@ theorem lemma_l {n : ℕ} (hn : 1 ≤ n) (lam : n.Partition) :
           lam.totalContent = lam'.totalContent + (l₁.choose 2 : ℤ) - ((n - l₁ : ℕ) : ℤ) :=
   Nat.Partition.exists_tail_row_totalContent hn lam
 
-/-- Prepending form of **Lemma `\label{l}`**: if $\lambda' \vdash m$ has first row at most
+/-- Prepending form of **Lemma 4.1**: if $\lambda' \vdash m$ has first row at most
 $\lambda_1$ with $\lambda_1 \ge 1$ and $\lambda_1 + m = n$, then there exists $\lambda \vdash n$
 with $\rho_\lambda = \rho_{\lambda'} + \binom{\lambda_1}{2} - m$. -/
 theorem lemma_l_prepend {n m l₁ : ℕ} (hl₁ : 1 ≤ l₁) (hadd : l₁ + m = n) (lam' : m.Partition)
@@ -381,7 +382,7 @@ theorem section4_middle_segment {n : ℕ} (hn : 76 ≤ n) {k : ℤ}
   refine isEigenvalue_of_partition_eq lam ?_
   linarith
 
-/-- **Theorem `\label{c}` (Main Theorem)**: for $n \ge 76$, all integers in the interval
+/-- **Theorem 1.3** (`c`, Main Theorem): for $n \ge 76$, all integers in the interval
 $\bigl[-\binom{\lfloor (2n + 1) / 3 \rfloor}{2}, \binom{\lfloor (2n + 1) / 3 \rfloor}{2}\bigr]$
 are eigenvalues of $\mathrm{Cay}(S_n, T_n)$. -/
 theorem theorem_c {n : ℕ} (hn : 76 ≤ n) {k : ℤ}
@@ -397,7 +398,7 @@ theorem theorem_c {n : ℕ} (hn : 76 ≤ n) {k : ℤ}
     · exact SimpleGraph.mem_spectrumMultiset_transpositionGraph_upper_band (by omega)
         (Or.inr ⟨by omega, hc_hi⟩)
 
-/-- Direct canonical-carrier statement of **Theorem `\label{c}`** on
+/-- Direct canonical-carrier statement of **Theorem 1.3** on
 `(SimpleGraph.transpositionGraph n).spectrumMultiset` (`SimpleGraph (Equiv.Perm (Fin n))`). -/
 theorem mem_spectrumMultiset_transpositionGraph_conjecture {n : ℕ} (hn : 76 ≤ n) {k : ℤ}
     (hk1 : -(((2 * n + 1) / 3).choose 2 : ℤ) ≤ k)

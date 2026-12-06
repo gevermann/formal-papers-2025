@@ -47,13 +47,13 @@ Karmakar and Mandal (`arXiv:2510.08745v1`).
   non-vacuity witness on the benchmark parameter set.
 
 ## Source correspondence
-- `\label{eq_expansion}`: `pertSeries`, `pertSeries_def`, `pertSeries_apply`.
-- `\label{largeda2}`–`\label{largeda4}`: `fluidOp`, `fluidOp_pertSeries`.
-- `\label{largeda5}`–`\label{largeda7}`: `porousOp`, `porousOp0`, `porousOp1`, `porousOp2`,
+- Eq. (24): `pertSeries`, `pertSeries_def`, `pertSeries_apply`.
+- Eqs. (25)–(27): `fluidOp`, `fluidOp_pertSeries`.
+- Eqs. (28)–(30): `porousOp`, `porousOp0`, `porousOp1`, `porousOp2`,
   `porous_algebraic_expansion`, `porousOp_pertSeries`.
-- `\label{largeda8}`–`\label{largeda13}`: `largeDaFluid0`, `largeDaPorous0`, `largeDaFluid1`,
+- Eqs. (31)–(37): `largeDaFluid0`, `largeDaPorous0`, `largeDaFluid1`,
   `largeDaPorous1`, `largeDaFluid2`, `largeDaPorous2` and their ODE verification theorems.
-- Boundary/interface conditions `\label{nondim4}`–`\label{nondim6}`:
+- Boundary/interface conditions Eqs. (21)–(23):
   `existsUnique_order0_constants`, `existsUnique_order1_constants`,
   `existsUnique_order2_constants`, `existsUnique_largeDa_constants`,
   `largeDa_pertSeries_boundary_conditions`.
@@ -65,7 +65,7 @@ jump condition; the large-Darcy perturbation hierarchy uses the corrected
 coefficient `b`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff
 
@@ -74,6 +74,7 @@ namespace Papers.arxiv_2510_08745
 /-! ### Perturbation Ansatz and Differential Operator Hierarchy -/
 
 /-- Three-term regular perturbation ansatz `u₀(y) + ε u₁(y) + ε ^ 2 u₂(y)`. -/
+@[expose]
 def pertSeries (u₀ u₁ u₂ : ℝ → ℝ) (ε y : ℝ) : ℝ :=
   u₀ y + ε * u₁ y + ε ^ 2 * u₂ y
 
@@ -89,28 +90,34 @@ theorem pertSeries_apply (u₀ u₁ u₂ : ℝ → ℝ) (ε y : ℝ) :
 
 /-- Nonlinear Brinkman-Forchheimer-Darcy differential operator
 `1 + M u''(y) - ε ^ 2 a u(y) - F b ε u(y) ^ 2` in the anisotropic porous layer. -/
+@[expose]
 noncomputable def porousOp (M F a b ε : ℝ) (u : ℝ → ℝ) (y : ℝ) : ℝ :=
   1 + M * deriv (deriv u) y - ε ^ 2 * a * u y - F * b * ε * u y ^ 2
 
 /-- Leading-order (`O(1)`) porous differential operator `M u₀''(y) + 1`. -/
+@[expose]
 noncomputable def porousOp0 (M : ℝ) (u₀ : ℝ → ℝ) (y : ℝ) : ℝ :=
   M * deriv (deriv u₀) y + 1
 
 /-- First-order (`O(ε)`) porous differential operator `M u₁''(y) - F b u₀(y) ^ 2`. -/
+@[expose]
 noncomputable def porousOp1 (M F b : ℝ) (u₀ u₁ : ℝ → ℝ) (y : ℝ) : ℝ :=
   M * deriv (deriv u₁) y - F * b * u₀ y ^ 2
 
 /-- Second-order (`O(ε ^ 2)`) porous differential operator
 `M u₂''(y) - a u₀(y) - 2 F b u₀(y) u₁(y)`. -/
+@[expose]
 noncomputable def porousOp2 (M F a b : ℝ) (u₀ u₁ u₂ : ℝ → ℝ) (y : ℝ) : ℝ :=
   M * deriv (deriv u₂) y - a * u₀ y - 2 * F * b * u₀ y * u₁ y
 
 /-- Exact `O(ε ^ 3)` remainder coefficient in the nonlinear porous operator expansion. -/
+@[expose]
 def porousOpRem (F a b ε : ℝ) (u₀ u₁ u₂ : ℝ → ℝ) (y : ℝ) : ℝ :=
   -a * u₁ y - F * b * (u₁ y ^ 2 + 2 * u₀ y * u₂ y) -
     ε * (a * u₂ y + 2 * F * b * u₁ y * u₂ y) - ε ^ 2 * F * b * u₂ y ^ 2
 
 /-- Variable-viscosity fluid differential operator `d/dy ((1 + f (y - λ)) du/dy)`. -/
+@[expose]
 noncomputable def fluidOp (f lam : ℝ) (u : ℝ → ℝ) (y : ℝ) : ℝ :=
   deriv (fun t ↦ (1 + f * (t - lam)) * deriv u t) y
 
@@ -241,6 +248,7 @@ private lemma contDiff_poly10 (c₀ c₁ c₂ c₃ c₄ c₅ c₆ c₇ c₈ c₉
 
 /-- Leading-order (`O(1)`) fluid velocity solution
 `-Q y / f + ln(1 + f (y - λ)) (-Q λ / f + D₁₀ / f + Q / f ^ 2) + D₂₀`. -/
+@[expose]
 noncomputable def largeDaFluid0 (Q f lam D₁₀ D₂₀ y : ℝ) : ℝ :=
   -Q * y / f + Real.log (1 + f * (y - lam)) * (-Q * lam / f + D₁₀ / f + Q / f ^ 2) + D₂₀
 
@@ -294,6 +302,7 @@ theorem fluidOp_largeDaFluid0 {Q f lam D₁₀ D₂₀ y : ℝ}
   ring
 
 /-- Leading-order (`O(1)`) porous velocity solution `-y ^ 2 / (2 M) + C₁₀ y + C₂₀`. -/
+@[expose]
 noncomputable def largeDaPorous0 (M C₁₀ C₂₀ y : ℝ) : ℝ :=
   -y ^ 2 / (2 * M) + C₁₀ * y + C₂₀
 
@@ -331,6 +340,7 @@ theorem porousOp0_largeDaPorous0 {M C₁₀ C₂₀ y : ℝ} (hM : M ≠ 0) :
 
 /-- First-order (`O(ε)`) fluid velocity solution
 `D₁₁ ln(y - (f λ - 1) / f) + D₂₁`. -/
+@[expose]
 noncomputable def largeDaFluid1 (f lam D₁₁ D₂₁ y : ℝ) : ℝ :=
   D₁₁ * Real.log (y - (f * lam - 1) / f) + D₂₁
 
@@ -403,6 +413,7 @@ theorem fluidOp_largeDaFluid1 {f lam D₁₁ D₂₁ y : ℝ}
   fluidOp_largeDaFluid1_of_ne hf hy.ne'
 
 /-- First-order (`O(ε)`) porous velocity solution. -/
+@[expose]
 noncomputable def largeDaPorous1 (M F b C₁₀ C₂₀ C₁₁ C₂₁ y : ℝ) : ℝ :=
   1 / (4 * M ^ 3) * (F * b * (y ^ 6 / 30 - C₁₀ * M / 5 * y ^ 5 +
     (20 * C₁₀ ^ 2 * M ^ 2 - 20 * C₂₀ * M) / 60 * y ^ 4 +
@@ -460,6 +471,7 @@ theorem porousOp1_largeDaPorous1 {M F b C₁₀ C₂₀ C₁₁ C₂₁ y : ℝ}
 
 /-- Second-order (`O(ε ^ 2)`) fluid velocity solution
 `D₁₂ ln(y - (f λ - 1) / f) + D₂₂`. -/
+@[expose]
 noncomputable def largeDaFluid2 (f lam D₁₂ D₂₂ y : ℝ) : ℝ :=
   D₁₂ * Real.log (y - (f * lam - 1) / f) + D₂₂
 
@@ -493,6 +505,7 @@ theorem fluidOp_largeDaFluid2 {f lam D₁₂ D₂₂ y : ℝ}
   fluidOp_largeDaFluid1 hf hy
 
 /-- Second-order (`O(ε ^ 2)`) porous velocity solution. -/
+@[expose]
 noncomputable def largeDaPorous2 (M F a b C₁₀ C₂₀ C₁₁ C₂₁ C₁₂ C₂₂ y : ℝ) : ℝ :=
   -F ^ 2 * b ^ 2 * y ^ 10 / (10800 * M ^ 5) + C₁₀ * F ^ 2 * b ^ 2 * y ^ 9 / (1080 * M ^ 4) +
   C₂₀ * F ^ 2 * b ^ 2 * y ^ 8 / (560 * M ^ 4) -
@@ -577,6 +590,7 @@ theorem porousOp2_largeDaPorous2 {M F a b C₁₀ C₂₀ C₁₁ C₂₁ C₁�
 
 /-- Closed-form leading-order constants `(C₁₀, C₂₀, D₁₀, D₂₀)` determined by the `O(1)`
 boundary and interface conditions. -/
+@[expose]
 noncomputable def order0Constants (Q f lam M U : ℝ) : ℝ × ℝ × ℝ × ℝ :=
   let L := Real.log (1 + f * (1 - lam))
   let denom := lam + M * L / f
@@ -589,6 +603,7 @@ noncomputable def order0Constants (Q f lam M U : ℝ) : ℝ × ℝ × ℝ × ℝ
 /-- Closed-form higher-order constants `(C₁k, C₂k, D₁k, D₂k)` (`k = 1, 2`) determined by the
 homogeneous wall/upper-plate conditions, interface value `P_λ`, derivative `P'_λ`, and stress-jump
 source term `J`. -/
+@[expose]
 noncomputable def higherOrderConstants (f lam M P_lam P'_lam J : ℝ) : ℝ × ℝ × ℝ × ℝ :=
   let L := Real.log (1 + f * (1 - lam))
   let denom := lam + M * L / f
@@ -600,6 +615,7 @@ noncomputable def higherOrderConstants (f lam M P_lam P'_lam J : ℝ) : ℝ × �
 
 /-- Closed-form first-order constants `(C₁₁, C₂₁, D₁₁, D₂₁)` determined by the `O(ε)` boundary
 and interface conditions. -/
+@[expose]
 noncomputable def order1Constants (f lam M β b F C₁₀ C₂₀ : ℝ) : ℝ × ℝ × ℝ × ℝ :=
   let P₁ := largeDaPorous1 M F b C₁₀ C₂₀ 0 0 lam
   let P₁' := deriv (largeDaPorous1 M F b C₁₀ C₂₀ 0 0) lam
@@ -608,6 +624,7 @@ noncomputable def order1Constants (f lam M β b F C₁₀ C₂₀ : ℝ) : ℝ �
 
 /-- Closed-form second-order constants `(C₁₂, C₂₂, D₁₂, D₂₂)` determined by the `O(ε ^ 2)`
 boundary and interface conditions. -/
+@[expose]
 noncomputable def order2Constants (f lam M β a b F C₁₀ C₂₀ C₁₁ C₂₁ : ℝ) : ℝ × ℝ × ℝ × ℝ :=
   let P₂ := largeDaPorous2 M F a b C₁₀ C₂₀ C₁₁ C₂₁ 0 0 lam
   let P₂' := deriv (largeDaPorous2 M F a b C₁₀ C₂₀ C₁₁ C₂₁ 0 0) lam
@@ -823,6 +840,7 @@ theorem existsUnique_order2_constants {f lam M β a b F C₁₀ C₂₀ C₁₁ 
 
 /-- Expanded leading-order (`O(1)`) wall and Ochoa-Tapia interface conditions for
 `(C₁₀, C₂₀, D₁₀, D₂₀)`. -/
+@[expose]
 noncomputable def order0BoundaryConds (Q f lam M U C₁₀ C₂₀ D₁₀ D₂₀ : ℝ) : Prop :=
   largeDaPorous0 M C₁₀ C₂₀ 0 = 0 ∧
   largeDaFluid0 Q f lam D₁₀ D₂₀ lam = largeDaPorous0 M C₁₀ C₂₀ lam ∧
@@ -832,6 +850,7 @@ noncomputable def order0BoundaryConds (Q f lam M U C₁₀ C₂₀ D₁₀ D₂�
 
 /-- Expanded first-order (`O(ε)`) wall and Ochoa-Tapia interface conditions for
 `(C₁₁, C₂₁, D₁₁, D₂₁)`. -/
+@[expose]
 noncomputable def order1BoundaryConds (f lam M β b F C₁₀ C₂₀ C₁₁ C₂₁ D₁₁ D₂₁ : ℝ) : Prop :=
   largeDaPorous1 M F b C₁₀ C₂₀ C₁₁ C₂₁ 0 = 0 ∧
   largeDaFluid1 f lam D₁₁ D₂₁ lam =
@@ -843,6 +862,7 @@ noncomputable def order1BoundaryConds (f lam M β b F C₁₀ C₂₀ C₁₁ C�
 
 /-- Expanded second-order (`O(ε ^ 2)`) wall and Ochoa-Tapia interface conditions for
 `(C₁₂, C₂₂, D₁₂, D₂₂)`. -/
+@[expose]
 noncomputable def order2BoundaryConds
     (f lam M β a b F C₁₀ C₂₀ C₁₁ C₂₁ C₁₂ C₂₂ D₁₂ D₂₂ : ℝ) : Prop :=
   largeDaPorous2 M F a b C₁₀ C₂₀ C₁₁ C₂₁ C₁₂ C₂₂ 0 = 0 ∧
@@ -1066,5 +1086,11 @@ theorem fig2b_nonvacuity_witness :
       porousOp_pertSeries_uniform_bound hM⟩, ?_⟩
   rintro x hx
   exact huniq x ⟨hx.1, hx.2.1, hx.2.2.1⟩
+
+attribute [nolint defsWithUnderscore]
+  pertSeries porousOp porousOp0 porousOp1 porousOp2 porousOpRem fluidOp largeDaFluid0
+  largeDaPorous0 largeDaFluid1 largeDaPorous1 largeDaFluid2 largeDaPorous2 order0Constants
+  higherOrderConstants order1Constants order2Constants order0BoundaryConds order1BoundaryConds
+  order2BoundaryConds
 
 end Papers.arxiv_2510_08745

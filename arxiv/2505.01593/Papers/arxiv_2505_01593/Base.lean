@@ -49,31 +49,32 @@ deduction trees for atomic proofs and refutations with discharged assumptions, a
 ## Source correspondence
 
 - `sn-article.tex` §2.1 ("Basic definitions"):
-  - `def:bilateralbase`: `AtomicPremise`, `AtomicRule`, `Base`.
-  - `def:proofrulesrefutrulesandaxioms`: `AtomicRule.IsProofRule`, `AtomicRule.IsRefutRule`,
+  - Definition 10 (`sn-article.tex:1119`): `AtomicPremise`, `AtomicRule`, `Base`.
+  - Definition 11 (`sn-article.tex:1167`): `AtomicRule.IsProofRule`, `AtomicRule.IsRefutRule`,
     `AtomicRule.IsAxiom`.
-  - `def:exts2`: extension ordering `B ⊆ C` on `Base At`.
-  - `def:deducatomicproofs`, `def:deducatomicrefs`, atomic proofs and atomic refutations:
-    `AtomicTree`, `AtomicTree.IsDeductionIn`, `AtomicDerives`.
-  - Running example (`sn-article.tex` lines 1201–1316): `exampleBase`, `exampleBase_derives_neg_r`,
+  - Definition 12 (`sn-article.tex:1176`): extension ordering `B ⊆ C` on `Base At`.
+  - Definitions 13–16 (`sn-article.tex:1184–1196`): `AtomicTree`, `AtomicTree.IsDeductionIn`,
+    `AtomicDerives`.
+  - Running example (`sn-article.tex:1201–1316`): `exampleBase`, `exampleBase_derives_neg_r`,
     `exampleBase_derives_pos_s`.
-- `sn-article.tex` §2.4 ("Semantic harmony"):
-  - `def:dualrules`: `AtomicPremise.dual`, `AtomicRule.dual`.
-  - `def:dualdeductions`: `AtomicTree.dual`.
-  - `def:dualbases`: `Base.dual`.
-  - `prop:dualsdeductionsaredeductions`: `AtomicTree.dual_concl`, `AtomicTree.dual_conclSign`,
+- `sn-article.tex` §2.6 ("Semantic harmony"):
+  - Definition 22 (`sn-article.tex:2692`): `AtomicPremise.dual`, `AtomicRule.dual`.
+  - Definition 23 (`sn-article.tex:2794`): `AtomicTree.dual`.
+  - Definition 24 (`sn-article.tex:2813`): `Base.dual`.
+  - Proposition 5 (`sn-article.tex:2822`): `AtomicTree.dual_concl`, `AtomicTree.dual_conclSign`,
     `AtomicTree.isDeductionIn_dual_iff`.
-  - `lemma:fundamentalatomicdualitylemma`: `AtomicTree.dual_proofAssumps`,
+  - Lemma 8 (`sn-article.tex:2841`): `AtomicTree.dual_proofAssumps`,
     `AtomicTree.dual_refutAssumps`, `AtomicDerives.dual_iff`.
-  - `remark`: `AtomicRule.dual_dual`, `AtomicTree.dual_dual`, `Base.dual_dual`.
-  - `lemma:baseinversion`: `Base.dual_subset_iff`.
+  - Proposition 6 (`sn-article.tex:2923`): `AtomicRule.dual_dual`, `AtomicTree.dual_dual`,
+    `Base.dual_dual`.
+  - Lemma 10 (`sn-article.tex:3001`): `Base.dual_subset_iff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01593
 
@@ -130,7 +131,7 @@ private lemma exists_mem_zip_of_forall₂ {α β : Type*} {P : α → β → Pro
 
 /-! ### Atomic Rule Premises -/
 
-/-- Premise of a bilateral atomic rule (`def:bilateralbase`), carrying the premise atom, its
+/-- Premise of a bilateral atomic rule (Definition 10), carrying the premise atom, its
 required assertoric polarity (`pos` = single line, `neg` = double line), and the sets of
 discharged atomic proof and refutation assumptions. -/
 @[ext]
@@ -149,24 +150,24 @@ namespace AtomicPremise
 
 variable {At : Type u}
 
-/-- Dual of an atomic premise (`def:dualrules`), preserving the atom, flipping the polarity sign,
+/-- Dual of an atomic premise (Definition 22), preserving the atom, flipping the polarity sign,
 and swapping discharged proof and refutation assumption sets. -/
 def dual (P : AtomicPremise At) : AtomicPremise At :=
   ⟨P.atom, P.sign.dual, P.refutDischarged, P.proofDischarged⟩
 
 /-- Definitional unfolding of `AtomicPremise.dual`. -/
 lemma dual_def (P : AtomicPremise At) :
-    P.dual = ⟨P.atom, P.sign.dual, P.refutDischarged, P.proofDischarged⟩ := rfl
+    P.dual = ⟨P.atom, P.sign.dual, P.refutDischarged, P.proofDischarged⟩ := by rfl
 /-- Premise duality preserves `atom`. -/
-@[simp, grind =] lemma dual_atom (P : AtomicPremise At) : P.dual.atom = P.atom := rfl
+@[simp, grind =] lemma dual_atom (P : AtomicPremise At) : P.dual.atom = P.atom := by rfl
 /-- Premise duality flips `sign`. -/
-@[simp, grind =] lemma dual_sign (P : AtomicPremise At) : P.dual.sign = P.sign.dual := rfl
+@[simp, grind =] lemma dual_sign (P : AtomicPremise At) : P.dual.sign = P.sign.dual := by rfl
 /-- Premise duality replaces `proofDischarged` with `refutDischarged`. -/
 @[simp, grind =] lemma dual_proofDischarged (P : AtomicPremise At) :
-    P.dual.proofDischarged = P.refutDischarged := rfl
+    P.dual.proofDischarged = P.refutDischarged := by rfl
 /-- Premise duality replaces `refutDischarged` with `proofDischarged`. -/
 @[simp, grind =] lemma dual_refutDischarged (P : AtomicPremise At) :
-    P.dual.refutDischarged = P.proofDischarged := rfl
+    P.dual.refutDischarged = P.proofDischarged := by rfl
 
 /-- Premise duality is involutive. -/
 @[simp, grind =] theorem dual_dual (P : AtomicPremise At) : P.dual.dual = P := by
@@ -180,7 +181,7 @@ end AtomicPremise
 
 /-! ### Bilateral Atomic Rules and Bases -/
 
-/-- Bilateral atomic inference rule (`def:bilateralbase`): a finite list of `premises`, a
+/-- Bilateral atomic inference rule (Definition 10): a finite list of `premises`, a
 `conclusion` atom, and a conclusion polarity `sign` (`pos` = proof rule, `neg` = refutation
 rule). -/
 @[ext]
@@ -196,27 +197,25 @@ namespace AtomicRule
 
 variable {At : Type u}
 
-/-- An atomic rule is an atomic axiom if it has no premises (`def:bilateralbase`). -/
+/-- An atomic rule is an atomic axiom if it has no premises (Definition 10). -/
 def IsAxiom (R : AtomicRule At) : Prop := R.premises = []
 /-- Definitional unfolding of `AtomicRule.IsAxiom`. -/
-lemma isAxiom_def (R : AtomicRule At) : R.IsAxiom = (R.premises = []) := rfl
+lemma isAxiom_def (R : AtomicRule At) : R.IsAxiom = (R.premises = []) := by rfl
 /-- Characterization of `AtomicRule.IsAxiom`. -/
 @[simp, grind =] lemma isAxiom_iff {R : AtomicRule At} : R.IsAxiom ↔ R.premises = [] := Iff.rfl
 
-/-- An atomic rule is a proof rule if its conclusion polarity is `.pos`
-(`def:proofrulesrefutrulesandaxioms`). -/
+/-- An atomic rule is a proof rule if its conclusion polarity is `.pos` (Definition 11). -/
 def IsProofRule (R : AtomicRule At) : Prop := R.sign = .pos
 /-- Definitional unfolding of `AtomicRule.IsProofRule`. -/
-lemma isProofRule_def (R : AtomicRule At) : R.IsProofRule = (R.sign = .pos) := rfl
+lemma isProofRule_def (R : AtomicRule At) : R.IsProofRule = (R.sign = .pos) := by rfl
 /-- Characterization of `AtomicRule.IsProofRule`. -/
 @[simp, grind =] lemma isProofRule_iff {R : AtomicRule At} :
     R.IsProofRule ↔ R.sign = .pos := Iff.rfl
 
-/-- An atomic rule is a refutation rule if its conclusion polarity is `.neg`
-(`def:proofrulesrefutrulesandaxioms`). -/
+/-- An atomic rule is a refutation rule if its conclusion polarity is `.neg` (Definition 11). -/
 def IsRefutRule (R : AtomicRule At) : Prop := R.sign = .neg
 /-- Definitional unfolding of `AtomicRule.IsRefutRule`. -/
-lemma isRefutRule_def (R : AtomicRule At) : R.IsRefutRule = (R.sign = .neg) := rfl
+lemma isRefutRule_def (R : AtomicRule At) : R.IsRefutRule = (R.sign = .neg) := by rfl
 /-- Characterization of `AtomicRule.IsRefutRule`. -/
 @[simp, grind =] lemma isRefutRule_iff {R : AtomicRule At} :
     R.IsRefutRule ↔ R.sign = .neg := Iff.rfl
@@ -225,24 +224,24 @@ lemma isRefutRule_def (R : AtomicRule At) : R.IsRefutRule = (R.sign = .neg) := r
 theorem isProofRule_or_isRefutRule (R : AtomicRule At) : R.IsProofRule ∨ R.IsRefutRule := by
   cases h : R.sign <;> simp [IsProofRule, IsRefutRule, h]
 
-/-- Dual of an atomic rule (`def:dualrules`), dualizing every premise, preserving the
+/-- Dual of an atomic rule (Definition 22), dualizing every premise, preserving the
 conclusion atom, and flipping the conclusion polarity. -/
 def dual (R : AtomicRule At) : AtomicRule At :=
   ⟨R.premises.map AtomicPremise.dual, R.conclusion, R.sign.dual⟩
 
 /-- Definitional unfolding of `AtomicRule.dual`. -/
 lemma dual_def (R : AtomicRule At) :
-    R.dual = ⟨R.premises.map AtomicPremise.dual, R.conclusion, R.sign.dual⟩ := rfl
+    R.dual = ⟨R.premises.map AtomicPremise.dual, R.conclusion, R.sign.dual⟩ := by rfl
 /-- Dualizing a rule maps `AtomicPremise.dual` over its premises. -/
 @[simp, grind =] lemma dual_premises (R : AtomicRule At) :
-    R.dual.premises = R.premises.map AtomicPremise.dual := rfl
+    R.dual.premises = R.premises.map AtomicPremise.dual := by rfl
 /-- Rule duality preserves `conclusion`. -/
 @[simp, grind =] lemma dual_conclusion (R : AtomicRule At) :
-    R.dual.conclusion = R.conclusion := rfl
+    R.dual.conclusion = R.conclusion := by rfl
 /-- Rule duality flips `sign`. -/
-@[simp, grind =] lemma dual_sign (R : AtomicRule At) : R.dual.sign = R.sign.dual := rfl
+@[simp, grind =] lemma dual_sign (R : AtomicRule At) : R.dual.sign = R.sign.dual := by rfl
 
-/-- Rule duality is involutive (`remark`). -/
+/-- Rule duality is involutive (Proposition 6). -/
 @[simp, grind =] theorem dual_dual (R : AtomicRule At) : R.dual.dual = R := by
   apply AtomicRule.ext
   · simp [List.map_map, Function.comp_def]
@@ -255,7 +254,7 @@ lemma dual_def (R : AtomicRule At) :
 
 /-- Dual of an axiom is an axiom. -/
 lemma isAxiom_dual (R : AtomicRule At) : R.dual.IsAxiom ↔ R.IsAxiom := by
-  simp [IsAxiom]
+  rw [isAxiom_iff, isAxiom_iff, dual_premises, List.map_eq_nil_iff]
 /-- Dual of a rule is a proof rule iff the original rule is a refutation rule. -/
 lemma isProofRule_dual (R : AtomicRule At) :
     R.dual.IsProofRule ↔ R.IsRefutRule := by
@@ -267,19 +266,19 @@ lemma isRefutRule_dual (R : AtomicRule At) :
 
 end AtomicRule
 
-/-- A bilateral atomic base (`def:bilateralbase`): a set of bilateral atomic rules. Base
-extension (`def:exts2`) is set inclusion `B ⊆ C`. -/
+/-- A bilateral atomic base (Definition 10): a set of bilateral atomic rules. Base
+extension (Definition 12) is set inclusion `B ⊆ C`. -/
 abbrev Base (At : Type u) : Type u := Set (AtomicRule At)
 
 namespace Base
 
 variable {At : Type u}
 
-/-- Dual of a bilateral base (`def:dualbases`): image of `B` under `AtomicRule.dual`. -/
+/-- Dual of a bilateral base (Definition 24): image of `B` under `AtomicRule.dual`. -/
 def dual (B : Base At) : Base At := AtomicRule.dual '' B
 
 /-- Definitional unfolding of `Base.dual`. -/
-lemma dual_def (B : Base At) : B.dual = AtomicRule.dual '' B := rfl
+lemma dual_def (B : Base At) : B.dual = AtomicRule.dual '' B := by rfl
 
 /-- A rule belongs to `B.dual` iff its dual belongs to `B`. -/
 @[simp, grind =] lemma mem_dual_iff {B : Base At} {R : AtomicRule At} :
@@ -288,7 +287,7 @@ lemma dual_def (B : Base At) : B.dual = AtomicRule.dual '' B := rfl
   rintro ⟨S, hS, rfl⟩
   simpa using hS
 
-/-- Base duality is involutive (`remark`). -/
+/-- Base duality is involutive (Proposition 6). -/
 @[simp, grind =] theorem dual_dual (B : Base At) : B.dual.dual = B := by
   ext R; simp
 
@@ -303,7 +302,7 @@ theorem dual_mono {B C : Base At} (h : B ⊆ C) : B.dual ⊆ C.dual := Set.image
 @[simp, grind =] theorem dual_subset_dual {B C : Base At} : B.dual ⊆ C.dual ↔ B ⊆ C :=
   ⟨fun h ↦ by simpa using dual_mono h, dual_mono⟩
 
-/-- Base inversion (`lemma:baseinversion`): `B.dual ⊆ C ↔ B ⊆ C.dual`. -/
+/-- Base inversion (Lemma 10): `B.dual ⊆ C ↔ B ⊆ C.dual`. -/
 theorem dual_subset_iff {B C : Base At} : B.dual ⊆ C ↔ B ⊆ C.dual :=
   ⟨fun h ↦ by simpa using dual_mono h, fun h ↦ by simpa using dual_mono h⟩
 
@@ -323,9 +322,8 @@ end Base
 
 /-! ### Atomic Natural Deduction Trees -/
 
-/-- Natural deduction derivation trees for bilateral atomic bases (`def:deducatomicproofs`,
-`def:deducatomicrefs`), constructed from open proof/refutation assumptions and rule
-applications. -/
+/-- Natural deduction derivation trees for bilateral atomic bases (Definitions 13–14), constructed
+from open proof/refutation assumptions and rule applications. -/
 inductive AtomicTree (At : Type u) : Type u where
   /-- Single occurrence of an atomic proof assumption `p ; \emptyset`. -/
   | assumePos (p : At) : AtomicTree At
@@ -368,12 +366,12 @@ lemma concl_def (t : AtomicTree At) :
       | assumePos p => p | assumeNeg p => p | rule R _ => R.conclusion := by
   cases t <;> rfl
 /-- Conclusion of `assumePos p` is `p`. -/
-@[simp, grind =] lemma concl_assumePos (p : At) : (assumePos p).concl = p := rfl
+@[simp, grind =] lemma concl_assumePos (p : At) : (assumePos p).concl = p := by rfl
 /-- Conclusion of `assumeNeg p` is `p`. -/
-@[simp, grind =] lemma concl_assumeNeg (p : At) : (assumeNeg p).concl = p := rfl
+@[simp, grind =] lemma concl_assumeNeg (p : At) : (assumeNeg p).concl = p := by rfl
 /-- Conclusion of `rule R children` is `R.conclusion`. -/
 @[simp, grind =] lemma concl_rule (R : AtomicRule At) (children : List (AtomicTree At)) :
-    (rule R children).concl = R.conclusion := rfl
+    (rule R children).concl = R.conclusion := by rfl
 
 /-- Assertoric polarity of the conclusion of an atomic derivation tree. -/
 def conclSign : AtomicTree At → Sign
@@ -388,13 +386,13 @@ lemma conclSign_def (t : AtomicTree At) :
   cases t <;> rfl
 /-- Polarity of `assumePos p` is `.pos`. -/
 @[simp, grind =] lemma conclSign_assumePos (p : At) :
-    (assumePos p).conclSign = .pos := rfl
+    (assumePos p).conclSign = .pos := by rfl
 /-- Polarity of `assumeNeg p` is `.neg`. -/
 @[simp, grind =] lemma conclSign_assumeNeg (p : At) :
-    (assumeNeg p).conclSign = .neg := rfl
+    (assumeNeg p).conclSign = .neg := by rfl
 /-- Polarity of `rule R children` is `R.sign`. -/
 @[simp, grind =] lemma conclSign_rule (R : AtomicRule At) (children : List (AtomicTree At)) :
-    (rule R children).conclSign = R.sign := rfl
+    (rule R children).conclSign = R.sign := by rfl
 
 /-- Open atomic proof assumptions remaining undischarged in a derivation tree. -/
 def proofAssumps : AtomicTree At → Set At
@@ -527,7 +525,7 @@ lemma isDeductionIn_def (B : Base At) (t : AtomicTree At) :
             R.premises children := by
   cases t <;> simp
 
-/-- Monotonicity of valid atomic deductions under base extensions (`def:exts2`). -/
+/-- Monotonicity of valid atomic deductions under base extensions (Definition 12). -/
 theorem IsDeductionIn.mono {B C : Base At} (hBC : B ⊆ C) {t : AtomicTree At}
     (ht : t.IsDeductionIn B) : t.IsDeductionIn C := by
   induction t using AtomicTree.recOn' with
@@ -536,7 +534,7 @@ theorem IsDeductionIn.mono {B C : Base At} (hBC : B ⊆ C) {t : AtomicTree At}
     rw [isDeductionIn_rule] at ht ⊢
     exact ⟨hBC ht.1, forall₂_imp_mem_right ht.2 fun _ ch hmem h ↦ ⟨ih ch hmem h.1, h.2⟩⟩
 
-/-- Dual of an atomic derivation tree (`def:dualdeductions`), swapping proof and refutation
+/-- Dual of an atomic derivation tree (Definition 23), swapping proof and refutation
 assumptions and replacing every rule application by its dual rule. -/
 def dual : AtomicTree At → AtomicTree At
   | assumePos p => assumeNeg p
@@ -561,18 +559,16 @@ lemma dual_def (t : AtomicTree At) :
       | rule R children => rule R.dual (children.map dual) := by
   cases t <;> simp
 
-/-- Dualizing a derivation tree preserves its conclusion atom
-(`prop:dualsdeductionsaredeductions`). -/
+/-- Dualizing a derivation tree preserves its conclusion atom (Proposition 5). -/
 @[simp, grind =] theorem dual_concl (t : AtomicTree At) : t.dual.concl = t.concl := by
   cases t <;> simp
 
-/-- Dualizing a derivation tree flips its conclusion polarity
-(`prop:dualsdeductionsaredeductions`). -/
+/-- Dualizing a derivation tree flips its conclusion polarity (Proposition 5). -/
 @[simp, grind =] theorem dual_conclSign (t : AtomicTree At) :
     t.dual.conclSign = t.conclSign.dual := by
   cases t <;> simp
 
-/-- Tree duality is involutive (`remark`). -/
+/-- Tree duality is involutive (Proposition 6). -/
 @[simp, grind =] theorem dual_dual (t : AtomicTree At) : t.dual.dual = t := by
   induction t using AtomicTree.recOn' with
   | assumePos _ | assumeNeg _ => simp
@@ -585,8 +581,7 @@ lemma dual_def (t : AtomicTree At) :
 @[simp, grind =] lemma dual_inj {t₁ t₂ : AtomicTree At} : t₁.dual = t₂.dual ↔ t₁ = t₂ :=
   ⟨fun h ↦ by simpa using congrArg dual h, congrArg dual⟩
 
-/-- Open proof assumptions of `t.dual` equal the open refutation assumptions of `t`
-(`lemma:fundamentalatomicdualitylemma`). -/
+/-- Open proof assumptions of `t.dual` equal the open refutation assumptions of `t` (Lemma 8). -/
 @[simp, grind =] theorem dual_proofAssumps (t : AtomicTree At) :
     t.dual.proofAssumps = t.refutAssumps := by
   induction t using AtomicTree.recOn' with
@@ -604,14 +599,12 @@ lemma dual_def (t : AtomicTree At) :
       refine ⟨(prem.dual, ch.dual), ⟨(prem, ch), hmem, rfl⟩, ?_⟩
       simpa [ih ch (List.of_mem_zip hmem).2] using ha
 
-/-- Open refutation assumptions of `t.dual` equal the open proof assumptions of `t`
-(`lemma:fundamentalatomicdualitylemma`). -/
+/-- Open refutation assumptions of `t.dual` equal the open proof assumptions of `t` (Lemma 8). -/
 @[simp, grind =] theorem dual_refutAssumps (t : AtomicTree At) :
     t.dual.refutAssumps = t.proofAssumps := by
   simpa using (dual_proofAssumps t.dual).symm
 
-/-- Dual of a deduction in `B` is a deduction in `B.dual` and conversely
-(`prop:dualsdeductionsaredeductions`). -/
+/-- Dual of a deduction in `B` is a deduction in `B.dual` and conversely (Proposition 5). -/
 @[simp, grind =] theorem isDeductionIn_dual_iff (B : Base At) (t : AtomicTree At) :
     t.dual.IsDeductionIn B.dual ↔ t.IsDeductionIn B := by
   induction t using AtomicTree.recOn' with
@@ -626,9 +619,9 @@ end AtomicTree
 
 /-! ### Bilateral Atomic Derivability -/
 
-/-- Bilateral atomic derivability $\Gamma; \Delta \vdash^s_{\mathcal{B}} p$
-(`def:deducatomicproofs`, `def:deducatomicrefs`): there exists a valid deduction tree in `B` with
-conclusion `p` and polarity `s` whose open proof and refutation assumptions lie in `Γ` and `Δ`. -/
+/-- Bilateral atomic derivability $\Gamma; \Delta \vdash^s_{\mathcal{B}} p$ (Definitions 13–14):
+there exists a valid deduction tree in `B` with conclusion `p` and polarity `s` whose open proof
+and refutation assumptions lie in `Γ` and `Δ`. -/
 def AtomicDerives {At : Type u} (B : Base At) (s : Sign) (Γ Δ : Set At) (p : At) : Prop :=
   ∃ t : AtomicTree At,
     t.IsDeductionIn B ∧ t.concl = p ∧ t.conclSign = s ∧
@@ -639,7 +632,7 @@ lemma atomicDerives_def {At : Type u} (B : Base At) (s : Sign) (Γ Δ : Set At) 
     AtomicDerives B s Γ Δ p =
       ∃ t : AtomicTree At,
         t.IsDeductionIn B ∧ t.concl = p ∧ t.conclSign = s ∧
-          t.proofAssumps ⊆ Γ ∧ t.refutAssumps ⊆ Δ := rfl
+          t.proofAssumps ⊆ Γ ∧ t.refutAssumps ⊆ Δ := by rfl
 
 /-- Characterization of `AtomicDerives`. -/
 lemma atomicDerives_iff {At : Type u} {B : Base At} {s : Sign} {Γ Δ : Set At} {p : At} :
@@ -652,7 +645,7 @@ namespace AtomicDerives
 
 variable {At : Type u}
 
-/-- Monotonicity (weakening) of atomic derivability under base extension (`def:exts2`) and
+/-- Monotonicity (weakening) of atomic derivability under base extension (Definition 12) and
 context enlargement. -/
 theorem mono {B C : Base At} {s : Sign} {Γ Γ' Δ Δ' : Set At} {p : At}
     (hBC : B ⊆ C) (hΓ : Γ ⊆ Γ') (hΔ : Δ ⊆ Δ')
@@ -828,14 +821,14 @@ theorem elim_axioms {B C : Base At} {s : Sign} {Θ Δ₀ Γ Δ : Set At} {p : At
   exact (elim_axioms_tree ht hC).mono Set.Subset.rfl
     (Set.union_subset_union_left Γ hΘ) (Set.union_subset_union_left Δ hΔ₀)
 
-/-- Fundamental atomic duality (`lemma:fundamentalatomicdualitylemma`, forward direction). -/
+/-- Fundamental atomic duality (Lemma 8, forward direction). -/
 theorem dual {B : Base At} {s : Sign} {Γ Δ : Set At} {p : At}
     (h : AtomicDerives B s Γ Δ p) : AtomicDerives B.dual s.dual Δ Γ p := by
   obtain ⟨t, ht, rfl, rfl, hΓ, hΔ⟩ := h
   exact ⟨t.dual, (AtomicTree.isDeductionIn_dual_iff B t).mpr ht,
     t.dual_concl, t.dual_conclSign, by simpa using hΔ, by simpa using hΓ⟩
 
-/-- Fundamental atomic duality (`lemma:fundamentalatomicdualitylemma`):
+/-- Fundamental atomic duality (Lemma 8):
 `AtomicDerives B s Γ Δ p ↔ AtomicDerives B.dual s.dual Δ Γ p`. -/
 theorem dual_iff {B : Base At} {s : Sign} {Γ Δ : Set At} {p : At} :
     AtomicDerives B s Γ Δ p ↔ AtomicDerives B.dual s.dual Δ Γ p :=

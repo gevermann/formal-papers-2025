@@ -22,23 +22,20 @@ Formalizes Section 2 ("Bilevel Formulation") of Dhaval Pujara and Ankur Sinha,
 *"A Review of Bilevel Optimization: Methods, Emerging Applications, and Recent Advancements"*
 (`arXiv:2511.03448v1`), under standard Lean axioms on canonical `Optimization.Bilevel` carriers:
 
-- **Definition 1 (`\label{def:bilevel}`, `eq:bilevel_start`–`eq:bilevel_end`)** and **Table 1**:
+- **Definition 1 (Eqs. (1)–(3)) and Table 1**:
   `EuclideanBilevelProgram`, lower-level feasible mapping `Ω`,
   constraint region `Φ`, reaction mapping `Ψ`, inducible region `I`, optimal value function `φ`,
   and attained minimum characterization.
-- **Definition 2 (`\label{def:mapping}`, `eq:mapping_start`–`eq:mapping_end`)**: set-valued
+- **Definition 2 (Eqs. (5)–(7))**: set-valued
   reaction-mapping reformulation, exact equivalence with Definition 1, and relation between `I`
   and the reaction graph `gph Ψ`.
-- **Optimistic Position (`eq:optimistic_position`, `eq:bilevel_opt_start`–`eq:bilevel_opt_end`)**
-  and **Theorem 1**: optimistic choice set `ψ^o`, single-valued
-  choice-function formulation under singleton/uncoupled assumptions, and existence of an
-  optimistic bilevel optimum under lower-level MFCQ on `pr₁(Φ) ×_slice Ω`.
-- **Pessimistic Position (`eq:pessimistic_position`,
-  `eq:bilevel_pessi_start`–`eq:bilevel_pessi_end`)** and **Theorem 2**: pessimistic choice set
-  `ψ^p`, single-valued choice-function
-  formulation, existence of a pessimistic bilevel optimum under uncoupled upper constraints, and
-  existence under coupled upper constraints when `Ψ(x)` is nonempty on `pr₁(Φ)` and `I^p` is
-  nonempty.
+- **Optimistic Position (Eqs. (8)–(11)) and Theorem 1**: optimistic choice set `ψ^o`,
+  single-valued choice-function formulation under singleton/uncoupled assumptions, and existence of
+  an optimistic bilevel optimum under lower-level MFCQ on `pr₁(Φ) ×_slice Ω`.
+- **Pessimistic Position (Eqs. (12)–(15)) and Theorem 2**: pessimistic choice set `ψ^p`,
+  single-valued choice-function formulation, existence of a pessimistic bilevel optimum under
+  uncoupled upper constraints, and existence under coupled upper constraints when `Ψ(x)` is
+  nonempty on `pr₁(Φ)` and `I^p` is nonempty.
 
 ## Main declarations
 
@@ -59,21 +56,20 @@ Formalizes Section 2 ("Bilevel Formulation") of Dhaval Pujara and Ankur Sinha,
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2511.03448v1`):
-- `\label{def:bilevel}` (`main.tex:166-177`, `eq:bilevel_start`, `eq:l_level`, `eq:bilevel_end`):
+- Definition 1 (`main.tex:166-177`, Eqs. (1)–(3)):
   `EuclideanBilevelProgram`, `mem_inducibleRegion_iff_bilevel_constraints`.
-- `\label{def:mapping}` (`main.tex:181-194`, `eq:mapping_start`, `eq:mapping_end`) and
-  `\label{tab:bilevel_summary}` (`main.tex:246-306`):
+- Definition 2 (`main.tex:181-194`, Eqs. (5)–(7)) and Table 1 (`main.tex:246-306`):
   `inducibleRegion_eq_constraintSet_inter_reactionGraph`,
   `inducibleRegion_eq_reactionGraph_of_no_upperCon`, `lowerValue_eq_of_mem_reactionSet`.
-- `eq:optimistic_position` and `eq:bilevel_opt_start`–`eq:bilevel_opt_end` (`main.tex:198-212`):
+- Optimistic formulation (`main.tex:198-212`, Eqs. (8)–(11)):
   `IsOptimisticChoiceFn`, `optimisticChoiceFn_unique_of_subsingleton`,
   `isOptimisticOptimum_iff_choiceFn_of_uncoupled`.
-- `\label{theo:optimistic}` (`main.tex:215-217`): `optimistic_bilevel_optimum_exists`,
+- Theorem 1 (`main.tex:215-217`): `optimistic_bilevel_optimum_exists`,
   `optimistic_bilevel_optimum_exists_of_contDiff`.
-- `eq:pessimistic_position` and `eq:bilevel_pessi_start`–`eq:bilevel_pessi_end`
-  (`main.tex:221-235`): `IsPessimisticChoiceFn`, `pessimisticChoiceFn_unique_of_subsingleton`,
+- Pessimistic formulation (`main.tex:221-235`, Eqs. (12)–(15)):
+  `IsPessimisticChoiceFn`, `pessimisticChoiceFn_unique_of_subsingleton`,
   `isPessimisticOptimum_iff_choiceFn`.
-- `\label{theo:pessimistic}` (`main.tex:238-240`):
+- Theorem 2 (`main.tex:238-240`):
   `pessimistic_bilevel_optimum_exists_of_uncoupled`,
   `pessimistic_bilevel_optimum_exists_of_coupled`.
 

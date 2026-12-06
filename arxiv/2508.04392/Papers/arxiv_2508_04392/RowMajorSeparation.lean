@@ -44,9 +44,9 @@ Lean axioms.
 
 ## Source correspondence
 
-* `\eqref{distanceajj-00}`–`\eqref{Efform-order}`: `mappedCenter_update_succ_sub`, `abscissaSeq`,
+* Eqs. (3.10)–(3.12): `mappedCenter_update_succ_sub`, `abscissaSeq`,
   `cornerSeq`, `fullCornerSeq`.
-* Lemma 3.1 (`lmm:Hypercube-Sep`, `\eqref{lmbdcondforDdim}`): `cornerSeq_strictMono`,
+* Lemma 3.1 (`lmm:Hypercube-Sep`, Eq. (3.13)): `cornerSeq_strictMono`,
   `abscissaSeq_strictMono`, `fullCornerSeq_strictMono_interior`.
 * Theorem 3.1 (`Hypercube-Sep`), Remark 3.1 (`Cond-lambda`), Section 4.1(iii):
   `cornerSeq_strictMono_star`, `abscissaSeq_strictMono_star`, `abscissaSeq_strictMono_of_relaxed`,
@@ -260,6 +260,7 @@ theorem mappedCorners_eq_of_nu_eq_gridStep {d N q : ℕ} (hN : 2 ≤ N) (hq1 : 1
 /-! ### Ordered corner and center sequences `E_q` and `A_q` -/
 
 /-- Row-major mapped-center abscissa sequence `A_q` on `Fin ((N + 1) ^ d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def abscissaSeq (d N : ℕ) (ν : ℝ) (lam : Fin d → ℝ) (q : ℕ)
     (k : Fin ((N + 1) ^ d)) : ℝ :=
   mappedCenter N ν lam q (rowMajorTuple d N k)
@@ -273,6 +274,7 @@ theorem abscissaSeq_apply (d N : ℕ) (ν : ℝ) (lam : Fin d → ℝ) (q : ℕ)
     abscissaSeq d N ν lam q k = mappedCenter N ν lam q (rowMajorTuple d N k) := by rfl
 
 /-- Active-grid mapped-corner sequence `E_q` of length `2 * (activeGridBase N q) ^ d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cornerSeq (d N : ℕ) (ν : ℝ) (lam : Fin d → ℝ) (q : ℕ)
     (m : Fin (2 * (activeGridBase N q) ^ d)) : ℝ :=
   let k : Fin ((activeGridBase N q) ^ d) := ⟨m.1 / 2, by omega⟩
@@ -294,6 +296,7 @@ theorem cornerSeq_apply (d N : ℕ) (ν : ℝ) (lam : Fin d → ℝ) (q : ℕ)
       else mappedUpperCorner N ν lam q (activeRowMajorTuple d N q ⟨m.1 / 2, by omega⟩) := by rfl
 
 /-- Full-grid mapped-corner sequence `E_q` of length `2 * (N + 1) ^ d` over `[-1, N - 1]^d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fullCornerSeq (d N : ℕ) (ν : ℝ) (lam : Fin d → ℝ) (q : ℕ)
     (m : Fin (2 * (N + 1) ^ d)) : ℝ :=
   let k : Fin ((N + 1) ^ d) := ⟨m.1 / 2, by omega⟩

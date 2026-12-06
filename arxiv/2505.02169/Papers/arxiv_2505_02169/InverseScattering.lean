@@ -89,6 +89,7 @@ theorem zsInvEq4_tsum {q : ℝ → ℝ} (hq_pc1 : IsPiecewiseC1Real q)
   dsimp only; linear_combination hprop
 
 /-- Truncated LHS of discrete equation `(s3)` (`(908)`) up to index `N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsInvEq3LHS (q : ℝ → ℝ) (p : DiscreteEigenpair) (x : ℝ) (N : ℕ) : ℂ :=
   let z := Complex.cayleyUpperToDisk p.eigenvalue
   Complex.exp (-Complex.I * p.eigenvalue * (x : ℂ)) * (z + 1) *
@@ -114,6 +115,7 @@ theorem zsInvEq3LHS_def : zsInvEq3LHS = fun q p (x : ℝ) N ↦
             (-1 : ℂ) ^ n * z ^ n * ((zsRightSPPSCoeff q x n).im : ℂ)) := by rfl
 
 /-- Truncated LHS of discrete equation `(s4)` (`(915)`) up to index `N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsInvEq4LHS (q : ℝ → ℝ) (p : DiscreteEigenpair) (x : ℝ) (N : ℕ) : ℂ :=
   let z := Complex.cayleyUpperToDisk p.eigenvalue
   Complex.exp (-Complex.I * p.eigenvalue * (x : ℂ)) * (z + 1) *
@@ -246,6 +248,7 @@ theorem tendsto_zsInvEq4LHS {q : ℝ → ℝ} (hq_pc1 : IsPiecewiseC1Real q)
 
 /-- Truncated LHS of the first real-line inverse scattering equation `(s1)` (`(886)`), with the
 Erratum 5 repair `Re a_n(x)` replacing the source's misprinted `Im b_n(x)` in the middle term. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsInvEq1LHS (q : ℝ → ℝ) (x : ℝ) (N : ℕ) (r : ℝ) : ℂ :=
   let z := Complex.cayleyUpperToDisk (r : ℂ)
   Complex.exp (-Complex.I * (r : ℂ) * (x : ℂ)) * (z + 1) *
@@ -280,6 +283,7 @@ theorem zsInvEq1LHS_def : zsInvEq1LHS = fun q (x : ℝ) N (r : ℝ) ↦
             (-1 : ℂ) ^ n * z ^ n * ((zsRightSPPSCoeff q x n).im : ℂ)) := by rfl
 
 /-- Truncated LHS of the second real-line inverse scattering equation `(s2)` (`(895)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def zsInvEq2LHS (q : ℝ → ℝ) (x : ℝ) (N : ℕ) (r : ℝ) : ℂ :=
   let z := Complex.cayleyUpperToDisk (r : ℂ)
   Complex.exp (-Complex.I * (r : ℂ) * (x : ℂ)) * (z + 1) *

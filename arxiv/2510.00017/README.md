@@ -8,7 +8,7 @@
 - **Source**: https://arxiv.org/abs/2510.00017 (`arXiv:2510.00017v1`); arXiv math.GM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Mathematical Scope
 
@@ -27,10 +27,11 @@ and analytic carriers (`ZMod n`, `(ZMod n)ˣ`, `legendreSym`, `jacobiSym`, `orde
   Sections 2–6 of the preprint is proved without extra axioms or `sorry`.
 - **Boundary-condition and hypothesis refinements**: Ten statement notes in the preprint omit boundary
   hypotheses at small moduli (`n = 2`), composite moduli with nontrivial square roots of `1`
-  (`n = 8`, `n = 15`), divisibility by `p` (`a ≡ 0 (mod p)` or `p ∣ k`), empty coset `R_{-1}`, or
-  elements outside the `k`-sign subgroup `A_{n,k}` (plus the literal `2d ∣ 2k ∧ d ∤ k` typo in
-  Theorems 3.2 and 4.2). Each item is verified with a machine-checked theorem in
-  [Formalization Notes](#formalization-notes) and [`Counterexamples.lean`](Papers/arxiv_2510_00017/Counterexamples.lean).
+  (`n = 8`, `n = 15`), even prime-power exponents (`n = 9`), divisibility by `p`
+  (`a ≡ 0 (mod p)` or `p ∣ k`), empty coset `R_{-1}`, or elements outside the `k`-sign subgroup
+  `A_{n,k}` (plus the literal `2d ∣ 2k ∧ d ∤ k` typo in Theorems 3.2 and 4.2). Each item is
+  verified with a machine-checked theorem in [Formalization Notes](#formalization-notes) and
+  [`Counterexamples.lean`](Papers/arxiv_2510_00017/Counterexamples.lean).
 - **Conjecture 6.6 (`Zeta-Type Relation`)**: Formalized as an explicit `Prop` predicate
   `Papers.arxiv_2510_00017.ZetaTypeFunctionalEquation` in [`AnalyticAspects.lean`](Papers/arxiv_2510_00017/AnalyticAspects.lean)
   requiring `Meromorphic Λ` on `ℂ` (ruling out discontinuous piecewise reflection across
@@ -40,8 +41,6 @@ and analytic carriers (`ZMod n`, `(ZMod n)ˣ`, `legendreSym`, `jacobiSym`, `orde
 
 ## Module Structure
 
-- [`Papers/arxiv-2510.00017.lean`](Papers/arxiv_2510_00017/): Root export module importing all
-  formalization files.
 - [`Basic.lean`](Papers/arxiv_2510_00017/Basic.lean): Definition 2.1 (`expCongSym` and `unitExpCongSym`), residue-class
   invariance (`Theorem 2.3`), invertibility necessity (`Theorem 2.4`), prime-modulus counting over
   both `(ZMod p)ˣ` and `ZMod p` (`Example 2.5` and `Corollary 2.1`), composite CRT examples
@@ -92,14 +91,18 @@ En-naoui, *The Exponential Congruence Symbol* (`arXiv:2510.00017v1`, compiled so
 - **Source statement**: For odd $n = \prod p_i^{e_i}$ and $k = \varphi(n)/2$, $(a/n)_k \in
   \{-1, 0, 1\}$ is compatible with the Jacobi symbol $(a/n)$ whenever $\gcd(a, n) = 1$.
 - **Discrepancy**: Both symbols take values in $\{\pm 1\}$ for $\gcd(a, n) = 1$ and agree when
-  $n = p$ is an odd prime (or $n = p^e$ with $e$ odd), but for composite odd $n$ they need not be
-  equal. For $n = 15 = 3 \cdot 5$ ($\varphi(15)/2 = 4$) and $a = 7$, $7^4 \equiv 1 \pmod{15}$
-  gives $(7/15)_4 = 1$, whereas the Jacobi symbol is $J(7 \mid 15) = J(7 \mid 3)J(7 \mid 5) =
-  1 \cdot (-1) = -1$ (`counterexample_jacobi_composite`).
+  $n = p$ is an odd prime or $n = p^e$ with $e$ odd, but for composite odd $n$ or even prime-power
+  exponents $e$ they need not be equal. For $n = 15 = 3 \cdot 5$ ($\varphi(15)/2 = 4$) and
+  $a = 7$, $7^4 \equiv 1 \pmod{15}$ gives $(7/15)_4 = 1$, whereas $J(7 \mid 15) = J(7 \mid 3)
+  J(7 \mid 5) = 1 \cdot (-1) = -1$ (`counterexample_jacobi_composite`); likewise for
+  $n = 3^2 = 9$ and $a = 2$, $(2/9)_3 = -1$ whereas $J(2 \mid 9) = (-1)^2 = 1$
+  (`counterexample_jacobi_even_primePow`).
 - **Formalized statement**: [`ResidueSymbols.lean`](Papers/arxiv_2510_00017/ResidueSymbols.lean) proves the general value
-  membership (`expCongSym_phi_div_two_mem`), exact equality with `jacobiSym a p` for odd primes
-  (`expCongSym_phi_div_two_prime`), and exact equality with `legendreSym p a` for odd prime powers
-  (`expCongSym_phi_div_two_primePow`).
+  membership (`expCongSym_phi_div_two_mem`), unit value membership in $\{\pm 1\}$ for odd $n \ge 3$
+  and $\gcd(a, n) = 1$ (`expCongSym_phi_div_two_mem_pm_one`), exact equality with `jacobiSym a p`
+  for odd primes (`expCongSym_phi_div_two_prime`), exact equality with `legendreSym p a` for odd
+  prime powers (`expCongSym_phi_div_two_primePow`), and exact equality with `jacobiSym a (p ^ e)`
+  for odd prime powers with odd exponent (`expCongSym_phi_div_two_primePow_odd`).
 
 ### 3. Theorems 3.2 and 4.2 (`New_symbol.tex`, lines 338–348 and 427–437): Multiplicative Order Condition for `-1`
 
@@ -118,17 +121,20 @@ En-naoui, *The Exponential Congruence Symbol* (`arXiv:2510.00017v1`, compiled so
   powers `n = p ^ e` (`expCongSym_eq_neg_one_iff_orderOf_primePow`,
   `expCongSym_orderOf_primePow_cases`).
 
-### 4. Theorem 3.3 (`Multiplicativity in a`, `New_symbol.tex`, lines 359–364): Restriction to `A_{n,k}`
+### 4. Theorem 3.3 (`Multiplicativity in a`, `New_symbol.tex`, lines 359–364) and Theorem 6.1 (`New_symbol.tex`, lines 609–626): Restriction to `A_{n,k}`
 
-- **Source statement**: States $(ab/n)_k = (a/n)_k (b/n)_k$ for all integers $a, b$ satisfying
-  $\gcd(a, n) = \gcd(b, n) = 1$.
+- **Source statement**: Theorem 3.3 states $(ab/n)_k = (a/n)_k (b/n)_k$ for all integers $a, b$
+  satisfying $\gcd(a, n) = \gcd(b, n) = 1$, and Theorem 6.1 claims $\chi_k$ is multiplicative on
+  all of $(\mathbb{Z}/n\mathbb{Z})^\times$.
 - **Discrepancy**: Multiplicativity fails when both $a$ and $b$ lie outside the `k`-sign subgroup
   $A_{n,k}$ (whereas Corollary 2.2 correctly restricts to $A_{n,k}$). For $n = 7$, $k = 2$, $a = 3$,
   and $b = 5$, $\gcd(3, 7) = \gcd(5, 7) = 1$ and $(3/7)_2 = (5/7)_2 = 0$, whereas
   $(3 \cdot 5 / 7)_2 = (1/7)_2 = 1 \neq 0 \cdot 0$ (`counterexample_mul_outside_kSign`).
 - **Formalized statement**: `expCongSym_mul_of_kSign_left` and `expCongSym_mul_of_kSign_right` in
-  [`ResidueSymbols.lean`](Papers/arxiv_2510_00017/ResidueSymbols.lean) require `3 ≤ n` and at least one factor to satisfy
-  `a ^ k ≡ ±1 (mod n)`.
+  [`ResidueSymbols.lean`](Papers/arxiv_2510_00017/ResidueSymbols.lean) (and `chiK_mul_of_mem_kSignSubgroup`,
+  `chiK_mul_of_mem_kSignSubgroup_left`, `chiK_mul_of_mem_kSignSubgroup_right` in
+  [`AnalyticAspects.lean`](Papers/arxiv_2510_00017/AnalyticAspects.lean)) hold whenever at least one factor satisfies
+  `a ^ k ≡ ±1 (mod n)` (for every modulus `n`, including `n = 2`).
 
 ### 5. Theorem 3.4 (`Symmetry Property`, `New_symbol.tex`, lines 371–380): Modulus `n = 2`
 
@@ -174,9 +180,9 @@ En-naoui, *The Exponential Congruence Symbol* (`arXiv:2510.00017v1`, compiled so
   `index_resPosSubgroup_eq_two` (`[G : H] = 2` under `kSignSubgroup n k = ⊤`).
   [`AnalyticAspects.lean`](Papers/arxiv_2510_00017/AnalyticAspects.lean) proves restricted multiplicativity of `chiK` in
   Theorem 6.1 (`chiK_mul_of_mem_kSignSubgroup`, `chiK_mul_of_mem_kSignSubgroup_left`,
-  `chiK_mul_of_mem_kSignSubgroup_right`) and constructs `dirichletCharOfKSign` when
-  `kSignSubgroup n k = ⊤`, proves absolute convergence `LSeriesSummable_chiKC` and global analytic
-  continuation via `ZMod.LFunction` for all `(n, k)`, and proves the Euler product
+  `chiK_mul_of_mem_kSignSubgroup_right`) and constructs `dirichletCharOfKSign` for any `[NeZero n]`
+  when `kSignSubgroup n k = ⊤`, proves absolute convergence `LSeriesSummable_chiKC` and global
+  analytic continuation via `ZMod.LFunction` for all `(n, k)`, and proves the Euler product
   `chiKLSeries_eulerProduct_of_kSign_top` / `chiKLSeries_legendre_eulerProduct` whenever
   `kSignSubgroup n k = ⊤`.
 
@@ -210,20 +216,21 @@ En-naoui, *The Exponential Congruence Symbol* (`arXiv:2510.00017v1`, compiled so
   `frobenius_primitiveRoot_apply`, `expCongSym_galois_fixed_iff`, and (for `Nat.Coprime p k`)
   `exists_primitiveRoot_splittingField`.
 
-### 10. Theorem 5.2 (`Membership Criterion`, `New_symbol.tex`, lines 544–555) and `3 ≤ n` Separation Conventions (Proposition 2.10, Corollary 2.2, Theorem 6.2)
+### 10. Theorem 5.2 (`Membership Criterion`, `New_symbol.tex`, lines 544–555) and Proposition 2.10 (`New_symbol.tex`, lines 235–248): `1 ≢ -1 (mod n)` Separation Convention
 
-- **Source statements**: Theorem 5.2 characterizes `unitExpCongSym u k = -1` as `u ∈ g • H` for
-  some `g` with `g^k ≡ -1 (mod n)`; Proposition 2.10 (`kSignHom`), Corollary 2.2
-  (`unitExpCongSym_mul_of_mem_kSignSubgroup`), and Theorem 6.2 (`sum_expCongSym_eq_zero`) state
-  sign-homomorphism, multiplicativity, and orthogonality properties without explicitly excluding
-  `n = 2`.
+- **Source statements**: Proposition 2.10 defines $\varphi : A_{n,k} \to \{\pm 1\}$ by
+  $a \mapsto a^k$, and Theorem 5.2 characterizes `unitExpCongSym u k = -1` as `u ∈ g • H` for some
+  `g` with `g^k ≡ -1 (mod n)` without explicitly excluding `n = 2`.
 - **Discrepancy**: At `n = 2`, `1 ≡ -1 (mod 2)`, so `unitExpCongSym 1 1 = 1 ≠ -1` even though
-  `1 ∈ 1 • H` with `1^1 = -1` in `(ZMod 2)ˣ`, which breaks the `-1` iff branch of Theorem 5.2
-  unless `3 ≤ n` separates `1` and `-1`. In Proposition 2.10, Corollary 2.2, and Theorem 6.2,
-  `3 ≤ n` likewise enforces the `1 ≢ -1 (mod n)` separation convention from Definition 2.1 (and
-  for Theorem 6.2, `(resNeg n k).Nonempty` is already impossible when `n ≤ 2`).
+  `1 ∈ 1 • H` with `1^1 = -1` in `(ZMod 2)ˣ`, breaking the `-1` iff branch of Theorem 5.2
+  (`counterexample_membership_mod_two`) and making the sign assignment `a ↦ a^k ∈ {±1}` in
+  Proposition 2.10 ambiguous unless `3 ≤ n` separates `1` and `-1`. By contrast, Corollary 2.2
+  (`unitExpCongSym_mul_of_mem_kSignSubgroup`), Theorem 3.3, Theorem 6.1, and Theorem 6.2
+  (`sum_expCongSym_eq_zero`, where `(resNeg n k).Nonempty` already forces `3 ≤ n`) hold without an
+  extra `3 ≤ n` hypothesis.
 - **Formalized statements**: `unitExpCongSym_membership_criterion` in
-  [`GroupAndGalois.lean`](Papers/arxiv_2510_00017/GroupAndGalois.lean), `kSignHom` and
-  `unitExpCongSym_mul_of_mem_kSignSubgroup` in [`Basic.lean`](Papers/arxiv_2510_00017/Basic.lean), and
-  `sum_expCongSym_eq_zero` / `sum_expCongSym_eq_zero_of_nonempty` / `sum_chiKC_eq_zero` in
-  [`AnalyticAspects.lean`](Papers/arxiv_2510_00017/AnalyticAspects.lean) include `hn : 3 ≤ n`.
+  [`GroupAndGalois.lean`](Papers/arxiv_2510_00017/GroupAndGalois.lean) and `kSignHom` in
+  [`Basic.lean`](Papers/arxiv_2510_00017/Basic.lean) include `hn : 3 ≤ n`, while
+  `unitExpCongSym_mul_of_mem_kSignSubgroup` (`Basic.lean`) and `sum_expCongSym_eq_zero` /
+  `sum_expCongSym_eq_zero_of_nonempty` / `sum_chiKC_eq_zero` (`AnalyticAspects.lean`) hold for
+  general moduli without requiring an extra `3 ≤ n` binder.

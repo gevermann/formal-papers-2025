@@ -32,7 +32,7 @@ Multi-index Taylor polynomials (`taylorHomogTerm`, `taylorPoly`), multinomial ex
 Supports `main.tex` (Sections 2–3). Source discrepancies: None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open Filter MeasureTheory Set Topology
 open scoped Nat ContDiff
@@ -45,6 +45,7 @@ private abbrev multiBox (d m : ℕ) : Finset (Fin d → ℕ) :=
 section TaylorPolynomial
 
 /-- Homogeneous degree-`k` term of the multivariate Taylor polynomial of `f` at `u` and `x`. -/
+@[nolint defsWithUnderscore]
 def taylorHomogTerm (d k : ℕ) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ)
     (u x : ℝ × EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ l ∈ Finset.range (k + 1), ∑ j ∈ Fintype.piFinset (fun _ : Fin d ↦ Finset.range (k + 1)),
@@ -52,6 +53,7 @@ def taylorHomogTerm (d k : ℕ) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ)
       (x.1 - u.1) ^ l * multiPow (fun i ↦ x.2 i - u.2 i) j else 0
 
 /-- Order-`n` multi-index Taylor polynomial of `f` centered at `u`, evaluated at `x`. -/
+@[nolint defsWithUnderscore]
 def taylorPoly (d n : ℕ) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ)
     (u x : ℝ × EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ l ∈ Finset.range (n + 1), ∑ j ∈ Fintype.piFinset (fun _ : Fin d ↦ Finset.range (n + 1)),
@@ -63,14 +65,14 @@ theorem taylorHomogTerm_def (d k : ℕ) (f : ℝ × EuclideanSpace ℝ (Fin d) �
     (u x : ℝ × EuclideanSpace ℝ (Fin d)) : taylorHomogTerm d k f u x =
       ∑ l ∈ Finset.range (k + 1), ∑ j ∈ Fintype.piFinset (fun _ : Fin d ↦ Finset.range (k + 1)),
         if l + multiAbs j = k then (1 / ((l ! : ℝ) * (multiFact j : ℝ))) * mixedPartial l j f u *
-          (x.1 - u.1) ^ l * multiPow (fun i ↦ x.2 i - u.2 i) j else 0 := rfl
+          (x.1 - u.1) ^ l * multiPow (fun i ↦ x.2 i - u.2 i) j else 0 := by rfl
 
 /-- Definitional unfolding of `taylorPoly`. -/
 theorem taylorPoly_def (d n : ℕ) (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ)
     (u x : ℝ × EuclideanSpace ℝ (Fin d)) : taylorPoly d n f u x =
       ∑ l ∈ Finset.range (n + 1), ∑ j ∈ Fintype.piFinset (fun _ : Fin d ↦ Finset.range (n + 1)),
         if l + multiAbs j ≤ n then (1 / ((l ! : ℝ) * (multiFact j : ℝ))) * mixedPartial l j f u *
-          (x.1 - u.1) ^ l * multiPow (fun i ↦ x.2 i - u.2 i) j else 0 := rfl
+          (x.1 - u.1) ^ l * multiPow (fun i ↦ x.2 i - u.2 i) j else 0 := by rfl
 
 private lemma multiAbs_eq_zero_iff {d : ℕ} {j : Fin d → ℕ} : multiAbs j = 0 ↔ j = 0 :=
   ⟨fun h ↦ funext fun i ↦ Nat.eq_zero_of_le_zero ((le_multiAbs j i).trans_eq h),

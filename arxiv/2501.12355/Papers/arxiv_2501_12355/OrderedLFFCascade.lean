@@ -26,7 +26,7 @@ import TauCeti.Analysis.ODE.Gronwall
 /-!
 # Cascade Exponential Stability for Ordered Leader-First Follower Formations
 
-This module completes the proof of Theorem 2 (`\label{the:pp1}`) of Shi and Zelazo
+This module completes the proof of Theorem 2 (`tex/extended-LFF.tex:86-89`) of Shi and Zelazo
 (`arXiv:2501.12355v3`, Section 3.2) under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), proving global asymptotic and exponential convergence of the full `n`-agent
 cascade system without assuming convergence a priori:
@@ -57,7 +57,7 @@ cascade system without assuming convergence a priori:
 ## Source correspondence
 
 - `tex/extended-LFF.tex` (`arXiv:2501.12355v3`, Section 3.2):
-  - Theorem 2 (`\label{the:pp1}`): `exists_norm_le_mul_exp_of_hasDerivAt_quad_bound`,
+  - Theorem 2 (`tex/extended-LFF.tex:86-89`): `exists_norm_le_mul_exp_of_hasDerivAt_quad_bound`,
     `exists_norm_le_mul_exp_of_hasDerivAt_quad_add_inner`,
     `orderedLFF_cascade_exp_convergence`.
 -/
@@ -899,9 +899,9 @@ private lemma exists_uniform_quad_coercive_follower {n d : ℕ} {G : Digraph (Fi
         linarith
       exact (mul_le_mul_of_nonneg_right hlam_le (sq_nonneg _)).trans hquad_ge
 
-/-- **Theorem 2 (`\label{the:pp1}`)**: under Assumption 2 on an ordered LFF digraph `G`, along any
-collision-free trajectory `p` of `directedBofcField G gDes` whose first follower avoids the
-measure-zero unstable ray `p 0 0 + ℝ≥0 • gDes_{10}`, every agent `i` converges globally and
+/-- **Theorem 2 (`tex/extended-LFF.tex:86-89`)**: under Assumption 2 on an ordered LFF digraph `G`,
+along any collision-free trajectory `p` of `directedBofcField G gDes` whose first follower avoids
+the measure-zero unstable ray `p 0 0 + ℝ≥0 • gDes_{10}`, every agent `i` converges globally and
 exponentially fast to the unique target configuration `p_a = orderedLFFTargetConfig`. -/
 theorem orderedLFF_cascade_exp_convergence {n d : ℕ} [NeZero n] {G : Digraph (Fin n)}
     {gDes : BearingVector G d} (hasp : IsOrderedLFFAssumption G gDes)

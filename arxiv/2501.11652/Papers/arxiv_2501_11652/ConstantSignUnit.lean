@@ -9,7 +9,6 @@ module
    and proofs translated and formalized in Lean 4; no endorsement by the original authors is
    implied. See README.md. -/
 
-public import Papers.arxiv_2501_11652.Defs
 public import Papers.arxiv_2501_11652.SecondOrderGreen
 public import Papers.arxiv_2501_11652.ReflectionGreen
 public import Papers.arxiv_2501_11652.PeriodicPiecewise
@@ -18,6 +17,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Papers.arxiv_2501_11652.Defs
 import Papers.arxiv_2501_11652.ReflectionGreenSign
 
 /-!
@@ -26,19 +26,19 @@ import Papers.arxiv_2501_11652.ReflectionGreenSign
 Formalization of the first part of Section 5.3 of `arXiv:2501.11652v2`
 (`Artigo-reflection-piecewise-periodico-v2.tex`, lines 1541–1745): specialization of
 `\overline{H}_{m, M}` to `T ∈ (0, 1]`, Remark 5.16 jump formulas (preceding
-Figure `\label{salto}`), `t`-derivative and diagonal branch `\overline{q}(s) =
+Figure 5), `t`-derivative and diagonal branch `\overline{q}(s) =
 \overline{H}_{m, M}(s^-, s)`, and Proposition 5.17. Verified
 under standard Lean axioms.
 
-## Formalization Notes and boundary notes
+## Formalization Notes
 
-- Remark 5.16 (line 1574, preceding Figure `\label{salto}`): prints
+- Remark 5.16 (line 1574, preceding Figure 5): prints
   `\overline{H}_{m,M}(0, 0^+) - \overline{H}_{m,M}(0, 0^-) = m / (m + M)`, whereas the jump is
   `-(m / (m + M))` (`salto_remark_sign_discrepancy`).
 - Lines 1666–1667 / 1798: `\overline{q}''(s)` is printed as `-m^2 (3 \overline{G}_m(s^-, s) +
   \overline{H}_{m, M}(s^-, s))`, omitting `-2 m^2` from `\overline{H}_{m, M}((-s)^+, -s) =
   \overline{q}(s) + 1` (`qBar_secondDeriv_discrepancy`).
-- Proposition 5.17(4) (`\label{carq}`, lines 1677, 1717–1739): prints `\overline{q}'(T) =
+- Proposition 5.17(4) (lines 1677, 1717–1739): prints `\overline{q}'(T) =
   \overline{q}'(-T)`, whereas `\overline{q}'(-T^+) - \overline{q}'(T^-) = 2 m`
   (`carq_part4_discrepancy`).
 -/
@@ -77,7 +77,7 @@ private lemma continuousAt_reflGreen_snd_ne (T m t s : ℝ) (hne : s ≠ t) :
       ).continuousAt.congr (Eventually.mono (Ioi_mem_nhds hts) fun _ (hy : t < _) ↦
         (reflGreen_of_le hy.le).symm)
 
-/-! ### 1. Determinant, explicit formula `\label{exparti2}`, and jumps -/
+/-! ### 1. Determinant, explicit formula Eq. (5.7), and jumps -/
 
 /-- Determinant of `pieceMatrix` for `reflGreen` when `0 < T ≤ 1` and
 `∀ k : ℤ, m ≠ k * π / T`: `(pieceMatrix T M (reflGreen T m)).det = (m + M) / m`. -/
@@ -258,7 +258,7 @@ theorem reflGreenUpper_diag_le_reflGreen {T m t s : ℝ} (hT : 0 < T)
     rw [← reflGreenLower_T_eq_reflGreenUpper_neg_T hs] at h1
     exact h1.trans (hL.antitoneOn ⟨hst.le, ht.2⟩ (right_mem_Icc.mpr hs.2) ht.2)
 
-/-! ### 3. Diagonal `\overline{q}`, derivatives, Prop `\label{carq}` -/
+/-! ### 3. Diagonal `\overline{q}`, derivatives, Proposition 5.17 -/
 
 /-- Diagonal minimum branch `\overline{q}(s) = \overline{H}_{m, M}(s^-, s)`, defined as
 `reflPieceGreenUpperAt T m M s`. -/

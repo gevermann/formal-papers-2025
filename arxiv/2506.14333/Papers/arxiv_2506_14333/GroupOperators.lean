@@ -16,8 +16,9 @@ public import Papers.arxiv_2506_14333.OneVarBoundedness
 /-!
 # Hausdorff-type Operators on `σ`-Compact Locally Compact Topological Groups
 
-Formalization of Corollary 2.7 (`\label{cr:Lp_group}`) from A. R. Mirotin, *Boundedness of
-Hausdorff-type operators with two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`).
+Formalization of Corollary 2.7 (Corollary 7, `Bdd_Lq_Lp_arXiv.tex:280-286`) from A. R. Mirotin,
+*Boundedness of Hausdorff-type operators with two-variable kernels on Lebesgue spaces*
+(`arXiv:2506.14333v1`).
 
 Haar regularity on any `σ`-compact locally compact topological group is derived directly via
 `MeasureTheory.regular_of_sigmaCompactSpace_of_isHaarMeasure` (and its additive counterpart),
@@ -28,32 +29,32 @@ the Braconnier Borel space when `[SecondCountableTopology G]` holds.
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».agreesWeaklyWith_mulEquivHaarChar`,
-  `Papers.«arxiv-2506.14333».agreesWeaklyWith_mulEquivHaarChar_of_sigmaCompact`,
-  `Papers.«arxiv-2506.14333».agreesWeaklyWith_addEquivAddHaarChar`,
-  `Papers.«arxiv-2506.14333».agreesWeaklyWith_addEquivAddHaarChar_of_sigmaCompact`: weak
+* `Papers.arxiv_2506_14333.agreesWeaklyWith_mulEquivHaarChar`,
+  `Papers.arxiv_2506_14333.agreesWeaklyWith_mulEquivHaarChar_of_sigmaCompact`,
+  `Papers.arxiv_2506_14333.agreesWeaklyWith_addEquivAddHaarChar`,
+  `Papers.arxiv_2506_14333.agreesWeaklyWith_addEquivAddHaarChar_of_sigmaCompact`: weak
   agreement of measurable automorphism families with Haar measure via the Haar modulus.
-* `Papers.«arxiv-2506.14333».ae_integrable_hausdorffGroupOp`,
-  `Papers.«arxiv-2506.14333».eLpNorm_hausdorffGroupOp_le`,
-  `Papers.«arxiv-2506.14333».memLp_hausdorffGroupOp`,
-  `Papers.«arxiv-2506.14333».hausdorffGroupOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffGroupOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffGroupOpCLM_of_ae_eq`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffGroupOpCLM_le` (and `_of_secondCountable` companions):
+* `Papers.arxiv_2506_14333.ae_integrable_hausdorffGroupOp`,
+  `Papers.arxiv_2506_14333.eLpNorm_hausdorffGroupOp_le`,
+  `Papers.arxiv_2506_14333.memLp_hausdorffGroupOp`,
+  `Papers.arxiv_2506_14333.hausdorffGroupOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffGroupOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffGroupOpCLM_of_ae_eq`,
+  `Papers.arxiv_2506_14333.norm_hausdorffGroupOpCLM_le` (and `_of_secondCountable` companions):
   `L^q(ν) → L^p(ν)` boundedness on `σ`-compact locally compact multiplicative groups for
   `1 ≤ p ≤ q ≤ ∞`.
-* `Papers.«arxiv-2506.14333».ae_integrable_hausdorffAddGroupOp`,
-  `Papers.«arxiv-2506.14333».eLpNorm_hausdorffAddGroupOp_le`,
-  `Papers.«arxiv-2506.14333».memLp_hausdorffAddGroupOp`,
-  `Papers.«arxiv-2506.14333».hausdorffAddGroupOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffAddGroupOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_hausdorffAddGroupOpCLM_of_ae_eq`,
-  `Papers.«arxiv-2506.14333».norm_hausdorffAddGroupOpCLM_le` (and `_of_secondCountable`
+* `Papers.arxiv_2506_14333.ae_integrable_hausdorffAddGroupOp`,
+  `Papers.arxiv_2506_14333.eLpNorm_hausdorffAddGroupOp_le`,
+  `Papers.arxiv_2506_14333.memLp_hausdorffAddGroupOp`,
+  `Papers.arxiv_2506_14333.hausdorffAddGroupOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffAddGroupOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_hausdorffAddGroupOpCLM_of_ae_eq`,
+  `Papers.arxiv_2506_14333.norm_hausdorffAddGroupOpCLM_le` (and `_of_secondCountable`
   companions): additive counterparts.
 
 ## Source correspondence
 
-* Section 2, Corollary 2.7 (`\label{cr:Lp_group}`):
+* Section 2, Corollary 2.7 (Corollary 7, `Bdd_Lq_Lp_arXiv.tex:280-286`):
   `agreesWeaklyWith_mulEquivHaarChar`, `hausdorffGroupOpCLM`,
   `agreesWeaklyWith_addEquivAddHaarChar`, `hausdorffAddGroupOpCLM`, and their slice-integrability,
   `L^p`, `coeFn`, norm-bound, and `_of_secondCountable` theorems.
@@ -178,6 +179,7 @@ theorem memLp_hausdorffGroupOp {p q : ℝ≥0∞} (hp : 1 ≤ p) (hpq : p ≤ q)
 /-- Bundled bounded `ℂ`-linear Hausdorff-type operator `Lp ℂ q ν →L[ℂ] Lp ℂ p ν` associated with
 a jointly measurable kernel `Φ : Ω → G → ℂ` and measurable, jointly measurable automorphism family
 `A : Ω → (G ≃ₜ* G)` for `1 ≤ p ≤ q ≤ ∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffGroupOpCLM {p q : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ q)] (hpq : p ≤ q)
     {Φ : Ω → G → ℂ} (hΦ : Measurable (Function.uncurry Φ)) {A : Ω → (G ≃ₜ* G)}
     (hA : Measurable A) (hA_joint : Measurable (Function.uncurry fun u x ↦ A u x))
@@ -258,6 +260,7 @@ theorem memLp_hausdorffGroupOp_of_secondCountable {p q : ℝ≥0∞} (hp : 1 ≤
   memLp_hausdorffGroupOp hp hpq hΦ hA (measurable_uncurry_eval_of_measurable hA) hΦ_fin hf
 
 /-- Second-countable specialization of `hausdorffGroupOpCLM`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffGroupOpCLM_of_secondCountable {p q : ℝ≥0∞} [Fact (1 ≤ p)]
     [Fact (1 ≤ q)] (hpq : p ≤ q) {Φ : Ω → G → ℂ} (hΦ : Measurable (Function.uncurry Φ))
     {A : Ω → (G ≃ₜ* G)} (hA : Measurable A)
@@ -350,6 +353,7 @@ theorem memLp_hausdorffAddGroupOp {p q : ℝ≥0∞} (hp : 1 ≤ p) (hpq : p ≤
 /-- Bundled bounded `ℂ`-linear Hausdorff-type operator `Lp ℂ q ν →L[ℂ] Lp ℂ p ν` associated with
 a jointly measurable kernel `Φ : Ω → G → ℂ` and measurable, jointly measurable additive automorphism
 family `A : Ω → (G ≃ₜ+ G)` for `1 ≤ p ≤ q ≤ ∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffAddGroupOpCLM {p q : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (1 ≤ q)] (hpq : p ≤ q)
     {Φ : Ω → G → ℂ} (hΦ : Measurable (Function.uncurry Φ)) {A : Ω → (G ≃ₜ+ G)}
     (hA : Measurable A) (hA_joint : Measurable (Function.uncurry fun u x ↦ A u x))
@@ -432,6 +436,7 @@ theorem memLp_hausdorffAddGroupOp_of_secondCountable {p q : ℝ≥0∞} (hp : 1 
   memLp_hausdorffAddGroupOp hp hpq hΦ hA (measurable_uncurry_add_eval_of_measurable hA) hΦ_fin hf
 
 /-- Second-countable specialization of `hausdorffAddGroupOpCLM`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hausdorffAddGroupOpCLM_of_secondCountable {p q : ℝ≥0∞} [Fact (1 ≤ p)]
     [Fact (1 ≤ q)] (hpq : p ≤ q) {Φ : Ω → G → ℂ} (hΦ : Measurable (Function.uncurry Φ))
     {A : Ω → (G ≃ₜ+ G)} (hA : Measurable A)

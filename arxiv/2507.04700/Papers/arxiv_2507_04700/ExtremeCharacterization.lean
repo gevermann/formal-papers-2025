@@ -47,8 +47,8 @@ lines 190–294), using `unitBallExposed` from `Defs.lean`.
 
 Read against `subdiff.tex` (Section 2, lines 190–294):
 * Lines 190, 246–247: `unitBallExposed` (defined in `Defs.lean`).
-* Lines 192–245 (`\label{th-05}` (i)): `rankOneTupleFunctional_mem_dualUnitBallExt_of_smooth`.
-* Lines 192–197, 246–258 (`\label{th-05}` (ii)):
+* Lines 192–245 (Theorem 2.6(i)): `rankOneTupleFunctional_mem_dualUnitBallExt_of_smooth`.
+* Lines 192–197, 246–258 (Theorem 2.6(ii)):
   `rankOneTupleFunctional_mem_dualUnitBallExt_of_exposed`.
 * Lines 261–275:
   `dualUnitBallExt_eq_udSet_of_smooth_or_polyhedral_or_finrank_two`.
@@ -1218,7 +1218,7 @@ theorem dualUnitBallExt_eq_udSet_of_smooth_or_polyhedral_or_finrank_two
     · exact rankOneTupleFunctional_mem_dualUnitBallExt_of_exposed hxx hx_ext hxStar_ext
         (mem_unitBallExposed_of_finrank_eq_two hdim2 hx_norm hsm) hα
 
-/-- **Corollary 2.8 (`\label{cor-11}`, Hilbert space case)**: For a finite-dimensional inner
+/-- **Corollary 2.8 (Hilbert space case)**: For a finite-dimensional inner
 product space `H`, `E_{Z*} = { (α_1 x ⊗ x, ..., α_d x ⊗ x) | α ∈ S_{ℓ_q^d}, x ∈ S_H }`. -/
 theorem dualUnitBallExt_hilbert {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace 𝕜 H] [NormedSpace.IsNumericalRadiusNorm 𝕜 H]
@@ -1345,7 +1345,7 @@ theorem dualUnitBallExt_hilbert {H : Type*} [NormedAddCommGroup H]
     exact ⟨α, x, innerSL 𝕜 x, (mem_piSet_innerProductSpace_iff 𝕜).mpr ⟨hx, rfl⟩,
       hα, hx_ext, hxStar_ext, rfl⟩
 
-/-- **Corollary 2.8 (`\label{cor-11}`, `d = 1` Hilbert space case)**: For a finite-dimensional inner
+/-- **Corollary 2.8 (`d = 1` Hilbert space case)**: For a finite-dimensional inner
 product space `H` and `d = 1`, `E_{Z*} = { α x ⊗ x | |α| = 1, x ∈ S_H }`. -/
 theorem dualUnitBallExt_hilbert_fin_one {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace 𝕜 H] [NormedSpace.IsNumericalRadiusNorm 𝕜 H]

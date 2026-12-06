@@ -37,6 +37,11 @@ we obtain both:
 * **Explicit $O(n^6)$ primitive operation bound**: step-exact operation counters matching the
   all-pairs distance pass, the two-pass $O(n^5)$ retro-analysis table update, and the linear scan
   over capture radii $k = 0, 1, \dots, \mathrm{rc}(G)$, bounded by $O(n^6)$.
+* **Explicit $O(n^5)$ and $O(n^6)$ unit-cost RAM theorems** (in
+  `Papers.arxiv_2502_10136.ComplexityRAMMain`): `decidesInTime_isRadiusCaptureWin_O_n5`
+  (`200 * n^5 + 40` RAM steps), `computesInTime_radiusCaptureNumber_O_n6` (`300 * n^6 + 50` RAM
+  steps), and the operational link `radiusCaptureRAMProg_evalTime_le_radiusCaptureOps` bounding
+  actual `RAMProgram.evalTime` linearly in `radiusCaptureOps I`.
 
 ## Main declarations
 
@@ -69,9 +74,10 @@ we obtain both:
 ## Source correspondence
 
 * Section 3 (Bounds and complexity, `main.tex`, lines 143–152):
-  Corollary: `inP_isRadiusCaptureWinLanguage`,
+  Corollary 5: `inP_isRadiusCaptureWinLanguage`,
   `computableInPolyTime_radiusCaptureNumber`, `radiusCaptureOps_le_O_n6`,
-  `radiusCaptureOps_le_mul_pow_six`.
+  `radiusCaptureOps_le_mul_pow_six` (and formal unit-cost RAM degree-5/degree-6 bounds in
+  `ComplexityRAMMain.lean`).
 
 ## Formalization Notes
 
@@ -1218,7 +1224,7 @@ theorem computableInPolyTime_radiusCaptureNumber :
 
 end PolyTimeComplexity
 
-/-! ### 4. Explicit $O(n^6)$ Primitive Operation Bound (Corollary `\label{thm:poly}`) -/
+/-! ### 4. Explicit $O(n^6)$ Primitive Operation Bound (Corollary 5) -/
 
 section OperationCount
 

@@ -5,13 +5,13 @@ Gustavo Posta, and Imre Péter Tóth (`arXiv:2504.13533v2`, `SESGv2.tex`).
 
 ## Formalization Notes
 
-The notes below record six localized statement discrepancies identified while formalizing
+The notes below record seven localized statement discrepancies identified while formalizing
 Eric A. Carlen, Gustavo Posta, and Imre Péter Tóth, *Spectral Gap for the Stochastic Exchange
 Model*, `arXiv:2504.13533v2` (`SESGv2.tex`). Each item below is accompanied by a formally
-verified Lean 4 counterexample on the paper's actual state space and Hilbert spaces, and by
-the corresponding amended statement used in the formalization. None of these items affect the
-validity of the paper's main uniform spectral gap bounds (Theorems 2.5 and 1.3) or the Section 7
-Gamma density characterization theorem.
+verified Lean 4 counterexample or degeneracy witness on the paper's actual state space and Hilbert
+spaces, and by the corresponding amended statement used in the formalization. None of these items
+affect the validity of the paper's main uniform spectral gap bounds (Theorems 2.5 and 1.3) or the
+Section 7 Gamma density characterization theorem.
 
 ---
 
@@ -187,6 +187,30 @@ Gamma density characterization theorem.
   at every $t > 0$ yields constancy on $\mathcal{S}_{N,tE}$ for all $t > 0$, hence affineness
   on all of $(0, \infty)$ (and a direct midpoint argument covers $N = 2$ as well).
 
+---
+
+### 7. Non-degeneracy condition `N ≥ 2` in spectral gap scaling (Lemma 1.1, `SESGv2.tex` L281–285)
+
+- **Source statement (`arXiv:2504.13533v2`, L281–285)**:
+  Lemma 1.1 states: *"For all $N > 0$, $\gamma \in [0, 1]$, and $E, E' > 0$,
+  $\Delta_{\gamma,N,E} = \left(\frac{E}{E'}\right)^\gamma \Delta_{\gamma,N,E'}$."*
+- **Note**:
+  For $N = 1$, $\binom{1}{2} = 0$, so the jump-rate normalization $N\binom{N}{2}^{-1}$ in
+  Eqs. (1.3), (1.6), and (1.10) divides by zero, the pair sum over $i < j$ is empty, and the
+  state space $\mathcal{S}_{1,E} = \{(E)\}$ is a singleton. Consequently, every function in
+  $\mathcal{H}_{1,E} = L^2(\mathcal{S}_{1,E}, \sigma_{1,E})$ is a.e. constant, so the
+  spectral gap candidate set
+  $\{f \in \mathcal{H}_{1,E} : \|f\|_2 = 1,\, \langle f, 1 \rangle = 0\}$ in Eq. (1.8) is
+  empty and the generator and spectral gap are degenerate for $N = 1$.
+- **Formal witness**:
+  `Papers.arxiv_2504_13533.spectralGap_one_degenerate` (`ScalingGap.lean`) proves for every
+  $E > 0$ that $\binom{1}{2} = 0$, the pair index filter $\{(i, j) : i < j\}$ on `Fin 1` is
+  empty, $\mathcal{S}_{1,E} = \{(E)\}$, every $f \in \mathcal{H}_{1,E}$ orthogonal to $1$
+  vanishes, and $\{f \in \mathcal{H}_{1,E} : \|f\|_2 = 1,\, \langle f, 1 \rangle = 0\} = \emptyset$.
+- **Formalization**:
+  `kacGenerator`, `dirichletForm` (`Generator.lean`), `spectralGap`, and
+  `spectralGap_scaling` (`ScalingGap.lean`) explicitly require $N \ge 2$ (`hN : 2 ≤ N`).
+
 ## Source & Attribution
 
 - **Title**: *Spectral Gap for the Stochastic Exchange Model*
@@ -204,26 +228,26 @@ Every definition, lemma, theorem, and remark across Sections 1–7 of `arXiv:250
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no
 additional axioms.
 
-Six localized statement discrepancies in `arXiv:2504.13533v2` (a convex-averaging typo in
-Eq. (1.2), `1/N` lying in the continuous spectrum rather than the point spectrum of
-`P^{(0)}` in Lemma 3.8, `1` lying in `closure(range(P̃^{(γ)}))` in Lemma 5.1, a sign typo in
-Lemma 6.2, `t⁻¹` vs `t` in the Section 7 scaling map `S_t`, and the `(0, NE)` domain
-restriction in Lemma 7.2) are repaired in the main formalization and accompanied by formal
-Lean counterexamples in `## Formalization Notes`. None of these affect the main uniform spectral
-gap theorems (Theorems 2.5 and 1.3) or the Section 7 Gamma density characterization theorem, all
-of which are proved unconditionally under standard Lean axioms.
+Seven localized statement discrepancies in `arXiv:2504.13533v2` (a convex-averaging typo in
+Eq. (1.2), the `N ≥ 2` non-degeneracy requirement in Lemma 1.1, `1/N` lying in the continuous
+spectrum rather than the point spectrum of `P^{(0)}` in Lemma 3.8, `1` lying in
+`closure(range(P̃^{(γ)}))` in Lemma 5.1, a sign typo in Lemma 6.2, `t⁻¹` vs `t` in the
+Section 7 scaling map `S_t`, and the `(0, NE)` domain restriction in Lemma 7.2) are repaired in
+the main formalization and accompanied by formal Lean counterexamples or degeneracy witnesses in
+`## Formalization Notes`. None of these affect the main uniform spectral gap theorems
+(Theorems 2.5 and 1.3) or the Section 7 Gamma density characterization theorem, all of which are
+proved unconditionally under standard Lean axioms.
 
 ## Module Overview
 
-All modules live under `Papers/arxiv-2504.13533/` and are exported by
-`Papers/arxiv-2504.13533.lean`:
+All modules live under `Papers/arxiv_2504_13533/`:
 
 | Module | Paper Section(s) | Main Contents |
 |:--- |:--- |:--- |
 | `Simplex.lean` | Sections 1–3 | Energy simplex `S_{N,E}`, uniform measure `σ_{N,E}`, `EnergySpace`, `scaleOp`, Beta marginal `ν_N`, `MarginalSpace`, `coordEmbed`, `coordProjOp` (`P_k`) |
 | `Slice.lean` | Sections 2–3 | Slice map `T_N` (Eq. (3.1)), measure preservation `T_N#(ν_N ⊗ σ_{N-1}) = σ_N`, slice averaging `sliceAvgOp`, one- and two-coordinate conditional expectations |
 | `Generator.lean` | Section 1 | Uniform binary exchange `exchangeCollision`, pair-averaging `[f]^{(i,j)}`, Kac generator `L_{γ,N,E}`, Dirichlet form `E_{γ,N,E}`, Dirichlet form scaling (Eq. (1.10)) |
-| `ScalingGap.lean` | Section 1 | Spectral gap `Δ_{γ,N,E}`, Lemma 1.1, Lemma 1.2, and Eq. (1.2) counterexample |
+| `ScalingGap.lean` | Section 1 | Spectral gap `Δ_{γ,N,E}`, Lemma 1.1 (with `N = 1` degeneracy witness), Lemma 1.2, and Eq. (1.2) counterexample |
 | `ReducedForm.lean` | Sections 2 & 4 | Weights `w_N^{(γ)}`, `W^{(γ)}`, `P^{(γ)}`, reduced form `G_{γ,N}` & gap `Γ_{γ,N}`, Lemmas 4.2, 4.4, 4.5, polynomial form `G̃_{γ,N}`, Remark 4.6 |
 | `Induction.lean` | Section 2 | Conditional Dirichlet form (Eqs. (2.1), (2.3), (2.4)), Theorem 2.3, inductive inequality (Eq. (2.11)) |
 | `CorrelationOp.lean` | Section 3 | Correlation operator `K` (Definition 3.2), orthogonal polynomial `HilbertBasis` `{ϕ_n}`, Theorem 3.3, Lemma 3.9 |
@@ -241,7 +265,7 @@ All declarations below are inside `namespace Papers.arxiv_2504_13533`:
 - **Section 1 (Introduction)**:
   - State space `S_{N,E}`, measure `σ_{N,E}`, `H_{N,E}` → `energySimplex`, `uniformSimplexMeasure`, `EnergySpace` (`Simplex.lean`)
   - Collision, generator `L_{γ,N,E}`, Dirichlet form `E_{γ,N,E}`, gap `Δ_{γ,N,E}` → `exchangeCollision`, `pairAvgOp`, `kacGenerator`, `dirichletForm` (`Generator.lean`), `spectralGap` (`ScalingGap.lean`)
-  - Lemma 1.1 (Eq. (1.9)) → `spectralGap_scaling` (`ScalingGap.lean`)
+  - Lemma 1.1 (Eq. (1.9)) → `spectralGap_scaling`, `spectralGap_one_degenerate` (`ScalingGap.lean`)
   - Lemma 1.2 (Eq. (1.11)) → `kacGenerator_two`, `spectralGap_two` (`ScalingGap.lean`)
   - Theorem 1.3 (Eq. (1.12)) → `spectralGap_uniform_lower_bound`, `spectralGap_uniform_lower_bound_of_energy`, `spectralGap_half_uniform_lower_bound` (`LargeN.lean`)
 - **Section 2 (The induction)**:

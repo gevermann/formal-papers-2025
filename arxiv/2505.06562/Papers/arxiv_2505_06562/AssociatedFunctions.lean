@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neeraj Kumar Tomar, Fahed Zulfeqarr, M. C.
-   Sharma, "SC*-Normal spaces and some functions", arXiv:2505.06562,
+   Sharma, "SC*-Normal spaces and some functions", arXiv:2505.06562v1,
    https://arxiv.org/abs/2505.06562. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2505_06562.SCStarNormal
 # Functions Associated with $SC^*$-Normal Spaces
 
 This module formalizes Section 3 ("Functions Associated with $SC^*$-Normal Spaces") of Tomar,
-Zulfeqarr, and Sharma ("SC*-Normal spaces and some functions", arXiv:2505.06562), in Lean with
+Zulfeqarr, and Sharma ("SC*-Normal spaces and some functions", arXiv:2505.06562v1), in Lean with
 standard axioms:
 
 1. **Regular and completely continuous mappings**: `IsRMap`, `IsCompletelyContinuous`, and
@@ -34,6 +34,8 @@ standard axioms:
    `isAlmostSCStarIrresolute_iff_image_scStarClosure`, together with the counterexample
    `not_scStarClosure_subset_scStarClosure_image_const_real` refuting the literal source formula.
 4. **Preservation of $SC^*$-normality**:
+   `isSCStarNormalSpace_of_stronglySCStarOpen_continuous_almostSCStarIrresolute_surjective`
+   (matching the exact source hypotheses),
    `isSCStarNormalSpace_of_stronglySCStarOpen_continuous_surjective` (strictly generalizing the
    source statement by omitting `IsAlmostSCStarIrresolute`),
    `isSCStarNormalSpace_of_stronglySCStarClosed_continuous_surjective`, and concrete benchmark
@@ -57,8 +59,10 @@ standard axioms:
   `Papers.arxiv_2505_06562.isAlmostSCStarIrresolute_iff_image_scStarClosure`: structural
   characterizations of almost $SC^*$-irresolute maps, together with
   `Papers.arxiv_2505_06562.not_scStarClosure_subset_scStarClosure_image_const_real`.
-- `Papers.arxiv_2505_06562.isSCStarNormalSpace_of_stronglySCStarOpen_continuous_surjective`,
-  `Papers.arxiv_2505_06562.isSCStarNormalSpace_of_stronglySCStarClosed_continuous_surjective`:
+- In `Papers.arxiv_2505_06562`:
+  `isSCStarNormalSpace_of_stronglySCStarOpen_continuous_almostSCStarIrresolute_surjective`,
+  `isSCStarNormalSpace_of_stronglySCStarOpen_continuous_surjective`,
+  `isSCStarNormalSpace_of_stronglySCStarClosed_continuous_surjective`:
   preservation of $SC^*$-normality under surjective continuous strongly $SC^*$-open and strongly
   $SC^*$-closed maps, with benchmark instantiations on `fun x : ℝ ↦ x + 1`.
 
@@ -80,14 +84,27 @@ standard axioms:
 - Theorem 3.5: `isAlmostSCStarIrresolute_iff_image_scStarClosure` (repaired),
   `not_scStarClosure_subset_scStarClosure_image_const_real`,
   `exists_isAlmostSCStarIrresolute_not_scStarClosure_subset_real`.
-- Theorem 3.6: `isSCStarNormalSpace_of_stronglySCStarOpen_continuous_surjective` (strictly
-  generalized by omitting `IsAlmostSCStarIrresolute`),
+- Theorem 3.6:
+  `isSCStarNormalSpace_of_stronglySCStarOpen_continuous_almostSCStarIrresolute_surjective`
+  (exact source hypotheses), `isSCStarNormalSpace_of_stronglySCStarOpen_continuous_surjective`
+  (strictly generalized by omitting `IsAlmostSCStarIrresolute`),
   `isSCStarNormalSpace_real_via_stronglySCStarOpen_add_one`.
 - Theorem 3.7: `isSCStarNormalSpace_of_stronglySCStarClosed_continuous_surjective`,
   `isSCStarNormalSpace_real_via_stronglySCStarClosed_add_one`.
+
+## Formalization Notes
+
+1. Theorem 3.5 omits the image map $f$ on the left-hand side of its literal inclusion
+   $SC^*\text{-}\mathrm{cl}(U) \subseteq SC^*\text{-}\mathrm{cl}(f(U))$, which is ill-typed for
+   $X \neq Y$ and false on $\mathbb{R}$ (`not_scStarClosure_subset_scStarClosure_image_const_real`).
+   The repaired characterization `isAlmostSCStarIrresolute_iff_image_scStarClosure` restores $f$ on
+   the left-hand side ($f(SC^*\text{-}\mathrm{cl}(U)) \subseteq SC^*\text{-}\mathrm{cl}(f(U))$).
+2. Theorem 3.6 assumes `IsAlmostSCStarIrresolute f` in its statement, which is redundant
+   (`isSCStarNormalSpace_of_stronglySCStarOpen_continuous_surjective`). Both the 1:1 literal
+   statement and the stronger generalization are formalized.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_06562
 
@@ -102,6 +119,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- A function $f : X \to Y$ between topological spaces is an **$R$-map** if the preimage
 $f^{-1}(V)$ is regular open in $X$ for every regular open subset $V \subseteq Y$. -/
+@[expose, nolint defsWithUnderscore]
 def IsRMap (f : X → Y) : Prop :=
   ∀ ⦃V : Set Y⦄, IsRegularOpen V → IsRegularOpen (f ⁻¹' V)
 
@@ -123,6 +141,7 @@ theorem IsRMap.preimage {f : X → Y} (hf : IsRMap f) {V : Set Y} (hV : IsRegula
 
 /-- A function $f : X \to Y$ between topological spaces is **completely continuous** if the
 preimage $f^{-1}(V)$ is regular open in $X$ for every open subset $V \subseteq Y$. -/
+@[expose, nolint defsWithUnderscore]
 def IsCompletelyContinuous (f : X → Y) : Prop :=
   ∀ ⦃V : Set Y⦄, IsOpen V → IsRegularOpen (f ⁻¹' V)
 
@@ -144,6 +163,7 @@ theorem IsCompletelyContinuous.preimage {f : X → Y} (hf : IsCompletelyContinuo
 
 /-- A function $f : X \to Y$ between topological spaces is **$rc$-continuous** if the preimage
 $f^{-1}(F)$ is regular closed in $X$ for every regular closed subset $F \subseteq Y$. -/
+@[expose, nolint defsWithUnderscore]
 def IsRCContinuous (f : X → Y) : Prop :=
   ∀ ⦃F : Set Y⦄, IsRegularClosed F → IsRegularClosed (f ⁻¹' F)
 
@@ -234,6 +254,7 @@ variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- A function $f : X \to Y$ between topological spaces is **strongly $SC^*$-open** if $f(U)$ is
 $SC^*$-open in $Y$ for every $SC^*$-open subset $U \subseteq X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStronglySCStarOpen (f : X → Y) : Prop :=
   ∀ ⦃U : Set X⦄, IsSCStarOpen U → IsSCStarOpen (f '' U)
 
@@ -260,6 +281,7 @@ theorem isStronglySCStarOpen_all (f : X → Y) : IsStronglySCStarOpen f :=
 
 /-- A function $f : X \to Y$ between topological spaces is **strongly $SC^*$-closed** if $f(F)$
 is $SC^*$-closed in $Y$ for every $SC^*$-closed subset $F \subseteq X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStronglySCStarClosed (f : X → Y) : Prop :=
   ∀ ⦃F : Set X⦄, IsSCStarClosed F → IsSCStarClosed (f '' F)
 
@@ -286,6 +308,7 @@ theorem isStronglySCStarClosed_all (f : X → Y) : IsStronglySCStarClosed f :=
 
 /-- A subset $N \subseteq X$ is an **$SC^*$-neighborhood** of $x \in X$ if there exists an
 $SC^*$-open subset $U \subseteq X$ such that $x \in U \subseteq N$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSCStarNhds (N : Set X) (x : X) : Prop :=
   ∃ U : Set X, IsSCStarOpen U ∧ x ∈ U ∧ U ⊆ N
 
@@ -326,6 +349,7 @@ theorem isSCStarNhds_iff_mem_scStarInterior {N : Set X} {x : X} :
 /-- A function $f : X \to Y$ between topological spaces is **almost $SC^*$-irresolute** if for
 every $x \in X$ and every $SC^*$-neighborhood $V$ of $f(x)$, $SC^*\text{-}\mathrm{cl}(f^{-1}(V))$
 is an $SC^*$-neighborhood of $x$. -/
+@[expose, nolint defsWithUnderscore]
 def IsAlmostSCStarIrresolute (f : X → Y) : Prop :=
   ∀ (x : X) ⦃V : Set Y⦄, IsSCStarNhds V (f x) → IsSCStarNhds (scStarClosure (f ⁻¹' V)) x
 
@@ -475,6 +499,14 @@ theorem isSCStarNormalSpace_of_stronglySCStarOpen_continuous_surjective {f : X �
       _ ⊆ f '' U := image_mono hAU
   · rw [scStarClosure_eq_self]
     exact image_subset_iff.mpr (subset_scStarClosure.trans hUB)
+
+/-- Exact source-statement version of Theorem 3.6: every strongly $SC^*$-open, continuous,
+almost-$SC^*$-irresolute, surjective image of an $SC^*$-normal space is $SC^*$-normal. -/
+theorem isSCStarNormalSpace_of_stronglySCStarOpen_continuous_almostSCStarIrresolute_surjective
+    {f : X → Y} (hf_open : IsStronglySCStarOpen f) (hf_cont : Continuous f)
+    (_hf_alm : IsAlmostSCStarIrresolute f) (hf_surj : Function.Surjective f)
+    (hX : IsSCStarNormalSpace X) : IsSCStarNormalSpace Y :=
+  isSCStarNormalSpace_of_stronglySCStarOpen_continuous_surjective hf_open hf_cont hf_surj hX
 
 /-- Every strongly $SC^*$-closed, continuous, surjective image of an $SC^*$-normal space is
 $SC^*$-normal. -/

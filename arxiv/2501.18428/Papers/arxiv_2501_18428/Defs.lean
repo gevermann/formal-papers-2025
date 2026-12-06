@@ -63,11 +63,11 @@ This module formalizes the foundational norms, weak spatial derivatives, standin
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* `\label{non periodic equation0}`, `\label{non periodic equation}`:
+* Eq. (1), Eq. (2):
   `nonlocalConv`, `IsDistributionalEikonalSolution`, `IsDistributionalTransportSolution`.
 * `(H1)`, `(H2)`, `(H2)'`, `(H3)`, `(H4)`: `IsInitialDataH1`, `IsKernelH2`, `IsKernelH2Prime`,
   `IsPeriodicParamsH3`, `IsPeriodicInitialDataH4`.
-* `\label{densitetotale}`, `\label{equation involving u}`, `\label{conv.prod.perio}`:
+* Eq. (9), Eq. (10), Eq. (15):
   `total_dislocation_density_preserved`, `nonlocalConv_add_linear_ramp`, `periodicConv`.
 
 ## Formalization notes
@@ -539,7 +539,7 @@ theorem IsInitialDataH1.sub_bounds {v₀ dv₀ : ℝ → ℝ} (h : IsInitialData
     by linarith [(_root_.abs_le.1 (h.abs_le b)).2, (_root_.abs_le.1 (h.abs_le a)).1]⟩
 
 /-- Hypothesis `(H2)`: `K ∈ L¹(ℝ)` is even, has integral zero, and satisfies
-`(𝓕 K ξ).re ≤ 0` for all `ξ ≠ 0` (`\label{fourier transform is negative}`). -/
+`(𝓕 K ξ).re ≤ 0` for all `ξ ≠ 0` (Eq. (6)). -/
 structure IsKernelH2 (K : ℝ → ℝ) : Prop where
   integrable : Integrable K volume
   even : ∀ x, K (-x) = K x
@@ -1095,14 +1095,14 @@ theorem nonlocalConv_def (K w : ℝ → ℝ) (x : ℝ) :
     nonlocalConv K w x = ∫ z, K (x - z) * w z := by rfl
 
 /-- Periodic Lebesgue convolution `(w ∗ z)(x) = ∫ y in (-P)..P, w (x - y) * z y`
-(`\label{conv.prod.perio}`). -/
+(Eq. (15)). -/
 noncomputable def periodicConv (P : ℝ) (w z : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ y in (-P)..P, w (x - y) * z y
 
 theorem periodicConv_def (P : ℝ) (w z : ℝ → ℝ) (x : ℝ) :
     periodicConv P w z x = ∫ y in (-P)..P, w (x - y) * z y := by rfl
 
-/-- Conservation of total dislocation density `\label{densitetotale}`: for any `2 * P`-periodic
+/-- Conservation of total dislocation density Eq. (9): for any `2 * P`-periodic
 function `vP` at time `t` with `v(x, t) = vP(x, t) + L^P * x` and
 `L^P = (v₀ P - v₀ (-P)) / (2 * P)`,
 `v P - v (-P) = v₀ P - v₀ (-P)` and `∫_{-P}^P (dvP + L^P) = v₀ P - v₀ (-P)`. -/
@@ -1123,7 +1123,7 @@ theorem total_dislocation_density_preserved {P : ℝ} (hP : 0 < P) {v₀ vP dvP 
   field_simp [hP.ne']
   ring
 
-/-- Linear-ramp invariance of the nonlocal velocity `\label{equation involving u}` (`main.tex`
+/-- Linear-ramp invariance of the nonlocal velocity Eq. (10) (`main.tex`
 lines 203–206): under `(H2)` and `(H2)'`, if `vP` is measurable and bounded, then
 `K ⋆ (vP + L * id) = K ⋆ vP`. -/
 theorem nonlocalConv_add_linear_ramp {K vP : ℝ → ℝ} (hK : IsKernelH2 K)
@@ -1162,7 +1162,7 @@ theorem nonlocalConv_add_linear_ramp {K vP : ℝ → ℝ} (hK : IsKernelH2 K)
   linarith
 
 /-- Distributional solution of the full-space nonlocal transport PDE
-`\label{non periodic equation}`:
+Eq. (2):
 `∂_t v = (K ⋆ v) * ∂_x v` in `𝓓'(ℝ × (0, T))` with initial condition `v(·, 0) = v₀`. -/
 structure IsDistributionalTransportSolution (T : ℝ) (K v₀ : ℝ → ℝ)
     (v vx : ℝ × ℝ → ℝ) : Prop where
@@ -1178,7 +1178,7 @@ structure IsDistributionalTransportSolution (T : ℝ) (K v₀ : ℝ → ℝ)
     - ∫ p in univ ×ˢ Ioo 0 T, v p * deriv (fun t ↦ φ (p.1, t)) p.2 =
       ∫ p in univ ×ˢ Ioo 0 T, nonlocalConv K (fun z ↦ v (z, p.2)) p.1 * vx p * φ p
 
-/-- Distributional solution of the full-space nonlocal eikonal PDE `\label{non periodic equation0}`:
+/-- Distributional solution of the full-space nonlocal eikonal PDE Eq. (1):
 `∂_t v = (K ⋆ v) * |∂_x v|` in `𝓓'(ℝ × (0, T))` with initial condition `v(·, 0) = v₀`. -/
 structure IsDistributionalEikonalSolution (T : ℝ) (K v₀ : ℝ → ℝ)
     (v vx : ℝ × ℝ → ℝ) : Prop where
@@ -1195,7 +1195,7 @@ structure IsDistributionalEikonalSolution (T : ℝ) (K v₀ : ℝ → ℝ)
       ∫ p in univ ×ˢ Ioo 0 T, nonlocalConv K (fun z ↦ v (z, p.2)) p.1 * |vx p| * φ p
 
 /-- Any distributional transport solution with `vx ≥ 0` a.e. on `ℝ × (0, T)` is automatically a
-distributional solution of the nonlocal eikonal equation `\label{non periodic equation0}`. -/
+distributional solution of the nonlocal eikonal equation Eq. (1). -/
 theorem IsDistributionalTransportSolution.toEikonal {T : ℝ} {K v₀ : ℝ → ℝ}
     {v vx : ℝ × ℝ → ℝ} (h : IsDistributionalTransportSolution T K v₀ v vx)
     (hvx_nn : ∀ᵐ p ∂(volume.restrict (univ ×ˢ Ioo 0 T)), 0 ≤ vx p) :

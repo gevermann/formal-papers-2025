@@ -117,7 +117,7 @@ private lemma two_mul_sin_half_mul_cosineSum (Pc : ℕ) (w : ℝ) :
     rw [harg]
     ring
 
-/-- Closed-form trigonometric identity (`eq:stability` and Appendix B):
+/-- Closed-form trigonometric identity (Section III.A `Eq. (2)` and Appendix B):
 `∑ k ∈ {1, ..., Pc}, cos (w * k) = sin (Pc * w / 2) * cos ((Pc + 1) * w / 2) / sin (w / 2)`
 whenever `sin (w / 2) ≠ 0`. -/
 theorem cosineSum_eq_div_sin (Pc : ℕ) {w : ℝ} (hw : Real.sin (w / 2) ≠ 0) :
@@ -411,7 +411,7 @@ theorem modeEigenvalueMinus_eq_neg_one_of_eq {γ A : ℝ} (hγ1 : γ < 1) (hA : 
 
 /-- For `γ > 0` and `A₁ < A₂ ≤ -(1 + γ + 2 * √γ)` (covering `A ≤ -2 * (1 + γ)` when `γ ∈ (0, 1)`),
 `modeEigenvalueMinus γ A` is real and strictly monotone increasing in `A`
-(`app:linear`: "Since `λ_w^-(A)` increases with `A`..."). -/
+(Appendix B, line 283: "Since `λ_w^-(A)` increases with `A`..."). -/
 theorem modeEigenvalueMinus_re_lt_re_of_lt {γ A₁ A₂ : ℝ} (hγ0 : 0 < γ)
     (hA₁ : A₁ < A₂) (hA₂ : A₂ ≤ -(1 + γ + 2 * Real.sqrt γ)) :
     (modeEigenvalueMinus γ A₁).re < (modeEigenvalueMinus γ A₂).re := by
@@ -453,7 +453,7 @@ theorem modeEigenvalueMinus_re_lt_re_of_lt {γ A₁ A₂ : ℝ} (hγ0 : 0 < γ)
     Real.sqrt_lt_sqrt h2 hdisc_lt
   linarith
 
-/-- For `γ < 1`, `λ_w^- = -1` holds if and only if `A_w = -2 * (1 + γ)` (`app:linear`). -/
+/-- For `γ < 1`, `λ_w^- = -1` holds if and only if `A_w = -2 * (1 + γ)` (Appendix B, line 283). -/
 theorem modeEigenvalueMinus_eq_neg_one_iff {γ A : ℝ} (hγ1 : γ < 1) :
     modeEigenvalueMinus γ A = (-1 : ℂ) ↔ A = -2 * (1 + γ) := by
   constructor
@@ -462,7 +462,7 @@ theorem modeEigenvalueMinus_eq_neg_one_iff {γ A : ℝ} (hγ1 : γ < 1) :
     exact Or.inr h.symm
   · exact modeEigenvalueMinus_eq_neg_one_of_eq hγ1
 
-/-- For `γ ∈ (0, 1)`, `Re(λ^-(γ, A)) < -1 ↔ A < -2 * (1 + γ)` (`app:linear`). -/
+/-- For `γ ∈ (0, 1)`, `Re(λ^-(γ, A)) < -1 ↔ A < -2 * (1 + γ)` (Appendix B, line 283). -/
 theorem modeEigenvalueMinus_re_lt_neg_one_iff {γ A : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
     (modeEigenvalueMinus γ A).re < -1 ↔ A < -2 * (1 + γ) := by
   set b := γ + 1 + A
@@ -521,7 +521,7 @@ theorem modeEigenvalueMinus_re_lt_neg_one_iff {γ A : ℝ} (hγ0 : 0 < γ) (hγ1
     exact ⟨fun h ↦ absurd h hnot_re, fun h ↦ absurd h hnot_lt⟩
 
 /-- Complete unit-disk characterization for the lower branch `λ^-` when `A < -1` and `γ ∈ (0, 1)`:
-`‖λ^-‖ < 1 ↔ -2 * (1 + γ) < A` (`app:linear`). -/
+`‖λ^-‖ < 1 ↔ -2 * (1 + γ) < A` (Appendix B, line 283). -/
 theorem norm_modeEigenvalueMinus_lt_one_iff {γ A : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1)
     (hA : A < -1) :
     ‖modeEigenvalueMinus γ A‖ < 1 ↔ -2 * (1 + γ) < A := by
@@ -627,7 +627,7 @@ theorem exists_eq_discreteCosineSumMin (N Pc : ℕ) [NeZero N] :
   exact ⟨l, hl⟩
 
 /-- For even `N ≥ 2` and any `Pc ≥ 1`, `discreteCosineSumMin N Pc ≤ 0 < Pc`, so the denominator
-`Pc - S_min` in `eq:stability` is strictly positive. -/
+`Pc - S_min` in `Eq. (2)` is strictly positive. -/
 theorem discreteCosineSumMin_le_zero_of_even {N : ℕ} [NeZero N] (hN : 2 ≤ N) (heven : Even N)
     (Pc : ℕ) :
     discreteCosineSumMin N Pc ≤ 0 := by
@@ -655,7 +655,7 @@ theorem sub_discreteCosineSumMin_pos_of_even {N : ℕ} [NeZero N] (hN : 2 ≤ N)
   linarith
 
 /-- Critical coupling strength `K_crit = (2 * (1 + γ) - K₀) * (Pc / (Pc - S_min))`
-(`eq:stability`). -/
+(Section III.A `Eq. (2)`, lines 93–98). -/
 @[expose] noncomputable def periodDoublingCriticalCoupling (N Pc : ℕ) [NeZero N] (γ K₀ : ℝ) : ℝ :=
   (2 * (1 + γ) - K₀) * ((Pc : ℝ) / ((Pc : ℝ) - discreteCosineSumMin N Pc))
 
@@ -664,8 +664,8 @@ theorem periodDoublingCriticalCoupling_def (N Pc : ℕ) [NeZero N] (γ K₀ : �
       (2 * (1 + γ) - K₀) * ((Pc : ℝ) / ((Pc : ℝ) - discreteCosineSumMin N Pc)) :=
   rfl
 
-/-- Exact period-doubling criticality equivalence (`eq:stability` and Appendix B):
-for even `N ≥ 2`, `Pc ≥ 1`, `K > 0`, and `K₀ < 2 * (1 + γ)`, the minimum discrete mode
+/-- Exact period-doubling criticality equivalence (Section III.A `Eq. (2)` and Appendix B):
+for even `N ≥ 2`, `Pc ≥ 1`, and `K > 0`, the minimum discrete mode
 coefficient `min_l A(2πl/N)` equals `-2 * (1 + γ)` iff `K = periodDoublingCriticalCoupling`. -/
 theorem periodDoublingCriticalCoupling_iff {N Pc : ℕ} [NeZero N] (hN : 2 ≤ N) (heven : Even N)
     (hPc : 1 ≤ Pc) {γ K₀ K : ℝ} (hK : 0 < K) :
@@ -762,7 +762,7 @@ theorem nearestNeighborCriticalCurve {N : ℕ} [NeZero N] (hN : 2 ≤ N) (heven 
   norm_num
   constructor <;> intro h <;> linarith
 
-/-- Continuum vs finite-`N` onset comparison (`subsec:sync`): since
+/-- Continuum vs finite-`N` onset comparison (Section III.A, lines 115–116): since
 `sInf (Set.range (cosineSum Pc)) ≤ discreteCosineSumMin N Pc ≤ 0 < Pc`, the continuum critical
 coupling is at most the finite-`N` critical coupling whenever `K₀ ≤ 2 * (1 + γ)`. -/
 theorem continuumCriticalCoupling_le_discrete {N Pc : ℕ} [NeZero N] (hN : 2 ≤ N) (heven : Even N)
@@ -792,8 +792,8 @@ theorem continuumCriticalCoupling_le_discrete {N Pc : ℕ} [NeZero N] (hN : 2 �
   rw [periodDoublingCriticalCoupling]
   exact mul_le_mul_of_nonneg_left hfrac (by linarith)
 
-/-- Subcritical stability and supercritical instability dichotomy for Eq. (2) (`subsec:sync`,
-`app:linear`): for even `N ≥ 2`, `Pc ≥ 1`, `γ ∈ (0, 1)`, and `K₀ > 1`:
+/-- Subcritical stability and supercritical instability dichotomy for `Eq. (2)` (Section III.A,
+lines 93–98, and Appendix B, line 283): for even `N ≥ 2`, `Pc ≥ 1`, `γ ∈ (0, 1)`, and `K₀ > 1`:
 1. If `0 < K < K_crit`, then every Fourier mode has both eigenvalues strictly inside the open unit
    disk (`‖λ_l^+‖ < 1` and `‖λ_l^-‖ < 1`).
 2. If `K_crit < K` (and `0 < K`), then some discrete Fourier mode `l : Fin N` is unstable with

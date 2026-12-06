@@ -230,6 +230,7 @@ theorem lazyDigestBlockPrefix_prg
 
 /-- Deterministic projection extracting the first byte (`8` bits) from each of `count` blocks
 of width `width` concatenated into `bits`. -/
+@[nolint defsWithUnderscore]
 def extractBlockBytes (count width : ℕ) (bits : List Bool) : List Bool :=
   (BitString.listRows count width bits).flatMap (List.take 8)
 
@@ -442,6 +443,7 @@ theorem xor_uniform_of_exists_uniform {m : ℕ} {G : Type*} [Fintype G]
 
 /-- Finite keyed XOR combiner of `m` functions `F i : Key i → D → BitString w`
 (`main.tex:404-414`). -/
+@[nolint defsWithUnderscore]
 def xorFinitePRF {m w : ℕ} {Key : Fin m → Type} {D : Type}
     (F : ∀ i : Fin m, Key i → D → BitString w) (keys : ∀ i, Key i) (x : D) : BitString w :=
   ∑ i, F i (keys i) x
@@ -449,6 +451,7 @@ def xorFinitePRF {m w : ℕ} {Key : Fin m → Type} {D : Type}
 /-- Finite PRF reduction from `xorFinitePRF F` to any single component `F i₀`: samples independent
 keys for all components, ignores coordinate `i₀`, and XORs the remaining `m - 1` functions with
 every reply of its own oracle. -/
+@[nolint defsWithUnderscore]
 noncomputable def xorFiniteReduction {m w : ℕ} {Key : Fin m → Type} [∀ i, Fintype (Key i)]
     [∀ i, Nonempty (Key i)] {D : Type}
     (F : ∀ i : Fin m, Key i → D → BitString w) (i₀ : Fin m)
@@ -584,6 +587,7 @@ theorem prf_advantage_xorFinitePRF_eq {m w : ℕ} {Key : Fin m → Type}
 /-- Word-level asymptotic real PRF experiment for the `m`-way XOR combiner `xorMultiHash`
 (`main.tex:404-414`): samples `m` independent uniform `n`-bit keys (packed into `m * n` bits) and
 answers each `inLen n`-bit query with the bitwise XOR of all `m` families. -/
+@[nolint defsWithUnderscore]
 noncomputable def xorMultiHashRealGame {m : ℕ} (inLen outLen : ℕ → ℕ)
     (families : Fin m → List Bool → List Bool → List Bool)
     (adversary : OracleDistinguisher) (n : ℕ) : ProbComp Bool := do
@@ -610,6 +614,7 @@ private def xorMultiHashHandler {m : ℕ} (inLen outLen : ℕ → ℕ)
   else pure []
 
 /-- Word-level oracle-PPT reduction from `xorMultiHashRealGame` to component `i₀ : Fin m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def xorMultiHashReduction {m : ℕ} (inLen outLen : ℕ → ℕ)
     (families : Fin m → List Bool → List Bool → List Bool) (i₀ : Fin m)
     (adversary : OracleDistinguisher) : OracleDistinguisher :=

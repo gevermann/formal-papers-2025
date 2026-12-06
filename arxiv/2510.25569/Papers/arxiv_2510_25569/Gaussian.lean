@@ -59,6 +59,7 @@ section BinaryGaussian
 variable {X : Type*} [MeasurableSpace X]
 
 /-- Euclidean norm of the vote vector `f(x) ∈ ℝ^n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def voteVec {n : ℕ} (f : Fin n → X → ℝ) (x : X) : EuclideanSpace ℝ (Fin n) :=
   (EuclideanSpace.equiv (Fin n) ℝ).symm fun i => f i x
 

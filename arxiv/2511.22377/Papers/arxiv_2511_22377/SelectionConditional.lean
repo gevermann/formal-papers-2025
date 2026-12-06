@@ -77,24 +77,24 @@ Corresponds to Section 2 ("Selection Functions and Conditionals", lines 160–23
 preferential-conditional discussion in Section 3 (line 311) of `arXiv:2511.22377v1`
 (`tark25.tex`):
 
-- Equation `\eqref{eqCond}` (lines 163–174): `SelectionFunction`, `selCond`, `atom_le_selCond_iff`,
+- Eq. (1) (`tark25.tex:163–174`): `SelectionFunction`, `selCond`, `atom_le_selCond_iff`,
   `mem_atomsBelow_selCond_iff`.
-- Selection function constraints (lines 181–202): `IsEmptySelection`, `IsNormalSelection`,
+- Selection function constraints (`tark25.tex:181–202`): `IsEmptySelection`, `IsNormalSelection`,
   `IsIdentitySelection`, `IsCentering1Selection`, `IsCentering2Selection`, `IsCenteredSelection`,
   `IsUniqueSelection`, `IsWellOrderedSelection`, `IsNestedSelection`.
-- Fact 1 (`\label{fc:propoff}`, lines 206–221): `selCond_bot_eq_top_iff`,
+- Fact 1 (`tark25.tex:206–221`): `selCond_bot_eq_top_iff`,
   `selCond_le_compl_selCond_compl_iff`, `selCond_self_eq_top_iff`, `selCond_le_compl_sup_iff`,
   `inf_le_selCond_iff`, `inf_le_selCond_and_le_compl_sup_iff`,
   `selCond_compl_sup_selCond_eq_top_iff`, `selCond_inf_le_bihimp_iff`,
   `selCond_nesting_bihimp_eq_top_iff`, `fact1_selection_conditional_iff`.
-- Variably strict, counterfactual, and Stalnaker conditionals (lines 224–225, 311):
+- Variably strict, counterfactual, and Stalnaker conditionals (`tark25.tex:224–225, 311`):
   `IsVariablyStrictSelection`, `IsCounterfactualSelection`, `IsStalnakerSelection`,
   `preorderSelection`, `stalnakerWitnessFin3`, `counterfactualNotUniqueWitnessFin3`.
 
 ## Formalization Notes
 
-In the ninth equivalence of Fact 1 (`\label{fc:propoff}`, line 217 of `tark25.tex`), the left-hand
-side is written `((a ∨ b) ⊳_f a) ∨ ((a ∨ b) ⊳_f b) ∨ (((a ∨ b) ⊳_f c) = ((a ⊳_f c) ∧ (b ⊳_f c)))`,
+In the ninth equivalence of Fact 1 (`tark25.tex:217`), the left-hand side is written
+`((a ∨ b) ⊳_f a) ∨ ((a ∨ b) ⊳_f b) ∨ (((a ∨ b) ⊳_f c) = ((a ⊳_f c) ∧ (b ⊳_f c)))`,
 mixing Boolean joins `∨` on the first two disjuncts with `=` in the third disjunct and omitting
 `= ⊤`. Interpreting the third disjunct via Boolean bi-implication `bihimp` (`↔`) and equating the
 threefold Boolean join to `⊤` (matching Lewis's $\mathrm{C0}$ axiom) yields the exact equivalence

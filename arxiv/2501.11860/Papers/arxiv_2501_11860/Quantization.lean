@@ -42,15 +42,15 @@ trellis decomposition and Viterbi dynamic programming optimality live in
 
 ## Source correspondence
 
-* Section 1.3 (lines 215–228): `quantize`, `quantizedSet`, `\eqref{eq:emp-dist}` (`empDist`).
-* Section 2 (lines 237–264): `\eqref{eq:qmap-weights}` (`qmapWeights`, `qmapRegularizer`),
-  `\eqref{eq:qmap-despeckle}` (`bdqmapQuantizedObj`, `bdqmapObj`, `IsBdqmapMinimizer`),
+* Section 1.3 (lines 215–228): `quantize`, `quantizedSet`, Eq. (1) (`empDist`).
+* Section 2 (lines 237–264): Eq. (2) (`qmapWeights`, `qmapRegularizer`),
+  Eq. (3) (`bdqmapQuantizedObj`, `bdqmapObj`, `IsBdqmapMinimizer`),
   conditional log-likelihood (`neg_log_gaussianPDFReal_prod_eq`).
 * Section 5.1 (lines 910–916): `IsBdqmapDiscreteMinimizer`,
   `bdqmapMinimizer_le_discreteMinimizer` (Remark 1).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal unitInterval
@@ -60,7 +60,7 @@ namespace Papers.arxiv_2501_11860
 /-! ### Scalar and vector b-bit quantization -/
 
 /-- The `b`-bit uniform scalar quantizer `[x]_b = 2^{-b} ⌊2^b x⌋`. -/
-noncomputable def quantize (b : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def quantize (b : ℕ) (x : ℝ) : ℝ :=
   (2 : ℝ) ^ (-(b : ℤ)) * (⌊(2 : ℝ) ^ b * x⌋ : ℝ)
 
 /-- Definitional unfolding of `quantize`. -/
@@ -135,7 +135,7 @@ theorem quantize_eq_of_mem_Ico {b : ℕ} {k : ℤ} {x : ℝ}
   ring
 
 /-- Elementwise `b`-bit quantization on `Fin n → ℝ`. -/
-noncomputable def quantizeVec (b : ℕ) {n : ℕ} (x : Fin n → ℝ) : Fin n → ℝ :=
+@[expose] noncomputable def quantizeVec (b : ℕ) {n : ℕ} (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ quantize b (x i)
 
 /-- Definitional unfolding of `quantizeVec`. -/
@@ -153,7 +153,7 @@ theorem quantizeVec_idempotent (b : ℕ) {n : ℕ} (x : Fin n → ℝ) :
   simp [quantizeVec_apply]
 
 /-- The `b`-bit quantized alphabet `X_b = {[x]_b : x ∈ X}`. -/
-noncomputable def quantizedSet (b : ℕ) (S : Set ℝ) : Set ℝ :=
+@[expose] noncomputable def quantizedSet (b : ℕ) (S : Set ℝ) : Set ℝ :=
   quantize b '' S
 
 /-- Definitional unfolding of `quantizedSet`. -/
@@ -187,7 +187,7 @@ theorem finite_quantizedSet_Icc (b : ℕ) (xm xM : ℝ) :
 /-! ### k-th order empirical distribution -/
 
 /-- Contiguous length-`k` window starting at position `i` inside a length-`n` sequence (`k ≤ n`). -/
-def windowSlice {α : Type*} {n k : ℕ} (hk : k ≤ n) (u : Fin n → α)
+@[expose] def windowSlice {α : Type*} {n k : ℕ} (hk : k ≤ n) (u : Fin n → α)
     (i : Fin (n - k + 1)) : Fin k → α :=
   fun j ↦ u ⟨i.1 + j.1, by omega⟩
 
@@ -202,7 +202,8 @@ theorem windowSlice_apply {α : Type*} {n k : ℕ} (hk : k ≤ n) (u : Fin n →
     windowSlice hk u i j = u ⟨i.1 + j.1, by omega⟩ := rfl
 
 /-- The `k`-th order empirical distribution `p̂^k(a^k | u^n)` for `1 ≤ k ≤ n`. -/
-noncomputable def empDist {α : Type*} {n : ℕ} (k : ℕ) (a : Fin k → α) (u : Fin n → α) : ℝ := by
+@[expose] noncomputable def empDist {α : Type*} {n : ℕ} (k : ℕ) (a : Fin k → α) (u : Fin n → α) :
+    ℝ := by
   classical
   exact if hk : 1 ≤ k ∧ k ≤ n then
     ((Finset.univ.filter fun i : Fin (n - k + 1) ↦ windowSlice hk.2 u i = a).card : ℝ) /
@@ -370,7 +371,7 @@ theorem neg_log_gaussianPDFReal_prod_eq {n : ℕ} {x y : Fin n → ℝ} (hx : �
 
 /-- Learned `k`-th order quantized source weights `w_{a^k} = -log P([X^k]_b = a^k)`, guarded on
 `1 ≤ k`, `1 ≤ b`, and strictly positive cell probability `0 < μ.real {...}`. -/
-noncomputable def qmapWeights {n : ℕ} (μ : Measure (Fin n → ℝ)) (k b : ℕ) (hk : k ≤ n)
+@[expose] noncomputable def qmapWeights {n : ℕ} (μ : Measure (Fin n → ℝ)) (k b : ℕ) (hk : k ≤ n)
     (a : Fin k → ℝ) : ℝ := by
   classical
   exact if 1 ≤ k ∧ 1 ≤ b ∧
@@ -420,7 +421,7 @@ theorem qmapWeights_pos {n : ℕ} (μ : Measure (Fin n → ℝ)) {k b : ℕ} (hk
   exact Real.log_neg hpos hlt
 
 /-- The BD-QMAP sequence regularizer `c_w(u^n) = ∑_{a^k ∈ S} w_{a^k} p̂^k(a^k | u^n)`. -/
-noncomputable def qmapRegularizer {n k : ℕ} (S : Finset (Fin k → ℝ))
+@[expose] noncomputable def qmapRegularizer {n k : ℕ} (S : Finset (Fin k → ℝ))
     (w : (Fin k → ℝ) → ℝ) (u : Fin n → ℝ) : ℝ :=
   ∑ a ∈ S, w a * empDist k a u
 
@@ -437,6 +438,7 @@ theorem qmapRegularizer_nonneg {n k : ℕ} (S : Finset (Fin k → ℝ))
 /-- Unquantized-regularizer BD-QMAP objective expression
 `(1 / n) ∑_{i=1}^n (log (u_i^2) + Y_i^2 / u_i^2) + (λ / b) c_w(u^n)`, guarded on `1 ≤ n`,
 `1 ≤ b`, and `∀ i, u i ≠ 0` (agreeing with `bdqmapQuantizedObj` on quantized sequences). -/
+@[expose]
 noncomputable def bdqmapObj {n k : ℕ} (S : Finset (Fin k → ℝ)) (b : ℕ) (lam : ℝ)
     (w : (Fin k → ℝ) → ℝ) (y u : Fin n → ℝ) : ℝ := by
   classical
@@ -468,9 +470,10 @@ theorem bdqmapObj_eq {n k : ℕ} (S : Finset (Fin k → ℝ)) (b : ℕ) (lam : �
   · rfl
   · exact False.elim (h ⟨hn, hb, hu⟩)
 
-/-- The BD-QMAP objective (`\eqref{eq:qmap-despeckle}`, `main.tex:256, 264`) evaluating
+/-- The BD-QMAP objective (Eq. (3), `main.tex:256, 264`) evaluating
 `c_w([u^n]_b)` on the `b`-bit quantized representation of candidate `u^n`, guarded on `1 ≤ n`,
 `1 ≤ b`, and `∀ i, u i ≠ 0`. -/
+@[expose]
 noncomputable def bdqmapQuantizedObj {n k : ℕ} (S : Finset (Fin k → ℝ)) (b : ℕ) (lam : ℝ)
     (w : (Fin k → ℝ) → ℝ) (y u : Fin n → ℝ) : ℝ := by
   classical
@@ -515,6 +518,7 @@ theorem bdqmapQuantizedObj_eq_bdqmapObj_of_quantized {n k : ℕ} (S : Finset (Fi
 
 /-- Predicate asserting that `u` minimizes the BD-QMAP objective `bdqmapQuantizedObj` over valid
 continuous domain `X^n` (`1 ≤ n`, `1 ≤ k ≤ n`, `1 ≤ b`, `0 ∉ X`, positive weights `w`). -/
+@[expose]
 def IsBdqmapMinimizer {n k : ℕ} (X : Set ℝ) (S : Finset (Fin k → ℝ)) (b : ℕ) (lam : ℝ)
     (w : (Fin k → ℝ) → ℝ) (y u : Fin n → ℝ) : Prop :=
   1 ≤ n ∧ 1 ≤ k ∧ k ≤ n ∧ 1 ≤ b ∧ (0 : ℝ) ∉ X ∧ (∀ a ∈ S, 0 < w a) ∧
@@ -533,6 +537,7 @@ theorem isBdqmapMinimizer_iff {n k : ℕ} (X : Set ℝ) (S : Finset (Fin k → �
 
 /-- Predicate asserting that `u` minimizes the discrete BD-QMAP_b objective over quantized alphabet
 `Xb^n` (`1 ≤ n`, `1 ≤ k ≤ n`, `1 ≤ b`, `0 ∉ Xb`, `∀ x ∈ Xb, [x]_b = x`, positive weights `w`). -/
+@[expose]
 def IsBdqmapDiscreteMinimizer {n k : ℕ} (Xb : Finset ℝ) (S : Finset (Fin k → ℝ)) (b : ℕ)
     (lam : ℝ) (w : (Fin k → ℝ) → ℝ) (y u : Fin n → ℝ) : Prop :=
   1 ≤ n ∧ 1 ≤ k ∧ k ≤ n ∧ 1 ≤ b ∧ (0 : ℝ) ∉ Xb ∧

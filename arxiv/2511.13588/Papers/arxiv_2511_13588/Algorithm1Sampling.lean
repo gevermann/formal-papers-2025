@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Agustin Castellano, Shijie Pan, Enrique
-   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v1),
+   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v2),
    https://arxiv.org/abs/2511.13588. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,45 +22,48 @@ import Mathlib.Tactic.Linarith
 # Sample Complexity of Algorithm 1
 
 Formalizes Section 5 (Algorithm 1, Proposition 4) and Appendix B.4 of
-*Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v1`).
+*Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v2`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.13588».sampleRadiusBeta`, `Papers.«arxiv-2511.13588».sampleRadiusFeas`,
-  `Papers.«arxiv-2511.13588».sampleRadius`, `Papers.«arxiv-2511.13588».sampleRadiusFeasReg`,
-  `Papers.«arxiv-2511.13588».sampleRadiusReg`: covering half-radii for Algorithm 1.
-- `Papers.«arxiv-2511.13588».isCover_two_mul_of_hit`: doubling argument from a hit `r`-cover
-  to a `(2 * r)`-cover (`eq:180`).
-- `Papers.«arxiv-2511.13588».prob_sample_cover_ge`: `Measure.pi` finite-sample covering
-  guarantee with probability `≥ 1 - δ` (`prop:sample-complexity`, `eq:170`, `eq:190`).
-- `Papers.«arxiv-2511.13588».hypercube_cond_volume_closedBall_ge`: positive ball-measure lower
+- `Papers.arxiv_2511_13588.sampleRadiusBeta`, `Papers.arxiv_2511_13588.sampleRadiusFeas`,
+  `Papers.arxiv_2511_13588.sampleRadius`, `Papers.arxiv_2511_13588.sampleRadiusFeasReg`,
+  `Papers.arxiv_2511_13588.sampleRadiusReg`: covering half-radii for Algorithm 1.
+- `Papers.arxiv_2511_13588.isCover_two_mul_of_hit`: doubling argument from a hit `r`-cover
+  to a `(2 * r)`-cover (`main.tex:1079`, draft `eq:180` at `1115`).
+- `Papers.arxiv_2511_13588.prob_sample_cover_ge`: `Measure.pi` finite-sample covering
+  guarantee with probability `≥ 1 - δ` (`prop:sample-complexity`, `main.tex:507-515`, `1061-1097`).
+- `Papers.arxiv_2511_13588.hypercube_cond_volume_closedBall_ge`: positive ball-measure lower
   bound on hypercubes under `ProbabilityTheory.cond MeasureTheory.volume`.
-- `Papers.«arxiv-2511.13588».alg1RolloutStates`,
-  `Papers.«arxiv-2511.13588».alg1RolloutPolicy`: explicit Algorithm 1 trajectory-rollout dataset
+- `Papers.arxiv_2511_13588.alg1RolloutStates`,
+  `Papers.arxiv_2511_13588.alg1RolloutPolicy`: explicit Algorithm 1 trajectory-rollout dataset
   and nonparametric lookup policy mapping `K` sampled initial states across horizon `T + 1` into
   `Fin (K * (T + 1)) → E`.
-- `Papers.«arxiv-2511.13588».algorithm1_sample_complexity`,
-  `Papers.«arxiv-2511.13588».algorithm1_rollout_sample_complexity`,
-  `Papers.«arxiv-2511.13588».algorithm1_sample_complexity_hypercube`,
-  `Papers.«arxiv-2511.13588».algorithm1_rollout_sample_complexity_hypercube`: combined
+- `Papers.arxiv_2511_13588.algorithm1_sample_complexity`,
+  `Papers.arxiv_2511_13588.algorithm1_rollout_sample_complexity`,
+  `Papers.arxiv_2511_13588.algorithm1_sample_complexity_bigO`,
+  `Papers.arxiv_2511_13588.algorithm1_rollout_sample_complexity_bigO`,
+  `Papers.arxiv_2511_13588.algorithm1_sample_complexity_hypercube`,
+  `Papers.arxiv_2511_13588.algorithm1_rollout_sample_complexity_hypercube`: combined
   finite-sample recursive feasibility, $\beta$-optimality, and explicit
   $O(M \log M \log(1/\delta))$ bounds for Algorithm 1.
 
 ## Source correspondence
 
-- `\label{alg:1}`, `\label{prop:sample-complexity}` (`main.tex:408-433`, `923-949`):
+- `alg:1`, `prop:sample-complexity` (`main.tex:465-480`, `507-515`, `1025-1097`):
   `sampleRadius`, `sampleRadiusReg`, `prob_sample_cover_ge`, `alg1RolloutStates`,
   `alg1RolloutPolicy`, `algorithm1_sample_complexity`, `algorithm1_rollout_sample_complexity`,
+  `algorithm1_sample_complexity_bigO`, `algorithm1_rollout_sample_complexity_bigO`,
   `algorithm1_sample_complexity_hypercube`, `algorithm1_rollout_sample_complexity_hypercube`.
 
 ## Formalization notes
 
-Proposition 4 (`main.tex:425-433`) uses the `ε / (2 L_f)` half-radius from Proposition 3; for
+Proposition 4 (`main.tex:507-515`) uses the `ε / (2 L_f)` half-radius from Proposition 3; for
 `nearestNeighborPolicy` this suffices directly, whereas for `nonparamPolicy` with `lam > L_J` the
 feasibility half-radius must be tightened by `(lam - L_J) / (lam + L_J)` (`sampleRadiusReg`). It
-also implicitly requires `β * (η - L * ε) - L * ε > 0` and a positive lower bound on the ball
-sampling probabilities (established explicitly on hypercubes). See
-`README.md#formalization-notes`.
+also implicitly requires `β * (η - L * ε) - L * ε > 0` and a positive lower bound `c₀ / M` on
+the ball sampling probabilities (established explicitly on hypercubes without assuming `r ≤ H`,
+which follows from `2 ≤ M`). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -73,7 +76,8 @@ namespace Papers.arxiv_2511_13588
 
 section Algorithm1SampleRadii
 
-/-- Performance covering half-radius $r_\beta$ in Proposition 4 (`main.tex:427`, `932-934`). -/
+/-- Performance covering half-radius $r_\beta$ in Proposition 4 (`main.tex:509`, `1057-1058`). -/
+@[nolint defsWithUnderscore]
 def sampleRadiusBeta (ε L lam β η : ℝ) : ℝ :=
   ((β * (η - L * ε) - L * ε) * η) /
     (2 * lam * (2 * η + β * (η - L * ε) - L * ε))
@@ -86,7 +90,8 @@ theorem sampleRadiusBeta_def (ε L lam β η : ℝ) :
   rfl
 
 /-- Feasibility covering half-radius $\varepsilon / (2 L_f)$ for 1-NN in Proposition 4
-(`main.tex:427`). -/
+(`main.tex:509`). -/
+@[nolint defsWithUnderscore]
 def sampleRadiusFeas (ε L_f : ℝ) : ℝ :=
   ε / (2 * L_f)
 
@@ -96,6 +101,7 @@ theorem sampleRadiusFeas_def (ε L_f : ℝ) :
   rfl
 
 /-- Tightened feasibility covering half-radius for `nonparamPolicy` with `lam > L_J`. -/
+@[nolint defsWithUnderscore]
 def sampleRadiusFeasReg (ε L_f L_J lam : ℝ) : ℝ :=
   ((lam - L_J) / (lam + L_J)) * (ε / (2 * L_f))
 
@@ -104,7 +110,8 @@ theorem sampleRadiusFeasReg_def (ε L_f L_J lam : ℝ) :
     sampleRadiusFeasReg ε L_f L_J lam = ((lam - L_J) / (lam + L_J)) * (ε / (2 * L_f)) := by
   rfl
 
-/-- Unregularized/1-NN Proposition 4 combined covering half-radius (`main.tex:427`). -/
+/-- Unregularized/1-NN Proposition 4 combined covering half-radius (`main.tex:509`). -/
+@[nolint defsWithUnderscore]
 def sampleRadius (ε L_f L lam β η : ℝ) : ℝ :=
   min (sampleRadiusBeta ε L lam β η) (sampleRadiusFeas ε L_f)
 
@@ -115,6 +122,7 @@ theorem sampleRadius_def (ε L_f L lam β η : ℝ) :
   rfl
 
 /-- Repaired Proposition 4 combined covering half-radius for `nonparamPolicy`. -/
+@[nolint defsWithUnderscore]
 def sampleRadiusReg (ε L_f L_J L lam β η : ℝ) : ℝ :=
   min (sampleRadiusBeta ε L lam β η) (sampleRadiusFeasReg ε L_f L_J lam)
 
@@ -170,9 +178,10 @@ private lemma real_exp_neg_pow (p : ℝ) (K : ℕ) :
     push_cast
     ring
 
-/-- **Covering-doubling lemma (`eq:180`, `main.tex:934-938`)**: if `C` is an `r`-cover of `X` and
-every point `c ∈ C` contains some dataset point `xD i` within its `r`-ball, then `Set.range xD`
-is a `(2 * r)`-cover of `X` and every `x ∈ X` has `‖x - xD i‖ ≤ 2 * r` for some `i`. -/
+/-- **Covering-doubling lemma (`main.tex:1079`, draft `eq:180` at `1115`)**: if `C` is an `r`-cover
+of `X` and every point `c ∈ C` contains some dataset point `xD i` within its `r`-ball, then
+`Set.range xD` is a `(2 * r)`-cover of `X` and every `x ∈ X` has `‖x - xD i‖ ≤ 2 * r` for some
+`i`. -/
 theorem isCover_two_mul_of_hit {E : Type*} [NormedAddCommGroup E] {X C : Set E} {r : ℝ}
     (hr : 0 ≤ r) (hcov : Metric.IsCover r.toNNReal X C) {K : ℕ} {xD : Fin K → E}
     (hhit : ∀ c ∈ C, ∃ i : Fin K, xD i ∈ Metric.closedBall c r) :
@@ -203,7 +212,7 @@ theorem isCover_two_mul_of_hit {E : Type*} [NormedAddCommGroup E] {X C : Set E} 
   exact ENNReal.ofReal_le_ofReal (by rw [dist_eq_norm]; exact hi)
 
 /-- Algebraic identity relating the conservative tolerance `β' = (β (η - Lε) - Lε) / η` and
-`sampleRadiusBeta` (`eq:150`–`eq:160`, `main.tex:926-933`). -/
+`sampleRadiusBeta` (`eq:150`–`eq:160`, `main.tex:1046-1058`). -/
 theorem sampleRadiusBeta_bridge {ε L lam β η : ℝ} (hLε : L * ε < η) (hlam : 0 < lam)
     (hη : 0 < η) (hgap : 0 < β * (η - L * ε) - L * ε) :
     let β' := (β * (η - L * ε) - L * ε) / η
@@ -224,7 +233,7 @@ theorem sampleRadiusBeta_bridge {ε L lam β η : ℝ} (hLε : L * ε < η) (hla
     ring
 
 /-- Finite-sample covering tail bound via `Measure.pi` (`prop:sample-complexity`,
-`main.tex:425-433`, `939-949`):
+`main.tex:507-515`, `1061-1097`):
 if `X` is compact and nonempty, `0 < r`, `μ` is a probability measure assigning at least
 `p_min > 0` to every `r`-ball centered in `X`, and `M = (Metric.coveringNumber r.toNNReal X).toNat`,
 then for any `δ > 0` and sample size `K ≥ Real.log (M / δ) / p_min`, an i.i.d. sample
@@ -441,7 +450,7 @@ theorem hypercube_cond_volume_closedBall_ge {n : ℕ} {H r : ℝ} (hH : 0 < H) (
 /-- Lower bound comparing the uniform hypercube ball-measure `(r / (2 * H)) ^ n` to
 `c₀ / M = (1 / 2 ^ n) / (coveringNumber r.toNNReal X).toNat`: by volume covering,
 `(2 * H) ^ n ≤ M * (2 * r) ^ n`, so `(1 / 2 ^ n) / M ≤ (r / (2 * H)) ^ n` (`prop:sample-complexity`,
-`main.tex:429`). -/
+`main.tex:1082`). -/
 theorem hypercube_inv_coveringNumber_le_ball_prob {n : ℕ} {H r : ℝ} (hH : 0 < H) (hr₀ : 0 < r) :
     let X : Set (Fin n → ℝ) := Set.Icc (fun _ ↦ -H) (fun _ ↦ H)
     let M : ℕ := (Metric.coveringNumber r.toNNReal X).toNat
@@ -526,10 +535,11 @@ theorem hypercube_inv_coveringNumber_le_ball_prob {n : ℕ} {H r : ℝ} (hH : 0 
       _ = r ^ n * ((2 : ℝ) ^ n * (M : ℝ)) := by ring
   exact ⟨hM_pos, hr_sub⟩
 
-/-- **Algorithm 1 trajectory-rollout dataset (`alg:1`, `main.tex:412-418`)**:
+/-- **Algorithm 1 trajectory-rollout dataset (`alg:1`, `main.tex:465-480`)**:
 given `K` sampled initial states `ω : Fin K → E`, rolls out each initial state `ω i` for
 `0 ≤ t ≤ T` steps under `(f, u_opt)` and flattens all `K * (T + 1)` visited states via
 `finProdFinEquiv.symm`. -/
+@[nolint defsWithUnderscore]
 def alg1RolloutStates {E U : Type*} (f : E → U → E) (u_opt : E → U) (T : ℕ) {K : ℕ}
     (ω : Fin K → E) : Fin (K * (T + 1)) → E :=
   fun idx ↦
@@ -544,7 +554,8 @@ theorem alg1RolloutStates_def {E U : Type*} (f : E → U → E) (u_opt : E → U
   rfl
 
 /-- Nonparametric lookup policy built directly on the Algorithm 1 rollout dataset
-`alg1RolloutStates f u_opt T ω` (`alg:1`, `def:npp`, `main.tex:236-240`, `412-418`). -/
+`alg1RolloutStates f u_opt T ω` (`alg:1`, `def:npp`, `main.tex:285-289`, `465-480`). -/
+@[nolint defsWithUnderscore]
 def alg1RolloutPolicy {E U : Type*} [SeminormedAddCommGroup E] (f : E → U → E) (u_opt : E → U)
     (J_ε : E → ℝ) (lam : ℝ) (T : ℕ) {K : ℕ} [NeZero K] (ω : Fin K → E) : E → U :=
   have : NeZero (K * (T + 1)) := ⟨Nat.mul_ne_zero (NeZero.ne K) (Nat.succ_ne_zero T)⟩
@@ -613,7 +624,7 @@ private lemma ae_all_mem_of_compl_null {E : Type*} [MeasurableSpace E] {X : Set 
     simp [hprob1]
   rw [hpi_eq, MeasureTheory.prob_compl_eq_one_sub hmeas_pi, hpi_one, tsub_self]
 
-/-- **Combined end-to-end Proposition 4 (`prop:sample-complexity`, `main.tex:425-433`,
+/-- **Combined end-to-end Proposition 4 (`prop:sample-complexity`, `main.tex:507-515`,
 trajectory-closed dataset extension form)**:
 on compact nonempty `X` with `μ Xᶜ = 0`, at the tightened radius
 `r = sampleRadiusReg ε L_f L_J L lam β η` with `K ≥ Real.log (M / δ) / p_min`, with `Measure.pi`
@@ -731,7 +742,7 @@ theorem algorithm1_sample_complexity {E U : Type*} [NormedAddCommGroup E] [Norme
   rwa [hβ'_eq] at horig
 
 /-- **Implication-free Algorithm 1 rollout PAC guarantee (`alg:1`, `prop:sample-complexity`,
-`main.tex:408-433`)**:
+`main.tex:465-480`, `507-515`)**:
 when optimal conservative rollouts close within `T` steps (`∀ x ∈ X, ∃ s ≤ T, policyRollout ...`),
 the explicit Algorithm 1 rollout policy `alg1RolloutPolicy f u_opt J_ε lam T ω` satisfies recursive
 feasibility and `β`-optimality unconditionally (as a pure conjunction event with zero implication
@@ -780,11 +791,146 @@ theorem algorithm1_rollout_sample_complexity {E U : Type*} [NormedAddCommGroup E
   obtain ⟨hrec, hgap_ω⟩ := hall (alg1RolloutStates f u_opt T ω) hsub hxD htrajD
   exact ⟨hωX, hcov, hrec, hgap_ω⟩
 
-/-- **End-to-end Proposition 4 on hypercubes (`prop:sample-complexity`, `main.tex:425-433`,
+/-- **General-domain Proposition 4 explicit $O(M \log M \log(1/\delta))$ rate
+(`prop:sample-complexity`, `main.tex:507-515`, `1082`)**:
+for any compact nonempty domain `X` and probability measure `μ` supported on `X` (`μ Xᶜ = 0`)
+whose `r`-balls satisfy the proportional mass lower bound `c₀ / M ≤ μ (Metric.closedBall y r)`
+(`c₀ > 0`, `M = (Metric.coveringNumber r.toNNReal X).toNat ≥ 2`) and `0 < δ ≤ 1 / 2`, any sample
+budget `K ≥ (2 / (c₀ * Real.log 2)) * M * Real.log M * Real.log (1 / δ)` suffices with
+probability at least `1 - δ` for every finite trajectory-closed dataset `xD` in `X` extending
+`Set.range ω`. -/
+theorem algorithm1_sample_complexity_bigO {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [Nontrivial E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup U]
+    {f : E → U → E} {c : E → U → ℝ} {γ : ℝ} (hγ₀ : 0 ≤ γ) {X : Set E} {U_set : Set U}
+    (hX : IsCompact X) (hXne : X.Nonempty) {ε L_f L_u L_J L_c L lam β η : ℝ}
+    {J_ε J_0 : E → ℝ} (hε : 0 < ε) (hc_nn : ∀ x ∈ X, ∀ u ∈ U_set, 0 ≤ c x u)
+    (hlip : IsLipschitzDynamics f X U_set L_f L_u) (hLf : 0 < L_f) (hγLf : γ * L_f < 1)
+    (hJ : IsValueLipschitz J_ε X L_J) (hLc_nn : 0 ≤ L_c)
+    (hc_lip : ∀ x ∈ X, ∀ x' ∈ X, ∀ u ∈ U_set, |c x u - c x' u| ≤ L_c * ‖x - x'‖)
+    (hLc_le : L_c + γ * L_J * L_f ≤ L_J) (hlam_lt : L_J < lam)
+    (hlam_opt : ((1 + γ * L_f) / (1 - γ * L_f)) * L_J ≤ lam)
+    (hpert : IsPerturbLipschitz J_ε J_0 X ε L) (hLε : L * ε < η) (hη : 0 < η)
+    (hgap : 0 < β * (η - L * ε) - L * ε) (hJ_nn : ∀ x ∈ X, 0 ≤ J_ε x)
+    (u_opt : E → U) (htraj_opt : ∀ x ∈ X, IsOneStepFeasibleConservative f X U_set ε x (u_opt x) ∧
+      J_ε x = c x (u_opt x) + γ * J_ε (f x (u_opt x)))
+    {μ : MeasureTheory.Measure E} [MeasureTheory.IsProbabilityMeasure μ] (hsupp : μ Xᶜ = 0)
+    {c₀ δ : ℝ} (hc₀ : 0 < c₀)
+    (hball : ∀ y ∈ X,
+      ENNReal.ofReal (c₀ / ((Metric.coveringNumber
+        (sampleRadiusReg ε L_f L_J L lam β η).toNNReal X).toNat : ℝ)) ≤
+        μ (Metric.closedBall y (sampleRadiusReg ε L_f L_J L lam β η)))
+    (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1 / 2)
+    (hM2 : 2 ≤ (Metric.coveringNumber
+      (sampleRadiusReg ε L_f L_J L lam β η).toNNReal X).toNat)
+    {K : ℕ}
+    (hK : (2 / (c₀ * Real.log 2)) *
+      ((Metric.coveringNumber
+        (sampleRadiusReg ε L_f L_J L lam β η).toNNReal X).toNat : ℝ) *
+      Real.log ((Metric.coveringNumber
+        (sampleRadiusReg ε L_f L_J L lam β η).toNNReal X).toNat : ℝ) *
+      Real.log (1 / δ) ≤ K) :
+    ENNReal.ofReal (1 - δ) ≤ MeasureTheory.Measure.pi (fun _ : Fin K ↦ μ) {ω : Fin K → E |
+      (∀ i : Fin K, ω i ∈ X) ∧
+      Metric.IsCover (Real.toNNReal (2 * sampleRadiusReg ε L_f L_J L lam β η)) X (Set.range ω) ∧
+      ∀ {M_D : ℕ} [NeZero M_D] (xD : Fin M_D → E),
+        Set.range ω ⊆ Set.range xD →
+        (∀ idx : Fin M_D, xD idx ∈ X) →
+        (∀ idx : Fin M_D, ∃ j : Fin M_D, xD j = f (xD idx) (u_opt (xD idx))) →
+        IsRecursivelyFeasible f X U_set
+          (nonparamPolicy xD (u_opt ∘ xD) (J_ε ∘ xD) lam) ∧
+          sSup ((fun x ↦ (policyCost f c γ
+            (nonparamPolicy xD (u_opt ∘ xD) (J_ε ∘ xD) lam) x - J_0 x) / (J_0 x + η)) '' X) ≤
+            β} := by
+  let M : ℕ := (Metric.coveringNumber (sampleRadiusReg ε L_f L_J L lam β η).toNNReal X).toNat
+  have hM_pos : 0 < M := lt_of_lt_of_le (by norm_num) hM2
+  have hp_pos : 0 < c₀ / (M : ℝ) := div_pos hc₀ (Nat.cast_pos.mpr hM_pos)
+  have hbigO := sample_complexity_bigO_bound hM2 hc₀ (le_refl (c₀ / (M : ℝ))) hδ₀ hδ₁
+  exact algorithm1_sample_complexity hγ₀ hX hXne hε hc_nn hlip hLf hγLf hJ hLc_nn hc_lip
+    hLc_le hlam_lt hlam_opt hpert hLε hη hgap hJ_nn u_opt htraj_opt hsupp hp_pos hball hδ₀
+    (hbigO.trans hK)
+
+/-- **General-domain implication-free Algorithm 1 rollout explicit
+$O(M \log M \log(1/\delta))$ PAC guarantee (`alg:1`, `prop:sample-complexity`,
+`main.tex:465-480`, `507-515`, `1082`)**. -/
+theorem algorithm1_rollout_sample_complexity_bigO {E U : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [Nontrivial E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup U]
+    {f : E → U → E} {c : E → U → ℝ} {γ : ℝ} (hγ₀ : 0 ≤ γ) {X : Set E} {U_set : Set U}
+    (hX : IsCompact X) (hXne : X.Nonempty) {ε L_f L_u L_J L_c L lam β η : ℝ}
+    {J_ε J_0 : E → ℝ} (hε : 0 < ε) (hc_nn : ∀ x ∈ X, ∀ u ∈ U_set, 0 ≤ c x u)
+    (hlip : IsLipschitzDynamics f X U_set L_f L_u) (hLf : 0 < L_f) (hγLf : γ * L_f < 1)
+    (hJ : IsValueLipschitz J_ε X L_J) (hLc_nn : 0 ≤ L_c)
+    (hc_lip : ∀ x ∈ X, ∀ x' ∈ X, ∀ u ∈ U_set, |c x u - c x' u| ≤ L_c * ‖x - x'‖)
+    (hLc_le : L_c + γ * L_J * L_f ≤ L_J) (hlam_lt : L_J < lam)
+    (hlam_opt : ((1 + γ * L_f) / (1 - γ * L_f)) * L_J ≤ lam)
+    (hpert : IsPerturbLipschitz J_ε J_0 X ε L) (hLε : L * ε < η) (hη : 0 < η)
+    (hgap : 0 < β * (η - L * ε) - L * ε) (hJ_nn : ∀ x ∈ X, 0 ≤ J_ε x)
+    (u_opt : E → U) (htraj_opt : ∀ x ∈ X, IsOneStepFeasibleConservative f X U_set ε x (u_opt x) ∧
+      J_ε x = c x (u_opt x) + γ * J_ε (f x (u_opt x)))
+    {T : ℕ} (hclose : ∀ x ∈ X, ∃ s ≤ T, policyRollout f u_opt x (T + 1) = policyRollout f u_opt x s)
+    {μ : MeasureTheory.Measure E} [MeasureTheory.IsProbabilityMeasure μ] (hsupp : μ Xᶜ = 0)
+    {c₀ δ : ℝ} (hc₀ : 0 < c₀)
+    (hball : ∀ y ∈ X,
+      ENNReal.ofReal (c₀ / ((Metric.coveringNumber
+        (sampleRadiusReg ε L_f L_J L lam β η).toNNReal X).toNat : ℝ)) ≤
+        μ (Metric.closedBall y (sampleRadiusReg ε L_f L_J L lam β η)))
+    (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1 / 2)
+    (hM2 : 2 ≤ (Metric.coveringNumber
+      (sampleRadiusReg ε L_f L_J L lam β η).toNNReal X).toNat)
+    {K : ℕ} [NeZero K]
+    (hK : (2 / (c₀ * Real.log 2)) *
+      ((Metric.coveringNumber
+        (sampleRadiusReg ε L_f L_J L lam β η).toNNReal X).toNat : ℝ) *
+      Real.log ((Metric.coveringNumber
+        (sampleRadiusReg ε L_f L_J L lam β η).toNNReal X).toNat : ℝ) *
+      Real.log (1 / δ) ≤ K) :
+    ENNReal.ofReal (1 - δ) ≤ MeasureTheory.Measure.pi (fun _ : Fin K ↦ μ) {ω : Fin K → E |
+      (∀ i : Fin K, ω i ∈ X) ∧
+      Metric.IsCover (Real.toNNReal (2 * sampleRadiusReg ε L_f L_J L lam β η)) X (Set.range ω) ∧
+      IsRecursivelyFeasible f X U_set (alg1RolloutPolicy f u_opt J_ε lam T ω) ∧
+      sSup ((fun x ↦
+        (policyCost f c γ (alg1RolloutPolicy f u_opt J_ε lam T ω) x - J_0 x) / (J_0 x + η)) ''
+          X) ≤ β} := by
+  let M : ℕ := (Metric.coveringNumber (sampleRadiusReg ε L_f L_J L lam β η).toNNReal X).toNat
+  have hM_pos : 0 < M := lt_of_lt_of_le (by norm_num) hM2
+  have hp_pos : 0 < c₀ / (M : ℝ) := div_pos hc₀ (Nat.cast_pos.mpr hM_pos)
+  have hbigO := sample_complexity_bigO_bound hM2 hc₀ (le_refl (c₀ / (M : ℝ))) hδ₀ hδ₁
+  exact algorithm1_rollout_sample_complexity hγ₀ hX hXne hε hc_nn hlip hLf hγLf hJ hLc_nn
+    hc_lip hLc_le hlam_lt hlam_opt hpert hLε hη hgap hJ_nn u_opt htraj_opt hclose hsupp hp_pos
+    hball hδ₀ (hbigO.trans hK)
+
+private lemma hypercube_radius_lt_of_two_le_coveringNumber {n : ℕ} {H r : ℝ}
+    (hH : 0 < H) (hr₀ : 0 < r)
+    (hM2 : 2 ≤ (Metric.coveringNumber r.toNNReal
+      (Set.Icc (fun _ : Fin n ↦ -H) (fun _ : Fin n ↦ H))).toNat) :
+    r < H := by
+  by_contra hle
+  push Not at hle
+  let X : Set (Fin n → ℝ) := Set.Icc (fun _ : Fin n ↦ -H) (fun _ : Fin n ↦ H)
+  have hcov0 : Metric.IsCover r.toNNReal X ({0} : Set (Fin n → ℝ)) := by
+    intro x hx
+    refine ⟨0, Set.mem_singleton 0, ?_⟩
+    change edist x 0 ≤ (r.toNNReal : ℝ≥0∞)
+    rw [edist_dist, dist_zero_right]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [pi_norm_le_iff_of_nonneg hr₀.le]
+    intro i
+    rw [Real.norm_eq_abs, abs_le]
+    exact ⟨by linarith [hx.1 i], by linarith [hx.2 i]⟩
+  have hsub0 : ({0} : Set (Fin n → ℝ)) ⊆ X :=
+    Set.singleton_subset_iff.mpr ⟨fun _ ↦ by simp [hH.le], fun _ ↦ hH.le⟩
+  have hle1 : Metric.coveringNumber r.toNNReal X ≤ 1 := by
+    refine (hcov0.coveringNumber_le_encard hsub0).trans_eq ?_
+    simp
+  have hm1 : (Metric.coveringNumber r.toNNReal X).toNat ≤ 1 := by
+    simpa using ENat.toNat_le_toNat hle1 (by simp)
+  dsimp only [X] at hm1
+  omega
+
+/-- **End-to-end Proposition 4 on hypercubes (`prop:sample-complexity`, `main.tex:507-515`,
 trajectory-closed dataset extension form)**:
 on a symmetric hypercube `X = Set.Icc (-H) H` in `Fin n → ℝ` (`[NeZero n]`, `0 < H`) under the
 uniform probability measure `ProbabilityTheory.cond MeasureTheory.volume X`, with covering number
-`M = (Metric.coveringNumber r.toNNReal X).toNat` (`2 ≤ M`) at radius `r = sampleRadiusReg ... ≤ H`
+`M = (Metric.coveringNumber r.toNNReal X).toNat` (`2 ≤ M`) at radius `r = sampleRadiusReg ...`
 and `0 < δ ≤ 1 / 2`, any sample budget
 `K ≥ (2 ^ (n + 1) / Real.log 2) * M * Real.log M * Real.log (1 / δ)` suffices with probability at
 least `1 - δ` for the i.i.d. sample `ω` to lie in `X`, form a `(2 * r)`-cover of `X`, and certify
@@ -812,7 +958,6 @@ theorem algorithm1_sample_complexity_hypercube {n : ℕ} [NeZero n] {U : Type*}
     (htraj_opt : ∀ x ∈ Set.Icc (fun _ : Fin n ↦ -H) (fun _ : Fin n ↦ H),
       IsOneStepFeasibleConservative f (Set.Icc (fun _ : Fin n ↦ -H) (fun _ : Fin n ↦ H))
         U_set ε x (u_opt x) ∧ J_ε x = c x (u_opt x) + γ * J_ε (f x (u_opt x)))
-    (hr_le_H : sampleRadiusReg ε L_f L_J L lam β η ≤ H)
     {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1 / 2)
     (hM2 : 2 ≤ (Metric.coveringNumber (sampleRadiusReg ε L_f L_J L lam β η).toNNReal
       (Set.Icc (fun _ : Fin n ↦ -H) (fun _ : Fin n ↦ H))).toNat)
@@ -868,25 +1013,27 @@ theorem algorithm1_sample_complexity_hypercube {n : ℕ} [NeZero n] {U : Type*}
     simp
   have hLJ_pos : 0 < L_J := (isValueLipschitz_iff.mp hJ).1
   have hr_pos : 0 < r := sampleRadiusReg_pos hε hLf hLJ_pos hlam_lt hη hgap
-  let p_min := (r / (2 * H)) ^ n
-  have hp_pos : 0 < p_min := by positivity
-  have hball : ∀ y ∈ X, ENNReal.ofReal p_min ≤ μ (Metric.closedBall y r) := fun y hy ↦
-    hypercube_cond_volume_closedBall_ge hH hr_pos hr_le_H hy
+  have hr_le_H : r ≤ H := (hypercube_radius_lt_of_two_le_coveringNumber hH hr_pos hM2).le
+  let M : ℕ := (Metric.coveringNumber r.toNNReal X).toNat
   have hp_inv := (hypercube_inv_coveringNumber_le_ball_prob (n := n) hH hr_pos).2
-  have hbigO := sample_complexity_bigO_bound hM2 (by positivity : 0 < (1 / (2 : ℝ) ^ n))
-    hp_inv hδ₀ hδ₁
+  have hball : ∀ y ∈ X, ENNReal.ofReal ((1 / (2 : ℝ) ^ n) / (M : ℝ)) ≤ μ (Metric.closedBall y r) :=
+    fun y hy ↦ (ENNReal.ofReal_le_ofReal hp_inv).trans
+      (hypercube_cond_volume_closedBall_ge hH hr_pos hr_le_H hy)
   have hconst : 2 / ((1 / (2 : ℝ) ^ n) * Real.log 2) = (2 : ℝ) ^ (n + 1) / Real.log 2 := by
     have hl2 : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
     have hpow : (2 : ℝ) ^ n ≠ 0 := by positivity
     rw [pow_succ']
     field_simp [hl2, hpow]
-  rw [hconst] at hbigO
-  exact algorithm1_sample_complexity hγ₀ hX hXne hε hc_nn hlip hLf hγLf hJ hLc_nn hc_lip
-    hLc_le hlam_lt hlam_opt hpert hLε hη hgap hJ_nn u_opt htraj_opt hsupp hp_pos hball hδ₀
-    (hbigO.trans hK)
+  have hK' : (2 / ((1 / (2 : ℝ) ^ n) * Real.log 2)) * (M : ℝ) * Real.log M * Real.log (1 / δ) ≤
+      K := by
+    rw [hconst]
+    exact hK
+  exact algorithm1_sample_complexity_bigO hγ₀ hX hXne hε hc_nn hlip hLf hγLf hJ hLc_nn hc_lip
+    hLc_le hlam_lt hlam_opt hpert hLε hη hgap hJ_nn u_opt htraj_opt hsupp
+    (by positivity : 0 < 1 / (2 : ℝ) ^ n) hball hδ₀ hδ₁ hM2 hK'
 
 /-- **Implication-free Algorithm 1 rollout PAC guarantee on hypercubes (`alg:1`,
-`prop:sample-complexity`, `main.tex:408-433`)**:
+`prop:sample-complexity`, `main.tex:465-480`, `507-515`)**:
 under the hypotheses of `algorithm1_sample_complexity_hypercube` and `T`-step rollout closure,
 `alg1RolloutPolicy f u_opt J_ε lam T ω` is recursively feasible and `β`-optimal unconditionally
 (with zero implication arrows inside the measured event) with probability at least `1 - δ`. -/
@@ -914,7 +1061,6 @@ theorem algorithm1_rollout_sample_complexity_hypercube {n : ℕ} [NeZero n] {U :
         U_set ε x (u_opt x) ∧ J_ε x = c x (u_opt x) + γ * J_ε (f x (u_opt x)))
     {T : ℕ} (hclose : ∀ x ∈ Set.Icc (fun _ : Fin n ↦ -H) (fun _ : Fin n ↦ H),
       ∃ s ≤ T, policyRollout f u_opt x (T + 1) = policyRollout f u_opt x s)
-    (hr_le_H : sampleRadiusReg ε L_f L_J L lam β η ≤ H)
     {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1 / 2)
     (hM2 : 2 ≤ (Metric.coveringNumber (sampleRadiusReg ε L_f L_J L lam β η).toNNReal
       (Set.Icc (fun _ : Fin n ↦ -H) (fun _ : Fin n ↦ H))).toNat)
@@ -940,7 +1086,7 @@ theorem algorithm1_rollout_sample_complexity_hypercube {n : ℕ} [NeZero n] {U :
   intro X r μ μK
   have : NeZero (K * (T + 1)) := ⟨Nat.mul_ne_zero (NeZero.ne K) (Nat.succ_ne_zero T)⟩
   have hbase := algorithm1_sample_complexity_hypercube hγ₀ hH hε hc_nn hlip hLf hγLf hJ hLc_nn
-    hc_lip hLc_le hlam_lt hlam_opt hpert hLε hη hgap hJ_nn u_opt htraj_opt hr_le_H hδ₀ hδ₁ hM2 hK
+    hc_lip hLc_le hlam_lt hlam_opt hpert hLε hη hgap hJ_nn u_opt htraj_opt hδ₀ hδ₁ hM2 hK
   have hfeas1 : ∀ x ∈ X, IsOneStepFeasible f X U_set x (u_opt x) := fun x hx ↦
     let hc := isOneStepFeasibleConservative_iff.mp (htraj_opt x hx).1
     isOneStepFeasible_iff.mpr ⟨hc.1, hc.2.1, erodedSet_subset X hε.le hc.2.2⟩

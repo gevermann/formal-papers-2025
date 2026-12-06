@@ -85,6 +85,7 @@ variable {L : Type*} [OrthomodularLattice L]
 /-- Reichenbach common cause relation on a quantum logic `(L, m)`: `c` is a common cause of `a`
 and `b` if `a, b, c` are pairwise distinct, `c` commutes with both `a` and `b`, `0 < m c` and
 `0 < m (inv c)`, and `(RCCP1)`–`(RCCP4)` hold. -/
+@[nolint defsWithUnderscore]
 def IsQuantumCommonCause (m : OrthoProbMeasure L) (a b c : L) : Prop :=
   a ≠ b ∧ c ≠ a ∧ c ≠ b ∧
     Commutes a c ∧ Commutes b c ∧
@@ -103,7 +104,8 @@ lemma isQuantumCommonCause_def (m : OrthoProbMeasure L) (a b c : L) :
         m.condProb (a ⊓ b) (inv c) = m.condProb a (inv c) * m.condProb b (inv c) ∧
         m.condProb a (inv c) < m.condProb a c ∧
         m.condProb b (inv c) < m.condProb b c) := by
-  delta IsQuantumCommonCause; rfl
+  delta IsQuantumCommonCause
+  exact (rfl : (IsQuantumCommonCause m a b c : Prop) = _)
 
 @[simp, grind =]
 lemma isQuantumCommonCause_iff (m : OrthoProbMeasure L) (a b c : L) :
@@ -114,7 +116,8 @@ lemma isQuantumCommonCause_iff (m : OrthoProbMeasure L) (a b c : L) :
         m.condProb (a ⊓ b) c = m.condProb a c * m.condProb b c ∧
         m.condProb (a ⊓ b) (inv c) = m.condProb a (inv c) * m.condProb b (inv c) ∧
         m.condProb a (inv c) < m.condProb a c ∧
-        m.condProb b (inv c) < m.condProb b c := Iff.rfl
+        m.condProb b (inv c) < m.condProb b c := by
+  rw [isQuantumCommonCause_def m]
 
 /-- Symmetry of `IsQuantumCommonCause` in the first two arguments. -/
 theorem IsQuantumCommonCause.symm {m : OrthoProbMeasure L} {a b c : L}
@@ -132,6 +135,7 @@ theorem IsQuantumCommonCause.cov_pos {m : OrthoProbMeasure L} {a b c : L}
 
 /-- Quantum common cause completeness: every pair of distinct compatible positively correlated
 events `a, b` admits a quantum common cause `c`. -/
+@[nolint defsWithUnderscore]
 def IsQuantumCommonCauseComplete (m : OrthoProbMeasure L) : Prop :=
   ∀ ⦃a b : L⦄, a ≠ b → Commutes a b → 0 < m.cov a b → ∃ c : L, IsQuantumCommonCause m a b c
 
@@ -139,7 +143,8 @@ lemma isQuantumCommonCauseComplete_def (m : OrthoProbMeasure L) :
     IsQuantumCommonCauseComplete m =
       (∀ ⦃a b : L⦄, a ≠ b → Commutes a b → 0 < m.cov a b →
         ∃ c : L, IsQuantumCommonCause m a b c) := by
-  delta IsQuantumCommonCauseComplete; rfl
+  delta IsQuantumCommonCauseComplete
+  exact (rfl : (IsQuantumCommonCauseComplete m : Prop) = _)
 
 @[simp, grind =]
 lemma isQuantumCommonCauseComplete_iff (m : OrthoProbMeasure L) :
@@ -149,13 +154,15 @@ lemma isQuantumCommonCauseComplete_iff (m : OrthoProbMeasure L) :
 
 /-- Trivial quantum common cause completeness: no distinct compatible pair has positive
 covariance. -/
+@[nolint defsWithUnderscore]
 def IsQuantumTriviallyCommonCauseComplete (m : OrthoProbMeasure L) : Prop :=
   ∀ ⦃a b : L⦄, a ≠ b → Commutes a b → m.cov a b ≤ 0
 
 lemma isQuantumTriviallyCommonCauseComplete_def (m : OrthoProbMeasure L) :
     IsQuantumTriviallyCommonCauseComplete m =
       (∀ ⦃a b : L⦄, a ≠ b → Commutes a b → m.cov a b ≤ 0) := by
-  delta IsQuantumTriviallyCommonCauseComplete; rfl
+  delta IsQuantumTriviallyCommonCauseComplete
+  exact (rfl : (IsQuantumTriviallyCommonCauseComplete m : Prop) = _)
 
 @[simp, grind =]
 lemma isQuantumTriviallyCommonCauseComplete_iff (m : OrthoProbMeasure L) :
@@ -164,19 +171,21 @@ lemma isQuantumTriviallyCommonCauseComplete_iff (m : OrthoProbMeasure L) :
   ⟨fun h a b hab hc ↦ @h a b hab hc, fun h a b hab hc ↦ h a b hab hc⟩
 
 /-- Nontrivial quantum common cause completeness. -/
+@[nolint defsWithUnderscore]
 def IsQuantumNontriviallyCommonCauseComplete (m : OrthoProbMeasure L) : Prop :=
   IsQuantumCommonCauseComplete m ∧ ¬ IsQuantumTriviallyCommonCauseComplete m
 
 lemma isQuantumNontriviallyCommonCauseComplete_def (m : OrthoProbMeasure L) :
     IsQuantumNontriviallyCommonCauseComplete m =
       (IsQuantumCommonCauseComplete m ∧ ¬ IsQuantumTriviallyCommonCauseComplete m) := by
-  delta IsQuantumNontriviallyCommonCauseComplete; rfl
+  delta IsQuantumNontriviallyCommonCauseComplete
+  exact (rfl : (IsQuantumNontriviallyCommonCauseComplete m : Prop) = _)
 
 @[simp, grind =]
 lemma isQuantumNontriviallyCommonCauseComplete_iff (m : OrthoProbMeasure L) :
     IsQuantumNontriviallyCommonCauseComplete m ↔
-      IsQuantumCommonCauseComplete m ∧ ¬ IsQuantumTriviallyCommonCauseComplete m :=
-  Iff.rfl
+      IsQuantumCommonCauseComplete m ∧ ¬ IsQuantumTriviallyCommonCauseComplete m := by
+  rw [isQuantumNontriviallyCommonCauseComplete_def m]
 
 @[grind =]
 lemma isQuantumCommonCause_toOrthoProbMeasure_iff {B : Type*} [BooleanAlgebra B]

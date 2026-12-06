@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José Luis Castiglioni, Rodolfo C.
    Ertola-Biraben, "Rough sets semantics for the three-valued extension of first-order Priest's
-   da Costa logic", arXiv:2505.09302, https://arxiv.org/abs/2505.09302. Original paper copyright
+   da Costa logic", arXiv:2505.09302v1, https://arxiv.org/abs/2505.09302. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import «Papers».arxiv_2505_09302.Syntax
 /-!
 # Algebraic, Kripke, and Rough-Set Semantics for `ID₃` (Sections 3 & 4)
 
-This module formalizes Sections 3 and 4 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302`):
+This module formalizes Sections 3 and 4 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302v1`):
 
 - **Subsection 3.1 (`ThreeVal`, `AlgConsequence`)**: The three-element regular bi-Stone double
   p-algebra $\mathbf{3} = \{0 < \frac{1}{2} < 1\}$ (`ThreeVal`), its meet-complement $\neg$ and
@@ -35,7 +35,7 @@ This module formalizes Sections 3 and 4 of Castiglioni and Ertola-Biraben (`arXi
   rough-set semantic consequence $\Gamma \vDash \alpha$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_09302
 
@@ -59,12 +59,14 @@ namespace ThreeVal
 instance instInhabited : Inhabited ThreeVal := ⟨.zero⟩
 
 /-- Order-preserving encoding of `ThreeVal` into `Fin 3` (`0 ↦ 0`, `1/2 ↦ 1`, `1 ↦ 2`). -/
+@[expose]
 def toFin3 : ThreeVal → Fin 3
   | .zero => 0
   | .half => 1
   | .one => 2
 
 /-- Decoding of `Fin 3` into `ThreeVal`. -/
+@[expose]
 def ofFin3 : Fin 3 → ThreeVal
   | 0 => .zero
   | 1 => .half
@@ -115,12 +117,14 @@ theorem eq_one_iff_not_le_half {x : ThreeVal} :
   cases x <;> decide
 
 /-- Meet-complement (intuitionistic negation) `¬` on **3** (`0 ↦ 1`, `1/2 ↦ 0`, `1 ↦ 0`). -/
+@[expose]
 def neg : ThreeVal → ThreeVal
   | .zero => .one
   | .half => .zero
   | .one => .zero
 
 /-- Join-complement (dual intuitionistic negation) `D` on **3** (`0 ↦ 1`, `1/2 ↦ 1`, `1 ↦ 0`). -/
+@[expose]
 def dualNeg : ThreeVal → ThreeVal
   | .zero => .one
   | .half => .one
@@ -173,20 +177,24 @@ theorem dualNeg_neg_idem (x : ThreeVal) :
   cases x <;> decide
 
 /-- Set infimum `min S` in the complete 3-element chain **3** (`min ∅ = 1`). -/
+@[expose]
 noncomputable def sInf (S : Set ThreeVal) : ThreeVal := by
   classical
   exact if .zero ∈ S then .zero else if .half ∈ S then .half else .one
 
 /-- Set supremum `max S` in the complete 3-element chain **3** (`max ∅ = 0`). -/
+@[expose]
 noncomputable def sSup (S : Set ThreeVal) : ThreeVal := by
   classical
   exact if .one ∈ S then .one else if .half ∈ S then .half else .zero
 
 /-- Indexed infimum `min_{a} f(a)` in **3**. -/
+@[expose]
 noncomputable def iInfVal {α : Type*} (f : α → ThreeVal) : ThreeVal :=
   sInf (Set.range f)
 
 /-- Indexed supremum `max_{a} f(a)` in **3**. -/
+@[expose]
 noncomputable def iSupVal {α : Type*} (f : α → ThreeVal) : ThreeVal :=
   sSup (Set.range f)
 
@@ -292,6 +300,7 @@ inductive PropFormula (PVar : Type v) : Type v
 
 /-- Valuation of a propositional formula into the regular bi-Stone double p-algebra **3**
 (Section 3.1, line 673). -/
+@[expose]
 def propEval {PVar : Type v} (val : PVar → ThreeVal) : PropFormula PVar → ThreeVal
   | .bot => .zero
   | .var p => val p
@@ -302,6 +311,7 @@ def propEval {PVar : Type v} (val : PVar → ThreeVal) : PropFormula PVar → Th
 
 /-- Propositional algebraic consequence `min {v(γ) : γ ∈ Γ} ≤ v(α)` over **3**
 (Section 3.1, line 673). -/
+@[expose]
 def AlgConsequence {PVar : Type v} (Γ : Set (PropFormula PVar)) (α : PropFormula PVar) : Prop :=
   ∀ val : PVar → ThreeVal, ThreeVal.sInf (propEval val '' Γ) ≤ propEval val α
 
@@ -321,6 +331,7 @@ namespace TwoNode
 instance instInhabited : Inhabited TwoNode := ⟨.one⟩
 
 /-- Order-preserving encoding `1 ↦ 0`, `1/2 ↦ 1` into `Fin 2`. -/
+@[expose]
 def toFin2 : TwoNode → Fin 2
   | .one => 0
   | .half => 1
@@ -373,6 +384,7 @@ namespace TwoNodeKripkeModel
 
 /-- $x$-variant Kripke model `K^{u/x}` updating `e` at variable `x` to `u ∈ U`
 (Section 3.2, line 689). -/
+@[expose]
 def update {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
     (M : TwoNodeKripkeModel.{u, v, w} Rel Var) (x : Var) (u : M.U) :
     TwoNodeKripkeModel.{u, v, w} Rel Var where
@@ -397,6 +409,7 @@ theorem update_assign_of_ne {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq 
   simp [update, hyx]
 
 /-- Kripke forcing relation `k ⊩ α` in `K = (K, ≤, U, ρ, e)` (Section 3.2, lines 696–715). -/
+@[expose]
 def forces {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
     (M : TwoNodeKripkeModel.{u, v, w} Rel Var) : TwoNode → Formula Rel Var → Prop
   | _, .bot => False
@@ -721,12 +734,14 @@ end TwoNodeKripkeModel
 /-- Two-node Kripke semantic consequence `Γ ⊩ α`: at every node `k ∈ {1, 1/2}` of every
 two-node Kripke model `K`, if `k ⊩ γ` for all `γ ∈ Γ`, then `k ⊩ α`
 (Section 3.2, Definition at line 719 & line 724). -/
+@[expose]
 def KripkeConsequence {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
     (Γ : Set (Formula Rel Var)) (α : Formula Rel Var) : Prop :=
   ∀ (M : TwoNodeKripkeModel.{u, v, max u v} Rel Var) (k : TwoNode),
     (∀ γ ∈ Γ, M.forces k γ) → M.forces k α
 
 /-- Two-node Kripke validity `⊩ α` (Section 3.2, Definition at line 721). -/
+@[expose]
 def KripkeValid {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
     (α : Formula Rel Var) : Prop :=
   ∀ (M : TwoNodeKripkeModel.{u, v, max u v} Rel Var) (k : TwoNode), M.forces k α
@@ -734,24 +749,21 @@ def KripkeValid {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
 /-! ### Rough-set semantics on Pawlak approximation spaces `(U, θ)` (Section 4) -/
 
 /-- Lower approximation of `X ⊆ U` with respect to an equivalence relation `s : Setoid U`. -/
-def setoidLowerApprox {U : Type w} (s : Setoid U) (X : Set U) : Set U :=
-  { u | ∀ v, s.r u v → v ∈ X }
+abbrev setoidLowerApprox {U : Type w} (s : Setoid U) (X : Set U) : Set U :=
+  PaperLib.Setoid.lowerApprox s X
 
 /-- Upper approximation of `X ⊆ U` with respect to an equivalence relation `s : Setoid U`. -/
-def setoidUpperApprox {U : Type w} (s : Setoid U) (X : Set U) : Set U :=
-  { u | ∃ v ∈ X, s.r u v }
+abbrev setoidUpperApprox {U : Type w} (s : Setoid U) (X : Set U) : Set U :=
+  PaperLib.Setoid.upperApprox s X
 
 theorem setoidLowerApprox_subset_setoidUpperApprox {U : Type w} (s : Setoid U) (X : Set U) :
     setoidLowerApprox s X ⊆ setoidUpperApprox s X :=
-  fun u hu ↦ ⟨u, hu u (s.refl u), s.refl u⟩
+  PaperLib.Setoid.lowerApprox_subset_upperApprox s X
 
 /-- `n`-th power equivalence relation `θ^n` on `Fin n → U` (Section 4, line 754). -/
-def powSetoid {U : Type w} (s : Setoid U) (n : ℕ) : Setoid (Fin n → U) where
-  r u v := ∀ i, s.r (u i) (v i)
-  iseqv :=
-    ⟨fun _ _ ↦ s.refl _,
-     fun h i ↦ s.symm (h i),
-     fun h₁ h₂ i ↦ s.trans (h₁ i) (h₂ i)⟩
+abbrev powSetoid {U : Type w} (s : Setoid U) (n : ℕ) :
+    Setoid (Fin n → U) :=
+  PaperLib.Setoid.powSetoid s n
 
 /-- A rough $L$-structure `(U, θ, σ)` consisting of a Pawlak approximation space `(U, θ)` and an
 interpretation `σ(R) = R^σ ⊆ U^n` of each `n`-ary predicate symbol
@@ -781,6 +793,7 @@ namespace RoughInterpretation
 
 /-- $x$-variant rough interpretation `I^{a/x}` updating `f` at `x` to `a ∈ U`
 (Section 4, line 774). -/
+@[expose]
 def update {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
     (I : RoughInterpretation.{u, v, w} Rel Var) (x : Var) (a : I.U) :
     RoughInterpretation.{u, v, w} Rel Var where
@@ -806,6 +819,7 @@ theorem update_assign_of_ne {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq 
 
 /-- The **3**-valuation `v_I : 𝔉_L → 3` associated to a rough interpretation `I = (U, θ, σ, f)`
 (Section 4, Definition at lines 780–807). -/
+@[expose]
 noncomputable def roughVal {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
     (I : RoughInterpretation.{u, v, w} Rel Var) : Formula Rel Var → ThreeVal
   | .bot => .zero
@@ -911,6 +925,7 @@ end RoughInterpretation
 
 /-- Rough-set semantic consequence `Γ ⊨ α`: for every rough interpretation `I`,
 `min {v_I(γ) : γ ∈ Γ} ≤ v_I(α)` in **3** (Section 4, Definition at line 823). -/
+@[expose]
 def RoughConsequence {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
     (Γ : Set (Formula Rel Var)) (α : Formula Rel Var) : Prop :=
   ∀ I : RoughInterpretation.{u, v, max u v} Rel Var,

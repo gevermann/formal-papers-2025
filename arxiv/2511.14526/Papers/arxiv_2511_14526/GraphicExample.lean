@@ -16,7 +16,7 @@ import PaperLib.Combinatorics.Matroid.BasisExchange
 /-!
 # Example 2.1: Obstruction to Short Embracing Exchange Sequences
 
-This module formalizes Example 2.1 (`\label{ex:graphic}`, lines 248–252) from Section 2 of Bérczi
+This module formalizes Example 2.1 (lines 248–252) from Section 2 of Bérczi
 and Nádor (*A note on embracing exchange sequences in oriented matroids*, arXiv:2511.14526v1),
 both directly on the 5-vertex, 6-arc directed multigraph (`example21Graph`) and on the 7-arc
 oriented graphic matroid realization obtained by adjoining the target arc `6 : 0 → 1` (`st`).
@@ -51,15 +51,14 @@ In both settings `|A \ B| = 2`, no `st`-embracing (resp. `6`-embracing) exchange
 
 ## Source correspondence
 
-Source file: `simplex.tex`, Section 2 (`\label{ex:graphic}`, lines
-248–252).
+Source file: `simplex.tex`, Section 2 (Example 2.1, lines 248–252).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14526
 
@@ -71,15 +70,18 @@ open scoped Graph
 section Example21
 
 /-- Tail vertex of each arc `0=su, 1=sv, 2=uw, 3=vw, 4=ut, 5=vt` in `example21Graph`. -/
+@[nolint defsWithUnderscore]
 abbrev example21Tail : Fin 6 → Fin 5
   | 0 => 0 | 1 => 0 | 2 => 2 | 3 => 3 | 4 => 2 | 5 => 3
 
 /-- Head vertex of each arc `0=su, 1=sv, 2=uw, 3=vw, 4=ut, 5=vt` in `example21Graph`. -/
+@[nolint defsWithUnderscore]
 abbrev example21Head : Fin 6 → Fin 5
   | 0 => 2 | 1 => 3 | 2 => 4 | 3 => 4 | 4 => 1 | 5 => 1
 
 /-- The 5-vertex, 6-arc underlying multigraph of Example 2.1, with vertices `0 = s`, `1 = t`,
 `2 = u`, `3 = v`, `4 = w` and arcs `0 = su`, `1 = sv`, `2 = uw`, `3 = vw`, `4 = ut`, `5 = vt`. -/
+@[expose, nolint defsWithUnderscore]
 def example21Graph : Graph (Fin 5) (Fin 6) where
   vertexSet := Set.univ
   edgeSet := Set.univ
@@ -94,20 +96,21 @@ def example21Graph : Graph (Fin 5) (Fin 6) where
 
 /-- The orientation of `example21Graph` directing `0 = su`, `1 = sv`, `2 = uw`, `3 = vw`,
 `4 = ut`, `5 = vt`. -/
+@[expose, nolint defsWithUnderscore]
 def example21Orientation : example21Graph.Orientation where
   tail e := ⟨example21Tail e, trivial⟩
   head e := ⟨example21Head e, trivial⟩
   isLink _ := Or.inl ⟨rfl, rfl⟩
 
 /-- The initial `st`-embracing spanning tree `A = {su, uw, vw, ut} = {0, 2, 3, 4}`. -/
-def example21A : Set (Fin 6) := {0, 2, 3, 4}
+@[expose, nolint defsWithUnderscore] def example21A : Set (Fin 6) := {0, 2, 3, 4}
 
 /-- The target `st`-embracing spanning tree `B = {sv, uw, vw, vt} = {1, 2, 3, 5}`. -/
-def example21B : Set (Fin 6) := {1, 2, 3, 5}
+@[expose, nolint defsWithUnderscore] def example21B : Set (Fin 6) := {1, 2, 3, 5}
 
 /-- The 4-step explicit sequence from `example21A` to `example21B`:
 `{0, 2, 3, 4} → {0, 2, 1, 4} → {0, 2, 1, 5} → {1, 2, 3, 5}`. -/
-def example21Seq : Fin 4 → Set (Fin 6)
+@[expose, nolint defsWithUnderscore] def example21Seq : Fin 4 → Set (Fin 6)
   | 0 => example21A | 1 => {0, 2, 1, 4} | 2 => {0, 2, 1, 5} | 3 => example21B
 
 private theorem ex_reach (T : Set (Fin 6)) (e : Fin 6) (he : e ∈ T) :
@@ -375,6 +378,7 @@ section Example21Matroid
 
 /-- Tail vertex assignment for the 5-vertex, 7-arc matroid realization of the counterexample,
 embedding `example21Tail` on `Fin.castSucc` and adjoining arc `6 : 0 → 1` (`st`). -/
+@[expose, nolint defsWithUnderscore]
 def example21MatroidTail : Fin 7 → Fin 5 := Fin.lastCases 0 example21Tail
 
 /-- Unfolded definition of `example21MatroidTail`. -/
@@ -391,6 +395,7 @@ theorem example21MatroidTail_last : example21MatroidTail 6 = 0 := by
 
 /-- Head vertex assignment for the 5-vertex, 7-arc matroid realization of the counterexample,
 embedding `example21Head` on `Fin.castSucc` and adjoining arc `6 : 0 → 1` (`st`). -/
+@[expose, nolint defsWithUnderscore]
 def example21MatroidHead : Fin 7 → Fin 5 := Fin.lastCases 1 example21Head
 
 /-- Unfolded definition of `example21MatroidHead`. -/
@@ -407,6 +412,7 @@ theorem example21MatroidHead_last : example21MatroidHead 6 = 1 := by
 
 /-- The 5-vertex, 7-arc multigraph extending `example21Graph` by the arc `6` joining `0` (`s`) and
 `1` (`t`). -/
+@[expose, nolint defsWithUnderscore]
 def example21MatroidGraph : Graph (Fin 5) (Fin 7) where
   vertexSet := Set.univ
   edgeSet := Set.univ
@@ -451,6 +457,7 @@ theorem example21MatroidGraph_finite_edgeSet : E(example21MatroidGraph).Finite :
 
 /-- Canonical orientation of `example21MatroidGraph` extending `example21Orientation` with
 `6 : 0 → 1`. -/
+@[expose, nolint defsWithUnderscore]
 def example21MatroidOrientation : example21MatroidGraph.Orientation where
   tail e := ⟨example21MatroidTail e, trivial⟩
   head e := ⟨example21MatroidHead e, trivial⟩
@@ -472,12 +479,14 @@ theorem example21MatroidOrientation_head (e : Fin 7) (he : e ∈ E(example21Matr
     (example21MatroidOrientation.head ⟨e, he⟩).1 = example21MatroidHead e := rfl
 
 /-- Lifted initial basis `example21MatroidA = {0, 2, 3, 4}` in `Fin 7`. -/
+@[expose, nolint defsWithUnderscore]
 def example21MatroidA : Set (Fin 7) := Fin.castSucc '' example21A
 
 /-- Unfolded definition of `example21MatroidA`. -/
 theorem example21MatroidA_def : example21MatroidA = Fin.castSucc '' example21A := rfl
 
 /-- Lifted target basis `example21MatroidB = {1, 2, 3, 5}` in `Fin 7`. -/
+@[expose, nolint defsWithUnderscore]
 def example21MatroidB : Set (Fin 7) := Fin.castSucc '' example21B
 
 /-- Unfolded definition of `example21MatroidB`. -/
@@ -485,6 +494,7 @@ theorem example21MatroidB_def : example21MatroidB = Fin.castSucc '' example21B :
 
 /-- Explicit lifted 3-step `6`-embracing sequence from `example21MatroidA` to
 `example21MatroidB`. -/
+@[expose, nolint defsWithUnderscore]
 def example21MatroidSeq : Fin 4 → Set (Fin 7) := fun i ↦ Fin.castSucc '' example21Seq i
 
 /-- Unfolded definition of `example21MatroidSeq`. -/

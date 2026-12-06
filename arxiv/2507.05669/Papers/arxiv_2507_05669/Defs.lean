@@ -52,26 +52,35 @@ Read against
 `FW_rs_distributed_and_full_adaptive_long_version.tex`
 (`arXiv:2507.05669v2`):
 
-* `\label{def:rs}`: `Optimization.IsRelativelySmoothOn`.
-* `\label{def:tse}`: `Papers.arxiv_2507_05669.HasTriangleScalingOn`.
-* `\label{rel_strong_conv}`: `Papers.arxiv_2507_05669.IsRelativelyStronglyConvexOn`.
-* `\label{fw_gap}`, `\label{fw_gap_ineq}`: `TauCeti.frankWolfeGap`,
-  `Papers.arxiv_2507_05669.frankWolfeGap_eq_sSup_neg_inner`,
+* Section 1, Eq. (2) (`FW_rs_distributed_and_full_adaptive_long_version.tex:72-74`):
+  `Optimization.IsRelativelySmoothOn`.
+* Section 1, Eq. (3) (`FW_rs_distributed_and_full_adaptive_long_version.tex:79-81`):
+  `Papers.arxiv_2507_05669.HasTriangleScalingOn`.
+* Definition 1, Eq. (6) (`FW_rs_distributed_and_full_adaptive_long_version.tex:100-105`):
+  `Papers.arxiv_2507_05669.IsRelativelyStronglyConvexOn`.
+* Definition 2 and Eq. (9) (`FW_rs_distributed_and_full_adaptive_long_version.tex:167-177`):
+  `TauCeti.frankWolfeGap`, `Papers.arxiv_2507_05669.frankWolfeGap_eq_sSup_neg_inner`,
   `Papers.arxiv_2507_05669.frankWolfeGap_eq_neg_inner_of_isLinearMinOracle`,
   `Papers.arxiv_2507_05669.sub_le_neg_inner_of_convexOn`, and
   `Papers.arxiv_2507_05669.sub_le_frankWolfeGap_of_convexOn`.
-* `\label{step_size_l_smooth}`: `Papers.arxiv_2507_05669.adaptiveStepSize`.
-* `\label{alg:exp_adapt_simplified}`: `Papers.arxiv_2507_05669.IsAdaptiveFWStepOn`,
+* Section 1, Eq. (4) (`FW_rs_distributed_and_full_adaptive_long_version.tex:86-88`):
+  `Papers.arxiv_2507_05669.adaptiveStepSize`.
+* Algorithm 1 (`FW_rs_distributed_and_full_adaptive_long_version.tex:189-212`):
+  `Papers.arxiv_2507_05669.IsAdaptiveFWStepOn`,
   `Papers.arxiv_2507_05669.IsAdaptiveFWRunOn`.
-* `\label{lemma:rs_tse}`: `Papers.arxiv_2507_05669.relSmooth_tse_step_le`.
-* `\label{descent_lemma}`: `Papers.arxiv_2507_05669.adaptiveFW_progress_le`,
+* Lemma 1, Eq. (10) (`FW_rs_distributed_and_full_adaptive_long_version.tex:220-225`):
+  `Papers.arxiv_2507_05669.relSmooth_tse_step_le`.
+* Lemma 2, Eq. (11) (`FW_rs_distributed_and_full_adaptive_long_version.tex:238-244`):
+  `Papers.arxiv_2507_05669.adaptiveFW_progress_le`,
   `Papers.arxiv_2507_05669.adaptiveFW_run_progress_le`.
-* `\label{scaling_cond_def}`: `Papers.arxiv_2507_05669.SatisfiesScalingConditionOn`.
+* Definition 3, Eq. (13) (`FW_rs_distributed_and_full_adaptive_long_version.tex:424-432`):
+  `Papers.arxiv_2507_05669.SatisfiesScalingConditionOn`.
 
 ## Formalization Notes
 
-None in this file; see `Papers/arxiv_2507_05669/README.md` (`## Formalization Notes`) for
-downstream statement/constant notes and counterexamples.
+`adaptiveStepSize` totalizes `divVal ≤ 0` to `1` (matching the limiting unit step as
+`V(s, x) → 0⁺`); see `README.md` (`## Formalization Notes`) for downstream statement/constant
+notes and counterexamples.
 -/
 
 public section
@@ -93,6 +102,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 (TSE) property* on `Q : Set E` with exponent `γ : ℝ` if
 `V((1 - θ) • x + θ • z, (1 - θ) • x + θ • zTilde) ≤ θ ^ γ * V(z, zTilde)`
 for all `x, z, zTilde ∈ Q` and `θ ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def HasTriangleScalingOn (Q : Set E) (γ : ℝ) (h : E → ℝ) : Prop :=
   ∀ x ∈ Q, ∀ z ∈ Q, ∀ zTilde ∈ Q, ∀ θ ∈ Icc (0 : ℝ) 1,
     bregmanDivergence h ((1 - θ) • x + θ • z) ((1 - θ) • x + θ • zTilde) ≤
@@ -137,6 +147,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- A function `f : E → ℝ` is *(μ, L)-relatively strongly convex* on `Q : Set E` with respect to
 a reference potential `h : E → ℝ` if
 `f y + fderiv ℝ f y (x - y) + μ * L * bregmanDivergence h x y ≤ f x` for all `x, y ∈ Q`. -/
+@[nolint defsWithUnderscore]
 def IsRelativelyStronglyConvexOn (Q : Set E) (μ L : ℝ) (h f : E → ℝ) : Prop :=
   ∀ x ∈ Q, ∀ y ∈ Q, f y + fderiv ℝ f y (x - y) + μ * L * bregmanDivergence h x y ≤ f x
 
@@ -269,6 +280,7 @@ theorem sub_le_frankWolfeGap_of_convexOn [CompleteSpace H] {Q : Set H} {f : H �
 
 /-- Fully adaptive Frank–Wolfe step size
 `min ((-⟪∇f(x), d⟫ / (2 * L * V(s, x))) ^ (1 / (γ - 1))) 1`, guarded to `1` when `V(s, x) ≤ 0`. -/
+@[nolint defsWithUnderscore]
 def adaptiveStepSize (L γ negGradDir divVal : ℝ) : ℝ :=
   if divVal ≤ 0 then 1 else min ((negGradDir / (2 * L * divVal)) ^ (1 / (γ - 1))) 1
 
@@ -368,6 +380,7 @@ parameter `L > 0`, TSE exponent `γ ∈ (1, 2]`, step size
 `α = adaptiveStepSize L γ (-⟪gf x, s - x⟫_ℝ) (bregmanDivergence h s x)`, and next iterate
 `xNext = x + α • (s - x)` satisfying the surrogate descent inequality
 `f xNext ≤ f x + α * ⟪gf x, s - x⟫_ℝ + α ^ γ * L * bregmanDivergence h s x`. -/
+@[nolint defsWithUnderscore]
 def IsAdaptiveFWStepOn (Q : Set H) (h f : H → ℝ) (gf : H → H)
     (x xNext s : H) (L γ α : ℝ) : Prop :=
   x ∈ Q ∧
@@ -414,6 +427,7 @@ theorem IsAdaptiveFWStepOn.next_mem {Q : Set H} (hQ : Convex ℝ Q) {h f : H →
   exact hQ hx hs.mem (sub_nonneg.2 hα.2) hα.1 (sub_add_cancel _ _)
 
 /-- A full trajectory `(x, s, L, γ, α)` of the doubly adaptive Frank–Wolfe algorithm on `Q`. -/
+@[nolint defsWithUnderscore]
 def IsAdaptiveFWRunOn (Q : Set H) (h f : H → ℝ) (gf : H → H)
     (x s : ℕ → H) (L γ α : ℕ → ℝ) : Prop :=
   ∀ k : ℕ, IsAdaptiveFWStepOn Q h f gf (x k) (x (k + 1)) (s k) (L k) (γ k) (α k)
@@ -436,6 +450,7 @@ theorem isAdaptiveFWRunOn_iff {Q : Set H} {h f : H → ℝ} {gf : H → H}
 /-- The *Bregman scaling condition* with parameter `τ > 0` at `(x, s)`
 relative to a minimizer `xStar`:
 `(-⟪gf x, s - x⟫_ℝ) / V(s, x) ≥ τ * ((-⟪gf x, xStar - x⟫_ℝ) / V(xStar, x))`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesScalingConditionOn (h : H → ℝ) (gf : H → H) (xStar : H) (τ : ℝ) (x s : H) : Prop :=
   τ * ((-⟪gf x, xStar - x⟫_ℝ) / bregmanDivergence h xStar x) ≤
     (-⟪gf x, s - x⟫_ℝ) / bregmanDivergence h s x

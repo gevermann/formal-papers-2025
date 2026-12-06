@@ -18,21 +18,21 @@ This module formalizes the first two levels of the hierarchical MILP metric intr
 Section 3.4 of Gwen Maudet and Grégoire Danoy, *A Distance Metric for Mixed Integer Programming
 Instances* (`arXiv:2507.11063v1`):
 
-1. **Weight-variable pair distance** $d_{w,v}$ (`\eqref{distance_qairs}`, Theorem 1):
+1. **Weight-variable pair distance** $d_{w,v}$ (Eq. (3), Theorem 1):
    $$d_{w,v}((\hat{w}_j, \hat{v}_k), (\hat{w}_l, \hat{v}_o)) =
      \alpha \mathbbm{1}(\hat{w}_j \neq \hat{w}_l) + \beta \mathbbm{1}(\hat{v}_k \neq \hat{v}_o).$$
-2. **Constraint distance** $d_c$ (`\eqref{distance_constraints}`, `\eqref{distance_constraints_1}`,
+2. **Constraint distance** $d_c$ (Eq. (4), Eq. (4.1),
    Theorem 2): optimal transport / Earth mover's distance between weight-variable pair
    distributions plus $\gamma \mathbbm{1}(t(b_q) \neq t(b_r))$.
 
-We equate the linear-program infimum in `\eqref{distance_constraints}` with
+We equate the linear-program infimum in Eq. (4) with
 `OptimalTransport.FiniteProbMeasure.wassersteinDist`, prove attainment of the optimal transport
-plan (`\min`), and construct `MetricSpace` instances realizing Theorem 1 and Theorem 2.
+plan ($\min$), and construct `MetricSpace` instances realizing Theorem 1 and Theorem 2.
 
 ## Main declarations
 
 - `Papers.arxiv_2507_11063.pairDist`, `Papers.arxiv_2507_11063.ScaledWeightVarPair`:
-  weight-variable pair distance $d_{w,v}$ (`\eqref{distance_qairs}`) and its `MetricSpace`
+  weight-variable pair distance $d_{w,v}$ (Eq. (3)) and its `MetricSpace`
   instance (Theorem 1).
 - `Papers.arxiv_2507_11063.IsConstraintTransportPlan`,
   `Papers.arxiv_2507_11063.constraintTransportCost`,
@@ -40,24 +40,29 @@ plan (`\min`), and construct `MetricSpace` instances realizing Theorem 1 and The
   `Papers.arxiv_2507_11063.constraintDist_eq_wassersteinDist_add`,
   `Papers.arxiv_2507_11063.exists_optimal_constraintTransportPlan`,
   `Papers.arxiv_2507_11063.MetricNormConstraint`: constraint transport polytope
-  `\eqref{distance_constraints_1}`, constraint distance $d_c$ (`\eqref{distance_constraints}`),
+  Eq. (4.1), constraint distance $d_c$ (Eq. (4)),
   equivalence with finite $1$-Wasserstein distance, attainment of the minimum, and the
   `MetricSpace` instance realizing Theorem 2.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2507.11063v1`):
-  - Section 3.4, *Distance between Weight-Variable Pairs* (`\eqref{distance_qairs}`, Theorem 1,
+  - Section 3.4, *Distance between Weight-Variable Pairs* (Eq. (3), Theorem 1,
     lines 299–311): `pairDist`, `ScaledWeightVarPair`, `ScaledWeightVarPair.instMetricSpace`.
-  - Section 3.4, *Distance Between Constraints* (`\eqref{distance_constraints}`,
-    `\eqref{distance_constraints_1}`, Theorem 2, lines 314–342): `IsConstraintTransportPlan`,
+  - Section 3.4, *Distance Between Constraints* (Eq. (4),
+    Eq. (4.1), Theorem 2, lines 314–342): `IsConstraintTransportPlan`,
     `constraintTransportCost`, `constraintDist`, `constraintDist_eq_wassersteinDist_add`,
     `exists_optimal_constraintTransportPlan`, `MetricNormConstraint`,
     `MetricNormConstraint.instMetricSpace`.
 
 ## Formalization Notes
 
-None.
+- **Explicit positivity precondition `0 < γ` in Theorem 2**: Section 3.4 of `main.tex` states
+  $\alpha > 0$, $\beta > 0$ for Theorem 1 and $\zeta > 0$ for Theorem 3 while leaving $\gamma > 0$
+  implicit when introducing $d_c$ (`main.tex:315`). Strict positivity `0 < γ` is mathematically
+  necessary for identity of indiscernibles (`constraintDist_eq_zero_iff`,
+  `MetricNormConstraint.instMetricSpace`), whereas nonnegativity and the triangle inequality
+  (`constraintDist_nonneg`, `constraintDist_triangle`) hold for all `0 ≤ γ`.
 -/
 
 public section
@@ -66,11 +71,11 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2507_11063
 
-/-! ### 1. Weight-Variable Pair Distance (`\eqref{distance_qairs}`, Theorem 1) -/
+/-! ### 1. Weight-Variable Pair Distance (Eq. (3), Theorem 1) -/
 
 /-- Distance $d_{w,v}((\hat{w}_j, \hat{v}_k), (\hat{w}_l, \hat{v}_o)) =
 \alpha \mathbbm{1}(\hat{w}_j \neq \hat{w}_l) + \beta \mathbbm{1}(\hat{v}_k \neq \hat{v}_o)$
-between classified weight-variable pairs (`\eqref{distance_qairs}`). -/
+between classified weight-variable pairs (Eq. (3)). -/
 def pairDist (α β : ℝ) (p₁ p₂ : WeightVarPair) : ℝ :=
   α * classIndicator p₁.1 p₂.1 + β * classIndicator p₁.2 p₂.2
 
@@ -153,9 +158,9 @@ theorem ScaledWeightVarPair.dist_eq (α β : ℝ) (hα : 0 < α) (hβ : 0 < β)
     dist x y = pairDist α β x.val y.val :=
   rfl
 
-/-! ### 2. Constraint Transport Polytope and Distance (`\eqref{distance_constraints}`, Theorem 2) -/
+/-! ### 2. Constraint Transport Polytope and Distance (Eq. (4), Theorem 2) -/
 
-/-- Feasibility predicate `\eqref{distance_constraints_1}` for a proportion transfer table
+/-- Feasibility predicate Eq. (4.1) for a proportion transfer table
 `f : WeightVarPair → WeightVarPair → ℝ` between normalized constraints `c₁` and `c₂`. -/
 def IsConstraintTransportPlan (c₁ c₂ : NormConstraint)
     (f : WeightVarPair → WeightVarPair → ℝ) : Prop :=
@@ -185,8 +190,8 @@ theorem constraintTransportCost_def (α β : ℝ) (f : WeightVarPair → WeightV
   unfold constraintTransportCost; rfl
 
 /-- Exact distance $d_c(c_q, c_r)$ between two normalized constraints
-(`\eqref{distance_constraints}`), defined as the infimal transport cost over
-`\eqref{distance_constraints_1}` plus $\gamma \mathbbm{1}(t(b_q) \neq t(b_r))$. -/
+(Eq. (4)), defined as the infimal transport cost over
+Eq. (4.1) plus $\gamma \mathbbm{1}(t(b_q) \neq t(b_r))$. -/
 noncomputable def constraintDist (α β γ : ℝ) (c₁ c₂ : NormConstraint) : ℝ :=
   sInf {r : ℝ | ∃ f, IsConstraintTransportPlan c₁ c₂ f ∧ constraintTransportCost α β f = r} +
     γ * classIndicator c₁.rhsClass c₂.rhsClass
@@ -331,7 +336,7 @@ private theorem constraintTransportCost_eq_planSum (α β : ℝ) (hα : 0 < α) 
   rw [Finsupp.sum_single_index (zero_mul _)]
   simp only [h, ScaledWeightVarPair.dist_eq, mul_comm]
 
-/-- Equivalence between the linear-programming constraint distance `\eqref{distance_constraints}`
+/-- Equivalence between the linear-programming constraint distance (Eq. (4))
 and the canonical finite-support $1$-Wasserstein / Earth mover's distance
 `OptimalTransport.FiniteProbMeasure.wassersteinDist` plus the right-hand side penalty. -/
 theorem constraintDist_eq_wassersteinDist_add (α β γ : ℝ) (hα : 0 < α) (hβ : 0 < β)
@@ -366,7 +371,7 @@ theorem constraintDist_eq_wassersteinDist_add (α β γ : ℝ) (hα : 0 < α) (h
       · rw [constraintTransportCost_eq_planSum α β hα hβ f, hπ_eq]
   rw [hset]
 
-/-- Attainment of the minimum in `\eqref{distance_constraints}`: for every pair of normalized
+/-- Attainment of the minimum in Eq. (4): for every pair of normalized
 constraints `c₁, c₂`, there exists an optimal feasible transport plan `f` achieving
 `constraintDist α β γ c₁ c₂`. -/
 theorem exists_optimal_constraintTransportPlan (α β γ : ℝ) (hα : 0 < α) (hβ : 0 < β)
@@ -448,7 +453,7 @@ theorem exists_optimal_constraintTransportPlan (α β γ : ℝ) (hα : 0 < α) (
 @[simp]
 theorem constraintDist_self {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (γ : ℝ) (c : NormConstraint) :
     constraintDist α β γ c c = 0 := by
-  rw [constraintDist_eq_wassersteinDist_add α β γ hα hβ,
+  rw [constraintDist_eq_wassersteinDist_add α β γ hα hβ c c,
     ← OptimalTransport.FiniteProbMeasure.dist_def]
   simp
 
@@ -520,7 +525,7 @@ structure MetricNormConstraint (α β γ : ℝ) (hα : 0 < α) (hβ : 0 < β) (h
   val : NormConstraint
 
 /-- Theorem 2: for `α > 0`, `β > 0`, and `γ > 0`, `constraintDist α β γ` defines a metric space
-structure on normalized constraints `\eqref{MILP_compact}`. -/
+structure on normalized constraints (Eq. (2)). -/
 noncomputable instance MetricNormConstraint.instMetricSpace (α β γ : ℝ)
     (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < γ) :
     MetricSpace (MetricNormConstraint α β γ hα hβ hγ) where
@@ -546,6 +551,6 @@ theorem constraintDist_replicateVars_eq_zero {n : ℕ} (c : MILPConstraint n)
       ((c.replicateVars k hk).normalize (fun idx ↦ varClass (finProdFinEquiv.symm idx).1))
       (c.normalize varClass) = 0 := by
   rw [MILPConstraint.normalize_replicateVars]
-  exact constraintDist_self hα hβ γ _
+  exact constraintDist_self hα hβ γ (c.normalize varClass)
 
 end Papers.arxiv_2507_11063

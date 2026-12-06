@@ -10,7 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_16388.WeightRules
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Ring
+import Papers.arxiv_2508_16388.WeightRules
 
 /-!
 # Subtractive Column Arrow-Chasing and the Knuth–Mateer Identity
@@ -38,10 +42,10 @@ its dual row-sum proof, and the Knuth–Mateer shifted alternating column identi
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for paper-level errata.
+None in this module; see `README.md#formalization-notes` for paper-level notes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16388
 

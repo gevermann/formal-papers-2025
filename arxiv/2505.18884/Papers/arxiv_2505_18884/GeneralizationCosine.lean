@@ -18,19 +18,19 @@ public import Papers.arxiv_2505_18884.Basic
 /-!
 # Generalization Gap in Adversarial Training and Cosine Similarity Deviation
 
-This module formalizes Appendices D and E of LORE
+This module formalizes Appendices E and F of LORE
 ("Lagrangian-Optimized Robust Embeddings for Visual Encoders", `arXiv:2505.18884v1`):
 
-1. **Adversarial Generalization Gap (Appendix D)**:
+1. **Adversarial Generalization Gap (Appendix E, Theorem E.1)**:
    * Norm-based pointwise adversarial loss `advNormLoss` and induced loss class `advNormLossClass`.
    * Uniform loss bound `B ≤ 2 * K` under bounded embeddings `‖φ(x)‖ ≤ K`, `‖φ₀(x)‖ ≤ K`.
    * Negation invariance of `populationRademacherComplexity`.
    * One-sided and two-sided Rademacher generalization bounds with McDiarmid concentration for
      bounded `[0, B]` pointwise-separable classes, plus specialization to `advNormLossClass` and
      monotonicity under hypothesis-class restriction `H_ρ ⊆ H`.
-   * Concrete non-vacuity witness on `EuclideanSpace ℝ (Fin 1)` with an uncountable parametric
+   * Concrete non-vacuity witness on `EuclideanSpace ℝ (Fin 2)` with an uncountable parametric
      class and a two-point probability measure.
-2. **Cosine Similarity Deviation (Appendix E & Method)**:
+2. **Cosine Similarity Deviation (Appendix F, Assumption F.1 & Proposition F.2; Method)**:
    * Cosine similarity `cosSim` via `InnerProductGeometry.angle`.
    * Deviation bound `|cosSim u v - cosSim u_hat v| ≤ 2 * ‖u - u_hat‖ / ‖u‖` and
      `2 * √ρ` rate under `‖u_hat - u‖ ^ 2 ≤ ρ * ‖u‖ ^ 2` for `ρ ∈ [0, 1)`.
@@ -60,24 +60,34 @@ This module formalizes Appendices D and E of LORE
 
 ## Source correspondence
 
-* `sec/appendix.tex:578-597` (Appendix D, Generalization Gap in Adversarial Training):
+* `sec/appendix.tex:578-597` (Appendix E, Theorem E.1, Generalization Gap in Adversarial Training):
   `advNormLoss`, `advNormLossClass`, `advNormLoss_nonneg`, `advNormLoss_le_two_mul`,
   `sSup_advNormLoss_le_two_mul`, `populationRademacherComplexity_neg`,
   `measureReal_empiricalSupExcess_le_rad_ge`,
   `measureReal_empiricalSupDiscrepancy_le_two_mul_rad_ge`,
   `generalization_gap_adversarial`, `generalization_gap_adversarial_pointwise`,
   `populationRademacherComplexity_advNormLossClass_mono`
-* `sec/appendix.tex:626-698`, `sec/method.tex:227` (Appendix E, Cosine Similarity Deviation):
+* `sec/appendix.tex:626-698`, `sec/method.tex:227` (Appendix F, Assumption F.1 & Proposition F.2):
   `cosSim`, `cosSim_eq_inner_div`, `abs_cosSim_sub_le_two_mul_norm_div`,
   `cosine_similarity_deviation`, `cosine_similarity_deviation_encoder`,
   `cosine_similarity_deviation_of_mem_fidelityClass`, `exists_cosine_similarity_witness`
 
 ## Formalization Notes
 
-None.
+* In Theorem E.1 (`sec/appendix.tex:581-592`), the display uses the population Rademacher complexity
+  symbol $\mathfrak{R}_n(\mathcal{L}_{\mathcal{H}})$ and the single-McDiarmid constant
+  $B\sqrt{\log(1/\delta)/(2n)}$ (rather than the empirical Rademacher constant $3B$), while prose
+  at `sec/appendix.tex:591` calls $\mathfrak{R}_n(\mathcal{L}_{\mathcal{H}})$ "empirical";
+  `generalization_gap_adversarial` formalizes $\mathfrak{R}_n(\mathcal{L}_{\mathcal{H}})$ as
+  `populationRademacherComplexity`, with explicit `Measurable`, `HasCountablePointwiseDense`,
+  `‖φ₀ z‖ ≤ K`, and `Δ = lInfBall k ε` (`0 ≤ ε`) hypotheses.
+* In Assumption F.1 / Proposition F.2 (`sec/appendix.tex:627-646`), `cosine_similarity_deviation`
+  states the implicitly assumed nondegeneracy `u ≠ 0` (`φ₀ x ≠ 0` in
+  `cosine_similarity_deviation_encoder`) required both for $S_C(u, v)$ to be defined without
+  zero-division and to conclude `u_hat ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -86,7 +96,7 @@ namespace Papers.arxiv_2505_18884
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal RealInnerProductSpace
 
-/-! ### 1. Adversarial Norm Loss and Uniform Bounds (Appendix D) -/
+/-! ### 1. Adversarial Norm Loss and Uniform Bounds (Appendix E) -/
 section AdversarialLoss
 
 /-- Norm-based pointwise adversarial loss
@@ -102,7 +112,7 @@ lemma advNormLoss_def {k : ℕ} {Y : Type*} [NormedAddCommGroup Y]
     (φ φ₀ : EuclideanSpace ℝ (Fin k) → Y) (ε : ℝ)
     (x : EuclideanSpace ℝ (Fin k)) :
     advNormLoss φ φ₀ ε x =
-      pointwiseAdvLoss (fun u v ↦ ‖u - v‖) (lInfBall k ε) φ φ₀ x := rfl
+      pointwiseAdvLoss (fun u v ↦ ‖u - v‖) (lInfBall k ε) φ φ₀ x := by rfl
 
 /-- The adversarial loss class $\mathcal{L}_{\mathcal{H}} =
 \{\ell_{\mathrm{adv}}(\phi, \cdot; \phi_0) \mid \phi \in \mathcal{H}\}$. -/
@@ -116,10 +126,10 @@ def advNormLossClass {k : ℕ} {Y : Type*} [NormedAddCommGroup Y]
 lemma advNormLossClass_def {k : ℕ} {Y : Type*} [NormedAddCommGroup Y]
     (H : Set (EuclideanSpace ℝ (Fin k) → Y))
     (φ₀ : EuclideanSpace ℝ (Fin k) → Y) (ε : ℝ) :
-    advNormLossClass H φ₀ ε = (fun φ ↦ advNormLoss φ φ₀ ε) '' H := rfl
+    advNormLossClass H φ₀ ε = (fun φ ↦ advNormLoss φ φ₀ ε) '' H := by rfl
 
 /-- Membership characterization for `advNormLossClass`. -/
-@[simp, grind =] theorem mem_advNormLossClass_iff {k : ℕ} {Y : Type*} [NormedAddCommGroup Y]
+@[grind =] theorem mem_advNormLossClass_iff {k : ℕ} {Y : Type*} [NormedAddCommGroup Y]
     {H : Set (EuclideanSpace ℝ (Fin k) → Y)} {φ₀ : EuclideanSpace ℝ (Fin k) → Y} {ε : ℝ}
     {g : EuclideanSpace ℝ (Fin k) → ℝ} :
     g ∈ advNormLossClass H φ₀ ε ↔ ∃ φ ∈ H, advNormLoss φ φ₀ ε = g := Iff.rfl
@@ -181,7 +191,7 @@ lemma advLossSupBound_def {k : ℕ} {Y : Type*} [NormedAddCommGroup Y]
     (φ₀ : EuclideanSpace ℝ (Fin k) → Y) (ε : ℝ) :
     advLossSupBound H φ₀ ε =
       sSup ((fun p : (EuclideanSpace ℝ (Fin k) → Y) × EuclideanSpace ℝ (Fin k) ↦
-        |advNormLoss p.1 φ₀ ε p.2|) '' (H ×ˢ Set.univ)) := rfl
+        |advNormLoss p.1 φ₀ ε p.2|) '' (H ×ˢ Set.univ)) := by rfl
 
 /-- `advLossSupBound` is unconditionally nonnegative. -/
 theorem advLossSupBound_nonneg {k : ℕ} {Y : Type*} [NormedAddCommGroup Y]
@@ -219,7 +229,7 @@ theorem mem_advNormLossClass_Icc_advLossSupBound {k : ℕ} {Y : Type*} [NormedAd
 
 end AdversarialLoss
 
-/-! ### 2. Rademacher Generalization Bounds for Nonnegative Bounded Classes (Appendix D) -/
+/-! ### 2. Rademacher Generalization Bounds for Nonnegative Bounded Classes (Appendix E) -/
 section RademacherGeneralization
 
 /-- Population Rademacher complexity is invariant under pointwise negation of the function class. -/
@@ -423,8 +433,8 @@ theorem measureReal_empiricalSupDiscrepancy_le_two_mul_rad_ge {α : Type*} [Meas
 
 end RademacherGeneralization
 
-/-! ### 3. Adversarial Generalization Gap Theorem and Witness (Appendix D) -/
-section AppendixD
+/-! ### 3. Adversarial Generalization Gap Theorem and Witness (Appendix E, Theorem E.1) -/
+section AppendixE
 
 private lemma two_mul_sqrt_div_two_eq {K r : ℝ} (hr : 0 ≤ r) :
     2 * K * √(r / 2) = K * √(2 * r) := by
@@ -470,7 +480,7 @@ theorem generalization_gap_adversarial_of_bound {k : ℕ} {Y : Type*} [NormedAdd
   exact measureReal_empiricalSupDiscrepancy_le_two_mul_rad_ge
     P hn hsep hmeas' hB hbdd' hδ hδ1
 
-/-- Appendix D theorem (Generalization Gap in Adversarial Training):
+/-- Theorem E.1 (Appendix E, Generalization Gap in Adversarial Training):
 under uniform embedding bounds `‖φ(x)‖ ≤ K` and `‖φ₀(x)‖ ≤ K`, the supremum bound `B :=
 advLossSupBound H φ₀ ε` satisfies `B ≤ 2 * K`, and with probability at least `1 - 2 * δ` the
 two-sided empirical discrepancy over `advNormLossClass H φ₀ ε` is at most
@@ -595,14 +605,14 @@ theorem populationRademacherComplexity_advNormLossClass_mono
   exact empiricalRademacherComplexity_mono (advNormLossClass_mono hsub φ₀ ε)
     ⟨2 * K, fun g hg i ↦ hbd g hg (x i)⟩
 
-/-- Concrete nontrivial witness on `EuclideanSpace ℝ (Fin 1)` (`Y = ℝ`) with an uncountable
+/-- Concrete nontrivial witness on `EuclideanSpace ℝ (Fin 2)` (`Y = ℝ`) with an uncountable
 continuous parametric class `H` on `[0, 1]`, positive perturbation radius `ε = 1`, and a
 symmetric two-point probability measure `P`, jointly verifying all hypotheses and non-vacuous
 positive bounds of `generalization_gap_adversarial`. -/
 theorem exists_generalization_gap_witness :
-    ∃ (P : Measure (EuclideanSpace ℝ (Fin 1)))
-      (H : Set (EuclideanSpace ℝ (Fin 1) → ℝ))
-      (φ₀ : EuclideanSpace ℝ (Fin 1) → ℝ)
+    ∃ (P : Measure (EuclideanSpace ℝ (Fin 2)))
+      (H : Set (EuclideanSpace ℝ (Fin 2) → ℝ))
+      (φ₀ : EuclideanSpace ℝ (Fin 2) → ℝ)
       (ε K B δ : ℝ) (n : ℕ),
       IsProbabilityMeasure P ∧ 0 ≤ ε ∧ 0 ≤ K ∧ 0 < n ∧ 0 < δ ∧ δ ≤ 1 ∧ 0 < 1 - 2 * δ ∧
       (∀ φ ∈ H, ∀ z, ‖φ z‖ ≤ K) ∧ (∀ z, ‖φ₀ z‖ ≤ K) ∧
@@ -612,12 +622,12 @@ theorem exists_generalization_gap_witness :
       0 < B ∧ B ≤ 2 * K ∧
       0 < empiricalSupDiscrepancy P (advNormLossClass H φ₀ ε) (fun _ : Fin n ↦ 0) ∧
       1 - 2 * δ ≤ (Measure.pi fun _ : Fin n ↦ P).real
-        {x : Fin n → EuclideanSpace ℝ (Fin 1) |
+        {x : Fin n → EuclideanSpace ℝ (Fin 2) |
           empiricalSupDiscrepancy P (advNormLossClass H φ₀ ε) x ≤
             2 * populationRademacherComplexity (Fin n) P (advNormLossClass H φ₀ ε) +
               B * √(Real.log (1 / δ) / (2 * (n : ℝ)))} := by
-  let xNeg : EuclideanSpace ℝ (Fin 1) := !₂[-2]
-  let P : Measure (EuclideanSpace ℝ (Fin 1)) :=
+  let xNeg : EuclideanSpace ℝ (Fin 2) := !₂[-2, 0]
+  let P : Measure (EuclideanSpace ℝ (Fin 2)) :=
     (2⁻¹ : ℝ≥0∞) • Measure.dirac 0 + (2⁻¹ : ℝ≥0∞) • Measure.dirac xNeg
   have hP : IsProbabilityMeasure P := ⟨by
     simp only [P, add_apply, smul_apply, smul_eq_mul, measure_univ, mul_one]
@@ -628,30 +638,30 @@ theorem exists_generalization_gap_witness :
   have hbump_mono : Monotone bump := fun _ _ h ↦
     max_le_max le_rfl (min_le_min le_rfl h)
   have hbump_cont : Continuous bump := continuous_const.max (continuous_const.min continuous_id)
-  let φ : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ := fun c x ↦ c * bump (x 0)
-  let H : Set (EuclideanSpace ℝ (Fin 1) → ℝ) := φ '' Set.Icc (0 : ℝ) 1
-  let φ₀ : EuclideanSpace ℝ (Fin 1) → ℝ := fun _ ↦ 0
-  have hadv_eq : ∀ {c : ℝ}, 0 ≤ c → ∀ x : EuclideanSpace ℝ (Fin 1),
+  let φ : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ := fun c x ↦ c * bump (x 0)
+  let H : Set (EuclideanSpace ℝ (Fin 2) → ℝ) := φ '' Set.Icc (0 : ℝ) 1
+  let φ₀ : EuclideanSpace ℝ (Fin 2) → ℝ := fun _ ↦ 0
+  have hadv_eq : ∀ {c : ℝ}, 0 ≤ c → ∀ x : EuclideanSpace ℝ (Fin 2),
       advNormLoss (φ c) φ₀ 1 x = c * bump (x 0 + 1) := by
     intro c hc x
     rw [advNormLoss_def]
     refine le_antisymm ?_ ?_
-    · refine pointwiseAdvLoss_le (lInfBall_nonempty 1 zero_le_one) (φ c) φ₀ x fun δ hδ ↦ ?_
-      have hδ0 : δ 0 ≤ 1 := (le_abs_self (δ 0)).trans (hδ 0)
+    · refine pointwiseAdvLoss_le (lInfBall_nonempty 2 zero_le_one) (φ c) φ₀ x fun δ hδ ↦ ?_
+      have hδ0 : δ 0 ≤ 1 := (le_abs_self (δ 0)).trans (mem_lInfBall_iff.mp hδ 0)
       have hbm : bump (x 0 + δ 0) ≤ bump (x 0 + 1) :=
         hbump_mono (add_le_add_right hδ0 (x 0))
       have hnn : 0 ≤ c * bump (x 0 + δ 0) := mul_nonneg hc (hbump_bounds _).1
       rw [show φ c (x + δ) - φ₀ x = c * bump (x 0 + δ 0) from by simp [φ, φ₀],
         Real.norm_of_nonneg hnn]
       exact mul_le_mul_of_nonneg_left hbm hc
-    · let δ₀ : EuclideanSpace ℝ (Fin 1) := !₂[1]
-      have hδ₀ : δ₀ ∈ lInfBall 1 1 := fun i ↦ by fin_cases i; norm_num [δ₀]
-      have hbdd : BddAbove ((fun δ ↦ ‖φ c (x + δ) - φ₀ x‖) '' lInfBall 1 1) :=
+    · let δ₀ : EuclideanSpace ℝ (Fin 2) := !₂[1, 0]
+      have hδ₀ : δ₀ ∈ lInfBall 2 1 := mem_lInfBall_iff.mpr fun i ↦ by fin_cases i <;> norm_num [δ₀]
+      have hbdd : BddAbove ((fun δ ↦ ‖φ c (x + δ) - φ₀ x‖) '' lInfBall 2 1) :=
         ⟨c * bump (x 0 + 1), by
           rintro _ ⟨δ, hδ, rfl⟩
           dsimp only
           have hbm : bump (x 0 + δ 0) ≤ bump (x 0 + 1) :=
-            hbump_mono (add_le_add_right ((le_abs_self _).trans (hδ 0)) (x 0))
+            hbump_mono (add_le_add_right ((le_abs_self _).trans (mem_lInfBall_iff.mp hδ 0)) (x 0))
           have hnn : 0 ≤ c * bump (x 0 + δ 0) := mul_nonneg hc (hbump_bounds _).1
           rw [show φ c (x + δ) - φ₀ x = c * bump (x 0 + δ 0) from by simp [φ, φ₀],
             Real.norm_of_nonneg hnn]
@@ -663,7 +673,7 @@ theorem exists_generalization_gap_witness :
         rw [show φ c (x + δ₀) - φ₀ x = c * bump (x 0 + 1) from by simp [φ, φ₀, h0],
           Real.norm_of_nonneg hnn]
       exact hval ▸ hle
-  let Φ : ℝ → EuclideanSpace ℝ (Fin 1) → ℝ := fun c x ↦ c * bump (x 0 + 1)
+  let Φ : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ := fun c x ↦ c * bump (x 0 + 1)
   have hclass : advNormLossClass H φ₀ 1 = Φ '' Set.Icc (0 : ℝ) 1 := by
     ext g
     simp only [mem_advNormLossClass_iff, mem_image, H, Φ]
@@ -679,8 +689,8 @@ theorem exists_generalization_gap_witness :
   have hmeas : ∀ ψ ∈ H, Measurable (advNormLoss ψ φ₀ 1) := by
     rintro _ ⟨c, hc, rfl⟩
     rw [show advNormLoss (φ c) φ₀ 1 = Φ c from funext fun x ↦ hadv_eq hc.1 x]
-    have hx0 : Continuous (fun x : EuclideanSpace ℝ (Fin 1) ↦ x 0) :=
-      PiLp.continuous_apply 2 (fun _ : Fin 1 ↦ ℝ) 0
+    have hx0 : Continuous (fun x : EuclideanSpace ℝ (Fin 2) ↦ x 0) :=
+      PiLp.continuous_apply 2 (fun _ : Fin 2 ↦ ℝ) 0
     exact (continuous_const.mul (hbump_cont.comp (hx0.add continuous_const))).measurable
   have hφ_bd : ∀ ψ ∈ H, ∀ z, ‖ψ z‖ ≤ 1 := by
     rintro _ ⟨c, hc, rfl⟩ z
@@ -697,7 +707,7 @@ theorem exists_generalization_gap_witness :
   have hdisc_pos :
       0 < empiricalSupDiscrepancy P (advNormLossClass H φ₀ 1) (fun _ : Fin 2 ↦ 0) := by
     have hbdd_disc : BddAbove ((fun g ↦ |empiricalExpectation (fun _ : Fin 2 ↦ (0 :
-        EuclideanSpace ℝ (Fin 1))) g - ∫ z, g z ∂P|) '' advNormLossClass H φ₀ 1) :=
+        EuclideanSpace ℝ (Fin 2))) g - ∫ z, g z ∂P|) '' advNormLossClass H φ₀ 1) :=
       bddAbove_empiricalSupDiscrepancy_of_osc (B := 1) P
         (fun g hg ↦ by
           obtain ⟨ψ, hψ, rfl⟩ := (mem_advNormLossClass_iff).mp hg
@@ -710,19 +720,19 @@ theorem exists_generalization_gap_witness :
     have hmem1 : Φ 1 ∈ advNormLossClass H φ₀ 1 := by
       rw [hclass]; exact ⟨1, ⟨zero_le_one, le_rfl⟩, rfl⟩
     have hle := abs_sub_le_empiricalSupDiscrepancy hbdd_disc hmem1
-    have hemp1 : empiricalExpectation (fun _ : Fin 2 ↦ (0 : EuclideanSpace ℝ (Fin 1))) (Φ 1) =
+    have hemp1 : empiricalExpectation (fun _ : Fin 2 ↦ (0 : EuclideanSpace ℝ (Fin 2))) (Φ 1) =
         1 := by
       rw [empiricalExpectation_const_sample]
       simp [Φ, bump]
     have hint1 : ∫ z, Φ 1 z ∂P = 2⁻¹ := by
-      have hint_d0 : Integrable (Φ 1) (Measure.dirac (0 : EuclideanSpace ℝ (Fin 1))) :=
+      have hint_d0 : Integrable (Φ 1) (Measure.dirac (0 : EuclideanSpace ℝ (Fin 2))) :=
         integrable_dirac (by norm_num [Φ, bump])
       have hint_dx : Integrable (Φ 1) (Measure.dirac xNeg) :=
         integrable_dirac (by norm_num [Φ, bump, xNeg])
       have hfin : (2⁻¹ : ℝ≥0∞) ≠ ⊤ := by simp
       rw [integral_add_measure (hint_d0.smul_measure hfin) (hint_dx.smul_measure hfin),
         integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac]
-      have h0 : Φ 1 (0 : EuclideanSpace ℝ (Fin 1)) = 1 := by simp [Φ, bump]
+      have h0 : Φ 1 (0 : EuclideanSpace ℝ (Fin 2)) = 1 := by simp [Φ, bump]
       have hneg : Φ 1 xNeg = 0 := by simp [Φ, bump, xNeg]
       rw [h0, hneg]
       norm_num
@@ -735,9 +745,9 @@ theorem exists_generalization_gap_witness :
     by norm_num, by norm_num, hφ_bd, hφ₀_bd, hsep, hmeas, hB_mem, zero_lt_one, by norm_num,
     hdisc_pos, hprob⟩
 
-end AppendixD
+end AppendixE
 
-/-! ### 4. Cosine Similarity Deviation Bound and Sharpness Witness (Appendix E) -/
+/-! ### 4. Cosine Similarity Deviation Bound and Sharpness Witness (Appendix F) -/
 section CosineSimilarity
 
 /-- Cosine similarity $S_C(u, v) = \cos(\angle(u, v))$ in a real inner product space. -/
@@ -746,7 +756,7 @@ def cosSim {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (u v : E
 
 /-- Definitional expansion of `cosSim`. -/
 lemma cosSim_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (u v : E) :
-    cosSim u v = Real.cos (InnerProductGeometry.angle u v) := rfl
+    cosSim u v = Real.cos (InnerProductGeometry.angle u v) := by rfl
 
 /-- Inner-product ratio formula `cosSim u v = ⟪u, v⟫ / (‖u‖ * ‖v‖)`. -/
 theorem cosSim_eq_inner_div {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -791,7 +801,7 @@ theorem norm_inv_smul_sub_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
     _ ≤ ‖u - u_hat‖ / ‖u‖ + ‖u - u_hat‖ / ‖u‖ := add_le_add (h1.le) h2
     _ = 2 * ‖u - u_hat‖ / ‖u‖ := by ring
 
-/-- Appendix E key inequality: for nonzero `u`, `u_hat`, `v`,
+/-- Appendix F key inequality: for nonzero `u`, `u_hat`, `v`,
 $|S_C(u, v) - S_C(\hat u, v)| \le 2 \|u - \hat u\| / \|u\|$. -/
 theorem abs_cosSim_sub_le_two_mul_norm_div {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {u u_hat v : E} (hu : u ≠ 0) (hu_hat : u_hat ≠ 0) (hv : v ≠ 0) :
@@ -813,7 +823,7 @@ theorem abs_cosSim_sub_le_two_mul_norm_div {E : Type*} [NormedAddCommGroup E]
     _ = ‖‖u‖⁻¹ • u - ‖u_hat‖⁻¹ • u_hat‖ := by rw [hv_unit, one_mul]
     _ ≤ 2 * ‖u - u_hat‖ / ‖u‖ := norm_inv_smul_sub_le hu hu_hat
 
-/-- Appendix E Proposition: if $\|\hat u - u\|^2 \le \rho \|u\|^2$ for some $\rho \in [0, 1)$
+/-- Proposition F.2 (Appendix F): if $\|\hat u - u\|^2 \le \rho \|u\|^2$ for some $\rho \in [0, 1)$
 with $u \ne 0$ and $v \ne 0$, then $\hat u \ne 0$ and
 $|S_C(u, v) - S_C(\hat u, v)| \le 2 \sqrt{\rho}$. -/
 theorem cosine_similarity_deviation {E : Type*} [NormedAddCommGroup E]
@@ -853,7 +863,8 @@ theorem cosine_similarity_deviation_of_mem_fidelityClass {X E : Type*} [Measurab
     (hv : v ≠ 0) (hρ₀ : 0 ≤ ρ) (hρ₁ : ρ < 1)
     (hmem : φ ∈ fidelityClass μ sqL2Dist φ₀ (sqL2Margin φ₀) ρ H) :
     ∀ᵐ x ∂μ, φ₀ x ≠ 0 → φ x ≠ 0 ∧ |cosSim (φ₀ x) v - cosSim (φ x) v| ≤ 2 * √ρ :=
-  hmem.2.mono fun _ hx hφ₀ ↦ cosine_similarity_deviation_encoder hφ₀ hv hρ₀ hρ₁ hx
+  (mem_fidelityClass_iff.mp hmem).2.mono fun _ hx hφ₀ ↦
+    cosine_similarity_deviation_encoder hφ₀ hv hρ₀ hρ₁ hx
 
 /-- Concrete sharpness and non-vacuity witness in `EuclideanSpace ℝ (Fin 2)`:
 for any `ρ ∈ (0, 1)`, `u = (1, 0)`, `v = (0, 1)`, and `u_hat = (1 - ρ, √(ρ * (1 - ρ)))`

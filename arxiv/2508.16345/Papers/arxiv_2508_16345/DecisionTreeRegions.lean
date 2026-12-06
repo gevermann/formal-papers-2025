@@ -9,8 +9,7 @@ module
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
+   endorsement by the original authors is implied. See README.md. -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Int.Interval
@@ -47,26 +46,25 @@ regions in `arXiv:2508.16345v1`:
 
 ## Source correspondence
 
-* `\label{sec:maxParts}` (`maxparts_new.tex:1-52`) — `AxisDecisionTree`, `CellsSimilar`,
+* Section 4 (`maxparts_new.tex:1-52`) — `AxisDecisionTree`, `CellsSimilar`,
   `StateBox`, `AxisDecisionTree.leafBoxes`, `BoundsTable`, `IndexRegion`.
-* `\label{fig:exampleMatrix}` (`maxparts_new.tex:30-49`) — `exampleMatrixBounds`,
+* Section 4.1 (`maxparts_new.tex:30-49`) — `exampleMatrixBounds`,
   `exampleMatrixBounds_stateAt_zero_two`.
-* `\label{def:expansionRules}` (`maxparts_new.tex:59-71`) — `SatisfiesRule1`, `SatisfiesRule2`,
+* Definition 2 (`maxparts_new.tex:59-71`) — `SatisfiesRule1`, `SatisfiesRule2`,
   `SatisfiesRule3`, `IsLegalExpansion`, `cells_sdiff_empty_or_rectangular_iff`,
   `toStateSet_sdiff_empty_or_rectangular_iff`, `IndexRegion.sdiffResidual`.
-* `\label{fig:expansionRules}` (`maxparts_new.tex:73-114`) — `expansionExampleOrigRegions`,
+* Section 4.2 (`maxparts_new.tex:73-114`) — `expansionExampleOrigRegions`,
   `expansionExampleFixedRegions`, `expansionExampleCellAction`, `expansionExample_legal`,
   `expansionExample_rule1_violation`, `expansionExample_rule2_violation`,
   `expansionExample_rule3_sdiff_decomposition`, `expansionExample_rule3_violation`.
-* `\label{appendix:regionsToD}` (`master.tex:924-942`) — `regionsToDecisionTree`,
+* Appendix E (`master.tex:924-942`) — `regionsToDecisionTree`,
   `regionsToDecisionTree_eval_eq`, `leafBoxes_regionsToDecisionTree_refines`.
 
 ## Formalization Notes
 
-None.
--/
+None. -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16345
 
@@ -133,9 +131,8 @@ def CellsSimilar (σ : EuclideanSpace ℝ (Fin k) → Set A)
     (C₁ C₂ : Set (EuclideanSpace ℝ (Fin k))) : Prop :=
   ∃ acts : Set A, (∀ s ∈ C₁, σ s = acts) ∧ (∀ s ∈ C₂, σ s = acts)
 theorem cellsSimilar_def (σ : EuclideanSpace ℝ (Fin k) → Set A)
-    (C₁ C₂ : Set (EuclideanSpace ℝ (Fin k))) :
-    CellsSimilar σ C₁ C₂ = ∃ acts : Set A, (∀ s ∈ C₁, σ s = acts) ∧ (∀ s ∈ C₂, σ s = acts) := by
-  rfl
+    (C₁ C₂ : Set (EuclideanSpace ℝ (Fin k))) : CellsSimilar σ C₁ C₂ =
+      ∃ acts : Set A, (∀ s ∈ C₁, σ s = acts) ∧ (∀ s ∈ C₂, σ s = acts) := by rfl
 @[simp, grind =] theorem cellsSimilar_iff {σ : EuclideanSpace ℝ (Fin k) → Set A}
     {C₁ C₂ : Set (EuclideanSpace ℝ (Fin k))} :
     CellsSimilar σ C₁ C₂ ↔ ∃ acts : Set A, (∀ s ∈ C₁, σ s = acts) ∧ (∀ s ∈ C₂, σ s = acts) :=
@@ -181,8 +178,7 @@ theorem AxisDecisionTree.leafCount_eq_innerNodeCount_add_one (T : AxisDecisionTr
 end DecisionTree
 
 /-- Half-open axis-aligned rectangular box `∏ᵢ [lo i, hi i)` in `EuclideanSpace ℝ (Fin k)`. -/
-@[ext]
-structure StateBox (k : ℕ) where
+@[ext] structure StateBox (k : ℕ) where
   /-- Inclusive lower coordinate bound in each state dimension. -/
   lo : Fin k → ℝ
   /-- Exclusive upper coordinate bound in each state dimension. -/
@@ -268,8 +264,7 @@ private lemma splitBoxRight_subset {B : StateBox k} {dim : Fin k} {bound : ℝ}
   · simpa [hi] using hs i
 /-- Every leaf box in `T.leafBoxes B` is a subset of `B`. -/
 theorem AxisDecisionTree.leafBoxes_subset_of_mem (T : AxisDecisionTree k A) (B : StateBox k)
-    {x : StateBox k × Set A} (hx : x ∈ T.leafBoxes B) : x.1.toSet ⊆ B.toSet := by
-  classical
+    {x : StateBox k × Set A} (hx : x ∈ T.leafBoxes B) : x.1.toSet ⊆ B.toSet := by classical
   induction T generalizing B with
   | leaf _ => simp only [leafBoxes_leaf, List.mem_singleton] at hx; subst hx; exact Set.Subset.rfl
   | node dim bound left right ihl ihr =>
@@ -283,8 +278,7 @@ theorem AxisDecisionTree.leafBoxes_subset_of_mem (T : AxisDecisionTree k A) (B :
 /-- On every leaf box `(L, acts) ∈ T.leafBoxes B`, `T.eval` evaluates constantly to `acts`. -/
 theorem AxisDecisionTree.leafBoxes_eval_eq_of_mem (T : AxisDecisionTree k A) (B : StateBox k)
     {x : StateBox k × Set A} (hx : x ∈ T.leafBoxes B)
-    {s : EuclideanSpace ℝ (Fin k)} (hs : s ∈ x.1.toSet) : T.eval s = x.2 := by
-  classical
+    {s : EuclideanSpace ℝ (Fin k)} (hs : s ∈ x.1.toSet) : T.eval s = x.2 := by classical
   induction T generalizing B with
   | leaf _ => simp only [leafBoxes_leaf, List.mem_singleton] at hx; subst hx; rfl
   | node dim bound left right ihl ihr =>
@@ -301,8 +295,7 @@ theorem AxisDecisionTree.leafBoxes_eval_eq_of_mem (T : AxisDecisionTree k A) (B 
         exact ihr _ hxr
 /-- All leaf boxes produced by `T.leafBoxes B` are pairwise disjoint. -/
 theorem AxisDecisionTree.leafBoxes_pairwise_disjoint (T : AxisDecisionTree k A) (B : StateBox k) :
-    (T.leafBoxes B).Pairwise (fun x y ↦ Disjoint x.1.toSet y.1.toSet) := by
-  classical
+    (T.leafBoxes B).Pairwise (fun x y ↦ Disjoint x.1.toSet y.1.toSet) := by classical
   induction T generalizing B with
   | leaf _ => simp
   | node dim bound left right ihl ihr =>
@@ -317,8 +310,7 @@ theorem AxisDecisionTree.leafBoxes_pairwise_disjoint (T : AxisDecisionTree k A) 
         (by simpa using (leafBoxes_subset_of_mem left _ hx hsx dim).2)
 /-- The union of all leaf boxes in `T.leafBoxes B` equals `B.toSet`. -/
 theorem AxisDecisionTree.leafBoxes_biUnion_toSet (T : AxisDecisionTree k A) (B : StateBox k) :
-    (⋃ x ∈ T.leafBoxes B, x.1.toSet) = B.toSet := by
-  classical
+    (⋃ x ∈ T.leafBoxes B, x.1.toSet) = B.toSet := by classical
   induction T generalizing B with
   | leaf _ => simp
   | node dim bound left right ihl ihr =>
@@ -330,8 +322,7 @@ theorem AxisDecisionTree.leafBoxes_biUnion_toSet (T : AxisDecisionTree k A) (B :
     · have hU : ∀ (l₁ l₂ : List (StateBox k × Set A)),
           (⋃ x ∈ l₁ ++ l₂, x.1.toSet) = (⋃ x ∈ l₁, x.1.toSet) ∪ (⋃ x ∈ l₂, x.1.toSet) := by
         intro l₁ l₂; ext s; simp [or_and_right, exists_or]
-      rw [hU, ihl, ihr]
-      refine Set.Subset.antisymm
+      rw [hU, ihl, ihr]; refine Set.Subset.antisymm
         (Set.union_subset (splitBoxLeft_subset (not_le.mp h1))
           (splitBoxRight_subset (not_le.mp h2))) fun s hs ↦ ?_
       by_cases hslt : s dim < bound
@@ -346,8 +337,7 @@ end LeafBoxes
 /-! ### 2. Bounds table `M` and discrete index-pair regions `R = (p^min, p^max)` -/
 
 /-- Discrete rectangular region `R = (pMin, pMax)` in integer grid-index coordinates `ℤ^k`. -/
-@[ext]
-structure IndexRegion (k : ℕ) where
+@[ext] structure IndexRegion (k : ℕ) where
   /-- Inclusive minimal corner index vector `p^{\min} ∈ ℤ^k`. -/
   pMin : Fin k → ℤ
   /-- Exclusive maximal corner index vector `p^{\max} ∈ ℤ^k`. -/
@@ -369,7 +359,8 @@ structure BoundsTable (k : ℕ) where
   strictMono_bound : ∀ i, StrictMono (bound i)
 
 /-- Extend `Fin (n + 1) → ℝ` coordinate bounds to `ℤ` with unit slope outside `{0, …, n}`. -/
-def BoundsTable.extendFinBounds {n : ℕ} (f : Fin (n + 1) → ℝ) (z : ℤ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def BoundsTable.extendFinBounds {n : ℕ}
+    (f : Fin (n + 1) → ℝ) (z : ℤ) : ℝ :=
   if z < 0 then f ⟨0, Nat.zero_lt_succ n⟩ + (z : ℝ)
   else if h : z.toNat ≤ n then f ⟨z.toNat, Nat.lt_succ_of_le h⟩
   else f ⟨n, Nat.lt_succ_self n⟩ + ((z - (n : ℤ)) : ℝ)
@@ -393,7 +384,7 @@ private lemma strictMono_extendFinBounds {n : ℕ} {f : Fin (n + 1) → ℝ}
   · push_cast; linarith
 
 /-- Construct a `BoundsTable k` from finite strictly increasing bounds `Fin (size i + 1) → ℝ`. -/
-def BoundsTable.ofFinBounds {k : ℕ} (size : Fin k → ℕ)
+@[expose, nolint defsWithUnderscore] def BoundsTable.ofFinBounds {k : ℕ} (size : Fin k → ℕ)
     (vals : ∀ i : Fin k, Fin (size i + 1) → ℝ)
     (hmono : ∀ i : Fin k, StrictMono (vals i)) : BoundsTable k where
   size := size
@@ -410,13 +401,12 @@ def BoundsTable.ofFinBounds {k : ℕ} (size : Fin k → ℕ)
   have hle : (m : ℤ).toNat ≤ size i := by
     simp only [Int.toNat_natCast]; exact Nat.le_of_lt_succ m.isLt
   simp only [BoundsTable.ofFinBounds, BoundsTable.extendFinBounds, hnot0, hle,
-    ↓reduceIte, ↓reduceDIte]
-  congr 1
+    ↓reduceIte, ↓reduceDIte]; congr 1
 
 private lemma exampleRowStrictMono : StrictMono (![(0 : ℝ), 2, 3, 4] : Fin 4 → ℝ) := by
   intro a b hab; fin_cases a <;> fin_cases b <;> simp at hab ⊢ <;> norm_num
 /-- Concrete 2D bounds matrix with thresholds `(0, 2, 3, 4)` in both coordinates. -/
-def exampleMatrixBounds : BoundsTable 2 :=
+@[expose, nolint defsWithUnderscore] def exampleMatrixBounds : BoundsTable 2 :=
   BoundsTable.ofFinBounds (fun _ ↦ 3) (fun _ ↦ ![(0 : ℝ), 2, 3, 4])
     (by intro _; exact exampleRowStrictMono)
 
@@ -461,6 +451,7 @@ theorem IndexRegion.cells_def (R : IndexRegion k) :
     p ∈ R.cells ↔ ∀ i, R.pMin i ≤ p i ∧ p i < R.pMax i := Iff.rfl
 
 /-- Finite set of elementary cell indices contained in `R`. -/
+@[expose, nolint defsWithUnderscore]
 def IndexRegion.cellsFinset (R : IndexRegion k) : Finset (Fin k → ℤ) :=
   Fintype.piFinset fun i ↦ Finset.Ico (R.pMin i) (R.pMax i)
 @[simp, grind =] theorem IndexRegion.mem_cellsFinset_iff {R : IndexRegion k} {p : Fin k → ℤ} :
@@ -478,6 +469,7 @@ theorem IndexRegion.discreteVolume_def (R : IndexRegion k) :
     R.discreteVolume = ∏ i : Fin k, (R.pMax i - R.pMin i).toNat := by rfl
 
 /-- An index region `R` is valid (nonempty) when `R.pMin i < R.pMax i` in every dimension `i`. -/
+@[expose, nolint defsWithUnderscore]
 def IndexRegion.IsValid (R : IndexRegion k) : Prop := ∀ i, R.pMin i < R.pMax i
 theorem IndexRegion.isValid_def (R : IndexRegion k) : R.IsValid = ∀ i, R.pMin i < R.pMax i := by rfl
 @[simp, grind =] theorem IndexRegion.isValid_iff {R : IndexRegion k} :
@@ -495,6 +487,7 @@ theorem IndexRegion.cells_eq_empty_of_not_isValid {R : IndexRegion k} (hR : ¬ R
     R.cells = ∅ := Set.not_nonempty_iff_eq_empty.mp (mt R.cells_nonempty_iff_isValid.mp hR)
 
 /-- `R` lies within the grid bounds of `M` when `0 ≤ R.pMin i` and `R.pMax i ≤ M.size i`. -/
+@[expose, nolint defsWithUnderscore]
 def IndexRegion.InGrid (M : BoundsTable k) (R : IndexRegion k) : Prop :=
   ∀ i, 0 ≤ R.pMin i ∧ R.pMax i ≤ (M.size i : ℤ)
 theorem IndexRegion.inGrid_def (M : BoundsTable k) (R : IndexRegion k) :
@@ -502,7 +495,8 @@ theorem IndexRegion.inGrid_def (M : BoundsTable k) (R : IndexRegion k) :
 @[simp, grind =] theorem IndexRegion.inGrid_iff {M : BoundsTable k} {R : IndexRegion k} :
     R.InGrid M ↔ ∀ i, 0 ≤ R.pMin i ∧ R.pMax i ≤ (M.size i : ℤ) := Iff.rfl
 /-- Computable decidability of `IndexRegion.InGrid M`. -/
-instance instDecidablePredInGrid (M : BoundsTable k) : DecidablePred (IndexRegion.InGrid M) :=
+instance instDecidablePredInGrid (M : BoundsTable k) :
+    DecidablePred (IndexRegion.InGrid M) :=
   fun R ↦ inferInstanceAs (Decidable (∀ i, 0 ≤ R.pMin i ∧ R.pMax i ≤ (M.size i : ℤ)))
 
 /-- Half-open Euclidean `StateBox` corresponding to `R` under `M`. -/
@@ -539,6 +533,7 @@ theorem IndexRegion.unitCell_isValid (p : Fin k → ℤ) : (IndexRegion.unitCell
   exact forall_congr' fun _ ↦ ⟨fun ⟨h1, h2⟩ ↦ by omega, fun h ↦ by rw [h]; omega⟩
 
 /-- Coordinatewise intersection `R₁ ∩ R₂` of two `IndexRegion`s. -/
+@[expose, nolint defsWithUnderscore]
 def IndexRegion.inter (R₁ R₂ : IndexRegion k) : IndexRegion k where
   pMin i := max (R₁.pMin i) (R₂.pMin i)
   pMax i := min (R₁.pMax i) (R₂.pMax i)
@@ -560,7 +555,8 @@ def IndexRegion.inter (R₁ R₂ : IndexRegion k) : IndexRegion k where
 theorem IndexRegion.toStateSet_nonempty_iff_isValid (M : BoundsTable k) (R : IndexRegion k) :
     (R.toStateSet M).Nonempty ↔ R.IsValid := by
   rw [toStateSet, StateBox.toSet_nonempty_iff_isNonempty]
-  exact forall_congr' fun i ↦ (M.strictMono_bound i).lt_iff_lt
+  exact (forall_congr' fun i ↦ (M.strictMono_bound i).lt_iff_lt :
+    (∀ i, M.bound i (R.pMin i) < M.bound i (R.pMax i)) ↔ R.IsValid)
 
 /-- Coordinate characterization of discrete cell inclusion for a valid region `R₁`. -/
 theorem IndexRegion.cells_subset_iff_bounds {R₁ R₂ : IndexRegion k} (h₁ : R₁.IsValid) :
@@ -570,8 +566,7 @@ theorem IndexRegion.cells_subset_iff_bounds {R₁ R₂ : IndexRegion k} (h₁ : 
     have hmin : R₂.pMin i ≤ R₁.pMin i ∧ R₁.pMin i < R₂.pMax i := hsub (R₁.pMin_mem_cells h₁) i
     have htop : (fun j ↦ R₁.pMax j - 1) ∈ R₁.cells := fun j ↦ by
       change R₁.pMin j ≤ R₁.pMax j - 1 ∧ R₁.pMax j - 1 < R₁.pMax j; have hj := h₁ j; omega
-    have hmax : R₂.pMin i ≤ R₁.pMax i - 1 ∧ R₁.pMax i - 1 < R₂.pMax i := hsub htop i
-    omega
+    have hmax : R₂.pMin i ≤ R₁.pMax i - 1 ∧ R₁.pMax i - 1 < R₂.pMax i := hsub htop i; omega
   · exact fun h _ hp i ↦ ⟨le_trans (h i).1 (hp i).1, lt_of_lt_of_le (hp i).2 (h i).2⟩
 /-- Discrete cell inclusion `R₁.cells ⊆ R₂.cells` is equivalent to `R₁.toStateSet M ⊆
 R₂.toStateSet M`. -/
@@ -589,8 +584,7 @@ theorem IndexRegion.cells_subset_iff_toStateSet_subset (M : BoundsTable k)
 /-- Two valid index regions are equal if and only if they contain the same discrete cells. -/
 theorem IndexRegion.eq_iff_cells_eq {R₁ R₂ : IndexRegion k}
     (h₁ : R₁.IsValid) (h₂ : R₂.IsValid) : R₁ = R₂ ↔ R₁.cells = R₂.cells := by
-  refine ⟨fun h ↦ h ▸ rfl, fun heq ↦ ?_⟩
-  have hb₁ := (R₁.cells_subset_iff_bounds h₁).mp heq.subset
+  refine ⟨fun h ↦ h ▸ rfl, fun heq ↦ ?_⟩; have hb₁ := (R₁.cells_subset_iff_bounds h₁).mp heq.subset
   have hb₂ := (R₂.cells_subset_iff_bounds h₂).mp heq.symm.subset
   ext i <;> [exact le_antisymm (hb₂ i).1 (hb₁ i).1; exact le_antisymm (hb₁ i).2 (hb₂ i).2]
 /-- Valid index regions are equal iff they represent the same continuous state set. -/
@@ -610,7 +604,7 @@ theorem IndexRegion.disjoint_cells_iff_disjoint_toStateSet (M : BoundsTable k)
     (R₁ R₂ : IndexRegion k) :
     Disjoint R₁.cells R₂.cells ↔ Disjoint (R₁.toStateSet M) (R₂.toStateSet M) := by
   rw [IndexRegion.disjoint_cells_iff_not_inter_isValid, Set.disjoint_iff_inter_eq_empty,
-    ← IndexRegion.inter_toStateSet, ← Set.not_nonempty_iff_eq_empty,
+    ← IndexRegion.inter_toStateSet M, ← Set.not_nonempty_iff_eq_empty,
     IndexRegion.toStateSet_nonempty_iff_isValid]
 
 /-- Lookup the unique elementary cell index `p ∈ [0, M.size)` containing `s` in the grid domain. -/
@@ -632,10 +626,8 @@ theorem BoundsTable.cellOfState_spec (M : BoundsTable k)
   set m := S.max' hne
   have hceq : M.cellOfState s i = m := by
     change (if h : S.Nonempty then S.max' h else 0) = m; simp only [hne, ↓reduceDIte]; rfl
-  rw [hceq]
-  obtain ⟨hm_ico, hm_le⟩ := Finset.mem_filter.mp (Finset.max'_mem S hne)
-  obtain ⟨hm0, hmsz⟩ := Finset.mem_Ico.mp hm_ico
-  refine ⟨hm0, hmsz, hm_le, ?_⟩; by_contra hnot
+  rw [hceq]; obtain ⟨hm_ico, hm_le⟩ := Finset.mem_filter.mp (Finset.max'_mem S hne)
+  obtain ⟨hm0, hmsz⟩ := Finset.mem_Ico.mp hm_ico; refine ⟨hm0, hmsz, hm_le, ?_⟩; by_contra hnot
   have hle_succ : M.bound i (m + 1) ≤ s i := not_lt.mp hnot
   by_cases hsucc_eq : m + 1 = (M.size i : ℤ)
   · rw [hsucc_eq] at hle_succ; exact not_lt_of_ge hle_succ (hs i).2
@@ -748,9 +740,7 @@ private lemma trimUpper_toStateSet_eq_sdiff (M : BoundsTable k) {R R' : IndexReg
   ext s
   have hupd : ∀ i, M.bound i (Function.update R.pMin d (R'.pMax d) i) =
       Function.update (fun j ↦ M.bound j (R.pMin j)) d (M.bound d (R'.pMax d)) i := fun i ↦ by
-    rcases eq_or_ne i d with rfl | hi
-    · simp
-    · simp [hi]
+    rcases eq_or_ne i d with rfl | hi <;> [simp; simp [hi]]
   simp only [IndexRegion.mem_toStateSet_iff, Set.mem_sdiff, hupd]
   exact box_trimUpper_sdiff
     (fun j hj ↦ ⟨(M.strictMono_bound j).monotone (hother j hj).1,
@@ -764,9 +754,7 @@ private lemma trimLower_toStateSet_eq_sdiff (M : BoundsTable k) {R R' : IndexReg
   ext s
   have hupd : ∀ i, M.bound i (Function.update R.pMax d (R'.pMin d) i) =
       Function.update (fun j ↦ M.bound j (R.pMax j)) d (M.bound d (R'.pMin d)) i := fun i ↦ by
-    rcases eq_or_ne i d with rfl | hi
-    · simp
-    · simp [hi]
+    rcases eq_or_ne i d with rfl | hi <;> [simp; simp [hi]]
   simp only [IndexRegion.mem_toStateSet_iff, Set.mem_sdiff, hupd]
   exact box_trimLower_sdiff
     (fun j hj ↦ ⟨(M.strictMono_bound j).monotone (hother j hj).1,
@@ -846,14 +834,10 @@ theorem cells_sdiff_empty_or_rectangular_iff (R R' : IndexRegion k) :
         rcases htrim with ⟨hd1, hd2, hd3⟩ | ⟨hd1, hd2, hd3⟩
         · refine ⟨⟨Function.update R.pMin d (R'.pMax d), R.pMax⟩, fun i ↦ ?_,
             trimUpper_cells_eq_sdiff hother hd1 hd2⟩
-          rcases eq_or_ne i d with rfl | hi
-          · simpa using hd3
-          · simpa [hi] using hR i
+          rcases eq_or_ne i d with rfl | hi <;> [simpa using hd3; simpa [hi] using hR i]
         · refine ⟨⟨R.pMin, Function.update R.pMax d (R'.pMin d)⟩, fun i ↦ ?_,
             trimLower_cells_eq_sdiff hother hd2 hd3⟩
-          rcases eq_or_ne i d with rfl | hi
-          · simpa using hd1
-          · simpa [hi] using hR i
+          rcases eq_or_ne i d with rfl | hi <;> [simpa using hd1; simpa [hi] using hR i]
   · simp [R.cells_eq_empty_of_not_isValid hR]
 
 /-- Continuous counterpart of `cells_sdiff_empty_or_rectangular_iff` on `toStateSet M`. -/
@@ -884,27 +868,23 @@ theorem toStateSet_sdiff_empty_or_rectangular_iff (M : BoundsTable k) (R R' : In
         rcases htrim with ⟨hd1, hd2, hd3⟩ | ⟨hd1, hd2, hd3⟩
         · refine ⟨⟨Function.update R.pMin d (R'.pMax d), R.pMax⟩, fun i ↦ ?_,
             trimUpper_toStateSet_eq_sdiff M hother hd1 hd2⟩
-          rcases eq_or_ne i d with rfl | hi
-          · simpa using hd3
-          · simpa [hi] using hR i
+          rcases eq_or_ne i d with rfl | hi <;> [simpa using hd3; simpa [hi] using hR i]
         · refine ⟨⟨R.pMin, Function.update R.pMax d (R'.pMin d)⟩, fun i ↦ ?_,
             trimLower_toStateSet_eq_sdiff M hother hd2 hd3⟩
-          rcases eq_or_ne i d with rfl | hi
-          · simpa using hd1
-          · simpa [hi] using hR i
+          rcases eq_or_ne i d with rfl | hi <;> [simpa using hd1; simpa [hi] using hR i]
     · left
       rw [Set.not_nonempty_iff_eq_empty.mp (mt (R.toStateSet_nonempty_iff_isValid M).mp hR),
         Set.empty_sdiff]
 
 /-- Boolean coordinate test checking whether `R` fails to be covered by `R'` along dimension `d`. -/
-def IndexRegion.coordNotCovered (R R' : IndexRegion k) (d : Fin k) : Bool :=
+@[expose] def IndexRegion.coordNotCovered (R R' : IndexRegion k) (d : Fin k) : Bool :=
   decide (¬ (R'.pMin d ≤ R.pMin d ∧ R.pMax d ≤ R'.pMax d))
 private lemma coordNotCovered_eq_true_iff {R R' : IndexRegion k} {d : Fin k} :
     R.coordNotCovered R' d = true ↔ ¬ (R'.pMin d ≤ R.pMin d ∧ R.pMax d ≤ R'.pMax d) :=
   decide_eq_true_iff
 /-- Computable residual region for `R \ R'`: `none` when `R ⊆ R'`, `some R` when valid and
 disjoint, and the single-dimension trimmed sub-region otherwise. -/
-def IndexRegion.sdiffResidual (R R' : IndexRegion k) : Option (IndexRegion k) :=
+@[expose] def IndexRegion.sdiffResidual (R R' : IndexRegion k) : Option (IndexRegion k) :=
   if ¬ R.IsValid ∨ ∀ i, R'.pMin i ≤ R.pMin i ∧ R.pMax i ≤ R'.pMax i then none
   else if ¬ (R.inter R').IsValid then some R
   else match (List.finRange k).find? (R.coordNotCovered R') with
@@ -1025,10 +1005,13 @@ theorem BoundsTable.treeCellAction_def (M : BoundsTable k) (T : AxisDecisionTree
 def BoundsTable.TreeCellConstant (M : BoundsTable k) (T : AxisDecisionTree k A) : Prop :=
   ∀ p ∈ M.domainRegion.cells, ∀ s ∈ (IndexRegion.unitCell p).toStateSet M,
     T.eval s = T.eval (M.stateAt p)
+theorem BoundsTable.treeCellConstant_iff {M : BoundsTable k} {T : AxisDecisionTree k A} :
+    M.TreeCellConstant T ↔ ∀ p ∈ M.domainRegion.cells,
+      ∀ s ∈ (IndexRegion.unitCell p).toStateSet M, T.eval s = T.eval (M.stateAt p) := Iff.rfl
 
 /-- Expansion Rule 1: `R'` is a valid in-grid region whose cells share a common action set. -/
-def SatisfiesRule1 (M : BoundsTable k) (cellAction : (Fin k → ℤ) → Set A)
-    (R' : IndexRegion k) : Prop :=
+@[expose, nolint defsWithUnderscore] def SatisfiesRule1 (M : BoundsTable k)
+    (cellAction : (Fin k → ℤ) → Set A) (R' : IndexRegion k) : Prop :=
   R'.IsValid ∧ R'.InGrid M ∧ ∃ acts : Set A, ∀ p ∈ R'.cells, cellAction p = acts
 theorem satisfiesRule1_def (M : BoundsTable k) (cellAction : (Fin k → ℤ) → Set A)
     (R' : IndexRegion k) :
@@ -1067,6 +1050,7 @@ theorem satisfiesRule1_treeCellAction_iff {M : BoundsTable k} {T : AxisDecisionT
       ⟨acts, fun p hp ↦ hacts (M.stateAt p) ((R'.stateAt_mem_toStateSet_iff M p).mpr hp)⟩
 
 /-- Expansion Rule 2: `R'` is disjoint from all previously fixed regions in `P_fixed`. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesRule2 (P_fixed : Finset (IndexRegion k)) (R' : IndexRegion k) : Prop :=
   ∀ R ∈ P_fixed, Disjoint R'.cells R.cells
 theorem satisfiesRule2_def (P_fixed : Finset (IndexRegion k)) (R' : IndexRegion k) :
@@ -1076,6 +1060,7 @@ theorem satisfiesRule2_def (P_fixed : Finset (IndexRegion k)) (R' : IndexRegion 
   Iff.rfl
 
 /-- Expansion Rule 3: for every `R ∈ P_orig`, `R.cells \ R'.cells` is empty or rectangular. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesRule3 (P_orig : Finset (IndexRegion k)) (R' : IndexRegion k) : Prop :=
   ∀ R ∈ P_orig, R.cells \ R'.cells = ∅ ∨ IsRectangularCellSet (R.cells \ R'.cells)
 theorem satisfiesRule3_def (P_orig : Finset (IndexRegion k)) (R' : IndexRegion k) :
@@ -1087,41 +1072,45 @@ theorem satisfiesRule3_def (P_orig : Finset (IndexRegion k)) (R' : IndexRegion k
       ∀ R ∈ P_orig, R.cells \ R'.cells = ∅ ∨ IsRectangularCellSet (R.cells \ R'.cells) := Iff.rfl
 
 /-- Full expansion legality combining Rules 1, 2, and 3. -/
-def IsLegalExpansion (M : BoundsTable k) (cellAction : (Fin k → ℤ) → Set A)
-    (P_orig P_fixed : Finset (IndexRegion k)) (R' : IndexRegion k) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsLegalExpansion (M : BoundsTable k)
+    (cellAction : (Fin k → ℤ) → Set A) (P_orig P_fixed : Finset (IndexRegion k))
+    (R' : IndexRegion k) : Prop :=
   SatisfiesRule1 M cellAction R' ∧ SatisfiesRule2 P_fixed R' ∧ SatisfiesRule3 P_orig R'
 theorem isLegalExpansion_def (M : BoundsTable k) (cellAction : (Fin k → ℤ) → Set A)
     (P_orig P_fixed : Finset (IndexRegion k)) (R' : IndexRegion k) :
     IsLegalExpansion M cellAction P_orig P_fixed R' =
-      (SatisfiesRule1 M cellAction R' ∧ SatisfiesRule2 P_fixed R' ∧ SatisfiesRule3 P_orig R') := by
-  rfl
-@[simp, grind =] theorem isLegalExpansion_iff {M : BoundsTable k} {cellAction : (Fin k → ℤ) → Set A}
+      (SatisfiesRule1 M cellAction R' ∧ SatisfiesRule2 P_fixed R' ∧ SatisfiesRule3 P_orig R')
+  := by rfl
+@[grind =] theorem isLegalExpansion_iff {M : BoundsTable k} {cellAction : (Fin k → ℤ) → Set A}
     {P_orig P_fixed : Finset (IndexRegion k)} {R' : IndexRegion k} :
     IsLegalExpansion M cellAction P_orig P_fixed R' ↔
       SatisfiesRule1 M cellAction R' ∧ SatisfiesRule2 P_fixed R' ∧ SatisfiesRule3 P_orig R' :=
   Iff.rfl
 /-- Decidability of `SatisfiesRule1` when action-set equality is decidable. -/
-instance instDecidableSatisfiesRule1 (M : BoundsTable k) (cellAction : (Fin k → ℤ) → Set A)
+instance instDecidableSatisfiesRule1 (M : BoundsTable k)
+    (cellAction : (Fin k → ℤ) → Set A)
     [DecidableEq (Set A)] (R' : IndexRegion k) : Decidable (SatisfiesRule1 M cellAction R') :=
   decidable_of_iff
     (R'.IsValid ∧ R'.InGrid M ∧ ∀ p ∈ R'.cellsFinset, cellAction p = cellAction R'.pMin)
     (satisfiesRule1_iff_eq_at_pMin M cellAction R').symm
 /-- Computable decidability of `SatisfiesRule1` for finite action sets `Finset A`. -/
-def decideSatisfiesRule1Finset [DecidableEq A] (M : BoundsTable k)
-    (actFinset : (Fin k → ℤ) → Finset A) (R' : IndexRegion k) :
+@[expose, nolint defsWithUnderscore] def decideSatisfiesRule1Finset [DecidableEq A]
+    (M : BoundsTable k) (actFinset : (Fin k → ℤ) → Finset A) (R' : IndexRegion k) :
     Decidable (SatisfiesRule1 M (fun p ↦ (actFinset p : Set A)) R') :=
   decidable_of_iff
     (R'.IsValid ∧ R'.InGrid M ∧ ∀ p ∈ R'.cellsFinset, actFinset p = actFinset R'.pMin)
     (by rw [satisfiesRule1_iff_eq_at_pMin]; exact and_congr_right fun _ ↦ and_congr_right fun _ ↦
         forall₂_congr fun _ _ ↦ Finset.coe_inj.symm)
 /-- Computable decidability of `SatisfiesRule2`. -/
-instance instDecidableSatisfiesRule2 (P_fixed : Finset (IndexRegion k)) (R' : IndexRegion k) :
+instance instDecidableSatisfiesRule2
+    (P_fixed : Finset (IndexRegion k)) (R' : IndexRegion k) :
     Decidable (SatisfiesRule2 P_fixed R') :=
   decidable_of_iff (∀ R ∈ P_fixed, ¬ (R'.inter R).IsValid)
     (by rw [satisfiesRule2_iff]
         exact forall₂_congr fun R _ ↦ (R'.disjoint_cells_iff_not_inter_isValid R).symm)
 /-- Computable decidability of `SatisfiesRule3` via `cells_sdiff_empty_or_rectangular_iff`. -/
-instance instDecidableSatisfiesRule3 (P_orig : Finset (IndexRegion k)) (R' : IndexRegion k) :
+instance instDecidableSatisfiesRule3
+    (P_orig : Finset (IndexRegion k)) (R' : IndexRegion k) :
     Decidable (SatisfiesRule3 P_orig R') :=
   decidable_of_iff
     (∀ R ∈ P_orig, ¬ (R.inter R').IsValid ∨
@@ -1135,7 +1124,8 @@ instance instDecidableSatisfiesRule3 (P_orig : Finset (IndexRegion k)) (R' : Ind
         rw [cells_sdiff_empty_or_rectangular_iff, R.disjoint_cells_iff_not_inter_isValid,
           not_isValid_or_bounds_iff_subset])
 /-- Decidability of `IsLegalExpansion` when action-set equality is decidable. -/
-instance instDecidableIsLegalExpansion (M : BoundsTable k) (cellAction : (Fin k → ℤ) → Set A)
+instance instDecidableIsLegalExpansion (M : BoundsTable k)
+    (cellAction : (Fin k → ℤ) → Set A)
     [DecidableEq (Set A)] (P_orig P_fixed : Finset (IndexRegion k)) (R' : IndexRegion k) :
     Decidable (IsLegalExpansion M cellAction P_orig P_fixed R') :=
   inferInstanceAs (Decidable (SatisfiesRule1 M cellAction R' ∧ SatisfiesRule2 P_fixed R' ∧
@@ -1143,16 +1133,20 @@ instance instDecidableIsLegalExpansion (M : BoundsTable k) (cellAction : (Fin k 
 end ExpansionRules
 
 /-- Original 7-region partitioning of `[0, 4)²` over `exampleMatrixBounds`. -/
+@[expose, nolint defsWithUnderscore]
 def expansionExampleOrigRegions : Finset (IndexRegion 2) :=
   {⟨![0, 0], ![1, 1]⟩, ⟨![1, 0], ![2, 1]⟩, ⟨![0, 1], ![1, 2]⟩, ⟨![1, 1], ![2, 2]⟩,
    ⟨![0, 2], ![1, 3]⟩, ⟨![1, 2], ![2, 3]⟩, ⟨![2, 0], ![3, 3]⟩}
 /-- Fixed two-region subset `{[0, 2) × [0, 2), [0, 2) × [3, 4)}` over `exampleMatrixBounds`. -/
+@[expose, nolint defsWithUnderscore]
 def expansionExampleFixedRegions : Finset (IndexRegion 2) :=
   {⟨![0, 0], ![1, 1]⟩, ⟨![0, 2], ![1, 3]⟩}
 /-- Finite-set cell action map on `exampleMatrixBounds` (`{true}` on `(0, 0)`, `{false}` else). -/
+@[expose, nolint defsWithUnderscore]
 def expansionExampleActFinset (p : Fin 2 → ℤ) : Finset Bool :=
   if p 0 = 0 ∧ p 1 = 0 then {true} else {false}
 /-- Set-valued cell action assignment on `exampleMatrixBounds` for the expansion benchmarks. -/
+@[expose, nolint defsWithUnderscore]
 def expansionExampleCellAction (p : Fin 2 → ℤ) : Set Bool :=
   (expansionExampleActFinset p : Set Bool)
 /-- Computable decidability of `SatisfiesRule1` for `expansionExampleCellAction`. -/
@@ -1160,7 +1154,8 @@ instance instDecidableExpansionExampleRule1 (R' : IndexRegion 2) :
     Decidable (SatisfiesRule1 exampleMatrixBounds expansionExampleCellAction R') :=
   decideSatisfiesRule1Finset exampleMatrixBounds expansionExampleActFinset R'
 /-- Computable decidability of `IsLegalExpansion` for `expansionExampleCellAction`. -/
-instance instDecidableExpansionExampleLegal (P₀ P₁ : Finset (IndexRegion 2)) (R' : IndexRegion 2) :
+instance instDecidableExpansionExampleLegal
+    (P₀ P₁ : Finset (IndexRegion 2)) (R' : IndexRegion 2) :
     Decidable (IsLegalExpansion exampleMatrixBounds expansionExampleCellAction P₀ P₁ R') :=
   inferInstanceAs (Decidable (SatisfiesRule1 _ _ R' ∧ SatisfiesRule2 _ R' ∧ SatisfiesRule3 _ R'))
 /-- Legal candidate expansion `⟨![0, 1], ![2, 2]⟩` (`[0, 3) × [2, 3)`) on `exampleMatrixBounds`. -/
@@ -1333,8 +1328,7 @@ private lemma nonempty_candidates_of_cons_cons {B : IndexRegion k}
   have hne : p₁ ≠ p₂ := fun heq ↦ Set.disjoint_left.mp hdisj₀₁ hp₁.1 (heq ▸ hp₂.1)
   have hex_d : ∃ d : Fin k, p₁ d ≠ p₂ d := by
     by_contra hall; push Not at hall; exact hne (funext hall)
-  rcases hex_d with ⟨d, hd⟩
-  intro hemp
+  rcases hex_d with ⟨d, hd⟩; intro hemp
   have hmem : (d, max (p₁ d) (p₂ d)) ∈ interiorSplitCandidates B := by
     rw [mem_interiorSplitCandidates_iff]; dsimp only
     have h1 := hp₁.2 d; have h2 := hp₂.2 d
@@ -1468,16 +1462,14 @@ theorem leafBoxes_regionsToDecisionTree_refines (M : BoundsTable k) (B : IndexRe
               Function.update (B.toStateBox M).hi best.1 (M.bound best.1 best.2)⟩ : StateBox k) =
               (B.splitLeft best.1 best.2).toStateBox M := by
             ext i; · rfl
-            rcases eq_or_ne i best.1 with rfl | hi
-            · simp [IndexRegion.splitLeft]
-            · simp [IndexRegion.splitLeft, hi]
+            rcases eq_or_ne i best.1 with rfl | hi <;>
+              [simp [IndexRegion.splitLeft]; simp [IndexRegion.splitLeft, hi]]
           have hboxR : (⟨Function.update (B.toStateBox M).lo best.1 (M.bound best.1 best.2),
               (B.toStateBox M).hi⟩ : StateBox k) =
               (B.splitRight best.1 best.2).toStateBox M := by
             ext i
-            · rcases eq_or_ne i best.1 with rfl | hi
-              · simp [IndexRegion.splitRight]
-              · simp [IndexRegion.splitRight, hi]
+            · rcases eq_or_ne i best.1 with rfl | hi <;>
+                [simp [IndexRegion.splitRight]; simp [IndexRegion.splitRight, hi]]
             · rfl
           rcases hL with hLL | hLR
           · rw [hboxL] at hLL; exact ih _ (splitLeft_discreteVolume_lt hB hlo hhi) _
@@ -1485,4 +1477,19 @@ theorem leafBoxes_regionsToDecisionTree_refines (M : BoundsTable k) (B : IndexRe
           · rw [hboxR] at hLR; exact ih _ (splitRight_discreteVolume_lt hB hlo hhi) _
               (splitRight_isValid hB hhi) ((splitRight_cells_subset hlo).trans hcov) hLR rfl
 end TreeReconstruction
+
+attribute [nolint defsWithUnderscore]
+  AxisDecisionTree.eval AxisDecisionTree.EquivalentOn CellsSimilar AxisDecisionTree.innerNodeCount
+  AxisDecisionTree.leafCount StateBox.lo StateBox.hi StateBox.toSet StateBox.IsNonempty
+  AxisDecisionTree.leafBoxes IndexRegion.pMin IndexRegion.pMax instDecidableEqIndexRegion
+  BoundsTable.size BoundsTable.bound BoundsTable.stateAt BoundsTable.domainRegion
+  IndexRegion.cells IndexRegion.discreteVolume instDecidablePredIsValid instDecidablePredInGrid
+  IndexRegion.toStateBox IndexRegion.toStateSet IndexRegion.unitCell BoundsTable.cellOfState
+  IsRectangularCellSet IsRectangularStateSet IndexRegion.coordNotCovered IndexRegion.sdiffResidual
+  BoundsTable.treeCellAction BoundsTable.TreeCellConstant instDecidableSatisfiesRule1
+  instDecidableSatisfiesRule2 instDecidableSatisfiesRule3 instDecidableIsLegalExpansion
+  instDecidableExpansionExampleRule1 instDecidableExpansionExampleLegal IndexRegion.splitLeft
+  IndexRegion.splitRight interiorSplitCandidates splitCandidateCost chooseMinSplit
+  regionsToDecisionTree
+
 end Papers.arxiv_2508_16345

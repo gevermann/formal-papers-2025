@@ -69,10 +69,12 @@ section CrossBoundingPACBayes
 variable {H₁ H₂ Z : Type*} [MeasurableSpace H₁] [MeasurableSpace H₂] [MeasurableSpace Z]
 
 /-- First `j` examples `S_{≤ j}` of a sample `S : Fin m → Z` (`main.tex:815`). -/
+@[nolint defsWithUnderscore]
 def sampleFirst {m j : ℕ} (hj : j ≤ m) (S : Fin m → Z) : Fin j → Z :=
   fun i => S ⟨i.1, lt_of_lt_of_le i.2 hj⟩
 
 /-- Remaining `m - j` examples `S_{> j}` of a sample `S : Fin m → Z` (`main.tex:815`). -/
+@[nolint defsWithUnderscore]
 def sampleSecond {m j : ℕ} (hj : j ≤ m) (S : Fin m → Z) : Fin (m - j) → Z :=
   fun i => S ⟨j + i.1, by omega⟩
 
@@ -288,6 +290,60 @@ private theorem stochasticRisk_mem_Icc {H' : Type*} [MeasurableSpace H']
         integral_mono hi (integrable_const 1) fun h =>
           (Cslib.MachineLearning.trueRisk_mem_Icc ℓ' D (hℓ'01 h)).2
     _ = 1 := by simp
+
+/-- Kernel–Tonelli a.e. boundary preservation: for `(μ₁ ⊗ D^k)`-a.e. `(S₁, S₂)` and `(P S₁)`-a.e.
+`h`, `L_D(h) = 0 → L_{S₂}(h) = 0` and `L_D(h) = 1 → L_{S₂}(h) = 1`. -/
+private theorem ae_kernel_boundary {H' Ω₁ : Type*} [MeasurableSpace H'] [MeasurableSpace Ω₁]
+    {D : Measure Z} [IsProbabilityMeasure D] {ℓ' : H' → Z → ℝ}
+    (hℓ' : Measurable (Function.uncurry ℓ')) (hℓ'01 : ∀ h z, ℓ' h z ∈ Icc (0 : ℝ) 1)
+    {k : ℕ} (hk : 0 < k) (μ₁ : Measure Ω₁)
+    (P : Kernel Ω₁ H') [IsSFiniteKernel P] :
+    ∀ᵐ p ∂(μ₁.prod (Measure.pi fun _ : Fin k => D)), ∀ᵐ h ∂(P p.1),
+      (deterministicRisk ℓ' D h = 0 → empiricalRisk ℓ' p.2 h = 0) ∧
+        (deterministicRisk ℓ' D h = 1 → empiricalRisk ℓ' p.2 h = 1) := by
+  have htr_m : Measurable (deterministicRisk ℓ' D) := measurable_trueRisk_of_measurable hℓ' hℓ'01
+  let B_bd : Set ((Fin k → Z) × H') :=
+    {q | (deterministicRisk ℓ' D q.2 = 0 ∧ empiricalRisk ℓ' q.1 q.2 ≠ 0) ∨
+      (deterministicRisk ℓ' D q.2 = 1 ∧ empiricalRisk ℓ' q.1 q.2 ≠ 1)}
+  have hBm : MeasurableSet B_bd :=
+    ((htr_m.comp measurable_snd <| measurableSet_singleton 0).inter
+      (measurable_empiricalRisk_prod hℓ' k <| measurableSet_singleton 0).compl).union
+    ((htr_m.comp measurable_snd <| measurableSet_singleton 1).inter
+      (measurable_empiricalRisk_prod hℓ' k <| measurableSet_singleton 1).compl)
+  let χ : (Ω₁ × (Fin k → Z)) × H' → ℝ≥0∞ :=
+    fun q => B_bd.indicator (fun _ => (1 : ℝ≥0∞)) (q.1.2, q.2)
+  have hχ_m : Measurable χ :=
+    (measurable_const.indicator hBm).comp
+      ((measurable_snd.comp measurable_fst).prodMk measurable_snd)
+  let κ : Kernel (Ω₁ × (Fin k → Z)) H' := P.comap Prod.fst measurable_fst
+  have hg_m : Measurable fun p : Ω₁ × (Fin k → Z) => ∫⁻ h, χ (p, h) ∂(P p.1) := by
+    have h := hχ_m.lintegral_kernel_prod_right' (κ := κ)
+    simpa only [κ, Kernel.comap_apply] using h
+  have hzero_int : ∫⁻ p, (∫⁻ h, χ (p, h) ∂(P p.1))
+      ∂(μ₁.prod (Measure.pi fun _ : Fin k => D)) = 0 := by
+    rw [lintegral_prod _ hg_m.aemeasurable]
+    refine (lintegral_eq_zero_iff hg_m.lintegral_prod_right).mpr (ae_of_all _ fun S₁ => ?_)
+    have hslice_m : Measurable (Function.uncurry fun (S₂ : Fin k → Z) (h : H') =>
+        χ ((S₁, S₂), h)) :=
+      hχ_m.comp ((measurable_const.prodMk measurable_fst).prodMk measurable_snd)
+    dsimp only
+    rw [lintegral_lintegral_swap hslice_m.aemeasurable]
+    refine (lintegral_eq_zero_iff hslice_m.lintegral_prod_left).mpr (ae_of_all _ fun h => ?_)
+    have hℓi : Measurable (ℓ' h) := hℓ'.comp (measurable_const.prodMk measurable_id)
+    have hae_h := ae_empiricalRisk_boundary_single (D := D) hℓi (hℓ'01 h) hk
+    refine (lintegral_eq_zero_iff
+      (hslice_m.comp (measurable_id.prodMk measurable_const))).mpr ?_
+    filter_upwards [hae_h] with S₂ ⟨h0, h1⟩
+    have hnot : (S₂, h) ∉ B_bd := by
+      simp only [B_bd, Set.mem_ofPred_eq, not_or, not_and, not_not]; exact ⟨h0, h1⟩
+    simp [χ, Set.indicator_of_notMem hnot]
+  filter_upwards [(lintegral_eq_zero_iff hg_m).1 hzero_int] with p hp
+  have hzero_h : ∀ᵐ h ∂(P p.1), χ (p, h) = 0 :=
+    (lintegral_eq_zero_iff (hχ_m.comp (measurable_const.prodMk measurable_id))).1 hp
+  filter_upwards [hzero_h] with h hh
+  have hnot : (p.2, h) ∉ B_bd := fun hmem => by simp [χ, Set.indicator_of_mem hmem] at hh
+  simp only [B_bd, Set.mem_ofPred_eq, not_or, not_and, not_not] at hnot
+  exact hnot
 
 /-- **Theorem 3 (repaired general `α ∈ [0, 1]`, fixed priors, `theo:data-dependent_kl`,
 `main.tex:817-823`)**: corrects both the swapped `α / (1 - α)` KL weights and the log-term
@@ -550,6 +606,38 @@ theorem dataDependent_pacBayes_kl_general {D : Measure Z} [IsProbabilityMeasure 
     linarith
   linarith
 
+/-- **Theorem 3 (repaired general `α ∈ [0, 1]`, fixed priors, `1 - δ` probability form,
+`theo:data-dependent_kl`, `main.tex:817-823`)**: with probability at least `1 - δ` over
+`S ∼ D^m`, every pair `(Q₁, Q₂)` with finite KL divergences satisfies the repaired bound. -/
+theorem dataDependent_pacBayes_kl_general_prob {D : Measure Z} [IsProbabilityMeasure D]
+    {ℓ₁ : H₁ → Z → ℝ} {ℓ₂ : H₂ → Z → ℝ}
+    (hℓ₁ : Measurable (Function.uncurry ℓ₁)) (hℓ₂ : Measurable (Function.uncurry ℓ₂))
+    (hℓ₁01 : ∀ h z, ℓ₁ h z ∈ Icc (0 : ℝ) 1) (hℓ₂01 : ∀ h z, ℓ₂ h z ∈ Icc (0 : ℝ) 1)
+    {m j : ℕ} (hj0 : 0 < j) (hjm : j < m)
+    (P₁ : Measure H₁) [IsProbabilityMeasure P₁]
+    (P₂ : Measure H₂) [IsProbabilityMeasure P₂]
+    {δ α : ℝ} (hδ : 0 < δ) (hα : α ∈ Icc (0 : ℝ) 1) :
+    let c₁ : ℝ := α / (m - j : ℕ)
+    let c₂ : ℝ := (1 - α) / j
+    let M : ℝ := max c₁ c₂
+    ENNReal.ofReal (1 - δ) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | ∀ (Q₁ : Measure H₁) (Q₂ : Measure H₂),
+        IsProbabilityMeasure Q₁ → IsProbabilityMeasure Q₂ →
+        klDiv Q₁ P₁ ≠ ⊤ → klDiv Q₂ P₂ ≠ ⊤ →
+        binaryKL
+          (α * (∫ h, empiricalRisk ℓ₁ (sampleSecond hjm.le S) h ∂Q₁) +
+            (1 - α) * (∫ h, empiricalRisk ℓ₂ (sampleFirst hjm.le S) h ∂Q₂))
+          (α * stochasticRisk ℓ₁ D Q₁ + (1 - α) * stochasticRisk ℓ₂ D Q₂) ≤
+          c₁ * (klDiv Q₁ P₁).toReal + c₂ * (klDiv Q₂ P₂).toReal +
+            c₁ * Real.log (2 * √((m - j : ℕ) : ℝ)) + c₂ * Real.log (2 * √(j : ℝ)) +
+            M * Real.log (1 / δ)} := by
+  intro c₁ c₂ M
+  have hge := prob_compl_ge_one_sub_of_le (μ := Measure.pi (fun _ : Fin m => D)) hδ.le
+    (dataDependent_pacBayes_kl_general (D := D) hℓ₁ hℓ₂ hℓ₁01 hℓ₂01 hj0 hjm P₁ P₂ hδ hα)
+  refine hge.trans (measure_mono fun S hS Q₁ Q₂ hQ₁ hQ₂ hQP₁ hQP₂ => ?_)
+  by_contra hnot
+  exact hS ⟨Q₁, Q₂, hQ₁, hQ₂, hQP₁, hQP₂, lt_of_not_ge hnot⟩
+
 /-- **Theorem 3 (proportional split weight `α = (m - j) / m`, fixed priors,
 `theo:data-dependent_kl`, `main.tex:817-823`)**: specialization of
 `dataDependent_pacBayes_kl_general` recovering the exact `4√(j(m - j)) / δ` constant and
@@ -605,19 +693,40 @@ theorem dataDependent_pacBayes_kl_proportional {D : Measure Z} [IsProbabilityMea
   obtain ⟨Q₁, Q₂, hQ₁, hQ₂, hQP₁, hQP₂, hlt⟩ := hS
   refine ⟨Q₁, Q₂, hQ₁, hQ₂, hQP₁, hQP₂, ?_⟩
   simp only [hc1, hc2, max_self]
-  have hrhs : (1 / (m : ℝ)) * (klDiv Q₁ P₁).toReal + (1 / (m : ℝ)) * (klDiv Q₂ P₂).toReal +
-      (1 / (m : ℝ)) * Real.log (2 * √((m - j : ℕ) : ℝ)) +
-      (1 / (m : ℝ)) * Real.log (2 * √(j : ℝ)) + (1 / (m : ℝ)) * Real.log (1 / δ) =
-      ((klDiv Q₁ P₁).toReal + (klDiv Q₂ P₂).toReal +
-        Real.log (4 * √((j : ℝ) * ((m - j : ℕ) : ℝ)) / δ)) / m := by
-    linarith [hlog_eq, show (1 / (m : ℝ)) * (klDiv Q₁ P₁).toReal +
-      (1 / (m : ℝ)) * (klDiv Q₂ P₂).toReal =
-      ((klDiv Q₁ P₁).toReal + (klDiv Q₂ P₂).toReal) / m by ring,
-      show ((klDiv Q₁ P₁).toReal + (klDiv Q₂ P₂).toReal +
+  have hrhs : ((klDiv Q₁ P₁).toReal + (klDiv Q₂ P₂).toReal +
         Real.log (4 * √((j : ℝ) * ((m - j : ℕ) : ℝ)) / δ)) / m =
-        ((klDiv Q₁ P₁).toReal + (klDiv Q₂ P₂).toReal) / m +
-        Real.log (4 * √((j : ℝ) * ((m - j : ℕ) : ℝ)) / δ) / m by ring]
+      (1 / (m : ℝ)) * (klDiv Q₁ P₁).toReal + (1 / (m : ℝ)) * (klDiv Q₂ P₂).toReal +
+        ((1 / (m : ℝ)) * Real.log (2 * √((m - j : ℕ) : ℝ)) +
+        (1 / (m : ℝ)) * Real.log (2 * √(j : ℝ)) + (1 / (m : ℝ)) * Real.log (1 / δ)) := by
+    rw [hlog_eq]; ring
   linarith
+
+/-- **Theorem 3 (proportional split weight `α = (m - j) / m`, fixed priors, `1 - δ` form,
+`theo:data-dependent_kl`, `main.tex:817-823`)**: with probability at least `1 - δ`. -/
+theorem dataDependent_pacBayes_kl_proportional_prob {D : Measure Z} [IsProbabilityMeasure D]
+    {ℓ₁ : H₁ → Z → ℝ} {ℓ₂ : H₂ → Z → ℝ}
+    (hℓ₁ : Measurable (Function.uncurry ℓ₁)) (hℓ₂ : Measurable (Function.uncurry ℓ₂))
+    (hℓ₁01 : ∀ h z, ℓ₁ h z ∈ Icc (0 : ℝ) 1) (hℓ₂01 : ∀ h z, ℓ₂ h z ∈ Icc (0 : ℝ) 1)
+    {m j : ℕ} (hj0 : 0 < j) (hjm : j < m)
+    (P₁ : Measure H₁) [IsProbabilityMeasure P₁]
+    (P₂ : Measure H₂) [IsProbabilityMeasure P₂] {δ : ℝ} (hδ : 0 < δ) :
+    let α : ℝ := ((m - j : ℕ) : ℝ) / m
+    ENNReal.ofReal (1 - δ) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | ∀ (Q₁ : Measure H₁) (Q₂ : Measure H₂),
+        IsProbabilityMeasure Q₁ → IsProbabilityMeasure Q₂ →
+        klDiv Q₁ P₁ ≠ ⊤ → klDiv Q₂ P₂ ≠ ⊤ →
+        binaryKL
+          (α * (∫ h, empiricalRisk ℓ₁ (sampleSecond hjm.le S) h ∂Q₁) +
+            (1 - α) * (∫ h, empiricalRisk ℓ₂ (sampleFirst hjm.le S) h ∂Q₂))
+          (α * stochasticRisk ℓ₁ D Q₁ + (1 - α) * stochasticRisk ℓ₂ D Q₂) ≤
+          ((klDiv Q₁ P₁).toReal + (klDiv Q₂ P₂).toReal +
+            Real.log (4 * √((j : ℝ) * ((m - j : ℕ) : ℝ)) / δ)) / m} := by
+  intro α
+  have hge := prob_compl_ge_one_sub_of_le (μ := Measure.pi (fun _ : Fin m => D)) hδ.le
+    (dataDependent_pacBayes_kl_proportional (D := D) hℓ₁ hℓ₂ hℓ₁01 hℓ₂01 hj0 hjm P₁ P₂ hδ)
+  refine hge.trans (measure_mono fun S hS Q₁ Q₂ hQ₁ hQ₂ hQP₁ hQP₂ => ?_)
+  by_contra hnot
+  exact hS ⟨Q₁, Q₂, hQ₁, hQ₂, hQP₁, hQP₂, lt_of_not_ge hnot⟩
 
 /-- **Theorem 3 (repaired data-dependent split priors via Markov kernels and weighted AM–GM,
 `theo:data-dependent_kl`, `main.tex:815-823`)**: when `P₁ : Kernel (Fin j → Z) H₁` depends
@@ -820,95 +929,13 @@ theorem dataDependent_pacBayes_kl_cross {D : Measure Z} [IsProbabilityMeasure D]
     refine (ENNReal.div_le_div_right hEY _).trans_eq ?_
     rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_div_of_pos h1δ, one_div_one_div]
   -- Kernel-Tonelli a.e. boundary preservation for `P₁ S₁` on `S₂` and `P₂ S₂` on `S₁`.
-  have hae₁_prod : ∀ᵐ p ∂(μ₁.prod μ₂), ∀ᵐ h ∂(P₁ p.1),
-      (deterministicRisk ℓ₁ D h = 0 → empiricalRisk ℓ₁ p.2 h = 0) ∧
-        (deterministicRisk ℓ₁ D h = 1 → empiricalRisk ℓ₁ p.2 h = 1) := by
-    let B₁_bd : Set ((Fin (m - j) → Z) × H₁) :=
-      {q | (deterministicRisk ℓ₁ D q.2 = 0 ∧ empiricalRisk ℓ₁ q.1 q.2 ≠ 0) ∨
-        (deterministicRisk ℓ₁ D q.2 = 1 ∧ empiricalRisk ℓ₁ q.1 q.2 ≠ 1)}
-    have hB₁m : MeasurableSet B₁_bd :=
-      ((htr₁_m.comp measurable_snd <| measurableSet_singleton 0).inter
-        (measurable_empiricalRisk_prod hℓ₁ (m - j) <| measurableSet_singleton 0).compl).union
-      ((htr₁_m.comp measurable_snd <| measurableSet_singleton 1).inter
-        (measurable_empiricalRisk_prod hℓ₁ (m - j) <| measurableSet_singleton 1).compl)
-    let χ₁ : ((Fin j → Z) × (Fin (m - j) → Z)) × H₁ → ℝ≥0∞ :=
-      fun q => B₁_bd.indicator (fun _ => (1 : ℝ≥0∞)) (q.1.2, q.2)
-    have hχ₁_m : Measurable χ₁ :=
-      (measurable_const.indicator hB₁m).comp
-        ((measurable_snd.comp measurable_fst).prodMk measurable_snd)
-    have hg₁_m : Measurable fun p : (Fin j → Z) × (Fin (m - j) → Z) =>
-        ∫⁻ h, χ₁ (p, h) ∂(P₁ p.1) := by
-      have h := hχ₁_m.lintegral_kernel_prod_right' (κ := κ₁)
-      simpa only [κ₁, Kernel.comap_apply] using h
-    have hzero_int : ∫⁻ p, (∫⁻ h, χ₁ (p, h) ∂(P₁ p.1)) ∂(μ₁.prod μ₂) = 0 := by
-      rw [lintegral_prod _ hg₁_m.aemeasurable]
-      refine (lintegral_eq_zero_iff hg₁_m.lintegral_prod_right).mpr (ae_of_all _ fun S₁ => ?_)
-      have hslice_m : Measurable (Function.uncurry fun (S₂ : Fin (m - j) → Z) (h : H₁) =>
-          χ₁ ((S₁, S₂), h)) :=
-        hχ₁_m.comp ((measurable_const.prodMk measurable_fst).prodMk measurable_snd)
-      dsimp only
-      rw [lintegral_lintegral_swap hslice_m.aemeasurable]
-      refine (lintegral_eq_zero_iff hslice_m.lintegral_prod_left).mpr (ae_of_all _ fun h => ?_)
-      have hℓi : Measurable (ℓ₁ h) := hℓ₁.comp (measurable_const.prodMk measurable_id)
-      have hae_h := ae_empiricalRisk_boundary_single (D := D) hℓi (hℓ₁01 h) hmj
-      refine (lintegral_eq_zero_iff
-        (hslice_m.comp (measurable_id.prodMk measurable_const))).mpr ?_
-      filter_upwards [hae_h] with S₂ ⟨h0, h1⟩
-      have hnot : (S₂, h) ∉ B₁_bd := by
-        simp only [B₁_bd, Set.mem_ofPred_eq, not_or, not_and, not_not]; exact ⟨h0, h1⟩
-      simp [χ₁, Set.indicator_of_notMem hnot]
-    filter_upwards [(lintegral_eq_zero_iff hg₁_m).1 hzero_int] with p hp
-    have hzero_h : ∀ᵐ h ∂(P₁ p.1), χ₁ (p, h) = 0 :=
-      (lintegral_eq_zero_iff (hχ₁_m.comp (measurable_const.prodMk measurable_id))).1 hp
-    filter_upwards [hzero_h] with h hh
-    have hnot : (p.2, h) ∉ B₁_bd := fun hmem => by simp [χ₁, Set.indicator_of_mem hmem] at hh
-    simp only [B₁_bd, Set.mem_ofPred_eq, not_or, not_and, not_not] at hnot
-    exact hnot
+  have hae₁ := hmp.quasiMeasurePreserving.ae (ae_kernel_boundary hℓ₁ hℓ₁01 hmj μ₁ P₁)
+  have hswap : MeasurePreserving (Prod.swap : (Fin j → Z) × (Fin (m - j) → Z) → _)
+      (μ₁.prod μ₂) (μ₂.prod μ₁) := ⟨measurable_swap, Measure.prod_swap⟩
   have hae₂_prod : ∀ᵐ p ∂(μ₁.prod μ₂), ∀ᵐ h ∂(P₂ p.2),
       (deterministicRisk ℓ₂ D h = 0 → empiricalRisk ℓ₂ p.1 h = 0) ∧
-        (deterministicRisk ℓ₂ D h = 1 → empiricalRisk ℓ₂ p.1 h = 1) := by
-    let B₂_bd : Set ((Fin j → Z) × H₂) :=
-      {q | (deterministicRisk ℓ₂ D q.2 = 0 ∧ empiricalRisk ℓ₂ q.1 q.2 ≠ 0) ∨
-        (deterministicRisk ℓ₂ D q.2 = 1 ∧ empiricalRisk ℓ₂ q.1 q.2 ≠ 1)}
-    have hB₂m : MeasurableSet B₂_bd :=
-      ((htr₂_m.comp measurable_snd <| measurableSet_singleton 0).inter
-        (measurable_empiricalRisk_prod hℓ₂ j <| measurableSet_singleton 0).compl).union
-      ((htr₂_m.comp measurable_snd <| measurableSet_singleton 1).inter
-        (measurable_empiricalRisk_prod hℓ₂ j <| measurableSet_singleton 1).compl)
-    let χ₂ : ((Fin j → Z) × (Fin (m - j) → Z)) × H₂ → ℝ≥0∞ :=
-      fun q => B₂_bd.indicator (fun _ => (1 : ℝ≥0∞)) (q.1.1, q.2)
-    have hχ₂_m : Measurable χ₂ :=
-      (measurable_const.indicator hB₂m).comp
-        ((measurable_fst.comp measurable_fst).prodMk measurable_snd)
-    have hg₂_m : Measurable fun p : (Fin j → Z) × (Fin (m - j) → Z) =>
-        ∫⁻ h, χ₂ (p, h) ∂(P₂ p.2) := by
-      have h := hχ₂_m.lintegral_kernel_prod_right' (κ := κ₂)
-      simpa only [κ₂, Kernel.comap_apply] using h
-    have hzero_int : ∫⁻ p, (∫⁻ h, χ₂ (p, h) ∂(P₂ p.2)) ∂(μ₁.prod μ₂) = 0 := by
-      rw [lintegral_prod_symm _ hg₂_m.aemeasurable]
-      refine (lintegral_eq_zero_iff hg₂_m.lintegral_prod_left).mpr (ae_of_all _ fun S₂ => ?_)
-      have hslice_m : Measurable (Function.uncurry fun (S₁ : Fin j → Z) (h : H₂) =>
-          χ₂ ((S₁, S₂), h)) :=
-        hχ₂_m.comp ((measurable_fst.prodMk measurable_const).prodMk measurable_snd)
-      dsimp only
-      rw [lintegral_lintegral_swap hslice_m.aemeasurable]
-      refine (lintegral_eq_zero_iff hslice_m.lintegral_prod_left).mpr (ae_of_all _ fun h => ?_)
-      have hℓi : Measurable (ℓ₂ h) := hℓ₂.comp (measurable_const.prodMk measurable_id)
-      have hae_h := ae_empiricalRisk_boundary_single (D := D) hℓi (hℓ₂01 h) hj0
-      refine (lintegral_eq_zero_iff
-        (hslice_m.comp (measurable_id.prodMk measurable_const))).mpr ?_
-      filter_upwards [hae_h] with S₁ ⟨h0, h1⟩
-      have hnot : (S₁, h) ∉ B₂_bd := by
-        simp only [B₂_bd, Set.mem_ofPred_eq, not_or, not_and, not_not]; exact ⟨h0, h1⟩
-      simp [χ₂, Set.indicator_of_notMem hnot]
-    filter_upwards [(lintegral_eq_zero_iff hg₂_m).1 hzero_int] with p hp
-    have hzero_h : ∀ᵐ h ∂(P₂ p.2), χ₂ (p, h) = 0 :=
-      (lintegral_eq_zero_iff (hχ₂_m.comp (measurable_const.prodMk measurable_id))).1 hp
-    filter_upwards [hzero_h] with h hh
-    have hnot : (p.1, h) ∉ B₂_bd := fun hmem => by simp [χ₂, Set.indicator_of_mem hmem] at hh
-    simp only [B₂_bd, Set.mem_ofPred_eq, not_or, not_and, not_not] at hnot
-    exact hnot
-  have hae₁ := hmp.quasiMeasurePreserving.ae hae₁_prod
+        (deterministicRisk ℓ₂ D h = 1 → empiricalRisk ℓ₂ p.1 h = 1) :=
+    hswap.quasiMeasurePreserving.ae (ae_kernel_boundary hℓ₂ hℓ₂01 hj0 μ₂ P₂)
   have hae₂ := hmp.quasiMeasurePreserving.ae hae₂_prod
   refine le_trans (measure_mono_ae ?_) hmarkov
   filter_upwards [hae₁, hae₂] with S hS₁ hS₂ hbad
@@ -1039,6 +1066,39 @@ theorem dataDependent_pacBayes_kl_cross {D : Measure Z} [IsProbabilityMeasure D]
     linarith
   linarith
 
+/-- **Theorem 3 (repaired data-dependent split priors, `1 - δ` probability form,
+`theo:data-dependent_kl`, `main.tex:815-823`)**: with probability at least `1 - δ` over
+`S ∼ D^m`, every pair `(Q₁, Q₂)` with finite KL divergences satisfies the Markov-kernel bound. -/
+theorem dataDependent_pacBayes_kl_cross_prob {D : Measure Z} [IsProbabilityMeasure D]
+    {ℓ₁ : H₁ → Z → ℝ} {ℓ₂ : H₂ → Z → ℝ}
+    (hℓ₁ : Measurable (Function.uncurry ℓ₁)) (hℓ₂ : Measurable (Function.uncurry ℓ₂))
+    (hℓ₁01 : ∀ h z, ℓ₁ h z ∈ Icc (0 : ℝ) 1) (hℓ₂01 : ∀ h z, ℓ₂ h z ∈ Icc (0 : ℝ) 1)
+    {m j : ℕ} (hj0 : 0 < j) (hjm : j < m)
+    (P₁ : Kernel (Fin j → Z) H₁) [IsMarkovKernel P₁]
+    (P₂ : Kernel (Fin (m - j) → Z) H₂) [IsMarkovKernel P₂]
+    {δ α : ℝ} (hδ : 0 < δ) (hα : α ∈ Icc (0 : ℝ) 1) :
+    let c₁ : ℝ := α / (m - j : ℕ)
+    let c₂ : ℝ := (1 - α) / j
+    ENNReal.ofReal (1 - δ) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | ∀ (Q₁ : Measure H₁) (Q₂ : Measure H₂),
+        IsProbabilityMeasure Q₁ → IsProbabilityMeasure Q₂ →
+        klDiv Q₁ (P₁ (sampleFirst hjm.le S)) ≠ ⊤ →
+        klDiv Q₂ (P₂ (sampleSecond hjm.le S)) ≠ ⊤ →
+        binaryKL
+          (α * (∫ h, empiricalRisk ℓ₁ (sampleSecond hjm.le S) h ∂Q₁) +
+            (1 - α) * (∫ h, empiricalRisk ℓ₂ (sampleFirst hjm.le S) h ∂Q₂))
+          (α * stochasticRisk ℓ₁ D Q₁ + (1 - α) * stochasticRisk ℓ₂ D Q₂) ≤
+          c₁ * (klDiv Q₁ (P₁ (sampleFirst hjm.le S))).toReal +
+            c₂ * (klDiv Q₂ (P₂ (sampleSecond hjm.le S))).toReal +
+            c₁ * Real.log (2 * √((m - j : ℕ) : ℝ)) + c₂ * Real.log (2 * √(j : ℝ)) +
+            (c₁ + c₂) * Real.log (1 / δ)} := by
+  intro c₁ c₂
+  have hge := prob_compl_ge_one_sub_of_le (μ := Measure.pi (fun _ : Fin m => D)) hδ.le
+    (dataDependent_pacBayes_kl_cross (D := D) hℓ₁ hℓ₂ hℓ₁01 hℓ₂01 hj0 hjm P₁ P₂ hδ hα)
+  refine hge.trans (measure_mono fun S hS Q₁ Q₂ hQ₁ hQ₂ hQP₁ hQP₂ => ?_)
+  by_contra hnot
+  exact hS ⟨Q₁, Q₂, hQ₁, hQ₂, hQP₁, hQP₂, lt_of_not_ge hnot⟩
+
 /-- **Theorem 3 (proportional split weight `α = (m - j) / m`, data-dependent split priors,
 `theo:data-dependent_kl`, `main.tex:815-823`)**: specialization of
 `dataDependent_pacBayes_kl_cross` yielding `((KL(Q₁ ‖ P₁(S_{≤j})) + KL(Q₂ ‖ P₂(S_{>j})) +
@@ -1095,16 +1155,46 @@ theorem dataDependent_pacBayes_kl_cross_proportional {D : Measure Z} [IsProbabil
   obtain ⟨Q₁, Q₂, hQ₁, hQ₂, hQP₁, hQP₂, hlt⟩ := hS
   refine ⟨Q₁, Q₂, hQ₁, hQ₂, hQP₁, hQP₂, ?_⟩
   simp only [hc1, hc2]
-  linarith [hlog_eq, show (1 / (m : ℝ)) * (klDiv Q₁ (P₁ (sampleFirst hjm.le S))).toReal +
-    (1 / (m : ℝ)) * (klDiv Q₂ (P₂ (sampleSecond hjm.le S))).toReal =
-    ((klDiv Q₁ (P₁ (sampleFirst hjm.le S))).toReal +
-      (klDiv Q₂ (P₂ (sampleSecond hjm.le S))).toReal) / m by ring,
-    show ((klDiv Q₁ (P₁ (sampleFirst hjm.le S))).toReal +
-      (klDiv Q₂ (P₂ (sampleSecond hjm.le S))).toReal +
-      Real.log (4 * √((j : ℝ) * ((m - j : ℕ) : ℝ)) / δ ^ 2)) / m =
-      ((klDiv Q₁ (P₁ (sampleFirst hjm.le S))).toReal +
-        (klDiv Q₂ (P₂ (sampleSecond hjm.le S))).toReal) / m +
-      Real.log (4 * √((j : ℝ) * ((m - j : ℕ) : ℝ)) / δ ^ 2) / m by ring]
+  have hrhs : ((klDiv Q₁ (P₁ (sampleFirst hjm.le S))).toReal +
+        (klDiv Q₂ (P₂ (sampleSecond hjm.le S))).toReal +
+        Real.log (4 * √((j : ℝ) * ((m - j : ℕ) : ℝ)) / δ ^ 2)) / m =
+      (1 / (m : ℝ)) * (klDiv Q₁ (P₁ (sampleFirst hjm.le S))).toReal +
+        (1 / (m : ℝ)) * (klDiv Q₂ (P₂ (sampleSecond hjm.le S))).toReal +
+        ((1 / (m : ℝ)) * Real.log (2 * √((m - j : ℕ) : ℝ)) +
+        (1 / (m : ℝ)) * Real.log (2 * √(j : ℝ)) +
+        (1 / (m : ℝ) + 1 / (m : ℝ)) * Real.log (1 / δ)) := by
+    rw [hlog_eq]; ring
+  linarith
+
+/-- **Theorem 3 (proportional split weight `α = (m - j) / m`, data-dependent split priors,
+`1 - δ` form, `theo:data-dependent_kl`, `main.tex:815-823`)**: with probability at least
+`1 - δ`. -/
+theorem dataDependent_pacBayes_kl_cross_proportional_prob {D : Measure Z} [IsProbabilityMeasure D]
+    {ℓ₁ : H₁ → Z → ℝ} {ℓ₂ : H₂ → Z → ℝ}
+    (hℓ₁ : Measurable (Function.uncurry ℓ₁)) (hℓ₂ : Measurable (Function.uncurry ℓ₂))
+    (hℓ₁01 : ∀ h z, ℓ₁ h z ∈ Icc (0 : ℝ) 1) (hℓ₂01 : ∀ h z, ℓ₂ h z ∈ Icc (0 : ℝ) 1)
+    {m j : ℕ} (hj0 : 0 < j) (hjm : j < m)
+    (P₁ : Kernel (Fin j → Z) H₁) [IsMarkovKernel P₁]
+    (P₂ : Kernel (Fin (m - j) → Z) H₂) [IsMarkovKernel P₂] {δ : ℝ} (hδ : 0 < δ) :
+    let α : ℝ := ((m - j : ℕ) : ℝ) / m
+    ENNReal.ofReal (1 - δ) ≤ Measure.pi (fun _ : Fin m => D)
+      {S | ∀ (Q₁ : Measure H₁) (Q₂ : Measure H₂),
+        IsProbabilityMeasure Q₁ → IsProbabilityMeasure Q₂ →
+        klDiv Q₁ (P₁ (sampleFirst hjm.le S)) ≠ ⊤ →
+        klDiv Q₂ (P₂ (sampleSecond hjm.le S)) ≠ ⊤ →
+        binaryKL
+          (α * (∫ h, empiricalRisk ℓ₁ (sampleSecond hjm.le S) h ∂Q₁) +
+            (1 - α) * (∫ h, empiricalRisk ℓ₂ (sampleFirst hjm.le S) h ∂Q₂))
+          (α * stochasticRisk ℓ₁ D Q₁ + (1 - α) * stochasticRisk ℓ₂ D Q₂) ≤
+          ((klDiv Q₁ (P₁ (sampleFirst hjm.le S))).toReal +
+            (klDiv Q₂ (P₂ (sampleSecond hjm.le S))).toReal +
+            Real.log (4 * √((j : ℝ) * ((m - j : ℕ) : ℝ)) / δ ^ 2)) / m} := by
+  intro α
+  have hge := prob_compl_ge_one_sub_of_le (μ := Measure.pi (fun _ : Fin m => D)) hδ.le
+    (dataDependent_pacBayes_kl_cross_proportional (D := D) hℓ₁ hℓ₂ hℓ₁01 hℓ₂01 hj0 hjm P₁ P₂ hδ)
+  refine hge.trans (measure_mono fun S hS Q₁ Q₂ hQ₁ hQ₂ hQP₁ hQP₂ => ?_)
+  by_contra hnot
+  exact hS ⟨Q₁, Q₂, hQ₁, hQ₂, hQP₁, hQP₂, lt_of_not_ge hnot⟩
 
 /-- Counterexample 1 to the literal statement of Theorem 3 (`theo:data-dependent_kl`,
 `main.tex:817-823`): even with singleton hypothesis sets (`KL = 0`), taking `m = 5`, `j = 4`
@@ -1139,14 +1229,11 @@ theorem dataDependent_pacBayes_kl_literal_counterexample_denom :
   let P : Measure Unit := Measure.dirac ()
   have hrisk : deterministicRisk ℓ D () = 1 / 2 := by
     rw [deterministicRisk_eq_integral]
-    have h1 : Integrable (ℓ ()) ((1 / 2 : ℝ≥0∞) • Measure.dirac false) :=
-      (integrable_dirac (by simp)).smul_measure (by simp)
-    have h2 : Integrable (ℓ ()) ((1 / 2 : ℝ≥0∞) • Measure.dirac true) :=
-      (integrable_dirac (by simp)).smul_measure (by simp)
-    have hDeq : D = (1 / 2 : ℝ≥0∞) • Measure.dirac false +
-        (1 / 2 : ℝ≥0∞) • Measure.dirac true := rfl
-    rw [hDeq, integral_add_measure h1 h2, integral_smul_measure, integral_smul_measure,
-      integral_dirac, integral_dirac]
+    rw [show D = (1 / 2 : ℝ≥0∞) • Measure.dirac false +
+        (1 / 2 : ℝ≥0∞) • Measure.dirac true from rfl,
+      integral_add_measure ((integrable_dirac (by simp)).smul_measure (by simp))
+        ((integrable_dirac (by simp)).smul_measure (by simp)),
+      integral_smul_measure, integral_smul_measure, integral_dirac, integral_dirac]
     simp [ℓ]
   refine ⟨D, hD, ℓ, ℓ, P, P, inferInstance, inferInstance, 5, 4, by omega, 1 / 2, 1,
     by omega, by norm_num, by norm_num, measurable_of_countable _, measurable_of_countable _,
@@ -1172,21 +1259,39 @@ theorem dataDependent_pacBayes_kl_literal_counterexample_denom :
         Real.log 2 := by
       rw [hemp_val, binaryKL_eq_mul_log (by norm_num) (by norm_num)]
       cases S ⟨4, by omega⟩ <;> norm_num [Real.log_inv]
-    rw [hkl_val]
-    have hlog16 : Real.log (4 * √(((4 : ℕ) : ℝ) * (((5 - 4 : ℕ) : ℝ))) / (1 / 2)) =
-        4 * Real.log 2 := by
-      have harg : (4 : ℝ) * √(((4 : ℕ) : ℝ) * (((5 - 4 : ℕ) : ℝ))) / (1 / 2) = (2 : ℝ) ^ 4 := by
-        norm_num
-        rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-        norm_num
-      rw [harg, Real.log_pow]
-      norm_num
-    rw [hlog16]
+    have harg : (4 : ℝ) * √(((4 : ℕ) : ℝ) * (((5 - 4 : ℕ) : ℝ))) / (1 / 2) = (2 : ℝ) ^ 4 := by
+      norm_num; rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]; norm_num
+    rw [hkl_val, harg, Real.log_pow]
     have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-    norm_num
-    linarith
+    norm_num; linarith
   rw [huniv, measure_univ, ← ENNReal.ofReal_one]
   exact (ENNReal.ofReal_lt_ofReal_iff one_pos).2 (by norm_num)
+
+private theorem isProbabilityMeasure_sum_dirac {n : ℕ} [NeZero n] :
+    IsProbabilityMeasure (Measure.sum fun z : Fin n => ((n : ℝ≥0∞)⁻¹) • Measure.dirac z) := ⟨by
+  rw [Measure.sum_apply _ MeasurableSet.univ, tsum_fintype]
+  simp only [FunLike.coe_smul, Pi.smul_apply, Measure.dirac_apply' _ MeasurableSet.univ,
+    Set.indicator_univ, Pi.one_apply, smul_eq_mul, mul_one, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  exact ENNReal.mul_inv_cancel (Nat.cast_ne_zero.2 (NeZero.ne n)) (ENNReal.natCast_ne_top n)⟩
+
+private theorem integral_sum_dirac_const {n : ℕ} (c : ℝ≥0∞) (hc : c ≠ ⊤) (g : Fin n → ℝ) :
+    ∫ z, g z ∂(Measure.sum fun z : Fin n => c • Measure.dirac z) =
+      ∑ z : Fin n, c.toReal * g z := by
+  have hsum : ∀ s : Finset (Fin n),
+      Integrable g (∑ z ∈ s, c • Measure.dirac z) ∧
+      ∫ z, g z ∂(∑ z ∈ s, c • Measure.dirac z) = ∑ z ∈ s, c.toReal * g z := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert a s ha ih =>
+      have ha_int : Integrable g (c • Measure.dirac a) :=
+        (integrable_dirac (by simp)).smul_measure hc
+      rw [Finset.sum_insert ha, Finset.sum_insert ha]
+      refine ⟨ha_int.add_measure ih.1, ?_⟩
+      rw [integral_add_measure ha_int ih.1, integral_smul_measure, integral_dirac, ih.2]
+      simp [smul_eq_mul]
+  rw [Measure.sum_fintype, (hsum Finset.univ).2]
 
 /-- Counterexample 2 to the literal statement of Theorem 3 (`theo:data-dependent_kl`,
 `main.tex:817-823`): even on a balanced split `m = 2, j = 1` (`j = m - j = 1`), taking `α = 1`,
@@ -1214,42 +1319,18 @@ theorem dataDependent_pacBayes_kl_literal_counterexample_swapped_kl :
               (α * (∫ h, empiricalRisk ℓ₁ (sampleSecond hj.le S) h ∂Q₁) +
                 (1 - α) * (∫ h, empiricalRisk ℓ₂ (sampleFirst hj.le S) h ∂Q₂))
               (α * stochasticRisk ℓ₁ D Q₁ + (1 - α) * stochasticRisk ℓ₂ D Q₂)} := by
-  let unif : Measure (Fin 4) := Measure.sum fun z : Fin 4 => (1 / 4 : ℝ≥0∞) • Measure.dirac z
-  have hunif : IsProbabilityMeasure unif := ⟨by
-    rw [Measure.sum_apply _ MeasurableSet.univ, tsum_fintype]
-    simp only [FunLike.coe_smul, Pi.smul_apply, Measure.dirac_apply' _ MeasurableSet.univ,
-      Set.indicator_univ, Pi.one_apply, smul_eq_mul, mul_one, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul, one_div]
-    exact ENNReal.mul_inv_cancel (by norm_num) (by norm_num)⟩
+  let unif : Measure (Fin 4) := Measure.sum fun z : Fin 4 => ((4 : ℝ≥0∞)⁻¹) • Measure.dirac z
+  have hunif : IsProbabilityMeasure unif := isProbabilityMeasure_sum_dirac
   let ℓ₁ : Fin 4 → Fin 4 → ℝ := fun k z => if z = k then 0 else 1
   let ℓ₂ : Unit → Fin 4 → ℝ := fun _ _ => 0
   let P₂ : Measure Unit := Measure.dirac ()
-  have hrisk₁ : ∀ k : Fin 4, deterministicRisk ℓ₁ unif k = 3 / 4 := by
-    intro k
-    rw [deterministicRisk_eq_integral]
-    have hint : ∀ z : Fin 4, Integrable (ℓ₁ k) ((1 / 4 : ℝ≥0∞) • Measure.dirac z) := fun z =>
-      (integrable_dirac (by simp)).smul_measure (by simp)
-    have hsum : ∀ s : Finset (Fin 4),
-        Integrable (ℓ₁ k) (∑ z ∈ s, (1 / 4 : ℝ≥0∞) • Measure.dirac z) ∧
-        ∫ z, ℓ₁ k z ∂(∑ z ∈ s, (1 / 4 : ℝ≥0∞) • Measure.dirac z) =
-          ∑ z ∈ s, (1 / 4 : ℝ) * ℓ₁ k z := by
-      intro s
-      induction s using Finset.induction_on with
-      | empty => simp
-      | @insert a s ha ih =>
-        rw [Finset.sum_insert ha, Finset.sum_insert ha]
-        refine ⟨(hint a).add_measure ih.1, ?_⟩
-        rw [integral_add_measure (hint a) ih.1, integral_smul_measure, integral_dirac, ih.2]
-        simp [smul_eq_mul]
-    rw [show unif = ∑ z : Fin 4, (1 / 4 : ℝ≥0∞) • Measure.dirac z by
-      dsimp only [unif]; rw [Measure.sum_fintype], (hsum Finset.univ).2]
+  have hrisk₁ : ∀ k : Fin 4, deterministicRisk ℓ₁ unif k = 3 / 4 := fun k => by
+    rw [deterministicRisk_eq_integral, integral_sum_dirac_const _ (by norm_num)]
     fin_cases k <;> norm_num [Fin.sum_univ_four, ℓ₁]
-  have hatom : ∀ z : Fin 4, unif {z} ≠ 0 := by
-    intro z
+  have hatom : ∀ z : Fin 4, unif {z} ≠ 0 := fun z => by
     rw [Measure.sum_apply _ (measurableSet_singleton z), tsum_fintype]
-    have hpos : (0 : ℝ≥0∞) < (1 / 4 : ℝ≥0∞) • Measure.dirac z {z} := by simp
-    exact ne_of_gt (lt_of_lt_of_le hpos (Finset.single_le_sum (f := fun w : Fin 4 =>
-      ((1 / 4 : ℝ≥0∞) • Measure.dirac w) {z}) (fun _ _ => zero_le) (Finset.mem_univ z)))
+    exact ne_of_gt (lt_of_lt_of_le (by simp) (Finset.single_le_sum (f := fun w : Fin 4 =>
+      (((4 : ℝ≥0∞)⁻¹) • Measure.dirac w) {z}) (fun _ _ => zero_le) (Finset.mem_univ z)))
   refine ⟨unif, hunif, ℓ₁, ℓ₂, unif, P₂, hunif, inferInstance, 2, 1, by omega, 1 / 2, 1,
     by omega, by omega, by norm_num, by norm_num, measurable_of_countable _,
     measurable_of_countable _, fun _ _ => by dsimp [ℓ₁]; split_ifs <;> norm_num,
@@ -1273,21 +1354,14 @@ theorem dataDependent_pacBayes_kl_literal_counterexample_swapped_kl :
     have hemp0 : empiricalRisk ℓ₁ (sampleSecond (by omega : 1 ≤ 2) S) z₁ = 0 := by
       simp [empiricalRisk_eq_sum_div, sampleSecond, ℓ₁, z₁]
     rw [hemp0, binaryKL_eq_mul_log (by norm_num) (by norm_num)]
-    have hlhs_val : (0 : ℝ) * Real.log (0 / (3 / 4)) + (1 - 0) * Real.log ((1 - 0) / (1 - 3 / 4)) =
+    have hlhs : (0 : ℝ) * Real.log (0 / (3 / 4)) + (1 - 0) * Real.log ((1 - 0) / (1 - 3 / 4)) =
         2 * Real.log 2 := by
+      norm_num; rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
+    have harg : (4 : ℝ) * √(((1 : ℕ) : ℝ) * (((2 - 1 : ℕ) : ℝ))) / (1 / 2) = (2 : ℝ) ^ 3 := by
       norm_num
-      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
-      norm_num
-    have hrhs_val : Real.log (4 * √(((1 : ℕ) : ℝ) * (((2 - 1 : ℕ) : ℝ))) / (1 / 2)) / (2 : ℕ) =
-        3 / 2 * Real.log 2 := by
-      have harg : (4 : ℝ) * √(((1 : ℕ) : ℝ) * (((2 - 1 : ℕ) : ℝ))) / (1 / 2) = (2 : ℝ) ^ 3 := by
-        norm_num
-      rw [harg, Real.log_pow]
-      norm_num
-      ring
-    rw [hlhs_val, hrhs_val]
+    rw [hlhs, harg, Real.log_pow]
     have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-    linarith
+    norm_num; linarith
   rw [huniv, measure_univ, ← ENNReal.ofReal_one]
   exact (ENNReal.ofReal_lt_ofReal_iff one_pos).2 (by norm_num)
 
@@ -1321,39 +1395,15 @@ theorem dataDependent_pacBayes_kl_literal_counterexample_data_dep :
                   (∫ h, empiricalRisk ℓ (sampleFirst (by omega : 1 ≤ 2) S) h ∂Q₂))
               ((1 / 2 : ℝ) * stochasticRisk ℓ D Q₁ +
                 (1 - (1 / 2 : ℝ)) * stochasticRisk ℓ D Q₂)} := by
-  let unif : Measure (Fin 16) := Measure.sum fun z : Fin 16 => (1 / 16 : ℝ≥0∞) • Measure.dirac z
-  have hunif : IsProbabilityMeasure unif := ⟨by
-    rw [Measure.sum_apply _ MeasurableSet.univ, tsum_fintype]
-    simp only [FunLike.coe_smul, Pi.smul_apply, Measure.dirac_apply' _ MeasurableSet.univ,
-      Set.indicator_univ, Pi.one_apply, smul_eq_mul, mul_one, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul, one_div]
-    exact ENNReal.mul_inv_cancel (by norm_num) (by norm_num)⟩
+  let unif : Measure (Fin 16) := Measure.sum fun z : Fin 16 => ((16 : ℝ≥0∞)⁻¹) • Measure.dirac z
+  have hunif : IsProbabilityMeasure unif := isProbabilityMeasure_sum_dirac
   let ℓ : Fin 16 → Fin 16 → ℝ := fun h z => if z = h then 1 else 0
   let P : Kernel (Fin 1 → Fin 16) (Fin 16) :=
     Kernel.deterministic (fun S : Fin 1 → Fin 16 => S 0) (measurable_pi_apply 0)
-  have hrisk : ∀ h : Fin 16, deterministicRisk ℓ unif h = 1 / 16 := by
-    intro h
-    rw [deterministicRisk_eq_integral]
-    have hint : ∀ z : Fin 16, Integrable (ℓ h) ((1 / 16 : ℝ≥0∞) • Measure.dirac z) := fun z =>
-      (integrable_dirac (by simp)).smul_measure (by simp)
-    have hsum : ∀ s : Finset (Fin 16),
-        Integrable (ℓ h) (∑ z ∈ s, (1 / 16 : ℝ≥0∞) • Measure.dirac z) ∧
-        ∫ z, ℓ h z ∂(∑ z ∈ s, (1 / 16 : ℝ≥0∞) • Measure.dirac z) =
-          ∑ z ∈ s, (1 / 16 : ℝ) * ℓ h z := by
-      intro s
-      induction s using Finset.induction_on with
-      | empty => simp
-      | @insert a s ha ih =>
-        rw [Finset.sum_insert ha, Finset.sum_insert ha]
-        refine ⟨(hint a).add_measure ih.1, ?_⟩
-        rw [integral_add_measure (hint a) ih.1, integral_smul_measure, integral_dirac, ih.2]
-        simp [smul_eq_mul]
-    rw [show unif = ∑ z : Fin 16, (1 / 16 : ℝ≥0∞) • Measure.dirac z by
-      dsimp only [unif]; rw [Measure.sum_fintype], (hsum Finset.univ).2]
-    rw [← Finset.mul_sum]
-    have h1 : (∑ z : Fin 16, ℓ h z) = 1 := by
-      simp [ℓ]
-    rw [h1, mul_one]
+  have hrisk : ∀ h : Fin 16, deterministicRisk ℓ unif h = 1 / 16 := fun h => by
+    rw [deterministicRisk_eq_integral, integral_sum_dirac_const _ (by norm_num), ← Finset.mul_sum]
+    have h1 : (∑ z : Fin 16, ℓ h z) = 1 := by simp [ℓ]
+    rw [h1, mul_one]; norm_num
   refine ⟨unif, hunif, ℓ, P, inferInstance, P, inferInstance, 1 / 32, by norm_num,
     measurable_of_countable _, fun _ _ => by dsimp [ℓ]; split_ifs <;> norm_num, ?_⟩
   let diag : Set (Fin 2 → Fin 16) := {S | S 0 = S 1}
@@ -1372,72 +1422,56 @@ theorem dataDependent_pacBayes_kl_literal_counterexample_data_dep :
             (1 - (1 / 2 : ℝ)) * stochasticRisk ℓ unif Q₂)} := by
     intro S hS
     simp only [diag, Set.mem_ofPred_eq] at hS
-    refine ⟨Measure.dirac (S 0), Measure.dirac (S 1), inferInstance, inferInstance, ?_, ?_, ?_⟩
-    · simp [P, Kernel.deterministic_apply, sampleFirst]
-    · simp [P, Kernel.deterministic_apply, sampleSecond]
-    · have hP1 : P (sampleFirst (by omega : 1 ≤ 2) S) = Measure.dirac (S 0) := by
-        simp [P, Kernel.deterministic_apply, sampleFirst]
-      have hP2 : P (sampleSecond (by omega : 1 ≤ 2) S) = Measure.dirac (S 1) := by
-        simp [P, Kernel.deterministic_apply, sampleSecond]
-      rw [hP1, hP2, klDiv_self, klDiv_self]
-      simp only [ENNReal.toReal_zero, add_zero, zero_add, stochasticRisk_eq_integral,
-        integral_dirac, hrisk]
-      have hemp1 : empiricalRisk ℓ (sampleSecond (by omega : 1 ≤ 2) S) (S 0) = 1 := by
-        simp [empiricalRisk_eq_sum_div, sampleSecond, ℓ, hS]
-      have hemp2 : empiricalRisk ℓ (sampleFirst (by omega : 1 ≤ 2) S) (S 1) = 1 := by
-        simp [empiricalRisk_eq_sum_div, sampleFirst, ℓ, hS]
-      rw [hemp1, hemp2]
-      have hkl : binaryKL ((1 / 2 : ℝ) * 1 + (1 - 1 / 2) * 1)
-          ((1 / 2 : ℝ) * (1 / 16) + (1 - 1 / 2) * (1 / 16)) = 4 * Real.log 2 := by
-        have hq : (1 / 2 : ℝ) * 1 + (1 - 1 / 2) * 1 = 1 := by norm_num
-        have hp : (1 / 2 : ℝ) * (1 / 16) + (1 - 1 / 2) * (1 / 16) = 1 / 16 := by norm_num
-        rw [hq, hp, binaryKL_eq_mul_log (by norm_num) (by norm_num)]
-        norm_num
-        rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]
-        norm_num
-      have hrhs : Real.log (4 * √((1 : ℝ) * 1) / (1 / 32)) / (2 : ℕ) = 7 / 2 * Real.log 2 := by
-        have harg : (4 : ℝ) * √((1 : ℝ) * 1) / (1 / 32) = (2 : ℝ) ^ 7 := by norm_num
-        rw [harg, Real.log_pow]
-        norm_num
-        ring
-      rw [hkl, hrhs]
-      have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-      linarith
-  have hdiag_meas : Measure.pi (fun _ : Fin 2 => unif) diag = (1 / 16 : ℝ≥0∞) := by
+    refine ⟨Measure.dirac (S 0), Measure.dirac (S 1), inferInstance, inferInstance,
+      by simp [P, Kernel.deterministic_apply, sampleFirst],
+      by simp [P, Kernel.deterministic_apply, sampleSecond], ?_⟩
+    have hP1 : P (sampleFirst (by omega : 1 ≤ 2) S) = Measure.dirac (S 0) := by
+      simp [P, Kernel.deterministic_apply, sampleFirst]
+    have hP2 : P (sampleSecond (by omega : 1 ≤ 2) S) = Measure.dirac (S 1) := by
+      simp [P, Kernel.deterministic_apply, sampleSecond]
+    rw [hP1, hP2, klDiv_self, klDiv_self]
+    simp only [ENNReal.toReal_zero, add_zero, zero_add, stochasticRisk_eq_integral,
+      integral_dirac, hrisk]
+    have hemp1 : empiricalRisk ℓ (sampleSecond (by omega : 1 ≤ 2) S) (S 0) = 1 := by
+      simp [empiricalRisk_eq_sum_div, sampleSecond, ℓ, hS]
+    have hemp2 : empiricalRisk ℓ (sampleFirst (by omega : 1 ≤ 2) S) (S 1) = 1 := by
+      simp [empiricalRisk_eq_sum_div, sampleFirst, ℓ, hS]
+    rw [hemp1, hemp2]
+    have hkl : binaryKL ((1 / 2 : ℝ) * 1 + (1 - 1 / 2) * 1)
+        ((1 / 2 : ℝ) * (1 / 16) + (1 - 1 / 2) * (1 / 16)) = 4 * Real.log 2 := by
+      rw [show (1 / 2 : ℝ) * 1 + (1 - 1 / 2) * 1 = 1 by norm_num,
+        show (1 / 2 : ℝ) * (1 / 16) + (1 - 1 / 2) * (1 / 16) = 1 / 16 by norm_num,
+        binaryKL_eq_mul_log (by norm_num) (by norm_num)]
+      norm_num; rw [show (16 : ℝ) = 2 ^ 4 by norm_num, Real.log_pow]; norm_num
+    have harg : (4 : ℝ) * √((1 : ℝ) * 1) / (1 / 32) = (2 : ℝ) ^ 7 := by norm_num
+    rw [hkl, harg, Real.log_pow]
+    have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    norm_num; linarith
+  have hdiag_meas : Measure.pi (fun _ : Fin 2 => unif) diag = (16 : ℝ≥0∞)⁻¹ := by
     have hdiag_eq : diag = ⋃ z : Fin 16, Set.univ.pi (fun _ : Fin 2 => ({z} : Set (Fin 16))) := by
       ext S
       simp only [diag, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_pi, Set.mem_univ,
         Set.mem_singleton_iff, forall_true_left]
-      constructor
-      · intro h; refine ⟨S 0, fun i => by fin_cases i; exacts [rfl, h.symm]⟩
-      · rintro ⟨z, hz⟩; rw [hz 0, hz 1]
+      exact ⟨fun h => ⟨S 0, fun i => by fin_cases i; exacts [rfl, h.symm]⟩,
+        fun ⟨z, hz⟩ => by rw [hz 0, hz 1]⟩
     have hdisj : Pairwise fun z₁ z₂ : Fin 16 =>
         Disjoint (Set.univ.pi fun _ : Fin 2 => ({z₁} : Set (Fin 16)))
-          (Set.univ.pi fun _ : Fin 2 => ({z₂} : Set (Fin 16))) := by
-      intro z₁ z₂ hne
-      rw [Set.disjoint_left]
-      intro S h1 h2
-      have e1 : S 0 = z₁ := h1 0 (Set.mem_univ _)
-      have e2 : S 0 = z₂ := h2 0 (Set.mem_univ _)
-      exact hne (e1.symm.trans e2)
-    have hsing : ∀ z : Fin 16, unif {z} = (1 / 16 : ℝ≥0∞) := fun z => by
+          (Set.univ.pi fun _ : Fin 2 => ({z₂} : Set (Fin 16))) := fun z₁ z₂ hne =>
+      Set.disjoint_left.2 fun S h1 h2 =>
+        hne ((h1 0 (Set.mem_univ _)).symm.trans (h2 0 (Set.mem_univ _)))
+    have hsing : ∀ z : Fin 16, unif {z} = (16 : ℝ≥0∞)⁻¹ := fun z => by
       rw [Measure.sum_apply _ (measurableSet_singleton z), tsum_fintype]
-      simp only [FunLike.coe_smul, Pi.smul_apply,
-        Measure.dirac_apply' _ (measurableSet_singleton z), Set.indicator_apply,
-        Set.mem_singleton_iff, Pi.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
-      simp
+      simp [Measure.dirac_apply' _ (measurableSet_singleton z), Pi.single_apply]
     rw [hdiag_eq, measure_iUnion hdisj fun z => MeasurableSet.univ_pi fun _ =>
       measurableSet_singleton z, tsum_fintype]
     simp only [Measure.pi_pi, hsing, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-      Finset.sum_const, nsmul_eq_mul, one_div]
+      Finset.sum_const, nsmul_eq_mul]
     rw [sq, ← mul_assoc, show ((16 : ℕ) : ℝ≥0∞) = 16 by norm_num,
       ENNReal.mul_inv_cancel (by norm_num) (by norm_num), one_mul]
-  have hlt_enn : ENNReal.ofReal (1 / 32 : ℝ) < (1 / 16 : ℝ≥0∞) := by
-    have h16 : (1 / 16 : ℝ≥0∞) = ENNReal.ofReal (1 / 16 : ℝ) := by
-      rw [ENNReal.ofReal_div_of_pos (by norm_num), ENNReal.ofReal_one]
-      norm_num
-    rw [h16]
-    exact (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).2 (by norm_num)
+  have hlt_enn : ENNReal.ofReal (1 / 32 : ℝ) < (16 : ℝ≥0∞)⁻¹ := by
+    have h16 : (16 : ℝ≥0∞)⁻¹ = ENNReal.ofReal (1 / 16 : ℝ) := by
+      rw [ENNReal.ofReal_div_of_pos (by norm_num), ENNReal.ofReal_one]; norm_num
+    exact h16 ▸ (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).2 (by norm_num)
   exact hlt_enn.trans_le (hdiag_meas ▸ measure_mono hsub)
 
 end CrossBoundingPACBayes

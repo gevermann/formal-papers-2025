@@ -41,7 +41,7 @@ for the formalization of `arXiv:2501.11473v1`, built over `Mathlib`, `TauCeti`, 
   `isRLDP_of_isPureDP`.
 * **$N$-ary randomized response**: `randResp`, `randResp_pos`,
   `randResp_isPureDP`, `randResp_eq_symChannel`, and `randResp_rldpCost_top_le`.
-* **Channels (`\label{ex:blockdiagonal}`, Example 5)**:
+* **Channels (Examples 4 and 5)**:
   `uniformBlockChannel`, `uniformBlockChannel_channelOutputPMF_apply`, `IsBlockDiagonalChannel`,
   `uniformBlockChannel_isBlockDiagonal`, `IsKSingularChannel`, and
   `isKSingularChannel_support_card`.
@@ -62,6 +62,7 @@ section Prelims
 
 /-- Normalized total variation distance $\mathrm{TV}(\mu \Vert \nu) = \frac{1}{2}
 \|\mu - \nu\|_{\mathrm{TV}}$ in $[0, 1]$, agreeing with `hockeyStickDivReal 1 μ ν`. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperTV {X : Type*} [MeasurableSpace X] (μ ν : Measure X) : ℝ :=
   tvDist μ ν / 2
 
@@ -131,6 +132,7 @@ theorem paperTV_comp_le_tvContractionCoeff_mul {X Y : Type*} [MeasurableSpace X]
     (tvDist_comp_le_tvContractionCoeff_mul κ hPset hP hQ) zero_le_two
 
 /-- The full probability simplex $\mathcal{P}_{\mathcal{X}}$ on a measurable space `X`. -/
+@[nolint defsWithUnderscore]
 def simplexMeasures (X : Type*) [MeasurableSpace X] : Set (Measure X) :=
   {P : Measure X | IsProbabilityMeasure P}
 
@@ -145,6 +147,7 @@ theorem mem_simplexMeasures_iff {X : Type*} [MeasurableSpace X] (P : Measure X) 
 
 /-- Output distribution $P_Y = P_{Y|X} \circ P_X$ induced by passing input distribution
 `P : PMF X` through discrete channel `W : X → PMF Y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelOutputPMF {X Y : Type*} (W : X → PMF Y) (P : PMF X) : PMF Y :=
   P.bind W
 
@@ -190,6 +193,7 @@ theorem isProbabilityMeasure_channelOutputPMF {X Y : Type*} [MeasurableSpace Y]
   inferInstance
 
 /-- Real-valued transition matrix $P_{Y|X=x}(y) \in \mathbb{R}$ of `W : X → PMF Y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelPostMatrix {X Y : Type*} (W : X → PMF Y) (x : X) (y : Y) : ℝ :=
   (W x y).toReal
 
@@ -226,6 +230,7 @@ theorem discreteChannelToKernel_measureReal_singleton {X Y : Type*} [MeasurableS
   rw [Measure.real, discreteChannelToKernel_apply_singleton, channelPostMatrix_apply]
 
 /-- Markov kernel `Kernel X Y` associated with `W : X → PMF Y` via `discreteChannelToKernel`. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelKernel {X Y : Type*} [MeasurableSpace X] [DiscreteMeasurableSpace X]
     [MeasurableSpace Y] (W : X → PMF Y) : Kernel X Y :=
   discreteChannelToKernel W
@@ -260,6 +265,7 @@ section RLDP
 
 /-- The $\alpha$-RLDP privacy cost $\mathrm{RLDP}^{(\alpha)}(M) = \sup_{w, w' \in \mathcal{W}}
 D_\alpha(M(\cdot \mid w) \Vert M(\cdot \mid w')) \in [0, \infty]$ of `M : W → PMF X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rldpCost {W X : Type*} [MeasurableSpace X] (α : ℝ≥0∞) (M : W → PMF X) :
     ℝ≥0∞ := ⨆ w : W, ⨆ w' : W, renyiDiv α (M w).toMeasure (M w').toMeasure
 
@@ -286,6 +292,7 @@ theorem rldpCost_mono {W X : Type*} [MeasurableSpace X] (M : W → PMF X) :
 
 /-- Mechanism `M : W → PMF X` is $(\varepsilon, \alpha)$-RLDP if
 $D_\alpha(M(\cdot \mid w) \Vert M(\cdot \mid w')) \le \varepsilon$ for all $w, w'$. -/
+@[nolint defsWithUnderscore]
 def IsRLDP {W X : Type*} [MeasurableSpace X] (α : ℝ≥0∞) (M : W → PMF X) (ε : ℝ≥0∞) : Prop :=
   ∀ w w' : W, renyiDiv α (M w).toMeasure (M w').toMeasure ≤ ε
 
@@ -378,6 +385,7 @@ private lemma randResp_sum_eq_one {X : Type*} [Fintype X] [DecidableEq X] [Nonem
 /-- The $N$-ary $\varepsilon$-LDP **randomized response mechanism** on finite nonempty `X`
 (with $N = |X|$): $P(x \mid w) = \frac{e^\varepsilon}{N + e^\varepsilon - 1}$ if $x = w$, and
 $\frac{1}{N + e^\varepsilon - 1}$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def randResp {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X] (ε : ℝ) :
     X → PMF X := fun w ↦ PMF.ofFintype
   (fun x ↦ if x = w
@@ -510,6 +518,7 @@ private lemma uniformBlockChannel_sum_eq_one (m k : ℕ) (hk : 0 < k) (x : Fin m
 /-- The uniform $m$-block $k$-block-diagonal channel
 $Q^{(m,k)}_{Y|X} = \mathrm{diag}(U^{(k)}, \dots, U^{(k)})$ on `Fin m × Fin k`, sending `(i, a)`
 uniformly to `{i} × Fin k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformBlockChannel (m k : ℕ) (hm : 0 < m) (hk : 0 < k) :
     (Fin m × Fin k) → PMF (Fin m × Fin k) :=
   let _ := hm
@@ -568,6 +577,7 @@ theorem uniformBlockChannel_channelOutputPMF_apply (m k : ℕ) (hm : 0 < m) (hk 
 /-- A discrete channel `W : X → PMF Y` is **block-diagonal** with respect to block maps
 `inBlock : X → ι` and `outBlock : Y → ι` if there exist at least two distinct nonempty input
 blocks and every positive transition `0 < W x y` satisfies `outBlock y = inBlock x`. -/
+@[nolint defsWithUnderscore]
 def IsBlockDiagonalChannel {X Y ι : Type*} (W : X → PMF Y) (inBlock : X → ι)
     (outBlock : Y → ι) : Prop :=
   (∃ i₁ i₂ : ι, i₁ ≠ i₂ ∧ (∃ x₁ : X, inBlock x₁ = i₁) ∧ (∃ x₂ : X, inBlock x₂ = i₂)) ∧
@@ -609,6 +619,7 @@ theorem uniformBlockChannel_isBlockDiagonal (m k : ℕ) (hm : 0 < m) (hk : 0 < k
 
 /-- A square $N \times N$ discrete channel `W : Fin N → PMF (Fin N)` is **$k$-singular** if every
 entry `W x y` equals either `(k : ℝ≥0∞)⁻¹` or `0`. -/
+@[nolint defsWithUnderscore]
 def IsKSingularChannel {N : ℕ} (k : ℕ) (W : Fin N → PMF (Fin N)) : Prop :=
   ∀ x y : Fin N, W x y = (k : ℝ≥0∞)⁻¹ ∨ W x y = 0
 

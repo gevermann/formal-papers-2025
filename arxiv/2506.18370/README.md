@@ -21,10 +21,7 @@ All theorems, propositions, lemmas, definitions, and concrete benchmarks are pro
 1. **Critical Galton–Watson dichotomy non-degeneracy (Section 3.3, `arXiv:2506.18370v7`)**:
    Section 3.3 states that for a Galton–Watson process with offspring mean $m = \mathbf{E}[Y] \le 1$, extinction occurs almost surely ($q = 1$). When $m = 1$ and the offspring distribution is the Dirac point mass $\delta_1$ ($p_1 = 1$), the population remains $1$ forever so $q = 0 \neq 1$. In `RootedTrees.lean`, `Papers.arxiv_2506_18370.gwExtinctionProb_eq_one_of_critical` includes the standard non-degeneracy condition $\mu(\{1\}) < 1$, and `Papers.arxiv_2506_18370.isCriticalOffspring_dirac_one`, `Papers.arxiv_2506_18370.gwExtinctionProb_dirac_one_sharpness`, and `Papers.arxiv_2506_18370.not_forall_isCriticalOffspring_gwExtinctionProb_eq_one` record the degenerate $\delta_1$ boundary case.
 
-2. **Generation-index convention in `gwPopulationLaw` (Section 3.3, `arXiv:2506.18370v7`)**:
-   Section 3.3 indexes the Galton–Watson population size $(Z_n)_{n \ge 0}$ with $Z_0 = 1$ (a single ancestor at generation $0$, so $Z_1 = Y$ is the offspring count of the root). In `RootedTrees.lean`, `Papers.arxiv_2506_18370.gwPopulationLaw μ n` is defined via `gwDescendantMeasure μ (n + 1)`, shifting the generation index by one so that index $0$ corresponds to the root's offspring distribution ($Z_0 = Y$) rather than the deterministic root count $1$. This indexing convention is isolated to `gwPopulationLaw` and does not affect `gwExtinctionProb` or any downstream theorems in Sections 4–6.
-
-3. **Small-$n$ coefficient positivity along $n \equiv 1 \pmod{Q_\psi}$ (Section 6.4, Theorem 6.11, `arXiv:2506.18370v7`)**:
+2. **Small-$n$ coefficient positivity along $n \equiv 1 \pmod{Q_\psi}$ (Section 6.4, Theorem 6.11, `arXiv:2506.18370v7`)**:
    Before defining the Boltzmann and fixed-size measures $\mu_t$, $\mu_{\omega, n}$, and $\mu_{\omega_{\mathbf{P}}, n}$ (preceding Eq. (6.10) in Section 6.4), the paper remarks:
    > *"Assume, for simplicity, that $A_n \neq 0$ for any $n \geq 1$, otherwise, we can restrict $n \geq 1$ to values satisfying $n \equiv 1 \bmod Q_{\psi}$."*
    
@@ -45,7 +42,6 @@ All theorems, propositions, lemmas, definitions, and concrete benchmarks are pro
 
 | Module / File | Source Scope | Highlights |
 | :--- | :--- | :--- |
-| [Papers/arxiv_2506_18370.lean](Papers/arxiv_2506_18370/) | Paper root | Re-exports all 8 modules of `Papers.arxiv_2506_18370` |
 | [Khinchin.lean](Papers/arxiv_2506_18370/Khinchin.lean) | Sections 1.1 & 2 | `EqualInDistribution`, `coeffPeriod_eq_limit`, `InKhinchinClass`, `khinchinLaw`, `InKhinchinStarClass`, `apex`, `InKhinchinShiftedClass`, `shiftedKhinchinLaw`, bridges to `PowerSeries.IsKhinchin` |
 | [RootedTrees.lean](Papers/arxiv_2506_18370/RootedTrees.lean) | Section 3 | `FiniteOrderedTree`, `finiteOrderedTreeEquivSeq`, `PlaneTree` Polish ultrametric space, `gwPopulationLaw`, `gwExtinctionProb_isLeast_tsum`, criticality dichotomy |
 | [LagrangeInversion.lean](Papers/arxiv_2506_18370/LagrangeInversion.lean) | Section 4 | `lagrangeSolution`, Theorem A (`coeff_lagrangeSolution_of_pos`, `coeff_subst_lagrangeSolution_of_pos`), Lemma 4.1, Theorem 4.2 (`radius_lagrangeSolution_eq_iSup`, `rho`), Theorem B (`otter_meir_moon_coeff_lagrangeSolution`), boundary continuity at $\rho$ |

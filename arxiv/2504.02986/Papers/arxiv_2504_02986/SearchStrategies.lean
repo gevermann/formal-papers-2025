@@ -51,12 +51,12 @@ dominance-move formulations of Section 5.
 
 ## Source correspondence
 
-- Section 6.1 (`\label{subsec:MultiMADS_search_strategy}`, Algorithms 2–3, Figure 3):
+- Section 6.1 (`main.tex:583–732`, Algorithms 2–3, Figure 3):
   `IsCurrentExtremeFor`, `IsCurrentExtreme`, `sortedIterateList`, `computeDistRefPoint`,
   `computeDistRefPoint_dominates_or_eq`, `extremeZoneOfInterest`, `distZoneOfInterest`,
   `distFormulationPhi_nonpos_iff_mem_distZoneOfInterest`,
   `isSingleObjectiveFormulation_computeDistRefPoint`, `biobjectiveExample_properties`.
-- Section 6.2 (`\label{subsec:DoM_search_strategy}`, Algorithm 4, Figure 4):
+- Section 6.2 (`main.tex:734–841`, Algorithm 4, Figure 4):
   `domMoveRefSet`, `domMoveRefSet_nonempty`, `not_objDominates_of_mem_domMoveRefSet`,
   `isReferenceSet_domMoveRefSet`, `fullIterateRefSet_inf_posDiff_eq_zero`,
   `domMovePsi_fullIterateRefSet_eq_zero`, `domMovePsi_domMoveRefSet_neg`, `domMoveZoneOfInterest`,
@@ -67,7 +67,7 @@ dominance-move formulations of Section 5.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace Topology
 
@@ -81,6 +81,7 @@ variable {n m : ℕ}
 
 /-- Current extreme iterate condition on objective component `i` relative to a nonempty iterate list
 `L`: `f xk i = min_{(x, Δ) ∈ L} f x i`. -/
+@[expose, nolint defsWithUnderscore]
 def IsCurrentExtremeFor (L : Finset (EuclideanSpace ℝ (Fin n) × ℝ)) (hL : L.Nonempty)
     (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (i : Fin m)
     (xk : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -117,6 +118,7 @@ theorem exists_mem_isCurrentExtremeFor (L : Finset (EuclideanSpace ℝ (Fin n) �
   exact ⟨p, hp, heq.symm⟩
 
 /-- Current extreme iterate condition across some objective index `i : Fin m`. -/
+@[expose, nolint defsWithUnderscore]
 def IsCurrentExtreme (L : Finset (EuclideanSpace ℝ (Fin n) × ℝ)) (hL : L.Nonempty)
     (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (xk : EuclideanSpace ℝ (Fin n)) : Prop :=
   ∃ i : Fin m, IsCurrentExtremeFor L hL f i xk
@@ -140,6 +142,7 @@ theorem isCurrentExtreme_singleton [NeZero m] (f : EuclideanSpace ℝ (Fin n) �
   ⟨0, by simp [IsCurrentExtremeFor]⟩
 
 /-- Canonical ordering of an iterate list `L` by nondecreasing `i`-th objective value `f p.1 i`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sortedIterateList (L : Finset (EuclideanSpace ℝ (Fin n) × ℝ))
     (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (i : Fin m) :
     List (EuclideanSpace ℝ (Fin n) × ℝ) :=
@@ -207,6 +210,7 @@ theorem sortedIterateList_mono {L : Finset (EuclideanSpace ℝ (Fin n) × ℝ)}
 for each objective `i`, sorts `L` by nondecreasing `f_i`, finds the index `j_k` of `(xk, Δk)`,
 and selects `j_select = min(j_k + 1, |L| - 1)` (0-indexed), falling back to `f xk i` if `L` is
 empty. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def computeDistRefPoint (L : Finset (EuclideanSpace ℝ (Fin n) × ℝ))
     (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (xk : EuclideanSpace ℝ (Fin n)) (Δk : ℝ) : Fin m → ℝ :=
@@ -386,6 +390,7 @@ theorem objStrictlyDominates_computeDistRefPoint_fin_two
 
 /-- Objective-space zone of interest `{y | y i ≤ b}` when exploring an extreme iterate along
 objective `i` from current value `b = f xk i`. -/
+@[expose, nolint defsWithUnderscore]
 def extremeZoneOfInterest (i : Fin m) (b : ℝ) : Set (Fin m → ℝ) :=
   {y | y i ≤ b}
 
@@ -400,6 +405,7 @@ theorem mem_extremeZoneOfInterest_iff {i : Fin m} {b : ℝ} {y : Fin m → ℝ} 
 
 /-- Objective-space dominance zone of interest `{y | y ≤ r}` associated with a reference objective
 vector `r`. -/
+@[expose, nolint defsWithUnderscore]
 def distZoneOfInterest (r : Fin m → ℝ) : Set (Fin m → ℝ) :=
   {y | y ≤ r}
 
@@ -462,6 +468,7 @@ theorem isSingleObjectiveFormulation_computeDistRefPoint [NeZero m]
 
 /-- Four-point biobjective Pareto-incomparable iterate list in `ℝ²` with objective coordinates
 `(3/4, 9/2)`, `(9/4, 3)`, `(3, 3/2)`, and `(17/4, 3/4)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def biobjectiveExampleList : Finset (EuclideanSpace ℝ (Fin 2) × ℝ) :=
   let := Classical.decEq (EuclideanSpace ℝ (Fin 2) × ℝ)
   {(WithLp.toLp 2 ![3 / 4, 9 / 2], 1), (WithLp.toLp 2 ![9 / 4, 3], 1),
@@ -635,6 +642,7 @@ variable {n m : ℕ}
 
 /-- Reference objective set `R^k` constructed by the dominance move search strategy:
 `{f xk}` when `L.card = 1`, and `{f x : (x, Δ) ∈ L} \ {f xk}` otherwise. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def domMoveRefSet (L : Finset (EuclideanSpace ℝ (Fin n) × ℝ))
     (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (xk : EuclideanSpace ℝ (Fin n)) : Finset (Fin m → ℝ) :=
@@ -804,6 +812,7 @@ theorem fullIterateRefSet_inf_negDiff_eq_zero {L : Finset (EuclideanSpace ℝ (F
 
 /-- Objective-space non-dominated zone of interest `{y | ∀ r ∈ R, ¬ ObjDominates r y}` prioritized
 by the dominance move search strategy. -/
+@[expose, nolint defsWithUnderscore]
 def domMoveZoneOfInterest (R : Finset (Fin m → ℝ)) : Set (Fin m → ℝ) :=
   {y | ∀ r ∈ R, ¬ ObjDominates r y}
 

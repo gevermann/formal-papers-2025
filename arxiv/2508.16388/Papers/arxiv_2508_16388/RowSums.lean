@@ -10,10 +10,15 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Int.Fib.Basic
+public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Fib.Basic
-public import Papers.arxiv_2508_16388.WeightRules
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Papers.arxiv_2508_16388.WeightRules
 
 /-!
 # Arrow-Chasing Proofs of Row and Basic Column Identities in Pascal's Triangle
@@ -27,7 +32,8 @@ following the paper's arrow-chasing weight-rule arguments.
 
 * `Papers.arxiv_2508_16388.row_sum`: row sum identity `\sum_{k=0}^n \binom{n}{k} = 2^n`.
 * `Papers.arxiv_2508_16388.even_row_sum` and `Papers.arxiv_2508_16388.odd_row_sum`: half-row
-  sums over even- and odd-indexed entries of row `n ≥ 1`.
+  sums over even- and odd-indexed entries of row `n ≥ 1` (plus `n = 0` counterexample
+  `half_row_sum_zero_counterexample`).
 * `Papers.arxiv_2508_16388.hockey_stick`: hockey stick identity
   `\sum_{k=m}^n \binom{k}{m} = \binom{n+1}{m+1}`.
 * `Papers.arxiv_2508_16388.weighted_row_sum`: linearly weighted row sum
@@ -36,14 +42,16 @@ following the paper's arrow-chasing weight-rule arguments.
   `Papers.arxiv_2508_16388.weighted_odd_row_sum`,
   `Papers.arxiv_2508_16388.weighted_even_row_sum_real`, and
   `Papers.arxiv_2508_16388.weighted_odd_row_sum_real`: weighted half-row sums for `n ≥ 3` in
-  `ℕ` and for all `n ≥ 2` in `ℝ`.
+  `ℕ` and for all `n ≥ 2` in `ℝ` (with boundary counterexamples at `n = 0, 1` in `ℝ` and `n = 2`
+  in `ℕ`).
 * `Papers.arxiv_2508_16388.lagrange_identity`: Lagrange's identity
-  `\sum_{k=0}^n \binom{n}{k}^2 = \binom{2n}{n}`.
+  `\sum_{k=0}^n \binom{n}{k}^2 = \binom{2n}{n}` (and counterexamples for printed `k = 1`).
 * `Papers.arxiv_2508_16388.chu_vandermonde`: Chu–Vandermonde convolution identity.
 * `Papers.arxiv_2508_16388.alternating_row_sum`,
-  `Papers.arxiv_2508_16388.alternating_weighted_row_sum`, and
+  `Papers.arxiv_2508_16388.alternating_weighted_row_sum`,
+  `Papers.arxiv_2508_16388.alternating_weighted_row_sum_ne_one`, and
   `Papers.arxiv_2508_16388.alternating_binomial_row_sum`: alternating row sums weighted by `1`,
-  `k`, and `\binom{k}{m}`.
+  `k` (with `n = 1` counterexample), and `\binom{k}{m}`.
 * `Papers.arxiv_2508_16388.binomial_theorem` and
   `Papers.arxiv_2508_16388.binomial_theorem_commSemiring`: binomial theorem proved via the
   upward weight rule.
@@ -64,14 +72,19 @@ following the paper's arrow-chasing weight-rule arguments.
 
 ## Formalization Notes
 
-In `Arrow_Chasing_arxiv.tex` (`arXiv:2508.16388v1`, line 281), Theorem 5 (`thm:Lagrange`) writes
-the lower summation limit as `k = 1` rather than `k = 0` (refuted at `n = 1` by
-`lagrange_printed_lower_limit_counterexample` and evaluated as `\binom{2n}{n} - 1` in
-`lagrange_sum_from_one`), whereas the proof on line 287 uses `k = 0`; `lagrange_identity`
-formalizes the corrected `k = 0` statement. See `README.md#formalization-notes`.
+* Section 1 half-row sums (`Arrow_Chasing_arxiv.tex`, line 120) tacitly require `n ≥ 1`, as
+  `half_row_sum_zero_counterexample` verifies at `n = 0`.
+* Theorem 4 (`Arrow_Chasing_arxiv.tex`, line 240) prints `k ∈ ℕ` (a typo for `n ∈ ℕ`) and
+  tacitly requires `n ≥ 2` over `ℝ` (refuted at `n = 0, 1` in `ℝ` and `n = 2` in `ℕ`).
+* Theorem 5 (`Arrow_Chasing_arxiv.tex`, line 281) prints lower limit `k = 1` rather than `k = 0`
+  (false for all `n` by `lagrange_printed_statement_false_all`); `lagrange_identity` formalizes
+  the corrected `k = 0` identity matching line 287.
+* Section 2 alternating weighted row sum (`Arrow_Chasing_arxiv.tex`, line 392) omits `n ≠ 1`
+  (refuted at `n = 1` by `alternating_weighted_row_sum_one_counterexample`); its proof on line 393
+  uses `n > 1` (`alternating_weighted_row_sum`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16388
 
@@ -199,6 +212,20 @@ theorem odd_row_sum {n : ℕ} (hn : 1 ≤ n) :
       simp [rowWeightStep_apply, hk, hk1]
   simp only [hunit, one_mul, Nat.add_comm 1 m, Nat.add_sub_cancel]
   exact row_sum m
+
+/-- Counterexample showing the Section 1 half-row equality (`Arrow_Chasing_arxiv.tex` line 120)
+fails at `n = 0` (`1 ≠ 0`). -/
+theorem half_row_sum_zero_counterexample :
+    ∑ k ∈ range (0 / 2 + 1), Nat.choose 0 (2 * k) ≠
+      ∑ k ∈ range ((0 + 1) / 2), Nat.choose 0 (2 * k + 1) := by
+  decide
+
+/-- Counterexample showing the Section 1 even half-row identity (`Arrow_Chasing_arxiv.tex`
+line 120) fails over `ℝ` at `n = 0` (`1 ≠ 1 / 2`). -/
+theorem half_row_sum_real_zero_counterexample :
+    ∑ k ∈ range (0 / 2 + 1), (Nat.choose 0 (2 * k) : ℝ) ≠ (2 : ℝ) ^ ((0 : ℤ) - 1) := by
+  intro h
+  norm_num at h
 
 /-- The hockey stick identity: summing column `m` from row `m` to row `n` yields
 `\binom{n + 1}{m + 1}`, proved by successive applications of Pascal's rule along column `m`. -/
@@ -380,6 +407,47 @@ theorem weighted_odd_row_sum_real {n : ℕ} (hn : 2 ≤ n) :
     push_cast
     ring
 
+/-- Sharp domain extension of `weighted_even_row_sum_real` to all `n ≠ 1` (covering `n = 0` as
+well as `n ≥ 2`). -/
+theorem weighted_even_row_sum_real_ne_one {n : ℕ} (hn : n ≠ 1) :
+    ∑ k ∈ range (n / 2 + 1), (k : ℝ) * (Nat.choose n (2 * k) : ℝ) =
+      (n : ℝ) * (2 : ℝ) ^ ((n : ℤ) - 3) := by
+  rcases Nat.lt_trichotomy n 1 with h0 | rfl | hgt
+  · obtain rfl : n = 0 := by omega
+    norm_num
+  · exact absurd rfl hn
+  · exact weighted_even_row_sum_real hgt
+
+/-- Counterexample showing the even-index half of Theorem 4 (`Arrow_Chasing_arxiv.tex` line 242)
+fails at `n = 1` over `ℝ` (`0 ≠ 1 / 4`). -/
+theorem weighted_even_row_sum_real_one_counterexample :
+    ∑ k ∈ range (1 / 2 + 1), (k : ℝ) * (Nat.choose 1 (2 * k) : ℝ) ≠
+      (1 : ℝ) * (2 : ℝ) ^ ((1 : ℤ) - 3) := by
+  intro h
+  norm_num at h
+
+/-- Counterexample showing the odd-index half of Theorem 4 (`Arrow_Chasing_arxiv.tex` line 242)
+fails at `n = 0` over `ℝ` (`0 ≠ -1 / 4`). -/
+theorem weighted_odd_row_sum_real_zero_counterexample :
+    ∑ k ∈ range ((0 + 1) / 2), (k : ℝ) * (Nat.choose 0 (2 * k + 1) : ℝ) ≠
+      ((0 : ℝ) - 2) * (2 : ℝ) ^ ((0 : ℤ) - 3) := by
+  intro h
+  norm_num at h
+
+/-- Counterexample showing the odd-index half of Theorem 4 (`Arrow_Chasing_arxiv.tex` line 242)
+fails at `n = 1` over `ℝ` (`0 ≠ -1 / 4`). -/
+theorem weighted_odd_row_sum_real_one_counterexample :
+    ∑ k ∈ range ((1 + 1) / 2), (k : ℝ) * (Nat.choose 1 (2 * k + 1) : ℝ) ≠
+      ((1 : ℝ) - 2) * (2 : ℝ) ^ ((1 : ℤ) - 3) := by
+  intro h
+  norm_num at h
+
+/-- Counterexample showing the `ℕ`-typed Theorem 4 even sum with truncated subtraction `2 ^ (n - 3)`
+fails at `n = 2` (`1 ≠ 2`). -/
+theorem weighted_even_row_sum_nat_two_counterexample :
+    ∑ k ∈ range (2 / 2 + 1), k * Nat.choose 2 (2 * k) ≠ 2 * 2 ^ (2 - 3) := by
+  decide
+
 /-- Chu–Vandermonde convolution identity `\sum_{k=0}^l \binom{n}{k} \binom{m}{l - k} =
 \binom{m + n}{l}`, proved by starting at `\binom{m + n}{l}` with unit weight and moving upward
 `m` rows via `rowWeightStep`. -/
@@ -494,6 +562,14 @@ theorem lagrange_printed_statement_false :
   intro h
   exact lagrange_printed_lower_limit_counterexample (h 1)
 
+/-- Theorem 5 (`thm:Lagrange`, `Arrow_Chasing_arxiv.tex` line 281) with printed lower limit `k = 1`
+fails for every `n : ℕ`. -/
+theorem lagrange_printed_statement_false_all (n : ℕ) :
+    ∑ k ∈ Icc 1 n, Nat.choose n k ^ 2 ≠ Nat.choose (2 * n) n := by
+  rw [lagrange_sum_from_one]
+  have hpos : 0 < Nat.choose (2 * n) n := Nat.choose_pos (by omega)
+  omega
+
 /-- Alternating row sum `\sum_{k=0}^n (-1)^k \binom{n}{k} = 0` for `n > 0`, proved by one upward
 step of `rowWeightStep` collapsing all weights in row `n - 1` to `0`. -/
 theorem alternating_row_sum {n : ℕ} (hn : 0 < n) :
@@ -516,6 +592,28 @@ theorem alternating_weighted_row_sum {n : ℕ} (hn : 1 < n) :
     ring
   simp only [hw, neg_mul, sum_neg_distrib, neg_eq_zero]
   exact alternating_row_sum (by omega)
+
+/-- Sharp domain extension of `alternating_weighted_row_sum` to all `n ≠ 1` (covering `n = 0`
+as well as `n > 1`). -/
+theorem alternating_weighted_row_sum_ne_one {n : ℕ} (hn : n ≠ 1) :
+    ∑ k ∈ range (n + 1), (-1 : ℤ) ^ k * (k : ℤ) * (Nat.choose n k : ℤ) = 0 := by
+  rcases Nat.lt_trichotomy n 1 with h0 | rfl | hgt
+  · obtain rfl : n = 0 := by omega
+    simp
+  · exact absurd rfl hn
+  · exact alternating_weighted_row_sum hgt
+
+/-- Concrete counterexample showing that the Section 2 alternating weighted row sum
+(`Arrow_Chasing_arxiv.tex` line 392) fails at `n = 1` (`-1 ≠ 0`). -/
+theorem alternating_weighted_row_sum_one_counterexample :
+    ∑ k ∈ range (1 + 1), (-1 : ℤ) ^ k * (k : ℤ) * (Nat.choose 1 k : ℤ) ≠ 0 := by
+  decide
+
+/-- Negation of the unrestricted Section 2 alternating weighted row sum over all `n : ℕ`. -/
+theorem alternating_weighted_row_sum_printed_false :
+    ¬ ∀ n : ℕ, ∑ k ∈ range (n + 1), (-1 : ℤ) ^ k * (k : ℤ) * (Nat.choose n k : ℤ) = 0 := by
+  intro h
+  exact alternating_weighted_row_sum_one_counterexample (h 1)
 
 private lemma rowWeightStep_alt_choose (r k : ℕ) :
     rowWeightStep (fun j ↦ (-1 : ℤ) ^ j * (Nat.choose j (r + 1) : ℤ)) k =

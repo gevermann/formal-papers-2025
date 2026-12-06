@@ -37,6 +37,16 @@ The notes below record mathematical discrepancies identified during the Lean 4 f
   omitting the antecedent $J_i(\mathbf{x}'_i(a)) \le J_i(\mathbf{x})$.
 - **Discrepancy & formalization**: Without the cost-improvement antecedent $J_i(\mathbf{x}'_i(a)) \le J_i(\mathbf{x})$, the display inequality quantifies over arbitrary feasible actions $a \in \mathcal{A}_i$—including actions that increase agent $i$'s own overload and are rejected by agent $i$'s cost minimization (as refuted in the fifth conjunct of `selfPrioCounterexample_not_isSelfPrioritizing`). The formalization defines `AirspaceOverloadModel.IsSelfPrioritizing` with the intended antecedent $J_i(\mathbf{x}'_i(a)) \le J_i(\mathbf{x}) \implies L_i(\mathbf{x}'_i(a)) \le L_i(\mathbf{x})$, matching the prose of Definition 3 and the proof in Appendix A.
 
+---
+
+### 3. Explicit discrete-bin regularity fields, strict cost-improvement steps, and totalization guards
+
+- **Source location**: Section 3 (`main.tex:73-112`), Definition 1 (`main.tex:151-166`), Theorem 1 (`main.tex:207-220`), Appendix A (`appendix.tex:190,197`), and Algorithm 1 (`main.tex:392`).
+- **Regularity & step conditions formalized**:
+  1. `AirspaceOverloadModel` (`Papers/arxiv_2511_13770/Model.lean:87-113`) makes explicit the standing discrete-bin and action-set regularity assumptions implicit in Section 3 (`main.tex:73-112`): positive bin length $\Delta\tau > 0$ (`binLength_pos`), inter-bin separation $|\tau_1 - \tau_2| \ge \Delta\tau$ for distinct bins $\tau_1 \ne \tau_2$ (`binSpacing`, used in Theorem 1 to bound the number of occupied bins in any real dwell interval), ordered nominal entry/exit times $e_{fi}(0) \le q_{fi}(0)$ (`entryTime_le_exitTime`, with equality on non-traversed sectors), and nonemptiness of the discrete action set $\mathcal{A}$ (`actionSet_nonempty`).
+  2. `RestrictedBestResponseStep` and `BestResponseStep` (`Papers/arxiv_2511_13770/Convergence.lean:226-265`) require strict cost improvement $J_i(\mathbf{x}') < J_i(\mathbf{x})$ alongside best-response optimality, matching the accepted-update condition stated in Appendix A (`appendix.tex:190,197`) and Algorithm 1 (`main.tex:392`) rather than the unguarded inclusion $x_i^{(t+1)} \in \mathrm{BR}_i(\mathbf{x}^{(t)})$ in Definition 1, Equation (7) (`main.tex:163-165`), under which stationary repetitions would preclude finite-step termination.
+  3. The division-form Theorem 1 statements (`isSelfPrioritizing_of_lt_binLength_div_max_ceiling` and `isSelfPrioritizing_of_lt_binLength_div_max` in `Papers/arxiv_2511_13770/SelfPrioritization.lean:486-521`) include explicit $0 \le \kappa$ (the standing cooperativeness assumption from `main.tex:190`) and positive-denominator guards ($0 < \max_i W_i^{\mathrm{bin}}$ / $0 < \max_i W_i$) for real division, while the division-free formulations `isSelfPrioritizing_of_mul_lt_binLength_ceiling` and `isSelfPrioritizing_of_mul_lt_binLength_of_dwell_nat_mul` cover the zero-dwell case without positive-denominator hypotheses.
+
 ## Source & Attribution
 
 - **Title**: *Game-theoretic Regulated Decentralized Coordination for Airspace Sector Overload Mitigation*
@@ -45,7 +55,7 @@ The notes below record mathematical discrepancies identified during the Lean 4 f
 - **Source**: https://arxiv.org/abs/2511.13770 (`arXiv:2511.13770v1`); arXiv eess.SY (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Summary
 

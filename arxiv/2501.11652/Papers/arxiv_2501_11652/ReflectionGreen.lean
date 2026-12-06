@@ -46,15 +46,15 @@ regularity of `\overline{G}_m`.
 ## Source correspondence
 
 Formalized from `arXiv:2501.11652v2` (`Artigo-reflection-piecewise-periodico-v2.tex`),
-Section 5.1 (compiled lines 1139–1167: Proposition 5.3 `\label{formamim}`, Proposition 5.4
-`\label{caragbarra}`) and Remark 5.16's constant-forcing identity (lines 1547–1554).
+Section 5.1 (compiled lines 1139–1167: Proposition 5.3 and Proposition 5.4) and Remark 5.16's
+constant-forcing identity (lines 1547–1554).
 
 ## Formalization Notes
 
 None in the statements of Proposition 5.3 and Proposition 5.4.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -67,7 +67,7 @@ namespace Papers.arxiv_2501_11652
 `v'(t) + m * v(-t) = h(t)` a.e. on `[-T, T]`, `v(T) = v(-T)`, if `v` is absolutely continuous
 on `[-T, T]`, satisfies `HasDerivAt v (h t - m * v (-t)) t` a.e. on `[-T, T]`, and satisfies
 `v T = v (-T)`. -/
-def IsReflSolution (T m : ℝ) (h v : ℝ → ℝ) : Prop :=
+@[expose] def IsReflSolution (T m : ℝ) (h v : ℝ → ℝ) : Prop :=
   AbsolutelyContinuousOnInterval v (-T) T ∧
     (∀ᵐ t ∂volume.restrict (Icc (-T) T), HasDerivAt v (h t - m * v (-t)) t) ∧
     v T = v (-T)

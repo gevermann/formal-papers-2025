@@ -73,7 +73,7 @@ constraints of `arXiv:2510.12406v1` under standard Lean axioms.
   and precoding fronthaul usage across hybrid, centralized, and distributed schemes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_12406
 
@@ -87,11 +87,11 @@ noncomputable def channelVec {L : ℕ} (β : ℝ) (h : Fin L → ℂ) : Fin L �
   fun l ↦ (Real.sqrt β : ℂ) * h l
 
 theorem channelVec_def {L : ℕ} (β : ℝ) (h : Fin L → ℂ) :
-    channelVec β h = fun l ↦ (Real.sqrt β : ℂ) * h l := rfl
+    channelVec β h = fun l ↦ (Real.sqrt β : ℂ) * h l := by rfl
 
 @[simp, grind =]
 theorem channelVec_apply {L : ℕ} (β : ℝ) (h : Fin L → ℂ) (l : Fin L) :
-    channelVec β h l = (Real.sqrt β : ℂ) * h l := rfl
+    channelVec β h l = (Real.sqrt β : ℂ) * h l := by rfl
 
 @[simp, grind =]
 theorem channelVec_zero_left {L : ℕ} (h : Fin L → ℂ) :
@@ -117,7 +117,7 @@ def hermInner {L : ℕ} (u v : Fin L → ℂ) : ℂ :=
   ∑ l : Fin L, star (u l) * v l
 
 theorem hermInner_def {L : ℕ} (u v : Fin L → ℂ) :
-    hermInner u v = ∑ l : Fin L, star (u l) * v l := rfl
+    hermInner u v = ∑ l : Fin L, star (u l) * v l := by rfl
 
 @[simp, grind =]
 theorem hermInner_zero_left {L : ℕ} (v : Fin L → ℂ) :
@@ -172,7 +172,7 @@ noncomputable def vecNormSq {L : ℕ} (u : Fin L → ℂ) : ℝ :=
   ∑ l : Fin L, ‖u l‖ ^ 2
 
 theorem vecNormSq_def {L : ℕ} (u : Fin L → ℂ) :
-    vecNormSq u = ∑ l : Fin L, ‖u l‖ ^ 2 := rfl
+    vecNormSq u = ∑ l : Fin L, ‖u l‖ ^ 2 := by rfl
 
 @[simp, grind =]
 theorem vecNormSq_zero {L : ℕ} :
@@ -221,14 +221,14 @@ noncomputable def mmseVar (τu ρu β : ℝ) : ℝ :=
   (τu * ρu * β ^ 2) / (τu * ρu * β + 1)
 
 theorem mmseVar_def (τu ρu β : ℝ) :
-    mmseVar τu ρu β = (τu * ρu * β ^ 2) / (τu * ρu * β + 1) := rfl
+    mmseVar τu ρu β = (τu * ρu * β ^ 2) / (τu * ρu * β + 1) := by rfl
 
 /-- Uplink MMSE channel estimation error variance $\beta_{mk} - \gamma_{mk}$. -/
 noncomputable def mmseErrorVar (τu ρu β : ℝ) : ℝ :=
   β - mmseVar τu ρu β
 
 theorem mmseErrorVar_def (τu ρu β : ℝ) :
-    mmseErrorVar τu ρu β = β - mmseVar τu ρu β := rfl
+    mmseErrorVar τu ρu β = β - mmseVar τu ρu β := by rfl
 
 @[simp, grind =]
 theorem mmseVar_zero_right (τu ρu : ℝ) :
@@ -325,7 +325,7 @@ theorem transmittedSignal_def {M K L : ℕ} (Kc Kd : Finset (Fin K))
     transmittedSignal Kc Kd ηc ηd wc wd x m =
       fun l ↦
         (∑ k ∈ Kc, (Real.sqrt (ηc m k) : ℂ) * wc m k l * x k) +
-        (∑ k ∈ Kd, (Real.sqrt (ηd m k) : ℂ) * wd m k l * x k) := rfl
+        (∑ k ∈ Kd, (Real.sqrt (ηd m k) : ℂ) * wd m k l * x k) := by rfl
 
 @[simp, grind =]
 theorem transmittedSignal_apply {M K L : ℕ} (Kc Kd : Finset (Fin K))
@@ -333,7 +333,7 @@ theorem transmittedSignal_apply {M K L : ℕ} (Kc Kd : Finset (Fin K))
     (x : Fin K → ℂ) (m : Fin M) (l : Fin L) :
     transmittedSignal Kc Kd ηc ηd wc wd x m l =
       (∑ k ∈ Kc, (Real.sqrt (ηc m k) : ℂ) * wc m k l * x k) +
-      (∑ k ∈ Kd, (Real.sqrt (ηd m k) : ℂ) * wd m k l * x k) := rfl
+      (∑ k ∈ Kd, (Real.sqrt (ηd m k) : ℂ) * wd m k l * x k) := by rfl
 
 /-- Specialization of `transmittedSignal` under the centralized power allocation convention
 $\eta_{mk}^{\mathrm{c}} = \eta_k^{\mathrm{c}}$ for all $m \in \mathcal{M}$ and
@@ -347,14 +347,14 @@ theorem transmittedSignalCentralized_def {M K L : ℕ} (Kc Kd : Finset (Fin K))
     (ηc : Fin K → ℝ) (ηd : Fin M → Fin K → ℝ) (wc wd : Fin M → Fin K → Fin L → ℂ)
     (x : Fin K → ℂ) (m : Fin M) :
     transmittedSignalCentralized Kc Kd ηc ηd wc wd x m =
-      transmittedSignal Kc Kd (fun _ k ↦ ηc k) ηd wc wd x m := rfl
+      transmittedSignal Kc Kd (fun _ k ↦ ηc k) ηd wc wd x m := by rfl
 
 @[simp, grind =]
 theorem transmittedSignalCentralized_eq_transmittedSignal {M K L : ℕ} (Kc Kd : Finset (Fin K))
     (ηc : Fin K → ℝ) (ηd : Fin M → Fin K → ℝ) (wc wd : Fin M → Fin K → Fin L → ℂ)
     (x : Fin K → ℂ) (m : Fin M) :
     transmittedSignalCentralized Kc Kd ηc ηd wc wd x m =
-      transmittedSignal Kc Kd (fun _ k ↦ ηc k) ηd wc wd x m := rfl
+      transmittedSignal Kc Kd (fun _ k ↦ ηc k) ηd wc wd x m := by rfl
 
 /-- Physical downlink signal $r_k = \sum_{m \in \mathcal{M}} \mathbf{g}_{mk}^H \mathbf{s}_m + n_k$
 received by user $k$. -/
@@ -367,7 +367,7 @@ theorem receivedSignal_def {M K L : ℕ} (Kc Kd : Finset (Fin K))
     (g : Fin M → Fin K → Fin L → ℂ) (ηc ηd : Fin M → Fin K → ℝ)
     (wc wd : Fin M → Fin K → Fin L → ℂ) (x n : Fin K → ℂ) (k : Fin K) :
     receivedSignal Kc Kd g ηc ηd wc wd x n k =
-      (∑ m : Fin M, hermInner (g m k) (transmittedSignal Kc Kd ηc ηd wc wd x m)) + n k := rfl
+      (∑ m : Fin M, hermInner (g m k) (transmittedSignal Kc Kd ηc ηd wc wd x m)) + n k := by rfl
 
 /-- Desired downlink signal component
 $\sum_{m \in \mathcal{M}} \sqrt{\eta_{mk}^{\mathrm{s}}} \mathbf{g}_{mk}^H
@@ -379,7 +379,7 @@ noncomputable def desiredSignalTerm {M K L : ℕ} (g : Fin M → Fin K → Fin L
 theorem desiredSignalTerm_def {M K L : ℕ} (g : Fin M → Fin K → Fin L → ℂ)
     (η : Fin M → Fin K → ℝ) (w : Fin M → Fin K → Fin L → ℂ) (x : Fin K → ℂ) (k : Fin K) :
     desiredSignalTerm g η w x k =
-      ∑ m : Fin M, (Real.sqrt (η m k) : ℂ) * hermInner (g m k) (w m k) * x k := rfl
+      ∑ m : Fin M, (Real.sqrt (η m k) : ℂ) * hermInner (g m k) (w m k) * x k := by rfl
 
 /-- Inter-user interference component from centralized-group users $k' \in \mathcal{K}_{\mathrm{c}}$
 with $k' \neq k$. -/
@@ -394,7 +394,7 @@ theorem centralizedInterferenceTerm_def {M K L : ℕ} (Kc : Finset (Fin K))
     (wc : Fin M → Fin K → Fin L → ℂ) (x : Fin K → ℂ) (k : Fin K) :
     centralizedInterferenceTerm Kc g ηc wc x k =
       ∑ m : Fin M, ∑ k' ∈ Kc.erase k,
-        (Real.sqrt (ηc m k') : ℂ) * hermInner (g m k) (wc m k') * x k' := rfl
+        (Real.sqrt (ηc m k') : ℂ) * hermInner (g m k) (wc m k') * x k' := by rfl
 
 /-- Inter-user interference component from distributed-group users $k' \in \mathcal{K}_{\mathrm{d}}$
 with $k' \neq k$. -/
@@ -409,7 +409,7 @@ theorem distributedInterferenceTerm_def {M K L : ℕ} (Kd : Finset (Fin K))
     (wd : Fin M → Fin K → Fin L → ℂ) (x : Fin K → ℂ) (k : Fin K) :
     distributedInterferenceTerm Kd g ηd wd x k =
       ∑ m : Fin M, ∑ k' ∈ Kd.erase k,
-        (Real.sqrt (ηd m k') : ℂ) * hermInner (g m k) (wd m k') * x k' := rfl
+        (Real.sqrt (ηd m k') : ℂ) * hermInner (g m k) (wd m k') * x k' := by rfl
 
 /-- Decomposed downlink received signal $r_k^{\mathrm{c}}$ for a centralized-group user
 $k \in \mathcal{K}_{\mathrm{c}}$. -/
@@ -426,7 +426,7 @@ theorem receivedSignalCentralizedDecomp_def {M K L : ℕ} (Kc Kd : Finset (Fin K
     receivedSignalCentralizedDecomp Kc Kd g ηc ηd wc wd x n k =
       desiredSignalTerm g ηc wc x k +
         centralizedInterferenceTerm Kc g ηc wc x k +
-        distributedInterferenceTerm Kd g ηd wd x k + n k := rfl
+        distributedInterferenceTerm Kd g ηd wd x k + n k := by rfl
 
 /-- Decomposed downlink received signal $r_k^{\mathrm{d}}$ for a distributed-group user
 $k \in \mathcal{K}_{\mathrm{d}}$. -/
@@ -443,7 +443,7 @@ theorem receivedSignalDistributedDecomp_def {M K L : ℕ} (Kc Kd : Finset (Fin K
     receivedSignalDistributedDecomp Kc Kd g ηc ηd wc wd x n k =
       desiredSignalTerm g ηd wd x k +
         centralizedInterferenceTerm Kc g ηc wc x k +
-        distributedInterferenceTerm Kd g ηd wd x k + n k := rfl
+        distributedInterferenceTerm Kd g ηd wd x k + n k := by rfl
 
 private theorem hermInner_transmittedSignal_eq {M K L : ℕ} (Kc Kd : Finset (Fin K))
     (g : Fin M → Fin K → Fin L → ℂ) (ηc ηd : Fin M → Fin K → ℝ)
@@ -454,7 +454,7 @@ private theorem hermInner_transmittedSignal_eq {M K L : ℕ} (Kc Kd : Finset (Fi
   have hSplit :
       transmittedSignal Kc Kd ηc ηd wc wd x m =
         (fun l ↦ ∑ k' ∈ Kc, (Real.sqrt (ηc m k') : ℂ) * wc m k' l * x k') +
-        (fun l ↦ ∑ k' ∈ Kd, (Real.sqrt (ηd m k') : ℂ) * wd m k' l * x k') := rfl
+        (fun l ↦ ∑ k' ∈ Kd, (Real.sqrt (ηd m k') : ℂ) * wd m k' l * x k') := by rfl
   rw [hSplit, hermInner_add_right, hermInner_sum_right, hermInner_sum_right]
   congr 1
   · refine sum_congr rfl fun k' _ ↦ ?_
@@ -543,12 +543,12 @@ def collectiveChannelMatrix {M L : ℕ} {I : Type*}
 
 theorem collectiveChannelMatrix_def {M L : ℕ} {I : Type*}
     (Gc : Fin M → Matrix (Fin L) I ℂ) :
-    collectiveChannelMatrix Gc = fun p i ↦ Gc p.1 p.2 i := rfl
+    collectiveChannelMatrix Gc = fun p i ↦ Gc p.1 p.2 i := by rfl
 
 @[simp, grind =]
 theorem collectiveChannelMatrix_apply {M L : ℕ} {I : Type*}
     (Gc : Fin M → Matrix (Fin L) I ℂ) (p : Fin M × Fin L) (i : I) :
-    collectiveChannelMatrix Gc p i = Gc p.1 p.2 i := rfl
+    collectiveChannelMatrix Gc p i = Gc p.1 p.2 i := by rfl
 
 /-- AP antenna selection matrix $\mathbf{E}_m \in \mathbb{C}^{L \times (M \times L)}$ that extracts
 the $L$ rows corresponding to AP $m$ from an $(M \times L)$-row collective matrix. -/
@@ -557,11 +557,11 @@ def apSelectionMatrix {M L : ℕ} (m : Fin M) : Matrix (Fin L) (Fin M × Fin L) 
 
 theorem apSelectionMatrix_def {M L : ℕ} (m : Fin M) :
     apSelectionMatrix m =
-      fun (l : Fin L) (p : Fin M × Fin L) ↦ if p.1 = m ∧ p.2 = l then 1 else 0 := rfl
+      fun (l : Fin L) (p : Fin M × Fin L) ↦ if p.1 = m ∧ p.2 = l then 1 else 0 := by rfl
 
 @[simp, grind =]
 theorem apSelectionMatrix_apply {M L : ℕ} (m : Fin M) (l : Fin L) (p : Fin M × Fin L) :
-    apSelectionMatrix m l p = if p.1 = m ∧ p.2 = l then 1 else 0 := rfl
+    apSelectionMatrix m l p = if p.1 = m ∧ p.2 = l then 1 else 0 := by rfl
 
 /-- Standard basis column vector $\mathbf{e}_i$ (or $\boldsymbol{\pi}_j$) with $1$ at index $i$
 and $0$ elsewhere. -/
@@ -569,7 +569,7 @@ def basisCol {I : Type*} [DecidableEq I] (i : I) : I → ℂ :=
   Pi.single i 1
 
 theorem basisCol_def {I : Type*} [DecidableEq I] (i : I) :
-    basisCol i = Pi.single i 1 := rfl
+    basisCol i = Pi.single i 1 := by rfl
 
 @[simp, grind =]
 theorem basisCol_apply {I : Type*} [DecidableEq I] (i i' : I) :
@@ -684,7 +684,7 @@ theorem centralizedZFMatrix_def {M L : ℕ} {I : Type*} [Fintype I] [DecidableEq
     (Gc : Fin M → Matrix (Fin L) I ℂ) (m : Fin M) :
     centralizedZFMatrix Gc m =
       apSelectionMatrix m * collectiveChannelMatrix Gc *
-        ((collectiveChannelMatrix Gc)ᴴ * collectiveChannelMatrix Gc)⁻¹ := rfl
+        ((collectiveChannelMatrix Gc)ᴴ * collectiveChannelMatrix Gc)⁻¹ := by rfl
 
 theorem centralizedZFMatrix_eq_Gc_mul_inv {M L : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
     (Gc : Fin M → Matrix (Fin L) I ℂ) (m : Fin M) :
@@ -702,7 +702,7 @@ noncomputable def centralizedZFVec {M L : ℕ} {I : Type*} [Fintype I] [Decidabl
 
 theorem centralizedZFVec_def {M L : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
     (Gc : Fin M → Matrix (Fin L) I ℂ) (m : Fin M) (i : I) :
-    centralizedZFVec Gc m i = (centralizedZFMatrix Gc m).mulVec (basisCol i) := rfl
+    centralizedZFVec Gc m i = (centralizedZFMatrix Gc m).mulVec (basisCol i) := by rfl
 
 @[simp, grind =]
 theorem centralizedZFVec_apply {M L : ℕ} {I : Type*} [Fintype I] [DecidableEq I]
@@ -766,7 +766,7 @@ noncomputable def localZFRawMatrix {L : ℕ} {J : Type*} [Fintype J] [DecidableE
 
 theorem localZFRawMatrix_def {L : ℕ} {J : Type*} [Fintype J] [DecidableEq J]
     (Gmd : Matrix (Fin L) J ℂ) :
-    localZFRawMatrix Gmd = Gmd * (Gmdᴴ * Gmd)⁻¹ := rfl
+    localZFRawMatrix Gmd = Gmd * (Gmdᴴ * Gmd)⁻¹ := by rfl
 
 /-- Unnormalized local zero-forcing column vector
 $\widehat{\mathbf{G}}_m^{\mathrm{d}}
@@ -778,7 +778,7 @@ noncomputable def localZFRawVec {L : ℕ} {J : Type*} [Fintype J] [DecidableEq J
 
 theorem localZFRawVec_def {L : ℕ} {J : Type*} [Fintype J] [DecidableEq J]
     (Gmd : Matrix (Fin L) J ℂ) (j : J) :
-    localZFRawVec Gmd j = (localZFRawMatrix Gmd).mulVec (basisCol j) := rfl
+    localZFRawVec Gmd j = (localZFRawMatrix Gmd).mulVec (basisCol j) := by rfl
 
 @[simp, grind =]
 theorem localZFRawVec_apply {L : ℕ} {J : Type*} [Fintype J] [DecidableEq J]
@@ -801,13 +801,13 @@ noncomputable def localZFVec {L : ℕ} {J : Type*} [Fintype J] [DecidableEq J]
 theorem localZFVec_def {L : ℕ} {J : Type*} [Fintype J] [DecidableEq J]
     (Gmd : Matrix (Fin L) J ℂ) (normSqExp : J → ℝ) (j : J) :
     localZFVec Gmd normSqExp j =
-      fun l ↦ localZFRawVec Gmd j l / (Real.sqrt (normSqExp j) : ℂ) := rfl
+      fun l ↦ localZFRawVec Gmd j l / (Real.sqrt (normSqExp j) : ℂ) := by rfl
 
 @[simp, grind =]
 theorem localZFVec_apply {L : ℕ} {J : Type*} [Fintype J] [DecidableEq J]
     (Gmd : Matrix (Fin L) J ℂ) (normSqExp : J → ℝ) (j : J) (l : Fin L) :
     localZFVec Gmd normSqExp j l =
-      localZFRawVec Gmd j l / (Real.sqrt (normSqExp j) : ℂ) := rfl
+      localZFRawVec Gmd j l / (Real.sqrt (normSqExp j) : ℂ) := by rfl
 
 /-- When the local Gram matrix $(\widehat{\mathbf{G}}_m^{\mathrm{d}})^H
 \widehat{\mathbf{G}}_m^{\mathrm{d}}$ is invertible, the unnormalized local ZF matrix is a right
@@ -893,7 +893,7 @@ theorem sinrCentralizedDenom_def {M K : ℕ} (Kc Kd : Finset (Fin K))
     (β γ μ ηd : Fin M → Fin K → ℝ) (ηc : Fin K → ℝ) (k : Fin K) :
     sinrCentralizedDenom Kc Kd β γ μ ηd ηc k =
       (∑ t ∈ Kc, ηc t * ∑ m : Fin M, μ m t * (β m k - γ m k)) +
-        (∑ t ∈ Kd, ∑ m : Fin M, ηd m t * β m k) + 1 := rfl
+        (∑ t ∈ Kd, ∑ m : Fin M, ηd m t * β m k) + 1 := by rfl
 
 /-- Closed-form effective downlink SINR $\mathrm{SINR}_k^{\mathrm{c}}$ for a centralized-group user
 $k \in \mathcal{K}_{\mathrm{c}}$. -/
@@ -904,7 +904,7 @@ noncomputable def sinrCentralized {M K : ℕ} (Kc Kd : Finset (Fin K))
 theorem sinrCentralized_def {M K : ℕ} (Kc Kd : Finset (Fin K))
     (β γ μ ηd : Fin M → Fin K → ℝ) (ηc : Fin K → ℝ) (k : Fin K) :
     sinrCentralized Kc Kd β γ μ ηd ηc k =
-      ηc k / sinrCentralizedDenom Kc Kd β γ μ ηd ηc k := rfl
+      ηc k / sinrCentralizedDenom Kc Kd β γ μ ηd ηc k := by rfl
 
 /-- Numerator $(L - K_{\mathrm{d}})(\sum_{m \in \mathcal{M}}
 \sqrt{\eta_{mk}^{\mathrm{d}} \gamma_{mk}})^2$ of the closed-form SINR for a distributed-group user
@@ -916,7 +916,7 @@ noncomputable def sinrDistributedNum {M K : ℕ}
 theorem sinrDistributedNum_def {M K : ℕ}
     (L KdCard : ℕ) (γ ηd : Fin M → Fin K → ℝ) (k : Fin K) :
     sinrDistributedNum L KdCard γ ηd k =
-      ((L : ℝ) - (KdCard : ℝ)) * (∑ m : Fin M, Real.sqrt (ηd m k * γ m k)) ^ 2 := rfl
+      ((L : ℝ) - (KdCard : ℝ)) * (∑ m : Fin M, Real.sqrt (ηd m k * γ m k)) ^ 2 := by rfl
 
 /-- Denominator of the closed-form SINR for a distributed-group user
 $k \in \mathcal{K}_{\mathrm{d}}$:
@@ -933,7 +933,7 @@ theorem sinrDistributedDenom_def {M K : ℕ} (Kc Kd : Finset (Fin K))
     (β γ μ ηd : Fin M → Fin K → ℝ) (ηc : Fin K → ℝ) (k : Fin K) :
     sinrDistributedDenom Kc Kd β γ μ ηd ηc k =
       (∑ t ∈ Kc, ηc t * ∑ m : Fin M, μ m t * β m k) +
-        (∑ t ∈ Kd, ∑ m : Fin M, ηd m t * (β m k - γ m k)) + 1 := rfl
+        (∑ t ∈ Kd, ∑ m : Fin M, ηd m t * (β m k - γ m k)) + 1 := by rfl
 
 /-- Closed-form effective downlink SINR $\mathrm{SINR}_k^{\mathrm{d}}$ for a distributed-group user
 $k \in \mathcal{K}_{\mathrm{d}}$. -/
@@ -944,7 +944,7 @@ noncomputable def sinrDistributed {M K : ℕ} (L : ℕ) (Kc Kd : Finset (Fin K))
 theorem sinrDistributed_def {M K : ℕ} (L : ℕ) (Kc Kd : Finset (Fin K))
     (β γ μ ηd : Fin M → Fin K → ℝ) (ηc : Fin K → ℝ) (k : Fin K) :
     sinrDistributed L Kc Kd β γ μ ηd ηc k =
-      sinrDistributedNum L Kd.card γ ηd k / sinrDistributedDenom Kc Kd β γ μ ηd ηc k := rfl
+      sinrDistributedNum L Kd.card γ ηd k / sinrDistributedDenom Kc Kd β γ μ ηd ηc k := by rfl
 
 theorem sinrCentralizedDenom_ge_one {M K : ℕ} (Kc Kd : Finset (Fin K))
     {β γ μ ηd : Fin M → Fin K → ℝ} {ηc : Fin K → ℝ} {k : Fin K}
@@ -1023,7 +1023,7 @@ noncomputable def spectralEfficiency (τu τ sinr : ℝ) : ℝ :=
   (1 - τu / τ) * Real.logb 2 (1 + sinr)
 
 theorem spectralEfficiency_def (τu τ sinr : ℝ) :
-    spectralEfficiency τu τ sinr = (1 - τu / τ) * Real.logb 2 (1 + sinr) := rfl
+    spectralEfficiency τu τ sinr = (1 - τu / τ) * Real.logb 2 (1 + sinr) := by rfl
 
 @[simp, grind =]
 theorem spectralEfficiency_zero_sinr (τu τ : ℝ) :
@@ -1039,7 +1039,7 @@ noncomputable def seCentralized {M K : ℕ} (τu τ : ℝ) (Kc Kd : Finset (Fin 
 theorem seCentralized_def {M K : ℕ} (τu τ : ℝ) (Kc Kd : Finset (Fin K))
     (β γ μ ηd : Fin M → Fin K → ℝ) (ηc : Fin K → ℝ) (k : Fin K) :
     seCentralized τu τ Kc Kd β γ μ ηd ηc k =
-      spectralEfficiency τu τ (sinrCentralized Kc Kd β γ μ ηd ηc k) := rfl
+      spectralEfficiency τu τ (sinrCentralized Kc Kd β γ μ ηd ηc k) := by rfl
 
 /-- Achievable downlink spectral efficiency $\mathrm{SE}_k^{\mathrm{d}}$ for a distributed-group
 user $k \in \mathcal{K}_{\mathrm{d}}$. -/
@@ -1050,7 +1050,7 @@ noncomputable def seDistributed {M K : ℕ} (τu τ : ℝ) (L : ℕ) (Kc Kd : Fi
 theorem seDistributed_def {M K : ℕ} (τu τ : ℝ) (L : ℕ) (Kc Kd : Finset (Fin K))
     (β γ μ ηd : Fin M → Fin K → ℝ) (ηc : Fin K → ℝ) (k : Fin K) :
     seDistributed τu τ L Kc Kd β γ μ ηd ηc k =
-      spectralEfficiency τu τ (sinrDistributed L Kc Kd β γ μ ηd ηc k) := rfl
+      spectralEfficiency τu τ (sinrDistributed L Kc Kd β γ μ ηd ηc k) := by rfl
 
 /-- Total downlink sum spectral efficiency
 $\sum_{k \in \mathcal{K}_{\mathrm{c}}} \mathrm{SE}_k^{\mathrm{c}} +
@@ -1064,7 +1064,7 @@ theorem sumSpectralEfficiency_def {M K : ℕ} (τu τ : ℝ) (L : ℕ) (Kc Kd : 
     (β γ μ ηd : Fin M → Fin K → ℝ) (ηc : Fin K → ℝ) :
     sumSpectralEfficiency τu τ L Kc Kd β γ μ ηd ηc =
       (∑ k ∈ Kc, seCentralized τu τ Kc Kd β γ μ ηd ηc k) +
-        (∑ k ∈ Kd, seDistributed τu τ L Kc Kd β γ μ ηd ηc k) := rfl
+        (∑ k ∈ Kd, seDistributed τu τ L Kc Kd β γ μ ηd ηc k) := by rfl
 
 theorem spectralEfficiency_nonneg {τu τ sinr : ℝ}
     (hτuτ : τu ≤ τ) (hτ : 0 < τ) (hSinr : 0 ≤ sinr) :
@@ -1120,7 +1120,7 @@ noncomputable def alpha1 (Morder Nsubcarrier Nofdm eCPReff delayData : ℝ) : �
 
 theorem alpha1_def (Morder Nsubcarrier Nofdm eCPReff delayData : ℝ) :
     alpha1 Morder Nsubcarrier Nofdm eCPReff delayData =
-      (Real.logb 2 Morder * Nsubcarrier * Nofdm) / (eCPReff * delayData) := rfl
+      (Real.logb 2 Morder * Nsubcarrier * Nofdm) / (eCPReff * delayData) := by rfl
 
 /-- Per-centralized-user eCPRI precoding weight fronthaul rate coefficient
 $\alpha_2 = \frac{2 L N_{\mathrm{bits}} N_{\mathrm{Gran}}}
@@ -1130,7 +1130,7 @@ noncomputable def alpha2 (L Nbits Ngran eCPReff delayPr : ℝ) : ℝ :=
 
 theorem alpha2_def (L Nbits Ngran eCPReff delayPr : ℝ) :
     alpha2 L Nbits Ngran eCPReff delayPr =
-      (2 * L * Nbits * Ngran) / (eCPReff * delayPr) := rfl
+      (2 * L * Nbits * Ngran) / (eCPReff * delayPr) := by rfl
 
 theorem alpha1_pos {Morder Nsubcarrier Nofdm eCPReff delayData : ℝ}
     (hM : 1 < Morder) (hSub : 0 < Nsubcarrier) (hOfdm : 0 < Nofdm)
@@ -1154,7 +1154,7 @@ def fhData (Kc Kd : ℕ) (α1 : ℝ) : ℝ :=
   ((Kc : ℝ) + (Kd : ℝ)) * α1
 
 theorem fhData_def (Kc Kd : ℕ) (α1 : ℝ) :
-    fhData Kc Kd α1 = ((Kc : ℝ) + (Kd : ℝ)) * α1 := rfl
+    fhData Kc Kd α1 = ((Kc : ℝ) + (Kd : ℝ)) * α1 := by rfl
 
 /-- Per-AP fronthaul rate $\mathrm{FH}_{m,\mathrm{pr}} = K_{\mathrm{c}}\alpha_2$ required to
 transmit centralized precoding vectors from BBH to BBL. -/
@@ -1162,7 +1162,7 @@ def fhPrecoding (Kc : ℕ) (α2 : ℝ) : ℝ :=
   (Kc : ℝ) * α2
 
 theorem fhPrecoding_def (Kc : ℕ) (α2 : ℝ) :
-    fhPrecoding Kc α2 = (Kc : ℝ) * α2 := rfl
+    fhPrecoding Kc α2 = (Kc : ℝ) * α2 := by rfl
 
 /-- Total per-AP fronthaul consumption
 $\mathrm{FH}_{m,\mathrm{data}} + \mathrm{FH}_{m,\mathrm{pr}}$. -/
@@ -1170,7 +1170,7 @@ def fhTotal (Kc Kd : ℕ) (α1 α2 : ℝ) : ℝ :=
   fhData Kc Kd α1 + fhPrecoding Kc α2
 
 theorem fhTotal_def (Kc Kd : ℕ) (α1 α2 : ℝ) :
-    fhTotal Kc Kd α1 α2 = fhData Kc Kd α1 + fhPrecoding Kc α2 := rfl
+    fhTotal Kc Kd α1 α2 = fhData Kc Kd α1 + fhPrecoding Kc α2 := by rfl
 
 /-- Per-AP fronthaul capacity constraint
 $K_{\mathrm{c}}\alpha_2 + (K_{\mathrm{c}} + K_{\mathrm{d}})\alpha_1 \le \mathrm{FH}_{\max}$. -/
@@ -1179,7 +1179,7 @@ def fronthaulConstraint (Kc Kd : ℕ) (α1 α2 FHmax : ℝ) : Prop :=
 
 theorem fronthaulConstraint_def (Kc Kd : ℕ) (α1 α2 FHmax : ℝ) :
     fronthaulConstraint Kc Kd α1 α2 FHmax ↔
-      (Kc : ℝ) * α2 + ((Kc : ℝ) + (Kd : ℝ)) * α1 ≤ FHmax := Iff.rfl
+      (Kc : ℝ) * α2 + ((Kc : ℝ) + (Kd : ℝ)) * α1 ≤ FHmax := by rfl
 
 /-- Equivalence between the decomposed per-AP fronthaul constraint
 $\mathrm{FH}_{m,\mathrm{data}} + \mathrm{FH}_{m,\mathrm{pr}} \le \mathrm{FH}_{\max}$ and the
@@ -1207,7 +1207,7 @@ theorem fhTotal_nonneg (Kc Kd : ℕ) {α1 α2 : ℝ} (hα1 : 0 ≤ α1) (hα2 : 
 /-- Under the fully centralized baseline ($K_{\mathrm{c}} = K, K_{\mathrm{d}} = 0$), the precoding
 fronthaul usage is $K\alpha_2$. -/
 theorem fhPrecoding_centralized (K : ℕ) (α2 : ℝ) :
-    fhPrecoding K α2 = (K : ℝ) * α2 := rfl
+    fhPrecoding K α2 = (K : ℝ) * α2 := by rfl
 
 /-- Under the fully distributed baseline ($K_{\mathrm{c}} = 0, K_{\mathrm{d}} = K$), the precoding
 fronthaul usage between BBH and BBL is zero. -/
@@ -1234,7 +1234,7 @@ def centralizedComplexityOps (M L Kc : ℕ) : ℕ :=
   M * L * Kc ^ 2 + Kc ^ 3
 
 theorem centralizedComplexityOps_def (M L Kc : ℕ) :
-    centralizedComplexityOps M L Kc = M * L * Kc ^ 2 + Kc ^ 3 := rfl
+    centralizedComplexityOps M L Kc = M * L * Kc ^ 2 + Kc ^ 3 := by rfl
 
 /-- Leading-order per-AP arithmetic operation count $L K_{\mathrm{d}}^2 + K_{\mathrm{d}}^3$ for
 local ZF precoding of $K_{\mathrm{d}}$ users at an AP with $L$ antennas. -/
@@ -1242,7 +1242,7 @@ def distributedComplexityOps (L Kd : ℕ) : ℕ :=
   L * Kd ^ 2 + Kd ^ 3
 
 theorem distributedComplexityOps_def (L Kd : ℕ) :
-    distributedComplexityOps L Kd = L * Kd ^ 2 + Kd ^ 3 := rfl
+    distributedComplexityOps L Kd = L * Kd ^ 2 + Kd ^ 3 := by rfl
 
 /-- Combined leading-order arithmetic operation count
 $(M L K_{\mathrm{c}}^2 + K_{\mathrm{c}}^3) + (L K_{\mathrm{d}}^2 + K_{\mathrm{d}}^3)$ for the
@@ -1252,7 +1252,7 @@ def hybridComplexityOps (M L Kc Kd : ℕ) : ℕ :=
 
 theorem hybridComplexityOps_def (M L Kc Kd : ℕ) :
     hybridComplexityOps M L Kc Kd =
-      centralizedComplexityOps M L Kc + distributedComplexityOps L Kd := rfl
+      centralizedComplexityOps M L Kc + distributedComplexityOps L Kd := by rfl
 
 @[simp, grind =]
 theorem hybridComplexityOps_zero_right (M L K : ℕ) :
@@ -1272,5 +1272,15 @@ theorem distributedComplexityOps_le_centralizedComplexityOps {M : ℕ} (hM : 1 �
       _ ≤ M * (L * K ^ 2) := Nat.mul_le_mul_right (L * K ^ 2) hM
       _ = M * L * K ^ 2 := (Nat.mul_assoc M L (K ^ 2)).symm
   exact Nat.add_le_add_right hMul (K ^ 3)
+
+attribute [nolint defsWithUnderscore]
+  channelVec hermInner vecNormSq mmseVar mmseErrorVar transmittedSignal
+  transmittedSignalCentralized receivedSignal desiredSignalTerm centralizedInterferenceTerm
+  distributedInterferenceTerm receivedSignalCentralizedDecomp receivedSignalDistributedDecomp
+  collectiveChannelMatrix apSelectionMatrix basisCol centralizedZFMatrix centralizedZFVec
+  localZFRawMatrix localZFRawVec localZFVec sinrCentralizedDenom sinrCentralized
+  sinrDistributedNum sinrDistributedDenom sinrDistributed spectralEfficiency seCentralized
+  seDistributed sumSpectralEfficiency alpha1 alpha2 fhData fhPrecoding fhTotal fronthaulConstraint
+  centralizedComplexityOps distributedComplexityOps hybridComplexityOps
 
 end Papers.arxiv_2510_12406

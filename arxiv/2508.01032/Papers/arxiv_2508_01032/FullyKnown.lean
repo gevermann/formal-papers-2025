@@ -40,7 +40,7 @@ and quantile optimality (`stochOptLower`, `stochOptUpper`, `isMin_stochWindowCos
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
 
@@ -51,8 +51,8 @@ namespace Papers.arxiv_2508_01032
 section ExpectedMetrics
 
 /-- Expected earliness `H_ℓ(τ, ℓ) = E_P[(ℓ - τ)⁺]` at lower window bound `ℓ`. -/
-noncomputable def stochEarliness {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (τ : Ω → ℝ)
-    (l : ℝ) : ℝ :=
+@[expose] noncomputable def stochEarliness {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (τ : Ω → ℝ) (l : ℝ) : ℝ :=
   ∫ ω, earliness (τ ω) l ∂P
 
 /-- Definitional unfolding of `stochEarliness`. -/
@@ -65,8 +65,8 @@ lemma stochEarliness_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (τ 
   integral_nonneg fun ω ↦ earliness_nonneg (τ ω) l
 
 /-- Expected tardiness `H_u(τ, u) = E_P[(τ - u)⁺]` at upper window bound `u`. -/
-noncomputable def stochTardiness {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (τ : Ω → ℝ)
-    (u : ℝ) : ℝ :=
+@[expose] noncomputable def stochTardiness {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (τ : Ω → ℝ) (u : ℝ) : ℝ :=
   ∫ ω, tardiness (τ ω) u ∂P
 
 /-- Definitional unfolding of `stochTardiness`. -/
@@ -79,8 +79,8 @@ lemma stochTardiness_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (τ 
   integral_nonneg fun ω ↦ tardiness_nonneg (τ ω) u
 
 /-- Expected service time window cost `H(P, τ, w, ℓ, u)` under a known distribution `P`. -/
-noncomputable def stochWindowCost {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (τ : Ω → ℝ)
-    (w : TimeWindowWeights) (l u : ℝ) : ℝ :=
+@[expose] noncomputable def stochWindowCost {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (τ : Ω → ℝ) (w : TimeWindowWeights) (l u : ℝ) : ℝ :=
   windowCost w.aW w.aL w.aU (stochEarliness P τ) (stochTardiness P τ) l u
 
 /-- Definitional unfolding of `stochWindowCost`. -/
@@ -458,7 +458,7 @@ theorem hasDerivAt_stochWindowCost_right {Ω : Type*} [MeasurableSpace Ω] (P : 
   exact (h1.add_const _).fun_add ((hasDerivAt_stochTardiness hτ u).const_mul w.aU)
 
 /-- Diagonal Hessian matrix `diag(a_ℓ * f_ℓ, a_u * f_u)` of `stochWindowCost` (Appendix A). -/
-def stochWindowHessian (w : TimeWindowWeights) (fL fU : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def stochWindowHessian (w : TimeWindowWeights) (fL fU : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then (if i = 0 then w.aL * fL else w.aU * fU) else 0
 
 /-- Definitional unfolding of `stochWindowHessian`. -/
@@ -474,7 +474,7 @@ lemma stochWindowHessian_def (w : TimeWindowWeights) (fL fU : ℝ) : stochWindow
 theorem stochWindowHessian_eq_diagonal (w : TimeWindowWeights) (fL fU : ℝ) :
     stochWindowHessian w fL fU =
       Matrix.diagonal (fun i : Fin 2 ↦ if i = 0 then w.aL * fL else w.aU * fU) := by
-  ext i j; by_cases h : i = j <;> simp [h]
+  ext i j; rw [stochWindowHessian_apply w]; by_cases h : i = j <;> simp [h]
 
 /-- `stochWindowHessian w fL fU` is positive semidefinite when `0 ≤ fL` and `0 ≤ fU`. -/
 theorem posSemidef_stochWindowHessian (w : TimeWindowWeights) {fL fU : ℝ}
@@ -522,7 +522,7 @@ end Proposition1
 section Proposition2
 
 /-- Optimal lower time window bound `ℓ̄ = upperQuantile ν (a_w / a_ℓ)`. -/
-noncomputable def stochOptLower (ν : Measure ℝ) (w : TimeWindowWeights) : ℝ :=
+@[expose] noncomputable def stochOptLower (ν : Measure ℝ) (w : TimeWindowWeights) : ℝ :=
   ν.upperQuantile (w.aW / w.aL)
 
 /-- Definitional unfolding of `stochOptLower`. -/
@@ -530,7 +530,7 @@ lemma stochOptLower_def (ν : Measure ℝ) (w : TimeWindowWeights) :
     stochOptLower ν w = ν.upperQuantile (w.aW / w.aL) := rfl
 
 /-- Optimal upper time window bound `ū = quantile ν (1 - a_w / a_u)`. -/
-noncomputable def stochOptUpper (ν : Measure ℝ) (w : TimeWindowWeights) : ℝ :=
+@[expose] noncomputable def stochOptUpper (ν : Measure ℝ) (w : TimeWindowWeights) : ℝ :=
   ν.quantile (1 - w.aW / w.aU)
 
 /-- Definitional unfolding of `stochOptUpper`. -/

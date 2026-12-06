@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gourav Banerjee, "Necessary Aand Sufficient
+   Adapted (AI-generated Lean 4 formalization) from: Gourav Banerjee, "Necessary And Sufficient
    Characterization Of Absolutely Continuous Functions Defined Over Unbounded Intervals",
-   arXiv:2510.20843, https://arxiv.org/abs/2510.20843. Original paper copyright (c) 2025 the
+   arXiv:2510.20843v2, https://arxiv.org/abs/2510.20843. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,71 +29,85 @@ import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Rpow
 # Space Classification, Theorems 1–2, and Venn Diagram
 
 This module formalizes the function spaces, main theorems, applications, and Venn-diagram space
-classification from Gourav Banerjee's *Necessary and Sufficient Characterization of Absolutely
-Continuous functions defined over unbounded intervals* (`arXiv:2510.20843`).
+classification from Gourav Banerjee's *Necessary And Sufficient Characterization Of Absolutely
+Continuous Functions Defined Over Unbounded Intervals* (`arXiv:2510.20843v2`).
 
 ## Main declarations
 
 - **Paper function spaces on `I : Set ℝ`**:
-  `L1GSpace`, `ACSpace`, `ACLocSpace`, and `L1HSpace`, together with `_def` / `mem_*_iff` lemmas,
+  `L1GSpace`, `ACSpace`, `ACLocSpace`, and `L1HSpace` (with Lebesgue measurability
+  `NullMeasurable f (volume.restrict I)`, and Lebesgue-measurable finite-measure subsets
+  `NullMeasurableSet K volume` in `L1GSpace`), together with `_def` / `mem_*_iff` lemmas,
   unconditional measurability of `I.domRestrict f` for locally AC functions and `I.domRestrict
   (derivWithin f I)` on any interval (`I.OrdConnected`), bridges to `AbsolutelyContinuousOn`,
   `LocallyAbsolutelyContinuousOn`, `MemFiniteMeasureIntegrableOn`, and `MemSuperlevelFiniteOn`,
   and intrinsic `derivWithin` compatibility.
-- **Section 1 (Introduction)**:
+- **Section 1 & compact-interval FTC (Introduction & Section 3)**:
   `absolutelyContinuousOnInterval_iff_Ioo`, `mem_acSpace_Icc_iff_Ioo`,
   `acSpace_Icc_ae_differentiable_and_ftc`, `indefiniteIntegral_mem_acSpace_Icc`,
   `mem_acSpace_Icc_iff_exists_integrableOn`, `id_mem_acSpace_univ_and_deriv_not_integrable`,
   `acSpace_subset_acLocSpace`, `deriv_locallyIntegrableOn_of_mem_acSpace`, and
   `periodicSqrt_mem_acLocSpace_and_notMem_acSpace`.
-- **Sections 3–4 (Theorem 1 and application)**:
+- **Section 3 (Theorem 0.8 / Theorem 1 and Remark 0.10)**:
   `mem_acSpace_iff_acLoc_and_deriv`, `mem_acSpace_iff_derivWithin`, `mem_acSpace_univ_iff`,
   `periodicSqrt_mem_acLocSpace_univ`, `deriv_periodicSqrt_notMem_l1GSpace_univ`, and
   `periodicSqrt_notMem_acSpace_univ_via_l1GSpace`.
-- **Theorem 2 and Section 5 application**:
-  `l1GSpace_subset_l1HSpace_of_measurableSet`, `l1GSpace_subset_l1HSpace`,
-  `l1GSpace_ssubset_l1HSpace_univ`, `compl_l1HSpace_subset_compl_l1GSpace`,
-  `deriv_mem_l1HSpace_of_mem_acSpace`, `derivWithin_mem_l1HSpace_of_mem_acSpace`,
-  `deriv_periodicSqrt_notMem_l1HSpace_univ`, and `periodicSqrt_notMem_acSpace_univ_via_l1HSpace`.
-- **Section 6 (Classification of spaces and Venn diagram)**:
+- **Section 3 (Theorem 0.11 / Theorem 2 and Remark 0.12)**:
+  `l1GSpace_subset_l1HSpace_of_nullMeasurableSet`, `l1GSpace_subset_l1HSpace_of_measurableSet`,
+  `l1GSpace_subset_l1HSpace`, `l1GSpace_ssubset_l1HSpace`,
+  `l1GSpace_eq_l1HSpace_of_subsingleton`, `l1GSpace_ssubset_l1HSpace_univ`,
+  `compl_l1HSpace_subset_compl_l1GSpace`, `deriv_mem_l1HSpace_of_mem_acSpace`,
+  `derivWithin_mem_l1HSpace_of_mem_acSpace`, `deriv_periodicSqrt_notMem_l1HSpace_univ`, and
+  `periodicSqrt_notMem_acSpace_univ_via_l1HSpace`.
+- **Section 2 (Classification of spaces and Venn diagram)**:
   `L1Space`, `LInftySpace`, `L1LocSpace`, `mem_l1GSpace_iff_exists_l1Space_add_lInftySpace`,
-  `vennFun1`, `vennFun2`, `vennFun3` with their exact region memberships, all strict inclusions
-  (`⊂`) and incomparabilities depicted in the Venn diagram on $\mathbb{R}$, the nontriviality
-  witness `l1Space_inter_lInftySpace_nontrivial`, the joint non-vacuity witness
+  verbatim witnesses `vennFun1`, `vennFun2`, `vennFun3`, `vennFun4`, `vennFun5`, `vennFun6`,
+  `vennFun7` with their exact region memberships, all strict inclusions (`⊂`) and
+  incomparabilities depicted in the Venn diagram on $\mathbb{R}$, the nontriviality witness
+  `l1Space_inter_lInftySpace_nontrivial`, the joint non-vacuity witness
   `jointNonvacuityFun` / `joint_nonvacuity_example_univ`, and the abstract-discrepancy
   counterexamples `not_l1GSpace_subset_l1Space_univ` and
   `cantorFunction_deriv_mem_l1LocSpace_and_notMem_acSpace_Icc`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2510.20843` (`main.tex`):
-- Definitions (lines 28–43): `L1GSpace`, `ACSpace`, `ACLocSpace`, `L1HSpace`.
-- Section 1 (lines 47–83): compact-interval open-subinterval AC characterization, classical
-  Lebesgue Fundamental Theorem of Calculus, and motivating unbounded-interval remarks.
-- Sections 3–4 (lines 147–338): Theorem 1 (`mem_acSpace_univ_iff`,
-  `mem_acSpace_iff_acLoc_and_deriv`, `mem_acSpace_iff_derivWithin`) and the `periodicSqrt`
+Corresponds to `arXiv:2510.20843v2` (`main.tex`):
+- Section 1 (lines 42–100) & Section 3 compact-interval FTC (lines 258–280): compact-interval
+  open-subinterval AC characterization, classical Lebesgue FTC, and unbounded-interval remarks.
+- Section 2, Definition 0.1 & Notations 0.2–0.5 (lines 105–137): `L1GSpace`, `ACSpace`,
+  `ACLocSpace`, `L1HSpace`.
+- Section 2, Venn diagram & examples $f_1, \dots, f_7$ (lines 138–228): `L1Space`, `LInftySpace`,
+  `L1LocSpace`, `vennFun1`–`vennFun7`, and the complete Venn-diagram inclusions and separations on
+  $\mathbb{R}$.
+- Section 3, Theorem 0.8 / Theorem 1 & Remark 0.10 (lines 354–551): `mem_acSpace_univ_iff`,
+  `mem_acSpace_iff_acLoc_and_deriv`, `mem_acSpace_iff_derivWithin`, and the `periodicSqrt`
   application.
-- Theorem 2 and Section 5 (lines 342–395): $L^1_G(\mathbb{I}) \subset L^1_H(\mathbb{I})$ and
+- Section 3, Theorem 0.11 / Theorem 2 & Remark 0.12 (lines 554–619):
+  $L^1_G(\mathbb{I}) \subsetneq L^1_H(\mathbb{I})$ for non-degenerate intervals $\mathbb{I}$ and
   the `periodicSqrt` superlevel application.
-- Section 6 (lines 396–433): `L1Space`, `LInftySpace`, `L1LocSpace`, `vennFun1`, `vennFun2`,
-  `vennFun3`, and the complete Venn-diagram inclusions and separations on $\mathbb{R}$.
 
 ## Formalization Notes
 
-- Abstract (`main.tex:18`): states that Lebesgue's Fundamental Theorem of Calculus characterizes
+- Abstract (`main.tex:30`): states that Lebesgue's Fundamental Theorem of Calculus characterizes
   absolute continuity on `[a, b]` simply by the derivative belonging to
   $L^1_{\mathrm{loc}}([a, b])$, omitting the integral representation
-  $f(x) = f(a) + \int_a^x f'(t)\,dt$ (given accurately in Section 1, `main.tex:55-72`).
+  $f(x) = f(a) + \int_a^x f'(t)\,dt$ (given accurately in Section 1, `main.tex:52–62`, and Section
+  3, `main.tex:262–280`).
   Counterexample: `cantorFunction_deriv_mem_l1LocSpace_and_notMem_acSpace_Icc`; sharp statement:
   `mem_acSpace_Icc_iff_exists_integrableOn`.
-- Abstract (`main.tex:21`): describes $L^1_G(\mathbb{R})$ as "a strict subspace of
+- Abstract (`main.tex:33`): describes $L^1_G(\mathbb{R})$ as "a strict subspace of
   $L^1(\mathbb{R})$", whereas $L^1(\mathbb{R}) \subsetneq L^1_G(\mathbb{R}) \subsetneq
-  L^1_{\mathrm{loc}}(\mathbb{R})$ (as stated in Section 1, `main.tex:77`, and shown in Section 6).
+  L^1_{\mathrm{loc}}(\mathbb{R})$ (as shown in Section 2, `main.tex:138–202`, and stated in
+  Section 3, `main.tex:348`).
   Counterexample: `not_l1GSpace_subset_l1Space_univ`; sharp inclusions:
   `l1Space_ssubset_l1GSpace_univ`, `l1GSpace_ssubset_l1LocSpace_univ`.
+- Theorem 0.11 / Theorem 2 (`main.tex:555`): states $L^1_G(\mathbb{I}) \subsetneq
+  L^1_H(\mathbb{I})$ for an interval $\mathbb{I}$ without excluding empty or singleton intervals,
+  on which both spaces coincide (`l1GSpace_eq_l1HSpace_of_subsingleton`); strictness holds for
+  every non-degenerate interval (`l1GSpace_ssubset_l1HSpace`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_20843
 
@@ -104,89 +118,92 @@ open scoped ENNReal NNReal Interval
 
 section PaperSpaces
 
-/-- The generalized integrable space $L^1_G(\mathbb{I})$ from `arXiv:2510.20843`: functions
-$f \colon \mathbb{R} \to \mathbb{R}$ whose domain restriction to $I$ is measurable and satisfy
-$\int_K |f| < \infty$ for every measurable subset $K \subseteq I$ of finite Lebesgue measure. -/
-def L1GSpace (I : Set ℝ) : Set (ℝ → ℝ) :=
-  {f | Measurable (I.domRestrict f) ∧
-    ∀ ⦃K : Set ℝ⦄, MeasurableSet K → K ⊆ I → volume K < ∞ →
+/-- The generalized integrable space $L^1_G(\mathbb{I})$ from `arXiv:2510.20843v2`: Lebesgue
+measurable functions $f \colon \mathbb{I} \to \mathbb{R}$ satisfying $\int_K |f| < \infty$ for
+every Lebesgue measurable subset $K \subseteq \mathbb{I}$ of finite Lebesgue measure. -/
+@[nolint defsWithUnderscore, expose] def L1GSpace (I : Set ℝ) : Set (ℝ → ℝ) :=
+  {f | NullMeasurable f (volume.restrict I) ∧
+    ∀ ⦃K : Set ℝ⦄, NullMeasurableSet K volume → K ⊆ I → volume K < ∞ →
       (∫⁻ x in K, ENNReal.ofReal |f x|) < ∞}
 
 /-- Definitional unfolding of `L1GSpace`. -/
 theorem l1GSpace_def (I : Set ℝ) :
     L1GSpace I =
-      {f | Measurable (I.domRestrict f) ∧
-        ∀ ⦃K : Set ℝ⦄, MeasurableSet K → K ⊆ I → volume K < ∞ →
-          (∫⁻ x in K, ENNReal.ofReal |f x|) < ∞} :=
-  rfl
+      {f | NullMeasurable f (volume.restrict I) ∧
+        ∀ ⦃K : Set ℝ⦄, NullMeasurableSet K volume → K ⊆ I → volume K < ∞ →
+          (∫⁻ x in K, ENNReal.ofReal |f x|) < ∞} := rfl
 
 /-- Membership characterization for `L1GSpace`. -/
 @[simp]
 theorem mem_l1GSpace_iff {f : ℝ → ℝ} {I : Set ℝ} :
     f ∈ L1GSpace I ↔
-      Measurable (I.domRestrict f) ∧
-        ∀ ⦃K : Set ℝ⦄, MeasurableSet K → K ⊆ I → volume K < ∞ →
-          (∫⁻ x in K, ENNReal.ofReal |f x|) < ∞ :=
-  Iff.rfl
+      NullMeasurable f (volume.restrict I) ∧
+        ∀ ⦃K : Set ℝ⦄, NullMeasurableSet K volume → K ⊆ I → volume K < ∞ →
+          (∫⁻ x in K, ENNReal.ofReal |f x|) < ∞ := Iff.rfl
 
-/-- The globally absolutely continuous function space $AC(\mathbb{I})$ from `arXiv:2510.20843`:
-functions measurable on $I$ that are globally absolutely continuous on $I$. -/
-def ACSpace (I : Set ℝ) : Set (ℝ → ℝ) :=
-  {f | Measurable (I.domRestrict f) ∧ AbsolutelyContinuousOn f I}
+/-- The globally absolutely continuous function space $AC(\mathbb{I})$ from `arXiv:2510.20843v2`:
+Lebesgue measurable functions on $\mathbb{I}$ that are globally absolutely continuous on
+$\mathbb{I}$. -/
+@[nolint defsWithUnderscore, expose] def ACSpace (I : Set ℝ) : Set (ℝ → ℝ) :=
+  {f | NullMeasurable f (volume.restrict I) ∧ AbsolutelyContinuousOn f I}
 
 /-- Definitional unfolding of `ACSpace`. -/
 theorem acSpace_def (I : Set ℝ) :
-    ACSpace I = {f | Measurable (I.domRestrict f) ∧ AbsolutelyContinuousOn f I} :=
-  rfl
+    ACSpace I = {f | NullMeasurable f (volume.restrict I) ∧ AbsolutelyContinuousOn f I} := rfl
 
 /-- Membership characterization for `ACSpace`. -/
 @[simp]
 theorem mem_acSpace_iff {f : ℝ → ℝ} {I : Set ℝ} :
-    f ∈ ACSpace I ↔ Measurable (I.domRestrict f) ∧ AbsolutelyContinuousOn f I :=
-  Iff.rfl
+    f ∈ ACSpace I ↔ NullMeasurable f (volume.restrict I) ∧ AbsolutelyContinuousOn f I := Iff.rfl
 
 /-- The locally absolutely continuous function space $AC_{\mathrm{loc}}(\mathbb{I})$ from
-`arXiv:2510.20843`: functions measurable on $I$ that are globally absolutely continuous on every
-compact subset $K \subseteq I$. -/
-def ACLocSpace (I : Set ℝ) : Set (ℝ → ℝ) :=
-  {f | Measurable (I.domRestrict f) ∧
+`arXiv:2510.20843v2`: Lebesgue measurable functions on $\mathbb{I}$ that are globally absolutely
+continuous on every compact subset $K \subseteq \mathbb{I}$. -/
+@[nolint defsWithUnderscore, expose] def ACLocSpace (I : Set ℝ) : Set (ℝ → ℝ) :=
+  {f | NullMeasurable f (volume.restrict I) ∧
     ∀ ⦃K : Set ℝ⦄, IsCompact K → K ⊆ I → AbsolutelyContinuousOn f K}
 
 /-- Definitional unfolding of `ACLocSpace`. -/
 theorem acLocSpace_def (I : Set ℝ) :
     ACLocSpace I =
-      {f | Measurable (I.domRestrict f) ∧
-        ∀ ⦃K : Set ℝ⦄, IsCompact K → K ⊆ I → AbsolutelyContinuousOn f K} :=
-  rfl
+      {f | NullMeasurable f (volume.restrict I) ∧
+        ∀ ⦃K : Set ℝ⦄, IsCompact K → K ⊆ I → AbsolutelyContinuousOn f K} := rfl
 
 /-- Membership characterization for `ACLocSpace`. -/
 @[simp]
 theorem mem_acLocSpace_iff {f : ℝ → ℝ} {I : Set ℝ} :
     f ∈ ACLocSpace I ↔
-      Measurable (I.domRestrict f) ∧
-        ∀ ⦃K : Set ℝ⦄, IsCompact K → K ⊆ I → AbsolutelyContinuousOn f K :=
-  Iff.rfl
+      NullMeasurable f (volume.restrict I) ∧
+        ∀ ⦃K : Set ℝ⦄, IsCompact K → K ⊆ I → AbsolutelyContinuousOn f K := Iff.rfl
 
-/-- The superlevel-finite space $L^1_H(\mathbb{I})$ from `arXiv:2510.20843`: functions measurable
-on $I$ admitting $M > 0$ such that $\mu(\{x \in I \mid M \le |f(x)|\}) < \infty$. -/
-def L1HSpace (I : Set ℝ) : Set (ℝ → ℝ) :=
-  {f | Measurable (I.domRestrict f) ∧
+/-- The superlevel-finite space $L^1_H(\mathbb{I})$ from `arXiv:2510.20843v2`: Lebesgue measurable
+functions on $\mathbb{I}$ admitting $M > 0$ such that
+$\mu(\{x \in \mathbb{I} \mid M \le |f(x)|\}) < \infty$. -/
+@[nolint defsWithUnderscore, expose] def L1HSpace (I : Set ℝ) : Set (ℝ → ℝ) :=
+  {f | NullMeasurable f (volume.restrict I) ∧
     ∃ M : ℝ, 0 < M ∧ volume {x ∈ I | M ≤ |f x|} < ∞}
 
 /-- Definitional unfolding of `L1HSpace`. -/
 theorem l1HSpace_def (I : Set ℝ) :
     L1HSpace I =
-      {f | Measurable (I.domRestrict f) ∧
-        ∃ M : ℝ, 0 < M ∧ volume {x ∈ I | M ≤ |f x|} < ∞} :=
-  rfl
+      {f | NullMeasurable f (volume.restrict I) ∧
+        ∃ M : ℝ, 0 < M ∧ volume {x ∈ I | M ≤ |f x|} < ∞} := rfl
 
 /-- Membership characterization for `L1HSpace`. -/
 @[simp]
 theorem mem_l1HSpace_iff {f : ℝ → ℝ} {I : Set ℝ} :
     f ∈ L1HSpace I ↔
-      Measurable (I.domRestrict f) ∧
-        ∃ M : ℝ, 0 < M ∧ volume {x ∈ I | M ≤ |f x|} < ∞ :=
-  Iff.rfl
+      NullMeasurable f (volume.restrict I) ∧
+        ∃ M : ℝ, 0 < M ∧ volume {x ∈ I | M ≤ |f x|} < ∞ := Iff.rfl
+
+private lemma nullMeasurable_iff_aestronglyMeasurable {f : ℝ → ℝ} {I : Set ℝ} :
+    NullMeasurable f (volume.restrict I) ↔ AEStronglyMeasurable f (volume.restrict I) :=
+  ⟨fun h ↦ h.aemeasurable.aestronglyMeasurable, fun h ↦ h.aemeasurable.nullMeasurable⟩
+
+private lemma nullMeasurable_of_measurable_domRestrict {f : ℝ → ℝ} {I : Set ℝ}
+    (hI : MeasurableSet I) (hf : Measurable (I.domRestrict f)) :
+    NullMeasurable f (volume.restrict I) :=
+  (aemeasurable_restrict_of_measurable_subtype hI hf).nullMeasurable
 
 /-- The boundary `I \ interior I` of an order-connected subset `I ⊆ ℝ` is finite (at most two
 points). -/
@@ -194,27 +211,24 @@ private lemma finite_sdiff_interior_of_ordConnected {I : Set ℝ} (hI : I.OrdCon
     (I \ interior I).Finite := by
   by_cases hne : (I \ interior I).Nonempty
   · obtain ⟨x₀, hx₀⟩ := hne
-    have hsub_lt : Set.Subsingleton {y ∈ I \ interior I | y < x₀} := by
-      intro y hy z hz
+    have hsub_lt : Set.Subsingleton {y ∈ I \ interior I | y < x₀} := fun y hy z hz ↦ by
       by_contra hyz
       rcases lt_trichotomy y z with hlt | heq | hgt
-      · refine hz.1.2 (mem_interior.mpr ⟨Set.Ioo y x₀, ?_, isOpen_Ioo, ⟨hlt, hz.2⟩⟩)
-        exact Set.Ioo_subset_Icc_self.trans (hI.out hy.1.1 hx₀.1)
+      · exact hz.1.2 (mem_interior.mpr ⟨Set.Ioo y x₀,
+          Set.Ioo_subset_Icc_self.trans (hI.out hy.1.1 hx₀.1), isOpen_Ioo, hlt, hz.2⟩)
       · exact hyz heq
-      · refine hy.1.2 (mem_interior.mpr ⟨Set.Ioo z x₀, ?_, isOpen_Ioo, ⟨hgt, hy.2⟩⟩)
-        exact Set.Ioo_subset_Icc_self.trans (hI.out hz.1.1 hx₀.1)
-    have hsub_gt : Set.Subsingleton {y ∈ I \ interior I | x₀ < y} := by
-      intro y hy z hz
+      · exact hy.1.2 (mem_interior.mpr ⟨Set.Ioo z x₀,
+          Set.Ioo_subset_Icc_self.trans (hI.out hz.1.1 hx₀.1), isOpen_Ioo, hgt, hy.2⟩)
+    have hsub_gt : Set.Subsingleton {y ∈ I \ interior I | x₀ < y} := fun y hy z hz ↦ by
       by_contra hyz
       rcases lt_trichotomy y z with hlt | heq | hgt
-      · refine hy.1.2 (mem_interior.mpr ⟨Set.Ioo x₀ z, ?_, isOpen_Ioo, ⟨hy.2, hlt⟩⟩)
-        exact Set.Ioo_subset_Icc_self.trans (hI.out hx₀.1 hz.1.1)
+      · exact hy.1.2 (mem_interior.mpr ⟨Set.Ioo x₀ z,
+          Set.Ioo_subset_Icc_self.trans (hI.out hx₀.1 hz.1.1), isOpen_Ioo, hy.2, hlt⟩)
       · exact hyz heq
-      · refine hz.1.2 (mem_interior.mpr ⟨Set.Ioo x₀ y, ?_, isOpen_Ioo, ⟨hz.2, hgt⟩⟩)
-        exact Set.Ioo_subset_Icc_self.trans (hI.out hx₀.1 hy.1.1)
+      · exact hz.1.2 (mem_interior.mpr ⟨Set.Ioo x₀ y,
+          Set.Ioo_subset_Icc_self.trans (hI.out hx₀.1 hy.1.1), isOpen_Ioo, hz.2, hgt⟩)
     have hcov : I \ interior I ⊆
-        ({x₀} ∪ {y ∈ I \ interior I | y < x₀}) ∪ {y ∈ I \ interior I | x₀ < y} := by
-      intro y hy
+        ({x₀} ∪ {y ∈ I \ interior I | y < x₀}) ∪ {y ∈ I \ interior I | x₀ < y} := fun y hy ↦ by
       rcases lt_trichotomy y x₀ with h | rfl | h
       · exact Or.inl (Or.inr ⟨hy, h⟩)
       · exact Or.inl (Or.inl rfl)
@@ -231,22 +245,16 @@ theorem measurable_domRestrict_of_locallyAbsolutelyContinuousOn {f : ℝ → ℝ
     Measurable (I.domRestrict f) := by
   let B : Set I := {x : I | x.1 ∉ interior I}
   have hB_eq : B = Subtype.val ⁻¹' (I \ interior I) := by
-    ext x
-    exact ⟨fun hx ↦ ⟨x.2, hx⟩, fun hx ↦ hx.2⟩
-  have hB_fin : B.Finite := by
-    rw [hB_eq]
-    exact (finite_sdiff_interior_of_ordConnected hI).preimage Subtype.val_injective.injOn
+    ext x; exact ⟨fun hx ↦ ⟨x.2, hx⟩, fun hx ↦ hx.2⟩
+  have hB_fin : B.Finite :=
+    hB_eq ▸ (finite_sdiff_interior_of_ordConnected hI).preimage Subtype.val_injective.injOn
   refine measurable_of_measurable_on_compl_finite B hB_fin ?_
   let ι : (Bᶜ : Set I) → interior I := fun x ↦ ⟨x.1.1, not_not.mp x.2⟩
   have hι_cont : Continuous ι :=
-    Continuous.subtype_mk (continuous_subtype_val.comp continuous_subtype_val)
-      (fun x ↦ not_not.mp x.2)
-  have hcont_int : ContinuousOn f (interior I) :=
-    (hf.mono interior_subset).continuousOn isOpen_interior
+    (continuous_subtype_val.comp continuous_subtype_val).subtype_mk (fun x ↦ not_not.mp x.2)
   have hmeas_int : Measurable ((interior I).domRestrict f) :=
-    (continuousOn_iff_continuous_domRestrict.mp hcont_int).measurable
-  have hcomp : Bᶜ.domRestrict (I.domRestrict f) = (interior I).domRestrict f ∘ ι := rfl
-  rw [hcomp]
+    (continuousOn_iff_continuous_domRestrict.mp
+      ((hf.mono interior_subset).continuousOn isOpen_interior)).measurable
   exact hmeas_int.comp hι_cont.measurable
 
 /-- A globally absolutely continuous function on an interval `I ⊆ ℝ` has Borel-measurable
@@ -262,7 +270,9 @@ theorem mem_acSpace_iff_absolutelyContinuousOn {f : ℝ → ℝ} {I : Set ℝ}
     (hI : I.OrdConnected) :
     f ∈ ACSpace I ↔ AbsolutelyContinuousOn f I :=
   ⟨fun hf ↦ (mem_acSpace_iff.mp hf).2,
-   fun hf ↦ mem_acSpace_iff.mpr ⟨measurable_domRestrict_of_absolutelyContinuousOn hI hf, hf⟩⟩
+   fun hf ↦ mem_acSpace_iff.mpr
+     ⟨nullMeasurable_of_measurable_domRestrict hI.measurableSet
+       (measurable_domRestrict_of_absolutelyContinuousOn hI hf), hf⟩⟩
 
 /-- On any interval `I ⊆ ℝ` (`I.OrdConnected`), membership in `ACLocSpace I` coincides with
 `LocallyAbsolutelyContinuousOn f I`. -/
@@ -270,42 +280,40 @@ theorem mem_acLocSpace_iff_locallyAbsolutelyContinuousOn {f : ℝ → ℝ} {I : 
     (hI : I.OrdConnected) :
     f ∈ ACLocSpace I ↔ LocallyAbsolutelyContinuousOn f I := by
   rw [mem_acLocSpace_iff, ← locallyAbsolutelyContinuousOn_iff_forall_isCompact hI]
-  exact ⟨fun h ↦ h.2, fun h ↦ ⟨measurable_domRestrict_of_locallyAbsolutelyContinuousOn hI h, h⟩⟩
+  exact ⟨fun h ↦ h.2,
+    fun h ↦ ⟨nullMeasurable_of_measurable_domRestrict hI.measurableSet
+      (measurable_domRestrict_of_locallyAbsolutelyContinuousOn hI h), h⟩⟩
 
-/-- Every function in `L1GSpace I` on a measurable set `I` belongs to
-`MemFiniteMeasureIntegrableOn f I volume`. -/
+/-- Every function in `L1GSpace I` belongs to `MemFiniteMeasureIntegrableOn f I volume`. -/
 theorem memFiniteMeasureIntegrableOn_of_mem_l1GSpace {f : ℝ → ℝ} {I : Set ℝ}
-    (hI : MeasurableSet I) (hf : f ∈ L1GSpace I) :
+    (hf : f ∈ L1GSpace I) :
     MemFiniteMeasureIntegrableOn f I volume := by
   obtain ⟨hf_meas, hf_int⟩ := mem_l1GSpace_iff.mp hf
-  have hAE_I : AEStronglyMeasurable f (volume.restrict I) :=
-    (aemeasurable_restrict_of_measurable_subtype hI hf_meas).aestronglyMeasurable
-  rw [memFiniteMeasureIntegrableOn_iff]
-  refine ⟨hAE_I, fun K hK hKI hK_fin ↦ ?_⟩
+  have hAE_I := nullMeasurable_iff_aestronglyMeasurable.mp hf_meas
+  refine memFiniteMeasureIntegrableOn_iff.mpr ⟨hAE_I, fun K hK hKI hK_fin ↦ ?_⟩
   refine ⟨hAE_I.mono_measure (Measure.restrict_mono hKI le_rfl), ?_⟩
-  have hlt := hf_int hK hKI hK_fin
-  simpa only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs] using hlt
+  simpa only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs] using
+    hf_int hK.nullMeasurableSet hKI hK_fin
 
 /-- Bridge between `L1GSpace I` and `MemFiniteMeasureIntegrableOn f I volume` on any measurable
 set `I ⊆ ℝ`. -/
 theorem mem_l1GSpace_iff_memFiniteMeasureIntegrableOn {f : ℝ → ℝ} {I : Set ℝ}
     (hI : MeasurableSet I) :
-    f ∈ L1GSpace I ↔ Measurable (I.domRestrict f) ∧ MemFiniteMeasureIntegrableOn f I volume := by
-  constructor
-  · intro hf
-    exact ⟨(mem_l1GSpace_iff.mp hf).1, memFiniteMeasureIntegrableOn_of_mem_l1GSpace hI hf⟩
-  · rintro ⟨hf_meas, hf_G⟩
-    refine mem_l1GSpace_iff.mpr ⟨hf_meas, fun K hK hKI hK_fin ↦ ?_⟩
-    have hfin := ((memFiniteMeasureIntegrableOn_iff.mp hf_G).2 hK hKI hK_fin).2
-    simpa only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs] using hfin
+    f ∈ L1GSpace I ↔ MemFiniteMeasureIntegrableOn f I volume :=
+  ⟨memFiniteMeasureIntegrableOn_of_mem_l1GSpace, fun hf_G ↦ mem_l1GSpace_iff.mpr
+    ⟨nullMeasurable_iff_aestronglyMeasurable.mpr hf_G.aestronglyMeasurable,
+     fun _ _ hKI hK_fin ↦ by simpa only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs] using
+       (hf_G.integrableOn_of_lt_top hI hKI hK_fin).2⟩⟩
 
 /-- For a globally Borel-measurable function `f : ℝ → ℝ` and measurable set `I`, membership in
 `L1GSpace I` coincides with `MemFiniteMeasureIntegrableOn f I volume`. -/
 theorem mem_l1GSpace_of_measurable {f : ℝ → ℝ} {I : Set ℝ}
     (hI : MeasurableSet I) (hf : Measurable f) :
-    f ∈ L1GSpace I ↔ MemFiniteMeasureIntegrableOn f I volume := by
-  rw [mem_l1GSpace_iff_memFiniteMeasureIntegrableOn hI]
-  exact and_iff_right (hf.comp measurable_subtype_coe)
+    f ∈ L1GSpace I ↔ MemFiniteMeasureIntegrableOn f I volume :=
+  ⟨memFiniteMeasureIntegrableOn_of_mem_l1GSpace, fun hf_G ↦ mem_l1GSpace_iff.mpr
+    ⟨nullMeasurable_of_measurable_domRestrict hI (hf.comp measurable_subtype_coe),
+     fun _ _ hKI hK_fin ↦ by simpa only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs] using
+       (hf_G.integrableOn_of_lt_top hI hKI hK_fin).2⟩⟩
 
 /-- On any measurable set `I ⊆ ℝ`, `deriv f ∈ L1GSpace I` is equivalent to
 `MemFiniteMeasureIntegrableOn (deriv f) I volume`. -/
@@ -314,51 +322,45 @@ theorem deriv_mem_l1GSpace_iff {f : ℝ → ℝ} {I : Set ℝ} (hI : MeasurableS
   mem_l1GSpace_of_measurable hI (measurable_deriv f)
 
 /-- On a measurable set `I`, every `f ∈ L1GSpace I` has finite absolute integral even over
-arbitrary Lebesgue subsets `K ⊆ I` of finite measure. -/
+arbitrary subsets `K ⊆ I` of finite measure. -/
 theorem lintegral_abs_lt_top_of_mem_l1GSpace_of_lt_top {f : ℝ → ℝ} {I K : Set ℝ}
     (hI : MeasurableSet I) (hf : f ∈ L1GSpace I) (hKI : K ⊆ I) (hK : volume K < ∞) :
     (∫⁻ x in K, ENNReal.ofReal |f x|) < ∞ := by
-  have hInt := (memFiniteMeasureIntegrableOn_of_mem_l1GSpace hI hf).integrableOn_of_lt_top
-    hI hKI hK
+  have hInt := (memFiniteMeasureIntegrableOn_of_mem_l1GSpace hf).integrableOn_of_lt_top hI hKI hK
   simpa only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs] using hInt.2
 
-/-- Every function in `L1HSpace I` on a measurable set `I` belongs to
-`MemSuperlevelFiniteOn f I volume`. -/
+/-- Every function in `L1HSpace I` belongs to `MemSuperlevelFiniteOn f I volume`. -/
 theorem memSuperlevelFiniteOn_of_mem_l1HSpace {f : ℝ → ℝ} {I : Set ℝ}
-    (hI : MeasurableSet I) (hf : f ∈ L1HSpace I) :
+    (hf : f ∈ L1HSpace I) :
     MemSuperlevelFiniteOn f I volume := by
   obtain ⟨hf_meas, M, hM_pos, hM_fin⟩ := mem_l1HSpace_iff.mp hf
-  have hAE_I : AEStronglyMeasurable f (volume.restrict I) :=
-    (aemeasurable_restrict_of_measurable_subtype hI hf_meas).aestronglyMeasurable
-  refine memSuperlevelFiniteOn_iff.mpr ⟨hAE_I, M, hM_pos, ?_⟩
-  simpa only [Real.norm_eq_abs] using hM_fin
+  exact memSuperlevelFiniteOn_iff.mpr ⟨nullMeasurable_iff_aestronglyMeasurable.mp hf_meas,
+    M, hM_pos, by simpa only [Real.norm_eq_abs] using hM_fin⟩
 
-/-- Bridge between `L1HSpace I` and `MemSuperlevelFiniteOn f I volume` on any measurable
-set `I ⊆ ℝ`. -/
-theorem mem_l1HSpace_iff_memSuperlevelFiniteOn {f : ℝ → ℝ} {I : Set ℝ}
-    (hI : MeasurableSet I) :
-    f ∈ L1HSpace I ↔ Measurable (I.domRestrict f) ∧ MemSuperlevelFiniteOn f I volume := by
-  constructor
-  · intro hf
-    exact ⟨(mem_l1HSpace_iff.mp hf).1, memSuperlevelFiniteOn_of_mem_l1HSpace hI hf⟩
-  · rintro ⟨hf_meas, hf_H⟩
-    obtain ⟨_, M, hM_pos, hM_fin⟩ := memSuperlevelFiniteOn_iff.mp hf_H
-    refine mem_l1HSpace_iff.mpr ⟨hf_meas, M, hM_pos, ?_⟩
-    simpa only [Real.norm_eq_abs] using hM_fin
+/-- Bridge between `L1HSpace I` and `MemSuperlevelFiniteOn f I volume`. -/
+theorem mem_l1HSpace_iff_memSuperlevelFiniteOn {f : ℝ → ℝ} {I : Set ℝ} :
+    f ∈ L1HSpace I ↔ MemSuperlevelFiniteOn f I volume :=
+  ⟨memSuperlevelFiniteOn_of_mem_l1HSpace, fun hf_H ↦ by
+    obtain ⟨hf_ae, M, hM_pos, hM_fin⟩ := memSuperlevelFiniteOn_iff.mp hf_H
+    exact mem_l1HSpace_iff.mpr ⟨nullMeasurable_iff_aestronglyMeasurable.mpr hf_ae,
+      M, hM_pos, by simpa only [Real.norm_eq_abs] using hM_fin⟩⟩
 
 /-- For a globally Borel-measurable function `f : ℝ → ℝ` and measurable set `I`, membership in
 `L1HSpace I` coincides with `MemSuperlevelFiniteOn f I volume`. -/
 theorem mem_l1HSpace_of_measurable {f : ℝ → ℝ} {I : Set ℝ}
     (hI : MeasurableSet I) (hf : Measurable f) :
-    f ∈ L1HSpace I ↔ MemSuperlevelFiniteOn f I volume := by
-  rw [mem_l1HSpace_iff_memSuperlevelFiniteOn hI]
-  exact and_iff_right (hf.comp measurable_subtype_coe)
+    f ∈ L1HSpace I ↔ MemSuperlevelFiniteOn f I volume :=
+  ⟨memSuperlevelFiniteOn_of_mem_l1HSpace, fun hf_H ↦ by
+    obtain ⟨_, M, hM_pos, hM_fin⟩ := memSuperlevelFiniteOn_iff.mp hf_H
+    exact mem_l1HSpace_iff.mpr
+      ⟨nullMeasurable_of_measurable_domRestrict hI (hf.comp measurable_subtype_coe),
+       M, hM_pos, by simpa only [Real.norm_eq_abs] using hM_fin⟩⟩
 
-/-- On any measurable set `I ⊆ ℝ`, `deriv f ∈ L1HSpace I` is equivalent to
+/-- On any set `I ⊆ ℝ`, `deriv f ∈ L1HSpace I` is equivalent to
 `MemSuperlevelFiniteOn (deriv f) I volume`. -/
-theorem deriv_mem_l1HSpace_iff {f : ℝ → ℝ} {I : Set ℝ} (hI : MeasurableSet I) :
+theorem deriv_mem_l1HSpace_iff {f : ℝ → ℝ} {I : Set ℝ} :
     deriv f ∈ L1HSpace I ↔ MemSuperlevelFiniteOn (deriv f) I volume :=
-  mem_l1HSpace_of_measurable hI (measurable_deriv f)
+  mem_l1HSpace_iff_memSuperlevelFiniteOn
 
 /-- At every interior point `x ∈ interior I`, the restricted derivative `derivWithin f I x`
 agrees with the unrestricted derivative `deriv f x`. -/
@@ -409,16 +411,13 @@ theorem derivWithin_mem_l1GSpace_iff {f : ℝ → ℝ} {I : Set ℝ} (hI : I.Ord
   rw [mem_l1GSpace_iff_memFiniteMeasureIntegrableOn hI.measurableSet,
     deriv_mem_l1GSpace_iff hI.measurableSet,
     memFiniteMeasureIntegrableOn_congr_ae (derivWithin_ae_eq_deriv_of_ordConnected f hI)]
-  exact and_iff_right (measurable_domRestrict_derivWithin hI)
 
 /-- On any interval `I ⊆ ℝ`, `derivWithin f I ∈ L1HSpace I ↔ deriv f ∈ L1HSpace I`. -/
 theorem derivWithin_mem_l1HSpace_iff {f : ℝ → ℝ} {I : Set ℝ} (hI : I.OrdConnected) :
     derivWithin f I ∈ L1HSpace I ↔ deriv f ∈ L1HSpace I := by
-  rw [mem_l1HSpace_iff_memSuperlevelFiniteOn hI.measurableSet,
-    deriv_mem_l1HSpace_iff hI.measurableSet,
+  rw [mem_l1HSpace_iff_memSuperlevelFiniteOn, deriv_mem_l1HSpace_iff,
     memSuperlevelFiniteOn_congr_ae hI.measurableSet.nullMeasurableSet
       (derivWithin_ae_eq_deriv_of_ordConnected f hI)]
-  exact and_iff_right (measurable_domRestrict_derivWithin hI)
 
 end PaperSpaces
 
@@ -447,13 +446,10 @@ theorem absolutelyContinuousOnInterval_iff_Ioo {f : ℝ → ℝ} {a b : ℝ} (ha
       ∑ i ∈ Finset.range n, dist (f (x i)) (f (y i)) =
         ∑ i ∈ Finset.range n, |f (y i) - f (x i)| := fun n x y ↦
     Finset.sum_congr rfl fun i _ ↦ by rw [Real.dist_eq, abs_sub_comm]
-  constructor
-  · intro h ε hε
-    obtain ⟨δ, hδ, hstep⟩ := h ε hε
-    exact ⟨δ, hδ, fun n x y hxy hdisj hsum ↦ hdist n x y ▸ hstep n x y hxy hdisj hsum⟩
-  · intro h ε hε
-    obtain ⟨δ, hδ, hstep⟩ := h ε hε
-    exact ⟨δ, hδ, fun n x y hxy hdisj hsum ↦ hdist n x y ▸ hstep n x y hxy hdisj hsum⟩
+  exact ⟨fun h ε hε ↦ let ⟨δ, hδ, hstep⟩ := h ε hε
+      ⟨δ, hδ, fun n x y hxy hdisj hsum ↦ hdist n x y ▸ hstep n x y hxy hdisj hsum⟩,
+    fun h ε hε ↦ let ⟨δ, hδ, hstep⟩ := h ε hε
+      ⟨δ, hδ, fun n x y hxy hdisj hsum ↦ hdist n x y ▸ hstep n x y hxy hdisj hsum⟩⟩
 
 /-- Open-subinterval characterization of `ACSpace (Set.Icc a b)` (`a ≤ b`). -/
 theorem mem_acSpace_Icc_iff_Ioo {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) :
@@ -473,13 +469,11 @@ theorem acSpace_Icc_ae_differentiable_and_ftc {f : ℝ → ℝ} {a b : ℝ} (hab
     (∀ᵐ x ∂volume.restrict (Set.Icc a b), DifferentiableAt ℝ f x) ∧
       IntegrableOn (deriv f) (Set.Icc a b) volume ∧
       ∀ x ∈ Set.Icc a b, f x = f a + ∫ t in a..x, deriv f t := by
-  have hf_ac : AbsolutelyContinuousOn f (Set.Icc a b) :=
-    (mem_acSpace_iff_absolutelyContinuousOn ordConnected_Icc).mp hf
-  have hf_aci : AbsolutelyContinuousOnInterval f a b :=
-    (absolutelyContinuousOn_Icc_iff hab).mp hf_ac
-  refine ⟨hf_ac.locallyAbsolutelyContinuousOn.ae_differentiableAt ordConnected_Icc, ?_, ?_⟩
-  · exact (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mp hf_aci.intervalIntegrable_deriv
-  · exact fun x hx ↦ hf_ac.eq_add_integral_deriv ordConnected_Icc ⟨le_rfl, hab⟩ hx
+  have hf_ac := (mem_acSpace_iff_absolutelyContinuousOn ordConnected_Icc).mp hf
+  exact ⟨hf_ac.locallyAbsolutelyContinuousOn.ae_differentiableAt ordConnected_Icc,
+    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mp
+      ((absolutelyContinuousOn_Icc_iff hab).mp hf_ac).intervalIntegrable_deriv,
+    fun _ hx ↦ hf_ac.eq_add_integral_deriv ordConnected_Icc ⟨le_rfl, hab⟩ hx⟩
 
 /-- **Lebesgue Fundamental Theorem of Calculus (converse part)** on `[a, b]` (`a ≤ b`): if
 $g \in L^1([a, b])$, then $F(x) = \int_a^x g(t)\,dt$ belongs to $AC([a, b])$, $F' = g$ a.e.
@@ -492,21 +486,16 @@ theorem indefiniteIntegral_mem_acSpace_Icc {g : ℝ → ℝ} {a b : ℝ} (hab : 
         (∫ t in a..x, g t) =
           (∫ t in a..a, g t) + ∫ t in a..x, deriv (fun u ↦ ∫ s in a..u, g s) t := by
   let F : ℝ → ℝ := fun x ↦ ∫ t in a..x, g t
-  have hint : IntervalIntegrable g volume a b :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mpr hg
-  have hF_aci : AbsolutelyContinuousOnInterval F a b :=
-    hint.absolutelyContinuousOnInterval_intervalIntegral (c := a) left_mem_uIcc
-  have hF_ac : AbsolutelyContinuousOn F (Set.Icc a b) :=
-    (absolutelyContinuousOn_Icc_iff hab).mpr hF_aci
-  have hF_mem : F ∈ ACSpace (Set.Icc a b) :=
-    (mem_acSpace_iff_absolutelyContinuousOn ordConnected_Icc).mpr hF_ac
+  have hint := (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mpr hg
+  have hF_ac : AbsolutelyContinuousOn F (Set.Icc a b) := (absolutelyContinuousOn_Icc_iff hab).mpr
+    (hint.absolutelyContinuousOnInterval_intervalIntegral (c := a) left_mem_uIcc)
   have hderiv : deriv F =ᵐ[volume.restrict (Set.Icc a b)] g := by
     have hae := IntervalIntegrable.ae_hasDerivAt_integral hint
     rw [uIcc_of_le hab] at hae
     filter_upwards [ae_restrict_of_ae hae, ae_restrict_mem measurableSet_Icc] with x hx hmem
     exact (hx hmem a ⟨le_rfl, hab⟩).deriv
-  exact ⟨hF_mem, hderiv,
-    fun x hx ↦ hF_ac.eq_add_integral_deriv ordConnected_Icc ⟨le_rfl, hab⟩ hx⟩
+  exact ⟨(mem_acSpace_iff_absolutelyContinuousOn ordConnected_Icc).mpr hF_ac, hderiv,
+    fun _ hx ↦ hF_ac.eq_add_integral_deriv ordConnected_Icc ⟨le_rfl, hab⟩ hx⟩
 
 /-- **Indefinite-integral characterization of $AC([a, b])$**: for $a \le b$, a function lies in
 $AC([a, b])$ if and only if it agrees on $[a, b]$ with $f(a) + \int_a^x g(t)\,dt$ for some
@@ -515,27 +504,22 @@ theorem mem_acSpace_Icc_iff_exists_integrableOn {f : ℝ → ℝ} {a b : ℝ} (h
     f ∈ ACSpace (Set.Icc a b) ↔
       ∃ g : ℝ → ℝ, IntegrableOn g (Set.Icc a b) volume ∧
         ∀ x ∈ Set.Icc a b, f x = f a + ∫ t in a..x, g t := by
-  constructor
-  · intro hf
-    obtain ⟨_, hg_int, hftc⟩ := acSpace_Icc_ae_differentiable_and_ftc hab hf
-    exact ⟨deriv f, hg_int, hftc⟩
-  · rintro ⟨g, hg_int, heq⟩
-    have hF_mem := (indefiniteIntegral_mem_acSpace_Icc hab hg_int).1
-    have hF_ac : AbsolutelyContinuousOn (fun x ↦ f a + ∫ t in a..x, g t) (Set.Icc a b) :=
-      (absolutelyContinuousOn_const (f a) (Set.Icc a b)).add
-        ((mem_acSpace_iff_absolutelyContinuousOn ordConnected_Icc).mp hF_mem)
-    exact (mem_acSpace_iff_absolutelyContinuousOn ordConnected_Icc).mpr
-      (hF_ac.congr fun x hx ↦ (heq x hx).symm)
+  refine ⟨fun hf ↦ let ⟨_, hg_int, hftc⟩ := acSpace_Icc_ae_differentiable_and_ftc hab hf
+      ⟨deriv f, hg_int, hftc⟩, ?_⟩
+  rintro ⟨g, hg_int, heq⟩
+  have hF_ac : AbsolutelyContinuousOn (fun x ↦ f a + ∫ t in a..x, g t) (Set.Icc a b) :=
+    (absolutelyContinuousOn_const (f a) (Set.Icc a b)).add
+      ((mem_acSpace_iff_absolutelyContinuousOn ordConnected_Icc).mp
+        (indefiniteIntegral_mem_acSpace_Icc hab hg_int).1)
+  exact (mem_acSpace_iff_absolutelyContinuousOn ordConnected_Icc).mpr
+    (hF_ac.congr fun x hx ↦ (heq x hx).symm)
 
 /-- The identity function `x ↦ x` belongs to `ACSpace Set.univ`, while its derivative fails to lie
 in `L¹(ℝ)`. -/
 theorem id_mem_acSpace_univ_and_deriv_not_integrable :
-    (fun x : ℝ ↦ x) ∈ ACSpace Set.univ ∧ ¬ Integrable (deriv (fun x : ℝ ↦ x)) volume := by
-  refine ⟨(mem_acSpace_iff_absolutelyContinuousOn ordConnected_univ).mpr
-    (absolutelyContinuousOn_id Set.univ), ?_⟩
-  have hderiv : deriv (fun x : ℝ ↦ x) = fun _ : ℝ ↦ (1 : ℝ) := deriv_id''
-  rw [hderiv]
-  exact memFiniteMeasureIntegrableOn_one_univ_and_not_integrable.2
+    (fun x : ℝ ↦ x) ∈ ACSpace Set.univ ∧ ¬ Integrable (deriv (fun x : ℝ ↦ x)) volume :=
+  ⟨(mem_acSpace_iff_absolutelyContinuousOn ordConnected_univ).mpr (absolutelyContinuousOn_id _),
+   by rw [deriv_id'']; exact memFiniteMeasureIntegrableOn_one_univ_and_not_integrable.2⟩
 
 /-- Every function in `ACSpace I` belongs to `ACLocSpace I` on any interval `I ⊆ ℝ`. -/
 theorem acSpace_subset_acLocSpace {I : Set ℝ} (hI : I.OrdConnected) :
@@ -555,14 +539,12 @@ on `ℝ`, yet `periodicSqrt ∉ ACSpace Set.univ`. -/
 theorem periodicSqrt_mem_acLocSpace_and_notMem_acSpace :
     periodicSqrt ∈ ACLocSpace Set.univ ∧
       LocallyIntegrableOn (deriv periodicSqrt) Set.univ volume ∧
-      periodicSqrt ∉ ACSpace Set.univ := by
-  refine ⟨(mem_acLocSpace_iff_locallyAbsolutelyContinuousOn ordConnected_univ).mpr
-      locallyAbsolutelyContinuousOn_periodicSqrt_univ, ?_, ?_⟩
-  · exact locallyAbsolutelyContinuousOn_periodicSqrt_univ.locallyIntegrableOn_deriv
-      ordConnected_univ
-  · intro hf
-    exact not_absolutelyContinuousOn_periodicSqrt_univ
-      ((mem_acSpace_iff_absolutelyContinuousOn ordConnected_univ).mp hf)
+      periodicSqrt ∉ ACSpace Set.univ :=
+  ⟨(mem_acLocSpace_iff_locallyAbsolutelyContinuousOn ordConnected_univ).mpr
+      locallyAbsolutelyContinuousOn_periodicSqrt_univ,
+   locallyAbsolutelyContinuousOn_periodicSqrt_univ.locallyIntegrableOn_deriv ordConnected_univ,
+   fun hf ↦ not_absolutelyContinuousOn_periodicSqrt_univ
+      ((mem_acSpace_iff_absolutelyContinuousOn ordConnected_univ).mp hf)⟩
 
 end Introduction
 
@@ -618,20 +600,91 @@ end Theorem1
 
 section Theorem2
 
-/-- On any Borel-measurable set $S \subseteq \mathbb{R}$, $L^1_G(S) \subseteq L^1_H(S)$. -/
-theorem l1GSpace_subset_l1HSpace_of_measurableSet {S : Set ℝ} (hS : MeasurableSet S) :
+/-- On any Lebesgue-measurable set $S \subseteq \mathbb{R}$,
+$L^1_G(S) \subseteq L^1_H(S)$. -/
+theorem l1GSpace_subset_l1HSpace_of_nullMeasurableSet {S : Set ℝ}
+    (hS : NullMeasurableSet S volume) :
     L1GSpace S ⊆ L1HSpace S := by
   intro f hf
-  have hf_meas : Measurable (S.domRestrict f) := (mem_l1GSpace_iff.mp hf).1
-  have hf_G := memFiniteMeasureIntegrableOn_of_mem_l1GSpace hS hf
-  exact (mem_l1HSpace_iff_memSuperlevelFiniteOn hS).mpr
-    ⟨hf_meas, hf_G.memSuperlevelFiniteOn_of_measurableSet hS⟩
+  exact mem_l1HSpace_iff_memSuperlevelFiniteOn.mpr
+    ((memFiniteMeasureIntegrableOn_of_mem_l1GSpace hf).memSuperlevelFiniteOn hS)
+
+/-- On any Borel-measurable set $S \subseteq \mathbb{R}$, $L^1_G(S) \subseteq L^1_H(S)$. -/
+theorem l1GSpace_subset_l1HSpace_of_measurableSet {S : Set ℝ} (hS : MeasurableSet S) :
+    L1GSpace S ⊆ L1HSpace S :=
+  l1GSpace_subset_l1HSpace_of_nullMeasurableSet hS.nullMeasurableSet
 
 /-- On any interval $\mathbb{I} \subseteq \mathbb{R}$ (`I.OrdConnected`),
 $L^1_G(\mathbb{I}) \subseteq L^1_H(\mathbb{I})$. -/
 theorem l1GSpace_subset_l1HSpace {I : Set ℝ} (hI : I.OrdConnected) :
     L1GSpace I ⊆ L1HSpace I :=
   l1GSpace_subset_l1HSpace_of_measurableSet hI.measurableSet
+
+/-- On any non-degenerate interval $\mathbb{I} \subseteq \mathbb{R}$ (`I.OrdConnected` and
+`I.Nontrivial`), the inclusion $L^1_G(\mathbb{I}) \subsetneq L^1_H(\mathbb{I})$ is strict,
+witnessed by $x \mapsto 1 / (x - x_0)$ for a point $x_0 \in \mathbb{I}$. -/
+theorem l1GSpace_ssubset_l1HSpace {I : Set ℝ} (hI : I.OrdConnected) (hne : I.Nontrivial) :
+    L1GSpace I ⊂ L1HSpace I := by
+  refine ⟨l1GSpace_subset_l1HSpace hI, ?_⟩
+  obtain ⟨x₀, hx₀, x₁, hx₁, hne'⟩ := hne
+  wlog hlt : x₀ < x₁ generalizing x₀ x₁
+  · exact this x₁ hx₁ x₀ hx₀ hne'.symm (lt_of_le_of_ne (not_lt.mp hlt) hne'.symm)
+  let f : ℝ → ℝ := fun x ↦ 1 / (x - x₀)
+  have hf_meas : Measurable f := measurable_const.div (measurable_id.sub measurable_const)
+  have hf_H : f ∈ L1HSpace I := by
+    refine mem_l1HSpace_iff.mpr ⟨hf_meas.nullMeasurable, 1, one_pos, ?_⟩
+    have hsub : {x ∈ I | (1 : ℝ) ≤ |f x|} ⊆ Set.Icc (x₀ - 1) (x₀ + 1) := by
+      intro x ⟨_, hx⟩
+      dsimp only [f] at hx
+      rw [one_div, abs_inv] at hx
+      have hne0 : x - x₀ ≠ 0 := by
+        intro h0
+        rw [h0, abs_zero, inv_zero] at hx
+        linarith
+      have hle : |x - x₀| ≤ 1 := by
+        have hpos : 0 < |x - x₀| := abs_pos.mpr hne0
+        simpa using inv_le_one_of_one_le₀ hx
+      have habs := abs_le.mp hle
+      exact ⟨by linarith, by linarith⟩
+    refine (measure_mono hsub).trans_lt ?_
+    rw [Real.volume_Icc]
+    exact ENNReal.ofReal_lt_top
+  have hf_notG : f ∉ L1GSpace I := by
+    intro hG
+    have hK_sub : Set.Ioo x₀ x₁ ⊆ I :=
+      Set.Ioo_subset_Icc_self.trans (hI.out hx₀ hx₁)
+    have hK_fin : volume (Set.Ioo x₀ x₁) < ∞ := by
+      rw [Real.volume_Ioo]
+      exact ENNReal.ofReal_lt_top
+    have hf_G := memFiniteMeasureIntegrableOn_of_mem_l1GSpace hG
+    have hInt : IntegrableOn f (Set.Ioo x₀ x₁) volume :=
+      hf_G.integrableOn measurableSet_Ioo hK_sub hK_fin
+    have hII : IntervalIntegrable f volume x₀ x₁ :=
+      (intervalIntegrable_iff_integrableOn_Ioo_of_le hlt.le).mpr hInt
+    have hII' : IntervalIntegrable (fun y : ℝ ↦ 1 / ((y + x₀) - x₀)) volume (x₀ - x₀) (x₁ - x₀) :=
+      hII.comp_add_right x₀
+    simp only [add_sub_cancel_right, sub_self, one_div] at hII'
+    rw [intervalIntegrable_inv_iff, Set.uIcc_of_le (sub_nonneg.mpr hlt.le)] at hII'
+    rcases hII' with h0 | hnot
+    · linarith
+    · exact hnot ⟨le_rfl, sub_nonneg.mpr hlt.le⟩
+  exact Set.not_subset.mpr ⟨f, hf_H, hf_notG⟩
+
+/-- On an empty or singleton set $I \subseteq \mathbb{R}$ (`I.Subsingleton`),
+$L^1_G(I) = L^1_H(I)$ (both equal `Set.univ`), explaining why non-degeneracy is required for strict
+inclusion in Theorem 2. -/
+theorem l1GSpace_eq_l1HSpace_of_subsingleton {I : Set ℝ} (hI : I.Subsingleton) :
+    L1GSpace I = L1HSpace I := by
+  have hvol : volume I = 0 := hI.countable.measure_zero volume
+  have hres : volume.restrict I = 0 := Measure.restrict_eq_zero.mpr hvol
+  ext f
+  have hf_meas : NullMeasurable f (volume.restrict I) :=
+    nullMeasurable_iff_aestronglyMeasurable.mpr (hres ▸ aestronglyMeasurable_zero_measure f)
+  refine ⟨fun _ ↦ mem_l1HSpace_iff.mpr ⟨hf_meas, 1, one_pos, ?_⟩,
+    fun _ ↦ mem_l1GSpace_iff.mpr ⟨hf_meas, fun K _ hKI _ ↦ ?_⟩⟩
+  · rw [measure_mono_null (Set.sep_subset I _) hvol]; exact ENNReal.zero_lt_top
+  · rw [Measure.restrict_eq_zero.mpr (measure_mono_null hKI hvol), lintegral_zero_measure]
+    exact ENNReal.zero_lt_top
 
 /-- Complement inclusion $(L^1_H(\mathbb{I}))^c \subseteq (L^1_G(\mathbb{I}))^c$ for any interval
 $\mathbb{I} \subseteq \mathbb{R}$. -/
@@ -655,7 +708,7 @@ theorem derivWithin_mem_l1HSpace_of_mem_acSpace {I : Set ℝ} (hI : I.OrdConnect
 /-- `deriv periodicSqrt` does not belong to $L^1_H(\mathbb{R})$. -/
 theorem deriv_periodicSqrt_notMem_l1HSpace_univ :
     deriv periodicSqrt ∉ L1HSpace Set.univ := by
-  rw [deriv_mem_l1HSpace_iff MeasurableSet.univ]
+  rw [deriv_mem_l1HSpace_iff]
   exact not_memSuperlevelFiniteOn_deriv_periodicSqrt
 
 /-- Contrapositive deduction `f' ∉ L^1_H(ℝ) ⇒ f' ∉ L^1_G(ℝ) ⇒ f ∉ AC(ℝ)` for `periodicSqrt`. -/
@@ -663,95 +716,128 @@ theorem periodicSqrt_notMem_acSpace_univ_via_l1HSpace :
     deriv periodicSqrt ∉ L1GSpace Set.univ ∧ periodicSqrt ∉ ACSpace Set.univ := by
   have hnotG : deriv periodicSqrt ∉ L1GSpace Set.univ := fun hG ↦
     deriv_periodicSqrt_notMem_l1HSpace_univ (l1GSpace_subset_l1HSpace ordConnected_univ hG)
-  have hnotAC : periodicSqrt ∉ ACSpace Set.univ := fun hAC ↦
-    hnotG ((mem_acSpace_univ_iff.mp hAC).2)
-  exact ⟨hnotG, hnotAC⟩
+  exact ⟨hnotG, fun hAC ↦ hnotG (mem_acSpace_univ_iff.mp hAC).2⟩
 
 end Theorem2
 
-/-! ### 5. Section 6: Standard Spaces, Decomposition, Venn Witnesses, and Classification -/
+/-! ### 5. Section 2: Standard Spaces, Decomposition, Venn Witnesses, and Classification -/
 
 section SpaceClassification
 
-/-- The Lebesgue integrable space $L^1(I)$ as a subset of `ℝ → ℝ`: functions with measurable
-domain restriction to $I$ that are integrable on $I$. -/
-def L1Space (I : Set ℝ) : Set (ℝ → ℝ) :=
-  {f | Measurable (I.domRestrict f) ∧ IntegrableOn f I volume}
+/-- The Lebesgue integrable space $L^1(I)$ as a subset of `ℝ → ℝ`: Lebesgue measurable functions
+on $I$ that are integrable on $I$. -/
+@[nolint defsWithUnderscore, expose] def L1Space (I : Set ℝ) : Set (ℝ → ℝ) :=
+  {f | NullMeasurable f (volume.restrict I) ∧ IntegrableOn f I volume}
 
 /-- Definitional unfolding of `L1Space`. -/
 theorem l1Space_def (I : Set ℝ) :
-    L1Space I = {f | Measurable (I.domRestrict f) ∧ IntegrableOn f I volume} :=
+    L1Space I = {f | NullMeasurable f (volume.restrict I) ∧ IntegrableOn f I volume} :=
   rfl
 
 /-- Membership characterization for `L1Space`. -/
 @[simp]
 theorem mem_l1Space_iff {f : ℝ → ℝ} {I : Set ℝ} :
-    f ∈ L1Space I ↔ Measurable (I.domRestrict f) ∧ IntegrableOn f I volume :=
+    f ∈ L1Space I ↔ NullMeasurable f (volume.restrict I) ∧ IntegrableOn f I volume :=
   Iff.rfl
 
+/-- Direct equivalence between `L1Space I` and `IntegrableOn f I volume`. -/
+theorem mem_l1Space_iff_integrableOn {f : ℝ → ℝ} {I : Set ℝ} :
+    f ∈ L1Space I ↔ IntegrableOn f I volume :=
+  ⟨fun h ↦ h.2, fun h ↦ ⟨nullMeasurable_iff_aestronglyMeasurable.mpr h.aestronglyMeasurable, h⟩⟩
+
 /-- The essentially bounded space $L^\infty(I)$ as a subset of `ℝ → ℝ`. -/
-def LInftySpace (I : Set ℝ) : Set (ℝ → ℝ) :=
-  {f | Measurable (I.domRestrict f) ∧ MemLp f ∞ (volume.restrict I)}
+@[nolint defsWithUnderscore, expose] def LInftySpace (I : Set ℝ) : Set (ℝ → ℝ) :=
+  {f | NullMeasurable f (volume.restrict I) ∧ MemLp f ∞ (volume.restrict I)}
 
 /-- Definitional unfolding of `LInftySpace`. -/
 theorem lInftySpace_def (I : Set ℝ) :
-    LInftySpace I = {f | Measurable (I.domRestrict f) ∧ MemLp f ∞ (volume.restrict I)} :=
+    LInftySpace I = {f | NullMeasurable f (volume.restrict I) ∧ MemLp f ∞ (volume.restrict I)} :=
   rfl
 
 /-- Membership characterization for `LInftySpace`. -/
 @[simp]
 theorem mem_lInftySpace_iff {f : ℝ → ℝ} {I : Set ℝ} :
-    f ∈ LInftySpace I ↔ Measurable (I.domRestrict f) ∧ MemLp f ∞ (volume.restrict I) :=
+    f ∈ LInftySpace I ↔ NullMeasurable f (volume.restrict I) ∧ MemLp f ∞ (volume.restrict I) :=
   Iff.rfl
 
+/-- Direct equivalence between `LInftySpace I` and `MemLp f ∞ (volume.restrict I)`. -/
+theorem mem_lInftySpace_iff_memLp {f : ℝ → ℝ} {I : Set ℝ} :
+    f ∈ LInftySpace I ↔ MemLp f ∞ (volume.restrict I) :=
+  ⟨fun h ↦ h.2, fun h ↦ ⟨nullMeasurable_iff_aestronglyMeasurable.mpr h.aestronglyMeasurable, h⟩⟩
+
 /-- The locally integrable space $L^1_{\mathrm{loc}}(I)$ as a subset of `ℝ → ℝ`. -/
-def L1LocSpace (I : Set ℝ) : Set (ℝ → ℝ) :=
-  {f | Measurable (I.domRestrict f) ∧ LocallyIntegrableOn f I volume}
+@[nolint defsWithUnderscore, expose] def L1LocSpace (I : Set ℝ) : Set (ℝ → ℝ) :=
+  {f | NullMeasurable f (volume.restrict I) ∧ LocallyIntegrableOn f I volume}
 
 /-- Definitional unfolding of `L1LocSpace`. -/
 theorem l1LocSpace_def (I : Set ℝ) :
-    L1LocSpace I = {f | Measurable (I.domRestrict f) ∧ LocallyIntegrableOn f I volume} :=
+    L1LocSpace I = {f | NullMeasurable f (volume.restrict I) ∧ LocallyIntegrableOn f I volume} :=
   rfl
 
 /-- Membership characterization for `L1LocSpace`. -/
 @[simp]
 theorem mem_l1LocSpace_iff {f : ℝ → ℝ} {I : Set ℝ} :
-    f ∈ L1LocSpace I ↔ Measurable (I.domRestrict f) ∧ LocallyIntegrableOn f I volume :=
+    f ∈ L1LocSpace I ↔ NullMeasurable f (volume.restrict I) ∧ LocallyIntegrableOn f I volume :=
   Iff.rfl
+
+private lemma aestronglyMeasurable_of_locallyIntegrableOn {f : ℝ → ℝ} {I : Set ℝ}
+    (hf : LocallyIntegrableOn f I volume) :
+    AEStronglyMeasurable f (volume.restrict I) := by
+  let B : ℚ × ℕ → Set ℝ := fun p ↦ Metric.ball (p.1 : ℝ) (1 / ((p.2 : ℝ) + 1))
+  let S : Type := {p : ℚ × ℕ // IntegrableOn f (B p ∩ I) volume}
+  have hcover : ∀ x ∈ I, ∃ p : S, x ∈ B p.1 ∩ I := by
+    intro x hx
+    obtain ⟨s, hs_nhds, hs_int⟩ := hf x hx
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhdsWithin_iff.mp hs_nhds
+    obtain ⟨k, hk⟩ := exists_nat_one_div_lt (show 0 < ε / 2 by positivity)
+    have hr : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
+    obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn
+      (show x - 1 / ((k : ℝ) + 1) < x + 1 / ((k : ℝ) + 1) by linarith)
+    have hxq : dist x (q : ℝ) < 1 / ((k : ℝ) + 1) := by
+      rw [Real.dist_eq, abs_sub_lt_iff]; constructor <;> linarith
+    refine ⟨⟨(q, k), hs_int.mono_set fun y ⟨hyB, hyI⟩ ↦ hball ⟨?_, hyI⟩⟩, hxq, hx⟩
+    rw [Metric.mem_ball] at hyB ⊢
+    linarith [dist_triangle y (q : ℝ) x, dist_comm (q : ℝ) x]
+  have hI_eq : I = ⋃ p : S, B p.1 ∩ I := by
+    ext x
+    exact ⟨fun hx ↦ let ⟨p, hp⟩ := hcover x hx; Set.mem_iUnion.mpr ⟨p, hp⟩,
+      fun hx ↦ let ⟨_, hp⟩ := Set.mem_iUnion.mp hx; hp.2⟩
+  rw [hI_eq, aestronglyMeasurable_iUnion_iff]
+  exact fun p ↦ p.2.aestronglyMeasurable
+
+/-- Direct equivalence between `L1LocSpace I` and `LocallyIntegrableOn f I volume`. -/
+theorem mem_l1LocSpace_iff_locallyIntegrableOn {f : ℝ → ℝ} {I : Set ℝ} :
+    f ∈ L1LocSpace I ↔ LocallyIntegrableOn f I volume :=
+  ⟨fun h ↦ h.2, fun h ↦
+    ⟨nullMeasurable_iff_aestronglyMeasurable.mpr
+      (aestronglyMeasurable_of_locallyIntegrableOn h), h⟩⟩
 
 /-- Inclusion $L^1(S) \subseteq L^1_G(S)$ for any subset $S \subseteq \mathbb{R}$. -/
 theorem l1Space_subset_l1GSpace {S : Set ℝ} :
-    L1Space S ⊆ L1GSpace S := by
-  intro f hf
-  obtain ⟨hf_meas, hf_int⟩ := mem_l1Space_iff.mp hf
-  refine mem_l1GSpace_iff.mpr ⟨hf_meas, fun K _ hKS _ ↦ ?_⟩
-  have hfin := (hf_int.mono_set hKS).2
-  simpa only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs] using hfin
+    L1Space S ⊆ L1GSpace S := fun _ hf ↦
+  let ⟨hf_meas, hf_int⟩ := mem_l1Space_iff.mp hf
+  mem_l1GSpace_iff.mpr ⟨hf_meas, fun _ _ hKS _ ↦ by
+    simpa only [HasFiniteIntegral, Real.eNorm_eq_ofReal_abs] using (hf_int.mono_set hKS).2⟩
 
 /-- Inclusion $L^\infty(S) \subseteq L^1_G(S)$ for any measurable subset
 $S \subseteq \mathbb{R}$. -/
 theorem lInftySpace_subset_l1GSpace {S : Set ℝ} (hS : MeasurableSet S) :
-    LInftySpace S ⊆ L1GSpace S := by
-  intro f hf
-  obtain ⟨hf_meas, hf_inf⟩ := mem_lInftySpace_iff.mp hf
-  exact (mem_l1GSpace_iff_memFiniteMeasureIntegrableOn hS).mpr
-    ⟨hf_meas, hf_inf.memFiniteMeasureIntegrableOn_top⟩
+    LInftySpace S ⊆ L1GSpace S := fun _ hf ↦
+  (mem_l1GSpace_iff_memFiniteMeasureIntegrableOn hS).mpr
+    (mem_lInftySpace_iff.mp hf).2.memFiniteMeasureIntegrableOn_top
 
 /-- Inclusion $L^1_G(S) \subseteq L^1_{\mathrm{loc}}(S)$ for any measurable subset
 $S \subseteq \mathbb{R}$. -/
 theorem l1GSpace_subset_l1LocSpace {S : Set ℝ} (hS : MeasurableSet S) :
-    L1GSpace S ⊆ L1LocSpace S := by
-  intro f hf
-  have hf_meas : Measurable (S.domRestrict f) := (mem_l1GSpace_iff.mp hf).1
-  have hf_G := memFiniteMeasureIntegrableOn_of_mem_l1GSpace hS hf
-  exact mem_l1LocSpace_iff.mpr ⟨hf_meas, hf_G.locallyIntegrableOn hS⟩
+    L1GSpace S ⊆ L1LocSpace S := fun _ hf ↦
+  mem_l1LocSpace_iff.mpr ⟨(mem_l1GSpace_iff.mp hf).1,
+    (memFiniteMeasureIntegrableOn_of_mem_l1GSpace hf).locallyIntegrableOn hS⟩
 
 /-- Combined inclusion $L^1_G(S) \subseteq L^1_{\mathrm{loc}}(S) \cap L^1_H(S)$ for any measurable
 subset $S \subseteq \mathbb{R}$. -/
 theorem l1GSpace_subset_l1LocSpace_inter_l1HSpace {S : Set ℝ} (hS : MeasurableSet S) :
     L1GSpace S ⊆ L1LocSpace S ∩ L1HSpace S :=
-  Set.subset_inter (l1GSpace_subset_l1LocSpace hS)
-    (l1GSpace_subset_l1HSpace_of_measurableSet hS)
+  Set.subset_inter (l1GSpace_subset_l1LocSpace hS) (l1GSpace_subset_l1HSpace_of_measurableSet hS)
 
 /-- If $f \in AC(I)$ on an interval $I \subseteq \mathbb{R}$, then $f' \in L^1_{\mathrm{loc}}(I)$.
 -/
@@ -761,88 +847,40 @@ theorem deriv_mem_l1LocSpace_of_mem_acSpace {I : Set ℝ} (hI : I.OrdConnected)
   l1GSpace_subset_l1LocSpace hI.measurableSet ((mem_acSpace_iff_acLoc_and_deriv hI).mp hf).2
 
 /-- **Characterization $L^1_G(I) = L^1(I) + L^\infty(I)$**: on any Borel-measurable set
-$I \subseteq \mathbb{R}$, $f \in L^1_G(I)$ if and only if $I.\mathrm{domRestrict}\,f$ is
-measurable and $f$ decomposes pointwise everywhere on $I$ as $g + h$ with $g \in L^1(I)$ and
-$h \in L^\infty(I)$. -/
+$I \subseteq \mathbb{R}$, $f \in L^1_G(I)$ if and only if $f$ decomposes pointwise everywhere on
+$I$ as $g + h$ with $g \in L^1(I)$ and $h \in L^\infty(I)$. -/
 theorem mem_l1GSpace_iff_exists_l1Space_add_lInftySpace {f : ℝ → ℝ} {I : Set ℝ}
     (hI : MeasurableSet I) :
     f ∈ L1GSpace I ↔
-      Measurable (I.domRestrict f) ∧
-        ∃ g ∈ L1Space I, ∃ h ∈ LInftySpace I, ∀ x ∈ I, f x = g x + h x := by
+      ∃ g ∈ L1Space I, ∃ h ∈ LInftySpace I, ∀ x ∈ I, f x = g x + h x := by
   constructor
   · intro hf
-    obtain ⟨hf_meas, _⟩ := mem_l1GSpace_iff.mp hf
-    refine ⟨hf_meas, ?_⟩
-    let f₀ : ℝ → ℝ := I.indicator f
-    have hf₀_meas : Measurable f₀ := by
-      refine measurable_of_restrict_of_restrict_compl hI ?_ ?_
-      · have h1 : I.domRestrict f₀ = I.domRestrict f := by
-          ext x
-          exact Set.indicator_of_mem x.2 f
-        rw [h1]
-        exact hf_meas
-      · have h2 : Iᶜ.domRestrict f₀ = fun _ ↦ (0 : ℝ) := by
-          ext x
-          exact Set.indicator_of_notMem x.2 f
-        rw [h2]
-        exact measurable_const
-    have hf_ae : f =ᵐ[volume.restrict I] f₀ := by
-      filter_upwards [ae_restrict_mem hI] with x hx
-      exact (Set.indicator_of_mem hx f).symm
-    have hf₀_G : MemFiniteMeasureIntegrableOn f₀ I volume :=
-      (memFiniteMeasureIntegrableOn_of_mem_l1GSpace hI hf).congr_ae hf_ae
-    have hf₀_H : MemSuperlevelFiniteOn f₀ I volume :=
-      hf₀_G.memSuperlevelFiniteOn_of_measurableSet hI
-    obtain ⟨M, hM_pos, hM_fin⟩ := hf₀_H.exists_superlevel_lt_top
-    let A : Set ℝ := {x ∈ I | M ≤ |f₀ x|}
-    have hA_meas : MeasurableSet A :=
-      hI.inter (measurableSet_le measurable_const (continuous_abs.measurable.comp hf₀_meas))
-    have hAS : A ⊆ I := fun _ hx ↦ hx.1
-    have hA_fin : volume A < ∞ := by
-      simpa only [A, Real.norm_eq_abs] using hM_fin
-    let g : ℝ → ℝ := A.indicator f₀
-    let h : ℝ → ℝ := (I \ A).indicator f₀
-    have hg_meas : Measurable g := hf₀_meas.indicator hA_meas
-    have hh_meas : Measurable h := hf₀_meas.indicator (hI.diff hA_meas)
-    have hg_mem : g ∈ L1Space I := by
-      refine mem_l1Space_iff.mpr ⟨hg_meas.comp measurable_subtype_coe, ?_⟩
-      have hIntA : IntegrableOn f₀ A volume := hf₀_G.integrableOn hA_meas hAS hA_fin
-      exact ((integrable_indicator_iff hA_meas).mpr hIntA).integrableOn
-    have hh_mem : h ∈ LInftySpace I := by
-      refine mem_lInftySpace_iff.mpr ⟨hh_meas.comp measurable_subtype_coe, ?_⟩
-      refine memLp_top_of_bound hh_meas.aestronglyMeasurable M (Eventually.of_forall fun x ↦ ?_)
-      by_cases hx : x ∈ I \ A
-      · rw [show h x = f₀ x from Set.indicator_of_mem hx f₀, Real.norm_eq_abs]
-        exact (lt_of_not_ge fun hge ↦ hx.2 ⟨hx.1, hge⟩).le
-      · rw [show h x = 0 from Set.indicator_of_notMem hx f₀, norm_zero]
-        exact hM_pos.le
-    refine ⟨g, hg_mem, h, hh_mem, fun x hxI ↦ ?_⟩
-    have hf₀_eq : f₀ x = f x := Set.indicator_of_mem hxI f
-    by_cases hxA : x ∈ A
-    · have hxnot : x ∉ I \ A := fun hx ↦ hx.2 hxA
-      simp [g, h, Set.indicator_of_mem hxA, Set.indicator_of_notMem hxnot, hf₀_eq]
-    · have hxdiff : x ∈ I \ A := ⟨hxI, hxA⟩
-      simp [g, h, Set.indicator_of_notMem hxA, Set.indicator_of_mem hxdiff, hf₀_eq]
-  · rintro ⟨hf_meas, g, hg, h, hh, heq⟩
-    have hgG := memFiniteMeasureIntegrableOn_of_mem_l1GSpace hI (l1Space_subset_l1GSpace hg)
-    have hhG := memFiniteMeasureIntegrableOn_of_mem_l1GSpace hI (lInftySpace_subset_l1GSpace hI hh)
-    have hgh_ae : f =ᵐ[volume.restrict I] g + h :=
-      ae_restrict_of_forall_mem hI fun x hx ↦ heq x hx
+    obtain ⟨g₀, h₀, hg₀, hh₀, hf_ae⟩ :=
+      (memFiniteMeasureIntegrableOn_iff_exists_integrableOn_add_memLp_top hI).mp
+        (memFiniteMeasureIntegrableOn_of_mem_l1GSpace hf)
+    let g : ℝ → ℝ := fun x ↦ f x - h₀ x
+    have hg_ae : g =ᵐ[volume.restrict I] g₀ := by
+      filter_upwards [hf_ae] with x hx
+      dsimp only [g, Pi.add_apply] at hx ⊢; linarith
+    exact ⟨g, mem_l1Space_iff_integrableOn.mpr (Integrable.congr hg₀ hg_ae.symm),
+      h₀, mem_lInftySpace_iff_memLp.mpr hh₀, fun x _ ↦ by dsimp only [g]; ring⟩
+  · rintro ⟨g, hg, h, hh, heq⟩
+    have hgG := memFiniteMeasureIntegrableOn_of_mem_l1GSpace (l1Space_subset_l1GSpace hg)
+    have hhG := memFiniteMeasureIntegrableOn_of_mem_l1GSpace (lInftySpace_subset_l1GSpace hI hh)
     exact (mem_l1GSpace_iff_memFiniteMeasureIntegrableOn hI).mpr
-      ⟨hf_meas, (hgG.add hhG).congr_ae hgh_ae.symm⟩
+      ((hgG.add hhG).congr_ae (ae_restrict_of_forall_mem hI fun x hx ↦ (heq x hx).symm))
 
 /-- First Venn-diagram witness function $f_1(x) = x$, lying in
 $L^1_{\mathrm{loc}}(\mathbb{R}) \setminus L^1_H(\mathbb{R})$. -/
-def vennFun1 (x : ℝ) : ℝ := x
+@[nolint defsWithUnderscore, expose] def vennFun1 (x : ℝ) : ℝ := x
 
 /-- Definitional unfolding of `vennFun1`. -/
-theorem vennFun1_def (x : ℝ) : vennFun1 x = x :=
-  rfl
+theorem vennFun1_def (x : ℝ) : vennFun1 x = x := rfl
 
 /-- Second Venn-diagram witness function
 $f_2(x) = \sum_{n=1}^{\infty} n \cdot \chi_{[n, n + 1/n^2]}(x)$, lying in
 $(L^1_{\mathrm{loc}}(\mathbb{R}) \cap L^1_H(\mathbb{R})) \setminus L^1_G(\mathbb{R})$. -/
-noncomputable def vennFun2 (x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore, expose] noncomputable def vennFun2 (x : ℝ) : ℝ :=
   ∑' n : ℕ, ((n : ℝ) + 1) *
     (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator
       (fun _ ↦ (1 : ℝ)) x
@@ -852,29 +890,25 @@ theorem vennFun2_def (x : ℝ) :
     vennFun2 x =
       ∑' n : ℕ, ((n : ℝ) + 1) *
         (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator
-          (fun _ ↦ (1 : ℝ)) x :=
-  rfl
+          (fun _ ↦ (1 : ℝ)) x := rfl
 
 /-- Third Venn-diagram witness function $f_3(x) = 1 / x$ (with totalized value `0` at `0`), lying
 in $L^1_H(\mathbb{R}) \setminus L^1_{\mathrm{loc}}(\mathbb{R})$. -/
-noncomputable def vennFun3 (x : ℝ) : ℝ := 1 / x
+@[nolint defsWithUnderscore, expose] noncomputable def vennFun3 (x : ℝ) : ℝ := 1 / x
 
 /-- Definitional unfolding of `vennFun3`. -/
-theorem vennFun3_def (x : ℝ) : vennFun3 x = 1 / x :=
-  rfl
+theorem vennFun3_def (x : ℝ) : vennFun3 x = 1 / x := rfl
 
 /-- `vennFun1` belongs to $L^1_{\mathrm{loc}}(\mathbb{R})$. -/
-theorem vennFun1_mem_l1LocSpace_univ : vennFun1 ∈ L1LocSpace Set.univ := by
-  refine mem_l1LocSpace_iff.mpr
-    ⟨(measurable_id (α := ℝ)).comp measurable_subtype_coe, ?_⟩
-  have hcont : Continuous vennFun1 := continuous_id
-  exact (hcont.locallyIntegrable (μ := volume)).locallyIntegrableOn Set.univ
+theorem vennFun1_mem_l1LocSpace_univ : vennFun1 ∈ L1LocSpace Set.univ :=
+  mem_l1LocSpace_iff_locallyIntegrableOn.mpr
+    ((continuous_id : Continuous (fun x : ℝ ↦ x)).locallyIntegrable (μ := volume)
+      |>.locallyIntegrableOn Set.univ)
 
 /-- `vennFun1` does not belong to $L^1_H(\mathbb{R})$. -/
 theorem vennFun1_notMem_l1HSpace_univ : vennFun1 ∉ L1HSpace Set.univ := by
-  rw [show vennFun1 = fun x : ℝ ↦ x from funext vennFun1_def]
-  have hmeas : Measurable (fun x : ℝ ↦ x) := measurable_id
-  rw [mem_l1HSpace_of_measurable MeasurableSet.univ hmeas]
+  rw [show vennFun1 = fun x : ℝ ↦ x from funext vennFun1_def,
+    mem_l1HSpace_iff_memSuperlevelFiniteOn]
   exact not_memSuperlevelFiniteOn_id_univ
 
 /-- `vennFun1` does not belong to $L^1_G(\mathbb{R})$. -/
@@ -893,59 +927,46 @@ private lemma vennTerm_summable (x : ℝ) :
     Summable (fun n : ℕ ↦ ((n : ℝ) + 1) *
       (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator
         (fun _ ↦ (1 : ℝ)) x) := by
-  refine summable_of_ne_finset_zero (s := Finset.range (⌊max x 0⌋₊ + 1)) fun n hn ↦ ?_
-  rw [Finset.mem_range, not_lt] at hn
-  have hlt : x < (n : ℝ) + 1 := by
-    have hfl : max x 0 < (⌊max x 0⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one _
-    have hle : (⌊max x 0⌋₊ : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast hn
-    linarith [le_max_left x 0]
-  exact vennTerm_eq_zero_of_lt hlt
+  refine summable_of_ne_finset_zero (s := Finset.range (⌊max x 0⌋₊ + 1)) fun n hn ↦
+    vennTerm_eq_zero_of_lt ?_
+  have hfl : max x 0 < (⌊max x 0⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hle : (⌊max x 0⌋₊ : ℝ) + 1 ≤ (n : ℝ) := by
+    exact_mod_cast (not_lt.mp (Finset.mem_range.not.mp hn))
+  linarith [le_max_left x 0]
 
 private lemma measurable_vennFun2 : Measurable vennFun2 := by
   let S : ℕ → ℝ → ℝ := fun N x ↦ ∑ n ∈ Finset.range N, ((n : ℝ) + 1) *
-    (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator
-      (fun _ ↦ (1 : ℝ)) x
-  have hS_meas : ∀ N : ℕ, Measurable (S N) := fun N ↦ by
-    refine Finset.measurable_sum (Finset.range N) fun n _ ↦ ?_
-    exact measurable_const.mul (measurable_const.indicator measurableSet_Icc)
-  have hS_tend : Tendsto S atTop (𝓝 vennFun2) :=
-    tendsto_pi_nhds.mpr fun x ↦ by
-      rw [vennFun2_def]
-      exact (vennTerm_summable x).hasSum.tendsto_sum_nat
-  exact measurable_of_tendsto_metrizable hS_meas hS_tend
+    (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator (fun _ ↦ (1 : ℝ)) x
+  refine measurable_of_tendsto_metrizable
+    (fun N ↦ Finset.measurable_sum (Finset.range N) fun _ _ ↦
+      measurable_const.mul (measurable_const.indicator measurableSet_Icc))
+    (tendsto_pi_nhds.mpr fun x ↦ by
+      rw [vennFun2_def]; exact (vennTerm_summable x).hasSum.tendsto_sum_nat)
 
 /-- `vennFun2` belongs to $L^1_{\mathrm{loc}}(\mathbb{R})$. -/
 theorem vennFun2_mem_l1LocSpace_univ : vennFun2 ∈ L1LocSpace Set.univ := by
-  refine mem_l1LocSpace_iff.mpr ⟨measurable_vennFun2.comp measurable_subtype_coe, ?_⟩
+  refine mem_l1LocSpace_iff.mpr ⟨measurable_vennFun2.nullMeasurable, ?_⟩
   rw [locallyIntegrableOn_univ, locallyIntegrable_iff]
   intro K hK
   obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : ℝ)
   have hK_sub : K ⊆ Set.Icc (-R) R := fun x hx ↦ by
-    have hx' := hR hx
-    rwa [Real.closedBall_eq_Icc, zero_sub, zero_add] at hx'
+    have hx' := hR hx; rwa [Real.closedBall_eq_Icc, zero_sub, zero_add] at hx'
   let M : ℕ := ⌊max R 0⌋₊ + 1
   let F : ℝ → ℝ := ∑ n ∈ Finset.range M, fun x ↦ ((n : ℝ) + 1) *
-    (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator
-      (fun _ ↦ (1 : ℝ)) x
-  have hEq : Set.EqOn F vennFun2 (Set.Icc (-R) R) := by
-    intro x hx
+    (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator (fun _ ↦ (1 : ℝ)) x
+  have hEq : Set.EqOn F vennFun2 (Set.Icc (-R) R) := fun x hx ↦ by
     rw [vennFun2_def, tsum_eq_sum (s := Finset.range M)]
     · simp [F]
     · intro n hn
-      rw [Finset.mem_range, not_lt] at hn
       have hfl : max R 0 < (⌊max R 0⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one _
-      have hle : (⌊max R 0⌋₊ : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast hn
+      have hle : (⌊max R 0⌋₊ : ℝ) + 1 ≤ (n : ℝ) := by
+        exact_mod_cast (not_lt.mp (Finset.mem_range.not.mp hn))
       exact vennTerm_eq_zero_of_lt (by linarith [hx.2, le_max_left R 0])
   have hF_int : IntegrableOn F (Set.Icc (-R) R) volume := by
-    refine integrable_finsetSum' (Finset.range M) fun n _ ↦ ?_
-    have hmeas : Measurable (fun x : ℝ ↦ ((n : ℝ) + 1) *
-        (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator
-          (fun _ ↦ (1 : ℝ)) x) :=
-      measurable_const.mul (measurable_const.indicator measurableSet_Icc)
-    have hIcc_fin : volume (Set.Icc (-R) R) < ∞ := by
-      rw [Real.volume_Icc]; exact ENNReal.ofReal_lt_top
-    refine IntegrableOn.of_bound hIcc_fin hmeas.aestronglyMeasurable ((n : ℝ) + 1)
-      (Eventually.of_forall fun x ↦ ?_)
+    refine integrable_finsetSum' (Finset.range M) fun n _ ↦
+      IntegrableOn.of_bound (by rw [Real.volume_Icc]; exact ENNReal.ofReal_lt_top)
+        (measurable_const.mul (measurable_const.indicator measurableSet_Icc)).aestronglyMeasurable
+        ((n : ℝ) + 1) (Eventually.of_forall fun x ↦ ?_)
     rw [Real.norm_eq_abs]
     by_cases hx : x ∈ Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)
     · rw [Set.indicator_of_mem hx, mul_one, abs_of_nonneg (by positivity)]
@@ -955,154 +976,112 @@ theorem vennFun2_mem_l1LocSpace_univ : vennFun2 ∈ L1LocSpace Set.univ := by
 private lemma volume_iUnion_vennIcc_lt_top :
     volume (⋃ n : ℕ, Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)) < ∞ := by
   have hsumm : Summable (fun n : ℕ ↦ (1 : ℝ) / ((n : ℝ) + 1) ^ 2) := by
-    have h1 := (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr one_lt_two)
-    simpa [Nat.cast_add, Nat.cast_one] using h1
-  calc
-    volume (⋃ n : ℕ, Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2))
+    simpa [Nat.cast_add, Nat.cast_one] using
+      (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr one_lt_two)
+  calc volume (⋃ n : ℕ, Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2))
       ≤ ∑' n : ℕ, volume (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)) :=
         measure_iUnion_le _
-    _ = ∑' n : ℕ, ENNReal.ofReal (1 / ((n : ℝ) + 1) ^ 2) := by
-        refine tsum_congr fun n ↦ ?_
-        rw [Real.volume_Icc]; congr 1; ring
+    _ = ∑' n : ℕ, ENNReal.ofReal (1 / ((n : ℝ) + 1) ^ 2) :=
+        tsum_congr fun n ↦ by rw [Real.volume_Icc]; congr 1; ring
     _ = ENNReal.ofReal (∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 2) :=
         (ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ by positivity) hsumm).symm
     _ < ∞ := ENNReal.ofReal_lt_top
 
 /-- `vennFun2` belongs to $L^1_H(\mathbb{R})$. -/
 theorem vennFun2_mem_l1HSpace_univ : vennFun2 ∈ L1HSpace Set.univ := by
-  refine mem_l1HSpace_iff.mpr ⟨measurable_vennFun2.comp measurable_subtype_coe, 1, one_pos, ?_⟩
+  refine mem_l1HSpace_iff.mpr ⟨measurable_vennFun2.nullMeasurable, 1, one_pos, ?_⟩
   let U : Set ℝ := ⋃ n : ℕ, Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)
-  have hsub : {x ∈ (Set.univ : Set ℝ) | (1 : ℝ) ≤ |vennFun2 x|} ⊆ U := by
-    intro x ⟨_, hx⟩
+  have hsub : {x ∈ (Set.univ : Set ℝ) | (1 : ℝ) ≤ |vennFun2 x|} ⊆ U := fun x ⟨_, hx⟩ ↦ by
     by_contra hxU
-    have hzero : vennFun2 x = 0 := by
-      rw [vennFun2_def]
-      have hterm0 : ∀ n : ℕ, ((n : ℝ) + 1) *
-          (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator
-            (fun _ ↦ (1 : ℝ)) x = 0 := fun n ↦ by
-        have hnot : x ∉ Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2) := fun h ↦
-          hxU (Set.mem_iUnion.mpr ⟨n, h⟩)
-        rw [Set.indicator_of_notMem hnot, mul_zero]
-      rw [show (fun n : ℕ ↦ ((n : ℝ) + 1) *
-          (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator
-            (fun _ ↦ (1 : ℝ)) x) = (fun _ ↦ (0 : ℝ)) from funext hterm0, tsum_zero]
-    rw [hzero, abs_zero] at hx
-    linarith
+    have hterm0 : ∀ n : ℕ, ((n : ℝ) + 1) *
+        (Set.Icc ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)).indicator
+          (fun _ ↦ (1 : ℝ)) x = 0 := fun n ↦ by
+      rw [Set.indicator_of_notMem (fun h ↦ hxU (Set.mem_iUnion.mpr ⟨n, h⟩)), mul_zero]
+    have hzero : vennFun2 x = 0 := by rw [vennFun2_def, funext hterm0, tsum_zero]
+    rw [hzero, abs_zero] at hx; linarith
   exact (measure_mono hsub).trans_lt volume_iUnion_vennIcc_lt_top
 
 /-- `vennFun2` does not belong to $L^1_G(\mathbb{R})$. -/
 theorem vennFun2_notMem_l1GSpace_univ : vennFun2 ∉ L1GSpace Set.univ := by
   intro hG
-  let I_n : ℕ → Set ℝ := fun n ↦
-    Set.Ioo ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)
+  let I_n : ℕ → Set ℝ := fun n ↦ Set.Ioo ((n : ℝ) + 1) ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2)
   let K : Set ℝ := ⋃ n : ℕ, I_n n
   have hI_meas : ∀ n : ℕ, MeasurableSet (I_n n) := fun _ ↦ measurableSet_Ioo
-  have hK_meas : MeasurableSet K := MeasurableSet.iUnion hI_meas
+  have hsep : ∀ {a b : ℕ} {x : ℝ}, a < b → x ∈ I_n a →
+      x ∉ Set.Icc ((b : ℝ) + 1) ((b : ℝ) + 1 + 1 / ((b : ℝ) + 1) ^ 2) :=
+    fun {a} {b} {x} hab hxa hxb ↦ by
+      have hle : (a : ℝ) + 1 + 1 ≤ (b : ℝ) + 1 := by
+        exact_mod_cast Nat.add_le_add_right (Nat.succ_le_of_lt hab) 1
+      have hle1 : 1 / ((a : ℝ) + 1) ^ 2 ≤ 1 := div_le_one_of_le₀
+        (one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) a])) (by positivity)
+      linarith [hxa.2, hxb.1, hle, hle1]
   have hI_disj : Pairwise (Disjoint on I_n) := by
+    have hlt_disj : ∀ {i j : ℕ}, i < j → Disjoint (I_n i) (I_n j) := fun hlt ↦
+      Set.disjoint_left.mpr fun x hxi hxj ↦ hsep hlt hxi (Set.Ioo_subset_Icc_self hxj)
     intro i j hij
-    wlog hlt : i < j generalizing i j
-    · exact (this hij.symm (lt_of_le_of_ne (not_lt.mp hlt) hij.symm)).symm
-    have hijR : (i : ℝ) + 1 + 1 ≤ (j : ℝ) + 1 := by
-      exact_mod_cast Nat.add_le_add_right (Nat.succ_le_of_lt hlt) 1
-    have hsq : (1 : ℝ) ≤ ((i : ℝ) + 1) ^ 2 := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) i])
-    have hle1 : 1 / ((i : ℝ) + 1) ^ 2 ≤ 1 := div_le_one_of_le₀ hsq (by positivity)
-    refine Set.disjoint_left.mpr fun x hxi hxj ↦ ?_
-    dsimp only [I_n] at hxi hxj
-    linarith [hxi.2, hxj.1, hijR, hle1]
-  have hK_fin : volume K < ∞ := by
-    refine (measure_mono (Set.iUnion_mono fun n ↦ Set.Ioo_subset_Icc_self)).trans_lt
+    rcases lt_or_gt_of_ne hij with hlt | hgt
+    · exact hlt_disj hlt
+    · exact (hlt_disj hgt).symm
+  have hK_fin : volume K < ∞ :=
+    (measure_mono (Set.iUnion_mono fun _ ↦ Set.Ioo_subset_Icc_self)).trans_lt
       volume_iUnion_vennIcc_lt_top
-  have hval : ∀ (n : ℕ) {x : ℝ}, x ∈ I_n n → vennFun2 x = (n : ℝ) + 1 := by
-    intro n x hx
+  have hval : ∀ (n : ℕ) {x : ℝ}, x ∈ I_n n → vennFun2 x = (n : ℝ) + 1 := fun n x hx ↦ by
     rw [vennFun2_def, tsum_eq_single n]
     · rw [Set.indicator_of_mem (Set.Ioo_subset_Icc_self hx), mul_one]
     · intro m hm
       have hnot : x ∉ Set.Icc ((m : ℝ) + 1) ((m : ℝ) + 1 + 1 / ((m : ℝ) + 1) ^ 2) := by
         rcases lt_or_gt_of_ne hm with hlt | hgt
-        · have hle : (m : ℝ) + 1 + 1 ≤ (n : ℝ) + 1 := by
+        · intro hmem
+          have hle : (m : ℝ) + 1 + 1 ≤ (n : ℝ) + 1 := by
             exact_mod_cast Nat.add_le_add_right (Nat.succ_le_of_lt hlt) 1
-          have hsq : (1 : ℝ) ≤ ((m : ℝ) + 1) ^ 2 :=
-            one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) m])
-          have hle1 : 1 / ((m : ℝ) + 1) ^ 2 ≤ 1 := div_le_one_of_le₀ hsq (by positivity)
-          intro hmem
+          have hle1 : 1 / ((m : ℝ) + 1) ^ 2 ≤ 1 := div_le_one_of_le₀
+            (one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) m])) (by positivity)
           linarith [hx.1, hmem.2, hle, hle1]
-        · have hle : (n : ℝ) + 1 + 1 ≤ (m : ℝ) + 1 := by
-            exact_mod_cast Nat.add_le_add_right (Nat.succ_le_of_lt hgt) 1
-          have hsq : (1 : ℝ) ≤ ((n : ℝ) + 1) ^ 2 :=
-            one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
-          have hle1 : 1 / ((n : ℝ) + 1) ^ 2 ≤ 1 := div_le_one_of_le₀ hsq (by positivity)
-          intro hmem
-          linarith [hx.2, hmem.1, hle, hle1]
+        · exact hsep hgt hx
       rw [Set.indicator_of_notMem hnot, mul_zero]
   have hTerm : ∀ n : ℕ,
-      ∫⁻ x in I_n n, ENNReal.ofReal |vennFun2 x| = ENNReal.ofReal (1 / ((n : ℝ) + 1)) := by
-    intro n
+      ∫⁻ x in I_n n, ENNReal.ofReal |vennFun2 x| = ENNReal.ofReal (1 / ((n : ℝ) + 1)) := fun n ↦ by
     have hEq : Set.EqOn (fun x ↦ ENNReal.ofReal |vennFun2 x|)
         (fun _ ↦ ENNReal.ofReal ((n : ℝ) + 1)) (I_n n) := fun x hx ↦ by
-      dsimp only
-      rw [hval n hx, abs_of_nonneg (by positivity)]
+      dsimp only; rw [hval n hx, abs_of_nonneg (by positivity)]
     rw [setLIntegral_congr_fun (hI_meas n) hEq, setLIntegral_const]
-    dsimp only [I_n]
-    rw [Real.volume_Ioo]
-    have hmul := (ENNReal.ofReal_mul (show 0 ≤ (n : ℝ) + 1 by positivity)
-      (q := ((n : ℝ) + 1 + 1 / ((n : ℝ) + 1) ^ 2) - ((n : ℝ) + 1))).symm
-    rw [hmul]
+    dsimp only [I_n]; rw [Real.volume_Ioo, ← ENNReal.ofReal_mul (by positivity)]
     congr 1
     have hne : (n : ℝ) + 1 ≠ 0 := by positivity
-    field_simp [hne]
-    ring
+    field_simp [hne]; ring
   have hHarmonic_top : (∑' n : ℕ, ENNReal.ofReal (1 / ((n : ℝ) + 1))) = ∞ := by
     rw [ENNReal.tsum_eq_iSup_nat, eq_top_iff]
-    have hTend :
-        Tendsto (fun N : ℕ ↦ ∑ i ∈ Finset.range N, ENNReal.ofReal (1 / ((i : ℝ) + 1)))
-          atTop (𝓝 ∞) :=
-      (ENNReal.tendsto_ofReal_atTop.comp Real.tendsto_sum_range_one_div_nat_succ_atTop).congr
-        fun N ↦ ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity
-    exact le_of_tendsto' hTend fun N ↦
-      le_iSup (fun k : ℕ ↦ ∑ i ∈ Finset.range k, ENNReal.ofReal (1 / ((i : ℝ) + 1))) N
+    exact le_of_tendsto'
+      ((ENNReal.tendsto_ofReal_atTop.comp Real.tendsto_sum_range_one_div_nat_succ_atTop).congr
+        fun N ↦ ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity)
+      fun N ↦ le_iSup (fun k : ℕ ↦ ∑ i ∈ Finset.range k, ENNReal.ofReal (1 / ((i : ℝ) + 1))) N
   have hK_top : (∫⁻ x in K, ENNReal.ofReal |vennFun2 x|) = ∞ := by
-    dsimp only [K]
-    rw [lintegral_iUnion hI_meas hI_disj]
-    simp_rw [hTerm]
-    exact hHarmonic_top
-  exact ((mem_l1GSpace_iff.mp hG).2 hK_meas (Set.subset_univ _) hK_fin).ne hK_top
+    dsimp only [K]; rw [lintegral_iUnion hI_meas hI_disj]; simp_rw [hTerm]; exact hHarmonic_top
+  exact ((mem_l1GSpace_iff.mp hG).2 (MeasurableSet.iUnion hI_meas).nullMeasurableSet
+    (Set.subset_univ _) hK_fin).ne hK_top
 
-private lemma measurable_vennFun3 : Measurable vennFun3 := by
-  change Measurable (fun x : ℝ ↦ 1 / x)
-  exact measurable_const.div measurable_id
+private lemma measurable_vennFun3 : Measurable vennFun3 :=
+  measurable_const.div measurable_id
 
 /-- `vennFun3` belongs to $L^1_H(\mathbb{R})$. -/
 theorem vennFun3_mem_l1HSpace_univ : vennFun3 ∈ L1HSpace Set.univ := by
-  refine mem_l1HSpace_iff.mpr ⟨measurable_vennFun3.comp measurable_subtype_coe, 1, one_pos, ?_⟩
-  have hsub : {x ∈ (Set.univ : Set ℝ) | (1 : ℝ) ≤ |vennFun3 x|} ⊆ Set.Icc (-1) 1 := by
-    intro x ⟨_, hx⟩
-    rw [vennFun3_def, one_div, abs_inv] at hx
-    have hx_ne : x ≠ 0 := by
-      rintro rfl
-      norm_num at hx
-    have hax : |x| ≤ 1 := by
+  refine mem_l1HSpace_iff.mpr ⟨measurable_vennFun3.nullMeasurable, 1, one_pos, ?_⟩
+  have hsub : {x ∈ (Set.univ : Set ℝ) | (1 : ℝ) ≤ |vennFun3 x|} ⊆ Set.Icc (-1) 1 :=
+    fun x ⟨_, hx⟩ ↦ by
+      rw [vennFun3_def, one_div, abs_inv] at hx
+      have hx_ne : x ≠ 0 := by rintro rfl; norm_num at hx
       have hpos : 0 < |x| := abs_pos.mpr hx_ne
-      simpa using inv_le_one_of_one_le₀ hx
-    exact abs_le.mp hax
-  refine (measure_mono hsub).trans_lt ?_
-  rw [Real.volume_Icc]
-  exact ENNReal.ofReal_lt_top
+      exact abs_le.mp (by simpa using inv_le_one_of_one_le₀ hx)
+  exact (measure_mono hsub).trans_lt (by rw [Real.volume_Icc]; exact ENNReal.ofReal_lt_top)
 
 /-- `vennFun3` does not belong to $L^1_{\mathrm{loc}}(\mathbb{R})$. -/
-theorem vennFun3_notMem_l1LocSpace_univ : vennFun3 ∉ L1LocSpace Set.univ := by
-  intro hloc
-  have hLoc : LocallyIntegrable vennFun3 volume :=
-    locallyIntegrableOn_univ.mp (mem_l1LocSpace_iff.mp hloc).2
-  have hInt_Icc : IntegrableOn vennFun3 (Set.Icc 0 1) volume :=
-    hLoc.integrableOn_isCompact isCompact_Icc
-  have hEq : vennFun3 = fun x : ℝ ↦ x⁻¹ := by
-    ext x
-    rw [vennFun3_def, one_div]
+theorem vennFun3_notMem_l1LocSpace_univ : vennFun3 ∉ L1LocSpace Set.univ := fun hloc ↦ by
+  have hEq : vennFun3 = fun x : ℝ ↦ x⁻¹ := funext fun x ↦ by rw [vennFun3_def, one_div]
   have hInt_Ioc : IntegrableOn (fun x : ℝ ↦ x⁻¹) (Set.Ioc 0 1) volume := by
     rw [← hEq]
-    exact hInt_Icc.mono_set Set.Ioc_subset_Icc_self
-  have hII : IntervalIntegrable (fun x : ℝ ↦ x⁻¹) volume 0 1 :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mpr hInt_Ioc
+    exact ((locallyIntegrableOn_univ.mp (mem_l1LocSpace_iff.mp hloc).2).integrableOn_isCompact
+      isCompact_Icc).mono_set Set.Ioc_subset_Icc_self
+  have hII := (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mpr hInt_Ioc
   rw [intervalIntegrable_inv_iff, Set.uIcc_of_le zero_le_one] at hII
   rcases hII with h01 | h0not
   · norm_num at h01
@@ -1112,39 +1091,51 @@ theorem vennFun3_notMem_l1LocSpace_univ : vennFun3 ∉ L1LocSpace Set.univ := by
 theorem vennFun3_notMem_l1GSpace_univ : vennFun3 ∉ L1GSpace Set.univ := fun hG ↦
   vennFun3_notMem_l1LocSpace_univ (l1GSpace_subset_l1LocSpace MeasurableSet.univ hG)
 
-/-- Unbounded $L^1(\mathbb{R})$ spike `(0, 1).indicator (fun x ↦ 1 / √x)` separating
-$L^1(\mathbb{R})$ from $L^\infty(\mathbb{R})$. -/
-private noncomputable def vennSpikeFun (x : ℝ) : ℝ :=
-  (Set.Ioo (0 : ℝ) 1).indicator (fun t ↦ 1 / Real.sqrt t) x
+/-- Fourth Venn-diagram witness function $f_4$ from `main.tex:186-190`:
+$f_4(x) = 1 / \sqrt{|x|}$ for $-1 \le x \le 1, x \ne 0$, and $0$ otherwise, lying in
+$L^1(\mathbb{R}) \setminus L^\infty(\mathbb{R})$. -/
+@[nolint defsWithUnderscore, expose] noncomputable def vennFun4 (x : ℝ) : ℝ :=
+  if -1 ≤ x ∧ x ≤ 1 ∧ x ≠ 0 then 1 / Real.sqrt |x| else 0
 
-private lemma measurable_vennSpikeFun : Measurable vennSpikeFun :=
-  (measurable_const.div Real.continuous_sqrt.measurable).indicator measurableSet_Ioo
+/-- Definitional unfolding of `vennFun4`. -/
+theorem vennFun4_def (x : ℝ) :
+    vennFun4 x = if -1 ≤ x ∧ x ≤ 1 ∧ x ≠ 0 then 1 / Real.sqrt |x| else 0 := rfl
 
-private lemma vennSpikeFun_mem_l1Space_univ : vennSpikeFun ∈ L1Space Set.univ := by
-  refine mem_l1Space_iff.mpr ⟨measurable_vennSpikeFun.comp measurable_subtype_coe, ?_⟩
-  have hrpow : IntegrableOn (fun x : ℝ ↦ x ^ (-1 / 2 : ℝ)) (Set.Ioo (0 : ℝ) 1) volume :=
-    (intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).mpr (by norm_num)
-  have hEq : Set.EqOn (fun x : ℝ ↦ x ^ (-1 / 2 : ℝ)) (fun x ↦ 1 / Real.sqrt x)
-      (Set.Ioo (0 : ℝ) 1) := by
-    intro x hx
-    dsimp only
-    rw [Real.sqrt_eq_rpow, one_div, ← Real.rpow_neg hx.1.le]
-    norm_num
-  have hInt_Ioo : IntegrableOn (fun x : ℝ ↦ 1 / Real.sqrt x) (Set.Ioo (0 : ℝ) 1) volume :=
-    hrpow.congr_fun hEq measurableSet_Ioo
-  exact ((integrable_indicator_iff measurableSet_Ioo).mpr hInt_Ioo).integrableOn
+/-- Fifth Venn-diagram witness function $f_5(x) = 1$ from `main.tex:191`, lying in
+$L^\infty(\mathbb{R}) \setminus L^1(\mathbb{R})$. -/
+@[nolint defsWithUnderscore, expose] def vennFun5 (_x : ℝ) : ℝ := 1
+
+/-- Definitional unfolding of `vennFun5`. -/
+theorem vennFun5_def (x : ℝ) : vennFun5 x = 1 := rfl
+
+/-- Sixth Venn-diagram witness function $f_6$ from `main.tex:192-196`:
+$f_6(x) = 1$ for $-1 \le x \le 1$ and $0$ otherwise, lying in
+$(L^1(\mathbb{R}) \cap L^\infty(\mathbb{R})) \setminus \{0\}$. -/
+@[nolint defsWithUnderscore, expose] noncomputable def vennFun6 (x : ℝ) : ℝ :=
+  if -1 ≤ x ∧ x ≤ 1 then 1 else 0
+
+/-- Definitional unfolding of `vennFun6`. -/
+theorem vennFun6_def (x : ℝ) :
+    vennFun6 x = if -1 ≤ x ∧ x ≤ 1 then 1 else 0 := rfl
+
+/-- Seventh Venn-diagram witness function $f_7$ from `main.tex:197-201`:
+$f_7(x) = 1 / \sqrt{|x|}$ for $-1 \le x \le 1, x \ne 0$, and $1$ otherwise, lying in
+$L^1_G(\mathbb{R}) \setminus (L^1(\mathbb{R}) \cup L^\infty(\mathbb{R}))$. -/
+@[nolint defsWithUnderscore, expose] noncomputable def vennFun7 (x : ℝ) : ℝ :=
+  if -1 ≤ x ∧ x ≤ 1 ∧ x ≠ 0 then 1 / Real.sqrt |x| else 1
+
+/-- Definitional unfolding of `vennFun7`. -/
+theorem vennFun7_def (x : ℝ) :
+    vennFun7 x = if -1 ≤ x ∧ x ≤ 1 ∧ x ≠ 0 then 1 / Real.sqrt |x| else 1 := rfl
 
 private lemma notMem_lInftySpace_univ_of_unbounded_near_zero {f : ℝ → ℝ}
-    (hbig : ∀ M : ℝ, 0 < M → ∃ r : ℝ, 0 < r ∧
-      ∀ x ∈ Set.Ioo (0 : ℝ) r, M < |f x|) :
-    f ∉ LInftySpace Set.univ := by
-  intro hInf
+    (hbig : ∀ M : ℝ, 0 < M → ∃ r : ℝ, 0 < r ∧ ∀ x ∈ Set.Ioo (0 : ℝ) r, M < |f x|) :
+    f ∉ LInftySpace Set.univ := fun hInf ↦ by
   have hMemLp : MemLp f ∞ (volume.restrict Set.univ) := (mem_lInftySpace_iff.mp hInf).2
   set C : ℝ := (eLpNorm f ∞ (volume.restrict Set.univ)).toReal
   have hAE : ∀ᵐ x ∂volume, ‖f x‖ ≤ C := by
     have h1 : ∀ᵐ x ∂volume.restrict Set.univ, ‖f x‖ ≤ C := by
-      filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := volume.restrict Set.univ)]
-        with x hx
+      filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := volume.restrict Set.univ)] with x hx
       rw [← eLpNorm_exponent_top hMemLp.aestronglyMeasurable] at hx
       exact ENNReal.toReal_mono hMemLp.eLpNorm_lt_top.ne hx
     rwa [Measure.restrict_univ] at h1
@@ -1152,96 +1143,173 @@ private lemma notMem_lInftySpace_univ_of_unbounded_near_zero {f : ℝ → ℝ}
   have hvol_pos : 0 < volume (Set.Ioo (0 : ℝ) r) := by
     rw [Real.volume_Ioo]; exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hr_pos)
   have hnot : volume {x ∈ Set.Ioo (0 : ℝ) r | C < ‖f x‖} = 0 :=
-    measure_mono_null (fun x ⟨_, hx⟩ ↦ show ¬ ‖f x‖ ≤ C from not_le.mpr hx) (ae_iff.mp hAE)
-  have hsub : Set.Ioo (0 : ℝ) r ⊆ {x ∈ Set.Ioo (0 : ℝ) r | C < ‖f x‖} := by
-    intro x hx
-    refine ⟨hx, ?_⟩
-    rw [Real.norm_eq_abs]
-    linarith [hr_big x hx, le_max_left C 0]
+    measure_mono_null (fun x ⟨_, hx⟩ ↦ not_le.mpr hx) (ae_iff.mp hAE)
+  have hsub : Set.Ioo (0 : ℝ) r ⊆ {x ∈ Set.Ioo (0 : ℝ) r | C < ‖f x‖} := fun x hx ↦
+    ⟨hx, by rw [Real.norm_eq_abs]; linarith [hr_big x hx, le_max_left C 0]⟩
   exact hvol_pos.ne' (measure_mono_null hsub hnot)
 
 private lemma one_div_sqrt_gt_of_mem_Ioo {M x : ℝ} (hM : 0 < M)
     (hx : x ∈ Set.Ioo (0 : ℝ) (min 1 (1 / (4 * M ^ 2)))) :
     M < 1 / Real.sqrt x := by
-  have hx_lt : x < 1 / (4 * M ^ 2) := hx.2.trans_le (min_le_right _ _)
   have hsqrt_pos : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx.1
   have hsqrt_lt : Real.sqrt x < 1 / (2 * M) := by
-    have hsq := Real.sqrt_lt_sqrt hx.1.le hx_lt
-    have hrhs : Real.sqrt (1 / (4 * M ^ 2)) = 1 / (2 * M) := by
-      rw [show (1 : ℝ) / (4 * M ^ 2) = (1 / (2 * M)) ^ 2 by
-        rw [div_pow, one_pow, mul_pow]; norm_num]
-      exact Real.sqrt_sq (by positivity)
-    rwa [hrhs] at hsq
+    have hsq := Real.sqrt_lt_sqrt hx.1.le (hx.2.trans_le (min_le_right _ _))
+    rwa [show (1 : ℝ) / (4 * M ^ 2) = (1 / (2 * M)) ^ 2 by rw [div_pow, one_pow, mul_pow]; norm_num,
+      Real.sqrt_sq (by positivity)] at hsq
   have hdiv_gt : 2 * M < 1 / Real.sqrt x := by
-    rw [← one_div_one_div (2 * M)]
-    exact one_div_lt_one_div_of_lt hsqrt_pos hsqrt_lt
+    rw [← one_div_one_div (2 * M)]; exact one_div_lt_one_div_of_lt hsqrt_pos hsqrt_lt
   linarith
 
-private lemma vennSpikeFun_notMem_lInftySpace_univ : vennSpikeFun ∉ LInftySpace Set.univ := by
-  refine notMem_lInftySpace_univ_of_unbounded_near_zero fun M hM ↦ ?_
-  refine ⟨min 1 (1 / (4 * M ^ 2)), lt_min zero_lt_one (by positivity), fun x hx ↦ ?_⟩
-  have hx_Ioo : x ∈ Set.Ioo (0 : ℝ) 1 := ⟨hx.1, hx.2.trans_le (min_le_left _ _)⟩
-  rw [vennSpikeFun, Set.indicator_of_mem hx_Ioo, abs_of_nonneg (by positivity)]
-  exact one_div_sqrt_gt_of_mem_Ioo hM hx
+/-- `vennFun4` belongs to $L^1(\mathbb{R})$. -/
+theorem vennFun4_mem_l1Space_univ : vennFun4 ∈ L1Space Set.univ := by
+  rw [mem_l1Space_iff_integrableOn, integrableOn_univ]
+  let g : ℝ → ℝ := (Set.Ioo (0 : ℝ) 1).indicator (fun t ↦ 1 / Real.sqrt t)
+  let gNeg : ℝ → ℝ := (Set.Ioo (-1 : ℝ) 0).indicator (fun t ↦ 1 / Real.sqrt (-t))
+  have hrpow : IntegrableOn (fun x : ℝ ↦ x ^ (-1 / 2 : ℝ)) (Set.Ioo (0 : ℝ) 1) volume :=
+    (intervalIntegral.integrableOn_Ioo_rpow_iff zero_lt_one).mpr (by norm_num)
+  have hEq01 : Set.EqOn (fun x : ℝ ↦ x ^ (-1 / 2 : ℝ)) (fun x ↦ 1 / Real.sqrt x)
+      (Set.Ioo (0 : ℝ) 1) := fun x hx ↦ by
+    dsimp only; rw [Real.sqrt_eq_rpow, one_div, ← Real.rpow_neg hx.1.le]; norm_num
+  have hg_on : IntegrableOn (fun x : ℝ ↦ 1 / Real.sqrt x) (Set.Ioo (0 : ℝ) 1) volume :=
+    hrpow.congr_fun hEq01 measurableSet_Ioo
+  have hg_int : Integrable g volume :=
+    (integrable_indicator_iff measurableSet_Ioo).mpr hg_on
+  have hII_pos : IntervalIntegrable (fun x : ℝ ↦ 1 / Real.sqrt x) volume 0 1 :=
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one).mpr hg_on
+  have hII_neg : IntervalIntegrable (fun x : ℝ ↦ 1 / Real.sqrt (-x)) volume (-1) 0 := by
+    have h1 := (IntervalIntegrable.iff_comp_neg (f := fun x : ℝ ↦ 1 / Real.sqrt x)
+      (a := 0) (b := 1)).mp hII_pos
+    simpa only [neg_zero] using h1.symm
+  have hgNeg_int : Integrable gNeg volume :=
+    (integrable_indicator_iff measurableSet_Ioo).mpr
+      ((intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num)).mp hII_neg)
+  have hnull : volume ({(-1 : ℝ), 0, 1} : Set ℝ) = 0 :=
+    (Set.Finite.insert (-1 : ℝ) (Set.Finite.insert (0 : ℝ) (Set.finite_singleton 1))).measure_zero
+      volume
+  refine (hg_int.add hgNeg_int).congr ?_
+  filter_upwards [measure_eq_zero_iff_ae_notMem.mp hnull] with x hx
+  have hx_ne : x ≠ -1 ∧ x ≠ 0 ∧ x ≠ 1 := by
+    simpa only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] using hx
+  dsimp only [Pi.add_apply, g, gNeg, vennFun4]
+  by_cases hx01 : x ∈ Set.Ioo (0 : ℝ) 1
+  · rw [Set.indicator_of_mem hx01, Set.indicator_of_notMem (fun h ↦ by linarith [hx01.1, h.2]),
+      add_zero]
+    split_ifs with h
+    · rw [abs_of_pos hx01.1]
+    · exact absurd ⟨by linarith [hx01.1], hx01.2.le, hx_ne.2.1⟩ h
+  · by_cases hx10 : x ∈ Set.Ioo (-1 : ℝ) 0
+    · rw [Set.indicator_of_notMem hx01, Set.indicator_of_mem hx10, zero_add]
+      split_ifs with h
+      · rw [abs_of_neg hx10.2]
+      · exact absurd ⟨hx10.1.le, by linarith [hx10.2], hx_ne.2.1⟩ h
+    · rw [Set.indicator_of_notMem hx01, Set.indicator_of_notMem hx10, add_zero]
+      split_ifs with h
+      · rcases lt_or_gt_of_ne h.2.2 with hlt | hgt
+        · exact absurd ⟨lt_of_le_of_ne h.1 hx_ne.1.symm, hlt⟩ hx10
+        · exact absurd ⟨hgt, lt_of_le_of_ne h.2.1 hx_ne.2.2⟩ hx01
+      · rfl
 
-/-- Strict inclusion $L^1(\mathbb{R}) \subsetneq L^1_G(\mathbb{R})$. -/
-theorem l1Space_ssubset_l1GSpace_univ : L1Space Set.univ ⊂ L1GSpace Set.univ := by
-  refine ⟨l1Space_subset_l1GSpace, Set.not_subset.mpr ⟨fun _ ↦ 1, ?_, ?_⟩⟩
-  · exact (mem_l1GSpace_of_measurable MeasurableSet.univ measurable_const).mpr
-      memFiniteMeasureIntegrableOn_one_univ_and_not_integrable.1
-  · intro h
-    exact memFiniteMeasureIntegrableOn_one_univ_and_not_integrable.2
-      (integrableOn_univ.mp (mem_l1Space_iff.mp h).2)
+/-- `vennFun4` does not belong to $L^\infty(\mathbb{R})$. -/
+theorem vennFun4_notMem_lInftySpace_univ : vennFun4 ∉ LInftySpace Set.univ :=
+  notMem_lInftySpace_univ_of_unbounded_near_zero fun M hM ↦
+    ⟨min 1 (1 / (4 * M ^ 2)), lt_min zero_lt_one (by positivity), fun x hx ↦ by
+      rw [vennFun4_def]
+      split_ifs with h
+      · rw [abs_of_pos hx.1, abs_of_nonneg (by positivity)]
+        exact one_div_sqrt_gt_of_mem_Ioo hM hx
+      · exact absurd ⟨by linarith [hx.1], (hx.2.trans_le (min_le_left _ _)).le, hx.1.ne'⟩ h⟩
 
-/-- Strict inclusion $L^\infty(\mathbb{R}) \subsetneq L^1_G(\mathbb{R})$. -/
+/-- `vennFun5` belongs to $L^\infty(\mathbb{R})$. -/
+theorem vennFun5_mem_lInftySpace_univ : vennFun5 ∈ LInftySpace Set.univ :=
+  mem_lInftySpace_iff_memLp.mpr (memLp_top_const (1 : ℝ))
+
+/-- `vennFun5` does not belong to $L^1(\mathbb{R})$. -/
+theorem vennFun5_notMem_l1Space_univ : vennFun5 ∉ L1Space Set.univ := fun h ↦
+  memFiniteMeasureIntegrableOn_one_univ_and_not_integrable.2
+    (integrableOn_univ.mp (mem_l1Space_iff.mp h).2)
+
+/-- `vennFun6` is not the zero function. -/
+theorem vennFun6_ne_zero : vennFun6 ≠ 0 := fun h ↦ by
+  have h0 : vennFun6 0 = 1 := by simp [vennFun6]
+  rw [h] at h0; norm_num at h0
+
+/-- `vennFun6` belongs to $L^1(\mathbb{R})$. -/
+theorem vennFun6_mem_l1Space_univ : vennFun6 ∈ L1Space Set.univ := by
+  have hEq : vennFun6 = (Set.Icc (-1 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ)) := by
+    ext x; simp [vennFun6, Set.indicator_apply, Set.mem_Icc]
+  rw [mem_l1Space_iff_integrableOn, integrableOn_univ, hEq]
+  exact (integrable_indicator_iff measurableSet_Icc).mpr
+    (IntegrableOn.of_bound (by rw [Real.volume_Icc]; exact ENNReal.ofReal_lt_top)
+      aestronglyMeasurable_const 1 (Eventually.of_forall fun _ ↦ by norm_num))
+
+/-- `vennFun6` belongs to $L^\infty(\mathbb{R})$. -/
+theorem vennFun6_mem_lInftySpace_univ : vennFun6 ∈ LInftySpace Set.univ := by
+  refine mem_lInftySpace_iff_memLp.mpr (memLp_top_of_bound
+    (measurable_const.ite measurableSet_Icc measurable_const).aestronglyMeasurable 1
+    (Eventually.of_forall fun x ↦ ?_))
+  dsimp only [vennFun6]; split_ifs <;> norm_num
+
+/-- `vennFun7` belongs to $L^1_G(\mathbb{R})$. -/
+theorem vennFun7_mem_l1GSpace_univ : vennFun7 ∈ L1GSpace Set.univ := by
+  refine (mem_l1GSpace_iff_exists_l1Space_add_lInftySpace MeasurableSet.univ).mpr ?_
+  let h : ℝ → ℝ := fun x ↦ if -1 ≤ x ∧ x ≤ 1 ∧ x ≠ 0 then 0 else 1
+  have hEqSet : {x : ℝ | -1 ≤ x ∧ x ≤ 1 ∧ x ≠ 0} = Set.Icc (-1 : ℝ) 1 \ {0} := by
+    ext x; simp [Set.mem_Icc, and_assoc]
+  have hset : MeasurableSet {x : ℝ | -1 ≤ x ∧ x ≤ 1 ∧ x ≠ 0} :=
+    hEqSet ▸ measurableSet_Icc.diff (measurableSet_singleton 0)
+  have hh_mem : h ∈ LInftySpace Set.univ := mem_lInftySpace_iff_memLp.mpr
+    (memLp_top_of_bound (measurable_const.ite hset measurable_const).aestronglyMeasurable 1
+      (Eventually.of_forall fun x ↦ by dsimp only [h]; split_ifs <;> norm_num))
+  refine ⟨vennFun4, vennFun4_mem_l1Space_univ, h, hh_mem, fun x _ ↦ ?_⟩
+  dsimp only [vennFun7, vennFun4, h]; split_ifs <;> ring
+
+/-- `vennFun7` does not belong to $L^1(\mathbb{R})$. -/
+theorem vennFun7_notMem_l1Space_univ : vennFun7 ∉ L1Space Set.univ := fun h1 ↦ by
+  have hEq : Set.EqOn vennFun7 (fun _ : ℝ ↦ (1 : ℝ)) (Set.Ioi 1) := fun x hx ↦ by
+    have hnot : ¬ (-1 ≤ x ∧ x ≤ 1 ∧ x ≠ 0) := fun h ↦ by linarith [Set.mem_Ioi.mp hx, h.2.1]
+    simp [vennFun7, hnot]
+  have hInt_one := ((mem_l1Space_iff.mp h1).2.mono_set (Set.subset_univ _)).congr_fun
+    hEq measurableSet_Ioi
+  exact hInt_one.2.ne (by simp [Real.volume_Ioi])
+
+/-- `vennFun7` does not belong to $L^\infty(\mathbb{R})$. -/
+theorem vennFun7_notMem_lInftySpace_univ : vennFun7 ∉ LInftySpace Set.univ :=
+  notMem_lInftySpace_univ_of_unbounded_near_zero fun M hM ↦
+    ⟨min 1 (1 / (4 * M ^ 2)), lt_min zero_lt_one (by positivity), fun x hx ↦ by
+      rw [vennFun7_def]
+      split_ifs with h
+      · rw [abs_of_pos hx.1, abs_of_nonneg (by positivity)]
+        exact one_div_sqrt_gt_of_mem_Ioo hM hx
+      · exact absurd ⟨by linarith [hx.1], (hx.2.trans_le (min_le_left _ _)).le, hx.1.ne'⟩ h⟩
+
+/-- Strict inclusion $L^1(\mathbb{R}) \subsetneq L^1_G(\mathbb{R})$, witnessed by `vennFun5`. -/
+theorem l1Space_ssubset_l1GSpace_univ : L1Space Set.univ ⊂ L1GSpace Set.univ :=
+  ⟨l1Space_subset_l1GSpace, Set.not_subset.mpr
+    ⟨vennFun5, lInftySpace_subset_l1GSpace MeasurableSet.univ vennFun5_mem_lInftySpace_univ,
+      vennFun5_notMem_l1Space_univ⟩⟩
+
+/-- Strict inclusion $L^\infty(\mathbb{R}) \subsetneq L^1_G(\mathbb{R})$, witnessed by
+`vennFun4`. -/
 theorem lInftySpace_ssubset_l1GSpace_univ : LInftySpace Set.univ ⊂ L1GSpace Set.univ :=
   ⟨lInftySpace_subset_l1GSpace MeasurableSet.univ, Set.not_subset.mpr
-    ⟨vennSpikeFun, l1Space_subset_l1GSpace vennSpikeFun_mem_l1Space_univ,
-      vennSpikeFun_notMem_lInftySpace_univ⟩⟩
+    ⟨vennFun4, l1Space_subset_l1GSpace vennFun4_mem_l1Space_univ,
+      vennFun4_notMem_lInftySpace_univ⟩⟩
 
-/-- Incomparability: $L^1(\mathbb{R}) \nsubseteq L^\infty(\mathbb{R})$. -/
+/-- Incomparability: $L^1(\mathbb{R}) \nsubseteq L^\infty(\mathbb{R})$, witnessed by `vennFun4`. -/
 theorem l1Space_not_subset_lInftySpace_univ : ¬ (L1Space Set.univ ⊆ LInftySpace Set.univ) :=
-  fun hsub ↦ vennSpikeFun_notMem_lInftySpace_univ (hsub vennSpikeFun_mem_l1Space_univ)
+  fun hsub ↦ vennFun4_notMem_lInftySpace_univ (hsub vennFun4_mem_l1Space_univ)
 
-/-- Incomparability: $L^\infty(\mathbb{R}) \nsubseteq L^1(\mathbb{R})$. -/
-theorem lInftySpace_not_subset_l1Space_univ : ¬ (LInftySpace Set.univ ⊆ L1Space Set.univ) := by
-  intro hsub
-  have h1_inf : (fun _ : ℝ ↦ (1 : ℝ)) ∈ LInftySpace Set.univ :=
-    mem_lInftySpace_iff.mpr ⟨measurable_const.comp measurable_subtype_coe,
-      memLp_top_const (1 : ℝ)⟩
-  have h1_l1 := hsub h1_inf
-  exact memFiniteMeasureIntegrableOn_one_univ_and_not_integrable.2
-    (integrableOn_univ.mp (mem_l1Space_iff.mp h1_l1).2)
+/-- Incomparability: $L^\infty(\mathbb{R}) \nsubseteq L^1(\mathbb{R})$, witnessed by `vennFun5`. -/
+theorem lInftySpace_not_subset_l1Space_univ : ¬ (LInftySpace Set.univ ⊆ L1Space Set.univ) :=
+  fun hsub ↦ vennFun5_notMem_l1Space_univ (hsub vennFun5_mem_lInftySpace_univ)
 
-/-- Strict inclusion $L^1(\mathbb{R}) \cup L^\infty(\mathbb{R}) \subsetneq L^1_G(\mathbb{R})$. -/
+/-- Strict inclusion $L^1(\mathbb{R}) \cup L^\infty(\mathbb{R}) \subsetneq L^1_G(\mathbb{R})$,
+witnessed by `vennFun7`. -/
 theorem l1Space_union_lInftySpace_ssubset_l1GSpace_univ :
-    L1Space Set.univ ∪ LInftySpace Set.univ ⊂ L1GSpace Set.univ := by
-  refine ⟨Set.union_subset l1Space_subset_l1GSpace
-      (lInftySpace_subset_l1GSpace MeasurableSet.univ), ?_⟩
-  let f : ℝ → ℝ := fun x ↦ 1 + vennSpikeFun x
-  have hf_meas : Measurable f := measurable_const.add measurable_vennSpikeFun
-  have hf_G : f ∈ L1GSpace Set.univ := by
-    refine (mem_l1GSpace_iff_exists_l1Space_add_lInftySpace MeasurableSet.univ).mpr
-      ⟨hf_meas.comp measurable_subtype_coe, vennSpikeFun, vennSpikeFun_mem_l1Space_univ,
-        fun _ ↦ 1, ?_, fun x _ ↦ add_comm _ _⟩
-    exact mem_lInftySpace_iff.mpr ⟨measurable_const.comp measurable_subtype_coe, memLp_top_const 1⟩
-  have hf_not_l1 : f ∉ L1Space Set.univ := by
-    intro hf1
-    have hInt_f : Integrable f volume := integrableOn_univ.mp (mem_l1Space_iff.mp hf1).2
-    have hInt_sp : Integrable vennSpikeFun volume :=
-      integrableOn_univ.mp (mem_l1Space_iff.mp vennSpikeFun_mem_l1Space_univ).2
-    have hEq : f - vennSpikeFun = fun _ : ℝ ↦ (1 : ℝ) := by ext x; simp [f]
-    exact memFiniteMeasureIntegrableOn_one_univ_and_not_integrable.2
-      (hEq ▸ hInt_f.sub hInt_sp)
-  have hf_not_lInf : f ∉ LInftySpace Set.univ := by
-    intro hfInf
-    have hMem_f : MemLp f ∞ (volume.restrict Set.univ) := (mem_lInftySpace_iff.mp hfInf).2
-    have hMem_1 : MemLp (fun _ : ℝ ↦ (1 : ℝ)) ∞ (volume.restrict Set.univ) := memLp_top_const 1
-    have hEq : f - (fun _ : ℝ ↦ (1 : ℝ)) = vennSpikeFun := by ext x; simp [f]
-    exact vennSpikeFun_notMem_lInftySpace_univ
-      (mem_lInftySpace_iff.mpr ⟨measurable_vennSpikeFun.comp measurable_subtype_coe,
-        hEq ▸ hMem_f.sub hMem_1⟩)
-  exact Set.not_subset.mpr ⟨f, hf_G, fun h ↦ h.elim hf_not_l1 hf_not_lInf⟩
+    L1Space Set.univ ∪ LInftySpace Set.univ ⊂ L1GSpace Set.univ :=
+  ⟨Set.union_subset l1Space_subset_l1GSpace (lInftySpace_subset_l1GSpace MeasurableSet.univ),
+   Set.not_subset.mpr ⟨vennFun7, vennFun7_mem_l1GSpace_univ,
+     fun h ↦ h.elim vennFun7_notMem_l1Space_univ vennFun7_notMem_lInftySpace_univ⟩⟩
 
 /-- Strict inclusion $L^1_G(\mathbb{R}) \subsetneq L^1_{\mathrm{loc}}(\mathbb{R}) \cap
 L^1_H(\mathbb{R})$, witnessed by `vennFun2`. -/
@@ -1263,23 +1331,20 @@ theorem l1HSpace_not_subset_l1LocSpace_univ : ¬ (L1HSpace Set.univ ⊆ L1LocSpa
 
 /-- Explicit joint non-vacuity function on $\mathbb{R}$:
 $f(x) = x + 2\sqrt{\max(0, \min(x, 1))}$. -/
-noncomputable def jointNonvacuityFun (x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore, expose] noncomputable def jointNonvacuityFun (x : ℝ) : ℝ :=
   x + 2 * Real.sqrt (max 0 (min x 1))
 
 /-- Definitional unfolding of `jointNonvacuityFun`. -/
 theorem jointNonvacuityFun_def (x : ℝ) :
-    jointNonvacuityFun x = x + 2 * Real.sqrt (max 0 (min x 1)) :=
-  rfl
+    jointNonvacuityFun x = x + 2 * Real.sqrt (max 0 (min x 1)) := rfl
 
 private lemma clamp01_lipschitz :
     ∀ x y : ℝ, |max (0 : ℝ) (min y 1) - max 0 (min x 1)| ≤ |y - x| := by
   intro x y
   wlog hxy : x ≤ y generalizing x y
-  · rw [abs_sub_comm (max 0 (min y 1)), abs_sub_comm y x]
-    exact this y x (le_of_not_ge hxy)
+  · rw [abs_sub_comm (max 0 (min y 1)), abs_sub_comm y x]; exact this y x (le_of_not_ge hxy)
   rw [abs_of_nonneg (sub_nonneg.mpr hxy)]
-  simp only [max_def, min_def, abs_le]
-  split_ifs <;> constructor <;> linarith
+  simp only [max_def, min_def, abs_le]; split_ifs <;> constructor <;> linarith
 
 /-- `jointNonvacuityFun` belongs to $AC(\mathbb{R})$. -/
 theorem jointNonvacuityFun_mem_acSpace_univ : jointNonvacuityFun ∈ ACSpace Set.univ := by
@@ -1296,42 +1361,32 @@ theorem jointNonvacuityFun_mem_acSpace_univ : jointNonvacuityFun ∈ ACSpace Set
     have hc_mono : Monotone c := fun u v huv ↦ max_le_max le_rfl (min_le_min huv le_rfl)
     have hc_mem : ∀ t : ℝ, c t ∈ Set.Icc (0 : ℝ) 1 := fun t ↦
       ⟨le_max_left _ _, max_le zero_le_one (min_le_right _ _)⟩
-    have hcab : ∀ i < n, c (a i) ≤ c (b i) ∧ c (a i) ∈ Set.Icc (0 : ℝ) 1 ∧
-        c (b i) ∈ Set.Icc (0 : ℝ) 1 := fun i hi ↦
-      ⟨hc_mono (hab i hi).1.le, hc_mem _, hc_mem _⟩
     have hdisj' :
-        Set.PairwiseDisjoint (↑(Finset.range n) : Set ℕ)
-          (fun i ↦ Set.Ioo (c (a i)) (c (b i))) := by
+        Set.PairwiseDisjoint (↑(Finset.range n) : Set ℕ) (fun i ↦ Set.Ioo (c (a i)) (c (b i))) := by
       intro i hi j hj hij
-      have hi' := hab i (Finset.mem_range.mp hi)
-      have hj' := hab j (Finset.mem_range.mp hj)
+      have hi' := hab i (Finset.mem_range.mp hi); have hj' := hab j (Finset.mem_range.mp hj)
       have hsep : b i ≤ a j ∨ b j ≤ a i := by
-        by_contra hnot
-        push Not at hnot
+        by_contra hnot; push Not at hnot
         have hlt : max (a i) (a j) < min (b i) (b j) :=
           lt_min (max_lt hi'.1 hnot.1) (max_lt hnot.2 hj'.1)
         let mid := (max (a i) (a j) + min (b i) (b j)) / 2
-        have hmi : mid ∈ Set.Ioo (a i) (b i) :=
-          ⟨lt_of_le_of_lt (le_max_left (a i) (a j)) (by dsimp [mid]; linarith),
-           lt_of_lt_of_le (by dsimp [mid]; linarith) (min_le_left (b i) (b j))⟩
-        have hmj : mid ∈ Set.Ioo (a j) (b j) :=
-          ⟨lt_of_le_of_lt (le_max_right (a i) (a j)) (by dsimp [mid]; linarith),
-           lt_of_lt_of_le (by dsimp [mid]; linarith) (min_le_right (b i) (b j))⟩
-        exact Set.disjoint_left.mp (hdisj hi hj hij) hmi hmj
+        have h1 : max (a i) (a j) < mid := by dsimp only [mid]; linarith
+        have h2 : mid < min (b i) (b j) := by dsimp only [mid]; linarith
+        exact Set.disjoint_left.mp (hdisj hi hj hij)
+          ⟨(le_max_left (a i) (a j)).trans_lt h1, h2.trans_le (min_le_left (b i) (b j))⟩
+          ⟨(le_max_right (a i) (a j)).trans_lt h1, h2.trans_le (min_le_right (b i) (b j))⟩
       rcases hsep with h1 | h2
-      · refine Set.disjoint_left.mpr fun x hxi hxj ↦ ?_; linarith [hxi.2, hxj.1, hc_mono h1]
-      · refine Set.disjoint_left.mpr fun x hxi hxj ↦ ?_; linarith [hxi.1, hxj.2, hc_mono h2]
+      · exact Set.disjoint_left.mpr fun x hxi hxj ↦ by linarith [hxi.2, hxj.1, hc_mono h1]
+      · exact Set.disjoint_left.mpr fun x hxi hxj ↦ by linarith [hxi.1, hxj.2, hc_mono h2]
     have hsum' : ∑ i ∈ Finset.range n, (c (b i) - c (a i)) < δ := by
       refine lt_of_le_of_lt (Finset.sum_le_sum fun i hi ↦ ?_) hsum
       have hi' := (hab i (Finset.mem_range.mp hi)).1.le
       have hsub := clamp01_lipschitz (a i) (b i)
-      rw [abs_of_nonneg (sub_nonneg.mpr (hc_mono hi')),
-        abs_of_nonneg (sub_nonneg.mpr hi')] at hsub
-      exact hsub
-    exact hstep n (fun i ↦ c (a i)) (fun i ↦ c (b i)) hcab hdisj' hsum'
-  have hAC : AbsolutelyContinuousOn jointNonvacuityFun Set.univ :=
-    ((absolutelyContinuousOn_id Set.univ).add hclamp_ac).congr fun _ _ ↦ rfl
-  exact (mem_acSpace_iff_absolutelyContinuousOn ordConnected_univ).mpr hAC
+      rwa [abs_of_nonneg (sub_nonneg.mpr (hc_mono hi')), abs_of_nonneg (sub_nonneg.mpr hi')] at hsub
+    exact hstep n (fun i ↦ c (a i)) (fun i ↦ c (b i))
+      (fun i hi ↦ ⟨hc_mono (hab i hi).1.le, hc_mem _, hc_mem _⟩) hdisj' hsum'
+  exact (mem_acSpace_iff_absolutelyContinuousOn ordConnected_univ).mpr
+    (((absolutelyContinuousOn_id Set.univ).add hclamp_ac).congr fun _ _ ↦ rfl)
 
 /-- `jointNonvacuityFun` belongs to $AC_{\mathrm{loc}}(\mathbb{R})$. -/
 theorem jointNonvacuityFun_mem_acLocSpace_univ : jointNonvacuityFun ∈ ACLocSpace Set.univ :=
@@ -1344,11 +1399,10 @@ theorem deriv_jointNonvacuityFun_mem_l1GSpace_univ :
 
 private lemma deriv_jointNonvacuityFun_Ioo {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
     deriv jointNonvacuityFun x = 1 + 1 / Real.sqrt x := by
-  have hne : Real.sqrt x ≠ 0 := (Real.sqrt_pos.mpr hx.1).ne'
+  have heq : 1 + 2 * (1 / (2 * Real.sqrt x)) = 1 + 1 / Real.sqrt x := by
+    field_simp [(Real.sqrt_pos.mpr hx.1).ne']
   have hderiv : HasDerivAt (fun t : ℝ ↦ t + 2 * Real.sqrt t) (1 + 1 / Real.sqrt x) x := by
-    have h1 : HasDerivAt (fun t : ℝ ↦ t + 2 * Real.sqrt t) (1 + 2 * (1 / (2 * Real.sqrt x))) x :=
-      (hasDerivAt_id x).add ((Real.hasDerivAt_sqrt hx.1.ne').const_mul 2)
-    have heq : 1 + 2 * (1 / (2 * Real.sqrt x)) = 1 + 1 / Real.sqrt x := by field_simp [hne]
+    have h1 := (hasDerivAt_id x).add ((Real.hasDerivAt_sqrt hx.1.ne').const_mul 2)
     rwa [heq] at h1
   refine (hderiv.congr_of_eventuallyEq ?_).deriv
   filter_upwards [isOpen_Ioo.mem_nhds hx] with t ht
@@ -1356,9 +1410,8 @@ private lemma deriv_jointNonvacuityFun_Ioo {x : ℝ} (hx : x ∈ Set.Ioo (0 : �
 
 private lemma deriv_jointNonvacuityFun_Ioi {x : ℝ} (hx : x ∈ Set.Ioi (1 : ℝ)) :
     deriv jointNonvacuityFun x = 1 := by
-  have hderiv : HasDerivAt (fun t : ℝ ↦ t + 2 * (1 : ℝ)) 1 x := by
-    simpa using (hasDerivAt_id x).add_const (2 * (1 : ℝ))
-  refine (hderiv.congr_of_eventuallyEq ?_).deriv
+  refine ((by simpa using (hasDerivAt_id x).add_const (2 * (1 : ℝ)) :
+      HasDerivAt (fun t : ℝ ↦ t + 2 * (1 : ℝ)) 1 x).congr_of_eventuallyEq ?_).deriv
   filter_upwards [isOpen_Ioi.mem_nhds hx] with t ht
   rw [jointNonvacuityFun_def, min_eq_right (Set.mem_Ioi.mp ht).le, max_eq_right zero_le_one]
   norm_num
@@ -1366,24 +1419,20 @@ private lemma deriv_jointNonvacuityFun_Ioi {x : ℝ} (hx : x ∈ Set.Ioi (1 : �
 /-- `deriv jointNonvacuityFun` does not belong to $L^1(\mathbb{R})$ since it equals `1` on
 $(1, \infty)$. -/
 theorem deriv_jointNonvacuityFun_notMem_l1Space_univ :
-    deriv jointNonvacuityFun ∉ L1Space Set.univ := by
-  intro h1
-  have hInt_Ioi : IntegrableOn (deriv jointNonvacuityFun) (Set.Ioi 1) volume :=
-    (mem_l1Space_iff.mp h1).2.mono_set (Set.subset_univ _)
-  have hInt_one : IntegrableOn (fun _ : ℝ ↦ (1 : ℝ)) (Set.Ioi 1) volume :=
-    hInt_Ioi.congr_fun (fun _ hx ↦ deriv_jointNonvacuityFun_Ioi hx) measurableSet_Ioi
-  have htop : (∫⁻ _ in Set.Ioi (1 : ℝ), ‖(1 : ℝ)‖ₑ) = ∞ := by simp [Real.volume_Ioi]
-  exact hInt_one.2.ne htop
+    deriv jointNonvacuityFun ∉ L1Space Set.univ := fun h1 ↦ by
+  have hInt_one := ((mem_l1Space_iff.mp h1).2.mono_set (Set.subset_univ _)).congr_fun
+    (fun _ hx ↦ deriv_jointNonvacuityFun_Ioi hx) measurableSet_Ioi
+  exact hInt_one.2.ne (by simp [Real.volume_Ioi])
 
 /-- `deriv jointNonvacuityFun` does not belong to $L^\infty(\mathbb{R})$ since it equals
 $1 + 1 / \sqrt{x}$ on $(0, 1)$. -/
 theorem deriv_jointNonvacuityFun_notMem_lInftySpace_univ :
-    deriv jointNonvacuityFun ∉ LInftySpace Set.univ := by
-  refine notMem_lInftySpace_univ_of_unbounded_near_zero fun M hM ↦ ?_
-  refine ⟨min 1 (1 / (4 * M ^ 2)), lt_min zero_lt_one (by positivity), fun x hx ↦ ?_⟩
-  have hx_Ioo : x ∈ Set.Ioo (0 : ℝ) 1 := ⟨hx.1, hx.2.trans_le (min_le_left _ _)⟩
-  rw [deriv_jointNonvacuityFun_Ioo hx_Ioo, abs_of_pos (by positivity)]
-  linarith [one_div_sqrt_gt_of_mem_Ioo hM hx]
+    deriv jointNonvacuityFun ∉ LInftySpace Set.univ :=
+  notMem_lInftySpace_univ_of_unbounded_near_zero fun M hM ↦
+    ⟨min 1 (1 / (4 * M ^ 2)), lt_min zero_lt_one (by positivity), fun x hx ↦ by
+      rw [deriv_jointNonvacuityFun_Ioo ⟨hx.1, hx.2.trans_le (min_le_left _ _)⟩,
+        abs_of_pos (by positivity)]
+      linarith [one_div_sqrt_gt_of_mem_Ioo hM hx]⟩
 
 /-- Joint non-vacuity witness on $\mathbb{R}$: `jointNonvacuityFun` satisfies both sides of
 `mem_acSpace_univ_iff` (`∈ ACSpace Set.univ`, `∈ ACLocSpace Set.univ`, `deriv ∈ L1GSpace Set.univ`)
@@ -1394,10 +1443,8 @@ theorem joint_nonvacuity_example_univ :
       deriv jointNonvacuityFun ∈ L1GSpace Set.univ ∧
       deriv jointNonvacuityFun ∉ L1Space Set.univ ∧
       deriv jointNonvacuityFun ∉ LInftySpace Set.univ :=
-  ⟨jointNonvacuityFun_mem_acSpace_univ,
-   jointNonvacuityFun_mem_acLocSpace_univ,
-   deriv_jointNonvacuityFun_mem_l1GSpace_univ,
-   deriv_jointNonvacuityFun_notMem_l1Space_univ,
+  ⟨jointNonvacuityFun_mem_acSpace_univ, jointNonvacuityFun_mem_acLocSpace_univ,
+   deriv_jointNonvacuityFun_mem_l1GSpace_univ, deriv_jointNonvacuityFun_notMem_l1Space_univ,
    deriv_jointNonvacuityFun_notMem_lInftySpace_univ⟩
 
 /-- Strict inclusion $L^1_G(\mathbb{R}) \subsetneq L^1_{\mathrm{loc}}(\mathbb{R})$, witnessed by
@@ -1412,31 +1459,10 @@ theorem l1GSpace_ssubset_l1HSpace_univ : L1GSpace Set.univ ⊂ L1HSpace Set.univ
    Set.not_subset.mpr ⟨vennFun3, vennFun3_mem_l1HSpace_univ, vennFun3_notMem_l1GSpace_univ⟩⟩
 
 /-- Nontriviality of the overlap $L^1(\mathbb{R}) \cap L^\infty(\mathbb{R})$ in the Venn diagram,
-witnessed by $\mathbf{1}_{[0, 1]}$. -/
+witnessed by `vennFun6`. -/
 theorem l1Space_inter_lInftySpace_nontrivial :
-    ∃ f : ℝ → ℝ, f ≠ 0 ∧ f ∈ L1Space Set.univ ∩ LInftySpace Set.univ := by
-  let f : ℝ → ℝ := (Set.Icc (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ))
-  have hf_meas : Measurable f := measurable_const.indicator measurableSet_Icc
-  have hne : f ≠ 0 := fun h ↦ by
-    have h0 : f 0 = 1 := Set.indicator_of_mem (Set.mem_Icc.mpr ⟨le_rfl, zero_le_one⟩) _
-    rw [h] at h0
-    norm_num at h0
-  have hf_l1 : f ∈ L1Space Set.univ := by
-    refine mem_l1Space_iff.mpr ⟨hf_meas.comp measurable_subtype_coe, ?_⟩
-    have hIcc_fin : volume (Set.Icc (0 : ℝ) 1) < ∞ := by
-      rw [Real.volume_Icc]
-      exact ENNReal.ofReal_lt_top
-    have hInt_Icc : IntegrableOn (fun _ : ℝ ↦ (1 : ℝ)) (Set.Icc (0 : ℝ) 1) volume :=
-      IntegrableOn.of_bound hIcc_fin aestronglyMeasurable_const 1
-        (Eventually.of_forall fun _ ↦ by norm_num)
-    exact ((integrable_indicator_iff measurableSet_Icc).mpr hInt_Icc).integrableOn
-  have hf_inf : f ∈ LInftySpace Set.univ := by
-    refine mem_lInftySpace_iff.mpr ⟨hf_meas.comp measurable_subtype_coe, ?_⟩
-    refine memLp_top_of_bound hf_meas.aestronglyMeasurable 1 (Eventually.of_forall fun x ↦ ?_)
-    by_cases hx : x ∈ Set.Icc (0 : ℝ) 1
-    · simp [f, Set.indicator_of_mem hx]
-    · simp [f, Set.indicator_of_notMem hx]
-  exact ⟨f, hne, hf_l1, hf_inf⟩
+    ∃ f : ℝ → ℝ, f ≠ 0 ∧ f ∈ L1Space Set.univ ∩ LInftySpace Set.univ :=
+  ⟨vennFun6, vennFun6_ne_zero, vennFun6_mem_l1Space_univ, vennFun6_mem_lInftySpace_univ⟩
 
 /-- Disproof of the abstract remark describing $L^1_G(\mathbb{R})$ as a subspace of
 $L^1(\mathbb{R})$: $L^1_G(\mathbb{R}) \nsubseteq L^1(\mathbb{R})$ (while $L^1(\mathbb{R})
@@ -1451,17 +1477,12 @@ $[0, 1]$. -/
 theorem cantorFunction_deriv_mem_l1LocSpace_and_notMem_acSpace_Icc :
     Continuous TauCeti.cantorFunction ∧
       deriv TauCeti.cantorFunction ∈ L1LocSpace (Set.Icc 0 1) ∧
-      TauCeti.cantorFunction ∉ ACSpace (Set.Icc 0 1) := by
-  refine ⟨TauCeti.continuous_cantorFunction, ?_, ?_⟩
-  · refine mem_l1LocSpace_iff.mpr
-      ⟨(measurable_deriv TauCeti.cantorFunction).comp measurable_subtype_coe, ?_⟩
-    have hae : deriv TauCeti.cantorFunction =ᵐ[volume] 0 := by
-      filter_upwards [TauCeti.ae_hasDerivAt_cantorFunction] with x hx
-      exact hx.deriv
-    exact ((locallyIntegrable_const (0 : ℝ)).congr hae.symm).locallyIntegrableOn (Set.Icc 0 1)
-  · intro hAC
-    exact TauCeti.not_absolutelyContinuousOnInterval_cantorFunction
-      ((mem_acSpace_Icc_iff zero_le_one).mp hAC)
+      TauCeti.cantorFunction ∉ ACSpace (Set.Icc 0 1) :=
+  ⟨TauCeti.continuous_cantorFunction, mem_l1LocSpace_iff_locallyIntegrableOn.mpr
+    (((locallyIntegrable_const (0 : ℝ)).congr
+      (TauCeti.ae_hasDerivAt_cantorFunction.mono fun _ hx ↦ hx.deriv.symm)).locallyIntegrableOn _),
+   fun hAC ↦ TauCeti.not_absolutelyContinuousOnInterval_cantorFunction
+     ((mem_acSpace_Icc_iff zero_le_one).mp hAC)⟩
 
 end SpaceClassification
 

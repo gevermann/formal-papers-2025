@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianjun Jin, Huabing Li, "Boundedness and
-   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335,
+   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v2),
    https://arxiv.org/abs/2505.09335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module sets up the $p$-adic measure-theoretic and operator-theoretic framework for the
 paper *Boundedness and norm of certain $p$-adic Hardy-Littlewood-Pólya-type operators*
-(`arXiv:2505.09335`). Since $\{0\} \subset \mathbb{Q}_p$ has Haar measure zero, integration and
+(`arXiv:2505.09335v2`). Since $\{0\} \subset \mathbb{Q}_p$ has Haar measure zero, integration and
 $L^q$ spaces on $\mathbb{Q}_p^* = \mathbb{Q}_p \setminus \{0\}$ agree with those on $\mathbb{Q}_p$
 for the normalized additive Haar measure `padicHaar` (`TauCeti.localAddHaar ℚ_[p]`) and its
 power-weighted counterparts `weightedPadicMeasure p θ`.
@@ -47,11 +47,11 @@ power-weighted counterparts `weightedPadicMeasure p θ`.
 
 ## Source correspondence
 
-* `HLP-p-adic.tex`, Section 1 (definitions of Haar measure, weighted $L^q_\theta$ spaces,
-  $L^\infty$, $H_{\lambda, \mu, \nu}$, and operator norms).
+* `HLP-p-adic.tex`, Section 1 (`HLP-p-adic.tex:137-179`: definitions of Haar measure, weighted
+  $L^q_\theta$ spaces, $L^\infty$, $H_{\lambda, \mu, \nu}$, and operator norms).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology ValuativeRel
 open scoped ENNReal NNReal
@@ -65,7 +65,7 @@ section PadicMeasure
 variable (p : ℕ) [Fact p.Prime] [MeasurableSpace ℚ_[p]] [BorelSpace ℚ_[p]]
 
 /-- The normalized additive Haar measure on $\mathbb{Q}_p$ assigning mass $1$ to $\mathbb{Z}_p$. -/
-noncomputable def padicHaar : Measure ℚ_[p] := TauCeti.localAddHaar ℚ_[p]
+@[expose] noncomputable def padicHaar : Measure ℚ_[p] := TauCeti.localAddHaar ℚ_[p]
 
 /-- Defining formula for `padicHaar`. -/
 theorem padicHaar_def : padicHaar p = TauCeti.localAddHaar ℚ_[p] := rfl
@@ -112,7 +112,7 @@ theorem padicHaar_restrict_compl_zero :
   Measure.restrict_eq_self_of_ae_mem (ae_ne_zero_padicHaar p)
 
 /-- The power-weighted $p$-adic measure $\lvert x \rvert_p^\theta \, dx$ on $\mathbb{Q}_p$. -/
-noncomputable def weightedPadicMeasure (θ : ℝ) : Measure ℚ_[p] :=
+@[expose] noncomputable def weightedPadicMeasure (θ : ℝ) : Measure ℚ_[p] :=
   (padicHaar p).withDensity (fun x ↦ ENNReal.ofReal (‖x‖ ^ θ))
 
 /-- Defining formula for `weightedPadicMeasure`. -/
@@ -310,7 +310,7 @@ variable {p : ℕ} [Fact p.Prime]
 $k_{\lambda, \mu, \nu}(x, y) = \lvert x \rvert_p^\mu \lvert y \rvert_p^\nu /
 \max\{\lvert x \rvert_p, \lvert y \rvert_p\}^\lambda$ for $x, y \in \mathbb{Q}_p^*$,
 guarded by $0$ when $x = 0$ or $y = 0$. -/
-noncomputable def hlpKernel (lam mu nu : ℝ) (x y : ℚ_[p]) : ℝ :=
+@[expose] noncomputable def hlpKernel (lam mu nu : ℝ) (x y : ℚ_[p]) : ℝ :=
   by classical exact if x = 0 ∨ y = 0 then 0 else ‖x‖ ^ mu * ‖y‖ ^ nu / (max ‖x‖ ‖y‖) ^ lam
 
 /-- Defining formula for `hlpKernel`. -/
@@ -475,7 +475,7 @@ variable {p : ℕ} [Fact p.Prime] [MeasurableSpace ℚ_[p]] [BorelSpace ℚ_[p]]
 
 /-- General $p$-adic integral operator $T_K f(y) = \int_{\mathbb{Q}_p^*} K(x, y) f(x)\,dx$,
 integrated with respect to `padicHaar p`. -/
-noncomputable def integralOp (K : ℚ_[p] → ℚ_[p] → ℝ) (f : ℚ_[p] → ℝ) (y : ℚ_[p]) : ℝ :=
+@[expose] noncomputable def integralOp (K : ℚ_[p] → ℚ_[p] → ℝ) (f : ℚ_[p] → ℝ) (y : ℚ_[p]) : ℝ :=
   ∫ x, K x y * f x ∂(padicHaar p)
 
 /-- Defining formula for `integralOp`. -/
@@ -499,7 +499,7 @@ theorem integralOp_congr_ae (K : ℚ_[p] → ℚ_[p] → ℝ) {f g : ℚ_[p] →
 /-- Boundedness of the integral operator `integralOp K` from $L^q(\mu_1)$ to $L^r(\mu_2)$:
 every $f \in L^q(\mu_1)$ yields a Haar-integrable kernel slice for $\mu_2$-a.e. $y$, produces
 `integralOp K f ∈ L^r(\mu_2)`, and obeys a uniform $L^q(\mu_1) \to L^r(\mu_2)$ estimate. -/
-def IsIntegralOpBounded (K : ℚ_[p] → ℚ_[p] → ℝ) (q r : ℝ≥0∞)
+@[expose] def IsIntegralOpBounded (K : ℚ_[p] → ℚ_[p] → ℝ) (q r : ℝ≥0∞)
     (μ₁ μ₂ : Measure ℚ_[p]) : Prop :=
   (∀ f : ℚ_[p] → ℝ, MemLp f q μ₁ →
     (∀ᵐ y ∂μ₂, Integrable (fun x ↦ K x y * f x) (padicHaar p)) ∧
@@ -547,7 +547,7 @@ theorem IsIntegralOpBounded.memLp {K : ℚ_[p] → ℚ_[p] → ℝ} {q r : ℝ�
 
 /-- Operator norm of `integralOp K` from $L^q(\mu_1)$ to $L^r(\mu_2)$, defined as the infimum
 of all admissible constants $C \ge 0$ in the $L^q(\mu_1) \to L^r(\mu_2)$ bound. -/
-noncomputable def integralOpNorm (K : ℚ_[p] → ℚ_[p] → ℝ) (q r : ℝ≥0∞)
+@[expose] noncomputable def integralOpNorm (K : ℚ_[p] → ℚ_[p] → ℝ) (q r : ℝ≥0∞)
     (μ₁ μ₂ : Measure ℚ_[p]) : ℝ :=
   sInf {C : ℝ | 0 ≤ C ∧ ∀ f : ℚ_[p] → ℝ, MemLp f q μ₁ →
     eLpNorm (integralOp K f) r μ₂ ≤ ENNReal.ofReal C * eLpNorm f q μ₁}
@@ -751,7 +751,7 @@ section HlpOperator
 variable (p : ℕ) [Fact p.Prime] [MeasurableSpace ℚ_[p]] [BorelSpace ℚ_[p]]
 
 /-- The $p$-adic Hardy--Littlewood--Pólya-type integral operator $H_{\lambda, \mu, \nu}$. -/
-noncomputable def hlpOp (lam mu nu : ℝ) (f : ℚ_[p] → ℝ) (y : ℚ_[p]) : ℝ :=
+@[expose] noncomputable def hlpOp (lam mu nu : ℝ) (f : ℚ_[p] → ℝ) (y : ℚ_[p]) : ℝ :=
   integralOp (hlpKernel (p := p) lam mu nu) f y
 
 /-- Defining formula for `hlpOp`. -/
@@ -788,7 +788,7 @@ theorem hlpOp_congr_ae (lam mu nu : ℝ) {f g : ℚ_[p] → ℝ} (h : f =ᵐ[pad
 
 /-- Boundedness of $H_{\lambda, \mu, \nu}$ from $L^q_\alpha(\mathbb{Q}_p^*)$ to
 $L^r_\beta(\mathbb{Q}_p^*)$. -/
-def IsHlpBounded (lam mu nu : ℝ) (q r : ℝ≥0∞) (α β : ℝ) : Prop :=
+@[expose] def IsHlpBounded (lam mu nu : ℝ) (q r : ℝ≥0∞) (α β : ℝ) : Prop :=
   IsIntegralOpBounded (hlpKernel (p := p) lam mu nu) q r
     (weightedPadicMeasure p α) (weightedPadicMeasure p β)
 
@@ -801,7 +801,7 @@ theorem isHlpBounded_def (lam mu nu : ℝ) (q r : ℝ≥0∞) (α β : ℝ) :
 
 /-- Operator norm of $H_{\lambda, \mu, \nu}$ from $L^q_\alpha(\mathbb{Q}_p^*)$ to
 $L^r_\beta(\mathbb{Q}_p^*)$. -/
-noncomputable def hlpOpNorm (lam mu nu : ℝ) (q r : ℝ≥0∞) (α β : ℝ) : ℝ :=
+@[expose] noncomputable def hlpOpNorm (lam mu nu : ℝ) (q r : ℝ≥0∞) (α β : ℝ) : ℝ :=
   integralOpNorm (hlpKernel (p := p) lam mu nu) q r
     (weightedPadicMeasure p α) (weightedPadicMeasure p β)
 
@@ -916,7 +916,7 @@ section ParamCond
 when $1 \le q \le r < \infty$:
 $\lambda = \mu + \nu + 1 + \frac{\beta + 1}{r} - \frac{\alpha + 1}{q}$ and
 $-r\nu < \beta + 1 < r(\lambda - \nu)$. -/
-def hlpParamCond (lam mu nu q r α β : ℝ) : Prop :=
+@[expose] def hlpParamCond (lam mu nu q r α β : ℝ) : Prop :=
   lam = mu + nu + 1 + (β + 1) / r - (α + 1) / q ∧ -r * nu < β + 1 ∧ β + 1 < r * (lam - nu)
 
 /-- Defining formula for `hlpParamCond`. -/

@@ -12,29 +12,30 @@ module
    original authors is implied.
 -/
 
-public import Papers.arxiv_2501_07646.Card1And2Classification
 public import Papers.arxiv_2501_07646.Card3Models
-public import Papers.arxiv_2501_07646.EmbeddingInvariance
-public import Papers.arxiv_2501_07646.NoExampleCriteria
+
+import Papers.arxiv_2501_07646.Card1And2Classification
+import Papers.arxiv_2501_07646.EmbeddingInvariance
+import Papers.arxiv_2501_07646.NoExampleCriteria
 
 /-!
 # Classification of Valid Card-3 Subpartitions and Section 4.2 Middle-Link Bound
 
-Square-covering completeness of valid card-`3` subpartitions (`\label{lemma:card3subpartitions}`,
+Square-covering completeness of valid card-`3` subpartitions (Lemma 43,
 collapsing the paper's five candidates to the three isomorphism classes `[P115]`, `[P125]`, `[P127]`
-proved in `Card3Models`), the Section 4.2 card-`3` reduction proof of `\label{thm:main}`, and the
+proved in `Card3Models`), the Section 4.2 card-`3` reduction proof of Theorem 1, and the
 unconstrained valid card-`3` counterexample `disjointThreeTwoCells` on `Fin 6 × Fin 6`, following
 Sections 4.1--4.2 of Manisha Garg and Igor Mineyev, *"On zero-divisors and units in group rings of
 torsion-free CAT(0) groups"*, `arXiv:2501.07646v2` under standard Lean axioms.
 
 ## Main declarations
 
-- **Card-`3` completeness (`lemma:card3subpartitions`)**:
+- **Card-`3` completeness (`Lemma 43`)**:
   `exists_subpartitionIso_card_three_castLE`, `exists_subpartitionIso_card_three_fin4`,
   `exists_subpartitionIso_five_card_three_fin4`, `exists_subpartitionIso_card_three_of_square`,
   `exists_subpartitionIso_five_card_three_of_square`,
   `halfGirth_middleLink_le_four_of_card_three_square`.
-- **Section 4.2 proof of `\label{thm:main}`**: `exists_card_three_square_substructure_le`,
+- **Section 4.2 proof of Theorem 1**: `exists_card_three_square_substructure_le`,
   `halfGirth_middleLink_le_four_of_hasNoFold_via_card3`, `halfGirth_middleLink_le_four_via_card3`,
   `multiMiddleLinkHalfGirth_le_four_via_card3`.
 - **Unconstrained card-`3` counterexample**: `orientationDisjointThreeTwoCells`,
@@ -46,12 +47,12 @@ torsion-free CAT(0) groups"*, `arXiv:2501.07646v2` under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.07646v2`):
-  - Section 4.1 (`\label{lemma:card3subpartitions}`, lines 1464--1541):
+  - Section 4.1 (Lemma 43, lines 1464--1541):
     `exists_subpartitionIso_card_three_castLE`, `exists_subpartitionIso_card_three_fin4`,
     `exists_subpartitionIso_five_card_three_fin4`, `exists_subpartitionIso_card_three_of_square`,
     `exists_subpartitionIso_five_card_three_of_square`,
     `halfGirth_middleLink_le_four_of_card_three_square`.
-  - Section 4.2 (`\label{thm:main}`, lines 1546--1557):
+  - Section 4.2 (Theorem 1, lines 1546--1557):
     `exists_card_three_square_substructure_le`,
     `halfGirth_middleLink_le_four_of_hasNoFold_via_card3`, `halfGirth_middleLink_le_four_via_card3`,
     `multiMiddleLinkHalfGirth_le_four_via_card3`.
@@ -61,7 +62,7 @@ torsion-free CAT(0) groups"*, `arXiv:2501.07646v2` under standard Lean axioms.
 - Unconstrained card-`3` validity does not force a shared `2 × 2` square: `disjointThreeTwoCells`
   on `Fin 6 × Fin 6` is valid with `halfGirth = ⊤` and is not isomorphic to any lifted canonical
   model `P115`, `P125`, or `P127`.
-- Section 4.2 invokes Corollary `\label{cor:decreasing_girth}` on a `3`-cell restriction `Q ≤ P`,
+- Section 4.2 invokes Corollary 21 on a `3`-cell restriction `Q ≤ P`,
   which requires `P.IsValid` (to classify `Q`) and `O.HasNoFold` for simple-graph `L_1` (or
   multigraph `multiMiddleLinkHalfGirth`); `MiddleLinkBound.lean` establishes `halfGirth ≤ 4`
   unconditionally for all orientations without `P.IsValid` or `O.HasNoFold`.

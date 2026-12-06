@@ -18,27 +18,28 @@ import Mathlib.Data.Nat.Choose.Sum
 /-!
 # Credal Decision Rules, Generalized Hartley Measure, and Unknown Class Count
 
-This module formalizes Section 4.2 (`\label{algo-1}` and Remark), Section 4.3, Appendix D
-(`\label{app-5}`, `\eqref{gh-def}`), and Appendix F of Caprio, Manchingal,
+This module formalizes Section 4.2 (Algorithm 1, `aoas-sample.tex:526-590`, and Remark 2),
+Section 4.3, Appendix D (`aoas-sample.tex:1064-1073`), and Appendix F of Caprio, Manchingal,
 and Cuzzolin, *Credal and Interval Deep Evidential Classifications* (`arXiv:2512.05526v1`), under
 standard Lean axioms.
 
 ## Source correspondence and main declarations
 
-* **Section 4.2 (`\label{algo-1}`, Remark)**: `CredalDecision`, `cdecIHDR`, `isIHDR_cdecIHDR`,
-  `cdecDecide`, `cdecDecide_eq_*_iff`, $(1-\gamma)$-coverage (`cdecDecide_predict_isIHDR`,
-  `cdecDecide_predict_coverage`), abstention when $|Y| \le |\kappa|$
+* **Section 4.2 (Algorithm 1, Remark 2, `aoas-sample.tex:526-590`)**: `CredalDecision`, `cdecIHDR`,
+  `isIHDR_cdecIHDR`, `cdecDecide`, `cdecDecide_eq_*_iff`, $(1-\gamma)$-coverage
+  (`cdecDecide_predict_isIHDR`, `cdecDecide_predict_coverage`), abstention when $|Y| \le |\kappa|$
   (`cdecDecide_abstain_of_card_le`), and denominator positivity
   (`tuUpperBound_pos_of_pos_singleton`, `tuUpperBound_predictive_pos`,
   `aleatoric_div_tuUpperBound_ge_half_iff`).
-* **Section 4.3**: `IsLeastImplausibleClass`, `leastImplausibleClasses`,
-  `leastImplausibleClasses_nonempty`, `isLeastImplausibleClass_predictiveCredalSet_iff`,
-  `cdecSingleDecide`, `cdecSingleDecide_some_spec`, `cdecSingleDecide_eq_none_iff`.
-* **Appendix D (`\label{app-5}`, `\eqref{gh-def}`)**: `mobiusInverse`,
+* **Section 4.3 (`aoas-sample.tex:643-645`)**: `IsLeastImplausibleClass`,
+  `leastImplausibleClasses`, `leastImplausibleClasses_nonempty`,
+  `isLeastImplausibleClass_predictiveCredalSet_iff`, `cdecSingleDecide`,
+  `cdecSingleDecide_some_spec`, `cdecSingleDecide_eq_none_iff`.
+* **Appendix D (`aoas-sample.tex:1064-1073`)**: `mobiusInverse`,
   `sum_powerset_mobiusInverse`, `generalizedHartley`, `generalizedHartley_eq_sum_two_le`,
   `mobiusInverse_singleton_measure`, `generalizedHartley_singleton_eq_zero`,
   `generalizedHartley_boolDiracCredal`, `totalUncertainty_eq_gh_decomp`.
-* **Appendix F**: `extendedUniformPrior`, `extendedPosteriorParams`,
+* **Appendix F (`aoas-sample.tex:1104-1125`)**: `extendedUniformPrior`, `extendedPosteriorParams`,
   `unknownKPredictiveSimplex`, `unknownKPredictiveMeasure`, `unknownKPredictiveCredalSet`,
   `unknownKPredictiveCredalSet_isFGCS`, `ncard_extremeMeasures_unknownKPredictiveCredalSet_le`,
   `upperProb_unknownKPredictiveCredalSet_singleton_eq_sup'`,
@@ -51,7 +52,7 @@ extreme elements `(m, s)` for each fixed class `j`; formalized in
 `upperProb_unknownKPredictiveCredalSet_singleton_eq_sup'`.)
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -114,7 +115,7 @@ lemma cdecDecide_def {κ : Type*} [Fintype κ] (𝓟 : Set (Measure Y)) (P_ex : 
       if Real.logb 2 (Fintype.card Y) - tuUpperBound P_ex ≥ ε then
         .predict (cdecIHDR 𝓟 γ hne hprob hγ)
       else if aleatoricUncertainty 𝓟 / tuUpperBound P_ex ≥ 1 / 2 then .abstainAU
-      else .abstainEU := rfl
+      else .abstainEU := by rfl
 
 /-- Characterization of when `cdecDecide` returns `.predict R`. -/
 theorem cdecDecide_eq_predict_iff {κ : Type*} [Fintype κ] (𝓟 : Set (Measure Y))
@@ -255,11 +256,11 @@ def IsLeastImplausibleClass (𝓟 : Set (Measure Y)) (j : Y) : Prop :=
 
 /-- Definitional unfolding of `IsLeastImplausibleClass`. -/
 lemma isLeastImplausibleClass_def (𝓟 : Set (Measure Y)) (j : Y) :
-    IsLeastImplausibleClass 𝓟 j = (∀ y : Y, lowerProb 𝓟 {y} ≤ lowerProb 𝓟 {j}) := rfl
+    IsLeastImplausibleClass 𝓟 j = (∀ y : Y, lowerProb 𝓟 {y} ≤ lowerProb 𝓟 {j}) := by rfl
 
 /-- Characterization of `IsLeastImplausibleClass`. -/
-@[simp, grind =] lemma isLeastImplausibleClass_iff {𝓟 : Set (Measure Y)} {j : Y} :
-    IsLeastImplausibleClass 𝓟 j ↔ ∀ y : Y, lowerProb 𝓟 {y} ≤ lowerProb 𝓟 {j} := Iff.rfl
+lemma isLeastImplausibleClass_iff {𝓟 : Set (Measure Y)} {j : Y} :
+    IsLeastImplausibleClass 𝓟 j ↔ ∀ y : Y, lowerProb 𝓟 {y} ≤ lowerProb 𝓟 {j} := by rfl
 
 /-- The finite set $\arg\max_{j \in Y} \underline{P}(\{j\})$ of least-implausible classes. -/
 def leastImplausibleClasses [Fintype Y] (𝓟 : Set (Measure Y)) : Finset Y :=
@@ -268,7 +269,7 @@ def leastImplausibleClasses [Fintype Y] (𝓟 : Set (Measure Y)) : Finset Y :=
 /-- Definitional unfolding of `leastImplausibleClasses`. -/
 lemma leastImplausibleClasses_def [Fintype Y] (𝓟 : Set (Measure Y)) :
     leastImplausibleClasses 𝓟 =
-      @Finset.filter Y (IsLeastImplausibleClass 𝓟) (Classical.decPred _) Finset.univ := rfl
+      @Finset.filter Y (IsLeastImplausibleClass 𝓟) (Classical.decPred _) Finset.univ := by rfl
 
 /-- Membership characterization for `leastImplausibleClasses`. -/
 @[simp, grind =] lemma mem_leastImplausibleClasses_iff [Fintype Y] {𝓟 : Set (Measure Y)}
@@ -329,7 +330,7 @@ lemma cdecSingleDecide_def [Fintype Y] [Nonempty Y] {κ : Type*} [Fintype κ] (�
     cdecSingleDecide 𝓟 P_ex ε =
       if Real.logb 2 (Fintype.card Y) - tuUpperBound P_ex ≥ ε then
         some (leastImplausibleClasses_nonempty 𝓟).choose
-      else none := rfl
+      else none := by rfl
 
 /-- Soundness of `cdecSingleDecide`: `some j` implies the threshold passes and `j` is least
 implausible for `𝓟`. -/
@@ -362,7 +363,7 @@ def mobiusInverse [DecidableEq Y] (v : Finset Y → ℝ) (A : Finset Y) : ℝ :=
 
 /-- Definitional unfolding of `mobiusInverse`. -/
 lemma mobiusInverse_def [DecidableEq Y] (v : Finset Y → ℝ) (A : Finset Y) :
-    mobiusInverse v A = ∑ B ∈ A.powerset, (-1 : ℝ) ^ (A \ B).card * v B := rfl
+    mobiusInverse v A = ∑ B ∈ A.powerset, (-1 : ℝ) ^ (A \ B).card * v B := by rfl
 
 private lemma sum_powerset_neg_one_pow_real [DecidableEq Y] (S : Finset Y) :
     (∑ D ∈ S.powerset, (-1 : ℝ) ^ D.card) = if S = ∅ then 1 else 0 := by
@@ -428,7 +429,7 @@ lemma generalizedHartley_def [Fintype Y] [DecidableEq Y] [MeasurableSpace Y]
     (𝓟 : Set (Measure Y)) :
     generalizedHartley 𝓟 =
       ∑ A : Finset Y,
-        Real.logb 2 (A.card : ℝ) * mobiusInverse (fun B ↦ lowerProb 𝓟 (B : Set Y)) A := rfl
+        Real.logb 2 (A.card : ℝ) * mobiusInverse (fun B ↦ lowerProb 𝓟 (B : Set Y)) A := by rfl
 
 /-- Since `log₂ 0 = 0` and `log₂ 1 = 0`, `generalizedHartley 𝓟` reduces to `2 ≤ A.card`. -/
 lemma generalizedHartley_eq_sum_two_le [Fintype Y] [DecidableEq Y] [MeasurableSpace Y]
@@ -572,11 +573,11 @@ def extendedUniformPrior (S : Finset Y) (j : Y) : ℝ := if j ∈ S then 1 else 
 
 /-- Definitional unfolding of `extendedUniformPrior`. -/
 lemma extendedUniformPrior_def (S : Finset Y) :
-    extendedUniformPrior S = fun j ↦ if j ∈ S then 1 else 0 := rfl
+    extendedUniformPrior S = fun j ↦ if j ∈ S then 1 else 0 := by rfl
 
 /-- Pointwise evaluation of `extendedUniformPrior`. -/
 @[simp, grind =] lemma extendedUniformPrior_apply (S : Finset Y) (j : Y) :
-    extendedUniformPrior S j = if j ∈ S then 1 else 0 := rfl
+    extendedUniformPrior S j = if j ∈ S then 1 else 0 := by rfl
 
 /-- `extendedUniformPrior` is nonnegative everywhere. -/
 lemma extendedUniformPrior_nonneg (S : Finset Y) (j : Y) : 0 ≤ extendedUniformPrior S j := by
@@ -588,11 +589,11 @@ def extendedPosteriorParams (S : Finset Y) (c : Y → ℝ) (j : Y) : ℝ :=
 
 /-- Definitional unfolding of `extendedPosteriorParams`. -/
 lemma extendedPosteriorParams_def (S : Finset Y) (c : Y → ℝ) :
-    extendedPosteriorParams S c = fun j ↦ extendedUniformPrior S j + c j := rfl
+    extendedPosteriorParams S c = fun j ↦ extendedUniformPrior S j + c j := by rfl
 
 /-- Pointwise evaluation of `extendedPosteriorParams`. -/
 @[simp, grind =] lemma extendedPosteriorParams_apply (S : Finset Y) (c : Y → ℝ) (j : Y) :
-    extendedPosteriorParams S c j = extendedUniformPrior S j + c j := rfl
+    extendedPosteriorParams S c j = extendedUniformPrior S j + c j := by rfl
 
 /-- `extendedPosteriorParams S c j` is nonnegative whenever `c ≥ 0`. -/
 lemma extendedPosteriorParams_nonneg (S : Finset Y) {c : Y → ℝ} (hc : ∀ j, 0 ≤ c j) (j : Y) :
@@ -631,7 +632,7 @@ def unknownKPredictiveSimplex [Fintype Y] {S : Finset Y} (hS : S.Nonempty) (c : 
     (c : Y → ℝ) (hc : ∀ j, 0 ≤ c j) (j : Y) :
     ((unknownKPredictiveSimplex hS c hc).weights j : ℝ) =
       ((if j ∈ S then (1 : ℝ) else 0) + c j) /
-        ∑ l : Y, ((if l ∈ S then (1 : ℝ) else 0) + c l) := rfl
+        ∑ l : Y, ((if l ∈ S then (1 : ℝ) else 0) + c l) := by rfl
 
 end UnknownKDefs
 
@@ -648,7 +649,7 @@ def unknownKPredictiveMeasure {S : Finset Y} (hS : S.Nonempty) (c : Y → ℝ)
 /-- Definitional unfolding of `unknownKPredictiveMeasure`. -/
 lemma unknownKPredictiveMeasure_def {S : Finset Y} (hS : S.Nonempty) (c : Y → ℝ)
     (hc : ∀ j, 0 ≤ c j) :
-    unknownKPredictiveMeasure hS c hc = categoricalMeasure (unknownKPredictiveSimplex hS c hc) :=
+    unknownKPredictiveMeasure hS c hc = categoricalMeasure (unknownKPredictiveSimplex hS c hc) := by
   rfl
 
 /-- `unknownKPredictiveMeasure` is a probability measure. -/
@@ -680,7 +681,7 @@ lemma unknownKPredictiveCredalSet_def {ιM ιS : Type*} (S : ιM → Finset Y)
     unknownKPredictiveCredalSet S hS n q hn hq =
       credalHull (Set.range fun p : ιM × ιS ↦
         unknownKPredictiveMeasure (hS p.1) (virtualCounts n (q p.2))
-          (virtualCounts_nonneg hn (hq p.2))) := rfl
+          (virtualCounts_nonneg hn (hq p.2))) := by rfl
 
 /-- When `ιM` and `ιS` are finite, `unknownKPredictiveCredalSet` is an FGCS. -/
 theorem unknownKPredictiveCredalSet_isFGCS [MeasurableSingletonClass Y] {ιM ιS : Type*}
@@ -729,7 +730,8 @@ theorem upperProb_unknownKPredictiveCredalSet_singleton_eq_sup' [MeasurableSingl
     let s₀ := Classical.arbitrary κ
     exact ⟨P_ex s₀, extremeMeasures_subset _ (h_range ▸ Set.mem_range_self s₀)⟩
   have hP_ex : ∀ s, IsProbabilityMeasure (P_ex s) := fun s ↦
-    hfgcs.1.isProbabilityMeasure (extremeMeasures_subset _ (h_range ▸ Set.mem_range_self s))
+    (isFGCS_iff.mp hfgcs).1.isProbabilityMeasure
+      (extremeMeasures_subset _ (h_range ▸ Set.mem_range_self s))
   rw [upperProb_eq_upperProb_extremeMeasures hfgcs hne {j}, ← h_range]
   exact upperProb_range_eq_sup' P_ex hP_ex {j}
 
@@ -754,7 +756,9 @@ theorem forall_mem_unknownK_singleton_le_iff [MeasurableSingletonClass Y] {ιM �
     (∀ P ∈ unknownKPredictiveCredalSet S hS n q hn hq, P.real {j} ≤ ε) ↔
       upperProb (unknownKPredictiveCredalSet S hS n q hn hq) {j} ≤ ε :=
   forall_mem_le_iff_upperProb_le (unknownKPredictiveCredalSet_nonempty S hS n q hn hq)
-    (unknownKPredictiveCredalSet_isFGCS S hS n q hn hq).1.1 {j} ε
+    (fun _ hP ↦
+      (isFGCS_iff.mp (unknownKPredictiveCredalSet_isFGCS S hS n q hn hq)).1.isProbabilityMeasure hP)
+    {j} ε
 
 /-- The upper singleton probability `upperProb ... {j} ≤ ε` holds iff every extreme predictive
 measure assigns at most `ε` to class `j`. -/
@@ -767,8 +771,9 @@ theorem upperProb_unknownK_singleton_le_iff_extreme [MeasurableSingletonClass Y]
   have hfgcs := unknownKPredictiveCredalSet_isFGCS S hS n q hn hq
   have hne := unknownKPredictiveCredalSet_nonempty S hS n q hn hq
   rw [upperProb_eq_upperProb_extremeMeasures hfgcs hne {j}]
-  exact (forall_mem_le_iff_upperProb_le (hfgcs.1.extremeMeasures_nonempty hne)
-    (fun _ hP ↦ hfgcs.1.isProbabilityMeasure (extremeMeasures_subset _ hP)) {j} ε).symm
+  exact (forall_mem_le_iff_upperProb_le ((isFGCS_iff.mp hfgcs).1.extremeMeasures_nonempty hne)
+    (fun _ hP ↦ (isFGCS_iff.mp hfgcs).1.isProbabilityMeasure (extremeMeasures_subset _ hP))
+    {j} ε).symm
 
 /-- Checking `P.real {j} ≤ ε` across all members of `unknownKPredictiveCredalSet` reduces to
 checking its extreme elements. -/

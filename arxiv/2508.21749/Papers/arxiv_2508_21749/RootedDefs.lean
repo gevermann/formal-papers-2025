@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -35,8 +35,8 @@ the tree-display relation (`Displays`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2508.21749`):
-  - Section 2 (`main.tex:359-429`): rooted phylogenetic networks, binary networks, leaf labellings,
+- `main.tex` (`arXiv:2508.21749v3`):
+  - Section 2 (`main.tex:399-485`): rooted phylogenetic networks, binary networks, leaf labellings,
     isomorphisms, subdivisions, and displaying.
 
 ## Formalization Notes
@@ -113,7 +113,7 @@ theorem inDegree_root (N : RawRootedNetwork n V) : N.adj.inDegree N.root = 0 :=
 
 theorem isSource_iff_inDegree_zero (N : RawRootedNetwork n V) {v : V} :
     N.adj.IsSource v ↔ N.adj.inDegree v = 0 :=
-  Digraph.isSource_iff_inDegree_eq_zero
+  @Digraph.isSource_iff_inDegree_eq_zero V _ N.adj v
 
 theorem nonempty (N : RawRootedNetwork n V) : Nonempty V :=
   ⟨N.root⟩
@@ -123,8 +123,10 @@ noncomputable def reticCount (N : RawRootedNetwork n V) : ℕ := by
   classical exact #{v : V | N.adj.inDegree v = 2}
 
 lemma reticCount_def (N : RawRootedNetwork n V) :
-    N.reticCount = @Finset.card V (@Finset.univ V _ |>.filter fun v ↦ N.adj.inDegree v = 2) := by
-  classical rfl
+    N.reticCount = @Finset.card V (@Finset.univ V _ |>.filter fun v ↦ N.adj.inDegree v = 2) :=
+  show N.reticCount =
+      @Finset.card V (@Finset.univ V _ |>.filter fun v ↦ N.adj.inDegree v = 2) from by
+    classical rfl
 
 theorem mem_retic_iff (N : RawRootedNetwork n V) (v : V) :
     N.adj.inDegree v = 2 ↔ ¬ N.adj.IsSource v ∧ N.adj.outDegree v ≠ 0 ∧ 2 ≤ N.adj.inDegree v := by
@@ -195,7 +197,7 @@ theorem one_le_n_of_nonempty (N : RawRootedNetwork n V) : 1 ≤ n := by
     rw [N.card_leaves_eq, hn0]
   have hemp : ({v : V | N.adj.outDegree v = 0} : Finset V) = ∅ :=
     Finset.card_eq_zero.mp hleaves
-  let _ : Nonempty V := N.nonempty
+  let inst : Nonempty V := N.nonempty
   obtain ⟨v, hv⟩ := N.acyclic.exists_isSink
   have hout : N.adj.outDegree v = 0 := Digraph.isSink_iff_outDegree_eq_zero.mp hv
   have hmem : v ∈ ({v : V | N.adj.outDegree v = 0} : Finset V) :=
@@ -609,7 +611,7 @@ lemma displays_def {n : ℕ} {V W : Type*} [Fintype V] [Fintype W]
           N.leafLab z = 0 ∧ z ∉ Set.range ι) ∧
         (∀ ⦃u₁ v₁ u₂ v₂ : W⦄ (h₁ : T.adj.Adj u₁ v₁) (h₂ : T.adj.Adj u₂ v₂),
           (u₁, v₁) ≠ (u₂, v₂) → (mid h₁).Disjoint (mid h₂)) :=
-  Iff.rfl
+  by rfl
 
 private lemma isChain_map {α β : Type*} {r : α → α → Prop} {s : β → β → Prop}
     {f : α → β} (hf : ∀ ⦃a b⦄, r a b → s (f a) (f b)) {l : List α} (hl : l.IsChain r) :

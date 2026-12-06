@@ -726,7 +726,8 @@ theorem modBaskakovBasis_eq {n k : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 ≤ x) 
   rw [modBaskakovBasis_apply, wcD_baskakovBasis_eq hn hx]
   ring
 
-/-- `HasSum` form of Proposition 4.1(b). -/
+/-- `HasSum` form of Proposition 4.1(b) (`2025-06-17-ArXiv-MKZ-GS-IG-PP-RU.tex:576-594`) on
+`0 < x`. See `baskakovPhi_ne_at_zero` for the failure at `x = 0`. -/
 theorem hasSum_baskakovPhi {n : ℕ} (hn : 1 ≤ n) (α : ℝ) {x : ℝ} (hx : 0 < x) :
     HasSum (fun k : ℕ => (α - (n : ℝ)⁻¹ * baskakovT n k x) ^ 2 * baskakovBasis n k x)
       (α ^ 2 + 2 + 2 / (n : ℝ)) := by
@@ -761,11 +762,43 @@ theorem hasSum_baskakovPhi {n : ℕ} (hn : 1 ≤ n) (α : ℝ) {x : ℝ} (hx : 0
   field_simp [hn0, hpsi]
   ring
 
-/-- Proposition 4.1(b): `\Phi_n(\alpha) = \alpha^2 + 2 + 2/n` for `1 ≤ n` and `x > 0`. -/
+/-- Proposition 4.1(b) (`2025-06-17-ArXiv-MKZ-GS-IG-PP-RU.tex:576-594`):
+`\Phi_n(\alpha) = \alpha^2 + 2 + 2/n` for `1 ≤ n` and `x > 0`. -/
 theorem baskakovPhi_eq {n : ℕ} (hn : 1 ≤ n) (α : ℝ) {x : ℝ} (hx : 0 < x) :
     baskakovPhi n α x = α ^ 2 + 2 + 2 / (n : ℝ) := by
   rw [baskakovPhi_def]
   exact (hasSum_baskakovPhi hn α hx).tsum_eq
+
+/-- At `x = 0`, `\mathcal{P}_{n,k}(0) = \delta_{k,0}` and `T_{n,0}(0) = 0`, so
+`\Phi_n(\alpha)(0) = \alpha^2`. -/
+theorem baskakovPhi_at_zero (n : ℕ) (α : ℝ) :
+    baskakovPhi n α 0 = α ^ 2 := by
+  rw [baskakovPhi_def, tsum_eq_single 0]
+  · simp [baskakovT_apply]
+  · intro k hk
+    simp [hk]
+
+/-- Counterexample to the literal `x ∈ [0, ∞)` domain stated in Proposition 4.1(b)
+(`2025-06-17-ArXiv-MKZ-GS-IG-PP-RU.tex:576-594`): at `x = 0`,
+`\Phi_n(\alpha)(0) = \alpha^2 ≠ \alpha^2 + 2 + 2/n` for all `n ≥ 1` and `α : ℝ`. -/
+theorem baskakovPhi_ne_at_zero {n : ℕ} (hn : 1 ≤ n) (α : ℝ) :
+    baskakovPhi n α 0 ≠ α ^ 2 + 2 + 2 / (n : ℝ) := by
+  rw [baskakovPhi_at_zero]
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  linarith [div_pos (zero_lt_two' ℝ) hn_pos]
+
+/-- Negation of the literal `0 ≤ x` statement of Proposition 4.1(b)
+(`2025-06-17-ArXiv-MKZ-GS-IG-PP-RU.tex:576-594`) for every `n ≥ 1` and `α : ℝ`. -/
+theorem not_forall_nonneg_baskakovPhi_eq {n : ℕ} (hn : 1 ≤ n) (α : ℝ) :
+    ¬ ∀ x : ℝ, 0 ≤ x → baskakovPhi n α x = α ^ 2 + 2 + 2 / (n : ℝ) :=
+  fun h => baskakovPhi_ne_at_zero hn α (h 0 le_rfl)
+
+/-- Right-hand limit of `\Phi_n(\alpha)(x)` as `x → 0^+` equals `\alpha^2 + 2 + 2/n`. -/
+theorem tendsto_baskakovPhi_nhdsGT_zero {n : ℕ} (hn : 1 ≤ n) (α : ℝ) :
+    Tendsto (baskakovPhi n α) (𝓝[>] (0 : ℝ)) (𝓝 (α ^ 2 + 2 + 2 / (n : ℝ))) := by
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with x hx
+  exact (baskakovPhi_eq hn α hx).symm
 
 /-- `HasSum` form of Proposition 4.2. -/
 theorem hasSum_baskakovT_mul_sub {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 ≤ x) :

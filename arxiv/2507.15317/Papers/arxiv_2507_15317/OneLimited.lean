@@ -23,7 +23,7 @@ This module formalizes the state-classification characterizations of 1-limited r
 automata from Section 3 of Benedek Nagy and Walaa Yasin, "On some Classes of Reversible 2-head
 Automata" (`arXiv:2507.15317`):
 
-* **Table 1 & Theorem 5** (`\label{thm:character}`, `main.tex:287–320`): Classification of states of
+* **Table 1 & Theorem 5** (`main.tex:287–320`): Classification of states of
   a trim, nontrivial 1-limited reversible 2-head automaton into at most 7 disjoint classes,
   together with compiling counterexamples (`theorem5_initial_accepting_counterexample`,
   `theorem5_trivial_automaton_counterexample`) showing that when `q₀ ∈ F` the initial state may
@@ -99,6 +99,54 @@ noncomputable def outHeadDir (A : TwoHeadAutomaton V Q) (q : Q) : Option HeadDir
 /-- Table 1 state class `(inHeadDir A q, outHeadDir A q)` of state `q`. -/
 noncomputable def stateClass (A : TwoHeadAutomaton V Q) (q : Q) : StateClass :=
   (inHeadDir A q, outHeadDir A q)
+
+/-- Characterization of `HasIncomingLeft`. -/
+lemma hasIncomingLeft_iff {A : TwoHeadAutomaton V Q} {q : Q} :
+    HasIncomingLeft A q ↔ ∃ (p : Q) (a : V), q ∈ A.step p (some a) none := by
+  rfl
+
+/-- Characterization of `HasIncomingRight`. -/
+lemma hasIncomingRight_iff {A : TwoHeadAutomaton V Q} {q : Q} :
+    HasIncomingRight A q ↔ ∃ (p : Q) (b : V), q ∈ A.step p none (some b) := by
+  rfl
+
+/-- Characterization of `HasOutgoingLeft`. -/
+lemma hasOutgoingLeft_iff {A : TwoHeadAutomaton V Q} {q : Q} :
+    HasOutgoingLeft A q ↔ ∃ (a : V) (r : Q), r ∈ A.step q (some a) none := by
+  rfl
+
+/-- Characterization of `HasOutgoingRight`. -/
+lemma hasOutgoingRight_iff {A : TwoHeadAutomaton V Q} {q : Q} :
+    HasOutgoingRight A q ↔ ∃ (b : V) (r : Q), r ∈ A.step q none (some b) := by
+  rfl
+
+/-- Unfolding formula for `inHeadDir`. -/
+lemma inHeadDir_def (A : TwoHeadAutomaton V Q) (q : Q)
+    [Decidable (HasIncomingLeft A q)] [Decidable (HasIncomingRight A q)] :
+    inHeadDir A q =
+      if HasIncomingLeft A q then some .left
+      else if HasIncomingRight A q then some .right
+      else none := by
+  classical
+  let _ := A
+  simp only [inHeadDir]
+  split_ifs <;> simp_all
+
+/-- Unfolding formula for `outHeadDir`. -/
+lemma outHeadDir_def (A : TwoHeadAutomaton V Q) (q : Q)
+    [Decidable (HasOutgoingLeft A q)] [Decidable (HasOutgoingRight A q)] :
+    outHeadDir A q =
+      if HasOutgoingLeft A q then some .left
+      else if HasOutgoingRight A q then some .right
+      else none := by
+  classical
+  let _ := A
+  simp only [outHeadDir]
+  split_ifs <;> simp_all
+
+/-- Unfolding formula for `stateClass`. -/
+lemma stateClass_eq (A : TwoHeadAutomaton V Q) (q : Q) :
+    stateClass A q = (inHeadDir A q, outHeadDir A q) := by rfl
 
 /-- In a deterministic 2-head automaton, no state has both left and right outgoing 1-limited
 transitions. -/
@@ -195,7 +243,7 @@ lemma outHeadDir_start_ne_none_of_accepts_nonempty_word {A : TwoHeadAutomaton V 
     · rw [(headDir_of_step_right h1rev.isReversible hmem).1]
       exact Option.some_ne_none _
 
-/-- **Theorem 5** (`\label{thm:character}`, `main.tex:300–320`, repaired for `q₀ ∈ F` and excluding
+/-- **Theorem 5** (`main.tex:300–320`, repaired for `q₀ ∈ F` and excluding
 the trivial 1-state automaton per Table 1):
 Let `M` be a trim 1-limited reversible 2-head automaton accepting at least one nonempty word. Then:
 1. Its states partition into at most 7 nonempty disjoint Table-1 classes

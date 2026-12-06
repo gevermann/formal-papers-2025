@@ -10,14 +10,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.MeasureTheory.Constructions.Pi
 public import Papers.arxiv_2505_10715.CorrelationAndConsistency
-public import TauCeti.Probability.Distributions.Rademacher.Basic
 
+import Mathlib.MeasureTheory.Constructions.Pi
 import PaperLib.Statistics.Nonparametric.PartitionHistogram.Rosenthal
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Independence.Integration
 import TauCeti.MeasureTheory.Constructions.Pi
+import TauCeti.Probability.Distributions.Rademacher.Basic
 
 /-!
 # Intended-Domain Non-Vacuity Witnesses and Compiling Source-Errata Counterexamples
@@ -39,31 +39,35 @@ Javier Enrique Aguilar and Paul-Christian Bürkner,
   jointly satisfying every hypothesis of `dasp_ledoitWolf_consistency` and
   `dasp_ledoitWolf_consistency_risk` and concluding both quadratic-mean convergence and asymptotic
   oracle risk equivalence.
+* `posDef_ma2SingleParamCorr_half`: proves positive definiteness of `ma2SingleParamCorr p (1 / 2)`
+  across all dimensions `p` via the spectral polynomial criterion
+  `posDef_ma2SingleParamCorr_of_quad_pos`.
 * `klDiv_daspPrior_erratum_factor_half_counterexample`,
   `daspPosteriorMean_fin2_erratum_exponent_counterexample`,
   `precisionCorr_unsquared_erratum_counterexample`,
   `ma1Corr_fin3_zero_entry_inv_ne_zero`,
-  `daspPrecision_one_sub_erratum_counterexample`: machine-checked counterexamples witnessing the
-  compiled TeX errata documented in `README.md#formalization-notes` (Items 1, 2, 3, and 5; Item 6 is
-  witnessed by
-  `not_posDef_ma1Corr_fin3_three_quarters` and `not_posDef_ma2SingleParamCorr_fin3_four_fifths` in
-  `CorrelationAndConsistency.lean`).
+  `daspPrecision_one_sub_erratum_counterexample`,
+  `not_posDef_ledoitWolfEstimate_zero`,
+  `not_posDef_ledoitWolfEstimate_rankOne_equal_rows`: machine-checked counterexamples witnessing
+  the compiled TeX discrepancies documented in `README.md#formalization-notes` (Items 1, 2, 3, 5,
+  and 7; Item 6 is witnessed by `not_posDef_ma1Corr_fin3_three_quarters`,
+  `not_posDef_ma2Corr_fin3_three_quarters_zero`, and
+  `not_posDef_ma2SingleParamCorr_fin3_four_fifths` in `CorrelationAndConsistency.lean`).
 
 ## Source correspondence
 
 * Supports all headline theorems across `Defs.lean`, `Posterior.lean`, `SpectralBounds.lean`,
   `DivergenceAndShrinkage.lean`, and `CorrelationAndConsistency.lean`, as well as
   `README.md#formalization-notes`
-  Items 1, 2, 3, 5, and 7.
+  Items 1, 2, 3, 5, 6, and 7.
 
 ## Formalization Notes
 
-* See `README.md#formalization-notes` Items 1, 2, 3, and 5 for the exact compiled TeX equations and
-  prose claims
-  refuted by the counterexample lemmas below.
+* See `README.md#formalization-notes` Items 1, 2, 3, 5, and 7 for the exact compiled TeX equations
+  and prose claims refuted by the counterexample lemmas below.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10715
 
@@ -658,6 +662,85 @@ theorem daspPrecision_one_sub_erratum_counterexample :
     Matrix.mul_diagonal, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.of_apply,
     Matrix.zero_apply, smul_eq_mul, Fin.isValue, Fin.zero_ne_one, ↓reduceIte] at h01
   norm_num [lam] at h01
+
+/-- **Global `MA(2)` spectral witness at `ρ = 1 / 2`**:
+for every dimension `p`, `ma2SingleParamCorr p (1 / 2)` (used in the paper's simulation study) is
+strictly positive definite, even though `|1 / 2| + |(1 - 1 / 2) * (1 / 2)| = 3 / 4 ≥ 1 / 2`
+exceeds the diagonal-dominance threshold. -/
+theorem posDef_ma2SingleParamCorr_half (p : ℕ) :
+    (ma2SingleParamCorr p (1 / 2 : ℝ)).PosDef := by
+  refine posDef_ma2SingleParamCorr_of_quad_pos p fun t _ ↦ ?_
+  nlinarith [sq_nonneg (t + 1 / 2)]
+
+/-- **Ledoit–Wolf zero-trace counterexample**:
+when `S = 0` (`ledoitWolfSampleMeanEig S = 0`), `ledoitWolfEstimate S X = 0` is NOT positive
+definite, showing the guard `0 < ledoitWolfSampleMeanEig S` in
+`posDef_precisionCorr_ledoitWolfEstimate` is necessary against the prose claim
+(`content/02_methods.tex`, line 368) that `S*` is always positive definite. -/
+theorem not_posDef_ledoitWolfEstimate_zero :
+    let S : Matrix (Fin 2) (Fin 2) ℝ := 0
+    let X : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ 0
+    ledoitWolfSampleMeanEig S = 0 ∧ ¬ (ledoitWolfEstimate S X).PosDef := by
+  intro S X
+  have hm : ledoitWolfSampleMeanEig S = 0 := by
+    simp [S, ledoitWolfSampleMeanEig_def]
+  have hest : ledoitWolfEstimate S X = 0 := by
+    simp [ledoitWolfEstimate_def, S, hm]
+  refine ⟨hm, fun hpd ↦ ?_⟩
+  rw [hest] at hpd
+  have h00 : (0 : ℝ) < (0 : Matrix (Fin 2) (Fin 2) ℝ) 0 0 := hpd.diag_pos
+  norm_num at h00
+
+/-- **Ledoit–Wolf zero-weight counterexample**:
+for identical nonzero observations `X 0 = X 1 = (1, 0)` on `Fin 2`, `S = TauCeti.sampleSecondMoment`
+is rank-1 with `0 < ledoitWolfSampleMeanEig S` and `0 < ledoitWolfSampleDSq S`, yet
+`ledoitWolfShrinkageWeight S X = 0` and `ledoitWolfEstimate S X = S` is NOT positive definite,
+showing the guard `0 < ledoitWolfShrinkageWeight S X` is necessary. -/
+theorem not_posDef_ledoitWolfEstimate_rankOne_equal_rows :
+    let X : Fin 2 → EuclideanSpace ℝ (Fin 2) := fun _ ↦ WithLp.toLp 2 ![1, 0]
+    let S : Matrix (Fin 2) (Fin 2) ℝ := TauCeti.sampleSecondMoment fun k i ↦ X k i
+    S.PosSemidef ∧
+      0 < ledoitWolfSampleMeanEig S ∧
+      0 < ledoitWolfSampleDSq S ∧
+      ledoitWolfShrinkageWeight S X = 0 ∧
+      ¬ (ledoitWolfEstimate S X).PosDef := by
+  intro X S
+  have hS_psd : S.PosSemidef := TauCeti.posSemidef_sampleSecondMoment _
+  have hS_eq : S = ![![1, 0], ![0, 0]] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [S, TauCeti.sampleSecondMoment_apply, TauCeti.finiteMean_eq_inv_smul_sum, X]
+  have hm : ledoitWolfSampleMeanEig S = 1 / 2 := by
+    rw [ledoitWolfSampleMeanEig_def, hS_eq]
+    simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Fintype.card_fin]
+    norm_num
+  have hd : ledoitWolfSampleDSq S = 1 / 4 := by
+    let D : Matrix (Fin 2) (Fin 2) ℝ := ![![1 / 2, 0], ![0, -(1 / 2)]]
+    have hmat : S - (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) = D := by
+      ext i j
+      rw [Matrix.sub_apply, Matrix.smul_apply, hS_eq]
+      fin_cases i <;> fin_cases j <;> simp [D]
+      norm_num
+    rw [ledoitWolfSampleDSq_def, hm, hmat, Matrix.scaledFrobeniusNormSq_def]
+    simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Matrix.mul_apply,
+      Matrix.transpose_apply, Fintype.card_fin]
+    norm_num [D]
+  have hbbar : ledoitWolfSampleBBarSq S X = 0 := by
+    rw [ledoitWolfSampleBBarSq_def]
+    have hdiff : ∀ k : Fin 2, Matrix.vecMulVec (X k).ofLp (X k).ofLp - S = 0 := fun k ↦ by
+      ext i j
+      rw [Matrix.sub_apply, Matrix.vecMulVec_apply, hS_eq]
+      fin_cases i <;> fin_cases j <;> simp [X]
+    simp [hdiff, Matrix.scaledFrobeniusNormSq_def]
+  have hw : ledoitWolfShrinkageWeight S X = 0 := by
+    rw [ledoitWolfShrinkageWeight_def, ledoitWolfSampleBSq_def, hbbar, hd]
+    norm_num
+  have hest : ledoitWolfEstimate S X = S := by
+    rw [ledoitWolfEstimate_def, hw, zero_mul, zero_smul, zero_add, sub_zero, one_smul]
+  refine ⟨hS_psd, by rw [hm]; norm_num, by rw [hd]; norm_num, hw, fun hpd ↦ ?_⟩
+  rw [hest, hS_eq] at hpd
+  have h11 : (0 : ℝ) < (![![(1 : ℝ), 0], ![0, 0]] : Matrix (Fin 2) (Fin 2) ℝ) 1 1 := hpd.diag_pos
+  norm_num at h11
 
 end SourceErrataCounterexamples
 

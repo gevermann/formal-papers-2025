@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Measure.SymmetricMatrix.PosDef
 This module formalizes the Lebesgue measure `upperTriangularLebesgue` on the group $G_U^+$ of
 upper-triangular matrices with positive diagonal entries (`upperTriangularPosDiagSet`), the
 almost-sure positive definiteness of singular Gram matrices (`volume_not_posDef_gram_eq_zero`),
-Proposition 4.1 (`\label{prop: density on homogeneous spaces version R}`) for $O(n)$-invariant
+Proposition 4.1 (`main.tex:608-618`) for $O(n)$-invariant
 matrix densities, and the strictly upper-triangular parameterization
 `upperTriangularOfStrictUpper` together with the repaired marginalized density
 `strictUpperDensity`.
@@ -45,16 +45,15 @@ matrix densities, and the strictly upper-triangular parameterization
 
 - `main.tex` (Section 4.2, lines 579-580):
   `upperTriangularOfCoords`, `upperTriangularPosDiagRegion`, `upperTriangularLebesgue`.
-- `main.tex`
-  (`\label{prop: density on homogeneous spaces version R}`, lines 608-618):
+- `main.tex` (Proposition 4.1, lines 608-618):
   `integral_withDensity_gramSchmidtR_eq_upperTriangularLebesgue`.
-- `main.tex` (`\label{eqn: sphere density}`, lines 596-605):
+- `main.tex` (Equation (25), lines 596-605):
   `strictUpperTriangle`, `colOffSqSum`, `strictUpperSupport`, `openStrictUpperSupport`,
   `upperTriangularOfStrictUpper`, `strictUpperDensity`.
 
 ## Formalization notes
 
-The index-swapped exponent in `\label{eqn: sphere density}` is refuted in
+The index-swapped exponent in Equation (25) is refuted in
 `Papers.arxiv_2506_02220.UpperTriangularDensity`.
 -/
 
@@ -271,7 +270,7 @@ theorem volume_not_posDef_gram_eq_zero {n k : ℕ} (hk : k ≤ n) :
   rw [← hlhs, ← hrhs]
   simpa using hlint
 
-/-- **Proposition 4.1 (`prop: density on homogeneous spaces version R`, Eaton 1983 Prop. 7.5)**:
+/-- **Proposition 4.1 (`main.tex:608-618`, Eaton 1983 Prop. 7.5)**:
 for `k ≤ n` and a density `X ↦ h(Xᵀ * X)` on `Matrix (Fin n) (Fin k) ℝ`, integrating
 `f (gramSchmidtR X)` pushes forward to `upperTriangularLebesgue k` with density
 `2^k * wishartNormConst n k * h(Rᵀ * R) * ∏ j, R j j ^ (n - j.1 - 1)`. -/
@@ -697,7 +696,7 @@ theorem upperTriangularOfStrictUpper_mem_upperTriangularPosDiagSet {k : ℕ}
 /-- The exact marginalized unnormalized density
 `2^k * C_{n,k} * exp(β * n * tr(A * (Rᵀ * R))) * ∏ j, R j j ^ (n - j.1 - 2)` of the strictly
 upper-triangular entries `u = (R_{ij})_{i < j}` of `gramSchmidtR X` under the `n`-vector
-spherical spin model (repaired `\label{eqn: sphere density}`). -/
+spherical spin model (repaired Equation (25), `main.tex:599-603`). -/
 def strictUpperDensity (n k : ℕ) (β : ℝ) (A : Matrix (Fin k) (Fin k) ℝ)
     (u : strictUpperTriangle k → ℝ) : ℝ :=
   let R := upperTriangularOfStrictUpper k u

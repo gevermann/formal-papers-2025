@@ -55,7 +55,7 @@ None (note that in Definition 6.3, read sequentially as an `if–else if–else`
 hold simultaneously, formalized in `bestPsi_fallthrough_iff_on_X`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02986
 
@@ -72,6 +72,7 @@ variable {n : ℕ} {J : Type*} [Fintype J]
 /-- Scalar `ψ`-dominance relation `x₁ ≺_ψ x₂` on `X`: either both points are feasible with
 `ψ x₁ < ψ x₂`, or both points are infeasible in `X` with `(ψ x₁, h(x₁)) < (ψ x₂, h(x₂))` in the
 product order. -/
+@[expose, nolint defsWithUnderscore]
 def PsiDominates (x₁ x₂ : EuclideanSpace ℝ (Fin n)) : Prop :=
   (x₁ ∈ feasibleSet X c ∧ x₂ ∈ feasibleSet X c ∧ ψ x₁ < ψ x₂) ∨
     (x₁ ∈ X ∧ x₁ ∉ feasibleSet X c ∧ x₂ ∈ X ∧ x₂ ∉ feasibleSet X c ∧
@@ -88,6 +89,7 @@ theorem psiDominates_def (x₁ x₂ : EuclideanSpace ℝ (Fin n)) :
 
 /-- Age-based tie-breaking selector returning `x₁` if `stamp x₁ < stamp x₂` (`x₁` generated
 strictly before `x₂`) and `x₂` otherwise. -/
+@[expose, nolint defsWithUnderscore]
 def older (x₁ x₂ : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   if stamp x₁ < stamp x₂ then x₁ else x₂
 
@@ -98,6 +100,7 @@ theorem older_def (x₁ x₂ : EuclideanSpace ℝ (Fin n)) :
 /-- Nelder–Mead comparison selector `best_ψ(x₁, x₂)` returning `x₁` when
 `x₁ ≺_ψ x₂ ∨ h(x₁) < h(x₂)`, else `x₂` when `x₂ ≺_ψ x₁ ∨ h(x₂) < h(x₁)`, else
 `older stamp x₁ x₂`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bestPsi (x₁ x₂ : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   @ite _ (PsiDominates X c ψ x₁ x₂ ∨ constraintViolation X c x₁ < constraintViolation X c x₂)
     (Classical.propDecidable _) x₁
@@ -115,6 +118,7 @@ theorem bestPsi_def (x₁ x₂ : EuclideanSpace ℝ (Fin n)) :
 
 /-- Binary comparison predicate "`x₁` is better than `x₂` relative to `ψ`":
 `x₁ = bestPsi X c ψ stamp x₁ x₂`. -/
+@[expose, nolint defsWithUnderscore]
 def IsBetterPsi (x₁ x₂ : EuclideanSpace ℝ (Fin n)) : Prop :=
   x₁ = bestPsi X c ψ stamp x₁ x₂
 
@@ -434,6 +438,7 @@ section SimplexGeometry
 variable {n : ℕ}
 
 /-- Nelder–Mead cache sampling pool `𝕋_{π_radius} = {x ∈ Vk | linfNorm (x - xk) ≤ πRadius * Δk}`. -/
+@[expose, nolint defsWithUnderscore]
 def nmCandidatePool (Vk : Set (EuclideanSpace ℝ (Fin n)))
     (xk : EuclideanSpace ℝ (Fin n)) (Δk πRadius : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x ∈ Vk | linfNorm (x - xk) ≤ πRadius * Δk}
@@ -456,6 +461,7 @@ theorem nmCandidatePool_eq_inter_linfClosedBall (Vk : Set (EuclideanSpace ℝ (F
 
 /-- Centroid `x^c = (1 / n) • ∑_{j < n} x(j)` of the `n` best vertices of an `(n + 1)`-point
 simplex `x : Fin (n + 1) → EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nmCentroid (x : Fin (n + 1) → EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   (1 / (n : ℝ)) • ∑ j : Fin n, x j.castSucc
@@ -484,6 +490,7 @@ theorem nmCentroid_update_last (x : Fin (n + 1) → EuclideanSpace ℝ (Fin n))
 
 /-- General Nelder–Mead line search candidate `xc + δ • (xc - xn)` along the ray from worst vertex
 `xn` through centroid `xc`. -/
+@[expose, nolint defsWithUnderscore]
 def nmCandidate (xc xn : EuclideanSpace ℝ (Fin n)) (δ : ℝ) : EuclideanSpace ℝ (Fin n) :=
   xc + δ • (xc - xn)
 
@@ -497,6 +504,7 @@ theorem nmCandidate_zero (xc xn : EuclideanSpace ℝ (Fin n)) : nmCandidate xc x
   simp [nmCandidate_def]
 
 /-- Nelder–Mead reflection candidate `x^r = xc + (xc - xn)` (`δ = 1`). -/
+@[expose, nolint defsWithUnderscore]
 def nmReflect (xc xn : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   xc + (xc - xn)
 
@@ -510,6 +518,7 @@ theorem nmReflect_eq_nmCandidate (xc xn : EuclideanSpace ℝ (Fin n)) :
   simp [nmReflect_def, nmCandidate_def]
 
 /-- Nelder–Mead expansion candidate `x^e = xc + δe • (xc - xn)` (with `1 < δe`). -/
+@[expose, nolint defsWithUnderscore]
 def nmExpand (xc xn : EuclideanSpace ℝ (Fin n)) (δe : ℝ) : EuclideanSpace ℝ (Fin n) :=
   xc + δe • (xc - xn)
 
@@ -523,6 +532,7 @@ theorem nmExpand_eq_nmCandidate (xc xn : EuclideanSpace ℝ (Fin n)) (δe : ℝ)
 
 /-- Nelder–Mead outside-contraction candidate `x^{oc} = xc + δoc • (xc - xn)`
 (with `0 < δoc < 1`). -/
+@[expose, nolint defsWithUnderscore]
 def nmOutsideContract (xc xn : EuclideanSpace ℝ (Fin n)) (δoc : ℝ) : EuclideanSpace ℝ (Fin n) :=
   xc + δoc • (xc - xn)
 
@@ -543,6 +553,7 @@ theorem nmOutsideContract_eq_convex_comb (xc xn : EuclideanSpace ℝ (Fin n)) (�
 
 /-- Nelder–Mead inside-contraction candidate `x^{ic} = xc + δic • (xc - xn)`
 (with `-1 < δic < 0`). -/
+@[expose, nolint defsWithUnderscore]
 def nmInsideContract (xc xn : EuclideanSpace ℝ (Fin n)) (δic : ℝ) : EuclideanSpace ℝ (Fin n) :=
   xc + δic • (xc - xn)
 
@@ -723,6 +734,7 @@ theorem not_affineIndependent_update_nmCentroid [NeZero n]
 /-- Valid `best_ψ`-ordered Nelder–Mead simplex `𝕏_s` in a sampling pool `T ⊆ ℝⁿ`:
 positive dimension `0 < n`, all `n + 1` vertices in `T`, affine independence in `ℝⁿ`, and adjacent
 ordering `x j.castSucc = bestPsi X c ψ stamp (x j.castSucc) (x j.succ)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsOrderedSimplex {J : Type*} [Fintype J]
     (X : Set (EuclideanSpace ℝ (Fin n))) (c : J → EuclideanSpace ℝ (Fin n) → EReal)
     (ψ : EuclideanSpace ℝ (Fin n) → EReal) (stamp : EuclideanSpace ℝ (Fin n) → ℕ)
@@ -816,6 +828,7 @@ theorem IsOrderedSimplex.worst_last {J : Type*} [Fintype J]
   hs.isBetterPsi_of_le hTX hinj (Fin.le_last i)
 
 /-- Standard two-dimensional non-degenerate simplex `(0, e₀, e₁)` in `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleOrderedSimplex2 : Fin 3 → EuclideanSpace ℝ (Fin 2) :=
   ![0, EuclideanSpace.single 0 1, EuclideanSpace.single 1 1]
 

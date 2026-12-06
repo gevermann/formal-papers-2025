@@ -162,6 +162,7 @@ variable (𝕜 : Type*) [RCLike 𝕜] (X : Type*) [NormedAddCommGroup X] [Normed
 
 /-- The elementary set `A_d = { (α_1 x* ⊗ x, ..., α_d x* ⊗ x) | α ∈ B_{ℓ_q^d}, (x, x*) ∈ Π }`
 (`subdiff.tex`). -/
+@[nolint defsWithUnderscore]
 def adSet : Set (StrongDual 𝕜 (JointNumRadTuple 𝕜 X d p)) :=
   {f | ∃ (α : Fin d → 𝕜) (x : X) (xStar : StrongDual 𝕜 X) (hxx : (x, xStar) ∈ piSet 𝕜 X),
     lpNorm (Real.conjExponent p) α ≤ 1 ∧ f = rankOneTupleFunctional 𝕜 α hxx}
@@ -388,7 +389,8 @@ theorem dualUnitBallExt_subset_weakStarClosure_adSet [Nontrivial X] :
 
 /-- The candidate extreme-point set
 `U_d = { (α_1 x* ⊗ x, ..., α_d x* ⊗ x) | α ∈ S_{ℓ_q^d}, x* ∈ E_{X*}, x ∈ E_X, x*(x) = 1 }`
-(`subdiff.tex`, Theorem 2.4 `\label{th-02}`). -/
+(`subdiff.tex`, Theorem 2.4). -/
+@[nolint defsWithUnderscore]
 def udSet : Set (StrongDual 𝕜 (JointNumRadTuple 𝕜 X d p)) :=
   {f | ∃ (α : Fin d → 𝕜) (x : X) (xStar : StrongDual 𝕜 X) (hxx : (x, xStar) ∈ piSet 𝕜 X),
     lpNorm (Real.conjExponent p) α = 1 ∧ x ∈ unitBallExt 𝕜 X ∧ xStar ∈ dualUnitBallExt 𝕜 X ∧

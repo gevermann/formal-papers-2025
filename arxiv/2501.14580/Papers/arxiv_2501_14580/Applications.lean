@@ -10,7 +10,8 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 See README.md. -/
 
 public import Papers.arxiv_2501_14580.MainTheorem
-public import Papers.arxiv_2501_14580.Thresholds
+import Papers.arxiv_2501_14580.Preliminaries
+import Papers.arxiv_2501_14580.Thresholds
 
 /-!
 # Applications to the Fibonacci and Lucas Sequences

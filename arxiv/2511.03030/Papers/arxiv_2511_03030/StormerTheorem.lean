@@ -35,33 +35,33 @@ all proved under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.03030».stormer_gaussian_reduction`,
-  `Papers.«arxiv-2511.03030».exists_gregory_expansion_of_gaussianInt_prime_bound`,
-  `Papers.«arxiv-2511.03030».exists_gregory_expansion_of_gaussianInt`,
-  `Papers.«arxiv-2511.03030».exists_gregory_expansion_arctan`,
-  `Papers.«arxiv-2511.03030».exists_gregory_expansion_bounded`: Størmer reduction and bounded
+- `Papers.arxiv_2511_03030.stormer_gaussian_reduction`,
+  `Papers.arxiv_2511_03030.exists_gregory_expansion_of_gaussianInt_prime_bound`,
+  `Papers.arxiv_2511_03030.exists_gregory_expansion_of_gaussianInt`,
+  `Papers.arxiv_2511_03030.exists_gregory_expansion_arctan`,
+  `Papers.arxiv_2511_03030.exists_gregory_expansion_bounded`: Størmer reduction and bounded
   Gregory expansions.
-- `Papers.«arxiv-2511.03030».gregory_linearIndependentOn_stormerNumbers`,
-  `Papers.«arxiv-2511.03030».stormer_theorem`,
-  `Papers.«arxiv-2511.03030».stormer_theorem_conwayGuy`,
-  `Papers.«arxiv-2511.03030».stormer_theorem_arctan`,
-  `Papers.«arxiv-2511.03030».not_exists_gregory_one_span_stormerSet`,
-  `Papers.«arxiv-2511.03030».stormer_uniqueness_prime_factor`,
-  `Papers.«arxiv-2511.03030».coprime_sq_add_sq_odd_prime_mod_four`: linear independence,
+- `Papers.arxiv_2511_03030.gregory_linearIndependentOn_stormerNumbers`,
+  `Papers.arxiv_2511_03030.stormer_theorem`,
+  `Papers.arxiv_2511_03030.stormer_theorem_conwayGuy`,
+  `Papers.arxiv_2511_03030.stormer_theorem_arctan`,
+  `Papers.arxiv_2511_03030.not_exists_gregory_one_span_stormerSet`,
+  `Papers.arxiv_2511_03030.stormer_uniqueness_prime_factor`,
+  `Papers.arxiv_2511_03030.coprime_sq_add_sq_odd_prime_mod_four`: linear independence,
   Størmer's Theorem, and odd-prime congruence for coprime sums of squares.
-- `Papers.«arxiv-2511.03030».toddVal`, `Papers.«arxiv-2511.03030».IsToddIrreducible`,
-  `Papers.«arxiv-2511.03030».isToddIrreducible_iff_mem_stormerNumbers`,
-  `Papers.«arxiv-2511.03030».todd_erratum_two_eq`: Todd's Theorem B and omitted-bound witness.
-- `Papers.«arxiv-2511.03030».not_isStormerNumber_iff_prime_dvd_occurs_lt`,
-  `Papers.«arxiv-2511.03030».isStormerNumber_iff_exists_prime_dvd_not_lt`,
-  `Papers.«arxiv-2511.03030».todd_theorem_a_erratum_one`,
-  `Papers.«arxiv-2511.03030».todd_theorem_a_erratum_two`,
-  `Papers.«arxiv-2511.03030».todd_theorem_a_erratum_three`: repaired Todd's Theorem A and
+- `Papers.arxiv_2511_03030.toddVal`, `Papers.arxiv_2511_03030.IsToddIrreducible`,
+  `Papers.arxiv_2511_03030.isToddIrreducible_iff_mem_stormerNumbers`,
+  `Papers.arxiv_2511_03030.todd_erratum_two_eq`: Todd's Theorem B and omitted-bound witness.
+- `Papers.arxiv_2511_03030.not_isStormerNumber_iff_prime_dvd_occurs_lt`,
+  `Papers.arxiv_2511_03030.isStormerNumber_iff_exists_prime_dvd_not_lt`,
+  `Papers.arxiv_2511_03030.todd_theorem_a_erratum_one`,
+  `Papers.arxiv_2511_03030.todd_theorem_a_erratum_two`,
+  `Papers.arxiv_2511_03030.todd_theorem_a_erratum_three`: repaired Todd's Theorem A and
   inverted-sense counterexamples.
 
-## Source correspondence & errata
+## Source correspondence
 
-- Section 5, Theorem 5.1 (`\label{Stormer's Theorem}`, L539–574) & Example 5.4 (L689): Størmer
+- Section 5, Theorem 5.1 (L539–574) & Example 5.4 (L689): Størmer
   reduction, existence/uniqueness, `1, 2, 5` memberships (`one_mem_stormerNumbers`,
   `two_mem_stormerNumbers`), and `57, 70, 239, 682, 12943` non-memberships.
 - Section 5, Theorem 5.1 (L539–541): L540 breaks off mid-sentence (`"...and each n."`) and omits
@@ -1136,7 +1136,7 @@ theorem isToddIrreducible_def :
   rfl
 
 /-- Equivalence characterization of `IsToddIrreducible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isToddIrreducible_iff {n : ℕ} :
     IsToddIrreducible n ↔
       1 ≤ n ∧ ¬ ∃ c : ℕ →₀ ℤ, (∀ m ∈ c.support, 1 ≤ m ∧ m < n) ∧

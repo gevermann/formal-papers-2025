@@ -6,12 +6,12 @@ Diehl).
 
 ## Formalization Notes
 
-The notes below record a formula discrepancy identified while formalizing **Jakob Harzer, Jochem De
-Schutter, and Moritz Diehl**, *"Integration Error Regularization in Direct Optimal Control using
-Embedded Runge Kutta Methods"* (`arXiv:2503.12621v1`, submitted 2025-03-16, `main.tex`). The entry
-cites the exact compiled-source location in `arXiv:2503.12621v1`, explains the mathematical
-discrepancy, references a machine-checked Lean counterexample satisfying all standing assumptions of
-the paper, and summarizes the amended statement proved in Lean.
+The notes below record formula and side-condition discrepancies identified while formalizing
+**Jakob Harzer, Jochem De Schutter, and Moritz Diehl**, *"Integration Error Regularization in Direct
+Optimal Control using Embedded Runge Kutta Methods"* (`arXiv:2503.12621v1`, submitted 2025-03-16,
+`main.tex`). Each entry cites the exact compiled-source location in `arXiv:2503.12621v1`, explains
+the mathematical discrepancy, references a machine-checked Lean counterexample satisfying all
+standing assumptions of the paper, and summarizes the amended statement proved in Lean.
 
 ---
 
@@ -66,6 +66,37 @@ the paper, and summarizes the amended statement proved in Lean.
   along with `Papers.arxiv_2503_12621.intervalErrorEstimate_zero_step` establishing vanishing at
   $h = 0$.
 
+---
+
+### 2. Unstated Lower Bounds on $|\gamma_0|$ and $q$ for Eliminating Spurious Local Minima in the Minimal Example
+
+- **Source location (`arXiv:2503.12621v1`)**:
+  - Section 2.3 (`sections/1_background.tex`, line 136) and Section 3
+    (`sections/2_minimalExample.tex`, line 63).
+- **Note**:
+  In Section 2.3, the zero-node embedded extension introduces a free nonzero weight $\gamma_0 \ne 0$
+  without bounding $|\gamma_0|$ away from zero, and in Section 3 the minimal example is regularized
+  with $p = 2$, $\omega = 1$, $e_{\max} = 0.2$, and different values of $q$ with the claim that
+  convergence to the true optimum $u^* = 0$ is obtained independent of initialization. Because the
+  embedded error estimate $\hat{e}(u) = -\gamma_0 u^5 / (1680 D(u))$ scales linearly in
+  $\gamma_0$, the regularization penalty cannot overcome the negative slope of the unregularized
+  GL8 objective on $[6, 30]$ when $|\gamma_0|$ is too small or when $q > 0$ is too small.
+- **Lean counterexamples**:
+  - `Papers.arxiv_2503_12621.minimalExampleRegCost_spurious_local_min_of_small_gamma` in
+    `Papers/arxiv_2503_12621/MinimalExample.lean` proves that for $\gamma_0 = 1 / 1000$ and
+    $q = 2$, the upper bound $u = 30$ remains a local minimizer of the regularized objective on
+    $[0, 30]$ with cost strictly below the initialization $u = 10$.
+  - `Papers.arxiv_2503_12621.minimalExampleRegCost_spurious_local_min_of_small_q` in
+    `Papers/arxiv_2503_12621/MinimalExample.lean` proves that even at $\gamma_0 = 1$, for
+    $q = 1 / 100$, $u = 30$ remains a local minimizer on $[0, 30]$ with cost strictly below
+    $u = 10$.
+- **Formalized statement**:
+  `Papers.arxiv_2503_12621.minimalExampleRegCost_strictMonoOn` and
+  `Papers.arxiv_2503_12621.minimalExampleRegCost_no_spurious_local_min` prove strict
+  monotonicity on $[0, 30]$ and elimination of all nonzero local minimizers under the explicit
+  sufficient bounds $1 \le |\gamma_0|$ and $1 / 2 \le q$ (covering $q = 1$, the benchmark
+  $q = 2$, and all larger $q$).
+
 ## Source & Attribution
 
 - **Title**: *Integration Error Regularization in Direct Optimal Control using Embedded Runge Kutta Methods*
@@ -79,9 +110,9 @@ the paper, and summarizes the amended statement proved in Lean.
   https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The source work is provided as-is without warranties of any kind,
   as set forth in Section 5 of CC BY 4.0 (see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2503_12621.lean` and
-  `Papers/arxiv_2503_12621/*.lean`) and companion documentation (`README.md`) are an
-  AI-generated mathematical formalization adapted from the source preprint `arXiv:2503.12621v1`.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2503_12621/*.lean`) and
+  companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from
+  the source preprint `arXiv:2503.12621v1`.
 - **Non-Endorsement**: Nothing in this formalization constitutes or implies endorsement by or
   affiliation with the original authors or copyright holders.
 
@@ -98,7 +129,8 @@ megatheorem axioms, and zero unproven conjecture hypotheses:
   Continuous-time Bolza optimal control problems (`ContinuousOCP`), equidistant shooting meshes
   (`shootingStepSize`, `shootingTime`, `piecewiseConstControl`), implicit Runge–Kutta shooting
   residuals (`irkStageResidual`, `irkStepResidual`, `irkResidual_eq_zero_iff`), direct multiple
-  shooting nonlinear programs (`DirectShootingNLP`), embedded error estimators
+  shooting nonlinear programs (`DirectShootingNLP`, enforcing path constraints at both shooting
+  nodes `(x_k, u_k)` and Runge–Kutta stages `(z_{k,i}, u_k)`), embedded error estimators
   (`intervalErrorEstimate`, `EmbeddedButcherTableau.errorEstimate`), the classical Heun–Euler 2(1)
   pair (`heunEulerTableau`), and zero-node $c_0 = 0$ embedded extensions of implicit schemes
   (`ButcherTableau.extendWithZeroNode`) with Vandermonde weight uniqueness and stiffly accurate
@@ -121,9 +153,10 @@ megatheorem axioms, and zero unproven conjecture hypotheses:
   (GL8) diagonal Padé $(4, 4)$ endpoint ($851 / 3206$ at $u = 30$) and objective ($2355 / 3206$ at
   $u = 30$); rigorous proof that $u = 30$ is a spurious strict local minimizer on $[0, 30]$ whose
   basin contains $[5, 30)$ (including the initialization $u_{0,b} = 10$); exact $O(u^5)$ embedded
-  error estimate via the zero-node GL8 extension; and proof that the benchmark weighted $\ell_2^2$
-  regularization ($p = 2, \omega = 1, e_{\mathrm{max}} = 1/5, q = 2$, $1 \le |\gamma_0|$) is
-  strictly increasing on $[0, 30]$ and eliminates all nonzero local minimizers.
+  error estimate via the zero-node GL8 extension; proof that weighted $\ell_2^q$ regularization
+  ($p = 2, \omega = 1, e_{\mathrm{max}} = 1/5, 1/2 \le q$, $1 \le |\gamma_0|$) is strictly
+  increasing on $[0, 30]$ and eliminates all nonzero local minimizers; and counterexamples showing
+  the spurious minimum at $u = 30$ persists when $|\gamma_0|$ or $q$ is too small.
 - **Hang Glider optimal control problem (Sections 4–5)**:
   Four-dimensional state space $(p_x, p_y, v_x, v_y)^\top$, initial condition $\bar{x}_0$, terminal
   normalization $\tilde{\Omega}$ and terminal cost $E(x(t_f))$, continuous free-end-time OCP and
@@ -134,7 +167,8 @@ megatheorem axioms, and zero unproven conjecture hypotheses:
   embedded extension, FSAL reuse, and order-4 barrier), $N = 30$ weighted $\ell_2^2$ penalty
   trade-offs across tuning thresholds $e_{\mathrm{max}}$, posterior simulation error metric
   $E_{\mathrm{sim}}$ (`gliderSimError`: nonnegativity, definiteness, symmetry, triangle
-  inequality), and a 30-step 4-dimensional dynamical witness.
+  inequality), and a 30-step 4-dimensional dynamical witness for both Radau IIA and Heun–Euler
+  multiple shooting.
 
   *Scope note*: In Section 4 of `arXiv:2503.12621v1`, the stiff point-mass aerodynamic state
   dynamics $f : \mathbb{R}^4 \times \mathbb{R} \to \mathbb{R}^4$ cited from Betts (2010) are not
@@ -150,7 +184,6 @@ megatheorem axioms, and zero unproven conjecture hypotheses:
 |:--- |:--- |:--- |
 | General embedded Runge–Kutta prerequisite | `PaperLib.NumericalAnalysis.TimeIntegration.EmbeddedRungeKutta` | `EmbeddedButcherTableau`, `errorEstimate`, `heunEulerTableau`, `ButcherTableau.extendWithZeroNode`, FSAL stage reuse, Vandermonde order-$s$ embedded weights, 4-stage Gauss–Legendre linear uniqueness and Padé $(4, 4)$ error estimate |
 | General weighted $\ell_p^q$ penalty prerequisite | `PaperLib.Optimization.NonlinearProgramming.NormRegularization` | `Optimization.weightedLpPenalty`, basic algebraic properties, optimality-vs-penalty trade-off, $(p, q) \to (\infty, \infty)$ asymptotic box-constraint theorems |
-| Sections 1–3 (`\label{ocp:general_OCP}`, Section 3.1) | `Papers.arxiv_2503_12621.Formulation` | `ContinuousOCP`, `DirectShootingNLP`, `irkStageResidual`, `irkStepResidual`, `intervalErrorEstimate`, `errata_eq7b_missing_step_size_h`, `zeroNodeExtension_shooting_fsal_reuse`, `stackedErrorVector`, `singleTuningErrorBound`, `errorRegularizationCost`, `regularizedNLP_optimality_tradeoff`, asymptotic box limits, `exists_zero_errorEstimate_nonzero_primary_defect`, `exists_nondegenerate_regularized_shooting_witness` |
-| Sections 1 & 3 Minimal Example (`\label{eq:simpleExample_OG}`, Figs. 2–4) | `Papers.arxiv_2503_12621.MinimalExample` | `minimalExampleExactTraj`, `minimalExampleContinuousCost_unique_min`, `minimalExample_gl8_stageOut_eq`, `minimalExampleGL8Cost_spurious_local_min`, `minimalExampleGL8Cost_isLocalMinOn_thirty`, `minimalExample_extended_gl8_errorEstimate_eq`, `minimalExampleRegCost_strictMonoOn`, `minimalExampleRegCost_no_spurious_local_min` |
-| Sections 4–5 Hang Glider Example (`\label{ocp:GliderOCP}`, Eqs. (12)–(14), Figs. 5–8) | `Papers.arxiv_2503_12621.HangGlider` | `GliderState`, `gliderInitialState`, `gliderTerminalCost`, `gliderObjective`, `GliderContinuousFeasible`, `gliderContinuousFeasible_iff_scaled_unit_horizon`, `gliderMultipleShootingFeasible_iff_scaled_unit_horizon`, `radau2A3Tableau`, `gliderRegPenalty`, `glider_regularization_tradeoff`, `gliderSimError`, `exists_glider_nondegenerate_witness` |
-| Top-level paper export | `Papers.arxiv_2503_12621` | Re-exports `Formulation`, `MinimalExample`, and `HangGlider` |
+| Sections 1–3 (General OCP, Eqs. (1)–(11), Section 3.1) | `Papers.arxiv_2503_12621.Formulation` | `ContinuousOCP`, `DirectShootingNLP`, `irkStageResidual`, `irkStepResidual`, `intervalErrorEstimate`, `errata_eq7b_missing_step_size_h`, `zeroNodeExtension_shooting_fsal_reuse`, `stackedErrorVector`, `singleTuningErrorBound`, `errorRegularizationCost`, `regularizedNLP_optimality_tradeoff`, asymptotic box limits, `exists_zero_errorEstimate_nonzero_primary_defect`, `exists_nondegenerate_regularized_shooting_witness` |
+| Sections 1 & 3 Minimal Example (Figs. 1–3) | `Papers.arxiv_2503_12621.MinimalExample` | `minimalExampleExactTraj`, `minimalExampleContinuousCost_unique_min`, `minimalExample_gl8_stageOut_eq`, `minimalExampleGL8Cost_spurious_local_min`, `minimalExampleGL8Cost_isLocalMinOn_thirty`, `minimalExample_extended_gl8_errorEstimate_eq`, `minimalExampleRegCost_strictMonoOn`, `minimalExampleRegCost_no_spurious_local_min`, `minimalExampleRegCost_spurious_local_min_of_small_gamma`, `minimalExampleRegCost_spurious_local_min_of_small_q` |
+| Sections 4–5 Hang Glider Example (Figs. 4–7) | `Papers.arxiv_2503_12621.HangGlider` | `GliderState`, `gliderInitialState`, `gliderTerminalCost`, `gliderObjective`, `GliderContinuousFeasible`, `gliderContinuousFeasible_iff_scaled_unit_horizon`, `gliderMultipleShootingFeasible_iff_scaled_unit_horizon`, `radau2A3Tableau`, `gliderRegPenalty`, `glider_regularization_tradeoff`, `gliderSimError`, `exists_glider_nondegenerate_witness` |

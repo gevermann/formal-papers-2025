@@ -52,7 +52,7 @@ This module formalizes Section 4.1 of Caprio, Manchingal, and Cuzzolin,
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,7 +92,8 @@ theorem upperProb_credalHull {S : Set (Measure Y)} (hne : S.Nonempty)
     (hprob : ∀ P ∈ S, IsProbabilityMeasure P) (A : Set Y) :
     upperProb (credalHull S) A = upperProb S A := by
   let _ := Fintype.ofFinite Y
-  have hprob_hull : ∀ P ∈ credalHull S, IsProbabilityMeasure P := fun _ hP ↦ hP.1
+  have hprob_hull : ∀ P ∈ credalHull S, IsProbabilityMeasure P := fun _ hP ↦
+    (mem_credalHull_iff.mp hP).1
   have hne_hull : (credalHull S).Nonempty := hne.mono (subset_credalHull hprob)
   rw [upperProb_eq_one_sub_lowerProb_compl hne_hull hprob_hull MeasurableSet.of_discrete,
     upperProb_eq_one_sub_lowerProb_compl hne hprob MeasurableSet.of_discrete,
@@ -102,15 +103,15 @@ theorem upperProb_credalHull {S : Set (Measure Y)} (hne : S.Nonempty)
 theorem lowerProb_eq_lowerProb_extremeMeasures {𝓟 : Set (Measure Y)} (h𝓟 : IsFGCS 𝓟)
     (hne : 𝓟.Nonempty) (A : Set Y) : lowerProb 𝓟 A = lowerProb (extremeMeasures 𝓟) A := by
   conv_lhs => rw [isFGCS_eq_credalHull_extremeMeasures h𝓟]
-  exact lowerProb_credalHull (h𝓟.1.extremeMeasures_nonempty hne)
-    (fun P hP ↦ h𝓟.1.isProbabilityMeasure (extremeMeasures_subset 𝓟 hP)) A
+  exact lowerProb_credalHull ((isFGCS_iff.mp h𝓟).1.extremeMeasures_nonempty hne)
+    (fun P hP ↦ (isFGCS_iff.mp h𝓟).1.isProbabilityMeasure (extremeMeasures_subset 𝓟 hP)) A
 
 /-- Upper probability of a nonempty FGCS equals the upper probability over its extreme elements. -/
 theorem upperProb_eq_upperProb_extremeMeasures {𝓟 : Set (Measure Y)} (h𝓟 : IsFGCS 𝓟)
     (hne : 𝓟.Nonempty) (A : Set Y) : upperProb 𝓟 A = upperProb (extremeMeasures 𝓟) A := by
   conv_lhs => rw [isFGCS_eq_credalHull_extremeMeasures h𝓟]
-  exact upperProb_credalHull (h𝓟.1.extremeMeasures_nonempty hne)
-    (fun P hP ↦ h𝓟.1.isProbabilityMeasure (extremeMeasures_subset 𝓟 hP)) A
+  exact upperProb_credalHull ((isFGCS_iff.mp h𝓟).1.extremeMeasures_nonempty hne)
+    (fun P hP ↦ (isFGCS_iff.mp h𝓟).1.isProbabilityMeasure (extremeMeasures_subset 𝓟 hP)) A
 
 /-- For a finitely indexed family of probability measures `Q : ι → Measure Y`, the lower
 probability of `{j}` over `credalHull (Set.range Q)` is the minimum singleton probability
@@ -163,12 +164,12 @@ def IsIHDR (𝓟 : Set (Measure Y)) (γ : ℝ) (R : Finset Y) : Prop :=
 /-- Definitional unfolding of `IsIHDR`. -/
 lemma isIHDR_def (𝓟 : Set (Measure Y)) (γ : ℝ) (R : Finset Y) :
     IsIHDR 𝓟 γ R = (1 - γ ≤ lowerProb 𝓟 (R : Set Y) ∧
-      ∀ T : Finset Y, 1 - γ ≤ lowerProb 𝓟 (T : Set Y) → R.card ≤ T.card) := rfl
+      ∀ T : Finset Y, 1 - γ ≤ lowerProb 𝓟 (T : Set Y) → R.card ≤ T.card) := by rfl
 
 /-- Characterization of `IsIHDR`. -/
-@[simp, grind =] lemma isIHDR_iff {𝓟 : Set (Measure Y)} {γ : ℝ} {R : Finset Y} :
+lemma isIHDR_iff {𝓟 : Set (Measure Y)} {γ : ℝ} {R : Finset Y} :
     IsIHDR 𝓟 γ R ↔ 1 - γ ≤ lowerProb 𝓟 (R : Set Y) ∧
-      ∀ T : Finset Y, 1 - γ ≤ lowerProb 𝓟 (T : Set Y) → R.card ≤ T.card := Iff.rfl
+      ∀ T : Finset Y, 1 - γ ≤ lowerProb 𝓟 (T : Set Y) → R.card ≤ T.card := by rfl
 
 /-- Every $(1-\gamma)$-IHDR guarantees coverage probability at least $1-\gamma$ under every
 distribution $P \in \mathcal{P}$. -/
@@ -226,7 +227,9 @@ theorem lowerBound_ihdr {ι : Type*} [Fintype ι] [Nonempty ι] [Fintype Y] [Non
     exact subset_credalHull
       (by rintro _ ⟨s, rfl⟩; dsimp only; rw [nfPredictiveMeasure_def]; infer_instance)
       ⟨s₀, rfl⟩
-  have hprob : ∀ P ∈ predictiveCredalSet n q hn hq, IsProbabilityMeasure P := fun _ hP ↦ hP.1
+  have hprob : ∀ P ∈ predictiveCredalSet n q hn hq, IsProbabilityMeasure P := fun _ hP ↦ by
+    rw [predictiveCredalSet_def] at hP
+    exact (mem_credalHull_iff.mp hP).1
   calc
     ∑ y ∈ R, Finset.univ.inf' Finset.univ_nonempty
         (fun s ↦ ((nfPredictiveSimplex hn (hq s)).weights y : ℝ))

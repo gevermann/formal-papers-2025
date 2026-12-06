@@ -12,7 +12,7 @@ module
    original authors is implied.
 -/
 
-public import Papers.arxiv_2501_07646.DecreasingConditions
+public import Papers.arxiv_2501_07646.Isomorphism
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Order.Prod.Lex.Basic
 
@@ -68,23 +68,23 @@ torsion-free CAT(0) groups"*, `arXiv:2501.07646v2` under standard Lean axioms.
 - `main.tex` (`arXiv:2501.07646v2`, Section 3.2, lines 817--1188,
   and `flushleft_S1_process.tex`):
   - Max-used index trackers (lines 819--829): `usedLeftCount`, `usedRightCount`.
-  - `\label{convention:empty_interval}` and `\label{def:left-alignment}` (lines 832--893):
+  - Convention 24 and Definition 25 (lines 832--893):
     `orderedPairOfTwoCell`, `newLeftIndices`, `newRightIndices`, `targetLeftSlots`,
     `targetRightSlots`, `IsLeftAlignPerm`, `leftAlignPermA`, `leftAlignPermB`, `leftAlignCell`,
     `mem_leftAlignCell_bounds`, `leftAlignCell_eq_of_isLeftAlignPerm`.
-  - `\label{ex:left-align-trivial}` and `\label{ex:left-align-first-iteration}` (lines 896--929):
+  - Examples 26 and 27 (lines 896--929):
     `leftAlignCell_eq_self_of_lt`, `leftAlignCell_of_ge_used`, `leftAlignCell_bot`.
-  - `\label{lemma:isomorphic_left_aligned_cells}` (lines 973--985):
+  - Lemma 28 (lines 973--985):
     `subpartitionIso_addTwoCell_leftAlignCell`.
-  - `\label{cor:unique-left-aligned-cell}` (lines 988--995):
+  - Corollary 29 (lines 988--995):
     `existsUnique_leftAlignCell_of_isLeftAlignPerm`,
     `eq_leftAlignCell_of_isLeftAlignedCell_of_order`.
-  - `\label{lemma:left-align-isomorphic-partitions}` (lines 1002--1062):
+  - Lemma 30 (lines 1002--1062):
     `taikoIso_addTwoCell_leftAlignCell`, `exists_orientation_taikoIso_addTwoCell_leftAlignCell`,
     `numColors_addTwoCell_leftAlignCell`.
-  - `\label{cor:L1-left-align}` (lines 1126--1134):
+  - Corollary 32 (lines 1126--1134):
     `middleLinkIso_addTwoCell_leftAlignCell`, `nonempty_middleLink_iso_addTwoCell_leftAlignCell`.
-  - `\label{cor:isomorphismvalidsubpartition}` applied to left alignment (lines 1144--1151):
+  - Corollary 34 applied to left alignment (lines 1144--1151):
     `isValid_addTwoCell_leftAlignCell_iff`.
   - Remark on duplicates and `2`-cell count (lines 1155--1161):
     `card_twoCells`, `IsSequentiallyLeftAligned`,
@@ -299,11 +299,11 @@ theorem lt_usedRightCount_of_mem_cells {P : ProductSubstructure (Fin m) (Fin n)}
 
 /-- `P.usedLeftCount ≤ m`. -/
 theorem usedLeftCount_le (P : ProductSubstructure (Fin m) (Fin n)) : P.usedLeftCount ≤ m :=
-  usedLeftCount_le_iff.mpr fun _ _ p _ ↦ p.1.isLt
+  usedLeftCount_le_iff (P := P).mpr fun _ _ p _ ↦ p.1.isLt
 
 /-- `P.usedRightCount ≤ n`. -/
 theorem usedRightCount_le (P : ProductSubstructure (Fin m) (Fin n)) : P.usedRightCount ≤ n :=
-  usedRightCount_le_iff.mpr fun _ _ p _ ↦ p.2.isLt
+  usedRightCount_le_iff (P := P).mpr fun _ _ p _ ↦ p.2.isLt
 
 /-- Monotonicity of `usedLeftCount` under subpartition inclusion. -/
 theorem usedLeftCount_mono {P₁ P₂ : ProductSubstructure (Fin m) (Fin n)} (hle : P₁ ≤ P₂) :
@@ -628,13 +628,13 @@ lemma targetRightSlots_def (P : ProductSubstructure (Fin m) (Fin n)) (C : Finset
 /-- For a `2`-cell `C`, the number `r` of new `A`-indices satisfies `r ≤ 2`. -/
 theorem card_newLeftIndices_le_two (P : ProductSubstructure (Fin m) (Fin n))
     {C : Finset (Fin m × Fin n)} (h2 : IsKCell 2 C) : (P.newLeftIndices C).card ≤ 2 := by
-  rw [newLeftIndices_def]
+  rw [P.newLeftIndices_def]
   exact (Finset.card_filter_le _ _).trans (Finset.card_image_le.trans (le_of_eq h2.2))
 
 /-- For a `2`-cell `C`, the number `s` of new `B`-indices satisfies `s ≤ 2`. -/
 theorem card_newRightIndices_le_two (P : ProductSubstructure (Fin m) (Fin n))
     {C : Finset (Fin m × Fin n)} (h2 : IsKCell 2 C) : (P.newRightIndices C).card ≤ 2 := by
-  rw [newRightIndices_def]
+  rw [P.newRightIndices_def]
   exact (Finset.card_filter_le _ _).trans (Finset.card_image_le.trans (le_of_eq h2.2))
 
 private lemma add_card_ge_le {d k : ℕ} (hkd : k ≤ d) (s : Finset (Fin d))
@@ -939,7 +939,7 @@ theorem leftAlignCell_eq_of_isLeftAlignPerm {P : ProductSubstructure (Fin m) (Fi
 theorem isKCell_leftAlignCell (P : ProductSubstructure (Fin m) (Fin n))
     {C : Finset (Fin m × Fin n)} (h2 : IsKCell 2 C) :
     IsKCell 2 (P.leftAlignCell C h2) := by
-  rw [leftAlignCell_def]; exact isKCell_finsetCongr _ _ h2
+  rw [P.leftAlignCell_def]; exact isKCell_finsetCongr _ _ h2
 
 /-- Left alignment preserves disjointness from all cells of `P`. -/
 theorem disjoint_leftAlignCell {P : ProductSubstructure (Fin m) (Fin n)}

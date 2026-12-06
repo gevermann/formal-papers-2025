@@ -62,7 +62,7 @@ This module formalizes Sections 2.1 and 2.2 of Caprio, Manchingal, and Cuzzolin,
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,17 +81,18 @@ def posteriorParams (α c : Y → ℝ) : Y → ℝ := fun j ↦ α j + c j
 
 /-- Definitional unfolding of `posteriorParams`. -/
 lemma posteriorParams_def (α c : Y → ℝ) :
-    posteriorParams α c = fun j ↦ α j + c j := rfl
+    posteriorParams α c = fun j ↦ α j + c j := by rfl
 
 /-- Pointwise evaluation of `posteriorParams`. -/
 @[simp, grind =] lemma posteriorParams_apply (α c : Y → ℝ) (j : Y) :
-    posteriorParams α c j = α j + c j := rfl
+    posteriorParams α c j = α j + c j := by rfl
 
 /-- Strictly positive prior concentrations and nonnegative counts produce strictly positive
 posterior concentration parameters. -/
 lemma posteriorParams_pos {α c : Y → ℝ} (hα : ∀ j, 0 < α j) (hc : ∀ j, 0 ≤ c j) (j : Y) :
-    0 < posteriorParams α c j :=
-  add_pos_of_pos_of_nonneg (hα j) (hc j)
+    0 < posteriorParams α c j := by
+  rw [posteriorParams_apply]
+  exact add_pos_of_pos_of_nonneg (hα j) (hc j)
 
 end PosteriorParams
 
@@ -101,8 +102,8 @@ variable {Y : Type*} [Fintype Y]
 
 /-- Sum of `posteriorParams` across all classes is strictly positive on a nonempty label set. -/
 lemma sum_posteriorParams_pos [Nonempty Y] {α c : Y → ℝ} (hα : ∀ j, 0 < α j)
-    (hc : ∀ j, 0 ≤ c j) : 0 < ∑ j, posteriorParams α c j :=
-  Finset.sum_pos (fun j _ ↦ posteriorParams_pos hα hc j) Finset.univ_nonempty
+    (hc : ∀ j, 0 ≤ c j) : 0 < ∑ j, posteriorParams α c j := by
+  exact Finset.sum_pos (fun j _ ↦ posteriorParams_pos hα hc j) Finset.univ_nonempty
 
 /-- Posterior predictive categorical probability vector
 $\pi'_j = (\alpha_j + c_j) / \sum_l (\alpha_l + c_l)$ on a finite nonempty class set `Y`. -/
@@ -124,7 +125,7 @@ def posteriorPredictiveSimplex [Nonempty Y] (α c : Y → ℝ) (hα : ∀ j, 0 <
 lemma posteriorPredictiveSimplex_weights [Nonempty Y] {α c : Y → ℝ} (hα : ∀ j, 0 < α j)
     (hc : ∀ j, 0 ≤ c j) (j : Y) :
     ((posteriorPredictiveSimplex α c hα hc).weights j : ℝ) =
-      (α j + c j) / ∑ l, (α l + c l) := rfl
+      (α j + c j) / ∑ l, (α l + c l) := by rfl
 
 /-- Every coordinate of `posteriorPredictiveSimplex` is strictly positive. -/
 lemma posteriorPredictiveSimplex_pos [Nonempty Y] {α c : Y → ℝ} (hα : ∀ j, 0 < α j)
@@ -143,7 +144,7 @@ def posteriorPredictiveMeasure [Nonempty Y] [MeasurableSpace Y] (α c : Y → �
 lemma posteriorPredictiveMeasure_def [Nonempty Y] [MeasurableSpace Y] (α c : Y → ℝ)
     (hα : ∀ j, 0 < α j) (hc : ∀ j, 0 ≤ c j) :
     posteriorPredictiveMeasure α c hα hc =
-      categoricalMeasure (posteriorPredictiveSimplex α c hα hc) := rfl
+      categoricalMeasure (posteriorPredictiveSimplex α c hα hc) := by rfl
 
 /-- `posteriorPredictiveMeasure` is a probability measure. -/
 lemma isProbabilityMeasure_posteriorPredictiveMeasure [Nonempty Y] [MeasurableSpace Y]
@@ -360,30 +361,33 @@ def virtualCounts (n q : Y → ℝ) : Y → ℝ := fun j ↦ n j * q j
 
 /-- Definitional unfolding of `virtualCounts`. -/
 lemma virtualCounts_def (n q : Y → ℝ) :
-    virtualCounts n q = fun j ↦ n j * q j := rfl
+    virtualCounts n q = fun j ↦ n j * q j := by rfl
 
 /-- Pointwise evaluation of `virtualCounts`. -/
 @[simp, grind =] lemma virtualCounts_apply (n q : Y → ℝ) (j : Y) :
-    virtualCounts n q j = n j * q j := rfl
+    virtualCounts n q j = n j * q j := by rfl
 
 /-- Nonnegativity of `virtualCounts` when training counts `n j` and flow densities `q j` are
 nonnegative. -/
 lemma virtualCounts_nonneg {n q : Y → ℝ} (hn : ∀ j, 0 ≤ n j) (hq : ∀ j, 0 ≤ q j) (j : Y) :
-    0 ≤ virtualCounts n q j :=
-  mul_nonneg (hn j) (hq j)
+    0 ≤ virtualCounts n q j := by
+  rw [virtualCounts_apply]
+  exact mul_nonneg (hn j) (hq j)
 
 /-- Agnostic uniform Dirichlet prior concentration vector $\mathbf{1}_k$. -/
 def uniformDirichletPrior : Y → ℝ := fun _ ↦ 1
 
 /-- Definitional unfolding of `uniformDirichletPrior`. -/
-lemma uniformDirichletPrior_def : uniformDirichletPrior (Y := Y) = fun _ ↦ 1 := rfl
+lemma uniformDirichletPrior_def : uniformDirichletPrior (Y := Y) = fun _ ↦ 1 := by rfl
 
 /-- Pointwise evaluation of `uniformDirichletPrior`. -/
 @[simp, grind =] lemma uniformDirichletPrior_apply (j : Y) :
-    (uniformDirichletPrior (Y := Y) j) = 1 := rfl
+    (uniformDirichletPrior (Y := Y) j) = 1 := by rfl
 
 /-- Every coordinate of `uniformDirichletPrior` is strictly positive. -/
-lemma uniformDirichletPrior_pos (j : Y) : 0 < (uniformDirichletPrior (Y := Y) j) := zero_lt_one
+lemma uniformDirichletPrior_pos (j : Y) : 0 < (uniformDirichletPrior (Y := Y) j) := by
+  rw [uniformDirichletPrior_apply]
+  exact zero_lt_one
 
 /-- Normalizing-flow posterior predictive probability vector
 $\pi'_j = (1 + n_j^{\mathrm{virt}}) / \sum_l (1 + n_l^{\mathrm{virt}})$ under the uniform
@@ -398,7 +402,7 @@ lemma nfPredictiveSimplex_def [Fintype Y] [Nonempty Y] {n q : Y → ℝ} (hn : �
     (hq : ∀ j, 0 ≤ q j) :
     nfPredictiveSimplex hn hq =
       posteriorPredictiveSimplex uniformDirichletPrior (virtualCounts n q)
-        uniformDirichletPrior_pos (virtualCounts_nonneg hn hq) := rfl
+        uniformDirichletPrior_pos (virtualCounts_nonneg hn hq) := by rfl
 
 /-- Pointwise probability weight of `nfPredictiveSimplex`:
 $\pi'_j = (1 + n_j \cdot q_j) / \sum_l (1 + n_l \cdot q_l)$. -/
@@ -416,13 +420,14 @@ def nfPredictiveMeasure [Fintype Y] [Nonempty Y] [MeasurableSpace Y] {n q : Y �
 /-- Definitional unfolding of `nfPredictiveMeasure`. -/
 lemma nfPredictiveMeasure_def [Fintype Y] [Nonempty Y] [MeasurableSpace Y] {n q : Y → ℝ}
     (hn : ∀ j, 0 ≤ n j) (hq : ∀ j, 0 ≤ q j) :
-    nfPredictiveMeasure hn hq = categoricalMeasure (nfPredictiveSimplex hn hq) := rfl
+    nfPredictiveMeasure hn hq = categoricalMeasure (nfPredictiveSimplex hn hq) := by rfl
 
 /-- Every class probability in `nfPredictiveSimplex` is strictly positive, even on
 out-of-distribution inputs where normalizing-flow densities vanish. -/
 theorem nfPredictiveSimplex_pos [Fintype Y] [Nonempty Y] {n q : Y → ℝ} (hn : ∀ j, 0 ≤ n j)
-    (hq : ∀ j, 0 ≤ q j) (j : Y) : 0 < (nfPredictiveSimplex hn hq).weights j :=
-  posteriorPredictiveSimplex_pos uniformDirichletPrior_pos (virtualCounts_nonneg hn hq) j
+    (hq : ∀ j, 0 ≤ q j) (j : Y) : 0 < (nfPredictiveSimplex hn hq).weights j := by
+  rw [nfPredictiveSimplex_def]
+  exact posteriorPredictiveSimplex_pos uniformDirichletPrior_pos (virtualCounts_nonneg hn hq) j
 
 /-- When normalizing-flow probabilities vanish (`q j = 0` for all `j`), the posterior predictive
 distribution collapses to the discrete uniform distribution `1 / |Y|`. -/

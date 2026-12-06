@@ -13,6 +13,7 @@ public import Papers.arxiv_2501_11860.RenewalCoupling
 
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2501_11860.GeometricTail
 
 /-!
 # Prefix Renewal Coupling and Truncated Geometric MSE Lower Bound
@@ -33,10 +34,10 @@ Structured Sources* (`arXiv:2501.11860v1`).
 
 ## Source correspondence
 
-* Section 4, `\eqref{eq:thm2-main-bound}` & `\eqref{eq:P-Ec-2}` (lines 615–620, 742–753).
+* Section 4, Eq. (17) & Eq. (28) (lines 615–620, 742–753).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Real Set
 open scoped BigOperators ENNReal NNReal unitInterval
@@ -46,7 +47,7 @@ namespace Papers.arxiv_2501_11860
 /-! ### Prefix renewal injection on finite coin-flip lists -/
 
 /-- List-level product probability weight of a finite coin-flip list `bs : List Bool`. -/
-noncomputable def weightList (q₀ : unitInterval) (bs : List Bool) : ℝ :=
+@[expose] noncomputable def weightList (q₀ : unitInterval) (bs : List Bool) : ℝ :=
   (bs.map fun b ↦ if b then (q₀ : ℝ) else 1 - (q₀ : ℝ)).prod
 
 /-- Agreement of `weightList` on `List.ofFn b` with `weightBool q₀ b`. -/
@@ -56,11 +57,11 @@ theorem weightList_ofFn {m : ℕ} (q₀ : unitInterval) (b : Fin m → Bool) :
   rfl
 
 /-- Boolean encoding of a single run of length `t ≥ 1`: `t - 1` `false`s followed by `true`. -/
-def singleRunBools (t : ℕ) : List Bool :=
+@[expose] def singleRunBools (t : ℕ) : List Bool :=
   List.replicate (t - 1) false ++ [true]
 
 /-- Concatenation of run encodings `ts : List ℕ` and remaining coin flips `b_rem : List Bool`. -/
-def appendRunsList (ts : List ℕ) (b_rem : List Bool) : List Bool :=
+@[expose] def appendRunsList (ts : List ℕ) (b_rem : List Bool) : List Bool :=
   ts.flatMap singleRunBools ++ b_rem
 
 private theorem singleRunBools_length {t : ℕ} (ht : 1 ≤ t) : (singleRunBools t).length = t := by

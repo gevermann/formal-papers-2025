@@ -42,7 +42,7 @@ definiteness of $X^{\top} X$ under both `boltzmannMeasure` and `uniformSpinProdM
 
 ## Source correspondence
 
-- `main.tex` (`\label{theorem: main for S}`):
+- `main.tex` (Theorem 4, Equations (6)-(7), lines 142-164):
   `integral_boltzmannWeight_gram`, `partitionFunction_eq_integral_strictLowerDensity`,
   `integral_boltzmannMeasure_gram`, `boltzmannMeasure_map_gram`,
   `ae_transpose_mul_self_posDef_boltzmannMeasure`,

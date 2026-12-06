@@ -144,24 +144,30 @@ def missingHistory {n t : ℕ} (F : Adversary n t) (m : ℕ) (i : Fin n) : List 
 @[simp]
 theorem missingHistory_zero {n t : ℕ} (F : Adversary n t) (i : Fin n) :
     missingHistory F 0 i = [0] := by
-  simp [missingHistory]
+  simp [missingHistory, missingCount_zero F]
 
 /-- At time `m + 1`, `missingHistory` appends `missingCount F (m + 1) i`. -/
 theorem missingHistory_succ {n t : ℕ} (F : Adversary n t) (m : ℕ) (i : Fin n) :
     missingHistory F (m + 1) i = missingHistory F m i ++ [missingCount F (m + 1) i] := by
+  change (List.range (m + 1 + 1)).map (fun k ↦ missingCount F k i) =
+    missingHistory F m i ++ [missingCount F (m + 1) i]
   simp [missingHistory, List.range_succ]
 
 /-- Length of `missingHistory F m i` is `m + 1`. -/
 @[simp]
 theorem missingHistory_length {n t : ℕ} (F : Adversary n t) (m : ℕ) (i : Fin n) :
     (missingHistory F m i).length = m + 1 := by
-  simp [missingHistory]
+  change ((List.range (m + 1)).map fun k ↦ missingCount F k i).length = m + 1
+  simp
 
 /-- Direct element lookup (`k < (missingHistory F m i).length`) in `missingHistory F m i`. -/
 theorem missingHistory_getElem {n t : ℕ} (F : Adversary n t) (m : ℕ) (i : Fin n) {k : ℕ}
     (hk : k < (missingHistory F m i).length) :
     (missingHistory F m i)[k]'hk = missingCount F k i := by
-  simp [missingHistory]
+  have hlt : k < (List.range (m + 1)).length := by
+    simpa [missingHistory_length F m i] using hk
+  simp only [missingHistory, List.getElem_map]
+  exact congrArg (fun j ↦ missingCount F j i) (List.getElem_range hlt)
 
 /-- Lookup `k`-th entry (`k ≤ m`) in `missingHistory F m i`. -/
 theorem missingHistory_getD {n t : ℕ} (F : Adversary n t) (m : ℕ) (i : Fin n) {k : ℕ}

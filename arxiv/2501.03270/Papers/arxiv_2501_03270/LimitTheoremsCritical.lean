@@ -14,6 +14,8 @@ public import Papers.arxiv_2501_03270.LimitTheorems
 public import PaperLib.Probability.MarkovBranching.LimitDistributions
 public import PaperLib.Probability.MarkovBranching.StationaryImmigration
 
+import Papers.arxiv_2501_03270.NonExtinction
+import Papers.arxiv_2501_03270.TauberianHelpers
 import PaperLib.Probability.MarkovBranching.ParameterizedConvolutions
 import PaperLib.Probability.MarkovBranching.TailConvolutions
 import TauCeti.Analysis.SpecialFunctions.Beta.Basic
@@ -25,14 +27,15 @@ Formalizes Theorems 5.3–5.5 and Comments 5.3–5.5 of Mitov and Yanev (arXiv:2
 Section 5) under standard Lean axioms:
 - **Theorem 5.3** & **Comment 5.3**: Boundary case $\theta = 1$,
   $\alpha = \gamma$, $Q(t) \to \infty$, $r(t) Q(t) / (q(t) R(t)) \to d \ge 0$ (limit $D_{\gamma, d}$
-  with atom $d / (1 + d)$ at $0$, `cdf` convergence for $x \ne 0$ and all $x$ when $d = 0$).
+  with atom $d / (1 + d)$ at $0$, `cdf` convergence for $x \ne 0$ and all $x$ when $d = 0$, and
+  Feller Tauberian tail decay for $\gamma \in (0, 1)$).
 - **Theorem 5.4** & **Comment 5.4**: Cross-regimes
   ($\theta \ge 1, 0 < \alpha / \gamma < 1$) and ($0 < \theta < 1, \alpha / \gamma \ge 1,
   Q < \infty$) with limits $D(\alpha, \gamma)$ and stationary discrete law $\pi$.
 - **Theorem 5.5** & **Comment 5.5**: Infinite-mean /
   slow-decay regime $0 < \theta < 1$, $0 < \alpha / \gamma < 1$ across $t r(t) q(t) \to 0, K,
-  \infty$ with normalizations $W(\mu t)$ and $\overleftarrow{\Psi}(R(t))$ and exponent
-  $-\alpha / \gamma$.
+  \infty$ with normalizations $W(\mu t)$ and $\overleftarrow{\Psi}(R(t))$, exponent
+  $-\alpha / \gamma$, normalizing indices, and Feller Tauberian tail decay for $D_1$ and $D_2$.
 -/
 
 public section
@@ -459,7 +462,7 @@ private lemma eventually_pos_sum_Rq_Qr (h : IsCriticalMBPNPI μ ν η r γ α θ
   linarith [mul_nonneg (intervalIntegral.integral_nonneg (μ := volume) ht
     fun _ hu ↦ qZero_nonneg h hu.1) (h.hr_nn t ht)]
 
-/-- **Theorem 5.3** (`\label{thm5.3}`, conditional Laplace transform): When $\theta = 1$,
+/-- **Theorem 5.3** (Section 5, conditional Laplace transform): When $\theta = 1$,
 $\alpha = \gamma$, $Q(t) \to \infty$, and $r(t) Q(t) / (q(t) R(t)) \to d \ge 0$, for every
 $\lambda \ge 0$, $\mathbb{E}[e^{-\lambda Y(t) / W(\mu t)} \mid Y(t) > 0] \to
 \frac{d}{1 + d} + \frac{1}{1 + d} \frac{1}{1 + \lambda^\gamma}$. -/
@@ -555,7 +558,7 @@ private lemma tendsto_condW_cdf_of_eq_one_eq_one (h : IsCriticalMBPNPI μ ν η 
     (branchingMittagLefflerMixtureMeasure_Iio_zero γ d)
     (fun _ hlam ↦ theorem_5_3_laplace h hN hθ hα hQ_top hd_nn hd hlam) hx
 
-/-- **Theorem 5.3** (`\label{thm5.3}`, conditional `cdf` away from $0$): Under the hypotheses of
+/-- **Theorem 5.3** (Section 5, conditional `cdf` away from $0$): Under the hypotheses of
 `theorem_5_3_laplace`, for every $x \ne 0$,
 $\mathbb{P}\{ Y(t) / W(\mu t) \le x \mid Y(t) > 0 \} \to D_{\gamma, d}(x)$. -/
 theorem theorem_5_3_cdf (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
@@ -571,7 +574,7 @@ theorem theorem_5_3_cdf (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
   tendsto_condW_cdf_of_eq_one_eq_one h hN hθ hα hQ_top hd_nn hd
     (continuousAt_cdf_branchingMittagLefflerMixtureMeasure_of_ne_zero h.hγ hd_nn hx)
 
-/-- **Theorem 5.3** (`\label{thm5.3}`, global `cdf` convergence when $d = 0$): When $d = 0$, the
+/-- **Theorem 5.3** (Section 5, global `cdf` convergence when $d = 0$): When $d = 0$, the
 limit $D_{\gamma, 0} = \mathrm{ML}(\gamma, 1)$ is atomless, so conditional `cdf` convergence
 holds for every $x \in \mathbb{R}$. -/
 theorem theorem_5_3_cdf_of_eq_zero (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
@@ -638,6 +641,21 @@ theorem comment_5_3_atom_zero (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR) 
     dsimp only [Pi.div_apply]; rw [h.hr_eq t ht, ht_pow]
     field_simp [hqt.ne', hRt.ne', (Real.rpow_pos_of_pos ht _).ne']
 
+/-- **Comment 5.3** (Section 5, Feller Tauberian tail decay): When $\gamma \in (0, 1)$ and
+$d \ge 0$, the limiting distribution $D_{\gamma, d}$ satisfies
+$1 - D_{\gamma, d}(x) \sim x^{-\gamma} / [(1 + d) \Gamma(1 - \gamma)]$ as $x \to \infty$. -/
+theorem comment_5_3_tail (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
+    (hγ1 : γ < 1) {d : ℝ} (hd_nn : 0 ≤ d) :
+    (fun x : ℝ ↦ 1 - cdf (branchingMittagLefflerMixtureMeasure γ d) x) ~[atTop]
+      (fun x ↦ x ^ (-γ) / ((1 + d) * Real.Gamma (1 - γ))) := by
+  have _ := isProbabilityMeasure_branchingMittagLefflerMixtureMeasure h.hγ hd_nn
+  have h1d : 0 < 1 / (1 + d) := div_pos one_pos (by linarith)
+  have h_lim := (h.comment_5_3_atom_zero hd_nn).2.2.1
+  refine (feller_tauberian_tail_of_div_tendsto
+    (branchingMittagLefflerMixtureMeasure_Iio_zero γ d) ⟨h.hγ.1, hγ1⟩ h1d h_lim).congr_right
+    (Eventually.of_forall fun x ↦ ?_)
+  simp only [div_eq_mul_inv, mul_inv]; ring
+
 /-! ### 3. Theorem 5.4 and Comment 5.4 (Cross-Regimes) -/
 
 private def stationaryIntegrand (μ : ℝ) (ν η : PMF ℕ) (u : ℝ) : ℝ :=
@@ -676,7 +694,7 @@ private lemma tendsto_continuousBranchingPGF_zero_atTop
         dsimp only [Function.comp_apply]; rw [← h.inv_one_sub_pgf_zero_eq hT, inv_inv])
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hinv_lim
 
-/-- **Theorem 5.4-(i)** (`\label{thm5.4}`, conditional Laplace transform): When $\theta \ge 1$ and
+/-- **Theorem 5.4-(i)** (Section 5, conditional Laplace transform): When $\theta \ge 1$ and
 $0 < \alpha / \gamma < 1$, for every $\lambda \ge 0$,
 $\mathbb{E}[e^{-\lambda Y(t) / W(\mu t)} \mid Y(t) > 0] \to
 1 - \lambda^\alpha / (1 + \lambda^\gamma)^{\alpha / \gamma}$. -/
@@ -711,7 +729,7 @@ theorem theorem_5_4_i_laplace (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
     filter_upwards [eventually_ge_atTop (0 : ℝ), h_real_pos] with t ht hpos
     exact (condLaplace_eq_one_sub_div h hN ht hpos hlam_pos.le).symm
 
-/-- **Theorem 5.4-(i)** (`\label{thm5.4}`, conditional `cdf` convergence): When $\theta \ge 1$ and
+/-- **Theorem 5.4-(i)** (Section 5, conditional `cdf` convergence): When $\theta \ge 1$ and
 $0 < \alpha / \gamma < 1$, for every $x \in \mathbb{R}$,
 $\mathbb{P}\{ Y(t) / W(\mu t) \le x \mid Y(t) > 0 \} \to D(\alpha, \gamma; x)$. -/
 theorem theorem_5_4_i_cdf (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
@@ -841,7 +859,7 @@ private lemma eventually_I0_isEquivalent_qTotal_mul_r (h : IsCriticalMBPNPI μ �
   exact branchingImmigrationI_isEquivalent_deltaTotal_mul_r h hθ1 hαγ hQ_int
     (⟨le_rfl, zero_lt_one⟩ : (0 : ℝ) ∈ Ico 0 1)
 
-/-- **Theorem 5.4-(ii)** (`\label{thm5.4}`, conditional PGF convergence): When $0 < \theta < 1$ and
+/-- **Theorem 5.4-(ii)** (Section 5, conditional PGF convergence): When $0 < \theta < 1$ and
 $\alpha / \gamma \ge 1$ with $Q = \int_0^\infty q(u)\,\mathrm{d}u < \infty$, for every
 $s \in [0, 1)$, $\mathbb{E}[s^{Y(t)} \mid Y(t) > 0] \to 1 - \Delta(s) / Q$. -/
 theorem theorem_5_4_ii_pgf (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
@@ -865,7 +883,7 @@ theorem theorem_5_4_ii_pgf (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
   filter_upwards [eventually_ge_atTop (0 : ℝ), h_real_pos] with t ht hpos
   rw [h.condPGF_eq hN ht hpos (Ico_subset_Icc_self hs)]; simp only [immigrationPGF_def]
 
-/-- **Theorem 5.4-(ii)** (`\label{thm5.4}`, conditional PMF convergence): Under the hypotheses of
+/-- **Theorem 5.4-(ii)** (Section 5, conditional PMF convergence): Under the hypotheses of
 `theorem_5_4_ii_pgf`, for every $k \in \mathbb{N}$,
 $\mathbb{P}\{ Y(t) = k \mid Y(t) > 0 \} \to \pi(\{k\})$. -/
 theorem theorem_5_4_ii_pmf (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
@@ -928,7 +946,7 @@ private lemma eventually_pos_trq_mul_beta
     ∀ᶠ t in atTop, 0 < t * r t * qZero μ ν η t * beta (1 - α / γ) (1 - θ) :=
   (eventually_pos_trq h).mono fun _ ht ↦ mul_pos ht (beta_pos (sub_pos.mpr hαγ) (sub_pos.mpr hθ1))
 
-/-- **Theorem 5.5-(i)** (`\label{thm5.5}`, conditional Laplace transform): When $0 < \theta < 1$,
+/-- **Theorem 5.5-(i)** (Section 5, conditional Laplace transform): When $0 < \theta < 1$,
 $0 < \alpha / \gamma < 1$, and $t r(t) q(t) \to 0$, for every $\lambda \ge 0$,
 $\mathbb{E}[e^{-\lambda Y(t) / W(\mu t)} \mid Y(t) > 0] \to
 1 - \frac{\lambda^\alpha}{\mathrm{B}(1 - \theta, 1 - \alpha / \gamma)}
@@ -1000,7 +1018,7 @@ theorem theorem_5_5_i_laplace (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
     filter_upwards [eventually_ge_atTop (0 : ℝ), h_real_pos] with t ht hpos
     exact (condLaplace_eq_one_sub_div h hN ht hpos hlam_pos.le).symm
 
-/-- **Theorem 5.5-(i)** (`\label{thm5.5}`, conditional `cdf` convergence): Under the hypotheses of
+/-- **Theorem 5.5-(i)** (Section 5, conditional `cdf` convergence): Under the hypotheses of
 `theorem_5_5_i_laplace`, for every $x \in \mathbb{R}$,
 $\mathbb{P}\{ Y(t) / W(\mu t) \le x \mid Y(t) > 0 \} \to D_1(\theta, \alpha, \gamma; x)$. -/
 theorem theorem_5_5_i_cdf (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
@@ -1018,7 +1036,7 @@ theorem theorem_5_5_i_cdf (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
     (fun _ hlam ↦ theorem_5_5_i_laplace h hN hθ1 hαγ h0 hlam)
     ((continuous_cdf_branchingBetaPowerLimitMeasure ⟨h.hθ, hθ1⟩ h.hα h.hγ hαγ).continuousAt)
 
-/-- **Theorem 5.5-(ii)** (`\label{thm5.5}`, conditional Laplace transform): When $0 < \theta < 1$,
+/-- **Theorem 5.5-(ii)** (Section 5, conditional Laplace transform): When $0 < \theta < 1$,
 $0 < \alpha / \gamma < 1$, and $t r(t) q(t) \to K \in (0, \infty)$, for every $\lambda \ge 0$,
 $\mathbb{E}[e^{-\lambda Y(t) / W(\mu t)} \mid Y(t) > 0] \to
 1 - \frac{1 - \exp(-K \lambda^\alpha \int_0^1 (1 - u)^{-\theta}
@@ -1079,7 +1097,7 @@ theorem theorem_5_5_ii_laplace (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
     filter_upwards [eventually_ge_atTop (0 : ℝ), h_real_pos] with t ht hpos
     exact (condLaplace_eq_one_sub_div h hN ht hpos hlam_pos.le).symm
 
-/-- **Theorem 5.5-(ii)** (`\label{thm5.5}`, conditional `cdf` convergence): Under the hypotheses of
+/-- **Theorem 5.5-(ii)** (Section 5, conditional `cdf` convergence): Under the hypotheses of
 `theorem_5_5_ii_laplace`, for every $x \in \mathbb{R}$,
 $\mathbb{P}\{ Y(t) / W(\mu t) \le x \mid Y(t) > 0 \} \to D_2(\theta, \alpha, \gamma; x)$. -/
 theorem theorem_5_5_ii_cdf (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
@@ -1304,7 +1322,7 @@ private lemma tendsto_I_stable_regime (h : IsCriticalMBPNPI μ ν η r γ α θ 
     ∫ u in (0 : ℝ)..t, r (t - u) * branchingImmigrationQ μ ν η u (s t)
   exact intervalIntegral.integral_congr fun _ _ ↦ by rw [ite_eq_left ha]
 
-/-- **Theorem 5.5-(iii)** (`\label{thm5.5}`, unconditional Laplace transform): When
+/-- **Theorem 5.5-(iii)** (Section 5, unconditional Laplace transform): When
 $0 < \theta < 1$, $0 < \alpha / \gamma < 1$, and $t r(t) q(t) \to \infty$,
 $\mathbb{E}[e^{-\lambda Y(t) / \overleftarrow{\Psi}(R(t))}] \to e^{-\lambda^\alpha}$
 for every $\lambda \ge 0$. -/
@@ -1358,7 +1376,7 @@ private lemma tendsto_uncond_psiInv_cdf_of_lt_one (h : IsCriticalMBPNPI μ ν η
       rw [integral_map (hmeas t).aemeasurable (by fun_prop)]
       refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_); dsimp only [a]; ring_nf) hx
 
-/-- **Theorem 5.5-(iii)** (`\label{thm5.5}`, unconditional `cdf` for $\alpha < 1$): When
+/-- **Theorem 5.5-(iii)** (Section 5, unconditional `cdf` for $\alpha < 1$): When
 $0 < \theta < 1$, $0 < \alpha < 1$, $\alpha / \gamma < 1$, and $t r(t) q(t) \to \infty$,
 $\mathbb{P}\{ Y(t) / \overleftarrow{\Psi}(R(t)) \le x \} \to D_3(\alpha; x)$
 for every $x \in \mathbb{R}$. -/
@@ -1372,18 +1390,24 @@ theorem theorem_5_5_iii_cdf_of_lt_one (h : IsCriticalMBPNPI μ ν η r γ α θ 
   tendsto_uncond_psiInv_cdf_of_lt_one h hN hθ1 hαγ htop
     ((continuous_cdf_branchingStableLimitMeasure ⟨h.hα.1, hα1⟩).continuousAt)
 
-/-- **Theorem 5.5-(iii)** (`\label{thm5.5}`, unconditional `cdf` for $\alpha = 1$): When
-$0 < \theta < 1$, $\alpha = 1$, and $1 / \gamma < 1$ with $t r(t) q(t) \to \infty$,
-$D_3(1) = \delta_1$, so unconditional `cdf` convergence holds at every $x \ne 1$. -/
+/-- **Theorem 5.5-(iii) boundary note** (Section 5, degenerate $\alpha = 1$ regime): When
+$0 < \theta < 1$ and $\alpha = 1$, the offspring index $\gamma \in (0, 1]$ forces
+$\alpha / \gamma = 1 / \gamma \ge 1$ (so the Theorem 5.5-(iii) regime $\alpha / \gamma < 1$,
+$t r(t) q(t) \to \infty$ is empty at $\alpha = 1$). Consequently $\mathbb{P}\{Y(t) > 0\} \to 0$
+(`comment_4_2_ii`), and the unconditional normalized ratio
+$Y(t) / \overleftarrow{\Psi}(R(t))$ converges in `cdf` at every $x \in \mathbb{R}$ to
+$\delta_0$ (rather than $D_3(1) = \delta_1$). -/
 theorem theorem_5_5_iii_cdf_of_eq_one (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
     (hN : TauCeti.Probability.IsPoissonRandomMeasure P N (immigrationIntensity μ ν η r))
-    (hθ1 : θ < 1) (hα1 : α = 1) (hαγ : α / γ < 1)
-    (htop : Tendsto (fun t ↦ t * r t * qZero μ ν η t) atTop atTop) {x : ℝ} (hx : x ≠ 1) :
+    (hθ1 : θ < 1) (hα1 : α = 1) (x : ℝ) :
     Tendsto (fun t ↦ cdf (P.map (fun ω ↦ (immigrationBranchingCount t (N ω) : ℝ) /
       immigrantScalePsiInv η (∫ u in (0 : ℝ)..t, r u))) x)
-      atTop (𝓝 (cdf (branchingStableLimitMeasure 1) x)) := by
-  rw [← hα1]; exact tendsto_uncond_psiInv_cdf_of_lt_one h hN hθ1 hαγ htop
-    (by rw [hα1]; exact continuousAt_cdf_branchingStableLimitMeasure_one hx)
+      atTop (𝓝 (cdf (Measure.dirac 0) x)) :=
+  have _ := hN.isProbabilityMeasure
+  tendsto_cdf_div_dirac_zero (fun t ↦ (measurable_immigrationBranchingCount t).comp hN.measurable)
+    (tendsto_immigrantScalePsiInv_primitive_r_atTop h hθ1)
+    (h.tendsto_prob_pos_zero_of_lt_one_of_one_le hN hθ1
+      (by rw [hα1]; exact (one_le_div h.hγ.1).mpr h.hγ.2)) x
 
 /-- **Comment 5.5**: Regular variation indices in Theorem 5.5: $W(\mu t)$ has
 index $1 / \gamma$, and for $0 < \theta < 1$, $\overleftarrow{\Psi}(R(t))$ has index
@@ -1431,6 +1455,30 @@ theorem comment_5_5_normalizing_indices (h : IsCriticalMBPNPI μ ν η r γ α �
       dsimp only [g, R_ext]; rw [ite_eq_left ht])
   · rw [show 1 - θ = α / γ by linarith]; field_simp [h.hα.1.ne', h.hγ.1.ne']
   · rw [hhalf]; norm_num
+
+/-- **Comment 5.5-(i)** (Section 5, Feller Tauberian tail decay): When $0 < \theta < 1$ and
+$0 < \alpha / \gamma < 1$, the limiting distribution $D_1(\theta, \alpha, \gamma)$ satisfies
+$$1 - D_1(\theta, \alpha, \gamma; x) \sim
+  \frac{x^{-\alpha}}{\Gamma(1 - \alpha) (1 - \theta) \mathrm{B}(1 - \theta, 1 - \alpha / \gamma)},
+  \qquad x \to \infty.$$ -/
+theorem comment_5_5_i_tail (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
+    (hθ1 : θ < 1) (hαγ : α / γ < 1) :
+    (fun x : ℝ ↦ 1 - cdf (branchingBetaPowerLimitMeasure θ α γ) x) ~[atTop]
+      (fun x ↦ x ^ (-α) / (Real.Gamma (1 - α) * (1 - θ) *
+        ProbabilityTheory.beta (1 - θ) (1 - α / γ))) :=
+  tail_branchingBetaPowerLimitMeasure ⟨h.hθ, hθ1⟩ h.hα h.hγ hαγ
+
+/-- **Comment 5.5-(ii)** (Section 5, Feller Tauberian tail decay): When $0 < \theta < 1$,
+$\theta + \alpha / \gamma = 1$, and $K > 0$, the limiting distribution $D_2(\theta, \alpha, \gamma)$
+satisfies
+$$1 - D_2(\theta, \alpha, \gamma; x) \sim \frac{K x^{-\alpha}}{\Gamma(1 - \alpha) (1 - \theta)
+  [1 - \exp(-K \mathrm{B}(\theta, 1 - \theta))]}, \qquad x \to \infty.$$ -/
+theorem comment_5_5_ii_tail (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
+    (hθ1 : θ < 1) (hsum : θ + α / γ = 1) {K : ℝ} (hK : 0 < K) :
+    (fun x : ℝ ↦ 1 - cdf (branchingCompoundLimitMeasure K θ α γ) x) ~[atTop]
+      (fun x ↦ K * x ^ (-α) / (Real.Gamma (1 - α) * (1 - θ) *
+        (1 - Real.exp (-(K * ProbabilityTheory.beta θ (1 - θ)))))) :=
+  tail_branchingCompoundLimitMeasure hK ⟨h.hθ, hθ1⟩ h.hα h.hγ hsum
 
 end IsCriticalMBPNPI
 

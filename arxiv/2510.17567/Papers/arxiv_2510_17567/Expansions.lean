@@ -66,32 +66,32 @@ radius-of-convergence and exponentiated-G ($\text{exp-G}$) density mixture theor
 
 ## Source correspondence
 
-* `\label{MOBXIIexp}` (Equation 7, lines 187–190) in
+* Section 3.1, Equation 7 (lines 187–190) in
   `artigo_MOBXII-G.tex`: `mobxiiCdf_eq_ratio_rpow`.
-* `\label{expnumeradorMOB}` (Equation 8, lines 192–200) in
+* Section 3.1, Equation 8 (lines 192–200) in
   `artigo_MOBXII-G.tex`: `mobxiiIndexSet`, `mobxiiACoeff`,
   `hasSum_mobxiiACoeff_mul_pow`, `tsum_mobxiiACoeff_mul_pow`.
-* `\label{expdenominadorMOB}` (Equation 9, lines 201–207) in
+* Section 3.1, Equation 9 (lines 201–207) in
   `artigo_MOBXII-G.tex`: `mobxiiBCoeff`, `mobxiiBCoeff_natCast`,
   `hasSum_mobxiiBCoeff_natCast_mul_pow`, `tsum_mobxiiBCoeff_natCast_mul_pow`.
-* Section 3.1 (unnumbered ratio of series, line 211) and `\label{MOLLexpcdf}` (Equation 10,
-  lines 213–220) in `artigo_MOBXII-G.tex`: `mobxiiDCoeff`,
+* Section 3.1 (unnumbered ratio of series, line 211) and Equation 10
+  (lines 213–220) in `artigo_MOBXII-G.tex`: `mobxiiDCoeff`,
   `mobxiiOmegaCoeff`, `mobxiiFamilyDCoeff`, `mobxiiFamilyOmegaCoeff`,
   `mobxiiCdf_natCast_eq_ratio_tsum`, `powerSeries_mk_mobxiiOmegaCoeff`.
-* `\label{MOBXIIexpcdf}` (Equation 11, lines 222–229) in
+* Section 3.1, Equation 11 (lines 222–229) in
   `artigo_MOBXII-G.tex`: `mobxiiThetaCoeff`,
   `mobxiiFamilyThetaCoeff`, `mobxiiThetaCoeff_recurrence_rel`, `mobxiiThetaCoeff_one`,
   `powerSeries_derivative_mobxiiThetaCoeff`.
-* `\label{MOBXIIexppdf}` (Equation 12, lines 231–235) in
+* Section 3.1, Equation 12 (lines 231–235) in
   `artigo_MOBXII-G.tex`: `expGPdf`, `mobxiiPhiCoeff`,
   `mobxiiFamilyPhiCoeff`, `hasDerivAt_neg_theta_mul_pow`.
 
 ## Formalization notes
 
-* In Equation (9) (`\label{expdenominadorMOB}`, line 206 of `artigo_MOBXII-G.tex`), the series
+* In Equation (9) (line 206 of `artigo_MOBXII-G.tex`), the series
   defining $b_m(\tau)$ diverges in $\mathbb{R}$ for non-integer $\tau > 0$ once $m \ge \tau$; see
   `Errata.lean`.
-* In Equations (10)–(12) (`\label{MOLLexpcdf}`, `\label{MOBXIIexpcdf}`, `\label{MOBXIIexppdf}`),
+* In Equations (10)–(12),
   even for integer $\tau = 2$, the denominator polynomial $(1 - u(1 + u)/2)^2 + u^2$ has complex
   roots inside the open unit disk ($|u_0| \approx 0.9051 < 1$), so the power series
   $\sum_{m=0}^\infty \omega_m u^m$ has radius of convergence strictly less than $1$ rather than
@@ -135,6 +135,7 @@ theorem mobxiiCdf_eq_ratio_rpow {G : ℝ → ℝ} {x : ℝ} (hGx₀ : 0 < G x) (
 
 /-- Index set $I_m = \{(i, j) \in \mathbb{N}_0^2 \mid i + j = m,\; j \le i\}$ for the
 double-binomial expansion of $\{1 - u(1 + u)/2\}^\tau$. -/
+@[nolint defsWithUnderscore]
 def mobxiiIndexSet (m : ℕ) : Finset (ℕ × ℕ) :=
   ((Finset.range (m + 1)) ×ˢ (Finset.range (m + 1))).filter
     (fun p ↦ p.1 + p.2 = m ∧ p.2 ≤ p.1)
@@ -151,6 +152,7 @@ theorem mem_mobxiiIndexSet {m : ℕ} {p : ℕ × ℕ} :
 
 /-- Double-binomial coefficient $a_m(\tau)$:
 $$a_m(\tau) = \sum_{(i, j) \in I_m} (-1)^i 2^{-i} \binom{\tau}{i} \binom{i}{j}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiACoeff (τ : ℝ) (m : ℕ) : ℝ :=
   ∑ p ∈ mobxiiIndexSet m,
     (-1 : ℝ) ^ p.1 * (2 : ℝ) ^ (-(p.1 : ℤ)) * Ring.choose τ p.1 * (Nat.choose p.1 p.2 : ℝ)
@@ -284,6 +286,7 @@ theorem tsum_mobxiiACoeff_mul_pow {u : ℝ} (hu₀ : 0 ≤ u) (hu₁ : u < 1) (�
 
 /-- Alternating binomial series coefficient $b_m(\tau)$, reindexed from $\ell = m + k \ge m$:
 $$b_m(\tau) = \sum_{k=0}^\infty (-1)^{k + 2m} \binom{\tau}{k + m} \binom{k + m}{m}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiBCoeff (τ : ℝ) (m : ℕ) : ℝ :=
   ∑' k : ℕ, (-1 : ℝ) ^ (k + 2 * m) * Ring.choose τ (k + m) * (Nat.choose (k + m) m : ℝ)
 
@@ -376,6 +379,7 @@ theorem tsum_mobxiiBCoeff_natCast_mul_pow (n : ℕ) (u : ℝ) :
 /-! ### Quotient of two power series and concrete MOBXII-G specializations -/
 
 /-- Denominator coefficient $d_m = a_m + b_m$. -/
+@[nolint defsWithUnderscore]
 def mobxiiDCoeff (a b : ℕ → ℝ) (m : ℕ) : ℝ :=
   a m + b m
 
@@ -386,6 +390,7 @@ theorem mobxiiDCoeff_apply (a b : ℕ → ℝ) (m : ℕ) :
   rw [mobxiiDCoeff]
 
 /-- Concrete MOBXII-G denominator coefficient sequence $d_m(\tau) = a_m(\tau) + b_m(\tau)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiFamilyDCoeff (τ : ℝ) : ℕ → ℝ :=
   mobxiiDCoeff (mobxiiACoeff τ) (mobxiiBCoeff τ)
 
@@ -428,6 +433,7 @@ theorem mobxiiCdf_natCast_eq_ratio_tsum {G : ℝ → ℝ} {x : ℝ} (hGx₀ : 0 
 
 /-- Quotient power-series coefficient $\omega_m$: $\omega_0 = a_0 / d_0$ and
 $\omega_m = \frac{1}{d_0}\left(a_m - \sum_{n=1}^m d_n \omega_{m-n}\right)$ for $m \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiOmegaCoeff (a d : ℕ → ℝ) : ℕ → ℝ
   | 0 => a 0 / d 0
   | m + 1 =>
@@ -453,6 +459,7 @@ theorem mobxiiOmegaCoeff_succ (a d : ℕ → ℝ) (m : ℕ) :
     Finset.sum_attach (Finset.Icc 1 (m + 1)) (fun n ↦ d n * mobxiiOmegaCoeff a d (m + 1 - n))]
 
 /-- Concrete MOBXII-G quotient power-series coefficients $\omega_m(\tau)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiFamilyOmegaCoeff (τ : ℝ) : ℕ → ℝ :=
   mobxiiOmegaCoeff (mobxiiACoeff τ) (mobxiiFamilyDCoeff τ)
 
@@ -528,6 +535,7 @@ theorem powerSeries_mk_mobxiiOmegaCoeff (a d : ℕ → ℝ) (hd : d 0 ≠ 0) :
 /-- Power-of-power-series coefficient $\vartheta_m$: $\vartheta_0 = \omega_0^\lambda$ and
 $$\vartheta_m = \frac{1}{m\,\omega_0}
 \sum_{q=0}^{m-1} [\lambda m - (\lambda + 1) q]\,\vartheta_q\,\omega_{m - q} \quad (m \ge 1).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiThetaCoeff (ω : ℕ → ℝ) (lam : ℝ) : ℕ → ℝ
   | 0 => ω 0 ^ lam
   | m + 1 =>
@@ -558,6 +566,7 @@ theorem mobxiiThetaCoeff_succ (ω : ℕ → ℝ) (lam : ℝ) (m : ℕ) :
         mobxiiThetaCoeff ω lam q * ω (m + 1 - q))]
 
 /-- Concrete MOBXII-G power-series coefficients $\vartheta_m(\tau, \lambda)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiFamilyThetaCoeff (τ lam : ℝ) : ℕ → ℝ :=
   mobxiiThetaCoeff (mobxiiFamilyOmegaCoeff τ) lam
 
@@ -719,6 +728,7 @@ theorem mobxiiThetaCoeff_one (ω : ℕ → ℝ) (hω : ω 0 ≠ 0) (m : ℕ) :
 
 /-- Exponentiated-G ($\text{exp-G}$) probability density function
 $\pi_\delta(x) = \delta\,g(x)\,G(x)^{\delta - 1}$ for $\delta > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def expGPdf (G g : ℝ → ℝ) (δ x : ℝ) : ℝ :=
   δ * g x * G x ^ (δ - 1)
 
@@ -729,6 +739,7 @@ theorem expGPdf_apply (G g : ℝ → ℝ) (δ x : ℝ) :
   rw [expGPdf]
 
 /-- Mixture weight $\varphi_m = -\vartheta_m$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiPhiCoeff (ω : ℕ → ℝ) (lam : ℝ) (m : ℕ) : ℝ :=
   -mobxiiThetaCoeff ω lam m
 
@@ -739,6 +750,7 @@ theorem mobxiiPhiCoeff_apply (ω : ℕ → ℝ) (lam : ℝ) (m : ℕ) :
   rw [mobxiiPhiCoeff]
 
 /-- Concrete MOBXII-G mixture weights $\varphi_m(\tau, \lambda) = -\vartheta_m(\tau, \lambda)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiFamilyPhiCoeff (τ lam : ℝ) : ℕ → ℝ :=
   mobxiiPhiCoeff (mobxiiFamilyOmegaCoeff τ) lam
 

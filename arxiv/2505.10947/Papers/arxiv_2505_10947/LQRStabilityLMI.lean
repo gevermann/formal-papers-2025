@@ -11,6 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2505_10947.Defs
 public import Papers.arxiv_2505_10947.DiscountedLQR
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
@@ -50,20 +51,19 @@ canonical `Mathlib` and `PaperLib` carriers.
 ## Source correspondence
 
 Compiled source `main.tex` (`arXiv:2505.10947v1`):
-- `\label{thm:classical_stability_LMI}`, `\eqref{eq:lmi_1step}`: `oneStepLMI`,
+- Theorem 3.2, Eq. (7): `oneStepLMI`,
   `classical_stability_LMI`, `classical_stability_LMI_of_stabilizable_detectable`.
-- `\label{thm:generalized_stability}` (repaired), `\label{appendix:generalized_stability_proof}`:
+- Theorem 4.4 (repaired), Appendix C:
   `multiStepRolloutQuad`, `multiStepLMI`, `generalized_stability_LMI_repaired`.
-- `\label{remark:multistep_feasibility}`: `multiStepLMI_of_oneStepLMI`,
+- Remark 4.5: `multiStepLMI_of_oneStepLMI`,
   `firstStep_gamma_condition_iff`.
 
 ## Formalization Notes
 
-The printed Theorem 4.4 (`\label{thm:generalized_stability}`, `\eqref{eq:lmi_initial_step}`--
-`\eqref{eq:gamma_condition}`) decouples the $M$ steps with a sign flip on $S_{i+1}$ and a per-step
-maximum condition on $\gamma$, allowing unstable $\gamma < 1/3$ to satisfy all printed inequalities
-on the scalar benchmark. Replacing the decoupled inequalities by the joint $M$-step rollout LMI
-`multiStepLMI` and the weighted average condition
+The printed Theorem 4.4 (Eqs. (10a)–(12)) decouples the $M$ steps with a sign flip on $S_{i+1}$
+and a per-step maximum condition on $\gamma$, allowing unstable $\gamma < 1/3$ to satisfy all
+printed inequalities on the scalar benchmark. Replacing the decoupled inequalities by the joint
+$M$-step rollout LMI `multiStepLMI` and the weighted average condition
 $\frac{1}{M} \sum_{i=1}^M \sigma_i \gamma^{-i} < 1 + \alpha / \varpi$ repairs the theorem. See
 `README.md#formalization-notes` and `Papers/arxiv_2505_10947/ErrataCounterexamples.lean`.
 -/

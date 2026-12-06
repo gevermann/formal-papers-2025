@@ -76,17 +76,17 @@ $f_0$ satisfying all hypotheses and all five equivalent conditions simultaneousl
 ## Source correspondence
 
 - `PalPas25-HolMin.tex` (`arXiv:2511.05411v1`):
-  - Section 3, `\Thm{Main}` (`\label{TMain}`, lines 273–439): `preimageContinuitySet`,
+  - Section 3, Theorem 3.1 (lines 273–439): `preimageContinuitySet`,
     `genQuasiArithMean_comp_le_tfae`, `genQuasiArithMean_comp_le_iff_weighted`, and
     `genQuasiArithMean_comp_le_of_exists_concaveOn`.
-  - Section 3, unnumbered Remark (`\Rem{*}`, line 441):
+  - Section 3, unnumbered Remark after Theorem 3.1 (line 441):
     `dense_preimageContinuitySet_of_strictMono_coord`,
     `dense_preimageContinuitySet_subtype`, and
     `not_dense_preimageContinuitySet_counterexample`.
 
 ## Formalization Notes
 
-- In the unnumbered Remark following `\Thm{Main}` (`\Rem{*}`, line 441 of `arXiv:2511.05411v1`),
+- In the unnumbered Remark following Theorem 3.1 (`PalPas25-HolMin.tex:441`, `arXiv:2511.05411v1`),
   $\Phi : I \to \mathbb{R}$ is only assumed real-valued, while the proof treats the coordinate
   slice as an injective map into $I_0$ (writing $\varphi$ in place of $\Phi$). Without the range
   condition $\Phi(I) \subseteq I_0$ (and a coordinate index in $\{1, \dots, k\}$), the set
@@ -97,7 +97,7 @@ $f_0$ satisfying all hypotheses and all five equivalent conditions simultaneousl
   (`dense_preimageContinuitySet_of_strictMono_coord`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_05411
 
@@ -110,14 +110,13 @@ section PreimageContinuitySet
 
 /-- Preimage $\Gamma = \Phi^{-1}(C_{f_0}) = \{t \mid \Phi(t) \in C_{f_0}\}$ of the continuity set of
 `f₀ : I₀ → ℝ` along `Φ : α → ℝ`. -/
-def preimageContinuitySet {α : Type*} {I₀ : Set ℝ} (f₀ : I₀ → ℝ) (Φ : α → ℝ) : Set α :=
+@[expose] def preimageContinuitySet {α : Type*} {I₀ : Set ℝ} (f₀ : I₀ → ℝ) (Φ : α → ℝ) : Set α :=
   {t | ∃ hy : Φ t ∈ I₀, ContinuousAt f₀ ⟨Φ t, hy⟩}
 
 /-- Explicit definitional unfolding of `preimageContinuitySet`. -/
 theorem preimageContinuitySet_def {α : Type*} {I₀ : Set ℝ} (f₀ : I₀ → ℝ) (Φ : α → ℝ) :
     preimageContinuitySet f₀ Φ = {t | ∃ hy : Φ t ∈ I₀, ContinuousAt f₀ ⟨Φ t, hy⟩} := rfl
 
-@[simp, grind =]
 theorem mem_preimageContinuitySet_iff {α : Type*} {I₀ : Set ℝ} {f₀ : I₀ → ℝ} {Φ : α → ℝ} {t : α} :
     t ∈ preimageContinuitySet f₀ Φ ↔ ∃ hy : Φ t ∈ I₀, ContinuousAt f₀ ⟨Φ t, hy⟩ := Iff.rfl
 
@@ -689,14 +688,13 @@ section DiscontinuousGeneratorWitness
 
 /-- Strictly increasing generator on `(0, ∞)` with a unit jump discontinuity at `2`, mapping `x < 2`
 to `x` and `x ≥ 2` to `x + 1`. -/
-noncomputable def posJumpGen (x : Set.Ioi (0 : ℝ)) : ℝ :=
+@[expose] noncomputable def posJumpGen (x : Set.Ioi (0 : ℝ)) : ℝ :=
   if (x : ℝ) < 2 then (x : ℝ) else (x : ℝ) + 1
 
 /-- Explicit definitional unfolding of `posJumpGen`. -/
 theorem posJumpGen_def (x : Set.Ioi (0 : ℝ)) :
     posJumpGen x = if (x : ℝ) < 2 then (x : ℝ) else (x : ℝ) + 1 := rfl
 
-@[simp, grind =]
 theorem posJumpGen_apply (x : Set.Ioi (0 : ℝ)) :
     posJumpGen x = if (x : ℝ) < 2 then (x : ℝ) else (x : ℝ) + 1 := rfl
 
@@ -729,7 +727,7 @@ theorem not_continuousAt_posJumpGen_two : ¬ ContinuousAt posJumpGen ⟨2, two_p
     exact hr_lt_δ
   have hval := hdist hy_dist
   have hy_val : posJumpGen y = 2 - r := by
-    simp [y, hr_pos]
+    simp [posJumpGen_apply, y, hr_pos]
   have htwo_val : posJumpGen ⟨2, two_pos⟩ = 3 := by
     norm_num [posJumpGen_apply]
   rw [hy_val, htwo_val, Real.dist_eq, show 2 - r - 3 = -(1 + r) by ring, abs_neg,
@@ -737,14 +735,13 @@ theorem not_continuousAt_posJumpGen_two : ¬ ContinuousAt posJumpGen ⟨2, two_p
   linarith
 
 /-- Shifted midpoint map `(t₀ + t₁) / 2 + 1` on `(0, ∞)²`. -/
-noncomputable def posMidpointShift (t : Fin 2 → Set.Ioi (0 : ℝ)) : ℝ :=
+@[expose] noncomputable def posMidpointShift (t : Fin 2 → Set.Ioi (0 : ℝ)) : ℝ :=
   (intervalMidpointMap t : ℝ) + 1
 
 /-- Explicit definitional unfolding of `posMidpointShift`. -/
 theorem posMidpointShift_def (t : Fin 2 → Set.Ioi (0 : ℝ)) :
     posMidpointShift t = (intervalMidpointMap t : ℝ) + 1 := rfl
 
-@[simp, grind =]
 theorem posMidpointShift_apply (t : Fin 2 → Set.Ioi (0 : ℝ)) :
     posMidpointShift t = ((t 0 : ℝ) + (t 1 : ℝ)) / 2 + 1 := rfl
 

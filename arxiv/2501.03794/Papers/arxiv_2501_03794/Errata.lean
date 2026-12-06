@@ -1,5 +1,16 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Andrius Grigutis, Eglė Matulevičiūtė,
+   Mindaugas Venckevičius, "Several facts about Theodor Wittstein, Gaetano Balducci, and some
+   expressions of the net single premiums under their mortality assumption", arXiv:2501.03794
+   (v1), https://arxiv.org/abs/2501.03794, DOI: https://doi.org/10.1007/s13385-025-00433-8.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2501_03794.Interpolation
 
 import Papers.arxiv_2501_03794.Moments
@@ -45,15 +56,15 @@ for the four statement discrepancies in `sn-article.tex`
 ## Source correspondence
 
 Cited from `sn-article.tex` (`arXiv:2501.03794v1`):
-- Section 1, lines 170–173 (`\label{sec:intr}`): `wittstein_balducci_counterexample`,
+- Section 1 (`sn-article.tex:170-173`): `wittstein_balducci_counterexample`,
   `wittstein_udd_counterexample`, `not_isBalducciInterpolated_iff_wittstein`.
-- Section 2, Proposition 5 (`\label{prop:j_times}`, `\eqref{prop5_eq1}`, line 379) and Section 3,
-  Example 2 (line 545): `prop5PrintedSum`, `prop5_printed_lt_expectation_of_pos`,
+- Section 2, Proposition 5, Eq. (24) (`sn-article.tex:374-386`) and Section 3, Example 2
+  (`sn-article.tex:545`): `prop5PrintedSum`, `prop5_printed_lt_expectation_of_pos`,
   `prop5_printed_linear_counterexample`, `prop5_printed_weibull_counterexample`.
-- Section 2, Proposition 6 (`\label{prop:j_[T]_nu_x}`, lines 393–406) and Section 3, Example 2
-  (lines 547–548): `prop6PrintedSum`, `prop6_printed_intermediate_counterexample`,
+- Section 2, Proposition 6 (`sn-article.tex:392-415`) and Section 3, Example 2
+  (`sn-article.tex:547-548`): `prop6PrintedSum`, `prop6_printed_intermediate_counterexample`,
   `prop6_printed_boundary_ei_counterexample`.
-- Section 2, Remark 5 (line 348): `remark5_ei_summand_counterexample_zero`,
+- Section 2, Remark 5 (`sn-article.tex:348-349`): `remark5_ei_summand_counterexample_zero`,
   `remark5_ei_summand_counterexample_one`, `remark5_total_summand_counterexample_one`.
 -/
 
@@ -234,6 +245,7 @@ private lemma weibullBalducci_oneYrMort_pos (k : ℕ) :
 /-- Un-repaired as-printed right-hand side of the $j$-thly payable net single premium $m$-th moment,
 where the outer sum over $k \in [l, n + l)$ restricts every year's inner sum to
 $d \in [n_1, j)$ instead of summing $d \in [0, j)$ on intermediate years $l + 1 \le k < n + l$. -/
+@[nolint defsWithUnderscore]
 noncomputable def prop5PrintedSum {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : Ω → ℝ)
     (i : ℝ) (x j l n n₁ m : ℕ) : ℝ :=
   ((1 : ℝ) / (j : ℝ)) * ∑ k ∈ Finset.Ico l (n + l), ∑ d ∈ Finset.Ico n₁ j,
@@ -271,6 +283,7 @@ theorem prop5PrintedSum_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (
 moment, restricting inner sums to $d \in [n_1, j)$ on all years $k \in [l, n + l)$ and in the
 boundary exponential-integral sum (with the unbound index $q_{x+k}$ disambiguated to
 $q_{x+n+l}$). -/
+@[nolint defsWithUnderscore]
 noncomputable def prop6PrintedSum {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : Ω → ℝ)
     (i : ℝ) (x j l n n₁ m : ℕ) : ℝ :=
   (∑ k ∈ Finset.Ico l (n + l), ∑ d ∈ Finset.Ico n₁ j,

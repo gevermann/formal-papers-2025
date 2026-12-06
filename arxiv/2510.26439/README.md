@@ -78,11 +78,10 @@ Each statement discrepancy listed below is backed by a compiling Lean 4 countere
 - **Copyright**: Copyright © 2025 Hongliang Lai, Mengyu Luo, and Jie Zhang (retained under the Creative Commons Attribution 4.0 International License)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided without warranties of any kind (see Section 5 of CC BY 4.0, [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (the modules under `Papers/arxiv_2510_26439/`, [`Papers/arxiv_2510_26439.lean`](Papers/arxiv_2510_26439/), this `README.md`) is an AI-generated formalization adapted from the source preprint, translating its definitions, theorems, examples, and proofs into Lean 4 (`v4.36.0`, `module` system) and documenting three verified statement discrepancies with formal counterexamples in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (the modules under `Papers/arxiv_2510_26439/` and this `README.md`) is an AI-generated formalization adapted from the source preprint, translating its definitions, theorems, examples, and proofs into Lean 4 (`v4.36.0`, `module` system) and documenting three verified statement discrepancies with formal counterexamples in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Root umbrella**: [`Papers/arxiv_2510_26439.lean`](Papers/arxiv_2510_26439/) (`Papers.arxiv_2510_26439`).
 - **Scope**: Complete formalization of every compiled definition, lemma, proposition, example, theorem, and corollary in `main.tex` (`arXiv:2510.26439v1`), resolving Schweizer and Sklar's Problem 7.9.6 (Problem 2.14 in `main.tex`) via the exact necessity-and-sufficiency characterizations in Theorem 3.1 and Corollary 3.6.
 - **Reusable foundations**: Built directly over `Mathlib`, `PaperLib.Order.Lattice.TriangularNormDuality`, and the ten probabilistic-metric leaf modules under `PaperLib.Probability.ProbabilisticMetric` (`TNorm`, `TConormDuality`, `IdempotentBlock`, `Archimedean`, `LingMostertShields`, `DistanceDistribution`, `CanonicalDistributions`, `SibleyMetric`, `TriangleFunction`, and `TriangleConvolution`).
 - **Formalization notes**: Three statement discrepancies in `arXiv:2510.26439v1` are verified with compiling Lean 4 counterexamples and sharp amended statements in `## Formalization Notes`.
@@ -96,7 +95,6 @@ Each statement discrepancy listed below is backed by a compiling Lean 4 countere
 | [`Necessity.lean`](Papers/arxiv_2510_26439/Necessity.lean) | Section 3 necessity direction: `(LCS)` for $L$, unit-step and interior-constant monoid identities, continuity and t-conorm axioms for $L$, t-norm axioms for $T$, weak left-continuity of $T$, and left-continuity of $T$ when $L$ has an interior idempotent |
 | [`Sufficiency.lean`](Papers/arxiv_2510_26439/Sufficiency.lean) | Section 3 sufficiency direction: strict-level attainment Lemma 3.4, closure and associativity of $\tau_{T,L}$ for continuous Archimedean $L$ and weakly left-continuous $T$, combined amended Proposition 3.5 with `(LCS)`, and Note 3 counterexample |
 | [`MainTheorem.lean`](Papers/arxiv_2510_26439/MainTheorem.lean) | Theorem 3.1, bundled `tauTriangleFunOfConditions`, monoid embeddings $p \mapsto V_p$ and $r \mapsto \varepsilon_r$, Corollary 3.6 (continuity and uniform continuity on $(\Delta^+, d_L)$), and regime-separation witnesses |
-| [`../arxiv_2510_26439.lean`](Papers/arxiv_2510_26439/) | Pure-import umbrella re-exporting all five modules |
 
 ## Source-to-Lean Correspondence
 

@@ -22,8 +22,7 @@ import TauCeti.Analysis.ODE.Gronwall.Interior
 
 Global well-posedness and `C^∞`-diffeomorphism properties of the rescaled and forward OU
 Probability Flow ODEs for any probability measure `pData` on `EuclideanSpace ℝ (Fin d)` without
-moment assumptions (`main.tex`, Eqs. `\eqref{eq:fode}` and
-`\eqref{rescaled_back_ode}`, Lemma A.5).
+moment assumptions (`main.tex`, Eqs. (3) and (14), Lemma A.5).
 -/
 
 public section

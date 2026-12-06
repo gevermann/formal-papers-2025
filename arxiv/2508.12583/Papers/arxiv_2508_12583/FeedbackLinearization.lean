@@ -41,9 +41,10 @@ Linearization for Replicator Dynamics: A Control Framework for Evolutionary Game
   `Papers.arxiv_2508_12583.closedLoopTraj₁_pos`,
   `Papers.arxiv_2508_12583.closedLoopTraj₂_pos`,
   `Papers.arxiv_2508_12583.closedLoopTraj₁_mem_simplexSet`,
-  `Papers.arxiv_2508_12583.closedLoopTraj₂_mem_simplexSet`: explicit closed-form exponential
-  trajectories of the linearized ODEs, uniqueness, positivity, and simplex invariance under uniform
-  nonnegative gains.
+  `Papers.arxiv_2508_12583.closedLoopTraj₂_mem_simplexSet`,
+  `Papers.arxiv_2508_12583.exists_nonuniform_closedLoopTraj₁_not_mem_simplexSet`: explicit
+  closed-form exponential trajectories of the linearized ODEs, uniqueness, positivity, simplex
+  invariance under uniform nonnegative gains, and a non-uniform gain witness leaving the simplex.
 - `Papers.arxiv_2508_12583.klLyapunovLieDerivClosedLoop` (with
   `klLyapunovLieDerivClosedLoop_def`),
   `Papers.arxiv_2508_12583.hasDerivAt_klLyapunov_closedLoop`,
@@ -76,8 +77,11 @@ Linearization for Replicator Dynamics: A Control Framework for Evolutionary Game
 
 ## Formalization Notes
 
-None in this module; see `Papers/arxiv_2508_12583/Defs.lean` and `README.md#formalization-notes`
-for the missing parentheses in Equations (12)–(14).
+`closedLoopTraj₁_mem_simplexSet` and `closedLoopTraj₂_mem_simplexSet` require uniform gains
+(`k i = α`, `c j = β`), since distinct positive gains generally leave the simplex hyperplane
+(`exists_nonuniform_closedLoopTraj₁_not_mem_simplexSet`), while positivity and quadratic exponential
+convergence hold for arbitrary positive gains. See `Papers/arxiv_2508_12583/Defs.lean` and
+`README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2508_12583
@@ -142,7 +146,8 @@ variable {ι₁ ι₂ : Type*}
 
 /-- Closed-form exponential trajectory `x_i(t) = x_i^* + (x_{0,i} - x_i^*) e^{-k_i t}` solving the
 linearized closed-loop dynamics for player 1 (Eq. (15)). -/
-@[expose] noncomputable def closedLoopTraj₁ (xStar k x₀ : ι₁ → ℝ) (t : ℝ) (i : ι₁) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def closedLoopTraj₁ (xStar k x₀ : ι₁ → ℝ) (t : ℝ) (i : ι₁) : ℝ :=
   xStar i + (x₀ i - xStar i) * Real.exp (-k i * t)
 
 lemma closedLoopTraj₁_def (xStar k x₀ : ι₁ → ℝ) (t : ℝ) :
@@ -155,7 +160,8 @@ theorem closedLoopTraj₁_apply (xStar k x₀ : ι₁ → ℝ) (t : ℝ) (i : ι
 
 /-- Closed-form exponential trajectory `y_j(t) = y_j^* + (y_{0,j} - y_j^*) e^{-c_j t}` solving the
 linearized closed-loop dynamics for player 2 (Eq. (15)). -/
-@[expose] noncomputable def closedLoopTraj₂ (yStar c y₀ : ι₂ → ℝ) (t : ℝ) (j : ι₂) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def closedLoopTraj₂ (yStar c y₀ : ι₂ → ℝ) (t : ℝ) (j : ι₂) : ℝ :=
   yStar j + (y₀ j - yStar j) * Real.exp (-c j * t)
 
 lemma closedLoopTraj₂_def (yStar c y₀ : ι₂ → ℝ) (t : ℝ) :
@@ -338,6 +344,34 @@ theorem closedLoopTraj₂_mem_simplexSet [Fintype ι₂] {yStar c y₀ : ι₂ �
       Finset.sum_sub_distrib, hyStar.2, hy₀.2]
     ring
 
+/-- Explicit `Fin 2` interior simplex witness showing that non-uniform positive feedback gains
+can drive `closedLoopTraj₁` strictly outside `GameTheory.simplexSet (Fin 2)` for `t > 0`
+(explaining why `closedLoopTraj₁_mem_simplexSet` requires uniform gains). -/
+theorem exists_nonuniform_closedLoopTraj₁_not_mem_simplexSet :
+    ∃ (xStar k x₀ : Fin 2 → ℝ) (t : ℝ),
+      xStar ∈ GameTheory.simplexSet (Fin 2) ∧
+      x₀ ∈ GameTheory.simplexSet (Fin 2) ∧
+      (∀ i, 0 < xStar i) ∧ (∀ i, 0 < x₀ i) ∧ (∀ i, 0 < k i) ∧ 0 < t ∧
+      closedLoopTraj₁ xStar k x₀ t ∉ GameTheory.simplexSet (Fin 2) := by
+  refine ⟨![1 / 2, 1 / 2], ![1, 2], ![1 / 4, 3 / 4], 1, ?_, ?_, ?_, ?_, ?_, one_pos, ?_⟩
+  · rw [GameTheory.mem_simplexSet_iff]
+    refine ⟨fun i ↦ ?_, ?_⟩
+    · fin_cases i <;> norm_num
+    · simp [Fin.sum_univ_two]; norm_num
+  · rw [GameTheory.mem_simplexSet_iff]
+    refine ⟨fun i ↦ ?_, ?_⟩
+    · fin_cases i <;> norm_num
+    · simp [Fin.sum_univ_two]; norm_num
+  · intro i; fin_cases i <;> norm_num
+  · intro i; fin_cases i <;> norm_num
+  · intro i; fin_cases i <;> norm_num
+  · intro hmem
+    have hsum := (GameTheory.mem_simplexSet_iff.mp hmem).2
+    simp only [Fin.sum_univ_two, closedLoopTraj₁_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, mul_one] at hsum
+    have hexp : Real.exp (-2) < Real.exp (-1) := Real.exp_lt_exp.mpr (by norm_num)
+    linarith
+
 end ClosedLoopTrajectory
 
 /-! ### 3. KL Lie Derivative Along Closed-Loop Dynamics and Non-Uniform Gain Limitation -/
@@ -349,7 +383,8 @@ variable {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
 /-- Formal Lie derivative of `klLyapunov` along the closed-loop linearized dynamics (Section 6,
 first attempt in Proof 2):
 `∑_i x_i^* k_i (1 - x_i^* / x_i) + ∑_j y_j^* c_j (1 - y_j^* / y_j)`. -/
-@[expose] noncomputable def klLyapunovLieDerivClosedLoop (xStar : ι₁ → ℝ) (yStar : ι₂ → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def klLyapunovLieDerivClosedLoop (xStar : ι₁ → ℝ) (yStar : ι₂ → ℝ)
     (k : ι₁ → ℝ) (c : ι₂ → ℝ) (x : ι₁ → ℝ) (y : ι₂ → ℝ) : ℝ :=
   (∑ i : ι₁, xStar i * k i * (1 - xStar i / x i)) +
     (∑ j : ι₂, yStar j * c j * (1 - yStar j / y j))

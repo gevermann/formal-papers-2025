@@ -20,7 +20,7 @@ examples in Section 6 (*Computation of Homology Group of Simplicial Complex*,
 
 ## Main declarations
 
-- **Subcomplex carrying (`\label{d:Chain carried by Subcomplex}` & Example)**:
+- **Subcomplex carrying (Definition 6.1, *Chain carried by Subcomplex*, & Example 6.4)**:
   - `Papers.arxiv_2511_03326.carriedBy_iff_vanishing_outside`,
     `Papers.arxiv_2511_03326.twoEdgeCombo`,
     `Papers.arxiv_2511_03326.twoEdgeCombo_def`,
@@ -28,7 +28,7 @@ examples in Section 6 (*Computation of Homology Group of Simplicial Complex*,
     `Papers.arxiv_2511_03326.twoEdgeCombo_isCarriedBy_twoEdgeSubcomplex`,
     `Papers.arxiv_2511_03326.twoEdgeCombo_mem_includeSubcomplex_range`,
     `Papers.arxiv_2511_03326.triangleCycle1_not_isCarriedBy_twoEdgeSubcomplex`.
-- **Homologous chains (`\label{d:Homologous Chains}`, Remark, and triangle examples)**:
+- **Homologous chains (Definition 6.2, Remark 6.3, and triangle examples)**:
   - `Papers.arxiv_2511_03326.homologous_iff_boundary_sub`,
     `Papers.arxiv_2511_03326.homologousToZero_iff_boundary`,
     `Papers.arxiv_2511_03326.homologous_iff_homologyClass_eq`,
@@ -48,22 +48,22 @@ examples in Section 6 (*Computation of Homology Group of Simplicial Complex*,
 ## Source correspondence
 
 - `5HomologyGroups.tex` (lines 1767–1830):
-  - `\label{d:Chain carried by Subcomplex}` (lines 1767–1769):
+  - Definition 6.1 (*Chain carried by Subcomplex*, lines 1767–1769):
     `carriedBy_iff_vanishing_outside`.
-  - Unlabelled Example (lines 1771–1786):
+  - Example 6.4 (lines 1771–1786):
     `twoEdgeCombo`, `twoEdgeCombo_eval_e20`, `twoEdgeCombo_isCarriedBy_twoEdgeSubcomplex`,
     `twoEdgeCombo_mem_includeSubcomplex_range`, `triangleCycle1_not_isCarriedBy_twoEdgeSubcomplex`.
-  - `\label{d:Homologous Chains}` & Remark (lines 1788–1796):
+  - Definition 6.2 (*Homologous Chains*) & Remark 6.3 (lines 1788–1796):
     `homologous_iff_boundary_sub`, `homologousToZero_iff_boundary`,
     `homologous_iff_homologyClass_eq`.
-  - Unlabelled Example (lines 1798–1808) & `\label{eg:Chain Homologous to Zero}`
-    (lines 1822–1830):
+  - Example 6.5 (lines 1798–1808) & Example 6.7 (*Chain Homologous to Zero*,
+    lines 1822–1830):
     `filledTriangleCycleChain`, `filledTriangleCycleChain_eq_boundary`,
     `filledTriangleCycleChain_isHomologous_zero`,
     `filledTriangleCycleChain_isHomologousToZero`,
     `filledTriangleCycleChain_homologyClass_eq_zero`,
     `triangleCycle1_not_isHomologousToZero`.
-  - `\label{eg:Non-zero Homologous 1-Chains}` (lines 1810–1820):
+  - Example 6.6 (*Non-zero Homologous 1-Chains*, lines 1810–1820):
     `filledTrianglePathChain`, `filledTrianglePathChain_ne_zero`,
     `filledTriangleEdge02_ne_zero`, `filledTrianglePathChain_isHomologous_edge02`.
 
@@ -72,7 +72,7 @@ examples in Section 6 (*Computation of Homology Group of Simplicial Complex*,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_03326
 
@@ -122,12 +122,13 @@ theorem carriedBy_iff_vanishing_outside {ι : Type u} {L K : AbstractSimplicialC
 
 /-- The `1`-chain `2[0, 1] + 3[1, 2]` on `triangleBoundaryComplex`, assigning coefficient `0` to
 the third edge `[2, 0]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoEdgeCombo : triangleBoundaryComplex.OrientedChain 1 :=
   2 • elementaryChain triBdryE01 + 3 • elementaryChain triBdryE12
 
 /-- Definitional formula for `twoEdgeCombo`. -/
 theorem twoEdgeCombo_def :
-    twoEdgeCombo = 2 • elementaryChain triBdryE01 + 3 • elementaryChain triBdryE12 := rfl
+    twoEdgeCombo = 2 • elementaryChain triBdryE01 + 3 • elementaryChain triBdryE12 := by rfl
 
 /-- `twoEdgeCombo` evaluates to `0` on `triBdryE20 = [2, 0]`. -/
 theorem twoEdgeCombo_eval_e20 : twoEdgeCombo triBdryE20 = 0 := by
@@ -209,6 +210,7 @@ theorem homologous_iff_homologyClass_eq {ι : Type u} {K : AbstractSimplicialCom
   (orientedHomologyClass_eq_iff_isHomologous z₁ z₂).symm
 
 /-- The boundary `1`-chain `c = [1, 2] - [0, 2] + [0, 1]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def filledTriangleCycleChain : filledTriangleComplex.OrientedChain 1 :=
   elementaryChain filledTriE12 - elementaryChain filledTriE02 + elementaryChain filledTriE01
 
@@ -216,7 +218,7 @@ noncomputable def filledTriangleCycleChain : filledTriangleComplex.OrientedChain
 theorem filledTriangleCycleChain_def :
     filledTriangleCycleChain =
       elementaryChain filledTriE12 - elementaryChain filledTriE02 +
-        elementaryChain filledTriE01 := rfl
+        elementaryChain filledTriE01 := by rfl
 
 /-- `filledTriangleCycleChain` equals `∂₂([0, 1, 2])` in `filledTriangleComplex`. -/
 theorem filledTriangleCycleChain_eq_boundary :
@@ -274,12 +276,13 @@ theorem triangleCycle1_not_isHomologousToZero :
   exact hnot
 
 /-- The open two-edge `1`-chain `[1, 2] + [0, 1]` on `filledTriangleComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def filledTrianglePathChain : filledTriangleComplex.OrientedChain 1 :=
   elementaryChain filledTriE12 + elementaryChain filledTriE01
 
 /-- Definitional formula for `filledTrianglePathChain`. -/
 theorem filledTrianglePathChain_def :
-    filledTrianglePathChain = elementaryChain filledTriE12 + elementaryChain filledTriE01 := rfl
+    filledTrianglePathChain = elementaryChain filledTriE12 + elementaryChain filledTriE01 := by rfl
 
 /-- `filledTrianglePathChain` is nonzero. -/
 theorem filledTrianglePathChain_ne_zero : filledTrianglePathChain ≠ 0 := by

@@ -18,7 +18,7 @@ All definitions, intermediate lemmas (Appendix A, Lemmas A.1–A.19), main KL-co
 
 ## Module Map
 
-Root export: [`Papers/arxiv_2508_16306.lean`](Papers/arxiv_2508_16306/)
+Modules: [`Papers/arxiv_2508_16306/`](Papers/arxiv_2508_16306/)
 
 | Module | Contents & Source Correspondence |
 |---|---|
@@ -61,27 +61,33 @@ Root export: [`Papers/arxiv_2508_16306.lean`](Papers/arxiv_2508_16306/)
 
 During formalization of `arXiv:2508.16306v1` (`main.tex`), the following minor discrepancies were identified and resolved without affecting the paper's main asymptotic complexity guarantees:
 
-1. **Theorem 3.1 (, `main.tex:206-216`, `arXiv:2508.16306v1`) — `d = 1` boundary case**:
+1. **Algorithm 1 (`main.tex:143-160`, `arXiv:2508.16306v1`) — reverse-loop indexing**:
+   - The pseudocode in Algorithm 1 initializes $\hat{p}'_{t_K} = \mathcal{N}(0, I_d)$ (`main.tex:147`) and writes the reverse loop over $k = K, K - 1, \ldots, 1$ (`main.tex:149`), which at $k = 1$ would reference $h_0 = t_0 - t_{-1}$ and produce $\hat{x}'_0$.
+   - However, the paper's problem setup (`main.tex:140`), output and joint-density lines (`main.tex:156, 158`), Figure 1 (`main.tex:190`), and KL chain-rule proof (`main.tex:239-242, 1136-1143`) all specify the grid $0 < \delta = t_0 < t_1 < \cdots < t_K < t_{K+1} = T$, initialize at $\hat{p}_{t_{K+1}} = \mathcal{N}(0, I_d)$, iterate $k = K + 1, K, \ldots, 2$, and output $\hat{x}'_1$ at $t_1$ with joint law on $(\hat{x}'_1, \ldots, \hat{x}'_{K+1})$.
+   - `Papers.arxiv_2508_16306.algMarginal` (`Defs.lean`) implements this consistent $k = K + 1, \ldots, 2$ recursion from $t_{K+1}$ down to $t_1$.
+
+2. **Theorem 3.1 (`main.tex:206-216`, `arXiv:2508.16306v1`) — `d = 1` boundary case and grid guards**:
    - The source statement assumes `K > d (log(1/δ) + T)` and asserts existence of a step-size schedule `h_k = c min(1, t_k)` with `c < (log(1/δ) + T) / K` satisfying $\mathrm{KL}(p_{t_1} \Vert \hat{p}_{t_1}) \lesssim (d + m_2) e^{-T} + d^2 c^3 K + T \varepsilon_{\mathrm{score}}^2$.
    - When `d = 1`, `K > 1 · (log(1/δ) + T)` only implies `c < 1` rather than `c < 1/2`. In the exponential step-size regime `t_{k-1} = (1 - c) t_k`, letting `c = 1 - η → 1⁻` forces `h_{k-1} = O(η)` while `h'_k = h_k + h_{k-1} = Ω(1)`, causing the score-error weight `(e^{-2 h_{k-1}} / (1 - e^{-2 h_{k-1}})) (e^{h'_k} - 1)^2` to diverge as `Ω(1 / η)`.
    - **Formal counterexample & disproof**: `Papers.arxiv_2508_16306.exists_counterexample_main_theorem_dim_one` and `Papers.arxiv_2508_16306.not_main_theorem_non_smooth_dim_one` (`TheoremCounterexample.lean`, proved under standard Lean axioms) exhibit, for every `C : ℝ` and `εScore > 0`, explicit `δ ∈ (0, 1)`, `T ≥ 1`, `K : ℕ`, `c ∈ (0, 1)` with `K > 1 · (log(1/δ) + T)`, `pData = Measure.dirac 0` (`m₂ = 0`), and a score estimator `sHat` satisfying `ScoreEstimationBound`, whose KL error strictly exceeds `C * ((1 + 0) e^{-T} + 1^2 c^3 K + T εScore^2)`.
-   - **Repair**: The literal Theorem 3.1 holds verbatim for all `d ≥ 2` (`Papers.arxiv_2508_16306.main_theorem_non_smooth`), where `K > d (log(1/δ) + T)` implies `c < 1 / d ≤ 1 / 2`. For all `d ≥ 1`, strengthening the step-count hypothesis to `max 2 d * (log(1/δ) + T) < K` (or fixing `c ∈ (0, 1/2)` with `d (log(1/δ) + T) ≤ K`) yields the full bound (`Papers.arxiv_2508_16306.exists_stepSchedule_klDiv_le` and `Papers.arxiv_2508_16306.klDiv_ouMarginal_algMarginal_le_of_stepSchedule`). (The early-stopping relation `δ = (1 - c)^M` at `main.tex:1110` also implicitly assumes `0 < δ ≤ 1`.)
+   - **Repair & boundary conditions**: The literal Theorem 3.1 holds verbatim for all `d ≥ 2` (`Papers.arxiv_2508_16306.main_theorem_non_smooth`), where `K > d (log(1/δ) + T)` implies `c < 1 / d ≤ 1 / 2`. For all `d ≥ 1`, strengthening the step-count hypothesis to `max 2 d * (log(1/δ) + T) < K` (or fixing `c ∈ (0, 1/2)` with `d (log(1/δ) + T) ≤ K`) yields the full bound (`Papers.arxiv_2508_16306.exists_stepSchedule_klDiv_le` and `Papers.arxiv_2508_16306.klDiv_ouMarginal_algMarginal_le_of_stepSchedule`). The formal statements also make explicit the boundary conditions `δ < T` (forced by `0 < δ = t_0 < ... < t_{K+1} = T` at `main.tex:209`) and `0 < δ ≤ 1` (implicitly assumed by `δ = (1 - c)^M` at `main.tex:1110`).
 
-2. **Lemma A.15 (, `main.tex:841-872`, `arXiv:2508.16306v1`) — `C_d` at `d = 1`**:
-   - The constant `C_d = (1 + 1 / log d)^{2 log d + 4}` (`main.tex:847`) arises from taking `l = log d` in Young's inequality and has `log d = 0` at `d = 1`.
-   - For `d ≥ 2`, the literal Lemma A.15 inequality is proved verbatim in `Papers.arxiv_2508_16306.integral_scalarLaplacian_rescaledDensity_mul_jacobian_sq_le` (`SpatialChiSquared.lean`). At `d = 1`, taking `l = 1` gives `integral_scalarLaplacian_rescaledDensity_mul_jacobian_sq_le_one`, and both cases are unified for all `1 ≤ d` in `integral_scalarLaplacian_rescaledDensity_mul_jacobian_sq_le_unified` via `laplacianConstant d` (uniformly bounded by `e^{18}` in `ScheduleCalculus.laplacianConstant_le_exp_eighteen`).
+3. **Lemma A.15 (`main.tex:841-872`, `arXiv:2508.16306v1`) — `C_d` at `d = 1`**:
+   - The constant $C_d = \frac{(1 + 2 (\log d) / d + 6 / d)^{\log d + 3}}{1 + \log d}$ (`main.tex:847`) arises from taking $l = 1 + \log d$ and $m = 1 + 1 / \log d$ in Young's inequality (`main.tex:868`), where $1 / \log d$ is singular at $d = 1$.
+   - For `d ≥ 2`, the literal Lemma A.15 inequality is proved verbatim in `Papers.arxiv_2508_16306.integral_scalarLaplacian_rescaledDensity_mul_jacobian_sq_le` (`SpatialChiSquared.lean`). At `d = 1`, taking `l = m = 2` gives `integral_scalarLaplacian_rescaledDensity_mul_jacobian_sq_le_one`, and both cases are unified for all `1 ≤ d` in `integral_scalarLaplacian_rescaledDensity_mul_jacobian_sq_le_unified` via `laplacianConstant d` (uniformly bounded by `e^{18}` in `ScheduleCalculus.laplacianConstant_le_exp_eighteen`).
 
-3. **Lemma A.16 (, `main.tex:878-931`, `arXiv:2508.16306v1`) — proof-step adjustment**:
+4. **Lemma A.16 (`main.tex:878-931`, `arXiv:2508_16306v1`) — proof-step adjustment**:
    - The stated inequality of Lemma A.16 holds verbatim for all `d ≥ 2` (and for all `1 ≤ d` with `laplacianConstant d` as above), while the proof sketch at `main.tex:912, 928` has a minor algebraic slip in expanding `-2 ‖a‖² - 6 ⟪a, b⟫ - 4 ‖b‖²` and drops `C_d` on line 928.
    - `Papers.arxiv_2508_16306.integral_norm_vecLaplacian_rescaledScore_sq_le` (`ScoreLaplacianBounds.lean`, using `ScoreLaplacianTrace.lean`) proves the literal Lemma A.16 inequality verbatim with the exact `6 / 13` fourth-moment coefficient and `(8 C_d d²) / (13 (e^{2t}-1)³)` spatial term via integration by parts (`integral_vecLaplacian_inner_jacobian_mul_score`) and the posterior covariance trace bound on `tr((∇ s_r)³)` (`trace_rescaledScoreJacobian_cube_le`); Lemma A.17 (`integral_norm_rescaledScoreMaterialDeriv_sq_le` and `integral_norm_rescaledScoreMaterialDeriv_sq_le_sharp`) likewise holds verbatim.
 
-4. **Lemma A.18 (, `main.tex:960-993`, `arXiv:2508.16306v1`) — proof-step adjustment for `e^{h'_k}`**:
+5. **Lemma A.18 (`main.tex:960-993`, `arXiv:2508.16306v1`) — proof-step adjustment for `e^{h'_k}`**:
    - In the proof of Lemma A.18 (`main.tex:974`), the factor `e^{-2 t_{k-2}} e^{2 t}` on `[t_{k-2}, t_k]` is bounded by `e^{h'_k}` (`h'_k = t_k - t_{k-2}`), whereas `t - t_{k-2} ≤ h'_k` directly gives `e^{2(t - t_{k-2})} ≤ e^{2 h'_k}`.
    - Integrating by parts directly before bounding the boundary terms shows that the literal statement of Lemma A.18 with exact `e^{h'_k}` and `e^{h'_k} - 1` factors still holds verbatim (`Papers.arxiv_2508_16306.rescaled_discretization_error_bound`, `SpatialBounds.lean`), alongside the companion `e^{2 h'_k}` bound (`rescaled_discretization_error_bound_exp_two`) used in `DiscretizationAggregation.sum_step_discretization_le`.
 
-5. **Corollary 3.2 (, `main.tex:224-227`, `arXiv:2508.16306v1`) — `e^{-2T}` initialization rate and `K` scaling**:
-   - Substituting `T = log((d + m_2) / ε_score)` (`main.tex:225`) into `(d + m_2) e^{-T}` gives `ε_score` rather than `ε_score²`; achieving `Õ(ε_score²)` uses the sharper forward-OU bound `(d + m_2) e^{-2T}` (proved under Assumption 2.2 in `toReal_klDiv_ouMarginal_stdGaussian_le_exp_neg_two_mul`, `KLDecomposition.lean`). In addition, `main.tex:226` omits the `(log(1/δ) + T)^{3/2}` factor written explicitly at `main.tex:338`.
-   - `Papers.arxiv_2508_16306.klDiv_ouMarginal_algMarginal_le_of_stepSchedule` preserves the `e^{-2T}` initialization term, and `Papers.arxiv_2508_16306.corollary_iteration_complexity` / `exists_iteration_complexity_klDiv_le` (`MainTheorem.lean`) prove `KL(p_{t_1} ‖ p̂_{t_1}) ≤ C log((d + m_2) / ε_score) ε_score²` at `T = log((d + m_2) / ε_score)` and `K = Θ(d (log(1/δ) + T)^{3/2} / ε_score)`.
+6. **Corollary 3.2 (`main.tex:224-227`, `arXiv:2508.16306v1`) — `e^{-2T}` initialization rate, `K` scaling, and boundary guards**:
+   - Substituting `T = log((d + m_2) / ε_score)` (`main.tex:225`) into `(d + m_2) e^{-T}` gives `ε_score` rather than `ε_score²`; achieving `Õ(ε_score²)` uses the sharper forward-OU bound `(d + m_2) e^{-2T}` (proved under Assumption 2.2 in `toReal_klDiv_ouMarginal_stdGaussian_le_exp_neg_two_mul`, `KLDecomposition.lean`).
+   - In addition, `main.tex:226` writes $K = \Theta(d (\log(1/\delta))^{3/2} / \varepsilon_{\mathrm{score}})$ (omitting $+ T$) and `main.tex:338` writes $K = \Theta(d \log^{3/2}(T/\delta) / \varepsilon)$ alongside $c \lesssim (\log(1/\delta) + T)/K$, whereas bounding $d^2 c^3 K \le \varepsilon_{\mathrm{score}}^2$ with $c \le (\log(1/\delta) + T)/K$ requires $K \ge d (\log(1/\delta) + T)^{3/2} / \varepsilon_{\mathrm{score}}$.
+   - `Papers.arxiv_2508_16306.klDiv_ouMarginal_algMarginal_le_of_stepSchedule` preserves the `e^{-2T}` initialization term, and `Papers.arxiv_2508_16306.corollary_iteration_complexity` / `exists_iteration_complexity_klDiv_le` (`MainTheorem.lean`) prove `KL(p_{t_1} ‖ p̂_{t_1}) ≤ C log((d + m_2) / ε_score) ε_score²` at `T = log((d + m_2) / ε_score)` and `K = Θ(d (log(1/δ) + T)^{3/2} / ε_score)`, making explicit the natural regime guards `e * ε_score ≤ d + m_2` (ensuring `T ≥ 1`), `0 < δ < 1` (ensuring `δ < T` and `δ ≤ 1`), and `2 ≤ d`, `ε_score ≤ 1` in `exists_iteration_complexity_klDiv_le`.
 
 ## Verification
 

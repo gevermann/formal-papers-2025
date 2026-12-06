@@ -19,7 +19,7 @@ public import Mathlib.Probability.Independence.InfinitePi
 /-!
 # Errata: Counterexample to the Unguarded Concentration Inequality
 
-Formalizes the counterexample showing that the concentration inequality `\label{ChernoffBound}`
+Formalizes the counterexample showing that the concentration inequality Lemma 6
 (`Camera-Ready-arXiv-long.tex:1098-1108` in `arXiv:2510.15473v1`) fails as stated for
 `0 < δ < κ` because the hypothesis `κ ≤ δ` is omitted.
 

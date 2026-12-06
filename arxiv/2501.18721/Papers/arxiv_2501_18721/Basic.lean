@@ -53,14 +53,13 @@ line heat equation predicates from Section 1 of Ekaterina A. Ladykova and Olga S
 
 ## Source correspondence
 
-- **Terminal CEV option PDE and call payoff** (`\eqref{Main}`, `\eqref{MainD}`, `\eqref{call}`,
-  `\eqref{BC_opt}`, `main.tex` lines 93--100, 129--131):
+- **Terminal CEV option PDE and call payoff** (Eqs. (1)--(4), `main.tex` lines 93--100,
+  129--131):
   `Papers.arxiv_2501_18721.cevTerminalOp`, `Papers.arxiv_2501_18721.IsCEVTerminalSol`,
   `Papers.arxiv_2501_18721.callPayoff`,
   `Papers.arxiv_2501_18721.HasOptionBoundaryLimits`,
   `Papers.arxiv_2501_18721.HasOptionBoundaryLimitsIoi`.
-- **Zero-rate forward CEV Cauchy problem** (`\eqref{Main1}`, `\eqref{MainD1}`,
-  `main.tex` lines 145--150):
+- **Zero-rate forward CEV Cauchy problem** (Eqs. (5)--(6), `main.tex` lines 145--150):
   `Papers.arxiv_2501_18721.cevOp`, `Papers.arxiv_2501_18721.SolvesCEVPDEOn`,
   `Papers.arxiv_2501_18721.IsCEVCauchySol`, `Papers.arxiv_2501_18721.IsCEVClosedCauchySol`,
   `Papers.arxiv_2501_18721.timeReverse`,

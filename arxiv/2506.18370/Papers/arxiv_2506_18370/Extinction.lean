@@ -23,8 +23,7 @@ import TauCeti.RingTheory.PowerSeries.OpenDisc.Eval
 /-!
 # Extinction Probability, Analyticity, Asymptotics, and Phase Transition at the Apex
 
-This module formalizes Section 6.3 (`\label{subsec: extinction_tree}`,
-`main.tex:719-934`) of `arXiv:2506.18370` (Víctor J. Maciá,
+This module formalizes Section 6.3 (`main.tex:731-948`) of `arXiv:2506.18370v7` (Víctor J. Maciá,
 *"Galton-Watson processes, simple varieties of trees and Khinchin families"*):
 
 1. **Extinction probability and Theorem 1 (`main.tex:734-765`)**: `extinctionProb`, identification

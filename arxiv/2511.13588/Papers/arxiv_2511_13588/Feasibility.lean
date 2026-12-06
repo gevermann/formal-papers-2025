@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Agustin Castellano, Shijie Pan, Enrique
-   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v1),
+   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v2),
    https://arxiv.org/abs/2511.13588. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,46 +20,46 @@ import Mathlib.Tactic.Linarith
 # Nonparametric Policy, Local Feasibility Radii, and Recursive Feasibility
 
 Formalizes Section 4 (through Proposition 3) and Appendices A.1 and B.1 of
-*Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v1`).
+*Data-driven Acceleration of MPC with Guarantees* (`arXiv:2511.13588v2`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.13588».IsDatasetConsistent`: offline conservative dataset specification
+- `Papers.arxiv_2511_13588.IsDatasetConsistent`: offline conservative dataset specification
   (`eq:dataset`).
-- `Papers.«arxiv-2511.13588».nonparamIndex`,
-  `Papers.«arxiv-2511.13588».nonparamPolicy`: regularized nonparametric lookup policy (`def:npp`).
-- `Papers.«arxiv-2511.13588».nearestNeighborIndex`,
-  `Papers.«arxiv-2511.13588».nearestNeighborPolicy`: pure 1-nearest-neighbor lookup policy.
-- `Papers.«arxiv-2511.13588».IsOneStepFeasible`,
-  `Papers.«arxiv-2511.13588».IsOneStepFeasibleConservative`,
-  `Papers.«arxiv-2511.13588».IsRecursivelyFeasible`: feasibility predicates (`dfn:7`).
-- `Papers.«arxiv-2511.13588».localFeasibilityRadius`,
-  `Papers.«arxiv-2511.13588».eps_div_le_localFeasibilityRadius`,
-  `Papers.«arxiv-2511.13588».oneStepFeasible_of_mem_closedBall_localFeasibilityRadius`:
+- `Papers.arxiv_2511_13588.nonparamIndex`,
+  `Papers.arxiv_2511_13588.nonparamPolicy`: regularized nonparametric lookup policy (`def:npp`).
+- `Papers.arxiv_2511_13588.nearestNeighborIndex`,
+  `Papers.arxiv_2511_13588.nearestNeighborPolicy`: pure 1-nearest-neighbor lookup policy.
+- `Papers.arxiv_2511_13588.IsOneStepFeasible`,
+  `Papers.arxiv_2511_13588.IsOneStepFeasibleConservative`,
+  `Papers.arxiv_2511_13588.IsRecursivelyFeasible`: feasibility predicates (`dfn:7`).
+- `Papers.arxiv_2511_13588.localFeasibilityRadius`,
+  `Papers.arxiv_2511_13588.eps_div_le_localFeasibilityRadius`,
+  `Papers.arxiv_2511_13588.oneStepFeasible_of_mem_closedBall_localFeasibilityRadius`:
   local feasibility radius certificate (`prop:local-feasibility`, `eq:feasibility-radius`).
-- `Papers.«arxiv-2511.13588».feasibleSetRadius`,
-  `Papers.«arxiv-2511.13588».oneStepFeasibilityRadiusByState`,
-  `Papers.«arxiv-2511.13588».oneStepFeasibilityRadiusBySucc`:
-  inscribed-ball feasibility radii (`prop:one-step-feasibility`).
-- `Papers.«arxiv-2511.13588».recursivelyFeasible_nearestNeighbor_of_cover`,
-  `Papers.«arxiv-2511.13588».recursivelyFeasible_nonparamPolicy_of_cover`,
-  `Papers.«arxiv-2511.13588».recursivelyFeasible_nonparamPolicy_of_selected`:
+- `Papers.arxiv_2511_13588.feasibleSetRadius`,
+  `Papers.arxiv_2511_13588.oneStepFeasibilityRadiusByState`,
+  `Papers.arxiv_2511_13588.oneStepFeasibilityRadiusBySucc`:
+  inscribed-ball feasibility radii (Appendix B.1, `proof:one-step-feasibility`).
+- `Papers.arxiv_2511_13588.recursivelyFeasible_nearestNeighbor_of_cover`,
+  `Papers.arxiv_2511_13588.recursivelyFeasible_nonparamPolicy_of_cover`,
+  `Papers.arxiv_2511_13588.recursivelyFeasible_nonparamPolicy_of_selected`:
   repaired recursive feasibility theorems (`prop:recursive-feasibility`).
 
 ## Source correspondence
 
-- `\label{eq:dataset}` (`main.tex:231`): `IsDatasetConsistent`.
-- `\label{def:npp}` (`main.tex:236-240`): `nonparamIndex`, `nonparamPolicy`.
-- `\label{dfn:7}` (`main.tex:260-263`): `IsOneStepFeasible`, `IsOneStepFeasibleConservative`,
+- Eq. (5) (`eq:dataset`, `main.tex:279-281`): `IsDatasetConsistent`.
+- Definition 1 (`def:npp`, `main.tex:285-289`): `nonparamIndex`, `nonparamPolicy`.
+- Definition 2 (`dfn:7`, `main.tex:306-309`): `IsOneStepFeasible`, `IsOneStepFeasibleConservative`,
   `IsRecursivelyFeasible`.
-- `\label{prop:local-feasibility}`, `\label{eq:feasibility-radius}` (`main.tex:265-271`):
+- Proposition 2 & Eq. (6) (`prop:local-feasibility`, `eq:feasibility-radius`, `main.tex:311-317`):
   `localFeasibilityRadius`, `eps_div_le_localFeasibilityRadius`,
   `oneStepFeasible_of_mem_closedBall_localFeasibilityRadius`.
-- `\label{prop:recursive-feasibility}` (`main.tex:273-280`):
+- Proposition 3 (`prop:recursive-feasibility`, `main.tex:319-326`):
   `recursivelyFeasible_nearestNeighbor_of_cover`,
   `recursivelyFeasible_nonparamPolicy_of_cover`,
   `recursivelyFeasible_nonparamPolicy_of_selected`.
-- `\label{prop:one-step-feasibility}` (`main.tex:715-732`, `main.tex:761-790`):
+- Appendix B.1 (`proof:one-step-feasibility`, `main.tex:789-837`):
   `feasibleSetRadius`, `oneStepFeasibilityRadiusByState`, `oneStepFeasibilityRadiusBySucc`,
   `oneStepFeasible_of_mem_closedBall_radiusByState`,
   `oneStepFeasible_of_mem_closedBall_radiusBySucc`,
@@ -67,10 +67,10 @@ Formalizes Section 4 (through Proposition 3) and Appendices A.1 and B.1 of
 
 ## Formalization notes
 
-Proposition 3 (`main.tex:273-280`) as stated does not hold for the regularized policy
+Proposition 3 (`main.tex:319-326`) as stated does not hold for the regularized policy
 `nonparamPolicy` without tightening the covering radius by `(lam - L_J) / (lam + L_J)` (or
 verifying selection inside each cell); the unnumbered one-step feasibility list in Appendix B.1
-(`main.tex:721-732`) omits `∩ X` in the statement though its proof (`main.tex:768`) assumes
+(`main.tex:797-806`) omits `∩ X` in the statement though its proof (`main.tex:815`) assumes
 `x₀ ∈ X`. See `README.md#formalization-notes` and `SelectionCoverErratum.lean`.
 -/
 
@@ -86,9 +86,10 @@ section DatasetAndPolicy
 
 variable {E U : Type*}
 
-/-- Offline conservative dataset consistency (`eq:dataset`, `main.tex:231`):
+/-- Offline conservative dataset consistency (`eq:dataset`, `main.tex:280`):
 each entry `(xD i, uD i, jD i)` satisfies `xD i ∈ X`, `uD i ∈ U_set`, conservative transition
 `f (xD i) (uD i) ∈ erodedSet X ε`, `jD i = J_ε (xD i)`, and the conservative Bellman equation. -/
+@[nolint defsWithUnderscore]
 def IsDatasetConsistent [SeminormedAddCommGroup E] (f : E → U → E) (c : E → U → ℝ) (γ : ℝ)
     (X : Set E) (U_set : Set U) (ε : ℝ) (J_ε : E → ℝ) {N : ℕ}
     (xD : Fin N → E) (uD : Fin N → U) (jD : Fin N → ℝ) : Prop :=
@@ -106,7 +107,8 @@ lemma isDatasetConsistent_iff [SeminormedAddCommGroup E] {f : E → U → E} {c 
   rfl
 
 /-- Minimizing index $\iota \in \mathrm{argmin}_{i} \{ \mathbf{J}_i + \lambda \|x - x_i\| \}$
-for the nonparametric policy (`def:npp`, `main.tex:238`). -/
+for the nonparametric policy (`def:npp`, `main.tex:287`). -/
+@[nolint defsWithUnderscore]
 def nonparamIndex [SeminormedAddCommGroup E] {N : ℕ} [NeZero N] (xD : Fin N → E) (jD : Fin N → ℝ)
     (lam : ℝ) (x : E) : Fin N :=
   Classical.choose
@@ -122,9 +124,10 @@ theorem nonparamIndex_le [SeminormedAddCommGroup E] {N : ℕ} [NeZero N] (xD : F
       Finset.univ_nonempty)).2
   exact h k (Finset.mem_univ k)
 
-/-- **Nonparametric policy** (`def:npp`, `main.tex:236-240`):
+/-- **Nonparametric policy** (`def:npp`, `main.tex:285-289`):
 $\pi_{\mathcal{D}}(x) = u_\iota$ where
 $\iota = \mathrm{argmin}_i \{\mathbf{J}_i + \lambda \|x - x_i\|\}$. -/
+@[nolint defsWithUnderscore]
 def nonparamPolicy [SeminormedAddCommGroup E] {N : ℕ} [NeZero N] (xD : Fin N → E)
     (uD : Fin N → U) (jD : Fin N → ℝ) (lam : ℝ) (x : E) : U :=
   uD (nonparamIndex xD jD lam x)
@@ -145,6 +148,7 @@ theorem nonparamPolicy_mem [SeminormedAddCommGroup E] {N : ℕ} [NeZero N] {xD :
   exact hu _
 
 /-- Pure 1-nearest-neighbor index minimizing `‖x - xD i‖`. -/
+@[nolint defsWithUnderscore]
 def nearestNeighborIndex [SeminormedAddCommGroup E] {N : ℕ} [NeZero N] (xD : Fin N → E)
     (x : E) : Fin N :=
   nonparamIndex xD 0 1 x
@@ -164,6 +168,7 @@ theorem nearestNeighborIndex_le [SeminormedAddCommGroup E] {N : ℕ} [NeZero N] 
   simpa using h
 
 /-- Pure 1-nearest-neighbor policy returning `uD (nearestNeighborIndex xD x)`. -/
+@[nolint defsWithUnderscore]
 def nearestNeighborPolicy [SeminormedAddCommGroup E] {N : ℕ} [NeZero N] (xD : Fin N → E)
     (uD : Fin N → U) (x : E) : U :=
   uD (nearestNeighborIndex xD x)
@@ -180,8 +185,9 @@ section FeasibilityPredicates
 
 variable {E U : Type*}
 
-/-- **One-step feasibility** (`dfn:7`, `main.tex:260-263`) w.r.t. Problem (1):
+/-- **One-step feasibility** (`dfn:7`, `main.tex:306-309`) w.r.t. Problem (1):
 `x ∈ X`, `u ∈ U_set`, and `f x u ∈ X`. -/
+@[nolint defsWithUnderscore]
 def IsOneStepFeasible (f : E → U → E) (X : Set E) (U_set : Set U) (x : E) (u : U) : Prop :=
   x ∈ X ∧ u ∈ U_set ∧ f x u ∈ X
 
@@ -191,8 +197,9 @@ lemma isOneStepFeasible_iff {f : E → U → E} {X : Set E} {U_set : Set U} {x :
     IsOneStepFeasible f X U_set x u ↔ x ∈ X ∧ u ∈ U_set ∧ f x u ∈ X := by
   rfl
 
-/-- **Conservative one-step feasibility** (`dfn:7`, `main.tex:260-263`) w.r.t. Problem (4):
+/-- **Conservative one-step feasibility** (`dfn:7`, `main.tex:306-309`) w.r.t. Problem (4):
 `x ∈ X`, `u ∈ U_set`, and `f x u ∈ erodedSet X ε`. -/
+@[nolint defsWithUnderscore]
 def IsOneStepFeasibleConservative [SeminormedAddCommGroup E] (f : E → U → E) (X : Set E)
     (U_set : Set U) (ε : ℝ) (x : E) (u : U) : Prop :=
   x ∈ X ∧ u ∈ U_set ∧ f x u ∈ erodedSet X ε
@@ -207,6 +214,7 @@ lemma isOneStepFeasibleConservative_iff [SeminormedAddCommGroup E] {f : E → U 
 
 /-- **Recursive feasibility** of a stationary policy `π` over `X`:
 every state `x ∈ X` satisfies `IsOneStepFeasible f X U_set x (π x)`. -/
+@[nolint defsWithUnderscore]
 def IsRecursivelyFeasible (f : E → U → E) (X : Set E) (U_set : Set U) (π : E → U) : Prop :=
   ∀ x ∈ X, IsOneStepFeasible f X U_set x (π x)
 
@@ -263,8 +271,9 @@ private lemma ne_univ_of_isCompact {E : Type*} [NormedAddCommGroup E] [NormedSpa
   rw [dist_zero_right, hy_norm] at hyM
   linarith [le_max_left M 0]
 
-/-- **Local feasibility radius** (`eq:feasibility-radius`, `main.tex:268`):
+/-- **Local feasibility radius** (`eq:feasibility-radius`, `main.tex:314`):
 $r(x) = \mathrm{dist}(f(x, u), \partial\mathbb{X}) / L_f$. -/
+@[nolint defsWithUnderscore]
 def localFeasibilityRadius {E U : Type*} [PseudoMetricSpace E] (f : E → U → E) (X : Set E)
     (L_f : ℝ) (x : E) (u : U) : ℝ :=
   Metric.infDist (f x u) (frontier X) / L_f
@@ -295,7 +304,7 @@ theorem mem_of_dist_le_infDist_frontier {E : Type*} [NormedAddCommGroup E] [Norm
       exact hXc.closure_subset_iff.mpr hball
     exact hcb (Metric.mem_closedBall.mpr hdist)
 
-/-- Lower bound in `eq:feasibility-radius` (`main.tex:268`): if `(x, u)` is conservative one-step
+/-- Lower bound in `eq:feasibility-radius` (`main.tex:314`): if `(x, u)` is conservative one-step
 feasible at level `ε ≥ 0`, `0 < L_f`, and `X ≠ Set.univ`, then
 `ε / L_f ≤ localFeasibilityRadius f X L_f x u`. -/
 theorem eps_div_le_localFeasibilityRadius {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -313,7 +322,7 @@ theorem eps_div_le_localFeasibilityRadius {E U : Type*} [NormedAddCommGroup E] [
   rw [localFeasibilityRadius_def]
   exact div_le_div_of_nonneg_right hinf hLf.le
 
-/-- **Proposition 2 (`prop:local-feasibility`, `main.tex:265-271`)**:
+/-- **Proposition 2 (`prop:local-feasibility`, `main.tex:311-317`)**:
 if `X` is compact in a nontrivial normed space, `f` is `(L_f, L_u)`-Lipschitz with `0 < L_f`, and
 `(x, u)` is conservative one-step feasible at level `ε ≥ 0`, then `(x₀, u)` is one-step feasible
 w.r.t. Problem (1) for every
@@ -358,8 +367,9 @@ end LocalFeasibility
 
 section InscribedFeasibilityRadii
 
-/-- **Inscribed ball radius** of the constraint set `X` (`main.tex:717`):
+/-- **Inscribed ball radius** of the constraint set `X` (`main.tex:793-795`):
 $R \triangleq \sup \{r \ge 0 : \mathbb{B}_{\mathbb{X}}(0, r) \subseteq \mathbb{X}\}$. -/
+@[nolint defsWithUnderscore]
 def feasibleSetRadius {E : Type*} [NormedAddCommGroup E] (X : Set E) : ℝ :=
   sSup {r : ℝ | 0 ≤ r ∧ Metric.closedBall (0 : E) r ⊆ X}
 
@@ -368,8 +378,9 @@ theorem feasibleSetRadius_def {E : Type*} [NormedAddCommGroup E] (X : Set E) :
     feasibleSetRadius X = sSup {r : ℝ | 0 ≤ r ∧ Metric.closedBall (0 : E) r ⊆ X} := by
   rfl
 
-/-- State-control feasibility radius from Proposition 6.1 (`main.tex:725`):
+/-- State-control feasibility radius from Appendix B.1 item 1 (`main.tex:798-801`):
 $r(x, u) = \max\{0, (R - L_u \|u\|) / L_f - \|x\|\}$. -/
+@[nolint defsWithUnderscore]
 def oneStepFeasibilityRadiusByState {E U : Type*} [NormedAddCommGroup E] [NormedAddCommGroup U]
     (X : Set E) (L_f L_u : ℝ) (x : E) (u : U) : ℝ :=
   max 0 ((feasibleSetRadius X - L_u * ‖u‖) / L_f - ‖x‖)
@@ -381,8 +392,9 @@ theorem oneStepFeasibilityRadiusByState_def {E U : Type*} [NormedAddCommGroup E]
       max 0 ((feasibleSetRadius X - L_u * ‖u‖) / L_f - ‖x‖) := by
   rfl
 
-/-- Successor-state feasibility radius from Proposition 6.2 (`main.tex:729`):
+/-- Successor-state feasibility radius from Appendix B.1 item 2 (`main.tex:802-805`):
 $r(x') = (R - \|x'\|) / L_f$. -/
+@[nolint defsWithUnderscore]
 def oneStepFeasibilityRadiusBySucc {E : Type*} [NormedAddCommGroup E] (X : Set E) (L_f : ℝ)
     (x' : E) : ℝ :=
   (feasibleSetRadius X - ‖x'‖) / L_f
@@ -430,7 +442,7 @@ theorem closedBall_feasibleSetRadius_subset {X : Set E} (hX : IsCompact X) (h0 :
     rw [← closure_ball (0 : E) hR_pos.ne']
     exact hX.isClosed.closure_subset_iff.mpr hball
 
-/-- **Proposition 6.1 (`prop:one-step-feasibility`, `main.tex:723-726`)**:
+/-- **Appendix B.1 item 1 (`proof:one-step-feasibility`, `main.tex:798-801`)**:
 if `(x, u)` is one-step feasible, `X` is compact with `0 ∈ X`, `0 ∈ U_set`, `f 0 0 = 0`, and
 `0 < L_f`, then `(x₀, u)` is one-step feasible for all
 `x₀ ∈ Metric.closedBall x (oneStepFeasibilityRadiusByState X L_f L_u x u) ∩ X`. -/
@@ -477,7 +489,7 @@ theorem oneStepFeasible_of_mem_closedBall_radiusByState [NormedAddCommGroup U]
     rw [Metric.mem_closedBall, dist_zero_right]
     exact hstep.trans_eq hR_le
 
-/-- **Proposition 6.2 (`prop:one-step-feasibility`, `main.tex:727-731`)**:
+/-- **Appendix B.1 item 2 (`proof:one-step-feasibility`, `main.tex:802-805`)**:
 for `x' = f x u` with `(x, u)` one-step feasible, `(x₀, u)` is one-step feasible for all
 `x₀ ∈ Metric.closedBall x (oneStepFeasibilityRadiusBySucc X L_f x') ∩ X`. -/
 theorem oneStepFeasible_of_mem_closedBall_radiusBySucc [NormedAddCommGroup U]
@@ -508,7 +520,7 @@ theorem oneStepFeasible_of_mem_closedBall_radiusBySucc [NormedAddCommGroup U]
   rw [Metric.mem_closedBall, dist_zero_right]
   exact hnorm_x₀'.trans_eq hR_eq
 
-/-- Frontier comparison from Proposition 6.2 (`main.tex:729, 787`):
+/-- Frontier comparison from Appendix B.1 item 2 (`main.tex:804, 834`):
 `oneStepFeasibilityRadiusBySucc X L_f x' ≤ Metric.infDist x' (frontier X) / L_f` for `x' ∈ X`. -/
 theorem oneStepFeasibilityRadiusBySucc_le_localFeasibilityRadius
     {f : E → U → E} {X : Set E} {L_f : ℝ} (hX : IsCompact X) (h0 : (0 : E) ∈ X)
@@ -540,7 +552,7 @@ section RecursiveFeasibility
 variable {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Nontrivial E]
   [NormedAddCommGroup U]
 
-/-- **Repaired Proposition 3.1 (pure 1-NN, `main.tex:276`)**:
+/-- **Repaired Proposition 3.1 (pure 1-NN, `main.tex:322`)**:
 if every dataset pair `(xD i, uD i)` is conservative one-step feasible at level `ε ≥ 0` and
 `Set.range xD` is an `(ε / L_f)`-cover of `X`, then `nearestNeighborPolicy xD uD` is recursively
 feasible for Problem (1) over `X`. -/

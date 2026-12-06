@@ -12,11 +12,10 @@ module
 
 public import Papers.arxiv_2512_07506.NonRepetitiveMinEnergy
 public import PaperLib.LinearAlgebra.LeonardPair.SimpleSpectrum
-public import PaperLib.Optimization.Control.Controllability.Hautus
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
+import PaperLib.Optimization.Control.Controllability.Hautus
 import PaperLib.LinearAlgebra.Charpoly.Minpoly
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -26,6 +25,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Eigenspace.Zero
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import TauCeti.FieldTheory.Separable.OfRootCount
@@ -71,12 +71,12 @@ Corollary 3 and a concrete `2 × 2` counterexample at `b = 1 < 2`.
 
 - `main.tex` (`arXiv:2512.07506v1`), Section 3.2
   (`Controllability`, lines 218–396):
-  - Theorem 1 (`\label{generic_ctr}`, lines 221–284).
-  - Corollary 1 (lines 287–289).
-  - Lemma 3 (`\label{h_exist}`, lines 294–319).
-  - Example 1 (`\label{exmp_1}`, lines 323–354).
-  - Corollary 2 (lines 358–361).
-  - Corollary 3 (`\label{non_rep_control}`, lines 363–368).
+  - Theorem 1 (`Theorem 3.4`, lines 221–284).
+  - Corollary 1 (`Corollary 3.5`, lines 287–289).
+  - Lemma 3 (`Lemma 3.6`, lines 294–319).
+  - Example 1 (`Example 3.7`, lines 323–354).
+  - Corollary 2 (`Corollary 3.8`, lines 358–361).
+  - Corollary 3 (`Corollary 3.9`, lines 363–368).
 
 ## Standard Lean axioms
 
@@ -88,7 +88,7 @@ namespace Papers.arxiv_2512_07506
 
 open Matrix
 
-@[expose] public section
+public section
 
 section ComplexSpectrum
 
@@ -128,7 +128,8 @@ theorem mem_complexSpectrum_transpose_iff {n : Type*} [Fintype n] [DecidableEq n
 
 /-- Predicate asserting that `M : Matrix n n ℝ` has simple complex spectrum, i.e., its
 characteristic polynomial has no repeated roots over `ℂ`. -/
-def HasSimpleComplexSpectrum {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n ℝ) : Prop :=
+@[expose] def HasSimpleComplexSpectrum {n : Type*} [Fintype n] [DecidableEq n]
+    (M : Matrix n n ℝ) : Prop :=
   (M.charpoly.map (algebraMap ℝ ℂ)).Separable
 
 /-- Defining equation for `HasSimpleComplexSpectrum`. -/
@@ -386,7 +387,7 @@ theorem isControllable_lifted_of_hasSimpleComplexSpectrum {n m k : Type*} [Finty
   have hsub_ne : lam - 1 ≠ 0 := sub_ne_zero.mpr hlam_ne_one
   exact hBv ((smul_eq_zero.mp hsub).resolve_left hsub_ne)
 
-/-- **Theorem 1 (`\label{generic_ctr}`, `main.tex:221-228`)**: A discrete-time linear system
+/-- **Theorem 1 (`Theorem 3.4`, `main.tex:221-228`)**: A discrete-time linear system
 `(A, B)` is controllable under charge-balanced inputs if `(A, B)` is controllable,
 `1 ∉ \sigma(A)`, and there exists `h ≥ 2` such that `A^h` has a simple complex spectrum. -/
 theorem theorem1_isChargeBalancedControllable {n m : Type*} [Fintype n] [DecidableEq n]
@@ -571,7 +572,7 @@ private lemma exists_pow_hasSimpleComplexSpectrum {n : Type*} [Fintype n] [Decid
   rw [hpow_step, hpow_step₂] at hpow_eq
   exact hne (mul_left_cancel₀ hpow_ne hpow_eq)
 
-/-- **Lemma 3 (`\label{h_exist}`, `main.tex:294-296`)**: If `(A, B)` is controllable,
+/-- **Lemma 3 (`Lemma 3.6`, `main.tex:294-296`)**: If `(A, B)` is controllable,
 `1 ∉ \sigma(A)`, and `A` has simple complex spectrum, then there exists a block length `h ≥ 2`
 such that `(A^h, S Q)` is controllable for every orthonormal kernel basis `Q` of
 `chargeBalanceMatrix h m`. -/
@@ -586,7 +587,7 @@ theorem lemma3_exists_block_length_forall_basis {n m : Type*} [Fintype n] [Decid
   exact ⟨h, hh, fun hQ ↦
     isControllable_lifted_of_hasSimpleComplexSpectrum hctrl h1 hh hsimp_h hQ⟩
 
-/-- **Lemma 3 (`\label{h_exist}`, `main.tex:294-296`)**: If `(A, B)` is controllable,
+/-- **Lemma 3 (`Lemma 3.6`, `main.tex:294-296`)**: If `(A, B)` is controllable,
 `1 ∉ \sigma(A)`, and `A` has simple complex spectrum, then there exists a block length `h ≥ 2`
 such that `(A^h, S Q)` is controllable. -/
 theorem lemma3_exists_block_length {n m : Type*} [Fintype n] [DecidableEq n]
@@ -669,7 +670,7 @@ theorem corollary2_isChargeBalancedControllable_of_hasSimpleSpectrum {n m : Type
   obtain ⟨hsimpC, hreal⟩ := (hasSimpleRealSpectrum_iff_hasSimpleSpectrum A).mpr hsimp
   exact corollary2_isChargeBalancedControllable hctrl h1 hsimpC hreal
 
-/-- **Corollary 3 (`\label{non_rep_control}`, `main.tex:363-368`, repaired with
+/-- **Corollary 3 (`Corollary 3.9`, `main.tex:363-368`, repaired with
 `Fintype.card n ≤ b`)**: Under the hypotheses of Theorem 1 with block length `h ≥ 2` and block
 horizon `b ≥ Fintype.card n`, the `b`-block controllability Gramian `G_{h,b}` is invertible and
 the unique minimum-energy charge-balanced control steering `x₀` to `x_f` in `b` blocks is
@@ -723,17 +724,17 @@ end Lemma3AndCorollaries
 
 section Corollary3Counterexample
 
-/-- State transition matrix `A` from Example 1 (`\label{exmp_1}`, `main.tex:326-328`):
+/-- State transition matrix `A` from Example 1 (`Example 3.7`, `main.tex:326-328`):
 rotation by `2π / 3` on `ℝ²`. -/
-noncomputable def exmp1MatrixA : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def exmp1MatrixA : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then
       if j = 0 then -(1 / 2 : ℝ) else -(Real.sqrt 3 / 2)
     else
       if j = 0 then Real.sqrt 3 / 2 else -(1 / 2 : ℝ)
 
-/-- Input matrix `B = [1; 0]` from Example 1 (`\label{exmp_1}`, `main.tex:329-331`). -/
-def exmp1MatrixB : Matrix (Fin 2) (Fin 1) ℝ :=
+/-- Input matrix `B = [1; 0]` from Example 1 (`Example 3.7`, `main.tex:329-331`). -/
+@[expose] def exmp1MatrixB : Matrix (Fin 2) (Fin 1) ℝ :=
   Matrix.of fun i _ ↦ if i = 0 then (1 : ℝ) else 0
 
 /-- Defining equation for `exmp1MatrixA`. -/

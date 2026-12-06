@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renjie Ding, Dongling Wang, "Random Greedy
-   Fast Block Kaczmarz Method for Solving Large-Scale Nonlinear Systems", arXiv:2508.09596,
+   Fast Block Kaczmarz Method for Solving Large-Scale Nonlinear Systems", arXiv:2508.09596 (v1),
    https://arxiv.org/abs/2508.09596. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,42 +32,43 @@ Fast Block Kaczmarz Method for Solving Large-Scale Nonlinear Systems"* (`arXiv:2
    satisfying all standing assumptions of Assumption 2.1 (`StandingAssumptions`) with explicit
    uniform condition-number bounds on both the full Jacobian and every $2$-row block Jacobian,
    providing non-vacuity instantiations of both headline convergence theorems in
-   `Papers.«arxiv-2508.09596».Convergence`.
+   `Papers.arxiv_2508_09596.Convergence`.
 2. The stopping criterion and the two Section 3 nonlinear test problems: the discrete
-   Chandrasekhar H-equation (Example 3.1, Eq. `\label{eq:dis}`) and the Broyden tridiagonal
+   Chandrasekhar H-equation (Example 3.1, Eq. (12)) and the Broyden tridiagonal
    function (Example 3.2), together with their basic regularity and initial-residual identities.
 
 All proofs rely only on standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.09596».nonlinearSystem3x2`,
-  `Papers.«arxiv-2508.09596».nonlinearSystem3x2_zero`,
-  `Papers.«arxiv-2508.09596».nonlinearSystem3x2_not_additive`,
-  `Papers.«arxiv-2508.09596».standingAssumptions_nonlinearSystem3x2`,
-  `Papers.«arxiv-2508.09596».matrixCondNum_jacobianMatrix_nonlinearSystem3x2_le`,
-  `Papers.«arxiv-2508.09596».rank_blockJacobian_nonlinearSystem3x2_of_card_two`:
+* `Papers.arxiv_2508_09596.nonlinearSystem3x2`,
+  `Papers.arxiv_2508_09596.nonlinearSystem3x2_zero`,
+  `Papers.arxiv_2508_09596.nonlinearSystem3x2_not_additive`,
+  `Papers.arxiv_2508_09596.standingAssumptions_nonlinearSystem3x2`,
+  `Papers.arxiv_2508_09596.matrixCondNum_jacobianMatrix_nonlinearSystem3x2_le`,
+  `Papers.arxiv_2508_09596.rank_blockJacobian_nonlinearSystem3x2_of_card_two`:
   genuine nonlinear $3 \times 2$ system satisfying Assumption 2.1 with $\eta = 1/4$,
   $\varepsilon = 1$, $\kappa(F'(x)) \le 4$, and full column rank with $\kappa(F'_I(x)) \le 8$ on
   every $2$-row block $I$.
-* `Papers.«arxiv-2508.09596».nonvacuity_theorem_2_1_standingAssumptions`,
-  `Papers.«arxiv-2508.09596».nonvacuity_theorem_2_1_block_fullRank`:
-  non-vacuity instantiations of both end-to-end Theorem 2.1 convergence results at optimal
+* `Papers.arxiv_2508_09596.nonvacuity_theorem_2_1_converges_in_expectation`,
+  `Papers.arxiv_2508_09596.nonvacuity_theorem_2_1_standingAssumptions`,
+  `Papers.arxiv_2508_09596.nonvacuity_theorem_2_1_block_fullRank`:
+  non-vacuity instantiations of the end-to-end Theorem 2.1 convergence results at optimal
   relaxation $\gamma = 1 - \eta = 3/4$.
-* `Papers.«arxiv-2508.09596».stoppingTolerance`,
-  `Papers.«arxiv-2508.09596».stoppingTolerance_pos`:
+* `Papers.arxiv_2508_09596.stoppingTolerance`,
+  `Papers.arxiv_2508_09596.stoppingTolerance_pos`:
   Section 3 stopping threshold $\mathrm{RES} = 10^{-6} + 10^{-8}\|r_0\|_2$.
-* `Papers.«arxiv-2508.09596».chandrasekharNode`,
-  `Papers.«arxiv-2508.09596».chandrasekharResidual`,
-  `Papers.«arxiv-2508.09596».chandrasekharResidual_zero`,
-  `Papers.«arxiv-2508.09596».norm_chandrasekharResidual_zero_sq`:
+* `Papers.arxiv_2508_09596.chandrasekharNode`,
+  `Papers.arxiv_2508_09596.chandrasekharResidual`,
+  `Papers.arxiv_2508_09596.chandrasekharResidual_zero`,
+  `Papers.arxiv_2508_09596.norm_chandrasekharResidual_zero_sq`:
   Example 3.1 discrete Chandrasekhar H-equation (`AML25.tex` Lines 293–309).
-* `Papers.«arxiv-2508.09596».broydenTridiagonal`,
-  `Papers.«arxiv-2508.09596».broydenTridiagonal_first`,
-  `Papers.«arxiv-2508.09596».broydenTridiagonal_interior`,
-  `Papers.«arxiv-2508.09596».broydenTridiagonal_last`,
-  `Papers.«arxiv-2508.09596».broydenTridiagonal_contDiff`,
-  `Papers.«arxiv-2508.09596».broydenTridiagonal_neg_ones_interior`:
+* `Papers.arxiv_2508_09596.broydenTridiagonal`,
+  `Papers.arxiv_2508_09596.broydenTridiagonal_first`,
+  `Papers.arxiv_2508_09596.broydenTridiagonal_interior`,
+  `Papers.arxiv_2508_09596.broydenTridiagonal_last`,
+  `Papers.arxiv_2508_09596.broydenTridiagonal_contDiff`,
+  `Papers.arxiv_2508_09596.broydenTridiagonal_neg_ones_interior`:
   Example 3.2 Broyden tridiagonal function (`AML25.tex` Lines 367–379).
 
 ## Source correspondence
@@ -75,10 +76,11 @@ All proofs rely only on standard Lean axioms.
 * `AML25.tex`, Section 2 (Lines 161–263):
   - Non-vacuity witness for Assumption 2.1 and Theorem 2.1 ->
     `nonlinearSystem3x2`, `standingAssumptions_nonlinearSystem3x2`,
+    `nonvacuity_theorem_2_1_converges_in_expectation`,
     `nonvacuity_theorem_2_1_standingAssumptions`, `nonvacuity_theorem_2_1_block_fullRank`
 * `AML25.tex`, Section 3 (Lines 286–379):
   - Stopping criterion (Lines 286–289) -> `stoppingTolerance`, `stoppingTolerance_pos`
-  - Example 3.1, Eq. `\label{eq:dis}` (Lines 293–309) -> `chandrasekharNode`,
+  - Example 3.1, Eq. (12) (Lines 293–309) -> `chandrasekharNode`,
     `chandrasekharResidual`, `chandrasekharResidual_zero`, `norm_chandrasekharResidual_zero_sq`
   - Example 3.2 (Lines 367–379) -> `broydenTridiagonal`, `broydenTridiagonal_first`,
     `broydenTridiagonal_interior`, `broydenTridiagonal_last`, `broydenTridiagonal_contDiff`,
@@ -97,6 +99,7 @@ section NonlinearWitness
 
 /-- Genuine nonlinear overdetermined system $F : \mathbb{R}^2 \to \mathbb{R}^3$ given by
 $F(x_0, x_1) = (x_0 + \frac{1}{4}\arctan x_0,\; x_1 + \frac{1}{4}\arctan x_1,\; x_0 + x_1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonlinearSystem3x2 (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![x 0 + (1 / 4 : ℝ) * Real.arctan (x 0),
@@ -459,6 +462,25 @@ theorem rank_blockJacobian_nonlinearSystem3x2_of_card_two (x : EuclideanSpace �
     (c := 1 / 2) (M := 2) (by norm_num) (by norm_num) hlb hub
   exact ⟨hres.1, hres.2.trans (by norm_num)⟩
 
+/-- **Non-vacuity witness for `theorem_2_1_converges_in_expectation`**: instantiating
+the `κ_bar`-free Theorem 2.1 convergence theorem on `nonlinearSystem3x2` with $\alpha = 2$,
+$\beta = 1$, and optimal relaxation $\gamma = 1 - \eta = 3/4$ yields linear contraction and
+convergence in expectation to $x_* = 0$ from any $x_0 \in \mathbb{R}^2$. -/
+theorem nonvacuity_theorem_2_1_converges_in_expectation (x₀ : EuclideanSpace ℝ (Fin 2)) :
+    ∃ ρ ∈ Set.Ico (0 : ℝ) 1,
+      (∀ k, expectedIterErrorSq nonlinearSystem3x2 (3 / 4) 2 1 0 (k + 1) x₀ ≤
+        ρ * expectedIterErrorSq nonlinearSystem3x2 (3 / 4) 2 1 0 k x₀) ∧
+      (∀ k, expectedIterErrorSq nonlinearSystem3x2 (3 / 4) 2 1 0 k x₀ ≤
+        ρ ^ k * ‖x₀ - 0‖ ^ 2) ∧
+      Filter.Tendsto
+        (fun k ↦ expectedIterErrorSq nonlinearSystem3x2 (3 / 4) 2 1 0 k x₀)
+        Filter.atTop (nhds 0) :=
+  theorem_2_1_converges_in_expectation
+    standingAssumptions_nonlinearSystem3x2 (Set.mem_univ 0)
+    nonlinearSystem3x2_zero (x₀ := x₀)
+    (by omega) (α := 2) (β := 1) (by omega) (by omega) (by omega)
+    (γ := 3 / 4) (by norm_num)
+
 /-- **Non-vacuity witness for `theorem_2_1_converges_in_expectation_of_standingAssumptions`**:
 instantiating Theorem 2.1 under Assumption 2.1 alone on `nonlinearSystem3x2` with
 $\alpha = 2$, $\beta = 1$, and optimal relaxation $\gamma = 1 - \eta = 3/4$ yields explicit
@@ -477,9 +499,8 @@ theorem nonvacuity_theorem_2_1_standingAssumptions (x₀ : EuclideanSpace ℝ (F
         (fun k ↦ expectedIterErrorSq nonlinearSystem3x2 (3 / 4) 2 1 0 k x₀)
         Filter.atTop (nhds 0) := by
   have h := theorem_2_1_converges_in_expectation_of_standingAssumptions
-    standingAssumptions_nonlinearSystem3x2
+    standingAssumptions_nonlinearSystem3x2 (Set.mem_univ 0)
     nonlinearSystem3x2_zero (x₀ := x₀)
-    (Set.subset_univ _)
     (by omega) (α := 2) (β := 1) (by omega) (by omega) (by omega)
     (γ := 3 / 4) (by norm_num)
     (κ_bar := 4) (by norm_num)
@@ -508,9 +529,8 @@ theorem nonvacuity_theorem_2_1_block_fullRank (x₀ : EuclideanSpace ℝ (Fin 2)
     rw [mem_sampleSpace_iff] at hJ
     exact card_greedyBlock (nonlinearSystem3x2 x) (by omega)
   refine theorem_2_1_converges_in_expectation_block_fullRank
-    standingAssumptions_nonlinearSystem3x2
+    ((standingAssumptions_def _ _ _ _ _).mp standingAssumptions_nonlinearSystem3x2).1
     nonlinearSystem3x2_zero
-    (Set.subset_univ _)
     (by omega) (by omega) (by norm_num)
     (fun x _ I hI ↦ (rank_blockJacobian_nonlinearSystem3x2_of_card_two x (hcard x I hI)).1)
     (by norm_num)
@@ -529,6 +549,7 @@ section StoppingCriterion
 
 /-- The stopping tolerance $\mathrm{RES} = 10^{-6} + 10^{-8}\|r_0\|_2$ adopted in all numerical
 experiments (`AML25.tex` Lines 286–289). -/
+@[nolint defsWithUnderscore]
 noncomputable def stoppingTolerance {m : ℕ} (r₀ : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (10 : ℝ) ^ (-6 : ℤ) + (10 : ℝ) ^ (-8 : ℤ) * ‖r₀‖
 
@@ -552,6 +573,7 @@ section Chandrasekhar
 
 /-- Composite midpoint quadrature node $\mu_i = (i + 1/2)/N$ ($0$-indexed `i : Fin N`,
 corresponding to 1-indexed $(k - 1/2)/N$ for $k = i + 1$; `AML25.tex` Line 305). -/
+@[nolint defsWithUnderscore]
 noncomputable def chandrasekharNode (N : ℕ) (i : Fin N) : ℝ :=
   ((i : ℝ) + 1 / 2) / (N : ℝ)
 
@@ -576,8 +598,9 @@ theorem chandrasekharNode_lt_one {N : ℕ} (i : Fin N) : chandrasekharNode N i <
   linarith
 
 /-- Residual map $F : \mathbb{R}^N \to \mathbb{R}^N$ of the discrete Chandrasekhar H-equation
-(Example 3.1, `AML25.tex` Lines 306–308, Eq. `\label{eq:dis}`):
+(Example 3.1, `AML25.tex` Lines 306–308, Eq. (12)):
 $F_i(x) = x_i - (1 - \frac{c}{2N}\sum_{j=1}^N \frac{\mu_i x_j}{\mu_i + \mu_j})^{-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def chandrasekharResidual (N : ℕ) (c : ℝ) (x : EuclideanSpace ℝ (Fin N)) :
     EuclideanSpace ℝ (Fin N) :=
   WithLp.toLp 2 (fun i : Fin N ↦
@@ -622,6 +645,7 @@ section BroydenTridiagonal
 
 /-- The **Broyden tridiagonal function** $F : \mathbb{R}^m \to \mathbb{R}^m$ (Example 3.2,
 `AML25.tex` Lines 367–378), written in $0$-indexed coordinates `k : Fin m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def broydenTridiagonal {m : ℕ} (x : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun k : Fin m ↦

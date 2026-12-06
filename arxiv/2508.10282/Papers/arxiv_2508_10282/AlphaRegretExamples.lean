@@ -10,13 +10,14 @@ module
 -/
 
 public import Papers.arxiv_2508_10282.AlphaRegretCapacity
+import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Section V (Part 3): Eq. (68) Prefactor Counterexample and Theorem 4 Non-Vacuity Witnesses
 
-This module companion to `Papers.«arxiv-2508.10282».AlphaRegretCapacity` formalizes:
+This module companion to `Papers.arxiv_2508_10282.AlphaRegretCapacity` formalizes:
 
-* Public Case-1 counterexample (`eq68_missing_prefactor_counterexample`) showing that omitting the
+* Public counterexample (`eq68_missing_prefactor_counterexample`) showing that omitting the
   $(\alpha - 1)^{-1}$ prefactor in Eq. (68) (`ITW25_final.tex:350`) of Marco Bondaschi and Michael
   Gastpar, *"The Conditional Regret-Capacity Theorem for Batch Universal Prediction"*
   (`arXiv:2508.10282v1`), produces a false derivative formula even on a strictly positive family at

@@ -51,9 +51,9 @@ All declarations live inside `namespace Papers.arxiv_2511_13693`:
   `Papers.arxiv_2511_13693.alpha_one_three_eq_half`,
   `Papers.arxiv_2511_13693.subdivided_k4_ratio_witness`.
 - **Section 4 conjectures, settled cases, and tightness**:
-  `Papers.arxiv_2511_13693.conj_two_degen`,
-  `Papers.arxiv_2511_13693.conj_degeneracy_ratio`,
-  `Papers.arxiv_2511_13693.conj_girth`,
+  `Papers.arxiv_2511_13693.conj_two_degen_iff`,
+  `Papers.arxiv_2511_13693.conj_degeneracy_ratio_iff`,
+  `Papers.arxiv_2511_13693.conj_girth_iff`,
   `Papers.arxiv_2511_13693.degeneracy_ratio_conjectures_settled_cases`,
   `Papers.arxiv_2511_13693.girth_three_and_disjoint_cycle_tightness`.
 - **Joint intended-domain non-vacuity witnesses**:
@@ -75,20 +75,20 @@ Corresponds to `main.tex`:
   `Papers.arxiv_2511_13693.k_degenerate_avg_degree_lt_of_pos`,
   `Papers.arxiv_2511_13693.card_edgeFinset_le_sub_choose_two_of_isSubgraphDegenerate`,
   `Papers.arxiv_2511_13693.aks_k_degenerate_lower_bound`.
-- `\label{Thm: Main Degen}` (lines 139–147, proof lines 217–284):
+- Theorem 1.1 (`main.tex:139–147`, proof `main.tex:217–284`):
   `Papers.arxiv_2511_13693.thm_main_degen`,
   `Papers.arxiv_2511_13693.thm_main_degen_isDegenerate`,
   `Papers.arxiv_2511_13693.thm_main_degen_bound`.
-- Section 1 corollaries and $\alpha_d(k)$ bounds (lines 150–174):
+- Section 1 corollaries and $\alpha_d(k)$ bounds (`main.tex:150–174`):
   `Papers.arxiv_2511_13693.alpha_d_k_two_sided_bounds`,
   `Papers.arxiv_2511_13693.alpha_one_k_two_sided_bounds`,
   `Papers.arxiv_2511_13693.inducedDegenerateNum_ge_of_min_indepNum`,
   `Papers.arxiv_2511_13693.alpha_one_three_eq_half`,
   `Papers.arxiv_2511_13693.subdivided_k4_ratio_witness`.
-- Section 4 (`\label{Conj: 2-degen}`,
-  lines 394–455): `Papers.arxiv_2511_13693.conj_two_degen`,
-  `Papers.arxiv_2511_13693.conj_degeneracy_ratio`,
-  `Papers.arxiv_2511_13693.conj_girth`,
+- Section 4 (Conjectures 4.1, 4.2, and 4.5; `main.tex:394–455`):
+  `Papers.arxiv_2511_13693.conj_two_degen_iff`,
+  `Papers.arxiv_2511_13693.conj_degeneracy_ratio_iff`,
+  `Papers.arxiv_2511_13693.conj_girth_iff`,
   `Papers.arxiv_2511_13693.degeneracy_ratio_conjectures_settled_cases`, and
   `Papers.arxiv_2511_13693.girth_three_and_disjoint_cycle_tightness`.
 
@@ -112,7 +112,7 @@ Corresponds to `main.tex`:
 - Line 359 omits the cardinality bars in `X ≥ (d + 1)|R|` (see `SurfaceBounds.lean`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -578,19 +578,32 @@ end MainDegeneracyTheorem
 
 section Section4Conjectures
 
-/-- Conjecture `\label{Conj: 2-degen}` (`main.tex`, line 399): `α₁(2) = 3 / 5`. -/
-public abbrev conj_two_degen : Prop :=
-  SimpleGraph.TwoDegenerateInducedForestConjecture
+/-- Conjecture 4.1 (`main.tex:399`): `α₁(2) = 3 / 5`, formalized as
+`SimpleGraph.TwoDegenerateInducedForestConjecture`. -/
+theorem conj_two_degen_iff :
+    TwoDegenerateInducedForestConjecture ↔
+      degeneracyInducedRatioInf 1 2 = 3 / 5 :=
+  twoDegenerateInducedForestConjecture_iff
 
-/-- Conjecture `\label{Conj: k>2 and d}` (`main.tex`, line 403): for all `k ≥ 3` and `d < k`,
-`α_d(k) = (d + 1) / (k + 1)`. -/
-public abbrev conj_degeneracy_ratio : Prop :=
-  SimpleGraph.DegeneracyInducedRatioConjecture
+/-- Conjecture 4.2 (`main.tex:403`): for all `k ≥ 3` and `d < k`,
+`α_d(k) = (d + 1) / (k + 1)`, formalized as
+`SimpleGraph.DegeneracyInducedRatioConjecture`. -/
+theorem conj_degeneracy_ratio_iff :
+    DegeneracyInducedRatioConjecture ↔
+      ∀ k : ℕ, 3 ≤ k → ∀ d : ℕ, d < k →
+        degeneracyInducedRatioInf d k = ((d : ℝ) + 1) / ((k : ℝ) + 1) :=
+  Iff.rfl
 
-/-- Conjecture `\label{Conj: girth g}` (`main.tex`, line 452): for all `k ≥ 3`, every finite graph
-`G` of girth at least `k` satisfies `α₁(G) ≥ |V(G)| - |E(G)| / k`. -/
-public abbrev conj_girth.{u} : Prop :=
-  SimpleGraph.GirthInducedForestRatioConjecture.{u}
+/-- Conjecture 4.5 (`main.tex:452`): for all `k ≥ 3`, every finite graph
+`G` of girth at least `k` satisfies `α₁(G) ≥ |V(G)| - |E(G)| / k`, formalized as
+`SimpleGraph.GirthInducedForestRatioConjecture`. -/
+theorem conj_girth_iff.{u} :
+    GirthInducedForestRatioConjecture.{u} ↔
+      ∀ k : ℕ, 3 ≤ k → ∀ (V : Type u) [Fintype V] (G : SimpleGraph V),
+        (k : ℕ∞) ≤ G.egirth →
+          (Fintype.card V : ℝ) - (Nat.card G.edgeSet : ℝ) / (k : ℝ) ≤
+            (G.inducedDegenerateNum 1 : ℝ) :=
+  Iff.rfl
 
 /-- Settled cases of the degeneracy induced-ratio conjectures: `α₁(3) = (1 + 1) / (3 + 1) = 1 / 2`
 holds unconditionally, while `α₁(2) = (1 + 1) / (2 + 1) = 2 / 3` fails unconditionally. -/
@@ -673,30 +686,53 @@ private lemma subdivideEdge_k4_indepNum_eq_two :
     have hcard : S0.card = 2 := by decide
     simpa [hcard] using hS0.card_le_indepNum
 
+private def subdividedK4Fin5 : SimpleGraph (Fin 5) :=
+  ((completeGraph (Fin 4)).subdivideEdge s(0, 1)).comap
+    (fun i ↦ if h : i.val < 4 then Sum.inl ⟨i.val, h⟩ else Sum.inr ())
+
+private def subdividedK4Fin5Iso :
+    subdividedK4Fin5 ≃g (completeGraph (Fin 4)).subdivideEdge s(0, 1) where
+  toFun := fun i ↦ if h : i.val < 4 then Sum.inl ⟨i.val, h⟩ else Sum.inr ()
+  invFun := fun
+    | Sum.inl j => ⟨j.val, by omega⟩
+    | Sum.inr () => ⟨4, by omega⟩
+  left_inv := fun i ↦ by fin_cases i <;> rfl
+  right_inv := fun x ↦ by
+    rcases x with j | ⟨⟩
+    · fin_cases j <;> rfl
+    · rfl
+  map_rel_iff' := Iff.rfl
+
 /-- Joint non-vacuity and tightness witness on `K₄'` (`completeGraph (Fin 4)` with one edge
-subdivided) at `k = 2, d = 1`: all hypotheses of the main degeneracy theorem hold jointly,
-and the bound `max (2 * 5 / 4, 5 - a₀(K₄')) = max (5 / 2) (5 - 2) = 3 = a₁(K₄')` is tight. -/
+subdivided, realized on `Fin 5`) at `k = 2, d = 1`: all hypotheses of the main degeneracy theorem
+hold jointly, and the bound `max (2 * 5 / 4, 5 - a₀(K₄')) = max (5 / 2) (5 - 2) = 3 = a₁(K₄')`
+is tight. -/
 theorem nonvacuity_subdivided_k4_witness :
-    let K4' := (completeGraph (Fin 4)).subdivideEdge s(0, 1)
-    1 < 2 ∧
-    K4'.IsSubgraphDegenerate 2 ∧
-    Fintype.card (Fin 4 ⊕ Unit) = 5 ∧
-    K4'.inducedDegenerateNum (2 - 1 - 1) = 2 ∧
-    K4'.inducedDegenerateNum 1 = 3 ∧
-    max (((1 : ℝ) + 1) * (Fintype.card (Fin 4 ⊕ Unit) : ℝ) / ((2 : ℝ) + (1 : ℝ) + 1))
-        ((Fintype.card (Fin 4 ⊕ Unit) : ℝ) - (K4'.inducedDegenerateNum (2 - 1 - 1) : ℝ)) =
-      (K4'.inducedDegenerateNum 1 : ℝ) := by
-  intro K4'
+    ∃ K4' : SimpleGraph (Fin 5),
+      Nonempty (K4' ≃g (completeGraph (Fin 4)).subdivideEdge s(0, 1)) ∧
+      1 < 2 ∧
+      K4'.IsSubgraphDegenerate 2 ∧
+      Fintype.card (Fin 5) = 5 ∧
+      K4'.inducedDegenerateNum (2 - 1 - 1) = 2 ∧
+      K4'.inducedDegenerateNum 1 = 3 ∧
+      max (((1 : ℝ) + 1) * (Fintype.card (Fin 5) : ℝ) / ((2 : ℝ) + (1 : ℝ) + 1))
+          ((Fintype.card (Fin 5) : ℝ) - (K4'.inducedDegenerateNum (2 - 1 - 1) : ℝ)) =
+        (K4'.inducedDegenerateNum 1 : ℝ) := by
+  let K4' := subdividedK4Fin5
+  let iso := subdividedK4Fin5Iso
   have hdeg : K4'.IsSubgraphDegenerate 2 :=
-    degeneracy_subdivideEdge_completeGraph_fin_four ▸ K4'.isSubgraphDegenerate_degeneracy_of_finite
+    iso.isSubgraphDegenerate_iff.mpr
+      (degeneracy_subdivideEdge_completeGraph_fin_four ▸
+        ((completeGraph (Fin 4)).subdivideEdge s(0, 1)).isSubgraphDegenerate_degeneracy_of_finite)
   have ha0 : K4'.inducedDegenerateNum (2 - 1 - 1) = 2 := by
     change K4'.inducedDegenerateNum 0 = 2
-    rw [inducedDegenerateNum_zero_eq_indepNum]
+    rw [iso.inducedDegenerateNum_eq, inducedDegenerateNum_zero_eq_indepNum]
     exact subdivideEdge_k4_indepNum_eq_two
-  have ha1 : K4'.inducedDegenerateNum 1 = 3 :=
-    inducedDegenerateNum_one_subdivideEdge_completeGraph_fin_four
-  have hcard : Fintype.card (Fin 4 ⊕ Unit) = 5 := by decide
-  refine ⟨by omega, hdeg, hcard, ha0, ha1, ?_⟩
+  have ha1 : K4'.inducedDegenerateNum 1 = 3 := by
+    rw [iso.inducedDegenerateNum_eq]
+    exact inducedDegenerateNum_one_subdivideEdge_completeGraph_fin_four
+  have hcard : Fintype.card (Fin 5) = 5 := Fintype.card_fin 5
+  refine ⟨K4', ⟨iso⟩, by omega, hdeg, hcard, ha0, ha1, ?_⟩
   rw [hcard, ha0, ha1]
   norm_num
 

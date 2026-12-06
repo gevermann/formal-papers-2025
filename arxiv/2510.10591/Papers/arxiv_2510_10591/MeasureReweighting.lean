@@ -85,6 +85,7 @@ open scoped ENNReal
 /-- A function `OM : X → ℝ` is an Onsager–Machlup functional of `(X, d, μ)` on `Z ⊆ X` if for all
 `x, y ∈ Z`, the small-ball measure ratio `μ(B(r, x)) / μ(B(r, y))` converges to
 `exp(OM(y) - OM(x))` as `r → 0⁺`. -/
+@[nolint defsWithUnderscore]
 def IsOnsagerMachlupOn {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
     (μ : MeasureTheory.Measure X) (Z : Set X) (OM : X → ℝ) : Prop :=
   ∀ x ∈ Z, ∀ y ∈ Z,
@@ -93,6 +94,7 @@ def IsOnsagerMachlupOn {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
 
 /-- Explicit-metric variant of `IsOnsagerMachlupOn` taking `d : MetricSpace X` as an argument,
 for comparing Onsager–Machlup functionals across conformally rescaled metrics on the same space. -/
+@[nolint defsWithUnderscore]
 def IsOnsagerMachlupWith {X : Type*} [MeasurableSpace X] (d : MetricSpace X)
     (μ : MeasureTheory.Measure X) (Z : Set X) (OM : X → ℝ) : Prop :=
   @IsOnsagerMachlupOn X d.toPseudoMetricSpace _ μ Z OM
@@ -308,6 +310,7 @@ theorem IsOnsagerMachlupWith.iff_exists_eq_add_const {X : Type*} [MeasurableSpac
 
 /-- Exponentially reweighted measure `e^{-V} μ₀`, defined as the Radon–Nikodym density modification
 `μ₀.withDensity (fun x ↦ ENNReal.ofReal (Real.exp (-V x)))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reweightMeasure {X : Type*} [MeasurableSpace X]
     (μ₀ : MeasureTheory.Measure X) (V : X → ℝ) : MeasureTheory.Measure X :=
   μ₀.withDensity (fun x ↦ ENNReal.ofReal (Real.exp (-V x)))

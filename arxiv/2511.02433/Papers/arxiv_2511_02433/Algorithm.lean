@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan S. Mihai, Florin Stoican, Martin
    Monnigmann, Bogdan D. Ciubotaru, "Explicit MPC for the constrained zonotope case with
-   low-rank matrix updates", arXiv:2511.02433 (v1), https://arxiv.org/abs/2511.02433. Original
+   low-rank matrix updates", arXiv:2511.02433 (v2), https://arxiv.org/abs/2511.02433. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2511_02433.CriticalRegion
 public import Papers.arxiv_2511_02433.MatrixUpdates
+public import Mathlib.Analysis.Complex.Norm
 
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.FinCases
@@ -23,18 +24,20 @@ import Mathlib.Tactic.FinCases
 Formalization of Section 5 Algorithms 1 and 2 and
 Section 6 joint non-vacuity (`czProposition6_nonvacuous`) of Stefan S. Mihai, Florin Stoican,
 Martin Monnigmann, and Bogdan D. Ciubotaru, *Explicit MPC for the constrained zonotope case with
-low-rank matrix updates* (`arXiv:2511.02433v1`), strictly inside
+low-rank matrix updates* (`arXiv:2511.02433v2`), strictly inside
 `namespace Papers.arxiv_2511_02433`, under standard Lean axioms.
 
 ## Main declarations
 
-- **Binary indicator operations and Algorithm 1 candidate generation (`alg:mpQP_CZ`)**:
+- **Binary indicator operations and Algorithm 1 candidate generation**:
   `czBitXor`, `czHyperPairDisjoint`, `czIsValidIndicator`, `czActiveSetOfIndicator`,
   `czActiveCount`, `czUnconstrainedCoords`, `czActivateLowerIndicator`, `czActivateUpperIndicator`,
   `czCandidateChildren`, `mem_czCandidateChildren_spec`, `mem_czCandidateChildren_iff`,
   `finite_validIndicators`, `ncard_validIndicators_le`.
-- **Recursive critical region update (`alg:computeCriticalRegion_recursive`)**:
-  `czGrevilleStepFromPinv`, `CZRecursiveStepResult`, `czRecursiveStep`, `czRecursiveStep_sound`.
+- **Recursive critical region update (Algorithm 2)**:
+  `czGrevilleStepFromPinv`, `czGrevilleStepFromPinvTol`, `czMatrixSpectrum`,
+  `czMinEigenvalueMod`, `CZRecursiveStepResult`, `czRecursiveStep`, `czRecursiveStep_sound_tol`,
+  `czRecursiveStep_sound`.
 - **Section 6 joint non-vacuity**:
   `czProposition6_nonvacuous`.
 -/
@@ -45,11 +48,11 @@ namespace Papers.arxiv_2511_02433
 
 open Matrix Convex
 
-/-! ### Section 5: Explicit MPC Algorithm 1 (`alg:mpQP_CZ`) and Algorithm 2 -/
+/-! ### Section 5: Explicit MPC Algorithms 1 and 2 -/
 
 section ExplicitMPCAlgorithm
 
-/-- Binary exclusive OR (`\label{eq:xor}`, line 588) on `{0, 1}` indicators. -/
+/-- Binary exclusive OR (Equation (70), `main.tex:1026`) on `{0, 1}` indicators. -/
 def czBitXor (x y : ℕ) : ℕ := if x = y then 0 else 1
 
 /-- Definitional unfolding of `czBitXor`. -/
@@ -69,8 +72,8 @@ theorem czBitXor_eq_zero_iff (x y : ℕ) : czBitXor x y = 0 ↔ x = y := by
 theorem czBitXor_eq_one_iff (x y : ℕ) : czBitXor x y = 1 ↔ x ≠ y := by
   simp [czBitXor_def]
 
-/-- Footnote 4 (line 582): for any $\xi \in \mathbb{R}^{\bar{D}}$, the upper bound $\xi_i = 1$
-and lower bound $-\xi_i = 1$ cannot be simultaneously active. -/
+/-- Footnote 4 (`main.tex:1021`): for any $\xi \in \mathbb{R}^{\bar{D}}$, the upper bound
+$\xi_i = 1$ and lower bound $-\xi_i = 1$ cannot be simultaneously active. -/
 theorem czHyperPairDisjoint {D : Type*} [Fintype D] [DecidableEq D] (ξ : D → ℝ) (i : D) :
     ¬ ((hypercubeMatrix D *ᵥ ξ) (Sum.inl i) = 1 ∧
        (hypercubeMatrix D *ᵥ ξ) (Sum.inr i) = 1) := by
@@ -108,8 +111,8 @@ def czActiveCount {D : Type*} [Fintype D] (a : D ⊕ D → ℕ) : ℕ :=
 theorem czActiveCount_def {D : Type*} [Fintype D] (a : D ⊕ D → ℕ) :
     czActiveCount a = (Finset.univ.filter (fun k ↦ a k = 1)).card := by rfl
 
-/-- Unconstrained generator coordinates $\mathcal{S}_{(\mathbb{A})}$ (`\label{eq:indicesToKeep}`,
-line 584) where neither $\xi_i \le 1$ nor $-\xi_i \le 1$ is active. -/
+/-- Unconstrained generator coordinates $\mathcal{S}_{(\mathbb{A})}$ (Equation (69),
+`main.tex:1023`) where neither $\xi_i \le 1$ nor $-\xi_i \le 1$ is active. -/
 def czUnconstrainedCoords {D : Type*} (a : D ⊕ D → ℕ) : Set D :=
   {i : D | czBitXor (a (Sum.inl i)) (a (Sum.inr i)) = 0 ∧ a (Sum.inl i) = 0}
 
@@ -224,7 +227,7 @@ theorem czActiveCount_activateUpper {D : Type*} [Fintype D] [DecidableEq D]
   simpa [mem_czActiveSetOfIndicator_iff] using hnotmem
 
 /-- Candidate child indicator set $\mathcal{G}$ generated from parent `h` in Algorithm 1
-Steps 4–10 (`\label{step:startMinSets}`–`\label{step:endMinSets}`). -/
+Steps 4–10 (`main.tex:984–990`). -/
 def czCandidateChildren {D : Type*} [DecidableEq D] (h : D ⊕ D → ℕ) :
     Set (D ⊕ D → ℕ) :=
   {h' | ∃ i ∈ czUnconstrainedCoords h,
@@ -423,6 +426,185 @@ private lemma czGrevilleStepFromPinv_eq_grevillePinvAppend {D κ : Type*} [Finty
   rw [czGrevilleStepFromPinv_def, Matrix.grevillePinvAppend_def, Matrix.grevilleB_def,
     Matrix.grevilleC_def, Matrix.grevilleD_def]
 
+/-- Tolerance-thresholded one-step Greville pseudoinverse column-append update expressed from
+`(T, Tpinv, y, ε)` (Remark 4.8, `main.tex:933–948`), branching on
+`Real.sqrt (c ⬝ᵥ c) > ε`. -/
+noncomputable def czGrevilleStepFromPinvTol {D κ : Type*} [Fintype D] [Fintype κ]
+    (T : Matrix D κ ℝ) (Tpinv : Matrix κ D ℝ) (y : D → ℝ) (ε : ℝ) : Matrix (κ ⊕ Unit) D ℝ :=
+  let d := Tpinv *ᵥ y
+  let c := y - T *ᵥ d
+  let b := @ite _ (Real.sqrt (c ⬝ᵥ c) > ε) (Classical.propDecidable _)
+    ((c ⬝ᵥ c)⁻¹ • c) ((1 + d ⬝ᵥ d)⁻¹ • (Tpinvᵀ *ᵥ d))
+  fromRows (Tpinv - vecMulVec d b) (replicateRow Unit b)
+
+/-- Definitional unfolding of `czGrevilleStepFromPinvTol`. -/
+theorem czGrevilleStepFromPinvTol_def {D κ : Type*} [Fintype D] [Fintype κ]
+    (T : Matrix D κ ℝ) (Tpinv : Matrix κ D ℝ) (y : D → ℝ) (ε : ℝ)
+    [Decidable (Real.sqrt ((y - T *ᵥ (Tpinv *ᵥ y)) ⬝ᵥ (y - T *ᵥ (Tpinv *ᵥ y))) > ε)] :
+    czGrevilleStepFromPinvTol T Tpinv y ε =
+      let d := Tpinv *ᵥ y
+      let c := y - T *ᵥ d
+      let b :=
+        if Real.sqrt (c ⬝ᵥ c) > ε then (c ⬝ᵥ c)⁻¹ • c
+        else (1 + d ⬝ᵥ d)⁻¹ • (Tpinvᵀ *ᵥ d)
+      fromRows (Tpinv - vecMulVec d b) (replicateRow Unit b) := by
+  unfold czGrevilleStepFromPinvTol
+  dsimp only
+  split_ifs <;> rfl
+
+/-- At zero tolerance `ε = 0`, `czGrevilleStepFromPinvTol` reduces to `czGrevilleStepFromPinv`. -/
+@[simp, grind =]
+theorem czGrevilleStepFromPinvTol_zero {D κ : Type*} [Fintype D] [Fintype κ]
+    (T : Matrix D κ ℝ) (Tpinv : Matrix κ D ℝ) (y : D → ℝ) :
+    czGrevilleStepFromPinvTol T Tpinv y 0 = czGrevilleStepFromPinv T Tpinv y := by
+  classical
+  rw [czGrevilleStepFromPinvTol_def, czGrevilleStepFromPinv_def]
+  have hiff :
+      Real.sqrt ((y - T *ᵥ (Tpinv *ᵥ y)) ⬝ᵥ (y - T *ᵥ (Tpinv *ᵥ y))) > 0 ↔
+        y - T *ᵥ (Tpinv *ᵥ y) ≠ 0 := by
+    rw [gt_iff_lt, Real.sqrt_pos, lt_iff_le_and_ne]
+    refine ⟨fun ⟨_, hne⟩ hc ↦ hne (by rw [hc, dotProduct_zero]), fun hne ↦ ?_⟩
+    exact ⟨Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _,
+      Ne.symm (mt dotProduct_self_eq_zero.mp hne)⟩
+  simp only [hiff]
+
+private lemma czGrevilleStepFromPinvTol_eq_grevillePinvAppend_of_branch {D κ : Type*}
+    [Fintype D] [Fintype κ] (T : Matrix D κ ℝ) (y : D → ℝ) {ε : ℝ} (hε : 0 ≤ ε)
+    (hbranch : y - T *ᵥ (T.pinv *ᵥ y) = 0 ∨
+      ε < Real.sqrt ((y - T *ᵥ (T.pinv *ᵥ y)) ⬝ᵥ (y - T *ᵥ (T.pinv *ᵥ y)))) :
+    czGrevilleStepFromPinvTol T T.pinv y ε = Matrix.grevillePinvAppend T y := by
+  classical
+  rw [czGrevilleStepFromPinvTol_def, Matrix.grevillePinvAppend_def, Matrix.grevilleB_def,
+    Matrix.grevilleC_def, Matrix.grevilleD_def]
+  rcases hbranch with hc0 | hgt
+  · have hnot1 : ¬ Real.sqrt ((y - T *ᵥ (T.pinv *ᵥ y)) ⬝ᵥ
+        (y - T *ᵥ (T.pinv *ᵥ y))) > ε := by
+      rw [hc0, dotProduct_zero, Real.sqrt_zero]
+      exact not_lt_of_ge hε
+    have hnot2 : ¬ (y - T *ᵥ (T.pinv *ᵥ y) ≠ 0) := not_not.mpr hc0
+    simp only [hnot1, ↓reduceIte, hnot2]
+  · have hpos : 0 < Real.sqrt ((y - T *ᵥ (T.pinv *ᵥ y)) ⬝ᵥ (y - T *ᵥ (T.pinv *ᵥ y))) :=
+      lt_of_le_of_lt hε hgt
+    have hne : y - T *ᵥ (T.pinv *ᵥ y) ≠ 0 := fun hc0 ↦ by
+      rw [hc0, dotProduct_zero, Real.sqrt_zero] at hpos
+      exact lt_irrefl _ hpos
+    dsimp only
+    simp only [gt_iff_lt.mpr hgt, ↓reduceIte]
+    split_ifs
+    rfl
+
+/-- Complex spectrum $\Lambda(V) = \{\lambda \in \mathbb{C} : \det(\lambda I - V) = 0\}$
+(`main.tex:280`) of a real square matrix $V \in \mathbb{R}^{d \times d}$. -/
+def czMatrixSpectrum {d : Type*} [Fintype d] [DecidableEq d] (V : Matrix d d ℝ) : Set ℂ :=
+  {μ : ℂ | (μ • (1 : Matrix d d ℂ) - V.map Complex.ofReal).det = 0}
+
+/-- Definitional unfolding of `czMatrixSpectrum`. -/
+theorem czMatrixSpectrum_def {d : Type*} [Fintype d] [DecidableEq d] (V : Matrix d d ℝ) :
+    czMatrixSpectrum V = {μ : ℂ | (μ • (1 : Matrix d d ℂ) - V.map Complex.ofReal).det = 0} := by
+  unfold czMatrixSpectrum; rfl
+
+/-- Minimum eigenvalue modulus $\min_{\lambda \in \Lambda(V)} |\lambda|$
+(Algorithm 2 Step 10, `main.tex:1050`). -/
+noncomputable def czMinEigenvalueMod {d : Type*} [Fintype d] [DecidableEq d]
+    (V : Matrix d d ℝ) : ℝ :=
+  sInf ((fun μ : ℂ ↦ ‖μ‖) '' czMatrixSpectrum V)
+
+/-- Definitional unfolding of `czMinEigenvalueMod`. -/
+theorem czMinEigenvalueMod_def {d : Type*} [Fintype d] [DecidableEq d] (V : Matrix d d ℝ) :
+    czMinEigenvalueMod V = sInf ((fun μ : ℂ ↦ ‖μ‖) '' czMatrixSpectrum V) := by
+  unfold czMinEigenvalueMod; rfl
+
+/-- Explicit quadratic characterization of `czMatrixSpectrum V` for `2 × 2` real matrices `V`. -/
+theorem czMatrixSpectrum_fin_two (V : Matrix (Fin 2) (Fin 2) ℝ) :
+    let tr : ℝ := V 0 0 + V 1 1
+    let Δ : ℝ := tr ^ 2 - 4 * V.det
+    let s : ℂ := if 0 ≤ Δ then (Real.sqrt Δ : ℂ) else Complex.I * (Real.sqrt (-Δ) : ℂ)
+    czMatrixSpectrum V = {((tr : ℂ) + s) / 2, ((tr : ℂ) - s) / 2} := by
+  intro tr Δ s
+  have hs2 : s ^ 2 = (Δ : ℂ) := by
+    dsimp only [s]
+    split_ifs with hΔ
+    · norm_cast
+      exact Real.sq_sqrt hΔ
+    · have hΔneg : 0 ≤ -Δ := by linarith
+      calc
+        (Complex.I * (Real.sqrt (-Δ) : ℂ)) ^ 2
+            = Complex.I ^ 2 * ((Real.sqrt (-Δ) ^ 2 : ℝ) : ℂ) := by push_cast; ring
+        _ = (-1 : ℂ) * ((-Δ : ℝ) : ℂ) := by rw [Complex.I_sq, Real.sq_sqrt hΔneg]
+        _ = (Δ : ℂ) := by push_cast; ring
+  ext μ
+  simp only [czMatrixSpectrum_def, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+  have hdet :
+      (μ • (1 : Matrix (Fin 2) (Fin 2) ℂ) - V.map Complex.ofReal).det =
+        (μ - ((tr : ℂ) + s) / 2) * (μ - ((tr : ℂ) - s) / 2) := by
+    rw [Matrix.det_fin_two]
+    simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.map_apply,
+      smul_eq_mul, Fin.isValue, one_ne_zero, zero_ne_one, ↓reduceIte, mul_one, mul_zero,
+      zero_sub]
+    have hD : (V.det : ℂ) = (V 0 0 : ℂ) * (V 1 1 : ℂ) - (V 0 1 : ℂ) * (V 1 0 : ℂ) := by
+      rw [Matrix.det_fin_two]; push_cast; ring
+    have hΔc : (Δ : ℂ) = (tr : ℂ) ^ 2 - 4 * (V.det : ℂ) := by
+      dsimp only [Δ]; push_cast; ring
+    have htrc : (tr : ℂ) = (V 0 0 : ℂ) + (V 1 1 : ℂ) := by
+      dsimp only [tr]; push_cast; ring
+    have hsq : (μ - ((tr : ℂ) + s) / 2) * (μ - ((tr : ℂ) - s) / 2) =
+        μ ^ 2 - (tr : ℂ) * μ + ((tr : ℂ) ^ 2 - s ^ 2) / 4 := by ring
+    rw [hsq, hs2, hΔc, htrc, hD]
+    ring
+  rw [hdet, mul_eq_zero, sub_eq_zero, sub_eq_zero]
+
+/-- For a `2 × 2` real matrix `V`, `0 ∈ czMatrixSpectrum V` iff `V.det = 0`. -/
+theorem zero_mem_czMatrixSpectrum_fin_two_iff (V : Matrix (Fin 2) (Fin 2) ℝ) :
+    (0 : ℂ) ∈ czMatrixSpectrum V ↔ V.det = 0 := by
+  rw [czMatrixSpectrum_def, Set.mem_ofPred_eq, Matrix.det_fin_two]
+  simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.map_apply,
+    smul_eq_mul, zero_mul, zero_sub, Fin.isValue]
+  rw [Matrix.det_fin_two]
+  have h :
+      (-(V 0 0 : ℂ)) * (-(V 1 1 : ℂ)) - (-(V 0 1 : ℂ)) * (-(V 1 0 : ℂ)) =
+        ((V 0 0 * V 1 1 - V 0 1 * V 1 0 : ℝ) : ℂ) := by
+    push_cast; ring
+  rw [h, Complex.ofReal_eq_zero]
+
+private lemma sInf_pair_real (a b : ℝ) : sInf ({a, b} : Set ℝ) = min a b := by
+  refine le_antisymm ?_ ?_
+  · refine le_min (csInf_le ⟨min a b, ?_⟩ (Set.mem_insert a {b}))
+      (csInf_le ⟨min a b, ?_⟩ (Set.mem_insert_of_mem a rfl))
+    · rintro x (rfl | rfl) <;> [exact min_le_left _ _; exact min_le_right _ _]
+    · rintro x (rfl | rfl) <;> [exact min_le_left _ _; exact min_le_right _ _]
+  · refine le_csInf ⟨a, Set.mem_insert a {b}⟩ ?_
+    rintro x (rfl | rfl)
+    · exact min_le_left _ _
+    · exact min_le_right _ _
+
+/-- For a `2 × 2` real matrix `V`, `ε < czMinEigenvalueMod V` iff every eigenvalue `μ ∈ Λ(V)`
+satisfies `ε < ‖μ‖`. -/
+theorem lt_czMinEigenvalueMod_fin_two_iff (V : Matrix (Fin 2) (Fin 2) ℝ) (ε : ℝ) :
+    ε < czMinEigenvalueMod V ↔ ∀ μ ∈ czMatrixSpectrum V, ε < ‖μ‖ := by
+  rw [czMinEigenvalueMod_def, czMatrixSpectrum_fin_two]
+  simp only [Set.image_pair, sInf_pair_real, lt_min_iff, Set.mem_insert_iff,
+    Set.mem_singleton_iff, forall_eq_or_imp, forall_eq]
+
+/-- If `0 ≤ ε` and `ε < czMinEigenvalueMod V`, then `V.det ≠ 0`. -/
+theorem det_ne_zero_of_lt_czMinEigenvalueMod (V : Matrix (Fin 2) (Fin 2) ℝ) {ε : ℝ}
+    (hε : 0 ≤ ε) (hlt : ε < czMinEigenvalueMod V) : V.det ≠ 0 := by
+  intro hdet
+  have h0 : (0 : ℂ) ∈ czMatrixSpectrum V := (zero_mem_czMatrixSpectrum_fin_two_iff V).mpr hdet
+  have hlt0 := (lt_czMinEigenvalueMod_fin_two_iff V ε).mp hlt 0 h0
+  rw [norm_zero] at hlt0
+  linarith
+
+/-- At zero tolerance `ε = 0`, `0 < czMinEigenvalueMod V` is equivalent to `V.det ≠ 0`. -/
+theorem zero_lt_czMinEigenvalueMod_fin_two_iff (V : Matrix (Fin 2) (Fin 2) ℝ) :
+    0 < czMinEigenvalueMod V ↔ V.det ≠ 0 := by
+  refine ⟨det_ne_zero_of_lt_czMinEigenvalueMod V le_rfl, fun hdet ↦ ?_⟩
+  rw [lt_czMinEigenvalueMod_fin_two_iff]
+  intro μ hμ
+  rw [norm_pos_iff]
+  intro hμ0
+  subst hμ0
+  exact hdet ((zero_mem_czMatrixSpectrum_fin_two_iff V).mp hμ)
+
 /-- Updated matrices and polyhedral critical region half-space representation returned by a
 successful step of Algorithm 2. -/
 structure CZRecursiveStepResult (D n nc : Type*) (nA d : ℕ) (Ibar : Type*) where
@@ -441,12 +623,12 @@ structure CZRecursiveStepResult (D n nc : Type*) (nA d : ℕ) (Ibar : Type*) whe
   /-- Half-space constraint RHS vector $\ell_{(\bar{\mathbb{A}})}$ of the critical region. -/
   labar : Ibar ⊕ Fin (nA + 1) → ℝ
 
-/-- Recursive critical region update step modeling Algorithm 2
-(`alg:computeCriticalRegion_recursive`, lines 595–620): updates $Z_{(\bar{\mathbb{A}})}$,
-$T_{(\bar{\mathbb{A}})}^+$, and $K_{(\bar{\mathbb{A}})}^{-1}$ via sparse null-space intersection,
-permuted Greville update, and rank-two Woodbury update after checking pivot nonvanishing,
-reduced-Hessian positive definiteness, and `2 × 2` capacitance nonsingularity above
-tolerance `ε`. -/
+/-- Recursive critical region update step modeling Algorithm 2 (`main.tex:1035–1060`): updates
+$Z_{(\bar{\mathbb{A}})}$, $T_{(\bar{\mathbb{A}})}^+$ via `czGrevilleStepFromPinvTol`
+(Equation (66), Remark 4.8), and $K_{(\bar{\mathbb{A}})}^{-1}$ via sparse null-space intersection
+and rank-two Woodbury update after checking pivot nonvanishing, reduced-Hessian positive
+definiteness, and the `2 × 2` capacitance spectrum guard `ε < min_{λ ∈ Λ(cap)} |λ|`
+(Step 10, `main.tex:1050`, using `Wmat` for the Eq. (63) factor printed as `V` in Step 10). -/
 noncomputable def czRecursiveStep {D U n nc Ibar : Type*} {nA d : ℕ}
     [Fintype D] [DecidableEq D] [Fintype U] [Fintype nc]
     (GD : Matrix U D ℝ) (Qtilde : Matrix U U ℝ) (Htilde : Matrix n U ℝ) (cD : U → ℝ)
@@ -463,12 +645,13 @@ noncomputable def czRecursiveStep {D U n nc Ibar : Type*} {nA d : ℕ}
   let Umat := (kktUpdateU (ρ := nc ⊕ Fin nA) j (sparseKernelRow z j)).submatrix e.symm id
   let Wmat := kktUpdateW y ((ZAᵀ * GDᵀ * Qtilde * GD) j)
   let cap : Matrix (Fin 2) (Fin 2) ℝ := 1 + Wmat * KinvA * Umat
-  @ite _ (z j ≠ 0 ∧ (ZAbarᵀ * GDᵀ * Qtilde * GD * ZAbar).PosDef ∧ 0 ≤ ε ∧ ε < |cap.det|)
+  @ite _ (z j ≠ 0 ∧ (ZAbarᵀ * GDᵀ * Qtilde * GD * ZAbar).PosDef ∧ ε < czMinEigenvalueMod cap)
     (Classical.propDecidable _)
     (let eCol : (nc ⊕ Fin (nA + 1)) ≃ ((nc ⊕ Fin nA) ⊕ Unit) :=
       (Equiv.sumCongr (Equiv.refl nc) (insertActiveEquiv p).symm).trans
         (Equiv.sumAssoc nc (Fin nA) Unit).symm
-     let TpinvAbar := (czGrevilleStepFromPinv (czMatrixT FD YA) TpinvA y).submatrix eCol id
+     let TpinvAbar :=
+       (czGrevilleStepFromPinvTol (czMatrixT FD YA) TpinvA y ε).submatrix eCol id
      let KinvAbar :=
        (KinvA - KinvA * Umat * cap⁻¹ * Wmat * KinvA) *
          (rowPermMatrix (kktSquarePerm e ebar j p))ᵀ
@@ -496,11 +679,10 @@ theorem czRecursiveStep_def {D U n nc Ibar : Type*} {nA d : ℕ}
     [Decidable ((y ᵥ* ZA) j ≠ 0 ∧
       ((ZA * sparseKernelMatrix (y ᵥ* ZA) j)ᵀ * GDᵀ * Qtilde * GD *
         (ZA * sparseKernelMatrix (y ᵥ* ZA) j)).PosDef ∧
-      0 ≤ ε ∧
-      ε < |((1 : Matrix (Fin 2) (Fin 2) ℝ) +
+      ε < czMinEigenvalueMod ((1 : Matrix (Fin 2) (Fin 2) ℝ) +
         kktUpdateW y ((ZAᵀ * GDᵀ * Qtilde * GD) j) * KinvA *
           (kktUpdateU (ρ := nc ⊕ Fin nA) j
-            (sparseKernelRow (y ᵥ* ZA) j)).submatrix e.symm id).det|)] :
+            (sparseKernelRow (y ᵥ* ZA) j)).submatrix e.symm id))] :
     czRecursiveStep GD Qtilde Htilde cD FD θ1D θ2D YA YIbar e ebar
         ZA KinvA TpinvA y j p ε =
       let z := y ᵥ* ZA
@@ -508,11 +690,12 @@ theorem czRecursiveStep_def {D U n nc Ibar : Type*} {nA d : ℕ}
       let Umat := (kktUpdateU (ρ := nc ⊕ Fin nA) j (sparseKernelRow z j)).submatrix e.symm id
       let Wmat := kktUpdateW y ((ZAᵀ * GDᵀ * Qtilde * GD) j)
       let cap : Matrix (Fin 2) (Fin 2) ℝ := 1 + Wmat * KinvA * Umat
-      if z j ≠ 0 ∧ (ZAbarᵀ * GDᵀ * Qtilde * GD * ZAbar).PosDef ∧ 0 ≤ ε ∧ ε < |cap.det| then
+      if z j ≠ 0 ∧ (ZAbarᵀ * GDᵀ * Qtilde * GD * ZAbar).PosDef ∧ ε < czMinEigenvalueMod cap then
         let eCol : (nc ⊕ Fin (nA + 1)) ≃ ((nc ⊕ Fin nA) ⊕ Unit) :=
           (Equiv.sumCongr (Equiv.refl nc) (insertActiveEquiv p).symm).trans
             (Equiv.sumAssoc nc (Fin nA) Unit).symm
-        let TpinvAbar := (czGrevilleStepFromPinv (czMatrixT FD YA) TpinvA y).submatrix eCol id
+        let TpinvAbar :=
+          (czGrevilleStepFromPinvTol (czMatrixT FD YA) TpinvA y ε).submatrix eCol id
         let KinvAbar :=
           (KinvA - KinvA * Umat * cap⁻¹ * Wmat * KinvA) *
             (rowPermMatrix (kktSquarePerm e ebar j p))ᵀ
@@ -555,13 +738,14 @@ private lemma czMatrixK_mul_submatrix_eq_one {D U nc A d : Type*}
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   simp [kktSquareMatrix_def, kktBlockMatrix_def, czMatrixK_def]
 
-/-- **Soundness of Algorithm 2**: whenever
+/-- **Tolerance-aware soundness of Algorithm 2**: for any nonnegative tolerance `0 ≤ ε`, whenever
 `czRecursiveStep` succeeds with `some res` from valid parent invariants `(ZA, KinvA, TpinvA)`,
 `res.ZAbar` spans `ker T_Abarᵀ` with injective `mulVec`,
 `res.ZAbarᵀ * GDᵀ * Qtilde * GD * res.ZAbar` is positive definite, `res.KinvAbar` is the two-sided
-inverse of `kktSquareMatrix ebar ...`, `res.TpinvAbar = T_Abar.pinv`, and
-`res.Labar.halfspacePolyhedron res.labar = czCriticalRegion ...`. -/
-theorem czRecursiveStep_sound {D U n nc Ibar : Type*} {nA d : ℕ}
+inverse of `kktSquareMatrix ebar ...`, `res.Labar.halfspacePolyhedron res.labar =
+czCriticalRegion ...`, and `res.TpinvAbar = (czMatrixT FD YAbar).pinv` whenever the Greville
+residual either vanishes (`c = 0`) or exceeds `ε` in Euclidean norm. -/
+theorem czRecursiveStep_sound_tol {D U n nc Ibar : Type*} {nA d : ℕ}
     [Fintype D] [DecidableEq D] [Fintype U] [Fintype n] [Fintype nc] [DecidableEq nc]
     (GD : Matrix U D ℝ) (Qtilde : Matrix U U ℝ) (Htilde : Matrix n U ℝ) (cD : U → ℝ)
     (FD : Matrix nc D ℝ) (θ1D : nc → ℝ) (θ2D : Matrix nc n ℝ)
@@ -570,7 +754,7 @@ theorem czRecursiveStep_sound {D U n nc Ibar : Type*} {nA d : ℕ}
     (ebar : (Fin d ⊕ (nc ⊕ Fin (nA + 1))) ≃ D)
     (ZA : Matrix D (Fin (d + 1)) ℝ) (KinvA : Matrix D D ℝ)
     (TpinvA : Matrix (nc ⊕ Fin nA) D ℝ)
-    (y : D → ℝ) (j : Fin (d + 1)) (p : Fin (nA + 1)) (ε : ℝ)
+    (y : D → ℝ) (j : Fin (d + 1)) (p : Fin (nA + 1)) {ε : ℝ} (hε : 0 ≤ ε)
     (hZ_ker : ∀ z : D → ℝ, (czMatrixT FD YA)ᵀ *ᵥ z = 0 ↔ ∃ v : Fin (d + 1) → ℝ, ZA *ᵥ v = z)
     (hZ_inj : Function.Injective ZA.mulVec)
     (hKA1 : kktSquareMatrix e GD Qtilde FD YA ZA * KinvA = 1)
@@ -583,13 +767,14 @@ theorem czRecursiveStep_sound {D U n nc Ibar : Type*} {nA d : ℕ}
     let KinvAbar_block := res.KinvAbar.submatrix id ebar
     let κ1bar := czKappa1 (A := Fin (nA + 1)) GD Qtilde cD θ1D res.ZAbar
     let κ2bar := czKappa2 (A := Fin (nA + 1)) GD Htilde θ2D res.ZAbar
+    let c := y - czMatrixT FD YA *ᵥ (TpinvA *ᵥ y)
     (∀ z : D → ℝ, (czMatrixT FD YAbar)ᵀ *ᵥ z = 0 ↔ ∃ w : Fin d → ℝ, res.ZAbar *ᵥ w = z) ∧
       Function.Injective res.ZAbar.mulVec ∧
       (res.ZAbarᵀ * GDᵀ * Qtilde * GD * res.ZAbar).PosDef ∧
       kktSquareMatrix ebar GD Qtilde FD YAbar res.ZAbar * res.KinvAbar = 1 ∧
       res.KinvAbar * kktSquareMatrix ebar GD Qtilde FD YAbar res.ZAbar = 1 ∧
       czMatrixK GD Qtilde FD YAbar res.ZAbar * KinvAbar_block = 1 ∧
-      res.TpinvAbar = (czMatrixT FD YAbar).pinv ∧
+      ((c = 0 ∨ ε < Real.sqrt (c ⬝ᵥ c)) → res.TpinvAbar = (czMatrixT FD YAbar).pinv) ∧
       res.Labar.halfspacePolyhedron res.labar =
         czCriticalRegion YIbar KinvAbar_block κ1bar κ2bar res.SAbar res.sAbar := by
   classical
@@ -597,7 +782,7 @@ theorem czRecursiveStep_sound {D U n nc Ibar : Type*} {nA d : ℕ}
   dsimp only at hstep
   split_ifs at hstep with hcond
   cases hstep
-  obtain ⟨hyz, hPD, hε0, hεdet⟩ := hcond
+  obtain ⟨hyz, hPD, hεeig⟩ := hcond
   dsimp only
   have hZ_rows : ∀ z : D → ℝ, fromRows FD YA *ᵥ z = 0 ↔ ∃ v : Fin (d + 1) → ℝ, ZA *ᵥ v = z := by
     intro z; rw [← czMatrixT_transpose_eq_fromRows]; exact hZ_ker z
@@ -641,7 +826,7 @@ theorem czRecursiveStep_sound {D U n nc Ibar : Type*} {nA d : ℕ}
       kktUpdateW y ((ZAᵀ * GDᵀ * Qtilde * GD) j) * KinvA *
         (kktUpdateU (ρ := nc ⊕ Fin nA) j (sparseKernelRow (y ᵥ* ZA) j)).submatrix e.symm id).det ≠
       0 :=
-    abs_pos.mp (lt_of_le_of_lt hε0 hεdet)
+    det_ne_zero_of_lt_czMinEigenvalueMod _ hε hεeig
   have hcap_unit : IsUnit ((1 : Matrix (Fin 2) (Fin 2) ℝ) +
       kktUpdateW y ((ZAᵀ * GDᵀ * Qtilde * GD) j) *
         (kktSquareMatrix e GD Qtilde FD YA ZA)⁻¹ *
@@ -690,11 +875,17 @@ theorem czRecursiveStep_sound {D U n nc Ibar : Type*} {nA d : ℕ}
         (ZA * sparseKernelMatrix (y ᵥ* ZA) j) = 1 := by
     rw [← hinv_bar]
     exact Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hKbar_unit)
-  have hTpinv_eq : (czGrevilleStepFromPinv (czMatrixT FD YA) TpinvA y).submatrix
-      ((Equiv.sumCongr (Equiv.refl nc) (insertActiveEquiv p).symm).trans
-        (Equiv.sumAssoc nc (Fin nA) Unit).symm) id =
-      (czMatrixT FD
-        ((fromRows YA (replicateRow Unit y)).submatrix (insertActiveEquiv p).symm id)).pinv := by
+  have hTpinv_eq :
+      (y - czMatrixT FD YA *ᵥ (TpinvA *ᵥ y) = 0 ∨
+          ε < Real.sqrt ((y - czMatrixT FD YA *ᵥ (TpinvA *ᵥ y)) ⬝ᵥ
+            (y - czMatrixT FD YA *ᵥ (TpinvA *ᵥ y)))) →
+        (czGrevilleStepFromPinvTol (czMatrixT FD YA) TpinvA y ε).submatrix
+          ((Equiv.sumCongr (Equiv.refl nc) (insertActiveEquiv p).symm).trans
+            (Equiv.sumAssoc nc (Fin nA) Unit).symm) id =
+          (czMatrixT FD
+            ((fromRows YA (replicateRow Unit y)).submatrix
+              (insertActiveEquiv p).symm id)).pinv := by
+    intro hbranch
     subst hTpinvA
     rw [czMatrixT_insert_eq_submatrix]
     have hsub : (Matrix.fromCols (czMatrixT FD YA) (Matrix.replicateCol Unit y)).submatrix id
@@ -705,24 +896,74 @@ theorem czRecursiveStep_sound {D U n nc Ibar : Type*} {nA d : ℕ}
           ((Equiv.sumCongr (Equiv.refl nc) (insertActiveEquiv p).symm).trans
             (Equiv.sumAssoc nc (Fin nA) Unit).symm) := rfl
     rw [hsub, Matrix.pinv_submatrix, Matrix.pinv_fromCols_replicateCol,
-      czGrevilleStepFromPinv_eq_grevillePinvAppend]
+      czGrevilleStepFromPinvTol_eq_grevillePinvAppend_of_branch _ _ hε hbranch]
     rfl
   refine ⟨hker_bar, mulVec_mul_sparseKernelMatrix_injective hZ_inj _ j, hPD,
     hKbar1, hKbar2, czMatrixK_mul_submatrix_eq_one _ _ _ _ _ ebar hKbar1, hTpinv_eq,
     (czCriticalRegion_eq_halfspacePolyhedron _ _ _ _ _ _).symm⟩
 
+/-- **Exact soundness of Algorithm 2 (`ε = 0`)**: whenever `czRecursiveStep` succeeds with
+`some res` at tolerance `ε = 0` from valid parent invariants `(ZA, KinvA, TpinvA)`, `res.ZAbar`
+spans `ker T_Abarᵀ` with injective `mulVec`, `res.ZAbarᵀ * GDᵀ * Qtilde * GD * res.ZAbar` is
+positive definite, `res.KinvAbar` is the two-sided inverse of `kktSquareMatrix ebar ...`,
+`res.TpinvAbar = T_Abar.pinv`, and `res.Labar.halfspacePolyhedron res.labar =
+czCriticalRegion ...`. -/
+theorem czRecursiveStep_sound {D U n nc Ibar : Type*} {nA d : ℕ}
+    [Fintype D] [DecidableEq D] [Fintype U] [Fintype n] [Fintype nc] [DecidableEq nc]
+    (GD : Matrix U D ℝ) (Qtilde : Matrix U U ℝ) (Htilde : Matrix n U ℝ) (cD : U → ℝ)
+    (FD : Matrix nc D ℝ) (θ1D : nc → ℝ) (θ2D : Matrix nc n ℝ)
+    (YA : Matrix (Fin nA) D ℝ) (YIbar : Matrix Ibar D ℝ)
+    (e : (Fin (d + 1) ⊕ (nc ⊕ Fin nA)) ≃ D)
+    (ebar : (Fin d ⊕ (nc ⊕ Fin (nA + 1))) ≃ D)
+    (ZA : Matrix D (Fin (d + 1)) ℝ) (KinvA : Matrix D D ℝ)
+    (TpinvA : Matrix (nc ⊕ Fin nA) D ℝ)
+    (y : D → ℝ) (j : Fin (d + 1)) (p : Fin (nA + 1)) {ε : ℝ} (hε : ε = 0)
+    (hZ_ker : ∀ z : D → ℝ, (czMatrixT FD YA)ᵀ *ᵥ z = 0 ↔ ∃ v : Fin (d + 1) → ℝ, ZA *ᵥ v = z)
+    (hZ_inj : Function.Injective ZA.mulVec)
+    (hKA1 : kktSquareMatrix e GD Qtilde FD YA ZA * KinvA = 1)
+    (hKA2 : KinvA * kktSquareMatrix e GD Qtilde FD YA ZA = 1)
+    (hTpinvA : TpinvA = (czMatrixT FD YA).pinv)
+    {res : CZRecursiveStepResult D n nc nA d Ibar}
+    (hstep : czRecursiveStep GD Qtilde Htilde cD FD θ1D θ2D YA YIbar e ebar
+      ZA KinvA TpinvA y j p ε = some res) :
+    let YAbar := (fromRows YA (replicateRow Unit y)).submatrix (insertActiveEquiv p).symm id
+    let KinvAbar_block := res.KinvAbar.submatrix id ebar
+    let κ1bar := czKappa1 (A := Fin (nA + 1)) GD Qtilde cD θ1D res.ZAbar
+    let κ2bar := czKappa2 (A := Fin (nA + 1)) GD Htilde θ2D res.ZAbar
+    (∀ z : D → ℝ, (czMatrixT FD YAbar)ᵀ *ᵥ z = 0 ↔ ∃ w : Fin d → ℝ, res.ZAbar *ᵥ w = z) ∧
+      Function.Injective res.ZAbar.mulVec ∧
+      (res.ZAbarᵀ * GDᵀ * Qtilde * GD * res.ZAbar).PosDef ∧
+      kktSquareMatrix ebar GD Qtilde FD YAbar res.ZAbar * res.KinvAbar = 1 ∧
+      res.KinvAbar * kktSquareMatrix ebar GD Qtilde FD YAbar res.ZAbar = 1 ∧
+      czMatrixK GD Qtilde FD YAbar res.ZAbar * KinvAbar_block = 1 ∧
+      res.TpinvAbar = (czMatrixT FD YAbar).pinv ∧
+      res.Labar.halfspacePolyhedron res.labar =
+        czCriticalRegion YIbar KinvAbar_block κ1bar κ2bar res.SAbar res.sAbar := by
+  subst hε
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := czRecursiveStep_sound_tol GD Qtilde Htilde cD FD θ1D
+    θ2D YA YIbar e ebar ZA KinvA TpinvA y j p le_rfl hZ_ker hZ_inj hKA1 hKA2 hTpinvA hstep
+  refine ⟨h1, h2, h3, h4, h5, h6, h7 ?_, h8⟩
+  by_cases hc : y - czMatrixT FD YA *ᵥ (TpinvA *ᵥ y) = 0
+  · exact Or.inl hc
+  · right
+    rw [Real.sqrt_pos, lt_iff_le_and_ne]
+    exact ⟨Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _,
+      Ne.symm (mt dotProduct_self_eq_zero.mp hc)⟩
+
 end ExplicitMPCAlgorithm
 
-/-! ### Section 6: Joint Non-Vacuity Witness for Proposition 6 (`prop:kkt_z`) -/
+/-! ### Section 6: Joint Non-Vacuity Witness for Proposition 4.1 -/
 
 section JointNonVacuity
 
 /-- Local decidable equality shortcut for the 3-generator lifted index type `czGenIdx`. -/
+@[nolint defsWithUnderscore]
 local instance instDecidableEqCZGenIdx (N : ℕ) :
     DecidableEq (czGenIdx N (Fin 1) (Fin 1) (Fin 1)) :=
   inferInstance
 
 /-- Local decidable equality shortcut for the lifted equality index type `czEqIdx`. -/
+@[nolint defsWithUnderscore]
 local instance instDecidableEqCZEqIdx (N : ℕ) :
     DecidableEq (czEqIdx N (Fin 1) Empty) :=
   inferInstance
@@ -1016,5 +1257,13 @@ theorem czProposition6_nonvacuous :
       Aset ZA Kinv hZ_ker hK1 hx₀
 
 end JointNonVacuity
+
+attribute [nolint defsWithUnderscore]
+  czBitXor czIsValidIndicator czActiveSetOfIndicator czActiveCount czUnconstrainedCoords
+  czActivateLowerIndicator czActivateUpperIndicator czCandidateChildren czGrevilleStepFromPinv
+  czGrevilleStepFromPinvTol czMatrixSpectrum czMinEigenvalueMod czRecursiveStep
+  CZRecursiveStepResult.ZAbar CZRecursiveStepResult.KinvAbar CZRecursiveStepResult.TpinvAbar
+  CZRecursiveStepResult.SAbar CZRecursiveStepResult.sAbar CZRecursiveStepResult.Labar
+  CZRecursiveStepResult.labar
 
 end Papers.arxiv_2511_02433

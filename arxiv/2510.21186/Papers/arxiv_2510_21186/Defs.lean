@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoît Collins, Sho Matsumoto, "Weingarten
-   Calculus with Virtual Isometries", arXiv:2510.21186v1, https://arxiv.org/abs/2510.21186, DOI:
+   Calculus with Virtual Isometries", arXiv:2510.21186v4, https://arxiv.org/abs/2510.21186, DOI:
    https://doi.org/10.3842/SIGMA.2026.077. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,11 +13,11 @@ public import PaperLib.Probability.RandomMatrix.UnitaryWeingarten.WeingartenForm
 public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
-# Definitions, Virtual Isometries, and Combinatorial Preliminaries (`arXiv:2510.21186v1`)
+# Definitions, Virtual Isometries, and Combinatorial Preliminaries (`arXiv:2510.21186v4`)
 
 This module formalizes the foundational definitions, virtual-isometry constructions, sequence
 multiplicities, and symmetric-group transition functions of Benoît Collins and Sho Matsumoto,
-*"Weingarten Calculus with Virtual Isometries"* (`arXiv:2510.21186v1`, *SIGMA* 22 (2026), 077).
+*"Weingarten Calculus with Virtual Isometries"* (`arXiv:2510.21186v4`, *SIGMA* 22 (2026), 077).
 
 All declarations reside strictly inside `namespace Papers.arxiv_2510_21186` and build directly on
 canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
@@ -44,16 +44,16 @@ canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 ## Source correspondence
 
-- `CollinsMatsumoto20251024.tex:110-135`: `unitaryMoment_eq_zero_of_ne`,
+- `sigma26-077.tex`, §1.1: `unitaryMoment_eq_zero_of_ne`,
   `unitaryWeingarten_formula`, `weingarten_eq_haar_col_moment`.
-- `CollinsMatsumoto20251024.tex:173-210`: `VirtualIsometry`, `virtualIsometryFromSpheres`,
+- `sigma26-077.tex`, §1.3: `VirtualIsometry`, `virtualIsometryFromSpheres`,
   `virtualIsometryFromSpheres_proj_succ`, `virtualIsometryFromSpheres_marginal_haar`.
-- `CollinsMatsumoto20251024.tex:258-261`: `risingFactorial`.
-- `CollinsMatsumoto20251024.tex:391-402`: `seqMult`, `IsSeqPerm`.
-- `CollinsMatsumoto20251024.tex:479-488`: `rowSum`, `colSum`, `matSum`.
-- `CollinsMatsumoto20251024.tex:894-905`: `ascensionFun`.
-- `CollinsMatsumoto20251024.tex:1121-1136`: `descensionFun`.
-- `CollinsMatsumoto20251024.tex:1251-1258`: `equalDegreeKernel`.
+- `sigma26-077.tex:254-257`: `risingFactorial`.
+- `sigma26-077.tex:378-388`: `seqMult`, `IsSeqPerm`.
+- `sigma26-077.tex:465-474`: `rowSum`, `colSum`, `matSum`.
+- `sigma26-077.tex:912-923` (`Definition 3.1`): `ascensionFun`.
+- `sigma26-077.tex:1145-1159` (`Definition 3.6`): `descensionFun`.
+- `sigma26-077.tex:1280-1286` (`Eq. (3.6)`): `equalDegreeKernel`.
 
 ## Formalization Notes
 
@@ -188,7 +188,7 @@ theorem paperInner_eq_inner {n : ℕ} (v w : EuclideanSpace ℂ (Fin n)) :
 /-! ### 2. Section 1.1: Unitary Weingarten Calculus Preliminaries -/
 
 /-- Unbalanced polynomial moments on $\mathrm{U}(n)$ vanish when $k \ne l$
-(`CollinsMatsumoto20251024.tex:110-115`). -/
+(`sigma26-077.tex:90-95`). -/
 theorem unitaryMoment_eq_zero_of_ne {n k l : ℕ} (hkl : k ≠ l)
     (i j : Fin k → Fin n) (i' j' : Fin l → Fin n) :
     ∫ U : Matrix.unitaryGroup (Fin n) ℂ,
@@ -197,7 +197,7 @@ theorem unitaryMoment_eq_zero_of_ne {n k l : ℕ} (hkl : k ≠ l)
         ∂haarProb (Matrix.unitaryGroup (Fin n) ℂ) = 0 :=
   integral_prod_mul_conj_unitaryGroup_haarProb_eq_zero_of_ne hkl i j i' j'
 
-/-- Balanced unitary Weingarten formula (`\label{eq:Wg_F}`, `CollinsMatsumoto20251024.tex:118-125`):
+/-- Balanced unitary Weingarten formula (Eq. (1.1), `sigma26-077.tex:97-105`):
 for any $n, k \in \mathbb{N}$ and index tuples $i, j, i', j' : \mathrm{Fin}\,k \to \mathrm{Fin}\,n$,
 the Haar expectation of $\prod_r u_{i_r, j_r} \overline{u_{i'_r, j'_r}}$ equals the double sum over
 $\mathfrak{S}_k$ weighted by `Weingarten.weingartenFun (n : ℂ) (σ * τ⁻¹)`. -/
@@ -213,7 +213,7 @@ theorem unitaryWeingarten_formula (n k : ℕ) (i j i' j' : Fin k → Fin n) :
   integral_prod_mul_conj_unitaryGroup_haarProb_weingartenFun n k i j i' j'
 
 /-- Column-permuted matrix-element formula for $\mathrm{Wg}_{k,n}(\sigma)$ when $k \le n$
-(`CollinsMatsumoto20251024.tex:131-134`). -/
+(`sigma26-077.tex:111-115`). -/
 theorem weingarten_eq_haar_col_moment {n k : ℕ} (hk : k ≤ n) (σ : Equiv.Perm (Fin k)) :
     weingartenFun (n : ℂ) σ =
       ∫ U : Matrix.unitaryGroup (Fin n) ℂ,
@@ -223,7 +223,7 @@ theorem weingarten_eq_haar_col_moment {n k : ℕ} (hk : k ≤ n) (σ : Equiv.Per
   weingartenFun_eq_integral_haarProb hk σ
 
 /-- Row-permuted matrix-element formula for $\mathrm{Wg}_{k,n}(\pi)$ when $k \le n$
-(`CollinsMatsumoto20251024.tex:922-926`). -/
+(`sigma26-077.tex:940-945`). -/
 theorem weingarten_eq_haar_row_moment {n k : ℕ} (hk : k ≤ n) (π : Equiv.Perm (Fin k)) :
     weingartenFun (n : ℂ) π =
       ∫ U : Matrix.unitaryGroup (Fin n) ℂ,
@@ -234,7 +234,7 @@ theorem weingarten_eq_haar_row_moment {n k : ℕ} (hk : k ≤ n) (π : Equiv.Per
 
 /-! ### 3. Section 1.3: Virtual Isometries and Inductive Construction -/
 
-/-- A virtual isometry (`CollinsMatsumoto20251024.tex:173-181`) is a coherent tower
+/-- A virtual isometry (`sigma26-077.tex:167-175`) is a coherent tower
 $(g_{m+1})_{m \in \mathbb{N}}$ of unitary matrices $g_{m+1} \in \mathrm{U}(m + 1)$ satisfying
 Neretin's projection relation $\pi_{m+2}(g_{m+2}) = g_{m+1}$ at every level $m \in \mathbb{N}$. -/
 @[ext]
@@ -246,7 +246,7 @@ structure VirtualIsometry where
   proj_succ : ∀ m : ℕ, Matrix.neretinProj (matrix (m + 1)) = matrix m
 
 /-- Inductive sequence of unitary matrices constructed from a sequence of unit-sphere vectors
-$(x_{m+1})_{m \in \mathbb{N}}$ (`CollinsMatsumoto20251024.tex:199-202`). -/
+$(x_{m+1})_{m \in \mathbb{N}}$ (`sigma26-077.tex:192-196`). -/
 def virtualIsometryMatrixSeq
     (x : ∀ m : ℕ, Metric.sphere (0 : EuclideanSpace ℂ (Fin (m + 1))) 1) :
     ∀ m : ℕ, Matrix.unitaryGroup (Fin (m + 1)) ℂ
@@ -270,14 +270,14 @@ theorem virtualIsometryMatrixSeq_succ
   rfl
 
 /-- At dimension $1$, the $1 \times 1$ reflection matrix $g_1 = r_1$ has sole entry $(x_1)_1$
-(`CollinsMatsumoto20251024.tex:200`). -/
+(`sigma26-077.tex:193`). -/
 theorem virtualIsometryMatrixSeq_zero_entry
     (x : ∀ m : ℕ, Metric.sphere (0 : EuclideanSpace ℂ (Fin (m + 1))) 1) :
     (virtualIsometryMatrixSeq x 0).1 0 0 = (x 0 : EuclideanSpace ℂ (Fin 1)) 0 :=
   Matrix.reflectionMat_apply_last (mem_sphere_zero_iff_norm.mp (x 0).2) 0
 
 /-- Neretin projection consistency $\pi_{m+2}(g_{m+2}) = g_{m+1}$ for the inductive reflection
-construction (`CollinsMatsumoto20251024.tex:203`). -/
+construction (`sigma26-077.tex:197`). -/
 theorem virtualIsometryFromSpheres_proj_succ
     (x : ∀ m : ℕ, Metric.sphere (0 : EuclideanSpace ℂ (Fin (m + 1))) 1) (m : ℕ) :
     Matrix.neretinProj (virtualIsometryMatrixSeq x (m + 1)) = virtualIsometryMatrixSeq x m := by
@@ -286,7 +286,7 @@ theorem virtualIsometryFromSpheres_proj_succ
     (virtualIsometryMatrixSeq x m)
 
 /-- Bundled virtual isometry associated to a sequence of unit-sphere vectors
-(`CollinsMatsumoto20251024.tex:198-203`). -/
+(`sigma26-077.tex:192-197`). -/
 def virtualIsometryFromSpheres
     (x : ∀ m : ℕ, Metric.sphere (0 : EuclideanSpace ℂ (Fin (m + 1))) 1) : VirtualIsometry where
   matrix := virtualIsometryMatrixSeq x
@@ -316,7 +316,7 @@ theorem virtualIsometryMatrixSeq_eq_virtualIsometryProd
     rfl
 
 /-- Consistency of the virtual isometry construction with Haar measure
-(`CollinsMatsumoto20251024.tex:206-210`): under independent uniform unit-sphere vectors
+(`sigma26-077.tex:200-204`): under independent uniform unit-sphere vectors
 $(X_1, \dots, X_{m+1}) \sim \bigotimes_{k=1}^{m+1} \sigma_k$, the induced unitary matrix $U_{m+1}$
 follows the Haar probability measure on $\mathrm{U}(m + 1)$. -/
 theorem virtualIsometryFromSpheres_marginal_haar (m : ℕ) :
@@ -354,7 +354,7 @@ theorem canonicalNontrivialVirtualIsometry_level_two_ne_one :
 /-! ### 4. Sections 2.2–2.3: Sequence Multiplicities and Matrix Marginals -/
 
 /-- Multiplicity $\mathsf{m}_k(\bm{i}) = |\{h \in \mathrm{Fin}\,m \mid i_h = k\}|$ of $k$ in a
-tuple $\bm{i}$ (`CollinsMatsumoto20251024.tex:391-395`). -/
+tuple $\bm{i}$ (`sigma26-077.tex:378-382`). -/
 def seqMult {m n : ℕ} (k : Fin n) (i : Fin m → Fin n) : ℕ :=
   (Finset.univ.filter fun h : Fin m ↦ i h = k).card
 
@@ -367,7 +367,7 @@ theorem seqMult_empty {n : ℕ} (k : Fin n) (i : Fin 0 → Fin n) : seqMult k i 
   simp [seqMult_def]
 
 /-- Multiplicity additivity $\mathsf{m}_k(\bm{i} \sqcup \bm{j}) = \mathsf{m}_k(\bm{i}) +
-\mathsf{m}_k(\bm{j})$ (`CollinsMatsumoto20251024.tex:401`). -/
+\mathsf{m}_k(\bm{j})$ (`sigma26-077.tex:388`). -/
 @[simp]
 theorem seqMult_append {m l n : ℕ} (k : Fin n) (i : Fin m → Fin n) (j : Fin l → Fin n) :
     seqMult k (Fin.append i j) = seqMult k i + seqMult k j := by
@@ -397,7 +397,7 @@ theorem sum_seqMult {m n : ℕ} (i : Fin m → Fin n) :
     exact hab (ha.2.symm.trans hb.2)
 
 /-- Two sequences $u, v : \mathrm{Fin}\,d \to \mathrm{Fin}\,n$ are permutations of one another if
-$u \circ \sigma = v$ for some $\sigma \in \mathfrak{S}_d$ (`CollinsMatsumoto20251024.tex:416`). -/
+$u \circ \sigma = v$ for some $\sigma \in \mathfrak{S}_d$ (`sigma26-077.tex:403`). -/
 def IsSeqPerm {d n : ℕ} (u v : Fin d → Fin n) : Prop :=
   ∃ σ : Equiv.Perm (Fin d), u ∘ σ = v
 
@@ -465,7 +465,7 @@ theorem isSeqPerm_iff_forall_seqMult_eq {d n : ℕ} (u v : Fin d → Fin n) :
     exact ((e (v h)).symm ⟨h, rfl⟩).2
 
 /-- Row sum $a_{k \bullet} = \sum_j a_{k j}$ of an $n \times n$ exponent matrix
-(`CollinsMatsumoto20251024.tex:483`). -/
+(`sigma26-077.tex:469`). -/
 def rowSum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) (k : Fin n) : ℕ :=
   ∑ j : Fin n, A k j
 
@@ -474,7 +474,7 @@ theorem rowSum_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) (k : Fin n) :
   rfl
 
 /-- Column sum $a_{\bullet k} = \sum_i a_{i k}$ of an $n \times n$ exponent matrix
-(`CollinsMatsumoto20251024.tex:483`). -/
+(`sigma26-077.tex:469`). -/
 def colSum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) (k : Fin n) : ℕ :=
   ∑ i : Fin n, A i k
 
@@ -483,7 +483,7 @@ theorem colSum_def {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) (k : Fin n) :
   rfl
 
 /-- Total entry sum $\Sigma_A = \sum_{i, j} a_{i j}$ of an $n \times n$ exponent matrix
-(`CollinsMatsumoto20251024.tex:487`). -/
+(`sigma26-077.tex:473`). -/
 def matSum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) : ℕ :=
   ∑ i : Fin n, ∑ j : Fin n, A i j
 
@@ -505,7 +505,7 @@ theorem sum_colSum {n : ℕ} (A : Matrix (Fin n) (Fin n) ℕ) :
 /-! ### 5. Section 3: Ascension, Descension, and Equal-Degree Kernels -/
 
 /-- Number of fixed points $\mathsf{f}(\sigma) = |\{i \in \mathrm{Fin}\,k \mid \sigma(i) = i\}|$
-of a permutation $\sigma \in \mathfrak{S}_k$ (`CollinsMatsumoto20251024.tex:762, 903`). -/
+of a permutation $\sigma \in \mathfrak{S}_k$ (`sigma26-077.tex:750, 921`). -/
 def fixedCount {k : ℕ} (σ : Equiv.Perm (Fin k)) : ℕ :=
   (Finset.univ.filter fun i : Fin k ↦ σ i = i).card
 
@@ -548,7 +548,7 @@ theorem fixedCount_conj {k : ℕ} (σ τ : Equiv.Perm (Fin k)) :
     simp [Equiv.Perm.mul_apply, hj.2]
 
 /-- **Definition 3.1**: the ascension function $\mathrm{as}_{k, n} : \mathfrak{S}_k \to \mathbb{C}$
-(`\label{def:function_a}`, `CollinsMatsumoto20251024.tex:894-905`):
+(`sigma26-077.tex:912-923`):
 $\mathrm{as}_{k, n}(\sigma) = \sum_{t=0}^{\mathsf{f}(\sigma)} (-1)^{k-t}
 \binom{\mathsf{f}(\sigma)}{t} \frac{1}{n^{\uparrow (k-t)}}$. -/
 def ascensionFun (k n : ℕ) (σ : Equiv.Perm (Fin k)) : ℂ :=
@@ -564,7 +564,7 @@ theorem ascensionFun_def (k n : ℕ) (σ : Equiv.Perm (Fin k)) :
   rfl
 
 /-- Complex-parameter extension $\mathrm{as}_{k, z} : \mathfrak{S}_k \to \mathbb{C}$
-(`CollinsMatsumoto20251024.tex:1172-1176`). -/
+(`sigma26-077.tex:1195-1199`). -/
 def complexAscensionFun (k : ℕ) (z : ℂ) (σ : Equiv.Perm (Fin k)) : ℂ :=
   ∑ t ∈ Finset.range (fixedCount σ + 1),
     (-1 : ℂ) ^ (k - t) * (Nat.choose (fixedCount σ) t : ℂ) *
@@ -595,7 +595,7 @@ theorem ascensionFun_inv (k n : ℕ) (σ : Equiv.Perm (Fin k)) :
   simp [ascensionFun_def]
 
 /-- **Definition 3.6**: the descension function $\mathrm{ds}_{k, n} : \mathfrak{S}_k \to
-\mathbb{C}$ (`\label{def:function_d}`, `CollinsMatsumoto20251024.tex:1121-1136`):
+\mathbb{C}$ (`sigma26-077.tex:1145-1159`):
 $\mathrm{ds}_{k, n}(\sigma) = (\mathrm{sgn}\,\sigma) \sum_{t=0}^{\mathsf{f}(\sigma)}
 \binom{\mathsf{f}(\sigma)}{t} \frac{1}{n^{\downarrow (k-t)}}$. -/
 def descensionFun (k n : ℕ) (σ : Equiv.Perm (Fin k)) : ℂ :=
@@ -617,7 +617,7 @@ theorem descensionFun_conj (k n : ℕ) (σ τ : Equiv.Perm (Fin k)) :
   rw [descensionFun_def, descensionFun_def, hsign, fixedCount_conj]
 
 /-- Pair fixed-point count $\mathsf{f}(\pi, \tau) = |\{i \in \mathrm{Fin}(n - 1) \mid
-\pi(\tau(i)) = i\}|$ (`CollinsMatsumoto20251024.tex:1256-1257`). -/
+\pi(\tau(i)) = i\}|$ (`sigma26-077.tex:1285-1286`). -/
 def pairFixedCount {n : ℕ} (π : Equiv.Perm (Fin n)) (τ : Equiv.Perm (Fin (n - 1))) : ℕ :=
   (Finset.univ.filter fun i : Fin (n - 1) ↦
     π ⟨(τ i).1, Nat.lt_of_lt_pred (τ i).isLt⟩ = ⟨i.1, Nat.lt_of_lt_pred i.isLt⟩).card
@@ -634,8 +634,8 @@ theorem pairFixedCount_le {n : ℕ} (π : Equiv.Perm (Fin n)) (τ : Equiv.Perm (
   simpa using Finset.card_le_univ (Finset.univ.filter fun i : Fin (n - 1) ↦
     π ⟨(τ i).1, Nat.lt_of_lt_pred (τ i).isLt⟩ = ⟨i.1, Nat.lt_of_lt_pred i.isLt⟩)
 
-/-- Equal-degree transition function $a_n(\pi, \tau)$ (`\label{eq:def_new_a}`,
-`CollinsMatsumoto20251024.tex:1251-1258`):
+/-- Equal-degree transition function $a_n(\pi, \tau)$ (`Eq. (3.6)`,
+`sigma26-077.tex:1280-1286`):
 $a_n(\pi, \tau) = \sum_{t=0}^{\mathsf{f}(\pi, \tau)} (-1)^{n-t+1}
 \binom{\mathsf{f}(\pi, \tau)}{t} \frac{1}{n^{\uparrow (n-t)}}$. -/
 def equalDegreeKernel (n : ℕ) (π : Equiv.Perm (Fin n)) (τ : Equiv.Perm (Fin (n - 1))) : ℂ :=
@@ -649,6 +649,12 @@ theorem equalDegreeKernel_def (n : ℕ) (π : Equiv.Perm (Fin n)) (τ : Equiv.Pe
         (-1 : ℂ) ^ (n - t + 1) * (Nat.choose (pairFixedCount π τ) t : ℂ) *
           (1 / risingFactorial (n : ℂ) (n - t)) := by
   rfl
+
+attribute [nolint defsWithUnderscore]
+  risingFactorial fallingFactorial paperInner VirtualIsometry.matrix
+  virtualIsometryMatrixSeq virtualIsometryFromSpheres canonicalNontrivialVirtualIsometry
+  seqMult IsSeqPerm rowSum colSum matSum fixedCount ascensionFun complexAscensionFun
+  descensionFun pairFixedCount equalDegreeKernel
 
 end Papers.arxiv_2510_21186
 

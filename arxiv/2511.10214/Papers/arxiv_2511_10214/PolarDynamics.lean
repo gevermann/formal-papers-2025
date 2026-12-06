@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Federica Ferrarese, "Control strategies for
-   magnetized plasma: a polar coordinates framework", arXiv:2511.10214 (v1),
+   magnetized plasma: a polar coordinates framework", arXiv:2511.10214 (v2),
    https://arxiv.org/abs/2511.10214. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ characteristic ordinary differential equations for magnetized electrons under a 
 electric field and external axial magnetic field, and the first-order semi-implicit and explicit
 Particle-In-Cell (PIC) time steps of Section 2 and Section 3.1 of
 F. Ferrarese, *Control strategies for magnetized plasma: a polar coordinates framework*,
-`arXiv:2511.10214v1`.
+`arXiv:2511.10214v2`.
 
 ## Main declarations
 
@@ -48,22 +48,26 @@ F. Ferrarese, *Control strategies for magnetized plasma: a polar coordinates fra
   `polarVel_lorentz_eq`.
 * `eq:PIC_scheme` (`book_chapter_plasmi.tex:236-243`): `semiImplicitPICStep`.
 * `eq:explicit_dinamics` (`book_chapter_plasmi.tex:282-289`): `explicitPredictiveStep`,
-  `explicitVrStep_affine`, `explicitRStep_affine`.
+  `explicitPredictiveStep_vel_eq_euler`, `explicitVrStep_affine`, `explicitRStep_affine`.
 
 ## Formalization notes
 
-1. In `eq:vlasov_poisson` (`book_chapter_plasmi.tex:172-176`), the centrifugal/Coriolis velocity
-   vector is printed with a positive second component `(v_θ^2 / r, v_θ v_r / r)`, whereas the
-   characteristic equations `eq:char_curves_polar` (`book_chapter_plasmi.tex:228-229`) use the
-   correct opposite signs `+v_θ^2 / r` and `-v_r v_θ / r` derived from differentiating `polarVel`.
+1. In `eq:vlasov_poisson` (`book_chapter_plasmi.tex:172-176`) and `eq:explicit_dinamics`
+   (`book_chapter_plasmi.tex:287`), the angular Coriolis velocity-drift term is printed with a
+   positive sign (`+v_θ v_r / r`), whereas the characteristic equations `eq:char_curves_polar`
+   (`book_chapter_plasmi.tex:228-229`) and semi-implicit PIC scheme `eq:PIC_scheme`
+   (`book_chapter_plasmi.tex:241`) use the true opposite signs `+v_θ^2 / r` and `-v_r v_θ / r`
+   derived from differentiating `polarVel`.
 2. In `eq:explicit_dinamics` (`book_chapter_plasmi.tex:286-287`), the forward Euler step for
    the magnetic force terms `± v B` from `eq:char_curves_polar` omits the time-step factor `h`
    (writing `v_{θ_m}^n B_k` and `-v_{r_m}^n B_k` instead of `h v_{θ_m}^n B_k` and
-   `-h v_{r_m}^n B_k`), which is needed for consistency with `eq:char_curves_polar` and the
-   `O(h)` / `O(h^2)` denominator scaling in Propositions 1 and 2.
+   `-h v_{r_m}^n B_k`), and line 287 omits the particle subscript `m` on `v_r^n`; restoring `h`
+   and the `-` Coriolis sign makes `explicitPredictiveStep` match the consistent forward Euler
+   discretization of `eq:char_curves_polar` and yields the `O(h)` / `O(h^2)` denominator scaling
+   in Propositions 1 and 2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_10214
 
@@ -72,15 +76,15 @@ noncomputable def polarPos (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.1 * Real.cos p.2, p.1 * Real.sin p.2)
 
 theorem polarPos_def (p : ℝ × ℝ) :
-    polarPos p = (p.1 * Real.cos p.2, p.1 * Real.sin p.2) :=
+    polarPos p = (p.1 * Real.cos p.2, p.1 * Real.sin p.2) := by
   rfl
 
 @[simp]
-theorem polarPos_fst (r θ : ℝ) : (polarPos (r, θ)).1 = r * Real.cos θ :=
+theorem polarPos_fst (r θ : ℝ) : (polarPos (r, θ)).1 = r * Real.cos θ := by
   rfl
 
 @[simp]
-theorem polarPos_snd (r θ : ℝ) : (polarPos (r, θ)).2 = r * Real.sin θ :=
+theorem polarPos_snd (r θ : ℝ) : (polarPos (r, θ)).2 = r * Real.sin θ := by
   rfl
 
 /-- Agreement of `polarPos` with Mathlib's `polarCoord.symm`. -/
@@ -102,17 +106,17 @@ noncomputable def polarVel (θ vr vθ : ℝ) : ℝ × ℝ :=
   (vr * Real.cos θ - vθ * Real.sin θ, vr * Real.sin θ + vθ * Real.cos θ)
 
 theorem polarVel_def (θ vr vθ : ℝ) :
-    polarVel θ vr vθ = (vr * Real.cos θ - vθ * Real.sin θ, vr * Real.sin θ + vθ * Real.cos θ) :=
+    polarVel θ vr vθ = (vr * Real.cos θ - vθ * Real.sin θ, vr * Real.sin θ + vθ * Real.cos θ) := by
   rfl
 
 @[simp]
 theorem polarVel_fst (θ vr vθ : ℝ) :
-    (polarVel θ vr vθ).1 = vr * Real.cos θ - vθ * Real.sin θ :=
+    (polarVel θ vr vθ).1 = vr * Real.cos θ - vθ * Real.sin θ := by
   rfl
 
 @[simp]
 theorem polarVel_snd (θ vr vθ : ℝ) :
-    (polarVel θ vr vθ).2 = vr * Real.sin θ + vθ * Real.cos θ :=
+    (polarVel θ vr vθ).2 = vr * Real.sin θ + vθ * Real.cos θ := by
   rfl
 
 /-- Squared speed invariance under the polar velocity frame map:
@@ -190,7 +194,7 @@ noncomputable def polarCharacteristicRHS (Er Eθ B : ℝ) (p : PolarParticle) : 
 
 theorem polarCharacteristicRHS_def (Er Eθ B : ℝ) (p : PolarParticle) :
     polarCharacteristicRHS Er Eθ B p =
-      ⟨p.vr, p.vθ / p.r, Er + p.vθ * (B + p.vθ / p.r), Eθ - p.vr * (B + p.vθ / p.r)⟩ :=
+      ⟨p.vr, p.vθ / p.r, Er + p.vθ * (B + p.vθ / p.r), Eθ - p.vr * (B + p.vθ / p.r)⟩ := by
   rfl
 
 /-- Exact equivalence between the polar characteristic acceleration (`eq:char_curves_polar`)
@@ -236,21 +240,31 @@ theorem semiImplicitPICStep_satisfies_scheme (h Er Eθ B : ℝ) (p : PolarPartic
     ring
 
 /-- One-step predictive discretized dynamics (`eq:explicit_dinamics`) with consistent Euler time
-step `h` on the magnetic Lorentz force terms, used to derive the instantaneous feedback controls in
-Section 3.1 and Section 3.2. -/
+step `h` on the magnetic Lorentz force terms and consistent `-h (v_θ v_r / r)` Coriolis sign from
+`eq:char_curves_polar` (`book_chapter_plasmi.tex:229`), used to derive the instantaneous feedback
+controls in Section 3.1 and Section 3.2. -/
 noncomputable def explicitPredictiveStep (h Er Eθ B : ℝ) (p : PolarParticle) : PolarParticle :=
   let vr1 := p.vr + h * (p.vθ ^ 2 / p.r) + h * p.vθ * B + h * Er
-  let vθ1 := p.vθ + h * (p.vθ * p.vr / p.r) - h * p.vr * B + h * Eθ
+  let vθ1 := p.vθ - h * (p.vθ * p.vr / p.r) - h * p.vr * B + h * Eθ
   let r1 := p.r + h * vr1
   let θ1 := p.θ + h * (vθ1 / r1)
   ⟨r1, θ1, vr1, vθ1⟩
+
+/-- Consistency of `explicitPredictiveStep` with the forward Euler velocity update of
+`polarCharacteristicRHS` (`eq:char_curves_polar`). -/
+theorem explicitPredictiveStep_vel_eq_euler (h Er Eθ B : ℝ) (p : PolarParticle) :
+    let p1 := explicitPredictiveStep h Er Eθ B p
+    let rhs := polarCharacteristicRHS Er Eθ B p
+    p1.vr = p.vr + h * rhs.vr ∧ p1.vθ = p.vθ + h * rhs.vθ := by
+  dsimp only [explicitPredictiveStep, polarCharacteristicRHS]
+  constructor <;> ring
 
 /-- Uncontrolled one-step radial velocity drift `a_i` in `eq:explicit_dinamics`. -/
 noncomputable def explicitVrDrift (h Er : ℝ) (p : PolarParticle) : ℝ :=
   p.vr + h * (p.vθ ^ 2 / p.r) + h * Er
 
 theorem explicitVrDrift_def (h Er : ℝ) (p : PolarParticle) :
-    explicitVrDrift h Er p = p.vr + h * (p.vθ ^ 2 / p.r) + h * Er :=
+    explicitVrDrift h Er p = p.vr + h * (p.vθ ^ 2 / p.r) + h * Er := by
   rfl
 
 /-- Exact affine dependence of the predicted radial velocity `v_r^{n+1}` on the scalar
@@ -299,7 +313,8 @@ noncomputable def diocotronInitialSpatialDensity (α : ℝ) (k : ℕ) (r θ : �
 
 theorem diocotronInitialSpatialDensity_def (α : ℝ) (k : ℕ) (r θ : ℝ) :
     diocotronInitialSpatialDensity α k r θ =
-      (1 / (2 * Real.pi)) * (1 + α * Real.cos ((k : ℝ) * θ)) * Real.exp (-4 * (r - 13 / 2) ^ 2) :=
+      (1 / (2 * Real.pi)) * (1 + α * Real.cos ((k : ℝ) * θ)) *
+        Real.exp (-4 * (r - 13 / 2) ^ 2) := by
   rfl
 
 /-- Nonnegativity of `diocotronInitialSpatialDensity` whenever `|α| ≤ 1`. -/
@@ -337,6 +352,11 @@ theorem diocotronInitialDensity_nonneg {α : ℝ} (hα : |α| ≤ 1) (k : ℕ) (
     0 ≤ diocotronInitialDensity α k p := by
   unfold diocotronInitialDensity
   exact mul_nonneg (diocotronInitialSpatialDensity_nonneg hα k p.r p.θ) (Real.exp_pos _).le
+
+attribute [nolint defsWithUnderscore]
+  polarPos polarVel PolarParticle.r PolarParticle.θ PolarParticle.vr PolarParticle.vθ
+  polarCharacteristicRHS semiImplicitPICStep explicitPredictiveStep explicitVrDrift
+  diocotronInitialSpatialDensity diocotronInitialDensity
 
 end Papers.arxiv_2511_10214
 end

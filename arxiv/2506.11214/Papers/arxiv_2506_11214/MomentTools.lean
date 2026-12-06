@@ -58,9 +58,8 @@ Lean axioms.
 ## References
 
 Read against `main.tex` (`arXiv:2506.11214v2`):
-- Section 5 (`\label{sec:pf-man}`, lines 723–756):
-  `\label{open-alpha}` (`norm_add_rpow_le_open_alpha`),
-  `\label{open-alpha-2}` (`norm_add_rpow_le_open_alpha_young`).
+- Section 5, Eq. (45)–(46) (lines 723–756):
+  Eq. (45) (`norm_add_rpow_le_open_alpha`), Eq. (46) (`norm_add_rpow_le_open_alpha_young`).
 - Section 5.1 (`main.tex`, lines 860–934):
   momentum contraction (`norm_one_sub_smul_add_rpow_le`), Young potential coupling
   (`two_mul_mul_le_young`), conditional noise elimination (`integral_open_alpha_noise_le`), and

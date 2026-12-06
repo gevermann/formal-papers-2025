@@ -323,8 +323,8 @@ noncomputable def phiGen {G : Type} [AddCommGroup G] {R : Type} [CommRing R]
 /-- `phiGen C 0 b` has augmentation `1`. -/
 theorem sAug_phiGen_zero {G : Type} [AddCommGroup G] {R : Type} [CommRing R]
     (C : FreeGComplex G R) (b : C.Basis 0) :
-    sAug (barSimplicialSet G) R (phiGen C 0 b) = 1 :=
-  sAug_single _ _
+    sAug (barSimplicialSet G) R (phiGen C 0 b) = 1 := by
+  rw [show phiGen C 0 b = Finsupp.single (barZeroVertex G) (1 : R) from rfl, sAug_single]
 
 /-- `phiGen` is a chain map: `∂ (Φ b) = Φ (∂ b)`. -/
 theorem sBdry_phiGen {G : Type} [AddCommGroup G] {R : Type} [CommRing R]

@@ -17,11 +17,12 @@ module
 public import Papers.arxiv_2510_24293.HawkesFirstMoment
 
 import Mathlib.MeasureTheory.Integral.Prod
+import Papers.arxiv_2510_24293.HawkesThinningMeasurability
 
 /-!
 # Predictable Stochastic Integral $L^2$ Bounds (Lemma 3.5)
 
-Formalizes Lemma 3.5 (`\label{lem:predict}`, `(3.21)` and `(3.22)`) of `arXiv:2510.24293v1`
+Formalizes Lemma 3.5 (`(3.22)` and `(3.23)`) of `arXiv:2510.24293v1`
 (Section 3), bounding the uniform second moments on $[0, T]$ of the predictable stochastic
 integrals $\int_0^t (\int_0^{t-s} F(w)\,dw)\,dM(s, A)$ and
 $\int_0^t \int_{\mathcal{X}} (\int_0^{t-u} f(s, x)\,ds)\,\widetilde{N}(du, dx)$ via the
@@ -29,16 +30,14 @@ Kabanov–Itô $L^2$-isometry and the uniform first-moment intensity bound `(3.9
 
 ## Main declarations
 
-- `IsMarkedHawkesThinning.integral_sq_predict_meanKernel_le`: Lemma 3.5 (`\label{lem:predict}`,
-  `(3.21)`).
-- `IsMarkedHawkesThinning.integral_sq_predict_kernel_le`: Lemma 3.5 (`\label{lem:predict}`,
-  `(3.22)`).
+- `IsMarkedHawkesThinning.integral_sq_predict_meanKernel_le`: Lemma 3.5 (`(3.22)`).
+- `IsMarkedHawkesThinning.integral_sq_predict_kernel_le`: Lemma 3.5 (`(3.23)`).
 
 ## Source correspondence
 
 `arXiv:2510.24293v1`, Section 3:
-- Lemma 3.5 (`\label{lem:predict}`, `(3.21)`): `integral_sq_predict_meanKernel_le`.
-- Lemma 3.5 (`\label{lem:predict}`, `(3.22)`): `integral_sq_predict_kernel_le`.
+- Lemma 3.5 (`(3.22)`): `integral_sq_predict_meanKernel_le`.
+- Lemma 3.5 (`(3.23)`): `integral_sq_predict_kernel_le`.
 
 ## Formalization Notes
 
@@ -61,7 +60,7 @@ variable {Ω 𝒳 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒳]
 
 namespace IsMarkedHawkesThinning
 
-/-- Pointwise-in-$t$ version of Lemma 3.5, part 1 (`\label{lem:predict}`, `(3.21)`) for
+/-- Pointwise-in-$t$ version of Lemma 3.5, part 1 (`(3.22)`) for
 $0 \le t \le T$. -/
 theorem integral_sq_predict_meanKernel_at_le [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] [MeasurableSpace.CountablyGenerated 𝒳]
@@ -200,7 +199,7 @@ theorem integral_sq_predict_meanKernel_at_le [IsProbabilityMeasure P]
             (mul_nonneg (mul_nonneg (measureReal_nonneg (μ := Q) (s := A)) (sq_nonneg F1)) hM_nn)
           exact hle.trans_eq (by dsimp only [F1, F, Mlam]; ring)
 
-/-- **Lemma 3.5, part 1** (`\label{lem:predict}`, `(3.21)`):
+/-- **Lemma 3.5, part 1** (`(3.22)`):
 $$\sup_{t \in [0, T]} \mathbb{E}\left[\left|\int_0^t
   \left(\int_0^{t-s} F(w)\,dw\right)\,dM(s, A)\right|^2\right]
   \le Q(A) \|F\|_{L^1}^2 m (1 + \|R\|_{L^1}) T.$$ -/
@@ -225,7 +224,7 @@ theorem integral_sq_predict_meanKernel_le [IsProbabilityMeasure P]
   rintro _ ⟨t, ht, rfl⟩
   exact h.integral_sq_predict_meanKernel_at_le hm hf hf₀ hbdd hFi hFlt hA ht.1 ht.2
 
-/-- Pointwise-in-$t$ version of Lemma 3.5, part 2 (`\label{lem:predict}`, `(3.22)`) for
+/-- Pointwise-in-$t$ version of Lemma 3.5, part 2 (`(3.23)`) for
 $0 \le t \le T$. -/
 theorem integral_sq_predict_kernel_at_le [IsProbabilityMeasure P]
     [IsProbabilityMeasure Q] [MeasurableSpace.CountablyGenerated 𝒳]
@@ -383,7 +382,7 @@ theorem integral_sq_predict_kernel_at_le [IsProbabilityMeasure P]
           have hle := mul_le_mul_of_nonneg_left ht.2 (mul_nonneg hH2_nn hM_nn)
           exact hle.trans_eq (by dsimp only [H2, Mlam]; ring)
 
-/-- **Lemma 3.5, part 2** (`\label{lem:predict}`, `(3.22)`):
+/-- **Lemma 3.5, part 2** (`(3.23)`):
 $$\sup_{t \in [0, T]} \mathbb{E}\left[\left|\int_0^t \int_{\mathcal{X}}
   \left(\int_0^{t-u} f(s, x)\,ds\right)\,\widetilde{N}(du, dx)\right|^2\right]
   \le \left(\int_{\mathcal{X}} \|f(\cdot, x)\|_{L^1}^2\,Q(dx)\right) m (1 + \|R\|_{L^1}) T.$$ -/

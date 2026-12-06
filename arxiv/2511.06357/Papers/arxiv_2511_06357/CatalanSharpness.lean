@@ -19,7 +19,7 @@ import Mathlib.Analysis.Normed.Ring.InfiniteSum
 # Sharpness of the Catalan Majorant for the Bilinear Shift Convolution
 
 Formalization of the sharp repaired Propositions A.3 and A.6 for the bilinear Catalan majorant in
-Appendix A.3 (`\label{sec:sharpness}`, lines 1013–1235) of Nassim Athmouni, *Explicit
+Appendix A.3 (`main.tex:1013–1235`) of Nassim Athmouni, *Explicit
 Baker–Campbell–Hausdorff Radii in Special Banach–Malcev Algebras of Shifts* (`arXiv:2511.06357v1`),
 under standard Lean axioms (companion module to
 `Papers.arxiv_2511_06357.GoodTreesAndSignObstructions`, which is re-exported publicly):
@@ -79,6 +79,7 @@ private lemma summable_shiftMul_output (α : ℝ) (hα : 0 < α) {hw : ∀ n : �
 
 /-- Associative shift convolution product `(u ⋆ v)_k = ∑_{i + j = k} u_i v_j` (`S^m ⋆ S^n =
 S^(m + n)`) on `ShiftSpace (fun n ↦ α ^ n) hw` (`0 < α`). -/
+@[nolint defsWithUnderscore]
 def shiftMul (α : ℝ) (hα : 0 < α) {hw : ∀ n : ℕ, 0 < α ^ n}
     (u v : ShiftSpace (fun n ↦ α ^ n) hw) : ShiftSpace (fun n ↦ α ^ n) hw :=
   SequenceSpace.WeightedLp.ofSummableOne
@@ -150,6 +151,7 @@ theorem norm_shiftMul_le (α : ℝ) (hα : 0 < α) {hw : ∀ n : ℕ, 0 < α ^ n
         rw [← Finset.mem_antidiagonal.mp hij, pow_add, norm_mul]; dsimp only [fu, fv]; ring
 
 /-- Continuous bilinear map realizing `shiftMul α hα`. -/
+@[nolint defsWithUnderscore]
 def shiftMulCLM (α : ℝ) (hα : 0 < α) {hw : ∀ n : ℕ, 0 < α ^ n} :
     ShiftSpace (fun n ↦ α ^ n) hw →L[ℝ]
       ShiftSpace (fun n ↦ α ^ n) hw →L[ℝ] ShiftSpace (fun n ↦ α ^ n) hw :=
@@ -291,7 +293,7 @@ theorem norm_evalTreeOp_shiftMul_generators (α : ℝ) (hα : 0 < α) {hw : ∀ 
   refine ⟨hnn, ?_⟩
   rwa [hx_norm, hy_norm, ← pow_add, countX_add_countY] at hnorm
 
-/-- **Repaired Proposition A.3 (`\label{prop:sharpness-general}`, `main.tex:1017–1039`)**: for
+/-- **Repaired Proposition A.3 (`main.tex:1017–1039`)**: for
 `x = (t / α) • S^1` and `y = (t / α ^ M) • S^M` (`0 < α`, `0 ≤ t`), the `n`-leaf tree norm sum
 equals `(catalan k : ℝ) * t ^ (k + 1)` for a single labeling per tree and
 `(catalan k : ℝ) * (‖x‖ + ‖y‖) ^ (k + 1)` summed over all `{x, y}` labelings. -/
@@ -329,6 +331,7 @@ theorem sum_norm_evalTreeOp_shiftMul_eq_catalan (α : ℝ) (hα : 0 < α) {hw : 
           rw [Finset.sum_const, BinaryTree.treesOfNumNodesEq_card_eq_catalan, nsmul_eq_mul]
 
 /-- Homogeneous degree-`n` bilinear tree expansion `Z_pos n` associated to `op` and `α_coeff`. -/
+@[nolint defsWithUnderscore]
 def bchBilinearHomogeneous {M : Type*} [AddCommMonoid M] [Module ℝ M] (op : M → M → M)
     (α_coeff : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → ℝ) (x y : M) : ℕ → M
   | 0 => 0

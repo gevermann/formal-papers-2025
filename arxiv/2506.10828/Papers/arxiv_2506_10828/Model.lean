@@ -36,18 +36,27 @@ Jin Yan, *Coherence and Transients in Nonlocally Coupled Dissipative Kicked Roto
   map at `γ = 0` and the Chirikov standard map at `γ = 1`.
 - `Papers.arxiv_2506_10828.singleRotorFixedPoint_isFixedPoint`: single-rotor fixed points at
   momentum levels `p* = 2 * n * π`.
+- `Papers.arxiv_2506_10828.singleRotorStep_periodic_of_coupledRotorStep_iterate_const`:
+  synchronized period-`τ` reduction on the cylindrical phase space `ℝ × AddCircle (2 * Real.pi)`.
 - `Papers.arxiv_2506_10828.coupledChebyshevStep`: nonlocally coupled Chebyshev map system
   and polynomial formulas for `T 2`, `T 3`, `T 4`.
 
 ## Source correspondence
 
-- `nonlocal_ckr_PRE_final.tex`, `sec:model` (`eq:system`), `subsec:sync`, `fig:ttran` caption,
-  and `app:cheby`.
+- `nonlocal_ckr_PRE_final.tex`, Section II (`Eq. (1)`, lines 46–62), Section III.A (lines 78–107),
+  Section III.B (line 139), Section IV (`Fig. 5` caption, line 191), and Appendix C (lines
+  320–337).
 
 ## Formalization Notes
 
-None for the model equations in Section II and Appendix C; see `README.md#formalization-notes`
-for a note on an intermediate inequality in Appendix B.
+- **Coupled Chebyshev update (`Appendix C`, `nonlocal_ckr_PRE_final.tex:320-337`)**: the source
+  defines `T_n(x) = cos(n arccos x)` and refers to `Eq. (1)` and coupled logistic maps without
+  printing the explicit coupled update formula; `coupledChebyshevStep` adopts the standard
+  diffusive-output coupled-map-lattice update `T_n(x_j) + (K / (2 * Pc)) * ∑ (T_n(x_{j±m}) -
+  T_n(x_j))`, which preserves `[-1, 1]^N` for `K ∈ [0, 1]`.
+- **Synchronized period-`τ` reduction (`Section III.B`, `nonlocal_ckr_PRE_final.tex:139`)**:
+  formalized both on the lifted space `(Fin N → ℝ) × (Fin N → ℝ)` and on the cylindrical phase
+  space `Fin N → ℝ × AddCircle (2 * Real.pi)`. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -378,7 +387,7 @@ theorem singleRotorStep_fixedPoint {γ K₀ : ℝ} (hK₀ : K₀ ≠ 0) (n : ℤ
 
 /-- Synchronized configurations `(fun _ ↦ p, fun _ ↦ θ)` remain synchronized under
 `coupledRotorLiftStep`, with each site evolving by the single-rotor map
-`singleRotorLiftStep γ K₀ (p, θ)` (`subsec:coherent` Layer-II remark). -/
+`singleRotorLiftStep γ K₀ (p, θ)` (Section III.B Layer-II remark, line 139). -/
 theorem coupledRotorLiftStep_const {N : ℕ} [NeZero N] (γ K₀ K : ℝ) (Pc : ℕ) (p θ : ℝ) :
     coupledRotorLiftStep (N := N) γ K₀ K Pc (fun _ ↦ p, fun _ ↦ θ) =
       (fun _ ↦ (singleRotorLiftStep γ K₀ (p, θ)).1,
@@ -386,7 +395,7 @@ theorem coupledRotorLiftStep_const {N : ℕ} [NeZero N] (γ K₀ K : ℝ) (Pc : 
   ext j <;> simp [coupledRotorLiftStep_def, singleRotorLiftStep_def]
 
 /-- Iterating `coupledRotorLiftStep` from a synchronized initial state reduces to iterating
-`singleRotorLiftStep` sitewise (`subsec:coherent` Layer-II remark). -/
+`singleRotorLiftStep` sitewise (Section III.B Layer-II remark, line 139). -/
 theorem coupledRotorLiftIterate_const {N : ℕ} [NeZero N] (γ K₀ K : ℝ) (Pc : ℕ) (t : ℕ)
     (p θ : ℝ) :
     coupledRotorLiftIterate (N := N) γ K₀ K Pc t (fun _ ↦ p, fun _ ↦ θ) =
@@ -414,7 +423,38 @@ theorem singleRotor_periodic_of_coupledRotorLiftIterate_const {N : ℕ} [NeZero 
     congrFun (congrArg Prod.snd hper) 0
   exact Prod.ext h1 h2
 
-/-- Concrete fixed-point family witness at `(γ, K₀) = (0.8, 2)` (`subsec:sync`):
+/-- On the cylindrical phase space `Fin N → ℝ × AddCircle (2 * Real.pi)`, synchronized
+configurations `fun _ ↦ x` remain synchronized and evolve by `singleRotorStep γ K₀ x`
+(Section II `Eq. (1)` and Section III.B Layer-II remark, line 139). -/
+theorem coupledRotorStep_const {N : ℕ} [NeZero N] (γ K₀ K : ℝ) (Pc : ℕ)
+    (x : ℝ × AddCircle (2 * Real.pi)) :
+    coupledRotorStep (N := N) γ K₀ K Pc (fun _ ↦ x) = fun _ ↦ singleRotorStep γ K₀ x := by
+  unfold coupledRotorStep singleRotorStep toCylinderState
+  rw [coupledRotorLiftStep_const]
+
+/-- Iterating `coupledRotorStep` on the cylindrical phase space from a synchronized initial state
+reduces to iterating `singleRotorStep` sitewise (Section III.B Layer-II remark, line 139). -/
+theorem coupledRotorStep_iterate_const {N : ℕ} [NeZero N] (γ K₀ K : ℝ) (Pc t : ℕ)
+    (x : ℝ × AddCircle (2 * Real.pi)) :
+    (coupledRotorStep (N := N) γ K₀ K Pc)^[t] (fun _ ↦ x) =
+      fun _ ↦ (singleRotorStep γ K₀)^[t] x := by
+  induction t generalizing x with
+  | zero =>
+    simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply, coupledRotorStep_const, ih, Function.iterate_succ_apply]
+
+/-- A synchronized trajectory on the cylindrical phase space `Fin N → ℝ × AddCircle (2 * Real.pi)`
+with temporal period `τ` reduces to a period-`τ` trajectory of `singleRotorStep` modulo `2 * π`
+(Section III.B Layer-II remark, line 139). -/
+theorem singleRotorStep_periodic_of_coupledRotorStep_iterate_const {N : ℕ} [NeZero N]
+    (γ K₀ K : ℝ) (Pc τ : ℕ) (x : ℝ × AddCircle (2 * Real.pi))
+    (hper : (coupledRotorStep (N := N) γ K₀ K Pc)^[τ] (fun _ ↦ x) = fun _ ↦ x) :
+    (singleRotorStep γ K₀)^[τ] x = x := by
+  rw [coupledRotorStep_iterate_const] at hper
+  exact congrFun hper 0
+
+/-- Concrete fixed-point family witness at `(γ, K₀) = (0.8, 2)` (Section III.A, line 81):
 `n = 0, ±1` give fixed points at momentum levels `p* = 0, ±2π` since
 `|-(1 - 0.8) * (2 * π) / 2| = π / 5 ≤ 1`. -/
 theorem paper_fixedPoints_eight_tenths_two :
@@ -439,7 +479,7 @@ theorem paper_fixedPoints_eight_tenths_two :
   nlinarith [Real.pi_pos, Real.pi_lt_four]
 
 /-- Concrete fixed-point witness at `(γ, K₀) = (0.8, 6.6)` and level `n = 5` (`p* = 10π`,
-`fig:ttran` caption in Section IV). -/
+`Fig. 5` caption in Section IV, line 191). -/
 theorem paper_fixedPoint_ten_pi_six_six :
     let pt := singleRotorFixedPoint (4 / 5) (33 / 5) 5
     (singleRotorLiftStep (4 / 5) (33 / 5) pt).1 = pt.1 ∧
@@ -521,7 +561,10 @@ theorem chebyshevMap_four (x : ℝ) : chebyshevMap 4 x = 8 * x ^ 4 - 8 * x ^ 2 +
   simp [chebyshevMap_def, hT4]
 
 /-- One step of `N` nonlocally coupled `n`-th order Chebyshev maps with coupling strength `K`
-and coupling range `Pc` (Appendix C). -/
+and coupling range `Pc` (Appendix C, `nonlocal_ckr_PRE_final.tex:320-337`). Since Appendix C
+cites Eq. (1) and coupled logistic maps without printing the explicit Chebyshev update formula,
+this adopts the standard diffusive-output coupled-map-lattice form
+`T_n(x_j) + (K / (2 * Pc)) * ∑_{m=1}^{Pc} (T_n(x_{j+m}) + T_n(x_{j-m}) - 2 * T_n(x_j))`. -/
 @[expose] noncomputable def coupledChebyshevStep {N : ℕ} [NeZero N] (n : ℕ) (K : ℝ) (Pc : ℕ)
     (x : Fin N → ℝ) (j : Fin N) : ℝ :=
   chebyshevMap n (x j) +

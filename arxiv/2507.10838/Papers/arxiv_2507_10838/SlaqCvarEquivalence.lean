@@ -45,10 +45,8 @@ $\mathrm{CVaR}$ primal problem.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.10838v1`), Section 2: Equations (1)–(6)
-  (`\label{eqn:rate_function}`, `\label{eqn:khan_problem_formulation}`,
-  `\label{eqn:cvar_definition}`, `\label{eqn:cvar_sup_definition}`, `\label{eqn:slaq_cvar_equiv}`,
-  `\label{eqn:cvar_problem_formulation}`) and Lemma 1 (`\label{lemma:generalization}`).
+- `main.tex` (`arXiv:2507.10838v1`), Section 2: Equations (1)–(6) (`main.tex:123-165`) and
+  Lemma 1 (`main.tex:149-156`).
 -/
 
 public section
@@ -643,7 +641,7 @@ theorem avg_sumLeast_eq_negCvarNegReward {N_U k : ℕ} (hN : 0 < N_U) (hk1 : 1 �
     rintro _ ⟨t, rfl⟩
     exact sumLeast_mul_inv_le_varObj hN hk1 hkN Z t
 
-/-- **Lemma 1 (SLαQ via CVaR, `\label{lemma:generalization}`, Equation (5))**:
+/-- **Lemma 1 (SLαQ via CVaR, `main.tex:149-156`, Equation (5))**:
 For a discretized quantile level $\bar{\alpha} = k / N_U$ with $k \in \{1, \dots, N_U\}$ and
 $N_{\bar{\alpha}} = \lceil \bar{\alpha} N_U \rceil = k$, the normalized
 $\mathrm{SL}\alpha\mathrm{Q}$ rate objective equals
@@ -664,7 +662,7 @@ theorem slaq_eq_negCvarNegReward {N_U k : ℕ} (hN : 0 < N_U) (hk1 : 1 ≤ k) (h
   rw [hCeil, neg_cvarCost_neg_eq_negCvarNegReward hN]
   exact avg_sumLeast_eq_negCvarNegReward hN hk1 hkN (rateVec p σSq)
 
-/-- Policy specialization of **Lemma 1 (`\label{lemma:generalization}`)**: when power is given by
+/-- Policy specialization of **Lemma 1** (`main.tex:149-156`): when power is given by
 a policy $p(\sigma^2)$ evaluated at $\sigma_i^2$, normalized $\mathrm{SL}\alpha\mathrm{Q}$ equals
 $-\mathrm{CVaR}^{\bar{\alpha}}[-r(p(\sigma^2), \sigma^2)]$. -/
 theorem slaq_policy_eq_negCvarNegReward {N_U k : ℕ} (hN : 0 < N_U) (hk1 : 1 ≤ k) (hkN : k ≤ N_U)

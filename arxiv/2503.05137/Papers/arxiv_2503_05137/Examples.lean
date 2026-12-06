@@ -87,7 +87,7 @@ repaired identity (`arborescenceWeight_btNodeMatrix_repaired`, `stationary_btNod
 and the non-branching specialization (`stationary_btNodeMatrix_of_noBranching`) are proved here.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -105,7 +105,7 @@ def outNeighbors (E : S → S → Prop) [DecidableRel E] (i : S) : Finset S :=
 
 /-- Definitional equality for `outNeighbors`. -/
 lemma outNeighbors_def (E : S → S → Prop) [DecidableRel E] (i : S) :
-    outNeighbors E i = Finset.univ.filter (E i) := rfl
+    outNeighbors E i = Finset.univ.filter (E i) := by rfl
 
 /-- Membership characterization for `outNeighbors`. -/
 @[simp, grind =]
@@ -119,7 +119,7 @@ def outDegree (E : S → S → Prop) [DecidableRel E] (i : S) : ℕ :=
 
 /-- Definitional equality for `outDegree`. -/
 lemma outDegree_def (E : S → S → Prop) [DecidableRel E] (i : S) :
-    outDegree E i = (outNeighbors E i).card := rfl
+    outDegree E i = (outNeighbors E i).card := by rfl
 
 /-- Transition matrix of the simple random walk on a directed graph with edge relation `E`:
 from `i`, jump uniformly at random to one of its out-neighbors. -/
@@ -128,12 +128,12 @@ noncomputable def srwMatrix (E : S → S → Prop) [DecidableRel E] : Matrix S S
 
 /-- Definitional equality for `srwMatrix`. -/
 lemma srwMatrix_def (E : S → S → Prop) [DecidableRel E] :
-    srwMatrix E = Matrix.of fun i j ↦ if E i j then (outDegree E i : ℝ)⁻¹ else 0 := rfl
+    srwMatrix E = Matrix.of fun i j ↦ if E i j then (outDegree E i : ℝ)⁻¹ else 0 := by rfl
 
 /-- Entrywise evaluation of `srwMatrix`. -/
 @[simp, grind =]
 lemma srwMatrix_apply (E : S → S → Prop) [DecidableRel E] (i j : S) :
-    srwMatrix E i j = if E i j then (outDegree E i : ℝ)⁻¹ else 0 := rfl
+    srwMatrix E i j = if E i j then (outDegree E i : ℝ)⁻¹ else 0 := by rfl
 
 /-- When every vertex has positive out-degree, `srwMatrix E` is row-stochastic. -/
 theorem isStochasticMatrix_srwMatrix (E : S → S → Prop) [DecidableRel E]
@@ -322,7 +322,7 @@ def btTotalOutWeight (E : S → S → Prop) [DecidableRel E] (w : S → ℝ) (i 
 
 /-- Definitional equality for `btTotalOutWeight`. -/
 lemma btTotalOutWeight_def (E : S → S → Prop) [DecidableRel E] (w : S → ℝ) (i : S) :
-    btTotalOutWeight E w i = ∑ k ∈ outNeighbors E i, w k := rfl
+    btTotalOutWeight E w i = ∑ k ∈ outNeighbors E i, w k := by rfl
 
 /-- When all node weights are positive and every vertex has at least one out-neighbor,
 `btTotalOutWeight E w i` is strictly positive. -/
@@ -339,12 +339,12 @@ noncomputable def btNodeMatrix (E : S → S → Prop) [DecidableRel E] (w : S �
 /-- Definitional equality for `btNodeMatrix`. -/
 lemma btNodeMatrix_def (E : S → S → Prop) [DecidableRel E] (w : S → ℝ) :
     btNodeMatrix E w =
-      Matrix.of fun i j ↦ if E i j then w j / btTotalOutWeight E w i else 0 := rfl
+      Matrix.of fun i j ↦ if E i j then w j / btTotalOutWeight E w i else 0 := by rfl
 
 /-- Entrywise evaluation of `btNodeMatrix`. -/
 @[simp, grind =]
 lemma btNodeMatrix_apply (E : S → S → Prop) [DecidableRel E] (w : S → ℝ) (i j : S) :
-    btNodeMatrix E w i j = if E i j then w j / btTotalOutWeight E w i else 0 := rfl
+    btNodeMatrix E w i j = if E i j then w j / btTotalOutWeight E w i else 0 := by rfl
 
 /-- Under positive node weights and nonempty out-neighborhoods, `btNodeMatrix E w` is
 row-stochastic. -/
@@ -364,7 +364,7 @@ theorem isStochasticMatrix_btNodeMatrix (E : S → S → Prop) [DecidableRel E] 
           rw [outNeighbors_def, Finset.sum_filter]
       _ = (∑ j ∈ outNeighbors E i, w j) / btTotalOutWeight E w i := by
           rw [← Finset.sum_div]
-      _ = btTotalOutWeight E w i / btTotalOutWeight E w i := rfl
+      _ = btTotalOutWeight E w i / btTotalOutWeight E w i := by rfl
       _ = 1 := div_self hW
 
 variable [DecidableEq S]
@@ -376,7 +376,7 @@ def arbInDeg (r : S) (f : S → S) (v : S) : ℕ :=
 
 /-- Definitional equality for `arbInDeg`. -/
 lemma arbInDeg_def (r : S) (f : S → S) (v : S) :
-    arbInDeg r f v = (Finset.univ.filter (fun u ↦ u ≠ r ∧ f u = v)).card := rfl
+    arbInDeg r f v = (Finset.univ.filter (fun u ↦ u ≠ r ∧ f u = v)).card := by rfl
 
 /-- The finite set of leaves of the functional graph of `f` rooted at `r`, consisting of all
 vertices with zero incoming non-root edges. -/
@@ -385,7 +385,7 @@ def arbLeaves (r : S) (f : S → S) : Finset S :=
 
 /-- Definitional equality for `arbLeaves`. -/
 lemma arbLeaves_def (r : S) (f : S → S) :
-    arbLeaves r f = Finset.univ.filter (fun v ↦ arbInDeg r f v = 0) := rfl
+    arbLeaves r f = Finset.univ.filter (fun v ↦ arbInDeg r f v = 0) := by rfl
 
 /-- Membership characterization for `arbLeaves`. -/
 @[simp, grind =]
@@ -595,7 +595,7 @@ lemma btEdgeMatrix_def (E : S → S → Prop) [DecidableRel E] (w : S → S → 
         1 - ∑ k ∈ Finset.univ.erase i,
           if E i k then (1 / D) * (w i k / (w i k + w k i)) else 0
       else
-        if E i j then (1 / D) * (w i j / (w i j + w j i)) else 0 := rfl
+        if E i j then (1 / D) * (w i j / (w i j + w j i)) else 0 := by rfl
 
 /-- Diagonal entry evaluation of `btEdgeMatrix`. -/
 @[simp, grind =]
@@ -690,8 +690,9 @@ def finThreeCompleteRel (i j : Fin 3) : Prop := i ≠ j
 
 /-- Characterization of `finThreeCompleteRel`. -/
 @[simp, grind =]
-lemma finThreeCompleteRel_iff (i j : Fin 3) : finThreeCompleteRel i j ↔ i ≠ j := Iff.rfl
+lemma finThreeCompleteRel_iff (i j : Fin 3) : finThreeCompleteRel i j ↔ i ≠ j := by rfl
 
+@[nolint defsWithUnderscore]
 instance : DecidableRel finThreeCompleteRel :=
   fun i j ↦ inferInstanceAs (Decidable (i ≠ j))
 
@@ -699,7 +700,7 @@ instance : DecidableRel finThreeCompleteRel :=
 noncomputable def finThreeNodeWeights (i : Fin 3) : ℝ := (i.val : ℝ) + 1
 
 /-- Definitional equality for `finThreeNodeWeights`. -/
-lemma finThreeNodeWeights_def (i : Fin 3) : finThreeNodeWeights i = (i.val : ℝ) + 1 := rfl
+lemma finThreeNodeWeights_def (i : Fin 3) : finThreeNodeWeights i = (i.val : ℝ) + 1 := by rfl
 
 /-- Asymmetric positive edge weights on `Fin 3`. -/
 noncomputable def finThreeEdgeWeights (i j : Fin 3) : ℝ :=
@@ -707,7 +708,7 @@ noncomputable def finThreeEdgeWeights (i j : Fin 3) : ℝ :=
 
 /-- Definitional equality for `finThreeEdgeWeights`. -/
 lemma finThreeEdgeWeights_def (i j : Fin 3) :
-    finThreeEdgeWeights i j = (i.val : ℝ) + 2 * (j.val : ℝ) + 1 := rfl
+    finThreeEdgeWeights i j = (i.val : ℝ) + 2 * (j.val : ℝ) + 1 := by rfl
 
 /-- Concrete positive witness for `isStochasticMatrix_srwMatrix` on the nontrivial carrier
 `Fin 3`. -/
@@ -782,5 +783,9 @@ lemma arbInDeg_fin_three_path_witness :
     fin_cases v <;> decide
 
 end Witnesses
+
+attribute [nolint defsWithUnderscore] outNeighbors outDegree srwMatrix validArbSet
+  btTotalOutWeight btNodeMatrix arbInDeg arbLeaves btEdgeMatrix finThreeCompleteRel
+  finThreeNodeWeights finThreeEdgeWeights
 
 end Papers.arxiv_2503_05137

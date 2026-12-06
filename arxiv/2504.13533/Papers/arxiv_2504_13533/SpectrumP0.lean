@@ -27,7 +27,7 @@ import Papers.arxiv_2504_13533.Slice
 This module characterizes the full spectrum, point spectrum (eigenvalues), second largest
 eigenvalue `μ_N = 1 / N + 2 / N^2`, and quadratic spectral bound on `{1}ᗮ` for the unweighted
 coordinate-projection average `P^{(0)} = (1 / N) ∑_k P_k` on `H_N = L²(S_N, σ_N)` for all
-`N ≥ 3` (Lemma `\label{MUNLEM}`, equation `\label{mu0val}`), and proves the counterexample to the
+`N ≥ 3` (Lemma 3.8, Eq. (3.13)), and proves the counterexample to the
 claim that the spectrum of `P^{(0)}` consists solely of eigenvalues (Erratum #2: `1 / N` lies in
 `spectrum ℝ P^{(0)}` as an accumulation point of eigenvalues without being an eigenvalue). All
 results are proved under standard Lean axioms.
@@ -44,7 +44,7 @@ results are proved under standard Lean axioms.
   `Papers.«arxiv-2504.13533».zeroSumCoeffSubspace`: the conjugated block operator
   `M^{(0)} = T⁻¹ P^{(0)} T` on `B_N` and its orthogonal invariant splitting `B_N = B_sym ⊕ B_zero`.
 * `Papers.«arxiv-2504.13533».muN`: the second largest eigenvalue `μ_N = 1 / N + 2 / N^2`
-  (equation `\label{mu0val}`).
+  (Eq. (3.13)).
 * `Papers.«arxiv-2504.13533».isEigenvalue_weightedProjOp_zero_iff`: complete classification of all
   eigenvalues of `P^{(0)}` for `3 ≤ N`.
 * `Papers.«arxiv-2504.13533».spectrum_weightedProjOp_zero_eq`: exact spectrum of `P^{(0)}` for
@@ -52,20 +52,20 @@ results are proved under standard Lean axioms.
 * `Papers.«arxiv-2504.13533».one_div_mem_spectrum_not_eigenvalue`: Erratum #2 — `1 / N` belongs to
   `spectrum ℝ P^{(0)}` but is not an eigenvalue of `P^{(0)}`.
 * `Papers.«arxiv-2504.13533».second_largest_eigenvalue_weightedProjOp_zero` and
-  `Papers.«arxiv-2504.13533».inner_weightedProjOp_zero_le`: Lemma `\label{MUNLEM}` — `μ_N` is the
+  `Papers.«arxiv-2504.13533».inner_weightedProjOp_zero_le`: Lemma 3.8 — `μ_N` is the
   second largest spectral value of `P^{(0)}` and `⟪f, P^{(0)} f⟫ ≤ μ_N ‖f‖²` for all `f ⊥ 1`.
 
 ## Source correspondence
 
 From `arXiv:2504.13533v2` (`SESGv2.tex`, Section 3):
-* Lemma `\label{MUNLEM}` (`\label{mu0val}`) -> `weightedProjOp_zero_sum`, `blockCorrOp`,
+* Lemma 3.8 (Eq. (3.13)) -> `weightedProjOp_zero_sum`, `blockCorrOp`,
   `sumOp_comp_blockCorrOp`, `muN`, `isEigenvalue_weightedProjOp_zero_iff`,
   `spectrum_weightedProjOp_zero_eq`, `second_largest_eigenvalue_weightedProjOp_zero`,
   `inner_weightedProjOp_zero_le`.
 
 ## Formalization notes
 
-* Erratum #2 (`SESGv2.tex`, Lemma `\label{MUNLEM}`): The paper states that "the spectrum of
+* Erratum #2 (`SESGv2.tex`, Lemma 3.8): The paper states that "the spectrum of
   `P^{(0)}` consists entirely of eigenvalues" because `K` is compact. However, the block-diagonal
   entries `(1 / N)(I + (N - 1) K)` and `(1 / N)(I - K)` are compact perturbations of `(1 / N) I`,
   not compact operators themselves; hence `1 / N` is an accumulation point of eigenvalues in the
@@ -164,7 +164,7 @@ theorem weightedProjOp_zero_coordEmbed (N : ℕ) (hN : 2 ≤ N) (j : Fin N) (φ 
     coordProjOp_coordEmbed_ne hN (Finset.ne_of_mem_erase hk).symm φ
 
 /-- Action of `P^{(0)}` on an additive function `∑ j, ι_j (φ j)` (proof of Lemma
-`\label{MUNLEM}`). -/
+Lemma 3.8). -/
 theorem weightedProjOp_zero_sum (N : ℕ) (hN : 2 ≤ N) (φ : Fin N → MarginalSpace N) :
     weightedProjOp 0 N hN le_rfl (∑ j : Fin N, coordEmbed N hN j (φ j)) =
       (1 / (N : ℝ)) • ∑ j : Fin N,
@@ -251,7 +251,7 @@ private theorem blockCorrMap_apply (N : ℕ) (hN : 2 ≤ N) (φ : DirectMarginal
   rw [sum_ne_corrOp_eq hN (fun k ↦ φ k) j]; abel_nf
 
 /-- The block operator `M^{(0)} = T⁻¹ P^{(0)} T` on `canonicalCoeffSpace N (by omega)`
-(proof of Lemma `\label{MUNLEM}`). -/
+(proof of Lemma 3.8). -/
 def blockCorrOp (N : ℕ) (hN : 3 ≤ N) :
     canonicalCoeffSpace N (by omega) →L[ℝ] canonicalCoeffSpace N (by omega) :=
   ((blockCorrMap N (by omega)).comp (canonicalCoeffSpace N (by omega)).subtypeL).codRestrict
@@ -282,7 +282,7 @@ theorem blockCorrOp_apply_sum (N : ℕ) (hN : 3 ≤ N) (φ : canonicalCoeffSpace
   rw [blockCorrOp_apply, sum_ne_corrOp_eq (by omega) (fun k ↦ φ.1 k) j]; abel_nf
 
 /-- Conjugacy `P^{(0)} (T φ) = T (M^{(0)} φ)` between `P^{(0)}` on `A_N` and `blockCorrOp` on
-`B_N` (proof of Lemma `\label{MUNLEM}`). -/
+`B_N` (proof of Lemma 3.8). -/
 theorem sumOp_comp_blockCorrOp (N : ℕ) (hN : 3 ≤ N) (φ : canonicalCoeffSpace N (by omega)) :
     weightedProjOp 0 N (by omega) le_rfl (sumOp N (by omega) φ : EnergySpace N 1) =
       (sumOp N (by omega) (blockCorrOp N hN φ) : EnergySpace N 1) := by
@@ -411,7 +411,7 @@ end BlockOperator
 section Eigenvalues
 
 /-- The second largest eigenvalue `μ_N = 1 / N + 2 / N^2` of `P^{(0)}` (equation
-`\label{mu0val}`). -/
+Eq. (3.13)). -/
 def muN (N : ℕ) : ℝ := 1 / (N : ℝ) + 2 / ((N : ℝ) ^ 2)
 
 /-- Unfolding lemma for `muN`. -/
@@ -1143,7 +1143,7 @@ theorem spectrum_weightedProjOp_zero_eq {N : ℕ} (hN : 3 ≤ N) :
         ((isEigenvalue_weightedProjOp_zero_iff hN _).mpr (Or.inr (Or.inr (Or.inr ⟨n, hn, rfl⟩))))
 
 /-- Erratum #2 (counterexample to "the spectrum of `P^{(0)}` consists entirely of eigenvalues" in
-Lemma `\label{MUNLEM}`): for every `3 ≤ N`, `1 / N` lies in `spectrum ℝ P^{(0)}` as an
+Lemma 3.8): for every `3 ≤ N`, `1 / N` lies in `spectrum ℝ P^{(0)}` as an
 accumulation point of eigenvalues, yet `1 / N` is not an eigenvalue of `P^{(0)}`. -/
 theorem one_div_mem_spectrum_not_eigenvalue {N : ℕ} (hN : 3 ≤ N) :
     1 / (N : ℝ) ∈ spectrum ℝ (weightedProjOp 0 N (by omega) le_rfl) ∧
@@ -1172,11 +1172,11 @@ theorem one_div_mem_spectrum_not_eigenvalue {N : ℕ} (hN : 3 ≤ N) :
 
 end FullSpectrum
 
-/-! ### Second largest eigenvalue and quadratic spectral bound (Lemma `\label{MUNLEM}`) -/
+/-! ### Second largest eigenvalue and quadratic spectral bound (Lemma 3.8) -/
 
 section SpectralGapBound
 
-/-- Lemma `\label{MUNLEM}` (`\label{mu0val}`): for `3 ≤ N`, `μ_N = 1 / N + 2 / N^2` is an
+/-- Lemma 3.8 (Eq. (3.13)): for `3 ≤ N`, `μ_N = 1 / N + 2 / N^2` is an
 eigenvalue of `P^{(0)}` strictly less than `1`, and every `λ ∈ spectrum ℝ P^{(0)} \ {1}`
 satisfies `λ ≤ μ_N`. -/
 theorem second_largest_eigenvalue_weightedProjOp_zero {N : ℕ} (hN : 3 ≤ N) :
@@ -1275,7 +1275,7 @@ private theorem inner_sumOp_sym_zeroSum {N : ℕ} (hN : 2 ≤ N)
       map_sum]
   rw [hrew, hβ0, map_zero, sub_self, inner_zero_right]
 
-/-- Lemma `\label{MUNLEM}` (quadratic spectral bound on `{1}ᗮ`): for `3 ≤ N` and every
+/-- Lemma 3.8 (quadratic spectral bound on `{1}ᗮ`): for `3 ≤ N` and every
 `f : EnergySpace N 1` orthogonal to `constOne N 1`,
 `⟪f, P^{(0)} f⟫_ℝ ≤ (1 / N + 2 / N^2) * ‖f‖ ^ 2`. -/
 theorem inner_weightedProjOp_zero_le {N : ℕ} (hN : 3 ≤ N) {f : EnergySpace N 1}

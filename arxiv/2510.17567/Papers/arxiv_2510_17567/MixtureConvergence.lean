@@ -31,11 +31,10 @@ arbitrary positive integer shape parameters $\tau = n \ge 1$:
   $\lambda \in \mathbb{R}$;
 * `exists_pos_radius_mobxiiOne_expansions` and `exists_pos_radius_mobxiiNatCast_expansions`: for
   every integer $n \ge 1$ and every $\lambda \in \mathbb{R}$, there exists an explicit positive
-  radius $r_{n, \lambda} \in (0, 1]$ such that Equations (10) (`\label{MOLLexpcdf}`), (11)
-  (`\label{MOBXIIexpcdf}`), and (12) (`\label{MOBXIIexppdf}`) converge absolutely and equal
-  `mobxiiCdf G n lam x` and `mobxiiPdf G g n lam x` whenever $0 < G(x) < r_{n, \lambda}$, with
-  uniform absolute summability $\sum_{m=0}^\infty (m + 1) |\varphi_{m+1}(n, \lambda)| r^m < \infty$
-  on every compact subradius $0 \le r < r_{n, \lambda}$.
+  radius $r_{n, \lambda} \in (0, 1]$ such that Equations (10), (11), and (12) converge absolutely
+  and equal `mobxiiCdf G n lam x` and `mobxiiPdf G g n lam x` whenever $0 < G(x) < r_{n, \lambda}$,
+  with uniform absolute summability $\sum_{m=0}^\infty (m + 1) |\varphi_{m+1}(n, \lambda)| r^m <
+  \infty$ on every compact subradius $0 \le r < r_{n, \lambda}$.
 
 ## Main declarations
 
@@ -48,14 +47,14 @@ arbitrary positive integer shape parameters $\tau = n \ge 1$:
 
 ## Source correspondence
 
-* `\label{MOLLexpcdf}` (Equation 10, lines 213–220) in
+* Section 3.1, Equation 10 (lines 213–220) in
   `artigo_MOBXII-G.tex`:
   `exists_pos_radius_mobxiiNatCast_expansions`.
-* `\label{MOBXIIexpcdf}` (Equation 11, lines 222–229) in
+* Section 3.1, Equation 11 (lines 222–229) in
   `artigo_MOBXII-G.tex`:
   `hasSum_mobxiiThetaCoeff_eq_rpow_of_geom_bound`,
   `exists_pos_radius_mobxiiNatCast_expansions`.
-* `\label{MOBXIIexppdf}` (Equation 12, lines 231–235) in
+* Section 3.1, Equation 12 (lines 231–235) in
   `artigo_MOBXII-G.tex`:
   `exists_pos_radius_mobxiiNatCast_expansions`.
 

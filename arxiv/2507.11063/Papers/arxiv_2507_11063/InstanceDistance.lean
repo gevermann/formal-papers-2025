@@ -16,15 +16,15 @@ public import Papers.arxiv_2507_11063.PairAndConstraintDistance
 
 This module formalizes the instance-level distance $d_{\mathbf{P}}$ introduced in Section 3.4 of
 Gwen Maudet and Grégoire Danoy, *A Distance Metric for Mixed Integer Programming Instances*
-(`arXiv:2507.11063v1`, `\eqref{distance_instances}`, `\eqref{distance_instances_1}`, Theorem 3):
+(`arXiv:2507.11063v1`, Eq. (5), Eq. (5.1), Theorem 3):
 $$d_{\mathbf{P}}(\mathbf{P}_s, \mathbf{P}_t) =
   \min_{f} \sum_{i_s \in \mathbb{M}(\mathbf{P}_s)} \sum_{i_t \in \mathbb{M}(\mathbf{P}_t)}
     d_c(c_{i_s}(\mathbf{P}_s), c_{i_t}(\mathbf{P}_t)) \cdot f(i_s, i_t)
   + \zeta d_c(c_0(\mathbf{P}_s), c_0(\mathbf{P}_t)).$$
 
-We prove the exact equivalence between the linear-program infimum in `\eqref{distance_instances}`
+We prove the exact equivalence between the linear-program infimum in Eq. (5)
 and `OptimalTransport.FiniteProbMeasure.wassersteinDist` over `MetricNormConstraint`, establish
-attainment of the optimal instance transport plan (`\min`), construct the `MetricSpace` instance
+attainment of the optimal instance transport plan ($\min$), construct the `MetricSpace` instance
 realizing Theorem 3, prove scale-invariance under constraint replication, and verify strict
 positivity on two concrete mixed-integer optimization instances.
 
@@ -33,14 +33,14 @@ positivity on two concrete mixed-integer optimization instances.
 - `Papers.arxiv_2507_11063.IsInstanceTransportPlan`,
   `Papers.arxiv_2507_11063.instanceTransportCost`,
   `Papers.arxiv_2507_11063.instanceDist`: instance transport polytope
-  `\eqref{distance_instances_1}` and instance distance $d_{\mathbf{P}}$
-  (`\eqref{distance_instances}`).
+  Eq. (5.1) and instance distance $d_{\mathbf{P}}$
+  (Eq. (5)).
 - `Papers.arxiv_2507_11063.instanceDist_eq_wassersteinDist_add`,
   `Papers.arxiv_2507_11063.exists_optimal_instanceTransportPlan`: exact identification with
   finite $1$-Wasserstein distance and attainment of the minimum.
 - `Papers.arxiv_2507_11063.MetricNormMILPInstance`,
   `Papers.arxiv_2507_11063.MetricNormMILPInstance.instMetricSpace`: `MetricSpace` structure on
-  normalized MILP instances `\eqref{MILP_compact}` for $\alpha, \beta, \gamma, \zeta > 0$
+  normalized MILP instances (Eq. (2)) for $\alpha, \beta, \gamma, \zeta > 0$
   (Theorem 3).
 - `Papers.arxiv_2507_11063.instanceDist_replicateConstraints_eq_zero`: zero distance under
   uniform constraint replication.
@@ -51,8 +51,8 @@ positivity on two concrete mixed-integer optimization instances.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2507.11063v1`):
-  - Section 3.4, *Distance Between Instances* (`\eqref{distance_instances}`,
-    `\eqref{distance_instances_1}`, Theorem 3, lines 345–375): `IsInstanceTransportPlan`,
+  - Section 3.4, *Distance Between Instances* (Eq. (5),
+    Eq. (5.1), Theorem 3, lines 345–375): `IsInstanceTransportPlan`,
     `instanceTransportCost`, `instanceDist`, `instanceDist_eq_wassersteinDist_add`,
     `exists_optimal_instanceTransportPlan`, `MetricNormMILPInstance`,
     `MetricNormMILPInstance.instMetricSpace`, `instanceDist_replicateConstraints_eq_zero`.
@@ -68,9 +68,9 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2507_11063
 
-/-! ### 1. Instance Transport Polytope and Instance Distance (`\eqref{distance_instances}`) -/
+/-! ### 1. Instance Transport Polytope and Instance Distance (Eq. (5)) -/
 
-/-- Feasibility predicate `\eqref{distance_instances_1}` for a constraint-proportion transfer
+/-- Feasibility predicate Eq. (5.1) for a constraint-proportion transfer
 table `f : NormConstraint → NormConstraint → ℝ` supported on
 `P₁.constraintDist.support ×ˢ P₂.constraintDist.support`. -/
 def IsInstanceTransportPlan (P₁ P₂ : NormMILPInstance)
@@ -92,7 +92,13 @@ theorem isInstanceTransportPlan_def (P₁ P₂ : NormMILPInstance)
          ∑ c₂ ∈ P₂.constraintDist.support, f c₁ c₂ = P₁.constraintDist.toFun c₁) ∧
        (∀ c₂ ∈ P₂.constraintDist.support,
          ∑ c₁ ∈ P₁.constraintDist.support, f c₁ c₂ = P₂.constraintDist.toFun c₂)) := by
-  unfold IsInstanceTransportPlan; rfl
+  unfold IsInstanceTransportPlan
+  exact (rfl : ((∀ c₁ c₂, 0 ≤ f c₁ c₂) ∧
+    (∀ c₁ c₂, c₁ ∉ P₁.constraintDist.support ∨ c₂ ∉ P₂.constraintDist.support → f c₁ c₂ = 0) ∧
+    (∀ c₁ ∈ P₁.constraintDist.support,
+      ∑ c₂ ∈ P₂.constraintDist.support, f c₁ c₂ = P₁.constraintDist.toFun c₁) ∧
+    (∀ c₂ ∈ P₂.constraintDist.support,
+      ∑ c₁ ∈ P₁.constraintDist.support, f c₁ c₂ = P₂.constraintDist.toFun c₂)) = _)
 
 /-- Total constraint-mismatch transfer cost $\sum_{i_s \in \mathbb{M}(\mathbf{P}_s)}
 \sum_{i_t \in \mathbb{M}(\mathbf{P}_t)} d_c(c_{i_s}(\mathbf{P}_s), c_{i_t}(\mathbf{P}_t))
@@ -108,11 +114,13 @@ theorem instanceTransportCost_def (α β γ : ℝ) (P₁ P₂ : NormMILPInstance
     instanceTransportCost α β γ P₁ P₂ f =
       ∑ c₁ ∈ P₁.constraintDist.support, ∑ c₂ ∈ P₂.constraintDist.support,
         constraintDist α β γ c₁ c₂ * f c₁ c₂ := by
-  unfold instanceTransportCost; rfl
+  unfold instanceTransportCost
+  exact (rfl : (∑ c₁ ∈ P₁.constraintDist.support, ∑ c₂ ∈ P₂.constraintDist.support,
+    constraintDist α β γ c₁ c₂ * f c₁ c₂) = _)
 
 /-- Exact distance $d_{\mathbf{P}}(\mathbf{P}_s, \mathbf{P}_t)$ between two normalized MILP
-instances (`\eqref{distance_instances}`), defined as the infimal constraint transport cost over
-`\eqref{distance_instances_1}` plus $\zeta d_c(c_0(\mathbf{P}_s), c_0(\mathbf{P}_t))$. -/
+instances (Eq. (5)), defined as the infimal constraint transport cost over
+Eq. (5.1) plus $\zeta d_c(c_0(\mathbf{P}_s), c_0(\mathbf{P}_t))$. -/
 noncomputable def instanceDist (α β γ ζ : ℝ) (P₁ P₂ : NormMILPInstance) : ℝ :=
   sInf {r : ℝ | ∃ f, IsInstanceTransportPlan P₁ P₂ f ∧ instanceTransportCost α β γ P₁ P₂ f = r} +
     ζ * constraintDist α β γ P₁.objNormConstraint P₂.objNormConstraint
@@ -310,7 +318,7 @@ private theorem instanceTransportCost_eq_planSum (α β γ : ℝ) (hα : 0 < α)
   rw [Finsupp.sum_single_index (zero_mul _)]
   simp only [h, MetricNormConstraint.dist_eq, mul_comm]
 
-/-- Equivalence between the linear-programming instance distance `\eqref{distance_instances}`
+/-- Equivalence between the linear-programming instance distance (Eq. (5))
 and the canonical finite-support $1$-Wasserstein / Earth mover's distance
 `OptimalTransport.FiniteProbMeasure.wassersteinDist` on `MetricNormConstraint` plus the
 objective-function distance term. -/
@@ -402,7 +410,7 @@ theorem instanceDist_eq_wassersteinDist_add (α β γ ζ : ℝ) (hα : 0 < α) (
       · rw [instanceTransportCost_eq_planSum α β γ hα hβ hγ P₁ P₂ f, hπ_eq]
   rw [hset]
 
-/-- Attainment of the minimum in `\eqref{distance_instances}`: for every pair of normalized MILP
+/-- Attainment of the minimum in Eq. (5): for every pair of normalized MILP
 instances `P₁, P₂`, there exists an optimal feasible constraint-transport plan `f` achieving
 `instanceDist α β γ ζ P₁ P₂`. -/
 theorem exists_optimal_instanceTransportPlan (α β γ ζ : ℝ) (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < γ)
@@ -532,7 +540,7 @@ theorem exists_optimal_instanceTransportPlan (α β γ ζ : ℝ) (hα : 0 < α) 
 theorem instanceDist_self {α β γ : ℝ} (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < γ) (ζ : ℝ)
     (P : NormMILPInstance) :
     instanceDist α β γ ζ P P = 0 := by
-  rw [instanceDist_eq_wassersteinDist_add α β γ ζ hα hβ hγ,
+  rw [instanceDist_eq_wassersteinDist_add α β γ ζ hα hβ hγ P P,
     ← OptimalTransport.FiniteProbMeasure.dist_def]
   simp [hα, hβ]
 
@@ -610,7 +618,7 @@ structure MetricNormMILPInstance (α β γ ζ : ℝ)
   val : NormMILPInstance
 
 /-- Theorem 3: for `α > 0`, `β > 0`, `γ > 0`, and `ζ > 0`, `instanceDist α β γ ζ` defines a
-metric space structure on normalized MILP instances `\eqref{MILP_compact}`. -/
+metric space structure on normalized MILP instances (Eq. (2)). -/
 noncomputable instance MetricNormMILPInstance.instMetricSpace (α β γ ζ : ℝ)
     (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < γ) (hζ : 0 < ζ) :
     MetricSpace (MetricNormMILPInstance α β γ ζ hα hβ hγ hζ) where
@@ -634,7 +642,7 @@ theorem instanceDist_replicateConstraints_eq_zero (P : MILPInstance) (k : ℕ) (
     {α β γ : ℝ} (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < γ) (ζ : ℝ) :
     instanceDist α β γ ζ (P.replicateConstraints k hk).normalize P.normalize = 0 := by
   rw [MILPInstance.normalize_replicateConstraints]
-  exact instanceDist_self hα hβ hγ ζ _
+  exact instanceDist_self hα hβ hγ ζ P.normalize
 
 /-! ### 3. Concrete Non-Degenerate MILP Instances and Strict Separation -/
 

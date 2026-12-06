@@ -40,19 +40,27 @@ parameter sign relations.
 - `Papers.arxiv_2512_12173.solutionVI`, `Papers.arxiv_2512_12173.IsSolVIParams`:
   Solution VI, hyperbolic limit $u(y) = A\,\mathrm{sech}(y)\tanh(y)$ (Eqs. (15)–(16)), with
   pointwise convergence from Solutions IV and V as $k \to 1^-$ and sign relation.
+- `Papers.arxiv_2512_12173.sign_relation_solI_II_III`,
+  `Papers.arxiv_2512_12173.sign_relation_solIV_V_VI` (and per-solution lemmas
+  `sign_relation_solI`–`sign_relation_solVI`): exact parameter-sign relations instantiating
+  `IsSolIParams`–`IsSolVIParams`.
 
 ## Source correspondence
 
-- `quadsup3.tex`, Section 2, Eqs.–.
+- `quadsup3.tex`, Section 2, Eqs. (5)–(16), and parameter-sign remarks
+  (`quadsup3.tex:155-156`, `quadsup3.tex:195-196`).
 
 ## Formalization Notes
 
-- In Eq. (`quadsup3.tex:167`, Solution IV), $\beta \eta^2 = 10(2m - 1)$ omits
+- In Eq. (12) (`quadsup3.tex:167`, Solution IV), $\beta \eta^2 = 10(2m - 1)$ omits
   the factor $\gamma \eta^4$; `IsSolIVParams` uses $\beta \eta^2 = 10(2m - 1)\gamma \eta^4$.
-- In Eq. (`quadsup3.tex:179`, Solution V), $\beta \eta^2 = 10(2 - m)$ omits
+- In Eq. (14) (`quadsup3.tex:179`, Solution V), $\beta \eta^2 = 10(2 - m)$ omits
   $\gamma \eta^4$ and $v = [11 - 64(1 - m)]\gamma \eta^4$ has $11$ in place of $11 m^2$;
   `IsSolVParams` uses $\beta \eta^2 = 10(2 - m)\gamma \eta^4$ and
   $v = [11 m^2 - 64(1 - m)]\gamma \eta^4$.
+- In the prose sign remarks (`quadsup3.tex:155-156` and `quadsup3.tex:195-196`), the claim that
+  $v$ has sign opposite to $\gamma$ in Solution II holds iff $m > (43 - 24\sqrt{3})/11$, and the
+  claim that $v$ shares the sign of $\gamma$ in Solution V holds iff $m > (24\sqrt{3} - 32)/11$.
 -/
 
 public section
@@ -562,68 +570,288 @@ theorem tendsto_solutionV_nhdsLT_one (A y : ℝ) :
 
 /-! ### Parameter Sign Relations (Section 2 Remarks) -/
 
-/-- For real parameters in Solutions I, II, and III ($A \ne 0$, $\eta \ne 0$, $\gamma \ne 0$,
-$0 \le m \le 1$), $\alpha$, $\beta$, and $v$ share the same sign, opposite to $\gamma$. -/
-theorem sign_relation_solI_II_III {α β γ A η v : ℝ} (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0)
+private lemma neg_sign_relations_of_coeffs {α β γ A η v cβ cv : ℝ}
+    (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0)
     (hα : α * A ^ 2 = -360 * γ * η ^ 4)
-    {cβ cv : ℝ} (hcβ : 0 < cβ) (hcv : 0 < cv)
     (hβ : β * η ^ 2 = -cβ * γ * η ^ 4)
     (hv : v = -cv * γ * η ^ 4) :
-    α * γ < 0 ∧ β * γ < 0 ∧ v * γ < 0 := by
+    α * γ < 0 ∧ (β * γ < 0 ↔ 0 < cβ) ∧ (v * γ < 0 ↔ 0 < cv) := by
   have hA2 : 0 < A ^ 2 := sq_pos_of_ne_zero hA
   have hη2 : 0 < η ^ 2 := sq_pos_of_ne_zero hη
   have hη4 : 0 < η ^ 4 := by positivity
   have hγ2 : 0 < γ ^ 2 := sq_pos_of_ne_zero hγ
+  have hγη : 0 < γ ^ 2 * η ^ 4 := mul_pos hγ2 hη4
   refine ⟨?_, ?_, ?_⟩
-  · have h1 : (α * γ) * A ^ 2 = -360 * γ ^ 2 * η ^ 4 := by
+  · have h1 : (α * γ) * A ^ 2 = -360 * (γ ^ 2 * η ^ 4) := by
       calc (α * γ) * A ^ 2 = (α * A ^ 2) * γ := by ring
         _ = (-360 * γ * η ^ 4) * γ := by rw [hα]
-        _ = -360 * γ ^ 2 * η ^ 4 := by ring
+        _ = -360 * (γ ^ 2 * η ^ 4) := by ring
     nlinarith
-  · have h1 : (β * γ) * η ^ 2 = -cβ * γ ^ 2 * η ^ 4 := by
+  · have h1 : (β * γ) * η ^ 2 = -(cβ * (γ ^ 2 * η ^ 4)) := by
       calc (β * γ) * η ^ 2 = (β * η ^ 2) * γ := by ring
         _ = (-cβ * γ * η ^ 4) * γ := by rw [hβ]
-        _ = -cβ * γ ^ 2 * η ^ 4 := by ring
-    have hneg : -cβ * γ ^ 2 * η ^ 4 < 0 := by
-      have : 0 < cβ * (γ ^ 2 * η ^ 4) := mul_pos hcβ (mul_pos hγ2 hη4)
+        _ = -(cβ * (γ ^ 2 * η ^ 4)) := by ring
+    constructor
+    · intro hβγ
+      have hneg : (β * γ) * η ^ 2 < 0 := mul_neg_of_neg_of_pos hβγ hη2
+      rw [h1] at hneg
+      have hpos : 0 < cβ * (γ ^ 2 * η ^ 4) := by linarith
+      exact (mul_pos_iff_of_pos_right hγη).mp hpos
+    · intro hcβ
+      have hpos : 0 < cβ * (γ ^ 2 * η ^ 4) := mul_pos hcβ hγη
+      have hneg : (β * γ) * η ^ 2 < 0 := by rw [h1]; linarith
+      nlinarith
+  · have h1 : v * γ = -(cv * (γ ^ 2 * η ^ 4)) := by rw [hv]; ring
+    constructor
+    · intro hvγ
+      rw [h1] at hvγ
+      have hpos : 0 < cv * (γ ^ 2 * η ^ 4) := by linarith
+      exact (mul_pos_iff_of_pos_right hγη).mp hpos
+    · intro hcv
+      have hpos : 0 < cv * (γ ^ 2 * η ^ 4) := mul_pos hcv hγη
+      rw [h1]
       linarith
-    nlinarith
-  · have h1 : v * γ = -cv * γ ^ 2 * η ^ 4 := by rw [hv]; ring
-    have hneg : -cv * γ ^ 2 * η ^ 4 < 0 := by
-      have : 0 < cv * (γ ^ 2 * η ^ 4) := mul_pos hcv (mul_pos hγ2 hη4)
-      linarith
-    linarith
 
-/-- For real parameters in Solutions V, VI, and IV ($m > 1/2$, $A \ne 0$, $\eta \ne 0$,
-$\gamma \ne 0$), $\alpha$, $\beta$, $\gamma$, and $v$ all share the same sign. -/
-theorem sign_relation_solIV_V_VI {α β γ A η v : ℝ} (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0)
+private lemma pos_sign_relations_of_coeffs {α β γ A η v cβ cv : ℝ}
+    (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0)
     (hα : α * A ^ 2 = 360 * γ * η ^ 4)
-    {cβ cv : ℝ} (hcβ : 0 < cβ) (hcv : 0 < cv)
     (hβ : β * η ^ 2 = cβ * γ * η ^ 4)
     (hv : v = cv * γ * η ^ 4) :
-    0 < α * γ ∧ 0 < β * γ ∧ 0 < v * γ := by
+    0 < α * γ ∧ (0 < β * γ ↔ 0 < cβ) ∧ (0 < v * γ ↔ 0 < cv) := by
   have hA2 : 0 < A ^ 2 := sq_pos_of_ne_zero hA
   have hη2 : 0 < η ^ 2 := sq_pos_of_ne_zero hη
   have hη4 : 0 < η ^ 4 := by positivity
   have hγ2 : 0 < γ ^ 2 := sq_pos_of_ne_zero hγ
+  have hγη : 0 < γ ^ 2 * η ^ 4 := mul_pos hγ2 hη4
   refine ⟨?_, ?_, ?_⟩
-  · have h1 : (α * γ) * A ^ 2 = 360 * γ ^ 2 * η ^ 4 := by
+  · have h1 : (α * γ) * A ^ 2 = 360 * (γ ^ 2 * η ^ 4) := by
       calc (α * γ) * A ^ 2 = (α * A ^ 2) * γ := by ring
         _ = (360 * γ * η ^ 4) * γ := by rw [hα]
-        _ = 360 * γ ^ 2 * η ^ 4 := by ring
+        _ = 360 * (γ ^ 2 * η ^ 4) := by ring
     nlinarith
-  · have h1 : (β * γ) * η ^ 2 = cβ * γ ^ 2 * η ^ 4 := by
+  · have h1 : (β * γ) * η ^ 2 = cβ * (γ ^ 2 * η ^ 4) := by
       calc (β * γ) * η ^ 2 = (β * η ^ 2) * γ := by ring
         _ = (cβ * γ * η ^ 4) * γ := by rw [hβ]
-        _ = cβ * γ ^ 2 * η ^ 4 := by ring
-    have hpos : 0 < cβ * γ ^ 2 * η ^ 4 := by
-      have : 0 < cβ * (γ ^ 2 * η ^ 4) := mul_pos hcβ (mul_pos hγ2 hη4)
-      linarith
-    nlinarith
-  · have h1 : v * γ = cv * γ ^ 2 * η ^ 4 := by rw [hv]; ring
-    have hpos : 0 < cv * γ ^ 2 * η ^ 4 := by
-      have : 0 < cv * (γ ^ 2 * η ^ 4) := mul_pos hcv (mul_pos hγ2 hη4)
-      linarith
+        _ = cβ * (γ ^ 2 * η ^ 4) := by ring
+    constructor
+    · intro hβγ
+      have hpos : 0 < (β * γ) * η ^ 2 := mul_pos hβγ hη2
+      rw [h1] at hpos
+      exact (mul_pos_iff_of_pos_right hγη).mp hpos
+    · intro hcβ
+      have hpos : 0 < cβ * (γ ^ 2 * η ^ 4) := mul_pos hcβ hγη
+      rw [← h1] at hpos
+      nlinarith
+  · have h1 : v * γ = cv * (γ ^ 2 * η ^ 4) := by rw [hv]; ring
+    rw [h1]
+    exact mul_pos_iff_of_pos_right hγη
+
+private lemma solII_vel_coeff_pos_iff {m : ℝ} (hm : m ≤ 1) :
+    0 < 86 * m - 11 * (1 + m ^ 2) ↔ (43 - 24 * Real.sqrt 3) / 11 < m := by
+  have hsqrt : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hfac :
+      11 * (86 * m - 11 * (1 + m ^ 2)) =
+        (43 + 24 * Real.sqrt 3 - 11 * m) * (11 * m - (43 - 24 * Real.sqrt 3)) := by
+    calc 11 * (86 * m - 11 * (1 + m ^ 2))
+        = 576 * 3 - (11 * m - 43) ^ 2 := by ring
+      _ = 576 * (Real.sqrt 3) ^ 2 - (11 * m - 43) ^ 2 := by rw [hsqrt]
+      _ = (43 + 24 * Real.sqrt 3 - 11 * m) * (11 * m - (43 - 24 * Real.sqrt 3)) := by ring
+  have hpos_left : 0 < 43 + 24 * Real.sqrt 3 - 11 * m := by
+    have hsqrt_nonneg : 0 ≤ Real.sqrt 3 := Real.sqrt_nonneg 3
     linarith
+  constructor
+  · intro h
+    have hmul : 0 < (43 + 24 * Real.sqrt 3 - 11 * m) * (11 * m - (43 - 24 * Real.sqrt 3)) := by
+      rw [← hfac]; linarith
+    have hright : 0 < 11 * m - (43 - 24 * Real.sqrt 3) :=
+      (mul_pos_iff_of_pos_left hpos_left).mp hmul
+    linarith
+  · intro hm_gt
+    have hright : 0 < 11 * m - (43 - 24 * Real.sqrt 3) := by linarith
+    have hmul : 0 < 11 * (86 * m - 11 * (1 + m ^ 2)) := by
+      rw [hfac]
+      exact mul_pos hpos_left hright
+    linarith
+
+private lemma solV_vel_coeff_pos_iff {m : ℝ} (hm : 0 ≤ m) :
+    0 < 11 * m ^ 2 - 64 * (1 - m) ↔ (24 * Real.sqrt 3 - 32) / 11 < m := by
+  have hsqrt : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hfac :
+      11 * (11 * m ^ 2 - 64 * (1 - m)) =
+        (11 * m + 32 + 24 * Real.sqrt 3) * (11 * m - (24 * Real.sqrt 3 - 32)) := by
+    calc 11 * (11 * m ^ 2 - 64 * (1 - m))
+        = (11 * m + 32) ^ 2 - 576 * 3 := by ring
+      _ = (11 * m + 32) ^ 2 - 576 * (Real.sqrt 3) ^ 2 := by rw [hsqrt]
+      _ = (11 * m + 32 + 24 * Real.sqrt 3) * (11 * m - (24 * Real.sqrt 3 - 32)) := by ring
+  have hpos_left : 0 < 11 * m + 32 + 24 * Real.sqrt 3 := by
+    have hsqrt_nonneg : 0 ≤ Real.sqrt 3 := Real.sqrt_nonneg 3
+    linarith
+  constructor
+  · intro h
+    have hmul : 0 < (11 * m + 32 + 24 * Real.sqrt 3) * (11 * m - (24 * Real.sqrt 3 - 32)) := by
+      rw [← hfac]; linarith
+    have hright : 0 < 11 * m - (24 * Real.sqrt 3 - 32) :=
+      (mul_pos_iff_of_pos_left hpos_left).mp hmul
+    linarith
+  · intro hm_gt
+    have hright : 0 < 11 * m - (24 * Real.sqrt 3 - 32) := by linarith
+    have hmul : 0 < 11 * (11 * m ^ 2 - 64 * (1 - m)) := by
+      rw [hfac]
+      exact mul_pos hpos_left hright
+    linarith
+
+/-- For real parameters in Solution I (`IsSolIParams`) with $A \ne 0$, $\eta \ne 0$,
+$\gamma \ne 0$, and $0 \le m \le 1$ ($m = k^2$), $\alpha$, $\beta$, and $v$ share the same sign,
+opposite to $\gamma$. -/
+theorem sign_relation_solI {α β γ A k η v : ℝ}
+    (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0) (hk : k ^ 2 ≤ 1)
+    (hp : IsSolIParams (α : ℂ) (β : ℂ) (γ : ℂ) A k η v) :
+    α * γ < 0 ∧ β * γ < 0 ∧ v * γ < 0 := by
+  rcases hp with ⟨hαC, hβC, hvC⟩
+  have hα : α * A ^ 2 = -360 * γ * η ^ 4 := by exact_mod_cast hαC
+  have hβ : β * η ^ 2 = -(20 * (2 - k ^ 2)) * γ * η ^ 4 := by
+    apply Complex.ofReal_inj.mp
+    push_cast at hβC ⊢
+    linear_combination hβC
+  have hv : v = -(8 * (8 * (k ^ 2) ^ 2 + 23 * (1 - k ^ 2))) * γ * η ^ 4 := by
+    apply Complex.ofReal_inj.mp
+    push_cast at hvC ⊢
+    linear_combination hvC
+  rcases neg_sign_relations_of_coeffs hA hη hγ hα hβ hv with ⟨h1, h2, h3⟩
+  have hcβ : 0 < 20 * (2 - k ^ 2) := by linarith
+  have hcv : 0 < 8 * (8 * (k ^ 2) ^ 2 + 23 * (1 - k ^ 2)) := by
+    nlinarith [sq_nonneg (k ^ 2 - 23 / 16)]
+  exact ⟨h1, h2.mpr hcβ, h3.mpr hcv⟩
+
+/-- For real parameters in Solution II (`IsSolIIParams`) with $A \ne 0$, $\eta \ne 0$,
+$\gamma \ne 0$, and $0 \le m \le 1$ ($m = k^2$), $\alpha$ and $\beta$ always have sign opposite
+to $\gamma$, while $v$ has sign opposite to $\gamma$ if and only if
+$m > (43 - 24\sqrt{3}) / 11$. -/
+theorem sign_relation_solII {α β γ A k η v : ℝ}
+    (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0) (hk : k ^ 2 ≤ 1)
+    (hp : IsSolIIParams (α : ℂ) (β : ℂ) (γ : ℂ) A k η v) :
+    α * γ < 0 ∧ β * γ < 0 ∧ (v * γ < 0 ↔ (43 - 24 * Real.sqrt 3) / 11 < k ^ 2) := by
+  rcases hp with ⟨hαC, hβC, hvC⟩
+  have hα : α * A ^ 2 = -360 * γ * η ^ 4 := by exact_mod_cast hαC
+  have hβ : β * η ^ 2 = -(10 * (1 + k ^ 2)) * γ * η ^ 4 := by
+    apply Complex.ofReal_inj.mp
+    push_cast at hβC ⊢
+    linear_combination hβC
+  have hv : v = -(86 * k ^ 2 - 11 * (1 + (k ^ 2) ^ 2)) * γ * η ^ 4 := by
+    apply Complex.ofReal_inj.mp
+    push_cast at hvC ⊢
+    linear_combination hvC
+  rcases neg_sign_relations_of_coeffs hA hη hγ hα hβ hv with ⟨h1, h2, h3⟩
+  have hcβ : 0 < 10 * (1 + k ^ 2) := by positivity
+  exact ⟨h1, h2.mpr hcβ, h3.trans (solII_vel_coeff_pos_iff hk)⟩
+
+/-- For real parameters in Solution III (`IsSolIIIParams`) with $A \ne 0$, $\eta \ne 0$,
+$\gamma \ne 0$, $\alpha$, $\beta$, and $v$ share the same sign, opposite to $\gamma$. -/
+theorem sign_relation_solIII {α β γ A η v : ℝ}
+    (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0)
+    (hp : IsSolIIIParams (α : ℂ) (β : ℂ) (γ : ℂ) A η v) :
+    α * γ < 0 ∧ β * γ < 0 ∧ v * γ < 0 := by
+  rcases hp with ⟨hαC, hβC, hvC⟩
+  have hα : α * A ^ 2 = -360 * γ * η ^ 4 := by exact_mod_cast hαC
+  have hβ : β * η ^ 2 = -20 * γ * η ^ 4 := by exact_mod_cast hβC
+  have hv : v = -64 * γ * η ^ 4 := by exact_mod_cast hvC
+  rcases neg_sign_relations_of_coeffs hA hη hγ hα hβ hv with ⟨h1, h2, h3⟩
+  exact ⟨h1, h2.mpr (by norm_num), h3.mpr (by norm_num)⟩
+
+/-- Section 2 parameter-sign summary for Solutions I, II, and III (`quadsup3.tex:155-156`),
+instantiating `IsSolIParams`, `IsSolIIParams`, and `IsSolIIIParams` for real parameters
+($A \ne 0$, $\eta \ne 0$, $\gamma \ne 0$, $0 \le m \le 1$ with $m = k^2$). For Solutions I and
+III, $\alpha$, $\beta$, and $v$ unconditionally share the opposite sign to $\gamma$; for
+Solution II, $\alpha$ and $\beta$ have opposite sign to $\gamma$, whereas $v$ has opposite sign
+to $\gamma$ if and only if $m > (43 - 24\sqrt{3}) / 11$. -/
+theorem sign_relation_solI_II_III {α β γ A k η v : ℝ}
+    (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0) (hk : k ^ 2 ≤ 1) :
+    (IsSolIParams (α : ℂ) (β : ℂ) (γ : ℂ) A k η v →
+      α * γ < 0 ∧ β * γ < 0 ∧ v * γ < 0) ∧
+    (IsSolIIParams (α : ℂ) (β : ℂ) (γ : ℂ) A k η v →
+      α * γ < 0 ∧ β * γ < 0 ∧ (v * γ < 0 ↔ (43 - 24 * Real.sqrt 3) / 11 < k ^ 2)) ∧
+    (IsSolIIIParams (α : ℂ) (β : ℂ) (γ : ℂ) A η v →
+      α * γ < 0 ∧ β * γ < 0 ∧ v * γ < 0) :=
+  ⟨sign_relation_solI hA hη hγ hk, sign_relation_solII hA hη hγ hk,
+    sign_relation_solIII hA hη hγ⟩
+
+/-- For real parameters in Solution IV (`IsSolIVParams`) with $A \ne 0$, $\eta \ne 0$,
+$\gamma \ne 0$, and $0 \le m \le 1$ ($m = k^2$), $\alpha$ and $v$ always share the sign of
+$\gamma$, while $\beta$ shares the sign of $\gamma$ if and only if $m > 1 / 2$. -/
+theorem sign_relation_solIV {α β γ A k η v : ℝ}
+    (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0) (hk : k ^ 2 ≤ 1)
+    (hp : IsSolIVParams (α : ℂ) (β : ℂ) (γ : ℂ) A k η v) :
+    0 < α * γ ∧ (0 < β * γ ↔ 1 / 2 < k ^ 2) ∧ 0 < v * γ := by
+  rcases hp with ⟨hαC, hβC, hvC⟩
+  have hα : α * A ^ 2 = 360 * γ * η ^ 4 := by exact_mod_cast hαC
+  have hβ : β * η ^ 2 = (10 * (2 * k ^ 2 - 1)) * γ * η ^ 4 := by
+    apply Complex.ofReal_inj.mp
+    push_cast at hβC ⊢
+    linear_combination hβC
+  have hv : v = (11 + 64 * k ^ 2 * (1 - k ^ 2)) * γ * η ^ 4 := by
+    apply Complex.ofReal_inj.mp
+    push_cast at hvC ⊢
+    linear_combination hvC
+  rcases pos_sign_relations_of_coeffs hA hη hγ hα hβ hv with ⟨h1, h2, h3⟩
+  have hm0 : 0 ≤ k ^ 2 := sq_nonneg k
+  have hcv : 0 < 11 + 64 * k ^ 2 * (1 - k ^ 2) := by
+    have hprod : 0 ≤ k ^ 2 * (1 - k ^ 2) := mul_nonneg hm0 (sub_nonneg.mpr hk)
+    linarith
+  have hcβ_iff : 0 < 10 * (2 * k ^ 2 - 1) ↔ 1 / 2 < k ^ 2 := by
+    constructor <;> intro h <;> linarith
+  exact ⟨h1, h2.trans hcβ_iff, h3.mpr hcv⟩
+
+/-- For real parameters in Solution V (`IsSolVParams`) with $A \ne 0$, $\eta \ne 0$,
+$\gamma \ne 0$, and $0 \le m \le 1$ ($m = k^2$), $\alpha$ and $\beta$ always share the sign of
+$\gamma$, while $v$ shares the sign of $\gamma$ if and only if
+$m > (24\sqrt{3} - 32) / 11$. -/
+theorem sign_relation_solV {α β γ A k η v : ℝ}
+    (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0) (hk : k ^ 2 ≤ 1)
+    (hp : IsSolVParams (α : ℂ) (β : ℂ) (γ : ℂ) A k η v) :
+    0 < α * γ ∧ 0 < β * γ ∧ (0 < v * γ ↔ (24 * Real.sqrt 3 - 32) / 11 < k ^ 2) := by
+  rcases hp with ⟨hαC, hβC, hvC⟩
+  have hα : α * A ^ 2 = 360 * γ * η ^ 4 := by exact_mod_cast hαC
+  have hβ : β * η ^ 2 = (10 * (2 - k ^ 2)) * γ * η ^ 4 := by
+    apply Complex.ofReal_inj.mp
+    push_cast at hβC ⊢
+    linear_combination hβC
+  have hv : v = (11 * (k ^ 2) ^ 2 - 64 * (1 - k ^ 2)) * γ * η ^ 4 := by
+    apply Complex.ofReal_inj.mp
+    push_cast at hvC ⊢
+    linear_combination hvC
+  rcases pos_sign_relations_of_coeffs hA hη hγ hα hβ hv with ⟨h1, h2, h3⟩
+  have hcβ : 0 < 10 * (2 - k ^ 2) := by linarith
+  exact ⟨h1, h2.mpr hcβ, h3.trans (solV_vel_coeff_pos_iff (sq_nonneg k))⟩
+
+/-- For real parameters in Solution VI (`IsSolVIParams`) with $A \ne 0$, $\eta \ne 0$,
+$\gamma \ne 0$, $\alpha$, $\beta$, $\gamma$, and $v$ all share the same sign. -/
+theorem sign_relation_solVI {α β γ A η v : ℝ}
+    (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0)
+    (hp : IsSolVIParams (α : ℂ) (β : ℂ) (γ : ℂ) A η v) :
+    0 < α * γ ∧ 0 < β * γ ∧ 0 < v * γ := by
+  rcases hp with ⟨hαC, hβC, hvC⟩
+  have hα : α * A ^ 2 = 360 * γ * η ^ 4 := by exact_mod_cast hαC
+  have hβ : β * η ^ 2 = 10 * γ * η ^ 4 := by exact_mod_cast hβC
+  have hv : v = 11 * γ * η ^ 4 := by exact_mod_cast hvC
+  rcases pos_sign_relations_of_coeffs hA hη hγ hα hβ hv with ⟨h1, h2, h3⟩
+  exact ⟨h1, h2.mpr (by norm_num), h3.mpr (by norm_num)⟩
+
+/-- Section 2 parameter-sign summary for Solutions IV, V, and VI (`quadsup3.tex:195-196`),
+instantiating `IsSolIVParams`, `IsSolVParams`, and `IsSolVIParams` for real parameters
+($A \ne 0$, $\eta \ne 0$, $\gamma \ne 0$, $0 \le m \le 1$ with $m = k^2$). For Solution VI,
+$\alpha$, $\beta$, $\gamma$, and $v$ unconditionally share the same sign; for Solution IV, they
+share the same sign if and only if $m > 1 / 2$; for Solution V, $\alpha$ and $\beta$ share the
+sign of $\gamma$, whereas $v$ shares the sign of $\gamma$ if and only if
+$m > (24\sqrt{3} - 32) / 11$. -/
+theorem sign_relation_solIV_V_VI {α β γ A k η v : ℝ}
+    (hA : A ≠ 0) (hη : η ≠ 0) (hγ : γ ≠ 0) (hk : k ^ 2 ≤ 1) :
+    (IsSolIVParams (α : ℂ) (β : ℂ) (γ : ℂ) A k η v →
+      0 < α * γ ∧ (0 < β * γ ↔ 1 / 2 < k ^ 2) ∧ 0 < v * γ) ∧
+    (IsSolVParams (α : ℂ) (β : ℂ) (γ : ℂ) A k η v →
+      0 < α * γ ∧ 0 < β * γ ∧ (0 < v * γ ↔ (24 * Real.sqrt 3 - 32) / 11 < k ^ 2)) ∧
+    (IsSolVIParams (α : ℂ) (β : ℂ) (γ : ℂ) A η v →
+      0 < α * γ ∧ 0 < β * γ ∧ 0 < v * γ) :=
+  ⟨sign_relation_solIV hA hη hγ hk, sign_relation_solV hA hη hγ hk,
+    sign_relation_solVI hA hη hγ⟩
 
 end Papers.arxiv_2512_12173

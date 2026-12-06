@@ -60,7 +60,7 @@ open subsets of hyperbolic space under standard Lean axioms, following Aydin, Mi
 ## Source correspondence
 
 * Section 2 (`Manuscript-Aydin-Mihai-Ozgur.tex`, lines 124–138) and Section 3 (Equation `(3)`,
-  `\label{t-con}`): hyperboloid embedding, Gauss formula (`mvfderiv_hyperboloidAmbientTangent_eq`),
+  label `t-con`): hyperboloid embedding, Gauss formula (`mvfderiv_hyperboloidAmbientTangent_eq`),
   and projected constant vector fields (`hyperboloidProjectedField`,
   `leviCivitaConnection_hyperboloidProjectedField`).
 * Section 3 (`Manuscript-Aydin-Mihai-Ozgur.tex`, label `ex-torq`): `exTorqField`, `exTorqScalar`,
@@ -87,7 +87,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The chart structure on `TauCeti.hyperboloid E` pulled back from `E` along the inverse of the
 canonical global parametrization `Hyperboloid.parametrization`. -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 scoped instance instChartedSpaceHyperboloid : ChartedSpace E (hyperboloid E) :=
   (Hyperboloid.parametrization.symm : hyperboloid E ≃ₜ E).pullbackChartedSpace
 
@@ -99,6 +99,7 @@ open scoped Papers.arxiv_2504_13514
 
 /-- The global analytic diffeomorphism from `TauCeti.hyperboloid E` onto `E` given by
 `Hyperboloid.parametrization.symm`. -/
+@[nolint defsWithUnderscore]
 def hyperboloidToModelDiffeomorph : hyperboloid E ≃ₘ^ω⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ E :=
   (Hyperboloid.parametrization.symm : hyperboloid E ≃ₜ E).pullbackDiffeomorph 𝓘(ℝ, E) ω
 
@@ -169,6 +170,7 @@ private theorem isCoercive_lorentzModelBilin (x : E) : IsCoercive (lorentzModelB
 
 /-- The analytic Riemannian metric on the model space `E` obtained by pulling back the ambient
 Lorentzian bilinear form along `TauCeti.Hyperboloid.parametrization`. -/
+@[nolint defsWithUnderscore]
 def lorentzMetricOnModel :
     ContMDiffRiemannianMetric 𝓘(ℝ, E) ω E (fun x : E ↦ TangentSpace 𝓘(ℝ, E) x) :=
   coerciveRiemannianMetric lorentzModelBilin contDiff_lorentzModelBilin
@@ -193,6 +195,7 @@ variable [FiniteDimensional ℝ E]
 
 /-- The analytic hyperbolic Riemannian metric on `TauCeti.hyperboloid E`, obtained as the pullback
 of `lorentzMetricOnModel` along `hyperboloidToModelDiffeomorph`. -/
+@[nolint defsWithUnderscore]
 def hyperboloidMetric :
     ContMDiffRiemannianMetric 𝓘(ℝ, E) ω E
       (fun p : hyperboloid E ↦ TangentSpace 𝓘(ℝ, E) p) :=
@@ -203,6 +206,7 @@ def hyperboloidMetric :
     fun _ ↦ (hyperboloidToModelDiffeomorph.isInvertible_mfderiv (by simp)).injective
 
 /-- The Lorentz-induced Riemannian bundle structure on `TauCeti.hyperboloid E`. -/
+@[nolint defsWithUnderscore]
 scoped instance instRiemannianBundleHyperboloid :
     RiemannianBundle (fun p : hyperboloid E ↦ TangentSpace 𝓘(ℝ, E) p) :=
   ⟨(hyperboloidMetric (E := E)).toRiemannianMetric⟩
@@ -259,6 +263,7 @@ theorem hyperboloid_inner_def [FiniteDimensional ℝ E] (p : hyperboloid E)
 
 /-- The ambient tangent vector in `ℝ × E` corresponding to a tangent vector `v` at
 `p : hyperboloid E`. -/
+@[nolint defsWithUnderscore]
 def hyperboloidAmbientTangent (p : hyperboloid E) (v : TangentSpace 𝓘(ℝ, E) p) : ℝ × E :=
   Hyperboloid.tangentLift p (tangentSpaceCastModel 𝓘(ℝ, E) p v)
 
@@ -593,6 +598,7 @@ theorem mvfderiv_hyperboloidAmbientTangent_eq [FiniteDimensional ℝ E]
 
 /-- The tangential projection `P₀ + lorentzForm P₀ p • p` of a constant ambient vector
 `P₀ : ℝ × E`, viewed as a smooth vector field on `TauCeti.hyperboloid E`. -/
+@[nolint defsWithUnderscore]
 def hyperboloidProjectedField (P₀ : ℝ × E) (p : hyperboloid E) : TangentSpace 𝓘(ℝ, E) p :=
   (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
     (Hyperboloid.tangentEquiv p (Hyperboloid.tangentProjection p P₀))
@@ -769,6 +775,7 @@ open scoped Papers.arxiv_2504_13514
 
 /-- The open domain `{(t, x) ∈ ℍⁿ : t * ⟪x, e₀⟫ * ⟪x, e₁⟫ ≠ 0 ∧ t ≠ ⟪x, e₁⟫}` on which the
 torqued example `exTorqField` is defined. -/
+@[nolint defsWithUnderscore]
 def exTorqDomain (e₀ e₁ : E) : Opens (hyperboloid E) where
   carrier := {p : hyperboloid E |
     (p : ℝ × E).1 * inner ℝ (p : ℝ × E).2 e₀ * inner ℝ (p : ℝ × E).2 e₁ ≠ 0 ∧
@@ -838,6 +845,7 @@ theorem nonempty_exTorqDomain {e₀ e₁ : E} (he₀ : ‖e₀‖ = 1) (he₁ : 
   norm_num [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 14)] at hsq
 
 /-- The ratio `t / ⟪x, e₁⟫` on `TauCeti.hyperboloid E`. -/
+@[nolint defsWithUnderscore]
 def exTorqG (e₁ : E) (p : hyperboloid E) : ℝ :=
   (p : ℝ × E).1 / inner ℝ (p : ℝ × E).2 e₁
 
@@ -853,26 +861,31 @@ private theorem contMDiffOn_exTorqG (e₀ e₁ : E) :
   exact h1.contMDiffOn.div₀ h2.contMDiffOn fun p hp ↦ inner_e₁_ne_zero_of_mem_exTorqDomain hp
 
 /-- The smooth function `g(p) = t / ⟪x, e₁⟫` on the open submanifold `exTorqDomain e₀ e₁`. -/
+@[nolint defsWithUnderscore]
 def exTorqGFn (e₀ e₁ : E) : C^∞⟮𝓘(ℝ, E), exTorqDomain e₀ e₁; 𝓘(ℝ), ℝ⟯ :=
   ⟨fun p ↦ exTorqG e₁ p.1, fun p ↦
     ((contMDiffOn_exTorqG e₀ e₁).contMDiffAt ((exTorqDomain e₀ e₁).isOpen.mem_nhds p.2)).comp p
       contMDiff_subtype_val.contMDiffAt⟩
 
 /-- The smooth 1-form `ω = dg` on `exTorqDomain e₀ e₁`. -/
+@[nolint defsWithUnderscore]
 def exTorqForm (e₀ e₁ : E) : SmoothForm 𝓘(ℝ, E) (exTorqDomain e₀ e₁) ℝ 1 :=
   mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction (exTorqGFn e₀ e₁))
 
 /-- The nonvanishing conformal factor `f = exp(g) * ⟪x, e₀⟫` on `exTorqDomain e₀ e₁`. -/
+@[nolint defsWithUnderscore]
 def exTorqScalar (e₀ e₁ : E) (p : exTorqDomain e₀ e₁) : ℝ :=
   Real.exp (exTorqG e₁ p.1) * inner ℝ (p.1 : ℝ × E).2 e₀
 
 /-- The ambient vector field `exp(g) • hyperboloidProjectedField (0, e₀)` on
 `TauCeti.hyperboloid E`. -/
+@[nolint defsWithUnderscore]
 def exTorqFieldAmbient (e₀ e₁ : E) (p : hyperboloid E) : TangentSpace 𝓘(ℝ, E) p :=
   Real.exp (exTorqG e₁ p) • hyperboloidProjectedField (0, e₀) p
 
 /-- The proper torqued vector field `V = exp(g) * (e₀ + ⟪e₀, p.2⟫ p)` restricted to
 `exTorqDomain e₀ e₁`. -/
+@[nolint defsWithUnderscore]
 def exTorqField (e₀ e₁ : E) : Π p : exTorqDomain e₀ e₁, TangentSpace 𝓘(ℝ, E) p :=
   restrictVectorField (exTorqDomain e₀ e₁) (exTorqFieldAmbient e₀ e₁)
 
@@ -1071,10 +1084,12 @@ theorem isProperTorqued_exTorq [FiniteDimensional ℝ E] {e₀ e₁ : E} (he₀ 
   exact ⟨⟨⟨hcont_V, hcont_f, hV_ne, hcov⟩, hf_ne, hω_ne⟩, horth_V⟩
 
 /-- First standard unit vector of `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def exTorqE0Fin2 : EuclideanSpace ℝ (Fin 2) :=
   EuclideanSpace.basisFun (Fin 2) ℝ 0
 
 /-- Second standard unit vector of `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def exTorqE1Fin2 : EuclideanSpace ℝ (Fin 2) :=
   EuclideanSpace.basisFun (Fin 2) ℝ 1
 
@@ -1167,6 +1182,7 @@ open scoped Papers.arxiv_2504_13514
 
 /-- The open domain `{(t, x) ∈ ℍⁿ : ⟪x, e₁⟫ ≠ 0}` on which the anti-torqued example
 `exAntitorqField e₁` is defined. -/
+@[nolint defsWithUnderscore]
 def exAntitorqDomain (e₁ : E) : Opens (hyperboloid E) where
   carrier := {p : hyperboloid E | inner ℝ (p : ℝ × E).2 e₁ ≠ 0}
   is_open' := by
@@ -1190,10 +1206,12 @@ theorem nonempty_exAntitorqDomain {e₁ : E} (he₁ : ‖e₁‖ = 1) :
 
 /-- The ambient vector field `⟪p.2, e₁⟫⁻¹ • hyperboloidProjectedField (0, e₁)` on
 `TauCeti.hyperboloid E`. -/
+@[nolint defsWithUnderscore]
 def exAntitorqFieldAmbient (e₁ : E) (p : hyperboloid E) : TangentSpace 𝓘(ℝ, E) p :=
   (inner ℝ (p : ℝ × E).2 e₁)⁻¹ • hyperboloidProjectedField (0, e₁) p
 
 /-- The anti-torqued vector field `V = ⟪x, e₁⟫⁻¹ (e₁ + ⟪e₁, x⟫ p)` on `exAntitorqDomain e₁`. -/
+@[nolint defsWithUnderscore]
 def exAntitorqField (e₁ : E) : Π p : exAntitorqDomain e₁, TangentSpace 𝓘(ℝ, E) p :=
   restrictVectorField (exAntitorqDomain e₁) (exAntitorqFieldAmbient e₁)
 

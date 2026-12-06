@@ -45,7 +45,7 @@ $V_p(\mathbf{w})$ via prime-power witnesses, and conclude parameter-free definab
 ## Source correspondence
 
 Corresponds to `skolem.tex` (`arXiv:2510.02062v1`):
-- Definable sets (`\label{thm:main}`, reverse implication, lines 190–200):
+- Definable sets (Theorem 2, reverse implication, lines 190–200):
   `definable_eq_one`, `definable_dvd`, `definable_prime`, `definable_isPrimePow`,
   `definable_primaryPart`, `definableFun_pow_mul`, `IsLinearSet.definable_valVec`,
   `IsSemilinearSet.definable_valVec`, `definable_skolemDef`, `IsSkolemian.definable`,

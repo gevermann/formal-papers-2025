@@ -62,12 +62,12 @@ in terms of rising factorials $(a_j)_k / k!$ and multichoose coefficients.
 Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 *"On the $q$-factorization of power series"* (arXiv:2501.18744v2),
 `PowerSeriesFactorizations-Revision-2.tex`:
-- Section 2, Theorem `[Fine]` (lines 142–146):
+- Section 2, Theorem 2.1 (`Fine`, lines 142–146):
   `coeff_prod_expand_eq_coeff_genFun`, `coeff_prod_expand_eq_sum_partition`,
   `coeff_prod_expand_eq_sum_partition_toFinset`, `hasProd_expand_eq_genFun`,
   `multipliable_expand_of_constantCoeff_eq_one`, `tprod_expand_eq_genFun`,
   `coeff_tprod_expand_eq_sum_partition`.
-- Section 1, Proposition `\label{thm1}`, Eq. `\eqref{RfromA}` (1.4, lines 118–126) and Section 2
+- Section 1, Proposition 1.1, Eq. (1.4) (lines 118–126) and Section 2
   proof (lines 148–150): `qProdSeries_eq_genFun`, `coeff_qProdSeries_eq_sum_partition`,
   `coeff_qProdSeries_eq_sum_partition_multichoose`, `coeff_qFactorSeries_eq_sum_partition`,
   `proposition_one`, `proposition_one_div_prod`, `proposition_one_of_mk`,
@@ -75,7 +75,7 @@ Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 
 ## Formalization Notes
 
-In Section 2 (Theorem `[Fine]`, lines 142–146 of
+In Section 2 (Theorem 2.1 (`Fine`), lines 142–146 of
 `PowerSeriesFactorizations-Revision-2.tex`), the theorem statement omits the unit constant-term
 hypothesis $C_j(0) = \psi_j(0) = 1$ for $j \ge 1$. Taking $\psi_j(q) = 2$ yields a non-multipliable
 family (`fine_theorem_counterexample_not_multipliable`) and a degree-$0$ coefficient mismatch
@@ -83,7 +83,7 @@ $2^N \ne 1$ on every finite truncation $N \ge 1$ (`fine_theorem_counterexample_c
 The sharp statements require `∀ j, 1 ≤ j → constantCoeff (ψ j) = 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_18744
 

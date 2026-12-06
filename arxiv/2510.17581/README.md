@@ -48,7 +48,7 @@ All notes below refer to the compiled LaTeX source of `arXiv:2510.17581v1` (`sn-
 - **Source**: https://arxiv.org/abs/2510.17581 (`arXiv:2510.17581v1`, `math.OC`, 2025-10-20)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
@@ -85,4 +85,4 @@ All definitions and theorems are stated on canonical types shared across the rep
 
 ## Verification
 
-Every declaration in `Papers.arxiv_2510_17581` builds cleanly in Lean 4 (`v4.36.0`) under the root re-export module [`../arxiv_2510_17581.lean`](Papers/arxiv_2510_17581/) with zero `sorry`s and depends solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every module under [`Papers/arxiv_2510_17581/`](Papers/arxiv_2510_17581/) builds cleanly in Lean 4 (`v4.36.0`) with zero `sorry`s and depends solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

@@ -261,6 +261,7 @@ theorem hVolume_partition_sum (H : (Fin 2 → EReal) → ℝ)
   ring
 
 /-- Canonical `m`-step uniform partition `u_k = (min(k, m) / m) * u` of `[0, u] ⊆ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def uniformPartition (u : unitInterval) (m k : ℕ) : unitInterval :=
   ⟨((min k m : ℕ) : ℝ) / m * u,
     mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (unitInterval.nonneg u),
@@ -362,6 +363,7 @@ theorem tendsto_hVolume_partition_sum (H : (Fin 2 → EReal) → ℝ)
   exact tendsto_const_nhds
 
 /-- Recursive volume function `V_C^n(u) := V_C([0, u] × [0, f_n(u)])`. -/
+@[nolint defsWithUnderscore]
 def recursiveVolume (C : Copula) (n : ℕ) (u : unitInterval) : ℝ :=
   hVolume (copulaERealExtend C) ![0, 0] ![unitToEReal u, unitToEReal (copulaPower C n u)]
 
@@ -455,6 +457,7 @@ theorem archimedeanAxiom_Ioo {C : Copula} (hC : IsArchimedeanCopula C)
 
 /-- Discrete Bernoulli`(1/2)` univariate cumulative distribution function on `EReal`:
 `0` on `[-∞, 0)`, `1/2` on `[0, 1)`, and `1` on `[1, +∞]`. -/
+@[nolint defsWithUnderscore]
 def bernoulliHalfUnit (x : EReal) : unitInterval :=
   if x < 0 then 0 else if x < 1 then ⟨1 / 2, by norm_num, by norm_num⟩ else 1
 

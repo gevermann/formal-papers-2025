@@ -4,7 +4,7 @@ A complete Lean 4 formalization under standard Lean axioms (`propext`, `Classica
 
 ## Formalization Notes
 
-The notes below record five statement discrepancies encountered while formalizing Ivan Chajda and Helmut Länger, *Derived operators on skew orthomodular and strong skew orthomodular posets* (`arXiv:2502.01266v1`), together with formal counterexample witnesses and amended statements in `Papers/arxiv_2502_01266/`.
+The notes below record four statement discrepancies encountered while formalizing Ivan Chajda and Helmut Länger, *Derived operators on skew orthomodular and strong skew orthomodular posets* (`arXiv:2502.01266v1`), together with formal counterexample witnesses and amended statements in `Papers/arxiv_2502_01266/`.
 
 ### 1. Example 3.8 (`main.tex` lines 248–263): Exclusion of `|A| = 2`
 
@@ -15,15 +15,7 @@ The notes below record five statement discrepancies encountered while formalizin
   - `not_isSkewOrthomodularPoset_chajdaPoset_of_equiv_fin2` and `not_isStrongSkewOrthomodularPoset_chajdaPoset_of_equiv_fin2` prove that `ChajdaPoset α` fails both properties when `α ≃ Fin 2`.
   - `isStrongSkewOrthomodularPoset_chajdaPoset_iff` proves the sharp equivalence `IsStrongSkewOrthomodularPoset (ChajdaPoset α) ↔ ¬ Nonempty (α ≃ Fin 2)`.
 
-### 2. Figure 3 (`main.tex` lines 358–412): Hasse Diagram Edges for the 12-Element Boolean Poset
-
-- **Compiled statement**: Line 358 introduces Figure 3 as a 12-element Boolean poset that is not a lattice. In the `picture` environment (lines 385–394), the edges drawn between the middle levels connect $a$ to $d'$ (rather than $e$) and $d$ to $a'$ (rather than $e'$), alongside $e < c'$ and $e' < b'$.
-- **Note**: In the 12-element orthoposet defined by the drawn edges (`Fig3Poset`), $a < d'$ and $\{d', a'\}$ has greatest lower bound $0$, violating Lemma 3.1(i); hence `Fig3Poset` is not skew orthomodular and therefore not a Boolean poset (by Lemma 4.1(i)).
-- **Formal witness & repair**:
-  - `Fig3Poset`, `fig3Poset_not_isSkewOrthomodularPoset`, and `fig3Poset_not_isBooleanPoset` formalize the drawn diagram and verify that it fails skew orthomodularity.
-  - `BooleanPoset12`, `booleanPoset12_isBooleanPoset`, and `booleanPoset12_not_lattice` formalize the intended 12-element non-lattice Boolean poset obtained by pasting the two 8-element Boolean algebras $\{0, a, b, e', e, a', b', 1\}$ and $\{0, c, d, e, e', c', d', 1\}$ along $\{0, e, e', 1\}$.
-
-### 3. Proposition 4.6(ii) (`main.tex` line 536): Missing `Min` on Right-Hand Side
+### 2. Proposition 4.6(ii) (`main.tex` line 536): Missing `Min` on Right-Hand Side
 
 - **Compiled statement**: Proposition 4.6(ii) is printed as
   $$\mathrm{Min}\, UL(U(x, x'), y) \approx U(L(x, y), L(x', y)).$$
@@ -32,7 +24,7 @@ The notes below record five statement discrepancies encountered while formalizin
   - `not_pixleyOp_identities_iff_unrepaired_bool` disproves the un-repaired equivalence on `Bool`.
   - `pixleyOp_identities_iff` proves the equivalence in every orthoposet with `Order.minimalElements` restored on the right-hand side.
 
-### 4. Corollary 5.2 (`main.tex` lines 615–617): Standing Ascending Chain Condition
+### 3. Corollary 5.2 (`main.tex` lines 615–617): Standing Ascending Chain Condition
 
 - **Compiled statement**: Corollary 5.2 states that every Boolean poset satisfies conditions (1) and (2) and hence $\odot$ and $\to$ form an adjoint pair, without repeating the ascending chain condition (ACC) introduced at the start of Section 5 (line 567).
 - **Note**: Conditions (1) and (2) hold in every Boolean poset without ACC, whereas the equivalence $\mathrm{Max}\, L(b, U(a, b')) \le c \iff L(b, U(a, b')) \le c$ in Theorem 5.1 relies on Section 5's standing ACC hypothesis.
@@ -40,7 +32,7 @@ The notes below record five statement discrepancies encountered while formalizin
   - `booleanPoset_adjointCond1_and_adjointCond2` proves conditions (1) and (2) unconditionally for every Boolean poset.
   - `booleanPoset_sharpConj_adjoint_sharpImp` states the adjointness equivalence with explicit `[WellFoundedGT P]`.
 
-### 5. Remark 5.3 (`main.tex` lines 631–637): Set-Valued `x → y` in Modus Ponens
+### 4. Remark 5.3 (`main.tex` lines 631–637): Set-Valued `x → y` in Modus Ponens
 
 - **Compiled statement**: Remark 5.3 writes $x \to y = x \to y \implies (x \to y) \odot x \le y$, treating the set-valued operator $x \to y = \mathrm{Min}\, U(x', L(x, y))$ as an element of $P$.
 - **Note**: By Theorem 5.1, $\{z\} \le x \to y$ implies $z \odot x \le \{y\}$ for any element $z \in P$, and in particular $w \odot x \le \{y\}$ whenever $x \to y = \{w\}$ is a singleton. In a non-lattice Boolean poset satisfying ACC, (1), and (2), $x \to y$ can have two incomparable minimal elements $w_1 \ne w_2$, in which case neither $w_1 \odot x \le \{y\}$ nor $w_2 \odot x \le \{y\}$ holds.
@@ -64,16 +56,15 @@ All definitions, constructions, lemmas, propositions, theorems, and corollaries 
 
 - **Section 2 (Basic concepts)**: Nonemptiness of upper/lower cones in bounded posets, existence of minimal and maximal elements under descending/ascending chain conditions (`WellFoundedLT`/`WellFoundedGT`), antitone involutions (`IsAntitoneInvolution`), and the equivalence of ACC and DCC on orthoposets (`orthoposet_wellFoundedGT_iff_wellFoundedLT`).
 - **Section 3 (Skew orthomodular posets)**: Skew orthomodular posets (`IsSkewOrthomodularPoset`) and dual-law equivalence (`skewOrthomodular_iff_dual`), forbidden six-element benzene sublattice (`BenzeneO6`, Figure 1, Lemma 3.1), equivalence with orthomodular posets when orthogonal suprema exist (Lemma 3.2), strong skew orthomodular posets (`IsStrongSkewOrthomodularPoset`, Definition 3.3) and supremum/infimum recognition (Lemma 3.4), reduction of upper/lower cones to maximal/minimal elements under chain conditions (Lemma 3.5), complement duality of maximal and minimal elements (Lemma 3.6), antichain characterization of strong skew orthomodularity under ACC (Corollary 3.7), the atom–coatom family `ChajdaPoset α` (Example 3.8), and the 10-element Figure 2 poset (`Fig2Poset`).
-- **Section 4 (Sharp and flat operators in posets)**: The sharp (`sharpOp`), flat (`flatOp`), and commutator (`commutatorOp`) operators, the binary compatibility relation (`Compat`), four-way equivalence of Larmerová–Rachůnek distributive poset identities (`distributivePoset_tfae`) and Boolean posets (`IsBooleanPoset`), skew orthomodularity and universal compatibility in Boolean posets (Lemma 4.1), the 12-element Figure 3 poset (`Fig3Poset`) and 12-element non-lattice Boolean poset (`BooleanPoset12`), the 13-part orthoposet calculus (Proposition 4.2), identities for comparable elements in skew orthomodular posets (Proposition 4.3), equivalence of `a C b`, `b C a`, and `c(a, b) = {1}` in strong skew orthomodular posets (Theorem 4.4), converse skew orthomodularity from symmetric compatibility (Proposition 4.5), and the ternary Pixley operator (`pixleyOp`, Proposition 4.6 and Corollary 4.7).
+- **Section 4 (Sharp and flat operators in posets)**: The sharp (`sharpOp`), flat (`flatOp`), and commutator (`commutatorOp`) operators, the binary compatibility relation (`Compat`), four-way equivalence of Larmerová–Rachůnek distributive poset identities (`distributivePoset_tfae`) and Boolean posets (`IsBooleanPoset`), skew orthomodularity and universal compatibility in Boolean posets (Lemma 4.1), the 12-element non-lattice Boolean poset of Figure 3 (`BooleanPoset12`, together with the non-collinear-endpoint contrast poset `Fig3Poset`), the 13-part orthoposet calculus (Proposition 4.2), identities for comparable elements in skew orthomodular posets (Proposition 4.3), equivalence of `a C b`, `b C a`, and `c(a, b) = {1}` in strong skew orthomodular posets (Theorem 4.4), converse skew orthomodularity from symmetric compatibility (Proposition 4.5), and the ternary Pixley operator (`pixleyOp`, Proposition 4.6 and Corollary 4.7).
 - **Section 5 (Adjointness in orthoposets)**: Sharp conjunction (`sharpConj`) and sharp implication (`sharpImp`), cone-inclusion conditions (1) and (2) (`AdjointCond1`, `AdjointCond2`) and their De Morgan equivalence (`adjointCond1_iff_adjointCond2`), the adjointness theorem under ACC (Theorem 5.1), satisfaction of conditions (1) and (2) and adjointness in Boolean posets (Corollary 5.2), and Modus Ponens (Remark 5.3).
 
-Five minor statement discrepancies identified during formalization (regarding the `|A| = 2` boundary case of Example 3.8, the Figure 3 Hasse diagram edges, a missing `Min` operator on the right-hand side of Proposition 4.6(ii), the standing ACC hypothesis in Corollary 5.2, and singleton/elementwise formulation of Remark 5.3) are documented with formal counterexamples and repairs in `## Formalization Notes`.
+Four minor statement discrepancies identified during formalization (regarding the `|A| = 2` boundary case of Example 3.8, a missing `Min` operator on the right-hand side of Proposition 4.6(ii), the standing ACC hypothesis in Corollary 5.2, and singleton/elementwise formulation of Remark 5.3) are documented with formal counterexamples and repairs in `## Formalization Notes`.
 
 ## Module Map
 
-- [`Papers/arxiv_2502_01266.lean`](Papers/arxiv_2502_01266/): Root umbrella module re-exporting the five formalization modules.
 - [`Papers/arxiv_2502_01266/SkewOrthomodular.lean`](Papers/arxiv_2502_01266/SkewOrthomodular.lean): Section 2 preliminaries, Section 3 skew and strong skew orthomodular poset theory (Lemmas 3.1–3.2, Definition 3.3, Lemmas 3.4–3.6, Corollary 3.7), and Section 4 distributive and Boolean posets.
 - [`Papers/arxiv_2502_01266/Constructions.lean`](Papers/arxiv_2502_01266/Constructions.lean): Example 3.8 (`ChajdaPoset α`, exact `|α| ≠ 2` characterization, `|α| ∈ {0, 1, 3}` Boolean algebras, `|α| ≥ 4` non-orthomodular non-lattice properties) and Figure 2 (`Fig2Poset`).
-- [`Papers/arxiv_2502_01266/PosetExamples.lean`](Papers/arxiv_2502_01266/PosetExamples.lean): Lemma 4.1(i), Figure 3 (`Fig3Poset`), and the 12-element non-lattice Boolean poset (`BooleanPoset12`).
+- [`Papers/arxiv_2502_01266/PosetExamples.lean`](Papers/arxiv_2502_01266/PosetExamples.lean): Lemma 4.1(i), the 12-element non-lattice Boolean poset of Figure 3 (`BooleanPoset12`), and the non-collinear-endpoint contrast poset (`Fig3Poset`).
 - [`Papers/arxiv_2502_01266/SharpFlat.lean`](Papers/arxiv_2502_01266/SharpFlat.lean): Section 4 sharp, flat, commutator, compatibility, and Pixley operators (Lemma 4.1, Propositions 4.2–4.3, Theorem 4.4, Propositions 4.5–4.6, Corollary 4.7).
 - [`Papers/arxiv_2502_01266/Adjointness.lean`](Papers/arxiv_2502_01266/Adjointness.lean): Section 5 sharp conjunction, sharp implication, adjointness under ACC (Theorem 5.1), Boolean poset adjointness (Corollary 5.2), and Modus Ponens (Remark 5.3).

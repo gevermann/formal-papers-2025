@@ -43,7 +43,7 @@ Stanczak, `arXiv:2507.23707v1`.
   `IsNormCoupledPair.gauge_inducedBody_eq_spectralGauge`: Proposition 3 (`prop.norm`,
   `eq.minkowski`, `eq.setc`, `eq.ineq1`, `eq.ineq2`).
 * `IsNormInducing`, `inducedMinkowskiNorm`, `inducedMinkowskiNorm_apply_of_mem_orthant`:
-  Definition 4 (`def.norm_inducing`).
+  Definition 5 (`def.norm_inducing`).
 * `isNormInducing_mulVec_of_pos_isInverseZMatrix`,
   `inducedMinkowskiNorm_mulVec_of_pos_isInverseZMatrix`: Example 4 (`example.M`).
 * `perronRoot_diagonal_mul_convexOn_of_posSemidef`,
@@ -57,9 +57,9 @@ Stanczak, `arXiv:2507.23707v1`.
 ## Source correspondence
 
 * Source: `scheduling.tex` (`arXiv:2507.23707v1`).
-* `\label{proposition.qnorm}`, `\label{prop.norm}`, `\label{eq.minkowski}`, `\label{eq.setc}`,
-  `\label{eq.ineq1}`, `\label{eq.ineq2}`, `\label{def.norm_inducing}`, `\label{example.M}`,
-  `\label{remark.triangular}`, `\label{example.induced_norm}`, `\label{eq.Gnorm}`.
+* Proposition 2 (`proposition.qnorm`), Proposition 3 (`prop.norm`), Eqs. (12)–(15) (`eq.minkowski`,
+  `eq.setc`, `eq.ineq1`, `eq.ineq2`), Definition 5 (`def.norm_inducing`), Example 4 (`example.M`),
+  Remark 2 (`remark.triangular`), Example 5 (`example.induced_norm`), Eq. (16) (`eq.Gnorm`).
 -/
 
 public section
@@ -734,13 +734,13 @@ theorem IsNormCoupledPair.gauge_inducedBody_eq_spectralGauge [NeZero N]
 
 end PropositionNorm
 
-/-! ### 3. Definition 4 (`def.norm_inducing`): Norm-Inducing Mappings and `inducedMinkowskiNorm` -/
+/-! ### 3. Definition 5 (`def.norm_inducing`): Norm-Inducing Mappings and `inducedMinkowskiNorm` -/
 
 section DefinitionNormInducing
 
 variable {N : ℕ}
 
-/-- **Definition 4 (`def.norm_inducing`, `scheduling.tex:386–389`)**:
+/-- **Definition 5 (`def.norm_inducing`, `scheduling.tex:386–389`)**:
 a general interference mapping `G` is **norm-inducing** if it belongs to a norm-coupled pair
 `(T, G, ν)` and its spectral gauge `spectralGauge G` is convex on `posOrthant N`. -/
 def IsNormInducing (G : (Fin N → ℝ) → (Fin N → ℝ)) : Prop :=
@@ -1258,5 +1258,8 @@ theorem isNormInducing_finTwo_affine_l1 :
   exact isNormInducing_affine_polyhedral hM hu hpoly hInv
 
 end ConcreteFinTwoExamples
+
+attribute [nolint defsWithUnderscore]
+  coneUnitBall inducedBody IsNormInducing inducedMinkowskiNorm
 
 end Papers.arxiv_2507_23707

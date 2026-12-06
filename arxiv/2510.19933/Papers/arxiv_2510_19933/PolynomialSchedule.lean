@@ -41,15 +41,15 @@ stochastic inexact Linear Minimization Oracle (LMO) method under standard Lean a
 ## Source correspondence
 
 Read against `arxiv_submission.tex` (`arXiv:2510.19933v1`):
-* Theorem `\ref{thm:time_varying_rate_final}` schedules, step-size sum bounds, and accumulated
+* Theorem 4 schedules, step-size sum bounds, and accumulated
   momentum-error step (Appendix B.4, lines 1079–1110):
   `polyStepSchedule`, `polyMomentumSchedule`, `rpow_quarter_le_sum_inv_rpow_three_quarters`,
   `summable_inv_rpow_three_halves`, `sum_inv_rpow_three_halves_le_three`,
   `repaired_momentum_sum_poly_schedule_le`. Note that in the intermediate display inequality at
-  line 1108 of the proof of Theorem `\ref{thm:time_varying_rate_final}`, summing the unrolled
+  line 1108 of the proof of Theorem 4, summing the unrolled
   momentum bound omits the initial-error contribution
   $\sum_{k=0}^{K-1} \gamma_k \bigl(\prod_{t=0}^k (1 - \alpha_t)\bigr) \rho \sigma$ (documented in
-  `Papers/arxiv-2510.19933/Errata.lean` and `README.md#formalization-notes`);
+  `Papers/arxiv_2510_19933/Errata.lean` and `README.md#formalization-notes`);
   `repaired_momentum_sum_poly_schedule_le` proves the sharp non-asymptotic bound with the explicit
   $5 \gamma \rho \sigma / \alpha$ initial-error term.
 -/

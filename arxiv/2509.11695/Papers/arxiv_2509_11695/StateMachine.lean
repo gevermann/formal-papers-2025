@@ -65,6 +65,18 @@ namespace Papers.arxiv_2509_11695
 
 open Cslib
 
+/-- Armed relative-timer state (`main.tex:624-641`): pairs the physical wall-clock trigger
+timestamp (`triggerTrueTime`, ensuring `validityTime` units of physical time elapse independently
+of `sysTime`) with the expected absolute system timestamp (`expectedSysTime`, checked against
+`sysTime` once the relative timer fires). -/
+@[ext]
+structure RelTimer where
+  /-- Physical wall-clock timestamp at which the relative timer interval has elapsed. -/
+  triggerTrueTime : ℕ
+  /-- Expected absolute system timestamp calculated when the timer was armed. -/
+  expectedSysTime : ℕ
+  deriving DecidableEq, Repr
+
 /-- Full state of a VPN device running the time-based XMSS CA protocol
 (`main.tex:481-718`). -/
 @[ext]
@@ -83,9 +95,9 @@ structure CAState where
   trueTime : ℕ
   /-- Device system clock timestamp (potentially subject to drift or tampering). -/
   sysTime : ℕ
-  /-- Armed relative timer recording the expected absolute timestamp of the next certificate
-  creation, or `none` when disarmed/lost on reboot (`main.tex:624-641, 673-674`). -/
-  relTimer : Option ℕ
+  /-- Armed relative timer recording both physical trigger time and expected system timestamp, or
+  `none` when disarmed/lost on reboot (`main.tex:624-641, 673-674`). -/
+  relTimer : Option RelTimer
   /-- Whether certificate issuance is halted pending administrator intervention. -/
   halted : Bool
   /-- Whether an anomaly alert has been raised to the administrator. -/
@@ -161,6 +173,16 @@ inductive CAAction where
   | adminUpdateSchedule (newValidity : ℕ)
   deriving DecidableEq, Repr
 
+/-- Relative-timer physical elapsed-interval guard (`main.tex:626-636`): either the relative
+timer is disarmed (`none`, e.g., at startup or after reboot) or at least `validityTime` units
+of physical `trueTime` have elapsed independently of `sysTime` (`rt.triggerTrueTime ≤ s.trueTime`).
+-/
+@[expose]
+def CAState.RelTimerElapsed (s : CAState) : Prop :=
+  match s.relTimer with
+  | none => True
+  | some rt => rt.triggerTrueTime ≤ s.trueTime
+
 /-- Relative-timer consistency guard for certificate issuance (`main.tex:633-640`): either the
 relative timer is disarmed (`none`, e.g. at startup or after reboot) or its expected absolute
 timestamp matches `s.sysTime`. -/
@@ -168,14 +190,16 @@ timestamp matches `s.sysTime`. -/
 def CAState.RelTimerConsistent (s : CAState) : Prop :=
   match s.relTimer with
   | none => True
-  | some expected => s.sysTime = expected
+  | some rt => s.sysTime = rt.expectedSysTime
 
 /-- Anomaly condition triggering halt and administrator notification (`main.tex:551-555,
-637-639, 660-665`): either the armed relative timer disagrees with `sysTime` or `nextIndex`
-does not match `activeSchedule` at `sysTime`. -/
+637-639, 660-665`): once the relative timer has triggered (or is absent), either the armed
+relative timer disagrees with `sysTime` or `nextIndex` does not match `activeSchedule` at
+`sysTime`. -/
 @[expose]
 def CAState.HasTimeAnomaly (s : CAState) : Prop :=
-  ¬ s.RelTimerConsistent ∨ ¬ s.activeSchedule.IndexMatchesTime s.nextIndex s.sysTime
+  s.RelTimerElapsed ∧
+  (¬ s.RelTimerConsistent ∨ ¬ s.activeSchedule.IndexMatchesTime s.nextIndex s.sysTime)
 
 /-- Single-step transition relation of the time-based XMSS CA protocol. -/
 inductive caStep : CAState → CAAction → CAState → Prop
@@ -184,6 +208,7 @@ inductive caStep : CAState → CAAction → CAState → Prop
         { s with trueTime := s.trueTime + dt, sysTime := s.sysTime + dt }
   | issueCert {s : CAState} {pk : List Bool}
       (hnotHalted : s.halted = false)
+      (htrig : s.RelTimerElapsed)
       (hrel : s.RelTimerConsistent)
       (hsched : s.activeSchedule.IndexMatchesTime s.nextIndex s.sysTime) :
       caStep s (.issueCert pk)
@@ -193,7 +218,9 @@ inductive caStep : CAState → CAAction → CAState → Prop
           issuedCerts := s.issuedCerts ++
             [LeafCert.ofSchedule s.activeSchedule s.nextIndex pk s.trueTime]
           lastCertIndex := some s.nextIndex
-          relTimer := some (s.sysTime + s.activeSchedule.validityTime) }
+          relTimer := some
+            ⟨s.trueTime + s.activeSchedule.validityTime,
+             s.sysTime + s.activeSchedule.validityTime⟩ }
   | detectAnomalyAndHalt {s : CAState}
       (hnotHalted : s.halted = false)
       (hanom : s.HasTimeAnomaly) :
@@ -327,7 +354,7 @@ theorem caLTS_trInv_invariant (h : ℕ) : caLTS.TrInv (CAInvariant h) := by
   cases htr with
   | timeAdvance =>
     exact ⟨hnodup, hlt, hmax, hpow, hΔ, hstart, hcerts_mem, hcerts_pw, hlast⟩
-  | issueCert hnotHalted hrel hsched =>
+  | issueCert hnotHalted htrig hrel hsched =>
     refine ⟨nodup_append_singleton_of_lt hnodup hlt, ?_, hsched.2.2, hpow, hΔ,
       Nat.le_succ_of_le hstart, ?_, ?_, ?_⟩
     · intro i hi
@@ -453,42 +480,59 @@ theorem single_cert_per_slot_rate_limit {s s₁ : CAState} {pk₁ pk₂ : List B
     ¬ ∃ s₂, caLTS.Tr s₁ (.issueCert pk₂) s₂ := by
   rintro ⟨s₂, hstep₂⟩
   cases hstep with
-  | issueCert _ _ hsched₁ =>
+  | issueCert _ _ _ hsched₁ =>
     cases hstep₂ with
-    | issueCert _ _ hsched₂ =>
+    | issueCert _ _ _ hsched₂ =>
       have heq₁ : s.nextIndex = s.activeSchedule.scheduledIndex s.sysTime := hsched₁.2.1
       have heq₂ : s.nextIndex + 1 = s.activeSchedule.scheduledIndex s.sysTime := hsched₂.2.1
       omega
 
 /-! ### Section 3.3.1 (Scenario 1): Time Manipulation during Operations -/
 
+/-- **Relative Timer Blocks Premature Clock Jumps** (`main.tex:626-636`): while an armed
+relative timer has not yet elapsed in physical `trueTime` (`s.trueTime < tTrig`), no system
+clock manipulation `tamperClock tNew` (even setting `sysTime := expected`) can trigger
+certificate issuance prematurely. -/
+theorem relTimer_blocks_premature_clock_jump {s s₁ : CAState} {tTrig expected tNew : ℕ}
+    (hrel : s.relTimer = some ⟨tTrig, expected⟩) (hearly : s.trueTime < tTrig)
+    (htamper : caLTS.Tr s (.tamperClock tNew) s₁) (pk : List Bool) :
+    ¬ ∃ s₂, caLTS.Tr s₁ (.issueCert pk) s₂ := by
+  rintro ⟨s₂, hissue⟩
+  cases htamper
+  cases hissue with
+  | issueCert _ htrig₁ _ _ =>
+    simp only [CAState.RelTimerElapsed, hrel] at htrig₁
+    omega
+
 /-- **Scenario 1 — Clock Manipulation Blocks Issuance** (`s:scen_ops`, `main.tex:658-664`):
 when the relative timer is armed with expected timestamp `expected` and an attacker tampers
 with `sysTime` to any `tBad ≠ expected` (backward or forward), `issueCert` is completely
 blocked. -/
-theorem scenario1_tamper_blocks_issuance {s s₁ : CAState} {expected tBad : ℕ}
-    (hrel : s.relTimer = some expected) (hne : tBad ≠ expected)
+theorem scenario1_tamper_blocks_issuance {s s₁ : CAState} {tTrig expected tBad : ℕ}
+    (hrel : s.relTimer = some ⟨tTrig, expected⟩) (hne : tBad ≠ expected)
     (htamper : caLTS.Tr s (.tamperClock tBad) s₁) (pk : List Bool) :
     ¬ ∃ s₂, caLTS.Tr s₁ (.issueCert pk) s₂ := by
   rintro ⟨s₂, hissue⟩
   cases htamper
   cases hissue with
-  | issueCert _ hrel₁ _ =>
+  | issueCert _ _ hrel₁ _ =>
     simp only [CAState.RelTimerConsistent, hrel] at hrel₁
     exact hne hrel₁
 
 /-- **Scenario 1 — Full Detection, Halt, and Administrator Recovery** (`s:scen_ops`,
-`main.tex:658-667`): starting from an operational state with armed relative timer
-`relTimer = some expected` aligned to `activeSchedule` at `nextIndex`, if an attacker tampers
-with the clock to `tBad ≠ expected`:
+`main.tex:658-667`): starting from an operational state where the armed relative timer
+`relTimer = some ⟨tTrig, expected⟩` has elapsed (`tTrig ≤ s.trueTime`) and `expected` is
+aligned to `activeSchedule` at `nextIndex`, if an attacker tampers with the clock to
+`tBad ≠ expected`:
 1. `detectAnomalyAndHalt` immediately transitions to a halted, admin-notified state leaving
    `nextIndex` and `issuedCerts` unchanged (zero keys wasted, zero premature certificates);
 2. after the administrator repairs the clock via `adminFixTime expected`, normal operation
    resumes (`halted = false`, `adminNotified = false`) and `issueCert` is re-enabled at the
    exact original `nextIndex`. -/
-theorem scenario1_tamper_detected_halt_and_recover {s : CAState} {expected tBad : ℕ}
+theorem scenario1_tamper_detected_halt_and_recover {s : CAState} {tTrig expected tBad : ℕ}
     (hnotHalted : s.halted = false)
-    (hrel : s.relTimer = some expected)
+    (hrel : s.relTimer = some ⟨tTrig, expected⟩)
+    (htrig : tTrig ≤ s.trueTime)
     (hsched : s.activeSchedule.IndexMatchesTime s.nextIndex expected)
     (hne : tBad ≠ expected) (pk : List Bool) :
     ∃ sTampered sHalted sRecovered sIssued,
@@ -517,37 +561,42 @@ theorem scenario1_tamper_detected_halt_and_recover {s : CAState} {expected tBad 
       issuedCerts := sRecovered.issuedCerts ++
         [LeafCert.ofSchedule sRecovered.activeSchedule sRecovered.nextIndex pk sRecovered.trueTime]
       lastCertIndex := some sRecovered.nextIndex
-      relTimer := some (sRecovered.sysTime + sRecovered.activeSchedule.validityTime) }
+      relTimer := some
+        ⟨sRecovered.trueTime + sRecovered.activeSchedule.validityTime,
+         sRecovered.sysTime + sRecovered.activeSchedule.validityTime⟩ }
   have htr1 : caLTS.Tr s (.tamperClock tBad) sTampered := caStep.tamperClock
   have hblock : ¬ ∃ s', caLTS.Tr sTampered (.issueCert pk) s' :=
     scenario1_tamper_blocks_issuance hrel hne htr1 pk
-  have hanom : sTampered.HasTimeAnomaly := Or.inl fun hcons ↦ by
-    simp only [CAState.RelTimerConsistent, sTampered, hrel] at hcons
-    exact hne hcons
+  have hanom : sTampered.HasTimeAnomaly := by
+    refine ⟨?_, Or.inl fun hcons ↦ ?_⟩
+    · simp only [CAState.RelTimerElapsed, sTampered, hrel]
+      exact htrig
+    · simp only [CAState.RelTimerConsistent, sTampered, hrel] at hcons
+      exact hne hcons
   have htr2 : caLTS.Tr sTampered .detectAnomalyAndHalt sHalted :=
     caStep.detectAnomalyAndHalt hnotHalted hanom
   have htr3 : caLTS.Tr sHalted (.adminFixTime expected) sRecovered :=
     caStep.adminFixTime rfl hsched
   have htr4 : caLTS.Tr sRecovered (.issueCert pk) sIssued :=
-    caStep.issueCert rfl trivial hsched
+    caStep.issueCert rfl trivial trivial hsched
   exact ⟨sTampered, sHalted, sRecovered, sIssued, htr1, hblock, htr2, rfl, rfl, rfl, rfl,
     htr3, rfl, rfl, rfl, htr4, rfl⟩
 
 /-- **Scenario 1 — Schedule Mismatch Protection Even Without Relative Timer**
-(`main.tex:551-555, 662-664`): even if `relTimer = none`, shifting `sysTime` outside the
-scheduled slot of `nextIndex` (e.g., two days ahead or behind) blocks `issueCert` and enables
-`detectAnomalyAndHalt`. -/
+(`main.tex:551-555, 662-664`): whenever `RelTimerElapsed` holds (in particular when
+`relTimer = none`), shifting `sysTime` outside the scheduled slot of `nextIndex` (e.g., two
+days ahead or behind) blocks `issueCert` and enables `detectAnomalyAndHalt`. -/
 theorem scenario1_schedule_mismatch_blocks_without_relTimer {s : CAState}
-    (hnotHalted : s.halted = false)
+    (hnotHalted : s.halted = false) (helapsed : s.RelTimerElapsed)
     (hmismatch : ¬ s.activeSchedule.IndexMatchesTime s.nextIndex s.sysTime) (pk : List Bool) :
     (¬ ∃ s', caLTS.Tr s (.issueCert pk) s') ∧
     ∃ sHalted, caLTS.Tr s .detectAnomalyAndHalt sHalted ∧
       sHalted.halted = true ∧ sHalted.adminNotified = true := by
   refine ⟨?_, { s with halted := true, adminNotified := true },
-    caStep.detectAnomalyAndHalt hnotHalted (Or.inr hmismatch), rfl, rfl⟩
+    caStep.detectAnomalyAndHalt hnotHalted ⟨helapsed, Or.inr hmismatch⟩, rfl, rfl⟩
   rintro ⟨s', hissue⟩
   cases hissue with
-  | issueCert _ _ hsched => exact hmismatch hsched
+  | issueCert _ _ _ hsched => exact hmismatch hsched
 
 /-! ### Section 3.3.2 (Scenario 2): Downtime, Reboots, Crashes, and Recovery -/
 
@@ -602,9 +651,11 @@ theorem scenario2_quick_reboot_resumes {s : CAState} {downtime bootSysTime synce
       issuedCerts := sSynced.issuedCerts ++
         [LeafCert.ofSchedule sSynced.activeSchedule sSynced.nextIndex pk sSynced.trueTime]
       lastCertIndex := some sSynced.nextIndex
-      relTimer := some (sSynced.sysTime + sSynced.activeSchedule.validityTime) }
+      relTimer := some
+        ⟨sSynced.trueTime + sSynced.activeSchedule.validityTime,
+         sSynced.sysTime + sSynced.activeSchedule.validityTime⟩ }
   exact ⟨sReboot, sSynced, sIssued, caStep.reboot, caStep.ntpSync,
-    caStep.issueCert hnotHalted trivial hsched, rfl⟩
+    caStep.issueCert hnotHalted trivial trivial hsched, rfl⟩
 
 /-- **Scenario 2 — Prolonged Downtime Recovery (Dummy Catch-Up vs. Schedule Update)**
 (`main.tex:584-591, 693-700`): after reboot and NTP sync to `syncedTime`, suppose `nextIndex`
@@ -616,7 +667,7 @@ is behind schedule by `k = activeSchedule.scheduledIndex syncedTime - nextIndex 
    preserving strictly more XMSS key space whenever `1 < k` (and saving `≥ 10` keys under the
    paper's `k > 10` threshold). -/
 theorem scenario2_downtime_behind_schedule_recovery {s : CAState} {Δ' : ℕ}
-    (hnotHalted : s.halted = false)
+    (hnotHalted : s.halted = false) (helapsed : s.RelTimerElapsed)
     (hdate : s.activeSchedule.creationDate ≤ s.sysTime)
     (hbehind : s.nextIndex < s.activeSchedule.scheduledIndex s.sysTime)
     (hbound : s.activeSchedule.scheduledIndex s.sysTime < s.activeSchedule.maxIndex)
@@ -642,7 +693,7 @@ theorem scenario2_downtime_behind_schedule_recovery {s : CAState} {Δ' : ℕ}
     rintro ⟨_, heq, _⟩
     omega
   have hblock : ¬ ∃ s', caLTS.Tr s (.issueCert pk) s' :=
-    (scenario1_schedule_mismatch_blocks_without_relTimer hnotHalted hmismatch pk).1
+    (scenario1_schedule_mismatch_blocks_without_relTimer hnotHalted helapsed hmismatch pk).1
   let sHalted : CAState := { s with halted := true, adminNotified := true }
   let sDummy : CAState :=
     { sHalted with
@@ -658,7 +709,9 @@ theorem scenario2_downtime_behind_schedule_recovery {s : CAState} {Δ' : ℕ}
       issuedCerts := sDummy.issuedCerts ++
         [LeafCert.ofSchedule sDummy.activeSchedule sDummy.nextIndex pk sDummy.trueTime]
       lastCertIndex := some sDummy.nextIndex
-      relTimer := some (sDummy.sysTime + sDummy.activeSchedule.validityTime) }
+      relTimer := some
+        ⟨sDummy.trueTime + sDummy.activeSchedule.validityTime,
+         sDummy.sysTime + sDummy.activeSchedule.validityTime⟩ }
   let sUpd : CAState :=
     { sHalted with
       nextIndex := s.nextIndex + 1
@@ -674,17 +727,19 @@ theorem scenario2_downtime_behind_schedule_recovery {s : CAState} {Δ' : ℕ}
       issuedCerts := sUpd.issuedCerts ++
         [LeafCert.ofSchedule sUpd.activeSchedule sUpd.nextIndex pk sUpd.trueTime]
       lastCertIndex := some sUpd.nextIndex
-      relTimer := some (sUpd.sysTime + sUpd.activeSchedule.validityTime) }
+      relTimer := some
+        ⟨sUpd.trueTime + sUpd.activeSchedule.validityTime,
+         sUpd.sysTime + sUpd.activeSchedule.validityTime⟩ }
   have htrHalt : caLTS.Tr s .detectAnomalyAndHalt sHalted :=
-    caStep.detectAnomalyAndHalt hnotHalted (Or.inr hmismatch)
+    caStep.detectAnomalyAndHalt hnotHalted ⟨helapsed, Or.inr hmismatch⟩
   have htrDummy : caLTS.Tr sHalted (.adminDummyCatchUp k) sDummy :=
     caStep.adminDummyCatchUp rfl hk_pos hdate halign (halign.symm ▸ hbound)
   have htrDummyIss : caLTS.Tr sDummy (.issueCert pk) sDummyIssued :=
-    caStep.issueCert rfl trivial ⟨hdate, halign, by dsimp [sDummy, sHalted]; omega⟩
+    caStep.issueCert rfl trivial trivial ⟨hdate, halign, by dsimp [sDummy, sHalted]; omega⟩
   have htrUpd : caLTS.Tr sHalted (.adminUpdateSchedule Δ') sUpd :=
     caStep.adminUpdateSchedule rfl hΔ' hnext_lt
   have htrUpdIss : caLTS.Tr sUpd (.issueCert pk) sUpdIssued :=
-    caStep.issueCert rfl trivial
+    caStep.issueCert rfl trivial trivial
       (s.activeSchedule.update_indexMatchesTime_at_creation hnext1_lt)
   refine ⟨hblock, sHalted, sDummy, sDummyIssued, sUpd, sUpdIssued,
     htrHalt, htrDummy, htrDummyIss, rfl, htrUpd, htrUpdIss, rfl, ?_⟩
@@ -702,7 +757,7 @@ theorem scenario2_faulty_backward_jump_dos_only {s s₁ : CAState} {pk : List Bo
     let c := LeafCert.ofSchedule s.activeSchedule s.nextIndex pk s.trueTime
     c ∈ s₁.issuedCerts ∧ ∀ t, s.trueTime ≤ t → c.IsExpiredAt t ∧ ¬ c.IsValidAt t := by
   cases hstep with
-  | issueCert _ _ _ =>
+  | issueCert _ _ _ _ =>
     refine ⟨List.mem_append_right _ (List.mem_singleton_self _), ?_⟩
     exact backward_jump_expired_rejected hpast
 
@@ -732,7 +787,7 @@ theorem scenario2_faulty_forward_jump_and_update_invalidates_premature
   have hinv₁ : CAInvariant h s₁ := caLTS_trInv_invariant h s (.issueCert pk) s₁ hissue hinv
   have hinvH : CAInvariant h sHalted := caLTS_mtrInv_invariant h s₁ tr sHalted hmtr hinv₁
   cases hissue with
-  | issueCert _ _ _ =>
+  | issueCert _ _ _ _ =>
     have hc_mem : LeafCert.ofSchedule s.activeSchedule s.nextIndex pk s.trueTime ∈
         s.issuedCerts ++ [LeafCert.ofSchedule s.activeSchedule s.nextIndex pk s.trueTime] :=
       List.mem_append_right _ (List.mem_singleton_self _)
@@ -789,23 +844,26 @@ if persistent XMSS state can be reverted via a VM snapshot (violating monotonici
 that signs twice with the exact same XMSS leaf index `2`, breaking `s.usedIndices.Nodup`. -/
 theorem vm_snapshot_rollback_enables_double_signing :
     ∃ (tr : List CAActionWithRollback) (s : CAState),
-      caLTSWithRollback.MTr (initCAState xmss16Height 1751720001 defaultValidityMinutes) tr s ∧
+      caLTSWithRollback.MTr
+        (initCAState xmss16Height fig4CreationDate defaultValiditySeconds) tr s ∧
       ¬ s.usedIndices.Nodup := by
-  let s₀ := initCAState xmss16Height 1751720001 defaultValidityMinutes
-  have hsched₀ : s₀.activeSchedule.IndexMatchesTime 2 1751720001 := by
+  let s₀ := initCAState xmss16Height fig4CreationDate defaultValiditySeconds
+  have hsched₀ : s₀.activeSchedule.IndexMatchesTime 2 fig4CreationDate := by
     refine ⟨le_rfl, ?_, by decide⟩
     exact (s₀.activeSchedule.scheduledIndex_creationDate).symm
   let s₁ : CAState :=
     { s₀ with
       nextIndex := 3
       usedIndices := [0, 1] ++ [2]
-      issuedCerts := [LeafCert.ofSchedule s₀.activeSchedule 2 [true] 1751720001]
+      issuedCerts := [LeafCert.ofSchedule s₀.activeSchedule 2 [true] fig4CreationDate]
       lastCertIndex := some 2
-      relTimer := some (1751720001 + defaultValidityMinutes) }
+      relTimer := some
+        ⟨fig4CreationDate + defaultValiditySeconds,
+         fig4CreationDate + defaultValiditySeconds⟩ }
   let s₂ : CAState :=
     { s₁ with
       nextIndex := 2
-      sysTime := 1751720001
+      sysTime := fig4CreationDate
       relTimer := none
       halted := false }
   let s₃ : CAState :=
@@ -813,16 +871,18 @@ theorem vm_snapshot_rollback_enables_double_signing :
       nextIndex := 3
       usedIndices := ([0, 1] ++ [2]) ++ [2]
       issuedCerts := s₂.issuedCerts ++
-        [LeafCert.ofSchedule s₂.activeSchedule 2 [false] 1751720001]
+        [LeafCert.ofSchedule s₂.activeSchedule 2 [false] fig4CreationDate]
       lastCertIndex := some 2
-      relTimer := some (1751720001 + defaultValidityMinutes) }
+      relTimer := some
+        ⟨fig4CreationDate + defaultValiditySeconds,
+         fig4CreationDate + defaultValiditySeconds⟩ }
   have h1 : caLTSWithRollback.Tr s₀ (.base (.issueCert [true])) s₁ :=
-    caStepWithRollback.base (caStep.issueCert rfl trivial hsched₀)
-  have h2 : caLTSWithRollback.Tr s₁ (.vmSnapshotRollback 2 1751720001) s₂ :=
+    caStepWithRollback.base (caStep.issueCert rfl trivial trivial hsched₀)
+  have h2 : caLTSWithRollback.Tr s₁ (.vmSnapshotRollback 2 fig4CreationDate) s₂ :=
     caStepWithRollback.vmSnapshotRollback (by decide)
   have h3 : caLTSWithRollback.Tr s₂ (.base (.issueCert [false])) s₃ :=
-    caStepWithRollback.base (caStep.issueCert rfl trivial hsched₀)
-  refine ⟨[.base (.issueCert [true]), .vmSnapshotRollback 2 1751720001,
+    caStepWithRollback.base (caStep.issueCert rfl trivial trivial hsched₀)
+  refine ⟨[.base (.issueCert [true]), .vmSnapshotRollback 2 fig4CreationDate,
     .base (.issueCert [false])], s₃,
     LTS.MTr.stepL h1 (LTS.MTr.stepL h2 (LTS.MTr.stepL h3 .refl)), ?_⟩
   decide

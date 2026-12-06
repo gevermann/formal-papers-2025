@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,17 +11,16 @@ module
    original authors is implied. See README.md.
 -/
 
-
 public import Papers.arxiv_2508_21749.RootedDefs
-public import Papers.arxiv_2508_21749.RootedTreeEquiv
-public import Papers.arxiv_2508_21749.RootedNetworks
+import Papers.arxiv_2508_21749.RootedTreeEquiv
+import Papers.arxiv_2508_21749.RootedNetworks
 
 /-!
 # Rooted Network Tree-Display Bound (`cor:num-net-tree-pairs`)
 
 Formalizes the switching-based `2^r` bound on rooted binary trees displayed by a rooted
-network (`card_trees_displayed_le_two_pow`) and pair counting (`cor_num_net_tree_pairs`)
-from Section 3 (`main.tex:806-820`, `arXiv:2508.21749`).
+network (`card_trees_displayed_le_two_pow`) and pair counting Corollary 7
+(`cor_num_net_tree_pairs`) from Section 3 (`main.tex:857-869`, `arXiv:2508.21749v3`).
 -/
 
 public section
@@ -499,7 +498,7 @@ private lemma displays_exists_switching {n r : ℕ} (N : RootedNetwork n r)
   exact hw_mem.elim (hmatch h₁) (hmatch h₂)
 
 /-- Every rooted network with `r` reticulations displays at most `2 ^ r` rooted trees
-(`main.tex:806-808`). -/
+(`main.tex:857-859`). -/
 theorem card_trees_displayed_le_two_pow {n r : ℕ} (N : RootedNetwork n r) : by
     classical exact #{T : RootedTree n | N.Displays T} ≤ 2 ^ r := by
   classical
@@ -541,8 +540,8 @@ theorem card_trees_displayed_le_two_pow {n r : ℕ} (N : RootedNetwork n r) : by
         _ = 2 ^ r := by
           rw [Fintype.card_fun, Fintype.card_coe, card_reticFinset, N.rep.2, Fintype.card_bool]
 
-/-- Corollary `cor:num-net-tree-pairs` (`main.tex:811-819`): for `n, t, r ≥ 1`, the number of pairs
-`(N, T)` with `N ∈ N_{n,r}` displaying all `t` trees in `T` is at most
+/-- Corollary 7 (`cor:num-net-tree-pairs`, `main.tex:862-869`): for `n, t, r ≥ 1`, the number of
+pairs `(N, T)` with `N ∈ N_{n,r}` displaying all `t` trees in `T` is at most
 `2^(r*t) * n! * (r - 1)! * 2^(2n + 6r - 3)`. -/
 theorem cor_num_net_tree_pairs {n t r : ℕ} (hn : 1 ≤ n) (ht : 1 ≤ t) (hr : 1 ≤ r) : by
     classical

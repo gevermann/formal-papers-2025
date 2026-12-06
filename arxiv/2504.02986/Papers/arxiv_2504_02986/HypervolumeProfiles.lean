@@ -42,7 +42,7 @@ from Section 7 of Le Digabel, Lesage-Landry, Salomon, and Tribes, `arXiv:2504.02
 
 ## Source correspondence
 
-- Section 7 (`\label{sect:Numerical_experiments}`, lines 980–1004, 1098–1101):
+- Section 7 (`main.tex:980–1004, 1098–1101`):
   `hypervolume_filter_not_ref_le`, `approxIdeal`, `approxNadir`, `paperHadamardTransform`,
   `coordHadamardTransform`, `partialDegenerateFront`, `normalizedHypervolume`,
   `IsSolvedWithTolerance`, `dataProfileFraction`.
@@ -59,7 +59,7 @@ from Section 7 of Le Digabel, Lesage-Landry, Salomon, and Tribes, `arXiv:2504.02
   `coordHadamardTransform` are formalized and proved equal under `∀ i, yI i < yN i`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02986
 
@@ -100,6 +100,7 @@ theorem hypervolume_filter_not_ref_le [NeZero m] (Y : Finset (Fin m → ℝ)) (r
     _ = Multiobjective.hypervolume Y' ref := by rw [hpt, add_zero]
 
 /-- Approximated ideal objective vector `ỹ^{I,p}_i = min_{y ∈ Yp} y_i` of `Yp`. -/
+@[expose, nolint defsWithUnderscore]
 def approxIdeal (Yp : Finset (Fin m → ℝ)) (hYp : Yp.Nonempty) : Fin m → ℝ :=
   fun i ↦ Yp.inf' hYp fun y ↦ y i
 
@@ -113,6 +114,7 @@ theorem approxIdeal_apply (Yp : Finset (Fin m → ℝ)) (hYp : Yp.Nonempty) (i :
     approxIdeal Yp hYp i = Yp.inf' hYp fun y ↦ y i := rfl
 
 /-- Approximated nadir objective vector `ỹ^{N,p}_i = max_{y ∈ Yp} y_i` of `Yp`. -/
+@[expose, nolint defsWithUnderscore]
 def approxNadir (Yp : Finset (Fin m → ℝ)) (hYp : Yp.Nonempty) : Fin m → ℝ :=
   fun i ↦ Yp.sup' hYp fun y ↦ y i
 
@@ -135,6 +137,7 @@ theorem le_approxNadir {Yp : Finset (Fin m → ℝ)} (hYp : Yp.Nonempty) {y : Fi
 
 /-- Vector-guarded Hadamard transformation `T(y)` dividing `(y - yI)` componentwise by `(yN - yI)`
 when `yN ≠ yI` and returning `y - yI` when `yN = yI`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def paperHadamardTransform (yI yN y : Fin m → ℝ) : Fin m → ℝ :=
   @ite _ (yN ≠ yI) (Classical.propDecidable _)
     (fun i ↦ (y i - yI i) / (yN i - yI i)) (fun i ↦ y i - yI i)
@@ -157,6 +160,7 @@ theorem paperHadamardTransform_of_eq (yI y : Fin m → ℝ) (i : Fin m) :
 
 /-- Coordinatewise-guarded Hadamard transformation dividing `(y i - yI i)` by `(yN i - yI i)` on
 coordinates with `yN i ≠ yI i` and translating `y i - yI i` on constant coordinates. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def coordHadamardTransform (yI yN y : Fin m → ℝ) : Fin m → ℝ :=
   fun i ↦ if yN i ≠ yI i then (y i - yI i) / (yN i - yI i) else y i - yI i
 
@@ -227,6 +231,7 @@ theorem paperHadamardTransform_lt_iff {yI yN : Fin m → ℝ} (h : ∀ i, yI i <
 
 /-- Three-objective non-dominated Pareto front `{![0, 1, 5], ![1, 0, 5]}` exhibiting partial
 ideal–nadir degeneracy (`yN ≠ yI` while `yN 2 = yI 2 = 5`). -/
+@[nolint defsWithUnderscore]
 noncomputable def partialDegenerateFront : Finset (Fin 3 → ℝ) := {![0, 1, 5], ![1, 0, 5]}
 
 /-- Nonemptiness of `partialDegenerateFront`. -/
@@ -307,6 +312,7 @@ theorem partialDegenerateFront_properties :
   rw [hT2 y, hT2] at h2; exact lt_irrefl (0 : ℝ) h2
 
 /-- Normalized hypervolume ratio `HV(T(Ye), T(yN)) / HV(T(Yp), T(yN))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def normalizedHypervolume (Ye Yp : Finset (Fin m → ℝ)) (hYp : Yp.Nonempty) : ℝ :=
   let yI := approxIdeal Yp hYp
   let yN := approxNadir Yp hYp
@@ -468,6 +474,7 @@ theorem normalizedHypervolume_eq_zero_iff {Ye Yp : Finset (Fin m → ℝ)} (hYp 
     fun h ↦ le_antisymm (not_lt.mp h) (Multiobjective.hypervolume_nonneg _ _)⟩
 
 /-- Convergence test: solved with tolerance `ετ` iff `1 - ετ ≤ normalizedHypervolume Ye Yp hYp`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSolvedWithTolerance (Ye Yp : Finset (Fin m → ℝ)) (hYp : Yp.Nonempty) (ετ : ℝ) : Prop :=
   1 - ετ ≤ normalizedHypervolume Ye Yp hYp
 
@@ -555,6 +562,7 @@ variable {prob : Type*} (P : Finset prob) (dim nObj : prob → ℕ)
 
 /-- Data-profile solved fraction across `P` at `κ` simplex-gradient evaluation groups (`κ * (n + 1)`
 evaluations) and tolerance `ετ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dataProfileFraction (κ : ℕ) (ετ : ℝ) : ℝ :=
   ((@Finset.filter _
     (fun p ↦ IsSolvedWithTolerance (frontAtEval p (κ * (dim p + 1))) (Yp p) (hYp p) ετ)

@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Globally
-   Finite time and Globally Fixed-time stable Dynamical Systems for solving Inverse
-   Quasi-variational inequality problems", arXiv:2503.04590, https://arxiv.org/abs/2503.04590.
+   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Global
+   Finite-time and Global Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational
+   inequality problems", arXiv:2503.04590v1, https://arxiv.org/abs/2503.04590.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,21 +20,21 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!
 # Consistent Forward-Euler Discretization for IQVIP (`arXiv:2503.04590`, Section 5.3)
 
-Formalization of Theorem 5.3 (`\label{eq29}`, lines 742–757 of
-`main.tex`) and Remark 5.1 (`\label{eq30}`, lines 759–764 of
-`main.tex`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Formalization of Theorem 5.3 (Eq. (5.3), lines 742–757 of `main.tex`) and Remark 5.1 (Eq. (5.4),
+lines 759–764 of `main.tex`) under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`):
 - `fixedTimeEulerStep`: single forward-Euler step
-  `u ↦ u - λ ψ(u) (f(u) - P_{Φ(u)}(f(u) - α u))` (`\label{eq29}`).
-- `fixedTimeEulerSeq`: constant-stepsize forward-Euler iteration `\eqref{eq29}` starting from `u₀`.
+  `u ↦ u - λ ψ(u) (f(u) - P_{Φ(u)}(f(u) - α u))` (Eq. (5.3)).
+- `fixedTimeEulerSeq`: constant-stepsize forward-Euler iteration Eq. (5.3) starting from `u₀`.
 - `fixedTimeEulerSeq_consistent_of_beta` and `fixedTimeEulerSeq_consistent_of_assumptionA`
-  (**Theorem 5.3, `\label{eq29}`**): discrete fixed-time convergence envelope for the IQVIP
-  dynamical system (`c = 1/2`, `1 / √(1/2) = √2`, `ν > 2`).
-- `fixedTimeVarStepEulerSeq` (**Remark 5.1, `\label{eq30}`**): variable-stepsize forward-Euler
+  (**Theorem 5.3**): discrete fixed-time convergence envelope for the IQVIP dynamical system
+  (`c = 1/2`, `1 / √(1/2) = √2`, `ν > 2`).
+- `fixedTimeVarStepEulerSeq` (**Remark 5.1**, Eq. (5.4)): variable-stepsize forward-Euler
   iteration `u_{n+1} = u_n - λ_n ψ(u_n)(f(u_n) - P_{Φ(u_n)}(f(u_n) - α u_n))` and its
   stationary-point characterization.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped InnerProductSpace NNReal Topology
@@ -47,9 +47,9 @@ section Theorem53AndRemark51
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Single forward-Euler step of `\eqref{newydynamicalsystem}` (`\label{eq29}`, line 745 of
-`main.tex`): `u ↦ u - λ ψ(u) (f(u) - P_{Φ(u)}(f(u) - α u))`. -/
-noncomputable def fixedTimeEulerStep (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+/-- Single forward-Euler step of Eq. (4.2) (Eq. (5.3), line 745 of `main.tex`):
+`u ↦ u - λ ψ(u) (f(u) - P_{Φ(u)}(f(u) - α u))`. -/
+@[expose] noncomputable def fixedTimeEulerStep (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))
     (f : H → H) (α a₁ a₂ r₁ r₂ lam : ℝ) (u : H) : H :=
   forwardEulerStep (fixedTimeField Φ hne hcomp hconv f α a₁ a₂ r₁ r₂) lam u
@@ -65,9 +65,9 @@ theorem fixedTimeEulerStep_def (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
   dsimp [fixedTimeEulerStep]
   rw [fixedTimeField_def, smul_neg, sub_eq_add_neg]
 
-/-- Constant-stepsize forward-Euler iteration `\eqref{eq29}` (`\label{eq29}`, lines 744–746 of
-`main.tex`) starting from `u₀` with stepsize `lam`. -/
-noncomputable def fixedTimeEulerSeq (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+/-- Constant-stepsize forward-Euler iteration Eq. (5.3) (lines 744–746 of `main.tex`) starting
+from `u₀` with stepsize `lam`. -/
+@[expose] noncomputable def fixedTimeEulerSeq (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))
     (f : H → H) (α a₁ a₂ r₁ r₂ lam : ℝ) (u₀ : H) : ℕ → H
   | 0 => u₀
@@ -94,7 +94,9 @@ private lemma continuous_fixedTimeField_of_assumptionA
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) :
     Continuous (fixedTimeField Φ hne hcomp hconv f α a₁ a₂ r₁ r₂) := by
   set R : H → H := iqviResidual Φ hne hcomp hconv f α
-  have hR_cont : Continuous R := (lipschitzWith_iqviResidual Φ hne hcomp hconv hA).continuous
+  have hR_cont : Continuous R :=
+    (lipschitzWith_iqviResidual Φ hne hcomp hconv hA.lip hA.movingProjLip
+      hA.alpha_pos.le).continuous
   change Continuous (biPowerNormField R a₁ a₂ r₁ r₂)
   rw [continuous_iff_continuousAt]
   intro u
@@ -328,9 +330,19 @@ private lemma fixedTimeEulerSeq_consistent_of_kappa [FiniteDimensional ℝ H] [N
     rw [fixedTimeField_def, fixedTimeGain_def, ite_eq_right hRu_ne,
       inner_neg_right, real_inner_smul_right, add_mul, hs1, hs2]
     linarith
+  have huStar_res : iqviResidual Φ hne hcomp hconv f α uStar = 0 := by
+    have h0 := h_le uStar
+    simp only [sub_self, norm_zero, mul_zero] at h0
+    exact norm_le_zero_iff.mp h0
+  have huStar_mem : (0 : H) ∈ ({T uStar} : Set H) := by
+    rw [Set.mem_singleton_iff]
+    dsimp [T]
+    rw [fixedTimeField_def, huStar_res, smul_zero, neg_zero]
   obtain ⟨lamStar, hlamStar_pos, hbound⟩ :=
-    garg_diffInclusion_euler_consistent hΥ_marchaud hs₁ hs₂ hν_gt1 (by norm_num : (0 : ℝ) < 1 / 2)
-      hV_zero hV_pos hV_rad hV_lip hV_reg hV_diss (fun u ↦ le_rfl) u₀ heps
+    garg_diffInclusion_euler_consistent hΥ_marchaud huStar_mem hs₁ hs₂ hν_gt1
+      (by norm_num : (0 : ℝ) < 1 / 2) hV_zero hV_pos hV_rad hV_lip hV_reg
+      (fun u hu w hw ↦ hV_diss.mem_diffInclusionLieDerivSet_le hV_lip hu hw)
+      (fun u ↦ le_rfl) u₀ heps
   refine ⟨lamStar, hlamStar_pos, fun lam hlam_pos hlam_le n hn1 ↦ ?_⟩
   have h1 := hbound lam hlam_pos hlam_le
     (fixedTimeEulerSeq Φ hne hcomp hconv f α a₁ a₂ r₁ r₂ lam u₀)
@@ -341,10 +353,10 @@ private lemma fixedTimeEulerSeq_consistent_of_kappa [FiniteDimensional ℝ H] [N
     rw [one_div, Real.sqrt_div (by norm_num : (0 : ℝ) ≤ 1), Real.sqrt_one, one_div, inv_inv]
   rwa [hsqrt_half] at h1
 
-/-- Consistent forward-Euler convergence envelope predicate for `fixedTimeEulerSeq` (`\label{eq29}`,
-Theorem 5.3): for every tolerance `ε > 0`, there exists `λ* > 0` such that every forward-Euler
+/-- Consistent forward-Euler convergence envelope predicate for `fixedTimeEulerSeq` (Theorem 5.3,
+Eq. (5.3)): for every tolerance `ε > 0`, there exists `λ* > 0` such that every forward-Euler
 trajectory with `λ ∈ (0, λ*]` satisfies the trigonometric fixed-time error bound for all `n ≥ 1`. -/
-def IsFixedTimeEulerConsistent (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+@[expose] def IsFixedTimeEulerConsistent (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))
     (f : H → H) (α a₁ a₂ ν s₁ s₂ : ℝ) (uStar u₀ : H) : Prop :=
   let r₁ : ℝ := 1 - 2 / ν
@@ -360,11 +372,11 @@ def IsFixedTimeEulerConsistent (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
           else
             eps
 
-/-- **Theorem 5.3 (`\label{eq29}`, lines 742–757 of `main.tex`, under `\eqref{dk cho beta}`)**:
-under Assumption `(A)` and `\eqref{dk cho beta}` (`√(L^2 + α^2 - 2αβ) + μ < β`) on a
+/-- **Theorem 5.3** (Eq. (5.3), lines 742–757 of `main.tex`, under Eq. (3.3)):
+under Assumption `(A)` and Eq. (3.3) (`√(L^2 + α^2 - 2αβ) + μ < β`) on a
 finite-dimensional real Hilbert space `H`, for every initial state `u₀`, tolerance `ε > 0`,
 gains `a₁, a₂ > 0`, and exponent parameter `ν > 2` (`r₁ = 1 - 2/ν`, `r₂ = 1 + 2/ν`), there exists
-`λ* > 0` such that for all `λ ∈ (0, λ*]` the forward-Euler sequence `\eqref{eq29}` satisfies the
+`λ* > 0` such that for all `λ ∈ (0, λ*]` the forward-Euler sequence Eq. (5.3) satisfies the
 explicit trigonometric fixed-time error envelope for all `n ≥ 1`. -/
 theorem fixedTimeEulerSeq_consistent_of_beta [FiniteDimensional ℝ H] [Nontrivial H]
     (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
@@ -402,8 +414,8 @@ theorem fixedTimeEulerSeq_consistent_of_beta [FiniteDimensional ℝ H] [Nontrivi
   exact fixedTimeEulerSeq_consistent_of_kappa Φ hne hcomp hconv hA hκ ha₁ ha₂ hν
     h_in h_le h_ge u₀ heps
 
-/-- **Sharper `(A)`-only consistent discretization theorem (`\label{eq29}`)**: without requiring
-`\eqref{dk cho beta}`, Assumption `(A)` alone guarantees consistent forward-Euler discretization
+/-- **Sharper `(A)`-only consistent discretization theorem** (Theorem 5.3 / Eq. (5.3)): without
+requiring Eq. (3.3), Assumption `(A)` alone guarantees consistent forward-Euler discretization
 with gain margin `α - μ - √(L^2 + α^2 - 2αβ) > 0`. -/
 theorem fixedTimeEulerSeq_consistent_of_assumptionA [FiniteDimensional ℝ H] [Nontrivial H]
     (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
@@ -434,10 +446,10 @@ theorem fixedTimeEulerSeq_consistent_of_assumptionA [FiniteDimensional ℝ H] [N
   exact fixedTimeEulerSeq_consistent_of_kappa Φ hne hcomp hconv hA hκ ha₁ ha₂ hν
     h_in h_le h_ge u₀ heps
 
-/-- **Remark 5.1 (`\label{eq30}`, lines 759–764 of `main.tex`)**: variable-stepsize forward-Euler
+/-- **Remark 5.1** (Eq. (5.4), lines 759–764 of `main.tex`): variable-stepsize forward-Euler
 iteration `u_{n+1} = u_n - λ_n ψ(u_n)(f(u_n) - P_{Φ(u_n)}(f(u_n) - α u_n))` with iteration-dependent
 stepsizes `lam : ℕ → ℝ`. -/
-noncomputable def fixedTimeVarStepEulerSeq (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+@[expose] noncomputable def fixedTimeVarStepEulerSeq (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))
     (f : H → H) (α a₁ a₂ r₁ r₂ : ℝ) (lam : ℕ → ℝ) (u₀ : H) : ℕ → H
   | 0 => u₀
@@ -446,7 +458,7 @@ noncomputable def fixedTimeVarStepEulerSeq (Φ : H → Set H) (hne : ∀ u, (Φ 
       (fixedTimeVarStepEulerSeq Φ hne hcomp hconv f α a₁ a₂ r₁ r₂ lam u₀ n)
 
 /-- Every IQVIP solution is a stationary point of the variable-stepsize forward-Euler iteration
-`\eqref{eq30}` for any stepsize sequence `lam : ℕ → ℝ`. -/
+Eq. (5.4) for any stepsize sequence `lam : ℕ → ℝ`. -/
 theorem fixedTimeVarStepEulerSeq_eq_of_isIQVIPSol (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))
     {f : H → H} {α a₁ a₂ r₁ r₂ : ℝ} (hα : 0 < α)
@@ -459,7 +471,7 @@ theorem fixedTimeVarStepEulerSeq_eq_of_isIQVIPSol (Φ : H → Set H) (hne : ∀ 
     rw [(isIQVIPSol_iff_iqviResidual_eq_zero Φ hne hcomp hconv hα).mp huStar,
       smul_zero, smul_zero, sub_zero]
 
-/-- Conversely, any stationary iterate `u_{n+1} = u_n` of `\eqref{eq30}` with `lam n ≠ 0` and
+/-- Conversely, any stationary iterate `u_{n+1} = u_n` of Eq. (5.4) with `lam n ≠ 0` and
 `a₁, a₂ > 0` solves the IQVIP. -/
 theorem isIQVIPSol_of_fixedTimeVarStepEulerSeq_succ_eq (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))

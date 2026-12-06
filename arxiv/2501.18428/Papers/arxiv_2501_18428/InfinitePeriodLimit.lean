@@ -20,7 +20,7 @@ import Papers.arxiv_2501_18428.WeakL1Compactness
 /-!
 # Proposition 1 (`P_k, M_ℓ → ∞`) and Full-Space Limit PDE
 
-This module formalizes Section 2.3 and Appendix B (Proposition 1, `\label{prop.PMinfty}`) of
+This module formalizes Section 2.3 and Appendix B (Proposition 1) of
 `arXiv:2501.18428` under standard Lean axioms (see `GlobalLlogLRefutation.lean` for the
 companion refutation of the global `v ∈ C(0, T; L log L(ℝ))` claim on nonconstant `(H1)` data):
 
@@ -36,9 +36,8 @@ companion refutation of the global `v ∈ C(0, T; L log L(ℝ))` claim on noncon
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* Section 2.3, Proposition 1 (`\label{prop.PMinfty}`, `main.tex` lines 411–417) and Appendix B
-  (`\label{app.proofPMinfty}`, `main.tex` lines 1443–1521): `prop_PMinfty_of_periodic_family`,
-  `prop_PMinfty`.
+* Section 2.3, Proposition 1 (`main.tex` lines 411–417) and Appendix B
+  (`main.tex` lines 1443–1521): `prop_PMinfty_of_periodic_family`, `prop_PMinfty`.
 
 ## Formalization notes
 
@@ -358,7 +357,7 @@ private lemma integrableOn_mul_of_continuous_compactSupport {Ω : Set (ℝ × �
   rw [Real.norm_eq_abs, abs_mul, Real.norm_eq_abs, mul_comm]
   exact mul_le_mul_of_nonneg_left ((hB p).trans (le_max_left B 0)) (abs_nonneg _)
 
-/-! ### 3. Proposition 1 (`\label{prop.PMinfty}`): Two-Stage Limit (`ℓ → ∞`, `k → ∞`) -/
+/-! ### 3. Proposition 1: Two-Stage Limit (`ℓ → ∞`, `k → ∞`) -/
 
 private lemma slice_integrableOn_of_univ_bound {T Ax : ℝ}
     {θ : ℝ × ℝ → ℝ}
@@ -830,7 +829,7 @@ private lemma prop_PMinfty_pde_passage
     exact tendsto_nhds_unique hlhs_lim (hrhs_lim.congr' (eventually_atTop.2 ⟨M₀, fun m hm ↦
       (hmatch m hm).symm⟩))
 
-/-- **Proposition 1 (`\label{prop.PMinfty}`)** for an arbitrary `(P_k, M_ℓ)`-family of periodic
+/-- **Proposition 1** for an arbitrary `(P_k, M_ℓ)`-family of periodic
 distributional solutions `(u_{k,ℓ}, ux_{k,ℓ}, ut_{k,ℓ})` satisfying Theorem 2's `(P ≥ 1, M)`-uniform
 regularity bounds: passes sequentially to `ℓ → ∞` then `k → ∞` (up to extracted subsequences)
 to obtain a globally continuous, nondecreasing, bounded distributional transport and eikonal
@@ -1138,9 +1137,9 @@ theorem prop_PMinfty_of_periodic_family
     fun R t₀ ht₀ ↦ (hv_llogL R).2 t₀ ht₀, hvx_meas, hvx_int, hvx_nn, hvx_llogL_slice,
     hpde_trans, hpde_eik⟩
 
-/-- **Proposition 1 (`\label{prop.PMinfty}`, `main.tex` lines 411–417)**: under `(H1)` and `(H2)`,
+/-- **Proposition 1 (`main.tex` lines 411–417)**: under `(H1)` and `(H2)`,
 for any `T > 0`, `M_ℓ → ∞`, and `P_k → ∞` (`1 ≤ P_0`, nondecreasing), there exists a family
-`(u_{k,ℓ}, ux_{k,ℓ}, ut_{k,ℓ})` of distributional periodic solutions to `\eqref{1.equPaux}`
+`(u_{k,ℓ}, ux_{k,ℓ}, ut_{k,ℓ})` of distributional periodic solutions to Eq. (16)
 (via `exists_distributional_periodic_solution`) converging along extracted subsequences (first
 `ℓ → ∞`, then `k → ∞`) uniformly on every compact box `[-R, R] × [0, T]` to a globally
 continuous, nondecreasing, bounded distributional transport and eikonal solution `(v, vx)` with

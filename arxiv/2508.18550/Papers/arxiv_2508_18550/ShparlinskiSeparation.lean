@@ -2,25 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zijie Gu, "A Generalization of Diophantine
-   Tuples", arXiv:2508.18550, https://arxiv.org/abs/2508.18550. Original paper copyright (c)
-   2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-- Source: Zijie Gu, "A Generalisation of Diophantine Tuples", arXiv:2508.18550
-  (https://arxiv.org/abs/2508.18550, staged revision dated 2025-12-02).
-- Copyright: Copyright (c) 2025 Zijie Gu. Retained under CC BY 4.0.
-- License: Creative Commons Attribution 4.0 International (CC BY 4.0),
-  https://creativecommons.org/licenses/by/4.0/
-  (legal code: https://creativecommons.org/licenses/by/4.0/legalcode).
-- Disclaimer of warranties: Provided without warranties of any kind per CC BY 4.0 Section 5.
-- Adaptation notice: This Lean 4 module is an AI-generated formalization adapted and modified
-  from the source preprint above.
-- Non-endorsement: Nothing herein constitutes or implies endorsement by the original author.
+   Tuples", arXiv:2508.18550 (v2), https://arxiv.org/abs/2508.18550. Original paper copyright
+   (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2508_18550.CharacterConversion
@@ -31,7 +18,7 @@ public import Papers.arxiv_2508_18550.SquareLocus
 
 This module formalizes Shparlinski's variable-separation method for higher-weight character sums
 $R(\varepsilon)$ ($\mathrm{wt}(\varepsilon) > 1$) in Zijie Gu's *A Generalisation of Diophantine
-Tuples* (`arXiv:2508.18550`, staged revision dated `2025-12-02`):
+Tuples* (`arXiv:2508.18550v2`, staged revision dated `2025-12-02`):
 
 1. **Odd-characteristic cardinality & separating coordinate**:
    `three_le_card_of_ringChar_ne_two` and `exists_separating_coord_of_one_lt_hammingWt`.
@@ -51,7 +38,7 @@ Tuples* (`arXiv:2508.18550`, staged revision dated `2025-12-02`):
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
+All declarations reside in `namespace Papers.arxiv_2508_18550`:
 
 - `three_le_card_of_ringChar_ne_two`, `exists_separating_coord_of_one_lt_hammingWt`
 - `finComplEquiv`, `splitCoordEquiv`, `splitCoordEquiv_apply_of_ne`, `shparlinskiPolyF`,
@@ -74,7 +61,7 @@ All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
 ## Source correspondence
 
 `A_Generalization_of_Diophantine_Tuples.tex`, Section 4,
-`\label{lemma:epsilon-greater-1}` (lines 281–290 and 357–412).
+Lemma 4.4 (lines 281–290 and 357–412).
 
 ## Formalization notes
 
@@ -82,7 +69,7 @@ All declarations reside in `namespace Papers.«arxiv-2508.18550»`:
   $A_F \setminus \{1\}$ (resp. $A_G$) and $0$ outside yields $F(a) = f(a) f(0)^{|\mathscr{B}| - 1}$
   and $G(b) = f(b^d) f(0)^{|\mathscr{C}| - 1}$, which are non-squares when $f(0) \ne 0$
   (`shparlinski_zero_one_specialization_not_isSquare_of_eval_zero_ne_zero`). Because
-  admissibility (`\label{thm:admissible-nonsquare}`) allows $f(0) = 0$ (e.g. $f(X) = X(X + 1)$),
+  admissibility (Definition 1.3 and Theorem 4.7) allows $f(0) = 0$ (e.g. $f(X) = X(X + 1)$),
   this $\{0, 1\}$ specialization vanishes whenever $f(0) = 0$ and $|\mathscr{B}| \ge 2$ (witnessed
   by `shparlinski_zero_one_specialization_isSquare_counterexample`). Evaluating at generic dyadic
   powers $l_j = t_0^{2^j}$ over $\overline{F}^\times$ proves nonemptiness of the non-square

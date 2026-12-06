@@ -1361,6 +1361,88 @@ theorem not_projReps_span_four_two :
             exact Finset.sum_eq_zero fun v hv ↦ horth v hv (θ v)
   linarith
 
+private theorem composite_divisor_zmod_zero {d : ℕ} (hd : 2 ≤ d) (hnp : ¬ Nat.Prime d) :
+    ∃ p q : ℕ, (p : ZMod d) ≠ 0 ∧ (q : ZMod d) ≠ 0 ∧ (p : ZMod d) * (q : ZMod d) = 0 := by
+  let p := Nat.minFac d
+  have hp_ge : 2 ≤ p := (Nat.minFac_prime (by omega)).two_le
+  have hp_lt : p < d := lt_of_le_of_ne (Nat.minFac_le (by omega))
+    (fun h ↦ hnp (h ▸ Nat.minFac_prime (by omega)))
+  let q := d / p
+  have hpq : p * q = d := Nat.mul_div_cancel' (Nat.minFac_dvd d)
+  have hq_pos : 0 < q := Nat.pos_of_ne_zero fun h0 ↦ by rw [h0, mul_zero] at hpq; omega
+  have hq_lt : q < d := by have : 2 * q ≤ p * q := Nat.mul_le_mul_right q hp_ge; omega
+  have hcast_ne0 : ∀ k, 0 < k → k < d → (k : ZMod d) ≠ 0 := fun k hk1 hk2 h ↦ by
+    have hv := congrArg ZMod.val h
+    rw [ZMod.val_natCast, Nat.mod_eq_of_lt hk2, ZMod.val_zero] at hv; omega
+  refine ⟨p, q, hcast_ne0 p (by omega) hp_lt, hcast_ne0 q hq_pos hq_lt, ?_⟩
+  norm_cast; rw [hpq, ZMod.natCast_self]
+
+/-- Counterexample for every composite `d ≥ 4`: Lemma 1's transform matrix `A` fails `A * B = 1`
+because `q = d / Nat.minFac d` is a zero-divisor in `ZMod d`, so row `s = q` of `A` is `0`. -/
+theorem transMatA_mul_transMatB_ne_one_of_not_prime {d : ℕ} [NeZero d] (hd : 2 ≤ d)
+    (hnp : ¬ Nat.Prime d) :
+    transMatA d 1 * transMatB d 1 ≠ 1 := by
+  rcases composite_divisor_zmod_zero hd hnp with ⟨p, q, hp_ne0, hq_ne0, hpq_z⟩
+  let sq : NonzeroVec d 1 := ⟨fun _ ↦ (q : ZMod d), fun h ↦ hq_ne0 (congrFun h 0)⟩
+  intro h
+  have hqq := congr_fun (congr_fun h sq) sq
+  rw [Matrix.mul_apply, Matrix.one_apply_eq] at hqq
+  have hzero : ∀ k : NonzeroVec d 1, transMatA d 1 sq k = 0 := by
+    intro k
+    rw [transMatA_apply]
+    have hne : dotProduct sq.1 k.1 ≠ (1 : ZMod d) := by
+      simp only [dotProduct, Fin.sum_univ_one, sq]
+      intro h1
+      have hmul := congrArg ((p : ZMod d) * ·) h1
+      rw [← mul_assoc, hpq_z, zero_mul, mul_one] at hmul
+      exact hp_ne0 hmul.symm
+    simp [hne]
+  simp_rw [hzero, zero_mul, Finset.sum_const_zero] at hqq
+  norm_num at hqq
+
+/-- Counterexample for every composite `d ≥ 4`: there exists a 1-qudit diagonal unitary
+(`diag(e^{iπ δ_{x,p}})` for a nontrivial divisor `p ∣ d`) that cannot be decomposed into
+`e^{i β₀} ∏_{s ∈ 𝒮_1} P_{α_s, s, 1}`. -/
+theorem not_phaseGadget_S_decomp_of_not_prime {d : ℕ} [NeZero d] (hd : 2 ≤ d)
+    (hnp : ¬ Nat.Prime d) :
+    ∃ U : Matrix.unitaryGroup (Fin 1 → ZMod d) ℂ,
+      IsDiagonalMatrix (U : Matrix (Fin 1 → ZMod d) (Fin 1 → ZMod d) ℂ) ∧
+      ¬ ∃ (β₀ : ℝ) (α : NonzeroVec d 1 → ℝ),
+        U = diagUnitary (fun _ ↦ β₀) *
+          phaseGadgetProd Finset.univ α (fun s ↦ s.1) (fun _ ↦ 1) := by
+  rcases composite_divisor_zmod_zero hd hnp with ⟨p, q, hp_ne0, hq_ne0, hpq_z⟩
+  let U : Matrix.unitaryGroup (Fin 1 → ZMod d) ℂ :=
+    diagUnitary fun x ↦ if x 0 = (p : ZMod d) then Real.pi else 0
+  refine ⟨U, isDiagonalMatrix_diagUnitary _, ?_⟩
+  rintro ⟨β₀, α, hdecomp⟩
+  rw [phaseGadgetProd_eq_diagUnitary, diagUnitary_mul] at hdecomp
+  let x0 : Fin 1 → ZMod d := fun _ ↦ 0
+  let xp : Fin 1 → ZMod d := fun _ ↦ (p : ZMod d)
+  have h00 := congr_fun (congr_fun (congr_arg Subtype.val hdecomp) x0) x0
+  have hpp := congr_fun (congr_fun (congr_arg Subtype.val hdecomp) xp) xp
+  have h01 : (0 : ZMod d) ≠ 1 := fun h ↦ by
+    have hv := congrArg ZMod.val h
+    rw [ZMod.val_zero, show (1 : ZMod d) = ((1 : ℕ) : ZMod d) from Nat.cast_one.symm,
+      ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)] at hv
+    omega
+  have hsum0 : (∑ s : NonzeroVec d 1, if dotProduct x0 s.1 = 1 then α s else 0) = 0 :=
+    Finset.sum_eq_zero fun s _ ↦ by simp [x0, dotProduct, h01]
+  have hsum_p : (∑ s : NonzeroVec d 1, if dotProduct xp s.1 = 1 then α s else 0) = 0 := by
+    refine Finset.sum_eq_zero fun s _ ↦ ?_
+    have hne : dotProduct xp s.1 ≠ (1 : ZMod d) := by
+      simp only [dotProduct, Fin.sum_univ_one, xp]
+      intro h1
+      have hmul := congrArg ((q : ZMod d) * ·) h1
+      rw [← mul_assoc, mul_comm (q : ZMod d) (p : ZMod d), hpq_z, zero_mul, mul_one] at hmul
+      exact hq_ne0 hmul.symm
+    simp [hne]
+  simp only [U, diagUnitary_apply, ↓reduceIte, Pi.add_apply, hsum0, hsum_p, add_zero, x0, xp]
+    at h00 hpp
+  simp only [hp_ne0.symm, ↓reduceIte, Complex.ofReal_zero, mul_zero, Complex.exp_zero] at h00
+  rw [mul_comm Complex.I (Real.pi : ℂ), Complex.exp_pi_mul_I] at hpp
+  have hcontra : (-1 : ℂ) = 1 := hpp.trans h00.symm
+  norm_num at hcontra
+
 /-- Counterexample at `d = 3, n = 1, α = 1` to the literal `α^j` formula in Section 3.2
 (`main.tex:311`): the `(1, 1)` entry of `e^{i α Z_3}` has norm `exp(-sin(2π/3)) < 1`, whereas the
 literal `α^1 = 1` phase gadget `P_{1, 1, 1}` has unit-norm entry `e^{i}`. -/

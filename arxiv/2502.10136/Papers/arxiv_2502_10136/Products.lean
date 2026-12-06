@@ -22,9 +22,9 @@ Formalizes Section 5.4 (*Graph products*, `main.tex`, lines
 516–623) of Tanja Dravec, Vesna Iršič Chenoweth, and Andrej Taranenko, *The radius capture
 number* (`arXiv:2502.10136`), under standard Lean axioms.
 
-Product inclusions, layer isomorphisms, weak retracts, Lemma `\label{l:farEnough}` (erratum and
-repairs), Theorem `\label{thm:Cartesian}` (erratum and repairs), and Hamming graphs `H(d, q)`
-(erratum and repaired corollary) are formalized in `Papers.arxiv_2502_10136.ProductsCartesian`
+Product inclusions, layer isomorphisms, weak retracts, Lemma 23 (discrepancy and
+repairs), Theorem 24 (discrepancy and repairs), and Hamming graphs `H(d, q)`
+(discrepancy and repaired corollary) are formalized in `Papers.arxiv_2502_10136.ProductsCartesian`
 and publicly re-exported here. This module completes Section 5.4 with the strong product theorem,
 the lexicographic product theorem, and concrete witnesses.
 
@@ -46,8 +46,8 @@ the lexicographic product theorem, and concrete witnesses.
 ## Formalization Notes
 
 See `Papers.arxiv_2502_10136.ProductsCartesian` for the three source discrepancies in Section 5.4
-(`l:farEnough` on `K₁`, `thm:Cartesian` (ii) on `K₁ □ K₂`, and Hamming corollary on `H(2, 1)`).
-No additional errata occur in the strong or lexicographic product theorems.
+(Lemma 23 on `K₁`, Theorem 24 (ii) on `K₁ □ K₂`, and Hamming corollary on `H(2, 1)`).
+No additional discrepancies occur in the strong or lexicographic product theorems.
 -/
 
 public section

@@ -201,7 +201,8 @@ theorem standardStep_add_const {V : Type*} {G : SimpleGraph V}
   · rw [standardStep_of_not_mem hM coin (fun w ↦ x w + α) hu,
       standardStep_of_not_mem hM coin x hu]
 
-/-- Uniform load shift commutes with `standardRun` (`\label{obs:subAdd}`, item 1). -/
+/-- Uniform load shift commutes with `standardRun` (Observation,
+`Camera-Ready-arXiv-long.tex:2455-2462`, item 1). -/
 theorem standardRun_add_const {V : Type*} {G : SimpleGraph V}
     (M : ℕ → Subgraph G) (hM : ∀ t, (M t).IsMatching) (coins : ℕ → Sym2 V → Bool)
     (x₀ : V → ℕ) (α t : ℕ) (u : V) :
@@ -213,7 +214,8 @@ theorem standardRun_add_const {V : Type*} {G : SimpleGraph V}
     rw [show standardRun M hM coins (fun v ↦ x₀ v + α) t =
         fun v ↦ standardRun M hM coins x₀ t v + α from funext ih, standardStep_add_const]
 
-/-- `standardStep` is monotone in the load vector (`\label{obs:subAdd}`, item 2). -/
+/-- `standardStep` is monotone in the load vector (Observation,
+`Camera-Ready-arXiv-long.tex:2455-2462`, item 2). -/
 theorem standardStep_mono {V : Type*} {G : SimpleGraph V}
     (M : Subgraph G) (hM : M.IsMatching) (coin : Sym2 V → Bool) {x y : V → ℕ}
     (hxy : ∀ v, x v ≤ y v) (u : V) :
@@ -225,7 +227,8 @@ theorem standardStep_mono {V : Type*} {G : SimpleGraph V}
     rw [standardStep_of_adj hM coin x huv, standardStep_of_adj hM coin y huv]; split_ifs <;> omega
   · rw [standardStep_of_not_mem hM coin x hu, standardStep_of_not_mem hM coin y hu]; exact hxy u
 
-/-- `standardRun` is monotone in the initial load vector (`\label{obs:subAdd}`, item 2). -/
+/-- `standardRun` is monotone in the initial load vector (Observation,
+`Camera-Ready-arXiv-long.tex:2455-2462`, item 2). -/
 theorem standardRun_mono {V : Type*} {G : SimpleGraph V}
     (M : ℕ → Subgraph G) (hM : ∀ t, (M t).IsMatching) (coins : ℕ → Sym2 V → Bool)
     {x₀ y₀ : V → ℕ} (hxy : ∀ v, x₀ v ≤ y₀ v) (t : ℕ) (u : V) :

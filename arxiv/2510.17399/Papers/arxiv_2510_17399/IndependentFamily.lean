@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialiang He, Jintao Luo, Shuguo Zhang,
-   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399,
+   "Ramsey regularity implies no MAD families without uniformization", arXiv:2510.17399v1,
    https://arxiv.org/abs/2510.17399. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Data.Finset.Card
 /-!
 # Nonexistence of Maximal Independent Families in Good Ramsey Pointclasses
 
-This module formalizes Theorem 3(2) of `arXiv:2510.17399` under standard Lean axioms
+This module formalizes Theorem 3(2) of `arXiv:2510.17399v1` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`): if `Γ` is a good pointclass satisfying
 `PointclassHasRamseyProperty Γ`, then no maximal independent family in Cantor space `ℕ → Bool`
 or in `Descriptive.InfSubNat` belongs to `Γ`.
@@ -638,5 +638,7 @@ theorem no_maximalIndependentFamily_of_ramsey {Γ : Pointclass.{0}}
   fun hΓℱ ↦ let ⟨ℱ', hmax', hΓℱ'⟩ :=
     (exists_isMaximalIndependentFamily_in_pointclass_iff hΓ).mp ⟨ℱ, hℱ, hΓℱ⟩
   no_maximalIndependentCantorFamily_of_ramsey hΓ hR ℱ' hmax' hΓℱ'
+
+attribute [nolint defsWithUnderscore] altIntervals boolAtomSeq
 
 end Papers.arxiv_2510_17399

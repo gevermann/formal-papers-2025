@@ -23,7 +23,7 @@ import TauCeti.Analysis.MeanInequalities
 This module establishes the shared vector-norm, regression-attainment, electrical-energy, and
 initialization-range infrastructure underlying the formalization of Ene–Nguyen–Vladu
 (`arXiv:2510.01729v1`). Primal-dual theorems and the concave product lower bound live in
-`Papers.«arxiv-2510.01729».Duality`.
+`Papers.arxiv_2510_01729.Duality`.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ initialization-range infrastructure underlying the formalization of Ene–Nguyen
   (`arXiv:2510.01729v1`):
   - `omitted-proofs.tex:6-9`: `energy`.
   - `omitted-proofs.tex:10-16`: `energyMinimizer`, `energy_eq_energyMinimizer`.
-  - `omitted-proofs.tex:19-29` (`\label{lem:energy-inc-basic-1}`): `energy_sub_ge`.
+  - `omitted-proofs.tex:19-29` (Lemma A.2): `energy_sub_ge`.
   - `low-precision.tex:122-123`, `omitted-proofs.tex:231, 449`: `initL2Sol`, `init_norm_range`.
 -/
 
@@ -541,7 +541,7 @@ theorem energy_add_smul_ge (A : Matrix (Fin d) (Fin n) ℝ) (b : Fin d → ℝ)
     c⁻¹ * energy A b (r + θ) ≤ energy A b (c⁻¹ • r + θ) :=
   Matrix.weightedMinEnergy_add_smul_ge A b hc hr hθ
 
-/-- Energy-increase lower bound (`\label{lem:energy-inc-basic-1}`, `omitted-proofs.tex:19-29`). -/
+/-- Energy-increase lower bound (Lemma A.2, `omitted-proofs.tex:19-29`). -/
 theorem energy_sub_ge {A : Matrix (Fin d) (Fin n) ℝ} {b : Fin d → ℝ}
     {r r' : Fin n → ℝ} (hr : ∀ i, 0 < r i) (hr' : ∀ i, 0 < r' i)
     (hb : ∃ x : Fin n → ℝ, A *ᵥ x = b) :

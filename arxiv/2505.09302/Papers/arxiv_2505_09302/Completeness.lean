@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José Luis Castiglioni, Rodolfo C.
    Ertola-Biraben, "Rough sets semantics for the three-valued extension of first-order Priest's
-   da Costa logic", arXiv:2505.09302, https://arxiv.org/abs/2505.09302. Original paper copyright
+   da Costa logic", arXiv:2505.09302v1, https://arxiv.org/abs/2505.09302. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import «Papers».arxiv_2505_09302.HenkinModel
+public import «Papers».arxiv_2505_09302.DeductionBase
+public import «Papers».arxiv_2505_09302.Semantics
+import «Papers».arxiv_2505_09302.Deduction
+import «Papers».arxiv_2505_09302.HenkinTransport
+import «Papers».arxiv_2505_09302.HenkinModel
+import «Papers».arxiv_2505_09302.Soundness
+import «Papers».arxiv_2505_09302.RoughBridge
 
 /-!
 # Strong Completeness of $\mathbf{ID}_3$ for Kripke and Rough-Set Semantics (Section 5)
@@ -25,22 +31,22 @@ $\Gamma \vdash_{\mathbf{ID}_3} \alpha \iff \Gamma \vDash \alpha$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2505.09302».kripke_completeness`: $\Gamma \Vdash \alpha \implies
+- `Papers.arxiv_2505_09302.kripke_completeness`: $\Gamma \Vdash \alpha \implies
   \Gamma \vdash_{\mathbf{ID}_3} \alpha$.
-- `Papers.«arxiv-2505.09302».rough_completeness`: $\Gamma \vDash \alpha \implies
+- `Papers.arxiv_2505_09302.rough_completeness`: $\Gamma \vDash \alpha \implies
   \Gamma \vdash_{\mathbf{ID}_3} \alpha$.
-- `Papers.«arxiv-2505.09302».cor_rough_soundness_and_completeness`:
+- `Papers.arxiv_2505_09302.cor_rough_soundness_and_completeness`:
   $\Gamma \vdash_{\mathbf{ID}_3} \alpha \iff \Gamma \vDash \alpha$ (Section 5, Corollary, line 995).
 
 ## Source correspondence
 
 - `Rough_sets_semantics_for_a_three-valued_logic.tex`
-  (`arXiv:2505.09302`):
+  (`arXiv:2505.09302v1`):
   - Section 5 (lines 995–1025): `kripke_completeness`, `rough_completeness`,
     `cor_rough_soundness_and_completeness`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_09302
 

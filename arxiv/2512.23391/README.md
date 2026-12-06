@@ -35,7 +35,7 @@ full in the formalization.
 
 ## Module Map
 
-Root export: [`Papers/arxiv_2512_23391.lean`](Papers/arxiv_2512_23391/)
+Module directory: [`Papers/arxiv_2512_23391/`](Papers/arxiv_2512_23391/)
 
 | Module | Source Sections | Key Formalized Contents |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ counterpart valid for all `n : ℕ`.
   `Papers.arxiv_2512_23391.no_pure_twoColor_congruence_for_F0` (`ModSixteenCorollaries.lean`).
 - **Repaired theorem**: `Papers.arxiv_2512_23391.F0_eq_repairedCor1Count`
   (`ModSixteenCorollaries.lean`), where odd parts and multiples of $16$ appear only in blue and the
-  first occurrence of a red part $\equiv 6, 10 \pmod{16}$ may optionally be overlined.
+  first occurrence of a blue part $\equiv 6, 10 \pmod{16}$ may optionally be overlined.
 
 ### 3. Theorem 2 (`GEA-MEL_2-color_even1colr.tex:134-139`) and Section 3 (`lines 372-379`)
 
@@ -114,7 +114,7 @@ counterpart valid for all `n : ℕ`.
 - **Repaired theorem**: `Papers.arxiv_2512_23391.F1_eq_repairedCor2Count`
   (`ModSixteenCorollaries.lean`), giving $0$ at $n = 0$ and, for $n \ge 1$, partitions of $n - 1$
   with odd parts and multiples of $16$ blue-only and optional overlining of the first occurrence of
-  red parts $\equiv 2, 14 \pmod{16}$.
+  blue parts $\equiv 2, 14 \pmod{16}$.
 
 ### 5. Theorem 6 (`GEA-MEL_2-color_even1colr.tex:290-308`)
 

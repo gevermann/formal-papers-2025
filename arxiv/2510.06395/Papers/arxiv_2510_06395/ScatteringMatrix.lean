@@ -40,7 +40,7 @@ This module formalizes the scattering-matrix derivation of Section 2 of Lawrie a
    $S_\mu = S_{\mathcal{LL}} + S_{\mathcal{LB}} (I_2 - P S_{\mathcal{BB}})^{-1} P S_{\mathcal{BL}}$
    has the symmetric $2 \times 2$ form $\begin{pmatrix} r_\mu & t_\mu \\ t_\mu & r_\mu
    \end{pmatrix}$ with closed-form transmission coefficient
-   (Eq. (`\ref{eq: Transmission Definition}`)):
+   (Eq. (22)):
    $$t_\mu = \frac{i \sin(k \ell_\mu)}{\cos(\kappa_y \mu \ell - \Phi) - \cos(k \ell_\mu) +
    i \sin(k \ell_\mu)\left(1 - \frac{\lambda}{2ik}\right)}, \quad r_\mu = t_\mu - 1,$$
    and proof of non-reciprocity of the bond transfer matrix $P \ne P^\top$ whenever
@@ -58,12 +58,12 @@ This module formalizes the scattering-matrix derivation of Section 2 of Lawrie a
 ## Source correspondence
 
 - `apssamp.tex`:
-  - Section 2, Eq. (`\ref{eq: Vertex Transmission and Reflection}`) and the unlabelled limit
+  - Section 2, Eq. (9) and the unlabelled limit
     equation (lines 252–264): vertex coefficients $\tau(k;\lambda), \rho(k;\lambda)$ and
     Kirchhoff/Dirichlet limits.
-  - Section 2, Eqs. (`\ref{eq: Scattering 1}`)–(`\ref{eq: Filter Scattering Matrix}`), lines
+  - Section 2, Eqs. (11)–(17), lines
     275–302: block scattering equations and Schur complement $S_\mu$.
-  - Section 2, Eqs. (`\ref{eq:transfer}`)–(`\ref{eq: Transmission Definition}`), lines 325–345:
+  - Section 2, Eqs. (20)–(22), lines 325–345:
     bond phase matrix $P$, $2\times 2$ filter scattering matrix $S_\mu$, closed-form $t_\mu$ and
     $r_\mu = t_\mu - 1$.
 -/
@@ -77,7 +77,7 @@ open Complex Matrix Topology
 /-! ### 1. 4-Valent $\delta$-Vertex Scattering Coefficients -/
 
 /-- Vertex transmission coefficient $\tau(k; \lambda) = \frac{2ik}{4ik - \lambda}$ for a $4$-valent
-$\delta$-type junction (Eq. (`\ref{eq: Vertex Transmission and Reflection}`) with $v = 4$). -/
+$\delta$-type junction (Eq. (9) with $v = 4$). -/
 @[expose] noncomputable def vertexTau (k : ℝ) (lam : ℂ) : ℂ :=
   (2 * I * (k : ℂ)) / (4 * I * (k : ℂ) - lam)
 
@@ -85,7 +85,7 @@ lemma vertexTau_def (k : ℝ) (lam : ℂ) :
     vertexTau k lam = (2 * I * (k : ℂ)) / (4 * I * (k : ℂ) - lam) := rfl
 
 /-- Vertex reflection coefficient $\rho(k; \lambda) = \tau(k; \lambda) - 1$ for a $4$-valent
-$\delta$-type junction (Eq. (`\ref{eq: Vertex Transmission and Reflection}`)). -/
+$\delta$-type junction (Eq. (9)). -/
 @[expose] noncomputable def vertexRho (k : ℝ) (lam : ℂ) : ℂ :=
   vertexTau k lam - 1
 
@@ -114,9 +114,8 @@ theorem vertexTau_zero_lam {k : ℝ} (hk : k ≠ 0) :
   rw [vertexRho_def, htau]
   norm_num
 
-/-- In the Dirichlet limit $|\lambda| \to \infty$ (specifically along real $\lambda \to \pm \infty$
-at fixed $k$), $\tau(k; \lambda) \to 0$ and $\rho(k; \lambda) \to -1$ (Section 2, `apssamp.tex`
-lines 257–263). -/
+/-- In the Dirichlet limit $\lambda \to +\infty$ (along real $\lambda \to +\infty$ at fixed $k$),
+$\tau(k; \lambda) \to 0$ and $\rho(k; \lambda) \to -1$ (Section 2, `apssamp.tex` lines 257–263). -/
 theorem vertexTau_tendsto_dirichlet (k : ℝ) :
     Filter.Tendsto (fun lam : ℝ ↦ vertexTau k (lam : ℂ)) Filter.atTop (𝓝 0) ∧
       Filter.Tendsto (fun lam : ℝ ↦ vertexRho k (lam : ℂ)) Filter.atTop (𝓝 (-1)) := by
@@ -144,7 +143,7 @@ theorem vertexTau_tendsto_dirichlet (k : ℝ) :
   refine ⟨htau, ?_⟩
   simpa [vertexRho_def, zero_sub] using htau.sub tendsto_const_nhds
 
-/-- Derivation of Eq. (`\ref{eq: Vertex Transmission and Reflection}`): on gauge-transformed plane
+/-- Derivation of Eq. (9): on gauge-transformed plane
 waves $\phi_e(z) = e^{i \kappa_y m \ell}(a^{\mathrm{out}}_e e^{ikz} + a^{\mathrm{in}}_e e^{-ikz})$,
 setting $a^{\mathrm{out}}_e = \tau(k;\lambda) \sum_{e'} a^{\mathrm{in}}_{e'} - a^{\mathrm{in}}_e$
 satisfies the $\delta$-type boundary condition `SatisfiesDeltaBC lam 0 φ` at vertex $m$. -/
@@ -250,8 +249,7 @@ lemma vertexCrossBlock_def (tau : ℂ) :
     vertexCrossBlock tau = tau • onesMat2 := rfl
 
 /-- The Aharonov–Bohm bond phase matrix $P$ mapping $\mathbf{a}_{\mathcal{B}}^{\mathrm{out}}$
-to $\mathbf{a}_{\mathcal{B}}^{\mathrm{in}}$ (Eqs. (`\ref{eq: Phase Matrix}`) and
-(`\ref{eq:transfer}`)):
+to $\mathbf{a}_{\mathcal{B}}^{\mathrm{in}}$ (Eqs. (15) and (20)):
 $$P(k, \ell_\mu, \kappa_y, \mu, \ell, \Phi) = e^{ik\ell_\mu} \begin{pmatrix}
 0 & e^{i(\Phi - \kappa_y \mu \ell)} \\
 e^{-i(\Phi - \kappa_y \mu \ell)} & 0
@@ -287,7 +285,7 @@ theorem bondPhaseMat_ne_transpose_of_sin_ne_zero {k ℓ_μ κ_y ℓ Φ : ℝ} {�
   rw [hLHS, hRHS] at him
   exact hsin (by linarith)
 
-/-- The Schur complement lead scattering matrix (Eq. (`\ref{eq: Filter Scattering Matrix}`)):
+/-- The Schur complement lead scattering matrix (Eq. (17)):
 $$S_\mu = S_{\mathcal{LL}} + S_{\mathcal{LB}} (I_2 - P S_{\mathcal{BB}})^{-1} P S_{\mathcal{BL}}.$$
 -/
 @[expose] noncomputable def schurLeadScattering (tau : ℂ) (P : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -302,7 +300,7 @@ lemma schurLeadScattering_def (tau : ℂ) (P : Matrix (Fin 2) (Fin 2) ℂ) :
 
 /-! ### 3. Closed-Form Transmission and Reflection Coefficients -/
 
-/-- Exact denominator of Eq. (`\ref{eq: Transmission Definition}`):
+/-- Exact denominator of Eq. (22):
 $$D_\mu(k, \ell_\mu, \kappa_y, \mu, \ell, \Phi, \lambda) =
 \cos(\kappa_y \mu \ell - \Phi) - \cos(k \ell_\mu) +
 i \sin(k \ell_\mu)\left(1 - \frac{\lambda}{2ik}\right).$$ -/
@@ -315,7 +313,7 @@ lemma filterDenom_def (k ℓ_μ κ_y ℓ Φ : ℝ) (μ : ℕ) (lam : ℂ) :
       ((Real.cos (κ_y * (μ : ℝ) * ℓ - Φ) - Real.cos (k * ℓ_μ) : ℝ) : ℂ) +
         I * ((Real.sin (k * ℓ_μ) : ℝ) : ℂ) * (1 - lam / (2 * I * (k : ℂ))) := rfl
 
-/-- Closed-form lead transmission coefficient $t_\mu$ (Eq. (`\ref{eq: Transmission Definition}`)):
+/-- Closed-form lead transmission coefficient $t_\mu$ (Eq. (22)):
 $$t_\mu = \frac{i \sin(k \ell_\mu)}{\cos(\kappa_y \mu \ell - \Phi) - \cos(k \ell_\mu) +
 i \sin(k \ell_\mu)\left(1 - \frac{\lambda}{2ik}\right)}.$$ -/
 @[expose] noncomputable def filterTrans (k ℓ_μ κ_y ℓ Φ : ℝ) (μ : ℕ) (lam : ℂ) : ℂ :=
@@ -421,8 +419,7 @@ private lemma det_one_sub_bondPhase_mul_diag_eq_denom (k ℓ_μ κ_y ℓ Φ : �
           simp only [ofReal_sub]
           ring
 
-/-- Main scattering theorem (Eqs. (`\ref{eq: Filter Scattering Matrix}`) and
-(`\ref{eq: Transmission Definition}`)): whenever $k \ne 0$, $4ik - \lambda \ne 0$, and
+/-- Main scattering theorem (Eqs. (17) and (22)): whenever $k \ne 0$, $4ik - \lambda \ne 0$, and
 $D_\mu = \cos(\kappa_y\mu\ell - \Phi) - \cos(k\ell_\mu) +
 i\sin(k\ell_\mu)(1 - \frac{\lambda}{2ik}) \ne 0$,
 the Schur complement
@@ -560,8 +557,7 @@ theorem schurLeadScattering_eq_matrix {k ℓ_μ κ_y ℓ Φ : ℝ} {μ : ℕ} {l
     ring
   · rw [sub_zero, ← htrans]
 
-/-- Elimination of bond amplitudes (Eqs. (`\ref{eq: Scattering 1}`)–(`\ref{eq: Filter Scattering
-Matrix}`)):
+/-- Elimination of bond amplitudes (Eqs. (11)–(17)):
 if $a_{\mathcal{L}}^{\mathrm{out}} = S_{\mathcal{LL}} a_{\mathcal{L}}^{\mathrm{in}} +
 S_{\mathcal{LB}} a_{\mathcal{B}}^{\mathrm{in}}$,
 $a_{\mathcal{B}}^{\mathrm{out}} = S_{\mathcal{BL}} a_{\mathcal{L}}^{\mathrm{in}} +

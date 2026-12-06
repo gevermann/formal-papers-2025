@@ -546,13 +546,13 @@ theorem exists_broadcastScheme_of_connected {V : Type*} [Fintype V] {G : SimpleG
         rw [hinf_shift]
         exact S.complete x }⟩⟩
 
-/-- **Definition 1** (`\label{broadcast-time-definition}`, `arXiv:2509.26426`):
+/-- **Definition 1** (Section 1, `main.tex:52-54`, `arXiv:2509.26426`):
 the broadcast time `b(v, G)` of a vertex `v` in a graph `G` is the minimum number of time units
 required to broadcast in `G` with originator `v`. -/
 noncomputable def broadcastTime {V : Type*} (G : SimpleGraph V) (v : V) : ℕ :=
   sInf {t : ℕ | Nonempty (BroadcastScheme G v t)}
 
-/-- **Definition 1** (`\label{broadcast-time-definition}`, `arXiv:2509.26426`):
+/-- **Definition 1** (Section 1, `main.tex:52-54`, `arXiv:2509.26426`):
 the broadcast time `b(G)` of a finite graph `G` is `max_{v ∈ V(G)} b(v, G)`. -/
 noncomputable def graphBroadcastTime {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=
   Finset.univ.sup (broadcastTime G)

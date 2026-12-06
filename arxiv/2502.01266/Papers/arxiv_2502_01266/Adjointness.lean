@@ -21,7 +21,7 @@ This module formalizes under standard Lean axioms Section 5 of Ivan Chajda and H
 $x \odot y := \mathrm{Max}\,L(y, U(x, y'))$) and *sharp implication* (`sharpImp`,
 $x \to y := \mathrm{Min}\,U(x', L(x, y))$), the cone-inclusion conditions (`AdjointCond1`,
 `AdjointCond2`) and their De Morgan equivalence, the adjointness theorem under the ascending chain
-condition (`sharpConj_setStrongLe_iff_setStrongLe_sharpImp`, Theorem 5.1 / `\label{th2}`), the
+condition (`sharpConj_setStrongLe_iff_setStrongLe_sharpImp`, Theorem 5.1), the
 verification of conditions (1) and (2) and adjointness in Boolean posets (`Corollary 5.2`), the
 Modus Ponens derivation (`Remark 5.3`) together with a concrete non-singleton witness on the
 12-element non-lattice Boolean poset `BooleanPoset12`, and joint intended-domain non-vacuity
@@ -35,7 +35,7 @@ certificates.
 - Adjointness conditions (1) and (2) (`main.tex` lines 572–576):
   `AdjointCond1`, `adjointCond1_def`, `adjointCond1_iff`,
   `AdjointCond2`, `adjointCond2_def`, `adjointCond2_iff`, `adjointCond1_iff_adjointCond2`.
-- Theorem 5.1 (`\label{th2}`, lines 580–613):
+- Theorem 5.1 (`main.tex` lines 580–613):
   `sharpConj_setStrongLe_iff_lowerBounds_subset`, `setStrongLe_sharpImp_iff_upperBounds_subset`,
   `setStrongLe_sharpImp_of_sharpConj_setStrongLe`,
   `sharpConj_setStrongLe_of_setStrongLe_sharpImp`,
@@ -57,7 +57,7 @@ certificates.
   - Conditions (1) and (2) (lines 572–576): `AdjointCond1`, `adjointCond1_def`,
     `adjointCond1_iff`, `AdjointCond2`, `adjointCond2_def`, `adjointCond2_iff`,
     `adjointCond1_iff_adjointCond2`.
-  - Theorem 5.1 (`\label{th2}`, lines 580–613):
+  - Theorem 5.1 (lines 580–613):
     `sharpConj_setStrongLe_iff_lowerBounds_subset`, `setStrongLe_sharpImp_iff_upperBounds_subset`,
     `setStrongLe_sharpImp_of_sharpConj_setStrongLe`,
     `sharpConj_setStrongLe_of_setStrongLe_sharpImp`,
@@ -89,7 +89,7 @@ certificates.
   (`booleanPoset12_sharpImp_not_singleton_modusPonens_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 
@@ -102,7 +102,7 @@ section AdjointOperators
 variable {P : Type*} [PartialOrder P] [Compl P]
 
 /-- *Sharp conjunction* `x ⊙ y := \mathrm{Max}\, L(y, U(x, yᶜ))`. -/
-def sharpConj (x y : P) : Set P :=
+@[expose] def sharpConj (x y : P) : Set P :=
   Order.maximalElements (lowerBounds ({y} ∪ upperBounds {x, yᶜ}))
 
 /-- Definitional unfolding of `sharpConj`. -/
@@ -118,7 +118,7 @@ theorem mem_sharpConj_iff {x y m : P} :
   Iff.rfl
 
 /-- *Sharp implication* `x → y := \mathrm{Min}\, U(xᶜ, L(x, y))`. -/
-def sharpImp (x y : P) : Set P :=
+@[expose] def sharpImp (x y : P) : Set P :=
   Order.minimalElements (upperBounds ({xᶜ} ∪ lowerBounds {x, y}))
 
 /-- Definitional unfolding of `sharpImp`. -/
@@ -138,7 +138,7 @@ end AdjointOperators
 section AdjointConditions
 
 /-- Condition (1) of Section 5: `L(U(L(x, y), yᶜ), y) ⊆ L(x)` for all `x, y : P`. -/
-def AdjointCond1 (P : Type*) [PartialOrder P] [Compl P] : Prop :=
+@[expose] def AdjointCond1 (P : Type*) [PartialOrder P] [Compl P] : Prop :=
   ∀ x y : P,
     lowerBounds (upperBounds (lowerBounds {x, y} ∪ {yᶜ}) ∪ {y}) ⊆ lowerBounds {x}
 
@@ -150,7 +150,7 @@ theorem adjointCond1_def (P : Type*) [PartialOrder P] [Compl P] :
   Iff.rfl
 
 /-- Characterization of `AdjointCond1`. -/
-@[simp, grind =]
+@[grind =]
 theorem adjointCond1_iff {Q : Type*} [PartialOrder Q] [Compl Q] :
     AdjointCond1 Q ↔
       ∀ x y : Q,
@@ -158,7 +158,7 @@ theorem adjointCond1_iff {Q : Type*} [PartialOrder Q] [Compl Q] :
   Iff.rfl
 
 /-- Condition (2) of Section 5: `U(L(U(x, y), yᶜ), y) ⊆ U(x)` for all `x, y : P`. -/
-def AdjointCond2 (P : Type*) [PartialOrder P] [Compl P] : Prop :=
+@[expose] def AdjointCond2 (P : Type*) [PartialOrder P] [Compl P] : Prop :=
   ∀ x y : P,
     upperBounds (lowerBounds (upperBounds {x, y} ∪ {yᶜ}) ∪ {y}) ⊆ upperBounds {x}
 
@@ -170,7 +170,7 @@ theorem adjointCond2_def (P : Type*) [PartialOrder P] [Compl P] :
   Iff.rfl
 
 /-- Characterization of `AdjointCond2`. -/
-@[simp, grind =]
+@[grind =]
 theorem adjointCond2_iff {Q : Type*} [PartialOrder Q] [Compl Q] :
     AdjointCond2 Q ↔
       ∀ x y : Q,
@@ -221,7 +221,7 @@ theorem adjointCond1_iff_adjointCond2 : AdjointCond1 P ↔ AdjointCond2 P := by
 
 end AdjointDuality
 
-/-! ### Adjointness theorem (Theorem 5.1 / `\label{th2}`) -/
+/-! ### Adjointness theorem (Theorem 5.1) -/
 
 section AdjointnessTheorem
 
@@ -307,7 +307,7 @@ theorem sharpConj_setStrongLe_of_setStrongLe_sharpImp (h1 : AdjointCond1 P) {a b
     · exact Or.inl hzb
   exact h1 c b (hstep hl)
 
-/-- **Theorem 5.1** (`\label{th2}`, `main.tex` lines 580–613): in an orthoposet satisfying the
+/-- **Theorem 5.1** (`main.tex` lines 580–613): in an orthoposet satisfying the
 ascending chain condition and conditions (1) and (2), sharp conjunction and sharp implication form
 an adjoint pair: `a ⊙ b ≤ {c} ↔ {a} ≤ b → c`. -/
 theorem sharpConj_setStrongLe_iff_setStrongLe_sharpImp (h1 : AdjointCond1 P) (h2 : AdjointCond2 P)
@@ -379,7 +379,7 @@ theorem sharpImp_singleton_modusPonens {P : Type*} [Orthoposet P] [WellFoundedGT
     Order.SetStrongLe (sharpConj w x) {y} :=
   sharpImp_modusPonens_of_le h1 h2 (by rw [hw]; exact Order.setStrongLe_singleton.mpr le_rfl)
 
-/-- Non-singleton Modus Ponens counterexample on `BooleanPoset12`: on the repaired 12-element
+/-- Non-singleton Modus Ponens counterexample on `BooleanPoset12`: on the 12-element
 non-lattice Boolean poset `BooleanPoset12` (which satisfies `WellFoundedGT`, `AdjointCond1`, and
 `AdjointCond2`), `sharpImp .aCompl .c = {.dCompl, .bCompl}` has two minimal elements, and neither
 `w = .dCompl` nor `w = .bCompl` satisfies `Order.SetStrongLe (sharpConj w .aCompl) {.c}`. -/

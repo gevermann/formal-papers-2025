@@ -10,10 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.SimpleGraph.UnitGraph
 public import PaperLib.InformationTheory.Coding.GraphIncidence
 public import PaperLib.InformationTheory.Coding.SpherePacking
-public import Papers.arxiv_2503_03421.Structure
 
+import Papers.arxiv_2503_03421.Structure
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -67,7 +68,7 @@ Over $\mathbb{Z}_n$"* (`arXiv:2503.03421v1`):
   `hammingMinDist_dualBinaryCode_unitGraph_zmod_three`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_03421
 

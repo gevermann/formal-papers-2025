@@ -29,7 +29,7 @@ solution, and integrated routing/window Benders decomposition (`arXiv:2508.01032
 4. Concrete `Q = 4` non-vacuity witness on `Fin 2`. All results use standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Matrix
@@ -41,7 +41,7 @@ namespace Papers.arxiv_2508_01032
 section SAACostAndLP
 
 /-- Empirical average earliness over `Q` arrival-time samples `τ`. -/
-noncomputable def saaEarliness {Q : ℕ} (τ : Fin Q → ℝ) (l : ℝ) : ℝ :=
+@[expose] noncomputable def saaEarliness {Q : ℕ} (τ : Fin Q → ℝ) (l : ℝ) : ℝ :=
   (1 / (Q : ℝ)) * ∑ q : Fin Q, earliness (τ q) l
 /-- Definitional unfolding of `saaEarliness`. -/
 lemma saaEarliness_def {Q : ℕ} (τ : Fin Q → ℝ) (l : ℝ) :
@@ -51,7 +51,7 @@ theorem saaEarliness_nonneg {Q : ℕ} (τ : Fin Q → ℝ) (l : ℝ) : 0 ≤ saa
   mul_nonneg (one_div_nonneg.mpr (Nat.cast_nonneg Q)) (sum_nonneg fun _ _ ↦ earliness_nonneg _ _)
 
 /-- Empirical average tardiness over `Q` arrival-time samples `τ`. -/
-noncomputable def saaTardiness {Q : ℕ} (τ : Fin Q → ℝ) (u : ℝ) : ℝ :=
+@[expose] noncomputable def saaTardiness {Q : ℕ} (τ : Fin Q → ℝ) (u : ℝ) : ℝ :=
   (1 / (Q : ℝ)) * ∑ q : Fin Q, tardiness (τ q) u
 /-- Definitional unfolding of `saaTardiness`. -/
 lemma saaTardiness_def {Q : ℕ} (τ : Fin Q → ℝ) (u : ℝ) :
@@ -61,7 +61,8 @@ theorem saaTardiness_nonneg {Q : ℕ} (τ : Fin Q → ℝ) (u : ℝ) : 0 ≤ saa
   mul_nonneg (one_div_nonneg.mpr (Nat.cast_nonneg Q)) (sum_nonneg fun _ _ ↦ tardiness_nonneg _ _)
 
 /-- Sample average approximation (SAA) service time window cost for a customer. -/
-noncomputable def saaWindowCost {Q : ℕ} (τ : Fin Q → ℝ) (w : TimeWindowWeights) (l u : ℝ) : ℝ :=
+@[expose] noncomputable def saaWindowCost {Q : ℕ} (τ : Fin Q → ℝ) (w : TimeWindowWeights)
+    (l u : ℝ) : ℝ :=
   windowCost w.aW w.aL w.aU (saaEarliness τ) (saaTardiness τ) l u
 /-- Definitional unfolding of `saaWindowCost`. -/
 lemma saaWindowCost_def {Q : ℕ} (τ : Fin Q → ℝ) (w : TimeWindowWeights) (l u : ℝ) :
@@ -74,7 +75,7 @@ theorem saaWindowCost_nonneg {Q : ℕ} {τ : Fin Q → ℝ} {w : TimeWindowWeigh
     (mul_nonneg w.aU_nonneg (saaTardiness_nonneg τ u))
 
 /-- Primal feasibility of `(l, u, v₁, v₂)` for the linearized SAA LP. -/
-def IsSAAPrimalFeasible {Q : ℕ} (τ : Fin Q → ℝ) (l u : ℝ) (v₁ v₂ : Fin Q → ℝ) : Prop :=
+@[expose] def IsSAAPrimalFeasible {Q : ℕ} (τ : Fin Q → ℝ) (l u : ℝ) (v₁ v₂ : Fin Q → ℝ) : Prop :=
   IsWindowFeasible l u ∧ (∀ q, 0 ≤ v₁ q) ∧ (∀ q, 0 ≤ v₂ q) ∧
     (∀ q, l - τ q ≤ v₁ q) ∧ (∀ q, τ q - u ≤ v₂ q)
 /-- Definitional unfolding of `IsSAAPrimalFeasible`. -/
@@ -87,7 +88,8 @@ lemma isSAAPrimalFeasible_def {Q : ℕ} (τ : Fin Q → ℝ) (l u : ℝ) (v₁ v
       (∀ q, 0 ≤ v₁ q) ∧ (∀ q, 0 ≤ v₂ q) ∧ (∀ q, l - τ q ≤ v₁ q) ∧ (∀ q, τ q - u ≤ v₂ q) := .rfl
 
 /-- Objective function of the linearized SAA LP. -/
-noncomputable def saaPrimalObj {Q : ℕ} (w : TimeWindowWeights) (l u : ℝ) (v₁ v₂ : Fin Q → ℝ) : ℝ :=
+@[expose] noncomputable def saaPrimalObj {Q : ℕ} (w : TimeWindowWeights) (l u : ℝ)
+    (v₁ v₂ : Fin Q → ℝ) : ℝ :=
   w.aW * (u - l) + (w.aL / (Q : ℝ)) * ∑ q : Fin Q, v₁ q + (w.aU / (Q : ℝ)) * ∑ q : Fin Q, v₂ q
 /-- Definitional unfolding of `saaPrimalObj`. -/
 lemma saaPrimalObj_def {Q : ℕ} (w : TimeWindowWeights) (l u : ℝ) (v₁ v₂ : Fin Q → ℝ) :
@@ -102,7 +104,7 @@ theorem saaPrimalObj_nonneg {Q : ℕ} {τ : Fin Q → ℝ} {w : TimeWindowWeight
     (mul_nonneg (div_nonneg w.aU_nonneg (Nat.cast_nonneg Q)) (sum_nonneg fun q _ ↦ hf.2.2.1 q))
 
 /-- Primal optimality of `(l, u, v₁, v₂)` for the linearized SAA LP. -/
-def IsSAAPrimalOptimal {Q : ℕ} (τ : Fin Q → ℝ) (w : TimeWindowWeights) (l u : ℝ)
+@[expose] def IsSAAPrimalOptimal {Q : ℕ} (τ : Fin Q → ℝ) (w : TimeWindowWeights) (l u : ℝ)
     (v₁ v₂ : Fin Q → ℝ) : Prop :=
   IsSAAPrimalFeasible τ l u v₁ v₂ ∧
     ∀ l' u' v₁' v₂', IsSAAPrimalFeasible τ l' u' v₁' v₂' →
@@ -173,7 +175,7 @@ abbrev SAAPrimalVar (Q : ℕ) : Type := Fin 2 ⊕ (Fin Q ⊕ Fin Q)
 abbrev SAAConstraintIdx (Q : ℕ) : Type := (Fin Q ⊕ Fin Q) ⊕ Unit
 
 /-- Constraint matrix for the inequality-form SAA LP `A *ᵥ x ≥ b, x ≥ 0`. -/
-noncomputable def saaLP_A (Q : ℕ) : Matrix (SAAConstraintIdx Q) (SAAPrimalVar Q) ℝ :=
+@[expose] noncomputable def saaLPA (Q : ℕ) : Matrix (SAAConstraintIdx Q) (SAAPrimalVar Q) ℝ :=
   Matrix.of fun r j ↦ match r, j with
     | .inl (.inl _), .inl i => if i = 0 then -1 else 0
     | .inl (.inl q), .inr (.inl q') => if q = q' then 1 else 0
@@ -183,20 +185,20 @@ noncomputable def saaLP_A (Q : ℕ) : Matrix (SAAConstraintIdx Q) (SAAPrimalVar 
     | _, _ => 0
 
 /-- Right-hand side vector for the inequality-form SAA LP. -/
-noncomputable def saaLP_b {Q : ℕ} (τ : Fin Q → ℝ) : SAAConstraintIdx Q → ℝ
+@[expose] noncomputable def saaLPb {Q : ℕ} (τ : Fin Q → ℝ) : SAAConstraintIdx Q → ℝ
   | .inl (.inl q) => -τ q | .inl (.inr q) => τ q | .inr () => 0
 
 /-- Objective cost vector for the inequality-form SAA LP. -/
-noncomputable def saaLP_c (Q : ℕ) (w : TimeWindowWeights) : SAAPrimalVar Q → ℝ
+@[expose] noncomputable def saaLPc (Q : ℕ) (w : TimeWindowWeights) : SAAPrimalVar Q → ℝ
   | .inl i => if i = 0 then -w.aW else w.aW
   | .inr (.inl _) => w.aL / (Q : ℝ) | .inr (.inr _) => w.aU / (Q : ℝ)
 
 /-- Pack `(l, u, v₁, v₂)` into a vector over `SAAPrimalVar Q`. -/
-def packSAAPrimal {Q : ℕ} (l u : ℝ) (v₁ v₂ : Fin Q → ℝ) : SAAPrimalVar Q → ℝ
+@[expose] def packSAAPrimal {Q : ℕ} (l u : ℝ) (v₁ v₂ : Fin Q → ℝ) : SAAPrimalVar Q → ℝ
   | .inl i => if i = 0 then l else u | .inr (.inl q) => v₁ q | .inr (.inr q) => v₂ q
 
 /-- Pack `(ρ₁, ρ₂, μ)` into a dual vector over `SAAConstraintIdx Q`. -/
-def packSAADual {Q : ℕ} (ρ₁ ρ₂ : Fin Q → ℝ) (μ : ℝ) : SAAConstraintIdx Q → ℝ
+@[expose] def packSAADual {Q : ℕ} (ρ₁ ρ₂ : Fin Q → ℝ) (μ : ℝ) : SAAConstraintIdx Q → ℝ
   | .inl (.inl q) => ρ₁ q | .inl (.inr q) => ρ₂ q | .inr () => μ
 
 private lemma fin2_one_ne_zero : (1 : Fin 2) ≠ 0 := by decide
@@ -209,52 +211,52 @@ lemma eq_packSAAPrimal {Q : ℕ} (x : SAAPrimalVar Q → ℝ) :
   · rfl
   · rfl
 
-/-- Explicit evaluation of `saaLP_A Q *ᵥ packSAAPrimal l u v₁ v₂`. -/
+/-- Explicit evaluation of `saaLPA Q *ᵥ packSAAPrimal l u v₁ v₂`. -/
 lemma saaLP_mulVec {Q : ℕ} (l u : ℝ) (v₁ v₂ : Fin Q → ℝ) :
-    (∀ q, (saaLP_A Q *ᵥ packSAAPrimal l u v₁ v₂) (.inl (.inl q)) = v₁ q - l) ∧
-    (∀ q, (saaLP_A Q *ᵥ packSAAPrimal l u v₁ v₂) (.inl (.inr q)) = u + v₂ q) ∧
-    (saaLP_A Q *ᵥ packSAAPrimal l u v₁ v₂) (.inr ()) = u - l := by
+    (∀ q, (saaLPA Q *ᵥ packSAAPrimal l u v₁ v₂) (.inl (.inl q)) = v₁ q - l) ∧
+    (∀ q, (saaLPA Q *ᵥ packSAAPrimal l u v₁ v₂) (.inl (.inr q)) = u + v₂ q) ∧
+    (saaLPA Q *ᵥ packSAAPrimal l u v₁ v₂) (.inr ()) = u - l := by
   classical
   refine ⟨fun q ↦ ?_, fun q ↦ ?_, ?_⟩ <;>
-    simp [saaLP_A, packSAAPrimal, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
+    simp [saaLPA, packSAAPrimal, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
       Fin.sum_univ_two, ite_mul, sub_eq_add_neg, add_comm]
 
-/-- Explicit evaluation of `(saaLP_A Q)ᵀ *ᵥ packSAADual ρ₁ ρ₂ μ`. -/
+/-- Explicit evaluation of `(saaLPA Q)ᵀ *ᵥ packSAADual ρ₁ ρ₂ μ`. -/
 lemma saaLP_transpose_mulVec {Q : ℕ} (ρ₁ ρ₂ : Fin Q → ℝ) (μ : ℝ) :
-    ((saaLP_A Q)ᵀ *ᵥ packSAADual ρ₁ ρ₂ μ) (.inl 0) = -(∑ q : Fin Q, ρ₁ q) - μ ∧
-    ((saaLP_A Q)ᵀ *ᵥ packSAADual ρ₁ ρ₂ μ) (.inl 1) = (∑ q : Fin Q, ρ₂ q) + μ ∧
-    (∀ q, ((saaLP_A Q)ᵀ *ᵥ packSAADual ρ₁ ρ₂ μ) (.inr (.inl q)) = ρ₁ q) ∧
-    (∀ q, ((saaLP_A Q)ᵀ *ᵥ packSAADual ρ₁ ρ₂ μ) (.inr (.inr q)) = ρ₂ q) := by
+    ((saaLPA Q)ᵀ *ᵥ packSAADual ρ₁ ρ₂ μ) (.inl 0) = -(∑ q : Fin Q, ρ₁ q) - μ ∧
+    ((saaLPA Q)ᵀ *ᵥ packSAADual ρ₁ ρ₂ μ) (.inl 1) = (∑ q : Fin Q, ρ₂ q) + μ ∧
+    (∀ q, ((saaLPA Q)ᵀ *ᵥ packSAADual ρ₁ ρ₂ μ) (.inr (.inl q)) = ρ₁ q) ∧
+    (∀ q, ((saaLPA Q)ᵀ *ᵥ packSAADual ρ₁ ρ₂ μ) (.inr (.inr q)) = ρ₂ q) := by
   classical
   refine ⟨?_, ?_, fun q ↦ ?_, fun q ↦ ?_⟩ <;>
-    simp [saaLP_A, packSAADual, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
+    simp [saaLPA, packSAADual, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
       sum_neg_distrib, ite_mul, sub_eq_add_neg]
 
 /-- The packed primal objective equals `saaPrimalObj`. -/
 lemma saaLP_c_dotProduct {Q : ℕ} (w : TimeWindowWeights) (l u : ℝ) (v₁ v₂ : Fin Q → ℝ) :
-    saaLP_c Q w ⬝ᵥ packSAAPrimal l u v₁ v₂ = saaPrimalObj w l u v₁ v₂ := by
-  simp only [dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two, saaLP_c, packSAAPrimal,
+    saaLPc Q w ⬝ᵥ packSAAPrimal l u v₁ v₂ = saaPrimalObj w l u v₁ v₂ := by
+  simp only [dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two, saaLPc, packSAAPrimal,
     saaPrimalObj_def, ↓reduceIte, fin2_one_ne_zero, ← mul_sum]; ring
 
 /-- Equivalence between `LinearProgramming.IsIneqPrimalFeasible` and `IsSAAPrimalFeasible`. -/
 theorem isIneqPrimalFeasible_packSAAPrimal_iff {Q : ℕ} {τ : Fin Q → ℝ}
     {l u : ℝ} {v₁ v₂ : Fin Q → ℝ} :
-    LinearProgramming.IsIneqPrimalFeasible (saaLP_A Q) (saaLP_b τ) (packSAAPrimal l u v₁ v₂) ↔
+    LinearProgramming.IsIneqPrimalFeasible (saaLPA Q) (saaLPb τ) (packSAAPrimal l u v₁ v₂) ↔
       IsSAAPrimalFeasible τ l u v₁ v₂ := by
   obtain ⟨h1, h2, h3⟩ := saaLP_mulVec l u v₁ v₂
   rw [LinearProgramming.isIneqPrimalFeasible_iff, isSAAPrimalFeasible_iff, isWindowFeasible_iff]
   refine ⟨fun ⟨hb, hx0⟩ ↦ ⟨⟨by simpa [packSAAPrimal] using hx0 (.inl 0),
-      by have := hb (.inr ()); rw [h3] at this; simp only [saaLP_b] at this; linarith⟩,
+      by have := hb (.inr ()); rw [h3] at this; simp only [saaLPb] at this; linarith⟩,
       fun q ↦ hx0 (.inr (.inl q)), fun q ↦ hx0 (.inr (.inr q)),
       fun q ↦ by
-        have := hb (.inl (.inl q)); rw [h1 q] at this; simp only [saaLP_b] at this; linarith,
+        have := hb (.inl (.inl q)); rw [h1 q] at this; simp only [saaLPb] at this; linarith,
       fun q ↦ by
-        have := hb (.inl (.inr q)); rw [h2 q] at this; simp only [saaLP_b] at this; linarith⟩,
+        have := hb (.inl (.inr q)); rw [h2 q] at this; simp only [saaLPb] at this; linarith⟩,
     fun ⟨⟨hl0, hlu⟩, hv₁, hv₂, hc₁, hc₂⟩ ↦ ⟨?_, ?_⟩⟩
   · rintro ((q | q) | ⟨⟩)
-    · rw [h1 q]; simp only [saaLP_b]; linarith [hc₁ q]
-    · rw [h2 q]; simp only [saaLP_b]; linarith [hc₂ q]
-    · rw [h3]; simp only [saaLP_b]; linarith
+    · rw [h1 q]; simp only [saaLPb]; linarith [hc₁ q]
+    · rw [h2 q]; simp only [saaLPb]; linarith [hc₂ q]
+    · rw [h3]; simp only [saaLPb]; linarith
   · rintro (i | (q | q))
     · fin_cases i; exacts [by simpa [packSAAPrimal] using hl0,
         by simpa [packSAAPrimal] using hl0.trans hlu]
@@ -264,7 +266,7 @@ theorem isIneqPrimalFeasible_packSAAPrimal_iff {Q : ℕ} {τ : Fin Q → ℝ}
 /-- Equivalence between `LinearProgramming.IsIneqPrimalOptimal` and `IsSAAPrimalOptimal`. -/
 theorem isIneqPrimalOptimal_packSAAPrimal_iff {Q : ℕ} {τ : Fin Q → ℝ} {w : TimeWindowWeights}
     {l u : ℝ} {v₁ v₂ : Fin Q → ℝ} :
-    LinearProgramming.IsIneqPrimalOptimal (saaLP_A Q) (saaLP_b τ) (saaLP_c Q w)
+    LinearProgramming.IsIneqPrimalOptimal (saaLPA Q) (saaLPb τ) (saaLPc Q w)
         (packSAAPrimal l u v₁ v₂) ↔ IsSAAPrimalOptimal τ w l u v₁ v₂ := by
   rw [LinearProgramming.isIneqPrimalOptimal_iff, isSAAPrimalOptimal_iff,
     isIneqPrimalFeasible_packSAAPrimal_iff]
@@ -281,7 +283,7 @@ end SAACostAndLP
 section DualAndProp3
 
 /-- Dual feasibility for the SAA LP dual. -/
-def IsSAADualFeasible (Q : ℕ) (w : TimeWindowWeights) (ρ₁ ρ₂ : Fin Q → ℝ) : Prop :=
+@[expose] def IsSAADualFeasible (Q : ℕ) (w : TimeWindowWeights) (ρ₁ ρ₂ : Fin Q → ℝ) : Prop :=
   w.aW ≤ (∑ q : Fin Q, ρ₁ q) ∧ (∑ q : Fin Q, ρ₂ q) ≤ w.aW ∧
     (∀ q, 0 ≤ ρ₁ q ∧ ρ₁ q ≤ w.aL / (Q : ℝ)) ∧ (∀ q, 0 ≤ ρ₂ q ∧ ρ₂ q ≤ w.aU / (Q : ℝ))
 /-- Definitional unfolding of `IsSAADualFeasible`. -/
@@ -296,14 +298,15 @@ lemma isSAADualFeasible_def (Q : ℕ) (w : TimeWindowWeights) (ρ₁ ρ₂ : Fin
       (∀ q, 0 ≤ ρ₂ q ∧ ρ₂ q ≤ w.aU / (Q : ℝ)) := .rfl
 
 /-- Objective function of the SAA dual LP. -/
-noncomputable def saaDualObj {Q : ℕ} (τ ρ₁ ρ₂ : Fin Q → ℝ) : ℝ :=
+@[expose] noncomputable def saaDualObj {Q : ℕ} (τ ρ₁ ρ₂ : Fin Q → ℝ) : ℝ :=
   ∑ q : Fin Q, τ q * (ρ₂ q - ρ₁ q)
 /-- Definitional unfolding of `saaDualObj`. -/
 lemma saaDualObj_def {Q : ℕ} (τ ρ₁ ρ₂ : Fin Q → ℝ) :
     saaDualObj τ ρ₁ ρ₂ = ∑ q : Fin Q, τ q * (ρ₂ q - ρ₁ q) := rfl
 
 /-- Dual optimality of `(ρ₁, ρ₂)` for the SAA dual LP. -/
-def IsSAADualOptimal {Q : ℕ} (τ : Fin Q → ℝ) (w : TimeWindowWeights) (ρ₁ ρ₂ : Fin Q → ℝ) : Prop :=
+@[expose] def IsSAADualOptimal {Q : ℕ} (τ : Fin Q → ℝ) (w : TimeWindowWeights) (ρ₁ ρ₂ : Fin Q → ℝ) :
+    Prop :=
   IsSAADualFeasible Q w ρ₁ ρ₂ ∧
     ∀ ρ₁' ρ₂', IsSAADualFeasible Q w ρ₁' ρ₂' → saaDualObj τ ρ₁' ρ₂' ≤ saaDualObj τ ρ₁ ρ₂
 /-- Definitional unfolding of `IsSAADualOptimal`. -/
@@ -319,33 +322,33 @@ lemma isSAADualOptimal_def {Q : ℕ} (τ : Fin Q → ℝ) (w : TimeWindowWeights
 
 /-- The packed dual objective equals `saaDualObj` for any multiplier `μ` on `l ≤ u`. -/
 lemma saaLP_b_dotProduct {Q : ℕ} (τ ρ₁ ρ₂ : Fin Q → ℝ) (μ : ℝ) :
-    saaLP_b τ ⬝ᵥ packSAADual ρ₁ ρ₂ μ = saaDualObj τ ρ₁ ρ₂ := by
-  simp only [dotProduct, Fintype.sum_sum_type, Fintype.sum_unique, saaLP_b, packSAADual,
+    saaLPb τ ⬝ᵥ packSAADual ρ₁ ρ₂ μ = saaDualObj τ ρ₁ ρ₂ := by
+  simp only [dotProduct, Fintype.sum_sum_type, Fintype.sum_unique, saaLPb, packSAADual,
     saaDualObj_def, zero_mul, add_zero, neg_mul, mul_sub, sum_sub_distrib, sum_neg_distrib]; ring
 
 /-- Equivalence between `LinearProgramming.IsIneqDualFeasible` with `μ = 0` and
 `IsSAADualFeasible`. -/
 theorem isIneqDualFeasible_packSAADual_zero_iff {Q : ℕ} {w : TimeWindowWeights}
     {ρ₁ ρ₂ : Fin Q → ℝ} :
-    LinearProgramming.IsIneqDualFeasible (saaLP_A Q) (saaLP_c Q w) (packSAADual ρ₁ ρ₂ 0) ↔
+    LinearProgramming.IsIneqDualFeasible (saaLPA Q) (saaLPc Q w) (packSAADual ρ₁ ρ₂ 0) ↔
       IsSAADualFeasible Q w ρ₁ ρ₂ := by
   obtain ⟨h0, h1, h2, h3⟩ := saaLP_transpose_mulVec ρ₁ ρ₂ 0
   rw [LinearProgramming.isIneqDualFeasible_iff, isSAADualFeasible_iff]
   refine ⟨fun ⟨hc, hy0⟩ ↦ ⟨
-      by have := hc (.inl 0); rw [h0] at this; simp [saaLP_c] at this; linarith,
-      by have := hc (.inl 1); rw [h1] at this; simp [saaLP_c] at this; linarith,
+      by have := hc (.inl 0); rw [h0] at this; simp [saaLPc] at this; linarith,
+      by have := hc (.inl 1); rw [h1] at this; simp [saaLPc] at this; linarith,
       fun q ↦ ⟨hy0 (.inl (.inl q)), by have hq := hc (.inr (.inl q)); rwa [h2 q] at hq⟩,
       fun q ↦ ⟨hy0 (.inl (.inr q)), by have hq := hc (.inr (.inr q)); rwa [h3 q] at hq⟩⟩,
     fun ⟨hs1, hs2, hr1, hr2⟩ ↦ ⟨?_, fun i ↦ ?_⟩⟩
   · rw [Sum.forall, Sum.forall, Fin.forall_fin_two]
-    exact ⟨⟨by rw [h0]; simp [saaLP_c]; linarith, by rw [h1]; simp [saaLP_c]; linarith⟩,
+    exact ⟨⟨by rw [h0]; simp [saaLPc]; linarith, by rw [h1]; simp [saaLPc]; linarith⟩,
       ⟨fun q ↦ by rw [h2 q]; exact (hr1 q).2, fun q ↦ by rw [h3 q]; exact (hr2 q).2⟩⟩
   · rcases i with ((q | q) | ⟨⟩); exacts [(hr1 q).1, (hr2 q).1, le_rfl]
 
 /-- `IsIneqDualOptimal` at `packSAADual ρ₁ ρ₂ 0` implies `IsSAADualOptimal`. -/
 theorem isSAADualOptimal_of_isIneqDualOptimal {Q : ℕ} {τ : Fin Q → ℝ} {w : TimeWindowWeights}
     {ρ₁ ρ₂ : Fin Q → ℝ}
-    (hopt : LinearProgramming.IsIneqDualOptimal (saaLP_A Q) (saaLP_b τ) (saaLP_c Q w)
+    (hopt : LinearProgramming.IsIneqDualOptimal (saaLPA Q) (saaLPb τ) (saaLPc Q w)
       (packSAADual ρ₁ ρ₂ 0)) : IsSAADualOptimal τ w ρ₁ ρ₂ :=
   ⟨isIneqDualFeasible_packSAADual_zero_iff.mp hopt.isIneqDualFeasible, fun _ _ hf' ↦ by
     simpa [saaLP_b_dotProduct] using
@@ -363,10 +366,10 @@ theorem saaDual_le_saaPrimal {Q : ℕ} {τ : Fin Q → ℝ} {w : TimeWindowWeigh
 /-- Unconditional existence of an optimal SAA primal solution via LP strong duality. -/
 theorem exists_isSAAPrimalOptimal {Q : ℕ} (τ : Fin Q → ℝ) (w : TimeWindowWeights) :
     ∃ l u v₁ v₂, IsSAAPrimalOptimal τ w l u v₁ v₂ := by
-  have hfeas : ∃ x, LinearProgramming.IsIneqPrimalFeasible (saaLP_A Q) (saaLP_b τ) x :=
+  have hfeas : ∃ x, LinearProgramming.IsIneqPrimalFeasible (saaLPA Q) (saaLPb τ) x :=
     ⟨_, isIneqPrimalFeasible_packSAAPrimal_iff.mpr (isSAAPrimalFeasible_hinge τ ⟨le_rfl, le_rfl⟩)⟩
-  have hbdd : BddBelow ((saaLP_c Q w ⬝ᵥ ·) ''
-      {x | LinearProgramming.IsIneqPrimalFeasible (saaLP_A Q) (saaLP_b τ) x}) := by
+  have hbdd : BddBelow ((saaLPc Q w ⬝ᵥ ·) ''
+      {x | LinearProgramming.IsIneqPrimalFeasible (saaLPA Q) (saaLPb τ) x}) := by
     refine ⟨0, ?_⟩; rintro _ ⟨x, hx, rfl⟩
     rw [eq_packSAAPrimal x] at hx ⊢; dsimp only; rw [saaLP_c_dotProduct]
     exact saaPrimalObj_nonneg (isIneqPrimalFeasible_packSAAPrimal_iff.mp hx)
@@ -417,8 +420,8 @@ private lemma unique_interval_nat {a b Q : ℕ} {c w : ℝ} (hQ : 0 < Q) (hc : 0
   omega
 
 /-- Lower critical sample index `P₁` (0-indexed in `Fin Q`). -/
-noncomputable def critIdx1 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1) :
-    Fin Q :=
+@[expose] noncomputable def critIdx1 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q)
+    (hw : w.ratioSum ≤ 1) : Fin Q :=
   ⟨Nat.ceil ((Q : ℝ) * (w.aW / w.aL)) - 1, by
     have hpos : 0 < Nat.ceil ((Q : ℝ) * (w.aW / w.aL)) :=
       Nat.ceil_pos.mpr (mul_pos (Nat.cast_pos.mpr hQ) (div_pos w.aW_pos w.aL_pos))
@@ -427,8 +430,8 @@ noncomputable def critIdx1 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : 
     omega⟩
 
 /-- Upper critical sample index `P₂` (0-indexed in `Fin Q`). -/
-noncomputable def critIdx2 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1) :
-    Fin Q :=
+@[expose] noncomputable def critIdx2 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q)
+    (hw : w.ratioSum ≤ 1) : Fin Q :=
   ⟨Q - Nat.ceil ((Q : ℝ) * (w.aW / w.aU)), by
     have hpos : 0 < Nat.ceil ((Q : ℝ) * (w.aW / w.aU)) :=
       Nat.ceil_pos.mpr (mul_pos (Nat.cast_pos.mpr hQ) (div_pos w.aW_pos w.aU_pos))
@@ -501,21 +504,21 @@ theorem critIdx1_le_critIdx2 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q)
   have := (critIdx2 Q w hQ hw).isLt; exact Fin.le_def.mpr (by omega)
 
 /-- Closed-form optimal lower bound `τ(P₁)` for sorted arrival times. -/
-noncomputable def saaOptLower (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
-    (τ : Fin Q → ℝ) : ℝ := τ (critIdx1 Q w hQ hw)
+@[expose] noncomputable def saaOptLower (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q)
+    (hw : w.ratioSum ≤ 1) (τ : Fin Q → ℝ) : ℝ := τ (critIdx1 Q w hQ hw)
 /-- Definitional unfolding of `saaOptLower`. -/
 lemma saaOptLower_def (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
     (τ : Fin Q → ℝ) : saaOptLower Q w hQ hw τ = τ (critIdx1 Q w hQ hw) := rfl
 /-- Closed-form optimal upper bound `τ(P₂)` for sorted arrival times. -/
-noncomputable def saaOptUpper (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
-    (τ : Fin Q → ℝ) : ℝ := τ (critIdx2 Q w hQ hw)
+@[expose] noncomputable def saaOptUpper (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q)
+    (hw : w.ratioSum ≤ 1) (τ : Fin Q → ℝ) : ℝ := τ (critIdx2 Q w hQ hw)
 /-- Definitional unfolding of `saaOptUpper`. -/
 lemma saaOptUpper_def (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
     (τ : Fin Q → ℝ) : saaOptUpper Q w hQ hw τ = τ (critIdx2 Q w hQ hw) := rfl
 
 /-- Closed-form optimal early-violation slack `v₁` for sorted arrival times. -/
-noncomputable def saaOptV1 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
-    (τ : Fin Q → ℝ) (q : Fin Q) : ℝ :=
+@[expose] noncomputable def saaOptV1 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q)
+    (hw : w.ratioSum ≤ 1) (τ : Fin Q → ℝ) (q : Fin Q) : ℝ :=
   if q < critIdx1 Q w hQ hw then τ (critIdx1 Q w hQ hw) - τ q else 0
 /-- Definitional unfolding of `saaOptV1`. -/
 lemma saaOptV1_def (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
@@ -524,8 +527,8 @@ lemma saaOptV1_def (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioS
       if q < critIdx1 Q w hQ hw then τ (critIdx1 Q w hQ hw) - τ q else 0 := rfl
 
 /-- Closed-form optimal late-violation slack `v₂` for sorted arrival times. -/
-noncomputable def saaOptV2 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
-    (τ : Fin Q → ℝ) (q : Fin Q) : ℝ :=
+@[expose] noncomputable def saaOptV2 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q)
+    (hw : w.ratioSum ≤ 1) (τ : Fin Q → ℝ) (q : Fin Q) : ℝ :=
   if critIdx2 Q w hQ hw < q then τ q - τ (critIdx2 Q w hQ hw) else 0
 /-- Definitional unfolding of `saaOptV2`. -/
 lemma saaOptV2_def (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
@@ -534,8 +537,8 @@ lemma saaOptV2_def (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioS
       if critIdx2 Q w hQ hw < q then τ q - τ (critIdx2 Q w hQ hw) else 0 := rfl
 
 /-- Closed-form optimal dual multiplier `ρ₁` for sorted arrival times. -/
-noncomputable def saaOptRho1 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
-    (q : Fin Q) : ℝ :=
+@[expose] noncomputable def saaOptRho1 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q)
+    (hw : w.ratioSum ≤ 1) (q : Fin Q) : ℝ :=
   if q < critIdx1 Q w hQ hw then w.aL / (Q : ℝ)
   else if q = critIdx1 Q w hQ hw then w.aW - ((critIdx1 Q w hQ hw).val : ℝ) * (w.aL / (Q : ℝ))
   else 0
@@ -548,8 +551,8 @@ lemma saaOptRho1_def (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.rati
       else 0 := rfl
 
 /-- Closed-form optimal dual multiplier `ρ₂` for sorted arrival times. -/
-noncomputable def saaOptRho2 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
-    (q : Fin Q) : ℝ :=
+@[expose] noncomputable def saaOptRho2 (Q : ℕ) (w : TimeWindowWeights) (hQ : 0 < Q)
+    (hw : w.ratioSum ≤ 1) (q : Fin Q) : ℝ :=
   if critIdx2 Q w hQ hw < q then w.aU / (Q : ℝ)
   else if q = critIdx2 Q w hQ hw then
     w.aW - ((Q - 1 - (critIdx2 Q w hQ hw).val : ℕ) : ℝ) * (w.aU / (Q : ℝ))
@@ -633,8 +636,8 @@ private lemma saaOpt_cs {Q : ℕ} (hQ : 0 < Q) {w : TimeWindowWeights} (hw : w.r
     let x := packSAAPrimal (saaOptLower Q w hQ hw τ) (saaOptUpper Q w hQ hw τ)
       (saaOptV1 Q w hQ hw τ) (saaOptV2 Q w hQ hw τ)
     let y := packSAADual (saaOptRho1 Q w hQ hw) (saaOptRho2 Q w hQ hw) 0
-    (∀ j, LinearProgramming.dualSlack (saaLP_A Q) (saaLP_c Q w) y j * x j = 0) ∧
-    (∀ i, ((saaLP_A Q *ᵥ x) i - saaLP_b τ i) * y i = 0) := by
+    (∀ j, LinearProgramming.dualSlack (saaLPA Q) (saaLPc Q w) y j * x j = 0) ∧
+    (∀ i, ((saaLPA Q *ᵥ x) i - saaLPb τ i) * y i = 0) := by
   intro x y
   obtain ⟨ht0, ht1, ht2, ht3⟩ := saaLP_transpose_mulVec (saaOptRho1 Q w hQ hw)
     (saaOptRho2 Q w hQ hw) 0
@@ -642,8 +645,8 @@ private lemma saaOpt_cs {Q : ℕ} (hQ : 0 < Q) {w : TimeWindowWeights} (hw : w.r
     (saaOptV1 Q w hQ hw τ) (saaOptV2 Q w hQ hw τ)
   refine ⟨?_, ?_⟩
   · rw [Sum.forall, Fin.forall_fin_two, Sum.forall]; refine ⟨⟨?_, ?_⟩, fun q ↦ ?_, fun q ↦ ?_⟩
-    · rw [LinearProgramming.dualSlack_apply, ht0]; simp [saaLP_c, sum_saaOptRho1 hQ hw]
-    · rw [LinearProgramming.dualSlack_apply, ht1]; simp [saaLP_c, sum_saaOptRho2 hQ hw]
+    · rw [LinearProgramming.dualSlack_apply, ht0]; simp [saaLPc, sum_saaOptRho1 hQ hw]
+    · rw [LinearProgramming.dualSlack_apply, ht1]; simp [saaLPc, sum_saaOptRho2 hQ hw]
     · rw [LinearProgramming.dualSlack_apply, ht2 q]
       change (w.aL / (Q : ℝ) - saaOptRho1 Q w hQ hw q) * saaOptV1 Q w hQ hw τ q = 0
       simp only [saaOptRho1, saaOptV1]; split_ifs <;> ring
@@ -708,7 +711,7 @@ lemma isSAAPrimalFeasible_comp_perm {Q : ℕ} (σ : Equiv.Perm (Fin Q)) {τ : Fi
 lemma saaPrimalObj_comp_perm {Q : ℕ} (σ : Equiv.Perm (Fin Q)) (w : TimeWindowWeights)
     (l u : ℝ) (v₁ v₂ : Fin Q → ℝ) :
     saaPrimalObj w l u (v₁ ∘ σ) (v₂ ∘ σ) = saaPrimalObj w l u v₁ v₂ := by
-  simp only [saaPrimalObj_def, Function.comp_apply, Equiv.sum_comp σ]
+  simp only [saaPrimalObj_def w, Function.comp_apply, Equiv.sum_comp σ]
 
 /-- Permutation invariance of `IsSAAPrimalOptimal`. -/
 lemma isSAAPrimalOptimal_comp_perm {Q : ℕ} (σ : Equiv.Perm (Fin Q)) {τ : Fin Q → ℝ}
@@ -787,7 +790,7 @@ end DualAndProp3
 section IntegratedBenders
 
 /-- Optimal time-window design value `φ^k(y)` of the SAA subproblem at route vector `y`. -/
-noncomputable def saaSubproblemOpt {A : Type*} [Fintype A] {Q : ℕ}
+@[expose] noncomputable def saaSubproblemOpt {A : Type*} [Fintype A] {Q : ℕ}
     (t : Fin Q → A → ℝ) (w : TimeWindowWeights) (y : A → ℝ) : ℝ :=
   sInf {v | ∃ l u, IsWindowFeasible l u ∧ v = saaWindowCost (fun q ↦ arrivalTimeVec y (t q)) w l u}
 /-- Definitional unfolding of `saaSubproblemOpt`. -/
@@ -865,7 +868,7 @@ variable (D : Digraph V) [DecidableRel D.Adj] (depot : V) {Q : ℕ}
   (t : Fin Q → NetworkArc D → ℝ) (TB : ℝ)
 
 /-- Feasibility for the integrated stochastic MILP model `SM`. -/
-def IsSMFeasible (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
+@[expose] def IsSMFeasible (x : NetworkArc D → ℝ) (y : Customer depot → NetworkArc D → ℝ)
     (l u : Customer depot → ℝ) (v₁ v₂ : Customer depot → Fin Q → ℝ) : Prop :=
   IsRouteFlow D depot x y ∧ (1 / (Q : ℝ)) * ∑ q : Fin Q, arrivalTimeVec x (t q) ≤ TB ∧
     ∀ k : Customer depot,
@@ -879,8 +882,8 @@ lemma isSMFeasible_def (x : NetworkArc D → ℝ) (y : Customer depot → Networ
         (l k) (u k) (v₁ k) (v₂ k)) := rfl
 
 /-- Objective value of the integrated model `SM`. -/
-noncomputable def smObj (w : Customer depot → TimeWindowWeights) (l u : Customer depot → ℝ)
-    (v₁ v₂ : Customer depot → Fin Q → ℝ) : ℝ :=
+@[expose] noncomputable def smObj (w : Customer depot → TimeWindowWeights)
+    (l u : Customer depot → ℝ) (v₁ v₂ : Customer depot → Fin Q → ℝ) : ℝ :=
   ∑ k : Customer depot, saaPrimalObj (w k) (l k) (u k) (v₁ k) (v₂ k)
 /-- Definitional unfolding of `smObj`. -/
 lemma smObj_def (w : Customer depot → TimeWindowWeights) (l u : Customer depot → ℝ)
@@ -889,7 +892,7 @@ lemma smObj_def (w : Customer depot → TimeWindowWeights) (l u : Customer depot
   rfl
 
 /-- Optimality for the integrated model `SM`. -/
-def IsSMOptimal (w : Customer depot → TimeWindowWeights) (x : NetworkArc D → ℝ)
+@[expose] def IsSMOptimal (w : Customer depot → TimeWindowWeights) (x : NetworkArc D → ℝ)
     (y : Customer depot → NetworkArc D → ℝ) (l u : Customer depot → ℝ)
     (v₁ v₂ : Customer depot → Fin Q → ℝ) : Prop :=
   IsSMFeasible D depot t TB x y l u v₁ v₂ ∧
@@ -904,7 +907,7 @@ lemma isSMOptimal_def (w : Customer depot → TimeWindowWeights) (x : NetworkArc
         smObj depot w l u v₁ v₂ ≤ smObj depot w l' u' v₁' v₂') := rfl
 
 /-- Feasibility for the Benders master problem `MP(SM)`. -/
-def IsMPSMFeasible (w : Customer depot → TimeWindowWeights) (x : NetworkArc D → ℝ)
+@[expose] def IsMPSMFeasible (w : Customer depot → TimeWindowWeights) (x : NetworkArc D → ℝ)
     (y : Customer depot → NetworkArc D → ℝ) (ω : Customer depot → ℝ) : Prop :=
   IsRouteFlow D depot x y ∧ (1 / (Q : ℝ)) * ∑ q : Fin Q, arrivalTimeVec x (t q) ≤ TB ∧
     ∀ k : Customer depot, saaSubproblemOpt t (w k) (y k) ≤ ω k ∧ 0 ≤ ω k
@@ -916,12 +919,12 @@ lemma isMPSMFeasible_def (w : Customer depot → TimeWindowWeights) (x : Network
       ∀ k : Customer depot, saaSubproblemOpt t (w k) (y k) ≤ ω k ∧ 0 ≤ ω k) := rfl
 
 /-- Objective value of the Benders master problem `MP(SM)`. -/
-def mpsmObj (ω : Customer depot → ℝ) : ℝ := ∑ k : Customer depot, ω k
+@[expose] def mpsmObj (ω : Customer depot → ℝ) : ℝ := ∑ k : Customer depot, ω k
 /-- Definitional unfolding of `mpsmObj`. -/
 lemma mpsmObj_def (ω : Customer depot → ℝ) : mpsmObj depot ω = ∑ k, ω k := rfl
 
 /-- Optimality for the Benders master problem `MP(SM)`. -/
-def IsMPSMOptimal (w : Customer depot → TimeWindowWeights) (x : NetworkArc D → ℝ)
+@[expose] def IsMPSMOptimal (w : Customer depot → TimeWindowWeights) (x : NetworkArc D → ℝ)
     (y : Customer depot → NetworkArc D → ℝ) (ω : Customer depot → ℝ) : Prop :=
   IsMPSMFeasible D depot t TB w x y ω ∧
     ∀ x' y' ω', IsMPSMFeasible D depot t TB w x' y' ω' → mpsmObj depot ω ≤ mpsmObj depot ω'
@@ -1010,7 +1013,7 @@ theorem isSMOptimal_of_isMPSMOptimal (D : Digraph V) [DecidableRel D.Adj] (depot
 end IntegratedSM
 
 /-- Explicit closed-form Benders subgradient vector for `saaSubproblemOpt t w` at `y_hat`. -/
-noncomputable def bendersSubgrad {A : Type*} [Fintype A] {Q : ℕ}
+@[expose] noncomputable def bendersSubgrad {A : Type*} [Fintype A] {Q : ℕ}
     (t : Fin Q → A → ℝ) (w : TimeWindowWeights) (hQ : 0 < Q) (hw : w.ratioSum ≤ 1)
     (y_hat : A → ℝ) : A → ℝ :=
   let Λ := Tuple.sort (fun q ↦ arrivalTimeVec y_hat (t q))
@@ -1109,7 +1112,7 @@ end IntegratedBenders
 section Witnesses
 
 /-- Sample time-window weights `a_w = 3/8, a_ℓ = 1, a_u = 1` for the `Q = 4` witness. -/
-noncomputable def saaWitnessWeights : TimeWindowWeights where
+@[expose] noncomputable def saaWitnessWeights : TimeWindowWeights where
   aW := 3 / 8
   aL := 1
   aU := 1
@@ -1125,7 +1128,7 @@ lemma saaWitnessWeights_ratioSum_le : saaWitnessWeights.ratioSum ≤ 1 := by
   rw [TimeWindowWeights.ratioSum_def]; dsimp [saaWitnessWeights]; norm_num
 
 /-- Four-sample link travel times on `Fin 2` for the `Q = 4` witness. -/
-noncomputable def witnessTravelTimes : Fin 4 → Fin 2 → ℝ
+@[expose] noncomputable def witnessTravelTimes : Fin 4 → Fin 2 → ℝ
   | 0 => ![5, 3] | 1 => ![1, 1] | 2 => ![4, 2] | 3 => ![1, 3]
 
 /-- Concrete `Q = 4` witness verifying `critIdx1 = 1` and `critIdx2 = 2`. -/

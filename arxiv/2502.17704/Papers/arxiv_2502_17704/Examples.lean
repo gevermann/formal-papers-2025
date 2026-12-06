@@ -251,54 +251,54 @@ section FigPrism
     (by decide) (by decide) (by decide)
 
 /-- Rational encoding of expected cone boundary matrix `D` for `fig:prism`. -/
-@[expose] def prismD_q : Fin 8 → Fin 8 → ℤ × ℕ :=
+@[expose] def prismDQ : Fin 8 → Fin 8 → ℤ × ℕ :=
   sparseColMatQ ![
     [], [], [(0, (-1, 0)), (1, (1, 0))], [(0, (-1, 0)), (1, (1, 0))],
     [(1, (1, 0))], [(0, (1, 0))],
     [(3, (1, 0)), (4, (-1, 0)), (5, (1, 0))], [(2, (1, 0)), (4, (-1, 0)), (5, (1, 0))]]
 
 /-- Rational encoding of expected reduced boundary matrix `R` for `fig:prism`. -/
-@[expose] def prismR_q : Fin 8 → Fin 8 → ℤ × ℕ :=
+@[expose] def prismRQ : Fin 8 → Fin 8 → ℤ × ℕ :=
   sparseColMatQ ![
     [], [], [(0, (-1, 0)), (1, (1, 0))], [],
     [(0, (1, 0))], [],
     [(3, (1, 0)), (4, (-1, 0)), (5, (1, 0))], [(2, (1, 0)), (3, (-1, 0))]]
 
 /-- Rational encoding of expected column-operations matrix `V` for `fig:prism`. -/
-@[expose] def prismV_q : Fin 8 → Fin 8 → ℤ × ℕ :=
+@[expose] def prismVQ : Fin 8 → Fin 8 → ℤ × ℕ :=
   sparseColMatQ ![
     [(0, (1, 0))], [(1, (1, 0))], [(2, (1, 0))], [(2, (-1, 0)), (3, (1, 0))],
     [(2, (-1, 0)), (4, (1, 0))], [(2, (1, 0)), (4, (-1, 0)), (5, (1, 0))],
     [(6, (1, 0))], [(6, (-1, 0)), (7, (1, 0))]]
 
 /-- Expected reduced boundary matrix `R` for `fig:prism` over `ℚ`. -/
-@[expose] def prismR_exp : Matrix (Fin 8) (Fin 8) ℚ := qMatToField prismR_q
+@[expose] def prismRExp : Matrix (Fin 8) (Fin 8) ℚ := qMatToField prismRQ
 
 /-- Expected column-operations matrix `V` for `fig:prism` over `ℚ`. -/
-@[expose] def prismV_exp : Matrix (Fin 8) (Fin 8) ℚ := qMatToField prismV_q
+@[expose] def prismVExp : Matrix (Fin 8) (Fin 8) ℚ := qMatToField prismVQ
 
-/-- Verification of `(coneR, coneV) = (prismR_exp, prismV_exp)` for `fig:prism` over `ℚ`. -/
+/-- Verification of `(coneR, coneV) = (prismRExp, prismVExp)` for `fig:prism` over `ℚ`. -/
 theorem prism_coneR_coneV_eq :
-    coneR prismComplex ℚ prismOrder = prismR_exp ∧
-      coneV prismComplex ℚ prismOrder = prismV_exp := by
-  refine reduceMatrixPair_eq_of_coneMatQ_check prismOrder prismD_q prismR_q prismV_q
+    coneR prismComplex ℚ prismOrder = prismRExp ∧
+      coneV prismComplex ℚ prismOrder = prismVExp := by
+  refine reduceMatrixPair_eq_of_coneMatQ_check prismOrder prismDQ prismRQ prismVQ
     (fun j ↦ ?_) (by decide) (by decide)
   rcases j with ⟨j, hj⟩
   interval_cases j
-  · exact coneBoundaryMatrix_twoDim_zero_q (j := 0) prismOrder prismD_q rfl (by decide)
-  · exact coneBoundaryMatrix_twoDim_zero_q (j := 1) prismOrder prismD_q rfl (by decide)
+  · exact coneBoundaryMatrix_twoDim_zero_q (j := 0) prismOrder prismDQ rfl (by decide)
+  · exact coneBoundaryMatrix_twoDim_zero_q (j := 1) prismOrder prismDQ rfl (by decide)
   · exact coneBoundaryMatrix_twoDim_base_edge_q (j := 2) (iDst := 1) (iSrc := 0)
-      prismOrder prismD_q rfl rfl rfl (boundary_oneDim_edge prismSrc prismDst 0) (by decide)
+      prismOrder prismDQ rfl rfl rfl (boundary_oneDim_edge prismSrc prismDst 0) (by decide)
   · exact coneBoundaryMatrix_twoDim_base_edge_q (j := 3) (iDst := 1) (iSrc := 0)
-      prismOrder prismD_q rfl rfl rfl (boundary_oneDim_edge prismSrc prismDst 1) (by decide)
+      prismOrder prismDQ rfl rfl rfl (boundary_oneDim_edge prismSrc prismDst 1) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_vert_q (j := 4) (iBase := 1)
-      prismOrder prismD_q rfl rfl (by decide)
+      prismOrder prismDQ rfl rfl (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_vert_q (j := 5) (iBase := 0)
-      prismOrder prismD_q rfl rfl (by decide)
+      prismOrder prismDQ rfl rfl (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_edge_q (j := 6) (iBase := 3) (iDst := 4) (iSrc := 5)
-      prismOrder prismD_q rfl rfl rfl rfl (boundary_oneDim_edge prismSrc prismDst 1) (by decide)
+      prismOrder prismDQ rfl rfl rfl rfl (boundary_oneDim_edge prismSrc prismDst 1) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_edge_q (j := 7) (iBase := 2) (iDst := 4) (iSrc := 5)
-      prismOrder prismD_q rfl rfl rfl rfl (boundary_oneDim_edge prismSrc prismDst 0) (by decide)
+      prismOrder prismDQ rfl rfl rfl rfl (boundary_oneDim_edge prismSrc prismDst 0) (by decide)
 
 /-- `fig:prism` pair `(v, e₁)` realizes `ordinary_structure` and
 `ordinary_correct_chooseTime` in `K̄(3, 5]`. -/
@@ -310,7 +310,11 @@ theorem prism_ordinary_witness :
       IsApexRepOC prismComplex ℚ 3 5 (by decide) 1 pz := by
   have hp : AlgebraicTopology.lowPivot? ((coneR prismComplex ℚ prismOrder).col 2) = some 1 :=
     lowPivot_col_eq_some_of_execQ prism_coneR_coneV_eq.1 (by decide)
-  exact ⟨(ordinary_structure prismComplex ℚ prismOrder hp rfl rfl).1,
+  exact ⟨(ordinary_structure prismComplex ℚ prismOrder (coneR prismComplex ℚ prismOrder)
+      (coneV prismComplex ℚ prismOrder)
+      (coneBoundaryMatrix_mul_coneV_eq_coneR prismComplex ℚ prismOrder)
+      (coneV_def prismComplex ℚ prismOrder ▸ AlgebraicTopology.isUpperTriangular_reduceMatrixV _)
+      (fun k ↦ by rw [coneV_diag]; exact one_ne_zero) hp rfl rfl).1,
     ordinary_correct_chooseTime prismComplex ℚ prismOrder hp rfl rfl (by decide)⟩
 
 /-- `fig:prism` pair `(û, e₂^)` realizes `relative_structure`, `relative_lazy_eq`, and
@@ -323,7 +327,11 @@ theorem prism_relative_witness :
       IsApexRepCO prismComplex ℚ 13 15 (by decide) 1 pz := by
   have hp : AlgebraicTopology.lowPivot? ((coneR prismComplex ℚ prismOrder).col 6) = some 5 :=
     lowPivot_col_eq_some_of_execQ prism_coneR_coneV_eq.1 (by decide)
-  have hrel := (relative_structure prismComplex ℚ prismOrder hp rfl rfl).1
+  have hrel := (relative_structure prismComplex ℚ prismOrder (coneR prismComplex ℚ prismOrder)
+      (coneV prismComplex ℚ prismOrder)
+      (coneBoundaryMatrix_mul_coneV_eq_coneR prismComplex ℚ prismOrder)
+      (coneV_def prismComplex ℚ prismOrder ▸ AlgebraicTopology.isUpperTriangular_reduceMatrixV _)
+      (fun k ↦ by rw [coneV_diag]; exact one_ne_zero) hp rfl rfl).1
   have hlazy := (relative_lazy_eq prismComplex ℚ prismOrder hp rfl rfl).2
   rw [hlazy] at hrel
   exact ⟨hrel, relative_correct_chooseTime prismComplex ℚ prismOrder hp rfl rfl (by decide)⟩
@@ -383,11 +391,11 @@ theorem prism_extended_oo_witness :
     have hi1 : prismOrder.equiv.symm ⟨1, .base (ULift.up 1)⟩ = 3 :=
       prismOrder.equiv.symm_apply_eq.mpr rfl
     fin_cases e
-    · have h0 : prismR_exp 2 7 = (1 : ℚ) :=
-        qMatToField_apply_eq_int (i := 2) (j := 7) prismR_q 1 (by decide)
+    · have h0 : prismRExp 2 7 = (1 : ℚ) :=
+        qMatToField_apply_eq_int (i := 2) (j := 7) prismRQ 1 (by decide)
       dsimp; rw [hi0, h0]; simp
-    · have h1 : prismR_exp 3 7 = (-1 : ℚ) :=
-        qMatToField_apply_eq_int (i := 3) (j := 7) prismR_q (-1) (by decide)
+    · have h1 : prismRExp 3 7 = (-1 : ℚ) :=
+        qMatToField_apply_eq_int (i := 3) (j := 7) prismRQ (-1) (by decide)
       dsimp; rw [hi1, h1]; simp
   have ht_ord : orderedSimplices prismComplex ℚ zLazy 11 9 (chooseTime prismComplex 9 11) =
       [ULift.up 1, ULift.up 0] := by
@@ -518,11 +526,11 @@ theorem prism_extended_cc_witness :
     have hi1 : prismOrder.equiv.symm ⟨1, .base (ULift.up 1)⟩ = 3 :=
       prismOrder.equiv.symm_apply_eq.mpr rfl
     fin_cases e
-    · have h0 : prismV_exp 2 4 = (-1 : ℚ) :=
-        qMatToField_apply_eq_int (i := 2) (j := 4) prismV_q (-1) (by decide)
+    · have h0 : prismVExp 2 4 = (-1 : ℚ) :=
+        qMatToField_apply_eq_int (i := 2) (j := 4) prismVQ (-1) (by decide)
       dsimp; rw [hi0, h0]
-    · have h1 : prismV_exp 3 4 = (0 : ℚ) :=
-        qMatToField_apply_eq_int (i := 3) (j := 4) prismV_q 0 (by decide)
+    · have h1 : prismVExp 3 4 = (0 : ℚ) :=
+        qMatToField_apply_eq_int (i := 3) (j := 4) prismVQ 0 (by decide)
       dsimp; rw [hi1, h1]
   have hw_eq : wLazy = - Finsupp.single (ULift.up 0) (1 : ℚ) := by
     ext ⟨v⟩
@@ -535,11 +543,11 @@ theorem prism_extended_cc_witness :
     have hi1 : prismOrder.equiv.symm ⟨0, .base (ULift.up 1)⟩ = 1 :=
       prismOrder.equiv.symm_apply_eq.mpr rfl
     fin_cases v
-    · have h0 : prismR_exp 0 4 = (1 : ℚ) :=
-        qMatToField_apply_eq_int (i := 0) (j := 4) prismR_q 1 (by decide)
+    · have h0 : prismRExp 0 4 = (1 : ℚ) :=
+        qMatToField_apply_eq_int (i := 0) (j := 4) prismRQ 1 (by decide)
       dsimp; rw [hi0, h0]
-    · have h1 : prismR_exp 1 4 = (0 : ℚ) :=
-        qMatToField_apply_eq_int (i := 1) (j := 4) prismR_q 0 (by decide)
+    · have h1 : prismRExp 1 4 = (0 : ℚ) :=
+        qMatToField_apply_eq_int (i := 1) (j := 4) prismRQ 0 (by decide)
       dsimp; rw [hi1, h1]; simp
   have ht_ord : orderedSimplices prismComplex ℚ zLazy 1 17 (chooseTime prismComplex 1 17) =
       [ULift.up 0] := by
@@ -680,7 +688,7 @@ section FigLiftedCycle
     (by decide) (by decide) (by decide)
 
 /-- Rational encoding of expected cone boundary matrix `D` for `fig:lifted-cycle`. -/
-@[expose] def liftedCycleD_q : Fin 12 → Fin 12 → ℤ × ℕ :=
+@[expose] def liftedCycleDQ : Fin 12 → Fin 12 → ℤ × ℕ :=
   sparseColMatQ ![
     [], [], [],
     [(0, (-1, 0)), (1, (1, 0))], [(1, (-1, 0)), (2, (1, 0))], [(0, (-1, 0)), (2, (1, 0))],
@@ -689,7 +697,7 @@ section FigLiftedCycle
     [(3, (1, 0)), (7, (1, 0)), (9, (-1, 0))]]
 
 /-- Rational encoding of expected reduced boundary matrix `R` for `fig:lifted-cycle`. -/
-@[expose] def liftedCycleR_q : Fin 12 → Fin 12 → ℤ × ℕ :=
+@[expose] def liftedCycleRQ : Fin 12 → Fin 12 → ℤ × ℕ :=
   sparseColMatQ ![
     [], [], [],
     [(0, (-1, 0)), (1, (1, 0))], [(1, (-1, 0)), (2, (1, 0))], [],
@@ -697,7 +705,7 @@ section FigLiftedCycle
     [], [(4, (1, 0)), (6, (-1, 0)), (9, (1, 0))], [(3, (1, 0)), (4, (1, 0)), (5, (-1, 0))]]
 
 /-- Rational encoding of expected column-operations matrix `V` for `fig:lifted-cycle`. -/
-@[expose] def liftedCycleV_q : Fin 12 → Fin 12 → ℤ × ℕ :=
+@[expose] def liftedCycleVQ : Fin 12 → Fin 12 → ℤ × ℕ :=
   sparseColMatQ ![
     [(0, (1, 0))], [(1, (1, 0))], [(2, (1, 0))],
     [(3, (1, 0))], [(4, (1, 0))], [(3, (-1, 0)), (4, (-1, 0)), (5, (1, 0))],
@@ -707,46 +715,46 @@ section FigLiftedCycle
     [(8, (-1, 0)), (10, (1, 0)), (11, (1, 0))]]
 
 /-- Expected reduced boundary matrix `R` for `fig:lifted-cycle` over `ℚ`. -/
-@[expose] def liftedCycleR_exp : Matrix (Fin 12) (Fin 12) ℚ := qMatToField liftedCycleR_q
+@[expose] def liftedCycleRExp : Matrix (Fin 12) (Fin 12) ℚ := qMatToField liftedCycleRQ
 
 /-- Expected column-operations matrix `V` for `fig:lifted-cycle` over `ℚ`. -/
-@[expose] def liftedCycleV_exp : Matrix (Fin 12) (Fin 12) ℚ := qMatToField liftedCycleV_q
+@[expose] def liftedCycleVExp : Matrix (Fin 12) (Fin 12) ℚ := qMatToField liftedCycleVQ
 
-/-- Verification of `(coneR, coneV) = (liftedCycleR_exp, liftedCycleV_exp)` for
+/-- Verification of `(coneR, coneV) = (liftedCycleRExp, liftedCycleVExp)` for
 `fig:lifted-cycle` over `ℚ`. -/
 theorem liftedCycle_coneR_coneV_eq :
-    coneR liftedCycleComplex ℚ liftedCycleOrder = liftedCycleR_exp ∧
-      coneV liftedCycleComplex ℚ liftedCycleOrder = liftedCycleV_exp := by
-  refine reduceMatrixPair_eq_of_coneMatQ_check liftedCycleOrder liftedCycleD_q
-    liftedCycleR_q liftedCycleV_q (fun j ↦ ?_) (by decide) (by decide)
+    coneR liftedCycleComplex ℚ liftedCycleOrder = liftedCycleRExp ∧
+      coneV liftedCycleComplex ℚ liftedCycleOrder = liftedCycleVExp := by
+  refine reduceMatrixPair_eq_of_coneMatQ_check liftedCycleOrder liftedCycleDQ
+    liftedCycleRQ liftedCycleVQ (fun j ↦ ?_) (by decide) (by decide)
   rcases j with ⟨j, hj⟩
   interval_cases j
-  · exact coneBoundaryMatrix_twoDim_zero_q (j := 0) liftedCycleOrder liftedCycleD_q rfl (by decide)
-  · exact coneBoundaryMatrix_twoDim_zero_q (j := 1) liftedCycleOrder liftedCycleD_q rfl (by decide)
-  · exact coneBoundaryMatrix_twoDim_zero_q (j := 2) liftedCycleOrder liftedCycleD_q rfl (by decide)
+  · exact coneBoundaryMatrix_twoDim_zero_q (j := 0) liftedCycleOrder liftedCycleDQ rfl (by decide)
+  · exact coneBoundaryMatrix_twoDim_zero_q (j := 1) liftedCycleOrder liftedCycleDQ rfl (by decide)
+  · exact coneBoundaryMatrix_twoDim_zero_q (j := 2) liftedCycleOrder liftedCycleDQ rfl (by decide)
   · exact coneBoundaryMatrix_twoDim_base_edge_q (j := 3) (iDst := 1) (iSrc := 0)
-      liftedCycleOrder liftedCycleD_q rfl rfl rfl
+      liftedCycleOrder liftedCycleDQ rfl rfl rfl
       (boundary_oneDim_edge liftedCycleSrc liftedCycleDst 0) (by decide)
   · exact coneBoundaryMatrix_twoDim_base_edge_q (j := 4) (iDst := 2) (iSrc := 1)
-      liftedCycleOrder liftedCycleD_q rfl rfl rfl
+      liftedCycleOrder liftedCycleDQ rfl rfl rfl
       (boundary_oneDim_edge liftedCycleSrc liftedCycleDst 1) (by decide)
   · exact coneBoundaryMatrix_twoDim_base_edge_q (j := 5) (iDst := 2) (iSrc := 0)
-      liftedCycleOrder liftedCycleD_q rfl rfl rfl
+      liftedCycleOrder liftedCycleDQ rfl rfl rfl
       (boundary_oneDim_edge liftedCycleSrc liftedCycleDst 2) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_vert_q (j := 6) (iBase := 2)
-      liftedCycleOrder liftedCycleD_q rfl rfl (by decide)
+      liftedCycleOrder liftedCycleDQ rfl rfl (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_vert_q (j := 7) (iBase := 0)
-      liftedCycleOrder liftedCycleD_q rfl rfl (by decide)
+      liftedCycleOrder liftedCycleDQ rfl rfl (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_edge_q (j := 8) (iBase := 5) (iDst := 6) (iSrc := 7)
-      liftedCycleOrder liftedCycleD_q rfl rfl rfl rfl
+      liftedCycleOrder liftedCycleDQ rfl rfl rfl rfl
       (boundary_oneDim_edge liftedCycleSrc liftedCycleDst 2) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_vert_q (j := 9) (iBase := 1)
-      liftedCycleOrder liftedCycleD_q rfl rfl (by decide)
+      liftedCycleOrder liftedCycleDQ rfl rfl (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_edge_q (j := 10) (iBase := 4) (iDst := 6) (iSrc := 9)
-      liftedCycleOrder liftedCycleD_q rfl rfl rfl rfl
+      liftedCycleOrder liftedCycleDQ rfl rfl rfl rfl
       (boundary_oneDim_edge liftedCycleSrc liftedCycleDst 1) (by decide)
   · exact coneBoundaryMatrix_twoDim_cone_edge_q (j := 11) (iBase := 3) (iDst := 9) (iSrc := 7)
-      liftedCycleOrder liftedCycleD_q rfl rfl rfl rfl
+      liftedCycleOrder liftedCycleDQ rfl rfl rfl rfl
       (boundary_oneDim_edge liftedCycleSrc liftedCycleDst 0) (by decide)
 
 /-- Lifting times shown in `fig:lifted-cycle`: `g ↦ 11`, `h ↦ 13`, `e ↦ 17`. -/
@@ -793,14 +801,14 @@ theorem liftedCycle_witness :
     have hi2 : liftedCycleOrder.equiv.symm ⟨1, .base (ULift.up 2)⟩ = 5 :=
       liftedCycleOrder.equiv.symm_apply_eq.mpr rfl
     fin_cases e
-    · have h0 : liftedCycleR_exp 3 11 = (1 : ℚ) :=
-        qMatToField_apply_eq_int (i := 3) (j := 11) liftedCycleR_q 1 (by decide)
+    · have h0 : liftedCycleRExp 3 11 = (1 : ℚ) :=
+        qMatToField_apply_eq_int (i := 3) (j := 11) liftedCycleRQ 1 (by decide)
       dsimp; rw [hi0, h0]; simp
-    · have h1 : liftedCycleR_exp 4 11 = (1 : ℚ) :=
-        qMatToField_apply_eq_int (i := 4) (j := 11) liftedCycleR_q 1 (by decide)
+    · have h1 : liftedCycleRExp 4 11 = (1 : ℚ) :=
+        qMatToField_apply_eq_int (i := 4) (j := 11) liftedCycleRQ 1 (by decide)
       dsimp; rw [hi1, h1]; simp
-    · have h2 : liftedCycleR_exp 5 11 = (-1 : ℚ) :=
-        qMatToField_apply_eq_int (i := 5) (j := 11) liftedCycleR_q (-1) (by decide)
+    · have h2 : liftedCycleRExp 5 11 = (-1 : ℚ) :=
+        qMatToField_apply_eq_int (i := 5) (j := 11) liftedCycleRQ (-1) (by decide)
       dsimp; rw [hi2, h2]; simp
   have hapexFig : IsApexRepCC liftedCycleComplex ℚ 11 17 1
       (liftCycle liftedCycleComplex ℚ 0 zLazy 17 11 liftedCycleFigT 0) := by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianjun Jin, Huabing Li, "Boundedness and
-   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335,
+   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v2),
    https://arxiv.org/abs/2505.09335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,13 +42,14 @@ used throughout the boundedness and norm characterization of $H_{\lambda, \mu, \
 
 ## Source correspondence
 
-* `HLP-p-adic.tex`, Section 1 (definitions and Haar measures of $B_\gamma$ and $S_\gamma$).
-* `HLP-p-adic.tex`, Section 2 (`\label{ll-3}`: `integrable_hlpKernel_left_iff`,
-  `integral_hlpKernel_left`, `integral_hlpKernel_left_scaling`; `\label{ll-l}`:
-  `lemma_sup_hlpKernel`).
+* `HLP-p-adic.tex`, Section 1 (`HLP-p-adic.tex:152-162`: definitions and Haar measures of
+  $B_\gamma$ and $S_\gamma$).
+* `HLP-p-adic.tex`, Section 2 (Lemma 2.5 and Remark 2.6 at `HLP-p-adic.tex:314-340`:
+  `integrable_hlpKernel_left_iff`, `integral_hlpKernel_left`, `integral_hlpKernel_left_scaling`;
+  Lemma 2.7 at `HLP-p-adic.tex:342-359`: `lemma_sup_hlpKernel`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology ValuativeRel
 open scoped ENNReal NNReal Pointwise
@@ -103,7 +104,7 @@ section ValuationBallsAndSpheres
 variable (p : ℕ) [Fact p.Prime]
 
 /-- The $p$-adic ball $\{x \in \mathbb{Q}_p \mid \lvert x \rvert_p \le p^k\}$ of radius $p^k$. -/
-def padicBall (k : ℤ) : Set ℚ_[p] := {x : ℚ_[p] | ‖x‖ ≤ (p : ℝ) ^ k}
+@[expose] def padicBall (k : ℤ) : Set ℚ_[p] := {x : ℚ_[p] | ‖x‖ ≤ (p : ℝ) ^ k}
 
 /-- Defining formula for `padicBall`. -/
 theorem padicBall_def (k : ℤ) :
@@ -111,7 +112,7 @@ theorem padicBall_def (k : ℤ) :
   rfl
 
 /-- The $p$-adic sphere $\{x \in \mathbb{Q}_p \mid \lvert x \rvert_p = p^k\}$ of radius $p^k$. -/
-def padicSphere (k : ℤ) : Set ℚ_[p] := {x : ℚ_[p] | ‖x‖ = (p : ℝ) ^ k}
+@[expose] def padicSphere (k : ℤ) : Set ℚ_[p] := {x : ℚ_[p] | ‖x‖ = (p : ℝ) ^ k}
 
 /-- Defining formula for `padicSphere`. -/
 theorem padicSphere_def (k : ℤ) :
@@ -980,7 +981,7 @@ variable {p : ℕ} [Fact p.Prime]
 /-- The $p$-adic Hardy--Littlewood--Pólya slice constant
 $C_p(a, \lambda) = (1 - p^{-1})\bigl(1 + (p^{a+1} - 1)^{-1} + (p^{\lambda - a - 1} - 1)^{-1}\bigr)$.
 -/
-noncomputable def hlpKernelConst (p : ℕ) (a lam : ℝ) : ℝ :=
+@[expose] noncomputable def hlpKernelConst (p : ℕ) (a lam : ℝ) : ℝ :=
   (1 - (p : ℝ)⁻¹) * (1 + 1 / ((p : ℝ) ^ (a + 1) - 1) + 1 / ((p : ℝ) ^ (lam - a - 1) - 1))
 
 /-- Defining formula for `hlpKernelConst`. -/

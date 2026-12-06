@@ -43,8 +43,8 @@ George E. Andrews and Aritram Dhar, *On Glaisher's Partition Theorem* (`arXiv:25
 
 ## Formalization notes
 
-None beyond the Section-2-faithful base-$q^m$ Case-1 repair of eq. `(1.7)` inherited from
-`ErrorSeries.lean`. See `Papers/arxiv_2512_12346/README.md`.
+None beyond the Section-2-faithful base-$q^m$ repair of eq. `(1.7)` inherited from
+`ErrorSeries.lean`. See `README.md`.
 -/
 
 public section
@@ -540,8 +540,9 @@ theorem glaisherE_three_eq_zero_iff {n : ℕ} (hn : 1 ≤ n) :
     exact glaisherE_three_eq_zero_of_ne_choose_add_one hn fun k ↦ by
       rw [choose_succ_two_eq_mul_div]; exact hnot k
 
-/-- **Corollary 1.6** (`\label{cor16}`, `ℕ` multiplication form): for every
-positive integer $n \ge 1$ not equal to a triangular number plus $1$, $3 C_3(n) = D_3(n)$. -/
+/-- **Corollary 1.6** (`Andrews-Kumar-Yee_generalization_v1.tex:143`, `ℕ` multiplication form): for
+every positive integer $n \ge 1$ not equal to a triangular number plus $1$,
+$3 C_3(n) = D_3(n)$. -/
 theorem three_mul_glaisherC_three_eq_glaisherD_three {n : ℕ} (hn : 1 ≤ n)
     (hnot : ∀ k : ℕ, n ≠ k * (k + 1) / 2 + 1) :
     3 * glaisherC 3 n = glaisherD 3 n := by

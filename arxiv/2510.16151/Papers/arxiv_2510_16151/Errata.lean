@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aida Abiad, Cristina Dalfó, Miquel Àngel
-   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151,
+   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151v1,
    https://arxiv.org/abs/2510.16151, DOI: https://doi.org/10.1109/tit.2025.3628011. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,11 +26,11 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 /-!
 # Explicit Counterexamples and Disproofs for Source Discrepancies
 
-Case-1 disproof theorems (under strictly standard Lean axioms) refuting the literal unamended
-claims, formulas, and captions in Abiad–Dalfó–Fiol (`arXiv:2510.16151`):
+Disproof theorems (under strictly standard Lean axioms) refuting the literal unamended
+claims, formulas, and captions in Abiad–Dalfó–Fiol (`arXiv:2510.16151v1`):
 
 1. `erratum_coro_Sha_Hoff_two_k3` (`main.tex:465-469`): `K_3 = cycleGraph 3` satisfies all literal
-   hypotheses of Corollary `coro:Sha-Hoff`(ii), yet `θ_{i-1} = θ_0 = δ = 2` makes the denominator
+   hypotheses of Corollary 3.3(ii), yet `θ_{i-1} = θ_0 = δ = 2` makes the denominator
    vanish and gives `ratioBoundTwo = 0 < 1 = Θ(K_3^2)` (repaired by `3 ≤ numDistinctEigenvalues G`).
 2. `erratum_coro_Sha_Hoff_three_and_coxeter` (`main.tex:471, 535`): the Coxeter threshold typo
    `-(δ - θ_4)/(θ_4 + 1)` equals `2√2 + 1 ≠ √2 - 1`, and on `(cycleGraph 7)ᶜ` the printed
@@ -49,7 +49,7 @@ claims, formulas, and captions in Abiad–Dalfó–Fiol (`arXiv:2510.16151`):
    strictly exceeds `12.4852` (truncated, `4 + 6√2 ≠ 12.4852`), and `α_1(C) = 12 < 4 + 6√2`,
    so equality `Θ(C) = 12.4852` is unproved.
 8. `erratum_shannonPoly_schlafli_and_mclaughlin` (`main.tex:819, 824`): on the McLaughlin first
-   subconstituent (`G_M`), `s_M(x) = (x - 2)/28` fails `\eqref{MILP-Shannon-poly}` with weighted
+   subconstituent (`G_M`), `s_M(x) = (x - 2)/28` fails Eq. (13) with weighted
    sum `-8 ≠ 1` and diagonal `-2/28 ≠ 1/112` (true normalized `s_1(x) = -(x - 2)/224`); on the
    Schläfli complement (`G_S`), `(1 - x)/20` has weighted sum `27/20 ≠ 1` and diagonal
    `1/20 ≠ 1/27` (true normalized `s_1(x) = (1 - x)/27`).
@@ -62,7 +62,7 @@ open SimpleGraph (cycleGraph)
 
 namespace Papers.arxiv_2510_16151
 
-/-! ### 1. Corollary `coro:Sha-Hoff`(ii) Missing `3 ≤ numDistinctEigenvalues G` -/
+/-! ### 1. Corollary 3.3(ii) Missing `3 ≤ numDistinctEigenvalues G` -/
 
 section ErratumRatioBoundTwo
 
@@ -148,7 +148,7 @@ theorem erratum_coro_Sha_Hoff_two_k3 :
 
 end ErratumRatioBoundTwo
 
-/-! ### 2. Corollary `coro:Sha-Hoff`(iii) Triangle Threshold and Coxeter Typo -/
+/-! ### 2. Corollary 3.3(iii) Triangle Threshold and Coxeter Typo -/
 
 section ErratumKaviNewmanThreshold
 
@@ -251,7 +251,7 @@ private lemma root_in_Ioo_of_poly_sign_change' (p : ℝ[X]) {a b : ℝ} (hab : a
   · rintro rfl; linarith
 
 /-- **Erratum 2 (`main.tex:471, 535`)**:
-1. In Example `ex:coxeter2`, the printed threshold `-(δ - θ_4)/(θ_4 + 1)` equals `2√2 + 1`,
+1. In Example 3.7, the printed threshold `-(δ - θ_4)/(θ_4 + 1)` equals `2√2 + 1`,
    whereas `kaviNewmanThreshold coxeterGraph 3 0 = √2 - 1`.
 2. On `(cycleGraph 7)ᶜ` (`n = 7`, `δ = 4 ≥ 3`, `3`-partially walk-regular, `n_t = 3` triangles
    per vertex), the printed threshold `-(δ^2 + δ θ_d - n_t) / (δ (θ_d + 1))` (with `n_t` instead of
@@ -552,7 +552,7 @@ section ErratumLovaszSpectralRadius
 
 /-- The `6`-vertex graph obtained by attaching a pendant vertex `0` to vertex `1` of `K_5` on
 `{1, 2, 3, 4, 5}`. -/
-@[expose] def pendantK5Graph : SimpleGraph (Fin 6) where
+@[expose, nolint defsWithUnderscore] def pendantK5Graph : SimpleGraph (Fin 6) where
   Adj u v := u ≠ v ∧ ((u = 0 ∧ v = 1) ∨ (v = 0 ∧ u = 1) ∨ (u ≠ 0 ∧ v ≠ 0))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by tauto⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩

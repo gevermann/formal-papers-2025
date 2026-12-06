@@ -34,15 +34,15 @@ standard Lean axioms.
   `Papers.arxiv_2512_05526.erratumAugHDR_at_one`,
   `Papers.arxiv_2512_05526.erratumAugHDR_at_zero_zeroWeight`,
   `Papers.arxiv_2512_05526.erratumAugHDR_exInt_gamma_one`: refutation of the unconditional
-  solvability of `\eqref{eq_d}` (`aoas-sample.tex:851-857`) and the boundary behavior of
-  `\eqref{aug_reg}` (`aoas-sample.tex:845-851`) at `cov = 1` and `γ ∈ {0, 1}` together with
+  solvability of the `d*` equation (`aoas-sample.tex:851-857`) and the boundary behavior of
+  the augmented HDR (`aoas-sample.tex:845-851`) at `cov = 1` and `γ ∈ {0, 1}` together with
   their repairs via `repairedHDR` and `repairedDStar`.
 * `Papers.arxiv_2512_05526.erratumConservativeness_fin2_nf_witness`: refutation of the
-  unconditional equalities `lowerProb ... = 1 - γ` and `\eqref{overcons}`
+  unconditional equalities `lowerProb ... = 1 - γ` and the Appendix E conservativeness identity
   (`aoas-sample.tex:1097-1100`) for arbitrary `d ≥ 0` on discrete label sets.
 * `Papers.arxiv_2512_05526.corEquiv_2Y_counterexample_in_interval`,
   `Papers.arxiv_2512_05526.corEquiv_2Y_counterexample_arbitrary`: refutation of the
-  `2 * |Y|`-generator proof of Corollary `cor-equiv` (`aoas-sample.tex:1138-1145`), showing that
+  `2 * |Y|`-generator proof of Corollary 1 (`aoas-sample.tex:1138-1145`), showing that
   any FGCS matching `idecInterval (uniformSimplex 4) 1` requires `14 > 8` generators inside the
   interval and any arbitrary credal hull matching all subset lower probabilities of
   `idecInterval (uniformSimplex 6) 1` requires `15 > 12` generators.
@@ -51,7 +51,7 @@ standard Lean axioms.
   for the CDEC and IDEC pipelines.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -428,8 +428,9 @@ theorem erratumEqD_fin2_nf_witness :
     repairedDStar π' γ = 0 ∧
     IsIHDR (idecInterval π' (repairedDStar π' γ)) γ (augHDR π' γ)
   have haug : augHDR errEqDSimplex2 (1 / 20 : ℝ) = Finset.univ := by
-    obtain ⟨R, hR_hdr, hbranch⟩ :=
-      augHDR_isAugmentedHDR errEqDSimplex2 (by norm_num : (0 : ℝ) ≤ 1 / 20)
+    have haug_spec := augHDR_isAugmentedHDR errEqDSimplex2 (by norm_num : (0 : ℝ) ≤ 1 / 20)
+    rw [isAugmentedHDR_def] at haug_spec
+    obtain ⟨R, hR_hdr, hbranch⟩ := haug_spec
     have hR_univ : R = Finset.univ := by
       by_contra hne
       have hcard_lt : R.card < 2 := by
@@ -497,7 +498,9 @@ theorem erratumEqD_forall_of_lt_weights {Y : Type*} [Fintype Y] [DecidableEq Y] 
       rw [← StdSimplex.sum_coe_weights π]
       exact Finset.single_le_sum (fun j _ ↦ (π.weights j).coe_nonneg) (Finset.mem_univ y₀)
     exact lt_of_lt_of_le (hγ_lt y₀) hle
-  obtain ⟨R, hR_hdr, hbranch⟩ := augHDR_isAugmentedHDR π hγ0.le
+  have haug_spec := augHDR_isAugmentedHDR π hγ0.le
+  rw [isAugmentedHDR_def] at haug_spec
+  obtain ⟨R, hR_hdr, hbranch⟩ := haug_spec
   have hcov_R : 1 - γ ≤ ∑ j ∈ R, (π.weights j : ℝ) := hR_hdr.1
   have hR_univ : R = Finset.univ := by
     by_contra hne
@@ -551,7 +554,9 @@ theorem erratumAugHDR_at_one {Y : Type*} [Fintype Y] [DecidableEq Y] [Nonempty Y
       (∀ d : ℝ, 0 ≤ d → ¬ IsIHDR (idecInterval π d) 1 (augHDR π 1)) ∧
       repairedHDR π 1 = ∅ ∧
       IsIHDR (idecInterval π (repairedDStar π 1)) 1 (repairedHDR π 1) := by
-  obtain ⟨R, hR_hdr, hbranch⟩ := augHDR_isAugmentedHDR π zero_le_one
+  have haug_spec := augHDR_isAugmentedHDR π zero_le_one
+  rw [isAugmentedHDR_def] at haug_spec
+  obtain ⟨R, hR_hdr, hbranch⟩ := haug_spec
   have hR_empty : R = ∅ :=
     Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero (by simpa using hR_hdr.2 ∅ (by norm_num)))
   subst hR_empty
@@ -564,14 +569,14 @@ theorem erratumAugHDR_at_one {Y : Type*} [Fintype Y] [DecidableEq Y] [Nonempty Y
   refine ⟨hcard1, fun d _ hihdr ↦ ?_, repairedHDR_of_one_le π le_rfl,
     isIHDR_idecInterval_repairedDStar π zero_le_one le_rfl⟩
   have hle0 : (augHDR π 1).card ≤ (∅ : Finset Y).card :=
-    hihdr.2 ∅ (by rw [Finset.coe_empty, lowerProb_empty]; norm_num)
+    (isIHDR_iff.mp hihdr).2 ∅ (by rw [Finset.coe_empty, lowerProb_empty]; norm_num)
   rw [hcard1, Finset.card_empty] at hle0
   omega
 
 private lemma exIntSimplex_weights_eq (j : Fin 4) :
     (exIntSimplex.weights j : ℝ) = (![7 / 10, 2 / 10, 8 / 100, 2 / 100] : Fin 4 → ℝ) j := by
   have hd_val : 1 + exIntD = 258 / 100 := by
-    have : exIntD = 158 / 100 := rfl
+    have : exIntD = 158 / 100 := exIntD_def
     linarith
   fin_cases j
   · have h := exInt_upper_eq 0; rw [hd_val] at h; norm_num at h ⊢; linarith
@@ -629,7 +634,9 @@ theorem erratumAugHDR_at_zero_zeroWeight {Y : Type*} [Fintype Y] [DecidableEq Y]
     (∀ d : ℝ, 0 ≤ d → ¬ IsIHDR (idecInterval π d) 0 (augHDR π 0)) ∧
       IsIHDR (idecInterval π (repairedDStar π 0)) 0 (repairedHDR π 0) := by
   obtain ⟨j₀, hj₀⟩ := hzero
-  obtain ⟨R, hR_hdr, hbranch⟩ := augHDR_isAugmentedHDR π le_rfl
+  have haug_spec := augHDR_isAugmentedHDR π le_rfl
+  rw [isAugmentedHDR_def] at haug_spec
+  obtain ⟨R, hR_hdr, hbranch⟩ := haug_spec
   have hR_le1 : ∑ j ∈ R, (π.weights j : ℝ) ≤ 1 := by
     rw [← StdSimplex.sum_coe_weights π]
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ R)
@@ -727,7 +734,8 @@ theorem erratumConservativeness_fin2_nf_witness :
   have huniq : ∀ R : Finset (Fin 2),
       IsIHDR (idecInterval errConsSimplex2 1) (1 / 2 : ℝ) R → R = {0} := by
     intro R hR
-    have hcard_le : R.card ≤ 1 := by simpa using hR.2 {0} hihdr.1
+    rw [isIHDR_iff] at hR
+    have hcard_le : R.card ≤ 1 := by simpa using hR.2 {0} (isIHDR_iff.mp hihdr).1
     by_cases h0 : R = ∅
     · subst h0; have := hR.1; rw [hlow_empty] at this; linarith
     · have hcard1 : R.card = 1 :=
@@ -843,8 +851,7 @@ private lemma cornerMeasure_unique_minimizer_fin4 (A : Finset (Fin 4)) (hA_ne : 
     split_ifs with hy
     · exact h_in y hy
     · exact h_out y (Finset.mem_compl.mpr hy)
-  rw [hfun]
-  rfl
+  rw [hfun, cornerMeasure_def]
 
 private lemma cornerMeasure_injOn_fin4 :
     Set.InjOn
@@ -1144,10 +1151,13 @@ theorem fullCDEC_pipeline_witness :
   let P_ex : Fin 2 → Measure (Fin 3) := fun s ↦ nfPredictiveMeasure cdecN3_nonneg (cdecQ3_nonneg s)
   have hP_prob : ∀ s : Fin 2, IsProbabilityMeasure (P_ex s) := fun s ↦ by
     dsimp only [P_ex]; rw [nfPredictiveMeasure_def]; infer_instance
-  have hne : 𝓟.Nonempty := ⟨P_ex 0, subset_credalHull (by rintro _ ⟨s, rfl⟩; exact hP_prob s)
-    ⟨0, rfl⟩⟩
+  have hne : 𝓟.Nonempty := ⟨P_ex 0, by
+    dsimp only [𝓟]
+    rw [predictiveCredalSet_def]
+    exact subset_credalHull (by rintro _ ⟨s, rfl⟩; exact hP_prob s) ⟨0, rfl⟩⟩
   have hfgcs : IsFGCS 𝓟 := predictiveCredalSet_isFGCS cdecN3 cdecQ3 cdecN3_nonneg cdecQ3_nonneg
-  have hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P := hfgcs.1.1
+  have hprob : ∀ P ∈ 𝓟, IsProbabilityMeasure P :=
+    fun _ hP ↦ (isFGCS_iff.mp hfgcs).1.isProbabilityMeasure hP
   refine ⟨cdecN3, cdecQ3, cdecN3_nonneg, cdecQ3_nonneg, hne, hprob, ?_⟩
   dsimp only
   change (∀ s : Fin 2, (dirichletMeasure uniformDirichletPrior).weighted
@@ -1180,12 +1190,17 @@ theorem fullCDEC_pipeline_witness :
     apply Set.Subset.antisymm
     · rintro _ ⟨s, rfl⟩
       refine (mem_extremeMeasures_iff_not_convexComb hprob).mpr ?_
-      refine ⟨subset_credalHull (by rintro _ ⟨t, rfl⟩; exact hP_prob t) ⟨s, rfl⟩, ?_⟩
+      refine ⟨by
+        dsimp only [𝓟]
+        rw [predictiveCredalSet_def]
+        exact subset_credalHull (by rintro _ ⟨t, rfl⟩; exact hP_prob t) ⟨s, rfl⟩, ?_⟩
       intro Q₁ hQ₁ Q₂ hQ₂ a b ha hb hab hcomb
       have _ := hprob Q₁ hQ₁
       have _ := hprob Q₂ hQ₂
       have hQ_bounds : ∀ Q ∈ 𝓟, 60 / 64 ≤ Q.real {0} ∧ Q.real {0} ≤ 62 / 64 ∧
           Q.real {2} = 1 / 64 := fun Q hQ ↦ by
+        dsimp only [𝓟] at hQ
+        rw [predictiveCredalSet_def] at hQ
         obtain ⟨_, w, R, hw0, hw1, hR_range, hR_comb⟩ :=
           exists_convex_comb_of_mem_credalHull (by rintro _ ⟨t, rfl⟩; exact hP_prob t) hQ
         have hR0 : ∀ i, 60 / 64 ≤ (R i).real {0} ∧ (R i).real {0} ≤ 62 / 64 ∧
@@ -1304,8 +1319,9 @@ theorem fullCDEC_pipeline_witness :
     · exact Nat.succ_le_of_lt (Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr h0))
   have hcdec_ihdr : cdecIHDR 𝓟 (1 / 10 : ℝ) hne hprob (by norm_num) = {0} := by
     have h := isIHDR_cdecIHDR (𝓟 := 𝓟) hne hprob (by norm_num : (0 : ℝ) ≤ 1 / 10)
+    rw [isIHDR_iff] at h
     have hcard_le : (cdecIHDR 𝓟 (1 / 10 : ℝ) hne hprob (by norm_num)).card ≤ 1 := by
-      simpa using h.2 {0} hihdr0.1
+      simpa using h.2 {0} (isIHDR_iff.mp hihdr0).1
     by_cases h0 : cdecIHDR 𝓟 (1 / 10 : ℝ) hne hprob (by norm_num) = ∅
     · have hc := h.1; rw [h0, Finset.coe_empty, lowerProb_empty] at hc; linarith
     · have hcard1 : (cdecIHDR 𝓟 (1 / 10 : ℝ) hne hprob (by norm_num)).card = 1 :=
@@ -1313,8 +1329,10 @@ theorem fullCDEC_pipeline_witness :
       obtain ⟨a, ha⟩ := Finset.card_eq_one.mp hcard1
       have ha_cov := h.1
       rw [ha, Finset.coe_singleton] at ha_cov
-      have hmem0 : P_ex 0 ∈ 𝓟 :=
-        subset_credalHull (by rintro _ ⟨s, rfl⟩; exact hP_prob s) ⟨0, rfl⟩
+      have hmem0 : P_ex 0 ∈ 𝓟 := by
+        dsimp only [𝓟]
+        rw [predictiveCredalSet_def]
+        exact subset_credalHull (by rintro _ ⟨s, rfl⟩; exact hP_prob s) ⟨0, rfl⟩
       have ha_le : 1 - 1 / 10 ≤ (P_ex 0).real {a} :=
         ha_cov.trans (lowerProb_le_of_mem hmem0 {a})
       dsimp only [P_ex] at ha_le
@@ -1418,8 +1436,14 @@ theorem fullIDEC_pipeline_witness :
       (1 / 20 : ℝ) * (1 - 1 / 20) * (30 / 19) * (2 + 30 / 19) /
         ((1 - 1 / 20) * (1 + 30 / 19) ^ 2 + 1 / 20) := by
     rw [hrep]; exact hcons.2
-  exact ⟨rfl, weighted_dirichletMeasure_prod_rpow uniformDirichletPrior_pos
-    (virtualCounts_nonneg idecWitN4_nonneg idecWitQ4_nonneg), hrep, hpred, hihdr,
+  have hw_dir : (dirichletMeasure uniformDirichletPrior).weighted
+        (fun π ↦ Real.toNNReal (likelihoodFun (virtualCounts idecWitN4 idecWitQ4) π)) =
+      dirichletMeasure (posteriorParams uniformDirichletPrior
+        (virtualCounts idecWitN4 idecWitQ4)) := by
+    simp_rw [likelihoodFun_def]
+    exact weighted_dirichletMeasure_prod_rpow uniformDirichletPrior_pos
+      (virtualCounts_nonneg idecWitN4_nonneg idecWitQ4_nonneg)
+  exact ⟨rfl, hw_dir, hrep, hpred, hihdr,
     idecTU_eq_idecAU_add_idecEU exIntSimplex _, hcons1, hcons2⟩
 
 end PipelineNonVacuityWitnesses

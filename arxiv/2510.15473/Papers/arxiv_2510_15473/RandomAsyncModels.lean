@@ -26,7 +26,7 @@ import Papers.arxiv_2510_15473.ProcessProperties
 
 Formalizes the random matching and asynchronous (single-edge) corollaries of Sections 2.3 and 7
 (`arXiv:2510.15473v1`):
-1. Random matching model (`\label{cor:RM}`, Eq. `\eqref{eq:matching_spectral}`):
+1. Random matching model (Corollary 3, Eq. (2.4), `Camera-Ready-arXiv-long.tex:766, 2309-2314`):
    `IsRandomMatchingModel.isGoodMatchingSeq`, `corRM_standard`, `corRM_hs`,
    `exists_corRM_standard`, `exists_corRM_hs`.
 2. Asynchronous (single-edge) model (Section 2.3):
@@ -373,7 +373,7 @@ private lemma rm_time_bound {n K α : ℝ} (hn_pos : 0 < n) (hK : 1 ≤ K) (hα_
             (by norm_num)
   linarith
 
-/-- Corollary `\ref{cor:RM}` (Eq. `\eqref{eq:matching_spectral}`) for `standardRun` under
+/-- Corollary 3 (Eq. (2.4), `Camera-Ready-arXiv-long.tex:766, 2309-2314`) for `standardRun` under
 explicit large-`n` thresholds. -/
 theorem corRM_standard {V Ω : Type*} [Fintype V] [MeasurableSpace Ω]
     {G : SimpleGraph V} [DecidableRel G.Adj] [MeasurableSpace (Subgraph G)]
@@ -424,7 +424,7 @@ theorem corRM_standard {V Ω : Type*} [Fintype V] [MeasurableSpace Ω]
         mul_le_mul_of_nonneg_left htime hC₀
     _ = C * (Real.log (K * n) / (pMin * (Δ : ℝ) * (1 - lam))) := by dsimp only [C]; ring
 
-/-- Corollary `\ref{cor:RM}` (Eq. `\eqref{eq:matching_spectral}`) for `hsRun` under explicit
+/-- Corollary 3 (Eq. (2.4), `Camera-Ready-arXiv-long.tex:766, 2309-2314`) for `hsRun` under explicit
 large-`n` thresholds. -/
 theorem corRM_hs {V T Ω : Type*} [Fintype V] [Fintype T] [MeasurableSpace Ω]
     {G : SimpleGraph V} [DecidableRel G.Adj] [MeasurableSpace (Subgraph G)]
@@ -491,7 +491,8 @@ private lemma exists_cor_ra_params {c : ℝ} (hc0 : 0 < c) :
     (Nat.le_ceil _).trans (by exact_mod_cast le_trans (Nat.le_add_right _ 16) hn)
   exact large_n_thresholds_ra hδ0 hle
 
-/-- Asymptotic `O(...)` statement of Corollary `\ref{cor:RM}` for `standardRun`. -/
+/-- Asymptotic `O(...)` statement of Corollary 3 (`Camera-Ready-arXiv-long.tex:2309-2314`) for
+`standardRun`. -/
 theorem exists_corRM_standard {c : ℝ} (hc0 : 0 < c) :
     ∃ C > 0, ∃ n₀ : ℕ, 16 ≤ n₀ ∧
       ∀ {V Ω : Type*} [Fintype V] [MeasurableSpace Ω]
@@ -519,7 +520,8 @@ theorem exists_corRM_standard {c : ℝ} (hc0 : 0 < c) :
   obtain ⟨hn14, hδ_ll, hδ_dom⟩ := hthresh hcard
   exact corRM_standard hconn hM hdeg hs x₀ hK hx₀ hc0 hn14 hδ_ll hδ_dom
 
-/-- Asymptotic `O(...)` statement of Corollary `\ref{cor:RM}` for `hsRun`. -/
+/-- Asymptotic `O(...)` statement of Corollary 3 (`Camera-Ready-arXiv-long.tex:2309-2314`) for
+`hsRun`. -/
 theorem exists_corRM_hs {c : ℝ} (hc0 : 0 < c) :
     ∃ C > 0, ∃ n₀ : ℕ, 16 ≤ n₀ ∧
       ∀ {V T Ω : Type*} [Fintype V] [Fintype T] [MeasurableSpace Ω]

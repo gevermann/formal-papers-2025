@@ -10,6 +10,12 @@ module
 -/
 
 public import Papers.arxiv_2508_10245.ThreeDimM1
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Theorem 2 (Part II): Coordinate-$m_2$ (Degree 14), Coordinate-$m_3$ (Degree 17), and Theorem 2

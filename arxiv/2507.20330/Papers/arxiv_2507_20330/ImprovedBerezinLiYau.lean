@@ -28,7 +28,7 @@ consequences* (`arXiv:2507.20330v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.20330».improved_berezin_li_yau_dim_two_quartic`: Eq. (2.14).
+* `Papers.«arxiv-2507.20330».improved_berezin_li_yau_dim_two_quartic`: Eq. (2.12).
 * `Papers.«arxiv-2507.20330».improved_berezin_li_yau_dim_two`: Theorem 1.1 (`n = 2`, `157/480`).
 * `Papers.«arxiv-2507.20330».improved_berezin_li_yau`: Theorem 1.1 (`n \ge 2`, repaired constant).
 * `Papers.«arxiv-2507.20330».dirichlet_eigenvalue_lower_bound_improved` and
@@ -39,7 +39,7 @@ consequences* (`arXiv:2507.20330v1`).
 ## Source correspondence
 
 Corresponds to `BLYK_2025_.tex`:
-* Theorem 1.1, Eq. (2.14):
+* Theorem 1.1, Eq. (2.12):
   `improved_berezin_li_yau_dim_two_quartic`, `improved_berezin_li_yau_dim_two`,
   `improved_berezin_li_yau`.
 * Corollary 2.7: `dirichlet_eigenvalue_lower_bound_improved`,
@@ -52,7 +52,7 @@ See `README.md#formalization-notes` for Eq. (1.14), repaired for `n \ge 3` by
 `repairedDirichletImprovementConst`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,7 +63,7 @@ open scoped ENNReal Gradient InnerProductSpace Interval NNReal Real Topology
 
 /-! ### Part 4: Theorem 1.1 (Planar Quartic + All `n \ge 2`) -/
 
-/-- **Eq. (2.14) (`BLYK_2025_.tex` lines 800–801)**: exact planar (`n = 2`)
+/-- **Eq. (2.12) (`BLYK_2025_.tex` lines 799–802)**: exact planar (`n = 2`)
 quartic Riesz-mean bound for `\lambda > (2\pi)^2 / (|\Omega|\,\omega(2))`. -/
 theorem improved_berezin_li_yau_dim_two_quartic
     {Ω : Opens (EuclideanSpace ℝ (Fin 2))}
@@ -275,9 +275,9 @@ theorem improved_berezin_li_yau {n : ℕ} (hn : 2 ≤ n)
   set L := Real.sqrt lam
   have hL_pos : 0 < L := Real.sqrt_pos.mpr hlam
   have hL_sq : L ^ 2 = lam := Real.sq_sqrt hlam.le
-  -- From Eq. (2.11), `J₁ / 2 ≤ q_n * L < L / 5`.
+  -- From Eq. (2.10), `J₁ / 2 ≤ q_n * L < L / 5`.
   have hJ_q : J₁ / 2 ≤ dirichletGammaRatio n * L := by
-    have h211 := (four_mul_gamma_rpow_mul_inertiaRatioJ1_lt_sqrt hn hΩ_bd hΩ_ne hlam_w).2
+    have h210 := (four_mul_gamma_rpow_mul_inertiaRatioJ1_lt_sqrt hn hΩ_bd hΩ_ne hlam_w).2
     rw [dirichletGammaRatio_def]
     have hhalf : (Real.sqrt ((n : ℝ) + 2) /
         (8 * Real.sqrt (n : ℝ) * Real.Gamma (1 + (n : ℝ) / 2) ^ ((2 : ℝ) / (n : ℝ)))) * L =
@@ -589,7 +589,7 @@ theorem improved_berezin_li_yau {n : ℕ} (hn : 2 ≤ n)
 
 /-- **Corollary 2.7 (`BLYK_2025_.tex` lines 1008–1014)** with
 explicit constant `repairedDirichletImprovementConst n > 0`: for every bounded nonempty open set
-`\Omega \subseteq \mathbb{R}^n` (`n \ge 2`) and every `k \ge 1`, Eq. (2.15) holds. -/
+`\Omega \subseteq \mathbb{R}^n` (`n \ge 2`) and every `k \ge 1`, Eq. (2.13) holds. -/
 theorem dirichlet_eigenvalue_counting_improvement_repaired {n : ℕ} (hn : 2 ≤ n)
     {Ω : Opens (EuclideanSpace ℝ (Fin n))}
     (hΩ_bd : IsBounded (Ω : Set (EuclideanSpace ℝ (Fin n))))
@@ -680,7 +680,7 @@ theorem dirichlet_eigenvalue_counting_improvement_repaired {n : ℕ} (hn : 2 ≤
   exact le_of_mul_le_mul_right (by linarith) hdiv_pos
 
 /-- **Corollary 2.7 (verbatim existential form, `BLYK_2025_.tex`
-lines 1008–1014)**: there exists a dimension-dependent constant `C_1 > 0` such that Eq. (2.15)
+lines 1008–1014)**: there exists a dimension-dependent constant `C_1 > 0` such that Eq. (2.13)
 holds for every bounded nonempty open `\Omega \subseteq \mathbb{R}^n` (`n \ge 2`) and `k \ge 1`. -/
 theorem dirichlet_eigenvalue_lower_bound_improved {n : ℕ} (hn : 2 ≤ n) :
     ∃ C₁ : ℝ, 0 < C₁ ∧
@@ -1076,7 +1076,7 @@ theorem exists_polya_eigenvalue_in_interval_dirichlet {n : ℕ} (hn : 2 ≤ n)
   rw [Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
   linarith
 
-/-- **Corollary 1.2 (`BLYK_2025_.tex` lines 331–337 & 1073–1075)**:
+/-- **Corollary 1.2 (`BLYK_2025_.tex` lines 327–332 & 1073–1075)**:
 for every bounded nonempty open set `\Omega \subseteq \mathbb{R}^n` in dimension `n \ge 3`, there
 are infinitely many indices `k \ge 1` for which `\lambda_k(\Omega)` satisfies Pólya's conjecture
 `\lambda_k(\Omega) \ge \frac{(2\pi)^2}{(|\Omega|\,\omega(n))^{2/n}} k^{2/n}`. -/

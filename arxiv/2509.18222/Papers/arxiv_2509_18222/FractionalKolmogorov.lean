@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2509_18222.FractionalKernel
+public import Papers.arxiv_2509_18222.FractionalLotkaVolterra
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -28,53 +29,53 @@ solution and exact discrete-time maps with power-law memory for two interacting 
 
 - `Papers.arxiv_2509_18222.fractionalKolmogorovLogInc`,
   `Papers.arxiv_2509_18222.fractionalKolmogorovOrbit`: exact discrete-time fractional
-  Kolmogorov map with power-law memory (`\eqref{KM-X-5}`–`\eqref{KM-Y-5}`).
+  Kolmogorov map with power-law memory (Eqs. (64)–(65)).
 - `Papers.arxiv_2509_18222.log_fractionalKolmogorovOrbit_fst_sub_init`,
   `Papers.arxiv_2509_18222.log_fractionalKolmogorovOrbit_snd_sub_init`,
   `Papers.arxiv_2509_18222.log_sub_eq_fractionalKolmogorovLogInc_of_volterraSum`: cumulative
-  Volterra sum equations (`\eqref{KM-X-3}`–`\eqref{KM-Y-4}`) and their step-difference
-  reduction to `\eqref{KM-X-5}`–`\eqref{KM-Y-5}`.
+  Volterra sum equations (Eqs. (60)–(63)) and their step-difference
+  reduction to Eqs. (64)–(65).
 - `Papers.arxiv_2509_18222.fractionalKolmogorovPreySol`,
   `Papers.arxiv_2509_18222.fractionalKolmogorovPredatorSol`: continuous-time exact piecewise
-  solutions (`\eqref{KM-X-2}`–`\eqref{KM-Y-2}`), their Volterra kick-integral identities
-  (`\eqref{KM-X-1}`–`\eqref{KM-Y-1}` corrected), their inter-kick Riemann–Liouville fractional
+  solutions (Eqs. (58)–(59)), their Volterra kick-integral identities
+  (Eqs. (56)–(57) corrected), their inter-kick Riemann–Liouville fractional
   derivative annihilation, their $(1 - \alpha_i)$-order fractional integral jumps at kick times,
-  and their left limits at kick times (`\eqref{XYn}`).
+  and their left limits at kick times (Eq. (14)).
 - `Papers.arxiv_2509_18222.tendsto_fractionalKolmogorovLogInc_nhdsLT_one`: convergence to the
   memoryless kicked Kolmogorov map as $\alpha_1, \alpha_2 \to 1^-$.
 - `Papers.arxiv_2509_18222.linearKolmogorovGrowth`,
   `Papers.arxiv_2509_18222.linearKolmogorovPreyLogInc_ne_lotkaVolterra_one`,
   `Papers.arxiv_2509_18222.linearKolmogorovPredatorLogInc_ne_lotkaVolterra_one`: linear
-  specialization (`\eqref{param}`) and non-coincidence with the generalized Lotka–Volterra map
+  specialization (Eq. (68)) and non-coincidence with the generalized Lotka–Volterra map
   with memory.
 - `Papers.arxiv_2509_18222.erratum_km_x_1_swapped_F_counterexample`: counterexample witnessing
-  the swapped $F_1 / F_2$ index misprint in `\eqref{KM-X-1}`–`\eqref{KM-Y-1}`.
+  the swapped $F_1 / F_2$ index misprint in Eqs. (56)–(57).
 
 ## Source correspondence
 
 * `Lotka-Volterra_ArXiV_.tex` (`arXiv:2509.18222v1`):
-  - Equations `\eqref{EQ-PP-1a}`–`\eqref{EQ-PP-F1b}`: fractional kicked Kolmogorov differential
+  - Equations (47)–(54): fractional kicked Kolmogorov differential
     system with growth rates $F_1, F_2$.
-  - Equations `\eqref{KM-X-1}`–`\eqref{KM-Y-1}` (corrected):
+  - Equations (56)–(57) (corrected):
     `log_fractionalKolmogorovPreySol_eq_rlKickIntegral`,
     `log_fractionalKolmogorovPredatorSol_eq_rlKickIntegral`.
-  - Equations `\eqref{KM-X-2}`–`\eqref{KM-Y-2}`: `fractionalKolmogorovPreySol`,
+  - Equations (58)–(59): `fractionalKolmogorovPreySol`,
     `fractionalKolmogorovPredatorSol`, `log_fractionalKolmogorovPreySol_sub_init_of_mem_Ioo`,
     `log_fractionalKolmogorovPredatorSol_sub_init_of_mem_Ioo`.
-  - Equation `\eqref{XYn}`: `tendsto_fractionalKolmogorovPreySol_nhdsLT_kick`,
+  - Equation (14): `tendsto_fractionalKolmogorovPreySol_nhdsLT_kick`,
     `tendsto_fractionalKolmogorovPredatorSol_nhdsLT_kick`.
-  - Equations `\eqref{KM-X-3}`–`\eqref{KM-Y-4}`:
+  - Equations (60)–(63):
     `log_fractionalKolmogorovOrbit_fst_sub_init`,
     `log_fractionalKolmogorovOrbit_fst_succ_sub_init`,
     `log_fractionalKolmogorovOrbit_snd_sub_init`,
     `log_fractionalKolmogorovOrbit_snd_succ_sub_init`.
-  - Equations `\eqref{KM-X-5}`–`\eqref{KM-Y-5}`: `fractionalKolmogorovLogInc`,
+  - Equations (64)–(65): `fractionalKolmogorovLogInc`,
     `fractionalKolmogorovOrbit`, `log_sub_eq_fractionalKolmogorovLogInc_of_volterraSum`.
-  - Linear specialization `\eqref{param}` and non-coincidence:
+  - Linear specialization Eq. (68) and non-coincidence:
     `linearKolmogorovGrowth`, `linearKolmogorovPreyLogInc_eq`,
     `linearKolmogorovPredatorLogInc_eq`, `linearKolmogorovPreyLogInc_ne_lotkaVolterra_one`,
     `linearKolmogorovPredatorLogInc_ne_lotkaVolterra_one`.
-  - Equations `\eqref{KM-X-1}`–`\eqref{KM-Y-1}` (swapped $F_1 / F_2$ misprint):
+  - Equations (56)–(57) (swapped $F_1 / F_2$ misprint):
     `erratum_km_x_1_swapped_F_counterexample`.
 -/
 
@@ -88,11 +89,12 @@ namespace Papers.arxiv_2509_18222
 /-! ### Discrete-Time Fractional Kolmogorov Map with Memory -/
 
 /-- Logarithmic step increment $\ln Z_{n+1} - \ln Z_n$ at step $n$ in the discrete fractional
-Kolmogorov map with power-law memory (`\eqref{KM-X-5}`–`\eqref{KM-Y-5}`), returning $0$ at
+Kolmogorov map with power-law memory (Eqs. (64)–(65)), returning $0$ at
 $n = 0$ (where $Z_1 = Z_0$) and
 $\frac{T^\alpha}{\Gamma(\alpha)} F(X_n, Y_n) +
 \frac{T^\alpha}{\Gamma(\alpha)} \sum_{k=1}^{n-1} F(X_k, Y_k) \mathcal{V}_\alpha(n - k)$
 for $n \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fractionalKolmogorovLogInc (F : ℝ → ℝ → ℝ) (T α : ℝ)
     (X Y : ℕ → ℝ) : ℕ → ℝ
   | 0 => 0
@@ -183,6 +185,7 @@ private theorem fractionalKolmogorovPrefix_of_le (F₁ F₂ : ℝ → ℝ → �
 /-- Recursive discrete-time orbit $(X_n, Y_n)_{n \ge 0}$ generated by the fractional Kolmogorov
 map with periodic kicks of period $T$, memory orders $\alpha_1, \alpha_2$, growth rates
 $F_1, F_2$, and initial state $(x_0, y_0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fractionalKolmogorovOrbit (F₁ F₂ : ℝ → ℝ → ℝ)
     (T α₁ α₂ x₀ y₀ : ℝ) (n : ℕ) : ℝ × ℝ :=
   fractionalKolmogorovPrefix F₁ F₂ T α₁ α₂ x₀ y₀ n n
@@ -248,7 +251,7 @@ theorem fractionalKolmogorovOrbit_snd_pos (F₁ F₂ : ℝ → ℝ → ℝ)
 
 /-! ### Cumulative Volterra Sum Equations and Step-Difference Reduction -/
 
-/-- Cumulative Volterra sum equation (`\eqref{KM-X-4}`) for the prey orbit at every $n \ge 0$:
+/-- Cumulative Volterra sum equation (Eq. (62)) for the prey orbit at every $n \ge 0$:
 $$\ln X_n - \ln x_0 = \frac{T^{\alpha_1}}{\Gamma(\alpha_1)}
   \sum_{k=1}^{n-1} F_1(X_k, Y_k) (n - k)^{\alpha_1 - 1}.$$ -/
 theorem log_fractionalKolmogorovOrbit_fst_sub_init (F₁ F₂ : ℝ → ℝ → ℝ)
@@ -299,7 +302,7 @@ theorem log_fractionalKolmogorovOrbit_fst_sub_init (F₁ F₂ : ℝ → ℝ → 
           push_cast
           ring_nf
 
-/-- Cumulative Volterra sum equation (`\eqref{KM-X-3}`) for the prey orbit at $n + 1$:
+/-- Cumulative Volterra sum equation (Eq. (60)) for the prey orbit at $n + 1$:
 $$\ln X_{n+1} - \ln x_0 = \frac{T^{\alpha_1}}{\Gamma(\alpha_1)}
   \sum_{k=1}^{n} F_1(X_k, Y_k) (n + 1 - k)^{\alpha_1 - 1}.$$ -/
 theorem log_fractionalKolmogorovOrbit_fst_succ_sub_init (F₁ F₂ : ℝ → ℝ → ℝ)
@@ -317,7 +320,7 @@ theorem log_fractionalKolmogorovOrbit_fst_succ_sub_init (F₁ F₂ : ℝ → ℝ
   push_cast
   rfl
 
-/-- Cumulative Volterra sum equation (`\eqref{KM-Y-4}`) for the predator orbit at every $n \ge 0$:
+/-- Cumulative Volterra sum equation (Eq. (63)) for the predator orbit at every $n \ge 0$:
 $$\ln Y_n - \ln y_0 = \frac{T^{\alpha_2}}{\Gamma(\alpha_2)}
   \sum_{k=1}^{n-1} F_2(X_k, Y_k) (n - k)^{\alpha_2 - 1}.$$ -/
 theorem log_fractionalKolmogorovOrbit_snd_sub_init (F₁ F₂ : ℝ → ℝ → ℝ)
@@ -368,7 +371,7 @@ theorem log_fractionalKolmogorovOrbit_snd_sub_init (F₁ F₂ : ℝ → ℝ → 
           push_cast
           ring_nf
 
-/-- Cumulative Volterra sum equation (`\eqref{KM-Y-3}`) for the predator orbit at $n + 1$:
+/-- Cumulative Volterra sum equation (Eq. (61)) for the predator orbit at $n + 1$:
 $$\ln Y_{n+1} - \ln y_0 = \frac{T^{\alpha_2}}{\Gamma(\alpha_2)}
   \sum_{k=1}^{n} F_2(X_k, Y_k) (n + 1 - k)^{\alpha_2 - 1}.$$ -/
 theorem log_fractionalKolmogorovOrbit_snd_succ_sub_init (F₁ F₂ : ℝ → ℝ → ℝ)
@@ -386,8 +389,8 @@ theorem log_fractionalKolmogorovOrbit_snd_succ_sub_init (F₁ F₂ : ℝ → ℝ
   push_cast
   rfl
 
-/-- Step-difference derivation of `\eqref{KM-X-5}`–`\eqref{KM-Y-5}` from the cumulative Volterra
-sum equations `\eqref{KM-X-3}`–`\eqref{KM-Y-4}` via `volterraSum_succ_sub`. -/
+/-- Step-difference derivation of Eqs. (64)–(65) from the cumulative Volterra
+sum equations (60)–(63) via `volterraSum_succ_sub`. -/
 theorem log_sub_eq_fractionalKolmogorovLogInc_of_volterraSum
     (F : ℝ → ℝ → ℝ) (T α z₀ : ℝ) (X Y Z : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n)
     (h_succ : Real.log (Z (n + 1)) - Real.log z₀ =
@@ -408,7 +411,8 @@ theorem log_sub_eq_fractionalKolmogorovLogInc_of_volterraSum
 
 /-- Exact continuous-time prey solution $X(t)$ for the generalized Kolmogorov model with periodic
 kicks of period $T$, memory orders $\alpha_1, \alpha_2$, growth rates $F_1, F_2$, and initial
-state $(x_0, y_0)$ (`\eqref{KM-X-2}`). -/
+state $(x_0, y_0)$ (Eq. (58)). -/
+@[nolint defsWithUnderscore]
 noncomputable def fractionalKolmogorovPreySol (F₁ F₂ : ℝ → ℝ → ℝ)
     (T α₁ α₂ x₀ y₀ t : ℝ) : ℝ :=
   x₀ * Real.exp
@@ -420,7 +424,8 @@ noncomputable def fractionalKolmogorovPreySol (F₁ F₂ : ℝ → ℝ → ℝ)
 
 /-- Exact continuous-time predator solution $Y(t)$ for the generalized Kolmogorov model with
 periodic kicks of period $T$, memory orders $\alpha_1, \alpha_2$, growth rates $F_1, F_2$, and
-initial state $(x_0, y_0)$ (`\eqref{KM-Y-2}`). -/
+initial state $(x_0, y_0)$ (Eq. (59)). -/
+@[nolint defsWithUnderscore]
 noncomputable def fractionalKolmogorovPredatorSol (F₁ F₂ : ℝ → ℝ → ℝ)
     (T α₁ α₂ x₀ y₀ t : ℝ) : ℝ :=
   y₀ * Real.exp
@@ -480,7 +485,7 @@ private lemma sum_shiftedImpulseKernel_eq_of_lt {T α t : ℝ} {N : ℕ} (w : �
   rw [shiftedImpulseKernel_of_lt htk, mul_zero]
 
 /-- On the open inter-kick interval $(nT, (n+1)T)$, the logarithm of the prey solution satisfies
-`\eqref{KM-X-2}`:
+Eq. (58):
 $$\ln X(t) - \ln x_0 = \frac{T}{\Gamma(\alpha_1)}
   \sum_{k=1}^n F_1(X_k, Y_k) (t - kT)^{\alpha_1 - 1}.$$ -/
 theorem log_fractionalKolmogorovPreySol_sub_init_of_mem_Ioo (F₁ F₂ : ℝ → ℝ → ℝ)
@@ -503,7 +508,7 @@ theorem log_fractionalKolmogorovPreySol_sub_init_of_mem_Ioo (F₁ F₂ : ℝ →
   rw [shiftedImpulseKernel_of_gt hkt]
 
 /-- On the open inter-kick interval $(nT, (n+1)T)$, the logarithm of the predator solution
-satisfies `\eqref{KM-Y-2}`:
+satisfies Eq. (59):
 $$\ln Y(t) - \ln y_0 = \frac{T}{\Gamma(\alpha_2)}
   \sum_{k=1}^n F_2(X_k, Y_k) (t - kT)^{\alpha_2 - 1}.$$ -/
 theorem log_fractionalKolmogorovPredatorSol_sub_init_of_mem_Ioo (F₁ F₂ : ℝ → ℝ → ℝ)
@@ -525,10 +530,10 @@ theorem log_fractionalKolmogorovPredatorSol_sub_init_of_mem_Ioo (F₁ F₂ : ℝ
     exact (mul_le_mul_of_nonneg_right hle hT.le).trans_lt ht.1
   rw [shiftedImpulseKernel_of_gt hkt]
 
-/-- At kick time $t = kT$ ($k \ge 1$, $\alpha_1 < 1$), the continuous-time prey solution evaluates
+/-- At kick time $t = kT$ ($k \ge 1$), the continuous-time prey solution evaluates
 to the $k$-th discrete orbit state $X_k$. -/
 theorem fractionalKolmogorovPreySol_kick (F₁ F₂ : ℝ → ℝ → ℝ)
-    (T α₁ α₂ x₀ y₀ : ℝ) {k : ℕ} (hk : 1 ≤ k) (hT : 0 < T) (hα₁ : α₁ < 1) (hx₀ : 0 < x₀) :
+    (T α₁ α₂ x₀ y₀ : ℝ) {k : ℕ} (hk : 1 ≤ k) (hT : 0 < T) (hx₀ : 0 < x₀) :
     fractionalKolmogorovPreySol F₁ F₂ T α₁ α₂ x₀ y₀ ((k : ℝ) * T) =
       (fractionalKolmogorovOrbit F₁ F₂ T α₁ α₂ x₀ y₀ k).1 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
@@ -546,9 +551,8 @@ theorem fractionalKolmogorovPreySol_kick (F₁ F₂ : ℝ → ℝ → ℝ)
            (fractionalKolmogorovOrbit F₁ F₂ T α₁ α₂ x₀ y₀ j).2 *
           (((m + 1 : ℕ) - j : ℝ) ^ (α₁ - 1)) := by
     rw [hfloor, hIcc, Finset.sum_insert hnot]
-    have hzero : shiftedImpulseKernel (m + 1) T α₁ (((m + 1 : ℕ) : ℝ) * T) = 0 := by
-      rw [shiftedImpulseKernel_def]
-      simp [Real.zero_rpow (by linarith : α₁ - 1 ≠ 0)]
+    have hzero : shiftedImpulseKernel (m + 1) T α₁ (((m + 1 : ℕ) : ℝ) * T) = 0 :=
+      shiftedImpulseKernel_of_le le_rfl
     rw [hzero, mul_zero, zero_add, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j hj ↦ ?_
     have hjk : j < m + 1 := by have := (Finset.mem_Icc.mp hj).2; omega
@@ -573,10 +577,10 @@ theorem fractionalKolmogorovPreySol_kick (F₁ F₂ : ℝ → ℝ → ℝ)
   have hpos2 := fractionalKolmogorovOrbit_fst_pos F₁ F₂ T α₁ α₂ x₀ y₀ hx₀ (m + 1)
   rw [← Real.exp_log hpos1, hlog, Real.exp_log hpos2]
 
-/-- At kick time $t = kT$ ($k \ge 1$, $\alpha_2 < 1$), the continuous-time predator solution
+/-- At kick time $t = kT$ ($k \ge 1$), the continuous-time predator solution
 evaluates to the $k$-th discrete orbit state $Y_k$. -/
 theorem fractionalKolmogorovPredatorSol_kick (F₁ F₂ : ℝ → ℝ → ℝ)
-    (T α₁ α₂ x₀ y₀ : ℝ) {k : ℕ} (hk : 1 ≤ k) (hT : 0 < T) (hα₂ : α₂ < 1) (hy₀ : 0 < y₀) :
+    (T α₁ α₂ x₀ y₀ : ℝ) {k : ℕ} (hk : 1 ≤ k) (hT : 0 < T) (hy₀ : 0 < y₀) :
     fractionalKolmogorovPredatorSol F₁ F₂ T α₁ α₂ x₀ y₀ ((k : ℝ) * T) =
       (fractionalKolmogorovOrbit F₁ F₂ T α₁ α₂ x₀ y₀ k).2 := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
@@ -594,9 +598,8 @@ theorem fractionalKolmogorovPredatorSol_kick (F₁ F₂ : ℝ → ℝ → ℝ)
            (fractionalKolmogorovOrbit F₁ F₂ T α₁ α₂ x₀ y₀ j).2 *
           (((m + 1 : ℕ) - j : ℝ) ^ (α₂ - 1)) := by
     rw [hfloor, hIcc, Finset.sum_insert hnot]
-    have hzero : shiftedImpulseKernel (m + 1) T α₂ (((m + 1 : ℕ) : ℝ) * T) = 0 := by
-      rw [shiftedImpulseKernel_def]
-      simp [Real.zero_rpow (by linarith : α₂ - 1 ≠ 0)]
+    have hzero : shiftedImpulseKernel (m + 1) T α₂ (((m + 1 : ℕ) : ℝ) * T) = 0 :=
+      shiftedImpulseKernel_of_le le_rfl
     rw [hzero, mul_zero, zero_add, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j hj ↦ ?_
     have hjk : j < m + 1 := by have := (Finset.mem_Icc.mp hj).2; omega
@@ -622,7 +625,7 @@ theorem fractionalKolmogorovPredatorSol_kick (F₁ F₂ : ℝ → ℝ → ℝ)
   have hpos2 := fractionalKolmogorovOrbit_snd_pos F₁ F₂ T α₁ α₂ x₀ y₀ hy₀ (m + 1)
   rw [← Real.exp_log hpos1, hlog, Real.exp_log hpos2]
 
-/-- Left-limit convergence (`\eqref{XYn}`) of the continuous-time prey solution at kick time
+/-- Left-limit convergence (Eq. (14)) of the continuous-time prey solution at kick time
 $kT$ ($k \ge 1$): $\lim_{t \to (kT)^-} X(t) = X_k$. -/
 theorem tendsto_fractionalKolmogorovPreySol_nhdsLT_kick (F₁ F₂ : ℝ → ℝ → ℝ)
     (T α₁ α₂ x₀ y₀ : ℝ) {k : ℕ} (hk : 1 ≤ k) (hT : 0 < T) (hx₀ : 0 < x₀) :
@@ -672,7 +675,7 @@ theorem tendsto_fractionalKolmogorovPreySol_nhdsLT_kick (F₁ F₂ : ℝ → ℝ
   rw [← hval]
   exact hexp
 
-/-- Left-limit convergence (`\eqref{XYn}`) of the continuous-time predator solution at kick time
+/-- Left-limit convergence (Eq. (14)) of the continuous-time predator solution at kick time
 $kT$ ($k \ge 1$): $\lim_{t \to (kT)^-} Y(t) = Y_k$. -/
 theorem tendsto_fractionalKolmogorovPredatorSol_nhdsLT_kick (F₁ F₂ : ℝ → ℝ → ℝ)
     (T α₁ α₂ x₀ y₀ : ℝ) {k : ℕ} (hk : 1 ≤ k) (hT : 0 < T) (hy₀ : 0 < y₀) :
@@ -722,44 +725,50 @@ theorem tendsto_fractionalKolmogorovPredatorSol_nhdsLT_kick (F₁ F₂ : ℝ →
   rw [← hval]
   exact hexp
 
-/-- Fractional Volterra kick-integral equation (`\eqref{KM-X-1}` with the corrected $F_1$
-index) satisfied by the continuous-time prey solution on $(nT, (n+1)T)$. -/
+/-- Fractional Volterra kick-integral equation (Eq. (56) with the corrected $F_1$
+index) satisfied by the continuous-time prey solution on $(nT, (n+1)T)$, integrating $F_1$ on the
+left-limit trajectories $(X(\tau - 0), Y(\tau - 0))$ against the periodic Dirac kick measure. -/
 theorem log_fractionalKolmogorovPreySol_eq_rlKickIntegral (F₁ F₂ : ℝ → ℝ → ℝ)
-    (T α₁ α₂ x₀ y₀ t : ℝ) {n : ℕ} (hT : 0 < T) (hα₁ : α₁ < 1) (hα₂ : α₂ < 1)
-    (hx₀ : 0 < x₀) (hy₀ : 0 < y₀)
+    (T α₁ α₂ x₀ y₀ t : ℝ) {n : ℕ} (hT : 0 < T) (hx₀ : 0 < x₀) (hy₀ : 0 < y₀)
     (ht : t ∈ Ioo ((n : ℝ) * T) (((n + 1 : ℕ) : ℝ) * T)) :
     Real.log (fractionalKolmogorovPreySol F₁ F₂ T α₁ α₂ x₀ y₀ t) - Real.log x₀ =
       riemannLiouvilleKickIntegral α₁ T
-        (fun τ ↦ F₁ (fractionalKolmogorovPreySol F₁ F₂ T α₁ α₂ x₀ y₀ τ)
-                    (fractionalKolmogorovPredatorSol F₁ F₂ T α₁ α₂ x₀ y₀ τ)) t := by
+        (fun τ ↦
+          F₁ (limUnder (𝓝[<] τ) (fractionalKolmogorovPreySol F₁ F₂ T α₁ α₂ x₀ y₀))
+             (limUnder (𝓝[<] τ) (fractionalKolmogorovPredatorSol F₁ F₂ T α₁ α₂ x₀ y₀))) t := by
   rw [log_fractionalKolmogorovPreySol_sub_init_of_mem_Ioo F₁ F₂ T α₁ α₂ x₀ y₀ t hT hx₀ ht,
     riemannLiouvilleKickIntegral_eq_sum hT ht.1 ht.2.le]
   congr 1
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
-  rw [fractionalKolmogorovPreySol_kick F₁ F₂ T α₁ α₂ x₀ y₀ hk1 hT hα₁ hx₀,
-    fractionalKolmogorovPredatorSol_kick F₁ F₂ T α₁ α₂ x₀ y₀ hk1 hT hα₂ hy₀]
+  rw [(tendsto_fractionalKolmogorovPreySol_nhdsLT_kick
+        F₁ F₂ T α₁ α₂ x₀ y₀ hk1 hT hx₀).limUnder_eq,
+    (tendsto_fractionalKolmogorovPredatorSol_nhdsLT_kick
+        F₁ F₂ T α₁ α₂ x₀ y₀ hk1 hT hy₀).limUnder_eq]
 
-/-- Fractional Volterra kick-integral equation (`\eqref{KM-Y-1}` with the corrected $F_2$
-index) satisfied by the continuous-time predator solution on $(nT, (n+1)T)$. -/
+/-- Fractional Volterra kick-integral equation (Eq. (57) with the corrected $F_2$
+index) satisfied by the continuous-time predator solution on $(nT, (n+1)T)$, integrating $F_2$ on
+the left-limit trajectories $(X(\tau - 0), Y(\tau - 0))$ against the periodic Dirac kick measure. -/
 theorem log_fractionalKolmogorovPredatorSol_eq_rlKickIntegral (F₁ F₂ : ℝ → ℝ → ℝ)
-    (T α₁ α₂ x₀ y₀ t : ℝ) {n : ℕ} (hT : 0 < T) (hα₁ : α₁ < 1) (hα₂ : α₂ < 1)
-    (hx₀ : 0 < x₀) (hy₀ : 0 < y₀)
+    (T α₁ α₂ x₀ y₀ t : ℝ) {n : ℕ} (hT : 0 < T) (hx₀ : 0 < x₀) (hy₀ : 0 < y₀)
     (ht : t ∈ Ioo ((n : ℝ) * T) (((n + 1 : ℕ) : ℝ) * T)) :
     Real.log (fractionalKolmogorovPredatorSol F₁ F₂ T α₁ α₂ x₀ y₀ t) - Real.log y₀ =
       riemannLiouvilleKickIntegral α₂ T
-        (fun τ ↦ F₂ (fractionalKolmogorovPreySol F₁ F₂ T α₁ α₂ x₀ y₀ τ)
-                    (fractionalKolmogorovPredatorSol F₁ F₂ T α₁ α₂ x₀ y₀ τ)) t := by
+        (fun τ ↦
+          F₂ (limUnder (𝓝[<] τ) (fractionalKolmogorovPreySol F₁ F₂ T α₁ α₂ x₀ y₀))
+             (limUnder (𝓝[<] τ) (fractionalKolmogorovPredatorSol F₁ F₂ T α₁ α₂ x₀ y₀))) t := by
   rw [log_fractionalKolmogorovPredatorSol_sub_init_of_mem_Ioo F₁ F₂ T α₁ α₂ x₀ y₀ t hT hy₀ ht,
     riemannLiouvilleKickIntegral_eq_sum hT ht.1 ht.2.le]
   congr 1
   refine Finset.sum_congr rfl fun k hk ↦ ?_
   have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
-  rw [fractionalKolmogorovPreySol_kick F₁ F₂ T α₁ α₂ x₀ y₀ hk1 hT hα₁ hx₀,
-    fractionalKolmogorovPredatorSol_kick F₁ F₂ T α₁ α₂ x₀ y₀ hk1 hT hα₂ hy₀]
+  rw [(tendsto_fractionalKolmogorovPreySol_nhdsLT_kick
+        F₁ F₂ T α₁ α₂ x₀ y₀ hk1 hT hx₀).limUnder_eq,
+    (tendsto_fractionalKolmogorovPredatorSol_nhdsLT_kick
+        F₁ F₂ T α₁ α₂ x₀ y₀ hk1 hT hy₀).limUnder_eq]
 
 /-- Inter-kick annihilation of the order-$\alpha_1$ Riemann–Liouville fractional derivative of
-$\ln X(s) - \ln x_0$ on $(nT, (n+1)T)$ (`\eqref{EQ-PP-F1a}`). -/
+$\ln X(s) - \ln x_0$ on $(nT, (n+1)T)$ (Eq. (53)). -/
 theorem rlDeriv_log_fractionalKolmogorovPreySol_sub_init (F₁ F₂ : ℝ → ℝ → ℝ)
     (T α₁ α₂ x₀ y₀ t : ℝ) {n : ℕ} (hα₁0 : 0 < α₁) (hα₁1 : α₁ < 1)
     (hT : 0 < T) (hx₀ : 0 < x₀)
@@ -788,7 +797,7 @@ theorem rlDeriv_log_fractionalKolmogorovPreySol_sub_init (F₁ F₂ : ℝ → �
   exact hev.deriv_eq.trans hrl
 
 /-- Inter-kick annihilation of the order-$\alpha_2$ Riemann–Liouville fractional derivative of
-$\ln Y(s) - \ln y_0$ on $(nT, (n+1)T)$ (`\eqref{EQ-PP-F1b}`). -/
+$\ln Y(s) - \ln y_0$ on $(nT, (n+1)T)$ (Eq. (54)). -/
 theorem rlDeriv_log_fractionalKolmogorovPredatorSol_sub_init (F₁ F₂ : ℝ → ℝ → ℝ)
     (T α₁ α₂ x₀ y₀ t : ℝ) {n : ℕ} (hα₂0 : 0 < α₂) (hα₂1 : α₂ < 1)
     (hT : 0 < T) (hy₀ : 0 < y₀)
@@ -925,6 +934,7 @@ theorem tendsto_fractionalKolmogorovLogInc_nhdsLT_one (F : ℝ → ℝ → ℝ) 
 /-! ### Linear Specialization and Non-Coincidence with Generalized Lotka–Volterra -/
 
 /-- Linear Taylor-type growth rate $F(X, Y) = \lambda + a X + b Y$. -/
+@[nolint defsWithUnderscore]
 def linearKolmogorovGrowth (lam a b X Y : ℝ) : ℝ :=
   lam + a * X + b * Y
 
@@ -939,7 +949,7 @@ lemma linearKolmogorovGrowth_def (lam a b X Y : ℝ) :
   rw [linearKolmogorovGrowth_def]
 
 /-- Specialization of the prey logarithmic increment under $a_1 = 0$, $\lambda_1 = a$,
-$b_1 = -b$ (`\eqref{param}`). -/
+$b_1 = -b$ (Eq. (68)). -/
 theorem linearKolmogorovPreyLogInc_eq (a b T α : ℝ) (X Y : ℕ → ℝ) (n : ℕ) :
     fractionalKolmogorovLogInc (linearKolmogorovGrowth a 0 (-b)) T α X Y (n + 1) =
       (T ^ α / Real.Gamma α) * (a - b * Y (n + 1)) +
@@ -949,7 +959,7 @@ theorem linearKolmogorovPreyLogInc_eq (a b T α : ℝ) (X Y : ℕ → ℝ) (n : 
     neg_mul, ← sub_eq_add_neg]
 
 /-- Specialization of the predator logarithmic increment under $b_2 = 0$, $\lambda_2 = -c$,
-$a_2 = d$ (`\eqref{param}`). -/
+$a_2 = d$ (Eq. (68)). -/
 theorem linearKolmogorovPredatorLogInc_eq (c d T β : ℝ) (X Y : ℕ → ℝ) (n : ℕ) :
     fractionalKolmogorovLogInc (linearKolmogorovGrowth (-c) d 0) T β X Y (n + 1) =
       (T ^ β / Real.Gamma β) * (-c + d * X (n + 1)) +
@@ -957,9 +967,9 @@ theorem linearKolmogorovPredatorLogInc_eq (c d T β : ℝ) (X Y : ℕ → ℝ) (
           ∑ k ∈ Finset.Icc 1 n, (-c + d * X k) * memoryKernel β (n + 1 - k) := by
   simp only [fractionalKolmogorovLogInc_succ, linearKolmogorovGrowth_apply, zero_mul, add_zero]
 
-/-- Non-coincidence of the linear-growth fractional Kolmogorov prey increment (`\eqref{KM-X-5}`
-under `\eqref{param}` with $a_1 = b_2 = 0$) with the generalized Lotka–Volterra prey increment
-(`\eqref{LVE-X-3F7}`, where the linear drift $a$ acts outside the periodic kicks), witnessed at
+/-- Non-coincidence of the linear-growth fractional Kolmogorov prey increment (Eq. (64)
+under Eq. (68) with $a_1 = b_2 = 0$) with the generalized Lotka–Volterra prey increment
+(Eq. (45), where the linear drift $a$ acts outside the periodic kicks), witnessed at
 $a = b = c = d = T = 1$, $\alpha = \beta = 1/2$, $(x_0, y_0) = (2, 3)$, and $n = 1$. -/
 theorem linearKolmogorovPreyLogInc_ne_lotkaVolterra_one :
     let orb := fractionalKolmogorovOrbit
@@ -967,10 +977,7 @@ theorem linearKolmogorovPreyLogInc_ne_lotkaVolterra_one :
     let X := fun k ↦ (orb k).1
     let Y := fun k ↦ (orb k).2
     fractionalKolmogorovLogInc (linearKolmogorovGrowth 1 0 (-1)) 1 (1 / 2) X Y 1 ≠
-      (1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2 + 1)) * memoryKernel (1 / 2 + 1) 1 -
-        (1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2)) * Y 1 +
-        (1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2)) *
-          ∑ k ∈ Finset.Icc 1 0, Y k * memoryKernel (1 / 2) (1 - k) := by
+      fractionalLVLogIncX 1 1 1 (1 / 2) Y 1 := by
   intro orb X Y h_eq
   have hY1 : Y 1 = 3 := by simp [Y, orb]
   have hG_half_pos : 0 < Real.Gamma (1 / 2 : ℝ) := Real.Gamma_pos_of_pos (by norm_num)
@@ -983,15 +990,12 @@ theorem linearKolmogorovPreyLogInc_ne_lotkaVolterra_one :
     simp only [Real.one_rpow, Finset.Icc_eq_empty_of_lt zero_lt_one, Finset.sum_empty, mul_zero,
       add_zero]
     ring
-  have hLV :
-      (1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2 + 1)) * memoryKernel (1 / 2 + 1) 1 -
-        (1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2)) * Y 1 +
-        (1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2)) *
-          ∑ k ∈ Finset.Icc 1 0, Y k * memoryKernel (1 / 2) (1 - k) =
+  have hLV : fractionalLVLogIncX 1 1 1 (1 / 2) Y 1 =
       (2 * (2 : ℝ) ^ (1 / 2 : ℝ) - 5) / Real.Gamma (1 / 2) := by
-    rw [hY1, hG_three_half, memoryKernel_add_one]
+    rw [fractionalLVLogIncX_succ, Nat.cast_zero, zero_add, hY1, hG_three_half,
+      memoryKernel_add_one]
     simp only [Real.one_rpow, one_mul, Finset.Icc_eq_empty_of_lt zero_lt_one, Finset.sum_empty,
-      mul_zero, add_zero]
+      mul_zero, sub_zero]
     have h11 : (1 : ℝ) + 1 = 2 := by norm_num
     rw [h11]
     field_simp [hG_half_ne]
@@ -1006,9 +1010,9 @@ theorem linearKolmogorovPreyLogInc_ne_lotkaVolterra_one :
   have hrpow_nonneg : 0 ≤ (2 : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (by norm_num) _
   nlinarith
 
-/-- Non-coincidence of the linear-growth fractional Kolmogorov predator increment (`\eqref{KM-Y-5}`
-under `\eqref{param}` with $a_1 = b_2 = 0$) with the generalized Lotka–Volterra predator increment
-(`\eqref{LVE-Y-3F7}`, where the linear drift $-c$ acts outside the periodic kicks), witnessed at
+/-- Non-coincidence of the linear-growth fractional Kolmogorov predator increment (Eq. (65)
+under Eq. (68) with $a_1 = b_2 = 0$) with the generalized Lotka–Volterra predator increment
+(Eq. (46), where the linear drift $-c$ acts outside the periodic kicks), witnessed at
 $a = b = c = d = T = 1$, $\alpha = \beta = 1/2$, $(x_0, y_0) = (2, 3)$, and $n = 1$. -/
 theorem linearKolmogorovPredatorLogInc_ne_lotkaVolterra_one :
     let orb := fractionalKolmogorovOrbit
@@ -1016,10 +1020,7 @@ theorem linearKolmogorovPredatorLogInc_ne_lotkaVolterra_one :
     let X := fun k ↦ (orb k).1
     let Y := fun k ↦ (orb k).2
     fractionalKolmogorovLogInc (linearKolmogorovGrowth (-1) 1 0) 1 (1 / 2) X Y 1 ≠
-      -(1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2 + 1)) * memoryKernel (1 / 2 + 1) 1 +
-        (1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2)) * X 1 +
-        (1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2)) *
-          ∑ k ∈ Finset.Icc 1 0, X k * memoryKernel (1 / 2) (1 - k) := by
+      fractionalLVLogIncY 1 1 1 (1 / 2) X 1 := by
   intro orb X Y h_eq
   have hX1 : X 1 = 2 := by simp [X, orb]
   have hG_half_pos : 0 < Real.Gamma (1 / 2 : ℝ) := Real.Gamma_pos_of_pos (by norm_num)
@@ -1032,13 +1033,10 @@ theorem linearKolmogorovPredatorLogInc_ne_lotkaVolterra_one :
     simp only [Real.one_rpow, Finset.Icc_eq_empty_of_lt zero_lt_one, Finset.sum_empty, mul_zero,
       add_zero]
     ring
-  have hLV :
-      -(1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2 + 1)) * memoryKernel (1 / 2 + 1) 1 +
-        (1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2)) * X 1 +
-        (1 * (1 : ℝ) ^ (1 / 2 : ℝ) / Real.Gamma (1 / 2)) *
-          ∑ k ∈ Finset.Icc 1 0, X k * memoryKernel (1 / 2) (1 - k) =
+  have hLV : fractionalLVLogIncY 1 1 1 (1 / 2) X 1 =
       (4 - 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) / Real.Gamma (1 / 2) := by
-    rw [hX1, hG_three_half, memoryKernel_add_one]
+    rw [fractionalLVLogIncY_succ, Nat.cast_zero, zero_add, hX1, hG_three_half,
+      memoryKernel_add_one]
     simp only [Real.one_rpow, one_mul, Finset.Icc_eq_empty_of_lt zero_lt_one, Finset.sum_empty,
       mul_zero, add_zero]
     have h11 : (1 : ℝ) + 1 = 2 := by norm_num
@@ -1055,10 +1053,10 @@ theorem linearKolmogorovPredatorLogInc_ne_lotkaVolterra_one :
   have hrpow_nonneg : 0 ≤ (2 : ℝ) ^ (1 / 2 : ℝ) := Real.rpow_nonneg (by norm_num) _
   nlinarith
 
-/-! ### Erratum 4: Swapped $F_1 / F_2$ Misprint in `\eqref{KM-X-1}`–`\eqref{KM-Y-1}` -/
+/-! ### Erratum 4: Swapped $F_1 / F_2$ Misprint in Eqs. (56)–(57) -/
 
-/-- Counterexample witnessing that swapping $F_1$ and $F_2$ in `\eqref{KM-X-1}`–`\eqref{KM-Y-1}`
-contradicts `\eqref{KM-X-2}`–`\eqref{KM-Y-2}` whenever $F_1(x_0, y_0) \ne F_2(x_0, y_0)$
+/-- Counterexample witnessing that swapping $F_1$ and $F_2$ in Eqs. (56)–(57)
+contradicts Eqs. (58)–(59) whenever $F_1(x_0, y_0) \ne F_2(x_0, y_0)$
 (illustrated with $F_1 \equiv 1$, $F_2 \equiv 2$, $T = 1$, $\alpha_1 = \alpha_2 = 1/2$,
 $x_0 = y_0 = 1$, and $t = 3/2 \in (T, 2T)$). -/
 theorem erratum_km_x_1_swapped_F_counterexample :
@@ -1067,9 +1065,11 @@ theorem erratum_km_x_1_swapped_F_counterexample :
     let X := fractionalKolmogorovPreySol F₁ F₂ 1 (1 / 2) (1 / 2) 1 1
     let Y := fractionalKolmogorovPredatorSol F₁ F₂ 1 (1 / 2) (1 / 2) 1 1
     Real.log (X (3 / 2)) - Real.log 1 ≠
-      riemannLiouvilleKickIntegral (1 / 2) 1 (fun τ ↦ F₂ (X τ) (Y τ)) (3 / 2) ∧
+      riemannLiouvilleKickIntegral (1 / 2) 1
+        (fun τ ↦ F₂ (limUnder (𝓝[<] τ) X) (limUnder (𝓝[<] τ) Y)) (3 / 2) ∧
     Real.log (Y (3 / 2)) - Real.log 1 ≠
-      riemannLiouvilleKickIntegral (1 / 2) 1 (fun τ ↦ F₁ (X τ) (Y τ)) (3 / 2) := by
+      riemannLiouvilleKickIntegral (1 / 2) 1
+        (fun τ ↦ F₁ (limUnder (𝓝[<] τ) X) (limUnder (𝓝[<] τ) Y)) (3 / 2) := by
   intro F₁ F₂ X Y
   have ht : (3 / 2 : ℝ) ∈ Ioo ((1 : ℕ) * (1 : ℝ)) (((1 + 1 : ℕ) : ℝ) * (1 : ℝ)) := by
     norm_num
@@ -1079,7 +1079,8 @@ theorem erratum_km_x_1_swapped_F_counterexample :
     rw [log_fractionalKolmogorovPreySol_sub_init_of_mem_Ioo F₁ F₂ 1 (1 / 2) (1 / 2) 1 1 (3 / 2)
       zero_lt_one zero_lt_one ht]
     simp only [F₁, Finset.Icc_self, Finset.sum_singleton, mul_one, Nat.cast_one, one_mul, hsub]
-  have hX_rhs : riemannLiouvilleKickIntegral (1 / 2) 1 (fun τ ↦ F₂ (X τ) (Y τ)) (3 / 2) =
+  have hX_rhs : riemannLiouvilleKickIntegral (1 / 2) 1
+      (fun τ ↦ F₂ (limUnder (𝓝[<] τ) X) (limUnder (𝓝[<] τ) Y)) (3 / 2) =
       (2 / Real.Gamma (1 / 2)) * (1 / 2 : ℝ) ^ (1 / 2 - 1 : ℝ) := by
     rw [riemannLiouvilleKickIntegral_eq_sum zero_lt_one ht.1 ht.2.le]
     simp only [F₂, Finset.Icc_self, Finset.sum_singleton, Nat.cast_one, one_mul, hsub]
@@ -1090,7 +1091,8 @@ theorem erratum_km_x_1_swapped_F_counterexample :
       zero_lt_one zero_lt_one ht]
     simp only [F₂, Finset.Icc_self, Finset.sum_singleton, Nat.cast_one, one_mul, hsub]
     ring
-  have hY_rhs : riemannLiouvilleKickIntegral (1 / 2) 1 (fun τ ↦ F₁ (X τ) (Y τ)) (3 / 2) =
+  have hY_rhs : riemannLiouvilleKickIntegral (1 / 2) 1
+      (fun τ ↦ F₁ (limUnder (𝓝[<] τ) X) (limUnder (𝓝[<] τ) Y)) (3 / 2) =
       (1 / Real.Gamma (1 / 2)) * (1 / 2 : ℝ) ^ (1 / 2 - 1 : ℝ) := by
     rw [riemannLiouvilleKickIntegral_eq_sum zero_lt_one ht.1 ht.2.le]
     simp only [F₁, Finset.Icc_self, Finset.sum_singleton, mul_one, Nat.cast_one, one_mul, hsub]

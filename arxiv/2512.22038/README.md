@@ -1,10 +1,10 @@
-# Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System (`arXiv:2512.22038`)
+# Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System (`arXiv:2512.22038v1`)
 
-Lean 4 formalization of Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`, `main_1225.tex`).
+Lean 4 formalization of Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038v1`, `main_1225.tex`).
 
 ## Formalization Notes
 
-All items below refer to Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`, `main_1225.tex`).
+All items below refer to Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System* (`arXiv:2512.22038v1`, `main_1225.tex`).
 
 1. **Initial rating dispersion in Definition 3.1 vs. Theorem 3.3 and Corollary 3.9** (`main_1225.tex`, lines 513–518 and 761–818)
    - **Note**: Definition 3.1 requires $\sigma_0 = 0$ alongside $r_0 \in [0, 1)$, whereas Theorem 3.3 and Corollary 3.9 evaluate the optimal rating scale $\sigma^*(r_0) = r_0 > 0$ at $t = 0$. When $r_0 \in (0, 1)$, no policy satisfying $\sigma_0 = 0$ attains $\sigma^*(r_0)$ at $t = 0$. Conversely, at the boundary $r_0 = 0$, $\sigma^*(0) = 0$ lies on the boundary of $(0, \infty)$, and no positive-scale pair $(K, \sigma) \in (0, \infty)^2$ maximizes the one-step accuracy transition.
@@ -32,8 +32,8 @@ All items below refer to Wataru Nozawa, *Mean-Field Analysis and Optimal Control
      - `paperProofGDerivLiteral_half_zero` (`Papers/arxiv_2512_22038/EquilibriumDynamics.lean`) proves that at $\beta = 1/2$ and $x = 0$, the literal formula in line 683 evaluates to $-23/81 < 0$.
    - **Formalized statement**: `hasDerivAt_kineticSqMap` and `kineticSqMap_deriv_pos` (`Papers/arxiv_2512_22038/EquilibriumDynamics.lean`) establish the exact derivative and its strict positivity for all $\beta \neq 0$ or $x < 1$.
 
-5. **Stationary conditional rating variance and self-consistency threshold in Appendix A.2** (`main_1225.tex`, lines 1138–1160)
-   - **Note**: For the stationary bivariate Ornstein–Uhlenbeck system $\mathrm{d}\rho_t = -\theta \rho_t\,\mathrm{d}t + \sigma_\rho\,\mathrm{d}W_t$, $\mathrm{d}X_t = \kappa(\rho_t - X_t)\,\mathrm{d}t + \sigma_X\,\mathrm{d}B_t$, line 1151 states the stationary conditional variance of $X_\infty$ given $\rho_\infty$ as $\sigma_X^2 / (2\kappa)$. By the Schur complement $S_{11} - S_{01}^2 / S_{00}$ of the stationary Lyapunov covariance $S$, the exact conditional variance is $\sigma_X^2 / (2\kappa) + \frac{\theta\kappa}{(\theta+\kappa)^2} S_{00}$, which strictly exceeds $\sigma_X^2 / (2\kappa)$ whenever $\theta, \kappa, \sigma_\rho > 0$. Furthermore, coupling the stationary Lyapunov equation with the self-consistent diffusion relation $\sigma_X^2 = \kappa^2[\sigma_M^2 + (1 - \eta^2) S_{11}]$ admits a positive-definite solution (with $S_{00} = 1$) if and only if $\kappa(1 - \eta^2) < 2$.
+5. **Stationary conditional rating variance and self-consistency threshold in Appendix A.2** (`main_1225.tex`, lines 1079–1152)
+   - **Note**: For the stationary bivariate Ornstein–Uhlenbeck system $\mathrm{d}\rho_t = -\theta \rho_t\,\mathrm{d}t + \sigma_\rho\,\mathrm{d}B_t$, $\mathrm{d}X_t = \kappa(\rho_t - X_t)\,\mathrm{d}t + \sigma_X\,\mathrm{d}W_t$, line 1151 states the stationary conditional variance of $X_\infty$ given $\rho_\infty$ as $\sigma_X^2 / (2\kappa)$. By the Schur complement $S_{11} - S_{01}^2 / S_{00}$ of the stationary Lyapunov covariance $S$, the exact conditional variance is $\sigma_X^2 / (2\kappa) + \frac{\theta\kappa}{(\theta+\kappa)^2} S_{00}$, which strictly exceeds $\sigma_X^2 / (2\kappa)$ whenever $\theta, \kappa, \sigma_\rho > 0$. Furthermore, coupling the stationary Lyapunov equation with the self-consistent diffusion relation $\sigma_X^2 = \kappa^2\bigl[\sigma_M^2 + (1 - r^2) + (1 - \eta^2)(r - \sigma)^2\bigr]$ (where $r = S_{01}/\sqrt{S_{00} S_{11}}$, $\sigma = \sqrt{S_{11}}$, and $S_{00} = 1$) admits a positive-definite solution if and only if $\kappa(1 - \eta^2) < 2$.
    - **Counterexamples in Lean (`Papers.arxiv_2512_22038.MeanFieldRating`)**:
      - `ouStationaryCov_condVar_gt` (`Papers/arxiv_2512_22038/ContinuousTimeLimit.lean`) proves $\sigma_X^2 / (2\kappa) < S_{11} - S_{01}^2 / S_{00}$ whenever $\theta, \sigma_\rho, \kappa > 0$.
      - `not_exists_selfConsistent_ouStationaryCov_witness` (`Papers/arxiv_2512_22038/ContinuousTimeLimit.lean`) proves that at $\kappa = 2, \eta = 0, \theta = 1, \sigma_\rho = \sqrt{2}, \sigma_M = 1$, no positive-semidefinite stationary covariance matrix satisfies both the Lyapunov equation and the self-consistent diffusion identity.
@@ -45,7 +45,7 @@ All items below refer to Wataru Nozawa, *Mean-Field Analysis and Optimal Control
      - `not_fournierGuillin_sqrtN_log_of_moment_five_halves` (`Papers/arxiv_2512_22038/PropagationOfChaosLimit.lean`) constructs for every horizon $T$ a probability law $\mu_0 \in \mathcal{P}_{5/2}(\mathbb{R}^2)$ ($\delta = 1/2$) satisfying $\alpha_N(T) \ge \frac{1}{24} N^{-1/3}$ for all $N \ge 1$, refuting $\alpha_N(T) \le C (\log(2 + N))^\gamma / \sqrt{N}$ for all $C, \gamma \in \mathbb{R}$.
    - **Amended statements**: `quant_propagation_of_chaos_fournier_guillin_rate_of_four_lt` ($\delta > 2$), `quant_propagation_of_chaos_fournier_guillin_rate` ($\delta = 2$), and `quant_propagation_of_chaos_fournier_guillin_rate_of_lt_four` ($0 < \delta < 2$) in `Papers/arxiv_2512_22038/PropagationOfChaosLimit.lean` establish the sharp Fournier–Guillin rates in all three moment regimes from first principles, and `tendsto_quant_propagation_of_chaos`, `tendsto_empiricalMeasure_law_particleTraj`, and `isSznitmanChaotic_particleTraj` establish $W_2^2$ convergence, weak convergence $\mu_t^N \Rightarrow \mu_t$, and Sznitman $\mu_t$-chaoticity for every $\delta > 0$.
 
-7. **Positivity hypothesis $\lambda > 0$ for uniqueness in Theorem 3.3** (Section 3.2)
+7. **Positivity hypothesis $\lambda > 0$ for uniqueness in Theorem 3.3** (`main_1225.tex`, Section 2.1, line 236 and Section 3.2, lines 557–576)
    - **Note**: Section 2.1 allows $\lambda \in [0, 1]$, whereas Theorem 3.3 states that $(K^*(r), \sigma^*(r)) \in (0, \infty)^2$ is the unique maximizer of $\Psi(r, K, \eta, \sigma)$ on $(0, \infty)^2$. When $\lambda = 0$, the transition map $\Psi(r, K, \eta, \sigma)$ is identically zero for all $(K, \sigma) \in (0, \infty)^2$, so every positive pair is a maximizer and uniqueness fails.
    - **Counterexample in Lean (`Papers.arxiv_2512_22038.MeanFieldRating`)**:
      - `not_existsUnique_maximizer_transitionPsi_zero_lam` (`Papers/arxiv_2512_22038/TransitionAlgebra.lean`) proves that when $\lambda = 0$, there is no unique maximizer of `transitionPsi 0 β r K η σ` on $(0, \infty)^2$.
@@ -56,7 +56,7 @@ All items below refer to Wataru Nozawa, *Mean-Field Analysis and Optimal Control
 - **Title**: *Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking System*
 - **Author(s)**: Wataru Nozawa
 - **Copyright**: Copyright © 2025 Wataru Nozawa (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.22038 (`arXiv:2512.22038`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2512.22038 (`arXiv:2512.22038v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -79,10 +79,9 @@ Verified discrepancies between the compiled preprint and the exact mathematical 
 
 | Module | Source Sections | Key Formalized Results |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2512_22038.lean` | Umbrella | Re-exports all ten modules in `Papers.arxiv_2512_22038.MeanFieldRating`. |
-| `Papers/arxiv_2512_22038/TransitionAlgebra.lean` | Sec. 2.2–2.3, Thm. 2.3, Thm. 3.3, App. A.5 | `preScalingVar`, `transitionPsi`, `kalmanGainStar`, `optimalScaleStar`, `invariantPhi`, `abs_transitionPsi_le_invariantPhi`, `transitionPsi_isMaxOn`, `transitionPsi_existsUnique_maximizer`. |
-| `Papers/arxiv_2512_22038/EquilibriumDynamics.lean` | Sec. 3.3, Prop. 3.5, Rem. 3.6, Sec. 4.2 | `kineticSqMap`, `fixedPtQuad`, `equilibriumAccuracy`, `existsUnique_fixedPt_invariantPhi`, `tendsto_iterate_invariantPhi`, `equilibriumAccuracy_benchmark_99_1`. |
-| `Papers/arxiv_2512_22038/ValueAndPhase.lean` | Sec. 3.1, Sec. 3.3 (Lem. 3.7), Sec. 3.5 (Prop. 3.11) | `IsAdmissibleSortingCost`, `instNetUtility`, `valueEnvelope`, `monotoneOn_valueEnvelope`, `barrierCost`, `optimalMatchmaking`, `not_differentiableAt_optimalMatchmaking`. |
+| `Papers/arxiv_2512_22038/TransitionAlgebra.lean` | Sec. 2.3 (Thm. 2.3), Sec. 3.2 (Thm. 3.3), App. A.4–A.5 | `preScalingVar`, `transitionPsi`, `kalmanGainStar`, `optimalScaleStar`, `invariantPhi`, `abs_transitionPsi_le_invariantPhi`, `transitionPsi_isMaxOn`, `transitionPsi_existsUnique_maximizer`. |
+| `Papers/arxiv_2512_22038/EquilibriumDynamics.lean` | Sec. 3.3 (Prop. 3.5, Rem. 3.6), Sec. 4.2 | `kineticSqMap`, `fixedPtQuad`, `equilibriumAccuracy`, `existsUnique_fixedPt_invariantPhi`, `tendsto_iterate_invariantPhi`, `equilibriumAccuracy_benchmark_99_1`. |
+| `Papers/arxiv_2512_22038/ValueAndPhase.lean` | Sec. 3.1, Sec. 3.3 (Lem. 3.7), Sec. 3.5 (Prop. 3.11) | `IsAdmissibleSortingCost`, `instNetUtility`, `valueEnvelope`, `IsAdmissibleSortingCost.monotoneOn_valueEnvelope_Ioc`, `barrierCost`, `optimalMatchmaking`, `not_differentiableAt_optimalMatchmaking`. |
 | `Papers/arxiv_2512_22038/KineticModel.lean` | Sec. 2.1–2.3, Prop. 2.2, Thm. 2.3, App. A.1, App. A.4 | `skillTransitionKernel`, `matchingKernel`, `boltzmannStep`, `boltzmannTrajectory`, `boltzmannStep_isCenteredBivariateGaussian`, `boltzmannStep_bivariateGaussianCov`, `corr_boltzmannStep`. |
 | `Papers/arxiv_2512_22038/OptimalControl.lean` | Sec. 3.1 (Def. 3.1, Rem. 3.2), Sec. 3.4 (Cor. 3.9, Rem. 3.10), Sec. 4.1 & 4.3 | `IsAdmissibleLiteral`, `IsPosScalePolicy`, `inducedAccuracy`, `discountedWelfare`, `discountedWelfare_le_separated`, `discountedWelfare_le_hybridSeparated`, `boltzmannTrajectory_separated_eq`, `invariance_data_collapse_benchmark`, `suboptimal_fixed_scale_diverges_benchmark`. |
 | `Papers/arxiv_2512_22038/ContinuousTimeLimit.lean` | App. A.2, Lem. A.1, Prop. A.2 | `bivariateBaseCov`, `shadowOpponentBaseMeasure`, `condVar_ctOpponentDiff_ae`, `ouTransitionMeasure`, `hasDerivAt_bivariateGaussianDensity_ou`, `ouStationaryCov`, `eq_multivariateGaussian_ouStationaryCov_of_stationary`, `existsUnique_selfConsistent_ouStationaryCov_iff`. |

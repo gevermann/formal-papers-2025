@@ -41,35 +41,34 @@ Formalization of Section 3 (*Group of Oriented $p$-chains*) of Sanjay Mishra,
 
 ## Source correspondence
 
-- `5HomologyGroups.tex` (`\label{s:Group of Oriented p chains}`,
-  lines 431–829): `\label{eg:p chain on Simplicial Complex}` (`tetV0`–`tetS0123`,
-  `tetChain0`–`tetChain3`), `\label{thm:CpK-is-group}` (`orientedChain_isAddCommGroup`),
-  `\label{thm:CpK-is-free}` & `\label{l:Computing Bases of Chain Groups via Elementary Chains}`
+- `5HomologyGroups.tex` (Section 3, *Group of Oriented $p$-chains*,
+  lines 431–829): Example 3.1 (`tetV0`–`tetS0123`,
+  `tetChain0`–`tetChain3`), Theorem 3.4 (`orientedChain_isAddCommGroup`),
+  Theorem 3.5 & Lemma 3.7 (*Computing Bases of Chain Groups via Elementary Chains*)
   (`orientedChain_free`, `orientedChainBasisOfChoice`,
-  `orientedChainZeroBasis`, erratum counterexamples), `Example` (*Elementary 1-chains and
+  `orientedChainZeroBasis`, counterexamples), Example 3.2 (*Elementary 1-chains and
   Basis of $C_1(K)$*) (`triBdryV0`–`triBdryE20`, `triBdryOrient1`,
   `triangleBoundaryChain1Equiv`, `triangleBoundaryChain0Equiv`,
-  `triangleBoundaryChain1_unique_repr`), `\label{co:Universal Mapping Property of Chain Group}` &
-  `\label{eq:Universal Mapping Property of Chain Group}`
+  `triangleBoundaryChain1_unique_repr`), Corollary 3.9 (*Universal Mapping Property of Chain
+  Group*) & Example 3.3
   (`universal_mapping_property_orientedChain`, `universal_mapping_property_orientedChain_pos`,
   `triWeightFn`, `triWeightHom`, `triWeightHom_linear_combo`, `triWeightHom_example_eval`,
   `triWeightHom_unique`).
 
 ## Formalization Notes
 
-- `\label{thm:CpK-is-free}` (line 587) and Step 4 of
-  `\label{l:Computing Bases of Chain Groups via Elementary Chains}` (line 756) treat all of
+- Theorem 3.5 (line 587) and Step 4 of Lemma 3.7 (line 756) treat all of
   $\widetilde{K}_p$ (both $\sigma$ and $\bar{\sigma}$) as a basis of $C_p(K)$. For $p \ge 1$,
   `elementaryChain σ + elementaryChain (σ.opposite hp) = 0` witnesses linear dependence
   (`not_linearIndependent_all_orientedSimplices_oneSimplex`,
   `not_linearIndependent_all_orientedSimplices_triangleBoundary`). Choosing one orientation per
   `p`-cell yields a `ℤ`-basis (`orientedChainBasisOfChoice`); in degree `p = 0`,
   `K.OrientedSimplex 0` is a basis (`orientedChainZeroBasis`).
-- In `\label{thm:CpK-is-free}` (lines 597–602), `δ_σ(τ) = 1` for `τ = σ` and `0` otherwise
+- In Theorem 3.5 (lines 597–602), `δ_σ(τ) = 1` for `τ = σ` and `0` otherwise
   violates `c(σ') = -c(σ)` when `p ≥ 1` (`kroneckerDelta_not_alternating_oneSimplex`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_03326
 
@@ -202,13 +201,14 @@ theorem orientedChain_free (K : AbstractSimplicialComplex ι) (p : ℕ) :
 
 /-- Any orientation choice `ω : K.OrientationChoice p` yields a `ℤ`-basis of
 `K.OrientedChain p` indexed by `K.RealizationCell p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedChainBasisOfChoice (K : AbstractSimplicialComplex ι)
     (p : ℕ) (ω : K.OrientationChoice p) :
     Module.Basis (K.RealizationCell p) ℤ (K.OrientedChain p) := orientedChainBasis ω
 
 theorem orientedChainBasisOfChoice_def (K : AbstractSimplicialComplex ι)
     (p : ℕ) (ω : K.OrientationChoice p) :
-    orientedChainBasisOfChoice K p ω = orientedChainBasis ω := rfl
+    orientedChainBasisOfChoice K p ω = orientedChainBasis ω := by rfl
 
 @[simp]
 theorem orientedChainBasisOfChoice_apply (K : AbstractSimplicialComplex ι)
@@ -219,7 +219,7 @@ theorem orientedChainBasisOfChoice_apply (K : AbstractSimplicialComplex ι)
 @[simp]
 theorem orientedChainBasisOfChoice_repr_apply (K : AbstractSimplicialComplex ι)
     (p : ℕ) (ω : K.OrientationChoice p) (x : K.OrientedChain p) (c : K.RealizationCell p) :
-    (orientedChainBasisOfChoice K p ω).repr x c = x (ω.simplex c) := rfl
+    (orientedChainBasisOfChoice K p ω).repr x c = x (ω.simplex c) := by rfl
 
 /-- The elementary chains selected by `ω : K.OrientationChoice p` are `ℤ`-linearly independent. -/
 theorem orientedChain_linearIndependent_of_orientationChoice (K : AbstractSimplicialComplex ι)
@@ -235,6 +235,7 @@ theorem orientedChain_span_of_orientationChoice (K : AbstractSimplicialComplex �
 
 /-- In degree `p = 0`, every `0`-simplex has a unique orientation, so the full family of all
 oriented `0`-simplices `K.OrientedSimplex 0` forms a `ℤ`-basis of `K.OrientedChain 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orientedChainZeroBasis (K : AbstractSimplicialComplex ι) :
     Module.Basis (K.OrientedSimplex 0) ℤ (K.OrientedChain 0) :=
   let ω : K.OrientationChoice 0 := Classical.choice (nonempty_orientationChoice K 0)
@@ -266,12 +267,13 @@ theorem orientedChainZeroBasis_repr_apply (K : AbstractSimplicialComplex ι)
     fun h ↦ (OrientedSimplex.not_isOpposite_zero _ _ h).elim)
 
 /-- The Kronecker delta indicator `δ_σ(τ) = 1` if `τ = σ` and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def kroneckerDelta {K : AbstractSimplicialComplex ι} {p : ℕ}
     (σ τ : K.OrientedSimplex p) : ℤ := @ite ℤ (τ = σ) (Classical.propDecidable _) 1 0
 
 theorem kroneckerDelta_def {K : AbstractSimplicialComplex ι} {p : ℕ}
     (σ τ : K.OrientedSimplex p) :
-    kroneckerDelta σ τ = @ite ℤ (τ = σ) (Classical.propDecidable _) 1 0 := rfl
+    kroneckerDelta σ τ = @ite ℤ (τ = σ) (Classical.propDecidable _) 1 0 := by rfl
 
 @[simp]
 theorem kroneckerDelta_apply_self {K : AbstractSimplicialComplex ι} {p : ℕ}
@@ -349,6 +351,7 @@ end UniversalMappingProperty
 section TetrahedronChains
 
 /-- Oriented `0`-simplex `[0]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetV0 : tetrahedronComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![0] (by decide) (by simp)
 
@@ -356,6 +359,7 @@ noncomputable def tetV0 : tetrahedronComplex.OrientedSimplex 0 :=
   rw [tetV0, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[1]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetV1 : tetrahedronComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![1] (by decide) (by simp)
 
@@ -363,6 +367,7 @@ noncomputable def tetV1 : tetrahedronComplex.OrientedSimplex 0 :=
   rw [tetV1, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[2]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetV2 : tetrahedronComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![2] (by decide) (by simp)
 
@@ -370,6 +375,7 @@ noncomputable def tetV2 : tetrahedronComplex.OrientedSimplex 0 :=
   rw [tetV2, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[3]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetV3 : tetrahedronComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![3] (by decide) (by simp)
 
@@ -377,100 +383,112 @@ noncomputable def tetV3 : tetrahedronComplex.OrientedSimplex 0 :=
   rw [tetV3, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `[0, 1]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetE01 : tetrahedronComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![0, 1] (by decide) (by simp)
 theorem tetE01_def : tetE01 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![0, 1] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![0, 1] (by decide) (by simp) := by rfl
 @[simp] theorem tetE01_face : tetE01.face.1.1 = {0, 1} := by
   rw [tetE01_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `[0, 2]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetE02 : tetrahedronComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![0, 2] (by decide) (by simp)
 theorem tetE02_def : tetE02 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![0, 2] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![0, 2] (by decide) (by simp) := by rfl
 @[simp] theorem tetE02_face : tetE02.face.1.1 = {0, 2} := by
   rw [tetE02_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `[0, 3]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetE03 : tetrahedronComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![0, 3] (by decide) (by simp)
 theorem tetE03_def : tetE03 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![0, 3] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![0, 3] (by decide) (by simp) := by rfl
 @[simp] theorem tetE03_face : tetE03.face.1.1 = {0, 3} := by
   rw [tetE03_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `[1, 2]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetE12 : tetrahedronComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![1, 2] (by decide) (by simp)
 theorem tetE12_def : tetE12 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![1, 2] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![1, 2] (by decide) (by simp) := by rfl
 @[simp] theorem tetE12_face : tetE12.face.1.1 = {1, 2} := by
   rw [tetE12_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `[1, 3]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetE13 : tetrahedronComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![1, 3] (by decide) (by simp)
 theorem tetE13_def : tetE13 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![1, 3] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![1, 3] (by decide) (by simp) := by rfl
 @[simp] theorem tetE13_face : tetE13.face.1.1 = {1, 3} := by
   rw [tetE13_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `[2, 3]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetE23 : tetrahedronComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![2, 3] (by decide) (by simp)
 theorem tetE23_def : tetE23 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![2, 3] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![2, 3] (by decide) (by simp) := by rfl
 @[simp] theorem tetE23_face : tetE23.face.1.1 = {2, 3} := by
   rw [tetE23_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `2`-simplex `[0, 1, 2]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetF012 : tetrahedronComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 2] (by decide) (by simp)
 theorem tetF012_def : tetF012 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 2] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 2] (by decide) (by simp) := by rfl
 @[simp] theorem tetF012_face : tetF012.face.1.1 = {0, 1, 2} := by
   rw [tetF012_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `2`-simplex `[0, 1, 3]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetF013 : tetrahedronComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 3] (by decide) (by simp)
 theorem tetF013_def : tetF013 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 3] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 3] (by decide) (by simp) := by rfl
 @[simp] theorem tetF013_face : tetF013.face.1.1 = {0, 1, 3} := by
   rw [tetF013_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `2`-simplex `[0, 2, 3]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetF023 : tetrahedronComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![0, 2, 3] (by decide) (by simp)
 theorem tetF023_def : tetF023 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![0, 2, 3] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![0, 2, 3] (by decide) (by simp) := by rfl
 @[simp] theorem tetF023_face : tetF023.face.1.1 = {0, 2, 3} := by
   rw [tetF023_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `2`-simplex `[1, 2, 3]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetF123 : tetrahedronComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![1, 2, 3] (by decide) (by simp)
 theorem tetF123_def : tetF123 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![1, 2, 3] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![1, 2, 3] (by decide) (by simp) := by rfl
 @[simp] theorem tetF123_face : tetF123.face.1.1 = {1, 2, 3} := by
   rw [tetF123_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `3`-simplex `[0, 1, 2, 3]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetS0123 : tetrahedronComplex.OrientedSimplex 3 :=
   OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 2, 3] (by decide) (by simp)
 theorem tetS0123_def : tetS0123 =
-    OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 2, 3] (by decide) (by simp) := rfl
+    OrientedSimplex.ofTuple tetrahedronComplex ![0, 1, 2, 3] (by decide) (by simp) := by rfl
 @[simp] theorem tetS0123_face : tetS0123.face.1.1 = {0, 1, 2, 3} := by
   rw [tetS0123_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Worked `0`-chain `2[a₀] - [a₁] + 3[a₃]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetChain0 : tetrahedronComplex.OrientedChain 0 :=
   2 • elementaryChain tetV0 - elementaryChain tetV1 + 3 • elementaryChain tetV3
 
 theorem tetChain0_def :
     tetChain0 = 2 • elementaryChain tetV0 - elementaryChain tetV1 + 3 • elementaryChain tetV3 :=
-  rfl
+  by rfl
 
 /-- `tetChain0` evaluates to `2` on `tetV0`. -/
 theorem tetChain0_tetV0 : tetChain0 tetV0 = 2 := by
@@ -493,12 +511,13 @@ theorem tetChain0_tetV3 : tetChain0 tetV3 = 3 := by
     elem_zero tetV1_face tetV3_face (by decide)]
 
 /-- Worked `1`-chain `[a₀, a₁] - 2[a₁, a₂] + [a₂, a₃]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetChain1 : tetrahedronComplex.OrientedChain 1 :=
   elementaryChain tetE01 - 2 • elementaryChain tetE12 + elementaryChain tetE23
 
 theorem tetChain1_def :
     tetChain1 = elementaryChain tetE01 - 2 • elementaryChain tetE12 + elementaryChain tetE23 :=
-  rfl
+  by rfl
 
 /-- `tetChain1` evaluates to `1` on `tetE01`. -/
 theorem tetChain1_tetE01 : tetChain1 tetE01 = 1 := by
@@ -525,10 +544,11 @@ theorem tetChain1_tetE02 : tetChain1 tetE02 = 0 := by
     elem_zero tetE12_face tetE02_face (by decide), elem_zero tetE23_face tetE02_face (by decide)]
 
 /-- Worked `2`-chain `[a₀, a₁, a₂] - [a₀, a₂, a₃]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetChain2 : tetrahedronComplex.OrientedChain 2 :=
   elementaryChain tetF012 - elementaryChain tetF023
 
-theorem tetChain2_def : tetChain2 = elementaryChain tetF012 - elementaryChain tetF023 := rfl
+theorem tetChain2_def : tetChain2 = elementaryChain tetF012 - elementaryChain tetF023 := by rfl
 
 /-- `tetChain2` evaluates to `1` on `tetF012`. -/
 theorem tetChain2_tetF012 : tetChain2 tetF012 = 1 := by
@@ -549,10 +569,11 @@ theorem tetChain2_tetF123 : tetChain2 tetF123 = 0 := by
     elem_zero tetF023_face tetF123_face (by decide)]
 
 /-- Worked `3`-chain `-[a₀, a₁, a₂, a₃]` on `tetrahedronComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tetChain3 : tetrahedronComplex.OrientedChain 3 :=
   -(elementaryChain tetS0123)
 
-theorem tetChain3_def : tetChain3 = -(elementaryChain tetS0123) := rfl
+theorem tetChain3_def : tetChain3 = -(elementaryChain tetS0123) := by rfl
 
 /-- `tetChain3` evaluates to `-1` on `tetS0123`. -/
 theorem tetChain3_tetS0123 : tetChain3 tetS0123 = -1 := by
@@ -569,6 +590,7 @@ end TetrahedronChains
 section TriangleBoundaryBasis
 
 /-- Oriented `0`-simplex `[0]` on `triangleBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triBdryV0 : triangleBoundaryComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple triangleBoundaryComplex ![0] (by decide)
     (by rw [mem_triangleBoundaryComplex_iff]; decide)
@@ -577,6 +599,7 @@ noncomputable def triBdryV0 : triangleBoundaryComplex.OrientedSimplex 0 :=
   rw [triBdryV0, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[1]` on `triangleBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triBdryV1 : triangleBoundaryComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple triangleBoundaryComplex ![1] (by decide)
     (by rw [mem_triangleBoundaryComplex_iff]; decide)
@@ -585,6 +608,7 @@ noncomputable def triBdryV1 : triangleBoundaryComplex.OrientedSimplex 0 :=
   rw [triBdryV1, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[2]` on `triangleBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triBdryV2 : triangleBoundaryComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple triangleBoundaryComplex ![2] (by decide)
     (by rw [mem_triangleBoundaryComplex_iff]; decide)
@@ -593,34 +617,38 @@ noncomputable def triBdryV2 : triangleBoundaryComplex.OrientedSimplex 0 :=
   rw [triBdryV2, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `σ₁ = [0, 1]` on `triangleBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triBdryE01 : triangleBoundaryComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple triangleBoundaryComplex ![0, 1] (by decide)
     (by rw [mem_triangleBoundaryComplex_iff]; decide)
 theorem triBdryE01_def : triBdryE01 = OrientedSimplex.ofTuple triangleBoundaryComplex ![0, 1]
-    (by decide) (by rw [mem_triangleBoundaryComplex_iff]; decide) := rfl
+    (by decide) (by rw [mem_triangleBoundaryComplex_iff]; decide) := by rfl
 @[simp] theorem triBdryE01_face : triBdryE01.face.1.1 = {0, 1} := by
   rw [triBdryE01_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `σ₂ = [1, 2]` on `triangleBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triBdryE12 : triangleBoundaryComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple triangleBoundaryComplex ![1, 2] (by decide)
     (by rw [mem_triangleBoundaryComplex_iff]; decide)
 theorem triBdryE12_def : triBdryE12 = OrientedSimplex.ofTuple triangleBoundaryComplex ![1, 2]
-    (by decide) (by rw [mem_triangleBoundaryComplex_iff]; decide) := rfl
+    (by decide) (by rw [mem_triangleBoundaryComplex_iff]; decide) := by rfl
 @[simp] theorem triBdryE12_face : triBdryE12.face.1.1 = {1, 2} := by
   rw [triBdryE12_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `σ₃ = [2, 0]` on `triangleBoundaryComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triBdryE20 : triangleBoundaryComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple triangleBoundaryComplex ![2, 0] (by decide)
     (by rw [mem_triangleBoundaryComplex_iff]; decide)
 theorem triBdryE20_def : triBdryE20 = OrientedSimplex.ofTuple triangleBoundaryComplex ![2, 0]
-    (by decide) (by rw [mem_triangleBoundaryComplex_iff]; decide) := rfl
+    (by decide) (by rw [mem_triangleBoundaryComplex_iff]; decide) := by rfl
 @[simp] theorem triBdryE20_face : triBdryE20.face.1.1 = {0, 2} := by
   rw [triBdryE20_def, OrientedSimplex.ofTuple_face]; decide
 
 /-- Orientation choice on `triangleBoundaryComplex` selecting `triBdryE01`, `triBdryE12`, and
 `triBdryE20` on `{0, 1}`, `{1, 2}`, and `{0, 2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triBdryOrient1 : triangleBoundaryComplex.OrientationChoice 1 := fun c ↦ by
   classical
   exact
@@ -718,6 +746,7 @@ private lemma triBdry_orientedSimplex_zero_eq_or
 
 /-- Explicit `ℤ`-linear equivalence identifying `triangleBoundaryComplex.OrientedChain 1` with
 `Fin 3 → ℤ` via `triBdryE01 = [0, 1]`, `triBdryE12 = [1, 2]`, `triBdryE20 = [2, 0]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triangleBoundaryChain1Equiv :
     triangleBoundaryComplex.OrientedChain 1 ≃ₗ[ℤ] (Fin 3 → ℤ) where
   toFun c := ![c triBdryE01, c triBdryE12, c triBdryE20]
@@ -746,12 +775,12 @@ noncomputable def triangleBoundaryChain1Equiv :
   map_smul' a c := by ext i; fin_cases i <;> rfl
 
 @[simp] theorem triangleBoundaryChain1Equiv_apply (c : triangleBoundaryComplex.OrientedChain 1) :
-    triangleBoundaryChain1Equiv c = ![c triBdryE01, c triBdryE12, c triBdryE20] := rfl
+    triangleBoundaryChain1Equiv c = ![c triBdryE01, c triBdryE12, c triBdryE20] := by rfl
 
 @[simp] theorem triangleBoundaryChain1Equiv_symm_apply (v : Fin 3 → ℤ) :
     triangleBoundaryChain1Equiv.symm v =
       v 0 • elementaryChain triBdryE01 + v 1 • elementaryChain triBdryE12 +
-        v 2 • elementaryChain triBdryE20 := rfl
+        v 2 • elementaryChain triBdryE20 := by rfl
 
 /-- `triangleBoundaryChain1Equiv` maps `a₁ • δ_{σ₁} + a₂ • δ_{σ₂} + a₃ • δ_{σ₃}` to
 `![a₁, a₂, a₃]`. -/
@@ -777,6 +806,7 @@ theorem triangleBoundaryChain1_unique_repr (c : triangleBoundaryComplex.Oriented
 
 /-- Explicit `ℤ`-linear equivalence identifying `triangleBoundaryComplex.OrientedChain 0` with
 `Fin 3 → ℤ` via the vertex basis `triBdryV0`, `triBdryV1`, `triBdryV2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triangleBoundaryChain0Equiv :
     triangleBoundaryComplex.OrientedChain 0 ≃ₗ[ℤ] (Fin 3 → ℤ) where
   toFun c := ![c triBdryV0, c triBdryV1, c triBdryV2]
@@ -799,12 +829,12 @@ noncomputable def triangleBoundaryChain0Equiv :
   map_smul' a c := by ext i; fin_cases i <;> rfl
 
 @[simp] theorem triangleBoundaryChain0Equiv_apply (c : triangleBoundaryComplex.OrientedChain 0) :
-    triangleBoundaryChain0Equiv c = ![c triBdryV0, c triBdryV1, c triBdryV2] := rfl
+    triangleBoundaryChain0Equiv c = ![c triBdryV0, c triBdryV1, c triBdryV2] := by rfl
 
 @[simp] theorem triangleBoundaryChain0Equiv_symm_apply (v : Fin 3 → ℤ) :
     triangleBoundaryChain0Equiv.symm v =
       v 0 • elementaryChain triBdryV0 + v 1 • elementaryChain triBdryV1 +
-        v 2 • elementaryChain triBdryV2 := rfl
+        v 2 • elementaryChain triBdryV2 := by rfl
 
 end TriangleBoundaryBasis
 
@@ -824,6 +854,7 @@ private lemma ite_eq_neg_of_opposite {ι : Type*} {K : AbstractSimplicialComplex
 
 /-- Alternating edge-weight function on `triangleBoundaryComplex.OrientedSimplex 1`: assigns `2`
 to `[0, 1]`, `-1` to `[1, 2]`, `3` to `[2, 0]`, and negated weights to opposite orientations. -/
+@[nolint defsWithUnderscore]
 noncomputable def triWeightFn (σ : triangleBoundaryComplex.OrientedSimplex 1) : ℤ :=
   @ite ℤ (σ.face = triBdryE01.face) (Classical.propDecidable _)
     (@ite ℤ (σ = triBdryE01) (Classical.propDecidable _) 2 (-2))
@@ -837,7 +868,7 @@ theorem triWeightFn_def (σ : triangleBoundaryComplex.OrientedSimplex 1) :
         (@ite ℤ (σ = triBdryE01) (Classical.propDecidable _) 2 (-2))
         (@ite ℤ (σ.face = triBdryE12.face) (Classical.propDecidable _)
           (@ite ℤ (σ = triBdryE12) (Classical.propDecidable _) (-1) 1)
-          (@ite ℤ (σ = triBdryE20) (Classical.propDecidable _) 3 (-3))) := rfl
+          (@ite ℤ (σ = triBdryE20) (Classical.propDecidable _) 3 (-3))) := by rfl
 
 @[simp] theorem triWeightFn_triBdryE01 : triWeightFn triBdryE01 = 2 := by
   rw [triWeightFn_def, ite_eq_left rfl, ite_eq_left rfl]
@@ -888,11 +919,12 @@ theorem triWeightFn_isOpposite {σ σ' : triangleBoundaryComplex.OrientedSimplex
 
 /-- The unique additive homomorphism `triangleBoundaryComplex.OrientedChain 1 →+ ℤ` extending
 `triWeightFn`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triWeightHom : triangleBoundaryComplex.OrientedChain 1 →+ ℤ :=
   OrientedChain.lift triWeightFn triWeightFn_isOpposite
 
 theorem triWeightHom_def :
-    triWeightHom = OrientedChain.lift triWeightFn triWeightFn_isOpposite := rfl
+    triWeightHom = OrientedChain.lift triWeightFn triWeightFn_isOpposite := by rfl
 
 @[simp] theorem triWeightHom_elementaryChain (σ : triangleBoundaryComplex.OrientedSimplex 1) :
     triWeightHom (elementaryChain σ) = triWeightFn σ :=

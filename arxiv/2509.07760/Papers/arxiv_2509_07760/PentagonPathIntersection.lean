@@ -42,14 +42,14 @@ chromatic profiles of oriented cycles"* (`arXiv:2509.07760`), proved under stand
 ## Source correspondence
 
 - `main.tex` (`arXiv:2509.07760`, lines 787–865):
-  - `\label{cons3}`, `\label{prop:3.2}`: `bGraph`, `bGraph_isLoopless`, `bGraph_c5OneBack_isFree`,
+  - Construction 3 and Proposition 4.1: `bGraph`, `bGraph_isLoopless`, `bGraph_c5OneBack_isFree`,
     `bGraph_minOutDegree`, `bGraph_chromaticNumber`.
-  - `\label{cons4}`, `\label{prop:3.3}`: `c3Directed`, `blowupC3Sizes`, `blowupC3`,
+  - Construction 4 and Proposition 4.2: `c3Directed`, `blowupC3Sizes`, `blowupC3`,
     `blowupC3_c5TwoBack_isFree`, `blowupC3_c5TwoSinkTwoSource_isFree`, `blowupC3_minOutDegree`,
     `blowupC3_chromaticNumber`.
-  - `\label{fact}`: `orientedPath_hom_directed`.
-  - `\label{prop:intersection}`: `dense_family_exists_inter`, `dense_family_exists_inter_ncard`.
-  - `\label{cor:path-hom}` (repaired): `exists_directedPath_layers_of_minOutDegree`,
+  - Lemma 4.3: `orientedPath_hom_directed`.
+  - Lemma 4.4: `dense_family_exists_inter`, `dense_family_exists_inter_ncard`.
+  - Corollary 4.5 (repaired): `exists_directedPath_layers_of_minOutDegree`,
     `containsCopy_digraphBlowup_orientedPath_of_minOutDegree`.
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ namespace Papers.arxiv_2509_07760
 
 open Finset Function
 
-/-! ### Construction `B_n` and Proposition 3.2 (`cons3`, `prop:3.2`) -/
+/-! ### Construction `B_n` and Proposition 4.1 (`cons3`, `prop:3.2`) -/
 
 section ConstructionB
 
@@ -248,7 +248,7 @@ private lemma isEmpty_c5OneBack_hom_bGraphModel : IsEmpty (c5OneBack.Hom bGraphM
     rcases h04 with ⟨h0', _⟩ | ⟨h0' | h0', _⟩ | ⟨h0', _⟩ | ⟨h0', _⟩ | ⟨_, h4'⟩ <;>
       exact absurd (by first | exact h4' | exact h0') (by decide)
 
-/-- Proposition 3.2 (`prop:3.2`), part 1: `B_n` is `C'_5`-free for all `n`. -/
+/-- Proposition 4.1 (`prop:3.2`), part 1: `B_n` is `C'_5`-free for all `n`. -/
 theorem bGraph_c5OneBack_isFree (n : ℕ) : c5OneBack.IsFree (bGraph n) := by
   rintro ⟨f⟩
   exact isEmpty_c5OneBack_hom_bGraphModel.false ((bGraphToModel n).comp f.toHom)
@@ -332,7 +332,7 @@ private lemma bGraph_outDegree_inr_inr_inr (n : ℕ)
   · exact ⟨y, Finset.mem_univ _, rfl⟩
   · simp at hb
 
-/-- Proposition 3.2 (`prop:3.2`), part 2: for `n ≥ 2`, `δ⁺(B_n) = ⌊(n - 2) / 3⌋`. -/
+/-- Proposition 4.1 (`prop:3.2`), part 2: for `n ≥ 2`, `δ⁺(B_n) = ⌊(n - 2) / 3⌋`. -/
 theorem bGraph_minOutDegree (n : ℕ) (hn : 2 ≤ n) :
     (bGraph n).minOutDegree = (n - 2) / 3 := by
   refine le_antisymm ?_ ?_
@@ -367,7 +367,7 @@ private lemma bModelColor_valid :
   dsimp [bGraphModel] at hij
   fin_cases i <;> fin_cases j <;> simp at hij <;> decide
 
-/-- Proposition 3.2 (`prop:3.2`), part 3: `B_n` is 3-colorable for all `n`. -/
+/-- Proposition 4.1 (`prop:3.2`), part 3: `B_n` is 3-colorable for all `n`. -/
 theorem bGraph_colorable_three (n : ℕ) : (bGraph n).toSimpleGraphInclusive.Colorable 3 := by
   refine ⟨SimpleGraph.Coloring.mk (fun a ↦ bModelColor (bGraphToModel n a)) ?_⟩
   intro a b hab
@@ -376,7 +376,7 @@ theorem bGraph_colorable_three (n : ℕ) : (bGraph n).toSimpleGraphInclusive.Col
   · exact bModelColor_valid _ _ ((bGraphToModel n).map_rel hadj)
   · exact (bModelColor_valid _ _ ((bGraphToModel n).map_rel hadj)).symm
 
-/-- Proposition 3.2 (`prop:3.2`), part 4: for `n ≥ 3`, `χ(B_n) = 3`. -/
+/-- Proposition 4.1 (`prop:3.2`), part 4: for `n ≥ 3`, `χ(B_n) = 3`. -/
 theorem bGraph_chromaticNumber (n : ℕ) (hn : 3 ≤ n) :
     (bGraph n).toSimpleGraphInclusive.chromaticNumber = 3 := by
   refine le_antisymm (bGraph_colorable_three n).chromaticNumber_le ?_
@@ -396,7 +396,7 @@ theorem bGraph_chromaticNumber (n : ℕ) (hn : 3 ≤ n) :
 
 end ConstructionB
 
-/-! ### Construction `\overrightarrow{C_3}[n_1, n_2, n_3]` and Proposition 3.3 -/
+/-! ### Construction `\overrightarrow{C_3}[n_1, n_2, n_3]` and Proposition 4.2 -/
 
 section ConstructionBlowupC3
 
@@ -535,13 +535,13 @@ private lemma isEmpty_c5TwoSinkTwoSource_hom_c3Directed :
     exact add_left_cancel this
   exact absurd hdiff (by decide)
 
-/-- Proposition 3.3 (`prop:3.3`), part 1: `\overrightarrow{C_3}[n_1, n_2, n_3]` is
+/-- Proposition 4.2 (`prop:3.3`), part 1: `\overrightarrow{C_3}[n_1, n_2, n_3]` is
 `C''_5`-free. -/
 theorem blowupC3_c5TwoBack_isFree (n : ℕ) : c5TwoBack.IsFree (blowupC3 n) := by
   rintro ⟨f⟩
   exact isEmpty_c5TwoBack_hom_c3Directed.false ((blowupC3Proj n).comp f.toHom)
 
-/-- Proposition 3.3 (`prop:3.3`), part 2: `\overrightarrow{C_3}[n_1, n_2, n_3]` is
+/-- Proposition 4.2 (`prop:3.3`), part 2: `\overrightarrow{C_3}[n_1, n_2, n_3]` is
 `C'''_5`-free. -/
 theorem blowupC3_c5TwoSinkTwoSource_isFree (n : ℕ) : c5TwoSinkTwoSource.IsFree (blowupC3 n) := by
   rintro ⟨f⟩
@@ -564,7 +564,7 @@ private lemma blowupC3_outDegree_eq (n : ℕ) (x : Σ i : ZMod 3, Fin (blowupC3S
 private lemma zmod3_cases (i : ZMod 3) : i = 0 ∨ i = 1 ∨ i = 2 := by
   fin_cases i <;> tauto
 
-/-- Proposition 3.3 (`prop:3.3`), part 3: `δ⁺(\overrightarrow{C_3}[n_1, n_2, n_3]) = ⌊n / 3⌋`. -/
+/-- Proposition 4.2 (`prop:3.3`), part 3: `δ⁺(\overrightarrow{C_3}[n_1, n_2, n_3]) = ⌊n / 3⌋`. -/
 theorem blowupC3_minOutDegree (n : ℕ) : (blowupC3 n).minOutDegree = n / 3 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have hempty : IsEmpty (Σ i : ZMod 3, Fin (blowupC3Sizes 0 i)) := by
@@ -598,7 +598,7 @@ theorem blowupC3_colorable_three (n : ℕ) :
   · exact absurd (add_left_cancel ((add_zero y.1).trans hadj)) (by decide)
   · exact absurd (add_left_cancel ((add_zero y.1).trans hadj)) (by decide)
 
-/-- Proposition 3.3 (`prop:3.3`), part 4: for `n ≥ 3`,
+/-- Proposition 4.2 (`prop:3.3`), part 4: for `n ≥ 3`,
 `χ(\overrightarrow{C_3}[n_1, n_2, n_3]) = 3`. -/
 theorem blowupC3_chromaticNumber (n : ℕ) (hn : 3 ≤ n) :
     (blowupC3 n).toSimpleGraphInclusive.chromaticNumber = 3 := by

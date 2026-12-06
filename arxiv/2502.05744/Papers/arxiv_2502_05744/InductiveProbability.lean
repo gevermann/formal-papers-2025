@@ -15,10 +15,10 @@ public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Finset.Max
 public import Mathlib.ModelTheory.Syntax
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Inductive Logical Probabilities, Cont-Information, and the DISCD Communication Protocol
@@ -31,45 +31,45 @@ Fekri, *"DISCD: Distributed Lossy Semantic Communication for Logical Deduction o
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.05744».carnapConfirmation`: Carnap–Hintikka inductive logical probability
+* `Papers.arxiv_2502_05744.carnapConfirmation`: Carnap–Hintikka inductive logical probability
   (degree of confirmation)
   $c(S_i, e) = \frac{l_{S_i} + \lambda(w_{S_i})/w_{S_i}}{l + \lambda(w_{S_i})}$.
-* `Papers.«arxiv-2502.05744».sum_carnapConfirmation_eq_one` and
-  `Papers.«arxiv-2502.05744».sum_carnapConfirmation_weighted_eq_one`: simplex normalization of the
+* `Papers.arxiv_2502_05744.sum_carnapConfirmation_eq_one` and
+  `Papers.arxiv_2502_05744.sum_carnapConfirmation_weighted_eq_one`: simplex normalization of the
   inductive logical probability distribution over a finite state space under uniform and normalized
   weights.
-* `Papers.«arxiv-2502.05744».carnapPMF`: canonical probability mass function (`PMF S`) induced by
+* `Papers.arxiv_2502_05744.carnapPMF`: canonical probability mass function (`PMF S`) induced by
   Carnap confirmation over a nonempty finite state space.
-* `Papers.«arxiv-2502.05744».errata_def5_variable_width_sum_ne_one`: counterexample showing that for
+* `Papers.arxiv_2502_05744.errata_def5_variable_width_sum_ne_one`: counterexample showing that for
   variable-width constituents with state-dependent prior parameters $\lambda(w_i)$, the unnormalized
   confirmation expression does not sum to $1$ without explicit partition-function normalization.
-* `Papers.«arxiv-2502.05744».contInfo` and `Papers.«arxiv-2502.05744».stateContInfo`: Carnap
+* `Papers.arxiv_2502_05744.contInfo` and `Papers.arxiv_2502_05744.stateContInfo`: Carnap
   cont-information $\mathrm{cont}(S_i; e) = 1 - c(S_i, e)$ quantifying remaining uncertainty.
-* `Papers.«arxiv-2502.05744».FOLMessage`, `Papers.«arxiv-2502.05744».FOLMessage.length`, and
-  `Papers.«arxiv-2502.05744».accumulateEvidence`: first-order logic sentence messages,
+* `Papers.arxiv_2502_05744.FOLMessage`, `Papers.arxiv_2502_05744.FOLMessage.length`, and
+  `Papers.arxiv_2502_05744.accumulateEvidence`: first-order logic sentence messages,
   sentence-count budget norm $|m|$, and cumulative evidence aggregation across rounds.
-* `Papers.«arxiv-2502.05744».admissibleUplinkPool`,
-  `Papers.«arxiv-2502.05744».IsOptimalUplinkMessage`,
-  `Papers.«arxiv-2502.05744».isOptimalUplinkMessage_iff_max_confirmation`, and
-  `Papers.«arxiv-2502.05744».exists_isOptimalUplinkMessage`: uplink message selection under sentence
+* `Papers.arxiv_2502_05744.admissibleUplinkPool`,
+  `Papers.arxiv_2502_05744.IsOptimalUplinkMessage`,
+  `Papers.arxiv_2502_05744.isOptimalUplinkMessage_iff_max_confirmation`, and
+  `Papers.arxiv_2502_05744.exists_isOptimalUplinkMessage`: uplink message selection under sentence
   budget $B$ and transmission history exclusion.
-* `Papers.«arxiv-2502.05744».bayesianUpdate`, `Papers.«arxiv-2502.05744».sum_bayesianUpdate_eq_one`,
-  `Papers.«arxiv-2502.05744».bayesianUpdate_bayesianUpdate_eq_mul`, and
-  `Papers.«arxiv-2502.05744».bayesianUpdate_list_foldl_eq_prod`: Bayesian state-distribution
+* `Papers.arxiv_2502_05744.bayesianUpdate`, `Papers.arxiv_2502_05744.sum_bayesianUpdate_eq_one`,
+  `Papers.arxiv_2502_05744.bayesianUpdate_bayesianUpdate_eq_mul`, and
+  `Papers.arxiv_2502_05744.bayesianUpdate_list_foldl_eq_prod`: Bayesian state-distribution
   updating operator and sequential-to-batch multi-round consistency.
-* `Papers.«arxiv-2502.05744».admissibleDownlinkPool`,
-  `Papers.«arxiv-2502.05744».IsOptimalDownlinkMessage`, and
-  `Papers.«arxiv-2502.05744».card_broadcast_history_eq`: central server broadcast selection and
+* `Papers.arxiv_2502_05744.admissibleDownlinkPool`,
+  `Papers.arxiv_2502_05744.IsOptimalDownlinkMessage`, and
+  `Papers.arxiv_2502_05744.card_broadcast_history_eq`: central server broadcast selection and
   distinctness of broadcasted messages across $T$ rounds.
-* `Papers.«arxiv-2502.05744».hypothesisConfirmation`,
-  `Papers.«arxiv-2502.05744».IsDeducedHypothesis`,
-  `Papers.«arxiv-2502.05744».exists_isDeducedHypothesis`, and
-  `Papers.«arxiv-2502.05744».isDeducedHypothesis_iff_min_contInfo`: hypothesis degree of
+* `Papers.arxiv_2502_05744.hypothesisConfirmation`,
+  `Papers.arxiv_2502_05744.IsDeducedHypothesis`,
+  `Papers.arxiv_2502_05744.exists_isDeducedHypothesis`, and
+  `Papers.arxiv_2502_05744.isDeducedHypothesis_iff_min_contInfo`: hypothesis degree of
   confirmation via state-space entailment expansion and terminal hypothesis deduction.
 
 ## Source correspondence
 
-* Section II.B, Definition 5, eq. (10) (`\label{c_func}`), lines 178–186: `carnapConfirmation`,
+* Section II.B, Definition 5, eq. (10), lines 178–186: `carnapConfirmation`,
   `carnapConfirmation_nonneg`, `carnapConfirmation_pos`, `carnapConfirmation_le_one`,
   `carnapConfirmation_convex_combination`, `sum_carnapConfirmation_weighted_eq_one`,
   `sum_carnapConfirmation_eq_one`, `carnapPMF`.
@@ -78,11 +78,11 @@ Fekri, *"DISCD: Distributed Lossy Semantic Communication for Logical Deduction o
   `sum_contInfo_eq_card_sub_one`, `stateContInfo_add_carnapConfirmation`.
 * Section III.A–B, lines 211–218: `FOLMessage`, `FOLMessage.length`, `accumulateEvidence`,
   `aggregateRoundMessages`.
-* Section III.C, Uplink Phase, eq. (12) (`\label{cont1}`), lines 223–230: `admissibleUplinkPool`,
+* Section III.C, Uplink Phase, eq. (12), lines 223–230: `admissibleUplinkPool`,
   `IsOptimalUplinkMessage`, `isOptimalUplinkMessage_iff_max_confirmation`,
   `exists_isOptimalUplinkMessage`, `optimalUplinkMessage_length_le`,
   `optimalUplinkMessage_not_mem_history`.
-* Section III.C, Downlink Phase, eq. (13) (`\label{cont2}`), lines 231–249: `bayesianUpdate`,
+* Section III.C, Downlink Phase, eq. (13), lines 231–249: `bayesianUpdate`,
   `bayesianUpdate_nonneg`, `sum_bayesianUpdate_eq_one`, `bayesianUpdate_id_of_const_likelihood`,
   `bayesianUpdate_bayesianUpdate_eq_mul`, `bayesianUpdate_list_foldl_eq_prod`,
   `admissibleDownlinkPool`, `IsOptimalDownlinkMessage`, `exists_isOptimalDownlinkMessage`,
@@ -93,7 +93,7 @@ Fekri, *"DISCD: Distributed Lossy Semantic Communication for Logical Deduction o
   `IsDeducedHypothesis`, `exists_isDeducedHypothesis`, `isDeducedHypothesis_iff_min_contInfo`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_05744
 
@@ -107,12 +107,13 @@ $c(S_i, e) = \frac{l_{S_i} + \lambda(w_{S_i}) / w_{S_i}}{l + \lambda(w_{S_i})}$,
 is the number of observations confirming state $S_i$, `l` is the total number of observations,
 `wState` is the weight assigned to state $S_i$, and `lam` is the prior coefficient
 $\lambda(w_{S_i})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def carnapConfirmation (lState l wState lam : ℝ) : ℝ :=
   (lState + lam / wState) / (l + lam)
 
 /-- Definitional unfolding of `carnapConfirmation`. -/
 theorem carnapConfirmation_def (lState l wState lam : ℝ) :
-    carnapConfirmation lState l wState lam = (lState + lam / wState) / (l + lam) :=
+    carnapConfirmation lState l wState lam = (lState + lam / wState) / (l + lam) := by
   rfl
 
 /-- The inductive logical probability `carnapConfirmation` is non-negative whenever the confirming
@@ -232,6 +233,7 @@ theorem sum_carnapConfirmation_eq_one {S : Type*} [Fintype S] [Nonempty S]
 
 /-- The canonical probability mass function (`PMF S`) on a nonempty finite state space `S` defined
 by Carnap's inductive logical probability distribution with uniform weight $|\mathcal{S}|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def carnapPMF {S : Type*} [Fintype S] [Nonempty S]
     (lState : S → ℝ) (l lam : ℝ)
     (hlState : ∀ s : S, 0 ≤ lState s)
@@ -259,7 +261,7 @@ theorem carnapPMF_apply {S : Type*} [Fintype S] [Nonempty S]
     (hsum : ∑ s : S, lState s = l)
     (hlam : 0 < lam) (s : S) :
     carnapPMF lState l lam hlState hsum hlam s =
-      ENNReal.ofReal (carnapConfirmation (lState s) l (Fintype.card S : ℝ) lam) :=
+      ENNReal.ofReal (carnapConfirmation (lState s) l (Fintype.card S : ℝ) lam) := by
   rfl
 
 /-- Counterexample showing that for variable-width constituents with width-dependent prior parameter
@@ -297,11 +299,12 @@ theorem errata_def5_variable_width_sum_ne_one :
 
 /-- Carnap cont-information $\mathrm{cont}(S_i; e) = 1 - c(S_i, e)$ measuring the remaining semantic
 uncertainty about a state or sentence with degree of confirmation $c$. -/
+@[nolint defsWithUnderscore]
 def contInfo (c : ℝ) : ℝ :=
   1 - c
 
 /-- Definitional unfolding of `contInfo`. -/
-theorem contInfo_def (c : ℝ) : contInfo c = 1 - c :=
+theorem contInfo_def (c : ℝ) : contInfo c = 1 - c := by
   rfl
 
 /-- Cont-information is non-negative whenever the degree of confirmation is at most $1$. -/
@@ -353,12 +356,13 @@ theorem sum_contInfo_eq_card_sub_one {S : Type*} [Fintype S]
 /-- State cont-information $\mathrm{cont}(S_i; e) = 1 - c(S_i, e)$ parameterized directly by the
 confirming observation count `lState`, total observation count `l`, state weight `wState`, and prior
 coefficient `lam`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stateContInfo (lState l wState lam : ℝ) : ℝ :=
   contInfo (carnapConfirmation lState l wState lam)
 
 /-- Definitional unfolding of `stateContInfo`. -/
 theorem stateContInfo_def (lState l wState lam : ℝ) :
-    stateContInfo lState l wState lam = contInfo (carnapConfirmation lState l wState lam) :=
+    stateContInfo lState l wState lam = contInfo (carnapConfirmation lState l wState lam) := by
   rfl
 
 /-- State cont-information and state Carnap confirmation sum to $1$. -/
@@ -420,28 +424,31 @@ theorem sum_stateContInfo_eq_card_sub_one {S : Type*} [Fintype S] [Nonempty S]
 
 /-- A first-order logic semantic communication message over language `L`, modeled as a finite set
 of FOL sentences `L.Sentence` (representing their logical conjunction). -/
+@[nolint defsWithUnderscore]
 abbrev FOLMessage (L : FirstOrder.Language) : Type _ :=
   Finset L.Sentence
 
 /-- The sentence-count length $|m|$ of a message $m$, defined as the number of FOL sentences
 contained in $m$. -/
+@[nolint defsWithUnderscore]
 def FOLMessage.length {L : FirstOrder.Language} (m : FOLMessage L) : ℕ :=
   m.card
 
 /-- Definitional unfolding of `FOLMessage.length`. -/
-@[simp, grind =]
+@[grind =]
 theorem FOLMessage.length_def {L : FirstOrder.Language} (m : FOLMessage L) :
-    m.length = m.card :=
+    m.length = m.card := by
   rfl
 
 /-- The empty message has sentence length $0$. -/
 @[simp, grind =]
 theorem FOLMessage.length_empty {L : FirstOrder.Language} :
-    (∅ : FOLMessage L).length = 0 :=
+    (∅ : FOLMessage L).length = 0 := by
   rfl
 
 /-- Conjunction (finite set union) of two FOL messages without requiring a syntactic
 `DecidableEq L.Sentence` instance. -/
+@[nolint defsWithUnderscore]
 noncomputable def FOLMessage.union {L : FirstOrder.Language} (m₁ m₂ : FOLMessage L) :
     FOLMessage L := by
   classical
@@ -456,6 +463,7 @@ theorem FOLMessage.mem_union {L : FirstOrder.Language} {m₁ m₂ : FOLMessage L
 
 /-- Cumulative evidence $e_j \land \bigcup_{z=1}^{t} m_{\mathrm{cs}, z}$ combining a node's local
 evidence set `e` with a history of `t` received messages. -/
+@[nolint defsWithUnderscore]
 noncomputable def accumulateEvidence {L : FirstOrder.Language} {t : ℕ}
     (e : FOLMessage L) (history : Fin t → FOLMessage L) : FOLMessage L := by
   classical
@@ -503,6 +511,7 @@ theorem accumulateEvidence_zero {L : FirstOrder.Language}
 
 /-- Server-side aggregation $\bigcup_{z=1}^t \bigcup_{j=1}^V m^*_{j, z}$ of all uplink messages
 received from $V$ edge nodes across $t$ rounds of communication. -/
+@[nolint defsWithUnderscore]
 noncomputable def aggregateRoundMessages {L : FirstOrder.Language} {t V : ℕ}
     (sent : Fin t → Fin V → FOLMessage L) : FOLMessage L := by
   classical
@@ -522,6 +531,7 @@ theorem subset_aggregateRoundMessages {L : FirstOrder.Language} {t V : ℕ}
 /-- The pool of admissible uplink messages for an edge node at round $t$: candidate messages not
 previously broadcast by the central server (`prevCS`) or previously transmitted by the node
 (`prevNode`) that satisfy the sentence budget constraint $|m| \le B$. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissibleUplinkPool {L : FirstOrder.Language}
     (candidates prevCS prevNode : Finset (FOLMessage L)) (B : ℕ) : Finset (FOLMessage L) := by
   classical
@@ -538,6 +548,7 @@ theorem mem_admissibleUplinkPool {L : FirstOrder.Language}
 
 /-- Optimality predicate for the uplink phase objective: `mStar` belongs to the admissible pool and
 minimizes the cont-information objective `contScore` across all admissible messages. -/
+@[nolint defsWithUnderscore]
 def IsOptimalUplinkMessage {L : FirstOrder.Language}
     (contScore : FOLMessage L → ℝ) (admissible : Finset (FOLMessage L))
     (mStar : FOLMessage L) : Prop :=
@@ -602,6 +613,7 @@ theorem optimalUplinkMessage_contScore_eq {L : FirstOrder.Language}
 space `State`, mapping a prior distribution `dist` and likelihood function `likelihood` to the
 normalized posterior distribution
 $\mathbb{P}'(s) = \frac{\mathbb{P}(s) L(s)}{\sum_{s'} \mathbb{P}(s') L(s')}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bayesianUpdate {State : Type*} [Fintype State]
     (dist likelihood : State → ℝ) (s : State) : ℝ :=
   (dist s * likelihood s) / ∑ s' : State, dist s' * likelihood s'
@@ -610,15 +622,15 @@ noncomputable def bayesianUpdate {State : Type*} [Fintype State]
 theorem bayesianUpdate_def {State : Type*} [Fintype State]
     (dist likelihood : State → ℝ) :
     bayesianUpdate dist likelihood =
-      fun s ↦ (dist s * likelihood s) / ∑ s' : State, dist s' * likelihood s' :=
+      fun s ↦ (dist s * likelihood s) / ∑ s' : State, dist s' * likelihood s' := by
   rfl
 
 /-- Pointwise evaluation of `bayesianUpdate`. -/
-@[simp, grind =]
+@[grind =]
 theorem bayesianUpdate_apply {State : Type*} [Fintype State]
     (dist likelihood : State → ℝ) (s : State) :
     bayesianUpdate dist likelihood s =
-      (dist s * likelihood s) / ∑ s' : State, dist s' * likelihood s' :=
+      (dist s * likelihood s) / ∑ s' : State, dist s' * likelihood s' := by
   rfl
 
 /-- `bayesianUpdate` preserves non-negativity of state distributions under non-negative
@@ -726,6 +738,7 @@ theorem bayesianUpdate_list_foldl_eq_prod {State : Type*} [Fintype State]
 /-- The pool of admissible downlink broadcast messages for the central server at round $t$:
 candidate messages not previously broadcast by the server (`prevCS`) that satisfy the sentence
 budget constraint $|m| \le B$. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissibleDownlinkPool {L : FirstOrder.Language}
     (candidates prevCS : Finset (FOLMessage L)) (B : ℕ) : Finset (FOLMessage L) := by
   classical
@@ -743,6 +756,7 @@ theorem mem_admissibleDownlinkPool {L : FirstOrder.Language}
 /-- Optimality predicate for the central server's downlink broadcast message selection: `mStar`
 belongs to the admissible downlink pool and minimizes the server's cont-information objective
 `contScore`. -/
+@[nolint defsWithUnderscore]
 def IsOptimalDownlinkMessage {L : FirstOrder.Language}
     (contScore : FOLMessage L → ℝ) (admissible : Finset (FOLMessage L))
     (mStar : FOLMessage L) : Prop :=
@@ -794,6 +808,7 @@ theorem optimalDownlinkMessage_not_mem_prevCS {L : FirstOrder.Language}
   (mem_admissibleDownlinkPool.mp hOpt.1).2.1
 
 /-- The finite set of messages broadcast by the central server across `T` communication rounds. -/
+@[nolint defsWithUnderscore]
 noncomputable def broadcastHistory {L : FirstOrder.Language} {T : ℕ}
     (broadcast : Fin T → FOLMessage L) : Finset (FOLMessage L) := by
   classical
@@ -822,6 +837,7 @@ theorem card_broadcast_history_eq {L : FirstOrder.Language} {T : ℕ}
 \mathbb{P}(s \mid E)$ of a candidate hypothesis $h \in \mathcal{H}_j$ under a state-space posterior
 distribution `post`, defined by summing the posterior probabilities of all world states `s`
 satisfying (and hence entailing) $h$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hypothesisConfirmation {L : FirstOrder.Language} {State : Type*} [Fintype State]
     (entails : State → L.Sentence → Prop) (post : State → ℝ) (h : L.Sentence) : ℝ := by
   classical
@@ -894,6 +910,7 @@ theorem hypothesisConfirmation_disjoint_add {L : FirstOrder.Language} {State : T
 
 /-- A world state `s` satisfies a conjunctive FOL message `m` when it satisfies every sentence
 `φ ∈ m`. -/
+@[nolint defsWithUnderscore]
 def messageEntails {L : FirstOrder.Language} {State : Type*}
     (entails : State → L.Sentence → Prop) (s : State) (m : FOLMessage L) : Prop :=
   ∀ φ ∈ m, entails s φ
@@ -908,6 +925,7 @@ theorem messageEntails_union {L : FirstOrder.Language} {State : Type*}
 
 /-- The semantic confirmation $c(m, E) = \sum_{s : s \models m} \mathbb{P}(s \mid E)$ of a
 conjunctive FOL message `m` under state posterior `post`. -/
+@[nolint defsWithUnderscore]
 noncomputable def messageConfirmation {L : FirstOrder.Language} {State : Type*} [Fintype State]
     (entails : State → L.Sentence → Prop) (post : State → ℝ) (m : FOLMessage L) : ℝ := by
   classical
@@ -915,6 +933,7 @@ noncomputable def messageConfirmation {L : FirstOrder.Language} {State : Type*} 
 
 /-- The semantic cont-information $\mathrm{cont}(m; E) = 1 - c(m, E)$ of a conjunctive FOL message
 `m` under state posterior `post`. -/
+@[nolint defsWithUnderscore]
 noncomputable def messageContInfo {L : FirstOrder.Language} {State : Type*} [Fintype State]
     (entails : State → L.Sentence → Prop) (post : State → ℝ) (m : FOLMessage L) : ℝ :=
   contInfo (messageConfirmation entails post m)
@@ -944,6 +963,7 @@ theorem messageConfirmation_anti_subset {L : FirstOrder.Language} {State : Type*
 
 /-- Deterministic indicator likelihood $\mathbb{I}[s \models m]$ of observing a conjunctive FOL
 message `m` in world state `s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def messageIndicatorLikelihood {L : FirstOrder.Language} {State : Type*}
     (entails : State → L.Sentence → Prop) (m : FOLMessage L) (s : State) : ℝ := by
   classical
@@ -1005,6 +1025,7 @@ theorem bayesianUpdate_messageIndicator_comp_eq_union {L : FirstOrder.Language}
 /-- Terminal hypothesis deduction predicate at node $N_j$ after $T$ communication rounds:
 $h^*_j \in \mathcal{H}_j$ maximizes the degree of confirmation $c(h, e_j \land \bigcup_{z=1}^T
 m_{\mathrm{cs}, z})$ among all candidate hypotheses in $\mathcal{H}_j$. -/
+@[nolint defsWithUnderscore]
 def IsDeducedHypothesis {L : FirstOrder.Language} {State : Type*} [Fintype State]
     (entails : State → L.Sentence → Prop)
     (post : State → ℝ) (H : Finset L.Sentence) (hStar : L.Sentence) : Prop :=

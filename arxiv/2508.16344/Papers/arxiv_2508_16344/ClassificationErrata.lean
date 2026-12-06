@@ -40,25 +40,25 @@ Altaf Alshuhail (`arXiv:2508.16344v1`) repaired in
 
 ## Source correspondence
 
-- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), `\label{Hclass}`:
-  counterexamples for `\label{H23SDR}` (`z = 32`, lines 933–946) and the unlabelled Section 5
-  Corollary (lines 949–957).
+- `codes_of_order_6.tex` (`arXiv:2508.16344v1`), Section 5:
+  counterexamples for Theorem 5.1 (`z = 32`, lines 933–946) and Corollary 5.2
+  (lines 949–957).
 
 ## Formalization Notes
 
-1. **`\label{H23SDR}` (`arXiv:2508.16344v1`, lines 933–946) for `z = 32`**: At `m = 2` (`n = 4`),
+1. **Theorem 5.1 (`arXiv:2508.16344v1`, lines 933–946) for `z = 32`**: At `m = 2` (`n = 4`),
    `erratum_h23sdr_h32_counterexample` exhibits a binary symplectic self-orthogonal code `C₁`, a
    ternary symplectic self-dual code `C₂`, and a double coset in
    `\mathrm{Aut}(C₁) \backslash S_4 / \mathrm{Aut}(C₂)` for which no representative `τ` yields a
    symplectic self-orthogonal `H₃₂`-code `a C₁ ⊕ b τ(C₂)`.
-2. **Unlabelled Section 5 Corollary (`arXiv:2508.16344v1`, lines 949–957)**: At `m = 1` (`n = 2`),
+2. **Corollary 5.2 (`arXiv:2508.16344v1`, lines 949–957)**: At `m = 1` (`n = 2`),
    `erratum_sec5_corollary_h23_counterexample` (cardinality `18` over `H₂₃`) and
    `erratum_sec5_corollary_h32_counterexample` (cardinality `12` over `H₃₂`) exhibit symplectic
    self-orthogonal `H_z`-codes not permutation equivalent to any code assembled from component
    pairs in which both binary and ternary summands are symplectic self-orthogonal.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 

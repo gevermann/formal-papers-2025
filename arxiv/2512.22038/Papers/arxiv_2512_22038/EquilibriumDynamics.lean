@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wataru Nozawa, "Mean-Field Analysis and Optimal
-   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038,
+   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038v1,
    https://arxiv.org/abs/2512.22038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -25,8 +25,7 @@ Formalization of the reduced one-dimensional accuracy dynamics `r_{t+1} = Φ(r_t
 filtering, including monotonicity and invariance of `Φ`, existence and uniqueness of the fixed
 point `r_∞ ∈ (0, λ)` (the "Red Queen" ceiling), global monotone convergence of orbits, and
 Section 4.2 benchmark witnesses for Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a
-Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`,
-`main_1225.tex`).
+Dynamic Rating and Matchmaking System* (`arXiv:2512.22038v1`, `main_1225.tex`).
 
 ## Main declarations
 
@@ -64,7 +63,7 @@ Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`,
 ## Source correspondence
 
 * `main_1225.tex`:
-  * Section 3.2, Proposition `\ref{prop:equilibrium}` (lines 660–708):
+  * Section 3.3, Proposition 3.5 (lines 660–708):
     `mapsTo_invariantPhi_Icc_lam`, `mapsTo_invariantPhi_Icc_lam_Ioo`,
     `mapsTo_invariantPhi_Icc_Ioc`, `strictMonoOn_invariantPhi`, `fixedPtQuad`,
     `equilibriumAccuracy`, `invariantPhi_equilibriumAccuracy`,
@@ -72,15 +71,14 @@ Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`,
     `iterate_invariantPhi_strictMono`, `iterate_invariantPhi_const`,
     `iterate_invariantPhi_strictAnti`, `tendsto_iterate_invariantPhi`,
     `tendsto_iterate_invariantPhi_Ico`.
-  * Section 3.2, Remark `\ref{rem:red_queen}` (lines 710–716): `equilibriumAccuracy_mem_Ioo`.
+  * Section 3.3, Remark 3.6 (lines 710–716): `equilibriumAccuracy_mem_Ioo`.
   * Section 4.2 (lines 941–958): `equilibriumAccuracy_benchmark_99_1`,
     `equilibriumAccuracy_benchmark_99_2_lt`, `tendsto_iterate_invariantPhi_zero_benchmark`.
 
 ## Formalization Notes
 
-Proposition `\ref{prop:equilibrium}` itself holds as stated, and its proof in
-`main_1225.tex` contains a sign discrepancy in the quotient-rule
-derivative of `g(x)` at line 683: the paper writes
+Proposition 3.5 itself holds as stated, and its proof in `main_1225.tex` contains a sign
+discrepancy in the quotient-rule derivative of `g(x)` at line 683: the paper writes
 `1 - 2(1 - x)[\beta^2 + 3(1 - x)] / (\beta^2 + 2(1 - x))^2` instead of the true derivative
 `1 - 2(1 - x)[\beta^2 + (1 - x)] / (\beta^2 + 2(1 - x))^2`. For small positive noise such as
 `\beta = 1/2` at `x = 0`, the literal expression in line 683 evaluates to `-23 / 81 < 0`
@@ -88,7 +86,7 @@ derivative of `g(x)` at line 683: the paper writes
 strictly positive for all `\beta \ne 0` or `x < 1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -105,7 +103,7 @@ def kineticSqMap (β x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `kineticSqMap`. -/
 theorem kineticSqMap_def (β x : ℝ) :
-    kineticSqMap β x = x + (1 - x) ^ 2 / (β ^ 2 + 2 * (1 - x)) := rfl
+    kineticSqMap β x = x + (1 - x) ^ 2 / (β ^ 2 + 2 * (1 - x)) := by rfl
 
 /-- Evaluation of `kineticSqMap` at `x = 0`. -/
 @[simp, grind =]
@@ -211,7 +209,7 @@ def paperProofGDerivLiteral (β x : ℝ) : ℝ :=
 /-- Definitional unfolding of `paperProofGDerivLiteral`. -/
 theorem paperProofGDerivLiteral_def (β x : ℝ) :
     paperProofGDerivLiteral β x =
-      1 - 2 * (1 - x) * (β ^ 2 + 3 * (1 - x)) / (β ^ 2 + 2 * (1 - x)) ^ 2 := rfl
+      1 - 2 * (1 - x) * (β ^ 2 + 3 * (1 - x)) / (β ^ 2 + 2 * (1 - x)) ^ 2 := by rfl
 
 /-- Witness showing that `paperProofGDerivLiteral` can be strictly negative even when
 `β^2 > 0` and `x ∈ [0, 1)`. -/
@@ -346,7 +344,7 @@ def fixedPtQuad (lam β x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `fixedPtQuad`. -/
 theorem fixedPtQuad_def (lam β x : ℝ) :
-    fixedPtQuad lam β x = x * (1 - lam ^ 2) * (β ^ 2 + 2 - 2 * x) - lam ^ 2 * (1 - x) ^ 2 := rfl
+    fixedPtQuad lam β x = x * (1 - lam ^ 2) * (β ^ 2 + 2 - 2 * x) - lam ^ 2 * (1 - x) ^ 2 := by rfl
 
 /-- Evaluation `H(0) = -λ^2`. -/
 @[simp, grind =]
@@ -414,7 +412,7 @@ def equilibriumAccuracySq (lam β : ℝ) : ℝ :=
 theorem equilibriumAccuracySq_def (lam β : ℝ) :
     equilibriumAccuracySq lam β =
       let b := (1 - lam ^ 2) * (β ^ 2 + 2) + 2 * lam ^ 2
-      (b - Real.sqrt (b ^ 2 - 4 * (2 - lam ^ 2) * lam ^ 2)) / (2 * (2 - lam ^ 2)) := rfl
+      (b - Real.sqrt (b ^ 2 - 4 * (2 - lam ^ 2) * lam ^ 2)) / (2 * (2 - lam ^ 2)) := by rfl
 
 /-- Closed-form unique fixed point `r_∞ = √x_∞` of the optimal kinetic map `Φ`. -/
 def equilibriumAccuracy (lam β : ℝ) : ℝ :=
@@ -422,7 +420,7 @@ def equilibriumAccuracy (lam β : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `equilibriumAccuracy`. -/
 theorem equilibriumAccuracy_def (lam β : ℝ) :
-    equilibriumAccuracy lam β = Real.sqrt (equilibriumAccuracySq lam β) := rfl
+    equilibriumAccuracy lam β = Real.sqrt (equilibriumAccuracySq lam β) := by rfl
 
 private lemma equilibriumAccuracySq_bounds_aux {lam : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 1) (β : ℝ) :
     0 < equilibriumAccuracySq lam β ∧ equilibriumAccuracySq lam β < lam ^ 2 ∧

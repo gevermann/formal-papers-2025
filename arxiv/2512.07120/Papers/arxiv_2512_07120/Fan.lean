@@ -25,8 +25,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Fan Graphs: Conceptual Formula, Explicit Expansion, and Bell Sum (`arXiv:2512.07120`, Section 5)
 
-This module proves Theorem 2 (`thm:fan`, `main.tex:236–248`), Proposition (`prop:fan_refined`,
-`main.tex:272–279`), and the Total Partition Count Proposition (`main.tex:285–299`) for fan
+This module proves Theorem 5 (`thm:fan`, `main.tex:236–248`), Proposition 7 (`prop:fan_refined`,
+`main.tex:272–279`), and Proposition 8 (Total Partition Count, `main.tex:285–299`) for fan
 graphs $\Phi_n$.
 
 ## Main definitions
@@ -35,11 +35,11 @@ graphs $\Phi_n$.
 
 ## Main results
 
-* `bichromaticPartitionCount_fanGraph`: Theorem 2 (`thm:fan`, `main.tex:236–248`), proved for
+* `bichromaticPartitionCount_fanGraph`: Theorem 5 (`thm:fan`, `main.tex:236–248`), proved for
   all `n ≥ 3` (generalizing `n ≥ 4`).
-* `bichromaticPartitionCount_fanGraph_eq_sum`: Proposition (`prop:fan_refined`,
+* `bichromaticPartitionCount_fanGraph_eq_sum`: Proposition 7 (`prop:fan_refined`,
   `main.tex:272–279`), proving $r_k(\Phi_n) = \sum_{t=k-1}^{n-1} a_{n-1,t} S(t, k - 1)$.
-* `sum_bichromaticPartitionCount_fanGraph_eq_bell`: Total Partition Count (`main.tex:285–299`),
+* `sum_bichromaticPartitionCount_fanGraph_eq_bell`: Proposition 8 (`main.tex:285–299`),
   proving $\sum_{k=2}^{n-1} r_k(\Phi_n) = \sum_{t=1}^{n-1} a_{n-1,t} B_t$.
 -/
 
@@ -566,14 +566,14 @@ theorem bichromaticPartitionCount_fanGraph_eq_sum_indep {n k : ℕ} (hk : 2 ≤ 
   have h := card_bichromaticPartitions_fanGraph_filter_friends (n := n) (k := k) hk (fun _ ↦ True)
   simpa only [and_true] using h
 
-/-- Case `k = 1` of Theorem 2 (`thm:fan`): $r_1(\Phi_n) = 0$ for `3 ≤ n`. -/
+/-- Case `k = 1` of Theorem 5 (`thm:fan`): $r_1(\Phi_n) = 0$ for `3 ≤ n`. -/
 theorem bichromaticPartitionCount_fanGraph_one {n : ℕ} (hn : 3 ≤ n) :
     bichromaticPartitionCount (fanGraph n) 1 = 0 :=
   bichromaticPartitionCount_one_eq_zero_of_triangle
     (u := none) (v := some ⟨0, by omega⟩) (w := some ⟨1, by omega⟩)
     (by simp) (by simp) (by simp [pathGraph_adj])
 
-/-- Case `k ≥ n` of Theorem 2 (`thm:fan`): $r_k(\Phi_n) = 0$ for `3 ≤ n ≤ k`. -/
+/-- Case `k ≥ n` of Theorem 5 (`thm:fan`): $r_k(\Phi_n) = 0$ for `3 ≤ n ≤ k`. -/
 theorem bichromaticPartitionCount_fanGraph_of_ge {n k : ℕ} (hn : 3 ≤ n) (hk : n ≤ k) :
     bichromaticPartitionCount (fanGraph n) k = 0 :=
   bichromaticPartitionCount_eq_zero_of_ge_card_of_triangle
@@ -581,7 +581,7 @@ theorem bichromaticPartitionCount_fanGraph_of_ge {n k : ℕ} (hn : 3 ≤ n) (hk 
     (by simp) (by simp) (by simp [pathGraph_adj])
     (by rw [Nat.card_eq_fintype_card, card_fanGraph_verts (by omega)]; exact hk)
 
-/-- Case `k = 2` of Theorem 2 (`thm:fan`, `main.tex:242`): for `3 ≤ n`,
+/-- Case `k = 2` of Theorem 5 (`thm:fan`, `main.tex:242`): for `3 ≤ n`,
 $r_2(\Phi_n) = F_{n + 1}$. -/
 theorem bichromaticPartitionCount_fanGraph_two {n : ℕ} (hn : 3 ≤ n) :
     bichromaticPartitionCount (fanGraph n) 2 = Nat.fib (n + 1) := by
@@ -595,7 +595,7 @@ theorem bichromaticPartitionCount_fanGraph_two {n : ℕ} (hn : 3 ≤ n) :
   rw [Finset.sum_congr rfl h1, Finset.sum_const, smul_eq_mul, mul_one, card_pathIndepSets,
     show n - 1 + 2 = n + 1 by omega]
 
-/-- **Theorem 2 (Conceptual Formula via Independent Sets)** (`thm:fan`, `main.tex:236–248`):
+/-- **Theorem 5 (Conceptual Formula via Independent Sets)** (`thm:fan`, `main.tex:236–248`):
 proved for all `3 ≤ n` (generalizing the paper's `4 ≤ n`). -/
 theorem bichromaticPartitionCount_fanGraph {n : ℕ} (hn : 3 ≤ n) (k : ℕ) :
     bichromaticPartitionCount (fanGraph n) k =
@@ -642,7 +642,7 @@ end FanTheorem
 
 section FanRefined
 
-/-- **Proposition (Explicit Closed Formula)** (`prop:fan_refined`, `main.tex:272–279`):
+/-- **Proposition 7 (Explicit Closed Formula)** (`prop:fan_refined`, `main.tex:272–279`):
 for `3 ≤ n` (`m = n - 1`) and `2 ≤ k`,
 $r_k(\Phi_n) = \sum_{t = k - 1}^{n - 1} a_{n - 1, t} \cdot S(t, k - 1)$. -/
 theorem bichromaticPartitionCount_fanGraph_eq_sum {n k : ℕ} (hn : 3 ≤ n) (hk : 2 ≤ k) :
@@ -694,7 +694,7 @@ theorem bichromaticPartitionCount_fanGraph_eq_sum {n k : ℕ} (hn : 3 ≤ n) (hk
     have hlt : t < k - 1 := by omega
     rw [Nat.stirlingSecond_eq_zero_of_lt hlt, mul_zero]
 
-/-- **Proposition (Total Partition Count)** (`main.tex:285–299`):
+/-- **Proposition 8 (Total Partition Count)** (`main.tex:285–299`):
 for `3 ≤ n` (`m = n - 1`),
 $\sum_{k=2}^{n-1} r_k(\Phi_n) = \sum_{t=1}^{n-1} a_{n-1, t} \cdot B_t$. -/
 theorem sum_bichromaticPartitionCount_fanGraph_eq_bell {n : ℕ} (hn : 3 ≤ n) :

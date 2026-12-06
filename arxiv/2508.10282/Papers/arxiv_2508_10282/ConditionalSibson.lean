@@ -10,15 +10,15 @@ module
 -/
 
 public import PaperLib.InformationTheory.Renyi.MutualInformation
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Papers.arxiv_2508_10282.BatchAlphaRegret
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Section V (Part 1b): Conditional Sibson Mutual Information (Definition 2) and Theorem 3
 
-This module formalizes **Definition 2** and **Theorem 3** (Eqs. (50)–(53), `\label{eq:cond-sibson}`,
-`\label{eq:cond-sibson2}`, `\label{eq:opt-alpha}`) of Marco Bondaschi and Michael Gastpar, *"The
-Conditional Regret-Capacity Theorem for Batch Universal Prediction"* (`arXiv:2508.10282v1`):
+This module formalizes **Definition 2** and **Theorem 3** (Eqs. (50)–(53)) of Marco Bondaschi and
+Michael Gastpar, *"The Conditional Regret-Capacity Theorem for Batch Universal Prediction"*
+(`arXiv:2508.10282v1`):
 
 * Real-valued `priorAlphaJointWeight`, `condSibsonPartition`, `condAlphaNMLPredictor`
   (Eqs. (52)–(53)), and `condRenyiDiv` / `condSibsonMutualInfo`.
@@ -81,7 +81,7 @@ theorem integrable_batchAlphaMoment {n : ℕ} {p : Θ → PMF X} {α : ℝ} (hα
   exact integrable_finsetSum Finset.univ fun x _ ↦ integrable_finsetSum Finset.univ fun y _ ↦
     (integrable_iidBatchPMF_mul_rpow hα hp w x y).mul_const _
 
-/-- Prior $\alpha$-tilted joint weight (inner integral of Eq. (51), `\label{eq:cond-sibson2}`):
+/-- Prior $\alpha$-tilted joint weight (inner integral of Eq. (51)):
 $\int_\Theta w(\theta) p_\theta(x^n) p_\theta(y)^\alpha d\theta$. -/
 @[expose] def priorAlphaJointWeight (α : ℝ) (n : ℕ) (p : Θ → PMF X) (w : Measure Θ)
     (x : Fin n → X) (y : X) : ℝ :=
@@ -167,8 +167,8 @@ theorem condSibsonPartition_pos [Nonempty X] {α : ℝ} (hα : 0 < α) {n : ℕ}
     (Finset.single_le_sum (fun y _ ↦ Real.rpow_nonneg (priorAlphaJointWeight_nonneg α n p w x y)
       α⁻¹) (Finset.mem_univ y₀))
 
-/-- Weight of the conditional $\alpha$-NML predictor $\hat{p}_\alpha(y \mid x^n)$ (Eq. (52),
-`\label{eq:opt-alpha}`), falling back to uniform on $X$ if $S_\alpha(x^n) = 0$. -/
+/-- Weight of the conditional $\alpha$-NML predictor $\hat{p}_\alpha(y \mid x^n)$ (Eq. (52)),
+falling back to uniform on $X$ if $S_\alpha(x^n) = 0$. -/
 def condAlphaNMLWeight (α : ℝ) (n : ℕ) (p : Θ → PMF X) (w : Measure Θ) (x : Fin n → X) (y : X) :
     ℝ≥0∞ :=
   let S := condSibsonPartition α n p w x
@@ -220,7 +220,7 @@ theorem integral_posteriorDensity_mul_rpow_eq (α : ℝ) (n : ℕ) (p : Θ → P
   rw [integral_const_mul, priorAlphaJointWeight_def]
 
 /-- **Posterior-density representation of the conditional $\alpha$-NML predictor**
-(Eqs. (52)–(53), `\label{eq:opt-alpha}`). -/
+(Eqs. (52)–(53)). -/
 theorem condAlphaNMLPredictor_toReal_eq_posterior [Nonempty X] (α : ℝ) (n : ℕ) (p : Θ → PMF X)
     (w : Measure Θ) (x : Fin n → X) (y : X) (hbatch : 0 < priorBatchProb n p w x)
     (hpart : 0 < condSibsonPartition α n p w x) :
@@ -340,8 +340,8 @@ end ConditionalSibson
 
 section GeneralDefinition2
 
-/-- **Definition 2 (General conditional Sibson mutual information, Eq. (50),
-`\label{eq:cond-sibson}`)**: for arbitrary measurable spaces $\Theta, X, Y$, a joint distribution
+/-- **Definition 2 (General conditional Sibson mutual information, Eq. (50))**:
+for arbitrary measurable spaces $\Theta, X, Y$, a joint distribution
 $\mu_{\Theta, X}$ on $\Theta \times X$, and a conditional kernel $\kappa_Y : \Theta \times X
 \rightsquigarrow Y$, $I_\alpha(\theta, Y \mid X) \triangleq \inf_{\hat{\kappa}}
 D_\alpha(Y \Vert \hat{Y} \mid \theta, X)$ over all Markov kernels $\hat{\kappa} : X
@@ -679,9 +679,9 @@ theorem condRenyiDivENN_condAlphaNMLPredictor_eq [Nonempty X] {α : ℝ} (hα : 
     ENNReal.log_ofReal_of_pos (sum_condSibsonPartition_rpow_pos_of_measurable
       (zero_lt_one.trans hα) hp w), ← EReal.coe_mul, EReal.real_coe_toENNReal]
 
-/-- **Theorem 3 (Closed-form conditional Sibson mutual information in `ℝ≥0∞`, Eqs. (51)–(53),
-`\label{eq:cond-sibson2}`, `\label{eq:opt-alpha}`)** over **all** conditional predictors
-$\hat{p} : X^n \to \mathrm{PMF}(X)$ without strict-positivity assumptions. -/
+/-- **Theorem 3 (Closed-form conditional Sibson mutual information in `ℝ≥0∞`, Eqs. (51)–(53))**
+over **all** conditional predictors $\hat{p} : X^n \to \mathrm{PMF}(X)$ without strict-positivity
+assumptions. -/
 theorem condSibsonMutualInfoENN_eq_closedForm [Nonempty X] {α : ℝ} (hα : 1 < α) {n : ℕ}
     {p : Θ → PMF X} (hp : ∀ y : X, Measurable fun θ ↦ (p θ y).toReal)
     (w : Measure Θ) [IsProbabilityMeasure w] :

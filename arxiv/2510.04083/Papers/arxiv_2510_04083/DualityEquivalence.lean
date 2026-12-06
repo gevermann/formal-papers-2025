@@ -14,19 +14,21 @@ module
 public import Papers.arxiv_2510_04083.ControlCostPointwise
 
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Matrix.PosDef
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
-# Structural Equivalence of Continuous-Time Inverse LQR Problems (Section 5, Proposition 8)
+# Structural Equivalence of Continuous-Time Inverse LQR Problems (Section 5, Proposition 5.1)
 
 Formalization of Section 5 (`jssc-module.tex`, lines 871–942) of
 `arXiv:2510.04083v1`, establishing the duality and structural equivalence between reconstructing
 the control cost matrix `R` (Problem 1a) and reconstructing the state/terminal cost matrices
 `(Q, F)` (Problem 2) via an auxiliary linear time-varying quadratic regulator (LQR-B):
 
-1. **Auxiliary LTV LQR-B Formulation (`\label{equ:dual_forward_problem}`)**:
+1. **Auxiliary LTV LQR-B Formulation (Eq. (41), `jssc-module.tex:886-892`)**:
    - `Papers.«arxiv-2510.04083».dualStateMatrix` ($\bar{A}(t) = 0$),
      `Papers.«arxiv-2510.04083».dualInputMatrix` ($\bar{B}(t) = K(t)$),
      `Papers.«arxiv-2510.04083».dualTerminalCost` ($\bar{F} = R$),
@@ -37,7 +39,7 @@ the control cost matrix `R` (Problem 1a) and reconstructing the state/terminal c
      $v(t) = B z(t)$ (`dual_optimalFeedback_eq`, `lqrContinuousFeedback_dual_eq`), and forward
      trajectory optimality and uniqueness (`dual_lqrContinuousCost_feedback_le`,
      `dual_eqOn_feedback_of_lqrContinuousCost_eq`, `dual_eqOn_closedLoop_of_lqrContinuousCost_eq`).
-2. **Proposition 8 (`\label{proposition:solution_equivalence_two_problems}`)**:
+2. **Proposition 5.1 (`jssc-module.tex:909-913`)**:
    - Part 1: Equivalence
      `problem1aSolutions A B Q F K t₀ t_f = dualProblem2aFSolutions B K P t₀ t_f`
      (`problem1aSolutions_eq_dualProblem2aFSolutions`,
@@ -49,10 +51,13 @@ the control cost matrix `R` (Problem 1a) and reconstructing the state/terminal c
      `mem_dualProblem1aSolutions_iff_exists_mul_transpose_of_nonempty`), and embedding of
      Problem 2b DRE solutions (`matrixDRESol_mem_dualProblem1aSolutions`,
      `matrixDRESol_mem_dualProblem1aSolutions_of_square`).
-3. **Concrete `Fin 2` Witness**:
+3. **Concrete `Fin 2` Witness and Rectangular `m < n` Counterexample**:
    - `Papers.«arxiv-2510.04083».inverseLQR_duality_fin2_witness` verifying LQR-B positivity,
      constant DRE solution $\bar{P}(t) = I_2$, optimal feedback $B = I_2$, and both parts of
-     Proposition 8 on the `Fin 2` rotational LQR system.
+     Proposition 5.1 on the `Fin 2` rotational LQR system.
+   - `Papers.«arxiv-2510.04083».section5_rectangular_posDef_counterexample` showing that for
+     rectangular `m < n`, full rank of `B` and `K(t)` does not imply `P(t) ≻ 0` on `[t₀, t_f]`,
+     explaining why the rectangular statements carry `hP_pd` while square `m = n` versions drop it.
 
 ## Main declarations
 
@@ -77,28 +82,29 @@ the control cost matrix `R` (Problem 1a) and reconstructing the state/terminal c
   `Papers.«arxiv-2510.04083».mem_dualProblem1aSolutions_iff_exists_mul_transpose_of_nonempty`,
   `Papers.«arxiv-2510.04083».matrixDRESol_mem_dualProblem1aSolutions`,
   `Papers.«arxiv-2510.04083».matrixDRESol_mem_dualProblem1aSolutions_of_square`.
-- `Papers.«arxiv-2510.04083».inverseLQR_duality_fin2_witness`.
+- `Papers.«arxiv-2510.04083».inverseLQR_duality_fin2_witness`,
+  `Papers.«arxiv-2510.04083».section5_rectangular_posDef_counterexample`.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2510.04083v1` (`jssc-module.tex`, lines
-871–942):
-- `\label{equ:dual_forward_problem}`: `dualStateMatrix`, `dualInputMatrix`, `dualTerminalCost`,
+Corresponds to `arXiv:2510.04083v1` (`jssc-module.tex`, lines 871–942):
+- Eq. (41) (`jssc-module.tex:886-892`): `dualStateMatrix`, `dualInputMatrix`, `dualTerminalCost`,
   `dualStateCost`, `dualControlCost`, `posDef_dualControlCost`, `posDef_dualStateCost`,
   `isTimeVaryingMatrixDREOn_dual`, `dual_optimalFeedback_eq`, `lqrContinuousFeedback_dual_eq`,
   `dual_lqrContinuousCost_feedback_le`, `dual_eqOn_feedback_of_lqrContinuousCost_eq`,
   `dual_eqOn_closedLoop_of_lqrContinuousCost_eq`.
-- `\label{proposition:solution_equivalence_two_problems}`: `dualProblem2aFSolutions`,
+- Proposition 5.1 (`jssc-module.tex:909-913`): `dualProblem2aFSolutions`,
   `problem1aSolutions_eq_dualProblem2aFSolutions`,
   `problem1aSolutions_eq_dualProblem2aFSolutions_of_square`,
   `problem1aSolutions_and_dualProblem2aFSolutions_eq_singleton`, `dualProblem1aSolutions`,
   `mem_dualProblem1aSolutions_iff_primal`, `mem_dualProblem1aSolutions_iff_exists_mul_transpose`,
   `mem_dualProblem1aSolutions_iff_exists_mul_transpose_of_nonempty`,
   `matrixDRESol_mem_dualProblem1aSolutions`,
-  `matrixDRESol_mem_dualProblem1aSolutions_of_square`.
+  `matrixDRESol_mem_dualProblem1aSolutions_of_square`,
+  `section5_rectangular_posDef_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 
@@ -199,8 +205,8 @@ end PrivateHelpers
 section AuxiliaryLQRB
 
 /-- Auxiliary LTV LQR-B state matrix $\bar{A}(t) = 0 \in \mathbb{R}^{m \times m}$
-(`\label{equ:dual_forward_problem}`). -/
-def dualStateMatrix {m : ℕ} : ℝ → Matrix (Fin m) (Fin m) ℝ :=
+(Eq. (41), `jssc-module.tex:886`). -/
+@[expose] def dualStateMatrix {m : ℕ} : ℝ → Matrix (Fin m) (Fin m) ℝ :=
   fun _ ↦ 0
 
 /-- Definitional formula for `Papers.«arxiv-2510.04083».dualStateMatrix`. -/
@@ -211,7 +217,8 @@ theorem dualStateMatrix_def {m : ℕ} :
 theorem dualStateMatrix_apply {m : ℕ} (t : ℝ) : dualStateMatrix (m := m) t = 0 := rfl
 
 /-- Auxiliary LTV LQR-B input matrix $\bar{B}(t) = K(t) \in \mathbb{R}^{m \times n}$
-(`\label{equ:dual_forward_problem}`). -/
+(Eq. (41), `jssc-module.tex:886`). -/
+@[expose]
 def dualInputMatrix {m n : ℕ} (K : ℝ → Matrix (Fin m) (Fin n) ℝ) : ℝ → Matrix (Fin m) (Fin n) ℝ :=
   K
 
@@ -224,8 +231,8 @@ theorem dualInputMatrix_apply {m n : ℕ} (K : ℝ → Matrix (Fin m) (Fin n) �
     dualInputMatrix K t = K t := rfl
 
 /-- Auxiliary LTV LQR-B terminal cost matrix $\bar{F} = R \in \mathbb{R}^{m \times m}$
-(`\label{equ:dual_forward_problem}`). -/
-def dualTerminalCost {m : ℕ} (R : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
+(Eq. (41), `jssc-module.tex:886`). -/
+@[expose] def dualTerminalCost {m : ℕ} (R : Matrix (Fin m) (Fin m) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   R
 
 /-- Definitional formula for `Papers.«arxiv-2510.04083».dualTerminalCost`. -/
@@ -237,8 +244,8 @@ theorem dualTerminalCost_apply {m : ℕ} (R : Matrix (Fin m) (Fin m) ℝ) (i j :
     dualTerminalCost R i j = R i j := rfl
 
 /-- Auxiliary LTV LQR-B running state cost $\bar{Q}(t) = B^{\mathsf{T}} P(t) B$
-(`\label{equ:dual_forward_problem}`). -/
-def dualStateCost {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
+(Eq. (41), `jssc-module.tex:886`). -/
+@[expose] def dualStateCost {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (P : ℝ → Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   Bᵀ * P t * B
 
@@ -253,7 +260,8 @@ theorem dualStateCost_apply {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     dualStateCost B P t = Bᵀ * P t * B := rfl
 
 /-- Auxiliary LTV LQR-B running control cost $\bar{R}(t) = P(t)$
-(`\label{equ:dual_forward_problem}`). -/
+(Eq. (41), `jssc-module.tex:886`). -/
+@[expose]
 def dualControlCost {n : ℕ} (P : ℝ → Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   P t
 
@@ -265,12 +273,12 @@ theorem dualControlCost_def {n : ℕ} (P : ℝ → Matrix (Fin n) (Fin n) ℝ) :
 theorem dualControlCost_apply {n : ℕ} (P : ℝ → Matrix (Fin n) (Fin n) ℝ) (t : ℝ) :
     dualControlCost P t = P t := rfl
 
-/-- Positive definiteness of $\bar{R}(t) = P(t)$ (`\label{equ:dual_forward_problem}`). -/
+/-- Positive definiteness of $\bar{R}(t) = P(t)$ (Eq. (41), `jssc-module.tex:886`). -/
 theorem posDef_dualControlCost {n : ℕ} {P : ℝ → Matrix (Fin n) (Fin n) ℝ} {t : ℝ}
     (hP : (P t).PosDef) : (dualControlCost P t).PosDef := hP
 
 /-- Positive definiteness of $\bar{Q}(t) = B^{\mathsf{T}} P(t) B$ when $P(t) \succ 0$ and
-$\mathrm{rank}(B) = m$ (`\label{equ:dual_forward_problem}`). -/
+$\mathrm{rank}(B) = m$ (Eq. (41), `jssc-module.tex:886`). -/
 theorem posDef_dualStateCost {n m : ℕ} {B : Matrix (Fin n) (Fin m) ℝ}
     {P : ℝ → Matrix (Fin n) (Fin n) ℝ} {t : ℝ}
     (hP : (P t).PosDef) (hB : B.rank = m) : (dualStateCost B P t).PosDef := by
@@ -293,7 +301,7 @@ theorem continuousOn_dualStateCost {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     ContinuousOn (dualStateCost B P) (Icc t₀ t_f) :=
   continuousOn_matrix_mul (continuousOn_matrix_mul continuousOn_const hP) continuousOn_const
 
-/-- **Constant DRE solution for LQR-B** (`\label{equ:dual_forward_problem}`): if `t₀ ≤ t_f`, `R` is
+/-- **Constant DRE solution for LQR-B** (Eq. (41), `jssc-module.tex:886`): if `t₀ ≤ t_f`, `R` is
 symmetric, `P(t) ≻ 0`, and `Bᵀ * P(t) = -R * K(t)` on `[t₀, t_f]`, then the constant function
 $\bar{P}(t) = R$ solves the time-varying matrix DRE of LQR-B on `[t₀, t_f]`. -/
 theorem isTimeVaryingMatrixDREOn_dual {n m : ℕ} {B : Matrix (Fin n) (Fin m) ℝ}
@@ -335,7 +343,7 @@ theorem isTimeVaryingMatrixDREOn_dual {n m : ℕ} {B : Matrix (Fin n) (Fin m) �
     rw [hquad, zero_add, sub_self]
   exact hrhs0.symm ▸ hasDerivWithinAt_matrix_const R (Icc t₀ t_f) t
 
-/-- **Optimal feedback identities for LQR-B** (`\label{equ:dual_forward_problem}`): when `R` is
+/-- **Optimal feedback identities for LQR-B** (Eq. (41), `jssc-module.tex:886`): when `R` is
 symmetric, `P(t) ≻ 0`, and `Bᵀ * P(t) = -R * K(t)` on `[t₀, t_f]`, we have
 `K(t)ᵀ * R = -P(t) * B` and `-P(t)⁻¹ * K(t)ᵀ * R = B` for all `t ∈ [t₀, t_f]`. -/
 theorem dual_optimalFeedback_eq {n m : ℕ} {B : Matrix (Fin n) (Fin m) ℝ}
@@ -366,7 +374,7 @@ theorem dual_optimalFeedback_eq {n m : ℕ} {B : Matrix (Fin n) (Fin m) ℝ}
     _ = B := by rw [Matrix.nonsing_inv_mul _ hPt_unit, Matrix.one_mul]
 
 /-- The LQR-B Riccati state-feedback law `lqrContinuousFeedback (K t) (P t) R z` simplifies
-identically to `B *ᵥ z` (`\label{equ:dual_forward_problem}`). -/
+identically to `B *ᵥ z` (Eq. (41), `jssc-module.tex:886`). -/
 theorem lqrContinuousFeedback_dual_eq {n m : ℕ} {B : Matrix (Fin n) (Fin m) ℝ}
     {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {P : ℝ → Matrix (Fin n) (Fin n) ℝ}
     {R : Matrix (Fin m) (Fin m) ℝ} {t₀ t_f : ℝ}
@@ -379,7 +387,7 @@ theorem lqrContinuousFeedback_dual_eq {n m : ℕ} {B : Matrix (Fin n) (Fin m) �
   simp only [Matrix.neg_mul] at hfb
   rw [Matrix.lqrContinuousFeedback_def, dualInputMatrix_apply, ← neg_mulVec, hfb]
 
-/-- **Forward trajectory optimality for LQR-B** (`\label{equ:dual_forward_problem}`): along any
+/-- **Forward trajectory optimality for LQR-B** (Eq. (41), `jssc-module.tex:886`): along any
 closed-loop trajectory `zStar` with `zStar'(t) = K(t) *ᵥ (B *ᵥ zStar(t))` and `zStar(t₀) = z₀`,
 the LQR-B cost equals `z₀ ⬝ᵥ (R *ᵥ z₀)` and is less than or equal to the LQR-B cost of every
 controlled trajectory `(z, v)` with continuous `v` starting at `z₀`. -/
@@ -441,7 +449,7 @@ theorem dual_lqrContinuousCost_feedback_le {n m : ℕ} {B : Matrix (Fin n) (Fin 
   rw [hcost_fb] at hval hle
   exact ⟨hval, hle⟩
 
-/-- **Feedback uniqueness for LQR-B** (`\label{equ:dual_forward_problem}`): on `t₀ < t_f`, any
+/-- **Feedback uniqueness for LQR-B** (Eq. (41), `jssc-module.tex:886`): on `t₀ < t_f`, any
 controlled trajectory `(z, v)` from `z₀` with continuous `v` attaining the optimal cost
 `z₀ ⬝ᵥ (R *ᵥ z₀)` satisfies `v(t) = B *ᵥ z(t)` for all `t ∈ [t₀, t_f]`. -/
 theorem dual_eqOn_feedback_of_lqrContinuousCost_eq {n m : ℕ} {B : Matrix (Fin n) (Fin m) ℝ}
@@ -470,7 +478,7 @@ theorem dual_eqOn_feedback_of_lqrContinuousCost_eq {n m : ℕ} {B : Matrix (Fin 
   intro t ht'
   exact (hfb ht').trans (lqrContinuousFeedback_dual_eq hR hP_pd hEq ht' (z t))
 
-/-- **Joint state-control uniqueness for LQR-B** (`\label{equ:dual_forward_problem}`): on
+/-- **Joint state-control uniqueness for LQR-B** (Eq. (41), `jssc-module.tex:886`): on
 `t₀ < t_f`, any optimal admissible pair `(z, v)` from `z₀` coincides with the closed-loop
 trajectory `zStar` and optimal feedback `vStar(t) = B *ᵥ zStar(t)` on `[t₀, t_f]`. -/
 theorem dual_eqOn_closedLoop_of_lqrContinuousCost_eq {n m : ℕ} {B : Matrix (Fin n) (Fin m) ℝ}
@@ -518,18 +526,19 @@ theorem dual_eqOn_closedLoop_of_lqrContinuousCost_eq {n m : ℕ} {B : Matrix (Fi
 
 end AuxiliaryLQRB
 
-/-! ### 2. Structural Equivalence of Problem 1(a) and Problem 2(a) (Proposition 8) -/
+/-! ### 2. Structural Equivalence of Problem 1(a) and Problem 2(a) (Proposition 5.1) -/
 
 section Proposition8
 
 /-- Solution set for Problem 2(a) on the auxiliary LTV LQR-B system
-(`\label{proposition:solution_equivalence_two_problems}`): constant positive definite terminal
-matrices `R_bar` solving the LQR-B DRE with `R̄(t) = P(t)`, `Q̄(t) = Bᵀ * P(t) * B`, and
-generating the optimal LQR-B feedback `K̄(t) = B`. -/
-def dualProblem2aFSolutions {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
+(`jssc-module.tex:909-913`): constant positive definite terminal
+matrices `R_bar` solving the LQR-B DRE with positive definite control cost `R̄(t) = P(t)`,
+`Q̄(t) = Bᵀ * P(t) * B`, and generating the optimal LQR-B feedback `K̄(t) = B`. -/
+@[expose] def dualProblem2aFSolutions {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (P : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (t₀ t_f : ℝ) : Set (Matrix (Fin m) (Fin m) ℝ) :=
   { R_bar | R_bar.PosDef ∧
+    (∀ t ∈ Set.Icc t₀ t_f, (dualControlCost P t).PosDef) ∧
     Matrix.IsTimeVaryingMatrixDREOn (dualStateMatrix (m := m)) (dualStateCost B P)
       (dualInputMatrix K) (dualControlCost P) (fun _ ↦ R_bar) t₀ t_f ∧
     ∀ t ∈ Set.Icc t₀ t_f, (K t)ᵀ * R_bar = -(dualControlCost P t) * B }
@@ -540,6 +549,7 @@ theorem dualProblem2aFSolutions_def {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (t₀ t_f : ℝ) :
     dualProblem2aFSolutions B K P t₀ t_f =
       { R_bar | R_bar.PosDef ∧
+        (∀ t ∈ Set.Icc t₀ t_f, (dualControlCost P t).PosDef) ∧
         Matrix.IsTimeVaryingMatrixDREOn (dualStateMatrix (m := m)) (dualStateCost B P)
           (dualInputMatrix K) (dualControlCost P) (fun _ ↦ R_bar) t₀ t_f ∧
         ∀ t ∈ Set.Icc t₀ t_f, (K t)ᵀ * R_bar = -(dualControlCost P t) * B } := rfl
@@ -550,11 +560,12 @@ theorem mem_dualProblem2aFSolutions_iff {n m : ℕ} {B : Matrix (Fin n) (Fin m) 
     {t₀ t_f : ℝ} {R_bar : Matrix (Fin m) (Fin m) ℝ} :
     R_bar ∈ dualProblem2aFSolutions B K P t₀ t_f ↔
       R_bar.PosDef ∧
+        (∀ t ∈ Set.Icc t₀ t_f, (dualControlCost P t).PosDef) ∧
         Matrix.IsTimeVaryingMatrixDREOn (dualStateMatrix (m := m)) (dualStateCost B P)
           (dualInputMatrix K) (dualControlCost P) (fun _ ↦ R_bar) t₀ t_f ∧
         ∀ t ∈ Set.Icc t₀ t_f, (K t)ᵀ * R_bar = -(dualControlCost P t) * B := Iff.rfl
 
-/-- **Proposition 8, Part 1** (`\label{proposition:solution_equivalence_two_problems}`): when
+/-- **Proposition 5.1, Part 1** (`jssc-module.tex:909-913`): when
 `t₀ ≤ t_f`, `Q, F ≽ 0`, `K` is continuous on `[t₀, t_f]`, and the backward Sylvester solution
 `P(t)` is positive definite on `[t₀, t_f]`, the solution set of Problem 1(a) for LQR-A equals
 the constant positive definite solution set `dualProblem2aFSolutions` of Problem 2(a) for LQR-B.
@@ -571,9 +582,10 @@ theorem problem1aSolutions_eq_dualProblem2aFSolutions {n m : ℕ}
   rw [mem_problem1aSolutions_iff, mem_dualProblem2aFSolutions_iff]
   constructor
   · rintro ⟨hR, hEq⟩
-    exact ⟨hR, isTimeVaryingMatrixDREOn_dual ht hR.isHermitian.isSymm hP_pd hEq,
+    exact ⟨hR, fun t ht_mem ↦ posDef_dualControlCost (hP_pd t ht_mem),
+      isTimeVaryingMatrixDREOn_dual ht hR.isHermitian.isSymm hP_pd hEq,
       (dual_optimalFeedback_eq hR.isHermitian.isSymm hP_pd hEq).1⟩
-  · rintro ⟨hR, _, hFb⟩
+  · rintro ⟨hR, _, _, hFb⟩
     have hPsymm := isSymm_backwardSylvesterSol_of_dual_feedbackEq ht hQ.isHermitian.isSymm
       hF.isHermitian.isSymm hK hR.isHermitian.isSymm hFb
     refine ⟨hR, fun t ht_mem ↦ ?_⟩
@@ -585,7 +597,7 @@ theorem problem1aSolutions_eq_dualProblem2aFSolutions {n m : ℕ}
       _ = -(R_bar * K t) := by rw [← htr]
       _ = -R_bar * K t := (Matrix.neg_mul _ _).symm
 
-/-- **Proposition 8, Part 1 (square full-rank specialization)**: when `n = m` and
+/-- **Proposition 5.1, Part 1 (square full-rank specialization)**: when `n = m` and
 `∀ t ∈ [t₀, t_f], (K t).rank = m`, positive definiteness of `backwardSylvesterSol` holds
 automatically whenever solutions exist, so `problem1aSolutions` and `dualProblem2aFSolutions`
 coincide without an explicit `P(t) ≻ 0` hypothesis. -/
@@ -613,7 +625,7 @@ theorem problem1aSolutions_eq_dualProblem2aFSolutions_of_square {m : ℕ}
     rw [← problem1aSolutions_eq_dualProblem2aFSolutions ht hQ hF hK hP_pd]
     exact hR
   · intro hR
-    rcases mem_dualProblem2aFSolutions_iff.mp hR with ⟨hR_pd, _, hFb⟩
+    rcases mem_dualProblem2aFSolutions_iff.mp hR with ⟨hR_pd, _, _, hFb⟩
     have hPsymm := isSymm_backwardSylvesterSol_of_dual_feedbackEq ht hQ.isHermitian.isSymm
       hF.isHermitian.isSymm hK hR_pd.isHermitian.isSymm hFb
     refine mem_problem1aSolutions_iff.mpr ⟨hR_pd, fun t ht_mem ↦ ?_⟩
@@ -625,8 +637,8 @@ theorem problem1aSolutions_eq_dualProblem2aFSolutions_of_square {m : ℕ}
       _ = -(R_bar * K t) := by rw [← htr]
       _ = -R_bar * K t := (Matrix.neg_mul _ _).symm
 
-/-- **Proposition 8, Part 1 (unique singleton characterization)**
-(`\label{proposition:solution_equivalence_two_problems}`): whenever non-empty and
+/-- **Proposition 5.1, Part 1 (unique singleton characterization)**
+(`jssc-module.tex:909-913`): whenever non-empty and
 `(K t₁).rank = m` at some `t₁ ∈ [t₀, t_f]`, both `problem1aSolutions` and
 `dualProblem2aFSolutions` equal the singleton `{particularRPosDef B (P t₁) (K t₁)}`. -/
 theorem problem1aSolutions_and_dualProblem2aFSolutions_eq_singleton {n m : ℕ}
@@ -651,9 +663,9 @@ theorem problem1aSolutions_and_dualProblem2aFSolutions_eq_singleton {n m : ℕ}
   exact ⟨hsing, hsing⟩
 
 /-- Solution set for Problem 1(a) on the auxiliary LTV LQR-B system
-(`\label{proposition:solution_equivalence_two_problems}`): trajectories `R_bar : ℝ → ℝ^{n×n}`
+(`jssc-module.tex:909-913`): trajectories `R_bar : ℝ → ℝ^{n×n}`
 with `R_bar(t) ≻ 0` satisfying `K(t)ᵀ * R = -R_bar(t) * B` on `[t₀, t_f]`. -/
-def dualProblem1aSolutions {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def dualProblem1aSolutions {n m : ℕ} (B : Matrix (Fin n) (Fin m) ℝ)
     (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (R : Matrix (Fin m) (Fin m) ℝ)
     (t₀ t_f : ℝ) : Set (ℝ → Matrix (Fin n) (Fin n) ℝ) :=
   { R_bar | ∀ t ∈ Set.Icc t₀ t_f, (R_bar t).PosDef ∧ (K t)ᵀ * R = -(R_bar t) * B }
@@ -672,8 +684,8 @@ theorem mem_dualProblem1aSolutions_iff {n m : ℕ} {B : Matrix (Fin n) (Fin m) �
     R_bar ∈ dualProblem1aSolutions B K R t₀ t_f ↔
       ∀ t ∈ Set.Icc t₀ t_f, (R_bar t).PosDef ∧ (K t)ᵀ * R = -(R_bar t) * B := Iff.rfl
 
-/-- **Proposition 8, Part 2 (primal equivalence)**
-(`\label{proposition:solution_equivalence_two_problems}`): for symmetric `R`,
+/-- **Proposition 5.1, Part 2 (primal equivalence)**
+(`jssc-module.tex:909-913`): for symmetric `R`,
 `P ∈ dualProblem1aSolutions B K R t₀ t_f` holds iff `P(t) ≻ 0` and `Bᵀ * P(t) = -R * K(t)` for
 all `t ∈ [t₀, t_f]`. -/
 theorem mem_dualProblem1aSolutions_iff_primal {n m : ℕ}
@@ -701,8 +713,8 @@ theorem mem_dualProblem1aSolutions_iff_primal {n m : ℕ}
       _ = -(P t * B) := by rw [← htr]
       _ = -(P t) * B := (Matrix.neg_mul _ _).symm
 
-/-- **Proposition 8, Part 2 (pseudoinverse + nullspace parametrization)**
-(`\label{proposition:solution_equivalence_two_problems}`, line 931): when
+/-- **Proposition 5.1, Part 2 (pseudoinverse + nullspace parametrization)**
+(`jssc-module.tex:928-934`, line 931): when
 `R ∈ symmAdmissibleR B K t₀ t_f` and `Bᵀ * P_star(t) = -R * K(t)` is pointwise consistent with
 some `P_star(t) ≻ 0`, `P ∈ dualProblem1aSolutions B K R t₀ t_f` holds iff at each `t ∈ [t₀, t_f]`
 there exists `W : Matrix (Fin n) (Fin (n - B.rank)) ℝ` with injective `W.mulVec`, `Bᵀ * W = 0`,
@@ -738,7 +750,7 @@ theorem mem_dualProblem1aSolutions_iff_exists_mul_transpose {n m : ℕ}
     posDef_feedbackEq_iff_particularRPosDef_add_mul_transpose hR_pd
       ⟨P_star, hP_star_pd, hFb_star⟩ (P t)
 
-/-- **Proposition 8, Part 2 (non-empty trajectory form)**: when `R ∈ symmAdmissibleR B K t₀ t_f`
+/-- **Proposition 5.1, Part 2 (non-empty trajectory form)**: when `R ∈ symmAdmissibleR B K t₀ t_f`
 and `dualProblem1aSolutions B K R t₀ t_f` is non-empty, `P ∈ dualProblem1aSolutions B K R t₀ t_f`
 is characterized pointwise by `P t = -(K t)ᵀ * R * (R * K t * B).pinv * R * K t + W * Wᵀ`. -/
 theorem mem_dualProblem1aSolutions_iff_exists_mul_transpose_of_nonempty {n m : ℕ}
@@ -759,8 +771,8 @@ theorem mem_dualProblem1aSolutions_iff_exists_mul_transpose_of_nonempty {n m : �
     ⟨P_star t, (mem_dualProblem1aSolutions_iff_primal hR_symm P_star).mp hP_star t ht⟩
   exact mem_dualProblem1aSolutions_iff_exists_mul_transpose hR hCons P
 
-/-- **Proposition 8, Part 2 (embedding of Problem 2b DRE solutions)**
-(`\label{proposition:solution_equivalence_two_problems}`): every
+/-- **Proposition 5.1, Part 2 (embedding of Problem 2b DRE solutions)**
+(`jssc-module.tex:909-913`): every
 `(Q, F) ∈ problem2bSolutions A B R K t₀ t_f` whose canonical DRE solution
 `matrixDRESol A B Q R F t₀ t_f` is positive definite on `[t₀, t_f]` lies in
 `dualProblem1aSolutions B K R t₀ t_f`. -/
@@ -774,7 +786,7 @@ theorem matrixDRESol_mem_dualProblem1aSolutions {n m : ℕ}
   exact (mem_dualProblem1aSolutions_iff_primal hR.isHermitian.isSymm _).mpr
     fun t ht ↦ ⟨hP_pd t ht, hEq t ht⟩
 
-/-- **Proposition 8, Part 2 (square full-rank embedding)**: when `n = m` and
+/-- **Proposition 5.1, Part 2 (square full-rank embedding)**: when `n = m` and
 `∀ t ∈ [t₀, t_f], (K t).rank = m`, every `(Q, F) ∈ problem2bSolutions A B R K t₀ t_f` has
 `matrixDRESol A B Q R F t₀ t_f ∈ dualProblem1aSolutions B K R t₀ t_f`. -/
 theorem matrixDRESol_mem_dualProblem1aSolutions_of_square {m : ℕ}
@@ -795,17 +807,18 @@ end Proposition8
 
 section Witnesses
 
-/-- Concrete `Fin 2` witness verifying Section 5 (`\label{equ:dual_forward_problem}` and
-`\label{proposition:solution_equivalence_two_problems}`) on the rotational LQR system
+/-- Concrete `Fin 2` witness verifying Section 5 (Eq. (41) and Proposition 5.1,
+`jssc-module.tex:886-913`) on the rotational LQR system
 `A = [[0, 1], [-1, 0]]`, `B = R = F = I₂`, `Q = 0`, `P(t) = (2 - t)⁻¹ • I₂`, `K(t) = -P(t)` on
 `[0, 1]`:
 1. `(dualControlCost P t).PosDef` and `(dualStateCost B P t).PosDef` for all `t ∈ [0, 1]`.
 2. Constant DRE solution $\bar{P}(t) = I_2$ for LQR-B.
 3. Optimal feedback law `B = I₂` for LQR-B (`(K t)ᵀ * 1 = -(dualControlCost P t) * B` and
    `lqrContinuousFeedback (dualInputMatrix K t) (dualControlCost P t) 1 z = B *ᵥ z`).
-4. Proposition 8, Part 1: `problem1aSolutions` equals `dualProblem2aFSolutions`, and both equal
+4. Proposition 5.1, Part 1: `problem1aSolutions` equals `dualProblem2aFSolutions`, and both equal
    `{I₂}`.
-5. Proposition 8, Part 2: `I₂ ∈ symmAdmissibleR B K 0 1`, `(Q, F) ∈ problem2bSolutions A B 1 K 0 1`,
+5. Proposition 5.1, Part 2: `I₂ ∈ symmAdmissibleR B K 0 1`,
+   `(Q, F) ∈ problem2bSolutions A B 1 K 0 1`,
    `matrixDRESol A B Q 1 F 0 1 ∈ dualProblem1aSolutions B K 1 0 1`, and
    `P ∈ dualProblem1aSolutions B K 1 0 1`. -/
 theorem inverseLQR_duality_fin2_witness :
@@ -909,6 +922,118 @@ theorem inverseLQR_duality_fin2_witness :
     matrixDRESol_mem_dualProblem1aSolutions_of_square
       (A := A) (Q := Q) (F := F) (B := B) (R := R) (K := K) zero_le_one hGen hK_rank,
     hP_dual1a⟩
+
+/-- **Counterexample to the rectangular `m < n` claim `P(t) ≻ 0` in Section 5
+(`jssc-module.tex:892`, Proposition 5.1)**: for `n = 2`, `m = 1` (`m < n`), `A = 0`,
+`B = [1; 0]`, `Q = 0`, `F = diag(1, 0) ∈ 𝕊²₊`, `R = [1] ∈ 𝕊¹₊₊`, and
+`K(t) = [-(2 - t)⁻¹, 0]` on `[0, 1]`, all standing assumptions of Section 5 hold
+(`IsGeneratedFeedback`, `B.rank = 1`, `∀ t ∈ [0, 1], (K t).rank = 1`), yet
+`P(t) = (2 - t)⁻¹ diag(1, 0)` is singular (`¬ (P t).PosDef`) for all `t ∈ [0, 1]`,
+`R ∉ dualProblem2aFSolutions`, `problem1aSolutions ≠ dualProblem2aFSolutions`, and
+`matrixDRESol ∉ dualProblem1aSolutions`. This explains why `hP_pd` is mathematically required in
+the rectangular `m < n` statements (`problem1aSolutions_eq_dualProblem2aFSolutions`,
+`matrixDRESol_mem_dualProblem1aSolutions`) and is dropped only in the square `m = n`
+specializations. -/
+theorem section5_rectangular_posDef_counterexample :
+    let A : Matrix (Fin 2) (Fin 2) ℝ := 0
+    let B : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of fun i _ ↦ if i = 0 then 1 else 0
+    let Q : Matrix (Fin 2) (Fin 2) ℝ := 0
+    let F : Matrix (Fin 2) (Fin 2) ℝ := diagonal ![(1 : ℝ), 0]
+    let R : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let K : ℝ → Matrix (Fin 1) (Fin 2) ℝ :=
+      fun t ↦ Matrix.of fun _ j ↦ if j = 0 then -(2 - t)⁻¹ else 0
+    IsGeneratedFeedback A B Q F R K 0 1 ∧
+      B.rank = 1 ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, (K t).rank = 1) ∧
+      R ∈ problem1aSolutions A B Q F K 0 1 ∧
+      (Q, F) ∈ problem2bSolutions A B R K 0 1 ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, ¬ (backwardSylvesterSol A Q B K F 0 1 t).PosDef) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, ¬ (matrixDRESol A B Q R F 0 1 t).PosDef) ∧
+      R ∉ dualProblem2aFSolutions B K (backwardSylvesterSol A Q B K F 0 1) 0 1 ∧
+      problem1aSolutions A B Q F K 0 1 ≠
+        dualProblem2aFSolutions B K (backwardSylvesterSol A Q B K F 0 1) 0 1 ∧
+      matrixDRESol A B Q R F 0 1 ∉ dualProblem1aSolutions B K R 0 1 := by
+  intro A B Q F R K
+  have hF_psd : F.PosSemidef := PosSemidef.diagonal fun i ↦ by fin_cases i <;> norm_num
+  let P : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun t ↦ (2 - t)⁻¹ • F
+  have hP_end : P 1 = F := by dsimp [P]; norm_num
+  have hSylv : IsBackwardSylvesterOn A Q B K P 0 1 := by
+    rw [isBackwardSylvesterOn_iff]; intro t ht
+    have hne : (2 : ℝ) - t ≠ 0 := by linarith [ht.2]
+    have hsub : HasDerivAt (fun s : ℝ ↦ (2 : ℝ) - s) (-1) t :=
+      ((hasDerivAt_const t (2 : ℝ)).sub (hasDerivAt_id t)).congr_deriv (by ring)
+    have hinv : HasDerivAt (fun s : ℝ ↦ (2 - s)⁻¹) ((2 - t)⁻¹ ^ 2) t :=
+      (hsub.inv hne).congr_deriv (by rw [inv_pow]; ring)
+    open scoped Matrix.Norms.Elementwise in
+    refine (hinv.hasDerivWithinAt.smul_const F).congr_deriv ?_
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [A, Q, F, B, K, P, Matrix.mul_apply, of_apply, sq]
+  have hK_cont : ContinuousOn K (Icc (0 : ℝ) 1) := by
+    have hinv : ContinuousOn (fun t : ℝ ↦ (2 - t)⁻¹) (Icc (0 : ℝ) 1) :=
+      ((continuousOn_const (c := (2 : ℝ))).sub continuousOn_id).inv₀
+        fun t ht ↦ show (2 : ℝ) - t ≠ 0 by linarith [ht.2]
+    rw [continuousOn_iff_continuous_domRestrict]
+    refine continuous_matrix fun i j ↦ ?_
+    fin_cases i; fin_cases j
+    · exact (continuousOn_iff_continuous_domRestrict.mp hinv).neg
+    · exact continuous_const
+  have hEq_P : ∀ t ∈ Icc (0 : ℝ) 1, Bᵀ * P t = -R * K t := fun t _ ↦ by
+    ext i j; fin_cases i; fin_cases j <;> simp [B, F, R, K, P, of_apply]
+  have hdre : EqOn P (matrixDRESol A B Q R F 0 1) (Icc 0 1) :=
+    eqOn_matrixDRESol_of_isBackwardSylvesterOn zero_le_one PosSemidef.zero PosDef.one hF_psd
+      hSylv hEq_P hP_end
+  have hsyl : EqOn P (backwardSylvesterSol A Q B K F 0 1) (Icc 0 1) :=
+    fun t ht ↦ (eqOn_backwardSylvesterSol zero_le_one hK_cont hP_end hSylv ht).trans
+      (eqOn_backwardSylvesterSol zero_le_one hK_cont backwardSylvesterSol_end
+        (isBackwardSylvesterOn_backwardSylvesterSol zero_le_one hK_cont) ht).symm
+  have hGen : IsGeneratedFeedback A B Q F R K 0 1 := by
+    refine ⟨PosSemidef.zero, hF_psd, PosDef.one, fun t ht ↦ ?_⟩
+    rw [← hdre ht]
+    exact hEq_P t ht
+  have hTB_eq : Bᵀ * B = 1 := by
+    ext i j; fin_cases i; fin_cases j; simp [B, Matrix.mul_apply, of_apply]
+  have hB_rank : B.rank = 1 := by
+    refine le_antisymm B.rank_le_width ?_
+    calc 1 = (1 : Matrix (Fin 1) (Fin 1) ℝ).rank := by simp
+      _ = (Bᵀ * B).rank := by rw [hTB_eq]
+      _ ≤ B.rank := rank_mul_le_right Bᵀ B
+  have hK_rank : ∀ t ∈ Icc (0 : ℝ) 1, (K t).rank = 1 := fun t ht ↦ by
+    refine le_antisymm (K t).rank_le_height ?_
+    have hKB : K t * B = (-(2 - t)⁻¹ : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
+      ext i j; fin_cases i; fin_cases j; simp [K, B, Matrix.mul_apply, of_apply]
+    have hdet : (K t * B).det ≠ 0 := by
+      rw [hKB]; simp only [det_smul, Fintype.card_fin, pow_one, det_one, mul_one]
+      exact neg_ne_zero.mpr (inv_ne_zero (by linarith [ht.2]))
+    have hinj : Function.Injective (K t * B).mulVec :=
+      Matrix.mulVec_injective_iff_isUnit.mpr ((isUnit_iff_isUnit_det _).mpr hdet.isUnit)
+    calc 1 = (K t * B).rank := by
+          simpa using ((K t * B).rank_eq_card_iff_mulVec_injective.mpr hinj).symm
+      _ ≤ (K t).rank := rank_mul_le_left (K t) B
+  have hP1a_R : R ∈ problem1aSolutions A B Q F K 0 1 :=
+    (mem_problem1aSolutions_iff_isGeneratedFeedback zero_le_one PosSemidef.zero hF_psd hK_cont).mpr
+      hGen
+  have hP_not_pd : ∀ t ∈ Icc (0 : ℝ) 1, ¬ (P t).PosDef := fun t _ hpd ↦ by
+    have hpos := hpd.re_dotProduct_pos (x := ![0, 1]) (fun h0 ↦ by simpa using congrFun h0 1)
+    simp [P, F, mulVec, dotProduct, Fin.sum_univ_two] at hpos
+  have hsyl_not_pd : ∀ t ∈ Icc (0 : ℝ) 1, ¬ (backwardSylvesterSol A Q B K F 0 1 t).PosDef :=
+    fun t ht hpd ↦ hP_not_pd t ht (by rwa [hsyl ht])
+  have hdre_not_pd : ∀ t ∈ Icc (0 : ℝ) 1, ¬ (matrixDRESol A B Q R F 0 1 t).PosDef :=
+    fun t ht hpd ↦ hP_not_pd t ht (by rwa [hdre ht])
+  have hR_not_dual2a :
+      R ∉ dualProblem2aFSolutions B K (backwardSylvesterSol A Q B K F 0 1) 0 1 := by
+    intro hmem
+    rcases mem_dualProblem2aFSolutions_iff.mp hmem with ⟨_, hP_pd, _, _⟩
+    exact hsyl_not_pd 0 ⟨le_refl 0, zero_le_one⟩ (hP_pd 0 ⟨le_refl 0, zero_le_one⟩)
+  have hne_sets :
+      problem1aSolutions A B Q F K 0 1 ≠
+        dualProblem2aFSolutions B K (backwardSylvesterSol A Q B K F 0 1) 0 1 := fun heq ↦
+    hR_not_dual2a (heq ▸ hP1a_R)
+  have hdre_not_dual1a : matrixDRESol A B Q R F 0 1 ∉ dualProblem1aSolutions B K R 0 1 := by
+    intro hmem
+    exact hdre_not_pd 1 ⟨zero_le_one, le_refl 1⟩
+      ((mem_dualProblem1aSolutions_iff.mp hmem) 1 ⟨zero_le_one, le_refl 1⟩).1
+  exact ⟨hGen, hB_rank, hK_rank, hP1a_R, hGen, hsyl_not_pd, hdre_not_pd,
+    hR_not_dual2a, hne_sets, hdre_not_dual1a⟩
 
 end Witnesses
 

@@ -76,7 +76,7 @@ $q$-Bernoulli numbers and polynomials over $\mathbb{R}$:
     `eq_polyQAntideriv_of_polyQDeriv`, `jacksonIntegralOn_poly_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_20384
 
@@ -89,6 +89,7 @@ section JacksonIntegralOn
 /-- The bilateral Jackson $q$-integral $\int_a^b f(t)\,d_q t$ for $q \in \mathbb{R}$ and
 $a, b \in \mathbb{R}$, defined via `QCalculus.jacksonIntegral` directly for $q < 1$ and via
 the Kac--Cheung $q^{-1}$-inversion $q \int_0^{x/q} f(t)\,d_{q^{-1}} t$ for $q \ge 1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def jacksonIntegralOn (q : ℝ) (f : ℝ → ℝ) (a b : ℝ) : ℝ :=
   if q < 1 then
     QCalculus.jacksonIntegral q f b - QCalculus.jacksonIntegral q f a
@@ -556,6 +557,7 @@ section PolyQCalculus
 
 /-- The $q$-derivative operator on real polynomials $\mathbb{R}[X]$, sending $c X^n$ to
 $c [n]_q X^{n - 1}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def polyQDeriv (q : ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] where
   toFun P := P.sum fun n a ↦ Polynomial.monomial (n - 1) (a * QAnalogue.qInt q n)
   map_add' P Q := by
@@ -703,6 +705,7 @@ theorem eval_polyQDeriv {q : ℝ} (hq : q ≠ 1) (P : ℝ[X]) (x : ℝ) :
 
 /-- The polynomial $q$-antiderivative operator on $\mathbb{R}[X]$, sending $c X^n$ to
 $\frac{c}{[n + 1]_q} X^{n + 1}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def polyQAntideriv (q : ℝ) : ℝ[X] →ₗ[ℝ] ℝ[X] where
   toFun P := P.sum fun n a ↦ Polynomial.monomial (n + 1) (a / QAnalogue.qInt q (n + 1))
   map_add' P Q := by
@@ -962,6 +965,7 @@ section SourceErratum
 
 /-- Literal $n = 0$ formula from the $q > 1$ branch of the source manuscript's Jackson integral
 definition. For $q < 1$, this agrees with `jacksonIntegralOn`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def paperJacksonIntegralOn (q : ℝ) (f : ℝ → ℝ) (a b : ℝ) : ℝ :=
   if q < 1 then
     QCalculus.jacksonIntegral q f b - QCalculus.jacksonIntegral q f a

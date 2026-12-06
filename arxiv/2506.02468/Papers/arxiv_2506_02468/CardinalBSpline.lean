@@ -51,7 +51,7 @@ iterated Lebesgue convolution $B_{n+1} = B_n * B_0$.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,14 +63,16 @@ namespace Papers.arxiv_2506_02468
 /-! ### Section 1: Definitions and Basic Pointwise Properties -/
 
 /-- The zeroth-order centered cardinal $B$-spline kernel $B_0(x) = \mathbf{1}_{[-1/2, 1/2]}(x)$. -/
+@[nolint defsWithUnderscore]
 def cardinalBSpline0 (x : ℝ) : ℝ := if |x| ≤ 1 / 2 then 1 else 0
 
 /-- Definitional formula for `cardinalBSpline0`. -/
-theorem cardinalBSpline0_def : cardinalBSpline0 = fun x ↦ if |x| ≤ 1 / 2 then 1 else 0 := rfl
+theorem cardinalBSpline0_def : cardinalBSpline0 = fun x ↦ if |x| ≤ 1 / 2 then 1 else 0 := by rfl
 
 /-- Pointwise evaluation of `cardinalBSpline0`. -/
 @[simp, grind =]
-theorem cardinalBSpline0_apply (x : ℝ) : cardinalBSpline0 x = if |x| ≤ 1 / 2 then 1 else 0 := rfl
+theorem cardinalBSpline0_apply (x : ℝ) : cardinalBSpline0 x = if |x| ≤ 1 / 2 then 1 else 0 := by
+  rfl
 
 /-- Nonnegativity of `cardinalBSpline0`. -/
 theorem cardinalBSpline0_nonneg (x : ℝ) : 0 ≤ cardinalBSpline0 x := by
@@ -120,31 +122,32 @@ theorem cardinalBSpline0_integral : ∫ x, cardinalBSpline0 x = 1 := by
 
 /-- The centered cardinal $B$-spline $B_n$ of degree $n$, defined recursively by
 $B_0$ and $B_{n+1} = B_n * B_0$ under Lebesgue convolution on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def cardinalBSpline : ℕ → ℝ → ℝ
   | 0 => cardinalBSpline0
   | n + 1 => MeasureTheory.convolution (cardinalBSpline n) cardinalBSpline0
       (ContinuousLinearMap.mul ℝ ℝ) MeasureTheory.volume
 
 /-- Function-level definitional identity for `cardinalBSpline 0`. -/
-theorem cardinalBSpline_zero_def : cardinalBSpline 0 = cardinalBSpline0 := rfl
+theorem cardinalBSpline_zero_def : cardinalBSpline 0 = cardinalBSpline0 := by rfl
 
 /-- Pointwise evaluation of `cardinalBSpline 0`. -/
 @[simp, grind =]
-theorem cardinalBSpline_zero (x : ℝ) : cardinalBSpline 0 x = if |x| ≤ 1 / 2 then 1 else 0 := rfl
+theorem cardinalBSpline_zero (x : ℝ) : cardinalBSpline 0 x = if |x| ≤ 1 / 2 then 1 else 0 := by rfl
 
 /-- Pointwise identification of `cardinalBSpline 0` with `cardinalBSpline0`. -/
-theorem cardinalBSpline_zero_apply (x : ℝ) : cardinalBSpline 0 x = cardinalBSpline0 x := rfl
+theorem cardinalBSpline_zero_apply (x : ℝ) : cardinalBSpline 0 x = cardinalBSpline0 x := by rfl
 
 /-- Function-level recurrence identity for `cardinalBSpline (n + 1)`. -/
 theorem cardinalBSpline_succ_def (n : ℕ) :
     cardinalBSpline (n + 1) = MeasureTheory.convolution (cardinalBSpline n) cardinalBSpline0
-      (ContinuousLinearMap.mul ℝ ℝ) MeasureTheory.volume := rfl
+      (ContinuousLinearMap.mul ℝ ℝ) MeasureTheory.volume := by rfl
 
 /-- Pointwise recurrence identity for `cardinalBSpline (n + 1)`. -/
 @[simp, grind =]
 theorem cardinalBSpline_succ (n : ℕ) (x : ℝ) :
     cardinalBSpline (n + 1) x = MeasureTheory.convolution (cardinalBSpline n) cardinalBSpline0
-      (ContinuousLinearMap.mul ℝ ℝ) MeasureTheory.volume x := rfl
+      (ContinuousLinearMap.mul ℝ ℝ) MeasureTheory.volume x := by rfl
 
 /-- Every cardinal $B$-spline $B_n$ is nonnegative everywhere on $\mathbb{R}$. -/
 theorem cardinalBSpline_nonneg (n : ℕ) (x : ℝ) : 0 ≤ cardinalBSpline n x := by

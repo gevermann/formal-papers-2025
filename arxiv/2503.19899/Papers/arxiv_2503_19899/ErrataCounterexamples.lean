@@ -23,16 +23,19 @@ paper for the remaining source discrepancies documented in `README.md#formalizat
    $K \le G$ (`r2SubgroupG6` in `R₂Group`) under the trivial linear flow, the indistinguishability
    subgroup $I = K$ is closed but not normal in $G$ (Section 2, line 213).
 2. `r2HomG1_ker_second_row_counterexample`: when $\det B = 0$ with $\alpha_1 = \alpha_2 = 0$ and
-   $(\beta_1, \beta_2) = (1, 0)$, $\ker h = G_3 \ne R_2$ (Section 3.2.2, line 557).
+   $(\beta_1, \beta_2) = (1, 0)$, $\ker h = G_3 \ne R_2$ (Section 3.2.3, line 557).
 3. `r2Group_G1_case1_mixed_eigenbasis_counterexample`: for
    $\mathcal{D}^* = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} = P^{-1}\mathrm{diag}(2, 0)P$
    with $P = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, $(\mathcal{X}, \pi_K)$ is locally
    and globally observable on $R_2$ for both $K = \{t = x = 0\}$ and $K = \{t = y = 0\}$
-   (Section 3.2.1 Proposition 3.1, Section 3.2.3 Propositions 3.4–3.6, Section 3.2.4
-   Propositions 3.8 & 3.10).
+   (Section 3.2.2 Proposition 3.1, Section 3.2.3 Proposition 3.4, Section 3.2.4 Propositions
+   3.5–3.6, Section 3.2.5 Propositions 3.8 & 3.10).
 4. `r3LambdaHomG3_source_formula_counterexample`: on $R_{3,1/2}$, the formula
    $(t, x, y) \mapsto (\lambda^{-1} t, \beta_2 x, 0)$ written at Section 3.4.3 (line 1046) does
-   not land in $G_3 = \mathbb{R} \times \{0\} \times \mathbb{R}$ and is not a group homomorphism.
+   not land in $G_3 = \mathbb{R} \times \{0\} \times \mathbb{R}$ and is not a group homomorphism
+   (the coordinate-swap repair $h_2(t, x, y) = (\lambda^{-1} t, 0, \beta_2 x)$ for $\lambda \ne 0$
+   and the direct homomorphism $h_1(t, x, y) = (t, 0, \beta_3 y)$ are formalized in
+   `Solvable3DObservability.lean`).
 
 ## Source correspondence
 
@@ -44,7 +47,7 @@ Anchored to `main.tex` (`arXiv:2503.19899v1`), lines 213, 507–563,
 See `README.md#formalization-notes`, items 1, 4, 7, and 8.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19899
 
@@ -64,13 +67,13 @@ theorem nonnormal_indistinguishableSubgroup_counterexample :
   have hI : (LinearFlow.trivial 𝓘(ℝ, ℝ × (Fin 2 → ℝ)) R₂Group).indistinguishableSubgroup
       r2SubgroupG6 = r2SubgroupG6 := by
     ext g
-    change (∀ _ : ℝ, g ∈ r2SubgroupG6) ↔ g ∈ r2SubgroupG6
-    simp
+    rw [LinearFlow.mem_indistinguishableSubgroup]
+    simp [LinearFlow.trivial_apply]
   refine ⟨hI, fun hnorm ↦ ?_⟩
   rw [hI] at hnorm
   let g : R₂Group := SemidirectLieGroup3D.mkCoord 0 0 1
   let n : R₂Group := SemidirectLieGroup3D.mkCoord 1 0 0
-  have hn : n ∈ r2SubgroupG6 := ⟨rfl, rfl⟩
+  have hn : n ∈ r2SubgroupG6 := (mem_r2SubgroupG6 n).mpr ⟨rfl, rfl⟩
   have hconj := hnorm.conj_mem n hn g
   rw [mem_r2SubgroupG6] at hconj
   have hy : (g * n * g⁻¹).y = 1 - Real.exp 1 := by
@@ -92,7 +95,7 @@ theorem nonnormal_indistinguishableSubgroup_counterexample :
   rw [hconj.1] at hy
   linarith [Real.add_one_lt_exp one_ne_zero]
 
-/-- **Counterexample for Section 3.2.2 (line 557)**: when `α₁ = α₂ = 0` and `(β₁, β₂) = (1, 0)`
+/-- **Counterexample for Section 3.2.3 (line 557)**: when `α₁ = α₂ = 0` and `(β₁, β₂) = (1, 0)`
 (`det B = 0`), `(r2HomG1 0 0 1 0).ker = r2SubgroupG3 ≠ ⊤`. -/
 theorem r2HomG1_ker_second_row_counterexample :
     (r2HomG1 0 0 1 0).ker = r2SubgroupG3 ∧
@@ -111,8 +114,8 @@ theorem r2HomG1_ker_second_row_counterexample :
   rw [mem_r2SubgroupG3] at hmem
   exact one_ne_zero hmem
 
-/-- **Counterexample for Section 3.2.1 (Prop. 3.1), 3.2.3 (Props. 3.4–3.6), & 3.2.4
-(Props. 3.8 & 3.10)**: for `Dstar = [[1, 1], [1, 1]]` and `P = [[1, 1], [1, -1]]`,
+/-- **Counterexample for Section 3.2.2 (Prop. 3.1), 3.2.3 (Prop. 3.4), 3.2.4 (Props. 3.5–3.6), &
+3.2.5 (Props. 3.8 & 3.10)**: for `Dstar = [[1, 1], [1, 1]]` and `P = [[1, 1], [1, -1]]`,
 `P * Dstar * P⁻¹ = diagMat2 2 0`, yet `(X, π_K)` is both locally and globally observable on
 `R₂Group` for both `K = {t = x = 0}` (`r2SubgroupG4`) and `K = {t = y = 0}` (`r2SubgroupG5`). -/
 theorem r2Group_G1_case1_mixed_eigenbasis_counterexample (ξ : Fin 2 → ℝ) :
@@ -165,7 +168,7 @@ theorem r2Group_G1_case1_mixed_eigenbasis_counterexample (ξ : Fin 2 → ℝ) :
     exact heq
   obtain ⟨hobs4, hloc4⟩ := semidirectIsObservable_iff_of_subset_t_eq_zero
     (θ := thetaR2) (Dstar := Dstar) (ξ := ξ) (K := r2SubgroupG4)
-    (fun _ hp ↦ hp.2)
+    (fun _ hp ↦ ((mem_r2SubgroupG4 _).mp hp).2)
     (fun c v hv ↦ by
       rw [mem_r2SubgroupG4] at hv ⊢
       refine ⟨?_, rfl⟩
@@ -177,15 +180,15 @@ theorem r2Group_G1_case1_mixed_eigenbasis_counterexample (ξ : Fin 2 → ℝ) :
         r2SubgroupG4) → v = 0 := by
     intro v hv
     have hv0 : v 0 = 0 := by
-      have h0 := (hv 0).1
+      have h0 := ((mem_r2SubgroupG4 _).mp (hv 0)).1
       simpa [SemidirectLieGroup3D.x_mk] using h0
     have hsum : v 0 + v 1 = 0 := hsum_zero v fun s ↦ by
-      have hs := (hv s).1
+      have hs := ((mem_r2SubgroupG4 _).mp (hv s)).1
       simpa [SemidirectLieGroup3D.x_mk] using hs
     ext i; fin_cases i <;> simp [hv0, show v 1 = 0 by linarith]
   obtain ⟨hobs5, hloc5⟩ := semidirectIsObservable_iff_of_subset_t_eq_zero
     (θ := thetaR2) (Dstar := Dstar) (ξ := ξ) (K := r2SubgroupG5)
-    (fun _ hp ↦ hp.2)
+    (fun _ hp ↦ ((mem_r2SubgroupG5 _).mp hp).2)
     (fun c v hv ↦ by
       rw [mem_r2SubgroupG5] at hv ⊢
       refine ⟨?_, rfl⟩
@@ -197,7 +200,7 @@ theorem r2Group_G1_case1_mixed_eigenbasis_counterexample (ξ : Fin 2 → ℝ) :
         r2SubgroupG5) → v = 0 := by
     intro v hv
     have hv1 : v 1 = 0 := by
-      have h0 := (hv 0).1
+      have h0 := ((mem_r2SubgroupG5 _).mp (hv 0)).1
       simpa [SemidirectLieGroup3D.y_mk] using h0
     have hsum : v 0 + v 1 = 0 := by
       have hd : HasDerivAt
@@ -212,7 +215,7 @@ theorem r2Group_G1_case1_mixed_eigenbasis_counterexample (ξ : Fin 2 → ℝ) :
             NormedSpace.exp (s • Dstar) 1 1 * v 1) 0 0 :=
         (hasDerivAt_const 0 (0 : ℝ)).congr_of_eventuallyEq (Filter.Eventually.of_forall fun s ↦ by
           have hs : (SemidirectLieGroup3D.mk (θ := thetaR2) 0
-              (NormedSpace.exp (s • Dstar) *ᵥ v)).y = 0 := (hv s).1
+              (NormedSpace.exp (s • Dstar) *ᵥ v)).y = 0 := ((mem_r2SubgroupG5 _).mp (hv s)).1
           rw [SemidirectLieGroup3D.y_mk] at hs
           simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using hs)
       have heq := hd.unique hd0

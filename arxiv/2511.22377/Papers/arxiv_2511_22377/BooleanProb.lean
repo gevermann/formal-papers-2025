@@ -88,10 +88,21 @@ standard Lean axioms:
     `IsPositiveBooleanProb`, `isBooleanProbMeasure_map_sup`,
     `isBooleanProbMeasure_iff_inclusion_exclusion`, `isBooleanProbMeasure_eq_sum_atomsBelow`,
     `isBooleanProbMeasure_sum_atoms_eq_one`, `probOfAtomWeights`, `uniformBooleanProb`.
-  - Section 3, Eq. (3) and Eq. (4) (`tark25.tex` lines 285–298):
+  - Section 3, Eq. (3) and Eq. (4) (`tark25.tex:285–298`):
     `IsMassDistribution`, `beliefOfMass`, `beliefOfMass_superadditive`,
     `beliefOfMass_inclusionExclusion_le`, `isBeliefFunction_beliefOfMass_iff`,
     `beliefOfMass_sup_sub_add_inf`, `isBooleanProbMeasure_beliefOfMass_iff`.
+
+## Formalization Notes
+
+1. **Eq. (3) summand index (`tark25.tex:290`)**: The displayed formula prints
+   `Bel(a) = ∑_{b ⊆ a} m(a)` (unindexed `m(a)` rather than `m(b)`), whereas Eq. (4)
+   (`tark25.tex:296`) writes `Bel_a(b) = ∑_{c ⊆ b} m_a(c)`. `beliefOfMass` uses `m b`, while
+   `unindexedLowerSum_singletonTrueMass_univ_ne_one` and `unindexedLowerSum_vacuousMass_univ_ne_one`
+   witness the failure of the unindexed constant summand.
+2. **Mass normalization `m(⊥) = 0` (`tark25.tex:288`)**: A normalized mass distribution satisfies
+   `MeasureTheory.IsBeliefFunction (beliefOfMass m)` iff `m ⊥ = 0`
+   (`isBeliefFunction_beliefOfMass_iff`).
 -/
 
 public section
@@ -378,7 +389,7 @@ lemma isPositiveBooleanProb_def (P : A → ℝ) :
     IsPositiveBooleanProb P =
       (MeasureTheory.IsBooleanProbMeasure P ∧ ∀ a : A, a ≠ ⊥ → 0 < P a) := by rfl
 
-@[simp, grind =] theorem isPositiveBooleanProb_iff {P : A → ℝ} :
+@[grind =] theorem isPositiveBooleanProb_iff {P : A → ℝ} :
     IsPositiveBooleanProb P ↔
       MeasureTheory.IsBooleanProbMeasure P ∧ ∀ a : A, a ≠ ⊥ → 0 < P a := by rfl
 
@@ -524,7 +535,7 @@ def IsMassDistribution (m : A → ℝ) : Prop :=
 lemma isMassDistribution_def (m : A → ℝ) :
     IsMassDistribution m = ((∀ a : A, 0 ≤ m a) ∧ ∑ a ∈ univFinset A, m a = 1) := by rfl
 
-@[simp, grind =] theorem isMassDistribution_iff {m : A → ℝ} :
+@[grind =] theorem isMassDistribution_iff {m : A → ℝ} :
     IsMassDistribution m ↔ (∀ a : A, 0 ≤ m a) ∧ ∑ a ∈ univFinset A, m a = 1 := by rfl
 
 /-- Constructor for `IsMassDistribution`. -/

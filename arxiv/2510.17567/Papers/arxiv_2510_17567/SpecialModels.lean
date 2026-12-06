@@ -47,10 +47,10 @@ laws from `TauCeti.Probability` and `Mathlib.Probability`:
 
 ## Source correspondence
 
-* `\label{MOBXIIWpdf}` (Equation 5, Section 2.1, lines 96–106) in
+* Section 2.1, Equation 5 (lines 96–106) in
   `artigo_MOBXII-G.tex`: `mobxiiwCdf`, `mobxiiwPdf`,
   `mobxiiCdf_weibull_eq`, `mobxiiPdf_weibull_eq`, `isCdf_mobxiiwCdf`, `hasDerivAt_mobxiiwCdf`.
-* `\label{NFWK}` (Equation 6) and Section 2.2 (unnumbered MOBXIIK density, lines 126–136) in
+* Section 2.2, Equation 6 and unnumbered MOBXIIK density (lines 126–136) in
   `artigo_MOBXII-G.tex`: `mobxiikCdf`, `mobxiikPdf`,
   `mobxiiCdf_kumaraswamy_eq`, `mobxiiPdf_kumaraswamy_eq`, `isCdf_mobxiikCdf`,
   `hasDerivAt_mobxiikCdf`.
@@ -80,6 +80,7 @@ and scale $\beta > 0$,
 $F(x) = 1 - \left(1 + \left[\frac{2(1 - e^{-(x/\beta)^\alpha})}
 {2 - (1 - e^{-(x/\beta)^\alpha})(2 - e^{-(x/\beta)^\alpha})}\right]^\tau\right)^{-\lambda}$
 for $x > 0$, and $0$ for $x \le 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiwCdf (τ lam α β x : ℝ) : ℝ :=
   if x ≤ 0 then 0
   else
@@ -108,6 +109,7 @@ $f(x) = \frac{2^\tau \tau \lambda \alpha \beta^{-\alpha} x^{\alpha - 1} e^{-(x/\
 \left\{1 + \left[\frac{2(1 - e^{-(x/\beta)^\alpha})}
 {2 - (1 - e^{-(x/\beta)^\alpha})(2 - e^{-(x/\beta)^\alpha})}\right]^\tau\right\}^{-(\lambda + 1)}$
 for $x > 0$, and $0$ for $x \le 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiwPdf (τ lam α β x : ℝ) : ℝ :=
   if 0 < x then
     (2 ^ τ * τ * lam * α * β ^ (-α) * x ^ (α - 1) * Real.exp (-(x / β) ^ α) *
@@ -282,6 +284,7 @@ theorem mobxiiwPdf_nonneg {τ lam α β x : ℝ} (hτ : 0 < τ) (hlam : 0 < lam)
 $F(x) = 1 - \left(1 + \left[\frac{2[1 - (1 - x^a)^b]}
 {2 - [1 - (1 - x^a)^b][2 - (1 - x^a)^b]}\right]^\tau\right)^{-\lambda}$
 for $0 < x < 1$, extended by $0$ for $x \le 0$ and $1$ for $1 \le x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiikCdf (τ lam a b x : ℝ) : ℝ :=
   if x ≤ 0 then 0
   else if 1 ≤ x then 1
@@ -317,6 +320,7 @@ $f(x) = \frac{2^\tau \tau \lambda a b x^{a - 1}(1 - x^a)^{b - 1}
 \left\{1 + \left(\frac{2[1 - (1 - x^a)^b]}
 {2 - [1 - (1 - x^a)^b][2 - (1 - x^a)^b]}\right)^\tau\right\}^{-(\lambda + 1)}$
 on $0 < x < 1$, and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiikPdf (τ lam a b x : ℝ) : ℝ :=
   if 0 < x ∧ x < 1 then
     (2 ^ τ * τ * lam * a * b * x ^ (a - 1) * (1 - x ^ a) ^ (b - 1) *
@@ -476,6 +480,7 @@ $\mu \in \mathbb{R}$, and scale $\sigma > 0$,
 $F(x) = 1 - \left(1 + \left[\frac{2\Phi(z)}
 {2 - \Phi(z)[1 + \Phi(z)]}\right]^\tau\right)^{-\lambda}$,
 where $z = (x - \mu)/\sigma$ and $\Phi$ is the standard normal CDF `cdf (gaussianReal 0 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiinCdf (τ lam μ σ x : ℝ) : ℝ :=
   1 - (1 + (2 * cdf (gaussianReal 0 1) ((x - μ) / σ) /
     (2 - cdf (gaussianReal 0 1) ((x - μ) / σ) *
@@ -496,6 +501,7 @@ $f(x) = \frac{2^\tau \tau \lambda \sigma^{-1} \phi(z) [2 + \Phi(z)^2] \Phi(z)^{\
 where $z = (x - \mu)/\sigma$, $\phi = \text{gaussianPDFReal}\;0\;1$, and
 $\Phi = \text{cdf}(\text{gaussianReal}\;0\;1)$, including the chain-rule Jacobian factor
 $\sigma^{-1}$ from $\frac{d}{dx}\Phi((x - \mu)/\sigma) = \sigma^{-1}\phi((x - \mu)/\sigma)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiinPdf (τ lam μ σ x : ℝ) : ℝ :=
   (2 ^ τ * τ * lam * (σ⁻¹ * gaussianPDFReal 0 1 ((x - μ) / σ)) *
     (2 + cdf (gaussianReal 0 1) ((x - μ) / σ) ^ 2) *
@@ -521,6 +527,7 @@ theorem mobxiinPdf_apply (τ lam μ σ x : ℝ) :
 
 /-- Unscaled MOBXIIN formula substituting $\phi(z)$ directly without the Jacobian factor
 $\sigma^{-1}$, equal to $\sigma \cdot \text{mobxiinPdf}(\tau, \lambda, \mu, \sigma, x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiinPdfPaperUnscaled (τ lam μ σ x : ℝ) : ℝ :=
   (2 ^ τ * τ * lam * gaussianPDFReal 0 1 ((x - μ) / σ) *
     (2 + cdf (gaussianReal 0 1) ((x - μ) / σ) ^ 2) *

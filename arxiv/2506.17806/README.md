@@ -2,7 +2,7 @@
 
 - **Authors**: Arsalan Hojjat Ansari and Olaoluwa Jeremiah Omidire
 - **Source**: `arXiv:2506.17806v1` (`MANUSCRIPT_ANSARI_OMIDIRE__1_.tex`)
-- **Umbrella module**: `Papers/arxiv_2506_17806.lean` (`Papers.arxiv_2506_17806`)
+- **Modules**: `Papers/arxiv_2506_17806/{ControlFunctions,Contractions,MainTheorems,ErrataDisproofs}.lean`
 
 ## Formalization Notes
 
@@ -103,8 +103,8 @@ counterexamples on canonical real normed/Banach spaces in
 ### 5. Proof Steps in Theorems 4.1 and 4.2: Symmetry $c_3 = c_4$ and Additivity of $\psi$
 
 - **Source location**: `MANUSCRIPT_ANSARI_OMIDIRE__1_.tex`, Theorem 4.1 proof (lines 365 and 458)
-  and Theorem 4.2 proof (lines 579 and 619); both Theorems 4.1 and 4.2 also share the same
-  duplicate TeX label `t24+1th1` in the source (lines 310 and 505).
+  and Theorem 4.2 proof (lines 579 and 619); both Theorems 4.1 and 4.2 also share a duplicate
+  TeX label in the source (lines 310 and 505).
 - **Note**:
   1. Lines 365, 579, and 619 assert that "without loss of generality we can choose our $c_3 = c_4$"
      to deduce $\|f_c u - f_c^2 u\| \le \|u - f_c u\|$ from $(1 - c_5 - c_3) \|f_c u - f_c^2 u\| \le
@@ -221,7 +221,9 @@ without collapse or counterexample (detailed with compiling counterexamples in
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system PaperLib Papers
-lake exe axioms --module Papers.arxiv_2506_17806
+lake exe module-system Papers.arxiv_2506_17806.ControlFunctions \
+  Papers.arxiv_2506_17806.Contractions Papers.arxiv_2506_17806.MainTheorems \
+  Papers.arxiv_2506_17806.ErrataDisproofs
+lake exe axioms --module Papers.arxiv_2506_17806.MainTheorems \
+  --module Papers.arxiv_2506_17806.ErrataDisproofs
 ```

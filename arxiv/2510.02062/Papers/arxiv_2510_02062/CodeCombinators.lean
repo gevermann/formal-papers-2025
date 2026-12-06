@@ -49,7 +49,7 @@ Skolem arithmetic* (`arXiv:2510.02062v1`, `skolem.tex`, lines 190–196).
 ## Source correspondence
 
 Corresponds to `skolem.tex` (`arXiv:2510.02062v1`, Definable sets —
-Main Theorem `\label{thm:main}`, lines 190–196).
+Main Theorem (Theorem 2, lines 190–196).
 
 ## Formalization Notes
 

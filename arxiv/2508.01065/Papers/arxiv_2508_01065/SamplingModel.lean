@@ -71,6 +71,7 @@ namespace Papers.arxiv_2508_01065
 
 /-- Joint single-sample probability measure on `ι × Γ` for discrete prevalence `q` and
 class-conditional PDFs `p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def singleSampleMeasure {ι Γ : Type*} [MeasurableSpace ι] [MeasurableSpace Γ]
     (μ : Measure Γ) (q : ι → ℝ) (p : ι → Γ → ℝ) : Measure (ι × Γ) :=
   Measure.sum fun k ↦ ENNReal.ofReal (q k) •
@@ -136,6 +137,7 @@ theorem snd_map_singleSampleMeasure {ι Γ : Type*} [Fintype ι] [MeasurableSpac
     ENNReal.ofReal_sum_of_nonneg fun k _ ↦ mul_nonneg (hq.nonneg k) ((hp k).nonneg r)]
 
 /-- The i.i.d. product probability measure on `Fin s → ι × Γ` for `s` independent samples. -/
+@[nolint defsWithUnderscore]
 noncomputable def iidSampleMeasure {ι Γ : Type*} [MeasurableSpace ι] [MeasurableSpace Γ]
     (s : ℕ) (μ : Measure Γ) (q : ι → ℝ) (p : ι → Γ → ℝ) : Measure (Fin s → ι × Γ) :=
   Measure.pi fun _ ↦ singleSampleMeasure μ q p
@@ -161,6 +163,7 @@ theorem isProbabilityMeasure_iidSampleMeasure {ι Γ : Type*} [Fintype ι] [Meas
 
 /-- Empirical decision-domain frequency `q̂_bin,j = (1 / s) ∑_{i=1}^s 𝟙(r_i ∈ D_j)` on the i.i.d.
 sample space `Fin s → ι × Γ` (Section 3, Eq. 13). -/
+@[nolint defsWithUnderscore]
 noncomputable def iidEmpiricalBinFreq {ι Γ : Type*} (U : ι → Set Γ) (s : ℕ)
     (ω : Fin s → ι × Γ) (j : ι) : ℝ :=
   (∑ i : Fin s, Set.indicator (U j) (fun _ ↦ (1 : ℝ)) (ω i).2) / (s : ℝ)
@@ -181,6 +184,7 @@ lemma iidEmpiricalBinFreq_apply {ι Γ : Type*} (U : ι → Set Γ) (s : ℕ)
 
 /-- Plug-in prevalence estimator `q̂ = P⁻¹ q̂_bin` on the literal i.i.d. sample space
 (Section 3, Eq. 11). -/
+@[nolint defsWithUnderscore]
 noncomputable def iidPrevalenceEstimator {ι Γ : Type*} [Fintype ι] [DecidableEq ι]
     [MeasurableSpace Γ] (μ : Measure Γ) (p : ι → Γ → ℝ) (U : ι → Set Γ) (s : ℕ)
     (ω : Fin s → ι × Γ) : ι → ℝ :=
@@ -204,6 +208,7 @@ lemma iidPrevalenceEstimator_apply {ι Γ : Type*} [Fintype ι] [DecidableEq ι]
   rfl
 
 /-- Class and decision-bin count vector induced by an i.i.d. sample `ω : Fin s → ι × Γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iidSampleCounts {ι Γ : Type*} (U : ι → Set Γ) (s : ℕ)
     (ω : Fin s → ι × Γ) : SampleCounts ι := by
   classical

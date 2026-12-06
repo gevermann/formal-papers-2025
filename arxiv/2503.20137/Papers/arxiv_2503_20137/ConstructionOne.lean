@@ -60,10 +60,10 @@ field `F` of cardinality `q ≡ 1 (mod 4)`:
 * `MDS_symbol-pair_codes.tex` (`arXiv:2503.20137v1`, Section 3.1):
   * Lines `376–378`: `four_mul_card_add_four_dvd_card_sq_sub_one`, `constrOneGenPoly`,
     `constrOneCode`, `isCyclicCode_constrOneCode`, `finrank_constrOneCode`.
-  * `\label{constr1::hammingdistance}`: `constr1_hammingDistance`.
-  * `\label{lemma6}`: `constr1_no_three_one_run`.
-  * `\label{lemma7}`: `constr1_no_two_two_run`.
-  * `\label{Thm:theorem1}`: `bSymbolMinDist_constrOneCode`, `isLinearBSymbolMDS_constrOneCode`,
+  * Lemma 5 (lines `381–383`): `constr1_hammingDistance`.
+  * Lemma 6 (lines `396–399`): `constr1_no_three_one_run`.
+  * Lemma 7 (lines `464–467`): `constr1_no_two_two_run`.
+  * Theorem 1 (lines `493–496`): `bSymbolMinDist_constrOneCode`, `isLinearBSymbolMDS_constrOneCode`,
     `isBSymbolMDS_constrOneCode`, `thm_constrOne_mds`, `exists_constrOne_mds`.
 
 ## Formalization Notes

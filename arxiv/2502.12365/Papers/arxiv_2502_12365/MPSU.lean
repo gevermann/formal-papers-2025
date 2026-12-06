@@ -11,10 +11,11 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Papers.arxiv_2502_12365.SystemModel
 
 /-!
@@ -28,33 +29,35 @@ closed-form ergodic rate, high-SNR asymptotic approximation, and high-SNR slope.
 
 ## Main declarations
 
-- `Papers.arxiv_2502_12365.isCoPhased`, `smallScalePhase_cophased`: waveguide-plus-free-space
-  co-phasing condition and phase alignment at the access point (eq. 8, A.1, A.4).
+- `Papers.arxiv_2502_12365.isCoPhased`, `smallScalePhase_cophased`,
+  `discreteEffectiveChannelGain_cophased`: waveguide-plus-free-space co-phasing condition, phase
+  alignment at the access point, and coherent discrete array gain sum (eqs. 8, 9, 13, A.1, A.4).
 - `Papers.arxiv_2502_12365.optimizedPALocation`, `lemma_optimizedPALocation_iff`,
-  `lemma_optimizedPALocation`: Lemma 1,
-  closed-form optimal PA offsets `x_n = n λ (2 d_0 + n λ) / (2 (d_0 + n λ))` (eq. 9).
+  `lemma_optimizedPALocation`: Lemma 1, closed-form optimal PA offsets
+  `x_n = n λ (2 d_0 + n λ) / (2 (d_0 + n λ))` (eq. 10).
 - `Papers.arxiv_2502_12365.prop_nonUniformDistribution_deriv_strictAnti`,
   `prop_nonUniformDistribution_spacing_strictAnti`: Proposition 1, strictly decreasing spacing
-  derivative (eq. 10).
+  derivative (eq. 11).
 - `Papers.arxiv_2502_12365.prop_asymmetricDistribution`: Proposition 2, asymmetry between near
   and far arrays.
 - `Papers.arxiv_2502_12365.prop_farFieldLocation_tendsto`: Proposition 3, far-zone convergence
-  `x_n → n λ` (eq. 11).
-- `Papers.arxiv_2502_12365.lemma_fzEffectiveChannelGain`: Lemma 2, far-zone effective array gain
-  integral `(2 / λ) ln (N λ / d_0 + √(1 + (N λ / d_0) ^ 2))` (eq. 15).
+  `x_n → n λ` (eq. 12).
+- `Papers.arxiv_2502_12365.lemma_fzEffectiveChannelGain`,
+  `tendsto_fzEffectiveArrayGainIntegral_mul`: Lemma 2, far-zone effective array gain integral
+  `(2 / λ) ln (N λ / d_0 + √(1 + (N λ / d_0) ^ 2))` (eq. 15) and far-zone asymptotic `(B.1)`.
 - `Papers.arxiv_2502_12365.integral_logb_two_sq_add`, `integral_logb_two_one_add_div`:
-  exact logarithmic-quadratic antiderivative and definite integral (eq. B.5).
+  exact logarithmic-quadratic antiderivative and definite integral (eq. B.4).
 - `Papers.arxiv_2502_12365.ergodicRateMPSU`, `theorem_ergodicRateMPSU`: Theorem 1, closed-form
-  MPSU ergodic rate (eq. 18).
+  MPSU ergodic rate (eq. 20).
 - `Papers.arxiv_2502_12365.ergodicRateMPSUHighSNR`, `corollary_ergodicRateMPSU_highSNR`:
-  Corollary 1, high-SNR asymptotic rate (eq. 19).
+  Corollary 1, high-SNR asymptotic rate (eq. 21).
 - `Papers.arxiv_2502_12365.proposition_highSNRSlope_MPSU`: Proposition 4, high-SNR slope `1 / I`
-  (eq. 21).
+  (eqs. 23–24).
 
 ## Source correspondence
 
 Compiled source: `Perform_PA_LoS.tex` (`arXiv:2502.12365v1`,
-Section III-A, equations `(6)`–`(21)`, and Appendices A–B).
+Section III-A, equations `(6)`–`(24)` at `Perform_PA_LoS.tex:175-373`, and Appendices A–B).
 -/
 
 public section
@@ -66,9 +69,14 @@ open Filter MeasureTheory Set Topology
 /-! ### Lemma 1: Coherent PA placement in MPSU (Appendix A) -/
 
 /-- Co-phasing path-length condition `x_n + √(x_n ^ 2 + d_0 ^ 2) = d_0 + n * λ`
-(Equations `(A.1)` and `(A.4)`). -/
+(Equations `(A.1)` and `(A.4)`, `Perform_PA_LoS.tex:718-736`). -/
 def isCoPhased (lam d0 : ℝ) (n : ℤ) (x : ℝ) : Prop :=
   x + Real.sqrt (x ^ 2 + d0 ^ 2) = d0 + (n : ℝ) * lam
+
+theorem isCoPhased_iff (lam d0 : ℝ) (n : ℤ) (x : ℝ) :
+    isCoPhased lam d0 n x ↔ x + Real.sqrt (x ^ 2 + d0 ^ 2) = d0 + (n : ℝ) * lam := by
+  unfold isCoPhased
+  rfl
 
 /-- Co-phased PAs yield identical received phase at the AP `(0, 0, h)` for every index `n : ℤ`. -/
 theorem smallScalePhase_cophased {lam : ℝ} (hlam : lam ≠ 0) {d0 : ℝ} {n : ℤ} {x : ℝ}
@@ -89,7 +97,7 @@ theorem smallScalePhase_cophased {lam : ℝ} (hlam : lam ≠ 0) {d0 : ℝ} {n : 
   push_cast
   rw [← Int.cast_neg, Complex.exp_int_mul_two_pi_mul_I, mul_one]
 
-/-- Equation `(9)`: optimal horizontal offset
+/-- Equation `(10)` (`Perform_PA_LoS.tex:208`): optimal horizontal offset
 `x_n = n λ (2 d_0 + n λ) / (2 (d_0 + n λ))` of the `n`-th PA relative to `x_{ui}`. -/
 noncomputable def optimizedPALocation (lam d0 : ℝ) (n : ℤ) : ℝ :=
   (n : ℝ) * lam * (2 * d0 + (n : ℝ) * lam) / (2 * (d0 + (n : ℝ) * lam))
@@ -137,7 +145,7 @@ theorem lemma_optimizedPALocation_iff {lam d0 : ℝ} (hd0 : 0 < d0) {n : ℤ}
     rw [hrad, Real.sqrt_sq hnum_nonneg]
     linarith
 
-/-- **Lemma 1** (`\label{lemma_1_new_Optimized massive PAs location}`, Equation `(9)`):
+/-- **Lemma 1** (`Perform_PA_LoS.tex:206-215`, Equation `(10)`):
 when `d_0 > N * λ` and `λ > 0`, for every `n ∈ {-N, ..., N}`, the unique co-phased PA offset is
 `x_n = n λ (2 d_0 + n λ) / (2 (d_0 + n λ))`. -/
 theorem lemma_optimizedPALocation {N : ℕ} {lam d0 : ℝ} (hlam : 0 < lam)
@@ -149,14 +157,61 @@ theorem lemma_optimizedPALocation {N : ℕ} {lam d0 : ℝ} (hlam : 0 < lam)
     nlinarith
   exact lemma_optimizedPALocation_iff hd0 hpos x
 
+/-- Equations `(8)` and `(13)` (`Perform_PA_LoS.tex:188-193, 272-277`): under the co-phased PA
+offsets `x_n = optimizedPALocation lam d0 n` (`n ∈ {-N, ..., N}`), the magnitude of the coherent
+discrete channel sum equals `(c / (4 * π * f_c)) * ∑ n, (√(x_n ^ 2 + d_0 ^ 2))⁻¹`. -/
+theorem discreteEffectiveChannelGain_cophased {N : ℕ} {c f_c lam d0 : ℝ}
+    (hc : 0 ≤ c) (hf : 0 ≤ f_c) (hlam : 0 < lam) (hdN : (N : ℝ) * lam < d0) (x_u : ℝ) :
+    ‖∑ n ∈ Finset.Icc (-(N : ℤ)) N,
+        passChannel c f_c lam (Real.sqrt (optimizedPALocation lam d0 n ^ 2 + d0 ^ 2))
+          (x_u + optimizedPALocation lam d0 n)‖ =
+      (c / (4 * Real.pi * f_c)) *
+        ∑ n ∈ Finset.Icc (-(N : ℤ)) N,
+          (Real.sqrt (optimizedPALocation lam d0 n ^ 2 + d0 ^ 2))⁻¹ := by
+  have hsum :
+      (∑ n ∈ Finset.Icc (-(N : ℤ)) N,
+        passChannel c f_c lam (Real.sqrt (optimizedPALocation lam d0 n ^ 2 + d0 ^ 2))
+          (x_u + optimizedPALocation lam d0 n)) =
+        (∑ n ∈ Finset.Icc (-(N : ℤ)) N,
+          (losChannelGain c f_c (Real.sqrt (optimizedPALocation lam d0 n ^ 2 + d0 ^ 2)) : ℂ)) *
+          smallScalePhase lam d0 x_u := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun n hn => ?_
+    have hn_mem : n ∈ Icc (-(N : ℤ)) N := Finset.mem_Icc.mp hn
+    have hcp : isCoPhased lam d0 n (optimizedPALocation lam d0 n) :=
+      (lemma_optimizedPALocation hlam hdN hn_mem _).mpr rfl
+    rw [passChannel_def, smallScalePhase_cophased hlam.ne' hcp x_u]
+  rw [hsum, norm_mul, norm_smallScalePhase, mul_one]
+  have hreal :
+      (∑ n ∈ Finset.Icc (-(N : ℤ)) N,
+        (losChannelGain c f_c (Real.sqrt (optimizedPALocation lam d0 n ^ 2 + d0 ^ 2)) : ℂ)) =
+        ((∑ n ∈ Finset.Icc (-(N : ℤ)) N,
+          losChannelGain c f_c (Real.sqrt (optimizedPALocation lam d0 n ^ 2 + d0 ^ 2))) : ℝ) := by
+    push_cast
+    rfl
+  rw [hreal, Complex.norm_real, Real.norm_of_nonneg]
+  · rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    rw [losChannelGain_def, div_eq_mul_inv, mul_inv, ← mul_assoc]
+    ring
+  · refine Finset.sum_nonneg fun n _ => ?_
+    rw [losChannelGain_def]
+    positivity
+
 /-! ### Propositions 1–3: Spatial distribution in Near-Zone and Far-Zone -/
 
 /-- Continuous index interpolation `x(t) = t λ (2 d_0 + t λ) / (2 (d_0 + t λ))` used in
-Proposition 1 (Equation `(10)`). -/
+Proposition 1 (Equation `(11)`, `Perform_PA_LoS.tex:223`). -/
 noncomputable def optimizedPALocationCont (lam d0 t : ℝ) : ℝ :=
   t * lam * (2 * d0 + t * lam) / (2 * (d0 + t * lam))
 
-/-- Equation `(10)`: derivative of `optimizedPALocationCont`
+theorem optimizedPALocationCont_def (lam d0 t : ℝ) :
+    optimizedPALocationCont lam d0 t =
+      t * lam * (2 * d0 + t * lam) / (2 * (d0 + t * lam)) := by
+  unfold optimizedPALocationCont
+  rfl
+
+/-- Equation `(11)` (`Perform_PA_LoS.tex:223`): derivative of `optimizedPALocationCont`
 with respect to the antenna index `t`. -/
 theorem hasDerivAt_optimizedPALocationCont {lam d0 t : ℝ} (hden : d0 + t * lam ≠ 0) :
     HasDerivAt (optimizedPALocationCont lam d0)
@@ -175,7 +230,7 @@ theorem hasDerivAt_optimizedPALocationCont {lam d0 t : ℝ} (hden : d0 + t * lam
   rw [div_add_div _ _ two_ne_zero hsq2, div_eq_div_iff (by positivity) hsq]
   ring
 
-/-- **Proposition 1** (`\label{Propo_new1_non-uniform-distribution}`, part 1):
+/-- **Proposition 1** (`Perform_PA_LoS.tex:219-231`, part 1):
 the spacing derivative `t ↦ λ / 2 + λ d_0 ^ 2 / (2 (d_0 + t λ) ^ 2)` is strictly decreasing on
 `{t | 0 < d_0 + t λ}`, proving that PA spacing is non-uniform in the near zone. -/
 theorem prop_nonUniformDistribution_deriv_strictAnti {lam d0 : ℝ} (hlam : 0 < lam) (hd0 : 0 < d0) :
@@ -195,7 +250,12 @@ theorem prop_nonUniformDistribution_deriv_strictAnti {lam d0 : ℝ} (hlam : 0 < 
 noncomputable def paSpacing (lam d0 : ℝ) (n : ℤ) : ℝ :=
   optimizedPALocation lam d0 (n + 1) - optimizedPALocation lam d0 n
 
-/-- **Proposition 1** (`\label{Propo_new1_non-uniform-distribution}`, part 2):
+theorem paSpacing_def (lam d0 : ℝ) (n : ℤ) :
+    paSpacing lam d0 n = optimizedPALocation lam d0 (n + 1) - optimizedPALocation lam d0 n := by
+  unfold paSpacing
+  rfl
+
+/-- **Proposition 1** (`Perform_PA_LoS.tex:219-231`, part 2):
 the discrete PA spacings `Δ x_n = x_{n+1} - x_n` strictly decrease with `n` (`Δ x_{n+1} < Δ x_n`),
 so the PA spacing is non-constant. -/
 theorem prop_nonUniformDistribution_spacing_strictAnti {lam d0 : ℝ} (hlam : 0 < lam) (hd0 : 0 < d0)
@@ -290,7 +350,7 @@ theorem prop_farFieldLocation_error {lam d0 : ℝ} {n : ℤ} (hden : d0 + (n : �
   field_simp [h2]
   ring
 
-/-- **Proposition 3** (`\label{Propo_new3_far-field approach}`, Equation `(11)`):
+/-- **Proposition 3** (`Perform_PA_LoS.tex:256-264`, Equation `(12)`):
 in the far-zone regime `d_0 → ∞`, the optimal PA offset `x_n` converges to `n λ`. -/
 theorem prop_farFieldLocation_tendsto (lam : ℝ) (n : ℤ) :
     Tendsto (fun d0 => optimizedPALocation lam d0 n) atTop (nhds ((n : ℝ) * lam)) := by
@@ -310,9 +370,15 @@ theorem prop_farFieldLocation_tendsto (lam : ℝ) (n : ℤ) :
 /-! ### Lemma 2: Effective far-zone array gain integral -/
 
 /-- Continuous-aperture far-zone array gain integral
-`∫_{-N}^N (d_0 ^ 2 + t ^ 2 λ ^ 2)^{-1/2} dt` (Equation `(14)`). -/
+`∫_{-N}^N (d_0 ^ 2 + t ^ 2 λ ^ 2)^{-1/2} dt` (Equation `(14)`, `Perform_PA_LoS.tex:280`). -/
 noncomputable def fzEffectiveArrayGainIntegral (N lam d0 : ℝ) : ℝ :=
   ∫ t in (-N)..N, (Real.sqrt (d0 ^ 2 + t ^ 2 * lam ^ 2))⁻¹
+
+theorem fzEffectiveArrayGainIntegral_def (N lam d0 : ℝ) :
+    fzEffectiveArrayGainIntegral N lam d0 =
+      ∫ t in (-N)..N, (Real.sqrt (d0 ^ 2 + t ^ 2 * lam ^ 2))⁻¹ := by
+  unfold fzEffectiveArrayGainIntegral
+  rfl
 
 private theorem hasDerivAt_arsinh_scaled {lam d0 : ℝ} (hlam : 0 < lam) (hd0 : 0 < d0) (t : ℝ) :
     HasDerivAt (fun s => lam⁻¹ * Real.log (s * lam / d0 + Real.sqrt (1 + (s * lam / d0) ^ 2)))
@@ -372,7 +438,7 @@ private theorem hasDerivAt_arsinh_scaled {lam d0 : ℝ} (hlam : 0 < lam) (hd0 : 
   field_simp [hlam.ne', hd0.ne', hr_ne, hur_ne]
   exact add_comm u r
 
-/-- **Lemma 2** (`\label{lemma_2_new_effective channel gain in far zone}`, Equation `(15)`):
+/-- **Lemma 2** (`Perform_PA_LoS.tex:288-305`, Equation `(15)`):
 for `λ > 0` and `d_0 > 0`,
 `∫_{-N}^N (d_0 ^ 2 + t ^ 2 λ ^ 2)^{-1/2} dt = (2 / λ) ln (N λ / d_0 + √(1 + (N λ / d_0) ^ 2))`. -/
 theorem lemma_fzEffectiveChannelGain (N : ℝ) {lam d0 : ℝ} (hlam : 0 < lam) (hd0 : 0 < d0) :
@@ -408,7 +474,77 @@ theorem lemma_fzEffectiveChannelGain (N : ℝ) {lam d0 : ℝ} (hlam : 0 < lam) (
   rw [hquot, Real.log_pow]
   ring
 
-/-! ### Exact logarithmic-quadratic integral (Appendix B, Equation `(B.5)`) -/
+/-- Far-zone asymptotic limit (Appendix B, Equation `(B.1)`, `Perform_PA_LoS.tex:749-750`):
+for `λ > 0` and `0 ≤ N`, `d_0 * fzEffectiveArrayGainIntegral N λ d_0 → 2 * N` as `d_0 → ∞`,
+corresponding to `ln(N λ / d_0 + √(1 + (N λ / d_0)^2)) / (N λ / d_0) → 1`. -/
+theorem tendsto_fzEffectiveArrayGainIntegral_mul {N lam : ℝ} (hN : 0 ≤ N) (hlam : 0 < lam) :
+    Tendsto (fun d0 => d0 * fzEffectiveArrayGainIntegral N lam d0) atTop (nhds (2 * N)) := by
+  rcases eq_or_lt_of_le hN with rfl | hN_pos
+  · have hzero : ∀ᶠ d0 : ℝ in atTop, d0 * fzEffectiveArrayGainIntegral 0 lam d0 = 0 := by
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with d0 hd0
+      rw [lemma_fzEffectiveChannelGain 0 hlam hd0]
+      simp
+    refine Tendsto.congr' (Filter.EventuallyEq.symm hzero) ?_
+    simp
+  · set c : ℝ := N * lam
+    have hc : 0 < c := mul_pos hN_pos hlam
+    have hlog_deriv : HasDerivAt (fun x : ℝ => Real.log (x + Real.sqrt (1 + x ^ 2))) 1 0 := by
+      have hsq : HasDerivAt (fun x : ℝ => x ^ 2) 0 0 := by
+        have hm := (hasDerivAt_id' (0 : ℝ)).mul (hasDerivAt_id' (0 : ℝ))
+        have hfn : ((fun x : ℝ => x) * fun x : ℝ => x) = fun x : ℝ => x ^ 2 := by
+          ext x; simp [sq]
+        rw [hfn] at hm
+        convert hm using 1
+        ring
+      have h1 : HasDerivAt (fun x : ℝ => 1 + x ^ 2) 0 0 := by
+        have ha := (hasDerivAt_const (0 : ℝ) (1 : ℝ)).add hsq
+        have hfn : ((fun _ : ℝ => (1 : ℝ)) + fun x : ℝ => x ^ 2) = fun x : ℝ => 1 + x ^ 2 := rfl
+        rw [hfn] at ha
+        simpa using ha
+      have hr : HasDerivAt (fun x : ℝ => Real.sqrt (1 + x ^ 2)) 0 0 := by
+        have h := h1.sqrt (by norm_num : (1 + (0 : ℝ) ^ 2) ≠ 0)
+        convert h using 1
+        ring
+      have hsum : HasDerivAt (fun x : ℝ => x + Real.sqrt (1 + x ^ 2)) 1 0 := by
+        have ha := (hasDerivAt_id' 0).add hr
+        have hfn : ((fun x : ℝ => x) + fun x : ℝ => Real.sqrt (1 + x ^ 2)) =
+            fun x : ℝ => x + Real.sqrt (1 + x ^ 2) := rfl
+        rw [hfn] at ha
+        simpa using ha
+      have hlog := hsum.log (by norm_num : ((0 : ℝ) + Real.sqrt (1 + (0 : ℝ) ^ 2)) ≠ 0)
+      simpa using hlog
+    have hslope : Tendsto (fun x : ℝ => Real.log (x + Real.sqrt (1 + x ^ 2)) / x)
+        (nhdsWithin 0 {0}ᶜ) (nhds 1) := by
+      simpa [div_eq_inv_mul] using hlog_deriv.tendsto_slope_zero
+    have hu : Tendsto (fun d0 : ℝ => c / d0) atTop (nhds 0) :=
+      tendsto_const_nhds.div_atTop tendsto_id
+    have hu_ne : ∀ᶠ d0 : ℝ in atTop, c / d0 ≠ 0 := by
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with d0 hd0
+      exact div_ne_zero hc.ne' hd0.ne'
+    have hu_within : Tendsto (fun d0 : ℝ => c / d0) atTop (nhdsWithin 0 {0}ᶜ) :=
+      tendsto_nhdsWithin_iff.mpr ⟨hu, hu_ne⟩
+    have hcomp := hslope.comp hu_within
+    have hrew : ∀ᶠ d0 : ℝ in atTop,
+        d0 * fzEffectiveArrayGainIntegral N lam d0 =
+          (2 * N) * (Real.log (c / d0 + Real.sqrt (1 + (c / d0) ^ 2)) / (c / d0)) := by
+      filter_upwards [eventually_gt_atTop (0 : ℝ)] with d0 hd0
+      rw [lemma_fzEffectiveChannelGain N hlam hd0]
+      simp only [c]
+      field_simp [hlam.ne', hN_pos.ne', hd0.ne']
+    refine Tendsto.congr' (Filter.EventuallyEq.symm hrew) ?_
+    simpa using hcomp.const_mul (2 * N)
+
+/-- Algebraic far-zone SNR step combining Equation `(18)` (`Perform_PA_LoS.tex:308`) with the
+`(B.1)` limit `ln(N λ / d_0 + √(1 + (N λ / d_0)^2)) ≈ N λ / d_0` to yield Equation `(B.2)`
+(`Perform_PA_LoS.tex:754-755`): `2 N γ P_i / d_0 ^ 2`. -/
+theorem snr_fzEffective_eq {N : ℕ} (hN : 0 < N) {lam d0 gamma P : ℝ}
+    (hlam : lam ≠ 0) (hd0 : d0 ≠ 0) :
+    ((2 / lam) * ((N : ℝ) * lam / d0)) ^ 2 * gamma * P / (2 * (N : ℝ)) =
+      2 * (N : ℝ) * gamma * P / d0 ^ 2 := by
+  have hN' : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  field_simp [hlam, hd0, hN']
+
+/-! ### Exact logarithmic-quadratic integral (Appendix B, Equation `(B.4)`) -/
 
 private theorem hasDerivAt_x_log_sq_add {a : ℝ} (ha : 0 < a) (x : ℝ) :
     HasDerivAt (fun t => t * Real.log (t ^ 2 + a) +
@@ -441,7 +577,7 @@ private theorem hasDerivAt_x_log_sq_add {a : ℝ} (ha : 0 < a) (x : ℝ) :
   field_simp [hxa.ne', hsqa.ne']
   nlinarith [hsq]
 
-/-- Equation `(B.5)`: for `a > 0`,
+/-- Equation `(B.4)` (`Perform_PA_LoS.tex:769-774`): for `a > 0`,
 `∫_0^D log_2(y^2 + a) dy = D log_2(D^2 + a) + (2 / ln 2) √a arctan(D / √a) - 2 D / ln 2`. -/
 theorem integral_logb_two_sq_add (D : ℝ) {a : ℝ} (ha : 0 < a) :
     ∫ y in (0 : ℝ)..D, Real.logb 2 (y ^ 2 + a) =
@@ -508,11 +644,17 @@ theorem integral_logb_two_one_add_div {D h c : ℝ} (hD : 0 < D) (hh : 0 < h) (h
 /-! ### Theorem 1, Corollary 1, and Proposition 4: MPSU Ergodic Rate and High-SNR Regime -/
 
 /-- Instantaneous achievable rate `(1 / I) log_2(1 + 2 N γ P_i / (y_{ui}^2 + h^2))` of user `i` in
-the far-zone MPSU scenario (Equation `(B.3)`). -/
+the far-zone MPSU scenario (Appendix B, Equation `(B.2)`, `Perform_PA_LoS.tex:754`). -/
 noncomputable def instRateMPSU (I N : ℕ) (gamma P h y : ℝ) : ℝ :=
   (1 / (I : ℝ)) * Real.logb 2 (1 + 2 * (N : ℝ) * gamma * P / (y ^ 2 + h ^ 2))
 
-/-- Equation `(18)`: closed-form ergodic rate
+theorem instRateMPSU_def (I N : ℕ) (gamma P h y : ℝ) :
+    instRateMPSU I N gamma P h y =
+      (1 / (I : ℝ)) * Real.logb 2 (1 + 2 * (N : ℝ) * gamma * P / (y ^ 2 + h ^ 2)) := by
+  unfold instRateMPSU
+  rfl
+
+/-- Equation `(20)` (`Perform_PA_LoS.tex:327`): closed-form ergodic rate
 `R_{i,mPAs}` of user `i` in the MPSU scenario. -/
 noncomputable def ergodicRateMPSU (I N : ℕ) (gamma P D h : ℝ) : ℝ :=
   (1 / (I : ℝ)) * Real.logb 2 (1 + 2 * (N : ℝ) * gamma * P / (D ^ 2 + h ^ 2)) +
@@ -531,7 +673,7 @@ theorem ergodicRateMPSU_def (I N : ℕ) (gamma P D h : ℝ) :
   unfold ergodicRateMPSU
   rfl
 
-/-- **Theorem 1** (`\label{theorem New1 massive PAs ergodic rate}`, Equation `(18)`):
+/-- **Theorem 1** (`Perform_PA_LoS.tex:325-336`, Equation `(20)`):
 under uniform floor placement `y_{ui} ~ Uniform(0, D)`, the ergodic rate
 `𝔼{instRateMPSU I N gamma P h y_{ui}}` equals `ergodicRateMPSU I N gamma P D h`. -/
 theorem theorem_ergodicRateMPSU {I N : ℕ} (hI : 0 < I) {gamma P D h : ℝ} (hgamma : 0 ≤ gamma)
@@ -555,12 +697,20 @@ theorem theorem_ergodicRateMPSU {I N : ℕ} (hI : 0 < I) {gamma P D h : ℝ} (hg
           unfold ergodicRateMPSU
           field_simp [hI'.ne', hD.ne']
 
-/-- Equation `(19)`: high-SNR asymptotic approximation
+/-- Equation `(21)` (`Perform_PA_LoS.tex:341`): high-SNR asymptotic approximation
 `\bar{R}_{i,mPAs}` of the MPSU ergodic rate. -/
 noncomputable def ergodicRateMPSUHighSNR (I N : ℕ) (gamma P D h : ℝ) : ℝ :=
   (1 / (I : ℝ)) * Real.logb 2 (1 + 2 * (N : ℝ) * gamma * P / (D ^ 2 + h ^ 2)) +
     2 / ((I : ℝ) * Real.log 2) -
     2 * h / ((I : ℝ) * D * Real.log 2) * Real.arctan (D / h)
+
+theorem ergodicRateMPSUHighSNR_def (I N : ℕ) (gamma P D h : ℝ) :
+    ergodicRateMPSUHighSNR I N gamma P D h =
+      (1 / (I : ℝ)) * Real.logb 2 (1 + 2 * (N : ℝ) * gamma * P / (D ^ 2 + h ^ 2)) +
+        2 / ((I : ℝ) * Real.log 2) -
+        2 * h / ((I : ℝ) * D * Real.log 2) * Real.arctan (D / h) := by
+  unfold ergodicRateMPSUHighSNR
+  rfl
 
 /-- Helper limit `√(h^2 + c * P) * arctan(D / √(h^2 + c * P)) → D` as `P → ∞` for `c > 0`. -/
 theorem tendsto_sqrt_mul_arctan_div {D h c : ℝ} (hD : 0 < D) (hc : 0 < c) :
@@ -593,7 +743,7 @@ theorem tendsto_sqrt_mul_arctan_div {D h c : ℝ} (hD : 0 < D) (hc : 0 < c) :
   refine Tendsto.congr' (Filter.EventuallyEq.symm hrew) ?_
   simpa using hcomp.const_mul D
 
-/-- **Corollary 1** (`\label{corro2_new_MUSU_high-SNR_appro}`, Equation `(19)`):
+/-- **Corollary 1** (`Perform_PA_LoS.tex:339-350`, Equation `(21)`):
 as `P_i → ∞`, the difference `R_{i,mPAs}(P_i) - \bar{R}_{i,mPAs}(P_i)` converges to `0`. -/
 theorem corollary_ergodicRateMPSU_highSNR {I N : ℕ} (hI : 0 < I) (hN : 0 < N) {gamma D h : ℝ}
     (hgamma : 0 < gamma) (hD : 0 < D) (hh : 0 < h) :
@@ -658,7 +808,7 @@ theorem tendsto_logb_two_ratio {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     exact hq_a1.div hq_b1 (by norm_num)
   simpa [one_div] using hdiv
 
-/-- **Proposition 4** (`\label{high-SNR slope MPSU}`, Equation `(21)`):
+/-- **Proposition 4** (`Perform_PA_LoS.tex:362-376`, Equations `(23)`–`(24)`):
 the high-SNR slope `Λ_{i,mPAs} = lim_{P_i → ∞} R_{i,mPAs} / log_2(1 + P_i / σ^2)` equals `1 / I`. -/
 theorem proposition_highSNRSlope_MPSU {I N : ℕ} (hI : 0 < I) (hN : 0 < N)
     {gamma D h sigma : ℝ} (hgamma : 0 < gamma) (hD : 0 < D) (hh : 0 < h) (hsigma : 0 < sigma) :

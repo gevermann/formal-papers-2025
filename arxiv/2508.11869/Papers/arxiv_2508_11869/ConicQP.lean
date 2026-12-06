@@ -50,8 +50,8 @@ Xiong et al., *Solving Quadratic Programs via Deep Unrolled Douglas-Rachford Spl
 
 ## Source correspondence
 
-- `main.tex`, Section 3.1 (`\label{eq:qcp}`, lines 187–195).
-- `main.tex`, Section 3.2 (`\label{eq:inclusion}`, lines 198–236).
+- `main.tex`, Section 3.1 (`eq:qcp`, lines 187–195).
+- `main.tex`, Section 3.2 (`eq:inclusion`, lines 198–236).
 - `main.tex`, Section 4.2 (`\Pi_{\mathcal{C}}`, lines 359–362).
 -/
 

@@ -24,6 +24,8 @@ discrepancy documented in `README.md#formalization-notes`.
   `(5 / 6)_1 = -1` while `(5 / 2)_1 = 1` and `(5 / 3)_1 = -1` (showing `3 ≤ m i` is needed).
 - `Papers.«arxiv-2510.00017».counterexample_jacobi_composite`: in Corollary 3.1 (`Jacobi Relation`),
   `(7 / 15)_4 = 1` while `J(7 | 15) = -1`.
+- `Papers.«arxiv-2510.00017».counterexample_jacobi_even_primePow`: in Corollary 3.1,
+  `(2 / 9)_{φ(9)/2} = -1` while `J(2 | 9) = 1`.
 - `Papers.«arxiv-2510.00017».not_two_mul_dvd_two_mul_and_not_dvd`: in Theorems 3.2 and 4.2, the
   literal divisibility condition `2 * d ∣ 2 * k ∧ ¬ d ∣ k` is unsatisfiable.
 - `Papers.«arxiv-2510.00017».counterexample_order_composite`: in Theorems 3.2 and 4.2,
@@ -43,12 +45,14 @@ discrepancy documented in `README.md#formalization-notes`.
 - `Papers.«arxiv-2510.00017».counterexample_char_three_no_primitive_root`: in Theorem 5.4, no field
   extension of `ZMod 3` contains a primitive `3`-rd root of unity, and for `p = 5, k = 3`,
   `(1 / 5)_3 = 1` while `(4 / 5)_3 = -1` for the same Frobenius automorphism.
+- `Papers.«arxiv-2510.00017».counterexample_membership_mod_two`: in Theorem 5.2, at `n = 2, k = 1`,
+  `(1 : (ZMod 2)ˣ) ^ 1 = -1` and `1 ∈ 1 • resPosSubgroup 2 1`, yet `unitExpCongSym 1 1 = 1 ≠ -1`.
 - `Papers.«arxiv-2510.00017».counterexample_chiK_not_completely_multiplicative`: in Theorem 6.5,
   `chiK 7 2 (3 * 5) = 1 ≠ 0 = chiK 7 2 3 * chiK 7 2 5`.
 
 ## Source correspondence
 
-- `README.md#formalization-notes` (items 1–12)
+- `README.md#formalization-notes` (items 1–10)
 -/
 
 public section
@@ -80,6 +84,17 @@ theorem counterexample_jacobi_composite :
     ← @jacobiSym.legendreSym.to_jacobiSym 3 hp3 7,
     ← @jacobiSym.legendreSym.to_jacobiSym 5 hp5 7]
   exact show @legendreSym 3 ⟨by decide⟩ 7 * @legendreSym 5 ⟨by decide⟩ 7 = -1 by decide
+
+/-- Counterexample to strict equality with the Jacobi symbol for even prime-power exponent
+`n = 3 ^ 2 = 9`: `(2 / 9)_{φ(9)/2} = -1` whereas `J(2 | 9) = 1`. -/
+theorem counterexample_jacobi_even_primePow :
+    Odd 9 ∧
+      expCongSym 2 (3 ^ 2) (Nat.totient (3 ^ 2) / 2) = -1 ∧
+      J(2 | 3 ^ 2) = 1 := by
+  have hp3 : Fact (Nat.Prime 3) := ⟨by decide⟩
+  refine ⟨by decide, by decide, ?_⟩
+  rw [jacobiSym.pow_right, ← @jacobiSym.legendreSym.to_jacobiSym 3 hp3 2]
+  exact show (@legendreSym 3 ⟨by decide⟩ 2) ^ 2 = 1 by decide
 
 /-- Unsatisfiability of the literal divisibility condition `2 * d ∣ 2 * k ∧ ¬ d ∣ k` written in
 Theorems 3.2 and 4.2. -/
@@ -188,6 +203,14 @@ theorem counterexample_char_three_no_primitive_root :
     by_contra hne
     exact pow_ne_zero 3 hne hcub
   exact hζ.ne_one (by decide) (sub_eq_zero.mp hsub)
+
+/-- Counterexample to the `-1` coset-membership equivalence in Theorem 5.2 at `n = 2`:
+`(1 : (ZMod 2)ˣ) ^ 1 = -1` and `1 ∈ 1 • resPosSubgroup 2 1`, yet `unitExpCongSym 1 1 = 1 ≠ -1`. -/
+theorem counterexample_membership_mod_two :
+    (1 : (ZMod 2)ˣ) ^ 1 = -1 ∧
+      (1 : (ZMod 2)ˣ) ∈ (1 : (ZMod 2)ˣ) • (resPosSubgroup 2 1 : Set (ZMod 2)ˣ) ∧
+      unitExpCongSym (1 : (ZMod 2)ˣ) 1 ≠ -1 := by
+  refine ⟨by decide, ⟨1, (resPosSubgroup 2 1).one_mem, mul_one 1⟩, by decide⟩
 
 /-- Counterexample to unrestricted complete multiplicativity of `chiK` in Theorem 6.5:
 for `n = 7, k = 2`, `chiK 7 2 (3 * 5) = 1 ≠ 0 = chiK 7 2 3 * chiK 7 2 5`. -/

@@ -23,9 +23,9 @@ import TauCeti.LinearAlgebra.Matrix.Charpoly.Roots
 
 Synthesis of the transfer-matrix, spectral-factorization, and sparse dynamic-programming results for
 generalized circular chord graphs $\mathcal{C}_n^{(3)}$: exact odd-$n$ `3`-coloring closed forms,
-order-`7` spectral recurrences, golden-ratio asymptotics, the complete `30`-entry OEIS A383733 table
-on `threeColorCount`, single-matrix power-trace counterexamples at `(k, q) = (3, 3)`, and the
-unconditional chromatic phase-transition structure.
+order-`7` shifted and order-`8` full spectral recurrences, golden-ratio asymptotics, the complete
+`30`-entry OEIS A383733 table on `threeColorCount`, single-matrix power-trace counterexamples at
+`(k, q) = (3, 3)`, and the unconditional chromatic phase-transition structure.
 
 ## Main declarations
 
@@ -72,13 +72,13 @@ unconditional chromatic phase-transition structure.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2509.05845`, proved under standard Lean
+Corresponds to `arXiv:2509.05845v1`, proved under standard Lean
 axioms:
-- Section 3 (`\label{thm:transfer_general}`, lines 125–231).
-- Section 4 (`\label{def:phase-transition}`, lines 264–308).
-- Section 5 (`\label{tab:results}`,
+- Section 3 (Theorems 3.1–3.5, lines 125–231).
+- Section 4 (Definition 4.1, Corollary 4.1, lines 264–308).
+- Section 5 (Table 1,
   lines 312–466).
-- Section 6 (`\label{tab:airline-banks}`, lines 470–620).
+- Section 6 (Tables 2–3, lines 470–620).
 
 ## Formalization Notes
 
@@ -91,9 +91,9 @@ axioms:
    (`not_exists_matrix_trace_pow_eq_threeColorCount_even`), because the eigenvalue $-1$ of
    `pairedShiftMatrix 3 3` enters the twisted trace $\mathrm{tr}(J M^m)$ with net multiplicity $-1$.
 2. Because `isCFinite_threeColorCount_add_six` holds unconditionally without a single-matrix power
-   trace, all three conclusions of `\label{cor:phase-transition}` hold unconditionally rather than
+   trace, all three conclusions of Corollary 4.1 hold unconditionally rather than
    under a vacuous single-matrix hypothesis.
-3. In `\label{tab:comparison}` (line 617), $\chi(\mathcal{C}_n^{(3)}) \in \{3, 4\}$ holds for
+3. In Table 3 (line 617), $\chi(\mathcal{C}_n^{(3)}) \in \{3, 4\}$ holds for
    $n \not\equiv 2 \pmod{4}$ (`n ≥ 6`), whereas $\chi(\mathcal{C}_n^{(3)}) = 2$ for
    $n \equiv 2 \pmod{4}$ (`chromaticNumber_circularChordGraph_three_trichotomy`).
 -/
@@ -180,7 +180,7 @@ theorem chromaticNumber_circularChordGraph_odd_of_nine_le {n : ℕ} (hn : Odd n)
   exact ⟨hcol3, not_colorable_two_circularChordGraph_of_odd (by omega) hn⟩
 
 /-- Exact chromatic-number classification for `circularChordGraph n 3` on `n ≥ 6`
-(resolving `\label{tab:comparison}`, line 617):
+(resolving Table 3, line 617):
 `χ = 2` iff `n ≡ 2 [MOD 4]`, `χ = 3` iff `¬ (n ≡ 2 [MOD 4])` and `threeColorCount n > 0`, and
 `χ = 4` iff `threeColorCount n = 0`. -/
 theorem chromaticNumber_circularChordGraph_three_trichotomy {n : ℕ} (hn : 6 ≤ n) :
@@ -244,7 +244,7 @@ theorem natDegree_oddSpectralPoly : oddSpectralPoly.natDegree = 7 := by
   omega
 
 /-- The non-unit spectral part `n ↦ closedFormSeq n - 2` satisfies the order-`7` homogeneous
-linear recurrence `LinearRecurrence.ofMonic oddSpectralPoly` (`\label{tab:comparison}`, line 617).
+linear recurrence `LinearRecurrence.ofMonic oddSpectralPoly` (Table 3, line 617).
 -/
 theorem isSolution_ofMonic_oddSpectralPoly_closedFormSeq_sub_two :
     (LinearRecurrence.ofMonic oddSpectralPoly).IsSolution (fun n ↦ closedFormSeq n - 2) := by
@@ -291,7 +291,7 @@ theorem isSolution_ofMonic_mul_oddSpectralPoly_closedFormSeq :
     LinearRecurrence.charPoly_ofMonic monic_oddSpectralPoly] at h
   convert h using 1; ext n; simp
 
-/-- Exact verification of all `30` entries of OEIS A383733 (`\label{tab:results}`, `6 ≤ n ≤ 35`)
+/-- Exact verification of all `30` entries of OEIS A383733 (Table 1, `6 ≤ n ≤ 35`)
 directly on `threeColorCount`. -/
 theorem threeColorCount_eq_oeisA383733Table (i : Fin 30) :
     threeColorCount (i.val + 6) = oeisA383733Table i := by
@@ -587,7 +587,7 @@ theorem not_exists_matrix_trace_pow_eq_threeColorCount_eventually (N₀ : ℕ) :
       exact pow_le_pow_right₀ ((one_lt_div hr_pos).mpr hr_lt).le (by omega)
     exact hmon.trans hdiv
 
-/-- Counterexample to `\label{thm:transfer_general}` at `(k, q) = (3, 3)`: no finite complex
+/-- Counterexample to Theorem 3.1 at `(k, q) = (3, 3)`: no finite complex
 matrix `A` satisfies `threeColorCount n = tr(A ^ n)` for all `n > 6`. -/
 theorem not_exists_matrix_trace_pow_eq_threeColorCount :
     ¬ ∃ (d : ℕ) (A : Matrix (Fin d) (Fin d) ℂ),
@@ -754,7 +754,7 @@ theorem not_exists_matrix_trace_pow_eq_threeColorCount_even_eventually (M₀ : �
   have hnat : A.charpoly.roots.count (-1) + 1 = 0 := by exact_mod_cast hc0
   omega
 
-/-- Counterexample to `\label{thm:paired-window}` without the swap involution: no finite complex
+/-- Counterexample to Theorem 3.5 without the swap involution: no finite complex
 matrix `A` satisfies `P(C_{2m}^{(3)}, 3) = tr(A ^ m)` for all `m ≥ 3`. -/
 theorem not_exists_matrix_trace_pow_eq_threeColorCount_even :
     ¬ ∃ (d : ℕ) (A : Matrix (Fin d) (Fin d) ℂ),
@@ -845,7 +845,6 @@ theorem isChromaticPhaseTransition_def {V : ℕ → Type*} (G : ∀ n, SimpleGra
             Int.cast (((G (m * k + r₂.val)).chromaticPolynomial).eval (q : ℤ)) ≤
               C₂ * β₂ ^ (m * k + r₂.val))) := by rfl
 
-@[simp]
 theorem isChromaticPhaseTransition_iff {V : ℕ → Type*} (G : ∀ n, SimpleGraph (V n)) (n₀ q : ℕ) :
     IsChromaticPhaseTransition G n₀ q ↔
       ∃ hfin : ∀ n ≥ n₀, Finite (V n),

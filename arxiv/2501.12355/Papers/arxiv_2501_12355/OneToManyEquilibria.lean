@@ -71,27 +71,29 @@ directed star topology (`n - 1` stationary leaders and one follower):
 
 ## Source correspondence
 
-- `tex/one-to-many.tex` and `tex/special-1-to-many.tex` (`arXiv:2501.12355v3`, Section 3.1):
-  - `\label{sys:1DOF}`: `oneToManyGraph`, `bofcAgentVel_oneToManyGraph`.
-  - Assumption 1 (`\label{asp:1dof_fc}`): `IsOneToManyAssumption`,
+- `tex/one-to-many.tex`, `tex/Lemma-for-symmetric-IC.tex`, and `tex/special-1-to-many.tex`
+  (`arXiv:2501.12355v3`, Section 3.1):
+  - Eq. (10) (`tex/one-to-many.tex:36-42`): `oneToManyGraph`, `bofcAgentVel_oneToManyGraph`.
+  - Assumption 1 (`tex/one-to-many.tex:47-51`): `IsOneToManyAssumption`,
     `IsOneToManyAssumption.areNonParallel_bearing`.
-  - `\label{Xeq_set}`–`\label{Yeq_set}`: `unitBearingSet`, `realizableBearingSet`,
+  - Eqs. (11)–(15) (`tex/one-to-many.tex:59-86`): `unitBearingSet`, `realizableBearingSet`,
     `fixedLeaderRealizableBearingSet`, `equilibriumBearingSetEq`, `equilibriumBearingSet`,
     `inverseTargetBearingSetEq`, `inverseTargetBearingSet`, `fixedLeaderInverseTargetBearingSet`.
-  - Lemma 1 (`\label{lem:permanent solution}`): `mem_equilibriumBearingSet_self`,
+  - Lemma 1 (`tex/one-to-many.tex:94-102`): `mem_equilibriumBearingSet_self`,
     `mem_inverseTargetBearingSet_self`.
-  - Lemma 2 (`\label{lem:31}`): `fixedLeaderEquilibriumBearingSet_eq_singleton`.
-  - Lemma 3 (`\label{lem:G_Gp}`): `tildeP`, `blockBearingDiag`, `blockOrthoDiag`,
+  - Lemma 2 (`tex/one-to-many.tex:110-112`): `fixedLeaderEquilibriumBearingSet_eq_singleton`.
+  - Lemma 3 (`tex/one-to-many.tex:144-151`): `tildeP`, `blockBearingDiag`, `blockOrthoDiag`,
     `tildeP_mul_blockBearingDiag_eq_zero`, `tildeP_mul_blockOrthoDiag`, `exists_block_decomp`,
     `tildeP_mulVec_eq_zero_iff`, `norm_sq_smul_add_orthoFrameMap`.
-  - Lemma 4 (`\label{lem:1dof_realizable}`): `fixedLeader_inverseTarget_orth_eq_zero`,
+  - Lemma 4 (`tex/one-to-many.tex:204-209`): `fixedLeader_inverseTarget_orth_eq_zero`,
     `fixedLeaderInverseTargetBearingSet_eq_singleton`.
-  - Proposition 1 (`\label{lem:tp_1dof}`): `oneToManyEquilibriumPos`,
+  - Proposition 1 (`tex/one-to-many.tex:267-274`): `oneToManyEquilibriumPos`,
     `oneToManyEquilibriumPos_eq_of_realizes`, `bofcAgentVel_oneToManyEquilibriumPos_eq_zero`,
     `eq_oneToManyEquilibriumPos_of_bofcAgentVel_eq_zero`.
-  - Definition 3 (`\label{def.symmetric}`): `AreSymmetricConfigs`.
-  - Proposition 2 (`\label{lem:unstable_1DOF_IC}`): `AreSymmetricConfigs.bearingFunction_eq_neg`.
-  - Lemma 6 (`\label{lem:unstable_1dof}`): `oneToManyUnstableEquilibriumPos_unique`.
+  - Definition 3 (`tex/Lemma-for-symmetric-IC.tex:4-7`): `AreSymmetricConfigs`.
+  - Proposition 2 (`tex/Lemma-for-symmetric-IC.tex:9-11`):
+    `AreSymmetricConfigs.bearingFunction_eq_neg`.
+  - Lemma 6 (`tex/special-1-to-many.tex:8-14`): `oneToManyUnstableEquilibriumPos_unique`.
 -/
 
 public section
@@ -221,9 +223,9 @@ end OneToManyGraph
 
 section AssumptionOne
 
-/-- Assumption 1 (`\label{asp:1dof_fc}`): `n ≥ 3`, the target bearing formation `(oneToManyGraph n,
-gDes)` is realizable, and there exists a realizing configuration `p` in which no two distinct
-leaders are collinear with the follower `n - 1`. -/
+/-- Assumption 1 (`tex/one-to-many.tex:47-51`): `n ≥ 3`, the target bearing formation
+`(oneToManyGraph n, gDes)` is realizable, and there exists a realizing configuration `p` in which no
+two distinct leaders are collinear with the follower `n - 1`. -/
 @[expose] def IsOneToManyAssumption {n d : ℕ} (gDes : BearingVector (oneToManyGraph n) d) : Prop :=
   ∃ (h3 : 3 ≤ n), IsRealizable (oneToManyGraph n) gDes ∧
     ∃ p : Fin n → EuclideanSpace ℝ (Fin d),
@@ -550,7 +552,7 @@ theorem mem_inverseTargetBearingSetEq_oneToManyGraph_iff {n d : ℕ} (hn : 1 ≤
       simp_rw [hzero]
       simp
 
-/-- Lemma 1 (`\label{lem:permanent solution}`): every realizable target bearing `gDes` lies in
+/-- Lemma 1 (`tex/one-to-many.tex:94-102`): every realizable target bearing `gDes` lies in
 `\mathcal X(\mathcal G, gDes)`. -/
 theorem mem_equilibriumBearingSet_self {n d : ℕ} {G : Digraph (Fin n)}
     {gDes : BearingVector G d} (hg : IsRealizable G gDes) :
@@ -568,7 +570,7 @@ theorem mem_equilibriumBearingSet_self {n d : ℕ} {G : Digraph (Fin n)}
   simp_rw [hzero]
   simp
 
-/-- Lemma 1 (`\label{lem:permanent solution}`): every realizable bearing `g` lies in
+/-- Lemma 1 (`tex/one-to-many.tex:94-102`): every realizable bearing `g` lies in
 `\mathcal Y(\mathcal G, g)`. -/
 theorem mem_inverseTargetBearingSet_self {n d : ℕ} {G : Digraph (Fin n)}
     {g : BearingVector G d} (hg : IsRealizable G g) :
@@ -701,7 +703,7 @@ theorem blockOrthoDiag_mulVec {n d : ℕ}
   change _ = orthoFrameMap (gPerp i) (w i) α
   rw [orthoFrameMap_apply]
 
-/-- Lemma 3(i) (`\label{lem:G_Gp}`): `\tilde P G = 0`. -/
+/-- Lemma 3(i) (`tex/one-to-many.tex:144-151`): `\tilde P G = 0`. -/
 theorem tildeP_mul_blockBearingDiag_eq_zero {n d : ℕ}
     (g : LeaderIdx n → EuclideanSpace ℝ (Fin d)) :
     tildeP g * blockBearingDiag g = 0 := by
@@ -717,8 +719,8 @@ theorem tildeP_mul_blockBearingDiag_eq_zero {n d : ℕ}
   simp_rw [hrow]
   simp [projMatrix_mulVec_self]
 
-/-- Lemma 3(ii) (`\label{lem:G_Gp}`): `\tilde P G^\perp = [g_{n1}^\perp \cdots g_{n(n-1)}^\perp]`.
--/
+/-- Lemma 3(ii) (`tex/one-to-many.tex:144-151`):
+`\tilde P G^\perp = [g_{n1}^\perp \cdots g_{n(n-1)}^\perp]`. -/
 theorem tildeP_mul_blockOrthoDiag {n d : ℕ}
     {g : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
     {gPerp : LeaderIdx n → Fin (d - 1) → EuclideanSpace ℝ (Fin d)}
@@ -892,7 +894,7 @@ end BlockOrthogonalDecomposition
 
 section FixedLeaderUniqueness
 
-/-- Core displacement inner-product argument of Lemma 4 (`\label{lem:1dof_realizable}`):
+/-- Core displacement inner-product argument of Lemma 4 (`tex/one-to-many.tex:204-209`):
 if `p` and `pBar` share fixed leader positions (`pBar i = p i` for `i < n - 1`), neither collides
 with the leaders, and `gBar = F_B(pBar) \in \mathcal Y_{eq}(oneToManyGraph n, F_B(p))`, then the
 orthogonal-complement coordinates `w_i` vanish for all leaders `i < n - 1`. If in addition two
@@ -1034,7 +1036,7 @@ theorem fixedLeader_inverseTarget_orth_eq_zero {n d : ℕ} (hn : 1 ≤ n)
   have hgk_ne : g k ≠ 0 := bearingVec_ne_zero (hp (oneToManyFollowerEdge hn k).2)
   exact smul_left_injective ℝ hgk_ne hak
 
-/-- Lemma 4 (`\label{lem:1dof_realizable}`): under Assumption 1, the fixed-leader inverse-target
+/-- Lemma 4 (`tex/one-to-many.tex:204-209`): under Assumption 1, the fixed-leader inverse-target
 bearing set is a singleton `\mathcal Y^{\mathrm{fix}}(oneToManyGraph n, pLead, g) = {g}`. -/
 theorem fixedLeaderInverseTargetBearingSet_eq_singleton {n d : ℕ}
     {pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
@@ -1097,9 +1099,9 @@ theorem fixedLeaderInverseTargetBearingSet_eq_singleton {n d : ℕ}
   · rintro rfl
     exact mem_fixedLeaderInverseTargetBearingSet_self hg
 
-/-- Lemma 2 (`\label{lem:31}`): if `\mathcal Y^{\mathrm{fix}}(\mathcal G, pLead, \bar g) = {\bar g}`
-for every fixed-leader realizable `\bar g`, then
-`\mathcal X^{\mathrm{fix}}(\mathcal G, pLead, gDes) = {gDes}`. -/
+/-- Lemma 2 (`tex/one-to-many.tex:110-112`): if
+`\mathcal Y^{\mathrm{fix}}(\mathcal G, pLead, \bar g) = {\bar g}` for every fixed-leader
+realizable `\bar g`, then `\mathcal X^{\mathrm{fix}}(\mathcal G, pLead, gDes) = {gDes}`. -/
 theorem fixedLeaderEquilibriumBearingSet_eq_singleton {n d : ℕ} {G : Digraph (Fin n)}
     {pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d)} {gDes : BearingVector G d}
     (hgDes : gDes ∈ fixedLeaderRealizableBearingSet G pLead)
@@ -1126,7 +1128,7 @@ section EquilibriumPositionAndSymmetry
 
 /-- Unique follower equilibrium position
 `p_n^* = (\sum_{j < n-1} P_{gDes_{nj}})^{-1} (\sum_{j < n-1} P_{gDes_{nj}} p_j)`
-for the 1-to-many star graph (`\label{1tomany_eq}`). -/
+for the 1-to-many star graph (Eq. (23), `tex/one-to-many.tex:269`). -/
 @[expose] noncomputable def oneToManyEquilibriumPos {n d : ℕ} (hn : 1 ≤ n)
     (gDes : BearingVector (oneToManyGraph n) d)
     (pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
@@ -1142,7 +1144,8 @@ theorem oneToManyEquilibriumPos_def {n d : ℕ} (hn : 1 ≤ n)
         ((∑ j : LeaderIdx n, projMatrix (gDes (oneToManyFollowerEdge hn j)))⁻¹ *ᵥ
           (∑ j : LeaderIdx n, projOp (gDes (oneToManyFollowerEdge hn j)) (pLead j)).ofLp) := rfl
 
-/-- Under Assumption 1, `\sum_{j < n-1} P_{gDes_{nj}}` is invertible (`\label{lem.proj}`). -/
+/-- Under Assumption 1, `\sum_{j < n-1} P_{gDes_{nj}}` is invertible
+(Lemma 5, `tex/one-to-many.tex:276-278`). -/
 theorem isUnit_sum_projMatrix_oneToManyGraph {n d : ℕ}
     {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes) :
     IsUnit (∑ j : LeaderIdx n,
@@ -1163,8 +1166,8 @@ theorem isUnit_sum_projMatrix_oneToManyGraph {n d : ℕ}
   dsimp at this
   omega
 
-/-- Proposition 1 (`\label{lem:tp_1dof}`): if `p` realizes `gDes` with leader positions `pLead`,
-then `oneToManyEquilibriumPos` equals the follower position `p (n - 1)`. -/
+/-- Proposition 1 (`tex/one-to-many.tex:267-274`): if `p` realizes `gDes` with leader positions
+`pLead`, then `oneToManyEquilibriumPos` equals the follower position `p (n - 1)`. -/
 theorem oneToManyEquilibriumPos_eq_of_realizes {n d : ℕ}
     {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes)
     {pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
@@ -1203,7 +1206,7 @@ theorem oneToManyEquilibriumPos_eq_of_realizes {n d : ℕ}
   rw [← hsum, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul M hdet, Matrix.one_mulVec]
 
 /-- The configuration placing leaders at `pLead` and the follower at `oneToManyEquilibriumPos` is
-an equilibrium of the 1-to-many BOFC dynamics (`\label{lem:tp_1dof}`). -/
+an equilibrium of the 1-to-many BOFC dynamics (Proposition 1, `tex/one-to-many.tex:267-274`). -/
 theorem bofcAgentVel_oneToManyEquilibriumPos_eq_zero {n d : ℕ}
     {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes)
     {pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
@@ -1237,7 +1240,7 @@ theorem bofcAgentVel_oneToManyEquilibriumPos_eq_zero {n d : ℕ}
   · rfl
 
 /-- Uniqueness of the collision-free equilibrium position for fixed leaders `pLead`
-(`\label{lem:tp_1dof}`). -/
+(Proposition 1, `tex/one-to-many.tex:267-274`). -/
 theorem eq_oneToManyEquilibriumPos_of_bofcAgentVel_eq_zero {n d : ℕ}
     {gDes : BearingVector (oneToManyGraph n) d} (hasp : IsOneToManyAssumption gDes)
     {pLead : LeaderIdx n → EuclideanSpace ℝ (Fin d)}
@@ -1393,8 +1396,8 @@ theorem fixedLeaderEquilibriumBearingSet_oneToManyGraph_eq_singleton {n d : ℕ}
   · rintro rfl
     exact mem_fixedLeaderEquilibriumBearingSet_self ⟨p, hpLead, hp, hbp⟩
 
-/-- Definition 3 (`\label{def.symmetric}`): two configurations `p` and `q` are symmetric with
-respect to `c` if `p i - c = c - q i` for every agent `i`. -/
+/-- Definition 3 (`tex/Lemma-for-symmetric-IC.tex:4-7`): two configurations `p` and `q` are
+symmetric with respect to `c` if `p i - c = c - q i` for every agent `i`. -/
 @[expose] def AreSymmetricConfigs {n d : ℕ} (c : EuclideanSpace ℝ (Fin d))
     (p q : Fin n → EuclideanSpace ℝ (Fin d)) : Prop :=
   ∀ i : Fin n, p i - c = c - q i
@@ -1418,8 +1421,8 @@ theorem AreSymmetricConfigs.sub_eq_neg_sub {n d : ℕ} {c : EuclideanSpace ℝ (
     _ = -((p j - c) - (p i - c)) := by rw [hdiff]
     _ = -(p j - p i) := by abel
 
-/-- Proposition 2 (`\label{lem:unstable_1DOF_IC}`): if `p` and `q` are symmetric with respect to
-`c` and `p` realizes `g`, then `q` is well-defined and realizes `-g`. -/
+/-- Proposition 2 (`tex/Lemma-for-symmetric-IC.tex:9-11`): if `p` and `q` are symmetric with
+respect to `c` and `p` realizes `g`, then `q` is well-defined and realizes `-g`. -/
 theorem AreSymmetricConfigs.bearingFunction_eq_neg {n d : ℕ} {G : Digraph (Fin n)}
     {c : EuclideanSpace ℝ (Fin d)} {p q : Fin n → EuclideanSpace ℝ (Fin d)}
     {g : BearingVector G d} (hsym : AreSymmetricConfigs c p q)
@@ -1433,8 +1436,8 @@ theorem AreSymmetricConfigs.bearingFunction_eq_neg {n d : ℕ} {G : Digraph (Fin
     rw [Pi.neg_apply, ← hbp, bearingFunction_apply, bearingFunction_apply, bearingVec_def,
       bearingVec_def, hsym.sub_eq_neg_sub e.1.1 e.1.2, unitVec_neg]
 
-/-- Algebraic equilibrium uniqueness of Lemma 6 (`\label{lem:unstable_1dof}`): when leader initial
-positions `pLeadBar` come from a configuration `pBar` realizing `-gDes`, the anti-target
+/-- Algebraic equilibrium uniqueness of Lemma 6 (`tex/special-1-to-many.tex:8-14`): when leader
+initial positions `pLeadBar` come from a configuration `pBar` realizing `-gDes`, the anti-target
 follower position `p_n^* = (\sum_{j < n-1} P_{gDes_{nj}})^{-1} (\sum_{j < n-1} P_{gDes_{nj}}
 \bar p_j)` equals `pBar_{n-1}` and is the unique collision-free equilibrium of the 1-to-many BOFC
 dynamics. -/
@@ -1487,4 +1490,9 @@ theorem oneToManyUnstableEquilibriumPos_unique {n d : ℕ}
 
 end EquilibriumPositionAndSymmetry
 
+attribute [nolint defsWithUnderscore] LeaderIdx oneToManyGraph oneToManyFollower tildeP
+  oneToManyFollowerEdge IsOneToManyAssumption unitBearingSet realizableBearingSet blockOrthoDiag
+  fixedLeaderRealizableBearingSet equilibriumBearingSetEq equilibriumBearingSet blockBearingDiag
+  fixedLeaderEquilibriumBearingSet inverseTargetBearingSetEq inverseTargetBearingSet orthoFrameMap
+  fixedLeaderInverseTargetBearingSet oneToManyEquilibriumPos AreSymmetricConfigs
 end Papers.arxiv_2501_12355

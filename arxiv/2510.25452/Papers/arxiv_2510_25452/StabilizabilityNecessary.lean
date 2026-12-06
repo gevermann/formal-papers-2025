@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, Tren M.
    J. T. Baltussen, W. P. M. H. Heemels, "Data-Driven Stabilization Using Prior Knowledge on
-   Stabilizability and Controllability", arXiv:2510.25452 (v1),
+   Stabilizability and Controllability", arXiv:2510.25452 (v3),
    https://arxiv.org/abs/2510.25452, DOI: https://doi.org/10.1109/TAC.2026.3740618. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,20 +24,21 @@ import PaperLib.Optimization.Control.DiscreteH2.LqrSdp
 import PaperLib.Optimization.Control.DiscreteH2.PinvSpectral
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Matrix.ColumnRowPartitioned
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Papers.arxiv_2510_25452.ControllabilityPK
 import Papers.arxiv_2510_25452.LMIStabilization
 
 /-!
 # Necessary and Sufficient Conditions for $\Sigma_{\mathrm{stab}}$-Informativity
 
-This module completes the formalization of Section IV of `arXiv:2510.25452v1` (*Data-Driven
+This module completes the formalization of Section IV of `arXiv:2510.25452v3` (*Data-Driven
 Stabilization Using Prior Knowledge on Stabilizability and Controllability*) under standard Lean
 axioms:
 
 1. **Openness under rank-one perturbations** (`isSchurStable_add_vecMulVec_of_norm_le`): small
    rank-one perturbations $M + Y u^\top$ preserve Schur stability, proved via the Stein Lyapunov
    matrix $P = \mathrm{steinSeries}(M^\top, I)$ and `Matrix.norm_apply_le_l2_opNorm`.
-2. **Necessary conditions for $\Sigma_{\mathrm{stab}}$-informativity** (Theorem `th:nec_cond`):
+2. **Necessary conditions for $\Sigma_{\mathrm{stab}}$-informativity** (Theorem 10):
    * `annihilates_reachableSubmodule_of_forall_mem_sigmaD_inter_sigmaStab`: $(A_0 + B_0 K)
      \mathcal{R}(A, B) = \{0\}$ uniformly across all controllability ranks $n_1 \in [0, n]$.
    * `reachableSubmodule_le_range_of_isPkInformative_sigmaStab`: $\mathcal{R}(A, B) \subseteq
@@ -49,11 +50,11 @@ axioms:
      `range_trajStateMinus_invariant_and_range_mul_le`: $\mathrm{im}\, X_+ \subseteq
      \mathrm{im}\, X_-$ and $A$-invariance / $\mathrm{im}\, B \subseteq \mathrm{im}\, X_-$ for
      trajectory data with $0 < m$, plus `necessary_conditions_of_isPkInformative_sigmaStab`.
-3. **Full-rank equivalence** (`isPkInformative_sigmaStab_iff_of_rank_eq`, Theorem `th:12`): when
+3. **Full-rank equivalence** (`isPkInformative_sigmaStab_iff_of_rank_eq`, Theorem 14): when
    $\mathrm{rank}\, X_- = n$, $\Sigma_{\mathrm{stab}}$-informativity coincides with informativity
    for stabilization.
-4. **Rank-deficient characterization, reduced-order LMI, and consequences** (Theorem `th:3`,
-   Proposition `prop:K=[K1 K2]`, Remark `rem:18`):
+4. **Rank-deficient characterization, reduced-order LMI, and consequences** (Theorem 15,
+   Proposition 16, Remark 18):
    `isPkInformative_sigmaStab_iff_range_cond`,
    `exists_lmi_and_isSchurStable_of_isPkInformative_sigmaStab`, and
    `properties_of_isPkInformative_sigmaStab_not_isInformative`.
@@ -75,18 +76,18 @@ axioms:
 ## Source correspondence
 
 Corresponds to `stabilizability.tex`:
-* `\label{th:nec_cond}` (`stabilizability.tex:11-28, 106-238`):
+* Theorem 10 (`stabilizability.tex:11-22, 98-223`):
   `annihilates_reachableSubmodule_of_forall_mem_sigmaD_inter_sigmaStab`,
   `reachableSubmodule_le_range_of_isPkInformative_sigmaStab`,
   `range_fromRows_eq_of_isPkInformative_sigmaStab_of_rank_lt`,
   `range_trajStatePlus_le_range_trajStateMinus`,
   `range_trajStateMinus_invariant_and_range_mul_le`,
   `necessary_conditions_of_isPkInformative_sigmaStab`.
-* `\label{th:12}` (`stabilizability.tex:443-486`): `isPkInformative_sigmaStab_iff_of_rank_eq`.
-* `\label{th:3}` (`stabilizability.tex:551-561`): `isPkInformative_sigmaStab_iff_range_cond`.
-* `\label{prop:K=[K1 K2]}` (`stabilizability.tex:578-595`):
+* Theorem 14 (`stabilizability.tex:429-472`): `isPkInformative_sigmaStab_iff_of_rank_eq`.
+* Theorem 15 (`stabilizability.tex:539-548`): `isPkInformative_sigmaStab_iff_range_cond`.
+* Proposition 16 (`stabilizability.tex:566-582`):
   `exists_lmi_and_isSchurStable_of_isPkInformative_sigmaStab`.
-* `\label{rem:18}` (`stabilizability.tex:911-915`):
+* Remark 18 (`stabilizability.tex:895-898`):
   `properties_of_isPkInformative_sigmaStab_not_isInformative`.
 -/
 
@@ -336,7 +337,7 @@ theorem isSchurStable_add_vecMulVec_of_norm_le {n : ℕ} {M : Matrix (Fin n) (Fi
 
 end Openness
 
-/-! ### 2. Necessary conditions for $\Sigma_{\mathrm{stab}}$-informativity (`th:nec_cond`) -/
+/-! ### 2. Necessary conditions for $\Sigma_{\mathrm{stab}}$-informativity (Theorem 10) -/
 
 section NecessaryConditions
 
@@ -449,7 +450,7 @@ private lemma eq_zero_of_isNilpotent_transpose_mul {n p : ℕ}
     rw [Matrix.conjTranspose_eq_transpose_of_trivial, hNtN, Matrix.trace_zero]
   exact Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp htr
 
-/-- **Theorem `th:nec_cond(a)`**: if `K` stabilizes every system in `SigmaD ∩ SigmaStab`, then
+/-- **Theorem 10(a)**: if `K` stabilizes every system in `SigmaD ∩ SigmaStab`, then
 `(A₀ + B₀ * K) *ᵥ v = 0` for every `(A, B) ∈ SigmaD ∩ SigmaStab`, every `(A₀, B₀) ∈ SigmaDZero`,
 and every vector `v ∈ Matrix.reachableSubmodule A B`. -/
 theorem annihilates_reachableSubmodule_of_forall_mem_sigmaD_inter_sigmaStab {n m T : ℕ}
@@ -584,7 +585,7 @@ theorem annihilates_reachableSubmodule_of_forall_mem_sigmaD_inter_sigmaStab {n m
   have h2 : ∀ j : Fin (n - n₁), (T_mat *ᵥ v) (e (Sum.inr j)) = 0 := hzero_inr v hv
   simp [h1, h2]
 
-/-- Reachable subspace inclusion (`stabilizability.tex`, eq. `eq:R(A,B)`): if the data are
+/-- Reachable subspace inclusion (Eq. (26)): if the data are
 `SigmaStab`-informative for stabilization, then `Matrix.reachableSubmodule A B ≤ LinearMap.range
 Xminus.mulVecLin` for every `(A, B) ∈ SigmaD Xminus Uminus Xplus ∩ SigmaStab n m`. -/
 theorem reachableSubmodule_le_range_of_isPkInformative_sigmaStab {n m T : ℕ}
@@ -666,7 +667,7 @@ private lemma rank_lt_implies_range_lt_top {n T : ℕ} (Xminus : Matrix (Fin n) 
     rw [Matrix.rank, htop, finrank_top, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
   omega
 
-/-- **Theorem `th:nec_cond(b)`**: if `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab`, the data are
+/-- **Theorem 10(b)**: if `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab`, the data are
 `SigmaStab`-informative for stabilization, and `Xminus.rank < n`, then
 `range (fromRows Xminus Uminus) = range Xminus × ℝᵐ`. -/
 theorem range_fromRows_eq_of_isPkInformative_sigmaStab_of_rank_lt {n m T : ℕ}
@@ -773,7 +774,7 @@ theorem range_fromRows_eq_of_isPkInformative_sigmaStab_of_rank_lt {n m T : ℕ}
   obtain ⟨v, hv, hvy⟩ := hS₂_le (Submodule.mem_map_of_mem hy)
   rwa [e.injective hvy] at hv
 
-/-- **Theorem `th:nec_cond(c)`**: for trajectory data `(trajStateMinus x T, trajInputMatrix u T,
+/-- **Theorem 10(c)**: for trajectory data `(trajStateMinus x T, trajInputMatrix u T,
 trajStatePlus x T)` with `0 < m`, `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab`, and
 `SigmaStab`-informativity, we have `range (trajStatePlus x T) ≤ range (trajStateMinus x T)`. -/
 theorem range_trajStatePlus_le_range_trajStateMinus {n m T : ℕ}
@@ -907,7 +908,7 @@ private lemma eq_snd_of_fromRows_range_eq {n m T : ℕ}
       _ = 0 := by rw [hξη, zero_dotProduct]
   exact sub_eq_zero.mp (congrFun (dotProduct_self_eq_zero.mp hdot) k)
 
-/-- **Theorem `th:nec_cond(d)`**: for trajectory data with `0 < m`,
+/-- **Theorem 10(d)**: for trajectory data with `0 < m`,
 `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab`, and `SigmaStab`-informativity, the subspace
 `range (trajStateMinus x T)` is `A`-invariant and contains `range B` for every `(A, B) ∈ SigmaD`.
 -/
@@ -959,7 +960,7 @@ theorem range_trajStateMinus_invariant_and_range_mul_le {n m T : ℕ}
     rw [hVtop]
     exact ⟨le_top, le_top⟩
 
-/-- **Theorem `th:nec_cond`** (combined statement, parts (a)--(d)): necessary conditions for
+/-- **Theorem 10** (combined statement, parts (a)--(d)): necessary conditions for
 $\Sigma_{\mathrm{stab}}$-informativity of trajectory data with $0 < m$ and
 $(A_{\mathrm{true}}, B_{\mathrm{true}}) \in \Sigma_{\mathcal{D}} \cap \Sigma_{\mathrm{stab}}$. -/
 theorem necessary_conditions_of_isPkInformative_sigmaStab {n m T : ℕ}
@@ -999,7 +1000,7 @@ theorem necessary_conditions_of_isPkInformative_sigmaStab {n m T : ℕ}
 
 end NecessaryConditions
 
-/-! ### 3. Full-rank equivalence, rank-deficient characterization, LMI, and Remark `rem:18` -/
+/-! ### 3. Full-rank equivalence, rank-deficient characterization, LMI, and Remark 18 -/
 
 section FullRankAndRankDeficient
 
@@ -1015,7 +1016,7 @@ private lemma mul_pinv_eq_one_of_vecMul_injective {m n : Type*}
     simpa [Matrix.vecMul, dotProduct, Matrix.mul_apply, Matrix.one_apply] using h1
   exact congrFun (hA hrow) j
 
-/-- **Theorem `th:12`**: if `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab` and `Xminus.rank = n`, then
+/-- **Theorem 14**: if `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab` and `Xminus.rank = n`, then
 `SigmaStab`-informativity for stabilization is equivalent to informativity for stabilization. -/
 theorem isPkInformative_sigmaStab_iff_of_rank_eq {n m T : ℕ}
     {Xminus : Matrix (Fin n) (Fin T) ℝ} {Uminus : Matrix (Fin m) (Fin T) ℝ}
@@ -1123,7 +1124,7 @@ theorem isPkInformative_sigmaStab_iff_of_rank_eq {n m T : ℕ}
   · intro h
     exact h.isPkInformative (SigmaStab n m)
 
-/-- **Theorem `th:12` (Moreover clause)**: if `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab`,
+/-- **Theorem 14 (Moreover clause)**: if `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab`,
 `Xminus.rank = n`, and the data are `SigmaStab`-informative for stabilization, then
 `SigmaD Xminus Uminus Xplus ⊆ SigmaStab n m`. -/
 theorem sigmaD_subset_sigmaStab_of_isPkInformative_sigmaStab_of_rank_eq {n m T : ℕ}
@@ -1139,7 +1140,7 @@ theorem sigmaD_subset_sigmaStab_of_isPkInformative_sigmaStab_of_rank_eq {n m T :
   rintro ⟨A, B⟩ hAB
   exact mem_sigmaStab_iff_exists_add.mpr ⟨K, hK A B hAB⟩
 
-/-- **Theorem `th:3`**: for rank-deficient trajectory data (`rank Xminus < n`, `0 < m`) with
+/-- **Theorem 15**: for rank-deficient trajectory data (`rank Xminus < n`, `0 < m`) with
 `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab`, the data are `SigmaStab`-informative for stabilization if
 and only if `SatisfiesRankDeficientRangeCond` holds. -/
 theorem isPkInformative_sigmaStab_iff_range_cond {n m T : ℕ}
@@ -1161,7 +1162,7 @@ theorem isPkInformative_sigmaStab_iff_range_cond {n m T : ℕ}
   · intro hrange
     exact isPkInformative_sigmaStab_of_range_cond htrue hrange
 
-/-- **Proposition `prop:K=[K1 K2]`**: for rank-deficient $\Sigma_{\mathrm{stab}}$-informative
+/-- **Proposition 16**: for rank-deficient $\Sigma_{\mathrm{stab}}$-informative
 trajectory data with `0 < m`, any row-space decomposition `IsRowSpaceDecomp` yields a feasible
 reduced-order LMI whose solutions stabilize all `(A, B) ∈ SigmaD ∩ SigmaStab` for arbitrary `K₂`.
 -/
@@ -1199,10 +1200,40 @@ theorem exists_lmi_and_isSchurStable_of_isPkInformative_sigmaStab {n m T : ℕ}
   exists_lmi_and_isSchurStable_of_range_cond htrue
     ((isPkInformative_sigmaStab_iff_range_cond hm htrue hrank).mp hinf) hdecomp
 
-/-- **Remark `rem:18`**: if `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab` and the data are
+private lemma abs_trace_le_of_isSchurStable' {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : A.IsSchurStable) :
+    |A.trace| ≤ (n : ℝ) := by
+  have hdisk : A.charpoly.HasRootsInUnitDisk :=
+    Matrix.isSchurStable_iff_charpoly_hasRootsInUnitDisk.mp hA
+  let Aℂ : Matrix (Fin n) (Fin n) ℂ := A.map (algebraMap ℝ ℂ)
+  have htr : (A.trace : ℂ) = Aℂ.trace := by simp [Aℂ, Matrix.trace]
+  have hroots : ∀ z ∈ Aℂ.charpoly.roots, ‖z‖ ≤ 1 := by
+    intro z hz
+    have hrt : Polynomial.IsRoot Aℂ.charpoly z := (Polynomial.mem_roots'.mp hz).2
+    have haev : Polynomial.aeval z A.charpoly = 0 := by
+      have hchar : Aℂ.charpoly = A.charpoly.map (algebraMap ℝ ℂ) := Matrix.charpoly_map A _
+      rw [hchar, Polynomial.IsRoot.def, Polynomial.eval_map_algebraMap] at hrt
+      exact hrt
+    exact ((Polynomial.hasRootsInUnitDisk_iff.mp hdisk) z haev).le
+  have hnorm_tr : ‖(A.trace : ℂ)‖ ≤ (Aℂ.charpoly.roots.card : ℝ) := by
+    rw [htr, Matrix.trace_eq_sum_roots_charpoly Aℂ]
+    refine (norm_multiset_sum_le _).trans ?_
+    have hsum : (Aℂ.charpoly.roots.map norm).sum ≤ (Aℂ.charpoly.roots.map norm).card • (1 : ℝ) :=
+      Multiset.sum_le_card_nsmul _ 1 fun r hr ↦ by
+        obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.mp hr
+        exact hroots z hz
+    simpa only [Multiset.card_map, nsmul_eq_mul, mul_one] using hsum
+  have hcard : Aℂ.charpoly.roots.card ≤ n :=
+    (Polynomial.card_roots' _).trans (by simp [Matrix.charpoly_natDegree_eq_dim])
+  have hle : |A.trace| ≤ (Aℂ.charpoly.roots.card : ℝ) := by
+    simpa [Complex.norm_real, Real.norm_eq_abs] using hnorm_tr
+  exact hle.trans (by exact_mod_cast hcard)
+
+/-- **Remark 18**: if `(Atrue, Btrue) ∈ SigmaD ∩ SigmaStab` and the data are
 `SigmaStab`-informative for stabilization yet not informative for stabilization, then
-`SigmaD ∩ SigmaCont = ∅`, `(Atrue, Btrue) ∉ SigmaCont`, `Xminus.rank < n`, and every
-`(A, B) ∈ SigmaD` satisfies `B = Btrue`. -/
+`SigmaD ∩ SigmaCont = ∅`, `(Atrue, Btrue) ∉ SigmaCont`, `Xminus.rank < n`, every
+`(A, B) ∈ SigmaD` satisfies `B = Btrue`, there exists a non-stabilizable pair `(A, B) ∈ SigmaD`,
+and `(Xplus - Xminus).rank < n`. -/
 theorem properties_of_isPkInformative_sigmaStab_not_isInformative {n m T : ℕ}
     {Xminus : Matrix (Fin n) (Fin T) ℝ} {Uminus : Matrix (Fin m) (Fin T) ℝ}
     {Xplus : Matrix (Fin n) (Fin T) ℝ}
@@ -1213,7 +1244,9 @@ theorem properties_of_isPkInformative_sigmaStab_not_isInformative {n m T : ℕ}
     SigmaD Xminus Uminus Xplus ∩ SigmaCont n m = ∅ ∧
       (Atrue, Btrue) ∉ SigmaCont n m ∧
       Xminus.rank < n ∧
-      ∀ A B, (A, B) ∈ SigmaD Xminus Uminus Xplus → B = Btrue := by
+      (∀ A B, (A, B) ∈ SigmaD Xminus Uminus Xplus → B = Btrue) ∧
+      (∃ A B, (A, B) ∈ SigmaD Xminus Uminus Xplus ∧ (A, B) ∉ SigmaStab n m) ∧
+      (Xplus - Xminus).rank < n := by
   have hEmpty : SigmaD Xminus Uminus Xplus ∩ SigmaCont n m = ∅ := by
     by_contra hne
     obtain ⟨⟨A', B'⟩, hD', hC'⟩ := Set.nonempty_iff_ne_empty.mpr hne
@@ -1233,7 +1266,188 @@ theorem properties_of_isPkInformative_sigmaStab_not_isInformative {n m T : ℕ}
   have hBeq : ∀ A B, (A, B) ∈ SigmaD Xminus Uminus Xplus → B = Btrue := fun A B hAB ↦
     eq_snd_of_fromRows_range_eq
       (range_fromRows_eq_of_isPkInformative_sigmaStab_of_rank_lt htrue hpk hrank) hAB htrue.1
-  exact ⟨hEmpty, hNotCont, hrank, hBeq⟩
+  have hreach : Matrix.reachableSubmodule Atrue Btrue ≤ LinearMap.range Xminus.mulVecLin :=
+    reachableSubmodule_le_range_of_isPkInformative_sigmaStab hpk htrue
+  have hNotStab : ∃ A B, (A, B) ∈ SigmaD Xminus Uminus Xplus ∧ (A, B) ∉ SigmaStab n m := by
+    have hker_ne : LinearMap.ker Xminusᵀ.mulVecLin ≠ ⊥ := by
+      intro hbot
+      have hdim : Module.finrank ℝ (LinearMap.ker Xminusᵀ.mulVecLin) = 0 := by
+        rw [hbot, finrank_bot]
+      have hfull : Xminusᵀ.rank = n := by
+        have h := LinearMap.finrank_range_add_finrank_ker Xminusᵀ.mulVecLin
+        rw [hdim, add_zero, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
+        exact h
+      rw [Matrix.rank_transpose] at hfull
+      omega
+    obtain ⟨ξ, hξker, hξne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker_ne
+    have hξmul : Xminusᵀ *ᵥ ξ = 0 := LinearMap.mem_ker.mp hξker
+    have hξ_orth : ∀ v ∈ LinearMap.range Xminus.mulVecLin, ξ ⬝ᵥ v = 0 := by
+      rintro _ ⟨w, rfl⟩
+      calc ξ ⬝ᵥ (Xminus *ᵥ w) = (ξ ᵥ* Xminus) ⬝ᵥ w := Matrix.dotProduct_mulVec ξ Xminus w
+        _ = (Xminusᵀ *ᵥ ξ) ⬝ᵥ w := by rw [Matrix.mulVec_transpose]
+        _ = 0 := by rw [hξmul, zero_dotProduct]
+    have hξdot : 0 < ξ ⬝ᵥ ξ := by
+      have hnn : ∀ i : Fin n, 0 ≤ ξ i * ξ i := fun i ↦ mul_self_nonneg (ξ i)
+      obtain ⟨i₀, hi₀⟩ : ∃ i₀ : Fin n, ξ i₀ ≠ 0 := by
+        by_contra h
+        push Not at h
+        exact hξne (funext h)
+      have hpos : 0 < ξ i₀ * ξ i₀ := mul_self_pos.mpr hi₀
+      exact Finset.sum_pos' (fun i _ ↦ hnn i) ⟨i₀, Finset.mem_univ i₀, hpos⟩
+    let n₁ : ℕ := Matrix.controllabilityRank Atrue Btrue
+    let e : Fin n₁ ⊕ Fin (n - n₁) ≃ Fin n :=
+      kalmanCtrlBlockEquiv (by simpa using Matrix.controllabilityRank_le Atrue Btrue)
+    obtain ⟨T_mat, A₁₁, A₁₂, A₂₂, B₁, hTdet, hTAT, hTB, _, hcol, _⟩ :=
+      exists_kalman_controllable_decomposition Atrue Btrue
+    have hTinvT : T_mat⁻¹ * T_mat = 1 := Matrix.nonsing_inv_mul T_mat hTdet
+    let P : Matrix (Fin n) (Fin n) ℝ := Matrix.vecMulVec ξ ξ
+    let M₂₂ : Matrix (Fin (n - n₁)) (Fin (n - n₁)) ℝ :=
+      ((T_mat * P * T_mat⁻¹).submatrix e e).toBlocks₂₂
+    have hcol_orth : ∀ i : Fin n₁, ξ ⬝ᵥ (T_mat⁻¹).col (e (Sum.inl i)) = 0 := fun i ↦
+      hξ_orth _ (hreach (hcol i))
+    have hM_entry : ∀ (p q : Fin n₁ ⊕ Fin (n - n₁)),
+        ((T_mat * P * T_mat⁻¹).submatrix e e) p q =
+          (T_mat *ᵥ ξ) (e p) * (ξ ⬝ᵥ (T_mat⁻¹).col (e q)) := fun p q ↦ by
+      simp only [Matrix.submatrix_apply, Matrix.mul_assoc, Matrix.mul_apply, P,
+        Matrix.vecMulVec_apply, Matrix.mulVec, dotProduct, Matrix.col_apply]
+      calc ∑ k : Fin n, T_mat (e p) k * ∑ l : Fin n, ξ k * ξ l * T_mat⁻¹ l (e q)
+          = ∑ k : Fin n, (T_mat (e p) k * ξ k) * ∑ l : Fin n, ξ l * T_mat⁻¹ l (e q) := by
+              refine Finset.sum_congr rfl fun k _ ↦ ?_
+              rw [Finset.mul_sum, Finset.mul_sum]
+              refine Finset.sum_congr rfl fun l _ ↦ ?_
+              ring
+        _ = (∑ k : Fin n, T_mat (e p) k * ξ k) * ∑ l : Fin n, ξ l * T_mat⁻¹ l (e q) :=
+              (Finset.sum_mul ..).symm
+    have hM21 : ((T_mat * P * T_mat⁻¹).submatrix e e).toBlocks₂₁ = 0 := by
+      ext j i
+      simp only [Matrix.toBlocks₂₁, Matrix.of_apply, Matrix.zero_apply, hM_entry,
+        hcol_orth i, mul_zero]
+    have hM22_tr : M₂₂.trace = ξ ⬝ᵥ ξ := by
+      have htr_sum : M₂₂.trace = ∑ p : Fin n₁ ⊕ Fin (n - n₁),
+          (T_mat * P * T_mat⁻¹) (e p) (e p) := by
+        have hleft : (∑ i : Fin n₁,
+            (T_mat * P * T_mat⁻¹) (e (Sum.inl i)) (e (Sum.inl i))) = 0 :=
+          Finset.sum_eq_zero fun i _ ↦ by
+            simpa [Matrix.submatrix_apply] using
+              (hM_entry (Sum.inl i) (Sum.inl i)).trans (by rw [hcol_orth i, mul_zero])
+        simp only [Matrix.trace, Matrix.diag_apply, M₂₂, Matrix.toBlocks₂₂, Matrix.submatrix_apply]
+        rw [Fintype.sum_sum_type, hleft, zero_add]
+        rfl
+      rw [htr_sum, Fintype.sum_equiv e _ (fun k ↦ (T_mat * P * T_mat⁻¹) k k)
+        (fun p ↦ rfl)]
+      change (T_mat * P * T_mat⁻¹).trace = ξ ⬝ᵥ ξ
+      rw [Matrix.trace_mul_cycle, hTinvT, Matrix.one_mul]
+      simp only [Matrix.trace, Matrix.diag_apply, P, Matrix.vecMulVec_apply, dotProduct]
+    let c : ℝ := ((n - n₁ : ℕ) + 1 - A₂₂.trace) / (ξ ⬝ᵥ ξ)
+    let A : Matrix (Fin n) (Fin n) ℝ := Atrue + c • P
+    refine ⟨A, Btrue, ?_, ?_⟩
+    · rw [mem_sigmaD_iff]
+      have hPX : (c • P) * Xminus = 0 := by
+        ext i t
+        simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, P, Matrix.vecMulVec_apply,
+          Matrix.zero_apply]
+        have hdot : ξ ⬝ᵥ Xminus.col t = 0 := hξ_orth _ ⟨Pi.single t 1, by ext k; simp⟩
+        calc ∑ k : Fin n, c * (ξ i * ξ k) * Xminus k t
+            = (c * ξ i) * ∑ k : Fin n, ξ k * Xminus k t := by
+                rw [Finset.mul_sum]
+                refine Finset.sum_congr rfl fun k _ ↦ by ring
+          _ = (c * ξ i) * (ξ ⬝ᵥ Xminus.col t) := rfl
+          _ = 0 := by rw [hdot, mul_zero]
+      rw [Matrix.add_mul, hPX, add_zero]
+      exact (mem_sigmaD_iff.mp htrue.1)
+    · intro hstab
+      obtain ⟨K, hK⟩ := mem_sigmaStab_iff_exists_add.mp hstab
+      have hblk : ((T_mat * (A + Btrue * K) * T_mat⁻¹).submatrix e e).IsSchurStable := by
+        rw [isSchurStable_submatrix_equiv]
+        exact (Matrix.isSchurStable_conj hTdet).mpr hK
+      let Pblk := (T_mat * P * T_mat⁻¹).submatrix e e
+      have hP21 : ∀ (j : Fin (n - n₁)) (k : Fin n₁),
+          (T_mat * P * T_mat⁻¹) (e (Sum.inr j)) (e (Sum.inl k)) = 0 := fun j k ↦ by
+        have h := congrFun (congrFun hM21 j) k
+        simpa [Matrix.toBlocks₂₁] using h
+      have hTAP : (T_mat * A * T_mat⁻¹).submatrix e e =
+          Matrix.fromBlocks (A₁₁ + c • Pblk.toBlocks₁₁) (A₁₂ + c • Pblk.toBlocks₁₂)
+            0 (A₂₂ + c • M₂₂) := by
+        have hmul_eq : T_mat * A * T_mat⁻¹ =
+            T_mat * Atrue * T_mat⁻¹ + c • (T_mat * P * T_mat⁻¹) := by
+          simp only [A, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
+        rw [hmul_eq, submatrix_add_eq, submatrix_smul_eq, hTAT]
+        ext (i | j) (k | l)
+        · simp [Pblk, Matrix.toBlocks₁₁]
+        · simp [Pblk, Matrix.toBlocks₁₂]
+        · simp [hP21 j k]
+        · simp [M₂₂, Matrix.toBlocks₂₂]
+      rw [conj_add_mul_submatrix e hTAP hTB K (Matrix.fromCols_toCols _).symm,
+        Matrix.isSchurStable_fromBlocks_zero₂₁] at hblk
+      have htr_le : |(A₂₂ + c • M₂₂).trace| ≤ ((n - n₁ : ℕ) : ℝ) :=
+        abs_trace_le_of_isSchurStable' hblk.2
+      have htr_eq : (A₂₂ + c • M₂₂).trace = (n - n₁ : ℕ) + 1 := by
+        rw [Matrix.trace_add, Matrix.trace_smul, smul_eq_mul, hM22_tr]
+        have hne0 : ξ ⬝ᵥ ξ ≠ 0 := ne_of_gt hξdot
+        dsimp [c]
+        field_simp [hne0]
+        ring
+      rw [htr_eq] at htr_le
+      have hge0 : (0 : ℝ) ≤ ((n - n₁ : ℕ) : ℝ) := Nat.cast_nonneg _
+      linarith [le_abs_self ((n - n₁ : ℕ) + 1 : ℝ)]
+  have hdiffRank : (Xplus - Xminus).rank < n := by
+    let V : Submodule ℝ (Fin n → ℝ) := LinearMap.range Xminus.mulVecLin
+    let R : Submodule ℝ (Fin n → ℝ) := Matrix.reachableSubmodule Atrue Btrue
+    obtain ⟨W₀, hW₀⟩ := Submodule.exists_isCompl (R.comap V.subtype)
+    let W : Submodule ℝ (Fin n → ℝ) := W₀.map V.subtype
+    let L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ) := (Atrue - 1).mulVecLin
+    have hV_eq : R ⊔ W = V := by
+      have hreach' : R ≤ V.subtype.range := by simpa [V, R] using hreach
+      have hmap : (R.comap V.subtype).map V.subtype = R := Submodule.map_comap_eq_of_le hreach'
+      have htop : (⊤ : Submodule ℝ V).map V.subtype = V := Submodule.map_subtype_top V
+      rw [← hmap, ← Submodule.map_sup, hW₀.sup_eq_top, htop]
+    have hLR : Submodule.map L R ≤ R := by
+      rintro _ ⟨v, hv, rfl⟩
+      have hAv : Atrue *ᵥ v ∈ R :=
+        Matrix.map_mulVecLin_reachableSubmodule_le Atrue Btrue ⟨v, hv, rfl⟩
+      have hsub : L v = Atrue *ᵥ v - v := by
+        simp [L]
+      rw [hsub]
+      exact R.sub_mem hAv hv
+    have hB_le : LinearMap.range Btrue.mulVecLin ≤ R := by
+      simpa using Matrix.range_pow_mul_le_reachableSubmodule Atrue Btrue 0
+    have hrange_le : LinearMap.range (Xplus - Xminus).mulVecLin ≤ R ⊔ Submodule.map L W := by
+      rintro _ ⟨w, rfl⟩
+      have hXp : Xplus = Atrue * Xminus + Btrue * Uminus := mem_sigmaD_iff.mp htrue.1
+      have hdiff_eq : (Xplus - Xminus).mulVecLin w =
+          L (Xminus *ᵥ w) + Btrue *ᵥ (Uminus *ᵥ w) := by
+        change (Xplus - Xminus) *ᵥ w = _
+        rw [hXp, Matrix.sub_mulVec, Matrix.add_mulVec, ← Matrix.mulVec_mulVec,
+          ← Matrix.mulVec_mulVec]
+        simp only [L, Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
+        abel
+      rw [hdiff_eq]
+      have hLmem : L (Xminus *ᵥ w) ∈ Submodule.map L V := ⟨Xminus *ᵥ w, ⟨w, rfl⟩, rfl⟩
+      rw [← hV_eq, Submodule.map_sup] at hLmem
+      have hLmem' : L (Xminus *ᵥ w) ∈ R ⊔ Submodule.map L W :=
+        sup_le_sup_right hLR (Submodule.map L W) hLmem
+      exact Submodule.add_mem _ hLmem' (Submodule.mem_sup_left (hB_le ⟨Uminus *ᵥ w, rfl⟩))
+    have hfin_V : Module.finrank ℝ R + Module.finrank ℝ W = Module.finrank ℝ V := by
+      have hsum := Submodule.finrank_sup_add_finrank_inf_eq (R.comap V.subtype) W₀
+      rw [hW₀.sup_eq_top, hW₀.inf_eq_bot, finrank_bot, add_zero, finrank_top] at hsum
+      have hreach' : R ≤ V.subtype.range := by simpa [V, R] using hreach
+      have hR_eq : Module.finrank ℝ (R.comap V.subtype) = Module.finrank ℝ R := by
+        rw [← Submodule.finrank_map_subtype_eq V (R.comap V.subtype),
+          Submodule.map_comap_eq_of_le hreach']
+      have hW_eq : Module.finrank ℝ W = Module.finrank ℝ W₀ :=
+        Submodule.finrank_map_subtype_eq V W₀
+      rw [hR_eq, ← hW_eq] at hsum
+      exact hsum.symm
+    have hrank_le : (Xplus - Xminus).rank ≤ Xminus.rank := by
+      have h1 : (Xplus - Xminus).rank ≤ Module.finrank ℝ ↥(R ⊔ Submodule.map L W) :=
+        Submodule.finrank_mono hrange_le
+      have hsup := Submodule.finrank_sup_add_finrank_inf_eq R (Submodule.map L W)
+      have h3 : Module.finrank ℝ (Submodule.map L W) ≤ Module.finrank ℝ W :=
+        Submodule.finrank_map_le L W
+      have hV_rank : Module.finrank ℝ V = Xminus.rank := rfl
+      omega
+    exact lt_of_le_of_lt hrank_le hrank
+  exact ⟨hEmpty, hNotCont, hrank, hBeq, hNotStab, hdiffRank⟩
 
 end FullRankAndRankDeficient
 

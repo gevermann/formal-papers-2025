@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neeraj Kumar Tomar, Fahed Zulfeqarr, M. C.
-   Sharma, "SC*-Normal spaces and some functions", arXiv:2505.06562,
+   Sharma, "SC*-Normal spaces and some functions", arXiv:2505.06562v1,
    https://arxiv.org/abs/2505.06562. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2505_06562.GeneralizedClosedFunctions
 
 This module formalizes Section 5 ("Preservation theorems and other characterizations of
 $SC^*$-normal spaces") of Tomar, Zulfeqarr, and Sharma ("SC*-Normal spaces and some functions",
-arXiv:2505.06562), under standard Lean axioms:
+arXiv:2505.06562v1), under standard Lean axioms:
 
 1. **Seven-way characterization of $SC^*$-normality**: `IsSCStarOpen.isGSCStarOpen` and
    `isSCStarNormalSpace_seven_tfae`, establishing the equivalence of $SC^*$-normality,
@@ -87,7 +87,7 @@ arXiv:2505.06562), under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_06562
 

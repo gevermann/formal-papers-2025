@@ -13,19 +13,20 @@ module
 public import PaperLib.Optimization.Multiobjective.LocalCriticality
 public import PaperLib.Optimization.VariationalAnalysis.ClarkeCalculus
 public import PaperLib.Optimization.VariationalAnalysis.Coderivative
-public import PaperLib.Optimization.VariationalAnalysis.HorizonClarke
 public import PaperLib.Optimization.VariationalAnalysis.NormalCone
+public import PaperLib.Optimization.VariationalAnalysis.SecondOrderSubdifferential
 public import PaperLib.Optimization.VariationalAnalysis.SecondOrderTangent
-public import PaperLib.Optimization.VariationalAnalysis.SecondOrderTaylor
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Normed.Group.Bounded
 
 import PaperLib.MeasureTheory.Constructions.MeasurableSelection
 import PaperLib.Optimization.VariationalAnalysis.ClarkeInverse
 import PaperLib.Optimization.VariationalAnalysis.ClarkeJacobian
+import PaperLib.Optimization.VariationalAnalysis.HorizonClarke
 import PaperLib.Optimization.VariationalAnalysis.LimitingCoincidence
+import PaperLib.Optimization.VariationalAnalysis.SecondOrderTaylor
 import PaperLib.Optimization.VariationalAnalysis.TangentConeCalculus
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Normed.Group.Bounded
 
 /-!
 # Preliminaries for $C^{1,1}$ Vector Optimization Problems (`arXiv:2503.00927`)
@@ -59,12 +60,12 @@ directly onto canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 ## Source correspondence
 
-- Section 2 (`main.tex`, lines 128–268): Definitions 2.1–2.5,
-  Proposition 2.6, Definition 2.7, Proposition 2.8 (`\ref{property}`), Theorem 2.9
-  (`\ref{Taylor_formula}`), and eq. `(2.1)` (`\eqref{equa-new-1}`).
+- Section 2 (`main.tex:128-268`): Definitions 2.1–2.5, Proposition 2.6, Definition 2.7,
+  Proposition 2.8 (`main.tex:254-262`), Theorem 2.9 (`main.tex:265-268`), and Eq. (2.1)
+  (`main.tex:203-205`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology InnerProductSpace Pointwise
@@ -76,12 +77,15 @@ namespace Papers.arxiv_2503_00927
 section VectorOrders
 
 /-- Componentwise weak inequality `a ≦ b` on `ι → ℝ`: `a l ≤ b l` for all `l`. -/
+@[expose, nolint defsWithUnderscore]
 def VecLE {ι : Type*} (a b : ι → ℝ) : Prop := ∀ l, a l ≤ b l
 
 /-- Componentwise Pareto dominance `a ≤ b` on `ι → ℝ`: `a ≦ b` and `a ≠ b`. -/
+@[expose, nolint defsWithUnderscore]
 def VecLtNe {ι : Type*} (a b : ι → ℝ) : Prop := VecLE a b ∧ a ≠ b
 
 /-- Componentwise strict inequality `a < b` on `ι → ℝ`: `a l < b l` for all `l`. -/
+@[expose, nolint defsWithUnderscore]
 def VecStrictLt {ι : Type*} (a b : ι → ℝ) : Prop := Multiobjective.StronglyDominates a b
 
 lemma vecLE_iff {ι : Type*} {a b : ι → ℝ} : VecLE a b ↔ a ≤ b := Iff.rfl
@@ -101,6 +105,7 @@ section SetValuedAndTangents
 
 /-- Painlevé–Kuratowski sequential outer limit `Limsup_{x → xBar} F x` in finite-dimensional
 Euclidean space. -/
+@[expose, nolint defsWithUnderscore]
 def pkLimsup {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (F : X → Set Y) (xBar : X) : Set Y :=
   {y | ∃ (xSeq : ℕ → X) (ySeq : ℕ → Y),
@@ -114,10 +119,12 @@ lemma mem_pkLimsup_iff {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
   Iff.rfl
 
 /-- Domain `dom F` re-exported from `SetValuedMap.dom`. -/
+@[nolint defsWithUnderscore]
 abbrev mapDom {X Y : Type*} (F : X → Set Y) : Set X :=
   SetValuedMap.dom F
 
 /-- Graph `gph F` re-exported from `SetValuedMap.graph`. -/
+@[nolint defsWithUnderscore]
 abbrev mapGph {X Y : Type*} (F : X → Set Y) : Set (X × Y) :=
   SetValuedMap.graph F
 
@@ -243,12 +250,14 @@ theorem frechetNormalCone_eq_limitingNormalCone_of_convex {n : ℕ}
   exact ⟨h1, h2⟩
 
 /-- Hypograph of an extended-real-valued function `φ : E → EReal`. -/
+@[nolint defsWithUnderscore]
 def hypograph {E : Type*} (φ : E → EReal) : Set (E × ℝ) :=
   {p | (p.2 : EReal) ≤ φ p.1}
 
 /-- Upper (super-)subdifferential `∂⁺ φ(xBar)` of a real-valued function `φ : H → ℝ` defined via
 `-(∂(-φ)(xBar))` in finite-dimensional Euclidean space (matching `(-x*, 1) ∈ N((xBar, φ xBar),
 hypo φ)`). -/
+@[expose, nolint defsWithUnderscore]
 def innerUpperSubdiff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (φ : H → ℝ) (xBar : H) : Set H :=
   -VariationalAnalysis.innerLimitingSubdiff (fun x ↦ ((-φ x : ℝ) : EReal)) xBar
@@ -319,6 +328,7 @@ theorem mem_innerUpperSubdiff_iff_neg_mem_limitingNormalCone_hypograph {H : Type
   exact hnorm_iff
 
 /-- Symmetric subdifferential `∂_S φ(xBar) = ∂φ(xBar) ∪ ∂⁺φ(xBar)` (Definition 2.3). -/
+@[expose, nolint defsWithUnderscore]
 def innerSymmSubdiff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (φ : H → ℝ) (xBar : H) : Set H :=
   VariationalAnalysis.innerLimitingSubdiff (fun x ↦ (φ x : EReal)) xBar ∪ innerUpperSubdiff φ xBar
@@ -332,6 +342,7 @@ lemma mem_innerSymmSubdiff_iff {H : Type*} [NormedAddCommGroup H] [InnerProductS
 
 /-- Hilbert-space Clarke subdifferential `cl(conv ∂φ(xBar))` for locally Lipschitz functions
 `φ : H → ℝ`, coinciding with `VariationalAnalysis.clarkeGradSubdiff φ xBar`. -/
+@[nolint defsWithUnderscore]
 def innerClarkeSubdiff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (φ : H → ℝ) (xBar : H) : Set H :=
   closure (convexHull ℝ (VariationalAnalysis.innerLimitingSubdiff (fun x ↦ (φ x : EReal)) xBar))
@@ -358,7 +369,7 @@ theorem innerClarkeSubdiff_eq_clarkeGradSubdiff {H : Type*} [NormedAddCommGroup 
     exact hwith.isCompact_clarkeGradSubdiff
   rw [innerClarkeSubdiff, ← hconv, hcl_compact.isClosed.closure_eq]
 
-/-- Eq. `(2.1)` `\eqref{equa-new-1}` chain for locally Lipschitz `φ : H → ℝ`:
+/-- Eq. (2.1) (`main.tex:203-205`) chain for locally Lipschitz `φ : H → ℝ`:
 `∂φ(xBar) ⊆ ∂_S φ(xBar) ⊆ ∂_C φ(xBar)`. -/
 theorem limitingSubdiff_subset_symmSubdiff_subset_clarkeSubdiff {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
@@ -386,6 +397,7 @@ section SecondOrderC11
 /-- A function `φ : H → ℝ` is of class `C^{1,1}` (`IsC11 φ`) when it is `C¹` everywhere and its
 gradient `gradient φ` is locally Lipschitz everywhere (equivalently Fréchet differentiable with
 locally Lipschitz gradient). -/
+@[expose, nolint defsWithUnderscore]
 def IsC11 {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     (φ : H → ℝ) : Prop :=
   ContDiff ℝ 1 φ ∧ LocallyLipschitz (gradient φ)
@@ -424,11 +436,13 @@ theorem secondOrderSubdiff_eq_coderivative_and_subdiff_inner {H : Type*}
 
 /-- Definition 2.7: Second-order symmetric subdifferential `∂_S² φ(xBar)(u) := ∂_S ⟨u, ∇φ⟩(xBar)`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def secondOrderSymmSubdiff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [CompleteSpace H] (φ : H → ℝ) (xBar u : H) : Set H :=
   innerSymmSubdiff (fun z ↦ ⟪u, gradient φ z⟫_ℝ) xBar
 
 /-- Clarke second-order subdifferential `∂_C² φ(xBar)(u) := cl(conv ∂²φ(xBar)(u))` in `H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def secondOrderClarkeSubdiff {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] (φ : H → ℝ) (xBar u : H) : Set H :=
   innerClarkeSubdiff (fun z ↦ ⟪u, gradient φ z⟫_ℝ) xBar
@@ -452,7 +466,7 @@ theorem secondOrderSubdiff_subset_symm_subset_clarke {H : Type*} [NormedAddCommG
   rw [secondOrderClarkeSubdiff, innerClarkeSubdiff_eq_clarkeGradSubdiff hLip]
   exact hchain.2
 
-/-- Proposition 2.8 (`\ref{property}`): structural properties `(i)`–`(iii)` of `∂²φ` for
+/-- Proposition 2.8 (`main.tex:254-262`): structural properties `(i)`–`(iii)` of `∂²φ` for
 `φ ∈ C^{1,1}`. -/
 theorem secondOrderSubdiff_properties {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     [FiniteDimensional ℝ H] {φ : H → ℝ} (hφ : IsC11 φ) (xBar : H) :
@@ -485,7 +499,7 @@ theorem secondOrderSubdiff_properties {H : Type*} [NormedAddCommGroup H] [InnerP
       fun xSeq vSeq v hx hv hmem ↦ VariationalAnalysis.mem_innerSecondOrderSubdiff_coe_of_tendsto
         hφ.1.contDiffAt hmem hx tendsto_const_nhds hv⟩⟩
 
-/-- Theorem 2.9 (`\ref{Taylor_formula}`): Feng–Li second-order Taylor inequality for `φ ∈ C^{1,1}`
+/-- Theorem 2.9 (`main.tex:265-268`): Feng–Li second-order Taylor inequality for `φ ∈ C^{1,1}`
 (note `PaperLib` establishes the stronger single-point form `ξ = ξ'`, which directly yields the
 paper's `(z, ξ), (z', ξ')` form). -/
 theorem secondOrderTaylor_inequality {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]

@@ -48,7 +48,7 @@ declarations in this module are proved under standard Lean axioms.
 
 Informal source: `main.tex` (`arXiv:2510.24593v1`):
 
-- Section 4 (`\label{sec:triangles}`, lines 389–429): `NormalizedTriangles`, `triangleEmbed`,
+- Section 4 (`main.tex:389-429`): `NormalizedTriangles`, `triangleEmbed`,
   `triangleConformalFactor`, `sobolevForm_triangleEmbedAmbient`,
   `pullback_sobolevMetric_triangleEmbed`, `triangleConformalFactor_zero`,
   `triangleConformalFactor_one`, `triangleConformalFactor_two`,
@@ -97,6 +97,7 @@ private theorem forall_fin3 {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2
   ext; simp [val_cyclicPrev]
 
 /-- First pinned vertex $v_0 = (1, 0) \in \mathbb{R}^2$ of a normalized planar triangle. -/
+@[nolint defsWithUnderscore]
 def triangleVertexZero : EuclideanSpace ℝ (Fin 2) :=
   EuclideanSpace.single 0 1
 
@@ -113,6 +114,7 @@ theorem triangleVertexZero_def :
   simp [triangleVertexZero_def]
 
 /-- Third pinned vertex $v_2 = (-1, 0) \in \mathbb{R}^2$ of a normalized planar triangle. -/
+@[nolint defsWithUnderscore]
 def triangleVertexTwo : EuclideanSpace ℝ (Fin 2) :=
   -EuclideanSpace.single 0 1
 
@@ -149,6 +151,7 @@ theorem triangleVertexZero_ne_vertexTwo : triangleVertexZero ≠ triangleVertexT
 
 /-- Open subset $\mathbb{R}^2 \setminus \{(1, 0), (-1, 0)\}$ parametrizing planar triangles modulo
 translation, rotation, and scaling. -/
+@[nolint defsWithUnderscore]
 def normalizedTrianglesOpens : Opens (EuclideanSpace ℝ (Fin 2)) where
   carrier := {w : EuclideanSpace ℝ (Fin 2) | w ≠ triangleVertexZero ∧ w ≠ triangleVertexTwo}
   is_open' :=
@@ -164,10 +167,12 @@ def normalizedTrianglesOpens : Opens (EuclideanSpace ℝ (Fin 2)) where
 
 /-- Manifold $\overline{\mathbb{R}}_*^{2 \times 3} = \mathbb{R}^2 \setminus \{(1, 0), (-1, 0)\}$ of
 normalized planar triangles with free middle vertex $w$. -/
+@[nolint defsWithUnderscore]
 def NormalizedTriangles : Type := normalizedTrianglesOpens
 
 namespace NormalizedTriangles
 
+@[nolint defsWithUnderscore]
 instance instTopologicalSpace : TopologicalSpace NormalizedTriangles :=
   inferInstanceAs (TopologicalSpace normalizedTrianglesOpens)
 
@@ -177,6 +182,7 @@ instance instT3Space : T3Space NormalizedTriangles :=
 instance instSecondCountableTopology : SecondCountableTopology NormalizedTriangles :=
   inferInstanceAs (SecondCountableTopology normalizedTrianglesOpens)
 
+@[nolint defsWithUnderscore]
 instance instChartedSpace : ChartedSpace (EuclideanSpace ℝ (Fin 2)) NormalizedTriangles :=
   inferInstanceAs (ChartedSpace (EuclideanSpace ℝ (Fin 2)) normalizedTrianglesOpens)
 
@@ -185,13 +191,15 @@ instance instIsManifold {k : ℕ∞ω} :
   inferInstanceAs (IsManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) k normalizedTrianglesOpens)
 
 /-- Underlying vector in $\mathbb{R}^2$ representing the free vertex of a normalized triangle. -/
-@[coe] def coe (w : NormalizedTriangles) : EuclideanSpace ℝ (Fin 2) :=
+@[coe, nolint defsWithUnderscore] def coe (w : NormalizedTriangles) : EuclideanSpace ℝ (Fin 2) :=
   (show normalizedTrianglesOpens from w).1
 
+@[nolint defsWithUnderscore]
 instance instCoeOut : CoeOut NormalizedTriangles (EuclideanSpace ℝ (Fin 2)) := ⟨coe⟩
 
 /-- Construct a point of `NormalizedTriangles` from a point of $\mathbb{R}^2$ distinct from
 $(1, 0)$ and $(-1, 0)$. -/
+@[nolint defsWithUnderscore]
 def mk (w : EuclideanSpace ℝ (Fin 2)) (hw₀ : w ≠ triangleVertexZero)
     (hw₂ : w ≠ triangleVertexTwo) : NormalizedTriangles :=
   (⟨w, hw₀, hw₂⟩ : normalizedTrianglesOpens)
@@ -239,6 +247,7 @@ theorem contMDiff_coe {k : ℕ∞ω} :
   TauCeti.ContMDiff.subtypeVal_comp_iff normalizedTrianglesOpens (f : M → normalizedTrianglesOpens)
 
 /-- Canonical right-isosceles witness $(0, 1) \in \overline{\mathbb{R}}_*^{2 \times 3}$. -/
+@[nolint defsWithUnderscore]
 def basePoint : NormalizedTriangles :=
   mk (EuclideanSpace.single 1 1)
     (fun h ↦ by have := congrArg (fun u : EuclideanSpace ℝ (Fin 2) ↦ u 1) h; simp at this)
@@ -250,6 +259,7 @@ end NormalizedTriangles
 
 /-- Ambient vertex configuration $((1, 0), w, (-1, 0)) \in \mathbb{R}^{2 \times 3}$ associated with
 $w \in \mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 def triangleEmbedAmbient (w : EuclideanSpace ℝ (Fin 2)) : CurveAmbient 2 3 :=
   WithLp.toLp 2 ![triangleVertexZero, w, triangleVertexTwo]
 
@@ -316,6 +326,7 @@ theorem triangleEmbedAmbient_vertex_ne_next (w : NormalizedTriangles) (i : Fin 3
 
 /-- Smooth embedding of normalized triangles into `DiscreteRegularCurves 2 3` sending $w$ to
 $((1, 0), w, (-1, 0))$. -/
+@[nolint defsWithUnderscore]
 def triangleEmbed (w : NormalizedTriangles) : DiscreteRegularCurves 2 3 :=
   DiscreteRegularCurves.mk (triangleEmbedAmbient w) (triangleEmbedAmbient_vertex_ne_next w)
 
@@ -339,6 +350,7 @@ theorem edgeLength_triangleEmbed_one_pos (w : NormalizedTriangles) :
 /-- Tangent lift $h \mapsto (0, h, 0) \in \mathbb{R}^{2 \times 3}$ identifying
 $T_w \overline{\mathbb{R}}_*^{2 \times 3} = \mathbb{R}^2$ with horizontal variations of the free
 middle vertex. -/
+@[nolint defsWithUnderscore]
 def triangleTangentLift (h : EuclideanSpace ℝ (Fin 2)) : CurveAmbient 2 3 :=
   WithLp.toLp 2 ![0, h, 0]
 
@@ -359,6 +371,7 @@ theorem triangleTangentLift_injective : Function.Injective triangleTangentLift :
   simpa using congrArg (fun v : CurveAmbient 2 3 ↦ v 1) heq
 
 /-- Continuous linear map packaging `triangleTangentLift`. -/
+@[nolint defsWithUnderscore]
 def triangleTangentLiftCLM : EuclideanSpace ℝ (Fin 2) →L[ℝ] CurveAmbient 2 3 :=
   LinearMap.toContinuousLinearMap
     { toFun := triangleTangentLift
@@ -433,6 +446,7 @@ theorem mfderiv_triangleEmbed_injective (w : NormalizedTriangles) :
 
 /-- Scalar coefficient $c_{m, i}(w)$ such that
 $(\mathrm{D}_s^m (0, h, 0))_i = c_{m, i}(w) \cdot h$ along $v = ((1, 0), w, (-1, 0))$. -/
+@[nolint defsWithUnderscore]
 def triangleDerivCoeff : ℕ → EuclideanSpace ℝ (Fin 2) → Fin 3 → ℝ
   | 0, _, i => if i = 1 then 1 else 0
   | m + 1, w, i =>
@@ -488,6 +502,7 @@ theorem triangleDerivCoeff_succ_of_even {m : ℕ} (hm : Even (m + 1))
 
 /-- Conformal factor $f_m(w)$ of the restriction of the $m$-th order discrete Sobolev metric $g^m$
 to normalized planar triangles. -/
+@[nolint defsWithUnderscore]
 def triangleConformalFactor (m : ℕ) (w : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   let v := triangleEmbedAmbient w
   (edgeLength v 0 + edgeLength v 1) / (2 * curveLength v ^ 3) +
@@ -565,6 +580,7 @@ theorem contMDiff_triangleConformalFactor {k : ℕ∞ω} (m : ℕ) :
 
 /-- Standard Euclidean Riemannian metric restricted to the open submanifold
 `NormalizedTriangles`. -/
+@[nolint defsWithUnderscore]
 def normalizedTrianglesEuclideanMetric :
     ContMDiffRiemannianMetric 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) ∞ (EuclideanSpace ℝ (Fin 2))
       (fun w : NormalizedTriangles ↦ TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) w) :=
@@ -851,6 +867,7 @@ private theorem triangleConformalFactor_eq_of_swap_edges {w w' : EuclideanSpace 
     congr 1; abel
 
 /-- Reflection $(w_0, w_1) \mapsto (-w_0, w_1)$ across the vertical axis in $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 def triangleReflectX (w : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![-w 0, w 1]
 
@@ -920,6 +937,7 @@ theorem tendsto_curveLength_at_vertexZero :
 
 /-- Exact asymptotic constant $C_m > 0$ in $f_m(w) = (C_m + o(1)) / r^m$ as $r = |e_0(v)| \to 0^+$:
 $C_0 = 1 / 32$ and $C_m = 2^{5m - 7}$ for all $m \ge 1$ ($C_1 = 1 / 4$, $C_2 = 8$). -/
+@[nolint defsWithUnderscore]
 def triangleSingularityConst (m : ℕ) : ℝ :=
   if m = 0 then 1 / 32 else (2 : ℝ) ^ ((5 : ℤ) * (m : ℤ) - 7)
 

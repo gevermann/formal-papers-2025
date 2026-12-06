@@ -29,49 +29,49 @@ in `L^p(0, 1)` for `0 < p < 1`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».cesaroOp`, `Papers.«arxiv-2506.14333».cesaroMap`,
-  `Papers.«arxiv-2506.14333».cesaroDensity`: the continuous Cesàro integral operator
+* `Papers.arxiv_2506_14333.cesaroOp`, `Papers.arxiv_2506_14333.cesaroMap`,
+  `Papers.arxiv_2506_14333.cesaroDensity`: the continuous Cesàro integral operator
   `f ↦ (x ↦ ∫ u in Set.Ioo (0 : ℝ) 1, f (u * x))`, its mapping family on `(0, 1)`, and its
   weak-agreement density factor.
-* `Papers.«arxiv-2506.14333».cesaroOp_eq_hausdorffOneVarOp` and
-  `Papers.«arxiv-2506.14333».agreesWeaklyWith_cesaroMap`: identification of `cesaroOp` as a
+* `Papers.arxiv_2506_14333.cesaroOp_eq_hausdorffOneVarOp` and
+  `Papers.arxiv_2506_14333.agreesWeaklyWith_cesaroMap`: identification of `cesaroOp` as a
   one-variable Hausdorff-type operator whose mapping family agrees weakly with Lebesgue measure
   restricted to `(0, 1)`.
-* `Papers.«arxiv-2506.14333».hausdorffOneVarNorm_cesaro_top`,
-  `Papers.«arxiv-2506.14333».hausdorffOneVarNorm_cesaro_of_ne_top`,
-  `Papers.«arxiv-2506.14333».hausdorffOneVarNorm_cesaro_lt_top`,
-  `Papers.«arxiv-2506.14333».cesaroOpCLM`,
-  `Papers.«arxiv-2506.14333».coeFn_cesaroOpCLM_of_ae_eq`,
-  `Papers.«arxiv-2506.14333».coeFn_cesaroOpCLM`,
-  `Papers.«arxiv-2506.14333».norm_cesaroOpCLM_le`,
-  `Papers.«arxiv-2506.14333».norm_cesaroOpCLM_le_of_ne_top`,
-  `Papers.«arxiv-2506.14333».norm_cesaroOpCLM_top_le`, and
-  `Papers.«arxiv-2506.14333».cesaroOpCLM_ne_zero`: `L^p(0, 1)` boundedness of `cesaroOp` for
+* `Papers.arxiv_2506_14333.hausdorffOneVarNorm_cesaro_top`,
+  `Papers.arxiv_2506_14333.hausdorffOneVarNorm_cesaro_of_ne_top`,
+  `Papers.arxiv_2506_14333.hausdorffOneVarNorm_cesaro_lt_top`,
+  `Papers.arxiv_2506_14333.cesaroOpCLM`,
+  `Papers.arxiv_2506_14333.coeFn_cesaroOpCLM_of_ae_eq`,
+  `Papers.arxiv_2506_14333.coeFn_cesaroOpCLM`,
+  `Papers.arxiv_2506_14333.norm_cesaroOpCLM_le`,
+  `Papers.arxiv_2506_14333.norm_cesaroOpCLM_le_of_ne_top`,
+  `Papers.arxiv_2506_14333.norm_cesaroOpCLM_top_le`, and
+  `Papers.arxiv_2506_14333.cesaroOpCLM_ne_zero`: `L^p(0, 1)` boundedness of `cesaroOp` for
   `1 < p ≤ ∞`, explicit Hardy-type norm bounds `p / (p - 1)` (and `1` at `∞`), and nontriviality.
-* `Papers.«arxiv-2506.14333».cesaroTestPower`, `Papers.«arxiv-2506.14333».memLp_cesaroTestPower`,
-  `Papers.«arxiv-2506.14333».not_integrableOn_cesaroTestPower`,
-  `Papers.«arxiv-2506.14333».cesaroOp_cesaroTestPower_lintegral_eq_top`,
-  `Papers.«arxiv-2506.14333».cesaro_unbounded_of_zero_lt_lt_one`,
-  `Papers.«arxiv-2506.14333».cesaroTestCutoff`, and
-  `Papers.«arxiv-2506.14333».cesaroOp_unbounded_l1_lp_of_zero_lt_lt_one`: counterexample family
+* `Papers.arxiv_2506_14333.cesaroTestPower`, `Papers.arxiv_2506_14333.memLp_cesaroTestPower`,
+  `Papers.arxiv_2506_14333.not_integrableOn_cesaroTestPower`,
+  `Papers.arxiv_2506_14333.cesaroOp_cesaroTestPower_lintegral_eq_top`,
+  `Papers.arxiv_2506_14333.cesaro_unbounded_of_zero_lt_lt_one`,
+  `Papers.arxiv_2506_14333.cesaroTestCutoff`, and
+  `Papers.arxiv_2506_14333.cesaroOp_unbounded_l1_lp_of_zero_lt_lt_one`: counterexample family
   `x ↦ x ^ (-α)` (`1 < α < 1 / p`) showing `f_α ∈ L^p(0, 1) \ L¹(0, 1)` with pointwise divergence
   and its `L^1 ∩ L^p` truncation `g_n x = min (x ^ (-α)) n` showing `‖cesaroOp g_n‖_p → ∞` while
   `1 ≤ ‖g_n‖_p ≤ ‖f_α‖_p < ∞`.
 
 ## Source correspondence
 
-* Section 2 (Example 2.9 on `0 < p < 1`, `Bdd_Lq_Lp_arXiv.tex` lines 329–336): `cesaroOp`,
+* Section 2, Example 2.9 (Example 9 on `0 < p < 1`, `Bdd_Lq_Lp_arXiv.tex:329-336`): `cesaroOp`,
   `cesaroTestPower`, `memLp_cesaroTestPower`, `not_integrableOn_cesaroTestPower`,
   `cesaroOp_cesaroTestPower_lintegral_eq_top`, `cesaro_unbounded_of_zero_lt_lt_one`,
   `cesaroTestCutoff`, and `cesaroOp_unbounded_l1_lp_of_zero_lt_lt_one`.
-* Section 2 (Corollary 2.6, `\label{cr:Lp2}`, applied to `cesaroOp` for `1 < p ≤ ∞`):
-  `cesaroOp_eq_hausdorffOneVarOp`, `agreesWeaklyWith_cesaroMap`,
+* Section 2, Corollary 2.6 (Corollary 6, `Bdd_Lq_Lp_arXiv.tex:262-264`, applied to `cesaroOp` for
+  `1 < p ≤ ∞`): `cesaroOp_eq_hausdorffOneVarOp`, `agreesWeaklyWith_cesaroMap`,
   `hausdorffOneVarNorm_cesaro_top`, `hausdorffOneVarNorm_cesaro_of_ne_top`,
   `hausdorffOneVarNorm_cesaro_lt_top`, `cesaroOpCLM`, `coeFn_cesaroOpCLM`,
   `norm_cesaroOpCLM_le`, `norm_cesaroOpCLM_le_of_ne_top`, and `norm_cesaroOpCLM_top_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_14333
 
@@ -82,34 +82,36 @@ section CesaroOperator
 
 /-- The continuous Cesàro integral operator on `(0, 1)`, acting on `f : ℝ → ℂ` by
 `x ↦ ∫ u in Set.Ioo (0 : ℝ) 1, f (u * x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cesaroOp (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   ∫ u in Set.Ioo (0 : ℝ) 1, f (u * x)
 
 /-- Function-level defining equation for `cesaroOp`. -/
 theorem cesaroOp_def (f : ℝ → ℂ) :
-    cesaroOp f = fun x ↦ ∫ u in Set.Ioo (0 : ℝ) 1, f (u * x) :=
+    cesaroOp f = fun x ↦ ∫ u in Set.Ioo (0 : ℝ) 1, f (u * x) := by
   rfl
 
 /-- Pointwise evaluation of `cesaroOp` as a Bochner integral over `(0, 1)`. -/
 @[simp]
 theorem cesaroOp_apply (f : ℝ → ℂ) (x : ℝ) :
-    cesaroOp f x = ∫ u in Set.Ioo (0 : ℝ) 1, f (u * x) :=
+    cesaroOp f x = ∫ u in Set.Ioo (0 : ℝ) 1, f (u * x) := by
   rfl
 
 /-- Mapping family on `ℝ` acting as dilation `x ↦ u * x` for `u ∈ (0, 1)` and as the identity map
 outside `(0, 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cesaroMap (u x : ℝ) : ℝ :=
   if u ∈ Set.Ioo (0 : ℝ) 1 then u * x else x
 
 /-- Function-level defining equation for `cesaroMap`. -/
 theorem cesaroMap_def :
-    cesaroMap = fun u x ↦ if u ∈ Set.Ioo (0 : ℝ) 1 then u * x else x :=
+    cesaroMap = fun u x ↦ if u ∈ Set.Ioo (0 : ℝ) 1 then u * x else x := by
   rfl
 
 /-- Pointwise evaluation of `cesaroMap`. -/
 @[simp, grind =]
 theorem cesaroMap_apply (u x : ℝ) :
-    cesaroMap u x = if u ∈ Set.Ioo (0 : ℝ) 1 then u * x else x :=
+    cesaroMap u x = if u ∈ Set.Ioo (0 : ℝ) 1 then u * x else x := by
   rfl
 
 /-- Evaluation of `cesaroMap` for `u ∈ (0, 1)`. -/
@@ -124,18 +126,19 @@ theorem cesaroMap_of_notMem {u : ℝ} (hu : u ∉ Set.Ioo (0 : ℝ) 1) (x : ℝ)
 
 /-- Weak-agreement density function for `cesaroMap`, equal to `u` on `(0, 1)` and `1`
 outside `(0, 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cesaroDensity (u : ℝ) : ℝ :=
   if u ∈ Set.Ioo (0 : ℝ) 1 then u else 1
 
 /-- Function-level defining equation for `cesaroDensity`. -/
 theorem cesaroDensity_def :
-    cesaroDensity = fun u ↦ if u ∈ Set.Ioo (0 : ℝ) 1 then u else 1 :=
+    cesaroDensity = fun u ↦ if u ∈ Set.Ioo (0 : ℝ) 1 then u else 1 := by
   rfl
 
 /-- Pointwise evaluation of `cesaroDensity`. -/
 @[simp, grind =]
 theorem cesaroDensity_apply (u : ℝ) :
-    cesaroDensity u = if u ∈ Set.Ioo (0 : ℝ) 1 then u else 1 :=
+    cesaroDensity u = if u ∈ Set.Ioo (0 : ℝ) 1 then u else 1 := by
   rfl
 
 /-- Evaluation of `cesaroDensity` for `u ∈ (0, 1)`. -/
@@ -262,6 +265,7 @@ theorem hausdorffOneVarNorm_cesaro_lt_top {p : ℝ≥0∞} (hp : 1 < p) :
 
 /-- The continuous Cesàro operator on `L^p(0, 1)` for `1 < p ≤ ∞`, constructed as a bounded
 `ℂ`-linear operator via the one-variable Hausdorff boundedness result. -/
+@[nolint defsWithUnderscore]
 noncomputable def cesaroOpCLM {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 1 < p) :
     Lp ℂ p (volume.restrict (Set.Ioo (0 : ℝ) 1)) →L[ℂ]
       Lp ℂ p (volume.restrict (Set.Ioo (0 : ℝ) 1)) :=
@@ -351,18 +355,19 @@ section Counterexample
 
 /-- Power function `x ↦ (x ^ (-α) : ℝ)` viewed in `ℂ`, serving as a test function on `(0, 1)`
 for `0 < p < 1` and `1 < α < 1 / p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cesaroTestPower (α x : ℝ) : ℂ :=
   ((x ^ (-α) : ℝ) : ℂ)
 
 /-- Function-level defining equation for `cesaroTestPower`. -/
 theorem cesaroTestPower_def (α : ℝ) :
-    cesaroTestPower α = fun x ↦ ((x ^ (-α) : ℝ) : ℂ) :=
+    cesaroTestPower α = fun x ↦ ((x ^ (-α) : ℝ) : ℂ) := by
   rfl
 
 /-- Pointwise evaluation of `cesaroTestPower`. -/
 @[simp, grind =]
 theorem cesaroTestPower_apply (α x : ℝ) :
-    cesaroTestPower α x = ((x ^ (-α) : ℝ) : ℂ) :=
+    cesaroTestPower α x = ((x ^ (-α) : ℝ) : ℂ) := by
   rfl
 
 /-- For `0 < p` and `α < 1 / p`, the test power `cesaroTestPower α` belongs to `L^p(0, 1)`. -/
@@ -452,18 +457,19 @@ theorem cesaro_unbounded_of_zero_lt_lt_one {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
 
 /-- Truncated power function `x ↦ min (x ^ (-α)) n` viewed in `ℂ`, forming a uniformly
 `L^p`-bounded sequence in `L^1(0, 1) ∩ L^p(0, 1)` for `0 < p < 1` and `1 < α < 1 / p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cesaroTestCutoff (α : ℝ) (n : ℕ) (x : ℝ) : ℂ :=
   ((min (x ^ (-α)) (n : ℝ) : ℝ) : ℂ)
 
 /-- Function-level defining equation for `cesaroTestCutoff`. -/
 theorem cesaroTestCutoff_def (α : ℝ) (n : ℕ) :
-    cesaroTestCutoff α n = fun x ↦ ((min (x ^ (-α)) (n : ℝ) : ℝ) : ℂ) :=
+    cesaroTestCutoff α n = fun x ↦ ((min (x ^ (-α)) (n : ℝ) : ℝ) : ℂ) := by
   rfl
 
 /-- Pointwise evaluation of `cesaroTestCutoff`. -/
 @[simp, grind =]
 theorem cesaroTestCutoff_apply (α : ℝ) (n : ℕ) (x : ℝ) :
-    cesaroTestCutoff α n x = ((min (x ^ (-α)) (n : ℝ) : ℝ) : ℂ) :=
+    cesaroTestCutoff α n x = ((min (x ^ (-α)) (n : ℝ) : ℝ) : ℂ) := by
   rfl
 
 private lemma measurable_cesaroTestCutoff (α : ℝ) (n : ℕ) : Measurable (cesaroTestCutoff α n) :=

@@ -63,14 +63,14 @@ Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 `PowerSeriesFactorizations-Revision-2.tex`, Section 3 (lines
 153–246):
 - Example 3.1 (lines 156–161): `partitionSeries_eq_qProdSeries`, `card_partition_from_prop1`.
-- Example 3.2 (lines 163–178), `\eqref{restptn}`:
+- Example 3.2 (lines 163–178), Eq. (3.2):
   `weightedPartitionSeries_indicator_eq_qProdSeries`,
   `weightedPartitionCountOn_const_one_eq_card_filter`, `restricted_partition_from_prop1`.
-- Example 3.3 (lines 180–197), `\eqref{OPgf}`: `overpartitionExponent`,
+- Example 3.3 (lines 180–197), Eq. (3.3): `overpartitionExponent`,
   `overpartitionSeries_eq_qProdSeries`, `overpartitionCount_from_prop1`.
-- Example 3.4 (lines 199–210), `\eqref{kColorGF}`: `kColorPartitionSeries_eq_qProdSeries`,
+- Example 3.4 (lines 199–210), Eq. (3.5): `kColorPartitionSeries_eq_qProdSeries`,
   `kColorPartition_from_prop1`.
-- Example 3.5 (lines 212–223), `\eqref{PLGF}`: `planePartitionSeries_eq_qProdSeries`,
+- Example 3.5 (lines 212–223), Eq. (3.7): `planePartitionSeries_eq_qProdSeries`,
   `planePartition_from_prop1`.
 - Example 3.6 (lines 225–246): `brokenDiamond_from_prop1_piecewise`,
   `brokenDiamond_from_prop1_repaired`, `brokenDiamond_from_prop1_uncancelled`,
@@ -84,7 +84,7 @@ Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 
 1. In Example 3.2 (line 170 of `PowerSeriesFactorizations-Revision-2.tex`, `arXiv:2501.18744v2`),
    the prose writes `$(0)_m = 1$ when $m$ is a positive integer`, whereas $(0)_m = 0$ for all
-   $m \ge 1$ (`ascPochhammer_eval_zero_div_factorial`), which is required for `\eqref{restptn}`.
+   $m \ge 1$ (`ascPochhammer_eval_zero_div_factorial`), which is required for Eq. (3.2).
 2. In Example 3.6 (lines 239–243 of `PowerSeriesFactorizations-Revision-2.tex`,
    `arXiv:2501.18744v2`), the displayed infinite product omits the factor $(1 + m_{2j+1})$. At
    $k = 1, n = 1$ the printed formula converges to $3 / 2$ instead of $r_1(1) = 3$

@@ -38,17 +38,17 @@ inequalities of Zaihui Gan, Renjin Jiang, and Fanghua Lin (`arXiv:2507.20330v1`)
      `J_1(\Omega) \ge \sqrt{\frac{n+1}{2n}} / \mathrm{diam}(\Omega)`.
    * `exists_counterexample_momentOfInertia_quarter_diam_sq`: public counterexample refuting the
      literal constants `1/4` and `1` in Eq. (1.12) for every `n \ge 2`.
-2. **Faber–Krahn lower bound on `\lambda_1(\Omega)` (Eq. (2.10))**:
+2. **Faber–Krahn lower bound on `\lambda_1(\Omega)` (Eq. (2.9))**:
    * `dirichletVariationalEigenvalue_one_ge_weyl`: `\lambda_1(\Omega) \ge (2\pi)^2 / (|\Omega|^{2/n}
      \omega(n)^{2/n})` via Pólya–Szegő symmetrization and Barta's inequality on Euclidean balls.
-   * `four_mul_gamma_rpow_mul_inertiaRatioJ1_lt_sqrt`: Eq. (2.11).
+   * `four_mul_gamma_rpow_mul_inertiaRatioJ1_lt_sqrt`: Eq. (2.10).
 
 ## Source correspondence
 
 Corresponds to `BLYK_2025_.tex`:
-* Eq. (1.12), Eq. (2.2): `momentOfInertia_le_jung_diam_sq`,
+* Eq. (1.12), line 445: `momentOfInertia_le_jung_diam_sq`,
   `inertiaRatioJ1_ge_jung_diam`, `exists_counterexample_momentOfInertia_quarter_diam_sq`.
-* Eqs. (2.10)–(2.11):
+* Eqs. (2.9)–(2.10):
   `dirichletVariationalEigenvalue_one_ge_weyl`, `four_mul_gamma_rpow_mul_inertiaRatioJ1_lt_sqrt`.
 
 See `README.md#formalization-notes` for Eq. (1.12) (`BLYK_2025_.tex` lines 283–288 and 445),
@@ -412,7 +412,7 @@ theorem exists_counterexample_momentOfInertia_quarter_diam_sq {n : ℕ} (hn : 2 
     nlinarith [inertiaRatioJ1_nonneg Ω]
   exact ⟨Ω, hΩ_bd, hΩ_ne, hI_strict, hJ_strict⟩
 
-/-! ### Part 2: Faber–Krahn Lower Bound on `\lambda_1(\Omega)` (Eq. (2.10)) -/
+/-! ### Part 2: Faber–Krahn Lower Bound on `\lambda_1(\Omega)` (Eq. (2.9)) -/
 
 private def bartaDrift {n : ℕ} (R : ℝ) (i : Fin n) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   -((2 / (R ^ 2 - ‖x‖ ^ 2) + (n : ℝ) / (2 * R ^ 2)) * x i)
@@ -920,8 +920,8 @@ private lemma weyl_threshold_eq_gamma_div_symmetrizedRadius {n : ℕ} (hn : 2 �
   field_simp
   ring
 
-/-- **Faber–Krahn / Weyl lower bound on `\lambda_1(\Omega)` (`\eqref{first-eigenvalue}`,
-`BLYK_2025_.tex` line 701)**: for any bounded nonempty open set `\Omega \subseteq \mathbb{R}^n`
+/-- **Faber–Krahn / Weyl lower bound on `\lambda_1(\Omega)` (Eq. (2.9),
+`BLYK_2025_.tex` lines 700–702)**: for any bounded nonempty open set `\Omega \subseteq \mathbb{R}^n`
 (`n \ge 2`),
 `\frac{(2\pi)^2}{|\Omega|^{2/n}\,\omega(n)^{2/n}} \le \lambda_1(\Omega)`. -/
 theorem dirichletVariationalEigenvalue_one_ge_weyl {n : ℕ} (hn : 2 ≤ n)
@@ -981,7 +981,7 @@ theorem dirichletVariationalEigenvalue_one_ge_weyl {n : ℕ} (hn : 2 ≤ n)
     exact div_le_div_of_nonneg_right h (sq_nonneg R)
   exact hbarta_div.trans (hball_ge.trans hps_le)
 
-/-- **Eq. (2.11) (`\label{first-j1}`, `BLYK_2025_.tex` lines 704–707)**: for any bounded nonempty
+/-- **Eq. (2.10) (`BLYK_2025_.tex` lines 704–707)**: for any bounded nonempty
 open set `\Omega \subseteq \mathbb{R}^n` (`n \ge 2`) and
 `\lambda > (2\pi)^2 / (|\Omega|^{2/n}\,\omega(n)^{2/n})`,
 `4\,\Gamma(1 + n/2)^{2/n}\,J_1(\Omega) < \sqrt{\frac{n+2}{n}\,\lambda}` and

@@ -52,17 +52,17 @@ self-orthogonality, and binary-ternary code assemblies over `H₂₃` and `H₃�
 ## Source correspondence
 
 - `codes_of_order_6.tex` (`arXiv:2508.16344v1`),
-  `\label{sec:duality}`:
-  - `\label{thmdualH23}` (lines 352–404): `h23_symplecticDual_eq`,
+  Section 4:
+  - Theorem 4.1 (lines 352–404): `h23_symplecticDual_eq`,
     `h23_symplecticDual_symplecticDual_eq`, `h23_symplecticDual_symplecticDual_eq_iff`.
-  - `\label{thmdualH32}` (lines 405–432): `h32_symplecticDual_eq`,
+  - Theorem 4.2 (lines 405–432): `h32_symplecticDual_eq`,
     `h32_symplecticDual_symplecticDual_eq`, `h32_symplecticDual_symplecticDual_eq_iff`.
-  - `\label{nice1}`, `\label{nice2}` (lines 462–508): `h23_natCard_mul_natCard_symplecticDual`,
+  - Corollary 4.3, Corollary 4.4 (lines 462–508): `h23_natCard_mul_natCard_symplecticDual`,
     `h32_natCard_mul_natCard_symplecticDual`, `h23_isSymplecticNice_iff`,
     `h32_isSymplecticNice_iff`.
-  - `\label{thmorthH23}` (lines 530–575): `h23_isSymplecticSelfOrthogonal_iff`,
+  - Theorem 4.5 (lines 530–575): `h23_isSymplecticSelfOrthogonal_iff`,
     `h32_isSymplecticSelfOrthogonal_iff`, `hzCode_isSymplecticSelfOrthogonal_iff`.
-  - `\label{thmbinaryternary1}`, `\label{thmbinaryternary2}` (lines 605–658):
+  - Theorem 4.6, Theorem 4.7 (lines 605–658):
     `h23_assemble_isSymplecticSelfOrthogonal`, `h23_assemble_isSymplecticQSD`,
     `h23_assemble_isSymplecticSelfOrthogonal_and_qsd`,
     `h32_assemble_isSymplecticSelfOrthogonal`, `h32_assemble_isSymplecticQSD`,
@@ -73,7 +73,7 @@ self-orthogonality, and binary-ternary code assemblies over `H₂₃` and `H₃�
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 

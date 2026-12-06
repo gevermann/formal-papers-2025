@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wataru Nozawa, "Mean-Field Analysis and Optimal
-   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038,
+   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038v1,
    https://arxiv.org/abs/2512.22038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -28,7 +28,7 @@ import TauCeti.Probability.Distributions.Gaussian.LowDimension
 Formalization of the microscopic skill and matchmaking kernels, centered bivariate Gaussian state
 carrier, weak Boltzmann / McKean--Vlasov kinetic evolution, preservation of Gaussianity, and
 exact moment transition laws for Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a
-Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`).
+Dynamic Rating and Matchmaking System* (`arXiv:2512.22038v1`).
 
 ## Main declarations
 
@@ -55,28 +55,27 @@ Dynamic Rating and Matchmaking System* (`arXiv:2512.22038`).
 ## Source correspondence
 
 * `main_1225.tex`:
-  * Section `\ref{sec:micro_dynamics}` (`\eqref{eq:micro_skill}`, `\eqref{eq:micro_match_score}`,
-    `\eqref{eq:micro_match_corr}`, `\eqref{eq:micro_outcome}`, `\eqref{eq:micro_update_pre}`):
+  * Section 2.1 (Eqs. (1), (3), (4), (5), (6), lines 222–328):
     `skillTransitionKernel`, `matchingKernel`, `hasLaw_matchScore`, `corr_matchScore`.
-  * Section 2.2 (`\eqref{eq:matching_kernel}`, `\eqref{eq:boltzmann_weak}`):
+  * Section 2.2 (Eqs. (7)–(8), lines 329–394):
     `gaussianPDFReal_matchingKernel`, `matchingKernel_zero_sigma`, `boltzmannStep`,
     `integral_boltzmannStep`.
-  * Proposition `\ref{prop:gaussianity}` and Appendix `\ref{app:meanfield}`:
+  * Section 2.3, Proposition 2.2 (lines 399–427) and Appendix A (lines 1015–1041):
     `boltzmannStep_isCenteredBivariateGaussian`, `boltzmannTrajectory_isCenteredBivariateGaussian`.
-  * Theorem `\ref{thm:transition_function}` and Appendix `\ref{app:variance_derivation}`:
+  * Section 2.3, Theorem 2.3 (lines 442–461) and Appendix A.4 (lines 1286–1375):
     `variance_fst_boltzmannStep`, `variance_snd_boltzmannUnscaledStep`,
     `variance_snd_boltzmannStep`, `covariance_boltzmannStep`, `corr_boltzmannStep`,
     `boltzmannStep_bivariateGaussianCov`.
 
 ## Formalization Notes
 
-None. Under the degenerate initial rating normalization `\sigma_0 = 0` (lines 216--217 and
-436--437), correlation is undefined and the paper sets `r_0 := 0` by convention; accordingly,
-Theorem `\ref{thm:transition_function}` includes `σ = 0 → r = 0` so that the initial degenerate
-law `N(0, 1) ⊗ δ_0` reproduces the `r = 0` transition formula.
+Under the degenerate initial rating normalization `\sigma_0 = 0` (lines 216–217 and 436–437),
+correlation is undefined and the paper sets `r_0 := 0` by convention; accordingly, Theorem 2.3
+includes `σ = 0 → r = 0` so that the initial degenerate law `N(0, 1) ⊗ δ_0` reproduces the
+`r = 0` transition formula.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22038.MeanFieldRating
 
@@ -145,7 +144,7 @@ noncomputable def skillTransitionKernel (lam : ℝ) : Kernel ℝ ℝ where
 
 @[simp]
 theorem skillTransitionKernel_apply (lam ρ : ℝ) :
-    skillTransitionKernel lam ρ = gaussianReal (lam * ρ) (Real.toNNReal (1 - lam ^ 2)) := rfl
+    skillTransitionKernel lam ρ = gaussianReal (lam * ρ) (Real.toNNReal (1 - lam ^ 2)) := by rfl
 
 instance isMarkovKernel_skillTransitionKernel (lam : ℝ) :
     IsMarkovKernel (skillTransitionKernel lam) where
@@ -182,7 +181,7 @@ noncomputable def matchingKernel (η σ : ℝ) : Kernel ℝ ℝ where
 
 @[simp]
 theorem matchingKernel_apply (η σ x : ℝ) :
-    matchingKernel η σ x = gaussianReal (η * x) (Real.toNNReal ((1 - η ^ 2) * σ ^ 2)) := rfl
+    matchingKernel η σ x = gaussianReal (η * x) (Real.toNNReal ((1 - η ^ 2) * σ ^ 2)) := by rfl
 
 instance isMarkovKernel_matchingKernel (η σ : ℝ) : IsMarkovKernel (matchingKernel η σ) where
   isProbabilityMeasure x := by rw [matchingKernel_apply]; infer_instance
@@ -356,13 +355,13 @@ def bivariateGaussianCov (v_ρ r σ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with | 0, 0 => v_ρ | 0, 1 => r * σ | 1, 0 => r * σ | 1, 1 => σ ^ 2
 
 @[simp] theorem bivariateGaussianCov_zero_zero (v_ρ r σ : ℝ) :
-    bivariateGaussianCov v_ρ r σ 0 0 = v_ρ := rfl
+    bivariateGaussianCov v_ρ r σ 0 0 = v_ρ := by rfl
 @[simp] theorem bivariateGaussianCov_zero_one (v_ρ r σ : ℝ) :
-    bivariateGaussianCov v_ρ r σ 0 1 = r * σ := rfl
+    bivariateGaussianCov v_ρ r σ 0 1 = r * σ := by rfl
 @[simp] theorem bivariateGaussianCov_one_zero (v_ρ r σ : ℝ) :
-    bivariateGaussianCov v_ρ r σ 1 0 = r * σ := rfl
+    bivariateGaussianCov v_ρ r σ 1 0 = r * σ := by rfl
 @[simp] theorem bivariateGaussianCov_one_one (v_ρ r σ : ℝ) :
-    bivariateGaussianCov v_ρ r σ 1 1 = σ ^ 2 := rfl
+    bivariateGaussianCov v_ρ r σ 1 1 = σ ^ 2 := by rfl
 
 /-- Symmetry of `bivariateGaussianCov`. -/
 theorem bivariateGaussianCov_isHermitian (v_ρ r σ : ℝ) :
@@ -398,11 +397,11 @@ def bivariateProdEquiv : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] ℝ × ℝ where
     (continuous_pi fun i ↦ by fin_cases i <;> [exact continuous_fst; exact continuous_snd])
 
 @[simp] theorem bivariateProdEquiv_apply (z : EuclideanSpace ℝ (Fin 2)) :
-    bivariateProdEquiv z = (z 0, z 1) := rfl
+    bivariateProdEquiv z = (z 0, z 1) := by rfl
 @[simp] theorem bivariateProdEquiv_symm_apply_zero (p : ℝ × ℝ) :
-    bivariateProdEquiv.symm p 0 = p.1 := rfl
+    bivariateProdEquiv.symm p 0 = p.1 := by rfl
 @[simp] theorem bivariateProdEquiv_symm_apply_one (p : ℝ × ℝ) :
-    bivariateProdEquiv.symm p 1 = p.2 := rfl
+    bivariateProdEquiv.symm p 1 = p.2 := by rfl
 
 /-- Centered bivariate Gaussian measure on `ℝ × ℝ` with covariance matrix `S`. -/
 noncomputable def bivariateGaussian (S : Matrix (Fin 2) (Fin 2) ℝ) : Measure (ℝ × ℝ) :=
@@ -410,7 +409,7 @@ noncomputable def bivariateGaussian (S : Matrix (Fin 2) (Fin 2) ℝ) : Measure (
 
 theorem bivariateGaussian_def (S : Matrix (Fin 2) (Fin 2) ℝ) :
     bivariateGaussian S =
-      (multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) S).map bivariateProdEquiv := rfl
+      (multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) S).map bivariateProdEquiv := by rfl
 
 instance isGaussian_bivariateGaussian (S : Matrix (Fin 2) (Fin 2) ℝ) :
     IsGaussian (bivariateGaussian S) := by rw [bivariateGaussian_def]; infer_instance
@@ -548,12 +547,12 @@ def IsCenteredBivariateGaussian (μ : Measure (ℝ × ℝ)) : Prop :=
 
 theorem isCenteredBivariateGaussian_def (μ : Measure (ℝ × ℝ)) :
     IsCenteredBivariateGaussian μ ↔
-      ∃ S : Matrix (Fin 2) (Fin 2) ℝ, S.PosSemidef ∧ μ = bivariateGaussian S := Iff.rfl
+      ∃ S : Matrix (Fin 2) (Fin 2) ℝ, S.PosSemidef ∧ μ = bivariateGaussian S := by exact Iff.rfl
 
 @[simp, grind =]
 theorem isCenteredBivariateGaussian_iff (μ : Measure (ℝ × ℝ)) :
     IsCenteredBivariateGaussian μ ↔
-      ∃ S : Matrix (Fin 2) (Fin 2) ℝ, S.PosSemidef ∧ μ = bivariateGaussian S := Iff.rfl
+      ∃ S : Matrix (Fin 2) (Fin 2) ℝ, S.PosSemidef ∧ μ = bivariateGaussian S := by exact Iff.rfl
 
 theorem IsCenteredBivariateGaussian.isGaussian {μ : Measure (ℝ × ℝ)}
     (hμ : IsCenteredBivariateGaussian μ) : IsGaussian μ := by
@@ -794,7 +793,7 @@ noncomputable def boltzmannStep (lam β K η σ_next : ℝ) (μ : Measure (ℝ �
 theorem boltzmannStep_def (lam β K η σ_next : ℝ) (μ : Measure (ℝ × ℝ)) :
     boltzmannStep lam β K η σ_next μ =
       (boltzmannUnscaledStep lam β K η μ).map
-        (fun p ↦ (p.1, boltzmannScaleFactor lam β K η σ_next μ * p.2)) := rfl
+        (fun p ↦ (p.1, boltzmannScaleFactor lam β K η σ_next μ * p.2)) := by rfl
 
 instance isProbabilityMeasure_boltzmannStep (lam β K η σ_next : ℝ) (μ : Measure (ℝ × ℝ))
     [IsProbabilityMeasure μ] :
@@ -809,6 +808,15 @@ noncomputable def boltzmannTrajectory (lam β : ℝ) (K η σ_seq : ℕ → ℝ)
   | t + 1 =>
     boltzmannStep lam β (K t) (η t) (σ_seq (t + 1))
       (boltzmannTrajectory lam β K η σ_seq f₀ t)
+
+@[simp, grind =] theorem boltzmannTrajectory_zero (lam β : ℝ) (K η σ_seq : ℕ → ℝ)
+    (f₀ : Measure (ℝ × ℝ)) : boltzmannTrajectory lam β K η σ_seq f₀ 0 = f₀ := by rfl
+
+@[simp, grind =] theorem boltzmannTrajectory_succ (lam β : ℝ) (K η σ_seq : ℕ → ℝ)
+    (f₀ : Measure (ℝ × ℝ)) (t : ℕ) :
+    boltzmannTrajectory lam β K η σ_seq f₀ (t + 1) =
+      boltzmannStep lam β (K t) (η t) (σ_seq (t + 1))
+        (boltzmannTrajectory lam β K η σ_seq f₀ t) := by rfl
 
 /-- Weak formulation identity for `boltzmannStep` against any integrable observable `φ`. -/
 theorem integral_boltzmannStep {lam β K η σ_next : ℝ} {μ : Measure (ℝ × ℝ)}

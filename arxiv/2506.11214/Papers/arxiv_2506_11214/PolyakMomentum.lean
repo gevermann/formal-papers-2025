@@ -56,18 +56,18 @@ with momentum under heavy-tailed noise*, Mathematics of Operations Research, DOI
 ## References
 
 Read against `main.tex` (`arXiv:2506.11214v2`):
-- Section 3.1, Theorem 1 (`\label{thm:s-rate-pm}`, lines 281–295): `polyak_known_complexity`.
-- Section 3.1, Theorem 2 (`\label{thm:un-s-rate-pm}`, lines 299–313): `polyak_unknown_complexity`.
+- Section 3.1, Theorem 1 (`main.tex`, lines 281–295): `polyak_known_complexity`.
+- Section 3.1, Theorem 2 (`main.tex`, lines 299–313): `polyak_unknown_complexity`.
 - Section 3.1, Remark 2(ii) (line 320):
   `pmKnownEta_two_eq_pmUnknownEta`, `pmKnownTheta_two_eq_pmUnknownTheta`,
   `pmKnownEta_le_pmUnknownEta`, `pmKnownEta_lt_pmUnknownEta`,
   `pmKnownTheta_le_pmUnknownTheta`, `pmKnownTheta_lt_pmUnknownTheta`,
   `not_pmUnknownEta_le_pmKnownEta`, `not_pmUnknownTheta_le_pmKnownTheta`.
-- Section 5.1, Lemma 6 (`\label{lem:rec-pm}`, lines 860–897):
+- Section 5.1, Lemma 6 (`main.tex`, lines 860–897):
   `condExp_polyakDir_sub_grad_rpow_le`, `integral_polyakDir_sub_grad_rpow_le`.
-- Section 5.1, Lemma 7 (`\label{lem:rate-pm}`, lines 901–934):
+- Section 5.1, Lemma 7 (`main.tex`, lines 901–934):
   `condExp_potentialSeq_polyak_succ_le`, `integral_potentialSeq_polyak_succ_le`.
-- Section 5.1, Proofs of Theorems 1–2 (`\label{def:pk-pm}`, lines 938–1019):
+- Section 5.1, Proofs of Theorems 1–2 (`main.tex`, lines 938–1019, weight definition at line 941):
   `pmKnownPotWeight`, `pmUnknownPotWeight`, `integral_norm_grad_polyakIter_uniformOutput`,
   `polyak_known_rate_bound`, `polyak_unknown_rate_bound`.
 

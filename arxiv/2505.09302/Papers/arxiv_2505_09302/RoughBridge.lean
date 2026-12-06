@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José Luis Castiglioni, Rodolfo C.
    Ertola-Biraben, "Rough sets semantics for the three-valued extension of first-order Priest's
-   da Costa logic", arXiv:2505.09302, https://arxiv.org/abs/2505.09302. Original paper copyright
+   da Costa logic", arXiv:2505.09302v1, https://arxiv.org/abs/2505.09302. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,14 +19,14 @@ public import «Papers».arxiv_2505_09302.Semantics
 # Bidirectional Bridge Between Two-Node Kripke Models and Rough Interpretations (Section 5)
 
 This module formalizes the bidirectional semantic translations and main equivalence theorem of
-Section 5 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302`):
+Section 5 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302v1`):
 
 - **Definition 10 (`RoughInterpretation.toKripkeModel`, Section 5, lines 837–849)**:
   Associates to every rough interpretation $\mathcal{I} = (U, \theta, \sigma, f)$ the two-node
   Kripke model $K_{\mathcal{I}} = (\{1 < \frac{1}{2}\}, U/\theta, \rho, e)$ with $e(x) = [f(x)]$,
   $R^\rho_1 = \text{quotientLowerRel}(R^\sigma)$, and
   $R^\rho_{1/2} = \text{quotientUpperRel}(R^\sigma)$.
-- **Proposition 3 (`prop_ItoK`, `\label{ItoK}`, Section 5, lines 855–904)**:
+- **Proposition 3 (`prop_ItoK`, Section 5, lines 855–904)**:
   For every formula $\alpha$, $v_{\mathcal{I}}(\alpha) = 1 \iff 1 \Vdash_{K_{\mathcal{I}}} \alpha$
   and $\frac{1}{2} \le v_{\mathcal{I}}(\alpha) \iff \frac{1}{2} \Vdash_{K_{\mathcal{I}}} \alpha$.
 - **Definition 11 (`TwoNodeKripkeModel.toRoughInterpretation`, Section 5, lines 910–929)**:
@@ -34,12 +34,12 @@ Section 5 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302`):
   rough interpretation $\mathcal{I}_{\mathbf{K}} = (U \times \mathrm{Bool}, \theta_{\mathrm{fst}},
   \sigma, f)$ with $f(x) = (e(x), \mathrm{false})$ and domain-wide lifted relations
   $R^\sigma = \mathrm{roughPairLift}(R^\rho_1, R^\rho_{1/2})$.
-- **Proposition 4 (`prop_KtoI`, `\label{KtoI}`, Section 5, lines 934–975)**:
+- **Proposition 4 (`prop_KtoI`, Section 5, lines 934–975)**:
   For every formula $\alpha$,
   $1 \Vdash_{\mathbf{K}} \alpha \iff v_{\mathcal{I}_{\mathbf{K}}}(\alpha) = 1$ and
   $\frac{1}{2} \Vdash_{\mathbf{K}} \alpha \iff
   \frac{1}{2} \le v_{\mathcal{I}_{\mathbf{K}}}(\alpha)$.
-- **Theorem 2 (`thm_BT`, `\label{BT}`, Section 5, lines 979–992)**:
+- **Theorem 2 (`thm_BT`, Section 5, lines 979–992)**:
   $\Gamma \Vdash \alpha \iff \Gamma \vDash \alpha$.
 - **Counterexample witness (`literalAssociatedRoughInterpretation`, `errata_def6_counterexample`)**:
   Formal counterexample showing why Definition 11 (lines 919–926) requires domain-wide tuples
@@ -48,105 +48,39 @@ Section 5 of Castiglioni and Ertola-Biraben (`arXiv:2505.09302`):
   quantifiers (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_09302
 
 universe u v w
 
-/-! ### Rough-set quotient and product-lift helpers -/
+/-! ### Rough-set quotient and product-lift aliases (`PaperLib.Setoid`) -/
 
 /-- Lower approximation relation on the quotient `Fin n → Quotient s`. -/
-def quotientLowerRel {U : Type w} (s : Setoid U) {n : ℕ} (R : Set (Fin n → U)) :
+abbrev quotientLowerRel {U : Type w} (s : Setoid U) {n : ℕ} (R : Set (Fin n → U)) :
     Set (Fin n → Quotient s) :=
-  { q | ∃ u : Fin n → U, (∀ i, Quotient.mk s (u i) = q i) ∧
-    u ∈ setoidLowerApprox (powSetoid s n) R }
+  PaperLib.Setoid.quotientLowerRel s R
 
 /-- Upper approximation relation on the quotient `Fin n → Quotient s`. -/
-def quotientUpperRel {U : Type w} (s : Setoid U) {n : ℕ} (R : Set (Fin n → U)) :
+abbrev quotientUpperRel {U : Type w} (s : Setoid U) {n : ℕ} (R : Set (Fin n → U)) :
     Set (Fin n → Quotient s) :=
-  { q | ∃ u : Fin n → U, (∀ i, Quotient.mk s (u i) = q i) ∧
-    u ∈ setoidUpperApprox (powSetoid s n) R }
-
-private theorem quotientLowerRel_subset_quotientUpperRel {U : Type w} (s : Setoid U) {n : ℕ}
-    (R : Set (Fin n → U)) :
-    quotientLowerRel s R ⊆ quotientUpperRel s R := by
-  rintro q ⟨u, hq, hu⟩
-  exact ⟨u, hq, setoidLowerApprox_subset_setoidUpperApprox _ _ hu⟩
-
-private theorem mk_mem_quotientLowerRel_iff {U : Type w} {s : Setoid U} {n : ℕ}
-    {R : Set (Fin n → U)} {v : Fin n → U} :
-    (fun i ↦ Quotient.mk s (v i)) ∈ quotientLowerRel s R ↔
-      v ∈ setoidLowerApprox (powSetoid s n) R := by
-  constructor
-  · rintro ⟨u, huv, hu⟩
-    intro w hvw
-    apply hu
-    intro i
-    exact s.trans (Quotient.exact (huv i)) (hvw i)
-  · intro hv
-    exact ⟨v, fun _ ↦ rfl, hv⟩
-
-private theorem mk_mem_quotientUpperRel_iff {U : Type w} {s : Setoid U} {n : ℕ}
-    {R : Set (Fin n → U)} {v : Fin n → U} :
-    (fun i ↦ Quotient.mk s (v i)) ∈ quotientUpperRel s R ↔
-      v ∈ setoidUpperApprox (powSetoid s n) R := by
-  constructor
-  · rintro ⟨u, huv, ⟨w, hwR, huw⟩⟩
-    refine ⟨w, hwR, fun i ↦ ?_⟩
-    exact s.trans (s.symm (Quotient.exact (huv i))) (huw i)
-  · intro hv
-    exact ⟨v, fun _ ↦ rfl, hv⟩
+  PaperLib.Setoid.quotientUpperRel s R
 
 /-- First-coordinate equivalence relation `(u, ε) θ (v, ε') ↔ u = v` on `U × Bool`. -/
-def fstSetoid (U : Type w) : Setoid (U × Bool) where
-  r a b := a.1 = b.1
-  iseqv := ⟨fun _ ↦ rfl, fun h ↦ h.symm, fun h₁ h₂ ↦ h₁.trans h₂⟩
+abbrev fstSetoid (U : Type w) : Setoid (U × Bool) :=
+  PaperLib.Setoid.fstSetoid U
 
 /-- Domain-wide rough-set lift of a pair `(R₁, Rhalf)` of `n`-ary relations on `U` to
 `U × Bool`. -/
-def roughPairLift {U : Type w} {n : ℕ} (R₁ Rhalf : Set (Fin n → U)) : Set (Fin n → U × Bool) :=
-  { w | (∀ i, (w i).2 = false) ∧ (fun i ↦ (w i).1) ∈ Rhalf } ∪
-  { w | (fun i ↦ (w i).1) ∈ R₁ }
-
-private theorem mem_lowerApprox_roughPairLift_iff {U : Type w} {n : ℕ} [NeZero n]
-    {R₁ Rhalf : Set (Fin n → U)} (w : Fin n → U × Bool) :
-    w ∈ setoidLowerApprox (powSetoid (fstSetoid U) n) (roughPairLift R₁ Rhalf) ↔
-      (fun i ↦ (w i).1) ∈ R₁ := by
-  constructor
-  · intro hw
-    have hmem := hw (fun i ↦ ((w i).1, true)) (fun _ ↦ rfl)
-    rcases hmem with ⟨hfalse, _⟩ | h1
-    · exfalso
-      have h0 := hfalse (0 : Fin n)
-      cases h0
-    · exact h1
-  · intro h1 v hwv
-    right
-    have heq : (fun i ↦ (v i).1) = (fun i ↦ (w i).1) := funext fun i ↦ (hwv i).symm
-    change (fun i ↦ (v i).1) ∈ R₁
-    rw [heq]
-    exact h1
-
-private theorem mem_upperApprox_roughPairLift_iff {U : Type w} {n : ℕ}
-    {R₁ Rhalf : Set (Fin n → U)} (hsub : R₁ ⊆ Rhalf) (w : Fin n → U × Bool) :
-    w ∈ setoidUpperApprox (powSetoid (fstSetoid U) n) (roughPairLift R₁ Rhalf) ↔
-      (fun i ↦ (w i).1) ∈ Rhalf := by
-  constructor
-  · rintro ⟨v, hv, hwv⟩
-    have heq : (fun i ↦ (w i).1) = (fun i ↦ (v i).1) := funext fun i ↦ hwv i
-    rw [heq]
-    rcases hv with ⟨_, hhalf⟩ | h1
-    · exact hhalf
-    · exact hsub h1
-  · intro hhalf
-    refine ⟨fun i ↦ ((w i).1, false), Or.inl ⟨fun _ ↦ rfl, hhalf⟩, fun _ ↦ rfl⟩
+abbrev roughPairLift {U : Type w} {n : ℕ} (R₁ Rhalf : Set (Fin n → U)) :
+    Set (Fin n → U × Bool) :=
+  PaperLib.Setoid.roughPairLift R₁ Rhalf
 
 /-! ### Associated Kripke model `K_I` of a rough interpretation `I` (Definition 10 & Prop. 3) -/
 
 /-- The quotient Kripke structure `(K, ≤, U/θ, ρ)` associated to a rough $L$-structure
 `(U, θ, σ)` (Section 5, Definition at lines 837–849). -/
-def RoughStructure.toKripkeStructure {Rel : ℕ+ → Type u}
+@[expose] def RoughStructure.toKripkeStructure {Rel : ℕ+ → Type u}
     (S : RoughStructure.{u, w} Rel) : TwoNodeKripkeStructure.{u, w} Rel where
   U := Quotient S.setoid
   nonemptyU := ⟨Quotient.mk S.setoid (Classical.arbitrary S.U)⟩
@@ -156,13 +90,13 @@ def RoughStructure.toKripkeStructure {Rel : ℕ+ → Type u}
   mono n r k k' hkk' := by
     cases k <;> cases k'
     · exact Set.Subset.rfl
-    · exact quotientLowerRel_subset_quotientUpperRel S.setoid (S.interp n r)
+    · exact PaperLib.Setoid.quotientLowerRel_subset_quotientUpperRel S.setoid (S.interp n r)
     · exact absurd hkk' TwoNode.not_half_le_one
     · exact Set.Subset.rfl
 
 /-- The Kripke model `K_I = (K, ≤, U_I, ρ, e)` associated to a rough interpretation
 `I = (U, θ, σ, f)` with `U_I = U/θ` and `e(x) = [f(x)]` (Section 5, Definition at line 839). -/
-def RoughInterpretation.toKripkeModel {Rel : ℕ+ → Type u} {Var : Type v}
+@[expose] def RoughInterpretation.toKripkeModel {Rel : ℕ+ → Type u} {Var : Type v}
     (I : RoughInterpretation.{u, v, w} Rel Var) : TwoNodeKripkeModel.{u, v, w} Rel Var where
   toTwoNodeKripkeStructure := I.toRoughStructure.toKripkeStructure
   assign x := Quotient.mk I.setoid (I.assign x)
@@ -173,7 +107,7 @@ theorem RoughInterpretation.toKripkeModel_rel_one_iff {Rel : ℕ+ → Type u} {V
     (I : RoughInterpretation.{u, v, w} Rel Var) (n : ℕ+) (r : Rel n) (args : Fin n → Var) :
     (fun i ↦ I.toKripkeModel.assign (args i)) ∈ I.toKripkeModel.rel n r .one ↔
       (fun i ↦ I.assign (args i)) ∈ setoidLowerApprox (powSetoid I.setoid n) (I.interp n r) :=
-  mk_mem_quotientLowerRel_iff
+  PaperLib.Setoid.mk_mem_quotientLowerRel_iff
 
 /-- Condition `(A1/2)` of Definition 10 (line 847):
 `(e(x₁), …, e(xₙ)) ∈ R^ρ_{1/2} ↔ (f(x₁), …, f(xₙ)) ∈ upperApprox(R^σ)`. -/
@@ -181,7 +115,7 @@ theorem RoughInterpretation.toKripkeModel_rel_half_iff {Rel : ℕ+ → Type u} {
     (I : RoughInterpretation.{u, v, w} Rel Var) (n : ℕ+) (r : Rel n) (args : Fin n → Var) :
     (fun i ↦ I.toKripkeModel.assign (args i)) ∈ I.toKripkeModel.rel n r .half ↔
       (fun i ↦ I.assign (args i)) ∈ setoidUpperApprox (powSetoid I.setoid n) (I.interp n r) :=
-  mk_mem_quotientUpperRel_iff
+  PaperLib.Setoid.mk_mem_quotientUpperRel_iff
 
 /-- Updating a rough interpretation `I^{a/x}` corresponds to updating `K_I^{[a]/x}`. -/
 theorem RoughInterpretation.toKripkeModel_update {Rel : ℕ+ → Type u} {Var : Type v}
@@ -203,7 +137,7 @@ theorem RoughInterpretation.toKripkeModel_update {Rel : ℕ+ → Type u} {Var : 
     exact (Function.update_of_ne hyx (Quotient.mk S.setoid a)
       (fun z ↦ Quotient.mk S.setoid (f z))).symm
 
-/-- Proposition 3 (`\label{ItoK}`, Section 5, lines 855–864): for every rough interpretation `I`,
+/-- Proposition 3 (Section 5, lines 855–864): for every rough interpretation `I`,
 associated Kripke model `K_I`, and formula `α`,
 `v_I(α) = 1 ↔ 1 ⊩ α` and `1/2 ≤ v_I(α) ↔ 1/2 ⊩ α`. -/
 theorem prop_ItoK {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
@@ -320,7 +254,7 @@ theorem prop_ItoK {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
 
 /-- The rough $L$-structure `(U × Bool, θ_fst, σ)` associated to a two-node Kripke structure
 `(K, ≤, U, ρ)` via `roughPairLift` (Section 5, Definition 11, lines 910–929). -/
-def TwoNodeKripkeStructure.toRoughStructure {Rel : ℕ+ → Type u}
+@[expose] def TwoNodeKripkeStructure.toRoughStructure {Rel : ℕ+ → Type u}
     (S : TwoNodeKripkeStructure.{u, w} Rel) : RoughStructure.{u, w} Rel where
   U := S.U × Bool
   nonemptyU := inferInstanceAs (Nonempty (S.U × Bool))
@@ -329,7 +263,7 @@ def TwoNodeKripkeStructure.toRoughStructure {Rel : ℕ+ → Type u}
 
 /-- The rough interpretation `I_K = (U × Bool, θ_fst, σ, f)` associated to a two-node Kripke
 model `K = (K, ≤, U, ρ, e)` with `f(x) = (e(x), false)` (Section 5, Definition 11, line 912). -/
-def TwoNodeKripkeModel.toRoughInterpretation {Rel : ℕ+ → Type u} {Var : Type v}
+@[expose] def TwoNodeKripkeModel.toRoughInterpretation {Rel : ℕ+ → Type u} {Var : Type v}
     (M : TwoNodeKripkeModel.{u, v, w} Rel Var) : RoughInterpretation.{u, v, w} Rel Var where
   toRoughStructure := M.toTwoNodeKripkeStructure.toRoughStructure
   assign x := (M.assign x, false)
@@ -351,10 +285,10 @@ private theorem prop_KtoI_general {Rel : ℕ+ → Type u} {Var : Type v} [Decida
     have hne : NeZero (n : ℕ) := ⟨Nat.ne_of_gt n.2⟩
     refine ⟨?_, ?_⟩
     · rw [TwoNodeKripkeModel.forces_rel, RoughInterpretation.roughVal_rel_eq_one_iff]
-      exact (@mem_lowerApprox_roughPairLift_iff S.U n hne
+      exact (@PaperLib.Setoid.mem_lowerApprox_roughPairLift_iff S.U n hne
         (S.rel n r .one) (S.rel n r .half) (fun i ↦ g (args i))).symm
     · rw [TwoNodeKripkeModel.forces_rel, RoughInterpretation.half_le_roughVal_rel_iff]
-      exact (mem_upperApprox_roughPairLift_iff
+      exact (PaperLib.Setoid.mem_upperApprox_roughPairLift_iff
         (S.mono n r (TwoNode.one_le .half)) (fun i ↦ g (args i))).symm
   | and α β ih₁ ih₂ =>
     rcases ih₁ g with ⟨h1α, hhα⟩
@@ -474,7 +408,7 @@ private theorem prop_KtoI_general {Rel : ℕ+ → Type u} {Var : Type v} [Decida
         rw [hupd p] at h1
         exact h1
 
-/-- Proposition 4 (`\label{KtoI}`, Section 5, lines 934–942): for every two-node Kripke model `K`,
+/-- Proposition 4 (Section 5, lines 934–942): for every two-node Kripke model `K`,
 associated rough interpretation `I_K`, and formula `α`,
 `1 ⊩ α ↔ v_{I_K}(α) = 1` and `1/2 ⊩ α ↔ 1/2 ≤ v_{I_K}(α)`. -/
 theorem prop_KtoI {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
@@ -483,9 +417,9 @@ theorem prop_KtoI {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
     (M.forces .half α ↔ ThreeVal.half ≤ M.toRoughInterpretation.roughVal α) :=
   prop_KtoI_general M.toTwoNodeKripkeStructure (fun y ↦ (M.assign y, false)) α
 
-/-! ### Bridge Theorem (`\label{BT}`, Section 5, line 979) -/
+/-! ### Bridge Theorem (Theorem 2, Section 5, line 979) -/
 
-/-- Theorem 2 (`\label{BT}`, Section 5, lines 979–992): two-node Kripke semantic consequence and
+/-- Theorem 2 (Section 5, lines 979–992): two-node Kripke semantic consequence and
 rough-set semantic consequence coincide: `Γ ⊩ α ↔ Γ ⊨ α`. -/
 theorem thm_BT {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
     (Γ : Set (Formula Rel Var)) (α : Formula Rel Var) :
@@ -509,7 +443,7 @@ theorem thm_BT {Rel : ℕ+ → Type u} {Var : Type v} [DecidableEq Var]
 
 /-- Literal image-restricted construction from Section 5, Definition 11 (lines 919–926), where
 `R^σ` restricts tuples to the image of the assignment `e`. -/
-def literalAssociatedRoughInterpretation {Rel : ℕ+ → Type u} {Var : Type v}
+@[expose] def literalAssociatedRoughInterpretation {Rel : ℕ+ → Type u} {Var : Type v}
     (M : TwoNodeKripkeModel.{u, v, w} Rel Var) : RoughInterpretation.{u, v, w} Rel Var where
   U := M.U × Bool
   nonemptyU := inferInstanceAs (Nonempty (M.U × Bool))
@@ -524,7 +458,7 @@ def literalAssociatedRoughInterpretation {Rel : ℕ+ → Type u} {Var : Type v}
   assign x := (M.assign x, false)
 
 /-- Explicit counterexample showing that the literal image-restricted Definition 11 (lines 919–926)
-fails Proposition 4 (`\label{KtoI}`) whenever `e : Var → U` is non-surjective: on `U = Bool` with
+fails Proposition 4 whenever `e : Var → U` is non-surjective: on `U = Bool` with
 constant assignment `e(x) = false` and unary predicate `R` having `R^ρ_1 = ∅` and
 `R^ρ_{1/2} = {true}`, `1/2 ⊩ ∃ x R(x)` holds in `K`, whereas `v_{I_K^{lit}}(∃ x R(x)) = 0`. -/
 theorem errata_def6_counterexample :

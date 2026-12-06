@@ -209,7 +209,9 @@ of bucket `ht.hash k` (`main.tex:1035`). -/
 theorem insertFront_fresh {b : ℕ} (ht : CacheTable α β b) {k : α} (v : β)
     (habs : ht.exactLookup k = none) :
     (ht.insertFront k v).buckets (ht.hash k) = (k, v) :: ht.buckets (ht.hash k) := by
-  simp only [insertFront, ↓reduceIte]
+  change (if ht.hash k = ht.hash k then (k, v) :: (ht.buckets (ht.hash k)).filter (fun p ↦ p.1 ≠ k)
+    else ht.buckets (ht.hash k)) = (k, v) :: ht.buckets (ht.hash k)
+  simp only [↓reduceIte]
   congr 1
   rw [List.filter_eq_self]
   intro p hp
@@ -740,12 +742,12 @@ noncomputable def pPlusKey (n b J : ℕ) : ℝ :=
   ∑ m ∈ Finset.Icc J (n - 1), bucketSizeProb (n - 1) b m * ((m + 1 - J : ℝ) / (m + 1 : ℝ))
 
 /-- Simplified tail form of `p_+`: `p_+ = (∑_{k=J+1}^n p(k) (k - J) / k) / (1 - p(0))`. -/
-theorem pPlus_eq_tail {n b : ℕ} (hn : 0 < n) (hb : 1 < b) (J : ℕ) :
+theorem pPlus_eq_tail {n b : ℕ} (hn : 0 < n) (hb : 0 < b) (J : ℕ) :
     pPlus n b J =
       (∑ k ∈ Finset.Icc (J + 1) n, bucketSizeProb n b k * (((k : ℝ) - (J : ℝ)) / (k : ℝ))) /
         (1 - bucketSizeProb n b 0) := by
   have hsum1 : ∑ k ∈ Finset.Icc 1 n, bucketSizeProb n b k = 1 - bucketSizeProb n b 0 := by
-    have htot := sum_bucketSizeProb_eq_one n (by omega : 0 < b)
+    have htot := sum_bucketSizeProb_eq_one n hb
     have hsplit : Finset.range (n + 1) = insert 0 (Finset.Icc 1 n) := by
       ext k
       simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]
@@ -853,7 +855,7 @@ theorem pMinus_bounds_and_antitone (n : ℕ) {b : ℕ} (hb : 1 ≤ b) (J : ℕ) 
     omega
 
 /-- Basic properties of `p_+`: non-negativity, upper bound `≤ 1`, and monotonicity in `J`. -/
-theorem pPlus_bounds_and_antitone {n b : ℕ} (hn : 0 < n) (hb : 1 < b) (J : ℕ) :
+theorem pPlus_bounds_and_antitone {n b : ℕ} (hn : 0 < n) (hb : 0 < b) (J : ℕ) :
     0 ≤ pPlus n b J ∧ pPlus n b J ≤ 1 ∧ pPlus n b (J + 1) ≤ pPlus n b J := by
   have hb1 : 1 ≤ b := by omega
   have hp0_lt : bucketSizeProb n b 0 < 1 := by
@@ -868,7 +870,7 @@ theorem pPlus_bounds_and_antitone {n b : ℕ} (hn : 0 < n) (hb : 1 < b) (J : ℕ
     simpa using pow_lt_one₀ hfrac_nn hfrac_lt (Nat.ne_of_gt hn)
   have hden_pos : 0 < 1 - bucketSizeProb n b 0 := by linarith
   have hsum1 : ∑ k ∈ Finset.Icc 1 n, bucketSizeProb n b k = 1 - bucketSizeProb n b 0 := by
-    have htot := sum_bucketSizeProb_eq_one n (by omega : 0 < b)
+    have htot := sum_bucketSizeProb_eq_one n hb
     have hsplit : Finset.range (n + 1) = insert 0 (Finset.Icc 1 n) := by
       ext k
       simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]

@@ -76,7 +76,6 @@ paper's standing assumptions are documented with Lean counterexamples and repair
 
 ### Paper Modules (`Papers.arxiv_2501_18721`)
 
-- [`Papers.arxiv_2501_18721`](Papers/arxiv_2501_18721/): root re-export module.
 - [`Basic.lean`](Papers/arxiv_2501_18721/Basic.lean): payoffs, option boundary limits, CEV/heat PDE predicates, time reversal.
 - [`KelvinAndBessel.lean`](Papers/arxiv_2501_18721/KelvinAndBessel.lean): Kelvin inversion `kelvinInvert` and Bessel $B$-equation reduction.
 - [`FellerReduction.lean`](Papers/arxiv_2501_18721/FellerReduction.lean): Feller coordinates, parameters, divergence operator, and CEV equivalence.
@@ -161,8 +160,12 @@ with Lean 4 counterexamples and sharp repaired formulations in `namespace Papers
      [`FellerMassAndFlux.lean`](Papers/arxiv_2501_18721/FellerMassAndFlux.lean)).
 
 5. **Section 2, line 252 (`arXiv:2501.18721v1`): Subcritical $\eta \to 0^+$ asymptotic of $\bar{\mathcal{E}}_\alpha$.**
-   - *Printed claim*: For $0 < \alpha < 1$, $\bar{\mathcal{E}}_\alpha(t, x; \eta) = O(\eta)$ as $\eta \to 0$.
-   - *Counterexample*: For all $\sigma > 0$, $0 < \alpha < 1$, $t > 0$, and $x > 0$,
+   - *Printed claim*: Lines 242–245 substitute $y(x)$ and $y(\eta)$ directly into (8) without
+     transposing $(y, \xi)$ or multiplying by the Jacobian $|dy/d\eta|$, yielding
+     $\bar{\mathcal{E}}_\alpha(t, x; \eta) = O(\eta)$ as $\eta \to 0$ for $0 < \alpha < 1$.
+   - *Counterexample*: For the true CEV transition density
+     $\bar{\mathcal{E}}_\alpha(t, x; \eta) = \mathcal{E}_\alpha(t, y(\eta); y(x))\,|dy/d\eta|$
+     and all $\sigma > 0$, $0 < \alpha < 1$, $t > 0$, and $x > 0$,
      `not_isBigO_cevFundSol_eta_nhdsGT_zero` proves $\bar{\mathcal{E}}_\alpha(t, x; \eta)$ is not
      $O(\eta)$ as $\eta \to 0^+$ (and at $\alpha = 1/2$ it converges to a strictly positive limit
      `tendsto_cevFundSol_nhdsGT_zero_eta_half`, [`CEVConvolution.lean`](Papers/arxiv_2501_18721/CEVConvolution.lean)).
@@ -250,3 +253,16 @@ with Lean 4 counterexamples and sharp repaired formulations in `namespace Papers
       (`cev_eq_of_tendsto_zero_of_linearGrowth_of_le_one`,
       `cev_eq_of_tendsto_zero_of_tacklind_of_lt_one` in
       [`SubcriticalUniqueness.lean`](Papers/arxiv_2501_18721/SubcriticalUniqueness.lean)).
+
+12. **Section 4, lines 309–319 and Section 6, lines 441–450 (`arXiv:2501.18721v1`): Domain clarifications.**
+    - *Subcritical Itô reduction*: Because $x = 0$ is attainable in finite time for $\alpha < 1$,
+      `isItoProcess_fellerCoord_cev` in [`StochasticBoundary.lean`](Papers/arxiv_2501_18721/StochasticBoundary.lean) applies the
+      open-set $C^2$ Itô formula up to any `ℱ`-stopping time $\tau$ on which $F > 0$ on
+      $\llbracket 0, \tau \rrbracket$ almost surely (non-vacuously witnessed on Wiener space by
+      `exists_stopped_cev_fellerCoord_witness`), while `isItoProcess_fellerCoord_cev_of_one_lt`
+      provides the unstopped global reduction for $\alpha > 1$ (where $x = 0$ is unattainable).
+    - *Black--Scholes call strike*: In [`BlackScholesTacklind.lean`](Papers/arxiv_2501_18721/BlackScholesTacklind.lean),
+      `bsCallFormula_isCEVCauchySol` assumes `0 < K`, matching the standing call-payoff assumption
+      $K > 0$ of (3) (`main.tex` line 99), while `callPayoff_mem_bsTacklind`,
+      `cevConvolutionClosedCall_isCEVClosedCauchySol`, and `cevCallFamily_isCEVClosedCauchySol`
+      hold for all $K \ge 0$.

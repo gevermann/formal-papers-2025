@@ -335,8 +335,7 @@ def KCycleGraph.flipCycleIso (K : KCycleGraph) (m : Fin K.numCycles) :
 /-- `flipCycleIso` fixes the central vertex. -/
 @[simp]
 theorem KCycleGraph.flipCycleIso_center (K : KCycleGraph) (m : Fin K.numCycles) :
-    K.flipCycleIso m .center = .center := by
-  rfl
+    K.flipCycleIso m .center = .center := by rfl
 
 /-- Action of `flipCycleIso m` on vertices of cycle `C_{m+1}`. -/
 theorem KCycleGraph.flipCycleIso_cycle_self (K : KCycleGraph) (m : Fin K.numCycles)
@@ -357,11 +356,15 @@ def KCycleGraph.walkDownToCenter (K : KCycleGraph) (i : Fin K.numCycles) :
         (K.walkDownToCenter i p (Nat.lt_of_succ_lt hp))
 
 theorem KCycleGraph.length_walkDownToCenter (K : KCycleGraph) (i : Fin K.numCycles) :
-    ∀ (p : ℕ) (hp : p < K.cycleLen i), (K.walkDownToCenter i p hp).length = p + 1
-  | 0, _ => rfl
-  | p + 1, hp => by
-    simp only [KCycleGraph.walkDownToCenter, SimpleGraph.Walk.length_cons,
-      K.length_walkDownToCenter i p (Nat.lt_of_succ_lt hp)]
+    ∀ (p : ℕ) (hp : p < K.cycleLen i), (K.walkDownToCenter i p hp).length = p + 1 := by
+  intro p
+  induction p with
+  | zero => intro _; rfl
+  | succ p ih =>
+    intro hp
+    change (SimpleGraph.Walk.cons _ (K.walkDownToCenter i p (Nat.lt_of_succ_lt hp))).length =
+      p + 1 + 1
+    rw [SimpleGraph.Walk.length_cons, ih (Nat.lt_of_succ_lt hp)]
 
 /-- Walk of length `l_i - p` upward from `cycle i p` through `p + 1, …, l_i - 1` to `center`. -/
 def KCycleGraph.walkUpToCenter (K : KCycleGraph) (i : Fin K.numCycles) :
@@ -383,11 +386,15 @@ def KCycleGraph.walkUpToCenter (K : KCycleGraph) (i : Fin K.numCycles) :
         (K.walkUpToCenter i r (Nat.lt_of_succ_lt hr))
 
 theorem KCycleGraph.length_walkUpToCenter (K : KCycleGraph) (i : Fin K.numCycles) :
-    ∀ (r : ℕ) (hr : r < K.cycleLen i), (K.walkUpToCenter i r hr).length = r + 1
-  | 0, _ => rfl
-  | r + 1, hr => by
-    simp only [KCycleGraph.walkUpToCenter, SimpleGraph.Walk.length_cons,
-      K.length_walkUpToCenter i r (Nat.lt_of_succ_lt hr)]
+    ∀ (r : ℕ) (hr : r < K.cycleLen i), (K.walkUpToCenter i r hr).length = r + 1 := by
+  intro r
+  induction r with
+  | zero => intro _; rfl
+  | succ r ih =>
+    intro hr
+    change (SimpleGraph.Walk.cons _ (K.walkUpToCenter i r (Nat.lt_of_succ_lt hr))).length =
+      r + 1 + 1
+    rw [SimpleGraph.Walk.length_cons, ih (Nat.lt_of_succ_lt hr)]
 
 /-- Every `k`-cycle graph is connected. -/
 theorem KCycleGraph.connected (K : KCycleGraph) : K.toSimpleGraph.Connected := by

@@ -19,7 +19,7 @@ import TauCeti.Analysis.InnerProductSpace.HilbertSchmidt.Pythagoras
 # Setting of Data-Driven Regularization by Projection
 
 This module formalizes the sample-subspace geometry and the Hilbert–Schmidt least-squares
-functional `Φ(Z)` from Section 2 (`Setting`, `\label{Sec:Setting}`) of Martin Hanke and Otmar
+functional `Φ(Z)` from Section 2 (`Setting`) of Martin Hanke and Otmar
 Scherzer, *Addendum on data driven regularization by projection* (`arXiv:2508.07709v1`), over
 arbitrary (possibly infinite-dimensional) complete real Hilbert spaces `X` and `Y`:
 
@@ -44,20 +44,20 @@ arbitrary (possibly infinite-dimensional) complete real Hilbert spaces `X` and `
 
 ## Source correspondence
 
-`HanSch25.tex` (`arXiv:2508.07709v1`, Section 2, `\label{Sec:Setting}`):
+`HanSch25.tex` (`arXiv:2508.07709v1`, Section 2):
 
-* `\label{eq:op}` and `\label{eq:noisy}`: linear equation `K x = y` and training noise bound
+* Eq. `(1)` and eq. `(3)`: linear equation `K x = y` and training noise bound
   `‖y_k - K x_k‖ ≤ δ` (`hilbertSchmidtNorm_residual_le_of_noisy`,
   `two_hilbertSchmidtNorm_residual_le_of_noisy`).
-* `\label{eq:Xn}` and `\label{eq:SVD}`: nested spans `X_n`, synthesis/adjoint operators `X_n`,
+* Eqs. `(4)` and `(5)`: nested spans `X_n`, synthesis/adjoint operators `X_n`,
   `X_n^*`, and canonical sorted compact SVD (`colSpan_samplePrefix_mono`, `synthesisCLM_single_one`,
   `adjoint_synthesisCLM_apply`, `range_synthesisCLM`, `finrank_colSpan_le`,
   `antitone_singularVal_canonicalCompactSVD`).
-* `\label{eq:YandZ}` and `\label{eq:Phi}`: data quasimatrix `Y_n`, residual columns, and
+* Eqs. `(6)` and `(7)`: data quasimatrix `Y_n`, residual columns, and
   functional `Φ(Z) = ‖Y_n - Z Λ Ξ*‖_{HS}` (`residual_synthesisCLM_single`,
   `sum_norm_residual_sq_eq_hilbertSchmidtNorm_sq`, `CompactSVD.phiFunctional`,
   `CompactSVD.phiFunctional_comp_leftCLM`).
-* `\label{eq:Phi2}` and `\label{eq:Zn}`: unitary block concatenation `[Ξ Ξ']`, Pythagorean
+* Eqs. `(8)` and `(9)`: unitary block concatenation `[Ξ Ξ']`, Pythagorean
   splitting `Φ(Z)^2 = ‖Y_n Ξ - Z Λ‖_{HS}^2 + ‖Y_n Ξ'‖_{HS}^2`, and unique minimizer
   `Z_n = Y_n Ξ Λ⁻¹` (`CompactSVD.exists_orthonormal_orthogonal_rightVec`,
   `CompactSVD.phiFunctional_sq_eq_hilbertSchmidtNorm_concat`,
@@ -234,6 +234,7 @@ variable {X Y : Type*}
 variable {n : ℕ} {x : Fin n → X} (S : CompactSVD x)
 
 /-- Hilbert–Schmidt objective functional `Φ(Z) = ‖Y_n - Z Λ Ξ*‖_{HS}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def phiFunctional (yData : Fin n → Y)
     (Z : EuclideanSpace ℝ (Fin (Module.finrank ℝ (colSpan x))) →L[ℝ] Y) : ℝ :=
   (synthesisCLM yData - Z ∘L S.diagCLM ∘L S.rightCLM.adjoint).hilbertSchmidtNorm
@@ -261,6 +262,7 @@ theorem two_phiFunctional_comp_leftCLM (yData : Fin n → Y) (K : X →L[ℝ] Y)
   rw [S.phiFunctional_comp_leftCLM]
 
 /-- Unique minimizer `Z_n = Y_n Ξ Λ⁻¹` of `Φ(Z) = ‖Y_n - Z Λ Ξ*‖_{HS}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minimizerZ (yData : Fin n → Y) :
     EuclideanSpace ℝ (Fin (Module.finrank ℝ (colSpan x))) →L[ℝ] Y :=
   synthesisCLM yData ∘L S.rightCLM ∘L S.invDiagCLM
@@ -362,7 +364,7 @@ private lemma orthonormal_concat_rightVec
   · simp only [Function.comp_apply, finSumFinEquiv_apply_right, Fin.append_right, Sum.inr.injEq]
     exact orthonormal_iff_ite.mp hOrth i j
 
-/-- Unitary-invariance step in `\label{eq:Phi2}`: right-multiplying `Y_n - Z Λ Ξ*` by the
+/-- Unitary-invariance step in eq. `(8)`: right-multiplying `Y_n - Z Λ Ξ*` by the
 orthogonal block matrix `[Ξ Ξ']` preserves its squared Hilbert–Schmidt norm. -/
 theorem phiFunctional_sq_eq_hilbertSchmidtNorm_concat (yData : Fin n → Y)
     (Z : EuclideanSpace ℝ (Fin (Module.finrank ℝ (colSpan x))) →L[ℝ] Y)

@@ -83,7 +83,7 @@ Source file: `main.tex` (`arXiv:2511.15769v1`):
   `expDensity_one_deriv_neg`, `expDensity_one_strictAntiOn`,
   `expDensity_one_scaleScore_counterexample`,
   `exp_beta_le_hazard_mul_not_sufficient_counterexample`.
-* `\label{eq: exp joint survival}` (`main.tex:280-294`): `expSurvival`, `expDensity`,
+* Eq. (8) (`main.tex:280-294`): `expSurvival`, `expDensity`,
   `isSmoothLifetimePair_exp`, `isProbabilityMeasure_expJointMeasure`,
   `jointSurvival_expJointMeasure`, `hasAcceleratedFailureConditionals_expJointMeasure`,
   `fst_expJointMeasure_eq_expMeasure`, `hasLaw_fst_expJointMeasure`,
@@ -94,12 +94,12 @@ Source file: `main.tex` (`arXiv:2511.15769v1`):
   `tendsto_afcScaleScore_expDensity_one_nhdsGT_zero`, `csSup_afcScaleScore_expDensity_one`,
   `tendsto_afcScaleScore_expDensity_one_atTop`, `expHazard_eq`, `hazardRatio_const`, `expAccel`,
   `expAccel_eq_afcAccel`.
-* `\label{eq: exp ex}`–`\label{eq: exp cov}` (`main.tex:304-327`): `integral_fst_expJointMeasure`,
+* Eq. (9)–Eq. (13) (`main.tex:304-327`): `integral_fst_expJointMeasure`,
   `integral_snd_expJointMeasure`, `variance_fst_expJointMeasure`, `variance_snd_expJointMeasure`,
   `covariance_of_afc_exp`, `covariance_expJointMeasure`, `pearsonCorr_of_afc_exp`,
   `pearsonCorr_expJointMeasure`, `strictAntiOn_expCorr`, `pearsonCorr_expJointMeasure_mem_Icc`,
   `indepFun_expJointMeasure_zero`, `pearsonCorr_expJointMeasure_one`.
-* `\label{eq: Fygivx exp}` and Lambert-$W_{-1}$ simulator (`main.tex:328-334`, `main.tex:607-611`):
+* Eq. (14) and Lambert-$W_{-1}$ simulator (`main.tex:328-334`, `main.tex:607-611`):
   `expCondCdf`, `expCondMeasure`, `integral_Ioc_expJointDensity_div_expDensity`,
   `isProbabilityMeasure_expCondMeasure`, `cdf_expCondMeasure`, `expCondMeasure_tau_zero`,
   `map_neg_log_one_sub_div_uniform`, `expCondInvTransform`, `lambertArg_expCond_mem_Ioo`,

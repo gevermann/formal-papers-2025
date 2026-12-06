@@ -17,24 +17,24 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Zero-Stability Analysis for the Deep Random Difference Method (`arXiv:2506.20308v1`)
 
 This module formalizes Appendix A.2 (`Lemma 3`, `lem_priest`) of `arXiv:2506.20308v1` under
-standard Lean axioms: the nonlinear operator difference bound (`\eqref{eq_DelDh}`), pointwise error
-recursion (`\eqref{eq_bdDelv}`–`\eqref{eq_estDelv2}`), Jensen + Fubini moment propagation
-(`\eqref{eq_estMnV2}`–`\eqref{eq_estMnp1}`), backward sum and discrete Gronwall estimates
-(`\eqref{eq_Mk2Delv}`–`\eqref{eq_Gronwall}`), and the full zero-stability bound
-`\eqref{eq_estMn2Delv}`.
+standard Lean axioms: the nonlinear operator difference bound (Eq. (132)), pointwise error
+recursion (Eqs. (130)–(140)), Jensen + Fubini moment propagation
+(Eqs. (143)–(145)), backward sum and discrete Gronwall estimates
+(Eqs. (147)–(149)), and the full zero-stability bound
+Eq. (120).
 
 ## Main declarations
 
 - `Papers.arxiv_2506_20308.deltaV`, `deltaR`, `deltaV1`, `deltaV2`: error functions `\Delta v`,
   `\Delta R`, `\Delta V_1`, and `\Delta V_2`.
 - `Papers.arxiv_2506_20308.quasilinearOp_sub_generalizedOp_le`: step `(i)` operator difference
-  bound `|(\mathcal{D} - \hat{\mathcal{D}}) v| ≤ C_{\mathrm{nl}} |\Delta v|` (`\eqref{eq_DelDh}`).
+  bound `|(\mathcal{D} - \hat{\mathcal{D}}) v| ≤ C_{\mathrm{nl}} |\Delta v|` (Eq. (132)).
 - `Papers.arxiv_2506_20308.momentFunctional_deltaV2_le`: step `(iii)` Jensen + Fubini bound
-  `\mathbb{M}_n^2[\Delta V_2] ≤ \mathbb{M}_{n+1}^2[\Delta v]` (`\eqref{eq_estMnp1}`).
+  `\mathbb{M}_n^2[\Delta V_2] ≤ \mathbb{M}_{n+1}^2[\Delta v]` (Eq. (145)).
 - `Papers.arxiv_2506_20308.backward_step_sum_le`, `backward_discrete_gronwall`: step `(iv)`
-  discrete Gronwall estimates (`\eqref{eq_Mk2Delv}`, `\eqref{eq_Gronwall}`).
+  discrete Gronwall estimates (Eq. (147), Eq. (149)).
 - `Papers.arxiv_2506_20308.stability_moment_bound`, `stability_moment_bound_of_pos`: `Lemma 3`
-  (`lem_priest`, `\eqref{eq_estMn2Delv}`), guarded for linear PDEs (`C_{\mathrm{nl}} = C_f = 0`)
+  (`lem_priest`, Eq. (120)), guarded for linear PDEs (`C_{\mathrm{nl}} = C_f = 0`)
   and specialized for positive nonlinearity/Lipschitz constants.
 
 ## Source correspondence
@@ -63,7 +63,7 @@ open scoped Matrix.Norms.Frobenius
 section StabilityDefs
 
 /-- Solution approximation error `\Delta v(t, x) := v(t, x) - \hat{v}(t, x)`
-(`\eqref{eq_defdeltav}`). -/
+(Eq. (121)). -/
 noncomputable def deltaV {d : ℕ} (v vHat : ℝ → EuclideanSpace ℝ (Fin d) → ℝ)
     (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   v t x - vHat t x
@@ -77,7 +77,7 @@ theorem deltaV_apply {d : ℕ} (v vHat : ℝ → EuclideanSpace ℝ (Fin d) → 
     deltaV v vHat t x = v t x - vHat t x := by rfl
 
 /-- Expected residual difference `\Delta R(t, x) := \mathbb{E}[R(t, x, \xi; v)] -
-\mathbb{E}[R(t, x, \xi; \hat{v})]` (`\eqref{eq_defRi}`). -/
+\mathbb{E}[R(t, x, \xi; \hat{v})]` (Eq. (122)). -/
 noncomputable def deltaR {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     (P : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin q))
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
@@ -110,7 +110,7 @@ theorem deltaR_apply {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
         ∫ ω, rdmResidual μ σ f h vHat t x (ξ ω) ∂P := by rfl
 
 /-- Coefficient-mismatch error `\Delta V_1(t, x) := \mathbb{E}[v(t + h, x + \xi_h) -
-v(t + h, x + \hat{\xi}_h)]` (`\eqref{eq_defDeltaV1}`). -/
+v(t + h, x + \hat{\xi}_h)]` (Eq. (127)). -/
 noncomputable def deltaV1 {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     (P : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin q))
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
@@ -141,7 +141,7 @@ theorem deltaV1_apply {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
         v (t + h) (x + rdmShift μ σ vHat h t x (ξ ω))) ∂P := by rfl
 
 /-- Propagated approximation error
-`\Delta V_2(t, x) := \mathbb{E}[\Delta v(t + h, x + \hat{\xi}_h)]` (`\eqref{eq_defDeltaV2}`). -/
+`\Delta V_2(t, x) := \mathbb{E}[\Delta v(t + h, x + \hat{\xi}_h)]` (Eq. (128)). -/
 noncomputable def deltaV2 {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ}
     (P : Measure Ω) (ξ : Ω → EuclideanSpace ℝ (Fin q))
     (μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
@@ -190,7 +190,7 @@ private lemma frobenius_norm_mul_le {d q r : ℕ} (A : Matrix (Fin d) (Fin q) �
 
 /-- Step `(i)` operator difference estimate
 `|(\mathcal{D} - \hat{\mathcal{D}}) v(t, x)| ≤ C_{\mathrm{nl}} |\Delta v(t, x)|`
-from `\eqref{eq_DelDh}`. -/
+from Eq. (132). -/
 theorem quasilinearOp_sub_generalizedOp_le {d q : ℕ}
     {μ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
     {σ : ℝ → EuclideanSpace ℝ (Fin d) → ℝ → Matrix (Fin d) (Fin q) ℝ}
@@ -627,7 +627,7 @@ theorem momentFunctional_two_eq_integral_map {Ω : Type*} [MeasurableSpace Ω] {
 
 /-- Step `(iii)` Jensen + Fubini estimate
 `\mathbb{M}_n^2[\Delta V_2] ≤ \mathbb{M}_{n+1}^2[\Delta v]`
-(`\eqref{eq_estMnV2}`–`\eqref{eq_estMnp1}`), together with `P`-a.e. integrability of the shifted
+(Eqs. (143)–(145)), together with `P`-a.e. integrability of the shifted
 pilot evaluation and `L^2`-integrability of `\Delta V_2(t_n, X_n)`. -/
 theorem momentFunctional_deltaV2_le
     {Ω Ωξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ωξ] {d q : ℕ}
@@ -791,7 +791,7 @@ end JensenFubini
 
 section DiscreteGronwall
 
-/-- Step `(iv)` backward sum inequality (`\eqref{eq_Mk2Delv}`): summing
+/-- Step `(iv)` backward sum inequality (Eq. (147)): summing
 `M_n ≤ (1 + C_{\mathrm{st2}} h) (M_{n+1} + I_{4,n})` from `k` to `N - 1` and canceling
 `∑_{n=k+1}^{N-1} M_n`. -/
 theorem backward_step_sum_le {N : ℕ} {M I4 : ℕ → ℝ} {Cst2 h : ℝ}
@@ -830,7 +830,7 @@ theorem backward_step_sum_le {N : ℕ} {M I4 : ℕ → ℝ} {Cst2 h : ℝ}
           rw [hRHS1]; gcongr
   linarith [hRHS2]
 
-/-- Step `(iv)` backward discrete Gronwall inequality (`\eqref{eq_Gronwall}`): proved directly
+/-- Step `(iv)` backward discrete Gronwall inequality (Eq. (149)): proved directly
 from `Real.add_one_le_exp` (`1 + x ≤ exp x`). -/
 theorem backward_discrete_gronwall {N : ℕ} {M I4 : ℕ → ℝ} {Cst2 T h : ℝ}
     (hCst2 : 0 ≤ Cst2) (hT : 0 < T) (hN : 0 < N) (hh : h = T / (N : ℝ))
@@ -1088,7 +1088,7 @@ private lemma one_step_moment_and_integrable
           (3 * h * momentFunctional P X T N n 2 (deltaR Pξ ξ μ σ f h v vHat) +
             96 * Cloc ^ 2 * (1 + CEM) * h ^ 3)) := by ring
 
-/-- **Lemma 3**: zero-stability of the RDM formulation `\eqref{eq_ER0}` under
+/-- **Lemma 3**: zero-stability of the RDM formulation Eq. (17) under
 `PolyGrowthAssumptions`, `LipschitzNonlinearAssumptions`, and `EulerMaruyamaMomentAssumptions`.
 States the step-size restriction in multiplicative form `(24 C_{\mathrm{nl}}^2 + 12 C_f^2) h ≤ 1`
 (`h = T / N ≤ 1`), which also covers linear PDEs (`C_{\mathrm{nl}} = C_f = 0`). -/
@@ -1227,7 +1227,7 @@ theorem stability_moment_bound
     _ = Cst1 * Real.exp (Cst2 * T) * (Mfn N + h * ∑ n ∈ Finset.range N,
           momentFunctional P X T N n 2 (deltaR Pξ ξ μ σ f h v vHat) + T * h ^ 2) := by ring
 
-/-- **Lemma 3** (`\label{lem_priest}`, `min 1 (...)⁻¹` step-size corollary): recovers the literal
+/-- **Lemma 3** (`min 1 (...)⁻¹` step-size corollary): recovers the literal
 source condition `T / N ≤ min 1 (24 C_{\mathrm{nl}}^2 + 12 C_f^2)⁻¹` when
 `0 < 24 C_{\mathrm{nl}}^2 + 12 C_f^2`. -/
 theorem stability_moment_bound_of_pos

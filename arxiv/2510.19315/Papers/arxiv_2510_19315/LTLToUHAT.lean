@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,9 +22,9 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.PolyTimeNa
 import Mathlib.Tactic.Linarith
 
 /-!
-# Polynomial-Time Translation from LTL to UHAT (Proposition 12)
+# Polynomial-Time Translation from LTL to UHAT (Proposition 15)
 
-This module proves **Proposition 12 (`lem:ltl-uhat`)** of `arXiv:2510.19315`: given an LTL
+This module proves **Proposition 15 (`lem:ltl-uhat`)** of `arXiv:2510.19315v1`: given an LTL
 recognizer `R`, one can construct in polynomial time a well-formed UHAT `ltlToUHAT R` recognizing
 the exact same language as `R`.
 
@@ -131,8 +131,8 @@ and leaving all other slots unchanged. -/
       | (.atom, c) => if a = min (R.alphSize + 1) c then 1 else 0
       | _ => 0
 
-/-- Polynomial-time translation from an `LTLRecognizer` to an equivalent `UHAT` (Proposition 12,
-`lem:ltl-uhat` of `arXiv:2510.19315`). -/
+/-- Polynomial-time translation from an `LTLRecognizer` to an equivalent `UHAT` (Proposition 15,
+`lem:ltl-uhat` of `arXiv:2510.19315v1`). -/
 @[expose] def ltlToUHAT (R : LTLRecognizer) : UHAT :=
   let toks := R.formula.tokens
   let d := toks.length + 1
@@ -776,7 +776,7 @@ private theorem eval_temporalAttnLayer_until {d i s r : ℕ} (hd : 0 < d) (hi : 
   obtain ⟨t, ht, rfl⟩ := List.getElem_of_mem hv
   exact (hstep ⟨t, hys_len ▸ ht⟩).1
 
-/-- Exact language equivalence for **Proposition 12 (`lem:ltl-uhat`)**: for every `R`,
+/-- Exact language equivalence for **Proposition 15 (`lem:ltl-uhat`)**: for every `R`,
 `ltlToUHAT R` recognizes the exact same language as `R`. -/
 theorem language_ltlToUHAT (R : LTLRecognizer) (w : List (Fin R.alphSize)) :
     w ∈ R.language ↔ w.map (Fin.cast (ltlToUHAT_alphSize R).symm) ∈ (ltlToUHAT R).language := by
@@ -1381,7 +1381,7 @@ private theorem polyTime_ltlTokenLayers :
     congr 1; unfold ltlTokenLayers; dsimp only
     cases p.2.1.1 <;> simp
 
-/-- Polynomial-time computability for **Proposition 12 (`lem:ltl-uhat`)**: `ltlToUHAT` is
+/-- Polynomial-time computability for **Proposition 15 (`lem:ltl-uhat`)**: `ltlToUHAT` is
 computable in polynomial time. -/
 theorem polyTime_ltlToUHAT : ComputableInPolyTime ltlToUHAT encLTL encUHAT := by
   have halph := polyTime_ltl_unpack.fst'
@@ -1473,7 +1473,7 @@ theorem polyTime_ltlToUHAT : ComputableInPolyTime ltlToUHAT encLTL encUHAT := by
   exact ((halph.prod hd).prod (hemb.prod (hlayers.prod (hacc.prod hpos)))).of_enc_eq fun _ ↦ by
     simp [encUHAT_apply, ltlToUHAT]
 
-/-- **Proposition 12 (`lem:ltl-uhat`)**: given an LTL recognizer, one can construct in polynomial
+/-- **Proposition 15 (`lem:ltl-uhat`)**: given an LTL recognizer, one can construct in polynomial
 time a well-formed UHAT recognizing the exact same language. -/
 theorem ltl_to_uhat_polyTime :
     ∃ f : LTLRecognizer → UHAT,

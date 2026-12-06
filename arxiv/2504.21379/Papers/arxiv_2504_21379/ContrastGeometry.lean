@@ -29,7 +29,7 @@ Anastasiou and Piotr Fryzlewicz, *"Non-parametric multiple change-point detectio
 (`arXiv:2504.21379`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,7 +107,7 @@ theorem aggVec_comp_strictMono {g : ℝ → ℝ} (hg : StrictMono g)
 theorem aggregation_comp_strictMono {g : ℝ → ℝ} (hg : StrictMono g)
     (X : ℕ → ℝ) (T s e : ℕ) (L : MeanDominantNorm (Fin T)) (b : ℕ) :
     aggregation (fun t ↦ g (X t)) T s e L b = aggregation X T s e L b := by
-  simp only [aggregation_def, aggVec_comp_strictMono hg]
+  rw [aggregation_def _ T s e L b, aggregation_def X T s e L b, aggVec_comp_strictMono hg]
 
 /-- Invariance of `intervalArgmax` under any strictly monotone transformation `g : ℝ → ℝ`. -/
 theorem intervalArgmax_comp_strictMono {g : ℝ → ℝ} (hg : StrictMono g)
@@ -153,7 +153,7 @@ termination_by e - s
 theorem npidSorted_comp_strictMono {g : ℝ → ℝ} (hg : StrictMono g)
     (X : ℕ → ℝ) (T lam : ℕ) (zeta : ℝ) (L : MeanDominantNorm (Fin T)) :
     npidSorted (fun t ↦ g (X t)) T lam zeta L = npidSorted X T lam zeta L := by
-  simp only [npidSorted_def, npid_comp_strictMono hg]
+  rw [npidSorted_def, npidSorted_def, npid_comp_strictMono hg X T 1 T lam zeta L]
 
 end MonotoneInvariance
 
@@ -304,8 +304,8 @@ end NpidStructuralBounds
 
 section PopulationCusum
 
-/-- Normalized contrast kernel `\rho(r^*, b^*)` (`\eqref{rho}`). -/
-def rho (rStar bStar : ℝ) : ℝ :=
+/-- Normalized contrast kernel `\rho(r^*, b^*)` (Supplement §S3 Eq. (S8), `main_arxiv.tex:1395`). -/
+@[expose] def rho (rStar bStar : ℝ) : ℝ :=
   if bStar ≤ rStar then (1 - rStar) * √bStar / √(1 - bStar)
   else rStar * √(1 - bStar) / √bStar
 
@@ -493,7 +493,7 @@ theorem lemma_rho_relation {s r_j e : ℕ} (hsr : s ≤ r_j) (hre : r_j < e) :
 
 /-- Predicate that `[s, e]` isolates the `j`-th change-point `r j`
 (`r_{j-1} + 1 ≤ s ≤ r_j < e ≤ r_{j+1}`). -/
-def IsSingleCpInterval (r : ℕ → ℕ) (j s e : ℕ) : Prop :=
+@[expose] def IsSingleCpInterval (r : ℕ → ℕ) (j s e : ℕ) : Prop :=
   r (j - 1) + 1 ≤ s ∧ s ≤ r j ∧ r j < e ∧ e ≤ r (j + 1)
 
 /-- Unfolding equivalence for `IsSingleCpInterval`. -/
@@ -675,8 +675,8 @@ private lemma popCusum_two_laws {F : ℕ → Measure ℝ} {μ₀ μ₁ : Measure
     rw [hbal']
     ring
 
-/-- Population CUSUM on a single-change-point interval (`\eqref{bigDelta}`,
-`\eqref{relation_to_CUSUM}`). -/
+/-- Population CUSUM on a single-change-point interval (Supplement §S3 Eqs. (S7) and (S9),
+`main_arxiv.tex:1390, 1400`). -/
 theorem popCusum_single_cp {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {X : ℕ → Ω → ℝ} {T N : ℕ} {r : ℕ → ℕ} {segDist : ℕ → Measure ℝ}
     (hP : IsPiecewiseLaw P X T N r segDist) {j s b e : ℕ}

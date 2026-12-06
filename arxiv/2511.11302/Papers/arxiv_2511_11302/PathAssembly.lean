@@ -3,20 +3,24 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junqing Cai, Guanghui Wang, Yun Wang,
    Zhiwei Zhang, "Ore-type condition for antidirected Hamilton cycles in oriented graphs",
-   arXiv:2511.11302, https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
+   arXiv:2511.11302 (v2), https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2511_11302.BadVertices
-public import Papers.arxiv_2511_11302.PathAssemblyCase2
-public import Papers.arxiv_2511_11302.ProperPaths
+public import Papers.arxiv_2511_11302.Defs
+public import Papers.arxiv_2511_11302.PathAssemblyHelpers
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2511_11302.BadVertices
+import Papers.arxiv_2511_11302.PathAssemblyCase1
+import Papers.arxiv_2511_11302.PathAssemblyCase2
+import Papers.arxiv_2511_11302.Prep
+import Papers.arxiv_2511_11302.ProperPaths
 
 /-!
 # Antidirected Absorbing Path `P` Covering `A ∪ V(P₁) ∪ V(P₂) ∪ Bad` (Lemma 4.6)
@@ -45,7 +49,7 @@ cycles in oriented graphs* (`arXiv:2511.11302`):
 
 - `arXiv:2511.11302`
   `Ore-type_condition_for_antidirected_Hamilton_cycles_in_oriented_graphs.tex`:
-  - Section 4 (`\label{LEM-ACpath}`, lines 635–831):
+  - Section 4 (Lemma 4.6, lines 635–831):
     `exists_antidirected_absorbing_path_at_delta`, `exists_antidirected_absorbing_path`.
 
 ## Formalization Notes
@@ -53,7 +57,7 @@ cycles in oriented graphs* (`arXiv:2511.11302`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 

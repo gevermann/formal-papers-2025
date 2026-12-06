@@ -10,10 +10,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.SimpleGraph.UnitGraph
 public import PaperLib.InformationTheory.Coding.GraphIncidence
 public import PaperLib.InformationTheory.Coding.SpherePacking
-public import Papers.arxiv_2503_03421.Structure
 
+import Papers.arxiv_2503_03421.Structure
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -32,13 +33,17 @@ Unit Graphs Over $\mathbb{Z}_n$"* (`arXiv:2503.03421v1`):
    over any field $\mathbb{F}_q$ has parameters
    $[N \Phi \cdot 2^{2(m - 1)},\, 2^m N - 1,\, 2^{m - 1} \Phi]_q$.
 2. **Dual $q$-ary incidence code (`Theorem 2.9`, second part) and `Corollary 2.10`**: for all
-   $2^m N > 6$, the unit graph is bipartite of girth $4$ and the Euclidean dual code has
+   $2^m N \notin \{2, 6\}$ (equivalently $2^m N > 6$ when $r \ge 1$, and also covering $n = 4$ at
+   $r = 0, m = 2$), the unit graph is bipartite of girth $4$ and the Euclidean dual code has
    parameters $[N \Phi \cdot 2^{2(m - 1)},\, 2^m N (\Phi \cdot 2^{m - 2} - 1) + 1,\, 4]_q$
-   (for $m \ge 2$, and $N(\Phi - 2) + 1$ for $m = 1$), giving $3$-error detection and
-   $1$-error correction.
-3. **Small-order counterexamples at $2^m N \in \{2, 6\}$**:
+   (proved uniformly over $\mathbb{Q}$ for all $m \ge 1$, as $N \Phi 2^{2(m - 1)} - (2^m N - 1)$
+   in $\mathbb{N}$ for $m \ge 1$, and in factored $\mathbb{N}$-form for $m \ge 2$), giving
+   $3$-error detection and $1$-error correction.
+3. **Small-order boundary analysis at $2^m N \in \{2, 4, 6\}$**:
    * At $r = 0, m = 1$ ($G(\mathbb{Z}_2) \cong K_2$): acyclic of girth $0$, so
      $C_q(H)^\perp = \{0\}$ has dimension $0$ and minimum distance $0 \ne 4$.
+   * At $r = 0, m = 2$ ($G(\mathbb{Z}_4) \cong C_4$): a $4$-cycle of girth $4$, so
+     $\dim C_q(H)^\perp = 1$ and $d(C_q(H)^\perp) = 4$.
    * At $r = 1, p_1 = 3, n_1 = 1, m = 1$ ($G(\mathbb{Z}_3 \times \mathbb{Z}_2) \cong C_6$): a
      $6$-cycle of girth $6$, so $\dim C_q(H)^\perp = 1$ and $d(C_q(H)^\perp) = 6 \ne 4$.
 
@@ -49,11 +54,14 @@ Unit Graphs Over $\mathbb{Z}_n$"* (`arXiv:2503.03421v1`):
 * `Papers.arxiv_2503_03421.hammingMinDist_qaryCode_unitGraph_pi_odd_prod_two_pow`
 * `Papers.arxiv_2503_03421.finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow`
 * `Papers.arxiv_2503_03421.finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow_of_two_le`
+* `Papers.arxiv_2503_03421.finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow_rat`
 * `Papers.arxiv_2503_03421.girth_unitGraph_pi_odd_prod_two_pow`
 * `Papers.arxiv_2503_03421.hammingMinDist_dualQaryCode_unitGraph_pi_odd_prod_two_pow`
 * `Papers.arxiv_2503_03421.dualQaryCode_error_detection_and_correction`
 * `Papers.arxiv_2503_03421.finrank_dualQaryCode_unitGraph_zmod_two`
 * `Papers.arxiv_2503_03421.hammingMinDist_dualQaryCode_unitGraph_zmod_two`
+* `Papers.arxiv_2503_03421.girth_unitGraph_zmod_four`
+* `Papers.arxiv_2503_03421.hammingMinDist_dualQaryCode_unitGraph_zmod_four`
 * `Papers.arxiv_2503_03421.girth_unitGraph_zmod_three_prod_zmod_two`
 * `Papers.arxiv_2503_03421.finrank_dualQaryCode_unitGraph_zmod_three_prod_zmod_two`
 * `Papers.arxiv_2503_03421.hammingMinDist_dualQaryCode_unitGraph_zmod_three_prod_zmod_two`
@@ -61,19 +69,22 @@ Unit Graphs Over $\mathbb{Z}_n$"* (`arXiv:2503.03421v1`):
 ## Source correspondence
 
 `Apurba_1.tex` (Section 2):
-* Theorem 2.9 (unlabeled Theorem following `\label{leq3}`):
+* Theorem 2.9 (`Apurba_1.tex:301-308`):
   `card_edgeSet_unitGraph_pi_odd_prod_two_pow`,
   `finrank_qaryCode_unitGraph_pi_odd_prod_two_pow`,
   `hammingMinDist_qaryCode_unitGraph_pi_odd_prod_two_pow`,
   `finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow`,
   `finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow_of_two_le`,
+  `finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow_rat`,
   `girth_unitGraph_pi_odd_prod_two_pow`,
   `hammingMinDist_dualQaryCode_unitGraph_pi_odd_prod_two_pow`.
-* Corollary 2.10 (unlabeled Corollary following Theorem 2.9):
+* Corollary 2.10 (`Apurba_1.tex:316-318`):
   `dualQaryCode_error_detection_and_correction`.
-* Boundary counterexamples for $2^m N \le 6$:
+* Small-order boundary witnesses ($2^m N \in \{2, 4, 6\}$):
   `finrank_dualQaryCode_unitGraph_zmod_two`,
   `hammingMinDist_dualQaryCode_unitGraph_zmod_two`,
+  `girth_unitGraph_zmod_four`,
+  `hammingMinDist_dualQaryCode_unitGraph_zmod_four`,
   `girth_unitGraph_zmod_three_prod_zmod_two`,
   `finrank_dualQaryCode_unitGraph_zmod_three_prod_zmod_two`,
   `hammingMinDist_dualQaryCode_unitGraph_zmod_three_prod_zmod_two`.
@@ -89,10 +100,16 @@ are exceptions:
 2. For $r = 1, p_1 = 3, n_1 = 1, m = 1$ ($n = 6$, $G(\mathbb{Z}_3 \oplus \mathbb{Z}_2) \cong
    C_6$), the graph is a $6$-cycle of girth $6$, so $C_q(H)^\perp$ has dimension $1$ and minimum
    Hamming distance $6 \ne 4$.
-Both statements hold for all $2^m \prod_i p_i^{n_i} > 6$.
+Both statements hold sharply whenever $2^m \prod_i p_i^{n_i} \notin \{2, 6\}$ (which is
+equivalent to $2^m \prod_i p_i^{n_i} > 6$ for $r \ge 1$, and also covers $n = 4$ at $r = 0,
+m = 2$). In addition, the paper's dual-dimension formula $2^m N (\Phi 2^{m - 2} - 1) + 1$ uses a
+negative power $2^{-1} = 1 / 2$ at $m = 1$; in Lean,
+`finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow_rat` captures this formula uniformly over
+$\mathbb{Q}$ for all $m \ge 1$, while the $\mathbb{N}$-valued theorems avoid $\mathbb{N}$-truncation
+of `m - 2` at $m = 1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_03421
 
@@ -307,6 +324,76 @@ theorem finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow_of_two_le {F : Type*}
       _ = 2 ^ m * N * (Φ * 2 ^ (m - 2) - 1) + 2 ^ m * N := by ring
   omega
 
+/-- Paper's factored dual-dimension formula of Theorem 2.9 stated in `ℚ` with integer exponent
+`(m : ℤ) - 2`, holding uniformly for all `m ≥ 1` (including `m = 1`, where `2 ^ (-1 : ℤ) = 1 / 2`
+avoids `ℕ`-subtraction truncation). -/
+theorem finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow_rat {F : Type*} [Field F]
+    {r : ℕ} {p n : Fin r → ℕ} {m : ℕ} [∀ i, NeZero (p i ^ n i)]
+    [DecidableRel (unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))).Adj]
+    (hp : ∀ i, (p i).Prime ∧ Odd (p i)) (hn : ∀ i, 1 ≤ n i) (hm : 1 ≤ m) :
+    (Module.finrank F
+        ((unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))).incidenceCode F).euclideanDual :
+        ℚ) =
+      (2 : ℚ) ^ m * (∏ i, (p i ^ n i : ℚ)) *
+        ((∏ i, ((p i ^ n i).totient : ℚ)) * (2 : ℚ) ^ ((m : ℤ) - 2) - 1) + 1 := by
+  rw [finrank_dualQaryCode_unitGraph_pi_odd_prod_two_pow hp hn hm]
+  set N : ℕ := ∏ i, p i ^ n i
+  set Φ : ℕ := ∏ i, (p i ^ n i).totient
+  have hN1 : 1 ≤ N := Finset.one_le_prod fun i _ ↦ Nat.one_le_pow (n i) (p i) (hp i).1.pos
+  have hΦ1 : 1 ≤ Φ := Finset.one_le_prod fun i _ ↦
+    Nat.totient_pos.mpr (Nat.one_le_pow (n i) (p i) (hp i).1.pos)
+  have h2mN1 : 1 ≤ 2 ^ m * N := by
+    simpa using Nat.mul_le_mul Nat.one_le_two_pow hN1
+  have hle : 2 ^ m * N - 1 ≤ N * Φ * 2 ^ (2 * (m - 1)) := by
+    by_cases hm2 : 2 ≤ m
+    · have hexp : m ≤ 2 * (m - 1) := by omega
+      have hpow : 2 ^ m ≤ 2 ^ (2 * (m - 1)) := Nat.pow_le_pow_right (by decide) hexp
+      have h1 : 2 ^ m * N ≤ N * Φ * 2 ^ (2 * (m - 1)) := by
+        calc
+          2 ^ m * N = N * 1 * 2 ^ m := by ring
+          _ ≤ N * Φ * 2 ^ (2 * (m - 1)) :=
+            Nat.mul_le_mul (Nat.mul_le_mul_left N hΦ1) hpow
+      omega
+    · have hm1 : m = 1 := by omega
+      rw [hm1, pow_one, Nat.sub_self, mul_zero, pow_zero, mul_one]
+      rcases eq_or_ne r 0 with rfl | hr0
+      · simp [N, Φ]
+      · have hΦ2 : 2 ≤ Φ := by
+          have hi0 : Fin r := ⟨0, Nat.pos_of_ne_zero hr0⟩
+          have h2_le_i0 : 2 ≤ (p hi0 ^ n hi0).totient := by
+            rw [Nat.totient_prime_pow (hp hi0).1 (hn hi0)]
+            have hp3 : 3 ≤ p hi0 := by
+              have := (hp hi0).1.two_le
+              rcases (hp hi0).2 with ⟨k, hk⟩
+              omega
+            calc
+              2 ≤ p hi0 - 1 := by omega
+              _ = p hi0 ^ 0 * (p hi0 - 1) := by simp
+              _ ≤ p hi0 ^ (n hi0 - 1) * (p hi0 - 1) :=
+                Nat.mul_le_mul_right _ (Nat.one_le_pow _ _ (hp hi0).1.pos)
+          have hmem : hi0 ∈ Finset.univ := Finset.mem_univ hi0
+          calc
+            2 ≤ (p hi0 ^ n hi0).totient := h2_le_i0
+            _ ≤ ∏ i ∈ Finset.univ, (p i ^ n i).totient :=
+              Finset.single_le_prod
+                (fun i _ ↦ Nat.succ_le_of_lt
+                  (Nat.totient_pos.mpr (Nat.one_le_pow (n i) (p i) (hp i).1.pos)))
+                hmem
+        have h1 : 2 * N ≤ N * Φ := by
+          calc
+            2 * N = N * 2 := by ring
+            _ ≤ N * Φ := Nat.mul_le_mul_left N hΦ2
+        omega
+  rw [Nat.cast_sub hle, Nat.cast_sub h2mN1]
+  push_cast
+  have hpow_rat : (2 : ℚ) ^ (2 * (m - 1)) = (2 : ℚ) ^ m * (2 : ℚ) ^ ((m : ℤ) - 2) := by
+    have hexp : ((2 * (m - 1) : ℕ) : ℤ) = (m : ℤ) + ((m : ℤ) - 2) := by omega
+    rw [← zpow_natCast (2 : ℚ) (2 * (m - 1)), hexp, zpow_add₀ (by norm_num), zpow_natCast]
+  have hN_cast : (N : ℚ) = ∏ i, (p i ^ n i : ℚ) := by simp [N]
+  have hΦ_cast : (Φ : ℚ) = ∏ i, ((p i ^ n i).totient : ℚ) := by simp [Φ]
+  rw [← hN_cast, ← hΦ_cast, hpow_rat]
+  ring
+
 private lemma isUnit_natCast_zmod_prime_pow' {p n k : ℕ} (hp : p.Prime) (hn : 1 ≤ n)
     (hndvd : ¬ p ∣ k) : IsUnit (k : ZMod (p ^ n)) := by
   have : NeZero (p ^ n) := ⟨pow_ne_zero n hp.ne_zero⟩
@@ -367,11 +454,13 @@ private lemma girth_eq_four_of_isBipartite_of_four_cycle {V : Type*} {G : Simple
   omega
 
 /-- Girth of `unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))` equals `4` whenever
-`6 < 2 ^ m * ∏ i, p i ^ n i`. -/
+`2 ^ m * ∏ i, p i ^ n i ∉ ({2, 6} : Set ℕ)` (equivalently `6 < 2 ^ m * ∏ i, p i ^ n i` for
+`r ≥ 1`, and also covering `n = 4` at `r = 0, m = 2`). -/
 theorem girth_unitGraph_pi_odd_prod_two_pow {r : ℕ} {p n : Fin r → ℕ} {m : ℕ}
     [∀ i, NeZero (p i ^ n i)]
     (hp : ∀ i, (p i).Prime ∧ Odd (p i)) (hpair : Pairwise fun i j ↦ p i ≠ p j)
-    (hn : ∀ i, 1 ≤ n i) (hm : 1 ≤ m) (hgt6 : 6 < 2 ^ m * ∏ i, p i ^ n i) :
+    (hn : ∀ i, 1 ≤ n i) (hm : 1 ≤ m)
+    (hne2 : 2 ^ m * ∏ i, p i ^ n i ≠ 2) (hne6 : 2 ^ m * ∏ i, p i ^ n i ≠ 6) :
     (unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))).girth = 4 := by
   have : NeZero (2 ^ m) := ⟨Nat.ne_of_gt (Nat.two_pow_pos m)⟩
   have hbip := isBipartite_unitGraph_pi_odd_prod_two_pow (r := r) (p := p) (n := n) hm
@@ -431,8 +520,13 @@ theorem girth_unitGraph_pi_odd_prod_two_pow {r : ℕ} {p n : Fin r → ℕ} {m :
       fun h ↦ natCast_zmod_ne_of_lt' (m := 2 ^ m) (by omega) (by omega) (congrArg Prod.snd h)
     exact girth_eq_four_of_isBipartite_of_four_cycle hbip h01 h12 h23 h30 h02 h13
   · have hm1 : m = 1 := by omega
-    rw [hm1, pow_one] at hgt6
-    have hgt3 : 3 < ∏ i, p i ^ n i := by omega
+    rw [hm1, pow_one] at hne2 hne6
+    have hN_odd : Odd (∏ i, p i ^ n i) :=
+      Finset.prod_induction (fun i ↦ p i ^ n i) Odd (fun _ _ ha hb ↦ ha.mul hb)
+        (by decide) fun i _ ↦ (hp i).2.pow
+    have hgt3 : 3 < ∏ i, p i ^ n i := by
+      rcases hN_odd with ⟨k, hk⟩
+      omega
     by_cases hge5 : ∃ i₀ : Fin r, 5 ≤ p i₀
     · obtain ⟨i₀, hi₀⟩ := hge5
       have h5_le : 5 ≤ p i₀ ^ n i₀ :=
@@ -585,12 +679,13 @@ theorem girth_unitGraph_pi_odd_prod_two_pow {r : ℕ} {p n : Fin r → ℕ} {m :
 
 /-- Minimum Hamming distance of the Euclidean dual incidence code over any field `F` of
 `unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))` equals `4` whenever
-`6 < 2 ^ m * ∏ i, p i ^ n i`. -/
+`2 ^ m * ∏ i, p i ^ n i ∉ ({2, 6} : Set ℕ)`. -/
 theorem hammingMinDist_dualQaryCode_unitGraph_pi_odd_prod_two_pow {F : Type*} [Field F]
     [DecidableEq F] {r : ℕ} {p n : Fin r → ℕ} {m : ℕ} [∀ i, NeZero (p i ^ n i)]
     [DecidableRel (unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))).Adj]
     (hp : ∀ i, (p i).Prime ∧ Odd (p i)) (hpair : Pairwise fun i j ↦ p i ≠ p j)
-    (hn : ∀ i, 1 ≤ n i) (hm : 1 ≤ m) (hgt6 : 6 < 2 ^ m * ∏ i, p i ^ n i) :
+    (hn : ∀ i, 1 ≤ n i) (hm : 1 ≤ m)
+    (hne2 : 2 ^ m * ∏ i, p i ^ n i ≠ 2) (hne6 : 2 ^ m * ∏ i, p i ^ n i ≠ 6) :
     Set.hammingMinDist
         (((unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))).incidenceCode
             F).euclideanDual :
@@ -598,7 +693,7 @@ theorem hammingMinDist_dualQaryCode_unitGraph_pi_odd_prod_two_pow {F : Type*} [F
       4 := by
   have : NeZero (2 ^ m) := ⟨Nat.ne_of_gt (Nat.two_pow_pos m)⟩
   have hbip := isBipartite_unitGraph_pi_odd_prod_two_pow (r := r) (p := p) (n := n) hm
-  have hg := girth_unitGraph_pi_odd_prod_two_pow hp hpair hn hm hgt6
+  have hg := girth_unitGraph_pi_odd_prod_two_pow hp hpair hn hm hne2 hne6
   have hcyc : ¬ (unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))).IsAcyclic := by
     intro hacyc
     rw [hacyc.girth_eq_zero] at hg
@@ -607,13 +702,14 @@ theorem hammingMinDist_dualQaryCode_unitGraph_pi_odd_prod_two_pow {F : Type*} [F
 
 /-- Error-detection and error-correction capabilities (Corollary 2.10) of the Euclidean dual
 incidence code of `unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))` over a finite field `F`
-for `6 < 2 ^ m * ∏ i, p i ^ n i`: it detects up to `3` errors and uniquely corrects any `1`
-error. -/
+for `2 ^ m * ∏ i, p i ^ n i ∉ ({2, 6} : Set ℕ)`: it detects up to `3` errors and uniquely corrects
+any `1` error. -/
 theorem dualQaryCode_error_detection_and_correction {F : Type*} [Field F] [Fintype F]
     [DecidableEq F] {r : ℕ} {p n : Fin r → ℕ} {m : ℕ} [∀ i, NeZero (p i ^ n i)]
     [DecidableRel (unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))).Adj]
     (hp : ∀ i, (p i).Prime ∧ Odd (p i)) (hpair : Pairwise fun i j ↦ p i ≠ p j)
-    (hn : ∀ i, 1 ≤ n i) (hm : 1 ≤ m) (hgt6 : 6 < 2 ^ m * ∏ i, p i ^ n i) :
+    (hn : ∀ i, 1 ≤ n i) (hm : 1 ≤ m)
+    (hne2 : 2 ^ m * ∏ i, p i ^ n i ≠ 2) (hne6 : 2 ^ m * ∏ i, p i ^ n i ≠ 6) :
     let G := unitGraph ((∀ i, ZMod (p i ^ n i)) × ZMod (2 ^ m))
     let C : Set (G.edgeFinset → F) :=
       ((G.incidenceCode F).euclideanDual : Set (G.edgeFinset → F))
@@ -623,7 +719,7 @@ theorem dualQaryCode_error_detection_and_correction {F : Type*} [Field F] [Finty
   have : NeZero (2 ^ m) := ⟨Nat.ne_of_gt (Nat.two_pow_pos m)⟩
   intro G C
   have hd : Set.hammingMinDist C = 4 :=
-    hammingMinDist_dualQaryCode_unitGraph_pi_odd_prod_two_pow hp hpair hn hm hgt6
+    hammingMinDist_dualQaryCode_unitGraph_pi_odd_prod_two_pow hp hpair hn hm hne2 hne6
   refine ⟨?_, ?_⟩
   · intro c y hc hne hdist hy
     have hle := Set.hammingMinDist_le hy hc hne
@@ -633,7 +729,7 @@ theorem dualQaryCode_error_detection_and_correction {F : Type*} [Field F] [Finty
     exact TauCeti.eq_of_mem_hammingBall_of_two_mul_add_one_le_hammingMinDist
       (by omega) hc₁ hc₂ hy₁ hy₂
 
-/-! ### Source Discrepancy Counterexamples at $n = 2$ and $n = 6$ -/
+/-! ### Small-Order Boundary Analysis at $n = 2$, $n = 4$, and $n = 6$ -/
 
 /-- At $r = 0, m = 1$ ($n = 2$, $G(\mathbb{Z}_2) \cong K_2$), the unit graph has `1` edge and is
 acyclic, so its Euclidean dual incidence code over any field `F` has dimension `0`. -/
@@ -670,6 +766,47 @@ theorem hammingMinDist_dualQaryCode_unitGraph_zmod_two {F : Type*} [Field F] [De
     by_contra hne
     exact not_isAcyclic_of_euclideanDual_incidenceCode_ne_bot _ F hne hacyc
   rw [hbot, Submodule.bot_coe, Set.hammingMinDist_singleton]
+
+private lemma isBipartite_unitGraph_zmod_four :
+    (unitGraph (ZMod 4)).IsBipartite := by
+  let f : ZMod 4 →+* ZMod 2 := ZMod.castHom (by decide : 2 ∣ 4) (ZMod 2)
+  let col : ZMod 4 → Fin 2 := fun x ↦ ⟨(f x).val, (f x).val_lt⟩
+  refine ⟨Coloring.mk col fun {x y} hadj hcol ↦ ?_⟩
+  have hu : IsUnit (f x + f y) := by
+    rw [← map_add]
+    exact hadj.2.map f
+  have hne0 : (f x + f y).val ≠ 0 :=
+    fun h0 ↦ hu.ne_zero (ZMod.val_injective 2 (by simpa using h0))
+  have hval : (f x).val = (f y).val := Fin.ext_iff.mp hcol
+  rw [ZMod.val_add, hval] at hne0
+  have hxlt := (f y).val_lt
+  omega
+
+/-- Positive boundary witness at $r = 0, m = 2$ ($n = 4$): $G(\mathbb{Z}_4) \cong C_4$ is
+bipartite of girth `4`. -/
+theorem girth_unitGraph_zmod_four :
+    (unitGraph (ZMod 4)).girth = 4 := by
+  have hbip := isBipartite_unitGraph_zmod_four
+  have h01 : (unitGraph (ZMod 4)).Adj 0 1 := by decide
+  have h12 : (unitGraph (ZMod 4)).Adj 1 2 := by decide
+  have h23 : (unitGraph (ZMod 4)).Adj 2 3 := by decide
+  have h30 : (unitGraph (ZMod 4)).Adj 3 0 := by decide
+  exact girth_eq_four_of_isBipartite_of_four_cycle hbip h01 h12 h23 h30 (by decide) (by decide)
+
+/-- Positive boundary witness at $r = 0, m = 2$ ($n = 4$): the Euclidean dual incidence code of
+$G(\mathbb{Z}_4)$ over any field `F` has minimum Hamming distance `4`. -/
+theorem hammingMinDist_dualQaryCode_unitGraph_zmod_four {F : Type*} [Field F] [DecidableEq F] :
+    Set.hammingMinDist
+        (((unitGraph (ZMod 4)).incidenceCode F).euclideanDual :
+          Set ((unitGraph (ZMod 4)).edgeFinset → F)) =
+      4 := by
+  have hbip := isBipartite_unitGraph_zmod_four
+  have hg := girth_unitGraph_zmod_four
+  have hcyc : ¬ (unitGraph (ZMod 4)).IsAcyclic := by
+    intro hacyc
+    rw [hacyc.girth_eq_zero] at hg
+    omega
+  rw [hammingMinDist_euclideanDual_incidenceCode_eq_girth_of_isBipartite _ F hcyc hbip, hg]
 
 private lemma isBipartite_unitGraph_zmod_three_prod_zmod_two :
     (unitGraph (ZMod 3 × ZMod 2)).IsBipartite := by

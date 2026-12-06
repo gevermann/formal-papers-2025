@@ -52,7 +52,7 @@ number* (`arXiv:2502.10136`), under standard Lean axioms.
 * `Papers.arxiv_2502_10136.le_radiusCaptureNumber_of_exists_adj_edist_succ` and
   `Papers.arxiv_2502_10136.le_radiusCaptureNumber_of_exists_adj_dist_succ`:
   Lemma.
-* `Papers.arxiv_2502_10136.cubicVT24_6` and its verified properties
+* `Papers.arxiv_2502_10136.cubicVT24Six` and its verified properties
   (`cubicVT24_6_isRegularOfDegree`, `cubicVT24_6_connected`, `cubicVT24_6_isVertexTransitive`,
   `cubicVT24_6_exists_subgroup_mulCayley_iso`, `cubicVT24_6_existsUnique_antipode`,
   `cubicVT24_6_radius`, `cubicVT24_6_radiusCaptureNumber`):
@@ -62,23 +62,23 @@ number* (`arXiv:2502.10136`), under standard Lean axioms.
 ## Source correspondence
 
 * `main.tex:169`: `IsGenerouslyTransitive`.
-* Theorem (`\label{thm:strongAut}`, `main.tex:171–176`):
+* Theorem 7 (`main.tex:171–176`):
   `IsGenerouslyTransitive.radiusCaptureNumber_eq`.
-* Corollary (`\label{cor:cayley}`, `main.tex:178–184`):
+* Corollary 8 (`main.tex:178–184`):
   `isGenerouslyTransitive_mulCayley`, `radiusCaptureNumber_mulCayley`, and additive counterparts.
-* Lemma (`\label{l:Distance-transitive}`, `main.tex:189–195`) & Corollary
-  (`\label{thm:distance-transitive}`, `main.tex:200–202`):
+* Lemma 9 (`main.tex:189–195`) & Corollary 10
+  (`main.tex:200–202`):
   `IsDistanceTransitive.isGenerouslyTransitive`, `IsDistanceTransitive.radiusCaptureNumber_eq`.
-* Corollary (`\label{thm:Johnson}`, `main.tex:204–210`):
+* Corollary 11 (`main.tex:204–210`):
   `radius_johnsonGraph`, `radiusCaptureNumber_johnsonGraph`, `radiusCaptureNumber_johnsonGraph_fin`.
-* Theorem (`\label{thm:GeneralizedJohnson}`, `main.tex:221–245`):
+* Theorem 12 (`main.tex:221–245`):
   `isGenerouslyTransitive_generalizedJohnsonGraph`,
   `radiusCaptureNumber_generalizedJohnsonGraph`, `radiusCaptureNumber_kneserGraph`.
-* Lemma (`\label{l:distance}`, `main.tex:267–273`):
+* Lemma 13 (`main.tex:267–273`):
   `le_radiusCaptureNumber_of_exists_adj_edist_succ`,
   `le_radiusCaptureNumber_of_exists_adj_dist_succ`.
-* Figure (`\label{fig:graph-cd-rad-2}`, `main.tex:276–355`):
-  `cubicVT24_6` and `cubicVT24_6_radiusCaptureNumber_eq_radius_sub_two`.
+* Figure 1 (`main.tex:276–355`):
+  `cubicVT24Six` and `cubicVT24_6_radiusCaptureNumber_eq_radius_sub_two`.
 
 ## Formalization Notes
 
@@ -91,7 +91,7 @@ open SimpleGraph
 
 namespace Papers.arxiv_2502_10136
 
-/-! ### 1. Generously Transitive Graphs and Theorem `thm:strongAut` -/
+/-! ### 1. Generously Transitive Graphs and Theorem 7 -/
 
 section GenerouslyTransitive
 
@@ -439,11 +439,11 @@ theorem radiusCaptureNumber_kneserGraph (V : Type*) [Finite V] (k : ℕ) :
 
 end JohnsonAndGeneralizedJohnson
 
-/-! ### 4. Distance-Extension Lower Bound (`l:distance`) -/
+/-! ### 4. Distance-Extension Lower Bound (Lemma 13) -/
 
 section DistanceLowerBound
 
-/-- **Lemma, extended-distance form**: if `(i : ℕ∞) ≤ G.radius`, and every
+/-- **Lemma 13, extended-distance form**: if `(i : ℕ∞) ≤ G.radius`, and every
 pair `(x, y)` at extended distance `i` admits a neighbor `y'` of `y` at extended distance `i + 1`
 from `x`, then `(i : ℕ∞) ≤ radiusCaptureNumber G`. -/
 theorem le_radiusCaptureNumber_of_exists_adj_edist_succ {V : Type*} {G : SimpleGraph V}
@@ -525,7 +525,7 @@ theorem le_radiusCaptureNumber_of_exists_adj_edist_succ {V : Type*} {G : SimpleG
             norm_cast
           exact hr'2.le
 
-/-- **Lemma, finite-distance form**: if `G` is connected,
+/-- **Lemma 13, finite-distance form**: if `G` is connected,
 `(i : ℕ∞) ≤ G.radius`, and every pair `(x, y)` with `G.dist x y = i` admits `y'` adjacent to `y`
 with `G.dist x y' = i + 1`, then `(i : ℕ∞) ≤ radiusCaptureNumber G`. -/
 theorem le_radiusCaptureNumber_of_exists_adj_dist_succ {V : Type*} {G : SimpleGraph V}
@@ -575,7 +575,7 @@ private def cubicVT24_6Nbrs (u : Fin 24) : List ℕ :=
   | _ => [3, 12, 14]
 
 /-- The 36 undirected edges of `CubicVT[24,6]` matching lines 314–350 of `main.tex`. -/
-def cubicVT24_6Edges : List (Fin 24 × Fin 24) :=
+def cubicVT24SixEdges : List (Fin 24 × Fin 24) :=
   [ (0, 1), (0, 2), (0, 3), (1, 20), (1, 21), (2, 18), (2, 22), (3, 19), (3, 23),
     (4, 5), (4, 16), (4, 17), (5, 8), (5, 9), (6, 12), (6, 13), (6, 15), (7, 10),
     (7, 11), (7, 14), (8, 11), (8, 13), (9, 10), (9, 12), (10, 21), (11, 20),
@@ -592,32 +592,32 @@ private lemma cubicVT24_6AdjBool_symm :
     ∀ u v : Fin 24, cubicVT24_6AdjBool u v = cubicVT24_6AdjBool v u := by
   decide
 
-/-- The 24-vertex cubic vertex-transitive Cayley graph `CubicVT[24,6]` (`fig:graph-cd-rad-2`,
+/-- The 24-vertex cubic vertex-transitive Cayley graph `CubicVT[24,6]` (Figure 1,
 `main.tex:276–355`). -/
-def cubicVT24_6 : SimpleGraph (Fin 24) where
+def cubicVT24Six : SimpleGraph (Fin 24) where
   Adj u v := cubicVT24_6AdjBool u v = true
   symm := ⟨fun u v h ↦ by rwa [cubicVT24_6AdjBool_symm]⟩
   loopless := ⟨fun u h ↦ by
     rw [cubicVT24_6AdjBool_irrefl u] at h
     exact Bool.false_ne_true h⟩
 
-/-- Adjacency characterization of `cubicVT24_6` via `cubicVT24_6Edges`. -/
+/-- Adjacency characterization of `cubicVT24Six` via `cubicVT24SixEdges`. -/
 @[simp, grind =]
 theorem cubicVT24_6_adj (u v : Fin 24) :
-    cubicVT24_6.Adj u v ↔ (u, v) ∈ cubicVT24_6Edges ∨ (v, u) ∈ cubicVT24_6Edges := by
+    cubicVT24Six.Adj u v ↔ (u, v) ∈ cubicVT24SixEdges ∨ (v, u) ∈ cubicVT24SixEdges := by
   change cubicVT24_6AdjBool u v = true ↔ _
   revert u v
   decide
 
-instance instDecidableRelCubicVT24_6Adj : DecidableRel cubicVT24_6.Adj :=
+instance instDecidableRelCubicVT24SixAdj : DecidableRel cubicVT24Six.Adj :=
   fun u v ↦ decidable_of_iff
-    ((u, v) ∈ cubicVT24_6Edges ∨ (v, u) ∈ cubicVT24_6Edges) (cubicVT24_6_adj u v).symm
+    ((u, v) ∈ cubicVT24SixEdges ∨ (v, u) ∈ cubicVT24SixEdges) (cubicVT24_6_adj u v).symm
 
-/-- `cubicVT24_6` is cubic (3-regular). -/
-theorem cubicVT24_6_isRegularOfDegree : cubicVT24_6.IsRegularOfDegree 3 := by
+/-- `cubicVT24Six` is cubic (3-regular). -/
+theorem cubicVT24_6_isRegularOfDegree : cubicVT24Six.IsRegularOfDegree 3 := by
   intro v
   rw [← SimpleGraph.card_neighborFinset_eq_degree]
-  have hnf : cubicVT24_6.neighborFinset v =
+  have hnf : cubicVT24Six.neighborFinset v =
       Finset.univ.filter (fun w : Fin 24 ↦ cubicVT24_6AdjBool v w = true) := by
     ext w
     simp only [SimpleGraph.mem_neighborFinset, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -642,7 +642,7 @@ private def aPermFn (x : Fin 24) : Fin 24 := permFromVec aVec x
 private def bPermFn (x : Fin 24) : Fin 24 := permFromVec bVec x
 private def bInvPermFn (x : Fin 24) : Fin 24 := permFromVec bInvVec x
 
-private def aAut : cubicVT24_6 ≃g cubicVT24_6 where
+private def aAut : cubicVT24Six ≃g cubicVT24Six where
   toFun := aPermFn
   invFun := aPermFn
   left_inv := by decide
@@ -654,7 +654,7 @@ private def aAut : cubicVT24_6 ≃g cubicVT24_6 where
     revert u v
     decide
 
-private def bAut : cubicVT24_6 ≃g cubicVT24_6 where
+private def bAut : cubicVT24Six ≃g cubicVT24Six where
   toFun := bPermFn
   invFun := bInvPermFn
   left_inv := by decide
@@ -666,7 +666,7 @@ private def bAut : cubicVT24_6 ≃g cubicVT24_6 where
     revert u v
     decide
 
-private def regularAutAux : ℕ → (cubicVT24_6 ≃g cubicVT24_6)
+private def regularAutAux : ℕ → (cubicVT24Six ≃g cubicVT24Six)
   | 0 => 1
   | 1 => aAut
   | 2 => bAut
@@ -692,7 +692,7 @@ private def regularAutAux : ℕ → (cubicVT24_6 ≃g cubicVT24_6)
   | 22 => bAut * aAut
   | _ => bAut⁻¹ * aAut
 
-private def regularAut (v : Fin 24) : cubicVT24_6 ≃g cubicVT24_6 :=
+private def regularAut (v : Fin 24) : cubicVT24Six ≃g cubicVT24Six :=
   regularAutAux v.val
 
 private def regularFn (v x : Fin 24) : Fin 24 :=
@@ -740,8 +740,8 @@ private lemma regularFn_b_mul :
   decide
 
 private lemma regularAut_mem_closure (v : Fin 24) :
-    regularAut v ∈ Subgroup.closure ({aAut, bAut} : Set (cubicVT24_6 ≃g cubicVT24_6)) := by
-  let H := Subgroup.closure ({aAut, bAut} : Set (cubicVT24_6 ≃g cubicVT24_6))
+    regularAut v ∈ Subgroup.closure ({aAut, bAut} : Set (cubicVT24Six ≃g cubicVT24Six)) := by
+  let H := Subgroup.closure ({aAut, bAut} : Set (cubicVT24Six ≃g cubicVT24Six))
   have ha : aAut ∈ H := Subgroup.subset_closure (by simp)
   have hb : bAut ∈ H := Subgroup.subset_closure (by simp)
   have hbi : bAut⁻¹ ∈ H := H.inv_mem hb
@@ -749,8 +749,8 @@ private lemma regularAut_mem_closure (v : Fin 24) :
     simp only [regularAut, regularAutAux] <;>
     repeat first | exact H.one_mem | exact ha | exact hb | exact hbi | apply H.mul_mem
 
-private lemma mem_closure_eq_regularAut {g : cubicVT24_6 ≃g cubicVT24_6}
-    (hg : g ∈ Subgroup.closure ({aAut, bAut} : Set (cubicVT24_6 ≃g cubicVT24_6))) :
+private lemma mem_closure_eq_regularAut {g : cubicVT24Six ≃g cubicVT24Six}
+    (hg : g ∈ Subgroup.closure ({aAut, bAut} : Set (cubicVT24Six ≃g cubicVT24Six))) :
     g = regularAut (g 0) := by
   have hK : ∀ v : Fin 24, g * regularAut v = regularAut (g v) := by
     induction hg using Subgroup.closure_induction with
@@ -781,8 +781,8 @@ private lemma mem_closure_eq_regularAut {g : cubicVT24_6 ≃g cubicVT24_6}
       exact inv_mul_eq_iff_eq_mul.mpr hx.symm
   simpa [regularAut, regularAutAux] using hK 0
 
-/-- `cubicVT24_6` is vertex-transitive. -/
-theorem cubicVT24_6_isVertexTransitive : cubicVT24_6.IsVertexTransitive := by
+/-- `cubicVT24Six` is vertex-transitive. -/
+theorem cubicVT24_6_isVertexTransitive : cubicVT24Six.IsVertexTransitive := by
   rw [SimpleGraph.isVertexTransitive_iff]
   intro u v
   refine ⟨regularAut v * (regularAut u)⁻¹, ?_⟩
@@ -790,13 +790,13 @@ theorem cubicVT24_6_isVertexTransitive : cubicVT24_6.IsVertexTransitive := by
     rw [← RelIso.mul_apply, mul_assoc, inv_mul_cancel, mul_one, regularAut_zero]
   rwa [regularAut_zero] at hu
 
-/-- `cubicVT24_6` is isomorphic to a Cayley graph `mulCayley S` over a regular 24-element
-subgroup `H ≤ (cubicVT24_6 ≃g cubicVT24_6)`. -/
+/-- `cubicVT24Six` is isomorphic to a Cayley graph `mulCayley S` over a regular 24-element
+subgroup `H ≤ (cubicVT24Six ≃g cubicVT24Six)`. -/
 theorem cubicVT24_6_exists_subgroup_mulCayley_iso :
-    ∃ (H : Subgroup (cubicVT24_6 ≃g cubicVT24_6)) (S : Set H),
-      Nonempty (mulCayley S ≃g cubicVT24_6) := by
-  let H : Subgroup (cubicVT24_6 ≃g cubicVT24_6) := Subgroup.closure {aAut, bAut}
-  let S : Set H := {s : H | cubicVT24_6.Adj 0 (s.1 0)}
+    ∃ (H : Subgroup (cubicVT24Six ≃g cubicVT24Six)) (S : Set H),
+      Nonempty (mulCayley S ≃g cubicVT24Six) := by
+  let H : Subgroup (cubicVT24Six ≃g cubicVT24Six) := Subgroup.closure {aAut, bAut}
+  let S : Set H := {s : H | cubicVT24Six.Adj 0 (s.1 0)}
   refine ⟨H, S, ⟨?_⟩⟩
   refine
     { toEquiv :=
@@ -806,16 +806,16 @@ theorem cubicVT24_6_exists_subgroup_mulCayley_iso :
           right_inv := fun v ↦ regularAut_zero v }
       map_rel_iff' := ?_ }
   intro g₁ g₂
-  have hshift : cubicVT24_6.Adj (g₁.1 0) (g₂.1 0) ↔ (g₁⁻¹ * g₂) ∈ S := by
-    have h1 : cubicVT24_6.Adj (g₁.1⁻¹ (g₁.1 0)) (g₁.1⁻¹ (g₂.1 0)) ↔
-        cubicVT24_6.Adj (g₁.1 0) (g₂.1 0) := g₁.1⁻¹.map_rel_iff
+  have hshift : cubicVT24Six.Adj (g₁.1 0) (g₂.1 0) ↔ (g₁⁻¹ * g₂) ∈ S := by
+    have h1 : cubicVT24Six.Adj (g₁.1⁻¹ (g₁.1 0)) (g₁.1⁻¹ (g₂.1 0)) ↔
+        cubicVT24Six.Adj (g₁.1 0) (g₂.1 0) := g₁.1⁻¹.map_rel_iff
     have h2 : g₁.1⁻¹ (g₁.1 0) = 0 := by simp
     have h3 : g₁.1⁻¹ (g₂.1 0) = (g₁⁻¹ * g₂).1 0 := rfl
     rw [h2, h3] at h1
     exact h1.symm
-  have hshift' : cubicVT24_6.Adj (g₂.1 0) (g₁.1 0) ↔ (g₂⁻¹ * g₁) ∈ S := by
-    have h1 : cubicVT24_6.Adj (g₂.1⁻¹ (g₂.1 0)) (g₂.1⁻¹ (g₁.1 0)) ↔
-        cubicVT24_6.Adj (g₂.1 0) (g₁.1 0) := g₂.1⁻¹.map_rel_iff
+  have hshift' : cubicVT24Six.Adj (g₂.1 0) (g₁.1 0) ↔ (g₂⁻¹ * g₁) ∈ S := by
+    have h1 : cubicVT24Six.Adj (g₂.1⁻¹ (g₂.1 0)) (g₂.1⁻¹ (g₁.1 0)) ↔
+        cubicVT24Six.Adj (g₂.1 0) (g₁.1 0) := g₂.1⁻¹.map_rel_iff
     have h2 : g₂.1⁻¹ (g₂.1 0) = 0 := by simp
     have h3 : g₂.1⁻¹ (g₁.1 0) = (g₂⁻¹ * g₁).1 0 := rfl
     rw [h2, h3] at h1
@@ -829,13 +829,13 @@ theorem cubicVT24_6_exists_subgroup_mulCayley_iso :
     · exact hshift.mpr hm
     · exact (hshift'.mpr hm).symm
 
-/-- `cubicVT24_6` is isomorphic to a Cayley graph `mulCayley S` over a finite subgroup
+/-- `cubicVT24Six` is isomorphic to a Cayley graph `mulCayley S` over a finite subgroup
 `H ≤ Equiv.Perm (Fin 24)`. -/
 theorem cubicVT24_6_exists_permSubgroup_mulCayley_iso :
     ∃ (H : Subgroup (Equiv.Perm (Fin 24))) (S : Set H),
-      Nonempty (mulCayley S ≃g cubicVT24_6) := by
+      Nonempty (mulCayley S ≃g cubicVT24Six) := by
   obtain ⟨H, S, ⟨φ⟩⟩ := cubicVT24_6_exists_subgroup_mulCayley_iso
-  let toPerm : (cubicVT24_6 ≃g cubicVT24_6) →* Equiv.Perm (Fin 24) :=
+  let toPerm : (cubicVT24Six ≃g cubicVT24Six) →* Equiv.Perm (Fin 24) :=
     { toFun := fun f ↦ f.toEquiv
       map_one' := Equiv.ext fun _ ↦ rfl
       map_mul' := fun _ _ ↦ Equiv.ext fun _ ↦ rfl }
@@ -884,7 +884,7 @@ private lemma layer0_pred :
   decide
 
 private lemma layer0_le_walk_length :
-    ∀ {u v : Fin 24} (p : cubicVT24_6.Walk u v), layer0 v ≤ layer0 u + p.length := by
+    ∀ {u v : Fin 24} (p : cubicVT24Six.Walk u v), layer0 v ≤ layer0 u + p.length := by
   intro u v p
   induction p with
   | nil => simp
@@ -895,7 +895,7 @@ private lemma layer0_le_walk_length :
     omega
 
 private lemma exists_walk_zero_layer0 :
-    ∀ k (v : Fin 24), layer0 v = k → ∃ p : cubicVT24_6.Walk 0 v, p.length = k := by
+    ∀ k (v : Fin 24), layer0 v = k → ∃ p : cubicVT24Six.Walk 0 v, p.length = k := by
   intro k
   induction k with
   | zero =>
@@ -908,14 +908,14 @@ private lemma exists_walk_zero_layer0 :
     obtain ⟨u, hadjb, hu⟩ := layer0_pred v (by rw [hv]; exact Nat.succ_pos m)
     have hu_eq : layer0 u = m := by omega
     obtain ⟨q, hq⟩ := ih u hu_eq
-    have hadj : cubicVT24_6.Adj u v := hadjb
+    have hadj : cubicVT24Six.Adj u v := hadjb
     exact ⟨q.concat hadj, by simp [hq]⟩
 
-private lemma cubicVT24_6_dist_zero (v : Fin 24) : cubicVT24_6.dist 0 v = layer0 v := by
+private lemma cubicVT24_6_dist_zero (v : Fin 24) : cubicVT24Six.dist 0 v = layer0 v := by
   obtain ⟨p, hp⟩ := exists_walk_zero_layer0 (layer0 v) v rfl
-  have hreach : cubicVT24_6.Reachable 0 v := ⟨p⟩
-  have hle : cubicVT24_6.dist 0 v ≤ layer0 v := (SimpleGraph.dist_le p).trans_eq hp
-  have hge : layer0 v ≤ cubicVT24_6.dist 0 v := by
+  have hreach : cubicVT24Six.Reachable 0 v := ⟨p⟩
+  have hle : cubicVT24Six.dist 0 v ≤ layer0 v := (SimpleGraph.dist_le p).trans_eq hp
+  have hge : layer0 v ≤ cubicVT24Six.dist 0 v := by
     obtain ⟨q, hq⟩ := hreach.exists_walk_length_eq_dist
     have hq0 := layer0_le_walk_length q
     change layer0 v ≤ layer0 0 + q.length at hq0
@@ -923,44 +923,44 @@ private lemma cubicVT24_6_dist_zero (v : Fin 24) : cubicVT24_6.dist 0 v = layer0
     exact hq0
   exact le_antisymm hle hge
 
-/-- `cubicVT24_6` is connected. -/
-theorem cubicVT24_6_connected : cubicVT24_6.Connected := by
+/-- `cubicVT24Six` is connected. -/
+theorem cubicVT24_6_connected : cubicVT24Six.Connected := by
   rw [SimpleGraph.connected_iff_exists_forall_reachable]
   refine ⟨0, fun v ↦ ?_⟩
   obtain ⟨p, _⟩ := exists_walk_zero_layer0 (layer0 v) v rfl
   exact ⟨p⟩
 
 private lemma cubicVT24_6_edist_zero (v : Fin 24) :
-    cubicVT24_6.edist 0 v = (layer0 v : ℕ∞) := by
+    cubicVT24Six.edist 0 v = (layer0 v : ℕ∞) := by
   rw [← (cubicVT24_6_connected 0 v).coe_dist_eq_edist, cubicVT24_6_dist_zero]
 
-private lemma cubicVT24_6_eccent_zero : cubicVT24_6.eccent 0 = 5 := by
+private lemma cubicVT24_6_eccent_zero : cubicVT24Six.eccent 0 = 5 := by
   refine le_antisymm ?_ ?_
   · rw [SimpleGraph.eccent_le_iff]
     intro v
     rw [cubicVT24_6_edist_zero, show (5 : ℕ∞) = ((5 : ℕ) : ℕ∞) from rfl, Nat.cast_le]
     revert v
     decide
-  · have h5 : cubicVT24_6.edist 0 5 = 5 := by
+  · have h5 : cubicVT24Six.edist 0 5 = 5 := by
       rw [cubicVT24_6_edist_zero]
       rfl
     exact h5 ▸ SimpleGraph.edist_le_eccent
 
-/-- Every vertex of `cubicVT24_6` has eccentricity `5`. -/
-theorem cubicVT24_6_eccent (v : Fin 24) : cubicVT24_6.eccent v = 5 := by
+/-- Every vertex of `cubicVT24Six` has eccentricity `5`. -/
+theorem cubicVT24_6_eccent (v : Fin 24) : cubicVT24Six.eccent v = 5 := by
   rw [isVertexTransitive_eccent_eq cubicVT24_6_isVertexTransitive v 0, cubicVT24_6_eccent_zero]
 
-/-- For every vertex `v` of `cubicVT24_6`, there is a unique antipode `u` with
-`cubicVT24_6.dist v u = 5`. -/
+/-- For every vertex `v` of `cubicVT24Six`, there is a unique antipode `u` with
+`cubicVT24Six.dist v u = 5`. -/
 theorem cubicVT24_6_existsUnique_antipode (v : Fin 24) :
-    ∃! u : Fin 24, cubicVT24_6.dist v u = 5 := by
+    ∃! u : Fin 24, cubicVT24Six.dist v u = 5 := by
   obtain ⟨φ, hφ⟩ := cubicVT24_6_isVertexTransitive 0 v
   refine ⟨φ 5, ?_, ?_⟩
-  · change cubicVT24_6.dist v (φ 5) = 5
-    have h5 : cubicVT24_6.dist 0 5 = 5 := by rw [cubicVT24_6_dist_zero]; rfl
+  · change cubicVT24Six.dist v (φ 5) = 5
+    have h5 : cubicVT24Six.dist 0 5 = 5 := by rw [cubicVT24_6_dist_zero]; rfl
     rw [← hφ, φ.dist_eq 0 5, h5]
   · intro u hu
-    have h0u : cubicVT24_6.dist 0 (φ.symm u) = 5 := by
+    have h0u : cubicVT24Six.dist 0 (φ.symm u) = 5 := by
       rw [← φ.dist_eq 0 (φ.symm u), φ.apply_symm_apply, hφ, hu]
     rw [cubicVT24_6_dist_zero] at h0u
     have heq5 : φ.symm u = 5 := by
@@ -968,8 +968,8 @@ theorem cubicVT24_6_existsUnique_antipode (v : Fin 24) :
       exact this _ h0u
     rw [← heq5, φ.apply_symm_apply]
 
-/-- `cubicVT24_6` has radius `5`. -/
-theorem cubicVT24_6_radius : cubicVT24_6.radius = 5 := by
+/-- `cubicVT24Six` has radius `5`. -/
+theorem cubicVT24_6_radius : cubicVT24Six.radius = 5 := by
   refine le_antisymm ?_ ?_
   · exact SimpleGraph.radius_le_eccent.trans_eq cubicVT24_6_eccent_zero
   · rw [SimpleGraph.radius_eq_iInf_iSup_edist]
@@ -977,20 +977,20 @@ theorem cubicVT24_6_radius : cubicVT24_6.radius = 5 := by
     simpa [SimpleGraph.eccent_def] using (cubicVT24_6_eccent v).ge
 
 private lemma cubicVT24_6_dist_walk3 {u a b v : Fin 24}
-    (h1 : cubicVT24_6.Adj u a) (h2 : cubicVT24_6.Adj a b)
-    (h3 : cubicVT24_6.Adj b v) :
-    cubicVT24_6.edist u v ≤ 3 :=
+    (h1 : cubicVT24Six.Adj u a) (h2 : cubicVT24Six.Adj a b)
+    (h3 : cubicVT24Six.Adj b v) :
+    cubicVT24Six.edist u v ≤ 3 :=
   (SimpleGraph.edist_le (.cons h1 (.cons h2 (.cons h3 .nil)))).trans_eq
     (by simp only [SimpleGraph.Walk.length_cons, SimpleGraph.Walk.length_nil]; norm_num)
 
-/-- The cop has a winning strategy with capture radius `3` on `cubicVT24_6`. -/
-theorem cubicVT24_6_isRadiusCaptureWin_three : IsRadiusCaptureWin cubicVT24_6 3 := by
+/-- The cop has a winning strategy with capture radius `3` on `cubicVT24Six`. -/
+theorem cubicVT24_6_isRadiusCaptureWin_three : IsRadiusCaptureWin cubicVT24Six 3 := by
   refine ⟨0, fun r₁ ↦ ?_⟩
   by_cases hr5 : r₁ = 5
   · subst hr5
-    refine .step (.of_adj (show cubicVT24_6.Adj 0 1 by decide)) fun r₂ hr₂ ↦ ?_
+    refine .step (.of_adj (show cubicVT24Six.Adj 0 1 by decide)) fun r₂ hr₂ ↦ ?_
     rcases hr₂ with rfl | hadj
-    · refine .copWin (.of_adj (show cubicVT24_6.Adj 1 20 by decide)) ?_
+    · refine .copWin (.of_adj (show cubicVT24Six.Adj 1 20 by decide)) ?_
       exact cubicVT24_6_dist_walk3 (a := 17) (b := 4) (by decide) (by decide) (by decide)
     · have hadjb : cubicVT24_6AdjBool 5 r₂ = true := hadj
       have hr2_mem : r₂ = 4 ∨ r₂ = 8 ∨ r₂ = 9 := by revert r₂ hadjb; decide
@@ -1011,11 +1011,11 @@ theorem cubicVT24_6_isRadiusCaptureWin_three : IsRadiusCaptureWin cubicVT24_6 3 
       | @cons _ c' _ hadj q =>
         simp only [SimpleGraph.Walk.length_cons] at hp
         refine .copWin (.of_adj hadj) ?_
-        have hq : cubicVT24_6.edist c' r₁ ≤ (q.length : ℕ∞) := SimpleGraph.edist_le q
+        have hq : cubicVT24Six.edist c' r₁ ≤ (q.length : ℕ∞) := SimpleGraph.edist_le q
         exact hq.trans (Nat.cast_le.mpr (by omega))
 
-/-- The radius capture number of `cubicVT24_6` equals `3`. -/
-theorem cubicVT24_6_radiusCaptureNumber : radiusCaptureNumber cubicVT24_6 = 3 := by
+/-- The radius capture number of `cubicVT24Six` equals `3`. -/
+theorem cubicVT24_6_radiusCaptureNumber : radiusCaptureNumber cubicVT24Six = 3 := by
   refine le_antisymm (radiusCaptureNumber_le_of_isRadiusCaptureWin
     cubicVT24_6_isRadiusCaptureWin_three) ?_
   refine le_radiusCaptureNumber_of_exists_adj_dist_succ cubicVT24_6_connected (i := 3)
@@ -1028,19 +1028,19 @@ theorem cubicVT24_6_radiusCaptureNumber : radiusCaptureNumber cubicVT24_6 = 3 :=
     decide
   obtain ⟨w, hadjb, hw⟩ := hlayer3_step (φ y) h0y
   refine ⟨φ.symm w, ?_, ?_⟩
-  · have hadj : cubicVT24_6.Adj (φ y) w := hadjb
+  · have hadj : cubicVT24Six.Adj (φ y) w := hadjb
     simpa using φ.symm.map_adj_iff.mpr hadj
-  · have h0w : cubicVT24_6.dist 0 w = 4 := by rw [cubicVT24_6_dist_zero, hw]
+  · have h0w : cubicVT24Six.dist 0 w = 4 := by rw [cubicVT24_6_dist_zero, hw]
     rw [← φ.dist_eq, hφ, φ.apply_symm_apply, h0w]
 
-/-- `cubicVT24_6` achieves `radiusCaptureNumber cubicVT24_6 = cubicVT24_6.radius - 2`. -/
+/-- `cubicVT24Six` achieves `radiusCaptureNumber cubicVT24Six = cubicVT24Six.radius - 2`. -/
 theorem cubicVT24_6_radiusCaptureNumber_eq_radius_sub_two :
-    radiusCaptureNumber cubicVT24_6 = cubicVT24_6.radius - 2 := by
+    radiusCaptureNumber cubicVT24Six = cubicVT24Six.radius - 2 := by
   rw [cubicVT24_6_radiusCaptureNumber, cubicVT24_6_radius]
   rfl
 
 /-- There exists a connected cubic vertex-transitive Cayley graph `G` with `G.radius = 5` and
-`radiusCaptureNumber G = G.radius - 2` (refuting equality in Theorem `\label{thm:boundRad}` for
+`radiusCaptureNumber G = G.radius - 2` (refuting equality in Theorem 3 for
 general vertex-transitive and Cayley graphs). -/
 theorem exists_connected_cubic_cayley_radiusCaptureNumber_eq_radius_sub_two :
     ∃ (G : SimpleGraph (Fin 24)) (_ : G.LocallyFinite),
@@ -1050,7 +1050,7 @@ theorem exists_connected_cubic_cayley_radiusCaptureNumber_eq_radius_sub_two :
       (∃ (H : Subgroup (G ≃g G)) (S : Set H), Nonempty (mulCayley S ≃g G)) ∧
       G.radius = 5 ∧
       radiusCaptureNumber G = G.radius - 2 :=
-  ⟨cubicVT24_6, inferInstance, cubicVT24_6_connected, cubicVT24_6_isRegularOfDegree,
+  ⟨cubicVT24Six, inferInstance, cubicVT24_6_connected, cubicVT24_6_isRegularOfDegree,
     cubicVT24_6_isVertexTransitive, cubicVT24_6_exists_subgroup_mulCayley_iso,
     cubicVT24_6_radius, cubicVT24_6_radiusCaptureNumber_eq_radius_sub_two⟩
 

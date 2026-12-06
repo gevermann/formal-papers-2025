@@ -33,8 +33,8 @@ This module formalizes the downlink power allocation optimization given fixed us
   `P2RepairedFeasible`: slack-variable reformulations for problem $\mathcal{P}.2$, together with
   logarithmic equivalence theorems (`p2LogSumObjective_eq_log_p2ProductObjective`,
   `sumSpectralEfficiency_eq_log_p2ProductObjective`, `p1Feasible_iff_exists_p2RepairedFeasible`,
-  `p1_optimal_iff_p2Product_optimal`), single-group baseline equivalence
-  (`p2PrintedObjective_eq_p2ProductObjective_add_one_of_Kd_empty`,
+  `p1_optimal_iff_p2Product_optimal`, `p1_optimal_iff_p2LogSum_optimal`), single-group baseline
+  equivalence (`p2PrintedObjective_eq_p2ProductObjective_add_one_of_Kd_empty`,
   `p2PrintedObjective_eq_p2ProductObjective_add_one_of_Kc_empty`), and a hybrid-regime
   counterexample to the printed sum-of-products objective (`p2Printed_not_equiv_p1_counterexample`).
 * `uCoeff`, `centralizedConstraintEq11`, `four_mul_eq_add_sq_sub_sub_sq`,
@@ -51,7 +51,8 @@ This module formalizes the downlink power allocation optimization given fixed us
   $\mathrm{SINR}_k^{\mathrm{d}} \ge t_k^{\mathrm{d}}$, with soundness and tightness theorems
   (`distributed_quotient_ge_qIterate_bound`, `sum_sqrt_sub_mul_sq_eq_sinrDistributedNum`,
   `scaDistributedConstraint_implies_sinrDistributed_ge`, `scaDistributedConstraint_self_iff`).
-* `P3PrintedFeasible`, `P3RepairedFeasible`, `p3RepairedFeasible_implies_p2RepairedFeasible`,
+* `P3PrintedFeasible`, `P3RepairedFeasible`, `td_pos_of_p2RepairedFeasible`,
+  `td_pos_of_p3RepairedFeasible`, `p3RepairedFeasible_implies_p2RepairedFeasible`,
   `p3RepairedFeasible_implies_p1Feasible`, `p2RepairedFeasible_implies_p3RepairedFeasible_self`,
   `sca_iteration_monotonicity`, `intendedDomain_hybrid_system_nonvacuous`: approximate convex
   subproblem $\mathcal{P}.3$, inner-approximation soundness, monotonic objective improvement across
@@ -67,16 +68,15 @@ This module formalizes the downlink power allocation optimization given fixed us
 * `Final_Submission.tex`, Section III-B, lines 507–529, Equations (11)–(13): polarization and
   first-order SCA convexification of the centralized
   SINR constraint.
-* `Final_Submission.tex`, Section III-B, lines 530–557, Equations (14)–(16) (`\label{eq:x2/y}`,
-  `\label{{eq:x2/y}}`): first-order linearization of $x^2/y$ and SCA
-  convexification of the distributed SINR constraint.
+* `Final_Submission.tex`, Section III-B, lines 530–557, Equations (14)–(16): first-order
+  linearization of $x^2/y$ and SCA convexification of the distributed SINR constraint.
 * `Final_Submission.tex`, Section III-B, lines 559–576, Equations (17a)–(17b): approximate
   convex problem $\mathcal{P}.3$ solved at each SCA iteration.
 
 ## Formalization Notes
 
-* In Equation (10a) (`\label{eq:SE2:obj}`, line 489) and Equation (17a) (line 562) of
-  `arXiv:2510.12406v1`, the slack objective is printed as a sum of products
+* In Equation (10a) (line 489) and Equation (17a) (line 562) of `arXiv:2510.12406v1`, the slack
+  objective is printed as a sum of products
   $\prod_{k \in \mathcal{K}_{\mathrm{c}}}(1 + t_k^{\mathrm{c}}) +
   \prod_{k \in \mathcal{K}_{\mathrm{d}}}(1 + t_k^{\mathrm{d}})$ rather than a product of products
   $\prod_{k \in \mathcal{K}_{\mathrm{c}}}(1 + t_k^{\mathrm{c}})
@@ -92,13 +92,13 @@ This module formalizes the downlink power allocation optimization given fixed us
   equivalent to maximizing the sum of logarithms: `p2Printed_not_equiv_p1_counterexample` exhibits a
   concrete hybrid CF-mMIMO system and two feasible power allocations where the first allocation
   achieves a strictly larger printed objective while the second allocation achieves a strictly
-  larger sum spectral efficiency. In addition, Equation (10d) (`\label{eq:SE2:ct3}`, line 497) omits
-  the pre-log factor $(1 - \tau_{\mathrm{u}}/\tau)$ from the definition of
-  $\mathrm{SE}_k^{\mathrm{s}}$ in Section II-B (line 372) used in the QoS constraints Equation
-  (8c) (line 436). Both the printed and repaired formulations are formalized below.
+  larger sum spectral efficiency. In addition, Equation (10d) (line 497) omits the pre-log factor
+  $(1 - \tau_{\mathrm{u}}/\tau)$ from the definition of $\mathrm{SE}_k^{\mathrm{s}}$ in Section
+  II-B (line 372) used in the QoS constraints Equation (8c) (line 436). Both the printed and
+  repaired formulations are formalized below.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_12406
 
@@ -123,7 +123,7 @@ theorem p1Feasible_def {M K : ℕ} (τu τ : ℝ) (L : ℕ) (ρ : ℝ) (Kc Kd : 
       (∀ k ∈ Kc, 0 ≤ ηc k) ∧ (∀ m : Fin M, ∀ k ∈ Kd, 0 ≤ ηd m k) ∧
         (∀ k ∈ Kc, Sc k ≤ seCentralized τu τ Kc Kd β γ μ ηd ηc k) ∧
         (∀ k ∈ Kd, Sd k ≤ seDistributed τu τ L Kc Kd β γ μ ηd ηc k) ∧
-        (∀ m : Fin M, (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) ≤ ρ) := Iff.rfl
+        (∀ m : Fin M, (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) ≤ ρ) := by rfl
 
 /-- Printed sum-of-products slack objective
 $\prod_{k \in \mathcal{K}_{\mathrm{c}}}(1 + t_k^{\mathrm{c}}) +
@@ -132,7 +132,7 @@ def p2PrintedObjective {K : ℕ} (Kc Kd : Finset (Fin K)) (tc td : Fin K → ℝ
   (∏ k ∈ Kc, (1 + tc k)) + (∏ k ∈ Kd, (1 + td k))
 
 theorem p2PrintedObjective_def {K : ℕ} (Kc Kd : Finset (Fin K)) (tc td : Fin K → ℝ) :
-    p2PrintedObjective Kc Kd tc td = (∏ k ∈ Kc, (1 + tc k)) + (∏ k ∈ Kd, (1 + td k)) := rfl
+    p2PrintedObjective Kc Kd tc td = (∏ k ∈ Kc, (1 + tc k)) + (∏ k ∈ Kd, (1 + td k)) := by rfl
 
 /-- Repaired product-of-products slack objective
 $\left(\prod_{k \in \mathcal{K}_{\mathrm{c}}}(1 + t_k^{\mathrm{c}})\right)
@@ -142,7 +142,7 @@ def p2ProductObjective {K : ℕ} (Kc Kd : Finset (Fin K)) (tc td : Fin K → ℝ
   (∏ k ∈ Kc, (1 + tc k)) * (∏ k ∈ Kd, (1 + td k))
 
 theorem p2ProductObjective_def {K : ℕ} (Kc Kd : Finset (Fin K)) (tc td : Fin K → ℝ) :
-    p2ProductObjective Kc Kd tc td = (∏ k ∈ Kc, (1 + tc k)) * (∏ k ∈ Kd, (1 + td k)) := rfl
+    p2ProductObjective Kc Kd tc td = (∏ k ∈ Kc, (1 + tc k)) * (∏ k ∈ Kd, (1 + td k)) := by rfl
 
 /-- Repaired logarithmic-sum slack objective
 $(1 - \tau_{\mathrm{u}}/\tau)\left(\sum_{k \in \mathcal{K}_{\mathrm{c}}}
@@ -156,7 +156,7 @@ noncomputable def p2LogSumObjective {K : ℕ} (τu τ : ℝ) (Kc Kd : Finset (Fi
 theorem p2LogSumObjective_def {K : ℕ} (τu τ : ℝ) (Kc Kd : Finset (Fin K)) (tc td : Fin K → ℝ) :
     p2LogSumObjective τu τ Kc Kd tc td =
       (1 - τu / τ) *
-        ((∑ k ∈ Kc, Real.logb 2 (1 + tc k)) + (∑ k ∈ Kd, Real.logb 2 (1 + td k))) := rfl
+        ((∑ k ∈ Kc, Real.logb 2 (1 + tc k)) + (∑ k ∈ Kd, Real.logb 2 (1 + td k))) := by rfl
 
 /-- Expressing `p2LogSumObjective` as the sum of `spectralEfficiency` evaluated at the slack
 variables $t_k^{\mathrm{c}}$ and $t_k^{\mathrm{d}}$. -/
@@ -290,7 +290,7 @@ theorem p2PrintedFeasible_def {M K : ℕ} (L : ℕ) (ρ : ℝ) (Kc Kd : Finset (
         (∀ k ∈ Kc, tc k ≤ sinrCentralized Kc Kd β γ μ ηd ηc k) ∧
         (∀ k ∈ Kd, td k ≤ sinrDistributed L Kc Kd β γ μ ηd ηc k) ∧
         (∀ k ∈ Kc, Sc k ≤ Real.logb 2 (1 + tc k)) ∧ (∀ k ∈ Kd, Sd k ≤ Real.logb 2 (1 + td k)) ∧
-        (∀ m : Fin M, (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) ≤ ρ) := Iff.rfl
+        (∀ m : Fin M, (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) ≤ ρ) := by rfl
 
 /-- Repaired feasibility predicate for the slack-variable reformulation, where the per-user QoS
 constraints include the coherence-block pre-log factor
@@ -314,7 +314,7 @@ theorem p2RepairedFeasible_def {M K : ℕ} (τu τ : ℝ) (L : ℕ) (ρ : ℝ) (
         (∀ k ∈ Kd, td k ≤ sinrDistributed L Kc Kd β γ μ ηd ηc k) ∧
         (∀ k ∈ Kc, Sc k ≤ spectralEfficiency τu τ (tc k)) ∧
         (∀ k ∈ Kd, Sd k ≤ spectralEfficiency τu τ (td k)) ∧
-        (∀ m : Fin M, (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) ≤ ρ) := Iff.rfl
+        (∀ m : Fin M, (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) ≤ ρ) := by rfl
 
 /-- Whenever $0 \le \tau_{\mathrm{u}}$ and $0 < \tau$, the pre-log factor satisfies
 $1 - \tau_{\mathrm{u}}/\tau \le 1$, so any solution satisfying `P2RepairedFeasible` also satisfies
@@ -388,7 +388,8 @@ theorem p1Feasible_implies_p2RepairedFeasible_tight {M K : ℕ} (τu τ : ℝ) (
       (sinrDistributed L Kc Kd β γ μ ηd ηc) := by
   rcases hP1 with ⟨hηc, hηd, hSc, hSd, hPow⟩
   refine ⟨hηc, hηd, fun k hk ↦ ?_, fun k _ ↦ ?_, fun _ _ ↦ le_rfl, fun _ _ ↦ le_rfl,
-    hSc, hSd, hPow⟩
+    fun k hk ↦ by simpa only [seCentralized_def] using hSc k hk,
+    fun k hk ↦ by simpa only [seDistributed_def] using hSd k hk, hPow⟩
   · exact sinrCentralized_nonneg Kc Kd (hηc k hk) hηc hηd hμ (fun m ↦ hβ m k) (fun m ↦ hγβ m k)
   · exact sinrDistributed_nonneg Kc Kd hLKd hηc hηd hμ (fun m ↦ hβ m k) (fun m ↦ hγβ m k)
 
@@ -466,6 +467,63 @@ theorem p1_optimal_iff_p2Product_optimal {M K : ℕ} {τu τ : ℝ} (hτuτ : τ
     · rw [hEqProd]
     · exact le_of_lt ((Real.strictMonoOn_logb (by norm_num : (1 : ℝ) < 2))
         (Set.mem_Ioi.mpr hProdPos) (Set.mem_Ioi.mpr hStarProdPos) hLtProd)
+
+/-- Equivalence of global optimality between the original sum spectral efficiency problem and the
+repaired logarithmic-sum slack reformulation `p2LogSumObjective` under `P2RepairedFeasible` for
+$\tau_{\mathrm{u}} < \tau$ and $0 < \tau$. -/
+theorem p1_optimal_iff_p2LogSum_optimal {M K : ℕ} {τu τ : ℝ} (hτuτ : τu < τ) (hτ : 0 < τ)
+    (L : ℕ) (ρ : ℝ) (Kc Kd : Finset (Fin K)) (hLKd : Kd.card ≤ L)
+    {β γ μ ηdStar : Fin M → Fin K → ℝ} {ηcStar Sc Sd : Fin K → ℝ}
+    (hμ : ∀ m : Fin M, ∀ t ∈ Kc, 0 ≤ μ m t)
+    (hβ : ∀ m : Fin M, ∀ k : Fin K, 0 ≤ β m k) (hγβ : ∀ m : Fin M, ∀ k : Fin K, γ m k ≤ β m k)
+    (hStarFeas : P1Feasible τu τ L ρ Kc Kd β γ μ ηdStar ηcStar Sc Sd) :
+    (∀ (ηd : Fin M → Fin K → ℝ) (ηc : Fin K → ℝ),
+      P1Feasible τu τ L ρ Kc Kd β γ μ ηd ηc Sc Sd →
+        sumSpectralEfficiency τu τ L Kc Kd β γ μ ηd ηc ≤
+          sumSpectralEfficiency τu τ L Kc Kd β γ μ ηdStar ηcStar) ↔
+    (∀ (ηd : Fin M → Fin K → ℝ) (ηc tc td : Fin K → ℝ),
+      P2RepairedFeasible τu τ L ρ Kc Kd β γ μ ηd ηc Sc Sd tc td →
+        p2LogSumObjective τu τ Kc Kd tc td ≤
+          p2LogSumObjective τu τ Kc Kd (sinrCentralized Kc Kd β γ μ ηdStar ηcStar)
+            (sinrDistributed L Kc Kd β γ μ ηdStar ηcStar)) := by
+  have hPrelog : 0 < 1 - τu / τ := by rw [sub_pos, div_lt_one hτ]; exact hτuτ
+  have hStarP2 :=
+    p1Feasible_implies_p2RepairedFeasible_tight τu τ L ρ Kc Kd hLKd hμ hβ hγβ hStarFeas
+  have hStarEq :
+      p2LogSumObjective τu τ Kc Kd (sinrCentralized Kc Kd β γ μ ηdStar ηcStar)
+          (sinrDistributed L Kc Kd β γ μ ηdStar ηcStar) =
+        (1 - τu / τ) * Real.logb 2
+          (p2ProductObjective Kc Kd (sinrCentralized Kc Kd β γ μ ηdStar ηcStar)
+            (sinrDistributed L Kc Kd β γ μ ηdStar ηcStar)) :=
+    p2LogSumObjective_eq_log_p2ProductObjective τu τ Kc Kd
+      (fun k hk ↦ by linarith [hStarP2.2.2.1 k hk])
+      (fun k hk ↦ by linarith [hStarP2.2.2.2.1 k hk])
+  have hStarProdPos : 0 < p2ProductObjective Kc Kd (sinrCentralized Kc Kd β γ μ ηdStar ηcStar)
+      (sinrDistributed L Kc Kd β γ μ ηdStar ηcStar) :=
+    p2ProductObjective_pos (fun k hk ↦ by linarith [hStarP2.2.2.1 k hk])
+      (fun k hk ↦ by linarith [hStarP2.2.2.2.1 k hk])
+  rw [p1_optimal_iff_p2Product_optimal hτuτ hτ L ρ Kc Kd hLKd hμ hβ hγβ hStarFeas]
+  constructor
+  · intro hOpt ηd ηc tc td hP2
+    have htcPos : ∀ k ∈ Kc, -1 < tc k := fun k hk ↦ by linarith [hP2.2.2.1 k hk]
+    have htdPos : ∀ k ∈ Kd, -1 < td k := fun k hk ↦ by linarith [hP2.2.2.2.1 k hk]
+    have hProdPos : 0 < p2ProductObjective Kc Kd tc td := p2ProductObjective_pos htcPos htdPos
+    rw [p2LogSumObjective_eq_log_p2ProductObjective τu τ Kc Kd htcPos htdPos, hStarEq]
+    refine mul_le_mul_of_nonneg_left ?_ (le_of_lt hPrelog)
+    rcases eq_or_lt_of_le (hOpt ηd ηc tc td hP2) with hEqProd | hLtProd
+    · rw [hEqProd]
+    · exact le_of_lt ((Real.strictMonoOn_logb (by norm_num : (1 : ℝ) < 2))
+        (Set.mem_Ioi.mpr hProdPos) (Set.mem_Ioi.mpr hStarProdPos) hLtProd)
+  · intro hOpt ηd ηc tc td hP2
+    have htcPos : ∀ k ∈ Kc, -1 < tc k := fun k hk ↦ by linarith [hP2.2.2.1 k hk]
+    have htdPos : ∀ k ∈ Kd, -1 < td k := fun k hk ↦ by linarith [hP2.2.2.2.1 k hk]
+    have hProdPos : 0 < p2ProductObjective Kc Kd tc td := p2ProductObjective_pos htcPos htdPos
+    have hLe := hOpt ηd ηc tc td hP2
+    rw [p2LogSumObjective_eq_log_p2ProductObjective τu τ Kc Kd htcPos htdPos, hStarEq] at hLe
+    have hLogLe := le_of_mul_le_mul_left hLe hPrelog
+    by_contra hGt; push Not at hGt
+    exact not_lt_of_ge hLogLe ((Real.strictMonoOn_logb (by norm_num : (1 : ℝ) < 2))
+      (Set.mem_Ioi.mpr hStarProdPos) (Set.mem_Ioi.mpr hProdPos) hGt)
 
 /-! ### Hybrid-Regime Counterexample to Equivalence of the Printed Sum-of-Products Objective -/
 
@@ -608,7 +666,7 @@ def uCoeff {M K : ℕ} (β γ μ : Fin M → Fin K → ℝ) (t k : Fin K) : ℝ 
   ∑ m : Fin M, μ m t * (β m k - γ m k)
 
 theorem uCoeff_def {M K : ℕ} (β γ μ : Fin M → Fin K → ℝ) (t k : Fin K) :
-    uCoeff β γ μ t k = ∑ m : Fin M, μ m t * (β m k - γ m k) := rfl
+    uCoeff β γ μ t k = ∑ m : Fin M, μ m t * (β m k - γ m k) := by rfl
 
 theorem uCoeff_nonneg {M K : ℕ} {β γ μ : Fin M → Fin K → ℝ} {t k : Fin K}
     (hμ : ∀ m : Fin M, 0 ≤ μ m t) (hγβ : ∀ m : Fin M, γ m k ≤ β m k) :
@@ -635,7 +693,7 @@ theorem centralizedConstraintEq11_def {M K : ℕ} (Kc Kd : Finset (Fin K))
     (β γ μ ηd : Fin M → Fin K → ℝ) (ηc tc : Fin K → ℝ) (k : Fin K) :
     centralizedConstraintEq11 Kc Kd β γ μ ηd ηc tc k ↔
       (∑ t ∈ Kc, uCoeff β γ μ t k * tc k * ηc t) +
-        (∑ t ∈ Kd, ∑ m : Fin M, β m k * tc k * ηd m t) + tc k ≤ ηc k := Iff.rfl
+        (∑ t ∈ Kd, ∑ m : Fin M, β m k * tc k * ηd m t) + tc k ≤ ηc k := by rfl
 
 /-- Equivalence between the centralized SINR slack inequality
 $t_k^{\mathrm{c}} \le \mathrm{SINR}_k^{\mathrm{c}}$ and its cleared-denominator bilinear form
@@ -680,7 +738,7 @@ theorem centralizedConstraintEq12_def {M K : ℕ} (Kc Kd : Finset (Fin K))
     centralizedConstraintEq12 Kc Kd β γ μ ηd ηc tc k ↔
       (∑ t ∈ Kc, uCoeff β γ μ t k * ((tc k + ηc t) ^ 2 - (tc k - ηc t) ^ 2)) +
         (∑ t ∈ Kd, ∑ m : Fin M, β m k * ((tc k + ηd m t) ^ 2 - (tc k - ηd m t) ^ 2)) +
-        4 * tc k ≤ 4 * ηc k := Iff.rfl
+        4 * tc k ≤ 4 * ηc k := by rfl
 
 /-- Exact equivalence between the bilinear centralized SINR constraint `centralizedConstraintEq11`
 and its difference-of-squares form `centralizedConstraintEq12`. -/
@@ -719,14 +777,14 @@ theorem sq_eq_firstOrderApprox_self (x : ℝ) : x * (2 * x - x) = x ^ 2 := by ri
 def vDiff {K : ℕ} (tc ηc : Fin K → ℝ) (t k : Fin K) : ℝ := tc k - ηc t
 
 theorem vDiff_def {K : ℕ} (tc ηc : Fin K → ℝ) (t k : Fin K) :
-    vDiff tc ηc t k = tc k - ηc t := rfl
+    vDiff tc ηc t k = tc k - ηc t := by rfl
 
 /-- Distributed difference variable $z_{m,tk} = t_k^{\mathrm{c}} - \eta_{mt}^{\mathrm{d}}$. -/
 def zDiff {M K : ℕ} (tc : Fin K → ℝ) (ηd : Fin M → Fin K → ℝ)
     (m : Fin M) (t k : Fin K) : ℝ := tc k - ηd m t
 
 theorem zDiff_def {M K : ℕ} (tc : Fin K → ℝ) (ηd : Fin M → Fin K → ℝ)
-    (m : Fin M) (t k : Fin K) : zDiff tc ηd m t k = tc k - ηd m t := rfl
+    (m : Fin M) (t k : Fin K) : zDiff tc ηd m t k = tc k - ηd m t := by rfl
 
 /-- Convexified SCA centralized SINR constraint at iteration $(n)$, obtained by replacing the
 concave terms $-(t_k^{\mathrm{c}} - \eta_t^{\mathrm{c}})^2$ and
@@ -752,7 +810,7 @@ theorem scaCentralizedConstraint_def {M K : ℕ} (Kc Kd : Finset (Fin K))
         (∑ t ∈ Kd, ∑ m : Fin M, β m k *
           ((tc k + ηd m t) ^ 2 -
             zDiff tcPrev ηdPrev m t k * (2 * zDiff tc ηd m t k - zDiff tcPrev ηdPrev m t k))) +
-        4 * tc k ≤ 4 * ηc k := Iff.rfl
+        4 * tc k ≤ 4 * ηc k := by rfl
 
 /-- Inner-approximation soundness of `scaCentralizedConstraint`: any point satisfying the convex
 surrogate constraint satisfies the exact difference-of-squares constraint
@@ -861,7 +919,7 @@ noncomputable def qIterate {M K : ℕ} (L KdCard : ℕ)
 theorem qIterate_def {M K : ℕ} (L KdCard : ℕ)
     (γ ηdPrev : Fin M → Fin K → ℝ) (tdPrev : Fin K → ℝ) (k : Fin K) :
     qIterate L KdCard γ ηdPrev tdPrev k =
-      (∑ m : Fin M, Real.sqrt (((L : ℝ) - (KdCard : ℝ)) * ηdPrev m k * γ m k)) / tdPrev k := rfl
+      (∑ m : Fin M, Real.sqrt (((L : ℝ) - (KdCard : ℝ)) * ηdPrev m k * γ m k)) / tdPrev k := by rfl
 
 theorem qIterate_nonneg {M K : ℕ} (L KdCard : ℕ)
     (γ ηdPrev : Fin M → Fin K → ℝ) {tdPrev : Fin K → ℝ} {k : Fin K} (htdPrev : 0 ≤ tdPrev k) :
@@ -909,7 +967,14 @@ theorem scaDistributedConstraint_def {M K : ℕ} (L : ℕ) (Kc Kd : Finset (Fin 
       sinrDistributedDenom Kc Kd β γ μ ηd ηc k ≤
         qIterate L Kd.card γ ηdPrev tdPrev k *
           (2 * (∑ m : Fin M, Real.sqrt (((L : ℝ) - (Kd.card : ℝ)) * ηd m k * γ m k)) -
-            qIterate L Kd.card γ ηdPrev tdPrev k * td k) := Iff.rfl
+            qIterate L Kd.card γ ηdPrev tdPrev k * td k) := by rfl
+
+private theorem pos_of_pos_le_spectralEfficiency {τu τ S t : ℝ}
+    (ht0 : 0 ≤ t) (hS : 0 < S) (hLe : S ≤ spectralEfficiency τu τ t) : 0 < t := by
+  by_contra hLe0
+  have htEq : t = 0 := le_antisymm (not_lt.mp hLe0) ht0
+  rw [htEq, spectralEfficiency_zero_sinr] at hLe
+  linarith
 
 /-- Inner-approximation soundness of `scaDistributedConstraint`: any point satisfying the convex
 surrogate constraint satisfies the exact distributed SINR inequality
@@ -975,7 +1040,7 @@ theorem p3PrintedFeasible_def {M K : ℕ} (L : ℕ) (ρ : ℝ) (Kc Kd : Finset (
         (∀ k ∈ Kc, scaCentralizedConstraint Kc Kd β γ μ ηd ηdPrev ηc tc ηcPrev tcPrev k) ∧
         (∀ k ∈ Kd, scaDistributedConstraint L Kc Kd β γ μ ηd ηdPrev ηc td tdPrev k) ∧
         (∀ k ∈ Kc, Sc k ≤ Real.logb 2 (1 + tc k)) ∧ (∀ k ∈ Kd, Sd k ≤ Real.logb 2 (1 + td k)) ∧
-        (∀ m : Fin M, (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) ≤ ρ) := Iff.rfl
+        (∀ m : Fin M, (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) ≤ ρ) := by rfl
 
 /-- Repaired feasibility predicate for the approximate convex subproblem at SCA iteration $(n)$
 centered at the previous iterate
@@ -1001,7 +1066,32 @@ theorem p3RepairedFeasible_def {M K : ℕ} (τu τ : ℝ) (L : ℕ) (ρ : ℝ) (
         (∀ k ∈ Kd, scaDistributedConstraint L Kc Kd β γ μ ηd ηdPrev ηc td tdPrev k) ∧
         (∀ k ∈ Kc, Sc k ≤ spectralEfficiency τu τ (tc k)) ∧
         (∀ k ∈ Kd, Sd k ≤ spectralEfficiency τu τ (td k)) ∧
-        (∀ m : Fin M, (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) ≤ ρ) := Iff.rfl
+        (∀ m : Fin M, (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) ≤ ρ) := by rfl
+
+/-- Whenever the distributed QoS targets $\mathcal{S}_k^{\mathrm{d}}$ are strictly positive,
+every feasible point of `P2RepairedFeasible` automatically satisfies $t_k^{\mathrm{d}} > 0$ for all
+$k \in \mathcal{K}_{\mathrm{d}}$. -/
+theorem td_pos_of_p2RepairedFeasible {M K : ℕ} {τu τ : ℝ} {L : ℕ} {ρ : ℝ}
+    {Kc Kd : Finset (Fin K)} {β γ μ ηd : Fin M → Fin K → ℝ} {ηc Sc Sd tc td : Fin K → ℝ}
+    (hSd : ∀ k ∈ Kd, 0 < Sd k)
+    (hP2 : P2RepairedFeasible τu τ L ρ Kc Kd β γ μ ηd ηc Sc Sd tc td) :
+    ∀ k ∈ Kd, 0 < td k := by
+  rw [p2RepairedFeasible_def] at hP2
+  rcases hP2 with ⟨_, _, _, htd0, _, _, _, hQoS, _⟩
+  exact fun k hk ↦ pos_of_pos_le_spectralEfficiency (htd0 k hk) (hSd k hk) (hQoS k hk)
+
+/-- Whenever the distributed QoS targets $\mathcal{S}_k^{\mathrm{d}}$ are strictly positive,
+every feasible point of `P3RepairedFeasible` automatically satisfies $t_k^{\mathrm{d}} > 0$ for all
+$k \in \mathcal{K}_{\mathrm{d}}$. -/
+theorem td_pos_of_p3RepairedFeasible {M K : ℕ} {τu τ : ℝ} {L : ℕ} {ρ : ℝ}
+    {Kc Kd : Finset (Fin K)} {β γ μ ηd ηdPrev : Fin M → Fin K → ℝ}
+    {ηc Sc Sd tc td ηcPrev tcPrev tdPrev : Fin K → ℝ}
+    (hSd : ∀ k ∈ Kd, 0 < Sd k)
+    (hP3 : P3RepairedFeasible τu τ L ρ Kc Kd β γ μ ηd ηdPrev ηc Sc Sd tc td ηcPrev tcPrev tdPrev) :
+    ∀ k ∈ Kd, 0 < td k := by
+  rw [p3RepairedFeasible_def] at hP3
+  rcases hP3 with ⟨_, _, _, htd0, _, _, _, hQoS, _⟩
+  exact fun k hk ↦ pos_of_pos_le_spectralEfficiency (htd0 k hk) (hSd k hk) (hQoS k hk)
 
 /-- Every feasible point of the approximate convex problem `P3PrintedFeasible` (with positive
 distributed slack variables) is feasible for `P2PrintedFeasible`. -/
@@ -1210,5 +1300,10 @@ theorem intendedDomain_hybrid_system_nonvacuous :
   · rw [sumSpectralEfficiency_def]
     simp only [Kc, Kd, sum_singleton, seCentralized_def, seDistributed_def, hSinrC, hSinrD]
     linarith
+
+attribute [nolint defsWithUnderscore]
+  P1Feasible p2PrintedObjective p2ProductObjective p2LogSumObjective P2PrintedFeasible
+  P2RepairedFeasible uCoeff centralizedConstraintEq11 centralizedConstraintEq12 vDiff zDiff
+  scaCentralizedConstraint qIterate scaDistributedConstraint P3PrintedFeasible P3RepairedFeasible
 
 end Papers.arxiv_2510_12406

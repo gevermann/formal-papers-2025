@@ -45,7 +45,7 @@ This module formalizes Section 3.2 ("Design under Partially Known Distribution")
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped Matrix
@@ -58,7 +58,7 @@ section AmbiguitySets
 
 /-- Fixed-moment family `ℱ_(μ, C)` of probability measures on `EuclideanSpace ℝ A` with finite
 second moment, mean `μ`, and covariance matrix `C`. -/
-def FixedMomentFamily {A : Type*} [Fintype A]
+@[expose] def FixedMomentFamily {A : Type*} [Fintype A]
     (μ : EuclideanSpace ℝ A) (C : Matrix A A ℝ) :
     Set (Measure (EuclideanSpace ℝ A)) :=
   {P | IsProbabilityMeasure P ∧ MemLp id 2 P ∧ (∫ t, t ∂P) = μ ∧ TauCeti.covMatrix P = C}
@@ -89,7 +89,8 @@ section Frobenius
 open scoped Matrix.Norms.Frobenius
 
 /-- Frobenius norm distance `‖C - CHat‖_F` between two `A × A` real matrices. -/
-noncomputable def frobeniusDist {A : Type*} [Fintype A] (C CHat : Matrix A A ℝ) : ℝ := ‖C - CHat‖
+@[expose] noncomputable def frobeniusDist {A : Type*} [Fintype A]
+    (C CHat : Matrix A A ℝ) : ℝ := ‖C - CHat‖
 
 /-- Definitional unfolding of `frobeniusDist`. -/
 lemma frobeniusDist_def {A : Type*} [Fintype A] (C CHat : Matrix A A ℝ) :
@@ -112,7 +113,7 @@ theorem frobeniusDist_eq_sqrt_sum {A : Type*} [Fintype A] (C CHat : Matrix A A �
 end Frobenius
 
 /-- Moment ambiguity set `𝔻` (`eq:ambiguity_set1`) on `EuclideanSpace ℝ A`. -/
-def MomentAmbiguitySet {A : Type*} [Fintype A] [DecidableEq A]
+@[expose] def MomentAmbiguitySet {A : Type*} [Fintype A] [DecidableEq A]
     (μHat : EuclideanSpace ℝ A) (CHat : Matrix A A ℝ) (α₁ α₂ : ℝ) :
     Set (Measure (EuclideanSpace ℝ A)) :=
   {P | IsProbabilityMeasure P ∧ MemLp id 2 P ∧
@@ -368,7 +369,7 @@ end Realizability
 section Scarf
 
 /-- Scarf worst-case hinge bound `(m + √(s² + m²)) / 2` for mean `m` and variance `s2`. -/
-noncomputable def scarfBound (m s2 : ℝ) : ℝ := (1 / 2 : ℝ) * (m + √(s2 + m ^ 2))
+@[expose] noncomputable def scarfBound (m s2 : ℝ) : ℝ := (1 / 2 : ℝ) * (m + √(s2 + m ^ 2))
 
 /-- Definitional unfolding of `scarfBound`. -/
 lemma scarfBound_def (m s2 : ℝ) : scarfBound m s2 = (1 / 2 : ℝ) * (m + √(s2 + m ^ 2)) := rfl
@@ -381,7 +382,8 @@ theorem scarfBound_nonneg (m : ℝ) {s2 : ℝ} (hs2 : 0 ≤ s2) : 0 ≤ scarfBou
   linarith [neg_abs_le m]
 
 /-- Variance `yᵀ C y` of arrival time along `y` under covariance matrix `C`. -/
-def arrivalVar {A : Type*} [Fintype A] (C : Matrix A A ℝ) (y : A → ℝ) : ℝ := y ⬝ᵥ (C *ᵥ y)
+@[expose] def arrivalVar {A : Type*} [Fintype A] (C : Matrix A A ℝ) (y : A → ℝ) : ℝ :=
+  y ⬝ᵥ (C *ᵥ y)
 
 /-- Definitional unfolding of `arrivalVar`. -/
 lemma arrivalVar_def {A : Type*} [Fintype A] (C : Matrix A A ℝ) (y : A → ℝ) :
@@ -708,7 +710,7 @@ end Scarf
 section FixedMomentCost
 
 /-- Closed-form worst-case window cost over `FixedMomentFamily μ C`. -/
-noncomputable def fixedMomentCost {A : Type*} [Fintype A]
+@[expose] noncomputable def fixedMomentCost {A : Type*} [Fintype A]
     (w : TimeWindowWeights) (μ : EuclideanSpace ℝ A) (C : Matrix A A ℝ)
     (y : A → ℝ) (l u : ℝ) : ℝ :=
   w.aW * (u - l) +
@@ -745,7 +747,7 @@ theorem fixedMomentCost_eq_sSup {A : Type*} [Fintype A]
           FixedMomentFamily μ C))
         l u := by
   rw [windowCost_apply, sSup_stochEarliness_fixedMomentFamily μ hC,
-    sSup_stochTardiness_fixedMomentFamily μ hC, fixedMomentCost_def]
+    sSup_stochTardiness_fixedMomentFamily μ hC, fixedMomentCost_def w]
 
 /-- Convexity of `m ↦ scarfBound m s2` whenever `0 ≤ s2`. -/
 theorem convexOn_scarfBound {s2 : ℝ} (hs2 : 0 ≤ s2) :
@@ -856,7 +858,8 @@ theorem hasDerivAt_fixedMomentCost_right {A : Type*} [Fintype A]
     (w.aL * scarfBound (l - y ⬝ᵥ μ.ofLp) (arrivalVar C y))).add hscarf).congr_deriv (by ring)
 
 /-- Closed-form wing coefficient `(a_P - 2 a_w) / (2 √(a_w (a_P - a_w)))` for `a_w < a_P`. -/
-noncomputable def droWingCoeff (aW aP : ℝ) : ℝ := (aP - 2 * aW) / (2 * √(aW * (aP - aW)))
+@[expose] noncomputable def droWingCoeff (aW aP : ℝ) : ℝ :=
+  (aP - 2 * aW) / (2 * √(aW * (aP - aW)))
 
 /-- Definitional unfolding of `droWingCoeff`. -/
 lemma droWingCoeff_def (aW aP : ℝ) :
@@ -876,7 +879,7 @@ theorem droWingCoeff_one (aW : ℝ) :
   simpa using droWingCoeff_eq_div_sqrt_sq_sub aW 1
 
 /-- Closed-form DRO optimal lower window bound `l̄` (repaired Proposition 4). -/
-noncomputable def droOptLower {A : Type*} [Fintype A]
+@[expose] noncomputable def droOptLower {A : Type*} [Fintype A]
     (w : TimeWindowWeights) (μ : EuclideanSpace ℝ A) (C : Matrix A A ℝ) (y : A → ℝ) : ℝ :=
   y ⬝ᵥ μ.ofLp - droWingCoeff w.aW w.aL * √(arrivalVar C y)
 
@@ -886,7 +889,7 @@ lemma droOptLower_def {A : Type*} [Fintype A]
     droOptLower w μ C y = y ⬝ᵥ μ.ofLp - droWingCoeff w.aW w.aL * √(arrivalVar C y) := rfl
 
 /-- Closed-form DRO optimal upper window bound `ū` (repaired Proposition 4). -/
-noncomputable def droOptUpper {A : Type*} [Fintype A]
+@[expose] noncomputable def droOptUpper {A : Type*} [Fintype A]
     (w : TimeWindowWeights) (μ : EuclideanSpace ℝ A) (C : Matrix A A ℝ) (y : A → ℝ) : ℝ :=
   y ⬝ᵥ μ.ofLp + droWingCoeff w.aW w.aU * √(arrivalVar C y)
 
@@ -1135,7 +1138,7 @@ end FixedMomentCost
 section Witnesses
 
 /-- Concrete `2 × 2` correlated positive-definite covariance matrix `!![2, 1; 1, 2]`. -/
-def witnessCov : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 1, 2]
+@[expose] def witnessCov : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 1, 2]
 
 /-- Positive definiteness of `witnessCov`. -/
 theorem witnessCov_posDef : witnessCov.PosDef := by
@@ -1151,7 +1154,7 @@ theorem witnessCov_posDef : witnessCov.PosDef := by
     linarith [sq_nonneg (z 0 + z 1)]
 
 /-- Concrete asymmetric window weights `(a_w, a_ℓ, a_u) = (1/4, 1/2, 1)`. -/
-noncomputable def droWitnessWeights : TimeWindowWeights where
+@[expose] noncomputable def droWitnessWeights : TimeWindowWeights where
   aW := 1 / 4
   aL := 1 / 2
   aU := 1

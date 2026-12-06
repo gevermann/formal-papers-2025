@@ -39,7 +39,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 
 Formalization of Section 7 of `arXiv:2504.13533v2` (`SESGv2.tex`, L1582–1650): product measures
 `ν_{f,N}` on `(0, ∞)^N` with density `F(η) = ∏ j, f (η j)`, conditional distributions `σ_{f,N,E}`
-on `S_{N,E}`, exact disintegration of `ν_{f,N}` along `σ_{f,N,E}`, repaired Lemma `\label{Gamma}`
+on `S_{N,E}`, exact disintegration of `ν_{f,N}` along `σ_{f,N,E}`, repaired Lemma 7.2
 and its continuous generalization, and the Gamma characterization theorem for all `2 ≤ N` under
 standard Lean axioms.
 
@@ -51,7 +51,7 @@ standard Lean axioms.
   `setLIntegral_meanEnergy_productDensityMeasure`.
 * Scaling `S_t` (L1606–1612, **Erratum #5**): literal `t⁻¹ • η` fails to push `S_{N,E}` to
   `S_{N,tE}` (`literalScaleMap_counterexample`); repaired to `t • η`.
-* Lemma `\label{Gamma}` (L1640–1647, **Erratum #6**): requires restricting to `(0, N E)` and
+* Lemma 7.2 (L1640–1647, **Erratum #6**): requires restricting to `(0, N E)` and
   `3 ≤ N` (`lemma_Gamma_counterexample_unbounded`, `lemma_Gamma_counterexample_two`); proved in
   `affine_of_sum_const_on_energySimplex_continuous` and `affine_of_sum_const_on_energySimplex`.
 * Characterization Theorem (L1616–1638): `scale_invariance_iff_gammaPDF` (for all `2 ≤ N`).
@@ -850,7 +850,7 @@ theorem literalScaleMap_counterexample {N : ℕ} (hN : 1 ≤ N) :
 
 end ScalingAndErratum5
 
-/-! ### Repaired Lemma `\label{Gamma}` and Erratum #6 counterexamples -/
+/-! ### Repaired Lemma 7.2 and Erratum #6 counterexamples -/
 
 section LemmaGamma
 

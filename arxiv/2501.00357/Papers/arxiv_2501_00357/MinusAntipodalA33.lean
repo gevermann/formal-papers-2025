@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shuzhen Lv, Philip B. Zhang, "Joint
    equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal shadings",
-   arXiv:2501.00357, https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2501.00357 (v3), https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -24,7 +24,7 @@ auxiliary `H`-elimination, five-term joint recurrence, joint equidistribution, a
 univariate generating-polynomial recurrences under standard Lean axioms for the minus-antipodal
 `(123, 321)` mesh pattern pairs `A33`–`A36` in Shuzhen Lv and Philip B. Zhang, *"Joint
 equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal shadings"*
-(`arXiv:2501.00357`, `mesh_pattern_123_321-r2.tex`).
+(`arXiv:2501.00357v3`, `mesh_pattern_123_321-v3.tex`).
 
 ## Main declarations
 
@@ -50,9 +50,8 @@ equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipoda
 
 ## Source correspondence
 
-Corresponds to `mesh_pattern_123_321-r2.tex` (`arXiv:2501.00357`,
-lines 1398–1469 and 1502–1505): `\label{thm-pair-A33-36}`, and the
-`A33`–`A36` half of `\label{coro-equi}`.
+Corresponds to `mesh_pattern_123_321-v3.tex` (`arXiv:2501.00357v3`, lines 1403–1474 and
+1507–1510): Theorem 7, Equations (17)–(21), and the `A33`–`A36` half of Corollary 8.
 
 ## Formalization Notes
 

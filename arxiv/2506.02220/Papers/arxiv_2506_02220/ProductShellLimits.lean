@@ -18,7 +18,7 @@ import TauCeti.MeasureTheory.Integral.Pi
 # Product-Measure Radial and Quadratic Shell Limits
 
 This module lifts the one-dimensional radial and quadratic-perturbation shell limits from
-`Papers.«arxiv-2506.02220».ShellLimits` to `k`-fold product measures by induction on `k` via
+`Papers.arxiv_2506_02220` (`ShellLimits.lean`) to `k`-fold product measures by induction on `k` via
 Fubini's theorem and uniform continuity on compact supports.
 
 ## Main declarations
@@ -32,9 +32,9 @@ Fubini's theorem and uniform continuity on compact supports.
 
 ## Source correspondence
 
-- `main.tex` (`\label{prop: sphere dirac delta}`,
-  `\label{theorem: main for S}`): `tendsto_one_div_pow_integral_pi_shell`,
-  `tendsto_one_div_pow_integral_cols_shell`, `tendsto_one_div_pow_integral_quad_shell`.
+- `main.tex` (Proposition 2.2 and Theorem 4, lines 142-249):
+  `tendsto_one_div_pow_integral_pi_shell`, `tendsto_one_div_pow_integral_cols_shell`,
+  `tendsto_one_div_pow_integral_quad_shell`.
 -/
 
 public section

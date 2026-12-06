@@ -12,13 +12,13 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Order.Bounds.Defs
 public import Papers.arxiv_2501_03853.Setting
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
 /-!
@@ -50,21 +50,26 @@ Benjamin Unger):
 
 * `Papers.arxiv_2501_03853.timeParamDecoder`, `Papers.arxiv_2501_03853.timeParamROM`,
   `Papers.arxiv_2501_03853.contDiff_timeParamDecoder`,
+  `Papers.arxiv_2501_03853.contDiffOn_timeParamDecoder`,
   `Papers.arxiv_2501_03853.thm_cor3_6_timeParamSurrogate`,
   `Papers.arxiv_2501_03853.thm_cor3_6_smooth_surrogate`,
+  `Papers.arxiv_2501_03853.thm_cor3_6_smoothOn_surrogate`,
   `Papers.arxiv_2501_03853.thm_cor3_6_petrovGalerkin`,
   `Papers.arxiv_2501_03853.hasPointProjection_timeParamDecoder`.
 * `Papers.arxiv_2501_03853.snapshotReconLoss`,
   `Papers.arxiv_2501_03853.extSnapshotReconLoss`,
   `Papers.arxiv_2501_03853.extCanonicalDecoder`,
   `Papers.arxiv_2501_03853.contDiff_extCanonicalDecoder`,
+  `Papers.arxiv_2501_03853.contDiffOn_extCanonicalDecoder`,
   `Papers.arxiv_2501_03853.extSnapshotReconLoss_extCanonicalMatrix_eq_zero`,
   `Papers.arxiv_2501_03853.isLeast_extSnapshotReconLoss`,
   `Papers.arxiv_2501_03853.isLeast_extSnapshotReconLoss_contDiff`,
+  `Papers.arxiv_2501_03853.isLeast_extSnapshotReconLoss_contDiffOn`,
   `Papers.arxiv_2501_03853.isLeast_snapshotReconLoss`,
   `Papers.arxiv_2501_03853.isLeast_snapshotReconLoss_contDiff`,
   `Papers.arxiv_2501_03853.thm_linEncoder_eq`,
   `Papers.arxiv_2501_03853.thm_linEncoder_smooth`,
+  `Papers.arxiv_2501_03853.thm_linEncoder_smoothOn`,
   `Papers.arxiv_2501_03853.thm_linEncoder_smooth_with_encoder`.
 * `Papers.arxiv_2501_03853.paperProofDecoder`,
   `Papers.arxiv_2501_03853.extSnapshotReconLoss_paperProofDecoder_ge`,
@@ -80,17 +85,19 @@ Benjamin Unger):
 ## Source correspondence
 
 * `GlaU25.tex` (`arXiv:2501.03853v1`):
-  * `\label{thm:cor3-6}`: `timeParamDecoder`, `timeParamROM`, `contDiff_timeParamDecoder`,
-    `thm_cor3_6_timeParamSurrogate`, `thm_cor3_6_smooth_surrogate`, `thm_cor3_6_petrovGalerkin`.
-  * `\label{thm:linEncoder}`: `snapshotReconLoss`, `extSnapshotReconLoss`, `extCanonicalDecoder`,
+  * Section 2, Theorem 1 (`GlaU25.tex:135-138`): `timeParamDecoder`, `timeParamROM`,
+    `contDiff_timeParamDecoder`, `contDiffOn_timeParamDecoder`, `thm_cor3_6_timeParamSurrogate`,
+    `thm_cor3_6_smooth_surrogate`, `thm_cor3_6_smoothOn_surrogate`, `thm_cor3_6_petrovGalerkin`.
+  * Section 3, Theorem 2 (`GlaU25.tex:173-202`): `snapshotReconLoss`, `extSnapshotReconLoss`,
+    `extCanonicalDecoder`, `contDiffOn_extCanonicalDecoder`,
     `extSnapshotReconLoss_extCanonicalMatrix_eq_zero`, `isLeast_extSnapshotReconLoss`,
-    `isLeast_extSnapshotReconLoss_contDiff`, `isLeast_snapshotReconLoss`,
-    `isLeast_snapshotReconLoss_contDiff`, `thm_linEncoder_eq`, `thm_linEncoder_smooth`.
+    `isLeast_extSnapshotReconLoss_contDiff`, `isLeast_extSnapshotReconLoss_contDiffOn`,
+    `isLeast_snapshotReconLoss`, `isLeast_snapshotReconLoss_contDiff`, `thm_linEncoder_eq`,
+    `thm_linEncoder_smooth`, `thm_linEncoder_smoothOn`, `thm_linEncoder_smooth_with_encoder`.
 
 ## Formalization Notes
 
-* `GlaU25.tex` (`arXiv:2501.03853v1`), proof of
-  `\label{thm:linEncoder}` (lines 197–200):
+* `GlaU25.tex` (`arXiv:2501.03853v1`), proof of Theorem 2 (`GlaU25.tex:197-200`):
   1. Line 199 defines $\varphi_{\mathrm{ext}}([t, \mu]^{\mathsf{T}}) =
      [1, \varphi(t, \mu), 1_{1\times p}]^{\mathsf{T}}$ (`paperProofDecoder`), placing constants
      $1$ and $1_{1\times p}$ in the time and parameter components rather than $t$ and $\mu$
@@ -110,9 +117,13 @@ Benjamin Unger):
      On any finite snapshot set with reduced dimension $r \ge 1$, zero loss is still
      unconditionally attained by a smooth linear encoder and polynomial decoder
      (`isLeast_snapshotReconLoss_contDiff`).
--/
+* Smoothness domain convention (`GlaU25.tex:124,135-138,173-194`): `thm_cor3_6_smooth_surrogate`
+  and `thm_linEncoder_smooth` assume global `ContDiff ℝ k` on `ℝ × (Fin p → ℝ)` to match the
+  paper's total decoder domain $\varphi : \mathbb{R}^r \to \mathbb{R}^n$, while
+  `thm_cor3_6_smoothOn_surrogate` and `thm_linEncoder_smoothOn` record the local `ContDiffOn ℝ k`
+  versions on `I ×ˢ P`. -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_03853
 
@@ -130,14 +141,14 @@ def timeParamDecoder {n p : ℕ} (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ
 
 /-- Definitional expansion of `timeParamDecoder`. -/
 theorem timeParamDecoder_def {n p : ℕ} (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)) :
-    timeParamDecoder x = fun y ↦ x (tpTime y) (tpParam y) :=
+    timeParamDecoder x = fun y ↦ x (tpTime y) (tpParam y) := by
   rfl
 
 /-- Evaluation of `timeParamDecoder` at `y : Fin (1 + p) → ℝ`. -/
 @[simp, grind =]
 theorem timeParamDecoder_apply {n p : ℕ} (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ))
     (y : Fin (1 + p) → ℝ) :
-    timeParamDecoder x y = x (tpTime y) (tpParam y) :=
+    timeParamDecoder x y = x (tpTime y) (tpParam y) := by
   rfl
 
 /-- Action of `timeParamDecoder` on packed time–parameter coordinates `packTP t μ`. -/
@@ -155,32 +166,35 @@ def timeParamROM {n p : ℕ} (ivp : ParametricIVP n p) : ParametricIVP (1 + p) p
 
 /-- Definitional expansion of `timeParamROM`. -/
 theorem timeParamROM_def {n p : ℕ} (ivp : ParametricIVP n p) :
-    timeParamROM ivp = ⟨ivp.t0, fun _ _ _ ↦ packTP 1 0, fun μ ↦ packTP ivp.t0 μ⟩ :=
+    timeParamROM ivp = ⟨ivp.t0, fun _ _ _ ↦ packTP 1 0, fun μ ↦ packTP ivp.t0 μ⟩ := by
   rfl
 
 @[simp, grind =]
 theorem timeParamROM_t0 {n p : ℕ} (ivp : ParametricIVP n p) :
-    (timeParamROM ivp).t0 = ivp.t0 :=
+    (timeParamROM ivp).t0 = ivp.t0 := by
   rfl
 
 @[simp, grind =]
 theorem timeParamROM_f {n p : ℕ} (ivp : ParametricIVP n p) (t : ℝ) (y : Fin (1 + p) → ℝ)
     (μ : Fin p → ℝ) :
-    (timeParamROM ivp).f t y μ = packTP 1 0 :=
+    (timeParamROM ivp).f t y μ = packTP 1 0 := by
   rfl
 
 @[simp, grind =]
 theorem timeParamROM_x0 {n p : ℕ} (ivp : ParametricIVP n p) (μ : Fin p → ℝ) :
-    (timeParamROM ivp).x0 μ = packTP ivp.t0 μ :=
+    (timeParamROM ivp).x0 μ = packTP ivp.t0 μ := by
   rfl
 
 private theorem contDiff_tpTime_any {p : ℕ} {k : WithTop ℕ∞} :
-    ContDiff ℝ k (tpTime (p := p)) :=
-  contDiff_apply ℝ (fun _ ↦ ℝ) _
+    ContDiff ℝ k (tpTime (p := p)) := by
+  have h : (tpTime (p := p)) = fun y ↦ y ⟨0, by omega⟩ := funext fun y ↦ tpTime_def y
+  rw [h]; exact contDiff_apply ℝ (fun _ ↦ ℝ) _
 
 private theorem contDiff_tpParam_any {p : ℕ} {k : WithTop ℕ∞} :
-    ContDiff ℝ k (tpParam (p := p)) :=
-  contDiff_pi.mpr fun _ ↦ contDiff_apply ℝ (fun _ ↦ ℝ) _
+    ContDiff ℝ k (tpParam (p := p)) := by
+  have h : (tpParam (p := p)) = fun y j ↦ y ⟨1 + j.1, by omega⟩ :=
+    funext fun y ↦ tpParam_def y
+  rw [h]; exact contDiff_pi.mpr fun _ ↦ contDiff_apply ℝ (fun _ ↦ ℝ) _
 
 /-- Smoothness of `timeParamDecoder x`: if `(t, μ) ↦ x t μ` is `ContDiff ℝ k`, then so is
 `timeParamDecoder x`. -/
@@ -197,7 +211,7 @@ theorem timeParamROM_isSolutionOn {n p : ℕ} (ivp : ParametricIVP n p)
   refine ⟨ht0, fun μ _ ↦ ⟨rfl, fun t _ ↦ ?_⟩⟩
   rw [timeParamROM_f, hasDerivWithinAt_pi]
   intro i
-  dsimp only [packTP_def]
+  simp only [packTP_def]
   split_ifs
   · exact hasDerivWithinAt_id t I
   · exact hasDerivWithinAt_const t I _
@@ -222,6 +236,30 @@ theorem thm_cor3_6_smooth_surrogate {n p : ℕ} {k : WithTop ℕ∞}
       IsErrorFreeSurrogate ivp rom φ P I x ∧ ContDiff ℝ k φ :=
   ⟨timeParamROM ivp, timeParamDecoder x, thm_cor3_6_timeParamSurrogate hx,
     contDiff_timeParamDecoder hsmooth⟩
+
+/-- Local smoothness of `timeParamDecoder x` on `{y | tpTime y ∈ I ∧ tpParam y ∈ P}` when
+`(t, μ) ↦ x t μ` is `ContDiffOn ℝ k` on `I ×ˢ P`. -/
+theorem contDiffOn_timeParamDecoder {n p : ℕ} {k : WithTop ℕ∞}
+    {P : Set (Fin p → ℝ)} {I : Set ℝ} {x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)}
+    (hx : ContDiffOn ℝ k (fun q : ℝ × (Fin p → ℝ) ↦ x q.1 q.2) (I ×ˢ P)) :
+    ContDiffOn ℝ k (timeParamDecoder x)
+      {y : Fin (1 + p) → ℝ | tpTime y ∈ I ∧ tpParam y ∈ P} :=
+  hx.comp (contDiff_tpTime_any.prodMk contDiff_tpParam_any).contDiffOn fun _ hy ↦ hy
+
+/-- Local-smoothness error-free `(1 + p)`-dimensional surrogate: if `x` solves `ivp` on `(P, I)`
+and is `ContDiffOn ℝ k` on `I ×ˢ P`, there exist a `(1 + p)`-dimensional ROM and a decoder `φ`
+which is `ContDiffOn ℝ k` on `{y | tpTime y ∈ I ∧ tpParam y ∈ P}` forming an error-free
+surrogate. -/
+theorem thm_cor3_6_smoothOn_surrogate {n p : ℕ} {k : WithTop ℕ∞}
+    {ivp : ParametricIVP n p} {P : Set (Fin p → ℝ)} {I : Set ℝ}
+    {x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)}
+    (hx : ivp.IsSolutionOn P I x)
+    (hsmooth : ContDiffOn ℝ k (fun q : ℝ × (Fin p → ℝ) ↦ x q.1 q.2) (I ×ˢ P)) :
+    ∃ (rom : ParametricIVP (1 + p) p) (φ : (Fin (1 + p) → ℝ) → (Fin n → ℝ)),
+      IsErrorFreeSurrogate ivp rom φ P I x ∧
+        ContDiffOn ℝ k φ {y : Fin (1 + p) → ℝ | tpTime y ∈ I ∧ tpParam y ∈ P} :=
+  ⟨timeParamROM ivp, timeParamDecoder x, thm_cor3_6_timeParamSurrogate hx,
+    contDiffOn_timeParamDecoder hsmooth⟩
 
 /-- Nonlinear Petrov–Galerkin realization: if an encoder `ρ : ℝ^n → ℝ^{1+p}` is differentiable
 along `x` and left-inverts `x` on `(P, I)`, then `petrovGalerkinNonlinearROM` paired with
@@ -269,7 +307,7 @@ def snapshotReconLoss {M n r : ℕ} (s : Fin M → (Fin n → ℝ))
 /-- Definitional expansion of `snapshotReconLoss`. -/
 theorem snapshotReconLoss_def {M n r : ℕ} (s : Fin M → (Fin n → ℝ))
     (ρ : (Fin n → ℝ) → (Fin r → ℝ)) (φ : (Fin r → ℝ) → (Fin n → ℝ)) :
-    snapshotReconLoss s ρ φ = ∑ i : Fin M, l2NormSq (s i - φ (ρ (s i))) :=
+    snapshotReconLoss s ρ φ = ∑ i : Fin M, l2NormSq (s i - φ (ρ (s i))) := by
   rfl
 
 /-- Nonnegativity of `snapshotReconLoss`. -/
@@ -280,7 +318,7 @@ theorem snapshotReconLoss_nonneg {M n r : ℕ} (s : Fin M → (Fin n → ℝ))
 
 /-- Vanishing criterion for `snapshotReconLoss`: it equals `0` iff `φ (ρ (s i)) = s i` for every
 snapshot index `i`. -/
-@[simp, grind =]
+@[grind =]
 theorem snapshotReconLoss_eq_zero_iff {M n r : ℕ} (s : Fin M → (Fin n → ℝ))
     (ρ : (Fin n → ℝ) → (Fin r → ℝ)) (φ : (Fin r → ℝ) → (Fin n → ℝ)) :
     snapshotReconLoss s ρ φ = 0 ↔ ∀ i : Fin M, φ (ρ (s i)) = s i := by
@@ -300,7 +338,7 @@ def extSnapshotReconLoss {M n r p : ℕ} (z : Fin M → (Fin (1 + n + p) → ℝ
 theorem extSnapshotReconLoss_def {M n r p : ℕ} (z : Fin M → (Fin (1 + n + p) → ℝ))
     (W : Matrix (Fin (1 + n + p)) (Fin r) ℝ)
     (φExt : (Fin r → ℝ) → (Fin (1 + n + p) → ℝ)) :
-    extSnapshotReconLoss z W φExt = ∑ i : Fin M, l2NormSq (z i - φExt (Wᵀ *ᵥ z i)) :=
+    extSnapshotReconLoss z W φExt = ∑ i : Fin M, l2NormSq (z i - φExt (Wᵀ *ᵥ z i)) := by
   rfl
 
 /-- Bridge expressing `extSnapshotReconLoss` as `snapshotReconLoss` with the linear encoder
@@ -309,7 +347,7 @@ theorem extSnapshotReconLoss_eq_snapshotReconLoss {M n r p : ℕ}
     (z : Fin M → (Fin (1 + n + p) → ℝ))
     (W : Matrix (Fin (1 + n + p)) (Fin r) ℝ)
     (φExt : (Fin r → ℝ) → (Fin (1 + n + p) → ℝ)) :
-    extSnapshotReconLoss z W φExt = snapshotReconLoss z (fun u ↦ Wᵀ *ᵥ u) φExt :=
+    extSnapshotReconLoss z W φExt = snapshotReconLoss z (fun u ↦ Wᵀ *ᵥ u) φExt := by
   rfl
 
 /-- Nonnegativity of `extSnapshotReconLoss`. -/
@@ -321,7 +359,7 @@ theorem extSnapshotReconLoss_nonneg {M n r p : ℕ} (z : Fin M → (Fin (1 + n +
 
 /-- Vanishing criterion for `extSnapshotReconLoss`: it equals `0` iff `φExt (Wᵀ *ᵥ z i) = z i`
 for every snapshot index `i`. -/
-@[simp, grind =]
+@[grind =]
 theorem extSnapshotReconLoss_eq_zero_iff {M n r p : ℕ} (z : Fin M → (Fin (1 + n + p) → ℝ))
     (W : Matrix (Fin (1 + n + p)) (Fin r) ℝ)
     (φExt : (Fin r → ℝ) → (Fin (1 + n + p) → ℝ)) :
@@ -336,14 +374,14 @@ def extCanonicalDecoder {n p : ℕ} (x : ℝ → (Fin p → ℝ) → (Fin n → 
 
 /-- Definitional expansion of `extCanonicalDecoder`. -/
 theorem extCanonicalDecoder_def {n p : ℕ} (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)) :
-    extCanonicalDecoder x = fun y ↦ packExt (tpTime y) (x (tpTime y) (tpParam y)) (tpParam y) :=
+    extCanonicalDecoder x = fun y ↦ packExt (tpTime y) (x (tpTime y) (tpParam y)) (tpParam y) := by
   rfl
 
 /-- Evaluation of `extCanonicalDecoder` at `y : Fin (1 + p) → ℝ`. -/
 @[simp, grind =]
 theorem extCanonicalDecoder_apply {n p : ℕ} (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ))
     (y : Fin (1 + p) → ℝ) :
-    extCanonicalDecoder x y = packExt (tpTime y) (x (tpTime y) (tpParam y)) (tpParam y) :=
+    extCanonicalDecoder x y = packExt (tpTime y) (x (tpTime y) (tpParam y)) (tpParam y) := by
   rfl
 
 /-- Action of `extCanonicalDecoder` on packed time–parameter coordinates `packTP t μ`. -/
@@ -359,11 +397,25 @@ theorem contDiff_extCanonicalDecoder {n p : ℕ} {k : WithTop ℕ∞}
     (hx : ContDiff ℝ k (fun q : ℝ × (Fin p → ℝ) ↦ x q.1 q.2)) :
     ContDiff ℝ k (extCanonicalDecoder x) := by
   refine contDiff_pi.mpr fun i ↦ ?_
-  dsimp only [extCanonicalDecoder_def, packExt_def]
+  simp only [extCanonicalDecoder_def, packExt_def]
   split_ifs
   · exact contDiff_tpTime_any
   · exact (contDiff_apply ℝ (fun _ ↦ ℝ) _).comp (contDiff_timeParamDecoder hx)
-  · exact contDiff_apply ℝ (fun _ ↦ ℝ) _
+  · exact (contDiff_apply ℝ (fun _ ↦ ℝ) _).comp contDiff_tpParam_any
+
+/-- Local smoothness of `extCanonicalDecoder x` on `{y | tpTime y ∈ I ∧ tpParam y ∈ P}` when
+`(t, μ) ↦ x t μ` is `ContDiffOn ℝ k` on `I ×ˢ P`. -/
+theorem contDiffOn_extCanonicalDecoder {n p : ℕ} {k : WithTop ℕ∞}
+    {P : Set (Fin p → ℝ)} {I : Set ℝ} {x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)}
+    (hx : ContDiffOn ℝ k (fun q : ℝ × (Fin p → ℝ) ↦ x q.1 q.2) (I ×ˢ P)) :
+    ContDiffOn ℝ k (extCanonicalDecoder x)
+      {y : Fin (1 + p) → ℝ | tpTime y ∈ I ∧ tpParam y ∈ P} := by
+  refine contDiffOn_pi.mpr fun i ↦ ?_
+  simp only [extCanonicalDecoder_def, packExt_def]
+  split_ifs
+  · exact contDiff_tpTime_any.contDiffOn
+  · exact (contDiff_apply ℝ (fun _ ↦ ℝ) _).comp_contDiffOn (contDiffOn_timeParamDecoder hx)
+  · exact ((contDiff_apply ℝ (fun _ ↦ ℝ) _).comp contDiff_tpParam_any).contDiffOn
 
 /-- Exact reconstruction on extended snapshots: `extCanonicalMatrix n p` paired with
 `extCanonicalDecoder x` achieves zero extended reconstruction loss. -/
@@ -405,6 +457,25 @@ theorem isLeast_extSnapshotReconLoss_contDiff {M n p : ℕ} {k : WithTop ℕ∞}
         ContDiff ℝ k φExt ∧ ℓ = extSnapshotReconLoss z W φExt}
       0 := by
   refine ⟨⟨extCanonicalMatrix n p, extCanonicalDecoder x, contDiff_extCanonicalDecoder hx,
+    (extSnapshotReconLoss_extCanonicalMatrix_eq_zero z t μ x hz).symm⟩, ?_⟩
+  rintro _ ⟨W, φExt, _, rfl⟩
+  exact extSnapshotReconLoss_nonneg z W φExt
+
+/-- Local-smoothness least extended snapshot reconstruction loss: when `(t, μ) ↦ x t μ` is
+`ContDiffOn ℝ k` on `I ×ˢ P`, `0` is the least loss over linear encoders `W` and decoders `φExt`
+that are `ContDiffOn ℝ k` on `{y | tpTime y ∈ I ∧ tpParam y ∈ P}`. -/
+theorem isLeast_extSnapshotReconLoss_contDiffOn {M n p : ℕ} {k : WithTop ℕ∞}
+    (z : Fin M → (Fin (1 + n + p) → ℝ)) (t : Fin M → ℝ) (μ : Fin M → (Fin p → ℝ))
+    (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)) (P : Set (Fin p → ℝ)) (I : Set ℝ)
+    (hz : ∀ i : Fin M, z i = packExt (t i) (x (t i) (μ i)) (μ i))
+    (hx : ContDiffOn ℝ k (fun q : ℝ × (Fin p → ℝ) ↦ x q.1 q.2) (I ×ˢ P)) :
+    IsLeast
+      {ℓ : ℝ | ∃ (W : Matrix (Fin (1 + n + p)) (Fin (1 + p)) ℝ)
+        (φExt : (Fin (1 + p) → ℝ) → (Fin (1 + n + p) → ℝ)),
+        ContDiffOn ℝ k φExt {y : Fin (1 + p) → ℝ | tpTime y ∈ I ∧ tpParam y ∈ P} ∧
+          ℓ = extSnapshotReconLoss z W φExt}
+      0 := by
+  refine ⟨⟨extCanonicalMatrix n p, extCanonicalDecoder x, contDiffOn_extCanonicalDecoder hx,
     (extSnapshotReconLoss_extCanonicalMatrix_eq_zero z t μ x hz).symm⟩, ?_⟩
   rintro _ ⟨W, φExt, _, rfl⟩
   exact extSnapshotReconLoss_nonneg z W φExt
@@ -613,6 +684,28 @@ theorem thm_linEncoder_smooth {M n p : ℕ} {k : WithTop ℕ∞}
   rw [(isLeast_snapshotReconLoss_contDiff (k := k) (by omega : 1 ≤ 1 + p) _).csInf_eq,
     (isLeast_extSnapshotReconLoss_contDiff z t μ x hz hx).csInf_eq]
 
+/-- Local-smoothness linear-encoder equivalence theorem: when `(t, μ) ↦ x t μ` is
+`ContDiffOn ℝ k` on `I ×ˢ P`, the minimum `snapshotReconLoss` over `ContDiff ℝ k` pairs `(ρ, φ)`
+equals the minimum `extSnapshotReconLoss` over linear encoders `W` and decoders `φExt` that are
+`ContDiffOn ℝ k` on `{y | tpTime y ∈ I ∧ tpParam y ∈ P}` (both equal `0`), with the extended minimum
+attained by `(extCanonicalMatrix n p, extCanonicalDecoder x)`. -/
+theorem thm_linEncoder_smoothOn {M n p : ℕ} {k : WithTop ℕ∞}
+    (z : Fin M → (Fin (1 + n + p) → ℝ))
+    (t : Fin M → ℝ) (μ : Fin M → (Fin p → ℝ))
+    (x : ℝ → (Fin p → ℝ) → (Fin n → ℝ)) (P : Set (Fin p → ℝ)) (I : Set ℝ)
+    (hz : ∀ i : Fin M, z i = packExt (t i) (x (t i) (μ i)) (μ i))
+    (hx : ContDiffOn ℝ k (fun q : ℝ × (Fin p → ℝ) ↦ x q.1 q.2) (I ×ˢ P)) :
+    sInf {ℓ : ℝ | ∃ (ρ : (Fin n → ℝ) → (Fin (1 + p) → ℝ))
+        (φ : (Fin (1 + p) → ℝ) → (Fin n → ℝ)),
+        ContDiff ℝ k ρ ∧ ContDiff ℝ k φ ∧
+          ℓ = snapshotReconLoss (fun i ↦ x (t i) (μ i)) ρ φ} =
+      sInf {ℓ : ℝ | ∃ (W : Matrix (Fin (1 + n + p)) (Fin (1 + p)) ℝ)
+        (φExt : (Fin (1 + p) → ℝ) → (Fin (1 + n + p) → ℝ)),
+        ContDiffOn ℝ k φExt {y : Fin (1 + p) → ℝ | tpTime y ∈ I ∧ tpParam y ∈ P} ∧
+          ℓ = extSnapshotReconLoss z W φExt} := by
+  rw [(isLeast_snapshotReconLoss_contDiff (k := k) (by omega : 1 ≤ 1 + p) _).csInf_eq,
+    (isLeast_extSnapshotReconLoss_contDiffOn z t μ x P I hz hx).csInf_eq]
+
 /-- Explicit-encoder smooth realization: when `(t, μ) ↦ x t μ` is `ContDiff ℝ k` and a
 `ContDiff ℝ k` encoder `ρ` left-inverts `x` on the snapshots `(t i, μ i)`, the canonical decoders
 `timeParamDecoder x` and `extCanonicalDecoder x` are both `ContDiff ℝ k` and realize zero
@@ -650,14 +743,14 @@ def paperProofDecoder {n p : ℕ} (φ : (Fin (1 + p) → ℝ) → (Fin n → ℝ
 
 /-- Definitional expansion of `paperProofDecoder`. -/
 theorem paperProofDecoder_def {n p : ℕ} (φ : (Fin (1 + p) → ℝ) → (Fin n → ℝ)) :
-    paperProofDecoder φ = fun y ↦ packExt 1 (φ y) (fun _ ↦ 1) :=
+    paperProofDecoder φ = fun y ↦ packExt 1 (φ y) (fun _ ↦ 1) := by
   rfl
 
 /-- Evaluation of `paperProofDecoder` at `y : Fin (1 + p) → ℝ`. -/
 @[simp, grind =]
 theorem paperProofDecoder_apply {n p : ℕ} (φ : (Fin (1 + p) → ℝ) → (Fin n → ℝ))
     (y : Fin (1 + p) → ℝ) :
-    paperProofDecoder φ y = packExt 1 (φ y) (fun _ ↦ 1) :=
+    paperProofDecoder φ y = packExt 1 (φ y) (fun _ ↦ 1) := by
   rfl
 
 /-- Lower bound on the extended snapshot reconstruction loss of `paperProofDecoder φ` against
@@ -924,7 +1017,7 @@ theorem expShift_petrovGalerkin_witness :
     have hdlog : DifferentiableAt ℝ (fun u : Fin 2 → ℝ ↦ Real.log (u 0)) (expShiftSol t μ) :=
       hd0.log hpos
     refine differentiableAt_pi.mpr fun i ↦ ?_
-    dsimp only [expShiftEncoder, packTP_def]
+    simp only [expShiftEncoder, packTP_def]
     simp only [div_eq_mul_inv]
     split_ifs
     · exact (hdlog.fun_add hd1).mul_const (2 : ℝ)⁻¹
@@ -933,7 +1026,7 @@ theorem expShift_petrovGalerkin_witness :
       expShiftEncoder (expShiftSol t μ) = packTP t μ := by
     intro μ _ t _
     ext i
-    dsimp only [expShiftEncoder, expShiftSol, packTP_def]
+    simp only [expShiftEncoder, expShiftSol, packTP_def]
     split_ifs
     · simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Real.log_exp]
       ring

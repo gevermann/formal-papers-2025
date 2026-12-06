@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Globally
-   Finite time and Globally Fixed-time stable Dynamical Systems for solving Inverse
-   Quasi-variational inequality problems", arXiv:2503.04590, https://arxiv.org/abs/2503.04590.
+   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Global
+   Finite-time and Global Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational
+   inequality problems", arXiv:2503.04590v1, https://arxiv.org/abs/2503.04590.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ Formalizes the two numerical examples in Section 6 of `arXiv:2503.04590` and pro
 counterexamples for the four source discrepancies documented in `README.md#formalization-notes`
 under standard Lean axioms:
 
-1. **Planar rectangular moving-set example (`\label{num}`, Example 6.1)**:
+1. **Planar rectangular moving-set example (Example 6.1, lines 790–805)**:
    - Moving rectangle `exam1Phi u = {y | |y₀| ≤ |u₀| ∧ |y₁| ≤ |u₁|}` on `EuclideanSpace ℝ (Fin 2)`:
      nonemptiness, closedness, completeness, convexity, closed-form coordinatewise Hilbert
      projection `exam1Proj`, and `1`-Lipschitz moving-set projection bound
@@ -34,8 +34,8 @@ under standard Lean axioms:
      `u* = 0` (`existsUnique_isIQVIPSol_exam1`), explicit counterexample vectors showing that
      non-symmetric `A` does not have global strong monotonicity modulus `2` or Lipschitz constant
      `2.2`, and a concrete joint intended-domain witness (`f u = 3 • u`, `L = β = α = 3`, `μ = 1`)
-     satisfying both `IsAssumptionA` and `\eqref{dk cho beta}`.
-2. **Road-pricing traffic assignment problem (`\label{iqvip exam2}`, Example 6.2)**:
+     satisfying both `IsAssumptionA` and Eq. (3.3).
+2. **Road-pricing traffic assignment problem (Example 6.2, lines 808–870)**:
    - Moving flow-bound box `roadPricingPhi a b u = {y | ∀ j, u_j + a_j ≤ y_j ≤ u_j + b_j}` on
      `EuclideanSpace ℝ (Fin n)`: nonemptiness, closedness, completeness, convexity, closed-form
      Hilbert projection `roadPricingProj`, `1`-Lipschitz moving-set projection bound (`μ = 1`), and
@@ -46,15 +46,16 @@ under standard Lean axioms:
 3. **Compiling source discrepancy counterexamples**:
    - `erratum_sec2_1_proj_iff_counterexample`: Euclidean `ℝ` counterexample to the unguarded
      projection characterization `v = P_C(u) ↔ ∀ w ∈ C, ⟪v - u, w - u⟫ ≤ 0`.
-   - `erratum_lem2_2_beta_counterexample`: Euclidean `ℝ` counterexample showing `IsAssumptionA`
-     does not imply the positive inner-product lower bound without `\eqref{dk cho beta}`.
+   - `erratum_lem2_2_beta_counterexample` and `erratum_lem2_2_part4_counterexample`: Euclidean `ℝ`
+     counterexamples showing `IsAssumptionA` does not imply Lemma 2.2 Parts 2 or 4 without
+     Eq. (3.3).
    - `erratum_thm3_1_posdef_counterexample`: Euclidean `ℝ` counterexample (`V = 0`, `T = id`)
      showing finite-time Lyapunov stability requires positive definiteness of `V`.
    - `erratum_thm5_2_ceil_sign_counterexample`: positive parameter instance showing the ceiling
      horizon `n* = ⌈ν π / (2 λ √(s₁ s₂))⌉` makes `π / 2 - (√(s₁ s₂) / ν) λ n* < 0`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Matrix Metric Polynomial Set
 open scoped InnerProductSpace NNReal Pointwise Topology
@@ -173,13 +174,13 @@ private lemma coord_proj_Icc_inner_nonpos {l r : ℝ} (w : ℝ) {y : ℝ}
 
 end BoxClipHelpers
 
-/-! ### 2. Section 6, First Numerical Example (`\label{num}`) -/
+/-! ### 2. Section 6, First Numerical Example (Example 6.1) -/
 
 section PlanarRectangleExample
 
 /-- State-dependent closed rectangle `Φ(u₁, u₂) = [-|u₁|, |u₁|] × [-|u₂|, |u₂|]` in
 `EuclideanSpace ℝ (Fin 2)`. -/
-def exam1Phi (u : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def exam1Phi (u : EuclideanSpace ℝ (Fin 2)) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {y | |y.ofLp 0| ≤ |u.ofLp 0| ∧ |y.ofLp 1| ≤ |u.ofLp 1|}
 
 /-- Definitional unfolding of `exam1Phi`. -/
@@ -229,7 +230,8 @@ theorem exam1Phi_convex (u : EuclideanSpace ℝ (Fin 2)) : Convex ℝ (exam1Phi 
       _ = |u.ofLp 1| := by rw [← add_mul, hab, one_mul]
 
 /-- Closed-form coordinatewise metric projection onto `exam1Phi u`. -/
-noncomputable def exam1Proj (u w : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def exam1Proj
+    (u w : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 fun i : Fin 2 ↦ max (-|u.ofLp i|) (min |u.ofLp i| (w.ofLp i))
 
 /-- Definitional unfolding of `exam1Proj`. -/
@@ -263,7 +265,7 @@ theorem hilbertProjection_exam1Phi (u w : EuclideanSpace ℝ (Fin 2)) :
       (by linarith [abs_nonneg (u.ofLp 1)] : -|u.ofLp 1| ≤ |u.ofLp 1|) hy1.1 hy1.2
     linarith
 
-/-- `exam1Phi` satisfies `\eqref{dk phi}` with `μ = 1`. -/
+/-- `exam1Phi` satisfies Eq. (2.4) with `μ = 1`. -/
 theorem isMovingProjLip_exam1Phi :
     IsMovingProjLip exam1Phi exam1Phi_nonempty exam1Phi_isComplete exam1Phi_convex 1 := by
   intro u v w
@@ -287,7 +289,7 @@ theorem isMovingProjLip_exam1Phi :
   linarith
 
 /-- The `2 × 2` system matrix `A = [[3.2, 2], [-0.6, 1]]` of Example 6.1. -/
-def exam1Matrix : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def exam1Matrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j : Fin 2 ↦
     if i = 0 then (if j = 0 then (3.2 : ℝ) else 2) else (if j = 0 then -0.6 else 1)
 
@@ -297,7 +299,7 @@ theorem exam1Matrix_def :
       if i = 0 then (if j = 0 then (3.2 : ℝ) else 2) else (if j = 0 then -0.6 else 1) := rfl
 
 /-- The linear operator `f(u) = A u` on `EuclideanSpace ℝ (Fin 2)` in Example 6.1. -/
-noncomputable def exam1F (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def exam1F (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 (exam1Matrix.mulVec u.ofLp)
 
 /-- Definitional unfolding of `exam1F`. -/
@@ -423,8 +425,7 @@ theorem exam1CounterexampleVec2_norm_gt :
   nlinarith
 
 /-- Joint intended-domain witness on `EuclideanSpace ℝ (Fin 2)`: `exam1Phi` (`μ = 1`) paired with
-`u ↦ (3 : ℝ) • u` (`L = 3, β = 3`) and `α = 3` satisfies both `IsAssumptionA` and
-`\eqref{dk cho beta}`. -/
+`u ↦ (3 : ℝ) • u` (`L = 3, β = 3`) and `α = 3` satisfies both `IsAssumptionA` and Eq. (3.3). -/
 theorem isAssumptionA_exam1Phi_three_smul :
     IsAssumptionA exam1Phi exam1Phi_nonempty exam1Phi_isComplete exam1Phi_convex
       (fun u : EuclideanSpace ℝ (Fin 2) ↦ (3 : ℝ) • u) 3 3 3 1 ∧
@@ -439,13 +440,13 @@ theorem isAssumptionA_exam1Phi_three_smul :
 
 end PlanarRectangleExample
 
-/-! ### 3. Section 6, Traffic Assignment / Road Pricing Problem (`\label{iqvip exam2}`) -/
+/-! ### 3. Section 6, Traffic Assignment / Road Pricing Problem (Example 6.2) -/
 
 section RoadPricingExample
 
 /-- Moving flow-bound box `Φ(u) = {y | ∀ j, u_j + a_j ≤ y_j ≤ u_j + b_j}` on
 `EuclideanSpace ℝ (Fin n)`. -/
-def roadPricingPhi {n : ℕ} (a b : EuclideanSpace ℝ (Fin n))
+@[expose] def roadPricingPhi {n : ℕ} (a b : EuclideanSpace ℝ (Fin n))
     (u : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace ℝ (Fin n)) :=
   {y | ∀ j, u.ofLp j + a.ofLp j ≤ y.ofLp j ∧ y.ofLp j ≤ u.ofLp j + b.ofLp j}
 
@@ -496,7 +497,7 @@ theorem roadPricingPhi_convex {n : ℕ} (a b u : EuclideanSpace ℝ (Fin n)) :
   exact ⟨by nlinarith [(hx j).1, (hy j).1], by nlinarith [(hx j).2, (hy j).2]⟩
 
 /-- Closed-form coordinatewise metric projection onto `roadPricingPhi a b u`. -/
-noncomputable def roadPricingProj {n : ℕ} (a b u w : EuclideanSpace ℝ (Fin n)) :
+@[expose] noncomputable def roadPricingProj {n : ℕ} (a b u w : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun j : Fin n ↦ max (u.ofLp j + a.ofLp j) (min (u.ofLp j + b.ofLp j) (w.ofLp j))
 
@@ -531,7 +532,7 @@ theorem hilbertProjection_roadPricingPhi {n : ℕ} {a b : EuclideanSpace ℝ (Fi
     have hj := coord_proj_Icc_inner_nonpos (w.ofLp j) (by linarith [hab j]) (hy j).1 (hy j).2
     linarith
 
-/-- `roadPricingPhi a b` satisfies `\eqref{dk phi}` with `μ = 1`. -/
+/-- `roadPricingPhi a b` satisfies Eq. (2.4) with `μ = 1`. -/
 theorem isMovingProjLip_roadPricingPhi {n : ℕ} {a b : EuclideanSpace ℝ (Fin n)}
     (hab : ∀ j, a.ofLp j ≤ b.ofLp j) :
     IsMovingProjLip (roadPricingPhi a b) (roadPricingPhi_nonempty hab)
@@ -547,11 +548,11 @@ theorem isMovingProjLip_roadPricingPhi {n : ℕ} {a b : EuclideanSpace ℝ (Fin 
   simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hcoord 2
 
 /-- Three-bridge lower-bound shift `A = (40, 0, 100)` from Example 6.2. -/
-noncomputable def roadPricingLower3 : EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def roadPricingLower3 : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![40, 0, 100]
 
 /-- Three-bridge upper-bound shift `B = (90, 50, 200)` from Example 6.2. -/
-noncomputable def roadPricingUpper3 : EuclideanSpace ℝ (Fin 3) :=
+@[expose] noncomputable def roadPricingUpper3 : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![90, 50, 200]
 
 /-- Componentwise feasibility `A ≤ B` for the three-bridge road-pricing bounds. -/
@@ -560,14 +561,14 @@ theorem roadPricingLower3_le_upper3 :
   intro j
   fin_cases j <;> simp [roadPricingLower3, roadPricingUpper3] <;> norm_num
 
-/-- The three-bridge moving flow-bound set satisfies `\eqref{dk phi}` with `μ = 1`. -/
+/-- The three-bridge moving flow-bound set satisfies Eq. (2.4) with `μ = 1`. -/
 theorem isMovingProjLip_roadPricingPhi3 :
     IsMovingProjLip (roadPricingPhi roadPricingLower3 roadPricingUpper3)
       (roadPricingPhi_nonempty roadPricingLower3_le_upper3)
       (roadPricingPhi_isComplete _ _) (roadPricingPhi_convex _ _) 1 :=
   isMovingProjLip_roadPricingPhi roadPricingLower3_le_upper3
 
-/-- **Road-pricing IQVIP reformulation (`\eqref{iqvip exam2}`)**: `(-f u*) ∈ -Φ(u*)` and
+/-- **Road-pricing IQVIP reformulation** (Eq. (6.1)): `(-f u*) ∈ -Φ(u*)` and
 `⟪z + (-f u*), u*⟫ ≤ 0` for all `z ∈ Φ(u*)` if and only if `u*` solves `IQVIP(-Φ, -f)`. -/
 theorem roadPricing_iqvip_iff {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (Φ : H → Set H) (f : H → H) (uStar : H) :
@@ -632,7 +633,7 @@ theorem roadPricing_update_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSp
   abel
 
 /-- Bureau of Public Roads (BPR) link travel time function `t₀ * (1 + 0.15 * (flow / c) ^ 4)`. -/
-noncomputable def bprTravelTime (t₀ c flow : ℝ) : ℝ :=
+@[expose] noncomputable def bprTravelTime (t₀ c flow : ℝ) : ℝ :=
   t₀ * (1 + 0.15 * (flow / c) ^ 4)
 
 /-- Definitional unfolding of `bprTravelTime`. -/
@@ -702,9 +703,9 @@ theorem erratum_sec2_1_proj_iff_counterexample :
     norm_num at h0
 
 /-- **Erratum 2 (Lemma 2.2, Parts 2 and 4)**: on `H = ℝ` with `f = id`, `Φ(u) = {0}`, `L = 1`,
-`β = 1`, `μ = 0.5`, and `α = 2`, Assumption `(A)` (`\sqrt{L^2 + α^2 - 2αβ} + μ < α`) holds and
-`u* = 0` solves `IQVIP(Φ, f)`, yet `\sqrt{L^2 + α^2 - 2αβ} + μ > β`, so the lower-bound factor
-`β - \sqrt{L^2 + α^2 - 2αβ} - μ` in Lemma 2.2 Part 2 is strictly negative. -/
+`β = 1`, `μ = 0.5`, and `α = 2`, Assumption `(A)` (`√(L^2 + α^2 - 2αβ) + μ < α`) holds and
+`u* = 0` solves `IQVIP(Φ, f)`, yet `√(L^2 + α^2 - 2αβ) + μ > β`, so the lower-bound factor
+`β - √(L^2 + α^2 - 2αβ) - μ` in Lemma 2.2 Part 2 is strictly negative. -/
 theorem erratum_lem2_2_beta_counterexample :
     let Φ : ℝ → Set ℝ := fun _ ↦ ({0} : Set ℝ)
     have hne : ∀ u, (Φ u).Nonempty := fun _ ↦ ⟨0, rfl⟩
@@ -729,7 +730,47 @@ theorem erratum_lem2_2_beta_counterexample :
   · rw [hrad, Real.sqrt_one]
     norm_num
 
-/-- **Erratum 3 (Theorem 3.1, `\label{lm1-finite}`)**: without positive definiteness of the
+/-- **Erratum 2 (Lemma 2.2, Part 4, line 365 of `main.tex`)**: even for the form with
+`|β - μ - √(L^2 + α^2 - 2αβ)|`, Assumption `(A)` alone does not imply
+`|β - μ - √(L^2 + α^2 - 2αβ)| * ‖u - u*‖ ≤ ‖T(u)‖`: on `H = ℝ` with `f(u) = 2u`
+(`L = 2`, `β = 2`), `Φ(u) = {1.5 u}` (`μ = 1.5`), and `α = 4`, Assumption `(A)` holds
+(`√(2^2 + 4^2 - 16) + 1.5 = 3.5 < 4`), `u* = 0` solves `IQVIP(Φ, f)`, yet at `u = 1` we have
+`‖T(1)‖ = 0.5 < 1.5 = |2 - 1.5 - 2| * ‖1 - 0‖`. -/
+theorem erratum_lem2_2_part4_counterexample :
+    let Φ : ℝ → Set ℝ := fun u ↦ ({(1.5 : ℝ) * u} : Set ℝ)
+    have hne : ∀ u, (Φ u).Nonempty := fun u ↦ ⟨1.5 * u, Set.mem_singleton _⟩
+    have hcomp : ∀ u, IsComplete (Φ u) := fun _ ↦ isClosed_singleton.isComplete
+    have hconv : ∀ u, Convex ℝ (Φ u) := fun _ ↦ convex_singleton _
+    let f : ℝ → ℝ := fun u ↦ 2 * u
+    IsAssumptionA Φ hne hcomp hconv f 2 2 4 1.5 ∧
+      IsIQVIPSol Φ f 0 ∧
+      ‖iqviResidual Φ hne hcomp hconv f 4 1‖ <
+        |(2 : ℝ) - 1.5 - Real.sqrt ((2 : ℝ) ^ 2 + 4 ^ 2 - 2 * 4 * 2)| * ‖(1 : ℝ) - 0‖ := by
+  intro Φ hne hcomp hconv f
+  have hrad : (2 : ℝ) ^ 2 + 4 ^ 2 - 2 * 4 * 2 = 4 := by norm_num
+  have hp : ∀ u x : ℝ, GameTheory.hilbertProjection (Φ u) (hne u) (hcomp u) (hconv u) x =
+      1.5 * u := fun u x ↦
+    Set.mem_singleton_iff.mp (GameTheory.hilbertProjection_mem (Φ u) (hne u) (hcomp u) (hconv u) x)
+  refine ⟨⟨fun u v ↦ ?_, fun u v ↦ ?_, by norm_num, fun u v w ↦ ?_, ?_⟩, ?_, ?_⟩
+  · dsimp [f]
+    rw [show 2 * u - 2 * v = 2 * (u - v) by ring, abs_mul, abs_of_pos two_pos]
+  · simp only [f, RCLike.inner_apply, conj_trivial, Real.norm_eq_abs, sq_abs]
+    linarith [sq_nonneg (u - v)]
+  · simp only [hp, Real.norm_eq_abs, show (1.5 : ℝ) * u - 1.5 * v = 1.5 * (u - v) by ring,
+      abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1.5)]
+    exact le_rfl
+  · rw [hrad, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq two_pos.le]
+    norm_num
+  · rw [isIQVIPSol_iff]
+    refine ⟨?_, fun y hy ↦ ?_⟩
+    · simp [Φ, f]
+    · simp only [Φ, Set.mem_singleton_iff, mul_zero] at hy
+      simp [f, hy]
+  · rw [iqviResidual_def, hp, hrad, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq two_pos.le]
+    simp [f]
+    norm_num
+
+/-- **Erratum 3** (Theorem 3.1, lines 441–453): without positive definiteness of the
 Lyapunov function `V`, on `H = ℝ` with `T = id`, `u* = 0`, `V ≡ 0`, `K = 1`, and `p = 1/2`, the
 differential inequality `deriv V u ≤ -K * (V u) ^ p` holds for all `u ≠ 0`, yet `u* = 0` is not
 finite-time stable (`u(t) = exp t` is a global forward solution from `u₀ = 1` with `u(t) ≥ 1`). -/
@@ -764,7 +805,7 @@ theorem erratum_thm3_1_posdef_counterexample :
       rw [le_div_iff₀ hx₀_pos]
       linarith [min_le_right (δ / 2) (1 / 2)]
 
-/-- **Erratum 4 (Theorems 5.2 and 5.3, `\label{tr4}`)**: for the positive parameters `ν = 3`,
+/-- **Erratum 4** (Theorems 5.2 and 5.3, lines 722–757): for the positive parameters `ν = 3`,
 `s₁ = 1`, `s₂ = 1`, and `λ = 1`, the ceiling step horizon is `n* = ⌈ν π / (2 λ √(s₁ s₂))⌉ = 5`,
 at which `π / 2 - (√(s₁ s₂) / ν) λ n* = π / 2 - 5 / 3 < 0`. -/
 theorem erratum_thm5_2_ceil_sign_counterexample :

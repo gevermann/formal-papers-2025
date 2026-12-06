@@ -19,10 +19,10 @@ public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.Basic.ENNReal.Operations
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.Analytic.Polynomial
-import Mathlib.Data.ENNReal.Real
+import Mathlib.Basic.ENNReal.Real
 import Mathlib.Topology.Order.IntermediateValue
 import TauCeti.Analysis.Complex.Conformal.Rouche
 import TauCeti.Analysis.Polynomial.Order
@@ -52,6 +52,7 @@ namespace Papers.arxiv_2510_16237.Zolotarev
 /-! ### Section 1: Rational functions and Zolotarev problem definitions -/
 
 /-- Target sign function `sign_{E,F}` taking `-1` on `E`, `+1` on `F` (when disjoint), else `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def signEF (E F : Set ℂ) (z : ℂ) : ℂ := by
   classical exact if z ∈ E then -1 else if z ∈ F then 1 else 0
 
@@ -62,14 +63,20 @@ noncomputable def signEF (E F : Set ℂ) (z : ℂ) : ℂ := by
     signEF E F z = 1 := by classical simp [signEF, Set.disjoint_right.mp hEF hz, hz]
 
 /-- Pointwise evaluation `p(z) / q(z)` of a complex rational function `(p, q)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalRat (p q : ℂ[X]) (z : ℂ) : ℂ := p.eval z / q.eval z
 
 @[simp] lemma evalRat_apply (p q : ℂ[X]) (z : ℂ) : evalRat p q z = p.eval z / q.eval z := by
   rw [evalRat]
 
 /-- Extended modulus `|p(z)| / |q(z)| ∈ ℝ≥0∞`; equals `⊤` at a pole (`q(z) = 0`, `p(z) ≠ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ratNorm (p q : ℂ[X]) (z : ℂ) : ℝ≥0∞ :=
   ENNReal.ofReal ‖p.eval z‖ / ENNReal.ofReal ‖q.eval z‖
+
+lemma ratNorm_eq (p q : ℂ[X]) (z : ℂ) :
+    ratNorm p q z = ENNReal.ofReal ‖p.eval z‖ / ENNReal.ofReal ‖q.eval z‖ := by
+  unfold ratNorm; rfl
 
 lemma ratNorm_eq_of_ne_zero {p q : ℂ[X]} {z : ℂ} (hq : q.eval z ≠ 0) :
     ratNorm p q z = ENNReal.ofReal ‖evalRat p q z‖ := by
@@ -98,58 +105,121 @@ lemma ofReal_le_ratNorm_iff {p q : ℂ[X]} {z : ℂ} {c : ℝ} (hcop : p.eval z 
       le_div_iff₀ (norm_pos_iff.mpr hq)]
 
 /-- Admissibility for the degree-`≤ n` Zolotarev sign problem on `(E, F)`. -/
+@[nolint defsWithUnderscore]
 def IsSignAdmissible (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) : Prop :=
   p.natDegree ≤ n ∧ q.natDegree ≤ n ∧ q ≠ 0 ∧ ∀ z ∈ E ∪ F, q.eval z ≠ 0
 
+lemma isSignAdmissible_iff (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) :
+    IsSignAdmissible n E F p q ↔
+      p.natDegree ≤ n ∧ q.natDegree ≤ n ∧ q ≠ 0 ∧ ∀ z ∈ E ∪ F, q.eval z ≠ 0 := by
+  unfold IsSignAdmissible; rfl
+
 /-- Supremum approximation error `‖p / q - sign_{E,F}‖_{E ∪ F}` in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def signError (E F : Set ℂ) (p q : ℂ[X]) : ℝ≥0∞ :=
   ⨆ z ∈ E ∪ F, ENNReal.ofReal ‖evalRat p q z - signEF E F z‖
+
+lemma signError_eq (E F : Set ℂ) (p q : ℂ[X]) :
+    signError E F p q = ⨆ z ∈ E ∪ F, ENNReal.ofReal ‖evalRat p q z - signEF E F z‖ := by
+  unfold signError; rfl
 
 lemma signError_le_ofReal_iff {E F : Set ℂ} {p q : ℂ[X]} {τ : ℝ} (hτ : 0 ≤ τ) :
     signError E F p q ≤ ENNReal.ofReal τ ↔ ∀ z ∈ E ∪ F, ‖evalRat p q z - signEF E F z‖ ≤ τ := by
   simp only [signError, iSup_le_iff, ENNReal.ofReal_le_ofReal_iff hτ]
 
-/-- `(p, q)` with error `τ` solves the degree-`≤ n` Zolotarev sign problem (`\label{zolo1-tau}`). -/
+/-- `(p, q)` with error `τ` solves the degree-`≤ n` Zolotarev sign problem (Eq. (65)). -/
+@[nolint defsWithUnderscore]
 def IsZolotarevSignSolution (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) (τ : ℝ) : Prop :=
   IsSignAdmissible n E F p q ∧ signError E F p q = ENNReal.ofReal τ ∧
     ∀ u v : ℂ[X], IsSignAdmissible n E F u v → ENNReal.ofReal τ ≤ signError E F u v
 
+lemma isZolotarevSignSolution_iff (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) (τ : ℝ) :
+    IsZolotarevSignSolution n E F p q τ ↔
+      IsSignAdmissible n E F p q ∧ signError E F p q = ENNReal.ofReal τ ∧
+        ∀ u v : ℂ[X], IsSignAdmissible n E F u v → ENNReal.ofReal τ ≤ signError E F u v := by
+  unfold IsZolotarevSignSolution; rfl
+
 /-- Supremum of `ratNorm p q` over `E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def supRatNorm (E : Set ℂ) (p q : ℂ[X]) : ℝ≥0∞ := ⨆ z ∈ E, ratNorm p q z
 
+lemma supRatNorm_eq (E : Set ℂ) (p q : ℂ[X]) :
+    supRatNorm E p q = ⨆ z ∈ E, ratNorm p q z := by
+  unfold supRatNorm; rfl
+
 /-- Infimum of `ratNorm p q` over `F`. -/
+@[nolint defsWithUnderscore]
 noncomputable def infRatNorm (F : Set ℂ) (p q : ℂ[X]) : ℝ≥0∞ := ⨅ z ∈ F, ratNorm p q z
 
-/-- Zolotarev ratio `sup_{z ∈ E} |r(z)| / inf_{z ∈ F} |r(z)|` (`\label{zolo2-ratio}`). -/
+lemma infRatNorm_eq (F : Set ℂ) (p q : ℂ[X]) :
+    infRatNorm F p q = ⨅ z ∈ F, ratNorm p q z := by
+  unfold infRatNorm; rfl
+
+/-- Zolotarev ratio `sup_{z ∈ E} |r(z)| / inf_{z ∈ F} |r(z)|` (Eq. (69)). -/
+@[nolint defsWithUnderscore]
 noncomputable def zolotarevRatio (E F : Set ℂ) (p q : ℂ[X]) : ℝ≥0∞ :=
   supRatNorm E p q / infRatNorm F p q
 
+lemma zolotarevRatio_eq (E F : Set ℂ) (p q : ℂ[X]) :
+    zolotarevRatio E F p q = supRatNorm E p q / infRatNorm F p q := by
+  unfold zolotarevRatio; rfl
+
 /-- Admissibility for the degree-`≤ n` Zolotarev ratio problem on `(E, F)`. -/
+@[nolint defsWithUnderscore]
 def IsRatioAdmissible (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) : Prop :=
   p.natDegree ≤ n ∧ q.natDegree ≤ n ∧ (∀ z ∈ E ∪ F, p.eval z ≠ 0 ∨ q.eval z ≠ 0) ∧
     supRatNorm E p q < ⊤ ∧ 0 < infRatNorm F p q
 
-/-- Symmetric normalization `inf_{z ∈ F} |r(z)| = (sup_{z ∈ E} |r(z)|)⁻¹`
-(`\label{zolo2-norm2}`). -/
+lemma isRatioAdmissible_iff (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) :
+    IsRatioAdmissible n E F p q ↔
+      p.natDegree ≤ n ∧ q.natDegree ≤ n ∧ (∀ z ∈ E ∪ F, p.eval z ≠ 0 ∨ q.eval z ≠ 0) ∧
+        supRatNorm E p q < ⊤ ∧ 0 < infRatNorm F p q := by
+  unfold IsRatioAdmissible; rfl
+
+/-- Symmetric normalization `inf_{z ∈ F} |r(z)| = (sup_{z ∈ E} |r(z)|)⁻¹` (Eq. (71)). -/
+@[nolint defsWithUnderscore]
 def IsSymmetricNormalized (E F : Set ℂ) (p q : ℂ[X]) : Prop :=
   infRatNorm F p q = (supRatNorm E p q)⁻¹
 
+lemma isSymmetricNormalized_iff (E F : Set ℂ) (p q : ℂ[X]) :
+    IsSymmetricNormalized E F p q ↔ infRatNorm F p q = (supRatNorm E p q)⁻¹ := by
+  unfold IsSymmetricNormalized; rfl
+
 /-- Istace–Thiran normalization `inf_{z ∈ F} |r(z)| = 1`. -/
+@[nolint defsWithUnderscore]
 def IsIstaceThiranNormalized (F : Set ℂ) (p q : ℂ[X]) : Prop := infRatNorm F p q = 1
 
-/-- `(p, q)` with ratio `σ` solves the degree-`≤ n` Zolotarev ratio problem
-(`\label{zolo2-sig}`). -/
+/-- `(p, q)` with ratio `σ` solves the degree-`≤ n` Zolotarev ratio problem (Eq. (70)). -/
+@[nolint defsWithUnderscore]
 def IsZolotarevRatioSolution (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) (σ : ℝ) : Prop :=
   IsRatioAdmissible n E F p q ∧ zolotarevRatio E F p q = ENNReal.ofReal σ ∧
     ∀ u v : ℂ[X], IsRatioAdmissible n E F u v → ENNReal.ofReal σ ≤ zolotarevRatio E F u v
 
-/-- Symmetric-normalized Zolotarev ratio solution (`\label{zolo2-norm2}`). -/
+/-- Symmetric-normalized Zolotarev ratio solution (Eq. (71)). -/
+@[nolint defsWithUnderscore]
 def IsSymmetricRatioSolution (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) (σ : ℝ) : Prop :=
   IsZolotarevRatioSolution n E F p q σ ∧ IsSymmetricNormalized E F p q
 
+lemma isSymmetricRatioSolution_iff (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) (σ : ℝ) :
+    IsSymmetricRatioSolution n E F p q σ ↔
+      (IsRatioAdmissible n E F p q ∧ zolotarevRatio E F p q = ENNReal.ofReal σ ∧
+        ∀ u v : ℂ[X], IsRatioAdmissible n E F u v →
+          ENNReal.ofReal σ ≤ zolotarevRatio E F u v) ∧
+      IsSymmetricNormalized E F p q := by
+  unfold IsSymmetricRatioSolution IsZolotarevRatioSolution; rfl
+
 /-- Istace–Thiran-normalized Zolotarev ratio solution (`inf_F |r| = 1`). -/
+@[nolint defsWithUnderscore]
 def IsIstaceThiranRatioSolution (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) (σ : ℝ) : Prop :=
   IsZolotarevRatioSolution n E F p q σ ∧ IsIstaceThiranNormalized F p q
+
+lemma isIstaceThiranRatioSolution_iff (n : ℕ) (E F : Set ℂ) (p q : ℂ[X]) (σ : ℝ) :
+    IsIstaceThiranRatioSolution n E F p q σ ↔
+      (IsRatioAdmissible n E F p q ∧ zolotarevRatio E F p q = ENNReal.ofReal σ ∧
+        ∀ u v : ℂ[X], IsRatioAdmissible n E F u v →
+          ENNReal.ofReal σ ≤ zolotarevRatio E F u v) ∧
+      infRatNorm F p q = 1 := by
+  unfold IsIstaceThiranRatioSolution IsZolotarevRatioSolution IsIstaceThiranNormalized; rfl
 
 private lemma biSup_ofReal_toReal_eq_sSup {S : Set ℂ} {f : ℂ → ℝ} (hS : S.Nonempty)
     (hf : ∀ z ∈ S, 0 ≤ f z) (hfin : (⨆ z ∈ S, ENNReal.ofReal (f z)) < ⊤) :
@@ -198,15 +268,24 @@ theorem infRatNorm_toReal_eq_sInf {F : Set ℂ} {p q : ℂ[X]} (hF : F.Nonempty)
         ENNReal.ofReal_le_ofReal (csInf_le hbdd ⟨z, hz, rfl⟩)
     rwa [← ENNReal.ofReal_toReal hfin, ENNReal.ofReal_le_ofReal_iff ENNReal.toReal_nonneg] at hle
 
-/-! ### Section 2: Parameter bijection (`\label{zolo2-minvals}`) -/
+/-! ### Section 2: Parameter bijection (Eq. (73)) -/
 
 /-- Auxiliary Möbius parameter `γ(σ) = (1 - σ) / (1 + σ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zolotarevGamma (σ : ℝ) : ℝ := (1 - σ) / (1 + σ)
 
+lemma zolotarevGamma_eq (σ : ℝ) : zolotarevGamma σ = (1 - σ) / (1 + σ) := by
+  unfold zolotarevGamma; rfl
+
 /-- Sign-problem minimax error `τ(σ) = 2 √σ / (1 + σ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zolotarevTau (σ : ℝ) : ℝ := 2 * Real.sqrt σ / (1 + σ)
 
+lemma zolotarevTau_eq (σ : ℝ) : zolotarevTau σ = 2 * Real.sqrt σ / (1 + σ) := by
+  unfold zolotarevTau; rfl
+
 /-- Zolotarev number `σ(τ) = (τ / (1 + √(1 - τ²)))²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zolotarevSigma (τ : ℝ) : ℝ := (τ / (1 + Real.sqrt (1 - τ ^ 2))) ^ 2
 
 lemma zolotarevGamma_pos {σ : ℝ} (hσ : σ ∈ Set.Ioo 0 1) : 0 < zolotarevGamma σ :=
@@ -234,7 +313,7 @@ theorem zolotarevSigma_mem_Ioo {τ : ℝ} (hτ : τ ∈ Set.Ioo 0 1) : zolotarev
     linarith [hτ.2, Real.sqrt_pos.mpr (by nlinarith [hτ.1, hτ.2] : 0 < 1 - τ ^ 2)])
   rw [zolotarevSigma]; exact ⟨sq_pos_of_pos hq_pos, by nlinarith⟩
 
-/-- Left inverse identity `σ(τ(σ)) = σ` on `[0, 1]` (`\label{zolo2-minvals}`). -/
+/-- Left inverse identity `σ(τ(σ)) = σ` on `[0, 1]` (Eq. (73)). -/
 theorem zolotarevSigma_zolotarevTau {σ : ℝ} (hσ : σ ∈ Set.Icc 0 1) :
     zolotarevSigma (zolotarevTau σ) = σ := by
   have hγ : 0 ≤ zolotarevGamma σ := div_nonneg (by linarith [hσ.2]) (by linarith [hσ.1])
@@ -244,7 +323,7 @@ theorem zolotarevSigma_zolotarevTau {σ : ℝ} (hσ : σ ∈ Set.Icc 0 1) :
     show 2 * Real.sqrt σ / (1 + σ) / (1 + (1 - σ) / (1 + σ)) = Real.sqrt σ by field_simp; ring,
     Real.sq_sqrt hσ.1]
 
-/-- Right inverse identity `τ(σ(τ)) = τ` on `[0, 1]` (`\label{zolo2-minvals}`). -/
+/-- Right inverse identity `τ(σ(τ)) = τ` on `[0, 1]` (Eq. (73)). -/
 theorem zolotarevTau_zolotarevSigma {τ : ℝ} (hτ : τ ∈ Set.Icc 0 1) :
     zolotarevTau (zolotarevSigma τ) = τ := by
   have hrad : 0 ≤ 1 - τ ^ 2 := by nlinarith [hτ.1, hτ.2]
@@ -282,32 +361,55 @@ theorem zolotarevSigma_strictMonoOn : StrictMonoOn zolotarevSigma (Set.Icc 0 1) 
 /-! ### Section 3: Möbius polynomial transforms and circle-to-disk identities -/
 
 /-- Numerator of the symmetric ratio-to-sign map `r̂ = γ (r* - 1) / (r* + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symRatioToSignNum (σ : ℝ) (p q : ℂ[X]) : ℂ[X] :=
   C (zolotarevGamma σ : ℂ) * (p - q)
 
+lemma symRatioToSignNum_eq (σ : ℝ) (p q : ℂ[X]) :
+    symRatioToSignNum σ p q = C (zolotarevGamma σ : ℂ) * (p - q) := by
+  unfold symRatioToSignNum; rfl
+
 /-- Denominator of the symmetric ratio-to-sign map `r̂ = γ (r* - 1) / (r* + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symRatioToSignDen (p q : ℂ[X]) : ℂ[X] := p + q
 
+lemma symRatioToSignDen_eq (p q : ℂ[X]) : symRatioToSignDen p q = p + q := by
+  unfold symRatioToSignDen; rfl
+
 /-- Numerator of the inverse symmetric sign-to-ratio map `r* = (γ + r̂) / (γ - r̂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symSignToRatioNum (σ : ℝ) (p q : ℂ[X]) : ℂ[X] := C (zolotarevGamma σ : ℂ) * q + p
 
 /-- Denominator of the inverse symmetric sign-to-ratio map `r* = (γ + r̂) / (γ - r̂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symSignToRatioDen (σ : ℝ) (p q : ℂ[X]) : ℂ[X] := C (zolotarevGamma σ : ℂ) * q - p
 
 /-- Numerator of the repaired Istace–Thiran map `r̂ = γ (r* - √σ) / (r* + √σ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def itRatioToSignNum (σ : ℝ) (p q : ℂ[X]) : ℂ[X] :=
   symRatioToSignNum σ p (C (Real.sqrt σ : ℂ) * q)
 
 /-- Denominator of the repaired Istace–Thiran map `r̂ = γ (r* - √σ) / (r* + √σ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def itRatioToSignDen (σ : ℝ) (p q : ℂ[X]) : ℂ[X] :=
   symRatioToSignDen p (C (Real.sqrt σ : ℂ) * q)
 
 /-- Numerator of the inverse Istace–Thiran map `r* = √σ (γ + r̂) / (γ - r̂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def itSignToRatioNum (σ : ℝ) (p q : ℂ[X]) : ℂ[X] :=
   C (Real.sqrt σ : ℂ) * symSignToRatioNum σ p q
 
+lemma itSignToRatioNum_eq (σ : ℝ) (p q : ℂ[X]) :
+    itSignToRatioNum σ p q = C (Real.sqrt σ : ℂ) * (C (zolotarevGamma σ : ℂ) * q + p) := by
+  unfold itSignToRatioNum symSignToRatioNum; rfl
+
 /-- Denominator of the inverse Istace–Thiran map `r* = √σ (γ + r̂) / (γ - r̂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def itSignToRatioDen (σ : ℝ) (p q : ℂ[X]) : ℂ[X] := symSignToRatioDen σ p q
+
+lemma itSignToRatioDen_eq (σ : ℝ) (p q : ℂ[X]) :
+    itSignToRatioDen σ p q = C (zolotarevGamma σ : ℂ) * q - p := by
+  unfold itSignToRatioDen symSignToRatioDen; rfl
 
 private lemma natDegree_C_mul_le (c : ℂ) (p : ℂ[X]) : (C c * p).natDegree ≤ p.natDegree :=
   natDegree_mul_le.trans (by simp)
@@ -427,7 +529,7 @@ theorem norm_symRatioToSign_iff {σ : ℝ} (hσ : σ ∈ Set.Ioo 0 1) {p q : ℂ
   · rw [hf2, norm_div, norm_neg, div_eq_iff hpos.ne']
     simpa only [symRatioToSignDen, eval_add, add_comm (p.eval z)] using h2.2
 
-/-! ### Section 4: Repaired equivalence theorem (`\label{zolo2-thm}`) — both normalizations -/
+/-! ### Section 4: Repaired equivalence theorem (Theorem 21.1) — both normalizations -/
 
 private lemma sup_inf_scale_den {c : ℝ} (hc : 0 < c) (E F : Set ℂ) (u v : ℂ[X]) :
     supRatNorm E u (C (c : ℂ) * v) = supRatNorm E u v / ENNReal.ofReal c ∧
@@ -645,7 +747,7 @@ theorem symNormalized_sup_inf_eq {E F : Set ℂ} {p q : ℂ[X]} {σ : ℝ} (hσ 
     rw [← ENNReal.ofReal_toReal hfin, ← Real.sqrt_sq ENNReal.toReal_nonneg, hsq]
   exact ⟨hsup, by rw [hnorm, hsup, ENNReal.ofReal_inv_of_pos (Real.sqrt_pos.mpr hσ)]⟩
 
-/-- **Repaired `\label{zolo2-thm}` (symmetric normalization `\label{zolo2-norm2}`, ratio → sign)**:
+/-- **Repaired Theorem 21.1 (symmetric normalization, Eq. (71), ratio → sign)**:
 `r̂ = γ (r* - 1) / (r* + 1)` with extremal sets `M₁ = {z ∈ E | |r*| = √σ}`,
 `M₂ = {z ∈ F | |r*| = (√σ)⁻¹}`. -/
 theorem symRatioToSign_isZolotarevSignSolution {n : ℕ} {E F : Set ℂ} {p q : ℂ[X]} {σ : ℝ}
@@ -695,7 +797,7 @@ theorem symRatioToSign_isZolotarevSignSolution {n : ℕ} {E F : Set ℂ} {p q : 
       rw [evalRat, norm_div, div_eq_iff (norm_pos_iff.mpr hq).ne'] at hval
       rw [hval, ← mul_assoc, mul_inv_cancel₀ hsq.ne', one_mul]
 
-/-- **Repaired `\label{zolo2-thm}` (symmetric normalization `\label{zolo2-norm2}`, sign → ratio)**:
+/-- **Repaired Theorem 21.1 (symmetric normalization, Eq. (71), sign → ratio)**:
 `r* = (γ + r̂) / (γ - r̂)` with `sup_E |r*| = √σ`, `inf_F |r*| = (√σ)⁻¹`, and `M = M₁ ∪ M₂`. -/
 theorem symSignToRatio_isSymmetricRatioSolution {n : ℕ} {E F : Set ℂ} {p q : ℂ[X]} {τ : ℝ}
     (hE : E.Nonempty) (hEF : Disjoint E F) (hτ : τ ∈ Set.Ioo 0 1)
@@ -749,7 +851,7 @@ theorem symSignToRatio_isSymmetricRatioSolution {n : ℕ} {E F : Set ℂ} {p q :
   rw [← hτ_eq, ← hsets]; ext z
   simp only [Set.mem_ofPred_eq, evalRat, hrt.1, hrt.2, eval_mul, eval_C, mul_div_mul_left _ _ h2γ]
 
-/-- Combined iff characterization of `\label{zolo2-thm}` in symmetric normalization. -/
+/-- Combined iff characterization of Theorem 21.1 in symmetric normalization. -/
 theorem isSymmetricRatioSolution_iff_isZolotarevSignSolution {n : ℕ} {E F : Set ℂ} {p q : ℂ[X]}
     {σ : ℝ} (hE : E.Nonempty) (hEF : Disjoint E F) (hσ : σ ∈ Set.Ioo 0 1) :
     IsSymmetricRatioSolution n E F p q σ ↔
@@ -804,7 +906,7 @@ private lemma isIstaceThiran_iff_scaled_sym {n : ℕ} {E F : Set ℂ} {p q : ℂ
     have := congrArg (ENNReal.ofReal (Real.sqrt σ) * ·) hinf_eq
     rwa [← mul_assoc, ENNReal.mul_inv_cancel hne ENNReal.ofReal_ne_top, one_mul] at this
 
-/-- **Repaired `\label{zolo2-thm}` (Istace–Thiran normalization `inf_F |r*| = 1`, ratio → sign)**:
+/-- **Repaired Theorem 21.1 (Istace–Thiran normalization `inf_F |r*| = 1`, ratio → sign)**:
 `r̂ = γ (r* - √σ) / (r* + √σ)` (fixing `σ → √σ` at `p.tex:4532`) with extremal sets
 `M₁ = {z ∈ E | |r*| = σ}`, `M₂ = {z ∈ F | |r*| = 1}`. -/
 theorem itRatioToSign_isZolotarevSignSolution {n : ℕ} {E F : Set ℂ} {p q : ℂ[X]} {σ : ℝ}
@@ -830,7 +932,7 @@ theorem itRatioToSign_isZolotarevSignSolution {n : ℕ} {E F : Set ℂ} {p q : �
     (and_congr_right fun _ ↦ and_congr_right fun _ ↦ by
       rw [div_mul_eq_div_div, div_right_comm, div_eq_iff hsq.ne', inv_mul_cancel₀ hsq.ne'])
 
-/-- **Repaired `\label{zolo2-thm}` (Istace–Thiran normalization `inf_F |r*| = 1`, sign → ratio)**:
+/-- **Repaired Theorem 21.1 (Istace–Thiran normalization `inf_F |r*| = 1`, sign → ratio)**:
 `r* = √σ (γ + r̂) / (γ - r̂)` with `sup_E |r*| = σ`, `inf_F |r*| = 1`, and `M = M₁ ∪ M₂`. -/
 theorem itSignToRatio_isIstaceThiranRatioSolution {n : ℕ} {E F : Set ℂ} {p q : ℂ[X]} {τ : ℝ}
     (hE : E.Nonempty) (hEF : Disjoint E F) (hτ : τ ∈ Set.Ioo 0 1)
@@ -865,7 +967,7 @@ theorem itSignToRatio_isIstaceThiranRatioSolution {n : ℕ} {E F : Set ℂ} {p q
       ⟨fun h ↦ by rw [h, mul_inv_cancel₀ hsq.ne'],
         fun h ↦ mul_left_cancel₀ hsq.ne' (by rw [h, mul_inv_cancel₀ hsq.ne'])⟩)
 
-/-- Combined iff characterization of `\label{zolo2-thm}` in Istace–Thiran normalization. -/
+/-- Combined iff characterization of Theorem 21.1 in Istace–Thiran normalization. -/
 theorem isIstaceThiranRatioSolution_iff_isZolotarevSignSolution {n : ℕ} {E F : Set ℂ} {p q : ℂ[X]}
     {σ : ℝ} (hE : E.Nonempty) (hEF : Disjoint E F) (hσ : σ ∈ Set.Ioo 0 1) :
     IsIstaceThiranRatioSolution n E F p q σ ↔
@@ -874,25 +976,46 @@ theorem isIstaceThiranRatioSolution_iff_isZolotarevSignSolution {n : ℕ} {E F :
   (isIstaceThiran_iff_scaled_sym hσ.1).trans
     (isSymmetricRatioSolution_iff_isZolotarevSignSolution hE hEF hσ)
 
-/-! ### Section 5: Exact two-circle and two-disk Zolotarev benchmark (`\label{zolo2-exactrns}`) -/
+/-! ### Section 5: Exact two-circle and two-disk Zolotarev benchmark (Eq. (75)) -/
 
 /-- Left circle `|z + 5/4| = 1` of the symmetric two-disk benchmark. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoCircleE : Set ℂ := Metric.sphere (-5 / 4 : ℂ) 1
 
+lemma mem_twoCircleE_iff (z : ℂ) : z ∈ twoCircleE ↔ ‖z - (-5 / 4 : ℂ)‖ = 1 := by
+  unfold twoCircleE; rw [Metric.mem_sphere, dist_eq_norm]
+
 /-- Right circle `|z - 5/4| = 1` of the symmetric two-disk benchmark. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoCircleF : Set ℂ := Metric.sphere (5 / 4 : ℂ) 1
 
+lemma mem_twoCircleF_iff (z : ℂ) : z ∈ twoCircleF ↔ ‖z - (5 / 4 : ℂ)‖ = 1 := by
+  unfold twoCircleF; rw [Metric.mem_sphere, dist_eq_norm]
+
 /-- Left closed disk `|z + 5/4| ≤ 1` of the symmetric two-disk benchmark. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoDiskE : Set ℂ := Metric.closedBall (-5 / 4 : ℂ) 1
 
+lemma mem_twoDiskE_iff (z : ℂ) : z ∈ twoDiskE ↔ ‖z - (-5 / 4 : ℂ)‖ ≤ 1 := by
+  unfold twoDiskE; rw [Metric.mem_closedBall, dist_eq_norm]
+
 /-- Right closed disk `|z - 5/4| ≤ 1` of the symmetric two-disk benchmark. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoDiskF : Set ℂ := Metric.closedBall (5 / 4 : ℂ) 1
 
 /-- Numerator `(z + 3/4)^n` of the exact degree-`n` two-disk Zolotarev ratio solution. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoDiskNum (n : ℕ) : ℂ[X] := (X + C (3 / 4 : ℂ)) ^ n
 
+lemma twoDiskNum_eq (n : ℕ) : twoDiskNum n = (X + C (3 / 4 : ℂ)) ^ n := by
+  unfold twoDiskNum; rfl
+
 /-- Denominator `(z - 3/4)^n` of the exact degree-`n` two-disk Zolotarev ratio solution. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoDiskDen (n : ℕ) : ℂ[X] := (X - C (3 / 4 : ℂ)) ^ n
+
+lemma twoDiskDen_eq (n : ℕ) : twoDiskDen n = (X - C (3 / 4 : ℂ)) ^ n := by
+  unfold twoDiskDen; rfl
 
 lemma twoDisk_disjoint : Disjoint twoDiskE twoDiskF := by
   rw [Set.disjoint_left]; intro z hzE hzF
@@ -1202,7 +1325,7 @@ theorem twoCircle_ratio_lower_bound (n : ℕ) {u v : ℂ[X]}
   have hcard_le : H.roots.card ≤ 2 * n := (Polynomial.card_roots' H).trans hH_deg
   omega
 
-/-- **Exact two-circle Zolotarev ratio solution for all `n : ℕ`** (`\label{zolo2-exactrns}`). -/
+/-- **Exact two-circle Zolotarev ratio solution for all `n : ℕ`** (Eq. (75)). -/
 theorem twoCircle_isSymmetricRatioSolution (n : ℕ) :
     IsSymmetricRatioSolution n twoCircleE twoCircleF (twoDiskNum n) (twoDiskDen n)
       (2⁻¹ ^ (2 * n)) := by
@@ -1216,7 +1339,7 @@ theorem twoCircle_isSymmetricRatioSolution (n : ℕ) :
     by rw [IsSymmetricNormalized, hinf, hsup,
       ← ENNReal.ofReal_inv_of_pos (by positivity : (0 : ℝ) < 2⁻¹ ^ n), inv_pow, inv_inv]⟩
 
-/-- **Exact two-disk Zolotarev ratio solution for all `n : ℕ`** (`\label{zolo2-exactrns}`). -/
+/-- **Exact two-disk Zolotarev ratio solution for all `n : ℕ`** (Eq. (75)). -/
 theorem twoDisk_isSymmetricRatioSolution (n : ℕ) :
     IsSymmetricRatioSolution n twoDiskE twoDiskF (twoDiskNum n) (twoDiskDen n)
       (2⁻¹ ^ (2 * n)) := by
@@ -1243,7 +1366,7 @@ private lemma zolotarevTau_two_inv_pow {n : ℕ} (hn : 1 ≤ n) :
     Real.sqrt_sq (by positivity)]
   congr 1; cases n with | zero => omega | succ k => simp only [Nat.add_sub_cancel, pow_succ']; ring
 
-/-- **Exact two-circle Zolotarev sign solution for all `n ≥ 1`** (`\label{zolo2-exactrnh}`). -/
+/-- **Exact two-circle Zolotarev sign solution for all `n ≥ 1`** (Eq. (76)). -/
 theorem twoCircle_isZolotarevSignSolution {n : ℕ} (hn : 1 ≤ n) :
     IsZolotarevSignSolution n twoCircleE twoCircleF
       (symRatioToSignNum (2⁻¹ ^ (2 * n)) (twoDiskNum n) (twoDiskDen n))
@@ -1255,7 +1378,7 @@ theorem twoCircle_isZolotarevSignSolution {n : ℕ} (hn : 1 ≤ n) :
   exact (symRatioToSign_isZolotarevSignSolution twoCircleE_nonempty twoCircle_disjoint hσ
     (twoCircle_isSymmetricRatioSolution n)).1
 
-/-- **Exact two-disk Zolotarev sign solution for all `n ≥ 1`** (`\label{zolo2-exactrnh}`). -/
+/-- **Exact two-disk Zolotarev sign solution for all `n ≥ 1`** (Eq. (76)). -/
 theorem twoDisk_isZolotarevSignSolution {n : ℕ} (hn : 1 ≤ n) :
     IsZolotarevSignSolution n twoDiskE twoDiskF
       (symRatioToSignNum (2⁻¹ ^ (2 * n)) (twoDiskNum n) (twoDiskDen n))
@@ -1282,7 +1405,7 @@ theorem twoCircle_real_sSup_sInf (n : ℕ) :
   rw [(sup_inf_twoDisk n).2.2.1, ENNReal.toReal_ofReal (by positivity)] at h2
   exact ⟨h1.symm, h2.symm⟩
 
-/-- **Degree-30 two-disk benchmark** (`\label{zolo2-exactrns}`, `\label{zolo2-exactrnh}`):
+/-- **Degree-30 two-disk benchmark** (Eqs. (75)–(76)):
 `σ_30 = 2⁻¹ ^ 60` and `τ_30 = 2⁻¹ ^ 29 / (1 + 2⁻¹ ^ 60)` on both closed disks and circles. -/
 theorem twoDisk_deg30_ratio_and_sign :
     IsSymmetricRatioSolution 30 twoDiskE twoDiskF (twoDiskNum 30) (twoDiskDen 30) (2⁻¹ ^ 60) ∧

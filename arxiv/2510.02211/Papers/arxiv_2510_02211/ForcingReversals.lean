@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, "Bounds on the propagation radius
-in power domination", arXiv:2510.02211 (2026-01-20), https://arxiv.org/abs/2510.02211.
+in power domination", arXiv:2510.02211v2 (2026-01-21), https://arxiv.org/abs/2510.02211.
 Original paper copyright (c) 2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -17,7 +17,7 @@ public import Papers.arxiv_2510_02211.Preliminaries
 Forcing chains, zero forcing reversals (Barioli et al. 2010), the twin/fort neighborhood
 intersection lemma (Hogben, Lin, and Shader 2022), and the 6-vertex benchmark graph of Figure 1
 for Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, *Bounds on the propagation
-radius in power domination* (`arXiv:2510.02211`).
+radius in power domination* (`arXiv:2510.02211v2`).
 
 ## Main declarations
 
@@ -35,24 +35,26 @@ radius in power domination* (`arXiv:2510.02211`).
 
 ## Source correspondence
 
-- `\label{lem:reversal}`: `Papers.arxiv_2510_02211.IsCompleteForcingSeq`,
+- **Lemma 2.4** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:117–123`):
+  `Papers.arxiv_2510_02211.IsCompleteForcingSeq`,
   `Papers.arxiv_2510_02211.IsForcingChain`, `Papers.arxiv_2510_02211.IsMaximalForcingChain`,
   `Papers.arxiv_2510_02211.IsZeroForcingReversal`,
   `Papers.arxiv_2510_02211.IsCompleteForcingSeq.reverse_swap`,
   `Papers.arxiv_2510_02211.IsZeroForcingReversal.isZeroForcingSet`,
   `Papers.arxiv_2510_02211.IsZeroForcingReversal.symm`,
   `Papers.arxiv_2510_02211.IsZeroForcingReversal.ncard_eq`.
-- `\label{lem_fort}`:
+- **Lemma 3.4** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:217–223`):
   `Papers.arxiv_2510_02211.IsZeroForcingSet.inter_pair_nonempty_of_neighborSet_sdiff_eq`,
   `Papers.arxiv_2510_02211.IsPowerDominatingSet.setClosedNeighborSet_inter_pair_nonempty`.
-- `\label{fig_example}`: `Papers.arxiv_2510_02211.figOneGraph`.
+- **Figure 1** (`Bounds_on_the_propagation_radius_in_power_domination_v2.tex:127–151`):
+  `Papers.arxiv_2510_02211.figOneGraph`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_02211
 
@@ -65,12 +67,12 @@ variable {V : Type*}
 
 /-- A forcing sequence `L` from `B` in `G` is a **complete forcing sequence** if `B` together with
 all forced targets covers `Set.univ`. -/
-def IsCompleteForcingSeq (G : SimpleGraph V) (B : Set V) (L : List (V × V)) : Prop :=
+@[expose] def IsCompleteForcingSeq (G : SimpleGraph V) (B : Set V) (L : List (V × V)) : Prop :=
   G.IsForcingSeq B L ∧ B ∪ {v | v ∈ L.map Prod.snd} = Set.univ
 
 lemma isCompleteForcingSeq_def (G : SimpleGraph V) (B : Set V) (L : List (V × V)) :
     IsCompleteForcingSeq G B L =
-      (G.IsForcingSeq B L ∧ B ∪ {v | v ∈ L.map Prod.snd} = Set.univ) := rfl
+      (G.IsForcingSeq B L ∧ B ∪ {v | v ∈ L.map Prod.snd} = Set.univ) := by rfl
 
 @[simp, grind =]
 lemma isCompleteForcingSeq_iff (G : SimpleGraph V) (B : Set V) (L : List (V × V)) :
@@ -133,7 +135,7 @@ def IsForcingChain (B : Set V) (L : List (V × V)) (c : List V) : Prop :=
 
 lemma isForcingChain_def (B : Set V) (L : List (V × V)) (c : List V) :
     IsForcingChain B L c = (∃ h : c ≠ [], (c.head h ∈ B ∨ c.head h ∈ L.map Prod.snd) ∧
-      c.IsChain (fun u v ↦ (u, v) ∈ L)) := rfl
+      c.IsChain (fun u v ↦ (u, v) ∈ L)) := by rfl
 
 @[simp, grind =] lemma isForcingChain_iff (B : Set V) (L : List (V × V)) (c : List V) :
     IsForcingChain B L c ↔ ∃ h : c ≠ [], (c.head h ∈ B ∨ c.head h ∈ L.map Prod.snd) ∧
@@ -146,7 +148,7 @@ def IsMaximalForcingChain (B : Set V) (L : List (V × V)) (c : List V) : Prop :=
 
 lemma isMaximalForcingChain_def (B : Set V) (L : List (V × V)) (c : List V) :
     IsMaximalForcingChain B L c =
-      (IsForcingChain B L c ∧ ∀ c', IsForcingChain B L c' → c.Sublist c' → c = c') := rfl
+      (IsForcingChain B L c ∧ ∀ c', IsForcingChain B L c' → c.Sublist c' → c = c') := by rfl
 
 @[simp, grind =] lemma isMaximalForcingChain_iff (B : Set V) (L : List (V × V)) (c : List V) :
     IsMaximalForcingChain B L c ↔
@@ -331,7 +333,7 @@ lemma isZeroForcingReversal_def (G : SimpleGraph V) (B Z : Set V) :
     IsZeroForcingReversal G B Z =
       (G.IsZeroForcingSet B ∧ ∃ L : List (V × V), IsCompleteForcingSeq G B L ∧
         Z = {z : V | ∃ (c : List V) (hc : c ≠ []),
-          IsMaximalForcingChain B L c ∧ c.getLast hc = z}) := rfl
+          IsMaximalForcingChain B L c ∧ c.getLast hc = z}) := by rfl
 
 @[simp, grind =]
 lemma isZeroForcingReversal_iff (G : SimpleGraph V) (B Z : Set V) :
@@ -551,7 +553,9 @@ def figOneGraph : SimpleGraph (Fin 6) :=
 
 lemma figOneGraph_def :
     figOneGraph = SimpleGraph.fromRel fun x y ↦
-      (x = 0 ∧ y = 2) ∨ (x = 2 ∧ y = 4) ∨ (x = 4 ∧ y = 5) ∨ (x = 1 ∧ y = 3) ∨ (x = 3 ∧ y = 4) := rfl
+      (x = 0 ∧ y = 2) ∨ (x = 2 ∧ y = 4) ∨ (x = 4 ∧ y = 5) ∨
+        (x = 1 ∧ y = 3) ∨ (x = 3 ∧ y = 4) := by
+  rfl
 
 @[simp, grind =]
 lemma figOneGraph_adj (u v : Fin 6) :

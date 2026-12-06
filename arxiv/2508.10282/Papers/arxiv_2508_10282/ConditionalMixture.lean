@@ -11,8 +11,10 @@ module
 
 public import PaperLib.InformationTheory.KullbackLeibler.ChannelCapacity
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Papers.arxiv_2508_10282.Defs
+import Mathlib.Probability.ProbabilityMassFunction.Constructions
+import TauCeti.InformationTheory.KullbackLeibler.ChainRule
+import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Section III (Part 1): Prior Marginals, Conditional Mixture Estimator, and Pythagorean Identity
@@ -26,7 +28,7 @@ Batch Universal Prediction"* (`arXiv:2508.10282v1`):
   density $w(\theta \mid x^n) = \frac{w(\theta) p_\theta(x^n)}{\int_\Theta w(\theta')
   p_{\theta'}(x^n) d\theta'}$ (Eq. (11)), and posterior probability measure `posteriorMeasure`.
 * Conditional mixture estimator $\hat{p}_w(y \mid x^n) = \int_\Theta w(\theta \mid x^n)
-  p_\theta(y) d\theta$ (Eq. (10), `\label{eq:p-star}`) as a family of probability mass functions
+  p_\theta(y) d\theta$ (Eq. (10)) as a family of probability mass functions
   `(Fin n → X) → PMF X`.
 * Canonical `ℝ≥0∞`-valued conditional mutual information `condMutualInfoENN`, its bridge to
   `InformationTheory.channelMutualInfo` on the posterior measure, its `ℝ`-valued counterpart
@@ -35,7 +37,7 @@ Batch Universal Prediction"* (`arXiv:2508.10282v1`):
   (Eqs. (12)–(18)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -278,7 +280,7 @@ theorem sum_condMixtureWeight_eq_one [Nonempty X] (n : ℕ) (p : Θ → PMF X)
       ENNReal.mul_inv_cancel (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
         (ENNReal.natCast_ne_top _)]
 
-/-- **Conditional mixture estimator** (Eq. (10), `\label{eq:p-star}`):
+/-- **Conditional mixture estimator** (Eq. (10)):
 $\hat{p}_w(y \mid x^n) = \int_\Theta w(\theta \mid x^n) p_\theta(y) d\theta$, packaged as a
 family of probability mass functions `(Fin n → X) → PMF X`. -/
 def condMixturePredictor [Nonempty X] (n : ℕ) (p : Θ → PMF X)
@@ -296,6 +298,16 @@ theorem condMixturePredictor_toReal_of_pos [Nonempty X] {n : ℕ} {p : Θ → PM
   dsimp [condMixtureWeight]
   rw [sum_priorJointProb_eq_priorBatchProb hp w x, ite_eq_left_iff.2 fun h ↦ (h hpos).elim,
     ENNReal.toReal_ofReal (div_nonneg (priorJointProb_nonneg n p w x y) hpos.le)]
+
+theorem condMixturePredictor_of_nonpos [Nonempty X] {n : ℕ} {p : Θ → PMF X}
+    (hp : ∀ y : X, Measurable fun θ ↦ (p θ y).toReal)
+    (w : Measure Θ) [IsFiniteMeasure w] (x : Fin n → X) (y : X)
+    (hnonpos : priorBatchProb n p w x ≤ 0) :
+    condMixturePredictor n p w x y = (Fintype.card X : ℝ≥0∞)⁻¹ := by
+  change condMixtureWeight n p w x y = _
+  dsimp [condMixtureWeight]
+  rw [sum_priorJointProb_eq_priorBatchProb hp w x,
+    ite_eq_right_iff.2 fun h ↦ (hnonpos.not_gt h).elim]
 
 /-- Equation (10) in terms of the Bayes posterior density Eq. (11):
 $\hat{p}_w(y \mid x^n) = \int_\Theta w(\theta \mid x^n) p_\theta(y) d\theta$. -/
@@ -846,7 +858,8 @@ theorem condMutualInfoENN_le_maxBatchRegretENN [MeasurableSpace X]
   refine (condMutualInfoENN_le_lintegral_batchRegretENN hp w pHat).trans ?_
   calc (∫⁻ θ, batchRegretENN p pHat θ ∂w)
       ≤ ∫⁻ _ : Θ, maxBatchRegretENN p pHat ∂w :=
-        lintegral_mono fun θ ↦ le_iSup (fun θ' ↦ batchRegretENN p pHat θ') θ
+        lintegral_mono fun θ ↦ by
+          rw [maxBatchRegretENN_def]; exact le_iSup (fun θ' ↦ batchRegretENN p pHat θ') θ
     _ = maxBatchRegretENN p pHat := by
         rw [lintegral_const, measure_univ, mul_one]
 

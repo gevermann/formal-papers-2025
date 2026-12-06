@@ -3,22 +3,23 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junqing Cai, Guanghui Wang, Yun Wang,
    Zhiwei Zhang, "Ore-type condition for antidirected Hamilton cycles in oriented graphs",
-   arXiv:2511.11302, https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
+   arXiv:2511.11302 (v2), https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.HypergraphRegularity.AbsorbingHamiltonicity
-public import Papers.arxiv_2511_11302.Extremal
-public import Papers.arxiv_2511_11302.Prep
+public import Papers.arxiv_2511_11302.Defs
 
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2511_11302.Extremal
+import Papers.arxiv_2511_11302.Prep
 
 /-!
 # Nice Partitions of Non-Expanders (Lemma 4.2)
@@ -29,7 +30,7 @@ together with an explicit counterexample family to the un-reversed partition cla
 
 1. **Nice partition existence (`exists_nicePartition_of_not_isRobustOutExpander`)**:
    if an `n`-vertex oriented graph `D` with `σ_{+-}(D) ≥ 3n/4 - c₀ ε n` is not a robust
-   `(ν, τ)`-outexpander in `0 < 1/n ≪ ν ≪ τ ≪ ε ≪ 1`, then either `D` or `D.reverse` admits an
+   `(ν, τ)`-outexpander in `0 < 1/n ≪ ν ≪ τ, ε ≪ 1`, then either `D` or `D.reverse` admits an
    `(ε, 2 * c₀ + 12)`-nice partition.
 2. **Counterexample to un-reversed statement (`nonExpanderAsymmetricGraph`,
    `exists_not_nicePartition_of_not_isRobustOutExpander`)**:
@@ -52,13 +53,13 @@ together with an explicit counterexample family to the un-reversed partition cla
 
 - `arXiv:2511.11302`
   `Ore-type_condition_for_antidirected_Hamilton_cycles_in_oriented_graphs.tex`:
-  - Section 4 (`\label{LEM:non-expander-case}`,
+  - Section 4 (Lemma 4.2,
     lines 349–421): `exists_nicePartition_of_not_isRobustOutExpander` and the counterexample
     family `nonExpanderAsymmetricGraph` / `exists_not_nicePartition_of_not_isRobustOutExpander`.
 
 ## Formalization Notes
 
-- Lemma 4.2 (`\label{LEM:non-expander-case}`, Section 4 line 350) states that `G` itself has an
+- Lemma 4.2 (Section 4, line 350) states that `G` itself has an
   `ε`-nice partition, whereas its proof (line 359) reverses all arcs of `G` and swaps `A` and `C`
   when `|C| < |A|`, producing a nice partition of `G.reverse`. The theorem
   `exists_not_nicePartition_of_not_isRobustOutExpander` constructs arbitrarily large oriented
@@ -67,7 +68,7 @@ together with an explicit counterexample family to the un-reversed partition cla
   partition, while `D.reverse` admits `(∅, B, C, D)`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -145,7 +146,8 @@ private lemma exists_low_inDegree_in_subset {V : Type*} [DecidableEq V] {D : Dig
 private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [DecidableEq V]
     {D : Digraph V}
     (hD : D.IsOriented) {c₀ ε τ ν : ℝ} (hc₀ : 0 ≤ c₀) (hε0 : 0 < ε) (hτ0 : 0 < τ) (hν0 : 0 < ν)
-    (hε_small : ε ≤ 1 / (16 * (c₀ + 1))) (hτ_le_ε : τ ≤ ε ^ 2) (hν_le_τ : ν ≤ (τ / 20) ^ 2)
+    (hε_small : ε ≤ 1 / (16 * (c₀ + 1))) (hτ_small : τ ≤ 1 / 16)
+    (hν_le_min : ν ≤ (min τ ε / 20) ^ 2)
     (hn_large : 20 / Real.sqrt ν + 4 ≤ (Fintype.card V : ℝ))
     (hore : (3 / 4 - c₀ * ε) * (Fintype.card V : ℝ) ≤ (oreSum D : ℝ))
     {A B C D_part : Finset V} (hP : IsPartition4 A B C D_part) (hAC : #A ≤ #C)
@@ -173,17 +175,21 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
   let rν : ℝ := Real.sqrt ν
   have hrν_pos : 0 < rν := Real.sqrt_pos.mpr hν0
   have hrν_sq : rν ^ 2 = ν := Real.sq_sqrt hν0.le
-  have hrν_le_τ : rν ≤ τ / 20 := by
-    have h1 : Real.sqrt ν ≤ Real.sqrt ((τ / 20) ^ 2) := Real.sqrt_le_sqrt hν_le_τ
+  have hrν_le_min : rν ≤ min τ ε / 20 := by
+    have h1 : Real.sqrt ν ≤ Real.sqrt ((min τ ε / 20) ^ 2) := Real.sqrt_le_sqrt hν_le_min
     rwa [Real.sqrt_sq (by positivity)] at h1
+  have hrν_le_τ : rν ≤ τ / 20 :=
+    hrν_le_min.trans (div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num))
+  have hrν_le_ε : rν ≤ ε / 20 :=
+    hrν_le_min.trans (div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num))
   have hε_le_116 : ε ≤ 1 / 16 := hε_small.trans (by
     have : (16 : ℝ) ≤ 16 * (c₀ + 1) := by linarith
     exact div_le_div_of_nonneg_left zero_le_one (by positivity) this)
-  have hτ_le_1 : τ ≤ 1 := hτ_le_ε.trans (by nlinarith)
-  have hτ_le_eps : τ ≤ ε := hτ_le_ε.trans (by nlinarith)
+  have hτ_le_1 : τ ≤ 1 := hτ_small.trans (by norm_num)
   have hrν_le_1 : rν ≤ 1 := hrν_le_τ.trans (by linarith)
   have hν_le_rν : ν ≤ rν := by nlinarith
-  have hν_le_τ2 : ν ≤ τ / 20 := hν_le_τ.trans (by nlinarith)
+  have hν_le_τ2 : ν ≤ τ / 20 := hν_le_rν.trans hrν_le_τ
+  have hν_le_ε : ν ≤ ε := hν_le_rν.trans (hrν_le_ε.trans (by linarith))
   have hrν_n_gt : 20 < rν * n := by
     have h1 : 20 / rν < n := by linarith
     exact ((div_lt_iff₀ hrν_pos).mp h1).trans_eq (mul_comm _ _)
@@ -329,13 +335,14 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
       linarith only [this, hdiv]
     have hc₀_eps_n : c₀ * ε * n ≤ n / 16 :=
       (mul_le_mul_of_nonneg_right hc₀_eps hn_pos.le).trans_eq (by ring)
-    have hτ_eps_n : τ * n ≤ ε * n := mul_le_mul_of_nonneg_right hτ_le_eps hn_pos.le
+    have hτ_n : τ * n ≤ n / 16 :=
+      (mul_le_mul_of_nonneg_right hτ_small hn_pos.le).trans_eq (by ring)
     have heps_n : ε * n ≤ n / 16 :=
       (mul_le_mul_of_nonneg_right hε_le_116 hn_pos.le).trans_eq (by ring)
     have hmul_assoc : (3 / 4 - c₀ * ε) * n = 3 * n / 4 - c₀ * ε * n := by ring
     have h5rν_assoc : 5 * rν * n = 2 * rν * n + 3 * rν * n := by ring
     linarith only [hore, hore_ac, ha_out_tot, hc_in_tot, hAC_half, hB_small,
-      hrν_τ_n, hc₀_eps_n, hτ_eps_n, heps_n, hmul_assoc, h5rν_assoc, hn_pos]
+      hrν_τ_n, hc₀_eps_n, hτ_n, heps_n, hmul_assoc, h5rν_assoc, hn_pos]
   -- Claim 1 (part 2): `#D_part ≤ n / 4 + (c₀ + 1) * ε * n`
   have hD_ub : (#D_part : ℝ) ≤ n / 4 + (c₀ + 1) * ε * n := by
     let D' : Finset V := D_part \ DL
@@ -418,7 +425,8 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
         linarith only [h1, hquad]
       have hν_bound : 2 * ν * n ^ 2 ≤ (τ * n) ^ 2 / 200 := by
         have h1 : ν ≤ τ ^ 2 / 400 := by
-          linarith only [hν_le_τ, show (τ / 20) ^ 2 = τ ^ 2 / 400 by ring]
+          have hsq : rν ^ 2 ≤ (τ / 20) ^ 2 := pow_le_pow_left₀ hrν_pos.le hrν_le_τ 2
+          linarith only [hrν_sq, hsq, show (τ / 20) ^ 2 = τ ^ 2 / 400 by ring]
         nlinarith only [h1, sq_nonneg n, show (τ * n) ^ 2 = τ ^ 2 * n ^ 2 by ring]
       nlinarith only [hsq_lb, hν_bound, hτn_gt]
     obtain ⟨d₁, hd₁, d₂, hd₂, hd₁₂_ne, hd₁₂_not, hd₂₁_not⟩ := hnot_tourn
@@ -457,22 +465,20 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
         exact_mod_cast totalDegree_le_part_bounds hD hP d₂
       linarith only [h1, hd₂_out_CD, hd₂_in_AD, htot, h2rν_assoc]
     have h2rν_eps_n : 2 * rν * n ≤ ε * n := by
-      have h1 : 2 * rν ≤ ε := by linarith only [hrν_le_τ, hτ0, hτ_le_eps]
+      have h1 : 2 * rν ≤ ε := by linarith only [hrν_le_ε, hε0]
       exact mul_le_mul_of_nonneg_right h1 hn_pos.le
     have hmul_assoc : (3 / 4 - c₀ * ε) * n = 3 * n / 4 - c₀ * ε * n := by ring
     have hmul_c1 : (c₀ + 1) * ε * n = c₀ * ε * n + ε * n := by ring
     linarith only [hore, hore1, hore2, hdeg_d₁, hdeg_d₂, h2rν_eps_n, hmul_assoc, hmul_c1]
   -- Claim 2: `n / 4 - (c₀ + 4) * ε * n ≤ #B ≤ n / 4 + (c₀ + 2) * ε * n`
   have hB_ub : (#B : ℝ) ≤ n / 4 + (c₀ + 2) * ε * n := by
-    have hν_eps_n : ν * n ≤ ε * n :=
-      mul_le_mul_of_nonneg_right
-        (hν_le_rν.trans (hrν_le_τ.trans (by linarith only [hτ0, hτ_le_eps]))) hn_pos.le
+    have hν_eps_n : ν * n ≤ ε * n := mul_le_mul_of_nonneg_right hν_le_ε hn_pos.le
     have hm1 : (c₀ + 1) * ε * n = c₀ * ε * n + ε * n := by ring
     have hm2 : (c₀ + 2) * ε * n = c₀ * ε * n + 2 * ε * n := by ring
     linarith only [hBD, hD_ub, hν_eps_n, hm1, hm2]
   have hB_lb : n / 4 - (c₀ + 4) * ε * n ≤ (#B : ℝ) := by
-    by_cases hA_case : (#A : ℝ) ≤ τ * n / 2
-    · -- Case 1: `#A ≤ τ * n / 2`
+    by_cases hA_case : (#A : ℝ) ≤ ε * n
+    · -- Case 1: `#A ≤ ε * n`
       have hD_rem : (D_part \ DL).Nonempty := by
         rw [← card_pos]
         have h1 : #D_part ≤ #(D_part \ DL) + #DL := by
@@ -517,22 +523,17 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
           (mul_le_mul_of_nonneg_right hc₀_eps hn_pos.le).trans_eq (by ring)
         have heps_n : ε * n ≤ n / 16 :=
           (mul_le_mul_of_nonneg_right hε_le_116 hn_pos.le).trans_eq (by ring)
-        have hτ_n : τ * n ≤ n / 16 :=
-          (mul_le_mul_of_nonneg_right hτ_le_eps hn_pos.le).trans heps_n
         have hrν_n : 2 * rν * n ≤ n / 16 := by
-          have h2rν : 2 * rν * n ≤ τ * n := by
-            have hmul := mul_le_mul_of_nonneg_right hrν_le_τ hn_pos.le
-            calc 2 * rν * n = 2 * (rν * n) := by ring
-              _ ≤ 2 * ((τ / 20) * n) := by linarith only [hmul]
-              _ ≤ τ * n := by linarith only [hτn_pos]
-          linarith only [h2rν, hτ_n]
+          have h2rν : 2 * rν * n ≤ ε * n := by
+            have h1 : 2 * rν ≤ ε := by linarith only [hrν_le_ε, hε0]
+            exact mul_le_mul_of_nonneg_right h1 hn_pos.le
+          linarith only [h2rν, heps_n]
         have hm2 : (c₀ + 2) * ε * n = c₀ * ε * n + 2 * (ε * n) := by ring
         have hm1 : (c₀ + 1) * ε * n = c₀ * ε * n + ε * n := by ring
-        have hτ_half : τ * n / 2 ≤ n / 32 := by linarith only [hτ_n]
-        have hquarter : n / 4 + n / 16 + n / 16 + n / 4 + n / 16 + n / 32 + n / 16 < n := by
-          linarith only [hn_pos]
+        have hquarter : n / 4 + n / 16 + 2 * (n / 16) + n / 4 + n / 16 + n / 16 + n / 16 +
+            n / 16 < n := by linarith only [hn_pos]
         exact Nat.cast_pos (α := ℝ).mp (by linarith [htot, hB_ub, hD_ub, hA_case, h1r, hExclC_card,
-          hc₀_eps_n, heps_n, hrν_n, hm2, hm1, hτ_half, hquarter])
+          hc₀_eps_n, heps_n, hrν_n, hm2, hm1, hquarter])
       obtain ⟨c, hc_mem, hc_degC⟩ := exists_low_inDegree_in_subset hD hC_rem
       have hcC : c ∈ C := (mem_sdiff.mp hc_mem).1
       have hc_not_ExclC : c ∉ ExclC := (mem_sdiff.mp hc_mem).2
@@ -556,27 +557,23 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
             (#B : ℝ) + (inDegreeIn D c C : ℝ) + (inDegreeIn D c (A ∪ D_part) : ℝ) := by
           exact_mod_cast inDegree_le_part_bounds D hP c
         linarith only [h1, hc_degC, hExclC_card, hc_AD, h2rν_assoc, h3rν_assoc]
-      have hτ_eps_n : τ * n ≤ ε * n := mul_le_mul_of_nonneg_right hτ_le_eps hn_pos.le
       have hrν_eps_n : rν * n ≤ ε * n / 20 := by
-        have h1 : rν ≤ ε / 20 := hrν_le_τ.trans
-          (div_le_div_of_nonneg_right hτ_le_eps (by norm_num))
-        calc rν * n ≤ (ε / 20) * n := mul_le_mul_of_nonneg_right h1 hn_pos.le
+        calc rν * n ≤ (ε / 20) * n := mul_le_mul_of_nonneg_right hrν_le_ε hn_pos.le
           _ = ε * n / 20 := by ring
-      have hν_eps_n : ν * n ≤ ε * n :=
-        mul_le_mul_of_nonneg_right
-          (hν_le_rν.trans (hrν_le_τ.trans (by linarith only [hτ0, hτ_le_eps]))) hn_pos.le
+      have hν_eps_n : ν * n ≤ ε * n := mul_le_mul_of_nonneg_right hν_le_ε hn_pos.le
       have hmul_assoc : (3 / 4 - c₀ * ε) * n = 3 * n / 4 - c₀ * ε * n := by ring
       have hmul_c4 : (c₀ + 4) * ε * n = c₀ * ε * n + 4 * (ε * n) := by ring
       have hhalf_sum : (#A : ℝ) + (#B : ℝ) + (#C : ℝ) / 2 + (#D_part : ℝ) / 2 =
           n / 2 + (#A : ℝ) / 2 + (#B : ℝ) / 2 := by linarith only [htot]
       have h34 : 3 * n / 4 - n / 2 = n / 4 := by ring
-      have hrem_eps : 4 * (rν * n) + ν * n / 2 + τ * n / 4 ≤ 4 * (ε * n) := by
+      have hrem_eps : 4 * (rν * n) + ν * n / 2 + (#A : ℝ) / 2 ≤ 4 * (ε * n) := by
         have heps_nn : 0 ≤ ε * n := mul_nonneg hε0.le hn_pos.le
-        linarith only [hrν_eps_n, hν_eps_n, hτ_eps_n, heps_nn]
-      linarith only [hore, hore_dc, hd_out_tot, hc_in_tot, hhalf_sum, hBD, hA_case,
+        linarith only [hrν_eps_n, hν_eps_n, hA_case, heps_nn]
+      linarith only [hore, hore_dc, hd_out_tot, hc_in_tot, hhalf_sum, hBD,
         h34, hrem_eps, hmul_assoc, hmul_c4, h2rν_assoc, h3rν_assoc]
-    · -- Case 2: `τ * n / 2 < #A`
+    · -- Case 2: `ε * n < #A`
       push Not at hA_case
+      have heps_n_pos : 0 < ε * n := mul_pos hε0 hn_pos
       have hA_rem : (A \ AL).Nonempty := by
         rw [← card_pos]
         have h1 : #A ≤ #(A \ AL) + #AL := by
@@ -584,11 +581,10 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
           have h2 : #(A ∩ AL) ≤ #AL := card_le_card inter_subset_right
           omega
         have h1r : (#A : ℝ) ≤ (#(A \ AL) : ℝ) + (#AL : ℝ) := by exact_mod_cast h1
-        have h2 : rν * n ≤ τ * n / 20 := by
-          calc rν * n ≤ (τ / 20) * n := mul_le_mul_of_nonneg_right hrν_le_τ hn_pos.le
-            _ = τ * n / 20 := by ring
-        have h20_2 : τ * n / 20 < τ * n / 2 := by linarith only [hτn_pos]
-        exact Nat.cast_pos (α := ℝ).mp (by linarith only [hA_case, hAL_card, h1r, h2, h20_2])
+        have h2 : rν * n ≤ ε * n / 20 := by
+          calc rν * n ≤ (ε / 20) * n := mul_le_mul_of_nonneg_right hrν_le_ε hn_pos.le
+            _ = ε * n / 20 := by ring
+        exact Nat.cast_pos (α := ℝ).mp (by linarith only [hA_case, hAL_card, h1r, h2, heps_n_pos])
       obtain ⟨a, ha_mem, ha_degA⟩ := exists_low_outDegree_in_subset hD hA_rem
       have haA : a ∈ A := (mem_sdiff.mp ha_mem).1
       have ha_not_AL : a ∉ AL := (mem_sdiff.mp ha_mem).2
@@ -609,14 +605,13 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
           have h2 : #(C ∩ ExclC) ≤ #ExclC := card_le_card inter_subset_right
           omega
         have h1r : (#C : ℝ) ≤ (#(C \ ExclC) : ℝ) + (#ExclC : ℝ) := by exact_mod_cast h1
-        have h2 : 2 * rν * n ≤ τ * n / 10 := by
-          have hmul := mul_le_mul_of_nonneg_right hrν_le_τ hn_pos.le
+        have h2 : 2 * rν * n ≤ ε * n / 10 := by
+          have hmul := mul_le_mul_of_nonneg_right hrν_le_ε hn_pos.le
           calc 2 * rν * n = 2 * (rν * n) := by ring
-            _ ≤ 2 * ((τ / 20) * n) := by linarith only [hmul]
-            _ = τ * n / 10 := by ring
-        have h10_2 : τ * n / 10 < τ * n / 2 := by linarith only [hτn_pos]
+            _ ≤ 2 * ((ε / 20) * n) := by linarith only [hmul]
+            _ = ε * n / 10 := by ring
         exact Nat.cast_pos (α := ℝ).mp
-          (by linarith only [h1r, hExclC_card, hACr, hA_case, h2, h10_2])
+          (by linarith only [h1r, hExclC_card, hACr, hA_case, h2, heps_n_pos])
       obtain ⟨c, hc_mem, hc_degC⟩ := exists_low_inDegree_in_subset hD hC_rem
       have hcC : c ∈ C := (mem_sdiff.mp hc_mem).1
       have hc_not_ExclC : c ∉ ExclC := (mem_sdiff.mp hc_mem).2
@@ -640,13 +635,9 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
           exact_mod_cast inDegree_le_part_bounds D hP c
         linarith only [h1, hc_degC, hExclC_card, hc_AD, h2rν_assoc, h3rν_assoc]
       have hrν_eps_n : rν * n ≤ ε * n / 20 := by
-        have h1 : rν ≤ ε / 20 := hrν_le_τ.trans
-          (div_le_div_of_nonneg_right hτ_le_eps (by norm_num))
-        calc rν * n ≤ (ε / 20) * n := mul_le_mul_of_nonneg_right h1 hn_pos.le
+        calc rν * n ≤ (ε / 20) * n := mul_le_mul_of_nonneg_right hrν_le_ε hn_pos.le
           _ = ε * n / 20 := by ring
-      have hν_eps_n : ν * n ≤ ε * n :=
-        mul_le_mul_of_nonneg_right
-          (hν_le_rν.trans (hrν_le_τ.trans (by linarith only [hτ0, hτ_le_eps]))) hn_pos.le
+      have hν_eps_n : ν * n ≤ ε * n := mul_le_mul_of_nonneg_right hν_le_ε hn_pos.le
       have hmul_assoc : (3 / 4 - c₀ * ε) * n = 3 * n / 4 - c₀ * ε * n := by ring
       have hmul_c4 : (c₀ + 4) * ε * n = c₀ * ε * n + 4 * (ε * n) := by ring
       have hhalf_sum : (#A : ℝ) / 2 + (#B : ℝ) + (#C : ℝ) / 2 + (#D_part : ℝ) / 2 =
@@ -659,14 +650,14 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
       linarith only [hore, hore_ac, ha_out_tot, hc_in_tot, hhalf_sum, hBD,
         h5rν_ν, hmul_assoc, hmul_c4, h2rν_assoc, h3rν_assoc]
   have hD_lb2 : n / 4 - (c₀ + 5) * ε * n ≤ (#D_part : ℝ) := by
-    have hν_eps_n : ν * n ≤ ε * n :=
-      mul_le_mul_of_nonneg_right
-        (hν_le_rν.trans (hrν_le_τ.trans (by linarith only [hτ0, hτ_le_eps]))) hn_pos.le
+    have hν_eps_n : ν * n ≤ ε * n := mul_le_mul_of_nonneg_right hν_le_ε hn_pos.le
     have hm1 : (c₀ + 4) * ε * n = c₀ * ε * n + 4 * ε * n := by ring
     have hm2 : (c₀ + 5) * ε * n = c₀ * ε * n + 5 * ε * n := by ring
     linarith only [hBD, hB_lb, hν_eps_n, hm1, hm2]
-  have hν_le_εsq : ν ≤ ε ^ 2 :=
-    (hν_le_rν.trans (hrν_le_τ.trans (by linarith only [hτ0]))).trans hτ_le_ε
+  have hν_le_εsq : ν ≤ ε ^ 2 := by
+    have hsq : rν ^ 2 ≤ ε ^ 2 :=
+      pow_le_pow_left₀ hrν_pos.le (hrν_le_ε.trans (by linarith only [hε0])) 2
+    linarith only [hrν_sq, hsq]
   have heps_n : 0 ≤ ε * n := mul_nonneg hε0.le hn_pos.le
   have hc₀_n : 0 ≤ c₀ * ε * n := mul_nonneg (mul_nonneg hc₀ hε0.le) hn_pos.le
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -694,14 +685,14 @@ private lemma exists_nicePartition_with_card_le {V : Type*} [Fintype V] [Decidab
   · exact hAD_CD.trans (mul_le_mul_of_nonneg_right hν_le_εsq (sq_nonneg n))
 
 /-- **Existence of a nice partition in non-expanders (Lemma 4.2)**:
-given `c₀ ≥ 0`, for sufficiently small `ε > 0`, `τ > 0`, `ν > 0` (`ν ≪ τ ≪ ε ≪ 1`) and
+given `c₀ ≥ 0`, for sufficiently small `ε > 0`, `τ > 0`, `ν > 0` (`ν ≪ τ, ε ≪ 1`) and
 sufficiently large `n`, any `n`-vertex oriented graph `D` with `σ_{+-}(D) ≥ (3/4 - c₀ ε) n` that is
 not a robust `(ν, τ)`-outexpander admits an `(ε, 2 * c₀ + 12)`-nice partition `(A, B, C, D_part)`
 either in `D` or in `D.reverse` (obtained by reversing all arcs and swapping `A` and `C` when
 `|C| < |A|`). -/
 theorem exists_nicePartition_of_not_isRobustOutExpander {c₀ : ℝ} (hc₀ : 0 ≤ c₀) :
-    ∃ ε₀ > 0, ∀ {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
-      ∃ τ₀ > 0, ∀ {τ : ℝ}, 0 < τ → τ ≤ τ₀ →
+    ∃ ε₀ > 0, ∃ τ₀ > 0, ∀ {ε : ℝ}, 0 < ε → ε ≤ ε₀ →
+      ∀ {τ : ℝ}, 0 < τ → τ ≤ τ₀ →
         ∃ ν₀ > 0, ∀ {ν : ℝ}, 0 < ν → ν ≤ ν₀ →
           ∃ n₀ : ℕ, 3 ≤ n₀ ∧
             ∀ {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V),
@@ -711,10 +702,9 @@ theorem exists_nicePartition_of_not_isRobustOutExpander {c₀ : ℝ} (hc₀ : 0 
                 IsNicePartition D ε (2 * c₀ + 12) A B C D_part ∨
                 IsNicePartition D.reverse ε (2 * c₀ + 12) A B C D_part := by
   let ε₀ : ℝ := 1 / (16 * (c₀ + 1))
-  refine ⟨ε₀, by positivity, fun {ε} hε0 hεε₀ ↦ ?_⟩
-  let τ₀ : ℝ := ε ^ 2
-  refine ⟨τ₀, by positivity, fun {τ} hτ0 hττ₀ ↦ ?_⟩
-  let ν₀ : ℝ := (τ / 20) ^ 2
+  let τ₀ : ℝ := 1 / 16
+  refine ⟨ε₀, by positivity, τ₀, by positivity, fun {ε} hε0 hεε₀ {τ} hτ0 hττ₀ ↦ ?_⟩
+  let ν₀ : ℝ := (min τ ε / 20) ^ 2
   refine ⟨ν₀, by positivity, fun {ν} hν0 hνν₀ ↦ ?_⟩
   let n₀ : ℕ := Nat.ceil (20 / Real.sqrt ν) + 4
   refine ⟨n₀, by omega, fun {V} _ _ D hD hn₀ hnot_exp hore ↦ ?_⟩
@@ -804,13 +794,13 @@ theorem exists_nicePartition_of_not_isRobustOutExpander {c₀ : ℝ} (hc₀ : 0 
         Nat.cast_inj.mpr hP₀.swapAC.card_sum
       push_cast at h; exact h
     have hC₀D₀_lb : (5 / 6) * τ * (Fintype.card V : ℝ) ≤ (#C₀ : ℝ) + (#D₀ : ℝ) := by
-      have hε_le_1 : ε ≤ 1 := hεε₀.trans (by
-        have : (1 : ℝ) ≤ 16 * (c₀ + 1) := by linarith
-        exact div_le_one_of_le₀ this (by positivity))
-      have hτ_le_1 : τ ≤ 1 := by
-        dsimp only [τ₀] at hττ₀; nlinarith only [hττ₀, hε0, hε_le_1]
+      have hτ_le_1 : τ ≤ 1 := hττ₀.trans (by norm_num)
       have hν_le_τ6 : ν ≤ τ / 6 := by
-        dsimp only [ν₀] at hνν₀; nlinarith only [hνν₀, hτ0, hτ_le_1]
+        have h1 : (min τ ε / 20 : ℝ) ≤ τ / 20 :=
+          div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num)
+        have h2 : ν ≤ (τ / 20) ^ 2 :=
+          hνν₀.trans (pow_le_pow_left₀ (by positivity) h1 2)
+        nlinarith only [h2, hτ0, hτ_le_1]
       have hνn_le : ν * (Fintype.card V : ℝ) ≤ (τ / 6) * (Fintype.card V : ℝ) :=
         mul_le_mul_of_nonneg_right hν_le_τ6 hn_pos.le
       have hmul1 : (1 - τ) * (Fintype.card V : ℝ) =

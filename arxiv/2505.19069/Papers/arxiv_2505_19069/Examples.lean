@@ -28,22 +28,24 @@ witnesses, and hypothesis-sharpness counterexamples from:
 ## Main definitions and results
 
 - `vendingAbstract` (`lst:vending`, `main.tex:162-192`), `vendingConcrete` (`lst:vending2` matching
-  Table 1's 29 states / 47 transitions and Example `main.tex:450-463`), and `vendingMapping`:
+  Table 1's 29 states and Example `main.tex:450-463`), and `vendingMapping`:
   finite-state vending machine refinement with `Fintype.card VendingAbstractState = 10`,
   `Fintype.card VendingConcreteState = 29`, `vendingAbstract_eventDeterministic`,
-  `vendingConcrete_failureDivergenceRefines`, and `vending_trace_equivalence` (providing a
-  non-degenerate intended-domain joint witness for Propositions 1 and 2, including a periodic
-  infinite trace).
-- `vendingConcreteLiteral` and `vendingConcreteLiteral_not_failureRefines`: proves that the
-  literal `selectedDrink = none` guard printed in `lst:vending2` (`main.tex:214`) causes
-  `insert_coin` to be refused after `select_drink`, refuting failure trace refinement against
-  `lst:vending`.
+  `vendingConcrete_failureDivergenceRefines`, `vending_trace_equivalence`, and
+  `vendingConcrete_alg1DFS_eq_none` (providing a non-degenerate intended-domain joint witness for
+  Propositions 1 and 2 and Algorithm 1, including a periodic infinite trace).
+- `vendingConcreteLiteral`, `vendingConcreteLiteral_not_failureRefines`, and
+  `vendingConcreteLiteral_alg1DFS_counterexample`: proves that the literal `selectedDrink = none`
+  guard printed in `lst:vending2` (`main.tex:214`) causes `insert_coin` to be refused after
+  `select_drink`, refuting failure trace refinement against `lst:vending` and producing an
+  `alg1DFS` counterexample trace pair.
 - `nondetAbstract` (`lst:nondet`), `nondetConcrete` (`lst:concrete`), `detAbstract` (`lst:evdet`),
   `nondet_failureDivergenceRefines`, `nondetAbstract_not_eventDeterministic`,
-  `nondet_trace_not_preserved`, and `detAbstract_eventDeterministic` (`main.tex:522-623`):
-  formalizes the paper's nondeterminism counterexample and proves sharpness of `EventDeterministic`.
-- `sharpness_divergence_free`, `sharpness_finite_concrete`, `sharpness_concrete_init_nonempty`,
-  and `sharpness_finite_abstract_infTraces`: proves sharpness of each remaining hypothesis.
+  `nondet_trace_not_preserved`, `nondet_not_coupledFDCheck`, and
+  `detAbstract_eventDeterministic` (`main.tex:522-623`):
+  formalizes the paper's nondeterminism counterexample and proves sharpness of `EventDeterministic`
+  in Proposition 2 and `A.toLTS.Deterministic` in `coupledFDCheck_complete`.
+  (Remaining hypothesis-sharpness witnesses reside in `Papers.arxiv_2505_19069.Sharpness`.)
 
 All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -63,6 +65,18 @@ inductive VendingAbstractEvent : Type
   | vend
   | restock
   deriving DecidableEq
+
+/-- `VendingAbstractEvent` is finite with cardinality `3`. -/
+instance instFintypeVendingAbstractEvent : Fintype VendingAbstractEvent :=
+  Fintype.ofEquiv (Fin 3)
+    { toFun := fun i ↦ match i.1 with | 0 => .insertCoin | 1 => .vend | _ => .restock
+      invFun := fun e ↦
+        (match e with
+        | .insertCoin => ⟨0, by omega⟩
+        | .vend => ⟨1, by omega⟩
+        | .restock => ⟨2, by omega⟩)
+      left_inv := fun i ↦ by fin_cases i <;> rfl
+      right_inv := fun e ↦ by cases e <;> rfl }
 
 /-- Reachable state space of the abstract vending machine `m0` (`lst:vending`, `main.tex:162-192`):
 `stock ∈ {0, 1, 2, 3}` and `coin ≤ stock`. -/
@@ -121,6 +135,22 @@ def vendingAbstract : Machine VendingAbstractState VendingAbstractEvent where
     | .restock =>
         s.stock.1 = 0 ∧ s'.stock.1 = 3 ∧ s'.coin = s.coin
   init := {vendingAbstractInit}
+
+/-- Computable `Decidable` instance for transitions of `vendingAbstract`. -/
+instance instDecidableVendingAbstractTr (s : VendingAbstractState) (e : VendingAbstractEvent)
+    (s' : VendingAbstractState) : Decidable (vendingAbstract.Tr s e s') :=
+  match e with
+  | .insertCoin =>
+      decidable_of_iff
+        (0 < s.stock.1 ∧ s.coin.1 + 1 ≤ s.stock.1 ∧
+          s'.stock = s.stock ∧ s'.coin.1 = s.coin.1 + 1) (by rfl)
+  | .vend =>
+      decidable_of_iff
+        (0 < s.coin.1 ∧ 0 < s.stock.1 ∧
+          s'.stock.1 = s.stock.1 - 1 ∧ s'.coin.1 = s.coin.1 - 1) (by rfl)
+  | .restock =>
+      decidable_of_iff
+        (s.stock.1 = 0 ∧ s'.stock.1 = 3 ∧ s'.coin = s.coin) (by rfl)
 
 /-- `vendingAbstract` is a deterministic LTS. -/
 theorem vendingAbstract_deterministic : vendingAbstract.toLTS.Deterministic := by
@@ -253,6 +283,23 @@ inductive VendingConcreteEvent : Type
   | restock
   deriving DecidableEq
 
+/-- `VendingConcreteEvent` is finite with cardinality `5`. -/
+instance instFintypeVendingConcreteEvent : Fintype VendingConcreteEvent :=
+  Fintype.ofEquiv (Fin 5)
+    { toFun := fun i ↦
+        match i.1 with
+        | 0 => .insertCoin | 1 => .selectDrink | 2 => .vendSoda | 3 => .vendWater
+        | _ => .restock
+      invFun := fun e ↦
+        (match e with
+        | .insertCoin => ⟨0, by omega⟩
+        | .selectDrink => ⟨1, by omega⟩
+        | .vendSoda => ⟨2, by omega⟩
+        | .vendWater => ⟨3, by omega⟩
+        | .restock => ⟨4, by omega⟩)
+      left_inv := fun i ↦ by fin_cases i <;> rfl
+      right_inv := fun e ↦ by cases e <;> rfl }
+
 /-- Refinement event mapping `(𝒩_{m1}, ψ_{m1,m0})` between `m1` and `m0` (`main.tex:152, 382`):
 `selectDrink ∈ 𝒩_{m1}` refines `skip`, both `vendSoda` and `vendWater` refine `vend`, and
 `insertCoin`, `restock` refine themselves. -/
@@ -361,9 +408,10 @@ theorem card_vendingConcreteState : Fintype.card VendingConcreteState = 29 := by
   rw [h1, Fintype.subtype_card valid hvalid]
   decide
 
-/-- Concrete vending machine `m1` matching the 29-state, 47-transition ProB benchmark in Table 1
-(`main.tex:791`) and the failure-trace example (`main.tex:450-463`), where `insert_coin` remains
-enabled after `select_drink` as long as `coin + 1 ≤ soda + water`. -/
+/-- Concrete vending machine `m1` matching the 29-state `vend_conc` model in Table 1
+(`main.tex:791`, 45 LTS transitions; 47 in ProB including initialization/setup) and the
+failure-trace example (`main.tex:450-463`), where `insert_coin` remains enabled after
+`select_drink` as long as `coin + 1 ≤ soda + water`. -/
 def vendingConcrete : Machine VendingConcreteState VendingConcreteEvent where
   Tr s e s' :=
     match e with
@@ -385,6 +433,34 @@ def vendingConcrete : Machine VendingConcreteState VendingConcreteEvent where
         s.soda.1 + s.water.1 = 0 ∧ s'.soda.1 = 2 ∧ s'.water.1 = 1 ∧
         s'.coin = s.coin ∧ s'.selected = s.selected
   init := {vendingConcreteInit}
+
+/-- Computable `Decidable` instance for transitions of `vendingConcrete`. -/
+instance instDecidableVendingConcreteTr (s : VendingConcreteState) (e : VendingConcreteEvent)
+    (s' : VendingConcreteState) : Decidable (vendingConcrete.Tr s e s') :=
+  match e with
+  | .insertCoin =>
+      decidable_of_iff
+        (0 < s.soda.1 + s.water.1 ∧ s.coin.1 + 1 ≤ s.soda.1 + s.water.1 ∧
+          s'.soda = s.soda ∧ s'.water = s.water ∧
+          s'.coin.1 = s.coin.1 + 1 ∧ s'.selected = s.selected) (by rfl)
+  | .selectDrink =>
+      decidable_of_iff
+        (s.selected = .none ∧ 0 < s.coin.1 ∧
+          s'.soda = s.soda ∧ s'.water = s.water ∧ s'.coin = s.coin ∧
+          ((s'.selected = .soda ∧ 0 < s.soda.1) ∨
+            (s'.selected = .water ∧ 0 < s.water.1))) (by rfl)
+  | .vendSoda =>
+      decidable_of_iff
+        (s.selected = .soda ∧ s'.soda.1 = s.soda.1 - 1 ∧ s'.water = s.water ∧
+          s'.coin.1 = s.coin.1 - 1 ∧ s'.selected = .none) (by rfl)
+  | .vendWater =>
+      decidable_of_iff
+        (s.selected = .water ∧ s'.soda = s.soda ∧ s'.water.1 = s.water.1 - 1 ∧
+          s'.coin.1 = s.coin.1 - 1 ∧ s'.selected = .none) (by rfl)
+  | .restock =>
+      decidable_of_iff
+        (s.soda.1 + s.water.1 = 0 ∧ s'.soda.1 = 2 ∧ s'.water.1 = 1 ∧
+          s'.coin = s.coin ∧ s'.selected = s.selected) (by rfl)
 
 /-- Gluing projection from concrete states of `m1` to abstract states of `m0`
 (`stock = soda + water`, `coin = coin`, `main.tex:202`). -/
@@ -801,6 +877,22 @@ def vendingConcreteLiteral : Machine VendingConcreteState VendingConcreteEvent w
     | _ => vendingConcrete.Tr s e s'
   init := {vendingConcreteInit}
 
+/-- Computable `Decidable` instance for transitions of `vendingConcreteLiteral`. -/
+instance instDecidableVendingConcreteLiteralTr (s : VendingConcreteState)
+    (e : VendingConcreteEvent) (s' : VendingConcreteState) :
+    Decidable (vendingConcreteLiteral.Tr s e s') :=
+  match e with
+  | .insertCoin =>
+      decidable_of_iff
+        (0 < s.soda.1 + s.water.1 ∧ s.coin.1 + 1 ≤ s.soda.1 + s.water.1 ∧
+          s.selected = .none ∧
+          s'.soda = s.soda ∧ s'.water = s.water ∧
+          s'.coin.1 = s.coin.1 + 1 ∧ s'.selected = s.selected) (by rfl)
+  | .selectDrink => decidable_of_iff (vendingConcrete.Tr s .selectDrink s') (by rfl)
+  | .vendSoda => decidable_of_iff (vendingConcrete.Tr s .vendSoda s') (by rfl)
+  | .vendWater => decidable_of_iff (vendingConcrete.Tr s .vendWater s') (by rfl)
+  | .restock => decidable_of_iff (vendingConcrete.Tr s .restock s') (by rfl)
+
 /-- Disproof for the literal `lst:vending2` guard (`main.tex:214`): with `selectedDrink = none`
 present in the guard of `insert_coin`, the stable state reached after `[insertCoin, selectDrink]`
 refuses `insertCoin`, giving `insertCoin ∈ AbsRefusal(refusal(c2))`, whereas `vendingAbstract`
@@ -855,6 +947,83 @@ theorem vendingConcreteLiteral_not_failureRefines :
     exact absurd htr.2.2.1 (by decide)
   rw [hrefA, vendingAbstract.mem_refusal_iff] at hins_ref
   exact hins_ref s32 ⟨by decide, by decide, rfl, by decide⟩
+
+/-- Finite enumeration of all concrete vending machine events. -/
+def allVendingConcreteEvents : List VendingConcreteEvent :=
+  [.insertCoin, .selectDrink, .vendSoda, .vendWater, .restock]
+
+private theorem mem_allVendingConcreteEvents (e : VendingConcreteEvent) :
+    e ∈ allVendingConcreteEvents := by
+  cases e <;> simp [allVendingConcreteEvents]
+
+/-- Finite enumeration of all reachable abstract vending machine states. -/
+def allVendingAbstractStates : List VendingAbstractState :=
+  (List.finRange 4).flatMap fun s ↦
+    (List.finRange 4).filterMap fun c ↦
+      if h : c.1 ≤ s.1 then some ⟨s, c, h⟩ else none
+
+private theorem mem_allVendingAbstractStates (s : VendingAbstractState) :
+    s ∈ allVendingAbstractStates := by
+  rcases s with ⟨s, c, h⟩
+  simp only [allVendingAbstractStates, List.mem_flatMap, List.mem_filterMap, List.mem_finRange,
+    true_and]
+  exact ⟨s, c, by simp [h]⟩
+
+/-- Finite enumeration of all reachable concrete vending machine states. -/
+def allVendingConcreteStates : List VendingConcreteState :=
+  (List.finRange 3).flatMap fun so ↦
+    (List.finRange 2).flatMap fun wa ↦
+      (List.finRange 4).flatMap fun co ↦
+        ([DrinkSelection.none, .soda, .water]).filterMap fun se ↦
+          if h1 : co.1 ≤ so.1 + wa.1 then
+            if h2 : se = .soda → 0 < so.1 ∧ 0 < co.1 then
+              if h3 : se = .water → 0 < wa.1 ∧ 0 < co.1 then
+                some ⟨so, wa, co, se, h1, h2, h3⟩
+              else none
+            else none
+          else none
+
+private theorem mem_allVendingConcreteStates (s : VendingConcreteState) :
+    s ∈ allVendingConcreteStates := by
+  rcases s with ⟨so, wa, co, se, h1, h2, h3⟩
+  simp only [allVendingConcreteStates, List.mem_flatMap, List.mem_filterMap, List.mem_finRange,
+    true_and]
+  refine ⟨so, wa, co, se, ?_, ?_⟩
+  · cases se <;> simp
+  · simp only [eq_true h1, eq_true h2, eq_true h3, ↓reduceDIte]
+
+/-- The executable Algorithm 1 DFS `alg1DFS` passes (`= none`) on `(vendingAbstract,
+vendingConcrete)`. -/
+theorem vendingConcrete_alg1DFS_eq_none :
+    alg1DFS vendingMapping vendingAbstract vendingConcrete
+      allVendingConcreteEvents allVendingConcreteStates allVendingAbstractStates
+      vendingConcreteInit vendingAbstractInit = none :=
+  (alg1DFS_eq_none_iff_coupledFDCheck mem_allVendingConcreteEvents
+    mem_allVendingConcreteStates mem_allVendingAbstractStates
+    vendingConcreteInit vendingAbstractInit).mpr vendingConcrete_coupledFDCheck
+
+/-- On the literal listing `vendingConcreteLiteral`, the executable Algorithm 1 DFS `alg1DFS`
+produces a valid concrete/abstract counterexample trace pair witnessing failure of refinement. -/
+theorem vendingConcreteLiteral_alg1DFS_counterexample :
+    ∃ t_c t_a,
+      alg1DFS vendingMapping vendingAbstract vendingConcreteLiteral
+        allVendingConcreteEvents allVendingConcreteStates allVendingAbstractStates
+        vendingConcreteInit vendingAbstractInit = some (t_c, t_a) ∧
+      t_a = vendingMapping.concealRename t_c ∧
+      ∃ s_c s_a, vendingConcreteLiteral.MTr vendingConcreteInit t_c s_c ∧
+        vendingAbstract.MTr vendingAbstractInit t_a s_a := by
+  cases hres : alg1DFS vendingMapping vendingAbstract vendingConcreteLiteral
+      allVendingConcreteEvents allVendingConcreteStates allVendingAbstractStates
+      vendingConcreteInit vendingAbstractInit with
+  | none =>
+    have hsound := alg1DFS_sound mem_allVendingConcreteEvents
+      mem_allVendingConcreteStates mem_allVendingAbstractStates rfl rfl hres
+    exact absurd hsound.2.1 vendingConcreteLiteral_not_failureRefines
+  | some cex =>
+    have hspec := alg1DFS_counterexample_spec mem_allVendingConcreteEvents
+      mem_allVendingConcreteStates hres
+    obtain ⟨s_c, s_a, hmC, hmA, _⟩ := hspec.2.1
+    exact ⟨cex.1, cex.2, rfl, hspec.1, s_c, s_a, hmC, hmA⟩
 
 /-! ## Section 2: Nondeterministic vs. Event-Deterministic Example (`lst:nondet`–`lst:evdet`) -/
 
@@ -973,6 +1142,35 @@ theorem nondet_trace_not_preserved :
     rw [LTS.MTr.cons_iff] at hmtr₁
     obtain ⟨_, htr₂, _⟩ := hmtr₁
     exact absurd htr₂.1 (by decide)
+
+/-- **Sharpness of `A.toLTS.Deterministic` in `coupledFDCheck_complete`**:
+`nondetConcrete` failure-divergence refines `nondetAbstract` (`nondet_failureDivergenceRefines`),
+yet `CoupledFDCheck` fails because the coupled step `(0, 0) --a--> (1, 2)` reaches mismatched
+refusal sets. -/
+theorem nondet_not_coupledFDCheck :
+    ¬ CoupledFDCheck (EventMapping.id ABEvent) nondetAbstract nondetConcrete
+        ⟨0, by omega⟩ ⟨0, by omega⟩ := by
+  intro hchk
+  have hstep : CoupledStep (EventMapping.id ABEvent) nondetAbstract nondetConcrete
+      (⟨0, by omega⟩, ⟨0, by omega⟩) (⟨1, by omega⟩, ⟨2, by omega⟩) :=
+    (coupledStep_iff _ _ _ _ _).mpr
+      (Or.inr ⟨.a, .a, EventMapping.eventMap_id ABEvent.a, ⟨rfl, rfl⟩, ⟨rfl, Or.inr rfl⟩⟩)
+  have hreach : (⟨1, by omega⟩, ⟨2, by omega⟩) ∈
+      CoupledReachable (EventMapping.id ABEvent) nondetAbstract nondetConcrete
+        ⟨0, by omega⟩ ⟨0, by omega⟩ :=
+    (mem_coupledReachable_iff _ _ _ _ _ _).mpr (Relation.ReflTransGen.single hstep)
+  have hstab : (⟨1, by omega⟩ : Fin 4) ∈
+      nondetConcrete.stable (EventMapping.id ABEvent).newEvents := by
+    rw [EventMapping.newEvents_id]
+    exact nondetConcrete.mem_stable_empty _
+  have href := ((coupledFDCheck_iff _ _ _ _ _).mp hchk ⟨1, by omega⟩ ⟨2, by omega⟩ hreach).2.1 hstab
+  rw [EventMapping.absRefusal_id] at href
+  have hb : ABEvent.b ∈ nondetConcrete.refusal ⟨1, by omega⟩ := by
+    rw [nondetConcrete.mem_refusal_iff]
+    intro s' htr
+    exact absurd htr.1 (by decide)
+  rw [href, nondetAbstract.mem_refusal_iff] at hb
+  exact hb ⟨3, by omega⟩ ⟨rfl, rfl⟩
 
 /-- Events of the parameterized event-deterministic rewrite `ADet` (`lst:evdet`,
 `main.tex:600-622`): `a(1)`, `a(2)`, and `b`. -/
@@ -1150,259 +1348,5 @@ theorem cspInternalChoice_example :
     rw [LTS.MTr.cons_iff] at hmtr
     obtain ⟨_, htr, _⟩ := hmtr
     exact htr.elim
-
-/-! ## Section 3: Sharpness of Remaining Hypotheses in Propositions 1 and 2 -/
-
-/-- Events `{tau, act}` used for sharpness counterexamples (`tau ∈ 𝒩_C`, `act ↦ ()`). -/
-inductive SkipActEvent : Type
-  | tau
-  | act
-  deriving DecidableEq
-
-/-- Event mapping sending `tau` to `skip` (`none`) and `act` to `()`. -/
-def skipActMapping : EventMapping SkipActEvent Unit where
-  eventMap e := match e with | .tau => none | .act => some ()
-  surjective _ := ⟨.act, rfl⟩
-
-/-- Abstract 2-state machine with a single transition `0 -()-> 1`. -/
-def unitStepAbstract : Machine (Fin 2) Unit where
-  Tr s _ s' := s.1 = 0 ∧ s'.1 = 1
-  init := {⟨0, by omega⟩}
-
-/-- `unitStepAbstract` is event deterministic. -/
-private theorem unitStepAbstract_eventDeterministic : unitStepAbstract.EventDeterministic := by
-  have hdet : unitStepAbstract.toLTS.Deterministic := by
-    constructor
-    intro s _ s₁ s₂ h₁ h₂
-    exact Fin.ext (by rw [h₁.2, h₂.2])
-  exact Machine.eventDeterministic_of_deterministic hdet Set.subsingleton_singleton
-
-/-- **Sharpness of `divergence_C = ∅`** in Propositions 1 and 2: a 1-state concrete machine with a
-`skip` self-loop satisfies `FailureRefines`, `TraceRefines`, `Finite S_C`, `C.init.Nonempty`, and
-`A.EventDeterministic`, yet violates both Proposition 1 (no stable-ending trace in `Π`) and
-Proposition 2 (`[()] ∈ traces(A) \ τ(traces(C))`). -/
-theorem sharpness_divergence_free :
-    ∃ (C : Machine Unit SkipActEvent),
-      C.init.Nonempty ∧
-      unitStepAbstract.EventDeterministic ∧
-      TraceRefines skipActMapping unitStepAbstract C ∧
-      FailureRefines skipActMapping unitStepAbstract C ∧
-      C.divergence skipActMapping.newEvents ≠ ∅ ∧
-      ({ π ∈ C.traces | skipActMapping.concealRename π = [] }.Nonempty ∧
-        ¬ ∃ π ∈ { π ∈ C.traces | skipActMapping.concealRename π = [] },
-            ∃ s₀ ∈ C.init, ∃ s, C.MTr s₀ π s ∧ s ∈ C.stable skipActMapping.newEvents) ∧
-      ¬ (unitStepAbstract.traces ⊆ skipActMapping.concealRenameSet C.traces) := by
-  let C : Machine Unit SkipActEvent :=
-    { Tr := fun _ e _ ↦ e = .tau
-      init := {()} }
-  have hno_stab : ∀ s : Unit, s ∉ C.stable skipActMapping.newEvents := by
-    intro s hstab
-    rw [C.mem_stable_iff] at hstab
-    exact hstab .tau ((skipActMapping.mem_newEvents_iff _).mpr rfl) () rfl
-  have honly_tau : ∀ s₀ π s, C.MTr s₀ π s → ∀ e ∈ π, e ∈ skipActMapping.newEvents := by
-    intro s₀ π s hmtr
-    induction hmtr with
-    | refl => intro _ h; exact absurd h List.not_mem_nil
-    | stepL htr _ ih =>
-      intro e he
-      rcases List.mem_cons.mp he with rfl | htl
-      · have htau : e = .tau := htr
-        rw [htau]
-        exact (skipActMapping.mem_newEvents_iff _).mpr rfl
-      · exact ih e htl
-  refine ⟨C, ⟨(), rfl⟩, unitStepAbstract_eventDeterministic, ?_, ?_, ?_, ⟨?_, ?_⟩, ?_⟩
-  · rw [traceRefines_iff]
-    intro π hπ
-    rw [C.mem_traces_iff] at hπ
-    obtain ⟨s₀, _, s, hmtr⟩ := hπ
-    rw [skipActMapping.concealRename_eq_nil_of_mem_newEvents (honly_tau s₀ π s hmtr)]
-    exact Machine.nil_mem_traces ⟨⟨0, by omega⟩, rfl⟩
-  · rw [failureRefines_iff]
-    intro σ X hfail
-    rw [C.mem_failures_iff] at hfail
-    obtain ⟨_, _, s, _, hstab, _⟩ := hfail
-    exact absurd hstab (hno_stab s)
-  · intro hemp
-    have hmem : () ∈ C.divergence skipActMapping.newEvents :=
-      (C.mem_divergence_iff _ _).mpr
-        ⟨[.tau], List.cons_ne_nil _ _,
-          fun e he ↦ by
-            simp only [List.mem_singleton] at he
-            exact he ▸ (skipActMapping.mem_newEvents_iff _).mpr rfl,
-          LTS.MTr.single _ rfl⟩
-    rw [hemp] at hmem
-    exact hmem
-  · exact ⟨[], (C.mem_traces_iff _).mpr ⟨(), rfl, (), .refl⟩, skipActMapping.concealRename_nil⟩
-  · rintro ⟨_, _, _, _, s, _, hstab⟩
-    exact hno_stab s hstab
-  · intro hsub
-    have hunit : [()] ∈ unitStepAbstract.traces :=
-      (unitStepAbstract.mem_traces_iff _).mpr
-        ⟨⟨0, by omega⟩, rfl, ⟨1, by omega⟩, LTS.MTr.single _ ⟨rfl, rfl⟩⟩
-    have hmem := (skipActMapping.mem_concealRenameSet_iff _ _).mp (hsub hunit)
-    obtain ⟨π, hπ, hτ⟩ := hmem
-    rw [C.mem_traces_iff] at hπ
-    obtain ⟨s₀, _, s, hmtr⟩ := hπ
-    rw [skipActMapping.concealRename_eq_nil_of_mem_newEvents (honly_tau s₀ π s hmtr)] at hτ
-    cases hτ
-
-/-- **Sharpness of `Finite S_C`** in Propositions 1 and 2: an infinite-state concrete machine on
-`ℕ` with `n -tau-> n + 1` has `divergence_C = ∅`, satisfies `FailureDivergenceRefines` and
-`TraceDivergenceRefines` against `unitStepAbstract`, yet violates both Proposition 1 and
-Proposition 2. -/
-theorem sharpness_finite_concrete :
-    ∃ (C : Machine ℕ SkipActEvent),
-      C.init.Nonempty ∧
-      unitStepAbstract.EventDeterministic ∧
-      TraceDivergenceRefines skipActMapping unitStepAbstract C ∧
-      FailureDivergenceRefines skipActMapping unitStepAbstract C ∧
-      ({ π ∈ C.traces | skipActMapping.concealRename π = [] }.Nonempty ∧
-        ¬ ∃ π ∈ { π ∈ C.traces | skipActMapping.concealRename π = [] },
-            ∃ s₀ ∈ C.init, ∃ s, C.MTr s₀ π s ∧ s ∈ C.stable skipActMapping.newEvents) ∧
-      ¬ (unitStepAbstract.traces ⊆ skipActMapping.concealRenameSet C.traces) := by
-  let C : Machine ℕ SkipActEvent :=
-    { Tr := fun n e m ↦ e = .tau ∧ m = n + 1
-      init := {0} }
-  have hno_stab : ∀ n : ℕ, n ∉ C.stable skipActMapping.newEvents := by
-    intro n hstab
-    rw [C.mem_stable_iff] at hstab
-    exact hstab .tau ((skipActMapping.mem_newEvents_iff _).mpr rfl) (n + 1) ⟨rfl, rfl⟩
-  have hmtr_add : ∀ n π m, C.MTr n π m →
-      m = n + π.length ∧ ∀ e ∈ π, e ∈ skipActMapping.newEvents := by
-    intro n π m hmtr
-    induction hmtr with
-    | refl => exact ⟨by simp, fun _ h ↦ absurd h List.not_mem_nil⟩
-    | stepL htr _ ih =>
-      refine ⟨by simp [ih.1, htr.2]; omega, ?_⟩
-      intro e he
-      rcases List.mem_cons.mp he with rfl | htl
-      · have htau : e = .tau := htr.1
-        rw [htau]
-        exact (skipActMapping.mem_newEvents_iff _).mpr rfl
-      · exact ih.2 e htl
-  have hdiv : C.divergence skipActMapping.newEvents = ∅ := by
-    ext n
-    simp only [Set.mem_empty_iff_false, iff_false]
-    intro hd
-    rw [C.mem_divergence_iff] at hd
-    obtain ⟨σ, hne, _, hmtr⟩ := hd
-    have hlen : 0 < σ.length := List.length_pos_of_ne_nil hne
-    have hadd := (hmtr_add n σ n hmtr).1
-    omega
-  have htr_ref : TraceRefines skipActMapping unitStepAbstract C := by
-    rw [traceRefines_iff]
-    intro π hπ
-    rw [C.mem_traces_iff] at hπ
-    obtain ⟨s₀, _, s, hmtr⟩ := hπ
-    rw [skipActMapping.concealRename_eq_nil_of_mem_newEvents (hmtr_add s₀ π s hmtr).2]
-    exact Machine.nil_mem_traces ⟨⟨0, by omega⟩, rfl⟩
-  have hfail_ref : FailureRefines skipActMapping unitStepAbstract C := by
-    rw [failureRefines_iff]
-    intro σ X hfail
-    rw [C.mem_failures_iff] at hfail
-    obtain ⟨_, _, s, _, hstab, _⟩ := hfail
-    exact absurd hstab (hno_stab s)
-  refine ⟨C, ⟨0, rfl⟩, unitStepAbstract_eventDeterministic,
-    (traceDivergenceRefines_iff _ _ _).mpr ⟨htr_ref, hdiv⟩,
-    (failureDivergenceRefines_iff _ _ _).mpr ⟨hfail_ref, hdiv⟩,
-    ⟨⟨[], (C.mem_traces_iff _).mpr ⟨0, rfl, 0, .refl⟩, skipActMapping.concealRename_nil⟩, ?_⟩,
-    ?_⟩
-  · rintro ⟨_, _, _, _, s, _, hstab⟩
-    exact hno_stab s hstab
-  · intro hsub
-    have hunit : [()] ∈ unitStepAbstract.traces :=
-      (unitStepAbstract.mem_traces_iff _).mpr
-        ⟨⟨0, by omega⟩, rfl, ⟨1, by omega⟩, LTS.MTr.single _ ⟨rfl, rfl⟩⟩
-    have hmem := (skipActMapping.mem_concealRenameSet_iff _ _).mp (hsub hunit)
-    obtain ⟨π, hπ, hτ⟩ := hmem
-    rw [C.mem_traces_iff] at hπ
-    obtain ⟨s₀, _, s, hmtr⟩ := hπ
-    rw [skipActMapping.concealRename_eq_nil_of_mem_newEvents (hmtr_add s₀ π s hmtr).2] at hτ
-    cases hτ
-
-/-- **Sharpness of `C.init.Nonempty`** in Proposition 2: a finite concrete machine with empty
-initial set satisfies `FailureDivergenceRefines` vacuously while failing `traces(A) ⊆ τ(traces(C))`.
--/
-theorem sharpness_concrete_init_nonempty :
-    ∃ (C : Machine Unit Unit),
-      unitStepAbstract.EventDeterministic ∧
-      FailureDivergenceRefines (EventMapping.id Unit) unitStepAbstract C ∧
-      ¬ (unitStepAbstract.traces ⊆ (EventMapping.id Unit).concealRenameSet C.traces) := by
-  let C : Machine Unit Unit := { Tr := fun _ _ _ ↦ False, init := ∅ }
-  refine ⟨C, unitStepAbstract_eventDeterministic, ?_, ?_⟩
-  · rw [failureDivergenceRefines_iff]
-    refine ⟨?_, by rw [EventMapping.newEvents_id, C.divergence_empty]⟩
-    rw [failureRefines_iff]
-    intro σ X hfail
-    rw [C.mem_failures_iff] at hfail
-    obtain ⟨_, hs₀, _⟩ := hfail
-    exact hs₀.elim
-  · intro hsub
-    have hnil : [] ∈ unitStepAbstract.traces := Machine.nil_mem_traces ⟨⟨0, by omega⟩, rfl⟩
-    have hmem := ((EventMapping.id Unit).mem_concealRenameSet_iff _ _).mp (hsub hnil)
-    obtain ⟨π, hπ, _⟩ := hmem
-    rw [C.mem_traces_iff] at hπ
-    obtain ⟨_, hs₀, _⟩ := hπ
-    exact hs₀.elim
-
-/-- **Sharpness of `Finite S_A`** for reverse infinite-trace inclusion under
-`TraceDivergenceRefines`: an infinite-state abstract machine with disjoint finite chains of every
-length `n : ℕ` admits every finite trace `()^n` (so `A ⊑_td C` for the 1-state `()`-loop `C`),
-yet `A` has no infinite trace. -/
-theorem sharpness_finite_abstract_infTraces :
-    ∃ (A : Machine (ℕ × ℕ) Unit) (C : Machine Unit Unit),
-      TraceDivergenceRefines (EventMapping.id Unit) A C ∧
-      ¬ ((EventMapping.id Unit).concealRenameInfSet C.infTraces ⊆ A.infTraces) := by
-  let A : Machine (ℕ × ℕ) Unit :=
-    { Tr := fun p _ q ↦ p.1 = q.1 ∧ p.2 = q.2 + 1
-      init := { p | p.2 = p.1 } }
-  let C : Machine Unit Unit :=
-    { Tr := fun _ _ _ ↦ True
-      init := {()} }
-  have hreach : ∀ n k, A.MTr (n, k) (List.replicate k ()) (n, 0) := by
-    intro n k
-    induction k with
-    | zero => exact .refl
-    | succ k ih =>
-      exact LTS.MTr.stepL (s2 := (n, k)) ⟨rfl, rfl⟩ ih
-  have hlist_rep : ∀ σ : List Unit, σ = List.replicate σ.length () := by
-    intro σ
-    induction σ with
-    | nil => rfl
-    | cons u us ih =>
-      cases u
-      simp only [List.length_cons, List.replicate_succ]
-      exact congrArg (List.cons ()) ih
-  refine ⟨A, C, ?_, ?_⟩
-  · rw [traceDivergenceRefines_iff]
-    refine ⟨?_, by rw [EventMapping.newEvents_id, C.divergence_empty]⟩
-    rw [traceRefines_iff]
-    intro π _
-    rw [EventMapping.concealRename_id, A.mem_traces_iff]
-    refine ⟨(π.length, π.length), rfl, (π.length, 0), ?_⟩
-    have hrep := hlist_rep π
-    have hmtr := hreach π.length π.length
-    rwa [← hrep] at hmtr
-  · intro hsub
-    have hc : ωSequence.const () ∈ C.infTraces :=
-      (C.mem_infTraces_iff _).mpr ⟨ωSequence.const (), rfl, fun _ ↦ trivial⟩
-    have hrel : (EventMapping.id Unit).ConcealRenameInf (ωSequence.const ()) (ωSequence.const ()) :=
-      ((EventMapping.id Unit).concealRenameInf_iff _ _).mpr
-        ⟨id, strictMono_id, fun _ ↦ EventMapping.eventMap_id _,
-          fun k hk ↦ absurd rfl (hk k)⟩
-    have hmem : ωSequence.const () ∈ A.infTraces :=
-      hsub (((EventMapping.id Unit).mem_concealRenameInfSet_iff _ _).mpr
-        ⟨ωSequence.const (), hc, hrel⟩)
-    rw [A.mem_infTraces_iff] at hmem
-    obtain ⟨ss, _, hexec⟩ := hmem
-    have hdec : ∀ k, (ss 0).2 = (ss k).2 + k := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        have htr := (hexec k).2
-        omega
-    have hbad := hdec ((ss 0).2 + 1)
-    omega
 
 end Papers.arxiv_2505_19069

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wataru Nozawa, "Mean-Field Analysis and Optimal
-   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038,
+   Control of a Dynamic Rating and Matchmaking System", arXiv:2512.22038v1,
    https://arxiv.org/abs/2512.22038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,17 +22,16 @@ import TauCeti.Probability.Exchangeability.FiniteDeFinetti
 /-!
 # Fournier–Guillin Rates, Weak Convergence, and Sznitman Chaoticity
 
-Completion of Proposition `\ref{prop:quant_poc}` (`\eqref{eq:fg_rate}`), weak convergence
-`μ_t^N ⇒ μ_t`, and Sznitman `μ_t`-chaoticity in Appendix `\ref{app:propagation_of_chaos}` of
-Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a Dynamic Rating and Matchmaking
-System* (`arXiv:2512.22038`, `main_1225.tex`), proved under
+Completion of Proposition A.5 (Eq. (38)), weak convergence `μ_t^N ⇒ μ_t`, and Sznitman
+`μ_t`-chaoticity in Appendix A.3 of Wataru Nozawa, *Mean-Field Analysis and Optimal Control of a
+Dynamic Rating and Matchmaking System* (`arXiv:2512.22038v1`, `main_1225.tex`), proved under
 standard Lean axioms.
 
 ## Main declarations (`Papers.arxiv_2512_22038.MeanFieldRating`)
 
 * **Fournier–Guillin rates for `alphaN`**:
   `alphaN_le_of_four_lt`, `alphaN_le_of_eq_four`, `alphaN_le_of_lt_four`, `tendsto_alphaN_zero`.
-* **End-to-end Proposition `\ref{prop:quant_poc}`**:
+* **End-to-end Proposition A.5**:
   `quant_propagation_of_chaos_fournier_guillin_rate`,
   `quant_propagation_of_chaos_fournier_guillin_rate_of_four_lt`,
   `quant_propagation_of_chaos_fournier_guillin_rate_of_lt_four`,
@@ -51,20 +50,17 @@ standard Lean axioms.
 ## Source correspondence
 
 * `main_1225.tex`:
-  * Appendix `\ref{app:propagation_of_chaos}`, Assumption `\ref{ass:poc_checklist}` and
-    Proposition `\ref{prop:quant_poc}` (`\eqref{eq:quant_poc_bound}`, `\eqref{eq:fg_rate}`,
-    lines 1183–1280): `alphaN_le_of_eq_four`, `alphaN_le_of_four_lt`, `alphaN_le_of_lt_four`,
-    `tendsto_alphaN_zero`, `quant_propagation_of_chaos_fournier_guillin_rate`,
-    `tendsto_quant_propagation_of_chaos`, `tendsto_empiricalMeasure_law_particleTraj`,
-    `isSznitmanChaotic_particleTraj`.
+  * Appendix A.3, Assumption A.3 and Proposition A.5 (Eqs. (37)–(38), lines 1183–1280):
+    `alphaN_le_of_eq_four`, `alphaN_le_of_four_lt`, `alphaN_le_of_lt_four`, `tendsto_alphaN_zero`,
+    `quant_propagation_of_chaos_fournier_guillin_rate`, `tendsto_quant_propagation_of_chaos`,
+    `tendsto_empiricalMeasure_law_particleTraj`, `isSznitmanChaotic_particleTraj`.
 
 ## Formalization Notes
 
-* In `main_1225.tex` (lines 1261–1265, Proposition
-  `\ref{prop:quant_poc}`, `\eqref{eq:fg_rate}`), the `O(N^{-1/2})` rate up to logarithmic factors
-  in dimension `2` requires `δ ≥ 2` (finite fourth moments `q = 2 + δ ≥ 4`). For `0 < δ < 2`, the
-  sharp Fournier–Guillin rate is `O(N^{-δ/(2+δ)})` (`alphaN_le_of_lt_four`), and
-  `not_fournierGuillin_sqrtN_log_of_moment_five_halves` constructs a law with finite
+* In `main_1225.tex` (lines 1261–1265, Proposition A.5, Eq. (38)), the `O(N^{-1/2})` rate up to
+  logarithmic factors in dimension `2` requires `δ ≥ 2` (finite fourth moments `q = 2 + δ ≥ 4`).
+  For `0 < δ < 2`, the sharp Fournier–Guillin rate is `O(N^{-δ/(2+δ)})` (`alphaN_le_of_lt_four`),
+  and `not_fournierGuillin_sqrtN_log_of_moment_five_halves` constructs a law with finite
   `(2 + 1/2)`-th moment for which `α_N(T) ≥ (1 / 24) N^{-1/3}`, refuting any
   `C (log(2 + N))^γ / √N` bound when `0 < δ < 2`. Qualitative convergence `α_N(T) → 0`, weak
   convergence `μ_t^N ⇒ μ_t`, and Sznitman `μ_t`-chaoticity hold for every `δ > 0`.
@@ -175,7 +171,7 @@ theorem alphaN_le_of_four_lt (μ : ℕ → Measure (EuclideanSpace ℝ (Fin 2)))
   exact hle.trans (div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_left hMt hC₀_pos.le) (Real.sqrt_nonneg _))
 
-/-- **Critical Fournier–Guillin rate (`δ = 2`, i.e., `q = 4`, `\eqref{eq:fg_rate}`):**
+/-- **Critical Fournier–Guillin rate (`δ = 2`, i.e., `q = 4`, Eq. (38)):**
 if `μ t` has finite fourth moment for all `t ≤ T`, then
 `α_N(T) ≤ C * log(2 + N) / √N` for all `N ≥ 1`. -/
 theorem alphaN_le_of_eq_four (μ : ℕ → Measure (EuclideanSpace ℝ (Fin 2)))
@@ -266,13 +262,13 @@ theorem tendsto_alphaN_zero (μ : ℕ → Measure (EuclideanSpace ℝ (Fin 2)))
       simpa only [Finset.sum_range_succ, add_zero] using (ih (Nat.le_of_succ_le hk)).add hterm
   exact hsum T le_rfl
 
-/-! ### 2. End-to-End Proposition `\ref{prop:quant_poc}` (`\eqref{eq:fg_rate}` and Asymptotics) -/
+/-! ### 2. End-to-End Proposition A.5 (Eq. (38) and Asymptotics) -/
 
-/-- **Proposition `prop:quant_poc` (`\eqref{eq:fg_rate}`, finite 4th moments):**
-under Assumption `\ref{ass:poc_checklist}` with finite fourth moments `μ_t ∈ P_4(ℝ²)` and the
-`L²`-Lipschitz condition `\eqref{eq:poc_lipschitz}`, there exist `N`-independent constants
+/-- **Proposition A.5 (Eq. (38), finite 4th moments):**
+under Assumption A.3 with finite fourth moments `μ_t ∈ P_4(ℝ²)` and the
+`L²`-Lipschitz condition (Eq. (34)), there exist `N`-independent constants
 `C_T ≥ 0` and `C_FG > 0` such that for every `N ≥ 1`, every interacting `N`-particle system
-`\eqref{eq:poc_update}` with finite initial `W₂²` error, and every `t ≤ T`,
+(Eq. (31)) with finite initial `W₂²` error, and every `t ≤ T`,
 `𝔼[W₂²(μ_t^N, μ_t)] ≤ C_T * (𝔼[W₂²(μ_0^N, μ_0)] + C_FG * log(2 + N) / √N)`. -/
 theorem quant_propagation_of_chaos_fournier_guillin_rate.{u, v} (T : ℕ) {C_Φ : ℝ} (hC_Φ : 0 ≤ C_Φ)
     {Ξ : Type v} [MeasurableSpace Ξ]
@@ -315,8 +311,8 @@ theorem quant_propagation_of_chaos_fournier_guillin_rate.{u, v} (T : ℕ) {C_Φ 
     hbound N (by omega) ν_ε Φ μ Z₀ ε hμ2 hΦ_emp hΦ_nl hμ_rec hLaw hZ0_int hlip t ht
   exact ⟨hint, hle.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl (hFG N hN)) hC_T)⟩
 
-/-- **Proposition `prop:quant_poc` (supercritical moments `δ > 2`, e.g., Gaussian laws):**
-under Assumption `\ref{ass:poc_checklist}` with `δ > 2`, the empirical error term has the sharp
+/-- **Proposition A.5 (supercritical moments `δ > 2`, e.g., Gaussian laws):**
+under Assumption A.3 with `δ > 2`, the empirical error term has the sharp
 `O(1 / √N)` rate without logarithmic factors. -/
 theorem quant_propagation_of_chaos_fournier_guillin_rate_of_four_lt.{u, v}
     (T : ℕ) {C_Φ δ : ℝ} (hC_Φ : 0 ≤ C_Φ) (hδ : 2 < δ)
@@ -360,8 +356,8 @@ theorem quant_propagation_of_chaos_fournier_guillin_rate_of_four_lt.{u, v}
     hbound N (by omega) ν_ε Φ μ Z₀ ε hμ2 hΦ_emp hΦ_nl hμ_rec hLaw hZ0_int hlip t ht
   exact ⟨hint, hle.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl (hFG N hN)) hC_T)⟩
 
-/-- **Proposition `prop:quant_poc` (subcritical heavy-tailed moments `0 < δ < 2`):**
-under Assumption `\ref{ass:poc_checklist}` with `0 < δ < 2`, the empirical error term has the sharp
+/-- **Proposition A.5 (subcritical heavy-tailed moments `0 < δ < 2`):**
+under Assumption A.3 with `0 < δ < 2`, the empirical error term has the sharp
 Fournier–Guillin rate `O(N ^ (-(δ / (2 + δ))))`. -/
 theorem quant_propagation_of_chaos_fournier_guillin_rate_of_lt_four.{u, v}
     (T : ℕ) {C_Φ δ : ℝ} (hC_Φ : 0 ≤ C_Φ) (hδ0 : 0 < δ) (hδ2 : δ < 2)
@@ -406,7 +402,7 @@ theorem quant_propagation_of_chaos_fournier_guillin_rate_of_lt_four.{u, v}
   exact ⟨hint, hle.trans (mul_le_mul_of_nonneg_left (add_le_add le_rfl (hFG N hN)) hC_T)⟩
 
 /-- **Asymptotic `W₂²` propagation of chaos for any `δ > 0`:**
-under Assumption `\ref{ass:poc_checklist}` with any `δ > 0`, if the initial empirical `W₂²`
+under Assumption A.3 with any `δ > 0`, if the initial empirical `W₂²`
 discrepancy vanishes as `N → ∞`, then `𝔼[W₂²(μ_t^{N+1}, μ_t)] → 0` for every `t ≤ T`. -/
 theorem tendsto_quant_propagation_of_chaos.{u, v} (T : ℕ) {C_Φ δ : ℝ} (hC_Φ : 0 ≤ C_Φ)
     (hδ : 0 < δ) {Ξ : Type v} [MeasurableSpace Ξ]
@@ -635,7 +631,7 @@ theorem tendsto_empiricalMeasure_law_of_tendsto_w2Dist_sq.{u}
     _ < ε := by linarith
 
 /-- **Weak convergence `μ_t^N ⇒ μ_t` for the interacting particle trajectory:**
-under Assumption `\ref{ass:poc_checklist}` (`δ > 0`) and initial `W₂²` convergence, for every
+under Assumption A.3 (`δ > 0`) and initial `W₂²` convergence, for every
 `t ≤ T` and every bounded continuous functional `F : ProbabilityMeasure ℝ² →ᵇ ℝ`,
 `𝔼[F(μ_t^{N+1})] → F(μ_t)`. -/
 theorem tendsto_empiricalMeasure_law_particleTraj.{u, v} (T : ℕ) {C_Φ δ : ℝ} (hC_Φ : 0 ≤ C_Φ)
@@ -970,9 +966,8 @@ theorem isSznitmanChaotic_of_tendsto_w2Dist_sq
   have hsum := hdiff_lim.add hF_lim
   simpa only [zero_add, sub_add_cancel] using hsum
 
-/-- **Sznitman `μ_t`-chaoticity for the interacting particle trajectory (Proposition
-`\ref{prop:quant_poc}`):**
-under Assumption `\ref{ass:poc_checklist}` (`δ > 0`), permutation-invariant initial laws, and
+/-- **Sznitman `μ_t`-chaoticity for the interacting particle trajectory (Proposition A.5):**
+under Assumption A.3 (`δ > 0`), permutation-invariant initial laws, and
 vanishing initial `W₂²` discrepancy, the `(N + 1)`-particle law at every time step `t ≤ T` is
 Sznitman `μ_t`-chaotic. -/
 theorem isSznitmanChaotic_particleTraj.{u, v} (T : ℕ) {C_Φ δ : ℝ} (hC_Φ : 0 ≤ C_Φ) (hδ : 0 < δ)
@@ -1048,9 +1043,9 @@ theorem isSznitmanChaotic_particleTraj.{u, v} (T : ℕ) {C_Φ δ : ℝ} (hC_Φ :
     (fun N ↦ (P N).map fun ω i ↦ particleTraj Φ (Z₀ N) (ε N) t i ω) hSym_t (μ t) (hμ2 t ht)
     hInt_t hW2_t
 
-/-! ### 5. Case-1 Source Counterexample for `\eqref{eq:fg_rate}` When `0 < δ < 2` -/
+/-! ### 5. Counterexample to Eq. (38) When `0 < δ < 2` -/
 
-/-- **Counterexample to `\eqref{eq:fg_rate}` under `0 < δ < 2`:**
+/-- **Counterexample to Eq. (38) under `0 < δ < 2`:**
 for every horizon `T`, there exists a sequence of probability laws `μ t` on `ℝ²` with finite
 `(2 + 1 / 2)`-th moment for all `t ≤ T` such that `α_N(T) ≥ (1 / 24) * N ^ (-(1 / 3))` for every
 `N ≥ 1`, refuting any `C * (log(2 + N))^γ / √N` rate bound in the subcritical regime `0 < δ < 2`. -/

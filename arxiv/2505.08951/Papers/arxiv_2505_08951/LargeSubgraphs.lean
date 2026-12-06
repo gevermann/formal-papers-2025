@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sara Asensio, Yuval Filmus, Ignacio
-   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951,
-   https://arxiv.org/abs/2505.08951, DOI: https://doi.org/10.1002/jgt.70034. Original paper
+   García-Marco, Kolja Knauer, "Sensitivity and Hamming graphs", arXiv:2505.08951v2,
+   https://arxiv.org/abs/2505.08951v2, DOI: https://doi.org/10.1002/jgt.70034. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Combinatorics.SimpleGraph.CayleyInducedSubgraph
 
 This module formalizes Section 3 (*The maximum degree of large subgraphs of the Hamming graph*) of
 Sara Asensio, Yuval Filmus, Ignacio García-Marco, and Kolja Knauer, *Sensitivity and Hamming
-graphs* (`arXiv:2505.08951`):
+graphs* (`arXiv:2505.08951v2`):
 
 1. **Lifted low-degree subgraphs**: `exists_liftSubgraph_card_and_maxDegree_le`, the $1 \le d < n$
    lifted degree-$1$ construction `exists_induce_uniformHammingGraph_of_lt` of size
@@ -62,9 +62,8 @@ Section 3 of `main2.tex`: `main2.tex:380-382`
 (lifted subgraphs for $d < n$ and $n \le d \le (m-1)n$), `main2.tex:383-387`,
 `main2.tex:391` (lifting remark), `main2.tex:434-459`, `main2.tex:465-467`
 (Potechin–Tsang observation), and `main2.tex:470-472` (Rodemich domination observation). See
-`Papers/arxiv_2505_08951/README.md` (`## Formalization Notes`) for the $\varepsilon \le
-\frac{m - 1}{m}$ range bound and $\lceil n / \lfloor \log_m(1/\varepsilon) \rfloor \rceil$
-rounding note on `\label{obs:ub}`.
+`README.md` (`## Formalization Notes`) for the $\varepsilon \le \frac{m - 1}{m}$ range bound and
+$\lceil n / \lfloor \log_m(1/\varepsilon) \rfloor \rceil$ rounding note on Observation 3.1.
 -/
 
 public section
@@ -158,7 +157,7 @@ theorem exists_induce_uniformHammingGraph_of_ge {m n d : ℕ} (hm : 3 ≤ m) (hn
 
 /-! ### 2. Repaired Upper Bound and Boundary/Rounding Counterexamples -/
 
-/-- **Repaired Large Induced Subgraphs Upper Bound** (`\label{obs:ub}`, `main2.tex:383-387`): for
+/-- **Repaired Large Induced Subgraphs Upper Bound** (Observation 3.1, `main2.tex:383-387`): for
 all `m ≥ 3`, `n ≥ 1`, and `0 < ε ≤ (m - 1) / m`, there exists `S ⊆ V(H(n, m))` of size at least
 `(1 / m + ε) * m ^ n` such that
 - when `ε < 1 / m`, `Δ(H(n, m)[S]) ≤ ⌈n / ⌊log_m(1 / ε)⌋⌉`, and
@@ -311,7 +310,7 @@ theorem obs_ub {m n : ℕ} {ε : ℝ} (hm : 3 ≤ m) (hn : 1 ≤ n) (hε_pos : 0
       _ = ((c : ℝ) + 1) * (m : ℝ) ^ (n - 1) := by ring
 
 /-- Exact-power subregime (`ε = m ^ (-k)` with `1 ≤ k` and `k ∣ n`) in which the literal
-unrounded formula `n / log_m(1 / ε)` of `\label{obs:ub}` holds without rounding loss. -/
+unrounded formula `n / log_m(1 / ε)` of Observation 3.1 holds without rounding loss. -/
 theorem obs_ub_exact_pow {m n k : ℕ} (hm : 3 ≤ m) (hn : 1 ≤ n) (hk : 1 ≤ k) (hk_dvd : k ∣ n) :
     let ε : ℝ := (m : ℝ) ^ (-(k : ℤ))
     ∃ S : Finset (Fin n → Fin m),
@@ -368,7 +367,7 @@ theorem obs_ub_exact_pow {m n k : ℕ} (hm : 3 ≤ m) (hn : 1 ≤ n) (hk : 1 ≤
     rw [hdiv_eq]
     exact_mod_cast hdeg
 
-/-- Counterexample (`(m, n, ε) = (3, 1, 1)`, outside `ε ≤ (m - 1) / m`) for `\label{obs:ub}`:
+/-- Counterexample (`(m, n, ε) = (3, 1, 1)`, outside `ε ≤ (m - 1) / m`) for Observation 3.1:
 no induced subgraph of $H(1, 3)$ has at least `(1 / 3 + 1) * 3^1 = 4` vertices. -/
 theorem not_exists_induce_uniformHammingGraph_density_three_one_one :
     ¬ ∃ S : Finset (Fin 1 → Fin 3), ((1 : ℝ) / 3 + 1) * (3 : ℝ) ^ 1 ≤ (S.card : ℝ) := by
@@ -381,7 +380,7 @@ theorem not_exists_induce_uniformHammingGraph_density_three_one_one :
   linarith
 
 /-- Counterexample (`(m, n, ε) = (3, 1, 1 / 4)`, inside `0 < ε < 1 / m`) for the unrounded
-statement of `\label{obs:ub}`: no induced subgraph `S` of $H(1, 3)$ satisfies
+statement of Observation 3.1: no induced subgraph `S` of $H(1, 3)$ satisfies
 `(1 / 3 + 1 / 4) * 3 ≤ |S|` and `Δ(H(1, 3)[S]) ≤ 1 / log_3(4)`. -/
 theorem not_exists_induce_uniformHammingGraph_printed_ub_three_one_quarter :
     ¬ ∃ S : Finset (Fin 1 → Fin 3),
@@ -532,7 +531,7 @@ private lemma card_le_four_of_maxDegree_induce_two_three_le_one (S : Finset (Fin
       _ ≤ 4 := by decide
 
 /-- Counterexample (`(m, n, ε) = (3, 2, 1 / 6)`, inside `0 < ε < 1 / m` and `n ≥ 2`) for the
-unrounded statement of `\label{obs:ub}`: no induced subgraph `S` of $H(2, 3)$ satisfies
+unrounded statement of Observation 3.1: no induced subgraph `S` of $H(2, 3)$ satisfies
 `(1 / 3 + 1 / 6) * 3^2 ≤ |S|` and `Δ(H(2, 3)[S]) ≤ 2 / log_3(6)`. -/
 theorem not_exists_induce_uniformHammingGraph_printed_ub_three_two_sixth :
     ¬ ∃ S : Finset (Fin 2 → Fin 3),
@@ -722,7 +721,7 @@ private lemma sum_degree_induce_uniformHammingGraph_eq {n m : ℕ} (hm : 1 ≤ m
       rw [← Finset.sum_filter, Finset.sum_const, smul_eq_mul]
       rfl
 
-/-- **Supersaturation Lower Bound** (`\label{prop:lb}`, `main2.tex:434-459`): for all `m ≥ 2`,
+/-- **Supersaturation Lower Bound** (Proposition 3.2, `main2.tex:434-459`): for all `m ≥ 2`,
 `n ≥ 1`, and `ε > 0`, every induced subgraph `S` of $H(n, m)$ on strictly more than
 `(1 / m + ε) * m ^ n` vertices has maximum degree at least `2 * ε * n / ((m - 1) * (1 / m + ε))`. -/
 theorem prop_lb {m n : ℕ} {ε : ℝ} (hm : 2 ≤ m) (hn : 1 ≤ n) (hε : 0 < ε)

@@ -46,37 +46,49 @@ LMO model.
   `Papers.«arxiv-2510.19933».matrixNuclearNorm_le_sqrt_min_mul_frobenius`: trace duality between
   `matrixOpNorm` and `Matrix.nuclearNorm`, and Frobenius norm compatibility with
   $\rho = \sqrt{\min(m, n)}$.
-* `Papers.«arxiv-2510.19933».isExactLMO_matrixOpNorm_of_svd`,
+* `Papers.«arxiv-2510.19933».isExactLMO_matrixOpNorm_of_compactSVD`,
+  `Papers.«arxiv-2510.19933».exists_isExactLMO_matrixOpNorm_rect`,
+  `Papers.«arxiv-2510.19933».isExactLMO_matrixOpNorm_of_svd`,
   `Papers.«arxiv-2510.19933».isExactLMO_matrixOpNorm_svd`,
   `Papers.«arxiv-2510.19933».exists_isExactLMO_matrixOpNorm`,
   `Papers.«arxiv-2510.19933».isExactLMO_matrixOpNorm_polar`: exact spectral steepest descent
-  directions via singular value decomposition and orthogonal polar factor.
+  directions for general rectangular matrices via compact SVD and for square matrices via full SVD
+  and orthogonal polar factor.
 * `Papers.«arxiv-2510.19933».newtonSchulzStep`, `Papers.«arxiv-2510.19933».newtonSchulzIter`,
+  `Papers.«arxiv-2510.19933».newtonSchulzStepRect`,
+  `Papers.«arxiv-2510.19933».newtonSchulzIterRect`,
   `Papers.«arxiv-2510.19933».newtonSchulzStep_unitary_mul_diagonal_mul_unitary`,
   `Papers.«arxiv-2510.19933».newtonSchulzIter_unitary_mul_diagonal_mul_unitary`,
+  `Papers.«arxiv-2510.19933».newtonSchulzStepRect_isometric_mul_diagonal_mul_transpose`,
+  `Papers.«arxiv-2510.19933».newtonSchulzIterRect_isometric_mul_diagonal_mul_transpose`,
   `Papers.«arxiv-2510.19933».one_sub_newtonSchulzScalar_sq`,
   `Papers.«arxiv-2510.19933».isInexactLMO_matrixOpNorm_newtonSchulzIter`,
+  `Papers.«arxiv-2510.19933».isInexactLMO_matrixOpNorm_newtonSchulzIter_rect`,
   `Papers.«arxiv-2510.19933».newtonSchulz_error_lt_one`,
   `Papers.«arxiv-2510.19933».tendsto_newtonSchulz_error_atTop`,
-  `Papers.«arxiv-2510.19933».inexactLMO_newtonSchulz_fin_two_witness`: cubic Newton–Schulz
-  iteration, two-sided unitary equivariance, exact scalar residual identity, quantitative
-  `(1 - ℓ ^ 2) ^ (2 ^ t)` inexact LMO error bound, and anisotropic `2 × 2` witness.
+  `Papers.«arxiv-2510.19933».inexactLMO_newtonSchulz_fin_two_witness`,
+  `Papers.«arxiv-2510.19933».inexactLMO_newtonSchulz_rect_witness`: cubic Newton–Schulz
+  iteration, two-sided unitary/isometric equivariance, exact scalar residual identity, quantitative
+  `(1 - ℓ ^ 2) ^ (2 ^ t)` inexact LMO error bounds on square and rectangular matrices, and concrete
+  `2 × 2` and `2 × 3` witnesses.
 
 ## Source correspondence
 
 Read against `arxiv_submission.tex` (`arXiv:2510.19933v1`):
-* `\eqref{eq:steepest_descent}` and surrounding spectral-norm / nuclear-norm LMO discussion
+* Eq. (1) and surrounding spectral-norm / nuclear-norm LMO discussion
   (Section 2, lines 126–138; Section 3.2 norm compatibility, line 245):
   `matrixOpNorm`, `isDualNormPair_matrixOpNorm_nuclear`,
-  `matrixNuclearNorm_le_sqrt_min_mul_frobenius`, `isExactLMO_matrixOpNorm_of_svd`,
+  `matrixNuclearNorm_le_sqrt_min_mul_frobenius`, `isExactLMO_matrixOpNorm_of_compactSVD`,
+  `exists_isExactLMO_matrixOpNorm_rect`, `isExactLMO_matrixOpNorm_of_svd`,
   `isExactLMO_matrixOpNorm_svd`, `exists_isExactLMO_matrixOpNorm`,
   `isExactLMO_matrixOpNorm_polar`.
-* Assumption `\ref{assump:inexact_lmo_main}` motivation (Section 2, lines 148–158) and
-  Appendix `\ref{app:error_model}` ("Justification of the Inexact LMO Error Model",
-  lines 422–435): `newtonSchulzStep`, `newtonSchulzIter`,
-  `newtonSchulzIter_unitary_mul_diagonal_mul_unitary`, `one_sub_newtonSchulzScalar_sq`,
-  `isInexactLMO_matrixOpNorm_newtonSchulzIter`, `newtonSchulz_error_lt_one`,
-  `tendsto_newtonSchulz_error_atTop`.
+* Assumption 1 motivation (Section 2, lines 148–158) and
+  Appendix A ("Justification of the Inexact LMO Error Model",
+  lines 422–435): `newtonSchulzStep`, `newtonSchulzIter`, `newtonSchulzStepRect`,
+  `newtonSchulzIterRect`, `newtonSchulzIter_unitary_mul_diagonal_mul_unitary`,
+  `newtonSchulzIterRect_isometric_mul_diagonal_mul_transpose`, `one_sub_newtonSchulzScalar_sq`,
+  `isInexactLMO_matrixOpNorm_newtonSchulzIter`, `isInexactLMO_matrixOpNorm_newtonSchulzIter_rect`,
+  `newtonSchulz_error_lt_one`, `tendsto_newtonSchulz_error_atTop`.
 -/
 
 public section
@@ -323,6 +335,42 @@ end TraceDuality
 /-! ### Exact spectral steepest descent via SVD and polar decomposition -/
 
 section ExactSpectralLMO
+
+/-- **Steepest descent direction via compact SVD (general rectangular matrices)**: if
+`G = U * diagonal σ * Vᵀ` for column-orthonormal matrices `U : Matrix m r ℝ` (`Uᵀ * U = 1`) and
+`V : Matrix n r ℝ` (`Vᵀ * V = 1`) with nonnegative singular values `0 ≤ σ i`, then `-(U * Vᵀ)` is
+an exact LMO solution for `G` under `matrixOpNorm`, achieving Frobenius inner product
+`-Matrix.nuclearNorm G`. -/
+theorem isExactLMO_matrixOpNorm_of_compactSVD {m n r : Type*}
+    [Fintype m] [Fintype n] [Fintype r] [DecidableEq n] [DecidableEq r]
+    (G : Matrix m n ℝ) (U : Matrix m r ℝ) (V : Matrix n r ℝ) (σ : r → ℝ)
+    (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (hσ : ∀ i, 0 ≤ σ i)
+    (hSVD : G = U * Matrix.diagonal σ * Vᵀ) :
+    IsExactLMO matrixOpNorm G (-(U * Vᵀ)) ∧ ⟪G, -(U * Vᵀ)⟫_ℝ = -Matrix.nuclearNorm G := by
+  have hD_norm : matrixOpNorm (-(U * Vᵀ)) ≤ 1 := by
+    open scoped Matrix.Norms.L2Operator in
+    have hnorm : matrixOpNorm (U * Vᵀ) = ‖U * Vᵀ‖ := by
+      rw [matrixOpNorm_def, TauCeti.UnitarilyInvariantSeminorm.opNorm_apply,
+        Matrix.l2_opNorm_def, LinearEquiv.trans_apply]
+    rw [matrixOpNorm_neg, hnorm]
+    exact Matrix.l2_opNorm_mul_transpose_le_one_of_transpose_mul_self hU hV
+  have hD_inner : ⟪G, -(U * Vᵀ)⟫_ℝ = -Matrix.nuclearNorm G := by
+    rw [inner_neg_right, Matrix.frobenius_inner_eq_trace_conjTranspose_mul,
+      Matrix.conjTranspose_eq_transpose_of_trivial, ← Matrix.trace_transpose,
+      Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.trace_transpose_mul_of_svd hU hV hσ hSVD]
+  exact ⟨(isExactLMO_iff_inner_eq isDualNormPair_matrixOpNorm_nuclear).2 ⟨hD_norm, hD_inner⟩,
+    hD_inner⟩
+
+/-- Every finite real matrix (square or rectangular) admits an exact LMO solution under
+`matrixOpNorm`. -/
+theorem exists_isExactLMO_matrixOpNorm_rect {m n : Type*}
+    [Fintype m] [Fintype n] (G : Matrix m n ℝ) :
+    ∃ D : Matrix m n ℝ, IsExactLMO matrixOpNorm G D := by
+  classical
+  obtain ⟨U, V, σ, hU, hV, hσ, hSVD⟩ := Matrix.exists_compactSVD_pos G
+  exact ⟨-(U * Vᵀ),
+    (isExactLMO_matrixOpNorm_of_compactSVD G U V σ hU hV (fun i ↦ (hσ i).le) hSVD).1⟩
 
 /-- **Steepest descent direction via general SVD**: if `G = U * diagonal σ * V` for orthogonal
 matrices `U, V : Matrix.unitaryGroup (Fin n) ℝ` and nonnegative singular values `0 ≤ σ i`, then
@@ -688,6 +736,240 @@ theorem inexactLMO_newtonSchulz_fin_two_witness :
     (by simp [G]) (ℓ := 1 / 2) ⟨by norm_num, by norm_num⟩
     (Fin.forall_fin_two.2 ⟨by simp; norm_num, by simp; norm_num⟩)
   simpa only [show ((1 : ℝ) - (1 / 2) ^ 2) ^ (2 ^ 1) = 9 / 16 by norm_num] using h
+
+/-- One step of the cubic Newton–Schulz polar-factor iteration
+`X ↦ (3 / 2) • X - (1 / 2) • (X * Xᴴ * X)` on general rectangular `m × n` real matrices. -/
+def newtonSchulzStepRect {m n : Type*} [Fintype m] [Fintype n] (X : Matrix m n ℝ) :
+    Matrix m n ℝ :=
+  (3 / 2 : ℝ) • X - (1 / 2 : ℝ) • (X * Xᴴ * X)
+
+/-- Unapplied defining formula of `newtonSchulzStepRect`. -/
+theorem newtonSchulzStepRect_def {m n : Type*} [Fintype m] [Fintype n] :
+    newtonSchulzStepRect (m := m) (n := n) =
+      fun X ↦ (3 / 2 : ℝ) • X - (1 / 2 : ℝ) • (X * Xᴴ * X) := by
+  exact Eq.refl _
+
+/-- Pointwise evaluation formula of `newtonSchulzStepRect`. -/
+@[simp, grind =]
+theorem newtonSchulzStepRect_apply {m n : Type*} [Fintype m] [Fintype n] (X : Matrix m n ℝ) :
+    newtonSchulzStepRect X = (3 / 2 : ℝ) • X - (1 / 2 : ℝ) • (X * Xᴴ * X) := by
+  exact Eq.refl _
+
+/-- `t`-step iterate `newtonSchulzStepRect^[t] X` on general rectangular `m × n` real matrices. -/
+def newtonSchulzIterRect {m n : Type*} [Fintype m] [Fintype n] (t : ℕ) (X : Matrix m n ℝ) :
+    Matrix m n ℝ :=
+  newtonSchulzStepRect^[t] X
+
+/-- Defining formula of `newtonSchulzIterRect` in terms of `Function.iterate`. -/
+theorem newtonSchulzIterRect_def {m n : Type*} [Fintype m] [Fintype n]
+    (t : ℕ) (X : Matrix m n ℝ) :
+    newtonSchulzIterRect t X = newtonSchulzStepRect^[t] X := by
+  exact Eq.refl _
+
+/-- Zero-step rectangular Newton–Schulz iterate is the identity. -/
+@[simp, grind =]
+theorem newtonSchulzIterRect_zero {m n : Type*} [Fintype m] [Fintype n] (X : Matrix m n ℝ) :
+    newtonSchulzIterRect 0 X = X := by
+  exact Eq.refl _
+
+/-- Successor-step recursion
+`newtonSchulzIterRect (t + 1) X = newtonSchulzStepRect (newtonSchulzIterRect t X)`. -/
+@[simp, grind =]
+theorem newtonSchulzIterRect_succ {m n : Type*} [Fintype m] [Fintype n]
+    (t : ℕ) (X : Matrix m n ℝ) :
+    newtonSchulzIterRect (t + 1) X = newtonSchulzStepRect (newtonSchulzIterRect t X) :=
+  Function.iterate_succ_apply' newtonSchulzStepRect t X
+
+/-- Single-step isometric SVD equivariance of `newtonSchulzStepRect` on rectangular factorizations
+`U * diagonal σ * Vᵀ` with `Uᵀ * U = 1` and `Vᵀ * V = 1`. -/
+theorem newtonSchulzStepRect_isometric_mul_diagonal_mul_transpose
+    {m n r : Type*} [Fintype m] [Fintype n] [Fintype r] [DecidableEq r]
+    (U : Matrix m r ℝ) (V : Matrix n r ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (σ : r → ℝ) :
+    newtonSchulzStepRect (U * Matrix.diagonal σ * Vᵀ) =
+      U * Matrix.diagonal (fun i ↦ (3 / 2 : ℝ) * σ i - (1 / 2 : ℝ) * σ i ^ 3) * Vᵀ := by
+  let D : Matrix r r ℝ := Matrix.diagonal σ
+  have hD_cube : D * D * D = Matrix.diagonal (fun i ↦ σ i ^ 3) := by
+    ext i j
+    by_cases hij : i = j
+    · simp [D, hij, pow_three, mul_assoc]
+    · simp [D, hij]
+  have hconj : (U * D * Vᵀ)ᴴ = V * D * Uᵀ := by
+    rw [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.transpose_mul, Matrix.transpose_mul,
+      Matrix.transpose_transpose]
+    simp only [D, Matrix.diagonal_transpose, Matrix.mul_assoc]
+  have hcube : (U * D * Vᵀ) * (U * D * Vᵀ)ᴴ * (U * D * Vᵀ) =
+      U * Matrix.diagonal (fun i ↦ σ i ^ 3) * Vᵀ := by
+    calc (U * D * Vᵀ) * (U * D * Vᵀ)ᴴ * (U * D * Vᵀ)
+        = U * D * (Vᵀ * V) * D * (Uᵀ * U) * D * Vᵀ := by
+          rw [hconj]
+          simp only [Matrix.mul_assoc]
+      _ = U * (D * D * D) * Vᵀ := by
+          rw [hV, hU]
+          simp only [Matrix.mul_one, Matrix.mul_assoc]
+      _ = U * Matrix.diagonal (fun i ↦ σ i ^ 3) * Vᵀ := by rw [hD_cube]
+  rw [newtonSchulzStepRect_apply]
+  change (3 / 2 : ℝ) • (U * D * Vᵀ) -
+      (1 / 2 : ℝ) • ((U * D * Vᵀ) * (U * D * Vᵀ)ᴴ * (U * D * Vᵀ)) =
+    U * Matrix.diagonal (fun i ↦ (3 / 2 : ℝ) * σ i - (1 / 2 : ℝ) * σ i ^ 3) * Vᵀ
+  rw [hcube]
+  have hlin : (3 / 2 : ℝ) • (U * D * Vᵀ) -
+      (1 / 2 : ℝ) • (U * Matrix.diagonal (fun i ↦ σ i ^ 3) * Vᵀ) =
+      U * ((3 / 2 : ℝ) • D - (1 / 2 : ℝ) • Matrix.diagonal (fun i ↦ σ i ^ 3)) * Vᵀ := by
+    simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.sub_mul, Matrix.mul_sub]
+  rw [hlin]
+  congr 2
+  ext i j
+  by_cases hij : i = j <;> simp [D, hij]
+
+/-- Iterated isometric SVD equivariance of `newtonSchulzIterRect`: `t` steps act independently on
+each singular value via `(fun s ↦ (3 / 2) * s - (1 / 2) * s ^ 3)^[t]`. -/
+theorem newtonSchulzIterRect_isometric_mul_diagonal_mul_transpose
+    {m n r : Type*} [Fintype m] [Fintype n] [Fintype r] [DecidableEq r] (t : ℕ)
+    (U : Matrix m r ℝ) (V : Matrix n r ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (σ : r → ℝ) :
+    newtonSchulzIterRect t (U * Matrix.diagonal σ * Vᵀ) =
+      U * Matrix.diagonal
+        (fun i ↦ (fun s : ℝ ↦ (3 / 2 : ℝ) * s - (1 / 2 : ℝ) * s ^ 3)^[t] (σ i)) * Vᵀ := by
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    rw [newtonSchulzIterRect_succ, ih,
+      newtonSchulzStepRect_isometric_mul_diagonal_mul_transpose U V hU hV]
+    congr 3
+    ext i
+    exact (Function.iterate_succ_apply'
+      (fun s : ℝ ↦ (3 / 2 : ℝ) * s - (1 / 2 : ℝ) * s ^ 3) t (σ i)).symm
+
+private lemma matrixOpNorm_isometric_mul_diagonal_mul_transpose_le
+    {m n r : Type*} [Fintype m] [Fintype n] [Fintype r] [DecidableEq r]
+    (U : Matrix m r ℝ) (V : Matrix n r ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
+    (d : r → ℝ) {c : ℝ} (hc : 0 ≤ c) (hd : ∀ i, |d i| ≤ c) :
+    matrixOpNorm (U * Matrix.diagonal d * Vᵀ) ≤ c := by
+  classical
+  rw [matrixOpNorm_def, TauCeti.UnitarilyInvariantSeminorm.opNorm_apply]
+  refine ContinuousLinearMap.opNorm_le_bound _ hc fun x ↦ ?_
+  let y : EuclideanSpace ℝ r := Matrix.toEuclideanLin Vᵀ x
+  have hy_norm : ‖y‖ ≤ ‖x‖ := by
+    have hsq : ‖y‖ ^ 2 = ⟪x, Matrix.toEuclideanLin V y⟫_ℝ := by
+      rw [PiLp.norm_sq_eq_of_L2, PiLp.inner_apply]
+      have hdot : (∑ i : r, ‖y i‖ ^ 2) = y.ofLp ⬝ᵥ y.ofLp := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Real.norm_eq_abs, sq_abs, sq]
+      have hy_vec : y.ofLp = Vᵀ *ᵥ x.ofLp := rfl
+      have hV_vec : (Matrix.toEuclideanLin V y).ofLp = V *ᵥ y.ofLp := rfl
+      rw [hdot]
+      nth_rw 2 [hy_vec]
+      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, ← hV_vec]
+      simp [dotProduct, mul_comm]
+    have hV_iso : ‖Matrix.toEuclideanLin V y‖ = ‖y‖ := by
+      rw [PiLp.norm_eq_of_L2, PiLp.norm_eq_of_L2]
+      congr 1
+      have hdot : (∑ i : n, ‖(Matrix.toEuclideanLin V y) i‖ ^ 2) =
+          (V *ᵥ y.ofLp) ⬝ᵥ (V *ᵥ y.ofLp) := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Real.norm_eq_abs, sq_abs, sq]; rfl
+      have hdot2 : (∑ i : r, ‖y i‖ ^ 2) = y.ofLp ⬝ᵥ y.ofLp := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
+        rw [Real.norm_eq_abs, sq_abs, sq]
+      rw [hdot, hdot2, Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose,
+        Matrix.vecMul_vecMul, hV, Matrix.vecMul_one]
+    have hcs : ‖y‖ ^ 2 ≤ ‖x‖ * ‖y‖ := by
+      rw [hsq, ← hV_iso]
+      exact real_inner_le_norm x (Matrix.toEuclideanLin V y)
+    by_cases hy0 : ‖y‖ = 0
+    · rw [hy0]; exact norm_nonneg x
+    · exact le_of_mul_le_mul_right (by simpa [sq] using hcs)
+        (lt_of_le_of_ne (norm_nonneg y) (Ne.symm hy0))
+  have hU_iso : ‖Matrix.toEuclideanLin U (Matrix.toEuclideanLin (Matrix.diagonal d) y)‖ =
+      ‖Matrix.toEuclideanLin (Matrix.diagonal d) y‖ := by
+    let z : EuclideanSpace ℝ r := Matrix.toEuclideanLin (Matrix.diagonal d) y
+    rw [PiLp.norm_eq_of_L2, PiLp.norm_eq_of_L2]
+    congr 1
+    have hdot : (∑ i : m, ‖(Matrix.toEuclideanLin U z) i‖ ^ 2) =
+        (U *ᵥ z.ofLp) ⬝ᵥ (U *ᵥ z.ofLp) := by
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Real.norm_eq_abs, sq_abs, sq]; rfl
+    have hdot2 : (∑ i : r, ‖z i‖ ^ 2) = z.ofLp ⬝ᵥ z.ofLp := by
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Real.norm_eq_abs, sq_abs, sq]
+    rw [hdot, hdot2, Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose,
+      Matrix.vecMul_vecMul, hU, Matrix.vecMul_one]
+  have hdiag : ‖Matrix.toEuclideanLin (Matrix.diagonal d) y‖ ≤ c * ‖y‖ := by
+    have hop := matrixOpNorm_diagonal_le d hc hd
+    rw [matrixOpNorm_def, TauCeti.UnitarilyInvariantSeminorm.opNorm_apply] at hop
+    let f := LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (Matrix.diagonal d))
+    exact (f.le_opNorm y).trans (mul_le_mul_of_nonneg_right hop (norm_nonneg y))
+  have hcomp : Matrix.toEuclideanLin (U * Matrix.diagonal d * Vᵀ) x =
+      Matrix.toEuclideanLin U (Matrix.toEuclideanLin (Matrix.diagonal d) y) := by
+    simp only [y, Matrix.toEuclideanLin, Matrix.toLpLin_mul (q := 2) (r := 2),
+      LinearMap.comp_apply]
+  change ‖Matrix.toEuclideanLin (U * Matrix.diagonal d * Vᵀ) x‖ ≤ c * ‖x‖
+  rw [hcomp, hU_iso]
+  exact hdiag.trans (mul_le_mul_of_nonneg_left hy_norm hc)
+
+/-- **Quantitative inexact LMO guarantee for cubic Newton–Schulz on rectangular matrices**: for any
+matrix `G = U * diagonal σ * Vᵀ` with column-orthonormal `U : Matrix m r ℝ` (`Uᵀ * U = 1`),
+`V : Matrix n r ℝ` (`Vᵀ * V = 1`), and singular values in `Set.Icc ℓ 1` (`ℓ ∈ Set.Icc 0 1`), the
+negated `t`-step Newton–Schulz iterate `-newtonSchulzIterRect t G` is a
+`(1 - ℓ ^ 2) ^ (2 ^ t)`-inexact LMO solution for `G` under `matrixOpNorm`. -/
+theorem isInexactLMO_matrixOpNorm_newtonSchulzIter_rect
+    {m n r : Type*} [Fintype m] [Fintype n] [Fintype r] [DecidableEq r]
+    (t : ℕ) (G : Matrix m n ℝ) (U : Matrix m r ℝ) (V : Matrix n r ℝ) (σ : r → ℝ)
+    (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (hSVD : G = U * Matrix.diagonal σ * Vᵀ)
+    {ℓ : ℝ} (hℓ : ℓ ∈ Set.Icc (0 : ℝ) 1) (hσ : ∀ i, σ i ∈ Set.Icc ℓ 1) :
+    IsInexactLMO matrixOpNorm G (-newtonSchulzIterRect t G) ((1 - ℓ ^ 2) ^ (2 ^ t)) := by
+  classical
+  let g : ℝ → ℝ := fun s ↦ (3 / 2 : ℝ) * s - (1 / 2 : ℝ) * s ^ 3
+  have hℓ_sq : ℓ ^ 2 ≤ 1 := by nlinarith [hℓ.1, hℓ.2]
+  have hδ_nn : 0 ≤ (1 - ℓ ^ 2) ^ (2 ^ t) := pow_nonneg (sub_nonneg.2 hℓ_sq) _
+  have hσ_nn : ∀ i, 0 ≤ σ i := fun i ↦ hℓ.1.trans (hσ i).1
+  have hexact : IsExactLMO matrixOpNorm G (-(U * Vᵀ)) :=
+    (isExactLMO_matrixOpNorm_of_compactSVD G U V σ hU hV hσ_nn hSVD).1
+  rw [isInexactLMO_iff]
+  refine ⟨hδ_nn, -(U * Vᵀ), hexact, ?_⟩
+  have hdiff : -newtonSchulzIterRect t G - (-(U * Vᵀ)) =
+      U * Matrix.diagonal (fun i ↦ 1 - g^[t] (σ i)) * Vᵀ := by
+    rw [hSVD, newtonSchulzIterRect_isometric_mul_diagonal_mul_transpose t U V hU hV]
+    have hUV : -(U * Vᵀ) = -(U * Matrix.diagonal (fun _ : r ↦ (1 : ℝ)) * Vᵀ) := by
+      simp [Matrix.diagonal_one]
+    rw [hUV, sub_neg_eq_add, neg_add_eq_sub, ← Matrix.sub_mul, ← Matrix.mul_sub]
+    congr 2
+    ext i j
+    by_cases hij : i = j <;> simp [g, hij]
+  rw [hdiff]
+  refine matrixOpNorm_isometric_mul_diagonal_mul_transpose_le U V hU hV _ hδ_nn fun i ↦ ?_
+  have hσi_Icc : σ i ∈ Set.Icc (0 : ℝ) 1 := ⟨hσ_nn i, (hσ i).2⟩
+  obtain ⟨hy_Icc, hy_sq⟩ := newtonSchulzScalar_iterate_mem_Icc_and_sq_res_le t hσi_Icc
+  have h1y_nn : 0 ≤ 1 - g^[t] (σ i) := sub_nonneg.2 hy_Icc.2
+  have h1y_le_sq : 1 - g^[t] (σ i) ≤ 1 - (g^[t] (σ i)) ^ 2 := by
+    have hmul : 0 ≤ g^[t] (σ i) * (1 - g^[t] (σ i)) := mul_nonneg hy_Icc.1 h1y_nn
+    nlinarith
+  have hσ_res_le : 1 - σ i ^ 2 ≤ 1 - ℓ ^ 2 := by
+    have hsq_le : ℓ ^ 2 ≤ σ i ^ 2 := sq_le_sq' (by linarith [hℓ.1, hσ_nn i]) (hσ i).1
+    linarith
+  have hσ_res_nn : 0 ≤ 1 - σ i ^ 2 := by
+    nlinarith [hσi_Icc.1, hσi_Icc.2]
+  rw [abs_of_nonneg h1y_nn]
+  exact (h1y_le_sq.trans hy_sq).trans (pow_le_pow_left₀ hσ_res_nn hσ_res_le (2 ^ t))
+
+/-- Non-square `2 × 3` matrix witness instantiating
+`isInexactLMO_matrixOpNorm_newtonSchulzIter_rect` at `t = 1` with distinct singular values
+`1 / 2` and `1` and strict error bound `9 / 16 < 1`. -/
+theorem inexactLMO_newtonSchulz_rect_witness :
+    let V : Matrix (Fin 3) (Fin 2) ℝ := Matrix.of fun i j ↦ if i.1 = j.1 then 1 else 0
+    let G : Matrix (Fin 2) (Fin 3) ℝ :=
+      (1 : Matrix (Fin 2) (Fin 2) ℝ) * Matrix.diagonal ![1 / 2, 1] * Vᵀ
+    G 0 0 ≠ G 1 1 ∧ IsInexactLMO matrixOpNorm G (-newtonSchulzIterRect 1 G) (9 / 16) := by
+  intro V G
+  have hU : (1 : Matrix (Fin 2) (Fin 2) ℝ)ᵀ * 1 = 1 := by simp
+  have hV : Vᵀ * V = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [V, Matrix.mul_apply, Fin.sum_univ_three]
+  refine ⟨?_, ?_⟩
+  · simp [G, V, Matrix.mul_apply, Fin.sum_univ_two]
+  · have h := isInexactLMO_matrixOpNorm_newtonSchulzIter_rect 1 G
+      (1 : Matrix (Fin 2) (Fin 2) ℝ) V ![1 / 2, 1] hU hV rfl (ℓ := 1 / 2)
+      ⟨by norm_num, by norm_num⟩ (Fin.forall_fin_two.2 ⟨by simp; norm_num, by simp; norm_num⟩)
+    simpa only [show ((1 : ℝ) - (1 / 2) ^ 2) ^ (2 ^ 1) = 9 / 16 by norm_num] using h
 
 end NewtonSchulz
 

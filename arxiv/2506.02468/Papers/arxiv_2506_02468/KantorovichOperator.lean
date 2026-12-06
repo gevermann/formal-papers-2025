@@ -51,7 +51,7 @@ Corresponds to `main.tex` (Section 1.1 and Section 2).
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal
@@ -64,19 +64,21 @@ private abbrev multiBox (d m : ℕ) : Finset (Fin d → ℕ) :=
 section BoxesAndIntegrals
 
 /-- Sampling interval `I_k^w = [k / w, (k + 1) / w]` in `ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 def boxInterval (w : ℝ) (k : ℤ) : Set ℝ := Set.Icc ((k : ℝ) / w) (((k : ℝ) + 1) / w)
 
 /-- Sampling cube `I_m^w = ∏_{i} [m_i / w, (m_i + 1) / w]` in `EuclideanSpace ℝ (Fin d)`. -/
+@[expose, nolint defsWithUnderscore]
 def boxCube {d : ℕ} (w : ℝ) (m : Fin d → ℤ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {v | ∀ i : Fin d, v i ∈ boxInterval w (m i)}
 
 /-- Definitional unfolding of `boxInterval`. -/
 theorem boxInterval_def (w : ℝ) (k : ℤ) :
-    boxInterval w k = Set.Icc ((k : ℝ) / w) (((k : ℝ) + 1) / w) := rfl
+    boxInterval w k = Set.Icc ((k : ℝ) / w) (((k : ℝ) + 1) / w) := by rfl
 
 /-- Definitional unfolding of `boxCube`. -/
 theorem boxCube_def {d : ℕ} (w : ℝ) (m : Fin d → ℤ) :
-    boxCube w m = {v | ∀ i : Fin d, v i ∈ boxInterval w (m i)} := rfl
+    boxCube w m = {v | ∀ i : Fin d, v i ∈ boxInterval w (m i)} := by rfl
 
 /-- Every sampling interval `boxInterval w k` is measurable. -/
 theorem measurableSet_boxInterval (w : ℝ) (k : ℤ) : MeasurableSet (boxInterval w k) :=
@@ -541,6 +543,7 @@ end ProductSummability
 section KantorovichOperator
 
 /-- Single lattice term `(k, m)` of the multivariate Hermite-type sampling Kantorovich operator. -/
+@[nolint defsWithUnderscore]
 def kantorovichTerm (d n : ℕ) (w : ℝ) (φ : ℝ → ℝ) (ψ : Fin d → ℝ → ℝ)
     (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (p : ℝ × EuclideanSpace ℝ (Fin d))
     (km : ℤ × (Fin d → ℤ)) : ℝ :=
@@ -548,6 +551,7 @@ def kantorovichTerm (d n : ℕ) (w : ℝ) (φ : ℝ → ℝ) (ψ : Fin d → ℝ
     (w ^ (d + 1) * ∫ u in boxInterval w km.1, ∫ v in boxCube w km.2, taylorPoly d n f (u, v) p)
 
 /-- Multivariate Hermite-type sampling Kantorovich operator `K_{n,w}^{φ,ψ} f (x, y)`. -/
+@[nolint defsWithUnderscore]
 def kantorovichHermiteOp (d n : ℕ) (w : ℝ) (φ : ℝ → ℝ) (ψ : Fin d → ℝ → ℝ)
     (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (p : ℝ × EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑' km : ℤ × (Fin d → ℤ), kantorovichTerm d n w φ ψ f p km
@@ -559,13 +563,13 @@ theorem kantorovichTerm_def (d n : ℕ) (w : ℝ) (φ : ℝ → ℝ) (ψ : Fin d
     kantorovichTerm d n w φ ψ f p km =
       φ (w * p.1 - km.1) * (∏ i : Fin d, ψ i (w * p.2 i - km.2 i)) *
         (w ^ (d + 1) * ∫ u in boxInterval w km.1, ∫ v in boxCube w km.2,
-          taylorPoly d n f (u, v) p) := rfl
+          taylorPoly d n f (u, v) p) := by rfl
 
 /-- Definitional unfolding of `kantorovichHermiteOp`. -/
 theorem kantorovichHermiteOp_def (d n : ℕ) (w : ℝ) (φ : ℝ → ℝ) (ψ : Fin d → ℝ → ℝ)
     (f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ) (p : ℝ × EuclideanSpace ℝ (Fin d)) :
     kantorovichHermiteOp d n w φ ψ f p =
-      ∑' km : ℤ × (Fin d → ℤ), kantorovichTerm d n w φ ψ f p km := rfl
+      ∑' km : ℤ × (Fin d → ℤ), kantorovichTerm d n w φ ψ f p km := by rfl
 
 /-- Continuity of `q ↦ taylorPoly d n f q p` in the expansion center `q` for `C^n` functions. -/
 theorem continuous_taylorPoly_center {d n : ℕ} {f : ℝ × EuclideanSpace ℝ (Fin d) → ℝ}

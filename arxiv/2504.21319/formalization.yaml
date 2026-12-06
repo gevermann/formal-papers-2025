@@ -46,14 +46,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Minor conventions only (0-based vertex indexing; explicit 2 ≤ n hypothesis in Theorem 3.1; connectedness assumption dropped in Theorem 1.1). See Formalization Notes in README.md."
+  divergences: "Minor conventions only (0-based vertex indexing; connectedness assumption dropped in Theorem 1.1; auxiliary ℕ-valued variants restricted to non-negative exponent ranges). See Formalization Notes in README.md."
 
 review:
   status: "agent-reviewed"

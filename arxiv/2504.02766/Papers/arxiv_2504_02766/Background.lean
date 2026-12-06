@@ -25,7 +25,7 @@ This module formalizes Section 2 (`chapters/dp_background.tex`) of
 - **Monotone design problems**: canonical realization on
   `Order.DesignProblem F R`, inclusion ordering opposite to `UpperSet (Fᵒᵈ × R)`, composition
   operations (`series`, `parallel`, `trace`, binary `⊔`/`⊓`, and indexed `⨆`/`⨅` from
-  `\label{def:dp-interconnections}`), `Order.MDPI`, and feasibility
+  Definition 10), `Order.MDPI`, and feasibility
   queries `minResources` / `maxFunctionalities`.
 - **Interval uncertainty**: interval design problems
   `Order.IntervalDP F R`, lifted operations, deterministic
@@ -64,7 +64,7 @@ Compiled source `chapters/dp_background.tex` (`arXiv:2504.02766v1`):
   `interval_union_post_choice_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02766
 
@@ -85,19 +85,19 @@ theorem product_poset_le_iff {P Q : Type*} [PartialOrder P] [PartialOrder Q]
     (x₁, y₁) ≤ (x₂, y₂) ↔ x₁ ≤ x₂ ∧ y₁ ≤ y₂ :=
   Prod.mk_le_mk
 
-/-- Upper closure membership characterization (`\label{def:upper-losure}`,
+/-- Upper closure membership characterization (Definition 4,
 `dp_background.tex:57-62`). -/
 theorem mem_upperClosure_iff {P : Type*} [PartialOrder P] (s : Set P) (x : P) :
     x ∈ (upperClosure s : Set P) ↔ ∃ y ∈ s, y ≤ x :=
   mem_upperClosure
 
 /-- A subset `s` of a poset `P` is an upper set if and only if it equals its own upper closure
-`\uparrow s = s` (`\label{def:uppersets-of-posets}`, `dp_background.tex:64-66`). -/
+`\uparrow s = s` (Definition 5, `dp_background.tex:64-66`). -/
 theorem upperClosure_eq_self_iff_isUpperSet {P : Type*} [PartialOrder P] (s : Set P) :
     (upperClosure s : Set P) = s ↔ IsUpperSet s :=
   upperClosure_eq
 
-/-- Reverse-inclusion ordering on `UpperSet P` (`\label{def:uppersets-of-posets}`,
+/-- Reverse-inclusion ordering on `UpperSet P` (Definition 5,
 `dp_background.tex:67`): `U ≤ U' ↔ (U' : Set P) ⊆ U`. -/
 theorem upperSet_le_iff_superset {P : Type*} [PartialOrder P] (U U' : UpperSet P) :
     U ≤ U' ↔ (U' : Set P) ⊆ U :=
@@ -145,62 +145,62 @@ theorem dp_order_dual_upperSet (dp₁ dp₂ : DesignProblem F R) :
         ofDual (DesignProblem.orderIsoUpperSetDual F R dp₂) :=
   (DesignProblem.orderIsoUpperSetDual F R).le_iff_le.symm
 
-/-- Series composition feasibility characterization (`\label{def:dp-interconnections}`,
+/-- Series composition feasibility characterization (Definition 10,
 `dp_background.tex:157-162`). -/
 theorem dp_series_mem_iff (dp₁ : DesignProblem P Q) (dp₂ : DesignProblem Q R) (p : P) (r : R) :
     (p, r) ∈ dp₁.series dp₂ ↔ ∃ q : Q, (p, q) ∈ dp₁ ∧ (q, r) ∈ dp₂ :=
   DesignProblem.mem_series
 
-/-- Parallel composition feasibility characterization (`\label{def:dp-interconnections}`,
+/-- Parallel composition feasibility characterization (Definition 10,
 `dp_background.tex:164-169`). -/
 theorem dp_parallel_mem_iff (dp₁ : DesignProblem P₁ Q₁) (dp₂ : DesignProblem P₂ Q₂)
     (p₁ : P₁) (p₂ : P₂) (q₁ : Q₁) (q₂ : Q₂) :
     ((p₁, p₂), (q₁, q₂)) ∈ dp₁.parallel dp₂ ↔ (p₁, q₁) ∈ dp₁ ∧ (p₂, q₂) ∈ dp₂ :=
   DesignProblem.mem_parallel
 
-/-- Feedback/trace feasibility characterization (`\label{def:dp-interconnections}`,
+/-- Feedback/trace feasibility characterization (Definition 10,
 `dp_background.tex:171-175`). -/
 theorem dp_trace_mem_iff (dp : DesignProblem (P × R) (Q × R)) (p : P) (q : Q) :
     (p, q) ∈ dp.trace ↔ ∃ r : R, ((p, r), (q, r)) ∈ dp :=
   DesignProblem.mem_trace
 
-/-- Binary union feasibility characterization (`\label{def:dp-interconnections}`,
+/-- Binary union feasibility characterization (Definition 10,
 `dp_background.tex:177-182`). -/
 theorem dp_union_mem_iff (dp₁ dp₂ : DesignProblem F R) (f : F) (r : R) :
     (f, r) ∈ dp₁ ⊔ dp₂ ↔ (f, r) ∈ dp₁ ∨ (f, r) ∈ dp₂ :=
   DesignProblem.mem_sup
 
-/-- Binary intersection feasibility characterization (`\label{def:dp-interconnections}`,
+/-- Binary intersection feasibility characterization (Definition 10,
 `dp_background.tex:184-189`). -/
 theorem dp_inter_mem_iff (dp₁ dp₂ : DesignProblem F R) (f : F) (r : R) :
     (f, r) ∈ dp₁ ⊓ dp₂ ↔ (f, r) ∈ dp₁ ∧ (f, r) ∈ dp₂ :=
   DesignProblem.mem_inf
 
-/-- Indexed union feasibility characterization (`\label{def:dp-interconnections}`,
+/-- Indexed union feasibility characterization (Definition 10,
 `dp_background.tex:190`). -/
 theorem dp_iSup_mem_iff {ι : Type*} (dp : ι → DesignProblem F R) (f : F) (r : R) :
     (f, r) ∈ (⨆ i : ι, dp i) ↔ ∃ i : ι, (f, r) ∈ dp i :=
   DesignProblem.mem_iSup
 
-/-- Indexed intersection feasibility characterization (`\label{def:dp-interconnections}`,
+/-- Indexed intersection feasibility characterization (Definition 10,
 `dp_background.tex:190`). -/
 theorem dp_iInf_mem_iff {ι : Type*} (dp : ι → DesignProblem F R) (f : F) (r : R) :
     (f, r) ∈ (⨅ i : ι, dp i) ↔ ∀ i : ι, (f, r) ∈ dp i :=
   DesignProblem.mem_iInf
 
 /-- Feasibility characterization for a monotone design problem with implementations
-(`\label{def:mdpi}`, `dp_background.tex:202-209`). -/
+(Definition 11, `dp_background.tex:202-209`). -/
 theorem mdpi_toDP_mem_iff {I : Type*} (m : MDPI I F R) (f : F) (r : R) :
     (f, r) ∈ m.toDesignProblem ↔ ∃ i : I, f ≤ m.prov i ∧ m.reqs i ≤ r :=
   m.mem_toDesignProblem_iff
 
-/-- Query 1 (`\label{def:queries-dp}`, `dp_background.tex:220`): fixing functionalities `f` and
+/-- Query 1 (Definition 12, `dp_background.tex:220`): fixing functionalities `f` and
 returning feasible resources yields a monotone map `F → UpperSet R`. -/
 theorem fixFuncMinRes_monotone (dp : DesignProblem F R) :
     Monotone (fun f : F ↦ dp.minResources f) :=
   dp.minResources.monotone
 
-/-- Repaired Query 2 (`\label{def:queries-dp}`, `dp_background.tex:221`): fixing resources `r`
+/-- Repaired Query 2 (Definition 12, `dp_background.tex:221`): fixing resources `r`
 and returning feasible functionalities yields an antitone map `R → UpperSet Fᵒᵈ` under the
 reverse-inclusion order on `UpperSet Fᵒᵈ` (equivalently monotone into `(UpperSet Fᵒᵈ)ᵒᵈ`). -/
 theorem fixResMaxFunc_antitone (dp : DesignProblem F R) :
@@ -217,7 +217,7 @@ variable {F R P Q P₁ Q₁ P₂ Q₂ : Type*}
   [PartialOrder P₁] [PartialOrder Q₁] [PartialOrder P₂] [PartialOrder Q₂]
 
 /-- Interval bounds and soundness of the five lifted composition operations on `IntervalDP`
-(`\label{lem:interval-lifted-ops}`, `dp_background.tex:247-256`). -/
+(Lemma 1, `dp_background.tex:247-256`). -/
 theorem interval_lifted_ops_sound
     (a : IntervalDP P Q) (b : IntervalDP Q R)
     (c : IntervalDP P₁ Q₁) (d : IntervalDP P₂ Q₂)
@@ -235,12 +235,12 @@ theorem interval_lifted_ops_sound
    (IntervalDP.inter u v).fst_le_snd⟩
 
 /-- The deterministic embedding `DesignProblem F R ↪ IntervalDP F R` sending `dp ↦ [dp, dp]` is
-injective (`\label{lem:interval-lifted-ops}`, `dp_background.tex:255`). -/
+injective (Lemma 1, `dp_background.tex:255`). -/
 theorem interval_ofDP_injective : Function.Injective (IntervalDP.ofDP F R) :=
   (IntervalDP.ofDP F R).injective
 
 /-- The embedding `dp ↦ [dp, dp]` commutes with series, parallel, trace, union, and intersection
-(`\label{lem:interval-lifted-ops}`, `dp_background.tex:247-256`). -/
+(Lemma 1, `dp_background.tex:247-256`). -/
 theorem interval_ofDP_commutes
     (a : DesignProblem P Q) (b : DesignProblem Q R)
     (c : DesignProblem P₁ Q₁) (d : DesignProblem P₂ Q₂)

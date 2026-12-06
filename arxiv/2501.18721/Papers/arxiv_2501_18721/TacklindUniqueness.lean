@@ -20,22 +20,23 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # CEV Tikhonov--Täcklind Uniqueness Classes (`α < 1` at `∞` and `α > 1` at `0⁺`)
 
-Formalization of Sections 5.1 and 5.2 (`\eqref{T1}`, `\eqref{T2}`) of Ekaterina A. Ladykova and
-Olga S. Rozanova, *On non-uniqueness in the option valuation problem* (`arXiv:2501.18721v1`),
-together with their cross-links to Section 6 (`Papers.arxiv_2501_18721.BlackScholesTacklind`):
+Formalization of Sections 5.1 and 5.2 (Eq. (15) and the Section 5.2 growth bound) of Ekaterina A.
+Ladykova and Olga S. Rozanova, *On non-uniqueness in the option valuation problem*
+(`arXiv:2501.18721v1`), together with their cross-links to Section 6
+(`Papers.arxiv_2501_18721.BlackScholesTacklind`):
 
-1. **Kamynin--Khimchenko weight integral `\eqref{T1}` (`cevTacklindG`)**:
+1. **Kamynin--Khimchenko weight integral Eq. (15) (`cevTacklindG`)**:
    - Evaluation of $G(x) = \int_{s_0}^x s^{-\alpha}\,ds$ for $\alpha \ne 1$ and $\alpha = 1$, and
      exact divergence criterion $\lim_{x \to \infty} G(x) = \infty \iff \alpha \le 1$.
    - General Kamynin--Khimchenko weight uniqueness theorem (`cev_eq_of_kamynin_weight`) deriving
      $\alpha \le 1$ and uniqueness for arbitrary weights $g(s)^2 \ge s^{2\alpha}$ with
      $\int_{s_0}^\infty g(s)^{-1}\,ds = \infty$.
-2. **CEV Täcklind uniqueness for $\alpha < 1$ as $x \to \infty$ (Section 5.1, `\eqref{T1}`)**:
+2. **CEV Täcklind uniqueness for $\alpha < 1$ as $x \to \infty$ (Section 5.1, Eq. (15))**:
    - Direct parabolic barrier comparison using
      $W(s, x) = \exp(A \lambda^2 s + \lambda x^{1-\alpha})$ and `tacklind_iter_abs_le` on
      `[x₀, ∞)`, yielding uniqueness for the First BVP on `[x₀, ∞)`, half-line uniform-$0^+$
      solutions, closed Cauchy solutions (`IsCEVClosedCauchySol`), and linear/polynomial payoffs.
-3. **CEV Täcklind uniqueness for $\alpha > 1$ as $x \to 0^+$ (Section 5.2, `\eqref{T2}`)**:
+3. **CEV Täcklind uniqueness for $\alpha > 1$ as $x \to 0^+$ (Section 5.2, `main.tex` L371--373)**:
    - Projective Kelvin inversion (`kelvinInvert`) reducing $\alpha > 1$ near $x = 0^+$ to
      dual exponent $2 - \alpha < 1$ near $+\infty$, yielding uniqueness on `(0, R]` for the First
      BVP and uniqueness on `(0, ∞)` when combined with sublinear growth as $x \to \infty$.
@@ -63,14 +64,14 @@ together with their cross-links to Section 6 (`Papers.arxiv_2501_18721.BlackScho
 
 ## Source correspondence
 
-- **Section 5.1** (`\eqref{T1}`, `main.tex` lines 348--364):
+- **Section 5.1** (Eq. (15), `main.tex` lines 348--364):
   `Papers.arxiv_2501_18721.cevTacklindG`,
   `Papers.arxiv_2501_18721.tendsto_cevTacklindG_atTop_iff`,
   `Papers.arxiv_2501_18721.HasCEVTacklindGrowthAtTopOn`,
   `Papers.arxiv_2501_18721.cev_eq_of_hasCEVTacklindGrowthAtTopOn_of_boundaryEq`,
   `Papers.arxiv_2501_18721.cev_eq_of_hasCEVTacklindGrowthAtTopOn_of_closedCauchySol`,
   `Papers.arxiv_2501_18721.cev_eq_of_kamynin_weight`.
-- **Section 5.2** (`\eqref{T2}`, `main.tex` lines 368--373):
+- **Section 5.2** (growth bound at `main.tex` lines 368--373):
   `Papers.arxiv_2501_18721.HasCEVTacklindGrowthAtZeroOn`,
   `Papers.arxiv_2501_18721.cev_abs_le_of_hasCEVTacklindGrowthAtZeroOn`,
   `Papers.arxiv_2501_18721.cev_eq_of_hasCEVTacklindGrowthAtZeroOn_of_boundaryEq`,
@@ -78,9 +79,9 @@ together with their cross-links to Section 6 (`Papers.arxiv_2501_18721.BlackScho
 
 ## Formalization Notes
 
-None (see `NonUniqueness.lean` for counterexamples showing that `\eqref{T2}` near $x = 0^+$
+None (see `NonUniqueness.lean` for counterexamples showing that the Section 5.2 bound near $x = 0^+$
 alone requires right-endpoint or infinity-growth control for global uniqueness on $(0, \infty)$,
-and that `\eqref{T1}` for $\alpha < 1$ requires boundary data at $x = 0$).
+and that Eq. (15) for $\alpha < 1$ requires boundary data at $x = 0$).
 -/
 
 public section
@@ -93,7 +94,7 @@ namespace Papers.arxiv_2501_18721
 
 open Filter MeasureTheory ParabolicPDE Set
 
-/-! ### 1. Kamynin--Khimchenko Weight Integral `\eqref{T1}` -/
+/-! ### 1. Kamynin--Khimchenko Weight Integral Eq. (15) -/
 
 /-- Kamynin--Khimchenko canonical integral weight $G(x) = \int_{s_0}^x s^{-\alpha}\,ds$ for
 $g(s) = s^\alpha$ (`main.tex` lines 354, 359). -/
@@ -166,7 +167,7 @@ theorem tendsto_cevTacklindG_atTop_iff {α s₀ : ℝ} (hs₀ : 0 < s₀) :
 
 /-! ### 2. Section 5.1: CEV Täcklind Uniqueness Class at $x \to \infty$ ($\alpha < 1$) -/
 
-/-- Subcritical CEV Täcklind growth class as $x \to +\infty$ on $[0, T]$ (`\eqref{T1}`):
+/-- Subcritical CEV Täcklind growth class as $x \to +\infty$ on $[0, T]$ (Eq. (15)):
 $|U(t, x)| \le B \exp(x^{1-\alpha} h(x^{1-\alpha}))$ for $t \in [0, T]$ and $x \ge 1$. -/
 def HasCEVTacklindGrowthAtTopOn (α : ℝ) (U : ℝ → ℝ → ℝ) (T : ℝ) (h : ℝ → ℝ) : Prop :=
   ∃ B, 0 ≤ B ∧ ∀ t ∈ Set.Icc 0 T, ∀ x ≥ (1 : ℝ),
@@ -554,7 +555,7 @@ private lemma hasCEVTacklindGrowthAtTopOn_extend {α T x₀ B : ℝ} {w : ℝ �
   · exact (hbd t ht x hx1.le).trans
       (mul_le_mul_of_nonneg_right (le_max_left B M) (Real.exp_pos _).le)
 
-/-- **First BVP Täcklind uniqueness on `[x₀, ∞)` for `α < 1`** (Section 5.1, `\eqref{T1}`): two
+/-- **First BVP Täcklind uniqueness on `[x₀, ∞)` for `α < 1`** (Section 5.1, Eq. (15)): two
 classical CEV Cauchy solutions coinciding along `x = x₀` (`0 < x₀`) and belonging to
 `HasCEVTacklindGrowthAtTopOn α · T h` coincide on `[0, T] × [x₀, ∞)`. -/
 theorem cev_eq_of_hasCEVTacklindGrowthAtTopOn_of_boundaryEq {σ α T x₀ : ℝ} {Φ : ℝ → ℝ}
@@ -600,7 +601,7 @@ theorem cev_eq_of_hasCEVTacklindGrowthAtTopOn_of_tendsto_zero {σ α T : ℝ} {�
     (fun s hs ↦ hx₁_bd s hs x₀ hx₀_lt) hbd'
   linarith [hstep t ht x (min_le_right _ _)]
 
-/-- **Closed half-line Täcklind uniqueness for `α < 1` (`\eqref{T1}`)**: two closed-half-line
+/-- **Closed half-line Täcklind uniqueness for `α < 1` (Eq. (15))**: two closed-half-line
 classical CEV Cauchy solutions coinciding at `x = 0` and belonging to
 `HasCEVTacklindGrowthAtTopOn α · T h` coincide on `[0, T] × [0, ∞)`. -/
 theorem cev_eq_of_hasCEVTacklindGrowthAtTopOn_of_closedCauchySol {σ α T : ℝ} {Φ : ℝ → ℝ}
@@ -947,7 +948,7 @@ theorem cev_eq_of_rpow_growth_of_lt_one_of_closedCauchySol {σ α T A B k : ℝ}
     (hasCEVTacklindGrowthAtTopOn_of_rpow_growth hα hk hUg)
     (hasCEVTacklindGrowthAtTopOn_of_rpow_growth hα hk hVg) hbdry
 
-/-- **General Kamynin--Khimchenko weight theorem `\eqref{T1}` (`main.tex` lines 350--360)**:
+/-- **General Kamynin--Khimchenko weight theorem Eq. (15) (`main.tex` lines 350--360)**:
 if $g$ satisfies $g(s) > 0$ and $s^{2\alpha} \le g(s)^2$ for $s > s_0 > 0$, $(g(s))^{-1}$ is
 interval-integrable on $[s_0, x]$, and $G_g(x) = \int_{s_0}^x g(s)^{-1}\,ds \to +\infty$ as
 $x \to +\infty$, then necessarily $\alpha \le 1$, and any two classical CEV Cauchy solutions
@@ -1047,7 +1048,7 @@ theorem cev_eq_of_kamynin_weight {σ α T s₀ : ℝ} {Φ : ℝ → ℝ} {U V : 
 
 /-! ### 3. Section 5.2: CEV Täcklind Uniqueness Class at $x \to 0^+$ ($\alpha > 1$) -/
 
-/-- Supercritical CEV Täcklind growth class as $x \to 0^+$ on $[0, T]$ (`\eqref{T2}`):
+/-- Supercritical CEV Täcklind growth class as $x \to 0^+$ on $[0, T]$ (Section 5.2):
 $|U(t, x)| \le B \exp(x^{1-\alpha} h(x^{1-\alpha}))$ for $t \in [0, T]$ and $x \in (0, 1]$. -/
 def HasCEVTacklindGrowthAtZeroOn (α : ℝ) (U : ℝ → ℝ → ℝ) (T : ℝ) (h : ℝ → ℝ) : Prop :=
   ∃ B, 0 ≤ B ∧ ∀ t ∈ Set.Icc 0 T, ∀ x ∈ Set.Ioc (0 : ℝ) 1,
@@ -1100,9 +1101,9 @@ theorem hasCEVTacklindGrowthAtZeroOn_self (α T : ℝ) :
   hasCEVTacklindGrowthAtZeroOn_of_linearGrowth (A := 0) (B := 1) zero_le_one
     fun _ _ x hx ↦ by rw [zero_add, one_mul, abs_of_pos hx.1]
 
-/-- **Section 5.2 barrier bound on `(0, R₀]` for `α > 1` (`\eqref{T2}`)**: via projective Kelvin
-inversion `z = 1/x` (dual exponent `2 - α < 1`), any zero-initial-data CEV Cauchy solution
-satisfying `\eqref{T2}` on `(0, R₀]` and `|w(t, R₀)| ≤ M_right` satisfies
+/-- **Section 5.2 barrier bound on `(0, R₀]` for `α > 1` (`main.tex` L371--373)**: via projective
+Kelvin inversion `z = 1/x` (dual exponent `2 - α < 1`), any zero-initial-data CEV Cauchy solution
+satisfying the Section 5.2 Täcklind growth bound on `(0, R₀]` and `|w(t, R₀)| ≤ M_right` satisfies
 `|w(t, x)| ≤ (M_right / R₀) * x` for all `t ∈ [0, T]` and `x ∈ (0, R₀]`. -/
 theorem cev_abs_le_of_hasCEVTacklindGrowthAtZeroOn {σ α T R₀ M_right B : ℝ}
     {w : ℝ → ℝ → ℝ} {h : ℝ → ℝ}
@@ -1176,7 +1177,7 @@ private lemma hasCEVTacklindGrowthAtZeroOn_extend {α T R₀ B : ℝ} {w : ℝ �
     exact (hM_bd t ht x ⟨hx1.le, hx.2⟩).trans
       ((le_max_right B M).trans (le_mul_of_one_le_right (le_max_of_le_left hB) hexp))
 
-/-- **First BVP Täcklind uniqueness on `(0, R₀]` for `α > 1`** (Section 5.2, `\eqref{T2}`):
+/-- **First BVP Täcklind uniqueness on `(0, R₀]` for `α > 1`** (Section 5.2, `main.tex` L371--373):
 two classical CEV Cauchy solutions coinciding at `x = R₀` and satisfying
 `HasCEVTacklindGrowthAtZeroOn α · T h` coincide on `[0, T] × (0, R₀]`. -/
 theorem cev_eq_of_hasCEVTacklindGrowthAtZeroOn_of_boundaryEq {σ α T R₀ : ℝ} {Φ : ℝ → ℝ}
@@ -1198,11 +1199,11 @@ theorem cev_eq_of_hasCEVTacklindGrowthAtZeroOn_of_boundaryEq {σ α T R₀ : ℝ
   rw [zero_div, zero_mul] at hle
   exact sub_eq_zero.mp (abs_nonpos_iff.mp hle)
 
-/-- **Global half-line uniqueness for `α > 1` combining `\eqref{T2}` at `0⁺` with sublinear
-growth at `∞`**: two classical CEV Cauchy solutions in `HasCEVTacklindGrowthAtZeroOn α · T h`
-whose difference satisfies `|U t x - V t x| ≤ f x` with `f x / x → 0` as `x → ∞` coincide on all
-of `[0, T] × (0, ∞)` (generalizing Ekström--Tysk Theorem 4.3 from boundedness near `0⁺` to the
-Täcklind class `\eqref{T2}`). -/
+/-- **Global half-line uniqueness for `α > 1` combining the Section 5.2 bound at `0⁺` with
+sublinear growth at `∞`**: two classical CEV Cauchy solutions in
+`HasCEVTacklindGrowthAtZeroOn α · T h` whose difference satisfies `|U t x - V t x| ≤ f x` with
+`f x / x → 0` as `x → ∞` coincide on all of `[0, T] × (0, ∞)` (generalizing Ekström--Tysk Theorem
+4.3 from boundedness near `0⁺` to the Section 5.2 Täcklind class). -/
 theorem cev_eq_of_hasCEVTacklindGrowthAtZeroOn_of_sublinear {σ α T : ℝ} {Φ : ℝ → ℝ}
     {U V : ℝ → ℝ → ℝ} {h f : ℝ → ℝ}
     (hσ : 0 < σ) (hα : 1 < α) (hh : IsTacklindFunction h)

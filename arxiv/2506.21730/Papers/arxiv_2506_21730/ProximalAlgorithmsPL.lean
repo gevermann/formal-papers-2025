@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,11 +19,10 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 /-!
 # Accelerated Proximal-Gradient Convergence Rates under Polyak–Łojasiewicz (§4.2)
 
-Formalization of Section 4.2 (`\label{Sec: proximal_algorithms}`, Theorem 4.4
-`\eqref{E:O_to_o_prox}` and boundary-stepsize analysis at `s = 1 / L`) of Zepeng Wang and
-Juan Peypouquet, *Fast convex optimization via inertial systems with asymptotically vanishing
-viscosity and Hessian-driven damping* (`arXiv:2506.21730v1`, `2025-07-17`), verified under
-standard Lean axioms.
+Formalization of Section 4.2 (Theorem 4.4, Eq. (4.4), and boundary-stepsize analysis at
+`s = 1 / L`) of Zepeng Wang and Juan Peypouquet, *Fast convex optimization via inertial systems with
+asymptotically vanishing viscosity and Hessian-driven damping* (`arXiv:2506.21730v1`, `2025-07-17`),
+verified under standard Lean axioms.
 
 For a real Hilbert space `H`, a convex `L`-smooth function `f : H → ℝ` (`0 < L`), and a proper,
 convex, lower semicontinuous extended-real regularizer `g : H → EReal` such that `F = f + g`
@@ -51,7 +50,7 @@ this module establishes:
   `Papers.arxiv_2506_21730.apm_suboptimality_succ_le_of_isSubdiffPL`: two-regime suboptimality
   bounds for `y_k` and `y_{k + 1}` when `0 < s < 1 / L`.
 * `Papers.arxiv_2506_21730.apm_suboptimality_isLittleO_of_isSubdiffPL`: asymptotic
-  `o(1 / k ^ (2 * α))` suboptimality rate `\eqref{E:O_to_o_prox}`.
+  `o(1 / k ^ (2 * α))` suboptimality rate (Eq. (4.4)).
 * `Papers.arxiv_2506_21730.erratum_apmPL_no_largest_int_at_inv_L`: counterexample showing that the
   turning-point characterization fails at the boundary stepsize `s = 1 / L`.
 
@@ -60,8 +59,8 @@ this module establishes:
 Read against `main.tex` (`arXiv:2506.21730v1`, `2025-07-17`,
 Section 4.2, lines 735–774):
 
-* Turning index `K` and two-regime / `o(1 / k ^ (2 * α))` convergence (`Theorem 4.4`,
-  `\eqref{E:O_to_o_prox}`, lines 738–774): `Papers.arxiv_2506_21730.apmPLTurnIndex`,
+* Turning index `K` and two-regime / `o(1 / k ^ (2 * α))` convergence (Theorem 4.4,
+  Eq. (4.4), lines 738–774): `Papers.arxiv_2506_21730.apmPLTurnIndex`,
   `Papers.arxiv_2506_21730.isGreatest_apmPLTurnIndex`,
   `Papers.arxiv_2506_21730.apm_suboptimality_le_of_isSubdiffPL`,
   `Papers.arxiv_2506_21730.apm_suboptimality_succ_le_of_isSubdiffPL`,
@@ -69,9 +68,9 @@ Section 4.2, lines 735–774):
 * Boundary stepsize `s = 1 / L` (lines 740, 749, 769–773):
   `Papers.arxiv_2506_21730.erratum_apmPL_no_largest_int_at_inv_L`.
 
-## Source erratum
+## Formalization notes
 
-* **Boundary stepsize `s = 1 / L` in Theorem 4.4 (lines 740, 749, 769–773):**
+* **Boundary stepsize `s = 1 / L` in Theorem 4.4 (`main.tex:740,749,769-773`):**
   Line 740 states Theorem 4.4 for `0 < s ≤ 1 / L`, while line 749 defines `K` as the largest
   integer satisfying `μ s (1 - s L) (K - 1)^2 - 2 α (K - 1) - α^2 ≤ 0` and lines 769–773 divide by
   `μ s (1 - s L)`. At `s = 1 / L`, the quadratic term vanishes and `-2 α (K - 1) - α^2 ≤ 0` holds
@@ -89,7 +88,8 @@ namespace Papers.arxiv_2506_21730
 open Filter Set Topology
 open scoped Asymptotics NNReal RealInnerProductSpace
 
-/-! ### Two-regime and `o(1 / k ^ (2 * α))` convergence under Polyak–Łojasiewicz + Erratum 4 -/
+/-! ### Two-regime and `o(1 / k ^ (2 * α))` convergence under Polyak–Łojasiewicz and boundary
+counterexample -/
 
 section PolyakLojasiewiczRates
 

@@ -35,9 +35,10 @@ Formalizes the first part of Section 5.2 of `arXiv:2510.15473v1`:
    high-token random variable `yTilde` (`\tilde{Y}^{(e(k))}`), with filtration measurability,
    boundedness, and integrability.
 3. Factorization of conditional expectations of future observables given `processFiltration`
-   (`condExp_future_of_validConfig`), Claim `\ref{clm:abcd_one}` (`condProb_gammaLocal_compl_le`),
-   and Claim `\ref{clm:abcdtwo}` (`condExp_collision_ge_goodEventE_le`).
-4. Lemma `\ref{lem:generallemmaone:RM}`: conditional and unconditional expected drop
+   (`condExp_future_of_validConfig`), Claim 2 (`Camera-Ready-arXiv-long.tex:1846-1851`,
+   `condProb_gammaLocal_compl_le`), and Claim 3 (`Camera-Ready-arXiv-long.tex:1853-1861`,
+   `condExp_collision_ge_goodEventE_le`).
+4. Lemma 13 (`Camera-Ready-arXiv-long.tex:1778-1788`): conditional and unconditional expected drop
    (`condExp_yTilde_succ_le`, `expected_yTilde_succ_le`, `expected_yTilde_le_pow`).
 
 All proofs use standard Lean axioms only.
@@ -59,13 +60,14 @@ def heightAtLeastCount {V T : Type*} [Fintype T] (cfg : TokenConfig V T) (L : �
 
 /-- Definitional unfolding of `heightAtLeastCount`. -/
 theorem heightAtLeastCount_def {V T : Type*} [Fintype T] (cfg : TokenConfig V T) (L : ℕ) :
-    heightAtLeastCount cfg L = (Finset.univ.filter fun j : T ↦ L + 1 ≤ cfg.height j).card := by
-  rfl
+    heightAtLeastCount cfg L = (Finset.univ.filter fun j : T ↦ L + 1 ≤ cfg.height j).card
+    := by rfl
 
 /-- `heightAtLeastCount cfg L` never exceeds the total number of tokens `Fintype.card T`. -/
 theorem heightAtLeastCount_le_card {V T : Type*} [Fintype T] (cfg : TokenConfig V T)
     (L : ℕ) : heightAtLeastCount cfg L ≤ Fintype.card T :=
-  (Finset.card_filter_le _ _).trans_eq Finset.card_univ
+  (Finset.card_filter_le Finset.univ
+    fun j : T ↦ L + 1 ≤ cfg.height j).trans_eq Finset.card_univ
 
 /-- Pointwise height dominance implies `heightAtLeastCount` inequality. -/
 theorem heightAtLeastCount_le_of_height_le {V T : Type*} [Fintype T]
@@ -146,7 +148,7 @@ theorem heightAtLeastCount_cast_eq_sum_ite {V T : Type*} [Fintype T] (cfg : Toke
   rw [heightAtLeastCount_def, Finset.card_filter, Nat.cast_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by split_ifs <;> simp
 
-/-- Pointwise inequality `\ref{eq:y_z_relation-RM}`: for `t₁ ≤ t₂`,
+/-- Pointwise inequality Eq. (6.9) (`Camera-Ready-arXiv-long.tex:1811`): for `t₁ ≤ t₂`,
 `Y^{(t₂)} ≤ ∑ j, 1_{H_j^{(t₁)} ≥ L + 1} * 1_{Z_j^{(t₂)} ≥ L}`. -/
 theorem heightAtLeastCount_hsRun_le_sum {V T : Type*} [Fintype T] {G : SimpleGraph V}
     (M : ℕ → Subgraph G) (hM : ∀ t, (M t).IsMatching) (coins : ℕ → Sym2 V → ℕ → Bool)
@@ -823,7 +825,7 @@ theorem condExp_gammaLocal_compl_le {V Ω : Type*} [Fintype V] [DecidableEq V] [
   filter_upwards [hce] with ω hω
   rw [hω, integral_indicator_const (1 : ℝ) hΓ_meas.compl, smul_eq_mul, mul_one]; exact hprob_compl
 
-/-- Claim `\ref{clm:abcd_one}`: conditional probability bound on
+/-- Claim 2 (`Camera-Ready-arXiv-long.tex:1846-1851`): conditional probability bound on
 `\overline{\Gamma_\ell^{(e(k))}(u)}` given `\mathfrak{F}^{(e(k-1))}` and `\Gamma_g^{(e(k-1))}`. -/
 theorem condProb_gammaLocal_compl_le {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]
     {G : SimpleGraph V} [MeasurableSpace (Subgraph G)] [MeasurableSingletonClass (Subgraph G)]
@@ -970,7 +972,7 @@ private lemma integral_collision_ge_gammaLocal_le {V T Ω : Type*} [Fintype V] [
 
 /-- Unnormalized `P`-conditional expectation bound on
 `\1_{Z_j^{(e(k))} ≥ L} \cdot \1_{\cE^{(e(k))} ∩ \Gamma_\ell^{(e(k))}(u)}` given
-`\mathfrak{F}^{(e(k-1))}` (used directly in `lem:generallemmaone:RM`). -/
+`\mathfrak{F}^{(e(k-1))}` (used directly in Lemma 13, `Camera-Ready-arXiv-long.tex:1778-1788`). -/
 theorem condExp_collision_ge_goodEventE_inter_le {V T Ω : Type*} [Fintype V] [DecidableEq V]
     [Fintype T] [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -1115,7 +1117,7 @@ theorem condExp_collision_ge_goodEventE_inter_le {V T Ω : Type*} [Fintype V] [D
   · rw [Set.indicator_of_notMem hmem, zero_mul] at hstep
     exact hstep.trans (Set.indicator_nonneg (fun _ _ ↦ mul_nonneg measureReal_nonneg hrhs_nn) ω)
 
-/-- Claim `\ref{clm:abcdtwo}`: conditional expectation bound on
+/-- Claim 3 (`Camera-Ready-arXiv-long.tex:1853-1861`): conditional expectation bound on
 `\1_{Z_j^{(e(k))} ≥ L} \cdot \1_{\cE^{(e(k))}}` given `\mathfrak{F}^{(e(k-1))}`,
 `\Gamma_g^{(e(k-1))}`, and `\Gamma_\ell^{(e(k))}(u)`. -/
 theorem condExp_collision_ge_goodEventE_le {V T Ω : Type*} [Fintype V] [DecidableEq V]
@@ -1218,7 +1220,7 @@ end FutureConditioning
 
 section ExpectedDrop
 
-/-- Lemma `\ref{lem:generallemmaone:RM}` (conditional form, indexed by `k` and `k + 1`):
+/-- Lemma 13 (`Camera-Ready-arXiv-long.tex:1778-1788`, conditional form indexed by `k` and `k + 1`):
 `P[\tilde{Y}^{(e(k+1))} | \mathfrak{F}^{(e(k))}] ≤`
 `(1 - ε/L + 2/(L log^4 n)) * \tilde{Y}^{(e(k))}`. -/
 theorem condExp_yTilde_succ_le {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
@@ -1404,8 +1406,8 @@ theorem condExp_yTilde_succ_le {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fin
   · rw [yTilde_of_notMem hmem]
     exact Finset.sum_eq_zero fun j _ ↦ by simp [Set.indicator_of_notMem hmem]
 
-/-- Lemma `\ref{lem:generallemmaone:RM}` (conditional form, indexed by `1 ≤ k` with `k - 1` and
-`k`). -/
+/-- Lemma 13 (`Camera-Ready-arXiv-long.tex:1778-1788`, conditional form indexed by `1 ≤ k` with
+`k - 1` and `k`). -/
 theorem condExp_yTilde_le {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}

@@ -330,8 +330,11 @@ theorem evacuationObj_eq_const_denom {n : ℕ} {Jhat Y : Matrix (Fin n) (Fin 1) 
 
 /-! ### Section III-E (Equation 14): Exact Linear Reduction and Global Attainment -/
 
-/-- Global optimality predicate for Equation (14) (`conference_101719.tex`,
-lines 385–392): `K` minimizes `evacuationObj Acost ε` across `evacuationFeasibleSet Jhat Y X`. -/
+/-- Global optimality predicate for the unthresholded real-cost version of Equation (14)
+(`conference_101719.tex`, lines 385–392): `K` minimizes `evacuationObj Acost ε` across
+`evacuationFeasibleSet Jhat Y X`. See `IsThresholdedEvacuationOptimal` in
+`Papers.arxiv_2503_05078.ThresholdedOptimization` for direct `ℝ≥0∞` evaluation on
+`thresholdedCostMatrix Acost Tlm`. -/
 def IsEvacuationOptimal {n : ℕ} (Jhat Y X : Matrix (Fin n) (Fin 1) ℝ)
     (Acost : Matrix (Fin n) (Fin n) ℝ) (ε : ℝ) (K : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   IsMinOn (evacuationObj Acost ε) (evacuationFeasibleSet Jhat Y X) K

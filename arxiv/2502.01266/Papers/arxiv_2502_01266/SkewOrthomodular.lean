@@ -119,11 +119,11 @@ and Boolean posets (`IsBooleanPoset`).
   - Lemma 3.4 (supremum/infimum recognition from trivial relative cones, lines 189–203):
     `IsStrongSkewOrthomodularPoset.isLUB_of_setStrongLe_of_lowerBounds_compl_eq_bot`,
     `IsStrongSkewOrthomodularPoset.isGLB_of_setStrongLe_of_upperBounds_compl_eq_top`.
-  - Lemma 3.5 (`\label{lem2}`, lines 207–221): `upperBounds_eq_upperBounds_maximalElements`,
+  - Lemma 3.5 (lines 207–221): `upperBounds_eq_upperBounds_maximalElements`,
     `lowerBounds_eq_lowerBounds_minimalElements`.
-  - Lemma 3.6 (`\label{lem4}`, lines 225–227): `image_compl_maximalElements`,
+  - Lemma 3.6 (lines 225–227): `image_compl_maximalElements`,
     `image_compl_minimalElements`.
-  - Corollary 3.7 (`\label{cor1}`, lines 229–244): `isStrongSkewOrthomodularPoset_iff_antichain`.
+  - Corollary 3.7 (lines 229–244): `isStrongSkewOrthomodularPoset_iff_antichain`.
 - Section 4 definitions (`main.tex` lines 329–336):
   - Equivalence of the four Larmerová–Rachůnek distributive poset identities and Boolean posets:
     `distributive_lowerBounds_upperBounds_union_singleton`,
@@ -140,7 +140,7 @@ and Boolean posets (`IsBooleanPoset`).
 None in the sections formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib
 
@@ -287,7 +287,7 @@ theorem isAntitoneInvolution_def :
     fun ⟨h₁, h₂⟩ ↦ ⟨h₁, fun hxy ↦ h₂ hxy⟩⟩
 
 /-- Characterization of `IsAntitoneInvolution`. -/
-@[simp, grind =]
+@[grind =]
 theorem isAntitoneInvolution_iff :
     IsAntitoneInvolution P ↔
       (∀ x : P, xᶜᶜ = x) ∧ (∀ x y : P, x ≤ y → yᶜ ≤ xᶜ) :=
@@ -351,7 +351,7 @@ theorem image_compl_image_compl (A : Set P) :
 
 variable (P) in
 /-- An antitone involution on `P` induces an order isomorphism `P ≃o Pᵒᵈ`. -/
-def complOrderIso : P ≃o Pᵒᵈ where
+@[expose] def complOrderIso : P ≃o Pᵒᵈ where
   toFun x := OrderDual.toDual xᶜ
   invFun x := (OrderDual.ofDual x)ᶜ
   left_inv x := IsAntitoneInvolution.compl_compl x
@@ -480,7 +480,7 @@ theorem isSkewOrthomodularPoset_def :
   ⟨fun h ↦ h.upperBounds_eq_of_le, fun h ↦ ⟨h⟩⟩
 
 /-- Characterization of `IsSkewOrthomodularPoset`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSkewOrthomodularPoset_iff {Q : Type*} [Orthoposet Q] :
     IsSkewOrthomodularPoset Q ↔
       ∀ x y : Q, x ≤ y → upperBounds {y} = upperBounds ({x} ∪ lowerBounds {y, xᶜ}) :=
@@ -605,7 +605,7 @@ theorem orthomodular_iff_isSkewOrthomodularPoset {P : Type*} [Orthoposet P]
 
 /-- Upgrades a skew orthomodular poset in which orthogonal pairs admit suprema to an
 `OrthomodularPoset`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def orthomodularPosetOfIsSkewOrthomodularPoset {P : Type*} [Orthoposet P]
     [IsSkewOrthomodularPoset P]
     (horth : ∀ ⦃x y : P⦄, Orthoposet.Orthogonal x y → ∃ z : P, IsLUB {x, y} z) :
@@ -682,7 +682,7 @@ theorem isStrongSkewOrthomodularPoset_def :
   ⟨fun h ↦ h.upperBounds_eq_of_setStrongLe, fun h ↦ ⟨h⟩⟩
 
 /-- Characterization of `IsStrongSkewOrthomodularPoset`. -/
-@[simp, grind =]
+@[grind =]
 theorem isStrongSkewOrthomodularPoset_iff {Q : Type*} [Orthoposet Q] :
     IsStrongSkewOrthomodularPoset Q ↔
       ∀ (A : Set Q) (y : Q), Order.SetStrongLe A {y} →
@@ -938,7 +938,7 @@ theorem isBooleanPoset_def (P : Type*) [Orthoposet P] :
   ⟨fun h ↦ h.toIsDistributivePoset, fun h ↦ @IsBooleanPoset.mk P _ h⟩
 
 /-- Characterization of `IsBooleanPoset` via the Larmerová–Rachůnek distributive law. -/
-@[simp, grind =]
+@[grind =]
 theorem isBooleanPoset_iff {P : Type*} [Orthoposet P] :
     IsBooleanPoset P ↔
       ∀ x y z : P,

@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Globally
-   Finite time and Globally Fixed-time stable Dynamical Systems for solving Inverse
-   Quasi-variational inequality problems", arXiv:2503.04590, https://arxiv.org/abs/2503.04590.
+   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Global
+   Finite-time and Global Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational
+   inequality problems", arXiv:2503.04590v1, https://arxiv.org/abs/2503.04590.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,8 +12,9 @@ module
 -/
 
 public import PaperLib.Analysis.ODE.CompactExit
-public import Papers.arxiv_2503_04590.Polyakov
+public import Papers.arxiv_2503_04590.Basic
 
+import Papers.arxiv_2503_04590.Polyakov
 import PaperLib.Analysis.ODE.PeanoDissipative
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -21,37 +22,36 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Fixed-Time Stability Analysis for IQVIPs (`arXiv:2503.04590`, Sections 4.2–4.5)
 
-Formalization of Sections 4.2–4.5 (`\label{sec3}`, lines 556–656) of Tran and Hai
-(`arXiv:2503.04590`), building on Polyakov's Lyapunov criterion (`Polyakov.lean`):
-1. **Fixed-time projection dynamical system (`\eqref{newydynamicalsystem}`, `\eqref{dnrho}`)**:
-   `fixedTimeGain` and `fixedTimeField`, positivity/vanishing criteria, and norm identity.
-2. **Remarks 4.1 & 4.2 (`\label{pro3}`, `\label{pro4-fixed}`)**: equivalence between IQVIP
-   solutions, equilibria of the nominal projection systems, and equilibria of the fixed-time
-   projection dynamical system.
-3. **Lemma 4.1 (`\label{prop.1}`) & Proposition 4.1 (`\label{uunique sol for DS}`)**: global
-   classical existence and uniqueness of forward trajectories for bi-power normalized flows on
-   proper spaces and for the fixed-time IQVIP projection dynamical system under Assumption `(A)`.
-4. **Theorem 4.2 (`\label{tr2}`) & sharper `(A)`-only corollary**: global fixed-time stability of
-   the unique IQVIP solution `u*` under Assumption `(A)` + `\eqref{dk cho beta}` (and under
-   Assumption `(A)` alone), in both general and trigonometric settling-time forms.
+Formalization of Sections 4.2–4.5 (lines 556–656) of Tran and Hai (`arXiv:2503.04590`),
+building on Polyakov's Lyapunov criterion (`Polyakov.lean`):
+1. **Fixed-time projection dynamical system (Eq. (4.2), Eq. (4.3))**: `fixedTimeGain` and
+   `fixedTimeField`, positivity/vanishing criteria, and norm identity.
+2. **Remarks 4.1 & 4.2 (lines 569–578)**: equivalence between IQVIP solutions, equilibria of the
+   nominal projection systems, and equilibria of the fixed-time projection dynamical system.
+3. **Lemma 4.1 & Proposition 4.1 (lines 584–614)**: global classical existence and uniqueness of
+   forward trajectories for bi-power normalized flows on proper spaces and for the fixed-time
+   IQVIP projection dynamical system under Assumption `(A)`.
+4. **Theorem 4.2 (lines 617–628) & sharper `(A)`-only corollary**: global fixed-time stability of
+   the unique IQVIP solution `u*` under Assumption `(A)` + Eq. (4.5) (and under Assumption `(A)`
+   alone), in both general and trigonometric settling-time forms.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set
 open scoped InnerProductSpace NNReal Topology
 
 namespace Papers.arxiv_2503_04590
 
-/-! ### 1. Fixed-Time Projection Dynamical System (`\eqref{newydynamicalsystem}`) -/
+/-! ### 1. Fixed-Time Projection Dynamical System (Eq. (4.2)) -/
 
 section FixedTimeVectorField
 
 variable {H : Type*} [NormedAddCommGroup H]
 
-/-- Bi-power norm-normalized scalar gain `c(u)` (`\eqref{dnrho}` / Lemma 4.1) for a general
+/-- Bi-power norm-normalized scalar gain `c(u)` (Eq. (4.3) / Lemma 4.1) for a general
 vector field `T : H → H`. -/
-noncomputable def biPowerNormGain (T : H → H) (a₁ a₂ r₁ r₂ : ℝ) (u : H) : ℝ := by
+@[expose] noncomputable def biPowerNormGain (T : H → H) (a₁ a₂ r₁ r₂ : ℝ) (u : H) : ℝ := by
   classical
   exact if T u = 0 then 0 else a₁ / ‖T u‖ ^ (1 - r₁) + a₂ / ‖T u‖ ^ (1 - r₂)
 
@@ -62,9 +62,9 @@ theorem biPowerNormGain_def (T : H → H) (a₁ a₂ r₁ r₂ : ℝ) (u : H) [D
   dsimp [biPowerNormGain]
   congr 1
 
-/-- Bi-power norm-normalized vector field `u ↦ -(c(u) • T(u))` (`\eqref{newydynamicalsystem}` /
-`\eqref{system3}`). -/
-noncomputable def biPowerNormField [NormedSpace ℝ H] (T : H → H) (a₁ a₂ r₁ r₂ : ℝ) (u : H) : H :=
+/-- Bi-power norm-normalized vector field `u ↦ -(c(u) • T(u))` (Eq. (4.2) / Eq. (4.4)). -/
+@[expose] noncomputable def biPowerNormField [NormedSpace ℝ H]
+    (T : H → H) (a₁ a₂ r₁ r₂ : ℝ) (u : H) : H :=
   -(biPowerNormGain T a₁ a₂ r₁ r₂ u • T u)
 
 /-- Definitional equality for `biPowerNormField`. -/
@@ -126,9 +126,9 @@ section IQVIFixedTime
 
 variable [InnerProductSpace ℝ H]
 
-/-- State-dependent gain function `ψ(u)` (`\eqref{dnrho}`, lines 561–568) for the fixed-time
-IQVIP projection dynamical system `\eqref{newydynamicalsystem}`. -/
-noncomputable def fixedTimeGain (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+/-- State-dependent gain function `ψ(u)` (Eq. (4.3), lines 561–568) for the fixed-time
+IQVIP projection dynamical system Eq. (4.2). -/
+@[expose] noncomputable def fixedTimeGain (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) (f : H → H)
     (α a₁ a₂ r₁ r₂ : ℝ) (u : H) : ℝ :=
   biPowerNormGain (iqviResidual Φ hne hcomp hconv f α) a₁ a₂ r₁ r₂ u
@@ -144,9 +144,9 @@ theorem fixedTimeGain_def (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
   dsimp [fixedTimeGain, biPowerNormGain]
   congr 1
 
-/-- Vector field of the fixed-time projection dynamical system `\eqref{newydynamicalsystem}`
+/-- Vector field of the fixed-time projection dynamical system Eq. (4.2)
 (line 558): `u ↦ -ψ(u) (f(u) - P_{Φ(u)}(f(u) - α u))`. -/
-noncomputable def fixedTimeField (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+@[expose] noncomputable def fixedTimeField (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) (f : H → H)
     (α a₁ a₂ r₁ r₂ : ℝ) (u : H) : H :=
   biPowerNormField (iqviResidual Φ hne hcomp hconv f α) a₁ a₂ r₁ r₂ u
@@ -192,7 +192,7 @@ section Remarks41And42
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Equivalence between equilibria of `\eqref{newydynamicalsystem}` and zeros of the projected
+/-- Equivalence between equilibria of Eq. (4.2) and zeros of the projected
 residual `iqviResidual`. -/
 theorem isEquilibrium_fixedTimeField_iff_iqviResidual_eq_zero (Φ : H → Set H)
     (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))
@@ -202,9 +202,9 @@ theorem isEquilibrium_fixedTimeField_iff_iqviResidual_eq_zero (Φ : H → Set H)
   rw [isEquilibrium_iff, fixedTimeField_def, neg_eq_zero, smul_eq_zero,
     fixedTimeGain_eq_zero_iff Φ hne hcomp hconv f ha₁ ha₂ r₁ r₂ uStar, or_self]
 
-/-- **Remark 4.1 (`\label{pro3}`, constant-gain case)**: `u*` is an equilibrium point of
-`\eqref{newydynamicalsystem}` if and only if it is an equilibrium point of the constant-gain
-nominal system `\eqref{firstdynamicalsystem1}`. -/
+/-- **Remark 4.1** (lines 569–571, constant-gain case): `u*` is an equilibrium point of
+Eq. (4.2) if and only if it is an equilibrium point of the constant-gain
+nominal system Eq. (2.2). -/
 theorem isEquilibrium_fixedTimeField_iff_nominalField (Φ : H → Set H)
     (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))
     {f : H → H} {α σ a₁ a₂ r₁ r₂ : ℝ} (hσ : 0 < σ) (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) {uStar : H} :
@@ -213,9 +213,9 @@ theorem isEquilibrium_fixedTimeField_iff_nominalField (Φ : H → Set H)
   rw [isEquilibrium_fixedTimeField_iff_iqviResidual_eq_zero Φ hne hcomp hconv ha₁ ha₂,
     isEquilibrium_iff, nominalField_def, neg_eq_zero, smul_eq_zero, or_iff_right hσ.ne']
 
-/-- **Remark 4.1 (`\label{pro3}`, time-varying gain `\eqref{firstdynamicalsystem}`)**: `u*` is an
-equilibrium point of `\eqref{newydynamicalsystem}` if and only if it is an equilibrium point of
-`\eqref{firstdynamicalsystem}` for every `t > 0`. -/
+/-- **Remark 4.1** (lines 569–571, time-varying gain Eq. (2.3)): `u*` is an
+equilibrium point of Eq. (4.2) if and only if it is an equilibrium point of
+Eq. (2.3) for every `t > 0`. -/
 theorem isEquilibrium_fixedTimeField_iff_nominalFieldTimeVar (Φ : H → Set H)
     (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))
     {f : H → H} {α a₁ a₂ r₁ r₂ : ℝ} {σ : ℝ → ℝ}
@@ -232,8 +232,8 @@ theorem isEquilibrium_fixedTimeField_iff_nominalFieldTimeVar (Φ : H → Set H)
       or_iff_right (hσ 1 one_pos).ne'] at h1
     exact h1
 
-/-- **Remark 4.2 (`\label{pro4-fixed}`)**: for `0 < α`, `u*` solves `IQVIP(Φ, f)` if and only if
-it is an equilibrium point of the fixed-time dynamical system `\eqref{newydynamicalsystem}`. -/
+/-- **Remark 4.2** (lines 576–578): for `0 < α`, `u*` solves `IQVIP(Φ, f)` if and only if
+it is an equilibrium point of the fixed-time dynamical system Eq. (4.2). -/
 theorem isIQVIPSol_iff_isEquilibrium_fixedTimeField (Φ : H → Set H)
     (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))
     {f : H → H} {α a₁ a₂ r₁ r₂ : ℝ} (hα : 0 < α) (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) {uStar : H} :
@@ -458,7 +458,7 @@ private lemma antitoneOn_half_norm_sq_Ici {T : H → H} {uBar : H}
   antitoneOn_half_norm_sq_Icc hT_pos ha₁ ha₂ (hx.restrict_Icc (ht₁.trans hle))
     ⟨ht₁, hle⟩ ⟨ht₁.trans hle, le_rfl⟩ hle
 
-/-- **Lemma 4.1 (`\label{prop.1}`, Garg et al. 2021, lines 584–599)**: on a proper real inner
+/-- **Lemma 4.1** (Garg et al. 2021, lines 584–599): on a proper real inner
 product space `H`, if `T : H → H` is locally Lipschitz with `T uBar = 0` and
 `⟪u - uBar, T u⟫ > 0` for all `u ≠ uBar`, and `a₁, a₂ > 0`, `r₁ ∈ (0, 1)`, `r₂ > 1`, then from
 every initial condition `u₀ : H` the differential equation `\dot{u} = -c(u) T(u)` admits a unique
@@ -671,10 +671,9 @@ theorem existsUnique_globalForwardODESol_biPowerNormField [ProperSpace H] {T : H
       exact hne (h_all t ht)
   exact ⟨⟨x, hx_global⟩, fun u₁ u₂ hu₁ hu₂ ↦ (huniq u₁ hu₁).trans (huniq u₂ hu₂).symm⟩
 
-/-- **Proposition 4.1 (`\label{uunique sol for DS}`, lines 601–614)**: under Assumption `(A)` on
-a proper Hilbert space `H`, for every initial condition `u₀ : H`, the fixed-time projection
-dynamical system `\eqref{newydynamicalsystem}` admits a unique global forward classical solution on
-`[0, ∞)`. -/
+/-- **Proposition 4.1** (lines 601–614): under Assumption `(A)` on a proper Hilbert space `H`, for
+every initial condition `u₀ : H`, the fixed-time projection dynamical system Eq. (4.2) admits a
+unique global forward classical solution on `[0, ∞)`. -/
 theorem existsUnique_globalForwardODESol_fixedTimeField [CompleteSpace H] [ProperSpace H]
     (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
     (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ a₁ a₂ r₁ r₂ : ℝ}
@@ -693,7 +692,8 @@ theorem existsUnique_globalForwardODESol_fixedTimeField [CompleteSpace H] [Prope
   have hTuStar : iqviResidual Φ hne hcomp hconv f α uStar = 0 :=
     (isIQVIPSol_iff_iqviResidual_eq_zero Φ hne hcomp hconv hA.alpha_pos).mp huStar
   have hT_lip : LocallyLipschitz (iqviResidual Φ hne hcomp hconv f α) :=
-    (lipschitzWith_iqviResidual Φ hne hcomp hconv hA).locallyLipschitz
+    (lipschitzWith_iqviResidual Φ hne hcomp hconv hA.lip hA.movingProjLip
+      hA.alpha_pos.le).locallyLipschitz
   have hT_pos : ∀ u ≠ uStar, 0 < ⟪u - uStar, iqviResidual Φ hne hcomp hconv f α u⟫_ℝ := by
     intro u hu
     have hκ : 0 < α - Real.sqrt (L ^ 2 + α ^ 2 - 2 * α * β) - μ := by
@@ -818,12 +818,10 @@ private lemma isFixedTimeStable_biPowerNormField_of_kappa [ProperSpace H]
     {T : H → H} {uStar : H} {κ M_up a₁ a₂ r₁ r₂ : ℝ}
     (hκ : 0 < κ) (hM : 0 < M_up) (ha₁ : 0 < a₁) (ha₂ : 0 < a₂)
     (hr₁ : 0 < r₁) (hr₁' : r₁ < 1) (hr₂ : 1 < r₂)
-    (hTuStar : T uStar = 0)
+    (hT_cont : Continuous T) (hTuStar : T uStar = 0)
     (h_inner : ∀ u, κ * ‖u - uStar‖ ^ 2 ≤ ⟪u - uStar, T u⟫_ℝ)
     (h_norm_le : ∀ u, ‖T u‖ ≤ M_up * ‖u - uStar‖)
-    (h_norm_ge : ∀ u, κ * ‖u - uStar‖ ≤ ‖T u‖)
-    (hex : ∀ u₀ : H, ∃ u : ℝ → H,
-      ODE.IsGlobalForwardODESol (biPowerNormField T a₁ a₂ r₁ r₂) Set.univ u₀ u) :
+    (h_norm_ge : ∀ u, κ * ‖u - uStar‖ ≤ ‖T u‖) :
     let p₁ : ℝ := (1 + r₁) / 2
     let p₂ : ℝ := (1 + r₂) / 2
     let q₁ : ℝ := a₁ * κ / M_up ^ (1 - r₁)
@@ -843,26 +841,25 @@ private lemma isFixedTimeStable_biPowerNormField_of_kappa [ProperSpace H]
   have hp₂' : 1 < p₂ * (1 : ℝ) := by dsimp [p₂]; linarith
   have huStar : IsEquilibrium (biPowerNormField T a₁ a₂ r₁ r₂) uStar := by
     simp [isEquilibrium_iff, biPowerNormField_def, hTuStar]
+  have hF_cont : Continuous (biPowerNormField T a₁ a₂ r₁ r₂) :=
+    continuous_biPowerNormField hT_cont ha₁.le ha₂.le hr₁ (zero_lt_one.trans hr₂)
   obtain ⟨hstab, hsettle⟩ := polyakov_isFixedTimeStable
     (V := fun z ↦ (1 / 2 : ℝ) * ‖z - uStar‖ ^ 2) (V' := fun z ↦ innerSL ℝ (z - uStar))
-    hs₁ hs₂ hp₁ hp₂ zero_lt_one hp₁' hp₂' huStar
+    hs₁ hs₂ hp₁ hp₂ zero_lt_one hp₁' hp₂' huStar hF_cont
     (continuous_const.mul ((continuous_norm.comp (continuous_id.sub continuous_const)).pow 2))
     (by simp) (fun z hz ↦ mul_pos (by norm_num) (sq_pos_of_pos (norm_sub_pos_iff.mpr hz)))
     (half_norm_sq_radiallyUnbounded uStar)
     (fun z hz ↦
       half_norm_sq_lyapunov_ineq hκ hM ha₁ ha₂ hr₁ hr₁' hr₂ h_inner h_norm_le h_norm_ge hz)
-    hex
   exact ⟨hstab, fun u₀ u hu t ht ↦ hsettle u₀ u hu t (by simpa [Real.rpow_one] using ht)⟩
 
 private lemma isFixedTimeStable_biPowerNormField_of_kappa_trig [ProperSpace H]
     {T : H → H} {uStar : H} {κ M_up a₁ a₂ ξ : ℝ}
     (hκ : 0 < κ) (hM : 0 < M_up) (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hξ : 1 < ξ)
-    (hTuStar : T uStar = 0)
+    (hT_cont : Continuous T) (hTuStar : T uStar = 0)
     (h_inner : ∀ u, κ * ‖u - uStar‖ ^ 2 ≤ ⟪u - uStar, T u⟫_ℝ)
     (h_norm_le : ∀ u, ‖T u‖ ≤ M_up * ‖u - uStar‖)
-    (h_norm_ge : ∀ u, κ * ‖u - uStar‖ ≤ ‖T u‖)
-    (hex : ∀ u₀ : H, ∃ u : ℝ → H,
-      ODE.IsGlobalForwardODESol (biPowerNormField T a₁ a₂ (1 - 1 / ξ) (1 + 1 / ξ)) Set.univ u₀ u) :
+    (h_norm_ge : ∀ u, κ * ‖u - uStar‖ ≤ ‖T u‖) :
     let r₁ : ℝ := 1 - 1 / ξ
     let r₂ : ℝ := 1 + 1 / ξ
     let p₁ : ℝ := (1 + r₁) / 2
@@ -886,12 +883,14 @@ private lemma isFixedTimeStable_biPowerNormField_of_kappa_trig [ProperSpace H]
   have hs₂ : 0 < s₂ := by dsimp [s₂, q₂]; positivity
   have huStar : IsEquilibrium (biPowerNormField T a₁ a₂ r₁ r₂) uStar := by
     simp [isEquilibrium_iff, biPowerNormField_def, hTuStar]
+  have hF_cont : Continuous (biPowerNormField T a₁ a₂ r₁ r₂) :=
+    continuous_biPowerNormField hT_cont ha₁.le ha₂.le hr₁ (zero_lt_one.trans hr₂)
   refine polyakov_isFixedTimeStable_trig
     (V := fun z ↦ (1 / 2 : ℝ) * ‖z - uStar‖ ^ 2) (V' := fun z ↦ innerSL ℝ (z - uStar))
-    hs₁ hs₂ hξ huStar
+    hs₁ hs₂ hξ huStar hF_cont
     (continuous_const.mul ((continuous_norm.comp (continuous_id.sub continuous_const)).pow 2))
     (by simp) (fun z hz ↦ mul_pos (by norm_num) (sq_pos_of_pos (norm_sub_pos_iff.mpr hz)))
-    (half_norm_sq_radiallyUnbounded uStar) (fun z hz ↦ ?_) hex
+    (half_norm_sq_radiallyUnbounded uStar) (fun z hz ↦ ?_)
   obtain ⟨hfd, hle⟩ :=
     half_norm_sq_lyapunov_ineq hκ hM ha₁ ha₂ hr₁ hr₁' hr₂ h_inner h_norm_le h_norm_ge hz
   refine ⟨hfd, ?_⟩
@@ -952,12 +951,12 @@ private lemma iqviResidual_bounds_of_assumptionA [Nontrivial H]
   · have h := norm_iqviResidual_ge_of_assumptionA Φ hne hcomp hconv hA huStar u
     dsimp [c]; linarith
 
-/-- **Theorem 4.2 (`\label{tr2}`, general exponent form, lines 617–624)**: under Assumption `(A)`
-and `\eqref{dk cho beta}` (`√(L^2 + α^2 - 2αβ) + μ < β`) on a proper Hilbert space `H`, for any
+/-- **Theorem 4.2** (general exponent form, lines 617–624): under Assumption `(A)`
+and Eq. (4.5) (`√(L^2 + α^2 - 2αβ) + μ < β`) on a proper Hilbert space `H`, for any
 `a₁, a₂ > 0`, `r₁ ∈ (0, 1)`, `r₂ > 1`, the unique IQVIP solution `u*` is a globally fixed-time
-stable equilibrium of `\eqref{newydynamicalsystem}` with explicit settling horizon
+stable equilibrium of Eq. (4.2) with explicit settling horizon
 `1 / (s₁ * (1 - p₁)) + 1 / (s₂ * (p₂ - 1))`. -/
-theorem isFixedTimeStable_fixedTimeField_of_beta [CompleteSpace H] [ProperSpace H] [Nontrivial H]
+theorem isFixedTimeStable_fixedTimeField_of_beta [ProperSpace H] [Nontrivial H]
     (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
     (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ a₁ a₂ r₁ r₂ : ℝ}
     (hA : IsAssumptionA Φ hne hcomp hconv f L β α μ)
@@ -976,17 +975,18 @@ theorem isFixedTimeStable_fixedTimeField_of_beta [CompleteSpace H] [ProperSpace 
           ∀ t ≥ 1 / (s₁ * (1 - p₁)) + 1 / (s₂ * (p₂ - 1)), u t = uStar := by
   obtain ⟨hκ, hM, h_in, h_le, h_ge⟩ :=
     iqviResidual_bounds_of_beta Φ hne hcomp hconv hA hbeta huStar
-  exact isFixedTimeStable_biPowerNormField_of_kappa hκ hM ha₁ ha₂ hr₁ hr₁' hr₂
+  have hT_cont : Continuous (iqviResidual Φ hne hcomp hconv f α) :=
+    (lipschitzWith_iqviResidual Φ hne hcomp hconv hA.lip hA.movingProjLip
+      hA.alpha_pos.le).continuous
+  exact isFixedTimeStable_biPowerNormField_of_kappa hκ hM ha₁ ha₂ hr₁ hr₁' hr₂ hT_cont
     ((isIQVIPSol_iff_iqviResidual_eq_zero Φ hne hcomp hconv hA.alpha_pos).mp huStar)
     h_in h_le h_ge
-    (fun u₀ ↦ (existsUnique_globalForwardODESol_fixedTimeField Φ hne hcomp hconv hA
-      ha₁ ha₂ hr₁ hr₁' hr₂ u₀).1)
 
-/-- **Theorem 4.2 (`\label{tr2}`, trigonometric specialization, lines 625–627)**: taking
+/-- **Theorem 4.2** (trigonometric specialization, lines 625–627): taking
 `r₁ = 1 - 1 / ξ` and `r₂ = 1 + 1 / ξ` (`1 < ξ`) yields the closed-form settling-time bound
 `Tmax = Real.pi * ξ / Real.sqrt (s₁ * s₂)`. -/
-theorem isFixedTimeStable_fixedTimeField_of_beta_trig [CompleteSpace H] [ProperSpace H]
-    [Nontrivial H] (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
+theorem isFixedTimeStable_fixedTimeField_of_beta_trig [ProperSpace H] [Nontrivial H]
+    (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
     (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ a₁ a₂ ξ : ℝ}
     (hA : IsAssumptionA Φ hne hcomp hconv f L β α μ)
     (hbeta : Real.sqrt (L ^ 2 + α ^ 2 - 2 * α * β) + μ < β)
@@ -1002,24 +1002,21 @@ theorem isFixedTimeStable_fixedTimeField_of_beta_trig [CompleteSpace H] [ProperS
         ODE.IsGlobalForwardODESol (fixedTimeField Φ hne hcomp hconv f α a₁ a₂ r₁ r₂)
           Set.univ u₀ u →
           ∀ t ≥ Real.pi * ξ / Real.sqrt (s₁ * s₂), u t = uStar := by
-  have hξ_pos : 0 < ξ := zero_lt_one.trans hξ
-  have hr₁ : 0 < 1 - 1 / ξ := by rw [sub_pos, div_lt_one hξ_pos]; exact hξ
-  have hr₁' : 1 - 1 / ξ < 1 := by linarith [one_div_pos.mpr hξ_pos]
-  have hr₂ : 1 < 1 + 1 / ξ := by linarith [one_div_pos.mpr hξ_pos]
   obtain ⟨hκ, hM, h_in, h_le, h_ge⟩ :=
     iqviResidual_bounds_of_beta Φ hne hcomp hconv hA hbeta huStar
-  exact isFixedTimeStable_biPowerNormField_of_kappa_trig hκ hM ha₁ ha₂ hξ
+  have hT_cont : Continuous (iqviResidual Φ hne hcomp hconv f α) :=
+    (lipschitzWith_iqviResidual Φ hne hcomp hconv hA.lip hA.movingProjLip
+      hA.alpha_pos.le).continuous
+  exact isFixedTimeStable_biPowerNormField_of_kappa_trig hκ hM ha₁ ha₂ hξ hT_cont
     ((isIQVIPSol_iff_iqviResidual_eq_zero Φ hne hcomp hconv hA.alpha_pos).mp huStar)
     h_in h_le h_ge
-    (fun u₀ ↦ (existsUnique_globalForwardODESol_fixedTimeField Φ hne hcomp hconv hA
-      ha₁ ha₂ hr₁ hr₁' hr₂ u₀).1)
 
 /-- **Sharper `(A)`-only fixed-time stability theorem (general exponent form)**: without
-requiring `\eqref{dk cho beta}`, Assumption `(A)` alone implies global fixed-time stability of
-the unique IQVIP solution `u*` for `\eqref{newydynamicalsystem}` with gain margin
+requiring Eq. (4.5), Assumption `(A)` alone implies global fixed-time stability of
+the unique IQVIP solution `u*` for Eq. (4.2) with gain margin
 `α - μ - √(L^2 + α^2 - 2αβ) > 0`. -/
-theorem isFixedTimeStable_fixedTimeField_of_assumptionA [CompleteSpace H] [ProperSpace H]
-    [Nontrivial H] (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
+theorem isFixedTimeStable_fixedTimeField_of_assumptionA [ProperSpace H] [Nontrivial H]
+    (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
     (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ a₁ a₂ r₁ r₂ : ℝ}
     (hA : IsAssumptionA Φ hne hcomp hconv f L β α μ)
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hr₁ : 0 < r₁) (hr₁' : r₁ < 1) (hr₂ : 1 < r₂)
@@ -1036,17 +1033,18 @@ theorem isFixedTimeStable_fixedTimeField_of_assumptionA [CompleteSpace H] [Prope
           ∀ t ≥ 1 / (s₁ * (1 - p₁)) + 1 / (s₂ * (p₂ - 1)), u t = uStar := by
   obtain ⟨hκ, hM, h_in, h_le, h_ge⟩ :=
     iqviResidual_bounds_of_assumptionA Φ hne hcomp hconv hA huStar
-  exact isFixedTimeStable_biPowerNormField_of_kappa hκ hM ha₁ ha₂ hr₁ hr₁' hr₂
+  have hT_cont : Continuous (iqviResidual Φ hne hcomp hconv f α) :=
+    (lipschitzWith_iqviResidual Φ hne hcomp hconv hA.lip hA.movingProjLip
+      hA.alpha_pos.le).continuous
+  exact isFixedTimeStable_biPowerNormField_of_kappa hκ hM ha₁ ha₂ hr₁ hr₁' hr₂ hT_cont
     ((isIQVIPSol_iff_iqviResidual_eq_zero Φ hne hcomp hconv hA.alpha_pos).mp huStar)
     h_in h_le h_ge
-    (fun u₀ ↦ (existsUnique_globalForwardODESol_fixedTimeField Φ hne hcomp hconv hA
-      ha₁ ha₂ hr₁ hr₁' hr₂ u₀).1)
 
 /-- **Sharper `(A)`-only fixed-time stability theorem (trigonometric specialization)**:
 under Assumption `(A)` alone with `r₁ = 1 - 1 / ξ` and `r₂ = 1 + 1 / ξ` (`1 < ξ`), `u*` is
 globally fixed-time stable with settling horizon `Tmax = Real.pi * ξ / Real.sqrt (s₁ * s₂)`. -/
-theorem isFixedTimeStable_fixedTimeField_of_assumptionA_trig [CompleteSpace H] [ProperSpace H]
-    [Nontrivial H] (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
+theorem isFixedTimeStable_fixedTimeField_of_assumptionA_trig [ProperSpace H] [Nontrivial H]
+    (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
     (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ a₁ a₂ ξ : ℝ}
     (hA : IsAssumptionA Φ hne hcomp hconv f L β α μ)
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hξ : 1 < ξ)
@@ -1061,17 +1059,14 @@ theorem isFixedTimeStable_fixedTimeField_of_assumptionA_trig [CompleteSpace H] [
         ODE.IsGlobalForwardODESol (fixedTimeField Φ hne hcomp hconv f α a₁ a₂ r₁ r₂)
           Set.univ u₀ u →
           ∀ t ≥ Real.pi * ξ / Real.sqrt (s₁ * s₂), u t = uStar := by
-  have hξ_pos : 0 < ξ := zero_lt_one.trans hξ
-  have hr₁ : 0 < 1 - 1 / ξ := by rw [sub_pos, div_lt_one hξ_pos]; exact hξ
-  have hr₁' : 1 - 1 / ξ < 1 := by linarith [one_div_pos.mpr hξ_pos]
-  have hr₂ : 1 < 1 + 1 / ξ := by linarith [one_div_pos.mpr hξ_pos]
   obtain ⟨hκ, hM, h_in, h_le, h_ge⟩ :=
     iqviResidual_bounds_of_assumptionA Φ hne hcomp hconv hA huStar
-  exact isFixedTimeStable_biPowerNormField_of_kappa_trig hκ hM ha₁ ha₂ hξ
+  have hT_cont : Continuous (iqviResidual Φ hne hcomp hconv f α) :=
+    (lipschitzWith_iqviResidual Φ hne hcomp hconv hA.lip hA.movingProjLip
+      hA.alpha_pos.le).continuous
+  exact isFixedTimeStable_biPowerNormField_of_kappa_trig hκ hM ha₁ ha₂ hξ hT_cont
     ((isIQVIPSol_iff_iqviResidual_eq_zero Φ hne hcomp hconv hA.alpha_pos).mp huStar)
     h_in h_le h_ge
-    (fun u₀ ↦ (existsUnique_globalForwardODESol_fixedTimeField Φ hne hcomp hconv hA
-      ha₁ ha₂ hr₁ hr₁' hr₂ u₀).1)
 
 end Theorem42
 

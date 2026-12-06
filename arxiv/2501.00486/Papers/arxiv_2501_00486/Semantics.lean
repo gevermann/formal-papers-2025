@@ -376,7 +376,7 @@ theorem domOfSort_mono (F : Frame.{v}) {τ₁ τ₂ : SortType} (h : τ₁ ≤ �
   rcases h with rfl | rfl
   · exact Set.Subset.rfl
   · intro d _
-    exact mem_domOfSort_agtOrObj d
+    exact F.mem_domOfSort_agtOrObj d
 
 /-- Because both $D_{\mathtt{agt}}$ and $D_{\mathtt{obj}}$ are non-empty, domain inclusion
 $D_{\tau_1} \subseteq D_{\tau_2}$ is equivalent to syntactic subtyping $\tau_1 \preccurlyeq
@@ -662,8 +662,7 @@ theorem pair_mem_diagRelSet {F : Frame.{v}} {d₁ d₂ : F.Domain} :
 def diagRelExtension (F : Frame.{v}) : F.RelExtension :=
   ⟨F.diagRelSet, 2, by rintro _ ⟨d, rfl⟩; rfl⟩
 
-@[simp] theorem val_diagRelExtension (F : Frame.{v}) : F.diagRelExtension.1 = F.diagRelSet := by
-  rfl
+@[simp] theorem val_diagRelExtension (F : Frame.{v}) : F.diagRelExtension.1 = F.diagRelSet := by rfl
 
 /-- Lift of a typed tuple subset $A \subseteq D_{\tau_1} \times \cdots \times D_{\tau_n}$ to its
 erased uniform-arity relation extension in `F.RelExtension`. -/
@@ -881,17 +880,17 @@ noncomputable def relSet (M : Model.{u, v} S) (P : S.Rel) (w : M.World) : Set (L
 theorem relSet_eqRel (M : Model.{u, v} S) (w : M.World) :
     M.relSet S.eqRel w = M.toFrame.diagRelSet := by
   classical
-  unfold relSet
+  change (if h : S.eqRel = S.eqRel then M.toFrame.diagRelSet
+    else Frame.Tuple.toList '' M.interpRel ⟨S.eqRel, h⟩ w) = M.toFrame.diagRelSet
   simp
 
 /-- For $P \neq {=}$, `M.relSet P w` is the image under `Tuple.toList` of `M.interpRel ⟨P, h⟩ w`. -/
 theorem relSet_of_ne (M : Model.{u, v} S) {P : S.Rel} (h : P ≠ S.eqRel) (w : M.World) :
     M.relSet P w = Frame.Tuple.toList '' M.interpRel ⟨P, h⟩ w := by
   classical
-  unfold relSet
-  split_ifs with heq
-  · exact absurd heq h
-  · rfl
+  change (if h' : P = S.eqRel then M.toFrame.diagRelSet
+    else Frame.Tuple.toList '' M.interpRel ⟨P, h'⟩ w) = _
+  simp [h]
 
 /-- Because `Tuple.toList` is injective, membership of an erased tuple `ds.toList` in
 `M.relSet P w` for $P \neq {=}$ coincides with `ds ∈ M.interpRel ⟨P, h⟩ w`. -/
@@ -917,14 +916,14 @@ def evalTerm (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S)
 theorem evalTerm_var (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S) (x : S.Var) :
     M.evalTerm w v (Term.var x) = (v x).castSort (Term.sort_var x).symm := by
   unfold evalTerm
-  rw [Term.recOnTerm_var]
+  rw [Term.recOnTerm_var (motive := fun t ↦ M.toFrame.Elem t.sort)]
 
 @[simp]
 theorem evalTerm_const (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S)
     (c : S.Const) :
     M.evalTerm w v (Term.const c) = (M.interpConst c w).castSort (Term.sort_const c).symm := by
   unfold evalTerm
-  rw [Term.recOnTerm_const]
+  rw [Term.recOnTerm_const (motive := fun t ↦ M.toFrame.Elem t.sort)]
 
 @[simp]
 theorem evalTerm_app (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S)
@@ -934,13 +933,14 @@ theorem evalTerm_app (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame
       (M.interpFunc f w (fun i ↦ (M.evalTerm w v (args i)).ofLE (hargs i))).castSort
         (Term.sort_app f args hargs).symm := by
   unfold evalTerm
-  rw [Term.recOnTerm_app]
+  rw [Term.recOnTerm_app (motive := fun t ↦ M.toFrame.Elem t.sort)]
 
 /-- Underlying domain congruence of `Model.evalTerm` across equal terms. -/
 theorem evalTerm_val_congr (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S)
     {t₁ t₂ : Term S} (h : t₁ = t₂) :
     (M.evalTerm w v t₁).1 = (M.evalTerm w v t₂).1 := by
-  subst h; rfl
+  cases h
+  exact congrArg Subtype.val (rfl : M.evalTerm w v t₁ = M.evalTerm w v t₁)
 
 /-- Updating `v` at a variable `x` not occurring in `t` leaves the extension of `t` unchanged. -/
 theorem evalTerm_update_of_not_mem_vars (M : Model.{u, v} S) (w : M.World)
@@ -954,7 +954,7 @@ theorem evalTerm_update_of_not_mem_vars (M : Model.{u, v} S) (w : M.World)
   | const _ => simp
   | app _ _ _ ih =>
     simp only [Term.mem_vars_app, not_exists] at hx
-    simp only [evalTerm_app]
+    simp only [M.evalTerm_app]
     congr 1; congr 1; funext i
     rw [ih i (hx i)]
 
@@ -1002,7 +1002,7 @@ theorem satisfies_rel (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFram
     M.Satisfies w v (Formula.rel P args hargs) ↔
       List.ofFn (fun i ↦ (M.evalTerm w v (args i)).1) ∈ M.relSet P w := by
   unfold Satisfies
-  rw [Formula.recOnFormula_rel]
+  rw [Formula.recOnFormula_rel (motive := fun _ ↦ M.World → Valuation M.toFrame S → Prop)]
 
 /-- For a non-equality relation symbol $P \neq {=}$, satisfaction of $P(t_1, \dots, t_n)$ holds if
 and only if the coerced tuple of term extensions belongs to `M.interpRel ⟨P, hP⟩ w`. -/
@@ -1020,14 +1020,14 @@ theorem satisfies_neg (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFram
     (φ : Formula S) :
     M.Satisfies w v φ.neg ↔ ¬ M.Satisfies w v φ := by
   unfold Satisfies
-  rw [Formula.recOnFormula_neg]
+  rw [Formula.recOnFormula_neg (motive := fun _ ↦ M.World → Valuation M.toFrame S → Prop)]
 
 @[simp]
 theorem satisfies_conj (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S)
     (φ ψ : Formula S) :
     M.Satisfies w v (φ.conj ψ) ↔ M.Satisfies w v φ ∧ M.Satisfies w v ψ := by
   unfold Satisfies
-  rw [Formula.recOnFormula_conj]
+  rw [Formula.recOnFormula_conj (motive := fun _ ↦ M.World → Valuation M.toFrame S → Prop)]
 
 @[simp]
 theorem satisfies_knows (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S)
@@ -1036,7 +1036,7 @@ theorem satisfies_knows (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFr
       ∀ w' : M.World, (w, w') ∈ M.rel (M.toFrame.toAgent ((M.evalTerm w v s).castSort hs)) →
         M.Satisfies w' v φ := by
   unfold Satisfies
-  rw [Formula.recOnFormula_knows]
+  rw [Formula.recOnFormula_knows (motive := fun _ ↦ M.World → Valuation M.toFrame S → Prop)]
 
 @[simp]
 theorem satisfies_all (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S)
@@ -1044,21 +1044,21 @@ theorem satisfies_all (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFram
     M.Satisfies w v (Formula.all x φ) ↔
       ∀ d : M.toFrame.Elem (S.varSort x), M.Satisfies w (v.update x d) φ := by
   unfold Satisfies
-  rw [Formula.recOnFormula_all]
+  rw [Formula.recOnFormula_all (motive := fun _ ↦ M.World → Valuation M.toFrame S → Prop)]
 
 @[simp]
 theorem satisfies_eqTerm (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S)
     (t s : Term S) :
     M.Satisfies w v (Formula.eqTerm t s) ↔ (M.evalTerm w v t).1 = (M.evalTerm w v s).1 := by
   have hlen : (S.relArgSorts S.eqRel).length = 2 := by simp
-  rw [Formula.eqTerm_def, satisfies_rel, relSet_eqRel, list_ofFn_len_two hlen]
+  rw [Formula.eqTerm_def, M.satisfies_rel, M.relSet_eqRel, list_ofFn_len_two hlen]
   simpa using Frame.pair_mem_diagRelSet
 
 @[simp]
 theorem satisfies_neTerm (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S)
     (t s : Term S) :
     M.Satisfies w v (Formula.neTerm t s) ↔ (M.evalTerm w v t).1 ≠ (M.evalTerm w v s).1 := by
-  rw [Formula.neTerm_def, satisfies_neg, satisfies_eqTerm]
+  rw [Formula.neTerm_def, M.satisfies_neg, M.satisfies_eqTerm]
 
 @[simp]
 theorem satisfies_imp (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S)
@@ -1073,7 +1073,7 @@ theorem satisfies_ex (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame
     (x : S.Var) (φ : Formula S) :
     M.Satisfies w v (Formula.ex x φ) ↔
       ∃ d : M.toFrame.Elem (S.varSort x), M.Satisfies w (v.update x d) φ := by
-  rw [Formula.ex_def, satisfies_neg, satisfies_all]
+  rw [Formula.ex_def, M.satisfies_neg, M.satisfies_all]
   simp only [satisfies_neg, Classical.not_forall, Classical.not_not]
 
 @[simp]
@@ -1081,7 +1081,7 @@ theorem satisfies_unaryRel (M : Model.{u, v} S) (w : M.World) (v : Valuation M.t
     (P : S.Rel) (t : Term S) {τ : SortType} (hP : S.relArgSorts P = [τ]) (ht : t.sort ≤ τ) :
     M.Satisfies w v (Formula.unaryRel P t hP ht) ↔ [(M.evalTerm w v t).1] ∈ M.relSet P w := by
   have hlen : (S.relArgSorts P).length = 1 := by simp [hP]
-  rw [Formula.unaryRel_def, satisfies_rel, list_ofFn_len_one hlen]
+  rw [Formula.unaryRel_def, M.satisfies_rel, list_ofFn_len_one hlen]
 
 /-- Characterization of `satisfies_unaryRel` directly in terms of `M.interpRel`. -/
 theorem satisfies_unaryRel_iff_mem_interpRel (M : Model.{u, v} S) (w : M.World)
@@ -1222,8 +1222,7 @@ def IsValid {S : Signature.{u}} (φ : Formula S) : Prop :=
 /-- Explicit unfolding of `Formula.IsValid`. -/
 theorem isValid_def {S : Signature.{u}} (φ : Formula S) :
     Formula.IsValid.{u, v} φ ↔
-      ∀ (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S), M.Satisfies w v φ := by
-  rfl
+      ∀ (M : Model.{u, v} S) (w : M.World) (v : Valuation M.toFrame S), M.Satisfies w v φ := by rfl
 
 /-- For any variable $x$, constant $c$, and unary relation symbol $P$ of argument sort
 $\langle \mathtt{agt\_or\_obj} \rangle$, the formula $x = c \to (P(x) \to P(c))$ is valid in

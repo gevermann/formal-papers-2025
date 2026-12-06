@@ -43,7 +43,7 @@ Lean axioms using canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
   `Papers.arxiv_2510_05707.multipleShootingLoss`,
   `Papers.arxiv_2510_05707.lyapunovDecayLoss`, together with nonnegativity and zero-loss
   characterizations.
-* **Section 5.1 & 5.5 Manifolds and LASA velocity ODE**:
+* **Section 5.1 & 5.6 Manifolds and LASA velocity ODE**:
   `spd2LyapunovCandidate`, `spd2_traceMetric_pos_of_ne_zero`, `PoseManifold`,
   `MultiPoseManifold`, `finrank_tangentSpace_poseManifold`,
   `finrank_tangentSpace_multiPoseManifold`, `piecewiseLinearVelocity`, `lasaTargetODE`,
@@ -53,13 +53,14 @@ Lean axioms using canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 * `root.tex` (`arXiv:2510.05707v1`):
   * Section 4.4: three-stage losses.
-  * Section 5.1, Section 5.5: `\mathcal{S}^2_{++}`,
+  * Section 5.1, Section 5.6: `\mathcal{S}^2_{++}`,
     `ℝ^3 × S^3`, `(ℝ^3 × S^3)^L`, and LASA target velocity field.
 
 ## Formalization notes
 
-* None for the statements formalized here; see `Papers/arxiv_2510_05707/README.md`
-  (`## Formalization Notes`).
+* See `Papers/arxiv_2510_05707/README.md` (`## Formalization Notes`, item 4) for the minor
+  indexing, tangent-norm, and bound-variable normalizations in `tangentPretrainLoss`
+  (`root.tex:885-888`) and `lyapunovDecayLoss` (`root.tex:907-909`).
 -/
 
 public section

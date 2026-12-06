@@ -19,11 +19,11 @@ import Papers.arxiv_2506_02220.UpperTriangularShell
 /-!
 # Distribution of the Upper-Triangular Gram-Schmidt Factor `R`
 
-This module formalizes Theorem 5 (`\label{thm: main for R}`) for the $n$-vector spherical spin model
+This module formalizes Theorem 5 (`main.tex:582-592`) for the $n$-vector spherical spin model
 in the over-parameterized regime $n \ge k + 1$, giving the exact integral representation and
 pushforward measure of `gramSchmidtR` onto `strictUpperSupport k` under the repaired marginalized
 density `strictUpperDensity`, together with a counterexample refuting the literal
-index-swapped exponent in `\label{eqn: sphere density}`.
+index-swapped exponent in Equation (25).
 
 ## Main declarations
 
@@ -31,34 +31,34 @@ index-swapped exponent in `\label{eqn: sphere density}`.
   `partitionFunction_eq_integral_strictUpperDensity`, `integral_boltzmannMeasure_gramSchmidtR`,
   `boltzmannMeasure_map_gramSchmidtR`,
   `ae_gramSchmidtR_mem_upperTriangularPosDiagSet_boltzmannMeasure`.
-- **Counterexample (`eqn: sphere density`)**: `paperUpperExponent`,
+- **Counterexample (Equation (25))**: `paperUpperExponent`,
   `paperUpperDensity`, `not_paperUpperDensity_proportional_strictUpperDensity`.
 
 ## Source correspondence
 
-- `main.tex` (`\label{thm: main for R}`, lines 582-592, 622-649):
+- `main.tex` (Theorem 5, Equation (24), lines 582-592, 622-649):
   `integral_boltzmannWeight_gramSchmidtR`, `partitionFunction_eq_integral_strictUpperDensity`,
   `integral_boltzmannMeasure_gramSchmidtR`, `boltzmannMeasure_map_gramSchmidtR`,
   `ae_gramSchmidtR_mem_upperTriangularPosDiagSet_boltzmannMeasure`.
-- `main.tex` (`\label{eqn: sphere density}`, lines 596-605):
+- `main.tex` (Equation (25), lines 596-605):
   `paperUpperExponent`, `paperUpperDensity`,
   `not_paperUpperDensity_proportional_strictUpperDensity`.
 
 ## Formalization notes
 
-- **`\label{eqn: sphere density}` (`main.tex:599-603`)**:
+- **Equation (25) (`main.tex:599-603`)**:
   The paper writes the exponent inside $p_U(\{R_{ij}\}_{i<j})$ as
   $\beta n \sum_{j=1}^k \sum_{i,i'=1}^j R_{ij} R_{i'j} A_{ii'}$ (implemented in
   `paperUpperExponent` / `paperUpperDensity`), which transposes $R$ relative to
   $\mathrm{tr}(A R^\top R) = \sum_{j=1}^k \sum_{i,i'=j}^k R_{ji} R_{ji'} A_{ii'}$ (whereas
-  `\label{eqn: distribution of R}` already gives $\sum_{i,j} \langle r_i, r_j \rangle A_{ij}$
+  Equation (24) already gives $\sum_{i,j} \langle r_i, r_j \rangle A_{ij}$
   with columns $r_i$, i.e. $\mathrm{tr}(A R^\top R)$). This literal exponent is false even up to
   an overall normalizing constant: for $n = 3$, $k = 2$, $\beta = 1$, and
   $A = \mathrm{diag}(1, 0)$, the true density `strictUpperDensity` is constant on
   `openStrictUpperSupport 2`, whereas `paperUpperDensity` takes distinct values at $u = 0$ and
   $u = 1/2$ (`not_paperUpperDensity_proportional_strictUpperDensity`). The repaired marginalized
   density using $\mathrm{tr}(A R^\top R)$ is formalized as `strictUpperDensity` in
-  `Papers.«arxiv-2506.02220».UpperTriangularLebesgue` and justified by
+  `Papers.arxiv_2506_02220` (`UpperTriangularLebesgue.lean`) and justified by
   `integral_boltzmannWeight_gramSchmidtR`.
 -/
 
@@ -422,10 +422,10 @@ theorem ae_gramSchmidtR_mem_upperTriangularPosDiagSet_boltzmannMeasure
   filter_upwards [ae_transpose_mul_self_posDef_boltzmannMeasure hk β A] with X hX
   exact gramSchmidtR_mem_upperTriangularPosDiagSet hX
 
-/-! ### Case 1 Erratum Counterexample for `\label{eqn: sphere density}` -/
+/-! ### Counterexample for Equation (25) (`main.tex:599-603`) -/
 
 /-- The literal index-swapped exponent `∑_{j=1}^k ∑_{i,i'=1}^j R_{ij} R_{i'j} A_{ii'}` appearing
-in `\label{eqn: sphere density}` (`main.tex:600`), which transposes
+in Equation (25) (`main.tex:600`), which transposes
 `R` relative to the true trace `tr(A * (Rᵀ * R))`. -/
 def paperUpperExponent {k : ℕ} (A R : Matrix (Fin k) (Fin k) ℝ) : ℝ :=
   ∑ j : Fin k, ∑ i : {i : Fin k // i ≤ j}, ∑ i' : {i' : Fin k // i' ≤ j},
@@ -438,8 +438,7 @@ theorem paperUpperExponent_def {k : ℕ} (A R : Matrix (Fin k) (Fin k) ℝ) :
         R i.1 j * R i'.1 j * A i.1 i'.1 := by
   rw [paperUpperExponent]
 
-/-- The literal unnormalized density `p_U` written in `\label{eqn: sphere density}`
-(`main.tex:599-603`). -/
+/-- The literal unnormalized density `p_U` written in Equation (25) (`main.tex:599-603`). -/
 def paperUpperDensity (n k : ℕ) (β : ℝ) (A : Matrix (Fin k) (Fin k) ℝ)
     (u : strictUpperTriangle k → ℝ) : ℝ :=
   let R := upperTriangularOfStrictUpper k u
@@ -454,8 +453,8 @@ theorem paperUpperDensity_def (n k : ℕ) (β : ℝ) (A : Matrix (Fin k) (Fin k)
         ∏ j : Fin k, (upperTriangularOfStrictUpper k u j j) ^ (n - j.1 - 2) := by
   rw [paperUpperDensity]
 
-/-- **Case 1 Erratum Counterexample**: the literal density `paperUpperDensity` from
-`\label{eqn: sphere density}` (`main.tex:599-603`) is not proportional to the true marginalized
+/-- **Counterexample for Equation (25)**: the literal density `paperUpperDensity` from
+Equation (25) (`main.tex:599-603`) is not proportional to the true marginalized
 density `strictUpperDensity` on `openStrictUpperSupport 2` when `n = 3`, `k = 2`, `β = 1`, and
 `A = diag(1, 0)`. -/
 theorem not_paperUpperDensity_proportional_strictUpperDensity :

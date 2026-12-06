@@ -67,7 +67,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +88,7 @@ def measureToPMF [Fintype Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
 
 /-- Definitional unfolding of `measureToPMF`. -/
 lemma measureToPMF_def [Fintype Y] [MeasurableSpace Y] [MeasurableSingletonClass Y]
-    (P : Measure Y) [IsProbabilityMeasure P] : measureToPMF P = P.toPMF := rfl
+    (P : Measure Y) [IsProbabilityMeasure P] : measureToPMF P = P.toPMF := by rfl
 
 /-- Pointwise mass of `measureToPMF P` at `y`. -/
 @[simp, grind =] lemma measureToPMF_apply [Fintype Y] [MeasurableSpace Y]
@@ -119,14 +119,14 @@ lemma simplexToPMF_def [Fintype Y] (p : StdSimplex ℝ≥0 Y) :
     simplexToPMF p = PMF.ofFintype (fun j ↦ (p.weights j : ℝ≥0∞)) (by
       rw [← ENNReal.coe_one, ← p.total_of_fintype]
       push_cast
-      rfl) := rfl
+      rfl) := by rfl
 
 /-- Pointwise mass of `simplexToPMF p` at `j`. -/
 @[simp, grind =] lemma simplexToPMF_apply [Fintype Y] (p : StdSimplex ℝ≥0 Y) (j : Y) :
-    simplexToPMF p j = (p.weights j : ℝ≥0∞) := rfl
+    simplexToPMF p j = (p.weights j : ℝ≥0∞) := by rfl
 
 /-- Real pointwise mass of `simplexToPMF p` at `j`. -/
-@[simp] lemma simplexToPMF_toReal [Fintype Y] (p : StdSimplex ℝ≥0 Y) (j : Y) :
+lemma simplexToPMF_toReal [Fintype Y] (p : StdSimplex ℝ≥0 Y) (j : Y) :
     (simplexToPMF p j).toReal = (p.weights j : ℝ) := by
   simp [simplexToPMF_apply]
 
@@ -147,11 +147,11 @@ def shannonEntropyBase2 [Fintype Y] [MeasurableSpace Y] (P : Measure Y) : ℝ :=
 
 /-- Definitional unfolding of `shannonEntropyBase2`. -/
 lemma shannonEntropyBase2_def [Fintype Y] [MeasurableSpace Y] (P : Measure Y) :
-    shannonEntropyBase2 P = shannonEntropyReal P / Real.log 2 := rfl
+    shannonEntropyBase2 P = shannonEntropyReal P / Real.log 2 := by rfl
 
 /-- Sum-of-`negMulLog` unfolding of `shannonEntropyBase2`. -/
 lemma shannonEntropyBase2_apply [Fintype Y] [MeasurableSpace Y] (P : Measure Y) :
-    shannonEntropyBase2 P = (∑ y : Y, Real.negMulLog (P.real {y})) / Real.log 2 := rfl
+    shannonEntropyBase2 P = (∑ y : Y, Real.negMulLog (P.real {y})) / Real.log 2 := by rfl
 
 /-- Identification of `shannonEntropyBase2 P` with `InformationTheory.pmfEntropyBase 2
 (measureToPMF P)`. -/
@@ -205,7 +205,7 @@ def upperEntropy (𝓟 : Set (Measure Y)) : ℝ :=
 
 /-- Definitional unfolding of `upperEntropy`. -/
 lemma upperEntropy_def (𝓟 : Set (Measure Y)) :
-    upperEntropy 𝓟 = sSup (shannonEntropyBase2 '' 𝓟) := rfl
+    upperEntropy 𝓟 = sSup (shannonEntropyBase2 '' 𝓟) := by rfl
 
 /-- Lower Shannon entropy $\underline{H}(\mathcal{P}) = \inf_{P \in \mathcal{P}} H(P)$. -/
 def lowerEntropy (𝓟 : Set (Measure Y)) : ℝ :=
@@ -213,7 +213,7 @@ def lowerEntropy (𝓟 : Set (Measure Y)) : ℝ :=
 
 /-- Definitional unfolding of `lowerEntropy`. -/
 lemma lowerEntropy_def (𝓟 : Set (Measure Y)) :
-    lowerEntropy 𝓟 = sInf (shannonEntropyBase2 '' 𝓟) := rfl
+    lowerEntropy 𝓟 = sInf (shannonEntropyBase2 '' 𝓟) := by rfl
 
 /-- Credal total uncertainty $\mathrm{TU}(\mathcal{P}) := \overline{H}(\mathcal{P})$. -/
 def totalUncertainty (𝓟 : Set (Measure Y)) : ℝ :=
@@ -221,7 +221,7 @@ def totalUncertainty (𝓟 : Set (Measure Y)) : ℝ :=
 
 /-- Definitional unfolding of `totalUncertainty`. -/
 lemma totalUncertainty_def (𝓟 : Set (Measure Y)) :
-    totalUncertainty 𝓟 = upperEntropy 𝓟 := rfl
+    totalUncertainty 𝓟 = upperEntropy 𝓟 := by rfl
 
 /-- Credal aleatoric uncertainty $\mathrm{AU}(\mathcal{P}) := \underline{H}(\mathcal{P})$. -/
 def aleatoricUncertainty (𝓟 : Set (Measure Y)) : ℝ :=
@@ -229,7 +229,7 @@ def aleatoricUncertainty (𝓟 : Set (Measure Y)) : ℝ :=
 
 /-- Definitional unfolding of `aleatoricUncertainty`. -/
 lemma aleatoricUncertainty_def (𝓟 : Set (Measure Y)) :
-    aleatoricUncertainty 𝓟 = lowerEntropy 𝓟 := rfl
+    aleatoricUncertainty 𝓟 = lowerEntropy 𝓟 := by rfl
 
 /-- Credal epistemic uncertainty $\mathrm{EU}(\mathcal{P}) := \overline{H}(\mathcal{P}) -
 \underline{H}(\mathcal{P})$. -/
@@ -238,7 +238,7 @@ def epistemicUncertainty (𝓟 : Set (Measure Y)) : ℝ :=
 
 /-- Definitional unfolding of `epistemicUncertainty`. -/
 lemma epistemicUncertainty_def (𝓟 : Set (Measure Y)) :
-    epistemicUncertainty 𝓟 = upperEntropy 𝓟 - lowerEntropy 𝓟 := rfl
+    epistemicUncertainty 𝓟 = upperEntropy 𝓟 - lowerEntropy 𝓟 := by rfl
 
 /-- Additive credal uncertainty decomposition $\mathrm{TU}(\mathcal{P}) =
 \mathrm{AU}(\mathcal{P}) + \mathrm{EU}(\mathcal{P})$. -/
@@ -317,7 +317,7 @@ def mixMeasure [Fintype ι] [MeasurableSpace Y] (β : StdSimplex ℝ≥0 ι) (P_
 /-- Definitional unfolding of `mixMeasure`. -/
 lemma mixMeasure_def [Fintype ι] [MeasurableSpace Y] (β : StdSimplex ℝ≥0 ι)
     (P_ex : ι → Measure Y) :
-    mixMeasure β P_ex = ∑ s : ι, ((β.weights s : ℝ≥0) : ℝ≥0∞) • P_ex s := rfl
+    mixMeasure β P_ex = ∑ s : ι, ((β.weights s : ℝ≥0) : ℝ≥0∞) • P_ex s := by rfl
 
 /-- Any convex mixture of probability measures is a probability measure. -/
 lemma isProbabilityMeasure_mixMeasure [Fintype ι] [MeasurableSpace Y] (β : StdSimplex ℝ≥0 ι)
@@ -353,6 +353,7 @@ lemma measureToFun_mixMeasure [Fintype ι] [MeasurableSpace Y] (β : StdSimplex 
     measureToFun (mixMeasure β P_ex) =
       fun y ↦ ∑ s : ι, (β.weights s : ℝ) * measureToFun (P_ex s) y := by
   ext y
+  simp_rw [measureToFun_apply]
   exact mixMeasure_real β P_ex hP {y}
 
 /-- Any mixture `mixMeasure β P_ex` of elements from `S` lies in `credalHull S`. -/
@@ -430,7 +431,7 @@ def supConvexEntropy [Fintype ι] [Fintype Y] [MeasurableSpace Y] (P_ex : ι →
 lemma supConvexEntropy_def [Fintype ι] [Fintype Y] [MeasurableSpace Y] (P_ex : ι → Measure Y) :
     supConvexEntropy P_ex =
       sSup (Set.range fun β : StdSimplex ℝ≥0 ι ↦
-        ∑ s, (β.weights s : ℝ) * shannonEntropyBase2 (P_ex s)) := rfl
+        ∑ s, (β.weights s : ℝ) * shannonEntropyBase2 (P_ex s)) := by rfl
 
 private lemma convex_sum_le_sup' [Fintype ι] [Nonempty ι] (β : StdSimplex ℝ≥0 ι) (f : ι → ℝ) :
     ∑ s, (β.weights s : ℝ) * f s ≤ Finset.univ.sup' Finset.univ_nonempty f := by
@@ -665,7 +666,7 @@ private lemma isProbabilityMeasure_of_range_eq_extremeMeasures {ι Y : Type*}
     [MeasurableSpace Y] {𝓟 : Set (Measure Y)} (h𝓟 : IsFGCS 𝓟) {P_ex : ι → Measure Y}
     (h_range : Set.range P_ex = extremeMeasures 𝓟) (s : ι) : IsProbabilityMeasure (P_ex s) := by
   have hs_mem : P_ex s ∈ extremeMeasures 𝓟 := h_range ▸ Set.mem_range_self s
-  exact h𝓟.1.isProbabilityMeasure (extremeMeasures_subset 𝓟 hs_mem)
+  exact (isFGCS_iff.mp h𝓟).1.isProbabilityMeasure (extremeMeasures_subset 𝓟 hs_mem)
 
 private lemma mem_iff_exists_mixMeasure_of_isFGCS {ι Y : Type*} [Fintype ι] [Finite Y]
     [MeasurableSpace Y] [MeasurableSingletonClass Y] {𝓟 : Set (Measure Y)} (h𝓟 : IsFGCS 𝓟)
@@ -705,7 +706,7 @@ def tuLowerBound [Fintype ι] [Nonempty ι] (P_ex : ι → Measure Y) : ℝ :=
 lemma tuLowerBound_def [Fintype ι] [Nonempty ι] (P_ex : ι → Measure Y) :
     tuLowerBound P_ex =
       max (supConvexEntropy P_ex)
-        (Finset.univ.sup' Finset.univ_nonempty fun s ↦ shannonEntropyBase2 (P_ex s)) := rfl
+        (Finset.univ.sup' Finset.univ_nonempty fun s ↦ shannonEntropyBase2 (P_ex s)) := by rfl
 
 /-- `tuLowerBound P_ex` simplifies to `supConvexEntropy P_ex`. -/
 lemma tuLowerBound_eq_supConvexEntropy [Fintype ι] [Nonempty ι] (P_ex : ι → Measure Y) :
@@ -724,7 +725,7 @@ def tuUpperBound [Fintype ι] (P_ex : ι → Measure Y) : ℝ :=
 
 /-- Definitional unfolding of `tuUpperBound`. -/
 lemma tuUpperBound_def [Fintype ι] (P_ex : ι → Measure Y) :
-    tuUpperBound P_ex = supConvexEntropy P_ex + Real.logb 2 (Fintype.card ι) := rfl
+    tuUpperBound P_ex = supConvexEntropy P_ex + Real.logb 2 (Fintype.card ι) := by rfl
 
 end OperativeBounds
 
@@ -743,7 +744,9 @@ theorem lowerEntropy_eq_inf'_extreme [Fintype ι] [Nonempty ι] {𝓟 : Set (Mea
   · rw [Finset.le_inf'_iff]
     intro s _
     have hs_mem : P_ex s ∈ 𝓟 := extremeMeasures_subset 𝓟 (h_range ▸ Set.mem_range_self s)
-    exact csInf_le (bddBelow_shannonEntropyBase2_image h𝓟.1.1) ⟨P_ex s, hs_mem, rfl⟩
+    exact csInf_le (bddBelow_shannonEntropyBase2_image fun _ hP ↦
+        (isFGCS_iff.mp h𝓟).1.isProbabilityMeasure hP)
+      ⟨P_ex s, hs_mem, rfl⟩
   · refine le_csInf (h𝓟_ne.image shannonEntropyBase2) ?_
     rintro _ ⟨P, hP, rfl⟩
     obtain ⟨β, rfl⟩ := (mem_iff_exists_mixMeasure_of_isFGCS h𝓟 h_range).mp hP
@@ -763,8 +766,9 @@ theorem lowerEntropy_eq_inf'_extreme [Fintype ι] [Nonempty ι] {𝓟 : Set (Mea
 (`AU(𝓟) = AU(ex 𝓟)`). -/
 theorem lowerEntropy_eq_lowerEntropy_extremeMeasures {𝓟 : Set (Measure Y)} (h𝓟 : IsFGCS 𝓟)
     (h𝓟_ne : 𝓟.Nonempty) : lowerEntropy 𝓟 = lowerEntropy (extremeMeasures 𝓟) := by
-  let _ : Fintype ↥(extremeMeasures 𝓟) := h𝓟.2.fintype
-  have _ : Nonempty ↥(extremeMeasures 𝓟) := (h𝓟.1.extremeMeasures_nonempty h𝓟_ne).to_subtype
+  let _ : Fintype ↥(extremeMeasures 𝓟) := (isFGCS_iff.mp h𝓟).2.fintype
+  have _ : Nonempty ↥(extremeMeasures 𝓟) :=
+    ((isFGCS_iff.mp h𝓟).1.extremeMeasures_nonempty h𝓟_ne).to_subtype
   have hrange : Set.range (Subtype.val : ↥(extremeMeasures 𝓟) → Measure Y) = extremeMeasures 𝓟 :=
     Subtype.range_coe
   rw [lowerEntropy_eq_inf'_extreme h𝓟 h𝓟_ne hrange, lowerEntropy_def,
@@ -786,7 +790,9 @@ theorem supConvexEntropy_le_upperEntropy [Fintype ι] [Nonempty ι] {𝓟 : Set 
   have hmix_mem : mixMeasure β P_ex ∈ 𝓟 :=
     (mem_iff_exists_mixMeasure_of_isFGCS h𝓟 h_range).mpr ⟨β, rfl⟩
   exact (weighted_shannonEntropyBase2_le_mixMeasure β P_ex hP_ex).trans
-    (le_csSup (bddAbove_shannonEntropyBase2_image h𝓟.1.1) ⟨mixMeasure β P_ex, hmix_mem, rfl⟩)
+    (le_csSup (bddAbove_shannonEntropyBase2_image fun _ hP ↦
+        (isFGCS_iff.mp h𝓟).1.isProbabilityMeasure hP)
+      ⟨mixMeasure β P_ex, hmix_mem, rfl⟩)
 
 /-- Mixing-entropy upper bound on the upper Shannon entropy of a nonempty FGCS:
 $\overline{H}(\mathcal{P}) \le \sup_{\beta \in \Delta^{S-1}} (\sum_s \beta_s H(P_s^{\mathrm{ex}}) +
@@ -852,7 +858,9 @@ theorem sup'_extreme_le_upperEntropy [Fintype ι] [Nonempty ι] {𝓟 : Set (Mea
   rw [upperEntropy_def]
   refine Finset.sup'_le _ _ fun s _ ↦ ?_
   have hs_mem : P_ex s ∈ 𝓟 := extremeMeasures_subset 𝓟 (h_range ▸ Set.mem_range_self s)
-  exact le_csSup (bddAbove_shannonEntropyBase2_image h𝓟.1.1) ⟨P_ex s, hs_mem, rfl⟩
+  exact le_csSup (bddAbove_shannonEntropyBase2_image fun _ hP ↦
+      (isFGCS_iff.mp h𝓟).1.isProbabilityMeasure hP)
+    ⟨P_ex s, hs_mem, rfl⟩
 
 /-- For any nonempty FGCS, total uncertainty $\mathrm{TU}(\mathcal{P})$ lies in the interval
 $[l[\mathrm{TU}(\mathcal{P})], u[\mathrm{TU}(\mathcal{P})]]$. -/
@@ -887,7 +895,8 @@ theorem epistemicUncertainty_mem_Icc [Fintype ι] [Nonempty ι] {𝓟 : Set (Mea
           Finset.univ.inf' Finset.univ_nonempty fun s ↦ shannonEntropyBase2 (P_ex s)) := by
   have htu := totalUncertainty_mem_Icc h𝓟 h𝓟_ne h_range
   have hau := aleatoricUncertainty_eq_inf'_extreme h𝓟 h𝓟_ne h_range
-  have heu_nn := epistemicUncertainty_nonneg h𝓟_ne h𝓟.1.1
+  have heu_nn := epistemicUncertainty_nonneg h𝓟_ne fun _ hP ↦
+    (isFGCS_iff.mp h𝓟).1.isProbabilityMeasure hP
   rw [totalUncertainty_def] at htu
   rw [aleatoricUncertainty_def] at hau
   rw [epistemicUncertainty_def, hau] at heu_nn
@@ -917,12 +926,12 @@ theorem predictiveCredalSet_tu_le [Finite ι] [Nonempty ι] [Fintype κ] [Nonemp
     (predictiveCredalSet_nonempty n q hn hq) h_range).2
 
 /-- Canonical subtype specialization of `predictiveCredalSet_tu_le` using
-`(predictiveCredalSet_isFGCS n q hn hq).2.fintype` and
+`(isFGCS_iff.mp (predictiveCredalSet_isFGCS n q hn hq)).2.fintype` and
 `extremeMeasures_predictiveCredalSet_nonempty`. -/
 theorem predictiveCredalSet_tu_le_extreme [Finite ι] [Nonempty ι]
     (n : Y → ℝ) (q : ι → Y → ℝ) (hn : ∀ j, 0 ≤ n j) (hq : ∀ s j, 0 ≤ q s j) :
     let _ : Fintype ↥(extremeMeasures (predictiveCredalSet n q hn hq)) :=
-      (predictiveCredalSet_isFGCS n q hn hq).2.fintype
+      (isFGCS_iff.mp (predictiveCredalSet_isFGCS n q hn hq)).2.fintype
     have _ : Nonempty ↥(extremeMeasures (predictiveCredalSet n q hn hq)) :=
       (extremeMeasures_predictiveCredalSet_nonempty n q hn hq).to_subtype
     totalUncertainty (predictiveCredalSet n q hn hq) ≤
@@ -1015,11 +1024,12 @@ theorem exists_bool_fgcs_attaining_tuUpperBound :
   have hrange : Set.range P_ex = extremeMeasures 𝓟 := by
     apply Set.Subset.antisymm
     · rintro _ ⟨b, rfl⟩
-      refine (mem_extremeMeasures_iff_not_convexComb hfgcs.1.1).mpr ?_
+      refine (mem_extremeMeasures_iff_not_convexComb
+        (fun _ hP ↦ (isFGCS_iff.mp hfgcs).1.isProbabilityMeasure hP)).mpr ?_
       refine ⟨subset_credalHull (by rintro _ ⟨c, rfl⟩; exact hP_ex c) ⟨b, rfl⟩, ?_⟩
       intro Q₁ hQ₁ Q₂ hQ₂ x y hx hy hxy hcomb
-      have _ := hfgcs.1.isProbabilityMeasure hQ₁
-      have _ := hfgcs.1.isProbabilityMeasure hQ₂
+      have _ := (isFGCS_iff.mp hfgcs).1.isProbabilityMeasure hQ₁
+      have _ := (isFGCS_iff.mp hfgcs).1.isProbabilityMeasure hQ₂
       have hb_eq : x * Q₁.real {b} + y * Q₂.real {b} = 1 := by
         have h := (hcomb {b}).symm
         simpa [P_ex, measureReal_def] using h
@@ -1059,7 +1069,8 @@ theorem exists_bool_fgcs_attaining_tuUpperBound :
     exact Real.logb_self_eq_one (by norm_num)
   have htu : totalUncertainty 𝓟 = 1 := by
     apply le_antisymm
-    · have h := totalUncertainty_le_logb_card (𝓟 := 𝓟) hfgcs.1.1
+    · have h := totalUncertainty_le_logb_card (𝓟 := 𝓟)
+        fun _ hP ↦ (isFGCS_iff.mp hfgcs).1.isProbabilityMeasure hP
       simpa [Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)] using h
     · let u : StdSimplex ℝ≥0 Bool :=
         StdSimplex.duple (s := (1 / 2 : ℝ≥0)) (t := (1 / 2 : ℝ≥0)) false true
@@ -1077,7 +1088,8 @@ theorem exists_bool_fgcs_attaining_tuUpperBound :
         rw [hlog]
         norm_num
       rw [← hU_ent, totalUncertainty_def, upperEntropy_def]
-      exact le_csSup (bddAbove_shannonEntropyBase2_image hfgcs.1.1) ⟨U, hU_mem, rfl⟩
+      exact le_csSup (bddAbove_shannonEntropyBase2_image
+        fun _ hP ↦ (isFGCS_iff.mp hfgcs).1.isProbabilityMeasure hP) ⟨U, hU_mem, rfl⟩
   have heu : epistemicUncertainty 𝓟 = 1 := by
     have heq := totalUncertainty_eq_aleatoric_add_epistemic 𝓟
     linarith

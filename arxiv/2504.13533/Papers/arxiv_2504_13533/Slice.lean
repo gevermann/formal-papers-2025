@@ -57,13 +57,13 @@ establishes one- and two-coordinate conditional expectation disintegrations on `
 ## Source correspondence
 
 From `arXiv:2504.13533v2` (`SESGv2.tex`, Sections 2–3):
-* Slice map `\label{TNDEF}` and pushforward `T_N#(ν_N ⊗ σ_{N-1}) = σ_N` ->
+* Slice map Eq. (3.1) and pushforward `T_N#(ν_N ⊗ σ_{N-1}) = σ_N` ->
   `sliceMapAt`, `sliceMap`, `measurePreserving_sliceMapAt`, `measurePreserving_sliceMap`.
-* Slice-integral representation of `P_k` (`\label{PKOPDEF}`, `\label{Kform}`) ->
+* Slice-integral representation of `P_k` (Definition 2.1, Eq. (3.3)) ->
   `sliceAvgOp`, `inner_sliceAvgOp_eq`, `coordEmbed_comp_sliceAvgOp`,
   `coeFn_coordProjOp_eq_sliceIntegral`.
-* One- and two-coordinate conditional expectation disintegrations underlying `\label{Kform}`,
-  `\label{Kpoly1}`, and Lemma `\label{SUPBND1}` -> `coordPairSigma`,
+* One- and two-coordinate conditional expectation disintegrations underlying Eq. (3.3),
+  Eq. (3.4), and Lemma 3.9 -> `coordPairSigma`,
   `condExp_coord_fun_given_coord`, `condExp_coord_fun_given_pair_three`,
   `condExp_coord_fun_given_pair`, `condExp_coord_pow_given_coord`,
   `condExp_coord_pow_given_pair`.
@@ -141,7 +141,7 @@ theorem sliceMapAt_apply_ne {N : ℕ} {hN : 2 ≤ N} {k : Fin N} {η : ℝ}
       ((N : ℝ) - η) / ((N : ℝ) - 1) * ξ ((insertCoordEquiv (by omega) k).symm ⟨j, hj⟩) := by
   simp [sliceMapAt, hj]
 
-/-- The canonical slice map `T_N : [0, N] × S_{N-1} → S_N` (`\label{TNDEF}`) placing `η` in the
+/-- The canonical slice map `T_N : [0, N] × S_{N-1} → S_N` (Eq. (3.1)) placing `η` in the
 last coordinate. -/
 def sliceMap (N : ℕ) (hN : 2 ≤ N) (η : ℝ) (ξ : EuclideanSpace ℝ (Fin (N - 1))) :
     EuclideanSpace ℝ (Fin N) :=
@@ -261,7 +261,7 @@ theorem measurePreserving_sliceMapAt {N : ℕ} (hN : 2 ≤ N) (k : Fin N) :
     uniformSimplexMeasure_def N 1]
   rfl
 
-/-- The canonical slice map `T_N` (`\label{TNDEF}`) pushes `ν_N ⊗ σ_{N-1}` forward to `σ_N`. -/
+/-- The canonical slice map `T_N` (Eq. (3.1)) pushes `ν_N ⊗ σ_{N-1}` forward to `σ_N`. -/
 theorem measurePreserving_sliceMap {N : ℕ} (hN : 2 ≤ N) :
     MeasurePreserving (fun p : ℝ × EuclideanSpace ℝ (Fin (N - 1)) ↦ sliceMap N hN p.1 p.2)
       ((marginalMeasure N).prod (uniformSimplexMeasure (N - 1) 1))
@@ -877,8 +877,8 @@ theorem condExp_coord_fun_given_pair {N : ℕ} (hN : 4 ≤ N) {i j k : Fin N} (h
         exact (setIntegral_map hs_meas (hT₂_mp.map_eq.symm ▸ hgm)
           hT₂_mp.measurable.aemeasurable).symm
 
-/-- Conditional moment `E[η_i^n | η_j]` for `3 ≤ N` and `i ≠ j` (underlying `\label{Kpoly1}` and
-Lemma `\label{SUPBND1}`). -/
+/-- Conditional moment `E[η_i^n | η_j]` for `3 ≤ N` and `i ≠ j` (underlying Eq. (3.4) and
+Lemma 3.9). -/
 theorem condExp_coord_pow_given_coord {N : ℕ} (hN : 3 ≤ N) {i j : Fin N} (hij : i ≠ j) (n : ℕ) :
     (uniformSimplexMeasure N 1)[fun η ↦ η i ^ n | coordSigma N j]
       =ᵐ[uniformSimplexMeasure N 1]
@@ -902,7 +902,7 @@ theorem condExp_coord_pow_given_coord {N : ℕ} (hN : 3 ≤ N) {i j : Fin N} (hi
   field_simp [hN1_ne]
 
 /-- Conditional moment `E[η_i^n | η_j, η_k]` for all `3 ≤ N` and pairwise distinct `i, j, k`
-(underlying Lemma `\label{SUPBND1}`). -/
+(underlying Lemma 3.9). -/
 theorem condExp_coord_pow_given_pair {N : ℕ} (hN : 3 ≤ N) {i j k : Fin N} (hij : i ≠ j)
     (hik : i ≠ k) (hjk : j ≠ k) (n : ℕ) :
     (uniformSimplexMeasure N 1)[fun η ↦ η i ^ n | coordPairSigma N j k]

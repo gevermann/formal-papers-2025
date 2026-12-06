@@ -49,9 +49,9 @@ Tweedie identities (`Lemma A.5`, `Lemma A.6`, and `Lemma A.14`) under standard L
 
 ## Source correspondence
 
-* `main.tex`, Lemma A.5 (, lines 561–569),
-  Lemma A.6 (, lines 571–600), Eq. `\eqref{fpe_rescaled}` (line 664),
-  and Lemma A.14 (, lines 822–839).
+* `main.tex`, Lemma A.5 (lines 561–569),
+  Lemma A.6 (lines 571–600), Eq. (16) (line 664),
+  and Lemma A.14 (lines 822–839).
 
 ## Formalization Notes
 
@@ -693,7 +693,7 @@ private theorem scalarLaplacian_rescaledDensity_eq_integral {d : ℕ}
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring]
   ring
 
-/-- Rescaled Fokker–Planck / heat equation (`Eq. \eqref{fpe_rescaled}`, `main.tex`, line 664):
+/-- Rescaled Fokker–Planck / heat equation (`Eq. (16)`, `main.tex`, line 664):
 `∂_t q_t(z) = e^{2t} Δ q_t(z)` for `0 < t`. -/
 theorem deriv_rescaledDensity_eq_exp_mul_scalarLaplacian {d : ℕ}
     (pData : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure pData]
@@ -800,7 +800,7 @@ theorem integral_posteriorMeasure_eq {d : ℕ} {E : Type*}
   rw [ENNReal.toReal_ofReal (div_nonneg (gaussPDF_pos hv y z).le hq_pos.le),
     div_eq_inv_mul, mul_smul]
 
-/-- **Lemma A.5** (, `main.tex`, lines 561–569): first-order Tweedie identity
+/-- **Lemma A.5** (`main.tex`, lines 561–569): first-order Tweedie identity
 expressing the rescaled score as the posterior expectation of `(y - z) / (e^{2t} - 1)`. -/
 theorem rescaledScore_eq_posterior_expectation {d : ℕ}
     (pData : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure pData]
@@ -826,7 +826,7 @@ theorem rescaledScore_eq_posterior_expectation {d : ℕ}
   rw [← (rescaledDensity_partials_eq_integral pData ht z).2.1 i,
     coordDeriv_rescaledDensity pData ht i z, inv_mul_cancel_left₀ hq_pos.ne']
 
-/-- **Lemma A.6** (, `main.tex`, lines 571–600): second-order Tweedie
+/-- **Lemma A.6** (`main.tex`, lines 571–600): second-order Tweedie
 identity expressing `∇ s_r(t, z)` via the posterior covariance of `(y - z) / (e^{2t} - 1)`. -/
 theorem rescaledScoreJacobian_eq_posterior_covMatrix_sub {d : ℕ}
     (pData : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure pData]
@@ -970,7 +970,7 @@ theorem rescaledScoreJacobian_eq_posterior_covMatrix_sub {d : ℕ}
   have hq_ne : rescaledDensity pData t z ≠ 0 := hq_pos.ne'
   field_simp; ring
 
-/-- **Lemma A.14** (, `main.tex`, lines 822–839): Laplacian-to-density
+/-- **Lemma A.14** (`main.tex`, lines 822–839): Laplacian-to-density
 ratio identity `Δ q_t(z) / q_t(z) = -d / (e^{2t} - 1) + E_{Y|z}[‖Y - z‖^2 / (e^{2t} - 1)^2]`. -/
 theorem scalarLaplacian_rescaledDensity_div_eq {d : ℕ}
     (pData : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure pData]

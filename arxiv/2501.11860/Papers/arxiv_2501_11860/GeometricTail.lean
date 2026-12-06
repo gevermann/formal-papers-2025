@@ -47,14 +47,14 @@ jump-count concentration.
 
 ## Source correspondence
 
-* Section 4, Lemma 2 (`\label{lemma:tail-sum-geometric}`, lines 451–457):
+* Section 4, Lemma 2 (`main.tex:451-457`):
   `geometric_sum_two_sided_tail`, `geometric_sum_ge_tail`, `geometric_sum_le_tail`.
-* Section 4, `\eqref{eq:P-Ec-1}`–`\eqref{eq:P-Ec-2}` (lines 729–753):
+* Section 4, Eq. (27)–Eq. (28) (`main.tex:729-753`):
   `binomial_jumpCount_ge_tail`, `binomial_jumpCount_le_tail`, `eq_P_Ec_2_counterexample`.
 
 ## Formalization notes
 
-* In Section 4, `\eqref{eq:P-Ec-2}` (lines 744–747) equates `{k(n) ≤ n q_0 (1 - ε)}` with
+* In Section 4, Eq. (28) (`main.tex:744-747`) equates `{k(n) ≤ n q_0 (1 - ε)}` with
   `{∑_{i=1}^{⌊n q_0 (1 - ε)⌋} T_i > n}` rather than `{∑_{i=1}^{⌊n q_0 (1 - ε)⌋ + 1} T_i ≥ n}`.
   For `k(n) ~ Binomial(n - 1, q_0)` (e.g. `n = 2, q_0 = 3/4, ε = 1/3` or
   `n = 10, q_0 = 99/100, ε = 1/11`), `⌊n q_0 (1 - ε)⌋ = n - 1`, so `k(n) ≤ n - 1` holds surely
@@ -62,7 +62,7 @@ jump-count concentration.
   `1`; see `eq_P_Ec_2_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal unitInterval
@@ -910,7 +910,7 @@ theorem binomial_ge_eq_sum_shiftedGeometric {Ω Ω' : Type*} [MeasurableSpace Ω
       hlaw_pi.map_eq, ← Measure.real_def]
   rw [h1, h2, binomial_Ici_real_eq_pi_shiftedGeometric hq₀]
 
-/-- **Upper-tail jump-count concentration** (`\eqref{eq:P-Ec-1}`): for `n ≥ 1`, `0 < q_0 ≤ 1`,
+/-- **Upper-tail jump-count concentration** (Eq. (27)): for `n ≥ 1`, `0 < q_0 ≤ 1`,
 `ε > 0`, and `K ~ Binomial(n - 1, q_0)`, letting `M_1 = ⌊n q_0 (1 + ε)⌋` and
 `t_1 = 1 / q_0 - n / M_1`, whenever `n q_0 < M_1`,
 `P(K ≥ n q_0 (1 + ε)) ≤ exp (-M_1 (q_0 t_1 + log (1 / (1 + q_0 t_1))))`. -/
@@ -970,7 +970,7 @@ theorem binomial_jumpCount_ge_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measur
     _ ≤ Real.exp (-(M₁ : ℝ) * ((q₀ : ℝ) * t₁ + Real.log (1 / (1 + (q₀ : ℝ) * t₁)))) :=
         geometric_sum_le_tail hq₀ hM₁_pos hT_indep hT_law ht₁_pos
 
-/-- **Repaired lower-tail jump-count concentration** (repaired `\eqref{eq:P-Ec-2}`): for
+/-- **Repaired lower-tail jump-count concentration** (repaired Eq. (28)): for
 `n ≥ 1`, `0 < q_0 ≤ 1`, `ε > 0`, and `K ~ Binomial(n - 1, q_0)`, letting
 `M' = ⌊n q_0 (1 - ε)⌋ + 1` and `t_2' = n / M' - 1 / q_0`, whenever `M' < n q_0`,
 `P(K ≤ n q_0 (1 - ε)) ≤ exp (-M' (q_0 t_2' + log (1 / (1 + q_0 t_2'))))`. -/
@@ -1045,7 +1045,7 @@ theorem binomial_jumpCount_le_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measur
     _ ≤ Real.exp (-(M' : ℝ) * ((q₀ : ℝ) * t₂' + Real.log (1 / (1 + (q₀ : ℝ) * t₂')))) :=
         geometric_sum_ge_tail hq₀ hM'_pos hT_indep hT_law ht₂'_pos
 
-/-- **Counterexample to unshifted `\eqref{eq:P-Ec-2}`**: at `n = 2`, `q_0 = 3 / 4`, `ε = 1 / 3`
+/-- **Counterexample to unshifted Eq. (28)**: at `n = 2`, `q_0 = 3 / 4`, `ε = 1 / 3`
 (or `n = 10, q_0 = 99 / 100, ε = 1 / 11`), `⌊n q_0 (1 - ε)⌋ = n - 1`, so for
 `K ~ Binomial(n - 1, q_0)` the event `{K ≤ n q_0 (1 - ε)}` has probability `1`, whereas both
 `P'(∑_{i=1}^{⌊n q_0 (1 - ε)⌋} T_i > n)` and the unshifted Chernoff bound are strictly less

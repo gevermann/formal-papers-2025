@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amaresh Mahato, Sampad Das, and Manasi
-   Mandal, "A Study of S-primary Ideals in Commutative Semirings", arXiv:2512.24800,
+   Mandal, "A Study of S-primary Ideals in Commutative Semirings", arXiv:2512.24800v1,
    https://arxiv.org/abs/2512.24800v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,24 +12,26 @@ module
 
 public import PaperLib.Algebra.Semimodule.Boolean
 public import PaperLib.Algebra.Semiring.BourneQuotient
-public import PaperLib.RingTheory.Ideal.PrimaryDecomposition
+public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Order.Irreducible
+public import Mathlib.RingTheory.Finiteness.Defs
 public import Mathlib.RingTheory.Ideal.Colon
 public import Mathlib.RingTheory.Ideal.IsPrimary
-public import Mathlib.RingTheory.Ideal.NatInt
+public import Mathlib.RingTheory.Noetherian.Defs
 
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.MvPolynomial.Variables
 import Mathlib.Algebra.Polynomial.Coeff
+import Mathlib.RingTheory.Ideal.NatInt
 
 /-!
 # Core Definitions and Foundational Properties of `S`-Primary Ideals in Semirings
 
-Foundational definitions, `@[simp, grind =]` characterizations, positive/negative witnesses, and
-structural propositions for `S`-prime, `S`-`k`-prime, `S`-primary, `S`-`k`-primary,
+Foundational definitions, definitional/equivalence characterizations, positive/negative witnesses,
+and structural propositions for `S`-prime, `S`-`k`-prime, `S`-primary, `S`-`k`-primary,
 `S`-`k`-irreducible, `S`-finite, `S`-Noetherian, `S`-stationary, and `S`-(`k`-)maximal ideals in
-semirings, formalized from `main.tex` (`arXiv:2512.24800`).
+semirings, formalized from `main.tex` (`arXiv:2512.24800v1`).
 
 ## Main declarations
 
@@ -54,36 +56,36 @@ semirings, formalized from `main.tex` (`arXiv:2512.24800`).
 
 ## Source correspondence
 
-* `arXiv:2512.24800` (`main.tex`):
+* `arXiv:2512.24800v1` (`main.tex`):
   - Section 1 (lines 57–76): `IsZerosumfree`, `IsYoked`,
     `isSubtractive_span_singleton_of_isYoked`, `not_isSubtractive_span_one_add_X_polynomial_nat`,
     `IsSPrime`, `isSPrime_iff_isPrime_of_isUnit` (line 59), `IsSKPrime`, `IsSPrimary`,
     `isSPrimary_iff_isPrimary_of_isUnit`, `IsSKPrimary`.
-  - Section 1.1 (lines 90–107): `IsSPPrimary`, `IsSKPPrimary`,
+  - Section 1.1, Proposition 1.1 (lines 90–107): `IsSPPrimary`, `IsSKPPrimary`,
     `IsSPPrimary.isSPrime`, `IsSKPPrimary.inf`, `isSKPPrimary_finsetInf`,
     `isSKPPrimary_finsetInf_id`.
-  - Definition & Example (lines 108–124): `IsSKIrreducible`,
+  - Definition 1.2 & Example 1.3 (lines 108–124): `IsSKIrreducible`,
     `isPrincipal_of_isSubtractive_nat`, `not_infIrred_span_twelve_nat`,
     `isSKIrreducible_powers_two_span_twelve_nat`.
-  - Definitions (lines 134–140, 236–238): `IsSFinite`, `IsSNoetherian`,
+  - Definition 1.4 & Definition 1.7 (lines 134–140, 236–238): `IsSFinite`, `IsSNoetherian`,
     `IsNoetherianRing.to_isSNoetherian`, `IsSStationary`, `IsSMaximalIn`,
     `IsSMaximal`, `IsSKMaximal`.
-  - Remark (lines 279–281, positive resolution): `isSubtractive_radical`,
+  - Remark 1.10 (lines 279–281, positive resolution): `isSubtractive_radical`,
     `IsSKPrimary.isSKPrime_radical`.
-  - Proposition (lines 541–547): `isSubtractive_colon_singleton`,
+  - Proposition 3.2 (lines 541–547): `isSubtractive_colon_singleton`,
     `isSPrimary_iff_exists_colon_isPrimary`,
     `isSKPrimary_iff_exists_colon_isPrimary`.
 
 ## Formalization notes
 
-* Remark (lines 279–281) states that the radical of an `S`-`k`-primary ideal in a commutative
+* Remark 1.10 (lines 279–281) states that the radical of an `S`-`k`-primary ideal in a commutative
   semiring need not be `S`-`k`-prime; `isSubtractive_radical` and
   `IsSKPrimary.isSKPrime_radical` prove that in any `[CommSemiring R]`, the radical of
   every subtractive ideal is subtractive, so the radical of every `S`-`k`-primary ideal is
   `S`-`k`-prime.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_24800
 
@@ -119,8 +121,8 @@ theorem isYoked_def (R : Type*) [Add R] :
     IsYoked R ↔ ∀ a b : R, (∃ c : R, a + c = b) ∨ (∃ c : R, b + c = a) :=
   ⟨fun h ↦ h.add_yoked, fun h ↦ ⟨h⟩⟩
 
-/-- Simplification characterization of `IsYoked`. -/
-@[simp, grind =] theorem isYoked_iff {R : Type*} [Add R] :
+/-- Equivalence characterization of `IsYoked`. -/
+theorem isYoked_iff {R : Type*} [Add R] :
     IsYoked R ↔ ∀ a b : R, (∃ c : R, a + c = b) ∨ (∃ c : R, b + c = a) := isYoked_def R
 
 /-- The natural numbers `ℕ` form a yoked additive magma. -/
@@ -211,13 +213,13 @@ variable {R : Type*} [Semiring R]
 
 /-- An ideal `P` of a semiring `R` is `S`-prime (with respect to `S : Submonoid R`) if `P` is
 disjoint from `S` and there exists `s ∈ S` such that `a * b ∈ P → s * a ∈ P ∨ s * b ∈ P`. -/
-def IsSPrime (P : Ideal R) (S : Submonoid R) : Prop :=
+@[expose] def IsSPrime (P : Ideal R) (S : Submonoid R) : Prop :=
   Disjoint (P : Set R) S ∧ ∃ s ∈ S, ∀ ⦃a b : R⦄, a * b ∈ P → s * a ∈ P ∨ s * b ∈ P
 /-- Definitional expansion of `IsSPrime`. -/
 theorem isSPrime_def (P : Ideal R) (S : Submonoid R) : IsSPrime P S =
     (Disjoint (P : Set R) S ∧ ∃ s ∈ S, ∀ ⦃a b : R⦄, a * b ∈ P → s * a ∈ P ∨ s * b ∈ P) := rfl
-/-- Simplification characterization of `IsSPrime`. -/
-@[simp, grind =] theorem isSPrime_iff {P : Ideal R} {S : Submonoid R} : IsSPrime P S ↔
+/-- Equivalence characterization of `IsSPrime`. -/
+@[grind =] theorem isSPrime_iff {P : Ideal R} {S : Submonoid R} : IsSPrime P S ↔
     Disjoint (P : Set R) S ∧ ∃ s ∈ S, ∀ ⦃a b : R⦄, a * b ∈ P → s * a ∈ P ∨ s * b ∈ P := Iff.rfl
 /-- An `S`-prime ideal is disjoint from `S`. -/
 theorem IsSPrime.disjoint {P : Ideal R} {S : Submonoid R} (hP : IsSPrime P S) :
@@ -247,12 +249,12 @@ theorem isSPrime_iff_isPrime_of_isUnit {P : Ideal R} {S : Submonoid R} (hS : ∀
   · exact Set.disjoint_left.mpr fun s hsP hsS ↦
       hP.ne_top (P.eq_top_of_isUnit_mem hsP (hS s hsS))
 /-- An ideal `P` of a semiring `R` is `S`-`k`-prime if it is subtractive and `S`-prime. -/
-def IsSKPrime (P : Ideal R) (S : Submonoid R) : Prop := P.IsSubtractive ∧ IsSPrime P S
+@[expose] def IsSKPrime (P : Ideal R) (S : Submonoid R) : Prop := P.IsSubtractive ∧ IsSPrime P S
 /-- Definitional expansion of `IsSKPrime`. -/
 theorem isSKPrime_def (P : Ideal R) (S : Submonoid R) :
     IsSKPrime P S = (P.IsSubtractive ∧ IsSPrime P S) := rfl
-/-- Simplification characterization of `IsSKPrime`. -/
-@[simp, grind =] theorem isSKPrime_iff {P : Ideal R} {S : Submonoid R} :
+/-- Equivalence characterization of `IsSKPrime`. -/
+@[grind =] theorem isSKPrime_iff {P : Ideal R} {S : Submonoid R} :
     IsSKPrime P S ↔ P.IsSubtractive ∧ IsSPrime P S := Iff.rfl
 /-- Every `S`-`k`-prime ideal is subtractive. -/
 theorem IsSKPrime.isSubtractive {P : Ideal R} {S : Submonoid R} (hP : IsSKPrime P S) :
@@ -280,14 +282,14 @@ variable {R : Type*} [CommSemiring R]
 
 /-- An ideal `A` of a commutative semiring `R` is `S`-primary if `A` is disjoint from `S` and
 there exists `s ∈ S` such that `a * b ∈ A → s * a ∈ A ∨ s * b ∈ A.radical`. -/
-def IsSPrimary (A : Ideal R) (S : Submonoid R) : Prop :=
+@[expose] def IsSPrimary (A : Ideal R) (S : Submonoid R) : Prop :=
   Disjoint (A : Set R) S ∧ ∃ s ∈ S, ∀ ⦃a b : R⦄, a * b ∈ A → s * a ∈ A ∨ s * b ∈ A.radical
 /-- Definitional expansion of `IsSPrimary`. -/
 theorem isSPrimary_def (A : Ideal R) (S : Submonoid R) : IsSPrimary A S =
     (Disjoint (A : Set R) S ∧
       ∃ s ∈ S, ∀ ⦃a b : R⦄, a * b ∈ A → s * a ∈ A ∨ s * b ∈ A.radical) := rfl
-/-- Simplification characterization of `IsSPrimary`. -/
-@[simp, grind =] theorem isSPrimary_iff {A : Ideal R} {S : Submonoid R} : IsSPrimary A S ↔
+/-- Equivalence characterization of `IsSPrimary`. -/
+@[grind =] theorem isSPrimary_iff {A : Ideal R} {S : Submonoid R} : IsSPrimary A S ↔
     Disjoint (A : Set R) S ∧
       ∃ s ∈ S, ∀ ⦃a b : R⦄, a * b ∈ A → s * a ∈ A ∨ s * b ∈ A.radical := Iff.rfl
 /-- An `S`-primary ideal is disjoint from `S`. -/
@@ -328,12 +330,12 @@ theorem IsSPrime.isSPrimary {P : Ideal R} {S : Submonoid R} (hP : IsSPrime P S) 
 
 /-- An ideal `A` of a commutative semiring `R` is `S`-`k`-primary if it is subtractive and
 `S`-primary. -/
-def IsSKPrimary (A : Ideal R) (S : Submonoid R) : Prop := A.IsSubtractive ∧ IsSPrimary A S
+@[expose] def IsSKPrimary (A : Ideal R) (S : Submonoid R) : Prop := A.IsSubtractive ∧ IsSPrimary A S
 /-- Definitional expansion of `IsSKPrimary`. -/
 theorem isSKPrimary_def (A : Ideal R) (S : Submonoid R) :
     IsSKPrimary A S = (A.IsSubtractive ∧ IsSPrimary A S) := rfl
-/-- Simplification characterization of `IsSKPrimary`. -/
-@[simp, grind =] theorem isSKPrimary_iff {A : Ideal R} {S : Submonoid R} :
+/-- Equivalence characterization of `IsSKPrimary`. -/
+@[grind =] theorem isSKPrimary_iff {A : Ideal R} {S : Submonoid R} :
     IsSKPrimary A S ↔ A.IsSubtractive ∧ IsSPrimary A S := Iff.rfl
 /-- Every `S`-`k`-primary ideal is subtractive. -/
 theorem IsSKPrimary.isSubtractive {A : Ideal R} {S : Submonoid R} (hA : IsSKPrimary A S) :
@@ -349,13 +351,13 @@ theorem IsSKPrime.isSKPrimary {P : Ideal R} {S : Submonoid R} (hP : IsSKPrime P 
     IsSKPrimary P S := ⟨hP.isSubtractive, hP.isSPrime.isSPrimary⟩
 
 /-- An ideal `A` is `S`-`P`-primary when `A` is `S`-primary and `A.radical = P`. -/
-def IsSPPrimary (A : Ideal R) (S : Submonoid R) (P : Ideal R) : Prop :=
+@[expose] def IsSPPrimary (A : Ideal R) (S : Submonoid R) (P : Ideal R) : Prop :=
   IsSPrimary A S ∧ A.radical = P
 /-- Definitional expansion of `IsSPPrimary`. -/
 theorem isSPPrimary_def (A : Ideal R) (S : Submonoid R) (P : Ideal R) :
     IsSPPrimary A S P = (IsSPrimary A S ∧ A.radical = P) := rfl
-/-- Simplification characterization of `IsSPPrimary`. -/
-@[simp, grind =] theorem isSPPrimary_iff {A : Ideal R} {S : Submonoid R} {P : Ideal R} :
+/-- Equivalence characterization of `IsSPPrimary`. -/
+@[grind =] theorem isSPPrimary_iff {A : Ideal R} {S : Submonoid R} {P : Ideal R} :
     IsSPPrimary A S P ↔ IsSPrimary A S ∧ A.radical = P := Iff.rfl
 /-- Every `S`-`P`-primary ideal is `S`-primary. -/
 theorem IsSPPrimary.isSPrimary {A : Ideal R} {S : Submonoid R} {P : Ideal R}
@@ -405,13 +407,13 @@ theorem IsSPrimary.isSPrime_radical {A : Ideal R} {S : Submonoid R} (hA : IsSPri
     IsSPrime A.radical S := hA.isSPPrimary_radical.isSPrime
 
 /-- An ideal `A` is `S`-`k`-`P`-primary when `A` is `S`-`k`-primary and `A.radical = P`. -/
-def IsSKPPrimary (A : Ideal R) (S : Submonoid R) (P : Ideal R) : Prop :=
+@[expose] def IsSKPPrimary (A : Ideal R) (S : Submonoid R) (P : Ideal R) : Prop :=
   IsSKPrimary A S ∧ A.radical = P
 /-- Definitional expansion of `IsSKPPrimary`. -/
 theorem isSKPPrimary_def (A : Ideal R) (S : Submonoid R) (P : Ideal R) :
     IsSKPPrimary A S P = (IsSKPrimary A S ∧ A.radical = P) := rfl
-/-- Simplification characterization of `IsSKPPrimary`. -/
-@[simp, grind =] theorem isSKPPrimary_iff {A : Ideal R} {S : Submonoid R} {P : Ideal R} :
+/-- Equivalence characterization of `IsSKPPrimary`. -/
+@[grind =] theorem isSKPPrimary_iff {A : Ideal R} {S : Submonoid R} {P : Ideal R} :
     IsSKPPrimary A S P ↔ IsSKPrimary A S ∧ A.radical = P := Iff.rfl
 /-- Every `S`-`k`-`P`-primary ideal is `S`-`k`-primary. -/
 theorem IsSKPPrimary.isSKPrimary {A : Ideal R} {S : Submonoid R} {P : Ideal R}
@@ -623,8 +625,8 @@ private lemma not_five_pow_mul_mem_six {n : ℕ}
 
 /-- Positive witness: in `ℤ`, `(6)` is `(Submonoid.powers 2)`-prime. -/
 theorem isSPrime_powers_two_span_six_int : IsSPrime (span {(6 : ℤ)}) (Submonoid.powers 2) := by
-  refine ⟨disjoint_span_powers_int 3 ⟨2, by norm_num⟩ (by decide) ⟨1, -1, by norm_num⟩,
-    2, ⟨1, pow_one 2⟩, fun a b hab ↦ ?_⟩
+  refine ⟨disjoint_span_powers_int 3 ⟨2, by norm_num⟩ (by rw [Int.isUnit_iff]; norm_num)
+    ⟨1, -1, by norm_num⟩, 2, ⟨1, pow_one 2⟩, fun a b hab ↦ ?_⟩
   rw [mem_span_singleton] at hab
   rcases Int.Prime.dvd_mul' (by decide : Nat.Prime 3) (dvd_trans ⟨2, by norm_num⟩ hab) with
     ha | hb
@@ -647,8 +649,8 @@ theorem not_isSPrime_powers_five_span_six_int :
 theorem isSPrimary_powers_two_span_twelve_int :
     IsSPrimary (span {(12 : ℤ)}) (Submonoid.powers 2) := by
   refine IsSPrime.isSPrimary
-    ⟨disjoint_span_powers_int 3 ⟨4, by norm_num⟩ (by decide) ⟨1, -1, by norm_num⟩,
-      4, ⟨2, by norm_num⟩, fun a b hab ↦ ?_⟩
+    ⟨disjoint_span_powers_int 3 ⟨4, by norm_num⟩ (by rw [Int.isUnit_iff]; norm_num)
+      ⟨1, -1, by norm_num⟩, 4, ⟨2, by norm_num⟩, fun a b hab ↦ ?_⟩
   rw [mem_span_singleton] at hab
   rcases Int.Prime.dvd_mul' (by decide : Nat.Prime 3) (dvd_trans ⟨4, by norm_num⟩ hab) with
     ha | hb
@@ -671,7 +673,8 @@ theorem not_isSPrimary_powers_five_span_six_int :
   · obtain ⟨m, hm⟩ := mem_radical_iff.mp h3
     have hcop5 : IsCoprime (2 : ℤ) 5 := ⟨-2, 1, by norm_num⟩
     have hcop3 : IsCoprime (2 : ℤ) 3 := ⟨-1, 1, by norm_num⟩
-    exact not_dvd_pow_of_isCoprime (hcop5.pow_right.mul_right hcop3) (by decide) m
+    exact not_dvd_pow_of_isCoprime (hcop5.pow_right.mul_right hcop3)
+      (by rw [Int.isUnit_iff]; norm_num) m
       (dvd_trans (⟨3, by norm_num⟩ : (2 : ℤ) ∣ 6) (mem_span_singleton.mp hm))
 /-- Negative witness: in `ℤ`, `(6)` is not `(Submonoid.powers 5)`-`k`-primary. -/
 theorem not_isSKPrimary_powers_five_span_six_int :
@@ -712,7 +715,8 @@ theorem isSKPPrimary_inf_witness_int :
         (mem_radical_iff.mpr ⟨2, mem_span_singleton.mpr ⟨3, by norm_num⟩⟩)
   have h36_prim : IsSKPrimary A₂ S := by
     refine ⟨inferInstance,
-      disjoint_span_powers_int 3 ⟨12, by norm_num⟩ (by decide) ⟨1, -1, by norm_num⟩,
+      disjoint_span_powers_int 3 ⟨12, by norm_num⟩ (by rw [Int.isUnit_iff]; norm_num)
+        ⟨1, -1, by norm_num⟩,
       4, ⟨2, by norm_num⟩, fun a b hab ↦ ?_⟩
     rw [mem_span_singleton] at hab
     have h9 : (9 : ℤ) ∣ a * b := dvd_trans ⟨4, by norm_num⟩ hab
@@ -753,7 +757,7 @@ variable {R : Type*} [Semiring R]
 /-- A subtractive ideal `A` disjoint from `S` is `S`-`k`-irreducible if whenever `I, J` are
 subtractive ideals and `s ∈ S` satisfies `∀ x ∈ I ⊓ J, s * x ∈ A` and `A ≤ I ⊓ J`, there exists
 `s' ∈ S` such that `(∀ x ∈ I, (s * s') * x ∈ A) ∨ (∀ x ∈ J, (s * s') * x ∈ A)`. -/
-def IsSKIrreducible (A : Ideal R) (S : Submonoid R) : Prop :=
+@[expose] def IsSKIrreducible (A : Ideal R) (S : Submonoid R) : Prop :=
   A.IsSubtractive ∧ Disjoint (A : Set R) S ∧
     ∀ ⦃I J : Ideal R⦄, I.IsSubtractive → J.IsSubtractive →
       ∀ ⦃s : R⦄, s ∈ S → (∀ x ∈ I ⊓ J, s * x ∈ A) → A ≤ I ⊓ J →
@@ -764,8 +768,8 @@ theorem isSKIrreducible_def (A : Ideal R) (S : Submonoid R) : IsSKIrreducible A 
       ∀ ⦃I J : Ideal R⦄, I.IsSubtractive → J.IsSubtractive →
         ∀ ⦃s : R⦄, s ∈ S → (∀ x ∈ I ⊓ J, s * x ∈ A) → A ≤ I ⊓ J →
           ∃ s' ∈ S, (∀ x ∈ I, (s * s') * x ∈ A) ∨ (∀ x ∈ J, (s * s') * x ∈ A)) := rfl
-/-- Simplification characterization of `IsSKIrreducible`. -/
-@[simp, grind =] theorem isSKIrreducible_iff {A : Ideal R} {S : Submonoid R} :
+/-- Equivalence characterization of `IsSKIrreducible`. -/
+@[grind =] theorem isSKIrreducible_iff {A : Ideal R} {S : Submonoid R} :
     IsSKIrreducible A S ↔ A.IsSubtractive ∧ Disjoint (A : Set R) S ∧
       ∀ ⦃I J : Ideal R⦄, I.IsSubtractive → J.IsSubtractive →
         ∀ ⦃s : R⦄, s ∈ S → (∀ x ∈ I ⊓ J, s * x ∈ A) → A ≤ I ⊓ J →
@@ -861,13 +865,13 @@ variable {R : Type*} [Semiring R]
 
 /-- An ideal `I` of a semiring `R` is `S`-finite if there exist `s ∈ S` and a finitely generated
 ideal `J ≤ I` such that `s * x ∈ J` for every `x ∈ I`. -/
-def IsSFinite (I : Ideal R) (S : Submonoid R) : Prop :=
+@[expose] def IsSFinite (I : Ideal R) (S : Submonoid R) : Prop :=
   ∃ s ∈ S, ∃ J : Ideal R, J.FG ∧ J ≤ I ∧ ∀ x ∈ I, s * x ∈ J
 /-- Definitional expansion of `IsSFinite`. -/
 theorem isSFinite_def (I : Ideal R) (S : Submonoid R) :
     IsSFinite I S = (∃ s ∈ S, ∃ J : Ideal R, J.FG ∧ J ≤ I ∧ ∀ x ∈ I, s * x ∈ J) := rfl
-/-- Simplification characterization of `IsSFinite`. -/
-@[simp, grind =] theorem isSFinite_iff {I : Ideal R} {S : Submonoid R} :
+/-- Equivalence characterization of `IsSFinite`. -/
+@[grind =] theorem isSFinite_iff {I : Ideal R} {S : Submonoid R} :
     IsSFinite I S ↔ ∃ s ∈ S, ∃ J : Ideal R, J.FG ∧ J ≤ I ∧ ∀ x ∈ I, s * x ∈ J := Iff.rfl
 
 /-- Every finitely generated ideal is `S`-finite for every submonoid `S`. -/
@@ -891,8 +895,8 @@ class IsSNoetherian (R : Type*) [Semiring R] (S : Submonoid R) : Prop where
 /-- Definitional characterization of `IsSNoetherian`. -/
 theorem isSNoetherian_def (R : Type*) [Semiring R] (S : Submonoid R) :
     IsSNoetherian R S ↔ ∀ I : Ideal R, IsSFinite I S := ⟨fun h ↦ h.sFinite, fun h ↦ ⟨h⟩⟩
-/-- Simplification characterization of `IsSNoetherian`. -/
-@[simp, grind =] theorem isSNoetherian_iff {R : Type*} [Semiring R] {S : Submonoid R} :
+/-- Equivalence characterization of `IsSNoetherian`. -/
+theorem isSNoetherian_iff {R : Type*} [Semiring R] {S : Submonoid R} :
     IsSNoetherian R S ↔ ∀ I : Ideal R, IsSFinite I S := isSNoetherian_def R S
 /-- In an `S`-Noetherian semiring, every ideal is `S`-finite. -/
 theorem isSFinite_of_isSNoetherian {R : Type*} [Semiring R] {S : Submonoid R}
@@ -919,24 +923,24 @@ variable {R : Type*} [Semiring R]
 
 /-- An ascending chain `f : ℕ →o Ideal R` is `S`-stationary if there exist `n : ℕ` and `s ∈ S`
 such that `s * x ∈ f n` for every `k ≥ n` and `x ∈ f k`. -/
-def IsSStationary (S : Submonoid R) (f : ℕ →o Ideal R) : Prop :=
+@[expose] def IsSStationary (S : Submonoid R) (f : ℕ →o Ideal R) : Prop :=
   ∃ n : ℕ, ∃ s ∈ S, ∀ k : ℕ, n ≤ k → ∀ x ∈ f k, s * x ∈ f n
 /-- Definitional expansion of `IsSStationary`. -/
 theorem isSStationary_def (S : Submonoid R) (f : ℕ →o Ideal R) :
     IsSStationary S f = (∃ n : ℕ, ∃ s ∈ S, ∀ k : ℕ, n ≤ k → ∀ x ∈ f k, s * x ∈ f n) := rfl
-/-- Simplification characterization of `IsSStationary`. -/
-@[simp, grind =] theorem isSStationary_iff {S : Submonoid R} {f : ℕ →o Ideal R} :
+/-- Equivalence characterization of `IsSStationary`. -/
+@[grind =] theorem isSStationary_iff {S : Submonoid R} {f : ℕ →o Ideal R} :
     IsSStationary S f ↔ ∃ n : ℕ, ∃ s ∈ S, ∀ k : ℕ, n ≤ k → ∀ x ∈ f k, s * x ∈ f n := Iff.rfl
 
 /-- An ideal `M` is `S`-maximal in a family `F : Set (Ideal R)` if `M ∈ F` and there exists
 `s ∈ S` such that `M ≤ I` with `I ∈ F` implies `s * x ∈ M` for all `x ∈ I`. -/
-def IsSMaximalIn (M : Ideal R) (S : Submonoid R) (F : Set (Ideal R)) : Prop :=
+@[expose] def IsSMaximalIn (M : Ideal R) (S : Submonoid R) (F : Set (Ideal R)) : Prop :=
   M ∈ F ∧ ∃ s ∈ S, ∀ I ∈ F, M ≤ I → ∀ x ∈ I, s * x ∈ M
 /-- Definitional expansion of `IsSMaximalIn`. -/
 theorem isSMaximalIn_def (M : Ideal R) (S : Submonoid R) (F : Set (Ideal R)) :
     IsSMaximalIn M S F = (M ∈ F ∧ ∃ s ∈ S, ∀ I ∈ F, M ≤ I → ∀ x ∈ I, s * x ∈ M) := rfl
-/-- Simplification characterization of `IsSMaximalIn`. -/
-@[simp, grind =] theorem isSMaximalIn_iff {M : Ideal R} {S : Submonoid R} {F : Set (Ideal R)} :
+/-- Equivalence characterization of `IsSMaximalIn`. -/
+@[grind =] theorem isSMaximalIn_iff {M : Ideal R} {S : Submonoid R} {F : Set (Ideal R)} :
     IsSMaximalIn M S F ↔ M ∈ F ∧ ∃ s ∈ S, ∀ I ∈ F, M ≤ I → ∀ x ∈ I, s * x ∈ M := Iff.rfl
 /-- Every `S`-maximal element of `F` belongs to `F`. -/
 theorem IsSMaximalIn.mem {M : Ideal R} {S : Submonoid R} {F : Set (Ideal R)}
@@ -944,15 +948,15 @@ theorem IsSMaximalIn.mem {M : Ideal R} {S : Submonoid R} {F : Set (Ideal R)}
 
 /-- An ideal `M` disjoint from `S` is `S`-maximal if there exists `s ∈ S` such that every ideal
 `I ≥ M` satisfies either `∀ x ∈ I, s * x ∈ M` or `¬ Disjoint (I : Set R) S`. -/
-def IsSMaximal (M : Ideal R) (S : Submonoid R) : Prop :=
+@[expose] def IsSMaximal (M : Ideal R) (S : Submonoid R) : Prop :=
   Disjoint (M : Set R) S ∧
     ∃ s ∈ S, ∀ I : Ideal R, M ≤ I → (∀ x ∈ I, s * x ∈ M) ∨ ¬ Disjoint (I : Set R) S
 /-- Definitional expansion of `IsSMaximal`. -/
 theorem isSMaximal_def (M : Ideal R) (S : Submonoid R) : IsSMaximal M S =
     (Disjoint (M : Set R) S ∧
       ∃ s ∈ S, ∀ I : Ideal R, M ≤ I → (∀ x ∈ I, s * x ∈ M) ∨ ¬ Disjoint (I : Set R) S) := rfl
-/-- Simplification characterization of `IsSMaximal`. -/
-@[simp, grind =] theorem isSMaximal_iff {M : Ideal R} {S : Submonoid R} : IsSMaximal M S ↔
+/-- Equivalence characterization of `IsSMaximal`. -/
+@[grind =] theorem isSMaximal_iff {M : Ideal R} {S : Submonoid R} : IsSMaximal M S ↔
     Disjoint (M : Set R) S ∧
       ∃ s ∈ S, ∀ I : Ideal R, M ≤ I → (∀ x ∈ I, s * x ∈ M) ∨ ¬ Disjoint (I : Set R) S := Iff.rfl
 /-- Every `S`-maximal ideal is disjoint from `S`. -/
@@ -996,12 +1000,12 @@ theorem IsMaximal.isSMaximal {M : Ideal R} (hM : M.IsMaximal) {S : Submonoid R}
     rw [hM.out.2 I hlt]; exact Submodule.mem_top
 
 /-- An ideal `M` is `S`-`k`-maximal if it is subtractive (`k`-ideal) and `S`-maximal. -/
-def IsSKMaximal (M : Ideal R) (S : Submonoid R) : Prop := M.IsSubtractive ∧ IsSMaximal M S
+@[expose] def IsSKMaximal (M : Ideal R) (S : Submonoid R) : Prop := M.IsSubtractive ∧ IsSMaximal M S
 /-- Definitional expansion of `IsSKMaximal`. -/
 theorem isSKMaximal_def (M : Ideal R) (S : Submonoid R) :
     IsSKMaximal M S = (M.IsSubtractive ∧ IsSMaximal M S) := rfl
-/-- Simplification characterization of `IsSKMaximal`. -/
-@[simp, grind =] theorem isSKMaximal_iff {M : Ideal R} {S : Submonoid R} :
+/-- Equivalence characterization of `IsSKMaximal`. -/
+@[grind =] theorem isSKMaximal_iff {M : Ideal R} {S : Submonoid R} :
     IsSKMaximal M S ↔ M.IsSubtractive ∧ IsSMaximal M S := Iff.rfl
 /-- Every `S`-`k`-maximal ideal is subtractive. -/
 theorem IsSKMaximal.isSubtractive {M : Ideal R} {S : Submonoid R} (hM : IsSKMaximal M S) :
@@ -1083,8 +1087,8 @@ theorem not_isSStationary_mvPolynomial_powers :
 
 /-- Positive witness: in `ℤ`, `(6)` is `(Submonoid.powers 2)`-maximal. -/
 theorem isSMaximal_powers_two_span_six_int : IsSMaximal (span {(6 : ℤ)}) (Submonoid.powers 2) := by
-  refine ⟨disjoint_span_powers_int 3 ⟨2, by norm_num⟩ (by decide) ⟨1, -1, by norm_num⟩,
-    2, ⟨1, pow_one 2⟩, fun I h6I ↦ ?_⟩
+  refine ⟨disjoint_span_powers_int 3 ⟨2, by norm_num⟩ (by rw [Int.isUnit_iff]; norm_num)
+    ⟨1, -1, by norm_num⟩, 2, ⟨1, pow_one 2⟩, fun I h6I ↦ ?_⟩
   obtain ⟨d, rfl⟩ := IsPrincipalIdealRing.principal I
   have hd6 : d ∣ 6 := mem_span_singleton.mp (h6I (mem_span_singleton_self 6))
   by_cases h3 : (3 : ℤ) ∣ d
@@ -1113,9 +1117,10 @@ theorem not_isSMaximal_powers_five_span_six_int :
     (span_singleton_le_iff_mem _).mpr (mem_span_singleton.mpr ⟨2, by norm_num⟩)
   rcases h (span {(3 : ℤ)}) h63 with hsub | hndisj
   · exact not_five_pow_mul_mem_six (Or.inr (hsub 3 (mem_span_singleton_self 3)))
-  · exact hndisj (disjoint_span_powers_int 3 dvd_rfl (by decide) ⟨2, -1, by norm_num⟩)
+  · exact hndisj (disjoint_span_powers_int 3 dvd_rfl (by rw [Int.isUnit_iff]; norm_num)
+      ⟨2, -1, by norm_num⟩)
 
-/-- **Compiling counterexample for Lemma 1 proof step (`main.tex:185`)**: in `MvPolynomial ℕ ℤ`
+/-- **Compiling counterexample for Lemma 1.5 proof step (`main.tex:185`)**: in `MvPolynomial ℕ ℤ`
 with `S = Submonoid.powers 2`, `I₀ = span {2^(n+1) * X_n | n : ℕ}`, and
 `F = {I₀} ∪ {I₀ ⊔ span {X_n} | n : ℕ}`, `I₀` is not `S`-maximal in `F`, yet no single `J ∈ F`
 with `I₀ ≤ J` satisfies `∀ s ∈ S, ¬ ∀ x ∈ J, s * x ∈ I₀`. -/

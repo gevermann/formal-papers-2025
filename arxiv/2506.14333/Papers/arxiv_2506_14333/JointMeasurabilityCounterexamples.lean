@@ -16,10 +16,10 @@ public import Papers.arxiv_2506_14333.Boundedness
 # Vitali Counterexamples for Missing Joint Measurability of `A`
 
 Compiling counterexamples on `[0, 1]` with probability Lebesgue measure demonstrating the necessity
-of joint measurability `Measurable (Function.uncurry A)` in Theorem 2.4 (`\label{th:bdd_Lqp_two}`),
-Corollary 2.5 (`\label{cr:Lp}`), and Corollary 2.6 (`\label{cr:Lp2}`) of A. R. Mirotin,
-*Boundedness of Hausdorff-type operators with two-variable kernels on Lebesgue spaces*
-(`arXiv:2506.14333v1`):
+of joint measurability `Measurable (Function.uncurry A)` in Theorem 2.4 (Theorem 4,
+`Bdd_Lq_Lp_arXiv.tex:174-239`), Corollary 2.5 (Corollary 5, `Bdd_Lq_Lp_arXiv.tex:252-258`), and
+Corollary 2.6 (Corollary 6, `Bdd_Lq_Lp_arXiv.tex:262-264`) of A. R. Mirotin, *Boundedness of
+Hausdorff-type operators with two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`):
 
 * On three copies of `[0, 1]` with `volume.restrict (Set.Icc 0 1)`, switching between `id` and the
   measure-preserving involution `halfShift` along a non-measurable Vitali set `vitaliSubset` yields
@@ -30,23 +30,24 @@ Corollary 2.5 (`\label{cr:Lp}`), and Corollary 2.6 (`\label{cr:Lp2}`) of A. R. M
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».vitaliSetoid`, `Papers.«arxiv-2506.14333».vitaliSubset`,
-  `Papers.«arxiv-2506.14333».vitaliSubset_subset_Ico`,
-  `Papers.«arxiv-2506.14333».not_nullMeasurableSet_vitaliSubset`,
-  `Papers.«arxiv-2506.14333».not_aestronglyMeasurable_indicator_vitaliSubset_Icc`.
-* `Papers.«arxiv-2506.14333».halfShift`, `Papers.«arxiv-2506.14333».vitaliSwitchFamily`,
-  `Papers.«arxiv-2506.14333».agreesWeaklyWith_vitaliSwitchFamily`,
-  `Papers.«arxiv-2506.14333».hausdorffMixedNorm_one_lt_top_Icc`,
-  `Papers.«arxiv-2506.14333».hausdorffOneVarNorm_one_lt_top_Icc`,
-  `Papers.«arxiv-2506.14333».counterexample_without_joint_measurability`.
+* `Papers.arxiv_2506_14333.vitaliSetoid`, `Papers.arxiv_2506_14333.vitaliSubset`,
+  `Papers.arxiv_2506_14333.vitaliSubset_subset_Ico`,
+  `Papers.arxiv_2506_14333.not_nullMeasurableSet_vitaliSubset`,
+  `Papers.arxiv_2506_14333.not_aestronglyMeasurable_indicator_vitaliSubset_Icc`.
+* `Papers.arxiv_2506_14333.halfShift`, `Papers.arxiv_2506_14333.vitaliSwitchFamily`,
+  `Papers.arxiv_2506_14333.agreesWeaklyWith_vitaliSwitchFamily`,
+  `Papers.arxiv_2506_14333.hausdorffMixedNorm_one_lt_top_Icc`,
+  `Papers.arxiv_2506_14333.hausdorffOneVarNorm_one_lt_top_Icc`,
+  `Papers.arxiv_2506_14333.counterexample_without_joint_measurability`.
 
 ## Source correspondence
 
-* Section 2 (`\label{egree}`, `\label{th:bdd_Lqp_two}`, `\label{cr:Lp}`, `\label{cr:Lp2}`):
+* Section 2, Definition 2 (`Bdd_Lq_Lp_arXiv.tex:128-138`), Theorem 2.4
+  (`Bdd_Lq_Lp_arXiv.tex:174-239`), and Corollaries 2.5–2.6 (`Bdd_Lq_Lp_arXiv.tex:252-264`):
   `counterexample_without_joint_measurability`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_14333
 
@@ -56,6 +57,7 @@ open scoped ENNReal NNReal Function
 section VitaliJointMeasurabilityCounterexample
 
 /-- Equivalence relation on `ℝ` modulo `ℚ`: `x` and `y` are equivalent iff `x - y` is rational. -/
+@[nolint defsWithUnderscore]
 def vitaliSetoid : Setoid ℝ where
   r x y := ∃ q : ℚ, x - y = q
   iseqv :=
@@ -69,24 +71,25 @@ def vitaliSetoid : Setoid ℝ where
 
 /-- Definitional equivalence for `vitaliSetoid`. -/
 @[simp, grind =]
-theorem vitaliSetoid_iff (x y : ℝ) : vitaliSetoid x y ↔ ∃ q : ℚ, x - y = q :=
-  Iff.rfl
+theorem vitaliSetoid_iff (x y : ℝ) : vitaliSetoid x y ↔ ∃ q : ℚ, x - y = q := by
+  exact Iff.rfl
 
 /-- Canonical Vitali subset of `[0, 1)` formed by taking the fractional part of a chosen
 representative from each `ℚ`-coset in `ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vitaliSubset : Set ℝ :=
   Set.range (fun c : Quotient vitaliSetoid ↦ Int.fract (Quotient.out c))
 
 /-- Definitional unfolding of `vitaliSubset`. -/
 theorem vitaliSubset_def :
-    vitaliSubset = Set.range (fun c : Quotient vitaliSetoid ↦ Int.fract (Quotient.out c)) :=
+    vitaliSubset = Set.range (fun c : Quotient vitaliSetoid ↦ Int.fract (Quotient.out c)) := by
   rfl
 
 /-- Membership characterization for `vitaliSubset`. -/
 @[simp, grind =]
 theorem mem_vitaliSubset_iff (x : ℝ) :
-    x ∈ vitaliSubset ↔ ∃ c : Quotient vitaliSetoid, Int.fract (Quotient.out c) = x :=
-  Iff.rfl
+    x ∈ vitaliSubset ↔ ∃ c : Quotient vitaliSetoid, Int.fract (Quotient.out c) = x := by
+  exact Iff.rfl
 
 /-- Every element of `vitaliSubset` lies in `[0, 1)`. -/
 theorem vitaliSubset_subset_Ico : vitaliSubset ⊆ Set.Ico (0 : ℝ) 1 := by
@@ -235,18 +238,19 @@ theorem not_aestronglyMeasurable_indicator_vitaliSubset_Icc :
 
 /-- Measure-preserving involution on `[0, 1]` shifting `[0, 1/2]` right by `1/2` and `(1/2, 1]`
 left by `1/2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def halfShift (x : ℝ) : ℝ :=
   if x ≤ 1 / 2 then x + 1 / 2 else x - 1 / 2
 
 /-- Definitional unfolding of `halfShift`. -/
 theorem halfShift_def :
-    halfShift = fun x ↦ if x ≤ 1 / 2 then x + 1 / 2 else x - 1 / 2 :=
+    halfShift = fun x ↦ if x ≤ 1 / 2 then x + 1 / 2 else x - 1 / 2 := by
   rfl
 
 /-- Evaluation of `halfShift`. -/
 @[simp, grind =]
 theorem halfShift_apply (x : ℝ) :
-    halfShift x = if x ≤ 1 / 2 then x + 1 / 2 else x - 1 / 2 :=
+    halfShift x = if x ≤ 1 / 2 then x + 1 / 2 else x - 1 / 2 := by
   rfl
 
 private lemma measurable_halfShift : Measurable halfShift :=
@@ -339,6 +343,7 @@ private lemma measurePreserving_halfShift_Icc :
     Measure.restrict_congr_set Ioc_ae_eq_Icc]
 
 /-- Map family switching between the identity on `[0, 1]` and `halfShift` along `vitaliSubset`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vitaliSwitchFamily (u x : ℝ) : ℝ := by
   classical
   exact if u ∈ vitaliSubset then x else halfShift x
@@ -347,7 +352,7 @@ noncomputable def vitaliSwitchFamily (u x : ℝ) : ℝ := by
 theorem vitaliSwitchFamily_def :
     vitaliSwitchFamily = fun u x ↦ by
       classical
-      exact if u ∈ vitaliSubset then x else halfShift x :=
+      exact if u ∈ vitaliSubset then x else halfShift x := by
   rfl
 
 /-- Evaluation of `vitaliSwitchFamily` when `u ∈ vitaliSubset`. -/

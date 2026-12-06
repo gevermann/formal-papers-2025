@@ -18,9 +18,9 @@ import Mathlib.MeasureTheory.Measure.Real
 /-!
 # Height-Sensitive Process Properties and Single-Token Random Walk
 
-Formalizes Lemma `\ref{lem:OneTokenRW}` (height monotonicity and single-token random walk
-transition matrix) and coin-filtration measurability for the height-sensitive load balancing
-process (`arXiv:2510.15473v1`, Section 2.1 and Appendix A.1).
+Formalizes Lemma 20 (`Camera-Ready-arXiv-long.tex:2353-2361`, height monotonicity and
+single-token random walk transition matrix) and coin-filtration measurability for the
+height-sensitive load balancing process (`arXiv:2510.15473v1`, Section 2.1 and Appendix A.1).
 -/
 
 public section
@@ -37,15 +37,17 @@ theorem hsMovePos_snd_le {V T : Type*} [Fintype T] {G : SimpleGraph V} (M : Subg
     (hM : M.IsMatching) (cfg : TokenConfig V T) (i : T) :
     (hsMovePos M hM cfg i).2 ≤ cfg.height i := by
   classical
-  rw [hsMovePos_def]; dsimp only; split_ifs <;> omega
+  rw [hsMovePos_def M hM cfg]; dsimp only; split_ifs <;> omega
 
-/-- Height monotonicity in one round (`lem:OneTokenRW` part 1). -/
+/-- Height monotonicity in one round (Lemma 20, `Camera-Ready-arXiv-long.tex:2353-2361`,
+part 1). -/
 theorem hsStep_height_le {V T : Type*} [Fintype T] {G : SimpleGraph V} (M : Subgraph G)
     (hM : M.IsMatching) (coin : Sym2 V → ℕ → Bool) (cfg : TokenConfig V T) (i : T) :
     (hsStep M hM coin cfg).height i ≤ cfg.height i :=
   (hsStep_height_eq M hM coin cfg i).trans_le (hsMovePos_snd_le M hM cfg i)
 
-/-- Token heights are antitone along `hsRun` (`lem:OneTokenRW` part 1). -/
+/-- Token heights are antitone along `hsRun` (Lemma 20, `Camera-Ready-arXiv-long.tex:2353-2361`,
+part 1). -/
 theorem hsRun_height_antitone {V T : Type*} [Fintype T] {G : SimpleGraph V} (M : ℕ → Subgraph G)
     (hM : ∀ t, (M t).IsMatching) (coins : ℕ → Sym2 V → ℕ → Bool) (cfg₀ : TokenConfig V T)
     (i : T) : Antitone (fun t ↦ (hsRun M hM coins cfg₀ t).height i) :=
@@ -66,8 +68,9 @@ theorem hsExcessCoin_def {V T : Type*} [Fintype T] (coin : Sym2 V → ℕ → Bo
 /-- Evaluation of `hsExcessCoin` on an unordered pair `s(u, v)`. -/
 @[simp] theorem hsExcessCoin_mk {V T : Type*} [Fintype T] (coin : Sym2 V → ℕ → Bool)
     (cfg : TokenConfig V T) (u v : V) :
-    hsExcessCoin coin cfg s(u, v) = coin s(u, v) ((cfg.load u + cfg.load v + 1) / 2) :=
-  Sym2.lift_mk _ u v
+    hsExcessCoin coin cfg s(u, v) = coin s(u, v) ((cfg.load u + cfg.load v + 1) / 2) := by
+  rw [hsExcessCoin_def coin cfg]
+  exact Sym2.lift_mk _ u v
 
 private lemma isValidConfig_height_bij {V T : Type*} [Fintype T] {cfg : TokenConfig V T}
     (hv : IsValidConfig cfg) (u : V) {h : ℕ} (h1 : 1 ≤ h) (h2 : h ≤ cfg.load u) :
@@ -405,24 +408,26 @@ theorem measurableSet_hsStep_of_coins {V T Ω : Type*} [Finite V] [Fintype T]
   exact Finset.measurableSet_biUnion _ fun f _ ↦ MeasurableSet.iInter fun p ↦
     hm p.1.1 p.1.2 (Finset.mem_Iic.mp (Finset.mem_product.mp p.2).2) (f p)
 
-/-- Every configuration fiber `{ω | hsRun ... t = cfg'}` is `coinFiltration coins t`-measurable. -/
+/-- Every configuration fiber `{ω | hsRun ... t = cfgTarget}` is
+`coinFiltration coins t`-measurable. -/
 theorem measurableSet_coinFiltration_hsRun {V T Ω : Type*} [Finite V] [Fintype T]
     {G : SimpleGraph V} (M : ℕ → Subgraph G) (hM : ∀ t, (M t).IsMatching)
     (coins : ℕ → Sym2 V → ℕ → Ω → Bool) (cfg₀ : TokenConfig V T) (t : ℕ)
-    (cfg' : TokenConfig V T) : MeasurableSet[coinFiltration coins t]
-      {ω | hsRun M hM (fun s e h ↦ coins s e h ω) cfg₀ t = cfg'} := by
+    (cfgTarget : TokenConfig V T) : MeasurableSet[coinFiltration coins t]
+      {ω | hsRun M hM (fun s e h ↦ coins s e h ω) cfg₀ t = cfgTarget} := by
   classical
   have : Countable (TokenConfig V T) := countable_tokenConfig
-  induction t generalizing cfg' with
-  | zero => by_cases h : cfg₀ = cfg' <;> simp [hsRun_zero, h]
+  induction t generalizing cfgTarget with
+  | zero => by_cases h : cfg₀ = cfgTarget <;> simp [hsRun_zero, h]
   | succ t ih =>
-    rw [show {ω | hsRun M hM (fun s e h ↦ coins s e h ω) cfg₀ (t + 1) = cfg'} =
+    rw [show {ω | hsRun M hM (fun s e h ↦ coins s e h ω) cfg₀ (t + 1) = cfgTarget} =
         ⋃ cfg : TokenConfig V T, {ω | hsRun M hM (fun s e h ↦ coins s e h ω) cfg₀ t = cfg} ∩
-          {ω | hsStep (M (t + 1)) (hM (t + 1)) (fun e h ↦ coins (t + 1) e h ω) cfg = cfg'} by
+          {ω | hsStep (M (t + 1)) (hM (t + 1)) (fun e h ↦ coins (t + 1) e h ω) cfg =
+            cfgTarget} by
       ext ω; simp [hsRun_succ]]
     exact MeasurableSet.iUnion fun cfg ↦
       (coinFiltration_mono coins (Nat.le_succ t) _ (ih cfg)).inter
-        (measurableSet_hsStep_of_coins (M (t + 1)) (hM (t + 1)) cfg cfg' fun e h _ b ↦
+        (measurableSet_hsStep_of_coins (M (t + 1)) (hM (t + 1)) cfg cfgTarget fun e h _ b ↦
           measurableSet_coinFiltration_coin coins le_rfl e h b)
 
 private lemma measurableSet_hsRun_loc {V T Ω : Type*} [Finite V] [Fintype T]
@@ -610,7 +615,8 @@ theorem hsStep_loc_prob {V T Ω : Type*} [Finite V] [Fintype T] [MeasurableSpace
   real_cond_eq_of_inter (coinFiltration_le hmeas t _ hA) hPA
     (prob_hsStep_loc_inter M' hM' hmeas hfair hind hX v i hA hAu)
 
-/-- Single-token random walk transition identity (`lem:OneTokenRW` part 2). -/
+/-- Single-token random walk transition identity (Lemma 20, `Camera-Ready-arXiv-long.tex:2353-2361`,
+part 2). -/
 theorem prob_hsRun_loc_eq_matrixProd {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} (M : ℕ → Subgraph G) (hM : ∀ t, (M t).IsMatching)
     (coins : ℕ → Sym2 V → ℕ → Ω → Bool) (cfg₀ : TokenConfig V T)

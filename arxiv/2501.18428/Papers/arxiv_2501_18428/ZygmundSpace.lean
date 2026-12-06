@@ -26,28 +26,28 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 This module formalizes the Zygmund Young function `zygmundYoung` (`t ↦ t * log (e + t)`), the
 Zygmund Orlicz space predicate `MemLlogL` and Luxemburg seminorm `llogLNorm` on arbitrary measure
 spaces, and the two-sided comparison estimates between `∫ entropyF (w x) ∂μ` and `llogLNorm w μ`
-from Appendix A (`\label{Llog L estimate}`).
+from Appendix A (Lemma 9).
 
 ## Main declarations
 
-* `zygmundYoung`, `llogLNorm`, `MemLlogL`: Zygmund Young function (`\label{defLlogL}`), proved
+* `zygmundYoung`, `llogLNorm`, `MemLlogL`: Zygmund Young function (Eq. (7)), proved
   to be a `Δ₂` Young function (`isYoungFunction_zygmundYoung`, `satisfiesDelta2_zygmundYoung`),
   with Luxemburg seminorm, triangle inequality, scaling, and `L¹` embedding API.
 * `integrable_entropyF_iff_memLlogL`, `integral_entropyF_le_llogLNorm`,
   `llogLNorm_le_integral_entropyF`: two-sided `L log L` entropy comparison bounds
-  (`\label{Llog L estimate}`, `\label{f in llogl}`, `\label{w in llogl}`).
+  (Lemma 9, Eq. (76), Eq. (77)).
 * `llogLNorm_const_one_Ico_le`: explicit `L log L` norm bound for the constant function `1` on
-  `[-P, P)` (`\label{estimL.LlogL}`).
+  `[-P, P)` (Eq. (55)).
 
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* `\label{defLlogL}`: `zygmundYoung`, `llogLNorm`, `MemLlogL`, `isYoungFunction_zygmundYoung`,
+* Eq. (7): `zygmundYoung`, `llogLNorm`, `MemLlogL`, `isYoungFunction_zygmundYoung`,
   `satisfiesDelta2_zygmundYoung`.
-* `\label{Llog L estimate}`, `\label{f in llogl}`, `\label{w in llogl}`:
+* Lemma 9, Eq. (76), Eq. (77):
   `integrable_entropyF_iff_memLlogL`, `integral_entropyF_le_llogLNorm`,
   `llogLNorm_le_integral_entropyF`.
-* `\label{estimL.LlogL}`: `llogLNorm_const_one_Ico_le`.
+* Eq. (55): `llogLNorm_const_one_Ico_le`.
 
 ## Formalization notes
 

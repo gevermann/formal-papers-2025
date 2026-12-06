@@ -48,7 +48,7 @@ Reinforcement Design of Masonry Structures: the Weak Reinforcement Concept*, `ar
 
 * `paper_05.tex` (`arXiv:2509.02559`), Section 4.1:
   - Unilateral lower bound $\mathbf{0} \le \mathbf{R}$: `twoBlockWall_unilateralSLA1_right_max`.
-  - Interface admissibility offset $\widehat{\mathbf{R}}$ (`\label{eq:leftR}`–`\label{eq:stat2}`):
+  - Interface admissibility offset $\widehat{\mathbf{R}}$ (Eqs. (23)–(27), `paper_05.tex:498–544`):
     `twoBlockWall_paperSLA2_strictly_below_sla1`.
   - Infinite reinforcement yield limit $R_y \to +\infty$ (Section 4.1 Remark):
     `twoBlockWall_infiniteYield_rigidReinf_witness`.
@@ -57,9 +57,10 @@ Reinforcement Design of Masonry Structures: the Weak Reinforcement Concept*, `ar
 
 Two formalization notes apply to Section 4.1 of `arXiv:2509.02559v1`:
 
-1. **Unilateral lower bound in SLA1**: `\label{eq:R}` and `\label{eq:stat1}` display only
-   $\mathbf{R} - \mathbf{1}R_y \le \mathbf{0}$ and omit $\mathbf{0} \le \mathbf{R}$.
-2. **Interface admissibility offset in SLA2**: `\label{eq:leftR}`–`\label{eq:stat2}` omit the
+1. **Unilateral lower bound in SLA1**: Eq. (16) (`paper_05.tex:375`) and Eq. (21)
+   (`paper_05.tex:480`) display only $\mathbf{R} - \mathbf{1}R_y \le \mathbf{0}$ and omit
+   $\mathbf{0} \le \mathbf{R}$.
+2. **Interface admissibility offset in SLA2**: Eqs. (23)–(27) (`paper_05.tex:498–544`) omit the
    normal and frictional shifts $(R_y, \mu R_y, \mu R_y)$ in $\widehat{\mathbf{R}}$.
 -/
 
@@ -89,7 +90,7 @@ private lemma twoBlockWall_sla2_top_eq {μ muTilde Ry : ℝ}
   norm_num at h10 h11
   exact ⟨by linarith, by linarith⟩
 
-/-- Witness on `twoBlockWall` for the omitted `0 ≤ R` lower bound in `\label{eq:stat1}`:
+/-- Witness on `twoBlockWall` for the omitted `0 ≤ R` lower bound in Eq. (21) (`paper_05.tex:480`):
 with height `2`, `μ = 2`, `μ̃ = 0`, `R_y = 10`, one reinforcement at `(0, .right)`, downward dead
 load `-2` on the upper block, unit horizontal live load `+1`, and `α = 1/10`, every unilateral
 SLA1 solution has `sla1Objective ≤ 2` (attained at `λ = 2, R = 0`), whereas literal SLA1 without
@@ -159,7 +160,7 @@ theorem twoBlockWall_unilateralSLA1_right_max :
     · rw [hobj]; norm_num
 
 /-- Witness on `twoBlockWall` for the incomplete offset $\widehat{\mathbf{R}}$ in
-`\label{eq:leftR}`–`\label{eq:stat2}`: with height `2`, `μ = 1`, `μ̃ = 0`, `R_y = 10`, one
+Eqs. (23)–(27) (`paper_05.tex:498–544`): with height `2`, `μ = 1`, `μ̃ = 0`, `R_y = 10`, one
 reinforcement at `(0, .left)`, downward dead load `-2`, and unit horizontal live load `+1`, both
 `IsUnilateralSLA1Feasible` and repaired `IsSLA2Feasible` achieve the optimal multiplier `λ = 12`,
 whereas every solution of literal `IsPaperSLA2Feasible` satisfies `λ ≤ 2`. -/

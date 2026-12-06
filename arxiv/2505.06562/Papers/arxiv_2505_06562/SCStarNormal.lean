@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Neeraj Kumar Tomar, Fahed Zulfeqarr, M. C.
-   Sharma, "SC*-Normal spaces and some functions", arXiv:2505.06562,
+   Sharma, "SC*-Normal spaces and some functions", arXiv:2505.06562v1,
    https://arxiv.org/abs/2505.06562. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Data.List.TFAE
 # $SC^*$-Normal Spaces
 
 This module formalizes Section 2 ("$SC^*$-normal spaces") of Tomar, Zulfeqarr, and Sharma
-("SC*-Normal spaces and some functions", arXiv:2505.06562), under standard Lean axioms:
+("SC*-Normal spaces and some functions", arXiv:2505.06562v1), under standard Lean axioms:
 
 1. **$g$-Normal and $SC^*$-normal spaces**: `IsGNormalSpace` and `IsSCStarNormalSpace`,
    alongside the bridge lemma `normalSpace_iff_exists_disjoint_isOpen` connecting Mathlib's
@@ -98,7 +98,7 @@ This module formalizes Section 2 ("$SC^*$-normal spaces") of Tomar, Zulfeqarr, a
    general (`exists_isSCStarNormalSpace_not_isGNormalSpace`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_06562
 
@@ -278,7 +278,7 @@ private lemma exNonNormal3_mem_iff {U : Set (Fin 3)} :
 
 /-- Three-point finite topological space on `Fin 3` whose open subsets are `∅`, `{2}`, `{0, 2}`,
 `{1, 2}`, and `Set.univ` (the particular-point topology at `2`). -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def exNonNormal3Topology : TopologicalSpace (Fin 3) where
   IsOpen U := U = ∅ ∨ U = {2} ∨ U = {0, 2} ∨ U = {1, 2} ∨ U = Set.univ
   isOpen_univ := Or.inr (Or.inr (Or.inr (Or.inr rfl)))
@@ -450,7 +450,7 @@ private lemma ex23_mem_iff {U : Set (Fin 4)} :
 /-- Four-point finite topological space on `Fin 4` (with `0 = q`, `1 = r`, `2 = s`, `3 = t`),
 whose open subsets are `∅`, `{0}`, `{1}`, `{0, 1}`, `{2, 3}`, `{0, 2, 3}`, `{1, 2, 3}`, and
 `Set.univ`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def ex23Topology : TopologicalSpace (Fin 4) where
   IsOpen U :=
     U = ∅ ∨ U = {0} ∨ U = {1} ∨ U = {0, 1} ∨ U = {2, 3} ∨

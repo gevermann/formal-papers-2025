@@ -54,8 +54,12 @@ typing on `Mod`.
   theorem and refutation of Section 2.3's point-surjectivity-free statement via `Bool.not`.
 * `Papers.arxiv_2504_03797.quasicategory_weakKan_hornFilling`,
   `Papers.arxiv_2504_03797.kripke_canonical_truth_equivalence`,
-  `Papers.arxiv_2504_03797.kripke_canonical_logic_equivalence`: formalization of
-  the Appendix remark on quasi-categories and the Appendix Kripke modal logic example.
+  `Papers.arxiv_2504_03797.kripke_canonical_logic_equivalence`,
+  `Papers.arxiv_2504_03797.kripke_model_truth_equivalence_of_valid`,
+  `Papers.arxiv_2504_03797.kripke_mcs_equiv_not_model_invariant`: formalization of
+  the Appendix remark on quasi-categories and the rectified Appendix Kripke modal logic example
+  (`ex:kripke-modal`, `main.tex:1503-1510`, separating valid `Λ`-equivalence from
+  world-level MCS equivalence).
 
 ## Source correspondence
 * `main.tex`:
@@ -72,8 +76,9 @@ typing on `Mod`.
   - Section 2.3 Lawvere (`L436-456`, `L111-115`): `lawvere_fixedPoint_of_isPointSurjective`,
     `lawvere_without_pointSurjective_false`.
   - Appendix remark on quasi-categories (`L1527-1530`): `quasicategory_weakKan_hornFilling`.
-  - Appendix Kripke modal logic example (`L1503-1510`): `kripke_canonical_truth_equivalence`,
-    `kripke_canonical_logic_equivalence`.
+  - Appendix Kripke modal logic example (`L1503-1510`): rectified modal formulation via
+    `kripke_canonical_truth_equivalence`, `kripke_canonical_logic_equivalence`,
+    `kripke_model_truth_equivalence_of_valid`, and `kripke_mcs_equiv_not_model_invariant`.
 -/
 
 public section
@@ -859,10 +864,13 @@ theorem quasicategory_weakKan_hornFilling {C : SSet} [SSet.Quasicategory C]
     ∃ σ : Δ[n] ⟶ C, σ₀ = Λ[n, i].ι ≫ σ :=
   SSet.Quasicategory.hornFilling h0 hl σ₀
 
-/-- **Example (`ex:kripke-modal`, `main.tex:1503-1510`)**: in the canonical Kripke model
-`(canonicalRel Λ, canonicalVal Λ)` of a normal consistent multimodal logic `Λ`, satisfaction of any
-formula `φ` at world `Γ : MaxConsistent Λ` coincides with `φ ∈ Γ.1`, and `Λ`-provably equivalent
-formulas (`φ.iff ψ ∈ Λ`) hold at the exact same worlds (`truth` coincides on every world). -/
+/-- **Example 0.13 (`ex:kripke-modal`, `main.tex:1503-1510`) — rectified canonical Kripke truth**:
+`main.tex:1503-1510` conflates propositional modal logic over Kripke frames with first-order
+Henkin witness constants and term equivalence `~_T`. Replacing the ill-posed term quotient by the
+modal canonical Kripke model `(canonicalRel Λ, canonicalVal Λ)` over `MaxConsistent Λ` (whose
+worlds are maximal `Λ`-consistent sets playing the role of Henkin extensions), satisfaction of
+any formula `φ` at `Γ : MaxConsistent Λ` coincides with `φ ∈ Γ.1`, and `Λ`-provably equivalent
+formulas (`φ.iff ψ ∈ Λ`) have identical truth values at every world. -/
 theorem kripke_canonical_truth_equivalence {I : Type u} {P : Type v}
     {Λ : Set (MultiModal.Formula I P)} (hΛ : MultiModal.IsNormalLogic Λ)
     (φ ψ : MultiModal.Formula I P) (heq : φ.iff ψ ∈ Λ) (Γ : MultiModal.MaxConsistent Λ) :
@@ -876,9 +884,10 @@ theorem kripke_canonical_truth_equivalence {I : Type u} {P : Type v}
       fun hψ ↦ Γ.mp hΛ hψ (Γ.subset_of_isNormalLogic hΛ (hΛ.mem_iff_right heq))⟩
   exact ⟨h1, h1.trans (hiff.trans h2.symm)⟩
 
-/-- Canonical Kripke frame validity equivalence for `ex:kripke-modal`: whenever `Λ` is a consistent
-normal multimodal logic, `MultiModal.canonicalKripkeFrame Λ hcon` is nonempty and `φ ∈ Λ` holds
-iff `φ` holds at every world of `MultiModal.canonicalKripkeFrame Λ hcon`. -/
+/-- **Example 0.13 (`ex:kripke-modal`, `main.tex:1503-1510`) — canonical frame completeness**:
+whenever `Λ` is a consistent normal multimodal logic, `MultiModal.canonicalKripkeFrame Λ hcon` is
+nonempty and `φ ∈ Λ` holds iff `φ` holds at every world of
+`MultiModal.canonicalKripkeFrame Λ hcon`. -/
 theorem kripke_canonical_logic_equivalence {I : Type u} {P : Type v}
     {Λ : Set (MultiModal.Formula I P)} (hΛ : MultiModal.IsNormalLogic Λ)
     (hcon : MultiModal.Consistent Λ ∅) (φ : MultiModal.Formula I P) :
@@ -886,6 +895,59 @@ theorem kripke_canonical_logic_equivalence {I : Type u} {P : Type v}
       (φ ∈ Λ ↔ ∀ Γ : (MultiModal.canonicalKripkeFrame Λ hcon).World,
         φ.KripkeSatisfies (MultiModal.canonicalRel Λ) (MultiModal.canonicalVal Λ) Γ) :=
   ⟨(MultiModal.canonicalKripkeFrame Λ hcon).nonempty, MultiModal.canonical_completeness hΛ φ⟩
+
+/-- **Example 0.13 (`ex:kripke-modal`, `main.tex:1503-1510`) — general Kripke model truth
+equivalence**: in *any* Kripke model `(W, R, V)` validating a normal modal logic `Λ`, formulas
+that are `Λ`-provably equivalent (`φ.iff ψ ∈ Λ`) receive identical truth values at every world
+`w : W`. -/
+theorem kripke_model_truth_equivalence_of_valid {I : Type u} {P : Type v} {W : Type w}
+    {Λ : Set (MultiModal.Formula I P)} {R : I → SetRel W W} {V : P → Set W}
+    (hval : ∀ χ ∈ Λ, χ.KripkeValidInModel R V)
+    {φ ψ : MultiModal.Formula I P} (heq : φ.iff ψ ∈ Λ) (w : W) :
+    φ.KripkeSatisfies R V w ↔ ψ.KripkeSatisfies R V w :=
+  MultiModal.Formula.kripkeSatisfies_iff.mp (hval (φ.iff ψ) heq w)
+
+/-- **Example 0.13 (`ex:kripke-modal`, `main.tex:1503-1510`) — non-invariance of maximal-consistent
+equivalence and non-vacuity witness**: even for a consistent normal modal logic `Λ`, equivalence
+inside a single maximal consistent extension `Γ : MaxConsistent Λ` (`φ.iff ψ ∈ Γ.1`, the modal
+analogue of `T^*`) does *not* ensure identical Kripke interpretations in an arbitrary Kripke model
+`(W, R, V)` validating `Λ` (mirroring `eta_well_defined_false_complete`). Moreover, `(Λ, hΛ, hcon)`
+provides a joint non-vacuity witness for `kripke_canonical_truth_equivalence` and
+`kripke_canonical_logic_equivalence`. -/
+theorem kripke_mcs_equiv_not_model_invariant :
+    ∃ (R₀ : Unit → SetRel Unit Unit),
+      let Λ : Set (MultiModal.Formula Unit Unit) := MultiModal.kripkeFrameLogic R₀
+      MultiModal.IsNormalLogic Λ ∧ MultiModal.Consistent Λ ∅ ∧
+      ∃ (φ ψ : MultiModal.Formula Unit Unit) (Γ : MultiModal.MaxConsistent Λ)
+        (V : Unit → Set Unit) (w : Unit),
+        φ.iff ψ ∈ Γ.1 ∧ (∀ χ ∈ Λ, χ.KripkeValidInModel R₀ V) ∧
+        ¬ (φ.KripkeSatisfies R₀ V w ↔ ψ.KripkeSatisfies R₀ V w) := by
+  let R₀ : Unit → SetRel Unit Unit := fun _ ↦ ∅
+  let Λ : Set (MultiModal.Formula Unit Unit) := MultiModal.kripkeFrameLogic R₀
+  have hΛ : MultiModal.IsNormalLogic Λ := MultiModal.isNormalLogic_kripkeFrameLogic R₀
+  have hbot : (MultiModal.Formula.bot : MultiModal.Formula Unit Unit) ∉ Λ := by
+    intro hmem
+    have := hmem (fun _ ↦ Set.univ) ()
+    simp at this
+  have hcon : MultiModal.Consistent Λ ∅ := (hΛ.consistent_empty_iff_bot_notMem).mpr hbot
+  let φ : MultiModal.Formula Unit Unit := .var ()
+  let ψ : MultiModal.Formula Unit Unit := .top
+  have hcon_phi : MultiModal.Consistent Λ {φ} := by
+    intro ⟨l, hl, hneg⟩
+    have hsat : ¬ (MultiModal.Formula.conjList l).KripkeSatisfies R₀ (fun _ ↦ Set.univ) () := by
+      simpa using hneg (fun _ ↦ Set.univ) ()
+    exact hsat (MultiModal.Formula.kripkeSatisfies_conjList.mpr fun χ hχ ↦ by
+      rcases hl χ hχ with rfl
+      simp [φ])
+  obtain ⟨Γ, hΓ⟩ := MultiModal.lindenbaum hcon_phi
+  have hφ_mem : φ ∈ Γ.1 := hΓ (Set.mem_singleton φ)
+  have hψ_mem : ψ ∈ Γ.1 := Γ.subset_of_isNormalLogic hΛ (fun _ _ ↦ by simp [ψ])
+  have heq_mem : φ.iff ψ ∈ Γ.1 := by
+    rw [MultiModal.Formula.iff_def, Γ.and_mem_iff hΛ]
+    exact ⟨(Γ.imp_mem_iff hΛ _ _).mpr (fun _ ↦ hψ_mem),
+      (Γ.imp_mem_iff hΛ _ _).mpr (fun _ ↦ hφ_mem)⟩
+  refine ⟨R₀, hΛ, hcon, φ, ψ, Γ, (fun _ ↦ ∅), (), heq_mem, fun χ hχ ↦ hχ (fun _ ↦ ∅), ?_⟩
+  simp [φ, ψ]
 
 end LawvereAndSupplementary
 

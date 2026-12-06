@@ -26,8 +26,8 @@ Section 2 of Ku and Xu (`arXiv:2506.14419`):
    f g^{-1} \in T_n$, $\binom{n}{2}$-regularity, bipartiteness (`Colorable 2`), and spectral
    membership `isEigenvalue n k`.
 2. **Normal Cayley character formula and Young-tableau box-content characterization**:
-   `isEigenvalue_normalCayley_iff` (`\label{eigen}`) and `isEigenvalue_iff_exists_partition`
-   (`\label{eigencal}`), identifying the eigenvalues of $\mathrm{Cay}(S_n, T_n)$ with the
+   `isEigenvalue_normalCayley_iff` (Theorem 2.1) and `isEigenvalue_iff_exists_partition`
+   (Theorem 2.2), identifying the eigenvalues of $\mathrm{Cay}(S_n, T_n)$ with the
    total cell contents $\rho_\lambda = \sum_{(i, j) \in \lambda} (j - i)$ of partitions
    $\lambda \vdash n$.
 3. **Multiplicity-block partitions $(\mu_1 \times t_1, \dots, \mu_r \times t_r)$**: `PartBlock`,
@@ -37,37 +37,37 @@ Section 2 of Ku and Xu (`arXiv:2506.14419`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.14419».transpositionGraph`, `Papers.«arxiv-2506.14419».isEigenvalue`,
-  `Papers.«arxiv-2506.14419».isEigenvalue_def`,
-  `Papers.«arxiv-2506.14419».isEigenvalue_iff_exists_eigenvector`,
-  `Papers.«arxiv-2506.14419».isEigenvalue_neg_iff`,
-  `Papers.«arxiv-2506.14419».isEigenvalue_of_nonneg_of_forall_nonneg`,
-  `Papers.«arxiv-2506.14419».isEigenvalue_normalCayley_iff`,
-  `Papers.«arxiv-2506.14419».isEigenvalue_iff_exists_partition`,
-  `Papers.«arxiv-2506.14419».two_mul_totalContent_eq_sum_rowLen`.
-- `Papers.«arxiv-2506.14419».PartBlock`, `Papers.«arxiv-2506.14419».blocksToList`,
-  `Papers.«arxiv-2506.14419».blocksSum`, `Papers.«arxiv-2506.14419».blocksLen`,
-  `Papers.«arxiv-2506.14419».blockContentTwoSum`, `Papers.«arxiv-2506.14419».ValidBlocks`,
-  `Papers.«arxiv-2506.14419».partitionOfBlocks`,
-  `Papers.«arxiv-2506.14419».two_mul_totalContent_partitionOfBlocks`,
-  `Papers.«arxiv-2506.14419».isEigenvalue_of_blocks`,
-  `Papers.«arxiv-2506.14419».exists_partition_bounded_of_blocks`.
+- `Papers.arxiv_2506_14419.transpositionGraph`, `Papers.arxiv_2506_14419.isEigenvalue`,
+  `Papers.arxiv_2506_14419.isEigenvalue_def`,
+  `Papers.arxiv_2506_14419.isEigenvalue_iff_exists_eigenvector`,
+  `Papers.arxiv_2506_14419.isEigenvalue_neg_iff`,
+  `Papers.arxiv_2506_14419.isEigenvalue_of_nonneg_of_forall_nonneg`,
+  `Papers.arxiv_2506_14419.isEigenvalue_normalCayley_iff`,
+  `Papers.arxiv_2506_14419.isEigenvalue_iff_exists_partition`,
+  `Papers.arxiv_2506_14419.two_mul_totalContent_eq_sum_rowLen`.
+- `Papers.arxiv_2506_14419.PartBlock`, `Papers.arxiv_2506_14419.blocksToList`,
+  `Papers.arxiv_2506_14419.blocksSum`, `Papers.arxiv_2506_14419.blocksLen`,
+  `Papers.arxiv_2506_14419.blockContentTwoSum`, `Papers.arxiv_2506_14419.ValidBlocks`,
+  `Papers.arxiv_2506_14419.partitionOfBlocks`,
+  `Papers.arxiv_2506_14419.two_mul_totalContent_partitionOfBlocks`,
+  `Papers.arxiv_2506_14419.isEigenvalue_of_blocks`,
+  `Papers.arxiv_2506_14419.exists_partition_bounded_of_blocks`.
 
 ## Source correspondence
 
 Corresponds to `transposition_eigenvalue_V3.tex`
-(`arXiv:2506.14419`, Sections 1–2):
+(`arXiv:2506.14419v1`, Sections 1–2):
 - Section 1 (lines 102–107): `transpositionGraph`, `transpositionGraph_adj_iff`,
   `transpositionGraph_isRegular`, `transpositionGraph_bipartite`, `isEigenvalue_neg_iff`.
-- Theorem `\label{eigen}` (lines 147–153): `isEigenvalue_normalCayley_iff`.
-- Equation (5.6) & Theorem `\label{eigencal}` (lines 160–172):
+- Theorem 2.1 (lines 147–153): `isEigenvalue_normalCayley_iff`.
+- Equation (5.6) & Theorem 2.2 (lines 160–172):
   `isEigenvalue_iff_exists_partition`, `two_mul_totalContent_eq_sum_rowLen`.
 - Section 3 partition notation $(\mu_1 \times t_1, \dots, \mu_r \times t_r) \vdash n$
   (lines 155–156, 220): `PartBlock`, `ValidBlocks`, `partitionOfBlocks`,
   `two_mul_totalContent_partitionOfBlocks`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Polynomial Pointwise
 
@@ -76,6 +76,7 @@ namespace Papers.arxiv_2506_14419
 /-! ### 1. Transposition Graph and Spectral Preliminaries -/
 
 /-- The transposition graph $\mathrm{Cay}(S_n, T_n)$ on `Equiv.Perm (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 def transpositionGraph (n : ℕ) : SimpleGraph (Equiv.Perm (Fin n)) :=
   SimpleGraph.transpositionGraph n
 
@@ -101,6 +102,7 @@ theorem transpositionGraph_bipartite (n : ℕ) :
   SimpleGraph.colorable_two_transpositionGraph n
 
 /-- An integer $k \in \mathbb{Z}$ is an adjacency eigenvalue of $\mathrm{Cay}(S_n, T_n)$. -/
+@[expose, nolint defsWithUnderscore]
 def isEigenvalue (n : ℕ) (k : ℤ) : Prop :=
   (k : ℝ) ∈ (SimpleGraph.transpositionGraph n).spectrumMultiset
 
@@ -143,7 +145,7 @@ theorem isEigenvalue_of_nonneg_of_forall_nonneg (n : ℕ) (B : ℤ)
   · rw [← isEigenvalue_neg_iff]
     exact h (-k) (by linarith) (by linarith)
 
-/-- **Eigenvalues of a normal Cayley graph** (`\label{eigen}`): for a finite group $G$, a
+/-- **Eigenvalues of a normal Cayley graph** (Theorem 2.1): for a finite group $G$, a
 symmetric, loopless, conjugation-invariant subset $S \subseteq G$, and a complete family of
 pairwise inequivalent finite-dimensional irreducible complex representations
 $\{\rho_i : G \to \mathrm{GL}(V_i)\}_{i \in \iota}$, a real number $\theta$ belongs to the
@@ -162,7 +164,7 @@ theorem isEigenvalue_normalCayley_iff {G : Type*} [Group G] [Fintype G] [Decidab
   SimpleGraph.mem_spectrumMultiset_mulCayley_iff h1 hSymm hConj ρ hind hcard θ
 
 /-- **Tableau box-content characterization of eigenvalues of $\mathrm{Cay}(S_n, T_n)$**
-(`\label{eigencal}`): an integer $k \in \mathbb{Z}$ is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$
+(Theorem 2.2): an integer $k \in \mathbb{Z}$ is an eigenvalue of $\mathrm{Cay}(S_n, T_n)$
 if and only if $k = \rho_\lambda$ equals the total cell content of some partition
 $\lambda \vdash n$. -/
 theorem isEigenvalue_iff_exists_partition (n : ℕ) (k : ℤ) :
@@ -207,22 +209,29 @@ structure PartBlock where
   mult : ℕ
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore]
+  PartBlock.part PartBlock.mult instDecidableEqPartBlock instDecidableEqPartBlock.decEq
+
 /-- Expand a list of part-multiplicity blocks $(\mu_1 \times t_1, \dots, \mu_r \times t_r)$ into
 the flat list of row lengths. -/
+@[expose, nolint defsWithUnderscore]
 def blocksToList (bs : List PartBlock) : List ℕ :=
   bs.flatMap fun b ↦ List.replicate b.mult b.part
 
 /-- Total number of boxes $\sum_m \mu_m t_m$ in a list of blocks. -/
+@[expose, nolint defsWithUnderscore]
 def blocksSum (bs : List PartBlock) : ℕ :=
   (bs.map fun b ↦ b.part * b.mult).sum
 
 /-- Total number of rows $\sum_m t_m$ in a list of blocks. -/
+@[expose, nolint defsWithUnderscore]
 def blocksLen (bs : List PartBlock) : ℕ :=
   (bs.map fun b ↦ b.mult).sum
 
 /-- Recursive polynomial formula for twice the total content $2\rho_\lambda$ starting at
 $0$-indexed row offset $s$: each block $(\mu \times t)$ contributes
 $t \cdot \mu \cdot (\mu - 2s - t)$. -/
+@[expose, nolint defsWithUnderscore]
 def blockContentTwoSum : List PartBlock → ℕ → ℤ
   | [], _ => 0
   | b :: bs, s =>
@@ -230,34 +239,34 @@ def blockContentTwoSum : List PartBlock → ℕ → ℤ
       blockContentTwoSum bs (s + b.mult)
 
 @[simp]
-theorem blocksToList_nil : blocksToList [] = [] := (rfl)
+theorem blocksToList_nil : blocksToList [] = [] := rfl
 
 @[simp]
 theorem blocksToList_cons (b : PartBlock) (bs : List PartBlock) :
-    blocksToList (b :: bs) = List.replicate b.mult b.part ++ blocksToList bs := (rfl)
+    blocksToList (b :: bs) = List.replicate b.mult b.part ++ blocksToList bs := rfl
 
 @[simp]
-theorem blocksSum_nil : blocksSum [] = 0 := (rfl)
+theorem blocksSum_nil : blocksSum [] = 0 := rfl
 
 @[simp]
 theorem blocksSum_cons (b : PartBlock) (bs : List PartBlock) :
-    blocksSum (b :: bs) = b.part * b.mult + blocksSum bs := (rfl)
+    blocksSum (b :: bs) = b.part * b.mult + blocksSum bs := rfl
 
 @[simp]
-theorem blocksLen_nil : blocksLen [] = 0 := (rfl)
+theorem blocksLen_nil : blocksLen [] = 0 := rfl
 
 @[simp]
 theorem blocksLen_cons (b : PartBlock) (bs : List PartBlock) :
-    blocksLen (b :: bs) = b.mult + blocksLen bs := (rfl)
+    blocksLen (b :: bs) = b.mult + blocksLen bs := rfl
 
 @[simp]
-theorem blockContentTwoSum_nil (s : ℕ) : blockContentTwoSum [] s = 0 := (rfl)
+theorem blockContentTwoSum_nil (s : ℕ) : blockContentTwoSum [] s = 0 := rfl
 
 @[simp]
 theorem blockContentTwoSum_cons (b : PartBlock) (bs : List PartBlock) (s : ℕ) :
     blockContentTwoSum (b :: bs) s =
       (b.mult : ℤ) * (b.part : ℤ) * ((b.part : ℤ) - 2 * (s : ℤ) - (b.mult : ℤ)) +
-        blockContentTwoSum bs (s + b.mult) := (rfl)
+        blockContentTwoSum bs (s + b.mult) := rfl
 
 private theorem length_blocksToList (bs : List PartBlock) :
     (blocksToList bs).length = blocksLen bs := by
@@ -324,6 +333,7 @@ theorem validBlocks_of_adjacent {n : ℕ} (bs : List PartBlock)
   ⟨hpos, pairwise_ge_blocksToList_of_forall hstep, hsum⟩
 
 /-- Construct the `n.Partition` associated to a valid block list `bs`. -/
+@[expose, nolint defsWithUnderscore]
 def partitionOfBlocks {n : ℕ} (bs : List PartBlock) (h : ValidBlocks n bs) : n.Partition :=
   Nat.Partition.ofSums n ((blocksToList bs : Multiset ℕ))
     (by rw [Multiset.sum_coe, sum_blocksToList, h.sum_eq])
@@ -443,7 +453,7 @@ theorem rowLen_zero_partitionOfBlocks_le {n : ℕ} (bs : List PartBlock) (h : Va
 `blocksLen bs`. -/
 theorem colLen_zero_partitionOfBlocks_eq {n : ℕ} (bs : List PartBlock) (h : ValidBlocks n bs) :
     (YoungDiagram.ofPartition (partitionOfBlocks bs h)).colLen 0 = blocksLen bs := by
-  rw [← YoungDiagram.length_rowLens, rowLens_partitionOfBlocks, length_blocksToList]
+  rw [← YoungDiagram.length_rowLens, rowLens_partitionOfBlocks bs h, length_blocksToList]
 
 /-- Combined bounded-partition existence from a valid block list: produces `lam : n.Partition`
 with `lam.totalContent = k`, first row `≤ M`, and column height `≤ M`. -/
@@ -518,7 +528,7 @@ theorem exists_int_eq_of_mem_spectrumMultiset (n : ℕ) {θ : ℝ}
   obtain ⟨k, rfl⟩ := SimpleGraph.exists_int_eq_of_mem_spectrumMultiset_transpositionGraph n h
   exact ⟨k, rfl, abs_le_choose_two_of_isEigenvalue h⟩
 
-/-- **Figure 1 generalized-tableau example** (`\label{fig:eigenvalue}`, lines 176–189): for the
+/-- **Figure 1 generalized-tableau example** (lines 176–189): for the
 partition $\lambda = (4, 3, 1) \vdash 8$, summing the arms and legs gives
 $(1 + 2 + 3) + (-1 - 2) + 1 = 4 = \rho_\lambda$, which is an eigenvalue of
 $\mathrm{Cay}(S_8, T_8)$. -/

@@ -17,44 +17,52 @@ import Mathlib.Tactic.Positivity
 /-!
 # Online Convex Optimization Convergence Analysis and Regret Bounds for FOCUS
 
-Formalization under standard Lean axioms of Section 4 (`\label{sec:theory}`, Theorem 4.2
-`\label{thm:main}`) and Appendix C (`\label{app:theory}`, Theorem C.3 `\label{eq:rbound}`) of Yizhou
-Liu, Ziming Liu, and Jeff Gore, *FOCUS: First Order Concentrated Updating Scheme*
-(`arXiv:2501.12243v1`, `FOCUS.tex`), establishing:
+Formalization under standard Lean axioms of Section 4 (Theorem 4.2, `FOCUS.tex:308–316`) and
+Appendix C (Theorem C.3, `FOCUS.tex:615–693`) of Yizhou Liu, Ziming Liu, and Jeff Gore,
+*FOCUS: First Order Concentrated Updating Scheme* (`arXiv:2501.12243v1`, `FOCUS.tex`),
+establishing:
 
-1. The conditional `O(√T)` static regret bounds for both unprojected and box-projected FOCUS when
-   the diagonal preconditioning weights `focusPrecondWeight` are nondecreasing in `t`
-   (`focus_regret_bound_of_monotone_weights`, `projectedFocus_regret_bound_of_monotone_weights`).
+1. The conditional `O(√T)` static regret bounds for unprojected, box-projected, and general
+   compact-convex weighted-projected FOCUS when the diagonal preconditioning weights
+   `focusPrecondWeight` are nondecreasing in `t` (`focus_regret_bound_of_monotone_weights`,
+   `projectedFocus_regret_bound_of_monotone_weights`,
+   `convexProjectedFocus_regret_bound_of_monotone_weights`,
+   `convexProjectedFocus_regret_bound_of_monotone_weights_of_isClosed`).
 2. The positive-variation static regret bounds (`focus_regret_bound_variation`,
-   `projectedFocus_regret_bound_variation`).
+   `projectedFocus_regret_bound_variation`, `convexProjectedFocus_regret_bound_variation`).
 3. The unconditional repaired static regret bounds (`focus_regret_bound_unconditional`,
-   `projectedFocus_regret_bound_unconditional`) replacing `√T` in the first term by
-   `∑ t ∈ Finset.Icc 2 T, √t ≤ (T - 1) √T`.
+   `projectedFocus_regret_bound_unconditional`, `convexProjectedFocus_regret_bound_unconditional`)
+   replacing `√T` in the first term by `∑ t ∈ Finset.Icc 2 T, √t ≤ (T - 1) √T`.
 4. The unconditional `O(T)` linear static regret bound (`focus_regret_bound_linear`).
 
 ## Main declarations
 
 - `Papers.arxiv_2501_12243.focus_regret_bound_of_monotone_weights`
 - `Papers.arxiv_2501_12243.projectedFocus_regret_bound_of_monotone_weights`
+- `Papers.arxiv_2501_12243.convexProjectedFocus_regret_bound_of_monotone_weights`
+- `Papers.arxiv_2501_12243.convexProjectedFocus_regret_bound_of_monotone_weights_of_isClosed`
 - `Papers.arxiv_2501_12243.focus_regret_bound_variation`
 - `Papers.arxiv_2501_12243.projectedFocus_regret_bound_variation`
+- `Papers.arxiv_2501_12243.convexProjectedFocus_regret_bound_variation`
 - `Papers.arxiv_2501_12243.focus_regret_bound_unconditional`
 - `Papers.arxiv_2501_12243.projectedFocus_regret_bound_unconditional`
+- `Papers.arxiv_2501_12243.convexProjectedFocus_regret_bound_unconditional`
 - `Papers.arxiv_2501_12243.focus_regret_bound_linear`
 
 ## Source correspondence
 
 Corresponds to `FOCUS.tex` (`arXiv:2501.12243v1`), Section 4
-Theorem 4.2 and Appendix C Theorem C.3 (`\label{eq:rbound}`, eqs. (11)–(21)).
+Theorem 4.2 (`FOCUS.tex:308–316`) and Appendix C Theorem C.3 (`FOCUS.tex:615–693`,
+eqs. (11)–(21)).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and
-`Papers/arxiv_2501_12243/ConvergenceCounterexample.lean` for the compiling counterexample to
+`Papers/arxiv_2501_12243/ConvergenceCounterexample.lean` for the compiling counterexamples to
 the unconditioned `O(√T)` bound when `focusPrecondWeight` is non-monotone.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_12243
 
@@ -132,6 +140,13 @@ private lemma step_coordinate_regret_le
   rw [← hdiv_lhs, ← hdiv_rhs]
   exact div_le_div_of_nonneg_right (by linarith) hden.le
 
+private noncomputable def focusRegretDecompTail (cfg : FocusParams) (d T : ℕ)
+    (GInf DInf : ℝ) : ℝ :=
+  (cfg.beta1 * cfg.lambdaBeta * (d : ℝ) / (1 - cfg.lambdaBeta) +
+    |cfg.gamma| * cfg.lambdaGamma * (d : ℝ) / (1 - cfg.lambdaGamma)) *
+      (GInf * DInf / (1 - cfg.beta1)) +
+    GInf * cfg.lr * (d : ℝ) * Real.sqrt T / (1 - cfg.beta1) * (1 + |cfg.gamma|) ^ 2
+
 private lemma regret_decomposition_from_traj
     {d : ℕ} (cfg : FocusParams) (hcfg : cfg.IsAdmissible)
     {L : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
@@ -147,20 +162,18 @@ private lemma regret_decomposition_from_traj
     (hmStep : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
       m t i = focusBeta1At cfg t * m (t - 1) i +
         (1 - focusBeta1At cfg t) * gradient (L t) (θ t) i)
-    (hstep : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
-      (θ (t + 1) i - θStar i) ^ 2 ≤
-        ((θ t i - focusOcoStepSize cfg t *
-          (Real.sign (m t i) + focusGammaAt cfg t * Real.sign (θ t i - θHat t i))) -
-          θStar i) ^ 2)
+    (hstep : ∀ t ∈ Finset.Icc 1 T,
+      ∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ m s i) t * (θ (t + 1) i - θStar i) ^ 2 ≤
+        ∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ m s i) t *
+          ((θ t i - focusOcoStepSize cfg t *
+            (Real.sign (m t i) + focusGammaAt cfg t * Real.sign (θ t i - θHat t i))) -
+            θStar i) ^ 2)
     (hdistInf : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d, |θ t i - θStar i| ≤ DInf) :
     staticRegret L θ θStar T ≤
       (∑ i : Fin d, ∑ t ∈ Finset.Icc 1 T,
         focusPrecondWeight cfg (fun s ↦ m s i) t *
           ((θ t i - θStar i) ^ 2 - (θ (t + 1) i - θStar i) ^ 2)) +
-      (cfg.beta1 * cfg.lambdaBeta * (d : ℝ) / (1 - cfg.lambdaBeta) +
-        |cfg.gamma| * cfg.lambdaGamma * (d : ℝ) / (1 - cfg.lambdaGamma)) *
-          (GInf * DInf / (1 - cfg.beta1)) +
-      GInf * cfg.lr * (d : ℝ) * Real.sqrt T / (1 - cfg.beta1) * (1 + |cfg.gamma|) ^ 2 := by
+      focusRegretDecompTail cfg d T GInf DInf := by
   have hm_bound : ∀ t ≤ T, ∀ i : Fin d, |m t i| ≤ GInf := by
     intro t ht i
     induction t with
@@ -190,10 +203,13 @@ private lemma regret_decomposition_from_traj
   have h1βt_ge : ∀ t, 1 - cfg.beta1 ≤ 1 - focusBeta1At cfg t := fun t ↦
     sub_le_sub_left (focusBeta1At_le_beta1 hcfg.beta1_nonneg hcfg.lambdaBeta_nonneg
       hcfg.lambdaBeta_lt_one.le t) 1
+  let θUnproj : ℕ → Fin d → ℝ := fun t i ↦
+    θ t i - focusOcoStepSize cfg t *
+      (Real.sign (m t i) + focusGammaAt cfg t * Real.sign (θ t i - θHat t i))
   have hcoord : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
       gradient (L t) (θ t) i * (θ t i - θStar i) ≤
         focusPrecondWeight cfg (fun s ↦ m s i) t *
-          ((θ t i - θStar i) ^ 2 - (θ (t + 1) i - θStar i) ^ 2) -
+          ((θ t i - θStar i) ^ 2 - (θUnproj t i - θStar i) ^ 2) -
           (focusBeta1At cfg t / (1 - focusBeta1At cfg t)) * m (t - 1) i * (θ t i - θStar i) -
           (|m t i| * focusGammaAt cfg t / (1 - focusBeta1At cfg t)) *
             (θ t i - θStar i) * Real.sign (θ t i - θHat t i) +
@@ -203,7 +219,8 @@ private lemma regret_decomposition_from_traj
     have ht_ne : t ≠ 0 := Nat.ne_of_gt (Finset.mem_Icc.mp ht).1
     have hη_pos : 0 < focusOcoStepSize cfg t := focusOcoStepSize_pos hcfg.lr_pos ht_ne
     have hβt_lt : focusBeta1At cfg t < 1 := focusBeta1At_lt_one hcfg t
-    have hraw := step_coordinate_regret_le hη_pos hβt_lt (hmStep t ht i) (hstep t ht i)
+    have hraw := step_coordinate_regret_le hη_pos hβt_lt (hmStep t ht i)
+      (le_refl ((θUnproj t i - θStar i) ^ 2))
     have hγ_le : |focusGammaAt cfg t| ≤ |cfg.gamma| :=
       abs_focusGammaAt_le hcfg.lambdaGamma_nonneg hcfg.lambdaGamma_lt_one.le t
     have hsq_le : (1 + |focusGammaAt cfg t|) ^ 2 ≤ (1 + |cfg.gamma|) ^ 2 := by
@@ -413,11 +430,18 @@ private lemma regret_decomposition_from_traj
       _ = GInf * cfg.lr * (d : ℝ) * Real.sqrt T / (1 - cfg.beta1) * (1 + |cfg.gamma|) ^ 2 := by
             field_simp [h1β_pos.ne']
   have hlin := staticRegret_le_sum_gradient_mul hconv hdiff (θStar := θStar)
-  rw [Finset.sum_comm] at hlin
+  have hstep_sum : ∀ t ∈ Finset.Icc 1 T,
+      (∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ m s i) t *
+        ((θ t i - θStar i) ^ 2 - (θUnproj t i - θStar i) ^ 2)) ≤
+      ∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ m s i) t *
+        ((θ t i - θStar i) ^ 2 - (θ (t + 1) i - θStar i) ^ 2) := by
+    intro t ht
+    simp_rw [mul_sub, Finset.sum_sub_distrib]
+    exact sub_le_sub_left (hstep t ht) _
   have hcoord' : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
       gradient (L t) (θ t) i * (θ t i - θStar i) ≤
         focusPrecondWeight cfg (fun s ↦ m s i) t *
-          ((θ t i - θStar i) ^ 2 - (θ (t + 1) i - θStar i) ^ 2) +
+          ((θ t i - θStar i) ^ 2 - (θUnproj t i - θStar i) ^ 2) +
           (-(focusBeta1At cfg t / (1 - focusBeta1At cfg t)) * m (t - 1) i * (θ t i - θStar i)) +
           (-(|m t i| * focusGammaAt cfg t / (1 - focusBeta1At cfg t)) *
             (θ t i - θStar i) * Real.sign (θ t i - θHat t i)) +
@@ -426,8 +450,22 @@ private lemma regret_decomposition_from_traj
     intro t ht i
     have hc := hcoord t ht i
     linarith
+  have hsum_t : ∀ t ∈ Finset.Icc 1 T,
+      (∑ i : Fin d, gradient (L t) (θ t) i * (θ t i - θStar i)) ≤
+        (∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ m s i) t *
+          ((θ t i - θStar i) ^ 2 - (θ (t + 1) i - θStar i) ^ 2)) +
+        (∑ i : Fin d, -(focusBeta1At cfg t / (1 - focusBeta1At cfg t)) *
+          m (t - 1) i * (θ t i - θStar i)) +
+        (∑ i : Fin d, -(|m t i| * focusGammaAt cfg t / (1 - focusBeta1At cfg t)) *
+          (θ t i - θStar i) * Real.sign (θ t i - θHat t i)) +
+        (∑ i : Fin d, (|m t i| * focusOcoStepSize cfg t / (2 * (1 - focusBeta1At cfg t))) *
+          (1 + |cfg.gamma|) ^ 2) := by
+    intro t ht
+    have hs := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ hcoord' t ht i
+    simp only [Finset.sum_add_distrib] at hs
+    linarith [hstep_sum t ht]
   have hsum_all :
-      (∑ i : Fin d, ∑ t ∈ Finset.Icc 1 T, gradient (L t) (θ t) i * (θ t i - θStar i)) ≤
+      (∑ t ∈ Finset.Icc 1 T, ∑ i : Fin d, gradient (L t) (θ t) i * (θ t i - θStar i)) ≤
         (∑ i : Fin d, ∑ t ∈ Finset.Icc 1 T,
           focusPrecondWeight cfg (fun s ↦ m s i) t *
             ((θ t i - θStar i) ^ 2 - (θ (t + 1) i - θStar i) ^ 2)) +
@@ -439,8 +477,20 @@ private lemma regret_decomposition_from_traj
         (∑ i : Fin d, ∑ t ∈ Finset.Icc 1 T,
           (|m t i| * focusOcoStepSize cfg t / (2 * (1 - focusBeta1At cfg t))) *
             (1 + |cfg.gamma|) ^ 2) := by
-    simp only [← Finset.sum_add_distrib]
-    exact Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun t ht ↦ hcoord' t ht i
+    have hs := Finset.sum_le_sum fun t ht ↦ hsum_t t ht
+    simp only [Finset.sum_add_distrib] at hs
+    rw [Finset.sum_comm (f := fun t i ↦ focusPrecondWeight cfg (fun s ↦ m s i) t *
+          ((θ t i - θStar i) ^ 2 - (θ (t + 1) i - θStar i) ^ 2)),
+      Finset.sum_comm (f := fun t i ↦
+        -(focusBeta1At cfg t / (1 - focusBeta1At cfg t)) * m (t - 1) i * (θ t i - θStar i)),
+      Finset.sum_comm (f := fun t i ↦
+        -(|m t i| * focusGammaAt cfg t / (1 - focusBeta1At cfg t)) *
+          (θ t i - θStar i) * Real.sign (θ t i - θHat t i)),
+      Finset.sum_comm (f := fun t i ↦
+        (|m t i| * focusOcoStepSize cfg t / (2 * (1 - focusBeta1At cfg t))) *
+          (1 + |cfg.gamma|) ^ 2)] at hs
+    exact hs
+  dsimp only [focusRegretDecompTail]
   linarith
 
 private lemma term1_denom_setup (cfg : FocusParams) (hcfg : cfg.IsAdmissible) :
@@ -721,6 +771,12 @@ private lemma term1_nonneg_bound
         ∑ t ∈ Finset.Icc 2 (n + 1), Real.sqrt t) ?_ (by ring)
     exact Finset.sum_le_sum fun i _ ↦ hcoord i
 
+private noncomputable def focusOcoHat {d : ℕ} (cfg : FocusParams)
+    (L : ℕ → EuclideanSpace ℝ (Fin d) → ℝ) (st : ℕ → FocusState (Fin d)) (t : ℕ)
+    (i : Fin d) : ℝ :=
+  focusParamAvgHat cfg (focusStep cfg 0 (focusOcoStepSize cfg t) (st (t - 1))
+    (lossGradOracle L t (st (t - 1)).params)) i
+
 private lemma focus_unprojected_regret_decomp
     {d : ℕ} (cfg : FocusParams) (hcfg : cfg.IsAdmissible)
     {L : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
@@ -739,17 +795,12 @@ private lemma focus_unprojected_regret_decomp
         focusPrecondWeight cfg (fun s ↦ m s i) t *
           ((focusOcoTraj cfg L θ₁ t i - θStar i) ^ 2 -
             (focusOcoTraj cfg L θ₁ (t + 1) i - θStar i) ^ 2)) +
-      (cfg.beta1 * cfg.lambdaBeta * (d : ℝ) / (1 - cfg.lambdaBeta) +
-        |cfg.gamma| * cfg.lambdaGamma * (d : ℝ) / (1 - cfg.lambdaGamma)) *
-          (GInf * DInf / (1 - cfg.beta1)) +
-      GInf * cfg.lr * (d : ℝ) * Real.sqrt T / (1 - cfg.beta1) * (1 + |cfg.gamma|) ^ 2 ∧
+      focusRegretDecompTail cfg d T GInf DInf ∧
     (∀ t ≤ T, ∀ i : Fin d, |m t i| ≤ GInf) := by
   dsimp only
   let grad := lossGradOracle L
   let st : ℕ → FocusState (Fin d) := fun t ↦ focusOcoRollout cfg grad t θ₁
-  let θHat : ℕ → Fin d → ℝ :=
-    fun t i ↦ focusParamAvgHat cfg (focusStep cfg 0 (focusOcoStepSize cfg t) (st (t - 1))
-      (grad t (st (t - 1)).params)) i
+  let θHat := focusOcoHat cfg L st
   have hm0 : ∀ i : Fin d, (st 0).firstMoment i = 0 := fun _ ↦ rfl
   have hmStep : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
       (st t).firstMoment i = focusBeta1At cfg t * (st (t - 1)).firstMoment i +
@@ -761,18 +812,22 @@ private lemma focus_unprojected_regret_decomp
     simp only [st, focusOcoRollout_succ, focusStep_firstMoment,
       focusOcoRollout_step, focusOcoTraj_succ, grad, lossGradOracle_apply]
     rfl
-  have hstep : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
-      (focusOcoTraj cfg L θ₁ (t + 1) i - θStar i) ^ 2 ≤
-        ((focusOcoTraj cfg L θ₁ t i - focusOcoStepSize cfg t *
-          (Real.sign ((st t).firstMoment i) +
-            focusGammaAt cfg t * Real.sign (focusOcoTraj cfg L θ₁ t i - θHat t i))) -
-          θStar i) ^ 2 := by
-    intro t ht i
+  have hstep : ∀ t ∈ Finset.Icc 1 T,
+      ∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ (st s).firstMoment i) t *
+          (focusOcoTraj cfg L θ₁ (t + 1) i - θStar i) ^ 2 ≤
+        ∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ (st s).firstMoment i) t *
+          ((focusOcoTraj cfg L θ₁ t i - focusOcoStepSize cfg t *
+            (Real.sign ((st t).firstMoment i) +
+              focusGammaAt cfg t * Real.sign (focusOcoTraj cfg L θ₁ t i - θHat t i))) -
+            θStar i) ^ 2 := by
+    intro t ht
+    refine Finset.sum_le_sum fun i _ ↦
+      mul_le_mul_of_nonneg_left ?_ (focusPrecondWeight_nonneg cfg hcfg _ t)
     have ht1 : 1 ≤ t := (Finset.mem_Icc.mp ht).1
     obtain ⟨k, htk⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt ht1)
     subst htk
     simp only [focusOcoTraj_succ]
-    dsimp only [st, θHat]
+    dsimp only [st, θHat, focusOcoHat]
     rw [focusOcoRollout_succ, focusStep_params_eq_hat]
     simp only [focusOcoRollout_step, Pi.zero_apply, mul_zero, zero_mul, sub_zero]
     exact le_rfl
@@ -809,17 +864,12 @@ private lemma focus_projected_regret_decomp
         focusPrecondWeight cfg (fun s ↦ m s i) t *
           ((projectedFocusOcoTraj cfg a b L θ₁ t i - θStar i) ^ 2 -
             (projectedFocusOcoTraj cfg a b L θ₁ (t + 1) i - θStar i) ^ 2)) +
-      (cfg.beta1 * cfg.lambdaBeta * (d : ℝ) / (1 - cfg.lambdaBeta) +
-        |cfg.gamma| * cfg.lambdaGamma * (d : ℝ) / (1 - cfg.lambdaGamma)) *
-          (GInf * DInf / (1 - cfg.beta1)) +
-      GInf * cfg.lr * (d : ℝ) * Real.sqrt T / (1 - cfg.beta1) * (1 + |cfg.gamma|) ^ 2 ∧
+      focusRegretDecompTail cfg d T GInf DInf ∧
     (∀ t ≤ T, ∀ i : Fin d, |m t i| ≤ GInf) := by
   dsimp only
   let grad := lossGradOracle L
   let st : ℕ → FocusState (Fin d) := fun t ↦ projectedFocusOcoRollout cfg a b grad t θ₁
-  let θHat : ℕ → Fin d → ℝ :=
-    fun t i ↦ focusParamAvgHat cfg (focusStep cfg 0 (focusOcoStepSize cfg t) (st (t - 1))
-      (grad t (st (t - 1)).params)) i
+  let θHat := focusOcoHat cfg L st
   have hm0 : ∀ i : Fin d, (st 0).firstMoment i = 0 := fun _ ↦ rfl
   have hmStep : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
       (st t).firstMoment i = focusBeta1At cfg t * (st (t - 1)).firstMoment i +
@@ -832,14 +882,18 @@ private lemma focus_projected_regret_decomp
       focusStep_firstMoment, projectedFocusOcoRollout_step, projectedFocusOcoTraj_succ, grad,
       lossGradOracle_apply]
     rfl
-  have hstep : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
-      (projectedFocusOcoTraj cfg a b L θ₁ (t + 1) i - θStar i) ^ 2 ≤
-        ((projectedFocusOcoTraj cfg a b L θ₁ t i - focusOcoStepSize cfg t *
-          (Real.sign ((st t).firstMoment i) +
-            focusGammaAt cfg t *
-              Real.sign (projectedFocusOcoTraj cfg a b L θ₁ t i - θHat t i))) -
-          θStar i) ^ 2 := by
-    intro t ht i
+  have hstep : ∀ t ∈ Finset.Icc 1 T,
+      ∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ (st s).firstMoment i) t *
+          (projectedFocusOcoTraj cfg a b L θ₁ (t + 1) i - θStar i) ^ 2 ≤
+        ∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ (st s).firstMoment i) t *
+          ((projectedFocusOcoTraj cfg a b L θ₁ t i - focusOcoStepSize cfg t *
+            (Real.sign ((st t).firstMoment i) +
+              focusGammaAt cfg t *
+                Real.sign (projectedFocusOcoTraj cfg a b L θ₁ t i - θHat t i))) -
+            θStar i) ^ 2 := by
+    intro t ht
+    refine Finset.sum_le_sum fun i _ ↦
+      mul_le_mul_of_nonneg_left ?_ (focusPrecondWeight_nonneg cfg hcfg _ t)
     have ht1 : 1 ≤ t := (Finset.mem_Icc.mp ht).1
     obtain ⟨k, htk⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt ht1)
     subst htk
@@ -850,7 +904,7 @@ private lemma focus_projected_regret_decomp
           (st k).params i - focusOcoStepSize cfg (k + 1) *
             (Real.sign ((st k.succ).firstMoment i) +
               focusGammaAt cfg (k + 1) * Real.sign ((st k).params i - θHat k.succ i)) := by
-      dsimp only [st, θHat]
+      dsimp only [st, θHat, focusOcoHat]
       rw [projectedFocusOcoRollout_succ, projectedFocusStep_firstMoment, focusStep_params_eq_hat]
       simp only [projectedFocusOcoRollout_step, Pi.zero_apply, mul_zero, zero_mul, sub_zero]
       rfl
@@ -861,7 +915,7 @@ private lemma focus_projected_regret_decomp
         (projectedFocusOcoRollout cfg a b grad k θ₁)
         (grad (k + 1) (projectedFocusOcoRollout cfg a b grad k θ₁).params)).params
       θStar i (hθStar_box i).1 (hθStar_box i).2
-    simpa [Nat.succ_eq_add_one, hpar_unproj, st, θHat, grad] using hbox
+    simpa [Nat.succ_eq_add_one, hpar_unproj, st, θHat, focusOcoHat, grad] using hbox
   have hm_bound : ∀ t ≤ T, ∀ i : Fin d, |(st t).firstMoment i| ≤ GInf := by
     intro t ht i
     dsimp only [st]
@@ -872,6 +926,123 @@ private lemma focus_projected_regret_decomp
     have hmem : k ∈ Finset.Icc 1 T := Finset.mem_Icc.mpr ⟨hk1, hkt.trans ht⟩
     simpa [grad, lossGradOracle_apply, projectedFocusOcoTraj_apply,
       projectedFocusOcoRollout_def] using hg k hmem i
+  have hdecomp := regret_decomposition_from_traj cfg hcfg hG0 hDInf0
+    hconv hdiff hg hm0 hmStep hstep hdistInf
+  exact ⟨hdecomp, hm_bound⟩
+
+private lemma focus_convex_projected_regret_decomp
+    {d : ℕ} (cfg : FocusParams) (hcfg : cfg.IsAdmissible)
+    {F : Set (EuclideanSpace ℝ (Fin d))} (hcompact : IsCompact F) (hconvF : Convex ℝ F)
+    {L : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (θ₁ θStar : EuclideanSpace ℝ (Fin d)) {T : ℕ} {GInf DInf : ℝ}
+    (hG0 : 0 ≤ GInf) (hDInf0 : 0 ≤ DInf)
+    (hθStar_mem : θStar ∈ F)
+    (hconv : ∀ t ∈ Finset.Icc 1 T, ConvexOn ℝ Set.univ (L t))
+    (hdiff : ∀ t ∈ Finset.Icc 1 T,
+      DifferentiableAt ℝ (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t))
+    (hg : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+      |gradient (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t) i| ≤ GInf)
+    (hdistInf : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+      |convexProjectedFocusOcoTraj cfg F L θ₁ t i - θStar i| ≤ DInf) :
+    let m : ℕ → Fin d → ℝ :=
+      fun s i ↦ (convexProjectedFocusOcoRollout cfg F (lossGradOracle L) s θ₁).firstMoment i
+    staticRegret L (convexProjectedFocusOcoTraj cfg F L θ₁) θStar T ≤
+      (∑ i : Fin d, ∑ t ∈ Finset.Icc 1 T,
+        focusPrecondWeight cfg (fun s ↦ m s i) t *
+          ((convexProjectedFocusOcoTraj cfg F L θ₁ t i - θStar i) ^ 2 -
+            (convexProjectedFocusOcoTraj cfg F L θ₁ (t + 1) i - θStar i) ^ 2)) +
+      focusRegretDecompTail cfg d T GInf DInf ∧
+    (∀ t ≤ T, ∀ i : Fin d, |m t i| ≤ GInf) := by
+  dsimp only
+  let grad := lossGradOracle L
+  let st : ℕ → FocusState (Fin d) := fun t ↦ convexProjectedFocusOcoRollout cfg F grad t θ₁
+  let θHat := focusOcoHat cfg L st
+  have hm0 : ∀ i : Fin d, (st 0).firstMoment i = 0 := fun _ ↦ rfl
+  have hmStep : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+      (st t).firstMoment i = focusBeta1At cfg t * (st (t - 1)).firstMoment i +
+        (1 - focusBeta1At cfg t) *
+          gradient (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t) i := by
+    intro t ht i
+    have ht1 : 1 ≤ t := (Finset.mem_Icc.mp ht).1
+    obtain ⟨k, htk⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt ht1)
+    subst htk
+    simp only [st, convexProjectedFocusOcoRollout_succ, convexProjectedFocusStep_firstMoment,
+      focusStep_firstMoment, convexProjectedFocusOcoRollout_step,
+      convexProjectedFocusOcoTraj_succ, grad, lossGradOracle_apply]
+    rfl
+  have hstep : ∀ t ∈ Finset.Icc 1 T,
+      ∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ (st s).firstMoment i) t *
+          (convexProjectedFocusOcoTraj cfg F L θ₁ (t + 1) i - θStar i) ^ 2 ≤
+        ∑ i : Fin d, focusPrecondWeight cfg (fun s ↦ (st s).firstMoment i) t *
+          ((convexProjectedFocusOcoTraj cfg F L θ₁ t i - focusOcoStepSize cfg t *
+            (Real.sign ((st t).firstMoment i) +
+              focusGammaAt cfg t *
+                Real.sign (convexProjectedFocusOcoTraj cfg F L θ₁ t i - θHat t i))) -
+            θStar i) ^ 2 := by
+    intro t ht
+    have ht1 : 1 ≤ t := (Finset.mem_Icc.mp ht).1
+    obtain ⟨k, htk⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt ht1)
+    subst htk
+    let unproj := focusStep cfg 0 (focusOcoStepSize cfg (k + 1)) (st k)
+      (grad (k + 1) (st k).params)
+    have hw_eq : ∀ i : Fin d,
+        focusPrecondWeight cfg (fun s ↦ (st s).firstMoment i) (k + 1) =
+          |unproj.firstMoment i| /
+            (2 * focusOcoStepSize cfg (k + 1) * (1 - focusBeta1At cfg (k + 1))) := by
+      intro i
+      rw [focusPrecondWeight_apply]
+      have hm_eq : (st (k + 1)).firstMoment i = unproj.firstMoment i := by
+        dsimp only [st, unproj]
+        rw [convexProjectedFocusOcoRollout_succ, convexProjectedFocusStep_firstMoment]
+      rw [hm_eq]
+    have hpar_unproj : ∀ i : Fin d,
+        unproj.params i =
+          (st k).params i - focusOcoStepSize cfg (k + 1) *
+            (Real.sign ((st (k + 1)).firstMoment i) +
+              focusGammaAt cfg (k + 1) * Real.sign ((st k).params i - θHat (k + 1) i)) := by
+      intro i
+      dsimp only [unproj, st, θHat, focusOcoHat]
+      rw [convexProjectedFocusOcoRollout_succ, convexProjectedFocusStep_firstMoment,
+        focusStep_params_eq_hat]
+      simp only [convexProjectedFocusOcoRollout_step, Pi.zero_apply, mul_zero, zero_mul, sub_zero]
+      rfl
+    have hproj := sum_weighted_sq_convexWeightedProj_sub_le hcompact hconvF
+      (w := fun i ↦ focusPrecondWeight cfg (fun s ↦ (st s).firstMoment i) (k + 1))
+      (fun i ↦ focusPrecondWeight_nonneg cfg hcfg _ (k + 1))
+      (WithLp.toLp 2 unproj.params) hθStar_mem
+    have hnext_eq :
+        convexProjectedFocusOcoTraj cfg F L θ₁ (k + 1 + 1) =
+          convexWeightedProj F
+            (fun i ↦ focusPrecondWeight cfg (fun s ↦ (st s).firstMoment i) (k + 1))
+            (WithLp.toLp 2 unproj.params) := by
+      rw [convexProjectedFocusOcoTraj_succ]
+      dsimp only [st]
+      rw [convexProjectedFocusOcoRollout_succ, convexProjectedFocusStep_params,
+        convexProjectedFocusOcoRollout_step]
+      have hfun_w :
+          (fun i ↦ |(focusStep cfg 0 (focusOcoStepSize cfg (k + 1))
+              (convexProjectedFocusOcoRollout cfg F grad k θ₁)
+              (grad (k + 1)
+                (convexProjectedFocusOcoRollout cfg F grad k θ₁).params)).firstMoment i| /
+              (2 * focusOcoStepSize cfg (k + 1) * (1 - focusBeta1At cfg (k + 1)))) =
+            (fun i ↦ focusPrecondWeight cfg
+              (fun s ↦ (convexProjectedFocusOcoRollout cfg F grad s θ₁).firstMoment i)
+              (k + 1)) := by
+        ext i
+        exact (hw_eq i).symm
+      rw [hfun_w]
+    rw [hnext_eq]
+    simpa [convexProjectedFocusOcoTraj_succ, hpar_unproj, st, θHat, focusOcoHat, grad] using hproj
+  have hm_bound : ∀ t ≤ T, ∀ i : Fin d, |(st t).firstMoment i| ≤ GInf := by
+    intro t ht i
+    dsimp only [st]
+    rw [convexProjectedFocusOcoRollout_def]
+    refine abs_convexProjectedFocusRollout_init_firstMoment_le cfg F 0 (focusOcoStepSize cfg)
+      grad t θ₁ i GInf hcfg hG0 ?_
+    intro k hk1 hkt
+    have hmem : k ∈ Finset.Icc 1 T := Finset.mem_Icc.mpr ⟨hk1, hkt.trans ht⟩
+    simpa [grad, lossGradOracle_apply, convexProjectedFocusOcoTraj_apply,
+      convexProjectedFocusOcoRollout_def] using hg k hmem i
   have hdecomp := regret_decomposition_from_traj cfg hcfg hG0 hDInf0
     hconv hdiff hg hm0 hmStep hstep hdistInf
   exact ⟨hdecomp, hm_bound⟩
@@ -903,6 +1074,7 @@ theorem focus_regret_bound_of_monotone_weights
     hG0 hDInf0 hconv hdiff hg hdistInf
   have ht1_bound := term1_monotone_bound cfg hcfg hG0 hm_bound
     (by simpa [focusOcoTraj_one] using hdist1) hdistInf hmono
+  dsimp only [focusRegretDecompTail] at hdecomp
   rw [focusClaimedRegretBound_def]
   linarith
 
@@ -935,6 +1107,7 @@ theorem projectedFocus_regret_bound_of_monotone_weights
     hG0 hDInf0 hθStar_box hconv hdiff hg hdistInf
   have ht1_bound := term1_monotone_bound cfg hcfg hG0 hm_bound
     (by simpa [projectedFocusOcoTraj_one] using hdist1) hdistInf hmono
+  dsimp only [focusRegretDecompTail] at hdecomp
   rw [focusClaimedRegretBound_def]
   linarith
 
@@ -965,6 +1138,7 @@ theorem focus_regret_bound_variation
     hG0 hDInf0 hconv hdiff hg hdistInf
   have ht1_bound := term1_variation_bound cfg hcfg hG0 hm_bound
     (by simpa [focusOcoTraj_one] using hdist1) hdistInf
+  dsimp only [focusRegretDecompTail] at hdecomp
   rw [focusVariationRegretBound_def]
   linarith
 
@@ -996,6 +1170,7 @@ theorem projectedFocus_regret_bound_variation
     hG0 hDInf0 hθStar_box hconv hdiff hg hdistInf
   have ht1_bound := term1_variation_bound cfg hcfg hG0 hm_bound
     (by simpa [projectedFocusOcoTraj_one] using hdist1) hdistInf
+  dsimp only [focusRegretDecompTail] at hdecomp
   rw [focusVariationRegretBound_def]
   linarith
 
@@ -1020,6 +1195,7 @@ theorem focus_regret_bound_unconditional
     hG0 hDInf0 hconv hdiff hg hdistInf
   have ht1_bound := term1_nonneg_bound cfg hcfg hG0 hm_bound
     (by simpa [focusOcoTraj_one] using hdist1) hdistInf
+  dsimp only [focusRegretDecompTail] at hdecomp
   rw [focusUnconditionalRegretBound_def]
   linarith
 
@@ -1046,6 +1222,156 @@ theorem projectedFocus_regret_bound_unconditional
     hG0 hDInf0 hθStar_box hconv hdiff hg hdistInf
   have ht1_bound := term1_nonneg_bound cfg hcfg hG0 hm_bound
     (by simpa [projectedFocusOcoTraj_one] using hdist1) hdistInf
+  dsimp only [focusRegretDecompTail] at hdecomp
+  rw [focusUnconditionalRegretBound_def]
+  linarith
+
+/-- Conditional `O(√T)` static regret bound for general compact-convex weighted-projected FOCUS
+(`convexProjectedFocusOcoTraj`) onto any nonempty compact convex set `F`, under monotonicity of
+`focusPrecondWeight`. -/
+theorem convexProjectedFocus_regret_bound_of_monotone_weights
+    {d : ℕ} (cfg : FocusParams) (hcfg : cfg.IsAdmissible)
+    {F : Set (EuclideanSpace ℝ (Fin d))} (hcompact : IsCompact F) (hconvF : Convex ℝ F)
+    {L : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (θ₁ θStar : EuclideanSpace ℝ (Fin d)) {T : ℕ} {GInf D DInf : ℝ}
+    (hG0 : 0 ≤ GInf) (hDInf0 : 0 ≤ DInf)
+    (hθStar_mem : θStar ∈ F)
+    (hconv : ∀ t ∈ Finset.Icc 1 T, ConvexOn ℝ Set.univ (L t))
+    (hdiff : ∀ t ∈ Finset.Icc 1 T,
+      DifferentiableAt ℝ (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t))
+    (hg : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+      |gradient (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t) i| ≤ GInf)
+    (hdist1 : ‖θ₁ - θStar‖ ≤ D)
+    (hdistInf : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+      |convexProjectedFocusOcoTraj cfg F L θ₁ t i - θStar i| ≤ DInf)
+    (hmono : ∀ t ∈ Finset.Icc 2 T, ∀ i : Fin d,
+      focusPrecondWeight cfg
+        (fun s ↦ (convexProjectedFocusOcoRollout cfg F
+          (lossGradOracle L) s θ₁).firstMoment i) (t - 1) ≤
+      focusPrecondWeight cfg
+        (fun s ↦ (convexProjectedFocusOcoRollout cfg F
+          (lossGradOracle L) s θ₁).firstMoment i) t) :
+    staticRegret L (convexProjectedFocusOcoTraj cfg F L θ₁) θStar T ≤
+      focusClaimedRegretBound cfg d GInf D DInf T := by
+  obtain ⟨hdecomp, hm_bound⟩ := focus_convex_projected_regret_decomp cfg hcfg hcompact hconvF
+    θ₁ θStar hG0 hDInf0 hθStar_mem hconv hdiff hg hdistInf
+  have ht1_bound := term1_monotone_bound cfg hcfg hG0 hm_bound
+    (by simpa [convexProjectedFocusOcoTraj_one] using hdist1) hdistInf hmono
+  dsimp only [focusRegretDecompTail] at hdecomp
+  rw [focusClaimedRegretBound_def]
+  linarith
+
+/-- Conditional `O(√T)` static regret bound for general convex-projected FOCUS onto any closed
+convex set `F` with diameter bounds `D` (in 2-norm) and `DInf` (in `∞`-norm), matching
+`FOCUS.tex` Theorem 4.2 (`FOCUS.tex:308–316`) under monotonicity of `focusPrecondWeight`. -/
+theorem convexProjectedFocus_regret_bound_of_monotone_weights_of_isClosed
+    {d : ℕ} (cfg : FocusParams) (hcfg : cfg.IsAdmissible)
+    {F : Set (EuclideanSpace ℝ (Fin d))} (hclosed : IsClosed F) (hconvF : Convex ℝ F)
+    {L : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (θ₁ θStar : EuclideanSpace ℝ (Fin d)) {T : ℕ} {GInf D DInf : ℝ}
+    (hG0 : 0 ≤ GInf) (hθ₁_mem : θ₁ ∈ F) (hθStar_mem : θStar ∈ F)
+    (hF_diam : ∀ x ∈ F, ∀ y ∈ F, ‖x - y‖ ≤ D ∧ ∀ i : Fin d, |x i - y i| ≤ DInf)
+    (hconv : ∀ t ∈ Finset.Icc 1 T, ConvexOn ℝ Set.univ (L t))
+    (hdiff : ∀ t ∈ Finset.Icc 1 T,
+      DifferentiableAt ℝ (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t))
+    (hg : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+      |gradient (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t) i| ≤ GInf)
+    (hmono : ∀ t ∈ Finset.Icc 2 T, ∀ i : Fin d,
+      focusPrecondWeight cfg
+        (fun s ↦ (convexProjectedFocusOcoRollout cfg F
+          (lossGradOracle L) s θ₁).firstMoment i) (t - 1) ≤
+      focusPrecondWeight cfg
+        (fun s ↦ (convexProjectedFocusOcoRollout cfg F
+          (lossGradOracle L) s θ₁).firstMoment i) t) :
+    staticRegret L (convexProjectedFocusOcoTraj cfg F L θ₁) θStar T ≤
+      focusClaimedRegretBound cfg d GInf D DInf T := by
+  rcases eq_or_ne d 0 with rfl | hd
+  · have hlin := staticRegret_le_sum_gradient_mul hconv hdiff (θStar := θStar)
+    have hzero :
+        (∑ t ∈ Finset.Icc 1 T, ∑ i : Fin 0,
+          gradient (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t) i *
+            (convexProjectedFocusOcoTraj cfg F L θ₁ t i - θStar i)) = 0 := by
+      simp
+    have hreg_nonpos : staticRegret L (convexProjectedFocusOcoTraj cfg F L θ₁) θStar T ≤ 0 :=
+      hlin.trans_eq hzero
+    have hden_pos : 0 < 2 * cfg.lr * (1 - cfg.beta1) :=
+      mul_pos (mul_pos two_pos hcfg.lr_pos) (sub_pos.mpr hcfg.beta1_lt_one)
+    have hbound_nonneg : 0 ≤ focusClaimedRegretBound cfg 0 GInf D DInf T := by
+      rw [focusClaimedRegretBound_def]
+      simp only [Nat.cast_zero, mul_zero, zero_mul, add_zero, zero_div]
+      exact div_nonneg (mul_nonneg hG0 (sq_nonneg D)) hden_pos.le
+    exact hreg_nonpos.trans hbound_nonneg
+  · have hcompact : IsCompact F :=
+      isCompact_of_isClosed_diam hclosed ⟨θStar, hθStar_mem⟩ fun x hx y hy ↦ (hF_diam x hx y hy).1
+    have i0 : Fin d := ⟨0, Nat.pos_of_ne_zero hd⟩
+    have hDInf0 : 0 ≤ DInf :=
+      (abs_nonneg _).trans ((hF_diam θStar hθStar_mem θStar hθStar_mem).2 i0)
+    have hdist1 : ‖θ₁ - θStar‖ ≤ D := (hF_diam θ₁ hθ₁_mem θStar hθStar_mem).1
+    have hdistInf : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+        |convexProjectedFocusOcoTraj cfg F L θ₁ t i - θStar i| ≤ DInf :=
+      fun t _ i ↦ (hF_diam _ (convexProjectedFocusOcoTraj_mem cfg hcompact L hθ₁_mem t)
+        θStar hθStar_mem).2 i
+    exact convexProjectedFocus_regret_bound_of_monotone_weights cfg hcfg hcompact hconvF
+      θ₁ θStar hG0 hDInf0 hθStar_mem hconv hdiff hg hdist1 hdistInf hmono
+
+/-- Positive-variation repaired static regret bound for general compact-convex weighted-projected
+FOCUS (`convexProjectedFocusOcoTraj`). -/
+theorem convexProjectedFocus_regret_bound_variation
+    {d : ℕ} (cfg : FocusParams) (hcfg : cfg.IsAdmissible)
+    {F : Set (EuclideanSpace ℝ (Fin d))} (hcompact : IsCompact F) (hconvF : Convex ℝ F)
+    {L : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (θ₁ θStar : EuclideanSpace ℝ (Fin d)) {T : ℕ} {GInf D DInf : ℝ}
+    (hG0 : 0 ≤ GInf) (hDInf0 : 0 ≤ DInf)
+    (hθStar_mem : θStar ∈ F)
+    (hconv : ∀ t ∈ Finset.Icc 1 T, ConvexOn ℝ Set.univ (L t))
+    (hdiff : ∀ t ∈ Finset.Icc 1 T,
+      DifferentiableAt ℝ (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t))
+    (hg : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+      |gradient (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t) i| ≤ GInf)
+    (hdist1 : ‖θ₁ - θStar‖ ≤ D)
+    (hdistInf : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+      |convexProjectedFocusOcoTraj cfg F L θ₁ t i - θStar i| ≤ DInf) :
+    staticRegret L (convexProjectedFocusOcoTraj cfg F L θ₁) θStar T ≤
+      focusVariationRegretBound cfg d GInf D DInf
+        (∑ i : Fin d, ∑ t ∈ Finset.Icc 2 T,
+          max (focusPrecondWeight cfg (fun s ↦ (convexProjectedFocusOcoRollout cfg F
+              (lossGradOracle L) s θ₁).firstMoment i) t -
+            focusPrecondWeight cfg (fun s ↦ (convexProjectedFocusOcoRollout cfg F
+              (lossGradOracle L) s θ₁).firstMoment i) (t - 1)) 0)
+        T := by
+  obtain ⟨hdecomp, hm_bound⟩ := focus_convex_projected_regret_decomp cfg hcfg hcompact hconvF
+    θ₁ θStar hG0 hDInf0 hθStar_mem hconv hdiff hg hdistInf
+  have ht1_bound := term1_variation_bound cfg hcfg hG0 hm_bound
+    (by simpa [convexProjectedFocusOcoTraj_one] using hdist1) hdistInf
+  dsimp only [focusRegretDecompTail] at hdecomp
+  rw [focusVariationRegretBound_def]
+  linarith
+
+/-- Unconditional repaired static regret bound for general compact-convex weighted-projected FOCUS
+(`convexProjectedFocusOcoTraj`) holding for all admissible trajectories without monotonicity of
+`focusPrecondWeight`. -/
+theorem convexProjectedFocus_regret_bound_unconditional
+    {d : ℕ} (cfg : FocusParams) (hcfg : cfg.IsAdmissible)
+    {F : Set (EuclideanSpace ℝ (Fin d))} (hcompact : IsCompact F) (hconvF : Convex ℝ F)
+    {L : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    (θ₁ θStar : EuclideanSpace ℝ (Fin d)) {T : ℕ} {GInf D DInf : ℝ}
+    (hG0 : 0 ≤ GInf) (hDInf0 : 0 ≤ DInf)
+    (hθStar_mem : θStar ∈ F)
+    (hconv : ∀ t ∈ Finset.Icc 1 T, ConvexOn ℝ Set.univ (L t))
+    (hdiff : ∀ t ∈ Finset.Icc 1 T,
+      DifferentiableAt ℝ (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t))
+    (hg : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+      |gradient (L t) (convexProjectedFocusOcoTraj cfg F L θ₁ t) i| ≤ GInf)
+    (hdist1 : ‖θ₁ - θStar‖ ≤ D)
+    (hdistInf : ∀ t ∈ Finset.Icc 1 T, ∀ i : Fin d,
+      |convexProjectedFocusOcoTraj cfg F L θ₁ t i - θStar i| ≤ DInf) :
+    staticRegret L (convexProjectedFocusOcoTraj cfg F L θ₁) θStar T ≤
+      focusUnconditionalRegretBound cfg d GInf D DInf T := by
+  obtain ⟨hdecomp, hm_bound⟩ := focus_convex_projected_regret_decomp cfg hcfg hcompact hconvF
+    θ₁ θStar hG0 hDInf0 hθStar_mem hconv hdiff hg hdistInf
+  have ht1_bound := term1_nonneg_bound cfg hcfg hG0 hm_bound
+    (by simpa [convexProjectedFocusOcoTraj_one] using hdist1) hdistInf
+  dsimp only [focusRegretDecompTail] at hdecomp
   rw [focusUnconditionalRegretBound_def]
   linarith
 

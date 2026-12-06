@@ -46,7 +46,7 @@ def rahmanHamiltonian {n N : ℕ} (K : Site n N → Site n N → ℝ) (η : Fin 
 theorem rahmanHamiltonian_def {n N : ℕ} (K : Site n N → Site n N → ℝ) (η : Fin n → ℝ)
     (x y : Site n N) :
     rahmanHamiltonian K η x y =
-      (Real.sqrt (multinomialDist η x))⁻¹ * K x y * Real.sqrt (multinomialDist η y) := (rfl)
+      (Real.sqrt (multinomialDist η x))⁻¹ * K x y * Real.sqrt (multinomialDist η y) := by rfl
 
 theorem rahmanHamiltonian_symm_of_reversible {n N : ℕ} {K : Site n N → Site n N → ℝ}
     {η : Fin n → ℝ} (hW : ∀ x : Site n N, 0 < multinomialDist η x)

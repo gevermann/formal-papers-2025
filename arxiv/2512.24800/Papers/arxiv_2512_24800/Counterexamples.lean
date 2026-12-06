@@ -21,20 +21,20 @@ import Mathlib.SetTheory.Ordinal.Arithmetic
 import TauCeti.RingTheory.HahnSeries.Valuation
 
 /-!
-# Counterexamples for Lemma 1, Theorem 2 (`k`-Closure), and Existence Theorem
+# Counterexamples for Lemma 1.5, Theorem 1.6 (`k`-Closure), and Theorem 1.8
 
 This module proves complete, standard-axioms counterexamples in `Papers.arxiv_2512_24800`:
 
 * `exists_forall_isSStationary_not_isSNoetherian`: disproves the uncountable `(2) → (1)` and
-  `(2) → (3)` implications of Lemma 1 (`\label{1}`, `main.tex:159–170`) over a commutative ring `R`
+  `(2) → (3)` implications of Lemma 1.5 (`main.tex:159–170`) over a commutative ring `R`
   with a proper multiplicative submonoid `S` (`(0 : R) ∉ S`), using the trivial square-zero
   extension `A ⋉ (K / A)` of a valuation subring `A` of `HahnSeries (Lex (ι →₀ ℤ)) ℚ` with
   `ι = (Cardinal.aleph 1).ord.ToTypeᵒᵈ` and `S = nonZeroDivisors A`.
-* `not_exists_finset_isSKPrimary_inf_eq_of_not_isCancelAdd`: disproves the Existence Theorem
+* `not_exists_finset_isSKPrimary_inf_eq_of_not_isCancelAdd`: disproves Theorem 1.8
   (`main.tex:242–244`) without additive cancellation and yokedness, using a 6-element finite
   zerosumfree commutative semiring with `S = ⊥` (`(0 : R) ∉ S`) and `I = ⊥`.
 * `exists_not_subtractiveClosure_inf_eq_of_isYoked`: refutes the `k`-closure distribution step in
-  the proof of Theorem 2 (`main.tex:218`), constructing an additively cancellative, zerosumfree,
+  the proof of Theorem 1.6 (`main.tex:218`), constructing an additively cancellative, zerosumfree,
   yoked commutative semiring `R` and ideals `I, J, A` with `A` subtractive and `1 * (I ⊓ J) ⊆ A`,
   yet `I.subtractiveClosure ⊓ J.subtractiveClosure ≠ (I ⊓ J).subtractiveClosure` and
   `¬ ∀ x ∈ I.subtractiveClosure ⊓ J.subtractiveClosure, (1 : R) * x ∈ A`.
@@ -44,7 +44,7 @@ public section
 
 namespace Papers.arxiv_2512_24800
 
-/-! ### Part 1: Uncountable Lemma 1 counterexample -/
+/-! ### Part 1: Uncountable Lemma 1.5 counterexample -/
 
 section UncountableLemma1
 
@@ -542,8 +542,8 @@ private lemma not_exists_sMaximalIn_family :
 
 end UncountableLemma1
 
-/-- Disproves the uncountable `(2) → (1)` and `(2) → (3)` implications of Lemma 1 (`\label{1}`,
-`main.tex:159–170`) over a commutative ring: there exist a commutative ring `R` and a proper
+/-- Disproves the uncountable `(2) → (1)` and `(2) → (3)` implications of Lemma 1.5
+(`main.tex:159–170`) over a commutative ring: there exist a commutative ring `R` and a proper
 multiplicative submonoid `S` of `R` (`(0 : R) ∉ S`) such that every ascending chain in `Ideal R`
 is `S`-stationary, yet `R` is not `S`-Noetherian and there exists a nonempty family of ideals
 of `R` without an `S`-maximal element. -/
@@ -560,7 +560,7 @@ theorem exists_forall_isSStationary_not_isSNoetherian :
   · push Not at h
     exact stationary_of_all_fst_zero f h
 
-/-! ### Part 2: Finite non-cancellative counterexample to Existence Theorem -/
+/-! ### Part 2: Finite non-cancellative counterexample to Theorem 1.8 -/
 
 section NonCancellativeExistence
 
@@ -695,7 +695,7 @@ private lemma not_isSKPrimary_bot_sixElem :
 
 end NonCancellativeExistence
 
-/-- Proves that the Existence Theorem (`main.tex:242–244`) fails without the standing hypotheses
+/-- Proves that Theorem 1.8 (`main.tex:242–244`) fails without the standing hypotheses
 (`IsCancelAdd`, `IsYoked`) even for a finite zerosumfree commutative semiring with `S = ⊥`
 (`(0 : R) ∉ S`) and `I = ⊥`. -/
 theorem not_exists_finset_isSKPrimary_inf_eq_of_not_isCancelAdd :
@@ -827,7 +827,7 @@ private instance instIsYokedLexDualIntSemiring : IsYoked LexDualIntSemiring wher
 
 end CounterexampleLine218
 
-/-- Refutes the `k`-closure distribution step in the proof of Theorem 2 (`main.tex:218`): in an
+/-- Refutes the `k`-closure distribution step in the proof of Theorem 1.6 (`main.tex:218`): in an
 additively cancellative, zerosumfree, yoked commutative semiring `R`, `k`-closure need not
 distribute over finite intersections (`I.subtractiveClosure ⊓ J.subtractiveClosure ≠
 (I ⊓ J).subtractiveClosure`), and `1 * (I ⊓ J) ⊆ A` need not imply

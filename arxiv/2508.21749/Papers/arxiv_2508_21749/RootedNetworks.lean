@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathias Weller, Norbert Zeh, "When Many
    Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure",
-   arXiv:2508.21749, https://arxiv.org/abs/2508.21749, DOI:
+   arXiv:2508.21749v3, https://arxiv.org/abs/2508.21749, DOI:
    https://doi.org/10.46298/dmtcs.16446. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,22 +12,24 @@ module
 -/
 
 public import Papers.arxiv_2508_21749.RootedDefs
-public import Papers.arxiv_2508_21749.RootedTreeEquiv
-public import Papers.arxiv_2508_21749.Bounds
+public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Papers.arxiv_2508_21749.RootedTreeEquiv
+import Papers.arxiv_2508_21749.Bounds
 
 /-!
 # Counting Rooted Binary Phylogenetic Networks (`prop:num-networks`)
 
 Formalizes the rooted network enumeration in Section 3 of Weller and Zeh, *When Many Trees
-Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure* (`arXiv:2508.21749`):
+Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure* (`arXiv:2508.21749v3`):
 `reticFinset`, `CutChoice`, `canonCut`, `RetLabTuple`, `RetLabIso`, `cl_phi_injective`,
 `RetLabNet`, `tauMap`, `tauMap_injective`, `card_rootedNetwork_le`, and `prop_num_networks`.
 
-## Source correspondence (`main.tex`, `arXiv:2508.21749`)
+## Source correspondence (`main.tex`, `arXiv:2508.21749v3`)
 
-- `\label{cl:phi-injective}` (`754-790`): `cl_phi_injective`.
-- `\label{prop:num-networks}` (`533-804`): `prop_num_networks`, `tauMap`, `tauMap_injective`,
-  `card_rootedNetwork_mul_factorial_le`.
+- Claim 1 (`cl:phi-injective`, `main.tex:806-841`): `cl_phi_injective`.
+- Proposition 6 (`prop:num-networks`, `main.tex:585-855`): `prop_num_networks`, `tauMap`,
+  `tauMap_injective`, `card_rootedNetwork_mul_factorial_le`.
 -/
 
 public section
@@ -157,7 +159,7 @@ private lemma existsUnique_other_parent {n : ℕ} {V : Type*} [Fintype V]
   · exact ⟨b, ⟨hab.symm, (hmem b).mpr (.inr rfl)⟩, fun u ⟨h, hu⟩ ↦ ((hmem u).mp hu).resolve_left h⟩
   · exact ⟨a, ⟨hab, (hmem a).mpr (.inl rfl)⟩, fun u ⟨h, hu⟩ ↦ ((hmem u).mp hu).resolve_right h⟩
 
-/-- Claim `cl:phi-injective` (`main.tex:754-790`): any isomorphism of reticulation-labelled
+/-- Claim 1 (`cl:phi-injective`, `main.tex:806-841`): any isomorphism of reticulation-labelled
 tuples between `t₁` and `t₂` forces `t₁ = t₂` via reverse topological induction. -/
 theorem cl_phi_injective {n r : ℕ} {t₁ t₂ : RetLabTuple n r} (iso : RetLabIso t₁ t₂) : t₁ = t₂ := by
   rcases t₁ with ⟨N₁, π₁⟩; rcases t₂ with ⟨N₂, π₂⟩
@@ -213,7 +215,7 @@ noncomputable def retLabTupleEquivRetLabNet (n r : ℕ) : RetLabTuple n r ≃ Re
   Equiv.ofBijective (Quotient.mk (retLabSetoid n r))
     ⟨fun _ _ h ↦ let ⟨iso⟩ := Quotient.exact h; cl_phi_injective iso, Quotient.exists_rep⟩
 
-/-- Exact cardinality `|Λ_{n,r}| = |N_{n,r}| * r!` (`main.tex:573`, part (a)). -/
+/-- Exact cardinality `|Λ_{n,r}| = |N_{n,r}| * r!` (`main.tex:623`, part (a)). -/
 theorem card_retLabNet (n r : ℕ) :
     Fintype.card (RetLabNet n r) = Fintype.card (RootedNetwork n r) * r ! := by
   rw [← Fintype.card_congr (retLabTupleEquivRetLabNet n r), card_retLabTuple]
@@ -445,12 +447,12 @@ private lemma tauRaw_reticCount {n r : ℕ} (t : RetLabTuple n r) : (tauRaw t).r
   · rw [tauAdj_inDegree_inr_inr] at hx; omega
 
 /-- Injects reticulation-labelled networks `Λ_{n,r}` into `RootedTree (n + 2 * r)`
-(`main.tex:696-720`). -/
+(`main.tex:746-770`). -/
 noncomputable def tauMap {n r : ℕ} : RetLabNet n r → RootedTree (n + 2 * r) :=
   Quotient.lift (fun t ↦ RootedNetwork.mk (tauRaw t) (tauRaw_reticCount t))
     (fun _ _ ⟨iso⟩ ↦ by rw [cl_phi_injective iso])
 
-/-- Injectivity of `tauMap` (`main.tex:710-720`): `t` is uniquely reconstructed from the leaf
+/-- Injectivity of `tauMap` (`main.tex:760-770`): `t` is uniquely reconstructed from the leaf
 pairs `{n + 2*k + 1, n + 2*k + 2}`. -/
 theorem tauMap_injective (n r : ℕ) : Function.Injective (tauMap (n := n) (r := r)) := by
   refine Quotient.ind fun t₁ ↦ Quotient.ind fun t₂ heq ↦ ?_
@@ -522,7 +524,7 @@ theorem tauMap_injective (n r : ℕ) : Function.Injective (tauMap (n := n) (r :=
       exact (congrArg t₂.2 (Subtype.ext hret₂ :
         (⟨isoD v.1, _⟩ : reticFinset t₂.1.rep.1) = t₂.2.symm k)).trans (t₂.2.apply_symm_apply k) }⟩
 
-/-- Counting inequality `|N_{n,r}| * r! ≤ (2n + 4r - 3)!!` (`main.tex:573`). -/
+/-- Counting inequality `|N_{n,r}| * r! ≤ (2n + 4r - 3)!!` (`main.tex:623`). -/
 theorem card_rootedNetwork_mul_factorial_le (n r : ℕ) :
     Fintype.card (RootedNetwork n r) * r ! ≤ (2 * n + 4 * r - 3)‼ := by
   by_cases hn : n = 0
@@ -555,14 +557,14 @@ private lemma doubleFactorial_le_binom_mul_factorial {n r : ℕ} (hn : 1 ≤ n) 
     _ = n ! * (r - 1)! * (2 ^ k * (2 ^ k * 2 ^ (2 * r - 1))) * r ! := by ring
     _ = n ! * (r - 1)! * 2 ^ (2 * n + 6 * r - 3) * r ! := by rw [hpow]
 
-/-- Upper bound `|N_{n,r}| ≤ n! * (r - 1)! * 2^(2n + 6r - 3)` in `ℕ` (`main.tex:540`). -/
+/-- Upper bound `|N_{n,r}| ≤ n! * (r - 1)! * 2^(2n + 6r - 3)` in `ℕ` (`main.tex:591, 853`). -/
 theorem card_rootedNetwork_le {n r : ℕ} (hn : 1 ≤ n) (hr : 1 ≤ r) :
     Fintype.card (RootedNetwork n r) ≤ n ! * (r - 1)! * 2 ^ (2 * n + 6 * r - 3) :=
   Nat.le_of_mul_le_mul_right
     ((card_rootedNetwork_mul_factorial_le n r).trans (doubleFactorial_le_binom_mul_factorial hn hr))
     (Nat.factorial_pos r)
 
-/-- Proposition `prop:num-networks` (`main.tex:533-541`): for `n, r ≥ 1`,
+/-- Proposition `prop:num-networks` (`main.tex:585-592`): for `n, r ≥ 1`,
 `|N_{n,r}| ≤ (2n + 4r - 3)!! / r! ≤ n! * (r - 1)! * 2^(2n + 6r - 3)`. -/
 theorem prop_num_networks {n r : ℕ} (hn : 1 ≤ n) (hr : 1 ≤ r) :
     (Fintype.card (RootedNetwork n r) : ℝ) ≤ ((2 * n + 4 * r - 3)‼ : ℝ) / (r ! : ℝ) ∧

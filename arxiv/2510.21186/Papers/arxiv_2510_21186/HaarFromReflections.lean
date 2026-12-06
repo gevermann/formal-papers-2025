@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoît Collins, Sho Matsumoto, "Weingarten
-   Calculus with Virtual Isometries", arXiv:2510.21186v1, https://arxiv.org/abs/2510.21186, DOI:
+   Calculus with Virtual Isometries", arXiv:2510.21186v4, https://arxiv.org/abs/2510.21186, DOI:
    https://doi.org/10.3842/SIGMA.2026.077. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,12 +12,11 @@ module
 public import Papers.arxiv_2510_21186.RankOneMoments
 
 /-!
-# Section 2.5: Haar-Distributed Matrices from Reflections (`arXiv:2510.21186v1`)
+# Section 2.5: Haar-Distributed Matrices from Reflections (`arXiv:2510.21186v4`)
 
-This module formalizes Section 2.5 (`\label{sec:compute-integral}`,
-`CollinsMatsumoto20251024.tex:780-869`) of Benoît Collins and Sho Matsumoto, *"Weingarten Calculus
-with Virtual Isometries"* (`arXiv:2510.21186v1`, *SIGMA* 22 (2026), 077), under standard Lean
-axioms:
+This module formalizes Section 2.5 (`sigma26-077.tex:769-858`) of Benoît Collins and Sho
+Matsumoto, *"Weingarten Calculus with Virtual Isometries"* (`arXiv:2510.21186v4`, *SIGMA* 22 (2026),
+077), under standard Lean axioms (with Example 2.16 formalized in `U2HighDegreeExample.lean`):
 - **Lemma 2.15**: block-embedded reflection factors
   $\tilde{R}_{r+1} = R_{r+1}(X_{r+1}) \oplus I_{n-(r+1)} \in \mathrm{U}(n)$, the descending
   product $\tilde{R}_n \tilde{R}_{n-1} \cdots \tilde{R}_1$ having the normalized Haar law on
@@ -40,26 +39,27 @@ axioms:
 - `haar_eq_map_descendingReflectionProduct`, `descendingReflectionProduct_last_cols_eq`,
   `haar_last_cols_eq_map_descendingReflectionTailProduct`: Lemma 2.15.
 - `penultIndex`, `twoStepReflection_last_two_cols`, `descendingReflectionTailProduct_two_eq`,
-  `descendingReflectionProduct_last_two_cols`: last-two-columns expansion (`L799-805`).
+  `descendingReflectionProduct_last_two_cols`: last-two-columns expansion
+  (`sigma26-077.tex:788-794`).
 - `reflection_last_col_cov_moment`, `reflection_penult_last_cross_moment`,
-  `reflection_penult_last_norm_sq_moment`: intermediate reflection moments (`L819-826`,
-  `L848-852`).
+  `reflection_penult_last_norm_sq_moment`: intermediate reflection moments
+  (`sigma26-077.tex:808-818, 835-842`).
 - `haar_penult_last_swap_moment_via_reflections`,
   `haar_penult_last_diag_moment_via_reflections`: worked Haar moment evaluations recovering
-  $\mathrm{Wg}_{2,n}((1\ 2))$ and $\mathrm{Wg}_{2,n}(e_2)$ (`L808-861`).
+  $\mathrm{Wg}_{2,n}((1\ 2))$ and $\mathrm{Wg}_{2,n}(e_2)$ (`sigma26-077.tex:795-850`).
 
 ## Source correspondence
 
-- `CollinsMatsumoto20251024.tex:785-794`: `embeddedReflectionFactor`,
+- `sigma26-077.tex:774-783` (`Lemma 2.15`): `embeddedReflectionFactor`,
   `descendingReflectionProduct`, `descendingReflectionTailProduct`,
   `haar_eq_map_descendingReflectionProduct`, `descendingReflectionProduct_last_cols_eq`,
   `haar_last_cols_eq_map_descendingReflectionTailProduct`.
-- `CollinsMatsumoto20251024.tex:799-805`: `penultIndex`, `twoStepReflection_last_two_cols`,
+- `sigma26-077.tex:788-794`: `penultIndex`, `twoStepReflection_last_two_cols`,
   `descendingReflectionTailProduct_two_eq`, `descendingReflectionProduct_last_two_cols`.
-- `CollinsMatsumoto20251024.tex:808-835`: `reflection_last_col_cov_moment`,
+- `sigma26-077.tex:795-826`: `reflection_last_col_cov_moment`,
   `reflection_penult_last_cross_moment`, `haar_penult_last_swap_moment_eq_reflection_sum`,
   `haar_penult_last_swap_moment_via_reflections`.
-- `CollinsMatsumoto20251024.tex:838-861`: `reflection_penult_last_norm_sq_moment`,
+- `sigma26-077.tex:827-850`: `reflection_penult_last_norm_sq_moment`,
   `haar_penult_last_diag_moment_eq_reflection_sum`,
   `haar_penult_last_diag_moment_via_reflections`.
 
@@ -80,7 +80,8 @@ open scoped BigOperators InnerProductSpace Matrix
 /-! ### 1. Embedded Reflection Factors and Descending Product -/
 
 /-- The block-embedded reflection factor $\tilde{R}_{r+1}(x) = R_{r+1}(x_{r+1}) \oplus
-I_{n-(r+1)} \in \mathrm{U}(n)$ (`\label{lem:BNN_g}`, `CollinsMatsumoto20251024.tex:789-790`). -/
+I_{n-(r+1)} \in \mathrm{U}(n)$ (`Lemma 2.15`, `sigma26-077.tex:779`). -/
+@[nolint defsWithUnderscore]
 def embeddedReflectionFactor {n : ℕ}
     (x : ∀ r : Fin n, Metric.sphere (0 : EuclideanSpace ℂ (Fin (r.1 + 1))) 1)
     (r : Fin n) : Matrix.unitaryGroup (Fin n) ℂ :=
@@ -139,8 +140,9 @@ private lemma measurable_embeddedReflectionFactor {n : ℕ} (r : Fin n) :
     (Matrix.measurable_reflectionUnitary.comp (measurable_pi_apply r))
 
 /-- Descending reflection product $\tilde{R}_n \tilde{R}_{n-1} \cdots \tilde{R}_1 \in
-\mathrm{U}(n)$ built from sphere vectors $x = (x_1, \dots, x_n)$ (`\label{lem:BNN_g}`,
-`CollinsMatsumoto20251024.tex:791-792`). -/
+\mathrm{U}(n)$ built from sphere vectors $x = (x_1, \dots, x_n)$ (`Lemma 2.15`,
+`sigma26-077.tex:780-781`). -/
+@[nolint defsWithUnderscore]
 def descendingReflectionProduct (n : ℕ)
     (x : ∀ r : Fin n, Metric.sphere (0 : EuclideanSpace ℂ (Fin (r.1 + 1))) 1) :
     Matrix.unitaryGroup (Fin n) ℂ :=
@@ -167,7 +169,8 @@ theorem measurable_descendingReflectionProduct (n : ℕ) :
   exact Matrix.measurable_virtualIsometryProd n
 
 /-- Top-$k$ truncated reflection product $\tilde{R}_n \tilde{R}_{n-1} \cdots \tilde{R}_{n-k+1}
-\in \mathrm{U}(n)$ (`\label{lem:BNN_g}`, `CollinsMatsumoto20251024.tex:793`). -/
+\in \mathrm{U}(n)$ (`Lemma 2.15`, `sigma26-077.tex:782`). -/
+@[nolint defsWithUnderscore]
 def descendingReflectionTailProduct {n : ℕ} (k : ℕ)
     (x : ∀ r : Fin n, Metric.sphere (0 : EuclideanSpace ℂ (Fin (r.1 + 1))) 1) :
     Matrix.unitaryGroup (Fin n) ℂ :=
@@ -223,7 +226,7 @@ theorem measurable_descendingReflectionTailProduct {n : ℕ} (k : ℕ) :
 
 /-- Pushing the product of independent uniform sphere measures forward by
 `descendingReflectionProduct n` yields the normalized Haar probability measure on $\mathrm{U}(n)$
-(`\label{lem:BNN_g}`, `CollinsMatsumoto20251024.tex:791-792`). -/
+(`Lemma 2.15`, `sigma26-077.tex:780-781`). -/
 theorem haar_eq_map_descendingReflectionProduct (n : ℕ) :
     (sphereProdMeasure n).map (descendingReflectionProduct n) =
       haarProb (Matrix.unitaryGroup (Fin n) ℂ) := by
@@ -233,7 +236,7 @@ theorem haar_eq_map_descendingReflectionProduct (n : ℕ) :
 
 /-- For $k \le n$, every entry in the last $k$ columns ($n - k \le j$) of
 `descendingReflectionProduct n x` agrees with that of `descendingReflectionTailProduct k x`
-(`\label{lem:BNN_g}`, `CollinsMatsumoto20251024.tex:793-794`). -/
+(`Lemma 2.15`, `sigma26-077.tex:782`). -/
 theorem descendingReflectionProduct_last_cols_eq {n k : ℕ} (hk : k ≤ n)
     (x : ∀ r : Fin n, Metric.sphere (0 : EuclideanSpace ℂ (Fin (r.1 + 1))) 1)
     (i j : Fin n) (hj : n - k ≤ j.1) :
@@ -242,8 +245,8 @@ theorem descendingReflectionProduct_last_cols_eq {n k : ℕ} (hk : k ≤ n)
     descendingReflectionTailProduct_eq_virtualIsometryTail]
   exact Matrix.virtualIsometryProd_col_eq_tail (Nat.le.intro (Nat.sub_add_cancel hk)) x i hj
 
-/-- Distributional form of the last-$k$-columns truncation (`\label{lem:BNN_g}`,
-`CollinsMatsumoto20251024.tex:793-794`): under `haarProb` on $\mathrm{U}(n)$, the joint law of
+/-- Distributional form of the last-$k$-columns truncation (`Lemma 2.15`,
+`sigma26-077.tex:782`): under `haarProb` on $\mathrm{U}(n)$, the joint law of
 the last $k$ columns coincides with their pushforward law under
 `descendingReflectionTailProduct k`. -/
 theorem haar_last_cols_eq_map_descendingReflectionTailProduct {n k : ℕ} (hk : k ≤ n) :
@@ -261,10 +264,11 @@ theorem haar_last_cols_eq_map_descendingReflectionTailProduct {n k : ℕ} (hk : 
     Measure.map_map hmeas_proj (measurable_descendingReflectionTailProduct k)]
   congr 1; funext x i j; exact descendingReflectionProduct_last_cols_eq hk x i j.1 j.2
 
-/-! ### 2. Last-Two-Columns Expansion (`CollinsMatsumoto20251024.tex:799-805`) -/
+/-! ### 2. Last-Two-Columns Expansion (`sigma26-077.tex:788-794`) -/
 
 /-- The penultimate index $n - 2$ in `Fin n` for $n \ge 2$ (representing $n - 1$ in $1$-based
 indexing). -/
+@[nolint defsWithUnderscore]
 def penultIndex {n : ℕ} (hn : 2 ≤ n) : Fin n :=
   ⟨n - 2, by omega⟩
 
@@ -280,7 +284,7 @@ private lemma penultIndex_ne_lastIndex {n : ℕ} (hn : 2 ≤ n) :
   ne_of_lt (penultIndex_lt_lastIndex hn)
 
 /-- Explicit formulas for the last two columns of the two-step reflection product
-$R_n(x_n) (R_{n-1}(x_{n-1}) \oplus 1) \in \mathrm{U}(n)$ (`CollinsMatsumoto20251024.tex:801-805`).
+$R_n(x_n) (R_{n-1}(x_{n-1}) \oplus 1) \in \mathrm{U}(n)$ (`sigma26-077.tex:790-794`).
 -/
 theorem twoStepReflection_last_two_cols {n : ℕ} (hn : 2 ≤ n)
     (x_n : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1)
@@ -381,7 +385,7 @@ theorem descendingReflectionTailProduct_two_eq {n : ℕ} (hn : 2 ≤ n)
       (penultIndex hn).isLt _
 
 /-- Explicit formulas for the last two columns of `descendingReflectionProduct n x` for $n \ge 2$
-(`CollinsMatsumoto20251024.tex:800-805`). -/
+(`sigma26-077.tex:789-794`). -/
 theorem descendingReflectionProduct_last_two_cols {n : ℕ} (hn : 2 ≤ n)
     (x : ∀ r : Fin n, Metric.sphere (0 : EuclideanSpace ℂ (Fin (r.1 + 1))) 1) (i : Fin n) :
     let x_n : Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1 :=
@@ -471,7 +475,7 @@ private lemma integral_haar_last_two_cols_eq {n : ℕ} (hn : 2 ≤ n)
         (twoStepReflection_last_two_cols hn x_n x_pred i).2]
   simp_rw [hconst, integral_const, probReal_univ, one_smul]; rfl
 
-/-! ### 3. Intermediate Reflection Moments (`L819-826`, `L848-852`) -/
+/-! ### 3. Intermediate Reflection Moments (`sigma26-077.tex:808-818, 835-842`) -/
 
 private lemma integral_sphere_congr {d : ℕ}
     {f : Metric.sphere (0 : EuclideanSpace ℂ (Fin d)) 1 → ℂ}
@@ -607,7 +611,7 @@ private lemma pMon_integral_two {n m l : ℕ} (hn : 1 ≤ n) {a b : Fin n}
         rw [hzero k (Finset.mem_filter.mp hk'').2 hka hkb, Nat.factorial_zero, Nat.cast_one]
     rw [hrest, mul_one]
 
-/-- Covariance moment of the last column of $R_{n-1}$ (`CollinsMatsumoto20251024.tex:819`):
+/-- Covariance moment of the last column of $R_{n-1}$ (`sigma26-077.tex:810`):
 for $n \ge 2$ and $j, l \in \mathrm{Fin}(n - 1)$,
 $\mathbb{E}[s_{j, n-1} \overline{s_{l, n-1}}] = \delta_{j, l} / (n - 1)$. -/
 theorem reflection_last_col_cov_moment {n : ℕ} (hn : 2 ≤ n) (j l : Fin (n - 1)) :
@@ -772,7 +776,7 @@ private lemma cross_moment_diag_eq {n : ℕ} (hn : 2 ≤ n) {a : Fin n}
   have hn1_ne : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast (by omega : n + 1 ≠ 0)
   norm_num; field_simp [hn_ne, hn1_ne]; ring
 
-/-- Cross-entry moment of $R_n$ (`CollinsMatsumoto20251024.tex:820, 824-826`): for $n \ge 2$ and
+/-- Cross-entry moment of $R_n$ (`sigma26-077.tex:811, 815-817`): for $n \ge 2$ and
 $j \in \mathrm{Fin}(n - 1)$,
 $\mathbb{E}[r_{n-1, j} r_{n, n} \overline{r_{n-1, n} r_{n, j}}]$ equals $0$ for $j < n - 2$ and
 $-1 / (n(n + 1))$ at $j = n - 2$, proved via $R_n = I_n - P_n$ and `rankOneDiffMatrix_moment`. -/
@@ -957,8 +961,8 @@ private lemma last_refl_norm_sq_moments {n : ℕ} (hn : 2 ≤ n) {a : Fin n}
       risingFactorial_zero, risingFactorial_one]
     rw [risingFactorial_two]; norm_num; field_simp [hn_ne, hn1_ne]; ring
 
-/-- Norm-square moment of $r_{n-1, j} r_{n, n}$ (`CollinsMatsumoto20251024.tex:848-852`, see also
-`\label{example:two_r}`): for $n \ge 2$ and $j \in \mathrm{Fin}(n - 1)$,
+/-- Norm-square moment of $r_{n-1, j} r_{n, n}$ (`sigma26-077.tex:837-841`, see also
+`Example 2.11`): for $n \ge 2$ and $j \in \mathrm{Fin}(n - 1)$,
 $\mathbb{E}[|r_{n-1, j} r_{n, n}|^2]$ equals $1 / (n^2(n + 1))$ when $j < n - 2$ and
 $(n^2 - n + 2) / (n^2(n + 1))$ at $j = n - 2$, proved via $R_n = I_n - P_n$ and
 `rankOneDiffMatrix_moment`. -/
@@ -1079,7 +1083,7 @@ theorem reflection_penult_last_norm_sq_moment {n : ℕ} (hn : 2 ≤ n) (j : Fin 
     have hn1_ne : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast (by omega : n + 1 ≠ 0)
     field_simp [hn_ne, hn1_ne]; ring
 
-/-! ### 4. Worked Haar Moment Calculations (`CollinsMatsumoto20251024.tex:808-861`) -/
+/-! ### 4. Worked Haar Moment Calculations (`sigma26-077.tex:795-850`) -/
 
 private lemma haar_two_moment_eq_weingartenFun {n : ℕ} (hn : 2 ≤ n) (τ₀ : Equiv.Perm (Fin 2)) :
     let idx : Fin 2 → Fin n := ![penultIndex hn, lastIndex (by omega)]
@@ -1212,7 +1216,7 @@ private lemma integral_sphere_twoStep_bilinear {n : ℕ} (hn : 2 ≤ n)
 
 /-- Factored reflection-sum expansion of
 $\mathbb{E}[u_{n-1, n-1} u_{n, n} \overline{u_{n-1, n} u_{n, n-1}}]$
-(`CollinsMatsumoto20251024.tex:813-815`). -/
+(`sigma26-077.tex:804-806`). -/
 theorem haar_penult_last_swap_moment_eq_reflection_sum {n : ℕ} (hn : 2 ≤ n) :
     ∫ U : Matrix.unitaryGroup (Fin n) ℂ,
         U.1 (penultIndex hn) (penultIndex hn) *
@@ -1263,7 +1267,7 @@ theorem haar_penult_last_swap_moment_eq_reflection_sum {n : ℕ} (hn : 2 ≤ n) 
       exact Finset.sum_congr rfl fun l _ ↦ by simp only [map_mul]; ring
 
 /-- Worked calculation of the swap Haar unitary moment via complex reflections
-(`CollinsMatsumoto20251024.tex:808-835`): for $n \ge 2$, the Haar expectation
+(`sigma26-077.tex:795-826`): for $n \ge 2$, the Haar expectation
 $\mathbb{E}[u_{n-1, n-1} u_{n, n} \overline{u_{n-1, n} u_{n, n-1}}]$ equals the factored
 reflection sum, evaluates via reflection moments to $-1 / (n(n + 1)(n - 1))$, and equals
 $\mathrm{Wg}_{2, n}((1\ 2))$. -/
@@ -1342,7 +1346,7 @@ theorem haar_penult_last_swap_moment_via_reflections {n : ℕ} (hn : 2 ≤ n) :
   exact ⟨hsum, hval, hwg⟩
 
 /-- Factored single-sum reflection expansion of
-$\mathbb{E}[|u_{n-1, n-1} u_{n, n}|^2]$ (`CollinsMatsumoto20251024.tex:841-844`). -/
+$\mathbb{E}[|u_{n-1, n-1} u_{n, n}|^2]$ (`sigma26-077.tex:830-833`). -/
 theorem haar_penult_last_diag_moment_eq_reflection_sum {n : ℕ} (hn : 2 ≤ n) :
     ∫ U : Matrix.unitaryGroup (Fin n) ℂ,
         U.1 (penultIndex hn) (penultIndex hn) *
@@ -1395,7 +1399,7 @@ theorem haar_penult_last_diag_moment_eq_reflection_sum {n : ℕ} (hn : 2 ≤ n) 
   · intro h; exact absurd (Finset.mem_univ j) h
 
 /-- Worked calculation of the diagonal Haar unitary moment via complex reflections
-(`CollinsMatsumoto20251024.tex:838-861`): for $n \ge 2$, the Haar expectation
+(`sigma26-077.tex:827-850`): for $n \ge 2$, the Haar expectation
 $\mathbb{E}[u_{n-1, n-1} u_{n, n} \overline{u_{n-1, n-1} u_{n, n}}]$ equals the reduced
 reflection sum, evaluates via reflection moments to $1 / ((n - 1)(n + 1))$, and equals
 $\mathrm{Wg}_{2, n}(e_2)$. -/

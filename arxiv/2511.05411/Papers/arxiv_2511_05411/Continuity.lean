@@ -90,7 +90,7 @@ inequalities for generalized quasi-arithmetic means"* (`arXiv:2511.05411v1`).
      of $f_0$ and yields the full conclusion (`continuous_of_genQuasiArithMean_comp_le`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_05411
 

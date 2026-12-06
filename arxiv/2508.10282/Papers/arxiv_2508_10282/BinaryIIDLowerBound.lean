@@ -22,7 +22,7 @@ on $\Theta = [0, 1]$ over all conditional predictors (non-asymptotic and asympto
 $\ell = \Theta(n^\gamma)$ forms), and its direct corollary for the conditional add-$\beta$
 predictor $\hat{p}_\beta$.
 -/
-@[expose] public section
+public section
 noncomputable section
 open MeasureTheory ProbabilityTheory InformationTheory Filter Set intervalIntegral Asymptotics
 open scoped BigOperators ENNReal NNReal Topology
@@ -456,14 +456,14 @@ theorem batchRegret_condMixturePredictor_uniformUnitPrior_ge {n ℓ : ℕ}
     mul_le_mul_of_nonneg_right h1 (by positivity)
   linarith
 /-! ### Section IV, Eqs. (29)–(31), (34)–(43), and Theorem 2 -/
-/-- **Equation (31) (`\label{eq:exp-regret}`)**: under $w = \mathrm{uniformUnitPrior}$,
+/-- **Equation (31)**: under $w = \mathrm{uniformUnitPrior}$,
 $I_w(\theta; Y \mid X^n) = \int_0^1 R(\hat{p}_w, \theta)\,d\theta$. -/
 theorem condMutualInfo_binaryBatchPMF_uniformUnitPrior_eq_intervalIntegral (n ℓ : ℕ) :
     condMutualInfo n (binaryBatchPMF ℓ) uniformUnitPrior =
       ∫ θ in (0 : ℝ)..1, batchRegret (binaryBatchPMF ℓ)
         (condMixturePredictor n (binaryBatchPMF ℓ) uniformUnitPrior) θ := by
   rw [condMutualInfo_def, integral_uniformUnitPrior_eq_intervalIntegral]
-/-- **Equations (29)–(31) (`\label{eq:exp-regret}`)**: for any positive conditional predictor
+/-- **Equations (29)–(31)**: for any positive conditional predictor
 $\hat{p}$, $\sup_{\theta \in [0, 1]} R(\hat{p}, \theta) \ge
 \int_0^1 R(\hat{p}_w, \theta)\,d\theta$. -/
 theorem intervalIntegral_batchRegret_uniformUnitPrior_le_sSup_Icc (n ℓ : ℕ)
@@ -482,6 +482,7 @@ theorem intervalIntegral_batchRegret_uniformUnitPrior_le_sSup_Icc (n ℓ : ℕ)
     (bddAbove_range_batchRegret (binaryBatchPMF ℓ) pHat hpHat).mono (Set.image_subset_range _ _)
   have hae : ∀ᵐ θ ∂uniformUnitPrior, batchRegret (binaryBatchPMF ℓ) pHat θ ≤
       sSup (batchRegret (binaryBatchPMF ℓ) pHat '' Set.Icc (0 : ℝ) 1) := by
+    rw [uniformUnitPrior_def]
     filter_upwards [ae_restrict_mem measurableSet_Icc] with θ hθ
     exact le_csSup hbdd (Set.mem_image_of_mem _ hθ)
   calc (∫ θ, batchRegret (binaryBatchPMF ℓ) pHat θ ∂uniformUnitPrior)
@@ -563,8 +564,9 @@ theorem intervalIntegrable_batchRegret_uniformUnitPrior (n ℓ : ℕ) {u v : ℝ
     IntervalIntegrable (batchRegret (binaryBatchPMF ℓ)
       (condMixturePredictor n (binaryBatchPMF ℓ) uniformUnitPrior)) volume u v := by
   rw [intervalIntegrable_iff]; have hIcc : IntegrableOn (batchRegret (binaryBatchPMF ℓ)
-      (condMixturePredictor n (binaryBatchPMF ℓ) uniformUnitPrior)) (Set.Icc 0 1) volume :=
-    integrable_batchRegret (measurable_binaryBatchPMF_toReal ℓ) _
+      (condMixturePredictor n (binaryBatchPMF ℓ) uniformUnitPrior)) (Set.Icc 0 1) volume := by
+    rw [IntegrableOn, ← uniformUnitPrior_def]
+    exact integrable_batchRegret (measurable_binaryBatchPMF_toReal ℓ) _
       (fun x y ↦ condMixturePredictor_uniformUnitPrior_toReal_pos x y) uniformUnitPrior
   refine hIcc.mono_set (Set.uIoc_subset_uIcc.trans fun θ hθ ↦ ?_)
   exact ⟨le_trans (le_min hu.1 hv.1) hθ.1, le_trans hθ.2 (max_le hu.2 hv.2)⟩
@@ -759,8 +761,9 @@ $$\inf_{\hat{p}} \sup_{\theta \in [0, 1]} R(\hat{p}, \theta) \ge
 theorem minimaxBatchRegret_binaryIID_lower_bound {n ℓ : ℕ} (hnl : 2 ≤ n * ℓ) :
     ENNReal.ofReal ((1 / 2 : ℝ) * Real.log (1 + 1 / (n : ℝ)) +
         binaryIIDLowerBoundError n ℓ) ≤
-      minimaxBatchRegret n (binaryIIDFamily ℓ) :=
-  le_iInf (maxBatchRegretENN_binaryIID_ge hnl)
+      minimaxBatchRegret n (binaryIIDFamily ℓ) := by
+  rw [minimaxBatchRegret_def]
+  exact le_iInf (maxBatchRegretENN_binaryIID_ge hnl)
 /-- **Theorem 2 (Asymptotic minimax lower bound for binary i.i.d. sources, Eq. (28))**. -/
 theorem minimaxBatchRegret_binaryIID_asymptotic_lower_bound
     (ℓ : ℕ → ℕ) {γ : ℝ} (hγ : 0 < γ)

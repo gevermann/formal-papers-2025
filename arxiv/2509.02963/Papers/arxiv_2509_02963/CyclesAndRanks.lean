@@ -58,10 +58,8 @@ theorem.
 ## Source correspondence
 
 Corresponds to `260213.tex`:
-- `\label{Lemma. Union with a circuit decreases the defect}`, l. 457,
-  `\label{Corollary. Cyclics are essential}`, `\label{Lemma. Cyclics are unions of BK-sets}`,
-  `\label{Theorem. In cyclic, bases are BK}`, l. 506,
-  `\label{Corollary. BK-sets in bases have the same cardinality}`:
+- Lemma 2.1, Corollary 2.2, Corollary 2.3, Lemma 2.4, Theorem 2.5, Corollary 2.6, and
+  Corollary 2.7 (`260213.tex`, ll. 442–532):
   `defect_union_isCircuit_lt`, `lemma_2_1_counterexample`,
   `defect_sUnion_isCircuit_lt_zero`, `inducedMatroid_defect_lt_zero_of_isCyclic`,
   `inducedMatroid_isEssentialSet_of_isCyclic`, `isCyclic_sUnion_isBKSet_iff`,
@@ -69,24 +67,18 @@ Corresponds to `260213.tex`:
   `inducedMatroid_isBKSet_of_isCyclic_isBase`, `inducedMatroid_isBKSet_of_isCyclic_isBasis`,
   `exists_isColoop_of_isBase_defect_pos`, `maxBKInBase_sdiff_cyclicCore_eq`,
   `maxBKInBase_ncard_eq_of_isBase`.
-- `\label{Proposition. Essential, rk(E)=00003Df(E)}`,
-  `\label{Proposition. Characterization of coloops}`,
-  `\label{Lemma. An essential dependent polymatroid doesn't contain coloops.}`,
-  `\label{Theorem. Cyclic=00003Dessential}`, `\label{Corollary. cyclic, rk(I)=00003Df(I)}`,
-  l. 599, `\label{Corollary. Cyclic, two closures are equal}`:
+- Proposition 2.8, Proposition 2.9, Lemma 2.10, Theorem 2.11, Corollary 2.12, Definition 2.13,
+  and Corollary 2.14 (`260213.tex`, ll. 535–614):
   `IsEssentialSet.inducedMatroid_rk_eq`, `IsEssential.inducedMatroid_rk_eq`,
   `isColoop_iff_forall_mem_isBase`, `isColoop_iff_forall_notMem_isCircuit`,
   `isColoop_iff_rk_sdiff_singleton_add_one`, `IsEssential.not_isColoop`,
   `isEssentialSet_iff_inducedMatroid_isCyclic`, `isEssential_iff_inducedMatroid_isCyclic`,
   `inducedMatroid_rk_eq_of_isCyclic`, `inducedMatroid_isGreatest_closure`,
   `closure_eq_inducedMatroid_closure_of_isCyclic`.
-- `\label{Proposition. Unique minimal subset of the minimal defect}`,
-  `\label{Theorem. Maximal essential =00003D minimal defect}`:
+- Proposition 2.15 and Theorem 2.16 (`260213.tex`, ll. 617–650):
   `IsMinimalDefectSet`, `existsUnique_isMinimalDefectSet`, `maxEssential_tfae`.
-- `\label{Theorem. Sims, Bonin, Mier, rank funciton}`,
-  `\label{Proposition. New formulat for rank}`, l. 690,
-  `\label{Theorem. f(B)=00003Df(E)}`,
-  `\label{Corollary. rk(E)=00003Df(E) iff bases are BK}`:
+- Theorem 3.1, Proposition 3.2, Remark 3.3, Theorem 3.4, and Corollary 3.5
+  (`260213.tex`, ll. 661–745):
   `inducedMatroid_rk_eq_sInf_cyclicFlat`, `isGreatest_cyclicCore_isCyclic`,
   `inducedMatroid_rk_eq_rk_cyclicCore_add_ncard`,
   `inducedMatroid_rk_cast_int_eq_ncard_add_defect_cyclicCore`, `cyclicCore_closure_rk_eq`,
@@ -98,19 +90,18 @@ Corresponds to `260213.tex`:
 
 Two statement refinements in Section 2.1 of the compiled source are accompanied by sharp repaired
 theorems and realizable subspace counterexamples over `ℚ`:
-1. In `\label{Lemma. Union with a circuit decreases the defect}` (Lemma 2.1, `260213.tex` l. 443),
-   the statement writes `\delta(I \cup C) < \delta(C)` whereas the proof computes
-   `\delta(I \cup C) < \delta(I)` (`defect_union_isCircuit_lt`, with loopless counterexample
+1. In Lemma 2.1 (`260213.tex`, l. 443), the statement writes `δ(I ∪ C) < δ(C)` whereas the proof
+   computes `δ(I ∪ C) < δ(I)` (`defect_union_isCircuit_lt`, with loopless counterexample
    `lemma_2_1_counterexample` on `Fin 3 → ℚ`).
-2. In `\label{Lemma. Cyclics are unions of BK-sets}` (Lemma 2.4, `260213.tex` l. 470), a cycle `I`
-   of `P.inducedMatroid` is a union of BK-sets iff `I` contains no loops (`∀ e ∈ I, 0 < P.rk {e}`,
-   proved in `isCyclic_sUnion_isBKSet_iff`, with counterexample `lemma_2_4_counterexample`
-   on `Fin 1 → ℚ`). Theorem 2.5 and all subsequent results hold unconditionally even with loops.
+2. In Lemma 2.4 (`260213.tex`, l. 470), a cycle `I` of `P.inducedMatroid` is a union of BK-sets
+   iff `I` contains no loops (`∀ e ∈ I, 0 < P.rk {e}`, proved in `isCyclic_sUnion_isBKSet_iff`,
+   with counterexample `lemma_2_4_counterexample` on `Fin 1 → ℚ`). Theorem 2.5 and all
+   subsequent results hold unconditionally even with loops.
 -/
 
 namespace Papers.arxiv_2509_02963
 
-@[expose] public section
+public section
 
 open Set Function Polymatroid
 open scoped Matroid
@@ -770,7 +761,7 @@ variable {α : Type*} {P : Polymatroid α}
 
 /-- A subset `I ⊆ P.E` has minimal defect and is minimal by inclusion if `P.defect I ≤ P.defect K`
 for all `K ⊆ P.E` and `P.defect I < P.defect J` for all proper subsets `J ⊂ I`. -/
-def IsMinimalDefectSet (P : Polymatroid α) (I : Set α) : Prop :=
+@[expose] def IsMinimalDefectSet (P : Polymatroid α) (I : Set α) : Prop :=
   I ⊆ P.E ∧ (∀ K ⊆ P.E, P.defect I ≤ P.defect K) ∧ ∀ J, J ⊂ I → P.defect I < P.defect J
 
 /-- Unfolded definition of `IsMinimalDefectSet`. -/

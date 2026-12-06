@@ -31,13 +31,14 @@ characterization (`main.tex:119, 141`) via `Mathlib.CategoryTheory.Endofunctor.A
 * `Papers.arxiv_2507_19245.isCompleteSemanticEquilibrium_iff_reduced`: reduction of a nested
   multi-layer semantic game to the global operator `reducedGlobalOp` (`main.tex:131`).
 * `Papers.arxiv_2507_19245.semantic_convergence_game_exists`,
+  `Papers.arxiv_2507_19245.semantic_convergence_game_empty_state_counterexample`,
   `Papers.arxiv_2507_19245.semantic_convergence_game_uniqueness_counterexample`,
   `Papers.arxiv_2507_19245.semantic_convergence_game_theorem`,
   `Papers.arxiv_2507_19245.semantic_convergence_game_banach`, and
   `Papers.arxiv_2507_19245.semantic_convergence_game_nested_banach`: Theorem 3.1
   (`Semantic Convergence Game Theorem`, `main.tex:135-137`) across unary-discrepancy existence
-  (with uniqueness counterexample), well-founded pairwise ordinal contraction, Banach contraction,
-  and coupled nested Banach sub-games.
+  (with empty-state and uniqueness counterexamples), well-founded pairwise ordinal contraction,
+  Banach contraction, and coupled nested Banach sub-games.
 * `Papers.arxiv_2507_19245.potentialGame_transfinite_convergence`: convergence of deterministic
   improvement dynamics on finite generalized ordinal potential `Cslib.GameTheory.CostGame`s to
   pure Nash equilibria (`main.tex:117, 260`).
@@ -191,6 +192,26 @@ theorem semantic_convergence_game_uniqueness_counterexample :
       hp (1, 1) (isCompleteSemanticEquilibrium_iff.mpr ⟨clampOneStep_one, rfl⟩)
     exact (by decide : ((0 : ℕ), (0 : ℕ)) ≠ (1, 1)) (h0.trans h1.symm)
 
+/-- **Nonemptiness necessity for Theorem 3.1 (`main.tex:135-137`)**:
+On the empty outer state space `S = PEmpty` (with `T = PEmpty`), Condition (1) (unique inner
+sub-game equilibria) and Condition (2) (both `IsProgressive` and `IsPairwiseContractive`) hold
+vacuously, yet no complete semantic equilibrium exists; an initial state `x₀ : S` (or `[Nonempty
+S]`) is therefore required. -/
+theorem semantic_convergence_game_empty_state_counterexample :
+    ∃ (phiExt : PEmpty → PEmpty → PEmpty) (inner : PEmpty → PEmpty → PEmpty)
+      (hSub : ∀ x : PEmpty, ∃! y : PEmpty, Function.IsFixedPt (inner x) y),
+      IsProgressive (reducedGlobalOp phiExt inner hSub) ((· < ·) : ℕ → ℕ → Prop)
+        PEmpty.elim ∧
+      IsPairwiseContractive (reducedGlobalOp phiExt inner hSub) ((· < ·) : ℕ → ℕ → Prop)
+        (fun x _ ↦ PEmpty.elim x) ∧
+      ¬ ∃ p : PEmpty × PEmpty, IsCompleteSemanticEquilibrium phiExt inner p := by
+  let phiExt : PEmpty → PEmpty → PEmpty := fun x _ ↦ x
+  let inner : PEmpty → PEmpty → PEmpty := fun _ y ↦ y
+  let hSub : ∀ x : PEmpty, ∃! y : PEmpty, Function.IsFixedPt (inner x) y :=
+    fun x ↦ PEmpty.elim x
+  refine ⟨phiExt, inner, hSub, isProgressive_iff.mpr fun x ↦ PEmpty.elim x,
+    isPairwiseContractive_iff.mpr fun x ↦ PEmpty.elim x, fun ⟨⟨x, _⟩, _⟩ ↦ PEmpty.elim x⟩
+
 /-- **Theorem 3.1 (`Semantic Convergence Game Theorem`, `main.tex:135-137`, well-founded pairwise
 ordinal-contraction form)**:
 Assume (1) every inner sub-game `inner x` has a unique equilibrium `y*(x)`, and (2) the reduced
@@ -322,6 +343,7 @@ section PotentialGameBridge
 /-- A deterministic improvement rule `phi` for a strategic cost game `G` fixes every pure Nash
 equilibrium and performs a strict unilateral improvement step (`G.Improves (phi s) s`) from
 every non-equilibrium profile (`main.tex:117, 260`). -/
+@[nolint defsWithUnderscore]
 def IsImprovementRule {ι : Type*} {S : ι → Type*} [DecidableEq ι]
     (G : Cslib.GameTheory.CostGame ι S) (phi : (∀ i, S i) → (∀ i, S i)) : Prop :=
   (∀ s, G.IsPureNash s → phi s = s) ∧ (∀ s, ¬ G.IsPureNash s → G.Improves (phi s) s)
@@ -391,6 +413,7 @@ open CategoryTheory
 /-- **Lambek's Lemma for initial `F`-algebras (`main.tex:119, 141`)**:
 If `(A, A.str : F.obj A.a ⟶ A.a)` is an initial `F`-algebra in a category `C`, then its
 structure map is an isomorphism `F.obj A.a ≅ A.a` (a categorical fixed point up to iso). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambekInitialAlgebraIso {C : Type u} [Category.{v} C] {F : C ⥤ C}
     {A : Endofunctor.Algebra F} (hA : Limits.IsInitial A) :
     F.obj A.a ≅ A.a :=
@@ -406,6 +429,7 @@ theorem lambekInitialAlgebraIso_hom {C : Type u} [Category.{v} C] {F : C ⥤ C}
 
 /-- Any two initial `F`-algebras have canonically isomorphic underlying carrier objects,
 witnessing categorical uniqueness of the initial fixed point (`main.tex:125, 141`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambekInitialAlgebraUniqueIso {C : Type u} [Category.{v} C] {F : C ⥤ C}
     {A B : Endofunctor.Algebra F} (hA : Limits.IsInitial A) (hB : Limits.IsInitial B) :
     A.a ≅ B.a :=
@@ -413,6 +437,7 @@ noncomputable def lambekInitialAlgebraUniqueIso {C : Type u} [Category.{v} C] {F
 
 /-- **Dual Lambek's Lemma for terminal `F`-coalgebras (`main.tex:125, 141`)**:
 If `(V, V.str : V.V ⟶ F.obj V.V)` is a terminal `F`-coalgebra, then `V.V ≅ F.obj V.V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambekTerminalCoalgebraIso {C : Type u} [Category.{v} C] {F : C ⥤ C}
     {V : Endofunctor.Coalgebra F} (hV : Limits.IsTerminal V) :
     V.V ≅ F.obj V.V :=

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xianrui Zhang, "Differentiation theorems for
-   BV functions of several variables, and applications", arXiv:2505.01300v1 (May 2025),
-   https://arxiv.org/abs/2505.01300v1. Original paper copyright (c) 2025 the author(s), licensed
+   BV functions of several variables, and applications", arXiv:2505.01300 (October 2025 revision),
+   https://arxiv.org/abs/2505.01300. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original author

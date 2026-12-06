@@ -39,7 +39,7 @@ Formalization of the row-major ordering bijections on both the full `(N + 1)^d` 
 
 ## Source correspondence
 
-* `\eqref{zZjk}`, `\eqref{ufform}`–`\eqref{Efform-order}`, Section 3.2 row-major ordering:
+* Eq. (3.7), Eqs. (3.11)–(3.12), Section 3.2 row-major ordering:
   `rowMajorTuple`, `rowMajorIndex`, `activeRowMajorTuple`, `exists_rowMajor_carry`,
   `exists_activeRowMajor_carry`.
 
@@ -175,6 +175,7 @@ private lemma digits_of_sum :
 
 /-- Row-major multi-index `j^{(k)} ∈ {-1, …, N - 1}^d` for `k : Fin ((N + 1) ^ d)` (`p = 0` varies
 fastest). -/
+@[nolint defsWithUnderscore]
 def rowMajorTuple (d N : ℕ) (k : Fin ((N + 1) ^ d)) (p : Fin d) : ℤ :=
   (((k.1 / (N + 1) ^ p.1) % (N + 1) : ℕ) : ℤ) - 1
 
@@ -186,6 +187,7 @@ theorem rowMajorTuple_apply (d N : ℕ) (k : Fin ((N + 1) ^ d)) (p : Fin d) :
     rowMajorTuple d N k p = (((k.1 / (N + 1) ^ p.1) % (N + 1) : ℕ) : ℤ) - 1 := by rfl
 
 /-- Row-major linear index in `{0, …, (N + 1)^d - 1}` of a tuple `j : Fin d → ℤ`. -/
+@[nolint defsWithUnderscore]
 def rowMajorIndex (d N : ℕ) (j : Fin d → ℤ) : ℕ :=
   ∑ p : Fin d, (j p + 1).toNat * (N + 1) ^ p.1
 
@@ -322,6 +324,7 @@ theorem exists_rowMajor_carry {d N k : ℕ} (hk : k + 1 < (N + 1) ^ d) :
 /-! ### Active-grid row-major indexing on `(activeIndexSet N q)^d` -/
 
 /-- Active 1D cardinality per coordinate (`N` for `q = 1` or `q = N`, `N + 1` otherwise). -/
+@[nolint defsWithUnderscore]
 def activeGridBase (N q : ℕ) : ℕ :=
   if q = 1 ∨ q = N then N else N + 1
 
@@ -333,6 +336,7 @@ theorem activeGridBase_apply (N q : ℕ) :
     activeGridBase N q = if q = 1 ∨ q = N then N else N + 1 := by rfl
 
 /-- Active 1D lower index offset (`0` at `q = 1`, `-1` otherwise). -/
+@[nolint defsWithUnderscore]
 def activeGridOffset (q : ℕ) : ℤ :=
   if q = 1 then 0 else -1
 
@@ -344,6 +348,7 @@ theorem activeGridOffset_apply (q : ℕ) :
     activeGridOffset q = if q = 1 then 0 else -1 := by rfl
 
 /-- Row-major tuple on `(activeIndexSet N q)^d` for `k : Fin ((activeGridBase N q) ^ d)`. -/
+@[nolint defsWithUnderscore]
 def activeRowMajorTuple (d N q : ℕ) (k : Fin ((activeGridBase N q) ^ d)) (p : Fin d) : ℤ :=
   (((k.1 / (activeGridBase N q) ^ p.1) % (activeGridBase N q) : ℕ) : ℤ) + activeGridOffset q
 

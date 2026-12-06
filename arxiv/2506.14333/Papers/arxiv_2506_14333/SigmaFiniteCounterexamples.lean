@@ -18,9 +18,9 @@ public import Papers.arxiv_2506_14333.Boundedness
 # Counterexamples for Non-`σ`-Finite Index Measures `μ`
 
 Compiling counterexamples on `AddCircle (1 : ℝ)` demonstrating the necessity of `[SigmaFinite μ]`
-in Theorem 2.4 (`\label{th:bdd_Lqp_two}`) and Corollary 2.7 (`\label{cr:Lp_group}`) of A. R.
-Mirotin, *Boundedness of Hausdorff-type operators with two-variable kernels on Lebesgue spaces*
-(`arXiv:2506.14333v1`):
+in Theorem 2.4 (Theorem 4, `Bdd_Lq_Lp_arXiv.tex:174-239`) and Corollary 2.7 (Corollary 7,
+`Bdd_Lq_Lp_arXiv.tex:280-286`) of A. R. Mirotin, *Boundedness of Hausdorff-type operators with
+two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`):
 
 * Take `G = AddCircle (1 : ℝ)` with normalized Haar probability measure
   `ν = AddCircle.haarAddCircle`, index space `(Ω, μ) = (AddCircle (1 : ℝ), Measure.count)` (which
@@ -34,23 +34,23 @@ Mirotin, *Boundedness of Hausdorff-type operators with two-variable kernels on L
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».not_sigmaFinite_count_unitAddCircle`: counting measure on
+* `Papers.arxiv_2506_14333.not_sigmaFinite_count_unitAddCircle`: counting measure on
   `AddCircle (1 : ℝ)` is not `σ`-finite.
-* `Papers.«arxiv-2506.14333».diagKernel`, `Papers.«arxiv-2506.14333».measurable_diagKernel`,
-  `Papers.«arxiv-2506.14333».idAutFamily`, `Papers.«arxiv-2506.14333».measurable_idAutFamily`,
-  `Papers.«arxiv-2506.14333».agreesWeaklyWith_idAutFamily`,
-  `Papers.«arxiv-2506.14333».counterexample_theorem24_without_sigmaFinite`.
-* `Papers.«arxiv-2506.14333».shiftAutFamily`, `Papers.«arxiv-2506.14333».originIndicator`,
-  `Papers.«arxiv-2506.14333».counterexample_theorem24_top_top_without_sigmaFinite`.
+* `Papers.arxiv_2506_14333.diagKernel`, `Papers.arxiv_2506_14333.measurable_diagKernel`,
+  `Papers.arxiv_2506_14333.idAutFamily`, `Papers.arxiv_2506_14333.measurable_idAutFamily`,
+  `Papers.arxiv_2506_14333.agreesWeaklyWith_idAutFamily`,
+  `Papers.arxiv_2506_14333.counterexample_theorem24_without_sigmaFinite`.
+* `Papers.arxiv_2506_14333.shiftAutFamily`, `Papers.arxiv_2506_14333.originIndicator`,
+  `Papers.arxiv_2506_14333.counterexample_theorem24_top_top_without_sigmaFinite`.
 
 ## Source correspondence
 
-* Section 2 (`\label{th:bdd_Lqp_two}`, `\label{cr:Lp_group}`):
-  `counterexample_theorem24_without_sigmaFinite`,
+* Section 2, Theorem 2.4 (`Bdd_Lq_Lp_arXiv.tex:174-239`) and Corollary 2.7
+  (`Bdd_Lq_Lp_arXiv.tex:280-286`): `counterexample_theorem24_without_sigmaFinite`,
   `counterexample_theorem24_top_top_without_sigmaFinite`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_14333
 
@@ -105,18 +105,19 @@ theorem not_sigmaFinite_count_unitAddCircle :
   exact not_countable_unitAddCircle (Set.countable_univ_iff.mp hcnt_union)
 
 /-- Diagonal indicator kernel `(u, x) ↦ 1_{u = x}` on `AddCircle (1 : ℝ) × AddCircle (1 : ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def diagKernel (u x : AddCircle (1 : ℝ)) : ℂ :=
   if u = x then 1 else 0
 
 /-- Definitional unfolding of `diagKernel`. -/
 theorem diagKernel_def :
-    diagKernel = fun u x ↦ if u = x then (1 : ℂ) else 0 :=
+    diagKernel = fun u x ↦ if u = x then (1 : ℂ) else 0 := by
   rfl
 
 /-- Evaluation of `diagKernel`. -/
 @[simp, grind =]
 theorem diagKernel_apply (u x : AddCircle (1 : ℝ)) :
-    diagKernel u x = if u = x then 1 else 0 :=
+    diagKernel u x = if u = x then 1 else 0 := by
   rfl
 
 /-- The uncurried diagonal kernel `Function.uncurry diagKernel` is Borel measurable on
@@ -130,18 +131,19 @@ theorem measurable_diagKernel : Measurable (Function.uncurry diagKernel) := by
   exact measurable_const.indicator isClosed_diagonal.measurableSet
 
 /-- Constant identity automorphism family `u ↦ 1` on `AddCircle (1 : ℝ)`. -/
+@[nolint defsWithUnderscore]
 def idAutFamily : AddCircle (1 : ℝ) → (AddCircle (1 : ℝ) ≃ₜ+ AddCircle (1 : ℝ)) :=
   fun _ ↦ 1
 
 /-- Definitional unfolding of `idAutFamily`. -/
 theorem idAutFamily_def :
-    idAutFamily = fun _ ↦ (1 : AddCircle (1 : ℝ) ≃ₜ+ AddCircle (1 : ℝ)) :=
+    idAutFamily = fun _ ↦ (1 : AddCircle (1 : ℝ) ≃ₜ+ AddCircle (1 : ℝ)) := by
   rfl
 
 /-- Evaluation of `idAutFamily`. -/
 @[simp, grind =]
 theorem idAutFamily_apply (u : AddCircle (1 : ℝ)) :
-    idAutFamily u = 1 :=
+    idAutFamily u = 1 := by
   rfl
 
 /-- The constant identity automorphism family `idAutFamily` is measurable into the Braconnier
@@ -290,33 +292,35 @@ theorem counterexample_theorem24_without_sigmaFinite {p q : ℝ≥0∞}
   exact zero_lt_one
 
 /-- Measure-preserving translation family `(u, x) ↦ x - u` on `AddCircle (1 : ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftAutFamily (u x : AddCircle (1 : ℝ)) : AddCircle (1 : ℝ) :=
   x - u
 
 /-- Definitional unfolding of `shiftAutFamily`. -/
 theorem shiftAutFamily_def :
-    shiftAutFamily = fun u x ↦ x - u :=
+    shiftAutFamily = fun u x ↦ x - u := by
   rfl
 
 /-- Evaluation of `shiftAutFamily`. -/
 @[simp, grind =]
 theorem shiftAutFamily_apply (u x : AddCircle (1 : ℝ)) :
-    shiftAutFamily u x = x - u :=
+    shiftAutFamily u x = x - u := by
   rfl
 
 /-- Indicator of the identity `0` on `AddCircle (1 : ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def originIndicator (x : AddCircle (1 : ℝ)) : ℂ :=
   if x = 0 then 1 else 0
 
 /-- Definitional unfolding of `originIndicator`. -/
 theorem originIndicator_def :
-    originIndicator = fun x ↦ if x = 0 then (1 : ℂ) else 0 :=
+    originIndicator = fun x ↦ if x = 0 then (1 : ℂ) else 0 := by
   rfl
 
 /-- Evaluation of `originIndicator`. -/
 @[simp, grind =]
 theorem originIndicator_apply (x : AddCircle (1 : ℝ)) :
-    originIndicator x = if x = 0 then 1 else 0 :=
+    originIndicator x = if x = 0 then 1 else 0 := by
   rfl
 
 /-- At the endpoint `p = q = ∞`, omitting `σ`-finiteness of `μ` violates both the `L^∞ → L^∞`

@@ -455,8 +455,8 @@ def mlexToUnexRel (w : F) (m : ℕ) : MlexToUnexStmt F m → (Fin (2 ^ m) → F)
 
 /-- Characterization of `mlexToUnexRel`. -/
 theorem mlexToUnexRel_iff (w : F) (m : ℕ) (x : MlexToUnexStmt F m) (v : Fin (2 ^ m) → F) :
-    mlexToUnexRel w m x v ↔ x.f0.poly = unex w m m v ∧ MvPolynomial.eval x.z (mlex m v) = x.s := by
-  rfl
+    mlexToUnexRel w m x v ↔
+      x.f0.poly = unex w m m v ∧ MvPolynomial.eval x.z (mlex m v) = x.s := by rfl
 
 /-- Query a finite family `Fin k` of oracle queries sequentially inside `OracleComp`. -/
 def queryFin {ι : Type} {spec : OracleSpec ι} {α : Type} :
@@ -1077,6 +1077,184 @@ theorem mlex2unex_proof_bound_witness :
       _ ≤ _ := Finset.card_le_card hsub
 
 end ProofBoundWitness
+
+/-! ### Counterexample: literal global degree bound `D` on `f₀` (`main.tex:417-425`) -/
+
+section HigherDegreeCounterexample
+
+/-- Statement of Protocol 2 using the literal global oracle degree bound `D` (`main.tex:285, 425`)
+for `f₀ : BoundedPoly F D`, without the implicit `deg(f₀) < 2 ^ m` restriction. -/
+@[ext]
+public structure MlexToUnexRawStmt (F : Type) [Semiring F] (D m : ℕ) where
+  /-- Input polynomial `f₀` subject only to the global degree bound `D`. -/
+  f0 : BoundedPoly F D
+  /-- Evaluation point `(z₁, ..., zₘ)`. -/
+  z : Fin m → F
+  /-- Claimed evaluation `s`. -/
+  s : F
+
+/-- Relation `R` of Proposition 1 (`main.tex:416-420`) on `MlexToUnexRawStmt`. -/
+def mlexToUnexRawRel {F : Type} [Field F] (w : F) (D m : ℕ) :
+    MlexToUnexRawStmt F D m → (Fin (2 ^ m) → F) → Prop :=
+  fun x v => x.f0.poly = unex w m m v ∧ MvPolynomial.eval x.z (mlex m v) = x.s
+
+/-- Protocol 2 verifier applied directly to `MlexToUnexRawStmt F D m`. -/
+noncomputable def mlexToUnexRawVerifier {F : Type} [Field F] [Fintype F] [DecidableEq F]
+    (w : F) (D m : ℕ) :
+    Verifier OracleSpec.empty (mlexToUnexSpec F D m) (MlexToUnexRawStmt F D m) Unit where
+  samplers := (ProbComp.uniform F, ())
+  decide x c := do
+    let r : F := c.1
+    let sq_r ← queryFin m (fun j => ⟨.inr (.inl ((j, false), r)), id⟩)
+    let no_r ← queryFin m (fun j => ⟨.inr (.inl ((j, true), r)), id⟩)
+    let no_shift ← queryFin m
+      (fun j => ⟨.inr (.inl ((j, true), (w ^ (2 ^ j.val))⁻¹ * r)), id⟩)
+    return if mlexToUnexCheck m x.z x.s r (x.f0.poly.eval r) sq_r no_r no_shift
+      then some () else none
+
+/-- **Counterexample to literal global degree bound `D` on `f₀`** (`prop:mlex2unex`,
+`main.tex:413-432`): for every `m ≥ 1`, every `D ≥ 2 ^ m`, and every finite field `F` with a
+primitive `2^m`-th root of unity `w`, there exist a false instance `x ∉ L(R)`
+(with `deg(f₀) = 2^m ≤ D`, outside the range of `unex`) and a cheating prover accepted by
+Protocol 2's verifier with **exact probability `1`**. Hence enforcing
+`f₀ : BoundedPoly F (2 ^ m - 1)` in `MlexToUnexStmt` is both necessary and sharp. -/
+theorem mlex2unex_higher_deg_f0_not_sound {F : Type} [Field F] [Fintype F] [DecidableEq F]
+    {w : F} {D m : ℕ} (hm : 1 ≤ m) (hD : 2 ^ m ≤ D) (hw : IsPrimitiveRoot w (2 ^ m)) :
+    ∃ (x : MlexToUnexRawStmt F D m)
+      (P : ProbOracleComp OracleSpec.empty
+        (ProverStrategy (ProbOracleComp OracleSpec.empty) (mlexToUnexSpec F D m) Unit)),
+      x ∉ language (mlexToUnexRawRel w D m) ∧
+      (World.plain.eval ((mlexToUnexRawVerifier w D m).execute x P)).toOuterMeasure
+        { r | r.output = some () } = 1 := by
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_isPrimitiveRoot_two_pow hm hw
+  have hm_eq : m = (m - 1) + 1 := by omega
+  have hw_pow : w ^ (2 ^ (m - 1)) = -1 := by
+    have hw' : IsPrimitiveRoot w (2 ^ ((m - 1) + 1)) := hm_eq ▸ hw
+    exact pow_two_pow_eq_neg_one hw'
+  have hwinv_pow : (w⁻¹) ^ (2 ^ (m - 1)) = -1 := by
+    rw [inv_pow, hw_pow, inv_neg, inv_one]
+  let k := 2 ^ (m - 1)
+  have hk_add : k + k = 2 ^ m := by
+    dsimp [k]
+    rw [← two_mul, ← pow_succ', ← hm_eq]
+  have hk_lt : k < 2 ^ m := by
+    have hk_pos : 0 < k := by positivity
+    omega
+  let f0Poly : Polynomial F :=
+    Polynomial.C (2 : F)⁻¹ * (Polynomial.X ^ (2 ^ m) - Polynomial.X ^ k)
+  have hf0_deg_le : f0Poly.natDegree ≤ D := by
+    refine le_trans (Polynomial.natDegree_C_mul_le _ _) ?_
+    refine le_trans (Polynomial.natDegree_sub_le _ _) ?_
+    exact (max_le (Polynomial.natDegree_X_pow_le _)
+      ((Polynomial.natDegree_X_pow_le _).trans hk_lt.le)).trans hD
+  let x : MlexToUnexRawStmt F D m := ⟨⟨f0Poly, hf0_deg_le⟩, fun _ => 0, 0⟩
+  let oracles : Fin m × Bool → BoundedPoly F D := fun jb =>
+    if jb.1.val = 0 ∧ jb.2 = true then
+      ⟨Polynomial.X ^ k, (Polynomial.natDegree_X_pow_le _).trans (hk_lt.le.trans hD)⟩
+    else BoundedPoly.zero D
+  let P : ProbOracleComp OracleSpec.empty
+      (ProverStrategy (ProbOracleComp OracleSpec.empty) (mlexToUnexSpec F D m) Unit) :=
+    pure (show ProbOracleComp OracleSpec.empty
+        ((Fin m × Bool → BoundedPoly F D) × (F → ProbOracleComp OracleSpec.empty Unit)) from
+      pure (oracles, fun _ => pure ()))
+  refine ⟨x, P, ?_, ?_⟩
+  · rintro ⟨v, hf0, _⟩
+    have hdeg_unex : (unex w m m v).degree < (2 ^ m : ℕ) := degree_unex_lt le_rfl hw v
+    have hcoeff : f0Poly.coeff (2 ^ m) = (2 : F)⁻¹ := by
+      simp only [f0Poly, Polynomial.coeff_C_mul, Polynomial.coeff_sub, Polynomial.coeff_X_pow]
+      simp [hk_lt.ne.symm]
+    have hcoeff_unex : (unex w m m v).coeff (2 ^ m) = 0 :=
+      Polynomial.coeff_eq_zero_of_degree_lt hdeg_unex
+    have heq := congrArg (fun p : Polynomial F => p.coeff (2 ^ m)) hf0
+    change f0Poly.coeff (2 ^ m) = (unex w m m v).coeff (2 ^ m) at heq
+    rw [hcoeff, hcoeff_unex] at heq
+    exact (inv_ne_zero h2) heq
+  · have hcheck_all : ∀ r : F,
+        mlexToUnexCheck m x.z x.s r (x.f0.poly.eval r)
+          (fun j => (oracles (j, false)).poly.eval r)
+          (fun j => (oracles (j, true)).poly.eval r)
+          (fun j => (oracles (j, true)).poly.eval ((w ^ (2 ^ j.val))⁻¹ * r)) := by
+      intro r
+      have hsq_zero : ∀ j : Fin m, (oracles (j, false)).poly = 0 := fun j => by
+        simp [oracles, BoundedPoly.zero_poly]
+      have hno_ne : ∀ j : Fin m, j.val ≠ 0 → (oracles (j, true)).poly = 0 := fun j hj => by
+        simp [oracles, hj, BoundedPoly.zero_poly]
+      have hlhs_succ : ∀ j : Fin m,
+          Fin.cases (motive := fun _ => F) (x.f0.poly.eval r)
+            (fun j' : Fin m =>
+              (1 - x.z j') * (oracles (j', false)).poly.eval r +
+                x.z j' * (oracles (j', true)).poly.eval r) j.succ = 0 := by
+        intro j
+        simp [x, hsq_zero j]
+      refine ⟨fun j => ?_, ?_⟩
+      · dsimp only
+        rcases Nat.eq_zero_or_pos j.val with hj0 | hjpos
+        · have hj_eq : j = ⟨0, hm⟩ := Fin.ext hj0
+          subst hj_eq
+          have hsub_exp : m - (0 + 1) = m - 1 := by omega
+          have h_lhs : Fin.cases (motive := fun _ => F) (x.f0.poly.eval r)
+              (fun j' : Fin m =>
+                (1 - x.z j') * (oracles (j', false)).poly.eval r +
+                  x.z j' * (oracles (j', true)).poly.eval r) (Fin.castSucc ⟨0, hm⟩) =
+              f0Poly.eval r := rfl
+          rw [h_lhs, hsub_exp]
+          have hor0f : (oracles (⟨0, hm⟩, false)).poly.eval r = 0 := by
+            simp [oracles, BoundedPoly.zero_poly]
+          have hor0t : (oracles (⟨0, hm⟩, true)).poly.eval ((w ^ (2 ^ 0))⁻¹ * r) =
+              -(r ^ k) := by
+            simp only [oracles, pow_zero, pow_one, and_self, ↓reduceIte, Polynomial.eval_pow,
+              Polynomial.eval_X, mul_pow]
+            dsimp only [k]
+            rw [hwinv_pow, neg_mul, one_mul]
+          rw [hor0f, hor0t]
+          change f0Poly.eval r =
+            (1 + r ^ k) / 2 * 0 + (1 - r ^ k) / 2 * -(r ^ k)
+          have hrpow : r ^ (2 ^ m) = r ^ k * r ^ k := by
+            rw [← hk_add, pow_add]
+          simp only [f0Poly, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_sub,
+            Polynomial.eval_pow, Polynomial.eval_X, hrpow]
+          ring
+        · have hj_eq : j.castSucc = (⟨j.val - 1, by omega⟩ : Fin m).succ := by
+            ext; simp; omega
+          rw [hj_eq, hlhs_succ]
+          have hsq0 : (oracles (j, false)).poly.eval r = 0 := by
+            simp [oracles, BoundedPoly.zero_poly]
+          have hno0 : (oracles (j, true)).poly.eval ((w ^ (2 ^ j.val))⁻¹ * r) = 0 := by
+            rw [hno_ne j (by omega), Polynomial.eval_zero]
+          simp [hsq0, hno0]
+      · dsimp only
+        have hlast : Fin.last m = (⟨m - 1, by omega⟩ : Fin m).succ := by
+          ext; simp; omega
+        rw [hlast, hlhs_succ]
+    have hsam : (mlexToUnexRawVerifier w D m).samplers = (ProbComp.uniform F, ()) := rfl
+    rw [World.plain_eval_execute, PMF.toOuterMeasure_map_apply, hsam]
+    simp only [P, runStrategy, plainLaw_bind, plainLaw_pure,
+      plainLaw_sample, PMF.pure_bind, PMF.bind_bind,
+      PMF.toOuterMeasure_bind_apply]
+    have hterm : ∀ r : F,
+        (PMF.pure ((oracles, r, ()), ())).toOuterMeasure
+          ((fun res : Transcript (mlexToUnexSpec F D m) × Unit =>
+            (res.1, (mlexToUnexRawVerifier w D m).outputOn x res.1, res.2)) ⁻¹'
+            { res | res.2.1 = some () }) = 1 := by
+      intro r
+      rw [PMF.toOuterMeasure_pure_apply]
+      have hout : (mlexToUnexRawVerifier w D m).outputOn x (oracles, r, ()) = some () := by
+        have hdef : (mlexToUnexRawVerifier w D m).outputOn x (oracles, r, ()) =
+            if mlexToUnexCheck m x.z x.s r (x.f0.poly.eval r)
+              (fun j => (oracles (j, false)).poly.eval r)
+              (fun j => (oracles (j, true)).poly.eval r)
+              (fun j => (oracles (j, true)).poly.eval ((w ^ (2 ^ j.val))⁻¹ * r))
+            then some () else none := by
+          simp only [Verifier.outputOn, mlexToUnexRawVerifier, Transcript.challenges,
+            OracleComp.interpret_bind, OracleComp.interpret_pure, interpret_queryFin]
+          rfl
+        rw [hdef]
+        exact ite_eq_left (hcheck_all r)
+      simp [hout]
+    simp_rw [hterm, mul_one]
+    exact (ProbComp.eval (ProbComp.uniform F)).tsum_coe
+
+end HigherDegreeCounterexample
 
 /-! ### Section 3.3: Early-stopped adaptor and logarithmic round reduction (`main.tex:496-512`) -/
 

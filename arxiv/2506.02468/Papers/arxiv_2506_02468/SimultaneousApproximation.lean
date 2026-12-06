@@ -36,7 +36,11 @@ Corresponds to `main.tex` (Section 3, Theorems 4, 5, and 6).
 
 ## Formalization Notes
 
-None.
+`thm5` states the Theorem 5 (`main.tex`, lines 583–597) quantitative estimate in `ℝ≥0∞` via
+`eAbsMoment` under the exact stated hypotheses, while `thm5_real` gives the `ℝ`-valued bound via
+`absMoment` under the explicit finiteness hypotheses `eAbsMoment (iteratedDeriv a φ) (n + 1) < ∞`
+and `eAbsMoment (iteratedDeriv b (ψ i)) (n + 1) < ∞` (which are not implied by `M_n(φ^{(a)}) < ∞`
+and `M_{n+1}(φ) < ∞`). See `README.md ## Formalization Notes`.
 -/
 
 public section

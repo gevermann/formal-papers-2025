@@ -40,8 +40,9 @@ polynomial reduction of Knowles, Ceballos, and Pena (`arXiv:2510.01386v1`).
 
 ## Formalization Notes
 
-* See `README.md#formalization-notes` for the super-threshold crossing condition `R(1) > 0`
-  required alongside `\beta_1 = -1` and `\beta_m > 0` to guarantee an interior repellor in `(0, 1)`.
+* See `README.md#formalization-notes` for the global sign hypotheses added in Section 2.4
+  (`R(1) > 0` and `\beta_j \ge 0` for integrators, `\beta_j \le 0` for global detectors)
+  and Appendix A.1/A.3 notation normalizations.
 -/
 
 public section
@@ -54,7 +55,8 @@ namespace Papers.arxiv_2510_01386
 
 /-- Steady-state sigmoidal activation/inactivation function
 `x^\infty(V) = (1 + exp((V - V_{1/2}) / k))⁻¹`. -/
-@[expose] noncomputable def hhSteadyState (vHalf k V : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def hhSteadyState (vHalf k V : ℝ) : ℝ :=
   (1 + Real.exp ((V - vHalf) / k))⁻¹
 
 theorem hhSteadyState_def (vHalf k V : ℝ) :
@@ -116,7 +118,8 @@ theorem hhSteadyState_strictMono {vHalf k : ℝ} (hk : k < 0) :
 
 /-- Polynomial ionic current `I(V) = g * Pm(V) * Ph(V) * (V - E_rest)` obtained by replacing
 gating variables with voltage polynomials (`§3.1`). -/
-@[expose] noncomputable def polyIonicCurrent (g Erest : ℝ) (Pm Ph : Polynomial ℝ) : Polynomial ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def polyIonicCurrent (g Erest : ℝ) (Pm Ph : Polynomial ℝ) : Polynomial ℝ :=
   C g * Pm * Ph * (X - C Erest)
 
 theorem polyIonicCurrent_def (g Erest : ℝ) (Pm Ph : Polynomial ℝ) :
@@ -154,7 +157,8 @@ theorem polyIonicCurrent_natDegree_le (g Erest : ℝ) (Pm Ph : Polynomial ℝ) :
 /-! ### Rest-centering Taylor expansion -/
 
 /-- Rest-centered polynomial `Q(X) = P(X + E_rest)` defined via `Polynomial.taylor`. -/
-@[expose] noncomputable def restCenterPoly {R : Type*} [CommRing R] (Erest : R)
+@[expose, nolint defsWithUnderscore]
+noncomputable def restCenterPoly {R : Type*} [CommRing R] (Erest : R)
     (P : Polynomial R) : Polynomial R :=
   Polynomial.taylor Erest P
 
@@ -256,7 +260,8 @@ theorem restCenterPoly_coeff_sum {R : Type*} [CommRing R] (Erest : R) (P : Polyn
 
 /-- Dimensionless polynomial coefficients `\beta_0 = 0` and
 `\beta_i = c_i * |c_1|⁻¹ * (\Delta V)^{i-1}` for `i ≥ 1`. -/
-@[expose] noncomputable def nondimCoeff (c1 dV : ℝ) (Q : Polynomial ℝ) (i : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nondimCoeff (c1 dV : ℝ) (Q : Polynomial ℝ) (i : ℕ) : ℝ :=
   if i = 0 then 0 else Q.coeff i * |c1|⁻¹ * dV ^ (i - 1)
 
 theorem nondimCoeff_def (c1 dV : ℝ) (Q : Polynomial ℝ) (i : ℕ) :
@@ -275,7 +280,8 @@ theorem nondimCoeff_succ (c1 dV : ℝ) (Q : Polynomial ℝ) (i : ℕ) :
   simp [nondimCoeff_def]
 
 /-- Dimensionless drift polynomial `R(y) = ∑_{i=1}^n \beta_i y^i`. -/
-@[expose] noncomputable def nondimPoly (c1 dV : ℝ) (Q : Polynomial ℝ) : Polynomial ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nondimPoly (c1 dV : ℝ) (Q : Polynomial ℝ) : Polynomial ℝ :=
   ∑ i ∈ Finset.range (Q.natDegree + 1), Polynomial.monomial i (nondimCoeff c1 dV Q i)
 
 theorem nondimPoly_def (c1 dV : ℝ) (Q : Polynomial ℝ) :
@@ -285,7 +291,8 @@ theorem nondimPoly_def (c1 dV : ℝ) (Q : Polynomial ℝ) :
 
 /-- Dimensionless external input `\eta(s) = (\tau / \Delta V) * I(\tau * s)` with
 `\tau = |c_1|⁻¹`. -/
-@[expose] noncomputable def nondimInput (c1 dV : ℝ) (I : ℝ → ℝ) (s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nondimInput (c1 dV : ℝ) (I : ℝ → ℝ) (s : ℝ) : ℝ :=
   |c1|⁻¹ / dV * I (|c1|⁻¹ * s)
 
 theorem nondimInput_def (c1 dV : ℝ) (I : ℝ → ℝ) (s : ℝ) :
@@ -409,7 +416,8 @@ theorem nondimCoeff_eq_zero_iff {c1 dV : ℝ} (hc1 : c1 ≠ 0) (hdV : 0 < dV)
 
 /-- Predicate asserting that a polynomial `R` possesses at least one nonzero nonlinear term of
 degree `j ≥ 2`. -/
-@[expose] def HasNonlinearity (R : Polynomial ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def HasNonlinearity (R : Polynomial ℝ) : Prop :=
   ∃ j ≥ 2, R.coeff j ≠ 0
 
 theorem hasNonlinearity_iff (R : Polynomial ℝ) :
@@ -418,12 +426,14 @@ theorem hasNonlinearity_iff (R : Polynomial ℝ) :
 
 /-- Smallest nonlinear degree `m = min { j ≥ 2 : R.coeff j ≠ 0 }` when `HasNonlinearity R` holds,
 and `0` otherwise. -/
-@[expose] noncomputable def lowestNonlinearIndex (R : Polynomial ℝ) : ℕ := by
+@[expose, nolint defsWithUnderscore]
+noncomputable def lowestNonlinearIndex (R : Polynomial ℝ) : ℕ := by
   classical
   exact if h : HasNonlinearity R then Nat.find h else 0
 
 /-- Lowest nonlinear coefficient `\beta_m = R.coeff (lowestNonlinearIndex R)`. -/
-@[expose] noncomputable def lowestNonlinearCoeff (R : Polynomial ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lowestNonlinearCoeff (R : Polynomial ℝ) : ℝ :=
   R.coeff (lowestNonlinearIndex R)
 
 theorem lowestNonlinearCoeff_def (R : Polynomial ℝ) :

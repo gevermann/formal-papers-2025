@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,12 +26,12 @@ import CslibFrontier.Tactic.EncLen
 import Mathlib.Tactic.Linarith
 
 /-!
-# Core Primitives, LTL, and UHAT Definitions (`arXiv:2510.19315`)
+# Core Primitives, LTL, and UHAT Definitions (`arXiv:2510.19315v1`)
 
 This module defines the shared attention/output primitives, finite-word Linear Temporal Logic
 (Section 2.1), and Masked Unique Hard-Attention Transformers (Section 2.2) of
 Pascal Bergsträßer, Ryan Cotterell, and Anthony W. Lin, *Transformers are Inherently Succinct*
-(`arXiv:2510.19315`), together with their semantic API and binary encoding lemmas.
+(`arXiv:2510.19315v1`), together with their semantic API and binary encoding lemmas.
 
 ## Main definitions
 
@@ -60,7 +60,7 @@ theorem getD_eq_getElem {α : Type*} (l : List α) (d : α) {i : ℕ} (hi : i < 
 
 /-! ### Shared Attention and Output Primitives -/
 
-/-- Attention masking mode `M(i, j)` from Section 2.2 of `arXiv:2510.19315`. -/
+/-- Attention masking mode `M(i, j)` from Section 2.2 of `arXiv:2510.19315v1`. -/
 inductive Mask where
   /-- No masking: `M(i, j) = true`. -/
   | none
@@ -70,7 +70,7 @@ inductive Mask where
   | strictPast
   deriving DecidableEq, Repr, Inhabited
 
-/-- Tie-breaking rule `τ` from Section 2.2 of `arXiv:2510.19315`. -/
+/-- Tie-breaking rule `τ` from Section 2.2 of `arXiv:2510.19315v1`. -/
 inductive TieBreak where
   /-- Leftmost tie-breaking (`min`). -/
   | leftmost
@@ -210,7 +210,7 @@ theorem Mask.holds_flip_rev (m : Mask) {n i j : ℕ} (hi : i < n) (hj : j < n) :
 /-! ### Linear Temporal Logic (Section 2.1) -/
 
 /-- Finite-word Linear Temporal Logic (LTL) formulas with strict `Since` and `Until`
-from Section 2.1 of `arXiv:2510.19315`. -/
+from Section 2.1 of `arXiv:2510.19315v1`. -/
 inductive LTLFormula (α : Type*) where
   /-- Truth constant `⊤`. -/
   | top
@@ -778,7 +778,7 @@ theorem dotProd_eq_sum_zipWith (u v : List ℚ) :
 
 theorem AffineMap.isWellFormed_eq_true (f : AffineMap) :
     f.isWellFormed = true ↔ f.WellFormed := by
-  simp [isWellFormed, WellFormed, and_assoc]
+  cases f; simp [isWellFormed, WellFormed, and_assoc]
 
 /-- Evaluation `f(x) = Q x + b` of an `AffineMap` on a vector `x : List ℚ`. -/
 @[expose] def AffineMap.eval (f : AffineMap) (x : List ℚ) : List ℚ :=
@@ -791,7 +791,7 @@ theorem AffineMap.eval_eq_zipWith (f : AffineMap) (x : List ℚ) :
 /-- Length of `f.eval x` equals `min f.matrix.length f.bias.length`. -/
 theorem AffineMap.length_eval_eq_min (f : AffineMap) (x : List ℚ) :
     (f.eval x).length = min f.matrix.length f.bias.length := by
-  simp [AffineMap.eval]
+  rw [AffineMap.eval_eq_zipWith f x]; simp
 
 theorem AffineMap.length_eval (f : AffineMap) (hf : f.WellFormed) (x : List ℚ) :
     (f.eval x).length = f.outDim := by
@@ -803,15 +803,15 @@ theorem AffineMap.eval_getElem (f : AffineMap) (x : List ℚ) {i : ℕ}
     (hm : i < f.matrix.length) (hb : i < f.bias.length) :
     (f.eval x)[i]'(by rw [AffineMap.length_eval_eq_min]; omega) =
       dotProd (f.matrix[i]'hm) x + f.bias[i]'hb := by
-  simp [AffineMap.eval]
+  cases f; simp [AffineMap.eval]
 
 /-- `getD` coordinate access for `AffineMap.eval`. -/
 theorem AffineMap.eval_getD (f : AffineMap) (x : List ℚ) {i : ℕ}
     (hm : i < f.matrix.length) (hb : i < f.bias.length) :
     (f.eval x).getD i 0 = dotProd (f.matrix[i]'hm) x + f.bias[i]'hb := by
-  rw [getD_eq_getElem _ _ (by rw [AffineMap.length_eval_eq_min]; omega), AffineMap.eval_getElem]
+  rw [getD_eq_getElem _ _ (by rw [AffineMap.length_eval_eq_min]; omega), AffineMap.eval_getElem f x]
 
-/-- A masked unique hard-attention (UHA) layer from Section 2.2 of `arXiv:2510.19315`. -/
+/-- A masked unique hard-attention (UHA) layer from Section 2.2 of `arXiv:2510.19315v1`. -/
 @[ext] structure UHALayer where
   /-- Input width `r > 0`. -/
   inDim : ℕ
@@ -848,7 +848,7 @@ theorem AffineMap.eval_getD (f : AffineMap) (x : List ℚ) {i : ℕ}
 
 theorem UHALayer.isWellFormed_eq_true (L : UHALayer) :
     L.isWellFormed = true ↔ L.WellFormed := by
-  simp [isWellFormed, WellFormed, AffineMap.isWellFormed_eq_true, and_assoc]
+  cases L; simp [isWellFormed, WellFormed, AffineMap.isWellFormed_eq_true, and_assoc]
 
 /-- Attention score `S(u, v) = ⟨A(u), B(v)⟩` of a `UHALayer`. -/
 @[expose] def UHALayer.score (L : UHALayer) (u v : List ℚ) : ℚ :=
@@ -899,7 +899,7 @@ positions. -/
 theorem UHALayer.selectIndex_of_filter_nil (L : UHALayer) (vs : List (List ℚ)) (i : ℕ)
     (h : (List.range vs.length).filter (fun j ↦ L.mask.holds i j) = []) :
     L.selectIndex vs i = none := by
-  simp [UHALayer.selectIndex, h]
+  cases L; simp [UHALayer.selectIndex, h]
 
 /-- `selectIndex` runs `pickBestAux` on the non-empty filtered list of unmasked positions. -/
 theorem UHALayer.selectIndex_of_filter_cons (L : UHALayer) (vs : List (List ℚ)) (i j₀ : ℕ)
@@ -910,7 +910,7 @@ theorem UHALayer.selectIndex_of_filter_cons (L : UHALayer) (vs : List (List ℚ)
           (vs.getD j (List.replicate L.inDim 0)))
         j₀ (L.score (vs.getD i (List.replicate L.inDim 0))
           (vs.getD j₀ (List.replicate L.inDim 0))) js) := by
-  simp [UHALayer.selectIndex, h]
+  cases L; simp [UHALayer.selectIndex, h]
 
 /-- Attention vector `a_i` of a `UHALayer` at position `i`. -/
 @[expose] def UHALayer.attnVec (L : UHALayer) (vs : List (List ℚ)) (i : ℕ) : List ℚ :=
@@ -937,13 +937,13 @@ theorem UHALayer.attnVec_of_selectIndex_some {L : UHALayer} {vs : List (List ℚ
 
 theorem UHALayer.length_eval (L : UHALayer) (vs : List (List ℚ)) :
     (L.eval vs).length = vs.length := by
-  simp [UHALayer.eval]
+  cases L; simp [UHALayer.eval]
 
 /-- Index access for `UHALayer.eval`. -/
 theorem UHALayer.eval_getElem (L : UHALayer) (vs : List (List ℚ)) {i : ℕ} (hi : i < vs.length) :
     (L.eval vs)[i]'(by rw [L.length_eval]; exact hi) =
       L.outMap.eval (vs.getD i (List.replicate L.inDim 0) ++ L.attnVec vs i) := by
-  simp [UHALayer.eval, hi]
+  cases L; simp [UHALayer.eval, hi]
 
 /-- `getD` access for `UHALayer.eval`. -/
 theorem UHALayer.eval_getD (L : UHALayer) (vs : List (List ℚ)) {i : ℕ} (hi : i < vs.length)
@@ -957,10 +957,10 @@ theorem UHALayer.mem_eval_iff (L : UHALayer) (vs : List (List ℚ)) (v : List �
     v ∈ L.eval vs ↔
       ∃ i < vs.length,
         L.outMap.eval (vs.getD i (List.replicate L.inDim 0) ++ L.attnVec vs i) = v := by
-  simp [UHALayer.eval]
+  cases L; simp [UHALayer.eval]
 
 /-- A layer in a UHAT: either a masked unique hard-attention layer or a coordinate-wise ReLU
-layer (Section 2.2 of `arXiv:2510.19315`). -/
+layer (Section 2.2 of `arXiv:2510.19315v1`). -/
 inductive UHATLayer where
   /-- Masked unique hard-attention layer. -/
   | attn (layer : UHALayer)
@@ -1059,7 +1059,7 @@ theorem UHATLayer.length_eval (L : UHATLayer) (vs : List (List ℚ)) :
   cases L <;> simp [UHALayer.length_eval]
 
 /-- A masked unique hard-attention transformer (UHAT) language recognizer from Section 2.2 of
-`arXiv:2510.19315`. -/
+`arXiv:2510.19315v1`. -/
 @[ext] structure UHAT where
   /-- Size of the finite token alphabet `Σ = Fin alphSize`. -/
   alphSize : ℕ
@@ -1185,7 +1185,7 @@ theorem UHAT.length_eval (T : UHAT) (w : List (Fin T.alphSize)) :
 /-- Universal characterization of `UHAT.UsesOnlyMaskTie`. -/
 theorem UHAT.usesOnlyMaskTie_iff (T : UHAT) (m : Mask) (τ : TieBreak) :
     T.UsesOnlyMaskTie m τ ↔
-      ∀ L ∈ T.layers, ∀ A : UHALayer, L = .attn A → A.mask = m ∧ A.tieBreak = τ := Iff.rfl
+      ∀ L ∈ T.layers, ∀ A : UHALayer, L = .attn A → A.mask = m ∧ A.tieBreak = τ := by rfl
 
 /-- Binary encoding of an `AffineMap`. -/
 @[expose] def encAffineMap : AffineMap ↪ List Bool :=

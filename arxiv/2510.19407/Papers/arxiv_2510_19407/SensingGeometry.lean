@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "A Radius of
-   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407,
-   https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2026 the author(s), licensed
+   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407 (v1),
+   https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 This module formalizes Sections 4.1 and 5.1 of Vanshika Datta and C. Nahak,
 *A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain*
-(`arXiv:2510.19407`), under standard Lean axioms:
+(`arXiv:2510.19407v1`), under standard Lean axioms:
 
 1. **Worst-case shifted sensor placement and robust coverage condition**:
    `robustSensorPosToward` and `robustSensorPosAngle` with exact displacement norms, polar
@@ -93,9 +93,9 @@ This module formalizes Sections 4.1 and 5.1 of Vanshika Datta and C. Nahak,
 
 ## Formalization Notes
 
-1. **First-quadrant domain condition on `\label{eqn5}` (Section 5.1 Case 3)**: Eq. `\label{eqn5}`
-   characterizes points `p = (a_0, b_0)` on the outer circular arc of radius `r_i` centered at
-   `(x_i^w, y_i^w)` via `d(s_i^w, p) = r_i` together with the Cartesian coordinate intervals
+1. **First-quadrant domain condition on Eq. (5.6) (Section 5.1 Case 3, `main.tex:533-539`)**:
+   Eq. (5.6) characterizes points `p = (a_0, b_0)` on the outer circular arc of radius `r_i`
+   centered at `(x_i^w, y_i^w)` via `d(s_i^w, p) = r_i` and the Cartesian coordinate intervals
    `a_0 ∈ [r_i cos(o_i + θ_s / 2) + x_i^w, r_i cos(o_i - θ_s / 2) + x_i^w]` and
    `b_0 ∈ [r_i sin(o_i - θ_s / 2) + y_i^w, r_i sin(o_i + θ_s / 2) + y_i^w]`. This equivalence holds
    when the angular interval `[o_i - θ_s / 2, o_i + θ_s / 2]` lies in the first quadrant
@@ -110,7 +110,7 @@ This module formalizes Sections 4.1 and 5.1 of Vanshika Datta and C. Nahak,
    `r = 2, θ = π / 2` by `sectorCellArea_quarter_disk_witness`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Metric Set
 open scoped EuclideanGeometry InnerProductSpace Real
@@ -123,7 +123,7 @@ section RobustSensorPlacement
 
 /-- Worst-case shifted sensor position `s₀ + (ρ / dist V s₀) • (V - s₀)` displaced along the ray
 from nominal location `s₀` toward target vertex `V`. -/
-noncomputable def robustSensorPosToward (s₀ V : EuclideanSpace ℝ (Fin 2)) (ρ : ℝ) :
+@[expose] noncomputable def robustSensorPosToward (s₀ V : EuclideanSpace ℝ (Fin 2)) (ρ : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   s₀ + (ρ / dist V s₀) • (V - s₀)
 
@@ -152,7 +152,7 @@ theorem robustSensorPosToward_apply_one (s₀ V : EuclideanSpace ℝ (Fin 2)) (�
 
 /-- Shifted sensor position `s₀ + ρ • EuclideanGeometry.unitDir o` displaced by signed distance
 `ρ` from nominal location `s₀` along boresight angle `o`. -/
-noncomputable def robustSensorPosAngle (s₀ : EuclideanSpace ℝ (Fin 2)) (ρ o : ℝ) :
+@[expose] noncomputable def robustSensorPosAngle (s₀ : EuclideanSpace ℝ (Fin 2)) (ρ o : ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   s₀ + ρ • EuclideanGeometry.unitDir o
 
@@ -265,7 +265,7 @@ end RobustSensorPlacement
 section CompleteSectorCase
 
 /-- Planar Lebesgue area of the intersection of `sensingSector s_w r o θ` with a region `VC`. -/
-noncomputable def sectorCellArea (s_w : EuclideanSpace ℝ (Fin 2)) (r o θ : ℝ)
+@[expose] noncomputable def sectorCellArea (s_w : EuclideanSpace ℝ (Fin 2)) (r o θ : ℝ)
     (VC : Set (EuclideanSpace ℝ (Fin 2))) : ℝ :=
   volume.real (sensingSector s_w r o θ ∩ VC)
 
@@ -317,7 +317,7 @@ section HeronAndTriangleFan
 
 /-- Heron's triangle area formula `√(d * (d - e₁) * (d - e₂) * (d - e₃))` where
 `d = (e₁ + e₂ + e₃) / 2` is the semiperimeter. -/
-noncomputable def heronArea (e₁ e₂ e₃ : ℝ) : ℝ :=
+@[expose] noncomputable def heronArea (e₁ e₂ e₃ : ℝ) : ℝ :=
   let d := (e₁ + e₂ + e₃) / 2
   Real.sqrt (d * (d - e₁) * (d - e₂) * (d - e₃))
 
@@ -474,7 +474,7 @@ theorem snd_eq_of_mem_segment {u v w : EuclideanSpace ℝ (Fin 2)}
   ring
 
 /-- The two radial sidelines of `sensingSector s_w r o θ`. -/
-def sectorSidelines (s_w : EuclideanSpace ℝ (Fin 2)) (r o θ : ℝ) :
+@[expose] def sectorSidelines (s_w : EuclideanSpace ℝ (Fin 2)) (r o θ : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   EuclideanGeometry.annularSectorSidelines s_w 0 r o θ
 
@@ -507,7 +507,7 @@ theorem mem_sectorSidelines_iff_rays {s_w p : EuclideanSpace ℝ (Fin 2)} {r o �
     exact EuclideanGeometry.mem_annularSectorSidelines_iff_rays le_rfl hθ0 hθ2
 
 /-- The outer circular arc of `sensingSector s_w r o θ`. -/
-def sectorArc (s_w : EuclideanSpace ℝ (Fin 2)) (r o θ : ℝ) :
+@[expose] def sectorArc (s_w : EuclideanSpace ℝ (Fin 2)) (r o θ : ℝ) :
     Set (EuclideanSpace ℝ (Fin 2)) :=
   EuclideanGeometry.annularSector s_w r r o θ
 

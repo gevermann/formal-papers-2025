@@ -19,15 +19,15 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 Autonomous discrete-time Hopfield neural network models, global attractivity criteria for the
 zero equilibrium and for arbitrary equilibria under strict Lipschitz activations `(H6†)`, and
 specializations to finite-delay and unbounded-delay literature models corresponding to Section 3
-(equations `(19)`–`(24)`, Corollary 3.5, Remarks 3.6–3.7, Corollary 3.8) of `arXiv:2502.11016v1`:
+(equations `(23)`–`(27)`, Corollary 3.5, Remarks 3.6–3.7, Corollary 3.8) of `arXiv:2502.11016v1`:
 
-1. `AutonomousHopfieldSystem` (Model `(19)`), canonical embedding `toSystem`, and comparison matrix
-   `comparisonMatrix` (Equation `(20)`).
+1. `AutonomousHopfieldSystem` (Model `(23)`), canonical embedding `toSystem`, and comparison matrix
+   `comparisonMatrix` (Equation `(24)`).
 2. Global attractivity of the zero solution for autonomous models with `extInput = 0` under `(H6)`
    or `(H6*)` with a singular permutation-irreducible M-matrix (Corollary 3.5).
-3. Specialization to finite-delay Model `(21)` (`finiteDelaySystem`, `finiteDelayMatrix`) and the
+3. Specialization to finite-delay Model `(25)` (`finiteDelaySystem`, `finiteDelayMatrix`) and the
    differentiable sigmoidal criterion of Remark 3.6 (`isH6Activation_of_deriv_lt_one`).
-4. Specialization to autonomous infinite-delay Model `(23)` (`jj2022System`, `jj2022Matrix`) and
+4. Specialization to autonomous infinite-delay Model `(27)` (`jj2022System`, `jj2022Matrix`) and
    Remark 3.7.
 5. Equilibrium states `IsEquilibrium`, equilibrium-centered shift `shiftEquilibrium`, and global
    attractivity of equilibria under `(H6†)` and singular permutation-irreducible M-matrices
@@ -52,13 +52,13 @@ specializations to finite-delay and unbounded-delay literature models correspond
 
 Corresponds to `document-principal2.tex` (`arXiv:2502.11016v1`),
 Section 3:
-* Model `(19)` (`\label{model-autonomo}`, lines 601–606): `AutonomousHopfieldSystem`, `toSystem`.
-* Corollary 3.5 (`\label{criterio-melho-hong+ma}`, lines 612–630): `comparisonMatrix`,
+* Model `(23)` (lines 601–606): `AutonomousHopfieldSystem`, `toSystem`.
+* Corollary 3.5 (lines 612–630): `comparisonMatrix`,
   `tendsto_solution_zero_of_h6`, `tendsto_solution_zero_of_h6Star_singular_irreducible`.
-* Model `(21)` & Remark 3.6 (lines 633–655): `finiteDelaySystem`,
+* Model `(25)` & Remark 3.6 (lines 633–655): `finiteDelaySystem`,
   `finiteDelayMatrix`, `isH6Activation_of_deriv_lt_one`,
   `tendsto_solution_zero_of_finiteDelay_h6`.
-* Model `(23)` & Remark 3.7 (lines 657–671): `jj2022System`,
+* Model `(27)` & Remark 3.7 (lines 657–671): `jj2022System`,
   `jj2022Matrix`, `tendsto_solution_zero_of_jj2022_singular_irreducible`.
 * Corollary 3.8 (lines 675–716): `IsEquilibrium`, `shiftEquilibrium`,
   `tendsto_solution_equilibrium_of_h6Dagger`,

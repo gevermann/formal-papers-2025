@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Agustin Castellano, Shijie Pan, Enrique
-   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v1),
+   Mallada, "Data-driven Acceleration of MPC with Guarantees", arXiv:2511.13588 (v2),
    https://arxiv.org/abs/2511.13588. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,22 +43,27 @@ namespace Papers.arxiv_2511_13588
 section JointNonVacuityWitness
 
 /-- Two-dimensional state constraint hypercube $[-1, 1]^2 \subset \mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 def witness2dX : Set (Fin 2 → ℝ) :=
   Set.Icc (fun _ : Fin 2 ↦ (-1 : ℝ)) (fun _ : Fin 2 ↦ 1)
 
 /-- Scalar input constraint interval $[-1, 1] \subset \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def witness2dU : Set ℝ :=
   Set.Icc (-1 : ℝ) 1
 
 /-- Coupled 2-dimensional linear dynamics $f(x, u) = (x_1 / 4,\, u / 4)$. -/
+@[nolint defsWithUnderscore]
 def witness2dDynamics (x : Fin 2 → ℝ) (u : ℝ) : Fin 2 → ℝ :=
   fun i ↦ if i = 0 then (1 / 4 : ℝ) * x 1 else (1 / 4 : ℝ) * u
 
 /-- Positive-definite stage cost $c(x, u) = \|x\|_\infty + |u|$. -/
+@[nolint defsWithUnderscore]
 def witness2dCost (x : Fin 2 → ℝ) (u : ℝ) : ℝ :=
   ‖x‖ + |u|
 
 /-- Trajectory-closed 11-state sample grid in `witness2dX`. -/
+@[nolint defsWithUnderscore]
 def witness2dStates : Fin 11 → (Fin 2 → ℝ)
   | 0 => fun _ ↦ 0
   | 1 => fun i ↦ if i = 0 then -1 / 2 else -1 / 2
@@ -631,7 +636,7 @@ theorem joint_nonvacuity_algorithms_2d :
     witness2dCost (1 / 2) 1 (by norm_num) zero_lt_one witness2dU (1 / 2) (1 / 4) (1 / 4) (8 / 7)
     1 1 2 2 2 J_ε J_0 (by norm_num) hc_nn w2_lip (by norm_num) (by norm_num) w2_value_lip
     zero_le_one hc_lip (by norm_num) (by norm_num) (by norm_num) hpert (by norm_num) (by norm_num)
-    (by norm_num) hJ_nn (fun _ ↦ 0) htraj_opt 2 hclose (by change r ≤ 1; rw [hr_eq]; norm_num)
+    (by norm_num) hJ_nn (fun _ ↦ 0) htraj_opt 2 hclose
     (1 / 2) (by norm_num) le_rfl hM2 K hNeK hK_le
   have hpac_half : ENNReal.ofReal (1 / 2) ≤ μK {ω : Fin K → (Fin 2 → ℝ) |
       (∀ i : Fin K, ω i ∈ witness2dX) ∧

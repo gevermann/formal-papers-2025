@@ -57,13 +57,13 @@ axioms:
 
 ## Source correspondence
 
-* Fixed-metric measure reweighting (`\label{thm:fixed-metric}`, `main.tex`, lines 42–44):
+* Fixed-metric measure reweighting (Theorem 1.2, `main.tex`, lines 42–44):
   `isOnsagerMachlupOn_reweightMeasure`, `isOnsagerMachlupOn_reweightMeasure_iff`.
-* Small-ball scaling hypotheses (`\label{eq:small-ball-C}`, and
+* Small-ball scaling hypotheses (Eq. (2), Eq. (3), and
   Euclidean remark, `main.tex`, lines 50–67, 82–96, 112–126): `HasPowerSmallBallAt`,
   `HasExpSmallBallAt`, `hasPowerSmallBallAt_euclidean_volume`,
   `hasPowerSmallBallAt_euclidean_reweight`.
-* Main joint reweighting theorem (`\label{thm:main}` (a)–(c) and Section 2 proof, `main.tex`,
+* Main joint reweighting theorem (Theorem 1.3 (a)–(c) and Section 2 proof, `main.tex`,
   lines 46–64, 77–147): `isOnsagerMachlupWith_conformal_of_const`,
   `isOnsagerMachlupWith_conformal_of_powerSmallBall`,
   `conformal_ball_ratio_zero_or_atTop_of_expSmallBall`,
@@ -72,7 +72,7 @@ axioms:
 
 ## Formalization Notes
 
-In `arXiv:2510.10591v1`, `\label{thm:main}` part (c) (`main.tex`, lines 59–63 and 128–144) assumes
+In `arXiv:2510.10591v1`, Theorem 1.3 part (c) (`main.tex`, lines 59–63 and 128–144) assumes
 `U` is nonconstant on `X` rather than on `Z` (if `U` is constant on `Z`, e.g. when `Z = {q}`, the
 Onsager–Machlup functional remains defined on `Z`), and lines 128 and 140–143 invert the sign in
 comparing `(e^{U(y) - ω(R)})^{-α}` with `(e^{U(x) + ω(R)})^{-α}`: the conformal ball ratio
@@ -116,6 +116,7 @@ theorem isOnsagerMachlupOn_reweightMeasure_iff
 
 /-- Polynomial small-ball scaling of exponent `p ∈ ℝ` at a point `q ∈ X`: for every `C > 0`, the
 ball-measure ratio `μ₀(B(C r, q)) / μ₀(B(r, q))` converges to `C ^ p` as `r → 0⁺`. -/
+@[nolint defsWithUnderscore]
 def HasPowerSmallBallAt {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
     (μ₀ : MeasureTheory.Measure X) (q : X) (p : ℝ) : Prop :=
   ∀ C : ℝ, 0 < C →
@@ -169,6 +170,7 @@ theorem hasPowerSmallBallAt_euclidean_reweight {n : ℕ}
 
 /-- Stretched-exponential small-ball logarithmic asymptotic at `q ∈ X` with parameters `α, C ∈ ℝ`:
 `r ^ α * log (μ₀.real (B(r, q))) → -C` as `r → 0⁺`. -/
+@[nolint defsWithUnderscore]
 def HasExpSmallBallAt {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
     (μ₀ : MeasureTheory.Measure X) (q : X) (α C : ℝ) : Prop :=
   Filter.Tendsto (fun r ↦ r ^ α * Real.log (μ₀.real (Metric.ball q r)))

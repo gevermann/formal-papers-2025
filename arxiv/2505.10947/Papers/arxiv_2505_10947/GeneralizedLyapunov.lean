@@ -71,30 +71,28 @@ discrete-time nonlinear control systems (`arXiv:2505.10947v1`), proved under sta
 ## Source correspondence
 
 Compiled source `main.tex` (`arXiv:2505.10947v1`):
-- `\label{thm:classical_lyapunov}`: `isDiscreteLocallyAsymptoticallyStable_of_isLyapunovFunction`,
+- Theorem 2.2: `isDiscreteLocallyAsymptoticallyStable_of_isLyapunovFunction`,
   `isDiscreteLocallyAsymptoticallyStable_closedLoop_of_isLyapunovFunction`,
   `isDiscreteGloballyAsymptoticallyStable_of_isLyapunovFunction_radiallyUnbounded`.
-- `\label{thm:generalized_Lyapunov_GAS}` and `\label{appendix:stability_proof}`:
+- Theorem 4.2 and Appendix A:
   `isDiscreteLocallyAsymptoticallyStable_of_isGeneralizedLyapunovFunction`,
   `isDiscreteLocallyAsymptoticallyStableIn_of_isGeneralizedLyapunovFunction`,
   `isDiscreteLocallyAsymptoticallyStable_closedLoop_of_isGeneralizedLyapunovFunction`,
   `isDiscreteGloballyAsymptoticallyStable_of_isGeneralizedLyapunovFunction_radiallyUnbounded`.
-- `\label{remark:exponential_stability}` (sharp linear-decay repair):
+- Remark A.1 (sharp linear-decay repair):
   `isDiscreteExponentiallyStableIn_of_generalizedLinearDecay`,
   `isDiscreteExponentiallyStable_univ_of_generalizedLinearDecay`,
   `isDiscreteExponentiallyStableIn_closedLoop_of_generalizedLinearDecay`,
   `isDiscreteExponentiallyStable_closedLoop_of_generalizedLinearDecay`,
   `isDiscreteGloballyExponentiallyStable_of_generalizedLinearDecay`.
-- Remark on $k$-inductive verification (`main.tex:380-387`):
+- Remark 4.3 ($k$-inductive verification, `main.tex:380-387`):
   `generalizedResidual_kInductive`, `isGeneralizedLyapunovFunction_kInductive_iff`.
-- `\label{appendix:construct_lf_from_glf}` (`\label{assump:constant_weights}`,
-  `\eqref{eq:wlog_sigma_sum}`, `\eqref{eq:W_construct}`,
-  `\eqref{eq:W_lower_bound_V}`, `\eqref{eq:W_diff_equals_glf}`):
+- Appendix B (Assumption B.1, Eqs. (31), (33), (36), (38)):
   `isGeneralizedLyapunovFunction_normalizedWeights`, `constructedLyapunov`,
   `constructedLyapunov_ge_self`, `tendsto_constructedLyapunov_cocompact`,
   `constructedLyapunov_diff_eq`, `isLyapunovFunction_constructedLyapunov`,
   `isLyapunovFunction_constructedLyapunov_normalized`.
-- `\eqref{eq:practical_V}` (`main.tex:494-505`): `practicalLyapunovCandidate`,
+- Eq. (16) (`main.tex:494-505`): `practicalLyapunovCandidate`,
   `softmaxScaledWeights`.
 
 ## Formalization Notes

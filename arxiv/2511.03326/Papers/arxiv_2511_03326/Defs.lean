@@ -69,25 +69,25 @@ and subcomplex inclusions.
 ## Source correspondence
 
 - `5HomologyGroups.tex`:
-  - `\label{eg:Oriented 1-Simplex}` and
-    `\label{eq:Computation of Boundary Operator for 1 simplex}`: `oneSimplexComplex`.
-  - `Example` (*Elementary 1-chains and Basis of $C_1(K)$*), and `Example` for
-    `\label{d:Chain carried by Subcomplex}`: `triangleBoundaryComplex`, `twoEdgeSubcomplex`,
-    `twoEdgeSubcomplex_le_triangleBoundaryComplex`.
-  - `\label{eg:Oriented 2-Simplex}`,
-    `Example` (*1-Boundary on a Triangle*), and
-    `\label{eg:Chain Homologous to Zero}`: `filledTriangleComplex`.
-  - `\label{eg:p chain on Simplicial Complex}`, and
-    `Example` (*2-Boundaries of a Tetrahedron*): `tetrahedronComplex`.
-  - `\label{eg:Homology Group of Boundary of Square}`: `squareBoundaryComplex`.
-  - `\label{eg:Homology Group of Triangulated Boundary of Square}`: `triangulatedSquareComplex`.
+  - Example 2.6 (*Oriented 1-Simplex*) and Example 4.1
+    (*Computation of Boundary Operator for 1-simplex*): `oneSimplexComplex`.
+  - Example 3.2 (*Elementary 1-chains and Basis of $C_1(K)$*) and Example 6.4
+    (for Definition 6.1, *Chain carried by Subcomplex*): `triangleBoundaryComplex`,
+    `twoEdgeSubcomplex`, `twoEdgeSubcomplex_le_triangleBoundaryComplex`.
+  - Example 2.7 (*Oriented 2-Simplex*), Example 5.3 (*1-Boundary on a Triangle*),
+    and Example 6.7 (*Chain Homologous to Zero*): `filledTriangleComplex`.
+  - Example 3.1 (*$p$-chain on Simplicial Complex*) and Example 5.4
+    (*2-Boundaries of a Tetrahedron*): `tetrahedronComplex`.
+  - Example 6.2 (*Homology Group of Boundary of Square*): `squareBoundaryComplex`.
+  - Example 6.3 (*Homology Group of Triangulated Boundary of Square*):
+    `triangulatedSquareComplex`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_03326
 
@@ -99,6 +99,7 @@ section OneSimplex
 
 /-- The standard `1`-simplex complex on `Fin 2`, consisting of the two vertices `{0}`, `{1}` and
 the single edge `{0, 1}`. -/
+@[expose, nolint defsWithUnderscore]
 def oneSimplexComplex : AbstractSimplicialComplex (Fin 2) := ⊤
 
 /-- Definitional equation for `oneSimplexComplex`. -/
@@ -143,6 +144,7 @@ section Triangle
 
 /-- The boundary of a triangle on `Fin 3`, consisting of the three vertices `{0}`, `{1}`, `{2}`
 and the three edges `{0, 1}`, `{1, 2}`, `{0, 2}`, with no `2`-simplices. -/
+@[expose, nolint defsWithUnderscore]
 def triangleBoundaryComplex : AbstractSimplicialComplex (Fin 3) where
   faces := {σ : Finset (Fin 3) | σ.Nonempty ∧ σ.card ≤ 2}
   isRelLowerSet_faces := fun {_} ⟨hne, hcard⟩ ↦
@@ -213,6 +215,7 @@ theorem mem_triangleBoundaryComplex_card_two_iff {σ : Finset (Fin 3)} :
 
 /-- The filled triangle (`2`-simplex) on `Fin 3`, consisting of all nonempty subsets of
 `{0, 1, 2}` (three vertices, three edges, and one triangle). -/
+@[expose, nolint defsWithUnderscore]
 def filledTriangleComplex : AbstractSimplicialComplex (Fin 3) := ⊤
 
 /-- Definitional equation for `filledTriangleComplex`. -/
@@ -283,6 +286,7 @@ theorem triangleBoundaryComplex_lt_filledTriangleComplex :
 
 /-- The two-edge subcomplex of `triangleBoundaryComplex` on `Fin 3`, consisting of the three
 vertices `{0}`, `{1}`, `{2}` and the two edges `{0, 1}`, `{1, 2}`. -/
+@[expose, nolint defsWithUnderscore]
 def twoEdgeSubcomplex : AbstractSimplicialComplex (Fin 3) where
   faces := {σ : Finset (Fin 3) | σ.Nonempty ∧ (σ ⊆ {0, 1} ∨ σ ⊆ {1, 2})}
   isRelLowerSet_faces := fun {_} ⟨hne, hsub⟩ ↦
@@ -368,6 +372,7 @@ section TetrahedronAndSquare
 
 /-- The full tetrahedron (`3`-simplex) complex on `Fin 4`, consisting of all `15` nonempty
 subsets of `{0, 1, 2, 3}` (`4` vertices, `6` edges, `4` triangles, and `1` tetrahedron). -/
+@[expose, nolint defsWithUnderscore]
 def tetrahedronComplex : AbstractSimplicialComplex (Fin 4) := ⊤
 
 /-- Definitional equation for `tetrahedronComplex`. -/
@@ -431,6 +436,7 @@ theorem mem_tetrahedronComplex_card_four_iff {σ : Finset (Fin 4)} :
 
 /-- The boundary of a square on `Fin 4`, consisting of the four vertices `{0}`, `{1}`, `{2}`,
 `{3}` and the four edges `{0, 1}`, `{1, 2}`, `{2, 3}`, `{0, 3}`, with no `2`-simplices. -/
+@[expose, nolint defsWithUnderscore]
 def squareBoundaryComplex : AbstractSimplicialComplex (Fin 4) where
   faces := {σ : Finset (Fin 4) |
     σ.Nonempty ∧ (σ ⊆ {0, 1} ∨ σ ⊆ {1, 2} ∨ σ ⊆ {2, 3} ∨ σ ⊆ {0, 3})}
@@ -518,6 +524,7 @@ theorem mem_squareBoundaryComplex_card_two_iff {σ : Finset (Fin 4)} :
 /-- The triangulated filled square on `Fin 4` subdivided by the diagonal `{0, 2}`, consisting
 of the four vertices, the five edges `{0, 1}`, `{1, 2}`, `{2, 3}`, `{0, 3}`, `{0, 2}`, and the
 two triangles `{0, 1, 2}`, `{0, 2, 3}`, with no `3`-simplices. -/
+@[expose, nolint defsWithUnderscore]
 def triangulatedSquareComplex : AbstractSimplicialComplex (Fin 4) where
   faces := {σ : Finset (Fin 4) | σ.Nonempty ∧ (σ ⊆ {0, 1, 2} ∨ σ ⊆ {0, 2, 3})}
   isRelLowerSet_faces := fun {_} ⟨hne, hsub⟩ ↦

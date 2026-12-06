@@ -66,9 +66,12 @@ Sections 1–5) is formalized unconditionally under standard Lean axioms (`prope
 Statement discrepancies and `a = ⊥` boundary notes in `arXiv:2511.22377v1` are documented with
 compiling counterexamples in [Formalization Notes](#formalization-notes).
 
-## Module Entrypoint
+## Modules
 
-- Umbrella module: `Papers.arxiv_2511_22377` (`Papers/arxiv_2511_22377.lean`)
+- `Papers.arxiv_2511_22377.SelectionConditional` (`Papers/arxiv_2511_22377/SelectionConditional.lean`)
+- `Papers.arxiv_2511_22377.BooleanProb` (`Papers/arxiv_2511_22377/BooleanProb.lean`)
+- `Papers.arxiv_2511_22377.ModalBelief` (`Papers/arxiv_2511_22377/ModalBelief.lean`)
+- `Papers.arxiv_2511_22377.LambdaUpdate` (`Papers/arxiv_2511_22377/LambdaUpdate.lean`)
 
 ## Formalization Notes
 
@@ -138,6 +141,12 @@ standing assumptions of the paper and the repaired Lean statement.
   emptiness `f(⊥, α) = ⊥` one has `P(⊥ ⊳_f ⊥) = P(⊤) = 1 ≠ 0`
   (`not_isBeliefFunction_prob_selCond_bot_of_isEmptySelection`), even though total monotonicity of all
   finite orders holds unconditionally for every `a : A` (`prob_selCond_inclusionExclusion_le`).
+  Likewise, for the Section 3 prose remark on uniqueness (`tark25.tex`, line 330), recovering
+  `IsUniqueSelection f` (which constrains `a = ⊥`) from `P(a ⊳_f ·)` being a probability measure
+  for all `a ≠ ⊥` requires `IsEmptySelection f` and `IsNormalSelection f`
+  (`forall_ne_bot_isBooleanProbMeasure_prob_selCond_iff_isUniqueSelection`), while Fact 3
+  (`tark25.tex`, line 259) and Proposition 1(ii) (`tark25.tex`, line 318) quantify `|f(a, α)| = 1`
+  universally over `α ∈ at(A)` as used in the proof (`tark25.tex`, line 263).
 
 ### 4. Section 4 Distribution Function Normalization at `a = ⊥` (`tark25.tex`, lines 347–355)
 

@@ -15,7 +15,6 @@ public import PaperLib.Dynamics.IteratedFunctionSystem.DiscreteNat.Basic
 public import PaperLib.Dynamics.IteratedFunctionSystem.InfiniteProjection
 public import PaperLib.Dynamics.IteratedFunctionSystem.Infinite
 public import PaperLib.Dynamics.IteratedFunctionSystem.PostCriticallyFinite
-public import PaperLib.Topology.FixedPoint.Ostrowski
 public import PaperLib.Topology.MetricSpace.LipschitzSeminorm
 
 /-!
@@ -78,10 +77,12 @@ function system"* (`arXiv:2505.10688`), reusing the canonical `PaperLib` foundat
   `Papers.arxiv_2505_10688.remark_2_7_isLipschitz`,
   `Papers.arxiv_2505_10688.remark_2_7_lipschitzSeminorm`,
   `Papers.arxiv_2505_10688.prop_2_8`,
+  `Papers.arxiv_2505_10688.isLipschitz_of_iSup_eLipschitzConst_lt_one`,
   `Papers.arxiv_2505_10688.isHyperbolicIFSWith_of_iSup_eLipschitzConst_lt_one`,
   `Papers.arxiv_2505_10688.sup_eLipschitzConst_lt_one_iff_isHyperbolicIFS`,
   `Papers.arxiv_2505_10688.sup_lipschitzSeminorm_lt_one_iff`,
   `Papers.arxiv_2505_10688.iSup_eLipschitzConst_lt_one_of_lipschitzSeminorm`,
+  `Papers.arxiv_2505_10688.iSup_eLipschitzConst_lt_one_of_isHyperbolicIFSWith`,
   `Papers.arxiv_2505_10688.attractor`, `Papers.arxiv_2505_10688.canonicalProj`,
   `Papers.arxiv_2505_10688.thm_2_9_attractor`, `Papers.arxiv_2505_10688.thm_2_9_a`,
   `Papers.arxiv_2505_10688.thm_2_9_a_one_indexed`, `Papers.arxiv_2505_10688.thm_2_9_b`,
@@ -122,7 +123,7 @@ complete bounded discrete metric space with nonempty intersection (`prop_2_5_cou
 ($A_0$ compact).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10688
 
@@ -478,7 +479,7 @@ open scoped NNReal ENNReal Topology
 /-- A family `f : I → X → X` on a metric space `X` forms a possibly infinite iterated function
 system (IIFS) if every `f i` is continuous and `⋃ i, f i '' B` is bounded for every bounded
 `B : Set X`. -/
-def IsIIFS {I X : Type*} [MetricSpace X] (f : I → X → X) : Prop :=
+@[expose] def IsIIFS {I X : Type*} [MetricSpace X] (f : I → X → X) : Prop :=
   Dynamics.IsBoundedIFS f
 
 /-- Definitional unfolding of `IsIIFS`. -/
@@ -486,7 +487,7 @@ lemma isIIFS_def {I X : Type*} [MetricSpace X] (f : I → X → X) :
     IsIIFS f = Dynamics.IsBoundedIFS f := rfl
 
 /-- Characterization of `IsIIFS` in terms of continuity and boundedness of union images. -/
-@[simp, grind =]
+@[grind =]
 lemma isIIFS_iff {I X : Type*} [MetricSpace X] {f : I → X → X} :
     IsIIFS f ↔ (∀ i : I, Continuous (f i)) ∧
       ∀ B : Set X, Bornology.IsBounded B → Bornology.IsBounded (⋃ i : I, f i '' B) :=
@@ -513,7 +514,7 @@ lemma IsIIFS.isBounded_iUnion_image {I X : Type*} [MetricSpace X] {f : I → X �
 
 /-- The fractal (Hutchinson) operator on `Metric.ClosedBoundeds X` associated with an IIFS
 `f : I → X → X` over a nonempty index type `I`. -/
-def fractalOp {I X : Type*} [MetricSpace X] [Nonempty I] (f : I → X → X)
+@[expose] def fractalOp {I X : Type*} [MetricSpace X] [Nonempty I] (f : I → X → X)
     (hf : IsIIFS f) (B : Metric.ClosedBoundeds X) : Metric.ClosedBoundeds X :=
   Dynamics.closedBoundedHutchinsonOp f hf B
 
@@ -626,7 +627,7 @@ variable {I X : Type*} [MetricSpace X] [CompleteSpace X] [Nonempty X] [Nonempty 
 
 /-- The unique closed-bounded attractor $A_{\mathcal{S}} \in CB(X)$ of an IIFS `f` with
 `⨆ i, eLipschitzConst (f i) < 1`. -/
-noncomputable def attractor {f : I → X → X} (hf : IsIIFS f)
+@[expose] noncomputable def attractor {f : I → X → X} (hf : IsIIFS f)
     (hsup : (⨆ i : I, Metric.eLipschitzConst (f i)) < 1) : Metric.ClosedBoundeds X :=
   Dynamics.iifsAttractor hf (isHyperbolicIFSWith_of_iSup_eLipschitzConst_lt_one hsup)
 
@@ -655,7 +656,7 @@ lemma eq_attractor_of_fixed {f : I → X → X} (hf : IsIIFS f)
 
 /-- The canonical symbolic projection $\pi : \Lambda(I) \to X$ associated with a hyperbolic
 IIFS. -/
-noncomputable def canonicalProj {f : I → X → X} (hf : IsIIFS f)
+@[expose] noncomputable def canonicalProj {f : I → X → X} (hf : IsIIFS f)
     (hsup : (⨆ i : I, Metric.eLipschitzConst (f i)) < 1) (α : CodeSpace I) : X :=
   Dynamics.iifsProject hf (isHyperbolicIFSWith_of_iSup_eLipschitzConst_lt_one hsup) α
 

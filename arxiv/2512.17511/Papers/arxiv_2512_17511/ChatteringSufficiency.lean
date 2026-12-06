@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -49,7 +49,7 @@ uniform tail decay as `N → ∞`.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasurableSpace MeasureTheory Preorder ProbabilityTheory Set
 open scoped ENNReal NNReal ProbabilityTheory Topology
@@ -76,13 +76,17 @@ theorem exists_chatteringPolicy_performanceVec_eq [StandardBorelSpace A]
   let _ : IsFiniteMeasure (occupancyMeasure M φ.toPolicy) :=
     isFiniteMeasure_occupancyMeasure hM.1 φ.toPolicy
   have hφ_perf : performanceVec hM.1 φ.toPolicy = performanceVec hM.1 π := by
-    have h_signed : (occupancyMeasure M φ.toPolicy).toSignedMeasure =
-        (occupancyMeasure M π).toSignedMeasure := by
+    have h_signed : ∀ (h1 : IsFiniteMeasure (occupancyMeasure M φ.toPolicy))
+        (h2 : IsFiniteMeasure (occupancyMeasure M π)),
+        @Measure.toSignedMeasure _ _ (occupancyMeasure M φ.toPolicy) h1 =
+          @Measure.toSignedMeasure _ _ (occupancyMeasure M π) h2 := by
+      intro h1 h2
       ext s hs
       rw [Measure.toSignedMeasure_apply, Measure.toSignedMeasure_apply, hφ_occ]
-    change rewardLinearMap M (occupancyMeasure M φ.toPolicy).toSignedMeasure =
-      rewardLinearMap M (occupancyMeasure M π).toSignedMeasure
-    rw [h_signed]
+    rw [performanceVec_eq_rewardLinearMap hM.1 φ.toPolicy,
+      performanceVec_eq_rewardLinearMap hM.1 π]
+    dsimp only
+    rw [h_signed _ _]
   obtain ⟨B_rew, h_φ, G, K_good, V_φ, F, hB_pos, hrew_abs, hh_φ_def, hh_φ_meas, hG_meas,
     hG_lt_top, hK_good_meas, hK_good_mem, hV_φ_meas, hV_φ_notMem, hV_φ_abs,
     h_lintegral_G_bound, hinit_V_eq_perf, hF_meas, hF_eq_bellman, hbellman_φ⟩ :=
@@ -894,6 +898,7 @@ theorem exists_chatteringPolicy_performanceVec_eq [StandardBorelSpace A]
       signedOccupancy_nonneg (hM := hM.1) ⟨Φ_star.toPolicy, rfl⟩
     have hperf_eq : performanceVec hM.1 Φ_star.toPolicy k =
         ∫ p, M.reward p k ∂(occupancyMeasure M Φ_star.toPolicy) := by
+      rw [performanceVec_eq_rewardLinearMap hM.1 Φ_star.toPolicy]
       change signedIntegral (occupancyMeasure M Φ_star.toPolicy).toSignedMeasure
         (fun p ↦ M.reward p k) = _
       rw [signedIntegral_def, toSignedMeasure_posPart_eq_measure,

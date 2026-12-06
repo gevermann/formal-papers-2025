@@ -54,7 +54,7 @@ In `neurips_2024.tex` (`arXiv:2505.16037v1`):
   `isMinOn_populationRegret_optimalTreatment`, `empiricalRegret_eq_zero_of_isOptimalTreatment`,
   `empiricalRegret_eq_zero_iff`, `isLeast_empiricalRegret`,
   `isMinOn_empiricalRegret_optimalTreatment`.
-- Section 2.2, `\label{prop:regret_ce_bound}` (Proposition 1, lines 249–256) and Appendix A
+- Section 2.2, Proposition 1 (lines 249–256) and Appendix A
   (Proposition 1 & Proof, lines 784–810):
   - Equation (15) (lines 798–800): `abs_simplexUtility_single_sub_le`,
     `optimalUtility_sub_simplexUtility_le_l1Dist`.
@@ -69,11 +69,13 @@ In `neurips_2024.tex` (`arXiv:2505.16037v1`):
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes`. In
-`stochasticEmpiricalRegret_le_crossEntropy_bound`, the positivity hypothesis
-`0 < (f (x i)).weights (tStar i)` guards Mathlib's totalized `Real.log 0 = 0` convention; the
-companion theorem `ofReal_stochasticEmpiricalRegret_le_pmfCrossEntropy_bound` states the bound
-unconditionally in `ℝ≥0∞` via `InformationTheory.pmfCrossEntropy` (which evaluates to `∞` when
+See `README.md#formalization-notes`. In `stochasticEmpiricalRegret_le_crossEntropy_bound`,
+`populationStochasticRegret_le_crossEntropy_bound`, and
+`discreteKLDiv_single_eq_oneHotCrossEntropy`, the positivity hypothesis
+`0 < (f (x i)).weights (tStar i)` (resp. `0 < q.weights tStar`) guards Mathlib's totalized
+`Real.log 0 = 0` and `/ 0 = 0` conventions; the companion theorem
+`ofReal_stochasticEmpiricalRegret_le_pmfCrossEntropy_bound` states the bound unconditionally in
+`ℝ≥0∞` via `InformationTheory.pmfCrossEntropy` (which evaluates to `∞` when
 `(f (x i)).weights (tStar i) = 0`).
 -/
 
@@ -196,6 +198,7 @@ section SimplexPMFAndCrossEntropy
 
 /-- Multiclass cross-entropy loss $\mathrm{CE}(t^*, q) := -\log q(t^*)$ of a simplex distribution
 `q : StdSimplex ℝ T` against a target treatment `tStar : T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneHotCrossEntropy {T : Type*} (tStar : T) (q : StdSimplex ℝ T) : ℝ :=
   -Real.log (q.weights tStar)
 
@@ -247,6 +250,7 @@ variable {T : Type*} [Fintype T]
 
 /-- Realization of a probability simplex vector `q : StdSimplex ℝ T` as a probability mass
 function `PMF T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def simplexToPMF (q : StdSimplex ℝ T) : PMF T :=
   PMF.ofFintype (fun t ↦ ENNReal.ofReal (q.weights t)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun t _ ↦ q.weights_nonneg t), q.total_of_fintype,
@@ -319,9 +323,10 @@ theorem klDiv_pure_simplexToPMF_eq_ofReal_oneHotCrossEntropy [MeasurableSpace T]
       ENNReal.ofReal (oneHotCrossEntropy tStar q) := by
   rw [klDiv_pure_simplexToPMF_eq_pmfCrossEntropy, pmfCrossEntropy_pure_simplexToPMF_eq_ofReal hq]
 
-/-- Discrete KL divergence `discreteKLDiv` from the one-hot simplex point mass
-`StdSimplex.single tStar` to `q` reduces to `oneHotCrossEntropy tStar q`. -/
-theorem discreteKLDiv_single_eq_oneHotCrossEntropy (tStar : T) (q : StdSimplex ℝ T) :
+/-- When `0 < q.weights tStar`, discrete KL divergence `discreteKLDiv` from the one-hot simplex
+point mass `StdSimplex.single tStar` to `q` reduces to `oneHotCrossEntropy tStar q`. -/
+theorem discreteKLDiv_single_eq_oneHotCrossEntropy {tStar : T} {q : StdSimplex ℝ T}
+    (_hq : 0 < q.weights tStar) :
     discreteKLDiv (StdSimplex.single tStar).weights q.weights = oneHotCrossEntropy tStar q := by
   classical
   rw [discreteKLDiv_eq_sum,
@@ -518,6 +523,7 @@ theorem softmaxSurrogateRegret_le_crossEntropy_bound [Nonempty T] (τ : ℝ) {n 
 
 /-- Population decision-making regret $\mathbb{E}_X[\max_t Y_X(t) - Y_X(f(X))]$ of a stochastic
 routing policy `f : X → StdSimplex ℝ T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def populationStochasticRegret [Nonempty T] [MeasurableSpace Ω] (μ : Measure Ω)
     (X_rv : Ω → X) (Y : X → T → ℝ) (f : X → StdSimplex ℝ T) : ℝ :=
   ∫ ω, (optimalUtility Y (X_rv ω) - simplexUtility (Y (X_rv ω)) (f (X_rv ω))) ∂μ
@@ -537,34 +543,50 @@ theorem populationStochasticRegret_nonneg [Nonempty T] [MeasurableSpace Ω] (μ 
     sub_nonneg.mpr (simplexUtility_le_optimalUtility Y (X_rv ω) (f (X_rv ω)))
 
 /-- Population-level cross-entropy regret bound: if `Y x` is `L`-Lipschitz over `StdSimplex ℝ T`,
-`tStar x` is optimal for `Y x`, `0 < (f x).weights (tStar x)`, and the root-cross-entropy envelope
-is `μ`-integrable, then
+`tStar x` is optimal for `Y x`, `0 < (f x).weights (tStar x)`, the regret integrand is
+`μ`-a.e. strongly measurable, and the root-cross-entropy envelope is `μ`-integrable, then
 `populationStochasticRegret μ X_rv Y f ≤ L * ∫ ω, √(2 * oneHotCrossEntropy ...) ∂μ`. -/
 theorem populationStochasticRegret_le_crossEntropy_bound [Nonempty T] [MeasurableSpace Ω]
     {μ : Measure Ω} {X_rv : Ω → X} {Y : X → T → ℝ} {L : ℝ} {f : X → StdSimplex ℝ T}
     {tStar : X → T} (hLip : ∀ x, IsSimplexL1Lipschitz (Y x) L)
     (htStar : ∀ x, IsOptimalTreatment Y x (tStar x))
     (hpos : ∀ x, 0 < (f x).weights (tStar x))
+    (hRegMeas : AEStronglyMeasurable
+      (fun ω ↦ optimalUtility Y (X_rv ω) - simplexUtility (Y (X_rv ω)) (f (X_rv ω))) μ)
     (hInt : Integrable (fun ω ↦ √(2 * oneHotCrossEntropy (tStar (X_rv ω)) (f (X_rv ω)))) μ) :
     populationStochasticRegret μ X_rv Y f ≤
       L * ∫ ω, √(2 * oneHotCrossEntropy (tStar (X_rv ω)) (f (X_rv ω))) ∂μ := by
-  rw [populationStochasticRegret_def]
-  by_cases hIntReg :
-      Integrable (fun ω ↦ optimalUtility Y (X_rv ω) - simplexUtility (Y (X_rv ω)) (f (X_rv ω))) μ
-  · rw [← integral_const_mul]
+  rw [populationStochasticRegret_def, ← integral_const_mul]
+  rcases isEmpty_or_nonempty Ω with hEmpty | hNonempty
+  · have hμ : μ = 0 := Subsingleton.elim _ _
+    simp [hμ]
+  rcases subsingleton_or_nontrivial T with hSub | hNontriv
+  · have hzero : ∀ ω, optimalUtility Y (X_rv ω) - simplexUtility (Y (X_rv ω)) (f (X_rv ω)) = 0 :=
+      fun ω ↦ by
+        have hq1 : (f (X_rv ω)).weights (tStar (X_rv ω)) = 1 :=
+          weights_eq_one_of_subsingleton (f (X_rv ω)) (tStar (X_rv ω))
+        rw [simplexUtility_apply,
+          Finset.sum_eq_single (tStar (X_rv ω))
+            (fun s _ hs ↦ (hs (Subsingleton.elim s (tStar (X_rv ω)))).elim) (by simp),
+          hq1, one_mul, isOptimalTreatment_iff_eq_optimalUtility.mp (htStar (X_rv ω)), sub_self]
+    have hq1_all : ∀ ω, √(2 * oneHotCrossEntropy (tStar (X_rv ω)) (f (X_rv ω))) = 0 := fun ω ↦ by
+      have hq1 : (f (X_rv ω)).weights (tStar (X_rv ω)) = 1 :=
+        weights_eq_one_of_subsingleton (f (X_rv ω)) (tStar (X_rv ω))
+      simp [oneHotCrossEntropy_apply, hq1]
+    simp_rw [hzero, hq1_all]
+    simp
+  · have hIntReg :
+        Integrable (fun ω ↦ optimalUtility Y (X_rv ω) - simplexUtility (Y (X_rv ω)) (f (X_rv ω)))
+          μ := by
+      refine (hInt.const_mul L).mono' hRegMeas (Filter.Eventually.of_forall fun ω ↦ ?_)
+      have hnn : 0 ≤ optimalUtility Y (X_rv ω) - simplexUtility (Y (X_rv ω)) (f (X_rv ω)) :=
+        sub_nonneg.mpr (simplexUtility_le_optimalUtility Y (X_rv ω) (f (X_rv ω)))
+      rw [Real.norm_eq_abs, abs_of_nonneg hnn]
+      exact optimalUtility_sub_simplexUtility_le_crossEntropy
+        (hLip (X_rv ω)) (htStar (X_rv ω)) (hpos (X_rv ω))
     exact integral_mono hIntReg (hInt.const_mul L) fun ω ↦
       optimalUtility_sub_simplexUtility_le_crossEntropy
         (hLip (X_rv ω)) (htStar (X_rv ω)) (hpos (X_rv ω))
-  · rw [integral_undef hIntReg]
-    rcases isEmpty_or_nonempty Ω with hEmpty | hNonempty
-    · have hμ : μ = 0 := Subsingleton.elim _ _
-      simp [hμ]
-    obtain ⟨ω₀⟩ := hNonempty
-    rcases subsingleton_or_nontrivial T with hSub | hNontriv
-    · have hq1 : ∀ ω, (f (X_rv ω)).weights (tStar (X_rv ω)) = 1 :=
-        fun ω ↦ weights_eq_one_of_subsingleton (f (X_rv ω)) (tStar (X_rv ω))
-      simp [hq1]
-    · exact mul_nonneg (hLip (X_rv ω₀)).nonneg (integral_nonneg fun ω ↦ Real.sqrt_nonneg _)
 
 /-- Non-vacuity and joint satisfiability on a three-model (`Fin 3`), two-query (`Fin 2`) routing
 instance: there exist utilities `Y`, Lipschitz constant `L > 0`, query-dependent uniquely optimal

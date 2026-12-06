@@ -54,14 +54,14 @@ particle `(N - t) / (N - 1)`, the main inductive lower bound comparing `E_{γ,N}
 ## Source correspondence
 
 From `arXiv:2504.13533v2` (`SESGv2.tex`, Section 2):
-* Conditional Dirichlet form `\label{cdir}` -> `condDirichletForm`, `condDirichletForm_def`.
-* Decomposition identity `\label{rec}` -> `dirichletForm_eq_avg_condDirichletForm`.
-* Slice identification `\label{rec2}` -> `condDirichletForm_eq_slice`.
-* Slice projection invariance and gap estimate (`\label{rec3}`, `\label{rec2B}`) ->
+* Conditional Dirichlet form Eq. (2.1) -> `condDirichletForm`, `condDirichletForm_def`.
+* Decomposition identity Eq. (2.3) -> `dirichletForm_eq_avg_condDirichletForm`.
+* Slice identification Eq. (2.4) -> `condDirichletForm_eq_slice`.
+* Slice projection invariance and gap estimate (Eq. (2.5), Eq. (2.6)) ->
   `condDirichletForm_sub_coordProjOp_ae`, `condDirichletForm_ge_sliceWeight_mul_norm_sq_ae`,
   `dirichletForm_ge_avg_integral_sub_sq`.
-* Theorem `\label{thm1}` (`\label{ind1}`) -> `dirichletForm_ge_reducedForm`.
-* Inductive spectral gap inequality `\label{red1}` -> `spectralGap_inductive_step`.
+* Theorem 2.3 (Eq. (2.9)) -> `dirichletForm_ge_reducedForm`.
+* Inductive spectral gap inequality Eq. (2.11) -> `spectralGap_inductive_step`.
 -/
 
 public section
@@ -403,12 +403,12 @@ theorem pairAvgOp_coordProjOp_of_ne {N : ℕ} (hN : 2 ≤ N) {i j k : Fin N} (hi
 
 end PairAvgProperties
 
-/-! ### Conditional Dirichlet form `\label{cdir}` and decomposition `\label{rec}` -/
+/-! ### Conditional Dirichlet form Eq. (2.1) and decomposition Eq. (2.3) -/
 
 section CondDirichletForm
 
 /-- The conditional Dirichlet form `E_{γ,N}(f, f | t)` with particle `k` frozen at energy `t`
-(equation `\label{cdir}`). -/
+(Eq. (2.1)). -/
 def condDirichletForm (γ : ℝ) (N : ℕ) (hN : 3 ≤ N) (k : Fin N)
     (f : EnergySpace N 1) (t : ℝ) : ℝ :=
   (((N - 1 : ℕ) : ℝ) / (Nat.choose (N - 1) 2 : ℝ)) *
@@ -500,7 +500,7 @@ theorem condDirichletForm_nonneg (γ : ℝ) (N : ℕ) (hN : 3 ≤ N) (k : Fin N)
   rw [insertAt_apply_ne hp'.2.1, insertAt_apply_ne hp'.2.2]
   exact mul_nonneg (Real.rpow_nonneg (add_pos (hζ _) (hζ _)).le γ) (sq_nonneg _)
 
-/-- Averaging decomposition identity (equation `\label{rec}`):
+/-- Averaging decomposition identity (Eq. (2.3)):
 `E_{γ,N}(f, f) = (N / (N - 1)) * ((1 / N) * ∑ k, ∫ E_{γ,N}(f, f | t) dν_N(t))`. -/
 theorem dirichletForm_eq_avg_condDirichletForm (γ : ℝ) (N : ℕ) (hN : 3 ≤ N) (hγ : 0 ≤ γ)
     (f : EnergySpace N 1) :
@@ -587,7 +587,7 @@ theorem dirichletForm_eq_avg_condDirichletForm (γ : ℝ) (N : ℕ) (hN : 3 ≤ 
 
 end CondDirichletForm
 
-/-! ### Slice identification `\label{rec2}` -/
+/-! ### Slice identification Eq. (2.4) -/
 
 section SliceIdentification
 
@@ -648,7 +648,7 @@ private theorem ae_slice_pairAvgOp_eq {N : ℕ} (hN : 3 ≤ N) (k : Fin N)
     intervalIntegral.integral_of_le zero_le_one, ← hbeta_eq]
   exact (integral_congr_ae h2).symm
 
-/-- Slice identification (equation `\label{rec2}`): for a.e. `t` under `marginalMeasure N`,
+/-- Slice identification (Eq. (2.4)): for a.e. `t` under `marginalMeasure N`,
 `condDirichletForm γ N hN k f t` equals the `(N - 1)`-particle Dirichlet form of
 `sliceLp N _ k f t` at energy per particle `(N - t) / (N - 1)`. -/
 theorem condDirichletForm_eq_slice (γ : ℝ) (N : ℕ) (hN : 3 ≤ N) (hγ : 0 ≤ γ) (k : Fin N)
@@ -748,7 +748,7 @@ theorem condDirichletForm_eq_slice (γ : ℝ) (N : ℕ) (hN : 3 ≤ N) (hγ : 0 
 
 end SliceIdentification
 
-/-! ### Theorem `\label{thm1}` (`\label{ind1}`) and inductive step `\label{red1}` -/
+/-! ### Theorem 2.3 (Eq. (2.9)) and inductive step Eq. (2.11) -/
 
 section InductiveReduction
 
@@ -877,7 +877,7 @@ theorem condDirichletForm_ge_sliceWeight_mul_norm_sq_ae (γ : ℝ) (N : ℕ) (hN
   rw [hsub, hslice hEt, ← hscale]
   exact hgap
 
-/-- Theorem `\label{thm1}` (equation `\label{ind1}`): for all `3 ≤ N`, `γ ∈ [0, 1]`, and
+/-- Theorem 2.3 (Eq. (2.9)): for all `3 ≤ N`, `γ ∈ [0, 1]`, and
 `f : EnergySpace N 1` (in particular for unit-norm zero-mean functions),
 `((N / (N - 1)) * Δ_{γ,N-1,1}) * G_{γ,N}(f, f) ≤ E_{γ,N}(f, f)`. -/
 theorem dirichletForm_ge_reducedForm {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
@@ -927,7 +927,7 @@ theorem dirichletForm_ge_reducedForm {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
     (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k _ ↦ hk_bound k) hinv_nonneg)
     hfac_nonneg
 
-/-- Expanded form of Theorem `\label{thm1}` (equation `\label{rec2B}`):
+/-- Expanded form of Theorem 2.3 (Eq. (2.6)):
 `((N / (N - 1)) * Δ_{γ,N-1,1}) * ((1 / N) * ∑ k, ∫ w^{(γ)}_N(η_k) * (f^2 - (P_k f)^2))`
 is bounded above by `E_{γ,N}(f, f)`. -/
 theorem dirichletForm_ge_avg_integral_sub_sq {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
@@ -952,7 +952,7 @@ theorem dirichletForm_ge_avg_integral_sub_sq {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
     (integrable_sliceWeight_mul_sq hN2 hγ.1 k (coordProjOp N k f))]
   exact integral_congr_ae (Filter.Eventually.of_forall fun _ ↦ by ring)
 
-/-- Inductive spectral gap inequality (equation `\label{red1}`):
+/-- Inductive spectral gap inequality (Eq. (2.11)):
 for all `3 ≤ N` and `γ ∈ [0, 1]`,
 `Δ_{γ,N-1,1} * (N / (N - 1)) * Γ_{γ,N} ≤ Δ_{γ,N,1}`. -/
 theorem spectralGap_inductive_step {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)

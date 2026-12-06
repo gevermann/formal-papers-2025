@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Orzel, "Computing the Elementary
-   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009,
-   https://arxiv.org/abs/2509.05009. Original paper copyright (c) 2026 the author(s), licensed
+   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v1,
+   https://arxiv.org/abs/2509.05009v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,8 @@ import TauCeti.Topology.KrullDimension.ClosedCover
 # Hessian-Rank Border Lower Bounds for Sums of Elementary Symmetric Polynomials
 
 Formalization of the exact unmodified Claim 3.8 (`clm:pos_char_border_sum_sym`) of Ian Orzel,
-*"Computing the Elementary Symmetric Polynomials in Positive Characteristics"* (`arXiv:2509.05009`),
+*"Computing the Elementary Symmetric Polynomials in Positive Characteristics"*
+(`arXiv:2509.05009v1`),
 via a formal Hessian-rank and Krull-dimension border lower bound for odd primes `p ≥ 3` combined
 with the characteristic-2 partition-metapolynomial lower bound from `Metapolynomial.lean`.
 -/

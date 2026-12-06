@@ -24,11 +24,11 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Bayesian and Frequentist Optimality of Model Averaging (`arXiv:2507.23495v1`, Section 5)
 
-Formalizes the well-specified hierarchical causal model, its
-canonical construction from a two-component structural mixture, the Bayesian optimality of model
-averaging, the frequentist optimality of model averaging over
-decision rules, failure modes under posterior misspecification and hard-threshold loss functions,
-and a non-vacuous joint witness satisfying Assumptions 1 and 2 simultaneously.
+Formalizes the well-specified hierarchical causal model, its canonical construction from a
+two-component structural mixture, the Bayesian optimality of model averaging, the frequentist
+optimality of model averaging over decision rules, failure modes under posterior misspecification
+and hard-threshold loss functions, and a non-vacuous joint witness on a two-point data space
+satisfying Assumptions 1 and 2 simultaneously.
 
 ## Main declarations
 
@@ -44,30 +44,38 @@ and a non-vacuous joint witness satisfying Assumptions 1 and 2 simultaneously.
   Frequentist risk and optimality of model averaging.
 - `quadraticMarginalLoss`, `misspecified_posterior_suboptimal`: Suboptimality of model averaging
   under misspecified posterior structure probabilities.
-- `extremeThresholdLoss`, `extremeThresholdLoss_actionAveraging_fails`: Failure of action
-  averaging under hard-threshold losses.
+- `extremeThresholdLoss`, `extremeThresholdLoss_actionAveraging_fails`,
+  `extremeThresholdLoss_modelAveraging_optimal`: Failure of convex action averaging vs. optimality
+  of Bayes loss-minimizing model averaging under hard-threshold losses.
 - `nonvacuous_hierarchical_model_witness`: Explicit non-degenerate joint witness for
-  Assumptions 1 and 2.
+  Assumptions 1 and 2 on a two-point data space.
 
 ## Source correspondence
 
 - `BivariateCausalDecisions.tex` (`arXiv:2507.23495v1`):
-  - Assumption 2 (`\label{ass:hierarchical}`, lines 319–328): `HierarchicalCausalModel`,
+  - Assumption 2 (`BivariateCausalDecisions.tex:319-328`): `HierarchicalCausalModel`,
     `twoComponentMeasure`, `HierarchicalCausalModel.ofTwoComponentMixture`.
-  - Theorem 1 (`\label{thm:bayes_optimal}`, lines 330–355): `bayes_optimal_posterior_loss`,
+  - Theorem 1 (`BivariateCausalDecisions.tex:330-355`): `bayes_optimal_posterior_loss`,
     `bayes_optimal_isMinOn`, `bayes_optimal_le_modelSelection`.
-  - Theorem 2 (`\label{thm:freq_optimal}`, lines 358–386): `frequentistRisk`,
+  - Theorem 2 (`BivariateCausalDecisions.tex:358-386`): `frequentistRisk`,
     `frequentistRisk_eq_expected_posterior_of_finiteRange`,
     `frequentistRisk_eq_expected_posterior_of_measurable`,
     `frequentist_optimal_modelAveraging_of_finiteRange`, `frequentist_optimal_modelAveraging`.
-  - Proposition 4 (`\label{prop:misspecification}`, lines 395–398):
+  - Proposition 4 (`BivariateCausalDecisions.tex:395-398`):
     `misspecified_posterior_suboptimal`.
-  - Example 3 (`\label{ex:extreme_loss}`, lines 402–413): `extremeThresholdLoss`,
-    `extremeThresholdLoss_actionAveraging_fails`.
+  - Example 3 (`BivariateCausalDecisions.tex:402-413`): `extremeThresholdLoss`,
+    `extremeThresholdLoss_actionAveraging_fails`, `extremeThresholdLoss_modelAveraging_optimal`.
 
 ## Formalization Notes
 
-None for the definitions and results in this module.
+- Theorem 2 (`BivariateCausalDecisions.tex:358-386`): General measurable rules
+  (`frequentist_optimal_modelAveraging`) include standard `[MetricSpace 𝒜]`, `[BorelSpace 𝒜]`,
+  continuity, and integrable uniform dominating envelope hypotheses (`boundLoss`, `boundPost`),
+  while finite-range rules (`frequentist_optimal_modelAveraging_of_finiteRange`) require none.
+- Example 3 (`BivariateCausalDecisions.tex:402-413`): The failure at $a = 0$ applies to convex
+  action averaging (`extremeThresholdLoss_actionAveraging_fails`), whereas Bayes loss-minimizing
+  model averaging avoids the $a = 0$ trap and achieves loss $0$
+  (`extremeThresholdLoss_modelAveraging_optimal`).
 -/
 
 public section
@@ -143,6 +151,12 @@ structure HierarchicalCausalModel (Ω : Type*) (𝒟 : Type*)
       ∫ ω in data ⁻¹' E, modelAveragedLoss (fun x ↦ condLoss₁ x (data ω))
         (fun x ↦ condLoss₂ x (data ω)) (postProb₁ (data ω)) a ∂(prob : Measure Ω)
 
+attribute [nolint defsWithUnderscore] HierarchicalCausalModel.prob
+  HierarchicalCausalModel.trueGraph HierarchicalCausalModel.priorProb₁
+  HierarchicalCausalModel.data HierarchicalCausalModel.loss
+  HierarchicalCausalModel.postProb₁ HierarchicalCausalModel.condLoss₁
+  HierarchicalCausalModel.condLoss₂
+
 /-- Full-space law of total expectation for any fixed action $a \in \mathcal{A}$ under a
 well-specified hierarchical model. -/
 theorem HierarchicalCausalModel.integral_loss_eq_integral_postLoss
@@ -159,6 +173,7 @@ variable {Ω₀ 𝒟 𝒜 : Type*} [MeasurableSpace Ω₀] [MeasurableSpace 𝒟
 
 /-- Two-component mixture measure $\pi (\delta_{\mathcal{G}_1} \otimes P_1) + (1 - \pi)
 (\delta_{\mathcal{G}_2} \otimes P_2)$ on `BivariateGraph × Ω₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoComponentMeasure
     (P₁ P₂ : ProbabilityMeasure Ω₀) (π : ℝ) : Measure (BivariateGraph × Ω₀) :=
   ENNReal.ofReal π • ((P₁ : Measure Ω₀).map (Prod.mk BivariateGraph.g1)) +
@@ -313,11 +328,63 @@ private theorem twoComponentMeasure_setIntegral
     setIntegral_smul_map_of_le hπ.1 hf hS hle1,
     setIntegral_smul_map_of_le (sub_nonneg.mpr hπ.2) hf hS hle2]
 
+private theorem twoComponent_postLoss_measurable
+    (data : Ω₀ → 𝒟) (hdata : Measurable data)
+    (postProb₁ : 𝒟 → ℝ) (hpost : Measurable postProb₁)
+    (condLoss₁ condLoss₂ : 𝒜 → 𝒟 → ℝ) (hcond₁ : ∀ a, Measurable (condLoss₁ a))
+    (hcond₂ : ∀ a, Measurable (condLoss₂ a)) (a : 𝒜) :
+    Measurable (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
+      (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) := by
+  have hfn : (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
+      (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) =
+      fun ω₀ ↦ postProb₁ (data ω₀) * condLoss₁ a (data ω₀) +
+        (1 - postProb₁ (data ω₀)) * condLoss₂ a (data ω₀) := by
+    ext ω₀; simp
+  rw [hfn]
+  exact ((hpost.comp hdata).mul ((hcond₁ a).comp hdata)).add
+    ((measurable_const.sub (hpost.comp hdata)).mul ((hcond₂ a).comp hdata))
+
+private theorem twoComponent_postLoss_integrable_on
+    (P : ProbabilityMeasure Ω₀) (data : Ω₀ → 𝒟) (hdata : Measurable data)
+    (postProb₁ : 𝒟 → ℝ) (hpost : Measurable postProb₁)
+    (hpost_Icc : ∀ d, postProb₁ d ∈ Icc (0 : ℝ) 1)
+    (condLoss₁ condLoss₂ : 𝒜 → 𝒟 → ℝ)
+    (hcond₁ : ∀ a, Measurable (condLoss₁ a)) (hcond₂ : ∀ a, Measurable (condLoss₂ a))
+    (hcond₁_int : ∀ a, Integrable (fun ω₀ ↦ condLoss₁ a (data ω₀)) (P : Measure Ω₀))
+    (hcond₂_int : ∀ a, Integrable (fun ω₀ ↦ condLoss₂ a (data ω₀)) (P : Measure Ω₀)) (a : 𝒜) :
+    Integrable (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
+      (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) (P : Measure Ω₀) := by
+  have hbd : ∀ ω₀, ‖modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
+      (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a‖ ≤
+      ‖condLoss₁ a (data ω₀)‖ + ‖condLoss₂ a (data ω₀)‖ := by
+    intro ω₀
+    have hp0 : 0 ≤ postProb₁ (data ω₀) := (hpost_Icc (data ω₀)).1
+    have hp1 : 0 ≤ 1 - postProb₁ (data ω₀) := sub_nonneg.mpr (hpost_Icc (data ω₀)).2
+    rw [modelAveragedLoss_apply, Real.norm_eq_abs]
+    calc |postProb₁ (data ω₀) * condLoss₁ a (data ω₀) +
+            (1 - postProb₁ (data ω₀)) * condLoss₂ a (data ω₀)|
+        ≤ |postProb₁ (data ω₀) * condLoss₁ a (data ω₀)| +
+            |(1 - postProb₁ (data ω₀)) * condLoss₂ a (data ω₀)| := abs_add_le _ _
+      _ = postProb₁ (data ω₀) * ‖condLoss₁ a (data ω₀)‖ +
+            (1 - postProb₁ (data ω₀)) * ‖condLoss₂ a (data ω₀)‖ := by
+          rw [abs_mul, abs_mul, abs_of_nonneg hp0, abs_of_nonneg hp1,
+            Real.norm_eq_abs, Real.norm_eq_abs]
+      _ ≤ 1 * ‖condLoss₁ a (data ω₀)‖ + 1 * ‖condLoss₂ a (data ω₀)‖ := by
+          gcongr
+          · exact (hpost_Icc (data ω₀)).2
+          · linarith
+      _ = ‖condLoss₁ a (data ω₀)‖ + ‖condLoss₂ a (data ω₀)‖ := by ring
+  have hmeas := twoComponent_postLoss_measurable data hdata postProb₁ hpost condLoss₁ condLoss₂
+    hcond₁ hcond₂ a
+  exact ((hcond₁_int a).norm.add (hcond₂_int a).norm).mono' hmeas.aestronglyMeasurable
+    (Filter.Eventually.of_forall hbd)
+
 /-- Canonical constructor of a well-specified `HierarchicalCausalModel` from two component
 distributions $P_1, P_2$ on $\Omega_0$ (representing $P(\boldsymbol{\theta}, \mathbf{D} \mid
 \mathcal{G}_1)$ and $P(\boldsymbol{\theta}, \mathbf{D} \mid \mathcal{G}_2)$), prior
 $\pi \in [0, 1]$, Bayes-updated posterior structure probability $p_1(\mathbf{D})$, and
 componentwise conditional expected losses $R_1, R_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def HierarchicalCausalModel.ofTwoComponentMixture
     (P₁ P₂ : ProbabilityMeasure Ω₀) {π : ℝ} (hπ : π ∈ Icc (0 : ℝ) 1)
     (data : Ω₀ → 𝒟) (hdata : Measurable data)
@@ -369,50 +436,14 @@ noncomputable def HierarchicalCausalModel.ofTwoComponentMixture
     condLoss₂ := condLoss₂
     measurable_condLoss₁ := hcond₁
     measurable_condLoss₂ := hcond₂
-    integrable_postLoss := fun a ↦ by
-      have hbd : ∀ ω₀, ‖modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
-          (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a‖ ≤
-          ‖condLoss₁ a (data ω₀)‖ + ‖condLoss₂ a (data ω₀)‖ := by
-        intro ω₀
-        have hp0 : 0 ≤ postProb₁ (data ω₀) := (hpost_Icc (data ω₀)).1
-        have hp1 : 0 ≤ 1 - postProb₁ (data ω₀) := sub_nonneg.mpr (hpost_Icc (data ω₀)).2
-        rw [modelAveragedLoss_apply, Real.norm_eq_abs]
-        calc |postProb₁ (data ω₀) * condLoss₁ a (data ω₀) +
-                (1 - postProb₁ (data ω₀)) * condLoss₂ a (data ω₀)|
-            ≤ |postProb₁ (data ω₀) * condLoss₁ a (data ω₀)| +
-                |(1 - postProb₁ (data ω₀)) * condLoss₂ a (data ω₀)| := abs_add_le _ _
-          _ = postProb₁ (data ω₀) * ‖condLoss₁ a (data ω₀)‖ +
-                (1 - postProb₁ (data ω₀)) * ‖condLoss₂ a (data ω₀)‖ := by
-              rw [abs_mul, abs_mul, abs_of_nonneg hp0, abs_of_nonneg hp1,
-                Real.norm_eq_abs, Real.norm_eq_abs]
-          _ ≤ 1 * ‖condLoss₁ a (data ω₀)‖ + 1 * ‖condLoss₂ a (data ω₀)‖ := by
-              gcongr
-              · exact (hpost_Icc (data ω₀)).2
-              · linarith
-          _ = ‖condLoss₁ a (data ω₀)‖ + ‖condLoss₂ a (data ω₀)‖ := by ring
-      have hmeas : Measurable (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
-          (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) := by
-        have hfn : (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
-            (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) =
-            fun ω₀ ↦ postProb₁ (data ω₀) * condLoss₁ a (data ω₀) +
-              (1 - postProb₁ (data ω₀)) * condLoss₂ a (data ω₀) := by
-          ext ω₀; simp
-        rw [hfn]
-        exact ((hpost.comp hdata).mul ((hcond₁ a).comp hdata)).add
-          ((measurable_const.sub (hpost.comp hdata)).mul ((hcond₂ a).comp hdata))
-      have hintP1 : Integrable (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
-          (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) (P₁ : Measure Ω₀) :=
-        ((hcond₁_int₁ a).norm.add (hcond₂_int₁ a).norm).mono' hmeas.aestronglyMeasurable
-          (Filter.Eventually.of_forall hbd)
-      have hintP2 : Integrable (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
-          (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) (P₂ : Measure Ω₀) :=
-        ((hcond₁_int₂ a).norm.add (hcond₂_int₂ a).norm).mono' hmeas.aestronglyMeasurable
-          (Filter.Eventually.of_forall hbd)
-      have hmeas_prod : Measurable (fun ω : BivariateGraph × Ω₀ ↦
-          modelAveragedLoss (fun x ↦ condLoss₁ x (data ω.2))
-            (fun x ↦ condLoss₂ x (data ω.2)) (postProb₁ (data ω.2)) a) :=
-        hmeas.comp measurable_snd
-      exact twoComponentMeasure_integrable P₁ P₂ π hmeas_prod.aestronglyMeasurable hintP1 hintP2
+    integrable_postLoss := fun a ↦
+      twoComponentMeasure_integrable P₁ P₂ π
+        ((twoComponent_postLoss_measurable data hdata postProb₁ hpost condLoss₁ condLoss₂
+          hcond₁ hcond₂ a).comp measurable_snd).aestronglyMeasurable
+        (twoComponent_postLoss_integrable_on P₁ data hdata postProb₁ hpost hpost_Icc
+          condLoss₁ condLoss₂ hcond₁ hcond₂ hcond₁_int₁ hcond₂_int₁ a)
+        (twoComponent_postLoss_integrable_on P₂ data hdata postProb₁ hpost hpost_Icc
+          condLoss₁ condLoss₂ hcond₁ hcond₂ hcond₁_int₂ hcond₂_int₂ a)
     disintegration := fun a {E} hE ↦ by
       change ∫ ω in (fun ω : BivariateGraph × Ω₀ ↦ data ω.2) ⁻¹' E, loss a ω.1 ω.2
             ∂twoComponentMeasure P₁ P₂ π =
@@ -420,48 +451,15 @@ noncomputable def HierarchicalCausalModel.ofTwoComponentMixture
             modelAveragedLoss (fun x ↦ condLoss₁ x (data ω.2))
               (fun x ↦ condLoss₂ x (data ω.2)) (postProb₁ (data ω.2)) a
               ∂twoComponentMeasure P₁ P₂ π
-      have hbd : ∀ ω₀, ‖modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
-          (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a‖ ≤
-          ‖condLoss₁ a (data ω₀)‖ + ‖condLoss₂ a (data ω₀)‖ := by
-        intro ω₀
-        have hp0 : 0 ≤ postProb₁ (data ω₀) := (hpost_Icc (data ω₀)).1
-        have hp1 : 0 ≤ 1 - postProb₁ (data ω₀) := sub_nonneg.mpr (hpost_Icc (data ω₀)).2
-        rw [modelAveragedLoss_apply, Real.norm_eq_abs]
-        calc |postProb₁ (data ω₀) * condLoss₁ a (data ω₀) +
-                (1 - postProb₁ (data ω₀)) * condLoss₂ a (data ω₀)|
-            ≤ |postProb₁ (data ω₀) * condLoss₁ a (data ω₀)| +
-                |(1 - postProb₁ (data ω₀)) * condLoss₂ a (data ω₀)| := abs_add_le _ _
-          _ = postProb₁ (data ω₀) * ‖condLoss₁ a (data ω₀)‖ +
-                (1 - postProb₁ (data ω₀)) * ‖condLoss₂ a (data ω₀)‖ := by
-              rw [abs_mul, abs_mul, abs_of_nonneg hp0, abs_of_nonneg hp1,
-                Real.norm_eq_abs, Real.norm_eq_abs]
-          _ ≤ 1 * ‖condLoss₁ a (data ω₀)‖ + 1 * ‖condLoss₂ a (data ω₀)‖ := by
-              gcongr
-              · exact (hpost_Icc (data ω₀)).2
-              · linarith
-          _ = ‖condLoss₁ a (data ω₀)‖ + ‖condLoss₂ a (data ω₀)‖ := by ring
-      have hmeas : Measurable (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
-          (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) := by
-        have hfn : (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
-            (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) =
-            fun ω₀ ↦ postProb₁ (data ω₀) * condLoss₁ a (data ω₀) +
-              (1 - postProb₁ (data ω₀)) * condLoss₂ a (data ω₀) := by
-          ext ω₀; simp
-        rw [hfn]
-        exact ((hpost.comp hdata).mul ((hcond₁ a).comp hdata)).add
-          ((measurable_const.sub (hpost.comp hdata)).mul ((hcond₂ a).comp hdata))
-      have hintP1 : Integrable (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
-          (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) (P₁ : Measure Ω₀) :=
-        ((hcond₁_int₁ a).norm.add (hcond₂_int₁ a).norm).mono' hmeas.aestronglyMeasurable
-          (Filter.Eventually.of_forall hbd)
-      have hintP2 : Integrable (fun ω₀ ↦ modelAveragedLoss (fun x ↦ condLoss₁ x (data ω₀))
-          (fun x ↦ condLoss₂ x (data ω₀)) (postProb₁ (data ω₀)) a) (P₂ : Measure Ω₀) :=
-        ((hcond₁_int₂ a).norm.add (hcond₂_int₂ a).norm).mono' hmeas.aestronglyMeasurable
-          (Filter.Eventually.of_forall hbd)
       have hmeas_prod : Measurable (fun ω : BivariateGraph × Ω₀ ↦
           modelAveragedLoss (fun x ↦ condLoss₁ x (data ω.2))
             (fun x ↦ condLoss₂ x (data ω.2)) (postProb₁ (data ω.2)) a) :=
-        hmeas.comp measurable_snd
+        (twoComponent_postLoss_measurable data hdata postProb₁ hpost condLoss₁ condLoss₂
+          hcond₁ hcond₂ a).comp measurable_snd
+      have hintP1 := twoComponent_postLoss_integrable_on P₁ data hdata postProb₁ hpost hpost_Icc
+        condLoss₁ condLoss₂ hcond₁ hcond₂ hcond₁_int₁ hcond₂_int₁ a
+      have hintP2 := twoComponent_postLoss_integrable_on P₂ data hdata postProb₁ hpost hpost_Icc
+        condLoss₁ condLoss₂ hcond₁ hcond₂ hcond₁_int₂ hcond₂_int₂ a
       have hS : MeasurableSet ((fun ω : BivariateGraph × Ω₀ ↦ data ω.2) ⁻¹' E) :=
         (hdata.comp measurable_snd) hE
       rw [twoComponentMeasure_setIntegral P₁ P₂ hπ (hloss_meas a) hS (hloss₁ a) (hloss₂ a),
@@ -536,8 +534,10 @@ theorem bayes_optimal_posterior_loss
       (M.postProb₁ d) a_MA ≤
     modelAveragedLoss (fun x ↦ M.condLoss₁ x d) (fun x ↦ M.condLoss₂ x d)
       (M.postProb₁ d) a := by
-  rw [isModelAveragingAction_iff] at hMA
-  simpa only [modelAveragedLoss_apply] using hMA.2 a ha
+  have hMA' : IsModelAveragingAction A (fun x ↦ M.condLoss₁ x d)
+      (fun x ↦ M.condLoss₂ x d) (M.postProb₁ d) a_MA := hMA
+  rw [isModelAveragingAction_iff] at hMA'
+  simpa only [modelAveragedLoss_apply] using hMA'.2 a ha
 
 /-- Any model-averaging action $a_{MA}$ is a global minimizer of the posterior expected loss
 over $\mathcal{A}$. -/
@@ -585,6 +585,7 @@ variable {Ω 𝒟 𝒜 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒟]
 \boldsymbol{\theta}^{\mathrm{true}}, \mathbf{D}}[L(\delta(\mathbf{D}),
 \mathcal{G}^{\mathrm{true}}, \boldsymbol{\theta}^{\mathrm{true}})]$ of a decision rule
 $\delta : \mathcal{D} \to \mathcal{A}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def frequentistRisk
     (M : HierarchicalCausalModel Ω 𝒟 𝒜) (δ : 𝒟 → 𝒜) : ℝ :=
   ∫ ω, M.loss (δ (M.data ω)) ω ∂(M.prob : Measure Ω)
@@ -593,12 +594,94 @@ noncomputable def frequentistRisk
 theorem frequentistRisk_def (M : HierarchicalCausalModel Ω 𝒟 𝒜) :
     frequentistRisk M = fun δ ↦ ∫ ω, M.loss (δ (M.data ω)) ω ∂(M.prob : Measure Ω) := by
   ext δ
+  cases M
   simp [frequentistRisk]
 
 @[simp]
 theorem frequentistRisk_apply (M : HierarchicalCausalModel Ω 𝒟 𝒜) (δ : 𝒟 → 𝒜) :
     frequentistRisk M δ = ∫ ω, M.loss (δ (M.data ω)) ω ∂(M.prob : Measure Ω) := by
+  cases M
   simp [frequentistRisk]
+
+private theorem integrable_finiteRange_comp
+    [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜]
+    (M : HierarchicalCausalModel Ω 𝒟 𝒜) (F : 𝒜 → Ω → ℝ)
+    (hF : ∀ a, Integrable (F a) (M.prob : Measure Ω))
+    {δ : 𝒟 → 𝒜} (hδ : Measurable δ) (S : Finset 𝒜) (hS : ∀ d, δ d ∈ S) :
+    Integrable (fun ω ↦ F (δ (M.data ω)) ω) (M.prob : Measure Ω) := by
+  let E : 𝒜 → Set Ω := fun a ↦ M.data ⁻¹' (δ ⁻¹' {a})
+  have hE_meas : ∀ a, MeasurableSet (E a) := fun a ↦
+    M.measurable_data (hδ (measurableSet_singleton a))
+  have hE_univ : (⋃ a ∈ S, E a) = Set.univ := by
+    ext ω
+    simp only [mem_iUnion, exists_prop, mem_univ, iff_true, E, mem_preimage, mem_singleton_iff]
+    exact ⟨δ (M.data ω), hS (M.data ω), rfl⟩
+  rw [← integrableOn_univ, ← hE_univ, integrableOn_finset_iUnion]
+  intro a _
+  refine (hF a).integrableOn.congr_fun (fun ω hω ↦ ?_) (hE_meas a)
+  simp only [E, mem_preimage, mem_singleton_iff] at hω
+  rw [hω]
+
+private theorem integrable_finiteRange_loss
+    [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜]
+    (M : HierarchicalCausalModel Ω 𝒟 𝒜) {δ : 𝒟 → 𝒜} (hδ : Measurable δ)
+    (S : Finset 𝒜) (hS : ∀ d, δ d ∈ S) :
+    Integrable (fun ω ↦ M.loss (δ (M.data ω)) ω) (M.prob : Measure Ω) :=
+  integrable_finiteRange_comp M M.loss M.integrable_loss hδ S hS
+
+private theorem integrable_finiteRange_postLoss
+    [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜]
+    (M : HierarchicalCausalModel Ω 𝒟 𝒜) {δ : 𝒟 → 𝒜} (hδ : Measurable δ)
+    (S : Finset 𝒜) (hS : ∀ d, δ d ∈ S) :
+    Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)))
+      (M.prob : Measure Ω) :=
+  integrable_finiteRange_comp M
+    (fun a ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) a)
+    M.integrable_postLoss hδ S hS
+
+private theorem integral_eq_sum_fiber
+    [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜]
+    (M : HierarchicalCausalModel Ω 𝒟 𝒜) {δ : 𝒟 → 𝒜} (hδ : Measurable δ)
+    (S : Finset 𝒜) (hS : ∀ d, δ d ∈ S)
+    (f : Ω → ℝ) (hf : Integrable f (M.prob : Measure Ω)) :
+    ∫ ω, f ω ∂(M.prob : Measure Ω) =
+      ∑ a ∈ S, ∫ ω in M.data ⁻¹' (δ ⁻¹' {a}), f ω ∂(M.prob : Measure Ω) := by
+  classical
+  let μ : Measure Ω := (M.prob : Measure Ω)
+  let E : 𝒜 → Set Ω := fun a ↦ M.data ⁻¹' (δ ⁻¹' {a})
+  have hE_meas : ∀ a, MeasurableSet (E a) := fun a ↦
+    M.measurable_data (hδ (measurableSet_singleton a))
+  have hE_uniq : ∀ ω, ∀ a ∈ S, ω ∈ E a ↔ a = δ (M.data ω) := fun ω a _ ↦ by
+    simp only [E, mem_preimage, mem_singleton_iff, eq_comm]
+  have hsum : ∀ ω, (∑ a ∈ S, (E a).indicator f ω) = f ω := fun ω ↦ by
+    rw [Finset.sum_eq_single (δ (M.data ω))]
+    · rw [indicator_of_mem ((hE_uniq ω _ (hS (M.data ω))).mpr rfl)]
+    · intro b hbS hbne
+      exact indicator_of_notMem (fun hmem ↦ hbne ((hE_uniq ω b hbS).mp hmem)) _
+    · intro hnot
+      exact absurd (hS (M.data ω)) hnot
+  have hint_sum : ∀ (T : Finset 𝒜) {g : 𝒜 → Ω → ℝ}, (∀ a ∈ T, Integrable (g a) μ) →
+      Integrable (fun ω ↦ ∑ a ∈ T, g a ω) μ ∧
+        ∫ ω, ∑ a ∈ T, g a ω ∂μ = ∑ a ∈ T, ∫ ω, g a ω ∂μ := by
+    intro T g hg
+    induction T using Finset.induction_on with
+    | empty => simp
+    | insert a s ha ih =>
+      have hs := ih (fun b hb ↦ hg b (Finset.mem_insert_of_mem hb))
+      have ha_int := hg a (Finset.mem_insert_self a s)
+      have hfn : (fun ω ↦ ∑ b ∈ insert a s, g b ω) = fun ω ↦ g a ω + ∑ b ∈ s, g b ω := by
+        ext ω; exact Finset.sum_insert ha
+      refine ⟨?_, ?_⟩
+      · rw [hfn]; exact ha_int.add hs.1
+      · simp only [Finset.sum_insert ha]; rw [integral_add ha_int hs.1, hs.2]
+  have hfn : f = fun ω ↦ ∑ a ∈ S, (E a).indicator f ω := by
+    ext ω; exact (hsum ω).symm
+  rw [hfn, (hint_sum S (fun a _ ↦ hf.indicator (hE_meas a))).2]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  rw [integral_indicator (hE_meas a)]
+  exact setIntegral_congr_fun (hE_meas a) fun ω _ ↦ (hsum ω).symm
 
 /-- Law of total expectation for any finite-range measurable decision rule
 $\delta : \mathcal{D} \to S \subseteq \mathcal{A}$ (e.g. binary treatment rules
@@ -607,93 +690,20 @@ loss derived unconditionally from `M.disintegration` on fibers $\delta^{-1}(\{a\
 theorem frequentistRisk_eq_expected_posterior_of_finiteRange
     [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜]
     (M : HierarchicalCausalModel Ω 𝒟 𝒜) {δ : 𝒟 → 𝒜} (hδ : Measurable δ)
-    (S : Finset 𝒜) (hS : ∀ d, δ d ∈ S)
-    (hint_loss : Integrable (fun ω ↦ M.loss (δ (M.data ω)) ω) (M.prob : Measure Ω))
-    (hint_post : Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
-      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)))
-      (M.prob : Measure Ω)) :
+    (S : Finset 𝒜) (hS : ∀ d, δ d ∈ S) :
     frequentistRisk M δ =
       ∫ ω, modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
         (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω))
         ∂(M.prob : Measure Ω) := by
-  classical
   let μ : Measure Ω := (M.prob : Measure Ω)
   let E : 𝒜 → Set Ω := fun a ↦ M.data ⁻¹' (δ ⁻¹' {a})
   have hE_meas : ∀ a, MeasurableSet (E a) := fun a ↦
     M.measurable_data (hδ (measurableSet_singleton a))
-  have hE_uniq : ∀ ω, ∀ a ∈ S, ω ∈ E a ↔ a = δ (M.data ω) := by
-    intro ω a _
-    simp only [E, mem_preimage, mem_singleton_iff, eq_comm]
-  have hsum_lhs : ∀ ω, (∑ a ∈ S, (E a).indicator (fun ω' ↦ M.loss (δ (M.data ω')) ω') ω) =
-      M.loss (δ (M.data ω)) ω := by
-    intro ω
-    rw [Finset.sum_eq_single (δ (M.data ω))]
-    · rw [indicator_of_mem ((hE_uniq ω _ (hS (M.data ω))).mpr rfl)]
-    · intro b hbS hbne
-      exact indicator_of_notMem (fun hmem ↦ hbne ((hE_uniq ω b hbS).mp hmem)) _
-    · intro hnot
-      exact absurd (hS (M.data ω)) hnot
-  have hsum_rhs : ∀ ω, (∑ a ∈ S, (E a).indicator (fun ω' ↦
-      modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω'))
-        (fun x ↦ M.condLoss₂ x (M.data ω')) (M.postProb₁ (M.data ω')) (δ (M.data ω'))) ω) =
-      modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
-        (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)) := by
-    intro ω
-    rw [Finset.sum_eq_single (δ (M.data ω))]
-    · rw [indicator_of_mem ((hE_uniq ω _ (hS (M.data ω))).mpr rfl)]
-    · intro b hbS hbne
-      exact indicator_of_notMem (fun hmem ↦ hbne ((hE_uniq ω b hbS).mp hmem)) _
-    · intro hnot
-      exact absurd (hS (M.data ω)) hnot
-  have hint_int_sum : ∀ (T : Finset 𝒜) {g : 𝒜 → Ω → ℝ}, (∀ a ∈ T, Integrable (g a) μ) →
-      Integrable (fun ω ↦ ∑ a ∈ T, g a ω) μ := by
-    intro T g hg
-    induction T using Finset.induction_on with
-    | empty => simp
-    | insert a s ha ih =>
-      have hfn : (fun ω ↦ ∑ b ∈ insert a s, g b ω) = fun ω ↦ g a ω + ∑ b ∈ s, g b ω := by
-        ext ω; exact Finset.sum_insert ha
-      rw [hfn]
-      exact (hg a (Finset.mem_insert_self a s)).add
-        (ih (fun b hb ↦ hg b (Finset.mem_insert_of_mem hb)))
-  have hint_sum : ∀ (T : Finset 𝒜) {g : 𝒜 → Ω → ℝ}, (∀ a ∈ T, Integrable (g a) μ) →
-      ∫ ω, ∑ a ∈ T, g a ω ∂μ = ∑ a ∈ T, ∫ ω, g a ω ∂μ := by
-    intro T g hg
-    induction T using Finset.induction_on with
-    | empty => simp
-    | insert a s ha ih =>
-      simp only [Finset.sum_insert ha]
-      rw [integral_add (hg a (Finset.mem_insert_self a s))
-        (hint_int_sum s (fun b hb ↦ hg b (Finset.mem_insert_of_mem hb))),
-        ih (fun b hb ↦ hg b (Finset.mem_insert_of_mem hb))]
-  have hlhs_eq : frequentistRisk M δ =
-      ∑ a ∈ S, ∫ ω in E a, M.loss (δ (M.data ω)) ω ∂μ := by
-    rw [frequentistRisk_apply]
-    have hfn : (fun ω ↦ M.loss (δ (M.data ω)) ω) =
-        fun ω ↦ ∑ a ∈ S, (E a).indicator (fun ω' ↦ M.loss (δ (M.data ω')) ω') ω := by
-      ext ω; exact (hsum_lhs ω).symm
-    rw [hfn, hint_sum S (fun a _ ↦ hint_loss.indicator (hE_meas a))]
-    refine Finset.sum_congr rfl fun a _ ↦ ?_
-    rw [integral_indicator (hE_meas a)]
-    exact setIntegral_congr_fun (hE_meas a) fun ω _ ↦ (hsum_lhs ω).symm
-  have hrhs_eq : ∫ ω, modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
-      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)) ∂μ =
-      ∑ a ∈ S, ∫ ω in E a, modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
-        (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)) ∂μ := by
-    have hfn : (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
-        (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω))) =
-        fun ω ↦ ∑ a ∈ S, (E a).indicator (fun ω' ↦
-          modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω'))
-            (fun x ↦ M.condLoss₂ x (M.data ω')) (M.postProb₁ (M.data ω')) (δ (M.data ω'))) ω := by
-      ext ω; exact (hsum_rhs ω).symm
-    rw [hfn, hint_sum S (fun a _ ↦ hint_post.indicator (hE_meas a))]
-    refine Finset.sum_congr rfl fun a _ ↦ ?_
-    rw [integral_indicator (hE_meas a)]
-    exact setIntegral_congr_fun (hE_meas a) fun ω _ ↦ (hsum_rhs ω).symm
-  rw [hlhs_eq, hrhs_eq]
+  have hlhs_eq := integral_eq_sum_fiber M hδ S hS _ (integrable_finiteRange_loss M hδ S hS)
+  have hrhs_eq := integral_eq_sum_fiber M hδ S hS _ (integrable_finiteRange_postLoss M hδ S hS)
+  rw [frequentistRisk_apply, hlhs_eq, hrhs_eq]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
-  have hcongr_lhs : ∫ ω in E a, M.loss (δ (M.data ω)) ω ∂μ =
-      ∫ ω in E a, M.loss a ω ∂μ := by
+  have hcongr_lhs : ∫ ω in E a, M.loss (δ (M.data ω)) ω ∂μ = ∫ ω in E a, M.loss a ω ∂μ := by
     refine setIntegral_congr_fun (hE_meas a) fun ω hω ↦ ?_
     simp only [E, mem_preimage, mem_singleton_iff] at hω
     rw [hω]
@@ -709,40 +719,72 @@ theorem frequentistRisk_eq_expected_posterior_of_finiteRange
 private theorem integrable_simpleFunc_loss
     [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜]
     (M : HierarchicalCausalModel Ω 𝒟 𝒜) (s : SimpleFunc 𝒟 𝒜) :
-    Integrable (fun ω ↦ M.loss (s (M.data ω)) ω) (M.prob : Measure Ω) := by
-  let μ : Measure Ω := (M.prob : Measure Ω)
-  let E : 𝒜 → Set Ω := fun a ↦ M.data ⁻¹' (s ⁻¹' {a})
-  have hE_meas : ∀ a, MeasurableSet (E a) := fun a ↦
-    M.measurable_data (s.measurable (measurableSet_singleton a))
-  have hE_univ : (⋃ a ∈ s.range, E a) = Set.univ := by
-    ext ω
-    simp only [mem_iUnion, exists_prop, mem_univ, iff_true, E, mem_preimage, mem_singleton_iff]
-    exact ⟨s (M.data ω), s.mem_range_self (M.data ω), rfl⟩
-  rw [← integrableOn_univ, ← hE_univ, integrableOn_finset_iUnion]
-  intro a _
-  refine (M.integrable_loss a).integrableOn.congr_fun (fun ω hω ↦ ?_) (hE_meas a)
-  simp only [E, mem_preimage, mem_singleton_iff] at hω
-  rw [hω]
+    Integrable (fun ω ↦ M.loss (s (M.data ω)) ω) (M.prob : Measure Ω) :=
+  integrable_finiteRange_loss M s.measurable s.range (fun d ↦ s.mem_range_self d)
 
 private theorem integrable_simpleFunc_postLoss
     [MeasurableSpace 𝒜] [MeasurableSingletonClass 𝒜]
     (M : HierarchicalCausalModel Ω 𝒟 𝒜) (s : SimpleFunc 𝒟 𝒜) :
     Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
       (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (s (M.data ω)))
+      (M.prob : Measure Ω) :=
+  integrable_finiteRange_postLoss M s.measurable s.range (fun d ↦ s.mem_range_self d)
+
+private theorem integrable_postLoss_of_measurable
+    [MetricSpace 𝒜] [MeasurableSpace 𝒜] [BorelSpace 𝒜]
+    (M : HierarchicalCausalModel Ω 𝒟 𝒜) {A : Set 𝒜} (hA_ne : A.Nonempty) (hA : IsCompact A)
+    {δ : 𝒟 → 𝒜} (hδ_meas : Measurable δ) (hδ_mem : ∀ d, δ d ∈ A)
+    (hcond₁_cont : ∀ d, ContinuousOn (fun a ↦ M.condLoss₁ a d) A)
+    (hcond₂_cont : ∀ d, ContinuousOn (fun a ↦ M.condLoss₂ a d) A)
+    {boundPost : Ω → ℝ}
+    (hboundPost_int : Integrable boundPost (M.prob : Measure Ω))
+    (hboundPost : ∀ a ∈ A, ∀ ω,
+      ‖modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+        (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) a‖ ≤ boundPost ω) :
+    Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)))
       (M.prob : Measure Ω) := by
-  let μ : Measure Ω := (M.prob : Measure Ω)
-  let E : 𝒜 → Set Ω := fun a ↦ M.data ⁻¹' (s ⁻¹' {a})
-  have hE_meas : ∀ a, MeasurableSet (E a) := fun a ↦
-    M.measurable_data (s.measurable (measurableSet_singleton a))
-  have hE_univ : (⋃ a ∈ s.range, E a) = Set.univ := by
-    ext ω
-    simp only [mem_iUnion, exists_prop, mem_univ, iff_true, E, mem_preimage, mem_singleton_iff]
-    exact ⟨s (M.data ω), s.mem_range_self (M.data ω), rfl⟩
-  rw [← integrableOn_univ, ← hE_univ, integrableOn_finset_iUnion]
-  intro a _
-  refine (M.integrable_postLoss a).integrableOn.congr_fun (fun ω hω ↦ ?_) (hE_meas a)
-  simp only [E, mem_preimage, mem_singleton_iff] at hω
-  rw [hω]
+  have : TopologicalSpace.SeparableSpace A := hA.isSeparable.separableSpace
+  obtain ⟨a₀, ha₀⟩ := hA_ne
+  let s : ℕ → SimpleFunc 𝒟 𝒜 := fun n ↦ SimpleFunc.approxOn δ hδ_meas A a₀ ha₀ n
+  have hs_mem : ∀ n d, s n d ∈ A := fun n d ↦ SimpleFunc.approxOn_mem hδ_meas ha₀ n d
+  have hs_tendsto : ∀ d, Filter.Tendsto (fun n ↦ s n d) Filter.atTop (nhds (δ d)) := fun d ↦
+    SimpleFunc.tendsto_approxOn hδ_meas ha₀ (subset_closure (hδ_mem d))
+  have hmeas_seq : ∀ n, AEStronglyMeasurable (fun ω ↦ modelAveragedLoss
+      (fun x ↦ M.condLoss₁ x (M.data ω)) (fun x ↦ M.condLoss₂ x (M.data ω))
+      (M.postProb₁ (M.data ω)) (s n (M.data ω))) (M.prob : Measure Ω) :=
+    fun n ↦ (integrable_simpleFunc_postLoss M (s n)).aestronglyMeasurable
+  have hlim_seq : ∀ ω, Filter.Tendsto (fun n ↦ modelAveragedLoss
+      (fun x ↦ M.condLoss₁ x (M.data ω)) (fun x ↦ M.condLoss₂ x (M.data ω))
+      (M.postProb₁ (M.data ω)) (s n (M.data ω))) Filter.atTop
+      (nhds (modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+        (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)))) := by
+    intro ω
+    have hcont_post : ContinuousOn (fun a ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+        (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) a) A := by
+      have hfn : (fun a ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+          (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) a) =
+          fun a ↦ M.postProb₁ (M.data ω) * M.condLoss₁ a (M.data ω) +
+            (1 - M.postProb₁ (M.data ω)) * M.condLoss₂ a (M.data ω) := by
+        ext a; simp
+      rw [hfn]
+      exact (continuousOn_const.mul (hcond₁_cont (M.data ω))).add
+        (continuousOn_const.mul (hcond₂_cont (M.data ω)))
+    have hcont_at : ContinuousWithinAt (fun a ↦ modelAveragedLoss
+        (fun x ↦ M.condLoss₁ x (M.data ω)) (fun x ↦ M.condLoss₂ x (M.data ω))
+        (M.postProb₁ (M.data ω)) a) A (δ (M.data ω)) :=
+      hcont_post (δ (M.data ω)) (hδ_mem (M.data ω))
+    have ht_within : Filter.Tendsto (fun n ↦ s n (M.data ω)) Filter.atTop
+        (nhdsWithin (δ (M.data ω)) A) :=
+      tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ (hs_tendsto (M.data ω))
+        (Filter.Eventually.of_forall fun n ↦ hs_mem n (M.data ω))
+    exact hcont_at.tendsto.comp ht_within
+  have hmeas_lim : AEStronglyMeasurable (fun ω ↦ modelAveragedLoss
+      (fun x ↦ M.condLoss₁ x (M.data ω)) (fun x ↦ M.condLoss₂ x (M.data ω))
+      (M.postProb₁ (M.data ω)) (δ (M.data ω))) (M.prob : Measure Ω) :=
+    aestronglyMeasurable_of_tendsto_ae Filter.atTop hmeas_seq (Filter.Eventually.of_forall hlim_seq)
+  exact hboundPost_int.mono' hmeas_lim
+    (Filter.Eventually.of_forall fun ω ↦ hboundPost _ (hδ_mem (M.data ω)) ω)
 
 /-- Law of total expectation for any measurable decision rule $\delta : \mathcal{D} \to A$ into
 a nonempty compact metric action set $A \subseteq \mathcal{A}$, proved via simple-function
@@ -778,8 +820,6 @@ theorem frequentistRisk_eq_expected_posterior_of_measurable
         ∂(M.prob : Measure Ω) := fun n ↦
     frequentistRisk_eq_expected_posterior_of_finiteRange M (s n).measurable (s n).range
       (fun d ↦ (s n).mem_range_self d)
-      (integrable_simpleFunc_loss M (s n))
-      (integrable_simpleFunc_postLoss M (s n))
   have hlim_loss : Filter.Tendsto
       (fun n ↦ ∫ ω, M.loss (s n (M.data ω)) ω ∂(M.prob : Measure Ω))
       Filter.atTop (nhds (∫ ω, M.loss (δ (M.data ω)) ω ∂(M.prob : Measure Ω))) := by
@@ -847,20 +887,18 @@ theorem frequentist_optimal_modelAveraging_of_finiteRange
     (S_MA S : Finset 𝒜) (hS_MA : ∀ d, δ_MA d ∈ S_MA) (hS : ∀ d, δ d ∈ S)
     (hMA : ∀ d, IsModelAveragingAction A (fun x ↦ M.condLoss₁ x d)
       (fun x ↦ M.condLoss₂ x d) (M.postProb₁ d) (δ_MA d))
-    (hδ : ∀ d, δ d ∈ A)
-    (hint_loss_MA : Integrable (fun ω ↦ M.loss (δ_MA (M.data ω)) ω) (M.prob : Measure Ω))
-    (hint_loss_δ : Integrable (fun ω ↦ M.loss (δ (M.data ω)) ω) (M.prob : Measure Ω))
-    (hint_post_MA : Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
-      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ_MA (M.data ω)))
-      (M.prob : Measure Ω))
-    (hint_post_δ : Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
-      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)))
-      (M.prob : Measure Ω)) :
+    (hδ : ∀ d, δ d ∈ A) :
     frequentistRisk M δ_MA ≤ frequentistRisk M δ := by
-  rw [frequentistRisk_eq_expected_posterior_of_finiteRange M hδ_MA_meas S_MA hS_MA
-      hint_loss_MA hint_post_MA,
-    frequentistRisk_eq_expected_posterior_of_finiteRange M hδ_meas S hS
-      hint_loss_δ hint_post_δ]
+  have hint_post_MA : Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ_MA (M.data ω)))
+      (M.prob : Measure Ω) :=
+    integrable_finiteRange_postLoss M hδ_MA_meas S_MA hS_MA
+  have hint_post_δ : Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)))
+      (M.prob : Measure Ω) :=
+    integrable_finiteRange_postLoss M hδ_meas S hS
+  rw [frequentistRisk_eq_expected_posterior_of_finiteRange M hδ_MA_meas S_MA hS_MA,
+    frequentistRisk_eq_expected_posterior_of_finiteRange M hδ_meas S hS]
   exact integral_mono hint_post_MA hint_post_δ fun ω ↦
     bayes_optimal_posterior_loss M (hMA (M.data ω)) (hδ (M.data ω))
 
@@ -885,16 +923,20 @@ theorem frequentist_optimal_modelAveraging
     (hboundLoss : ∀ a ∈ A, ∀ ω, ‖M.loss a ω‖ ≤ boundLoss ω)
     (hboundPost : ∀ a ∈ A, ∀ ω,
       ‖modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
-        (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) a‖ ≤ boundPost ω)
-    (hint_post_MA : Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
-      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ_MA (M.data ω)))
-      (M.prob : Measure Ω))
-    (hint_post_δ : Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
-      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)))
-      (M.prob : Measure Ω)) :
+        (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) a‖ ≤ boundPost ω) :
     frequentistRisk M δ_MA ≤ frequentistRisk M δ := by
   have hMA_mem : ∀ d, δ_MA d ∈ A := fun d ↦
     (isModelAveragingAction_iff.mp (hMA d)).1
+  have hint_post_MA : Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ_MA (M.data ω)))
+      (M.prob : Measure Ω) :=
+    integrable_postLoss_of_measurable M hA_ne hA hδ_MA_meas hMA_mem hcond₁_cont hcond₂_cont
+      hboundPost_int hboundPost
+  have hint_post_δ : Integrable (fun ω ↦ modelAveragedLoss (fun x ↦ M.condLoss₁ x (M.data ω))
+      (fun x ↦ M.condLoss₂ x (M.data ω)) (M.postProb₁ (M.data ω)) (δ (M.data ω)))
+      (M.prob : Measure Ω) :=
+    integrable_postLoss_of_measurable M hA_ne hA hδ_meas hδ hcond₁_cont hcond₂_cont
+      hboundPost_int hboundPost
   rw [frequentistRisk_eq_expected_posterior_of_measurable M hA_ne hA hδ_MA_meas hMA_mem
       hloss_cont hcond₁_cont hcond₂_cont hboundLoss_int hboundPost_int hboundLoss hboundPost,
     frequentistRisk_eq_expected_posterior_of_measurable M hA_ne hA hδ_meas hδ
@@ -910,6 +952,7 @@ section Misspecification
 
 /-- Quadratic marginal-effect intervention loss
 $L(a; E_i, \lambda) = \frac{1}{2}(E_i - a)^2 + \lambda a^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadraticMarginalLoss (E lam a : ℝ) : ℝ :=
   (1 / 2) * (E - a) ^ 2 + lam * a ^ 2
 
@@ -998,6 +1041,7 @@ section ExtremeLoss
 /-- Hard-threshold loss function:
 $L(a, \mathcal{G}_i, \boldsymbol{\theta}_i) = 0$ if $|\mathrm{ATE}_i \cdot a| > \tau$, and $M$
 otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def extremeThresholdLoss (ate τ M a : ℝ) : ℝ :=
   if τ < |ate * a| then 0 else M
 
@@ -1062,96 +1106,133 @@ theorem extremeThresholdLoss_actionAveraging_fails
   refine ⟨h1_opt, h2_opt, hloss_avg, hMS, hloss_MS, ?_⟩
   linarith
 
+/-- Clarification for Example 3 (`BivariateCausalDecisions.tex:402-413`): unlike convex action
+averaging (`extremeThresholdLoss_actionAveraging_fails`), Bayes loss-minimizing model averaging
+(`IsModelAveragingAction`, Eq. (15)) cannot select $a = 0$ (which incurs loss $M > 0$), and every
+model-averaging action achieves expected loss $0$ (e.g. at $a = 1$), matching model selection. -/
+theorem extremeThresholdLoss_modelAveraging_optimal
+    {τ M : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) (hM : 0 < M) :
+    let R₁ := extremeThresholdLoss 1 τ M
+    let R₂ := extremeThresholdLoss (-1) τ M
+    let p₁ : ℝ := 2⁻¹
+    ¬ IsModelAveragingAction Set.univ R₁ R₂ p₁ 0 ∧
+      IsModelAveragingAction Set.univ R₁ R₂ p₁ 1 ∧
+      ∀ a_MA, IsModelAveragingAction Set.univ R₁ R₂ p₁ a_MA →
+        modelAveragedLoss R₁ R₂ p₁ a_MA = 0 := by
+  dsimp only
+  have h1 : modelAveragedLoss (extremeThresholdLoss 1 τ M)
+      (extremeThresholdLoss (-1) τ M) 2⁻¹ 1 = 0 := by
+    have habs1 : |(1 : ℝ) * 1| = 1 := by norm_num
+    have habs2 : |(-1 : ℝ) * 1| = 1 := by norm_num
+    simp only [modelAveragedLoss_apply, extremeThresholdLoss_apply, habs1, habs2]
+    split_ifs
+    linarith
+  have h0 : modelAveragedLoss (extremeThresholdLoss 1 τ M)
+      (extremeThresholdLoss (-1) τ M) 2⁻¹ 0 = M := by
+    simp only [modelAveragedLoss_apply, extremeThresholdLoss_apply, mul_zero, abs_zero]
+    split_ifs
+    · linarith
+    · ring
+  have hMA1 : IsModelAveragingAction Set.univ (extremeThresholdLoss 1 τ M)
+      (extremeThresholdLoss (-1) τ M) 2⁻¹ 1 := by
+    rw [isModelAveragingAction_iff]
+    refine ⟨mem_univ _, fun x _ ↦ ?_⟩
+    have hx_nonneg : 0 ≤ modelAveragedLoss (extremeThresholdLoss 1 τ M)
+        (extremeThresholdLoss (-1) τ M) 2⁻¹ x := by
+      simp only [modelAveragedLoss_apply, extremeThresholdLoss_apply]
+      split_ifs <;> linarith
+    simp only [modelAveragedLoss_apply] at h1 hx_nonneg
+    linarith
+  refine ⟨?_, hMA1, ?_⟩
+  · intro hMA0
+    rw [isModelAveragingAction_iff] at hMA0
+    have hle := hMA0.2 1 (mem_univ _)
+    simp only [modelAveragedLoss_apply] at h0 h1
+    linarith
+  · intro a_MA hMA
+    rw [isModelAveragingAction_iff] at hMA
+    have hle := hMA.2 1 (mem_univ _)
+    have hnonneg : 0 ≤ modelAveragedLoss (extremeThresholdLoss 1 τ M)
+        (extremeThresholdLoss (-1) τ M) 2⁻¹ a_MA := by
+      simp only [modelAveragedLoss_apply, extremeThresholdLoss_apply]
+      split_ifs <;> linarith
+    simp only [modelAveragedLoss_apply] at h1 hnonneg ⊢
+    linarith
+
 end ExtremeLoss
 
 /-! ### Intended-Domain Non-Vacuity Witness (Assumptions 1 & 2) -/
 
 section NonVacuity
 
-private noncomputable def witnessMeasure : Measure BivariateGraph :=
-  ENNReal.ofReal (3 / 5) • Measure.dirac .g1 + ENNReal.ofReal (2 / 5) • Measure.dirac .g2
+private noncomputable def witnessBoolMeasure (p : ℝ) : Measure Bool :=
+  ENNReal.ofReal p • Measure.dirac true + ENNReal.ofReal (1 - p) • Measure.dirac false
 
-private theorem witnessMeasure_isProbability : IsProbabilityMeasure witnessMeasure where
+private theorem witnessBoolMeasure_isProbability {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    IsProbabilityMeasure (witnessBoolMeasure p) where
   measure_univ := by
-    simp only [witnessMeasure, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
+    simp only [witnessBoolMeasure, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
       smul_eq_mul, measure_univ, mul_one]
-    rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+    rw [← ENNReal.ofReal_add hp0 (sub_nonneg.mpr hp1)]
     norm_num
 
+private theorem witnessBoolMeasure_setIntegral {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (E : Set Bool) (f : Bool → ℝ) :
+    ∫ b in E, f b ∂witnessBoolMeasure p =
+      p * E.indicator f true + (1 - p) * E.indicator f false := by
+  have h1 : Integrable f ((ENNReal.ofReal p • Measure.dirac true).restrict E) :=
+    ((Integrable.of_finite : Integrable f (Measure.dirac true)).smul_measure
+      ENNReal.ofReal_lt_top.ne).restrict
+  have h2 : Integrable f ((ENNReal.ofReal (1 - p) • Measure.dirac false).restrict E) :=
+    ((Integrable.of_finite : Integrable f (Measure.dirac false)).smul_measure
+      ENNReal.ofReal_lt_top.ne).restrict
+  have hd : ∀ (b : Bool) (w : ℝ), 0 ≤ w →
+      ∫ x in E, f x ∂(ENNReal.ofReal w • Measure.dirac b) = w * E.indicator f b := by
+    intro b w hw
+    rw [Measure.restrict_smul, integral_smul_measure, ENNReal.toReal_ofReal hw, smul_eq_mul,
+      ← integral_indicator (MeasurableSpace.measurableSet_top), integral_dirac]
+  rw [witnessBoolMeasure, Measure.restrict_add, integral_add_measure h1 h2,
+    hd true p hp0, hd false (1 - p) (sub_nonneg.mpr hp1)]
+
+private noncomputable def witnessBoolProb (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    ProbabilityMeasure Bool :=
+  ⟨witnessBoolMeasure p, witnessBoolMeasure_isProbability hp0 hp1⟩
+
 private noncomputable def witnessHierarchicalModel :
-    HierarchicalCausalModel BivariateGraph Unit ℝ :=
-  let probW : ProbabilityMeasure BivariateGraph :=
-    ⟨witnessMeasure, witnessMeasure_isProbability⟩
-  { prob := probW
-    trueGraph := id
-    measurable_trueGraph := measurable_id
-    priorProb₁ := 3 / 5
-    priorProb₁_nonneg := by norm_num
-    priorProb₁_le_one := by norm_num
-    prob_trueGraph_g1 := by
-      change witnessMeasure.real {g : BivariateGraph | g = .g1} = 3 / 5
-      simp [Measure.real, witnessMeasure, ENNReal.toReal_ofReal (show (0 : ℝ) ≤ 3 / 5 by norm_num)]
-    prob_trueGraph_g2 := by
-      change witnessMeasure.real {g : BivariateGraph | g = .g2} = 1 - 3 / 5
-      simp [Measure.real, witnessMeasure, ENNReal.toReal_ofReal (show (0 : ℝ) ≤ 2 / 5 by norm_num)]
-      norm_num
-    data := fun _ ↦ ()
-    measurable_data := measurable_const
-    loss := fun a g ↦ match g with
+    HierarchicalCausalModel (BivariateGraph × Bool) Bool ℝ :=
+  HierarchicalCausalModel.ofTwoComponentMixture
+    (witnessBoolProb (3 / 4) (by norm_num) (by norm_num))
+    (witnessBoolProb (1 / 4) (by norm_num) (by norm_num))
+    (π := 1 / 2) (by norm_num)
+    id measurable_id
+    (fun a g _ ↦ match g with
       | .g1 => quadraticMarginalLoss 2 (1 / 2) a
-      | .g2 => quadraticMarginalLoss 0 (1 / 2) a
-    integrable_loss := fun _ ↦ Integrable.of_finite
-    postProb₁ := fun _ ↦ 3 / 5
-    measurable_postProb₁ := measurable_const
-    postProb₁_mem_Icc := fun _ ↦ by norm_num
-    condLoss₁ := fun a _ ↦ quadraticMarginalLoss 2 (1 / 2) a
-    condLoss₂ := fun a _ ↦ quadraticMarginalLoss 0 (1 / 2) a
-    measurable_condLoss₁ := fun _ ↦ measurable_const
-    measurable_condLoss₂ := fun _ ↦ measurable_const
-    integrable_postLoss := fun _ ↦ Integrable.of_finite
-    disintegration := fun a {E} _ ↦ by
-      change ∫ g in (fun _ : BivariateGraph ↦ ()) ⁻¹' E,
-            (match g with
-              | .g1 => quadraticMarginalLoss 2 (1 / 2) a
-              | .g2 => quadraticMarginalLoss 0 (1 / 2) a) ∂witnessMeasure =
-          ∫ g in (fun _ : BivariateGraph ↦ ()) ⁻¹' E,
-            modelAveragedLoss (fun x ↦ quadraticMarginalLoss 2 (1 / 2) x)
-              (fun x ↦ quadraticMarginalLoss 0 (1 / 2) x) (3 / 5) a ∂witnessMeasure
-      by_cases hE : () ∈ E
-      · have hpre : ((fun _ : BivariateGraph ↦ ()) ⁻¹' E) = Set.univ := by
-          ext g; simp [hE]
-        rw [hpre, setIntegral_univ, setIntegral_univ]
-        have h1 : Integrable (fun g : BivariateGraph ↦ match g with
-            | .g1 => quadraticMarginalLoss 2 (1 / 2) a
-            | .g2 => quadraticMarginalLoss 0 (1 / 2) a)
-            (ENNReal.ofReal (3 / 5) • Measure.dirac .g1) :=
-          (integrable_dirac (by norm_num)).smul_measure ENNReal.ofReal_lt_top.ne
-        have h2 : Integrable (fun g : BivariateGraph ↦ match g with
-            | .g1 => quadraticMarginalLoss 2 (1 / 2) a
-            | .g2 => quadraticMarginalLoss 0 (1 / 2) a)
-            (ENNReal.ofReal (2 / 5) • Measure.dirac .g2) :=
-          (integrable_dirac (by norm_num)).smul_measure ENNReal.ofReal_lt_top.ne
-        have h3 : Integrable (fun _ : BivariateGraph ↦
-            modelAveragedLoss (fun x ↦ quadraticMarginalLoss 2 (1 / 2) x)
-              (fun x ↦ quadraticMarginalLoss 0 (1 / 2) x) (3 / 5) a)
-            (ENNReal.ofReal (3 / 5) • Measure.dirac .g1) :=
-          (integrable_dirac (by norm_num)).smul_measure ENNReal.ofReal_lt_top.ne
-        have h4 : Integrable (fun _ : BivariateGraph ↦
-            modelAveragedLoss (fun x ↦ quadraticMarginalLoss 2 (1 / 2) x)
-              (fun x ↦ quadraticMarginalLoss 0 (1 / 2) x) (3 / 5) a)
-            (ENNReal.ofReal (2 / 5) • Measure.dirac .g2) :=
-          (integrable_dirac (by norm_num)).smul_measure ENNReal.ofReal_lt_top.ne
-        simp only [witnessMeasure]
-        rw [integral_add_measure h1 h2, integral_add_measure h3 h4,
-          integral_smul_measure, integral_smul_measure,
-          integral_smul_measure, integral_smul_measure,
-          integral_dirac, integral_dirac, integral_dirac, integral_dirac,
-          ENNReal.toReal_ofReal (by norm_num), ENNReal.toReal_ofReal (by norm_num)]
-        simp only [modelAveragedLoss_apply, smul_eq_mul]
-        ring
-      · have hpre : ((fun _ : BivariateGraph ↦ ()) ⁻¹' E) = ∅ := by
-          ext g; simp [hE]
-        rw [hpre, setIntegral_empty, setIntegral_empty] }
+      | .g2 => quadraticMarginalLoss 0 (1 / 2) a)
+    (fun _ ↦ Measurable.aestronglyMeasurable (by fun_prop))
+    (fun _ ↦ Integrable.of_finite)
+    (fun _ ↦ Integrable.of_finite)
+    (fun d ↦ if d then 3 / 4 else 1 / 4)
+    measurable_from_top
+    (fun d ↦ by cases d <;> norm_num)
+    (fun a _ ↦ quadraticMarginalLoss 2 (1 / 2) a)
+    (fun a _ ↦ quadraticMarginalLoss 0 (1 / 2) a)
+    (fun _ ↦ measurable_const)
+    (fun _ ↦ measurable_const)
+    (fun _ ↦ Integrable.of_finite)
+    (fun _ ↦ Integrable.of_finite)
+    (fun _ ↦ Integrable.of_finite)
+    (fun _ ↦ Integrable.of_finite)
+    (fun _ _ _ ↦ rfl)
+    (fun _ _ _ ↦ rfl)
+    (fun g {E} _ _ _ _ ↦ by
+      change (1 / 2 : ℝ) * ∫ b in E, (1 - (if b then (3 / 4 : ℝ) else 1 / 4)) * g b
+          ∂witnessBoolMeasure (3 / 4) =
+        (1 - 1 / 2 : ℝ) * ∫ b in E, (if b then (3 / 4 : ℝ) else 1 / 4) * g b
+          ∂witnessBoolMeasure (1 / 4)
+      rw [witnessBoolMeasure_setIntegral (by norm_num) (by norm_num) E,
+        witnessBoolMeasure_setIntegral (by norm_num) (by norm_num) E]
+      by_cases ht : true ∈ E <;> by_cases hf : false ∈ E <;>
+        simp [Set.indicator, ht, hf] <;> ring)
 
 private noncomputable def witnessDecisionProblem : RegularDecisionProblem ℝ where
   actions := Icc (-2 : ℝ) 2
@@ -1171,21 +1252,30 @@ private noncomputable def witnessDecisionProblem : RegularDecisionProblem ℝ wh
     exact hcont.continuousOn
 
 /-- Intended-domain non-vacuity witness showing that Assumptions 1 and 2 (`RegularDecisionProblem`
-and `HierarchicalCausalModel`) are jointly satisfiable on a non-degenerate model with
-$p_1(\mathbf{D}) = 3/5 \in (0, 1)$, distinct structure-optimal actions $a^*_1 = 1 \neq 0 = a^*_2$
-in $[-2, 2]$, and interior model-averaging action $a_{MA} = 3/5$. -/
+and `HierarchicalCausalModel`) are jointly satisfiable on a non-degenerate two-point data space
+`Bool` with prior $\pi = 1/2$, distinct data-dependent posteriors
+$p_1(\mathrm{true}) = 3/4 \neq 1/4 = p_1(\mathrm{false})$ in $(0, 1)$, distinct
+structure-optimal actions $a^*_1 = 1 \neq 0 = a^*_2$ in $[-2, 2]$, and distinct interior
+model-averaging actions $3/4 \neq 1/4$. -/
 theorem nonvacuous_hierarchical_model_witness :
-    ∃ (M : HierarchicalCausalModel BivariateGraph Unit ℝ)
-      (P : RegularDecisionProblem ℝ) (a₁ a₂ a_MA : ℝ),
-      M.postProb₁ () ∈ Ioo (0 : ℝ) 1 ∧
+    ∃ (M : HierarchicalCausalModel (BivariateGraph × Bool) Bool ℝ)
+      (P : RegularDecisionProblem ℝ) (a₁ a₂ a_MA_true a_MA_false : ℝ),
+      (∀ d, M.postProb₁ d ∈ Ioo (0 : ℝ) 1) ∧
+      M.postProb₁ true ≠ M.postProb₁ false ∧
       IsOptimalActionOn P.actions P.expectedLoss₁ a₁ ∧
       IsOptimalActionOn P.actions P.expectedLoss₂ a₂ ∧
       a₁ ≠ a₂ ∧
-      IsModelAveragingAction P.actions (fun x ↦ M.condLoss₁ x ())
-        (fun x ↦ M.condLoss₂ x ()) (M.postProb₁ ()) a_MA := by
-  refine ⟨witnessHierarchicalModel, witnessDecisionProblem, 1, 0, 3 / 5, ?_, ?_, ?_,
-    by norm_num, ?_⟩
-  · dsimp only [witnessHierarchicalModel]
+      IsModelAveragingAction P.actions (fun x ↦ M.condLoss₁ x true)
+        (fun x ↦ M.condLoss₂ x true) (M.postProb₁ true) a_MA_true ∧
+      IsModelAveragingAction P.actions (fun x ↦ M.condLoss₁ x false)
+        (fun x ↦ M.condLoss₂ x false) (M.postProb₁ false) a_MA_false ∧
+      a_MA_true ≠ a_MA_false := by
+  refine ⟨witnessHierarchicalModel, witnessDecisionProblem, 1, 0, 3 / 4, 1 / 4,
+    ?_, ?_, ?_, ?_, by norm_num, ?_, ?_, by norm_num⟩
+  · intro d
+    dsimp only [witnessHierarchicalModel, HierarchicalCausalModel.ofTwoComponentMixture]
+    cases d <;> norm_num
+  · dsimp only [witnessHierarchicalModel, HierarchicalCausalModel.ofTwoComponentMixture]
     norm_num
   · dsimp only [witnessDecisionProblem]
     convert quadraticMarginalLoss_isOptimalActionOn (A := Icc (-2 : ℝ) 2) (E := 2) (lam := 1 / 2)
@@ -1195,9 +1285,19 @@ theorem nonvacuous_hierarchical_model_witness :
     convert quadraticMarginalLoss_isOptimalActionOn (A := Icc (-2 : ℝ) 2) (E := 0) (lam := 1 / 2)
       (by norm_num) (by norm_num) using 1
     norm_num
-  · dsimp only [witnessHierarchicalModel, witnessDecisionProblem]
+  · dsimp only [witnessHierarchicalModel, HierarchicalCausalModel.ofTwoComponentMixture,
+      witnessDecisionProblem]
+    change IsModelAveragingAction (Icc (-2 : ℝ) 2) (quadraticMarginalLoss 2 (1 / 2))
+      (quadraticMarginalLoss 0 (1 / 2)) (3 / 4) (3 / 4)
     convert quadraticMarginalLoss_modelAveraging (A := Icc (-2 : ℝ) 2) (E₁ := 2) (E₂ := 0)
-      (lam := 1 / 2) (p₁ := 3 / 5) (by norm_num) (by norm_num) using 1
+      (lam := 1 / 2) (p₁ := 3 / 4) (by norm_num) (by norm_num) using 1
+    norm_num
+  · dsimp only [witnessHierarchicalModel, HierarchicalCausalModel.ofTwoComponentMixture,
+      witnessDecisionProblem]
+    change IsModelAveragingAction (Icc (-2 : ℝ) 2) (quadraticMarginalLoss 2 (1 / 2))
+      (quadraticMarginalLoss 0 (1 / 2)) (1 / 4) (1 / 4)
+    convert quadraticMarginalLoss_modelAveraging (A := Icc (-2 : ℝ) 2) (E₁ := 2) (E₂ := 0)
+      (lam := 1 / 2) (p₁ := 1 / 4) (by norm_num) (by norm_num) using 1
     norm_num
 
 end NonVacuity

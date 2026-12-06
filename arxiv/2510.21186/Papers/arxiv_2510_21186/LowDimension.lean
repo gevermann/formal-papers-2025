@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoît Collins, Sho Matsumoto, "Weingarten
-   Calculus with Virtual Isometries", arXiv:2510.21186v1, https://arxiv.org/abs/2510.21186, DOI:
+   Calculus with Virtual Isometries", arXiv:2510.21186v4, https://arxiv.org/abs/2510.21186, DOI:
    https://doi.org/10.3842/SIGMA.2026.077. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -15,64 +15,70 @@ import TauCeti.RepresentationTheory.Symmetric.Specht.SignTranspose
 
 /-!
 # Section 3.3: Weingarten Functions in Low Dimensions and Sequential Expansion
-(`arXiv:2510.21186v1`)
+(`arXiv:2510.21186v4`)
 
 This module formalizes Section 3.3 of Benoît Collins and Sho Matsumoto, *"Weingarten Calculus with
-Virtual Isometries"* (`arXiv:2510.21186v1`, *SIGMA* 22 (2026), 077):
-- **Equation (3.5)** (`unitaryWeingarten_formula_generalized`,
+Virtual Isometries"* (`arXiv:2510.21186v4`, *SIGMA* 22 (2026), 077):
+- **Equation (3.4)** (`unitaryWeingarten_formula_generalized`,
   `generalized_weingarten_unique_of_le`, `generalized_weingarten_nonunique_of_gt`): generalized
   Weingarten class functions satisfying
   $G_{k,n} * w_{k,n} * G_{k,n} = G_{k,n}$, validity of the unitary Weingarten integral formula for
   any such $w_{k,n}$, uniqueness when $k \le n$, and non-uniqueness when $n < k$;
-- **Remark 3.8** (`weingartenFun_is_moorePenrose_inverse`, `moorePenrose_weingarten_unique`,
+- **Remark 3.9** (`weingartenFun_is_moorePenrose_inverse`, `moorePenrose_weingarten_unique`,
   `moorePenrose_weingarten_char_sum`): uniqueness under the additional reflexive condition
   $w_{k,n} * G_{k,n} * w_{k,n} = w_{k,n}$ among class functions, and the explicit character
   expansion restricted to partitions with $\ell(\lambda) \le n$;
-- **Sharpness counterexample** (`ascension_recursion_fails_at_two`):
+- **Equation (3.5) sharpness counterexample** (`ascension_recursion_fails_at_two`):
   failure of Theorem 3.3 at $k = n = 2$, showing $\mathrm{Wg}_{2,2}(e_2) = 1/3$ while
   $(\mathrm{as}_{2,2} * w_{2,1})(e_2) = 1/12$ for *every* generalized inverse $w_{2,1}$ satisfying
   $G_{2,1} * w_{2,1} * G_{2,1} = G_{2,1}$;
-- **Theorem 3.9** (`equalDegreeKernel_eq_sphere_moment`, `weingarten_dim_eq_degree`): the
-  equal-degree dimension recursion
+- **Theorem 3.10** and **Equation (3.6)** (`equalDegreeKernel_eq_sphere_moment`,
+  `weingarten_dim_eq_degree`): the equal-degree dimension recursion
   $\mathrm{Wg}_{n,n}(\pi) = \sum_{\tau \in \mathfrak{S}_{n-1}} a_n(\pi, \tau)
   \mathrm{Wg}_{n-1,n-1}(\tau)$ for $n \ge 1$, together with the worked $n = 2$ ($1/3$) and $n = 3$
   ($7/120$) evaluations (`weingarten_two_two_one_via_equalDegree`,
   `weingarten_three_three_one_via_equalDegree`);
-- **Proposition 3.10** (`weingarten_iterated_ascension`, `weingarten_iterated_equalDegree`,
-  `weingarten_sequential_expansion`): sequential expansion of
-  $\mathrm{Wg}_{k,n}(\pi)$ for $1 \le k \le n$ in terms of $\mathrm{as}_{k,*}$ and $a_*$, plus a
-  joint intended-domain witness (`nonvacuity_weingarten_virtual_isometry_summary`).
+- **Proposition 3.11** (`weingarten_iterated_ascension`, `weingarten_iterated_equalDegree`,
+  `weingarten_sequential_expansion`) and **Example 3.12** (`weingartenFun_three_four_eq_sum`,
+  `weingarten_three_four_example_3_12`): sequential expansion of $\mathrm{Wg}_{k,n}(\pi)$ for
+  $1 \le k \le n$ in terms of $\mathrm{as}_{k,*}$ and $a_*$, the $12$-term specialization at
+  $k = 3, n = 4$ with evaluations $\frac{7}{360}, -\frac{1}{180}, \frac{1}{360}$ agreeing with
+  Eq. (3.2), plus a joint intended-domain witness
+  (`nonvacuity_weingarten_virtual_isometry_summary`).
 
 ## Main declarations
 
 - `unitaryWeingarten_formula_generalized`, `generalized_weingarten_unique_of_le`,
-  `generalized_weingarten_nonunique_of_gt`: Equation (3.5).
+  `generalized_weingarten_nonunique_of_gt`: Equation (3.4).
 - `weingartenFun_is_moorePenrose_inverse`, `moorePenrose_weingarten_unique`,
-  `moorePenrose_weingarten_char_sum`: Remark 3.8.
-- `ascension_recursion_fails_at_two`: Equation (3.6) sharpness counterexample.
+  `moorePenrose_weingarten_char_sum`: Remark 3.9.
+- `ascension_recursion_fails_at_two`: Equation (3.5) sharpness counterexample.
 - `equalDegreeKernel_eq_sphere_moment`, `weingarten_dim_eq_degree`,
   `weingarten_two_two_one_via_equalDegree`, `weingarten_three_three_one_via_equalDegree`:
-  Theorem 3.9 and worked examples.
+  Theorem 3.10, Equation (3.6), and worked examples.
 - `ascensionChainPerm`, `equalDegreeChainPerm`, `weingarten_iterated_ascension`,
-  `weingarten_iterated_equalDegree`, `weingarten_sequential_expansion`: Proposition 3.10.
+  `weingarten_iterated_equalDegree`, `weingarten_sequential_expansion`: Proposition 3.11.
+- `weingartenFun_three_four_eq_sum`, `weingarten_three_four_example_3_12`: Example 3.12.
 - `nonvacuity_weingarten_virtual_isometry_summary`: concrete intended-domain joint witness at
   $k = 3, n = 4$.
 
 ## Source correspondence
 
-- `CollinsMatsumoto20251024.tex:1205-1214, 1227`:
+- `sigma26-077.tex:1227-1236, 1253`:
   `unitaryWeingarten_formula_generalized`, `generalized_weingarten_unique_of_le`,
   `generalized_weingarten_nonunique_of_gt`.
-- `CollinsMatsumoto20251024.tex:1215-1228` (Remark 3.8): `weingartenFun_is_moorePenrose_inverse`,
+- `sigma26-077.tex:1237-1255` (Remark 3.9): `weingartenFun_is_moorePenrose_inverse`,
   `moorePenrose_weingarten_unique`, `moorePenrose_weingarten_char_sum`.
-- `CollinsMatsumoto20251024.tex:1230-1242`:
+- `sigma26-077.tex:1257-1269`:
   `ascension_recursion_fails_at_two`.
-- `CollinsMatsumoto20251024.tex:1245-1326`:
+- `sigma26-077.tex:1274-1354`:
   `equalDegreeKernel_eq_sphere_moment`, `weingarten_dim_eq_degree`,
   `weingarten_two_two_one_via_equalDegree`, `weingarten_three_three_one_via_equalDegree`.
-- `CollinsMatsumoto20251024.tex:1328-1361`:
+- `sigma26-077.tex:1356-1386`:
   `ascensionChainPerm`, `equalDegreeChainPerm`, `weingarten_iterated_ascension`,
   `weingarten_iterated_equalDegree`, `weingarten_sequential_expansion`.
+- `sigma26-077.tex:1391-1404` (Example 3.12):
+  `weingartenFun_three_four_eq_sum`, `weingarten_three_four_example_3_12`.
 
 ## Formalization Notes
 
@@ -88,11 +94,11 @@ namespace Papers.arxiv_2510_21186
 open MeasureTheory Metric ProbabilityTheory Weingarten TauCeti TauCeti.Probability
 open scoped BigOperators InnerProductSpace Matrix
 
-/-! ### 1. Generalized Weingarten Functions, Equation (3.5), and Remark 3.8 -/
+/-! ### 1. Generalized Weingarten Functions, Equation (3.4), and Remark 3.9 -/
 
-/-- Unitary Weingarten calculus for arbitrary dimensions (`CollinsMatsumoto20251024.tex:1207-1211,
-1227`): for any $n, k \in \mathbb{N}$ and any class function $w : \mathfrak{S}_k \to \mathbb{C}$
-satisfying Eq. (3.5) (`G_{k,n} * w * G_{k,n} = G_{k,n}`), the balanced Haar moment formula holds
+/-- Unitary Weingarten calculus for arbitrary dimensions (`sigma26-077.tex:1229-1233, 1253`):
+for any $n, k \in \mathbb{N}$ and any class function $w : \mathfrak{S}_k \to \mathbb{C}$
+satisfying Eq. (3.4) (`G_{k,n} * w * G_{k,n} = G_{k,n}`), the balanced Haar moment formula holds
 with $w$. -/
 theorem unitaryWeingarten_formula_generalized {n k : ℕ} {w : Equiv.Perm (Fin k) → ℂ}
     (hconj : ∀ σ τ : Equiv.Perm (Fin k), w (τ * σ * τ⁻¹) = w σ)
@@ -108,8 +114,8 @@ theorem unitaryWeingarten_formula_generalized {n k : ℕ} {w : Equiv.Perm (Fin k
   integral_prod_mul_conj_unitaryGroup_haarProb_of_isClassFun hconj hpseudo i j i' j'
 
 /-- Uniqueness of generalized Weingarten functions when $k \le n$
-(`CollinsMatsumoto20251024.tex:1213`): any function $w : \mathfrak{S}_k \to \mathbb{C}$ satisfying
-Eq. (3.5) (`G_{k,n} * w * G_{k,n} = G_{k,n}`) equals `weingartenFun (n : ℂ)`. -/
+(`sigma26-077.tex:1235`): any function $w : \mathfrak{S}_k \to \mathbb{C}$ satisfying
+Eq. (3.4) (`G_{k,n} * w * G_{k,n} = G_{k,n}`) equals `weingartenFun (n : ℂ)`. -/
 theorem generalized_weingarten_unique_of_le {k n : ℕ} (hk : k ≤ n)
     {w : Equiv.Perm (Fin k) → ℂ}
     (hpseudo : permConv (permConv (gramFun (n : ℂ)) w) (gramFun (n : ℂ)) = gramFun (n : ℂ)) :
@@ -164,8 +170,8 @@ private lemma permConv_gramFun_sign_eq_zero_of_lt {k n : ℕ} (hgt : n < k) :
   · simp [hμ]
 
 /-- Non-uniqueness of generalized Weingarten class functions when $n < k$
-(`CollinsMatsumoto20251024.tex:1212`): there exist distinct class functions $w_1 \ne w_2$ on
-$\mathfrak{S}_k$ both satisfying Eq. (3.5) (`G_{k,n} * w * G_{k,n} = G_{k,n}`). -/
+(`sigma26-077.tex:1234`): there exist distinct class functions $w_1 \ne w_2$ on
+$\mathfrak{S}_k$ both satisfying Eq. (3.4) (`G_{k,n} * w * G_{k,n} = G_{k,n}`). -/
 theorem generalized_weingarten_nonunique_of_gt {k n : ℕ} (hgt : n < k) :
     ∃ w₁ w₂ : Equiv.Perm (Fin k) → ℂ,
       w₁ ≠ w₂ ∧
@@ -186,7 +192,7 @@ theorem generalized_weingarten_nonunique_of_gt {k n : ℕ} (hgt : n < k) :
   · rw [permConv_add_right, permConv_gramFun_sign_eq_zero_of_lt hgt, add_zero]
     exact permConv_gramFun_weingartenFun_gramFun (n : ℂ)
 
-/-- **Remark 3.8, existence** (`CollinsMatsumoto20251024.tex:1216-1221`): `weingartenFun (n : ℂ)`
+/-- **Remark 3.9, existence** (`sigma26-077.tex:1237-1255`): `weingartenFun (n : ℂ)`
 is a class function satisfying both Moore–Penrose convolution equations
 $G_{k,n} * W_{k,n} * G_{k,n} = G_{k,n}$ and $W_{k,n} * G_{k,n} * W_{k,n} = W_{k,n}$. -/
 theorem weingartenFun_is_moorePenrose_inverse (k n : ℕ) :
@@ -199,7 +205,7 @@ theorem weingartenFun_is_moorePenrose_inverse (k n : ℕ) :
   ⟨weingartenFun_conj (n : ℂ), permConv_gramFun_weingartenFun_gramFun (n : ℂ),
     permConv_weingartenFun_gramFun_weingartenFun (n : ℂ)⟩
 
-/-- **Remark 3.8, uniqueness** (`CollinsMatsumoto20251024.tex:1216-1220`): any class function
+/-- **Remark 3.9, uniqueness** (`sigma26-077.tex:1237-1245`): any class function
 $w : \mathfrak{S}_k \to \mathbb{C}$ satisfying both $G_{k,n} * w * G_{k,n} = G_{k,n}$ and
 $w * G_{k,n} * w = w$ coincides with $W_{k,n} = \mathrm{weingartenFun}\,(n : \mathbb{C})$. -/
 theorem moorePenrose_weingarten_unique {k n : ℕ} {w : Equiv.Perm (Fin k) → ℂ}
@@ -209,7 +215,7 @@ theorem moorePenrose_weingarten_unique {k n : ℕ} {w : Equiv.Perm (Fin k) → �
     w = weingartenFun (n : ℂ) :=
   eq_weingartenFun_of_pseudoInverse (n : ℂ) hconj hpseudo hrefl
 
-/-- **Remark 3.8, explicit character expansion** (`CollinsMatsumoto20251024.tex:1221-1226`): for
+/-- **Remark 3.9, explicit character expansion** (`sigma26-077.tex:1246-1252`): for
 all $k, n \in \mathbb{N}$, $W_{k,n}(\sigma) = \frac{1}{k!} \sum_{\lambda \vdash k,\,
 \ell(\lambda) \le n} \frac{f^\lambda}{(n \uparrow \lambda)} \chi^\lambda(\sigma)$, where
 $\ell(\lambda) = |\lambda.\mathrm{parts}|$ and $f^\lambda = \chi^\lambda(e_k)$. -/
@@ -241,8 +247,8 @@ private lemma sum_perm_fin_two {M : Type*} [AddCommMonoid M] (f : Equiv.Perm (Fi
   have hne : (1 : Equiv.Perm (Fin 2)) ≠ Equiv.swap 0 1 := by decide
   rw [← huniv, Finset.sum_insert (by simp [hne]), Finset.sum_singleton]
 
-/-- Sharpness of $k < n$ in Theorem 3.3 (`\label{eq:wrong_formula}`,
-`CollinsMatsumoto20251024.tex:1230-1242`): at $k = n = 2$, $\mathrm{Wg}_{2,2}(e_2) = 1/3$ and
+/-- Sharpness of $k < n$ in Theorem 3.3 (`Eq. (3.5)`, `sigma26-077.tex:1257-1269`): at
+$k = n = 2$, $\mathrm{Wg}_{2,2}(e_2) = 1/3$ and
 $\mathrm{as}_{2,2}(\pi) = 1/6$ for all $\pi \in \mathfrak{S}_2$, whereas for *every* generalized
 inverse $w_{2,1} : \mathfrak{S}_2 \to \mathbb{C}$ satisfying
 $G_{2,1} * w_{2,1} * G_{2,1} = G_{2,1}$, one has
@@ -305,7 +311,7 @@ theorem ascension_recursion_fails_at_two :
   rw [hwg22, hval]
   norm_num
 
-/-! ### 3. Theorem 3.9: Equal-Degree Dimension Recursion -/
+/-! ### 3. Theorem 3.10: Equal-Degree Dimension Recursion -/
 
 private def extendPermLast {d : ℕ} (τ : Equiv.Perm (Fin d)) : Equiv.Perm (Fin (d + 1)) where
   toFun := Fin.lastCases (Fin.last d) (fun i ↦ (τ i).castSucc)
@@ -361,7 +367,7 @@ private lemma integral_sum_finset {ι α : Type*} [MeasurableSpace α] {μ : Mea
     rw [integral_add (hf a (Finset.mem_insert_self a s)) (integrable_sum_finset s hs), ih hs]
 
 /-- Sphere-moment representation of the equal-degree kernel $a_n(\pi, \tau)$
-(`CollinsMatsumoto20251024.tex:1306-1325`): for $n \ge 1$, $\pi \in \mathfrak{S}_n$, and
+(`sigma26-077.tex:1333-1353`): for $n \ge 1$, $\pi \in \mathfrak{S}_n$, and
 $\tau \in \mathfrak{S}_{n-1}$, $a_n(\pi, \tau)$ equals the uniform sphere expectation
 $\mathbb{E}\big[\big(\prod_{i=1}^{n-1} (\delta_{i, \pi(\tau(i))} - x_i
 \overline{x_{\pi(\tau(i))}})\big) x_n \overline{x_{\pi(n)}}\big]$. -/
@@ -659,10 +665,9 @@ private lemma reflection_row_inner_castSucc' {d : ℕ}
     Matrix.reflectionMat_apply_last hx j] at hij
   exact eq_sub_of_add_eq hij
 
-/-- **Theorem 3.9** (`\label{thm:dim_equal_degree}`, `CollinsMatsumoto20251024.tex:1245-1258,
-1279-1326`): for $1 \le n$ and $\pi \in \mathfrak{S}_n$,
-$\mathrm{Wg}_{n,n}(\pi) = \sum_{\tau \in \mathfrak{S}_{n-1}} a_n(\pi, \tau)
-\mathrm{Wg}_{n-1,n-1}(\tau)$. -/
+/-- **Theorem 3.10** (`sigma26-077.tex:1274-1287, 1307-1354`): for $1 \le n$ and
+$\pi \in \mathfrak{S}_n$, $\mathrm{Wg}_{n,n}(\pi) = \sum_{\tau \in \mathfrak{S}_{n-1}}
+a_n(\pi, \tau) \mathrm{Wg}_{n-1,n-1}(\tau)$. -/
 theorem weingarten_dim_eq_degree {n : ℕ} (hn : 1 ≤ n) (π : Equiv.Perm (Fin n)) :
     weingartenFun (n : ℂ) π =
       ∑ τ : Equiv.Perm (Fin (n - 1)),
@@ -892,8 +897,8 @@ theorem weingarten_dim_eq_degree {n : ℕ} (hn : 1 ≤ n) (π : Equiv.Perm (Fin 
   rw [hlast] at hmom
   exact hmom.symm
 
-/-- Worked $n = 2$ evaluation via Theorem 3.9 (`CollinsMatsumoto20251024.tex:1264-1267`):
-$\mathrm{Wg}_{2,2}(e_2) = a_2(e_2, e_1) \mathrm{Wg}_{1,1}(e_1) = 1/3$, correcting Eq. (3.6). -/
+/-- Worked $n = 2$ evaluation via Theorem 3.10 (`sigma26-077.tex:1291-1295`):
+$\mathrm{Wg}_{2,2}(e_2) = a_2(e_2, e_1) \mathrm{Wg}_{1,1}(e_1) = 1/3$, correcting Eq. (3.5). -/
 theorem weingarten_two_two_one_via_equalDegree :
     weingartenFun (2 : ℂ) (1 : Equiv.Perm (Fin 2)) =
       equalDegreeKernel 2 (1 : Equiv.Perm (Fin 2)) (1 : Equiv.Perm (Fin 1)) *
@@ -919,7 +924,7 @@ theorem weingarten_two_two_one_via_equalDegree :
   refine ⟨hrec, ha2, hwg1, ?_⟩
   rw [hrec, ha2, hwg1, mul_one]
 
-/-- Worked $n = 3$ evaluation via Theorem 3.9 (`CollinsMatsumoto20251024.tex:1268-1277`):
+/-- Worked $n = 3$ evaluation via Theorem 3.10 (`sigma26-077.tex:1296-1305`):
 $\mathrm{Wg}_{3,3}(e_3) = a_3(e_3, e_2) \mathrm{Wg}_{2,2}(e_2) +
 a_3(e_3, (1\,2)) \mathrm{Wg}_{2,2}((1\,2)) = \frac{11}{60} \cdot \frac{1}{3} +
 \frac{1}{60} \cdot (-\frac{1}{6}) = \frac{7}{120}$. -/
@@ -964,11 +969,12 @@ theorem weingarten_three_three_one_via_equalDegree :
   rw [hrec, ha3_id, ha3_swap, hwg2_id, hwg2_swap]
   norm_num
 
-/-! ### 4. Proposition 3.10: Sequential Expansion -/
+/-! ### 4. Proposition 3.11: Sequential Expansion -/
 
 /-- State sequence $(\pi, \sigma_{n-1}, \sigma_{n-2}, \dots, \sigma_k)$ of length $n - k + 1$ in
 $\mathfrak{S}_k$ associated to $\pi \in \mathfrak{S}_k$ and
-$\sigma : \mathrm{Fin}\,(n - k) \to \mathfrak{S}_k$ (`CollinsMatsumoto20251024.tex:1331-1336`). -/
+$\sigma : \mathrm{Fin}\,(n - k) \to \mathfrak{S}_k$ (`sigma26-077.tex:1357-1364`). -/
+@[nolint defsWithUnderscore]
 def ascensionChainPerm {k n : ℕ} (π : Equiv.Perm (Fin k))
     (σ : Fin (n - k) → Equiv.Perm (Fin k)) (r : Fin (n - k + 1)) : Equiv.Perm (Fin k) :=
   if hr : r.1 = 0 then π else σ ⟨r.1 - 1, by omega⟩
@@ -991,9 +997,9 @@ theorem ascensionChainPerm_succ {k n : ℕ} (π : Equiv.Perm (Fin k))
   simp [ascensionChainPerm_def]
 
 /-- Level-$l$ permutation in the downward equal-degree sequence
-$(\sigma_k, \tau_{k-1}, \dots, \tau_2, e_1)$ (`CollinsMatsumoto20251024.tex:1339-1342,
-1351-1356`), returning $\sigma_k$ at $l = k$, $\tau_l \in \mathfrak{S}_l$ for $2 \le l < k$, and
-$e_1 = 1$ at $l = 1$. -/
+$(\sigma_k, \tau_{k-1}, \dots, \tau_2, e_1)$ (`sigma26-077.tex:1365-1370`), returning $\sigma_k$
+at $l = k$, $\tau_l \in \mathfrak{S}_l$ for $2 \le l < k$, and $e_1 = 1$ at $l = 1$. -/
+@[nolint defsWithUnderscore]
 def equalDegreeChainPerm {k : ℕ} (σ : Equiv.Perm (Fin k))
     (τ : (m : Fin (k - 2)) → Equiv.Perm (Fin (m.1 + 2))) (l : ℕ) : Equiv.Perm (Fin l) :=
   if hlk : l = k then
@@ -1037,7 +1043,7 @@ theorem equalDegreeChainPerm_mid {k : ℕ} (σ : Equiv.Perm (Fin k))
   simp
   congr 1
 
-/-- Iterated upward ascension expansion (`CollinsMatsumoto20251024.tex:1330-1336`): for
+/-- Iterated upward ascension expansion (`sigma26-077.tex:1356-1364`): for
 $1 \le k \le n$ and $\pi \in \mathfrak{S}_k$, iterating Theorem 3.3 $(n - k)$ times expresses
 $\mathrm{Wg}_{k,n}(\pi)$ as a sum over $(\sigma_{n-1}, \dots, \sigma_k) \in \mathfrak{S}_k^{n-k}$
 ending in $\mathrm{Wg}_{k,k}(\sigma_k)$. -/
@@ -1138,8 +1144,8 @@ theorem weingarten_iterated_ascension {k n : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n)
         rw [hidx, heSeq0, Fin.cons_succ]
     rw [hprod_split, hlast_eq, mul_assoc]
 
-/-- Iterated equal-degree kernel expansion (`CollinsMatsumoto20251024.tex:1338-1342`): for
-$1 \le k$ and $\sigma \in \mathfrak{S}_k$, iterating Theorem 3.9 down to $\mathfrak{S}_1$
+/-- Iterated equal-degree kernel expansion (`sigma26-077.tex:1365-1370`): for
+$1 \le k$ and $\sigma \in \mathfrak{S}_k$, iterating Theorem 3.10 down to $\mathfrak{S}_1$
 expresses $\mathrm{Wg}_{k,k}(\sigma)$ as a sum over
 $(\tau_{k-1}, \dots, \tau_2) \in \mathfrak{S}_{k-1} \times \cdots \times \mathfrak{S}_2$ of
 $a_k(\sigma, \tau_{k-1}) \cdots a_2(\tau_2, e_1)$. -/
@@ -1239,8 +1245,8 @@ theorem weingarten_iterated_equalDegree {k : ℕ} (hk : 1 ≤ k) (σ : Equiv.Per
         rw [hdim, hchain_le (k₀ - j.1) (Nat.sub_le _ _),
           hchain_le (k₀ - j.1 - 1) (Nat.le_trans (Nat.sub_le _ _) (Nat.sub_le _ _))]
 
-/-- **Proposition 3.10** (`\label{prop:Wg_asasas}`, `CollinsMatsumoto20251024.tex:1346-1359`):
-for positive integers $1 \le k \le n$ and any $\pi \in \mathfrak{S}_k$, $\mathrm{Wg}_{k,n}(\pi)$
+/-- **Proposition 3.11** (`sigma26-077.tex:1373-1386`): for positive integers $1 \le k \le n$ and
+any $\pi \in \mathfrak{S}_k$, $\mathrm{Wg}_{k,n}(\pi)$
 equals the sequential sum over all tuples
 $(\sigma_{n-1}, \dots, \sigma_k, \tau_{k-1}, \dots, \tau_2) \in \mathfrak{S}_k^{n-k} \times
 \mathfrak{S}_{k-1} \times \cdots \times \mathfrak{S}_2$ of
@@ -1264,95 +1270,144 @@ theorem weingarten_sequential_expansion {k n : ℕ} (hk : 1 ≤ k) (hkn : k ≤ 
   simp_rw [weingarten_iterated_equalDegree hk, Finset.mul_sum]
   rw [← Fintype.sum_prod_type']
 
-/-! ### 5. Concrete Intended-Domain Joint Non-Vacuity Summary -/
+/-! ### 5. Example 3.12 and Concrete Intended-Domain Joint Non-Vacuity Summary -/
 
-private lemma weingartenFun_three_four_swap :
-    weingartenFun (4 : ℂ) (Equiv.swap (0 : Fin 3) 1) = -1 / 180 := by
-  have hstep : weingartenFun (4 : ℂ) (Equiv.swap (0 : Fin 3) 1) =
-      permConv (ascensionFun 3 4) (weingartenFun (3 : ℂ)) (Equiv.swap (0 : Fin 3) 1) := by
-    simpa using weingartenFun_eq_permConv_ascensionFun_apply (by decide : 1 ≤ 3)
-      (by decide : 3 + 1 ≤ 4) (Equiv.swap (0 : Fin 3) 1)
-  let c₁ : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
-  let c₂ : Equiv.Perm (Fin 3) := Equiv.swap 1 2 * Equiv.swap 0 1
+/-- **Example 3.12, Proposition 3.11 specialization** (`sigma26-077.tex:1391-1397`): for $k = 3$
+and $n = 4$, $\mathrm{Wg}_{3,4}(\pi) = \sum_{\sigma_3 \in \mathfrak{S}_3} \sum_{\tau_2 \in
+\mathfrak{S}_2} \mathrm{as}_{3,4}(\pi \sigma_3^{-1}) a_3(\sigma_3, \tau_2) a_2(\tau_2, e_1)$,
+a sum of $12$ terms. -/
+theorem weingartenFun_three_four_eq_sum (π : Equiv.Perm (Fin 3)) :
+    Fintype.card (Equiv.Perm (Fin 3) × Equiv.Perm (Fin 2)) = 12 ∧
+    weingartenFun (4 : ℂ) π =
+      ∑ σ₃ : Equiv.Perm (Fin 3), ∑ τ₂ : Equiv.Perm (Fin 2),
+        ascensionFun 3 4 (π * σ₃⁻¹) *
+          equalDegreeKernel 3 σ₃ τ₂ *
+          equalDegreeKernel 2 τ₂ (1 : Equiv.Perm (Fin 1)) := by
+  refine ⟨by decide, ?_⟩
+  have hconv := weingartenFun_eq_permConv_ascensionFun_apply (by decide : 1 ≤ 3)
+    (by decide : 3 + 1 ≤ 4) π
+  norm_num at hconv
+  rw [hconv, permConv_def]
+  rw [Fintype.sum_equiv
+    ⟨fun ρ ↦ ρ⁻¹ * π, fun σ₃ ↦ π * σ₃⁻¹, fun ρ ↦ by simp, fun σ₃ ↦ by simp⟩ _
+    (fun σ₃ ↦ ascensionFun 3 4 (π * σ₃⁻¹) * weingartenFun (3 : ℂ) σ₃)
+    fun ρ ↦ by simp]
+  refine Finset.sum_congr rfl fun σ₃ _ ↦ ?_
+  have hwg3 := weingarten_dim_eq_degree (by decide : 1 ≤ 3) σ₃
+  norm_num at hwg3
+  rw [hwg3, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun τ₂ _ ↦ ?_
+  have hwg2 : weingartenFun (2 : ℂ) τ₂ =
+      ∑ τ₁ : Equiv.Perm (Fin 1), equalDegreeKernel 2 τ₂ τ₁ * weingartenFun (1 : ℂ) τ₁ := by
+    simpa using weingarten_dim_eq_degree (by decide : 1 ≤ 2) τ₂
+  rw [hwg2, Fintype.sum_unique, Subsingleton.elim (default : Equiv.Perm (Fin 1)) 1,
+    weingarten_two_two_one_via_equalDegree.2.2.1, mul_one, mul_assoc]
+
+private lemma weingartenFun_three_four_expand (π : Equiv.Perm (Fin 3)) :
+    let c₁ : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
+    let c₂ : Equiv.Perm (Fin 3) := Equiv.swap 1 2 * Equiv.swap 0 1
+    weingartenFun (4 : ℂ) π =
+      ascensionFun 3 4 (π * (1 : Equiv.Perm (Fin 3))⁻¹) * (7 / 120) +
+      ascensionFun 3 4 (π * (Equiv.swap (0 : Fin 3) 1)⁻¹) * (-1 / 40) +
+      ascensionFun 3 4 (π * (Equiv.swap (0 : Fin 3) 2)⁻¹) * (-1 / 40) +
+      ascensionFun 3 4 (π * (Equiv.swap (1 : Fin 3) 2)⁻¹) * (-1 / 40) +
+      ascensionFun 3 4 (π * c₁⁻¹) * (1 / 60) +
+      ascensionFun 3 4 (π * c₂⁻¹) * (1 / 60) := by
+  intro c₁ c₂
+  have hstep : weingartenFun (4 : ℂ) π =
+      ∑ σ : Equiv.Perm (Fin 3), ascensionFun 3 4 (π * σ⁻¹) * weingartenFun (3 : ℂ) σ := by
+    have hconv := weingartenFun_eq_permConv_ascensionFun_apply (by decide : 1 ≤ 3)
+      (by decide : 3 + 1 ≤ 4) π
+    norm_num at hconv
+    rw [hconv, permConv_def]
+    exact Fintype.sum_equiv
+      ⟨fun ρ ↦ ρ⁻¹ * π, fun σ ↦ π * σ⁻¹, fun ρ ↦ by simp, fun σ ↦ by simp⟩ _ _
+      fun ρ ↦ by simp
   have huniv3 : ({1, Equiv.swap (0 : Fin 3) 1, Equiv.swap 0 2, Equiv.swap 1 2, c₁, c₂} :
       Finset (Equiv.Perm (Fin 3))) = Finset.univ := by decide
   have hwg3 : ∀ σ : Equiv.Perm (Fin 3),
       weingartenFun (3 : ℂ) σ =
         equalDegreeKernel 3 σ 1 * (1 / 3) +
-          equalDegreeKernel 3 σ (Equiv.swap 0 1) * (-1 / 6) := by
-    intro σ
+          equalDegreeKernel 3 σ (Equiv.swap 0 1) * (-1 / 6) := fun σ ↦ by
     have hrec : weingartenFun (3 : ℂ) σ =
-        ∑ τ : Equiv.Perm (Fin 2),
-          equalDegreeKernel 3 σ τ * weingartenFun (2 : ℂ) τ := by
+        ∑ τ : Equiv.Perm (Fin 2), equalDegreeKernel 3 σ τ * weingartenFun (2 : ℂ) τ := by
       simpa using weingarten_dim_eq_degree (by decide : 1 ≤ 3) σ
-    rw [hrec, sum_perm_fin_two,
-      weingarten_three_three_one_via_equalDegree.2.2.2.1,
+    rw [hrec, sum_perm_fin_two, weingarten_three_three_one_via_equalDegree.2.2.2.1,
       weingarten_three_three_one_via_equalDegree.2.2.2.2.1]
-  have hwg3_1 : weingartenFun (3 : ℂ) (1 : Equiv.Perm (Fin 3)) = 7 / 120 :=
-    weingarten_three_three_one_via_equalDegree.2.2.2.2.2
   have hwg3_s01 : weingartenFun (3 : ℂ) (Equiv.swap (0 : Fin 3) 1) = -1 / 40 := by
-    rw [hwg3]
-    have hp1 : pairFixedCount (Equiv.swap (0 : Fin 3) 1) (1 : Equiv.Perm (Fin 2)) = 0 := by
-      rw [pairFixedCount_def]; decide
-    have hp2 : pairFixedCount (Equiv.swap (0 : Fin 3) 1) (Equiv.swap 0 1) = 2 := by
-      rw [pairFixedCount_def]; decide
-    rw [equalDegreeKernel_def, equalDegreeKernel_def, hp1, hp2]
-    simp only [Finset.sum_range_succ, risingFactorial_zero, risingFactorial_succ]
-    norm_num
-  have hwg3_s02 : weingartenFun (3 : ℂ) (Equiv.swap (0 : Fin 3) 2) = -1 / 40 := by
-    have hconj : Equiv.swap (1 : Fin 3) 2 * Equiv.swap 0 1 * (Equiv.swap 1 2)⁻¹ =
-        Equiv.swap 0 2 := by decide
-    rw [← hconj, weingartenFun_conj, hwg3_s01]
-  have hwg3_s12 : weingartenFun (3 : ℂ) (Equiv.swap (1 : Fin 3) 2) = -1 / 40 := by
-    have hconj : Equiv.swap (0 : Fin 3) 2 * Equiv.swap 0 1 * (Equiv.swap 0 2)⁻¹ =
-        Equiv.swap 1 2 := by decide
-    rw [← hconj, weingartenFun_conj, hwg3_s01]
+    rw [hwg3, equalDegreeKernel_def, equalDegreeKernel_def,
+      show pairFixedCount (Equiv.swap (0 : Fin 3) 1) (1 : Equiv.Perm (Fin 2)) = 0 by
+        rw [pairFixedCount_def]; decide,
+      show pairFixedCount (Equiv.swap (0 : Fin 3) 1) (Equiv.swap 0 1) = 2 by
+        rw [pairFixedCount_def]; decide]
+    simp only [Finset.sum_range_succ, risingFactorial_zero, risingFactorial_succ]; norm_num
   have hwg3_c1 : weingartenFun (3 : ℂ) c₁ = 1 / 60 := by
-    rw [hwg3]
-    have hp1 : pairFixedCount c₁ (1 : Equiv.Perm (Fin 2)) = 0 := by
-      rw [pairFixedCount_def]; decide
-    have hp2 : pairFixedCount c₁ (Equiv.swap 0 1) = 1 := by
-      rw [pairFixedCount_def]; decide
-    rw [equalDegreeKernel_def, equalDegreeKernel_def, hp1, hp2]
-    simp only [Finset.sum_range_succ, risingFactorial_zero, risingFactorial_succ]
-    norm_num
-  have hwg3_c2 : weingartenFun (3 : ℂ) c₂ = 1 / 60 := by
-    have hinv : c₁⁻¹ = c₂ := by decide
-    rw [← hinv, weingartenFun_inv, hwg3_c1]
-  have has34_1 : ascensionFun 3 4 (1 : Equiv.Perm (Fin 3)) = 47 / 120 := by
-    rw [ascensionFun_one 3 4]
-    simp only [Finset.sum_range_succ, risingFactorial_zero, risingFactorial_succ]
-    norm_num
-  have has34_tr : ∀ σ : Equiv.Perm (Fin 3), fixedCount σ = 1 → ascensionFun 3 4 σ = 1 / 24 := by
-    intro σ hf
-    rw [ascensionFun_def, hf]
-    simp only [Finset.sum_range_succ, risingFactorial_zero, risingFactorial_succ]
-    norm_num
-  have has34_cy : ∀ σ : Equiv.Perm (Fin 3), fixedCount σ = 0 → ascensionFun 3 4 σ = -1 / 120 := by
-    intro σ hf
-    rw [ascensionFun_of_fixedCount_eq_zero 4 hf]
-    simp only [risingFactorial_zero, risingFactorial_succ]
-    norm_num
-  rw [hstep, permConv_def, ← huniv3]
+    rw [hwg3, equalDegreeKernel_def, equalDegreeKernel_def,
+      show pairFixedCount c₁ (1 : Equiv.Perm (Fin 2)) = 0 by rw [pairFixedCount_def]; decide,
+      show pairFixedCount c₁ (Equiv.swap 0 1) = 1 by rw [pairFixedCount_def]; decide]
+    simp only [Finset.sum_range_succ, risingFactorial_zero, risingFactorial_succ]; norm_num
+  rw [hstep, ← huniv3]
   repeat rw [Finset.sum_insert (by decide)]
-  rw [Finset.sum_singleton]
-  have hm1 : (1 : Equiv.Perm (Fin 3))⁻¹ * Equiv.swap 0 1 = Equiv.swap 0 1 := by decide
-  have hm2 : (Equiv.swap (0 : Fin 3) 1)⁻¹ * Equiv.swap 0 1 = 1 := by decide
-  have hm3 : (Equiv.swap (0 : Fin 3) 2)⁻¹ * Equiv.swap 0 1 = c₁ := by decide
-  have hm4 : (Equiv.swap (1 : Fin 3) 2)⁻¹ * Equiv.swap 0 1 = c₂ := by decide
-  have hm5 : c₁⁻¹ * Equiv.swap 0 1 = Equiv.swap 1 2 := by decide
-  have hm6 : c₂⁻¹ * Equiv.swap 0 1 = Equiv.swap 0 2 := by decide
-  rw [hm1, hm2, hm3, hm4, hm5, hm6, has34_1,
-    has34_tr (Equiv.swap 0 1) (by rw [fixedCount_def]; decide),
-    has34_tr (Equiv.swap 0 2) (by rw [fixedCount_def]; decide),
-    has34_tr (Equiv.swap 1 2) (by rw [fixedCount_def]; decide),
-    has34_cy c₁ (by rw [fixedCount_def]; decide),
-    has34_cy c₂ (by rw [fixedCount_def]; decide),
-    hwg3_s01, hwg3_1, hwg3_c1, hwg3_c2, hwg3_s12, hwg3_s02]
-  norm_num
+  rw [Finset.sum_singleton, weingarten_three_three_one_via_equalDegree.2.2.2.2.2,
+    ← show Equiv.swap (1 : Fin 3) 2 * Equiv.swap 0 1 * (Equiv.swap 1 2)⁻¹ =
+      Equiv.swap 0 2 by decide,
+    ← show Equiv.swap (0 : Fin 3) 2 * Equiv.swap 0 1 * (Equiv.swap 0 2)⁻¹ =
+      Equiv.swap 1 2 by decide,
+    weingartenFun_conj, weingartenFun_conj, hwg3_s01,
+    ← show c₁⁻¹ = c₂ by decide, weingartenFun_inv, hwg3_c1]
+  ring
+
+/-- **Example 3.12** (`sigma26-077.tex:1391-1404`): for $k = 3$ and $n = 4$, evaluating the
+$12$-term Proposition 3.11 sum yields $\mathrm{Wg}_{3,4}(e_3) = \frac{7}{360}$,
+$\mathrm{Wg}_{3,4}((1\,2)) = -\frac{1}{180}$, and $\mathrm{Wg}_{3,4}((1\,2\,3)) = \frac{1}{360}$,
+in agreement with the character expansion Eq. (3.2). -/
+theorem weingarten_three_four_example_3_12 :
+    let c₁ : Equiv.Perm (Fin 3) := Equiv.swap 0 1 * Equiv.swap 1 2
+    weingartenFun (4 : ℂ) (1 : Equiv.Perm (Fin 3)) = 7 / 360 ∧
+    weingartenFun (4 : ℂ) (Equiv.swap (0 : Fin 3) 1) = -1 / 180 ∧
+    weingartenFun (4 : ℂ) c₁ = 1 / 360 ∧
+    (∀ π : Equiv.Perm (Fin 3),
+      weingartenFun (4 : ℂ) π =
+        (1 / ((3 : ℕ).factorial : ℂ)) * ∑ μ : _root_.Nat.Partition 3,
+          ((Module.finrank ℚ (spechtModule (R := ℚ) μ) : ℂ) /
+            partitionContentProd (4 : ℂ) μ) *
+          (spechtChar μ π : ℂ)) := by
+  intro c₁
+  have has34_id : ∀ σ : Equiv.Perm (Fin 3), fixedCount σ = 3 →
+      ascensionFun 3 4 σ = 47 / 120 := fun σ hf ↦ by
+    rw [ascensionFun_def, hf]
+    simp only [Finset.sum_range_succ, risingFactorial_zero, risingFactorial_succ]; norm_num
+  have has34_tr : ∀ σ : Equiv.Perm (Fin 3), fixedCount σ = 1 →
+      ascensionFun 3 4 σ = 1 / 24 := fun σ hf ↦ by
+    rw [ascensionFun_def, hf]
+    simp only [Finset.sum_range_succ, risingFactorial_zero, risingFactorial_succ]; norm_num
+  have has34_cy : ∀ σ : Equiv.Perm (Fin 3), fixedCount σ = 0 →
+      ascensionFun 3 4 σ = -1 / 120 := fun σ hf ↦ by
+    rw [ascensionFun_of_fixedCount_eq_zero 4 hf]
+    simp only [risingFactorial_zero, risingFactorial_succ]; norm_num
+  have h1 : weingartenFun (4 : ℂ) (1 : Equiv.Perm (Fin 3)) = 7 / 360 := by
+    rw [weingartenFun_three_four_expand 1,
+      has34_id _ (by rw [fixedCount_def]; decide),
+      has34_tr _ (by rw [fixedCount_def]; decide), has34_tr _ (by rw [fixedCount_def]; decide),
+      has34_tr _ (by rw [fixedCount_def]; decide), has34_cy _ (by rw [fixedCount_def]; decide),
+      has34_cy _ (by rw [fixedCount_def]; decide)]
+    norm_num
+  have hs01 : weingartenFun (4 : ℂ) (Equiv.swap (0 : Fin 3) 1) = -1 / 180 := by
+    rw [weingartenFun_three_four_expand (Equiv.swap 0 1),
+      has34_tr _ (by rw [fixedCount_def]; decide), has34_id _ (by rw [fixedCount_def]; decide),
+      has34_cy _ (by rw [fixedCount_def]; decide), has34_cy _ (by rw [fixedCount_def]; decide),
+      has34_tr _ (by rw [fixedCount_def]; decide), has34_tr _ (by rw [fixedCount_def]; decide)]
+    norm_num
+  have hc1 : weingartenFun (4 : ℂ) c₁ = 1 / 360 := by
+    rw [weingartenFun_three_four_expand c₁,
+      has34_cy _ (by rw [fixedCount_def]; decide), has34_tr _ (by rw [fixedCount_def]; decide),
+      has34_tr _ (by rw [fixedCount_def]; decide), has34_tr _ (by rw [fixedCount_def]; decide),
+      has34_id _ (by rw [fixedCount_def]; decide), has34_cy _ (by rw [fixedCount_def]; decide)]
+    norm_num
+  exact ⟨h1, hs01, hc1, fun π ↦ weingartenFun_char_expansion (by decide : 3 ≤ 4) π⟩
 
 /-- Concrete intended-domain joint witness instantiating the unitary Haar moment formula,
-equal-degree sphere moment, Proposition 3.10 sequential expansion, and low-dimension generalized
+equal-degree sphere moment, Proposition 3.11 sequential expansion, and low-dimension generalized
 Weingarten non-uniqueness at non-trivial dimensions ($k = 3, n = 4$, non-identity permutation
 $\pi = (0\,1) \in \mathfrak{S}_3$, complex sphere $S^7 \subset \mathbb{C}^4$, and unitary group
 $\mathrm{U}(4)$). -/
@@ -1396,54 +1451,18 @@ theorem nonvacuity_weingarten_virtual_isometry_summary :
       permConv (permConv (gramFun (3 : ℂ)) w₁) (gramFun (3 : ℂ)) = gramFun (3 : ℂ) ∧
       permConv (permConv (gramFun (3 : ℂ)) w₂) (gramFun (3 : ℂ)) = gramFun (3 : ℂ) := by
   intro π hk
-  have hne : π ≠ 1 := by decide
-  have hhaar :
-      (∫ U : Matrix.unitaryGroup (Fin 4) ℂ,
-        (∏ r : Fin 3, U.1 (Fin.castLE hk r) (Fin.castLE hk r)) *
-          (∏ r : Fin 3, starRingEnd ℂ (U.1 (Fin.castLE hk (π r)) (Fin.castLE hk r)))
-        ∂haarProb (Matrix.unitaryGroup (Fin 4) ℂ)) = -1 / 180 := by
-    rw [← weingarten_eq_haar_col_moment hk π]
-    exact weingartenFun_three_four_swap
-  have hseq :
-      (∑ seq : (Fin (4 - 3) → Equiv.Perm (Fin 3)) ×
-            ((m : Fin (3 - 2)) → Equiv.Perm (Fin (m.1 + 2))),
-          (∏ r : Fin (4 - 3),
-            ascensionFun 3 (4 - r.1)
-              (ascensionChainPerm π seq.1 r.castSucc *
-                (ascensionChainPerm π seq.1 r.succ)⁻¹)) *
-          (∏ j : Fin (3 - 1),
-            equalDegreeKernel (3 - j.1)
-              (equalDegreeChainPerm (ascensionChainPerm π seq.1 (Fin.last (4 - 3)))
-                seq.2 (3 - j.1))
-              (equalDegreeChainPerm (ascensionChainPerm π seq.1 (Fin.last (4 - 3))) seq.2
-                (3 - j.1 - 1)))) = -1 / 180 := by
-    rw [← weingarten_sequential_expansion (by decide : 1 ≤ 3) hk π]
-    exact weingartenFun_three_four_swap
-  have hsphere :
-      (∫ x : Metric.sphere (0 : EuclideanSpace ℂ (Fin 4)) 1,
-          ((∏ i : Fin 3,
-            ((if Fin.castLE (Nat.sub_le 4 1) i =
-                (Equiv.swap (0 : Fin 4) 1) (Fin.castLE (Nat.sub_le 4 1) i)
-                then (1 : ℂ) else 0) -
-              (x : EuclideanSpace ℂ (Fin 4)) (Fin.castLE (Nat.sub_le 4 1) i) *
-                starRingEnd ℂ
-                  ((x : EuclideanSpace ℂ (Fin 4))
-                    ((Equiv.swap (0 : Fin 4) 1) (Fin.castLE (Nat.sub_le 4 1) i))))) *
-            ((x : EuclideanSpace ℂ (Fin 4)) (lastIndex (by decide : 1 ≤ 4)) *
-              starRingEnd ℂ
-                ((x : EuclideanSpace ℂ (Fin 4))
-                  ((Equiv.swap (0 : Fin 4) 1) (lastIndex (by decide : 1 ≤ 4))))))
-          ∂uniformSphereMeasure (EuclideanSpace ℂ (Fin 4))) = 1 / 140 := by
-    have hmom := equalDegreeKernel_eq_sphere_moment (by decide : 1 ≤ 4)
+  refine ⟨by decide, ?_, ?_, ?_, generalized_weingarten_nonunique_of_gt (by decide : 3 < 4)⟩
+  · rw [← weingarten_eq_haar_col_moment hk π]; exact weingarten_three_four_example_3_12.2.1
+  · rw [← weingarten_sequential_expansion (by decide : 1 ≤ 3) hk π]
+    exact weingarten_three_four_example_3_12.2.1
+  · have hmom := equalDegreeKernel_eq_sphere_moment (by decide : 1 ≤ 4)
       (Equiv.swap (0 : Fin 4) 1) (1 : Equiv.Perm (Fin 3))
     simp only [Equiv.Perm.one_apply] at hmom
     refine hmom.symm.trans ?_
-    have hp : pairFixedCount (Equiv.swap (0 : Fin 4) 1) (1 : Equiv.Perm (Fin 3)) = 1 := by
-      rw [pairFixedCount_def]; decide
-    rw [equalDegreeKernel_def, hp, Finset.sum_range_succ, Finset.sum_range_one]
-    simp only [risingFactorial_zero, risingFactorial_succ]
-    norm_num
-  exact ⟨hne, hhaar, hseq, hsphere, generalized_weingarten_nonunique_of_gt (by decide : 3 < 4)⟩
+    rw [equalDegreeKernel_def, show pairFixedCount (Equiv.swap (0 : Fin 4) 1)
+        (1 : Equiv.Perm (Fin 3)) = 1 by rw [pairFixedCount_def]; decide,
+      Finset.sum_range_succ, Finset.sum_range_one]
+    simp only [risingFactorial_zero, risingFactorial_succ]; norm_num
 
 end Papers.arxiv_2510_21186
 

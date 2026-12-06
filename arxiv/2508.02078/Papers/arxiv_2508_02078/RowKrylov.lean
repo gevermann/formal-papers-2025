@@ -104,6 +104,7 @@ of `(Mᵀ, WithLp.toLp 2 v)`. -/
   right_inv _ := by ext; rfl
   map_add' _ _ := by ext; rfl
   map_smul' _ _ := by ext; rfl
+attribute [nolint defsWithUnderscore] rowKrylovSubspaceEquiv
 @[simp, grind =] theorem coe_rowKrylovSubspaceEquiv_apply (v : Fin n → ℝ)
     (M : Matrix (Fin n) (Fin n) ℝ) (j : ℕ) (w : rowKrylovSubspace v M j) :
     (rowKrylovSubspaceEquiv v M j w : EuclideanSpace ℝ (Fin n)) =

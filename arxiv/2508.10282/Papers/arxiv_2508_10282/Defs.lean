@@ -9,12 +9,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.InformationTheory.KullbackLeibler.ChainRule
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
-public import TauCeti.InformationTheory.KullbackLeibler.ChainRule
-public import TauCeti.InformationTheory.KullbackLeibler.Finite
+public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import TauCeti.Probability.Kernel.PMF
-public import TauCeti.Probability.ProbabilityMassFunction.Finite
+import Mathlib.InformationTheory.KullbackLeibler.ChainRule
+import Mathlib.Probability.ProbabilityMassFunction.Constructions
+import TauCeti.InformationTheory.KullbackLeibler.ChainRule
+import TauCeti.InformationTheory.KullbackLeibler.Finite
+import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
 # Batch Universal Prediction: Definitions and KL-Divergence Representation
@@ -37,7 +38,7 @@ Universal Prediction"* (`arXiv:2508.10282v1`):
   `InformationTheory.klDiv` and `ProbabilityTheory.Kernel.ofPMF`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,6 +64,11 @@ theorem pointwiseLogLoss_def {i : ℕ} (pHat : (Fin i → X) → PMF X) (x : Fin
 /-- Prefix of a sequence $y \in X^\ell$ of length $j < \ell$. -/
 def seqPrefix {ℓ : ℕ} (y : Fin ℓ → X) (j : Fin ℓ) : Fin j.1 → X :=
   fun k ↦ y (k.castLT (k.2.trans j.2))
+
+@[simp]
+theorem seqPrefix_apply {ℓ : ℕ} (y : Fin ℓ → X) (j : Fin ℓ) (k : Fin j.1) :
+    seqPrefix y j k = y (k.castLT (k.2.trans j.2)) := by
+  rfl
 
 /-- Product probability assigned to a sequence $y^\ell \in X^\ell$ given past $x^i \in X^i$ by a
 stepwise online predictor $\hat{p}(y_j \mid x^i, y^{j-1})$ (Eq. (2), right). -/
@@ -166,7 +172,7 @@ theorem pointwiseRegret_eq_log_div {i ℓ : ℕ} (p : Θ → PMF (Fin ℓ → X)
   rw [Real.log_div hp.ne' hq.ne']
   ring
 
-/-- **Average regret** (Eqs. (4)–(5), `\label{eq:avg-regret}`):
+/-- **Average regret** (Eqs. (4)–(5)):
 $R(\hat{p}, \theta) = \sum_{x^i} p_\theta(x^i) \sum_{y^\ell} p_\theta(y^\ell)
   \log \frac{p_\theta(y^\ell)}{\hat{p}(y^\ell \mid x^i)}$. -/
 def avgRegret [Fintype X] {i ℓ : ℕ} (pPast : Θ → PMF (Fin i → X))
@@ -224,7 +230,7 @@ theorem iidBatchPMF_toReal_le_one [Fintype X] (n : ℕ) (q : PMF X) (x : Fin n �
   have h1 := (iidBatchPMF n q).coe_le_one x
   exact ENNReal.toReal_mono ENNReal.one_ne_top h1
 
-/-- **Definition 1 (Batch regret)** (Eq. (6), `\label{eq:batch-regret}`):
+/-- **Definition 1 (Batch regret)** (Eq. (6)):
 Given $n$ i.i.d. training batches $x^n = (x_1, \dots, x_n) \in X^n$ and an independent fresh test
 batch $y \in X$ drawn from $p_\theta \in \mathcal{P}$, the batch regret of a conditional predictor
 $\hat{p}(y \mid x^n)$ is
@@ -268,7 +274,7 @@ theorem pmfKLDiv_self [Fintype X] (q : PMF X) : pmfKLDiv q q = 0 := by
   · simp [div_self h0]
 
 /-- Batch regret decomposes as the expected conditional KL divergence over training batches
-$X^n \sim p_\theta^{\otimes n}$ (Eq. (7), `\label{eq-batchregretasKL}`). -/
+$X^n \sim p_\theta^{\otimes n}$ (Eq. (7)). -/
 theorem batchRegret_eq_sum_pmfKLDiv [Fintype X] {n : ℕ} (p : Θ → PMF X)
     (pHat : (Fin n → X) → PMF X) (θ : Θ) :
     batchRegret p pHat θ =
@@ -373,8 +379,7 @@ theorem batchRegret_nonneg [Fintype X] {n : ℕ} (p : Θ → PMF X)
   · rw [hx, zero_mul]
   · exact mul_nonneg ENNReal.toReal_nonneg (pmfKLDiv_nonneg (p θ) (pHat x) (hpHat x · hx))
 
-/-- **Canonical `ℝ≥0∞`-valued batch regret** (Definition 1, Eqs. (6)–(7), `\label{eq:batch-regret}`,
-`\label{eq-batchregretasKL}`):
+/-- **Canonical `ℝ≥0∞`-valued batch regret** (Definition 1, Eqs. (6)–(7)):
 $R(\hat{p}, \theta) = D(Y \Vert \hat{Y} \mid X^n) \in [0, \infty]$, defined via
 `InformationTheory.klDiv` between $(X^n, Y) \sim p_\theta^{\otimes n} \times p_\theta$ and
 $(X^n, \hat{Y}) \sim p_\theta^{\otimes n} \otimes \hat{p}$. Evaluates to $\infty$ whenever
@@ -429,8 +434,8 @@ theorem batchRegretENN_eq_sum_klDiv [Fintype X] [MeasurableSpace X] [MeasurableS
   rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton x),
     Kernel.const_apply, Kernel.ofPMF_apply, mul_comm]
 
-/-- **Support-generalized bridge of batch regret to `InformationTheory.klDiv`** (Eq. (7),
-`\label{eq-batchregretasKL}`): whenever $\hat{p}(y \mid x^n) > 0$ on the support of
+/-- **Support-generalized bridge of batch regret to `InformationTheory.klDiv`** (Eq. (7)):
+whenever $\hat{p}(y \mid x^n) > 0$ on the support of
 $p_\theta^{\otimes n} \times p_\theta$,
 `batchRegretENN p pHat θ = ENNReal.ofReal (batchRegret p pHat θ)`. -/
 theorem batchRegretENN_eq_ofReal_batchRegret [Fintype X] [MeasurableSpace X]
@@ -480,8 +485,7 @@ theorem batchRegretENN_eq_top_of_exists_zero [Fintype X] [MeasurableSpace X]
       (fun _ _ ↦ bot_le) (Finset.mem_univ x)
   exact eq_top_iff.2 (hterm ▸ hle)
 
-/-- **Bridge of batch regret to measure-theoretic conditional KL divergence** (Eq. (7),
-`\label{eq-batchregretasKL}`):
+/-- **Bridge of batch regret to measure-theoretic conditional KL divergence** (Eq. (7)):
 $R(\hat{p}, \theta) = D(Y \Vert \hat{Y} \mid X^n)$, expressed via `InformationTheory.klDiv` on
 the joint distributions $(X^n, Y) \sim p_\theta^{\otimes n} \times p_\theta$ and
 $(X^n, \hat{Y}) \sim p_\theta^{\otimes n} \otimes \hat{p}$. -/

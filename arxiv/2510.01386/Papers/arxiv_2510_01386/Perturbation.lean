@@ -31,21 +31,22 @@ Knowles, Ceballos, and Pena (`arXiv:2510.01386v1`):
    `\beta_1` (`R + d X`) leaves all nonlinear coefficients `j ≥ 2` fixed, shifts `R'(y)`
    uniformly by `d`, and preserves every simple equilibrium (`R'(y_*) ≠ 0`) and its stability
    type for small perturbations.
-4. **Positive-leak integrator dichotomy (`\label{system}`, Figure 5(b))**: when `\beta_1 > 0`
+4. **Positive-leak integrator dichotomy (Section 3.2, Figure 5(b))**: when `\beta_1 > 0`
    (bias/drive current, calcium channel) and `R(1) < 0` (`\beta_m < 0`), rest becomes unstable
    (`R'(0) > 0`) and an interior attracting equilibrium appears in `(0, 1)`.
-5. **Errata counterexample (`README.md#formalization-notes`)**: for `R(y) = (1/4) y^2 - y`
-   (`\beta_1 = -1`,
-   `m = 2`, `\beta_2 = 1/4 > 0`), both `R(y) < 0` and `R'(y) < 0` hold on all of `(0, 1]`.
+5. **Section 2.4 discrepancy counterexamples (`README.md#formalization-notes`)**: explicit
+   polynomial counterexamples demonstrating necessity of the global threshold and tail-sign
+   conditions in `OperationalModes.lean`.
 
 ## Source correspondence
 
-* `knowles_etal.tex`: Section 2.4, Section 3.2
-  (`\label{system}`, Figure `\ref{pot_cal}`), and Section 4.
+* `knowles_etal.tex`: Section 2.4, Section 3.2 (`knowles_etal.tex:263-283`, Figure 5), and
+  Section 4.
 
 ## Formalization Notes
 
-* See `README.md#formalization-notes` for `errata_counterexample_small_positive_beta2`.
+* See `README.md#formalization-notes` for `errata_counterexample_small_positive_beta2`,
+  `counterexample_detector_pos_higher_order`, and `counterexample_integrator_neg_higher_order`.
 -/
 
 public section
@@ -57,7 +58,7 @@ namespace Papers.arxiv_2510_01386
 /-! ### Magnitude monotonicity and lowest nonlinear deviation -/
 
 /-- Increasing `|\beta_m|` strictly increases the magnitude of the `m`-th derivative at rest,
-`|R^{(m)}(0)| = m! |\beta_m|` (`\label{2.4}`: larger `|\beta_m|` strengthens curvature). -/
+`|R^{(m)}(0)| = m! |\beta_m|` (Section 2.4: larger `|\beta_m|` strengthens curvature). -/
 theorem abs_iteratedDeriv_rest_eq_factorial_mul_abs_lowest {R : Polynomial ℝ} :
     |iteratedDeriv (lowestNonlinearIndex R) (fun y ↦ R.eval y) 0| =
       ((lowestNonlinearIndex R).factorial : ℝ) * |lowestNonlinearCoeff R| := by
@@ -349,7 +350,7 @@ theorem nonlinear_deviation_sign_near_rest {R : Polynomial ℝ} (hR0 : R.eval 0 
         exact mul_pos (pow_pos hy.1 (m - 1)) (hball₂ hy2)
       linarith
 
-/-! ### Linear-term perturbation, positive-leak channels, and errata counterexample -/
+/-! ### Linear-term perturbation, positive-leak channels, and Section 2.4 counterexamples -/
 
 /-- **Persistence of hyperbolic equilibria under linear perturbations**: if
 `y_*` is a simple equilibrium of `R` (`R(y_*) = 0`, `R'(y_*) ≠ 0`), then for any sufficiently
@@ -550,7 +551,17 @@ theorem positive_leak_interior_equilibrium {R : Polynomial ℝ} (hR0 : R.eval 0 
     rw [Polynomial.derivative_neg, Polynomial.eval_neg, neg_pos] at hd_pos
     exact hd_pos
 
-/-- **Errata counterexample (`README.md#formalization-notes`)**: in Section 2.4
+private lemma lowestNonlinear_two_of_coeff_two_ne_zero {R : Polynomial ℝ}
+    (hc2 : R.coeff 2 ≠ 0) :
+    HasNonlinearity R ∧ lowestNonlinearIndex R = 2 ∧ lowestNonlinearCoeff R = R.coeff 2 := by
+  have hnl : HasNonlinearity R := ⟨2, le_rfl, hc2⟩
+  have hm : lowestNonlinearIndex R = 2 := by
+    have hge : 2 ≤ lowestNonlinearIndex R := lowestNonlinearIndex_ge_two hnl
+    have hle : lowestNonlinearIndex R ≤ 2 := lowestNonlinearIndex_le le_rfl hc2
+    omega
+  exact ⟨hnl, hm, by rw [lowestNonlinearCoeff_def, hm]⟩
+
+/-- **Section 2.4 counterexample (`README.md#formalization-notes`)**: in Section 2.4
 (`knowles_etal.tex:192`), the paper
 states without a lower bound on `\beta_m` (or `R(1) > 0`) that when `\beta_1 = -1` and
 `\beta_m > 0`, `f'(y) > 0` and a repellor exists near rest on `(0, 1]`. For the genuine
@@ -568,14 +579,8 @@ theorem errata_counterexample_small_positive_beta2 :
     simp [R, Polynomial.coeff_X]
   have hc2 : R.coeff 2 = 1 / 4 := by
     simp [R, Polynomial.coeff_X]
-  have hnl : HasNonlinearity R := ⟨2, le_rfl, by rw [hc2]; norm_num⟩
-  have hm : lowestNonlinearIndex R = 2 := by
-    have hge : 2 ≤ lowestNonlinearIndex R := lowestNonlinearIndex_ge_two hnl
-    have hle : lowestNonlinearIndex R ≤ 2 :=
-      lowestNonlinearIndex_le le_rfl (by rw [hc2]; norm_num)
-    omega
-  have hbm : lowestNonlinearCoeff R = 1 / 4 := by
-    rw [lowestNonlinearCoeff_def, hm, hc2]
+  rcases lowestNonlinear_two_of_coeff_two_ne_zero (by rw [hc2]; norm_num) with ⟨hnl, hm, hbm⟩
+  rw [hc2] at hbm
   refine ⟨hR0, hc1, hnl, hm, hbm, fun y hy ↦ ?_⟩
   have hval : R.eval y = (1 / 4) * y ^ 2 - y := by simp [R]
   have hdval : R.derivative.eval y = (1 / 2) * y - 1 := by
@@ -590,6 +595,89 @@ theorem errata_counterexample_small_positive_beta2 :
   · have hy2 : y ^ 2 ≤ y := by nlinarith [hy.1, hy.2]
     nlinarith [hy.1]
   · linarith [hy.2]
+
+/-- **Section 2.4 detector counterexample (`README.md#formalization-notes`)**: in Section 2.4
+(`knowles_etal.tex:192`), the paper claims that under `\beta_1 = -1` and `\beta_m < 0`,
+`f'(y) < 0` and coincidence-detector behavior holds globally. While `R(y) < 0` and
+`R'(y) < 0` hold locally near rest (`detector_local_attracting_near_rest`), positive
+higher-order terms can dominate on `(0, 1]`: for `R(y) = 4 y^3 - y^2 - y` (`R(0) = 0`,
+`\beta_1 = -1`, `m = 2`, `\beta_2 = -1 < 0`), `R(1) = 2 > 0`, `R'(1) = 9 > 0`, and there is a
+repelling equilibrium `y_* \in (0, 1)`. Hence `detector_mode_of_nonpos_nonlinear` requires
+`\forall j \ge 2, \beta_j \le 0` for its global `(0, \infty)` conclusion. -/
+theorem counterexample_detector_pos_higher_order :
+    let R : Polynomial ℝ := C (4 : ℝ) * X ^ 3 - X ^ 2 - X
+    R.eval 0 = 0 ∧ R.coeff 1 = -1 ∧ HasNonlinearity R ∧
+      lowestNonlinearIndex R = 2 ∧ lowestNonlinearCoeff R = -1 ∧
+      0 < R.eval 1 ∧ 0 < R.derivative.eval 1 ∧
+      ∃ ystar ∈ Set.Ioo (0 : ℝ) 1, IsUnstableEquilibrium R 0 ystar := by
+  intro R
+  have hR0 : R.eval 0 = 0 := by simp [R]
+  have hc1 : R.coeff 1 = -1 := by simp [R, Polynomial.coeff_X]
+  have hc2 : R.coeff 2 = -1 := by simp [R, Polynomial.coeff_X]
+  rcases lowestNonlinear_two_of_coeff_two_ne_zero (by rw [hc2]; norm_num) with ⟨hnl, hm, hbm⟩
+  rw [hc2] at hbm
+  have hR1 : 0 < R.eval 1 := by simp [R]; norm_num
+  have hd1 : 0 < R.derivative.eval 1 := by
+    have hd : R.derivative.eval 1 = 9 := by
+      simp only [R, Polynomial.derivative_sub, Polynomial.derivative_mul, Polynomial.derivative_C,
+        zero_mul, zero_add, Polynomial.derivative_X_pow, Polynomial.derivative_X,
+        Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+        Polynomial.eval_X, Polynomial.eval_one]
+      norm_num
+    linarith
+  refine ⟨hR0, hc1, hnl, hm, hbm, hR1, hd1, ?_⟩
+  rcases integrator_interior_equilibrium_and_pos_slope hR0 (by rw [hc1]; norm_num) hR1 with
+    ⟨⟨ystar, hystar, heq, _, _, htrans⟩, _⟩
+  refine ⟨ystar, hystar, htrans ?_⟩
+  have hval : 4 * ystar ^ 3 - ystar ^ 2 - ystar = 0 := by
+    rw [isEquilibrium_iff, add_zero] at heq
+    simpa [R] using heq
+  have hquad : 4 * ystar ^ 2 - ystar - 1 = 0 := by
+    have hmul : ystar * (4 * ystar ^ 2 - ystar - 1) = 0 := by linarith
+    exact (mul_eq_zero.mp hmul).resolve_left hystar.1.ne'
+  have hdval : R.derivative.eval ystar = 12 * ystar ^ 2 - 2 * ystar - 1 := by
+    simp only [R, Polynomial.derivative_sub, Polynomial.derivative_mul, Polynomial.derivative_C,
+      zero_mul, zero_add, Polynomial.derivative_X_pow, Polynomial.derivative_X,
+      Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+      Polynomial.eval_X, Polynomial.eval_one]
+    ring
+  rw [hdval]
+  nlinarith [hystar.1]
+
+/-- **Section 2.4 integrator tail counterexample (`README.md#formalization-notes`)**: even when
+`R(0) = 0`, `\beta_1 = -1`, `\beta_m > 0`, and `R(1) > 0`, negative higher-order terms can
+create attracting interior equilibria in `(0, 1)`. For
+`R(y) = (32/3) y^4 - 16 y^3 + (22/3) y^2 - y` (`R(0) = 0`, `\beta_1 = -1`, `m = 2`,
+`\beta_2 = 22/3 > 0`, `R(1) = 1 > 0`), `y_* = 1/2 \in (0, 1)` satisfies `R(1/2) = 0` and
+`R'(1/2) = -1/3 < 0` (`IsStableEquilibrium R 0 (1/2)`). Hence
+`integrator_repelling_equilibrium_of_nonneg_tail` requires `\forall j \ge 2, 0 \le \beta_j` to
+guarantee that every interior equilibrium in `(0, 1)` is strictly repelling. -/
+theorem counterexample_integrator_neg_higher_order :
+    let R : Polynomial ℝ :=
+      C (32 / 3 : ℝ) * X ^ 4 - C (16 : ℝ) * X ^ 3 + C (22 / 3 : ℝ) * X ^ 2 - X
+    R.eval 0 = 0 ∧ R.coeff 1 = -1 ∧ HasNonlinearity R ∧
+      lowestNonlinearIndex R = 2 ∧ lowestNonlinearCoeff R = 22 / 3 ∧
+      0 < R.eval 1 ∧ (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 ∧ IsStableEquilibrium R 0 (1 / 2) := by
+  intro R
+  have hR0 : R.eval 0 = 0 := by simp [R]
+  have hc1 : R.coeff 1 = -1 := by simp [R, Polynomial.coeff_X]
+  have hc2 : R.coeff 2 = 22 / 3 := by simp [R, Polynomial.coeff_X]
+  rcases lowestNonlinear_two_of_coeff_two_ne_zero (by rw [hc2]; norm_num) with ⟨hnl, hm, hbm⟩
+  rw [hc2] at hbm
+  have hR1 : 0 < R.eval 1 := by simp [R]; norm_num
+  refine ⟨hR0, hc1, hnl, hm, hbm, hR1, ⟨by norm_num, by norm_num⟩, ?_⟩
+  refine ⟨(isEquilibrium_iff _ _ _).mpr ?_, ?_⟩
+  · simp [R]
+    norm_num
+  · have hdval : R.derivative.eval (1 / 2) = -1 / 3 := by
+      simp only [R, Polynomial.derivative_sub, Polynomial.derivative_add,
+        Polynomial.derivative_mul, Polynomial.derivative_C, zero_mul, zero_add,
+        Polynomial.derivative_X_pow, Polynomial.derivative_X, Polynomial.eval_sub,
+        Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+        Polynomial.eval_X, Polynomial.eval_one]
+      norm_num
+    rw [hdval]
+    norm_num
 
 /-- **Joint non-vacuity check on explicit polynomial models**:
 verifies simultaneously on concrete domain polynomials that:

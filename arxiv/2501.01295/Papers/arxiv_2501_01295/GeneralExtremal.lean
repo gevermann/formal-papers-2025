@@ -71,18 +71,18 @@ graphs (`arXiv:2501.01295v1`, Section 2, lines 209–302):
 
 ## Source correspondence
 
-- Section 2, `\label{Eq-001}` and `\label{l01}` (Proposition 1, lines 209–238):
+- Section 2, Eq. (1) and Proposition 2 (lines 209–238):
   `complementarySecondZagrebIndex_sup_edge_sub_of_degree_eq_maxDegree`,
   `complementarySecondZagrebIndex_lt_sup_edge_of_degree_eq_maxDegree`,
   `maxDegree_eq_card_sub_one_of_isConnectedCM2Maximizer`,
   `maxDegree_eq_sub_one_of_isConnectedCM2Maximizer`.
-- Section 2, `\label{l02}` (Proposition 2, lines 240–251):
+- Section 2, Proposition 3 (lines 240–251):
   `complementarySecondZagrebIndex_pos_of_isConnectedCM2Maximizer`,
   `not_isRegular_of_isConnectedCM2Maximizer`,
   `complementarySecondZagrebIndex_deleteEdges_sub_of_degree_eq_minDegree`,
   `not_adj_of_degree_eq_minDegree_of_isConnectedCM2Maximizer`,
   `isIndepSet_degreeFiber_minDegree_of_isConnectedCM2Maximizer`.
-- Section 2, `\label{Eq-002}` and `\label{l03}` (Proposition 3, lines 257–288):
+- Section 2, Eq. (2) and Proposition 4 (lines 257–288):
   `complementarySecondZagrebIndex_deleteEdges_sub_of_maxDegree_eq`,
   `three_mul_sq_card_maxDegreeVerts_le_zero_of_isConnectedCM2Maximizer`,
   `three_mul_sq_card_maxDegreeVerts_int_le_zero_of_isConnectedCM2Maximizer`,
@@ -464,7 +464,7 @@ end FiniteEdgePerturbations
 
 end EdgePerturbations
 
-/-! ### 2. Universal Maximum Degree of Connected $cM_2$-Maximizers (Proposition 1) -/
+/-! ### 2. Universal Maximum Degree of Connected $cM_2$-Maximizers (Proposition 2) -/
 
 section UniversalMaxDegree
 
@@ -627,7 +627,7 @@ theorem degree_eq_card_sub_one_of_mem_maxDegreeVerts {V : Type*} [Fintype V]
 
 end UniversalMaxDegree
 
-/-! ### 3. Positivity, Non-Regularity, and Independent Minimum-Degree Set (Proposition 2) -/
+/-! ### 3. Positivity, Non-Regularity, and Independent Minimum-Degree Set (Proposition 3) -/
 
 section MinDegreeIndepSet
 
@@ -730,7 +730,7 @@ theorem isIndepSet_degreeFiber_minDegree_of_isConnectedCM2Maximizer {V : Type*} 
 
 end MinDegreeIndepSet
 
-/-! ### 4. Upper Bounds on Maximum-Degree Vertices $|M(G)|$ (Proposition 3 and Corollary 1) -/
+/-! ### 4. Upper Bounds on Maximum-Degree Vertices $|M(G)|$ (Proposition 4 and Corollary 1) -/
 
 section MaxDegreeVertsBounds
 
@@ -1106,7 +1106,8 @@ theorem isConnectedCM2Maximizer_splitCliqueIndepJoin_four_one :
     IsConnectedCM2Maximizer (splitCliqueIndepJoin 4 1) := by
   have h14 : 1 ≤ 4 := by omega
   have hcard : Fintype.card (Fin 1 ⊕ Fin (4 - 1)) = 4 := card_verts_splitCliqueIndepJoin h14
-  refine ⟨connected_splitCliqueIndepJoin (le_refl 1), fun H _ hH ↦ ?_⟩
+  refine (isConnectedCM2Maximizer_iff _).mpr
+    ⟨connected_splitCliqueIndepJoin (le_refl 1), fun H _ hH ↦ ?_⟩
   have hval : complementarySecondZagrebIndex (splitCliqueIndepJoin 4 1) = 24 := by
     rw [complementarySecondZagrebIndex_splitCliqueIndepJoin h14]; norm_num
   rw [hval]

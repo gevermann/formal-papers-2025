@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, "Automatic boundedness of
-   some operators between ordered and topological vector spaces", arXiv:2505.02200,
+   some operators between ordered and topological vector spaces", arXiv:2505.02200v2,
    https://arxiv.org/abs/2505.02200. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,8 +18,8 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 /-!
 # Sharpness Examples for Automatic Boundedness in Ordered Banach Spaces
 
-Formalization of the three sharpness remarks following Theorem 1 in Emelyanov (`arXiv:2505.02200`,
-Section 2, lines 264–267):
+Formalization of the three sharpness remarks following Theorem 2.5 in Emelyanov
+(`arXiv:2505.02200v2`, Section 2, lines 264–267):
 
 1. **Norm completeness is essential**: on the incomplete normed Riesz space `c_{00} = WithLp ⊤
    (ℕ →₀ ℝ)` with the supremum norm (whose positive cone is closed and generating), the operator
@@ -39,7 +39,7 @@ Section 2, lines 264–267):
 
 ## Source correspondence
 
-- Sharpness remarks after Theorem 1 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 264–267).
+- Sharpness remarks after Theorem 2.5 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 264–267).
 
 ## Formalization Notes
 

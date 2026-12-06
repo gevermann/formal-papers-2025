@@ -13,6 +13,7 @@ module
 -/
 
 public import Papers.arxiv_2501_07646.CounterexampleType
+public import Papers.arxiv_2501_07646.DecreasingConditions
 public import Papers.arxiv_2501_07646.DFSCompleteness
 
 /-!

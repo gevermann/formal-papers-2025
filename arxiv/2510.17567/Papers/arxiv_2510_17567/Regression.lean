@@ -57,19 +57,19 @@ Ferreira and Cordeiro (`arXiv:2510.17567v1`):
 
 * Section 4 (unnumbered display, line 316) in `artigo_MOBXII-G.tex`:
   `lmobxiiwPdf`, `exp_mul_mobxiiwPdf_exp_eq_lmobxiiwPdf`, `lmobxiiwPdf_eq_inv_sigma_mul_std`.
-* `\label{LMOBXIIzpdf}` (Equation 15, lines 321–322) in
+* Section 4, Equation 15 (lines 321–322) in
   `artigo_MOBXII-G.tex`: `stdLmobxiiwPdf`, `stdLmobxiiwCdf`,
   `stdLmobxiiwSurvival`, `isCdf_stdLmobxiiwCdf`, `hasDerivAt_stdLmobxiiwCdf`.
-* `\label{regressionmodelLMOBXIIW}` (Equation 16, line 327) in
+* Section 4, Equation 16 (line 327) in
   `artigo_MOBXII-G.tex`: `lmobxiiwLinearPredictor`,
   `lmobxiiwResidual`, `lmobxiiwResponse_eq_linearPredictor_add_mul_residual`.
-* `\label{LMOBXIImle}` (Equation 17, lines 333–337) in
+* Section 4, Equation 17 (lines 333–337) in
   `artigo_MOBXII-G.tex`: `lmobxiiwCensoredLogLik`,
   `lmobxiiwCensoredLogLikExpanded`, `lmobxiiwCensoredLogLik_eq_expanded`.
 
 ## Formalization notes
 
-* In Equation (17) (`\label{LMOBXIImle}`, line 336 of `artigo_MOBXII-G.tex`), the final
+* In Equation (17) (line 336 of `artigo_MOBXII-G.tex`), the final
   occurrence of `z` inside the sum over $i \in F$ drops the subscript $i$; it is formalized as
   $z_i = \mathrm{lmobxiiwResidual}\;(y\;i)\;(v\;i)\;\eta\;\sigma$.
 -/
@@ -147,6 +147,7 @@ private theorem isCdf_minEvCdf : IsCdf minEvCdf := by
 and $z \in \mathbb{R}$,
 $F_Z(z) = 1 - \left\{1 + \left(\frac{2[1 - e^{-e^z}]}
 {2 - [1 - e^{-e^z}][2 - e^{-e^z}]}\right)^\tau\right\}^{-\lambda}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdLmobxiiwCdf (τ lam z : ℝ) : ℝ :=
   1 - (1 + (2 * (1 - Real.exp (-Real.exp z)) /
     (2 - (1 - Real.exp (-Real.exp z)) *
@@ -161,6 +162,7 @@ theorem stdLmobxiiwCdf_apply (τ lam z : ℝ) :
   rw [stdLmobxiiwCdf]
 
 /-- Standard LMOBXIIW survival function $S_Z(z) = 1 - F_Z(z)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdLmobxiiwSurvival (τ lam z : ℝ) : ℝ :=
   1 - stdLmobxiiwCdf τ lam z
 
@@ -185,6 +187,7 @@ $f(z) = \frac{2^\tau \tau \lambda \exp(z - e^z) \{2 + [1 - e^{-e^z}]^2\}
 [1 - e^{-e^z}]^{\tau - 1}}{\{2 - [1 - e^{-e^z}][2 - e^{-e^z}]\}^{\tau + 1}}
 \left\{1 + \left(\frac{2[1 - e^{-e^z}]}
 {2 - [1 - e^{-e^z}][2 - e^{-e^z}]}\right)^\tau\right\}^{-(\lambda + 1)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdLmobxiiwPdf (τ lam z : ℝ) : ℝ :=
   (2 ^ τ * τ * lam * Real.exp (z - Real.exp z) *
     (2 + (1 - Real.exp (-Real.exp z)) ^ 2) *
@@ -210,6 +213,7 @@ theorem stdLmobxiiwPdf_apply (τ lam z : ℝ) :
 
 /-- Location-scale LMOBXIIW cumulative distribution function for $Y = \mu + \sigma Z$:
 $F_Y(y) = F_Z((y - \mu)/\sigma)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lmobxiiwCdf (τ lam μ σ y : ℝ) : ℝ :=
   stdLmobxiiwCdf τ lam ((y - μ) / σ)
 
@@ -219,6 +223,7 @@ theorem lmobxiiwCdf_apply (τ lam μ σ y : ℝ) :
   rw [lmobxiiwCdf]
 
 /-- Location-scale LMOBXIIW survival function $S_Y(y) = 1 - F_Y(y)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lmobxiiwSurvival (τ lam μ σ y : ℝ) : ℝ :=
   1 - lmobxiiwCdf τ lam μ σ y
 
@@ -228,6 +233,7 @@ $f(y) = \frac{2^\tau \tau \lambda \exp(z - e^z) \{2 + [1 - e^{-e^z}]^2\}
 [1 - e^{-e^z}]^{\tau - 1}}{\sigma \{2 - [1 - e^{-e^z}][2 - e^{-e^z}]\}^{\tau + 1}}
 \left\{1 + \left(\frac{2[1 - e^{-e^z}]}
 {2 - [1 - e^{-e^z}][2 - e^{-e^z}]}\right)^\tau\right\}^{-(\lambda + 1)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lmobxiiwPdf (τ lam μ σ y : ℝ) : ℝ :=
   (2 ^ τ * τ * lam * Real.exp ((y - μ) / σ - Real.exp ((y - μ) / σ)) *
     (2 + (1 - Real.exp (-Real.exp ((y - μ) / σ))) ^ 2) *
@@ -447,12 +453,14 @@ theorem hasDerivAt_lmobxiiwCdf (τ lam μ σ y : ℝ) :
 
 /-- Linear predictor $\mu_i = \bm{v}_i^\top \bm{\eta}$: inner product of covariate vector
 $\bm{v} \in \mathbb{R}^p$ and regression coefficients $\bm{\eta} \in \mathbb{R}^p$. -/
+@[nolint defsWithUnderscore]
 def lmobxiiwLinearPredictor {p : ℕ} (v : Fin p → ℝ) (η : Fin p → ℝ) : ℝ :=
   ∑ j : Fin p, v j * η j
 
 /-- Standardized regression residual $z_i = (y_i - \bm{v}_i^\top \bm{\eta}) / \sigma$:
 standardized error term for log-response $y$, covariates $\bm{v}$, regression coefficients
 $\bm{\eta}$, and scale $\sigma$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lmobxiiwResidual {p : ℕ} (y : ℝ) (v η : Fin p → ℝ) (σ : ℝ) : ℝ :=
   (y - lmobxiiwLinearPredictor v η) / σ
 
@@ -469,6 +477,7 @@ $F \subseteq \{1, \ldots, n\}$ and right-censored index set $C = \{1, \ldots, n\
 $$\ell(\bm{\zeta}) = \sum_{i \in F} \log\left(\frac{1}{\sigma} f_Z(z_i)\right) +
 \sum_{i \in C} \log S_Z(z_i),$$
 where $z_i = (y_i - \bm{v}_i^\top \bm{\eta}) / \sigma$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lmobxiiwCensoredLogLik {n p : ℕ} (F : Finset (Fin n)) (y : Fin n → ℝ)
     (v : Fin n → Fin p → ℝ) (τ lam σ : ℝ) (η : Fin p → ℝ) : ℝ :=
   ∑ i ∈ F, Real.log ((1 / σ) * stdLmobxiiwPdf τ lam (lmobxiiwResidual (y i) (v i) η σ)) +
@@ -486,6 +495,7 @@ $$- (\lambda + 1)\sum_{i \in F} \log\left\{1 + \left(\frac{2[1 - e^{-e^{z_i}}]}
 {2 - [1 - e^{-e^{z_i}}][2 - e^{-e^{z_i}}]}\right)^\tau\right\}
 - \lambda \sum_{i \in C} \log\left\{1 + \left(\frac{2[1 - e^{-e^{z_i}}]}
 {2 - [1 - e^{-e^{z_i}}][2 - e^{-e^{z_i}}]}\right)^\tau\right\}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def lmobxiiwCensoredLogLikExpanded {n p : ℕ} (F : Finset (Fin n)) (y : Fin n → ℝ)
     (v : Fin n → Fin p → ℝ) (τ lam σ : ℝ) (η : Fin p → ℝ) : ℝ :=
   let d : ℝ := (F.card : ℝ)

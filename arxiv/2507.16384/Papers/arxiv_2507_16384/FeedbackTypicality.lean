@@ -25,10 +25,10 @@ Formalization of the finite-sample typicality bounds from Section 2.1.2 and Sect
   first-exit cylinder decomposition proving `kolmogorov_maximal_ineq_bernoulli`.
 - **Proposition 1 (`main.tex:334-363`)**: `prop1_optimalStrategy_exceed_le`, bounding
   `P(|S_n(h*, a, b)| > n μ) ≤ 1 / (4 n μ^2)` for the repaired optimal strategy `h*`.
-- **Lemma 1 (`\label{lemmimp}`, `main.tex:154-160`)**: `lemma1_feedback_typicality`, bounding
+- **Lemma 1 (`main.tex:154-160`)**: `lemma1_feedback_typicality`, bounding
   `P(|π_{X^n Y^n}(a, b) - π_{X^n}(a) W(b|a)| > μ) ≤ 1 / (4 n μ^2)` for all feedback strategies.
-- **3-variable SDMC type concentration (`eq:b`, `main.tex:501-505`)**:
-  `sdmc_triple_type_concentrate` and the source-errata counterexample `eqb_literal_counterexample`.
+- **3-variable SDMC type concentration (Eq. (38), `main.tex:501-505`)**:
+  `sdmc_triple_type_concentrate` and the discrepancy counterexample `eqb_literal_counterexample`.
 
 ## Main declarations
 
@@ -39,15 +39,15 @@ Formalization of the finite-sample typicality bounds from Section 2.1.2 and Sect
 ## Source correspondence
 
 In `main.tex` (`arXiv:2507.16384v1`):
-- Proposition 1 (`main.tex:334-363`, eq. `\eqref{eq:bound}`): `iidBernoulliScore`,
+- Proposition 1 (`main.tex:334-363`): `iidBernoulliScore`,
   `kolmogorov_maximal_ineq_bernoulli`, `prop1_optimalStrategy_exceed_le`.
-- Lemma `\label{lemmimp}` (`main.tex:154-160`): `lemma1_feedback_typicality`.
-- Section 3.1 (`main.tex:501-505`, eq. `\eqref{eq:b}`): `sdmc_triple_type_concentrate`,
+- Lemma 1 (`main.tex:154-160`): `lemma1_feedback_typicality`.
+- Section 3.1 (`main.tex:501-505`, Eq. (38)): `sdmc_triple_type_concentrate`,
   `eqb_literal_counterexample`.
 
 ## Formalization Notes
 
-- In Section 3.1 (`main.tex:501-505`, eq. `\eqref{eq:b}`), the centering term is written
+- In Section 3.1 (`main.tex:501-505`, Eq. (38)), the centering term is written
   `\pi_{X^n}(a) P_{Y|X}(b|a) P_S(c)` instead of `\pi_{X^n}(a) P_S(c) P_{Y|XS}(b|a,c)`.
   `eqb_literal_counterexample` demonstrates on `X = Y = S = Bool` with `P_S(true) = 2/5`,
   `W(y|x,s) = 1{y = s}`, `n = 1`, `μ = 4/5` that the literal bound `2/5 ≤ 25/64` fails.
@@ -69,7 +69,8 @@ section KolmogorovMaximal
 variable {Y : Type*}
 
 /-- Centered Bernoulli cumulative score `∑_{i=1}^k (1{y_i = b} - q(b))` on `p : Fin k → Y`. -/
-@[expose] def iidBernoulliScore [DecidableEq Y] (q : PMF Y) (b : Y) {k : ℕ} (p : Fin k → Y) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def iidBernoulliScore [DecidableEq Y] (q : PMF Y) (b : Y) {k : ℕ} (p : Fin k → Y) : ℝ :=
   ∑ i : Fin k, ((if p i = b then (1 : ℝ) else 0) - (q b).toReal)
 
 /-- Definitional unfolding of `iidBernoulliScore`. -/
@@ -554,7 +555,7 @@ section FeedbackTypicality
 
 variable {X Y : Type*}
 
-/-- **Proposition 1 (`main.tex:334-363`, eq. `\eqref{eq:bound}`)**: for `a' ≠ a`, `n > 0`, and
+/-- **Proposition 1 (`main.tex:334-363`)**: for `a' ≠ a`, `n > 0`, and
 `μ > 0`, `P(|S_n(h*, a, b)| > n μ) ≤ 1 / (4 n μ^2)` for `h* = optimalStrategy W a a' b μ n`. -/
 theorem prop1_optimalStrategy_exceed_le [Fintype Y] [DecidableEq X] [DecidableEq Y]
     (W : DiscreteChannel X Y) {a a' : X} (ha' : a' ≠ a) (b : Y)
@@ -673,7 +674,7 @@ theorem prop1_optimalStrategy_exceed_le [Fintype Y] [DecidableEq X] [DecidableEq
     field_simp
   linarith [hsum_h, hsum_pi, hcomp_ge, hkolm, hdiv]
 
-/-- **Lemma 1 (`\label{lemmimp}`, `main.tex:154-160`)**: for every causal feedback strategy
+/-- **Lemma 1 (`main.tex:154-160`)**: for every causal feedback strategy
 `h : FeedbackStrategy X Y n` (`n > 0`), `(a, b) ∈ X × Y`, and `μ > 0`,
 `P(|π_{X^n Y^n}(a, b) - π_{X^n}(a) W(b|a)| > μ) ≤ 1 / (4 n μ^2)`. -/
 theorem lemma1_feedback_typicality [Fintype Y] [DecidableEq X] [DecidableEq Y]
@@ -810,8 +811,8 @@ theorem sdmc_triple_type_concentrate {X Y S : Type*} [Fintype S] [Fintype Y]
   simp_rw [hrew]
   exact lemma1_feedback_typicality Waug hn hμ a (c, b) hLift
 
-/-- **Source discrepancy counterexample (`main.tex:501-505`, eq. `\eqref{eq:b}`)**: replacing
-`P_S(c) P_{Y|XS}(b|a,c)` in `\eqref{eq:b}` by the state-averaged product
+/-- **Source discrepancy counterexample (`main.tex:501-505`, Eq. (38))**: replacing
+`P_S(c) P_{Y|XS}(b|a,c)` in Eq. (38) by the state-averaged product
 `P_{Y|X}(b|a) P_S(c)` (`marginalStateChannel`) fails when `X = Y = S = Bool`,
 `P_S(true) = 2/5`, `W(y|x,s) = 1{y = s}`, `n = 1`, `μ = 4/5`, and `(a, b, c) = (true, true, true)`,
 where the exceedance probability equals `2/5 > 25/64 = 1 / (4 n μ^2)`. -/

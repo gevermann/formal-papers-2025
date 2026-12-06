@@ -22,14 +22,14 @@ Every definition, lemma, theorem, and remark in `arXiv:2504.02445v1` is formaliz
 
 ## Mathematical Summary & Module Mapping
 
-All paper-specific declarations reside in `namespace Papers.arxiv_2504_02445` and are re-exported by `Papers/arxiv_2504_02445.lean`:
+All paper-specific declarations reside in `namespace Papers.arxiv_2504_02445` across three modules:
 
 1. **`Papers/arxiv_2504_02445/MeasureTheory.lean` (Section 2: Measure Theory & $\mathrm{GL}(n, \mathbb{Q})$ Orbits)**
    - Models $\mathbb{R}^n$ as `EuclideanSpace ℝ (Fin n)` with its canonical $2$-norm, open balls `Metric.ball`, and $n$-dimensional Lebesgue `volume`, together with continuous linear equivalence actions `glRealEquiv` and `glRatEquiv` of `Matrix.GeneralLinearGroup (Fin n) ℝ` and `Matrix.GeneralLinearGroup (Fin n) ℚ`.
-   - **Theorem 4**: `lebesgue_density` and `lebesgue_density_ennreal` establish almost-everywhere convergence $\lim_{r \searrow 0} \mathcal{L}^n(B_r(x) \cap E) / \mathcal{L}^n(B_r(x)) = 1$ on open balls for measurable $E \subseteq \mathbb{R}^n$.
-   - **Lemma 5**: `intersection_volume_transitive` (in `EReal`, avoiding truncated subtraction even when $\mathcal{L}^n(M_1 \cap M_k) = \infty$) and `intersection_volume_transitive_real` prove $\mathcal{L}^n(M_1 \cap M_k) \ge \sum_{i=1}^{k-1} \mathcal{L}^n(M_i \cap M_{i+1}) - \sum_{i=2}^{k-1} \mathcal{L}^n(M_i)$ for $k \ge 3$ when $M_2, \dots, M_{k-1}$ have finite measure.
+   - **Theorem 4**: `lebesgue_density` and `lebesgue_density_ennreal` establish almost-everywhere convergence $\lim_{r \searrow 0} \mathcal{L}^n(B_r(x) \cap E) / \mathcal{L}^n(B_r(x)) = 1$ on open balls for Lebesgue measurable (`NullMeasurableSet E volume`) $E \subseteq \mathbb{R}^n$.
+   - **Lemma 5**: `intersection_volume_transitive` (in `EReal`, avoiding truncated subtraction even when $\mathcal{L}^n(M_1 \cap M_k) = \infty$) and `intersection_volume_transitive_real` prove $\mathcal{L}^n(M_1 \cap M_k) \ge \sum_{i=1}^{k-1} \mathcal{L}^n(M_i \cap M_{i+1}) - \sum_{i=2}^{k-1} \mathcal{L}^n(M_i)$ for $k \ge 3$ and Lebesgue measurable $M_1, \dots, M_k$ when $M_2, \dots, M_{k-1}$ have finite measure.
    - **Lemma 6**: `exists_glRat_ball_volume_approx` constructs $M \in \mathrm{GL}(n, \mathbb{Q})$ approximating $B_{r_b}(b)$ by $M(B_{r_a}(a))$ in both volume and overlap volume whenever $\|b\|_2 / \|a\|_2 = r_b / r_a$.
-   - **Theorem 7**: `glRatOrbit_ae_eq_univ` and `volume_compl_glRatOrbit_eq_zero` prove $\mathrm{GL}(n, \mathbb{Q}) \cdot A =_{\mathrm{a.e.}} \mathbb{R}^n$ for every measurable set $A \subseteq \mathbb{R}^n$ of positive Lebesgue measure, accompanied by the null-set sharpness witness `not_aeEqSet_glRatOrbit_singleton_zero_univ`.
+   - **Theorem 7**: `glRatOrbit_ae_eq_univ` and `volume_compl_glRatOrbit_eq_zero` prove $\mathrm{GL}(n, \mathbb{Q}) \cdot A =_{\mathrm{a.e.}} \mathbb{R}^n$ for every Lebesgue measurable set $A \subseteq \mathbb{R}^n$ of positive Lebesgue measure, accompanied by the null-set sharpness witness `not_aeEqSet_glRatOrbit_singleton_zero_univ`.
 
 2. **`Papers/arxiv_2504_02445/WienerTauberianL2.lean` (Section 2: $L_2(\mathbb{R}^n)$ Wiener Subspace Theorem & Fourier Covariance)**
    - Connects real $L_2(\mathbb{R}^n)$ (`Lp ℝ 2 volume`) and complex $L_2(\mathbb{R}^n)$ (`Lp ℂ 2 volume`) via `toComplexL2`, `reL2`, `imL2`, and the Plancherel transform `fourierL2Real`.

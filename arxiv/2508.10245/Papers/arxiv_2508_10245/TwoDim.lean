@@ -10,6 +10,11 @@ module
 -/
 
 public import Papers.arxiv_2508_10245.Defs
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # The Two-Dimensional Geode Numbers (Theorem 1 and First-Order Recurrences)

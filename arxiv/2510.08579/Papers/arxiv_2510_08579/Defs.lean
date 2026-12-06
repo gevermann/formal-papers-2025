@@ -79,34 +79,34 @@ Spectral and Nilpotent Ordering (SNO) of complex square matrices:
 ## Source correspondence
 
 Corresponds to `OperatorCompare_SNO_v3.tex`:
-* Section `\label{sec:Review Spectral and Nilpotent Ordering}`:
-  * `\label{eq1: dom ordering}`: `partitionSortedParts`, `partitionPartialSum`,
+* Section 2 (Review Spectral and Nilpotent Ordering):
+  * Eq. (1): `partitionSortedParts`, `partitionPartialSum`,
     `PartitionDominanceLe`, `PartitionDominanceLt`, `partitionDominanceLe_iff_dominates`,
     `partitionDominanceLt_iff_strictlyDominates`.
-  * `\label{eq: matrices setup}`: `eigenJordanPartition`,
+  * Eq. (2): `eigenJordanPartition`,
     `eigenJordanPartition_parts_of_isSimilar_jordanNormalMatrix`,
     `card_eigenJordanPartition_parts_eq_geomMult`, `sum_map_min_eigenJordanPartition`.
-  * `\label{def: SNO}`:
+  * Definition 1:
     `sortedEigenvalueList`, `sortedEigenvalues`, `distinctEigenvalues`,
     `flatMap_replicate_rootMultiplicity_eq_sortedEigenvalueList`, `WeakMajorizes`,
     `StrictWeakMajorizes`, `SpectralWeakLe`, `SpectralWeakLt`, `jordanPartitionAt`,
     `NilpotentOrderLiteral`, `NilpotentLexLe`, `NilpotentLt`, `SNOLiteralLe`, `SNOLe`, `SNOLt`.
-* Section `\label{sec:Spctral Ordering via Generalized Gershgorin Theorem}`:
-  * `\label{lma:sum keep lex order}`: `lexLe_add`.
+* Section 3.2 (Spectral Ordering via Generalized Gershgorin Theorem):
+  * Lemma 1: `lexLe_add`.
 
 ## Formalization Notes
 
-* Following `\label{eq1: dom ordering}`, prose states that strict dominance `p ⊲ q` between
+* Following Eq. (1), prose states that strict dominance `p ⊲ q` between
   partitions of `m` and `n` requires strict inequality of all partial sums for every `j ≥ 1`. When
-  `m = n` (the equal-multiplicity case used in `\label{def: SNO}`), partial sums agree for
+  `m = n` (the equal-multiplicity case used in Definition 1), partial sums agree for
   `j ≥ max m 1` (`not_forall_partitionPartialSum_lt_of_eq_sum`), so strict dominance is formalized
   in standard mathematical convention as `PartitionDominanceLe p q ∧ p.parts ≠ q.parts`
   (`PartitionDominanceLt`, equivalent to `q.StrictlyDominates p`).
-* In `\label{def: SNO}`, the literal existential clause defining `≼_N` requires `m_k(X₁) ⊴ m_k(X₂)`
+* In Definition 1, the literal existential clause defining `≼_N` requires `m_k(X₁) ⊴ m_k(X₂)`
   at some index `k` with equality before `k`, which allows `m_k(X₁) = m_k(X₂)` while later
   eigenvalue partitions disagree (`not_nilpotentOrderLiteral_antisymm_isSimilar` in
-  `Papers.arxiv_2510_08579.SNOSimilarity`), and `\label{eq3: def: SNO}` writes non-strict `≼_w`
-  rather than `≺_w` before the equal-spectrum tie-breaker `\label{eq4: def: SNO}`
+  `Papers.arxiv_2510_08579.SNOSimilarity`), and Eq. (4) writes non-strict `≼_w`
+  rather than `≺_w` before the equal-spectrum tie-breaker Eq. (5)
   (`not_snoLiteralLe_antisymm_isSimilar`). Both the literal relation (`NilpotentOrderLiteral`,
   `SNOLiteralLe`, used in the rank-certificate equivalence) and the transitive lexicographic
   preorder (`NilpotentLexLe`, `SNOLe`, reflexive closure of `NilpotentLt` and `SNOLt`) are
@@ -1246,7 +1246,7 @@ theorem sigmaPartitionDomLt_iff {x y : Σ m : ℕ, Nat.Partition m} :
     SigmaPartitionDomLt x y ↔ PartitionDominanceLt x.2 y.2 :=
   Iff.rfl
 
-/-- The literal existential nilpotent ordering clause from `\label{def: SNO}`: there exists `k`
+/-- The literal existential nilpotent ordering clause from Definition 1: there exists `k`
 below `max (distinctEigenvalues A).length (distinctEigenvalues B).length` such that
 `jordanPartitionAt A j = jordanPartitionAt B j` for all `j < k` and
 `SigmaPartitionDomLe (jordanPartitionAt A k) (jordanPartitionAt B k)`. -/
@@ -1315,7 +1315,7 @@ theorem nilpotentLexLe_iff {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℂ} :
       (∀ k : ℕ, jordanPartitionAt A k = jordanPartitionAt B k) ∨ NilpotentLt A B :=
   Iff.rfl
 
-/-- Literal SNO non-strict relation from `\label{eq3: def: SNO}`–`\label{eq4: def: SNO}`. -/
+/-- Literal SNO non-strict relation from Eqs. (4)–(5). -/
 def SNOLiteralLe {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) : Prop :=
   SpectralWeakLe A B ∨ (sortedEigenvalues A = sortedEigenvalues B ∧ NilpotentOrderLiteral A B)
 
@@ -1335,7 +1335,7 @@ theorem snoLiteralLe_iff {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℂ} :
   Iff.rfl
 
 /-- Strict Spectral and Nilpotent Ordering `A ≺_SN B`
-(`\label{eq5: def: SNO}`–`\label{eq6: def: SNO}`):
+(Eqs. (6)–(7)):
 either `SpectralWeakLt A B`, or `sortedEigenvalues A = sortedEigenvalues B ∧ NilpotentLt A B`. -/
 def SNOLt {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) : Prop :=
   SpectralWeakLt A B ∨ (sortedEigenvalues A = sortedEigenvalues B ∧ NilpotentLt A B)

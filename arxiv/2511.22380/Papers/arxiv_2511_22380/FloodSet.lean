@@ -159,7 +159,8 @@ def floodVals {n t : ℕ} (r : RunId n t) (m : ℕ) (i : Fin n) : Finset (Fin 2)
 @[simp]
 theorem floodVals_zero {n t : ℕ} (r : RunId n t) (i : Fin n) :
     floodVals r 0 i = {r.initVal i} := by
-  simp [floodVals, exchangeState_eq_runState, runState_zero]
+  have h := runState_zero (floodExchange n) DecisionProtocol.noop r i
+  simp [floodVals, exchangeState_eq_runState, h]
 
 /-- Characterization of `exchangeState (floodExchange n)` at every nonfailed point `(r, m)`. -/
 theorem floodExchange_state_eq {n t : ℕ} (r : RunId n t) (m : ℕ) (i : Fin n)

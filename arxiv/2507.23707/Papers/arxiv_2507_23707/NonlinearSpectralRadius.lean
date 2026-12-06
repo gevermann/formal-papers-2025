@@ -821,4 +821,6 @@ theorem IsGeneralInterference.convexOn_orthant_spectralGauge_of_posOrthant [NeZe
 
 end LinearAndSpectralGauge
 
+attribute [nolint defsWithUnderscore] nlSpectralRadius spectralGauge
+
 end Papers.arxiv_2507_23707

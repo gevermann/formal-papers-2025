@@ -15,26 +15,26 @@ public import Papers.arxiv_2506_14333.Defs
 /-!
 # Pullback Integral and `L^q` Inequalities for Weakly Agreeing Families
 
-Formalization of Lemma 2.3 (`\label{lm:IfA(u)}`, `\eqref{IfA(u)}`) and its Bochner `L¹`, `L^q`
-(`0 < q < ∞`), and `L^∞` companions from A. R. Mirotin, *Boundedness of Hausdorff-type operators
-with two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`).
+Formalization of Lemma 2.3 (Lemma 3, `Bdd_Lq_Lp_arXiv.tex:140-145`, Eq. (4)) and its Bochner `L¹`,
+`L^q` (`0 < q < ∞`), and `L^∞` companions from A. R. Mirotin, *Boundedness of Hausdorff-type
+operators with two-variable kernels on Lebesgue spaces* (`arXiv:2506.14333v1`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2506.14333».lintegral_comp_le_of_agreesWeaklyWith`: extended nonnegative pullback
+* `Papers.arxiv_2506_14333.lintegral_comp_le_of_agreesWeaklyWith`: extended nonnegative pullback
   inequality for `g : S' → ℝ≥0∞`.
-* `Papers.«arxiv-2506.14333».integral_comp_le_of_agreesWeaklyWith`: Bochner `L¹` pullback
+* `Papers.arxiv_2506_14333.integral_comp_le_of_agreesWeaklyWith`: Bochner `L¹` pullback
   inequality for nonnegative `ν'`-integrable functions.
-* `Papers.«arxiv-2506.14333».eLpNorm_comp_le_of_agreesWeaklyWith` and
-  `Papers.«arxiv-2506.14333».memLp_comp_of_agreesWeaklyWith`: `L^q` (`0 < q < ∞`) seminorm bound
+* `Papers.arxiv_2506_14333.eLpNorm_comp_le_of_agreesWeaklyWith` and
+  `Papers.arxiv_2506_14333.memLp_comp_of_agreesWeaklyWith`: `L^q` (`0 < q < ∞`) seminorm bound
   and membership preservation.
-* `Papers.«arxiv-2506.14333».eLpNorm_top_comp_le_of_agreesWeaklyWith` and
-  `Papers.«arxiv-2506.14333».memLp_top_comp_of_agreesWeaklyWith`: `L^∞` seminorm bound and
+* `Papers.arxiv_2506_14333.eLpNorm_top_comp_le_of_agreesWeaklyWith` and
+  `Papers.arxiv_2506_14333.memLp_top_comp_of_agreesWeaklyWith`: `L^∞` seminorm bound and
   membership preservation for measurable sections `A u`.
 
 ## Source correspondence
 
-* Section 2 (`\label{lm:IfA(u)}`, `\eqref{IfA(u)}`):
+* Section 2, Lemma 2.3 (Lemma 3, `Bdd_Lq_Lp_arXiv.tex:140-145`, Eq. (4)):
   `lintegral_comp_le_of_agreesWeaklyWith`, `integral_comp_le_of_agreesWeaklyWith`,
   `memLp_comp_of_agreesWeaklyWith`, `eLpNorm_comp_le_of_agreesWeaklyWith`,
   `eLpNorm_top_comp_le_of_agreesWeaklyWith`, and `memLp_top_comp_of_agreesWeaklyWith`.

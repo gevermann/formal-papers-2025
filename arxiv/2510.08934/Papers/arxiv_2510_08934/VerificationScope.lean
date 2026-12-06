@@ -19,15 +19,15 @@ import Mathlib.Tactic.FinCases
 /-!
 # Verification Scope: Local Soundness, Implicational Separation, and Arithmetic Boundary
 
-Formalization of Section 4.2 and the proof-theoretic
-boundaries discussed in Section 3.2 (`\label{subsec:axiom-heads}`, Hilbert--Ackermann 1928) and
-Section 4.3 (`\label{subsec:no-reflection}`, Gödel 1931 and Löb 1955) of Milan Rosko,
+Formalization of Section 4.2 (`content.tex:310–322`) and the proof-theoretic boundaries discussed
+in Section 3.2 (`content.tex:228–247`, Hilbert--Ackermann 1928) and Section 4.3
+(`content.tex:324–328`, Gödel 1931 and Löb 1955) of Milan Rosko,
 *On the Golden Ratio and Stable Self-Application* (`arXiv:2510.08934v1`).
 
 ## Main declarations
 
 - `Papers.arxiv_2510_08934.line_local_soundness`: preservation of semantic validity along any
-  accepted line `j` relative to earlier lines `< j` in a derivation `D`.
+  accepted line `j` relative to its earlier cited lines in a derivation `D`.
 - `Papers.arxiv_2510_08934.local_soundness`: derivation-level local soundness for any intended
   semantics `Valid : PropForm ℕ → Prop` validating `K`, `S`, and Modus Ponens.
 - `Papers.arxiv_2510_08934.code_local_soundness`: code-level local soundness over arbitrary
@@ -69,8 +69,9 @@ open FirstOrder FirstOrder.Language
 
 /-- Linewise local soundness: if an intended semantics `Valid : PropForm ℕ → Prop` validates
 the axiom schemas `K` and `S` and preserves validity under Modus Ponens, then whenever line
-`j < D.length` is accepted by the checker and all earlier lines `< j` decode to valid implicational
-formulas, line `j` also decodes to a valid implicational formula. -/
+`j < D.length` is accepted by the checker and its earlier cited lines (the two indices
+`mpTagLeft` and `mpTagRight` when line `j` carries an MP tag; none for an axiom step) decode to
+valid implicational formulas, line `j` also decodes to a valid implicational formula. -/
 theorem line_local_soundness {Valid : PropForm ℕ → Prop}
     (hK : ∀ A B : PropForm ℕ, IsImplicational A → IsImplicational B → Valid (kSchema A B))
     (hS : ∀ A B C : PropForm ℕ, IsImplicational A → IsImplicational B → IsImplicational C →
@@ -78,8 +79,10 @@ theorem line_local_soundness {Valid : PropForm ℕ → Prop}
     (hMP : ∀ A B : PropForm ℕ, IsImplicational A → IsImplicational B →
       Valid (A.imp B) → Valid A → Valid B)
     {D : List ℕ} {j : ℕ} (hacc : IsAcceptedLine D j)
-    (hprev : ∀ i < j, ∃ ψ : PropForm ℕ,
-      decodePropForm? (lineFormula (D.getD i 0)) = some ψ ∧ IsImplicational ψ ∧ Valid ψ) :
+    (hcited : ∀ i, isMPTag (lineTag (D.getD j 0)) →
+      (i = mpTagLeft (lineTag (D.getD j 0)) ∨ i = mpTagRight (lineTag (D.getD j 0))) →
+      ∃ ψ : PropForm ℕ,
+        decodePropForm? (lineFormula (D.getD i 0)) = some ψ ∧ IsImplicational ψ ∧ Valid ψ) :
     ∃ φ : PropForm ℕ,
       decodePropForm? (lineFormula (D.getD j 0)) = some φ ∧ IsImplicational φ ∧ Valid φ := by
   rw [isAcceptedLine_iff] at hacc
@@ -95,9 +98,9 @@ theorem line_local_soundness {Valid : PropForm ℕ → Prop}
       · rw [heq, decodePropForm?_encodePropForm]
       · simp [sSchema_def, hA, hB, hC]
   · rw [isMPAligned_iff] at hmp
-    rcases hmp with ⟨_, _, hpj, hqj, _, _, hφ, hparse⟩
-    rcases hprev _ hpj with ⟨A, hdecA, hA_imp, hA_val⟩
-    rcases hprev _ hqj with ⟨AB, hdecAB, _, hAB_val⟩
+    rcases hmp with ⟨_, hmptag, _, _, _, _, hφ, hparse⟩
+    rcases hcited _ hmptag (Or.inl rfl) with ⟨A, hdecA, hA_imp, hA_val⟩
+    rcases hcited _ hmptag (Or.inr rfl) with ⟨AB, hdecAB, _, hAB_val⟩
     rcases (isImplFormCode_iff_exists (lineFormula (D.getD j 0))).mp hφ with ⟨B, hB_imp, heB⟩
     have heA : encodePropForm A = lineFormula (D.getD _ 0) :=
       encodePropForm_of_decodePropForm?_eq_some hdecA
@@ -127,8 +130,15 @@ theorem local_soundness_all_lines {Valid : PropForm ℕ → Prop}
   induction j using Nat.strongRecOn with
   | ind j ih =>
     intro hj
-    exact line_local_soundness hK hS hMP (hlines j hj) fun i hij ↦
-      ih i hij (hij.trans hj)
+    refine line_local_soundness hK hS hMP (hlines j hj) fun i hmptag hi ↦ ?_
+    have hlt : i < j := by
+      rcases (isAcceptedLine_iff D j).mp (hlines j hj) with ⟨_, ⟨hax, _⟩ | hmp⟩
+      · rw [isAxiomTag_def] at hax
+        rw [hax] at hmptag
+        exact False.elim (not_isMPTag_axiomTag hmptag)
+      · rcases (isMPAligned_iff D j).mp hmp with ⟨_, _, hpj, hqj, _⟩
+        rcases hi with rfl | rfl <;> assumption
+    exact ih i hlt (hlt.trans hj)
 
 /-- **Proposition (Local soundness)**: if `W(⌈φ⌉, D)` holds and the intended semantics validates
 `K`, `S`, and Modus Ponens, then `φ` is valid. -/
@@ -205,6 +215,7 @@ theorem isTautology_of_isBoundedWitness {φ : PropForm ℕ} {D : List ℕ}
 /-! ### Explicit SKK Derivation Witness and Negative Checks -/
 
 /-- Explicit 5-line derivation code of `A → A` from `S`, `K`, and Modus Ponens. -/
+@[nolint defsWithUnderscore]
 def identityDerivCode (A : PropForm ℕ) : List ℕ :=
   let cAA := encodePropForm (A.imp A)
   let cS := encodePropForm (sSchema A (A.imp A) A)
@@ -300,10 +311,12 @@ theorem boundedWitness_negative_witnesses :
 
 /-- Three-valued Heyting (Gödel `G3`) implication on `Fin 3`: `x ⇒ y = 2` if `x ≤ y`, else `y`.
 -/
+@[nolint defsWithUnderscore]
 def heytingImp (x y : Fin 3) : Fin 3 :=
   if x ≤ y then 2 else y
 
 /-- Three-valued Heyting evaluation of `PropForm ℕ`. -/
+@[nolint defsWithUnderscore]
 def heytingEval (v : ℕ → Fin 3) : PropForm ℕ → Fin 3
   | .var n => v n
   | .bot => 0
@@ -338,10 +351,12 @@ theorem heytingEval_eq_two_of_isBoundedWitness {φ : PropForm ℕ} {D : List ℕ
     exact heytingImp_mp (hAB w) (hA w)
 
 /-- Peirce's law `((p_0 → p_1) → p_0) → p_0`. -/
+@[nolint defsWithUnderscore]
 def peirceFormula : PropForm ℕ :=
   (((PropForm.var 0).imp (.var 1)).imp (.var 0)).imp (.var 0)
 
 /-- Double-negation elimination `((p_0 → ⊥) → ⊥) → p_0`. -/
+@[nolint defsWithUnderscore]
 def dneFormula : PropForm ℕ :=
   (((PropForm.var 0).imp .bot).imp .bot).imp (.var 0)
 

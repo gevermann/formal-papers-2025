@@ -17,7 +17,7 @@ axioms.
 
 - **Source location**: `arXiv:2508.16345v1`, Section 2.3 (`master.tex`, lines 263–267),
   in connection with Section 2.1 (`master.tex`, lines 189–199) and Theorem 1
-  (`\label{thm:safety_transfer}`, `master.tex`, lines 271–273).
+  (`master.tex`, lines 271–273).
 - **Note**: Section 2.1 defines runs and outcomes of a strategy without restricting the
   initial state $s_0 \in S$ (`master.tex:189, 193`), defines a run to be safe with respect to
   $\varphi \subseteq S$ when $s_i \in \varphi$ for all $i \ge 0$ (`master.tex:198`), and defines a
@@ -52,9 +52,9 @@ axioms.
 
 ### 2. Candidate Origin, Repair Assignment, and Dimension Exhaustion in Algorithm 1 (`CAAP`)
 
-- **Source location**: `arXiv:2508.16345v1`, Appendix C (`\label{appendix:caapalgorithm}`,
-  Algorithm 1 `\label{alg:caap}`, `master.tex`, lines 804, 823–824, and 860), in connection with
-  Definition 3 (`\label{def:deltaP}`, `master.tex`, lines 755–758).
+- **Source location**: `arXiv:2508.16345v1`, Appendix C (Algorithm 1, `master.tex`, lines 769–860;
+  specifically lines 804, 823–824, and 860), in connection with Definition 3 (`master.tex`,
+  lines 755–758).
 - **Note**:
   1. Line 12 of Algorithm 1 (`master.tex:804`) defines the candidate region as
      $R' \gets (p^{\max}, p^{\max} + \Delta'_p)$ rather than
@@ -85,6 +85,28 @@ axioms.
   `Papers/arxiv_2508_16345/CaapAlgorithm.lean`) preserves termination on every finite bounds table
   and guarantees that the returned expansion vector satisfies `IsMaximalExpansionVec`
   (Definition 3), proved in `Papers.arxiv_2508_16345.caapExpandRegion_isMaximalExpansionVec`.
+
+### 3. Explicit Grid-Domain Hypotheses and Algorithmic Conventions
+
+- **Grid positivity and offset lower bound** (`master.tex`, lines 241–245): For half-open cells
+  $\prod_i [\omega_i + p_i \gamma_i, \omega_i + (p_i + 1)\gamma_i)$ with $p \in \mathbb{N}^k$ to
+  be nonempty and partition $S$, the paper tacitly requires $\gamma_i > 0$ and $\omega_i \le s_i$
+  for all $s \in S$. The formalization states these conditions explicitly as `(hγ : ∀ i, 0 < γ i)`
+  and `(hω : ∀ s ∈ M.states, ∀ i, ω i ≤ s i)` in `finite_gridCells`, `safety_transfer`, and
+  downstream theorems.
+- **Zero-based `BoundsTable` indexing** (`maxparts_new.tex`, lines 35, 48, 113): `BoundsTable` and
+  `IndexRegion` index grid coordinates in `Fin k → ℤ` using 0-based indices (`0 ≤ pMin` and
+  `pMax ≤ size` for `InGrid`), matching the 0-based region notation in `maxparts_new.tex:113`;
+  `exampleMatrixBounds_stateAt_zero_two` maps 0-based `![0, 2]` (1-based `(1, 3)` in
+  `maxparts_new.tex:35, 48`) to `(0, 3)`.
+- **Deterministic tie-breaking and residual Rule 3 checks in `CAAP`** (`master.tex`, lines 766–767,
+  801, 818; `maxparts_new.tex`, line 111): `chooseLowestRegion` selects the lexicographically
+  minimal region in `P_rem` (`master.tex:766`), `caapExpandRegionLoop` deterministically picks the
+  least non-exhausted index in `Fin k` in place of uniform random selection (`master.tex:767, 801`),
+  and `caapCoarsenLoop` checks Expansion Rule 3 against the active residual partition `P_rem`
+  (since covered regions in `P_fixed` are already disjoint by Rule 2 and partially trimmed regions
+  are represented by their residual sub-regions in `P_rem`, preserving `IsValidResidualState` and
+  the region-count bound `caapCoarsen_length_le`).
 
 ## Source & Attribution
 
@@ -128,9 +150,10 @@ axioms or imported megatheorems:
   demonstrating strict region-count reduction while preserving the shield guarantee.
 
 Empirical Uppaal runtime benchmarks and statistical confidence intervals in Section 5 and concrete
-Uppaal query-parser syntax in Appendix A are software evaluation artifacts outside formal theorem
-scope. Two statement/pseudocode discrepancies in Section 2.3 and Appendix C are documented with
-counterexamples and amended theorems in `## Formalization Notes`.
+Uppaal query-string tool syntax in Appendix A are empirical software evaluation artifacts outside
+the scope of formal theorem proving. Two statement/pseudocode discrepancies in Section 2.3 and
+Appendix C, together with explicit grid-domain hypotheses and algorithmic conventions, are
+documented in `## Formalization Notes`.
 
 ## Module Overview
 
@@ -140,4 +163,3 @@ counterexamples and amended theorems in `## Formalization Notes`.
 | Section 3, Appendix B, Appendix D | `Papers/arxiv_2508_16345/SamplingAndExtensions.lean` | Systematic $n^k$ sampling (`ncard_cellSamples_eq_pow`), cell-uniform exactness, `simCellReachable` underapproximation, dummy cell $C_{\mathrm{out}}$ (`OutOfBoundsMode`), variable omission soundness & counterexample, `StateSpaceTransform` commutative square, mechanical-energy pushforward `EMDP.mapBouncingBallEnergy` |
 | Section 4, Appendix E | `Papers/arxiv_2508_16345/DecisionTreeRegions.lean` | `AxisDecisionTree`, `leafBoxes`, `BoundsTable`, `IndexRegion`, `cells_sdiff_empty_or_rectangular_iff`, `sdiffResidual`, `IsLegalExpansion` (Definition 2) with benchmark checks, `regionsToDecisionTree` equivalence & refinement |
 | Appendix C, Section 4 | `Papers/arxiv_2508_16345/CaapAlgorithm.lean` | `IsMaximalExpansionVec` (Definition 3), existence/non-uniqueness/non-convexity, `repairAlongDim`, Algorithm 1 counterexample & repaired `caapExpandRegion` / `caapCoarsen` / `caapCompactTree`, end-to-end `isShield_caapCompactTree_of_gridShield` & 2D strict-reduction witness |
-| Umbrella | `Papers/arxiv_2508_16345.lean` | Public re-export of all four modules |

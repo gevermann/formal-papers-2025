@@ -1,14 +1,14 @@
 # Brownian Motion on Spaces of Discrete Regular Curves
 
-Lean 4 formalization of Karen Habermann and Emmanuel Hartman, *Brownian motion on spaces of discrete regular curves* (`arXiv:2510.24593v1`, DOI: `10.1214/26-ECP768`, *Electronic Communications in Probability*, Vol. 31, 2026, Art. 20, 1–11). All paper-specific declarations reside in `namespace Papers.arxiv_2510_24593` and are exported through `Papers/arxiv_2510_24593.lean`.
+Lean 4 formalization of Karen Habermann and Emmanuel Hartman, *Brownian motion on spaces of discrete regular curves* (`arXiv:2510.24593v1`, DOI: `10.1214/26-ECP768`, *Electronic Communications in Probability*, Vol. 31, 2026, Art. 20, 1–11). All paper-specific declarations reside in `namespace Papers.arxiv_2510_24593` across the modules in `Papers/arxiv_2510_24593/`.
 
 ## Formalization Notes
 
 Source: Karen Habermann and Emmanuel Hartman, *Brownian motion on spaces of discrete regular curves*, `arXiv:2510.24593v1` (`main.tex`, DOI: `10.1214/26-ECP768`).
 
-### 1. Display Equation `(1)` (`\label{eq:keyestimate}`, `main.tex` lines 245–248)
+### 1. Display Equation `(1)` (`main.tex:245-248`)
 
-- **Location in compiled TeX**: Section 2, inside the proof of Lemma 6, lines 244–248.
+- **Location in compiled TeX**: Section 2, inside the proof of Lemma 6, `main.tex:244-248`.
 - **Statement in `arXiv:2510.24593v1`**: Quoting Cerqueira–Hartman–Klassen–Bauer [5, Proof of Lemma 4.4], for $m \ge 2$ and a curve $v : [0, T) \to \mathbb{R}_*^{d \times n}$ with $\left.\frac{\mathrm{d}}{\mathrm{d}t} v(t)\right|_{t=0} = h$, display equation `(1)` is printed as
   $$\left|\left.\frac{\mathrm{d}}{\mathrm{d}t} \log |e_i(v(t))|\right|_{t=0}\right| \le \frac{1}{2^{m-1}} g_v^m(h, h).$$
 - **Formalization note**: For general initial velocities $h \in T_v \mathbb{R}_*^{d \times n}$, the left-hand side is $1$-homogeneous in $h$ whereas the quadratic form $g_v^m(h, h)$ is $2$-homogeneous, because the square root on the Riemannian norm $\|h\|_{g^m} = \sqrt{g_v^m(h, h)}$ from [5, Proof of Lemma 4.4] was omitted in display `(1)`. Along a homothety curve $\gamma(t) = (1 + \varepsilon t) v_0$ through the regular $n$-gon $v_0 \in \mathbb{R}_*^{d \times n}$ ($d \ge 2$, $n \ge 3$, $m \ge 2$) with $\varepsilon = (g_{v_0}^m(v_0, v_0) + 1)^{-1} > 0$, one has $\left|\left.\frac{\mathrm{d}}{\mathrm{d}t} \log |e_i(\gamma(t))|\right|_{t=0}\right| = \varepsilon > 2^{-(m-1)} \varepsilon^2 g_{v_0}^m(v_0, v_0) = 2^{-(m-1)} g_{v_0}^m(h, h)$; this is verified in `Papers.arxiv_2510_24593.exists_counterexample_unrooted_keyEstimate` (`Papers/arxiv_2510_24593/GeodesicCompleteness.lean`).
@@ -16,23 +16,27 @@ Source: Karen Habermann and Emmanuel Hartman, *Brownian motion on spaces of disc
   $$\left|\left.\frac{\mathrm{d}}{\mathrm{d}t} \log |e_i(v(t))|\right|_{t=0}\right| \le \frac{1}{2^{m-1}} \sqrt{g_v^m(h, h)},$$
   proved in `Papers.arxiv_2510_24593.abs_derivWithin_log_edgeLength_le` (`Papers/arxiv_2510_24593/GeodesicCompleteness.lean`). Along unit-speed curves ($g_v^m(h, h) = 1$) both expressions agree, so Lemma 6, Proposition 7, and Theorems 1–3 hold verbatim as stated in `arXiv:2510.24593v1`.
 
+### 2. Grigor'yan's Volume-Growth Criterion (Theorem 2 and Theorem 3, `main.tex:159-172`, `main.tex:309-316`)
+
+- All declarations in this formalization—including Theorem 3 (`grigoryan_stochastic_completeness`), Theorem 2 (`isStochasticallyComplete_regularCurveManifold`), and the completeness witnesses (`regularPolygon_completeness_witness`, `regularPolygon_stochasticCompleteness_witness`)—are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), invoking the proved `PaperLib` theorems `ProbabilityTheory.isStochasticallyComplete_of_tendsto_integral_div_log_geodesicBallVolume` and `ProbabilityTheory.isStochasticallyComplete_of_grigoryan` in `PaperLib.Probability.Diffusion.GrigoryanCriterion`.
+
 ## Source & Attribution
 
 - **Title**: *Brownian motion on spaces of discrete regular curves*
 - **Author(s)**: Karen Habermann, Emmanuel Hartman
 - **Copyright**: Copyright © 2025 Karen Habermann, Emmanuel Hartman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.24593 (`arXiv:2510.24593v1`, formalized version `arXiv:2510.24593v1`); DOI: https://doi.org/10.1214/26-ECP768; Electronic Communications in Probability, Volume 31 (2026), Article Number 20, 1-11 (Rank #138)
+- **Source**: https://arxiv.org/abs/2510.24593 (`arXiv:2510.24593v1`, formalized version `arXiv:2510.24593v1`); DOI: https://doi.org/10.1214/26-ECP768; Electronic Communications in Probability, Volume 31 (2026), Article Number 20, 1-11
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every compiled mathematical definition, lemma, proposition, theorem, discretization algorithm, and Section 4 analytical calculation in `main.tex` (`arXiv:2510.24593v1`) is formalized on smooth Riemannian manifold and martingale-problem carriers:
+Every compiled mathematical definition, lemma, proposition, theorem, discretization algorithm, and Section 4 analytical calculation in `main.tex` (`arXiv:2510.24593v1`) is formalized on smooth Riemannian manifold and martingale-problem carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - Section 1 smooth manifold and discrete Sobolev Riemannian metric constructions (`DiscreteRegularCurves`, `sobolevMetric`, `SobolevCurveSpace`, path-connectedness for $d \ge 2$ and $n \ge 3$, `RegularCurveManifold`, and regular $n$-gon witnesses);
 - Theorem 1: both directions of the geodesic completeness characterization $(\mathbb{R}_*^{d \times n}, g^m)$ is geodesically complete if and only if $m \ge 2$ (for $d \ge 2$, $n \ge 3$);
-- Theorem 3 (`\label{thm:grigoryan}`, `grigoryan_stochastic_completeness`, citing Grigor'yan 1986/1999) and Theorem 2 (`\label{thm:stocomplete}`, `isStochasticallyComplete_regularCurveManifold`) establishing stochastic completeness for $m \ge 2$;
+- Theorem 3 (`main.tex:166-172`, `grigoryan_stochastic_completeness`, citing Grigor'yan 1986/1999) and Theorem 2 (`main.tex:159-161`, `main.tex:309-316`, `isStochasticallyComplete_regularCurveManifold`) establishing stochastic completeness for $m \ge 2$;
 - Lemma 4: reduced coprime rational representation of $g_v^m(h, h)$ in the Euclidean edge lengths over `MvPolynomial (Fin n) ℝ` with denominator factors restricted to $|e_i(v)|$, $|e_i(v)| + |e_{i-1}(v)|$, and $\sum_{i=0}^{n-1} |e_i(v)|$;
 - Coordinate Riemannian volume density identity $\mathrm{vol}_{g^m} = \sqrt{\det \mathbf{G}^m}\,\mathrm{d}V$ and Lemma 5: Hadamard upper bound on $\det \mathbf{G}^m(v)$ by a reduced edge-rational function;
 - Lemma 6: exponential upper and lower bounds on edge lengths and Euclidean diameter bounds on Riemannian geodesic balls $B_{g^m}(v_0, r)$ for $m \ge 2$;
@@ -52,4 +56,4 @@ Every compiled mathematical definition, lemma, proposition, theorem, discretizat
 | `Papers/arxiv_2510_24593/EulerMaruyama.lean` | Inverse metric matrix `sobolevInvMetricMatrix`, Cholesky diffusion factor `sobolevCholeskyDiffusion` ($\sigma\sigma^\top = (\mathbf{G}^m)^{-1}$), coordinate Brownian drift `sobolevBrownianDrift` and log-determinant formulas, coordinate generator identity `halfLaplaceBeltrami_sobolevCurveSpace_eq_drift_add_diffusion`, and Algorithm 1 (`eulerMaruyamaStep`, `eulerMaruyamaFiniteTrajectory`). |
 | `Papers/arxiv_2510_24593/Triangles.lean` | Normalized planar triangles `NormalizedTriangles`, smooth embedding `triangleEmbed`, conformal factors `triangleConformalFactor` ($f_m$), pullback conformal identity `pullback_sobolevMetric_triangleEmbed`, closed forms for $f_0, f_1, f_2$, and $r \to 0^+$ singularity asymptotics (`tendsto_triangleConformalFactor_zero`, `tendsto_mul_triangleConformalFactor_one`, `tendsto_sq_mul_triangleConformalFactor_two`, `exists_pos_tendsto_pow_mul_triangleConformalFactor`). |
 | `PaperLib/Probability/Diffusion/RiemannianBrownian.lean` | Paper-independent Stroock–Varadhan martingale-problem formulation of exploding and global Riemannian Brownian motion via $\frac{1}{2}\Delta_M$ on `OnePoint M`, explosion time, stochastic completeness, geodesic ball volume, compact/Euclidean base cases, and super-quadratic sharpness under standard Lean axioms. |
-| `PaperLib/Probability/Diffusion/GrigoryanCriterion.lean` | Quadratic-exponential criticality theorems under standard Lean axioms, Grigor'yan's volume-growth criterion `ProbabilityTheory.isStochasticallyComplete_of_grigoryan`, and unclamped-logarithm, quadratic-exponential, compact, and Euclidean corollaries. |
+| `PaperLib/Probability/Diffusion/GrigoryanCriterion.lean` | Quadratic-exponential criticality theorems under standard Lean axioms, Grigor'yan's volume-growth criterion `ProbabilityTheory.isStochasticallyComplete_of_grigoryan` and `ProbabilityTheory.isStochasticallyComplete_of_tendsto_integral_div_log_geodesicBallVolume`, and quadratic-exponential, compact, and Euclidean corollaries. |

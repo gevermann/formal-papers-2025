@@ -19,6 +19,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
+import Mathlib.Tactic.Linter.Style
+
 /-!
 # Formalization Note Counterexamples and Joint Non-Vacuity Witness
 
@@ -31,19 +33,19 @@ This module formalizes:
      whenever $\underline{u} < 0$, breaking Lemma 1 and Problem 2
      admissibility.
    - `erratum2_not_isMayerStronglyNormal_abnormal`: the literal $\mathbb{R}^{n+1} \setminus \{0\}$
-     quantifier in Definition 1 (, `IsMayerStronglyNormal`) fails on
+     quantifier in Definition 1 (`main.tex:368`, `IsMayerStronglyNormal`) fails on
      abnormal costate directions $(p_0, p_{c0}) = (0, 1)$ whenever $\psi = 0$ and
      $|\mathcal{U}| \ge 2$.
    - `erratum3_pointwise_everywhere_extremePoint_fails`: the pointwise everywhere inclusion
-     $u^*(t) \in \mathcal{U}$ on $[0, t_f]$ in Theorem 1 fails on
+     $u^*(t) \in \mathcal{U}$ on $[0, t_f]$ in Theorem 1 (`main.tex:420`) fails on
      zero-measure boundary/switching sets where an admissible relaxed control takes an interior
      convex-hull value without changing the trajectory or cost; the conclusion holds off a finite
      switching set $S \cup \{0, t_f\}$ and everywhere for the modified discrete control
      $u_{\mathrm{feas}}$.
    - `erratum4_minCost_conv_and_normality_fails`: defining
      $\underline{u} = \min_{u \in \mathcal{U}} \psi(u)$ rather than
-     $\min_{u \in \mathrm{conv}(\mathcal{U})} \psi(u)$ (`main.tex` lines 130, 380,
-     ) allows $\psi(u) < \underline{u}$ on
+     $\min_{u \in \mathrm{conv}(\mathcal{U})} \psi(u)$ (`main.tex:130, 133, 380`, Lemma 3)
+     allows $\psi(u) < \underline{u}$ on
      $\mathrm{conv}(\mathcal{U})$ and breaks literal Lemma 3, since normal-extremal Mayer strong
      normality can hold on $\tilde{\mathcal{U}}_e$ while Lagrange strong normality fails on
      $\mathrm{conv}(\mathcal{U})$.
@@ -55,13 +57,11 @@ This module formalizes:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2511.07711v1`), Section 2
-  (, line 130), Section 3 (, line 206),
-  Section 4 (, , line 380,
-  ).
+- `main.tex` (`arXiv:2511.07711v1`), Section 2 (`main.tex:130, 133`), Section 3 (`main.tex:206`),
+  and Section 4 (Definition 1, Lemma 2, Lemma 3, Theorem 1; `main.tex:368, 374, 380, 420`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_07711
 
@@ -73,6 +73,7 @@ open scoped Matrix
 section SourceErrataCounterexamples
 
 /-- Helper constructor embedding a scalar $x \in \mathbb{R}$ into $\mathbb{R}^1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def vec1 (x : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 fun _ : Fin 1 ↦ x
 
@@ -83,6 +84,7 @@ private lemma vec1_inj {x y : ℝ} (h : vec1 x = vec1 y) : x = y :=
   congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v 0) h
 
 /-- Binary discrete input set $\mathcal{U} = \{-1, 1\} \subset \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bipolarFinset1 : Finset (EuclideanSpace ℝ (Fin 1)) :=
   {vec1 (-1), vec1 1}
 
@@ -91,6 +93,7 @@ lemma bipolarFinset1_nonempty : bipolarFinset1.Nonempty :=
   ⟨vec1 (-1), by simp [bipolarFinset1]⟩
 
 /-- Linear coordinate cost $\psi(u) = u_1$ on $\mathbb{R}^1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def coord0Fun (u : EuclideanSpace ℝ (Fin 1)) : ℝ := u 0
 
 /-- **Erratum 1 counterexample (`main.tex` line 206)**: for $\mathcal{U} = \{-1, 1\} \subset
@@ -502,7 +505,7 @@ private lemma erratum4_not_lagrange_normal :
   have : (-1 : ℝ) = 0 := vec1_inj (heq1.trans heq2.symm)
   linarith
 
-/-- **Erratum 4 counterexample (`main.tex` lines 130, 380, )**:
+/-- **Erratum 4 counterexample (`main.tex:130, 133, 380`, Lemma 3)**:
 defining $\underline{u} = \min_{u \in \mathcal{U}} \psi(u)$ rather than
 $\min_{u \in \mathrm{conv}(\mathcal{U})} \psi(u)$ allows $\psi(u) < \underline{u}$ on
 $\mathrm{conv}(\mathcal{U})$ and breaks literal Lemma 3. For $\mathcal{U} = \{-1, 1\} \subset
@@ -540,14 +543,17 @@ section JointNonVacuityWitness
 
 /-- System matrix $A = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$ of the 2D harmonic
 oscillator. -/
+@[nolint defsWithUnderscore]
 noncomputable def oscA : Matrix (Fin 2) (Fin 2) ℝ :=
   !![0, 1; -1, 0]
 
 /-- Input matrix $B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$ of the 2D harmonic oscillator. -/
+@[nolint defsWithUnderscore]
 noncomputable def oscB : Matrix (Fin 2) (Fin 1) ℝ :=
   !![0; 1]
 
 /-- Ternary discrete input set $\mathcal{U} = \{-1, 0, 1\} \subset \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def oscU : Finset (EuclideanSpace ℝ (Fin 1)) :=
   boxInputSet 1 1
 

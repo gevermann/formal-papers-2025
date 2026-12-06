@@ -23,9 +23,9 @@ import TauCeti.MeasureTheory.Measure.NNReal
 /-!
 # Cole-Hopf Stochastic Verification and Section 4.3 SOCP (`arXiv:2506.20308v1`)
 
-This module formalizes the continuous-time Cole-Hopf Itô identity `\eqref{eq_diYt}` and stochastic
-verification theorem `\eqref{eq_vtx_hc}` of Appendix C, together with the Section 4.3 stochastic
-optimal control problem (`\eqref{eq_socp}`–`\eqref{eq_vtx_hjb}`), admissibility set
+This module formalizes the continuous-time Cole-Hopf Itô identity Eq. (173) and stochastic
+verification theorem Eq. (174) of Appendix C, together with the Section 4.3 stochastic
+optimal control problem (Eqs. (76)–(78)), admissibility set
 `\mathcal{U}_{\mathrm{ad}}` (`IsSocpAdmissibleControl`), dynamic programming verification bound,
 optimal feedback attainment, and zero-control correspondence on `IsDiffusionSDESolution`.
 
@@ -33,7 +33,7 @@ optimal feedback attainment, and zero-control correspondence on `IsDiffusionSDES
 
 - `IsC12On.coleHopfExp`, `coleHopfExp_ito_identity`, `coleHopfExp_ito_identity_predictable`,
   `coleHopf_stochastic_verification`: anisotropic `C^{1,2}` Cole-Hopf exponential Itô calculus
-  and expectation formula `\eqref{eq_vtx_hc}`.
+  and expectation formula Eq. (174).
 - `controlledDrift`, `socpCostFunctional`, `IsSocpAdmissibleControl`, `socpStateProcess`,
   `socpStateProcess_isDiffusionSDESolution`, `socpStateProcess_eq_ae`,
   `socpCostFunctional_congr_sde`: controlled SDE drift, SOCP cost functional, and admissible
@@ -175,7 +175,7 @@ private lemma ae_zero_spaceTime_martingale_coleHopf {Ω : Type*} {mΩ : Measurab
     (fun k r _ hr ↦ Set.indicator_of_notMem (not_le.mpr hr) _)
     (fun k ↦ memLp_predictableLeftSample_grad hX.ae_continuous_X r₀ F σ (hH_lp k))
 
-/-- Cole-Hopf exponential Itô identity `\eqref{eq_diYt}` along an `IsDiffusionSDESolution`. -/
+/-- Cole-Hopf exponential Itô identity Eq. (173) along an `IsDiffusionSDESolution`. -/
 theorem coleHopfExp_ito_identity
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}
     {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -212,7 +212,7 @@ theorem coleHopfExp_ito_identity
   rw [hint_eq] at h1
   linarith
 
-/-- Cole-Hopf exponential Itô identity `\eqref{eq_diYt}` without `predictableLeftSample` when `X`
+/-- Cole-Hopf exponential Itô identity Eq. (173) without `predictableLeftSample` when `X`
 is `IsStronglyPredictable ℱ X`. -/
 theorem coleHopfExp_ito_identity_predictable
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}
@@ -251,7 +251,7 @@ theorem coleHopfExp_ito_identity_predictable
   rw [hint_eq] at h1
   linarith
 
-/-- General Cole-Hopf stochastic verification theorem `\eqref{eq_vtx_hc}` along any filtered
+/-- General Cole-Hopf stochastic verification theorem Eq. (174) along any filtered
 Brownian diffusion `IsDiffusionSDESolution` starting at `(s, x)`. Integrability of
 `\exp(-c^2 g(X_T))` is derived from the `L²` martingale condition via
 `integral_multiLocalItoIntegral_indicator_eq_zero`. -/
@@ -315,7 +315,7 @@ end ColeHopfVerification
 
 section SOCP
 
-/-- Controlled drift `b(t, x) + c \sigma(t, x) u(t, x)` in `\eqref{eq_xtu}`. -/
+/-- Controlled drift `b(t, x) + c \sigma(t, x) u(t, x)` in Eq. (77). -/
 noncomputable def controlledDrift {d q : ℕ} (b : ℝ → Euc d → Euc d) (σ : ℝ → Euc d → Mat d q)
     (c : ℝ) (u : ℝ → Euc d → Euc q) (t : ℝ) (x : Euc d) : Euc d :=
   b t x + c • (σ t x).toEuclideanLin (u t x)
@@ -337,7 +337,7 @@ theorem controlledDrift_zero {d q : ℕ} (b : ℝ → Euc d → Euc d) (σ : ℝ
 theorem controlledDrift_zero_fun {d q : ℕ} (b : ℝ → Euc d → Euc d) (σ : ℝ → Euc d → Mat d q)
     (c : ℝ) : controlledDrift b σ c (fun _ _ ↦ 0) = b := controlledDrift_zero b σ c
 
-/-- SOCP objective functional `J(u)` from `\eqref{eq_socp}`. -/
+/-- SOCP objective functional `J(u)` from Eq. (76). -/
 noncomputable def socpCostFunctional {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ} (P : Measure Ω)
     (g : Euc d → ℝ) (T : ℝ) (u : ℝ → Euc d → Euc q) (X : ℝ → Ω → Euc d) : ℝ :=
   (∫ t in Set.Icc 0 T, (1 / 2 : ℝ) * ∫ ω, ‖u t (X t ω)‖ ^ 2 ∂P) + ∫ ω, g (X T ω) ∂P
@@ -354,21 +354,21 @@ theorem socpCostFunctional_apply {Ω : Type*} [MeasurableSpace Ω] {d q : ℕ} (
 
 /-- Admissible control predicate `\mathcal{U}_{\mathrm{ad}}` (`manuscript_r1.tex:1158-1162`):
 Borel measurable feedback `u` admitting a pathwise-unique strong solution `X` on `[0, T₀]` to
-`\eqref{eq_xtu}` with finite running and terminal cost expectations in `\eqref{eq_socp}`. -/
+Eq. (77) with finite running and terminal cost expectations in Eq. (76). -/
 structure IsSocpAdmissibleControl {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}
     (T₀ : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) (W : Fin q → ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (b : ℝ → Euc d → Euc d) (σ : ℝ → Euc d → Mat d q) (c : ℝ) (g : Euc d → ℝ)
     (X₀ : Ω → Euc d) (u : ℝ → Euc d → Euc q) : Prop where
   /-- Borel measurability of `(t, x) ↦ u(t, x)`. -/
   measurable_u : Measurable (Function.uncurry u)
-  /-- Existence of a strong solution `X` to `\eqref{eq_xtu}` on `[0, T₀]` with finite cost
+  /-- Existence of a strong solution `X` to Eq. (77) on `[0, T₀]` with finite cost
   expectations. -/
   exists_sde : ∃ X : ℝ≥0 → Ω → Euc d,
     IsDiffusionSDESolution ℱ W P (controlledDrift b σ c u) σ 0 T₀ X₀ X ∧
     Integrable (fun p : ℝ × Ω ↦ ‖u p.1 (X p.1.toNNReal p.2)‖ ^ 2)
       ((volume.restrict (Set.Icc 0 (T₀ : ℝ))).prod P) ∧
     Integrable (fun ω ↦ g (X T₀ ω)) P
-  /-- Pathwise uniqueness on `[0, T₀]` for strong solutions of `\eqref{eq_xtu}`. -/
+  /-- Pathwise uniqueness on `[0, T₀]` for strong solutions of Eq. (77). -/
   unique_sde : ∀ X X' : ℝ≥0 → Ω → Euc d,
     IsDiffusionSDESolution ℱ W P (controlledDrift b σ c u) σ 0 T₀ X₀ X →
     IsDiffusionSDESolution ℱ W P (controlledDrift b σ c u) σ 0 T₀ X₀ X' →
@@ -383,7 +383,7 @@ noncomputable def socpStateProcess {Ω : Type*} {mΩ : MeasurableSpace Ω} {d q 
     (hu : IsSocpAdmissibleControl T₀ ℱ W P b σ c g X₀ u) : ℝ≥0 → Ω → Euc d :=
   Classical.choose hu.exists_sde
 
-/-- `socpStateProcess hu` solves the controlled SDE `\eqref{eq_xtu}` on `[0, T₀]`. -/
+/-- `socpStateProcess hu` solves the controlled SDE Eq. (77) on `[0, T₀]`. -/
 theorem socpStateProcess_isDiffusionSDESolution {Ω : Type*} {mΩ : MeasurableSpace Ω} {d q : ℕ}
     {T₀ : ℝ≥0} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     {b : ℝ → Euc d → Euc d} {σ : ℝ → Euc d → Mat d q} {c : ℝ} {g : Euc d → ℝ}
@@ -392,7 +392,7 @@ theorem socpStateProcess_isDiffusionSDESolution {Ω : Type*} {mΩ : MeasurableSp
     IsDiffusionSDESolution ℱ W P (controlledDrift b σ c u) σ 0 T₀ X₀ (socpStateProcess hu) :=
   (Classical.choose_spec hu.exists_sde).1
 
-/-- Any strong solution `X` of `\eqref{eq_xtu}` is `P`-a.s. indistinguishable on `[0, T₀]` from
+/-- Any strong solution `X` of Eq. (77) is `P`-a.s. indistinguishable on `[0, T₀]` from
 `socpStateProcess hu`. -/
 theorem socpStateProcess_eq_ae {Ω : Type*} {mΩ : MeasurableSpace Ω} {d q : ℕ}
     {T₀ : ℝ≥0} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -404,7 +404,7 @@ theorem socpStateProcess_eq_ae {Ω : Type*} {mΩ : MeasurableSpace Ω} {d q : �
   hu.unique_sde _ _ (socpStateProcess_isDiffusionSDESolution hu) hX
 
 /-- The SOCP objective `socpCostFunctional` is invariant across pathwise-unique solutions `X` of
-`\eqref{eq_xtu}`. -/
+Eq. (77). -/
 theorem socpCostFunctional_congr_sde {Ω : Type*} {mΩ : MeasurableSpace Ω} {d q : ℕ}
     {T₀ : ℝ≥0} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     {b : ℝ → Euc d → Euc d} {σ : ℝ → Euc d → Mat d q} {c : ℝ} {g : Euc d → ℝ}
@@ -637,7 +637,7 @@ theorem socp_hjb_verification_le_state
   linarith
 
 /-- Dynamic programming verification lower bound `v(0, x) ≤ J(u)` over admissible controls
-`IsSocpAdmissibleControl` (`\eqref{eq_socp}`). -/
+`IsSocpAdmissibleControl` (Eq. (76)). -/
 theorem socp_hjb_verification_le
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}
     {T₀ : ℝ≥0} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -657,7 +657,7 @@ theorem socp_hjb_verification_le
   socp_hjb_verification_le_state hspec.1 hv hpde hterm hspec.2.1 hspec.2.2 hH_lp
 
 /-- Dynamic programming verification lower bound `v(0, x) ≤ J(u)` evaluated along any solution `X`
-of `\eqref{eq_xtu}` for an admissible control `hu : IsSocpAdmissibleControl ... u`. -/
+of Eq. (77) for an admissible control `hu : IsSocpAdmissibleControl ... u`. -/
 theorem socp_hjb_verification_le_of_sde
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}
     {T₀ : ℝ≥0} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -692,7 +692,7 @@ theorem socp_hjb_verification_le_of_sde
   · simp only [Set.indicator_of_notMem (show r ∉ Set.Iic T₀ from hpt)]
 
 /-- Optimal feedback value identity `J(u^*) = v(0, x)` for an admissible control `u` agreeing with
-`-c \sigma(t, x)^\top \partial_x v(t, x)` on `[0, T₀]` (`\eqref{eq_hjb_test}`, `\eqref{eq_socp}`).
+`-c \sigma(t, x)^\top \partial_x v(t, x)` on `[0, T₀]` (Eq. (75), Eq. (76)).
 -/
 theorem socp_optimal_feedback_eq
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}
@@ -727,7 +727,7 @@ theorem socp_optimal_feedback_eq
   linarith
 
 /-- Optimal feedback value identity `J(u^*) = v(0, x)` evaluated on any solution `X` of
-`\eqref{eq_xtu}` for an admissible optimal feedback control. -/
+Eq. (77) for an admissible optimal feedback control. -/
 theorem socp_optimal_feedback_eq_of_sde
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}
     {T₀ : ℝ≥0} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -764,7 +764,7 @@ theorem socp_optimal_feedback_eq_of_sde
   · simp only [Set.indicator_of_notMem (show r ∉ Set.Iic T₀ from hpt)]
 
 /-- Global SOCP optimality `\min_{u \in \mathcal{U}_{\mathrm{ad}}} J(u)` attained at
-`u^*(t, x) = -c \sigma(t, x)^\top \partial_x v(t, x)` (`\eqref{eq_socp}`). -/
+`u^*(t, x) = -c \sigma(t, x)^\top \partial_x v(t, x)` (Eq. (76)). -/
 theorem socp_optimal_feedback_isMinOn
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}
     {T₀ : ℝ≥0} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -795,8 +795,8 @@ theorem socp_optimal_feedback_isMinOn
   exact socp_hjb_verification_le hu hv hpde hterm hH_lp_u
 
 /-- Zero-control SOCP identification at `t = 0`: any uncontrolled SDE solution `X` of
-`\eqref{eq_sdeXtx}` coincides `P`-a.s. on `[0, T₀]` with `socpStateProcess hu0` (`u = 0`), and
-both satisfy `\eqref{eq_vtx_hjb}` at `v(0, x)`. -/
+Eq. (171) coincides `P`-a.s. on `[0, T₀]` with `socpStateProcess hu0` (`u = 0`), and
+both satisfy Eq. (78) at `v(0, x)`. -/
 theorem coleHopf_socp_zero_control_init_eq
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}
     {T₀ : ℝ≥0} {ℱ : Filtration ℝ≥0 mΩ} {W : Fin q → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -833,7 +833,7 @@ theorem coleHopf_socp_zero_control_init_eq
   exact ⟨hae, by simpa only [hT_sub] using hv0, by simpa only [hT_sub, hlog_eq] using hv0⟩
 
 /-- Identically-distributed Cole-Hopf / zero-control identification (`manuscript_r1.tex:2178-2182`)
-when `X` solves `\eqref{eq_sdeXtx}` on `[s, T]` and `X_zero` shares the conditional terminal law of
+when `X` solves Eq. (171) on `[s, T]` and `X_zero` shares the conditional terminal law of
 `X_T^0` given `X_s^0 = x`. -/
 theorem coleHopf_socp_zero_control_eq_of_identDistrib
     {Ω Ω' : Type*} [mΩ : MeasurableSpace Ω] [mΩ' : MeasurableSpace Ω'] {d q : ℕ}
@@ -871,7 +871,7 @@ theorem coleHopf_socp_zero_control_eq_of_identDistrib
   exact ⟨hv_ver, by rw [← hterm_comp.integral_eq]; exact hv_ver⟩
 
 /-- Same-space Cole-Hopf / zero-control identification (`manuscript_r1.tex:2178-2182`) when `X`
-solves `\eqref{eq_sdeXtx}` on `[s, T]` with pathwise uniqueness and `X_zero` solves `\eqref{eq_xtu}`
+solves Eq. (171) on `[s, T]` with pathwise uniqueness and `X_zero` solves Eq. (77)
 at `u = 0` starting from `(s, x)`. -/
 theorem coleHopf_socp_zero_control_eq
     {Ω : Type*} [mΩ : MeasurableSpace Ω] {d q : ℕ}

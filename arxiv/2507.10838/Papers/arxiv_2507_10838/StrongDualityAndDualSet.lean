@@ -49,14 +49,14 @@ $\mathcal{D} = [0, K_{\mathcal{D}}]$ (Lemma 2) over all $\mu \ge 0$.
   `optimalPolicy_one_eq_waterFillingAlloc`, `cvarPrimalOptimalValue_one_eq_waterFilling`:
   Section 4 classical waterfilling limit at $\alpha = 1$ via `waterFillingAlloc`.
 - `dualBoundConst`, `optimalDualSet`, `optimal_dual_mem_optimalDualSet_ereal`,
-  `optimal_dual_mem_optimalDualSet`: **Lemma 2** (`\label{lemma:mu_optimal_set}`) over all
-  $\mu^* \ge 0$.
+  `optimal_dual_mem_optimalDualSet`, `dualBoundConst_zero_counterexample`: **Lemma 2**
+  (`main.tex:258-265`) over all $\mu^* \ge 0$ and boundary counterexample at $\tilde{\mu} = 0$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.10838v1`), Section 2 Equations (6)–(9),
-  Section 3.3 Lemma 2 (`\label{lemma:mu_optimal_set}`), and Section 4 Remark 4 & $\alpha \to 1$
-  classical waterfilling limit.
+- `main.tex` (`arXiv:2507.10838v1`), Section 2 Equations (6)–(9) (`main.tex:159-183`),
+  Section 3.3 Lemma 2 (`main.tex:258-265`), and Section 4 Remark 4 & $\alpha \to 1$
+  classical waterfilling limit (`main.tex:308, 351`).
 -/
 
 public section
@@ -978,7 +978,7 @@ theorem cvarPrimalOptimalValue_one_eq_waterFilling {N_U : ℕ} (hN : 0 < N_U) {P
 
 /-- Upper bound constant $K_{\mathcal{D}} = \frac{q(\tilde{\mu}) - \bar{t} + \alpha^{-1}
 \mathbb{E}[(\bar{t} - r(\bar{p}, \cdot))_+]}{\bar{P}_0 - \mathbb{E}[\bar{p}]}$ for Lemma 2
-(`\label{lemma:mu_optimal_set}`). -/
+(`main.tex:258-265`). -/
 noncomputable def dualBoundConst {N_U : ℕ} (α P₀ : ℝ) (σSq : Fin N_U → ℝ)
     (pBar : Fin N_U → ℝ) (tBar μTilde : ℝ) : ℝ :=
   (dualFunc α P₀ σSq μTilde - tBar +
@@ -994,7 +994,7 @@ theorem dualBoundConst_def {N_U : ℕ} (α P₀ : ℝ) (σSq : Fin N_U → ℝ)
   rw [dualBoundConst]
 
 /-- Compact dual search interval $\mathcal{D} = \{\mu \ge 0 \mid \mu \le K_{\mathcal{D}}\}$
-(Lemma 2, `\label{lemma:mu_optimal_set}`). -/
+(Lemma 2, `main.tex:258-265`). -/
 noncomputable def optimalDualSet {N_U : ℕ} (α P₀ : ℝ) (σSq : Fin N_U → ℝ)
     (pBar : Fin N_U → ℝ) (tBar μTilde : ℝ) : Set ℝ :=
   Set.Icc 0 (dualBoundConst α P₀ σSq pBar tBar μTilde)
@@ -1016,7 +1016,7 @@ theorem dualBoundConst_pos {N_U : ℕ} (hN : 0 < N_U) {α P₀ μTilde : ℝ} (h
   rw [lagrangian_def] at hLag
   nlinarith
 
-/-- **Lemma 2 (Set of Dual Solutions, `\label{lemma:mu_optimal_set}`, full $\mu^* \ge 0$ form)**:
+/-- **Lemma 2 (Set of Dual Solutions, `main.tex:258-265`, full $\mu^* \ge 0$ form)**:
 For any $N_U > 0$, $\alpha \in (0, 1]$, $\sigma_i^2 > 0$, reference point $\tilde{\mu} > 0$,
 and any Slater vector $(\bar{p}, \bar{t})$, every dual multiplier $\mu^* \ge 0$ satisfying
 $q(\mu^*) \le q(\tilde{\mu})$ in `EReal` automatically satisfies $\mu^* > 0$ and lies in the
@@ -1045,7 +1045,7 @@ theorem optimal_dual_mem_optimalDualSet_ereal {N_U : ℕ} (hN : 0 < N_U) {α P�
   rw [lagrangian_def] at hLag
   linarith
 
-/-- Real-valued form of **Lemma 2** (`\label{lemma:mu_optimal_set}`) for $\mu^* > 0$ and
+/-- Real-valued form of **Lemma 2** (`main.tex:258-265`) for $\mu^* > 0$ and
 $\tilde{\mu} > 0$. -/
 theorem optimal_dual_mem_optimalDualSet {N_U : ℕ} (hN : 0 < N_U) {α P₀ μTilde μStar : ℝ}
     (hα : 0 < α) (hα1 : α ≤ 1) (hμTilde : 0 < μTilde) (hμStar : 0 < μStar)
@@ -1061,6 +1061,50 @@ theorem optimal_dual_mem_optimalDualSet {N_U : ℕ} (hN : 0 < N_U) {α P₀ μTi
   have hDenom : 0 < P₀ / (N_U : ℝ) - empExpect pBar := sub_pos.mpr hSlater.2
   rw [dualBoundConst_def, le_div_iff₀ hDenom]
   rw [lagrangian_def] at hLag
+  linarith
+
+/-- Boundary counterexample to Lemma 2 (`main.tex:258-265`) at $\tilde{\mu} = 0$:
+on `twoTerminalNoiseVar` with $\alpha = 1/2$, $P_0 = 20$, and Slater vector $(\bar{p}, \bar{t}) =
+(0, 0)$, the extended-real dual diverges (`dualFuncEReal ... 0 = ⊤`, making $K_{\mathcal{D}} =
++\infty$), while the totalized real expression evaluates to `dualBoundConst ... 0 = 0`, so no
+positive dual minimizer $\mu^* > 0$ belongs to `optimalDualSet ... 0 = {0}`. -/
+theorem dualBoundConst_zero_counterexample :
+    dualFuncEReal (1 / 2) 20 twoTerminalNoiseVar 0 = ⊤ ∧
+      dualBoundConst (1 / 2) 20 twoTerminalNoiseVar (fun _ ↦ 0) 0 0 = 0 ∧
+      ∀ μStar : ℝ, 0 < μStar →
+        μStar ∉ optimalDualSet (1 / 2) 20 twoTerminalNoiseVar (fun _ ↦ 0) 0 0 := by
+  have hN : 0 < (2 : ℕ) := by norm_num
+  have hTop : dualFuncEReal (1 / 2) 20 twoTerminalNoiseVar 0 = ⊤ :=
+    dualFuncEReal_zero hN (1 / 2) 20 twoTerminalNoiseVar_pos
+  have hNotBdd : ¬ BddAbove { v : ℝ | ∃ (p : Fin 2 → ℝ) (t : ℝ), (∀ i, 0 ≤ p i) ∧
+      v = lagrangian (1 / 2) 20 twoTerminalNoiseVar p t 0 } := by
+    rintro ⟨B, hB⟩
+    let t := max 0 (B + 1)
+    have ht0 : 0 ≤ t := le_max_left _ _
+    let p : Fin 2 → ℝ := fun i ↦ twoTerminalNoiseVar i * (Real.exp t - 1)
+    have hp0 : ∀ i, 0 ≤ p i := fun i ↦
+      mul_nonneg (twoTerminalNoiseVar_pos i).le (by linarith [Real.one_le_exp ht0])
+    have hLagEq : lagrangian (1 / 2) 20 twoTerminalNoiseVar p t 0 = t := by
+      rw [lagrangian_def, zero_mul, add_zero]
+      have hZero : (fun i : Fin 2 ↦ max (t - linkRate (p i) (twoTerminalNoiseVar i)) 0) =
+          fun _ ↦ 0 := by
+        ext i
+        dsimp [p]
+        rw [linkRate_exp_sub_one (twoTerminalNoiseVar_pos i), sub_self, max_self]
+      rw [hZero, empExpect_const hN, mul_zero, sub_zero]
+    have htLe : t ≤ B := hB ⟨p, t, hp0, hLagEq.symm⟩
+    have htGe : B + 1 ≤ t := le_max_right _ _
+    linarith
+  have hDualZero : dualFunc (1 / 2) 20 twoTerminalNoiseVar 0 = 0 := by
+    rw [dualFunc_def]
+    exact Real.sSup_of_not_bddAbove hNotBdd
+  have hBoundZero :
+      dualBoundConst (1 / 2) 20 twoTerminalNoiseVar (fun _ ↦ 0) 0 0 = 0 := by
+    rw [dualBoundConst_def, hDualZero]
+    simp only [linkRate_zero, sub_self, max_self, empExpect_const hN]
+    norm_num
+  refine ⟨hTop, hBoundZero, fun μStar hμStarPos hMem ↦ ?_⟩
+  rw [optimalDualSet_def, hBoundZero, Set.mem_Icc] at hMem
   linarith
 
 end Papers.arxiv_2507_10838

@@ -21,6 +21,7 @@ public import TauCeti.Analysis.Sobolev.W1p.Zero
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 import TauCeti.Analysis.InnerProductSpace.Laplacian.Integral
@@ -180,50 +181,102 @@ theorem hasDerivAt_dirichletEnergy {Ω : Set E} (hΩ : MeasurableSet Ω) {u φ :
   have hd := ((hasDerivAt_const (0 : ℝ) (dirichletEnergy μ Ω u)).add hd1).add hd2
   exact hd.congr_deriv (by ring)
 
+omit [MeasurableSpace E] in
+private lemma gradient_eq_of_eventuallyEq {u v : E → ℝ} {x : E} (h : u =ᶠ[nhds x] v) :
+    ∇ u x = ∇ v x := by
+  simp only [TauCeti.gradient_eq_toDual_symm_comp_fderiv, Function.comp_apply, h.fderiv_eq]
+
+omit [MeasurableSpace E] in
+private lemma laplacian_eq_of_eventuallyEq {u v : E → ℝ} {x : E} (h : u =ᶠ[nhds x] v) :
+    Δ u x = Δ v x := by
+  rw [TauCeti.laplacian_eq_traceL, TauCeti.laplacian_eq_traceL, h.fderiv.fderiv_eq]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] in
+private lemma contDiff_sub_of_contDiffOn_tsupport {Ω : Set E} {u v : E → ℝ} (hΩ : IsOpen Ω)
+    (hu : ContDiffOn ℝ 2 u Ω) (hv : ContDiffOn ℝ 2 v Ω)
+    (hsupp : tsupport (v - u) ⊆ Ω) :
+    ContDiff ℝ 2 (v - u) := by
+  refine contDiff_iff_contDiffAt.mpr fun x ↦ ?_
+  by_cases hx : x ∈ Ω
+  · exact (hv.sub hu).contDiffAt (hΩ.mem_nhds hx)
+  · have hnot : x ∉ tsupport (v - u) := fun h ↦ hx (hsupp h)
+    exact contDiffAt_const.congr_of_eventuallyEq (notMem_tsupport_iff_eventuallyEq.mp hnot)
+
+private lemma integrableOn_inner_gradient_of_contDiffOn [BorelSpace E] [μ.IsAddHaarMeasure]
+    {Ω : Set E} (hΩ : IsOpen Ω) {u φ : E → ℝ}
+    (hu : ContDiffOn ℝ 2 u Ω) (hφ : ContDiff ℝ 1 φ) (hφ_cs : HasCompactSupport φ)
+    (hφ_supp : tsupport φ ⊆ Ω) :
+    IntegrableOn (fun x ↦ ⟪∇ u x, ∇ φ x⟫_ℝ) Ω μ := by
+  obtain ⟨u', hu'_cd, _, _, _, heq⟩ :=
+    hu.exists_contDiff_eventuallyEq_on_isCompact hφ_cs.isCompact hΩ hφ_supp
+  have hcross_eq : (fun x ↦ ⟪∇ u x, ∇ φ x⟫_ℝ) = fun x ↦ ⟪∇ u' x, ∇ φ x⟫_ℝ := by
+    ext x
+    by_cases hx : x ∈ tsupport φ
+    · rw [gradient_eq_of_eventuallyEq (heq x hx).symm]
+    · rw [TauCeti.gradient_of_notMem_tsupport hx, inner_zero_right, inner_zero_right]
+  have hcross_cs : HasCompactSupport (fun x ↦ ⟪∇ u' x, ∇ φ x⟫_ℝ) :=
+    hφ_cs.mono_of_forall_gradient fun x _ hgx ↦ by rw [hgx, inner_zero_right]
+  rw [hcross_eq]
+  exact ((hu'_cd.continuous_gradient two_ne_zero).inner
+    (hφ.continuous_gradient one_ne_zero)).integrable_of_hasCompactSupport
+      hcross_cs |>.integrableOn
+
 private lemma setIntegral_inner_gradient_eq_neg_laplacian [BorelSpace E] [μ.IsAddHaarMeasure]
-    {Ω : Set E} {u φ : E → ℝ}
-    (hu : ContDiff ℝ 2 u) (hφ : ContDiff ℝ 1 φ) (hφ_cs : HasCompactSupport φ)
+    {Ω : Set E} (hΩ : IsOpen Ω) {u φ : E → ℝ}
+    (hu : ContDiffOn ℝ 2 u Ω) (hφ : ContDiff ℝ 1 φ) (hφ_cs : HasCompactSupport φ)
     (hφ_supp : tsupport φ ⊆ Ω) :
     ∫ x in Ω, ⟪∇ u x, ∇ φ x⟫_ℝ ∂μ = -∫ x in Ω, φ x * Δ u x ∂μ := by
-  have h1 : ∫ x in Ω, ⟪∇ u x, ∇ φ x⟫_ℝ ∂μ = ∫ x, ⟪∇ u x, ∇ φ x⟫_ℝ ∂μ := by
-    refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ ?_
-    have hnot : x ∉ tsupport φ := fun h ↦ hx (hφ_supp h)
-    rw [TauCeti.gradient_of_notMem_tsupport hnot, inner_zero_right]
-  have h2 : ∫ x in Ω, φ x * Δ u x ∂μ = ∫ x, φ x * Δ u x ∂μ := by
-    refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ ?_
-    have hnot : x ∉ tsupport φ := fun h ↦ hx (hφ_supp h)
-    rw [image_eq_zero_of_notMem_tsupport hnot, zero_mul]
+  obtain ⟨u', hu'_cd, _, _, _, heq⟩ :=
+    hu.exists_contDiff_eventuallyEq_on_isCompact hφ_cs.isCompact hΩ hφ_supp
+  have h1 : ∫ x in Ω, ⟪∇ u x, ∇ φ x⟫_ℝ ∂μ = ∫ x, ⟪∇ u' x, ∇ φ x⟫_ℝ ∂μ := by
+    have hΩ_eq : ∫ x in Ω, ⟪∇ u x, ∇ φ x⟫_ℝ ∂μ = ∫ x, ⟪∇ u x, ∇ φ x⟫_ℝ ∂μ := by
+      refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ ?_
+      have hnot : x ∉ tsupport φ := fun h ↦ hx (hφ_supp h)
+      rw [TauCeti.gradient_of_notMem_tsupport hnot, inner_zero_right]
+    rw [hΩ_eq]
+    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
+    dsimp only
+    by_cases hx : x ∈ tsupport φ
+    · rw [gradient_eq_of_eventuallyEq (heq x hx).symm]
+    · rw [TauCeti.gradient_of_notMem_tsupport hx, inner_zero_right, inner_zero_right]
+  have h2 : ∫ x in Ω, φ x * Δ u x ∂μ = ∫ x, φ x * Δ u' x ∂μ := by
+    have hΩ_eq : ∫ x in Ω, φ x * Δ u x ∂μ = ∫ x, φ x * Δ u x ∂μ := by
+      refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ ?_
+      have hnot : x ∉ tsupport φ := fun h ↦ hx (hφ_supp h)
+      rw [image_eq_zero_of_notMem_tsupport hnot, zero_mul]
+    rw [hΩ_eq]
+    refine integral_congr_ae (Eventually.of_forall fun x ↦ ?_)
+    dsimp only
+    by_cases hx : x ∈ tsupport φ
+    · rw [laplacian_eq_of_eventuallyEq (heq x hx).symm]
+    · rw [image_eq_zero_of_notMem_tsupport hx, zero_mul, zero_mul]
   rw [h1, h2]
-  exact TauCeti.integral_inner_gradient_eq_neg_integral_mul_laplacian hu hφ hφ_cs
+  exact TauCeti.integral_inner_gradient_eq_neg_integral_mul_laplacian hu'_cd hφ hφ_cs
 
-/-- **Euler–Lagrange forward direction:** if `u ∈ C^2(E)` satisfies `Δ u = 0` on `Ω`, then `u`
-is a critical point of `dirichletEnergy μ Ω` under all compactly supported `C^1` variations inside
-`Ω`. -/
+/-- **Euler–Lagrange forward direction:** if `u ∈ C^2(Ω)` satisfies `Δ u = 0` on an open set `Ω`,
+then `u` is a critical point of `dirichletEnergy μ Ω` under all compactly supported `C^1` variations
+inside `Ω`. -/
 theorem isCriticalPoint_dirichletEnergy_of_laplacian_eq_zero [BorelSpace E] [μ.IsAddHaarMeasure]
-    {Ω : Set E} (hΩ : MeasurableSet Ω) {u : E → ℝ}
-    (hu : ContDiff ℝ 2 u) (hlap : ∀ x ∈ Ω, Δ u x = 0)
+    {Ω : Set E} (hΩ : IsOpen Ω) {u : E → ℝ}
+    (hu : ContDiffOn ℝ 2 u Ω) (hlap : ∀ x ∈ Ω, Δ u x = 0)
     (hu_int : IntegrableOn (fun x ↦ ‖∇ u x‖ ^ 2) Ω μ)
     {φ : E → ℝ} (hφ : ContDiff ℝ 1 φ) (hφ_cs : HasCompactSupport φ)
     (hφ_supp : tsupport φ ⊆ Ω) :
     HasDerivAt (fun t : ℝ ↦ dirichletEnergy μ Ω (u + t • φ)) 0 0 := by
   have hcross_zero : ∫ x in Ω, ⟪∇ u x, ∇ φ x⟫_ℝ ∂μ = 0 := by
-    rw [setIntegral_inner_gradient_eq_neg_laplacian hu hφ hφ_cs hφ_supp]
+    rw [setIntegral_inner_gradient_eq_neg_laplacian hΩ hu hφ hφ_cs hφ_supp]
     have hzero : EqOn (fun x ↦ φ x * Δ u x) (fun _ ↦ 0) Ω := fun x hx ↦ by simp [hlap x hx]
-    rw [MeasureTheory.setIntegral_congr_fun hΩ hzero, integral_zero, neg_zero]
+    rw [MeasureTheory.setIntegral_congr_fun hΩ.measurableSet hzero, integral_zero, neg_zero]
   have hu_diff : ∀ x ∈ Ω, DifferentiableAt ℝ u x :=
-    fun x _ ↦ hu.differentiable two_ne_zero x
+    fun x hx ↦ (hu.contDiffAt (hΩ.mem_nhds hx)).differentiableAt two_ne_zero
   have hφ_diff : ∀ x ∈ Ω, DifferentiableAt ℝ φ x :=
     fun x _ ↦ hφ.differentiable one_ne_zero x
-  have hcross_cs : HasCompactSupport (fun x ↦ ⟪∇ u x, ∇ φ x⟫_ℝ) :=
-    hφ_cs.mono_of_forall_gradient fun x _ hgx ↦ by rw [hgx, inner_zero_right]
   have hφ_sq_cs : HasCompactSupport (fun x ↦ ‖∇ φ x‖ ^ 2) :=
     hφ_cs.mono_of_forall_gradient fun x _ hgx ↦ by simp [hgx]
-  have hcross_cont : Continuous (fun x ↦ ⟪∇ u x, ∇ φ x⟫_ℝ) :=
-    (hu.continuous_gradient two_ne_zero).inner (hφ.continuous_gradient one_ne_zero)
   have hφ_sq_cont : Continuous (fun x ↦ ‖∇ φ x‖ ^ 2) :=
     Continuous.pow (Continuous.norm (hφ.continuous_gradient one_ne_zero)) 2
-  have hd := hasDerivAt_dirichletEnergy hΩ hu_diff hφ_diff hu_int
-    (hcross_cont.integrable_of_hasCompactSupport hcross_cs).integrableOn
+  have hd := hasDerivAt_dirichletEnergy hΩ.measurableSet hu_diff hφ_diff hu_int
+    (integrableOn_inner_gradient_of_contDiffOn hΩ hu hφ hφ_cs hφ_supp)
     (hφ_sq_cont.integrable_of_hasCompactSupport hφ_sq_cs).integrableOn
   rwa [hcross_zero, mul_zero] at hd
 
@@ -287,11 +340,11 @@ private lemma bump_mul_integral_eq_zero_contradiction [BorelSpace E]
     mul_pos hvol_pos (half_pos hf_pos)
   linarith [hint b hb_supp]
 
-/-- **Euler–Lagrange converse:** if `u ∈ C^2(E)` has finite Dirichlet energy on an open set `Ω`
+/-- **Euler–Lagrange converse:** if `u ∈ C^2(Ω)` has finite Dirichlet energy on an open set `Ω`
 and is a critical point of `dirichletEnergy μ Ω` for every smooth compactly supported test function
 `φ` with `tsupport φ ⊆ Ω`, then `Δ u = 0` on `Ω` and `u` is harmonic on `Ω`. -/
 theorem harmonicOnNhd_of_dirichletEnergy_critical [BorelSpace E]
-    [μ.IsAddHaarMeasure] {Ω : Set E} {u : E → ℝ} (hΩ : IsOpen Ω) (hu : ContDiff ℝ 2 u)
+    [μ.IsAddHaarMeasure] {Ω : Set E} {u : E → ℝ} (hΩ : IsOpen Ω) (hu : ContDiffOn ℝ 2 u Ω)
     (hu_int : IntegrableOn (fun x ↦ ‖∇ u x‖ ^ 2) Ω μ)
     (hcrit : ∀ φ : E → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Ω →
       HasDerivAt (fun t : ℝ ↦ dirichletEnergy μ Ω (u + t • φ)) 0 0) :
@@ -300,99 +353,119 @@ theorem harmonicOnNhd_of_dirichletEnergy_critical [BorelSpace E]
       ∫ x in Ω, φ x * Δ u x ∂μ = 0 := by
     intro φ hφ hφ_cs hφ_supp
     have hφ1 : ContDiff ℝ 1 φ := hφ.of_le (WithTop.coe_le_coe.mpr le_top)
-    have hcross_cs : HasCompactSupport (fun x ↦ ⟪∇ u x, ∇ φ x⟫_ℝ) :=
-      hφ_cs.mono_of_forall_gradient fun x _ hgx ↦ by rw [hgx, inner_zero_right]
     have hφ_sq_cs : HasCompactSupport (fun x ↦ ‖∇ φ x‖ ^ 2) :=
       hφ_cs.mono_of_forall_gradient fun x _ hgx ↦ by simp [hgx]
-    have hcross_int : IntegrableOn (fun x ↦ ⟪∇ u x, ∇ φ x⟫_ℝ) Ω μ :=
-      ((hu.continuous_gradient two_ne_zero).inner
-        (hφ1.continuous_gradient one_ne_zero)).integrable_of_hasCompactSupport
-          hcross_cs |>.integrableOn
     have hφ_sq_int : IntegrableOn (fun x ↦ ‖∇ φ x‖ ^ 2) Ω μ :=
       (Continuous.pow (Continuous.norm
         (hφ1.continuous_gradient one_ne_zero)) 2).integrable_of_hasCompactSupport
           hφ_sq_cs |>.integrableOn
     have hd := hasDerivAt_dirichletEnergy hΩ.measurableSet
-      (fun x _ ↦ hu.differentiable two_ne_zero x)
-      (fun x _ ↦ hφ1.differentiable one_ne_zero x) hu_int hcross_int hφ_sq_int
+      (fun x hx ↦ (hu.contDiffAt (hΩ.mem_nhds hx)).differentiableAt two_ne_zero)
+      (fun x _ ↦ hφ1.differentiable one_ne_zero x) hu_int
+      (integrableOn_inner_gradient_of_contDiffOn hΩ hu hφ1 hφ_cs hφ_supp) hφ_sq_int
     have hderiv_zero : 2 * ∫ x in Ω, ⟪∇ u x, ∇ φ x⟫_ℝ ∂μ = 0 :=
       hd.unique (hcrit φ hφ hφ_cs hφ_supp)
     have hinner_zero : ∫ x in Ω, ⟪∇ u x, ∇ φ x⟫_ℝ ∂μ = 0 := by linarith
-    rw [setIntegral_inner_gradient_eq_neg_laplacian hu hφ1 hφ_cs hφ_supp] at hinner_zero
+    rw [setIntegral_inner_gradient_eq_neg_laplacian hΩ hu hφ1 hφ_cs hφ_supp] at hinner_zero
     linarith
   have hlap : ∀ x₀ ∈ Ω, Δ u x₀ = 0 := by
     intro x₀ hx₀
     by_contra hne
-    rcases lt_or_gt_of_ne hne with hneg | hpos
-    · refine bump_mul_integral_eq_zero_contradiction (μ := μ) hΩ hu.continuous_laplacian.neg
-        hx₀ (neg_pos.mpr hneg) fun b hb_supp ↦ ?_
-      have h0 := horth b b.contDiff b.hasCompactSupport hb_supp
-      have hneg_eq : (fun x ↦ b x * (-Δ u) x) = fun x ↦ -(b x * Δ u x) := by
+    obtain ⟨δ, hδ, hball_Ω⟩ := Metric.isOpen_iff.mp hΩ x₀ hx₀
+    have hcl_sub : Metric.closedBall x₀ (δ / 2) ⊆ Ω :=
+      (Metric.closedBall_subset_ball (half_lt_self hδ)).trans hball_Ω
+    obtain ⟨u', hu'_cd, _, _, _, heq⟩ :=
+      hu.exists_contDiff_eventuallyEq_on_isCompact (isCompact_closedBall x₀ (δ / 2)) hΩ hcl_sub
+    have hlap_eq_ball : ∀ x ∈ Metric.ball x₀ (δ / 2), Δ u' x = Δ u x := fun x hx ↦
+      laplacian_eq_of_eventuallyEq (heq x (Metric.ball_subset_closedBall hx))
+    have hlap_x0 : Δ u' x₀ = Δ u x₀ :=
+      hlap_eq_ball x₀ (Metric.mem_ball_self (half_pos hδ))
+    have hbump_orth : ∀ b : ContDiffBump x₀, tsupport b ⊆ Metric.ball x₀ (δ / 2) →
+        ∫ x in Metric.ball x₀ (δ / 2), b x * Δ u' x ∂μ = 0 := by
+      intro b hb_supp
+      have hb_Ω : tsupport b ⊆ Ω := hb_supp.trans (Metric.ball_subset_closedBall.trans hcl_sub)
+      have h0 := horth b b.contDiff b.hasCompactSupport hb_Ω
+      have hfun : ∀ x, b x * Δ u' x = b x * Δ u x := by
+        intro x
+        by_cases hx : x ∈ tsupport b
+        · rw [hlap_eq_ball x (hb_supp hx)]
+        · rw [image_eq_zero_of_notMem_tsupport hx, zero_mul, zero_mul]
+      have hset1 : ∫ x in Metric.ball x₀ (δ / 2), b x * Δ u' x ∂μ = ∫ x, b x * Δ u x ∂μ := by
+        rw [setIntegral_eq_integral_of_forall_compl_eq_zero]
+        · exact integral_congr_ae (Eventually.of_forall hfun)
+        · intro x hx
+          have hnot : x ∉ tsupport b := fun h ↦ hx (hb_supp h)
+          rw [image_eq_zero_of_notMem_tsupport hnot, zero_mul]
+      have hset2 : ∫ x in Ω, b x * Δ u x ∂μ = ∫ x, b x * Δ u x ∂μ := by
+        refine setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx ↦ ?_
+        have hnot : x ∉ tsupport b := fun h ↦ hx (hb_Ω h)
+        rw [image_eq_zero_of_notMem_tsupport hnot, zero_mul]
+      rw [hset1, ← hset2, h0]
+    rcases lt_or_gt_of_ne (hlap_x0.symm ▸ hne) with hneg | hpos
+    · refine bump_mul_integral_eq_zero_contradiction (μ := μ) Metric.isOpen_ball
+        hu'_cd.continuous_laplacian.neg (Metric.mem_ball_self (half_pos hδ))
+        (neg_pos.mpr hneg) fun b hb_supp ↦ ?_
+      have h0 := hbump_orth b hb_supp
+      have hneg_eq : (fun x ↦ b x * (-Δ u') x) = fun x ↦ -(b x * Δ u' x) := by
         ext x; simp [mul_neg]
       rw [hneg_eq, integral_neg, h0, neg_zero]
-    · exact bump_mul_integral_eq_zero_contradiction (μ := μ) hΩ hu.continuous_laplacian
-        hx₀ hpos fun b hb_supp ↦ horth b b.contDiff b.hasCompactSupport hb_supp
-  exact ⟨hlap, fun x hx ↦ ⟨hu.contDiffAt, Filter.eventually_of_mem (hΩ.mem_nhds hx) hlap⟩⟩
+    · exact bump_mul_integral_eq_zero_contradiction (μ := μ) Metric.isOpen_ball
+        hu'_cd.continuous_laplacian (Metric.mem_ball_self (half_pos hδ)) hpos hbump_orth
+  exact ⟨hlap, fun x hx ↦
+    ⟨hu.contDiffAt (hΩ.mem_nhds hx), Filter.eventually_of_mem (hΩ.mem_nhds hx) hlap⟩⟩
 
-/-- **Dirichlet's principle (classical `C^2` minimization):** if `u ∈ C^2(E)` satisfies
-`Δ u = 0` on `Ω` with finite Dirichlet energy, then `u` minimizes `dirichletEnergy μ Ω` among
-all `v ∈ C^2(E)` with finite energy whose difference `v - u` is compactly supported inside `Ω`. -/
+/-- **Dirichlet's principle (classical `C^2` minimization):** if `u ∈ C^2(Ω)` satisfies
+`Δ u = 0` on an open set `Ω` with finite Dirichlet energy, then `u` minimizes `dirichletEnergy μ Ω`
+among all `v ∈ C^2(Ω)` whose difference `v - u` is compactly supported inside `Ω`. -/
 theorem dirichletEnergy_le_of_harmonicOnNhd [BorelSpace E] [μ.IsAddHaarMeasure] {Ω : Set E}
-    (hΩ : MeasurableSet Ω) {u v : E → ℝ}
-    (hu : ContDiff ℝ 2 u) (hlap : ∀ x ∈ Ω, Δ u x = 0)
+    (hΩ : IsOpen Ω) {u v : E → ℝ}
+    (hu : ContDiffOn ℝ 2 u Ω) (hlap : ∀ x ∈ Ω, Δ u x = 0)
     (hu_int : IntegrableOn (fun x ↦ ‖∇ u x‖ ^ 2) Ω μ)
-    (hv : ContDiff ℝ 2 v)
+    (hv : ContDiffOn ℝ 2 v Ω)
     (hcs : HasCompactSupport (v - u)) (hsupp : tsupport (v - u) ⊆ Ω) :
     dirichletEnergy μ Ω v = dirichletEnergy μ Ω u + dirichletEnergy μ Ω (v - u) ∧
       dirichletEnergy μ Ω u ≤ dirichletEnergy μ Ω v := by
   let φ : E → ℝ := v - u
-  have hφ : ContDiff ℝ 2 φ := hv.sub hu
+  have hφ : ContDiff ℝ 2 φ := contDiff_sub_of_contDiffOn_tsupport hΩ hu hv hsupp
   have hφ1 : ContDiff ℝ 1 φ := hφ.of_le one_le_two
-  have hcross_cs : HasCompactSupport (fun x ↦ ⟪∇ u x, ∇ φ x⟫_ℝ) :=
-    hcs.mono_of_forall_gradient fun x _ hgx ↦ by
-      change ⟪∇ u x, ∇ (v - u) x⟫_ℝ = 0
-      rw [hgx, inner_zero_right]
   have hφ_sq_cs : HasCompactSupport (fun x ↦ ‖∇ φ x‖ ^ 2) :=
     hcs.mono_of_forall_gradient fun x _ hgx ↦ by
       change ‖∇ (v - u) x‖ ^ 2 = 0
       simp [hgx]
-  have hcross_int : IntegrableOn (fun x ↦ ⟪∇ u x, ∇ φ x⟫_ℝ) Ω μ :=
-    ((hu.continuous_gradient two_ne_zero).inner
-      (hφ1.continuous_gradient one_ne_zero)).integrable_of_hasCompactSupport
-        hcross_cs |>.integrableOn
   have hφ_sq_int : IntegrableOn (fun x ↦ ‖∇ φ x‖ ^ 2) Ω μ :=
     (Continuous.pow (Continuous.norm
       (hφ1.continuous_gradient one_ne_zero)) 2).integrable_of_hasCompactSupport
         hφ_sq_cs |>.integrableOn
   have hv_eq : v = u + (1 : ℝ) • φ := by
     ext x; simp [φ]
-  have hexp := dirichletEnergy_add_smul hΩ (fun x _ ↦ hu.differentiable two_ne_zero x)
-    (fun x _ ↦ hφ.differentiable two_ne_zero x) hu_int hcross_int hφ_sq_int 1
+  have hexp := dirichletEnergy_add_smul hΩ.measurableSet
+    (fun x hx ↦ (hu.contDiffAt (hΩ.mem_nhds hx)).differentiableAt two_ne_zero)
+    (fun x _ ↦ hφ.differentiable two_ne_zero x) hu_int
+    (integrableOn_inner_gradient_of_contDiffOn hΩ hu hφ1 hcs hsupp) hφ_sq_int 1
   rw [← hv_eq] at hexp
   have horth : ∫ x in Ω, ⟪∇ u x, ∇ φ x⟫_ℝ ∂μ = 0 := by
-    rw [setIntegral_inner_gradient_eq_neg_laplacian hu hφ1 hcs hsupp]
+    rw [setIntegral_inner_gradient_eq_neg_laplacian hΩ hu hφ1 hcs hsupp]
     have hzero : EqOn (fun x ↦ φ x * Δ u x) (fun _ ↦ 0) Ω := fun x hx ↦ by simp [hlap x hx]
-    rw [MeasureTheory.setIntegral_congr_fun hΩ hzero, integral_zero, neg_zero]
+    rw [MeasureTheory.setIntegral_congr_fun hΩ.measurableSet hzero, integral_zero, neg_zero]
   rw [horth] at hexp
   have hid : dirichletEnergy μ Ω v = dirichletEnergy μ Ω u + dirichletEnergy μ Ω (v - u) := by
     linarith
   exact ⟨hid, by linarith [dirichletEnergy_nonneg μ Ω (v - u)]⟩
 
 /-- **Dirichlet's principle (classical `C^2` uniqueness):** on a proper connected open set
-`Ω ⊂ E`, any minimizer `v` achieving `dirichletEnergy μ Ω v = dirichletEnergy μ Ω u` with
-`tsupport (v - u) ⊆ Ω` coincides with `u` on `closure Ω`. -/
+`Ω ⊂ E`, any minimizer `v ∈ C^2(Ω)` achieving `dirichletEnergy μ Ω v = dirichletEnergy μ Ω u`
+with `tsupport (v - u) ⊆ Ω` coincides with `u` on `closure Ω`. -/
 theorem eqOn_closure_of_harmonicOnNhd_dirichletEnergy_eq [BorelSpace E]
     [μ.IsAddHaarMeasure] {Ω : Set E} {u v : E → ℝ} (hΩ : IsOpen Ω) (hconn : IsConnected Ω)
-    (hne_univ : Ω ≠ Set.univ) (hu : ContDiff ℝ 2 u) (hlap : ∀ x ∈ Ω, Δ u x = 0)
+    (hne_univ : Ω ≠ Set.univ) (hu : ContDiffOn ℝ 2 u Ω) (hlap : ∀ x ∈ Ω, Δ u x = 0)
     (hu_int : IntegrableOn (fun x ↦ ‖∇ u x‖ ^ 2) Ω μ)
-    (hv : ContDiff ℝ 2 v)
+    (hv : ContDiffOn ℝ 2 v Ω)
     (hcs : HasCompactSupport (v - u)) (hsupp : tsupport (v - u) ⊆ Ω)
     (heq : dirichletEnergy μ Ω v = dirichletEnergy μ Ω u) :
     Set.EqOn v u (closure Ω) := by
   have hdiff_energy : dirichletEnergy μ Ω (v - u) = 0 := by
-    linarith [(dirichletEnergy_le_of_harmonicOnNhd hΩ.measurableSet hu hlap hu_int
-      hv hcs hsupp).1]
-  have hφ_cd : ContDiff ℝ 2 (v - u) := hv.sub hu
+    linarith [(dirichletEnergy_le_of_harmonicOnNhd hΩ hu hlap hu_int hv hcs hsupp).1]
+  have hφ_cd : ContDiff ℝ 2 (v - u) := contDiff_sub_of_contDiffOn_tsupport hΩ hu hv hsupp
   have hφ_cont : Continuous (fun x ↦ ‖∇ (v - u) x‖ ^ 2) :=
     Continuous.pow (Continuous.norm (hφ_cd.continuous_gradient two_ne_zero)) 2
   have hφ_sq_cs : HasCompactSupport (fun x ↦ ‖∇ (v - u) x‖ ^ 2) :=
@@ -1142,13 +1215,14 @@ Cauchy–Riemann lift `F(z) = z - i z^2`, circular arc-length mean value propert
 minimum bounds, non-degeneracy (`u(1/2, 0) = 1/2 ≠ 0 = u(0)`), and strict Dirichlet energy
 positivity and variational minimality. -/
 theorem intended_domain_unit_disc_witness :
-    let U : Set (EuclideanSpace ℝ (Fin 2)) := Metric.ball 0 1
-    IsOpen U ∧ Bornology.IsBounded U ∧ U.Nonempty ∧
+    IsOpen (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) 1) ∧
+      Bornology.IsBounded (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) 1) ∧
+      (Metric.ball (0 : EuclideanSpace ℝ (Fin 2)) 1).Nonempty ∧
       ContDiff ℝ ⊤ sampleBoundaryData ∧
       Function.Periodic sampleBoundaryData (2 * Real.pi) ∧
-      InnerProductSpace.HarmonicOnNhd sampleDiscHarmonic U ∧
-      AnalyticOnNhd ℝ sampleDiscHarmonic U ∧
-      ContDiffOn ℝ ⊤ sampleDiscHarmonic U ∧
+      InnerProductSpace.HarmonicOnNhd sampleDiscHarmonic (Metric.ball 0 1) ∧
+      AnalyticOnNhd ℝ sampleDiscHarmonic (Metric.ball 0 1) ∧
+      ContDiffOn ℝ ⊤ sampleDiscHarmonic (Metric.ball 0 1) ∧
       ContinuousOn sampleDiscHarmonic (Metric.closedBall 0 1) ∧
       (∀ x ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
         sampleDiscHarmonic x = discBoundaryLift sampleBoundaryData x) ∧
@@ -1162,15 +1236,18 @@ theorem intended_domain_unit_disc_witness :
         (2 * Real.pi * r)⁻¹ *
           ∫ θ in (0 : ℝ)..(2 * Real.pi), sampleDiscHarmonic (0 + polarPoint r θ) * r =
             sampleDiscHarmonic 0) ∧
-      sSup (sampleDiscHarmonic '' U) = sSup (sampleDiscHarmonic '' Metric.sphere 0 1) ∧
-      sInf (sampleDiscHarmonic '' U) = sInf (sampleDiscHarmonic '' Metric.sphere 0 1) ∧
+      sSup (sampleDiscHarmonic '' Metric.ball 0 1) =
+        sSup (sampleDiscHarmonic '' Metric.sphere 0 1) ∧
+      sInf (sampleDiscHarmonic '' Metric.ball 0 1) =
+        sInf (sampleDiscHarmonic '' Metric.sphere 0 1) ∧
       sampleDiscHarmonic (polarPoint (1 / 2) 0) ≠ sampleDiscHarmonic 0 ∧
-      0 < dirichletEnergy volume U sampleDiscHarmonic ∧
-      (∀ v : EuclideanSpace ℝ (Fin 2) → ℝ, ContDiff ℝ 2 v →
+      0 < dirichletEnergy volume (Metric.ball 0 1) sampleDiscHarmonic ∧
+      (∀ v : EuclideanSpace ℝ (Fin 2) → ℝ, ContDiffOn ℝ 2 v (Metric.ball 0 1) →
         HasCompactSupport (v - sampleDiscHarmonic) →
-        tsupport (v - sampleDiscHarmonic) ⊆ U →
-        dirichletEnergy volume U sampleDiscHarmonic ≤ dirichletEnergy volume U v) := by
-  intro U
+        tsupport (v - sampleDiscHarmonic) ⊆ Metric.ball 0 1 →
+        dirichletEnergy volume (Metric.ball 0 1) sampleDiscHarmonic ≤
+          dirichletEnergy volume (Metric.ball 0 1) v) := by
+  let U : Set (EuclideanSpace ℝ (Fin 2)) := Metric.ball 0 1
   have hU_open : IsOpen U := isOpen_ball
   have hU_bdd : Bornology.IsBounded U := isBounded_ball
   have hU_ne : U.Nonempty := Metric.nonempty_ball.mpr zero_lt_one
@@ -1400,7 +1477,7 @@ theorem intended_domain_unit_disc_witness :
   have hcont_g : ContinuousOn (fun x : EuclideanSpace ℝ (Fin 2) ↦ ‖∇ sampleDiscHarmonic x‖ ^ 2)
       (Metric.closedBall 0 1) :=
     (Continuous.pow (Continuous.norm (hcd_sol.continuous_gradient two_ne_zero)) 2).continuousOn
-  exact (dirichletEnergy_le_of_harmonicOnNhd hU_open.measurableSet hcd_sol
+  exact (dirichletEnergy_le_of_harmonicOnNhd hU_open hcd_sol.contDiffOn
     (fun x _ ↦ (hharm_univ x trivial).2.self_of_nhds)
     ((hcont_g.integrableOn_compact
       (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 2)) 1)).mono_set

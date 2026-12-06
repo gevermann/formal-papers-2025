@@ -255,6 +255,26 @@ theorem measurableSet_image_glRealEquiv {n : ℕ} (M : Matrix.GeneralLinearGroup
     MeasurableSet (glRealEquiv M '' S) :=
   (glRealEquiv M).toHomeomorph.toMeasurableEquiv.measurableSet_image.mpr hS
 
+/-- Lebesgue (`volume`) null-measurability of sets is preserved under images by
+`glRealEquiv M`. -/
+theorem nullMeasurableSet_image_glRealEquiv {n : ℕ} (M : Matrix.GeneralLinearGroup (Fin n) ℝ)
+    {S : Set (EuclideanSpace ℝ (Fin n))} (hS : NullMeasurableSet S volume) :
+    NullMeasurableSet (glRealEquiv M '' S) volume := by
+  obtain ⟨T, hTS, hTm, hTae⟩ := hS.exists_measurable_subset_ae_eq
+  have hdiff0 : volume (S \ T) = 0 :=
+    measure_mono_null Set.subset_union_right (measure_symmDiff_eq_zero_iff.mpr hTae)
+  have him_diff : (glRealEquiv M '' S) \ (glRealEquiv M '' T) ⊆ glRealEquiv M '' (S \ T) := by
+    rintro y ⟨⟨x, hxS, rfl⟩, hyT⟩
+    exact ⟨x, ⟨hxS, fun hxT ↦ hyT ⟨x, hxT, rfl⟩⟩, rfl⟩
+  have hnull : volume ((glRealEquiv M '' S) \ (glRealEquiv M '' T)) = 0 := by
+    refine measure_mono_null him_diff ?_
+    rw [volume_image_glRealEquiv, hdiff0, mul_zero]
+  have him_ae : glRealEquiv M '' T =ᵐ[volume] glRealEquiv M '' S := by
+    rw [← measure_symmDiff_eq_zero_iff, symmDiff_def,
+      Set.sdiff_eq_empty.mpr (Set.image_mono hTS), Set.empty_union]
+    exact hnull
+  exact (measurableSet_image_glRealEquiv M hTm).nullMeasurableSet.congr him_ae
+
 /-- Canonical embedding of rational invertible matrices `Matrix.GeneralLinearGroup (Fin n) ℚ` into
 real invertible matrices `Matrix.GeneralLinearGroup (Fin n) ℝ`. -/
 def glRatToReal {n : ℕ} (M : Matrix.GeneralLinearGroup (Fin n) ℚ) :
@@ -379,6 +399,13 @@ theorem measurableSet_image_glRatEquiv {n : ℕ} (M : Matrix.GeneralLinearGroup 
     MeasurableSet (glRatEquiv M '' S) :=
   measurableSet_image_glRealEquiv (glRatToReal M) hS
 
+/-- Lebesgue (`volume`) null-measurability of sets is preserved under images by
+`glRatEquiv M`. -/
+theorem nullMeasurableSet_image_glRatEquiv {n : ℕ} (M : Matrix.GeneralLinearGroup (Fin n) ℚ)
+    {S : Set (EuclideanSpace ℝ (Fin n))} (hS : NullMeasurableSet S volume) :
+    NullMeasurableSet (glRatEquiv M '' S) volume :=
+  nullMeasurableSet_image_glRealEquiv (glRatToReal M) hS
+
 private theorem countable_generalLinearGroup_rat (n : ℕ) :
     Countable (Matrix.GeneralLinearGroup (Fin n) ℚ) := by
   refine Function.Injective.countable
@@ -387,6 +414,18 @@ private theorem countable_generalLinearGroup_rat (n : ℕ) :
   ext i j; exact congr_fun (congr_fun h i) j
 
 /-! ### 2. Lebesgue density theorem on Euclidean open balls -/
+
+private theorem ae_restrict_iff_of_nullMeasurableSet {n : ℕ}
+    {E : Set (EuclideanSpace ℝ (Fin n))} (hE : NullMeasurableSet E volume)
+    {p : EuclideanSpace ℝ (Fin n) → Prop} :
+    (∀ᵐ x ∂(volume.restrict E), p x) ↔ ∀ᵐ x ∂volume, x ∈ E → p x := by
+  obtain ⟨E', -, hE'm, hE'ae⟩ := hE.exists_measurable_subset_ae_eq
+  rw [Measure.restrict_congr_set hE'ae.symm, ae_restrict_iff' hE'm]
+  have hmem : ∀ᵐ x ∂volume, x ∈ E' ↔ x ∈ E := by
+    filter_upwards [hE'ae] with x hx
+    exact hx
+  exact ⟨fun h ↦ h.mp (hmem.mono fun x hx hp hxE ↦ hp (hx.mpr hxE)),
+    fun h ↦ h.mp (hmem.mono fun x hx hp hxE' ↦ hp (hx.mp hxE'))⟩
 
 private theorem volume_ball_inter_eq_closedBall_inter {n : ℕ}
     [Nontrivial (EuclideanSpace ℝ (Fin n))] (x : EuclideanSpace ℝ (Fin n)) (r : ℝ)
@@ -404,16 +443,16 @@ private theorem volume_ball_inter_eq_closedBall_inter {n : ℕ}
     _ ≤ volume (Metric.ball x r ∩ E) + volume (Metric.sphere x r) := measure_union_le _ _
     _ = volume (Metric.ball x r ∩ E) := by rw [Measure.addHaar_sphere volume x r, add_zero]
 
-/-- Lebesgue density theorem on open balls in `ENNReal` ratio form: for any measurable set
+/-- Lebesgue density theorem on open balls in `ENNReal` ratio form: for any Lebesgue measurable set
 $E \subseteq \mathbb{R}^n$ and almost every $x \in E$, the ratio
 $\mathcal{L}^n(B_r(x) \cap E) / \mathcal{L}^n(B_r(x))$ converges to $1$ as $r \searrow 0$. -/
 theorem lebesgue_density_ennreal {n : ℕ} {E : Set (EuclideanSpace ℝ (Fin n))}
-    (hE : MeasurableSet E) :
+    (hE : NullMeasurableSet E volume) :
     ∀ᵐ x ∂(volume.restrict E),
       Tendsto (fun r : ℝ ↦ volume (Metric.ball x r ∩ E) / volume (Metric.ball x r))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [ae_restrict_iff' hE]
+  · rw [ae_restrict_iff_of_nullMeasurableSet hE]
     refine Eventually.of_forall fun x hx ↦ tendsto_const_nhds.congr' ?_
     have hE_univ : E = Set.univ := Subsingleton.eq_univ_of_nonempty ⟨x, hx⟩
     have hvol_univ : volume (Set.univ : Set (EuclideanSpace ℝ (Fin 0))) = 1 := by
@@ -430,12 +469,12 @@ theorem lebesgue_density_ennreal {n : ℕ} {E : Set (EuclideanSpace ℝ (Fin n))
       rw [volume_ball_inter_eq_closedBall_inter x r E,
         Measure.addHaar_closedBall_eq_addHaar_ball volume x r]
 
-/-- Lebesgue density theorem on open balls in real-valued ratio form: for any measurable set
-$E \subseteq \mathbb{R}^n$ and almost every $x \in E$, the ratio
+/-- Lebesgue density theorem on open balls in real-valued ratio form: for any Lebesgue measurable
+set $E \subseteq \mathbb{R}^n$ and almost every $x \in E$, the ratio
 $\mathcal{L}^n(B_r(x) \cap E) / \mathcal{L}^n(B_r(x))$ of real volumes converges to $1$ as
 $r \searrow 0$. -/
 theorem lebesgue_density {n : ℕ} {E : Set (EuclideanSpace ℝ (Fin n))}
-    (hE : MeasurableSet E) :
+    (hE : NullMeasurableSet E volume) :
     ∀ᵐ x ∂(volume.restrict E),
       Tendsto
         (fun r : ℝ ↦ volume.real (Metric.ball x r ∩ E) / volume.real (Metric.ball x r))
@@ -447,34 +486,35 @@ theorem lebesgue_density {n : ℕ} {E : Set (EuclideanSpace ℝ (Fin n))}
 
 /-- Unrestricted almost-everywhere implication form of `lebesgue_density_ennreal`. -/
 theorem lebesgue_density_ennreal_ae_imp {n : ℕ} {E : Set (EuclideanSpace ℝ (Fin n))}
-    (hE : MeasurableSet E) :
+    (hE : NullMeasurableSet E volume) :
     ∀ᵐ x ∂volume, x ∈ E →
       Tendsto (fun r : ℝ ↦ volume (Metric.ball x r ∩ E) / volume (Metric.ball x r))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) :=
-  (ae_restrict_iff' hE).mp (lebesgue_density_ennreal hE)
+  (ae_restrict_iff_of_nullMeasurableSet hE).mp (lebesgue_density_ennreal hE)
 
 /-- Unrestricted almost-everywhere implication form of `lebesgue_density`. -/
 theorem lebesgue_density_ae_imp {n : ℕ} {E : Set (EuclideanSpace ℝ (Fin n))}
-    (hE : MeasurableSet E) :
+    (hE : NullMeasurableSet E volume) :
     ∀ᵐ x ∂volume, x ∈ E →
       Tendsto
         (fun r : ℝ ↦ volume.real (Metric.ball x r ∩ E) / volume.real (Metric.ball x r))
         (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) :=
-  (ae_restrict_iff' hE).mp (lebesgue_density hE)
+  (ae_restrict_iff_of_nullMeasurableSet hE).mp (lebesgue_density hE)
 
 /-! ### 3. Transitive finite-chain intersection volume lower bound -/
 
 private theorem volume_inter_add_inter_le {n : ℕ}
-    {A B C : Set (EuclideanSpace ℝ (Fin n))} (hB : MeasurableSet B) (hC : MeasurableSet C) :
+    {A B C : Set (EuclideanSpace ℝ (Fin n))}
+    (hB : NullMeasurableSet B volume) (hC : NullMeasurableSet C volume) :
     volume (A ∩ B) + volume (B ∩ C) ≤ volume B + volume (A ∩ C) := by
-  rw [← measure_union_add_inter (A ∩ B) (hB.inter hC)]
+  rw [← measure_union_add_inter₀ (A ∩ B) (hB.inter hC)]
   exact add_le_add
     (measure_mono (Set.union_subset Set.inter_subset_right Set.inter_subset_left))
     (measure_mono fun _ hx ↦ ⟨hx.1.1, hx.2.2⟩)
 
 private theorem volume_chain_sum_le_ennreal {n k : ℕ} (hk : 3 ≤ k)
     {M : ℕ → Set (EuclideanSpace ℝ (Fin n))}
-    (hM : ∀ i ∈ Finset.Icc 1 k, MeasurableSet (M i)) :
+    (hM : ∀ i ∈ Finset.Icc 1 k, NullMeasurableSet (M i) volume) :
     ∑ i ∈ Finset.Icc 1 (k - 1), volume (M i ∩ M (i + 1)) ≤
       (∑ i ∈ Finset.Icc 2 (k - 1), volume (M i)) + volume (M 1 ∩ M k) := by
   induction k, hk using Nat.le_induction with
@@ -487,7 +527,7 @@ private theorem volume_chain_sum_le_ennreal {n k : ℕ} (hk : 3 ≤ k)
       (hM 2 (Finset.mem_Icc.mpr ⟨by omega, by omega⟩))
       (hM 3 (Finset.mem_Icc.mpr ⟨by omega, by omega⟩))
   | succ m hm ih =>
-    have hM' : ∀ i ∈ Finset.Icc 1 m, MeasurableSet (M i) := fun i hi ↦ by
+    have hM' : ∀ i ∈ Finset.Icc 1 m, NullMeasurableSet (M i) volume := fun i hi ↦ by
       have hi' := Finset.mem_Icc.mp hi
       exact hM i (Finset.mem_Icc.mpr ⟨hi'.1, by omega⟩)
     have hsplit1 : Finset.Icc 1 m = insert m (Finset.Icc 1 (m - 1)) := by
@@ -526,10 +566,11 @@ private theorem volume_inter_succ_ne_top {n k : ℕ} (hk : 3 ≤ k)
       (measure_mono Set.inter_subset_left)
 
 /-- Real-valued transitive intersection volume bound for a finite chain $M_1, \dots, M_k$ ($k \ge
-3$) of measurable sets when $M_2, \dots, M_{k-1}$ and $M_1 \cap M_k$ have finite volume. -/
+3$) of Lebesgue measurable sets when $M_2, \dots, M_{k-1}$ and $M_1 \cap M_k$ have finite
+volume. -/
 theorem intersection_volume_transitive_real {n k : ℕ} (hk : 3 ≤ k)
     {M : ℕ → Set (EuclideanSpace ℝ (Fin n))}
-    (hM : ∀ i ∈ Finset.Icc 1 k, MeasurableSet (M i))
+    (hM : ∀ i ∈ Finset.Icc 1 k, NullMeasurableSet (M i) volume)
     (hfin : ∀ i ∈ Finset.Icc 2 (k - 1), volume (M i) ≠ ⊤)
     (hfin1k : volume (M 1 ∩ M k) ≠ ⊤) :
     (∑ i ∈ Finset.Icc 1 (k - 1), volume.real (M i ∩ M (i + 1))) -
@@ -548,14 +589,15 @@ theorem intersection_volume_transitive_real {n k : ℕ} (hk : 3 ≤ k)
     ENNReal.toReal_sum fun i hi ↦ hfin i hi] at hreal
   simp only [measureReal_def] at hreal ⊢; linarith
 
-/-- Transitive chain intersection volume bound stated in `EReal`: for $k \ge 3$ and measurable
-sets $M_1, \dots, M_k \subseteq \mathbb{R}^n$ with $M_2, \dots, M_{k-1}$ of finite volume,
+/-- Transitive chain intersection volume bound stated in `EReal`: for $k \ge 3$ and Lebesgue
+measurable sets $M_1, \dots, M_k \subseteq \mathbb{R}^n$ with $M_2, \dots, M_{k-1}$ of finite
+volume,
 $\sum_{i=1}^{k-1} \mathcal{L}^n(M_i \cap M_{i+1}) - \sum_{i=2}^{k-1} \mathcal{L}^n(M_i) \le
 \mathcal{L}^n(M_1 \cap M_k)$ without truncated subtraction and whether $\mathcal{L}^n(M_1 \cap
 M_k)$ is finite or $+\infty$. -/
 theorem intersection_volume_transitive {n k : ℕ} (hk : 3 ≤ k)
     {M : ℕ → Set (EuclideanSpace ℝ (Fin n))}
-    (hM : ∀ i ∈ Finset.Icc 1 k, MeasurableSet (M i))
+    (hM : ∀ i ∈ Finset.Icc 1 k, NullMeasurableSet (M i) volume)
     (hfin : ∀ i ∈ Finset.Icc 2 (k - 1), volume (M i) ≠ ⊤) :
     (∑ i ∈ Finset.Icc 1 (k - 1), (volume (M i ∩ M (i + 1)) : EReal)) -
       (∑ i ∈ Finset.Icc 2 (k - 1), (volume (M i) : EReal)) ≤
@@ -580,14 +622,14 @@ theorem intersection_volume_transitive {n k : ℕ} (hk : 3 ≤ k)
     rw [hcast1, hcast2, hcast3, ← EReal.coe_sub]
     exact EReal.coe_le_coe_iff.mpr hreal
 
-/-- Four-set positive-intersection corollary: if measurable sets $M_1, M_2, M_3, M_4$ have
-$0 < \mathcal{L}^n(M_2) < \infty$, $\mathcal{L}^n(M_3) < \infty$, and satisfy high-overlap bounds
-controlled by $\varepsilon \ge 0$ with $4\varepsilon + \varepsilon^2 < 1$, then
+/-- Four-set positive-intersection corollary: if Lebesgue measurable sets $M_1, M_2, M_3, M_4$
+have $0 < \mathcal{L}^n(M_2) < \infty$, $\mathcal{L}^n(M_3) < \infty$, and satisfy high-overlap
+bounds controlled by $\varepsilon \ge 0$ with $4\varepsilon + \varepsilon^2 < 1$, then
 $\mathcal{L}^n(M_1 \cap M_4) > 0$. -/
 theorem intersection_volume_four_pos {n : ℕ}
     {M₁ M₂ M₃ M₄ : Set (EuclideanSpace ℝ (Fin n))}
-    (hM₁ : MeasurableSet M₁) (hM₂ : MeasurableSet M₂)
-    (hM₃ : MeasurableSet M₃) (hM₄ : MeasurableSet M₄)
+    (hM₁ : NullMeasurableSet M₁ volume) (hM₂ : NullMeasurableSet M₂ volume)
+    (hM₃ : NullMeasurableSet M₃ volume) (hM₄ : NullMeasurableSet M₄ volume)
     (hpos₂ : 0 < volume M₂) (hfin₂ : volume M₂ ≠ ⊤) (hfin₃ : volume M₃ ≠ ⊤)
     {ε : ℝ} (hε₀ : 0 ≤ ε) (hε₁ : 4 * ε + ε ^ 2 < 1)
     (h12 : (1 - ε) * volume.real M₂ ≤ volume.real (M₁ ∩ M₂))
@@ -599,7 +641,7 @@ theorem intersection_volume_four_pos {n : ℕ}
   have h14_eq : volume (M₁ ∩ M₄) = 0 := nonpos_iff_eq_zero.mp hzero
   let seq : ℕ → Set (EuclideanSpace ℝ (Fin n)) := fun i ↦
     match i with | 1 => M₁ | 2 => M₂ | 3 => M₃ | _ => M₄
-  have hseq_meas : ∀ i ∈ Finset.Icc 1 4, MeasurableSet (seq i) := fun i hi ↦ by
+  have hseq_meas : ∀ i ∈ Finset.Icc 1 4, NullMeasurableSet (seq i) volume := fun i hi ↦ by
     have hi' := Finset.mem_Icc.mp hi
     have hcases : i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
     rcases hcases with rfl | rfl | rfl | rfl
@@ -909,6 +951,19 @@ theorem MeasurableSet.glRatOrbit {n : ℕ} {A : Set (EuclideanSpace ℝ (Fin n))
 theorem measurableSet_glRatOrbit {n : ℕ} {A : Set (EuclideanSpace ℝ (Fin n))}
     (hA : MeasurableSet A) : MeasurableSet (glRatOrbit A) := MeasurableSet.glRatOrbit hA
 
+/-- If $A \subseteq \mathbb{R}^n$ is Lebesgue measurable (`NullMeasurableSet A volume`), then its
+rational general linear orbit `glRatOrbit A` is Lebesgue measurable. -/
+theorem NullMeasurableSet.glRatOrbit {n : ℕ} {A : Set (EuclideanSpace ℝ (Fin n))}
+    (hA : NullMeasurableSet A volume) : NullMeasurableSet (glRatOrbit A) volume := by
+  have _ : Countable (Matrix.GeneralLinearGroup (Fin n) ℚ) := countable_generalLinearGroup_rat n
+  rw [glRatOrbit_eq_iUnion]
+  exact NullMeasurableSet.iUnion fun M ↦ nullMeasurableSet_image_glRatEquiv M hA
+
+/-- Alias of `NullMeasurableSet.glRatOrbit` in standard prefix naming. -/
+theorem nullMeasurableSet_glRatOrbit {n : ℕ} {A : Set (EuclideanSpace ℝ (Fin n))}
+    (hA : NullMeasurableSet A volume) : NullMeasurableSet (glRatOrbit A) volume :=
+  NullMeasurableSet.glRatOrbit hA
+
 /-- The rational general linear orbit of the origin $\{0\} \subseteq \mathbb{R}^n$ is $\{0\}$. -/
 @[simp, grind =]
 theorem glRatOrbit_singleton_zero {n : ℕ} :
@@ -936,7 +991,7 @@ theorem aeEqSet_iff_ae_eq {n : ℕ} (S T : Set (EuclideanSpace ℝ (Fin n))) :
 
 private theorem exists_ne_zero_density_point {n : ℕ}
     [Nontrivial (EuclideanSpace ℝ (Fin n))]
-    {E : Set (EuclideanSpace ℝ (Fin n))} (hE : MeasurableSet E) (hpos : 0 < volume E) :
+    {E : Set (EuclideanSpace ℝ (Fin n))} (hE : NullMeasurableSet E volume) (hpos : 0 < volume E) :
     ∃ x ∈ E, x ≠ 0 ∧
       Tendsto
         (fun r : ℝ ↦ volume.real (Metric.ball x r ∩ E) / volume.real (Metric.ball x r))
@@ -944,7 +999,7 @@ private theorem exists_ne_zero_density_point {n : ℕ}
   have hneBot : (ae (volume.restrict E)).NeBot := by
     rw [ae_neBot]; intro h0
     exact hpos.ne' (by rw [← Measure.restrict_apply_univ E, h0]; simp)
-  have hmem : ∀ᵐ x ∂(volume.restrict E), x ∈ E := ae_restrict_mem hE
+  have hmem : ∀ᵐ x ∂(volume.restrict E), x ∈ E := ae_restrict_mem₀ hE
   have hne0 : ∀ᵐ x ∂(volume.restrict E), x ≠ 0 := by
     rw [ae_iff]
     have hsub : {x : EuclideanSpace ℝ (Fin n) | ¬x ≠ 0} = {0} := by ext x; simp
@@ -954,11 +1009,11 @@ private theorem exists_ne_zero_density_point {n : ℕ}
   obtain ⟨x, hxE, hx0, hxtend⟩ := (hmem.and (hne0.and (lebesgue_density hE))).exists
   exact ⟨x, hxE, hx0, hxtend⟩
 
-/-- The complement of the rational general linear orbit `glRatOrbit A` of any measurable set
-$A \subseteq \mathbb{R}^n$ with $\mathcal{L}^n(A) > 0$ has Lebesgue measure zero (valid for all
-$n \in \mathbb{N}$). -/
+/-- The complement of the rational general linear orbit `glRatOrbit A` of any Lebesgue measurable
+set $A \subseteq \mathbb{R}^n$ with $\mathcal{L}^n(A) > 0$ has Lebesgue measure zero (valid for
+all $n \in \mathbb{N}$). -/
 theorem volume_compl_glRatOrbit_eq_zero {n : ℕ} {A : Set (EuclideanSpace ℝ (Fin n))}
-    (hA : MeasurableSet A) (hpos : 0 < volume A) :
+    (hA : NullMeasurableSet A volume) (hpos : 0 < volume A) :
     volume (glRatOrbit A)ᶜ = 0 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · have hAne : A.Nonempty := Set.nonempty_iff_ne_empty.mpr fun h0 ↦ by simp [h0] at hpos
@@ -969,7 +1024,7 @@ theorem volume_compl_glRatOrbit_eq_zero {n : ℕ} {A : Set (EuclideanSpace ℝ (
   · have hfinrank : 0 < Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) := by simpa using hn
     have _ : Nontrivial (EuclideanSpace ℝ (Fin n)) := Module.nontrivial_of_finrank_pos hfinrank
     let B : Set (EuclideanSpace ℝ (Fin n)) := (glRatOrbit A)ᶜ
-    have hB : MeasurableSet B := (MeasurableSet.glRatOrbit hA).compl
+    have hB : NullMeasurableSet B volume := (NullMeasurableSet.glRatOrbit hA).compl
     by_contra hB_ne_zero
     have hB_pos : 0 < volume B := pos_iff_ne_zero.mpr hB_ne_zero
     obtain ⟨a, -, ha0, ha_dens⟩ := exists_ne_zero_density_point hA hpos
@@ -1042,9 +1097,9 @@ theorem volume_compl_glRatOrbit_eq_zero {n : ℕ} {A : Set (EuclideanSpace ℝ (
       rw [volume_image_glRatEquiv]
       exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top measure_ball_lt_top.ne
     have hpos_inter : 0 < volume (B ∩ (glRatEquiv M '' A)) :=
-      intersection_volume_four_pos hB measurableSet_ball
-        (measurableSet_image_glRatEquiv M measurableSet_ball)
-        (measurableSet_image_glRatEquiv M hA)
+      intersection_volume_four_pos hB measurableSet_ball.nullMeasurableSet
+        (measurableSet_image_glRatEquiv M measurableSet_ball).nullMeasurableSet
+        (nullMeasurableSet_image_glRatEquiv M hA)
         (Metric.measure_ball_pos volume b hrb_pos) measure_ball_lt_top.ne hM₃_fin
         (by norm_num [ε] : (0 : ℝ) ≤ ε) (by norm_num [ε] : 4 * ε + ε ^ 2 < 1)
         hdensb h23 h34 h3_le
@@ -1054,21 +1109,21 @@ theorem volume_compl_glRatOrbit_eq_zero {n : ℕ} {A : Set (EuclideanSpace ℝ (
     rw [hempty, measure_empty] at hpos_inter
     exact lt_irrefl 0 hpos_inter
 
-/-- For every measurable subset $A \subseteq \mathbb{R}^n$ of positive Lebesgue measure, the
-rational general linear orbit $\mathrm{GL}(n, \mathbb{Q}) \cdot A$ equals $\mathbb{R}^n$ up to a
-set of Lebesgue measure zero (`aeEqSet`). -/
+/-- For every Lebesgue measurable subset $A \subseteq \mathbb{R}^n$ of positive Lebesgue measure,
+the rational general linear orbit $\mathrm{GL}(n, \mathbb{Q}) \cdot A$ equals $\mathbb{R}^n$ up to
+a set of Lebesgue measure zero (`aeEqSet`). -/
 theorem glRatOrbit_ae_eq_univ {n : ℕ} {A : Set (EuclideanSpace ℝ (Fin n))}
-    (hA : MeasurableSet A) (hpos : 0 < volume A) :
+    (hA : NullMeasurableSet A volume) (hpos : 0 < volume A) :
     aeEqSet (glRatOrbit A) Set.univ := by
   have hsymm : ((glRatOrbit A \ Set.univ) ∪ (Set.univ \ glRatOrbit A)) = (glRatOrbit A)ᶜ := by
     ext x; simp
   rw [aeEqSet_def, hsymm]
   exact volume_compl_glRatOrbit_eq_zero hA hpos
 
-/-- `Filter.EventuallyEq` formulation of `glRatOrbit_ae_eq_univ`: for every measurable set $A
-\subseteq \mathbb{R}^n$ of positive Lebesgue measure, `glRatOrbit A =ᵐ[volume] Set.univ`. -/
+/-- `Filter.EventuallyEq` formulation of `glRatOrbit_ae_eq_univ`: for every Lebesgue measurable
+set $A \subseteq \mathbb{R}^n$ of positive Lebesgue measure, `glRatOrbit A =ᵐ[volume] Set.univ`. -/
 theorem glRatOrbit_eventuallyEq_univ {n : ℕ} {A : Set (EuclideanSpace ℝ (Fin n))}
-    (hA : MeasurableSet A) (hpos : 0 < volume A) :
+    (hA : NullMeasurableSet A volume) (hpos : 0 < volume A) :
     glRatOrbit A =ᵐ[volume] Set.univ :=
   (aeEqSet_iff_ae_eq _ _).mp (glRatOrbit_ae_eq_univ hA hpos)
 

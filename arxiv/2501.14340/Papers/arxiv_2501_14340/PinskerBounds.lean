@@ -69,15 +69,14 @@ Rioul (`arXiv:2501.14340v1`):
   `Papers.arxiv_2501_14340.maxFDivergence_abs_sub_one_eq_traceNorm_of_commute`,
   `Papers.arxiv_2501_14340.thm_QrevPinskerbound_of_commute`,
   `Papers.arxiv_2501_14340.thm_QrevPinskerbound_sharpness_witness`.
+- Diagonal helpers: `Papers.arxiv_2501_14340.isHermitian_diagonal_ofReal`.
 
 ## Source correspondence
 
 Corresponds to `paper.tex` (`arXiv:2501.14340v1`):
-- Section III.A (`\label{sub-sec:Q-Pinsker}`, Theorem 3 `\label{thm:improved-pinkser}`,
-  Eqs. (42), (44), (45)–(46), lines 517–610): `chiSq_pinsker`, `thm_improved_pinsker`,
-  `temme_decoherence_improved_bound`, `depolarizing_gkls_temme_witness`.
-- Section III.B (Theorem 4 `\label{thm:QrevPinskerbound}`, Eqs. (49)–(51) `\label{eq:cns}` /
-  `\label{eq:QuantumBinette}` / `\label{eq:m-and-M}`, and inline proof line 647, lines 612–660):
+- Section III.A (Theorem 3, Eqs. (42), (44), (45)–(46), lines 517–610): `chiSq_pinsker`,
+  `thm_improved_pinsker`, `temme_decoherence_improved_bound`, `depolarizing_gkls_temme_witness`.
+- Section III.B (Theorem 4, Eqs. (49)–(51), and inline proof line 647, lines 612–660):
   `relOp_minEigenvalue_eq_inf_div`, `relOp_maxEigenvalue_eq_sup_div`,
   `maxFDivergence_le_reverse_pinsker`, `maxFDivergence_reverse_pinsker`,
   `thm_QrevPinskerbound_repaired`, `thm_QrevPinskerbound_sharpness_witness`.
@@ -97,7 +96,7 @@ formalizes Eq. (50) under the exact coincidence hypothesis
 $D_{|x - 1|}^{\max}(\rho \| \sigma) = \|\rho - \sigma\|_1$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -579,7 +578,7 @@ def depolarizingJumpOps {n : Type*} [DecidableEq n] (q : n → ℝ) (p : n × n)
 
 /-- Definitional unfolding of `depolarizingJumpOps`. -/
 theorem depolarizingJumpOps_def {n : Type*} [DecidableEq n] (q : n → ℝ) (p : n × n) :
-    depolarizingJumpOps q p = ((Real.sqrt (q p.1) : ℝ) : ℂ) • Matrix.single p.1 p.2 1 := rfl
+    depolarizingJumpOps q p = ((Real.sqrt (q p.1) : ℝ) : ℂ) • Matrix.single p.1 p.2 1 := by rfl
 
 /-- Depolarizing GKLS Markovian generator `ℒ(ρ) = Tr(ρ) diag(q) - ρ` built via
 `Matrix.gklsGenerator`. -/
@@ -589,7 +588,7 @@ def depolarizingGKLS {n : Type*} [Fintype n] [DecidableEq n] (q : n → ℝ) :
 
 /-- Definitional unfolding of `depolarizingGKLS`. -/
 theorem depolarizingGKLS_def {n : Type*} [Fintype n] [DecidableEq n] (q : n → ℝ) :
-    depolarizingGKLS q = Matrix.gklsGenerator 0 (depolarizingJumpOps q) := rfl
+    depolarizingGKLS q = Matrix.gklsGenerator 0 (depolarizingJumpOps q) := by rfl
 
 /-- Explicit action `depolarizingGKLS q ρ = ρ.trace • diag(q) - ρ` for any probability
 vector `q`. -/

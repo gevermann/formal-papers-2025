@@ -66,6 +66,7 @@ variable {H Z : Type*}
 
 /-- Deterministic risk `L_D(h) = 𝔼_{z ∼ D}[ℓ(h, z)]` (`main.tex:257`), reusing
 `Cslib.MachineLearning.trueRisk`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev deterministicRisk [MeasurableSpace Z] (ℓ : H → Z → ℝ)
     (D : Measure Z) (h : H) : ℝ :=
   Cslib.MachineLearning.trueRisk ℓ D h
@@ -78,6 +79,7 @@ theorem deterministicRisk_eq_integral [MeasurableSpace Z] (ℓ : H → Z → ℝ
 
 /-- Empirical risk `L_S(h) = (1 / m) ∑_{j=1}^m ℓ(h, S_j)` (`main.tex:257`), reusing
 `Cslib.MachineLearning.empiricalRisk`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev empiricalRisk (ℓ : H → Z → ℝ) {m : ℕ} (S : Fin m → Z) (h : H) : ℝ :=
   Cslib.MachineLearning.empiricalRisk ℓ S h
 
@@ -87,6 +89,7 @@ theorem empiricalRisk_eq_sum_div (ℓ : H → Z → ℝ) {m : ℕ} (S : Fin m �
   Cslib.MachineLearning.empiricalRisk_eq_sum_div ℓ S h
 
 /-- Pointwise stochastic risk `𝔼_{h' ∼ Q}[ℓ(h', z)]` at an example `z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pointwiseStochasticRisk [MeasurableSpace H] (ℓ : H → Z → ℝ)
     (Q : Measure H) (z : Z) : ℝ :=
   ∫ h', ℓ h' z ∂Q
@@ -98,6 +101,7 @@ theorem pointwiseStochasticRisk_eq_integral [MeasurableSpace H] (ℓ : H → Z �
   rw [pointwiseStochasticRisk]
 
 /-- Stochastic risk `𝔼_{h' ∼ Q}[L_D(h')]` (`main.tex:261`). -/
+@[nolint defsWithUnderscore]
 noncomputable def stochasticRisk [MeasurableSpace H] [MeasurableSpace Z] (ℓ : H → Z → ℝ)
     (D : Measure Z) (Q : Measure H) : ℝ :=
   ∫ h', deterministicRisk ℓ D h' ∂Q
@@ -110,6 +114,7 @@ theorem stochasticRisk_eq_integral [MeasurableSpace H] [MeasurableSpace Z] (ℓ 
 
 /-- Definition (Deterministic bound, `main.tex:266-268`): an upper bound on `L_D(h)` for a
 specific hypothesis `h`. -/
+@[nolint defsWithUnderscore]
 def IsDeterministicBound [MeasurableSpace Z] (ℓ : H → Z → ℝ) (D : Measure Z)
     (h : H) (B : ℝ) : Prop :=
   deterministicRisk ℓ D h ≤ B
@@ -121,6 +126,7 @@ theorem isDeterministicBound_iff [MeasurableSpace Z] (ℓ : H → Z → ℝ) (D 
   rfl
 
 /-- Definition (Stochastic bound, `main.tex:266-270`): an upper bound on `𝔼_{h' ∼ Q} L_D(h')`. -/
+@[nolint defsWithUnderscore]
 def IsStochasticBound [MeasurableSpace H] [MeasurableSpace Z] (ℓ : H → Z → ℝ)
     (D : Measure Z) (Q : Measure H) (B : ℝ) : Prop :=
   stochasticRisk ℓ D Q ≤ B
@@ -133,6 +139,7 @@ theorem isStochasticBound_iff [MeasurableSpace H] [MeasurableSpace Z] (ℓ : H �
 
 /-- Definition (Stochastic-to-Deterministic bound, `main.tex:277-282`): an upper bound on
 `L_D(h)` expressed as a function `f` of the stochastic risk `𝔼_{h' ∼ Q} L_D(h')`. -/
+@[nolint defsWithUnderscore]
 def IsS2DBound [MeasurableSpace H] [MeasurableSpace Z] (ℓ : H → Z → ℝ)
     (D : Measure Z) (Q : Measure H) (h : H) (f : ℝ → ℝ) : Prop :=
   deterministicRisk ℓ D h ≤ f (stochasticRisk ℓ D Q)
@@ -144,6 +151,7 @@ theorem isS2DBound_iff [MeasurableSpace H] [MeasurableSpace Z] (ℓ : H → Z �
   rfl
 
 /-- The event `{z | ℓ(h, z) = 0}` where hypothesis `h` makes a correct prediction. -/
+@[nolint defsWithUnderscore]
 def correctSet (ℓ : H → Z → ℝ) (h : H) : Set Z :=
   {z | ℓ h z = 0}
 
@@ -153,6 +161,7 @@ theorem mem_correctSet_iff {ℓ : H → Z → ℝ} {h : H} {z : Z} :
   rfl
 
 /-- The event `{z | ℓ(h, z) = 1}` where hypothesis `h` makes an error. -/
+@[nolint defsWithUnderscore]
 def errorSet (ℓ : H → Z → ℝ) (h : H) : Set Z :=
   {z | ℓ h z = 1}
 
@@ -163,6 +172,7 @@ theorem mem_errorSet_iff {ℓ : H → Z → ℝ} {h : H} {z : Z} :
 
 /-- Conditional stochastic risk on correct predictions of `h` (`main.tex:288`):
 `b_D^Q(h) = 𝔼_{z ∼ D}[𝔼_{h' ∼ Q} ℓ(h', z) | ℓ(h, z) = 0]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def correctCondRisk [MeasurableSpace H] [MeasurableSpace Z] (ℓ : H → Z → ℝ)
     (D : Measure Z) (Q : Measure H) (h : H) : ℝ :=
   ∫ z, pointwiseStochasticRisk ℓ Q z ∂(D[|correctSet ℓ h])
@@ -175,6 +185,7 @@ theorem correctCondRisk_eq_integral [MeasurableSpace H] [MeasurableSpace Z] (ℓ
 
 /-- Conditional stochastic risk on incorrect predictions of `h` (`main.tex:289`):
 `c_D^Q(h) = 𝔼_{z ∼ D}[𝔼_{h' ∼ Q} ℓ(h', z) | ℓ(h, z) = 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def errorCondRisk [MeasurableSpace H] [MeasurableSpace Z] (ℓ : H → Z → ℝ)
     (D : Measure Z) (Q : Measure H) (h : H) : ℝ :=
   ∫ z, pointwiseStochasticRisk ℓ Q z ∂(D[|errorSet ℓ h])
@@ -186,6 +197,7 @@ theorem errorCondRisk_eq_integral [MeasurableSpace H] [MeasurableSpace Z] (ℓ :
   rw [errorCondRisk]
 
 /-- Indices of examples in a sample `S : Fin m → Z` belonging to an event `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condIndices {m : ℕ} (A : Set Z) (S : Fin m → Z) : Finset (Fin m) := by
   classical exact Finset.univ.filter (fun j => S j ∈ A)
 
@@ -195,6 +207,7 @@ theorem mem_condIndices_iff {m : ℕ} {A : Set Z} {S : Fin m → Z} {j : Fin m} 
   classical simp [condIndices]
 
 /-- Cardinality `m_A(S) = |{j | S_j ∈ A}|` of examples in `S` landing in `A` (`main.tex:321`). -/
+@[nolint defsWithUnderscore]
 noncomputable def condCount {m : ℕ} (A : Set Z) (S : Fin m → Z) : ℕ :=
   (condIndices A S).card
 
@@ -205,6 +218,7 @@ theorem condCount_eq_card {m : ℕ} (A : Set Z) (S : Fin m → Z) :
 
 /-- Empirical risk of `h'` restricted to the conditional subsample `S_A` (`main.tex:319-321`).
 Takes the totalized value `0` when `condCount A S = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condEmpiricalRisk (ℓ : H → Z → ℝ) {m : ℕ} (A : Set Z)
     (S : Fin m → Z) (h' : H) : ℝ :=
   (∑ j ∈ condIndices A S, ℓ h' (S j)) / condCount A S
@@ -217,6 +231,7 @@ theorem condEmpiricalRisk_eq_sum_div (ℓ : H → Z → ℝ) {m : ℕ} (A : Set 
 
 /-- Empirical conditional stochastic risk on correct predictions of `h` (`main.tex:319`):
 `b̂_S^Q(h) = 𝔼_{h' ∼ Q} L_{S_{(h,0)}}(h')`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalCorrectCondRisk [MeasurableSpace H] (ℓ : H → Z → ℝ) {m : ℕ}
     (S : Fin m → Z) (Q : Measure H) (h : H) : ℝ :=
   ∫ h', condEmpiricalRisk ℓ (correctSet ℓ h) S h' ∂Q
@@ -230,6 +245,7 @@ theorem empiricalCorrectCondRisk_eq_integral [MeasurableSpace H] (ℓ : H → Z 
 
 /-- Empirical conditional stochastic risk on incorrect predictions of `h` (`main.tex:319`):
 `ĉ_S^Q(h) = 𝔼_{h' ∼ Q} L_{S_{(h,1)}}(h')`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalErrorCondRisk [MeasurableSpace H] (ℓ : H → Z → ℝ) {m : ℕ}
     (S : Fin m → Z) (Q : Measure H) (h : H) : ℝ :=
   ∫ h', condEmpiricalRisk ℓ (errorSet ℓ h) S h' ∂Q
@@ -328,6 +344,7 @@ section PartitionProblem
 
 /-- Absolute weight discrepancy `|∑_{i ∈ s} p_i - ∑_{i ∉ s} p_i|` of a two-way partition
 `(s, sᶜ)` of `Fin n`. -/
+@[nolint defsWithUnderscore]
 def partitionDiff {n : ℕ} (p : Fin n → ℝ) (s : Finset (Fin n)) : ℝ :=
   |∑ i ∈ s, p i - ∑ i ∈ sᶜ, p i|
 
@@ -339,6 +356,7 @@ theorem partitionDiff_eq_abs {n : ℕ} (p : Fin n → ℝ) (s : Finset (Fin n)) 
 /-- Definition (The Partition Problem, `main.tex:412-418`): a subset `s ⊆ Fin n` (defining the
 two-way partition `(s, sᶜ)`) is an optimal solution to the partition problem for `p` if it
 minimizes `|∑_{i ∈ s} p_i - ∑_{i ∈ sᶜ} p_i|` over all partitions. -/
+@[nolint defsWithUnderscore]
 def IsOptimalPartition {n : ℕ} (p : Fin n → ℝ) (s : Finset (Fin n)) : Prop :=
   ∀ t : Finset (Fin n), partitionDiff p s ≤ partitionDiff p t
 
@@ -370,6 +388,7 @@ theorem ae_cond_of_ae {Z : Type*} [MeasurableSpace Z] {D : Measure Z}
   rw [hzero, mul_zero]
 
 /-- The larger part sum `max(∑_{i ∈ s} p_i, ∑_{i ∈ sᶜ} p_i)` of a partition `(s, sᶜ)`. -/
+@[nolint defsWithUnderscore]
 def partitionMaxSum {n : ℕ} (p : Fin n → ℝ) (s : Finset (Fin n)) : ℝ :=
   max (∑ i ∈ s, p i) (∑ i ∈ sᶜ, p i)
 
@@ -444,6 +463,7 @@ section MajorityVoteCarriers
 /-! ### Majority-Vote Distributions, Losses, and Special Functions (Section 4) -/
 
 /-- The `i`-th standard basis one-hot vector in `EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneHot {n : ℕ} (i : Fin n) : EuclideanSpace ℝ (Fin n) :=
   EuclideanSpace.single i 1
 
@@ -453,6 +473,7 @@ theorem oneHot_apply {n : ℕ} (i j : Fin n) :
   simp [oneHot, EuclideanSpace.single, PiLp.single_apply]
 
 /-- The `L¹`-norm `‖w‖₁ = ∑_{i=1}^n |w_i|` on `Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def l1Norm {n : ℕ} (w : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, |w i|
 
@@ -469,6 +490,7 @@ theorem l1Norm_eq_sum_of_nonneg {n : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0 ≤
 
 /-- The Categorical distribution `C(p)` supported on the one-hot vectors `oneHot i` in
 `EuclideanSpace ℝ (Fin n)` with weights `p` (`main.tex:378-380`). -/
+@[nolint defsWithUnderscore]
 noncomputable def categoricalMeasure {n : ℕ} (p : Fin n → ℝ) :
     Measure (EuclideanSpace ℝ (Fin n)) :=
   Measure.sum fun i => ENNReal.ofReal (p i) • Measure.dirac (oneHot i)
@@ -508,6 +530,7 @@ theorem integral_categoricalMeasure {n : ℕ} {p : Fin n → ℝ} (hp : ∀ i, 0
 
 /-- Total weight `p_F(x, y) = ∑_{i=1}^n p_i 𝟙{f_i(x) ≠ y}` assigned to erring base classifiers
 (`main.tex:401, 450`). -/
+@[nolint defsWithUnderscore]
 noncomputable def errorWeight {X Y : Type*} {n : ℕ} (f : Fin n → X → Y)
     (p : Fin n → ℝ) (z : X × Y) : ℝ := by
   classical exact ∑ i : Fin n, p i * if f i z.1 ≠ z.2 then 1 else 0
@@ -522,6 +545,7 @@ theorem errorWeight_eq_sum {X Y : Type*} {n : ℕ} [DecidableEq Y] (f : Fin n �
 
 /-- Majority-vote loss for the Categorical assumption (`main.tex:382`):
 `ℓ(h_w(x), y) = 𝟙{∑_i w_i 𝟙{f_i(x) ≠ y} ≥ 1/2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def categoricalVoteLoss {X Y : Type*} {n : ℕ} (f : Fin n → X → Y)
     (w : EuclideanSpace ℝ (Fin n)) (z : X × Y) : ℝ := by
   classical exact if (1 / 2 : ℝ) ≤ errorWeight f (fun i => w i) z then 1 else 0
@@ -536,6 +560,7 @@ theorem categoricalVoteLoss_eq_ite {X Y : Type*} {n : ℕ} (f : Fin n → X → 
 /-- Repaired majority-vote loss for unnormalized Dirichlet weights (`main.tex:439` repaired with
 factor `1/2`): `ℓ(h_w(x), y) = 𝟙{∑_i w_i 𝟙{f_i(x) ≠ y} ≥ ‖w‖₁ / 2}`. On the unit simplex
 `‖w‖₁ = 1`, this coincides with `categoricalVoteLoss`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirichletVoteLoss {X Y : Type*} {n : ℕ} (f : Fin n → X → Y)
     (w : EuclideanSpace ℝ (Fin n)) (z : X × Y) : ℝ := by
   classical
@@ -550,6 +575,7 @@ theorem dirichletVoteLoss_eq_ite {X Y : Type*} {n : ℕ} (f : Fin n → X → Y)
 
 /-- Literal Dirichlet loss formula from `main.tex:439, 964` using threshold `‖p‖₁` without the
 factor `1/2` (recorded for the formalization-note counterexample). -/
+@[nolint defsWithUnderscore]
 noncomputable def dirichletVoteLossLiteral {X Y : Type*} {n : ℕ} (f : Fin n → X → Y)
     (p w : EuclideanSpace ℝ (Fin n)) (z : X × Y) : ℝ := by
   classical
@@ -563,6 +589,7 @@ theorem dirichletVoteLossLiteral_eq_ite {X Y : Type*} {n : ℕ} (f : Fin n → X
   classical simp [dirichletVoteLossLiteral]
 
 /-- Complementary standard Gaussian CDF `Φ(k) = (1 - erf(k / √2)) / 2` (`main.tex:483`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianPhi (k : ℝ) : ℝ :=
   (1 - TauCeti.Real.erf (k / √2)) / 2
 
@@ -612,6 +639,7 @@ theorem gaussianPhi_zero : gaussianPhi 0 = 1 / 2 := by
   simp [gaussianPhi]
 
 /-- Binary weighted majority-vote score `w · f(x) = ∑_{i=1}^n w_i f_i(x)` (`main.tex:479`). -/
+@[nolint defsWithUnderscore]
 def binaryVoteScore {X : Type*} {n : ℕ} (f : Fin n → X → ℝ)
     (w : EuclideanSpace ℝ (Fin n)) (x : X) : ℝ :=
   ∑ i : Fin n, w i * f i x
@@ -623,6 +651,7 @@ theorem binaryVoteScore_eq_sum {X : Type*} {n : ℕ} (f : Fin n → X → ℝ)
   rw [binaryVoteScore]
 
 /-- Binary Gaussian majority-vote 0–1 loss `𝟙{y (w · f(x)) ≤ 0}` (`main.tex:1003, 1010, 1018`). -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryGaussianLoss {X : Type*} {n : ℕ} (f : Fin n → X → ℝ)
     (w : EuclideanSpace ℝ (Fin n)) (z : X × ℝ) : ℝ := by
   classical exact if z.2 * binaryVoteScore f w z.1 ≤ 0 then 1 else 0
@@ -635,6 +664,7 @@ theorem binaryGaussianLoss_eq_ite {X : Type*} {n : ℕ} (f : Fin n → X → ℝ
 
 /-- Column vector `f_{:, c}(x) ∈ ℝ^n` whose `r`-th entry is `𝟙{f_r(x) = c}`
 (`main.tex:506, 1082`). -/
+@[nolint defsWithUnderscore]
 noncomputable def classColumn {X : Type*} {n k : ℕ} (f : Fin n → X → Fin k)
     (x : X) (c : Fin k) : EuclideanSpace ℝ (Fin n) :=
   (EuclideanSpace.equiv (Fin n) ℝ).symm fun r => if f r x = c then 1 else 0
@@ -646,6 +676,7 @@ theorem classColumn_apply {X : Type*} {n k : ℕ} (f : Fin n → X → Fin k)
   rfl
 
 /-- Weighted score `w · f_{:, c}(x)` assigned to class `c` (`main.tex:468, 1091`). -/
+@[nolint defsWithUnderscore]
 def classScore {X : Type*} {n k : ℕ} (f : Fin n → X → Fin k)
     (w : EuclideanSpace ℝ (Fin n)) (x : X) (c : Fin k) : ℝ :=
   ∑ r : Fin n, w r * if f r x = c then 1 else 0
@@ -658,6 +689,7 @@ theorem classScore_eq_sum {X : Type*} {n k : ℕ} (f : Fin n → X → Fin k)
 
 /-- Hard-max operator `hmax_i(a)` (`main.tex:1074-1078`): returns `1` iff `a_i > a_j` for all
 `j ≠ i`, and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def hardMax {k : ℕ} (a : Fin k → ℝ) (i : Fin k) : ℝ := by
   classical exact if ∀ j : Fin k, j ≠ i → a j < a i then 1 else 0
 
@@ -668,6 +700,7 @@ theorem hardMax_eq_ite {k : ℕ} (a : Fin k → ℝ) (i : Fin k) :
 
 /-- Multiclass strict-margin 0–1 loss `1 - hmax_y(scores)` (`main.tex:468, 1074-1078`): returns
 `0` iff the true class `y` strictly maximizes `classScore`, and `1` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiclassStrictLoss {X : Type*} {n k : ℕ} (f : Fin n → X → Fin k)
     (w : EuclideanSpace ℝ (Fin n)) (z : X × Fin k) : ℝ := by
   classical
@@ -683,6 +716,7 @@ theorem multiclassStrictLoss_eq_one_sub_hardMax {X : Type*} {n k : ℕ} (f : Fin
 
 /-- Multiclass non-strict 0–1 loss: returns `0` iff no other class strictly beats the true class
 `y`, and `1` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiclassNonStrictLoss {X : Type*} {n k : ℕ} (f : Fin n → X → Fin k)
     (w : EuclideanSpace ℝ (Fin n)) (z : X × Fin k) : ℝ := by
   classical
@@ -698,6 +732,7 @@ theorem multiclassNonStrictLoss_eq_ite {X : Type*} {n k : ℕ} (f : Fin n → X 
 
 /-- Difference vector `f_{:, i.succAbove j}(x) - f_{:, i}(x)` for class `i : Fin (k + 1)` and
 competitor index `j : Fin k` (`main.tex:515-531`). -/
+@[nolint defsWithUnderscore]
 noncomputable def classDiffColumn {X : Type*} {n k : ℕ} (f : Fin n → X → Fin (k + 1))
     (x : X) (i : Fin (k + 1)) (j : Fin k) : EuclideanSpace ℝ (Fin n) :=
   classColumn f x (i.succAbove j) - classColumn f x i
@@ -711,6 +746,7 @@ theorem classDiffColumn_apply {X : Type*} {n k : ℕ} (f : Fin n → X → Fin (
 
 /-- Mean vector `μ_i ∈ ℝ^k` of the `k`-variate Gaussian `Z_i` in Proposition 9
 (`main.tex:515-519`), for `k + 1` classes. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiGaussianMean {X : Type*} {n k : ℕ} (f : Fin n → X → Fin (k + 1))
     (p : EuclideanSpace ℝ (Fin n)) (x : X) (i : Fin (k + 1)) : EuclideanSpace ℝ (Fin k) :=
   (EuclideanSpace.equiv (Fin k) ℝ).symm fun j =>
@@ -724,6 +760,7 @@ theorem multiGaussianMean_apply {X : Type*} {n k : ℕ} (f : Fin n → X → Fin
 
 /-- Covariance matrix `Σ_i ∈ ℝ^{k × k}` of the `k`-variate Gaussian `Z_i` in Proposition 9
 (`main.tex:525-531`), for `k + 1` classes. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiGaussianCov {X : Type*} {n k : ℕ} (f : Fin n → X → Fin (k + 1))
     (x : X) (i : Fin (k + 1)) : Matrix (Fin k) (Fin k) ℝ :=
   Matrix.of fun j l => ∑ r : Fin n, classDiffColumn f x i j r * classDiffColumn f x i l r
@@ -737,6 +774,7 @@ theorem multiGaussianCov_apply {X : Type*} {n k : ℕ} (f : Fin n → X → Fin 
 
 /-- Multivariate cumulative distribution function evaluated at the origin:
 `F_Z(0) = ℙ(∀ j, Z_j ≤ 0)` (`main.tex:511, 1094`). -/
+@[nolint defsWithUnderscore]
 noncomputable def multivariateCdfAtZero {d : ℕ}
     (μ : Measure (EuclideanSpace ℝ (Fin d))) : ℝ :=
   μ.real {v | ∀ j : Fin d, v j ≤ 0}

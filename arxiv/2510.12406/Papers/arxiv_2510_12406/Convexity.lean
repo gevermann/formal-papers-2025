@@ -115,6 +115,8 @@ t^{\mathrm{d}})$ for the approximate convex subproblem. -/
 abbrev P3Var (M K : ℕ) :=
   (Fin K → ℝ) × (Fin M → Fin K → ℝ) × (Fin K → ℝ) × (Fin K → ℝ)
 
+attribute [nolint defsWithUnderscore] P3Var
+
 private theorem sca_quad_term_convex_le {a b : ℝ} (x₁ x₂ y₁ y₂ c : ℝ)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
     ((a * x₁ + b * x₂) + (a * y₁ + b * y₂)) ^ 2 -
@@ -653,7 +655,9 @@ theorem p2Printed_globalMax_not_p1_optimal :
   have hObjLeSeven : ∀ (ηd : Fin 1 → Fin 2 → ℝ) (ηc tc td : Fin 2 → ℝ),
       P2PrintedFeasible 11 ρ Kc Kd β γ μ ηd ηc Sc Sd tc td →
         p2PrintedObjective Kc Kd tc td ≤ 7 := by
-    intro ηd ηc tc td ⟨hηc, hηd, _, _, htcS, htdS, _, _, hPow⟩
+    intro ηd ηc tc td hF
+    rw [p2PrintedFeasible_def] at hF
+    rcases hF with ⟨hηc, hηd, _, _, htcS, htdS, _, _, hPow⟩
     have hx : 0 ≤ ηc 0 := hηc 0 (mem_singleton_self 0)
     have hy : 0 ≤ ηd 0 1 := hηd 0 1 (mem_singleton_self 1)
     have hxy : ηc 0 + ηd 0 1 ≤ 10 := by
@@ -716,7 +720,9 @@ theorem p2Printed_globalMax_not_p1_optimal :
       7 ≤ p2PrintedObjective Kc Kd tcStar tdStar →
       sumSpectralEfficiency τu τ 11 Kc Kd β γ μ ηdStar ηcStar <
         sumSpectralEfficiency τu τ 11 Kc Kd β γ μ ηdBetter ηcBetter := by
-    intro ηdStar ηcStar tcStar tdStar ⟨hηc, hηd, _, _, htcS, htdS, _, _, hPow⟩ hGe7
+    intro ηdStar ηcStar tcStar tdStar hF hGe7
+    rw [p2PrintedFeasible_def] at hF
+    rcases hF with ⟨hηc, hηd, _, _, htcS, htdS, _, _, hPow⟩
     have hx : 0 ≤ ηcStar 0 := hηc 0 (mem_singleton_self 0)
     have hy : 0 ≤ ηdStar 0 1 := hηd 0 1 (mem_singleton_self 1)
     have hxy : ηcStar 0 + ηdStar 0 1 ≤ 10 := by simpa [Kc, Kd, μ, ρ] using hPow 0
@@ -839,7 +845,9 @@ theorem p2PrintedFeasible_not_implies_p1Feasible_counterexample :
       fun _ _ ↦ le_of_eq hLog2.symm, fun _ _ ↦ le_of_eq hLog2.symm,
       fun m ↦ by simp [Kc, Kd, ηc, ηd, μ, ρ]; norm_num⟩
   have hNotP1 : ¬ P1Feasible τu τ 3 ρ Kc Kd β γ μ ηd ηc Sc Sd := by
-    intro ⟨_, _, hSc, _, _⟩
+    intro hF
+    rw [p1Feasible_def] at hF
+    rcases hF with ⟨_, _, hSc, _, _⟩
     have h0 := hSc 0 (mem_singleton_self 0)
     rw [seCentralized_def, hSinrC, spectralEfficiency_def, hLog2] at h0
     norm_num [Sc, τu, τ] at h0
@@ -878,6 +886,7 @@ theorem sumSpectralEfficiency_le_bound {M K : ℕ} {τu τ : ℝ} (hτuτ : τu 
     ((L : ℝ) - (Kd.card : ℝ)) * (∑ m : Fin M, Real.sqrt (max 0 ρ * max 0 (γ m k))) ^ 2
   refine ⟨(∑ k ∈ Kc, spectralEfficiency τu τ (cBound k)) +
       (∑ k ∈ Kd, spectralEfficiency τu τ (dBound k)), fun ηd ηc hP1 ↦ ?_⟩
+  rw [p1Feasible_def] at hP1
   rcases hP1 with ⟨hηc, hηd, _, _, hPow⟩
   rw [sumSpectralEfficiency_def]
   refine add_le_add (sum_le_sum fun k hk ↦ ?_) (sum_le_sum fun k hk ↦ ?_)

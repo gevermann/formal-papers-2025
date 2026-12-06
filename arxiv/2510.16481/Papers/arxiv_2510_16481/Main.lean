@@ -10,18 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_16481.LargeDilates
-public import Papers.arxiv_2510_16481.SmallDilates
+public import Papers.arxiv_2510_16481.HadamardPolytope
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
+import Papers.arxiv_2510_16481.LargeDilates
+import Papers.arxiv_2510_16481.SmallDilates
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Unified Main Theorem (Theorem 1, Repaired) for `arXiv:2510.16481`
 
-Assembles the four dilate regimes of Theorem 1 (`\label{thm1}`,
-`main.tex`, lines 200–211) from `SmallDilates` (Cases 1–2) and
-`LargeDilates` (Cases 3a–3b repaired), together with a simultaneous four-regime joint non-vacuity
-witness at `m = 18, ε = 1 / 10`.
+Assembles the four dilate regimes of Theorem 1 (`main.tex`, lines 200–211) from `SmallDilates`
+(Cases 1–2) and `LargeDilates` (Cases 3a–3b repaired), together with a simultaneous four-regime
+joint non-vacuity witness at `m = 18, ε = 1 / 10`.
 
 ## Main declarations
 
@@ -41,7 +42,7 @@ witness at `m = 18, ε = 1 / 10`.
 
 ## Source correspondence
 
-`main.tex`, Section 2, Theorem 1 (`\label{thm1}`, lines 200–211).
+`main.tex`, Section 2, Theorem 1 (lines 200–211).
 
 ## Formalization Notes
 
@@ -51,7 +52,7 @@ In `main.tex:208, 425–441` (Theorem 1, Case 3b), the originally stated lower b
 `((d : ℝ) ^ (2 * ε / (1 + 2 * ε)) / 4) ^ (2 ^ m)` and `((d : ℝ) ^ ε / 4) ^ (2 ^ m)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16481
 

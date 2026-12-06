@@ -66,7 +66,7 @@ inequalities on $\mathbb{Z}^n$:
 ## Source correspondence
 
 - `Sharp-Gagliardo-Nirenberg-2025-10-30.tex` (`arXiv:2511.00393v1`), Section 1 and Section 3:
-  - Counting-measure $L^p$ normalization and indicator extremizer helpers (`\label{cor-log-BL}`,
+  - Counting-measure $L^p$ normalization and indicator extremizer helpers (Corollaries 1.2–1.4,
     lines 163–176, 190–197, 304,
     329–330): `Papers.arxiv_2511_00393.ne_zero_of_lpNorm_count_eq_one`,
     `Papers.arxiv_2511_00393.lpNorm_count_pos_of_ne_zero`,
@@ -74,17 +74,17 @@ inequalities on $\mathbb{Z}^n$:
     `Papers.arxiv_2511_00393.lpNorm_rpow_neg_inv_smul_indicator_eq_one`,
     `Papers.arxiv_2511_00393.finite_and_nonempty_of_smul_indicator_ne_zero`.
   - Discrete Jensen entropy-norm interpolation and normalized-indicator equality
-    (`\label{eq-Jensen}`, lines 320–330 and 370):
+    (Eq. (3.13), lines 320–330 and 370):
     `Papers.arxiv_2511_00393.integrable_rpow_mul_log_rpow_of_support_finite`,
     `Papers.arxiv_2511_00393.mul_integral_rpow_log_le_log_lpNorm`,
     `Papers.arxiv_2511_00393.mul_integral_rpow_log_smul_indicator_eq`,
     `Papers.arxiv_2511_00393.log_lpNorm_smul_indicator_eq`,
     `Papers.arxiv_2511_00393.mul_integral_rpow_log_eq_log_lpNorm_smul_indicator`.
-  - Equal-weight AM-GM step and equality rigidity (`\label{cor-Sobolev}`, lines 147 and 372–377):
+  - Equal-weight AM-GM step and equality rigidity (Corollary 1.1, lines 147–154 and 372–377):
     `Papers.arxiv_2511_00393.prod_rpow_inv_card_le_inv_mul_sum`,
     `Papers.arxiv_2511_00393.prod_rpow_inv_card_eq_inv_mul_sum_iff`.
   - Coordinate-slice maximum vs discrete partial-derivative $L^1$ bound and slicewise equality
-    (`\label{eq-f}`, lines 334–356):
+    (Eq. (3.14) and Eq. (3.15), lines 334–356):
     `Papers.arxiv_2511_00393.coordMax_abs_le_half_integral_latticePartial`,
     `Papers.arxiv_2511_00393.lpNorm_one_coordMax_abs_le_half_lpNorm_one_latticePartial`,
     `Papers.arxiv_2511_00393.coordMax_abs_eq_half_integral_of_lpNorm_eq`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikram Singh, Min Sun, "An Algorithm to
    Solve Cardinality Constrained Quadratic Optimization Problem with an Application to the Best
-   Subset Selection in Regression", arXiv:2504.04043, https://arxiv.org/abs/2504.04043, DOI:
+   Subset Selection in Regression", arXiv:2504.04043v1, https://arxiv.org/abs/2504.04043, DOI:
    https://doi.org/10.14736/kyb-2026-3-0373. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of interval 0-partitioning, deletion conditions `(D1)`–`(D4)`, three-valued flag
 vector interpretation, and tight box minimizers from Section 3 and Subsection 4.3 of Singh and
-Sun (`arXiv:2504.04043`), carried out under standard Lean axioms.
+Sun (`arXiv:2504.04043v1`), carried out under standard Lean axioms.
 
 ## Main declarations
 
@@ -92,7 +92,7 @@ From `main.tex` (Section 3 and Subsection 4.3):
   a feasible minimizer over all feasible points in `V_j`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -337,13 +337,16 @@ lemma CoordFlag.toNat_def (f : CoordFlag) :
   cases f <;> rfl
 
 @[simp, grind =]
-lemma CoordFlag.toNat_zero : CoordFlag.zero.toNat = 0 := rfl
+lemma CoordFlag.toNat_zero : CoordFlag.zero.toNat = 0 := by
+  simp [CoordFlag.toNat]
 
 @[simp, grind =]
-lemma CoordFlag.toNat_containsZero : CoordFlag.containsZero.toNat = 1 := rfl
+lemma CoordFlag.toNat_containsZero : CoordFlag.containsZero.toNat = 1 := by
+  simp [CoordFlag.toNat]
 
 @[simp, grind =]
-lemma CoordFlag.toNat_nonzero : CoordFlag.nonzero.toNat = 2 := rfl
+lemma CoordFlag.toNat_nonzero : CoordFlag.nonzero.toNat = 2 := by
+  simp [CoordFlag.toNat]
 
 /-- Coordinate interval interpretation of a flag within `[a, b]`. -/
 def CoordFlag.toSet (a b : ℝ) : CoordFlag → Set ℝ
@@ -357,15 +360,18 @@ lemma CoordFlag.toSet_def (a b : ℝ) (f : CoordFlag) :
   cases f <;> rfl
 
 @[simp, grind =]
-lemma CoordFlag.toSet_zero (a b : ℝ) : CoordFlag.zero.toSet a b = {0} := rfl
+lemma CoordFlag.toSet_zero (a b : ℝ) : CoordFlag.zero.toSet a b = {0} := by
+  simp [CoordFlag.toSet]
 
 @[simp, grind =]
 lemma CoordFlag.toSet_containsZero (a b : ℝ) :
-    CoordFlag.containsZero.toSet a b = Set.Icc a b := rfl
+    CoordFlag.containsZero.toSet a b = Set.Icc a b := by
+  simp [CoordFlag.toSet]
 
 @[simp, grind =]
 lemma CoordFlag.toSet_nonzero (a b : ℝ) :
-    CoordFlag.nonzero.toSet a b = Set.Icc a b \ {0} := rfl
+    CoordFlag.nonzero.toSet a b = Set.Icc a b \ {0} := by
+  simp [CoordFlag.toSet]
 
 /-- Working box subset of `κ → ℝ` determined by bounding vectors `lb`, `ub` and a coordinate
 flag vector `V`. -/
@@ -373,7 +379,8 @@ def flagBoxSet {κ : Type*} (lb ub : κ → ℝ) (V : κ → CoordFlag) : Set (�
   Set.pi Set.univ fun i ↦ (V i).toSet (lb i) (ub i)
 
 lemma flagBoxSet_def {κ : Type*} (lb ub : κ → ℝ) (V : κ → CoordFlag) :
-    flagBoxSet lb ub V = Set.pi Set.univ fun i ↦ (V i).toSet (lb i) (ub i) := rfl
+    flagBoxSet lb ub V = Set.pi Set.univ fun i ↦ (V i).toSet (lb i) (ub i) := by
+  simp [flagBoxSet]
 
 @[simp, grind =]
 lemma mem_flagBoxSet_iff {κ : Type*} (lb ub : κ → ℝ) (V : κ → CoordFlag) (x : κ → ℝ) :
@@ -384,10 +391,13 @@ lemma mem_flagBoxSet_iff {κ : Type*} (lb ub : κ → ℝ) (V : κ → CoordFlag
 def initialFlag (κ : Type*) : κ → CoordFlag :=
   fun _ ↦ .containsZero
 
-lemma initialFlag_def (κ : Type*) : initialFlag κ = fun _ ↦ .containsZero := rfl
+lemma initialFlag_def (κ : Type*) : initialFlag κ = fun _ ↦ .containsZero := by
+  funext i
+  simp [initialFlag]
 
 @[simp, grind =]
-lemma initialFlag_apply (κ : Type*) (i : κ) : initialFlag κ i = .containsZero := rfl
+lemma initialFlag_apply (κ : Type*) (i : κ) : initialFlag κ i = .containsZero := by
+  simp [initialFlag]
 
 /-- Collapsing remaining `.containsZero` (`1`) flags to `.zero` (`0`), leaving `.zero` and
 `.nonzero` unchanged. -/
@@ -397,11 +407,15 @@ def collapseToZero {κ : Type*} (V : κ → CoordFlag) : κ → CoordFlag :=
     | f => f
 
 lemma collapseToZero_def {κ : Type*} (V : κ → CoordFlag) :
-    collapseToZero V = fun i ↦ match V i with | .containsZero => .zero | f => f := rfl
+    collapseToZero V = fun i ↦ match V i with | .containsZero => .zero | f => f := by
+  unfold collapseToZero
+  rfl
 
 @[simp, grind =]
 lemma collapseToZero_apply {κ : Type*} (V : κ → CoordFlag) (i : κ) :
-    collapseToZero V i = match V i with | .containsZero => .zero | f => f := rfl
+    collapseToZero V i = match V i with | .containsZero => .zero | f => f := by
+  unfold collapseToZero
+  rfl
 
 lemma collapseToZero_of_zero {κ : Type*} {V : κ → CoordFlag} {i : κ} (h : V i = .zero) :
     collapseToZero V i = .zero := by
@@ -424,7 +438,8 @@ def activeSet (V : κ → CoordFlag) : Finset κ :=
   Finset.univ.filter fun i ↦ V i ≠ .zero
 
 lemma activeSet_def (V : κ → CoordFlag) :
-    activeSet V = Finset.univ.filter fun i ↦ V i ≠ .zero := rfl
+    activeSet V = Finset.univ.filter fun i ↦ V i ≠ .zero := by
+  simp [activeSet]
 
 @[simp, grind =]
 lemma mem_activeSet_iff (V : κ → CoordFlag) (i : κ) :
@@ -436,7 +451,8 @@ def nonzeroSet (V : κ → CoordFlag) : Finset κ :=
   Finset.univ.filter fun i ↦ V i = .nonzero
 
 lemma nonzeroSet_def (V : κ → CoordFlag) :
-    nonzeroSet V = Finset.univ.filter fun i ↦ V i = .nonzero := rfl
+    nonzeroSet V = Finset.univ.filter fun i ↦ V i = .nonzero := by
+  simp [nonzeroSet]
 
 @[simp, grind =]
 lemma mem_nonzeroSet_iff (V : κ → CoordFlag) (i : κ) :
@@ -448,7 +464,8 @@ def zeroSet (V : κ → CoordFlag) : Finset κ :=
   Finset.univ.filter fun i ↦ V i = .zero
 
 lemma zeroSet_def (V : κ → CoordFlag) :
-    zeroSet V = Finset.univ.filter fun i ↦ V i = .zero := rfl
+    zeroSet V = Finset.univ.filter fun i ↦ V i = .zero := by
+  simp [zeroSet]
 
 @[simp, grind =]
 lemma mem_zeroSet_iff (V : κ → CoordFlag) (i : κ) :
@@ -460,7 +477,8 @@ def oneSet (V : κ → CoordFlag) : Finset κ :=
   Finset.univ.filter fun i ↦ V i = .containsZero
 
 lemma oneSet_def (V : κ → CoordFlag) :
-    oneSet V = Finset.univ.filter fun i ↦ V i = .containsZero := rfl
+    oneSet V = Finset.univ.filter fun i ↦ V i = .containsZero := by
+  simp [oneSet]
 
 @[simp, grind =]
 lemma mem_oneSet_iff (V : κ → CoordFlag) (i : κ) :
@@ -669,8 +687,8 @@ noncomputable def boxArgMin (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ)
 lemma boxArgMin_def (Q : Matrix κ κ ℝ) (q : κ → ℝ) (c : ℝ)
     (lb ub : κ → ℝ) (h0 : ∀ i, lb i ≤ 0 ∧ 0 ≤ ub i) (I : Finset κ) :
     boxArgMin Q q c lb ub h0 I =
-      Classical.choose (exists_isMinOn_subBoxSet Q q c (nonempty_subBoxSet_of_zero_mem h0 I)) :=
-  rfl
+      Classical.choose (exists_isMinOn_subBoxSet Q q c (nonempty_subBoxSet_of_zero_mem h0 I)) := by
+  simp [boxArgMin]
 
 /-- The chosen tight box minimizer `boxArgMin Q q c lb ub h0 I` lies in
 `subBoxSet lb ub I`. -/

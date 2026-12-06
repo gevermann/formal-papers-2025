@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arash Javan, Ahmad Moussavi, Peter Danchev,
-   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632, https://arxiv.org/abs/2501.14632.
+   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632v1, https://arxiv.org/abs/2501.14632.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ public import PaperLib.Algebra.OreExtension.Compatible
 public import Papers.arxiv_2501_14632.Basic
 
 /-!
-# Strongly Δ-Tripotent Elements in Skew-Polynomial Rings (`arXiv:2501.14632`)
+# Strongly Δ-Tripotent Elements in Skew-Polynomial Rings (`arXiv:2501.14632v1`)
 
 This module formalizes the skew-polynomial results of Section 2 of Arash Javan, Ahmad Moussavi, and
-Peter Danchev, *Generalizing Semi-$n$-Potent Rings* (`arXiv:2501.14632`).
+Peter Danchev, *Generalizing Semi-$n$-Potent Rings* (`arXiv:2501.14632v1`).
 
 For an associative unital ring `R` and a ring endomorphism `α : R →+* R`, the skew-polynomial ring
 `R[x, α]` with left coefficients `∑ aᵢ xⁱ` and commutation rule `x a = α(a) x` is canonically
@@ -81,19 +81,19 @@ ring-endomorphism level `TauCeti.OreExtension α.toIntAlgHom 0` (`α : R →+* R
 
 ## Source correspondence
 
-In `main.tex` (Section 2, l. 333–376):
+In `main.tex` (Section 2, `main.tex:333–376`):
 
-* `\label{pro 1}` (l. 341–349):
+* Proposition 2.6 (`main.tex:341–349`):
   `OreExtension.mem_deltaSubring_algHom_iff_of_isTwoPrimal`,
   `OreExtension.deltaSubring_algHom_eq_add_primeRadical_mul_X`,
   `OreExtension.mem_deltaSubring_iff_of_isTwoPrimal`,
   `OreExtension.deltaSubring_eq_add_primeRadical_mul_X`.
-* `\label{pro 2}` (l. 351–360):
+* Proposition 2.7 (`main.tex:351–360`):
   `OreExtension.isTripotentElem_coeff_mem_primeRadical_algHom_of_isTwoPrimal`,
   `OreExtension.isTripotentElem_coeff_algHom_of_isTwoPrimal`,
   `OreExtension.isTripotentElem_coeff_mem_primeRadical_of_isTwoPrimal`,
   `OreExtension.isTripotentElem_coeff_of_isTwoPrimal`.
-* Unlabeled Lemma (l. 368–376):
+* Lemma 2.8 (`main.tex:368–376`):
   `OreExtension.isSDTElem_imp_coeff_algHom_of_isTwoPrimal`,
   `OreExtension.setOf_isSDTElem_algHom_subset`,
   `OreExtension.isSDTElem_imp_coeff_of_isTwoPrimal`,
@@ -102,7 +102,7 @@ In `main.tex` (Section 2, l. 333–376):
   `OreExtension.not_isSDTRing_of_isTwoPrimal`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_14632
 
@@ -492,7 +492,7 @@ section NegEpsRingHom
 variable {A : Type*} [CommRing A]
 
 /-- The sign-flipping ring involution `a + b ε ↦ a - b ε` on `DualNumber A`. -/
-def negEpsRingHom : DualNumber A →+* DualNumber A where
+@[expose] def negEpsRingHom : DualNumber A →+* DualNumber A where
   toFun x := TrivSqZeroExt.inl x.fst - TrivSqZeroExt.inr x.snd
   map_one' := by ext <;> simp
   map_mul' x y := by

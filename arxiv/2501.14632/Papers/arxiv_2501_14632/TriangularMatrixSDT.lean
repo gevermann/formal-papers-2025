@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arash Javan, Ahmad Moussavi, Peter Danchev,
-   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632, https://arxiv.org/abs/2501.14632.
+   "Generalizing Semi-$n$-Potent Rings", arXiv:2501.14632v1, https://arxiv.org/abs/2501.14632.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,12 +24,13 @@ import Mathlib.RingTheory.ZMod.LocalRing
 import TauCeti.RingTheory.LocalRing.Residue
 
 /-!
-# Main Characterization of Strongly Δ-Tripotent Triangular Matrix Rings (`arXiv:2501.14632`)
+# Main Characterization of Strongly Δ-Tripotent Triangular Matrix Rings (`arXiv:2501.14632v1`)
 
-This module completes Section 4 (*Triangular Matrix Rings*, lines 763–920) of Arash Javan,
-Ahmad Moussavi, and Peter Danchev, *Generalizing Semi-$n$-Potent Rings* (`arXiv:2501.14632`):
+This module completes Section 4 (*Triangular Matrix Rings*, `main.tex:763–920`) of Arash Javan,
+Ahmad Moussavi, and Peter Danchev, *Generalizing Semi-$n$-Potent Rings* (`arXiv:2501.14632v1`):
 
-1. **Main Characterization of SDT Triangular Matrix Rings (`\label{local}`, `n > 2`)**:
+1. **Main Characterization of SDT Triangular Matrix Rings (Theorem 4.4, `main.tex:763–858`,
+   `n > 2`)**:
    for a local ring `R` and `n > 2`, `Matrix.upperTriangularSubring (Fin n) R` is an SDT ring if
    and only if either:
    - `(2.1)` `R` is bleached and `Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 2)`, or
@@ -39,7 +40,7 @@ Ahmad Moussavi, and Peter Danchev, *Generalizing Semi-$n$-Potent Rings* (`arXiv:
    (`IsLocalRing.isSDTRing_upperTriangularSubring_iff`, together with the `n`-independent
    sufficiency theorems `IsLocalRing.isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_two`
    and `IsLocalRing.isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_three`).
-2. **`2 × 2` Triangular Matrices Over SDT Integral Domains (`Example`, l. 862–920)**:
+2. **`2 × 2` Triangular Matrices Over SDT Integral Domains (Example 4.5, `main.tex:862–920`)**:
    for any integral domain `R` that is an SDT ring, `Matrix.upperTriangularSubring (Fin 2) R` is an
    SDT ring (`CommRing.isSDTRing_upperTriangularSubring_two_of_isDomain`).
 3. **Concrete Intended-Domain Witnesses**:
@@ -53,24 +54,24 @@ Ahmad Moussavi, and Peter Danchev, *Generalizing Semi-$n$-Potent Rings* (`arXiv:
 * `IsLocalRing.isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_two`,
   `IsLocalRing.isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_three`,
   `IsLocalRing.isSDTRing_upperTriangularSubring_iff`:
-  main characterization Theorem `\label{local}` for `T_n(R)` over a local ring `R`.
+  main characterization Theorem 4.4 (`main.tex:763–858`) for `T_n(R)` over a local ring `R`.
 * `CommRing.isSDTRing_upperTriangularSubring_two_of_isDomain`:
-  Section 4 Example for `T_2(R)` over an SDT integral domain `R`.
+  Section 4 Example 4.5 (`main.tex:862–920`) for `T_2(R)` over an SDT integral domain `R`.
 * `IsLocalRing.isSDTRing_upperTriangularSubring_fin_three_zmod_four`,
   `IsLocalRing.isSDTRing_upperTriangularSubring_fin_three_zmod_nine`:
   non-commutative intended-domain witnesses.
 
 ## Source mapping
 
-* Section 4, Theorem `\label{local}` (l. 763–860):
+* Section 4, Theorem 4.4 (`main.tex:763–860`):
   `IsLocalRing.isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_two`,
   `IsLocalRing.isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_three`,
   `IsLocalRing.isSDTRing_upperTriangularSubring_iff`.
-* Section 4, Example (l. 862–920):
+* Section 4, Example 4.5 (`main.tex:862–920`):
   `CommRing.isSDTRing_upperTriangularSubring_two_of_isDomain`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_14632
 
@@ -221,7 +222,7 @@ private lemma isSDTRing_base_of_upperTriangularSubring_two
 
 end CornerReductions
 
-/-! ### 2. Main Characterization of SDT Triangular Matrix Rings (`\label{local}`) -/
+/-! ### 2. Main Characterization of SDT Triangular Matrix Rings (Theorem 4.4) -/
 
 namespace IsLocalRing
 
@@ -229,9 +230,9 @@ section Sufficiency
 
 variable {R : Type*} [Ring R] [IsLocalRing R]
 
-/-- **Branch `(2.1) ⇒ (1)` of Theorem `\ref{local}`**: if `R` is a bleached local ring with
-`Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 2)`, then `Matrix.upperTriangularSubring (Fin n) R` is
-an SDT ring for every `n : ℕ`. -/
+/-- **Branch `(2.1) ⇒ (1)` of Theorem 4.4 (`main.tex:763–858`)**: if `R` is a bleached local ring
+with `Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 2)`, then `Matrix.upperTriangularSubring (Fin n) R`
+is an SDT ring for every `n : ℕ`. -/
 theorem isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_two [Ring.IsBleached R]
     (hquot : Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 2)) (n : ℕ) :
     Ring.IsSDTRing (Matrix.upperTriangularSubring (Fin n) R) where
@@ -242,9 +243,9 @@ theorem isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_two [Ring.IsBlea
       Ring.mem_deltaSubring_of_mem_jacobson hsub,
       Commute.sub_right hcomm.symm (Commute.refl E), (add_sub_cancel E A).symm⟩
 
-/-- **Branch `(2.2) ⇒ (1)` of Theorem `\ref{local}`**: if `R` is a bleached local ring with
-`Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 3)` such that `Ring.leftMulSubRightMul a b` is surjective
-whenever `a - 1 ∈ Ring.deltaSubring R` and `b + 1 ∈ Ring.deltaSubring R`, then
+/-- **Branch `(2.2) ⇒ (1)` of Theorem 4.4 (`main.tex:763–858`)**: if `R` is a bleached local ring
+with `Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 3)` such that `Ring.leftMulSubRightMul a b` is
+surjective whenever `a - 1 ∈ Ring.deltaSubring R` and `b + 1 ∈ Ring.deltaSubring R`, then
 `Matrix.upperTriangularSubring (Fin n) R` is an SDT ring for every `n : ℕ`. -/
 theorem isSDTRing_upperTriangularSubring_of_quotient_equiv_zmod_three [Ring.IsBleached R]
     (hquot : Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 3))
@@ -681,9 +682,9 @@ private lemma bleached_and_surj_of_isSDTRing_upperTwo_of_isUnit_two (h2 : IsUnit
       _ = ↑u2⁻¹ * ((u2 : R) * v) := by rw [hcomm01, hu2]
       _ = v := by rw [← mul_assoc, u2.inv_mul, one_mul]
 
-/-- **Main Characterization of SDT Triangular Matrix Rings** (`\label{local}`, `n > 2`):
-for a local ring `R` and `n > 2`, `Matrix.upperTriangularSubring (Fin n) R` is an SDT ring if and
-only if either:
+/-- **Main Characterization of SDT Triangular Matrix Rings** (Theorem 4.4, `main.tex:763–858`,
+`n > 2`): for a local ring `R` and `n > 2`, `Matrix.upperTriangularSubring (Fin n) R` is an SDT
+ring if and only if either:
 - `(2.1)` `R` is bleached and `Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 2)`, or
 - `(2.2)` `R` is bleached, `Nonempty ((R ⧸ Ring.jacobson R) ≃+* ZMod 3)`, and for all `a, b : R`
   with `a - 1 ∈ Ring.deltaSubring R` and `b + 1 ∈ Ring.deltaSubring R`,
@@ -772,7 +773,7 @@ private lemma ker_castHom_zmod_four :
   revert x
   decide
 
-/-- Concrete intended-domain witness for branch `(2.1)` of Theorem `\ref{local}`:
+/-- Concrete intended-domain witness for branch `(2.1)` of Theorem 4.4 (`main.tex:763–858`):
 `Matrix.upperTriangularSubring (Fin 3) (ZMod 4)` is an SDT ring. -/
 theorem isSDTRing_upperTriangularSubring_fin_three_zmod_four :
     Ring.IsSDTRing (Matrix.upperTriangularSubring (Fin 3) (ZMod 4)) := by
@@ -814,7 +815,7 @@ private lemma mem_jacobson_nine_of_val_cast_sub (x : ZMod 9) :
   · rw [h3]; exact three_mem_jacobson_nine
   · rw [h6']; exact h6
 
-/-- Concrete intended-domain witness for branch `(2.2)` of Theorem `\ref{local}`:
+/-- Concrete intended-domain witness for branch `(2.2)` of Theorem 4.4 (`main.tex:763–858`):
 `Matrix.upperTriangularSubring (Fin 3) (ZMod 9)` is an SDT ring. -/
 theorem isSDTRing_upperTriangularSubring_fin_three_zmod_nine :
     Ring.IsSDTRing (Matrix.upperTriangularSubring (Fin 3) (ZMod 9)) := by

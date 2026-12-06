@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shuzhen Lv, Philip B. Zhang, "Joint
    equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal shadings",
-   arXiv:2501.00357, https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2501.00357 (v3), https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 Marginal univariate equidistribution across all 16 component mesh patterns of `A25`–`A32`,
 univariate maximum-position class recurrences, four-term coefficient recurrence, OEIS A102038
 avoidance recurrence, and univariate generating-polynomial recurrence from Shuzhen Lv and
-Philip B. Zhang (`arXiv:2501.00357`, `mesh_pattern_123_321-r2.tex`).
+Philip B. Zhang (`arXiv:2501.00357v3`, `mesh_pattern_123_321-v3.tex`).
 
 ## Main declarations
 
@@ -45,8 +45,8 @@ Philip B. Zhang (`arXiv:2501.00357`, `mesh_pattern_123_321-r2.tex`).
 
 ## Source correspondence
 
-Corresponds to `mesh_pattern_123_321-r2.tex` (`arXiv:2501.00357`,
-lines 1471–1512): the `A25`–`A32` half of `\label{coro-equi}` and Remark (`A102038`).
+Corresponds to `mesh_pattern_123_321-v3.tex` (`arXiv:2501.00357v3`, lines 1476–1517): the
+`A25`–`A32` half of Corollary 8, Equations (22)–(23), and Remark (`A102038`).
 
 ## Formalization Notes
 

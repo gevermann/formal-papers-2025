@@ -9,10 +9,14 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Probability.Moments.Covariance
 public import PaperLib.Probability.Kernel.BivariateDensity
 public import PaperLib.Statistics.Dependence.Copula.Sklar
 public import PaperLib.Statistics.Survival.Defs
 public import Papers.arxiv_2511_15769.Defs
+
+import Mathlib.MeasureTheory.Integral.Layercake
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Bivariate Measure Construction and Marginal Survival Laws for AFC Models
@@ -36,6 +40,7 @@ the marginal densities $f_X(x) = f_0(x)$ and $f_Y(y) = \beta(0) f_1(\beta(0) y)$
 * `Papers.arxiv_2511_15769.survivalFun_snd_afcJointMeasure`
 * `Papers.arxiv_2511_15769.fst_afcJointMeasure`
 * `Papers.arxiv_2511_15769.snd_afcJointMeasure`
+* `Papers.arxiv_2511_15769.covariance_eq_iteratedIntegral_afc_of_survival_le`
 
 ## Source correspondence
 
@@ -46,6 +51,8 @@ Source file: `main.tex` (`arXiv:2511.15769v1`):
   `jointSurvival_afcJointMeasure`, `hasAcceleratedFailureConditionals_afcJointMeasure`,
   `survivalFun_fst_afcJointMeasure`, `survivalFun_snd_afcJointMeasure`,
   `fst_afcJointMeasure`, `snd_afcJointMeasure`.
+* $L^1$ survival Hoeffding identity under tail sub-factorization (`main.tex:179-181`):
+  `covariance_eq_iteratedIntegral_afc_of_survival_le`.
 
 ## Formalization Notes
 
@@ -601,5 +608,137 @@ theorem snd_afcJointMeasure {S₀ f₀ S₁ f₁ β β' : ℝ → ℝ}
   rw [survivalFun_snd_afcJointMeasure h0 h1 htf₁ hf₁_diff hf₁_cont0 hS₀_meas
     hβ_cont hβ_pos hβ_deriv hβ_meas hβ'_meas hker_nn t,
     survivalFun_eq_measureReal_Ioi ν t, hν_tail t]
+
+/-- Positive-quadrant survival Hoeffding covariance integral for `L¹` AFC pairs whose joint tail
+probabilities satisfy `P {x < X ∧ y < Y} ≤ P {x < X} * P {y < Y}` on `(0, ∞)²`. -/
+theorem covariance_eq_iteratedIntegral_afc_of_survival_le {Ω : Type*} [MeasurableSpace Ω]
+    {X Y : Ω → ℝ} {P : Measure Ω} [IsProbabilityMeasure P] {S₀ S₁ β : ℝ → ℝ}
+    (h : HasAcceleratedFailureConditionals X Y P S₀ S₁ β)
+    (hX : Integrable X P) (hY : Integrable Y P)
+    (hle : ∀ x > 0, ∀ y > 0, P {ω | x < X ω ∧ y < Y ω} ≤ P {ω | x < X ω} * P {ω | y < Y ω})
+    (hS₀_zero : Tendsto S₀ (𝓝[>] 0) (𝓝 1)) (hβ_zero : Tendsto β (𝓝[>] 0) (𝓝 (β 0)))
+    (hβ0_pos : 0 < β 0) (hS₁_cont : ContinuousOn S₁ (Ioi 0)) :
+    cov[X, Y; P] = ∫ x in Ioi 0, ∫ y in Ioi 0, S₀ x * (S₁ (β x * y) - S₁ (β 0 * y)) := by
+  have hraw := h; rw [hasAcceleratedFailureConditionals_iff] at hraw
+  have hxpos : ∀ᵐ ω ∂P, 0 < X ω := by rw [ae_iff]; simpa [not_lt] using hraw.2.2.1
+  have hypos : ∀ᵐ ω ∂P, 0 < Y ω := by rw [ae_iff]; simpa [not_lt] using hraw.2.2.2.1
+  have hxnn : 0 ≤ᵐ[P] X := hxpos.mono fun _ hω ↦ hω.le
+  have hynn : 0 ≤ᵐ[P] Y := hypos.mono fun _ hω ↦ hω.le
+  let E : Ω × (ℝ × ℝ) → ℝ≥0∞ := fun q ↦ if q.2.1 < X q.1 ∧ q.2.2 < Y q.1 then 1 else 0
+  have hEm : Measurable E := Measurable.ite ((measurableSet_lt (measurable_fst.comp measurable_snd)
+    (hraw.1.comp measurable_fst)).inter (measurableSet_lt (measurable_snd.comp measurable_snd)
+      (hraw.2.1.comp measurable_fst))) measurable_const measurable_const
+  have hE_ind (p : ℝ × ℝ) :
+      (fun ω ↦ E (ω, p)) = ({ω | p.1 < X ω} ∩ {ω | p.2 < Y ω}).indicator 1 := by
+    ext ω; by_cases h1 : p.1 < X ω <;> by_cases h2 : p.2 < Y ω <;> simp [E, h1, h2]
+  have hlin_xy : ∫⁻ ω, ENNReal.ofReal (X ω * Y ω) ∂P =
+      ∫⁻ p in Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ), P {ω | p.1 < X ω ∧ p.2 < Y ω} := by
+    have hswap := lintegral_lintegral_swap (f := fun ω p ↦ E (ω, p))
+      (μ := P) (ν := volume.restrict (Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ))) hEm.aemeasurable
+    have hlhs : ∫⁻ ω, ENNReal.ofReal (X ω * Y ω) ∂P =
+        ∫⁻ ω, (∫⁻ p in Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ), E (ω, p)) ∂P := by
+      refine lintegral_congr_ae ?_; filter_upwards [hxnn, hynn] with ω hx hy
+      have hE_eq : (fun p : ℝ × ℝ ↦ E (ω, p)) = fun p ↦
+          (if p.1 < X ω then (1 : ℝ≥0∞) else 0) * (if p.2 < Y ω then 1 else 0) := by
+        ext ⟨x, y⟩; by_cases h1 : x < X ω <;> by_cases h2 : y < Y ω <;> simp [E, h1, h2]
+      have hvol (a : ℝ) :
+          (∫⁻ x in Ioi (0 : ℝ), if x < a then (1 : ℝ≥0∞) else 0) = ENNReal.ofReal a := by
+        have : (fun x : ℝ ↦ if x < a then (1 : ℝ≥0∞) else 0) = (Iio a).indicator 1 := by
+          ext x; simp [Set.indicator]
+        rw [this, lintegral_indicator_one measurableSet_Iio,
+          Measure.restrict_apply measurableSet_Iio, Iio_inter_Ioi, Real.volume_Ioo, sub_zero]
+      rw [Measure.volume_eq_prod, ← Measure.prod_restrict, ENNReal.ofReal_mul hx]
+      simp_rw [hE_eq]
+      rw [lintegral_prod_mul (f := fun x : ℝ ↦ if x < X ω then (1 : ℝ≥0∞) else 0)
+        (g := fun y : ℝ ↦ if y < Y ω then (1 : ℝ≥0∞) else 0)
+        (Measurable.ite (measurableSet_lt measurable_id measurable_const) measurable_const
+          measurable_const).aemeasurable
+        (Measurable.ite (measurableSet_lt measurable_id measurable_const) measurable_const
+          measurable_const).aemeasurable, hvol (X ω), hvol (Y ω)]
+    rw [hlhs, hswap]
+    refine setLIntegral_congr_fun (measurableSet_Ioi.prod measurableSet_Ioi) fun p _ ↦ ?_
+    rw [hE_ind p, lintegral_indicator_one ((measurableSet_lt measurable_const hraw.1).inter
+      (measurableSet_lt measurable_const hraw.2.1))]; rfl
+  have hm_tail {Z : Ω → ℝ} : Measurable (fun t : ℝ ↦ P {ω | t < Z ω}) :=
+    Antitone.measurable fun _ _ h ↦ measure_mono fun _ hz ↦ h.trans_lt hz
+  have hlin_lt {Z : Ω → ℝ} (hZm : Measurable Z) (hZnn : 0 ≤ᵐ[P] Z) (hZ : Integrable Z P) :
+      (∫⁻ t in Ioi (0 : ℝ), P {ω | t < Z ω}) < ⊤ := by
+    rw [← lintegral_eq_lintegral_meas_lt P hZnn hZm.aemeasurable]
+    exact lt_of_le_of_lt (lintegral_mono fun ω ↦ by
+      simpa [Real.eNorm_eq_ofReal_abs] using ENNReal.ofReal_le_ofReal (le_abs_self (Z ω))) hZ.2
+  have hprod_lt : (∫⁻ p in Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ), P {ω | p.1 < X ω ∧ p.2 < Y ω}) < ⊤ := by
+    refine lt_of_le_of_lt (setLIntegral_mono' (measurableSet_Ioi.prod measurableSet_Ioi)
+      fun p hp ↦ hle p.1 hp.1 p.2 hp.2) ?_
+    rw [Measure.volume_eq_prod, ← Measure.prod_restrict,
+      lintegral_prod_mul hm_tail.aemeasurable hm_tail.aemeasurable]
+    exact ENNReal.mul_lt_top (hlin_lt hraw.1 hxnn hX) (hlin_lt hraw.2.1 hynn hY)
+  have hXY_int : Integrable (fun ω ↦ X ω * Y ω) P := by
+    refine ⟨(hraw.1.mul hraw.2.1).aestronglyMeasurable, ?_⟩
+    dsimp [HasFiniteIntegral]
+    have heq : (∫⁻ ω, ‖X ω * Y ω‖ₑ ∂P) = ∫⁻ ω, ENNReal.ofReal (X ω * Y ω) ∂P :=
+      lintegral_congr_ae (hxnn.mp (hynn.mono fun ω hy hx ↦ by
+        dsimp only; rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (mul_nonneg hx hy)]))
+    rw [heq, hlin_xy]; exact hprod_lt
+  have hcov_sub : cov[X, Y; P] = ∫ ω, X ω * Y ω ∂P - (∫ ω, X ω ∂P) * (∫ ω, Y ω ∂P) := by
+    rw [covariance]
+    have h1 : (fun ω ↦ (X ω - ∫ x, X x ∂P) * (Y ω - ∫ y, Y y ∂P)) =
+        (fun ω ↦ (X ω * Y ω - X ω * ∫ y, Y y ∂P) -
+          ((∫ x, X x ∂P) * Y ω - (∫ x, X x ∂P) * ∫ y, Y y ∂P)) := by ext ω; ring
+    have ha := integral_sub (f := fun ω ↦ X ω * Y ω - X ω * ∫ y, Y y ∂P)
+      (g := fun ω ↦ (∫ x, X x ∂P) * Y ω - (∫ x, X x ∂P) * ∫ y, Y y ∂P)
+      (hXY_int.sub (hX.mul_const (∫ y, Y y ∂P)))
+      ((hY.const_mul (∫ x, X x ∂P)).sub (integrable_const ((∫ x, X x ∂P) * ∫ y, Y y ∂P)))
+    have hb := integral_sub (f := fun ω ↦ X ω * Y ω) (g := fun ω ↦ X ω * ∫ y, Y y ∂P)
+      hXY_int (hX.mul_const (∫ y, Y y ∂P))
+    have hc := integral_sub (f := fun ω ↦ (∫ x, X x ∂P) * Y ω)
+      (g := fun _ ↦ (∫ x, X x ∂P) * ∫ y, Y y ∂P)
+      (hY.const_mul (∫ x, X x ∂P)) (integrable_const ((∫ x, X x ∂P) * ∫ y, Y y ∂P))
+    rw [h1, ha, hb, hc, integral_mul_const, integral_const_mul, integral_const,
+      probReal_univ, one_smul]; ring
+  have hg₁_m : Measurable (fun p : ℝ × ℝ ↦ P.real {ω | p.1 < X ω ∧ p.2 < Y ω}) := by
+    refine Measurable.ennreal_toReal ?_
+    have heq : (fun p : ℝ × ℝ ↦ P {ω | p.1 < X ω ∧ p.2 < Y ω}) = fun p ↦ ∫⁻ ω, E (ω, p) ∂P := by
+      ext p; rw [hE_ind p, lintegral_indicator_one ((measurableSet_lt measurable_const hraw.1).inter
+        (measurableSet_lt measurable_const hraw.2.1))]; rfl
+    rw [heq]; exact (hEm.comp (measurable_snd.prodMk measurable_fst)).lintegral_prod_right'
+  have hg₁ : IntegrableOn (fun p : ℝ × ℝ ↦ P.real {ω | p.1 < X ω ∧ p.2 < Y ω})
+      (Ioi 0 ×ˢ Ioi 0) := by
+    refine ⟨hg₁_m.aestronglyMeasurable, ?_⟩
+    dsimp [HasFiniteIntegral]
+    simpa [Real.eNorm_eq_ofReal_abs, abs_of_nonneg measureReal_nonneg, Measure.real,
+      ENNReal.ofReal_toReal (measure_ne_top P _)] using hprod_lt
+  have hu_int {Z : Ω → ℝ} (hZm : Measurable Z) (hZnn : 0 ≤ᵐ[P] Z) (hZ : Integrable Z P) :
+      IntegrableOn (fun t : ℝ ↦ P.real {ω | t < Z ω}) (Ioi 0) := by
+    refine ⟨hm_tail.ennreal_toReal.aestronglyMeasurable, ?_⟩
+    dsimp [HasFiniteIntegral]
+    simpa [Real.eNorm_eq_ofReal_abs, abs_of_nonneg measureReal_nonneg, Measure.real,
+      ENNReal.ofReal_toReal (measure_ne_top P _)] using hlin_lt hZm hZnn hZ
+  have hg₂ : IntegrableOn (fun p : ℝ × ℝ ↦ P.real {ω | p.1 < X ω} * P.real {ω | p.2 < Y ω})
+      (Ioi 0 ×ˢ Ioi 0) := by
+    dsimp [IntegrableOn]; rw [Measure.volume_eq_prod, ← Measure.prod_restrict]
+    exact (hu_int hraw.1 hxnn hX).mul_prod (hu_int hraw.2.1 hynn hY)
+  have hint₁ : (∫ p in Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ), P.real {ω | p.1 < X ω ∧ p.2 < Y ω}) =
+      ∫ ω, X ω * Y ω ∂P := by
+    rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun _ ↦ measureReal_nonneg)
+      hg₁.aestronglyMeasurable, integral_eq_lintegral_of_nonneg_ae
+      (hxnn.mp (hynn.mono fun ω hy hx ↦ mul_nonneg hx hy))
+      (hraw.1.mul hraw.2.1).aestronglyMeasurable]
+    simp_rw [Measure.real, ENNReal.ofReal_toReal (measure_ne_top P _), ← hlin_xy]
+  have hint₂ : (∫ p in Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ),
+      P.real {ω | p.1 < X ω} * P.real {ω | p.2 < Y ω}) = (∫ ω, X ω ∂P) * (∫ ω, Y ω ∂P) := by
+    rw [Measure.volume_eq_prod, setIntegral_prod_mul (fun x ↦ P.real {ω | x < X ω})
+      (fun y ↦ P.real {ω | y < Y ω}) (Ioi 0) (Ioi 0),
+      hX.integral_eq_integral_meas_lt hxnn, hY.integral_eq_integral_meas_lt hynn]
+  rw [hcov_sub, ← hint₁, ← hint₂, ← integral_sub hg₁ hg₂]
+  have hsub_int : IntegrableOn (fun p : ℝ × ℝ ↦
+      P.real {ω | p.1 < X ω ∧ p.2 < Y ω} - P.real {ω | p.1 < X ω} * P.real {ω | p.2 < Y ω})
+      (Ioi 0 ×ˢ Ioi 0) (volume.prod volume) := by
+    rw [← Measure.volume_eq_prod]; exact hg₁.sub hg₂
+  rw [Measure.volume_eq_prod, setIntegral_prod _ hsub_int]
+  refine setIntegral_congr_fun measurableSet_Ioi fun x hx ↦ ?_
+  refine setIntegral_congr_fun measurableSet_Ioi fun y hy ↦ ?_
+  have hy_eq : P.real {ω | y < Y ω} = S₁ (β 0 * y) := h.marginal_snd_gt hS₀_zero hβ_zero hy
+    (hS₁_cont.continuousAt (Ioi_mem_nhds (mul_pos hβ0_pos hy)))
+  rw [hraw.2.2.2.2.2 x hx y hy, hraw.2.2.2.2.1 x hx, hy_eq]; ring
 
 end Papers.arxiv_2511_15769

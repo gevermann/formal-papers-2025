@@ -65,22 +65,22 @@ analysis.
 ## Source correspondence
 
 In `main.tex`:
-- Section 2, Equation `\eqref{e1}` (line 271) and Appendix proof (lines 475–498): `Int.fib_add`
-  from `Mathlib.Data.Int.Fib.Basic`.
-- Section 2, Equation `\eqref{e2}` (line 273): `IsFibTypeSeq.apply_eq_intFib_linear`.
-- Section 2, Lemma 2.1 (`\label{l1}`, lines 264–281): `IsFibTypeSeq.add_apply_eq_intFib_linear`,
+- Section 2, Equation (2.1) (line 271) and Appendix proof (lines 475–498): `Int.fib_add` from
+  `Mathlib.Data.Int.Fib.Basic`.
+- Section 2, Equation (2.2) (line 273): `IsFibTypeSeq.apply_eq_intFib_linear`.
+- Section 2, Lemma 2.1 (lines 264–281): `IsFibTypeSeq.add_apply_eq_intFib_linear`,
   `IsFibTypeSeq.add_succ_apply_eq_natFib_linear`, `IsFibTypeSeq.two_mul_add_three_add_eq`.
-- Section 2, Lemma 2.2 (`\eqref{e3}`, lines 289–304):
+- Section 2, Lemma 2.2 (Equation (2.3), lines 289–304):
   `IsFibTypeSeq.mul_add_three_sub_mul_add_one_add_two`.
-- Section 2, Corollary 2.3 (`\label{c3}`, `\eqref{e10}`, `\eqref{e11}`, lines 306–320):
+- Section 2, Corollary 2.3 (Equations (2.4)–(2.5), lines 306–320):
   `one_div_odd_add_one_div_even_sub_one_div_even`, `xiThreshold_mem_int_iff`,
   `isGreatest_xiThreshold_inv`, `isGreatest_xiThreshold_twoTerm`,
   `twoTerm_le_at_xiThreshold`, `twoTerm_lt_of_xiThreshold_lt`, `xiThreshold_eq_of_int_bounds`.
-- Section 2, Corollary 2.4 (`\label{c1}`, lines 323–337): `one_div_odd_sub_even_sub_odd_eq`,
+- Section 2, Corollary 2.4 (lines 323–337): `one_div_odd_sub_even_sub_odd_eq`,
   `one_div_odd_sub_even_sub_odd_pos`, `one_div_even_add_one_div_odd_lt`.
-- Section 2, Corollary 2.5 (`\label{c2}`, lines 340–348): `one_div_odd_add_even_sub_even_pos`,
+- Section 2, Corollary 2.5 (lines 340–348): `one_div_odd_add_even_sub_even_pos`,
   `one_div_even_lt_one_div_odd_add_even`.
-- Section 2, Lemma 2.6 (`\label{l2}`, lines 351–370):
+- Section 2, Lemma 2.6 (lines 351–370):
   `one_div_even_sub_odd_sub_odd_add_two_pos`, `one_div_odd_add_odd_add_two_lt_even`.
 
 ## Formalization Notes

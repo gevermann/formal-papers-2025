@@ -10,34 +10,40 @@ All items below refer to the compiled LaTeX source
 
 ### 1. Bilateral Kripke semantic clauses for `→ (+)` and `↤ (-)`, and semantic entailment notation (§1.2.2)
 
-- **Source location**: `sn-article.tex`, §1.2.2, `def:modelvalidity` items 11 and 14 (lines 1050 and
-  1062) and Definition 9 (lines 1096–1103) in `arXiv:2505.01593v1`.
+- **Source location**: `sn-article.tex`, §1.2.2, Definition 8, items 11 and 14 (`sn-article.tex:1050`
+  and `1062`) and Definition 9 (`sn-article.tex:1096–1103`) in `arXiv:2505.01593v1`.
 - **Note**:
-  1. Items 11 and 14 of `def:modelvalidity` quantify over all accessible states $w' \geq w$, yet the
+  1. Items 11 and 14 of Definition 8 quantify over all accessible states $w' \geq w$, yet the
      bodies evaluate the subformulas at $w$ rather than $w'$ ($\mathcal{M}, w \vDash^+ \phi \to \psi$
      iff for all $w' \geq w$, either $\mathcal{M}, w \nvDash^+ \phi$ or $\mathcal{M}, w \vDash^+ \psi$,
      and symmetrically for $\mathcal{M}, w \vDash^- \phi \mapsfrom \psi$). Because preorders are
-     nonempty only at $w$ itself when reflexive, the universal quantifier over $w' \geq w$ drops out
-     and $\phi \to \psi$ collapses to classical/material implication at $w$. Consequently, the
-     $\mapsfrom$-free non-intuitionistic formula $(p \to q) \lor p$ becomes positively valid in every
-     bilateral Kripke model, contradicting line 1092's characterization of $\vDash^+$ on
-     $\mapsfrom$-free formulas as intuitionistic derivability.
-  2. In Definition 9 (lines 1100–1101), the consequents on the right-hand side of
+     nonempty at $w$ itself when reflexive, the universal quantifier over $w' \geq w$ drops out:
+     `→ (+)` collapses to classical/material implication at $w$, and `↤ (-)` collapses
+     symmetrically. Consequently, the $\mapsfrom$-free non-intuitionistic formula $(p \to q) \lor p$
+     becomes positively valid in every bilateral Kripke model (and the $\to$-free formula
+     $(p \mapsfrom q) \land q$ becomes negatively valid), contradicting `sn-article.tex:1092`'s
+     characterization of $\vDash^+$ on $\mapsfrom$-free formulas as intuitionistic derivability and
+     $\vDash^-$ on $\to$-free formulas as dual intuitionistic derivability.
+  2. In Definition 9 (`sn-article.tex:1100–1101`), the consequents on the right-hand side of
      $\Gamma; \Delta \vDash^+ \chi$ and $\Gamma; \Delta \vDash^- \chi$ print $\phi$ instead of $\chi$.
 - **Lean witness and repair** (`Papers/arxiv_2505_01593/Syntax.lean`):
-  - `kripkeForcesLiteral` transcribes the literal $w$-unshifted text of lines 1050 and 1062, and
-    `kripkeForcesLiteral_imp_or_self` proves that $((p \to q) \lor p)$ holds at every world of every
-    preorder under `kripkeForcesLiteral`.
+  - `kripkeForcesLiteral` transcribes the literal $w$-unshifted text of `sn-article.tex:1050` and
+    `1062`; `kripkeForcesLiteral_imp_or_self` proves that $((p \to q) \lor p)$ is positively forced
+    at every world of every preorder under `kripkeForcesLiteral`, and
+    `kripkeForcesLiteral_and_coimp_self` proves that $((p \mapsfrom q) \land q)$ is negatively
+    forced at every world of every preorder under `kripkeForcesLiteral`.
   - `kripkeForces` uses Wansing's intended persistent $u \geq w$ evaluation for `→ (+)` and `↤ (-)`,
     under which `not_kripkeValidOn_fin_two_imp_or_self`, `not_kripkeValid_imp_or_self`, and
-    `not_nd2IntStarDerives_imp_or_self` refute $(p \to q) \lor p$ whenever $p \neq q$, and
+    `not_nd2IntStarDerives_imp_or_self` refute $(p \to q) \lor p$ whenever $p \neq q$ (and
+    dually `not_kripkeValidOn_fin_two_and_coimp_self`, `not_kripkeValid_and_coimp_self`, and
+    `not_nd2IntStarDerives_and_coimp_self` refute $(p \mapsfrom q) \land q$), and
     `kripkeSoundness` proves soundness of `N2Int*`. `kripkeEntails` uses the consequent $\chi$ on
     the right-hand side.
 
 ### 2. Left-premise conclusion atom in Proposition 2(4) (`R1 - s`) (§2.3)
 
-- **Source location**: `sn-article.tex`, §2.3, proof of Proposition 2, item 4 (line 1849) in
-  `arXiv:2505.01593v1`.
+- **Source location**: `sn-article.tex`, §2.3, proof of Proposition 2, item 4 (`sn-article.tex:1849`)
+  in `arXiv:2505.01593v1`.
 - **Note**: In the natural deduction proof tree for $R1 - s$, the left premise (discharging
   $\llbracket p \rrbracket$) is printed with conclusion atom $r$ rather than $s$ (while the rule
   conclusion and right premise are both $s$). Under that literal base, $(p \land q)$ fails to have
@@ -45,8 +51,8 @@ All items below refer to the compiled LaTeX source
   from $-q$ makes both $\emptyset; p \Vdash^- p$ and $\emptyset; q \Vdash^- p$ hold while every
   negative derivation in the extended base retains a nonempty set of open refutation assumptions.
 - **Lean witness and repair** (`Papers/arxiv_2505_01593/NaiveSemantics.lean`):
-  - `andLiteralRule1` and `andLiteralCounterBase` encode the literal line-1849 rule with left
-    premise $r$, and `not_naiveBaseSupports_andLiteralCounterBase` proves that
+  - `andLiteralRule1` and `andLiteralCounterBase` encode the literal `sn-article.tex:1849` rule
+    with left premise $r$, and `not_naiveBaseSupports_andLiteralCounterBase` proves that
     `¬ naiveBaseSupports (andLiteralCounterBase p q r) .neg ((Formula.atom p).and (.atom q))`
     whenever `p ≠ r`.
   - Replacing the left premise conclusion atom by $s$ (`andCounterRule1`, `andCounterBase`) gives
@@ -54,13 +60,13 @@ All items below refer to the compiled LaTeX source
 
 ### 3. Finiteness / fresh-atom condition in Completeness (§2.5)
 
-- **Source location**: `sn-article.tex`, §2.5, Completeness Theorem (line 2669) in
+- **Source location**: `sn-article.tex`, §2.5, Theorem 4 (`sn-article.tex:2669`) in
   `arXiv:2505.01593v1`.
-- **Note**: The Completeness Theorem states $\Gamma; \Delta \Vdash^* \phi \implies
+- **Note**: Theorem 4 states $\Gamma; \Delta \Vdash^* \phi \implies
   \Gamma; \Delta \vdash^*_{\mathsf{N2Int}^*} \phi$ for arbitrary sets of formulas $\Gamma, \Delta$
   without requiring $\Gamma$ and $\Delta$ to be finite (or requiring infinitely many atoms outside
   $(\Gamma \cup \Delta \cup \{\phi\})^{Sub}$). When $\At = \mathbb{N}$ (countably infinite, matching
-  line 270) and $\Gamma = \Delta = \{\mathrm{atom}(n) \mid n \in \mathbb{N}\}$, $\chi = \bot$:
+  `sn-article.tex:270`) and $\Gamma = \Delta = \{\mathrm{atom}(n) \mid n \in \mathbb{N}\}$, $\chi = \bot$:
   1. Every base extension supporting $\Gamma$ positively and $\Delta$ negatively supports both
      $\vdash^+ p$ and $\vdash^- p$ for every $p \in \At$, so $\Gamma; \Delta \Vdash^+ \bot$ holds by
      clause $(\bot +)$.
@@ -87,7 +93,7 @@ All items below refer to the compiled LaTeX source
 - **Source**: https://arxiv.org/abs/2505.01593 (`arXiv:2505.01593v1`, 2025-05-02); arXiv math.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -103,8 +109,8 @@ and §2.5) are documented with compiling Lean counterexamples in `## Formalizati
 - **§1.2 Syntax and Kripke semantics for `2Int`**: inductive bilateral propositional formulas over
   an arbitrary atom type `At`, natural deduction systems `N2Int` and `N2Int*` together with their
   deductive equivalence (`nd2IntDerives_iff_nd2IntStarDerives`), and persistent bilateral Kripke
-  semantics with soundness (`kripkeSoundness`), plus a `Fin 2` counterexample documenting the literal
-  vs persistent Kripke clauses (§1.2.2, `## Formalization Notes` §1).
+  semantics with soundness (`kripkeSoundness`), plus `Fin 2` counterexamples documenting the
+  literal vs persistent Kripke clauses (§1.2.2, `## Formalization Notes` §1).
 - **§2.1–2.2 Bilateral bases and semantics**: bilateral atomic rules and bases, atomic proof and
   refutation deduction trees with discharged assumptions, atomic cut and axiom elimination, base
   support `baseSupports`, material/logical entailment, atomic support-derivability equivalence,
@@ -132,10 +138,9 @@ and §2.5) are documented with compiling Lean counterexamples in `## Formalizati
 
 | Paper section | Lean module | Key declarations |
 |:--- |:--- |:--- |
-| §1.2, §2.4 (formula duality) | `Papers/arxiv_2505_01593/Syntax.lean` | `Sign`, `Formula`, `Formula.dual`, `Formula.dualSet`, `ND2IntDerives`, `ND2IntStarDerives`, `nd2IntDerives_iff_nd2IntStarDerives`, `kripkeForces`, `kripkeSoundness` |
-| §2.1, §2.4 (atomic duality) | `Papers/arxiv_2505_01593/Base.lean` | `AtomicPremise`, `AtomicRule`, `Base`, `Base.dual`, `Base.dual_subset_iff`, `AtomicTree`, `AtomicDerives`, `AtomicDerives.dual_iff`, `exampleBase` |
+| §1.2, §2.6 (formula duality) | `Papers/arxiv_2505_01593/Syntax.lean` | `Sign`, `Formula`, `Formula.dual`, `Formula.dualSet`, `ND2IntDerives`, `ND2IntStarDerives`, `nd2IntDerives_iff_nd2IntStarDerives`, `kripkeForces`, `kripkeSoundness` |
+| §2.1, §2.6 (atomic duality) | `Papers/arxiv_2505_01593/Base.lean` | `AtomicPremise`, `AtomicRule`, `Base`, `Base.dual`, `Base.dual_subset_iff`, `AtomicTree`, `AtomicDerives`, `AtomicDerives.dual_iff`, `exampleBase` |
 | §2.1–2.2, §2.4 | `Papers/arxiv_2505_01593/Semantics.lean` | `baseSupports`, `baseEntails`, `besEntails`, `besValid`, `baseEntails_atom_iff_atomicDerives`, `baseSupports_mono`, `or_elim_baseSupports`, `and_elim_neg_baseSupports`, `bot_pos_exfalso`, `top_neg_exfalso`, `besSoundness` |
 | §2.3 | `Papers/arxiv_2505_01593/NaiveSemantics.lean` | `naiveBaseSupports`, `naiveBaseEntails`, `naiveBesEntails`, `not_naiveBesEntails_bot_neg`, `not_naiveBesEntails_top_pos`, `exists_base_naive_or_elim_neg_counterexample`, `exists_base_naive_and_elim_pos_counterexample` |
 | §2.5 | `Papers/arxiv_2505_01593/Completeness.lean` | `IsAtomicMapping`, `exists_atomicMapping`, `simulationBase`, `simulationBase_supports_iff`, `besCompleteness`, `nd2IntDerives_besCompleteness`, `completeness_infinite_counterexample` |
 | §2.6 | `Papers/arxiv_2505_01593/Harmony.lean` | `baseSupports_atom_dual_iff`, `baseSupports_dual_iff`, `baseEntails_dual_iff`, `besEntails_dual_iff`, `besValid_dual_iff`, `nd2IntStarDerives_dual_iff`, `nd2IntDerives_dual_iff` |
-| Umbrella export | `Papers/arxiv_2505_01593.lean` | Re-exports all six submodules |

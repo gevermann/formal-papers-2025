@@ -32,8 +32,8 @@ Thiago Matheus Cavalheiro, and Alexandre José Santana,
    homomorphisms $h : R_2 \to G_i$ ($i = 1, \dots, 6$) and their kernels (both $\det B \ne 0$ and
    $\det B = 0$ regimes).
 3. **Local and global observability criteria on $R_2$**: complete proofs of Propositions 3.1, 3.2,
-   3.4, 3.5, 3.6, 3.7, 3.8, 3.9, and 3.10, Remark 3.3 (`\label{example}`, including the exact
-   $\xi_2 \ne 0$ criterion and the $\xi = (1, 0)$ counterexample), Remark 3.7,
+   3.4, 3.5, 3.6, 3.7, 3.8, 3.9, and 3.10, Remark 3.3 (including the exact $\xi_2 \ne 0$
+   criterion and the $\xi = (1, 0)$ counterexample), Remark 3.7,
    the counterexample for $K = \{t = -c x\}$ ($c \ne 0$) in Propositions 3.2 and 3.9, and the 1D
    subgroup analysis for $G_4, G_5, G_6$.
 
@@ -56,16 +56,16 @@ Anchored to `main.tex` (`arXiv:2503.19899v1`), Subsection 3.2
 (lines 390–925):
 * Lines 402–415: `r2SubgroupG1` through `r2SubgroupG6` and their `MulEquiv` isomorphisms.
 * Lines 416–472: `r2HomG1` and `continuous_monoidHom_r2Group_G1_iff`.
-* Proposition 3.1 (`\label{prop1}`, lines 507–544) & Proposition 3.4 (lines 669–691):
+* Proposition 3.1 (lines 507–544) & Proposition 3.4 (lines 669–691):
   `r2Group_G1_case1_observability`.
-* Proposition 3.2 (lines 567–584) & Proposition 3.9 (`\label{t=0}`, lines 875–888):
+* Proposition 3.2 (lines 567–584) & Proposition 3.9 (lines 875–888):
   `r2Group_G1_case2_not_locallyObservable` and `r2Group_G1_case2_line_kernel_counterexample`.
-* Remark 3.3 (`\label{example}`, lines 586–665): `r2Group_G1_remark_example` and
+* Remark 3.3 (lines 586–665): `r2Group_G1_remark_example` and
   `r2Group_G1_remark_nilpotent_counterexample`.
-* Proposition 3.5 (`\label{bneq0}`, lines 724–759), Proposition 3.6 (lines 763–767), and
-  Remark 3.7 (`\label{beta3=0}`, lines 769–779): `r2Group_G2_observability`.
-* Proposition 3.8 (lines 832–872), Proposition 3.9 (`\label{t=0}`, lines 875–888), and
-  Proposition 3.10 (`\label{lastprop}`, lines 893–906):
+* Proposition 3.5 (lines 724–759), Proposition 3.6 (lines 763–767), and
+  Remark 3.7 (lines 769–779): `r2Group_G2_observability`.
+* Proposition 3.8 (lines 832–872), Proposition 3.9 (lines 875–888), and
+  Proposition 3.10 (lines 893–906):
   `r2Group_G3_G4_G5_G6_observability`.
 * Lines 908–925: `r2HomG4`, `r2HomG5`, `r2HomG6` and their kernel reductions.
 
@@ -76,27 +76,27 @@ Anchored to `main.tex` (`arXiv:2503.19899v1`), Subsection 3.2
   = 0$; if $(\beta_1, \beta_2) \ne (0, 0)$ while $\alpha_1 = \alpha_2 = 0$, the second row
   $\beta_1 t + \beta_2 x = 0$ still determines a proper hyperplane kernel. Our kernel theorem
   (`r2HomG1_ker_det_eq_zero`) covers all $\det B = 0$ matrices via both rows of $B$.
-* In `arXiv:2503.19899v1`, Proposition 3.2 (lines 567–584) and Proposition 3.9 (`\label{t=0}`,
-  lines 875–888) assert that for $K = \{(t, x, y) \in R_2 : t = -\frac{\alpha_2}{\alpha_1} x\}$
+* In `arXiv:2503.19899v1`, Proposition 3.2 (lines 567–584) and Proposition 3.9 (lines 875–888)
+  assert that for $K = \{(t, x, y) \in R_2 : t = -\frac{\alpha_2}{\alpha_1} x\}$
   ($\alpha_1 \ne 0, \alpha_2 \ne 0$), every trajectory starting in $K$ remains in $K$ and hence
   $(\mathcal{X}, \pi_K)$ is never locally observable. This holds when $\mathcal{D}^*_{1,2} = 0$
   (`r2Group_G1_case2_not_locallyObservable`), but fails in general because $t = -c x(s)$ requires
   $x(s)$ to stay constant: for $\mathcal{D}^* = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$ and
   $\xi = (0, 1)$, $I = \{(0, 0, 0)\}$ and $(\mathcal{X}, \pi_K)$ is locally and globally
   observable (`r2Group_G1_case2_line_kernel_counterexample`).
-* In `arXiv:2503.19899v1`, Remark 3.3 (`\label{example}`, lines 657–663), for
+* In `arXiv:2503.19899v1`, Remark 3.3 (lines 657–663), for
   $\mathcal{D}^* = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$ and $K = \{x = 0\}$, the text
   assumes $\xi \ne 0$ and concludes $I = \{(0, 0, 0)\}$; when $\xi_2 = 0$ and $\xi_1 \ne 0$,
   $I = \{(t, 0, -t\xi_1) : t \in \mathbb{R}\}$ is one-dimensional and not discrete. Both the exact
   criterion $I = \{(0, 0, 0)\} \iff \xi_2 \ne 0$ and a concrete witness at $\xi = (1, 0)$ are
   formalized below.
 * In `arXiv:2503.19899v1`, Section 3.2.4 (lines 824–827 vs. line 875), the displayed list
-  `\label{subcaseskernel}` numbers $\{x = 0\}$ as case 2 and $\{t = 0\}$ as case 3, whereas
-  Proposition `\label{t=0}` (line 875) refers to "cases 1, 2 and 4" for the non-observable
+  (Eq. (12)) numbers $\{x = 0\}$ as case 2 and $\{t = 0\}$ as case 3, whereas
+  Proposition 3.9 (line 875) refers to "cases 1, 2 and 4" for the non-observable
   kernels $\{G, \{t = 0\}, \{t = -\frac{\alpha_2}{\alpha_1} x\}\}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19899
 
@@ -172,11 +172,11 @@ def r2SubgroupG6 : Subgroup R₂Group := r2SubgroupG1 ⊓ r2SubgroupG2
   simp only [r2SubgroupG2]; rfl
 @[simp] theorem mem_r2SubgroupG3 (p : R₂Group) : p ∈ r2SubgroupG3 ↔ p.t = 0 := by
   simp only [r2SubgroupG3]; rfl
-@[simp] theorem mem_r2SubgroupG4 (p : R₂Group) : p ∈ r2SubgroupG4 ↔ p.x = 0 ∧ p.t = 0 := by
+theorem mem_r2SubgroupG4 (p : R₂Group) : p ∈ r2SubgroupG4 ↔ p.x = 0 ∧ p.t = 0 := by
   simp [r2SubgroupG4, Subgroup.mem_inf]
-@[simp] theorem mem_r2SubgroupG5 (p : R₂Group) : p ∈ r2SubgroupG5 ↔ p.y = 0 ∧ p.t = 0 := by
+theorem mem_r2SubgroupG5 (p : R₂Group) : p ∈ r2SubgroupG5 ↔ p.y = 0 ∧ p.t = 0 := by
   simp [r2SubgroupG5, Subgroup.mem_inf]
-@[simp] theorem mem_r2SubgroupG6 (p : R₂Group) : p ∈ r2SubgroupG6 ↔ p.y = 0 ∧ p.x = 0 := by
+theorem mem_r2SubgroupG6 (p : R₂Group) : p ∈ r2SubgroupG6 ↔ p.y = 0 ∧ p.x = 0 := by
   simp [r2SubgroupG6, Subgroup.mem_inf]
 
 /-- Explicit group isomorphism `Multiplicative (ℝ × ℝ) ≃* r2SubgroupG1`. -/
@@ -752,25 +752,26 @@ private lemma r2FlowMap_jordanZero_x (ξ : Fin 2 → ℝ) (s : ℝ) (p : R₂Gro
   let N : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 1], ![0, 0]]
   have hN_eq : N = jordanMat2 0 := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [N]
-  have hp00 : propIntegralMatrix (jordanMat2 0) s 0 0 = s :=
-    eq_of_hasDerivAt_eq
+  have hp00 : propIntegralMatrix (jordanMat2 0) s 0 0 = s := by
+    rw [propIntegralMatrix_def, cocycleMatrix_apply]
+    exact eq_of_hasDerivAt_eq
       (fun r ↦ by
         have hd := hasDerivAt_cocycleMatrix_apply (jordanMat2 0) r 0 0
         rw [exp_smul_jordanMat2] at hd
         simpa [Matrix.of_apply, Matrix.cons_val_zero, Real.exp_zero] using hd)
       (fun r ↦ hasDerivAt_id r)
       (by simp) s
-  have hp01 : propIntegralMatrix (jordanMat2 0) s 0 1 = s ^ 2 / 2 :=
-    eq_of_hasDerivAt_eq
+  have hp01 : propIntegralMatrix (jordanMat2 0) s 0 1 = s ^ 2 / 2 := by
+    rw [propIntegralMatrix_def, cocycleMatrix_apply]
+    exact eq_of_hasDerivAt_eq
       (fun r ↦ by
         have hd := hasDerivAt_cocycleMatrix_apply (jordanMat2 0) r 0 1
         rw [exp_smul_jordanMat2] at hd
         simpa [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Real.exp_zero] using hd)
       (fun r ↦ by simpa using ((hasDerivAt_pow 2 r).div_const 2))
       (by simp) s
-  rw [SemidirectLieGroup3D.x_def]
-  change (NormedSpace.exp (s • N) *ᵥ p.v +
-    propIntegralMatrix N s *ᵥ (cocycleMatrix thetaR2 p.t *ᵥ ξ)) 0 = _
+  rw [SemidirectLieGroup3D.x_def, v_semidirectFlowMap]
+  dsimp only [N] at hN_eq
   rw [hN_eq, exp_smul_jordanMat2, cocycleMatrix_thetaR2]
   simp only [Pi.add_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.of_apply,
     Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val',
@@ -779,7 +780,7 @@ private lemma r2FlowMap_jordanZero_x (ξ : Fin 2 → ℝ) (s : ℝ) (p : R₂Gro
     SemidirectLieGroup3D.v_apply_one]
   ring
 
-/-- **Proposition 3.1 (`\label{prop1}`, lines 507–544) & Proposition 3.4 (lines 669–691)** for
+/-- **Proposition 3.1 (lines 507–544) & Proposition 3.4 (lines 669–691)** for
 `K = G_4 = {t = x = 0}` (`det B ≠ 0`):
 1. If `P * Dstar * P⁻¹ = jordanMat2 lam` with `(P⁻¹) 0 0 ≠ 0` (in particular for canonical
    `Dstar = jordanMat2 lam`, or whenever `P` preserves `{x = 0}`), `(X, π_K)` is locally
@@ -865,7 +866,9 @@ theorem r2Group_G1_case1_observability (Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ 
         _ = (P⁻¹ : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ w := by rw [Matrix.mulVec_mulVec]
         _ = 0 := by rw [hwvec, Matrix.mulVec_zero]
     exact ⟨hloc_iff.mpr htriv, hobs_iff.mpr htriv⟩
-  · rintro a b hb ⟨P, hP⟩
+  · intro a b hb hsim
+    rw [isSimilarGL2_iff] at hsim
+    obtain ⟨P, hP⟩ := hsim
     have htriv : ∀ v : Fin 2 → ℝ,
         (∀ s : ℝ, SemidirectLieGroup3D.mk (θ := thetaR2) 0 (NormedSpace.exp (s • Dstar) *ᵥ v) ∈
           r2SubgroupG4) → v = 0 := by
@@ -972,7 +975,7 @@ theorem r2Group_G1_case1_observability (Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ 
     rw [hv_eq, exp_smul_diagMat2]
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hP01]
 
-/-- **Proposition 3.2 (lines 567–584) & Proposition 3.9 (`\label{t=0}`, lines 875–888)**:
+/-- **Proposition 3.2 (lines 567–584) & Proposition 3.9 (lines 875–888)**:
 for `K = G` (`⊤`) and `K = {t = 0}` (`r2SubgroupG3`), `(X, π_K)` is never locally observable; for
 `K = {t = -c * x}`, `(X, π_K)` is not locally observable whenever `Dstar 0 1 = 0` (so the vertical
 line `{0} × {0} × ℝ` is invariant under `exp(s • Dstar)`). -/
@@ -1014,8 +1017,8 @@ theorem r2Group_G1_case2_not_locallyObservable (Dstar : Matrix (Fin 2) (Fin 2) �
         simp [SemidirectLieGroup3D.t_mk, SemidirectLieGroup3D.x_mk, Matrix.mulVec, dotProduct,
           Fin.sum_univ_two, hexp0 s])
 
-/-- **Counterexample to Proposition 3.2 (lines 578–584) & Proposition 3.9 (`\label{t=0}`,
-lines 883–887) for `K = {t = -c * x}` (`c ≠ 0`)**:
+/-- **Counterexample to Proposition 3.2 (lines 578–584) & Proposition 3.9
+(lines 883–887) for `K = {t = -c * x}` (`c ≠ 0`)**:
 when `Dstar = [[0, 1], [0, 0]]` and `ξ = ![0, 1]`, `I = {1}` and `(X, π_K)` is both locally
 observable and globally observable on `R₂Group`. -/
 theorem r2Group_G1_case2_line_kernel_counterexample {K : Subgroup R₂Group} {c : ℝ} (hc : c ≠ 0)
@@ -1029,6 +1032,7 @@ theorem r2Group_G1_case2_line_kernel_counterexample {K : Subgroup R₂Group} {c 
   let N : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![0, 1], ![0, 0]]
   let ξ : Fin 2 → ℝ := ![0, 1]
   have hobs : semidirectIsObservable thetaR2 N ξ K := by
+    rw [semidirectIsObservable_def]
     intro x₁ x₂ hxne
     have hval : ∀ s : ℝ,
         (semidirectFlowMap thetaR2 N ξ s x₁ *
@@ -1045,8 +1049,8 @@ theorem r2Group_G1_case2_line_kernel_counterexample {K : Subgroup R₂Group} {c 
       have h2 : (semidirectFlowMap thetaR2 N ξ s x₂).x =
           x₂.x + s * x₂.y + (s ^ 2 / 2) * (Real.exp x₂.t - 1) := by
         simpa [N, ξ] using r2FlowMap_jordanZero_x ξ s x₂
-      have ht1 : (semidirectFlowMap thetaR2 N ξ s x₁).t = x₁.t := rfl
-      have ht2 : (semidirectFlowMap thetaR2 N ξ s x₂).t = x₂.t := rfl
+      have ht1 : (semidirectFlowMap thetaR2 N ξ s x₁).t = x₁.t := t_semidirectFlowMap _ _ _ _ _
+      have ht2 : (semidirectFlowMap thetaR2 N ξ s x₂).t = x₂.t := t_semidirectFlowMap _ _ _ _ _
       rw [SemidirectLieGroup3D.x_def, SemidirectLieGroup3D.t_mul, SemidirectLieGroup3D.t_inv,
         SemidirectLieGroup3D.v_mul, SemidirectLieGroup3D.v_inv, ht1, ht2]
       simp only [Pi.add_apply, Pi.neg_apply, exp_smul_thetaR2, diagMat2_zero_zero,
@@ -1092,20 +1096,20 @@ theorem r2Group_G1_case2_line_kernel_counterexample {K : Subgroup R₂Group} {c 
       exact sub_eq_zero.mp ((mul_eq_zero.mp hcx).resolve_left hc)
     exact hxne (SemidirectLieGroup3D.ext_coord ht.symm hx.symm hy.symm)
   have hflow1 : ∀ s : ℝ, semidirectFlowMap thetaR2 N ξ s 1 = 1 := fun s ↦
-    SemidirectLieGroup3D.ext rfl (by simp)
+    SemidirectLieGroup3D.ext (by simp [t_semidirectFlowMap]) (by simp)
   refine ⟨?_, hobs.isLocallyObservable, hobs⟩
   ext p
   rw [mem_semidirectIndistinguishableSet_iff, Set.mem_singleton_iff]
   refine ⟨fun hp ↦ ?_, fun h1 s ↦ ?_⟩
   · by_contra hp1
-    obtain ⟨s, _, hne⟩ := hobs 1 p hp1
+    obtain ⟨s, _, hne⟩ := (semidirectIsObservable_def _ _ _ _).mp hobs 1 p hp1
     apply hne
     rw [cosetProj_eq_iff, hflow1 s, one_mul]
     exact K.inv_mem (hp s)
   · rw [h1, hflow1 s]
     exact K.one_mem
 
-/-- **Remark 3.3 (`\label{example}`, lines 586–665)** for `K = G_2 = {x = 0}`:
+/-- **Remark 3.3 (lines 586–665)** for `K = G_2 = {x = 0}`:
 1. If `Dstar = diagMat2 0 mu` (`mu ≠ 0`), `(X, π_K)` is not locally observable.
 2. If `Dstar = [[0, 1], [0, 0]]`, `I = {1}` (and `(X, π_K)` is locally observable) if and only if
    `ξ 1 ≠ 0` (`ξ₂ ≠ 0`), with concrete counterexample at `ξ = ![1, 0]` (`ξ ≠ 0` yet `ξ₂ = 0`). -/
@@ -1123,9 +1127,10 @@ theorem r2Group_G1_remark_example (ξ : Fin 2 → ℝ) :
     constructor
     · intro hI hξ1
       have hmem : SemidirectLieGroup3D.mkCoord (θ := thetaR2) 1 0 (-ξ 0) ∈
-          semidirectIndistinguishableSet thetaR2 N ξ r2SubgroupG2 := fun s ↦ by
-        rw [mem_r2SubgroupG2, hflowN]
-        simp [hξ1]
+          semidirectIndistinguishableSet thetaR2 N ξ r2SubgroupG2 :=
+        (mem_semidirectIndistinguishableSet_iff _ _ _ _ _).mpr fun s ↦ by
+          rw [mem_r2SubgroupG2, hflowN]
+          simp [hξ1]
       rw [hI, Set.mem_singleton_iff] at hmem
       exact one_ne_zero (congrArg SemidirectLieGroup3D.t hmem)
     · intro hξ1
@@ -1176,7 +1181,7 @@ theorem r2Group_G1_remark_example (ξ : Fin 2 → ℝ) :
           (fun t : ℝ ↦ SemidirectLieGroup3D.mkCoord (θ := thetaR2) t 0 (-t * ξ 0)) 0 :=
         hcont.continuousAt
       rw [ContinuousAt, h0] at hcontAt
-      have hnhds := hcontAt (hloc 1)
+      have hnhds := hcontAt ((semidirectIsLocallyObservable_def _ _ _ _).mp hloc 1)
       rw [Filter.mem_map, Metric.mem_nhds_iff] at hnhds
       obtain ⟨δ, hδpos, hball⟩ := hnhds
       have ht_mem : (δ / 2) ∈ Metric.ball (0 : ℝ) δ := by
@@ -1186,7 +1191,8 @@ theorem r2Group_G1_remark_example (ξ : Fin 2 → ℝ) :
         fun h1 ↦ (half_pos hδpos).ne' (congrArg SemidirectLieGroup3D.t h1)
       obtain ⟨s, _, hne⟩ := hball ht_mem ht_ne
       apply hne
-      have hflow1 : semidirectFlowMap thetaR2 N ξ s 1 = 1 := SemidirectLieGroup3D.ext rfl (by simp)
+      have hflow1 : semidirectFlowMap thetaR2 N ξ s 1 = 1 :=
+        SemidirectLieGroup3D.ext (by simp [t_semidirectFlowMap]) (by simp)
       rw [cosetProj_eq_iff, hflow1, one_mul, mem_r2SubgroupG2]
       have hinv_x : ∀ q : R₂Group, q⁻¹.x = 0 ↔ q.x = 0 := fun q ↦ by
         rw [SemidirectLieGroup3D.x_def, SemidirectLieGroup3D.v_inv, exp_smul_thetaR2]
@@ -1194,7 +1200,9 @@ theorem r2Group_G1_remark_example (ξ : Fin 2 → ℝ) :
           diagMat2_zero_one, one_mul, zero_mul, add_zero, neg_eq_zero, SemidirectLieGroup3D.x_def]
       rw [hinv_x, hflowN]
       simp [hξ1]; ring
-    · intro hξ1 x₁
+    · intro hξ1
+      rw [semidirectIsLocallyObservable_def]
+      intro x₁
       refine Filter.Eventually.of_forall fun x₂ hxne ↦ ?_
       by_cases ht : x₁.t = x₂.t
       · by_cases hx : x₁.x = x₂.x
@@ -1237,8 +1245,10 @@ theorem r2Group_G1_remark_example (ξ : Fin 2 → ℝ) :
             have h2 : (semidirectFlowMap thetaR2 N ξ s x₂).x =
                 x₂.x + s * x₂.y + s * x₂.t * ξ 0 + (s ^ 2 / 2) * (Real.exp x₂.t - 1) * ξ 1 :=
               hflowN s x₂
-            have ht1 : (semidirectFlowMap thetaR2 N ξ s x₁).t = x₁.t := rfl
-            have ht2 : (semidirectFlowMap thetaR2 N ξ s x₂).t = x₂.t := rfl
+            have ht1 : (semidirectFlowMap thetaR2 N ξ s x₁).t = x₁.t :=
+              t_semidirectFlowMap _ _ _ _ _
+            have ht2 : (semidirectFlowMap thetaR2 N ξ s x₂).t = x₂.t :=
+              t_semidirectFlowMap _ _ _ _ _
             rw [SemidirectLieGroup3D.x_def, SemidirectLieGroup3D.v_mul, SemidirectLieGroup3D.v_inv,
               ht1, ht2]
             simp only [Pi.add_apply, Pi.neg_apply, exp_smul_thetaR2, diagMat2_zero_zero,
@@ -1283,8 +1293,8 @@ theorem r2Group_G1_remark_nilpotent_counterexample :
     have hne : (![1, 0] : Fin 2 → ℝ) 1 ≠ 0 := (r2Group_G1_remark_example ![1, 0]).2.2.mp hloc
     exact hne rfl
 
-/-- **Proposition 3.5 (`\label{bneq0}`, lines 724–759), Proposition 3.6 (lines 763–767), &
-Remark 3.7 (`\label{beta3=0}`, lines 769–779)** for subgroup $G_2$:
+/-- **Proposition 3.5 (lines 724–759), Proposition 3.6 (lines 763–767), &
+Remark 3.7 (lines 769–779)** for subgroup $G_2$:
 1. For `K = G_5 = {t = y = 0}` (`β₃ ≠ 0`):
    - If `IsSimilarGL2 Dstar (rotScaleMat2 a b)` with `b ≠ 0` (for any `P ∈ GL_2(ℝ)`),
      `(X, π_K)` is locally observable and observable.
@@ -1314,7 +1324,9 @@ theorem r2Group_G2_observability (Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 
     (θ := thetaR2) (Dstar := Dstar) (ξ := ξ) (K := r2SubgroupG5)
     (fun _ hp ↦ hp.2) hscale_r2SubgroupG5
   refine ⟨?_, ?_, ?_, (r2Group_G1_case2_not_locallyObservable Dstar ξ).2.1⟩
-  · rintro a b hb ⟨P, hP⟩
+  · intro a b hb hsim
+    rw [isSimilarGL2_iff] at hsim
+    obtain ⟨P, hP⟩ := hsim
     have htriv : ∀ v : Fin 2 → ℝ,
         (∀ s : ℝ, SemidirectLieGroup3D.mk (θ := thetaR2) 0 (NormedSpace.exp (s • Dstar) *ᵥ v) ∈
           r2SubgroupG5) → v = 0 := by
@@ -1451,7 +1463,7 @@ theorem r2Group_G2_observability (Dstar : Matrix (Fin 2) (Fin 2) ℝ) (ξ : Fin 
     rw [hv_eq, exp_smul_jordanMat2]
     simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, hP10]
 
-/-- **Propositions 3.8, 3.9, & 3.10 (`\label{lastprop}`, lines 832–906)** for
+/-- **Propositions 3.8, 3.9, & 3.10 (lines 832–906)** for
 subgroup $G_3$ and **Subsubsection 3.2.5 (lines 908–925)** for $G_4, G_5, G_6$:
 when $\det B \ne 0$ for $h : R_2 \to G_3$, $\ker h = G_4 = \{t = x = 0\}$ so observability matches
 `r2Group_G1_case1_observability`; when $\det B = 0$ (or for $h : R_2 \to G_4, G_5, G_6$), all

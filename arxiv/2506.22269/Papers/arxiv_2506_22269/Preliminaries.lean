@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michal Dvořák, Dušan Knop, Michal Opler,
    Jan Pokorný, Ondřej Suchý, Krisztina Szilágyi, "Density of Traceable Graphs",
-   arXiv:2506.22269, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
+   arXiv:2506.22269v1, https://arxiv.org/abs/2506.22269. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 # Preliminaries for Density of Traceable Graphs
 
 This module establishes the shared preliminary tools for the formalization of
-*Density of Traceable Graphs* (`arXiv:2506.22269`):
+*Density of Traceable Graphs* (`arXiv:2506.22269v1`):
 
 1. **Turán's Theorem (`turan_edge_bound`)**: any $K_{p+1}$-free finite simple graph on $n$ vertices
    ($p \ge 1$) has at most $(1 - 1/p) \cdot n^2 / 2$ edges, deduced from Mathlib's
@@ -72,7 +72,7 @@ open Finset SimpleGraph
 section Turan
 
 /-- Any `K_{p+1}`-free finite simple graph `G` on `n` vertices (`p ≥ 1`) has at most
-`(1 - 1 / p) * n^2 / 2` edges (`arXiv:2506.22269`, Preliminaries). -/
+`(1 - 1 / p) * n^2 / 2` edges (`arXiv:2506.22269v1`, Preliminaries). -/
 theorem turan_edge_bound {V : Type*} [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {p : ℕ} (hp : 1 ≤ p) (hcf : G.CliqueFree (p + 1)) :
     (G.edgeFinset.card : ℝ) ≤ (1 - 1 / (p : ℝ)) * (Fintype.card V : ℝ) ^ 2 / 2 := by
@@ -106,7 +106,7 @@ end Turan
 
 section Jensen
 
-/-- Uniform-weight finite Jensen inequality (`arXiv:2506.22269`, Preliminaries): for any convex
+/-- Uniform-weight finite Jensen inequality (`arXiv:2506.22269v1`, Preliminaries): for any convex
 function `φ` on a convex set `s`, nonempty finite index set `t`, and points `x i ∈ s`,
 `ℓ * φ ((∑ i ∈ t, x i) / ℓ) ≤ ∑ i ∈ t, φ (x i)`. -/
 theorem jensen_sum {ι : Type*} (t : Finset ι) (ht : t.Nonempty) (φ : ℝ → ℝ) (s : Set ℝ)
@@ -231,6 +231,7 @@ theorem hasHamiltonianPath_induce_of_isChain {V : Type*} [DecidableEq V] {G : Si
   exact List.mem_pmap.mpr ⟨x, hx', rfl⟩
 
 /-- Split a nonempty list `l` into maximal contiguous constant-color blocks `(c v, blk)`. -/
+@[nolint defsWithUnderscore]
 def contiguousRuns {V α : Type*} [DecidableEq α] (c : V → α) : List V → List (α × List V)
   | [] => []
   | [v] => [(c v, [v])]

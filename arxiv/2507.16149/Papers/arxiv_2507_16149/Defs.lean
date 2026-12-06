@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabine Münch, Stephen Raach, "An Exact
-   Solver for Submodular Knapsack Problems", arXiv:2507.16149, https://arxiv.org/abs/2507.16149.
+   Solver for Submodular Knapsack Problems", arXiv:2507.16149v1, https://arxiv.org/abs/2507.16149.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,13 +20,14 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Core Definitions for Submodular Knapsack-Constrained Maximization
 
 This module formalizes the foundational definitions from Sections 1 and 2 of
 Sabine Münch and Stephen Raach, *An Exact Solver for Maximizing a Submodular Function
-Subject to a Knapsack Constraint* (`arXiv:2507.16149`, `main.tex:79-184`).
+Subject to a Knapsack Constraint* (`arXiv:2507.16149v1`, `main.tex:79-184`).
 
 ## Main definitions
 
@@ -927,7 +928,10 @@ theorem mem_lexSearchTree_arcs_iff [LinearOrder ι] (inst : SKMInstance ι) {S S
       inst.IsFeasible S ∧ inst.IsFeasible S' ∧
         ∃ x : ι, (∀ y ∈ S, y < x) ∧ S' = insert x S := by
   classical
-  simp [lexSearchTree]
+  change (S, S') ∈ (Finset.univ.filter fun e : Finset ι × Finset ι ↦
+    inst.IsFeasible e.1 ∧ inst.IsFeasible e.2 ∧
+      ∃ x : ι, (∀ y ∈ e.1, y < x) ∧ e.2 = insert x e.1) ↔ _
+  simp
 
 theorem mem_lexSearchTree_candidateSet_iff [LinearOrder ι] (inst : SKMInstance ι)
     {S : Finset ι} {x : ι} :
@@ -947,5 +951,13 @@ theorem mem_lexSearchTree_candidateSet_iff [LinearOrder ι] (inst : SKMInstance 
     exact ⟨hS, hxS, x, hlt, rfl⟩
 
 end TreeConstruction
+
+attribute [nolint defsWithUnderscore]
+  SKMInstance.val SKMInstance.weight SKMInstance.budget
+  SKMInstance.setWeight SKMInstance.IsFeasible SKMInstance.feasibleSets SKMInstance.optValue
+  SKMInstance.IsOptimalSolution SKMInstance.setMarginalGain SKMInstance.elemMarginalGain
+  SKMInstance.relMarginalGain BasicSearchTree.arcs BasicSearchTree.candidateSet
+  BasicSearchTree.parent BasicSearchTree.IsDescendant CandidateOrderPolicy.order
+  buildSearchTree lexSearchTree
 
 end Papers.arxiv_2507_16149

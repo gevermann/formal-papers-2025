@@ -38,9 +38,8 @@ Lean axioms.
 ## Source correspondence
 
 Read against `arxiv_submission.tex` (`arXiv:2510.19933v1`):
-* Theorem 4 (`\ref{thm:time_varying_rate_final}`, Section 3.2, line 293; Appendix B.4,
-  lines 1077–1119): `stochastic_time_varying_min_grad_norm_le`,
-  `stochastic_time_varying_asymptotic_le`.
+* Theorem 4 (Section 3.2, line 293; Appendix B.4, lines 1077–1119):
+  `stochastic_time_varying_min_grad_norm_le`, `stochastic_time_varying_asymptotic_le`.
 -/
 
 public section

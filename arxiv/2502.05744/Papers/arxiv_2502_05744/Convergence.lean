@@ -22,6 +22,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2502_05744.GammaRatioAux
 
 /-!
 # Constituent Priors, Gamma Likelihood, PAC Error Bounds, and Asymptotic Convergence
@@ -33,9 +34,10 @@ Logical Deduction of Hypothesis"* (`arXiv:2502.05744v1`), under standard Lean ax
 ## Main declarations
 
 * `constituentGammaWeight`, `constituentGammaPriorDenom`, `constituentGammaPrior`,
-  `constituentGammaWeight_ratio_le_pow`, `constituentGammaPrior_ratio_le_pow`: Hintikka's Gamma
-  prior (eq. (16)) and its width-ratio upper bound $\le (c / (c + i))^{-\alpha}$ for all
-  $\alpha \in \mathbb{N}$.
+  `constituentGammaWeight_ratio_le_pow`, `constituentGammaPrior_ratio_le_pow`,
+  `constituentGammaWeight_ratio_le_pow_real`, `constituentGammaPrior_ratio_le_pow_real`:
+  Hintikka's Gamma prior (eq. (16)) and its width-ratio upper bound $\le (c / (c + i))^{-\alpha}$
+  for all $\alpha \in \mathbb{N}$ and all real $\alpha \in \{0\} \cup [1, \infty)$.
 * `constituentPowerWeight`, `constituentPowerPriorDenom`, `constituentPowerPrior`,
   `constituentPowerWeight_ratio`: The power prior proportional to $(w / K)^\alpha$.
 * `constituentGammaLikelihood`, `constituentGammaLikelihood_update_succ`,
@@ -48,31 +50,33 @@ Logical Deduction of Hypothesis"* (`arXiv:2502.05744v1`), under standard Lean ax
   posterior error odds.
 * `pacBoundSum`, `pacBoundMax`, `posteriorErrorOdds_eq_pacBoundSum`,
   `exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax`,
+  `exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax_real`,
   `minimalConstituentPosterior_ge_one_sub_of_pacBoundSum_le`,
   `exists_sampleSize_minimalConstituentPosterior_ge_one_sub`: Hintikka's PAC bound (Theorem 3,
-  eq. (19)) proved for both the power prior and the eq. (16) Gamma prior ($\alpha \in \mathbb{N}$),
-  together with sample-complexity existence.
+  eq. (19)) proved for both the power prior and the eq. (16) Gamma prior ($\alpha \in \mathbb{N}$
+  and real $\alpha \in \{0\} \cup [1, \infty)$), together with sample-complexity existence.
 * `tendsto_minimalConstituentPosterior_atTop_one`,
   `tendsto_nonminimalConstituentPosterior_atTop_zero`,
   `tendsto_minimalConstituentPosterior_gamma_linear_atTop_one`: Asymptotic concentration
   $P(C^c \mid e_l^c) \to 1$ under both uniform sampling ($\lambda \to \infty$) and finite-$\lambda$
   eq. (16) Gamma prior + eq. (17) Gamma likelihood.
 * `errata_thm3_slack_epsilon_counterexample`: Concrete counterexample on `constituentGammaPrior 1 2`
-  showing why tolerance slack in $\epsilon$ reverses eq. (19).
+  showing why tolerance slack in $\epsilon$ reverses eq. (19) (see also
+  `ConvergenceCounterexamples.lean` for fractional $\alpha$ and finite $\lambda$ counterexamples).
 
 ## Source correspondence
 
-* Section III.D, Equations (15)–(18) (`\label{ProbLoc}`, `\label{eq:prior}`,
-  `\label{eq:likelihood}`, `\label{eq:posterior}`): `constituentGammaPrior`,
+* Section III.D, Equations (15)–(18): `constituentGammaPrior`,
   `constituentPowerPrior`, `constituentGammaLikelihood`, `constituentPosterior`.
-* Section III.D, Theorem 3 (`\label{PAC_bound}`, Equation (19) `\label{err_bound}`):
+* Section III.D, Theorem 3 and Equation (19):
   `pacBoundSum`, `pacBoundMax`, `exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax`,
+  `exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax_real`,
   `minimalConstituentPosterior_ge_one_sub_of_pacBoundSum_le`,
   `exists_sampleSize_minimalConstituentPosterior_ge_one_sub`,
   `tendsto_minimalConstituentPosterior_atTop_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_05744
 
@@ -98,30 +102,39 @@ private theorem prod_range_le_prod_range (n : ℕ) {f g : ℕ → ℝ}
 
 /-- The unnormalized Gamma prior weight $\frac{\Gamma(\alpha + w / K)}{\Gamma(w / K)}$ assigned to a
 constituent $C^w$ of width $w$ in a language with $K$ attributive constituents. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentGammaWeight (α : ℝ) (K w : ℕ) : ℝ :=
   Real.Gamma (α + (w : ℝ) / (K : ℝ)) / Real.Gamma ((w : ℝ) / (K : ℝ))
+
+/-- Definitional expansion of `constituentGammaWeight`. -/
+theorem constituentGammaWeight_def (α : ℝ) (K w : ℕ) :
+    constituentGammaWeight α K w =
+      Real.Gamma (α + (w : ℝ) / (K : ℝ)) / Real.Gamma ((w : ℝ) / (K : ℝ)) := by
+  rfl
 
 /-- The normalizing denominator
 $\sum_{i=0}^K \binom{K}{i} \frac{\Gamma(\alpha + i / K)}{\Gamma(i / K)}$
 for the Gamma prior over all constituents of widths $0 \le i \le K$. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentGammaPriorDenom (α : ℝ) (K : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (K + 1), (Nat.choose K i : ℝ) * constituentGammaWeight α K i
 
 /-- Definitional expansion of `constituentGammaPriorDenom`. -/
 theorem constituentGammaPriorDenom_def (α : ℝ) (K : ℕ) :
     constituentGammaPriorDenom α K =
-      ∑ i ∈ Finset.range (K + 1), (Nat.choose K i : ℝ) * constituentGammaWeight α K i :=
+      ∑ i ∈ Finset.range (K + 1), (Nat.choose K i : ℝ) * constituentGammaWeight α K i := by
   rfl
 
 /-- The normalized Gamma prior probability $P(C^w) = c(C^w, \emptyset)$ assigned to a constituent
 $C^w$ of width $w$ (eq. (16)). -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentGammaPrior (α : ℝ) (K w : ℕ) : ℝ :=
   constituentGammaWeight α K w / constituentGammaPriorDenom α K
 
 /-- Definitional expansion of `constituentGammaPrior`. -/
 theorem constituentGammaPrior_def (α : ℝ) (K w : ℕ) :
     constituentGammaPrior α K w =
-      constituentGammaWeight α K w / constituentGammaPriorDenom α K :=
+      constituentGammaWeight α K w / constituentGammaPriorDenom α K := by
   rfl
 
 /-- At width $w = 0$, the Gamma prior weight vanishes in Lean because $\Gamma(0) = 0$. -/
@@ -182,6 +195,47 @@ theorem constituentGammaWeight_one_alpha {K w : ℕ} (hK : 1 ≤ K) (hw : 1 ≤ 
     constituentGammaWeight 1 K w = (w : ℝ) / (K : ℝ) := by
   simpa using constituentGammaWeight_natCast_eq_prod 1 hK hw
 
+/-- For any real $\alpha \in \{0\} \cup [1, \infty)$, $K \ge 1$, and $c \ge 1$, the Gamma prior
+weight ratio between widths $c + i$ and $c$ is bounded above by
+$\left(\frac{c}{c + i}\right)^{-\alpha}$. -/
+theorem constituentGammaWeight_ratio_le_pow_real {α : ℝ} (hα : α = 0 ∨ 1 ≤ α)
+    {K c : ℕ} (i : ℕ) (hK : 1 ≤ K) (hc : 1 ≤ c) :
+    constituentGammaWeight α K (c + i) / constituentGammaWeight α K c ≤
+      ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ (-α) := by
+  rcases hα with rfl | hα1
+  · rw [constituentGammaWeight_zero_alpha hK (Nat.le_add_right_of_le hc),
+      constituentGammaWeight_zero_alpha hK hc]
+    simp
+  · have hK_pos : (0 : ℝ) < (K : ℝ) := by positivity
+    have hc_pos : (0 : ℝ) < (c : ℝ) := by positivity
+    have hci_pos : (0 : ℝ) < (c : ℝ) + (i : ℝ) := by positivity
+    have hratio_pos : 0 < (c : ℝ) / ((c : ℝ) + (i : ℝ)) := div_pos hc_pos hci_pos
+    let x : ℝ := (c : ℝ) / (K : ℝ)
+    let y : ℝ := ((c + i : ℕ) : ℝ) / (K : ℝ)
+    have hx_pos : 0 < x := div_pos hc_pos hK_pos
+    have hy_pos : 0 < y := div_pos (by positivity) hK_pos
+    have hanti := antitoneOn_gamma_add_div_rpow_mul_gamma hα1 hx_pos hy_pos
+      (div_le_div_of_nonneg_right (by push_cast; linarith) hK_pos.le)
+    have hGx : 0 < Real.Gamma (α + x) / Real.Gamma x :=
+      div_pos (Real.Gamma_pos_of_pos (by linarith)) (Real.Gamma_pos_of_pos hx_pos)
+    have hxp : 0 < x ^ α := Real.rpow_pos_of_pos hx_pos α
+    have hyp : 0 < y ^ α := Real.rpow_pos_of_pos hy_pos α
+    have hle : (Real.Gamma (α + y) / Real.Gamma y) / (Real.Gamma (α + x) / Real.Gamma x) ≤
+        y ^ α / x ^ α := by
+      rw [div_le_div_iff₀ hGx hxp]
+      have h1 := mul_le_mul_of_nonneg_right hanti (mul_pos hyp hxp).le
+      have h2 : Real.Gamma (α + y) / (y ^ α * Real.Gamma y) * (y ^ α * x ^ α) =
+          (Real.Gamma (α + y) / Real.Gamma y) * x ^ α := by field_simp
+      have h3 : Real.Gamma (α + x) / (x ^ α * Real.Gamma x) * (y ^ α * x ^ α) =
+          y ^ α * (Real.Gamma (α + x) / Real.Gamma x) := by field_simp
+      linarith
+    have hyx : y ^ α / x ^ α = ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ (-α) := by
+      rw [← Real.div_rpow hy_pos.le hx_pos.le, Real.rpow_neg hratio_pos.le,
+        ← Real.inv_rpow hratio_pos.le, inv_div]
+      congr 1; simp only [x, y, show ((c + i : ℕ) : ℝ) = (c : ℝ) + (i : ℝ) by push_cast; rfl]
+      field_simp
+    simpa only [constituentGammaWeight, x, y] using hle.trans_eq hyx
+
 /-- For every natural-number prior parameter $\alpha \in \mathbb{N}$, $K \ge 1$, and $c \ge 1$, the
 Gamma prior weight ratio between widths $c + i$ and $c$ is bounded above by
 $\left(\frac{c}{c + i}\right)^{-\alpha}$. -/
@@ -189,29 +243,10 @@ theorem constituentGammaWeight_ratio_le_pow (α : ℕ) {K c : ℕ} (i : ℕ)
     (hK : 1 ≤ K) (hc : 1 ≤ c) :
     constituentGammaWeight (α : ℝ) K (c + i) / constituentGammaWeight (α : ℝ) K c ≤
       ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ (-(α : ℝ)) := by
-  have hK_pos : (0 : ℝ) < (K : ℝ) := by positivity
-  have hc_pos : (0 : ℝ) < (c : ℝ) := by positivity
-  have hci_pos : (0 : ℝ) < (c : ℝ) + (i : ℝ) := by positivity
-  have hci_ge : 1 ≤ c + i := Nat.le_add_right_of_le hc
-  rw [constituentGammaWeight_natCast_eq_prod α hK hci_ge,
-    constituentGammaWeight_natCast_eq_prod α hK hc, ← Finset.prod_div_distrib]
-  have hpow :
-      ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ (-(α : ℝ)) =
-        ∏ _k ∈ Finset.range α, (((c : ℝ) + (i : ℝ)) / (c : ℝ)) := by
-    rw [Finset.prod_const, Finset.card_range, Real.rpow_neg (le_of_lt (div_pos hc_pos hci_pos)),
-      Real.rpow_natCast, ← inv_pow, inv_div]
-  rw [hpow]
-  refine prod_range_le_prod_range α (fun k _ ↦ by positivity) (fun k _ ↦ ?_)
-  have hcast : ((c + i : ℕ) : ℝ) = (c : ℝ) + (i : ℝ) := by push_cast; rfl
-  rw [hcast]
-  have hden_pos : 0 < (k : ℝ) + (c : ℝ) / (K : ℝ) := by positivity
-  rw [div_le_div_iff₀ hden_pos hc_pos]
-  have hk_nonneg : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-  have hi_nonneg : (0 : ℝ) ≤ (i : ℝ) := Nat.cast_nonneg i
-  have hdiff :
-      ((c : ℝ) + (i : ℝ)) * ((k : ℝ) + (c : ℝ) / (K : ℝ)) -
-        ((k : ℝ) + ((c : ℝ) + (i : ℝ)) / (K : ℝ)) * (c : ℝ) = (i : ℝ) * (k : ℝ) := by ring
-  linarith [mul_nonneg hi_nonneg hk_nonneg]
+  refine constituentGammaWeight_ratio_le_pow_real ?_ i hK hc
+  rcases α with _ | α
+  · left; simp
+  · right; exact_mod_cast Nat.succ_pos α
 
 /-- For $\alpha \ge 0$ and $K \ge 1$, the normalizing denominator of the Gamma prior is strictly
 positive. -/
@@ -260,29 +295,43 @@ theorem sum_choose_mul_constituentGammaPrior_eq_one {α : ℝ} {K : ℕ} (hα : 
   rw [hsum]
   exact div_self hden
 
+/-- For any real $\alpha \in \{0\} \cup [1, \infty)$, the normalized eq. (16) Gamma prior satisfies
+the exact width-ratio bound $\frac{P(C^{c+i})}{P(C^c)} \le \left(\frac{c}{c+i}\right)^{-\alpha}$.
+-/
+theorem constituentGammaPrior_ratio_le_pow_real {α : ℝ} (hα : α = 0 ∨ 1 ≤ α)
+    {K c : ℕ} (i : ℕ) (hK : 1 ≤ K) (hc : 1 ≤ c) :
+    constituentGammaPrior α K (c + i) / constituentGammaPrior α K c ≤
+      ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ (-α) := by
+  have hα_nonneg : 0 ≤ α := by rcases hα with rfl | h <;> linarith
+  unfold constituentGammaPrior
+  have hden : constituentGammaPriorDenom α K ≠ 0 :=
+    ne_of_gt (constituentGammaPriorDenom_pos hα_nonneg hK)
+  rw [div_div_div_cancel_right₀ hden]
+  exact constituentGammaWeight_ratio_le_pow_real hα i hK hc
+
 /-- For natural-number $\alpha \in \mathbb{N}$, the normalized eq. (16) Gamma prior satisfies the
 exact width-ratio bound $\frac{P(C^{c+i})}{P(C^c)} \le \left(\frac{c}{c+i}\right)^{-\alpha}$. -/
 theorem constituentGammaPrior_ratio_le_pow (α : ℕ) {K c : ℕ} (i : ℕ)
     (hK : 1 ≤ K) (hc : 1 ≤ c) :
     constituentGammaPrior (α : ℝ) K (c + i) / constituentGammaPrior (α : ℝ) K c ≤
-      ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ (-(α : ℝ)) := by
-  unfold constituentGammaPrior
-  have hden : constituentGammaPriorDenom (α : ℝ) K ≠ 0 :=
-    ne_of_gt (constituentGammaPriorDenom_pos (Nat.cast_nonneg α) hK)
-  rw [div_div_div_cancel_right₀ hden]
-  exact constituentGammaWeight_ratio_le_pow α i hK hc
+      ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ (-(α : ℝ)) :=
+  constituentGammaPrior_ratio_le_pow_real
+    (by cases α with | zero => left; simp | succ n => right; exact_mod_cast Nat.succ_pos n) i hK hc
 
 /-- The power prior weight $(w / K)^\alpha$ reflecting the prior assumption that $\alpha$
 individuals are compatible with a constituent of width $w$. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentPowerWeight (α : ℝ) (K w : ℕ) : ℝ :=
   ((w : ℝ) / (K : ℝ)) ^ α
 
 /-- The normalizing denominator $\sum_{i=1}^K \binom{K}{i} (i / K)^\alpha$ for the power prior over
 positive-width constituents $1 \le i \le K$. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentPowerPriorDenom (α : ℝ) (K : ℕ) : ℝ :=
   ∑ i ∈ Finset.Icc 1 K, (Nat.choose K i : ℝ) * constituentPowerWeight α K i
 
 /-- The normalized power prior probability on constituents of width $1 \le w \le K$. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentPowerPrior (α : ℝ) (K w : ℕ) : ℝ :=
   if 1 ≤ w ∧ w ≤ K then constituentPowerWeight α K w / constituentPowerPriorDenom α K else 0
 
@@ -366,6 +415,7 @@ theorem constituentPowerWeight_ratio (α : ℝ) {K c : ℕ} (i : ℕ) (hK : 1 �
 $\frac{\Gamma(\lambda(w))}{\Gamma(l + \lambda(w))}
 \prod_{z=1}^c \frac{\Gamma(l_z + \lambda(w)/w)}{\Gamma(\lambda(w)/w)}$
 of observing sample counts $(l_z)_{z=1}^c$ given a constituent $C^w$ of width $w$. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentGammaLikelihood (lam : ℕ → ℝ) (c : ℕ) (lCounts : Fin c → ℕ)
     (w : ℕ) : ℝ :=
   (Real.Gamma (lam w) / Real.Gamma ((∑ z : Fin c, (lCounts z : ℝ)) + lam w)) *
@@ -377,13 +427,19 @@ theorem constituentGammaLikelihood_def (lam : ℕ → ℝ) (c : ℕ) (lCounts : 
     constituentGammaLikelihood lam c lCounts w =
       (Real.Gamma (lam w) / Real.Gamma ((∑ z : Fin c, (lCounts z : ℝ)) + lam w)) *
         ∏ z : Fin c,
-          (Real.Gamma ((lCounts z : ℝ) + lam w / (w : ℝ)) / Real.Gamma (lam w / (w : ℝ))) :=
+          (Real.Gamma ((lCounts z : ℝ) + lam w / (w : ℝ)) / Real.Gamma (lam w / (w : ℝ))) := by
   rfl
 
 /-- Uniform constituent sampling likelihood $(1 / w)^l$ for a sample of size $l$ drawn from a
 constituent $C^w$ of width $w$ (the asymptotic regime $\lambda(w) \to +\infty$ of eq. (17)). -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformSamplingLikelihood (l : ℝ) (w : ℕ) : ℝ :=
   ((w : ℝ)⁻¹) ^ l
+
+/-- Definitional expansion of `uniformSamplingLikelihood`. -/
+theorem uniformSamplingLikelihood_def (l : ℝ) (w : ℕ) :
+    uniformSamplingLikelihood l w = ((w : ℝ)⁻¹) ^ l := by
+  rfl
 
 /-- For $w \ge 1$ and $\lambda(w) > 0$, the Gamma likelihood of any finite observation count vector
 is strictly positive. -/
@@ -665,6 +721,7 @@ theorem constituentGammaLikelihood_ratio_linear_eq {c : ℕ} (lCounts : Fin c �
 /-- The normalizing denominator
 $\sum_{i=0}^{K-c} \binom{K-c}{i} P(C^{c+i}) P(e_{j, l}^c \mid C^{c+i})$
 for the posterior distribution over compatible constituents of widths $c \le w \le K$. -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentPosteriorDenom (prior likelihood : ℕ → ℝ) (K c : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (K - c + 1),
     (Nat.choose (K - c) i : ℝ) * (prior (c + i) * likelihood (c + i))
@@ -673,10 +730,11 @@ noncomputable def constituentPosteriorDenom (prior likelihood : ℕ → ℝ) (K 
 theorem constituentPosteriorDenom_def (prior likelihood : ℕ → ℝ) (K c : ℕ) :
     constituentPosteriorDenom prior likelihood K c =
       ∑ i ∈ Finset.range (K - c + 1),
-        (Nat.choose (K - c) i : ℝ) * (prior (c + i) * likelihood (c + i)) :=
+        (Nat.choose (K - c) i : ℝ) * (prior (c + i) * likelihood (c + i)) := by
   rfl
 
 /-- The posterior probability $c(C^w, e_{j, l}^c) = P(C^w \mid e_{j, l}^c)$ (eq. (18)). -/
+@[nolint defsWithUnderscore]
 noncomputable def constituentPosterior (prior likelihood : ℕ → ℝ) (K c w : ℕ) : ℝ :=
   if c ≤ w ∧ w ≤ K then
     (prior w * likelihood w) / constituentPosteriorDenom prior likelihood K c
@@ -687,18 +745,19 @@ theorem constituentPosterior_def (prior likelihood : ℕ → ℝ) (K c w : ℕ) 
     constituentPosterior prior likelihood K c w =
       if c ≤ w ∧ w ≤ K then
         (prior w * likelihood w) / constituentPosteriorDenom prior likelihood K c
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- The posterior probability $c(C^c, e_{j, l}^c) = P(C^c \mid e_{j, l}^c)$ of the minimal
 constituent $C^c$ of width $c$. -/
+@[nolint defsWithUnderscore]
 noncomputable def minimalConstituentPosterior (prior likelihood : ℕ → ℝ) (K c : ℕ) : ℝ :=
   constituentPosterior prior likelihood K c c
 
 /-- Definitional expansion of `minimalConstituentPosterior`. -/
 theorem minimalConstituentPosterior_def (prior likelihood : ℕ → ℝ) (K c : ℕ) :
     minimalConstituentPosterior prior likelihood K c =
-      constituentPosterior prior likelihood K c c :=
+      constituentPosterior prior likelihood K c c := by
   rfl
 
 /-- For $c \le K$, the minimal constituent posterior equals
@@ -785,14 +844,16 @@ theorem sum_choose_mul_constituentPosterior_eq_one {prior likelihood : ℕ → �
   exact div_self hden
 
 /-- The error-to-odds transformation $\epsilon' = \frac{\epsilon}{1 - \epsilon}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def errorOddsTransform (ε : ℝ) : ℝ :=
   ε / (1 - ε)
 
 /-- Definitional expansion of `errorOddsTransform`. -/
-theorem errorOddsTransform_def (ε : ℝ) : errorOddsTransform ε = ε / (1 - ε) := rfl
+theorem errorOddsTransform_def (ε : ℝ) : errorOddsTransform ε = ε / (1 - ε) := by rfl
 
 /-- The posterior error odds
 $\sum_{i=1}^{K-c} \binom{K-c}{i} \frac{P(C^{c+i}) P(e \mid C^{c+i})}{P(C^c) P(e \mid C^c)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def posteriorErrorOdds (prior likelihood : ℕ → ℝ) (K c : ℕ) : ℝ :=
   ∑ i ∈ Finset.Icc 1 (K - c),
     (Nat.choose (K - c) i : ℝ) *
@@ -803,7 +864,7 @@ theorem posteriorErrorOdds_def (prior likelihood : ℕ → ℝ) (K c : ℕ) :
     posteriorErrorOdds prior likelihood K c =
       ∑ i ∈ Finset.Icc 1 (K - c),
         (Nat.choose (K - c) i : ℝ) *
-          ((prior (c + i) * likelihood (c + i)) / (prior c * likelihood c)) :=
+          ((prior (c + i) * likelihood (c + i)) / (prior c * likelihood c)) := by
   rfl
 
 /-- Under non-negative prior and likelihood, the posterior error odds are non-negative. -/
@@ -880,6 +941,7 @@ theorem errorOddsTransform_one_sub_minimalConstituentPosterior
 
 /-- Hintikka's PAC bound sum
 $\sum_{i=1}^{K-c} \binom{K-c}{i} \left(\frac{c}{c + i}\right)^{l - \alpha}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pacBoundSum (K c : ℕ) (l α : ℝ) : ℝ :=
   ∑ i ∈ Finset.Icc 1 (K - c),
     (Nat.choose (K - c) i : ℝ) * ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ (l - α)
@@ -888,16 +950,26 @@ noncomputable def pacBoundSum (K c : ℕ) (l α : ℝ) : ℝ :=
 theorem pacBoundSum_def (K c : ℕ) (l α : ℝ) :
     pacBoundSum K c l α =
       ∑ i ∈ Finset.Icc 1 (K - c),
-        (Nat.choose (K - c) i : ℝ) * ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ (l - α) :=
+        (Nat.choose (K - c) i : ℝ) * ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ (l - α) := by
   rfl
 
 /-- The worst-case Hintikka PAC bound $\max_{0 \le c \le K - 1} \text{pacBoundSum}(K, c, l, \alpha)$
 appearing on the RHS of Theorem 3 (eq. (19)) for $K \ge 1$ (and $0$ when $K = 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def pacBoundMax (K : ℕ) (l α : ℝ) : ℝ :=
   if hK : 0 < K then
     (Finset.range K).sup' (Finset.nonempty_range_iff.mpr (Nat.ne_of_gt hK))
       (fun c ↦ pacBoundSum K c l α)
   else 0
+
+/-- Definitional expansion of `pacBoundMax`. -/
+theorem pacBoundMax_def (K : ℕ) (l α : ℝ) :
+    pacBoundMax K l α =
+      if hK : 0 < K then
+        (Finset.range K).sup' (Finset.nonempty_range_iff.mpr (Nat.ne_of_gt hK))
+          (fun c ↦ pacBoundSum K c l α)
+      else 0 := by
+  rfl
 
 /-- For every $c < K$, `pacBoundSum K c l α ≤ pacBoundMax K l α`. -/
 theorem pacBoundSum_le_pacBoundMax {K c : ℕ} (hc : c < K) (l α : ℝ) :
@@ -943,21 +1015,22 @@ theorem posteriorErrorOdds_le_pacBoundSum {prior likelihood : ℕ → ℝ} {K c 
   exact Finset.sum_le_sum fun i hi ↦ mul_le_mul_of_nonneg_left (hratio i hi) (Nat.cast_nonneg _)
 
 /-- **Theorem 3 (Exact Posterior Error Odds Bound, eq. (19))** under the paper's actual eq. (16)
-Gamma prior (`constituentGammaPrior α K`, for any $\alpha \in \mathbb{N}$) and uniform sampling
-likelihood ($\lambda \to \infty$ limit of eq. (17)): for $1 \le c < K$, the exact posterior error
-odds satisfy
+Gamma prior (`constituentGammaPrior α K`, for any real $\alpha \in \{0\} \cup [1, \infty)$) and
+uniform sampling likelihood ($\lambda \to \infty$ limit of eq. (17)): for $1 \le c < K$, the exact
+posterior error odds satisfy
 $\epsilon' \le \mathrm{pacBoundSum}(K, c, l, \alpha) \le \mathrm{pacBoundMax}(K, l, \alpha)$. -/
-theorem exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax (α : ℕ) {K c : ℕ} (l : ℝ)
-    (hc : 1 ≤ c) (hcK : c < K) :
+theorem exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax_real {α : ℝ} (hα : α = 0 ∨ 1 ≤ α)
+    {K c : ℕ} (l : ℝ) (hc : 1 ≤ c) (hcK : c < K) :
     errorOddsTransform
         (1 - minimalConstituentPosterior
-          (constituentGammaPrior (α : ℝ) K) (uniformSamplingLikelihood l) K c) ≤
-      pacBoundMax K l (α : ℝ) := by
+          (constituentGammaPrior α K) (uniformSamplingLikelihood l) K c) ≤
+      pacBoundMax K l α := by
+  have hα_nonneg : 0 ≤ α := by rcases hα with rfl | h <;> linarith
   have hK : 1 ≤ K := Nat.le_of_lt (Nat.lt_of_le_of_lt hc hcK)
-  have hprior_nonneg := constituentGammaPrior_nonneg (Nat.cast_nonneg α) hK
+  have hprior_nonneg := constituentGammaPrior_nonneg hα_nonneg hK
   have hlik_nonneg : ∀ w, 0 ≤ uniformSamplingLikelihood l w :=
     fun w ↦ Real.rpow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg w)) l
-  have hprior_c := constituentGammaPrior_pos (Nat.cast_nonneg α) hK hc
+  have hprior_c := constituentGammaPrior_pos hα_nonneg hK hc
   have hc_pos : (0 : ℝ) < (c : ℝ) := by positivity
   have hlik_c : 0 < uniformSamplingLikelihood l c :=
     Real.rpow_pos_of_pos (inv_pos.mpr hc_pos) l
@@ -971,18 +1044,29 @@ theorem exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax (α : ℕ) {K c : ℕ}
       uniformSamplingLikelihood l (c + i) / uniformSamplingLikelihood l c =
         ((c : ℝ) / ((c : ℝ) + (i : ℝ))) ^ l := by
     unfold uniformSamplingLikelihood
-    have hci_cast : ((c + i : ℕ) : ℝ) = (c : ℝ) + (i : ℝ) := by push_cast; rfl
-    rw [hci_cast, ← Real.div_rpow (inv_nonneg.mpr (le_of_lt hci_pos))
-      (inv_nonneg.mpr (le_of_lt hc_pos))]
-    have hinv : ((c : ℝ) + (i : ℝ))⁻¹ / (c : ℝ)⁻¹ = (c : ℝ) / ((c : ℝ) + (i : ℝ)) := by
-      field_simp
-    rw [hinv]
+    rw [show ((c + i : ℕ) : ℝ) = (c : ℝ) + (i : ℝ) by push_cast; rfl,
+      ← Real.div_rpow (inv_nonneg.mpr hci_pos.le) (inv_nonneg.mpr hc_pos.le)]
+    congr 1; field_simp
   rw [mul_div_mul_comm, hlik_ratio]
-  have hpr := constituentGammaPrior_ratio_le_pow α i hK hc
-  have hmul := mul_le_mul_of_nonneg_right hpr (le_of_lt (Real.rpow_pos_of_pos hratio_pos l))
+  have hmul := mul_le_mul_of_nonneg_right (constituentGammaPrior_ratio_le_pow_real hα i hK hc)
+    (Real.rpow_pos_of_pos hratio_pos l).le
   refine le_trans hmul ?_
   rw [← Real.rpow_add hratio_pos]
   exact le_of_eq (congrArg _ (by ring))
+
+/-- **Theorem 3 (Exact Posterior Error Odds Bound, eq. (19))** under the paper's actual eq. (16)
+Gamma prior (`constituentGammaPrior α K`, for any $\alpha \in \mathbb{N}$) and uniform sampling
+likelihood ($\lambda \to \infty$ limit of eq. (17)): for $1 \le c < K$, the exact posterior error
+odds satisfy
+$\epsilon' \le \mathrm{pacBoundSum}(K, c, l, \alpha) \le \mathrm{pacBoundMax}(K, l, \alpha)$. -/
+theorem exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax (α : ℕ) {K c : ℕ} (l : ℝ)
+    (hc : 1 ≤ c) (hcK : c < K) :
+    errorOddsTransform
+        (1 - minimalConstituentPosterior
+          (constituentGammaPrior (α : ℝ) K) (uniformSamplingLikelihood l) K c) ≤
+      pacBoundMax K l (α : ℝ) :=
+  exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax_real
+    (by cases α with | zero => left; simp | succ n => right; exact_mod_cast Nat.succ_pos n) l hc hcK
 
 /-- Equivalence between $P(C^c \mid e_l^c) \ge 1 - \epsilon$ and
 `posteriorErrorOdds ≤ errorOddsTransform ε` for any target tolerance $\epsilon < 1$. -/
@@ -1382,44 +1466,32 @@ theorem errata_thm3_slack_epsilon_counterexample :
     norm_num
   refine ⟨by norm_num, by norm_num, ?_, hpac0, hpac1, ?_⟩
   · intro l hl
-    have hprior_nonneg :=
-      constituentGammaPrior_nonneg (by norm_num : (0 : ℝ) ≤ 1) (by decide : 1 ≤ 2)
-    have hlik_nonneg : ∀ w, 0 ≤ uniformSamplingLikelihood l w :=
+    have hprior_nn := constituentGammaPrior_nonneg (by norm_num : (0 : ℝ) ≤ 1) (by decide : 1 ≤ 2)
+    have hlik_nn : ∀ w, 0 ≤ uniformSamplingLikelihood l w :=
       fun w ↦ Real.rpow_nonneg (inv_nonneg.mpr (Nat.cast_nonneg w)) l
-    have hprior_c :=
-      constituentGammaPrior_pos (by norm_num : (0 : ℝ) ≤ 1) (by decide : 1 ≤ 2) (by decide : 1 ≤ 1)
+    have hprior_c : 0 < constituentGammaPrior 1 2 1 :=
+      constituentGammaPrior_pos (by norm_num) (by decide) (by decide)
     have hlik_c : 0 < uniformSamplingLikelihood l 1 := by
       unfold uniformSamplingLikelihood; norm_num
     rw [minimalConstituentPosterior_ge_one_sub_of_posteriorErrorOdds_le (by decide)
-      hprior_nonneg hlik_nonneg hprior_c hlik_c (by norm_num)]
-    have hle_sum :
-        posteriorErrorOdds (constituentGammaPrior 1 2) (uniformSamplingLikelihood l) 2 1 ≤
-          pacBoundSum 2 1 l 1 := by
-      refine posteriorErrorOdds_le_pacBoundSum fun i hi ↦ ?_
-      have hi1 : i = 1 := by
-        have := Finset.mem_Icc.mp hi; omega
-      subst hi1
-      have hpr := constituentGammaPrior_ratio_le_pow 1 (K := 2) (c := 1) 1 (by decide) (by decide)
-      simp only [Nat.cast_one] at hpr
-      have hlik_r :
-          uniformSamplingLikelihood l (1 + 1) / uniformSamplingLikelihood l 1 =
-            ((1 : ℝ) / ((1 : ℝ) + (1 : ℝ))) ^ l := by
-        unfold uniformSamplingLikelihood
-        have hcast : ((1 + 1 : ℕ) : ℝ) = (1 : ℝ) + (1 : ℝ) := by norm_num
-        rw [hcast]
-        norm_num [one_div]
-      rw [mul_div_mul_comm, hlik_r]
-      have hpos : (0 : ℝ) < (1 : ℝ) / ((1 : ℝ) + (1 : ℝ)) := by norm_num
-      have hmul := mul_le_mul_of_nonneg_right hpr (le_of_lt (Real.rpow_pos_of_pos hpos l))
-      refine le_trans hmul ?_
-      rw [← Real.rpow_add hpos]
-      simp only [Nat.cast_one]
-      exact le_of_eq (congrArg _ (by ring))
-    have hanti := pacBoundSum_anti_l (K := 2) (c := 1) (α := 1) (by decide) hl
+      hprior_nn hlik_nn hprior_c hlik_c (by norm_num),
+      ← errorOddsTransform_one_sub_minimalConstituentPosterior (by decide)
+        hprior_nn hlik_nn hprior_c hlik_c]
+    have hle := exactPosteriorErrorOdds_gammaPrior_le_pacBoundMax 1 (K := 2) (c := 1) l
+      (by decide) (by decide)
+    have hpac0_l : pacBoundSum 2 0 l 1 = 0 := by
+      unfold pacBoundSum
+      rw [show Finset.Icc 1 (2 - 0) = ({1, 2} : Finset ℕ) by decide]
+      simp [Real.zero_rpow (show l - 1 ≠ 0 by linarith)]
+    have hmax_l : pacBoundMax 2 l 1 ≤ 1 / 2 := by
+      unfold pacBoundMax
+      simp only [Nat.zero_lt_two, ↓reduceDIte, show Finset.range 2 = ({0, 1} : Finset ℕ) by decide]
+      rw [Finset.sup'_insert (H := Finset.singleton_nonempty 1), Finset.sup'_singleton, hpac0_l]
+      have h1 := pacBoundSum_anti_l (K := 2) (c := 1) (α := 1) (by decide) hl
+      exact max_le (by norm_num) (by linarith)
     have herr : errorOddsTransform (3 / 4 : ℝ) = 3 := by unfold errorOddsTransform; norm_num
+    simp only [Nat.cast_one] at hle
     linarith
-  · rw [hmax]
-    unfold errorOddsTransform
-    norm_num
+  · rw [hmax]; unfold errorOddsTransform; norm_num
 
 end Papers.arxiv_2502_05744

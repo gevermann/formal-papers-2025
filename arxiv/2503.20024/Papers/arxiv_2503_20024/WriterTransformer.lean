@@ -78,7 +78,7 @@ All references point to `calc-mts-with-cat-th.tex`
   `rightWriterMonad_μ_apply`.
 - Section 4, Diagrammatic action axioms (L361–389): `IsRightActionDiagram`,
   `rightActionEquivDiagram`.
-- Section 4, Lifting `T` to `M-Set` (L352–530), Equation `\label{eq-induced-action}` (L357–360),
+- Section 4, Lifting `T` to `M-Set` (L352–530), Eq. (4.1) (L357–360),
   identity diagram (L391–409), associativity diagram (L416–445), functoriality diagram (L454–491),
   and `T.μ` equivariance diagram (L502–529): `liftedActionMor`,
   `liftedAction_dia_id_topSq`, `liftedAction_dia_id_botSq`, `liftedAction_dia_id_leftTri`,
@@ -87,23 +87,28 @@ All references point to `calc-mts-with-cat-th.tex`
 - Section 4, Translated monad & Haskell `WriterT` calculation (L531–600): `writerTMonad`,
   `writerTMonad_η_apply`, `writerTMonad_μ_apply`, `writerTMonad_μ_step_eta_id`,
   `writerTMonad_μ_step_strength_action`, `writerTMonad_μ_bind_calc`, `writerTMonadOpIso`,
-  `writerTMonadIso`, `writerT_freeMonoid_bool_ne_left`.
-- Section 4, Remark 4.1 (L602–619): `monoidalRightWriterMonad`,
+  `writerTMonadIso`, `writerT_freeMonoid_bool_ne_left`, `writerT_freeMonoid_bool_μ_ne_writerT`.
+- Section 4, Remark 1 (L602–619): `monoidalRightWriterMonad`,
   `monoidalRightWriterMonadTypeIso`.
-- Section 4, Remark 4.2 (L621–627): `rightMSetEquivAlgebra`,
+- Section 4, Remark 2 (L621–627): `rightMSetEquivAlgebra`,
   `rightMSetEquivAlgebra_functor_forget`, `rightMSetFreeForgetIsoAdj`.
-- Section 4, Remark 4.3 (L629–642): `rightWriterMonoidalMonad`, `writerDistributiveLaw`,
-  `writerDistributiveLaw_strictLifting`, `writerDistributiveLaw_liftedMonad_comp`.
+- Section 4, Remark 3 (L629–642): `rightWriterMonoidalMonad`, `writerDistributiveLaw`,
+  `writerDistributiveLawStrictLifting`, `writerDistributiveLaw_liftedMonad_comp`.
 
 ## Formalization Notes
 
+- Section 4, Action codomain typo (L363): the prose prints `a : X × M → M` instead of
+  `a : X × M → X` (`IsRightActionDiagram` and `rightActionMap` use codomain `X`).
+- Section 4, Strength subscript typo (L542): the formula omits the second subscript `, M` in
+  `t_{X × M}` (`liftedActionMor` evaluates `τ.app (X × M) M`).
 - Section 4, Haskell `WriterT` identification (L588–600): In Haskell's `mtl` `WriterT w m` (and
   Mathlib's `WriterT.monad 1 (· * ·)`), `(cmd >>= f).run` computes `(w₁ * w₂)` with outer tag
   `w₁` on the left and inner tag `w₂` on the right (`w₁ <> w₂`), matching a *left* `M`-set action
   or right action by `Mᵐᵒᵖ` (`writerTMonadOpIso`), whereas the right `M`-set action
   `((x, n), m) ↦ (x, n * m)` in L588 gives `n * m` (inner tag on the left, outer tag on the
-  right; witnessed for `FreeMonoid Bool` by `writerT_freeMonoid_bool_ne_left`), agreeing with
-  `WriterT M m` directly when `M` is commutative (`writerTMonadIso`) and in general with `Mᵐᵒᵖ`.
+  right; witnessed for `FreeMonoid Bool` by `writerT_freeMonoid_bool_ne_left` and
+  `writerT_freeMonoid_bool_μ_ne_writerT`), agreeing with `WriterT M m` directly when `M` is
+  commutative (`writerTMonadIso`) and in general with `Mᵐᵒᵖ`.
 -/
 
 public section
@@ -385,7 +390,7 @@ section LiftStrongMonad
 variable {M : Type u} [Monoid M] {T : Monad (Type u)} (τ : T.RightStrength)
 
 /-- Induced right `M`-action morphism `b = t_{X, M} ≫ T(a) : T X × M ⟶ T X` for a strong monad
-`(T, τ)` and `A : Action (Type u) Mᵐᵒᵖ` (Equation `\label{eq-induced-action}`). -/
+`(T, τ)` and `A : Action (Type u) Mᵐᵒᵖ` (Eq. (4.1)). -/
 @[expose] def liftedActionMor (A : Action (Type u) Mᵐᵒᵖ) :
     T.obj A.V ⊗ M ⟶ T.obj A.V :=
   τ.app A.V M ≫ T.map (rightActionMap A)
@@ -918,6 +923,47 @@ theorem writerT_freeMonoid_bool_ne_left :
   have hne : ([true, false] : List Bool) = [false, true] := hlist
   cases hne
 
+/-- Direct disproof of the Section 4 identification (`L599–600`) with `WriterT w m` for
+noncommutative monoids: on `FreeMonoid Bool`, wrapping `(writerTMonad (FreeMonoid Bool)
+(ofTypeMonad Id)).μ.app ℕ z` in `WriterT.mk` differs from `(ofTypeMonad (WriterT (FreeMonoid Bool)
+Id)).μ.app ℕ z'` (whose log component is `FreeMonoid.of false * FreeMonoid.of true`). -/
+theorem writerT_freeMonoid_bool_μ_ne_writerT :
+    let z : Id (Id (ℕ × FreeMonoid Bool) × FreeMonoid Bool) :=
+      ((7, FreeMonoid.of true), FreeMonoid.of false)
+    let z' : WriterT (FreeMonoid Bool) Id (WriterT (FreeMonoid Bool) Id ℕ) :=
+      WriterT.mk (WriterT.mk z.1, z.2)
+    WriterT.mk (show Id (ℕ × FreeMonoid Bool) from
+          (writerTMonad (FreeMonoid Bool) (ofTypeMonad Id)).μ.app ℕ z) ≠
+        (show WriterT (FreeMonoid Bool) Id ℕ from
+          (ofTypeMonad (WriterT (FreeMonoid Bool) Id)).μ.app ℕ z') ∧
+      (show WriterT (FreeMonoid Bool) Id ℕ from
+          (ofTypeMonad (WriterT (FreeMonoid Bool) Id)).μ.app ℕ z').run.2 =
+        FreeMonoid.of false * FreeMonoid.of true := by
+  let z0 : Id (Id (ℕ × FreeMonoid Bool) × FreeMonoid Bool) :=
+    ((7, FreeMonoid.of true), FreeMonoid.of false)
+  let z0' : WriterT (FreeMonoid Bool) Id (WriterT (FreeMonoid Bool) Id ℕ) :=
+    WriterT.mk (WriterT.mk z0.1, z0.2)
+  have hlhs :
+      (WriterT.mk (show Id (ℕ × FreeMonoid Bool) from
+          (writerTMonad (FreeMonoid Bool) (ofTypeMonad Id)).μ.app ℕ z0)).run.2 =
+        FreeMonoid.of true * FreeMonoid.of false := by
+    have hz := writerTMonad_μ_bind_calc (FreeMonoid Bool) (ofTypeMonad Id) ℕ z0
+    change ((writerTMonad (FreeMonoid Bool) (ofTypeMonad Id)).μ.app ℕ z0).2 = _
+    rw [hz]
+    rfl
+  have hrhs :
+      (show WriterT (FreeMonoid Bool) Id ℕ from
+          (ofTypeMonad (WriterT (FreeMonoid Bool) Id)).μ.app ℕ z0').run.2 =
+        FreeMonoid.of false * FreeMonoid.of true :=
+    rfl
+  refine ⟨?_, hrhs⟩
+  intro h
+  have h2 := congrArg (fun c : WriterT (FreeMonoid Bool) Id ℕ ↦ c.run.2) h
+  rw [hlhs, hrhs] at h2
+  have hlist := congrArg FreeMonoid.toList h2
+  have hne : ([true, false] : List Bool) = [false, true] := hlist
+  cases hne
+
 end WriterMonadTransformer
 
 section Remarks
@@ -1173,7 +1219,7 @@ lemma writerDistributiveLaw_app (M : C) [MonObj M] {T : Monad C} (τ : T.RightSt
 `writerDistributiveLaw M τ` via Beck's equivalence `DistributiveLaw.equivStrictLifting`
 (`PaperLib.CategoryTheory.Monad.DistributiveLaw`), corresponding to Manzyuk's Remark 4.3
 (`L638–642`). -/
-@[expose] def writerDistributiveLaw_strictLifting (M : C) [MonObj M]
+@[expose] def writerDistributiveLawStrictLifting (M : C) [MonObj M]
     {T : Monad C} (τ : T.RightStrength) :
     Monad.StrictLifting (rightWriterMonoidalMonad C M) T :=
   Monad.DistributiveLaw.equivStrictLifting (writerDistributiveLaw M τ)

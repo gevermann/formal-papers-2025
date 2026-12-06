@@ -19,8 +19,8 @@ import Mathlib.MeasureTheory.Measure.Count
 /-!
 # Intervals of Measures, Equivalence with FGCSs, and Interval Deep Evidential Classification
 
-This module formalizes Sections 5.1 and 5.3, Appendix E, and Corollary `cor-equiv` of Caprio,
-Manchingal, and Cuzzolin, *Credal and Interval Deep Evidential Classifications*
+This module formalizes Sections 5.1 and 5.3, Appendix E, and Corollary 1 (`aoas-sample.tex:767-769`)
+of Caprio, Manchingal, and Cuzzolin, *Credal and Interval Deep Evidential Classifications*
 (`arXiv:2512.05526v1`).
 
 ## Main declarations
@@ -34,35 +34,33 @@ Manchingal, and Cuzzolin, *Credal and Interval Deep Evidential Classifications*
   `Papers.arxiv_2512_05526.isCredalSet_intervalOfMeasures`,
   `Papers.arxiv_2512_05526.lowerProb_idecInterval`,
   `Papers.arxiv_2512_05526.upperProb_idecInterval`: closed-form lower and upper probability
-  envelopes (`\label{prop-cred-int}`, `\eqref{eq-deriv-1}`, `\eqref{eq-deriv-2}`).
+  envelopes (Proposition 5.2, Eqs. (8)–(9), `aoas-sample.tex:730-745`).
 * `Papers.arxiv_2512_05526.cornerMeasure`,
   `Papers.arxiv_2512_05526.intervalOfMeasures_eq_credalHull_corners`,
   `Papers.arxiv_2512_05526.idecInterval_isFGCS_equiv`: exact extreme-corner representation and
   FGCS equivalence.
 * `Papers.arxiv_2512_05526.exIntWeights`, `Papers.arxiv_2512_05526.exIntSimplex`,
   `Papers.arxiv_2512_05526.exInt_lowerProb_singletons`,
-  `Papers.arxiv_2512_05526.exInt_upperProb_singletons`: Example `\label{ex-int-meas}`.
+  `Papers.arxiv_2512_05526.exInt_upperProb_singletons`: §5.1 Example (`aoas-sample.tex:676-708`).
 * `Papers.arxiv_2512_05526.xiParam`, `Papers.arxiv_2512_05526.IsHDR`,
   `Papers.arxiv_2512_05526.isIHDR_idecInterval_iff_isHDR`,
   `Papers.arxiv_2512_05526.isAugmentedHDR`, `Papers.arxiv_2512_05526.augHDR`,
   `Papers.arxiv_2512_05526.optimalDStar`,
   `Papers.arxiv_2512_05526.idecConservativeness_eq`: Coolen IHDR equivalence, optimal
-  imprecision parameter `d*`, and degree of conservativeness (`\eqref{aug_reg}`, `\eqref{eq_d}`,
-  `\eqref{overcons}`).
+  imprecision parameter `d*`, and degree of conservativeness (`aoas-sample.tex:845-854, 1098-1100`).
 
 ## Source correspondence
 
-* `aoas-sample.tex` (`arXiv:2512.05526v1`), Section 5.1 (`\label{int-meas}`,
-  `\eqref{eq-deriv-1}`, `\eqref{eq-deriv-2}`),
-  Section 5.3 (`\eqref{eq-obj}`, `\eqref{aug_reg}`, `\eqref{eq_d}`), Appendix E
-  (`\eqref{overcons}`).
+* `aoas-sample.tex` (`arXiv:2512.05526v1`), Section 5.1 (Definition 5.1, Eqs. (8)–(9),
+  `aoas-sample.tex:667-745`), Section 5.3 (`aoas-sample.tex:835-854`), Appendix E
+  (`aoas-sample.tex:1098-1100`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -89,15 +87,15 @@ lemma intervalOfDensityMeasures_def (μ : Measure Y) (ℓ u : Y → ℝ) :
     intervalOfDensityMeasures μ ℓ u =
       { P : Measure Y | ∃ h : Y → ℝ,
         Measurable h ∧ Integrable h μ ∧ (∀ y, ℓ y ≤ h y ∧ h y ≤ u y) ∧ 0 < ∫ z, h z ∂μ ∧
-          P = μ.withDensity (fun y ↦ ENNReal.ofReal (h y / ∫ z, h z ∂μ)) } := rfl
+          P = μ.withDensity (fun y ↦ ENNReal.ofReal (h y / ∫ z, h z ∂μ)) } := by rfl
 
 /-- Membership characterization for `intervalOfDensityMeasures`. -/
-@[simp, grind =] lemma mem_intervalOfDensityMeasures_iff {μ : Measure Y} {ℓ u : Y → ℝ}
+lemma mem_intervalOfDensityMeasures_iff {μ : Measure Y} {ℓ u : Y → ℝ}
     {P : Measure Y} :
     P ∈ intervalOfDensityMeasures μ ℓ u ↔
       ∃ h : Y → ℝ, Measurable h ∧ Integrable h μ ∧ (∀ y, ℓ y ≤ h y ∧ h y ≤ u y) ∧
         0 < ∫ z, h z ∂μ ∧
-        P = μ.withDensity (fun y ↦ ENNReal.ofReal (h y / ∫ z, h z ∂μ)) := Iff.rfl
+        P = μ.withDensity (fun y ↦ ENNReal.ofReal (h y / ∫ z, h z ∂μ)) := by rfl
 
 private lemma integrable_of_nonneg_le {μ : Measure Y} {f u : Y → ℝ} (hf0 : ∀ y, 0 ≤ f y)
     (hfu : ∀ y, f y ≤ u y) (hf_m : Measurable f) (hu_int : Integrable u μ) :
@@ -160,13 +158,13 @@ lemma intervalOfMeasures_def (ℓ u : Y → ℝ) :
     intervalOfMeasures ℓ u =
       { P : Measure Y | ∃ h : Y → ℝ,
         (∀ y, ℓ y ≤ h y ∧ h y ≤ u y) ∧ 0 < ∑ z, h z ∧
-          P = funToMeasure (fun y ↦ h y / ∑ z, h z) } := rfl
+          P = funToMeasure (fun y ↦ h y / ∑ z, h z) } := by rfl
 
 /-- Membership characterization for `intervalOfMeasures`. -/
-@[simp, grind =] lemma mem_intervalOfMeasures_iff {ℓ u : Y → ℝ} {P : Measure Y} :
+lemma mem_intervalOfMeasures_iff {ℓ u : Y → ℝ} {P : Measure Y} :
     P ∈ intervalOfMeasures ℓ u ↔
       ∃ h : Y → ℝ, (∀ y, ℓ y ≤ h y ∧ h y ≤ u y) ∧ 0 < ∑ z, h z ∧
-        P = funToMeasure (fun y ↦ h y / ∑ z, h z) := Iff.rfl
+        P = funToMeasure (fun y ↦ h y / ∑ z, h z) := by rfl
 
 /-- Every element of `intervalOfMeasures ℓ u` is a probability measure when `0 ≤ ℓ`. -/
 lemma isProbabilityMeasure_of_mem_intervalOfMeasures {ℓ u : Y → ℝ} (hℓ0 : ∀ y, 0 ≤ ℓ y)
@@ -212,14 +210,14 @@ def idecInterval (π : StdSimplex ℝ≥0 Y) (d : ℝ) : Set (Measure Y) :=
 /-- Definitional unfolding of `idecInterval`. -/
 lemma idecInterval_def (π : StdSimplex ℝ≥0 Y) (d : ℝ) :
     idecInterval π d =
-      intervalOfMeasures (fun y ↦ (π.weights y : ℝ)) (fun y ↦ (1 + d) * (π.weights y : ℝ)) :=
+      intervalOfMeasures (fun y ↦ (π.weights y : ℝ)) (fun y ↦ (1 + d) * (π.weights y : ℝ)) := by
   rfl
 
 /-- Membership characterization for `idecInterval`. -/
-@[simp, grind =] lemma mem_idecInterval_iff {π : StdSimplex ℝ≥0 Y} {d : ℝ} {P : Measure Y} :
+lemma mem_idecInterval_iff {π : StdSimplex ℝ≥0 Y} {d : ℝ} {P : Measure Y} :
     P ∈ idecInterval π d ↔
       ∃ h : Y → ℝ, (∀ y, (π.weights y : ℝ) ≤ h y ∧ h y ≤ (1 + d) * (π.weights y : ℝ)) ∧
-        0 < ∑ z, h z ∧ P = funToMeasure (fun y ↦ h y / ∑ z, h z) := Iff.rfl
+        0 < ∑ z, h z ∧ P = funToMeasure (fun y ↦ h y / ∑ z, h z) := by rfl
 
 /-- Every element of `idecInterval π d` is a probability measure. -/
 lemma isProbabilityMeasure_of_mem_idecInterval {π : StdSimplex ℝ≥0 Y} {d : ℝ} {P : Measure Y}
@@ -238,7 +236,7 @@ lemma categoricalMeasure_mem_idecInterval (π : StdSimplex ℝ≥0 Y) {d : ℝ} 
       ext y; simp [StdSimplex.sum_coe_weights]
     rw [hdiv, funToMeasure_eq_categoricalMeasure _ (fun y ↦ (π.weights y).coe_nonneg)
       π.sum_coe_weights]
-    congr 1; ext y; rfl
+    congr 1; ext y; simp [funToSimplex_weights]
 
 /-- For `d ≥ 0`, `idecInterval π d` is nonempty. -/
 lemma nonempty_idecInterval (π : StdSimplex ℝ≥0 Y) {d : ℝ} (hd : 0 ≤ d) :
@@ -720,7 +718,7 @@ def cornerMeasure [DecidableEq Y] (ℓ u : Y → ℝ) (S : Finset Y) : Measure Y
 /-- Definitional unfolding of `cornerMeasure`. -/
 lemma cornerMeasure_def [DecidableEq Y] (ℓ u : Y → ℝ) (S : Finset Y) :
     cornerMeasure ℓ u S =
-      funToMeasure fun y ↦ (if y ∈ S then ℓ y else u y) / ∑ z, (if z ∈ S then ℓ z else u z) :=
+      funToMeasure fun y ↦ (if y ∈ S then ℓ y else u y) / ∑ z, (if z ∈ S then ℓ z else u z) := by
   rfl
 
 /-- Every `cornerMeasure ℓ u S` belongs to `intervalOfMeasures ℓ u` when `ℓ ≤ u` and
@@ -863,6 +861,9 @@ def exIntSimplex : StdSimplex ℝ≥0 (Fin 4) :=
 /-- Benchmark imprecision parameter `d = 158 / 100`. -/
 def exIntD : ℝ := 158 / 100
 
+/-- Definitional unfolding of `exIntD`. -/
+lemma exIntD_def : exIntD = 158 / 100 := by rfl
+
 /-- Exact coordinate values of the scaled upper weight vector `(1 + exIntD) * exIntWeights` on
 `Fin 4`. -/
 theorem exInt_upper_eq (y : Fin 4) :
@@ -931,11 +932,11 @@ interval-of-measures highest density regions. -/
 def xiParam (γ d : ℝ) : ℝ := γ / (1 + (1 - γ) * d)
 
 /-- Definitional unfolding of `xiParam`. -/
-lemma xiParam_def (γ d : ℝ) : xiParam γ d = γ / (1 + (1 - γ) * d) := rfl
+lemma xiParam_def (γ d : ℝ) : xiParam γ d = γ / (1 + (1 - γ) * d) := by rfl
 
 /-- Pointwise evaluation of `xiParam`. -/
 @[simp, grind =] lemma xiParam_apply (γ d : ℝ) :
-    xiParam γ d = γ / (1 + (1 - γ) * d) := rfl
+    xiParam γ d = γ / (1 + (1 - γ) * d) := by rfl
 
 /-- For `γ ∈ [0, 1]` and `d ≥ 0`, `0 ≤ xiParam γ d`. -/
 lemma xiParam_nonneg {γ d : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (hd : 0 ≤ d) :
@@ -974,10 +975,10 @@ def IsHDR {Y : Type*} [MeasurableSpace Y] (P : Measure Y) (γ : ℝ) (R : Finset
 
 /-- Definitional unfolding of `IsHDR`. -/
 lemma isHDR_def {Y : Type*} [MeasurableSpace Y] (P : Measure Y) (γ : ℝ) (R : Finset Y) :
-    IsHDR P γ R = IsIHDR {P} γ R := rfl
+    IsHDR P γ R = IsIHDR {P} γ R := by rfl
 
 /-- Characterization of `IsHDR`. -/
-@[simp, grind =] lemma isHDR_iff {Y : Type*} [MeasurableSpace Y] {P : Measure Y} {γ : ℝ}
+lemma isHDR_iff {Y : Type*} [MeasurableSpace Y] {P : Measure Y} {γ : ℝ}
     {R : Finset Y} :
     IsHDR P γ R ↔
       1 - γ ≤ P.real (R : Set Y) ∧
@@ -1065,7 +1066,7 @@ lemma isAugmentedHDR_def {Y : Type*} [Fintype Y] [DecidableEq Y] (π : StdSimple
               ∃ j₀ ∈ Finset.univ \ R,
                 (∀ j ∈ Finset.univ \ R, (π.weights j : ℝ) ≤ (π.weights j₀ : ℝ)) ∧
                 R_star = insert j₀ R) ∨
-             (Finset.univ \ R = ∅ ∧ R_star = R))))) := rfl
+             (Finset.univ \ R = ∅ ∧ R_star = R))))) := by rfl
 
 /-- Characterization of `isAugmentedHDR` in terms of `IsHDR (categoricalMeasure π)`. -/
 lemma isAugmentedHDR_iff_exists_isHDR {Y : Type*} [Fintype Y] [DecidableEq Y]
@@ -1170,11 +1171,11 @@ def optimalDStar (γ cov : ℝ) : ℝ := (γ / (1 - cov) - 1) / (1 - γ)
 
 /-- Definitional unfolding of `optimalDStar`. -/
 lemma optimalDStar_def (γ cov : ℝ) :
-    optimalDStar γ cov = (γ / (1 - cov) - 1) / (1 - γ) := rfl
+    optimalDStar γ cov = (γ / (1 - cov) - 1) / (1 - γ) := by rfl
 
 /-- Pointwise evaluation of `optimalDStar`. -/
 @[simp, grind =] lemma optimalDStar_apply (γ cov : ℝ) :
-    optimalDStar γ cov = (γ / (1 - cov) - 1) / (1 - γ) := rfl
+    optimalDStar γ cov = (γ / (1 - cov) - 1) / (1 - γ) := by rfl
 
 /-- For `γ < 1` and `1 - γ < cov < 1`, `0 < optimalDStar γ cov`. -/
 lemma optimalDStar_pos {γ cov : ℝ} (hγ1 : γ < 1) (hcov_low : 1 - γ < cov)

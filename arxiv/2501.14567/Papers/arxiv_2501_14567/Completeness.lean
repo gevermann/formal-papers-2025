@@ -73,7 +73,7 @@ union-versus-meet regimes:
   - Section 1 (`main.tex` lines 89–96, non-necessity of `σ`-completeness for nontrivial common
     cause completeness): `ratIntervalSubalgebra_summary`,
     `exists_countable_nonSigmaComplete_nontriviallyCommonCauseComplete`.
-  - Section 3, Proposition 3.5 and Construction 3.6 (`\label{pip}`, `main.tex` lines 219–224):
+  - Section 3, Proposition 3.5 and Construction 3.6 (`main.tex` lines 219–224):
     `intervalProb_isCommonCauseComplete`, `not_isTriviallyCommonCauseComplete_intervalProb`,
     `intervalProb_isNontriviallyCommonCauseComplete`, `ratIntervalProb_isCommonCauseComplete`,
     `not_isTriviallyCommonCauseComplete_ratIntervalProb`,
@@ -273,21 +273,25 @@ theorem exists_countable_nonSigmaComplete_nontriviallyCommonCauseComplete :
 /-! ### Concrete interval counterexamples for comparable pairs and union bounds -/
 
 /-- The rational half-open interval `(0, 1/4]` in `ratIntervalSubalgebra`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quarterInterval : ratIntervalSubalgebra :=
   intervalElem ⊥ 0 (1 / 4) (zero_mem ⊥) (Subfield.div_mem ⊥ (one_mem ⊥) (ofNat_mem ⊥ 4))
     le_rfl (by norm_num) (by norm_num)
 
 /-- The rational half-open interval `(0, 1/2]` in `ratIntervalSubalgebra`. -/
+@[nolint defsWithUnderscore]
 noncomputable def halfInterval : ratIntervalSubalgebra :=
   intervalElem ⊥ 0 (1 / 2) (zero_mem ⊥) (Subfield.div_mem ⊥ (one_mem ⊥) (ofNat_mem ⊥ 2))
     le_rfl (by norm_num) (by norm_num)
 
 /-- The rational half-open interval `(0, 3/8]` in `ratIntervalSubalgebra`. -/
+@[nolint defsWithUnderscore]
 noncomputable def threeEighthsInterval : ratIntervalSubalgebra :=
   intervalElem ⊥ 0 (3 / 8) (zero_mem ⊥) (Subfield.div_mem ⊥ (ofNat_mem ⊥ 3) (ofNat_mem ⊥ 8))
     le_rfl (by norm_num) (by norm_num)
 
 /-- The rational half-open interval `(1/4, 1/2]` in `ratIntervalSubalgebra`. -/
+@[nolint defsWithUnderscore]
 noncomputable def secondQuarterInterval : ratIntervalSubalgebra :=
   intervalElem ⊥ (1 / 4) (1 / 2)
     (Subfield.div_mem ⊥ (one_mem ⊥) (ofNat_mem ⊥ 4))

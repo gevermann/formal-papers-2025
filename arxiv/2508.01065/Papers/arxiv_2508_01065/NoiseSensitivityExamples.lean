@@ -61,7 +61,7 @@ Kearsley (`arXiv:2508.01065v1`):
   `twoPiecePDF₁`, `shiftedUniformPDF₂`, `fixedThresholdPartition`,
   `maxGershgorinRadius_fixedThresholdPartition`, `noise_decreases_maxGershgorinRadius_nonoptimal`,
   `example2_remainder_eq_and_bound`.
-- Example 3, Eqs. (69a)–(72b) (`\label{eq:lim1}`, `\label{eq:lim2}`, lines 727–750):
+- Example 3, Eqs. (69a)–(72b) (lines 727–750):
   `shiftedGaussPDF₁`, `shiftedGaussPDF₂`, `zeroThresholdPartition`,
   `zeroThresholdPartition_waterLevel_optimal`, `conv1DPDF`,
   `conv1DPDF_gaussian_shiftedGaussPDF₁`, `conv1DPDF_gaussian_shiftedGaussPDF₂`,
@@ -80,6 +80,7 @@ namespace Papers.arxiv_2508_01065
 /-! ### Section 5.2, Example 2: Noise Increasing Accuracy for a Non-Optimal Partition -/
 
 /-- Two-piece disjoint uniform density `p₁(r)` supported on `[0, 3 / 5] ∪ [1, 7 / 5]` (Eq. 68). -/
+@[nolint defsWithUnderscore]
 noncomputable def twoPiecePDF₁ (r : ℝ) : ℝ :=
   if (0 ≤ r ∧ r ≤ 3 / 5) ∨ (1 ≤ r ∧ r ≤ 7 / 5) then 1 else 0
 
@@ -95,6 +96,7 @@ lemma twoPiecePDF₁_apply (r : ℝ) :
   unfold twoPiecePDF₁; rfl
 
 /-- Far-separated uniform density `p₂(r)` supported on `[10, 11]` (Section 5.2, line 708). -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedUniformPDF₂ (r : ℝ) : ℝ :=
   if 10 ≤ r ∧ r ≤ 11 then 1 else 0
 
@@ -110,6 +112,7 @@ lemma shiftedUniformPDF₂_apply (r : ℝ) :
   unfold shiftedUniformPDF₂; rfl
 
 /-- Non-optimal fixed threshold partition `D₁ = (-∞, 1)`, `D₂ = [1, ∞)` (Section 5.2, line 714). -/
+@[nolint defsWithUnderscore]
 def fixedThresholdPartition : Fin 2 → Set ℝ :=
   ![Set.Iio 1, Set.Ici 1]
 
@@ -1032,12 +1035,15 @@ theorem example2_remainder_eq_and_bound {s : ℝ} (hs0 : 0 < s) (hs1 : s ≤ 1) 
 /-! ### Section 5.2, Example 3: Competition of Scales -/
 
 /-- First shifted unit-variance Gaussian PDF `p₁(r) = 𝒩(-1, 1)(r)` (Eq. 69a). -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedGaussPDF₁ (r : ℝ) : ℝ := ProbabilityTheory.gaussianPDFReal (-1) 1 r
 
 /-- Second shifted unit-variance Gaussian PDF `p₂(r) = 𝒩(1, 1)(r)` (Eq. 69b). -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedGaussPDF₂ (r : ℝ) : ℝ := ProbabilityTheory.gaussianPDFReal 1 1 r
 
 /-- Symmetric threshold partition `D₁ = (-∞, 0)`, `D₂ = [0, ∞)` (Section 5.2, line 735). -/
+@[nolint defsWithUnderscore]
 def zeroThresholdPartition : Fin 2 → Set ℝ := ![Set.Iio 0, Set.Ici 0]
 
 /-- `shiftedGaussPDF₁` is a valid conditional PDF on `ℝ` with respect to Lebesgue measure. -/
@@ -1195,6 +1201,7 @@ theorem zeroThresholdPartition_waterLevel_optimal :
   exact ⟨hbase.2.1, hbase.2.2, hbase.1, hbase.1 ▸ hpos, hbase.1 ▸ hlt_half⟩
 
 /-- 1D additive convolution `(N * p)(r) = ∫ x, N (r - x) * p x` of real densities. -/
+@[nolint defsWithUnderscore]
 noncomputable def conv1DPDF (N p : ℝ → ℝ) (r : ℝ) : ℝ := ∫ x, N (r - x) * p x
 
 /-- Unfolding lemma for `conv1DPDF`. -/
@@ -1288,10 +1295,12 @@ theorem conv1DPDF_gaussian_shiftedGaussPDF₂ {sSq : ℝ} (hs : 0 < sSq) :
 
 /-- Optimal maximum Gershgorin radius `ρ_max*(s^2)` as a function of additive Gaussian noise
 variance `sSq = s^2 ≥ 0` in Example 3 (Eq. 71). -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleCompOptRadius (sSq : ℝ) : ℝ :=
   ∫ r in Set.Ioi (0 : ℝ), ProbabilityTheory.gaussianPDFReal (-1) (1 + Real.toNNReal sSq) r
 
 /-- Conditional densities in Example 3 under additive Gaussian noise of variance `sSq ≥ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleCompNoisyPDF (sSq : ℝ) (k : Fin 2) (r : ℝ) : ℝ :=
   if sSq ≤ 0 then ![shiftedGaussPDF₁, shiftedGaussPDF₂] k r
   else conv1DPDF (ProbabilityTheory.gaussianPDFReal 0 (Real.toNNReal sSq))

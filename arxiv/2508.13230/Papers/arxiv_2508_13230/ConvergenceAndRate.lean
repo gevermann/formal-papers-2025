@@ -71,7 +71,7 @@ as `ε → 0⁺`.
 Corresponds to `main.tex` (`arXiv:2508.13230v1`, Section 1 lines
 232–245, Section 2 line 341, Section 3 lines 342–398, and Section 4 lines 400–520 via
 `QuantitativeRate`):
-* `\label{eikonal}`, Section 1 item 1, and Section 2 maximal-solution remark:
+* Eq. (1.1) (`main.tex:202-210`), Section 1 item 1, and Section 2 maximal-solution remark:
   `continuousOn_radialLimitSol`, `continuousOn_limitEikonalSol_closedBall`,
   `isDirichletEikonalSolution_limitEikonalSol`,
   `isDirichletEikonalSolution_limitEikonalSol_of_lipschitzOnWith`,
@@ -80,18 +80,18 @@ Corresponds to `main.tex` (`arXiv:2508.13230v1`, Section 1 lines
   `vanishingViscosity_selects_maximal_solution`,
   `vanishingViscosity_selects_maximal_radial_solution`,
   `witness_vanishingViscosity_selects_maximal_solution`.
-* `\label{thm:convergence}` (Section 3): `tendsto_neg_radialViscousDeriv`,
+* Theorem 3.1 (Section 3, `main.tex:344-349`): `tendsto_neg_radialViscousDeriv`,
   `tendsto_radialViscousSol`, `tendstoUniformlyOn_radialViscousSol`,
   `tendstoUniformlyOn_radialViscousSol_of_lipschitzOnWith`,
   `tendstoUniformlyOn_viscousEikonalSol`,
   `tendstoUniformlyOn_viscousEikonalSol_of_lipschitzOnWith`.
-* `\label{thm:rateconvergence}` and Section 4 closing remark: re-exported from
+* Theorem 4.1 (`main.tex:402-408`) and Section 4 closing remark: re-exported from
   `Papers.arxiv_2508_13230.QuantitativeRate`, plus
   `errata_not_forall_admissible_rate_on_Ioc_zero_one`.
 
 ## Formalization notes
 
-In `arXiv:2508.13230v1`, `\label{thm:rateconvergence}` (Section 4, lines 402–408) states the bound
+In `arXiv:2508.13230v1`, Theorem 4.1 (Section 4, `main.tex:402-408`) states the bound
 `|u^ε(r) - u(r)| ≤ C ε |log ε| (1 - r - log r)` for `C > 0` independent of `ε, r ∈ (0, 1]`. Because
 `log 1 = 0` and `|log ε| → 0` as `ε → 1⁻`, no positive constant `C` satisfies the stated inequality
 for all nonnegative Lipschitz potentials `V` across `ε ∈ (0, 1]`

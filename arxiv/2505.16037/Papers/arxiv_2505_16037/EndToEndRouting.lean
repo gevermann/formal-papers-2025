@@ -379,6 +379,19 @@ theorem exists_endToEnd_three_model_causal_routing :
       (∀ lam : ℝ, IsConditionallyIgnorable μ X_rv hX A (Ypot lam)) ∧
       HasStrongOverlap μ X_rv A (1 / 4) ∧
       HasPositiveSupport μ X_rv A ∧
+      (∀ x t, (1 / 4 : ℝ) ≤ pTrue x t ∧ (1 / 4 : ℝ) ≤ pWrong x t) ∧
+      (∀ t : Fin 3, truePropensity μ X_rv A t =ᵐ[μ] fun ω ↦ pTrue (X_rv ω) t) ∧
+      (∀ (lam : ℝ) (t : Fin 3),
+        μ[fun ω ↦ Ypot lam ω t | covariateSigma X_rv] =ᵐ[μ]
+          fun ω ↦ costAwareUtility a c lam (X_rv ω) t) ∧
+      (∀ lam : ℝ,
+        ¬ (μ[fun ω ↦ Ypot lam ω 2 | covariateSigma X_rv] =ᵐ[μ] fun ω ↦ rWrong (X_rv ω) 2)) ∧
+      ¬ (truePropensity μ X_rv A 0 =ᵐ[μ] fun ω ↦ pWrong (X_rv ω) 0) ∧
+      (∀ (lam : ℝ) (t : Fin 3), Integrable (fun ω ↦ Ypot lam ω t) μ) ∧
+      (∀ i : Fin 3, f_ind i = costAwareUtility a c (Λ i)) ∧
+      (∀ j : Fin 2,
+        f_joint j =
+          twoModelInterpolator (Λ j.castSucc) (Λ j.succ) (f_ind j.castSucc) (f_ind j.succ)) ∧
       (∀ (lam : ℝ) (t : Fin 3),
         ∫ ω, doublyRobustEstimator rWrong pTrue X_rv A (Ypot lam) ω t ∂μ =
           ∫ ω, Ypot lam ω t ∂μ ∧
@@ -450,6 +463,31 @@ theorem exists_endToEnd_three_model_causal_routing :
   have hpWrong_lb : ∀ (x : Bool) (t : Fin 3), (1 / 4 : ℝ) ≤ pWrong x t := by
     intro _ _
     norm_num [pWrong]
+  have hrWrong_mis : ∀ lam : ℝ,
+      ¬ (threeModelMeasure[fun ω ↦ e2ePotential lam ω 2 | covariateSigma e2eQuery] =ᵐ[
+          threeModelMeasure]
+        fun ω ↦ rWrong (e2eQuery ω) 2) := by
+    intro lam heq
+    have hdiff := (e2e_condExp_potential_ae_eq lam 2).symm.trans heq
+    have hnull : threeModelMeasure {(false, 0, false)} = 0 := by
+      refine measure_mono_null (fun ω hω ↦ ?_) (ae_iff.mp hdiff)
+      have hω' : ω = (false, 0, false) := Set.mem_singleton_iff.mp hω
+      subst hω'
+      norm_num [e2eQuery, costAwareUtility_apply, e2eAcc, e2eCost, rWrong]
+    rw [threeModelMeasure_singleton] at hnull
+    norm_num at hnull
+  have hpWrong_mis :
+      ¬ (truePropensity threeModelMeasure e2eQuery e2eAssign 0 =ᵐ[threeModelMeasure]
+        fun ω ↦ pWrong (e2eQuery ω) 0) := by
+    intro heq
+    have hdiff := (e2e_truePropensity_ae_eq 0).symm.trans heq
+    have hnull : threeModelMeasure {(true, 0, false)} = 0 := by
+      refine measure_mono_null (fun ω hω ↦ ?_) (ae_iff.mp hdiff)
+      have hω' : ω = (true, 0, false) := Set.mem_singleton_iff.mp hω
+      subst hω'
+      norm_num [e2eQuery, e2eTrueProp, pWrong]
+    rw [threeModelMeasure_singleton] at hnull
+    norm_num at hnull
   have hu₀_f : IsUniqueOptimalTreatment (costAwareUtility e2eAcc e2eCost 0) false 0 := by
     rw [isUniqueOptimalTreatment_iff]
     intro t ht
@@ -511,8 +549,10 @@ theorem exists_endToEnd_three_model_causal_routing :
   refine ⟨ThreeModelSample, inferInstance, inferInstance, threeModelMeasure, inferInstance,
     e2eQuery, measurable_fst, e2eAssign, e2ePotential, Λ, e2eAcc, e2eCost, e2eTrueProp, rWrong,
     pWrong, xs, f_ind, f_joint, hΛ, hsurj, ?_, e2e_isConditionallyIgnorable, hoverlap,
-    hoverlap.hasPositiveSupport, ?_, hop₀_f, hop₁_f, hop₁_t, hop₂_f, hLip, hSurrPos, ?_, ?_, ?_,
-    ?_, ?_⟩
+    hoverlap.hasPositiveSupport, (fun x t ↦ ⟨hpTrue_lb x t, hpWrong_lb x t⟩),
+    e2e_truePropensity_ae_eq, e2e_condExp_potential_ae_eq, hrWrong_mis, hpWrong_mis,
+    (fun _ _ ↦ Integrable.of_finite), (fun _ ↦ rfl), (fun _ ↦ rfl), ?_, hop₀_f, hop₁_f,
+    hop₁_t, hop₂_f, hLip, hSurrPos, ?_, ?_, ?_, ?_, ?_⟩
   · intro b t
     cases b <;> fin_cases t <;> norm_num [e2eAcc, e2eCost]
   · intro lam t

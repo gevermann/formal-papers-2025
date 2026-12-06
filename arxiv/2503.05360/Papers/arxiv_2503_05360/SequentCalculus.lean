@@ -34,11 +34,10 @@ identity and cut, subformula restriction, and deductive equivalence with `IntPro
 ## Source correspondence
 
 - Supporting cut-free proof-theoretic infrastructure for Sections 3–4 of
-  `main.tex` (Mints' clausal representation theorem
-  `\label{lem:mints}` and modified Mints' theorem `\label{lem:mod-mints}`).
+  `main.tex` (Lemma 2 at `main.tex:221–227` and Lemma 4 at `main.tex:256–261`).
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -53,7 +52,7 @@ section Size
 variable {P : Type u}
 
 /-- Syntactic AST size of an intuitionistic formula `φ : IntFormula P`. -/
-def formulaSize : IntFormula P → ℕ
+@[expose] def formulaSize : IntFormula P → ℕ
   | .var _ | .bot => 1
   | .and φ ψ | .or φ ψ | .imp φ ψ => formulaSize φ + formulaSize ψ + 1
 
@@ -116,7 +115,7 @@ inductive IntG3DerivN {P : Type u} : ℕ → List (IntFormula P) → IntFormula 
       IntG3DerivN (n + 1) Γ χ
 
 /-- Cut-free single-succedent intuitionistic sequent derivability `Γ ⇒ φ`. -/
-def IntG3Deriv {P : Type u} (Γ : List (IntFormula P)) (φ : IntFormula P) : Prop :=
+@[expose] def IntG3Deriv {P : Type u} (Γ : List (IntFormula P)) (φ : IntFormula P) : Prop :=
   ∃ n : ℕ, IntG3DerivN n Γ φ
 
 /-- Definitional unfolding of `IntG3Deriv`. -/

@@ -57,18 +57,16 @@ This module formalizes partition-based shield synthesis for Euclidean Markov dec
 
 ## Source correspondence
 
-* Section 2 (`\label{sect:shielding_algorithm}`, `master.tex:176-200, 282,
-  572, 575`): `EMDP`, `Trajectory`, `EMDP.IsRun`, `EMDP.IsStochasticStrategy`,
-  `EMDP.IsStochasticOutcome`, `EMDP.IsOutcome`, `Trajectory.IsSafe`, `EMDP.IsShield`,
-  `uniformStochasticStrategy`.
-* Section 2.3 (`\label{sect:partitioning}`,
-  `master.tex:237-251`): `gridCell`, `cellIndex`, `stateCell`, `gridCells`, `finite_gridCells`,
-  `cellReachable`, `exists_cellReachable`.
-* Section 2.3 (`\label{eq:safecells}`, `master.tex:253-273`):
+* Section 2 (`master.tex:176-200, 282, 572, 575`): `EMDP`, `Trajectory`, `EMDP.IsRun`,
+  `EMDP.IsStochasticStrategy`, `EMDP.IsStochasticOutcome`, `EMDP.IsOutcome`, `Trajectory.IsSafe`,
+  `EMDP.IsShield`, `uniformStochasticStrategy`.
+* Section 2.3 (`master.tex:237-251`, Eq. (1)): `gridCell`, `cellIndex`, `stateCell`,
+  `gridCells`, `finite_gridCells`, `cellReachable`, `exists_cellReachable`.
+* Section 2.3 (`master.tex:253-273`, Eq. (2) & Theorem 1):
   `initSafeCells`, `safeStepOrderHom`, `safeCells`, `safeCells_eq`, `isGreatest_safeCells`,
   `iterate_ncard_safeStepOrderHom_gridCells`, `iterate_ncard_succ_safeStepOrderHom_univ`,
   `IsCellShield`, `inducedStrategy`, `safety_transfer`, `mostPermissiveShield`.
-* Appendix A (`\label{appendix:query_syntax}`, `master.tex:677-714`):
+* Appendix A (`master.tex:677-714`, Eq. (3)):
   `queryGranularity`, `notMem_safeCells_of_not_subset`,
   `inducedStrategy_mostPermissiveShield_subset_of_subdivision`.
 
@@ -86,7 +84,7 @@ This module formalizes partition-based shield synthesis for Euclidean Markov dec
   pointwise-greatest non-blocking cell shield.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 
@@ -189,7 +187,8 @@ noncomputable def uniformStochasticStrategy (σ : ESpace k → Set A) (s : ESpac
   (σ s).indicator (fun _ ↦ ((σ s).ncard : ℝ)⁻¹) a
 
 theorem uniformStochasticStrategy_def (σ : ESpace k → Set A) (s : ESpace k) (a : A) :
-    uniformStochasticStrategy σ s a = (σ s).indicator (fun _ ↦ ((σ s).ncard : ℝ)⁻¹) a := rfl
+    uniformStochasticStrategy σ s a = (σ s).indicator (fun _ ↦ ((σ s).ncard : ℝ)⁻¹) a := by
+  rfl
 
 theorem uniformStochasticStrategy_apply_of_mem {σ : ESpace k → Set A} {s : ESpace k} {a : A}
     (ha : a ∈ σ s) : uniformStochasticStrategy σ s a = ((σ s).ncard : ℝ)⁻¹ :=
@@ -223,8 +222,8 @@ def EMDP.IsRun (M : EMDP k A) (π : Trajectory (ESpace k) A) : Prop :=
 
 theorem EMDP.isRun_def (M : EMDP k A) (π : Trajectory (ESpace k) A) :
     M.IsRun π ↔ ∀ i,
-      π.state i ∈ M.states ∧ 0 < M.transitionDensity (π.state i) (π.action i) (π.state (i + 1)) :=
-  Iff.rfl
+      π.state i ∈ M.states ∧ 0 < M.transitionDensity (π.state i) (π.action i) (π.state (i + 1))
+  := by rfl
 
 @[simp, grind =]
 theorem EMDP.isRun_iff {M : EMDP k A} {π : Trajectory (ESpace k) A} :
@@ -257,8 +256,8 @@ def EMDP.IsStochasticStrategy (M : EMDP k A) (σbar : ESpace k → A → ℝ) : 
   ∀ s ∈ M.states, (∀ a, 0 ≤ σbar s a) ∧ ∑ a, σbar s a = 1
 
 theorem EMDP.isStochasticStrategy_def (M : EMDP k A) (σbar : ESpace k → A → ℝ) :
-    M.IsStochasticStrategy σbar ↔ ∀ s ∈ M.states, (∀ a, 0 ≤ σbar s a) ∧ ∑ a, σbar s a = 1 :=
-  Iff.rfl
+    M.IsStochasticStrategy σbar ↔ ∀ s ∈ M.states, (∀ a, 0 ≤ σbar s a) ∧ ∑ a, σbar s a = 1
+  := by rfl
 
 @[simp, grind =]
 theorem EMDP.isStochasticStrategy_iff {M : EMDP k A} {σbar : ESpace k → A → ℝ} :
@@ -287,7 +286,7 @@ def EMDP.IsStochasticOutcome (M : EMDP k A) (σbar : ESpace k → A → ℝ)
 
 theorem EMDP.isStochasticOutcome_def (M : EMDP k A) (σbar : ESpace k → A → ℝ)
     (π : Trajectory (ESpace k) A) :
-    M.IsStochasticOutcome σbar π ↔ M.IsRun π ∧ ∀ i, 0 < σbar (π.state i) (π.action i) := Iff.rfl
+    M.IsStochasticOutcome σbar π ↔ M.IsRun π ∧ ∀ i, 0 < σbar (π.state i) (π.action i) := by rfl
 
 @[simp, grind =]
 theorem EMDP.isStochasticOutcome_iff {M : EMDP k A} {σbar : ESpace k → A → ℝ}
@@ -315,7 +314,7 @@ def EMDP.IsOutcome (M : EMDP k A) (σ : ESpace k → Set A) (π : Trajectory (ES
   M.IsRun π ∧ ∀ i, π.action i ∈ σ (π.state i)
 
 theorem EMDP.isOutcome_def (M : EMDP k A) (σ : ESpace k → Set A) (π : Trajectory (ESpace k) A) :
-    M.IsOutcome σ π ↔ M.IsRun π ∧ ∀ i, π.action i ∈ σ (π.state i) := Iff.rfl
+    M.IsOutcome σ π ↔ M.IsRun π ∧ ∀ i, π.action i ∈ σ (π.state i) := by rfl
 
 @[simp, grind =]
 theorem EMDP.isOutcome_iff {M : EMDP k A} {σ : ESpace k → Set A} {π : Trajectory (ESpace k) A} :
@@ -332,7 +331,7 @@ def EMDP.IsShield (M : EMDP k A) (φ : Set (ESpace k)) (σ : ESpace k → Set A)
   ∀ π, M.IsOutcome σ π → π.IsSafe φ
 
 theorem EMDP.isShield_def (M : EMDP k A) (φ : Set (ESpace k)) (σ : ESpace k → Set A) :
-    M.IsShield φ σ ↔ ∀ π, M.IsOutcome σ π → π.IsSafe φ := Iff.rfl
+    M.IsShield φ σ ↔ ∀ π, M.IsOutcome σ π → π.IsSafe φ := by rfl
 
 @[simp, grind =]
 theorem EMDP.isShield_iff {M : EMDP k A} {φ : Set (ESpace k)} {σ : ESpace k → Set A} :
@@ -401,7 +400,8 @@ def gridCell (γ ω : ESpace k) (p : Fin k → ℕ) : Set (ESpace k) :=
 
 theorem gridCell_def (γ ω : ESpace k) (p : Fin k → ℕ) :
     gridCell γ ω p =
-      {s | ∀ i, ω i + (p i : ℝ) * γ i ≤ s i ∧ s i < ω i + ((p i : ℝ) + 1) * γ i} := rfl
+      {s | ∀ i, ω i + (p i : ℝ) * γ i ≤ s i ∧ s i < ω i + ((p i : ℝ) + 1) * γ i} := by
+  rfl
 
 @[simp, grind =]
 theorem mem_gridCell_iff {γ ω : ESpace k} {p : Fin k → ℕ} {s : ESpace k} :
@@ -437,16 +437,17 @@ theorem gridCell_injective {γ ω : ESpace k} (hγ : ∀ i, 0 < γ i) :
 noncomputable def cellIndex (γ ω s : ESpace k) (i : Fin k) : ℕ := ⌊(s i - ω i) / γ i⌋₊
 
 theorem cellIndex_def (γ ω s : ESpace k) (i : Fin k) :
-    cellIndex γ ω s i = ⌊(s i - ω i) / γ i⌋₊ := rfl
+    cellIndex γ ω s i = ⌊(s i - ω i) / γ i⌋₊ := by rfl
 
 @[simp, grind =]
 theorem cellIndex_apply (γ ω s : ESpace k) (i : Fin k) :
-    cellIndex γ ω s i = ⌊(s i - ω i) / γ i⌋₊ := rfl
+    cellIndex γ ω s i = ⌊(s i - ω i) / γ i⌋₊ := by rfl
 
 /-- The unique rectangular grid cell `[s]_{P_γ^ω}` assigned to state `s`. -/
 noncomputable def stateCell (γ ω s : ESpace k) : Set (ESpace k) := gridCell γ ω (cellIndex γ ω s)
 
-theorem stateCell_def (γ ω s : ESpace k) : stateCell γ ω s = gridCell γ ω (cellIndex γ ω s) := rfl
+theorem stateCell_def (γ ω s : ESpace k) : stateCell γ ω s = gridCell γ ω (cellIndex γ ω s) := by
+  rfl
 
 /-- Every state `s` with `ω ≤ s` coordinatewise belongs to `stateCell γ ω s` when `0 < γ`. -/
 theorem mem_stateCell {γ ω s : ESpace k} (hγ : ∀ i, 0 < γ i) (hω : ∀ i, ω i ≤ s i) :
@@ -474,7 +475,7 @@ def gridCells (S : Set (ESpace k)) (γ ω : ESpace k) : Set (Set (ESpace k)) :=
   {C | (∃ p : Fin k → ℕ, C = gridCell γ ω p) ∧ (C ∩ S).Nonempty}
 
 theorem gridCells_def (S : Set (ESpace k)) (γ ω : ESpace k) :
-    gridCells S γ ω = {C | (∃ p : Fin k → ℕ, C = gridCell γ ω p) ∧ (C ∩ S).Nonempty} := rfl
+    gridCells S γ ω = {C | (∃ p : Fin k → ℕ, C = gridCell γ ω p) ∧ (C ∩ S).Nonempty} := by rfl
 
 @[simp, grind =]
 theorem mem_gridCells_iff {S : Set (ESpace k)} {γ ω : ESpace k} {C : Set (ESpace k)} :
@@ -517,7 +518,7 @@ def initSafeCells (S : Set (ESpace k)) (γ ω : ESpace k) (φ : Set (ESpace k)) 
     Set (Set (ESpace k)) := {C ∈ gridCells S γ ω | C ⊆ φ}
 
 theorem initSafeCells_def (S : Set (ESpace k)) (γ ω : ESpace k) (φ : Set (ESpace k)) :
-    initSafeCells S γ ω φ = {C ∈ gridCells S γ ω | C ⊆ φ} := rfl
+    initSafeCells S γ ω φ = {C ∈ gridCells S γ ω | C ⊆ φ} := by rfl
 
 @[simp, grind =]
 theorem mem_initSafeCells_iff {S : Set (ESpace k)} {γ ω : ESpace k} {φ C : Set (ESpace k)} :
@@ -538,11 +539,11 @@ noncomputable def inducedStrategy (γ ω : ESpace k) (ν : Set (ESpace k) → Se
     Set A := ν (stateCell γ ω s)
 
 theorem inducedStrategy_def (γ ω : ESpace k) (ν : Set (ESpace k) → Set A) (s : ESpace k) :
-    inducedStrategy γ ω ν s = ν (stateCell γ ω s) := rfl
+    inducedStrategy γ ω ν s = ν (stateCell γ ω s) := by rfl
 
 @[simp, grind =]
 theorem inducedStrategy_apply (γ ω : ESpace k) (ν : Set (ESpace k) → Set A) (s : ESpace k) :
-    inducedStrategy γ ω ν s = ν (stateCell γ ω s) := rfl
+    inducedStrategy γ ω ν s = ν (stateCell γ ω s) := by rfl
 
 /-- Projection of a concrete trajectory `π` onto its sequence of visited grid cells. -/
 noncomputable def Trajectory.toCellTrajectory (γ ω : ESpace k) (π : Trajectory (ESpace k) A) :
@@ -550,11 +551,11 @@ noncomputable def Trajectory.toCellTrajectory (γ ω : ESpace k) (π : Trajector
 
 @[simp, grind =]
 theorem Trajectory.toCellTrajectory_state (γ ω : ESpace k) (π : Trajectory (ESpace k) A) (i : ℕ) :
-    (π.toCellTrajectory γ ω).state i = stateCell γ ω (π.state i) := rfl
+    (π.toCellTrajectory γ ω).state i = stateCell γ ω (π.state i) := by rfl
 
 @[simp, grind =]
 theorem Trajectory.toCellTrajectory_action (γ ω : ESpace k) (π : Trajectory (ESpace k) A) :
-    (π.toCellTrajectory γ ω).action = π.action := rfl
+    (π.toCellTrajectory γ ω).action = π.action := by rfl
 
 end InducedStrategyDefs
 
@@ -616,7 +617,8 @@ def cellReachable (M : EMDP k A) (γ ω : ESpace k) (C : Set (ESpace k)) (a : A)
 theorem cellReachable_def (M : EMDP k A) (γ ω : ESpace k) (C : Set (ESpace k)) (a : A)
     (C' : Set (ESpace k)) : cellReachable M γ ω C a C' ↔
       C ∈ gridCells M.states γ ω ∧ C' ∈ gridCells M.states γ ω ∧
-        ∃ s ∈ C ∩ M.states, ∃ s' ∈ C' ∩ M.states, 0 < M.transitionDensity s a s' := Iff.rfl
+        ∃ s ∈ C ∩ M.states, ∃ s' ∈ C' ∩ M.states, 0 < M.transitionDensity s a s'
+  := by rfl
 
 @[simp, grind =]
 theorem cellReachable_iff {M : EMDP k A} {γ ω : ESpace k} {C : Set (ESpace k)} {a : A}
@@ -650,7 +652,8 @@ theorem safeStepOrderHom_apply (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpa
     (X : Set (Set (ESpace k))) : safeStepOrderHom M γ ω φ X =
       initSafeCells M.states γ ω φ ∩
         {C ∈ gridCells M.states γ ω |
-          ∃ a : A, ∀ C' ∈ gridCells M.states γ ω, cellReachable M γ ω C a C' → C' ∈ X} := rfl
+          ∃ a : A, ∀ C' ∈ gridCells M.states γ ω, cellReachable M γ ω C a C' → C' ∈ X} :=
+  by rfl
 
 @[simp, grind =]
 theorem mem_safeStepOrderHom_iff {M : EMDP k A} {γ ω : ESpace k} {φ : Set (ESpace k)}
@@ -660,11 +663,11 @@ theorem mem_safeStepOrderHom_iff {M : EMDP k A} {γ ω : ESpace k} {φ : Set (ES
 
 theorem safeStepOrderHom_subset_initSafeCells (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpace k))
     (X : Set (Set (ESpace k))) : safeStepOrderHom M γ ω φ X ⊆ initSafeCells M.states γ ω φ :=
-  fun _ hC ↦ hC.1
+  fun _ hC ↦ ((mem_safeStepOrderHom_iff (M := M)).mp hC).1
 
 theorem safeStepOrderHom_subset_gridCells (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpace k))
     (X : Set (Set (ESpace k))) : safeStepOrderHom M γ ω φ X ⊆ gridCells M.states γ ω :=
-  fun _ hC ↦ hC.1.1
+  fun _ hC ↦ ((mem_safeStepOrderHom_iff (M := M)).mp hC).1.1
 
 /-- Maximal set of safe cells $\mathcal{C}_\varphi$, defined as the greatest fixed point of
 `safeStepOrderHom M γ ω φ`. -/
@@ -672,7 +675,7 @@ def safeCells (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpace k)) : Set (Set
   (safeStepOrderHom M γ ω φ).gfp
 
 theorem safeCells_def (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpace k)) :
-    safeCells M γ ω φ = (safeStepOrderHom M γ ω φ).gfp := rfl
+    safeCells M γ ω φ = (safeStepOrderHom M γ ω φ).gfp := by rfl
 
 /-- Exact fixed-point identity characterizing `safeCells M γ ω φ`. -/
 theorem safeCells_eq (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpace k)) :
@@ -684,7 +687,7 @@ theorem safeCells_eq (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpace k)) :
 
 theorem safeCells_subset_initSafeCells (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpace k)) :
     safeCells M γ ω φ ⊆ initSafeCells M.states γ ω φ := by
-  rw [safeCells_eq]; exact Set.inter_subset_left
+  rw [safeCells_eq M]; exact Set.inter_subset_left
 
 theorem safeCells_subset_gridCells (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpace k)) :
     safeCells M γ ω φ ⊆ gridCells M.states γ ω :=
@@ -743,8 +746,8 @@ def IsCellRun (M : EMDP k A) (γ ω : ESpace k) (πc : Trajectory (Set (ESpace k
   ∀ i, cellReachable M γ ω (πc.state i) (πc.action i) (πc.state (i + 1))
 
 theorem isCellRun_def (M : EMDP k A) (γ ω : ESpace k) (πc : Trajectory (Set (ESpace k)) A) :
-    IsCellRun M γ ω πc ↔ ∀ i, cellReachable M γ ω (πc.state i) (πc.action i) (πc.state (i + 1)) :=
-  Iff.rfl
+    IsCellRun M γ ω πc ↔ ∀ i, cellReachable M γ ω (πc.state i) (πc.action i) (πc.state (i + 1))
+  := by rfl
 
 @[simp, grind =]
 theorem isCellRun_iff {M : EMDP k A} {γ ω : ESpace k} {πc : Trajectory (Set (ESpace k)) A} :
@@ -762,7 +765,7 @@ def IsCellOutcome (M : EMDP k A) (γ ω : ESpace k) (ν : Set (ESpace k) → Set
 
 theorem isCellOutcome_def (M : EMDP k A) (γ ω : ESpace k) (ν : Set (ESpace k) → Set A)
     (πc : Trajectory (Set (ESpace k)) A) :
-    IsCellOutcome M γ ω ν πc ↔ IsCellRun M γ ω πc ∧ ∀ i, πc.action i ∈ ν (πc.state i) := Iff.rfl
+    IsCellOutcome M γ ω ν πc ↔ IsCellRun M γ ω πc ∧ ∀ i, πc.action i ∈ ν (πc.state i) := by rfl
 
 @[simp, grind =]
 theorem isCellOutcome_iff {M : EMDP k A} {γ ω : ESpace k} {ν : Set (ESpace k) → Set A}
@@ -777,7 +780,7 @@ def IsCellShield (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpace k))
 
 theorem isCellShield_def (M : EMDP k A) (γ ω : ESpace k) (φ : Set (ESpace k))
     (ν : Set (ESpace k) → Set A) : IsCellShield M γ ω φ ν ↔
-      ∀ πc, IsCellOutcome M γ ω ν πc → πc.IsSafe (initSafeCells M.states γ ω φ) := Iff.rfl
+      ∀ πc, IsCellOutcome M γ ω ν πc → πc.IsSafe (initSafeCells M.states γ ω φ) := by rfl
 
 @[simp, grind =]
 theorem isCellShield_iff {M : EMDP k A} {γ ω : ESpace k} {φ : Set (ESpace k)}
@@ -807,7 +810,8 @@ cell shield for `M`, `γ`, `ω`, and `φ`, with `0 < γ` and `ω ≤ s` on `M.st
 theorem safety_transfer (M : EMDP k A) {γ ω : ESpace k} {φ : Set (ESpace k)}
     {ν : Set (ESpace k) → Set A} (hγ : ∀ i, 0 < γ i) (hω : ∀ s ∈ M.states, ∀ i, ω i ≤ s i)
     (hν : IsCellShield M γ ω φ ν) : M.IsShield φ (inducedStrategy γ ω ν) := fun π hπ i ↦
-  (hν (π.toCellTrajectory γ ω) (hπ.isCellOutcome_toCellTrajectory hγ hω) i).2
+  (hν (π.toCellTrajectory γ ω)
+    (EMDP.IsOutcome.isCellOutcome_toCellTrajectory (M := M) hγ hω hπ) i).2
     (mem_stateCell hγ (hω _ (hπ.1.state_mem i)))
 
 /-- Literal one-step permissive strategy formula
@@ -819,7 +823,7 @@ def rawPermissiveStrategy (M : EMDP k A) (γ ω : ESpace k) (φ C : Set (ESpace 
 theorem rawPermissiveStrategy_def (M : EMDP k A) (γ ω : ESpace k) (φ C : Set (ESpace k)) :
     rawPermissiveStrategy M γ ω φ C =
       {a : A | ∀ C' ∈ gridCells M.states γ ω,
-        cellReachable M γ ω C a C' → C' ∈ safeCells M γ ω φ} := rfl
+        cellReachable M γ ω C a C' → C' ∈ safeCells M γ ω φ} := by rfl
 
 @[simp, grind =]
 theorem mem_rawPermissiveStrategy_iff {M : EMDP k A} {γ ω : ESpace k} {φ C : Set (ESpace k)}
@@ -853,7 +857,8 @@ def mostPermissiveShield (M : EMDP k A) (γ ω : ESpace k) (φ C : Set (ESpace k
 theorem mostPermissiveShield_def (M : EMDP k A) (γ ω : ESpace k) (φ C : Set (ESpace k)) :
     mostPermissiveShield M γ ω φ C =
       {a : A | C ∈ safeCells M γ ω φ ∧
-        ∀ C' ∈ gridCells M.states γ ω, cellReachable M γ ω C a C' → C' ∈ safeCells M γ ω φ} := rfl
+        ∀ C' ∈ gridCells M.states γ ω, cellReachable M γ ω C a C' → C' ∈ safeCells M γ ω φ} :=
+  by rfl
 
 @[simp, grind =]
 theorem mem_mostPermissiveShield_iff {M : EMDP k A} {γ ω : ESpace k} {φ C : Set (ESpace k)}
@@ -902,8 +907,8 @@ def IsNonBlockingCellStrategy (M : EMDP k A) (γ ω : ESpace k)
 theorem isNonBlockingCellStrategy_def (M : EMDP k A) (γ ω : ESpace k)
     (ν : Set (ESpace k) → Set A) : IsNonBlockingCellStrategy M γ ω ν ↔
       ∀ C ∈ gridCells M.states γ ω, (ν C).Nonempty →
-        ∀ a ∈ ν C, ∀ C' ∈ gridCells M.states γ ω, cellReachable M γ ω C a C' → (ν C').Nonempty :=
-  Iff.rfl
+        ∀ a ∈ ν C, ∀ C' ∈ gridCells M.states γ ω, cellReachable M γ ω C a C' → (ν C').Nonempty
+  := by rfl
 
 @[simp, grind =]
 theorem isNonBlockingCellStrategy_iff {M : EMDP k A} {γ ω : ESpace k}
@@ -915,7 +920,7 @@ theorem isNonBlockingCellStrategy_iff {M : EMDP k A} {γ ω : ESpace k}
 /-- `mostPermissiveShield M γ ω φ` is a non-blocking cell strategy. -/
 theorem isNonBlockingCellStrategy_mostPermissiveShield (M : EMDP k A) (γ ω : ESpace k)
     (φ : Set (ESpace k)) : IsNonBlockingCellStrategy M γ ω (mostPermissiveShield M γ ω φ) :=
-  fun _ _ _ _ ha C' hC' hr ↦ mostPermissiveShield_nonempty_iff.mpr (ha.2 C' hC' hr)
+  fun _ _ _ _ ha C' hC' hr ↦ (mostPermissiveShield_nonempty_iff (M := M)).mpr (ha.2 C' hC' hr)
 
 /-- Every active cell where a non-blocking strategy `ν` is nonempty initiates an infinite cell
 outcome of `ν` when `0 < γ` and `ω` bounds `M.states` from below. -/
@@ -975,7 +980,7 @@ noncomputable def queryGranularity (lower upper : ESpace k) (numCells : Fin k �
 
 @[simp, grind =]
 theorem queryGranularity_apply (lower upper : ESpace k) (numCells : Fin k → ℕ) (i : Fin k) :
-    queryGranularity lower upper numCells i = (upper i - lower i) / (numCells i : ℝ) := rfl
+    queryGranularity lower upper numCells i = (upper i - lower i) / (numCells i : ℝ) := by rfl
 
 /-- `queryGranularity` is strictly positive when `lower < upper` and `0 < numCells`. -/
 theorem queryGranularity_pos {lower upper : ESpace k} {numCells : Fin k → ℕ}
@@ -1184,6 +1189,10 @@ noncomputable def twoDimShieldExample : EMDP 2 Bool where
     · simp only [↓reduceIte]
       rw [setIntegral_fin2_square_ite (by norm_num) (by norm_num) (by norm_num)]; norm_num
 
+@[simp, grind =]
+theorem twoDimShieldExample_states :
+    twoDimShieldExample.states = {s | 0 ≤ s 0 ∧ s 0 ≤ 2 ∧ 0 ≤ s 1 ∧ s 1 ≤ 2} := by rfl
+
 /-- Non-degenerate 2D intended-domain verification on `twoDimShieldExample` with safety property
 `φ = [0, 1] × [0, 1] ⊂ [0, 2] × [0, 2]`: `safeCells` is nonempty, `mostPermissiveShield` equals
 `{true}` on `[0, 1) × [0, 1)`, induces a genuine concrete `EMDP.IsShield`, and admits an explicit
@@ -1257,5 +1266,13 @@ theorem twoDimShieldExample_intendedDomain_witness :
   exact ⟨hφ_ssub, hC₀₀_safe, hshield_eq, hisShield, hout, hisShield π hout⟩
 
 end ConcreteEMDPInstances
+
+attribute [nolint defsWithUnderscore]
+  ESpace EMDP.states EMDP.transitionDensity Trajectory.state Trajectory.action Trajectory.IsSafe
+  uniformStochasticStrategy EMDP.IsRun EMDP.IsStochasticStrategy EMDP.IsStochasticOutcome
+  EMDP.IsOutcome EMDP.IsShield gridCell cellIndex stateCell gridCells initSafeCells
+  inducedStrategy Trajectory.toCellTrajectory cellReachable safeStepOrderHom safeCells IsCellRun
+  IsCellOutcome IsCellShield rawPermissiveStrategy mostPermissiveShield IsNonBlockingCellStrategy
+  queryGranularity rawShieldCounterexampleEMDP twoDimShieldExample
 
 end Papers.arxiv_2508_16345

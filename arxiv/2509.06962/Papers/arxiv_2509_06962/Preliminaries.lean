@@ -21,9 +21,9 @@ This module formalizes Section 2 (`Preliminaries`, Definitions 2.1–2.8) of Elv
 Spaces"* (`arXiv:2509.06962`).
 
 Specifically, it provides the Section 2 interfaces bridging directly to
-`ConeMetric` (`PaperLib.Topology.ConeMetricSpace.Basic`) and
-`ProbabilisticMetric` (`PaperLib.Topology.ProbabilisticMetricSpace.Defs` and
-`PaperLib.Topology.ProbabilisticMetricSpace.Contraction`):
+`ConeMetric` (`PaperLib.Topology.MetricSpace.ConeMetricSpace.Basic`) and
+`ProbabilisticMetric` (`PaperLib.Topology.MetricSpace.ProbabilisticMetricSpace.Defs` and
+`PaperLib.Topology.MetricSpace.ProbabilisticMetricSpace.Contraction`):
 
 1. **Cones and normal cones (Definition 2.1)**: `ConeMetric.IsCone`, `ConeMetric.IsNormalCone`,
    and `ConeMetric.coneLe`.
@@ -66,7 +66,7 @@ Specifically, it provides the Section 2 interfaces bridging directly to
 
 ## Formalization notes
 
-See `Papers/arxiv_2509_06962/README.md` (`## Formalization Notes`) for Definition 2.3(4)
+See `README.md` (`## Formalization Notes`) for Definition 2.3(4)
 (evaluating $F_{x, y}(t) \in P$ where $F_{x, y} : \mathbb{R} \to [0, 1]$ takes real values while
 $P \subseteq E$ lives in an arbitrary Banach space).
 -/
@@ -88,7 +88,8 @@ metric space* over `(E, P, ι)` if `(X, F, T)` satisfies the Menger space axioms
 
 For the standard scalar cone `E = ℝ`, `P = Set.Ici 0`, and `ι = id`, this reduces directly to
 `ProbabilisticMetric.IsMengerSpace F T ∧ IsContinuousTNorm T`. -/
-@[expose] def IsProbConeMetric {X E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose, nolint defsWithUnderscore]
+def IsProbConeMetric {X E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (P : Set E) (ι : ℝ → E) (F : X → X → ℝ → ℝ) (T : ℝ → ℝ → ℝ) : Prop :=
   IsCone P ∧ IsNormalCone P ∧ IsLinearMap ℝ ι ∧ ι 1 ≠ 0 ∧ IsContinuousTNorm T ∧
     IsMengerSpace F T ∧ ∀ x y : X, ∀ t : ℝ, 0 < t → ι (F x y t) ∈ P
@@ -136,7 +137,8 @@ lemma IsProbConeMetric.mem_cone {X E : Type*} [NormedAddCommGroup E] [NormedSpac
   h.2.2.2.2.2.2 x y t ht
 
 /-- Standard real-cone specialization of Definition 2.3 (`E = ℝ`, `P = Set.Ici 0`, `ι = id`). -/
-@[expose] def IsStdProbConeMetric {X : Type*} (F : X → X → ℝ → ℝ) (T : ℝ → ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsStdProbConeMetric {X : Type*} (F : X → X → ℝ → ℝ) (T : ℝ → ℝ → ℝ) : Prop :=
   IsProbConeMetric (Set.Ici (0 : ℝ)) id F T
 
 lemma isStdProbConeMetric_def {X : Type*} (F : X → X → ℝ → ℝ) (T : ℝ → ℝ → ℝ) :

@@ -37,8 +37,9 @@ Formalization of Subsection 5.1 of Derek Courchesne and Sébastien Tremblay,
 - `hadamardSolutionInv`: explicit inverse `(2 ^ n)⁻¹ * (ν p)⁻¹ * (-1) ^ bitInner n p q` over a
   field with `(2 : K) ≠ 0` and `ν p ≠ 0`.
 - `hadamardDiagBasis`, `hadamardDiagBasis_isDiagBasis`,
-  `exists_diagBasis_of_comm_hypercomplex`, `exists_diagBasis_complex_comm_hypercomplex`,
-  `exists_diagBasis_real_multiperplex`, and `not_isDiagBasis_principal_branch_bicomplex`:
+  `exists_diagBasis_of_comm_hypercomplex`, `exists_diagBasis_of_comm_hypercomplex_of_sqRoots`,
+  `exists_diagBasis_complex_comm_hypercomplex`, `exists_diagBasis_real_multiperplex`, and
+  `not_isDiagBasis_principal_branch_bicomplex`:
   constructive diagonalization of commutative hypercomplex algebras with nonvanishing unit squares
   via `T_n` (Theorem 22 and Remark 23, `main.tex:690-762`), together with the sign-choice
   counterexample on `PreMulticomplex ℂ 0 2`.
@@ -55,25 +56,28 @@ Formalization of Subsection 5.1 of Derek Courchesne and Sébastien Tremblay,
   `hadamardSolutionMatrix_isHadamard`.
 - `main.tex:690-759` (Theorem 22):
   `nuOfRoots`, `hadamardDiagBasis`, `hadamardDiagBasis_isDiagBasis`,
-  `exists_diagBasis_of_comm_hypercomplex`, `exists_diagBasis_complex_comm_hypercomplex`,
-  `not_isDiagBasis_principal_branch_bicomplex`.
+  `exists_diagBasis_of_comm_hypercomplex`, `exists_diagBasis_of_comm_hypercomplex_of_sqRoots`,
+  `exists_diagBasis_complex_comm_hypercomplex`, `not_isDiagBasis_principal_branch_bicomplex`.
 - `main.tex:760-762` (Remark 23): `exists_diagBasis_real_multiperplex`.
 
 ## Formalization Notes
 
-Theorem 22 (`main.tex:690-695`) states that `T_n := [ν_q (-1)^{⟨p, q⟩}]` defines a diagonal basis
-for any choice of `ν_q` satisfying `ν_q^2 = s(q, q)`, and its proof chooses `ν_q ∈ {1, i}`
-(`main.tex:697`) and deduces in Eq. (21) (`main.tex:724`)
+Theorem 22 (`main.tex:690-695`) asserts the existence of a diagonal basis with change-of-coordinates
+matrix `T_n := [ν_q (-1)^{⟨p, q⟩}]` satisfying `ν_q^2 = s(q, q)`, and its proof chooses
+`ν_q ∈ {1, i}` (`main.tex:697`) and deduces in Eq. (21) (`main.tex:724`)
 `ν_{q+2^n} = \sqrt{s(2^n,2^n)s(q,q)} = ν_{2^n} ν_q`.
-For the commutative hypercomplex algebra `𝕄_{0,2}(ℂ)` (`u₁^2 = u₂^2 = -1`), taking
-`ν = (1, i, i, 1)` satisfies `ν_q ∈ {1, i}` and `ν_q^2 = s(q, q)` for all `q`, yet violates
-`ν_{q+2^n} = ν_{2^n} ν_q` at `q = 1` (`ν₃ = 1 ≠ -1 = ν₂ ν₁`) and fails to produce a diagonal
-basis (`not_isDiagBasis_principal_branch_bicomplex`). Requiring `ν₀ = 1` and disjoint-bit
-multiplicativity `ν(p ⊕ q) = ν(p) ν(q)` when `p ∧ q = 0` (`nuOfRoots`) restores the theorem. See
-`README.md#formalization-notes`.
+The existential theorem holds unconditionally over `ℂ`
+(`exists_diagBasis_complex_comm_hypercomplex`) and over any field `K` with `(2 : K) ≠ 0` in which
+each `h.sqSign i` has a square root (`exists_diagBasis_of_comm_hypercomplex_of_sqRoots`). However,
+for the commutative hypercomplex algebra `𝕄_{0,2}(ℂ)` (`u₁^2 = u₂^2 = -1`), taking an arbitrary root
+choice `ν = (1, i, i, 1)` satisfies `ν_q ∈ {1, i}` and `ν_q^2 = s(q, q)` for all `q`, yet violates
+`ν_{q+2^n} = ν_{2^n} ν_q` at `q = 1` (`ν₃ = 1 ≠ -1 = ν₂ ν₁`) and fails to produce a diagonal basis
+(`not_isDiagBasis_principal_branch_bicomplex`). Requiring `ν₀ = 1` and disjoint-bit
+multiplicativity `ν(p ⊕ q) = ν(p) ν(q)` when `p ∧ q = 0` (`nuOfRoots`) restores the constructive
+statement (`hadamardDiagBasis_isDiagBasis`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_23369
 
@@ -167,7 +171,7 @@ section SylvesterHadamard
 
 /-- The `2 ^ n × 2 ^ n` Sylvester-Hadamard matrix `H_n` with `(p, q)`-entry
 `(-1) ^ bitInner n p q`. -/
-def sylvesterHadamard (K : Type*) [CommRing K] (n : ℕ) :
+@[expose] def sylvesterHadamard (K : Type*) [CommRing K] (n : ℕ) :
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) K :=
   Matrix.of fun p q ↦ (-1 : K) ^ bitInner n p q
 
@@ -261,7 +265,7 @@ section HadamardSolutionMatrix
 
 /-- The Hadamard-solution matrix `T_n = [ν q * (-1) ^ bitInner n p q]` obtained by scaling column
 `q` of `sylvesterHadamard K n` by `ν q`. -/
-def hadamardSolutionMatrix {K : Type*} [CommRing K] {n : ℕ} (ν : Fin (2 ^ n) → K) :
+@[expose] def hadamardSolutionMatrix {K : Type*} [CommRing K] {n : ℕ} (ν : Fin (2 ^ n) → K) :
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) K :=
   Matrix.of fun p q ↦ ν q * (-1 : K) ^ bitInner n p q
 
@@ -332,7 +336,7 @@ theorem hadamardSolutionMatrix_isHadamard {n : ℕ} {ν : Fin (2 ^ n) → ℂ}
 
 /-- Explicit inverse `(T_n)⁻¹` of `hadamardSolutionMatrix ν` over a field `K`, with `(p, q)`-entry
 `(2 ^ n)⁻¹ * (ν p)⁻¹ * (-1) ^ bitInner n p q`. -/
-def hadamardSolutionInv {K : Type*} [Field K] {n : ℕ} (ν : Fin (2 ^ n) → K) :
+@[expose] def hadamardSolutionInv {K : Type*} [Field K] {n : ℕ} (ν : Fin (2 ^ n) → K) :
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) K :=
   Matrix.of fun p q ↦ (2 ^ n : K)⁻¹ * (ν p)⁻¹ * (-1 : K) ^ bitInner n p q
 
@@ -399,7 +403,7 @@ section ConstructiveDiagonalBasis
 
 /-- Multiplicative column-scaling profile `ν_q = ∏ j, μ j ^ (bin n q j).1` generated by square roots
 `μ : Fin n → K` of the quadratic unit signs. -/
-def nuOfRoots {K : Type*} [CommRing K] {n : ℕ} (μ : Fin n → K) (q : Fin (2 ^ n)) : K :=
+@[expose] def nuOfRoots {K : Type*} [CommRing K] {n : ℕ} (μ : Fin n → K) (q : Fin (2 ^ n)) : K :=
   ∏ j : Fin n, μ j ^ (bin n q j).1
 
 theorem nuOfRoots_def {K : Type*} [CommRing K] {n : ℕ} (μ : Fin n → K) (q : Fin (2 ^ n)) :
@@ -804,6 +808,24 @@ theorem exists_diagBasis_of_comm_hypercomplex {K A : Type*} [Field K] [Ring A] [
   refine ⟨hadamardDiagBasis h h2 ν hν_ne,
     hadamardDiagBasis_isDiagBasis h h2 hcomm hsq_ne ν hν_ne hν hν_zero hν_mul,
     changeOfCoordMatrix_hadamardDiagBasis h h2 ν hν_ne⟩
+
+/-- Existential form of Theorem 22 over any field `K` with `(2 : K) ≠ 0` in which every
+principal unit square `h.sqSign i` admits a square root in `K` (without requiring the caller to
+supply `ν` or `hν_mul`). -/
+theorem exists_diagBasis_of_comm_hypercomplex_of_sqRoots {K A : Type*} [Field K] [Ring A]
+    [Algebra K A] {n : ℕ} (h2 : (2 : K) ≠ 0) (h : HypercomplexBasis K A n)
+    (hcomm : h.lam = 1) (hsq_ne : ∀ i : Fin n, h.sqSign i ≠ 0)
+    (hroots : ∀ i : Fin n, ∃ μ : K, μ ^ 2 = h.sqSign i) :
+    ∃ (ν : Fin (2 ^ n) → K) (bDiag : Module.Basis (Fin (2 ^ n)) K A),
+      (∀ q : Fin (2 ^ n), ν q ^ 2 = hypercomplexMult 1 h.sqSign q q) ∧
+      IsDiagBasis bDiag ∧
+      changeOfCoordMatrix bDiag h.stdBasis = hadamardSolutionMatrix ν := by
+  choose μ hμ using hroots
+  let ν : Fin (2 ^ n) → K := nuOfRoots μ
+  have hν_sq : ∀ q : Fin (2 ^ n), ν q ^ 2 = hypercomplexMult 1 h.sqSign q q := nuOfRoots_sq hμ
+  obtain ⟨bDiag, hbDiag, hT⟩ := exists_diagBasis_of_comm_hypercomplex h2 h hcomm hsq_ne ν hν_sq
+    (nuOfRoots_zero μ) (fun p q hpq ↦ nuOfRoots_bitXor_of_bitAnd_eq_zero μ hpq)
+  exact ⟨ν, bDiag, hν_sq, hbDiag, hT⟩
 
 /-- Every commutative hypercomplex algebra over `ℂ` with nonvanishing unit squares admits a
 multiplicative diagonal basis with unitary column-scaled Sylvester-Hadamard change-of-coordinates

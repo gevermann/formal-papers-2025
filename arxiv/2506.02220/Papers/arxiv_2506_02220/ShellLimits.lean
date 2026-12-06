@@ -39,7 +39,7 @@ on $(1 - \varepsilon, 1 + \varepsilon)$.
 
 ## Source correspondence
 
-- `main.tex` (`\label{prop: sphere dirac delta}`):
+- `main.tex` (Proposition 2.2, Equations (8)-(9), lines 189-208):
   `tendsto_one_div_mul_integral_indicator_norm_Icc`,
   `tendsto_one_div_mul_integral_indicator_Icc_quad_univ`,
   `tendsto_one_div_mul_integral_indicator_Icc_quad`,

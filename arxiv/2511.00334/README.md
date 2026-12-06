@@ -8,7 +8,7 @@ $TG_{m,t}$ breaks log-concavity at $m$ distinct indices (answering a question of
 
 ### 1. Boundary Case `m = 0` in Lemma 1
 
-- **Location**: `TreeMultipleBLCarXiv.tex` (`arXiv:2511.00334`), Lemma 1 (`\label{l:degs}`, lines 169–175).
+- **Location**: `TreeMultipleBLCarXiv.tex` (`arXiv:2511.00334`), Lemma 1 (lines 169–175).
 - **Statement in source**: "Let $m$ and $t$ be two nonnegative integers. Then, $I(S_{2,t}) = I(P_2)^t + x I(P_1)^t$, $I(T_{m,t}) = I(S_{2,t})^m + x I(P_2)^{mt}$ and $\alpha(S_{2,t}) = t + 1$, $\alpha(T_{m,t}) = m(t + 1)$."
 - **Note**: At $m = 0$ (which is included by the hypothesis that $m$ and $t$ are nonnegative integers, matching Definition 1), the tree $T_{0,t}$ consists of a single root vertex $v$ with $0$ children (isomorphic to $P_1$). Its independence polynomial is $I(T_{0,t}) = 1 + x$, so its independence number is $\alpha(T_{0,t}) = 1$, whereas $m(t + 1) = 0 \cdot (t + 1) = 0 \ne 1$.
 - **Formal counterexample**: `Papers.arxiv_2511_00334.indepNum_tTree_zero` and `Papers.arxiv_2511_00334.indepNum_tTree_zero_ne` in `Papers/arxiv_2511_00334/Trees.lean` prove `(tTree 0 t).indepNum = 1` and `(tTree 0 t).indepNum ≠ 0 * (t + 1)` for every `t : ℕ` (with `isTree_tTree 0 t` establishing that `tTree 0 t` satisfies all standing tree hypotheses).
@@ -34,13 +34,13 @@ formal counterexample and adjusted formulation (`1 ≤ m`) in `## Formalization 
 
 ## Module Map
 
-All declarations live in `namespace Papers.arxiv_2511_00334` and are re-exported by
-`Papers/arxiv_2511_00334.lean`:
+All declarations live in `namespace Papers.arxiv_2511_00334` across five modules under
+`Papers/arxiv_2511_00334/`:
 
 | Module | Paper correspondence | Key declarations |
 |:--- |:--- |:--- |
-| `Trees.lean` | Definition 1, Figure 1, Lemma 1 (`l:degs`, `eq:ST`), `eq:ITG`, Definitions 2–3, `eq:main`, `eq:RTRS` | `starlikeTree`, `tTree`, `tgTree`, `isTree_tgTree`, `independencePolynomial_starlikeTree`, `independencePolynomial_tTree`, `indepNum_starlikeTree`, `indepNum_tTree`, `indepNum_tTree_zero_ne`, `independencePolynomial_tgTree`, `indepNum_tgTree`, `reverse_add_of_natDegree_eq`, `reflectedCoeff`, `reverse_independencePolynomial_starlikeTree`, `reverse_independencePolynomial_tTree_three`, `reverse_independencePolynomial_tgTree` |
-| `AsymptoticSeries.lean` | Definition 4, Proposition 1 (`prop:0`) | `IsEventuallyNonnegSeries`, `SeriesThetaMod`, `SeriesThetaMod.add`, `SeriesThetaMod.mul`, `seriesThetaMod_add_and_mul`, `isTheta_choose_pow`, `isLittleO_pow_two_pow` |
-| `AsymptoticEstimates.lean` | Lemma 2 (`l:comp` (i)–(viii)), Lemma 3 (`l:coeffTG`) | `lemma_comp_i` – `lemma_comp_viii`, `lemma_coeffTG`, `reflectedCoeff_isTheta` |
-| `Examples.lean` | Figure 1 (`TG_{2,5}`), final-paragraph examples (`TG_{4,6}`, `TG_{5,6}`) | `tgTree_2_5_indepNum`, `tgTree_2_5_isLogConcaveBrokenAt_iff`, `tgTree_4_6_isLogConcaveBrokenAt_iff`, `tgTree_5_6_isLogConcaveBrokenAt_iff` |
-| `MainResults.lean` | Theorem 1 (`thm:main`) and corollaries | `reflectedCoeff_break_diff_isTheta`, `tgTree_isLogConcaveBrokenAt_eventually`, `tgTree_multiple_breaks_of_logConcavity`, `tgTree_not_isLogConcaveIndepSeq_eventually`, `exists_tree_logConcavity_broken_at_card` |
+| `Trees.lean` | Definition 1, Figure 1, Eqs. (1)–(6), Lemma 1, Definitions 2–3 | `starlikeTree`, `tTree`, `tgTree`, `isTree_tgTree`, `independencePolynomial_starlikeTree`, `independencePolynomial_tTree`, `indepNum_starlikeTree`, `indepNum_tTree`, `indepNum_tTree_zero_ne`, `independencePolynomial_tgTree`, `indepNum_tgTree`, `reverse_add_of_natDegree_eq`, `reflectedCoeff`, `reverse_independencePolynomial_starlikeTree`, `reverse_independencePolynomial_tTree_three`, `reverse_independencePolynomial_tgTree` |
+| `AsymptoticSeries.lean` | Definition 4, Proposition 1 | `IsEventuallyNonnegSeries`, `SeriesThetaMod`, `SeriesThetaMod.add`, `SeriesThetaMod.mul`, `seriesThetaMod_add_and_mul`, `isTheta_choose_pow`, `isLittleO_pow_two_pow` |
+| `AsymptoticEstimates.lean` | Lemma 2 (i)–(viii), Lemma 3 | `lemma_comp_i` – `lemma_comp_viii`, `lemma_coeffTG`, `reflectedCoeff_isTheta` |
+| `Examples.lean` | Figure 1 (`TG_{2,5}`), Section 2 final-paragraph examples (`TG_{4,6}`, `TG_{5,6}`) | `tgTree_2_5_indepNum`, `tgTree_2_5_isLogConcaveBrokenAt_iff`, `tgTree_4_6_isLogConcaveBrokenAt_iff`, `tgTree_5_6_isLogConcaveBrokenAt_iff` |
+| `MainResults.lean` | Theorem 1 and Section 1 | `reflectedCoeff_break_diff_isTheta`, `tgTree_isLogConcaveBrokenAt_eventually`, `tgTree_multiple_breaks_of_logConcavity`, `tgTree_not_isLogConcaveIndepSeq_eventually`, `exists_tree_logConcavity_broken_at_card` |

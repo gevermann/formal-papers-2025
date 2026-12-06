@@ -31,7 +31,7 @@ Formalization of the *Generalizing and Reducing Rounds (Sketch)* subsection of M
   inverse Kronecker map `kron t f` (`main.tex:909`).
 - Mixed-radix Kronecker evaluation identity `eval_eq_eval_kron_pow` (`main.tex:913-917`).
 - Generalized Round-1 sumcheck consistency `generalized_direct_round_sum` (`main.tex:923-925`).
-- Existence and uniqueness of the quotient decomposition Eq. (7) (`eq:quotients`,
+- Existence and uniqueness of the quotient decomposition Eq. (8) (`eq:quotients`,
   `main.tex:939-941`): `kron_quotient_decomposition` and `kron_quotient_decomposition_unique`.
 - Triangular schedule `t_j = j` round count `triangular_sum_eq` (`main.tex:965-970`) and linear
   prover work bound `triangular_work_sum_lt` (`∑_{j=1}^c 2^(j - j(j-1)/2) < 5.3`,
@@ -301,7 +301,7 @@ private theorem X_pow_sub_C_dvd_pow_sub (a k : ℕ) (z : F) :
   obtain ⟨q, hq⟩ := hdvd
   exact ⟨q, by rw [hq, mul_comm]⟩
 
-/-- **Equation (7) — Quotient Decomposition Existence (`eq:quotients`, `main.tex:939-941`)**:
+/-- **Equation (8) — Quotient Decomposition Existence (`eq:quotients`, `main.tex:939-941`)**:
 for any `t : Fin c → ℕ`, `f : Polynomial F` with `f.degree < 2 ^ (∑ j, t j)`, and `z : Fin c → F`,
 there exist polynomials `q : Fin c → Polynomial F` with `(q j * (X^{b_j} - z_j)).degree <
 b_j * 2^{t_j}` such that
@@ -479,7 +479,7 @@ theorem kron_quotient_decomposition : ∀ {c : ℕ} (t : Fin c → ℕ) (f : Pol
         rw [Fin.snoc_castSucc, kronBase_castSucc]
         exact hq'deg j
 
-/-- **Equation (7) — Quotient Decomposition Uniqueness (`eq:quotients`, `main.tex:939-941`)**:
+/-- **Equation (8) — Quotient Decomposition Uniqueness (`eq:quotients`, `main.tex:939-941`)**:
 the constant `s` and quotients `q` satisfying `(q j * (X^{b_j} - z_j)).degree < b_j * 2^{t_j}`
 are uniquely determined by `f`. -/
 theorem kron_quotient_decomposition_unique : ∀ {c : ℕ} (t : Fin c → ℕ) (z : Fin c → F)

@@ -18,7 +18,7 @@ public import Mathlib.Topology.Order.IntermediateValue
 # Optimal Value-at-Risk Level (Theorem 2)
 
 Empirical CDF bridge to `ProbabilityTheory.cdf`, concavity supergradient analysis for the VaR
-subproblem `varSubObj`, Theorem 2 (`\label{theorem:t_solution}`, Equation (13)) over all
+subproblem `varSubObj`, Theorem 2 (`main.tex:225-232`, Equation (13)) over all
 $t \in \mathbb{R}$, uniqueness and continuity of the canonical VaR maximizer `optimalVar`,
 two-sided exponential bounds on `optimalVar`, and the non-degenerate 2-terminal boundary
 counterexample for large $\mu$.
@@ -32,7 +32,7 @@ counterexample for large $\mu$.
 - `varSubObj_le_zero_of_nonpos`, `varSubObj_le_tangent`: global nonpositive dominance and
   supergradient inequality for `varSubObj`.
 - `exists_optimal_var_eq_one_sub_alpha`, `exists_optimal_var_kkt`: **Theorem 2**
-  (`\label{theorem:t_solution}`) globally maximizing `varSubObj` over all $t \in \mathbb{R}$.
+  (`main.tex:225-232`) globally maximizing `varSubObj` over all $t \in \mathbb{R}$.
 - `optimalVar`, `optimalVar_nonneg`, `optimalVar_is_maximizer`, `optimalVar_kkt`,
   `unique_optimal_var_kkt_of_lt_one`, `continuousOn_optimalVar_of_lt_one`: canonical VaR
   maximizer $t^*(\mu)$, uniqueness, and continuity on $(0, \infty)$.
@@ -43,8 +43,7 @@ counterexample for large $\mu$.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.10838v1`), Section 3.2 Theorem 2
-  (`\label{theorem:t_solution}`, Equation (13)).
+- `main.tex` (`arXiv:2507.10838v1`), Section 3.2 Theorem 2 (`main.tex:225-232`, Equation (13)).
 -/
 
 public section
@@ -473,15 +472,15 @@ private lemma exists_high_varStationarityLhs_eq_zero {N_U : ℕ} (hN : 0 < N_U) 
       fun _ ↦ 0 := funext hZero
   rw [hFun, empExpect_const hN]
 
-/-- **Theorem 2 (Optimal Value-at-Risk, `\label{theorem:t_solution}`, Equation (13))**:
-When $0 < \alpha < 1$, $\mu > 0$, $\sigma_i^2 > 0$, and the interior condition
-$1 - \alpha \le \Phi(0)$ holds (satisfied at every optimal dual multiplier when $P_0 > 0$),
-there exists $t^* \ge 0$ globally maximizing `varSubObj α μ σSq` over all $t \in \mathbb{R}$
-and satisfying Equation (13):
+/-- **Theorem 2 (Optimal Value-at-Risk, `main.tex:225-232`, Equation (13))**:
+When $0 < \alpha \le 1$, $\mu > 0$, $\sigma_i^2 > 0$, and the interior condition
+$1 - \alpha \le \Phi(0)$ holds (automatic for $\alpha = 1$, and satisfied at every optimal dual
+multiplier when $P_0 > 0$), there exists $t^* \ge 0$ globally maximizing `varSubObj α μ σSq` over
+all $t \in \mathbb{R}$ and satisfying Equation (13):
 $F_{\sigma^2}(e^{-t^*}/(\mu\alpha)) - \frac{\mu\alpha}{e^{-t^*}}\mathbb{E}[\sigma^2
 \mathbf{1}_{\{\sigma^2 \le e^{-t^*}/(\mu\alpha)\}}] = 1 - \alpha$. -/
 theorem exists_optimal_var_eq_one_sub_alpha {N_U : ℕ} (hN : 0 < N_U) {α μ : ℝ} (hα : 0 < α)
-    (hα1 : α < 1) (hμ : 0 < μ) {σSq : Fin N_U → ℝ} (hσ : ∀ i, 0 < σSq i)
+    (hα1 : α ≤ 1) (hμ : 0 < μ) {σSq : Fin N_U → ℝ} (hσ : ∀ i, 0 < σSq i)
     (hInt : 1 - α ≤ varStationarityLhs α μ σSq 0) :
     ∃ tStar : ℝ, 0 ≤ tStar ∧
       (∀ t : ℝ, varSubObj α μ σSq t ≤ varSubObj α μ σSq tStar) ∧
@@ -512,24 +511,9 @@ theorem exists_optimal_var_kkt {N_U : ℕ} (hN : 0 < N_U) {α μ : ℝ} (hα : 0
       varStationarityLhs α μ σSq tStar ≤ 1 - α ∧
       (tStar = 0 ∨ varStationarityLhs α μ σSq tStar = 1 - α) := by
   by_cases hInt : 1 - α ≤ varStationarityLhs α μ σSq 0
-  · by_cases hαLt : α < 1
-    · obtain ⟨tStar, ht0, hMax, hEq⟩ :=
-        exists_optimal_var_eq_one_sub_alpha hN hα hαLt hμ hσ hInt
-      exact ⟨tStar, ht0, hMax, hEq.le, Or.inr hEq⟩
-    · have hαEq : α = 1 := le_antisymm hα1 (not_lt.mp hαLt)
-      subst hαEq
-      obtain ⟨tHi, htHi0, hHiZero⟩ :=
-        exists_high_varStationarityLhs_eq_zero hN (zero_lt_one : (0 : ℝ) < 1) hμ hσ
-      have hMaxNonneg : ∀ t : ℝ, 0 ≤ t → varSubObj 1 μ σSq t ≤ varSubObj 1 μ σSq tHi := by
-        intro t ht
-        have hTan := varSubObj_le_tangent hN (zero_lt_one : (0 : ℝ) < 1) hμ hσ htHi0 ht
-        rw [hHiZero] at hTan
-        norm_num at hTan
-        linarith
-      refine ⟨tHi, htHi0, fun t ↦ ?_, by linarith, Or.inr (by linarith)⟩
-      rcases le_total t 0 with ht | ht
-      · exact (varSubObj_le_zero_of_nonpos hN zero_lt_one hμ hσ ht).trans (hMaxNonneg 0 le_rfl)
-      · exact hMaxNonneg t ht
+  · obtain ⟨tStar, ht0, hMax, hEq⟩ :=
+      exists_optimal_var_eq_one_sub_alpha hN hα hα1 hμ hσ hInt
+    exact ⟨tStar, ht0, hMax, hEq.le, Or.inr hEq⟩
   · push Not at hInt
     have hMaxNonneg : ∀ t : ℝ, 0 ≤ t → varSubObj α μ σSq t ≤ varSubObj α μ σSq 0 := by
       intro t ht

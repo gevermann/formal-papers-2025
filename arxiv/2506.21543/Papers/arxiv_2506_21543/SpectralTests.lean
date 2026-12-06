@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Urmisha Chatterjee, Karissa Huang,
    Ritabrata Karmakar, B. R. Vinay Kumar, Gábor Lugosi, Nandan Malhotra, Anirban Mandal, Maruf
-   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543 (draft 2026-05-28),
+   Alam Tarafdar, "Detecting weighted hidden cliques", arXiv:2506.21543v2 (draft 2026-05-28),
    https://arxiv.org/abs/2506.21543. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,19 +47,20 @@ under known densities (or a known separation subset).
 
 ## Source correspondence
 
-From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543`,
+From `arxiv_draft_May28_2026.tex` (`arXiv:2506.21543v2`,
 draft 2026-05-28):
 
-- Section 3.1:
+- Section 3.1 (Equation (3) and Theorem 3.6, `arxiv_draft_May28_2026.tex:254-275`):
   `indicatorWeights`, `densitySpectralTest`, `testRisk_densitySpectralTest_le_of_known_densities`,
   `eventually_testRisk_densitySpectralTest_le`, `exists_tendsto_zero_spectral_known_densities`.
-- Section 3.2 (`\label{thm:Spectral_bdd_diff_means}`, remark on `\cB \subset \cA`):
+- Section 3.2 (Theorem 3.8 and subset remark on `B ⊆ A`, `arxiv_draft_May28_2026.tex:287-291`):
   `spectralTest`, `spectralBddThreshold`, `testRisk_spectralTest_le_of_bdd_diff_means`,
   `eventually_testRisk_spectralTest_le_of_bdd_diff_means`,
   `exists_tendsto_zero_spectral_bdd_diff_means`, `measureReal_le_of_subset_density_lt`,
   `testRisk_densitySpectralTest_le`, `eventually_testRisk_densitySpectralTest_le_of_pos`,
   `exists_tendsto_zero_densitySpectralTest`.
-- Section 4.5 and Section 4.7: finite-sample `\epsilon`-net and Hoeffding proofs.
+- Section 4.5 and Section 4.7 (`arxiv_draft_May28_2026.tex:422-431,500-564`):
+  finite-sample `ε`-net and Hoeffding proofs.
 
 ## Formalization Notes
 

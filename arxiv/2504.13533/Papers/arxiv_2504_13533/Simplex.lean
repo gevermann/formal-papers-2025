@@ -52,10 +52,10 @@ projections `P_k`.
 From `arXiv:2504.13533v2` (`SESGv2.tex`, Sections 1–3):
 * State space `S_{N,E}`, uniform measure `σ_{N,E}`, Hilbert space `H_{N,E}` (Section 1) ->
   `energySimplex`, `uniformSimplexMeasure`, `EnergySpace`, `constOne`, `scaleOp`.
-* Marginal distribution `\label{BETAMARG}` (Section 2) -> `marginalMeasure`,
+* Marginal distribution Eq. (2.2) (Section 2) -> `marginalMeasure`,
   `measurePreserving_coordProj`, `integral_pow_marginalMeasure`.
-* Definition `\label{PKOPDEF}` (Section 2) -> `coordSigma`, `coordProjOp`.
-* Definition `\label{KNHSDEF}` (Section 3) -> `MarginalSpace`, `marginalConstOne`, `coordEmbed`.
+* Definition 2.1 (Section 2) -> `coordSigma`, `coordProjOp`.
+* Definition 3.1 (Section 3) -> `MarginalSpace`, `marginalConstOne`, `coordEmbed`.
 -/
 
 public section
@@ -462,7 +462,7 @@ theorem memLp_pow_marginalMeasure {N : ℕ} (hN : 2 ≤ N) (n : ℕ) (p : ℝ≥
   rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hη.1 n)]
   exact pow_le_pow_left₀ hη.1 hη.2 n
 
-/-- The Hilbert space `K_N = L²([0, N], ν_N)` (Definition `\label{KNHSDEF}`). -/
+/-- The Hilbert space `K_N = L²([0, N], ν_N)` (Definition 3.1). -/
 abbrev MarginalSpace (N : ℕ) := MeasureTheory.Lp ℝ 2 (marginalMeasure N)
 
 /-- The constant `1` function in `MarginalSpace N`. -/
@@ -560,7 +560,7 @@ theorem coordSigma_le (N : ℕ) (k : Fin N) :
   Measurable.comap_le (PiLp.continuous_apply 2 (fun _ : Fin N ↦ ℝ) k).measurable
 
 /-- The orthogonal projection `P_k` onto the subspace of functions depending only on `η_k`
-(Definition `\label{PKOPDEF}`). -/
+(Definition 2.1). -/
 def coordProjOp (N : ℕ) (k : Fin N) : EnergySpace N 1 →L[ℝ] EnergySpace N 1 :=
   (lpMeas ℝ ℝ (coordSigma N k) 2 (uniformSimplexMeasure N 1)).subtypeL.comp
     (condExpL2 ℝ ℝ (coordSigma_le N k))

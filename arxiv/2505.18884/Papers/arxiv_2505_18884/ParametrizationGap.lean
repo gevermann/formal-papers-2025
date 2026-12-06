@@ -51,7 +51,8 @@ Concrete counterexamples and joint non-vacuity witnesses live in
   `Papers.arxiv_2505_18884.convexOn_expectedAdvLoss`,
   `Papers.arxiv_2505_18884.finite_support_slater_strong_duality`
 * `Papers.arxiv_2505_18884.parametrization_gap_repaired`,
-  `Papers.arxiv_2505_18884.parametrization_gap_unit_lipschitz`
+  `Papers.arxiv_2505_18884.parametrization_gap_unit_lipschitz`,
+  `Papers.arxiv_2505_18884.parametrization_gap_finite_support`
 
 ## Source correspondence
 
@@ -59,7 +60,8 @@ Concrete counterexamples and joint non-vacuity witnesses live in
 * `sec/appendix.tex:275-307`: `tightFidelityClass`, `tildePrimalOptVal`, `tildeLagrangian`,
   `tildeLagrangian_eq_lagrangian_add`, `dualOptVal_ge_tildeInf_sub`,
   `finite_support_slater_strong_duality`
-* `sec/appendix.tex:309-342`: `parametrization_gap_repaired`, `parametrization_gap_unit_lipschitz`
+* `sec/appendix.tex:309-342`: `parametrization_gap_repaired`, `parametrization_gap_unit_lipschitz`,
+  `parametrization_gap_finite_support`
 * `sec/appendix.tex:343-351`: `abs_lagrangian_sub_le`, `dualOptVal_sub_paramDualOptVal_le`
 
 ## Formalization Notes
@@ -68,10 +70,18 @@ In `arXiv:2505.18884v1`, Appendix B (`sec/appendix.tex:309-342`) concludes $\til
 a.e. from complementary slackness, drops $-\eta \mathbb{E}[\tilde\lambda^*(x)]$ in passing from
 $d^* \ge \tilde p^* - \eta \mathbb{E}[\tilde\lambda^*(x)]$ to $d^* \ge \tilde p^*$, and drops $L_d$
 and pointwise slack alignment in the approximation step; `parametrization_gap_repaired` proves the
-corrected lower bound (see `ParametrizationWitnesses.lean` for concrete counterexamples).
+corrected lower bound (see `ParametrizationWitnesses.lean` for concrete counterexamples). For
+general probability measures, `parametrization_gap_repaired` takes strong duality `htildeStrong` of
+the convexified tightened problem as an explicit hypothesis, while
+`finite_support_slater_strong_duality` and `parametrization_gap_finite_support` discharge it
+unconditionally (with an explicit $L^1$ multiplier bound) whenever $\mu$ has finite support.
+In `dualOptVal_sub_paramDualOptVal_le` (`sec/appendix.tex:343-351`), an explicit uniform a.e.
+residual bound $M$ on $|d(\phi(x), \phi_0(x)) - \rho m(x)|$ is included because $L^1(\mu)$-closeness
+of dual multipliers within $\xi$ only yields an $O(\xi)$ dual error bound under bounded constraint
+residuals.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,8 +106,9 @@ theorem dualOptValEReal_le_primalOptValEReal {X Y : Type*} [MeasurableSpace X] [
     (⨆ lam ∈ Lambda, ⨅ φ ∈ H, (lagrangian μ d Δ φ₀ m ρ φ lam : EReal)) ≤
       ⨅ φ ∈ fidelityClass μ d φ₀ m ρ H, (expectedAdvLoss μ d Δ φ φ₀ : EReal) := by
   refine iSup₂_le fun lam hlam ↦ le_iInf₂ fun φ hφ ↦ ?_
-  exact iInf₂_le_of_le φ hφ.1 (EReal.coe_le_coe_iff.mpr
-    (lagrangian_le_expectedAdvLoss_of_mem hφ (hLambda hlam) (hintL φ hφ lam hlam) (hintAdv φ hφ)))
+  exact iInf₂_le_of_le φ (mem_fidelityClass_iff.mp hφ).1 (EReal.coe_le_coe_iff.mpr
+    (lagrangian_le_expectedAdvLoss_of_mem hφ (mem_dualCone_iff.mp (hLambda hlam))
+      (hintL φ hφ lam hlam) (hintAdv φ hφ)))
 
 /-- Real-valued weak duality `dualOptVal ≤ primalOptVal` when `Lambda ⊆ dualCone X`, `d ≥ 0`,
 `fidelityClass` is nonempty, and integrability holds on feasible `φ ∈ H_ρ` and `lam ∈ Lambda`. -/
@@ -111,8 +122,9 @@ theorem dualOptVal_le_primalOptVal {X Y : Type*} [MeasurableSpace X] [Add X]
       Integrable (fun x ↦ pointwiseAdvLoss d Δ φ φ₀ x +
         lam x * (d (φ x) (φ₀ x) - ρ * m x)) μ) :
     dualOptVal μ d Δ φ₀ m ρ H Lambda ≤ primalOptVal μ d Δ φ₀ m ρ H := by
-  have hprimal_nn : 0 ≤ primalOptVal μ d Δ φ₀ m ρ H :=
-    Real.sInf_nonneg fun _ ⟨ψ, _, h⟩ ↦ h ▸ expectedAdvLoss_nonneg μ hd Δ ψ φ₀
+  have hprimal_nn : 0 ≤ primalOptVal μ d Δ φ₀ m ρ H := by
+    rw [primalOptVal_def]
+    exact Real.sInf_nonneg fun _ ⟨ψ, _, h⟩ ↦ h ▸ expectedAdvLoss_nonneg μ hd Δ ψ φ₀
   rcases Lambda.eq_empty_or_nonempty with rfl | hLne
   · simp [dualOptVal_def, hprimal_nn]
   · rw [dualOptVal_def]
@@ -122,8 +134,10 @@ theorem dualOptVal_le_primalOptVal {X Y : Type*} [MeasurableSpace X] [Add X]
     · rw [primalOptVal_def]
       refine le_csInf (hne.image _) ?_
       rintro _ ⟨φ, hφ, rfl⟩
-      exact (csInf_le hbdd ⟨φ, hφ.1, rfl⟩).trans
-        (lagrangian_le_expectedAdvLoss_of_mem hφ (hLambda hlam)
+      dsimp only
+      rw [dualEval_def]
+      exact (csInf_le hbdd ⟨φ, (mem_fidelityClass_iff.mp hφ).1, rfl⟩).trans
+        (lagrangian_le_expectedAdvLoss_of_mem hφ (mem_dualCone_iff.mp (hLambda hlam))
           (hintL φ hφ lam hlam) (hintAdv φ hφ))
     · dsimp only
       rw [dualEval_def, Real.sInf_of_not_bddBelow hbdd]
@@ -206,7 +220,7 @@ theorem dualOptVal_sub_paramDualOptVal_le {X Y : Type*} [MeasurableSpace X] [Add
           have h2 := (abs_sub_le_iff.mp (hpt φ hφ)).2
           linarith
         have hle_lam_ω : dualEval μ d Δ φ₀ m ρ H lam - M * ξ ≤ dualEval μ d Δ φ₀ m ρ H lam_ω := by
-          rw [dualEval_def]
+          rw [dualEval_def, dualEval_def]
           refine le_csInf (hH.image _) ?_
           rintro _ ⟨φ, hφ, rfl⟩
           have hcs := csInf_le hbdd_lam ⟨φ, hφ, rfl⟩
@@ -224,8 +238,9 @@ theorem dualOptVal_sub_paramDualOptVal_le {X Y : Type*} [MeasurableSpace X] [Add
         rw [dualEval_def, dualEval_def, Real.sInf_of_not_bddBelow hnb_lam,
           Real.sInf_of_not_bddBelow hbw]
         exact le_add_of_nonneg_right (mul_nonneg hM hξ)
-    have hsup_ω : dualEval μ d Δ φ₀ m ρ H lam_ω ≤ dualOptVal μ d Δ φ₀ m ρ H Lambda_Ω :=
-      le_csSup (hbdd.mono (image_mono hsub)) ⟨lam_ω, hlam_ω, rfl⟩
+    have hsup_ω : dualEval μ d Δ φ₀ m ρ H lam_ω ≤ dualOptVal μ d Δ φ₀ m ρ H Lambda_Ω := by
+      rw [dualOptVal_def]
+      exact le_csSup (hbdd.mono (image_mono hsub)) ⟨lam_ω, hlam_ω, rfl⟩
     linarith
   exact ⟨sub_nonneg.mpr hlow, sub_le_iff_le_add'.mpr (by linarith)⟩
 
@@ -247,10 +262,10 @@ lemma tightFidelityClass_def {X Y : Type*} [MeasurableSpace X] [AddCommMonoid Y]
     (μ : Measure X) (d : Y → Y → ℝ) (φ₀ : X → Y) (m : X → ℝ) (ρ η : ℝ)
     (H : Set (X → Y)) :
     tightFidelityClass μ d φ₀ m ρ η H =
-      {g ∈ convexHull ℝ H | ∀ᵐ x ∂μ, d (g x) (φ₀ x) ≤ ρ * m x - η} := rfl
+      {g ∈ convexHull ℝ H | ∀ᵐ x ∂μ, d (g x) (φ₀ x) ≤ ρ * m x - η} := by rfl
 
 /-- Membership characterization for `tightFidelityClass`. -/
-@[simp, grind =] theorem mem_tightFidelityClass_iff {X Y : Type*} [MeasurableSpace X]
+@[grind =] theorem mem_tightFidelityClass_iff {X Y : Type*} [MeasurableSpace X]
     [AddCommMonoid Y] [Module ℝ Y] {μ : Measure X} {d : Y → Y → ℝ} {φ₀ : X → Y}
     {m : X → ℝ} {ρ η : ℝ} {H : Set (X → Y)} {g : X → Y} :
     g ∈ tightFidelityClass μ d φ₀ m ρ η H ↔
@@ -270,7 +285,7 @@ lemma tildePrimalOptVal_def {X Y : Type*} [MeasurableSpace X] [Add X]
     (μ : Measure X) (d : Y → Y → ℝ) (Δ : Set X) (φ₀ : X → Y) (m : X → ℝ) (ρ η : ℝ)
     (H : Set (X → Y)) :
     tildePrimalOptVal μ d Δ φ₀ m ρ η H =
-      sInf ((fun g ↦ expectedAdvLoss μ d Δ g φ₀) '' tightFidelityClass μ d φ₀ m ρ η H) := rfl
+      sInf ((fun g ↦ expectedAdvLoss μ d Δ g φ₀) '' tightFidelityClass μ d φ₀ m ρ η H) := by rfl
 
 /-- When $d \ge 0$, `tildePrimalOptVal` is nonnegative. -/
 theorem tildePrimalOptVal_nonneg {X Y : Type*} [MeasurableSpace X] [Add X]
@@ -303,7 +318,7 @@ lemma tildeLagrangian_def {X Y : Type*} [MeasurableSpace X] [Add X]
     (μ : Measure X) (d : Y → Y → ℝ) (Δ : Set X) (φ₀ : X → Y) (m : X → ℝ) (ρ η : ℝ)
     (g : X → Y) (lam : X → ℝ) :
     tildeLagrangian μ d Δ φ₀ m ρ η g lam =
-      ∫ x, (pointwiseAdvLoss d Δ g φ₀ x + lam x * (d (g x) (φ₀ x) - ρ * m x + η)) ∂μ := rfl
+      ∫ x, (pointwiseAdvLoss d Δ g φ₀ x + lam x * (d (g x) (φ₀ x) - ρ * m x + η)) ∂μ := by rfl
 
 /-- Decomposition $\tilde{L}(g, \lambda) = L(g, \lambda) + \eta\,\mathbb{E}[\lambda(x)]$ under
 integrability. -/
@@ -803,11 +818,11 @@ theorem parametrization_gap_repaired {k : ℕ} {Y : Type*} [NormedAddCommGroup Y
         η * ∫ x, lam_tilde x ∂μ ≤
       dualOptVal μ d Δ φ₀ m ρ H Lambda := by
   have hφ_feas : φ_tilde ∈ fidelityClass μ d φ₀ m ρ H := by
-    refine ⟨hφMem, ?_⟩
+    refine mem_fidelityClass_iff.mpr ⟨hφMem, ?_⟩
     filter_upwards [hgMem.2, hApprox] with x hxg hxap
     have hd_diff : d (φ_tilde x) (φ₀ x) - d (gStar x) (φ₀ x) ≤ L_d * ‖gStar x - φ_tilde x‖ := by
       rw [norm_sub_rev]
-      exact (le_abs_self _).trans (hd (φ_tilde x) (gStar x) (φ₀ x))
+      exact (le_abs_self _).trans (isFirstArgLipschitz_iff.mp hd (φ_tilde x) (gStar x) (φ₀ x))
     linarith
   have hp_le : primalOptVal μ d Δ φ₀ m ρ H ≤ expectedAdvLoss μ d Δ φ_tilde φ₀ :=
     primalOptVal_le_of_mem hd_nn hφ_feas
@@ -872,6 +887,83 @@ theorem parametrization_gap_unit_lipschitz {k : ℕ} {Y : Type*}
         ≤ ∫ _x, η ∂μ := integral_mono_ae hnorm (integrable_const η) hApprox
       _ = η := hconst
   rw [one_mul] at hmain
+  linarith
+
+/-- Unconditional finite-support parametrization gap lower bound: when `μ` is a finitely
+supported probability measure, `u ↦ d u c` is convex, and `φ_slater ∈ convexHull ℝ H` satisfies
+uniform Slater slack `s_min > 0` on the support of `μ`, `finite_support_slater_strong_duality`
+discharges strong duality and the $L^1$ multiplier bound automatically. -/
+theorem parametrization_gap_finite_support {k : ℕ} {Y : Type*}
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {μ : Measure (EuclideanSpace ℝ (Fin k))} [IsProbabilityMeasure μ]
+    (hfin : ∃ S : Finset (EuclideanSpace ℝ (Fin k)), μ (S : Set _)ᶜ = 0)
+    {d : Y → Y → ℝ} {L_d : ℝ} (hd : IsFirstArgLipschitz d L_d) (hLd : 0 ≤ L_d)
+    (hd_nn : ∀ u v, 0 ≤ d u v)
+    (hd_conv : ∀ c, ConvexOn ℝ Set.univ (fun u ↦ d u c))
+    {Δ : Set (EuclideanSpace ℝ (Fin k))} (hΔ : Δ.Nonempty) {ε : ℝ}
+    (hΔsub : Δ ⊆ lInfBall k ε) (hε : 0 ≤ ε)
+    {φ₀ : EuclideanSpace ℝ (Fin k) → Y} {m : EuclideanSpace ℝ (Fin k) → ℝ} {ρ η : ℝ}
+    (hη : 0 ≤ η)
+    {H : Set (EuclideanSpace ℝ (Fin k) → Y)} (hH : H.Nonempty)
+    (hne_feas : (fidelityClass μ d φ₀ m ρ H).Nonempty)
+    (hbddConv : ∀ g ∈ convexHull ℝ H, ∀ x, BddAbove ((fun δ ↦ d (g (x + δ)) (φ₀ x)) '' Δ))
+    {φ_slater : EuclideanSpace ℝ (Fin k) → Y} (hφ_mem : φ_slater ∈ convexHull ℝ H)
+    {s_min : ℝ} (hs_pos : 0 < s_min)
+    (hs_slack : ∀ x : EuclideanSpace ℝ (Fin k), 0 < μ.real {x} →
+      d (φ_slater x) (φ₀ x) + s_min ≤ ρ * m x - η)
+    {gStar φ_tilde : EuclideanSpace ℝ (Fin k) → Y}
+    (hgMem : gStar ∈ tightFidelityClass μ d φ₀ m ρ η H)
+    (hgMin : ∀ g ∈ tightFidelityClass μ d φ₀ m ρ η H,
+      expectedAdvLoss μ d Δ gStar φ₀ ≤ expectedAdvLoss μ d Δ g φ₀)
+    (hφMem : φ_tilde ∈ H) {L : ℝ≥0}
+    (hLip : LipschitzWith L (fun x ↦ gStar x - φ_tilde x))
+    (hApprox : ∀ᵐ x ∂μ, L_d * ‖gStar x - φ_tilde x‖ ≤ η) :
+    primalOptVal μ d Δ φ₀ m ρ H -
+        L_d * (√(k : ℝ) * (L : ℝ) * ε + ∫ x, ‖gStar x - φ_tilde x‖ ∂μ) -
+        η * ((expectedAdvLoss μ d Δ φ_slater φ₀ -
+          tildePrimalOptVal μ d Δ φ₀ m ρ η H) / s_min) ≤
+      dualOptVal μ d Δ φ₀ m ρ H (dualCone (EuclideanSpace ℝ (Fin k))) := by
+  obtain ⟨S, hS⟩ := hfin
+  have hSlater : ∀ x : EuclideanSpace ℝ (Fin k), 0 < μ.real {x} →
+      d (φ_slater x) (φ₀ x) < ρ * m x - η :=
+    fun x hx ↦ by linarith [hs_slack x hx]
+  obtain ⟨lam_tilde, hlam_nn, htilde_ge, hstrong, hL1⟩ :=
+    finite_support_slater_strong_duality ⟨S, hS⟩ hd_nn hd_conv hΔ φ₀ m ρ η H
+      hbddConv hφ_mem hSlater
+  have hL1_bound := hL1 hs_pos hs_slack
+  obtain ⟨φf, hφf⟩ := hne_feas
+  have hbddDual : BddAbove ((fun lam ↦ dualEval μ d Δ φ₀ m ρ H lam) ''
+      dualCone (EuclideanSpace ℝ (Fin k))) := by
+    refine ⟨max 0 (expectedAdvLoss μ d Δ φf φ₀), ?_⟩
+    rintro _ ⟨lam, hlam, rfl⟩
+    by_cases hbw : BddBelow ((fun φ ↦ lagrangian μ d Δ φ₀ m ρ φ lam) '' H)
+    · have hle1 : dualEval μ d Δ φ₀ m ρ H lam ≤ lagrangian μ d Δ φ₀ m ρ φf lam := by
+        rw [dualEval_def]
+        exact csInf_le hbw ⟨φf, (mem_fidelityClass_iff.mp hφf).1, rfl⟩
+      have hle2 : lagrangian μ d Δ φ₀ m ρ φf lam ≤ expectedAdvLoss μ d Δ φf φ₀ :=
+        lagrangian_le_expectedAdvLoss_of_mem hφf (mem_dualCone_iff.mp hlam)
+          (integrable_of_finset_support hS _) (integrable_of_finset_support hS _)
+      exact (hle1.trans hle2).trans (le_max_right _ _)
+    · dsimp only
+      rw [dualEval_def, Real.sInf_of_not_bddBelow hbw]
+      exact le_max_left _ _
+  have hbddTilde : BddBelow ((fun g ↦ tildeLagrangian μ d Δ φ₀ m ρ η g lam_tilde) ''
+      convexHull ℝ H) :=
+    ⟨tildePrimalOptVal μ d Δ φ₀ m ρ η H, fun _ ⟨g, hg, h⟩ ↦ h ▸ htilde_ge g hg⟩
+  have hbddG : ∀ᵐ x ∂μ, BddAbove ((fun δ ↦ d (gStar (x + δ)) (φ₀ x)) '' Δ) :=
+    ae_of_all μ fun x ↦ hbddConv gStar hgMem.1 x
+  have hbddPhi : ∀ᵐ x ∂μ, BddAbove ((fun δ ↦ d (φ_tilde (x + δ)) (φ₀ x)) '' Δ) :=
+    ae_of_all μ fun x ↦ hbddConv φ_tilde (subset_convexHull ℝ H hφMem) x
+  have hgap := parametrization_gap_repaired hd hLd hd_nn hΔ hΔsub hε hH
+    (mem_dualCone_iff.mpr hlam_nn)
+    hbddDual hbddTilde hstrong.le hgMem hgMin hφMem hLip hApprox hbddG hbddPhi
+    (integrable_of_finset_support hS _) (integrable_of_finset_support hS _)
+    (integrable_of_finset_support hS _) (integrable_of_finset_support hS _)
+    (fun _ _ ↦ integrable_of_finset_support hS _)
+  have hpen : η * ∫ x, lam_tilde x ∂μ ≤
+      η * ((expectedAdvLoss μ d Δ φ_slater φ₀ -
+        tildePrimalOptVal μ d Δ φ₀ m ρ η H) / s_min) :=
+    mul_le_mul_of_nonneg_left hL1_bound hη
   linarith
 
 end ParametrizationGapBounds

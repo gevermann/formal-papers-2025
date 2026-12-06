@@ -29,10 +29,10 @@ import TauCeti.Geometry.Manifold.MFDeriv.Opens
 /-!
 # Fisher Information Metric in Natural and Dual Coordinates
 
-This module formalizes Section 2.4 (Equations `(me2)` and `(b6)`) and Section 3 (the metric
-pullback theorem `\label{b7}` and the explicit dual metric, determinant, and inverse Fisher matrix
-theorem `\label{b5}`) of `arXiv:2507.08141`, together with the canonical `C^∞` Riemannian metric
-bundles on `thetaDomain` and `dualDomain` via `Bundle.ContMDiffRiemannianMetric` and
+This module formalizes Section 2.2/2.4 (Eqs. (3) and (12)) and Section 3 (Theorem 2, the metric
+pullback formula, and Theorem 3, the explicit dual metric, determinant, and inverse Fisher matrix)
+of `arXiv:2507.08141v1`, together with the canonical `C^∞` Riemannian metric bundles on
+`thetaDomain` and `dualDomain` via `Bundle.ContMDiffRiemannianMetric` and
 `TauCeti.RiemannianIsometry`.
 
 ## Main declarations

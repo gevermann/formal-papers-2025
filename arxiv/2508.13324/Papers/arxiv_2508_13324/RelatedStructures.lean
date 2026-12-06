@@ -7,8 +7,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leandro Lyra Braga Dognini, Constantino
-   Tsallis, "Generalized Algebra Grounded on Nonadditive Entropies", arXiv:2508.13324,
-   https://arxiv.org/abs/2508.13324, DOI: https://doi.org/10.1063/5.0297601. Original paper
+   Tsallis, "Generalized Algebra Grounded on Nonadditive Entropies", arXiv:2508.13324v2,
+   https://arxiv.org/abs/2508.13324v2, DOI: https://doi.org/10.1063/5.0297601. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,12 +22,12 @@ import PaperLib.Data.EReal.Scaling
 import TauCeti.Data.EReal.Operations
 
 /-!
-# Related Deformed Algebraic Structures (`arXiv:2508.13324`, Sections 3 and 4)
+# Related Deformed Algebraic Structures (`arXiv:2508.13324v2`, Sections 3 and 4)
 
 Formalization of the algebraic structures on $[1, \infty]$ and $[0, 1]$ and the structural
-summary from Sections 3 (`main.tex:392–412, 452–485`) and 4 (`\label{sec3}`, `main.tex:486–490`)
+summary from Sections 3 (`main.tex:398–418, 458–491`) and 4 (`main.tex:492–510`)
 of Leandro Lyra Braga Dognini and Constantino Tsallis,
-*Generalized Algebra Grounded on Nonadditive Entropies* (`arXiv:2508.13324`,
+*Generalized Algebra Grounded on Nonadditive Entropies* (`arXiv:2508.13324v2`,
 `main.tex`):
 
 1. **Monoid $\mathcal{M}^{-}_{q,\delta} = \{[1, \infty], \otimes_{q,\delta}\}$** (`q ≤ 1`,
@@ -78,27 +78,27 @@ of Leandro Lyra Braga Dognini and Constantino Tsallis,
 ## Source correspondence
 
 In `main.tex`:
-- Section 3.1 (`\label{subsecMonoid}`, `main.tex:395–412`):
+- Section 3.1 (`main.tex:401–418`):
   `one_add_signedPow_sub_one_eq_of_le_one`, `zero_le_one_add_signedPow_sub_one_of_le_one`,
   `mem_range_add_qdLog_of_le_one`, `qdProd_of_lt_one_of_one_le`, `qdProd_one_left_of_one_le`,
-  `\label{idMonoid}` (`qdLog_qdProd_of_le_one`), `one_le_qdProd_of_le_one`,
+  Eq. (33) (`qdLog_qdProd_of_le_one`), `one_le_qdProd_of_le_one`,
   `qdProd_lt_top_of_le_one`, `qdProd_assoc_of_le_one`, `QDGeqOne`, `QDGeqOne.mul_le_mul`,
   `qdGeqOneToIciOrderIso`.
-- Section 3.2 (`\label{subsecSemigroup}`, `main.tex:452–465`):
+- Section 3.2 (`main.tex:458–471`):
   `log_two_le_qdSumAux_of_one_le`, `one_add_signedPow_qdSumAux_eq_of_le_one`,
   `zero_le_one_add_signedPow_qdSumAux_of_le_one`, `mem_range_qdSumAux_of_le_one`,
   `qdSum_of_lt_one_of_one_le`, `qdSum_one_left_of_one_le`, `one_lt_qdSum_of_one_le`,
   `one_le_qdSum_of_one_le`, `qdSum_assoc_of_le_one`, `QDGeqOne.add_le_add`.
-- Section 3.3 (`main.tex:466–469`):
+- Section 3.3 (`main.tex:472–475`):
   `qdProd_qdSum_distrib_of_le_one`, `qdSum_qdProd_distrib_of_le_one`, `QDGeqOne` (`Distrib`),
   `QDGeqOne.no_add_zero`.
-- Section 3.4 (`main.tex:470–485`):
+- Section 3.4 (`main.tex:476–491`):
   `one_add_signedPow_sub_one_eq_of_one_le`, `zero_le_one_add_signedPow_sub_one_of_one_le`,
   `mem_range_add_qdLog_of_one_le`, `qdProd_of_one_lt_of_le_one`, `qdProd_one_left_of_le_one`,
   `qdLog_qdProd_of_one_le`, `qdProd_le_one_of_one_le`, `qdProd_assoc_of_one_le`, `QDLeOne`,
   `QDLeOne.mul_le_mul`, `qdLeOneToIicOrderIso`, `one_lt_qdSum_one_one_of_one_lt`,
   `exists_one_lt_qdSum_of_one_le`.
-- Section 4 (`\label{sec3}`, `main.tex:486–490`):
+- Section 4 (`main.tex:492–510`):
   `zero_lt_qdSum_zero_of_lt_one`, `zero_lt_qdSum_zero_zero_of_lt_one`,
   `qdSum_zero_identity_iff`, `exists_qdSum_identity_iff`, `qdAlgebra_summary`,
   `pythagorean_monoid_witness`.
@@ -115,7 +115,7 @@ In `main.tex`:
   `Papers/arxiv_2508_13324/PhaseSpace.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -216,7 +216,7 @@ theorem one_add_signedPow_sub_one_eq_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ 
   rw [ennreal_coe_sub_one_signedPow h1x hδ, ennreal_coe_sub_one_signedPow h1y hδ,
     ← EReal.coe_ennreal_one, EReal.coe_ennreal_add, EReal.coe_ennreal_add]
 
-/-- Nonnegativity (`main.tex:398`): for $q \le 1$, $\delta > 0$, and $x, y \in [1, \infty]$,
+/-- Nonnegativity (`main.tex:404`): for $q \le 1$, $\delta > 0$, and $x, y \in [1, \infty]$,
 $0 \le 1 + |x^{1-q} - 1|_\pm^\delta + |y^{1-q} - 1|_\pm^\delta$. -/
 theorem zero_le_one_add_signedPow_sub_one_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ)
     {x y : ℝ≥0∞} (hx : 1 ≤ x) (hy : 1 ≤ y) :
@@ -232,7 +232,7 @@ theorem zero_le_add_qdLog_of_le_one {q δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0�
     (hx : 1 ≤ x) (hy : 1 ≤ y) : 0 ≤ qdLog q δ x + qdLog q δ y :=
   add_nonneg ((zero_le_qdLog_iff hδ).mpr hx) ((zero_le_qdLog_iff hδ).mpr hy)
 
-/-- Range closure (`main.tex:400`): for $q \le 1$, $\delta > 0$, and $x, y \in [1, \infty]$,
+/-- Range closure (`main.tex:406`): for $q \le 1$, $\delta > 0$, and $x, y \in [1, \infty]$,
 $\ln_{q,\delta} x + \ln_{q,\delta} y \in \mathrm{range}(\ln_{q,\delta})$. -/
 theorem mem_range_add_qdLog_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y : ℝ≥0∞}
     (hx : 1 ≤ x) (hy : 1 ≤ y) : qdLog q δ x + qdLog q δ y ∈ Set.range (qdLog q δ) := by
@@ -240,7 +240,7 @@ theorem mem_range_add_qdLog_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ)
   exact zero_le_one_add_signedPow_sub_one_of_le_one hq hδ hx hy
 
 /-- Explicit $(q, \delta)$-product formula on $[1, \infty]$ for $q < 1$ and $\delta > 0$
-(`main.tex:403`):
+(`main.tex:409`):
 $x \otimes_{q,\delta} y = \bigl(1 + ((x^{1-q} - 1)^\delta + (y^{1-q} - 1)^\delta)^{1/\delta}
 \bigr)^{1/(1-q)}$. -/
 theorem qdProd_of_lt_one_of_one_le {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) {x y : ℝ≥0∞}
@@ -259,7 +259,7 @@ theorem qdProd_of_lt_one_of_one_le {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) {x y
     signedPow_nonneg_toENNReal_eq (EReal.coe_ennreal_nonneg _) (inv_pos.mpr hδ),
     EReal.toENNReal_coe, ← EReal.coe_ennreal_one, ← EReal.coe_ennreal_add, EReal.toENNReal_coe]
 
-/-- Explicit $(1, \delta)$-product formula on $[1, \infty]$ (`main.tex:404`):
+/-- Explicit $(1, \delta)$-product formula on $[1, \infty]$ (`main.tex:410`):
 for $\delta > 0$ and $x, y \in [1, \infty]$,
 $x \otimes_{1,\delta} y = \exp\bigl(((\ln x)^\delta + (\ln y)^\delta)^{1/\delta}\bigr)$. -/
 theorem qdProd_one_left_of_one_le {δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
@@ -274,7 +274,7 @@ theorem qdProd_one_left_of_one_le {δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
     signedPow_nonneg_toENNReal_eq (EReal.coe_ennreal_nonneg _) (inv_pos.mpr hδ),
     EReal.toENNReal_coe]
 
-/-- Monoid logarithmic identity (`\label{idMonoid}`, `main.tex:409`): for $q \le 1$, $\delta > 0$,
+/-- Monoid logarithmic identity (Eq. (33), `main.tex:414–415`): for $q \le 1$, $\delta > 0$,
 and $x, y \in [1, \infty]$, $\ln_{q,\delta}(x \otimes_{q,\delta} y) =
 \ln_{q,\delta} x + \ln_{q,\delta} y$. -/
 theorem qdLog_qdProd_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y : ℝ≥0∞}
@@ -282,7 +282,7 @@ theorem qdLog_qdProd_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y :
     qdLog q δ (qdProd q δ x y) = qdLog q δ x + qdLog q δ y :=
   qdLog_qdProd hδ (mem_range_add_qdLog_of_le_one hq hδ hx hy)
 
-/-- Closure of $[1, \infty]$ under $\otimes_{q,\delta}$ (`main.tex:411`): for $q \le 1$,
+/-- Closure of $[1, \infty]$ under $\otimes_{q,\delta}$ (`main.tex:417`): for $q \le 1$,
 $\delta > 0$, and $x, y \in [1, \infty]$, $1 \le x \otimes_{q,\delta} y$. -/
 theorem one_le_qdProd_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y : ℝ≥0∞}
     (hx : 1 ≤ x) (hy : 1 ≤ y) : 1 ≤ qdProd q δ x y := by
@@ -306,7 +306,7 @@ theorem qdProd_lt_top_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y 
   · rw [qdProd_of_not_mem hmem]
     exact ENNReal.zero_lt_top
 
-/-- Associativity of $\otimes_{q,\delta}$ on $[1, \infty]$ (`main.tex:411`): for $q \le 1$,
+/-- Associativity of $\otimes_{q,\delta}$ on $[1, \infty]$ (`main.tex:417`): for $q \le 1$,
 $\delta > 0$, and $x, y, z \in [1, \infty]$,
 $(x \otimes_{q,\delta} y) \otimes_{q,\delta} z = x \otimes_{q,\delta} (y \otimes_{q,\delta} z)$. -/
 theorem qdProd_assoc_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y z : ℝ≥0∞}
@@ -342,7 +342,7 @@ theorem one_add_signedPow_qdSumAux_eq_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ
       1 + (((1 - q) ^ δ : ℝ) : EReal) * qdSumAux q δ x y := by
   rw [EReal.signedPow_coe_of_nonneg (sub_nonneg.mpr hq) hδ.ne']
 
-/-- Nonnegativity (`main.tex:455`): for $q \le 1$, $\delta > 0$, and $x, y \in [1, \infty]$,
+/-- Nonnegativity (`main.tex:461`): for $q \le 1$, $\delta > 0$, and $x, y \in [1, \infty]$,
 $0 \le 1 + |1 - q|_\pm^\delta \ln(\exp(\ln_{q,\delta} x) + \exp(\ln_{q,\delta} y))$. -/
 theorem zero_le_one_add_signedPow_qdSumAux_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ)
     {x y : ℝ≥0∞} (hx : 1 ≤ x) (hy : 1 ≤ y) :
@@ -354,7 +354,7 @@ theorem zero_le_one_add_signedPow_qdSumAux_of_le_one {q δ : ℝ} (hq : q ≤ 1)
     mul_nonneg (EReal.coe_nonneg.mpr (Real.rpow_nonneg (sub_nonneg.mpr hq) _)) hlog
   exact add_nonneg zero_le_one hmul
 
-/-- Range closure (`main.tex:457`): for $q \le 1$, $\delta > 0$, and $x, y \in [1, \infty]$,
+/-- Range closure (`main.tex:463`): for $q \le 1$, $\delta > 0$, and $x, y \in [1, \infty]$,
 $h_{q,\delta}(x, y) \in \mathrm{range}(\ln_{q,\delta})$. -/
 theorem mem_range_qdSumAux_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y : ℝ≥0∞}
     (hx : 1 ≤ x) (hy : 1 ≤ y) : qdSumAux q δ x y ∈ Set.range (qdLog q δ) :=
@@ -405,7 +405,7 @@ private lemma qdLog_eq_ennreal_div_rpow_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ
     EReal.toENNReal_coe]
 
 /-- Explicit $(q, \delta)$-sum formula on $[1, \infty]$ for $q < 1$ and $\delta > 0$
-(`main.tex:460`). -/
+(`main.tex:466`). -/
 theorem qdSum_of_lt_one_of_one_le {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) {x y : ℝ≥0∞}
     (hx : 1 ≤ x) (hy : 1 ≤ y) :
     qdSum q δ x y =
@@ -442,7 +442,7 @@ theorem qdSum_of_lt_one_of_one_le {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) {x y 
     ← EReal.coe_ennreal_mul, ← EReal.coe_ennreal_one, ← EReal.coe_ennreal_add,
     EReal.toENNReal_coe]
 
-/-- Explicit $(1, \delta)$-sum formula on $[1, \infty]$ (`main.tex:461`):
+/-- Explicit $(1, \delta)$-sum formula on $[1, \infty]$ (`main.tex:467`):
 for $\delta > 0$ and $x, y \in [1, \infty]$,
 $x \oplus_{1,\delta} y =
 \exp\bigl((\ln(\exp((\ln x)^\delta) + \exp((\ln y)^\delta)))^{1/\delta}\bigr)$. -/
@@ -469,13 +469,13 @@ theorem one_lt_qdSum_of_one_le {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y :
   have hlog2 : (0 : EReal) < ENNReal.log 2 := ENNReal.zero_lt_log_iff.mpr (by norm_num)
   exact lt_of_lt_of_le hlog2 (log_two_le_qdSumAux_of_one_le hδ hx hy)
 
-/-- Closure of $[1, \infty]$ under $\oplus_{q,\delta}$ (`main.tex:464`): for $q \le 1$,
+/-- Closure of $[1, \infty]$ under $\oplus_{q,\delta}$ (`main.tex:470`): for $q \le 1$,
 $\delta > 0$, and $x, y \in [1, \infty]$, $1 \le x \oplus_{q,\delta} y$. -/
 theorem one_le_qdSum_of_one_le {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y : ℝ≥0∞}
     (hx : 1 ≤ x) (hy : 1 ≤ y) : 1 ≤ qdSum q δ x y :=
   (one_lt_qdSum_of_one_le hq hδ hx hy).le
 
-/-- Associativity of $\oplus_{q,\delta}$ on $[1, \infty]$ (`main.tex:464`): for $q \le 1$,
+/-- Associativity of $\oplus_{q,\delta}$ on $[1, \infty]$ (`main.tex:470`): for $q \le 1$,
 $\delta > 0$, and $x, y, z \in [1, \infty]$,
 $(x \oplus_{q,\delta} y) \oplus_{q,\delta} z = x \oplus_{q,\delta} (y \oplus_{q,\delta} z)$. -/
 theorem qdSum_assoc_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y z : ℝ≥0∞}
@@ -488,7 +488,7 @@ theorem qdSum_assoc_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y z 
     (mem_range_qdSumAux_of_le_one hq hδ hx (one_le_qdSum_of_one_le hq hδ hy hz))
 
 /-- Left distributivity of $\otimes_{q,\delta}$ over $\oplus_{q,\delta}$ on $[1, \infty]$
-(`main.tex:468`): for $q \le 1$, $\delta > 0$, and $x, y, z \in [1, \infty]$,
+(`main.tex:474`): for $q \le 1$, $\delta > 0$, and $x, y, z \in [1, \infty]$,
 $x \otimes_{q,\delta} (y \oplus_{q,\delta} z) =
 (x \otimes_{q,\delta} y) \oplus_{q,\delta} (x \otimes_{q,\delta} z)$. -/
 theorem qdProd_qdSum_distrib_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y z : ℝ≥0∞}
@@ -503,7 +503,7 @@ theorem qdProd_qdSum_distrib_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ
     (mem_range_add_qdLog_of_le_one hq hδ hx (one_le_qdSum_of_one_le hq hδ hy hz))
 
 /-- Right distributivity of $\otimes_{q,\delta}$ over $\oplus_{q,\delta}$ on $[1, \infty]$
-(`main.tex:468`): for $q \le 1$, $\delta > 0$, and $x, y, z \in [1, \infty]$,
+(`main.tex:474`): for $q \le 1$, $\delta > 0$, and $x, y, z \in [1, \infty]$,
 $(x \oplus_{q,\delta} y) \otimes_{q,\delta} z =
 (x \otimes_{q,\delta} z) \oplus_{q,\delta} (y \otimes_{q,\delta} z)$. -/
 theorem qdSum_qdProd_distrib_of_le_one {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) {x y z : ℝ≥0∞}
@@ -523,6 +523,7 @@ end SemigroupGeqOne
 
 /-- Carrier $\{x \in [1, \infty]\}$ of $\mathcal{M}^{-}_{q,\delta}$, $\mathcal{S}_{q,\delta}$,
 and $\mathcal{Z}_{q,\delta}$ for $q \le 1$ and $\delta > 0$. -/
+@[nolint defsWithUnderscore]
 def QDGeqOne {q δ : ℝ} (_hq : q ≤ 1) (_hδ : 0 < δ) : Type :=
   Set.Ici (1 : ℝ≥0∞)
 
@@ -533,11 +534,12 @@ section API
 variable {q δ : ℝ} {hq : q ≤ 1} {hδ : 0 < δ}
 
 /-- Construct an element of `QDGeqOne hq hδ` from `x : ℝ≥0∞` satisfying `1 ≤ x`. -/
+@[nolint defsWithUnderscore]
 def mk (x : ℝ≥0∞) (hx : 1 ≤ x) : QDGeqOne hq hδ :=
   ⟨x, hx⟩
 
 /-- Underlying extended nonnegative real value of an element of `QDGeqOne hq hδ`. -/
-@[coe] def val (x : QDGeqOne hq hδ) : ℝ≥0∞ :=
+@[coe, nolint defsWithUnderscore] def val (x : QDGeqOne hq hδ) : ℝ≥0∞ :=
   x.1
 
 /-- Every element of `QDGeqOne hq hδ` satisfies `1 ≤ x.val`. -/
@@ -550,7 +552,7 @@ theorem ext {x y : QDGeqOne hq hδ} (h : x.val = y.val) : x = y :=
   Subtype.ext h
 
 @[simp, grind =]
-theorem val_mk (x : ℝ≥0∞) (hx : 1 ≤ x) : (mk (hq := hq) (hδ := hδ) x hx).val = x :=
+theorem val_mk (x : ℝ≥0∞) (hx : 1 ≤ x) : (mk (hq := hq) (hδ := hδ) x hx).val = x := by
   rfl
 
 @[simp, grind =]
@@ -558,10 +560,12 @@ theorem mk_val (x : QDGeqOne hq hδ) : mk (hq := hq) (hδ := hδ) x.val x.one_le
   Subtype.eta x x.2
 
 /-- Coercion from `QDGeqOne hq hδ` to `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 instance (hq : q ≤ 1) (hδ : 0 < δ) : CoeOut (QDGeqOne hq hδ) ℝ≥0∞ where
   coe := QDGeqOne.val
 
 /-- Partial order on `QDGeqOne hq hδ` inherited from `Set.Ici (1 : ℝ≥0∞)`. -/
+@[nolint defsWithUnderscore]
 instance (hq : q ≤ 1) (hδ : 0 < δ) : PartialOrder (QDGeqOne hq hδ) :=
   inferInstanceAs (PartialOrder (Set.Ici (1 : ℝ≥0∞)))
 
@@ -574,48 +578,58 @@ theorem lt_iff {x y : QDGeqOne hq hδ} : x < y ↔ x.val < y.val :=
   Iff.rfl
 
 /-- $(q, \delta)$-multiplication $\otimes_{q,\delta}$ on `QDGeqOne hq hδ`. -/
+@[nolint defsWithUnderscore]
 instance (hq : q ≤ 1) (hδ : 0 < δ) : Mul (QDGeqOne hq hδ) where
   mul x y := mk (qdProd q δ x.val y.val) (one_le_qdProd_of_le_one hq hδ x.one_le y.one_le)
 
 /-- Neutral element $1 \in [1, \infty]$ on `QDGeqOne hq hδ`. -/
+@[nolint defsWithUnderscore]
 instance (hq : q ≤ 1) (hδ : 0 < δ) : One (QDGeqOne hq hδ) where
   one := mk 1 le_rfl
 
 /-- $(q, \delta)$-addition $\oplus_{q,\delta}$ on `QDGeqOne hq hδ`. -/
+@[nolint defsWithUnderscore]
 instance (hq : q ≤ 1) (hδ : 0 < δ) : Add (QDGeqOne hq hδ) where
   add x y := mk (qdSum q δ x.val y.val) (one_le_qdSum_of_one_le hq hδ x.one_le y.one_le)
 
 @[simp, grind =]
-theorem val_mul (x y : QDGeqOne hq hδ) : (x * y).val = qdProd q δ x.val y.val :=
+theorem val_mul (x y : QDGeqOne hq hδ) : (x * y).val = qdProd q δ x.val y.val := by
   rfl
 
 @[simp, grind =]
-theorem val_one : (1 : QDGeqOne hq hδ).val = 1 :=
+theorem val_one : (1 : QDGeqOne hq hδ).val = 1 := by
   rfl
 
 @[simp, grind =]
-theorem val_add (x y : QDGeqOne hq hδ) : (x + y).val = qdSum q δ x.val y.val :=
+theorem val_add (x y : QDGeqOne hq hδ) : (x + y).val = qdSum q δ x.val y.val := by
   rfl
 
 /-- Commutative monoid $\mathcal{M}^{-}_{q,\delta} = \{[1, \infty], \otimes_{q,\delta}\}$
-(`main.tex:412`). -/
+(`main.tex:417`). -/
+@[nolint defsWithUnderscore]
 instance (hq : q ≤ 1) (hδ : 0 < δ) : CommMonoid (QDGeqOne hq hδ) where
-  mul_assoc x y z := ext (qdProd_assoc_of_le_one hq hδ x.one_le y.one_le z.one_le)
-  one_mul x := ext (qdProd_one_left hδ x.val)
-  mul_one x := ext (qdProd_one_right hδ x.val)
-  mul_comm x y := ext (qdProd_comm q δ x.val y.val)
+  mul_assoc x y z := by
+    ext; simp [val_mul, qdProd_assoc_of_le_one hq hδ x.one_le y.one_le z.one_le]
+  one_mul x := by ext; simp [val_mul, val_one, qdProd_one_left hδ x.val]
+  mul_one x := by ext; simp [val_mul, val_one, qdProd_one_right hδ x.val]
+  mul_comm x y := by ext; simp [val_mul, qdProd_comm q δ x.val y.val]
 
 /-- Commutative semigroup $\mathcal{S}_{q,\delta} = \{[1, \infty], \oplus_{q,\delta}\}$
-(`main.tex:465`). -/
+(`main.tex:470`). -/
+@[nolint defsWithUnderscore]
 instance (hq : q ≤ 1) (hδ : 0 < δ) : AddCommSemigroup (QDGeqOne hq hδ) where
-  add_assoc x y z := ext (qdSum_assoc_of_le_one hq hδ x.one_le y.one_le z.one_le)
-  add_comm x y := ext (qdSum_comm q δ x.val y.val)
+  add_assoc x y z := by
+    ext; simp [val_add, qdSum_assoc_of_le_one hq hδ x.one_le y.one_le z.one_le]
+  add_comm x y := by ext; simp [val_add, qdSum_comm q δ x.val y.val]
 
 /-- Distributivity structure $\mathcal{Z}_{q,\delta} = \{[1, \infty], \otimes_{q,\delta},
-\oplus_{q,\delta}\}$ (`main.tex:469`). -/
+\oplus_{q,\delta}\}$ (`main.tex:474`). -/
+@[nolint defsWithUnderscore]
 instance (hq : q ≤ 1) (hδ : 0 < δ) : Distrib (QDGeqOne hq hδ) where
-  left_distrib x y z := ext (qdProd_qdSum_distrib_of_le_one hq hδ x.one_le y.one_le z.one_le)
-  right_distrib x y z := ext (qdSum_qdProd_distrib_of_le_one hq hδ x.one_le y.one_le z.one_le)
+  left_distrib x y z := by
+    ext; simp [val_mul, val_add, qdProd_qdSum_distrib_of_le_one hq hδ x.one_le y.one_le z.one_le]
+  right_distrib x y z := by
+    ext; simp [val_mul, val_add, qdSum_qdProd_distrib_of_le_one hq hδ x.one_le y.one_le z.one_le]
 
 /-- The additive semigroup $\mathcal{S}_{q,\delta}$ on $[1, \infty]$ has no additive identity. -/
 theorem no_add_zero (hq : q ≤ 1) (hδ : 0 < δ) : ¬ ∃ z : QDGeqOne hq hδ, ∀ x, x + z = x := by
@@ -669,6 +683,7 @@ private lemma mem_range_qdLog_of_nonneg_of_le_one {q δ : ℝ} (hq : q ≤ 1) (h
 
 /-- Canonical order and algebraic isomorphism $x \mapsto \exp(\ln_{q,\delta} x)$ from
 `QDGeqOne hq hδ` to `Set.Ici (1 : ℝ≥0∞)` sending `1`, `*`, and `+` to `1`, `*`, and `+`. -/
+@[nolint defsWithUnderscore]
 def qdGeqOneToIciOrderIso {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) :
     QDGeqOne hq hδ ≃o Set.Ici (1 : ℝ≥0∞) where
   toFun x := ⟨EReal.exp (qdLog q δ x.val),
@@ -689,21 +704,21 @@ def qdGeqOneToIciOrderIso {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) :
 /-- Definitional formula for `qdGeqOneToIciOrderIso`. -/
 theorem qdGeqOneToIciOrderIso_def {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ) :
     ⇑(qdGeqOneToIciOrderIso hq hδ) = fun x ↦ ⟨EReal.exp (qdLog q δ x.val),
-      Set.mem_Ici.mpr (EReal.one_le_exp_iff.mpr ((zero_le_qdLog_iff hδ).mpr x.one_le))⟩ :=
-  rfl
+      Set.mem_Ici.mpr (EReal.one_le_exp_iff.mpr ((zero_le_qdLog_iff hδ).mpr x.one_le))⟩ := by
+  unfold qdGeqOneToIciOrderIso; rfl
 
 @[simp, grind =]
 theorem qdGeqOneToIciOrderIso_apply_val {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ)
     (x : QDGeqOne hq hδ) :
     ((qdGeqOneToIciOrderIso hq hδ x : Set.Ici (1 : ℝ≥0∞)) : ℝ≥0∞) =
-      EReal.exp (qdLog q δ x.val) :=
-  rfl
+      EReal.exp (qdLog q δ x.val) := by
+  unfold qdGeqOneToIciOrderIso; rfl
 
 @[simp, grind =]
 theorem qdGeqOneToIciOrderIso_symm_apply_val {q δ : ℝ} (hq : q ≤ 1) (hδ : 0 < δ)
     (y : Set.Ici (1 : ℝ≥0∞)) :
-    ((qdGeqOneToIciOrderIso hq hδ).symm y).val = qdExp q δ (ENNReal.log (y : ℝ≥0∞)) :=
-  rfl
+    ((qdGeqOneToIciOrderIso hq hδ).symm y).val = qdExp q δ (ENNReal.log (y : ℝ≥0∞)) := by
+  unfold qdGeqOneToIciOrderIso; rfl
 
 /-- `qdGeqOneToIciOrderIso` maps `1` to `⟨1, Set.mem_Ici.mpr le_rfl⟩`. -/
 @[simp, grind =]
@@ -769,7 +784,7 @@ theorem one_add_signedPow_sub_one_eq_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ 
   rw [ennreal_coe_sub_one_signedPow h1x hδ, ennreal_coe_sub_one_signedPow h1y hδ,
     ← EReal.coe_ennreal_one, EReal.coe_ennreal_add, EReal.coe_ennreal_add]
 
-/-- Nonnegativity (`main.tex:473`): for $q \ge 1$, $\delta > 0$, and $x, y \in [0, 1]$,
+/-- Nonnegativity (`main.tex:479`): for $q \ge 1$, $\delta > 0$, and $x, y \in [0, 1]$,
 $0 \le 1 + |x^{1-q} - 1|_\pm^\delta + |y^{1-q} - 1|_\pm^\delta$. -/
 theorem zero_le_one_add_signedPow_sub_one_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ)
     {x y : ℝ≥0∞} (hx : x ≤ 1) (hy : y ≤ 1) :
@@ -779,7 +794,7 @@ theorem zero_le_one_add_signedPow_sub_one_of_one_le {q δ : ℝ} (hq : 1 ≤ q) 
   rw [one_add_signedPow_sub_one_eq_of_one_le hq hδ hx hy]
   exact EReal.coe_ennreal_nonneg _
 
-/-- Range closure (`main.tex:475`): for $q \ge 1$, $\delta > 0$, and $x, y \in [0, 1]$,
+/-- Range closure (`main.tex:481`): for $q \ge 1$, $\delta > 0$, and $x, y \in [0, 1]$,
 $\ln_{q,\delta} x + \ln_{q,\delta} y \in \mathrm{range}(\ln_{q,\delta})$. -/
 theorem mem_range_add_qdLog_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) {x y : ℝ≥0∞}
     (hx : x ≤ 1) (hy : y ≤ 1) : qdLog q δ x + qdLog q δ y ∈ Set.range (qdLog q δ) := by
@@ -804,7 +819,7 @@ private lemma signedPow_sub_one_mul_qdLog_of_pos_le_one {q δ : ℝ} (hq : 1 < q
     ennreal_coe_sub_one_signedPow h1x hδ]
 
 /-- Explicit $(q, \delta)$-product formula on $[0, 1]$ for $q > 1$ and $\delta > 0$
-(`main.tex:479`):
+(`main.tex:485`):
 $x \otimes_{q,\delta} y = \bigl(1 + ((x^{1-q} - 1)^\delta + (y^{1-q} - 1)^\delta)^{1/\delta}
 \bigr)^{1/(1-q)}$. -/
 theorem qdProd_of_one_lt_of_le_one {q δ : ℝ} (hq : 1 < q) (hδ : 0 < δ) {x y : ℝ≥0∞}
@@ -854,7 +869,7 @@ theorem qdProd_of_one_lt_of_le_one {q δ : ℝ} (hq : 1 < q) (hδ : 0 < δ) {x y
         EReal.toENNReal_coe, EReal.coe_one, ← EReal.coe_ennreal_one, ← EReal.coe_ennreal_add,
         EReal.toENNReal_coe]
 
-/-- Explicit $(1, \delta)$-product formula on $[0, 1]$ (`main.tex:480`):
+/-- Explicit $(1, \delta)$-product formula on $[0, 1]$ (`main.tex:486`):
 for $\delta > 0$ and $x, y \in [0, 1]$,
 $x \otimes_{1,\delta} y = \exp\bigl(-((-\ln x)^\delta + (-\ln y)^\delta)^{1/\delta}\bigr)$. -/
 theorem qdProd_one_left_of_le_one {δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
@@ -875,7 +890,7 @@ theorem qdProd_one_left_of_le_one {δ : ℝ} (hδ : 0 < δ) {x y : ℝ≥0∞}
     signedPow_nonneg_toENNReal_eq (EReal.coe_ennreal_nonneg _) (inv_pos.mpr hδ),
     EReal.toENNReal_coe]
 
-/-- Monoid logarithmic identity on $[0, 1]$ (`main.tex:483`): for $q \ge 1$, $\delta > 0$,
+/-- Monoid logarithmic identity on $[0, 1]$ (`main.tex:489–490`): for $q \ge 1$, $\delta > 0$,
 and $x, y \in [0, 1]$,
 $\ln_{q,\delta}(x \otimes_{q,\delta} y) = \ln_{q,\delta} x + \ln_{q,\delta} y$. -/
 theorem qdLog_qdProd_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) {x y : ℝ≥0∞}
@@ -883,14 +898,14 @@ theorem qdLog_qdProd_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) {x y :
     qdLog q δ (qdProd q δ x y) = qdLog q δ x + qdLog q δ y :=
   qdLog_qdProd hδ (mem_range_add_qdLog_of_one_le hq hδ hx hy)
 
-/-- Closure of $[0, 1]$ under $\otimes_{q,\delta}$ (`main.tex:484`): for $q \ge 1$,
+/-- Closure of $[0, 1]$ under $\otimes_{q,\delta}$ (`main.tex:490`): for $q \ge 1$,
 $\delta > 0$, and $x, y \in [0, 1]$, $x \otimes_{q,\delta} y \le 1$. -/
 theorem qdProd_le_one_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) {x y : ℝ≥0∞}
     (hx : x ≤ 1) (hy : y ≤ 1) : qdProd q δ x y ≤ 1 := by
   rw [← qdLog_le_zero_iff hδ, qdLog_qdProd_of_one_le hq hδ hx hy]
   exact add_nonpos ((qdLog_le_zero_iff hδ).mpr hx) ((qdLog_le_zero_iff hδ).mpr hy)
 
-/-- Associativity of $\otimes_{q,\delta}$ on $[0, 1]$ (`main.tex:484`): for $q \ge 1$,
+/-- Associativity of $\otimes_{q,\delta}$ on $[0, 1]$ (`main.tex:490`): for $q \ge 1$,
 $\delta > 0$, and $x, y, z \in [0, 1]$,
 $(x \otimes_{q,\delta} y) \otimes_{q,\delta} z = x \otimes_{q,\delta} (y \otimes_{q,\delta} z)$. -/
 theorem qdProd_assoc_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) {x y z : ℝ≥0∞}
@@ -904,6 +919,7 @@ theorem qdProd_assoc_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) {x y z
 
 /-- Carrier $\{x \in [0, 1]\}$ of the monoid $\mathcal{M}^{+}_{q,\delta}$ for $q \ge 1$ and
 $\delta > 0$. -/
+@[nolint defsWithUnderscore]
 def QDLeOne {q δ : ℝ} (_hq : 1 ≤ q) (_hδ : 0 < δ) : Type :=
   Set.Iic (1 : ℝ≥0∞)
 
@@ -914,11 +930,12 @@ section API
 variable {q δ : ℝ} {hq : 1 ≤ q} {hδ : 0 < δ}
 
 /-- Construct an element of `QDLeOne hq hδ` from `x : ℝ≥0∞` satisfying `x ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def mk (x : ℝ≥0∞) (hx : x ≤ 1) : QDLeOne hq hδ :=
   ⟨x, hx⟩
 
 /-- Underlying extended nonnegative real value of an element of `QDLeOne hq hδ`. -/
-@[coe] def val (x : QDLeOne hq hδ) : ℝ≥0∞ :=
+@[coe, nolint defsWithUnderscore] def val (x : QDLeOne hq hδ) : ℝ≥0∞ :=
   x.1
 
 /-- Every element of `QDLeOne hq hδ` satisfies `x.val ≤ 1`. -/
@@ -931,7 +948,7 @@ theorem ext {x y : QDLeOne hq hδ} (h : x.val = y.val) : x = y :=
   Subtype.ext h
 
 @[simp, grind =]
-theorem val_mk (x : ℝ≥0∞) (hx : x ≤ 1) : (mk (hq := hq) (hδ := hδ) x hx).val = x :=
+theorem val_mk (x : ℝ≥0∞) (hx : x ≤ 1) : (mk (hq := hq) (hδ := hδ) x hx).val = x := by
   rfl
 
 @[simp, grind =]
@@ -939,10 +956,12 @@ theorem mk_val (x : QDLeOne hq hδ) : mk (hq := hq) (hδ := hδ) x.val x.le_one 
   Subtype.eta x x.2
 
 /-- Coercion from `QDLeOne hq hδ` to `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 instance (hq : 1 ≤ q) (hδ : 0 < δ) : CoeOut (QDLeOne hq hδ) ℝ≥0∞ where
   coe := QDLeOne.val
 
 /-- Partial order on `QDLeOne hq hδ` inherited from `Set.Iic (1 : ℝ≥0∞)`. -/
+@[nolint defsWithUnderscore]
 instance (hq : 1 ≤ q) (hδ : 0 < δ) : PartialOrder (QDLeOne hq hδ) :=
   inferInstanceAs (PartialOrder (Set.Iic (1 : ℝ≥0∞)))
 
@@ -955,36 +974,41 @@ theorem lt_iff {x y : QDLeOne hq hδ} : x < y ↔ x.val < y.val :=
   Iff.rfl
 
 /-- $(q, \delta)$-multiplication $\otimes_{q,\delta}$ on `QDLeOne hq hδ`. -/
+@[nolint defsWithUnderscore]
 instance (hq : 1 ≤ q) (hδ : 0 < δ) : Mul (QDLeOne hq hδ) where
   mul x y := mk (qdProd q δ x.val y.val) (qdProd_le_one_of_one_le hq hδ x.le_one y.le_one)
 
 /-- Neutral element $1 \in [0, 1]$ on `QDLeOne hq hδ`. -/
+@[nolint defsWithUnderscore]
 instance (hq : 1 ≤ q) (hδ : 0 < δ) : One (QDLeOne hq hδ) where
   one := mk 1 le_rfl
 
 /-- Absorbing element $0 \in [0, 1]$ on `QDLeOne hq hδ`. -/
+@[nolint defsWithUnderscore]
 instance (hq : 1 ≤ q) (hδ : 0 < δ) : Zero (QDLeOne hq hδ) where
   zero := mk 0 zero_le_one
 
 @[simp, grind =]
-theorem val_mul (x y : QDLeOne hq hδ) : (x * y).val = qdProd q δ x.val y.val :=
+theorem val_mul (x y : QDLeOne hq hδ) : (x * y).val = qdProd q δ x.val y.val := by
   rfl
 
 @[simp, grind =]
-theorem val_one : (1 : QDLeOne hq hδ).val = 1 :=
+theorem val_one : (1 : QDLeOne hq hδ).val = 1 := by
   rfl
 
 @[simp, grind =]
-theorem val_zero : (0 : QDLeOne hq hδ).val = 0 :=
+theorem val_zero : (0 : QDLeOne hq hδ).val = 0 := by
   rfl
 
 /-- Commutative monoid $\mathcal{M}^{+}_{q,\delta} = \{[0, 1], \otimes_{q,\delta}\}$
-(`main.tex:485`). -/
+(`main.tex:490`). -/
+@[nolint defsWithUnderscore]
 instance (hq : 1 ≤ q) (hδ : 0 < δ) : CommMonoid (QDLeOne hq hδ) where
-  mul_assoc x y z := ext (qdProd_assoc_of_one_le hq hδ x.le_one y.le_one z.le_one)
-  one_mul x := ext (qdProd_one_left hδ x.val)
-  mul_one x := ext (qdProd_one_right hδ x.val)
-  mul_comm x y := ext (qdProd_comm q δ x.val y.val)
+  mul_assoc x y z := by
+    ext; simp [val_mul, qdProd_assoc_of_one_le hq hδ x.le_one y.le_one z.le_one]
+  one_mul x := by ext; simp [val_mul, val_one, qdProd_one_left hδ x.val]
+  mul_one x := by ext; simp [val_mul, val_one, qdProd_one_right hδ x.val]
+  mul_comm x y := by ext; simp [val_mul, qdProd_comm q δ x.val y.val]
 
 @[simp, grind =]
 theorem zero_mul (x : QDLeOne hq hδ) : 0 * x = 0 :=
@@ -1026,6 +1050,7 @@ private lemma mem_range_qdLog_of_nonpos_of_one_le {q δ : ℝ} (hq : 1 ≤ q) (h
 
 /-- Canonical order and algebraic isomorphism $x \mapsto \exp(\ln_{q,\delta} x)$ from
 `QDLeOne hq hδ` to `Set.Iic (1 : ℝ≥0∞)` sending `1`, `0`, and `*` to `1`, `0`, and `*`. -/
+@[nolint defsWithUnderscore]
 def qdLeOneToIicOrderIso {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) :
     QDLeOne hq hδ ≃o Set.Iic (1 : ℝ≥0∞) where
   toFun x := ⟨EReal.exp (qdLog q δ x.val),
@@ -1046,21 +1071,21 @@ def qdLeOneToIicOrderIso {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) :
 /-- Definitional formula for `qdLeOneToIicOrderIso`. -/
 theorem qdLeOneToIicOrderIso_def {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ) :
     ⇑(qdLeOneToIicOrderIso hq hδ) = fun x ↦ ⟨EReal.exp (qdLog q δ x.val),
-      Set.mem_Iic.mpr (EReal.exp_le_one_iff.mpr ((qdLog_le_zero_iff hδ).mpr x.le_one))⟩ :=
-  rfl
+      Set.mem_Iic.mpr (EReal.exp_le_one_iff.mpr ((qdLog_le_zero_iff hδ).mpr x.le_one))⟩ := by
+  unfold qdLeOneToIicOrderIso; rfl
 
 @[simp, grind =]
 theorem qdLeOneToIicOrderIso_apply_val {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ)
     (x : QDLeOne hq hδ) :
     ((qdLeOneToIicOrderIso hq hδ x : Set.Iic (1 : ℝ≥0∞)) : ℝ≥0∞) =
-      EReal.exp (qdLog q δ x.val) :=
-  rfl
+      EReal.exp (qdLog q δ x.val) := by
+  unfold qdLeOneToIicOrderIso; rfl
 
 @[simp, grind =]
 theorem qdLeOneToIicOrderIso_symm_apply_val {q δ : ℝ} (hq : 1 ≤ q) (hδ : 0 < δ)
     (y : Set.Iic (1 : ℝ≥0∞)) :
-    ((qdLeOneToIicOrderIso hq hδ).symm y).val = qdExp q δ (ENNReal.log (y : ℝ≥0∞)) :=
-  rfl
+    ((qdLeOneToIicOrderIso hq hδ).symm y).val = qdExp q δ (ENNReal.log (y : ℝ≥0∞)) := by
+  unfold qdLeOneToIicOrderIso; rfl
 
 /-- `qdLeOneToIicOrderIso` maps `1` to `⟨1, Set.mem_Iic.mpr le_rfl⟩`. -/
 @[simp, grind =]
@@ -1193,7 +1218,7 @@ end MonoidLeOne
 
 section ConclusionSummary
 
-/-- Failure of additive neutrality for $q < 1$ (`main.tex:487`): for $q < 1$ and $\delta > 0$,
+/-- Failure of additive neutrality for $q < 1$ (`main.tex:493`): for $q < 1$ and $\delta > 0$,
 $0 < 0 \oplus_{q,\delta} z$ for every $z \in [0, \infty]$. -/
 theorem zero_lt_qdSum_zero_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ : 0 < δ) (z : ℝ≥0∞) :
     0 < qdSum q δ 0 z := by
@@ -1220,7 +1245,7 @@ theorem zero_lt_qdSum_zero_zero_of_lt_one {q δ : ℝ} (hq : q < 1) (hδ : 0 < �
     0 < qdSum q δ 0 0 :=
   zero_lt_qdSum_zero_of_lt_one hq hδ 0
 
-/-- Exact characterization of $0$ as a $(q, \delta)$-additive identity (`main.tex:487`):
+/-- Exact characterization of $0$ as a $(q, \delta)$-additive identity (`main.tex:493`):
 for $\delta > 0$, $(\forall x \in [0, \infty], x \oplus_{q,\delta} 0 = x) \iff 1 \le q$. -/
 theorem qdSum_zero_identity_iff (q : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     (∀ x : ℝ≥0∞, qdSum q δ x 0 = x) ↔ 1 ≤ q := by
@@ -1243,7 +1268,7 @@ theorem exists_qdSum_identity_iff (q : ℝ) {δ : ℝ} (hδ : 0 < δ) :
 
 /-- Summary of the deformed algebra $\mathcal{A}_{q,\delta} = \{[0, \infty], \otimes_{q,\delta},
 \oplus_{q,\delta}\}$ and its Boltzmann–Gibbs specialization $\mathcal{A}_{1,1} =
-\{[0, \infty], \times, +\}$ (`main.tex:486–490`). -/
+\{[0, \infty], \times, +\}$ (`main.tex:492–495`). -/
 theorem qdAlgebra_summary (q : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     (∀ x : ℝ≥0∞, qdProd q δ x 1 = x) ∧
       (∀ x y : ℝ≥0∞, qdProd q δ x y = qdProd q δ y x) ∧

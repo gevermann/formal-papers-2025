@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Globally
-   Finite time and Globally Fixed-time stable Dynamical Systems for solving Inverse
-   Quasi-variational inequality problems", arXiv:2503.04590, https://arxiv.org/abs/2503.04590.
+   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Global
+   Finite-time and Global Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational
+   inequality problems", arXiv:2503.04590v1, https://arxiv.org/abs/2503.04590.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,31 +20,29 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Finite-Time Stability Analysis for IQVIPs (`arXiv:2503.04590`, Section 3)
 
-Formalization of Section 3 (`\label{finite stability}`, lines 436–524 of
-`main.tex`) under standard Lean axioms (`propext`,
+Formalization of Section 3 (lines 436–524 of `main.tex`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
-1. **Bhat–Bernstein Lyapunov criterion (`\label{lm1-finite}`, Theorem 3.1)**:
+1. **Bhat–Bernstein Lyapunov criterion (Theorem 3.1, lines 441–453)**:
    - Direct Dini-derivative comparison lemmas (`antitoneOn_of_hasDerivAt_le_rpow`,
      `eq_zero_of_hasDerivAt_le_rpow`, `exists_settlingTime_of_hasDerivAt_le_rpow`) via
      `Real.antitoneOn_of_lowerLeftDini_nonpos_off_countable` and
      `Real.antitoneOn_of_lowerRightDini_nonpos_off_countable`.
    - Trajectory comparison (`bhatBernstein_trajectory_settling`), local finite-time stability
      (`bhatBernstein_local`), and global finite-time stability (`bhatBernstein_global`).
-2. **Finite-time projection dynamical system (`\eqref{newydynamicalsystem-finite}`)**:
+2. **Finite-time projection dynamical system (Eq. (3.1))**:
    - Vector field `finiteTimeField` with `_def`, zero-residual vanishing
      (`finiteTimeField_eq_zero_of_iqviResidual_eq_zero`), norm identity (`norm_finiteTimeField_eq`),
      global continuity (`continuous_finiteTimeField`, `continuous_finiteTimeField_of_assumptionA`),
      and global forward ODE existence on proper Hilbert spaces via Cauchy–Peano local existence
      and interval gluing (`exists_isGlobalForwardODESol_finiteTimeField`).
-3. **Equilibrium characterization (Proposition 3.1 `\label{pro3-finite}` & Corollary 3.1
-   `\label{pro4}`)**:
+3. **Equilibrium characterization (Proposition 3.1 & Corollary 3.1)**:
    - Equivalence of equilibria of `finiteTimeField` with zeros of `iqviResidual`, equilibria of
-     `nominalField` (`\eqref{firstdynamicalsystem1}`) and `nominalFieldTimeVar`
-     (`\eqref{firstdynamicalsystem}`), and solutions of `IQVIP(Φ, f)` (`\eqref{iqvip}`).
-4. **Global finite-time stability (Theorem 3.2 `\label{tr2-fin}` & `(A)`-only sharpening)**:
+     `nominalField` (Eq. (2.2)) and `nominalFieldTimeVar` (Eq. (2.3)), and solutions of
+     `IQVIP(Φ, f)` (Eq. (1.1)).
+4. **Global finite-time stability (Theorem 3.2 & `(A)`-only sharpening)**:
    - Global finite-time stability and explicit settling-time bound under Assumption `(A)` plus
-     `\eqref{dk cho beta}` (`isGloballyFiniteTimeStable_finiteTimeField`,
+     Eq. (3.3) (`isGloballyFiniteTimeStable_finiteTimeField`,
      `hasSettlingTimeBound_finiteTimeField`), as well as the sharper unconditional `(A)`-only
      result (`isGloballyFiniteTimeStable_finiteTimeField_of_assumptionA`,
      `hasSettlingTimeBound_finiteTimeField_of_assumptionA`). Note that in the intermediate proof
@@ -53,7 +51,7 @@ Formalization of Section 3 (`\label{finite stability}`, lines 436–524 of
      verbatim with `K = σ * (β - √(L^2 + α^2 - 2αβ) - μ)^(1/(γ - 1)) * 2^p`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set
 open scoped InnerProductSpace NNReal Topology
@@ -65,7 +63,7 @@ namespace Papers.arxiv_2503_04590
 section BhatBernstein
 
 /-- Bhat–Bernstein settling-time upper bound `v₀ ^ (1 - p) / (K * (1 - p))` (Theorem 3.1). -/
-noncomputable def bhatBernsteinSettlingBound (K p v₀ : ℝ) : ℝ :=
+@[expose] noncomputable def bhatBernsteinSettlingBound (K p v₀ : ℝ) : ℝ :=
   v₀ ^ (1 - p) / (K * (1 - p))
 
 /-- Definitional equality for `bhatBernsteinSettlingBound`. -/
@@ -218,7 +216,7 @@ section TrajectoryAndLyapunov
 
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 
-/-- **Trajectory-level Bhat–Bernstein comparison (Theorem 3.1, `\label{lm1-finite}`)**:
+/-- **Trajectory-level Bhat–Bernstein comparison (Theorem 3.1, lines 441–453)**:
 along any global forward solution `u` remaining in `U`, `V (u t)` is nonincreasing and `u(t)`
 converges to `u*` in finite time `τ ≤ V(u₀)^(1 - p) / (K * (1 - p))`, remaining equal to `u*`
 for all `t ≥ τ`. -/
@@ -379,7 +377,7 @@ private lemma exists_sphere_lyapunov_barrier [ProperSpace H] {T : H → H} {U : 
     exact ⟨hstay_ball t ht,
       by simpa [hu.apply_zero] using hanti_icc ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht⟩
 
-/-- **Theorem 3.1, local form (`\label{lm1-finite}`)**: on a proper real normed space `H`, if `U`
+/-- **Theorem 3.1** (local form, lines 441–453): on a proper real normed space `H`, if `U`
 is an open neighborhood of the equilibrium `u*`, `T` is continuous on `U`, `V` is Fréchet
 differentiable on `U` with `V(u*) = 0`, `V(u) > 0` on `U \ {u*}`, and
 `V'(u)(T(u)) ≤ -K * V(u)^p` on `U \ {u*}` (`0 < K`, `0 < p < 1`), then `u*` is finite-time stable
@@ -577,15 +575,15 @@ theorem bhatBernstein_local [ProperSpace H] {T : H → H} {U : Set H} {uStar : H
     ((htrap_r (u := u) hu₀.1.1 hu₀.1.2 hu t ht.1).2).trans_lt hu₀.1.2⟩, hne_ico t ht⟩,
     hlim, hzero⟩
 
-/-- **Theorem 3.1, global form (`\label{lm1-finite}`)**: on a proper real normed space `H`, if
-`U = Set.univ`, `V` is Fréchet differentiable everywhere with `V(u*) = 0`, `V(u) > 0` for
-`u ≠ u*`, `x ↦ V(u* + x)` is radially unbounded, and `V'(u)(T(u)) ≤ -K * V(u)^p` for `u ≠ u*`
-(`0 < K`, `0 < p < 1`), then `u*` is globally finite-time stable with global settling-time bound
-`τ ≤ V(u₀)^(1 - p) / (K * (1 - p))`. -/
+/-- **Theorem 3.1** (global form, lines 441–453): on a proper real normed space `H`, if
+`U = Set.univ`, `T` is continuous, `V` is Fréchet differentiable everywhere with `V(u*) = 0`,
+`V(u) > 0` for `u ≠ u*`, `x ↦ V(u* + x)` is radially unbounded, and `V'(u)(T(u)) ≤ -K * V(u)^p`
+for `u ≠ u*` (`0 < K`, `p < 1`), then `u*` is globally finite-time stable with global settling-time
+bound `τ ≤ V(u₀)^(1 - p) / (K * (1 - p))`. -/
 theorem bhatBernstein_global [ProperSpace H] {T : H → H} {uStar : H}
     {V : H → ℝ} {V' : H → H →L[ℝ] ℝ} {K p : ℝ}
     (hEq : IsEquilibrium T uStar)
-    (hex : ∀ u₀ : H, ∃ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u)
+    (hT_cont : Continuous T)
     (hV₀ : V uStar = 0) (hV_pos : ∀ u ∈ ({uStar}ᶜ : Set H), 0 < V u)
     (hV_rad : IsRadiallyUnbounded (fun x ↦ V (uStar + x)))
     (hV' : ∀ u : H, HasFDerivAt V (V' u) u)
@@ -593,6 +591,13 @@ theorem bhatBernstein_global [ProperSpace H] {T : H → H} {uStar : H}
     (hK : 0 < K) (hp₁ : p < 1) :
     IsGloballyFiniteTimeStable T uStar ∧
       HasSettlingTimeBound T uStar Set.univ (bhatBernsteinSettlingBound K p ∘ V) := by
+  have hV_cont : Continuous V := continuous_iff_continuousAt.mpr fun u ↦ (hV' u).continuousAt
+  have hV_nonpos : ∀ u ≠ uStar, HasFDerivAt V (V' u) u ∧ V' u (T u) ≤ 0 := fun u hu ↦
+    ⟨hV' u, (hVdiss u hu).trans
+      (by simpa [neg_mul] using
+        neg_nonpos.mpr (mul_nonneg hK.le (Real.rpow_nonneg (hV_pos u hu).le p)))⟩
+  have hex : ∀ u₀ : H, ∃ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u :=
+    exists_isGlobalForwardODESol_of_continuous_lyapunov hT_cont hV_cont hV₀ hV_pos hV_rad hV_nonpos
   have hU_pos : ∀ u ∈ (Set.univ : Set H) \ {uStar}, 0 < V u := fun u hu ↦ hV_pos u hu.2
   have hU_diss : ∀ u ∈ (Set.univ : Set H) \ {uStar}, V' u (T u) ≤ -K * (V u) ^ p :=
     fun u hu ↦ hVdiss u hu.2
@@ -604,8 +609,7 @@ theorem bhatBernstein_global [ProperSpace H] {T : H → H} {uStar : H}
       have hzε_norm : ‖zε‖ = ε := by simpa [mem_sphere_zero_iff_norm] using hzε
       let V₀ : H → ℝ := fun x ↦ V (uStar + x)
       have hV₀_cont : Continuous V₀ :=
-        (continuous_iff_continuousAt.mpr fun u ↦ (hV' u).continuousAt).comp
-          (continuous_const.add continuous_id)
+        hV_cont.comp (continuous_const.add continuous_id)
       obtain ⟨r, _, hr⟩ := hV_rad (V₀ zε)
       let K_ann : Set H := closedBall (0 : H) (max ε r) \ ball (0 : H) ε
       have hzε_mem : zε ∈ K_ann := by simp [K_ann, hzε_norm]
@@ -651,15 +655,15 @@ end TrajectoryAndLyapunov
 
 end BhatBernstein
 
-/-! ### 2. Finite-Time Projection Dynamical System (`\eqref{newydynamicalsystem-finite}`) -/
+/-! ### 2. Finite-Time Projection Dynamical System (Eq. (3.1)) -/
 
 section FiniteTimeSystem
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Proposed finite-time projection vector field `\eqref{newydynamicalsystem-finite}`:
+/-- Proposed finite-time projection vector field (Eq. (3.1)):
 `F(u) = -σ * T(u) / ‖T(u)‖ ^ ((γ - 2) / (γ - 1))` where `T = iqviResidual Φ ... f α`. -/
-noncomputable def finiteTimeField (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+@[expose] noncomputable def finiteTimeField (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) (f : H → H)
     (α σ γ : ℝ) (u : H) : H :=
   -(σ • ((‖iqviResidual Φ hne hcomp hconv f α u‖ ^ ((γ - 2) / (γ - 1)))⁻¹ •
@@ -744,9 +748,10 @@ theorem continuous_finiteTimeField_of_assumptionA (Φ : H → Set H) (hne : ∀ 
     (hA : IsAssumptionA Φ hne hcomp hconv f L β α μ) (σ : ℝ) {γ : ℝ} (hγ : 2 < γ) :
     Continuous (finiteTimeField Φ hne hcomp hconv f α σ γ) :=
   continuous_finiteTimeField Φ hne hcomp hconv f hγ
-    (lipschitzWith_iqviResidual Φ hne hcomp hconv hA).continuous
+    (lipschitzWith_iqviResidual Φ hne hcomp hconv hA.lip hA.movingProjLip
+      hA.alpha_pos.le).continuous
 
-/-- Global forward ODE existence for `\eqref{newydynamicalsystem-finite}` on a proper real inner
+/-- Global forward ODE existence for Eq. (3.1) on a proper real inner
 product space under Assumption `(A)`, `0 < σ`, and `2 < γ`, constructed via Cauchy–Peano local
 existence and uniform-step interval gluing. -/
 theorem exists_isGlobalForwardODESol_finiteTimeField [ProperSpace H] (Φ : H → Set H)
@@ -889,9 +894,9 @@ theorem isEquilibrium_finiteTimeField_iff_iqviResidual_eq_zero (Φ : H → Set H
     norm_finiteTimeField_eq Φ hne hcomp hconv f hσ.le hγ uStar, mul_eq_zero,
     or_iff_right hσ.ne', Real.rpow_eq_zero (norm_nonneg _) hp_pos.ne', norm_eq_zero]
 
-/-- **Proposition 3.1 (`\label{pro3-finite}`, constant-gain `\eqref{firstdynamicalsystem1}`)**:
-for `0 < σ` and `2 < γ`, `u*` is an equilibrium point of `\eqref{newydynamicalsystem-finite}` if
-and only if it is an equilibrium point of `\eqref{firstdynamicalsystem1}`. -/
+/-- **Proposition 3.1** (lines 469–471, constant-gain Eq. (2.2)):
+for `0 < σ` and `2 < γ`, `u*` is an equilibrium point of Eq. (3.1) if
+and only if it is an equilibrium point of Eq. (2.2). -/
 theorem isEquilibrium_finiteTimeField_iff_nominalField (Φ : H → Set H)
     (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
     (hconv : ∀ u, Convex ℝ (Φ u)) (f : H → H) {α σ γ : ℝ}
@@ -901,10 +906,9 @@ theorem isEquilibrium_finiteTimeField_iff_nominalField (Φ : H → Set H)
   rw [isEquilibrium_finiteTimeField_iff_iqviResidual_eq_zero Φ hne hcomp hconv f hσ hγ uStar,
     isEquilibrium_iff, nominalField_def, neg_eq_zero, smul_eq_zero, or_iff_right hσ.ne']
 
-/-- **Proposition 3.1 (`\label{pro3-finite}`, time-varying gain `\eqref{firstdynamicalsystem}`)**:
+/-- **Proposition 3.1** (lines 469–471, time-varying gain Eq. (2.3)):
 for `0 < σ`, `σt t > 0` for all `t > 0`, and `2 < γ`, `u*` is an equilibrium point of
-`\eqref{newydynamicalsystem-finite}` if and only if it is an equilibrium point of
-`\eqref{firstdynamicalsystem}` for all `t > 0`. -/
+Eq. (3.1) if and only if it is an equilibrium point of Eq. (2.3) for all `t > 0`. -/
 theorem isEquilibrium_finiteTimeField_iff_nominalFieldTimeVar (Φ : H → Set H)
     (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
     (hconv : ∀ u, Convex ℝ (Φ u)) (f : H → H) {α σ γ : ℝ} {σt : ℝ → ℝ}
@@ -918,9 +922,8 @@ theorem isEquilibrium_finiteTimeField_iff_nominalFieldTimeVar (Φ : H → Set H)
     or_iff_right (hσt 1 one_pos).ne'] at h1
   exact h1
 
-/-- **Corollary 3.1 (`\label{pro4}`)**: for `0 < α`, `0 < σ`, and `2 < γ`, `u*` is a solution to
-`IQVIP(Φ, f)` (`\eqref{iqvip}`) if and only if it is an equilibrium point of
-`\eqref{newydynamicalsystem-finite}`. -/
+/-- **Corollary 3.1** (lines 482–484): for `0 < α`, `0 < σ`, and `2 < γ`, `u*` is a solution to
+`IQVIP(Φ, f)` (Eq. (1.1)) if and only if it is an equilibrium point of Eq. (3.1). -/
 theorem isIQVIPSol_iff_isEquilibrium_finiteTimeField (Φ : H → Set H)
     (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
     (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {α σ γ : ℝ}
@@ -932,7 +935,7 @@ theorem isIQVIPSol_iff_isEquilibrium_finiteTimeField (Φ : H → Set H)
 
 end Equilibria
 
-/-! ### 4. Global Finite-Time Stability of `\eqref{newydynamicalsystem-finite}` (Theorem 3.2) -/
+/-! ### 4. Global Finite-Time Stability of Eq. (3.1) (Theorem 3.2) -/
 
 section MainTheorems
 
@@ -1073,7 +1076,7 @@ private theorem globalFiniteTimeStability_finiteTimeField_of_coercive [ProperSpa
   have hrad : IsRadiallyUnbounded (fun x ↦ V (uStar + x)) := by
     simpa [V, add_sub_cancel_left] using isRadiallyUnbounded_half_norm_sq
   obtain ⟨hgft, hsettle⟩ := bhatBernstein_global (V := V) (V' := fun u ↦ innerSL ℝ (u - uStar))
-    hEq (exists_isGlobalForwardODESol_finiteTimeField Φ hne hcomp hconv hA hσ hγ)
+    hEq (continuous_finiteTimeField_of_assumptionA Φ hne hcomp hconv hA σ hγ)
     (by simp [V]) (fun u hu ↦ by
       have : 0 < ‖u - uStar‖ := norm_sub_pos_iff.mpr hu
       dsimp only [V]; positivity)
@@ -1086,12 +1089,12 @@ private theorem globalFiniteTimeStability_finiteTimeField_of_coercive [ProperSpa
   rw [Function.comp_apply, bhatBernsteinSettlingBound_half_norm_sq] at hτ_le
   exact ⟨τ, hτ_pos, hτ_le, hne_ico, hlim, hzero⟩
 
-/-- **Theorem 3.2 (`\label{tr2-fin}`)**: on a proper Hilbert space `H`, under Assumption `(A)` and
-`\eqref{dk cho beta}` (`√(L^2 + α^2 - 2αβ) + μ < β`) with `0 < σ` and `2 < γ`, the unique
-solution `u*` of `IQVIP(Φ, f)` is a globally finite-time stable equilibrium of
-`\eqref{newydynamicalsystem-finite}` with explicit settling-time bound
-`T(u₀) ≤ (1 / 2^(1 - p)) * ‖u₀ - u*‖^(2(1 - p)) / (K * (1 - p))`, where
-`p = γ / (2(γ - 1)) ∈ (0.5, 1)` and `K = σ * (β - √(L^2 + α^2 - 2αβ) - μ)^(1/(γ - 1)) * 2^p`. -/
+/-- **Theorem 3.2** (lines 491–498): on a proper Hilbert space `H`, under Assumption `(A)` and
+Eq. (3.3) (`√(L^2 + α^2 - 2αβ) + μ < β`) with `0 < σ` and `2 < γ`, the unique
+solution `u*` of `IQVIP(Φ, f)` is a globally finite-time stable equilibrium of Eq. (3.1) with
+explicit settling-time bound `T(u₀) ≤ (1 / 2^(1 - p)) * ‖u₀ - u*‖^(2(1 - p)) / (K * (1 - p))`,
+where `p = γ / (2(γ - 1)) ∈ (0.5, 1)` and
+`K = σ * (β - √(L^2 + α^2 - 2αβ) - μ)^(1/(γ - 1)) * 2^p`. -/
 theorem isGloballyFiniteTimeStable_finiteTimeField [CompleteSpace H] [ProperSpace H]
     (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty) (hcomp : ∀ u, IsComplete (Φ u))
     (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ : ℝ}
@@ -1133,8 +1136,8 @@ theorem isGloballyFiniteTimeStable_finiteTimeField [CompleteSpace H] [ProperSpac
     positivity
   exact ⟨uStar, ⟨huStar, hgft, K, hK_pos, p, ⟨hp_gt, hp_lt⟩, hsettle⟩, fun u hu ↦ huniq u hu.1⟩
 
-/-- Sharper `(A)`-only global finite-time stability theorem for `\eqref{newydynamicalsystem-finite}`
-(without requiring `\eqref{dk cho beta}`): using the unconditional firm-nonexpansiveness bounds
+/-- Sharper `(A)`-only global finite-time stability theorem for Eq. (3.1)
+(without requiring Eq. (3.3)): using the unconditional firm-nonexpansiveness bounds
 `inner_iqviResidual_ge_of_assumptionA` and `norm_iqviResidual_le`, Assumption `(A)` alone with
 `0 < σ` and `2 < γ` guarantees global finite-time stability of the unique IQVIP solution `u*`. -/
 theorem isGloballyFiniteTimeStable_finiteTimeField_of_assumptionA [CompleteSpace H] [ProperSpace H]

@@ -23,9 +23,10 @@ import TauCeti.Analysis.InnerProductSpace.CourantFischer
 
 Formalizes Section 2.3 model bridges and Appendix A / B spectral decay and smoothing bounds of
 `arXiv:2510.15473v1`: `IsBalancingCircuitModel.periodic_mod`,
-`IsAsyncModel.isRandomMatchingModel`, doubly stochastic spectral/`ℓ₂` contraction,
-`lem:prob:BalancingCircuit`, `cor:prob:randomMatcing`, and `tauCount:RM`. All proofs use standard
-Lean axioms only.
+`IsAsyncModel.isRandomMatchingModel`, doubly stochastic spectral/`ℓ₂` contraction, Lemma 22
+(`Camera-Ready-arXiv-long.tex:2416-2421`), Lemma 23 (`Camera-Ready-arXiv-long.tex:2423-2428`),
+and Theorem 9.2 (`Camera-Ready-arXiv-long.tex:2430-2436`). All proofs use standard Lean axioms
+only.
 -/
 
 public section
@@ -435,7 +436,8 @@ private lemma matrixProd_balancingCircuit_mul {V : Type*} [Fintype V] [Decidable
       matrixProd_balancingCircuit_mul hM t, pow_succ]
     congr 1; exact matrixProd_periodic_shift hM le_rfl Δ t
 
-/-- Lemma `lem:prob:BalancingCircuit`: `rowDistSqUniform M^[1, t*Δ] u ≤ λ(M^[1,Δ]) ^ t`. -/
+/-- Lemma 22 (`Camera-Ready-arXiv-long.tex:2416-2421`):
+`rowDistSqUniform M^[1, t*Δ] u ≤ λ(M^[1,Δ]) ^ t`. -/
 theorem rowDistSqUniform_balancingCircuit_le {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {M : ℕ → Subgraph G} {Δ : ℕ}
     (hM : IsBalancingCircuitModel M Δ) (t : ℕ) (u : V) :
@@ -449,8 +451,8 @@ theorem rowDistSqUniform_balancingCircuit_le {V : Type*} [Fintype V] [DecidableE
     (matrixProd_mem_doublyStochastic (fun s ↦ balancingMatrix_mem_doublyStochastic (hM'.2.1 s)) 1 Δ)
     (doublyStochastic ℝ V).one_mem t u
 
-/-- Arbitrary-window variant of `lem:prob:BalancingCircuit`: over `[a + 1, a + L]` with
-`L ≥ k * Δ + Δ - 1`, `rowDistSqUniform M^[a+1, a+L] u ≤ λ(M^[1,Δ]) ^ k`. -/
+/-- Arbitrary-window variant of Lemma 22 (`Camera-Ready-arXiv-long.tex:2416-2421`): over
+`[a + 1, a + L]` with `L ≥ k * Δ + Δ - 1`, `rowDistSqUniform M^[a+1, a+L] u ≤ λ(M^[1,Δ]) ^ k`. -/
 theorem rowDistSqUniform_balancingCircuit_window_le {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {M : ℕ → Subgraph G} {Δ : ℕ}
     (hM : IsBalancingCircuitModel M Δ) (a k L : ℕ) (hL : k * Δ + Δ - 1 ≤ L) (u : V) :
@@ -476,7 +478,8 @@ theorem rowDistSqUniform_balancingCircuit_window_le {V : Type*} [Fintype V] [Dec
   exact rowDistSqUniform_mul_pow_mul_le (matrixProd_mem_doublyStochastic hAds _ _)
     (matrixProd_mem_doublyStochastic hAds 1 Δ) (matrixProd_mem_doublyStochastic hAds _ _) k u
 
-/-- Shifted `(k + 1)`-period variant of `lem:prob:BalancingCircuit` used in `cor:BC`. -/
+/-- Shifted `(k + 1)`-period variant of Lemma 22 used in Corollary 2
+(`Camera-Ready-arXiv-long.tex:2277-2282, 2416-2421`). -/
 theorem rowDistSqUniform_balancingCircuit_shift_le {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {M : ℕ → Subgraph G} {Δ : ℕ}
     (hM : IsBalancingCircuitModel M Δ) (a k : ℕ) (u : V) :
@@ -813,7 +816,7 @@ private lemma expected_sum_sq_vecMul_matrixProd_le {V Ω : Type*} [Fintype V] [D
       (expected_sum_sq_vecMul_matrixProd_le hM hΔ hdeg hstep_nn hy t) hstep_nn).trans_eq
       (by ring)
 
-/-- Corollary `cor:prob:randomMatcing`: in the random matching
+/-- Lemma 23 (`Camera-Ready-arXiv-long.tex:2423-2428`): in the random matching
 model on a graph of max degree `Δ`, for every node `u` and round `t ≥ 1`,
 `P[ ‖M^[1,t]_{u,.} - 1/n‖₂² ≤ exp(-(pMin * Δ / 2)(1 - λ(P))t) ] ≥ 1 - exp(...)`. -/
 theorem prob_rowDistSqUniform_randomMatching_le {V Ω : Type*} [Fintype V] [DecidableEq V]

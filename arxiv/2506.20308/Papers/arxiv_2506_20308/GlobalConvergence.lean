@@ -23,8 +23,8 @@ import Mathlib.Probability.Independence.Basic
 # Global Convergence and Joint Non-Vacuity for the Deep RDM (`arXiv:2506.20308v1`)
 
 This module formalizes Appendix A.3 (`Theorem 4`, `thm_convergence`) of `arXiv:2506.20308v1` under
-standard Lean axioms: the exact-solution RDM loss bound (`\eqref{eq_Lrdmv}`), the full first-order
-mean-square global convergence theorem (`\eqref{eq_converge2}`), the terminal-enforced architecture
+standard Lean axioms: the exact-solution RDM loss bound (Eq. (156)), the full first-order
+mean-square global convergence theorem (Eq. (151)), the terminal-enforced architecture
 corollary eliminating `\mathbb{M}_N^2[v - \hat{v}]`, and a concrete non-degenerate intended-domain
 joint non-vacuity theorem instantiating `IsQuasilinearPDESolution`, `PolyGrowthAssumptions`,
 `LipschitzNonlinearAssumptions`, and `EulerMaruyamaMomentAssumptions` simultaneously with a
@@ -34,10 +34,10 @@ non-constant affine-transport PDE solution and Gaussian Euler-Maruyama path dens
 
 - `Papers.arxiv_2506_20308.discreteRdmLoss_exact_le`: consistency bound
   `L_{\mathrm{rdm}, \pi}(v) ≤ 2 C_{\mathrm{loc}}^2 (1 + C_{\mathrm{EM}}) T h^2`
-  (`\eqref{eq_Lrdmv}`).
+  (Eq. (156)).
 - `Papers.arxiv_2506_20308.convergence_moment_bound`,
   `Papers.arxiv_2506_20308.convergence_moment_bound_of_pos`: `Theorem 4` (`thm_convergence`,
-  `\eqref{eq_converge2}`), in multiplicative linear-PDE-safe and `min 1 (...)⁻¹` forms.
+  Eq. (151)), in multiplicative linear-PDE-safe and `min 1 (...)⁻¹` forms.
 - `Papers.arxiv_2506_20308.convergence_moment_bound_terminalEnforced`: terminal-enforced
   corollary for `terminalEnforcedApprox` where `\mathbb{M}_N^2[v - \hat{v}] = 0`.
 - `Papers.arxiv_2506_20308.joint_nonvacuity_gaussian_pde_convergence`,
@@ -259,7 +259,7 @@ end GlobalConvHelpers
 
 section GlobalConvergence
 
-/-- Consistency bound `\eqref{eq_Lrdmv}` for the discrete RDM loss evaluated at the exact PDE
+/-- Consistency bound Eq. (156) for the discrete RDM loss evaluated at the exact PDE
 solution `v` over the Euler-Maruyama sampling paths driven by `vHat`:
 `L_{\mathrm{rdm}, \pi}(v) ≤ 2 C_{\mathrm{loc}}^2 (1 + C_{\mathrm{EM}}) T h^2`. -/
 theorem discreteRdmLoss_exact_le
@@ -366,7 +366,7 @@ theorem discreteRdmLoss_exact_le
         dsimp only [h]; rw [mul_div_cancel₀ T (Nat.cast_ne_zero.mpr hN.ne')]; ring
 
 /-- **Theorem 4**: global mean-square convergence bound
-`\eqref{eq_converge2}` for the RDM formulation under `IsQuasilinearPDESolution`,
+Eq. (151) for the RDM formulation under `IsQuasilinearPDESolution`,
 `PolyGrowthAssumptions`, `LipschitzNonlinearAssumptions`, and `EulerMaruyamaMomentAssumptions`.
 Uses the multiplicative step-size condition `(24 C_{\mathrm{nl}}^2 + 12 C_f^2) (T / N) ≤ 1`
 (`T / N ≤ 1`), which also covers linear PDEs (`C_{\mathrm{nl}} = C_f = 0`). -/
@@ -649,7 +649,7 @@ theorem convergence_moment_bound
             discreteRdmLoss P Pξ X ξ μ σ f T N vHat + T * h ^ 2) := by
         rw [convergenceConst1_def, convergenceConst2_apply]; ring
 
-/-- **Theorem 4** (`\label{thm_convergence}`, `min 1 (...)⁻¹` step-size variant): recovers the
+/-- **Theorem 4** (`min 1 (...)⁻¹` step-size variant): recovers the
 literal source condition `T / N ≤ min 1 (24 C_{\mathrm{nl}}^2 + 12 C_f^2)⁻¹` when
 `0 < 24 C_{\mathrm{nl}}^2 + 12 C_f^2`. -/
 theorem convergence_moment_bound_of_pos
@@ -695,7 +695,7 @@ theorem convergence_moment_bound_of_pos
     hh1 hh_stab
 
 /-- Terminal-enforced corollary of `Theorem 4`: when `\hat{v}` is constructed via
-`terminalEnforcedApprox T N φ g` (`\eqref{eq_netv}`), the terminal error vanishes identically
+`terminalEnforcedApprox T N φ g` (Eq. (50)), the terminal error vanishes identically
 (`\mathbb{M}_N^2[v - \hat{v}] = 0`). -/
 theorem convergence_moment_bound_terminalEnforced
     {Ω Ωξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ωξ] {d q : ℕ} (hd : 1 ≤ d)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sukrit Chakraborty, Prasanta Choudhury,
-   Arindam Mukherjee, "Shortest Paths in a Weighted Simplicial Complex", arXiv:2506.12921,
+   Arindam Mukherjee, "Shortest Paths in a Weighted Simplicial Complex", arXiv:2506.12921v1,
    https://arxiv.org/abs/2506.12921. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,15 +20,15 @@ import Mathlib.Tactic.Linarith
 /-!
 # Algorithm 1: Shortest `d`-Paths in Weighted Simplicial Complexes
 
-This file formalizes Algorithm 1, Theorem 3.1, and the exact operation-count analysis from
+This file formalizes Algorithm 1, Theorem 1, and the exact operation-count analysis from
 Section 3 of Chakraborty,
-Choudhury, and Mukherjee, *Shortest Paths in a Weighted Simplicial Complex* (`arXiv:2506.12921`):
+Choudhury, and Mukherjee, *Shortest Paths in a Weighted Simplicial Complex* (`arXiv:2506.12921v1`):
 
 - `DijkstraState`, `DijkstraState.init`, `relaxUnvisited`, `DijkstraStep`, and `DijkstraTrace`:
   line-by-line relational semantics of Algorithm 1 supporting arbitrary tie-breaking among
   unvisited `(d - 1)`-simplices minimizing `t(σ₁)`.
-- `DijkstraInv` and `algorithm_correct` (Theorem 3.1): every terminating execution of Algorithm 1
-  computes `t(σ) = d_w(σ₀, σ)` for every `σ ∈ X_{d-1}` under nonnegative weights.
+- `DijkstraInv` and `algorithm_correct` (Theorem 1, `main.tex:769`): every terminating execution of
+  Algorithm 1 computes `t(σ) = d_w(σ₀, σ)` for every `σ ∈ X_{d-1}` under nonnegative weights.
 - `runDijkstra` and `runDijkstra_correct`: a concrete deterministic recursive execution of
   Algorithm 1 proved to realize a valid `DijkstraTrace` and return `d_w(σ₀, σ)`.
 - Operation-count bounds on any terminating execution:
@@ -106,7 +106,10 @@ theorem relaxUnvisited_of_mem_visited {d : ℕ} (W : WeightedDComplex ι d)
     {t : SimplexOfDim W.complex (d - 1) → WithTop ℝ}
     {σ₁ σ₂ : SimplexOfDim W.complex (d - 1)} (hmem : σ₂ ∈ S) :
     relaxUnvisited W S t σ₁ σ₂ = t σ₂ := by
-  unfold relaxUnvisited
+  change (let _ := Classical.propDecidable (σ₂ ∉ S ∧ IsNeighbor W.complex d σ₁ σ₂);
+    if h : σ₂ ∉ S ∧ IsNeighbor W.complex d σ₁ σ₂ then
+      min (t σ₂) (t σ₁ + (W.weight h.2.toDSimplex : ℝ))
+    else t σ₂) = t σ₂
   split_ifs with h
   · exact absurd hmem h.1
   · rfl
@@ -117,7 +120,10 @@ theorem relaxUnvisited_of_not_neighbor {d : ℕ} (W : WeightedDComplex ι d)
     {t : SimplexOfDim W.complex (d - 1) → WithTop ℝ}
     {σ₁ σ₂ : SimplexOfDim W.complex (d - 1)} (hnot : ¬ IsNeighbor W.complex d σ₁ σ₂) :
     relaxUnvisited W S t σ₁ σ₂ = t σ₂ := by
-  unfold relaxUnvisited
+  change (let _ := Classical.propDecidable (σ₂ ∉ S ∧ IsNeighbor W.complex d σ₁ σ₂);
+    if h : σ₂ ∉ S ∧ IsNeighbor W.complex d σ₁ σ₂ then
+      min (t σ₂) (t σ₁ + (W.weight h.2.toDSimplex : ℝ))
+    else t σ₂) = t σ₂
   split_ifs with h
   · exact absurd h.2 hnot
   · rfl
@@ -148,7 +154,10 @@ theorem relaxUnvisited_le {d : ℕ} (W : WeightedDComplex ι d)
     (t : SimplexOfDim W.complex (d - 1) → WithTop ℝ)
     (σ₁ σ₂ : SimplexOfDim W.complex (d - 1)) :
     relaxUnvisited W S t σ₁ σ₂ ≤ t σ₂ := by
-  unfold relaxUnvisited
+  change (let _ := Classical.propDecidable (σ₂ ∉ S ∧ IsNeighbor W.complex d σ₁ σ₂);
+    if h : σ₂ ∉ S ∧ IsNeighbor W.complex d σ₁ σ₂ then
+      min (t σ₂) (t σ₁ + (W.weight h.2.toDSimplex : ℝ))
+    else t σ₂) ≤ t σ₂
   split_ifs
   · exact min_le_left _ _
   · exact le_rfl
@@ -164,15 +173,13 @@ noncomputable def stepState {d : ℕ} (W : WeightedDComplex ι d)
 @[simp]
 theorem stepState_visited {d : ℕ} (W : WeightedDComplex ι d)
     (s : DijkstraState W.complex d) (σ₁ : SimplexOfDim W.complex (d - 1)) :
-    (stepState W s σ₁).visited = insert σ₁ s.visited := by
-  rfl
+    (stepState W s σ₁).visited = insert σ₁ s.visited := by rfl
 
 /-- The tentative distance map of `stepState W s σ₁` is `relaxUnvisited W s.visited s.dist σ₁`. -/
 @[simp]
 theorem stepState_dist {d : ℕ} (W : WeightedDComplex ι d)
     (s : DijkstraState W.complex d) (σ₁ : SimplexOfDim W.complex (d - 1)) :
-    (stepState W s σ₁).dist = relaxUnvisited W s.visited s.dist σ₁ := by
-  rfl
+    (stepState W s σ₁).dist = relaxUnvisited W s.visited s.dist σ₁ := by rfl
 
 /-- One iteration of the `while` loop in Algorithm 1 (Lines 4–8): select an unvisited `σ₁` with
 finite minimal tentative distance `t(σ₁)`, relax all unvisited neighbors of `σ₁`, and mark `σ₁`
@@ -212,9 +219,10 @@ section CorrectnessProof
 
 variable {ι : Type*} [DecidableEq ι]
 
-/-- The loop invariant of Algorithm 1 (Section 3, proof of Theorem 3.1 of `arXiv:2506.12921`):
-`t(σ₀) = 0`, tentative distances upper-bound true weighted distances, visited simplices hold exact
-shortest `d`-path distances, and every neighbor pair from visited to unvisited is relaxed. -/
+/-- The loop invariant of Algorithm 1 (Section 3, proof of Theorem 1, `main.tex:769–789` of
+`arXiv:2506.12921v1`): `t(σ₀) = 0`, tentative distances upper-bound true weighted distances,
+visited simplices hold exact shortest `d`-path distances, and every neighbor pair from visited to
+unvisited is relaxed. -/
 structure DijkstraInv [Finite ι] {d : ℕ} (W : WeightedDComplex ι d) (hd : 1 ≤ d)
     (σ₀ : SimplexOfDim W.complex (d - 1)) (s : DijkstraState W.complex d) : Prop where
   /-- The source `(d - 1)`-simplex has tentative distance `0`. -/
@@ -352,7 +360,7 @@ theorem dijkstraInv_eq_weightedDist_of_isTerminal [Finite ι] {d : ℕ} {W : Wei
     rw [hterm x hx, walkWeight_reverse, hp] at hxp
     exact (not_le_of_gt hfin) hxp
 
-/-- **Theorem 3.1 (`\label{thm:correct}` of `arXiv:2506.12921`) — Arbitrary Tie-Breaking**:
+/-- **Theorem 1 (`main.tex:769` of `arXiv:2506.12921v1`) — Arbitrary Tie-Breaking**:
 Given a finite weighted `d`-complex `(X, w)` (`1 ≤ d`) with nonnegative weight function `w` and a
 starting `(d - 1)`-simplex `σ₀`, every terminating execution of Algorithm 1 computes `t(σ) =
 d_w(σ₀, σ)` for every `σ ∈ X_{d-1}`. -/
@@ -470,7 +478,7 @@ theorem exists_dijkstraTrace_runDijkstra [Finite ι] {d : ℕ} (W : WeightedDCom
   refine exists_dijkstraTrace_dijkstraLoop W _ _ ?_
   simp only [DijkstraState.init_visited, Finset.sdiff_empty, card_allSimplices, le_refl]
 
-/-- **Theorem 3.1 (`\label{thm:correct}` of `arXiv:2506.12921`) — Concrete Execution**:
+/-- **Theorem 1 (`main.tex:769–771` of `arXiv:2506.12921v1`) — Concrete Execution**:
 `runDijkstra W σ₀` computes `d_w(σ₀, σ)` for every `σ ∈ X_{d-1}` whenever `W` has nonnegative
 weights and `1 ≤ d`. -/
 theorem runDijkstra_correct [Finite ι] {d : ℕ} {W : WeightedDComplex ι d} (hw : W.NonnegWeight)
@@ -522,7 +530,7 @@ theorem DijkstraTrace.extracted_nodup {d : ℕ} {W : WeightedDComplex ι d}
     rw [hstep.next_eq, stepState_visited] at hnot
     exact hnot (Finset.mem_insert_self _ _)
 
-/-- **Extract-min count bound** (Section 3, Complexity of `arXiv:2506.12921`): any execution of
+/-- **Extract-min count bound** (Section 3, Complexity of `arXiv:2506.12921v1`): any execution of
 Algorithm 1 performs at most `n = |X_{d-1}|` extract-min iterations. -/
 theorem DijkstraTrace.length_le_card [Finite ι] {d : ℕ} {W : WeightedDComplex ι d}
     {s sFinal : DijkstraState W.complex d} {trace : List (SimplexOfDim W.complex (d - 1))}
@@ -546,8 +554,7 @@ noncomputable def relaxationCount [Finite ι] {d : ℕ} (W : WeightedDComplex ι
 @[simp]
 theorem relaxationCount_nil [Finite ι] {d : ℕ} (W : WeightedDComplex ι d)
     (s : DijkstraState W.complex d) :
-    relaxationCount W s [] = 0 := by
-  rfl
+    relaxationCount W s [] = 0 := by rfl
 
 /-- `relaxationCount` on a nonempty trace adds the number of unvisited neighbors of `σ₁`. -/
 @[simp]
@@ -556,8 +563,7 @@ theorem relaxationCount_cons [Finite ι] {d : ℕ} (W : WeightedDComplex ι d)
     (rest : List (SimplexOfDim W.complex (d - 1))) :
     relaxationCount W s (σ₁ :: rest) =
       (neighborSet W.complex d σ₁ \ s.visited).card +
-        relaxationCount W (stepState W s σ₁) rest := by
-  rfl
+        relaxationCount W (stepState W s σ₁) rest := by rfl
 
 /-- The number of strict decrease-key updates (`t(σ₁) + w(σ₁ ∪ σ₂) < t(σ₂)`) executed across a
 sequence `trace` of extracted `(d - 1)`-simplices starting from state `s`. -/
@@ -578,8 +584,7 @@ noncomputable def strictDecreaseKeyCount [Finite ι] {d : ℕ} (W : WeightedDCom
 @[simp]
 theorem strictDecreaseKeyCount_nil [Finite ι] {d : ℕ} (W : WeightedDComplex ι d)
     (s : DijkstraState W.complex d) :
-    strictDecreaseKeyCount W s [] = 0 := by
-  rfl
+    strictDecreaseKeyCount W s [] = 0 := by rfl
 
 /-- `strictDecreaseKeyCount` on a nonempty trace adds the strict decrease-key count at `σ₁`. -/
 @[simp]
@@ -711,7 +716,7 @@ theorem strictDecreaseKeyCount_le [Finite ι] {d : ℕ} (hd : 1 ≤ d) {W : Weig
   (strictDecreaseKeyCount_le_relaxationCount W s trace).trans (relaxationCount_le hd htrace)
 
 /-- **Counterexample to the literal "`≤ m` decrease-key operations" prose bound**
-(Section 3, Complexity paragraph of `arXiv:2506.12921`, `main.tex:793`):
+(Section 3, Complexity paragraph of `arXiv:2506.12921v1`, `main.tex:793`):
 On the complete-skeleton `2`-complex on `3` vertices with a single unit-weight `2`-simplex
 (`d = 2`, `m = |X^2| = 1`), every terminating execution of Algorithm 1 from a `1`-simplex `σ₀`
 performs `2 > 1 = m` strict decrease-key updates and `3 = Nat.choose 3 2` inner-loop relaxations

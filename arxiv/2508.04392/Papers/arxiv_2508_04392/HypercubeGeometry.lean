@@ -42,18 +42,18 @@ Section 3.2 of *Explicit Construction of Approximate Kolmogorov Superpositions w
 
 ## Source correspondence
 
-* `\eqref{Cqj}`–`\eqref{cqjc-00}` and Section 3.1 boundary relocation: `lowerCornerCoord`,
+* Eqs. (3.1)–(3.4) and Section 3.1 boundary relocation: `lowerCornerCoord`,
   `upperCornerCoord`, `centerCoord`, `lowerCorner`, `upperCorner`, `hypercubeCenter`,
   `hypercubeSet`, `Icc_lowerCornerCoord_upperCornerCoord`.
-* `\eqref{aqJaj}`, `\eqref{lambdapsi}`–`\eqref{mon-hyperb}`: `mappedLowerCorner`,
+* Eq. (3.5), Eqs. (3.8)–(3.9): `mappedLowerCorner`,
   `mappedUpperCorner`, `mappedCenter`, `kolmogorovMap_mem_Icc_mappedCorners`,
   `mappedLowerCorner_lt_mappedCenter_lt_mappedUpperCorner`.
 * Section 4.1 multi-level covering: `exists_covering_levels`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for boundary center-distance notes (`\eqref{Oscf2}` and
-`\eqref{bqjest}`) reflected in `abs_sub_centerCoord_le_interior` vs. `abs_sub_centerCoord_le` and
+See `README.md#formalization-notes` for boundary center-distance notes (Eq. (4.4) and
+Eq. (4.6)) reflected in `abs_sub_centerCoord_le_interior` vs. `abs_sub_centerCoord_le` and
 `centerCoord_succ_sub_bounds`.
 -/
 
@@ -66,6 +66,7 @@ open Set
 /-! ### Cube domains in `EuclideanSpace ℝ (Fin d)` -/
 
 /-- Closed unit cube `[0, 1]^d` in `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 def unitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ p : Fin d, x p ∈ Icc (0 : ℝ) 1}
 
@@ -77,6 +78,7 @@ theorem mem_unitCube_iff {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
     x ∈ unitCube d ↔ ∀ p : Fin d, x p ∈ Icc (0 : ℝ) 1 := by exact Iff.rfl
 
 /-- Interior cube `[h, 1 - h]^d` excluding the width-`h` boundary layer in every coordinate. -/
+@[nolint defsWithUnderscore]
 noncomputable def interiorCube (d N : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ p : Fin d, x p ∈ Icc (gridStep N) (1 - gridStep N)}
 
@@ -90,6 +92,7 @@ theorem mem_interiorCube_iff {d N : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
 
 /-- Inner core `[2h, 1 - 2h] × [h, 1 - h]^{d - 1}` where all covered cells and their row-major
 neighbors are strictly interior. -/
+@[nolint defsWithUnderscore]
 noncomputable def exactInteriorCube (d N : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ p : Fin d,
     if p.1 = 0 then x p ∈ Icc (2 * gridStep N) (1 - 2 * gridStep N)
@@ -107,6 +110,7 @@ theorem mem_exactInteriorCube_iff {d N : ℕ} {x : EuclideanSpace ℝ (Fin d)} :
       else x p ∈ Icc (gridStep N) (1 - gridStep N) := by exact Iff.rfl
 
 /-- Strip cube `[h, 1 - h] × [0, 1]^{d - 1}` excluding only the first-coordinate row-wrap strips. -/
+@[nolint defsWithUnderscore]
 noncomputable def stripCube (d N : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ p : Fin d,
     if p.1 = 0 then x p ∈ Icc (gridStep N) (1 - gridStep N)
@@ -184,6 +188,7 @@ theorem interiorCube_nonempty {d N : ℕ} (hN : 2 ≤ N) :
 /-! ### Relocated 1D and `d`-dimensional hypercube corners and centers -/
 
 /-- Relocated 1D lower-corner coordinate `v_q^j` (`0` at `j = -1`, `j h + q δ` otherwise). -/
+@[nolint defsWithUnderscore]
 noncomputable def lowerCornerCoord (N q : ℕ) (j : ℤ) : ℝ :=
   if j = -1 then 0 else gridTDelta N j + ((q : ℝ) - 1) * gridGap N
 
@@ -198,6 +203,7 @@ theorem lowerCornerCoord_apply (N q : ℕ) (j : ℤ) :
 
 /-- Relocated 1D upper-corner coordinate `ṽ_q^j` (`1` at `j = N - 1`, `(j + 1) h + (q - 1) δ`
 otherwise). -/
+@[nolint defsWithUnderscore]
 noncomputable def upperCornerCoord (N q : ℕ) (j : ℤ) : ℝ :=
   if j = (N : ℤ) - 1 then 1 else gridT N (j + 1) + ((q : ℝ) - 1) * gridGap N
 
@@ -212,6 +218,7 @@ theorem upperCornerCoord_apply (N q : ℕ) (j : ℤ) :
 
 /-- Relocated 1D center coordinate `c_q^j` (`0` at `j = -1`, `1` at `j = N - 1`, midpoint
 `(v_q^j + ṽ_q^j) / 2` for interior `0 ≤ j ≤ N - 2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def centerCoord (N q : ℕ) (j : ℤ) : ℝ :=
   if j = -1 then 0
   else if j = (N : ℤ) - 1 then 1
@@ -564,6 +571,7 @@ theorem index_mem_strict_interior_of_mem_Icc_two_gridStep {N q : ℕ} (hN : 4 �
 /-! ### `d`-dimensional hypercubes, mapped corners/centers, and multi-level covering -/
 
 /-- Relocated lower corner `v_q^j` in `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lowerCorner {d : ℕ} (N q : ℕ) (j : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun p ↦ lowerCornerCoord N q (j p)
 
@@ -575,6 +583,7 @@ theorem lowerCorner_apply {d : ℕ} (N q : ℕ) (j : Fin d → ℤ) (p : Fin d) 
     lowerCorner N q j p = lowerCornerCoord N q (j p) := by rfl
 
 /-- Relocated upper corner `ṽ_q^j` in `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def upperCorner {d : ℕ} (N q : ℕ) (j : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun p ↦ upperCornerCoord N q (j p)
 
@@ -586,6 +595,7 @@ theorem upperCorner_apply {d : ℕ} (N q : ℕ) (j : Fin d → ℤ) (p : Fin d) 
     upperCorner N q j p = upperCornerCoord N q (j p) := by rfl
 
 /-- Relocated hypercube center `c_q^j` in `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hypercubeCenter {d : ℕ} (N q : ℕ) (j : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun p ↦ centerCoord N q (j p)
 
@@ -597,6 +607,7 @@ theorem hypercubeCenter_apply {d : ℕ} (N q : ℕ) (j : Fin d → ℤ) (p : Fin
     hypercubeCenter N q j p = centerCoord N q (j p) := by rfl
 
 /-- Relocated closed hypercube `C_q^j ∩ [0, 1]^d = ∏_p [v_q^{j_p}, ṽ_q^{j_p}]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hypercubeSet {d : ℕ} (N q : ℕ) (j : Fin d → ℤ) :
     Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ p : Fin d, x p ∈ Icc (lowerCornerCoord N q (j p)) (upperCornerCoord N q (j p))}
@@ -624,6 +635,7 @@ theorem hypercubeCenter_mem_unitCube {d N q : ℕ} (hN : 2 ≤ N) (hq1 : 1 ≤ q
     exact ⟨hb.1.trans (hx p).1, (hx p).2.trans hb.2.2.2⟩
 
 /-- Mapped lower corner `e_q^j = Ψ_q(v_q^j; λ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mappedLowerCorner {d : ℕ} (N : ℕ) (ν : ℝ) (lam : Fin d → ℝ) (q : ℕ)
     (j : Fin d → ℤ) : ℝ :=
   kolmogorovMap N ν lam q (lowerCorner N q j)
@@ -640,6 +652,7 @@ theorem mappedLowerCorner_apply {d : ℕ} (N : ℕ) (ν : ℝ) (lam : Fin d → 
   simp [mappedLowerCorner_def]
 
 /-- Mapped upper corner `ẽ_q^j = Ψ_q(ṽ_q^j; λ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mappedUpperCorner {d : ℕ} (N : ℕ) (ν : ℝ) (lam : Fin d → ℝ) (q : ℕ)
     (j : Fin d → ℤ) : ℝ :=
   kolmogorovMap N ν lam q (upperCorner N q j)
@@ -656,6 +669,7 @@ theorem mappedUpperCorner_apply {d : ℕ} (N : ℕ) (ν : ℝ) (lam : Fin d → 
   simp [mappedUpperCorner_def]
 
 /-- Mapped hypercube center `a_q^j = Ψ_q(c_q^j; λ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mappedCenter {d : ℕ} (N : ℕ) (ν : ℝ) (lam : Fin d → ℝ) (q : ℕ)
     (j : Fin d → ℤ) : ℝ :=
   kolmogorovMap N ν lam q (hypercubeCenter N q j)

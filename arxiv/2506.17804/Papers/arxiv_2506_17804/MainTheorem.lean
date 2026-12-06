@@ -25,9 +25,9 @@ import Mathlib.Algebra.BigOperators.Intervals
 # Theorem 1 (Main Theorem) and Section 3 Hypergraph Greedy Gossiping Bridge
 
 This module completes the formalization of Kada K. Williams, *"Greedy Gossiping"*
-(`arXiv:2506.17804v1`), assembling Sections 2.1--2.5 to prove **Theorem 1** (`\label{main}`,
-`main.tex:43-45`) unconditionally for all $0 \le m \le 2n - 5$, and connecting the 2-person
-telephone model to the $k$-uniform conference call model of **Conjecture 8** (`main.tex:155-162`):
+(`arXiv:2506.17804v1`), assembling Sections 2.1--2.5 to prove **Theorem 1** (`main.tex:43-45`)
+unconditionally for all $0 \le m \le 2n - 5$, and connecting the 2-person telephone model to the
+$k$-uniform conference call model of **Conjecture 8** (`main.tex:155-162`):
 
 1. **Theorem 1 without self-gossip (`totalGossip_le_optimalGossipCount_of_no_self_gossip`)**:
    Combines the range $0 \le m \le n - 1$ (`totalGossip_le_add_sum_Icc` from Section 2.2),
@@ -76,7 +76,7 @@ telephone model to the $k$-uniform conference call model of **Conjecture 8** (`m
 
 ## Formalization Notes
 
-None (see `README.md#formalization-notes` for minor intermediate proof typos in Sections 2.4
+None (see `README.md#formalization-notes` for minor intermediate typos in Sections 2.1, 2.4,
 and 2.5 that do not affect Theorem 1).
 -/
 
@@ -109,7 +109,7 @@ theorem totalGossip_le_optimalGossipCount_of_no_self_gossip [Fintype V] {n m : �
       subst hm_eq
       exact totalGossip_le_optimalGossipCount_of_eq_two_mul_sub_five hcard hn5 hlen hvalid hno
 
-/-- **Theorem 1 (`\label{main}`, `main.tex:43-45`, optimal-value form)**: Let $n$ dons gossip over
+/-- **Theorem 1 (`main.tex:43-45`, optimal-value form)**: Let $n$ dons gossip over
 the phone in a valid call schedule `calls` of length $m$, with $0 \le m \le 2n - 5$. Then the total
 number of gossip items known across all $n$ dons is at most `optimalGossipCount n m`. -/
 theorem totalGossip_le_optimalGossipCount {n : ℕ} :
@@ -144,7 +144,7 @@ theorem totalGossip_le_optimalGossipCount {n : ℕ} :
           ih n' (by omega) hcard_sub (by omega) hlen' hvalid'
         omega
 
-/-- **Theorem 1 (`\label{main}`, `main.tex:43-45`, star-schedule comparison form)**: For $n \ge 2$
+/-- **Theorem 1 (`main.tex:43-45`, star-schedule comparison form)**: For $n \ge 2$
 dons and $0 \le m \le 2n - 5$, the first $m$ calls of the greedy star schedule `starCallSeq n m`
 maximize total gossip knowledge among all valid call sequences of length $m$. -/
 theorem totalGossip_le_totalGossip_starCallSeq [Fintype V] {n m : ℕ}
@@ -309,7 +309,7 @@ theorem isGreedyCallSeq_starCallSeq {n m : ℕ} (hn : 2 ≤ n) (hm : m ≤ 2 * n
       · rw [sdiff_eq_empty_iff_subset.mpr hsub, card_empty, zero_add, card_sdiff_of_subset hsub]
         omega
 
-/-- **Theorem 1 (`\label{main}`, `main.tex:43-45`, existential greedy-maximization form)**: For all
+/-- **Theorem 1 (`main.tex:43-45`, existential greedy-maximization form)**: For all
 $n \ge 2$ and $0 \le m \le 2n - 5$, there exists a valid greedy call sequence `gCalls` of length $m$
 on `Fin n` (namely `starCallSeq n m`) whose total gossip knowledge is at least that of any valid
 call schedule of length $m$ on any $n$-element vertex type `V`. -/

@@ -26,15 +26,16 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Formalizes Section 6 of `arXiv:2510.15473v1`:
 1. `measurableSet_standardRun_pred`: measurability of finite-horizon `standardRun` events.
-2. Lemma `\ref{lem:discrepancy-38}` (`discrepancy38_standard`, `discrepancy38_hs`): reduces
-   discrepancy to at most `38` in `twoPhaseRound τg τl n` rounds when excess tokens above the
-   average load are at most `16 * n`.
-3. Lemma `\ref{lem:disc54to4}` (`disc54to4_standard`, `disc54to4_hs`): reduces discrepancy from
-   at most `38` to at most `4` in `twoPhaseRound τg τl n` rounds.
-4. Lemma `\ref{reductiontothree}` (`reductionToThree_standard`, `reductionToThree_hs`, and
-   `exists_reductionToThree_standard`, `exists_reductionToThree_hs`): reduces discrepancy from
-   at most `4` to at most `3` in `2 * τg + ⌊5 / (δ * log log n) * log n⌋ * τl` rounds with
-   probability at least `1 - 2 * exp(-(log n)^(1 - 2 * δ))`.
+2. Lemma 16 (`Camera-Ready-arXiv-long.tex:2043-2053`, `discrepancy38_standard`,
+   `discrepancy38_hs`): reduces discrepancy to at most `38` in `twoPhaseRound τg τl n` rounds when
+   excess tokens above the average load are at most `16 * n`.
+3. Lemma 17 (`Camera-Ready-arXiv-long.tex:2092-2097`, `disc54to4_standard`, `disc54to4_hs`):
+   reduces discrepancy from at most `38` to at most `4` in `twoPhaseRound τg τl n` rounds.
+4. Lemma 18 (`Camera-Ready-arXiv-long.tex:2136-2142`, `reductionToThree_standard`,
+   `reductionToThree_hs`, and `exists_reductionToThree_standard`, `exists_reductionToThree_hs`):
+   reduces discrepancy from at most `4` to at most `3` in
+   `2 * τg + ⌊5 / (δ * log log n) * log n⌋ * τl` rounds with probability at least
+   `1 - 2 * exp(-(log n)^(1 - 2 * δ))`.
 
 All proofs use standard Lean axioms only.
 -/
@@ -379,9 +380,9 @@ private lemma discrepancy38_upper_tail {V Ω : Type*} [Fintype V] [DecidableEq V
   dsimp only [n] at hsub ⊢
   omega
 
-/-- Lemma `\ref{lem:discrepancy-38}` (`standardRun`): if excess tokens above `avgLoad x₀` are
-at most `16 * n`, then after `twoPhaseRound τg τl n` rounds `natDiscr ≤ 38` holds with probability
-at least `1 - exp(-(1/80) * log n / log log n)`. -/
+/-- Lemma 16 (`Camera-Ready-arXiv-long.tex:2043-2053`, `standardRun`): if excess tokens above
+`avgLoad x₀` are at most `16 * n`, then after `twoPhaseRound τg τl n` rounds `natDiscr ≤ 38`
+holds with probability at least `1 - exp(-(1/80) * log n / log log n)`. -/
 theorem discrepancy38_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -476,7 +477,7 @@ theorem discrepancy38_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
   exact (by linarith : 1 - Real.exp (-(1 / 80 : ℝ) * (Real.log n / Real.log (Real.log n))) ≤
     P.real (Eup ∩ Elow)).trans (measureReal_mono hsub (measure_ne_top P _))
 
-/-- Lemma `\ref{lem:discrepancy-38}` for `hsRun`. -/
+/-- Lemma 16 (`Camera-Ready-arXiv-long.tex:2043-2053`) for `hsRun`. -/
 theorem discrepancy38_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -498,8 +499,8 @@ theorem discrepancy38_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T
   simp only [Set.mem_ofPred_eq, hsRun_load_eq_standardRun_coupled M hMr.2.2.1 coins hvalid ω
     (twoPhaseRound τg τl (Fintype.card V : ℝ))]
 
-/-- Lemma `\ref{lem:disc54to4}` (`standardRun`): if `natDiscr x₀ ≤ 38`, then after
-`twoPhaseRound τg τl n` rounds `natDiscr ≤ 4` holds with probability at least
+/-- Lemma 17 (`Camera-Ready-arXiv-long.tex:2092-2097`, `standardRun`): if `natDiscr x₀ ≤ 38`, then
+after `twoPhaseRound τg τl n` rounds `natDiscr ≤ 4` holds with probability at least
 `1 - exp(-(1/160) * log n / log log n)`. -/
 theorem disc54to4_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
@@ -647,7 +648,7 @@ theorem disc54to4_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
   exact (by linarith : 1 - Real.exp (-(1 / 160 : ℝ) * (Real.log n / Real.log (Real.log n))) ≤
     P.real (Eup ∩ Elow)).trans (measureReal_mono hsub (measure_ne_top P _))
 
-/-- Lemma `\ref{lem:disc54to4}` for `hsRun`. -/
+/-- Lemma 17 (`Camera-Ready-arXiv-long.tex:2092-2097`) for `hsRun`. -/
 theorem disc54to4_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -1153,10 +1154,10 @@ private lemma reductionToThree_core {V Ω : Type*} [Fintype V] [DecidableEq V]
       (fun s e ↦ sCoins s e ω) w₀ tStar v₂ := Nat.cast_nonneg _
   linarith
 
-/-- Lemma `\ref{reductiontothree}` (`standardRun`): if `natDiscr x₀ ≤ 4`, `0 < δ < 1 / 2`, and `n`
-is large enough that `10^14 ≤ log n`, `20 ≤ δ * log log n`, and `32 * log log n ≤ (log n)^δ`,
-then within `2 * τg + ⌊5 / (δ * log log n) * log n⌋ * τl` rounds `natDiscr ≤ 3` holds with
-probability at least `1 - 2 * exp(-(log n)^(1 - 2 * δ))`. -/
+/-- Lemma 18 (`Camera-Ready-arXiv-long.tex:2136-2142`, `standardRun`): if `natDiscr x₀ ≤ 4`,
+`0 < δ < 1 / 2`, and `n` is large enough that `10^14 ≤ log n`, `20 ≤ δ * log log n`, and
+`32 * log log n ≤ (log n)^δ`, then within `2 * τg + ⌊5 / (δ * log log n) * log n⌋ * τl` rounds
+`natDiscr ≤ 3` holds with probability at least `1 - 2 * exp(-(log n)^(1 - 2 * δ))`. -/
 theorem reductionToThree_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -1232,7 +1233,7 @@ theorem reductionToThree_standard {V Ω : Type*} [Fintype V] [DecidableEq V]
     dsimp only [y₀]
     rw [natDiscr_standardRun_sub_const_eq _ _ _ hm₀_le]
 
-/-- Lemma `\ref{reductiontothree}` for `hsRun`. -/
+/-- Lemma 18 (`Camera-Ready-arXiv-long.tex:2136-2142`) for `hsRun`. -/
 theorem reductionToThree_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintype T]
     [MeasurableSpace Ω] {G : SimpleGraph V} [MeasurableSpace (Subgraph G)]
     [MeasurableSingletonClass (Subgraph G)] {M : ℕ → Ω → Subgraph G} {τg τl : ℕ}
@@ -1258,7 +1259,8 @@ theorem reductionToThree_hs {V T Ω : Type*} [Fintype V] [DecidableEq V] [Fintyp
   simp only [Set.mem_ofPred_eq, hsRun_load_eq_standardRun_coupled M hMr.2.2.1 coins hvalid ω]
 
 /-- Existential-threshold form of `reductionToThree_standard`: for every `0 < δ < 1 / 2`, there
-exists `n₀ ≥ 16` such that Lemma `\ref{reductiontothree}` holds for all graphs with `|V| ≥ n₀`. -/
+exists `n₀ ≥ 16` such that Lemma 18 (`Camera-Ready-arXiv-long.tex:2136-2142`) holds for all graphs
+with `|V| ≥ n₀`. -/
 theorem exists_reductionToThree_standard {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1 / 2) :
     ∃ n₀ : ℕ, 16 ≤ n₀ ∧
       ∀ {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]

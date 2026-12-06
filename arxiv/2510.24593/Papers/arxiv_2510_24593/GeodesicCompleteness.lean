@@ -54,13 +54,13 @@ module are proved under standard Lean axioms.
 
 Informal source: `main.tex` (`arXiv:2510.24593v1`):
 
-- Theorem 1 (`\label{thm:geocomplete}`, lines 154–156):
+- Theorem 1 (`main.tex:154-156`):
   `completeSpace_regularCurveManifold_of_two_le`,
   `not_completeSpace_regularCurveManifold_of_lt_two`,
   `isGeodesicallyComplete_regularCurveManifold_iff`.
-- Lemma 6 (`\label{lem:edge_growth}`, lines 229–264) and equation `(1)`
-  (`\label{eq:keyestimate}`, lines 245–248): `norm_arcLengthDeriv_one_le`,
-  `abs_derivWithin_log_edgeLength_le`, `abs_log_edgeLength_div_le_on_geodesicBall`,
+- Lemma 6 (`main.tex:229-264`) and equation `(1)` (`main.tex:245-248`):
+  `norm_arcLengthDeriv_one_le`, `abs_derivWithin_log_edgeLength_le`,
+  `abs_log_edgeLength_div_le_on_geodesicBall`,
   `edgeLength_bounds_on_geodesicBall`, `norm_sub_le_on_geodesicBall`.
 
 ## Formalization Notes
@@ -1259,8 +1259,8 @@ theorem isGeodesicallyComplete_regularCurveManifold_iff {d n : ℕ}
       exact not_completeSpace_regularCurveManifold_of_lt_two hd hn hlt hcomp),
     fun hm ↦ completeSpace_regularCurveManifold_of_two_le hd hn hm⟩
 
-/-- Statement-discrepancy witness for display equation `(1)` (`\label{eq:keyestimate}`,
-`main.tex`, lines 245–248): for any $d \ge 2$, $n \ge 3$, and
+/-- Statement-discrepancy witness for display equation `(1)` (`main.tex:245-248`): for any
+$d \ge 2$, $n \ge 3$, and
 $m \ge 2$, there exists a smooth curve $\gamma : \mathbb{R} \to \mathbb{R}^{d \times n}$ passing
 through the regular $n$-gon $v_0 \in \mathbb{R}_*^{d \times n}$ at $t = 0$ with $\gamma(t) \in
 \mathbb{R}_*^{d \times n}$ for all $t \in [0, 1)$, initial velocity $h = \gamma'(0)$, and

@@ -26,9 +26,9 @@ import TauCeti.Geometry.Manifold.Riemannian.Isometry.Restriction
 /-!
 # Dual Alpha-One Connection, Christoffel Symbols, and Zero Torsion
 
-This module formalizes Section 2.3--2.4 (Equations `(e5)`--`(e6)` and the natural `α = 1`
-connection coefficients) and Section 4 (`\label{b50}`, lines 876--982) of `arXiv:2507.08141`,
-computing the exact natural and dual `α = 1` Christoffel symbols and constructing Amari's `α = -1`
+This module formalizes Section 2.4 (Eqs. (6)--(7) and the natural `α = 1` connection
+coefficients) and Section 4 (Theorem 4, lines 876--982) of `arXiv:2507.08141v1`, computing the exact
+natural and dual `α = 1` Christoffel symbols and constructing Amari's `α = -1`
 and `α = 1` statistical connections on `dualDomain` as genuine `CovariantDerivative` bundles via
 `TauCeti.Manifold.ContMDiffNondegenerateMetric.conjugateConnection`.
 
@@ -862,7 +862,7 @@ def dualAlphaOneTorsionFirstKind (ξ : dualDomain) (α β γ : Fin 2) : ℝ :=
   dualAlphaOneChristoffelFirstKind ξ α β γ - dualAlphaOneChristoffelFirstKind ξ β α γ
 
 /-- Contravariant coordinate torsion `T^{(1)γ}_{αβ}(ξ) = Γ^{(1)γ}_{αβ}(ξ) - Γ^{(1)γ}_{βα}(ξ)`
-corresponding to Equation `(e6)` in `Manuscript.tex`. -/
+corresponding to Eq. (7) in `Manuscript.tex` (line 604). -/
 def dualAlphaOneTorsion (ξ : dualDomain) (α β γ : Fin 2) : ℝ :=
   dualAlphaOneChristoffel ξ α β γ - dualAlphaOneChristoffel ξ β α γ
 
@@ -1355,7 +1355,7 @@ theorem dualMixtureConnection_ne_dualAlphaOneConnection :
   rw [ContMDiffNondegenerateMetric.cubicForm_apply, hderiv]
   rfl
 
-/-- Refutation of the literal nonzero-torsion claim in Section 4 `\label{b50}` (`Manuscript.tex`
+/-- Refutation of the literal nonzero-torsion claim in Section 4 Theorem 4 (`Manuscript.tex`
 lines 876--884): there is no dual parameter `ξ ∈ dualDomain` and no index triple `(α, β, γ)` at
 which `dualAlphaOneTorsion ξ α β γ ≠ 0`. -/
 theorem not_literal_theorem4_dualTorsion_nonzero :
@@ -1363,7 +1363,7 @@ theorem not_literal_theorem4_dualTorsion_nonzero :
   rintro ⟨ξ, α, β, γ, hne⟩
   exact hne (dualAlphaOneTorsion_eq_zero ξ α β γ)
 
-/-- Bundle-level refutation of the literal nonzero-torsion claim in Section 4 `\label{b50}`
+/-- Bundle-level refutation of the literal nonzero-torsion claim in Section 4 Theorem 4
 (`Manuscript.tex` lines 876--884): `dualAlphaOneConnection.torsion ≠ 0` is false. -/
 theorem not_literal_theorem4_dualAlphaOneConnection_torsion_nonzero :
     ¬ (dualAlphaOneConnection.torsion ≠ 0) := by

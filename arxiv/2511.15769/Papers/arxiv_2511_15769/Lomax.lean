@@ -64,14 +64,14 @@ standard Lean axioms (`arXiv:2511.15769v1`).
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2511.15769v1`):
-* `\label{eq: Lomax joint survival}` and Lomax specification (`main.tex:337-361`):
+* Eq. (15) and Lomax specification (`main.tex:337-361`):
   `lomaxSurvival`, `lomaxDensity`, `lomaxAccel`, `isSmoothLifetimePair_lomax`,
   `deriv_mul_lomaxDensity_one`, `afcScaleScore_lomaxDensity_one`,
   `sInf_afcScaleScore_lomaxDensity_one_Ioo`, `sSup_afcScaleScore_lomaxDensity_one_Ioi`,
   `lomax_hazardRatio_bounds_iff`, `jointSurvival_lomaxJointMeasure`,
   `hasAcceleratedFailureConditionals_lomaxJointMeasure`, `fst_lomaxJointMeasure_eq`,
   `snd_lomaxJointMeasure_eq`.
-* `\label{eq: Lomax ex}`–`\label{eq: Lomax rho}` and $[-1/2, 0]$ range (`main.tex:363-409`):
+* Eq. (16)–Eq. (21) and $[-1/2, 0]$ range (`main.tex:363-409`):
   `integral_fst_lomaxJointMeasure`, `integral_snd_lomaxJointMeasure`,
   `variance_fst_lomaxJointMeasure`, `variance_snd_lomaxJointMeasure`,
   `integral_Ioi_lomax_product`, `iteratedIntegral_lomax_survivalDiff`,
@@ -839,17 +839,6 @@ theorem variance_snd_lomaxJointMeasure {α lam ν γ τ : ℝ}
   have ⟨_, _⟩ : 0 < ν - 1 ∧ 0 < ν - 2 := ⟨by linarith, by linarith⟩
   field_simp
 
-private lemma memLp_two_lomaxJointMeasure {α lam ν γ τ : ℝ}
-    (hα : 0 < α) (hlam : 2 < lam) (hν : 2 < ν) (hγ : 0 < γ) (hτ : τ ∈ Icc 0 1) :
-    MemLp Prod.fst 2 (lomaxJointMeasure α lam ν γ τ) ∧
-      MemLp Prod.snd 2 (lomaxJointMeasure α lam ν γ τ) := by
-  have hlam0 : 0 < lam := by linarith
-  have hν0 : 0 < ν := by linarith
-  refine ⟨(hasLaw_fst_lomaxJointMeasure hα hlam0 hν0 hγ hτ).memLp (p := (2 : ℝ≥0)) ?_,
-    (hasLaw_snd_lomaxJointMeasure hα hlam0 hν0 hγ hτ).memLp (p := (2 : ℝ≥0)) ?_⟩ <;>
-  · rw [TauCeti.Probability.memLp_id_generalizedParetoMeasure_iff (by positivity)]
-    push_cast; rwa [mul_one_div, div_lt_one (by positivity)]
-
 private lemma integrableOn_and_integral_Ioi_lomax_tail {β m : ℝ} (hβ : 0 < β) (hm : 1 < m) :
     IntegrableOn (fun y : ℝ ↦ (1 + β * y) ^ (-m)) (Ioi 0) ∧
       (∫ y in Ioi 0, (1 + β * y) ^ (-m)) = 1 / (β * (m - 1)) := by
@@ -1053,28 +1042,41 @@ theorem iteratedIntegral_lomax_survivalDiff {α lam ν γ τ : ℝ}
     ⟨by linarith, by linarith, by linarith⟩
   field_simp
 
-/-- Exact covariance formula for `lomaxJointMeasure` when `lam > 2` and `ν > 2`. -/
+/-- Exact covariance formula for `lomaxJointMeasure` when `lam > 1` and `ν > 1`
+(`main.tex:385-390`). -/
 theorem covariance_lomaxJointMeasure {α lam ν γ τ : ℝ}
-    (hα : 0 < α) (hγ : 0 < γ) (hlam : 2 < lam) (hν : 2 < ν) (hτ : τ ∈ Icc 0 1) :
+    (hα : 0 < α) (hγ : 0 < γ) (hlam : 1 < lam) (hν : 1 < ν) (hτ : τ ∈ Icc 0 1) :
     cov[Prod.fst, Prod.snd; lomaxJointMeasure α lam ν γ τ] =
       1 / (α * γ * (ν - 1)) *
         (1 / (2 * lam - 1) * ordinaryHypergeometric lam 1 (2 * lam) (1 - τ) -
           1 / (lam - 1)) := by
-  have ⟨hlam0, hν0⟩ : 0 < lam ∧ 0 < ν := ⟨by linarith, by linarith⟩
-  have : IsProbabilityMeasure (lomaxJointMeasure α lam ν γ τ) :=
-    isProbabilityMeasure_lomaxJointMeasure hα hlam0 hν0 hγ hτ
-  obtain ⟨hmX, hmY⟩ := memLp_two_lomaxJointMeasure hα hlam hν hγ hτ
+  have ⟨hlam0, hν0⟩ : 0 < lam ∧ 0 < ν := ⟨one_pos.trans hlam, one_pos.trans hν⟩
+  have := isProbabilityMeasure_lomaxJointMeasure hα hlam0 hν0 hγ hτ
+  have hmX : Integrable Prod.fst (lomaxJointMeasure α lam ν γ τ) :=
+    ((hasLaw_fst_lomaxJointMeasure hα hlam0 hν0 hγ hτ).memLp (p := (1 : ℝ≥0)) (by
+      rw [TauCeti.Probability.memLp_id_generalizedParetoMeasure_iff (by positivity)]
+      push_cast; rwa [one_mul, one_div, inv_lt_one₀])).integrable le_rfl
+  have hmY : Integrable Prod.snd (lomaxJointMeasure α lam ν γ τ) :=
+    ((hasLaw_snd_lomaxJointMeasure hα hlam0 hν0 hγ hτ).memLp (p := (1 : ℝ≥0)) (by
+      rw [TauCeti.Probability.memLp_id_generalizedParetoMeasure_iff (by positivity)]
+      push_cast; rwa [one_mul, one_div, inv_lt_one₀])).integrable le_rfl
   obtain ⟨_, _, _, hβc, hβp, _, _, _, _⟩ := lomax_afc_side_conditions hα hlam0 hν0 hγ hτ
   have hS0 := isSmoothLifetimePair_lomax hα hlam0
-  have hS1 := isSmoothLifetimePair_lomax zero_lt_one hν0
+  have hS1 := isSmoothLifetimePair_lomax one_pos hν0
   have hS0_0 : Tendsto (lomaxSurvival α lam) (𝓝[>] 0) (𝓝 1) := by
     rw [← lomaxSurvival_zero α lam]
     exact (hS0.continuousOn_Ici 0 (le_refl 0)).mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)
-  rw [covariance_eq_iteratedIntegral_afc
-    (hasAcceleratedFailureConditionals_lomaxJointMeasure hα hlam0 hν0 hγ hτ) hmX hmY hS0_0
+  have hafc := hasAcceleratedFailureConditionals_lomaxJointMeasure hα hlam0 hν0 hγ hτ
+  have hnqd := isNegQuadrantDepFun_of_afc_monotone hafc hS0_0
+    (hβc.mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)) (hβp 0 (le_refl 0))
+    (hS1.strictAntiOn_Ici.antitoneOn.mono Ioi_subset_Ici_self)
+    (hS1.continuousOn_Ici.mono Ioi_subset_Ici_self) fun x hx y hy hxy ↦ by
+      rw [lomaxAccel_of_nonneg _ _ _ _ hx, lomaxAccel_of_nonneg _ _ _ _ hy]
+      have hτ0 := hτ.1; have hx0 : 0 ≤ x := hx; gcongr
+  rw [covariance_eq_iteratedIntegral_afc_of_nqd hafc hmX hmY hnqd hS0_0
     (hβc.mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)) (hβp 0 (le_refl 0))
     (hS1.continuousOn_Ici.mono Ioi_subset_Ici_self)]
-  exact iteratedIntegral_lomax_survivalDiff hα hγ (by linarith) (by linarith) hτ
+  exact iteratedIntegral_lomax_survivalDiff hα hγ hlam hν hτ
 
 /-- Exact Pearson correlation formula for `lomaxJointMeasure` when `lam > 2` and `ν > 2`. -/
 theorem pearsonCorr_lomaxJointMeasure {α lam ν γ τ : ℝ}
@@ -1086,7 +1088,8 @@ theorem pearsonCorr_lomaxJointMeasure {α lam ν γ τ : ℝ}
   have ⟨hlam0, hν0, hl1, hn1, hl2, hn2⟩ :
       0 < lam ∧ 0 < ν ∧ 0 < lam - 1 ∧ 0 < ν - 1 ∧ 0 < lam - 2 ∧ 0 < ν - 2 :=
     ⟨by linarith, by linarith, by linarith, by linarith, by linarith, by linarith⟩
-  rw [pearsonCorr_def, covariance_lomaxJointMeasure hα hγ hlam hν hτ,
+  rw [pearsonCorr_def, covariance_lomaxJointMeasure hα hγ (one_lt_two.trans hlam)
+    (one_lt_two.trans hν) hτ,
     variance_fst_lomaxJointMeasure hα hlam hν0 hγ hτ,
     variance_snd_lomaxJointMeasure hα hlam0 hν hγ hτ, ← Real.sqrt_mul (by positivity)]
   have hprod : lam / (α ^ 2 * (lam - 1) ^ 2 * (lam - 2)) *

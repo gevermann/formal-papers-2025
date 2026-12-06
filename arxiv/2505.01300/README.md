@@ -7,7 +7,7 @@ Formalization in Lean 4 (`v4.36.0`, `module` system) of multivariate differentia
 - **Title**: *Differentiation theorems for BV functions of several variables, and applications*
 - **Author**: Xianrui Zhang (Department of Mathematics, Sun Yat-sen University)
 - **Copyright**: Copyright © 2025 Xianrui Zhang (retained under the Creative Commons Attribution 4.0 International License)
-- **Source**: [arXiv:2505.01300v1](https://arxiv.org/abs/2505.01300v1) (`arXiv:2505.01300v1`, May 2025)
+- **Source**: [arXiv:2505.01300](https://arxiv.org/abs/2505.01300) (`arXiv:2505.01300`, October 2025 revision, publication date `2025-10-19`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), full legal code at <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The source work and this adapted formalization are provided as-is without warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization, together with `README.md`, is an AI-generated adaptation translated from the compiled LaTeX preprint (`main.tex`). All theorem statements, definitions, and proofs were translated into Lean 4 using canonical Mathlib types (`Fin n → ℝ`, `MeasureTheory.volume`, `MeasureTheory.IntegrableOn`, `BoxIntegral.Prepartition`). No endorsement by or affiliation with the original author is implied.
@@ -17,6 +17,12 @@ Formalization in Lean 4 (`v4.36.0`, `module` system) of multivariate differentia
 - **Coverage**: Formalizes every definition, theorem, proposition, lemma, and corollary from the compiled preprint (`main.tex`, Sections 1–2 and Appendix A), without unformalized sections or omitted hypotheses.
 - **Axioms**: Every theorem in `Papers.arxiv_2505_01300` is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Zero external axioms or unproven conjectures are assumed.
 - **Generalities & Conventions**: Definitions (`Papers.arxiv_2505_01300.jointIncrement`, `Papers.arxiv_2505_01300.IsJointMonotoneOn`, `Papers.arxiv_2505_01300.HasJointDerivAt`, `Papers.arxiv_2505_01300.eTotalVariation`, `Papers.arxiv_2505_01300.IsJointBVOn`, `Papers.arxiv_2505_01300.IsJointAbsContinuousOn`) are formulated uniformly for arbitrary finite dimension `n : ℕ` on `Fin n → ℝ` with standard Lebesgue product volume `MeasureTheory.volume`. Real-valued `totalVariation f a b` is derived from extended `ℝ≥0∞`-valued `eTotalVariation f a b`, and degenerate rectangles (`¬∀ i, a i < b i`) evaluate cleanly to `0`.
+
+## Formalization Notes
+
+- **Manuscript revision**: This formalization corresponds to the October 2025 revision (`main.tex`, Sections 1–2 and Appendix A, `2025-10-19`), which sharpens Theorem 1.1 (`main.tex:111-116`) to constant `1` and establishes the Fubini differentiation theorem (`Theorem 1.7`, `main.tex:180-183`) and absolute continuity characterizations (`Corollaries 1.3 and 1.6`, `main.tex:141-144, 171-176`), rather than the earlier May 2025 `v1` draft.
+- **Total-variation finiteness guard in Lemma 2.4 (`main.tex:757-759`)**: Because real-valued `totalVariation f a x` is defined via `ENNReal.toReal (eTotalVariation f a x)` (where `⊤.toReal = 0`), the biconditional `Papers.arxiv_2505_01300.IsJointBVOn.isJointAbsContinuousOn_iff_totalVariation_left` carries `IsJointBVOn f a b`; the forward implication `IsJointAbsContinuousOn.totalVariation_left` and the extended-valued equivalence `isJointAbsContinuousOn_iff_eTotalVariation` hold without an upfront `IsJointBVOn` hypothesis.
+- **Rectangle orientation**: Theorems corresponding to non-degenerate closed rectangles `[a, b]` carry `a ≤ b` (`IsJointMonotoneOn.integral_jointDeriv_le`, `isJointBVOn_iff_exists_isJointMonotoneOn_sub`, `IsJointAbsContinuousOn.integral_jointDeriv_eq`, `IsJointMonotoneOn.isJointAbsContinuousOn_iff_integral_jointDeriv_eq`), while degenerate rectangles (`¬∀ i, a i < b i`) have `eTotalVariation = 0` and satisfy `IsJointAbsContinuousOn` vacuously.
 
 ## Module Mapping
 
@@ -39,4 +45,3 @@ Formalization in Lean 4 (`v4.36.0`, `module` system) of multivariate differentia
 | `Papers/arxiv_2505_01300/FundamentalTheorem.lean` | Section 1 (Corollary 1.9), Appendix A.2 (Lemmas A.2–A.3) | `IsJointAbsContinuousOn.isJointBVOn`, `IsJointAbsContinuousOn.jointIncrement_eq_zero_of_ae_jointDeriv_eq_zero`, `IsJointAbsContinuousOn.integral_jointDeriv_eq` |
 | `Papers/arxiv_2505_01300/AbsoluteContinuity.lean` | Section 1 (Corollaries 1.3, 1.6), Sections 2.3 & 2.6 (Lemma 2.4) | `IsJointMonotoneOn.integral_jointDeriv_eq_of_sub_rect`, `IsJointMonotoneOn.isJointAbsContinuousOn_iff_integral_jointDeriv_eq`, `isJointAbsContinuousOn_iff_eTotalVariation`, `IsJointAbsContinuousOn.totalVariation_left`, `IsJointBVOn.isJointAbsContinuousOn_iff_totalVariation_left`, `IsJointBVOn.isJointAbsContinuousOn_iff_integral_abs_jointDeriv_eq` |
 | `Papers/arxiv_2505_01300/Examples.lean` | Non-vacuity and sharpness checks on `[0, 1]²` | `exZero`, `exOne`, `exBilin`, `exStep`, `exDiff`, `exSeries`, `hasQuadrantJointDerivAt_exBilin`, `not_isJointAbsContinuousOn_exStep`, `totalVariation_exDiff`, `ae_jointDeriv_tsum_exSeries` |
-| `Papers/arxiv_2505_01300.lean` | Umbrella re-export | Publicly re-exports all 17 submodules |

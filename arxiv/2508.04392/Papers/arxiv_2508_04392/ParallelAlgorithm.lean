@@ -65,6 +65,7 @@ open Set
 /-! ### Parallel evaluation operators -/
 
 /-- Coordinate cell index `⌊(x_p - q δ) / h⌋` locating the shifted block at level `q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def algCellIndex {d : ℕ} (N q : ℕ) (x : EuclideanSpace ℝ (Fin d)) (p : Fin d) : ℤ :=
   ⌊(x p - (q : ℝ) * gridGap N) / gridStep N⌋
 
@@ -78,6 +79,7 @@ theorem algCellIndex_apply {d : ℕ} (N q : ℕ) (x : EuclideanSpace ℝ (Fin d)
 
 /-- Gap-snapped evaluation point subtracting `gridGap N` in coordinates exceeding the relocated
 upper corner `upperCornerCoord N q (algCellIndex N q x p)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def algSnapPoint {d : ℕ} (N q : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun p ↦
@@ -94,6 +96,7 @@ theorem algSnapPoint_apply {d : ℕ} (N q : ℕ) (x : EuclideanSpace ℝ (Fin d)
 
 /-- Per-layer parallel evaluation of the outer interpolation using `algSnapPoint` and adjacent
 row-major abscissas around `rowMajorIndex d N (algCellIndex N q x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def algLayerEval (d N : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) (q : ℕ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   let ν := nuStar d (gridStep N)
@@ -166,6 +169,7 @@ theorem algLayerEval_apply (d N : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) 
         else sampledVal f N q j := by rfl
 
 /-- Parallel sum `∑_{q=1}^N algLayerEval d N f q x` approximating `f x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def algApproxKST (d N : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ q ∈ Finset.Icc 1 N, algLayerEval d N f q x
@@ -179,6 +183,7 @@ theorem algApproxKST_apply (d N : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     algApproxKST d N f x = ∑ q ∈ Finset.Icc 1 N, algLayerEval d N f q x := by rfl
 
 /-- Pointwise absolute approximation error `|f x - algApproxKST d N f x|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def algPointwiseError (d N : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   |f x - algApproxKST d N f x|

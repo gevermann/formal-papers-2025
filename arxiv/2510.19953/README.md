@@ -97,7 +97,8 @@ During formalization of Shaocong Ma and Heng Huang, *"On the Optimal Constructio
 
 ## Module Map
 
-- [Papers/arxiv_2510_19953.lean](Papers/arxiv_2510_19953/) — top-level module re-exporting all submodules below.
+All modules live under [Papers/arxiv_2510_19953/](Papers/arxiv_2510_19953/) (`namespace Papers.arxiv_2510_19953`):
+
 - [Defs.lean](Papers/arxiv_2510_19953/Defs.lean) — finite-difference quotients (`diffQuotient`), Taylor remainders (`diffRemainder`), telescoping terms (`telescopingTerm`), variance functionals (`varrho`, `varphi`), isotropic direction distributions (`HasIsotropicSecondMoment`, `scaledSphereMeasure`), unbiased estimator family (`InUnbiasedFamily`), raw and rescaled constructions `P_1`–`P_4`, and reverse-tail / Geometric / Zipf schedules.
 - [BiasAnalysis.lean](Papers/arxiv_2510_19953/BiasAnalysis.lean) — telescoping partial sums, positive-integer convergence predicates and Riemann series rearrangement theorem, smoothness absolute convergence (`prop_abs_conv`), exponential/polynomial decay examples, unbiasedness theorems (`thm_unbiased_directional`, `thm_unbiased_gradient`), unbiasedness of rescaled `estimatorP1`–`estimatorP4`, and bias counterexamples (`counterexample_rawEstimatorP3_biased`, `_P2_`, `_P1_`).
 - [VarianceAnalysis.lean](Papers/arxiv_2510_19953/VarianceAnalysis.lean) — variance of the random directional-derivative estimator (`variance_directionalGradEstimator`), difference-remainder smoothness bounds, general variance identity and decomposition relative to `estimatorP4`, and `estimatorP4` variance upper bounds (`lemma_variance_p4_sharp`, `thm_variance_p4`).

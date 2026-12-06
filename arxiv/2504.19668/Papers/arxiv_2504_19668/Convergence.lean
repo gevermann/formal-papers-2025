@@ -10,9 +10,10 @@ module
    and proofs translated and formalized in Lean 4; no endorsement by the original authors is
    implied. See README.md. -/
 
-public import Papers.arxiv_2504_19668.MellinTaylor
 public import Papers.arxiv_2504_19668.Operator
+public import Papers.arxiv_2504_19668.WeightedSpaces
 
+import Papers.arxiv_2504_19668.MellinTaylor
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
@@ -50,7 +51,7 @@ Soren, *"Weighted approximation By Max-product Kantrovich type Exponential Sampl
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.19668v1`, `\label{section3}`):
+Corresponds to `main.tex` (`arXiv:2504.19668v1`, Section 3):
 - Theorem 3.1 (`main.tex` lines 261--314): `isWeightedBounded_maxProdKantorovich`,
   `weightedNorm_maxProdKantorovich_le`.
 - Theorem 3.2 (`main.tex` lines 317--421): `tendsto_maxProdKantorovich_at_logContinuousAt`,
@@ -62,7 +63,7 @@ the proof (`main.tex` lines 270--312) derives `1 / ζ_z`. `weightedNorm_maxProdK
 proves the true `1 / kernelIccInf ϰ` bound.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -241,8 +242,9 @@ private lemma abs_maxProdKantorovich_sub_le_maxProdKantorovich_abs_sub {ϰ h : �
     refine ⟨C₀, forall_mem_range.mpr fun j ↦ (le_abs_self _).trans ?_⟩
     have hzm := hC₀ (z ^ m) (Real.rpow_pos_of_pos hz m) j
     simpa only [Real.rpow_zero, mul_one] using hzm
-  have hconst_eq : maxProdKantorovich ϰ (fun _ : ℝ ↦ h z) m z = h z :=
-    maxProdKantorovichOn_const univ_nonempty hm (hh_nn z hz) hden_pos.le hden_pos.ne' hden_bdd
+  have hconst_eq : maxProdKantorovich ϰ (fun _ : ℝ ↦ h z) m z = h z := by
+    rw [maxProdKantorovich_def]
+    exact maxProdKantorovichOn_const univ_nonempty hm (hh_nn z hz) hden_pos.le hden_pos.ne' hden_bdd
   have hϰ_pos_j : ∀ j ∈ (univ : Set ℤ), 0 ≤ ϰ (Real.exp (-j) * z ^ m) := fun j _ ↦
     hϰ_nn _ (mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos hz m))
   have hconst_wb : IsWeightedBounded (fun _ : ℝ ↦ h z) :=

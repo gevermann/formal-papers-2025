@@ -26,7 +26,6 @@ proof.
 
 | Module | Scope |
 | :--- | :--- |
-| `Papers/arxiv_2505_05847.lean` | Re-export umbrella module |
 | `Papers/arxiv_2505_05847/Defs.lean` | Addressing maps, `nonzeroFp`, standard/asymmetric bucketed tables, linear/cyclic windowed tables, bounded-walk insertion |
 | `Papers/arxiv_2505_05847/Addressing.lean` | XOR power-of-two characterization, Graf–Lemire and signed-offset involutions, window overlap & keyless reconstruction, Appendix A hash uniformity/balance |
 | `Papers/arxiv_2505_05847/Correctness.lean` | Eviction invariants, zero false negatives, exact choice/offset-independent FPR bounds, empty-slot FPR ordering |
@@ -37,11 +36,11 @@ proof.
 
 | Source reference (`main.tex`) | Lean declaration(s) in `Papers.arxiv_2505_05847` |
 | :--- | :--- |
-| §2.2, §3.1 XOR addressing involution & power-of-two restriction (`main.tex:327-329`, `372-373`) | `xorAlt_involution`, `xor_closed_iff_isPowTwo`, `nextPowTwo_bounds`, `nextPowTwo_overhead_sharp` |
+| §2.2, §3.1 XOR addressing involution & power-of-two restriction (`main.tex:327-329`, `372-373`) | `xorAlt_involution`, `xorAltFin_involution`, `xor_closed_iff_isPowTwo`, `nextPowTwo_bounds`, `nextPowTwo_overhead_sharp` |
 | §3.1 Graf–Lemire & asymmetric signed-offset addressing (`main.tex:375-381`) | `grafAlt_involution`, `subMod_addMod`, `addMod_subMod`, `altIndex_involution`, `addMod_ne_self`, `BucketedHashScheme.bucket₂_ne_bucket₁`, `BucketedHashScheme.altBucket_bucketOf` |
 | §2.1, §3.2 Window count, overlap & keyless reconstruction (`main.tex:304`, `418-425`, `434`) | `window_count_eq`, `adjacent_windows_overlap`, `interior_slot_belongs_to_l_windows`, `cyclic_slot_belongs_to_l_windows`, `currentWindow_windowSlot`, `windowSlot_altWindow_exact` |
 | §1, §2.2, §3.2, §5 Zero false negatives (`main.tex:132`, `333-348`, `397-402`, `430-436`, `633`) | `BucketedTable.insertWalk_no_false_negatives`, `BucketedTable.insertList_no_false_negatives`, `WindowedTable.insertWalk_no_false_negatives`, `WindowedTable.lookupAndInsert_no_false_negatives`, `WindowedTable.insertList_no_false_negatives` |
-| §2.2 Standard $(2, 4)$ bucketed FPR `8 · 2^{-(k+3)} = 2^{-k}` (`main.tex:319-320`) | `standardBucketTable_fpr_le`, `standardBucket_2_4_fpr_le` |
+| §2.2 Standard $(2, 4)$ XOR-addressed bucketed FPR `8 · 2^{-(k+3)} = 2^{-k}` (`main.tex:319-320`, `325-329`) | `standardBucketTable_fpr_le_of_bijective`, `standardBucketTable_fpr_le`, `standardBucket_2_4_fpr_le` |
 | §3.1 Choice-bit distribution-independent FPR (`main.tex:386-390`) | `bucketedTable_fpr_first_le`, `bucketedTable_fpr_second_le`, `bucketedTable_fpr_le`, `bucketed_2_4_fpr_le` |
 | §3.2, §4.2, §5.2 Windowed choice/offset-independent FPR & empty-slot adjustment (`main.tex:426-438`, `512-519`, `706-713`) | `nonzeroFp_ne_zero`, `nonzeroFpEquiv`, `cyclicWindowedTable_fpr_le`, `cyclicWindowed_fpr_le_pow_two`, `cyclicWindowed_nonzeroFp_fpr_le`, `windowedTable_fpr_le`, `windowedTable_fpr_le_pow_two`, `windowedTable_nonzeroFp_fpr_le`, `nonzeroFp_fpr_ordering` |
 | §4.3, §5.3 Bit-parallel SWAR search, XOR lookup, worked examples & 64-bit fit (`main.tex:521-566`, `737-741`, `829`) | `emptyMask_ne_zero_iff`, `cttz_emptyMask_div`, `emptyMask_borrow_counterexample`, `exactEmptyMask_getLsbD_iff`, `lookup_emptyMask_ne_zero_iff`, `cttz_lookup_div`, `encodeWindowSlot_ne_zero`, `worked_example_empty_slot`, `worked_example_lookup`, `register_fit_l4`, `register_fit_l2` |

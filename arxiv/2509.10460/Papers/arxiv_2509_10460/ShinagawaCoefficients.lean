@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dylan Wyrzykowski, "Cycling along Euler
-   road", arXiv:2509.10460, https://arxiv.org/abs/2509.10460, DOI:
+   road", arXiv:2509.10460v1, https://arxiv.org/abs/2509.10460, DOI:
    https://doi.org/10.1007/s00022-025-00782-5. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,7 +12,8 @@ module
 
 public import Papers.arxiv_2509_10460.PLambdaPoints
 public import PaperLib.Geometry.Euclidean.Barycentric
-public import PaperLib.Geometry.Euclidean.BarycentricLine
+
+import PaperLib.Geometry.Euclidean.BarycentricLine
 
 /-!
 # Shinagawa Coefficients and Triangle Centers on the Euler Line
@@ -51,8 +52,7 @@ points via the transformation $\tau(u, v) = \frac{u + v}{3u + v}$.
 - Section 3, Definition 3.1 (`Shinagawa Coefficients`, Eq. 3.1): `conwaySA`, `conwaySB`,
   `conwaySC`, `conwaySSq`, `conwayDoubleArea`, `shinagawaCoord`, `HasShinagawaCoeffs`,
   `HasConstantShinagawaCoeffs`.
-- Section 3, Lemma 3.2 (`\label{shinagawa}`, Eq. 3.2): `shinagawa_vector_GX_general`,
-  `shinagawa_vector_GX`.
+- Section 3, Lemma 3.2 (Eq. 3.2): `shinagawa_vector_GX_general`, `shinagawa_vector_GX`.
 - Section 3, Proposition 3.3 (`Conversion of Shinagawa coefficients`,
   Eq. 3.3–3.6): `shinagawaLambda`, `shinagawaTau`, `shinagawa_eq_pLambdaPoint`,
   `hasConstantShinagawaCoeffs_of_affine_euler`, `hasConstantShinagawaCoeffs_pLambdaPoint`.

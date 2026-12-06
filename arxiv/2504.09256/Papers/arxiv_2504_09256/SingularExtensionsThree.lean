@@ -30,14 +30,14 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-* Section 3, `\label{ThSB3}` (lines 334–497 of `arXiv:2504.09256v1`):
+* Section 3, Theorem 13 (lines 334–497 of `arXiv:2504.09256v1`):
   `singularBraidExtension_eq_of_three_le`, `singularBraidExtensionLaurent_eq_of_three_le`,
   `singularBraidExtension_local_eq_of_three_le`, and
   `exists_singularBraidExtensionLaurent_ne_unscaled`.
 
 ## Formalization Notes
 
-* Theorem 13 (`\label{ThSB3}`, lines 334–364 of `main.tex`) omits
+* Theorem 13 (Section 3, lines 334–364 of `main.tex`) omits
   the unconstrained outer diagonal scalar `u ∈ Rˣ` in `ρ'(τ_i) = u I_{i-1} ⊕ [[a, ct], [c, a]] ⊕
   u I_{n-i-1}` when `n ≥ 3`. Setting `a = 1`, `c = 0`, `u = -1` gives a valid extension
   (`exists_singularBraidExtensionLaurent_ne_unscaled`); `u = 1` holds precisely under

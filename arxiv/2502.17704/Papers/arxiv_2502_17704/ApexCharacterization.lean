@@ -43,10 +43,10 @@ All results are proved under standard Lean axioms.
 ## Source correspondence
 
 - Section 2 apex characterization table: `IsApexClass*`, `IsApexRep*`.
-- `\label{clm:closed-endpoint}`: `closed_endpoint_OC`, `closed_endpoint_CO`,
+- Lemma 5.1 (`clm:closed-endpoint`): `closed_endpoint_OC`, `closed_endpoint_CO`,
   `closed_endpoint_CC`.
-- `\label{clm:open-endpoint}`: `open_endpoint_OC`, `open_endpoint_CO`, `open_endpoint_OO`.
-- `\label{thm:apex-representatives}`: `apex_representatives_OC`, `apex_representatives_CO`,
+- Lemma 5.2 (`clm:open-endpoint`): `open_endpoint_OC`, `open_endpoint_CO`, `open_endpoint_OO`.
+- Theorem 5.3 (`thm:apex-representatives`): `apex_representatives_OC`, `apex_representatives_CO`,
   `apex_representatives_CC`, `apex_representatives_OO`.
 -/
 

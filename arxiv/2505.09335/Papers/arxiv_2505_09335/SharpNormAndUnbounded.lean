@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianjun Jin, Huabing Li, "Boundedness and
-   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335,
+   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v2),
    https://arxiv.org/abs/2505.09335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,18 +24,20 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Sharp Operator Norms, $L^q_\alpha \to L^\infty$ Bounds, and Unbounded Regimes
 
 This module completes the formalization of *Boundedness and norm of certain $p$-adic
-Hardy--Littlewood--Pólya-type operators* (`arXiv:2505.09335`), covering:
+Hardy--Littlewood--Pólya-type operators* (`arXiv:2505.09335v2`), covering:
 
-1. **$L^q_\alpha \to L^\infty$ boundedness for $1 < q < \infty$** (Theorem `\ref{th-3}`,
-   Section 4.2): necessity by an $L^1 \to L^{q'}_\alpha$ adjoint reduction and sufficiency/norm
-   upper bound via Hölder's inequality and kernel slice evaluation.
-2. **Sharp $L^q_\alpha \to L^q_\beta$ operator norm for $1 \le q < \infty$** (Theorem `\ref{th-4}`,
-   Section 5, plus the $\lambda = 1, \mu = \nu = 0, \alpha = \beta$ special case remark): exact norm
-   equality $C_p(\mu - (\alpha + 1)/q, \lambda)$ for $q = 1$ (via $L^1 \to L^1$ kernel norm) and
-   $1 < q$ (via the Schur upper bound and Fatou's lemma on exterior power-cutoff extremals).
-3. **Unboundedness for $1 \le r < q \le \infty$** (Section 7 remarks): impossibility of boundedness
-   in all three subcases $1 = r < q < \infty$ (`Remark \ref{r-l}`), $1 \le r < q = \infty$, and
-   $1 < r < q < \infty$.
+1. **$L^q_\alpha \to L^\infty$ boundedness for $1 < q < \infty$** (Theorem 1.5,
+   `HLP-p-adic.tex:218-234`, and Section 4.2, `HLP-p-adic.tex:781-818`): necessity by an
+   $L^1 \to L^{q'}_\alpha$ adjoint reduction and sufficiency/norm upper bound via Hölder's
+   inequality and kernel slice evaluation.
+2. **Sharp $L^q_\alpha \to L^q_\beta$ operator norm for $1 \le q < \infty$** (Theorem 1.6,
+   `HLP-p-adic.tex:237-256`, Section 5, `HLP-p-adic.tex:820-887`, plus Remark 1.7 at
+   `HLP-p-adic.tex:257-259` for $\lambda = 1, \mu = \nu = 0, \alpha = \beta$): exact norm equality
+   $C_p(\mu - (\alpha + 1)/q, \lambda)$ for $q = 1$ (via $L^1 \to L^1$ kernel norm) and $1 < q$
+   (via the Schur upper bound and Fatou's lemma on exterior power-cutoff extremals).
+3. **Unboundedness for $1 \le r < q \le \infty$** (Section 7, `HLP-p-adic.tex:919-965`):
+   impossibility of boundedness in all three subcases $1 = r < q < \infty$ (Remark 7.1),
+   $1 \le r < q = \infty$ (Remark 7.2), and $1 < r < q < \infty$ (Remark 7.3).
 4. **Intended-domain non-vacuity witnesses** on $\mathbb{Q}_2$ and $\mathbb{Q}_3$ with nontrivial
    weights, exponents, and nonzero $L^q_\alpha$ functions.
 
@@ -55,13 +57,13 @@ Hardy--Littlewood--Pólya-type operators* (`arXiv:2505.09335`), covering:
 
 ## Source correspondence
 
-* `HLP-p-adic.tex`, Section 1 (`\ref{th-3}`, `\ref{th-4}`, Remark on `\cite{FWL}`), Section 4.2
-  (noting `hlpOpNorm_Lq_to_Linf_le` uses the exact Hölder exponent `1 / q'` on `C_8` where the
-  source display prints `{\bf C}_8 \|f\|_{q,\alpha}`), Section 5, and Section 7 (`\ref{r-l}` and
-  remarks for $1 \le r < q \le \infty$).
+* `HLP-p-adic.tex`, Section 1 (Theorem 1.5 at `218-234`, Theorem 1.6 at `237-256`, Remark 1.7 at
+  `257-259`), Section 4.2 (`781-818`, noting `hlpOpNorm_Lq_to_Linf_le` uses the exact Hölder
+  exponent `1 / q'` on $\mathbf{C}_8$ where display `816` prints $\mathbf{C}_8 \|f\|_{q,\alpha}$),
+  Section 5 (`820-887`), and Section 7 (`919-965`, Remarks 7.1–7.3 for $1 \le r < q \le \infty$).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal InnerProductSpace

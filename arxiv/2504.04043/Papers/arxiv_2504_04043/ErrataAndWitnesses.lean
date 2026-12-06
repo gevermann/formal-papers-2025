@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vikram Singh, Min Sun, "An Algorithm to
    Solve Cardinality Constrained Quadratic Optimization Problem with an Application to the Best
-   Subset Selection in Regression", arXiv:2504.04043, https://arxiv.org/abs/2504.04043, DOI:
+   Subset Selection in Regression", arXiv:2504.04043v1, https://arxiv.org/abs/2504.04043, DOI:
    https://doi.org/10.14736/kyb-2026-3-0373. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Intended-Domain Witnesses and Source Discrepancy Counterexamples
 
 Concrete non-degenerate overdetermined regression witnesses and formal Lean counterexamples for
-the source discrepancies identified in Singh and Sun (`arXiv:2504.04043`), carried out under
+the source discrepancies identified in Singh and Sun (`arXiv:2504.04043v1`), carried out under
 standard Lean axioms.
 
 ## Main declarations
@@ -49,6 +49,10 @@ standard Lean axioms.
   column-drop thin-QR factor and concrete `6 × 2` full-rank standardized counterexample showing
   `Qᵀ * X = R` with orthonormal `Q` and upper-triangular `R` does not imply `X = Q * R` or
   `R⁻¹ *ᵥ (Qᵀ *ᵥ y) = multipleOlsEstimate X y`.
+- `Papers.arxiv_2504_04043.thinQR_dropCol_box_counterexample`: concrete `4 × 3` zero-mean,
+  unit-$\ell_2$-norm full-rank counterexample showing the Section 5.1 adaptive box need not contain
+  the unconstrained reduced OLS estimator after dropping a column, so box-containment (`hbox`) is
+  mathematically necessary in `subsetBoxMin_bss_erase_eq_olsObjective_dropCol`.
 
 ## Source correspondence
 
@@ -60,7 +64,7 @@ From `main.tex` (Sections 3, 4, and 5):
 - Subsection 3.3 and Algorithm `IBB+` deletion condition `(D2, V)`: `d2_counterexample`.
 - Subsection 3.3 and Algorithm `IBB+` deletion condition `(D3, V)`: `d3_counterexample`.
 - Subsection 4.2 thin-QR and column-drop update: `dropCol_dim_note`,
-  `qr_transpose_counterexample`.
+  `qr_transpose_counterexample`, `thinQR_dropCol_box_counterexample`.
 
 ## Formalization Notes
 
@@ -78,9 +82,14 @@ From `main.tex` (Sections 3, 4, and 5):
   `qr_transpose_counterexample` gives a zero-mean unit-norm full-rank `6 × 2` matrix `X`,
   orthonormal-column `Q`, and upper-triangular `R` with `Qᵀ * X = R` yet `X ≠ Q * R` and
   `R⁻¹ *ᵥ (Qᵀ *ᵥ y) ≠ multipleOlsEstimate X y`.
+- Column-drop box-constrained lower bound: `thinQR_dropCol_box_counterexample` constructs a
+  zero-mean, unit-$\ell_2$-norm, full-rank `4 × 3` matrix `X` and adaptive initial box (`τ = 1`)
+  where the reduced unconstrained OLS estimate after dropping column `2` lies outside the box,
+  making its unconstrained residual norm squared `9 / 25` strictly smaller than `subsetBoxMin`
+  (`≥ 2 / 5`) on the restricted box.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -112,13 +121,15 @@ def witnessX : Matrix (Fin 4) (Fin 3) ℝ :=
 
 /-- Definitional unfolding of `witnessX`. -/
 lemma witnessX_def :
-    witnessX = Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, 1], ![1, 1, 0]] := rfl
+    witnessX = Matrix.of ![![1, 0, 0], ![0, 1, 0], ![0, 0, 1], ![1, 1, 0]] := by
+  simp [witnessX]
 
 /-- Concrete response vector `![3, 2, 1, 4]` for the intended-domain regression witness. -/
 def witnessY : Fin 4 → ℝ := ![3, 2, 1, 4]
 
 /-- Definitional unfolding of `witnessY`. -/
-lemma witnessY_def : witnessY = ![3, 2, 1, 4] := rfl
+lemma witnessY_def : witnessY = ![3, 2, 1, 4] := by
+  simp [witnessY]
 
 /-- Full-model ordinary least-squares estimator for `(witnessX, witnessY)`. -/
 noncomputable def witnessBetaHat : Fin 3 → ℝ :=
@@ -126,25 +137,29 @@ noncomputable def witnessBetaHat : Fin 3 → ℝ :=
 
 /-- Definitional unfolding of `witnessBetaHat`. -/
 lemma witnessBetaHat_def :
-    witnessBetaHat = ProbabilityTheory.multipleOlsEstimate witnessX witnessY := rfl
+    witnessBetaHat = ProbabilityTheory.multipleOlsEstimate witnessX witnessY := by
+  simp [witnessBetaHat]
 
 /-- Adaptive box lower bound (`τ = 1`) around `witnessBetaHat`. -/
 noncomputable def witnessLb : Fin 3 → ℝ := adaptiveBoxLb 1 witnessBetaHat
 
 /-- Definitional unfolding of `witnessLb`. -/
-lemma witnessLb_def : witnessLb = adaptiveBoxLb 1 witnessBetaHat := rfl
+lemma witnessLb_def : witnessLb = adaptiveBoxLb 1 witnessBetaHat := by
+  simp [witnessLb]
 
 /-- Adaptive box upper bound (`τ = 1`) around `witnessBetaHat`. -/
 noncomputable def witnessUb : Fin 3 → ℝ := adaptiveBoxUb 1 witnessBetaHat
 
 /-- Definitional unfolding of `witnessUb`. -/
-lemma witnessUb_def : witnessUb = adaptiveBoxUb 1 witnessBetaHat := rfl
+lemma witnessUb_def : witnessUb = adaptiveBoxUb 1 witnessBetaHat := by
+  simp [witnessUb]
 
 /-- Exact `2`-sparse best-subset minimizer `![8 / 3, 5 / 3, 0]` for `(witnessX, witnessY)`. -/
 noncomputable def witnessBetaStar : Fin 3 → ℝ := ![8 / 3, 5 / 3, 0]
 
 /-- Definitional unfolding of `witnessBetaStar`. -/
-lemma witnessBetaStar_def : witnessBetaStar = ![8 / 3, 5 / 3, 0] := rfl
+lemma witnessBetaStar_def : witnessBetaStar = ![8 / 3, 5 / 3, 0] := by
+  simp [witnessBetaStar]
 
 /-- `witnessX.mulVec` is injective (full column rank). -/
 theorem witnessX_mulVec_injective : Function.Injective witnessX.mulVec := by
@@ -210,7 +225,7 @@ theorem witnessBetaStar_l0Norm : l0Norm witnessBetaStar = 2 := by
   rw [l0Norm_def]
   have hfilt : (Finset.univ.filter fun i : Fin 3 ↦ witnessBetaStar i ≠ 0) = {0, 1} := by
     ext i
-    fin_cases i <;> simp [witnessBetaStar_def] <;> norm_num
+    fin_cases i <;> simp [witnessBetaStar_def]
   rw [hfilt]
   decide
 
@@ -280,7 +295,9 @@ theorem witnessBetaStar_unique_isBSSSol (β : Fin 3 → ℝ) :
       nlinarith [sq_nonneg (γ 0 - 8 / 3), sq_nonneg (γ 1 - 5 / 3),
         sq_nonneg ((γ 0 - 8 / 3) + (γ 1 - 5 / 3))]
   constructor
-  · rintro ⟨hl0, hopt⟩
+  · intro hβ
+    obtain ⟨hl0, hopt⟩ := (isBSSSol_def _ _ _ _).mp hβ
+    rw [mem_bssFeasibleSet_iff] at hl0
     have hle : ProbabilityTheory.olsObjective witnessX witnessY β ≤ 4 / 3 := by
       rw [← hstar_val]
       exact hopt (by rw [mem_bssFeasibleSet_iff, witnessBetaStar_l0Norm])
@@ -301,11 +318,12 @@ theorem witnessBetaStar_unique_isBSSSol (β : Fin 3 → ℝ) :
       ext i
       fin_cases i <;> simp [witnessBetaStar_def, hb0, hb1, h2]
   · rintro rfl
-    refine ⟨by rw [mem_bssFeasibleSet_iff, witnessBetaStar_l0Norm], fun γ hγ ↦ ?_⟩
+    refine (isBSSSol_def _ _ _ _).mpr
+      ⟨by rw [mem_bssFeasibleSet_iff, witnessBetaStar_l0Norm], fun γ hγ ↦ ?_⟩
     change ProbabilityTheory.olsObjective witnessX witnessY witnessBetaStar ≤
       ProbabilityTheory.olsObjective witnessX witnessY γ
     rw [hstar_val]
-    exact hmin γ hγ
+    exact hmin γ ((mem_bssFeasibleSet_iff _ _).mp hγ)
 
 /-- `witnessBetaStar` satisfies `IsBSSSol witnessX witnessY 2`. -/
 theorem witnessBetaStar_isBSSSol : IsBSSSol witnessX witnessY 2 witnessBetaStar :=
@@ -352,39 +370,36 @@ theorem witness_ibbRun_bfs_and_dfs (sampleFeas : (Fin 3 → CoordFlag) → Fin 3
     let q := bssq witnessX witnessY
     let c := bssc witnessY
     let st0 := initialState Q q c
-    let bfs := ibbRun Q q c witnessLb witnessUb witnessBox_zero_mem 2
-      (ibbPickBFS Q q c witnessLb witnessUb) (ibbBranchMaxAbs Q q c witnessLb witnessUb
-        witnessBox_zero_mem) sampleFeas boundPrune st0
-    let dfs := ibbRun Q q c witnessLb witnessUb witnessBox_zero_mem 2
-      ibbPickDFS (ibbBranchMaxAbs Q q c witnessLb witnessUb
-        witnessBox_zero_mem) sampleFeas boundPrune st0
+    let chooseCoords := fun V ↦ [ibbBranchMaxAbs Q q c witnessLb witnessUb V]
+    let bfs := ibbRun Q q c witnessLb witnessUb 2
+      (ibbPickBFS Q q c witnessLb witnessUb) chooseCoords sampleFeas boundPrune st0
+    let dfs := ibbRun Q q c witnessLb witnessUb 2
+      ibbPickDFS chooseCoords sampleFeas boundPrune st0
     IsCCQOMin Q q c witnessLb witnessUb 2 bfs.bestX ∧
       bfs.bestX = witnessBetaStar ∧
-      ibbIterCount Q q c witnessLb witnessUb witnessBox_zero_mem 2
-        (ibbPickBFS Q q c witnessLb witnessUb) (ibbBranchMaxAbs Q q c witnessLb witnessUb
-          witnessBox_zero_mem) sampleFeas boundPrune st0 ≤ 3 ^ 3 ∧
+      ibbIterCount Q q c witnessLb witnessUb 2
+        (ibbPickBFS Q q c witnessLb witnessUb) chooseCoords sampleFeas boundPrune st0 ≤ 3 ^ 3 ∧
       IsCCQOMin Q q c witnessLb witnessUb 2 dfs.bestX ∧
       dfs.bestX = witnessBetaStar ∧
-      ibbIterCount Q q c witnessLb witnessUb witnessBox_zero_mem 2
-        ibbPickDFS (ibbBranchMaxAbs Q q c witnessLb witnessUb
-          witnessBox_zero_mem) sampleFeas boundPrune st0 ≤ 3 ^ 3 := by
-  intro Q q c st0 bfs dfs
+      ibbIterCount Q q c witnessLb witnessUb 2
+        ibbPickDFS chooseCoords sampleFeas boundPrune st0 ≤ 3 ^ 3 := by
+  intro Q q c st0 chooseCoords bfs dfs
   have hbfs : IsCCQOMin Q q c witnessLb witnessUb 2 bfs.bestX :=
-    ibbRun_bfs_isCCQOMin Q q c witnessLb witnessUb witnessBox_zero_mem 2 sampleFeas boundPrune
+    ibbRun_bfs_isCCQOMin_of_zero_mem Q q c witnessLb witnessUb witnessBox_zero_mem 2 sampleFeas
+      boundPrune
   have hdfs : IsCCQOMin Q q c witnessLb witnessUb 2 dfs.bestX :=
-    ibbRun_dfs_isCCQOMin Q q c witnessLb witnessUb witnessBox_zero_mem 2 sampleFeas boundPrune
+    ibbRun_dfs_isCCQOMin_of_zero_mem Q q c witnessLb witnessUb witnessBox_zero_mem 2 sampleFeas
+      boundPrune
   have hbfs_eq : bfs.bestX = witnessBetaStar :=
     (witnessBetaStar_unique_isBSSSol bfs.bestX).mp
-      ((witness_isBSSSol_iff_isCCQOMin hbfs.1.1).mpr hbfs)
+      ((witness_isBSSSol_iff_isCCQOMin ((isCCQOMin_iff _ _ _ _ _ _ _).mp hbfs).1).mpr hbfs)
   have hdfs_eq : dfs.bestX = witnessBetaStar :=
     (witnessBetaStar_unique_isBSSSol dfs.bestX).mp
-      ((witness_isBSSSol_iff_isCCQOMin hdfs.1.1).mpr hdfs)
-  have hbfs_steps := ibbRun_steps_le Q q c witnessLb witnessUb witnessBox_zero_mem 2
-    (ibbPickBFS Q q c witnessLb witnessUb) (ibbBranchMaxAbs Q q c witnessLb witnessUb
-      witnessBox_zero_mem) sampleFeas boundPrune
-  have hdfs_steps := ibbRun_steps_le Q q c witnessLb witnessUb witnessBox_zero_mem 2
-    ibbPickDFS (ibbBranchMaxAbs Q q c witnessLb witnessUb
-      witnessBox_zero_mem) sampleFeas boundPrune
+      ((witness_isBSSSol_iff_isCCQOMin ((isCCQOMin_iff _ _ _ _ _ _ _).mp hdfs).1).mpr hdfs)
+  have hbfs_steps := ibbRun_steps_le_initialState Q q c witnessLb witnessUb 2
+    (ibbPickBFS Q q c witnessLb witnessUb) chooseCoords sampleFeas boundPrune
+  have hdfs_steps := ibbRun_steps_le_initialState Q q c witnessLb witnessUb 2
+    ibbPickDFS chooseCoords sampleFeas boundPrune
   simpa only [Fintype.card_fin] using
     ⟨hbfs, hbfs_eq, hbfs_steps, hdfs, hdfs_eq, hdfs_steps⟩
 
@@ -453,35 +468,35 @@ theorem witness_joint_intended_domain :
             ProbabilityTheory.multipleOlsEstimate (dropCol witnessX η) witnessY =
               R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ witnessY)) ∧
       ((ibbRun (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
-          witnessLb witnessUb witnessBox_zero_mem 2
+          witnessLb witnessUb 2
           (ibbPickBFS (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
             witnessLb witnessUb)
-          (ibbBranchMaxAbs (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
-            witnessLb witnessUb witnessBox_zero_mem)
+          (fun V ↦ [ibbBranchMaxAbs (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
+            witnessLb witnessUb V])
           (fun _ ↦ 0) true
           (initialState (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY))).bestX =
         witnessBetaStar ∧
       ibbIterCount (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
-          witnessLb witnessUb witnessBox_zero_mem 2
+          witnessLb witnessUb 2
           (ibbPickBFS (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
             witnessLb witnessUb)
-          (ibbBranchMaxAbs (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
-            witnessLb witnessUb witnessBox_zero_mem)
+          (fun V ↦ [ibbBranchMaxAbs (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
+            witnessLb witnessUb V])
           (fun _ ↦ 0) true
           (initialState (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)) ≤ 3 ^ 3) ∧
       ((ibbRun (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
-          witnessLb witnessUb witnessBox_zero_mem 2
+          witnessLb witnessUb 2
           ibbPickDFS
-          (ibbBranchMaxAbs (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
-            witnessLb witnessUb witnessBox_zero_mem)
+          (fun V ↦ [ibbBranchMaxAbs (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
+            witnessLb witnessUb V])
           (fun _ ↦ 0) true
           (initialState (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY))).bestX =
         witnessBetaStar ∧
       ibbIterCount (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
-          witnessLb witnessUb witnessBox_zero_mem 2
+          witnessLb witnessUb 2
           ibbPickDFS
-          (ibbBranchMaxAbs (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
-            witnessLb witnessUb witnessBox_zero_mem)
+          (fun V ↦ [ibbBranchMaxAbs (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
+            witnessLb witnessUb V])
           (fun _ ↦ 0) true
           (initialState (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)) ≤ 3 ^ 3) ∧
       (sfsRun (bssQ witnessX) (bssq witnessX witnessY) (bssc witnessY)
@@ -577,7 +592,7 @@ theorem d2_counterexample :
     rw [ProbabilityTheory.olsObjective_apply]
     simp [X, y, βStar]
   have hβ_bss : IsBSSSol X y 2 βStar := by
-    refine ⟨hβ_l0, fun γ _ ↦ ?_⟩
+    refine (isBSSSol_def _ _ _ _).mpr ⟨(mem_bssFeasibleSet_iff _ _).mpr hβ_l0, fun γ _ ↦ ?_⟩
     change ProbabilityTheory.olsObjective X y βStar ≤ ProbabilityTheory.olsObjective X y γ
     rw [hβ_ols]
     exact ProbabilityTheory.olsObjective_nonneg X y γ
@@ -670,23 +685,23 @@ theorem d3_counterexample :
       fin_cases i <;> simp [xFeas]
     rw [hfilt]
     decide
+  have hy0 : lb 0 ≤ (1 : ℝ) ∧ (1 : ℝ) ≤ ub 0 := by simpa [y] using hy_coords 0
   have hxFeas_V : xFeas ∈ flagBoxSet lb ub Vflag := by
     rw [mem_flagBoxSet_iff]
     intro i
     fin_cases i
-    · refine ⟨hy_coords 0, ?_⟩
-      norm_num [xFeas]
-    · exact h0le 1
-    · exact h0le 2
-  have hxFeas_feas : xFeas ∈ ccqoFeasibleSet lb ub 1 := ⟨hxFeas_box, hxFeas_l0⟩
+    · simpa [Vflag, xFeas] using hy0
+    · simpa [Vflag, xFeas] using h0le 1
+    · simpa [Vflag, xFeas] using h0le 2
+  have hxFeas_feas : xFeas ∈ ccqoFeasibleSet lb ub 1 :=
+    (mem_ccqoFeasibleSet_iff _ _ _ _).mpr ⟨hxFeas_box, hxFeas_l0⟩
   have hxBoxMin_V : xBoxMin ∈ flagBoxSet lb ub Vflag := by
     rw [mem_flagBoxSet_iff]
     intro i
     fin_cases i
-    · refine ⟨hy_coords 0, ?_⟩
-      norm_num [xBoxMin]
-    · exact hy_coords 1
-    · exact hy_coords 2
+    · simpa [Vflag, xBoxMin] using hy0
+    · simpa [Vflag, xBoxMin, y] using hy_coords 1
+    · simpa [Vflag, xBoxMin, y] using hy_coords 2
   have hobj_eval : ∀ x : Fin 3 → ℝ,
       ccqoObj Q q c x = (1 - x 0) ^ 2 + (1 - x 1) ^ 2 + (0 - x 2) ^ 2 := fun x ↦ by
     rw [ccqoObj_bss_eq_olsObjective, ProbabilityTheory.olsObjective_apply, Fin.sum_univ_three]
@@ -714,7 +729,11 @@ theorem d3_counterexample :
   have hfeas_ge_one : ∀ v ∈ flagBoxSet lb ub Vflag, l0Norm v ≤ 1 →
       1 ≤ ccqoObj Q q c v ∧ ccqoObj Q q c v ≠ subsetBoxMin Q q c lb ub (activeSet Vflag) := by
     intro v hv hl0
-    have hv0 : v 0 ≠ 0 := ((mem_flagBoxSet_iff lb ub Vflag v).mp hv 0).2
+    have hv0 : v 0 ≠ 0 := by
+      have hv0' := (mem_flagBoxSet_iff lb ub Vflag v).mp hv 0
+      simp only [Vflag, Matrix.cons_val_zero, CoordFlag.toSet_nonzero, Set.mem_sdiff,
+        Set.mem_singleton_iff] at hv0'
+      exact hv0'.2
     have hv1 : v 1 = 0 := by
       classical
       by_contra hne1
@@ -735,8 +754,7 @@ theorem d3_counterexample :
     rw [mem_flagBoxSet_iff]
     intro i
     fin_cases i
-    · refine ⟨hy_coords 0, ?_⟩
-      norm_num [xFeas]
+    · simpa [Vflag, xFeas] using hy0
     · simp [Vflag, xFeas]
     · simp [Vflag, xFeas]
   have hact_col : activeSet (collapseToZero Vflag) = {0} := by
@@ -856,6 +874,125 @@ theorem qr_transpose_counterexample :
     have h0 := congrFun heq 0
     norm_num at h0
   exact ⟨hX, hstd, hQ, hR_tri, hR_diag, hR_unit, hQTX, hX_ne, hqr_est, hols_est, hne_est⟩
+
+/-- Overdetermined full-rank `4 × 3` counterexample with zero-mean, unit-$\ell_2$-norm columns
+showing that even on the Section 5.1 adaptive initial box (`τ = 1`) around
+`βHat = multipleOlsEstimate X y`, dropping column `2` can produce an unconstrained thin-QR OLS
+estimator `R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y) = ![4 / 3, -1 / 15]` outside the restricted box (`4 / 3 > 1 = ub 0`),
+making the unconstrained reduced OLS objective `9 / 25` strictly smaller than `subsetBoxMin`
+(`≥ 2 / 5`) on the restricted box. -/
+theorem thinQR_dropCol_box_counterexample :
+    let X : Matrix (Fin 4) (Fin 3) ℝ :=
+      Matrix.of ![![41 / 50, 1 / 2, 1 / 2], ![-1 / 50, 1 / 2, -1 / 2],
+        ![-17 / 50, -1 / 2, 1 / 2], ![-23 / 50, -1 / 2, -1 / 2]]
+    let y : Fin 4 → ℝ := ![1, 0, 0, -1]
+    let βHat := ProbabilityTheory.multipleOlsEstimate X y
+    let lb := adaptiveBoxLb 1 βHat
+    let ub := adaptiveBoxUb 1 βHat
+    Function.Injective X.mulVec ∧
+      (∀ j : Fin 3, (∑ i : Fin 4, X i j) = 0 ∧ (∑ i : Fin 4, X i j ^ 2) = 1) ∧
+      (∀ i, lb i < 0 ∧ 0 < ub i) ∧
+      βHat ∈ boxSet lb ub ∧
+      ∀ (Q₁ : Matrix (Fin 4) (Fin 2) ℝ) (R₁ : Matrix (Fin 2) (Fin 2) ℝ),
+        Q₁.IsOrthonormalCols → IsUnit R₁.det → dropCol X 2 = Q₁ * R₁ →
+          R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y) ∉
+              boxSet (fun j ↦ lb ((2 : Fin 3).succAbove j))
+                (fun j ↦ ub ((2 : Fin 3).succAbove j)) ∧
+            ProbabilityTheory.olsObjective (dropCol X 2) y (R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y)) = 9 / 25 ∧
+            (9 / 25 : ℝ) < 2 / 5 ∧
+            (2 / 5 : ℝ) ≤ subsetBoxMin (bssQ X) (bssq X y) (bssc y) lb ub
+              (Finset.univ.erase (2 : Fin 3)) := by
+  intro X y βHat lb ub
+  have hX : Function.Injective X.mulVec := by
+    intro u v huv
+    have h0 := congrFun huv 0
+    have h1 := congrFun huv 1
+    have h2 := congrFun huv 2
+    have h3 := congrFun huv 3
+    simp [X, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at h0 h1 h2 h3
+    ext i; fin_cases i <;> dsimp <;> linarith
+  have hstd : ∀ j : Fin 3, (∑ i : Fin 4, X i j) = 0 ∧ (∑ i : Fin 4, X i j ^ 2) = 1 := by
+    intro j; fin_cases j <;> constructor <;>
+      · simp [X, Fin.sum_univ_four]
+        norm_num
+  have hβHat : βHat = ![0, 1, 1] := by
+    symm
+    rw [show βHat = ProbabilityTheory.multipleOlsEstimate X y from rfl,
+      ← isOLSSol_iff_eq_multipleOlsEstimate hX, isOLSSol_iff_normalEq]
+    ext i; fin_cases i <;>
+      · simp [ProbabilityTheory.gramMatrix_apply, X, y, Matrix.mulVec, dotProduct,
+          Fin.sum_univ_three, Fin.sum_univ_four]
+        norm_num
+  have hβ_ne : βHat ≠ 0 := by
+    intro h0
+    have h1 := congrFun h0 1
+    rw [hβHat] at h1
+    norm_num at h1
+  have h0strict : ∀ i, lb i < 0 ∧ 0 < ub i :=
+    fun i ↦ adaptiveBox_strict_zero_mem (by norm_num : (0 : ℝ) < 1) hβ_ne i
+  have h0le : ∀ i, lb i ≤ 0 ∧ 0 ≤ ub i := fun i ↦ ⟨(h0strict i).1.le, (h0strict i).2.le⟩
+  have hβ_mem : βHat ∈ boxSet lb ub := mem_adaptiveBox_self (by norm_num : (0 : ℝ) ≤ 1) βHat
+  have hmax : adaptiveBoxMaxAbs βHat = 1 := by
+    have hge1 : 1 ≤ adaptiveBoxMaxAbs βHat := by
+      simpa [hβHat] using abs_le_adaptiveBoxMaxAbs βHat 1
+    have hle1 : adaptiveBoxMaxAbs βHat ≤ 1 := by
+      rw [adaptiveBoxMaxAbs_eq_sup']
+      refine Finset.sup'_le _ _ fun i _ ↦ ?_
+      fin_cases i <;> simp [hβHat]
+    linarith
+  have hlb0 : lb 0 = -1 := by
+    dsimp only [lb]
+    rw [adaptiveBoxLb_apply, hmax, hβHat]
+    norm_num
+  have hub0 : ub 0 = 1 := by
+    dsimp only [ub]
+    rw [adaptiveBoxUb_apply, hmax, hβHat]
+    norm_num
+  have hs0 : (2 : Fin 3).succAbove 0 = 0 := by decide
+  have hs1 : (2 : Fin 3).succAbove 1 = 1 := by decide
+  have hX₁ : Function.Injective (dropCol X 2).mulVec := injective_mulVec_dropCol hX 2
+  have hβ₁_est : ProbabilityTheory.multipleOlsEstimate (dropCol X 2) y = ![4 / 3, -1 / 15] := by
+    symm
+    rw [← isOLSSol_iff_eq_multipleOlsEstimate hX₁, isOLSSol_iff_normalEq]
+    ext i; fin_cases i <;>
+      · simp [ProbabilityTheory.gramMatrix_apply, dropCol_apply, X, y, Matrix.mulVec, dotProduct,
+          Fin.sum_univ_two, Fin.sum_univ_four, hs0, hs1]
+        norm_num
+  refine ⟨hX, hstd, h0strict, hβ_mem, fun Q₁ R₁ hQ₁ hR₁ hQR₁ ↦ ?_⟩
+  have hest : R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y) = ![4 / 3, -1 / 15] := by
+    rw [← multipleOlsEstimate_eq_thinQR hX₁ hQ₁ hR₁ hQR₁ y, hβ₁_est]
+  have hnotmem : R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y) ∉
+      boxSet (fun j ↦ lb ((2 : Fin 3).succAbove j))
+        (fun j ↦ ub ((2 : Fin 3).succAbove j)) := by
+    intro hm
+    have h0b := (mem_boxSet_iff _ _ _).mp hm 0
+    rw [hest, hs0, hub0] at h0b
+    norm_num at h0b
+  have hobj : ProbabilityTheory.olsObjective (dropCol X 2) y (R₁⁻¹ *ᵥ (Q₁ᵀ *ᵥ y)) = 9 / 25 := by
+    rw [hest, ProbabilityTheory.olsObjective_apply, Fin.sum_univ_four]
+    simp [dropCol_apply, X, y, Matrix.mulVec, dotProduct, Fin.sum_univ_two, hs0, hs1]
+    norm_num
+  have hsmin : (2 / 5 : ℝ) ≤ subsetBoxMin (bssQ X) (bssq X y) (bssc y) lb ub
+      (Finset.univ.erase (2 : Fin 3)) := by
+    rw [subsetBoxMin_def]
+    refine le_csInf ((nonempty_subBoxSet_of_zero_mem h0le _).image _) ?_
+    rintro _ ⟨γ, hγ, rfl⟩
+    have hγ2 : γ 2 = 0 :=
+      ((mem_subBoxSet_iff lb ub _ γ).mp hγ).2 2 (Finset.notMem_erase 2 _)
+    have hγ0_ub : γ 0 ≤ 1 := by
+      have hbd := (mem_boxSet_iff lb ub γ).mp ((mem_subBoxSet_iff lb ub _ γ).mp hγ).1 0
+      linarith [hbd.2, hub0]
+    have heval : ccqoObj (bssQ X) (bssq X y) (bssc y) γ =
+        ((4 / 5) * γ 0 + γ 1 - 1) ^ 2 + (9 / 25) * (4 / 3 - γ 0) ^ 2 + 9 / 25 := by
+      rw [ccqoObj_bss_eq_olsObjective, ProbabilityTheory.olsObjective_apply, Fin.sum_univ_four]
+      simp [X, y, Matrix.mulVec, dotProduct, Fin.sum_univ_three, hγ2]
+      ring
+    have hdiff : (1 / 3 : ℝ) ≤ 4 / 3 - γ 0 := by linarith
+    have hsq1 : (1 / 9 : ℝ) ≤ (4 / 3 - γ 0) ^ 2 := by nlinarith
+    have hsq2 : 0 ≤ ((4 / 5) * γ 0 + γ 1 - 1) ^ 2 := sq_nonneg _
+    rw [heval]
+    linarith
+  exact ⟨hnotmem, hobj, by norm_num, hsmin⟩
 
 end ErrataCounterexamples
 

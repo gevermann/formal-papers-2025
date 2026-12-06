@@ -14,7 +14,7 @@ public import Papers.arxiv_2504_21319.Preliminaries
 /-!
 # Uprooted Spanning Trees of $K_n \setminus \{e_{1,n}\}$ and Identities
 
-Formalizes Section 4 of Deepthi–Kumar (`arXiv:2504.21319`):
+Formalizes Section 5 of Deepthi–Kumar (`arXiv:2504.21319v2`):
 1. The single-edge-deleted complete graph $K_n \setminus \{e_{1,n}\}$ (`knDeleteEdge`), the top-root
    bijection $\mathcal{T}'_n \simeq \mathrm{SPT}(K_n \setminus \{e_{1,n}\})$
    (`uprootedSpanningTreeAtTopEquivKnDeleteEdge`), and the reduced Laplacian
@@ -24,14 +24,14 @@ Formalizes Section 4 of Deepthi–Kumar (`arXiv:2504.21319`):
    (`graphKnDeleteEdgeSub`), the bijection $\mathcal{T}'_{n-k} \simeq \mathrm{SPT}(G'_{n-k})$
    (`uprootedSpanningTreeAtKnDeleteEdgeEquivSub`), and the reduced Laplacian
    determinant formula (`det_reducedLapMatrix_graphKnDeleteEdgeSub`).
-3. **Theorem 4.1**: formulas for $|\mathcal{T}'_n|$
+3. **Theorem 5.1**: formulas for $|\mathcal{T}'_n|$
    (`card_uprootedSpanningTreeAt_knDeleteEdge_top`) and $|\mathcal{T}'_{n-k}|$ for $1 \le k \le n-2$
    (`card_uprootedSpanningTreeAt_knDeleteEdge`).
 4. Root decomposition $\mathcal{U}'_{K_n} = \coprod_{k=0}^{n-2} \mathcal{T}'_{n-k}$
    (`isEmpty_uprootedSpanningTreeAt_knDeleteEdge_zero`,
    `card_uprootedSpanningTree_knDeleteEdge_eq_sum`).
 5. The parametric identity (`parametric_identity_knDeleteEdge`),
-   **Proposition 4.2** (`identity_knDeleteEdge_divided`), the expanded identity
+   **Proposition 5.2** (`identity_knDeleteEdge_divided`), the expanded identity
    (`identity_knDeleteEdge_expanded`), and the Kumar–Roy–Saha enumeration formula
    $|\mathcal{U}'_{K_n}| = (n-1)^{n-3}(n-2)^2$ (`card_uprootedSpanningTree_knDeleteEdge`).
 
@@ -51,22 +51,22 @@ Formalizes Section 4 of Deepthi–Kumar (`arXiv:2504.21319`):
 
 ## Source correspondence
 
-Corresponds to Section 4 of
+Corresponds to Section 5 of
 `main.tex`:
-- `\label{eq:sec5a}`: `uprootedSpanningTreeAtTopEquivKnDeleteEdge`,
+- Equation (5.3): `uprootedSpanningTreeAtTopEquivKnDeleteEdge`,
   `card_uprootedSpanningTreeAt_knDeleteEdge_last`.
-- `\label{eq:sec5b}`: `det_reducedLapMatrix_knDeleteEdge`, `spanningTreeCount_knDeleteEdge`.
-- `\label{eq:sec5c}`: `graphKnDeleteEdgeSub`, `uprootedSpanningTreeAtKnDeleteEdgeEquivSub`,
+- Equation (5.4): `det_reducedLapMatrix_knDeleteEdge`, `spanningTreeCount_knDeleteEdge`.
+- Equation (5.5): `graphKnDeleteEdgeSub`, `uprootedSpanningTreeAtKnDeleteEdgeEquivSub`,
   `card_uprootedSpanningTreeAt_knDeleteEdge_eq_spanningTreeCount`.
-- `\label{eq:sec5d}`: `det_reducedLapMatrix_graphKnDeleteEdgeSub`.
-- Theorem 4.1: `card_uprootedSpanningTreeAt_knDeleteEdge_top`,
+- Equation (5.6): `det_reducedLapMatrix_graphKnDeleteEdgeSub`.
+- Theorem 5.1: `card_uprootedSpanningTreeAt_knDeleteEdge_top`,
   `card_uprootedSpanningTreeAt_knDeleteEdge`.
-- `\label{eq:sec5_sum}` and `\label{eq:prop_sec05}`:
+- Equations (5.2) and (5.7):
   `isEmpty_uprootedSpanningTreeAt_knDeleteEdge_zero`,
   `card_uprootedSpanningTree_knDeleteEdge_eq_sum`.
-- `\label{eq:induction_a1}` and Proposition 4.2:
+- Equation (5.9) and Proposition 5.2:
   `parametric_identity_knDeleteEdge`, `identity_knDeleteEdge_divided`.
-- `\label{eq:identity_final5}` and `\label{eq:kn-e}`: `identity_knDeleteEdge_expanded`,
+- Equations (5.10) and (5.1): `identity_knDeleteEdge_expanded`,
   `card_uprootedSpanningTree_knDeleteEdge`.
 
 ## Formalization Notes
@@ -74,7 +74,7 @@ Corresponds to Section 4 of
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Matrix SimpleGraph
 open scoped BigOperators
@@ -106,6 +106,7 @@ section KnDeleteEdgeTop
 
 /-- The graph $K_n \setminus \{e_{1,n}\}$ obtained from the complete graph on `Fin n` by deleting
 the edge $\{0, n - 1\}$ (1-indexed $\{1, n\}$). -/
+@[expose]
 def knDeleteEdge (n : ℕ) (hn : 2 ≤ n) : SimpleGraph (Fin n) :=
   (⊤ : SimpleGraph (Fin n)).deleteEdges {s(⟨0, by omega⟩, ⟨n - 1, by omega⟩)}
 
@@ -167,7 +168,7 @@ def uprootedSpanningTreeAtTopEquivKnDeleteEdge (n : ℕ) (hn : 3 ≤ n) :
         exact absurd hv (not_lt_of_ge this)
       rw [hempty, SimpleGraph.deleteEdges_empty]))
 
-/-- Cardinality form of `\label{eq:sec5a}`:
+/-- Cardinality form of Equation (5.3):
 $|\mathcal{T}'_n| = |\mathrm{SPT}(K_n \setminus \{e_{1,n}\})|$. -/
 theorem card_uprootedSpanningTreeAt_knDeleteEdge_last {n : ℕ} (hn : 3 ≤ n) :
     Nat.card (UprootedSpanningTreeAt (knDeleteEdge n (by omega)) ⟨n - 1, by omega⟩) =
@@ -336,12 +337,13 @@ theorem spanningTreeCount_knDeleteEdge {n : ℕ} (hn : 3 ≤ n) :
 
 end KnDeleteEdgeTop
 
-/-! ### 2. Rooted Subgraphs $G'_{n-k}$ and Theorem 4.1 -/
+/-! ### 2. Rooted Subgraphs $G'_{n-k}$ and Theorem 5.1 -/
 
 section RootedKnDeleteEdge
 
 /-- The subgraph $G'_{n-k} = K_n \setminus \{e_{1,n}, e_{n-k,i} : n-k+1 \le i \le n\}$ (0-indexed
 with root `r = ⟨n - 1 - k, _⟩ : Fin n`). -/
+@[expose]
 def graphKnDeleteEdgeSub (n k : ℕ) (hn : 2 ≤ n) (hk : k < n) : SimpleGraph (Fin n) :=
   (knDeleteEdge n hn).deleteEdges
     {e : Sym2 (Fin n) | ∃ v : Fin n, (⟨n - 1 - k, by omega⟩ : Fin n) < v ∧
@@ -353,7 +355,7 @@ def uprootedSpanningTreeAtKnDeleteEdgeEquivSub (n k : ℕ) (hn : 2 ≤ n) (hk : 
       (graphKnDeleteEdgeSub n k hn hk).SpanningTree :=
   uprootedSpanningTreeAtEquivDeleteEdges (knDeleteEdge n hn) ⟨n - 1 - k, by omega⟩
 
-/-- Cardinality form of `\label{eq:sec5c}`: $|\mathcal{T}'_{n-k}| = |\mathrm{SPT}(G'_{n-k})|$. -/
+/-- Cardinality form of Equation (5.5): $|\mathcal{T}'_{n-k}| = |\mathrm{SPT}(G'_{n-k})|$. -/
 theorem card_uprootedSpanningTreeAt_knDeleteEdge_eq_spanningTreeCount
     (n k : ℕ) (hn : 2 ≤ n) (hk : k < n) :
     Nat.card (UprootedSpanningTreeAt (knDeleteEdge n hn) ⟨n - 1 - k, by omega⟩) =
@@ -1267,13 +1269,13 @@ theorem det_reducedLapMatrix_graphKnDeleteEdgeSub {n k : ℕ} (hn : 3 ≤ n)
   field_simp [hn0, hn1]
   ring
 
-/-- **Theorem 4.1(1)**: for $n \ge 3$, $|\mathcal{T}'_n| = n^{n-3}(n-2)$. -/
+/-- **Theorem 5.1(1)**: for $n \ge 3$, $|\mathcal{T}'_n| = n^{n-3}(n-2)$. -/
 theorem card_uprootedSpanningTreeAt_knDeleteEdge_top {n : ℕ} (hn : 3 ≤ n) :
     Nat.card (UprootedSpanningTreeAt (knDeleteEdge n (by omega)) ⟨n - 1, by omega⟩) =
       n ^ (n - 3) * (n - 2) := by
   rw [card_uprootedSpanningTreeAt_knDeleteEdge_last hn, spanningTreeCount_knDeleteEdge hn]
 
-/-- **Theorem 4.1(2)**: for $n \ge 3$ and $1 \le k \le n - 2$,
+/-- **Theorem 5.1(2)**: for $n \ge 3$ and $1 \le k \le n - 2$,
 $|\mathcal{T}'_{n-k}| = n^{n-2-k}(n-1)^{k-1}\left((n - 3 - k) +
 \frac{2nk + n - k - 2}{n(n-1)}\right)$. -/
 theorem card_uprootedSpanningTreeAt_knDeleteEdge {n k : ℕ} (hn : 3 ≤ n)
@@ -1292,7 +1294,7 @@ theorem card_uprootedSpanningTreeAt_knDeleteEdge {n k : ℕ} (hn : 3 ≤ n)
 end RootedKnDeleteEdge
 
 /-! ### 4. Root Decomposition and Combinatorial Identities
-(`\label{eq:sec5_sum}`–`\label{eq:kn-e}`) -/
+(Equations (5.1), (5.2), and (5.7)–(5.10)) -/
 
 section IdentitiesKnDeleteEdge
 
@@ -1306,7 +1308,7 @@ theorem isEmpty_uprootedSpanningTreeAt_knDeleteEdge_zero {n : ℕ} (hn : 3 ≤ n
   have hlt := T.2 p.snd (p.adj_snd (SimpleGraph.Walk.not_nil_of_ne hne.symm))
   exact Nat.not_lt_zero p.snd.1 hlt
 
-/-- **Decomposition (`\label{eq:sec5_sum}` and `\label{eq:prop_sec05}`)**: for $n \ge 3$,
+/-- **Decomposition (Equations (5.2) and (5.7))**: for $n \ge 3$,
 $|\mathcal{U}'_{K_n}| = \sum_{k=0}^{n-2} |\mathcal{T}'_{n-k}| = n^{n-3}(n-2) +
 \sum_{k=1}^{n-2} n^{n-2-k}(n-1)^{k-1}\left((n - 3 - k) + \frac{2nk + n - k - 2}{n(n-1)}\right)$. -/
 theorem card_uprootedSpanningTree_knDeleteEdge_eq_sum {n : ℕ} (hn : 3 ≤ n) :
@@ -1403,7 +1405,7 @@ theorem parametric_identity_knDeleteEdge {F : Type*} [Field F] {a : F}
     push_cast; rw [Nat.cast_sub (by omega : 1 ≤ m), Nat.cast_one]
     field_simp [ha0, ha1', ha2']; ring
 
-/-- **Proposition 4.2**: for $n \ge 3$,
+/-- **Proposition 5.2**: for $n \ge 3$,
 $n - 2 = \left(\frac{n}{n-1}\right)^{n-3} + \sum_{k=1}^{n-2} \left(\frac{n}{n-1}\right)^{n-2-k}
 \left(\frac{n-3-k}{n-2} + \frac{2nk + n - k - 2}{n(n-1)(n-2)}\right)$. -/
 theorem identity_knDeleteEdge_divided {n : ℕ} (hn : 3 ≤ n) :

@@ -48,10 +48,10 @@ All results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* Lemma 2 (`\label{l:comp}`, parts `\label{l:i}`–`\label{l:vi}`, `TreeMultipleBLCarXiv.tex`,
-  lines 244–335, `arXiv:2511.00334`): `lemma_comp_i`, `lemma_comp_ii`, `lemma_comp_iii`,
-  `lemma_comp_iv`, `lemma_comp_v`, `lemma_comp_vi`, `lemma_comp_vii`, `lemma_comp_viii`.
-* Lemma 3 (`\label{l:coeffTG}`, `TreeMultipleBLCarXiv.tex`, lines 338–344, `arXiv:2511.00334`):
+* Lemma 2 (parts (i)–(viii), `TreeMultipleBLCarXiv.tex`, lines 244–335, `arXiv:2511.00334`):
+  `lemma_comp_i`, `lemma_comp_ii`, `lemma_comp_iii`, `lemma_comp_iv`, `lemma_comp_v`,
+  `lemma_comp_vi`, `lemma_comp_vii`, `lemma_comp_viii`.
+* Lemma 3 (`TreeMultipleBLCarXiv.tex`, lines 338–344, `arXiv:2511.00334`):
   `lemma_coeffTG`, `reflectedCoeff_isTheta`.
 
 ## Formalization Notes

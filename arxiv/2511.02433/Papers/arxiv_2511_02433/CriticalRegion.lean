@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan S. Mihai, Florin Stoican, Martin
    Monnigmann, Bogdan D. Ciubotaru, "Explicit MPC for the constrained zonotope case with
-   low-rank matrix updates", arXiv:2511.02433 (v1), https://arxiv.org/abs/2511.02433. Original
+   low-rank matrix updates", arXiv:2511.02433 (v2), https://arxiv.org/abs/2511.02433. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,15 +18,14 @@ public import Mathlib.Algebra.Order.Star.Real
 /-!
 # Critical Regions, Second-Order KKT Optimality, and Affine Feedback Laws for CZ-MPC
 
-Formalization of Section 4.1 (`sec:explicit_solution`, Proposition 6 `\label{prop:kkt_z}`,
-Corollary 7, Equations (17)–(25)) and Erratum 2 of Stefan S. Mihai,
-Florin Stoican, Martin Mönnigmann, and Bogdan D. Ciubotaru, *Explicit MPC for the constrained
-zonotope case with low-rank matrix updates* (`arXiv:2511.02433v1`), strictly inside
-`namespace Papers.arxiv_2511_02433`, under standard Lean axioms.
+Formalization of Section 4.1 (Proposition 4.1, Corollary 4.2, Equations (28)–(50)) of
+Stefan S. Mihai, Florin Stoican, Martin Mönnigmann, and Bogdan D. Ciubotaru, *Explicit MPC for
+the constrained zonotope case with low-rank matrix updates* (`arXiv:2511.02433v2`), strictly
+inside `namespace Papers.arxiv_2511_02433`, under standard Lean axioms.
 
 ## Main declarations
 
-- **KKT matrices, affine laws, and critical regions (`eq:affine_law`–`eq:notation_kkt`)**:
+- **KKT matrices, affine laws, and critical regions (Equations (28)–(45))**:
   `activeRows`, `inactiveRows`, `czMatrixT`, `czMatrixK`, `czKappa1`, `czKappa2`, `czMatrixS`,
   `czVecs`, `czVecsPrintedScalar`, `czMatrixS2`, `czVecs2`, `czOptGenLaw`, `czOptInputLaw`,
   `czDualLaw`, `czCriticalRegionMat`, `czCriticalRegionOffset`, `czCriticalRegionBound`,
@@ -38,12 +37,12 @@ zonotope case with low-rank matrix updates* (`arXiv:2511.02433v1`), strictly ins
   `secondOrderCond_iff_ker_inter_eq_bot`, `posDef_reducedHessian_iff`,
   `pinv_mul_self_of_mulVec_injective`, `mulVec_pinv_mulVec_eq_of_transpose_mulVec_eq_zero`,
   `exists_mulVec_eq_of_transpose_mulVec_eq_zero`.
-- **Proposition 6 optimality and uniqueness (`prop:kkt_z`)**:
+- **Proposition 4.1 optimality and uniqueness**:
   `eq_czOptGenLaw_and_czDualLaw_of_strictKKT`, `isStrictKKT_iff_mem_czCriticalRegionStrict`,
   `czLiftedQuadObj_le_of_kkt`, `czLiftedQuadObj_lt_of_secondOrder`, `isMinOn_czLiftedObj_of_kkt`,
   `isMinOn_mpqpObj_of_kkt`, `isMinOn_mpqpObj_of_mem_czCriticalRegion`,
   `eq_czOptGenLaw_of_mem_czCriticalRegionStrict`.
-- **Corollary 7 and Erratum 2**:
+- **Corollary 4.2 and dual-offset discrepancy**:
   `pinv_czMatrixT_eq_transpose_of_inv`, `czFullKKTEq_iff_reduced`,
   `isMinOn_mpqpObj_of_mem_czCriticalRegionReduced`,
   `eq_czOptGenLawReduced_of_mem_czCriticalRegionStrictReduced`,
@@ -51,14 +50,14 @@ zonotope case with low-rank matrix updates* (`arXiv:2511.02433v1`), strictly ins
 
 ## Formalization Notes
 
-- In `arXiv:2511.02433v1` (`main.tex`,
-  line 339), the dual offset vector is printed as $s_{(\mathbb{A})} = -T_{(\mathbb{A})}^+
+- In `arXiv:2511.02433v2` (`main.tex`, Equation (44), line 741), the dual offset vector is
+  printed as $s_{(\mathbb{A})} = -T_{(\mathbb{A})}^+
   G_{\mathcal{D}}^\top \tilde{Q} G_{\mathcal{D}} K_{(\mathbb{A})}^{-1} \kappa_{1,(\mathbb{A})}
   c_{\mathcal{D}}$, with $c_{\mathcal{D}}$ multiplied on the right of $\kappa_{1,(\mathbb{A})}$
   instead of added inside $\tilde{Q} (G_{\mathcal{D}} K_{(\mathbb{A})}^{-1} \kappa_{1,(\mathbb{A})}
-  + c_{\mathcal{D}})$ as required by `\label{eq:empc_kkt_II_a}` (line 350). `czVecs` implements
-  the repaired offset vector, while `czVecsPrintedScalar` preserves the printed scalar formula
-  and `czVecsPrintedScalar_erratum_counterexample` refutes it.
+  + c_{\mathcal{D}})$ as required by Equation (46a) (`main.tex:753`). `czVecs`
+  implements the repaired offset vector, while `czVecsPrintedScalar` preserves the printed
+  scalar formula and `czVecsPrintedScalar_erratum_counterexample` refutes it.
 -/
 
 public section
@@ -67,7 +66,7 @@ namespace Papers.arxiv_2511_02433
 
 open Matrix Convex
 
-/-! ### Row submatrices and KKT matrices (`eq:notation_kkt`) -/
+/-! ### Row submatrices and KKT matrices (Equations (35)–(45)) -/
 
 section KKTDefinitions
 
@@ -145,7 +144,7 @@ theorem czVecs_def {D U nc A d : Type*} [Fintype D] [Fintype U] [Fintype nc]
       rfl
 
 /-- Printed scalar-input dual offset $s_{(\mathbb{A})}^{\mathrm{printed}}$
-(`\label{eq:notation_kkt_sA}`, line 339). -/
+(Equation (44), `main.tex:741`). -/
 noncomputable def czVecsPrintedScalar {D nc A d : Type*} [Fintype D] [Fintype nc] [Fintype A]
     [Fintype d] (GD : Matrix (Fin 1) D ℝ) (Qtilde : Matrix (Fin 1) (Fin 1) ℝ) (cD : Fin 1 → ℝ)
     (Tpinv : Matrix (nc ⊕ A) D ℝ) (Kinv : Matrix D (d ⊕ (nc ⊕ A)) ℝ)
@@ -250,24 +249,24 @@ theorem czCriticalRegionStrict_def {D n nc A I d : Type*} [Fintype D] [Fintype n
       {x₀ | (∀ i : I, ((YI * Kinv * κ2) *ᵥ x₀ + (YI * Kinv) *ᵥ κ1) i ≤ 1) ∧
         (∀ a : A, 0 < (czMatrixS2 SA *ᵥ x₀ + czVecs2 sA) a)} := by rfl
 
-/-- Reduced KKT matrix $[F_{\mathcal{D}}^\top \; Y_{\mathbb{A}}^\top]^\top$ (Corollary 7). -/
+/-- Reduced KKT matrix $[F_{\mathcal{D}}^\top \; Y_{\mathbb{A}}^\top]^\top$ (Corollary 4.2). -/
 def czMatrixKReduced {D nc A : Type*} (FD : Matrix nc D ℝ) (YA : Matrix A D ℝ) :
     Matrix (nc ⊕ A) D ℝ := fromRows FD YA
 theorem czMatrixKReduced_def {D nc A : Type*} (FD : Matrix nc D ℝ) (YA : Matrix A D ℝ) :
     czMatrixKReduced FD YA = fromRows FD YA := by rfl
 
-/-- Reduced constant right-hand side vector (Corollary 7). -/
+/-- Reduced constant right-hand side vector (Corollary 4.2). -/
 def czKappa1Reduced {nc A : Type*} (θ1D : nc → ℝ) : nc ⊕ A → ℝ := Sum.elim θ1D 1
 theorem czKappa1Reduced_def {nc A : Type*} (θ1D : nc → ℝ) :
     czKappa1Reduced (A := A) θ1D = Sum.elim θ1D 1 := by rfl
 
-/-- Reduced state-multiplier right-hand side matrix (Corollary 7). -/
+/-- Reduced state-multiplier right-hand side matrix (Corollary 4.2). -/
 def czKappa2Reduced {n nc A : Type*} (θ2D : Matrix nc n ℝ) : Matrix (nc ⊕ A) n ℝ :=
   fromRows θ2D (0 : Matrix A n ℝ)
 theorem czKappa2Reduced_def {n nc A : Type*} (θ2D : Matrix nc n ℝ) :
     czKappa2Reduced (A := A) θ2D = fromRows θ2D (0 : Matrix A n ℝ) := by rfl
 
-/-- Reduced dual multiplier sensitivity matrix $S_{(\mathbb{A})}$ (Corollary 7). -/
+/-- Reduced dual multiplier sensitivity matrix $S_{(\mathbb{A})}$ (Corollary 4.2). -/
 noncomputable def czMatrixSReduced {D U n nc A : Type*} [Fintype D] [Fintype U] [Fintype nc]
     [Fintype A] (GD : Matrix U D ℝ) (Qtilde : Matrix U U ℝ) (Htilde : Matrix n U ℝ)
     (Kinv : Matrix D (nc ⊕ A) ℝ) (κ2 : Matrix (nc ⊕ A) n ℝ) : Matrix (nc ⊕ A) n ℝ :=
@@ -278,7 +277,7 @@ theorem czMatrixSReduced_def {D U n nc A : Type*} [Fintype D] [Fintype U] [Finty
     czMatrixSReduced GD Qtilde Htilde Kinv κ2 =
       -Kinvᵀ * GDᵀ * (Qtilde * GD * Kinv * κ2 + Htildeᵀ) := by rfl
 
-/-- Reduced dual multiplier offset vector $s_{(\mathbb{A})}$ (Corollary 7). -/
+/-- Reduced dual multiplier offset vector $s_{(\mathbb{A})}$ (Corollary 4.2). -/
 noncomputable def czVecsReduced {D U nc A : Type*} [Fintype D] [Fintype U] [Fintype nc]
     [Fintype A] (GD : Matrix U D ℝ) (Qtilde : Matrix U U ℝ) (cD : U → ℝ)
     (Kinv : Matrix D (nc ⊕ A) ℝ) (κ1 : nc ⊕ A → ℝ) : nc ⊕ A → ℝ :=
@@ -289,7 +288,7 @@ theorem czVecsReduced_def {D U nc A : Type*} [Fintype D] [Fintype U] [Fintype nc
     czVecsReduced GD Qtilde cD Kinv κ1 =
       (-Kinvᵀ * GDᵀ * Qtilde) *ᵥ (GD *ᵥ (Kinv *ᵥ κ1) + cD) := by rfl
 
-/-- Reduced optimal affine generator law $\xi_{(\mathbb{A})}^\star(x_0)$ (Corollary 7). -/
+/-- Reduced optimal affine generator law $\xi_{(\mathbb{A})}^\star(x_0)$ (Corollary 4.2). -/
 def czOptGenLawReduced {D n nc A : Type*} [Fintype n] [Fintype nc] [Fintype A]
     (Kinv : Matrix D (nc ⊕ A) ℝ) (κ1 : nc ⊕ A → ℝ) (κ2 : Matrix (nc ⊕ A) n ℝ)
     (x₀ : n → ℝ) : D → ℝ := Kinv *ᵥ (κ2 *ᵥ x₀ + κ1)
@@ -297,7 +296,7 @@ theorem czOptGenLawReduced_def {D n nc A : Type*} [Fintype n] [Fintype nc] [Fint
     (Kinv : Matrix D (nc ⊕ A) ℝ) (κ1 : nc ⊕ A → ℝ) (κ2 : Matrix (nc ⊕ A) n ℝ) (x₀ : n → ℝ) :
     czOptGenLawReduced Kinv κ1 κ2 x₀ = Kinv *ᵥ (κ2 *ᵥ x₀ + κ1) := by rfl
 
-/-- Reduced optimal affine control law $\mathbf{u}_{(\mathbb{A})}^\star(x_0)$ (Corollary 7). -/
+/-- Reduced optimal affine control law $\mathbf{u}_{(\mathbb{A})}^\star(x_0)$ (Corollary 4.2). -/
 def czOptInputLawReduced {D U n nc A : Type*} [Fintype D] [Fintype n] [Fintype nc]
     [Fintype A] (cD : U → ℝ) (GD : Matrix U D ℝ) (Kinv : Matrix D (nc ⊕ A) ℝ)
     (κ1 : nc ⊕ A → ℝ) (κ2 : Matrix (nc ⊕ A) n ℝ) (x₀ : n → ℝ) : U → ℝ :=
@@ -308,7 +307,7 @@ theorem czOptInputLawReduced_def {D U n nc A : Type*} [Fintype D] [Fintype n] [F
     czOptInputLawReduced cD GD Kinv κ1 κ2 x₀ =
       (GD * Kinv * κ2) *ᵥ x₀ + (cD + GD *ᵥ (Kinv *ᵥ κ1)) := by rfl
 
-/-- Reduced polyhedral critical region $\mathrm{CR}_{(\mathbb{A})}$ (Corollary 7). -/
+/-- Reduced polyhedral critical region $\mathrm{CR}_{(\mathbb{A})}$ (Corollary 4.2). -/
 def czCriticalRegionReduced {D n nc A I : Type*} [Fintype D] [Fintype n] [Fintype nc]
     [Fintype A] (YI : Matrix I D ℝ) (Kinv : Matrix D (nc ⊕ A) ℝ) (κ1 : nc ⊕ A → ℝ)
     (κ2 : Matrix (nc ⊕ A) n ℝ) (SA : Matrix (nc ⊕ A) n ℝ) (sA : nc ⊕ A → ℝ) : Set (n → ℝ) :=
@@ -322,7 +321,7 @@ theorem czCriticalRegionReduced_def {D n nc A I : Type*} [Fintype D] [Fintype n]
         Sum.elim ((YI * Kinv) *ᵥ κ1) (-czVecs2 sA) ≤ czCriticalRegionBound I A} := by rfl
 
 /-- Reduced strict-complementarity critical region requiring $\mu_{\mathbb{A}}^\star(x_0) > 0$
-(Corollary 7). -/
+(Corollary 4.2). -/
 def czCriticalRegionStrictReduced {D n nc A I : Type*} [Fintype D] [Fintype n] [Fintype nc]
     [Fintype A] (YI : Matrix I D ℝ) (Kinv : Matrix D (nc ⊕ A) ℝ) (κ1 : nc ⊕ A → ℝ)
     (κ2 : Matrix (nc ⊕ A) n ℝ) (SA : Matrix (nc ⊕ A) n ℝ) (sA : nc ⊕ A → ℝ) : Set (n → ℝ) :=
@@ -335,6 +334,14 @@ theorem czCriticalRegionStrictReduced_def {D n nc A I : Type*} [Fintype D] [Fint
     czCriticalRegionStrictReduced YI Kinv κ1 κ2 SA sA =
       {x₀ | (∀ i : I, ((YI * Kinv * κ2) *ᵥ x₀ + (YI * Kinv) *ᵥ κ1) i ≤ 1) ∧
         (∀ a : A, 0 < (czMatrixS2 SA *ᵥ x₀ + czVecs2 sA) a)} := by rfl
+
+attribute [nolint defsWithUnderscore]
+  activeRows inactiveRows czMatrixT czMatrixK czKappa1 czKappa2 czMatrixS czVecs
+  czVecsPrintedScalar czMatrixS2 czVecs2 czOptGenLaw czOptInputLaw czDualLaw
+  czCriticalRegionMat czCriticalRegionOffset czCriticalRegionBound czCriticalRegionRHS
+  czCriticalRegion czCriticalRegionStrict czMatrixKReduced czKappa1Reduced czKappa2Reduced
+  czMatrixSReduced czVecsReduced czOptGenLawReduced czOptInputLawReduced
+  czCriticalRegionReduced czCriticalRegionStrictReduced
 
 end KKTDefinitions
 
@@ -376,9 +383,9 @@ theorem czMatrixT_transpose_mulVec_eq_zero_iff {D nc A : Type*} [Fintype D]
     czMatrixT FD YA *ᵥ Sum.elim lam muA = FDᵀ *ᵥ lam + YAᵀ *ᵥ muA := by
   rw [czMatrixT_def, fromCols_mulVec_sumElim]
 
-/-- Left-multiplying `\label{eq:empc_kkt_II_a}` by $Z_{(\mathbb{A})}^\top$ eliminates $\lambda$ and
+/-- Left-multiplying Equation (46a) by $Z_{(\mathbb{A})}^\top$ eliminates $\lambda$ and
 $\mu_{\mathbb{A}}$ when $F_{\mathcal{D}} Z_{(\mathbb{A})} = 0$ and
-$Y_{\mathbb{A}} Z_{(\mathbb{A})} = 0$, yielding `\label{eq:kkt_hessian_a}`. -/
+$Y_{\mathbb{A}} Z_{(\mathbb{A})} = 0$, yielding Equation (49a). -/
 theorem czKKTReducedStationarity_of_stationarity {D U n nc A d : Type*}
     [Fintype D] [Fintype U] [Fintype n] [Fintype nc] [Fintype A]
     (GD : Matrix U D ℝ) (Qtilde : Matrix U U ℝ) (Htilde : Matrix n U ℝ) (cD : U → ℝ)
@@ -395,8 +402,7 @@ theorem czKKTReducedStationarity_of_stationarity {D U n nc A d : Type*}
   rwa [mulVec_add, mulVec_add, hFl, hYm, add_zero, add_zero, mulVec_zero] at hmul
 
 /-- Equivalence between $K_{(\mathbb{A})} \xi = \kappa_{2,(\mathbb{A})} x_0 +
-\kappa_{1,(\mathbb{A})}$ and
-`\label{eq:kkt_hessian_a}`–`\label{eq:kkt_hessian_c}`. -/
+\kappa_{1,(\mathbb{A})}$ and Equations (49a)–(49c). -/
 theorem czMatrixK_mulVec_eq_iff {D U n nc A d : Type*} [Fintype D] [Fintype U] [Fintype n]
     (GD : Matrix U D ℝ) (Qtilde : Matrix U U ℝ) (Htilde : Matrix n U ℝ) (cD : U → ℝ)
     (FD : Matrix nc D ℝ) (θ1D : nc → ℝ) (θ2D : Matrix nc n ℝ) (YA : Matrix A D ℝ)
@@ -455,7 +461,7 @@ theorem czOptInputLaw_eq_add_mulVec_czOptGenLaw {D U n nc A d : Type*}
     mulVec_mulVec, Matrix.mul_assoc]; abel
 
 /-- Substituting `czOptGenLawReduced` into $\mathbf{u} = c_{\mathcal{D}} + G_{\mathcal{D}} \xi$
-gives `czOptInputLawReduced` (Corollary 7). -/
+gives `czOptInputLawReduced` (Corollary 4.2). -/
 theorem czOptInputLawReduced_eq_add_mulVec_czOptGenLawReduced {D U n nc A : Type*}
     [Fintype D] [Fintype n] [Fintype nc] [Fintype A] (cD : U → ℝ) (GD : Matrix U D ℝ)
     (Kinv : Matrix D (nc ⊕ A) ℝ) (κ1 : nc ⊕ A → ℝ) (κ2 : Matrix (nc ⊕ A) n ℝ) (x₀ : n → ℝ) :
@@ -477,8 +483,8 @@ private lemma mulVec_neg_grad_czOptGenLaw_eq_czDualLaw {D U n nc A d : Type*}
     mulVec_mulVec]
   abel
 
-/-- Recovering the affine dual multiplier law from
-`\label{eq:empc_kkt_II_a}` when $T_{\mathrm{pinv}} T_{(\mathbb{A})} = I$. -/
+/-- Recovering the affine dual multiplier law from Equation (46a) when
+$T_{\mathrm{pinv}} T_{(\mathbb{A})} = I$. -/
 theorem czDualLaw_eq_of_stationarity {D U n nc A d : Type*}
     [Fintype D] [Fintype U] [Fintype n] [Fintype nc] [DecidableEq nc]
     [Fintype A] [DecidableEq A] [Fintype d]
@@ -564,7 +570,7 @@ theorem czCriticalRegionStrict_subset_czCriticalRegion {D n nc A I d : Type*}
   exact ⟨(mulVec_add_mulVec_sub_one_le_zero_iff YI Kinv κ1 κ2 x₀).mpr hx₀.1,
     fun a ↦ (hx₀.2 a).le⟩
 
-/-- `czCriticalRegionReduced` coincides with `halfspacePolyhedron` (Corollary 7). -/
+/-- `czCriticalRegionReduced` coincides with `halfspacePolyhedron` (Corollary 4.2). -/
 theorem czCriticalRegionReduced_eq_halfspacePolyhedron {D n nc A I : Type*}
     [Fintype D] [Fintype n] [Fintype nc] [Fintype A]
     (YI : Matrix I D ℝ) (Kinv : Matrix D (nc ⊕ A) ℝ) (κ1 : nc ⊕ A → ℝ)
@@ -596,7 +602,7 @@ theorem isClosed_czCriticalRegionReduced {D n nc A I : Type*}
 
 /-- Membership in `czCriticalRegionReduced` holds iff
 $Y_{\mathbb{I}} \xi^\star(x_0) - \mathbf{1} \le 0$ and
-$S_{\mathbb{A}, 2} x_0 + s_{\mathbb{A}, 2} \ge 0$ (Corollary 7). -/
+$S_{\mathbb{A}, 2} x_0 + s_{\mathbb{A}, 2} \ge 0$ (Corollary 4.2). -/
 theorem mem_czCriticalRegionReduced_iff {D n nc A I : Type*}
     [Fintype D] [Fintype n] [Fintype nc] [Fintype A]
     (YI : Matrix I D ℝ) (Kinv : Matrix D (nc ⊕ A) ℝ) (κ1 : nc ⊕ A → ℝ)
@@ -644,7 +650,7 @@ private lemma isSymm_transpose_mul_mul {D U : Type*} [Fintype U]
   rw [IsSymm, transpose_mul, transpose_mul, transpose_transpose, hQ.eq, Matrix.mul_assoc]
 
 /-- If $\tilde{Q} \succeq 0$, then $G_{\mathcal{D}}^\top \tilde{Q} G_{\mathcal{D}} \succeq 0$. -/
-theorem posSemidef_transpose_mul_mul {D U : Type*} [Finite D] [Fintype U]
+theorem posSemidef_transpose_mul_mul {D U : Type*} [Fintype U]
     (GD : Matrix U D ℝ) {Qtilde : Matrix U U ℝ} (hQ : Qtilde.PosSemidef) :
     (GDᵀ * Qtilde * GD).PosSemidef := by
   simpa only [conjTranspose_eq_transpose_of_trivial, Matrix.mul_assoc] using
@@ -659,8 +665,8 @@ theorem dotProduct_transpose_mul_mul_pos_iff {D U : Type*} [Fintype D] [Fintype 
   refine ⟨fun hpos hzero ↦ ?_, fun hne ↦ by simpa using hQ.dotProduct_mulVec_pos hne⟩
   rw [hzero, mulVec_zero, dotProduct_zero] at hpos; exact lt_irrefl 0 hpos
 
-/-- Equivalence between the second-order KKT condition `\label{eq:empc_kkt_II2}` and
-`\label{eq:z_subspace}` when $\tilde{Q} \succ 0$. -/
+/-- Equivalence between the second-order KKT condition Equation (47) and
+Equation (48) when $\tilde{Q} \succ 0$. -/
 theorem secondOrderCond_iff_ker_inter_eq_bot {D U nc A : Type*} [Fintype D] [Fintype U]
     (GD : Matrix U D ℝ) {Qtilde : Matrix U U ℝ} (hQ : Qtilde.PosDef) (FD : Matrix nc D ℝ)
     (YA : Matrix A D ℝ) :
@@ -671,7 +677,7 @@ theorem secondOrderCond_iff_ker_inter_eq_bot {D U nc A : Type*} [Fintype D] [Fin
     fun h z hz hF hY hG ↦ hz (h z hF hY hG)⟩
 
 /-- When the columns of $Z_{(\mathbb{A})}$ form a basis of $\ker T_{(\mathbb{A})}^\top$ and
-$\tilde{Q} \succ 0$, the reduced Hessian is positive definite iff `\label{eq:empc_kkt_II2}`. -/
+$\tilde{Q} \succ 0$, the reduced Hessian is positive definite iff Equation (47) holds. -/
 theorem posDef_reducedHessian_iff {D U nc A d : Type*} [Fintype D] [Fintype U] [Fintype d]
     (GD : Matrix U D ℝ) {Qtilde : Matrix U U ℝ} (hQ : Qtilde.PosDef) (FD : Matrix nc D ℝ)
     (YA : Matrix A D ℝ) {ZA : Matrix D d ℝ} (hZ_inj : Function.Injective ZA.mulVec)
@@ -748,7 +754,7 @@ theorem exists_mulVec_eq_of_transpose_mulVec_eq_zero {D p d : Type*} [Fintype D]
 
 end SecondOrderAndPseudoinverse
 
-/-! ### Proposition 6 optimality, uniqueness on `czCriticalRegionStrict`, and Corollary 7 -/
+/-! ### Proposition 4.1 optimality, uniqueness on `czCriticalRegionStrict`, and Corollary 4.2 -/
 
 section Proposition6AndCorollary7
 
@@ -787,8 +793,8 @@ private lemma czLiftedQuadObj_sub_eq_of_stationarity {D U n nc A : Type*}
     rw [mulVec_transpose, ← dotProduct_mulVec, hFDz, dotProduct_zero]
   rw [hgH, neg_dotProduct, add_dotProduct, hFdot, zero_add, mulVec_transpose, ← dotProduct_mulVec]
 
-/-- **Proposition 6 global lifted QP optimality**: when $\tilde{Q} \succeq 0$
-and $(\xi^\star, \lambda^\star, \mu_{\mathbb{A}}^\star)$ satisfies `\label{eq:empc_kkt_II_a}`,
+/-- **Proposition 4.1 global lifted QP optimality**: when $\tilde{Q} \succeq 0$
+and $(\xi^\star, \lambda^\star, \mu_{\mathbb{A}}^\star)$ satisfies Equation (46a),
 and $\mu_{\mathbb{A}}^\star \ge 0$,
 $\xi^\star$ globally minimizes the lifted quadratic objective over all feasible $\xi$. -/
 theorem czLiftedQuadObj_le_of_kkt {D U n nc : Type*}
@@ -822,9 +828,9 @@ theorem czLiftedQuadObj_le_of_kkt {D U n nc : Type*}
     simpa using (posSemidef_transpose_mul_mul GD hQ).dotProduct_mulVec_nonneg (ξ - ξStar)
   linarith
 
-/-- **Proposition 6 strict global lifted QP optimality**: when $\tilde{Q} \succ 0$,
+/-- **Proposition 4.1 strict global lifted QP optimality**: when $\tilde{Q} \succ 0$,
 $\mu_{\mathbb{A}}^\star > 0$, and
-`\label{eq:empc_kkt_II2}` hold, $\xi^\star$ is the unique strict global minimizer. -/
+Equation (47) holds, $\xi^\star$ is the unique strict global minimizer. -/
 theorem czLiftedQuadObj_lt_of_secondOrder {D U n nc : Type*}
     [Fintype D] [DecidableEq D] [Fintype U] [Fintype n] [Fintype nc]
     (GD : Matrix U D ℝ) {Qtilde : Matrix U U ℝ} (hQ : Qtilde.PosDef)
@@ -994,7 +1000,7 @@ private lemma exists_kkt_of_czMatrixK_eq {D U n nc A d : Type*}
   · ext a; have ha := congr_fun hdual (Sum.inr a); rw [czDualLaw_def, Pi.add_apply] at ha
     dsimp only [Function.comp_apply]; rw [ha, Pi.add_apply, czMatrixS2_def, czVecs2_def]; rfl
 
-/-- **End-to-end Proposition 6 optimality on $\mathrm{CR}_{(\mathbb{A})}$**:
+/-- **End-to-end Proposition 4.1 optimality on $\mathrm{CR}_{(\mathbb{A})}$**:
 when $\tilde{Q} \succeq 0$, $\ker T_{(\mathbb{A})}^\top = \mathrm{range}\, Z_{(\mathbb{A})}$, and
 $K_{(\mathbb{A})}$ is right-invertible, $\mathbf{u}_{(\mathbb{A})}^\star(x_0)$ is feasible and
 globally minimizes `mpqpObj` on `czMpcFeasibleSet`. -/
@@ -1049,7 +1055,7 @@ theorem isMinOn_mpqpObj_of_mem_czCriticalRegion {n m gU gX gT cT d : Type*}
   exact isMinOn_mpqpObj_of_kkt hQ Aset hstat hFDStar hYAStar hYIStar
     (by rw [hmu_eq]; exact hmu_nonneg)
 
-/-- **End-to-end Proposition 6 strict uniqueness on $\mathrm{CR}_{(\mathbb{A})}^{\circ}$**:
+/-- **End-to-end Proposition 4.1 strict uniqueness on $\mathrm{CR}_{(\mathbb{A})}^{\circ}$**:
 under $\tilde{Q} \succ 0$, second-order KKT,
 and $x_0 \in \mathrm{czCriticalRegionStrict}$, `czOptGenLaw` uniquely minimizes `czLiftedObj`. -/
 theorem eq_czOptGenLaw_of_mem_czCriticalRegionStrict {n m gU gX gT cT d : Type*}
@@ -1123,7 +1129,7 @@ theorem eq_czOptGenLaw_of_mem_czCriticalRegionStrict {n m gU gX gT cT d : Type*}
 
 /-- Recovering both `czOptGenLaw` and `czDualLaw` from any solution
 $(\xi^\star, \lambda^\star, \mu_{\mathbb{A}}^\star)$ of the KKT equations
-(`\label{eq:empc_kkt_II_a}`–`\label{eq:empc_kkt_II_b}`, active `\label{eq:empc_kkt_II_f}`). -/
+(Equations (46a)–(46b), active (46e)). -/
 theorem eq_czOptGenLaw_and_czDualLaw_of_strictKKT {D U n nc A d : Type*}
     [Fintype D] [DecidableEq D] [Fintype U] [Fintype n]
     [Fintype nc] [DecidableEq nc] [Fintype A] [DecidableEq A] [Fintype d] [DecidableEq d]
@@ -1157,8 +1163,7 @@ theorem eq_czOptGenLaw_and_czDualLaw_of_strictKKT {D U n nc A d : Type*}
   exact ⟨hξ, czDualLaw_eq_of_stationarity GD Qtilde Htilde cD FD YA
     (pinv_mul_self_of_mulVec_injective hT_inj) Kinv κ1 κ2 x₀ lam muA hstat'⟩
 
-/-- **Proposition 6 strict KKT equivalence** (`\label{prop:kkt_z}`,
-`\label{eq:empc_kkt_II_a}`–`\label{eq:empc_kkt_II_f}`):
+/-- **Proposition 4.1 strict KKT equivalence** (Equations (46a)–(46e)):
 under $\ker T_{(\mathbb{A})}^\top = \mathrm{range}\, Z_{(\mathbb{A})}$, full column rank of
 $T_{(\mathbb{A})}$, and two-sided inverse $K_{\mathrm{inv}}$, KKT solutions exist iff
 $x_0 \in \mathrm{CR}_{(\mathbb{A})}^{\circ}$. -/
@@ -1214,7 +1219,7 @@ private lemma czMatrixT_inv_of_czMatrixKReduced_inv {D nc A : Type*}
   exact ⟨ht1, ht2⟩
 
 /-- When `czMatrixKReduced FD YA` admits two-sided inverse `Kinv`, `Kinvᵀ` is a two-sided inverse
-of `czMatrixT FD YA` and coincides with `(czMatrixT FD YA).pinv` (Corollary 7). -/
+of `czMatrixT FD YA` and coincides with `(czMatrixT FD YA).pinv` (Corollary 4.2). -/
 theorem pinv_czMatrixT_eq_transpose_of_inv {D nc A : Type*}
     [Fintype D] [DecidableEq D] [Fintype nc] [DecidableEq nc] [Fintype A] [DecidableEq A]
     (FD : Matrix nc D ℝ) (YA : Matrix A D ℝ) {Kinv : Matrix D (nc ⊕ A) ℝ}
@@ -1226,7 +1231,7 @@ theorem pinv_czMatrixT_eq_transpose_of_inv {D nc A : Type*}
   rw [Matrix.mul_assoc, hT2, Matrix.mul_one] at hMP
   exact Matrix.pinv_eq_iff_isMoorePenroseInverse.mpr hMP
 
-/-- **Corollary 7** (lines 389–404): when $\bar{D} = \bar{n}_c + n_{\mathbb{A}}$ and
+/-- **Corollary 4.2** (`main.tex:792–816`): when $\bar{D} = \bar{n}_c + n_{\mathbb{A}}$ and
 $K_{\mathrm{red}} = \mathrm{czMatrixKReduced}\; F_{\mathcal{D}}\; Y_{\mathbb{A}}$ has two-sided
 inverse $K_{\mathrm{inv}}$, $(\xi, \lambda, \mu_{\mathbb{A}})$ solves the full KKT linear system
 iff $\xi$ and $\mathrm{Sum.elim}\; \lambda\; \mu_{\mathbb{A}}$ satisfy the reduced laws. -/
@@ -1321,7 +1326,7 @@ private lemma exists_kkt_of_czMatrixKReduced_eq {D U n nc A : Type*}
   ext a; dsimp only [muA, dual, Function.comp_apply]; rw [Pi.add_apply, czMatrixS2_def, czVecs2_def]
   rfl
 
-/-- **Corollary 7 optimality on reduced critical regions** (`main.tex` lines 389–404): when
+/-- **Corollary 4.2 optimality on reduced critical regions** (`main.tex` lines 792–816): when
 $\tilde{Q} \succeq 0$ and `czMatrixKReduced FD YA` has two-sided inverse `Kinv`, for every
 $x_0 \in \mathrm{czCriticalRegionReduced}$, `czOptInputLawReduced` minimizes `mpqpObj`. -/
 theorem isMinOn_mpqpObj_of_mem_czCriticalRegionReduced {n m gU gX gT cT : Type*}
@@ -1364,8 +1369,8 @@ theorem isMinOn_mpqpObj_of_mem_czCriticalRegionReduced {n m gU gX gT cT : Type*}
   exact isMinOn_mpqpObj_of_kkt hQ Aset hstat hFDStar hYAStar hYIStar
     (by rw [hmu_eq]; exact hmu_nonneg)
 
-/-- **Corollary 7 strict uniqueness on $\mathrm{CR}_{(\mathbb{A})}^{\circ}$** (`main.tex`
-lines 389–404): when $\tilde{Q} \succ 0$ and `czMatrixKReduced FD YA` has two-sided inverse
+/-- **Corollary 4.2 strict uniqueness on $\mathrm{CR}_{(\mathbb{A})}^{\circ}$** (`main.tex`
+lines 792–816): when $\tilde{Q} \succ 0$ and `czMatrixKReduced FD YA` has two-sided inverse
 `Kinv`, the second-order condition holds trivially and `czOptGenLawReduced` is unique. -/
 theorem eq_czOptGenLawReduced_of_mem_czCriticalRegionStrictReduced {n m gU gX gT cT : Type*}
     [Fintype n] [DecidableEq n] [Fintype m] [Fintype gU] [DecidableEq gU]
@@ -1428,8 +1433,8 @@ theorem eq_czOptGenLawReduced_of_mem_czCriticalRegionStrictReduced {n m gU gX gT
     hmin (mem_czLiftedFeasibleSet_iff.mpr ⟨hFDStar, hYStar⟩)
   rw [czLiftedObj_def, czLiftedObj_def] at hle; linarith
 
-/-- **Erratum 2 counterexample**: refutes the printed multiplicative dual offset formula
-$s_{(\mathbb{A})}^{\mathrm{printed}}$ (`\label{eq:notation_kkt_sA}`, line 339). -/
+/-- **Dual-offset discrepancy counterexample**: refutes the printed multiplicative dual offset
+formula $s_{(\mathbb{A})}^{\mathrm{printed}}$ (Equation (44), `main.tex:741`). -/
 theorem czVecsPrintedScalar_erratum_counterexample :
     ∃ (GD Qtilde Htilde FD θ2D : Matrix (Fin 1) (Fin 1) ℝ) (cD θ1D x₀ : Fin 1 → ℝ)
       (YA : Matrix Empty (Fin 1) ℝ) (ZA : Matrix (Fin 1) Empty ℝ)

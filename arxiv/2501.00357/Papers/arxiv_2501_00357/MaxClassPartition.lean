@@ -3,14 +3,14 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shuzhen Lv, Philip B. Zhang, "Joint
    equidistributions of mesh patterns 123 and 321 with symmetric and minus-antipodal shadings",
-   arXiv:2501.00357, https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026 the
-   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   arXiv:2501.00357 (v3), https://arxiv.org/abs/2501.00357. Original paper copyright (c) 2026
+   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_00357.Patterns
+public import PaperLib.Combinatorics.PermutationPattern.MeshPattern.Distribution
 public import Papers.arxiv_2501_00357.Insertion
 import Mathlib.Data.Finset.Max
 
@@ -19,8 +19,8 @@ import Mathlib.Data.Finset.Max
 
 Formalization of the bivariate and univariate three-way partition of `S_n` by whether the
 maximum element `n` sits at slot `0`, slot `n - 1`, or an interior slot `0 < i < n - 1`, together
-with `insertMax` fiber-reduction lemmas used in Shuzhen Lv and Philip B. Zhang (`arXiv:2501.00357`,
-`mesh_pattern_123_321-r2.tex`).
+with `insertMax` fiber-reduction lemmas used in Shuzhen Lv and Philip B. Zhang
+(`arXiv:2501.00357v3`, `mesh_pattern_123_321-v3.tex`).
 
 ## Main declarations
 
@@ -41,9 +41,8 @@ with `insertMax` fiber-reduction lemmas used in Shuzhen Lv and Philip B. Zhang (
 
 ## Source correspondence
 
-Corresponds to `mesh_pattern_123_321-r2.tex` (`arXiv:2501.00357`,
-lines 1335–1344 and 1471–1490): `\label{T_n,k,l}` and the three-class marginal notation in
-`\label{coro-equi}`.
+Corresponds to `mesh_pattern_123_321-v3.tex` (`arXiv:2501.00357v3`, lines 1340–1349 and
+1476–1510): Equation (13) and the three-class marginal notation in Corollary 8.
 
 ## Formalization Notes
 

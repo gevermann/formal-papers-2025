@@ -14,6 +14,7 @@ public import Papers.arxiv_2501_03270.KernelAsymptotics
 public import PaperLib.Probability.MarkovBranching.LimitDistributions
 public import PaperLib.Probability.MarkovBranching.StationaryImmigration
 
+import Papers.arxiv_2501_03270.TauberianHelpers
 import PaperLib.Probability.MarkovBranching.ParameterizedConvolutions
 import PaperLib.Probability.MarkovBranching.TailConvolutions
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -34,7 +35,8 @@ Formalizes Section 5 (Theorems 5.1–5.2, Remark 5.1, and Comments 5.1–5.2) of
 - Remark 5.1 (`remark_5_1_stationary_pgf`): integral ratio formula for the stationary PGF,
 - Comment 5.1: explicit evaluation of $\int_0^s \frac{1 - g(u)}{f(u) - u}\,du$
   when $L \equiv 1/(1+\gamma)$ and $l \equiv 1$ for $\alpha > \gamma$ and at the logarithmic
-  boundary $\alpha = \gamma$,
+  boundary $\alpha = \gamma$, plus Feller Tauberian tail decay of $D(\alpha, \gamma)$ for
+  $\alpha \in (0, 1)$,
 - Theorem 5.2 and Comment 5.2: boundary extensions to
   $\theta = 1$, $R(t) \to \infty$, $\alpha / \gamma > 1$ and $\theta > 1$, $\alpha / \gamma = 1$,
   $Q(t) \to \infty$.
@@ -743,12 +745,12 @@ theorem theorem_5_1_ii {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     field_simp [hpos.ne', hRt.ne', hqt]
   exact h.tendsto_condLaplace_and_cdf_of_I0_isEquivalent hN hθ hR_int h_I0_div
 
-/-- **Theorem 5.1-(iii)** (`\label{thm5.1}`, eqs. `(22)`–`(23)`): When $\theta \ge 1$,
+/-- **Theorem 5.1-(iii)** (Section 5, eqs. `(20)`–`(21)`): When $\theta \ge 1$,
 $\alpha / \gamma \ge 1$, $R < \infty$, $Q < \infty$, and $r(t) / q(t) \to d \in (0, \infty)$,
 letting $w = \frac{d Q}{d Q + R}$:
-- `(22)` the unnormalized conditional PGF and singleton probabilities converge to
+- `(20)` the unnormalized conditional PGF and singleton probabilities converge to
   $w (1 - \Delta(s) / Q)$ and $w \, \pi(\{k\})$;
-- `(23)` the normalized conditional law of $Y(t) / W(\mu t) \mid Y(t) > 0$ converges to the
+- `(21)` the normalized conditional law of $Y(t) / W(\mu t) \mid Y(t) > 0$ converges to the
   zero-inflated mixture $w \delta_0 + (1 - w) D(\alpha, \gamma)$
   (`branchingZeroMixturePowerLimitMeasure w α γ`) in Laplace transform for $\lambda \ge 0$ and in
   CDF at every continuity point $x \ne 0$. -/
@@ -1013,7 +1015,7 @@ private lemma explicit_integrand_eq (h : IsCriticalMBPNPI μ ν η r γ α θ L 
       = (1 + γ) * ((1 - u) ^ α / (1 - u) ^ (γ + 1)) := by field_simp [h1γ.ne']
     _ = (1 + γ) * (1 - u) ^ (α - γ - 1) := by rw [hrpow]
 
-/-- **Comment 5.1** (`\label{com51}`, power-law case $\alpha > \gamma$): When
+/-- **Comment 5.1** (Section 5, power-law case $\alpha > \gamma$): When
 $L(s) \equiv 1 / (1 + \gamma)$ and $l(s) \equiv 1$, for every $s \in [0, 1)$,
 $$\int_0^s \frac{1 - g(u)}{f(u) - u}\,du = \frac{1 + \gamma}{\alpha - \gamma}
   \bigl(1 - (1 - s)^{\alpha - \gamma}\bigr).$$ -/
@@ -1058,7 +1060,7 @@ theorem comment_5_1_explicit_power_law (h : IsCriticalMBPNPI μ ν η r γ α θ
   rw [sub_zero, Real.one_rpow]
   ring
 
-/-- **Comment 5.1** (`\label{com51}`, logarithmic boundary $\alpha = \gamma$): When
+/-- **Comment 5.1** (Section 5, logarithmic boundary $\alpha = \gamma$): When
 $L(s) \equiv 1 / (1 + \gamma)$ and $l(s) \equiv 1$, for every $s \in [0, 1)$,
 $$\int_0^s \frac{1 - g(u)}{f(u) - u}\,du = (1 + \gamma) \log \frac{1}{1 - s}.$$ -/
 theorem comment_5_1_log_boundary (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR)
@@ -1100,6 +1102,35 @@ theorem comment_5_1_log_boundary (h : IsCriticalMBPNPI μ ν η r γ α θ L l L
   dsimp only [F]
   rw [sub_zero, Real.log_one, mul_zero, sub_zero, Real.log_inv]
   ring
+
+/-- **Comment 5.1-(ii)** (Section 5, Feller Tauberian tail decay): When $\alpha \in (0, 1)$,
+the limiting distribution $D(\alpha, \gamma)$ satisfies
+$1 - D(\alpha, \gamma; x) \sim x^{-\alpha} / \Gamma(1 - \alpha)$ as $x \to \infty$
+(Feller, Vol. 2, Ch. XIII, `(5.20)`). -/
+theorem comment_5_1_ii_tail (h : IsCriticalMBPNPI μ ν η r γ α θ L l LR) (hα1 : α < 1) :
+    (fun x : ℝ ↦ 1 - cdf (branchingPowerLimitMeasure α γ) x) ~[atTop]
+      (fun x ↦ x ^ (-α) / Real.Gamma (1 - α)) := by
+  have _ := isProbabilityMeasure_branchingPowerLimitMeasure h.hα h.hγ
+  have h_lim : Tendsto (fun lam : ℝ ↦
+      (1 - ∫ x, Real.exp (-(lam * x)) ∂branchingPowerLimitMeasure α γ) / lam ^ α)
+      (𝓝[>] 0) (𝓝 1) := by
+    have hγ0 : Tendsto (fun lam : ℝ ↦ lam ^ γ) (𝓝[>] 0) (𝓝 0) := by
+      have h0 := ((continuousAt_id (x := (0 : ℝ))).rpow_const (Or.inr h.hγ.1.le)).tendsto
+      rw [id, Real.zero_rpow h.hγ.1.ne'] at h0
+      exact h0.mono_left nhdsWithin_le_nhds
+    have h_base : Tendsto (fun lam : ℝ ↦ 1 + lam ^ γ) (𝓝[>] 0) (𝓝 1) := by
+      simpa using (tendsto_const_nhds (x := (1 : ℝ))).add hγ0
+    have h_den : Tendsto (fun lam : ℝ ↦ (1 + lam ^ γ) ^ (α / γ)) (𝓝[>] 0) (𝓝 1) := by
+      simpa using h_base.rpow_const (Or.inl one_ne_zero)
+    have h_div := (tendsto_const_nhds (x := (1 : ℝ))).div h_den one_ne_zero
+    rw [div_one] at h_div
+    refine h_div.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with lam (hlam : 0 < lam)
+    dsimp only [Pi.div_apply]
+    rw [integral_exp_neg_mul_branchingPowerLimitMeasure h.hα h.hγ hlam.le, sub_sub_cancel,
+      div_div_cancel_left₀ (Real.rpow_pos_of_pos hlam α).ne', one_div]
+  simpa using feller_tauberian_tail_of_div_tendsto
+    (branchingPowerLimitMeasure_Iio_zero α γ) ⟨h.hα.1, hα1⟩ one_pos h_lim
 
 /-! ### 4. Theorem 5.2 and Comment 5.2 -/
 

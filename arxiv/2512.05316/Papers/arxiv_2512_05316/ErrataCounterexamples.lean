@@ -18,8 +18,8 @@ import PaperLib.InformationTheory.Entropy.Shannon
 /-!
 # Counterexamples for Source Statement Divergences
 
-Formal counterexamples on canonical carriers witnessing the three source divergences documented
-in `Papers/arxiv-2512.05316/README.md` (`## Formalization Notes`) for `arXiv:2512.05316v1`:
+Formal counterexamples on canonical carriers witnessing the four source divergences documented
+in `README.md` (`## Formalization Notes`) for `arXiv:2512.05316v1`:
 
 1. **Non-strict antitonicity in the information measure axioms**: the identically zero function
    `H(x) = 0` maps `(0, 1]` into `[0, ∞)`, is continuous and non-increasing on `(0, 1]`, vanishes
@@ -36,24 +36,31 @@ in `Papers/arxiv-2512.05316/README.md` (`## Formalization Notes`) for `arXiv:251
    agrees with minimum Hamming distance decoding across all block lengths and codes if and only if
    `0 < p < 1/2`; explicit counterexamples witness failure for `p = 3/4 > 1/2`, `p = 1/2`, and
    `p = 0`.
+4. **Discrete block-code rate inequality in Shannon's coding theorem**: for any integer `k ≥ 2`
+   (e.g. `R = 1/10 < C(BSC(1/4))`), exact equality `Real.logb 2 M / (n : ℝ) = 1 / k` fails for
+   infinitely many block lengths `n`, showing why `R ≤ Real.logb 2 M / (n : ℝ)` is required.
 
 ## Main declarations
 
-- `Papers.«arxiv-2512.05316».zero_fun_continuous_antitone_not_neg_logb`: counterexample showing
+- `Papers.arxiv_2512_05316.zero_fun_continuous_antitone_not_neg_logb`: counterexample showing
   non-strict antitonicity (`AntitoneOn`) on `(0, 1]` with values in `[0, ∞)` does not force
   `H(x) = -Real.logb r x` with `r > 1`.
-- `Papers.«arxiv-2512.05316».symbolWeightedCondEntropyInGivenOut`,
-  `Papers.«arxiv-2512.05316».symbolWeightedCondEntropyOutGivenIn`,
-  `Papers.«arxiv-2512.05316».symbolWeightedCondEntropy_breaks_symmetry`,
-  `Papers.«arxiv-2512.05316».symbolWeightedCondEntropy_same_labels_nonuniform_breaks_symmetry`:
+- `Papers.arxiv_2512_05316.symbolWeightedCondEntropyInGivenOut`,
+  `Papers.arxiv_2512_05316.symbolWeightedCondEntropyOutGivenIn`,
+  `Papers.arxiv_2512_05316.symbolWeightedCondEntropy_breaks_symmetry`,
+  `Papers.arxiv_2512_05316.symbolWeightedCondEntropy_same_labels_nonuniform_breaks_symmetry`:
   counterexamples showing symbol-weighted conditional entropy sums break
   `H(R) - H(R | S) = H(S) - H(S | R)` for distinct symbol labels and for shared `{0, 1}` labels.
-- `Papers.«arxiv-2512.05316».bsc_three_quarters_ml_not_min_hammingDist`,
-  `Papers.«arxiv-2512.05316».bsc_half_ml_not_min_hammingDist`,
-  `Papers.«arxiv-2512.05316».bsc_zero_ml_not_min_hammingDist`,
-  `Papers.«arxiv-2512.05316».bsc_ml_iff_min_hammingDist_regime`: counterexamples at `p = 3/4`,
+- `Papers.arxiv_2512_05316.bsc_three_quarters_ml_not_min_hammingDist`,
+  `Papers.arxiv_2512_05316.bsc_half_ml_not_min_hammingDist`,
+  `Papers.arxiv_2512_05316.bsc_zero_ml_not_min_hammingDist`,
+  `Papers.arxiv_2512_05316.bsc_ml_iff_min_hammingDist_regime`: counterexamples at `p = 3/4`,
   `p = 1/2`, and `p = 0`, together with the exact regime characterization `0 < p < 1/2` for
   minimum-Hamming-distance equivalence of `InformationTheory.IsMLDecoder` on `BSC(p)`.
+- `Papers.arxiv_2512_05316.exact_rate_inv_nat_not_eventually_realizable`,
+  `Papers.arxiv_2512_05316.exact_rate_tenth_not_eventually_realizable`: counterexamples showing
+  exact discrete rate equality `Real.logb 2 M / (n : ℝ) = 1 / k` (`k ≥ 2`, e.g. `1 / 10`) cannot
+  hold for all sufficiently large block lengths `n`.
 
 ## Source correspondence
 
@@ -66,10 +73,12 @@ In `Lecture_note.tex` (`arXiv:2512.05316v1`):
 - Section 2, Proposition on binary symmetric channel maximum likelihood decoding (lines 143–145):
   `bsc_three_quarters_ml_not_min_hammingDist`, `bsc_half_ml_not_min_hammingDist`,
   `bsc_zero_ml_not_min_hammingDist`, and `bsc_ml_iff_min_hammingDist_regime`.
+- Section 2, Theorem on noisy-channel coding (lines 147–149):
+  `exact_rate_inv_nat_not_eventually_realizable`, `exact_rate_tenth_not_eventually_realizable`.
 
 ## Formalization notes
 
-See `Papers/arxiv-2512.05316/README.md` (`## Formalization Notes`).
+See `README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -370,6 +379,57 @@ theorem bsc_ml_iff_min_hammingDist_regime {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤
         exact absurd hmin (not_le_of_gt hlt)
   · rintro ⟨hp_pos, hp_lt⟩ n M enc dec
     exact isMLDecoder_bsc_iff_min_hammingDist hp_pos hp_lt enc dec
+
+/-! ### Counterexample 4: Discrete Block-Code Exact Rate vs Rate Inequality -/
+
+/-- For any integer `k ≥ 2`, there do **not** exist positive-message block codes of exact rate
+`Real.logb 2 M / (n : ℝ) = 1 / (k : ℝ)` for all sufficiently large block lengths `n`: whenever
+`n = k * N₀ + 1`, `M ^ k = 2 ^ n` has no solution `M : ℕ`, since `k ∣ (M ^ k).factorization 2`
+while `(2 ^ n).factorization 2 = n ≡ 1 [MOD k]`. -/
+theorem exact_rate_inv_nat_not_eventually_realizable {k : ℕ} (hk : 2 ≤ k) :
+    ¬ ∀ᶠ n : ℕ in Filter.atTop,
+      ∃ M : ℕ, 0 < M ∧ Real.logb 2 M / (n : ℝ) = (1 / (k : ℝ)) := by
+  intro h
+  rw [Filter.eventually_atTop] at h
+  obtain ⟨N₀, hN₀⟩ := h
+  let n : ℕ := k * N₀ + 1
+  have hn_ge : N₀ ≤ n := by
+    have h1 : 1 * N₀ ≤ k * N₀ := Nat.mul_le_mul_right N₀ (by omega)
+    omega
+  obtain ⟨M, hM, hrate⟩ := hN₀ n hn_ge
+  have hk_pos : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega)
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.succ_pos _)
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog_eq : Real.log ((M : ℝ) ^ k) = Real.log ((2 : ℝ) ^ n) := by
+    rw [Real.logb, div_div, div_eq_div_iff (mul_ne_zero hlog2_pos.ne' hn_pos.ne') hk_pos.ne',
+      one_mul, mul_comm (Real.log 2) (n : ℝ)] at hrate
+    rw [Real.log_pow, Real.log_pow]
+    linarith
+  have hpow_real : (M : ℝ) ^ k = (2 : ℝ) ^ n :=
+    Real.log_injOn_pos (pow_pos (Nat.cast_pos.mpr hM) k) (pow_pos (by norm_num) n) hlog_eq
+  have hpow : M ^ k = 2 ^ n := by exact_mod_cast hpow_real
+  have hfac := congrArg (fun x : ℕ ↦ x.factorization 2) hpow
+  simp only [Nat.factorization_pow, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+    Nat.Prime.factorization_self Nat.prime_two, mul_one] at hfac
+  have hmod := congrArg (· % k) hfac
+  have h1 : (k * M.factorization 2) % k = 0 := Nat.mul_mod_right k _
+  have h2 : (k * N₀ + 1) % k = 1 := by
+    rw [Nat.add_mod, Nat.mul_mod_right, zero_add, Nat.mod_mod, Nat.mod_eq_of_lt (by omega)]
+  dsimp [n] at hmod
+  omega
+
+/-- Concrete witness for Theorem 2.4 (`Lecture_note.tex:147-149`): the rate `R = 1 / 10`
+satisfies `0 < R < infoCapacity (binarySymmetricChannel (1 / 4) ...)` (by
+`bsc_quarter_coding_hypotheses_nonvacuous`), yet exact equality `Real.logb 2 M / (n : ℝ) = 1 / 10`
+fails for infinitely many block lengths `n`. Thus `R ≤ Real.logb 2 M / (n : ℝ)` in
+`shannon_noisyChannel_coding_ml` and `shannon_noisyChannel_coding_bsc_ml` is necessary. -/
+theorem exact_rate_tenth_not_eventually_realizable :
+    (0 : ℝ) < 1 / 10 ∧
+      (1 / 10 : ℝ) < infoCapacity (binarySymmetricChannel (1 / 4) (by norm_num) (by norm_num)) ∧
+      ¬ ∀ᶠ n : ℕ in Filter.atTop,
+        ∃ M : ℕ, 0 < M ∧ Real.logb 2 M / (n : ℝ) = (1 / 10 : ℝ) := by
+  refine ⟨by norm_num, bsc_quarter_coding_hypotheses_nonvacuous.2.2.2.1, ?_⟩
+  simpa using exact_rate_inv_nat_not_eventually_realizable (k := 10) (by norm_num)
 
 end Papers.arxiv_2512_05316
 

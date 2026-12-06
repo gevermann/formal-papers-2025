@@ -27,41 +27,41 @@ capacity) of El Mahdi Mouloua and Essaid Mohamed,
 
 ## Main declarations
 
-- `Papers.«arxiv-2512.05316».IsInformationMeasure`,
-  `Papers.«arxiv-2512.05316».exists_logb_eq_of_isInformationMeasure`,
-  `Papers.«arxiv-2512.05316».existsUnique_logb_eq_of_isInformationMeasure`,
-  `Papers.«arxiv-2512.05316».neg_logb_isInformationMeasure`,
-  `Papers.«arxiv-2512.05316».antitone_information_measure_dichotomy`,
-  `Papers.«arxiv-2512.05316».isInformationMeasure_of_antitone_ne_zero`: axiomatic characterization
+- `Papers.arxiv_2512_05316.IsInformationMeasure`,
+  `Papers.arxiv_2512_05316.exists_logb_eq_of_isInformationMeasure`,
+  `Papers.arxiv_2512_05316.existsUnique_logb_eq_of_isInformationMeasure`,
+  `Papers.arxiv_2512_05316.neg_logb_isInformationMeasure`,
+  `Papers.arxiv_2512_05316.antitone_information_measure_dichotomy`,
+  `Papers.arxiv_2512_05316.isInformationMeasure_of_antitone_ne_zero`: axiomatic characterization
   of continuous, strictly decreasing, multiplicative-to-additive information functions on `(0, 1]`
   as $H(x) = -\log_r(x)$ for a unique base $r > 1$, together with the weak-antitonicity dichotomy.
-- `Papers.«arxiv-2512.05316».shannonEntropyBase`,
-  `Papers.«arxiv-2512.05316».shannonEntropyBase_eq_sum_neg_mul_logb`,
-  `Papers.«arxiv-2512.05316».shannonEntropyBase_eq_sum_ite_mul_info`,
-  `Papers.«arxiv-2512.05316».shannonEntropyBase_eq_sum_mul_info`,
-  `Papers.«arxiv-2512.05316».bernoulliPMF`,
-  `Papers.«arxiv-2512.05316».toMeasure_bernoulliPMF`,
-  `Papers.«arxiv-2512.05316».shannonEntropyBase_two_bernoulliPMF`,
-  `Papers.«arxiv-2512.05316».shannonEntropyReal_bernoulliMeasure_div_log_two`: base-$r$ discrete
+- `Papers.arxiv_2512_05316.shannonEntropyBase`,
+  `Papers.arxiv_2512_05316.shannonEntropyBase_eq_sum_neg_mul_logb`,
+  `Papers.arxiv_2512_05316.shannonEntropyBase_eq_sum_ite_mul_info`,
+  `Papers.arxiv_2512_05316.shannonEntropyBase_eq_sum_mul_info`,
+  `Papers.arxiv_2512_05316.bernoulliPMF`,
+  `Papers.arxiv_2512_05316.toMeasure_bernoulliPMF`,
+  `Papers.arxiv_2512_05316.shannonEntropyBase_two_bernoulliPMF`,
+  `Papers.arxiv_2512_05316.shannonEntropyReal_bernoulliMeasure_div_log_two`: base-$r$ discrete
   Shannon entropy $H_r(X) = \sum_i p_i H(p_i) = -\sum_i p_i \log_r(p_i)$ and binary entropy $H_2(X)$
   bridged to `ProbabilityTheory.bernoulliMeasure`.
-- `Papers.«arxiv-2512.05316».backwardChannel`,
-  `Papers.«arxiv-2512.05316».sum_channelJointPMF_snd`,
-  `Papers.«arxiv-2512.05316».sum_channelJointPMF_fst`,
-  `Papers.«arxiv-2512.05316».inputEntropy`, `Papers.«arxiv-2512.05316».outputEntropy`,
-  `Papers.«arxiv-2512.05316».condEntropyGivenOutput`,
-  `Papers.«arxiv-2512.05316».condEntropyInGivenOut`,
-  `Papers.«arxiv-2512.05316».condEntropyOutGivenIn`,
-  `Papers.«arxiv-2512.05316».condEntropyInGivenOut_eq_double_sum`,
-  `Papers.«arxiv-2512.05316».condEntropyOutGivenIn_eq_double_sum`,
-  `Papers.«arxiv-2512.05316».condEntropyInGivenOut_two_eq_pmfCondEntropy`,
-  `Papers.«arxiv-2512.05316».mutualInfoOutGivenIn`,
-  `Papers.«arxiv-2512.05316».mutualInfoInGivenOut`,
-  `Papers.«arxiv-2512.05316».mutualInfo_symmetry`,
-  `Papers.«arxiv-2512.05316».mutualInfoOutGivenIn_eq_channelMutualInfo_mul`,
-  `Papers.«arxiv-2512.05316».channelCapacityBase`,
-  `Papers.«arxiv-2512.05316».isGreatest_range_mutualInfoInGivenOut`,
-  `Papers.«arxiv-2512.05316».exists_max_mutualInfoInGivenOut`: Bayes backward channel, channel
+- `Papers.arxiv_2512_05316.backwardChannel`,
+  `Papers.arxiv_2512_05316.sum_channelJointPMF_snd`,
+  `Papers.arxiv_2512_05316.sum_channelJointPMF_fst`,
+  `Papers.arxiv_2512_05316.inputEntropy`, `Papers.arxiv_2512_05316.outputEntropy`,
+  `Papers.arxiv_2512_05316.condEntropyGivenOutput`,
+  `Papers.arxiv_2512_05316.condEntropyInGivenOut`,
+  `Papers.arxiv_2512_05316.condEntropyOutGivenIn`,
+  `Papers.arxiv_2512_05316.condEntropyInGivenOut_eq_double_sum`,
+  `Papers.arxiv_2512_05316.condEntropyOutGivenIn_eq_double_sum`,
+  `Papers.arxiv_2512_05316.condEntropyInGivenOut_two_eq_pmfCondEntropy`,
+  `Papers.arxiv_2512_05316.mutualInfoOutGivenIn`,
+  `Papers.arxiv_2512_05316.mutualInfoInGivenOut`,
+  `Papers.arxiv_2512_05316.mutualInfo_symmetry`,
+  `Papers.arxiv_2512_05316.mutualInfoOutGivenIn_eq_channelMutualInfo_mul`,
+  `Papers.arxiv_2512_05316.channelCapacityBase`,
+  `Papers.arxiv_2512_05316.isGreatest_range_mutualInfoInGivenOut`,
+  `Papers.arxiv_2512_05316.exists_max_mutualInfoInGivenOut`: Bayes backward channel, channel
   marginals, double-sum conditional entropies, `pmfCondEntropy` bridge, mutual information symmetry
   $I(R, S) = H(R) - H(R \mid S) = H(S) - H(S \mid R)$, and capacity attainment $C = \max I(S, R)$.
 
@@ -72,7 +72,7 @@ In `Lecture_note.tex` (`arXiv:2512.05316v1`):
   `IsInformationMeasure`, `exists_logb_eq_of_isInformationMeasure`,
   `existsUnique_logb_eq_of_isInformationMeasure`, `neg_logb_isInformationMeasure`,
   `antitone_information_measure_dichotomy`, `isInformationMeasure_of_antitone_ne_zero`.
-- Section 1, Definition `\label{def1}` (lines 77–82) & binary entropy (lines 84–90):
+- Section 1, Definition 1.2 (lines 77–82) & binary entropy (lines 84–90):
   `shannonEntropyBase`, `shannonEntropyBase_eq_sum_neg_mul_logb`,
   `shannonEntropyBase_eq_sum_ite_mul_info`, `shannonEntropyBase_eq_sum_mul_info`,
   `bernoulliPMF`, `toMeasure_bernoulliPMF`, `shannonEntropyBase_two_bernoulliPMF`,
@@ -132,7 +132,7 @@ lemma isInformationMeasure_def (H : ℝ → ℝ) :
         ∀ u ∈ Set.Ioc 0 1, ∀ v ∈ Set.Ioc 0 1, H (u * v) = H u + H v) := rfl
 
 /-- Equivalence characterization of `IsInformationMeasure`. -/
-@[simp, grind =]
+@[grind =]
 theorem isInformationMeasure_iff {H : ℝ → ℝ} :
     IsInformationMeasure H ↔
       ContinuousOn H (Set.Ioc 0 1) ∧
@@ -362,7 +362,7 @@ theorem shannonEntropyBase_eq_sum_neg_mul_logb [Fintype X] (r : ℝ) (p : PMF X)
   rw [Real.negMulLog_def, Real.logb]
   ring
 
-/-- Definition 1.2 (`\label{def1}`) in terms of an information measure `H` satisfying
+/-- Definition 1.2 in terms of an information measure `H` satisfying
 `H x = -Real.logb r x` on `(0, 1]`, guarding zero-probability outcomes:
 $H_r(p) = \sum_{x \in X} \mathbf{1}_{p(x) > 0}\, p(x) H(p(x))$. -/
 theorem shannonEntropyBase_eq_sum_ite_mul_info [Fintype X] (r : ℝ) (H : ℝ → ℝ)
@@ -380,7 +380,7 @@ theorem shannonEntropyBase_eq_sum_ite_mul_info [Fintype X] (r : ℝ) (H : ℝ �
     rw [ite_eq_right_iff.mpr fun h ↦ absurd h hx0, hH _ hx_mem]
     ring
 
-/-- Definition 1.2 (`\label{def1}`) on a strictly positive probability mass function
+/-- Definition 1.2 on a strictly positive probability mass function
 (`∀ x, p x ≠ 0`): $H_r(p) = \sum_{x \in X} p(x) H(p(x))$. -/
 theorem shannonEntropyBase_eq_sum_mul_info [Fintype X] (r : ℝ) (H : ℝ → ℝ)
     (hH : ∀ x ∈ Set.Ioc 0 1, H x = -Real.logb r x) (p : PMF X) (hp : ∀ x : X, p x ≠ 0) :

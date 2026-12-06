@@ -20,9 +20,8 @@ The formalization builds directly on canonical shared mathematical carriers from
 
 | Module | Contents |
 |:--- |:--- |
-| [Papers/arxiv-2504.06475.lean](Papers/arxiv_2504_06475/) | Umbrella re-export module for all nine submodules below |
 | [Defs.lean](Papers/arxiv_2504_06475/Defs.lean) | Randomized QB (`randomizedQB`), `MPS` (`TensorTrain.TTDecomposition`) & `MPO` (`TensorTrain.TTOperator`), `mpoApplyMPS`, `IsRightCanonical`, `AdmitsMPSWithBondDim`, `suffixPrefixUnfolding`, Gaussian/Khatri–Rao laws, `IsIsotropicColLaw`, `looErrorEstSq`, `normEstSq` |
-| [GaussianQB.lean](Papers/arxiv_2504_06475/GaussianQB.lean) | Theorem 1 (`thm:gaussian`): real (`α = 1`) & complex (`α = 0`) Gaussian QB exact recovery and expected squared Frobenius error bounds + `Fin 3 × Fin 4` witness |
+| [GaussianQB.lean](Papers/arxiv_2504_06475/GaussianQB.lean) | Theorem 1 (`thm:gaussian`): real (`α = 1`, for real `A`) & complex (`α = 0`, for complex `A`) Gaussian QB expected squared Frobenius error bounds, plus exact recovery over both `ℝ` and `ℂ` (`gaussianQB_exact_complex_of_realGaussian`) and `Fin 3 × Fin 4` witness |
 | [KhatriRaoQB.lean](Papers/arxiv_2504_06475/KhatriRaoQB.lean) | Theorem 2 (`thm:khatri-rao`, Appendix A): Khatri–Rao exact recovery a.s. (real & complex), full-column-rank a.s., isotropy & fourth-moment `MemLp` bounds + `n = 2` witness |
 | [ErrorEstimation.lean](Papers/arxiv_2504_06475/ErrorEstimation.lean) | Appendix C (`sec:approx`): deterministic LOO identity, Theorem 4 (`thm:loo`), Proposition 5 (norm estimation unbiasedness & `O(1/p)` variance decay), Section C.3 (`app:qr-updating`) block QR & `G'` update + `Fin 2 × Fin 2` witnesses |
 | [SRC.lean](Papers/arxiv_2504_06475/SRC.lean) | Section 3 & Algorithm 1 (`alg:rand-MPO--MPS`): thin QR (`thinQ`, `thinR`), `srcCompress`, unconditional right-canonical form (`isRightCanonical_srcCompress`), and MPO prefix/suffix coordinate invariance (`mpoPrefixMat_eq_of_eq_lt`, `mpoSuffixMat_eq_of_eq_ge`) |
@@ -46,10 +45,21 @@ The formalization builds directly on canonical shared mathematical carriers from
 | Norm estimation (`eq:norm_est`, Proposition Norm estimation, lines 1243–1264) | `normEstSq`, `normEst`, `normEst_eq_of_qr`, `normEstSq_eq_of_qr`, `normEstSq_unbiased`, `variance_normEstSq_eq_div`, `exists_isotropic_rademacher_normEst_witness` |
 | Block QR & `G'` updating (`app:qr-updating`, lines 1288–1329) | `block_qr_update_orthonormal_and_eq`, `isUpperTriangular_reindex_fromBlocks`, `block_upper_inv_conjTranspose`, `looErrorEstSq_block_upper_eq`, `exists_fin_two_loo_and_qr_update_witness` |
 
+## Formalization Notes
+
+- **Theorem 1 real-Gaussian (`α = 1`) expected error specialization (`GaussianQB.lean`, `report.tex:232, 253-269`)**: Section 2.1 sets ambient `A ∈ ℂ^{M × N}` and Theorem 1 (`thm:gaussian`, citing Halko–Martinsson–Tropp Theorem 10.5 and Tropp–Yurtsever–Udell–Cevher Fact A.2) states the `α = 0` (complex normal) and `α = 1` (real normal) expected Frobenius error bounds for `A`. Both cited references establish the sharp `α = 1` bound `(1 + r / (p - r - 1)) ‖A - A_r‖_F²` for real matrices `A ∈ ℝ^{M × N}` with real standard normal `Ω`, and the `α = 0` bound `(1 + r / (p - r)) ‖A - A_r‖_F²` for complex matrices `A ∈ ℂ^{M × N}` with complex standard normal `Ω`. In `GaussianQB.lean`:
+  - Exact recovery when `A.rank ≤ p` is formalized over both `ℝ` and `ℂ` for real and complex Gaussian `Ω` (`gaussianQB_exact_real`, `gaussianQB_exact_complex`, and `gaussianQB_exact_complex_of_realGaussian`).
+  - The sharp expected squared Frobenius error bounds are formalized for complex `A` with complex Gaussian `Ω` (`gaussianQB_expected_error_complex`, `r + 1 ≤ p`, `α = 0`) and for real `A` with real Gaussian `Ω` (`gaussianQB_expected_error_real`, `r + 2 ≤ p`, `α = 1`, matching `[HMT11, Thm 10.5]` and `[TYUC17a, Fact A.2]`).
+  - The cited proof of `[HMT11, Thm 10.5]` does not directly carry over to mixed complex `A ∈ ℂ^{M × N}` with real Gaussian `Ω` (`realGaussianComplexMatrix N p`), because `V₁ᴴ Ω` and `V₂ᴴ Ω` are correlated and the intermediate HMT Theorem 9.1 bound `‖A - A_r‖_F² + ‖A V₂ Ω₂ Ω₁†‖_F²` can exceed `(1 + r / (p - r - 1)) ‖A - A_r‖_F²` in expectation (e.g., for `V₁ = [I_r; i I_r]/√2` and `V₂` containing `conj(V₁)` when `r = 1, p ≥ 6`), while realification `A ↦ [Re A; Im A] ∈ ℝ^{2M × N}` doubles the rank parameter `r` to `2r`.
+- **Parameter & totalization guards**:
+  - Section 3.6 (`SRCLinearCombo.lean`, `report.tex:706-718`): `srcLinearCombo_exact_real` and `srcLinearCombo_exact_complex` require `hn : 0 < n` (at `n = 0` an empty MPS evaluates to `1`, whereas `mpoMpsLinearCombo α H ψ` evaluates to `∑ i, α i`).
+  - Theorem 4 (`ErrorEstimation.lean`, `thm:loo`, `report.tex:1209-1219`): `loo_error_est_unbiased_and_ge` and `loo_error_est_unbiased_and_ge_of_rank_eq` index the sketch column count as `p + 1` so the `p - 1` comparison rank is `p ≥ 0` without natural-number subtraction truncation.
+  - Proposition 5 (`ErrorEstimation.lean`, `report.tex:1255-1264`): `normEstSq_unbiased` and `variance_normEstSq_eq_div` assume `hp : 1 ≤ p` to guard division by `p`.
+
 ## Non-Theorem Prose & Typographical Notes
 
 - Sections `sec:previouswork` (lines 728–871), `sec:comp` (lines 872–979), `sec:time-evolution` (lines 980–1092), `sec:adaptivity` (lines 1265–1287), and the asymptotic operation-count tables (`eq:runtimes`, `tab:Complete_operation_counts`) describe literature background, empirical synthetic/TDVP spin-chain benchmarks, an adaptive stopping-loop heuristic around the formalized Theorem 4 and Proposition 5 estimators, and informal cost counts; they carry no formal theorem claims beyond the mathematical results listed above.
-- Minor typographical slips noted in `report.tex` (with no impact on the mathematical results; `## Formalization Notes` is `None.`):
+- Minor typographical slips noted in `report.tex` (with no impact on the mathematical results):
   - `report.tex:532` refers to "left canonical form" where right canonical form is meant (cf. `report.tex:355,617`).
   - `report.tex:658` (`alg:rand-MPO--MPS` line 8) prints `\psi^{(n)}(c,e)` where the left MPS bond index is `a` (as on line 15, `report.tex:665`), and `report.tex:669` repeats the dummy summation index `d`.
   - `report.tex:711` prints `\alpha` without subscript `i` (cf. `report.tex:714,716`).

@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Zygmund $N$-Function and Weak-`L¹` Sequential Compactness
 
 This module formalizes the real Zygmund $N$-function `zygmundNPhi` (`t ↦ |t| * log (1 + |t|)`) and
-Appendix A's weak-`L¹` sequential compactness proposition (`\label{weak star convergence}`),
+Appendix A's weak-`L¹` sequential compactness proposition (Proposition 4),
 proved under standard Lean axioms via `MeasureTheory.OrliczSpace.exists_subseq_weakStar_tendsto`
 and convex subgradient lower semicontinuity of `u ↦ |u| + entropyF |u|`.
 
@@ -33,17 +33,17 @@ and convex subgradient lower semicontinuity of `u ↦ |u| + entropyF |u|`.
   $N$-function (`MeasureTheory.IsNFunction`) and pointwise domination by `|y| + entropyF |y|`.
 * `exists_subseq_weak_l1_compactness`: weak-`L¹` sequential compactness on `I × (0, T)` preserving
   the slicewise `L¹ + entropyF` bound with optimal constant `C_T = A_T`
-  (`\label{weak star convergence}`).
+  (Proposition 4).
 
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* `\label{weak star convergence}`: `zygmundNPhi`, `isNFunction_zygmundNPhi`,
+* Proposition 4: `zygmundNPhi`, `isNFunction_zygmundNPhi`,
   `zygmundNPhi_le_abs_add_entropyF`, `exists_subseq_weak_l1_compactness`.
 
 ## Formalization notes
 
-* In `\label{weak star convergence}`, the integrand `f(θ^η(x, t))` is applied to potentially
+* In Proposition 4, the integrand `f(θ^η(x, t))` is applied to potentially
   signed functions (such as `∂_x u` or `∂_t u`), and extraction passes to a subsequence
   `η_k → 0`; `exists_subseq_weak_l1_compactness` states `entropyF |θ n (x, t)|` and extracts a
   strictly increasing subsequence `φ : ℕ → ℕ` achieving the optimal limit constant `C_T = A_T`.

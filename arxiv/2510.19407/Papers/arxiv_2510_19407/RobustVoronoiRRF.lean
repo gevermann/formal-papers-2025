@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "A Radius of
-   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407,
-   https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2026 the author(s), licensed
+   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407 (v1),
+   https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Convex.Extreme
 
 This module formalizes Section 3 (Radius of Robust Feasibility for Directional Sensor Networks) of
 Vanshika Datta and C. Nahak, *A Radius of Robust Feasibility Approach to Directional Sensors in
-Uncertain Terrain* (`arXiv:2510.19407`), under standard Lean axioms:
+Uncertain Terrain* (`arXiv:2510.19407v1`), under standard Lean axioms:
 
 1. **Voronoi half-space coefficients and exact ball uncertainty**: `voronoiCoeffA`, `voronoiCoeffB`,
    `dist_sq_le_dist_sq_iff_voronoiCoeff`, `exactRobustVoronoiCell`, `nonlinearCoeffUncertainty`,
@@ -75,40 +75,41 @@ Uncertain Terrain* (`arXiv:2510.19407`), under standard Lean axioms:
 
 `main.tex` (Section 3, Radius of Robust Feasibility for Directional
 Sensor Networks):
-- `\label{a_and_b}`, `\label{nonlinear}`: `voronoiCoeffA`,
+- Eq. (3.1) (`main.tex:279`) and Eq. (3.3) (`main.tex:288`): `voronoiCoeffA`,
   `voronoiCoeffB`, `dist_sq_le_dist_sq_iff_voronoiCoeff`, `exactRobustVoronoiCell`,
   `nonlinearCoeffUncertainty`, `mem_exactRobustVoronoiCell_iff_nonlinearCoeff`,
   `mem_exactRobustVoronoiCell_iff_metric`, `exactRobustVoronoiCell_eq_empty_of_dist_div_two_lt`.
-- `\label{linear}` and surrounding first-order Taylor expansion: `linVoronoiB`,
+- Eq. (3.4) (`main.tex:306`) and surrounding first-order Taylor expansion: `linVoronoiB`,
   `voronoiCoeffB_add_eq_linVoronoiB_add`, `norm_voronoiCoeffA_sub_le`, `abs_linVoronoiB_sub_le`,
   `voronoiCoeffB_add_eq_linVoronoiB_of_norm_eq`, `abs_voronoiCoeffB_sub_le`,
   `dsnUncertaintyUnit`, `convex_dsnUncertaintyUnit`, `isCompact_dsnUncertaintyUnit`,
   `zero_mem_interior_dsnUncertaintyUnit`, `dsnSupportFun`, `dsnSupportFun_pos`,
   `sSup_inner_sub_dsnUncertaintyUnit_eq`.
-- Definition 3.1 (`RRF for DSN`) and `\label{theorem_main}`: `linearRobustVoronoiCell`,
+- Definition 3.1 (`RRF for DSN`) and Theorem 3.1 (`main.tex:315-328`): `linearRobustVoronoiCell`,
   `mem_linearRobustVoronoiCell_iff_support`, `dsnRRF`, `dsnMinMargin`,
   `dsnMinMargin_le_half_dist`, `dsnRRF_eq_sSup_dsnMinMargin`,
   `theorem_main_literal_inf_counterexample`.
-- `\label{t4}`: `isMaxOn_dist_mem_extremePoints`, `exists_extremePoint_isMaxOn_dist`,
-  `voronoi_polytope_farthest_point_is_vertex`, `theorem_t4_area_counterexample`.
+- Theorem 3.2 (`main.tex:331-342`): `isMaxOn_dist_mem_extremePoints`,
+  `exists_extremePoint_isMaxOn_dist`, `voronoi_polytope_farthest_point_is_vertex`,
+  `theorem_t4_area_counterexample`.
 
 ## Formalization Notes
 
-- **`\label{theorem_main}` (inf-vs-sup and unbound `\alpha`)**: The compiled statement in
-  `main.tex` writes `\inf_{x \in \mathcal{F}^\alpha}` with `\alpha` left unbound on the right-hand
-  side instead of maximizing the point-wise margin over `x \in VC(s_i)`. On the two-sensor
+- **Theorem 3.1 (`main.tex:315-328`, inf-vs-sup and unbound `α`)**: The compiled statement in
+  `main.tex` writes `\inf_{x \in \mathcal{F}^\alpha}` with `α` left unbound on the right-hand
+  side instead of maximizing the point-wise margin over `x ∈ VC(s_i)`. On the two-sensor
   configuration `s = ![(0, 0), (2, 0)]`, the true RRF is `dsnRRF s 0 = 1`, whereas for every
   `α ∈ [0, 1)`, taking the infimum over `linearRobustVoronoiCell s 0 α` yields `α < 1`
   (`theorem_main_literal_inf_counterexample`). The repaired statement `dsnRRF_eq_sSup_dsnMinMargin`
   takes the supremum over `voronoiCellOf s i` for `1 < m` and `Function.Injective s`.
-- **`\label{t4}` (farthest vertex vs. sector area maximization)**: The proof of `\label{t4}`
-  establishes that the farthest point from `s_i` in a bounded convex polygonal Voronoi cell is a
-  vertex (`voronoi_polytope_farthest_point_is_vertex`), whereas orienting a finite-range directional
-  sector toward a Voronoi vertex need not maximize covered Voronoi area
+- **Theorem 3.2 (`main.tex:331-342`, farthest vertex vs. sector area maximization)**: The proof of
+  Theorem 3.2 establishes that the farthest point from `s_i` in a bounded convex polygonal Voronoi
+  cell is a vertex (`voronoi_polytope_farthest_point_is_vertex`), whereas orienting a finite-range
+  directional sector toward a Voronoi vertex need not maximize covered Voronoi area
   (`theorem_t4_area_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Metric Set
 open scoped EuclideanGeometry InnerProductSpace Real
@@ -130,7 +131,7 @@ section ExactBallUncertainty
 
 /-- Normal vector `2 • (sⱼ - sᵢ)` of the Voronoi perpendicular-bisector half-space between
 sensor positions `sᵢ` and `sⱼ`. -/
-def voronoiCoeffA (sᵢ sⱼ : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def voronoiCoeffA (sᵢ sⱼ : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   (2 : ℝ) • (sⱼ - sᵢ)
 
 /-- Definitional unfolding of `voronoiCoeffA`. -/
@@ -140,7 +141,7 @@ theorem voronoiCoeffA_def (sᵢ sⱼ : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Right-hand threshold `‖sⱼ‖ ^ 2 - ‖sᵢ‖ ^ 2` of the Voronoi perpendicular-bisector half-space
 between sensor positions `sᵢ` and `sⱼ`. -/
-noncomputable def voronoiCoeffB (sᵢ sⱼ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def voronoiCoeffB (sᵢ sⱼ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ‖sⱼ‖ ^ 2 - ‖sᵢ‖ ^ 2
 
 /-- Definitional unfolding of `voronoiCoeffB`. -/
@@ -160,8 +161,8 @@ theorem dist_sq_le_dist_sq_iff_voronoiCoeff (x sᵢ sⱼ : EuclideanSpace ℝ (F
 
 /-- Exact nonlinear robust Voronoi cell of sensor `i` under independent closed Euclidean ball
 perturbations `Metric.closedBall (s k) α` of radius `α`. -/
-def exactRobustVoronoiCell {m : ℕ} (s : Fin m → EuclideanSpace ℝ (Fin 2)) (i : Fin m) (α : ℝ) :
-    Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def exactRobustVoronoiCell {m : ℕ} (s : Fin m → EuclideanSpace ℝ (Fin 2)) (i : Fin m)
+    (α : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | ∀ j : Fin m, j ≠ i → ∀ sᵢ ∈ Metric.closedBall (s i) α,
     ∀ sⱼ ∈ Metric.closedBall (s j) α, ⟪voronoiCoeffA sᵢ sⱼ, x⟫_ℝ ≤ voronoiCoeffB sᵢ sⱼ}
 
@@ -184,8 +185,8 @@ theorem mem_exactRobustVoronoiCell_iff {m : ℕ} {s : Fin m → EuclideanSpace �
 
 /-- Exact nonlinear coefficient uncertainty set induced by closed-ball perturbations of radius
 `α` around `sᵢ` and `sⱼ`. -/
-noncomputable def nonlinearCoeffUncertainty (sᵢ sⱼ : EuclideanSpace ℝ (Fin 2)) (α : ℝ) :
-    Set (EuclideanSpace ℝ (Fin 2) × ℝ) :=
+@[expose] noncomputable def nonlinearCoeffUncertainty (sᵢ sⱼ : EuclideanSpace ℝ (Fin 2))
+    (α : ℝ) : Set (EuclideanSpace ℝ (Fin 2) × ℝ) :=
   {p | ∃ u ∈ Metric.closedBall sᵢ α, ∃ v ∈ Metric.closedBall sⱼ α,
     p = (voronoiCoeffA u v, voronoiCoeffB u v)}
 
@@ -316,7 +317,7 @@ section LinearizationAndSupport
 
 /-- First-order Taylor linearization of `voronoiCoeffB (sᵢ + Δsᵢ) (sⱼ + Δsⱼ)` around `(sᵢ, sⱼ)`.
 -/
-noncomputable def linVoronoiB (sᵢ sⱼ Δsᵢ Δsⱼ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def linVoronoiB (sᵢ sⱼ Δsᵢ Δsⱼ : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   voronoiCoeffB sᵢ sⱼ + 2 * (⟪sⱼ, Δsⱼ⟫_ℝ - ⟪sᵢ, Δsᵢ⟫_ℝ)
 
 /-- Definitional unfolding of `linVoronoiB`. -/
@@ -393,7 +394,7 @@ theorem abs_voronoiCoeffB_sub_le {sᵢ sⱼ Δsᵢ Δsⱼ : EuclideanSpace ℝ (
 /-- Unit box-ball perturbation body
 `closedBall 0 4 ×ˢ Icc (-(2 * (‖sⱼ‖ + ‖sᵢ‖))) (2 * (‖sⱼ‖ + ‖sᵢ‖))` for the linearized Voronoi
 constraint between `sᵢ` and `sⱼ`. -/
-noncomputable def dsnUncertaintyUnit (sᵢ sⱼ : EuclideanSpace ℝ (Fin 2)) :
+@[expose] noncomputable def dsnUncertaintyUnit (sᵢ sⱼ : EuclideanSpace ℝ (Fin 2)) :
     Set (EuclideanSpace ℝ (Fin 2) × ℝ) :=
   Metric.closedBall (0 : EuclideanSpace ℝ (Fin 2)) 4 ×ˢ
     Set.Icc (-(2 * (‖sⱼ‖ + ‖sᵢ‖))) (2 * (‖sⱼ‖ + ‖sᵢ‖))
@@ -441,7 +442,7 @@ theorem zero_mem_interior_dsnUncertaintyUnit {sᵢ sⱼ : EuclideanSpace ℝ (Fi
 
 /-- Support function `4 * ‖x‖ + 2 * (‖sⱼ‖ + ‖sᵢ‖)` of `dsnUncertaintyUnit sᵢ sⱼ` evaluated in the
 direction `(x, -1)`. -/
-noncomputable def dsnSupportFun (sᵢ sⱼ x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def dsnSupportFun (sᵢ sⱼ x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   4 * ‖x‖ + 2 * (‖sⱼ‖ + ‖sᵢ‖)
 
 /-- Definitional unfolding of `dsnSupportFun`. -/
@@ -511,7 +512,7 @@ section LinearizedDSNFormula
 
 /-- Linearized robust Voronoi cell `linearRobustVoronoiCell s i α` of sensor `i` at perturbation
 radius `α`. -/
-def linearRobustVoronoiCell {m : ℕ} (s : Fin m → EuclideanSpace ℝ (Fin 2)) (i : Fin m)
+@[expose] def linearRobustVoronoiCell {m : ℕ} (s : Fin m → EuclideanSpace ℝ (Fin 2)) (i : Fin m)
     (α : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | ∀ j : Fin m, j ≠ i → ∀ z ∈ dsnUncertaintyUnit (s i) (s j),
     ⟪voronoiCoeffA (s i) (s j) + α • z.1, x⟫_ℝ ≤ voronoiCoeffB (s i) (s j) + α * z.2}
@@ -560,7 +561,8 @@ theorem mem_linearRobustVoronoiCell_iff_support {m : ℕ}
 
 /-- Radius of robust feasibility `dsnRRF s i` of directional sensor `i` under the linearized
 uncertainty model. -/
-noncomputable def dsnRRF {m : ℕ} (s : Fin m → EuclideanSpace ℝ (Fin 2)) (i : Fin m) : ℝ :=
+@[expose] noncomputable def dsnRRF {m : ℕ} (s : Fin m → EuclideanSpace ℝ (Fin 2)) (i : Fin m) :
+    ℝ :=
   sSup {α : ℝ | 0 ≤ α ∧ (linearRobustVoronoiCell s i α).Nonempty}
 
 /-- Definitional unfolding of `dsnRRF`. -/
@@ -585,8 +587,8 @@ theorem filter_ne_nonempty {m : ℕ} (hm : 1 < m) (i : Fin m) :
 
 /-- Point-wise minimum linearized robustness margin at `x` for sensor `i` across all other
 sensors `j ≠ i` (`1 < m`). -/
-noncomputable def dsnMinMargin {m : ℕ} (hm : 1 < m) (s : Fin m → EuclideanSpace ℝ (Fin 2))
-    (i : Fin m) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def dsnMinMargin {m : ℕ} (hm : 1 < m)
+    (s : Fin m → EuclideanSpace ℝ (Fin 2)) (i : Fin m) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (Finset.univ.filter (· ≠ i)).inf' (filter_ne_nonempty hm i) fun j ↦
     (voronoiCoeffB (s i) (s j) - ⟪voronoiCoeffA (s i) (s j), x⟫_ℝ) /
       dsnSupportFun (s i) (s j) x

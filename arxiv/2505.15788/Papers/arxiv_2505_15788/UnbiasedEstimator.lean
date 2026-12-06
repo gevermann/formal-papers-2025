@@ -22,16 +22,18 @@ import Mathlib.MeasureTheory.Integral.Pi
 /-!
 # Probabilistic Fairness Criteria and Unbiased Stratified Surrogate Estimators
 
-This module formalizes the population probabilistic fairness criteria (demographic parity and
-disparate impact) and the unbiasedness of stratified fixed-count mini-batch surrogate estimators
-and their gradients from Sections 2.2, 3.2, and Appendix B of Khatti, Robinson, and Curtis
-(`arXiv:2505.15788v3`).
+This module formalizes the population probabilistic fairness criteria (demographic parity, disparate
+impact, and equal impact) and the unbiasedness of stratified fixed-count mini-batch surrogate
+estimators and their gradients from Sections 2.2, 3.2, and Appendix B of Khatti, Robinson, and
+Curtis (`arXiv:2505.15788v3`).
 
 ## Main declarations
 * `Papers.arxiv_2505_15788.SatisfiesProbDemographicParity`: equality of positive-prediction
   conditional probabilities across sensitive groups.
 * `Papers.arxiv_2505_15788.SatisfiesProbDisparateImpact`: two-sided threshold ratio inequalities
   for positive-prediction conditional probabilities.
+* `Papers.arxiv_2505_15788.SatisfiesProbEqualImpact`: two-sided threshold ratio inequalities
+  conditioned on `Y = true` across sensitive groups.
 * `Papers.arxiv_2505_15788.satisfiesProbDisparateImpact_one_iff`: equivalence between disparate
   impact at threshold `1` and demographic parity.
 * `Papers.arxiv_2505_15788.iidMeasure`: `N`-fold i.i.d. product measure on `Fin N → Ω`.
@@ -48,9 +50,9 @@ and their gradients from Sections 2.2, 3.2, and Appendix B of Khatti, Robinson, 
   mini-batch surrogate gradients.
 
 ## Source correspondence
-* `main.tex` Section 2.2 (Demographic Parity and Disparate Impact):
+* `main.tex` Section 2.2 (Demographic Parity, Disparate Impact, and Equal Impact):
   `SatisfiesProbDemographicParity`, `SatisfiesProbDisparateImpact`,
-  `satisfiesProbDisparateImpact_one_iff`.
+  `satisfiesProbDisparateImpact_one_iff`, `SatisfiesProbEqualImpact`.
 * `supplementary.tex` Appendix B (Formal Theorem 3):
   `iidMeasure`, `fixedCountEvent`, `popSurrogateDP`, `sampleSurrogateDP`,
   `integral_cond_sampleSurrogateDP`.
@@ -119,6 +121,40 @@ theorem SatisfiesProbDisparateImpact.mono {Ω : Type*} [MeasurableSpace Ω]
     {ℙ : MeasureTheory.Measure Ω} {S YHat : Ω → Bool} {δ₁ δ₂ : ℝ≥0∞}
     (hle : δ₁ ≤ δ₂) (h : SatisfiesProbDisparateImpact ℙ S YHat δ₂) :
     SatisfiesProbDisparateImpact ℙ S YHat δ₁ :=
+  ⟨(mul_le_mul_of_nonneg_right hle zero_le).trans h.1,
+    (mul_le_mul_of_nonneg_right hle zero_le).trans h.2⟩
+
+/-- Population equal impact criterion with threshold `δ` (`main.tex` §2.2): conditioned on the
+positive true label `Y = true`, each sensitive group's positive-prediction conditional probability
+is at least `δ` times the other group's. -/
+@[expose] def SatisfiesProbEqualImpact {Ω : Type*} [MeasurableSpace Ω]
+    (ℙ : MeasureTheory.Measure Ω) (S Y YHat : Ω → Bool) (δ : ℝ≥0∞) : Prop :=
+  δ * ℙ[{ω | YHat ω = true} | {ω | Y ω = true ∧ S ω = true}] ≤
+      ℙ[{ω | YHat ω = true} | {ω | Y ω = true ∧ S ω = false}] ∧
+    δ * ℙ[{ω | YHat ω = true} | {ω | Y ω = true ∧ S ω = false}] ≤
+      ℙ[{ω | YHat ω = true} | {ω | Y ω = true ∧ S ω = true}]
+
+/-- Unfolding characterization of `SatisfiesProbEqualImpact`. -/
+theorem satisfiesProbEqualImpact_iff {Ω : Type*} [MeasurableSpace Ω]
+    (ℙ : MeasureTheory.Measure Ω) (S Y YHat : Ω → Bool) (δ : ℝ≥0∞) :
+    SatisfiesProbEqualImpact ℙ S Y YHat δ ↔
+      δ * ℙ[{ω | YHat ω = true} | {ω | Y ω = true ∧ S ω = true}] ≤
+          ℙ[{ω | YHat ω = true} | {ω | Y ω = true ∧ S ω = false}] ∧
+        δ * ℙ[{ω | YHat ω = true} | {ω | Y ω = true ∧ S ω = false}] ≤
+          ℙ[{ω | YHat ω = true} | {ω | Y ω = true ∧ S ω = true}] :=
+  Iff.rfl
+
+/-- Equal impact is trivially satisfied at threshold `0`. -/
+theorem satisfiesProbEqualImpact_zero {Ω : Type*} [MeasurableSpace Ω]
+    (ℙ : MeasureTheory.Measure Ω) (S Y YHat : Ω → Bool) :
+    SatisfiesProbEqualImpact ℙ S Y YHat 0 := by
+  simp [SatisfiesProbEqualImpact]
+
+/-- Tighter equal impact thresholds imply looser ones. -/
+theorem SatisfiesProbEqualImpact.mono {Ω : Type*} [MeasurableSpace Ω]
+    {ℙ : MeasureTheory.Measure Ω} {S Y YHat : Ω → Bool} {δ₁ δ₂ : ℝ≥0∞}
+    (hle : δ₁ ≤ δ₂) (h : SatisfiesProbEqualImpact ℙ S Y YHat δ₂) :
+    SatisfiesProbEqualImpact ℙ S Y YHat δ₁ :=
   ⟨(mul_le_mul_of_nonneg_right hle zero_le).trans h.1,
     (mul_le_mul_of_nonneg_right hle zero_le).trans h.2⟩
 
@@ -291,10 +327,33 @@ private lemma iidMeasure_fixedCountEvent_pos {Ω : Type*} [MeasurableSpace Ω]
     (ENNReal.mul_pos (ENNReal.pow_pos hp0 _).ne' (ENNReal.pow_pos hp1 _).ne').ne'
   exact Nat.cast_ne_zero.mpr (Nat.choose_pos hN1.le).ne'
 
+private lemma integrable_restrict_of_cond {Ω F : Type*} [MeasurableSpace Ω]
+    [NormedAddCommGroup F]
+    (ℙ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ℙ]
+    {A : Set Ω} (hA : 0 < ℙ A) {g : Ω → F}
+    (hg : MeasureTheory.Integrable g ℙ[|A]) :
+    MeasureTheory.Integrable g (ℙ.restrict A) := by
+  have heq : ℙ A • ℙ[|A] = ℙ.restrict A := by
+    rw [ProbabilityTheory.cond, smul_smul,
+      ENNReal.mul_inv_cancel hA.ne' (MeasureTheory.measure_ne_top ℙ A), one_smul]
+  rw [← heq]
+  exact hg.smul_measure (MeasureTheory.measure_ne_top ℙ A)
+
+private lemma sliceSet_pos {Ω : Type*} [MeasurableSpace Ω]
+    (ℙ : MeasureTheory.Measure Ω) {S : Ω → Bool}
+    (hp0 : 0 < ℙ {ω | S ω = false}) (hp1 : 0 < ℙ {ω | S ω = true})
+    {N : ℕ} (I : Finset (Fin N)) (j : Fin N) :
+    0 < ℙ (sliceSet S I j) := by
+  dsimp [sliceSet]
+  split_ifs
+  · exact hp0
+  · exact hp1
+
 private lemma setIntegral_sliceEvent_eval {Ω : Type*} [MeasurableSpace Ω]
     (ℙ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ℙ]
     {S : Ω → Bool} (hp0 : 0 < ℙ {ω | S ω = false}) (hp1 : 0 < ℙ {ω | S ω = true})
-    {N : ℕ} (I : Finset (Fin N)) (j : Fin N) {g : Ω → ℝ} (hg : MeasureTheory.Integrable g ℙ) :
+    {N : ℕ} (I : Finset (Fin N)) (j : Fin N) {g : Ω → ℝ}
+    (hg : MeasureTheory.Integrable g ℙ[|sliceSet S I j]) :
     ∫ ω in sliceEvent S I, g (ω j) ∂(iidMeasure ℙ N) =
       (iidMeasure ℙ N (sliceEvent S I)).toReal * ∫ ω, g ω ∂ℙ[|sliceSet S I j] := by
   let ν : Fin N → MeasureTheory.Measure Ω := fun i => ℙ.restrict (sliceSet S I i)
@@ -303,10 +362,13 @@ private lemma setIntegral_sliceEvent_eval {Ω : Type*} [MeasurableSpace Ω]
   have hmap : (MeasureTheory.Measure.pi ν).map (Function.eval j) =
       (∏ i ∈ Finset.univ.erase j, ν i Set.univ) • ν j := by
     simpa using MeasureTheory.Measure.pi_map_eval ν j
+  have hpj_pos : 0 < ℙ (sliceSet S I j) := sliceSet_pos ℙ hp0 hp1 I j
+  have hg_rest : MeasureTheory.Integrable g (ν j) :=
+    integrable_restrict_of_cond ℙ hpj_pos hg
   have hint_eval :
       MeasureTheory.Integrable g ((MeasureTheory.Measure.pi ν).map (Function.eval j)) := by
     rw [hmap]
-    refine hg.restrict.smul_measure (ENNReal.prod_ne_top fun i _ => ?_)
+    refine hg_rest.smul_measure (ENNReal.prod_ne_top fun i _ => ?_)
     exact MeasureTheory.measure_ne_top (ν i) _
   have h1 : ∫ ω in sliceEvent S I, g (ω j) ∂(iidMeasure ℙ N) =
       (∏ i ∈ Finset.univ.erase j, ℙ (sliceSet S I i)).toReal *
@@ -321,28 +383,25 @@ private lemma setIntegral_sliceEvent_eval {Ω : Type*} [MeasurableSpace Ω]
       (ℙ (sliceSet S I j))⁻¹.toReal * ∫ x, g x ∂ℙ.restrict (sliceSet S I j) := by
     rw [ProbabilityTheory.cond, MeasureTheory.integral_smul_measure]
     rfl
-  have hpj_ne_zero : ℙ (sliceSet S I j) ≠ 0 := by
-    dsimp [sliceSet]
-    split_ifs
-    · exact hp0.ne'
-    · exact hp1.ne'
   have hpj_ne_top : ℙ (sliceSet S I j) ≠ ∞ := MeasureTheory.measure_ne_top ℙ _
   have hprod : (∏ i ∈ Finset.univ.erase j, ℙ (sliceSet S I i)) =
       iidMeasure ℙ N (sliceEvent S I) * (ℙ (sliceSet S I j))⁻¹ := by
     rw [iidMeasure_def, sliceEvent, MeasureTheory.Measure.pi_pi,
       ← Finset.prod_erase_mul _ _ (Finset.mem_univ j), mul_assoc,
-      ENNReal.mul_inv_cancel hpj_ne_zero hpj_ne_top, mul_one]
+      ENNReal.mul_inv_cancel hpj_pos.ne' hpj_ne_top, mul_one]
   rw [h1, h2, hprod, ENNReal.toReal_mul, mul_assoc]
 
 private lemma integrableOn_sliceEvent_eval {Ω : Type*} [MeasurableSpace Ω]
     (ℙ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ℙ]
-    {S : Ω → Bool} {N : ℕ} (I : Finset (Fin N)) (j : Fin N)
-    {g : Ω → ℝ} (hg : MeasureTheory.Integrable g ℙ) :
+    {S : Ω → Bool} (hp0 : 0 < ℙ {ω | S ω = false}) (hp1 : 0 < ℙ {ω | S ω = true})
+    {N : ℕ} (I : Finset (Fin N)) (j : Fin N)
+    {g : Ω → ℝ} (hg : MeasureTheory.Integrable g ℙ[|sliceSet S I j]) :
     MeasureTheory.IntegrableOn (fun ω : Fin N → Ω => g (ω j)) (sliceEvent S I)
       (iidMeasure ℙ N) := by
   rw [MeasureTheory.IntegrableOn, iidMeasure_def, sliceEvent,
     MeasureTheory.Measure.restrict_pi_pi]
-  exact MeasureTheory.integrable_comp_eval hg.restrict
+  exact MeasureTheory.integrable_comp_eval
+    (integrable_restrict_of_cond ℙ (sliceSet_pos ℙ hp0 hp1 I j) hg)
 
 private lemma setIntegral_sliceEvent_sampleSurrogateDP {Ω α W : Type*} [MeasurableSpace Ω]
     (ℙ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ℙ]
@@ -351,8 +410,8 @@ private lemma setIntegral_sliceEvent_sampleSurrogateDP {Ω α W : Type*} [Measur
     (ϕ : ℝ → ℝ) (t : α → Bool → W → ℝ) (w : W)
     {N N₀ : ℕ} (hN0 : 1 ≤ N₀) (hN1 : N₀ < N)
     {I : Finset (Fin N)} (hI : I.card = N₀)
-    (hint0 : MeasureTheory.Integrable (fun ω => ϕ (t (X ω) false w)) ℙ)
-    (hint1 : MeasureTheory.Integrable (fun ω => ϕ (t (X ω) true w)) ℙ) :
+    (hint0 : MeasureTheory.Integrable (fun ω => ϕ (t (X ω) false w)) ℙ[|{ω | S ω = false}])
+    (hint1 : MeasureTheory.Integrable (fun ω => ϕ (t (X ω) true w)) ℙ[|{ω | S ω = true}]) :
     ∫ ω in sliceEvent S I, sampleSurrogateDP X S ϕ t N N₀ (N - N₀) w ω ∂(iidMeasure ℙ N) =
       (iidMeasure ℙ N (sliceEvent S I)).toReal * popSurrogateDP ℙ X S ϕ t w := by
   let g₀ : Ω → ℝ := fun ω => ϕ (t (X ω) false w)
@@ -364,30 +423,41 @@ private lemma setIntegral_sliceEvent_sampleSurrogateDP {Ω α W : Type*} [Measur
     intro ω hω
     simp only [sampleSurrogateDP_def, filter_false_eq_of_mem_sliceEvent hω,
       filter_true_eq_of_mem_sliceEvent hω, g₀, g₁]
+  have hint_j0 : ∀ j ∈ I,
+      MeasureTheory.IntegrableOn (fun ω : Fin N → Ω => g₀ (ω j)) (sliceEvent S I)
+        (iidMeasure ℙ N) := by
+    intro j hj
+    refine integrableOn_sliceEvent_eval ℙ hp0 hp1 I j ?_
+    simpa [sliceSet, hj] using hint0
+  have hint_j1 : ∀ j ∈ Finset.univ \ I,
+      MeasureTheory.IntegrableOn (fun ω : Fin N → Ω => g₁ (ω j)) (sliceEvent S I)
+        (iidMeasure ℙ N) := by
+    intro j hj
+    have hnj : j ∉ I := (Finset.mem_sdiff.mp hj).2
+    refine integrableOn_sliceEvent_eval ℙ hp0 hp1 I j ?_
+    simpa [sliceSet, hnj] using hint1
   have hint_sum0 : MeasureTheory.IntegrableOn
       (fun ω : Fin N → Ω => (∑ j ∈ I, g₀ (ω j)) / (N₀ : ℝ)) (sliceEvent S I) (iidMeasure ℙ N) :=
-    (MeasureTheory.integrable_finsetSum I fun j _ =>
-      integrableOn_sliceEvent_eval ℙ I j hint0).div_const _
+    (MeasureTheory.integrable_finsetSum I hint_j0).div_const _
   have hint_sum1 : MeasureTheory.IntegrableOn
       (fun ω : Fin N → Ω => (∑ j ∈ Finset.univ \ I, g₁ (ω j)) / ((N - N₀ : ℕ) : ℝ))
       (sliceEvent S I) (iidMeasure ℙ N) :=
-    (MeasureTheory.integrable_finsetSum (Finset.univ \ I) fun j _ =>
-      integrableOn_sliceEvent_eval ℙ I j hint1).div_const _
+    (MeasureTheory.integrable_finsetSum (Finset.univ \ I) hint_j1).div_const _
   rw [MeasureTheory.setIntegral_congr_fun (measurableSet_sliceEvent hS I) heq,
     MeasureTheory.integral_sub hint_sum0 hint_sum1,
     MeasureTheory.integral_div, MeasureTheory.integral_div,
-    MeasureTheory.integral_finsetSum I (fun j _ => integrableOn_sliceEvent_eval ℙ I j hint0),
-    MeasureTheory.integral_finsetSum (Finset.univ \ I)
-      (fun j _ => integrableOn_sliceEvent_eval ℙ I j hint1)]
+    MeasureTheory.integral_finsetSum I hint_j0,
+    MeasureTheory.integral_finsetSum (Finset.univ \ I) hint_j1]
   have hsum0 : ∑ j ∈ I, ∫ ω in sliceEvent S I, g₀ (ω j) ∂(iidMeasure ℙ N) =
       (N₀ : ℝ) * ((iidMeasure ℙ N (sliceEvent S I)).toReal *
         ∫ ω, g₀ ω ∂ℙ[|{ω | S ω = false}]) := by
     have hterm : ∀ j ∈ I, ∫ ω in sliceEvent S I, g₀ (ω j) ∂(iidMeasure ℙ N) =
         (iidMeasure ℙ N (sliceEvent S I)).toReal * ∫ ω, g₀ ω ∂ℙ[|{ω | S ω = false}] := by
       intro j hj
-      rw [setIntegral_sliceEvent_eval ℙ hp0 hp1 I j hint0]
+      have hg₀_j : MeasureTheory.Integrable g₀ ℙ[|sliceSet S I j] := by
+        simpa [sliceSet, hj] using hint0
+      rw [setIntegral_sliceEvent_eval ℙ hp0 hp1 I j hg₀_j]
       simp only [sliceSet, hj, ↓reduceIte]
-      rfl
     rw [Finset.sum_congr rfl hterm, Finset.sum_const, hI, nsmul_eq_mul]
   have hsum1 : ∑ j ∈ Finset.univ \ I, ∫ ω in sliceEvent S I, g₁ (ω j) ∂(iidMeasure ℙ N) =
       ((N - N₀ : ℕ) : ℝ) * ((iidMeasure ℙ N (sliceEvent S I)).toReal *
@@ -396,9 +466,10 @@ private lemma setIntegral_sliceEvent_sampleSurrogateDP {Ω α W : Type*} [Measur
         (iidMeasure ℙ N (sliceEvent S I)).toReal * ∫ ω, g₁ ω ∂ℙ[|{ω | S ω = true}] := by
       intro j hj
       have hnj : j ∉ I := (Finset.mem_sdiff.mp hj).2
-      rw [setIntegral_sliceEvent_eval ℙ hp0 hp1 I j hint1]
+      have hg₁_j : MeasureTheory.Integrable g₁ ℙ[|sliceSet S I j] := by
+        simpa [sliceSet, hnj] using hint1
+      rw [setIntegral_sliceEvent_eval ℙ hp0 hp1 I j hg₁_j]
       simp only [sliceSet, hnj, ↓reduceIte]
-      rfl
     have hcard : (Finset.univ \ I).card = N - N₀ := by
       rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin, hI]
     rw [Finset.sum_congr rfl hterm, Finset.sum_const, hcard, nsmul_eq_mul]
@@ -415,8 +486,8 @@ theorem integral_cond_sampleSurrogateDP {Ω α W : Type*} [MeasurableSpace Ω]
     (hp0 : 0 < ℙ {ω | S ω = false}) (hp1 : 0 < ℙ {ω | S ω = true})
     (ϕ : ℝ → ℝ) (t : α → Bool → W → ℝ) (w : W)
     {N N₀ : ℕ} (hN0 : 1 ≤ N₀) (hN1 : N₀ < N)
-    (hint0 : MeasureTheory.Integrable (fun ω => ϕ (t (X ω) false w)) ℙ)
-    (hint1 : MeasureTheory.Integrable (fun ω => ϕ (t (X ω) true w)) ℙ) :
+    (hint0 : MeasureTheory.Integrable (fun ω => ϕ (t (X ω) false w)) ℙ[|{ω | S ω = false}])
+    (hint1 : MeasureTheory.Integrable (fun ω => ϕ (t (X ω) true w)) ℙ[|{ω | S ω = true}]) :
     ∫ ω, sampleSurrogateDP X S ϕ t N N₀ (N - N₀) w ω
         ∂(iidMeasure ℙ N)[|fixedCountEvent S N N₀] =
       popSurrogateDP ℙ X S ϕ t w := by
@@ -434,10 +505,13 @@ theorem integral_cond_sampleSurrogateDP {Ω α W : Type*} [MeasurableSpace Ω]
         filter_true_eq_of_mem_sliceEvent hω, g₀, g₁]
     refine MeasureTheory.IntegrableOn.congr_fun ?_ heq (measurableSet_sliceEvent hS I)
     refine MeasureTheory.Integrable.sub ?_ ?_
-    · exact (MeasureTheory.integrable_finsetSum I fun j _ =>
-        integrableOn_sliceEvent_eval ℙ I j hint0).div_const _
-    · exact (MeasureTheory.integrable_finsetSum (Finset.univ \ I) fun j _ =>
-        integrableOn_sliceEvent_eval ℙ I j hint1).div_const _
+    · refine (MeasureTheory.integrable_finsetSum I fun j hj => ?_).div_const _
+      refine integrableOn_sliceEvent_eval ℙ hp0 hp1 I j ?_
+      simpa [sliceSet, hj] using hint0
+    · refine (MeasureTheory.integrable_finsetSum (Finset.univ \ I) fun j hj => ?_).div_const _
+      have hnj : j ∉ I := (Finset.mem_sdiff.mp hj).2
+      refine integrableOn_sliceEvent_eval ℙ hp0 hp1 I j ?_
+      simpa [sliceSet, hnj] using hint1
   have hset : ∫ ω in fixedCountEvent S N N₀,
       sampleSurrogateDP X S ϕ t N N₀ (N - N₀) w ω ∂(iidMeasure ℙ N) =
       (iidMeasure ℙ N (fixedCountEvent S N N₀)).toReal * popSurrogateDP ℙ X S ϕ t w := by
@@ -469,36 +543,24 @@ theorem integral_cond_sampleSurrogateDP {Ω α W : Type*} [MeasurableSpace Ω]
 private lemma hasFDerivAt_group_cond_integral {Ω α E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     (ℙ : MeasureTheory.Measure Ω) (X : Ω → α) (S : Ω → Bool) (b : Bool)
-    (hp : 0 < ℙ {ω | S ω = b})
     (ϕ : ℝ → ℝ) (t : α → Bool → E → ℝ) (g' : Ω → Bool → E → E →L[ℝ] ℝ)
     {s : Set E} {w₀ : E} (hs : s ∈ nhds w₀)
-    (hint : ∀ w ∈ s, MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) ℙ)
-    (hg'_meas : MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) ℙ)
+    (hint : ∀ w ∈ s, MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) ℙ[|{ω | S ω = b}])
+    (hg'_meas : MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) ℙ[|{ω | S ω = b}])
     {B : Ω → ℝ}
-    (h_bound : ∀ᵐ ω ∂ℙ, ∀ w ∈ s, ‖g' ω b w‖ ≤ B ω)
-    (hB : MeasureTheory.Integrable B ℙ)
-    (h_diff : ∀ᵐ ω ∂ℙ, ∀ w ∈ s, HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w) :
+    (h_bound : ∀ᵐ ω ∂ℙ[|{ω | S ω = b}], ∀ w ∈ s, ‖g' ω b w‖ ≤ B ω)
+    (hB : MeasureTheory.Integrable B ℙ[|{ω | S ω = b}])
+    (h_diff : ∀ᵐ ω ∂ℙ[|{ω | S ω = b}], ∀ w ∈ s,
+      HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w) :
     HasFDerivAt (fun w => ∫ ω, ϕ (t (X ω) b w) ∂ℙ[|{ω | S ω = b}])
       (∫ ω, g' ω b w₀ ∂ℙ[|{ω | S ω = b}]) w₀ := by
-  let μb : MeasureTheory.Measure Ω := ℙ[|{ω | S ω = b}]
-  have hinv_ne_top : (ℙ {ω | S ω = b})⁻¹ ≠ ∞ := ENNReal.inv_ne_top.mpr hp.ne'
-  have hint_cond : ∀ w ∈ s, MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) μb := by
-    intro w hw
-    exact (hint w hw).restrict.smul_measure hinv_ne_top
   have hF_meas : ∀ᶠ w in nhds w₀,
-      MeasureTheory.AEStronglyMeasurable (fun ω => ϕ (t (X ω) b w)) μb :=
-    Filter.eventually_of_mem hs fun w hw => (hint_cond w hw).aestronglyMeasurable
-  have hF_int : MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w₀)) μb :=
-    hint_cond w₀ (mem_of_mem_nhds hs)
-  have hF'_meas : MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) μb :=
-    hg'_meas.mono_ac ProbabilityTheory.cond_absolutelyContinuous
-  have h_bound' : ∀ᵐ ω ∂μb, ∀ w ∈ s, ‖g' ω b w‖ ≤ B ω :=
-    ProbabilityTheory.cond_absolutelyContinuous.ae_le h_bound
-  have hB' : MeasureTheory.Integrable B μb := hB.restrict.smul_measure hinv_ne_top
-  have h_diff' : ∀ᵐ ω ∂μb, ∀ w ∈ s, HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w :=
-    ProbabilityTheory.cond_absolutelyContinuous.ae_le h_diff
-  exact hasFDerivAt_integral_of_dominated_of_fderiv_le hs hF_meas hF_int hF'_meas
-    h_bound' hB' h_diff'
+      MeasureTheory.AEStronglyMeasurable (fun ω => ϕ (t (X ω) b w)) ℙ[|{ω | S ω = b}] :=
+    Filter.eventually_of_mem hs fun w hw => (hint w hw).aestronglyMeasurable
+  have hF_int : MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w₀)) ℙ[|{ω | S ω = b}] :=
+    hint w₀ (mem_of_mem_nhds hs)
+  exact hasFDerivAt_integral_of_dominated_of_fderiv_le hs hF_meas hF_int hg'_meas
+    h_bound hB h_diff
 
 /-- Differentiation under the conditional expectation sign for `popSurrogateDP`: under dominated
 differentiability on a neighborhood of `w₀`, the Fréchet derivative of `popSurrogateDP` equals
@@ -506,22 +568,24 @@ the difference of the group-conditional expectations of the sample Fréchet deri
 theorem hasFDerivAt_popSurrogateDP {Ω α E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     (ℙ : MeasureTheory.Measure Ω) (X : Ω → α) (S : Ω → Bool)
-    (hp0 : 0 < ℙ {ω | S ω = false}) (hp1 : 0 < ℙ {ω | S ω = true})
     (ϕ : ℝ → ℝ) (t : α → Bool → E → ℝ) (g' : Ω → Bool → E → E →L[ℝ] ℝ)
     {s : Set E} {w₀ : E} (hs : s ∈ nhds w₀)
-    (hint : ∀ w ∈ s, ∀ b : Bool, MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) ℙ)
-    (hg'_meas : ∀ b : Bool, MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) ℙ)
-    {B : Ω → ℝ}
-    (h_bound : ∀ b : Bool, ∀ᵐ ω ∂ℙ, ∀ w ∈ s, ‖g' ω b w‖ ≤ B ω)
-    (hB : MeasureTheory.Integrable B ℙ)
-    (h_diff : ∀ b : Bool, ∀ᵐ ω ∂ℙ, ∀ w ∈ s, HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w) :
+    (hint : ∀ b : Bool, ∀ w ∈ s,
+      MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) ℙ[|{ω | S ω = b}])
+    (hg'_meas : ∀ b : Bool,
+      MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) ℙ[|{ω | S ω = b}])
+    {B : Bool → Ω → ℝ}
+    (h_bound : ∀ b : Bool, ∀ᵐ ω ∂ℙ[|{ω | S ω = b}], ∀ w ∈ s, ‖g' ω b w‖ ≤ B b ω)
+    (hB : ∀ b : Bool, MeasureTheory.Integrable (B b) ℙ[|{ω | S ω = b}])
+    (h_diff : ∀ b : Bool, ∀ᵐ ω ∂ℙ[|{ω | S ω = b}], ∀ w ∈ s,
+      HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w) :
     HasFDerivAt (popSurrogateDP ℙ X S ϕ t)
       ((∫ ω, g' ω false w₀ ∂ℙ[|{ω | S ω = false}]) -
         (∫ ω, g' ω true w₀ ∂ℙ[|{ω | S ω = true}])) w₀ :=
-  (hasFDerivAt_group_cond_integral ℙ X S false hp0 ϕ t g' hs (fun w hw => hint w hw false)
-    (hg'_meas false) (h_bound false) hB (h_diff false)).sub
-    (hasFDerivAt_group_cond_integral ℙ X S true hp1 ϕ t g' hs (fun w hw => hint w hw true)
-      (hg'_meas true) (h_bound true) hB (h_diff true))
+  (hasFDerivAt_group_cond_integral ℙ X S false ϕ t g' hs (hint false)
+    (hg'_meas false) (h_bound false) (hB false) (h_diff false)).sub
+    (hasFDerivAt_group_cond_integral ℙ X S true ϕ t g' hs (hint true)
+      (hg'_meas true) (h_bound true) (hB true) (h_diff true))
 
 /-- Under dominated differentiability on a neighborhood of `w₀`, the stratified mini-batch
 surrogate expectation has the same Fréchet derivative at `w₀` as the population surrogate. -/
@@ -533,21 +597,24 @@ theorem hasFDerivAt_integral_cond_sampleSurrogateDP {Ω α E : Type*} [Measurabl
     (ϕ : ℝ → ℝ) (t : α → Bool → E → ℝ) (g' : Ω → Bool → E → E →L[ℝ] ℝ)
     {N N₀ : ℕ} (hN0 : 1 ≤ N₀) (hN1 : N₀ < N)
     {s : Set E} {w₀ : E} (hs : s ∈ nhds w₀)
-    (hint : ∀ w ∈ s, ∀ b : Bool, MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) ℙ)
-    (hg'_meas : ∀ b : Bool, MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) ℙ)
-    {B : Ω → ℝ}
-    (h_bound : ∀ b : Bool, ∀ᵐ ω ∂ℙ, ∀ w ∈ s, ‖g' ω b w‖ ≤ B ω)
-    (hB : MeasureTheory.Integrable B ℙ)
-    (h_diff : ∀ b : Bool, ∀ᵐ ω ∂ℙ, ∀ w ∈ s, HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w) :
+    (hint : ∀ b : Bool, ∀ w ∈ s,
+      MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) ℙ[|{ω | S ω = b}])
+    (hg'_meas : ∀ b : Bool,
+      MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) ℙ[|{ω | S ω = b}])
+    {B : Bool → Ω → ℝ}
+    (h_bound : ∀ b : Bool, ∀ᵐ ω ∂ℙ[|{ω | S ω = b}], ∀ w ∈ s, ‖g' ω b w‖ ≤ B b ω)
+    (hB : ∀ b : Bool, MeasureTheory.Integrable (B b) ℙ[|{ω | S ω = b}])
+    (h_diff : ∀ b : Bool, ∀ᵐ ω ∂ℙ[|{ω | S ω = b}], ∀ w ∈ s,
+      HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w) :
     HasFDerivAt
       (fun w => ∫ ω, sampleSurrogateDP X S ϕ t N N₀ (N - N₀) w ω
         ∂(iidMeasure ℙ N)[|fixedCountEvent S N N₀])
       (fderiv ℝ (popSurrogateDP ℙ X S ϕ t) w₀) w₀ := by
-  have hpop := hasFDerivAt_popSurrogateDP ℙ X S hp0 hp1 ϕ t g' hs hint hg'_meas h_bound hB h_diff
+  have hpop := hasFDerivAt_popSurrogateDP ℙ X S ϕ t g' hs hint hg'_meas h_bound hB h_diff
   rw [hpop.fderiv]
   refine hpop.congr_of_eventuallyEq (Filter.eventually_of_mem hs fun w hw => ?_)
   exact integral_cond_sampleSurrogateDP ℙ X hS hp0 hp1 ϕ t w hN0 hN1
-    (hint w hw false) (hint w hw true)
+    (hint false w hw) (hint true w hw)
 
 /-- Unbiasedness of the Fréchet derivative of the stratified sample surrogate estimator: the
 derivative of the stratified mini-batch expectation equals the population surrogate derivative. -/
@@ -559,12 +626,15 @@ theorem fderiv_integral_cond_sampleSurrogateDP {Ω α E : Type*} [MeasurableSpac
     (ϕ : ℝ → ℝ) (t : α → Bool → E → ℝ) (g' : Ω → Bool → E → E →L[ℝ] ℝ)
     {N N₀ : ℕ} (hN0 : 1 ≤ N₀) (hN1 : N₀ < N)
     {s : Set E} {w₀ : E} (hs : s ∈ nhds w₀)
-    (hint : ∀ w ∈ s, ∀ b : Bool, MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) ℙ)
-    (hg'_meas : ∀ b : Bool, MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) ℙ)
-    {B : Ω → ℝ}
-    (h_bound : ∀ b : Bool, ∀ᵐ ω ∂ℙ, ∀ w ∈ s, ‖g' ω b w‖ ≤ B ω)
-    (hB : MeasureTheory.Integrable B ℙ)
-    (h_diff : ∀ b : Bool, ∀ᵐ ω ∂ℙ, ∀ w ∈ s, HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w) :
+    (hint : ∀ b : Bool, ∀ w ∈ s,
+      MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) ℙ[|{ω | S ω = b}])
+    (hg'_meas : ∀ b : Bool,
+      MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) ℙ[|{ω | S ω = b}])
+    {B : Bool → Ω → ℝ}
+    (h_bound : ∀ b : Bool, ∀ᵐ ω ∂ℙ[|{ω | S ω = b}], ∀ w ∈ s, ‖g' ω b w‖ ≤ B b ω)
+    (hB : ∀ b : Bool, MeasureTheory.Integrable (B b) ℙ[|{ω | S ω = b}])
+    (h_diff : ∀ b : Bool, ∀ᵐ ω ∂ℙ[|{ω | S ω = b}], ∀ w ∈ s,
+      HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w) :
     fderiv ℝ
       (fun w => ∫ ω, sampleSurrogateDP X S ϕ t N N₀ (N - N₀) w ω
         ∂(iidMeasure ℙ N)[|fixedCountEvent S N N₀]) w₀ =
@@ -594,7 +664,8 @@ private lemma setIntegral_sliceEvent_eval_vec {Ω F : Type*} [MeasurableSpace Ω
     [NormedAddCommGroup F] [NormedSpace ℝ F]
     (ℙ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ℙ]
     {S : Ω → Bool} (hp0 : 0 < ℙ {ω | S ω = false}) (hp1 : 0 < ℙ {ω | S ω = true})
-    {N : ℕ} (I : Finset (Fin N)) (j : Fin N) {g : Ω → F} (hg : MeasureTheory.Integrable g ℙ) :
+    {N : ℕ} (I : Finset (Fin N)) (j : Fin N) {g : Ω → F}
+    (hg : MeasureTheory.Integrable g ℙ[|sliceSet S I j]) :
     ∫ ω in sliceEvent S I, g (ω j) ∂(iidMeasure ℙ N) =
       (iidMeasure ℙ N (sliceEvent S I)).toReal • ∫ ω, g ω ∂ℙ[|sliceSet S I j] := by
   let ν : Fin N → MeasureTheory.Measure Ω := fun i => ℙ.restrict (sliceSet S I i)
@@ -603,10 +674,13 @@ private lemma setIntegral_sliceEvent_eval_vec {Ω F : Type*} [MeasurableSpace Ω
   have hmap : (MeasureTheory.Measure.pi ν).map (Function.eval j) =
       (∏ i ∈ Finset.univ.erase j, ν i Set.univ) • ν j := by
     simpa using MeasureTheory.Measure.pi_map_eval ν j
+  have hpj_pos : 0 < ℙ (sliceSet S I j) := sliceSet_pos ℙ hp0 hp1 I j
+  have hg_rest : MeasureTheory.Integrable g (ν j) :=
+    integrable_restrict_of_cond ℙ hpj_pos hg
   have hint_eval :
       MeasureTheory.Integrable g ((MeasureTheory.Measure.pi ν).map (Function.eval j)) := by
     rw [hmap]
-    refine hg.restrict.smul_measure (ENNReal.prod_ne_top fun i _ => ?_)
+    refine hg_rest.smul_measure (ENNReal.prod_ne_top fun i _ => ?_)
     exact MeasureTheory.measure_ne_top (ν i) _
   have h1 : ∫ ω in sliceEvent S I, g (ω j) ∂(iidMeasure ℙ N) =
       (∏ i ∈ Finset.univ.erase j, ℙ (sliceSet S I i)).toReal •
@@ -620,29 +694,26 @@ private lemma setIntegral_sliceEvent_eval_vec {Ω F : Type*} [MeasurableSpace Ω
   have h2 : ∫ ω, g ω ∂ℙ[|sliceSet S I j] =
       (ℙ (sliceSet S I j))⁻¹.toReal • ∫ x, g x ∂ℙ.restrict (sliceSet S I j) := by
     rw [ProbabilityTheory.cond, MeasureTheory.integral_smul_measure]
-  have hpj_ne_zero : ℙ (sliceSet S I j) ≠ 0 := by
-    dsimp [sliceSet]
-    split_ifs
-    · exact hp0.ne'
-    · exact hp1.ne'
   have hpj_ne_top : ℙ (sliceSet S I j) ≠ ∞ := MeasureTheory.measure_ne_top ℙ _
   have hprod : (∏ i ∈ Finset.univ.erase j, ℙ (sliceSet S I i)) =
       iidMeasure ℙ N (sliceEvent S I) * (ℙ (sliceSet S I j))⁻¹ := by
     rw [iidMeasure_def, sliceEvent, MeasureTheory.Measure.pi_pi,
       ← Finset.prod_erase_mul _ _ (Finset.mem_univ j), mul_assoc,
-      ENNReal.mul_inv_cancel hpj_ne_zero hpj_ne_top, mul_one]
+      ENNReal.mul_inv_cancel hpj_pos.ne' hpj_ne_top, mul_one]
   rw [h1, h2, hprod, ENNReal.toReal_mul, mul_smul]
 
 private lemma integrableOn_sliceEvent_eval_vec {Ω F : Type*} [MeasurableSpace Ω]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [NormedAddCommGroup F]
     (ℙ : MeasureTheory.Measure Ω) [MeasureTheory.IsProbabilityMeasure ℙ]
-    {S : Ω → Bool} {N : ℕ} (I : Finset (Fin N)) (j : Fin N)
-    {g : Ω → F} (hg : MeasureTheory.Integrable g ℙ) :
+    {S : Ω → Bool} (hp0 : 0 < ℙ {ω | S ω = false}) (hp1 : 0 < ℙ {ω | S ω = true})
+    {N : ℕ} (I : Finset (Fin N)) (j : Fin N)
+    {g : Ω → F} (hg : MeasureTheory.Integrable g ℙ[|sliceSet S I j]) :
     MeasureTheory.IntegrableOn (fun ω : Fin N → Ω => g (ω j)) (sliceEvent S I)
       (iidMeasure ℙ N) := by
   rw [MeasureTheory.IntegrableOn, iidMeasure_def, sliceEvent,
     MeasureTheory.Measure.restrict_pi_pi]
-  exact MeasureTheory.integrable_comp_eval hg.restrict
+  exact MeasureTheory.integrable_comp_eval
+    (integrable_restrict_of_cond ℙ (sliceSet_pos ℙ hp0 hp1 I j) hg)
 
 private lemma nsmul_eq_real_smul {F : Type*} [AddCommMonoid F] [Module ℝ F]
     (n : ℕ) (x : F) :
@@ -662,8 +733,8 @@ private lemma setIntegral_sliceEvent_sampleSurrogateDPGrad {Ω E : Type*} [Measu
     (g' : Ω → Bool → E → E →L[ℝ] ℝ) (w₀ : E)
     {N N₀ : ℕ} (hN0 : 1 ≤ N₀) (hN1 : N₀ < N)
     {I : Finset (Fin N)} (hI : I.card = N₀)
-    (hint0 : MeasureTheory.Integrable (fun ω => g' ω false w₀) ℙ)
-    (hint1 : MeasureTheory.Integrable (fun ω => g' ω true w₀) ℙ) :
+    (hint0 : MeasureTheory.Integrable (fun ω => g' ω false w₀) ℙ[|{ω | S ω = false}])
+    (hint1 : MeasureTheory.Integrable (fun ω => g' ω true w₀) ℙ[|{ω | S ω = true}]) :
     ∫ ω in sliceEvent S I, sampleSurrogateDPGrad S g' N N₀ (N - N₀) w₀ ω ∂(iidMeasure ℙ N) =
       (iidMeasure ℙ N (sliceEvent S I)).toReal •
         ((∫ ω, g' ω false w₀ ∂ℙ[|{ω | S ω = false}]) -
@@ -677,30 +748,41 @@ private lemma setIntegral_sliceEvent_sampleSurrogateDPGrad {Ω E : Type*} [Measu
     intro ω hω
     simp only [sampleSurrogateDPGrad_def, filter_false_eq_of_mem_sliceEvent hω,
       filter_true_eq_of_mem_sliceEvent hω, g₀, g₁]
+  have hint_j0 : ∀ j ∈ I,
+      MeasureTheory.IntegrableOn (fun ω : Fin N → Ω => g₀ (ω j)) (sliceEvent S I)
+        (iidMeasure ℙ N) := by
+    intro j hj
+    refine integrableOn_sliceEvent_eval_vec ℙ hp0 hp1 I j ?_
+    simpa [sliceSet, hj] using hint0
+  have hint_j1 : ∀ j ∈ Finset.univ \ I,
+      MeasureTheory.IntegrableOn (fun ω : Fin N → Ω => g₁ (ω j)) (sliceEvent S I)
+        (iidMeasure ℙ N) := by
+    intro j hj
+    have hnj : j ∉ I := (Finset.mem_sdiff.mp hj).2
+    refine integrableOn_sliceEvent_eval_vec ℙ hp0 hp1 I j ?_
+    simpa [sliceSet, hnj] using hint1
   have hint_sum0 : MeasureTheory.IntegrableOn
       (fun ω : Fin N → Ω => (N₀ : ℝ)⁻¹ • (∑ j ∈ I, g₀ (ω j))) (sliceEvent S I) (iidMeasure ℙ N) :=
-    (MeasureTheory.integrable_finsetSum I fun j _ =>
-      integrableOn_sliceEvent_eval_vec ℙ I j hint0).smul (N₀ : ℝ)⁻¹
+    (MeasureTheory.integrable_finsetSum I hint_j0).smul (N₀ : ℝ)⁻¹
   have hint_sum1 : MeasureTheory.IntegrableOn
       (fun ω : Fin N → Ω => ((N - N₀ : ℕ) : ℝ)⁻¹ • (∑ j ∈ Finset.univ \ I, g₁ (ω j)))
       (sliceEvent S I) (iidMeasure ℙ N) :=
-    (MeasureTheory.integrable_finsetSum (Finset.univ \ I) fun j _ =>
-      integrableOn_sliceEvent_eval_vec ℙ I j hint1).smul ((N - N₀ : ℕ) : ℝ)⁻¹
+    (MeasureTheory.integrable_finsetSum (Finset.univ \ I) hint_j1).smul ((N - N₀ : ℕ) : ℝ)⁻¹
   rw [MeasureTheory.setIntegral_congr_fun (measurableSet_sliceEvent hS I) heq,
     MeasureTheory.integral_sub hint_sum0 hint_sum1,
     MeasureTheory.integral_smul, MeasureTheory.integral_smul,
-    MeasureTheory.integral_finsetSum I (fun j _ => integrableOn_sliceEvent_eval_vec ℙ I j hint0),
-    MeasureTheory.integral_finsetSum (Finset.univ \ I)
-      (fun j _ => integrableOn_sliceEvent_eval_vec ℙ I j hint1)]
+    MeasureTheory.integral_finsetSum I hint_j0,
+    MeasureTheory.integral_finsetSum (Finset.univ \ I) hint_j1]
   have hsum0 : ∑ j ∈ I, ∫ ω in sliceEvent S I, g₀ (ω j) ∂(iidMeasure ℙ N) =
       (N₀ : ℝ) • ((iidMeasure ℙ N (sliceEvent S I)).toReal •
         ∫ ω, g₀ ω ∂ℙ[|{ω | S ω = false}]) := by
     have hterm : ∀ j ∈ I, ∫ ω in sliceEvent S I, g₀ (ω j) ∂(iidMeasure ℙ N) =
         (iidMeasure ℙ N (sliceEvent S I)).toReal • ∫ ω, g₀ ω ∂ℙ[|{ω | S ω = false}] := by
       intro j hj
-      rw [setIntegral_sliceEvent_eval_vec ℙ hp0 hp1 I j hint0]
+      have hg₀_j : MeasureTheory.Integrable g₀ ℙ[|sliceSet S I j] := by
+        simpa [sliceSet, hj] using hint0
+      rw [setIntegral_sliceEvent_eval_vec ℙ hp0 hp1 I j hg₀_j]
       simp only [sliceSet, hj, ↓reduceIte]
-      rfl
     rw [Finset.sum_congr rfl hterm, Finset.sum_const, hI, nsmul_eq_real_smul]
   have hsum1 : ∑ j ∈ Finset.univ \ I, ∫ ω in sliceEvent S I, g₁ (ω j) ∂(iidMeasure ℙ N) =
       ((N - N₀ : ℕ) : ℝ) • ((iidMeasure ℙ N (sliceEvent S I)).toReal •
@@ -709,9 +791,10 @@ private lemma setIntegral_sliceEvent_sampleSurrogateDPGrad {Ω E : Type*} [Measu
         (iidMeasure ℙ N (sliceEvent S I)).toReal • ∫ ω, g₁ ω ∂ℙ[|{ω | S ω = true}] := by
       intro j hj
       have hnj : j ∉ I := (Finset.mem_sdiff.mp hj).2
-      rw [setIntegral_sliceEvent_eval_vec ℙ hp0 hp1 I j hint1]
+      have hg₁_j : MeasureTheory.Integrable g₁ ℙ[|sliceSet S I j] := by
+        simpa [sliceSet, hnj] using hint1
+      rw [setIntegral_sliceEvent_eval_vec ℙ hp0 hp1 I j hg₁_j]
       simp only [sliceSet, hnj, ↓reduceIte]
-      rfl
     have hcard : (Finset.univ \ I).card = N - N₀ := by
       rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin, hI]
     rw [Finset.sum_congr rfl hterm, Finset.sum_const, hcard, nsmul_eq_real_smul]
@@ -731,22 +814,27 @@ theorem integral_cond_sampleSurrogateDPGrad {Ω α E : Type*} [MeasurableSpace �
     (ϕ : ℝ → ℝ) (t : α → Bool → E → ℝ) (g' : Ω → Bool → E → E →L[ℝ] ℝ)
     {N N₀ : ℕ} (hN0 : 1 ≤ N₀) (hN1 : N₀ < N)
     {s : Set E} {w₀ : E} (hs : s ∈ nhds w₀)
-    (hint : ∀ w ∈ s, ∀ b : Bool, MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) ℙ)
-    (hg'_meas : ∀ b : Bool, MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) ℙ)
-    {B : Ω → ℝ}
-    (h_bound : ∀ b : Bool, ∀ᵐ ω ∂ℙ, ∀ w ∈ s, ‖g' ω b w‖ ≤ B ω)
-    (hB : MeasureTheory.Integrable B ℙ)
-    (h_diff : ∀ b : Bool, ∀ᵐ ω ∂ℙ, ∀ w ∈ s, HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w) :
+    (hint : ∀ b : Bool, ∀ w ∈ s,
+      MeasureTheory.Integrable (fun ω => ϕ (t (X ω) b w)) ℙ[|{ω | S ω = b}])
+    (hg'_meas : ∀ b : Bool,
+      MeasureTheory.AEStronglyMeasurable (fun ω => g' ω b w₀) ℙ[|{ω | S ω = b}])
+    {B : Bool → Ω → ℝ}
+    (h_bound : ∀ b : Bool, ∀ᵐ ω ∂ℙ[|{ω | S ω = b}], ∀ w ∈ s, ‖g' ω b w‖ ≤ B b ω)
+    (hB : ∀ b : Bool, MeasureTheory.Integrable (B b) ℙ[|{ω | S ω = b}])
+    (h_diff : ∀ b : Bool, ∀ᵐ ω ∂ℙ[|{ω | S ω = b}], ∀ w ∈ s,
+      HasFDerivAt (fun w' => ϕ (t (X ω) b w')) (g' ω b w) w) :
     ∫ ω, sampleSurrogateDPGrad S g' N N₀ (N - N₀) w₀ ω
         ∂(iidMeasure ℙ N)[|fixedCountEvent S N N₀] =
       fderiv ℝ (popSurrogateDP ℙ X S ϕ t) w₀ := by
-  have hpop := hasFDerivAt_popSurrogateDP ℙ X S hp0 hp1 ϕ t g' hs hint hg'_meas h_bound hB h_diff
+  have hpop := hasFDerivAt_popSurrogateDP ℙ X S ϕ t g' hs hint hg'_meas h_bound hB h_diff
   rw [hpop.fderiv]
   have hw₀ : w₀ ∈ s := mem_of_mem_nhds hs
-  have hint0 : MeasureTheory.Integrable (fun ω => g' ω false w₀) ℙ :=
-    hB.mono' (hg'_meas false) (by filter_upwards [h_bound false] with ω hω; exact hω w₀ hw₀)
-  have hint1 : MeasureTheory.Integrable (fun ω => g' ω true w₀) ℙ :=
-    hB.mono' (hg'_meas true) (by filter_upwards [h_bound true] with ω hω; exact hω w₀ hw₀)
+  have hint0 : MeasureTheory.Integrable (fun ω => g' ω false w₀) ℙ[|{ω | S ω = false}] :=
+    (hB false).mono' (hg'_meas false)
+      (by filter_upwards [h_bound false] with ω hω; exact hω w₀ hw₀)
+  have hint1 : MeasureTheory.Integrable (fun ω => g' ω true w₀) ℙ[|{ω | S ω = true}] :=
+    (hB true).mono' (hg'_meas true)
+      (by filter_upwards [h_bound true] with ω hω; exact hω w₀ hw₀)
   have hint_slice : ∀ I ∈ Finset.univ.powersetCard N₀,
       MeasureTheory.IntegrableOn (sampleSurrogateDPGrad S g' N N₀ (N - N₀) w₀)
         (sliceEvent S I) (iidMeasure ℙ N) := by
@@ -761,14 +849,18 @@ theorem integral_cond_sampleSurrogateDPGrad {Ω α E : Type*} [MeasurableSpace �
         filter_true_eq_of_mem_sliceEvent hω, g₀, g₁]
     have hint_sum0 : MeasureTheory.IntegrableOn
         (fun ω : Fin N → Ω => (N₀ : ℝ)⁻¹ • (∑ j ∈ I, g₀ (ω j)))
-        (sliceEvent S I) (iidMeasure ℙ N) :=
-      (MeasureTheory.integrable_finsetSum I fun j _ =>
-        integrableOn_sliceEvent_eval_vec ℙ I j hint0).smul (N₀ : ℝ)⁻¹
+        (sliceEvent S I) (iidMeasure ℙ N) := by
+      refine (MeasureTheory.integrable_finsetSum I fun j hj => ?_).smul (N₀ : ℝ)⁻¹
+      refine integrableOn_sliceEvent_eval_vec ℙ hp0 hp1 I j ?_
+      simpa [sliceSet, hj] using hint0
     have hint_sum1 : MeasureTheory.IntegrableOn
         (fun ω : Fin N → Ω => ((N - N₀ : ℕ) : ℝ)⁻¹ • (∑ j ∈ Finset.univ \ I, g₁ (ω j)))
-        (sliceEvent S I) (iidMeasure ℙ N) :=
-      (MeasureTheory.integrable_finsetSum (Finset.univ \ I) fun j _ =>
-        integrableOn_sliceEvent_eval_vec ℙ I j hint1).smul ((N - N₀ : ℕ) : ℝ)⁻¹
+        (sliceEvent S I) (iidMeasure ℙ N) := by
+      refine (MeasureTheory.integrable_finsetSum (Finset.univ \ I) fun j hj => ?_).smul
+        ((N - N₀ : ℕ) : ℝ)⁻¹
+      have hnj : j ∉ I := (Finset.mem_sdiff.mp hj).2
+      refine integrableOn_sliceEvent_eval_vec ℙ hp0 hp1 I j ?_
+      simpa [sliceSet, hnj] using hint1
     exact MeasureTheory.IntegrableOn.congr_fun (hint_sum0.sub hint_sum1) heq
       (measurableSet_sliceEvent hS I)
   have hset : ∫ ω in fixedCountEvent S N N₀,

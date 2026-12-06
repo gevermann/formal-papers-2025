@@ -61,7 +61,7 @@ Lesage-Landry, Salomon, and Tribes, `arXiv:2504.02986v1`.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace Topology
 
@@ -73,6 +73,7 @@ section QuadraticRegression
 
 /-- Number of unknown scalar parameters `p = (n + 1)(n + 2) / 2` in an `n`-dimensional symmetric
 quadratic regression model `(α₀, g, H)`. -/
+@[expose, nolint defsWithUnderscore]
 def quadParamCount (n : ℕ) : ℕ := (n + 1) * (n + 2) / 2
 
 /-- Definitional unfolding of `quadParamCount`. -/
@@ -125,11 +126,15 @@ structure QuadraticModel (n : ℕ) where
   /-- Symmetry proof `Hᵀ = H`. -/
   hess_symm : hess.IsSymm
 
+attribute [nolint defsWithUnderscore]
+  QuadraticModel.alpha0 QuadraticModel.grad QuadraticModel.hess
+
 namespace QuadraticModel
 
 variable {n : ℕ}
 
 /-- Constant quadratic model with value `c`, zero gradient, and zero Hessian. -/
+@[nolint defsWithUnderscore]
 def const (n : ℕ) (c : ℝ) : QuadraticModel n where
   alpha0 := c
   grad := 0
@@ -137,6 +142,7 @@ def const (n : ℕ) (c : ℝ) : QuadraticModel n where
   hess_symm := Matrix.isSymm_zero
 
 /-- Affine model `c + ⟪g, x⟫` with zero Hessian. -/
+@[nolint defsWithUnderscore]
 def affine (c : ℝ) (g : EuclideanSpace ℝ (Fin n)) : QuadraticModel n where
   alpha0 := c
   grad := g
@@ -144,6 +150,7 @@ def affine (c : ℝ) (g : EuclideanSpace ℝ (Fin n)) : QuadraticModel n where
   hess_symm := Matrix.isSymm_zero
 
 /-- Evaluation `Q(x) = α₀ + inner ℝ g x + (1/2) (x ⬝ᵥ H *ᵥ x)` of a `QuadraticModel`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eval (Q : QuadraticModel n) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Q.alpha0 + inner ℝ Q.grad x + (1 / 2 : ℝ) * (WithLp.ofLp x ⬝ᵥ Q.hess.mulVec (WithLp.ofLp x))
 
@@ -155,7 +162,8 @@ theorem eval_def (Q : QuadraticModel n) (x : EuclideanSpace ℝ (Fin n)) :
 /-- At `0`, `Q.eval 0 = Q.alpha0`. -/
 @[simp, grind =]
 theorem eval_zero (Q : QuadraticModel n) : Q.eval 0 = Q.alpha0 := by
-  simp [eval_def]
+  rw [Q.eval_def]
+  simp
 
 /-- Evaluation of `QuadraticModel.const`. -/
 @[simp, grind =]
@@ -164,6 +172,7 @@ theorem eval_const (c : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
   simp [const, eval_def]
 
 /-- Gradient vector `∇Q(x) = g + H x` of `Q` at `x ∈ EuclideanSpace ℝ (Fin n)`. -/
+@[expose, nolint defsWithUnderscore]
 def gradAt (Q : QuadraticModel n) (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   Q.grad + WithLp.toLp 2 (Q.hess.mulVec (WithLp.ofLp x))
 
@@ -262,6 +271,7 @@ end QuadraticModel
 
 /-- Concrete non-degenerate two-dimensional `QuadraticModel` with nonzero intercept `3`, gradient
 `(1, -2)`, and symmetric off-diagonal Hessian `Matrix.of ![![4, 1], ![1, 2]]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleQuadModel2 : QuadraticModel 2 where
   alpha0 := 3
   grad := WithLp.toLp 2 ![1, -2]
@@ -285,6 +295,7 @@ theorem exampleQuadModel2_eval_and_gradAt :
       (simp [exampleQuadModel2, QuadraticModel.gradAt_def, x]; norm_num)
 
 /-- Squared `ℓ₂` least-squares regression residual `∑_k (Q(x^k) - y^k)²` over `q` sample points. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def quadLeastSquaresResidual {n q : ℕ} (Q : QuadraticModel n)
     (sample : Fin q → EuclideanSpace ℝ (Fin n)) (vals : Fin q → ℝ) : ℝ :=
   ∑ k : Fin q, (Q.eval (sample k) - vals k) ^ 2
@@ -298,7 +309,7 @@ theorem quadLeastSquaresResidual_def {n q : ℕ} (Q : QuadraticModel n)
 theorem quadLeastSquaresResidual_nonneg {n q : ℕ} (Q : QuadraticModel n)
     (sample : Fin q → EuclideanSpace ℝ (Fin n)) (vals : Fin q → ℝ) :
     0 ≤ quadLeastSquaresResidual Q sample vals :=
-  Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  Finset.sum_nonneg fun k _ ↦ sq_nonneg (Q.eval (sample k) - vals k)
 
 /-- Exact interpolation characterization: `quadLeastSquaresResidual Q sample vals = 0` iff `Q`
 matches `vals` at every sample point. -/
@@ -311,6 +322,7 @@ theorem quadLeastSquaresResidual_eq_zero_iff {n q : ℕ} {Q : QuadraticModel n}
   simp only [Finset.mem_univ, forall_true_left, sq_eq_zero_iff, sub_eq_zero]
 
 /-- Sample collection region `X ∩ Vk ∩ B_∞(xkc, ρ * Δk)` around primary frame center `xkc`. -/
+@[expose, nolint defsWithUnderscore]
 def quadSampleRegion {n : ℕ} (X Vk : Set (EuclideanSpace ℝ (Fin n)))
     (xkc : EuclideanSpace ℝ (Fin n)) (ρ Δk : ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   X ∩ Vk ∩ linfClosedBall xkc (ρ * Δk)
@@ -330,6 +342,7 @@ theorem mem_quadSampleRegion_iff {n : ℕ} {X Vk : Set (EuclideanSpace ℝ (Fin 
 
 /-- Feasible set `{x ∈ X | x ∈ B_∞(xkc, ρ * Δk) ∧ ∀ j, Qc j x ≤ 0}` of the quadratically
 constrained quadratic search subproblem. -/
+@[expose, nolint defsWithUnderscore]
 def quadSearchSubproblemFeasible {n : ℕ} {J : Type*} (X : Set (EuclideanSpace ℝ (Fin n)))
     (xkc : EuclideanSpace ℝ (Fin n)) (ρ Δk : ℝ)
     (Qc : J → EuclideanSpace ℝ (Fin n) → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -445,6 +458,7 @@ section QuadDms
 
 /-- Family of all `l`-objective index combinations `I ⊆ Fin m` solved at level `l` of the
 quadratic DMS search strategy. -/
+@[expose, nolint defsWithUnderscore]
 def quadDmsLevelSubsets (m l : ℕ) : Finset (Finset (Fin m)) :=
   (Finset.univ : Finset (Fin m)).powersetCard l
 
@@ -475,6 +489,7 @@ theorem nonempty_of_mem_quadDmsLevelSubsets {m l : ℕ} (hl : 1 ≤ l) {I : Fins
   omega
 
 /-- Minimax scalarization `ψ_I(x) = max_{i ∈ I} f_i(x)` modeled by `Q_{ψ_I}` in quadratic DMS. -/
+@[expose, nolint defsWithUnderscore]
 def quadDmsMaxObj {n m : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (I : Finset (Fin m)) (hI : I.Nonempty) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   I.sup' hI fun i ↦ f x i
@@ -506,6 +521,7 @@ theorem le_quadDmsMaxObj {n m : ℕ} (f : EuclideanSpace ℝ (Fin n) → Fin m �
 
 /-- Total worst-case number of QCQP subproblems solved across all levels `l ∈ {1, ..., m}` of the
 quadratic DMS search strategy. -/
+@[expose, nolint defsWithUnderscore]
 def quadDmsSubproblemCount (m : ℕ) : ℕ :=
   ∑ l ∈ Finset.Icc 1 m, (quadDmsLevelSubsets m l).card
 

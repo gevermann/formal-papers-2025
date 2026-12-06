@@ -45,9 +45,9 @@ Formalizes Section 2 of `arXiv:2510.15473v1`:
 
 ## Source correspondence
 
-* Section 2, Definitions `\label{def:smoothing}`,
-  Equations `\label{eq:taus:eq-1}`,
-  `\label{eq:matching_spectral}` in `Camera-Ready-arXiv-long.tex`.
+* Section 2, Definition 1 (`Camera-Ready-arXiv-long.tex:692-695`), Definition 2 and
+  Equations `(2.1)`–`(2.2)` (`Camera-Ready-arXiv-long.tex:703-710`), and Equations
+  `(2.3)`–`(2.4)` (`Camera-Ready-arXiv-long.tex:756-768`).
 
 ## Formalization Notes
 
@@ -55,6 +55,13 @@ Formalizes Section 2 of `arXiv:2510.15473v1`:
   unmatched, and $\mathbf{M}_{u,u}^{(t)} := 1$ for $u$ unmatched, omitting $\mathbf{M}_{u,u}^{(t)}
   := 1/2$ for matched $u$ which is used throughout lines 1022, 1183, and 2379. We include
   $\mathbf{M}_{u,u}^{(t)} = 1/2$ for matched $u$.
+* `IsMarginallyGoodMatchingSeq` formalizes the literal marginal mixing inequalities
+  Equations `(2.1)`–`(2.2)` of Definition 2 (`Camera-Ready-arXiv-long.tex:703-710`).
+  `IsGoodMatchingSeq` adds mutual roundwise independence (`iIndepFun M P`), matching
+  validity, and measurability—making explicit the interval/roundwise independence relied on in
+  Claim 2 (`Camera-Ready-arXiv-long.tex:1885`) and the stage restarts of Theorem 2.1
+  (`Camera-Ready-arXiv-long.tex:2236-2263`), and satisfied by all three concrete models in
+  Section 2.3 (`IsBalancingCircuitModel`, `IsRandomMatchingModel`, `IsAsyncModel`).
 -/
 
 public section
@@ -454,7 +461,7 @@ theorem TokenConfig.load_def {V T : Type*} [Fintype T] (cfg : TokenConfig V T) (
 theorem TokenConfig.sum_load {V T : Type*} [Fintype V] [Fintype T] (cfg : TokenConfig V T) :
     ∑ u : V, cfg.load u = Fintype.card T := by
   classical
-  simp only [TokenConfig.load_def, card_filter]
+  simp only [TokenConfig.load_def cfg, card_filter]
   rw [Finset.sum_comm]
   simp
 
@@ -715,7 +722,7 @@ theorem hsMovePos_of_not_mem {V T : Type*} [Fintype T] {G : SimpleGraph V} {M : 
     (hM : M.IsMatching) (cfg : TokenConfig V T) {i : T} (hu : cfg.loc i ∉ M.support) :
     hsMovePos M hM cfg i = (cfg.loc i, cfg.height i) := by
   classical
-  rw [hsMovePos_def]
+  rw [hsMovePos_def M hM cfg]
   dsimp only
   simp [hu]
 
@@ -768,7 +775,7 @@ theorem hsStep_loc_eq {V T : Type*} [Fintype T] {G : SimpleGraph V} (M : Subgrap
 theorem hsStep_height_eq {V T : Type*} [Fintype T] {G : SimpleGraph V} (M : Subgraph G)
     (hM : M.IsMatching) (coin : Sym2 V → ℕ → Bool) (cfg : TokenConfig V T) (i : T) :
     (hsStep M hM coin cfg).height i = (hsMovePos M hM cfg i).2 := by
-  rw [hsStep_eq_shuffle_move]
+  rw [hsStep_eq_shuffle_move M hM coin cfg]
 
 /-- Iterated height-sensitive process `hsRun` starting from `cfg₀`. Round `t ≥ 1` uses matching
 `M t` and coins `coins t`. -/
@@ -794,7 +801,7 @@ end DiscreteAndHeightProcesses
 
 section SmoothingAndGoodMatchings
 
-/-- Definition 2.1: a sequence of matchings `(M^{(s)})_{s=1}^t` (`t ≥ 1`)
+/-- Definition 1 (`Camera-Ready-arXiv-long.tex:692-695`): a sequence `(M^{(s)})_{s=1}^t` (`t ≥ 1`)
 is `(K, ε)`-smoothing if for every `x₀ : V → ℝ` with `discr x₀ ≤ K`, the continuous load vector
 `x₀ ᵥ* M^{[1, t]}` satisfies `discr (x₀ ᵥ* M^{[1, t]}) ≤ ε`. -/
 def IsSmoothingSeq {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
@@ -825,8 +832,9 @@ theorem rowDistSqUniform_apply {V : Type*} [Fintype V] (A : Matrix V V ℝ) (u :
 theorem rowNormSq_apply {V : Type*} [Fintype V] (A : Matrix V V ℝ) (u : V) :
     rowNormSq A u = ∑ v : V, (A u v) ^ 2 := by rfl
 
-/-- Marginal `(τ_g, τ_l)`-goodness (`\label{def:taus}`, Equations `\eqref{eq:taus:eq-1}` and
-`\eqref{eq:taus:eq-2}`) for a stochastic matching sequence `M : ℕ → Ω → Subgraph G`. -/
+/-- Marginal `(τ_g, τ_l)`-goodness (`Definition 2`, Equations `(2.1)` and `(2.2)`,
+`Camera-Ready-arXiv-long.tex:703-710`) for a stochastic matching sequence
+`M : ℕ → Ω → Subgraph G`. -/
 def IsMarginallyGoodMatchingSeq {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]
     {G : SimpleGraph V} (M : ℕ → Ω → Subgraph G) (τg τl : ℕ) (P : Measure Ω) : Prop :=
   (∀ t : ℕ, P.real {ω | ∀ u : V,
@@ -849,8 +857,10 @@ theorem isMarginallyGoodMatchingSeq_iff {V Ω : Type*} [Fintype V] [DecidableEq 
             (Real.log (Fintype.card V : ℝ) ^ 10)⁻¹} ≥
         1 - (Real.log (Fintype.card V : ℝ) ^ 11)⁻¹) := by rfl
 
-/-- Full `(τ_g, τ_l)`-goodness with roundwise independence, matching property, and measurability
-(covering both deterministic balancing circuits and independent random matchings). -/
+/-- Full `(τ_g, τ_l)`-goodness adding mutual roundwise independence (`iIndepFun M P`), matching
+validity, and measurability on top of `IsMarginallyGoodMatchingSeq` (making explicit the
+interval independence used in `Camera-Ready-arXiv-long.tex:1885, 2236-2263` and satisfied by
+both deterministic balancing circuits and independent random matchings). -/
 def IsGoodMatchingSeq {V Ω : Type*} [Fintype V] [DecidableEq V] [MeasurableSpace Ω]
     {G : SimpleGraph V} (M : ℕ → Ω → Subgraph G) (τg τl : ℕ) (P : Measure Ω)
     [MeasurableSpace (Subgraph G)] : Prop :=

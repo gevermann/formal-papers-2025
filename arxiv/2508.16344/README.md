@@ -55,14 +55,14 @@ theorems proved in `Papers/arxiv_2508_16344/`.
   (`arXiv:2508.16344v1`), Section 5, Theorem 5.1 (lines 933–946).
 - **Note**: Theorem 5.1 states that for both $z = 23$ and $z = 32$, fixing a
   compatible pair $(\mathcal{C}_a, \mathcal{C}_b)$ and letting $\{\sigma_1, \dots, \sigma_r\} \subset S_n$
-  represent $\operatorname{Aut}(\mathcal{C}_a) \backslash S_n / \operatorname{Aut}(\mathcal{C}_b)$,
+  represent $\mathrm{Aut}(\mathcal{C}_a) \backslash S_n / \mathrm{Aut}(\mathcal{C}_b)$,
   the set $S_{\mathcal{C}_a, \mathcal{C}_b} = \{a\,\mathcal{C}_a + b\,\sigma_i(\mathcal{C}_b) \mid 1 \le i \le r\}$
   is a complete set of permutation-inequivalent symplectic self-orthogonal $H_z$-codes with
   component pair $(\mathcal{C}_a, \mathcal{C}_b)$. While this holds for $z = 23$ (where symplectic
   self-orthogonality depends only on $\mathcal{C}_a$ by Theorem 4.5), over $H_{32}$
   symplectic self-orthogonality depends on $\mathcal{C}_b$, and coordinate permutations need not
   preserve ternary symplectic self-orthogonality. Consequently, for $z = 32$, an entire double coset
-  in $\operatorname{Aut}(\mathcal{C}_a) \backslash S_n / \operatorname{Aut}(\mathcal{C}_b)$ can fail
+  in $\mathrm{Aut}(\mathcal{C}_a) \backslash S_n / \mathrm{Aut}(\mathcal{C}_b)$ can fail
   to contain *any* representative $\tau$ making $a\,\mathcal{C}_a \oplus b\,\tau(\mathcal{C}_b)$
   symplectic self-orthogonal.
 - **Formal counterexample**:
@@ -71,7 +71,7 @@ theorems proved in `Papers/arxiv_2508_16344/`.
     $\mathcal{C}_a = \langle(1, 0, 1, 0)\rangle \le \mathbb{F}_2^4$ (binary symplectic self-orthogonal)
     and $\mathcal{C}_b = \langle(1, 0, 0, 0), (0, 1, 0, 0)\rangle \le \mathbb{F}_3^4$ (ternary
     symplectic self-dual, hence symplectic self-orthogonal). For $\sigma = (1\;2) \in S_4$ and
-    *every* $\tau \in \operatorname{Aut}(\mathcal{C}_a)\,\sigma\,\operatorname{Aut}(\mathcal{C}_b)$,
+    *every* $\tau \in \mathrm{Aut}(\mathcal{C}_a)\,\sigma\,\mathrm{Aut}(\mathcal{C}_b)$,
     $\tau$ maps $\{0, 1\}$ onto $\{0, 2\}$, so $\tau(\mathcal{C}_b) = \langle e_0, e_2 \rangle$ with
     $\langle e_0, e_2 \rangle_s^{(\mathbb{F}_3)} = 1 \neq 0$, whence
     $a\,\mathcal{C}_a \oplus b\,\tau(\mathcal{C}_b)$ is not symplectic self-orthogonal over $H_{32}$.
@@ -82,12 +82,12 @@ theorems proved in `Papers/arxiv_2508_16344/`.
   - For $z = 32$, `Papers.arxiv_2508_16344.h32_doubleCoset_classification` and
     `Papers.arxiv_2508_16344.h32_doubleCoset_finset_classification`
     (`Papers/arxiv_2508_16344/Classification.lean`) keep $\mathcal{C}_b$ fixed and permute
-    $\mathcal{C}_a$ across $\operatorname{Aut}(\mathcal{C}_b) \backslash S_{2m} / \operatorname{Aut}(\mathcal{C}_a)$,
+    $\mathcal{C}_a$ across $\mathrm{Aut}(\mathcal{C}_b) \backslash S_{2m} / \mathrm{Aut}(\mathcal{C}_a)$,
     yielding $S'_{\mathcal{C}_a, \mathcal{C}_b} = \{a\,\sigma_i(\mathcal{C}_a) \oplus b\,\mathcal{C}_b\}$,
     every member of which is symplectic self-orthogonal over $H_{32}$, pairwise permutation-inequivalent,
     and represents every symplectic self-orthogonal $H_{32}$-code with component equivalence class
     $(\mathcal{C}_a, \mathcal{C}_b)$, with cardinality
-    $\lvert \operatorname{Aut}(\mathcal{C}_b) \backslash S_{2m} / \operatorname{Aut}(\mathcal{C}_a) \rvert$.
+    $\lvert \mathrm{Aut}(\mathcal{C}_b) \backslash S_{2m} / \mathrm{Aut}(\mathcal{C}_a) \rvert$.
 
 ---
 
@@ -131,17 +131,40 @@ theorems proved in `Papers/arxiv_2508_16344/`.
     complete transversal of permutation-inequivalent *all* ternary linear codes of length $2m$
     (exchanging roles and permuting $L_a$ for $z = 32$) produces a set of pairwise
     permutation-inequivalent symplectic self-orthogonal $H_z$-codes representing every symplectic
-    self-orthogonal $H_z$-code of length $2m$ uniquely up to permutation equivalence.
+    self-orthogonal $H_z$-codes of length $2m$ uniquely up to permutation equivalence.
+
+---
+
+### 4. Explicit Positivity Hypothesis $0 < m$ in Proposition 4.12
+
+- **Source location**: `codes_of_order_6.tex` (`arXiv:2508.16344v1`), Section 4, Proposition 4.12
+  (lines 805–821), invoking the Section 3 standing convention $m \ge 1$ (line 267).
+- **Note**: Proposition 4.12 states that the sets $\mathcal{Q}$ and $\mathcal{S}$ of
+  symplectic-QSD and symplectic self-dual $H_z$-codes of length $n = 2m$ are disjoint
+  ($\mathcal{Q} \cap \mathcal{S} = \emptyset$). Its proof (line 820) explicitly relies on $m > 0$
+  (from Section 3, line 267, $m \ge 1$) so that $m \neq 2m$. Because `HzCode z (2 * m)` is
+  parameterized over `m : ℕ`, the formalization states `(hm : 0 < m)` explicitly and verifies
+  sharpness at $m = 0$, where the trivial length-$0$ code `⊥ : HzCode z (2 * 0)` is both
+  symplectic-QSD and symplectic self-dual.
+- **Formal witness**:
+  - `Papers.arxiv_2508_16344.bot_isSymplecticQSD_and_isSymplecticSelfDual_zero`
+    (`Papers/arxiv_2508_16344/QSDAndLCD.lean`): proves `(⊥ : HzCode z (2 * 0)).IsSymplecticQSD`
+    and `(⊥ : HzCode z (2 * 0)).IsSymplecticSelfDual`.
+- **Formalized statements**:
+  - `Papers.arxiv_2508_16344.hzCode_not_isSymplecticQSD_and_isSymplecticSelfDual`,
+    `Papers.arxiv_2508_16344.hzCode_disjoint_qsd_selfDual`, and
+    `Papers.arxiv_2508_16344.hzCode_qsd_inter_selfDual_eq_empty`
+    (`Papers/arxiv_2508_16344/QSDAndLCD.lean`).
 
 ## Source & Attribution
 
 - **Title**: Symplectic Quasi Self-dual, Self-dual, and LCD Codes over Non-unital Rings of Order Six
 - **Authors**: Altaf Alshuhail
-- **Source**: [arXiv:2508.16344](https://arxiv.org/abs/2508.16344) (`arXiv:2508.16344v1`, `codes_of_order_6.tex`, as recorded in `SOURCE_LICENSE.txt`)
+- **Source**: [arXiv:2508.16344](https://arxiv.org/abs/2508.16344) (`arXiv:2508.16344v1`, `codes_of_order_6.tex`)
 - **Copyright**: Copyright © 2025 Altaf Alshuhail (retained under the source license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [License Deed](https://creativecommons.org/licenses/by/4.0/) | [Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: In accordance with Section 5 of the CC BY 4.0 legal code, the source work and this adapted formalization are provided as-is without warranties of any kind.
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2508_16344.lean` and `Papers/arxiv_2508_16344/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from the source preprint.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2508_16344/*.lean`) and companion documentation (`README.md`) are an AI-generated mathematical formalization adapted from the source preprint.
 - **Non-Endorsement**: Neither the original authors nor the licensors endorse this adapted work or its maintainers.
 
 ## Scope

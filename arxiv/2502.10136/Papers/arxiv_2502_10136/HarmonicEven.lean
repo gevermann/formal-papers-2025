@@ -47,9 +47,9 @@ number* (`arXiv:2502.10136`), under standard Lean axioms.
   lines 490–514):
   * Definitions and $\rad(G) = \diam(G)$ (line 492): `IsEvenGraph`, `IsEvenGraph.antipode`,
     `IsEvenGraph.radius_eq_ediam`, `IsEvenGraph.radius_eq_diam`, `IsHarmonicEvenGraph`.
-  * Lemma (`\label{lemma:evenD}`, lines 494–496): `IsEvenGraph.dist_of_adj_of_dist_eq_diam`,
+  * Lemma 20 (lines 494–496): `IsEvenGraph.dist_of_adj_of_dist_eq_diam`,
     `IsEvenGraph.dist_antipode_of_adj`.
-  * Proposition (`\label{prop:harmonic-even}`, lines 498–504):
+  * Proposition 21 (lines 498–504):
     `IsHarmonicEvenGraph.not_isRadiusCaptureWin_diam_sub_two`,
     `IsHarmonicEvenGraph.radiusCaptureNumber_eq`,
     `IsHarmonicEvenGraph.radiusCaptureNumber_eq_diam_sub_one`.
@@ -68,7 +68,7 @@ open SimpleGraph
 
 namespace Papers.arxiv_2502_10136
 
-/-! ### 1. Even Graphs, Antipodal Involution, and Lemma `lemma:evenD` -/
+/-! ### 1. Even Graphs, Antipodal Involution, and Lemma 20 -/
 
 section EvenGraphs
 
@@ -283,7 +283,7 @@ theorem IsEvenGraph.edist_antipode_of_adj {G : SimpleGraph V} (hG : IsEvenGraph 
 
 end EvenGraphs
 
-/-! ### 2. Harmonic Even Graphs and Proposition `prop:harmonic-even` -/
+/-! ### 2. Harmonic Even Graphs and Proposition 21 -/
 
 section HarmonicEvenGraphs
 
@@ -383,9 +383,9 @@ theorem Iso.isHarmonicEvenGraph_iff {G : SimpleGraph V} {H : SimpleGraph W} (φ 
     rw [← φ.map_adj_iff] at hadj ⊢
     exact hH.adj_of_adj_dist_eq_diam hu hv hadj
 
-/-- **Robber evasion lemma for Proposition `\label{prop:harmonic-even}`**: if `G` is harmonic even
+/-- **Robber evasion lemma for Proposition 21**: if `G` is harmonic even
 with `2 ≤ G.diam`, the robber maintains the antipodal invariant `r = hG.isEvenGraph.antipode c`
-against capture radius `G.diam - 2` (using `lemma:evenD` on cop moves). -/
+against capture radius `G.diam - 2` (using Lemma 20 on cop moves). -/
 theorem IsHarmonicEvenGraph.not_isRadiusCaptureWin_diam_sub_two {G : SimpleGraph V}
     (hG : IsHarmonicEvenGraph G) (hd : 2 ≤ G.diam) :
     ¬ IsRadiusCaptureWin G (G.diam - 2) := by

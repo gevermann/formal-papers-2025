@@ -29,42 +29,42 @@ representations, tensor-product nonlinearities, and gated nonlinearities).
 ## Main declarations
 
 * **Intertwiners and edge weights**:
-  `Papers.«arxiv-2510.23288».isIntertwiningMap_trivial`,
-  `Papers.«arxiv-2510.23288».EdgeWeight`,
-  `Papers.«arxiv-2510.23288».EdgeWeight.unit`,
-  `Papers.«arxiv-2510.23288».neighborDart`,
-  `Papers.«arxiv-2510.23288».vertexWeightSum`,
-  `Papers.«arxiv-2510.23288».vertexWeightSum_eq_zero_iff_isIsolated`.
+  `Papers.arxiv_2510_23288.isIntertwiningMap_trivial`,
+  `Papers.arxiv_2510_23288.EdgeWeight`,
+  `Papers.arxiv_2510_23288.EdgeWeight.unit`,
+  `Papers.arxiv_2510_23288.neighborDart`,
+  `Papers.arxiv_2510_23288.vertexWeightSum`,
+  `Papers.arxiv_2510_23288.vertexWeightSum_eq_zero_iff_isIsolated`.
 * **Torsor convolution layer (`def:torsor_conv_layer`, `prop:gauge-eq-tor`)**:
-  `Papers.«arxiv-2510.23288».torsorConvApply`,
-  `Papers.«arxiv-2510.23288».torsorConvLayer`,
-  `Papers.«arxiv-2510.23288».torsorConvLayer_of_isIsolated`,
-  `Papers.«arxiv-2510.23288».torsorConvLayer_of_isFeatureSynchronized`,
-  `Papers.«arxiv-2510.23288».torsorConvLayer_preserves_sync`,
-  `Papers.«arxiv-2510.23288».torsorConvLayer_intertwiningMap_preserves_sync`,
-  `Papers.«arxiv-2510.23288».torsorConvLayer_gaugeEquivariant`,
-  `Papers.«arxiv-2510.23288».torsorConvLayer_intertwiningMap_gaugeEquivariant`.
+  `Papers.arxiv_2510_23288.torsorConvApply`,
+  `Papers.arxiv_2510_23288.torsorConvLayer`,
+  `Papers.arxiv_2510_23288.torsorConvLayer_of_isIsolated`,
+  `Papers.arxiv_2510_23288.torsorConvLayer_of_isFeatureSynchronized`,
+  `Papers.arxiv_2510_23288.torsorConvLayer_preserves_sync`,
+  `Papers.arxiv_2510_23288.torsorConvLayer_intertwiningMap_preserves_sync`,
+  `Papers.arxiv_2510_23288.torsorConvLayer_gaugeEquivariant`,
+  `Papers.arxiv_2510_23288.torsorConvLayer_intertwiningMap_gaugeEquivariant`.
 * **Equivariant nonlinearities**:
-  `Papers.«arxiv-2510.23288».IsEquivariantNonlinearity`,
-  `Papers.«arxiv-2510.23288».isEquivariantNonlinearity_def`,
-  `Papers.«arxiv-2510.23288».torsorConvNonlinear_gaugeEquivariant`,
-  `Papers.«arxiv-2510.23288».torsorConvNonlinear_preserves_sync`,
-  `Papers.«arxiv-2510.23288».pointwiseActivationLeftRegular`,
-  `Papers.«arxiv-2510.23288».pointwiseActivationLeftRegular_isEquivariant`,
-  `Papers.«arxiv-2510.23288».reluLeftRegular_isEquivariant`,
-  `Papers.«arxiv-2510.23288».normBasedActivation`,
-  `Papers.«arxiv-2510.23288».normBasedActivation_isEquivariant`,
-  `Papers.«arxiv-2510.23288».unitNormActivation`,
-  `Papers.«arxiv-2510.23288».unitNormActivation_zero`,
-  `Papers.«arxiv-2510.23288».norm_unitNormActivation`,
-  `Papers.«arxiv-2510.23288».unitNormActivation_isEquivariant`,
-  `Papers.«arxiv-2510.23288».tensorSquareActivation`,
-  `Papers.«arxiv-2510.23288».tensorSquareActivation_isEquivariant`,
-  `Papers.«arxiv-2510.23288».tensorProductActivation_isEquivariant`,
-  `Papers.«arxiv-2510.23288».gatedActivation`,
-  `Papers.«arxiv-2510.23288».gatedActivation_isEquivariant`.
+  `Papers.arxiv_2510_23288.IsEquivariantNonlinearity`,
+  `Papers.arxiv_2510_23288.isEquivariantNonlinearity_def`,
+  `Papers.arxiv_2510_23288.torsorConvNonlinear_gaugeEquivariant`,
+  `Papers.arxiv_2510_23288.torsorConvNonlinear_preserves_sync`,
+  `Papers.arxiv_2510_23288.pointwiseActivationLeftRegular`,
+  `Papers.arxiv_2510_23288.pointwiseActivationLeftRegular_isEquivariant`,
+  `Papers.arxiv_2510_23288.reluLeftRegular_isEquivariant`,
+  `Papers.arxiv_2510_23288.normBasedActivation`,
+  `Papers.arxiv_2510_23288.normBasedActivation_isEquivariant`,
+  `Papers.arxiv_2510_23288.unitNormActivation`,
+  `Papers.arxiv_2510_23288.unitNormActivation_zero`,
+  `Papers.arxiv_2510_23288.norm_unitNormActivation`,
+  `Papers.arxiv_2510_23288.unitNormActivation_isEquivariant`,
+  `Papers.arxiv_2510_23288.tensorSquareActivation`,
+  `Papers.arxiv_2510_23288.tensorSquareActivation_isEquivariant`,
+  `Papers.arxiv_2510_23288.tensorProductActivation_isEquivariant`,
+  `Papers.arxiv_2510_23288.gatedActivation`,
+  `Papers.arxiv_2510_23288.gatedActivation_isEquivariant`.
 * **Non-vacuity witness**:
-  `Papers.«arxiv-2510.23288».torsorConvLayer_witness_nontrivial`.
+  `Papers.arxiv_2510_23288.torsorConvLayer_witness_nontrivial`.
 
 ## Source correspondence
 
@@ -81,7 +81,7 @@ representations, tensor-product nonlinearities, and gated nonlinearities).
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u x y z₁ z₂ z₃
 
@@ -107,12 +107,14 @@ theorem isIntertwiningMap_trivial
 
 /-- An edge weight assignment `w : X.Dart → k` on a simple graph `X`, assigning weight
 `w ⟨(u, v), h⟩` to each oriented adjacency `(u, v)`. -/
+@[nolint defsWithUnderscore]
 abbrev EdgeWeight {V : Type u} (X : SimpleGraph V) (k : Type y) : Type _ :=
   X.Dart → k
 
 namespace EdgeWeight
 
 /-- Default unit edge weights `w_{uv} ≡ 1`. -/
+@[expose, nolint defsWithUnderscore]
 def unit {V : Type u} (X : SimpleGraph V) (k : Type y) [One k] : EdgeWeight X k :=
   fun _ ↦ 1
 
@@ -124,6 +126,7 @@ theorem unit_apply {V : Type u} (X : SimpleGraph V) (k : Type y) [One k] (d : X.
 end EdgeWeight
 
 /-- The incoming dart `(u, v)` for a neighbor `u ∈ X.neighborFinset v`. -/
+@[expose, nolint defsWithUnderscore]
 def neighborDart {V : Type u} (X : SimpleGraph V) [X.LocallyFinite]
     (v : V) (u : X.neighborFinset v) : X.Dart :=
   ⟨(u.1, v), ((X.mem_neighborFinset v u.1).mp u.2).symm⟩
@@ -142,6 +145,7 @@ theorem neighborDart_snd {V : Type u} (X : SimpleGraph V) [X.LocallyFinite]
 
 /-- The normalization sum $c_v := \sum_{u \sim v} w_{uv}$ at a vertex `v : V` in a locally
 finite simple graph `X`. -/
+@[expose, nolint defsWithUnderscore]
 def vertexWeightSum {V : Type u} (X : SimpleGraph V) [X.LocallyFinite]
     {k : Type y} [AddCommMonoid k] (w : EdgeWeight X k) (v : V) : k :=
   ∑ u ∈ (X.neighborFinset v).attach, w (neighborDart X v u)
@@ -195,6 +199,7 @@ for $c_v = \sum_{u \sim v} w_{uv} \ne 0$,
 $$(\Phi f_{\mathrm{in}})(v) = c_v^{-1} \sum_{u \sim v} w_{uv}\,
   K(\rho_{\mathrm{in}}(\psi_{uv})^{-1} f_{\mathrm{in}}(u)),$$
 and for $c_v = 0$ (isolated `v`), $(\Phi f_{\mathrm{in}})(v) = K(f_{\mathrm{in}}(v))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def torsorConvApply
     (ρ_in : Representation k G F_in) (ψ : X.EdgePotential G)
     (K : F_in →ₗ[k] F_out) (w : EdgeWeight X k)
@@ -220,6 +225,7 @@ theorem torsorConvApply_def
   rfl
 
 /-- The Torsor Convolution Layer as a `k`-linear map `(V → F_in) →ₗ[k] (V → F_out)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def torsorConvLayer
     (ρ_in : Representation k G F_in) (ψ : X.EdgePotential G)
     (K : F_in →ₗ[k] F_out) (w : EdgeWeight X k) :
@@ -351,6 +357,7 @@ section Nonlinearities
 
 /-- A nonlinear activation map `σ : F → F` is `G`-equivariant for `ρ` if
 `σ (ρ g w) = ρ g (σ w)` for all `g : G` and `w : F`. -/
+@[expose, nolint defsWithUnderscore]
 def IsEquivariantNonlinearity
     {k : Type y} {G : Type x} {F : Type z₁}
     [Semiring k] [Monoid G] [AddCommMonoid F] [Module k F]
@@ -401,6 +408,7 @@ theorem torsorConvNonlinear_preserves_sync
 
 /-- Pointwise activation `f ↦ (h ↦ act (f.coeff h))` on the group algebra `MonoidAlgebra k G`
 for any scalar nonlinearity `act : k → k` with `act 0 = 0` (such as ReLU). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pointwiseActivationLeftRegular
     {k : Type y} {G : Type x} [Semiring k] (act : k → k) (hact0 : act 0 = 0)
     (f : MonoidAlgebra k G) : MonoidAlgebra k G :=
@@ -432,9 +440,14 @@ theorem reluLeftRegular_isEquivariant {G : Type x} [Group G] :
   pointwiseActivationLeftRegular_isEquivariant _ _
 
 /-- Norm-based activation `w ↦ act ‖w‖ • w` on a seminormed `ℝ`-vector space `F`. -/
+@[expose, nolint defsWithUnderscore]
 def normBasedActivation {F : Type z₁} [SeminormedAddCommGroup F] [Module ℝ F]
     (act : ℝ → ℝ) (w : F) : F :=
   act ‖w‖ • w
+
+/-- Definitional characterization of `normBasedActivation`. -/
+theorem normBasedActivation_def {F : Type z₁} [SeminormedAddCommGroup F] [Module ℝ F]
+    (act : ℝ → ℝ) (w : F) : normBasedActivation act w = act ‖w‖ • w := rfl
 
 /-- Every norm-based activation `w ↦ act ‖w‖ • w` is `G`-equivariant for any isometric
 representation `ρ`. -/
@@ -448,9 +461,14 @@ theorem normBasedActivation_isEquivariant
 
 /-- Unit-norm activation $w \mapsto \sigma(\|w\|)\,\frac{w}{\|w\|}$ (returning `0` at `w = 0`)
 on a seminormed `ℝ`-vector space `F`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unitNormActivation {F : Type z₁} [SeminormedAddCommGroup F] [Module ℝ F]
     (act : ℝ → ℝ) (w : F) : F :=
   act ‖w‖ • (‖w‖⁻¹ • w)
+
+/-- Definitional characterization of `unitNormActivation`. -/
+theorem unitNormActivation_def {F : Type z₁} [SeminormedAddCommGroup F] [Module ℝ F]
+    (act : ℝ → ℝ) (w : F) : unitNormActivation act w = act ‖w‖ • (‖w‖⁻¹ • w) := rfl
 
 @[simp]
 theorem unitNormActivation_zero {F : Type z₁} [SeminormedAddCommGroup F] [Module ℝ F]
@@ -476,9 +494,15 @@ theorem unitNormActivation_isEquivariant
   simp [unitNormActivation, hiso g w, map_smul]
 
 /-- Tensor-square nonlinearity `w ↦ w ⊗ₜ[k] w` into the tensor square `F ⊗[k] F`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tensorSquareActivation {k : Type y} {F : Type z₁}
     [CommSemiring k] [AddCommMonoid F] [Module k F] (w : F) : F ⊗[k] F :=
   w ⊗ₜ[k] w
+
+/-- Definitional characterization of `tensorSquareActivation`. -/
+theorem tensorSquareActivation_def {k : Type y} {F : Type z₁}
+    [CommSemiring k] [AddCommMonoid F] [Module k F] (w : F) :
+    tensorSquareActivation (k := k) w = w ⊗ₜ[k] w := rfl
 
 /-- `tensorSquareActivation` intertwines `ρ` with `ρ.tprod ρ`. -/
 theorem tensorSquareActivation_isEquivariant
@@ -502,9 +526,14 @@ theorem tensorProductActivation_isEquivariant
 
 /-- Gated activation `(s, w) ↦ act s • w` where a scalar field `s : k` modulates a vector
 feature `w : F`. -/
+@[expose, nolint defsWithUnderscore]
 def gatedActivation {k : Type y} {F : Type z₁} [Semiring k] [AddCommMonoid F] [Module k F]
     (act : k → k) (p : k × F) : F :=
   act p.1 • p.2
+
+/-- Definitional characterization of `gatedActivation`. -/
+theorem gatedActivation_def {k : Type y} {F : Type z₁} [Semiring k] [AddCommMonoid F] [Module k F]
+    (act : k → k) (p : k × F) : gatedActivation act p = act p.1 • p.2 := rfl
 
 /-- Every gated activation `(s, w) ↦ act s • w` is `G`-equivariant for the product
 representation `(Representation.trivial k G k).prod ρ` acting on `k × F` and `ρ` acting on `F`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hajrudin Fejzić, "The
    Marcinkiewicz-Zygmund Property for Riemann Differences with Geometric Nodes",
-   arXiv:2507.11463, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
+   arXiv:2507.11463v2, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -62,9 +62,9 @@ Lagrange-weighted Riemann differences, general difference operators, the Marcink
 
 ## Source correspondence
 
-Corresponds to Definitions and Notation in Section 1 (`Th8.tex:52-118`), Section 2
-(`Th8.tex:179-235`), Section 3 (`Th8.tex:471-477`), and Section 4 (`Th8.tex:528-602`) of
-`arXiv:2507.11463`.
+Corresponds to Definitions and Notation in Section 1 (`Th11.tex:62-132`), Section 2
+(`Th11.tex:193-241`), Section 3 (`Th11.tex:474-486`), and Section 4 (`Th11.tex:535-611`) of
+`arXiv:2507.11463v2`.
 
 ## Formalization Notes
 
@@ -205,6 +205,7 @@ end AsymptoticAPI
 section PeanoDerivative
 
 /-- `PeanoDifferentiableAt f c n` holds when `f` has an `n`-th order Peano derivative at `c`. -/
+@[nolint defsWithUnderscore]
 def PeanoDifferentiableAt (f : ℝ → ℝ) (c : ℝ) (n : ℕ) : Prop :=
   ∃ fn : ℝ, Real.HasPeanoDerivAt f c n fn
 
@@ -218,6 +219,7 @@ theorem peanoDifferentiableAt_iff (f : ℝ → ℝ) (c : ℝ) (n : ℕ) :
 
 /-- The `n`-th Peano derivative of `f` at `c` (chosen via `Classical.choose` when
 `PeanoDifferentiableAt f c n` holds, and `0` otherwise). -/
+@[nolint defsWithUnderscore]
 noncomputable def peanoDeriv (f : ℝ → ℝ) (c : ℝ) (n : ℕ) : ℝ := by
   classical
   exact if h : ∃ fn : ℝ, Real.HasPeanoDerivAt f c n fn then Classical.choose h else 0
@@ -413,6 +415,7 @@ section RiemannDifference
 
 /-- The Lagrange nodal weights `a_k = (∏ j ≠ k, (b k - b j))⁻¹` associated to nodes
 `b : Fin (n + 1) → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def riemannWeights {n : ℕ} (b : Fin (n + 1) → ℝ) (k : Fin (n + 1)) : ℝ :=
   Lagrange.nodalWeight Finset.univ b k
 
@@ -433,6 +436,7 @@ theorem riemannWeights_ne_zero {n : ℕ} {b : Fin (n + 1) → ℝ} (hb : Functio
 
 /-- The Riemann difference `R_h f(c) = ∑ k, riemannWeights b k * f (c + b k * h)` for nodes
 `b : Fin (n + 1) → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def riemannDiff {n : ℕ} (b : Fin (n + 1) → ℝ) (f : ℝ → ℝ) (c h : ℝ) : ℝ :=
   ∑ k : Fin (n + 1), riemannWeights b k * f (c + b k * h)
 
@@ -446,6 +450,7 @@ theorem riemannDiff_apply {n : ℕ} (b : Fin (n + 1) → ℝ) (f : ℝ → ℝ) 
 
 /-- `HasRiemannDerivAt b f c L` holds when `n! * riemannDiff b f c h / h ^ n → L` as `h → 0`
 along `𝓝[≠] 0`. -/
+@[nolint defsWithUnderscore]
 def HasRiemannDerivAt {n : ℕ} (b : Fin (n + 1) → ℝ) (f : ℝ → ℝ) (c L : ℝ) : Prop :=
   Tendsto (fun h : ℝ ↦ (n ! : ℝ) * riemannDiff b f c h / h ^ n) (𝓝[≠] 0) (𝓝 L)
 
@@ -461,6 +466,7 @@ theorem hasRiemannDerivAt_iff {n : ℕ} (b : Fin (n + 1) → ℝ) (f : ℝ → �
 
 /-- `RiemannDifferentiableAt b f c` holds when the `n`-th Riemann derivative of `f` at `c`
 exists. -/
+@[nolint defsWithUnderscore]
 def RiemannDifferentiableAt {n : ℕ} (b : Fin (n + 1) → ℝ) (f : ℝ → ℝ) (c : ℝ) : Prop :=
   ∃ L : ℝ, HasRiemannDerivAt b f c L
 
@@ -472,6 +478,7 @@ theorem riemannDifferentiableAt_iff {n : ℕ} (b : Fin (n + 1) → ℝ) (f : ℝ
     RiemannDifferentiableAt b f c ↔ ∃ L : ℝ, HasRiemannDerivAt b f c L := by rfl
 
 /-- The `n`-th Riemann derivative of `f` at `c` with nodes `b`, when it exists (`0` otherwise). -/
+@[nolint defsWithUnderscore]
 noncomputable def riemannDeriv {n : ℕ} (b : Fin (n + 1) → ℝ) (f : ℝ → ℝ) (c : ℝ) : ℝ := by
   classical
   exact if h : ∃ L : ℝ, HasRiemannDerivAt b f c L then Classical.choose h else 0
@@ -505,6 +512,7 @@ end RiemannDifference
 section GeneralDifference
 
 /-- Complex-valued linear difference operator `Df(h) = ∑ k ∈ s, a k * f (b k * h)`. -/
+@[nolint defsWithUnderscore]
 def diffOp {ι : Type*} (s : Finset ι) (a : ι → ℂ) (b : ι → ℝ) (f : ℝ → ℂ) (h : ℝ) : ℂ :=
   ∑ k ∈ s, a k * f (b k * h)
 
@@ -562,6 +570,7 @@ theorem diffOp_isLittleO_of_ne_zero {ι : Type*} (s : Finset ι) (a : ι → ℂ
   diffOp_isLittleO s a b hf fun k hk hbk ↦ absurd hbk (hb k hk)
 
 /-- Real-valued linear difference operator `Df(h) = ∑ k ∈ s, a k * f (b k * h)`. -/
+@[nolint defsWithUnderscore]
 def realDiffOp {ι : Type*} (s : Finset ι) (a : ι → ℝ) (b : ι → ℝ) (f : ℝ → ℝ) (h : ℝ) : ℝ :=
   ∑ k ∈ s, a k * f (b k * h)
 
@@ -609,6 +618,7 @@ theorem riemannDiff_eq_realDiffOp_translate {n : ℕ} (b : Fin (n + 1) → ℝ)
 
 /-- A complex difference operator `diffOp s a b` is of order `n` if it annihilates all monomials
 `x ^ j` for `j < n` and acts as a nonzero scalar multiple `c * h ^ n` on `x ^ n`. -/
+@[nolint defsWithUnderscore]
 def IsDifferenceOfOrder {ι : Type*} (s : Finset ι) (a : ι → ℂ) (b : ι → ℝ) (n : ℕ) : Prop :=
   (∀ j < n, ∀ h : ℝ, diffOp s a b (fun x : ℝ ↦ (x : ℂ) ^ j) h = 0) ∧
     ∃ c : ℂ, c ≠ 0 ∧ ∀ h : ℝ, diffOp s a b (fun x : ℝ ↦ (x : ℂ) ^ n) h = c * (h : ℂ) ^ n
@@ -651,6 +661,7 @@ theorem isDifferenceOfOrder_iff_sum {ι : Type*} (s : Finset ι) (a : ι → ℂ
 
 /-- A real difference operator `realDiffOp s a b` is of order `n` if it annihilates all
 monomials `x ^ j` for `j < n` and acts as a nonzero multiple `c * h ^ n` on `x ^ n`. -/
+@[nolint defsWithUnderscore]
 def IsRealDifferenceOfOrder {ι : Type*} (s : Finset ι) (a : ι → ℝ) (b : ι → ℝ) (n : ℕ) : Prop :=
   (∀ j < n, ∀ h : ℝ, realDiffOp s a b (fun x : ℝ ↦ x ^ j) h = 0) ∧
     ∃ c : ℝ, c ≠ 0 ∧ ∀ h : ℝ, realDiffOp s a b (fun x : ℝ ↦ x ^ n) h = c * h ^ n
@@ -703,6 +714,7 @@ theorem isRealDifferenceOfOrder_iff_complex {ι : Type*} (s : Finset ι) (a : ι
 
 /-- The Marcinkiewicz-Zygmund (MZ) property of order `n` for complex-valued functions:
 `f = o(h ^ (n - 1))` and `Df = o(h ^ n)` imply `f = o(h ^ n)` along `𝓝[≠] 0`. -/
+@[nolint defsWithUnderscore]
 def HasMZProperty {ι : Type*} (s : Finset ι) (a : ι → ℂ) (b : ι → ℝ) (n : ℕ) : Prop :=
   ∀ f : ℝ → ℂ,
     (f =o[𝓝[≠] 0] fun h : ℝ ↦ h ^ (n - 1)) →
@@ -725,6 +737,7 @@ theorem hasMZProperty_iff {ι : Type*} (s : Finset ι) (a : ι → ℂ) (b : ι 
             (f =o[𝓝[≠] 0] fun h : ℝ ↦ h ^ n) := by rfl
 
 /-- The Marcinkiewicz-Zygmund (MZ) property of order `n` for real-valued functions. -/
+@[nolint defsWithUnderscore]
 def HasRealMZProperty {ι : Type*} (s : Finset ι) (a : ι → ℝ) (b : ι → ℝ) (n : ℕ) : Prop :=
   ∀ f : ℝ → ℝ,
     (f =o[𝓝[≠] 0] fun h : ℝ ↦ h ^ (n - 1)) →
@@ -777,6 +790,7 @@ section GeometricOperators
 /-- The critical modulus annulus `𝒜_q` for order `n`:
 `{z ∈ ℂ | |q| ^ (n - 1) < ‖z‖ ≤ |q| ^ n}` when `|q| > 1`, and
 `{z ∈ ℂ | |q| ^ n ≤ ‖z‖ < |q| ^ (n - 1)}` when `|q| < 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def criticalAnnulus (q : ℝ) (n : ℕ) : Set ℂ :=
   if 1 < |q| then {z : ℂ | |q| ^ (n - 1) < ‖z‖ ∧ ‖z‖ ≤ |q| ^ n}
   else if |q| < 1 then {z : ℂ | |q| ^ n ≤ ‖z‖ ∧ ‖z‖ < |q| ^ (n - 1)}
@@ -838,21 +852,25 @@ theorem mem_criticalAnnulus_inv_iff {q : ℝ} (hq0 : q ≠ 0) (n : ℕ) {z : ℂ
     exact and_comm
 
 /-- Finite index set `{none} ∪ {some k | k ≤ p.natDegree}` for `geoDiffOp`. -/
+@[nolint defsWithUnderscore]
 def geoFinset (p : ℂ[X]) : Finset (Option ℕ) :=
   insert none ((Finset.range (p.natDegree + 1)).image some)
 
 /-- Node map `none ↦ 0`, `some k ↦ q ^ k` for `geoDiffOp`. -/
+@[nolint defsWithUnderscore]
 def geoNodes (q : ℝ) : Option ℕ → ℝ
   | none => 0
   | some k => q ^ k
 
 /-- Coefficient map `none ↦ -p.eval 1`, `some k ↦ p.coeff k` for `geoDiffOp`. -/
+@[nolint defsWithUnderscore]
 def geoCoeffs (p : ℂ[X]) : Option ℕ → ℂ
   | none => -p.eval 1
   | some k => p.coeff k
 
 /-- Geometric-node difference operator with `0` node weight `-p(1)`:
 `Df(h) = -p(1) f(0) + ∑ k ≤ deg p, p_k f(q ^ k * h)`. -/
+@[nolint defsWithUnderscore]
 def geoDiffOp (p : ℂ[X]) (q : ℝ) (f : ℝ → ℂ) (h : ℝ) : ℂ :=
   (-p.eval 1) * f 0 + ∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k * f (q ^ k * h)
 
@@ -869,6 +887,7 @@ theorem geoDiffOp_apply (p : ℂ[X]) (q : ℝ) (f : ℝ → ℂ) (h : ℝ) :
 
 /-- Geometric-node difference operator `geoDiffOpNoZero` without the `f(0)` term:
 `Rf(h) = ∑ k ≤ deg p, p_k f(q ^ k * h)`. -/
+@[nolint defsWithUnderscore]
 def geoDiffOpNoZero (p : ℂ[X]) (q : ℝ) (f : ℝ → ℂ) (h : ℝ) : ℂ :=
   ∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k * f (q ^ k * h)
 
@@ -882,6 +901,7 @@ theorem geoDiffOpNoZero_apply (p : ℂ[X]) (q : ℝ) (f : ℝ → ℂ) (h : ℝ)
       ∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k * f (q ^ k * h) := by rfl
 
 /-- Real-coefficient geometric-node difference operator. -/
+@[nolint defsWithUnderscore]
 def geoDiffOpReal (p : ℝ[X]) (q : ℝ) (f : ℝ → ℝ) (h : ℝ) : ℝ :=
   (-p.eval 1) * f 0 + ∑ k ∈ Finset.range (p.natDegree + 1), p.coeff k * f (q ^ k * h)
 
@@ -917,6 +937,7 @@ theorem geoDiffOpReal_eq_realDiffOp (p : ℝ[X]) (q : ℝ) (f : ℝ → ℝ) (h 
   simp [hdeg, geoNodes]
 
 /-- Even symbol polynomial `r⁺(x) = pPos + pNeg`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symmPlusPoly (pPos pNeg : ℂ[X]) : ℂ[X] := pPos + pNeg
 
 theorem symmPlusPoly_def (pPos pNeg : ℂ[X]) :
@@ -928,6 +949,7 @@ theorem symmPlusPoly_apply (pPos pNeg : ℂ[X]) (x : ℂ) :
   rw [symmPlusPoly, Polynomial.eval_add]
 
 /-- Odd symbol polynomial `r⁻(x) = pPos - pNeg`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symmMinusPoly (pPos pNeg : ℂ[X]) : ℂ[X] := pPos - pNeg
 
 theorem symmMinusPoly_def (pPos pNeg : ℂ[X]) :
@@ -939,6 +961,7 @@ theorem symmMinusPoly_apply (pPos pNeg : ℂ[X]) (x : ℂ) :
   rw [symmMinusPoly, Polynomial.eval_sub]
 
 /-- Real-coefficient even symbol polynomial `r⁺(x) = pPos + pNeg`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symmPlusPolyReal (pPos pNeg : ℝ[X]) : ℝ[X] := pPos + pNeg
 
 theorem symmPlusPolyReal_def (pPos pNeg : ℝ[X]) :
@@ -950,6 +973,7 @@ theorem symmPlusPolyReal_apply (pPos pNeg : ℝ[X]) (x : ℝ) :
   rw [symmPlusPolyReal, Polynomial.eval_add]
 
 /-- Real-coefficient odd symbol polynomial `r⁻(x) = pPos - pNeg`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symmMinusPolyReal (pPos pNeg : ℝ[X]) : ℝ[X] := pPos - pNeg
 
 theorem symmMinusPolyReal_def (pPos pNeg : ℝ[X]) :
@@ -961,17 +985,20 @@ theorem symmMinusPolyReal_apply (pPos pNeg : ℝ[X]) (x : ℝ) :
   rw [symmMinusPolyReal, Polynomial.eval_sub]
 
 /-- Finite index set `{none} ∪ {some (k, sgn) | k ≤ max deg pPos deg pNeg}` for `symmGeoDiffOp`. -/
+@[nolint defsWithUnderscore]
 def symmGeoFinset (pPos pNeg : ℂ[X]) : Finset (Option (ℕ × Bool)) :=
   insert none
     ((Finset.range (max pPos.natDegree pNeg.natDegree + 1) ×ˢ Finset.univ).image some)
 
 /-- Node map for `symmGeoDiffOp`: `0`, `q ^ k`, and `-(q ^ k)`. -/
+@[nolint defsWithUnderscore]
 def symmGeoNodes (q : ℝ) : Option (ℕ × Bool) → ℝ
   | none => 0
   | some (k, true) => q ^ k
   | some (k, false) => -(q ^ k)
 
 /-- Coefficient map for `symmGeoDiffOp`. -/
+@[nolint defsWithUnderscore]
 def symmGeoCoeffs (pPos pNeg : ℂ[X]) : Option (ℕ × Bool) → ℂ
   | none => -(pPos.eval 1 + pNeg.eval 1)
   | some (k, true) => pPos.coeff k
@@ -979,6 +1006,7 @@ def symmGeoCoeffs (pPos pNeg : ℂ[X]) : Option (ℕ × Bool) → ℂ
 
 /-- Symmetric geometric-node difference operator:
 `Df(h) = -(pPos(1) + pNeg(1)) f(0) + ∑ k, (pPos_k f(q^k h) + pNeg_k f(-q^k h))`. -/
+@[nolint defsWithUnderscore]
 def symmGeoDiffOp (pPos pNeg : ℂ[X]) (q : ℝ) (f : ℝ → ℂ) (h : ℝ) : ℂ :=
   (-(pPos.eval 1 + pNeg.eval 1)) * f 0 +
     ∑ k ∈ Finset.range (max pPos.natDegree pNeg.natDegree + 1),
@@ -998,6 +1026,7 @@ theorem symmGeoDiffOp_apply (pPos pNeg : ℂ[X]) (q : ℝ) (f : ℝ → ℂ) (h 
           (pPos.coeff k * f (q ^ k * h) + pNeg.coeff k * f (-(q ^ k) * h)) := by rfl
 
 /-- Real-coefficient symmetric geometric-node difference operator. -/
+@[nolint defsWithUnderscore]
 def symmGeoDiffOpReal (pPos pNeg : ℝ[X]) (q : ℝ) (f : ℝ → ℝ) (h : ℝ) : ℝ :=
   (-(pPos.eval 1 + pNeg.eval 1)) * f 0 +
     ∑ k ∈ Finset.range (max pPos.natDegree pNeg.natDegree + 1),

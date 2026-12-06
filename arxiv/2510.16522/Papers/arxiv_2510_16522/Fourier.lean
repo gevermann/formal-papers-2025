@@ -36,7 +36,7 @@ This module formalizes Section 4 of *On the density of Kravitz sets* (`arXiv:251
    `autocorr A x = δ(A)^2 + ∑_{m=1}^{(n-1)/2} κ_m cos(2π m x / n)` (`autocorr_eq_cosine_sum`).
 3. **Extended LP coupling**: For any witness tuple `x : Fin m → ZMod n` and indices `i, j`, we
    prove `autocorr A (x i - x j) = aggregateDensity A x {i, j}` (`autocorr_sub_eq_aggregateDensity`)
-   and deduce the coupled Fourier-LP constraint `\eqref{e:ie2}` (`fourier_lp_constraint`).
+   and deduce the coupled Fourier-LP constraint (`main.tex:367`, `fourier_lp_constraint`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ This module formalizes Section 4 of *On the density of Kravitz sets* (`arXiv:251
 
 - `main.tex:358-360`: `autocorr`, `autocorr_eq_conv`, `fourierWeight`, `fourierWeight_nonneg`,
   `autocorr_eq_cosine_sum`
-- `main.tex:361-368` (`\label{ie2}`, `\eqref{e:ie2}`): `autocorr_sub_eq_aggregateDensity`,
+- `main.tex:361-368` (Section 4, Eq. (8)): `autocorr_sub_eq_aggregateDensity`,
   `fourier_lp_constraint`
 
 ## Formalization Notes
@@ -72,7 +72,8 @@ namespace Papers.arxiv_2510_16522
 section Autocorrelation
 
 /-- The autocorrelation density `f(x) = δ(A ∩ (A - x))` of a subset `A ⊆ ZMod n`. -/
-@[expose] noncomputable def autocorr {n : ℕ} (A : Finset (ZMod n)) (x : ZMod n) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def autocorr {n : ℕ} (A : Finset (ZMod n)) (x : ZMod n) : ℝ :=
   density (A ∩ ((-x) +ᵥ A))
 
 /-- Definitional unfolding of `autocorr`. -/
@@ -147,7 +148,8 @@ section CosineExpansion
 
 /-- Nonnegative Fourier coefficient `\kappa_m = 2 |∑_{a ∈ A} e^{2π i m a / n}|^2 / n^2`
 for frequency `m`. -/
-@[expose] noncomputable def fourierWeight {n : ℕ} [NeZero n] (A : Finset (ZMod n)) (m : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def fourierWeight {n : ℕ} [NeZero n] (A : Finset (ZMod n)) (m : ℕ) : ℝ :=
   2 * ‖∑ a ∈ A, ((AddChar.zmod n (m : ZMod n) a : Circle) : ℂ)‖ ^ 2 / (n : ℝ) ^ 2
 
 /-- Definitional unfolding of `fourierWeight`. -/
@@ -431,7 +433,7 @@ theorem autocorr_sub_eq_aggregateDensity {n m : ℕ} [NeZero n] (A : Finset (ZMo
       ring
   rw [← hshift, Finset.card_vadd_finset]
 
-/-- **Coupled Fourier--LP constraint (`\eqref{e:ie2}`, `main.tex:367`)**: for any odd `n ≥ 1`,
+/-- **Coupled Fourier--LP constraint** (Eq. (8), `main.tex:367`): for any odd `n ≥ 1`,
 `A ⊆ ZMod n`, witness tuple `x : Fin m → ZMod n`, and indices `i, j : Fin m`,
 `δ(A)^2 + ∑_{k=1}^{(n-1)/2} \kappa_k \cos(2π k (x_i - x_j) / n) = \overline{a}_X({i, j})`. -/
 theorem fourier_lp_constraint {n m : ℕ} [NeZero n] (hn : Odd n)

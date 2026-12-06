@@ -15,9 +15,9 @@ public import PaperLib.Combinatorics.SpectralGraph.MultipartiteSpectrum
 public import PaperLib.Combinatorics.SpectralGraph.SpectralTuran
 public import PaperLib.Combinatorics.WeightedSpectrum.DegreeWeighted
 public import Mathlib.Analysis.Matrix.Normed
-public import Papers.arxiv_2510_26410.Defs
 
 import Mathlib.Tactic.FinCases
+import Papers.arxiv_2510_26410.Defs
 
 /-!
 # Complete Multipartite Partition Predicates and Extremal Carriers (`arXiv:2510.26410`)
@@ -64,7 +64,8 @@ variable {V : Type*}
 
 /-- `P : Fin r → Finset V` partitions `S` into `r` nonempty pairwise disjoint independent sets
 that are pairwise completely joined in `G`. -/
-@[expose] def IsCompleteMultipartiteOn (G : SimpleGraph V) (S : Set V) {r : ℕ}
+@[expose, nolint defsWithUnderscore]
+def IsCompleteMultipartiteOn (G : SimpleGraph V) (S : Set V) {r : ℕ}
     (P : Fin r → Finset V) : Prop :=
   (∀ i, (P i).Nonempty) ∧
     Pairwise (fun i j ↦ Disjoint (P i) (P j)) ∧
@@ -84,7 +85,8 @@ theorem isCompleteMultipartiteOn_iff (G : SimpleGraph V) (S : Set V) {r : ℕ}
   Iff.rfl
 
 /-- `G` is a regular complete `r`-partite graph (`r ≥ 2`, common part size `t ≥ 1`). -/
-@[expose] def IsRegularCompleteMultipartite (G : SimpleGraph V) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsRegularCompleteMultipartite (G : SimpleGraph V) : Prop :=
   ∃ r t : ℕ, 2 ≤ r ∧ 1 ≤ t ∧ Nonempty (G ≃g SimpleGraph.completeEquipartiteGraph r t)
 
 @[simp]
@@ -94,7 +96,8 @@ theorem isRegularCompleteMultipartite_iff (G : SimpleGraph V) :
   Iff.rfl
 
 /-- Characteristic projection `1_S ∘ u` of `u : V → ℝ` onto `S : Finset V`. -/
-@[expose] def partVec [DecidableEq V] (S : Finset V) (u : V → ℝ) : V → ℝ :=
+@[expose, nolint defsWithUnderscore]
+def partVec [DecidableEq V] (S : Finset V) (u : V → ℝ) : V → ℝ :=
   fun v ↦ if v ∈ S then u v else 0
 
 @[simp]
@@ -103,7 +106,8 @@ theorem partVec_apply [DecidableEq V] (S : Finset V) (u : V → ℝ) (v : V) :
   rfl
 
 /-- Complement projection `(1 - 1_S) ∘ u` of `u : V → ℝ` off `S : Finset V`. -/
-@[expose] def complPartVec [DecidableEq V] (S : Finset V) (u : V → ℝ) : V → ℝ :=
+@[expose, nolint defsWithUnderscore]
+def complPartVec [DecidableEq V] (S : Finset V) (u : V → ℝ) : V → ℝ :=
   fun v ↦ if v ∈ S then 0 else u v
 
 @[simp]
@@ -112,7 +116,8 @@ theorem complPartVec_apply [DecidableEq V] (S : Finset V) (u : V → ℝ) (v : V
   rfl
 
 /-- Extremal equality condition (`thm:main`) for a graph `G` with at least one edge. -/
-@[expose] def IsWeightedTuranExtremal [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+@[expose, nolint defsWithUnderscore]
+def IsWeightedTuranExtremal [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (w : V → V → ℝ) : Prop :=
   ∃ (r : ℕ) (P : Fin r → Finset V) (u : V → ℝ) (σ : ℝ),
     2 ≤ r ∧

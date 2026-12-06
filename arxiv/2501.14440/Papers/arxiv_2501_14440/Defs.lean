@@ -71,15 +71,15 @@ with deep linear Graph Neural Networks (GNNs):
 ## Source correspondence
 
 Corresponds to `A07_paper1.tex` (`arXiv:2501.14440v1`):
-- Section 2.1 (`\label{sec:prelim}`, lines 171–224): `IsGraphShiftOperator`, `selfLoopAdjMatrix`,
+- Section 2.1 (lines 171–224): `IsGraphShiftOperator`, `selfLoopAdjMatrix`,
   `rowNormSelfLoopShift`, `colNormSelfLoopShift`, `symNormSelfLoopShift`,
-  Definition 2.1 (`\label{eqn:linear_GNN}`: `Weights`, `layerRep`, `linearGNN`, `weightProduct`),
-  `\label{eqn:trainingloss}` (`trainingLoss`, `optimalTrainingLoss`), `IsNonIncreasingHidden`,
+  Definition 2.1 (Eq. 2.1: `Weights`, `layerRep`, `linearGNN`, `weightProduct`),
+  Eq. (2.2) (`trainingLoss`, `optimalTrainingLoss`), `IsNonIncreasingHidden`,
   `matrixMoorePenrose`, `colSpaceProj`.
 - Section 2.2 (lines 277–340): `IsFullRank`, `minSingularValue`, `smallestPosSingularValue`.
 - Section 3:
   `relativeLoss`, `partialGradLoss`, `IsGradientFlow`, `initBeta`, `initRadius`.
-- Section 4 (`\label{sec:min_energy}`, lines 557–568): `IsBalanced`, `weightEnergy`,
+- Section 4 (lines 557–568): `IsBalanced`, `weightEnergy`,
   `IsMinEnergyFactorization`.
 - Section 5: `gradDescentStep`,
   `gradDescentIter`.
@@ -818,5 +818,14 @@ theorem isMinEnergyFactorization_iff {H : ℕ} {d : Fin (H + 2) → ℕ}
     IsMinEnergyFactorization M W ↔
       weightProduct W = M ∧
         ∀ W' : Weights H d, weightProduct W' = M → weightEnergy W ≤ weightEnergy W' := by rfl
+
+attribute [nolint defsWithUnderscore]
+  IsGraphShiftOperator selfLoopAdjMatrix rowNormSelfLoopShift colNormSelfLoopShift
+  symNormSelfLoopShift Weights layerRep linearGNN prefixWeightProduct weightProduct
+  suffixWeightProduct IsNonIncreasingHidden IsFullRank minSingularValue smallestPosSingularValue
+  matrixMoorePenrose colSpaceProj matrixVecEquiv WeightVec weightsVecEquiv trainingLoss
+  optimalTrainingLoss relativeLoss lossOnWeightVec partialGradLoss IsGradientFlow
+  gradDescentStep gradDescentIter initBeta initRadius IsBalanced weightEnergy
+  IsMinEnergyFactorization
 
 end Papers.arxiv_2501_14440

@@ -33,11 +33,11 @@ terminal cost matrix `F` when the control cost matrix `R` is given:
    `kroneckerObsH A B` (`\tilde{H}`) and `kroneckerObsN A B` (`\tilde{N}`), and their
    duplication-reduced forms `kroneckerObsHDup` and `kroneckerObsNDup`, together with their
    vectorization identities and shared nullspaces.
-2. **Controllability equivalence (`\label{Proposition:tilde_Gamma_controllability}`)**:
+2. **Controllability equivalence (Proposition 4.2, `jssc-module.tex:567`)**:
    `(kroneckerCtrlMatrix A B)ᵀ` has full column rank `n * n` (equivalently injective `mulVec`)
    if and only if `(A, B)` is controllable, and `(kroneckerCtrlMatrix A B)ᵀ * duplicationMatrix`
    has full column rank `n * (n + 1) / 2` if and only if `(A, B)` is controllable.
-3. **Affine solution spaces for `Q` and `F` (`\label{theorem:GivenR_QF_solution_space}`)**:
+3. **Affine solution spaces for `Q` and `F` (Theorem 4.3, `jssc-module.tex:609`)**:
    given `(Q₁, F₁) ∈ problem2bSolutions A B R K t₀ t_f` with `t₀ < t_f` and `K` continuous on
    `[t₀, t_f]`, `problem2aQSolutions A B R F₁ K t₀ t_f` consists of all `Q ≽ 0` of the form
    `Q₁ + ΔQ` with `ΔQ` symmetric and `(kroneckerCtrlMatrix A B)ᵀ *ᵥ ΔQ.vec = 0`, and
@@ -76,24 +76,22 @@ terminal cost matrix `F` when the control cost matrix `R` is given:
 
 Corresponds to `arXiv:2510.04083v1`
 (`jssc-module.tex`, lines 521–670):
-- `\label{equ:matrix_tildeA_tildeB}`, `\label{equ:tilde_H_tilde_N}`,
-  `\label{equ:controllability_matrix_constructed_system}`: `kroneckerLyapOp`, `kroneckerInputOp`,
+- Eqs. (14), (16), (17) (`jssc-module.tex:536-555`): `kroneckerLyapOp`, `kroneckerInputOp`,
   `kroneckerCtrlMatrix`, `kroneckerObsH`, `kroneckerObsN`, `kroneckerObsHDup`, `kroneckerObsNDup`.
-- `\label{equ:vectorization_givenR_deltaP_deltaQ}`, `\label{equ:vectorization_deltaP_deltaQ}`:
+- Eqs. (13), (15) (`jssc-module.tex:530-542`):
   `kroneckerLyapOp_transpose_mulVec_vec`, `kroneckerInputOp_transpose_mulVec_vec`,
   `kroneckerCtrlMatrix_transpose_mulVec_eq_zero_iff`, `ker_kroneckerObsH_eq`,
   `ker_kroneckerObsN_eq`, `ker_kroneckerObsHDup_eq`, `ker_kroneckerObsNDup_eq`.
-- `\label{Proposition:tilde_Gamma_controllability}`:
+- Proposition 4.2 (`jssc-module.tex:567-573`):
   `injective_kroneckerCtrlMatrix_transpose_mulVec_iff`, `rank_kroneckerCtrlMatrix_transpose_eq_iff`,
   `injective_kroneckerCtrlMatrix_transpose_mul_duplicationMatrix_iff`,
   `rank_kroneckerCtrlMatrix_transpose_mul_duplicationMatrix_eq_iff`.
-- `\label{theorem:GivenR_QF_solution_space}`, `\label{equ:GivenR_solution_space_Q}`,
-  `\label{equ:GivenR_solution_space_F}`: `mem_problem2aQSolutions_iff_fixed_F`,
+- Theorem 4.3, Eqs. (20)–(21) (`jssc-module.tex:609-623`): `mem_problem2aQSolutions_iff_fixed_F`,
   `mem_problem2aFSolutions_iff_fixed_Q`, `problem2aQSolutions_eq_singleton_of_isControllable`,
   `problem2aFSolutions_eq_singleton_of_isControllable`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MeasureTheory Set
 open scoped Kronecker Matrix Topology
@@ -108,7 +106,7 @@ variable {n m : ℕ}
 
 /-- The Kronecker-lifted state matrix `-kroneckerSum A A = -(A ⊗ₖ 1 + 1 ⊗ₖ A)` governing
 vectorized matrix Lyapunov dynamics. -/
-def kroneckerLyapOp (A : Matrix (Fin n) (Fin n) ℝ) :
+@[expose] def kroneckerLyapOp (A : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   -kroneckerSum A A
 
@@ -121,7 +119,7 @@ theorem kroneckerLyapOp_apply (A : Matrix (Fin n) (Fin n) ℝ) (r c : Fin n × F
     kroneckerLyapOp A r c = -(kroneckerSum A A r c) := rfl
 
 /-- The Kronecker-lifted input matrix `(1 : Matrix (Fin n) (Fin n) ℝ) ⊗ₖ B`. -/
-def kroneckerInputOp (B : Matrix (Fin n) (Fin m) ℝ) :
+@[expose] def kroneckerInputOp (B : Matrix (Fin n) (Fin m) ℝ) :
     Matrix (Fin n × Fin n) (Fin n × Fin m) ℝ :=
   (1 : Matrix (Fin n) (Fin n) ℝ) ⊗ₖ B
 
@@ -136,7 +134,7 @@ theorem kroneckerInputOp_apply (B : Matrix (Fin n) (Fin m) ℝ)
 
 /-- The controllability matrix of the Kronecker-lifted system `(kroneckerLyapOp A,
 kroneckerInputOp B)` up to horizon `n * n`. -/
-def kroneckerCtrlMatrix (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
+@[expose] def kroneckerCtrlMatrix (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
     Matrix (Fin n × Fin n) (Fin (n * n) × (Fin n × Fin m)) ℝ :=
   Matrix.of fun r (k, c) ↦ (kroneckerLyapOp A ^ (k : ℕ) * kroneckerInputOp B) r c
 
@@ -153,7 +151,7 @@ theorem kroneckerCtrlMatrix_apply (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (
 
 /-- The extended observability-type matrix stacking
 `((kroneckerLyapOp A) ^ k * kroneckerInputOp B)ᵀ` for `0 ≤ k ≤ n * n`. -/
-def kroneckerObsH (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
+@[expose] def kroneckerObsH (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
     Matrix (Fin (n * n + 1) × (Fin n × Fin m)) (Fin n × Fin n) ℝ :=
   Matrix.of fun (k, r) c ↦ (kroneckerLyapOp A ^ (k : ℕ) * kroneckerInputOp B) c r
 
@@ -170,7 +168,7 @@ theorem kroneckerObsH_apply (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n)
 
 /-- The shifted observability-type matrix multiplying `ΔQ.vec` in the differentiated vectorized
 trajectory relation. -/
-def kroneckerObsN (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
+@[expose] def kroneckerObsN (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
     Matrix (Fin (n * n + 1) × (Fin n × Fin m)) (Fin n × Fin n) ℝ :=
   Matrix.of fun (k, r) c ↦
     if (k : ℕ) = 0 then 0 else -((kroneckerLyapOp A ^ ((k : ℕ) - 1) * kroneckerInputOp B) c r)
@@ -190,7 +188,7 @@ theorem kroneckerObsN_apply (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n)
 
 /-- Right-multiplication of `kroneckerObsH A B` by the duplication matrix
 `duplicationMatrix ℝ (Fin n)`. -/
-def kroneckerObsHDup (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
+@[expose] def kroneckerObsHDup (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
     Matrix (Fin (n * n + 1) × (Fin n × Fin m)) (HalfVecIdx (Fin n)) ℝ :=
   kroneckerObsH A B * duplicationMatrix ℝ (Fin n)
 
@@ -200,7 +198,7 @@ theorem kroneckerObsHDup_def (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n
 
 /-- Right-multiplication of `kroneckerObsN A B` by the duplication matrix
 `duplicationMatrix ℝ (Fin n)`. -/
-def kroneckerObsNDup (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
+@[expose] def kroneckerObsNDup (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ) :
     Matrix (Fin (n * n + 1) × (Fin n × Fin m)) (HalfVecIdx (Fin n)) ℝ :=
   kroneckerObsN A B * duplicationMatrix ℝ (Fin n)
 
@@ -613,7 +611,7 @@ theorem rank_kroneckerCtrlMatrix_transpose_mul_duplicationMatrix_eq_iff
 
 end KroneckerControllability
 
-/-! ### 3. Affine Solution Spaces for State and Terminal Costs (Theorem 3) -/
+/-! ### 3. Affine Solution Spaces for State and Terminal Costs (Theorem 4.3) -/
 
 section StateAndTerminalCostSpaces
 

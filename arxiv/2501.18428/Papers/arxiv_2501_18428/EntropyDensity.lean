@@ -29,26 +29,26 @@ gradient entropy estimate.
 
 ## Main declarations
 
-* `rawEntropyG`: raw entropy density `x ↦ x * log x` (`\label{1.defg}`).
-* `entropyF`: truncated nonnegative entropy density (`\label{1.deff}`), with
+* `rawEntropyG`: raw entropy density `x ↦ x * log x` (Eq. (4)).
+* `entropyF`: truncated nonnegative entropy density (Eq. (29)), with
   `continuous_entropyF`, `monotone_entropyF`, `monotoneOn_entropyF`, `convexOn_entropyF`, and
   `entropyF_mul_le`.
 * `entropyScalingG`: explicit nonnegative scaling function for `entropyF`, with
   `entropyScalingG_nonneg`, `entropyF_div_ge`, `abs_sub_entropyScalingG_le`, and
-  `exists_entropyScaling_bounds` (`\label{technical}`).
+  `exists_entropyScaling_bounds` (Lemma 4).
 * `entropyF_sum_mul_le`: weighted finite-sum convexity inequality for `entropyF`
-  (`\label{convexity inequality of f}`).
+  (Lemma 5).
 
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* `\label{1.defg}`: `rawEntropyG`, `rawEntropyG_def`.
-* `\label{1.deff}`: `entropyF`, `entropyF_def`, `entropyF_nonneg`, `continuous_entropyF`,
+* Eq. (4): `rawEntropyG`, `rawEntropyG_def`.
+* Eq. (29): `entropyF`, `entropyF_def`, `entropyF_nonneg`, `continuous_entropyF`,
   `monotone_entropyF`, `monotoneOn_entropyF`, `convexOn_entropyF`.
-* `\label{lem.fpartial}` (multiplicative scaling step): `entropyF_mul_le`.
-* `\label{technical}`: `entropyScalingG`, `entropyScalingG_nonneg`, `entropyF_div_ge`,
+* Lemma 8 (multiplicative scaling step): `entropyF_mul_le`.
+* Lemma 4: `entropyScalingG`, `entropyScalingG_nonneg`, `entropyF_div_ge`,
   `abs_sub_entropyScalingG_le`, `exists_entropyScaling_bounds`.
-* `\label{convexity inequality of f}`: `entropyF_sum_mul_le`.
+* Lemma 5: `entropyF_sum_mul_le`.
 
 ## Formalization notes
 
@@ -61,7 +61,7 @@ open Filter Set Topology
 
 namespace Papers.arxiv_2501_18428
 
-/-- Raw entropy density `g(x) = x * log x` (`\label{1.defg}`). -/
+/-- Raw entropy density `g(x) = x * log x` (Eq. (4)). -/
 noncomputable def rawEntropyG (x : ℝ) : ℝ := x * Real.log x
 
 /-- Definitional unfolding of `rawEntropyG`. -/

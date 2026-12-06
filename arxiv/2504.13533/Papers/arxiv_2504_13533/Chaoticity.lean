@@ -25,12 +25,12 @@ import Mathlib.Topology.MetricSpace.Antilipschitz
 
 This module formalizes the additive subspace `A_N` of `H_N = L²(S_N, σ_N)` consisting of mean-zero
 sums of single-particle functions, proves that every `f ∈ A_N` admits a canonical representation
-`f = ∑_j ι_j(φ_j)` with `⟪φ_j, 1⟫ = 0` and `∑_j ⟪φ_j, ϕ_1⟫ = 0` (Lemma `\label{CANREP}`), proves
+`f = ∑_j ι_j(φ_j)` with `⟪φ_j, 1⟫ = 0` and `∑_j ⟪φ_j, ϕ_1⟫ = 0` (Lemma 3.5), proves
 the two-sided chaoticity `L²` norm equivalence
 `(1 - 2 / N) ∑_j ‖φ_j‖² ≤ ‖f‖² ≤ (1 + 2 / N) ∑_j ‖φ_j‖²` for all `N ≥ 2`
-(Theorem `\label{CHAOS}`), and constructs the bounded linear equivalence `T : B_N ≃L[ℝ] A_N` for
+(Theorem 3.6), and constructs the bounded linear equivalence `T : B_N ≃L[ℝ] A_N` for
 `N ≥ 3`, establishing closedness and orthogonal projection properties of `A_N` and
-`A_N ⊔ (ℝ ∙ 1)` (Remark `\label{SUMREM}`).
+`A_N ⊔ (ℝ ∙ 1)` (Remark 3.7).
 
 ## Main declarations
 
@@ -39,9 +39,9 @@ the two-sided chaoticity `L²` norm equivalence
 * `Papers.«arxiv-2504.13533».additiveSubspace`: the mean-zero additive subspace `A_N`.
 * `Papers.«arxiv-2504.13533».sum_coordEmbed_orthoPoly_one_eq_zero`: `∑_j ι_j(ϕ_1) = 0`.
 * `Papers.«arxiv-2504.13533».exists_canonical_rep`: existence of canonical representations
-  (Lemma `\label{CANREP}`).
+  (Lemma 3.5).
 * `Papers.«arxiv-2504.13533».chaoticity_bounds`: two-sided `L²` equivalence for canonical sums
-  (Theorem `\label{CHAOS}`).
+  (Theorem 3.6).
 * `Papers.«arxiv-2504.13533».canonicalCoeffSpace`: the closed subspace `B_N ⊆ ⊕^N K_N`.
 * `Papers.«arxiv-2504.13533».sumMap` and `Papers.«arxiv-2504.13533».sumOp`: summation operators
   on `⊕^N K_N` and `B_N →L[ℝ] A_N`.
@@ -50,7 +50,7 @@ the two-sided chaoticity `L²` norm equivalence
   `Papers.«arxiv-2504.13533».hasOrthogonalProjection_additiveSubspace`: closedness and
   completeness of `A_N` for `3 ≤ N`.
 * `Papers.«arxiv-2504.13533».sumOpEquiv`: bounded linear equivalence `B_N ≃L[ℝ] A_N` for `3 ≤ N`
-  (Remark `\label{SUMREM}`).
+  (Remark 3.7).
 * `Papers.«arxiv-2504.13533».additiveSubspace_sup_constOne` and
   `Papers.«arxiv-2504.13533».orthogonal_additiveSubspace_sup_constOne`: identification of
   `A_N ⊔ (ℝ ∙ 1)` with `span (⋃_k range P_k)` and its orthogonal complement `⋂_k ker P_k`.
@@ -58,13 +58,13 @@ the two-sided chaoticity `L²` norm equivalence
 ## Source correspondence
 
 From `arXiv:2504.13533v2` (`SESGv2.tex`, Section 3):
-* Definition `\label{ANDEFN}`, `\label{ANDEF1}` -> `additiveSubspace`, `mem_additiveSubspace_iff`.
-* Lemma `\label{CANREP}`, `\label{CANREP1}`, `\label{ANDEF3}` -> `IsCanonicalCoeff`,
+* Definition 3.4, Eq. (3.9) -> `additiveSubspace`, `mem_additiveSubspace_iff`.
+* Lemma 3.5, Eq. (3.11), Eq. (3.10) -> `IsCanonicalCoeff`,
   `sum_integral_mul_sub_one_eq_sqrt_mul_sum_inner`, `isCanonicalCoeff_iff_integral`,
   `sum_coordEmbed_orthoPoly_one_eq_zero`, `exists_canonical_rep`.
-* Theorem `\label{CHAOS}`, `\label{ANDEF5}` -> `chaoticity_bounds`,
+* Theorem 3.6, Eq. (3.12) -> `chaoticity_bounds`,
   `sum_norm_sq_le_of_isCanonicalCoeff`.
-* Remark `\label{SUMREM}` -> `DirectMarginalSpace`, `canonicalCoeffSpace`, `sumMap`, `sumOp`,
+* Remark 3.7 -> `DirectMarginalSpace`, `canonicalCoeffSpace`, `sumMap`, `sumOp`,
   `isClosed_additiveSubspace`, `sumOpEquiv`.
 -/
 
@@ -82,7 +82,7 @@ namespace Papers.arxiv_2504_13533
 section CanonicalCoeff
 
 /-- The Hilbert-space direct sum `⊕^N K_N` of `N` copies of `MarginalSpace N`
-(Remark `\label{SUMREM}`). -/
+(Remark 3.7). -/
 abbrev DirectMarginalSpace (N : ℕ) := PiLp 2 (fun _ : Fin N ↦ MarginalSpace N)
 
 /-- Squared norm on `DirectMarginalSpace N` equals the sum of component squared norms. -/
@@ -92,7 +92,7 @@ theorem norm_sq_directMarginalSpace {N : ℕ} (φ : DirectMarginalSpace N) :
   exact Finset.sum_congr rfl fun j _ ↦ real_inner_self_eq_norm_sq (φ j)
 
 /-- Canonical coefficient condition for a tuple `φ : Fin N → MarginalSpace N`
-(Lemma `\label{CANREP}` and equation `\label{ANDEF3}`): every coordinate has mean zero and the
+(Lemma 3.5 and Eq. (3.10)): every coordinate has mean zero and the
 linear-mode coefficients sum to zero. -/
 def IsCanonicalCoeff (N : ℕ) (hN : 2 ≤ N) (φ : Fin N → MarginalSpace N) : Prop :=
   (∀ j, ⟪φ j, marginalConstOne N⟫_ℝ = 0) ∧ ∑ j, ⟪φ j, orthoPoly N hN 1⟫_ℝ = 0
@@ -128,7 +128,7 @@ private theorem le_sqrt_mul_of_sq_le {a b c : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c)
   have hsq : a ^ 2 ≤ (Real.sqrt c * b) ^ 2 := by rw [mul_pow, Real.sq_sqrt hc]; exact h
   nlinarith [mul_nonneg (Real.sqrt_nonneg c) hb]
 
-/-- Relation between `∫ φ(η)(η - 1) dν_N` and `⟪φ, ϕ_1⟫` (equation `\label{CANREP1}`). -/
+/-- Relation between `∫ φ(η)(η - 1) dν_N` and `⟪φ, ϕ_1⟫` (Eq. (3.11)). -/
 theorem integral_mul_sub_one_eq_sqrt_mul_inner {N : ℕ} (hN : 2 ≤ N) (φ : MarginalSpace N) :
     ∫ η, φ η * (η - 1) ∂marginalMeasure N =
       Real.sqrt (((N : ℝ) - 1) / ((N : ℝ) + 1)) * ⟪φ, orthoPoly N hN 1⟫_ℝ := by
@@ -149,7 +149,7 @@ theorem integral_mul_sub_one_eq_sqrt_mul_inner {N : ℕ} (hN : 2 ≤ N) (φ : Ma
     rw [h1, Real.sqrt_one]
   rw [hinner, ← mul_assoc, hprod, one_mul]
 
-/-- Summed integral form of the linear-mode constraint (equation `\label{CANREP1}`). -/
+/-- Summed integral form of the linear-mode constraint (Eq. (3.11)). -/
 theorem sum_integral_mul_sub_one_eq_sqrt_mul_sum_inner {N : ℕ} (hN : 2 ≤ N)
     (φ : Fin N → MarginalSpace N) :
     ∑ j : Fin N, ∫ η, φ j η * (η - 1) ∂marginalMeasure N =
@@ -158,7 +158,7 @@ theorem sum_integral_mul_sub_one_eq_sqrt_mul_sum_inner {N : ℕ} (hN : 2 ≤ N)
   exact Finset.sum_congr rfl fun j _ ↦ integral_mul_sub_one_eq_sqrt_mul_inner hN (φ j)
 
 /-- Equivalence between the summed integral constraint and the `ϕ_1` inner-product constraint
-(equation `\label{CANREP1}`). -/
+(Eq. (3.11)). -/
 theorem sum_integral_mul_sub_one_eq_zero_iff {N : ℕ} (hN : 2 ≤ N)
     (φ : Fin N → MarginalSpace N) :
     (∑ j : Fin N, ∫ η, φ j η * (η - 1) ∂marginalMeasure N = 0) ↔
@@ -170,7 +170,7 @@ theorem sum_integral_mul_sub_one_eq_zero_iff {N : ℕ} (hN : 2 ≤ N)
   rw [sum_integral_mul_sub_one_eq_sqrt_mul_sum_inner hN φ, mul_eq_zero, or_iff_right hsqrt_ne]
 
 /-- Integral characterization of `IsCanonicalCoeff`
-(Lemma `\label{CANREP}` / `\label{CANREP1}`). -/
+(Lemma 3.5 / Eq. (3.11)). -/
 theorem isCanonicalCoeff_iff_integral {N : ℕ} (hN : 2 ≤ N) (φ : Fin N → MarginalSpace N) :
     IsCanonicalCoeff N hN φ ↔
       (∀ j, ∫ η, φ j η ∂marginalMeasure N = 0) ∧
@@ -180,11 +180,11 @@ theorem isCanonicalCoeff_iff_integral {N : ℕ} (hN : 2 ≤ N) (φ : Fin N → M
 
 end CanonicalCoeff
 
-/-! ### Additive subspace `A_N` and canonical representation (Lemma `\label{CANREP}`) -/
+/-! ### Additive subspace `A_N` and canonical representation (Lemma 3.5) -/
 
 section AdditiveSubspace
 
-/-- The additive mean-zero subspace `A_N` of `EnergySpace N 1` (Definition `\label{ANDEFN}`):
+/-- The additive mean-zero subspace `A_N` of `EnergySpace N 1` (Definition 3.4):
 functions of the form `∑ j, ι_j (φ j)` with mean zero (`⟪f, 1⟫ = 0`). -/
 def additiveSubspace (N : ℕ) (hN : 2 ≤ N) : Submodule ℝ (EnergySpace N 1) where
   carrier := {f | (∃ φ : Fin N → MarginalSpace N, f = ∑ j, coordEmbed N hN j (φ j)) ∧
@@ -199,7 +199,7 @@ def additiveSubspace (N : ℕ) (hN : 2 ≤ N) : Submodule ℝ (EnergySpace N 1) 
     exact ⟨⟨fun j ↦ c • φ j, by simp only [map_smul, Finset.smul_sum]⟩,
       by rw [inner_smul_left, RCLike.conj_to_real, hf, mul_zero]⟩
 
-/-- Membership characterization for `additiveSubspace` (Definition `\label{ANDEFN}`). -/
+/-- Membership characterization for `additiveSubspace` (Definition 3.4). -/
 @[simp]
 theorem mem_additiveSubspace_iff {N : ℕ} (hN : 2 ≤ N) {f : EnergySpace N 1} :
     f ∈ additiveSubspace N hN ↔
@@ -263,7 +263,7 @@ theorem sum_coordEmbed_orthoPoly_one_eq_zero {N : ℕ} (hN : 2 ≤ N) :
     _ = 0 := by rw [Finset.sum_sub_distrib]; simp [hsum]
 
 /-- Shifting a canonical representation by a uniform multiple `α • ϕ_1` increases
-`∑ j, ‖φ_j‖²` by `N * α ^ 2` (the variational minimization behind Lemma `\label{CANREP}`). -/
+`∑ j, ‖φ_j‖²` by `N * α ^ 2` (the variational minimization behind Lemma 3.5). -/
 theorem sum_norm_sq_sub_smul_orthoPoly_one {N : ℕ} (hN : 2 ≤ N)
     {φ : Fin N → MarginalSpace N} (hφ : IsCanonicalCoeff N hN φ) (α : ℝ) :
     ∑ j : Fin N, ‖φ j - α • orthoPoly N hN 1‖ ^ 2 =
@@ -275,7 +275,7 @@ theorem sum_norm_sq_sub_smul_orthoPoly_one {N : ℕ} (hN : 2 ≤ N)
   simp only [hexp, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hφ.2,
     mul_zero, sub_zero, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-/-- Lemma `\label{CANREP}`: every function `f ∈ A_N` admits a canonical representation
+/-- Lemma 3.5: every function `f ∈ A_N` admits a canonical representation
 `f = ∑ j, ι_j(φ_j)` with `⟪φ_j, 1⟫ = 0` for all `j` and `∑ j, ⟪φ_j, ϕ_1⟫ = 0`. -/
 theorem exists_canonical_rep {N : ℕ} (hN : 2 ≤ N) {f : EnergySpace N 1}
     (hf : f ∈ additiveSubspace N hN) :
@@ -307,7 +307,7 @@ theorem exists_canonical_rep {N : ℕ} (hN : 2 ≤ N) {f : EnergySpace N 1}
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, α]
     field_simp [hN0]; ring
 
-/-- Integral formulation of Lemma `\label{CANREP}` (equation `\label{CANREP1}`). -/
+/-- Integral formulation of Lemma 3.5 (Eq. (3.11)). -/
 theorem exists_canonical_rep_integral {N : ℕ} (hN : 2 ≤ N) {f : EnergySpace N 1}
     (hf : f ∈ additiveSubspace N hN) :
     ∃ φ : Fin N → MarginalSpace N,
@@ -319,7 +319,7 @@ theorem exists_canonical_rep_integral {N : ℕ} (hN : 2 ≤ N) {f : EnergySpace 
 
 end AdditiveSubspace
 
-/-! ### Chaoticity bounds (Theorem `\label{CHAOS}`) -/
+/-! ### Chaoticity bounds (Theorem 3.6) -/
 
 section ChaoticityBounds
 
@@ -379,7 +379,7 @@ private theorem norm_sq_sum_coordEmbed_decomp {N : ℕ} (hN : 2 ≤ N)
   congr 1
   simp only [hsplit_inner, Finset.sum_add_distrib, hsum_α_off]
 
-/-- Theorem `\label{CHAOS}` (`\label{ANDEF5}`): for all `N ≥ 2` and any canonical tuple `φ` with
+/-- Theorem 3.6 (Eq. (3.12)): for all `N ≥ 2` and any canonical tuple `φ` with
 `f = ∑_j ι_j(φ_j)`,
 `(1 - 2 / N) ∑_j ‖φ_j‖² ≤ ‖f‖² ≤ (1 + 2 / N) ∑_j ‖φ_j‖²`. -/
 theorem chaoticity_bounds {N : ℕ} (hN : 2 ≤ N) {φ : Fin N → MarginalSpace N}
@@ -491,12 +491,12 @@ theorem sum_norm_sq_le_three_mul_of_isCanonicalCoeff {N : ℕ} (hN : 3 ≤ N)
 
 end ChaoticityBounds
 
-/-! ### Canonical coefficient subspace `B_N` and operator `T` (Remark `\label{SUMREM}`) -/
+/-! ### Canonical coefficient subspace `B_N` and operator `T` (Remark 3.7) -/
 
 section SumOperator
 
 /-- The subspace `B_N ⊆ ⊕^N K_N` of tuples satisfying the canonical coefficient conditions
-(Remark `\label{SUMREM}`). -/
+(Remark 3.7). -/
 def canonicalCoeffSpace (N : ℕ) (hN : 2 ≤ N) : Submodule ℝ (DirectMarginalSpace N) where
   carrier := {φ | IsCanonicalCoeff N hN (fun j ↦ φ j)}
   add_mem' := by
@@ -553,7 +553,7 @@ theorem sumMap_apply (N : ℕ) (hN : 2 ≤ N) (φ : DirectMarginalSpace N) :
     sumMap N hN φ = ∑ j : Fin N, coordEmbed N hN j (φ j) := by
   simp [sumMap]
 
-/-- The summation operator `T : B_N →L[ℝ] A_N` (Remark `\label{SUMREM}`). -/
+/-- The summation operator `T : B_N →L[ℝ] A_N` (Remark 3.7). -/
 def sumOp (N : ℕ) (hN : 2 ≤ N) :
     canonicalCoeffSpace N hN →L[ℝ] additiveSubspace N hN :=
   ((sumMap N hN).comp (canonicalCoeffSpace N hN).subtypeL).codRestrict
@@ -584,14 +584,14 @@ theorem norm_sumOp_le {N : ℕ} (hN : 2 ≤ N) :
     le_sqrt_mul_of_sq_le (norm_nonneg _) (by positivity)
       (chaoticity_bounds_sumOp hN φ).2
 
-/-- `sumOp N hN` is surjective for all `2 ≤ N` by Lemma `\label{CANREP}`. -/
+/-- `sumOp N hN` is surjective for all `2 ≤ N` by Lemma 3.5. -/
 theorem sumOp_surjective {N : ℕ} (hN : 2 ≤ N) : Function.Surjective (sumOp N hN) := by
   rintro ⟨f, hf⟩
   obtain ⟨φ, hf_eq, hφ⟩ := exists_canonical_rep hN hf
   refine ⟨⟨WithLp.toLp 2 φ, hφ⟩, ?_⟩
   ext1; simpa only [coe_sumOp_apply, PiLp.toLp_apply] using hf_eq.symm
 
-/-- `sumOp N hN` is injective for `3 ≤ N` by Theorem `\label{CHAOS}`. -/
+/-- `sumOp N hN` is injective for `3 ≤ N` by Theorem 3.6. -/
 theorem sumOp_injective {N : ℕ} (hN : 3 ≤ N) : Function.Injective (sumOp N (by omega)) := by
   intro φ ψ hEq
   have hlb := (chaoticity_bounds_sumOp (by omega : 2 ≤ N) (φ - ψ)).1
@@ -615,7 +615,7 @@ theorem eq_of_sum_coordEmbed_eq {N : ℕ} (hN : 3 ≤ N) {φ ψ : Fin N → Marg
   simpa only [PiLp.toLp_apply] using congrFun (congrArg WithLp.ofLp h) j
 
 /-- For `3 ≤ N`, the additive mean-zero subspace `A_N` is closed in `EnergySpace N 1`
-(Remark `\label{SUMREM}`). -/
+(Remark 3.7). -/
 theorem isClosed_additiveSubspace {N : ℕ} (hN : 3 ≤ N) :
     IsClosed (additiveSubspace N (by omega) : Set (EnergySpace N 1)) := by
   have _ := completeSpace_canonicalCoeffSpace N (by omega)
@@ -657,7 +657,7 @@ theorem hasOrthogonalProjection_additiveSubspace {N : ℕ} (hN : 3 ≤ N) :
     (additiveSubspace N (by omega)).HasOrthogonalProjection := by
   have _ := completeSpace_additiveSubspace hN; infer_instance
 
-/-- Remark `\label{SUMREM}`: for `3 ≤ N`, the summation operator `T : B_N ≃L[ℝ] A_N` is a
+/-- Remark 3.7: for `3 ≤ N`, the summation operator `T : B_N ≃L[ℝ] A_N` is a
 bounded linear equivalence with bounded inverse. -/
 def sumOpEquiv (N : ℕ) (hN : 3 ≤ N) :
     canonicalCoeffSpace N (by omega) ≃L[ℝ] additiveSubspace N (by omega) :=

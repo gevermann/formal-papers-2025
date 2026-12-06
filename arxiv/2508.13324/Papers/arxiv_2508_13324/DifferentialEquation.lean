@@ -9,8 +9,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leandro Lyra Braga Dognini, Constantino
-   Tsallis, "Generalized Algebra Grounded on Nonadditive Entropies", arXiv:2508.13324,
-   https://arxiv.org/abs/2508.13324, DOI: https://doi.org/10.1063/5.0297601. Original paper
+   Tsallis, "Generalized Algebra Grounded on Nonadditive Entropies", arXiv:2508.13324v2,
+   https://arxiv.org/abs/2508.13324v2, DOI: https://doi.org/10.1063/5.0297601. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,12 +23,12 @@ public import Papers.arxiv_2508_13324.QDeltaCalculus
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
-# Nonlinear $(q, \delta)$-Deformed Differential Equation (`arXiv:2508.13324`, Section 4 Footnote 6)
+# Nonlinear $(q, \delta)$-Deformed Differential Equation (`arXiv:2508.13324v2`, §4 Footnote 6)
 
 Lean 4 formalization of the nonlinear ordinary differential equation
 $\frac{dy}{dx^\delta} = a y^q$ ($y(0) = y_0$, $a, q \in \mathbb{R}$, $\delta > 0$, $x \ge 0$)
-from Section 4 Footnote 6 (`\label{sec3}`, `main.tex:491–497`) of Leandro Lyra Braga Dognini and
-Constantino Tsallis, *Generalized Algebra Grounded on Nonadditive Entropies* (`arXiv:2508.13324`,
+from Section 4 Footnote 6 (`main.tex:497–503`) of Leandro Lyra Braga Dognini and
+Constantino Tsallis, *Generalized Algebra Grounded on Nonadditive Entropies* (`arXiv:2508.13324v2`,
 `main.tex`).
 
 We define the canonical solutions `qdODEBaseSol` (in the base variable $t = x^\delta$) and
@@ -61,27 +61,26 @@ explicit counterexamples to unguarded factored-product and uniqueness displays.
 
 ## Source correspondence
 
-From `main.tex` (Section 4 `\label{sec3}`, Footnote 6,
-lines 491–497):
-- ODE $\frac{dy}{dx^\delta} = a y^q$ (`main.tex:491`): `qdODEBaseSol`, `qdODESol`,
+From `main.tex` (Section 4, Footnote 6, lines 497–503):
+- ODE $\frac{dy}{dx^\delta} = a y^q$ (`main.tex:497`): `qdODEBaseSol`, `qdODESol`,
   `qdODEBaseSol_zero_init_of_one_le`, `qdODESol_zero_init_of_one_le`,
   `hasDerivAt_qdODEBaseSol`, `hasDerivAt_qdODESol_of_pos`, `hasDerivAt_qdODESol_one_right`,
   `hasDerivWithinAt_qdODESol_zero_of_one_le`, `qdODESol_comp_rpow_inv`,
   `hasDerivWithinAt_qdODESol_comp_rpow_inv_zero` (all $\delta > 0$, including $0 < \delta < 1$),
   `continuousOn_qdODESol`, `eq_qdODEBaseSol_of_hasDerivWithinAt`, `eq_qdODESol_of_hasDerivAt`,
   `eq_qdODEBaseSol_zero_of_one_le`, `eq_qdODESol_zero_of_one_le` (for $q \ge 1$ from $y(0) = 0$).
-- Factored solution display (`main.tex:493`): `ofReal_qdODESol_eq_qProd`,
+- Factored solution display (`main.tex:498–500`, line 499): `ofReal_qdODESol_eq_qProd`,
   `ofReal_qdODESol_eq_qProd_global`.
-- Biophysical decay regime $y(0) = \delta = 1, q \ge 1, a < 0, x \ge 0$ (`main.tex:496–497`):
+- Biophysical decay regime $y(0) = \delta = 1, q \ge 1, a < 0, x \ge 0$ (`main.tex:502–503`):
   `tsallisBemskiMendes_solution`, `tsallisBemskiMendes_unique`, `tsallisBemskiMendes_witness`.
 
 ## Formalization notes
 
-Several formulas in Footnote 6 (`main.tex:491–495`) require side conditions or signed-power
+Several formulas in Footnote 6 (`main.tex:497–503`) require side conditions or signed-power
 adjustments; each case is documented by an explicit counterexample and formalized under sharp
 hypotheses:
 
-- **Factored $\exp_{q,\delta}$ exponent (`main.tex:493`)**: The second factored display writes
+- **Factored $\exp_{q,\delta}$ exponent (`main.tex:499`)**: The second factored display writes
   $y(0) \otimes_{q,1} \exp_{q,\delta}(a^{1/\delta} x)$. Since $\exp_{q,\delta}(z) =
   \exp_q(|z|_\pm^{1/\delta})$, this yields exponent $x^{1/\delta}$ rather than $x^\delta$
   for every $\delta \ne 1$ (and omits the signed power $|\cdot|_\pm^{1/\delta}$ on $a$).
@@ -90,7 +89,7 @@ hypotheses:
   (`erratum_ode_qdExp_exponent_mismatch_of_ne_one`); formalized via
   `qdExp q δ⁻¹ ((a : EReal).signedPow δ⁻¹ * (x : EReal))` in `ofReal_qdODESol_eq_qProd` and
   `ofReal_qdODESol_eq_qProd_global`.
-- **Range cutoff for the $q$-product representation (`main.tex:493`)**: Even with the
+- **Range cutoff for the $q$-product representation (`main.tex:499`)**: Even with the
   $\exp_{q,\delta^{-1}}$ argument, $y(x) = y(0) \otimes_q \exp_q(a x^\delta)$ requires
   $a x^\delta \in \mathrm{range}(\ln_q)$ whenever $y(x) > 0$. For $q < 1$, at
   `(q, δ, a, y₀, x) = (0, 1, -1, 2, 3/2)`, $y(3/2) = 1/2$ whereas $\exp_0(-3/2) = 0$ truncates
@@ -99,7 +98,7 @@ hypotheses:
   yields $(1/4) \otimes_2 \top = 1/3$ (`erratum_ode_qProd_cutoff_one_lt_witness`). Formalized
   under `((a * x ^ δ : ℝ) : EReal) ∈ Set.range (qLog q)` in `ofReal_qdODESol_eq_qProd` (and
   automatically satisfied in the global regimes of `ofReal_qdODESol_eq_qProd_global`).
-- **Nonuniqueness at $y(0) = 0$ for $q < 1$ vs. uniqueness for $q \ge 1$ (`main.tex:491`)**:
+- **Nonuniqueness at $y(0) = 0$ for $q < 1$ vs. uniqueness for $q \ge 1$ (`main.tex:497`)**:
   Footnote 6 permits $y(0) \ge 0$ without restricting to positive solutions or $q \ge 1$. For
   $y(0) = 0$ and $q = 1/2$, $\delta = 1$, $a = 1$, both $u_1(x) = 0$ and $u_2(x) = x^2 / 4$ are
   nonnegative solutions on $[0, \infty)$ with $u_1(0) = u_2(0) = 0$
@@ -110,7 +109,7 @@ hypotheses:
   continuous nonnegative solutions from $y(0) = 0$ for every $\delta > 0$
   (`eq_qdODEBaseSol_zero_of_one_le`, `eq_qdODESol_zero_of_one_le`), showing that $q < 1$ is
   sharp for nonuniqueness at zero.
-- **Derivative at $x = 0$ for $0 < \delta < 1$ (`main.tex:491`)**: For $\delta \ge 1$, the
+- **Derivative at $x = 0$ for $0 < \delta < 1$ (`main.tex:497`)**: For $\delta \ge 1$, the
   classical right derivative $y'(0^+)$ exists (`hasDerivWithinAt_qdODESol_zero_of_one_le`). For
   $0 < \delta < 1$, $x^\delta$ has infinite $x$-slope at $0$, so the ODE $\frac{dy}{dx^\delta} =
   a y^q$ at $x = 0$ is captured in the $t = x^\delta$ coordinate via
@@ -118,7 +117,7 @@ hypotheses:
   $\delta > 0$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -133,21 +132,25 @@ section CanonicalSolutions
 
 /-- Canonical base-variable solution $u(t) = \exp_q(\ln_q(y_0) + a t)$ (in $\mathbb{R}$) to
 $du/dt = a u^q$ with $u(0) = y_0$. -/
+@[nolint defsWithUnderscore]
 def qdODEBaseSol (q a y₀ t : ℝ) : ℝ :=
   (qExp q (qLog q (ENNReal.ofReal y₀) + ((a * t : ℝ) : EReal))).toReal
 
 /-- Definitional unfolding of `qdODEBaseSol`. -/
 lemma qdODEBaseSol_def (q a y₀ t : ℝ) :
-    qdODEBaseSol q a y₀ t = (qExp q (qLog q (ENNReal.ofReal y₀) + ((a * t : ℝ) : EReal))).toReal :=
-  rfl
+    qdODEBaseSol q a y₀ t =
+      (qExp q (qLog q (ENNReal.ofReal y₀) + ((a * t : ℝ) : EReal))).toReal := by
+  unfold qdODEBaseSol; rfl
 
 /-- Canonical solution $y(x) = u(x^\delta)$ to the $(q, \delta)$-deformed nonlinear ODE
 $\frac{dy}{dx^\delta} = a y^q$ with $y(0) = y_0$. -/
+@[nolint defsWithUnderscore]
 def qdODESol (q δ a y₀ x : ℝ) : ℝ :=
   qdODEBaseSol q a y₀ (x ^ δ)
 
 /-- Definitional unfolding of `qdODESol`. -/
-lemma qdODESol_def (q δ a y₀ x : ℝ) : qdODESol q δ a y₀ x = qdODEBaseSol q a y₀ (x ^ δ) := rfl
+lemma qdODESol_def (q δ a y₀ x : ℝ) : qdODESol q δ a y₀ x = qdODEBaseSol q a y₀ (x ^ δ) := by
+  unfold qdODESol; rfl
 
 /-- At $\delta = 1$, `qdODESol q 1 a y₀ x` reduces to `qdODEBaseSol q a y₀ x`. -/
 @[simp, grind =] lemma qdODESol_one_right (q a y₀ x : ℝ) :
@@ -708,7 +711,7 @@ private lemma qdExp_inv_signedPow_mul_coe {q δ a x : ℝ} (hδ : 0 < δ) (hx : 
   rw [qdExp_def, inv_inv, EReal.signedPow_mul, EReal.signedPow_inv_signedPow _ hδ,
     EReal.signedPow_coe_of_nonneg hx hδ.ne', ← EReal.coe_mul]
 
-/-- Factored $q$-product and $(q, 1)$-product representations (`main.tex:493`): whenever $y_0 > 0$,
+/-- Factored $q$-product and $(q, 1)$-product representations (`main.tex:499`): whenever $y_0 > 0$,
 $q = 1 \lor y_0^{1-q} + (1 - q) a x^\delta > 0$, and $a x^\delta \in \mathrm{range}(\ln_q)$,
 `ENNReal.ofReal (qdODESol q δ a y₀ x)` equals both $y_0 \otimes_q \exp_q(a x^\delta)$ and (for
 $\delta > 0$, $x \ge 0$) $y_0 \otimes_{q,1} \exp_{q,\delta^{-1}}(|a|_\pm^{\delta^{-1}} x)$. -/
@@ -771,7 +774,7 @@ theorem ofReal_qdODESol_eq_qProd_global {q δ a y₀ x : ℝ} (hy₀ : 0 < y₀)
   have hres := ofReal_qdODESol_eq_qProd hy₀ hdom hmem
   exact ⟨hres.1, hres.2 hδ hx⟩
 
-/-- **Tsallis–Bemski–Mendes (1999) biophysical decay regime** (`main.tex:496–497`): for
+/-- **Tsallis–Bemski–Mendes (1999) biophysical decay regime** (`main.tex:502–503`): for
 $q \ge 1$ and $a < 0$, the solution $y(x) = \mathrm{qdODESol}\;q\;1\;a\;1\;x$ satisfies
 $y(0) = 1$, $0 < y(x) \le 1$ on $[0, \infty)$, $y'(x) = a y(x)^q$ on $[0, \infty)$, strict
 antitone decay on $[0, \infty)$, asymptotic decay $y(x) \to 0$ as $x \to \infty$, and
@@ -854,7 +857,7 @@ theorem tsallisBemskiMendes_solution {q a : ℝ} (hq : 1 ≤ q) (ha : a < 0) :
     simpa [y, Real.rpow_one] using hglob
   exact ⟨hy0, hbounds, hderiv, hanti, htend, hofReal⟩
 
-/-- Uniqueness for the Tsallis–Bemski–Mendes (1999) ODE (`main.tex:496–497`): any positive
+/-- Uniqueness for the Tsallis–Bemski–Mendes (1999) ODE (`main.tex:502–503`): any positive
 continuous solution on $[0, X]$ with $y(0) = 1$ and $y'(x) = a y(x)^q$ on $(0, X)$ agrees
 with `qdODESol q 1 a 1` on $[0, X]$. -/
 theorem tsallisBemskiMendes_unique {q a X : ℝ} {y : ℝ → ℝ}
@@ -887,11 +890,11 @@ theorem tsallisBemskiMendes_witness :
 
 end FactoredProductAndGlobal
 
-/-! ### 5. Boundary regimes and counterexamples (`main.tex:491–495`) -/
+/-! ### 5. Boundary regimes and counterexamples (`main.tex:497–503`) -/
 
 section Counterexamples
 
-/-- **Counterexample to the factored $\exp_{q,\delta}$ exponent** (`main.tex:493`): at
+/-- **Counterexample to the factored $\exp_{q,\delta}$ exponent** (`main.tex:499`): at
 $(q, \delta, a, y_0, x) = (1, 2, 1, 1, 2)$, the true solution satisfies
 $\mathrm{qdODESol}\;1\;2\;1\;1\;2 = e^4$, whereas the printed factored expression
 $1 \otimes_{1,1} \exp_{1,2}(1^{1/2} \cdot 2) = \exp(\sqrt{2}) \ne e^4$. -/
@@ -922,7 +925,7 @@ theorem erratum_ode_qdExp_exponent_mismatch_witness :
     norm_num at hsq
   exact ⟨hlhs, hrhs, hne⟩
 
-/-- **Parametric counterexample to the factored $\exp_{q,\delta}$ exponent** (`main.tex:493`):
+/-- **Parametric counterexample to the factored $\exp_{q,\delta}$ exponent** (`main.tex:499`):
 for every $\delta > 0$ with $\delta \ne 1$, at $(q, a, y_0, x) = (1, 1, 1, 2)$, the printed
 factored expression $1 \otimes_{1,1} \exp_{1,\delta}(1^{1/\delta} \cdot 2)$ (and likewise with
 signed power $|1|_\pm^{1/\delta} \cdot 2$) differs from $\mathrm{qdODESol}\;1\;\delta\;1\;1\;2$. -/
@@ -954,7 +957,7 @@ theorem erratum_ode_qdExp_exponent_mismatch_of_ne_one {δ : ℝ} (hδ : 0 < δ) 
     · linarith
   exact ⟨hne, harg ▸ hne⟩
 
-/-- **Counterexample to unguarded $q$-product cutoff ($q < 1$)** (`main.tex:493`): at
+/-- **Counterexample to unguarded $q$-product cutoff ($q < 1$)** (`main.tex:499`): at
 $(q, \delta, a, y_0, x) = (0, 1, -1, 2, 3/2)$, $y = \mathrm{qdODESol}\;0\;1\;(-1)\;2$ solves
 $y' = -y^0$ on $[0, 3/2]$ with $y(0) = 2$ and $y(3/2) = 1/2$, yet $a x^\delta = -3/2 < -1$ falls
 below $\mathrm{range}(\ln_0) = [-1, \infty]$, truncating the factored product to
@@ -1000,7 +1003,7 @@ theorem erratum_ode_qProd_cutoff_lt_one_witness :
     norm_num at h
   exact ⟨hderiv, hy0, hy32, hnot_mem, hprod, hne⟩
 
-/-- **Counterexample to unguarded $q$-product cutoff ($q > 1$)** (`main.tex:493`): at
+/-- **Counterexample to unguarded $q$-product cutoff ($q > 1$)** (`main.tex:499`): at
 $(q, \delta, a, y_0, x) = (2, 1, 2, 1/4, 3/4)$, $y = \mathrm{qdODESol}\;2\;1\;2\;(1/4)$ solves
 $y' = 2 y^2$ on $[0, 3/4]$ with $y(0) = 1/4$ and $y(3/4) = 2/5$, yet $a x^\delta = 3/2 > 1$
 exceeds $\mathrm{range}(\ln_2) = [-\infty, 1]$, causing $\exp_2(3/2) = \top$ and
@@ -1075,7 +1078,7 @@ theorem erratum_ode_qProd_cutoff_one_lt_witness :
     norm_num at h
   exact ⟨hderiv, hy0, hy34, hnot_mem, hprod, hne⟩
 
-/-- **Counterexample to uniqueness at $y(0) = 0$** (`main.tex:491`): at
+/-- **Counterexample to uniqueness at $y(0) = 0$** (`main.tex:497`): at
 $(q, \delta, a, y_0) = (1/2, 1, 1, 0)$, both $u_1(x) = 0$ and $u_2(x) = x^2 / 4$ (coinciding with
 $\mathrm{qdODESol}\;(1/2)\;1\;1\;0$ on $[0, \infty)$) are continuous nonnegative solutions on
 $[0, \infty)$ satisfying $u(0) = 0$ and $u'(x) = 1 \cdot u(x)^{1/2}$ on $[0, \infty)$, yet

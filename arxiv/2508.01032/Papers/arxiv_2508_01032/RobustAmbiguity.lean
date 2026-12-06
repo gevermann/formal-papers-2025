@@ -33,7 +33,7 @@ covariance generation (`generatedCorrMatrix`, `generatedCovMatrix`, `signFlipMat
 `robustAmbiguity_witness_fin2`. All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Finset
 open scoped Matrix
@@ -59,7 +59,7 @@ section MeanEllipsoidSec
 variable {A : Type*} [Fintype A] [DecidableEq A]
 
 /-- Ellipsoidal mean uncertainty set around `μHat` with shape `CHat` and radius `α₁`. -/
-def MeanEllipsoid (μHat : EuclideanSpace ℝ A) (CHat : Matrix A A ℝ) (α₁ : ℝ) :
+@[expose] def MeanEllipsoid (μHat : EuclideanSpace ℝ A) (CHat : Matrix A A ℝ) (α₁ : ℝ) :
     Set (EuclideanSpace ℝ A) :=
   {μ | (μ.ofLp - μHat.ofLp) ⬝ᵥ (CHat⁻¹ *ᵥ (μ.ofLp - μHat.ofLp)) ≤ α₁}
 
@@ -157,7 +157,7 @@ end MeanEllipsoidSec
 section CovBall
 
 /-- Frobenius-norm ball of positive semidefinite covariance matrices around `CHat`. -/
-def CovFrobeniusBall {A : Type*} [Fintype A] (CHat : Matrix A A ℝ) (α₂ : ℝ) :
+@[expose] def CovFrobeniusBall {A : Type*} [Fintype A] (CHat : Matrix A A ℝ) (α₂ : ℝ) :
     Set (Matrix A A ℝ) := {C | C.PosSemidef ∧ frobeniusDist C CHat ≤ α₂}
 
 /-- Definitional unfolding of `CovFrobeniusBall`. -/
@@ -170,7 +170,8 @@ lemma covFrobeniusBall_def {A : Type*} [Fintype A] (CHat : Matrix A A ℝ) (α�
     C ∈ CovFrobeniusBall CHat α₂ ↔ C.PosSemidef ∧ frobeniusDist C CHat ≤ α₂ := .rfl
 
 /-- Inflated robust covariance matrix `CHat + α₂ I`. -/
-def robustCov {A : Type*} [DecidableEq A] (CHat : Matrix A A ℝ) (α₂ : ℝ) : Matrix A A ℝ :=
+@[expose] def robustCov {A : Type*} [DecidableEq A] (CHat : Matrix A A ℝ) (α₂ : ℝ) :
+    Matrix A A ℝ :=
   CHat + α₂ • (1 : Matrix A A ℝ)
 
 /-- Definitional unfolding of `robustCov`. -/
@@ -370,7 +371,7 @@ theorem sSup_stochTardiness_momentAmbiguitySet (μHat : EuclideanSpace ℝ A)
       (scarfBound_mono_right _ (arrivalVar_le_robustCov hC.2 y)))
 
 /-- Closed-form worst-case time window cost over `MomentAmbiguitySet`. -/
-noncomputable def droAmbiguityCost (w : TimeWindowWeights) (μHat : EuclideanSpace ℝ A)
+@[expose] noncomputable def droAmbiguityCost (w : TimeWindowWeights) (μHat : EuclideanSpace ℝ A)
     (CHat : Matrix A A ℝ) (α₁ α₂ : ℝ) (y : A → ℝ) (l u : ℝ) : ℝ :=
   w.aW * (u - l) +
     w.aL * scarfBound (l - (y ⬝ᵥ μHat.ofLp - √(α₁ * arrivalVar CHat y)))
@@ -408,11 +409,11 @@ theorem droAmbiguityCost_eq_sSup (w : TimeWindowWeights) (μHat : EuclideanSpace
         (fun u' ↦ sSup ((fun P ↦ ∫ t, tardiness (arrivalTime y t) u' ∂P) ''
           MomentAmbiguitySet μHat CHat α₁ α₂)) l u := by
   rw [windowCost_apply, sSup_stochEarliness_momentAmbiguitySet μHat hCHat hα₁ hα₂,
-    sSup_stochTardiness_momentAmbiguitySet μHat hCHat hα₁ hα₂, droAmbiguityCost_def]
+    sSup_stochTardiness_momentAmbiguitySet μHat hCHat hα₁ hα₂, droAmbiguityCost_def w]
 
 /-- Optimal lower window bound minimizing `droAmbiguityCost`. -/
-noncomputable def droAmbiguityOptLower (w : TimeWindowWeights) (μHat : EuclideanSpace ℝ A)
-    (CHat : Matrix A A ℝ) (α₁ α₂ : ℝ) (y : A → ℝ) : ℝ :=
+@[expose] noncomputable def droAmbiguityOptLower (w : TimeWindowWeights)
+    (μHat : EuclideanSpace ℝ A) (CHat : Matrix A A ℝ) (α₁ α₂ : ℝ) (y : A → ℝ) : ℝ :=
   y ⬝ᵥ μHat.ofLp - √(α₁ * arrivalVar CHat y) -
     droWingCoeff w.aW w.aL * √(arrivalVar (robustCov CHat α₂) y)
 
@@ -423,7 +424,7 @@ lemma droAmbiguityOptLower_def (w : TimeWindowWeights) (μHat : EuclideanSpace �
       droWingCoeff w.aW w.aL * √(arrivalVar (robustCov CHat α₂) y) := rfl
 
 /-- Optimal upper window bound minimizing `droAmbiguityCost`. -/
-noncomputable def droAmbiguityOptUpper (w : TimeWindowWeights) (μHat : EuclideanSpace ℝ A)
+@[expose] noncomputable def droAmbiguityOptUpper (w : TimeWindowWeights) (μHat : EuclideanSpace ℝ A)
     (CHat : Matrix A A ℝ) (α₁ α₂ : ℝ) (y : A → ℝ) : ℝ :=
   y ⬝ᵥ μHat.ofLp + √(α₁ * arrivalVar CHat y) +
     droWingCoeff w.aW w.aU * √(arrivalVar (robustCov CHat α₂) y)
@@ -540,7 +541,7 @@ theorem isMin_droAmbiguityCost_droAmbiguityOpt_feasible {w : TimeWindowWeights}
 end AmbiguitySetMin
 
 /-- Wing-cost coefficient `(aP - (aP - 2 aW)²) / (2 √(1 - (aP - 2 aW)²))`. -/
-noncomputable def paperGamma (aW aP : ℝ) : ℝ :=
+@[expose] noncomputable def paperGamma (aW aP : ℝ) : ℝ :=
   (aP - (aP - 2 * aW) ^ 2) / (2 * √(1 - (aP - 2 * aW) ^ 2))
 
 /-- Definitional unfolding of `paperGamma`. -/
@@ -576,7 +577,9 @@ end MomentAmbiguityDRO
 section CovarianceGeneration
 
 /-- Correlation matrix `R = E * Eᵀ` generated from row-normalized embeddings `E`. -/
-def generatedCorrMatrix {A V : Type*} [Fintype V] (E : Matrix A V ℝ) : Matrix A A ℝ := E * Eᵀ
+@[expose]
+noncomputable def generatedCorrMatrix {A V : Type*} [Fintype V] (E : Matrix A V ℝ) :
+    Matrix A A ℝ := E * Eᵀ
 
 /-- Definitional unfolding of `generatedCorrMatrix`. -/
 lemma generatedCorrMatrix_def {A V : Type*} [Fintype V] (E : Matrix A V ℝ) :
@@ -588,7 +591,7 @@ lemma generatedCorrMatrix_def {A V : Type*} [Fintype V] (E : Matrix A V ℝ) :
   simp [generatedCorrMatrix_def, Matrix.mul_apply]
 
 /-- Covariance matrix `R ⊙ (D Dᵀ)` constructed via the Hadamard product with `D Dᵀ`. -/
-def generatedCovMatrix {A : Type*} (R : Matrix A A ℝ) (D : A → ℝ) : Matrix A A ℝ :=
+@[expose] def generatedCovMatrix {A : Type*} (R : Matrix A A ℝ) (D : A → ℝ) : Matrix A A ℝ :=
   R.hadamard (Matrix.vecMulVec D D)
 
 /-- Definitional unfolding of `generatedCovMatrix`. -/
@@ -601,7 +604,7 @@ lemma generatedCovMatrix_def {A : Type*} (R : Matrix A A ℝ) (D : A → ℝ) :
   simp [generatedCovMatrix_def, Matrix.hadamard_apply, Matrix.vecMulVec_apply, mul_assoc]
 
 /-- Sign-flipped matrix obtained by multiplying each entry `(a, v)` by `s a v ∈ {1, -1}`. -/
-def signFlipMatrix {A V : Type*} (s : A → V → ℝ) (E : Matrix A V ℝ) : Matrix A V ℝ :=
+@[expose] def signFlipMatrix {A V : Type*} (s : A → V → ℝ) (E : Matrix A V ℝ) : Matrix A V ℝ :=
   Matrix.of fun a v ↦ s a v * E a v
 
 /-- Definitional unfolding of `signFlipMatrix`. -/
@@ -613,7 +616,7 @@ lemma signFlipMatrix_def {A V : Type*} (s : A → V → ℝ) (E : Matrix A V ℝ
     (v : V) : signFlipMatrix s E a v = s a v * E a v := rfl
 
 /-- `generatedCorrMatrix E = E * Eᵀ` is always positive semidefinite. -/
-theorem posSemidef_generatedCorrMatrix {A V : Type*} [Finite A] [Fintype V]
+theorem posSemidef_generatedCorrMatrix {A V : Type*} [Fintype V]
     (E : Matrix A V ℝ) : (generatedCorrMatrix E).PosSemidef := by
   rw [generatedCorrMatrix_def, ← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact Matrix.posSemidef_self_mul_conjTranspose E
@@ -654,7 +657,7 @@ theorem signFlipMatrix_row_sq_sum_eq_one {A V : Type*} [Fintype V] {s : A → V 
   simp_rw [hsq]; exact hrow a
 
 /-- Schur product theorem: `generatedCovMatrix R D` is PSD when `R.PosSemidef`. -/
-theorem posSemidef_generatedCovMatrix {A : Type*} [Finite A] {R : Matrix A A ℝ}
+theorem posSemidef_generatedCovMatrix {A : Type*} {R : Matrix A A ℝ}
     (hR : R.PosSemidef) (D : A → ℝ) : (generatedCovMatrix R D).PosSemidef := by
   rw [generatedCovMatrix_def]
   exact hR.hadamard (by simpa [star_trivial] using Matrix.posSemidef_vecMulVec_self_star D)

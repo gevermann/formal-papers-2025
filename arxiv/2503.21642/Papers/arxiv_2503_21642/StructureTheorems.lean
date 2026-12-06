@@ -56,14 +56,14 @@ and an intended-domain non-vacuity witness for every dimension `g ≥ 2`, under 
 ## Source correspondence
 
 - `arXiv:2503.21642`, `s3.tex`:
-  - Lines 67–70 (`\label{eq:1102}`, Hulek–Laface Corollary 2.5):
+  - Lines 67–70 (Equation (6), Hulek–Laface Corollary 2.5):
     `two_mul_picardNumber_pow_le_of_isSimple`, `picardNumber_pow_le_of_isSimple`.
   - Lines 74–110: `prop_1303_nat`, `prop_1303_rat`,
     `two_mul_picardNumber_le_of_no_cm_elliptic`,
     `picardNumber_le_half_dim_mul_succ_of_no_cm_elliptic`.
   - Lines 114–121: `no_cm_elliptic_of_odd_periodDegree`, `cor_1303`,
     `cor_1303_of_periodMatrixDegree`.
-  - Lines 127–161 (proof of `\label{thm:main}` and Remark 3.4):
+  - Lines 127–161 (proof of Theorem 1.1 and Remark 3.4):
     `structure_dichotomy_of_picardNumber_eq_half_dim_mul_succ`,
     `not_exists_simple_surface_periodDegree_three`, `thm_main_of_periodDegree`.
 - `arXiv:2503.21642`, `intro.tex`:

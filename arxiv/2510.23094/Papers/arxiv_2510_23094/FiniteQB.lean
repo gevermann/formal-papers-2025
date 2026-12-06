@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiaohao Liu, Heyan Wang, Wenjuan Chen, "The
-   completeness and congruences of quasi-Boolean algebras", arXiv:2510.23094,
+   completeness and congruences of quasi-Boolean algebras", arXiv:2510.23094v1,
    https://arxiv.org/abs/2510.23094. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -9,16 +9,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Papers.arxiv_2510_23094.Preliminaries
+
+import Mathlib.Algebra.Ring.Parity
 
 /-!
 # Finite and Irreducible Quasi-Boolean Algebras
 
 This module formalizes Section 3 (*Finite quasi-Boolean algebras*, lines 322–472) of Xiaohao Liu,
 Heyan Wang, and Wenjuan Chen, *The completeness and congruences of quasi-Boolean algebras*
-(`arXiv:2510.23094`), under standard Lean axioms.
+(`arXiv:2510.23094v1`), under standard Lean axioms.
 
 We establish the structure of clouds and their unique regular representatives, the involutive
 complementation bijection between complementary clouds, the parity and cloud decomposition of
@@ -63,23 +64,23 @@ flat quasi-Boolean algebras.
 
 ## Source correspondence
 
-* Lemma 3.1 (`\label{Lemma Cloud}`, lines 326–331) & Remark 3.1 (lines 333–335):
+* Lemma 3.1 (lines 326–331) & Remark 3.1 (lines 333–335):
   `existsUnique_isRegular_mem_cloud`, `cloud_eq_cloud_sup_self`, `cloud_eq_of_isRegular_mem`.
-* Lemma 3.2 (`\label{Lemma number}`, lines 338–354) & $X^\ast$ (line 356):
+* Lemma 3.2 (lines 338–354) & $X^\ast$ (line 356):
   `complSet`, `eq_compl_of_mem_cloud_of_compl_mem_cloud`,
   `sup_self_eq_compl_sup_self_of_mem_cloud`, `compl_mem_cloud_compl`,
   `compl_mem_cloud_of_eq_compl`.
-* Lemma 3.3 (`\label{clx}`, lines 358–364) & Lemma 3.4 (`\label{bijection}`, lines 367–373):
+* Lemma 3.3 (lines 358–364) & Lemma 3.4 (lines 367–373):
   `complSet_cloud`, `complSet_cloud_eq`, `cloudComplMap`, `bijective_cloudComplMap`,
   `cloudComplEquiv`.
-* Lemma 3.5 (`\label{neq}`, lines 375–381), Corollary 3.1 (`\label{cor empty}`, lines 383–389),
+* Lemma 3.5 (lines 375–381), Corollary 3.1 (lines 383–389),
   Remark 3.2 (lines 391–393): `compl_ne_self_of_not_isFlat`, `cloud_inter_cloud_compl_eq_empty`,
   `disjoint_cloud_cloud_compl`, `cloud_inter_cloud_eq_empty_of_ne`.
-* Proposition 3.1 (`\label{non flat number}`, lines 395–407): `even_natCard_regularSubalgebra`,
+* Proposition 3.1 (lines 395–407): `even_natCard_regularSubalgebra`,
   `even_card_regularSubalgebra`, `exists_cloud_partition_of_finite_regular`,
   `even_card_of_not_isFlat`, `even_natCard_of_not_isFlat`.
-* Definition 3.1 (`\label{Definition 4}`, lines 409–411), Example 3.1 (lines 413–415),
-  Corollaries 3.2 & 3.3 (`\label{c3.3}`, lines 417–422): `IsIrreducibleQB`, `isIrreducibleQB_QB4`,
+* Definition 3.1 (lines 409–411), Example 3.1 (lines 413–415),
+  Corollaries 3.2 & 3.3 (lines 417–422): `IsIrreducibleQB`, `isIrreducibleQB_QB4`,
   `regularSet_QBA_eq`, `not_isIrreducibleQB_QBA`, `isIrreducibleQB_QB6`,
   `cloud_bot_union_cloud_top_eq_univ`, `disjoint_cloud_bot_cloud_top`,
   `quotChiIsoQB2OfIrreducible`.
@@ -88,14 +89,14 @@ flat quasi-Boolean algebras.
   `exists_quotTau_iso_flatOdd_of_isIrreducibleQB`, `isIrreducibleQB_iff_exists_flatOdd_embedding`,
   `FlatNat`, `prop3_2_infinite_counterexample`, `qb4_counterexample_cor3_4`,
   `exists_qbIso_qb2_prod_flatOdd_iff`, `qb6IsoQB2ProdFlatOddOne`.
-* Lemma 3.6 (`\label{Lemma 3}`, lines 444–446), Corollary 3.5 (`\label{Cor RQ}`,
-  lines 448–454), Corollary 3.6 (`\label{cl0Q}`, lines 456–461), Proposition 3.3 (lines 464–471):
-  `inf_eq_sup_and_eq_bot_of_isFlat`, `regularSet_eq_singleton_bot_of_isFlat`,
-  `cloud_bot_eq_univ_of_isFlat`, `card_eq_even_add_card_selfCompl_of_isFlat`.
+* Lemma 3.6 (lines 444–446), Corollary 3.5 (lines 448–454), Corollary 3.6 (lines 456–461),
+  Proposition 3.3 (lines 464–471): `inf_eq_sup_and_eq_bot_of_isFlat`,
+  `regularSet_eq_singleton_bot_of_isFlat`, `cloud_bot_eq_univ_of_isFlat`,
+  `card_eq_even_add_card_selfCompl_of_isFlat`.
 
 ## Formalization Notes
 
-* **Proposition 3.2 (`arXiv:2510.23094`, Section 3, lines 425–428)**: Proposition 3.2 states
+* **Proposition 3.2 (`arXiv:2510.23094v1`, Section 3, lines 425–428)**: Proposition 3.2 states
   without a finiteness hypothesis on $\mathbf{Q}$ that a non-flat `QB`-algebra $\mathbf{Q}$ is
   irreducible if and only if $\mathbf{Q}$ embeds into $\mathbf{2} \times \mathbf{F}_{2k+1}$ for
   some flat `QB`-algebra $\mathbf{F}_{2k+1}$ with $k \in \mathbb{N}$. When $\mathbf{F}_{2k+1}$
@@ -109,7 +110,7 @@ flat quasi-Boolean algebras.
   finite non-flat $\mathbf{Q}$ it is equivalent to embedding into
   $\mathbf{2} \times \mathbf{F}_{2k+1}$ for some $k \in \mathbb{N}$
   (`isIrreducibleQB_iff_exists_flatOdd_embedding`).
-* **Corollary 3.4 (`arXiv:2510.23094`, Section 3, lines 437–440)**: Corollary 3.4 states that a
+* **Corollary 3.4 (`arXiv:2510.23094v1`, Section 3, lines 437–440)**: Corollary 3.4 states that a
   finite non-flat `QB`-algebra $\mathbf{Q}$ is irreducible if and only if $\mathbf{Q}$ is the
   direct product $\mathbf{2} \times \mathbf{F}_{2k+1}$ (where $\mathbf{F}_{2k+1}$ is the
   $(2k+1)$-element flat `QB`-algebra of Example 2.4 with $k \in \mathbb{N}$), and concludes
@@ -125,7 +126,7 @@ flat quasi-Boolean algebras.
   $\mathbf{6} \cong \mathbf{2} \times \mathbf{F}_3$ (`qb6IsoQB2ProdFlatOddOne`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23094
 
@@ -162,7 +163,7 @@ theorem cloud_eq_of_isRegular_mem {Q : Type*} [QuasiBooleanAlgebra Q] {x a : Q}
 /-! ### 2. Elementwise complementation and bijections between clouds (Lemmas 3.2–3.4) -/
 
 /-- The elementwise complement $X^\ast = \{x^\ast \in Q \mid x \in X\}$ of a subset `X` of `Q`. -/
-def complSet {Q : Type*} [Compl Q] (X : Set Q) : Set Q := Compl.compl '' X
+@[expose] def complSet {Q : Type*} [Compl Q] (X : Set Q) : Set Q := Compl.compl '' X
 
 /-- Definitional unfolding of `complSet` as the image under `Compl.compl`. -/
 theorem complSet_def {Q : Type*} [Compl Q] (X : Set Q) : complSet X = Compl.compl '' X := rfl
@@ -237,7 +238,8 @@ theorem complSet_cloud_eq {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) :
     ← cloud_eq_cloud_sup_self xᶜ]
 
 /-- Complementation restricted to a cloud `cloud x` as a map into `cloud xᶜ`. -/
-def cloudComplMap {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) (y : cloud x) : cloud xᶜ :=
+@[expose] def cloudComplMap {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) (y : cloud x) :
+    cloud xᶜ :=
   ⟨y.1ᶜ, compl_mem_cloud_compl y.2⟩
 
 /-- Coercion of `cloudComplMap x y` to `Q` is `(y : Q)ᶜ`. -/
@@ -256,7 +258,7 @@ theorem bijective_cloudComplMap {Q : Type*} [QuasiBooleanAlgebra Q] {x : Q} (hx 
   exact ⟨⟨y, hy⟩, Subtype.ext hyz⟩
 
 /-- Canonical equivalence `cloud x ≃ cloud xᶜ` induced by involutive complementation. -/
-def cloudComplEquiv {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) : cloud x ≃ cloud xᶜ where
+@[expose] def cloudComplEquiv {Q : Type*} [QuasiBooleanAlgebra Q] (x : Q) : cloud x ≃ cloud xᶜ where
   toFun := cloudComplMap x
   invFun z := ⟨z.1ᶜ, by simpa using compl_mem_cloud_compl z.2⟩
   left_inv y := Subtype.ext (QuasiBooleanAlgebra.compl_compl y.1)
@@ -460,7 +462,7 @@ theorem even_natCard_of_not_isFlat {Q : Type*} [QuasiBooleanAlgebra Q] [Finite Q
 
 /-- A quasi-Boolean algebra `Q` is irreducible if it is non-flat and its only regular elements are
 `⊥` and `⊤` ($\mathscr{R}(Q) = \{0, 1\}$). -/
-def IsIrreducibleQB (Q : Type*) [QuasiBooleanAlgebra Q] : Prop :=
+@[expose] def IsIrreducibleQB (Q : Type*) [QuasiBooleanAlgebra Q] : Prop :=
   ¬ IsFlat Q ∧ regularSet Q = {⊥, ⊤}
 
 /-- Definitional unfolding of `IsIrreducibleQB`. -/
@@ -563,8 +565,8 @@ theorem even_card_of_isIrreducibleQB {Q : Type*} [QuasiBooleanAlgebra Q] [Fintyp
 
 /-- Canonical `QB`-isomorphism $\mathscr{R}(\mathbf{Q}) \cong \mathbf{2}$ for an irreducible
 quasi-Boolean algebra `Q`. -/
-noncomputable def regularSubalgebraIsoQB2OfIrreducible {Q : Type*} [QuasiBooleanAlgebra Q]
-    (hQ : IsIrreducibleQB Q) : QBIso (RegularSubalgebra Q) QB2 := by
+@[expose] noncomputable def regularSubalgebraIsoQB2OfIrreducible {Q : Type*}
+    [QuasiBooleanAlgebra Q] (hQ : IsIrreducibleQB Q) : QBIso (RegularSubalgebra Q) QB2 := by
   classical
   have htop_ne_bot : (⊤ : Q) ≠ ⊥ := (not_isFlat_iff Q).mp hQ.not_isFlat
   have hmem (r : RegularSubalgebra Q) : r = ⊥ ∨ r = ⊤ := by
@@ -598,7 +600,7 @@ noncomputable def regularSubalgebraIsoQB2OfIrreducible {Q : Type*} [QuasiBoolean
 
 /-- Canonical `QB`-isomorphism $\mathbf{Q}/\chi \cong \mathbf{2}$ (`QB2`) for an irreducible
 quasi-Boolean algebra `Q`. -/
-noncomputable def quotChiIsoQB2OfIrreducible {Q : Type*} [QuasiBooleanAlgebra Q]
+@[expose] noncomputable def quotChiIsoQB2OfIrreducible {Q : Type*} [QuasiBooleanAlgebra Q]
     (hQ : IsIrreducibleQB Q) : QBIso (QuotChi Q) QB2 :=
   (quotChiIsoRegular Q).trans (regularSubalgebraIsoQB2OfIrreducible hQ)
 
@@ -729,7 +731,7 @@ theorem isIrreducibleQB_iff_exists_flat_embedding {Q : Type u} [QuasiBooleanAlge
 
 /-- Construct a `QB`-isomorphism `QB2 × F ≅ Q` from an irreducible quasi-Boolean algebra `Q`, a
 flat quasi-Boolean algebra `F`, and a basepoint-preserving equivalence `α : F ≃ cloud (⊥ : Q)`. -/
-noncomputable def qbIsoOfCloudBotEquiv {Q : Type*} {F : Type*} [QuasiBooleanAlgebra Q]
+@[expose] noncomputable def qbIsoOfCloudBotEquiv {Q : Type*} {F : Type*} [QuasiBooleanAlgebra Q]
     [QuasiBooleanAlgebra F] (hQ : IsIrreducibleQB Q) (hF : IsFlat F)
     (α : F ≃ cloud (⊥ : Q)) (hα : (α ⊥ : Q) = ⊥) : QBIso (QB2 × F) Q := by
   classical
@@ -949,7 +951,7 @@ theorem isIrreducibleQB_iff_exists_flatOdd_embedding {Q : Type*} [QuasiBooleanAl
     exact isIrreducibleQB_of_qbEmbedding_qb2_prod hQ (FlatOdd.isFlat_flatOdd k) f
 
 /-- Countably infinite flat quasi-Boolean algebra carrier on `ℕ` with trivial involution `id`. -/
-def FlatNat : Type := ℕ
+@[expose] def FlatNat : Type := ℕ
 
 namespace FlatNat
 
@@ -1029,7 +1031,7 @@ theorem exists_qbIso_qb2_prod_flatOdd_iff {Q : Type*} [QuasiBooleanAlgebra Q] [F
 
 /-- Explicit `QB`-isomorphism $\mathbf{6} \cong \mathbf{2} \times \mathbf{F}_3$
 (`QB6 ≅ QB2 × FlatOdd 1`), witnessing the positive $k = 1$ (`4 * 1 + 2 = 6`) case. -/
-def qb6IsoQB2ProdFlatOddOne : QBIso QB6 (QB2 × FlatOdd 1) where
+@[expose] def qb6IsoQB2ProdFlatOddOne : QBIso QB6 (QB2 × FlatOdd 1) where
   toFun | .zero => (.zero, .zero) | .a => (.zero, .pos 0) | .e => (.zero, .neg 0)
         | .f => (.one, .pos 0) | .b => (.one, .neg 0) | .one => (.one, .zero)
   invFun | (.zero, .zero) => .zero | (.zero, .pos _) => .a | (.zero, .neg _) => .e
@@ -1037,9 +1039,9 @@ def qb6IsoQB2ProdFlatOddOne : QBIso QB6 (QB2 × FlatOdd 1) where
   left_inv x := by cases x <;> rfl
   right_inv | (.zero, .zero) | (.zero, .pos ⟨0, _⟩) | (.zero, .neg ⟨0, _⟩)
             | (.one, .pos ⟨0, _⟩) | (.one, .neg ⟨0, _⟩) | (.one, .zero) => rfl
-  map_sup' := by decide
-  map_inf' := by decide
-  map_compl' := by decide
+  map_sup' x y := by cases x <;> cases y <;> rfl
+  map_inf' x y := by cases x <;> cases y <;> rfl
+  map_compl' x := by cases x <;> rfl
   map_bot' := rfl
 
 end Papers.arxiv_2510_23094

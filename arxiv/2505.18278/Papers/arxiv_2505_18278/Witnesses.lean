@@ -15,6 +15,7 @@ module
 public import Papers.arxiv_2505_18278.HeuristicHybridMetrics
 public import Papers.arxiv_2505_18278.ParallelMetrics
 public import Papers.arxiv_2505_18278.TSPComplexity
+import Mathlib.Analysis.Asymptotics.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -113,6 +114,37 @@ theorem witness_tsp_mtz_optimalityGap :
   rw [hswapR, hopt]
   exact optimalityGap_pos (by norm_num) (by norm_num)
 
+/-- Concrete non-vacuity witness for `heldKarpWordRAMSteps` and `heldKarp_time_bound_isBigO`
+on a family of non-trivial `(n + 1)`-city TSP instances. -/
+theorem witness_heldKarp_wordRAM_time :
+    ∃ (I : ℕ → Cslib.Algorithms.WordRAM.HeldKarp.Instance) (w : ℕ → ℕ),
+      (∀ n, (I n).n = n) ∧
+      (∀ n, (I n).FitsWidth (w n)) ∧
+      (∀ n, Cslib.WordRAM.Executes (w n) Cslib.Algorithms.WordRAM.HeldKarp.program
+        (.init (I n).encode) (heldKarp (I n).dist) (heldKarpWordRAMSteps (I n) (w n))) ∧
+      (fun n : ℕ => (heldKarpWordRAMSteps (I n) (w n) : ℝ)) =O[Filter.atTop]
+        (fun n : ℕ => (2 : ℝ) ^ n * (n : ℝ) ^ 2) := by
+  let I : ℕ → Cslib.Algorithms.WordRAM.HeldKarp.Instance :=
+    fun n => ⟨n, fun i j => if i = j then 0 else i.val + j.val + 1⟩
+  have hadm : ∀ n, ∃ w, (I n).FitsWidth w := fun n =>
+    let ⟨w, hw, _⟩ := Cslib.Algorithms.WordRAM.HeldKarp.Instance.inputAdmissible (I n)
+    ⟨w, hw⟩
+  let w : ℕ → ℕ := fun n => Classical.choose (hadm n)
+  have hw : ∀ n, (I n).FitsWidth (w n) := fun n => Classical.choose_spec (hadm n)
+  exact ⟨I, w, fun _ => rfl, hw, fun n => heldKarpWordRAMSteps_executes (hw n),
+    heldKarp_time_bound_isBigO I w (fun _ => rfl) hw⟩
+
+/-- Concrete 4-city (`n = 2`) MTZ ILP variable, constraint, and sparse-matrix entry counts
+together with the Eq. (7) $\mathcal{O}(m^2)$ memory bound witness. -/
+theorem witness_mtz_ilp_counts :
+    mtzVarCount 4 = 20 ∧
+      mtzConstraintCount 4 = 21 ∧
+      mtzSparseMatrixNNZ 4 = 63 ∧
+      (fun m : ℕ =>
+        (mtzVarCount m : ℝ) + (mtzConstraintCount m : ℝ) + (mtzSparseMatrixNNZ m : ℝ)) =O[
+        Filter.atTop] (fun m : ℕ => (m : ℝ) ^ 2) :=
+  ⟨rfl, rfl, rfl, mtzMemory_isBigO (Asymptotics.isBigO_refl _ _)⟩
+
 /-! ## 2. Parallel Scaling and Amdahl Bottleneck Witness -/
 
 /-- Non-degenerate 4- and 8-processor runtime witness exhibiting both ideal linear scaling
@@ -158,12 +190,10 @@ theorem witness_parallel_scaling :
 /-- Non-degenerate 4-instance quality profile witnessing strictly positive `HRI` alongside
 exact zero `HRI` for constant quality. -/
 theorem witness_hri :
-    let Q : Fin 4 → ℝ := ![90, 95, 105, 110]
-    meanQuality Q = 100 ∧
-      heuristicRobustnessIndex Q = 1 / 160 ∧
-      0 < heuristicRobustnessIndex Q ∧
+    meanQuality (![90, 95, 105, 110] : Fin 4 → ℝ) = 100 ∧
+      heuristicRobustnessIndex (![90, 95, 105, 110] : Fin 4 → ℝ) = 1 / 160 ∧
+      0 < heuristicRobustnessIndex (![90, 95, 105, 110] : Fin 4 → ℝ) ∧
       heuristicRobustnessIndex (fun _ : Fin 4 => (100 : ℝ)) = 0 := by
-  dsimp only
   have hmean : meanQuality (![90, 95, 105, 110] : Fin 4 → ℝ) = 100 :=
     (meanQuality_eq_iff (by omega)).mpr (by rw [Fin.sum_univ_four]; norm_num)
   have hhri : heuristicRobustnessIndex (![90, 95, 105, 110] : Fin 4 → ℝ) = 1 / 160 := by
@@ -175,11 +205,9 @@ theorem witness_hri :
 /-- Non-degenerate 4-category non-uniform distribution witnessing `0 < E(p) < log 4`,
 separating strict interior diversity from both stagnation (`0`) and uniform maximum (`log 4`). -/
 theorem witness_shannonWienerEntropy :
-    let p : Fin 4 → ℝ := ![1 / 2, 1 / 4, 1 / 8, 1 / 8]
-    IsProbDist p ∧
-      0 < shannonWienerEntropy p ∧
-      shannonWienerEntropy p < Real.log 4 := by
-  dsimp only
+    IsProbDist (![1 / 2, 1 / 4, 1 / 8, 1 / 8] : Fin 4 → ℝ) ∧
+      0 < shannonWienerEntropy (![1 / 2, 1 / 4, 1 / 8, 1 / 8] : Fin 4 → ℝ) ∧
+      shannonWienerEntropy (![1 / 2, 1 / 4, 1 / 8, 1 / 8] : Fin 4 → ℝ) < Real.log 4 := by
   have hp : IsProbDist (![1 / 2, 1 / 4, 1 / 8, 1 / 8] : Fin 4 → ℝ) := by
     constructor
     · intro i
@@ -204,12 +232,13 @@ theorem witness_shannonWienerEntropy :
 /-- Non-degenerate 4-individual 2D population witnessing `spreadFactor = 2` and strict separation
 below the coordinate standard deviation `√5`. -/
 theorem witness_spreadFactor :
-    let x : Fin 4 → Fin 2 → ℝ := ![![1, 10], ![3, 14], ![5, 18], ![7, 22]]
-    coordCentroid x 0 = 4 ∧
-      spreadFactor x 0 = 2 ∧
-      spreadFactor x 0 ≤
-        Real.sqrt ((1 / 4 : ℝ) * ∑ i : Fin 4, (x i 0 - coordCentroid x 0) ^ 2) := by
-  dsimp only
+    coordCentroid (![![1, 10], ![3, 14], ![5, 18], ![7, 22]] : Fin 4 → Fin 2 → ℝ) 0 = 4 ∧
+      spreadFactor (![![1, 10], ![3, 14], ![5, 18], ![7, 22]] : Fin 4 → Fin 2 → ℝ) 0 = 2 ∧
+      spreadFactor (![![1, 10], ![3, 14], ![5, 18], ![7, 22]] : Fin 4 → Fin 2 → ℝ) 0 ≤
+        Real.sqrt ((1 / 4 : ℝ) * ∑ i : Fin 4,
+          ((![![1, 10], ![3, 14], ![5, 18], ![7, 22]] : Fin 4 → Fin 2 → ℝ) i 0 -
+            coordCentroid
+              (![![1, 10], ![3, 14], ![5, 18], ![7, 22]] : Fin 4 → Fin 2 → ℝ) 0) ^ 2) := by
   have hcent :
       coordCentroid (![![1, 10], ![3, 14], ![5, 18], ![7, 22]] : Fin 4 → Fin 2 → ℝ) 0 = 4 :=
     (coordCentroid_eq_iff (by omega)).mpr (by rw [Fin.sum_univ_four]; norm_num)
@@ -224,13 +253,11 @@ theorem witness_spreadFactor :
 /-- Concrete 3-component hybrid (`m = 3`: GA, ACO, SA) demonstrating both a truly synergistic
 hybrid (`ASI > 1` and `HIR > 0`) and an improving non-synergistic hybrid (`HIR > 0`, `ASI < 1`). -/
 theorem witness_hybrid_hir_asi :
-    let P_ind : Fin 3 → ℝ := ![80, 90, 85]
-    bestStandaloneQuality P_ind = 90 ∧
-      1 < algorithmicSynergyIndex 270 P_ind ∧
-      0 < hybridIntegrationRatioOfComponents 270 P_ind ∧
-      0 < hybridIntegrationRatioOfComponents 99 P_ind ∧
-      algorithmicSynergyIndex 99 P_ind < 1 := by
-  dsimp only
+    bestStandaloneQuality (![80, 90, 85] : Fin 3 → ℝ) = 90 ∧
+      1 < algorithmicSynergyIndex 270 (![80, 90, 85] : Fin 3 → ℝ) ∧
+      0 < hybridIntegrationRatioOfComponents 270 (![80, 90, 85] : Fin 3 → ℝ) ∧
+      0 < hybridIntegrationRatioOfComponents 99 (![80, 90, 85] : Fin 3 → ℝ) ∧
+      algorithmicSynergyIndex 99 (![80, 90, 85] : Fin 3 → ℝ) < 1 := by
   have hbest : bestStandaloneQuality (![80, 90, 85] : Fin 3 → ℝ) = 90 := by
     apply le_antisymm
     · rw [bestStandaloneQuality_le_iff]

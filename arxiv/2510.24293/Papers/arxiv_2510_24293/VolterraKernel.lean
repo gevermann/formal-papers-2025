@@ -124,17 +124,16 @@ theorem integrable_hawkesSlice_of_bdd {𝒳 : Type*} [MeasurableSpace 𝒳] {Q :
 /-- Uniform upper bound on `hawkesMeanKernel Q f` under a probability measure $Q$ when $f \le B$
 with $B \ge 0$. -/
 theorem hawkesMeanKernel_le_of_bdd {𝒳 : Type*} [MeasurableSpace 𝒳] {Q : Measure 𝒳}
-    [IsProbabilityMeasure Q] {f : ℝ × 𝒳 → ℝ} {B : ℝ} (hB₀ : 0 ≤ B)
+    [IsProbabilityMeasure Q] {f : ℝ × 𝒳 → ℝ} {B : ℝ}
+    (hf : Measurable f) (hf₀ : ∀ t x, 0 ≤ f (t, x)) (hB₀ : 0 ≤ B)
     (hB : ∀ t x, f (t, x) ≤ B) (t : ℝ) :
     hawkesMeanKernel Q f t ≤ B := by
   by_cases ht : t < 0
   · simp [ht, hB₀]
   · rw [hawkesMeanKernel_of_nonneg Q f (not_lt.mp ht)]
-    by_cases hi : Integrable (fun x ↦ f (t, x)) Q
-    · refine (integral_mono hi (integrable_const B) (fun x ↦ hB t x)).trans_eq ?_
-      simp
-    · rw [integral_undef hi]
-      exact hB₀
+    refine (integral_mono (integrable_hawkesSlice_of_bdd hf hf₀ hB t)
+      (integrable_const B) (fun x ↦ hB t x)).trans_eq ?_
+    simp
 
 /-- Mark-dependent half-line $L^1$ excitation integral
 $H(x) = \int_{[0, \infty)} f(t, x)\,dt$. -/

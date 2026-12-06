@@ -64,24 +64,24 @@ family is defined coordinatewise by
 
 Anchored to `MOGDM.tex` (`arXiv:2507.22390v1`):
 
-- Two-parameter global descent family (`\label{eq8}`, line 316): `mogdf`, `mogdf_apply`,
+- Two-parameter global descent family (Eq. (8), line 316): `mogdf`, `mogdf_apply`,
   `mogdf_self`, `neg_mogdf_self`, `continuousOn_mogdf`, `hasGradientAt_mogdf_of_ne`,
   `gradient_mogdf_of_ne`, `inner_gradient_mogdf_of_ne`.
-- Satisfaction of Condition `(C1)` (`\label{Lemma3.2}`, lines 357–392):
+- Satisfaction of Condition `(C1)` (Theorems 3.1–3.2, lines 357–392):
   `exists_mogdf_lt_zero_of_exists_le`, `exists_neg_mogdf_gt_of_mem_basinHat`,
   `isStrictLocallyWeaklyEfficient_neg_mogdf`, `isLocallyWeaklyEfficient_neg_mogdf`,
   `exists_mogdf_lt_zero_of_isWeaklyEfficient`, `isStrictWeaklyEfficient_neg_mogdf`.
-- Satisfaction of Condition `(C2)` (`\label{Lemma3.3}`,
+- Satisfaction of Condition `(C2)` (Theorems 3.3–3.5,
   lines 396–963): `idxEq`, `idxGt`, `idxLt`, `dirZero`, `dirPos`, `dirNeg`,
   `card_dirNeg_lt_of_isFritzJohnCritical`, `isDescentDirection_mogdf_of_dirPos_bounds`,
   `isDescentDirection_mogdf_of_bounds`, `isDescentDirection_mogdf_on_basinHat`,
   `isDescentDirection_mogdf_on_basinHat_of_dirPos`, `isDescentDirection_mogdf_radial`,
   `not_isFritzJohnCritical_mogdf_of_forall_eq`, `not_isFritzJohnCritical_mogdf_on_basinHat`
   (making explicit the uniform quantification over `z ∈ basinHat Ω θ zDag` and `s = z - zDag`
-  supplied in line 962 of the proof of `\label{theorem_3.5}`), and
+  supplied in line 962 of the proof of Theorem 3.5), and
   `exists_vartheta_no_stationary_on_basinHat` (existence of a finite uniform threshold `ϑ₀ > 0` on
   compact `Ω`).
-- Satisfaction of Condition `(C3)` (`\label{theorem_3.6}`, lines 967–1050) and joint synthesis:
+- Satisfaction of Condition `(C3)` (Theorem 3.6, lines 967–1050) and joint synthesis:
   `exists_localWeaklyEfficient_mogdf_near_better`,
   `exists_params_isMOGDFStrict_expShaping_of_comonotone`,
   `exists_tau_params_isMOGDFStrict_expShaping_of_comonotone`.
@@ -91,25 +91,25 @@ Anchored to `MOGDM.tex` (`arXiv:2507.22390v1`):
 In `arXiv:2507.22390v1`, three statements in Section 3 involve discrepancies documented with
 standing-assumption counterexamples in `README.md#formalization-notes`:
 
-1. In the second sentence of `\label{theorem_c1}` (line 382), the printed conclusion writes
+1. In the second sentence of Theorem 3.2 (line 382), the printed conclusion writes
    `mogdf ... zDag < 0` at the anchor `zDag`, where `mogdf ... zDag = 0` identically; the proof
    (lines 391–392) establishes `∃ j, mogdf V ϑ θ zDag z j < 0` for every feasible `z ∈ Ω` with
    `z ≠ zDag` (`exists_mogdf_lt_zero_of_isWeaklyEfficient`, `isStrictWeaklyEfficient_neg_mogdf`).
-2. In `\label{Lemma3.4}` (lines 715–740), when `zBar` is not Fritz John critical for `θ` and a
+2. In Theorem 3.4 (lines 715–740), when `zBar` is not Fritz John critical for `θ` and a
    general direction `s` with `⟪s, zBar - zDag⟫ > 0` has nonempty `dirPos (idxEq θ zDag zBar)`
    indices, directional descent along `s` requires the same `dirPos (idxEq ...)` bound on `ς` used
-   in `\label{Lemma3.3}` (`isDescentDirection_mogdf_on_basinHat_of_dirPos`), whereas the radial
+   in Theorem 3.3 (`isDescentDirection_mogdf_on_basinHat_of_dirPos`), whereas the radial
    choice `s = zBar - zDag` satisfies this bound automatically under `ς < min 1 (ϑ / M)`
    (`isDescentDirection_mogdf_radial`), and lines 753–787 directly yield non-stationarity of `mogdf`
    when `θ zBar = θ zDag` (`not_isFritzJohnCritical_mogdf_of_forall_eq`).
-3. In `\label{theorem_3.6}` (lines 968–1050), compactness of the localized sublevel set `L` inside
+3. In Theorem 3.6 (lines 968–1050), compactness of the localized sublevel set `L` inside
    the ball around `zDag2` separated from its boundary sphere requires `zDag2` to be a strict
    locally weakly efficient solution (`IsStrictLocallyWeaklyEfficient Ω θ zDag2`) and `τ` to satisfy
    the coordinatewise gap condition `IsCoordGapTau Ω θ τ`, yielding a locally weakly efficient
    solution `z'` of `mogdf` on `Ω` (`exists_localWeaklyEfficient_mogdf_near_better`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22390
 
@@ -123,6 +123,7 @@ section MOGDFFamily
 /-- The two-parameter multi-objective global descent function family anchored at `zDag`, sending
 `z : EuclideanSpace ℝ (Fin n)` and objective index `j : Fin m` to
 `auxA V (θ z j - θ zDag j) - ϑ * ‖z - zDag‖`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mogdf {n m : ℕ} (V : ℝ → ℝ) (ϑ : ℝ)
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (zDag z : EuclideanSpace ℝ (Fin n)) (j : Fin m) :
     ℝ :=
@@ -369,24 +370,28 @@ end ConditionC1
 section ConditionC2
 
 /-- Objective equality index set `{j : Fin m | θ zBar j = θ zDag j}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def idxEq {n m : ℕ} (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (zDag zBar : EuclideanSpace ℝ (Fin n)) : Finset (Fin m) := by
   classical
   exact Finset.univ.filter fun j ↦ θ zBar j = θ zDag j
 
 /-- Objective strict-excess index set `{j : Fin m | θ zDag j < θ zBar j}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def idxGt {n m : ℕ} (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (zDag zBar : EuclideanSpace ℝ (Fin n)) : Finset (Fin m) := by
   classical
   exact Finset.univ.filter fun j ↦ θ zDag j < θ zBar j
 
 /-- Objective strict-improvement index set `{j : Fin m | θ zBar j < θ zDag j}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def idxLt {n m : ℕ} (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ)
     (zDag zBar : EuclideanSpace ℝ (Fin n)) : Finset (Fin m) := by
   classical
   exact Finset.univ.filter fun j ↦ θ zBar j < θ zDag j
 
 /-- Sub-partition of `I : Finset (Fin m)` where `⟪s, gradient (θ · i) zBar⟫ = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirZero {n m : ℕ} (I : Finset (Fin m))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (zBar s : EuclideanSpace ℝ (Fin n)) :
     Finset (Fin m) := by
@@ -394,6 +399,7 @@ noncomputable def dirZero {n m : ℕ} (I : Finset (Fin m))
   exact I.filter fun i ↦ ⟪s, gradient (fun w ↦ θ w i) zBar⟫ = 0
 
 /-- Sub-partition of `I : Finset (Fin m)` where `0 < ⟪s, gradient (θ · i) zBar⟫`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirPos {n m : ℕ} (I : Finset (Fin m))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (zBar s : EuclideanSpace ℝ (Fin n)) :
     Finset (Fin m) := by
@@ -401,6 +407,7 @@ noncomputable def dirPos {n m : ℕ} (I : Finset (Fin m))
   exact I.filter fun i ↦ 0 < ⟪s, gradient (fun w ↦ θ w i) zBar⟫
 
 /-- Sub-partition of `I : Finset (Fin m)` where `⟪s, gradient (θ · i) zBar⟫ < 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirNeg {n m : ℕ} (I : Finset (Fin m))
     (θ : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (zBar s : EuclideanSpace ℝ (Fin n)) :
     Finset (Fin m) := by

@@ -23,35 +23,39 @@ Tikhonov-style quadratic control regularization $J_\varepsilon(x_0, u) = J(x_0, 
 linear-quadratic optimal control problems (`arXiv:2502.11415v1`, Section III):
 
 - Perturbed system `LQSystem.perturbedSys`, perturbed cost `LQSystem.perturbedCost`, and
-  perturbed value function `LQSystem.perturbedValueFn`.
+  perturbed value functions `LQSystem.perturbedValueFn`, `LQSystem.perturbedValueFnEReal`.
 - Unique regular Riccati solvability, canonical closed-loop optimal strategy existence, and unique
   open-loop solvability of Problem `(LQ)_ε`
   (`LQSystem.perturbed_unique_closedLoop_solvable`, Theorem 2).
 - Value function convergence $\lim_{\varepsilon \to 0^+} V_\varepsilon(x_0) = V(x_0)$
-  (`LQSystem.tendsto_perturbedValueFn`, Lemma 4).
+  (`LQSystem.tendsto_perturbedValueFn` for finite $V(x_0)$, and
+  `LQSystem.tendsto_perturbedValueFnEReal` unconditionally in `EReal`, Lemma 4).
 - Necessary and sufficient perturbation criteria for open-loop solvability
   (`LQSystem.openLoopSolvable_tfae_perturbed`, Theorem 3, and
   `LQSystem.tendsto_perturbedControl_of_openLoopSolvable`, Corollary 1).
 
 ## Main declarations
 
-- `LQSystem.perturbedSys`, `LQSystem.perturbedCost`, `LQSystem.perturbedValueFn`.
+- `LQSystem.perturbedSys`, `LQSystem.perturbedCost`, `LQSystem.perturbedValueFn`,
+  `LQSystem.valueFnEReal`, `LQSystem.perturbedValueFnEReal`.
 - `LQSystem.perturbedRiccatiSeq`, `LQSystem.perturbedGain`, `LQSystem.perturbedState`,
   `LQSystem.perturbedControl`.
 - `LQSystem.perturbed_unique_closedLoop_solvable`: Theorem 2.
-- `LQSystem.tendsto_perturbedValueFn`: Lemma 4.
+- `LQSystem.tendsto_perturbedValueFn`, `LQSystem.tendsto_perturbedValueFnEReal`: Lemma 4.
 - `LQSystem.openLoopSolvable_tfae_perturbed`: Theorem 3.
 - `LQSystem.tendsto_perturbedControl_of_openLoopSolvable`: Corollary 1.
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2502.11415v1`), Section III:
-- Problem `(LQ)_ε`: `LQSystem.perturbedSys`, `LQSystem.perturbedCost`,
-  `LQSystem.perturbedValueFn`.
-- Theorem 2: `LQSystem.perturbed_unique_closedLoop_solvable`.
-- Lemma 4: `LQSystem.tendsto_perturbedValueFn`.
-- Theorem 3: `LQSystem.openLoopSolvable_tfae_perturbed`.
-- Corollary 1: `LQSystem.tendsto_perturbedControl_of_openLoopSolvable`.
+Compiled source `main.tex` (`arXiv:2502.11415v1`), Section III (`main.tex:681-917`):
+- Problem `(LQ)_ε` (Eq. `(30)`): `LQSystem.perturbedSys`, `LQSystem.perturbedCost`,
+  `LQSystem.perturbedValueFn`, `LQSystem.perturbedValueFnEReal`.
+- Theorem 2 (`main.tex:703-730`, Eqs. `(31)`–`(35)`):
+  `LQSystem.perturbed_unique_closedLoop_solvable`.
+- Lemma 4 (`main.tex:742-749`): `LQSystem.tendsto_perturbedValueFn`,
+  `LQSystem.tendsto_perturbedValueFnEReal`.
+- Theorem 3 (`main.tex:780-794`): `LQSystem.openLoopSolvable_tfae_perturbed`.
+- Corollary 1 (`main.tex:911-913`): `LQSystem.tendsto_perturbedControl_of_openLoopSolvable`.
 
 ## Formalization notes
 
@@ -61,11 +65,14 @@ $u$ (guaranteed under open-loop solvability at $0$ by Lemma 3 (1)). In Theorem 2
 positive-definiteness lower bound holds for the shifted Riccati Hessian
 $R_t + B_t^\top P^\varepsilon_{t+1} B_t + \varepsilon I \ge \varepsilon I$ (while
 $R_t + B_t^\top P^\varepsilon_{t+1} B_t$ is positive semidefinite), and discrete-time closed-loop
-optimal gains $K^\varepsilon$ need not be unique; see `README.md#formalization-notes` and
-`Papers/arxiv_2502_11415/Examples.lean`.
+optimal gains $K^\varepsilon$ need not be unique. In Lemma 4, `Real.sInf` totalizes
+unbounded-below sets to `0`, so `tendsto_perturbedValueFn` requires
+`BddBelow (Set.range (sys.cost x₀))` (i.e. $V(x_0) > -\infty$), whereas
+`tendsto_perturbedValueFnEReal` holds unconditionally in `EReal` even when $V(x_0) = -\infty$.
+See `README.md#formalization-notes` and `Papers/arxiv_2502_11415/Examples.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Topology
 open scoped Matrix
@@ -77,7 +84,8 @@ namespace LQSystem
 variable {n m : Type*} [Fintype n] [Fintype m] {N : ℕ}
 
 /-- Perturbed discrete-time LQ system `(LQ)_ε` obtained by replacing $R_t$ with
-$R_t + \varepsilon I$ (Eq. `(18)`). -/
+$R_t + \varepsilon I$ (Eq. `(30)`). -/
+@[expose]
 def perturbedSys [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ) : LQSystem n m N where
   A := sys.A
   B := sys.B
@@ -116,11 +124,12 @@ theorem perturbedSys_stateTraj [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ)
   induction t with
   | zero => rfl
   | succ t ih =>
-    simp only [stateTraj_succ, ih]
+    rw [(sys.perturbedSys ε).stateTraj_succ, sys.stateTraj_succ, ih]
     rfl
 
 /-- Perturbed cost functional $J_\varepsilon(x_0, u) = J(x_0, u) +
-\varepsilon \sum_{t=0}^{N-1} |u_t|^2$ (Eq. `(18)`). -/
+\varepsilon \sum_{t=0}^{N-1} |u_t|^2$ (Eq. `(30)`). -/
+@[expose]
 def perturbedCost [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ) (x₀ : n → ℝ)
     (u : ℕ → m → ℝ) : ℝ :=
   (sys.perturbedSys ε).cost x₀ u
@@ -136,12 +145,14 @@ theorem perturbedCost_eq [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ) (x₀
   ring
 
 /-- Perturbed value function $V_\varepsilon(x_0) = \inf_u J_\varepsilon(x_0, u)$. -/
+@[expose]
 noncomputable def perturbedValueFn [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ)
     (x₀ : n → ℝ) : ℝ :=
   (sys.perturbedSys ε).valueFn x₀
 
-/-- Perturbed backward Riccati sequence $P^\varepsilon_t$ solving Eq. `(22)` with
+/-- Perturbed backward Riccati sequence $P^\varepsilon_t$ solving Eq. `(35)` with
 $P^\varepsilon_N = H$. -/
+@[expose]
 noncomputable def perturbedRiccatiSeq [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ) :
     ℕ → Matrix n n ℝ :=
   (sys.perturbedSys ε).riccatiBackwardSeq
@@ -152,7 +163,8 @@ theorem perturbedRiccatiSeq_def [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ
 
 /-- Perturbed closed-loop feedback gain
 $K^\varepsilon_t = -(R_t + B_t^\top P^\varepsilon_{t+1} B_t + \varepsilon I)^{-1}
-(B_t^\top P^\varepsilon_{t+1} A_t + S_t)$ (Eq. `(19-1)`). -/
+(B_t^\top P^\varepsilon_{t+1} A_t + S_t)$ (Eq. `(31)`). -/
+@[expose]
 noncomputable def perturbedGain [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ) (t : ℕ) :
     Matrix m n ℝ :=
   -(sys.riccatiRhat (sys.perturbedRiccatiSeq ε) t + ε • (1 : Matrix m m ℝ))⁻¹ *
@@ -165,13 +177,15 @@ theorem perturbedGain_def [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ) (t :
         sys.riccatiCross (sys.perturbedRiccatiSeq ε) t := rfl
 
 /-- Perturbed closed-loop state trajectory $x^\varepsilon_{t+1} = (A_t + B_t K^\varepsilon_t)
-x^\varepsilon_t$ with $x^\varepsilon_0 = x_0$ (Eq. `(21)`). -/
+x^\varepsilon_t$ with $x^\varepsilon_0 = x_0$ (Eq. `(34)`). -/
+@[expose]
 noncomputable def perturbedState [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ) (x₀ : n → ℝ) :
     ℕ → n → ℝ :=
   (sys.perturbedSys ε).closedLoopTraj (sys.perturbedGain ε) 0 x₀
 
 /-- Perturbed open-loop optimal control $u^\varepsilon_t = K^\varepsilon_t x^\varepsilon_t$
-(Eq. `(20)`). -/
+(Eq. `(33)`). -/
+@[expose]
 noncomputable def perturbedControl [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ) (x₀ : n → ℝ)
     (t : ℕ) : m → ℝ :=
   (sys.perturbedSys ε).closedLoopControl (sys.perturbedGain ε) 0 x₀ t
@@ -286,6 +300,110 @@ theorem tendsto_perturbedValueFn [DecidableEq m] (sys : LQSystem n m N) (x₀ : 
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
 
+/-- Extended-real value function $V(x_0) = \inf_u J(x_0, u) \in [-\infty, +\infty]$ without
+real-valued `sInf` totalization on unbounded-below costs. -/
+@[expose]
+noncomputable def valueFnEReal (sys : LQSystem n m N) (x₀ : n → ℝ) : EReal :=
+  ⨅ u : ℕ → m → ℝ, (sys.cost x₀ u : EReal)
+
+/-- Extended-real perturbed value function $V_\varepsilon(x_0) = \inf_u J_\varepsilon(x_0, u)
+\in [-\infty, +\infty]$. -/
+@[expose]
+noncomputable def perturbedValueFnEReal [DecidableEq m] (sys : LQSystem n m N) (ε : ℝ)
+    (x₀ : n → ℝ) : EReal :=
+  (sys.perturbedSys ε).valueFnEReal x₀
+
+private lemma iInf_coe_eq_coe_sInf {α : Type*} [Nonempty α] (f : α → ℝ)
+    (hbdd : BddBelow (Set.range f)) :
+    (⨅ a : α, (f a : EReal)) = ((sInf (Set.range f) : ℝ) : EReal) := by
+  let z : EReal := ⨅ a : α, (f a : EReal)
+  have hne_top : z ≠ ⊤ := by
+    intro htop
+    have hle : z ≤ (f (Classical.arbitrary α) : EReal) := iInf_le _ _
+    rw [htop] at hle
+    exact not_le_of_gt (EReal.coe_lt_top _) hle
+  have hne_bot : z ≠ ⊥ := by
+    rcases hbdd with ⟨m₀, hm₀⟩
+    have hle : (m₀ : EReal) ≤ z := le_iInf fun a ↦ EReal.coe_le_coe_iff.mpr (hm₀ ⟨a, rfl⟩)
+    intro hbot
+    rw [hbot] at hle
+    exact not_le_of_gt (EReal.bot_lt_coe _) hle
+  have hz : z = (z.toReal : EReal) := (EReal.coe_toReal hne_top hne_bot).symm
+  refine le_antisymm ?_ ?_
+  · change z ≤ ((sInf (Set.range f) : ℝ) : EReal)
+    rw [hz, EReal.coe_le_coe_iff]
+    refine le_csInf (Set.range_nonempty f) ?_
+    rintro _ ⟨a, rfl⟩
+    rw [← EReal.coe_le_coe_iff, ← hz]
+    exact iInf_le _ a
+  · exact le_iInf fun a ↦ EReal.coe_le_coe_iff.mpr (csInf_le hbdd ⟨a, rfl⟩)
+
+/-- **Lemma 4 (extended-real, unconditional)**: Without any `BddBelow` assumption, the extended-real
+perturbed value function converges to the extended-real value function as $\varepsilon \to 0^+$:
+$\lim_{\varepsilon \to 0^+} V_\varepsilon(x_0) = V(x_0)$ in `EReal` (including when
+$V(x_0) = -\infty$). -/
+theorem tendsto_perturbedValueFnEReal [DecidableEq m] (sys : LQSystem n m N) (x₀ : n → ℝ) :
+    Tendsto (fun ε ↦ sys.perturbedValueFnEReal ε x₀)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (sys.valueFnEReal x₀)) := by
+  by_cases hbdd : BddBelow (Set.range (sys.cost x₀))
+  · have hval : sys.valueFnEReal x₀ = (sys.valueFn x₀ : EReal) :=
+      iInf_coe_eq_coe_sInf (sys.cost x₀) hbdd
+    have hval_ev : (fun ε ↦ sys.perturbedValueFnEReal ε x₀) =ᶠ[nhdsWithin 0 (Set.Ioi 0)]
+        fun ε ↦ (sys.perturbedValueFn ε x₀ : EReal) := by
+      filter_upwards [self_mem_nhdsWithin] with ε (_ : 0 < ε)
+      have hbdd_eps : BddBelow (Set.range ((sys.perturbedSys ε).cost x₀)) := by
+        rcases hbdd with ⟨m₀, hm₀⟩
+        refine ⟨m₀, ?_⟩
+        rintro _ ⟨u, rfl⟩
+        have hcost_le : sys.cost x₀ u ≤ sys.perturbedCost ε x₀ u := by
+          rw [sys.perturbedCost_eq]
+          have hsum_nn : 0 ≤ ∑ t ∈ Finset.range N, u t ⬝ᵥ u t :=
+            Finset.sum_nonneg fun t _ ↦ dotProduct_self_star_nonneg (u t)
+          nlinarith
+        exact le_trans (hm₀ ⟨u, rfl⟩) hcost_le
+      exact iInf_coe_eq_coe_sInf ((sys.perturbedSys ε).cost x₀) hbdd_eps
+    rw [hval]
+    exact (EReal.tendsto_coe.mpr (sys.tendsto_perturbedValueFn x₀ hbdd)).congr' hval_ev.symm
+  · have hbot : sys.valueFnEReal x₀ = ⊥ := by
+      by_contra hne_bot
+      have hne_top : sys.valueFnEReal x₀ ≠ ⊤ := by
+        intro htop
+        have hle : sys.valueFnEReal x₀ ≤ (sys.cost x₀ 0 : EReal) := iInf_le _ 0
+        rw [htop] at hle
+        exact not_le_of_gt (EReal.coe_lt_top _) hle
+      have hz : sys.valueFnEReal x₀ = ((sys.valueFnEReal x₀).toReal : EReal) :=
+        (EReal.coe_toReal hne_top hne_bot).symm
+      rw [not_bddBelow_iff] at hbdd
+      rcases hbdd (sys.valueFnEReal x₀).toReal with ⟨_, ⟨u, rfl⟩, hu⟩
+      have hle : ((sys.valueFnEReal x₀).toReal : EReal) ≤ (sys.cost x₀ u : EReal) := by
+        rw [← hz]
+        exact iInf_le _ u
+      rw [EReal.coe_le_coe_iff] at hle
+      linarith
+    rw [hbot, tendsto_order]
+    refine ⟨fun _ ha ↦ absurd ha not_lt_bot, fun b hb ↦ ?_⟩
+    by_cases hbtop : b = ⊤
+    · subst hbtop
+      exact Eventually.of_forall fun ε ↦
+        lt_of_le_of_lt (iInf_le _ 0) (EReal.coe_lt_top _)
+    · have hb_coe : b = (b.toReal : EReal) := (EReal.coe_toReal hbtop hb.ne').symm
+      rw [hb_coe]
+      rw [not_bddBelow_iff] at hbdd
+      rcases hbdd b.toReal with ⟨_, ⟨uM, rfl⟩, huM⟩
+      set K : ℝ := ∑ t ∈ Finset.range N, uM t ⬝ᵥ uM t
+      have hK : 0 ≤ K := Finset.sum_nonneg fun t _ ↦ dotProduct_self_star_nonneg (uM t)
+      set δ : ℝ := (b.toReal - sys.cost x₀ uM) / (K + 1)
+      have hδ : 0 < δ := div_pos (sub_pos.mpr huM) (by linarith)
+      filter_upwards [Ioo_mem_nhdsGT hδ] with ε hε
+      have hcost : sys.perturbedCost ε x₀ uM < b.toReal := by
+        rw [sys.perturbedCost_eq]
+        have hmul : ε * (K + 1) < b.toReal - sys.cost x₀ uM :=
+          (lt_div_iff₀ (by linarith)).mp hε.2
+        nlinarith [hε.1]
+      have hle : sys.perturbedValueFnEReal ε x₀ ≤ (sys.perturbedCost ε x₀ uM : EReal) :=
+        iInf_le _ uM
+      exact lt_of_le_of_lt hle (EReal.coe_lt_coe_iff.mpr hcost)
+
 private lemma continuous_sum {α ι : Type*} [TopologicalSpace α] (s : Finset ι)
     (f : ι → α → ℝ) (hf : ∀ i ∈ s, Continuous (f i)) :
     Continuous fun a ↦ ∑ i ∈ s, f i a := by
@@ -376,18 +494,17 @@ private lemma tendsto_sum {ι α : Type*} {l : Filter α} (s : Finset ι)
 when Problem (LQ) is open-loop solvable at $0$). For any initial state $x_0$, the following are
 equivalent:
 1. Problem (LQ) is open-loop solvable at $x_0$;
-2. $\{u^\varepsilon\}_{\varepsilon > 0}$ is bounded in $L^2(\mathbb{N}_N; \mathbb{R}^m)$ near
-   $\varepsilon = 0^+$;
-3. $\{u^\varepsilon\}_{\varepsilon > 0}$ converges strongly in $L^2(\mathbb{N}_N; \mathbb{R}^m)$ as
+2. $\{u^\varepsilon\}_{\varepsilon > 0}$ is bounded in $L^2(\mathbb{N}; \mathbb{R}^m)$
+   ($\sup_{\varepsilon > 0} \sum_{t=0}^{N-1} |u^\varepsilon_t|^2 < \infty$);
+3. $\{u^\varepsilon\}_{\varepsilon > 0}$ converges strongly in $L^2(\mathbb{N}; \mathbb{R}^m)$ as
    $\varepsilon \to 0^+$.
 Moreover, when any of `(1)`–`(3)` holds, the strong limit $u^*$ is open-loop optimal at $x_0$. -/
 theorem openLoopSolvable_tfae_perturbed [DecidableEq m] (sys : LQSystem n m N)
     (hnonneg : ∀ u : ℕ → m → ℝ, 0 ≤ sys.cost 0 u) (x₀ : n → ℝ) :
     List.TFAE [
       sys.IsOpenLoopSolvableAt x₀,
-      ∃ (ε₀ : ℝ) (M : ℝ), 0 < ε₀ ∧
-        ∀ ε, 0 < ε → ε < ε₀ →
-          ∑ t ∈ Finset.range N, sys.perturbedControl ε x₀ t ⬝ᵥ sys.perturbedControl ε x₀ t ≤ M,
+      ∃ M : ℝ, ∀ ε : ℝ, 0 < ε →
+        ∑ t ∈ Finset.range N, sys.perturbedControl ε x₀ t ⬝ᵥ sys.perturbedControl ε x₀ t ≤ M,
       ∃ ustar : ℕ → m → ℝ,
         Tendsto (fun ε ↦ ∑ t ∈ Finset.range N,
           (sys.perturbedControl ε x₀ t - ustar t) ⬝ᵥ (sys.perturbedControl ε x₀ t - ustar t))
@@ -458,12 +575,11 @@ theorem openLoopSolvable_tfae_perturbed [DecidableEq m] (sys : LQSystem n m N)
         Finset.sum_nonneg fun t _ ↦ dotProduct_self_star_nonneg _
       nlinarith [hε_pos k]
     exact le_of_tendsto_of_tendsto hcost_lim hupper_lim (Eventually.of_forall hle_k)
-  tfae_have 1 → 2 := by
-    rintro ⟨ubar, hubar⟩
-    exact ⟨1, ∑ t ∈ Finset.range N, ubar t ⬝ᵥ ubar t, zero_lt_one,
-      fun ε hε _ ↦ h12_bound hubar hε⟩
-  tfae_have 2 → 1 := by
-    rintro ⟨ε₀, M, hε₀, hM⟩
+  have hlocal_to_open : ∀ {ε₀ M : ℝ}, 0 < ε₀ →
+      (∀ ε, 0 < ε → ε < ε₀ →
+        ∑ t ∈ Finset.range N, sys.perturbedControl ε x₀ t ⬝ᵥ sys.perturbedControl ε x₀ t ≤ M) →
+      sys.IsOpenLoopSolvableAt x₀ := by
+    intro ε₀ M hε₀ hM
     let εseq : ℕ → ℝ := fun k ↦ ε₀ / (k + 2 : ℝ)
     have hε_pos : ∀ k, 0 < εseq k := fun k ↦ by positivity
     have hε_lt : ∀ k, εseq k < ε₀ := fun k ↦ by
@@ -504,38 +620,49 @@ theorem openLoopSolvable_tfae_perturbed [DecidableEq m] (sys : LQSystem n m N)
     exact ⟨fun t ↦ if ht : t < N then wstar ⟨t, ht⟩ else 0,
       hsubseq_opt (εseq ∘ φ) wstar (fun k ↦ hε_pos (φ k)) (hε_lim.comp hφ_mono.tendsto_atTop)
         hφ_lim⟩
+  tfae_have 1 → 2 := by
+    rintro ⟨ubar, hubar⟩
+    exact ⟨∑ t ∈ Finset.range N, ubar t ⬝ᵥ ubar t, fun ε hε ↦ h12_bound hubar hε⟩
+  tfae_have 2 → 1 := by
+    rintro ⟨M, hM⟩
+    exact hlocal_to_open zero_lt_one fun ε hε _ ↦ hM ε hε
   tfae_have 3 → 2 := by
     rintro ⟨ustar, hlim⟩
     rw [Metric.tendsto_nhdsWithin_nhds] at hlim
     rcases hlim 1 zero_lt_one with ⟨ε₀, hε₀, hclose⟩
     let U : ℝ := ∑ t ∈ Finset.range N, ustar t ⬝ᵥ ustar t
-    refine ⟨ε₀, 2 + 2 * U, hε₀, fun ε hε hε_lt ↦ ?_⟩
-    have hd := hclose hε (by simpa [Real.dist_eq, abs_of_pos hε] using hε_lt)
-    have hdiff_nn : 0 ≤ ∑ t ∈ Finset.range N,
-        (sys.perturbedControl ε x₀ t - ustar t) ⬝ᵥ (sys.perturbedControl ε x₀ t - ustar t) :=
-      Finset.sum_nonneg fun t _ ↦ dotProduct_self_star_nonneg _
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg hdiff_nn] at hd
-    have hquad : ∀ t ∈ Finset.range N,
-        sys.perturbedControl ε x₀ t ⬝ᵥ sys.perturbedControl ε x₀ t ≤
-          2 * ((sys.perturbedControl ε x₀ t - ustar t) ⬝ᵥ
-            (sys.perturbedControl ε x₀ t - ustar t)) + 2 * (ustar t ⬝ᵥ ustar t) := by
-      intro t _
-      simp only [dotProduct]
-      have hterm : ∀ j : m,
-          sys.perturbedControl ε x₀ t j * sys.perturbedControl ε x₀ t j ≤
-            2 * ((sys.perturbedControl ε x₀ t j - ustar t j) *
-              (sys.perturbedControl ε x₀ t j - ustar t j)) +
-            2 * (ustar t j * ustar t j) := by
-        intro j
-        nlinarith [sq_nonneg (sys.perturbedControl ε x₀ t j - 2 * ustar t j)]
-      calc ∑ j : m, sys.perturbedControl ε x₀ t j * sys.perturbedControl ε x₀ t j
-          ≤ ∑ j : m, (2 * ((sys.perturbedControl ε x₀ t j - ustar t j) *
-              (sys.perturbedControl ε x₀ t j - ustar t j)) + 2 * (ustar t j * ustar t j)) :=
-            Finset.sum_le_sum fun j _ ↦ hterm j
-        _ = _ := by simp [Finset.sum_add_distrib, Finset.mul_sum]
-    have hsum := Finset.sum_le_sum hquad
-    simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
-    linarith
+    have hlocal : ∀ ε, 0 < ε → ε < ε₀ →
+        ∑ t ∈ Finset.range N, sys.perturbedControl ε x₀ t ⬝ᵥ sys.perturbedControl ε x₀ t ≤
+          2 + 2 * U := by
+      intro ε hε hε_lt
+      have hd := hclose hε (by simpa [Real.dist_eq, abs_of_pos hε] using hε_lt)
+      have hdiff_nn : 0 ≤ ∑ t ∈ Finset.range N,
+          (sys.perturbedControl ε x₀ t - ustar t) ⬝ᵥ (sys.perturbedControl ε x₀ t - ustar t) :=
+        Finset.sum_nonneg fun t _ ↦ dotProduct_self_star_nonneg _
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg hdiff_nn] at hd
+      have hquad : ∀ t ∈ Finset.range N,
+          sys.perturbedControl ε x₀ t ⬝ᵥ sys.perturbedControl ε x₀ t ≤
+            2 * ((sys.perturbedControl ε x₀ t - ustar t) ⬝ᵥ
+              (sys.perturbedControl ε x₀ t - ustar t)) + 2 * (ustar t ⬝ᵥ ustar t) := by
+        intro t _
+        simp only [dotProduct]
+        have hterm : ∀ j : m,
+            sys.perturbedControl ε x₀ t j * sys.perturbedControl ε x₀ t j ≤
+              2 * ((sys.perturbedControl ε x₀ t j - ustar t j) *
+                (sys.perturbedControl ε x₀ t j - ustar t j)) +
+              2 * (ustar t j * ustar t j) := by
+          intro j
+          nlinarith [sq_nonneg (sys.perturbedControl ε x₀ t j - 2 * ustar t j)]
+        calc ∑ j : m, sys.perturbedControl ε x₀ t j * sys.perturbedControl ε x₀ t j
+            ≤ ∑ j : m, (2 * ((sys.perturbedControl ε x₀ t j - ustar t j) *
+                (sys.perturbedControl ε x₀ t j - ustar t j)) + 2 * (ustar t j * ustar t j)) :=
+              Finset.sum_le_sum fun j _ ↦ hterm j
+          _ = _ := by simp [Finset.sum_add_distrib, Finset.mul_sum]
+      have hsum := Finset.sum_le_sum hquad
+      simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at hsum
+      linarith
+    rcases hlocal_to_open hε₀ hlocal with ⟨ubar, hubar⟩
+    exact ⟨∑ t ∈ Finset.range N, ubar t ⬝ᵥ ubar t, fun ε hε ↦ h12_bound hubar hε⟩
   tfae_have 1 → 3 := by
     rintro ⟨ubar, hubar⟩
     -- Uniqueness of subsequential limits via strict convexity of the L² norm

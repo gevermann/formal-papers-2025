@@ -49,13 +49,13 @@ properties of the $\text{MOBXII-G}(\tau, \lambda)$ family from Section 1 of Ferr
 
 ## Source correspondence
 
-* `\label{MOBXIIcdf}` (Equation 2, lines 72–74) in
+* Section 1, Equation 2 (lines 72–74) in
   `artigo_MOBXII-G.tex`: `isCdf_mobxiiCdf`, `mobxiiMeasure`,
   `cdf_mobxiiMeasure`.
-* `\label{MOBXIIpdf}` (Equation 3, lines 76–78) in
+* Section 1, Equation 3 (lines 76–78) in
   `artigo_MOBXII-G.tex`: `hasDerivAt_mobxiiCdf`,
   `mobxiiPdf_nonneg`, `mobxiiPdf_pos`.
-* `\label{MOBXIIGhrf}` (Equation 4, lines 81–83) in
+* Section 1, Equation 4 (lines 81–83) in
   `artigo_MOBXII-G.tex`: `survivalFun_mobxiiMeasure`,
   `hazardRate_mobxiiMeasure`, `mobxiiPdf_div_one_sub_mobxiiCdf_eq_mobxiiHrf`.
 * Section 1 (line 85) in `artigo_MOBXII-G.tex`:
@@ -73,6 +73,7 @@ namespace Papers.arxiv_2510_17567
 
 /-- The outer generator map $H_{\tau, \lambda} : \mathbb{R} \to [0, 1]$ sending $u \in (0, 1)$ to
 $1 - (1 + W(u)^\tau)^{-\lambda}$, $u \le 0$ to $0$, and $u \ge 1$ to $1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiOuterLink (τ lam u : ℝ) : ℝ :=
   if u ≤ 0 then 0
   else if 1 ≤ u then 1
@@ -312,6 +313,7 @@ theorem isCdf_mobxiiCdf {G : ℝ → ℝ} (hG : IsCdf G) {τ lam : ℝ} (hτ : 0
 
 /-- Canonical Lebesgue–Stieltjes Borel probability measure on $\mathbb{R}$ induced by the
 $\text{MOBXII-G}(\tau, \lambda)$ CDF. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiMeasure {G : ℝ → ℝ} (hG : IsCdf G) {τ lam : ℝ}
     (hτ : 0 < τ) (hlam : 0 < lam) : Measure ℝ :=
   (isCdf_mobxiiCdf hG hτ hlam).toStieltjesFunction.measure

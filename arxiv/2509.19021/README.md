@@ -3,13 +3,12 @@
 Lean 4 (`v4.36.0`) formalization of the algorithms, correctness and stability theorems,
 complexity crossover analysis, break-even cost model, worked traces, and theoretical performance
 predictions from Atharv Pandey and Lakshmanan Kuppusamy, *Optimization of Base-$n$ Radix Sort for
-Skewed Datasets* (`arXiv:2509.19021v1`; also indexed on arXiv as *A Predictive Framework for Base-n
-Radix Sort Optimization*). All theorems are proved unconditionally under standard Lean axioms
-(`propext`, `Classical.choice`, `Quot.sound`).
+Skewed Datasets* (`arXiv:2509.19021v1`). All theorems are proved unconditionally under standard
+Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
-- **Title**: *Optimization of Base-$n$ Radix Sort for Skewed Datasets* (also indexed on arXiv as *A Predictive Framework for Base-n Radix Sort Optimization*)
+- **Title**: *Optimization of Base-$n$ Radix Sort for Skewed Datasets*
 - **Author(s)**: Atharv Pandey, Lakshmanan Kuppusamy
 - **Copyright**: Copyright © 2025 Atharv Pandey, Lakshmanan Kuppusamy (retained under CC BY 4.0).
 - **Source**: https://arxiv.org/abs/2509.19021v1 (`arXiv:2509.19021v1`)
@@ -19,8 +18,8 @@ Radix Sort Optimization*). All theorems are proved unconditionally under standar
 
 ## Overview & Module Structure
 
-All declarations live in `namespace Papers.arxiv_2509_19021` and are exported via
-`Papers/arxiv_2509_19021.lean`:
+All declarations live in `namespace Papers.arxiv_2509_19021` across the four modules in
+`Papers/arxiv_2509_19021/`:
 
 | Module | Source sections (`main.tex`) | Contents |
 | :--- | :--- | :--- |
@@ -93,6 +92,10 @@ All declarations live in `namespace Papers.arxiv_2509_19021` and are exported vi
 
 ## Formalization Notes
 
+- **Pinned manuscript revision (`arXiv:2509.19021v1`, `main.tex`):** This formalization targets
+  the `arXiv:2509.19021v1` manuscript (*Optimization of Base-$n$ Radix Sort for Skewed Datasets*,
+  staged as `main.tex`), rather than the subsequent arXiv revision retitled *A Predictive
+  Framework for Base-n Radix Sort Optimization*.
 - **Compiled TeX scope (`\LV{...}` macro and empirical benchmarks):** The source `main.tex` sets
   `\newcommand{\LV}[1]{}` (`main.tex:17`), so the long-version sections wrapped in `\LV{...}`
   ("Sentinel-Based Approach" at `main.tex:205–211` and "Optimization Model 2: Sentinel-Based Radix

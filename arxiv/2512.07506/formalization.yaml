@@ -48,14 +48,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Corollary 3 requires block horizon b >= n; counterexample and repaired statement documented in README.md (Formalization Notes)."
+  divergences: "Corollary 3 requires block horizon b >= n (counterexample at b = 1 < 2 and repaired statement documented in README.md); lifted reachability predicates fix (h, Q) as parameters matching Lemma 1 and Section 4 theorems make the positive-integer convention 1 <= b explicit."
 
 review:
   status: "agent-reviewed"

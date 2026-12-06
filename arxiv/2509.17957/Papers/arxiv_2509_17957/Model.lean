@@ -50,11 +50,10 @@ Our Minds* (`arXiv:2509.17957v1`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2509.17957v1`):
-  - Section 3: , ,
-    , , , and special-case VFE
+  - Section 3: variational free energy decompositions (Eqs. 1–2), expected free energy (Eq. 3),
+    motivated variational objective (Eq. 4), belief utility (Eq. 5), and special-case VFE
     recovery.
-  - Appendix A:  and
-    .
+  - Appendix A: full linear-utility objective (Eq. 6) and linear affective utility (Eq. 7).
 
 ## Formalization Notes
 
@@ -81,12 +80,6 @@ lemma expectedLogLikelihood_def [Fintype S] (q lik : S → ℝ) :
     expectedLogLikelihood q lik = ∑ s, q s * Real.log (lik s) := by
   rw [expectedLogLikelihood]
 
-/-- Evaluation lemma for `expectedLogLikelihood`. -/
-@[simp]
-lemma expectedLogLikelihood_apply [Fintype S] (q lik : S → ℝ) :
-    expectedLogLikelihood q lik = ∑ s, q s * Real.log (lik s) := by
-  rw [expectedLogLikelihood]
-
 /-- Accuracy-complexity form of variational free energy:
 `F[q, o] = -\mathbb{E}_{q(s)}[\log p(o \mid s)] + D_{\mathrm{KL}}[q(s) \,\|\, p(s)]`. -/
 noncomputable def variationalFreeEnergy [Fintype S] (q p lik : S → ℝ) : ℝ :=
@@ -94,12 +87,6 @@ noncomputable def variationalFreeEnergy [Fintype S] (q p lik : S → ℝ) : ℝ 
 
 /-- Unfolding lemma for `variationalFreeEnergy`. -/
 lemma variationalFreeEnergy_def [Fintype S] (q p lik : S → ℝ) :
-    variationalFreeEnergy q p lik = -expectedLogLikelihood q lik + discreteKLDiv q p := by
-  rw [variationalFreeEnergy]
-
-/-- Evaluation lemma for `variationalFreeEnergy`. -/
-@[simp]
-lemma variationalFreeEnergy_apply [Fintype S] (q p lik : S → ℝ) :
     variationalFreeEnergy q p lik = -expectedLogLikelihood q lik + discreteKLDiv q p := by
   rw [variationalFreeEnergy]
 
@@ -111,13 +98,6 @@ noncomputable def jointVariationalFreeEnergy [Fintype S] (q joint : S → ℝ) :
 
 /-- Unfolding lemma for `jointVariationalFreeEnergy`. -/
 lemma jointVariationalFreeEnergy_def [Fintype S] (q joint : S → ℝ) :
-    jointVariationalFreeEnergy q joint =
-      -expectedLogLikelihood q joint - ∑ s, Real.negMulLog (q s) := by
-  rw [jointVariationalFreeEnergy]
-
-/-- Evaluation lemma for `jointVariationalFreeEnergy`. -/
-@[simp]
-lemma jointVariationalFreeEnergy_apply [Fintype S] (q joint : S → ℝ) :
     jointVariationalFreeEnergy q joint =
       -expectedLogLikelihood q joint - ∑ s, Real.negMulLog (q s) := by
   rw [jointVariationalFreeEnergy]
@@ -140,16 +120,6 @@ lemma expectedFreeEnergy_def [Fintype S] [Fintype O]
         ∑ o : O, qObs π o * Real.log (prefObs o) := by
   rw [expectedFreeEnergy]
 
-/-- Evaluation lemma for `expectedFreeEnergy`. -/
-@[simp]
-lemma expectedFreeEnergy_apply [Fintype S] [Fintype O]
-    (qJoint : Pol → S × O → ℝ) (qStateGivenObs : Pol → O → S → ℝ)
-    (qState : Pol → S → ℝ) (qObs : Pol → O → ℝ) (prefObs : O → ℝ) (π : Pol) :
-    expectedFreeEnergy qJoint qStateGivenObs qState qObs prefObs π =
-      -(∑ p : S × O, qJoint π p * discreteKLDiv (qStateGivenObs π p.2) (qState π)) -
-        ∑ o : O, qObs π o * Real.log (prefObs o) := by
-  rw [expectedFreeEnergy]
-
 /-- Motivated variational belief-updating objective:
 `\mathcal{F}[q, o] = \mathcal{U}[q, o] - \lambda D_{\mathrm{KL}}[q \,\|\, p]`. -/
 noncomputable def motivatedObjective [Fintype S]
@@ -158,13 +128,6 @@ noncomputable def motivatedObjective [Fintype S]
 
 /-- Unfolding lemma for `motivatedObjective`. -/
 lemma motivatedObjective_def [Fintype S]
-    (util : (S → ℝ) → O → ℝ) (lam : ℝ) (q p : S → ℝ) (o : O) :
-    motivatedObjective util lam q p o = util q o - lam * discreteKLDiv q p := by
-  rw [motivatedObjective]
-
-/-- Evaluation lemma for `motivatedObjective`. -/
-@[simp]
-lemma motivatedObjective_apply [Fintype S]
     (util : (S → ℝ) → O → ℝ) (lam : ℝ) (q p : S → ℝ) (o : O) :
     motivatedObjective util lam q p o = util q o - lam * discreteKLDiv q p := by
   rw [motivatedObjective]
@@ -185,15 +148,6 @@ lemma linearBeliefUtility_def [Fintype S]
       affectiveUtil q o + alpha * expectedLogLikelihood q (lik o) := by
   rw [linearBeliefUtility]
 
-/-- Evaluation lemma for `linearBeliefUtility`. -/
-@[simp]
-lemma linearBeliefUtility_apply [Fintype S]
-    (affectiveUtil : (S → ℝ) → O → ℝ) (alpha : ℝ) (lik : O → S → ℝ)
-    (q : S → ℝ) (o : O) :
-    linearBeliefUtility affectiveUtil alpha lik q o =
-      affectiveUtil q o + alpha * expectedLogLikelihood q (lik o) := by
-  rw [linearBeliefUtility]
-
 /-- Linear affective utility `U[q] = \sum_{s \in S} c_s q(s)` parameterized by state valences
 `c : S → ℝ`. -/
 def linearAffectiveUtility [Fintype S] (c q : S → ℝ) : ℝ :=
@@ -201,12 +155,6 @@ def linearAffectiveUtility [Fintype S] (c q : S → ℝ) : ℝ :=
 
 /-- Unfolding lemma for `linearAffectiveUtility`. -/
 lemma linearAffectiveUtility_def [Fintype S] (c q : S → ℝ) :
-    linearAffectiveUtility c q = ∑ s, c s * q s := by
-  rw [linearAffectiveUtility]
-
-/-- Evaluation lemma for `linearAffectiveUtility`. -/
-@[simp]
-lemma linearAffectiveUtility_apply [Fintype S] (c q : S → ℝ) :
     linearAffectiveUtility c q = ∑ s, c s * q s := by
   rw [linearAffectiveUtility]
 
@@ -224,14 +172,6 @@ lemma linearMotivatedObjective_def [Fintype S] (c : S → ℝ) (alpha lam : ℝ)
         lam * discreteKLDiv q p := by
   rw [linearMotivatedObjective]
 
-/-- Evaluation lemma for `linearMotivatedObjective`. -/
-@[simp]
-lemma linearMotivatedObjective_apply [Fintype S] (c : S → ℝ) (alpha lam : ℝ) (q p lik : S → ℝ) :
-    linearMotivatedObjective c alpha lam q p lik =
-      linearAffectiveUtility c q + alpha * expectedLogLikelihood q lik -
-        lam * discreteKLDiv q p := by
-  rw [linearMotivatedObjective]
-
 end Definitions
 
 section Properties
@@ -244,7 +184,7 @@ theorem jointVariationalFreeEnergy_eq_neg_expected_sub_pmfShannonEntropyReal [Fi
     {q : S → ℝ} (hp : IsProbDist q) (joint : S → ℝ) :
     jointVariationalFreeEnergy q joint =
       -expectedLogLikelihood q joint - pmfShannonEntropyReal hp.toPMF := by
-  rw [jointVariationalFreeEnergy_apply, pmfShannonEntropyReal_def]
+  rw [jointVariationalFreeEnergy_def, pmfShannonEntropyReal_def]
   congr 1
   exact Finset.sum_congr rfl fun s _ ↦ by rw [hp.toReal_toPMF_apply]
 
@@ -257,8 +197,8 @@ theorem variationalFreeEnergy_eq_jointVariationalFreeEnergy [Fintype S]
     (hp : ∀ s, q s ≠ 0 → 0 < p s)
     (hlik : ∀ s, q s ≠ 0 → 0 < lik s) :
     variationalFreeEnergy q p lik = jointVariationalFreeEnergy q joint := by
-  rw [variationalFreeEnergy_apply, jointVariationalFreeEnergy_apply,
-    expectedLogLikelihood_apply, expectedLogLikelihood_apply, discreteKLDiv_eq_sum]
+  rw [variationalFreeEnergy_def, jointVariationalFreeEnergy_def,
+    expectedLogLikelihood_def, expectedLogLikelihood_def, discreteKLDiv_eq_sum]
   rw [← Finset.sum_neg_distrib, ← Finset.sum_add_distrib,
     ← Finset.sum_neg_distrib, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun s _ ↦ ?_
@@ -279,7 +219,7 @@ theorem motivatedObjective_linearBeliefUtility_eq [Fintype S]
     (c : S → ℝ) (alpha lam : ℝ) (q p : S → ℝ) (lik : O → S → ℝ) (o : O) :
     motivatedObjective (linearBeliefUtility (fun q' _ ↦ linearAffectiveUtility c q') alpha lik)
       lam q p o = linearMotivatedObjective c alpha lam q p (lik o) := by
-  rw [motivatedObjective_apply, linearBeliefUtility_apply, linearMotivatedObjective_apply]
+  rw [motivatedObjective_def, linearBeliefUtility_def, linearMotivatedObjective_def]
 
 /-- When affective utility is a constant `C` and `\alpha = \lambda = 1`, the motivated objective
 recovers variational free energy up to sign and constant offset:
@@ -288,7 +228,7 @@ theorem motivatedObjective_recover_variationalFreeEnergy [Fintype S]
     (C : ℝ) (q p : S → ℝ) (lik : O → S → ℝ) (o : O) :
     motivatedObjective (linearBeliefUtility (fun _ _ ↦ C) 1 lik) 1 q p o =
       C - variationalFreeEnergy q p (lik o) := by
-  rw [motivatedObjective_apply, linearBeliefUtility_apply, variationalFreeEnergy_apply]
+  rw [motivatedObjective_def, linearBeliefUtility_def, variationalFreeEnergy_def]
   ring
 
 /-- When affective utility vanishes (`C = 0`) and `\alpha = \lambda = 1`, maximizing
@@ -315,7 +255,7 @@ theorem klDiv_antitone_of_isMaxOn_motivatedObjective [Fintype S]
     hmax₁ hq₂Q
   have h2 : motivatedObjective util lam₂ q₁ p o ≤ motivatedObjective util lam₂ q₂ p o :=
     hmax₂ hq₁Q
-  simp only [motivatedObjective_apply] at h1 h2
+  simp only [motivatedObjective_def] at h1 h2
   have hprod : 0 ≤ (lam₂ - lam₁) * (discreteKLDiv q₁ p - discreteKLDiv q₂ p) := by linarith
   have hdiff : 0 ≤ discreteKLDiv q₁ p - discreteKLDiv q₂ p :=
     nonneg_of_mul_nonneg_right hprod (sub_pos.mpr hlam)
@@ -340,7 +280,7 @@ theorem expectedLogLikelihood_monotone_of_isMaxOn [Fintype S]
   have h2 : motivatedObjective (linearBeliefUtility affectiveUtil alpha₂ lik) lam q₁ p o ≤
       motivatedObjective (linearBeliefUtility affectiveUtil alpha₂ lik) lam q₂ p o :=
     hmax₂ hq₁Q
-  simp only [motivatedObjective_apply, linearBeliefUtility_apply] at h1 h2
+  simp only [motivatedObjective_def, linearBeliefUtility_def] at h1 h2
   have hprod : 0 ≤ (alpha₂ - alpha₁) *
       (expectedLogLikelihood q₂ (lik o) - expectedLogLikelihood q₁ (lik o)) := by linarith
   have hdiff : 0 ≤ expectedLogLikelihood q₂ (lik o) - expectedLogLikelihood q₁ (lik o) :=

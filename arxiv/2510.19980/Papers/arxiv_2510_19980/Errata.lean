@@ -52,12 +52,12 @@ Adaptive Masking Loss with Representation Consistency"* (`arXiv:2510.19980v1`,
 
 ## Source correspondence
 
-* Section 4.1 (`\label{sec:aml}`, *Implementation*, Item 3: *Optimal Representation Selection*,
+* Section 4.1 (*Implementation*, Item 3: *Optimal Representation Selection*,
   `neurips_2025.tex` lines 393–396):
   `InformationTheory.erratum_aml_step3_counterexample` and its component evaluations.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_19980.InformationTheory
 
@@ -73,11 +73,12 @@ noncomputable def P : Measure (Bool × Bool) :=
   (PMF.uniformFintype (Bool × Bool)).toMeasure
 
 /-- Definitional unfolding of `P`. -/
-theorem P_def : P = (PMF.uniformFintype (Bool × Bool)).toMeasure :=
+theorem P_def : P = (PMF.uniformFintype (Bool × Bool)).toMeasure := by
+  unfold P
   rfl
 
 /-- `P` is a probability measure on `Bool × Bool`. -/
-instance instIsProbabilityMeasureP : IsProbabilityMeasure P := by
+scoped instance instIsProbabilityMeasureP : IsProbabilityMeasure P := by
   rw [P_def]
   infer_instance
 
@@ -102,14 +103,16 @@ def counterexampleInput (ω : Bool × Bool) : Matrix (Fin 2) (Fin 1) ℝ :=
 theorem counterexampleInput_def (ω : Bool × Bool) :
     counterexampleInput ω =
       Matrix.of fun (i : Fin 2) (_ : Fin 1) ↦
-        if i = 0 then (if ω.1 then 1 else 0) else (if ω.2 then 1 else 0) :=
+        if i = 0 then (if ω.1 then 1 else 0) else (if ω.2 then 1 else 0) := by
+  unfold counterexampleInput
   rfl
 
 /-- Entrywise evaluation of `counterexampleInput`. -/
 @[simp, grind =]
 theorem counterexampleInput_apply (ω : Bool × Bool) (i : Fin 2) (j : Fin 1) :
     counterexampleInput ω i j =
-      if i = 0 then (if ω.1 then 1 else 0) else (if ω.2 then 1 else 0) :=
+      if i = 0 then (if ω.1 then 1 else 0) else (if ω.2 then 1 else 0) := by
+  unfold counterexampleInput
   rfl
 
 /-- Target `1 × 1` future observation mapping `(a, b) : Bool × Bool` to `if b then 1 else 0`. -/
@@ -118,13 +121,15 @@ def counterexampleTarget (ω : Bool × Bool) : Matrix (Fin 1) (Fin 1) ℝ :=
 
 /-- Definitional unfolding of `counterexampleTarget`. -/
 theorem counterexampleTarget_def (ω : Bool × Bool) :
-    counterexampleTarget ω = Matrix.of fun (_ : Fin 1) (_ : Fin 1) ↦ if ω.2 then 1 else 0 :=
+    counterexampleTarget ω = Matrix.of fun (_ : Fin 1) (_ : Fin 1) ↦ if ω.2 then 1 else 0 := by
+  unfold counterexampleTarget
   rfl
 
 /-- Entrywise evaluation of `counterexampleTarget`. -/
 @[simp, grind =]
 theorem counterexampleTarget_apply (ω : Bool × Bool) (i j : Fin 1) :
-    counterexampleTarget ω i j = if ω.2 then 1 else 0 :=
+    counterexampleTarget ω i j = if ω.2 then 1 else 0 := by
+  unfold counterexampleTarget
   rfl
 
 /-- Continuous piecewise-linear (ReLU) encoder mapping a `2 × 1` matrix `M` to
@@ -134,13 +139,15 @@ def counterexampleEncoder (M : Matrix (Fin 2) (Fin 1) ℝ) : ℝ :=
 
 /-- Definitional unfolding of `counterexampleEncoder`. -/
 theorem counterexampleEncoder_def :
-    counterexampleEncoder = fun M : Matrix (Fin 2) (Fin 1) ℝ ↦ max 0 (M 1 0 - 2 * |M 0 0|) :=
+    counterexampleEncoder = fun M : Matrix (Fin 2) (Fin 1) ℝ ↦ max 0 (M 1 0 - 2 * |M 0 0|) := by
+  unfold counterexampleEncoder
   rfl
 
 /-- Pointwise evaluation of `counterexampleEncoder`. -/
 @[simp, grind =]
 theorem counterexampleEncoder_apply (M : Matrix (Fin 2) (Fin 1) ℝ) :
-    counterexampleEncoder M = max 0 (M 1 0 - 2 * |M 0 0|) :=
+    counterexampleEncoder M = max 0 (M 1 0 - 2 * |M 0 0|) := by
+  unfold counterexampleEncoder
   rfl
 
 /-- Linear predictor head embedding a scalar latent representation `z : ℝ` into a `1 × 1`
@@ -150,13 +157,15 @@ def counterexampleHead (z : ℝ) : Matrix (Fin 1) (Fin 1) ℝ :=
 
 /-- Definitional unfolding of `counterexampleHead`. -/
 theorem counterexampleHead_def :
-    counterexampleHead = fun z : ℝ ↦ Matrix.of fun (_ _ : Fin 1) ↦ z :=
+    counterexampleHead = fun z : ℝ ↦ Matrix.of fun (_ _ : Fin 1) ↦ z := by
+  unfold counterexampleHead
   rfl
 
 /-- Entrywise evaluation of `counterexampleHead`. -/
 @[simp, grind =]
 theorem counterexampleHead_apply (z : ℝ) (i j : Fin 1) :
-    counterexampleHead z i j = z :=
+    counterexampleHead z i j = z := by
+  unfold counterexampleHead
   rfl
 
 /-- Full forecasting map `counterexampleHead ∘ counterexampleEncoder`. -/
@@ -165,13 +174,15 @@ def counterexampleForecaster : Matrix (Fin 2) (Fin 1) ℝ → Matrix (Fin 1) (Fi
 
 /-- Definitional unfolding of `counterexampleForecaster`. -/
 theorem counterexampleForecaster_def :
-    counterexampleForecaster = counterexampleHead ∘ counterexampleEncoder :=
+    counterexampleForecaster = counterexampleHead ∘ counterexampleEncoder := by
+  unfold counterexampleForecaster
   rfl
 
 /-- Pointwise evaluation of `counterexampleForecaster`. -/
 @[simp, grind =]
 theorem counterexampleForecaster_apply (M : Matrix (Fin 2) (Fin 1) ℝ) :
-    counterexampleForecaster M = counterexampleHead (counterexampleEncoder M) :=
+    counterexampleForecaster M = counterexampleHead (counterexampleEncoder M) := by
+  unfold counterexampleForecaster
   rfl
 
 /-! ### Continuity, Measurability, and Prediction Error Reduction -/

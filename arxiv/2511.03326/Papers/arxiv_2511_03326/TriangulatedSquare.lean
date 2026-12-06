@@ -17,7 +17,7 @@ import Mathlib.LinearAlgebra.Dimension.Localization
 
 Formalization of the triangulated-square homology computation in Section 6 (*Computation of
 Homology Group of Simplicial Complex*, `5HomologyGroups.tex`, lines 1582–1743, including the
-TikZ orientation diagram `\label{fig:Triangulated Boundary of Square}`) of Sanjay Mishra,
+TikZ orientation diagram Figure 6, *Triangulated Boundary of Square*) of Sanjay Mishra,
 *Simplicial Homology Groups* (`arXiv:2511.03326`).
 
 ## Main declarations
@@ -45,17 +45,17 @@ TikZ orientation diagram `\label{fig:Triangulated Boundary of Square}`) of Sanja
     `Papers.arxiv_2511_03326.triangulatedSquare_d1_matrix_eq`,
     `Papers.arxiv_2511_03326.orientedBoundaryMatrix_triangulatedSquare_eq`,
     `Papers.arxiv_2511_03326.triangulatedSquare_cycles1_iff`,
-    `Papers.arxiv_2511_03326.triangulatedSquare_cycles1_equiv_int_prod`,
+    `Papers.arxiv_2511_03326.triangulatedSquareCycles1EquivIntProd`,
     `Papers.arxiv_2511_03326.triangulatedSquare_boundaries1_eq_cycles1`,
     `Papers.arxiv_2511_03326.triangulatedSquare_rank_computations`,
     `Papers.arxiv_2511_03326.triangulatedSquare_homology1_subsingleton`,
-    `Papers.arxiv_2511_03326.triangulatedSquare_homology0_equiv_int`,
+    `Papers.arxiv_2511_03326.triangulatedSquareHomology0EquivInt`,
     `Papers.arxiv_2511_03326.triangulatedSquare_homology2_subsingleton`.
 
 ## Source correspondence
 
 - `5HomologyGroups.tex`
-  (`\label{eg:Homology Group of Triangulated Boundary of Square}`, lines 1582–1743):
+  (Example 6.3, *Homology Group of Triangulated Boundary of Square*, lines 1582–1743):
   `tsqV0`–`tsqV3`, `tsqE1`–`tsqE5`, `tsqS1`, `tsqS2`, `triangulatedSquareChain0Equiv`,
   `triangulatedSquareChain1Equiv`, `triangulatedSquareChain2Equiv`,
   `triangulatedSquareChain3_subsingleton`, `triangulatedSquare_03_eq_neg_e4`,
@@ -63,9 +63,9 @@ TikZ orientation diagram `\label{fig:Triangulated Boundary of Square}`) of Sanja
   `triangulatedSquare_d2_linearIndependent`, `triangulatedSquare_boundaries1_iff`,
   `triangulatedSquare_d1_e1`–`triangulatedSquare_d1_e5`, `triangulatedSquareMatrix1`,
   `triangulatedSquare_d1_matrix_eq`, `orientedBoundaryMatrix_triangulatedSquare_eq`,
-  `triangulatedSquare_cycles1_iff`, `triangulatedSquare_cycles1_equiv_int_prod`,
+  `triangulatedSquare_cycles1_iff`, `triangulatedSquareCycles1EquivIntProd`,
   `triangulatedSquare_boundaries1_eq_cycles1`, `triangulatedSquare_rank_computations`,
-  `triangulatedSquare_homology1_subsingleton`, `triangulatedSquare_homology0_equiv_int`,
+  `triangulatedSquare_homology1_subsingleton`, `triangulatedSquareHomology0EquivInt`,
   `triangulatedSquare_homology2_subsingleton`.
 
 ## Formalization Notes
@@ -73,7 +73,7 @@ TikZ orientation diagram `\label{fig:Triangulated Boundary of Square}`) of Sanja
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_03326
 
@@ -211,6 +211,7 @@ private lemma tsq_combo5_eval
 section TriangulatedSquareExample
 
 /-- Oriented `0`-simplex `[0]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqV0 : triangulatedSquareComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![0] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -218,6 +219,7 @@ noncomputable def tsqV0 : triangulatedSquareComplex.OrientedSimplex 0 :=
   rw [tsqV0, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[1]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqV1 : triangulatedSquareComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![1] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -225,6 +227,7 @@ noncomputable def tsqV1 : triangulatedSquareComplex.OrientedSimplex 0 :=
   rw [tsqV1, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[2]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqV2 : triangulatedSquareComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![2] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -232,6 +235,7 @@ noncomputable def tsqV2 : triangulatedSquareComplex.OrientedSimplex 0 :=
   rw [tsqV2, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `0`-simplex `[3]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqV3 : triangulatedSquareComplex.OrientedSimplex 0 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![3] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -239,6 +243,7 @@ noncomputable def tsqV3 : triangulatedSquareComplex.OrientedSimplex 0 :=
   rw [tsqV3, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `e₁ = [0, 1]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqE1 : triangulatedSquareComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![0, 1] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -246,6 +251,7 @@ noncomputable def tsqE1 : triangulatedSquareComplex.OrientedSimplex 1 :=
   rw [tsqE1, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `e₂ = [1, 2]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqE2 : triangulatedSquareComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![1, 2] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -253,6 +259,7 @@ noncomputable def tsqE2 : triangulatedSquareComplex.OrientedSimplex 1 :=
   rw [tsqE2, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `e₃ = [2, 3]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqE3 : triangulatedSquareComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![2, 3] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -260,6 +267,7 @@ noncomputable def tsqE3 : triangulatedSquareComplex.OrientedSimplex 1 :=
   rw [tsqE3, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `1`-simplex `e₄ = [3, 0]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqE4 : triangulatedSquareComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![3, 0] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -267,6 +275,7 @@ noncomputable def tsqE4 : triangulatedSquareComplex.OrientedSimplex 1 :=
   rw [tsqE4, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented diagonal `1`-simplex `e₅ = [0, 2]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqE5 : triangulatedSquareComplex.OrientedSimplex 1 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![0, 2] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -274,6 +283,7 @@ noncomputable def tsqE5 : triangulatedSquareComplex.OrientedSimplex 1 :=
   rw [tsqE5, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `2`-simplex `σ₁ = [0, 1, 2]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqS1 : triangulatedSquareComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![0, 1, 2] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -281,6 +291,7 @@ noncomputable def tsqS1 : triangulatedSquareComplex.OrientedSimplex 2 :=
   rw [tsqS1, OrientedSimplex.ofTuple_face]; decide
 
 /-- Oriented `2`-simplex `σ₂ = [0, 2, 3]` on `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqS2 : triangulatedSquareComplex.OrientedSimplex 2 :=
   OrientedSimplex.ofTuple triangulatedSquareComplex ![0, 2, 3] (by decide)
     (by rw [mem_triangulatedSquareComplex_iff]; decide)
@@ -288,6 +299,7 @@ noncomputable def tsqS2 : triangulatedSquareComplex.OrientedSimplex 2 :=
   rw [tsqS2, OrientedSimplex.ofTuple_face]; decide
 
 /-- Orientation choice on `0`-cells of `triangulatedSquareComplex`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqOrient0 : triangulatedSquareComplex.OrientationChoice 0 := fun c ↦ by
   classical
   exact
@@ -305,6 +317,7 @@ noncomputable def tsqOrient0 : triangulatedSquareComplex.OrientationChoice 0 := 
 
 /-- Orientation choice on `1`-cells of `triangulatedSquareComplex` selecting
 `e₁, e₂, e₃, e₄, e₅`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tsqOrient1 : triangulatedSquareComplex.OrientationChoice 1 := fun c ↦ by
   classical
   exact
@@ -405,6 +418,7 @@ private lemma tsq_simplex2_eq_or (σ : triangulatedSquareComplex.OrientedSimplex
 
 /-- `ℤ`-linear equivalence identifying `triangulatedSquareComplex.OrientedChain 0` with
 `Fin 4 → ℤ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triangulatedSquareChain0Equiv :
     triangulatedSquareComplex.OrientedChain 0 ≃ₗ[ℤ] (Fin 4 → ℤ) where
   toFun c := ![c tsqV0, c tsqV1, c tsqV2, c tsqV3]
@@ -440,6 +454,7 @@ noncomputable def triangulatedSquareChain0Equiv :
 
 /-- `ℤ`-linear equivalence identifying `triangulatedSquareComplex.OrientedChain 1` with
 `Fin 5 → ℤ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triangulatedSquareChain1Equiv :
     triangulatedSquareComplex.OrientedChain 1 ≃ₗ[ℤ] (Fin 5 → ℤ) where
   toFun c := ![c tsqE1, c tsqE2, c tsqE3, c tsqE4, c tsqE5]
@@ -493,6 +508,7 @@ noncomputable def triangulatedSquareChain1Equiv :
 
 /-- `ℤ`-linear equivalence identifying `triangulatedSquareComplex.OrientedChain 2` with
 `Fin 2 → ℤ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def triangulatedSquareChain2Equiv :
     triangulatedSquareComplex.OrientedChain 2 ≃ₗ[ℤ] (Fin 2 → ℤ) where
   toFun c := ![c tsqS1, c tsqS2]
@@ -637,6 +653,7 @@ theorem triangulatedSquare_d1_e5 :
 
 /-- The `4 × 5` boundary matrix `[∂₁]` for `triangulatedSquareComplex` relative to
 `(e₁, e₂, e₃, e₄, e₅)` and `([0], [1], [2], [3])`. -/
+@[nolint defsWithUnderscore]
 def triangulatedSquareMatrix1 : Matrix (Fin 4) (Fin 5) ℤ :=
   Matrix.of
     ![ ![-1, 0, 0, 1, -1],
@@ -777,7 +794,8 @@ theorem triangulatedSquare_cycles1_iff (z : triangulatedSquareComplex.OrientedCh
 
 /-- `triangulatedSquareComplex.orientedCycles 1` is a free abelian group of rank `2`,
 isomorphic to `ℤ × ℤ`. -/
-noncomputable def triangulatedSquare_cycles1_equiv_int_prod :
+@[nolint defsWithUnderscore]
+noncomputable def triangulatedSquareCycles1EquivIntProd :
     triangulatedSquareComplex.orientedCycles 1 ≃+ (ℤ × ℤ) :=
   { toFun := fun z ↦ (z.1 tsqE1, z.1 tsqE3)
     invFun := fun p ↦
@@ -833,7 +851,7 @@ theorem triangulatedSquare_rank_computations :
     rw [triangulatedSquareChain1Equiv.finrank_eq, Module.finrank_fin_fun]
   have hz1 : Module.finrank ℤ (triangulatedSquareComplex.orientedCycles 1).toIntSubmodule = 2 := by
     have eLin : (triangulatedSquareComplex.orientedCycles 1).toIntSubmodule ≃ₗ[ℤ] (ℤ × ℤ) :=
-      AddEquiv.toIntLinearEquiv triangulatedSquare_cycles1_equiv_int_prod
+      AddEquiv.toIntLinearEquiv triangulatedSquareCycles1EquivIntProd
     rw [eLin.finrank_eq, Module.finrank_prod, Module.finrank_self]
   have him1 : Module.finrank ℤ
       (LinearMap.range (orientedBoundaryLinearMap triangulatedSquareComplex 0)) = 3 := by
@@ -862,7 +880,8 @@ theorem triangulatedSquare_homology1_subsingleton :
   subsingleton_orientedHomology_of_boundaries_eq_cycles triangulatedSquare_boundaries1_eq_cycles1
 
 /-- On `triangulatedSquareComplex`, `H_0(K) ≃+ ℤ` (vertex `0` is adjacent to `1, 2, 3`). -/
-noncomputable def triangulatedSquare_homology0_equiv_int :
+@[nolint defsWithUnderscore]
+noncomputable def triangulatedSquareHomology0EquivInt :
     triangulatedSquareComplex.OrientedHomology 0 ≃+ ℤ :=
   orientedHomologyZeroEquivIntOfStar triangulatedSquareComplex 0 fun w hw ↦ by
     rw [mem_triangulatedSquareComplex_iff]

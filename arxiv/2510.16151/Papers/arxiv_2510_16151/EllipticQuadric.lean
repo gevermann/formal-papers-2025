@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aida Abiad, Cristina Dalfó, Miquel Àngel
-   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151,
+   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151v1,
    https://arxiv.org/abs/2510.16151, DOI: https://doi.org/10.1109/tit.2025.3628011. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ Characteristic-uniform construction of the elliptic quadric `Q^-(5, q)` over eve
 nondegeneracy of the bilinear polarization, nonexistence of `3`-dimensional totally singular
 subspaces, and the strongly regular graph parameters
 `((q^3 + 1)(q + 1), q(q^2 + 1); q - 1, q^2 + 1)`
-used by Haemers' rank-vs-Hoffman separation family in Abiad–Dalfó–Fiol (`arXiv:2510.16151`, §4).
+used by Haemers' rank-vs-Hoffman separation family in Abiad–Dalfó–Fiol (`arXiv:2510.16151v1`, §4).
 -/
 
 public section
@@ -119,10 +119,12 @@ theorem exists_anisotropic_binary_quad (F : Type*) [Field F] [Finite F] :
     · rw [hβ]; ring
 
 /-- Elliptic quadric form `Q(x) = x_0 x_1 + x_2 x_3 + x_4^2 + α x_4 x_5 + β x_5^2` on `F^6`. -/
+@[nolint defsWithUnderscore]
 def ellipticQuadricForm {F : Type*} [Ring F] (α β : F) (x : Fin 6 → F) : F :=
   x 0 * x 1 + x 2 * x 3 + x 4 ^ 2 + α * x 4 * x 5 + β * x 5 ^ 2
 
 /-- Associated symmetric bilinear polarization `B(x, y) = Q(x + y) - Q(x) - Q(y)`. -/
+@[nolint defsWithUnderscore]
 def ellipticQuadricBilin {F : Type*} [Ring F] (α β : F) (x y : Fin 6 → F) : F :=
   x 0 * y 1 + x 1 * y 0 + x 2 * y 3 + x 3 * y 2 + 2 * x 4 * y 4 +
     α * (x 4 * y 5 + x 5 * y 4) + 2 * β * x 5 * y 5
@@ -182,9 +184,11 @@ private lemma ellipticQuadricBilin_self {F : Type*} [CommRing F] (α β : F) (x 
   ring
 
 /-- Projective points of the elliptic quadric `Q^-(5, q)` in `ℙ F (Fin 6 → F)`. -/
+@[nolint defsWithUnderscore]
 def QuadricPoint (F : Type*) [Field F] (α β : F) : Type _ :=
   { p : ℙ F (Fin 6 → F) // ellipticQuadricForm α β p.rep = 0 }
 
+@[nolint defsWithUnderscore]
 noncomputable instance (F : Type*) [Field F] [Fintype F] (α β : F) :
     Fintype (QuadricPoint F α β) :=
   let _ : Finite (QuadricPoint F α β) := by unfold QuadricPoint; exact Subtype.finite
@@ -192,6 +196,7 @@ noncomputable instance (F : Type*) [Field F] [Fintype F] (α β : F) :
 
 /-- Collinearity graph on `QuadricPoint F α β`: distinct singular points are adjacent iff they
 are orthogonal under `ellipticQuadricBilin α β`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ellipticQuadricGraph (F : Type*) [Field F] (α β : F) :
     SimpleGraph (QuadricPoint F α β) where
   Adj p q := p ≠ q ∧ ellipticQuadricBilin α β p.1.rep q.1.rep = 0

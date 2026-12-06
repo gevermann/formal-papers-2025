@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arsalan Hojjat Ansari, Olaoluwa Jeremiah
    Omidire, "Convergence of C-Class Enriched Hardy-Rogers Contractions in some Banach Spaces",
-   arXiv:2506.17806, https://arxiv.org/abs/2506.17806. Original paper copyright (c) 2025 the
+   arXiv:2506.17806v1, https://arxiv.org/abs/2506.17806v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -69,7 +69,7 @@ Spaces* (`arXiv:2506.17806`).
     `Papers.arxiv_2506_17806.fixedPoints_averagedMap_eq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_17806
 
@@ -81,6 +81,7 @@ section AlteringDistance
 /-- Khan's class $\Psi$ of altering distance functions on $[0, \infty)$: a real map $\psi$
 belongs to $\Psi$ if $\psi([0, \infty)) \subseteq [0, \infty)$, $\psi$ is nondecreasing and
 continuous on $[0, \infty)$, and $\psi(t) = 0 \iff t = 0$ for all $t \ge 0$. -/
+@[nolint defsWithUnderscore]
 def IsAlteringDistance (ψ : ℝ → ℝ) : Prop :=
   MapsTo ψ (Ici 0) (Ici 0) ∧ MonotoneOn ψ (Ici 0) ∧ ContinuousOn ψ (Ici 0) ∧
     ∀ t ≥ 0, ψ t = 0 ↔ t = 0
@@ -88,7 +89,7 @@ def IsAlteringDistance (ψ : ℝ → ℝ) : Prop :=
 /-- Unfolding identity for `IsAlteringDistance ψ`. -/
 lemma isAlteringDistance_def (ψ : ℝ → ℝ) :
     IsAlteringDistance ψ = (MapsTo ψ (Ici 0) (Ici 0) ∧ MonotoneOn ψ (Ici 0) ∧
-      ContinuousOn ψ (Ici 0) ∧ ∀ t ≥ 0, ψ t = 0 ↔ t = 0) :=
+      ContinuousOn ψ (Ici 0) ∧ ∀ t ≥ 0, ψ t = 0 ↔ t = 0) := by
   rfl
 
 /-- Unfolding characterization of `IsAlteringDistance ψ`. -/
@@ -157,17 +158,18 @@ theorem isAlteringDistance_sqrt : IsAlteringDistance Real.sqrt :=
 
 /-- The piecewise altering distance function defined by $\psi(x) = \sqrt{x}$ for $x \le 1$ and
 $\psi(x) = x^2$ for $x > 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def examplePsi (x : ℝ) : ℝ :=
   if x ≤ 1 then Real.sqrt x else x ^ 2
 
 /-- Unfolding identity for `examplePsi`. -/
-lemma examplePsi_def : examplePsi = fun x : ℝ ↦ if x ≤ 1 then Real.sqrt x else x ^ 2 :=
+lemma examplePsi_def : examplePsi = fun x : ℝ ↦ if x ≤ 1 then Real.sqrt x else x ^ 2 := by
   rfl
 
 /-- Evaluation formula for `examplePsi x`. -/
 @[simp, grind =]
 lemma examplePsi_apply (x : ℝ) :
-    examplePsi x = if x ≤ 1 then Real.sqrt x else x ^ 2 :=
+    examplePsi x = if x ≤ 1 then Real.sqrt x else x ^ 2 := by
   rfl
 
 /-- For $x \le 1$, `examplePsi x` evaluates to $\sqrt{x}$. -/
@@ -235,13 +237,14 @@ section AnsariControlPhi
 /-- Ansari's auxiliary control class $\Phi_u$ on $[0, \infty)$: a real function $\varphi$
 belongs to $\Phi_u$ if it maps $[0, \infty)$ into $[0, \infty)$, is continuous on $[0, \infty)$,
 and satisfies $\varphi(t) > 0$ for every $t > 0$ (with $\varphi(0) \ge 0$). -/
+@[nolint defsWithUnderscore]
 def IsAnsariControlPhi (φ : ℝ → ℝ) : Prop :=
   MapsTo φ (Ici 0) (Ici 0) ∧ ContinuousOn φ (Ici 0) ∧ ∀ t > 0, 0 < φ t
 
 /-- Unfolding identity for `IsAnsariControlPhi φ`. -/
 lemma isAnsariControlPhi_def (φ : ℝ → ℝ) :
     IsAnsariControlPhi φ =
-      (MapsTo φ (Ici 0) (Ici 0) ∧ ContinuousOn φ (Ici 0) ∧ ∀ t > 0, 0 < φ t) :=
+      (MapsTo φ (Ici 0) (Ici 0) ∧ ContinuousOn φ (Ici 0) ∧ ∀ t > 0, 0 < φ t) := by
   rfl
 
 /-- Unfolding characterization of `IsAnsariControlPhi φ`. -/
@@ -390,6 +393,7 @@ section MonotoneTriples
 
 /-- A triple $(\psi, \varphi, G) \in \Psi \times \Phi_u \times \mathcal{C}$ is *monotone* if
 $x \mapsto G(\psi(x), \varphi(x))$ is nondecreasing on $[0, \infty)$. -/
+@[nolint defsWithUnderscore]
 def IsMonotoneTriple (ψ φ : ℝ → ℝ) (G : ℝ → ℝ → ℝ) : Prop :=
   IsAlteringDistance ψ ∧ IsAnsariControlPhi φ ∧ IsCClassFunction G ∧
     MonotoneOn (fun x ↦ G (ψ x) (φ x)) (Ici 0)
@@ -397,7 +401,7 @@ def IsMonotoneTriple (ψ φ : ℝ → ℝ) (G : ℝ → ℝ → ℝ) : Prop :=
 /-- Unfolding identity for `IsMonotoneTriple ψ φ G`. -/
 lemma isMonotoneTriple_def (ψ φ : ℝ → ℝ) (G : ℝ → ℝ → ℝ) :
     IsMonotoneTriple ψ φ G = (IsAlteringDistance ψ ∧ IsAnsariControlPhi φ ∧ IsCClassFunction G ∧
-      MonotoneOn (fun x ↦ G (ψ x) (φ x)) (Ici 0)) :=
+      MonotoneOn (fun x ↦ G (ψ x) (φ x)) (Ici 0)) := by
   rfl
 
 /-- Unfolding characterization of `IsMonotoneTriple ψ φ G`. -/
@@ -674,6 +678,7 @@ section BanachOperatorPair
 (ii) $f(S x) = S x$ for every $x \in \mathrm{Fix}(f)$,
 (iii) $f(S x) = S(f x)$ for every $x \in \mathrm{Fix}(f)$, or
 (iv) there exists $k \ge 0$ such that $\|S(f x) - f x\| \le k \|f x - x\|$ for all $x \in M$. -/
+@[nolint defsWithUnderscore]
 def IsBanachOperatorPairOn {N : Type*} [NormedAddCommGroup N]
     (M : Set N) (S f : M → M) : Prop :=
   (S '' fixedPoints f ⊆ fixedPoints f) ∨
@@ -688,7 +693,7 @@ lemma isBanachOperatorPairOn_def {N : Type*} [NormedAddCommGroup N]
       ((S '' fixedPoints f ⊆ fixedPoints f) ∨
         (∀ x ∈ fixedPoints f, f (S x) = S x) ∨
         (∀ x ∈ fixedPoints f, f (S x) = S (f x)) ∨
-        (∃ k ≥ (0 : ℝ), ∀ x : M, ‖(S (f x) : N) - (f x : N)‖ ≤ k * ‖(f x : N) - (x : N)‖)) :=
+        (∃ k ≥ (0 : ℝ), ∀ x : M, ‖(S (f x) : N) - (f x : N)‖ ≤ k * ‖(f x : N) - (x : N)‖)) := by
   rfl
 
 /-- Unfolding characterization of `IsBanachOperatorPairOn M S f`. -/
@@ -758,18 +763,19 @@ section AveragedMap
 
 /-- The Krasnoselskii/Schaefer averaged mapping $f_c(u) = (1 - c) u + c f(u)$ on a real vector
 space. -/
+@[nolint defsWithUnderscore]
 def averagedMap {Z : Type*} [AddCommGroup Z] [Module ℝ Z] (c : ℝ) (f : Z → Z) (u : Z) : Z :=
   (1 - c) • u + c • f u
 
 /-- Unfolding identity for `averagedMap`. -/
 lemma averagedMap_def {Z : Type*} [AddCommGroup Z] [Module ℝ Z] (c : ℝ) (f : Z → Z) :
-    averagedMap c f = fun u ↦ (1 - c) • u + c • f u :=
+    averagedMap c f = fun u ↦ (1 - c) • u + c • f u := by
   rfl
 
 /-- Evaluation formula for `averagedMap c f u`. -/
 @[simp, grind =]
 lemma averagedMap_apply {Z : Type*} [AddCommGroup Z] [Module ℝ Z] (c : ℝ) (f : Z → Z) (u : Z) :
-    averagedMap c f u = (1 - c) • u + c • f u :=
+    averagedMap c f u = (1 - c) • u + c • f u := by
   rfl
 
 /-- At $c = 0$, the averaged mapping is the identity map. -/

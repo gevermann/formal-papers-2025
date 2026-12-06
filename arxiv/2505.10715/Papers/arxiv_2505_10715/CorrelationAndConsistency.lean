@@ -12,11 +12,13 @@ module
 
 public import PaperLib.Analysis.Matrix.TridiagonalPosDef
 public import PaperLib.Probability.GraphicalModel.Gaussian
-public import PaperLib.Statistics.SampleCovariance.LedoitWolfConsistency
+public import PaperLib.Statistics.SampleCovariance.LedoitWolf
 public import PaperLib.Statistics.Whitening.Basic
 public import Papers.arxiv_2505_10715.DivergenceAndShrinkage
 
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import PaperLib.Statistics.SampleCovariance.LedoitWolfConsistency
 
 /-!
 # Precision-Correlation Structure, Graphical Independence, Structured Correlations, and Consistency
@@ -41,10 +43,13 @@ and Paul-Christian Bürkner, *Dependency-Aware Shrinkage Priors for High Dimensi
   separating pairwise marginal independence `IndepFun (b i) (b j) ↔ Σ_X⁻¹ i j = 0` from pairwise
   conditional independence `CondIndepFun ... (b i) (b j) ↔ Ω⁻¹ i j = 0`.
 * `ar1Corr`, `ma1Corr`, `ma2Corr`, `ma2SingleParamCorr`: the AR(1), MA(1), and MA(2) correlation
-  matrix families of Appendix 5.3, with positive definiteness proved for AR(1) (`|ρ| < 1`), MA(1)
-  (`4 * ρ ^ 2 * cos(π / (p + 1)) ^ 2 < 1`), and MA(2) (`|ρ₁| + |ρ₂| < 1/2` and single-parameter
-  `|ρ| + |(1 - ρ) * ρ| < 1/2`), together with explicit `Fin 3` sharpness counterexamples for MA(1)
-  at `ρ = 3/4` and single-parameter MA(2) at `ρ = 4/5`.
+  matrix families of Appendix 5.3, with positive definiteness proved for AR(1) (`|ρ| < 1`), exact
+  necessary and sufficient criterion `posDef_ma1Corr_iff` for MA(1)
+  (`2 ≤ p → 4 * ρ ^ 2 * cos(π / (p + 1)) ^ 2 < 1`), and MA(2) positive definiteness via both
+  diagonal dominance (`|ρ₁| + |ρ₂| < 1/2`) and Toeplitz spectral-density positivity
+  (`posDef_ma2Corr_of_spectral_pos`, `posDef_ma2Corr_of_quad_pos`,
+  `posDef_ma2SingleParamCorr_of_quad_pos`), together with explicit `Fin 3` sharpness counterexamples
+  for MA(1) at `ρ = 3/4`, general MA(2) at `(3/4, 0)`, and single-parameter MA(2) at `ρ = 4/5`.
 * `dasp_ledoitWolf_consistency`, `dasp_ledoitWolf_consistency_risk`,
   `posDef_precisionCorr_ledoitWolfEstimate`: high-dimensional quadratic-mean consistency of
   `(m_n, d_n², b̄_n², b_n², a_n², S*)` (Appendix 5.4, Proposition 1), asymptotic oracle risk
@@ -54,29 +59,45 @@ and Paul-Christian Bürkner, *Dependency-Aware Shrinkage Priors for High Dimensi
 ## Source correspondence
 
 * `content/02_methods.tex`, Section 2.3:
-  - Eq. (18) (`\label{eq:omega-sigmax}`, line 302) and Eq. (19) (`\label{eq:cov-sigmax}`, line 309):
+  - Eq. (18) (line 302) and Eq. (19) (line 309):
     `precisionCorr`, `posDef_precisionCorr`, `isStandardized_precisionCorr`.
   - Partial correlation sign reversal (line 319) and graphical zero equivalence (line 322):
     `partialCorrMatrix`, `precisionCorr_eq_neg_partialCorrMatrix_of_ne`,
     `precisionCorr_apply_eq_zero_iff`, `indepFun_eval_daspPrior_precisionCorr_iff`,
     `condIndepFun_eval_daspPrior_iff`, `indepFun_eval_rest_daspPrior_precisionCorr_iff`.
 * `content/02_methods.tex`, Section 2.4:
-  - Eq. (20) (`\label{eq:omega-ngreaterp}`, lines 340–341): `precisionCorr_smul`.
-  - Eq. (21) (`\label{eq:ledoit}`, lines 353–354), Eq. (22) (`\label{eq:ledoit_wolf_params}`,
-    lines 360–361), and Eq. (23) (`\label{eq:omega-nlessp}`, lines 371–372):
+  - Eq. (20) (lines 340–341): `precisionCorr_smul`.
+  - Eq. (21) (lines 353–354), Eq. (22) (lines 360–361), and Eq. (23) (lines 371–372):
     `posDef_precisionCorr_ledoitWolfEstimate`.
 * `content/appendix.tex`, Section 5.3 (`\subsection{Correlation Matrices}`, lines 309–347):
   - AR(1) (line 318): `ar1Corr`, `posDef_ar1Corr`.
-  - MA(1) (lines 325–333): `ma1Corr`, `ma1Corr_apply`, `posDef_ma1Corr`,
+  - MA(1) (lines 325–333): `ma1Corr`, `ma1Corr_apply`, `posDef_ma1Corr`, `posDef_ma1Corr_iff`,
     `not_posDef_ma1Corr_fin3_three_quarters`.
   - MA(2) and single-parameter MA(2) (lines 337–346): `ma2Corr`, `ma2SingleParamCorr`,
-    `posDef_ma2Corr_of_abs_add_lt_half`, `posDef_ma2SingleParamCorr_of_abs_add_lt_half`,
+    `posDef_ma2Corr_of_abs_add_lt_half`, `posDef_ma2Corr_of_spectral_pos`,
+    `posDef_ma2Corr_of_quad_pos`, `posDef_ma2SingleParamCorr_of_abs_add_lt_half`,
+    `posDef_ma2SingleParamCorr_of_quad_pos`, `not_posDef_ma2Corr_fin3_three_quarters_zero`,
     `not_posDef_ma2SingleParamCorr_fin3_four_fifths`.
 * `content/appendix.tex`, Section 5.4 (`\subsection{Ledoit-Wolf estimator}`, lines 349–389,
   Proposition 1): `dasp_ledoitWolf_consistency`, `dasp_ledoitWolf_consistency_risk`.
+
+## Formalization Notes
+
+* `content/02_methods.tex`, lines 306, 310 (Eq. (19)), and 322: uses standard square-root
+  correlation standardization `Matrix.covToCorr`, retains `σ ^ 2` per Eq. (3), and separates
+  marginal independence (`Ω_{ij} = 0`) from conditional independence (`(Ω⁻¹)_{ij} = 0`). See
+  `README.md#formalization-notes`, Item 3.
+* `content/appendix.tex`, lines 325–346: refutes unrestricted `ρ ∈ (-1, 1)` positive definiteness
+  for `MA(1)` and `MA(2)` on `Fin 3`, proves the sharp `iff` criterion `posDef_ma1Corr_iff` for
+  `MA(1)`, and proves `MA(2)` positive definiteness under both diagonal dominance and spectral
+  positivity. See `README.md#formalization-notes`, Item 6.
+* `content/02_methods.tex`, lines 357–368 and `content/appendix.tex`, lines 357–387: uses
+  population `μ = tr(Σ)/p`, squared scaled Frobenius norm, non-degeneracy guards `0 < m_n` and
+  `0 < w_n`, and explicit Ledoit–Wolf (2004) regularity hypotheses. See
+  `README.md#formalization-notes`, Item 7.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10715
 
@@ -95,7 +116,7 @@ noncomputable def precisionCorr (SigX : Matrix κ κ ℝ) : Matrix κ κ ℝ :=
   Matrix.covToCorr SigX⁻¹
 
 theorem precisionCorr_def (SigX : Matrix κ κ ℝ) :
-    precisionCorr SigX = Matrix.covToCorr SigX⁻¹ :=
+    precisionCorr SigX = Matrix.covToCorr SigX⁻¹ := by
   rfl
 
 @[simp, grind =]
@@ -204,12 +225,13 @@ theorem condIndepFun_eval_daspPrior_iff
         (daspPrior σ τ lam Ω) ↔
       Ω⁻¹ i j = 0 := by
   have hS_pd := posDef_daspCov hσ hτ hlam hΩ
-  change CondIndepFun (MeasurableSpace.comap (restCoords i j) inferInstance)
+  have hci : CondIndepFun (MeasurableSpace.comap (restCoords i j) inferInstance)
       (measurable_restCoords i j).comap_le
       (fun b : EuclideanSpace ℝ κ ↦ b i) (fun b : EuclideanSpace ℝ κ ↦ b j)
-      (multivariateGaussian 0 (daspCov σ τ lam Ω)) ↔ Ω⁻¹ i j = 0
-  rw [condIndepFun_eval_multivariateGaussian_iff_prec_eq_zero 0 hS_pd hij,
-    inv_daspCov hσ hτ hlam (isUnit_iff_ne_zero.mpr hΩ.det_pos.ne'), inv_daspScaleMatrix hlam]
+      (daspPrior σ τ lam Ω) ↔ (daspCov σ τ lam Ω)⁻¹ i j = 0 := by
+    simpa only [daspPrior_def] using
+      condIndepFun_eval_multivariateGaussian_iff_prec_eq_zero 0 hS_pd hij
+  rw [hci, inv_daspCov hσ hτ hlam (isUnit_iff_ne_zero.mpr hΩ.det_pos.ne'), inv_daspScaleMatrix hlam]
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_mul, Matrix.mul_diagonal]
   have hc : (σ ^ 2 * τ ^ 2)⁻¹ ≠ 0 :=
     inv_ne_zero (mul_ne_zero (pow_ne_zero 2 hσ) (pow_ne_zero 2 hτ))
@@ -417,7 +439,7 @@ def ma1Corr (p : ℕ) (ρ : ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   Matrix.symTridiag p (fun _ ↦ 1) (fun _ ↦ ρ)
 
 theorem ma1Corr_def (p : ℕ) (ρ : ℝ) :
-    ma1Corr p ρ = Matrix.symTridiag p (fun _ ↦ 1) (fun _ ↦ ρ) :=
+    ma1Corr p ρ = Matrix.symTridiag p (fun _ ↦ 1) (fun _ ↦ ρ) := by
   rfl
 
 @[simp, grind =]
@@ -462,6 +484,146 @@ theorem posDef_ma1Corr (p : ℕ) {ρ : ℝ}
       refine Matrix.posDef_symTridiag_of_four_mul_sq_mul_cos_sq_lt (by omega)
         (fun _ ↦ zero_lt_one) fun h2 _ ↦ ?_
       simpa only [mul_one] using hρ h2
+
+private lemma ma1Corr_mulVec_sin {p : ℕ} (ρ : ℝ) (s : ℝ) (hs : s ^ 2 = 1) (hp : 2 ≤ p)
+    (i : Fin p) :
+    (ma1Corr p ρ *ᵥ fun j : Fin p ↦ s ^ j.1 * Real.sin (((j.1 : ℝ) + 1) *
+      (Real.pi / ((p : ℝ) + 1)))) i =
+      (1 + 2 * s * ρ * Real.cos (Real.pi / ((p : ℝ) + 1))) *
+        (s ^ i.1 * Real.sin (((i.1 : ℝ) + 1) * (Real.pi / ((p : ℝ) + 1)))) := by
+  let θ : ℝ := Real.pi / ((p : ℝ) + 1)
+  let v : Fin p → ℝ := fun j ↦ s ^ j.1 * Real.sin (((j.1 : ℝ) + 1) * θ)
+  change (∑ j : Fin p, ma1Corr p ρ i j * v j) = (1 + 2 * s * ρ * Real.cos θ) * v i
+  have hsum : (∑ j : Fin p, ma1Corr p ρ i j * v j) =
+      v i + (if h : 0 < i.1 then ρ * v ⟨i.1 - 1, by omega⟩ else 0) +
+        (if h : i.1 + 1 < p then ρ * v ⟨i.1 + 1, by omega⟩ else 0) := by
+    have hsplit : ∀ j : Fin p, ma1Corr p ρ i j * v j =
+        (if j = i then v i else 0) +
+          (if j.1 + 1 = i.1 then ρ * v j else 0) +
+          (if j.1 = i.1 + 1 then ρ * v j else 0) := fun j ↦ by
+      rw [ma1Corr_apply]
+      by_cases hji : j = i
+      · have hij : i = j := hji.symm
+        split_ifs <;>
+          first
+          | (exfalso; have := congrArg Fin.val hji; omega)
+          | (rw [hji]; ring)
+      · have hij : i ≠ j := Ne.symm hji
+        by_cases h1 : j.1 + 1 = i.1
+        · have habs : ((i : ℤ) - (j : ℤ)).natAbs = 1 := by omega
+          split_ifs <;> first | omega | ring
+        · by_cases h2 : j.1 = i.1 + 1
+          · have habs : ((i : ℤ) - (j : ℤ)).natAbs = 1 := by omega
+            split_ifs <;> first | omega | ring
+          · have habs : ((i : ℤ) - (j : ℤ)).natAbs ≠ 1 := by
+              have hne : j.1 ≠ i.1 := fun he ↦ hji (Fin.ext he)
+              omega
+            split_ifs <;> first | contradiction | ring
+    simp_rw [hsplit, Finset.sum_add_distrib]
+    have hdiag : (∑ j : Fin p, if j = i then v i else 0) = v i := by simp
+    have hleft : (∑ j : Fin p, if j.1 + 1 = i.1 then ρ * v j else 0) =
+        if h : 0 < i.1 then ρ * v ⟨i.1 - 1, by omega⟩ else 0 := by
+      split_ifs with hi0
+      · rw [Finset.sum_eq_single ⟨i.1 - 1, by omega⟩]
+        · simp [show (i.1 - 1) + 1 = i.1 by omega]
+        · intro b _ hb
+          have hne : b.1 + 1 ≠ i.1 := fun he ↦ hb (Fin.ext (by dsimp; omega))
+          simp [hne]
+        · simp
+      · have hne : ∀ b : Fin p, b.1 + 1 ≠ i.1 := fun b ↦ by omega
+        simp [hne]
+    have hright : (∑ j : Fin p, if j.1 = i.1 + 1 then ρ * v j else 0) =
+        if h : i.1 + 1 < p then ρ * v ⟨i.1 + 1, by omega⟩ else 0 := by
+      split_ifs with hip
+      · rw [Finset.sum_eq_single ⟨i.1 + 1, hip⟩]
+        · simp
+        · intro b _ hb
+          have hne : b.1 ≠ i.1 + 1 := fun he ↦ hb (Fin.ext (by dsimp; omega))
+          simp [hne]
+        · simp
+      · have hne : ∀ b : Fin p, b.1 ≠ i.1 + 1 := fun b ↦ by
+          have := b.isLt; omega
+        simp [hne]
+    rw [hdiag, hleft, hright]
+  have hL : (if h : 0 < i.1 then ρ * v ⟨i.1 - 1, by omega⟩ else 0) =
+      ρ * (s * s ^ i.1 * Real.sin ((i.1 : ℝ) * θ)) := by
+    split_ifs with hi0
+    · dsimp only [v]
+      have hcast : (((i.1 - 1 : ℕ) : ℝ) + 1) = (i.1 : ℝ) := by
+        exact_mod_cast Nat.sub_add_cancel hi0
+      have hpow : s ^ (i.1 - 1) = s * s ^ i.1 := by
+        calc s ^ (i.1 - 1) = s ^ 2 * s ^ (i.1 - 1) := by rw [hs, one_mul]
+          _ = s * (s ^ (i.1 - 1) * s) := by ring
+          _ = s * s ^ ((i.1 - 1) + 1) := by rw [pow_succ]
+          _ = s * s ^ i.1 := by rw [Nat.sub_add_cancel hi0]
+      rw [hcast, hpow]
+    · have hi0' : i.1 = 0 := by omega
+      simp [hi0']
+  have hR : (if h : i.1 + 1 < p then ρ * v ⟨i.1 + 1, by omega⟩ else 0) =
+      ρ * (s * s ^ i.1 * Real.sin (((i.1 : ℝ) + 2) * θ)) := by
+    split_ifs with hip
+    · dsimp only [v]
+      have hcast : (((i.1 + 1 : ℕ) : ℝ) + 1) = (i.1 : ℝ) + 2 := by push_cast; ring
+      rw [hcast, pow_succ]
+      ring
+    · have hip' : i.1 + 1 = p := by omega
+      have hsin : Real.sin (((i.1 : ℝ) + 2) * θ) = 0 := by
+        have hp0 : (p : ℝ) + 1 ≠ 0 := by positivity
+        have harg : ((i.1 : ℝ) + 2) * θ = Real.pi := by
+          dsimp only [θ]
+          have : (i.1 : ℝ) + 2 = (p : ℝ) + 1 := by exact_mod_cast by omega
+          rw [this, mul_div_cancel₀ _ hp0]
+        rw [harg, Real.sin_pi]
+      rw [hsin]; ring
+  rw [hsum, hL, hR]
+  have htrig : Real.sin ((i.1 : ℝ) * θ) + Real.sin (((i.1 : ℝ) + 2) * θ) =
+      2 * Real.sin (((i.1 : ℝ) + 1) * θ) * Real.cos θ := by
+    have ha : (i.1 : ℝ) * θ = ((i.1 : ℝ) + 1) * θ - θ := by ring
+    have hb : ((i.1 : ℝ) + 2) * θ = ((i.1 : ℝ) + 1) * θ + θ := by ring
+    rw [ha, hb, Real.sin_sub, Real.sin_add]
+    ring
+  calc v i + ρ * (s * s ^ i.1 * Real.sin ((i.1 : ℝ) * θ)) +
+        ρ * (s * s ^ i.1 * Real.sin (((i.1 : ℝ) + 2) * θ))
+      = s ^ i.1 * Real.sin (((i.1 : ℝ) + 1) * θ) +
+          ρ * (s * s ^ i.1 * (Real.sin ((i.1 : ℝ) * θ) + Real.sin (((i.1 : ℝ) + 2) * θ))) := by
+        dsimp only [v]; ring
+    _ = (1 + 2 * s * ρ * Real.cos θ) * (s ^ i.1 * Real.sin (((i.1 : ℝ) + 1) * θ)) := by
+        rw [htrig]; ring
+
+/-- **Exact positive-definiteness characterization of `ma1Corr p ρ`**:
+`ma1Corr p ρ` is positive definite if and only if `4 * ρ ^ 2 * cos(π / (p + 1)) ^ 2 < 1`
+whenever `2 ≤ p`. -/
+theorem posDef_ma1Corr_iff (p : ℕ) (ρ : ℝ) :
+    (ma1Corr p ρ).PosDef ↔
+      (2 ≤ p → 4 * ρ ^ 2 * Real.cos (Real.pi / ((p : ℝ) + 1)) ^ 2 < 1) := by
+  refine ⟨fun hpd hp ↦ ?_, posDef_ma1Corr p⟩
+  let θ : ℝ := Real.pi / ((p : ℝ) + 1)
+  have hθ_pos : 0 < θ := by positivity
+  have hθ_lt : θ < Real.pi :=
+    div_lt_self Real.pi_pos (by exact_mod_cast (by omega : 1 < p + 1))
+  have hsin0 : 0 < Real.sin θ := Real.sin_pos_of_pos_of_lt_pi hθ_pos hθ_lt
+  have hmode : ∀ s : ℝ, s ^ 2 = 1 → 0 < 1 + 2 * s * ρ * Real.cos θ := fun s hs ↦ by
+    let v : Fin p → ℝ := fun j ↦ s ^ j.1 * Real.sin (((j.1 : ℝ) + 1) * θ)
+    have hv0 : v ⟨0, by omega⟩ ≠ 0 := by
+      simp [v, hsin0.ne']
+    have hv_ne : v ≠ 0 := fun h ↦ hv0 (congrFun h ⟨0, by omega⟩)
+    have hpos := hpd.dotProduct_mulVec_pos hv_ne
+    rw [star_trivial] at hpos
+    have hmul : ma1Corr p ρ *ᵥ v = (1 + 2 * s * ρ * Real.cos θ) • v := by
+      ext i; exact ma1Corr_mulVec_sin ρ s hs hp i
+    rw [hmul, dotProduct_smul, smul_eq_mul] at hpos
+    have hnorm_pos : 0 < v ⬝ᵥ v := by
+      simp only [dotProduct]
+      refine Finset.sum_pos' (fun j _ ↦ mul_self_nonneg _)
+        ⟨⟨0, by omega⟩, Finset.mem_univ _, mul_self_pos.mpr hv0⟩
+    exact (mul_pos_iff_of_pos_right hnorm_pos).mp hpos
+  have hp1 := hmode 1 (by norm_num)
+  have hm1 := hmode (-1) (by norm_num)
+  have hprod : 0 < (1 + 2 * 1 * ρ * Real.cos θ) * (1 + 2 * (-1) * ρ * Real.cos θ) :=
+    mul_pos hp1 hm1
+  have hid : (1 + 2 * 1 * ρ * Real.cos θ) * (1 + 2 * (-1) * ρ * Real.cos θ) =
+      1 - 4 * ρ ^ 2 * Real.cos θ ^ 2 := by ring
+  linarith [hid, hprod]
 
 /-- **Sharpness counterexample for `ma1Corr`**:
 at `p = 3` and `ρ = 3 / 4 ∈ (-1, 1)`, `ma1Corr 3 (3 / 4)` is NOT positive definite (its quadratic
@@ -650,8 +812,8 @@ all dimensions `p` whenever `|ρ| + |(1 - ρ) * ρ| < 1 / 2` (satisfied e.g. for
 including `ρ = 1 / 4`). -/
 theorem posDef_ma2SingleParamCorr_of_abs_add_lt_half (p : ℕ) {ρ : ℝ}
     (hρ : |ρ| + |(1 - ρ) * ρ| < 1 / 2) :
-    (ma2SingleParamCorr p ρ).PosDef :=
-  posDef_ma2Corr_of_abs_add_lt_half p hρ
+    (ma2SingleParamCorr p ρ).PosDef := by
+  exact posDef_ma2Corr_of_abs_add_lt_half p hρ
 
 /-- **Sharpness counterexample for `ma2SingleParamCorr`**:
 at `p = 3` and `ρ = 4 / 5 ∈ (-1, 1)`, `ma2SingleParamCorr 3 (4 / 5)` is NOT positive definite
@@ -673,6 +835,246 @@ theorem not_posDef_ma2SingleParamCorr_fin3_four_fifths :
       ma2Corr, Matrix.of_apply]
     norm_num [x, hn1, hn2]
   linarith
+
+/-- **General `MA(2)` counterexample (`content/appendix.tex`, line 346)**:
+for `(ρ₁, ρ₂) = (3 / 4, 0)`, both `ρ₁, ρ₂ ∈ (-1, 1)` and `ρ₁ ± ρ₂ < 1` hold, yet
+`ma2Corr 3 (3 / 4) 0` (which coincides with `ma1Corr 3 (3 / 4)`) is NOT positive definite. -/
+theorem not_posDef_ma2Corr_fin3_three_quarters_zero :
+    (3 / 4 : ℝ) ∈ Set.Ioo (-1) 1 ∧ (0 : ℝ) ∈ Set.Ioo (-1) 1 ∧
+      (3 / 4 : ℝ) + 0 < 1 ∧ (3 / 4 : ℝ) - 0 < 1 ∧
+      ¬ (ma2Corr 3 (3 / 4 : ℝ) 0).PosDef := by
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, fun hpd ↦ ?_⟩
+  apply not_posDef_ma1Corr_fin3_three_quarters
+  have heq : ma1Corr 3 (3 / 4 : ℝ) = ma2Corr 3 (3 / 4 : ℝ) 0 := by
+    ext i j
+    rw [ma1Corr_apply, ma2Corr]
+    simp only [Matrix.of_apply]
+    split_ifs <;> rfl
+  rwa [heq]
+
+private lemma integral_finset_sum_interval {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {ι : Type*} (s : Finset ι) (f : ι → ℝ → E) (a b : ℝ)
+    (hf : ∀ i ∈ s, IntervalIntegrable (f i) MeasureTheory.volume a b) :
+    (∫ x in a..b, ∑ i ∈ s, f i x) = ∑ i ∈ s, ∫ x in a..b, f i x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    simp_rw [Finset.sum_insert hi]
+    have hrest : IntervalIntegrable (fun x ↦ ∑ j ∈ s, f j x) MeasureTheory.volume a b := by
+      have heq : (fun x ↦ ∑ j ∈ s, f j x) = ∑ j ∈ s, f j :=
+        funext fun x ↦ (Finset.sum_apply x s f).symm
+      rw [heq]
+      exact IntervalIntegrable.sum s fun j hj ↦ hf j (Finset.mem_insert_of_mem hj)
+    rw [intervalIntegral.integral_add (hf i (Finset.mem_insert_self i s)) hrest,
+      ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj)]
+
+private lemma integral_cos_int_mul_two_pi (k : ℤ) :
+    (∫ θ in (0 : ℝ)..(2 * Real.pi), Real.cos ((k : ℝ) * θ)) =
+      if k = 0 then 2 * Real.pi else 0 := by
+  by_cases hk : k = 0
+  · subst hk; simp
+  · have hk' : (k : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hk
+    simp only [hk, ↓reduceIte]
+    rw [intervalIntegral.integral_comp_mul_left (fun x : ℝ ↦ Real.cos x) hk',
+      integral_cos, mul_zero, Real.sin_zero, sub_zero]
+    have hsin : Real.sin ((k : ℝ) * (2 * Real.pi)) = 0 := by
+      have harg : (k : ℝ) * (2 * Real.pi) = 0 + k * (2 * Real.pi) := by ring
+      rw [harg, Real.sin_add_int_mul_two_pi, Real.sin_zero]
+    simp [hsin]
+
+/-- **Toeplitz spectral-density criterion for `MA(2)`**:
+if the trigonometric spectral density `1 + 2 * ρ₁ * cos θ + 2 * ρ₂ * cos (2 * θ)` is strictly
+positive for all `θ`, then `ma2Corr p ρ₁ ρ₂` is positive definite for every dimension `p`. -/
+theorem posDef_ma2Corr_of_spectral_pos (p : ℕ) {ρ₁ ρ₂ : ℝ}
+    (hspec : ∀ θ : ℝ, 0 < 1 + 2 * ρ₁ * Real.cos θ + 2 * ρ₂ * Real.cos (2 * θ)) :
+    (ma2Corr p ρ₁ ρ₂).PosDef := by
+  refine Matrix.PosDef.of_dotProduct_mulVec_pos
+    (Matrix.isHermitian_iff_isSymm.mpr (isSymm_ma2Corr p ρ₁ ρ₂)) fun x hx ↦ ?_
+  rw [star_trivial]
+  let w : ℝ → ℝ := fun θ ↦ 1 + 2 * ρ₁ * Real.cos θ + 2 * ρ₂ * Real.cos (2 * θ)
+  let C : ℝ → ℝ := fun θ ↦ ∑ i : Fin p, x i * Real.cos ((i.1 : ℝ) * θ)
+  let S : ℝ → ℝ := fun θ ↦ ∑ i : Fin p, x i * Real.sin ((i.1 : ℝ) * θ)
+  let P : ℝ → ℝ := fun θ ↦ C θ ^ 2 + S θ ^ 2
+  have hC_cont : Continuous C := by fun_prop
+  have hS_cont : Continuous S := by fun_prop
+  have hw_cont : Continuous w := by fun_prop
+  have hP_cont : Continuous P := by fun_prop
+  have hP_expand : ∀ θ : ℝ,
+      P θ = ∑ i : Fin p, ∑ j : Fin p, (x i * x j) * Real.cos (((i : ℤ) - (j : ℤ) : ℤ) * θ) := by
+    intro θ
+    have hC2 : C θ ^ 2 = ∑ i : Fin p, ∑ j : Fin p,
+        (x i * x j) * (Real.cos ((i.1 : ℝ) * θ) * Real.cos ((j.1 : ℝ) * θ)) := by
+      rw [sq, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ by ring
+    have hS2 : S θ ^ 2 = ∑ i : Fin p, ∑ j : Fin p,
+        (x i * x j) * (Real.sin ((i.1 : ℝ) * θ) * Real.sin ((j.1 : ℝ) * θ)) := by
+      rw [sq, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ by ring
+    dsimp only [P]
+    rw [hC2, hS2, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    have hsub : (((i : ℤ) - (j : ℤ) : ℤ) : ℝ) * θ = (i.1 : ℝ) * θ - (j.1 : ℝ) * θ := by
+      push_cast; ring
+    rw [hsub, Real.cos_sub]
+    ring
+  have hterm_int : ∀ i j : Fin p,
+      (∫ θ in (0 : ℝ)..(2 * Real.pi),
+        Real.cos (((i : ℤ) - (j : ℤ) : ℤ) * θ) * w θ) =
+        2 * Real.pi * ma2Corr p ρ₁ ρ₂ i j := fun i j ↦ by
+    set d : ℤ := (i : ℤ) - (j : ℤ)
+    have hcos_eq : ∀ θ : ℝ, Real.cos ((d : ℝ) * θ) * w θ =
+        Real.cos ((d : ℝ) * θ) +
+          ρ₁ * (Real.cos (((d - 1 : ℤ) : ℝ) * θ) + Real.cos (((d + 1 : ℤ) : ℝ) * θ)) +
+          ρ₂ * (Real.cos (((d - 2 : ℤ) : ℝ) * θ) + Real.cos (((d + 2 : ℤ) : ℝ) * θ)) := fun θ ↦ by
+      have hm1 : ((d - 1 : ℤ) : ℝ) * θ = (d : ℝ) * θ - θ := by push_cast; ring
+      have hp1 : ((d + 1 : ℤ) : ℝ) * θ = (d : ℝ) * θ + θ := by push_cast; ring
+      have hm2 : ((d - 2 : ℤ) : ℝ) * θ = (d : ℝ) * θ - 2 * θ := by push_cast; ring
+      have hp2 : ((d + 2 : ℤ) : ℝ) * θ = (d : ℝ) * θ + 2 * θ := by push_cast; ring
+      dsimp only [w]
+      rw [hm1, hp1, hm2, hp2, Real.cos_sub, Real.cos_add, Real.cos_sub, Real.cos_add]
+      ring
+    have hint_k : ∀ k : ℤ, IntervalIntegrable (fun θ : ℝ ↦ Real.cos ((k : ℝ) * θ))
+        MeasureTheory.volume 0 (2 * Real.pi) := fun k ↦
+      Continuous.intervalIntegrable (by fun_prop) _ _
+    simp_rw [hcos_eq]
+    rw [intervalIntegral.integral_add
+        ((hint_k d).add (((hint_k (d - 1)).add (hint_k (d + 1))).const_mul ρ₁))
+        (((hint_k (d - 2)).add (hint_k (d + 2))).const_mul ρ₂),
+      intervalIntegral.integral_add (hint_k d)
+        (((hint_k (d - 1)).add (hint_k (d + 1))).const_mul ρ₁),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_add (hint_k (d - 1)) (hint_k (d + 1)),
+      intervalIntegral.integral_add (hint_k (d - 2)) (hint_k (d + 2)),
+      integral_cos_int_mul_two_pi d, integral_cos_int_mul_two_pi (d - 1),
+      integral_cos_int_mul_two_pi (d + 1), integral_cos_int_mul_two_pi (d - 2),
+      integral_cos_int_mul_two_pi (d + 2)]
+    dsimp only [ma2Corr]
+    rw [Matrix.of_apply]
+    by_cases hij : i = j
+    · have hd0 : d = 0 := by dsimp only [d]; omega
+      simp [hij, hd0]
+    · have hd0 : d ≠ 0 := by dsimp only [d]; intro h; apply hij; exact Fin.ext (by omega)
+      by_cases h1 : ((i : ℤ) - (j : ℤ)).natAbs = 1
+      · have hd1 : d = 1 ∨ d = -1 := by dsimp only [d] at *; omega
+        rcases hd1 with h | h <;> simp [hij, h1, h] <;> ring
+      · by_cases h2 : ((i : ℤ) - (j : ℤ)).natAbs = 2
+        · have hd2 : d = 2 ∨ d = -2 := by dsimp only [d] at *; omega
+          rcases hd2 with h | h <;> simp [hij, h2, h] <;> ring
+        · have hne1 : d - 1 ≠ 0 := by dsimp only [d] at *; omega
+          have hne2 : d + 1 ≠ 0 := by dsimp only [d] at *; omega
+          have hne3 : d - 2 ≠ 0 := by dsimp only [d] at *; omega
+          have hne4 : d + 2 ≠ 0 := by dsimp only [d] at *; omega
+          simp [hij, hd0, h1, h2, hne1, hne2, hne3, hne4]
+  have hint_P : (∫ θ in (0 : ℝ)..(2 * Real.pi), P θ) = 2 * Real.pi * ∑ i : Fin p, x i ^ 2 := by
+    have hP_rw : ∀ θ : ℝ,
+        P θ = ∑ i : Fin p, ∑ j : Fin p, (x i * x j) * Real.cos (((i : ℤ) - (j : ℤ) : ℤ) * θ) :=
+      hP_expand
+    simp_rw [hP_rw]
+    rw [integral_finset_sum_interval Finset.univ _ 0 (2 * Real.pi)]
+    · have hinner : ∀ i : Fin p,
+          (∫ θ in (0 : ℝ)..(2 * Real.pi), ∑ j : Fin p,
+            (x i * x j) * Real.cos (((i : ℤ) - (j : ℤ) : ℤ) * θ)) =
+            2 * Real.pi * x i ^ 2 := fun i ↦ by
+        rw [integral_finset_sum_interval Finset.univ _ 0 (2 * Real.pi)]
+        · simp_rw [intervalIntegral.integral_const_mul, integral_cos_int_mul_two_pi]
+          have hdiag : ∀ j : Fin p,
+              x i * x j * (if (i : ℤ) - (j : ℤ) = 0 then 2 * Real.pi else 0) =
+                if j = i then 2 * Real.pi * x i ^ 2 else 0 := fun j ↦ by
+            by_cases hji : j = i
+            · subst hji; simp only [sub_self, ↓reduceIte]; ring
+            · have hne : (i : ℤ) - (j : ℤ) ≠ 0 := fun h ↦ hji (Fin.ext (by omega))
+              simp [hji, hne]
+          simp_rw [hdiag]
+          simp
+        · intro j _
+          exact Continuous.intervalIntegrable (by fun_prop) _ _
+      simp_rw [hinner, ← Finset.mul_sum]
+    · intro i _
+      exact Continuous.intervalIntegrable (by fun_prop) _ _
+  have hint_Pw : (∫ θ in (0 : ℝ)..(2 * Real.pi), P θ * w θ) =
+      2 * Real.pi * (x ⬝ᵥ (ma2Corr p ρ₁ ρ₂ *ᵥ x)) := by
+    have hPw_rw : ∀ θ : ℝ, P θ * w θ = ∑ i : Fin p, ∑ j : Fin p,
+        (x i * x j) * (Real.cos (((i : ℤ) - (j : ℤ) : ℤ) * θ) * w θ) := fun θ ↦ by
+      rw [hP_expand θ, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl fun j _ ↦ by ring
+    simp_rw [hPw_rw]
+    rw [integral_finset_sum_interval Finset.univ _ 0 (2 * Real.pi)]
+    · have hinner : ∀ i : Fin p,
+          (∫ θ in (0 : ℝ)..(2 * Real.pi), ∑ j : Fin p,
+            (x i * x j) * (Real.cos (((i : ℤ) - (j : ℤ) : ℤ) * θ) * w θ)) =
+            2 * Real.pi * (x i * ∑ j : Fin p, ma2Corr p ρ₁ ρ₂ i j * x j) := fun i ↦ by
+        rw [integral_finset_sum_interval Finset.univ _ 0 (2 * Real.pi)]
+        · simp_rw [intervalIntegral.integral_const_mul, hterm_int]
+          rw [Finset.mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ ↦ by ring
+        · intro j _
+          exact Continuous.intervalIntegrable (by fun_prop) _ _
+      simp_rw [hinner, ← Finset.mul_sum]
+      rfl
+    · intro i _
+      exact Continuous.intervalIntegrable (by fun_prop) _ _
+  have hP_nonneg : ∀ θ : ℝ, 0 ≤ P θ := fun θ ↦ add_nonneg (sq_nonneg _) (sq_nonneg _)
+  have hPw_nonneg : ∀ θ : ℝ, 0 ≤ P θ * w θ := fun θ ↦ mul_nonneg (hP_nonneg θ) (hspec θ).le
+  obtain ⟨k, hk⟩ := Function.ne_iff.mp hx
+  have hsum_pos : 0 < ∑ i : Fin p, x i ^ 2 :=
+    Finset.sum_pos' (fun i _ ↦ sq_nonneg _) ⟨k, Finset.mem_univ k, sq_pos_of_ne_zero hk⟩
+  have hint_P_pos : 0 < ∫ θ in (0 : ℝ)..(2 * Real.pi), P θ := by
+    rw [hint_P]; positivity
+  have hex_pos : ∃ θ ∈ Set.Icc (0 : ℝ) (2 * Real.pi), 0 < P θ := by
+    by_contra hnone
+    push Not at hnone
+    have hzero : ∫ θ in (0 : ℝ)..(2 * Real.pi), P θ = 0 := by
+      have hcongr : (∫ θ in (0 : ℝ)..(2 * Real.pi), P θ) =
+          ∫ _θ in (0 : ℝ)..(2 * Real.pi), (0 : ℝ) :=
+        intervalIntegral.integral_congr fun θ hθ ↦ by
+          rw [Set.uIcc_of_le (by positivity : (0 : ℝ) ≤ 2 * Real.pi)] at hθ
+          exact le_antisymm (hnone θ hθ) (hP_nonneg θ)
+      rw [hcongr, intervalIntegral.integral_zero]
+    linarith
+  obtain ⟨θ₀, hθ₀, hPθ₀⟩ := hex_pos
+  have hint_Pw_pos : 0 < ∫ θ in (0 : ℝ)..(2 * Real.pi), P θ * w θ :=
+    intervalIntegral.integral_pos (by positivity : (0 : ℝ) < 2 * Real.pi)
+      (hP_cont.mul hw_cont).continuousOn (fun θ _ ↦ hPw_nonneg θ)
+      ⟨θ₀, hθ₀, mul_pos hPθ₀ (hspec θ₀)⟩
+  rw [hint_Pw] at hint_Pw_pos
+  exact (mul_pos_iff_of_pos_left (by positivity : (0 : ℝ) < 2 * Real.pi)).mp hint_Pw_pos
+
+/-- **Polynomial criterion for `MA(2)` positive definiteness**:
+if `4 * ρ₂ * t ^ 2 + 2 * ρ₁ * t + (1 - 2 * ρ₂) > 0` for all `t ∈ [-1, 1]`, then
+`ma2Corr p ρ₁ ρ₂` is positive definite for every dimension `p`. -/
+theorem posDef_ma2Corr_of_quad_pos (p : ℕ) {ρ₁ ρ₂ : ℝ}
+    (hquad : ∀ t ∈ Set.Icc (-1 : ℝ) 1, 0 < 4 * ρ₂ * t ^ 2 + 2 * ρ₁ * t + (1 - 2 * ρ₂)) :
+    (ma2Corr p ρ₁ ρ₂).PosDef := by
+  refine posDef_ma2Corr_of_spectral_pos p fun θ ↦ ?_
+  have hmem : Real.cos θ ∈ Set.Icc (-1 : ℝ) 1 := ⟨Real.neg_one_le_cos θ, Real.cos_le_one θ⟩
+  have hcos2 : Real.cos (2 * θ) = 2 * Real.cos θ ^ 2 - 1 := by
+    rw [two_mul, Real.cos_add]
+    have h := Real.sin_sq_add_cos_sq θ
+    linarith
+  have hpos := hquad (Real.cos θ) hmem
+  have heq : 1 + 2 * ρ₁ * Real.cos θ + 2 * ρ₂ * Real.cos (2 * θ) =
+      4 * ρ₂ * Real.cos θ ^ 2 + 2 * ρ₁ * Real.cos θ + (1 - 2 * ρ₂) := by
+    rw [hcos2]; ring
+  linarith
+
+/-- **Spectral positive definiteness of `ma2SingleParamCorr p ρ`**:
+if `4 * ((1 - ρ) * ρ) * t ^ 2 + 2 * ρ * t + (1 - 2 * ((1 - ρ) * ρ)) > 0` for all `t ∈ [-1, 1]`,
+then `ma2SingleParamCorr p ρ` is positive definite for every dimension `p` (covering in particular
+`ρ = 1 / 2` across all `p`). -/
+theorem posDef_ma2SingleParamCorr_of_quad_pos (p : ℕ) {ρ : ℝ}
+    (hquad : ∀ t ∈ Set.Icc (-1 : ℝ) 1,
+      0 < 4 * ((1 - ρ) * ρ) * t ^ 2 + 2 * ρ * t + (1 - 2 * ((1 - ρ) * ρ))) :
+    (ma2SingleParamCorr p ρ).PosDef := by
+  exact posDef_ma2Corr_of_quad_pos p hquad
 
 end StructuredCorrelations
 

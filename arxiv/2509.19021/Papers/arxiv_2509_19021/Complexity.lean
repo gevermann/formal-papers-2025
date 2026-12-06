@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Atharv Pandey, Lakshmanan Kuppusamy, "A
-   Predictive Framework for Base-n Radix Sort Optimization", arXiv:2509.19021,
-   https://arxiv.org/abs/2509.19021. Original paper copyright (c) 2025 the author(s), licensed
+   Adapted (AI-generated Lean 4 formalization) from: Atharv Pandey, Lakshmanan Kuppusamy,
+   "Optimization of Base-n Radix Sort for Skewed Datasets", arXiv:2509.19021v1,
+   https://arxiv.org/abs/2509.19021v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Papers.arxiv_2509_19021.Correctness
 
 Formalizes Section 3 (*Analysis of Non-Comparison and Comparison Sorting Algorithms*,
 `main.tex:215-264`) and the comparison-sort decision-tree lower bound referenced in Section 1
-(`main.tex:98`) of Pandey and Kuppusamy (`arXiv:2509.19021`):
+(`main.tex:98`) of Pandey and Kuppusamy (`arXiv:2509.19021v1`):
 
 - `ComparisonSortTree`, `SortsAllPerms`, `comparisonSort_factorial_le_two_pow_depth`, and
   `comparisonSort_real_lower_bound`: any comparison decision tree (`Cslib.DecisionTree`) sorting

@@ -55,17 +55,19 @@ with Applications in Differential Equation-Constrained Optimization*, `arXiv:251
 Corresponds to `sections/problem_formulation.tex`
 (`arXiv:2510.17581v1`):
 
-* State equation `\eqref{eq:R=0}`, SAND, and NAND `\eqref{eq:opt_p_2}`:
+* State equation Eq. (1) (`sections/problem_formulation.tex:6-9`), SAND (`lines 12-17`), and NAND
+  (`lines 28-34`):
   `decoReducedObj`, `decoReducedObj_isMinOn_of_sand`, `deco_nand_iff_sand_of_unique`.
-* Adjoint equation `\eqref{eq:adj_eq}`: `decoAdjResidual`, `decoExactAdjoint`,
-  `decoAdjResidual_decoExactAdjoint`, `eq_decoExactAdjoint_of_decoAdjResidual_eq_zero`,
-  `existsUnique_decoAdjResidual_eq_zero`, `decoExactAdjoint_eq_neg_firstOrderAdjoint`.
-* First-order optimality condition `\eqref{eq:opt_nand}`: `decoInexactGrad`,
+* Adjoint equation (`sections/problem_formulation.tex:49-55`): `decoAdjResidual`,
+  `decoExactAdjoint`, `decoAdjResidual_decoExactAdjoint`,
+  `eq_decoExactAdjoint_of_decoAdjResidual_eq_zero`, `existsUnique_decoAdjResidual_eq_zero`,
+  `decoExactAdjoint_eq_neg_firstOrderAdjoint`.
+* First-order optimality condition (`sections/problem_formulation.tex:41-47`): `decoInexactGrad`,
   `decoGrad_reducedObj_eq`, `decoGrad_reducedObj_eq_exactAdjoint`,
   `decoInexactGrad_eq_zero_of_isLocalMin`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,7 +82,7 @@ section EuclideanCalculus
 
 /-- Euclidean gradient `∇ φ(z) ∈ EuclideanSpace ℝ (Fin m)` obtained by lifting
 `AdjointSensitivity.coordGrad`. -/
-def decoGrad {m : ℕ} (φ : EuclideanSpace ℝ (Fin m) → ℝ)
+@[expose, nolint defsWithUnderscore] def decoGrad {m : ℕ} (φ : EuclideanSpace ℝ (Fin m) → ℝ)
     (z : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (AdjointSensitivity.coordGrad (fun z' ↦ φ (WithLp.toLp 2 z')) z.ofLp)
 
@@ -133,6 +135,7 @@ theorem hasLipschitzGrad_decoGrad {m : ℕ} {L : ℝ} {φ : EuclideanSpace ℝ (
 
 /-- Euclidean Jacobian matrix `J G(z) ∈ ℝ^{n × m}` obtained by lifting
 `AdjointSensitivity.coordJacobian`. -/
+@[expose, nolint defsWithUnderscore]
 def decoJacobian {m n : ℕ}
     (G : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (z : EuclideanSpace ℝ (Fin m)) : Matrix (Fin n) (Fin m) ℝ :=
@@ -178,6 +181,7 @@ theorem decoJacobian_mulVec {m n : ℕ}
 
 /-- Control partial gradient `∇_z F(z, y) ∈ EuclideanSpace ℝ (Fin m)` in `(z, y)` order,
 bridging `AdjointSensitivity.partialGradU`. -/
+@[expose, nolint defsWithUnderscore]
 def decoPartialGradZ {m n : ℕ}
     (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
@@ -206,6 +210,7 @@ lemma decoPartialGradZ_apply {m n : ℕ}
 
 /-- State partial gradient `∇_y F(z, y) ∈ EuclideanSpace ℝ (Fin n)` in `(z, y)` order,
 bridging `AdjointSensitivity.partialGradX`. -/
+@[expose, nolint defsWithUnderscore]
 def decoPartialGradY {m n : ℕ}
     (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
@@ -234,6 +239,7 @@ lemma decoPartialGradY_apply {m n : ℕ}
 
 /-- Control partial Jacobian `∂R/∂z(z, y) ∈ ℝ^{n × m}` in `(z, y)` order, bridging
 `AdjointSensitivity.partialJacU`. -/
+@[expose, nolint defsWithUnderscore]
 def decoPartialJacZ {m n : ℕ}
     (R : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (z : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
@@ -260,6 +266,7 @@ lemma decoPartialJacZ_apply {m n : ℕ}
 
 /-- State partial Jacobian `∂R/∂y(z, y) ∈ ℝ^{n × n}` in `(z, y)` order, bridging
 `AdjointSensitivity.partialJacX`. -/
+@[expose, nolint defsWithUnderscore]
 def decoPartialJacY {m n : ℕ}
     (R : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (z : EuclideanSpace ℝ (Fin m)) (y : EuclideanSpace ℝ (Fin n)) :
@@ -431,6 +438,7 @@ end MatrixCalculus
 section DiscreteAdjoint
 
 /-- Reduced-space NAND objective `F̃(z) = F(z, u(z))`. -/
+@[expose, nolint defsWithUnderscore]
 def decoReducedObj {m n : ℕ}
     (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
     (u : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
@@ -450,6 +458,7 @@ lemma decoReducedObj_apply {m n : ℕ}
     (z : EuclideanSpace ℝ (Fin m)) : decoReducedObj F u z = F z (u z) := rfl
 
 /-- Adjoint residual `R_ψ(ψ; z, y) = (∂R/∂y(z, y))ᵀ ψ - ∇_y F(z, y)`. -/
+@[expose, nolint defsWithUnderscore]
 def decoAdjResidual {m n : ℕ}
     (R : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -478,6 +487,7 @@ lemma decoAdjResidual_apply {m n : ℕ}
       ((decoPartialJacY R z y)ᵀ *ᵥ ψ.ofLp) i - decoPartialGradY F z y i := rfl
 
 /-- Exact discrete adjoint `ψ = ((∂R/∂y(z, y))ᵀ)⁻¹ ∇_y F(z, y)`. -/
+@[expose, nolint defsWithUnderscore]
 def decoExactAdjoint {m n : ℕ}
     (R : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
@@ -558,6 +568,7 @@ theorem decoExactAdjoint_eq_neg_firstOrderAdjoint {m n : ℕ}
 
 /-- Adjoint-based gradient evaluation `∇_z F(z, y) - (∂R/∂z(z, y))ᵀ ψ` at state `y` and
 adjoint multiplier `ψ`. -/
+@[expose, nolint defsWithUnderscore]
 def decoInexactGrad {m n : ℕ}
     (R : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (F : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)

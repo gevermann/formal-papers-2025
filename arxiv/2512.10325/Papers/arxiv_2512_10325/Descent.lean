@@ -16,12 +16,11 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 /-!
 # Subspace Descent Theory for RSES
 
-This module formalizes Appendix A (, Lemma 1
-) of Alemanno (2025), proving that when `F` agrees with its
-first-order Taylor expansion along `span(P)`, any minimizer `w*` of the ridge-regularized subspace
-objective `Ψ(w)` with `λ ≥ 0` yields a non-increasing residual energy `φ(x_{t+1}) ≤ φ(x_t)`, with
-strict decrease `φ(x_{t+1}) < φ(x_t)` whenever the projected gradient `G = Pᵀ J_tᵀ F(x_t)` is
-nonzero.
+This module formalizes Appendix A (Lemma 1, `main.tex:431–469`) of Alemanno (2025), proving that
+when `F` agrees with its first-order Taylor expansion along `span(P)`, any minimizer `w*` of the
+ridge-regularized subspace objective `Ψ(w)` with `λ ≥ 0` yields a non-increasing residual energy
+`φ(x_{t+1}) ≤ φ(x_t)`, with strict decrease `φ(x_{t+1}) < φ(x_t)` whenever the projected gradient
+`G = Pᵀ J_tᵀ F(x_t)` is nonzero.
 
 ## Main declarations
 
@@ -43,17 +42,17 @@ nonzero.
 ## Source correspondence
 
 - `main.tex`:
-  - Lemma 1: `subspace_descent`.
-  - Eq. (25): `residualDiffMatrix_eq_mul_of_mem_probeSubspace`.
-  - Eq. (26): `ridgeObjective_eq_residualEnergy_add`.
-  - Eq. (29): `exists_ridgeObjective_lt_zero_of_ne_zero`.
+  - Lemma 1 (`main.tex:431–469`): `subspace_descent`.
+  - Eq. (35) (`eq:B_equals_JP`, `main.tex:473`): `residualDiffMatrix_eq_mul_of_mem_probeSubspace`.
+  - Eq. (36) (`eq:psi_surrogate`, `main.tex:478`): `ridgeObjective_eq_residualEnergy_add`.
+  - Eq. (39) (`eq:gradient_identity`, `main.tex:493`): `exists_ridgeObjective_lt_zero_of_ne_zero`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix InnerProductSpace
 

@@ -61,23 +61,24 @@ admissibility and Jameson–Kreindler solvability, spectral/rank transfer betwee
 ## Source correspondence
 
 Corresponds to `arXiv:2510.04083v1` (`jssc-module.tex`):
-- `\label{lemma:necessary_sufficient_conditions_1973}`: `HasRealEigenbasis`, `HasNonposEigenvalues`,
+- `Lemma 2.1` (`jssc-module.tex:198`): `HasRealEigenbasis`, `HasNonposEigenvalues`,
   `IsAdmissibleGainAt`, `IsStrictAdmissibleGainAt`, `exists_posDef_posSemidef_feedbackEq_iff`,
   `exists_posDef_posDef_feedbackEq_iff`, `forall_isAdmissibleGainAt_of_const_feedbackEq`.
-- `\label{problem:one_reconstruct_R}`: `problem1aSolutions`, `problem1bSolutions`,
+- `Problem 2.2` (`jssc-module.tex:213`): `problem1aSolutions`, `problem1bSolutions`,
   `mem_problem1aSolutions_iff_isGeneratedFeedback`.
-- `\label{problem:two_R_given}`: `symmAdmissibleR`, `problem2aQSolutions`, `problem2aFSolutions`,
+- `Problem 2.3` (`jssc-module.tex:227`): `symmAdmissibleR`, `problem2aQSolutions`,
+  `problem2aFSolutions`,
   `problem2bSolutions`.
-- `\label{proposition:properties_BK}` & `\label{appendix:proof_BK}`:
+- `Proposition 3.3` (`jssc-module.tex:327`) & Appendix A (`jssc-module.tex:1114`):
   `exists_neg_eigenvectors_of_isAdmissibleGainAt`, `properties_BK_of_eigenbasis`,
   `hasRealEigenbasis_mul_comm_of_isAdmissibleGainAt`,
   `hasNonposEigenvalues_mul_comm_of_isAdmissibleGainAt`, `rank_mul_comm_of_isAdmissibleGainAt`.
-- `\label{lemma:space_direct_sum}`: `isCompl_range_mulVecLin_ker_transpose`,
+- `Lemma 3.4` (`jssc-module.tex:342`): `isCompl_range_mulVecLin_ker_transpose`,
   `existsUnique_add_range_ker_transpose`.
-- `\label{lemma:cayley_hamilton}`: `pow_mem_span_range_fin`, `pow_mem_span_range_fin_of_le`.
+- `Lemma 4.1` (`jssc-module.tex:561`): `pow_mem_span_range_fin`, `pow_mem_span_range_fin_of_le`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -219,7 +220,7 @@ theorem mem_ker_transpose_iff_forall_dotProduct_eq_zero {m n : Type*} [Fintype m
     have h0 := h (A *ᵥ (Aᵀ *ᵥ v)) ⟨Aᵀ *ᵥ v, rfl⟩
     rwa [dotProduct_comm _ v, ← transpose_mulVec_dotProduct, dotProduct_comm] at h0
 
-/-- **Orthogonal complement decomposition** (`\label{lemma:space_direct_sum}`): for any real
+/-- **Orthogonal complement decomposition** (Lemma 3.4, `jssc-module.tex:342`): for any real
 matrix `A`, `LinearMap.range A.mulVecLin` and `LinearMap.ker Aᵀ.mulVecLin` are complementary
 subspaces. -/
 theorem isCompl_range_mulVecLin_ker_transpose {m n : Type*} [Fintype m] [Fintype n]
@@ -228,7 +229,7 @@ theorem isCompl_range_mulVecLin_ker_transpose {m n : Type*} [Fintype m] [Fintype
   have h := (isCompl_ker_mulVecLin_range_mulVecLin_conjTranspose Aᵀ).symm
   rwa [conjTranspose_eq_transpose_of_trivial, transpose_transpose] at h
 
-/-- **Unique direct-sum decomposition** (`\label{lemma:space_direct_sum}`): every vector
+/-- **Unique direct-sum decomposition** (Lemma 3.4, `jssc-module.tex:342`): every vector
 `x : m → ℝ` decomposes uniquely as `p.1 + p.2` with `p.1 ∈ LinearMap.range A.mulVecLin` and
 `p.2 ∈ LinearMap.ker Aᵀ.mulVecLin`. -/
 theorem existsUnique_add_range_ker_transpose {m n : Type*} [Fintype m] [Fintype n]
@@ -255,7 +256,7 @@ end PinvAndRankHelpers
 
 section CayleyHamilton
 
-/-- **Cayley–Hamilton span reduction** (`\label{lemma:cayley_hamilton}`): every matrix power
+/-- **Cayley–Hamilton span reduction** (Lemma 4.1, `jssc-module.tex:561`): every matrix power
 `A ^ k` lies in the ℝ-linear span of `{A ^ j | j : Fin n}`. -/
 theorem pow_mem_span_range_fin {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : ℕ) :
     A ^ k ∈ Submodule.span ℝ (Set.range fun j : Fin n ↦ A ^ (j : ℕ)) := by
@@ -274,7 +275,7 @@ theorem pow_mem_span_range_fin {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : �
     Matrix.smul_mul, Matrix.one_mul]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨d, hd_lt⟩, rfl⟩)
 
-/-- **Cayley–Hamilton span reduction for `n ≤ k`** (`\label{lemma:cayley_hamilton}`). -/
+/-- **Cayley–Hamilton span reduction for `n ≤ k`** (Lemma 4.1, `jssc-module.tex:561`). -/
 theorem pow_mem_span_range_fin_of_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) {k : ℕ}
     (hk : n ≤ k) :
     A ^ k ∈ Submodule.span ℝ (Set.range fun j : Fin n ↦ A ^ (j : ℕ)) := by
@@ -295,15 +296,15 @@ theorem pow_mem_span_range_fin_of_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) 
 
 end CayleyHamilton
 
-/-! ### 3. Admissibility Conditions and Pointwise Feedback Solvability (Lemma 1) -/
+/-! ### 3. Admissibility Conditions and Pointwise Feedback Solvability (Lemma 2.1) -/
 
 section AdmissibilityAndLemma1
 
 variable {n m : ℕ}
 
-/-- Condition `(A1)` of Lemma 1: a real `m × m` matrix `M` has `m` linearly independent real
+/-- Condition `(A1)` of Lemma 2.1: a real `m × m` matrix `M` has `m` linearly independent real
 eigenvectors. -/
-def HasRealEigenbasis (M : Matrix (Fin m) (Fin m) ℝ) : Prop :=
+@[expose] def HasRealEigenbasis (M : Matrix (Fin m) (Fin m) ℝ) : Prop :=
   ∃ v : Fin m → (Fin m → ℝ), LinearIndependent ℝ v ∧ ∀ i, ∃ μ : ℝ, M *ᵥ v i = μ • v i
 
 /-- Definitional formula for `Papers.«arxiv-2510.04083».HasRealEigenbasis`. -/
@@ -330,8 +331,8 @@ theorem hasRealEigenbasis_iff_exists_isUnit_diagonal {M : Matrix (Fin m) (Fin m)
     exact ⟨V.col, Matrix.linearIndependent_col_iff_isUnit.mpr hV,
       fun j ↦ ⟨d j, (mul_eq_mul_diagonal_iff M V d).mp hMV j⟩⟩
 
-/-- Condition `(A2)` of Lemma 1: every real eigenvalue of `M` is nonpositive. -/
-def HasNonposEigenvalues (M : Matrix (Fin m) (Fin m) ℝ) : Prop :=
+/-- Condition `(A2)` of Lemma 2.1: every real eigenvalue of `M` is nonpositive. -/
+@[expose] def HasNonposEigenvalues (M : Matrix (Fin m) (Fin m) ℝ) : Prop :=
   ∀ (μ : ℝ) (v : Fin m → ℝ), v ≠ 0 → M *ᵥ v = μ • v → μ ≤ 0
 
 /-- Definitional formula for `Papers.«arxiv-2510.04083».HasNonposEigenvalues`. -/
@@ -392,8 +393,9 @@ theorem hasNonposEigenvalues_iff_complex_spectrum {M : Matrix (Fin m) (Fin m) �
   exact ⟨fun hd z hz ↦ let ⟨i, hi⟩ := (hspec z).mp hz; ⟨by simpa [hi] using hd i, by simp [hi]⟩,
     fun hz i ↦ by simpa using (hz _ ((hspec _).mpr ⟨i, rfl⟩)).1⟩
 
-/-- Pointwise admissibility conditions `(A1)`–`(A3)` of Lemma 1 for `(B, K)`:
+/-- Pointwise admissibility conditions `(A1)`–`(A3)` of Lemma 2.1 for `(B, K)`:
 `K * B` has a real eigenbasis, nonpositive eigenvalues, and `(K * B).rank = K.rank`. -/
+@[expose]
 def IsAdmissibleGainAt (B : Matrix (Fin n) (Fin m) ℝ) (K : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   HasRealEigenbasis (K * B) ∧ HasNonposEigenvalues (K * B) ∧ (K * B).rank = K.rank
 
@@ -407,9 +409,9 @@ theorem isAdmissibleGainAt_iff {B : Matrix (Fin n) (Fin m) ℝ} {K : Matrix (Fin
     IsAdmissibleGainAt B K ↔
       HasRealEigenbasis (K * B) ∧ HasNonposEigenvalues (K * B) ∧ (K * B).rank = K.rank := Iff.rfl
 
-/-- Strengthened pointwise admissibility condition of Lemma 1 ensuring positive definite `P`:
+/-- Strengthened pointwise admissibility condition of Lemma 2.1 ensuring positive definite `P`:
 `IsAdmissibleGainAt B K` together with `K.rank = B.rank`. -/
-def IsStrictAdmissibleGainAt (B : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def IsStrictAdmissibleGainAt (B : Matrix (Fin n) (Fin m) ℝ)
     (K : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   IsAdmissibleGainAt B K ∧ K.rank = B.rank
 
@@ -569,7 +571,7 @@ private lemma exists_posDef_posSemidef_of_isAdmissibleGainAt {n m : ℕ}
   exact ⟨R, P₀, hR, hP₀, hBtP₀⟩
 
 /-- **Pointwise solvability of `Bᵀ * P = -R * K` for `R ≻ 0`, `P ≽ 0`**
-(`\label{lemma:necessary_sufficient_conditions_1973}`). -/
+(Lemma 2.1, `jssc-module.tex:198`). -/
 theorem exists_posDef_posSemidef_feedbackEq_iff {n m : ℕ}
     (B : Matrix (Fin n) (Fin m) ℝ) (K : Matrix (Fin m) (Fin n) ℝ) :
     (∃ (R : Matrix (Fin m) (Fin m) ℝ) (P : Matrix (Fin n) (Fin n) ℝ),
@@ -578,7 +580,7 @@ theorem exists_posDef_posSemidef_feedbackEq_iff {n m : ℕ}
     exists_posDef_posSemidef_of_isAdmissibleGainAt⟩
 
 /-- **Pointwise solvability of `Bᵀ * P = -R * K` for `R ≻ 0`, `P ≻ 0`**
-(`\label{lemma:necessary_sufficient_conditions_1973}`). -/
+(Lemma 2.1, `jssc-module.tex:198`). -/
 theorem exists_posDef_posDef_feedbackEq_iff {n m : ℕ}
     (B : Matrix (Fin n) (Fin m) ℝ) (K : Matrix (Fin m) (Fin n) ℝ) :
     (∃ (R : Matrix (Fin m) (Fin m) ℝ) (P : Matrix (Fin n) (Fin n) ℝ),
@@ -647,7 +649,7 @@ theorem exists_posDef_posDef_feedbackEq_iff {n m : ℕ}
     exact ⟨R, P, hR, (hP₀.add hE_psd).posDef_iff_mulVec_injective.mpr hP_inj,
       by rw [Matrix.mul_add, hEq, hBtE, add_zero]⟩
 
-/-- Trajectory necessity for Lemma 1: if a constant `R ≻ 0` and positive semidefinite trajectory
+/-- Trajectory necessity for Lemma 2.1: if a constant `R ≻ 0` and positive semidefinite trajectory
 `P(t)` satisfy `Bᵀ * P(t) = -R * K(t)` on `[t₀, t_f]`, then `IsAdmissibleGainAt B (K t)` holds
 at every `t ∈ [t₀, t_f]`. -/
 theorem forall_isAdmissibleGainAt_of_const_feedbackEq {n m : ℕ}
@@ -661,7 +663,7 @@ theorem forall_isAdmissibleGainAt_of_const_feedbackEq {n m : ℕ}
 
 end AdmissibilityAndLemma1
 
-/-! ### 4. Spectral and Rank Properties of `B * K` (Proposition 1) -/
+/-! ### 4. Spectral and Rank Properties of `B * K` (Proposition 3.3) -/
 
 section Proposition1
 
@@ -784,7 +786,7 @@ private lemma properties_BK_aux {n m : ℕ}
     · exact hc_inr j
   exact ⟨h1, h2, h3⟩
 
-/-- **Spectral and rank properties of `B * K`** (`\label{proposition:properties_BK}`): given
+/-- **Spectral and rank properties of `B * K`** (Proposition 3.3, `jssc-module.tex:327`): given
 `IsAdmissibleGainAt B K`, any `r = (K * B).rank` linearly independent eigenvectors `v i` of
 `K * B` with negative eigenvalues `lam i < 0` and any `n - r` linearly independent kernel vectors
 `w j` of `K` yield a full eigenbasis `(B *ᵥ v i, w j)` of `B * K` with `(B * K).rank = r`. -/
@@ -867,7 +869,7 @@ variable {n m : ℕ}
 
 /-- The set $\mathcal{R}_s$ of symmetric-admissible control cost matrices `R ≻ 0` satisfying
 `(R * K t * B).IsSymm` on `[t₀, t_f]`. -/
-def symmAdmissibleR (B : Matrix (Fin n) (Fin m) ℝ) (K : ℝ → Matrix (Fin m) (Fin n) ℝ)
+@[expose] def symmAdmissibleR (B : Matrix (Fin n) (Fin m) ℝ) (K : ℝ → Matrix (Fin m) (Fin n) ℝ)
     (t₀ t_f : ℝ) : Set (Matrix (Fin m) (Fin m) ℝ) :=
   { R | R.PosDef ∧ ∀ t ∈ Set.Icc t₀ t_f, (R * K t * B).IsSymm }
 
@@ -896,7 +898,7 @@ theorem mem_symmAdmissibleR_iff_eq_transpose {B : Matrix (Fin n) (Fin m) ℝ}
 /-- Predicate asserting that cost matrices `(Q, F, R)` with `Q ≽ 0`, `F ≽ 0`, `R ≻ 0` generate
 the feedback trajectory `K(t)` on `[t₀, t_f]` via `Bᵀ * P(t) = -R * K(t)` for the canonical DRE
 solution `P = matrixDRESol A B Q R F t₀ t_f`. -/
-def IsGeneratedFeedback (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def IsGeneratedFeedback (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (Q F : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin m) (Fin m) ℝ)
     (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (t₀ t_f : ℝ) : Prop :=
   Q.PosSemidef ∧ F.PosSemidef ∧ R.PosDef ∧
@@ -970,10 +972,10 @@ theorem IsGeneratedFeedback.forall_isAdmissibleGainAt {A : Matrix (Fin n) (Fin n
       (fun s hs ↦ ⟨posSemidef_matrixDRESol hle hQ hR hF s hs, hEq s hs⟩) t ht
   · exact absurd (ht.1.trans ht.2) hle
 
-/-- Solution set for Problem 1a (`\label{problem:one_reconstruct_R}`): positive definite
+/-- Solution set for Problem 1a (Problem 2.2, `jssc-module.tex:213`): positive definite
 matrices `R` matching `Bᵀ * backwardSylvesterSol A Q B K F t₀ t_f t = -R * K t` on `[t₀, t_f]`.
 -/
-def problem1aSolutions (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def problem1aSolutions (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (Q F : Matrix (Fin n) (Fin n) ℝ) (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (t₀ t_f : ℝ) :
     Set (Matrix (Fin m) (Fin m) ℝ) :=
   { R | R.PosDef ∧
@@ -1035,9 +1037,9 @@ theorem mem_problem1aSolutions_iff_isGeneratedFeedback {A : Matrix (Fin n) (Fin 
     have heq_sylv := eqOn_backwardSylvesterSol ht hK matrixDRESol_end hPsylv_dre
     exact ⟨hR, fun t ht_mem ↦ by rw [← heq_sylv ht_mem]; exact hEq t ht_mem⟩
 
-/-- Solution set for Problem 1b (`\label{problem:one_reconstruct_R}`): positive definite
+/-- Solution set for Problem 1b (Problem 2.2, `jssc-module.tex:213`): positive definite
 matrices `R` compatible with given terminal cost `F` for some `Q ≽ 0`. -/
-def problem1bSolutions (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def problem1bSolutions (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (F : Matrix (Fin n) (Fin n) ℝ) (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (t₀ t_f : ℝ) :
     Set (Matrix (Fin m) (Fin m) ℝ) :=
   { R | ∃ Q, IsGeneratedFeedback A B Q F R K t₀ t_f }
@@ -1053,9 +1055,9 @@ theorem mem_problem1bSolutions_iff {A : Matrix (Fin n) (Fin n) ℝ} {B : Matrix 
     {R : Matrix (Fin m) (Fin m) ℝ} :
     R ∈ problem1bSolutions A B F K t₀ t_f ↔ ∃ Q, IsGeneratedFeedback A B Q F R K t₀ t_f := Iff.rfl
 
-/-- Solution set for Problem 2a (`\label{problem:two_R_given}`), recovering `Q ≽ 0` from given
+/-- Solution set for Problem 2a (Problem 2.3, `jssc-module.tex:227`), recovering `Q ≽ 0` from given
 `R` and `F`. -/
-def problem2aQSolutions (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def problem2aQSolutions (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (F : Matrix (Fin n) (Fin n) ℝ)
     (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (t₀ t_f : ℝ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   { Q | IsGeneratedFeedback A B Q F R K t₀ t_f }
@@ -1072,9 +1074,9 @@ theorem mem_problem2aQSolutions_iff {A : Matrix (Fin n) (Fin n) ℝ} {B : Matrix
     {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {t₀ t_f : ℝ} {Q : Matrix (Fin n) (Fin n) ℝ} :
     Q ∈ problem2aQSolutions A B R F K t₀ t_f ↔ IsGeneratedFeedback A B Q F R K t₀ t_f := Iff.rfl
 
-/-- Solution set for Problem 2a (`\label{problem:two_R_given}`), recovering `F ≽ 0` from given
+/-- Solution set for Problem 2a (Problem 2.3, `jssc-module.tex:227`), recovering `F ≽ 0` from given
 `R` and `Q`. -/
-def problem2aFSolutions (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def problem2aFSolutions (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (Q : Matrix (Fin n) (Fin n) ℝ)
     (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (t₀ t_f : ℝ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
   { F | IsGeneratedFeedback A B Q F R K t₀ t_f }
@@ -1091,9 +1093,10 @@ theorem mem_problem2aFSolutions_iff {A : Matrix (Fin n) (Fin n) ℝ} {B : Matrix
     {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {t₀ t_f : ℝ} {F : Matrix (Fin n) (Fin n) ℝ} :
     F ∈ problem2aFSolutions A B R Q K t₀ t_f ↔ IsGeneratedFeedback A B Q F R K t₀ t_f := Iff.rfl
 
-/-- Solution set for Problem 2b (`\label{problem:two_R_given}`), jointly recovering `(Q, F)` from
+/-- Solution set for Problem 2b (Problem 2.3, `jssc-module.tex:227`), jointly recovering `(Q, F)`
+from
 given `R`. -/
-def problem2bSolutions (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
+@[expose] def problem2bSolutions (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (t₀ t_f : ℝ) :
     Set (Matrix (Fin n) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ) :=
   { p | IsGeneratedFeedback A B p.1 p.2 R K t₀ t_f }

@@ -35,6 +35,11 @@ All citations below refer to Yi C. Huang, *Refined Qualitative Properties of Euc
     $$\frac{d^2}{dt^2} H_\Omega(t) \ge \frac{16m^2 + 24m - 15}{64}\,\frac{H_\Omega(t)}{t^2}, \qquad t \ge 2\,\mathrm{diam}(\Omega)^2$$
     (`Papers.arxiv_2504_19217.iteratedDeriv_two_heatContent_ge_sharp`), which strictly improves the van den Berg–Gittins `[BG24]` constant $\frac{4m^2 + 4m - 7}{16}$ (`Papers.arxiv_2504_19217.bg24SecondCoeff_lt_sharp`, `Papers.arxiv_2504_19217.iteratedDeriv_two_heatContent_ge_bg24`), propagates to sharp all-$m$ repairs of `(e:main2)`, `(e:main3)`, `(e:main3small)`, and `(e:main2small)` (`Papers.arxiv_2504_19217.iteratedDeriv_two_heatContent_ge_sharp_volume`, `Papers.arxiv_2504_19217.deriv_heatContent_le_sharp_volume`, `Papers.arxiv_2504_19217.deriv_heatContent_le_sharp_small`, `Papers.arxiv_2504_19217.iteratedDeriv_two_heatContent_ge_sharp_small`), and satisfies $\frac{16m^2 + 24m - 15}{64(m/2 + 1)} > \frac{2m - 1}{4}$ for **all** $m \ge 1$ including $m = 1$ (`Papers.arxiv_2504_19217.sharpMain3Coeff_gt_firstOrder`), preserving strict convexity on $[0, \infty)$ (`Papers.arxiv_2504_19217.strictConvexOn_heatContent_of_isOpen`).
 
+### 2. Differentiation Domain $(0, \infty)$ for Small-Time Bounds `(e:main3small)`–`(e:main2small)`
+
+- **Source location**: `Hua-RefinedHeatContent.ltx`, line 349 ($H_\Omega(t)$ defined for $t \ge 0$) and lines 438–444 (`(0.10)` / `(e:main3small)` and `(0.11)` / `(e:main2small)` stated for $t \le 2\,\mathrm{diam}(\Omega)^2$).
+- **Note**: While `Hua-RefinedHeatContent.ltx` defines $H_\Omega(t)$ for $t \ge 0$ and omits the lower endpoint in $t \le 2\,\mathrm{diam}(\Omega)^2$, the derivatives $H_\Omega'(t)$ and $H_\Omega''(t)$ are taken on $(0, \infty)$ (at $t = 0$ the heat content is not two-sided differentiable, and in Lean `heatContent Ω` is totalized to $|\Omega|$ for $t \le 0$). Accordingly, the formalized small-time bounds in `Papers/arxiv_2504_19217/Estimates.lean` (`deriv_heatContent_le_sharp_small`, `deriv_heatContent_le_small_of_finrank_one`, `iteratedDeriv_two_heatContent_ge_sharp_small`, and `iteratedDeriv_two_heatContent_ge_small_of_finrank_one`) make `0 < t` explicit alongside `t ≤ 2 * Metric.diam Ω ^ 2`.
+
 ## Source & Attribution
 
 - **Title**: *Refined Qualitative Properties of Euclidean Heat Content*
@@ -43,7 +48,7 @@ All citations below refer to Yi C. Huang, *Refined Qualitative Properties of Euc
 - **Source**: [https://arxiv.org/abs/2504.19217v1](https://arxiv.org/abs/2504.19217v1) (`arXiv:2504.19217v1`, staged 2025-04-27 source `Hua-RefinedHeatContent.ltx`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical summary [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/), full legal code [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is provided "as-is" and without warranties of any kind, as set forth in Section 5 of CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2504.19217/`, the umbrella module `Papers/arxiv-2504.19217.lean`, and the accompanying documentation (`README.md`) are an AI-generated formalization adapted from the source preprint `arXiv:2504.19217v1`, translating its definitions, theorems, proofs, and repaired statements into Lean 4. No endorsement by, or affiliation with, the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2504_19217/` and the accompanying documentation (`README.md`) are an AI-generated formalization adapted from the source preprint `arXiv:2504.19217v1`, translating its definitions, theorems, proofs, and repaired statements into Lean 4. No endorsement by, or affiliation with, the original author or copyright holder is implied.
 
 ## Mathematical Scope & Summary of Results
 
@@ -75,7 +80,6 @@ All declarations live in `namespace Papers.arxiv_2504_19217` over a finite-dimen
 | `(e:convexkey)`, $\Delta(e^{t\Delta}\chi_\Omega)$, `(e:kernel)`, $H_\Omega' \le 0$, $H_\Omega'' \ge 0$, $H_\Omega''' \le 0$, monotonicity, convexity, log-convexity (lines 367–382, 437, 441) | `Papers/arxiv_2504_19217/Derivatives.lean` | `hasDerivAt_heatKernel_eq`, `heatKernelSecondPoly`, `hasDerivAt_heatContent`, `laplacian_heatKernel_convolution_indicator_eq`, `iteratedDeriv_two_mul_heatContent_two_mul_eq`, `iteratedDeriv_three_heatContent_nonpos`, `antitoneOn_heatContent`, `convexOn_heatContent`, `semigroup_logConvex_heatContent` |
 | `(e:key)`, `(e:firstorderineq)`, `[BG24]` comparisons, `(e:lowerHeatContent)`, $m = 1$ verbatim `(e:main1)`–`(e:main2small)`, sharp general-$m$ repairs, strict convexity (lines 383–448) | `Papers/arxiv_2504_19217/Estimates.lean` | `deriv_heatKernel_le_of_diam_sq_le`, `deriv_heatContent_le_firstOrder`, `bg24FirstOrderCoeff_lt`, `heatContent_ge_lower`, `iteratedDeriv_two_heatContent_ge_semigroup`, `iteratedDeriv_two_heatContent_ge_bg24`, `iteratedDeriv_two_heatContent_ge_sharp`, `iteratedDeriv_two_heatContent_ge_sharp_volume`, `deriv_heatContent_le_sharp_volume`, `deriv_heatContent_le_sharp_small`, `iteratedDeriv_two_heatContent_ge_sharp_small`, `strictConvexOn_heatContent_of_isOpen`, `iteratedDeriv_two_heatContent_ge_of_finrank_one` |
 | Counterexamples to `(e:main1)` ($m \ge 2$) and `(e:main2)`–`(e:main2small)` ($m = 2$ and $m \ge 3$) (lines 401–408, 429–444) | `Papers/arxiv_2504_19217/Counterexamples.lean` | `iteratedDeriv_two_heatContent_lt_paperMain1`, `iteratedDeriv_two_heatContent_lt_paperMain2`, `paperMain3_rhs_lt_deriv_heatContent`, `not_paperMain1_ball_fin_two`, `ball_fin_three_not_paperMain2`, `twoBallOmega`, `twoBallOmega_not_paperMain2`, `twoBallOmega_not_paperMain3`, `twoBallOmega_not_paperMain2small`, `twoBallOmega_not_paperMain3small` |
-| Top-level re-export umbrella | `Papers/arxiv-2504.19217.lean` | Re-exports `Basic`, `Derivatives`, `Estimates`, `Counterexamples` |
 
 ## Verification
 
@@ -84,5 +88,5 @@ From the repository root:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe axioms --module 'Papers.arxiv_2504_19217'
+lake exe axioms --root Papers
 ```

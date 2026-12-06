@@ -1,16 +1,16 @@
-# Formalization of *The Challenge of Computing Geode Numbers* (`arXiv:2508.10245`)
+# Formalization of *The Challenge of Computing Geode Numbers* (`arXiv:2508.10245v1`)
 
-This directory contains a complete Lean 4 formalization of the mathematical definitions, theorems, recurrences, and concrete evaluations in Tewodros Amdeberhan, Manuel Kauers, and Doron Zeilberger, *The Challenge of Computing Geode Numbers* (`arXiv:2508.10245`).
+This directory contains a complete Lean 4 formalization of the mathematical definitions, theorems, recurrences, and concrete evaluations in Tewodros Amdeberhan, Manuel Kauers, and Doron Zeilberger, *The Challenge of Computing Geode Numbers* (`arXiv:2508.10245v1`).
 
-All declarations live inside `namespace Papers.arxiv_2508_10245`, are exported via `Papers/arxiv_2508_10245.lean`, and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All declarations live inside `namespace Papers.arxiv_2508_10245` across the modules under `Papers/arxiv_2508_10245/`, and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-Source: Tewodros Amdeberhan, Manuel Kauers, and Doron Zeilberger, *The Challenge of Computing Geode Numbers* (`arXiv:2508.10245`, `Cgeode.tex`).
+Source: Tewodros Amdeberhan, Manuel Kauers, and Doron Zeilberger, *The Challenge of Computing Geode Numbers* (`arXiv:2508.10245v1`, `Cgeode.tex`).
 
 ### 1. Misprinted denominator factor in Theorem 1 (`Cgeode.tex:108`)
 
-- **Compiled statement** (`Cgeode.tex:106-109`, `arXiv:2508.10245`):
+- **Compiled statement** (`Cgeode.tex:106-109`, `arXiv:2508.10245v1`):
   $$G(m_1, m_2) = \frac{1}{(2m_1 + 2m_2 + 3)(m_2 + m_3 + 1)} \cdot \frac{(2m_1 + 3m_2 + 3)!}{(m_1 + 2m_2 + 2)!\, m_1!\, m_2!}.$$
 - **Note**: The denominator factor $(m_2 + m_3 + 1)$ contains an unbound variable $m_3$ in place of $m_1$. Taking $(m_1, m_2) = (1, 1)$ and $m_3 = 0$, the actual Geode number is $G(1, 1) = 16$ (as also stated on `Cgeode.tex:135`), whereas the literal right-hand side evaluates to $24$. Moreover, the equivalent first-order recurrences immediately following Theorem 1 (`Cgeode.tex:122-132`) use the intended factor $(m_1 + m_2 + 1)$.
 - **Formalization (under standard Lean axioms)**:
@@ -23,7 +23,7 @@ Source: Tewodros Amdeberhan, Manuel Kauers, and Doron Zeilberger, *The Challenge
 - **Title**: *The Challenge of Computing Geode Numbers*
 - **Author(s)**: Tewodros Amdeberhan, Manuel Kauers, Doron Zeilberger
 - **Copyright**: Copyright © 2025 Tewodros Amdeberhan, Manuel Kauers, Doron Zeilberger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.10245 (`arXiv:2508.10245`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2508.10245 (`arXiv:2508.10245v1`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -52,7 +52,6 @@ Notes on non-theorem content:
 
 ## Module Structure
 
-- `Papers/arxiv_2508_10245.lean`: Umbrella export module.
 - `Papers/arxiv_2508_10245/Defs.lean`: Hyper-Catalan numbers, homogeneous polynomials $P_{n,k}$, generating-function proof of the Geode Theorem, Geode polynomials $Q_{n,k}$, Geode numbers $G(m_1, \dots, m_k)$, step-sum recurrence, and uniqueness.
 - `Papers/arxiv_2508_10245/TwoDim.lean`: Two-dimensional Geode numbers $G(m_1, m_2)$, Theorem 1, literal-typo counterexample and characterization, first-order linear recurrences, and $G(1, 1) = 16$.
 - `Papers/arxiv_2508_10245/ThreeDimBasis.lean`: Single-sum binomial representation of $G(m_1, m_2, m_3)$, four elementary shift identities for the auxiliary sum $S(A, B, C, m_3)$, composite $\Delta = (2, 2, 1, 0)$ step, positivity, and concrete values $G(1, 1, 1) = 319$, $G(2, 2, 2) = 669123$, $G(4, 7, 8) = 11258614474275030033600$.

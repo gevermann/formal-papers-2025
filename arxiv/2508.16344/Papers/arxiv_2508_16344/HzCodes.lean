@@ -44,7 +44,7 @@ and `TauCeti.AdditiveCode` equivalences, and the canonical binary-ternary compon
 ## Source correspondence
 
 - `codes_of_order_6.tex` (`arXiv:2508.16344v1`),
-  `\label{sec:rings}` (lines 267–276): `H_z`-codes and the canonical component decomposition
+  Section 3 (lines 267–276): `H_z`-codes and the canonical component decomposition
   `C = a C_a ⊕ b C_b`.
 
 ## Formalization Notes
@@ -52,7 +52,7 @@ and `TauCeti.AdditiveCode` equivalences, and the canonical binary-ternary compon
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16344
 
@@ -253,7 +253,7 @@ private lemma exists_nsmul_eq_mul (r : OrderSixRing z) :
         (by rw [snd_mul_h32, h2, snd_nsmul, two_mul_zmodThree])⟩
 
 /-- Forgetting scalar closure turns an `HzCode z n` into a `TauCeti.AdditiveCode`. -/
-def toAdditiveCode (C : HzCode z n) : TauCeti.AdditiveCode (OrderSixRing z) (Fin n) where
+@[expose] def toAdditiveCode (C : HzCode z n) : TauCeti.AdditiveCode (OrderSixRing z) (Fin n) where
   carrier := C.carrier; zero_mem' := C.zero_mem'; add_mem' := C.add_mem'; neg_mem' := C.neg_mem'
 
 @[simp] lemma mem_toAdditiveCode {C : HzCode z n} {x : Fin n → OrderSixRing z} :
@@ -262,7 +262,8 @@ def toAdditiveCode (C : HzCode z n) : TauCeti.AdditiveCode (OrderSixRing z) (Fin
 /-- Every additive subgroup of `Fin n → OrderSixRing z` is automatically closed under scalar
 multiplication by `OrderSixRing z`, yielding an order isomorphism
 `HzCode z n ≃o TauCeti.AdditiveCode (OrderSixRing z) (Fin n)`. -/
-def orderIsoAdditiveCode : HzCode z n ≃o TauCeti.AdditiveCode (OrderSixRing z) (Fin n) where
+@[expose] def orderIsoAdditiveCode :
+    HzCode z n ≃o TauCeti.AdditiveCode (OrderSixRing z) (Fin n) where
   toFun := toAdditiveCode
   invFun A :=
     { carrier := A.carrier, zero_mem' := A.zero_mem', add_mem' := A.add_mem'
@@ -296,11 +297,11 @@ section ComponentDecomposition
 variable {z : OrderSixKind} {n : ℕ}
 
 /-- Embeds a binary vector `u : Fin n → ZMod 2` into `Fin n → OrderSixRing z` via `J_a`. -/
-def aVec {z : OrderSixKind} {n : ℕ} (u : Fin n → ZMod 2) : Fin n → OrderSixRing z :=
+@[expose] def aVec {z : OrderSixKind} {n : ℕ} (u : Fin n → ZMod 2) : Fin n → OrderSixRing z :=
   fun i ↦ ⟨u i, 0⟩
 
 /-- Embeds a ternary vector `v : Fin n → ZMod 3` into `Fin n → OrderSixRing z` via `J_b`. -/
-def bVec {z : OrderSixKind} {n : ℕ} (v : Fin n → ZMod 3) : Fin n → OrderSixRing z :=
+@[expose] def bVec {z : OrderSixKind} {n : ℕ} (v : Fin n → ZMod 3) : Fin n → OrderSixRing z :=
   fun i ↦ ⟨0, v i⟩
 
 @[simp] lemma aVec_apply (u : Fin n → ZMod 2) (i : Fin n) : aVec (z := z) u i = ⟨u i, 0⟩ := rfl
@@ -363,7 +364,7 @@ private lemma four_nsmul_eq_bVec (x : Fin n → OrderSixRing z) :
   ext i <;> [exact HzCode.four_nsmul_zmodTwo _; exact HzCode.four_nsmul_zmodThree _]
 
 /-- The `a`-summand `H_z`-code `a C₁` associated with a binary linear code `C₁`. -/
-def aCode (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n)) : HzCode z n where
+@[expose] def aCode (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n)) : HzCode z n where
   carrier := {x | (fun i ↦ (x i).fst) ∈ C₁ ∧ ∀ i, (x i).snd = 0}
   zero_mem' := ⟨C₁.zero_mem, fun _ ↦ rfl⟩
   add_mem' := fun hx hy ↦ ⟨C₁.add_mem hx.1 hy.1, fun i ↦ by simp [hx.2 i, hy.2 i]⟩
@@ -374,7 +375,7 @@ def aCode (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n)) : HzCode z n where
     · exact ⟨by convert C₁.zero_mem, fun i ↦ by simp [hx.2 i]⟩
 
 /-- The `b`-summand `H_z`-code `b C₂` associated with a ternary linear code `C₂`. -/
-def bCode (C₂ : TauCeti.LinearCode (ZMod 3) (Fin n)) : HzCode z n where
+@[expose] def bCode (C₂ : TauCeti.LinearCode (ZMod 3) (Fin n)) : HzCode z n where
   carrier := {x | (∀ i, (x i).fst = 0) ∧ (fun i ↦ (x i).snd) ∈ C₂}
   zero_mem' := ⟨fun _ ↦ rfl, C₂.zero_mem⟩
   add_mem' := fun hx hy ↦ ⟨fun i ↦ by simp [hx.1 i, hy.1 i], C₂.add_mem hx.2 hy.2⟩
@@ -399,7 +400,7 @@ lemma bVec_mem_bCode {C₂ : TauCeti.LinearCode (ZMod 3) (Fin n)} {v : Fin n →
 
 /-- Assembles a binary linear code `C₁` and a ternary linear code `C₂` into the `H_z`-code
 `a C₁ ⊕ b C₂`. -/
-def assemble (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n))
+@[expose] def assemble (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n))
     (C₂ : TauCeti.LinearCode (ZMod 3) (Fin n)) : HzCode z n where
   carrier := {x | (fun i ↦ (x i).fst) ∈ C₁ ∧ (fun i ↦ (x i).snd) ∈ C₂}
   zero_mem' := ⟨C₁.zero_mem, C₂.zero_mem⟩
@@ -411,7 +412,7 @@ def assemble (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n))
     · exact ⟨by convert C₁.zero_mem, by simpa [Pi.smul_def] using C₂.smul_mem r.snd hx.2⟩
 
 /-- The binary component `C_a` of an `H_z`-code `C`. -/
-def compA (C : HzCode z n) : TauCeti.LinearCode (ZMod 2) (Fin n) where
+@[expose] def compA (C : HzCode z n) : TauCeti.LinearCode (ZMod 2) (Fin n) where
   carrier := {u | aVec (z := z) u ∈ C}
   zero_mem' := by change aVec (0 : Fin n → ZMod 2) ∈ C; rw [aVec_zero]; exact zero_mem C
   add_mem' := fun {u₁ u₂} hu₁ hu₂ ↦ by
@@ -423,7 +424,7 @@ def compA (C : HzCode z n) : TauCeti.LinearCode (ZMod 2) (Fin n) where
     rw [hk, aVec_nsmul]; exact nsmul_mem hu k.val
 
 /-- The ternary component `C_b` of an `H_z`-code `C`. -/
-def compB (C : HzCode z n) : TauCeti.LinearCode (ZMod 3) (Fin n) where
+@[expose] def compB (C : HzCode z n) : TauCeti.LinearCode (ZMod 3) (Fin n) where
   carrier := {v | bVec (z := z) v ∈ C}
   zero_mem' := by change bVec (0 : Fin n → ZMod 3) ∈ C; rw [bVec_zero]; exact zero_mem C
   add_mem' := fun {v₁ v₂} hv₁ hv₂ ↦ by
@@ -512,7 +513,7 @@ theorem assemble_eq_aCode_sup_bCode (C₁ : TauCeti.LinearCode (ZMod 2) (Fin n))
 
 /-- Direct sum decomposition `C = a C_a ⊕ b C_b` in the lattice of `H_z`-codes. -/
 theorem aCode_sup_bCode (C : HzCode z n) : aCode (compA C) ⊔ bCode (compB C) = C := by
-  rw [← assemble_eq_aCode_sup_bCode, assemble_compA_compB]
+  rw [← assemble_eq_aCode_sup_bCode, assemble_compA_compB C]
 
 /-- Equality of assembled `H_z`-codes is equivalent to componentwise equality. -/
 lemma assemble_inj {C₁ D₁ : TauCeti.LinearCode (ZMod 2) (Fin n)}
@@ -563,7 +564,7 @@ lemma assemble_le_assemble_iff {C₁ D₁ : TauCeti.LinearCode (ZMod 2) (Fin n)}
 
 /-- Order isomorphism between pairs `(C₁, C₂)` of binary and ternary linear codes and
 `H_z`-linear codes `HzCode z n`. -/
-def orderIsoProd (z : OrderSixKind) (n : ℕ) :
+@[expose] def orderIsoProd (z : OrderSixKind) (n : ℕ) :
     (TauCeti.LinearCode (ZMod 2) (Fin n) × TauCeti.LinearCode (ZMod 3) (Fin n)) ≃o HzCode z n where
   toFun p := assemble p.1 p.2
   invFun C := (compA C, compB C)

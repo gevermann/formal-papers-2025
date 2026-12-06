@@ -31,16 +31,18 @@ Golden Ratio and Stable Self-Application* (`arXiv:2510.08934v1`).
   `Papers.arxiv_2510_08934.IsZeckendorfWord`: canonical binary words with no trailing zeros,
   making the nonadjacent Fibonacci representation unique.
 - `Papers.arxiv_2510_08934.fibNormalize`, `Papers.arxiv_2510_08934.fibWordNormalize`,
-  `Papers.arxiv_2510_08934.zeckendorfWordEquiv`: greedy Zeckendorf binary-word normalization
-  and bijection `ℕ ≃ {w : List Bool // IsZeckendorfWord w}`.
+  `Papers.arxiv_2510_08934.unique_zeckendorfWord`,
+  `Papers.arxiv_2510_08934.zeckendorfWordEquiv`: greedy Zeckendorf binary-word normalization,
+  uniqueness, and bijection `ℕ ≃ {w : List Bool // IsZeckendorfWord w}`.
 - `Papers.arxiv_2510_08934.primrec_fibNormalize`,
   `Papers.arxiv_2510_08934.primrec_fibWordNormalize`,
   `Papers.arxiv_2510_08934.primrecRel_isZeckendorfRepOf`: Proposition (Arithmetical
   suitability): Fibonacci normalization and the Zeckendorf representation relation on binary words
   are primitive recursive.
 - `Papers.arxiv_2510_08934.nonadjacent_trailing_zero_nonunique_witness`,
-  `Papers.arxiv_2510_08934.not_unique_nonadjacentFibWord`: counterexample and disproof showing
-  trailing zeros break uniqueness when not excluded.
+  `Papers.arxiv_2510_08934.not_unique_nonadjacentFibWord`,
+  `Papers.arxiv_2510_08934.not_unique_nonadjacentFibWord_forall`: counterexample and disproofs
+  showing trailing zeros break uniqueness when not excluded.
 
 ## Source correspondence
 
@@ -54,7 +56,8 @@ Golden Ratio and Stable Self-Application* (`arXiv:2510.08934v1`).
   words without trailing zeros (`IsCanonicalFibWord`), documented in
   `README.md#formalization-notes`, witnessed by
   `nonadjacent_trailing_zero_nonunique_witness`, and refuted in unguarded form by
-  `Papers.arxiv_2510_08934.not_unique_nonadjacentFibWord`.
+  `Papers.arxiv_2510_08934.not_unique_nonadjacentFibWord` and
+  `Papers.arxiv_2510_08934.not_unique_nonadjacentFibWord_forall`.
 -/
 
 public section
@@ -64,6 +67,7 @@ namespace Papers.arxiv_2510_08934
 /-! ### Shifted Fibonacci Sequence and Binary Word Evaluation -/
 
 /-- Shifted Fibonacci sequence satisfying `F_1 = 1`, `F_2 = 2`, and `F_{i+2} = F_{i+1} + F_i`. -/
+@[nolint defsWithUnderscore]
 def shiftedFib (i : ℕ) : ℕ := Nat.fib (i + 1)
 
 /-- Definitional unfolding of `shiftedFib`. -/
@@ -85,6 +89,7 @@ theorem shiftedFib_add_two (i : ℕ) :
   rw [show i + 2 + 1 = (i + 1) + 2 by omega, Nat.fib_add_two, add_comm]
 
 /-- Fibonacci word evaluation `⟨ε⟩_F = ∑_{j=0}^{k-1} ε_j F_{j+1}` on `ε : List Bool`. -/
+@[nolint defsWithUnderscore]
 def fibWordVal (w : List Bool) : ℕ :=
   ∑ j ∈ Finset.range w.length, if w.getD j false then shiftedFib (j + 1) else 0
 
@@ -99,6 +104,7 @@ theorem fibWordVal_def (w : List Bool) :
 theorem fibWordVal_nil : fibWordVal [] = 0 := by simp [fibWordVal_def]
 
 /-- Nonadjacency of a finite binary word: no two consecutive digits are both `1` (`true`). -/
+@[nolint defsWithUnderscore]
 def IsNonadjacentFibWord (w : List Bool) : Prop :=
   ∀ i : ℕ, i + 1 < w.length → ¬ (w.getD i false = true ∧ w.getD (i + 1) false = true)
 
@@ -132,6 +138,7 @@ theorem isNonadjacentFibWord_singleton (b : Bool) : IsNonadjacentFibWord [b] := 
   simp at hi
 
 /-- Canonical trailing-zero exclusion: a binary word is either empty or ends with `true`. -/
+@[nolint defsWithUnderscore]
 def IsCanonicalFibWord (w : List Bool) : Prop :=
   w = [] ∨ w.getLast? = some true
 
@@ -141,6 +148,7 @@ theorem isCanonicalFibWord_def (w : List Bool) :
   rfl
 
 /-- Canonical Zeckendorf binary words: nonadjacent and free of trailing zeros. -/
+@[nolint defsWithUnderscore]
 def IsZeckendorfWord (w : List Bool) : Prop :=
   IsNonadjacentFibWord w ∧ IsCanonicalFibWord w
 
@@ -222,6 +230,7 @@ private lemma wordToIndices_eq_zeckendorf {w : List Bool} (hw : IsNonadjacentFib
   exact (Nat.zeckendorf_sum_fib (isZeckendorfRep_wordToIndices hw)).symm
 
 /-- Greedy Zeckendorf binary-word normalization of `n : ℕ`. -/
+@[nolint defsWithUnderscore]
 def fibNormalize (n : ℕ) : List Bool :=
   if n = 0 then []
   else (List.range (Nat.greatestFib n - 1)).map fun j ↦ decide (j + 2 ∈ n.zeckendorf)
@@ -397,6 +406,7 @@ theorem eq_fibNormalize_of_isZeckendorfWord {w : List Bool} (hw : IsZeckendorfWo
 
 /-- Explicit bijection `ℕ ≃ {w : List Bool // IsZeckendorfWord w}` via `fibNormalize` and
 `fibWordVal`. -/
+@[nolint defsWithUnderscore]
 def zeckendorfWordEquiv : ℕ ≃ {w : List Bool // IsZeckendorfWord w} where
   toFun n := ⟨fibNormalize n, isZeckendorfWord_fibNormalize n⟩
   invFun w := fibWordVal w.1
@@ -415,7 +425,16 @@ theorem zeckendorfWordEquiv_symm_apply (w : {w : List Bool // IsZeckendorfWord w
     zeckendorfWordEquiv.symm w = fibWordVal w.1 := by
   rfl
 
+/-- Repaired Zeckendorf uniqueness under trailing-zero exclusion (`IsCanonicalFibWord`): every
+`n : ℕ` has a unique canonical nonadjacent Fibonacci binary word representing it. -/
+theorem unique_zeckendorfWord (n : ℕ) :
+    ∃! w : List Bool, IsZeckendorfWord w ∧ fibWordVal w = n := by
+  refine ⟨fibNormalize n, ⟨isZeckendorfWord_fibNormalize n, fibWordVal_fibNormalize n⟩, ?_⟩
+  rintro w ⟨hw, hval⟩
+  rw [eq_fibNormalize_of_isZeckendorfWord hw, hval]
+
 /-- Normalizing an arbitrary binary word `w : List Bool` to its canonical Zeckendorf word. -/
+@[nolint defsWithUnderscore]
 def fibWordNormalize (w : List Bool) : List Bool :=
   fibNormalize (fibWordVal w)
 
@@ -463,6 +482,51 @@ theorem not_unique_nonadjacentFibWord :
   obtain ⟨w, _, huniq⟩ := h 0
   obtain ⟨⟨hne, hna₁, hna₂, hv₁, hv₂⟩, _⟩ := nonadjacent_trailing_zero_nonunique_witness
   exact hne ((huniq [false] ⟨hna₁, hv₁⟩).trans (huniq [] ⟨hna₂, hv₂⟩).symm)
+
+private lemma isNonadjacentFibWord_append_false {w : List Bool} (hw : IsNonadjacentFibWord w) :
+    IsNonadjacentFibWord (w ++ [false]) := by
+  intro i hi
+  rw [List.length_append, List.length_singleton] at hi
+  by_cases hi1 : i + 1 < w.length
+  · have hwi : (w ++ [false]).getD i false = w.getD i false := by
+      simp [List.getD_eq_getElem?_getD, List.getElem?_append_left (by omega : i < w.length)]
+    have hwi1 : (w ++ [false]).getD (i + 1) false = w.getD (i + 1) false := by
+      simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hi1]
+    rw [hwi, hwi1]
+    exact hw i hi1
+  · have heq : i + 1 = w.length := by omega
+    rintro ⟨_, h2⟩
+    have hlast : (w ++ [false]).getD (i + 1) false = false := by
+      simp [List.getD_eq_getElem?_getD, heq]
+    rw [hlast] at h2
+    cases h2
+
+private lemma fibWordVal_append_false (w : List Bool) :
+    fibWordVal (w ++ [false]) = fibWordVal w := by
+  rw [fibWordVal_def, fibWordVal_def, List.length_append, List.length_singleton,
+    Finset.sum_range_succ]
+  have htail : (w ++ [false]).getD w.length false = false := by
+    simp [List.getD_eq_getElem?_getD]
+  have hpref : ∀ j ∈ Finset.range w.length,
+      (if (w ++ [false]).getD j false then shiftedFib (j + 1) else 0) =
+        if w.getD j false then shiftedFib (j + 1) else 0 := by
+    intro j hj
+    have hjlt : j < w.length := Finset.mem_range.mp hj
+    simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hjlt]
+  rw [Finset.sum_congr rfl hpref, htail]
+  simp
+
+/-- Without excluding trailing zeros (`IsCanonicalFibWord`), uniqueness fails for every `n : ℕ`:
+appending `false` to any nonadjacent word representing `n` yields a distinct nonadjacent word
+representing `n`. -/
+theorem not_unique_nonadjacentFibWord_forall (n : ℕ) :
+    ¬ ∃! w : List Bool, IsNonadjacentFibWord w ∧ fibWordVal w = n := by
+  rintro ⟨w, ⟨hw_na, hw_val⟩, huniq⟩
+  have h1 := huniq w ⟨hw_na, hw_val⟩
+  have h2 := huniq (w ++ [false])
+    ⟨isNonadjacentFibWord_append_false hw_na, (fibWordVal_append_false w).trans hw_val⟩
+  have hlen := congrArg List.length (h2.trans h1.symm)
+  simp at hlen
 
 /-! ### Arithmetical Suitability: Primitive Recursiveness -/
 

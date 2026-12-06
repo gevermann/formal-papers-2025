@@ -29,7 +29,7 @@ By parameterizing over an arbitrary `[LinearOrder α]`, both min-orderbooks (`π
 
 * `Papers.arxiv_2506_13991.PreemptedState`: state `(maxSize, glass, overflow, thres)` modeling
   `(S, Γ, χ, π_thres)`.
-* `Papers.arxiv_2506_13991.PreemptedState.literalInsert`, `literalErase`, `literalFind`:
+* `Papers.arxiv_2506_13991.PreemptedState.literalInsert`, `obErase`, `obFind`:
   literal translations of Procedures `ob-insert`, `ob-erase`, `ob-find` (`main.tex:551-605`).
 * `Papers.arxiv_2506_13991.PreemptedState.Valid`: partition and size invariant.
 * `Papers.arxiv_2506_13991.PreemptedState.obInit`, `obInsert`, `obErase`, `obFind`,
@@ -48,8 +48,8 @@ By parameterizing over an arbitrary `[LinearOrder α]`, both min-orderbooks (`π
 * `Papers.arxiv_2506_13991.PreemptedState.obInsert_valid`, `obInsert_combinedMap`,
   `obErase_valid`, `obErase_combinedMap`, `obRestructure_valid`, `obRestructure_combinedMap`:
   the repaired procedures preserve `Valid` and implement exact `OrderedMap` semantics.
-* `Papers.arxiv_2506_13991.PreemptedState.obBest_eq_minKey`,
-  `Papers.arxiv_2506_13991.PreemptedState.obNextBestAfter_eq_nextKey`: full correctness of
+* `Papers.arxiv_2506_13991.PreemptedState.obBest_spec`,
+  `Papers.arxiv_2506_13991.PreemptedState.obNextBestAfter_spec`: full correctness of
   `ob-best` and `ob-next-best-after` (for queries within the best `B < S` prices), proving
   `n_unpreempt = S - σ > 0` (`main.tex:514-520`) and no exceptional situation on retry
   (`main.tex:531`).
@@ -988,13 +988,12 @@ theorem glass_size_lt_of_rank_bound {st : PreemptedState α β} (hv : st.Valid) 
   exact ⟨hle, lt_of_le_of_lt hle hB⟩
 
 /-- Full correctness of `ob-next-best-after(π)` (`main.tex:502-531, 627-649`):
-for any key `π` with `(π : WithTop α) < st.thres` whose rank satisfies
-`|{x ∈ ob | x ≤ π}| ≤ B < st.maxSize`:
+for any key `π` whose rank satisfies `|{x ∈ ob | x ≤ π}| ≤ B < st.maxSize`:
 1. `obNextBestAfter st π` preserves `Valid` and the combined map;
 2. on retry, no exceptional situation can arise (`main.tex:531`);
 3. the returned key equals the exact `(st.combinedMap hv).nextKey π`. -/
 theorem obNextBestAfter_spec {st : PreemptedState α β} (hv : st.Valid) {π : α} {B : ℕ}
-    (hB : B < st.maxSize) (hπ_lt : (π : WithTop α) < st.thres)
+    (hB : B < st.maxSize)
     (hrank : ((st.combinedMap hv).dom.filter (· ≤ π)).card ≤ B) :
     let res := st.obNextBestAfter π
     ∃ hv' : res.1.Valid,
@@ -1020,49 +1019,107 @@ theorem obNextBestAfter_spec {st : PreemptedState α β} (hv : st.Valid) {π : �
     · rw [ite_eq_left hth]
       have hv' := obRestructure_valid hv
       have hcomb := obRestructure_combinedMap hv
-      have hsz_lt := (glass_size_lt_of_rank_bound hv hB hrank hn).2
+      have hall : ∀ g ∈ st.glass.dom, g ≤ π :=
+        (OrderedMap.nextKey_eq_none_iff st.glass π).mp hn
+      have hdisj_le : Disjoint st.glass.dom (st.overflow.dom.filter (· ≤ π)) :=
+        Disjoint.mono_right (Finset.filter_subset _ _) hv.disjoint
+      have hunion_le : st.glass.dom ∪ st.overflow.dom.filter (· ≤ π) ⊆
+          (st.combinedMap hv).dom.filter (· ≤ π) := by
+        intro x hx
+        rw [Finset.mem_union] at hx
+        rcases hx with hxg | hxo
+        · exact Finset.mem_filter.mpr ⟨Finset.mem_union_left _ hxg, hall x hxg⟩
+        · have hxm := Finset.mem_filter.mp hxo
+          exact Finset.mem_filter.mpr ⟨Finset.mem_union_right _ hxm.1, hxm.2⟩
+      have hov_le_lt : (st.overflow.dom.filter (· ≤ π)).card < st.maxSize - st.glass.size := by
+        have hsum : st.glass.size + (st.overflow.dom.filter (· ≤ π)).card ≤ B := by
+          change st.glass.dom.card + (st.overflow.dom.filter (· ≤ π)).card ≤ B
+          rw [← Finset.card_union_of_disjoint hdisj_le]
+          exact le_trans (Finset.card_le_card hunion_le) hrank
+        omega
+      have hex_gt_of_gt : (st.overflow.dom.filter (π < ·)).Nonempty →
+          ∃ b ∈ st.obRestructure.glass.dom, π < b := by
+        intro ⟨y, hy⟩
+        have hyo := (Finset.mem_filter.mp hy).1
+        have hygt : π < y := (Finset.mem_filter.mp hy).2
+        have hsub : st.overflow.dom.filter (· ≤ π) ⊂ st.overflow.dom := by
+          rw [Finset.ssubset_iff_of_subset (Finset.filter_subset _ _)]
+          exact ⟨y, hyo, fun hle ↦ not_lt_of_ge (Finset.mem_filter.mp hle).2 hygt⟩
+        have hlt_ov : (st.overflow.dom.filter (· ≤ π)).card < st.overflow.dom.card :=
+          Finset.card_lt_card hsub
+        have hBcard_gt : (st.overflow.dom.filter (· ≤ π)).card <
+            (bestNKeys st.overflow.dom (st.maxSize - st.glass.size)).card := by
+          rw [bestNKeys_card]
+          exact lt_min hov_le_lt hlt_ov
+        have hnsub : ¬ bestNKeys st.overflow.dom (st.maxSize - st.glass.size) ⊆
+            st.overflow.dom.filter (· ≤ π) := by
+          intro hsub'
+          exact not_lt_of_ge (Finset.card_le_card hsub') hBcard_gt
+        rcases Finset.not_subset.mp hnsub with ⟨b, hbB, hbnot⟩
+        have hbo : b ∈ st.overflow.dom := bestNKeys_subset _ _ hbB
+        have hπb : π < b := by
+          by_contra hle
+          exact hbnot (Finset.mem_filter.mpr ⟨hbo, not_lt.mp hle⟩)
+        exact ⟨b, Finset.mem_union_right _ hbB, hπb⟩
+      have h_empty_of_not_gt : ¬ (st.overflow.dom.filter (π < ·)).Nonempty →
+          st.obRestructure.overflow.dom = ∅ ∧ st.obRestructure.thres = ⊤ := by
+        intro hnot
+        have hfeq : st.overflow.dom.filter (· ≤ π) = st.overflow.dom := by
+          ext x
+          simp only [Finset.mem_filter, and_iff_left_iff_imp]
+          intro hx
+          by_contra hle
+          exact hnot ⟨x, Finset.mem_filter.mpr ⟨hx, not_le.mp hle⟩⟩
+        have hcard_le : st.overflow.dom.card ≤ st.maxSize - st.glass.size := by
+          rw [← hfeq]
+          omega
+        have hBeq : bestNKeys st.overflow.dom (st.maxSize - st.glass.size) = st.overflow.dom :=
+          Finset.eq_of_subset_of_card_le (bestNKeys_subset _ _)
+            (by rw [bestNKeys_card, min_eq_right hcard_le])
+        unfold obRestructure
+        dsimp only
+        set newOv : OrderedMap α β :=
+          { dom := st.overflow.dom \ bestNKeys st.overflow.dom (st.maxSize - st.glass.size)
+            lookup := fun k ↦
+              if k ∈ bestNKeys st.overflow.dom (st.maxSize - st.glass.size) then none
+              else st.overflow.find k
+            mem_dom_iff_isSome := fun k ↦ by
+              rw [Finset.mem_sdiff]
+              by_cases hkB : k ∈ bestNKeys st.overflow.dom (st.maxSize - st.glass.size)
+              · simp [hkB]
+              · simp only [hkB, not_false_eq_true, and_true, ↓reduceIte]
+                exact st.overflow.mem_dom_iff_isSome k }
+        have hdom : newOv.dom = ∅ := by
+          change st.overflow.dom \ bestNKeys st.overflow.dom (st.maxSize - st.glass.size) = ∅
+          rw [hBeq, Finset.sdiff_self]
+        have hm : newOv.minKey = none := (OrderedMap.minKey_eq_none_iff _).mpr hdom
+        refine ⟨hdom, ?_⟩
+        change (match newOv.minKey with | none => ⊤ | some π₀ => (π₀ : WithTop α)) = ⊤
+        rw [hm]
       refine ⟨hv', hcomb, ?_, ?_⟩
       · intro ⟨hnone', hth'⟩
-        by_cases hov : st.overflow.dom.Nonempty
-        · have hBcard : 0 < (bestNKeys st.overflow.dom (st.maxSize - st.glass.size)).card := by
-            rw [bestNKeys_card]
-            have : 0 < st.overflow.dom.card := Finset.card_pos.mpr hov
-            omega
-          rcases Finset.card_pos.mp hBcard with ⟨b, hbB⟩
-          have hb_ov : b ∈ st.overflow.dom := bestNKeys_subset _ _ hbB
-          have hπ_lt_b : π < b :=
-            WithTop.coe_lt_coe.mp (lt_of_lt_of_le hπ_lt (hv.overflow_ge b hb_ov))
-          have hb_in : b ∈ st.obRestructure.glass.dom := Finset.mem_union_right _ hbB
+        by_cases hgt : (st.overflow.dom.filter (π < ·)).Nonempty
+        · rcases hex_gt_of_gt hgt with ⟨b, hb_in, hπ_lt_b⟩
           have hle := (OrderedMap.nextKey_eq_none_iff st.obRestructure.glass π).mp hnone' b hb_in
           exact not_lt_of_ge hle hπ_lt_b
-        · rw [Finset.not_nonempty_iff_eq_empty] at hov
-          exact hth' (obRestructure_thres_eq_top_of_overflow_empty hov)
+        · exact hth' (h_empty_of_not_gt hgt).2
       · rw [← hcomb]
         cases hn' : st.obRestructure.glass.nextKey π with
         | none =>
           have hall' := (OrderedMap.nextKey_eq_none_iff st.obRestructure.glass π).mp hn'
-          have ho_empty : st.overflow.dom = ∅ := by
-            by_contra hne
-            have hov := Finset.nonempty_iff_ne_empty.mpr hne
-            have hBcard : 0 < (bestNKeys st.overflow.dom (st.maxSize - st.glass.size)).card := by
-              rw [bestNKeys_card]
-              have : 0 < st.overflow.dom.card := Finset.card_pos.mpr hov
-              omega
-            rcases Finset.card_pos.mp hBcard with ⟨b, hbB⟩
-            have hb_ov : b ∈ st.overflow.dom := bestNKeys_subset _ _ hbB
-            have hπ_lt_b : π < b :=
-              WithTop.coe_lt_coe.mp (lt_of_lt_of_le hπ_lt (hv.overflow_ge b hb_ov))
-            have hle := hall' b (Finset.mem_union_right _ hbB)
-            exact not_lt_of_ge hle hπ_lt_b
+          have hnotgt : ¬ (st.overflow.dom.filter (π < ·)).Nonempty := by
+            intro hgt
+            rcases hex_gt_of_gt hgt with ⟨b, hb_in, hπ_lt_b⟩
+            exact not_lt_of_ge (hall' b hb_in) hπ_lt_b
+          have ho_empty : st.obRestructure.overflow.dom = ∅ := (h_empty_of_not_gt hnotgt).1
           symm
           rw [OrderedMap.nextKey_eq_none_iff]
           intro b hb
           change b ∈ st.obRestructure.glass.dom ∪ st.obRestructure.overflow.dom at hb
-          rw [Finset.mem_union] at hb
+          rw [Finset.mem_union, ho_empty] at hb
           rcases hb with hbg | hbo
           · exact hall' b hbg
-          · have : b ∈ st.overflow.dom := (Finset.mem_sdiff.mp hbo).1
-            simp [ho_empty] at this
+          · simp at hbo
         | some r =>
           have hr_spec := (OrderedMap.nextKey_eq_some_iff st.obRestructure.glass π r).mp hn'
           symm
@@ -1187,9 +1244,6 @@ theorem repairedPreemption_witness :
       simpa [hst2_eq] using this
     rw [show st3 = st2.obInsert 15 3 from rfl, obInsert, hst2_eq]
     simp [h15_2, hnot_sz, h20_max, h20_find]
-  have h10_lt : ((10 : ℕ) : WithTop ℕ) < st3.thres := by
-    rw [hst3_eq]
-    exact WithTop.coe_lt_coe.mpr (by decide)
   have hmax3 : 1 < st3.maxSize := by
     rw [hst3_eq]
     decide
@@ -1200,7 +1254,7 @@ theorem repairedPreemption_witness :
   have hrank : ((st3.combinedMap hv3).dom.filter (· ≤ 10)).card ≤ 1 := by
     rw [hdom]
     decide
-  rcases obNextBestAfter_spec hv3 (π := (10 : ℕ)) (B := 1) hmax3 h10_lt hrank with
+  rcases obNextBestAfter_spec hv3 (π := (10 : ℕ)) (B := 1) hmax3 hrank with
     ⟨_, _, _, hnext⟩
   refine ⟨hv3, hf20, hf15, ?_⟩
   rw [hnext, OrderedMap.nextKey_eq_some_iff, hdom]

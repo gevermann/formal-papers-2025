@@ -23,7 +23,7 @@ constructions of MDS symbol-pair codes via simple-root cyclic codes"* (`arXiv:25
    predicates characterizing words of the shapes $(\star^a, \mathbf{0}_{n-a})$,
    $(\star^a, \mathbf{0}_r, \star^b, \mathbf{0}_{n-a-r-b})$, and
    $(\star^a, \mathbf{0}_r, \star^b, \mathbf{0}_s, \star^d, \mathbf{0}_{n-a-r-b-s-d})$, together
-   with their `@[simp]` characterization lemmas, Hamming weight formulas, scalar-multiplication
+   with their characterization lemmas, Hamming weight formulas, scalar-multiplication
    invariance, polynomial degree exclusion (`not_isOneRunForm_of_mem_cyclicCodeOfGenPoly`), and
    `Polynomial.aeval` block-sum expansions (`IsTwoRunForm.aeval_codewordToPoly`,
    `IsThreeRunForm.aeval_codewordToPoly`).
@@ -116,7 +116,7 @@ theorem isOneRunForm_def {n : ℕ} {α : Type*} [Zero α] (a : ℕ) (c : Fin n �
     IsOneRunForm a c = (a ≤ n ∧ ∀ i : Fin n, c i ≠ 0 ↔ i.1 < a) := by rfl
 
 /-- Equivalence characterization of `IsOneRunForm`. -/
-@[simp, grind =]
+@[grind =]
 theorem isOneRunForm_iff {n : ℕ} {α : Type*} [Zero α] {a : ℕ} {c : Fin n → α} :
     IsOneRunForm a c ↔ a ≤ n ∧ ∀ i : Fin n, c i ≠ 0 ↔ i.1 < a := by rfl
 
@@ -199,7 +199,7 @@ theorem isTwoRunForm_def {n : ℕ} {α : Type*} [Zero α] (a r b : ℕ) (c : Fin
       (a + r + b ≤ n ∧ ∀ i : Fin n, c i ≠ 0 ↔ i.1 < a ∨ (a + r ≤ i.1 ∧ i.1 < a + r + b)) := by rfl
 
 /-- Equivalence characterization of `IsTwoRunForm`. -/
-@[simp, grind =]
+@[grind =]
 theorem isTwoRunForm_iff {n : ℕ} {α : Type*} [Zero α] {a r b : ℕ} {c : Fin n → α} :
     IsTwoRunForm a r b c ↔
       a + r + b ≤ n ∧ ∀ i : Fin n, c i ≠ 0 ↔ i.1 < a ∨ (a + r ≤ i.1 ∧ i.1 < a + r + b) := by rfl
@@ -280,7 +280,7 @@ theorem isThreeRunForm_def {n : ℕ} {α : Type*} [Zero α] (a r b s d : ℕ) (c
             (a + r + b + s ≤ i.1 ∧ i.1 < a + r + b + s + d)) := by rfl
 
 /-- Equivalence characterization of `IsThreeRunForm`. -/
-@[simp, grind =]
+@[grind =]
 theorem isThreeRunForm_iff {n : ℕ} {α : Type*} [Zero α] {a r b s d : ℕ} {c : Fin n → α} :
     IsThreeRunForm a r b s d c ↔
       a + r + b + s + d ≤ n ∧

@@ -31,10 +31,10 @@ in Differential Equation-Constrained Optimization*, `arXiv:2510.17581v1`).
 * `igdm_not_monotone_of_step_gt_upper`: sharpness of the upper admissible step-size endpoint `t₂`.
 * `igdm_not_monotone_of_large_beta`: sharpness of the relative-error threshold `β < c₁ / (c₂ √L')`
   with strictly positive step sizes `t k = 1 / 2`.
-* `igdm_diminishing_not_tendsto_of_summable_steps`: necessity of `∑ t k = ∞` in `thm:c_a_ds`.
+* `igdm_diminishing_not_tendsto_of_summable_steps`: necessity of `∑ t k = ∞` in Theorem 4.4.
 * `igdm_isl_step_omission_witness`: concrete `c₂' = 2` counterexample showing that the factor `c₂'`
-  cannot be dropped from `‖z_{k+1} - z_k‖ ≤ c₂' t_k ‖ḡ(z_k)‖` in `\eqref{eq:diff_grad}` of
-  `lemma:isl`.
+  cannot be dropped from `‖z_{k+1} - z_k‖ ≤ c₂' t_k ‖ḡ(z_k)‖` in Eq. (34)
+  (`sections/conv_theory.tex:348-351`) of Lemma 4.4.
 * `deco_igdm_bounded_witness_fin_two`: concrete `Fin 2` non-scalar affine DECO problem with
   strictly nonzero state and adjoint residuals satisfying all hypotheses of
   `igdm_bounded_step_convergence` jointly.
@@ -54,24 +54,24 @@ in Differential Equation-Constrained Optimization*, `arXiv:2510.17581v1`).
 Corresponds to `sections/conv_theory.tex` and
 `sections/adjoint.tex` (`arXiv:2510.17581v1`):
 
-* `\label{lem:stronger}`, `\label{thm:bound_tk}`: `igdm_bounded_real_witness`,
+* Lemma 4.3 (`lines 175-198`), Theorem 4.3 (`lines 231-246`): `igdm_bounded_real_witness`,
   `igdm_not_monotone_of_step_gt_upper`, `igdm_not_monotone_of_large_beta`,
   `deco_igdm_bounded_witness_fin_two`.
-* `\label{lemma:isl}`, `\label{thm:c_a_ds}`: `igdm_diminishing_witness_fin_two`,
+* Lemma 4.4 (`lines 293-307`), Theorem 4.4 (`lines 379-389`): `igdm_diminishing_witness_fin_two`,
   `igdm_diminishing_not_tendsto_of_summable_steps`, `igdm_isl_step_omission_witness`.
-* `\label{thm:sk_dir}`: `sk_dir_primal_witness_fin_two`.
-* `\label{alg:aisara}` (`sections/adjoint.tex`): `aisara_termination_witness_fin_two`.
+* Theorem 4.5 (`lines 450-463`): `sk_dir_primal_witness_fin_two`.
+* Algorithm 2 (`sections/adjoint.tex:56-103`): `aisara_termination_witness_fin_two`.
 
 ## Formalization Notes
 
-In `sections/conv_theory.tex` (lines 329–358), the proof of `\label{lemma:isl}` omits the
-direction-bound factor `c₂'` in `\eqref{eq:diff_grad}` and divides by `L` in
-`\eqref{eq:lim_norm_gine_3}`. `igdm_isl_step_omission_witness` explicitly disproves the
+In `sections/conv_theory.tex` (lines 329-358), the proof of Lemma 4.4 omits the
+direction-bound factor `c₂'` in Eq. (34) (`lines 348-351`) and divides by `L` in
+Eq. (32) (`lines 330-333`). `igdm_isl_step_omission_witness` explicitly disproves the
 omitted-`c₂'` step inequality `L * ‖z_{k+1} - z_k‖ ≤ L * (t_k * ‖ḡ(z_k)‖)` on `f x = x ^ 2 / 2`
-with `c₂' = 2`, while the statement of `lemma:isl` itself holds under all `0 ≤ L` and `0 < c₂'`.
+with `c₂' = 2`, while the statement of Lemma 4.4 itself holds under all `0 ≤ L` and `0 < c₂'`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -305,9 +305,9 @@ theorem igdm_diminishing_not_tendsto_of_summable_steps :
     have hlim : (1 / 2 : ℝ) ≤ 0 := ge_of_tendsto htend (Eventually.of_forall hz_half)
     norm_num at hlim
 
-/-- **Disproof of the omitted-`c₂'` step inequality in `lemma:isl` (`\eqref{eq:diff_grad}`)**:
-on `f x = x ^ 2 / 2` (`L = 1`) with `c₁' = 2`, `c₂' = 2`, `s k = -2 * g k`, `δ k = 0`, and
-`t k = 1 / 4`, every hypothesis of `lemma:isl` holds, yet
+/-- **Disproof of the omitted-`c₂'` step inequality in Lemma 4.4 (Eq. (34),
+`sections/conv_theory.tex:348-351`)**: on `f x = x ^ 2 / 2` (`L = 1`) with `c₁' = 2`, `c₂' = 2`,
+`s k = -2 * g k`, `δ k = 0`, and `t k = 1 / 4`, every hypothesis of Lemma 4.4 holds, yet
 `L * ‖z 1 - z 0‖ = 1 / 2 > 1 / 4 = L * (t 0 * ‖g 0‖)`, whereas the repaired inequality with `c₂'`
 (`L * ‖z 1 - z 0‖ ≤ L * c₂' * (t 0 * ‖g 0‖)`) holds. -/
 theorem igdm_isl_step_omission_witness :

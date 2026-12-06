@@ -47,7 +47,7 @@ and sequential deflation under standard Lean axioms.
 ## Source correspondence
 
 * Section 2 (`main.tex`, lines 130–185, `arXiv:2502.17615v1`):
-  `\label{eq:top1_evec}`, and mini-batch Hebb update (lines 181–183).
+  Eq. (1) (lines 135–140), and mini-batch Hebb update (lines 181–183).
 
 ## Formalization Notes
 

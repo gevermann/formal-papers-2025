@@ -44,43 +44,40 @@ Kripke semantics with soundness for the bilateral dual intuitionistic logic $\ma
 - `Papers.arxiv_2505_01593.kripkeForces`, `kripkeForces_mono`, `kripkeForces_dual`,
   `kripkeValidIn`, `kripkeValidOn`, `kripkeValid`, `kripkeEntails`, `kripkeSoundness`,
   `kripkeForcesLiteral`, `kripkeForcesLiteral_imp_or_self`, `not_kripkeValidOn_fin_two_imp_or_self`,
-  `not_kripkeValid_imp_or_self`, `not_nd2IntStarDerives_imp_or_self`: bilateral Kripke semantics,
-  soundness of $\mathsf{N2Int}^*$, and a `Fin 2` separation witness distinguishing Wansing's
-  persistent implication clause from the literal unshifted text in `sn-article.tex`.
+  `not_kripkeValid_imp_or_self`, `not_nd2IntStarDerives_imp_or_self`,
+  `kripkeForcesLiteral_and_coimp_self`, `not_kripkeValidOn_fin_two_and_coimp_self`,
+  `not_kripkeValid_and_coimp_self`: bilateral Kripke semantics, soundness of $\mathsf{N2Int}^*$,
+  and `Fin 2` separation witnesses distinguishing Wansing's persistent implication and
+  co-implication clauses from the literal unshifted text in `sn-article.tex`.
 
 ## Source correspondence
 
-- `sn-article.tex` §1.2 ("Syntax and (model-theoretic) semantics
-  for $\mathsf{2Int}$"):
-  - §1.2.1 (`def:deductionsoriginalproof`, `def:deductionsoriginalrefutation`,
-    `propositionderivability`): `ND2IntDerives`, `ND2IntStarDerives`, `nd2Int_orElimPos`,
-    `nd2Int_botElimPos`, `nd2Int_andElimNeg`, `nd2Int_topElimNeg`,
-    `nd2IntDerives_iff_nd2IntStarDerives`.
-  - §1.2.2 (`def:Kripkemodelbilateral`, `def:modelvalidity`, Definition 9): `kripkeForces`,
-    `kripkeForces_mono`, `kripkeValidIn`, `kripkeValidOn`, `kripkeValid`, `kripkeEntails`,
-    `kripkeSoundness`, `kripkeForcesLiteral`.
-- `sn-article.tex` §2.4 (`def:dualityformulas`,
-  `lemma:involutivenessformulas`, `def:dualitysets`): `Formula.dual`, `Formula.dual_dual`,
-  `Formula.dualSet`, `Formula.mem_dualSet_iff`, `Formula.dualSet_dualSet`.
+- `sn-article.tex` §1.2 ("Syntax and (model-theoretic) semantics for $\mathsf{2Int}$"):
+  - §1.2.1 (Definitions 5–6, Proposition 1, `sn-article.tex:789–968`): `ND2IntDerives`,
+    `ND2IntStarDerives`, `nd2Int_orElimPos`, `nd2Int_botElimPos`, `nd2Int_andElimNeg`,
+    `nd2Int_topElimNeg`, `nd2IntDerives_iff_nd2IntStarDerives`.
+  - §1.2.2 (Definitions 7–9, `sn-article.tex:997–1103`): `kripkeForces`, `kripkeForces_mono`,
+    `kripkeValidIn`, `kripkeValidOn`, `kripkeValid`, `kripkeEntails`, `kripkeSoundness`,
+    `kripkeForcesLiteral`.
+- `sn-article.tex` §2.6 (Definitions 25–26, Lemma 9, `sn-article.tex:2942–3136`): `Formula.dual`,
+  `Formula.dual_dual`, `Formula.dualSet`, `Formula.mem_dualSet_iff`, `Formula.dualSet_dualSet`.
 
 ## Formalization Notes
 
-- In `sn-article.tex` (`def:modelvalidity`, items 11 and 14, lines
-  1050 and 1062, `arXiv:2505.01593v1`), the clauses for $\mathcal{M}, w \vDash^+ \phi \to \psi$
-  and $\mathcal{M}, w \vDash^- \phi \mapsfrom \psi$ quantify over all $w' \geq w$ but evaluate the
-  bodies at $w$ rather than $w'$. Under that literal reading (`kripkeForcesLiteral`), the
-  $\mapsfrom$-free formula $((p \to q) \lor p)$ holds at every world of every preorder
-  (`kripkeForcesLiteral_imp_or_self`), contradicting Kripke adequacy for $\mathsf{2Int}$ and
-  intuitionistic logic stated on line 1092. `kripkeForces` uses Wansing's intended persistent
-  clauses (`w ≤ u` evaluated at `u`), for which `not_kripkeValidOn_fin_two_imp_or_self` and
-  `not_kripkeValid_imp_or_self` refute $((p \to q) \lor p)$ on `Fin 2`.
-- In `sn-article.tex` (Definition 9, lines 1096–1103,
-  `arXiv:2505.01593v1`), the right-hand sides of $\Gamma; \Delta \vDash^+ \chi$ and
-  $\Gamma; \Delta \vDash^- \chi$ print $\phi$ instead of $\chi$; `kripkeEntails` uses $\chi$ on
-  the right-hand side.
+- In `sn-article.tex` (Definition 8, items 11 and 14, lines 1050 and 1062,
+  `arXiv:2505.01593v1`), the clauses for $\mathcal{M}, w \vDash^+ \phi \to \psi$ and
+  $\mathcal{M}, w \vDash^- \phi \mapsfrom \psi$ quantify over all $w' \geq w$ but evaluate the
+  bodies at $w$ rather than $w'$. Under that literal reading (`kripkeForcesLiteral`),
+  `((p → q) ∨ p)` is positively forced (`kripkeForcesLiteral_imp_or_self`) and
+  `((p ↤ q) ∧ q)` is negatively forced (`kripkeForcesLiteral_and_coimp_self`) at every world
+  of every preorder, contradicting Kripke adequacy on `sn-article.tex:1092`. `kripkeForces`
+  uses Wansing's intended persistent clauses (`w ≤ u` evaluated at `u`), refuted on `Fin 2` by
+  `not_kripkeValidOn_fin_two_imp_or_self` and `not_kripkeValidOn_fin_two_and_coimp_self`.
+- In `sn-article.tex` (Definition 9, lines 1096–1103, `arXiv:2505.01593v1`), the right-hand
+  sides print $\phi$ instead of $\chi$; `kripkeEntails` uses consequent $\chi$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01593
 
@@ -108,9 +105,9 @@ def dual : Sign → Sign
 lemma dual_def (s : Sign) : s.dual = match s with | pos => neg | neg => pos := by
   cases s <;> rfl
 /-- Dual of the positive sign `.pos` is `.neg`. -/
-@[simp, grind =] lemma dual_pos : dual pos = neg := rfl
+@[simp, grind =] lemma dual_pos : dual pos = neg := by rfl
 /-- Dual of the negative sign `.neg` is `.pos`. -/
-@[simp, grind =] lemma dual_neg : dual neg = pos := rfl
+@[simp, grind =] lemma dual_neg : dual neg = pos := by rfl
 /-- Sign duality is involutive. -/
 @[simp, grind =] lemma dual_dual (s : Sign) : s.dual.dual = s := by cases s <;> rfl
 /-- Sign duality is injective. -/
@@ -150,7 +147,7 @@ variable {At : Type u}
 /-- Syntactic intuitionistic negation `¬ φ := φ → ⊥`. -/
 def neg (φ : Formula At) : Formula At := imp φ bot
 /-- Definitional unfolding of `Formula.neg`. -/
-@[grind =] lemma neg_def (φ : Formula At) : φ.neg = imp φ bot := rfl
+@[grind =] lemma neg_def (φ : Formula At) : φ.neg = imp φ bot := by rfl
 /-- Syntactic negation `Formula.neg` is injective. -/
 @[simp, grind =] lemma neg_inj {φ ψ : Formula At} : φ.neg = ψ.neg ↔ φ = ψ :=
   ⟨fun h ↦ (imp.inj h).1, congrArg neg⟩
@@ -158,7 +155,7 @@ def neg (φ : Formula At) : Formula At := imp φ bot
 /-- Syntactic dual co-negation `- φ := ⊤ ↤ φ`. -/
 def coneg (φ : Formula At) : Formula At := coimp top φ
 /-- Definitional unfolding of `Formula.coneg`. -/
-@[grind =] lemma coneg_def (φ : Formula At) : φ.coneg = coimp top φ := rfl
+@[grind =] lemma coneg_def (φ : Formula At) : φ.coneg = coimp top φ := by rfl
 /-- Syntactic co-negation `Formula.coneg` is injective. -/
 @[simp, grind =] lemma coneg_inj {φ ψ : Formula At} : φ.coneg = ψ.coneg ↔ φ = ψ :=
   ⟨fun h ↦ (coimp.inj h).2, congrArg coneg⟩
@@ -182,31 +179,31 @@ lemma complexity_def (φ : Formula At) :
       | and a b | or a b | imp a b | coimp a b => a.complexity + b.complexity + 1 := by
   cases φ <;> rfl
 /-- Atomic formulas have complexity `0`. -/
-@[simp, grind =] lemma complexity_atom (p : At) : (atom p).complexity = 0 := rfl
+@[simp, grind =] lemma complexity_atom (p : At) : (atom p).complexity = 0 := by rfl
 /-- Falsum `bot` has complexity `0`. -/
-@[simp, grind =] lemma complexity_bot : (bot : Formula At).complexity = 0 := rfl
+@[simp, grind =] lemma complexity_bot : (bot : Formula At).complexity = 0 := by rfl
 /-- Verum `top` has complexity `0`. -/
-@[simp, grind =] lemma complexity_top : (top : Formula At).complexity = 0 := rfl
+@[simp, grind =] lemma complexity_top : (top : Formula At).complexity = 0 := by rfl
 /-- Complexity of a conjunction `φ.and ψ`. -/
 @[simp, grind =] lemma complexity_and (φ ψ : Formula At) :
-    (φ.and ψ).complexity = φ.complexity + ψ.complexity + 1 := rfl
+    (φ.and ψ).complexity = φ.complexity + ψ.complexity + 1 := by rfl
 /-- Complexity of a disjunction `φ.or ψ`. -/
 @[simp, grind =] lemma complexity_or (φ ψ : Formula At) :
-    (φ.or ψ).complexity = φ.complexity + ψ.complexity + 1 := rfl
+    (φ.or ψ).complexity = φ.complexity + ψ.complexity + 1 := by rfl
 /-- Complexity of an implication `φ.imp ψ`. -/
 @[simp, grind =] lemma complexity_imp (φ ψ : Formula At) :
-    (φ.imp ψ).complexity = φ.complexity + ψ.complexity + 1 := rfl
+    (φ.imp ψ).complexity = φ.complexity + ψ.complexity + 1 := by rfl
 /-- Complexity of a co-implication `φ.coimp ψ`. -/
 @[simp, grind =] lemma complexity_coimp (φ ψ : Formula At) :
-    (φ.coimp ψ).complexity = φ.complexity + ψ.complexity + 1 := rfl
+    (φ.coimp ψ).complexity = φ.complexity + ψ.complexity + 1 := by rfl
 /-- Complexity of `φ.neg` equals `φ.complexity + 1`. -/
 @[simp, grind =] lemma complexity_neg (φ : Formula At) :
-    φ.neg.complexity = φ.complexity + 1 := rfl
+    φ.neg.complexity = φ.complexity + 1 := by rfl
 /-- Complexity of `φ.coneg` equals `φ.complexity + 1`. -/
 @[simp, grind =] lemma complexity_coneg (φ : Formula At) :
     φ.coneg.complexity = φ.complexity + 1 := by simp [coneg_def]
 
-/-- Bilateral formula duality `φᴰ` (`def:dualityformulas`). -/
+/-- Bilateral formula duality `φᴰ` (`Definition 25`). -/
 def dual : Formula At → Formula At
   | atom p => atom p
   | bot => top
@@ -224,29 +221,29 @@ lemma dual_def (φ : Formula At) :
       | imp a b => coimp b.dual a.dual | coimp a b => imp b.dual a.dual := by
   cases φ <;> rfl
 /-- Dual of an atomic formula `atom p` is `atom p`. -/
-@[simp, grind =] lemma dual_atom (p : At) : (atom p).dual = atom p := rfl
+@[simp, grind =] lemma dual_atom (p : At) : (atom p).dual = atom p := by rfl
 /-- Dual of `bot` is `top`. -/
-@[simp, grind =] lemma dual_bot : (bot : Formula At).dual = top := rfl
+@[simp, grind =] lemma dual_bot : (bot : Formula At).dual = top := by rfl
 /-- Dual of `top` is `bot`. -/
-@[simp, grind =] lemma dual_top : (top : Formula At).dual = bot := rfl
+@[simp, grind =] lemma dual_top : (top : Formula At).dual = bot := by rfl
 /-- Dual of `φ.and ψ` is `φ.dual.or ψ.dual`. -/
 @[simp, grind =] lemma dual_and (φ ψ : Formula At) :
-    (φ.and ψ).dual = φ.dual.or ψ.dual := rfl
+    (φ.and ψ).dual = φ.dual.or ψ.dual := by rfl
 /-- Dual of `φ.or ψ` is `φ.dual.and ψ.dual`. -/
 @[simp, grind =] lemma dual_or (φ ψ : Formula At) :
-    (φ.or ψ).dual = φ.dual.and ψ.dual := rfl
+    (φ.or ψ).dual = φ.dual.and ψ.dual := by rfl
 /-- Dual of `φ.imp ψ` is `ψ.dual.coimp φ.dual`. -/
 @[simp, grind =] lemma dual_imp (φ ψ : Formula At) :
-    (φ.imp ψ).dual = ψ.dual.coimp φ.dual := rfl
+    (φ.imp ψ).dual = ψ.dual.coimp φ.dual := by rfl
 /-- Dual of `φ.coimp ψ` is `ψ.dual.imp φ.dual`. -/
 @[simp, grind =] lemma dual_coimp (φ ψ : Formula At) :
-    (φ.coimp ψ).dual = ψ.dual.imp φ.dual := rfl
+    (φ.coimp ψ).dual = ψ.dual.imp φ.dual := by rfl
 /-- Dual of `φ.neg` is `φ.dual.coneg`. -/
-@[simp, grind =] lemma dual_neg (φ : Formula At) : φ.neg.dual = φ.dual.coneg := rfl
+@[simp, grind =] lemma dual_neg (φ : Formula At) : φ.neg.dual = φ.dual.coneg := by rfl
 /-- Dual of `φ.coneg` is `φ.dual.neg`. -/
-@[simp, grind =] lemma dual_coneg (φ : Formula At) : φ.coneg.dual = φ.dual.neg := rfl
+@[simp, grind =] lemma dual_coneg (φ : Formula At) : φ.coneg.dual = φ.dual.neg := by rfl
 
-/-- Involutiveness of formula duality (`lemma:involutivenessformulas`): `(φᴰ)ᴰ = φ`. -/
+/-- Involutiveness of formula duality (`Lemma 9`): `(φᴰ)ᴰ = φ`. -/
 @[simp, grind =] theorem dual_dual (φ : Formula At) : φ.dual.dual = φ := by
   induction φ with
   | atom _ | bot | top => rfl
@@ -265,10 +262,10 @@ lemma dual_def (φ : Formula At) :
   | and _ _ ih₁ ih₂ | or _ _ ih₁ ih₂ => simp [ih₁, ih₂]
   | imp _ _ ih₁ ih₂ | coimp _ _ ih₁ ih₂ => simp [ih₁, ih₂, Nat.add_comm]
 
-/-- Pointwise dual of a set of formulas (`def:dualitysets`): `Γᴰ = dual '' Γ`. -/
+/-- Pointwise dual of a set of formulas (`Definition 26`): `Γᴰ = dual '' Γ`. -/
 def dualSet (Γ : Set (Formula At)) : Set (Formula At) := dual '' Γ
 /-- Definitional unfolding of `Formula.dualSet`. -/
-lemma dualSet_def (Γ : Set (Formula At)) : dualSet Γ = dual '' Γ := rfl
+lemma dualSet_def (Γ : Set (Formula At)) : dualSet Γ = dual '' Γ := by rfl
 /-- Membership in `dualSet Γ` holds if and only if the dual formula lies in `Γ`. -/
 @[simp, grind =] lemma mem_dualSet_iff {Γ : Set (Formula At)} {φ : Formula At} :
     φ ∈ dualSet Γ ↔ φ.dual ∈ Γ := by
@@ -314,23 +311,23 @@ def subformulas : Formula At → Finset (Formula At)
   | coimp φ ψ => insert (coimp φ ψ) (φ.subformulas ∪ ψ.subformulas)
 
 /-- Subformula finset of an atomic formula `atom p`. -/
-@[simp, grind =] lemma subformulas_atom (p : At) : (atom p).subformulas = {atom p} := rfl
+@[simp, grind =] lemma subformulas_atom (p : At) : (atom p).subformulas = {atom p} := by rfl
 /-- Subformula finset of `bot`. -/
-@[simp, grind =] lemma subformulas_bot : (bot : Formula At).subformulas = {bot} := rfl
+@[simp, grind =] lemma subformulas_bot : (bot : Formula At).subformulas = {bot} := by rfl
 /-- Subformula finset of `top`. -/
-@[simp, grind =] lemma subformulas_top : (top : Formula At).subformulas = {top} := rfl
+@[simp, grind =] lemma subformulas_top : (top : Formula At).subformulas = {top} := by rfl
 /-- Subformula finset of `φ.and ψ`. -/
 @[simp, grind =] lemma subformulas_and (φ ψ : Formula At) :
-    (φ.and ψ).subformulas = insert (φ.and ψ) (φ.subformulas ∪ ψ.subformulas) := rfl
+    (φ.and ψ).subformulas = insert (φ.and ψ) (φ.subformulas ∪ ψ.subformulas) := by rfl
 /-- Subformula finset of `φ.or ψ`. -/
 @[simp, grind =] lemma subformulas_or (φ ψ : Formula At) :
-    (φ.or ψ).subformulas = insert (φ.or ψ) (φ.subformulas ∪ ψ.subformulas) := rfl
+    (φ.or ψ).subformulas = insert (φ.or ψ) (φ.subformulas ∪ ψ.subformulas) := by rfl
 /-- Subformula finset of `φ.imp ψ`. -/
 @[simp, grind =] lemma subformulas_imp (φ ψ : Formula At) :
-    (φ.imp ψ).subformulas = insert (φ.imp ψ) (φ.subformulas ∪ ψ.subformulas) := rfl
+    (φ.imp ψ).subformulas = insert (φ.imp ψ) (φ.subformulas ∪ ψ.subformulas) := by rfl
 /-- Subformula finset of `φ.coimp ψ`. -/
 @[simp, grind =] lemma subformulas_coimp (φ ψ : Formula At) :
-    (φ.coimp ψ).subformulas = insert (φ.coimp ψ) (φ.subformulas ∪ ψ.subformulas) := rfl
+    (φ.coimp ψ).subformulas = insert (φ.coimp ψ) (φ.subformulas ∪ ψ.subformulas) := by rfl
 
 /-- Every formula belongs to its own subformula finset. -/
 theorem self_mem_subformulas (φ : Formula At) : φ ∈ φ.subformulas := by cases φ <;> simp
@@ -381,7 +378,7 @@ def subformulaClosure (Γ : Set (Formula At)) : Set (Formula At) :=
   ⋃ φ ∈ Γ, (φ.subformulas : Set (Formula At))
 /-- Definitional unfolding of `Formula.subformulaClosure`. -/
 lemma subformulaClosure_def (Γ : Set (Formula At)) :
-    subformulaClosure Γ = ⋃ φ ∈ Γ, (φ.subformulas : Set (Formula At)) := rfl
+    subformulaClosure Γ = ⋃ φ ∈ Γ, (φ.subformulas : Set (Formula At)) := by rfl
 /-- Membership characterization for `Formula.subformulaClosure`. -/
 @[simp, grind =] lemma mem_subformulaClosure_iff {Γ : Set (Formula At)} {χ : Formula At} :
     χ ∈ subformulaClosure Γ ↔ ∃ φ ∈ Γ, χ ∈ φ.subformulas := by
@@ -448,23 +445,23 @@ def atoms : Formula At → Finset At
   | and φ ψ | or φ ψ | imp φ ψ | coimp φ ψ => φ.atoms ∪ ψ.atoms
 
 /-- Atoms occurring in `atom p` are `{p}`. -/
-@[simp, grind =] lemma atoms_atom (p : At) : (atom p).atoms = {p} := rfl
+@[simp, grind =] lemma atoms_atom (p : At) : (atom p).atoms = {p} := by rfl
 /-- Atoms occurring in `bot` are `∅`. -/
-@[simp, grind =] lemma atoms_bot : (bot : Formula At).atoms = ∅ := rfl
+@[simp, grind =] lemma atoms_bot : (bot : Formula At).atoms = ∅ := by rfl
 /-- Atoms occurring in `top` are `∅`. -/
-@[simp, grind =] lemma atoms_top : (top : Formula At).atoms = ∅ := rfl
+@[simp, grind =] lemma atoms_top : (top : Formula At).atoms = ∅ := by rfl
 /-- Atoms occurring in `φ.and ψ`. -/
 @[simp, grind =] lemma atoms_and (φ ψ : Formula At) :
-    (φ.and ψ).atoms = φ.atoms ∪ ψ.atoms := rfl
+    (φ.and ψ).atoms = φ.atoms ∪ ψ.atoms := by rfl
 /-- Atoms occurring in `φ.or ψ`. -/
 @[simp, grind =] lemma atoms_or (φ ψ : Formula At) :
-    (φ.or ψ).atoms = φ.atoms ∪ ψ.atoms := rfl
+    (φ.or ψ).atoms = φ.atoms ∪ ψ.atoms := by rfl
 /-- Atoms occurring in `φ.imp ψ`. -/
 @[simp, grind =] lemma atoms_imp (φ ψ : Formula At) :
-    (φ.imp ψ).atoms = φ.atoms ∪ ψ.atoms := rfl
+    (φ.imp ψ).atoms = φ.atoms ∪ ψ.atoms := by rfl
 /-- Atoms occurring in `φ.coimp ψ`. -/
 @[simp, grind =] lemma atoms_coimp (φ ψ : Formula At) :
-    (φ.coimp ψ).atoms = φ.atoms ∪ ψ.atoms := rfl
+    (φ.coimp ψ).atoms = φ.atoms ∪ ψ.atoms := by rfl
 /-- Atoms occurring in `φ.neg` coincide with `φ.atoms`. -/
 @[simp, grind =] lemma atoms_neg (φ : Formula At) : φ.neg.atoms = φ.atoms := by simp [neg_def]
 /-- Atoms occurring in `φ.coneg` coincide with `φ.atoms`. -/
@@ -506,7 +503,7 @@ def atomsClosure (Γ : Set (Formula At)) : Set At :=
   ⋃ φ ∈ Γ, (φ.atoms : Set At)
 /-- Definitional unfolding of `Formula.atomsClosure`. -/
 lemma atomsClosure_def (Γ : Set (Formula At)) :
-    atomsClosure Γ = ⋃ φ ∈ Γ, (φ.atoms : Set At) := rfl
+    atomsClosure Γ = ⋃ φ ∈ Γ, (φ.atoms : Set At) := by rfl
 /-- Membership characterization for `Formula.atomsClosure`. -/
 @[simp, grind =] lemma mem_atomsClosure_iff {Γ : Set (Formula At)} {p : At} :
     p ∈ atomsClosure Γ ↔ ∃ φ ∈ Γ, p ∈ φ.atoms := by simp [atomsClosure]
@@ -966,49 +963,40 @@ theorem ND2IntStarDerives.exists_finset_subset {At : Type u} {s : Sign}
   | topElimNeg _ ih => exact exists_finset_unary ih .topElimNeg
   | botIntroNeg => exact ⟨∅, ∅, by simp, by simp, .botIntroNeg⟩
 
-/-- Derivability in $\mathsf{N2Int}$ of the generalized disjunction elimination rule
-(`propositionderivability`). -/
+/-- Derivability in $\mathsf{N2Int}$ of generalized disjunction elimination (Proposition 1). -/
 theorem nd2Int_orElimPos {At : Type u} {s : Sign} {Γ Δ : Set (Formula At)}
-    {φ ψ χ : Formula At}
-    (h₁ : ND2IntDerives .pos Γ Δ (.or φ ψ))
-    (h₂ : ND2IntDerives s (insert φ Γ) Δ χ)
-    (h₃ : ND2IntDerives s (insert ψ Γ) Δ χ) :
+    {φ ψ χ : Formula At} (h₁ : ND2IntDerives .pos Γ Δ (.or φ ψ))
+    (h₂ : ND2IntDerives s (insert φ Γ) Δ χ) (h₃ : ND2IntDerives s (insert ψ Γ) Δ χ) :
     ND2IntDerives s Γ Δ χ := by
-  cases s with
-  | pos => exact .orElimPos h₁ h₂ h₃
-  | neg =>
-    refine .coimpElimPosR (φ := .top) ?_
-    exact .orElimPos h₁ (.coimpIntroPos .topIntroPos h₂) (.coimpIntroPos .topIntroPos h₃)
+  cases s
+  · exact .orElimPos h₁ h₂ h₃
+  · exact .coimpElimPosR (φ := .top)
+      (.orElimPos h₁ (.coimpIntroPos .topIntroPos h₂) (.coimpIntroPos .topIntroPos h₃))
 
-/-- Derivability in $\mathsf{N2Int}$ of the generalized $\bot (+)$ rule
-(`propositionderivability`). -/
+/-- Derivability in $\mathsf{N2Int}$ of the generalized $\bot (+)$ rule (Proposition 1). -/
 theorem nd2Int_botElimPos {At : Type u} {s : Sign} {Γ Δ : Set (Formula At)} {φ : Formula At}
     (h : ND2IntDerives .pos Γ Δ .bot) : ND2IntDerives s Γ Δ φ := by
-  cases s with
-  | pos => exact .botElimPos h
-  | neg => exact .coimpElimPosR (φ := .top) (.botElimPos h)
+  cases s
+  · exact .botElimPos h
+  · exact .coimpElimPosR (φ := .top) (.botElimPos h)
 
-/-- Derivability in $\mathsf{N2Int}$ of the generalized negated-conjunction elimination rule
-(`propositionderivability`). -/
+/-- Derivability in $\mathsf{N2Int}$ of generalized negated-conjunction elimination
+(Proposition 1). -/
 theorem nd2Int_andElimNeg {At : Type u} {s : Sign} {Γ Δ : Set (Formula At)}
-    {φ ψ χ : Formula At}
-    (h₁ : ND2IntDerives .neg Γ Δ (.and φ ψ))
-    (h₂ : ND2IntDerives s Γ (insert φ Δ) χ)
-    (h₃ : ND2IntDerives s Γ (insert ψ Δ) χ) :
+    {φ ψ χ : Formula At} (h₁ : ND2IntDerives .neg Γ Δ (.and φ ψ))
+    (h₂ : ND2IntDerives s Γ (insert φ Δ) χ) (h₃ : ND2IntDerives s Γ (insert ψ Δ) χ) :
     ND2IntDerives s Γ Δ χ := by
-  cases s with
-  | neg => exact .andElimNeg h₁ h₂ h₃
-  | pos =>
-    refine .impElimNegL (ψ := .bot) ?_
-    exact .andElimNeg h₁ (.impIntroNeg h₂ .botIntroNeg) (.impIntroNeg h₃ .botIntroNeg)
+  cases s
+  · exact .impElimNegL (ψ := .bot)
+      (.andElimNeg h₁ (.impIntroNeg h₂ .botIntroNeg) (.impIntroNeg h₃ .botIntroNeg))
+  · exact .andElimNeg h₁ h₂ h₃
 
-/-- Derivability in $\mathsf{N2Int}$ of the generalized $\top (-)$ rule
-(`propositionderivability`). -/
+/-- Derivability in $\mathsf{N2Int}$ of the generalized $\top (-)$ rule (Proposition 1). -/
 theorem nd2Int_topElimNeg {At : Type u} {s : Sign} {Γ Δ : Set (Formula At)} {φ : Formula At}
     (h : ND2IntDerives .neg Γ Δ .top) : ND2IntDerives s Γ Δ φ := by
-  cases s with
-  | neg => exact .topElimNeg h
-  | pos => exact .impElimNegL (ψ := .bot) (.topElimNeg h)
+  cases s
+  · exact .impElimNegL (ψ := .bot) (.topElimNeg h)
+  · exact .topElimNeg h
 
 /-- Every $\mathsf{N2Int}$ derivation embeds directly into $\mathsf{N2Int}^*$. -/
 theorem ND2IntDerives.toStar {At : Type u} {s : Sign} {Γ Δ : Set (Formula At)} {φ : Formula At}
@@ -1092,8 +1080,7 @@ section KripkeSemantics
 
 /-- Bilateral Kripke forcing relation $\mathcal{M}, w \vDash^s \varphi$ on a preorder `W` with
 persistent positive and negative atomic valuations `Vpos Vneg : At → UpperSet W`
-(`def:Kripkemodelbilateral`, `def:modelvalidity`, using Wansing's persistent `u ≥ w` clauses for
-`imp +` and `coimp -`). -/
+(Definitions 7–8, using Wansing's persistent `u ≥ w` clauses for `imp +` and `coimp -`). -/
 def kripkeForces {At : Type u} {W : Type*} [Preorder W]
     (Vpos Vneg : At → UpperSet W) : Sign → W → Formula At → Prop
   | .pos, w, .atom p => w ∈ Vpos p
@@ -1194,19 +1181,13 @@ theorem kripkeForces_mono {At : Type u} {W : Type*} [Preorder W]
     (h : kripkeForces Vpos Vneg s w φ) : kripkeForces Vpos Vneg s u φ := by
   induction φ generalizing s w u with
   | atom p =>
-    cases s with
-    | pos => exact (Vpos p).upper hwu h
-    | neg => exact (Vneg p).upper hwu h
+    cases s with | pos => exact (Vpos p).upper hwu h | neg => exact (Vneg p).upper hwu h
   | bot => cases s with | pos => exact h.elim | neg => trivial
   | top => cases s with | pos => trivial | neg => exact h.elim
   | and _ _ ih₁ ih₂ =>
-    cases s with
-    | pos => exact ⟨ih₁ hwu h.1, ih₂ hwu h.2⟩
-    | neg => exact h.imp (ih₁ hwu) (ih₂ hwu)
+    cases s with | pos => exact ⟨ih₁ hwu h.1, ih₂ hwu h.2⟩ | neg => exact h.imp (ih₁ hwu) (ih₂ hwu)
   | or _ _ ih₁ ih₂ =>
-    cases s with
-    | pos => exact h.imp (ih₁ hwu) (ih₂ hwu)
-    | neg => exact ⟨ih₁ hwu h.1, ih₂ hwu h.2⟩
+    cases s with | pos => exact h.imp (ih₁ hwu) (ih₂ hwu) | neg => exact ⟨ih₁ hwu h.1, ih₂ hwu h.2⟩
   | imp _ _ ih₁ ih₂ =>
     cases s with
     | pos => exact fun _ huv hv ↦ h (hwu.trans huv) hv
@@ -1239,14 +1220,14 @@ theorem kripkeForces_dual {At : Type u} {W : Type*} [Preorder W]
     | pos => exact (and_congr (ih₂ .neg w) (ih₁ .pos w)).trans and_comm
     | neg => exact forall₂_congr fun u _ ↦ imp_congr (ih₂ .neg u) (ih₁ .neg u)
 
-/-- Model validity $\mathcal{M} \vDash^s \varphi$ (`def:modelvalidity`, items 15–16). -/
+/-- Model validity $\mathcal{M} \vDash^s \varphi$ (Definition 8, items 15–16). -/
 def kripkeValidIn {At : Type u} {W : Type*} [Preorder W]
     (Vpos Vneg : At → UpperSet W) (s : Sign) (φ : Formula At) : Prop :=
   ∀ w : W, kripkeForces Vpos Vneg s w φ
 /-- Definitional unfolding of `kripkeValidIn`. -/
 lemma kripkeValidIn_def {At : Type u} {W : Type*} [Preorder W]
     (Vpos Vneg : At → UpperSet W) (s : Sign) (φ : Formula At) :
-    kripkeValidIn Vpos Vneg s φ = ∀ w : W, kripkeForces Vpos Vneg s w φ := rfl
+    kripkeValidIn Vpos Vneg s φ = ∀ w : W, kripkeForces Vpos Vneg s w φ := by rfl
 /-- Characterization of `kripkeValidIn`. -/
 @[simp, grind =] lemma kripkeValidIn_iff {At : Type u} {W : Type*} [Preorder W]
     {Vpos Vneg : At → UpperSet W} {s : Sign} {φ : Formula At} :
@@ -1257,7 +1238,7 @@ def kripkeValidOn {At : Type u} (W : Type*) [Preorder W] (s : Sign) (φ : Formul
   ∀ Vpos Vneg : At → UpperSet W, kripkeValidIn Vpos Vneg s φ
 /-- Definitional unfolding of `kripkeValidOn`. -/
 lemma kripkeValidOn_def {At : Type u} (W : Type*) [Preorder W] (s : Sign) (φ : Formula At) :
-    kripkeValidOn W s φ = ∀ Vpos Vneg : At → UpperSet W, kripkeValidIn Vpos Vneg s φ := rfl
+    kripkeValidOn W s φ = ∀ Vpos Vneg : At → UpperSet W, kripkeValidIn Vpos Vneg s φ := by rfl
 /-- Characterization of `kripkeValidOn`. -/
 @[simp, grind =] lemma kripkeValidOn_iff {At : Type u} {W : Type*} [Preorder W]
     {s : Sign} {φ : Formula At} :
@@ -1265,12 +1246,12 @@ lemma kripkeValidOn_def {At : Type u} (W : Type*) [Preorder W] (s : Sign) (φ : 
       kripkeForces Vpos Vneg s w φ := Iff.rfl
 
 /-- Logical Kripke validity $\vDash^s \varphi$ across all preorders in `Type u`
-(`def:modelvalidity`, items 17–18). -/
+(Definition 8, items 17–18). -/
 def kripkeValid {At : Type u} (s : Sign) (φ : Formula At) : Prop :=
   ∀ (W : Type u) [Preorder W], kripkeValidOn W s φ
 /-- Definitional unfolding of `kripkeValid`. -/
 lemma kripkeValid_def {At : Type u} (s : Sign) (φ : Formula At) :
-    kripkeValid s φ = ∀ (W : Type u) [Preorder W], kripkeValidOn W s φ := rfl
+    kripkeValid s φ = ∀ (W : Type u) [Preorder W], kripkeValidOn W s φ := by rfl
 /-- Characterization of `kripkeValid`. -/
 @[simp, grind =] lemma kripkeValid_iff {At : Type u} {s : Sign} {φ : Formula At} :
     kripkeValid s φ ↔ ∀ (W : Type u) [Preorder W], kripkeValidOn W s φ := Iff.rfl
@@ -1289,7 +1270,7 @@ lemma kripkeEntails_def {At : Type u} (s : Sign) (Γ Δ : Set (Formula At)) (χ 
       ∀ (W : Type u) [Preorder W] (Vpos Vneg : At → UpperSet W) (w : W),
         (∀ φ ∈ Γ, kripkeForces Vpos Vneg .pos w φ) →
         (∀ ψ ∈ Δ, kripkeForces Vpos Vneg .neg w ψ) →
-        kripkeForces Vpos Vneg s w χ := rfl
+        kripkeForces Vpos Vneg s w χ := by rfl
 /-- Characterization of `kripkeEntails`. -/
 @[simp, grind =] lemma kripkeEntails_iff {At : Type u} {s : Sign}
     {Γ Δ : Set (Formula At)} {χ : Formula At} :
@@ -1315,23 +1296,16 @@ theorem kripkeForces_of_nd2IntStarDerives {At : Type u} {W : Type*} [Preorder W]
   | assumeNeg hm => exact hΔ _ hm
   | @impIntroPos Γ Δ φ ψ _ ih =>
     intro u hwu huφ
-    refine ih (fun θ hθ ↦ ?_) (fun ξ hξ ↦ kripkeForces_mono Vpos Vneg hwu (hΔ ξ hξ))
-    rcases Set.mem_insert_iff.mp hθ with rfl | hθ'
-    · exact huφ
-    · exact kripkeForces_mono Vpos Vneg hwu (hΓ θ hθ')
+    exact ih (fun θ hθ ↦ (Set.mem_insert_iff.mp hθ).elim (fun e ↦ e ▸ huφ)
+      (fun hθ' ↦ kripkeForces_mono Vpos Vneg hwu (hΓ θ hθ')))
+      (fun ξ hξ ↦ kripkeForces_mono Vpos Vneg hwu (hΔ ξ hξ))
   | impElimPos _ _ ih₁ ih₂ => exact ih₁ hΓ hΔ le_rfl (ih₂ hΓ hΔ)
   | orIntroPosL _ ih => exact Or.inl (ih hΓ hΔ)
   | orIntroPosR _ ih => exact Or.inr (ih hΓ hΔ)
   | orElimPos _ _ _ ih₁ ih₂ ih₃ =>
     rcases ih₁ hΓ hΔ with hφ | hψ
-    · refine ih₂ (fun θ hθ ↦ ?_) hΔ
-      rcases Set.mem_insert_iff.mp hθ with rfl | hθ'
-      · exact hφ
-      · exact hΓ θ hθ'
-    · refine ih₃ (fun θ hθ ↦ ?_) hΔ
-      rcases Set.mem_insert_iff.mp hθ with rfl | hθ'
-      · exact hψ
-      · exact hΓ θ hθ'
+    · exact ih₂ (fun θ hθ ↦ (Set.mem_insert_iff.mp hθ).elim (fun e ↦ e ▸ hφ) (hΓ θ)) hΔ
+    · exact ih₃ (fun θ hθ ↦ (Set.mem_insert_iff.mp hθ).elim (fun e ↦ e ▸ hψ) (hΓ θ)) hΔ
   | andIntroPos _ _ ih₁ ih₂ => exact ⟨ih₁ hΓ hΔ, ih₂ hΓ hΔ⟩
   | andElimPosL _ ih => exact (ih hΓ hΔ).1
   | andElimPosR _ ih => exact (ih hΓ hΔ).2
@@ -1342,23 +1316,16 @@ theorem kripkeForces_of_nd2IntStarDerives {At : Type u} {W : Type*} [Preorder W]
   | topIntroPos => trivial
   | @coimpIntroNeg Γ Δ φ ψ _ ih =>
     intro u hwu huψ
-    refine ih (fun θ hθ ↦ kripkeForces_mono Vpos Vneg hwu (hΓ θ hθ)) (fun ξ hξ ↦ ?_)
-    rcases Set.mem_insert_iff.mp hξ with rfl | hξ'
-    · exact huψ
-    · exact kripkeForces_mono Vpos Vneg hwu (hΔ ξ hξ')
+    exact ih (fun θ hθ ↦ kripkeForces_mono Vpos Vneg hwu (hΓ θ hθ))
+      (fun ξ hξ ↦ (Set.mem_insert_iff.mp hξ).elim (fun e ↦ e ▸ huψ)
+        (fun hξ' ↦ kripkeForces_mono Vpos Vneg hwu (hΔ ξ hξ')))
   | coimpElimNeg _ _ ih₁ ih₂ => exact ih₁ hΓ hΔ le_rfl (ih₂ hΓ hΔ)
   | andIntroNegL _ ih => exact Or.inl (ih hΓ hΔ)
   | andIntroNegR _ ih => exact Or.inr (ih hΓ hΔ)
   | andElimNeg _ _ _ ih₁ ih₂ ih₃ =>
     rcases ih₁ hΓ hΔ with hφ | hψ
-    · refine ih₂ hΓ (fun ξ hξ ↦ ?_)
-      rcases Set.mem_insert_iff.mp hξ with rfl | hξ'
-      · exact hφ
-      · exact hΔ ξ hξ'
-    · refine ih₃ hΓ (fun ξ hξ ↦ ?_)
-      rcases Set.mem_insert_iff.mp hξ with rfl | hξ'
-      · exact hψ
-      · exact hΔ ξ hξ'
+    · exact ih₂ hΓ (fun ξ hξ ↦ (Set.mem_insert_iff.mp hξ).elim (fun e ↦ e ▸ hφ) (hΔ ξ))
+    · exact ih₃ hΓ (fun ξ hξ ↦ (Set.mem_insert_iff.mp hξ).elim (fun e ↦ e ▸ hψ) (hΔ ξ))
   | orIntroNeg _ _ ih₁ ih₂ => exact ⟨ih₁ hΓ hΔ, ih₂ hΓ hΔ⟩
   | orElimNegL _ ih => exact (ih hΓ hΔ).1
   | orElimNegR _ ih => exact (ih hΓ hΔ).2
@@ -1375,11 +1342,10 @@ theorem kripkeSoundness {At : Type u} {s : Sign} {Γ Δ : Set (Formula At)} {φ 
 
 /-- Soundness of $\mathsf{N2Int}$ with respect to bilateral Kripke entailment. -/
 theorem nd2IntDerives_kripkeSoundness {At : Type u} {s : Sign}
-    {Γ Δ : Set (Formula At)} {φ : Formula At}
-    (h : ND2IntDerives s Γ Δ φ) : kripkeEntails s Γ Δ φ :=
-  kripkeSoundness h.toStar
+    {Γ Δ : Set (Formula At)} {φ : Formula At} (h : ND2IntDerives s Γ Δ φ) :
+    kripkeEntails s Γ Δ φ := kripkeSoundness h.toStar
 
-/-- Literal transcription of the bilateral Kripke clauses in `sn-article.tex` (`def:modelvalidity`,
+/-- Literal transcription of the bilateral Kripke clauses in `sn-article.tex` (Definition 8,
 lines 1050 and 1062), where the `imp +` and `coimp -` clauses evaluate at `w` rather than `u`. -/
 def kripkeForcesLiteral {At : Type u} {W : Type*} [Preorder W]
     (Vpos Vneg : At → UpperSet W) : Sign → W → Formula At → Prop
@@ -1425,8 +1391,7 @@ def kripkeForcesLiteral {At : Type u} {W : Type*} [Preorder W]
         (¬ kripkeForcesLiteral Vpos Vneg .pos w φ ∨ kripkeForcesLiteral Vpos Vneg .pos w ψ) :=
   Iff.rfl
 
-/-- Under `kripkeForcesLiteral`, the intuitionistically unprovable formula `(p → q) ∨ p` holds
-at every world of every preorder. -/
+/-- Under `kripkeForcesLiteral`, `(p → q) ∨ p` holds at every world of every preorder. -/
 theorem kripkeForcesLiteral_imp_or_self {At : Type u} {W : Type*} [Preorder W]
     (Vpos Vneg : At → UpperSet W) (w : W) (p q : At) :
     kripkeForcesLiteral Vpos Vneg .pos w (((Formula.atom p).imp (.atom q)).or (.atom p)) := by
@@ -1435,8 +1400,7 @@ theorem kripkeForcesLiteral_imp_or_self {At : Type u} {W : Type*} [Preorder W]
   · exact Or.inr hp
   · exact Or.inl fun _ _ ↦ Or.inl hp
 
-/-- Separation on `Fin 2`: Wansing's persistent Kripke semantics refutes `(p → q) ∨ p` whenever
-`p ≠ q`. -/
+/-- On `Fin 2`, persistent Kripke semantics refutes `(p → q) ∨ p` whenever `p ≠ q`. -/
 theorem not_kripkeValidOn_fin_two_imp_or_self {At : Type u} {p q : At} (hpq : p ≠ q) :
     ¬ kripkeValidOn (Fin 2) .pos (((Formula.atom p).imp (.atom q)).or (.atom p)) := by
   intro hvalid
@@ -1449,15 +1413,13 @@ theorem not_kripkeValidOn_fin_two_imp_or_self {At : Type u} {p q : At} (hpq : p 
   · exact hpq (himp (Fin.zero_le (1 : Fin 2)) ⟨rfl, le_rfl⟩).1.symm
   · exact Nat.not_succ_le_zero 0 hp0.2
 
-/-- Under Wansing's persistent Kripke semantics, `(p → q) ∨ p` is not valid when `p ≠ q`. -/
+/-- Under persistent Kripke semantics, `(p → q) ∨ p` is not valid when `p ≠ q`. -/
 theorem not_kripkeValid_imp_or_self {At : Type u} {p q : At} (hpq : p ≠ q) :
     ¬ kripkeValid .pos (((Formula.atom p).imp (.atom q)).or (.atom p)) := by
   intro hvalid
   let instPre : Preorder (ULift.{u} (Fin 2)) :=
-    { le := fun x y ↦ x.down ≤ y.down
-      lt := fun x y ↦ x.down < y.down
-      le_refl := fun _ ↦ le_rfl
-      le_trans := fun _ _ _ h₁ h₂ ↦ h₁.trans h₂
+    { le := fun x y ↦ x.down ≤ y.down, lt := fun x y ↦ x.down < y.down
+      le_refl := fun _ ↦ le_rfl, le_trans := fun _ _ _ h₁ h₂ ↦ h₁.trans h₂
       lt_iff_le_not_ge := fun _ _ ↦ lt_iff_le_not_ge }
   let Vpos : At → UpperSet (ULift.{u} (Fin 2)) := fun a ↦
     ⟨{w | a = p ∧ (1 : Fin 2) ≤ w.down}, fun _ _ hwu ⟨hap, hw⟩ ↦ ⟨hap, hw.trans hwu⟩⟩
@@ -1478,6 +1440,42 @@ theorem not_nd2IntStarDerives_imp_or_self {At : Type u} {p q : At} (hpq : p ≠ 
 theorem not_nd2IntDerives_imp_or_self {At : Type u} {p q : At} (hpq : p ≠ q) :
     ¬ ND2IntDerives .pos ∅ ∅ (((Formula.atom p).imp (.atom q)).or (.atom p)) :=
   fun h ↦ not_nd2IntStarDerives_imp_or_self hpq h.toStar
+
+/-- Under `kripkeForcesLiteral`, `(p ↤ q) ∧ q` is negatively forced at every world. -/
+theorem kripkeForcesLiteral_and_coimp_self {At : Type u} {W : Type*} [Preorder W]
+    (Vpos Vneg : At → UpperSet W) (w : W) (p q : At) :
+    kripkeForcesLiteral Vpos Vneg .neg w (((Formula.atom p).coimp (.atom q)).and (.atom q)) := by
+  classical
+  by_cases hq : w ∈ Vneg q
+  · exact Or.inr hq
+  · exact Or.inl fun _ _ ↦ Or.inl hq
+
+/-- On `Fin 2`, persistent Kripke semantics refutes negative validity of `(p ↤ q) ∧ q`. -/
+theorem not_kripkeValidOn_fin_two_and_coimp_self {At : Type u} {p q : At} (hpq : p ≠ q) :
+    ¬ kripkeValidOn (Fin 2) .neg (((Formula.atom p).coimp (.atom q)).and (.atom q)) := by
+  intro hvalid
+  refine not_kripkeValidOn_fin_two_imp_or_self hpq.symm fun Vpos Vneg w ↦ ?_
+  exact (kripkeForces_dual Vneg Vpos .neg w
+    (((Formula.atom p).coimp (.atom q)).and (.atom q))).mpr (hvalid Vneg Vpos w)
+
+/-- Under persistent Kripke semantics, `(p ↤ q) ∧ q` is not negatively valid when `p ≠ q`. -/
+theorem not_kripkeValid_and_coimp_self {At : Type u} {p q : At} (hpq : p ≠ q) :
+    ¬ kripkeValid .neg (((Formula.atom p).coimp (.atom q)).and (.atom q)) := by
+  intro hvalid
+  refine not_kripkeValid_imp_or_self hpq.symm fun W _ Vpos Vneg w ↦ ?_
+  exact (kripkeForces_dual Vneg Vpos .neg w
+    (((Formula.atom p).coimp (.atom q)).and (.atom q))).mpr (@hvalid W _ Vneg Vpos w)
+
+/-- `(p ↤ q) ∧ q` is not refutable in $\mathsf{N2Int}^*$ when `p ≠ q`. -/
+theorem not_nd2IntStarDerives_and_coimp_self {At : Type u} {p q : At} (hpq : p ≠ q) :
+    ¬ ND2IntStarDerives .neg ∅ ∅ (((Formula.atom p).coimp (.atom q)).and (.atom q)) :=
+  fun h ↦ not_kripkeValid_and_coimp_self hpq
+    (kripkeValid_iff_kripkeEntails_empty.mpr (kripkeSoundness h))
+
+/-- `(p ↤ q) ∧ q` is not refutable in $\mathsf{N2Int}$ when `p ≠ q`. -/
+theorem not_nd2IntDerives_and_coimp_self {At : Type u} {p q : At} (hpq : p ≠ q) :
+    ¬ ND2IntDerives .neg ∅ ∅ (((Formula.atom p).coimp (.atom q)).and (.atom q)) :=
+  fun h ↦ not_nd2IntStarDerives_and_coimp_self hpq h.toStar
 
 end KripkeSemantics
 

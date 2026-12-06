@@ -35,14 +35,14 @@ Formalization of the piecewise `C²` strictly increasing generating function `ph
   and block surjectivity (Lemma 2.1(i)).
 * `phi_gridT`, `phi_gridTDelta`, `deriv_phi_gridT`, `deriv_phi_gridTDelta`,
   `iteratedDeriv_two_phi_gridT`, `iteratedDeriv_two_phi_gridTDelta`: exact knot values and
-  vanishing first and second derivatives at `t_j` and `t_j^δ` (`\eqref{intercond}`).
+  vanishing first and second derivatives at `t_j` and `t_j^δ` (Eq. (2.9)).
 * `phi_le_on_gap`, `abs_deriv_phi_le_on_gap`, `abs_iteratedDeriv_two_phi_le_on_gap`,
   `phi_le_on_interval`, `abs_deriv_phi_le_on_interval`, `abs_iteratedDeriv_two_phi_le_on_interval`:
-  piecewise bounds on `G^j` and `I^j` (Lemma 2.1(ii), `\eqref{bounds}`–`\eqref{bounds2}`).
+  piecewise bounds on `G^j` and `I^j` (Lemma 2.1(ii), Eqs. (2.10)–(2.11)).
 
 ## Source correspondence
 
-* `\eqref{shapfunc0}`: `phi`, `phi_eq_gap`, `phi_eq_interval`.
+* Eq. (2.8): `phi`, `phi_eq_gap`, `phi_eq_interval`.
 * Lemma 2.1 (`Shape-Lemma0`): `phi_contDiff`, `phi_strictMono`, `phi_image_blockSet`,
   `phi_gridT`, `phi_gridTDelta`, `deriv_phi_gridT`, `deriv_phi_gridTDelta`,
   `iteratedDeriv_two_phi_gridT`, `iteratedDeriv_two_phi_gridTDelta`, and the bounds above.
@@ -61,6 +61,7 @@ open scoped ContDiff Topology
 
 /-- Piecewise `C²` generating function `φ` constructed from `shapeS` on gaps and `shapeP` on
 intervals. -/
+@[nolint defsWithUnderscore]
 noncomputable def phi (N : ℕ) (ν t : ℝ) : ℝ :=
   let j : ℤ := ⌊t * (N : ℝ)⌋
   if t - gridT N j ≤ gridGap N then
@@ -87,6 +88,7 @@ theorem phi_apply (N : ℕ) (ν t : ℝ) :
           shapeP ((t - gridTDelta N ⌊t * (N : ℝ)⌋) / (gridStep N - gridGap N)) := by rfl
 
 /-- Explicit first derivative of `phi`. -/
+@[nolint defsWithUnderscore]
 noncomputable def phiDeriv (N : ℕ) (ν t : ℝ) : ℝ :=
   let j : ℤ := ⌊t * (N : ℝ)⌋
   if t - gridT N j ≤ gridGap N then
@@ -117,6 +119,7 @@ theorem phiDeriv_apply (N : ℕ) (ν t : ℝ) :
             (1 - (t - gridTDelta N ⌊t * (N : ℝ)⌋) / (gridStep N - gridGap N)) ^ 2) := by rfl
 
 /-- Explicit second derivative of `phi`. -/
+@[nolint defsWithUnderscore]
 noncomputable def phiDeriv2 (N : ℕ) (ν t : ℝ) : ℝ :=
   let j : ℤ := ⌊t * (N : ℝ)⌋
   if t - gridT N j ≤ gridGap N then

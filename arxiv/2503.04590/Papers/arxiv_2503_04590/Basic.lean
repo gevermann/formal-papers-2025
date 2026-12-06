@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Globally
-   Finite time and Globally Fixed-time stable Dynamical Systems for solving Inverse
-   Quasi-variational inequality problems", arXiv:2503.04590, https://arxiv.org/abs/2503.04590.
+   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Global
+   Finite-time and Global Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational
+   inequality problems", arXiv:2503.04590v1, https://arxiv.org/abs/2503.04590.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,6 +16,8 @@ public import PaperLib.Optimization.GameTheory.InverseVariationalInequality
 public import Mathlib.Topology.MetricSpace.Contracting
 
 import Mathlib.Analysis.InnerProductSpace.Convex
+import PaperLib.Analysis.ODE.CompactExit
+import PaperLib.Analysis.ODE.PeanoDissipative
 
 /-!
 # Preliminaries, IQVIP Fixed-Point Theory, and Operator Bounds (`arXiv:2503.04590`, Section 2)
@@ -29,30 +31,30 @@ projected residual operator `T` (Lemma 2.3).
 ## Source correspondence
 
 Corresponds to `main.tex` (Section 1 intro equations and Section 2):
-- `\eqref{iqvip}`, `\eqref{ivip}`: `IsIQVIPSol`, `IsIVIPSol`, `isIQVIPSol_const_iff`,
+- Eq. (1.1), Eq. (1.2): `IsIQVIPSol`, `IsIVIPSol`, `isIQVIPSol_const_iff`,
   `isIVIPSol_iff_isVariationalInequalitySol_symm`.
 - Section 2.1 Lemma (1)–(2): `hilbertProjection_eq_iff`, `norm_hilbertProjection_sub_le`.
 - Definition 2.1 & `Zer(T)`: `zeroSet`, `IsEquilibrium`, `IsFiniteTimeStable`,
   `HasSettlingTimeBound`, `IsGloballyFiniteTimeStable`, `IsFixedTimeStable`.
-- `\eqref{firstdynamicalsystem1}`, `\eqref{firstdynamicalsystem}`, Remark 2.1 (`\label{re 1}`):
-  `iqviResidual`, `nominalField`, `nominalFieldTimeVar`, `isIQVIPSol_iff_iqviResidual_eq_zero`,
+- Eq. (2.2), Eq. (2.3), Remark 2.1 (lines 311–313): `iqviResidual`, `nominalField`,
+  `nominalFieldTimeVar`, `isIQVIPSol_iff_iqviResidual_eq_zero`,
   `isIQVIPSol_iff_nominalField_eq_zero`.
-- Assumption `(A)` (`\label{dk phi}`): `IsMovingProjLip`, `IsAssumptionA`.
-- Theorem 2.1 (`\label{unique sol}`): `existsUnique_isIQVIPSol`.
-- Lemma 2.2 (`\label{bound for proj}`): `norm_proj_iqvi_sub_le` (Part 1),
+- Assumption `(A)` (Eq. (2.4)): `IsMovingProjLip`, `IsAssumptionA`.
+- Theorem 2.1 (lines 334–337): `existsUnique_isIQVIPSol`.
+- Lemma 2.2 (lines 341–368): `norm_proj_iqvi_sub_le` (Part 1),
   `inner_iqviResidual_ge_of_beta` (Part 2 repaired), `norm_iqviResidual_le` (Part 3),
   `norm_iqviResidual_ge_of_beta` (Part 4 repaired), plus unconditional `(A)`-only lower bounds
   `inner_iqviResidual_ge_of_assumptionA` and `norm_iqviResidual_ge_of_assumptionA`.
-- Lemma 2.3 (`\label{LL cont}`): `norm_iqviResidual_sub_le`, `lipschitzWith_iqviResidual`.
+- Lemma 2.3 (lines 412–418): `norm_iqviResidual_sub_le`, `lipschitzWith_iqviResidual`.
 
 ## Formalization notes
 
 See `README.md#formalization-notes` and `Papers/arxiv_2503_04590/Examples.lean` for formal
 counterexamples to Section 2.1 Lemma (1) (`v ∈ C` omitted and `w - u` instead of `w - v`) and
-Lemma 2.2 Parts 2 and 4 (`\sqrt{L^2+\alpha^2-2\alpha\beta}+\mu < \beta` omitted).
+Lemma 2.2 Parts 2 and 4 (`√(L^2 + α^2 - 2αβ) + μ < β` omitted).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set
 open scoped InnerProductSpace NNReal Topology
@@ -66,8 +68,8 @@ section IQVIPAndProjection
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- A point `u* : H` solves the inverse quasi-variational inequality problem `IQVIP(Φ, f)`
-(`\eqref{iqvip}`) if `f u* ∈ Φ u*` and `⟪u*, y - f u*⟫_ℝ ≥ 0` for all `y ∈ Φ u*`. -/
-def IsIQVIPSol (Φ : H → Set H) (f : H → H) (uStar : H) : Prop :=
+(Eq. (1.1)) if `f u* ∈ Φ u*` and `⟪u*, y - f u*⟫_ℝ ≥ 0` for all `y ∈ Φ u*`. -/
+@[expose] def IsIQVIPSol (Φ : H → Set H) (f : H → H) (uStar : H) : Prop :=
   GameTheory.IsInverseVariationalInequalitySol (Φ uStar) f uStar
 
 /-- Definitional equality for `IsIQVIPSol`. -/
@@ -89,8 +91,8 @@ theorem IsIQVIPSol.inner_nonneg {Φ : H → Set H} {f : H → H} {uStar y : H}
     (h : IsIQVIPSol Φ f uStar) (hy : y ∈ Φ uStar) : 0 ≤ ⟪uStar, y - f uStar⟫_ℝ := h.2 y hy
 
 /-- Special case of `IsIQVIPSol` for a fixed constraint set `Ω`: the inverse variational inequality
-problem `IVIP(Ω, f)` (`\eqref{ivip}`). -/
-def IsIVIPSol (Ω : Set H) (f : H → H) (uStar : H) : Prop :=
+problem `IVIP(Ω, f)` (Eq. (1.2)). -/
+@[expose] def IsIVIPSol (Ω : Set H) (f : H → H) (uStar : H) : Prop :=
   GameTheory.IsInverseVariationalInequalitySol Ω f uStar
 
 /-- Definitional equality for `IsIVIPSol`. -/
@@ -133,14 +135,14 @@ section ZeroSetAndEquilibrium
 variable {H : Type*} [Zero H]
 
 /-- The zero set `Zer(T) = {u | T u = 0}` of a vector field `T : H → H` (line 294). -/
-def zeroSet (T : H → H) : Set H := {u : H | T u = 0}
+@[expose] def zeroSet (T : H → H) : Set H := {u : H | T u = 0}
 
 /-- Characterization of membership in `zeroSet T`. -/
 @[simp, grind =]
 theorem mem_zeroSet_iff {T : H → H} {u : H} : u ∈ zeroSet T ↔ T u = 0 := Iff.rfl
 
 /-- An equilibrium point of the autonomous dynamical system `\dot{u} = T(u)` (Definition 2.1). -/
-def IsEquilibrium (T : H → H) (uStar : H) : Prop := T uStar = 0
+@[expose] def IsEquilibrium (T : H → H) (uStar : H) : Prop := T uStar = 0
 
 /-- Characterization of `IsEquilibrium`. -/
 @[simp, grind =]
@@ -150,7 +152,7 @@ end ZeroSetAndEquilibrium
 
 /-- A function `V : H → ℝ` is radially unbounded if for every `R : ℝ`, there exists `r > 0`
 such that `R ≤ V x` whenever `r ≤ ‖x‖`. -/
-def IsRadiallyUnbounded {H : Type*} [Norm H] (V : H → ℝ) : Prop :=
+@[expose] def IsRadiallyUnbounded {H : Type*} [Norm H] (V : H → ℝ) : Prop :=
   ∀ R : ℝ, ∃ r > (0 : ℝ), ∀ x : H, r ≤ ‖x‖ → R ≤ V x
 
 section StabilityDefs
@@ -161,7 +163,7 @@ variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 Lyapunov stable and there exists an open neighborhood `N` of `u*` such that every trajectory from
 `u₀ ∈ N \ {u*}` exists globally, remains in `N \ {u*}` until a finite settling time `τ > 0` where
 it converges to `u*`, and stays at `u*` thereafter. -/
-def IsFiniteTimeStable (T : H → H) (uStar : H) : Prop :=
+@[expose] def IsFiniteTimeStable (T : H → H) (uStar : H) : Prop :=
   IsEquilibrium T uStar ∧ ODE.IsLyapunovStableOn T Set.univ uStar ∧
     ∃ N : Set H, IsOpen N ∧ uStar ∈ N ∧
       ∀ u₀ ∈ N \ {uStar},
@@ -172,7 +174,7 @@ def IsFiniteTimeStable (T : H → H) (uStar : H) : Prop :=
 
 /-- An equilibrium `u*` is *globally finite-time stable* for `\dot{u} = T(u)` (Definition 2.1(b))
 if it is finite-time stable with basin the entire space `H`. -/
-def IsGloballyFiniteTimeStable (T : H → H) (uStar : H) : Prop :=
+@[expose] def IsGloballyFiniteTimeStable (T : H → H) (uStar : H) : Prop :=
   IsEquilibrium T uStar ∧ ODE.IsLyapunovStableOn T Set.univ uStar ∧
     ∀ u₀ ∈ ({uStar}ᶜ : Set H),
       (∃ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u) ∧
@@ -181,7 +183,7 @@ def IsGloballyFiniteTimeStable (T : H → H) (uStar : H) : Prop :=
           Tendsto u (𝓝 τ) (𝓝 uStar) ∧ ∀ t ≥ τ, u t = uStar
 
 /-- Quantitative settling-time upper bound `τ ≤ B u₀` on a domain `S` around `u*`. -/
-def HasSettlingTimeBound (T : H → H) (uStar : H) (S : Set H) (B : H → ℝ) : Prop :=
+@[expose] def HasSettlingTimeBound (T : H → H) (uStar : H) (S : Set H) (B : H → ℝ) : Prop :=
   ∀ u₀ ∈ S \ {uStar}, ∀ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u →
     ∃ τ > (0 : ℝ), τ ≤ B u₀ ∧ (∀ t ∈ Set.Ico 0 τ, u t ≠ uStar) ∧
       Tendsto u (𝓝 τ) (𝓝 uStar) ∧ ∀ t ≥ τ, u t = uStar
@@ -189,7 +191,7 @@ def HasSettlingTimeBound (T : H → H) (uStar : H) (S : Set H) (B : H → ℝ) :
 /-- An equilibrium `u*` is *fixed-time stable* for `\dot{u} = T(u)` (Definition 2.1(c)) if it is
 globally finite-time stable and admits a uniform initial-state-independent settling horizon
 `Tmax ≥ 0`. -/
-def IsFixedTimeStable (T : H → H) (uStar : H) : Prop :=
+@[expose] def IsFixedTimeStable (T : H → H) (uStar : H) : Prop :=
   IsGloballyFiniteTimeStable T uStar ∧
     ∃ Tmax ≥ (0 : ℝ), ∀ u₀ : H, ∀ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u →
       ∀ t ≥ Tmax, u t = uStar
@@ -231,6 +233,147 @@ theorem IsFixedTimeStable.to_odeIsGloballyFixedTimeStable {T : H → H} {uStar :
     have hEq := hsettle (uStar + x 0) (fun s ↦ uStar + x s) hshift t ht
     exact add_eq_left.mp hEq
 
+/-- Global forward ODE existence on a proper real normed space from continuity of `T` and a
+continuous, positive definite, radially unbounded Lyapunov function `V` nonincreasing along
+trajectories (`V'(u)(T(u)) ≤ 0` for `u ≠ u*`), via Cauchy–Peano local existence, sublevel
+trapping, and uniform-step interval gluing. -/
+theorem exists_isGlobalForwardODESol_of_continuous_lyapunov [ProperSpace H]
+    {T : H → H} {uStar : H} {V : H → ℝ} {V' : H → H →L[ℝ] ℝ}
+    (hT_cont : Continuous T)
+    (hV_cont : Continuous V) (hV₀ : V uStar = 0) (hV_pos : ∀ u ≠ uStar, 0 < V u)
+    (hV_rad : IsRadiallyUnbounded (fun x ↦ V (uStar + x)))
+    (hV_nonpos : ∀ u ≠ uStar, HasFDerivAt V (V' u) u ∧ V' u (T u) ≤ 0) (u₀ : H) :
+    ∃ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u := by
+  let M : ℝ := V u₀ + 1
+  obtain ⟨R₀, hR₀_pos, hR₀⟩ := hV_rad M
+  let R : ℝ := R₀ + 1
+  have hcomp : IsCompact (Metric.closedBall uStar R) := isCompact_closedBall uStar R
+  have hne : (Metric.closedBall uStar R).Nonempty :=
+    ⟨uStar, Metric.mem_closedBall_self (by linarith)⟩
+  obtain ⟨z_max, _, hz_max⟩ := hcomp.exists_isMaxOn hne (continuous_norm.comp hT_cont).continuousOn
+  let B : ℝ := max ‖T z_max‖ 1
+  have hB_pos : 0 < B := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  have hT_bdd : ∀ z ∈ Metric.closedBall uStar R, ‖T z‖ ≤ B := fun z hz ↦
+    (hz_max hz).trans (le_max_left _ _)
+  let h : ℝ := 1 / B
+  have hh_pos : 0 < h := one_div_pos.mpr hB_pos
+  have hstep : ∀ y : H, V y ≤ V u₀ → ∃ w : ℝ → H,
+      ODE.IsLocalForwardODESol T Set.univ y h w ∧ V (w h) ≤ V u₀ := by
+    intro y hy
+    have hy_R₀ : ‖y - uStar‖ < R₀ := by
+      by_contra hge
+      push Not at hge
+      have := hR₀ (y - uStar) hge
+      dsimp only at this
+      rw [add_sub_cancel] at this
+      linarith
+    have hf_cont : ContinuousOn (uncurry fun _ : ℝ ↦ T) (Icc 0 h ×ˢ closedBall y 1) :=
+      hT_cont.continuousOn.comp continuousOn_snd fun _ hp ↦ hp.2
+    have hf_bound : ∀ t ∈ Icc 0 h, ∀ z ∈ closedBall y 1, ‖T z‖ ≤ B := fun _ _ z hz ↦ by
+      refine hT_bdd z ?_
+      rw [Metric.mem_closedBall, dist_eq_norm] at hz ⊢
+      calc ‖z - uStar‖ = ‖(z - y) + (y - uStar)‖ := by abel_nf
+        _ ≤ ‖z - y‖ + ‖y - uStar‖ := norm_add_le _ _
+        _ ≤ 1 + R₀ := add_le_add hz hy_R₀.le
+        _ = R := by ring
+    have hmul : B * max (h - 0) (0 - 0) ≤ 1 := by
+      rw [sub_zero, sub_self, max_eq_left hh_pos.le]
+      dsimp only [h]
+      rw [mul_one_div_cancel hB_pos.ne']
+    obtain ⟨w, _, hw₀, _, hw_deriv⟩ :=
+      ODE.exists_eq_forall_mem_Icc_hasDerivWithinAt_of_continuousOn
+        ⟨le_rfl, hh_pos.le⟩ zero_le_one hB_pos.le hmul hf_cont hf_bound
+    have hw_sol : ODE.IsLocalForwardODESol T Set.univ y h w :=
+      ⟨hh_pos.le, hw₀, fun _ _ ↦ mem_univ _, hw_deriv⟩
+    have hv_cont : ContinuousOn (fun t ↦ V (w t)) (Icc 0 h) :=
+      hV_cont.comp_continuousOn hw_sol.continuousOn
+    have hv_nn : ∀ t ∈ Icc 0 h, 0 ≤ V (w t) := fun t _ ↦ by
+      rcases eq_or_ne (w t) uStar with heq | hne'
+      · simp [heq, hV₀]
+      · exact (hV_pos (w t) hne').le
+    have hv_anti : AntitoneOn (fun t ↦ V (w t)) (Icc 0 h) := by
+      refine Real.antitoneOn_of_lowerLeftDini_nonpos_off_countable (convex_Icc 0 h) hv_cont
+        ((countable_singleton 0).insert h) fun t ht ↦ ?_
+      have ht_pos : 0 < t := lt_of_le_of_ne ht.1.1 (Ne.symm fun h0 ↦ ht.2 (Or.inr h0))
+      have ht_lt : t < h := lt_of_le_of_ne ht.1.2 fun hh' ↦ ht.2 (Or.inl hh')
+      rcases eq_or_ne (w t) uStar with heq | hne'
+      · have hmin : IsLocalMin (fun s ↦ V (w s)) t := by
+          filter_upwards [Icc_mem_nhds ht_pos ht_lt] with s hs
+          simpa [heq, hV₀] using hv_nn s hs
+        exact (Real.lowerLeftDini_le_upperLeftDini (fun s ↦ V (w s)) t).trans
+          hmin.upperLeftDini_nonpos
+      · obtain ⟨hVf, hle⟩ := hV_nonpos (w t) hne'
+        have hwd : HasDerivAt w (T (w t)) t :=
+          (hw_deriv t ⟨ht_pos.le, ht_lt.le⟩).hasDerivAt (Icc_mem_nhds ht_pos ht_lt)
+        have hvd : HasDerivAt (fun s ↦ V (w s)) (V' (w t) (T (w t))) t :=
+          hVf.comp_hasDerivAt t hwd
+        rw [(Real.hasDerivWithinAt_Iio_iff_dini.mp hvd.hasDerivWithinAt).2]
+        exact EReal.coe_le_coe_iff.mpr hle
+    have hVh_le : V (w h) ≤ V u₀ := by
+      have h1 := hv_anti ⟨le_rfl, hh_pos.le⟩ ⟨hh_pos.le, le_rfl⟩ hh_pos.le
+      dsimp only at h1
+      rw [hw₀] at h1
+      exact h1.trans hy
+    exact ⟨w, hw_sol, hVh_le⟩
+  let MType : ℕ → Type _ := fun n ↦
+    Σ x : ℝ → H,
+      PLift (ODE.IsLocalForwardODESol T Set.univ u₀ ((n : ℝ) * h) x ∧ V (x ((n : ℝ) * h)) ≤ V u₀)
+  let P : ∀ n : ℕ, MType n :=
+    Nat.rec (motive := MType)
+      ⟨fun _ ↦ u₀, ⟨by
+        simpa only [Nat.cast_zero, zero_mul] using
+          ODE.IsLocalForwardODESol.of_zero (x := fun _ ↦ u₀) (Ω := Set.univ) (x₀ := u₀) rfl
+            (mem_univ u₀),
+        by simp⟩⟩
+      fun n ih ↦ by
+        let y := ih.1 ((n : ℝ) * h)
+        let w := Classical.choose (hstep y ih.2.down.2)
+        have hw := Classical.choose_spec (hstep y ih.2.down.2)
+        have hcast : ((n + 1 : ℕ) : ℝ) * h = (n : ℝ) * h + h := by push_cast; ring
+        have hglued : ODE.IsLocalForwardODESol T Set.univ u₀ ((n + 1 : ℕ) * h)
+            (ODE.glueForward ((n : ℝ) * h) ih.1 w) := by
+          rw [hcast]
+          exact ih.2.down.1.glue hw.1
+        have hV_end : V (ODE.glueForward ((n : ℝ) * h) ih.1 w (((n + 1 : ℕ) : ℝ) * h)) ≤ V u₀ := by
+          rw [hcast, ODE.glueForward_of_gt _ _ (lt_add_of_pos_right _ hh_pos), add_sub_cancel_left]
+          exact hw.2
+        exact ⟨ODE.glueForward ((n : ℝ) * h) ih.1 w, ⟨hglued, hV_end⟩⟩
+  have hagree_succ : ∀ (n : ℕ) {t : ℝ}, t ≤ (n : ℝ) * h → (P (n + 1)).1 t = (P n).1 t :=
+    fun n {t} ht ↦ ODE.glueForward_of_le _ _ ht
+  have hagree : ∀ {m n : ℕ}, m ≤ n → ∀ {t : ℝ}, t ≤ (m : ℝ) * h → (P n).1 t = (P m).1 t := by
+    intro m n hmn
+    induction hmn with
+    | refl => intro _ _; rfl
+    | @step k hmk ih =>
+      intro t ht
+      have htk : t ≤ (k : ℝ) * h :=
+        ht.trans (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hmk) hh_pos.le)
+      exact (hagree_succ k htk).trans (ih ht)
+  let u : ℝ → H := fun t ↦ (P (⌊max t 0 / h⌋₊ + 1)).1 t
+  have hlt : ∀ t ≥ (0 : ℝ), t < ((⌊max t 0 / h⌋₊ + 1 : ℕ) : ℝ) * h := fun t ht ↦ by
+    rw [max_eq_left ht]
+    have hmul := (div_lt_iff₀ hh_pos).mp (Nat.lt_floor_add_one (t / h))
+    exact_mod_cast hmul
+  have hu_eq : ∀ (n : ℕ) {t : ℝ}, 0 ≤ t → t ≤ (n : ℝ) * h → u t = (P n).1 t := by
+    intro n t ht htn
+    let m : ℕ := ⌊max t 0 / h⌋₊ + 1
+    have htm : t ≤ (m : ℝ) * h := (hlt t ht).le
+    rcases le_total m n with hmn | hnm
+    · exact (hagree hmn htm).symm
+    · exact hagree hnm htn
+  refine ⟨u, ?_, fun _ _ ↦ mem_univ _, fun t ht ↦ ?_⟩
+  · rw [hu_eq 0 le_rfl (by simp)]
+    exact (P 0).2.down.1.apply_zero
+  · let n : ℕ := ⌊max t 0 / h⌋₊ + 1
+    have htn_lt : t < (n : ℝ) * h := hlt t ht
+    have hux : u t = (P n).1 t := hu_eq n ht htn_lt.le
+    rw [hux]
+    have hnhds : Icc (0 : ℝ) ((n : ℝ) * h) ∈ 𝓝[Ici 0] t :=
+      mem_of_superset (inter_mem_nhdsWithin (Ici 0) (Iio_mem_nhds htn_lt))
+        fun _ hs ↦ ⟨hs.1, hs.2.le⟩
+    exact (((P n).2.down.1.hasDerivWithinAt ⟨ht, htn_lt.le⟩).congr
+      (fun s hs ↦ hu_eq n hs.1 hs.2) hux).mono_of_mem_nhdsWithin hnhds
+
 end StabilityDefs
 
 /-! ### 3. Nominal Projection Dynamical System, Assumption `(A)`, and Theorems 2.1–2.3 -/
@@ -241,7 +384,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The projected residual operator `T(u) = f(u) - P_{Φ(u)}(f(u) - α • u)` associated with
 `IQVIP(Φ, f)` and scaling parameter `α`. -/
-noncomputable def iqviResidual (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+@[expose] noncomputable def iqviResidual (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) (f : H → H) (α : ℝ)
     (u : H) : H :=
   f u - GameTheory.hilbertProjection (Φ u) (hne u) (hcomp u) (hconv u) (f u - α • u)
@@ -253,8 +396,8 @@ theorem iqviResidual_def (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
       f u - GameTheory.hilbertProjection (Φ u) (hne u) (hcomp u) (hconv u) (f u - α • u) :=
   rfl
 
-/-- Constant-gain nominal projection vector field `\eqref{firstdynamicalsystem1}` (`σ > 0`). -/
-noncomputable def nominalField (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+/-- Constant-gain nominal projection vector field (Eq. (2.2), `σ > 0`). -/
+@[expose] noncomputable def nominalField (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) (f : H → H) (α σ : ℝ)
     (u : H) : H :=
   -(σ • iqviResidual Φ hne hcomp hconv f α u)
@@ -266,8 +409,8 @@ theorem nominalField_def (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     nominalField Φ hne hcomp hconv f α σ u = -(σ • iqviResidual Φ hne hcomp hconv f α u) :=
   rfl
 
-/-- Time-varying gain nominal projection vector field `\eqref{firstdynamicalsystem}`. -/
-noncomputable def nominalFieldTimeVar (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+/-- Time-varying gain nominal projection vector field (Eq. (2.3)). -/
+@[expose] noncomputable def nominalFieldTimeVar (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) (f : H → H) (α : ℝ)
     (σ : ℝ → ℝ) (t : ℝ) (u : H) : H :=
   -(σ t • iqviResidual Φ hne hcomp hconv f α u)
@@ -280,7 +423,7 @@ theorem nominalFieldTimeVar_def (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty
       -(σ t • iqviResidual Φ hne hcomp hconv f α u) :=
   rfl
 
-/-- **Remark 2.1 (`\label{re 1}`)**: for `0 < α`, `u*` solves `IQVIP(Φ, f)` if and only if it is
+/-- **Remark 2.1** (lines 311–313): for `0 < α`, `u*` solves `IQVIP(Φ, f)` if and only if it is
 a zero of `iqviResidual Φ ... f α`. -/
 theorem isIQVIPSol_iff_iqviResidual_eq_zero (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {α : ℝ}
@@ -289,8 +432,8 @@ theorem isIQVIPSol_iff_iqviResidual_eq_zero (Φ : H → Set H) (hne : ∀ u, (Φ
   rw [isIQVIPSol_def, GameTheory.isInverseVariationalInequalitySol_iff_hilbertProjection_eq
     (hne uStar) (hcomp uStar) (hconv uStar) hα, iqviResidual_def, sub_eq_zero, eq_comm]
 
-/-- **Remark 2.1 (`\label{re 1}`)**: for `0 < α` and `0 < σ`, `u*` solves `IQVIP(Φ, f)` if and
-only if it is an equilibrium point of `\eqref{firstdynamicalsystem1}`. -/
+/-- **Remark 2.1** (lines 311–313): for `0 < α` and `0 < σ`, `u*` solves `IQVIP(Φ, f)` if and
+only if it is an equilibrium point of Eq. (2.2). -/
 theorem isIQVIPSol_iff_nominalField_eq_zero (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {α σ : ℝ}
     (hα : 0 < α) (hσ : 0 < σ) {uStar : H} :
@@ -298,9 +441,8 @@ theorem isIQVIPSol_iff_nominalField_eq_zero (Φ : H → Set H) (hne : ∀ u, (Φ
   rw [isIQVIPSol_iff_iqviResidual_eq_zero Φ hne hcomp hconv hα, isEquilibrium_iff, nominalField,
     neg_eq_zero, smul_eq_zero, or_iff_right hσ.ne']
 
-/-- **Remark 2.1 (`\label{re 1}`)**: for `0 < α` and `σ t > 0` for all `t > 0`, `u*` solves
-`IQVIP(Φ, f)` if and only if `u*` is an equilibrium of `\eqref{firstdynamicalsystem}` for all
-`t > 0`. -/
+/-- **Remark 2.1** (lines 311–313): for `0 < α` and `σ t > 0` for all `t > 0`, `u*` solves
+`IQVIP(Φ, f)` if and only if `u*` is an equilibrium of Eq. (2.3) for all `t > 0`. -/
 theorem isIQVIPSol_iff_nominalFieldTimeVar_eq_zero (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {α : ℝ}
     {σ : ℝ → ℝ} (hα : 0 < α) (hσ : ∀ t > 0, 0 < σ t) {uStar : H} :
@@ -317,9 +459,9 @@ theorem isIQVIPSol_iff_nominalFieldTimeVar_eq_zero (Φ : H → Set H) (hne : ∀
       or_iff_right (hσ 1 one_pos).ne'] at h1
     exact h1
 
-/-- Moving-set projection Lipschitz condition `\eqref{dk phi}`:
+/-- Moving-set projection Lipschitz condition (Eq. (2.4)):
 `‖P_{Φ(u)}(w) - P_{Φ(v)}(w)‖ ≤ μ * ‖u - v‖` for all `u, v, w`. -/
-def IsMovingProjLip (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+@[expose] def IsMovingProjLip (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) (μ : ℝ) : Prop :=
   ∀ u v w : H,
     ‖GameTheory.hilbertProjection (Φ u) (hne u) (hcomp u) (hconv u) w -
@@ -336,8 +478,8 @@ theorem isMovingProjLip_iff {Φ : H → Set H} {hne : ∀ u, (Φ u).Nonempty}
   Iff.rfl
 
 /-- **Assumption `(A)`** (lines 325–332): `f` is `L`-Lipschitz and `β`-strongly monotone, `μ > 0`
-satisfies `\eqref{dk phi}`, and `√(L^2 + α^2 - 2αβ) + μ < α`. -/
-def IsAssumptionA (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
+satisfies Eq. (2.4), and `√(L^2 + α^2 - 2αβ) + μ < α`. -/
+@[expose] def IsAssumptionA (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u))
     (f : H → H) (L β α μ : ℝ) : Prop :=
   (∀ u v : H, ‖f u - f v‖ ≤ L * ‖u - v‖) ∧
@@ -534,7 +676,7 @@ theorem contractingWith_iqviFixedPointMap (Φ : H → Set H) (hne : ∀ u, (Φ u
     rw [Real.coe_toNNReal _ hk_nn, dist_eq_norm, dist_eq_norm]
     exact norm_iqviFixedPointMap_sub_le Φ hne hcomp hconv hA u v
 
-/-- **Theorem 2.1 (`\label{unique sol}`)**: under Assumption `(A)` on a Hilbert space `H`,
+/-- **Theorem 2.1** (lines 334–337): under Assumption `(A)` on a Hilbert space `H`,
 `IQVIP(Φ, f)` has a unique solution. -/
 theorem existsUnique_isIQVIPSol [CompleteSpace H] (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ : ℝ}
@@ -607,7 +749,7 @@ theorem norm_iqviResidual_ge_of_assumptionA (Φ : H → Set H) (hne : ∀ u, (Φ
 
 /-! ### 4. Lemmas 2.2 and 2.3 -/
 
-/-- **Lemma 2.2, Part 1 (`\label{bound for proj p1}`)**: for any IQVIP solution `u*` and `α > 0`,
+/-- **Lemma 2.2, Part 1** (lines 349–351): for any IQVIP solution `u*` and `α > 0`,
 `‖P_{Φ(u)}(f(u) - α u) - P_{Φ(u*)}(f(u*) - α u*)‖ ≤ (√(L^2 + α^2 - 2αβ) + μ) * ‖u - u*‖`. -/
 theorem norm_proj_iqvi_sub_le (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ : ℝ}
@@ -644,8 +786,8 @@ private lemma hilbertProjection_iqvi_eq_of_sol (Φ : H → Set H) (hne : ∀ u, 
   (GameTheory.isInverseVariationalInequalitySol_iff_hilbertProjection_eq (hne uStar)
     (hcomp uStar) (hconv uStar) hα).mp huStar
 
-/-- **Lemma 2.2, Part 2 (repaired, `\label{bound fo iner}`)**: under the additional condition
-`√(L^2 + α^2 - 2αβ) + μ < β` (`\eqref{dk cho beta}`), for every `u ≠ u*`:
+/-- **Lemma 2.2, Part 2 (repaired)** (lines 353–357): under the additional condition
+`√(L^2 + α^2 - 2αβ) + μ < β` (Eq. (3.3)), for every `u ≠ u*`:
 `0 < (β - √(L^2 + α^2 - 2αβ) - μ) * ‖u - u*‖^2 ≤ ⟪u - u*, T(u)⟫_ℝ`. -/
 theorem inner_iqviResidual_ge_of_beta (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ : ℝ}
@@ -680,7 +822,7 @@ theorem inner_iqviResidual_ge_of_beta (Φ : H → Set H) (hne : ∀ u, (Φ u).No
   rw [hsplit, inner_sub_right]
   linarith
 
-/-- **Lemma 2.2, Part 3 (`\label{bound for operator}`)**: for any IQVIP solution `u*` and `α > 0`,
+/-- **Lemma 2.2, Part 3** (lines 359–361): for any IQVIP solution `u*` and `α > 0`,
 `‖T(u)‖ ≤ (L + μ + √(L^2 + α^2 - 2αβ)) * ‖u - u*‖`. -/
 theorem norm_iqviResidual_le (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ : ℝ}
@@ -705,7 +847,7 @@ theorem norm_iqviResidual_le (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
         add_le_add (hLip u uStar) h1
     _ = (L + μ + Real.sqrt (L ^ 2 + α ^ 2 - 2 * α * β)) * ‖u - uStar‖ := by ring
 
-/-- **Lemma 2.2, Part 4 (repaired, `\label{part4}`)**: under `√(L^2 + α^2 - 2αβ) + μ ≤ β`,
+/-- **Lemma 2.2, Part 4 (repaired)** (lines 363–367): under `√(L^2 + α^2 - 2αβ) + μ ≤ β`,
 `‖T(u)‖ ≥ |β - μ - √(L^2 + α^2 - 2αβ)| * ‖u - u*‖` for all `u`. -/
 theorem norm_iqviResidual_ge_of_beta (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ : ℝ}
@@ -731,7 +873,7 @@ theorem norm_iqviResidual_ge_of_beta (Φ : H → Set H) (hne : ∀ u, (Φ u).Non
     (hcomp u) (hconv u) (f u - α • u) - f uStar)
   nlinarith
 
-/-- **Lemma 2.3 (`\label{LL cont}`)**: `iqviResidual` is globally `(2 * L + α + μ)`-Lipschitz
+/-- **Lemma 2.3** (lines 412–418): `iqviResidual` is globally `(2 * L + α + μ)`-Lipschitz
 continuous when `0 ≤ α`. -/
 theorem norm_iqviResidual_sub_le (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
     (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L α μ : ℝ}
@@ -765,14 +907,17 @@ theorem norm_iqviResidual_sub_le (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempt
         add_le_add (hLip u v) (add_le_add (h1.trans hwu) h2)
     _ = (2 * L + α + μ) * ‖u - v‖ := by ring
 
-/-- `LipschitzWith` packaging of Lemma 2.3 (`\label{LL cont}`). -/
+/-- `LipschitzWith` packaging of Lemma 2.3 (lines 412–418): `iqviResidual` is globally
+`Real.toNNReal (max 0 (2 * L + α + μ))`-Lipschitz whenever `f` is `L`-Lipschitz, `Φ` satisfies
+`IsMovingProjLip Φ μ`, and `0 ≤ α`. -/
 theorem lipschitzWith_iqviResidual (Φ : H → Set H) (hne : ∀ u, (Φ u).Nonempty)
-    (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L β α μ : ℝ}
-    (hA : IsAssumptionA Φ hne hcomp hconv f L β α μ) :
+    (hcomp : ∀ u, IsComplete (Φ u)) (hconv : ∀ u, Convex ℝ (Φ u)) {f : H → H} {L α μ : ℝ}
+    (hLip : ∀ u v : H, ‖f u - f v‖ ≤ L * ‖u - v‖)
+    (hPhi : IsMovingProjLip Φ hne hcomp hconv μ) (hα : 0 ≤ α) :
     LipschitzWith (Real.toNNReal (max 0 (2 * L + α + μ))) (iqviResidual Φ hne hcomp hconv f α) := by
   refine LipschitzWith.of_dist_le_mul fun u v ↦ ?_
   rw [Real.coe_toNNReal _ (le_max_left _ _), dist_eq_norm, dist_eq_norm]
-  have hle := norm_iqviResidual_sub_le Φ hne hcomp hconv hA.lip hA.movingProjLip hA.alpha_pos.le u v
+  have hle := norm_iqviResidual_sub_le Φ hne hcomp hconv hLip hPhi hα u v
   exact hle.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _))
 
 end NominalAndAssumptionA

@@ -67,11 +67,10 @@ confusion matrices and the optimal maximum column-wise Gershgorin radius $\rho_{
 
 ## Source correspondence
 
-- `sec:noise`, Eqs. (56)–(57b) (`\label{eq:noisyrv,eq:noisymelement,eq:noisypdf}`,
-  `Assay_Inequalities_7_02.tex`, lines 618–630): `convolvePDF`,
+- `sec:noise`, Eqs. (56)–(57b) (`Assay_Inequalities_7_02.tex`, lines 618–630): `convolvePDF`,
   `measure_add_withDensity_eq_convolvePDF`, `noisyConfusionMatrix`,
   `noisyConfusionMatrix_eq_map_add_real`.
-- Lemma 5 (`\label{lem:noise}`, lines 633–635) and Eqs. (58)–(66) (lines 638–690):
+- Lemma 5 (lines 633–635) and Eqs. (58)–(66) (lines 638–690):
   `IsBinaryWaterLevelOptimal`, `maxGershgorinRadius_convolve_ge`,
   `exists_gaussian_waterLevel_optimal`, `optGaussianNoisyMaxGershgorinRadius`,
   `gaussian_noise_monotone_opt_maxGershgorinRadius`,
@@ -89,7 +88,8 @@ namespace Papers.arxiv_2508_01065
 
 /-- Additive noise convolution $\tilde{p}(\mathbf{r}) = \int \mathcal{N}(\mathbf{r} - \mathbf{x})
 p(\mathbf{x})\,d\mathbf{x}$ on $\mathbb{R}^n$ (Eq. 57b). -/
-@[expose] noncomputable def convolvePDF {n : ℕ} (N p : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def convolvePDF {n : ℕ} (N p : EuclideanSpace ℝ (Fin n) → ℝ)
     (r : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∫ x, N (r - x) * p x
 
@@ -119,7 +119,8 @@ lemma convolvePDF_nonneg {n : ℕ} {N p : EuclideanSpace ℝ (Fin n) → ℝ}
 
 /-- Confusion matrix $\tilde{P}_{j,k} = \int_{D_j} \tilde{p}_k(\mathbf{r})\,d\mathbf{r}$
 induced by convolving class-conditional densities with noise density `N` (Eq. 57a). -/
-@[expose] noncomputable def noisyConfusionMatrix {ι : Type*} {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def noisyConfusionMatrix {ι : Type*} {n : ℕ}
     (N : EuclideanSpace ℝ (Fin n) → ℝ) (p : ι → EuclideanSpace ℝ (Fin n) → ℝ)
     (U : ι → Set (EuclideanSpace ℝ (Fin n))) : Matrix ι ι ℝ :=
   confusionMatrix volume (fun k ↦ convolvePDF N (p k)) U
@@ -303,7 +304,8 @@ theorem convolvePDF_assoc_of_bdd {n : ℕ} {N₁ N₂ p : EuclideanSpace ℝ (Fi
 /-- A binary measurable partition `U` on $\mathbb{R}^n$ is water-leveling optimal at ratio
 threshold $t^\star > 0$ if $p_0(x) \ge t^\star p_1(x)$ on $U_0$, $p_0(x) \le t^\star p_1(x)$ on
 $U_1$, and the confusion matrix has equal diagonal entries $P_{0,0} = P_{1,1}$ (Lemma 2). -/
-@[expose] def IsBinaryWaterLevelOptimal {n : ℕ} (p : Fin 2 → EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsBinaryWaterLevelOptimal {n : ℕ} (p : Fin 2 → EuclideanSpace ℝ (Fin n) → ℝ)
     (U : Fin 2 → Set (EuclideanSpace ℝ (Fin n))) (tStar : ℝ) : Prop :=
   0 < tStar ∧ IsMeasurablePartition U ∧
     (∀ x ∈ U 0, tStar * p 1 x ≤ p 0 x) ∧
@@ -311,7 +313,7 @@ $U_1$, and the confusion matrix has equal diagonal entries $P_{0,0} = P_{1,1}$ (
     confusionMatrix volume p U 0 0 = confusionMatrix volume p U 1 1
 
 /-- Unfolding lemma for `IsBinaryWaterLevelOptimal`. -/
-@[simp, grind =]
+@[grind =]
 lemma isBinaryWaterLevelOptimal_iff {n : ℕ} (p : Fin 2 → EuclideanSpace ℝ (Fin n) → ℝ)
     (U : Fin 2 → Set (EuclideanSpace ℝ (Fin n))) (tStar : ℝ) :
     IsBinaryWaterLevelOptimal p U tStar ↔
@@ -611,7 +613,8 @@ private lemma maxGershgorinRadius_eq_of_isBinaryWaterLevelOptimal {n : ℕ}
 
 /-- Probability density function $\mathcal{N}(\mathbf{x}; 0, \varsigma^2 \Phi)$ of mean-zero
 multivariate normal noise on $\mathbb{R}^n$ with covariance $\varsigma^2 \Phi$ (Section 5.2). -/
-@[expose] noncomputable def gaussianNoisePDF {n : ℕ} (Φ : Matrix (Fin n) (Fin n) ℝ) (sSq : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def gaussianNoisePDF {n : ℕ} (Φ : Matrix (Fin n) (Fin n) ℝ) (sSq : ℝ) :
     EuclideanSpace ℝ (Fin n) → ℝ :=
   TauCeti.Probability.multivariateGaussianPDFReal 0 (sSq • Φ)
 
@@ -764,6 +767,7 @@ theorem gaussianNoisePDF_convolve {n : ℕ} {Φ : Matrix (Fin n) (Fin n) ℝ} {s
 /-- Conditional density under mean-zero multivariate Gaussian additive noise with covariance
 $\varsigma^2 \Phi$ for $\varsigma^2 \ge 0$ (reducing to the noiseless density $p$ at
 $\varsigma^2 = 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianNoisyCondPDF {n : ℕ} (Φ : Matrix (Fin n) (Fin n) ℝ) (sSq : ℝ)
     (p : EuclideanSpace ℝ (Fin n) → ℝ) : EuclideanSpace ℝ (Fin n) → ℝ :=
   if sSq ≤ 0 then p else convolvePDF (gaussianNoisePDF Φ sSq) p
@@ -782,7 +786,7 @@ lemma gaussianNoisyCondPDF_of_pos {n : ℕ} (Φ : Matrix (Fin n) (Fin n) ℝ) {s
     gaussianNoisyCondPDF Φ sSq p = convolvePDF (gaussianNoisePDF Φ sSq) p :=
   ite_eq_right_iff.mpr fun h ↦ absurd hsSq (not_lt.mpr h)
 
-/-- Lemma 5 (Noise Decreases Optimal Performance, `\label{lem:noise}`): in the binary setting,
+/-- Lemma 5 (Noise Decreases Optimal Performance, lines 633–635): in the binary setting,
 for mean-zero multivariate normal additive noise with covariance $\varsigma^2 \Phi$
 ($\Phi \succ 0$), the optimal maximum column-wise Gershgorin radius $\rho_{\max}^\star(\varsigma^2)$
 is a monotone increasing function of $\varsigma^2 \ge 0$. -/
@@ -1004,6 +1008,7 @@ theorem exists_gaussian_waterLevel_optimal {n : ℕ} [NeZero n]
 
 /-- Optimal maximum column-wise Gershgorin radius $\rho_{\max}^\star(\varsigma^2)$ over all
 binary measurable partitions under Gaussian additive noise covariance $\varsigma^2 \Phi$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optGaussianNoisyMaxGershgorinRadius {n : ℕ} (Φ : Matrix (Fin n) (Fin n) ℝ)
     (p : Fin 2 → EuclideanSpace ℝ (Fin n) → ℝ) (sSq : ℝ) : ℝ :=
   sInf {r : ℝ | ∃ U : Fin 2 → Set (EuclideanSpace ℝ (Fin n)),
@@ -1044,7 +1049,7 @@ theorem optGaussianNoisyMaxGershgorinRadius_eq_of_isBinaryWaterLevelOptimal {n :
   rw [optGaussianNoisyMaxGershgorinRadius_def]
   exact le_antisymm (csInf_le hbdd hmem) (le_csInf ⟨_, hmem⟩ hlb)
 
-/-- Unconditional Lemma 5 (`\label{lem:noise}`): on $\mathbb{R}^n$ ($n \ge 1$), for
+/-- Unconditional Lemma 5 (lines 633–635): on $\mathbb{R}^n$ ($n \ge 1$), for
 positive-definite $\Phi$ and binary conditional PDFs `p`,
 `optGaussianNoisyMaxGershgorinRadius Φ p` is monotone increasing on `[0, ∞)`. -/
 theorem monotoneOn_optGaussianNoisyMaxGershgorinRadius {n : ℕ} [NeZero n]

@@ -362,6 +362,11 @@ theorem eq_of_le_of_critical_subset {ι' : Type u} (K : AbstractSimplicialComple
     exact ⟨h1, h2⟩
   exact (((K.isCriticalFace_iff.mp (hcrit p.lower hlow2)) p hp).1 rfl).elim
 
+attribute [nolint defsWithUnderscore]
+  IsConnectedCritical IsStronglyConnected IsConnectedCriticalMorse IsStronglyConnectedMorse
+  connectednessCoeff connectednessLinear morseChainEquivGradient morseConnectednessLinear
+  connectednessChainHomOfLe
+
 end ConnectednessHomomorphisms
 
 end Papers.arxiv_2508_15736

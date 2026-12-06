@@ -33,14 +33,14 @@ equicontinuity for `(H4)` periodic initial data `u₀` under standard Lean axiom
 ## Source correspondence
 
 `main.tex` (`arXiv:2501.18428`):
-* `\label{uepsilonx + L}`, `\label{bound.ftau}`: `q1ExtDx_entropy_le_of_h4`,
+* Eq. (65), Eq. (66): `q1ExtDx_entropy_le_of_h4`,
   `q1ExtDt_entropy_le_of_h4`.
-* `\label{prop.unif}`, `\label{estimationLlogLGE}`, `\label{aux.conv}`: `prop_unif_of_h4`.
-* `\label{mod.cont.dis}`: `q1Ext_modulus_of_h4`, `q1Ext_modulus_signed_of_h4`.
+* Proposition 2, Eq. (54), Eq. (67): `prop_unif_of_h4`.
+* Eq. (69): `q1Ext_modulus_of_h4`, `q1Ext_modulus_signed_of_h4`.
 
 ## Formalization notes
 
-* For `2 * P < h`, the general periodic modulus bound `\label{mod.cont.dis}` includes a
+* For `2 * P < h`, the general periodic modulus bound Eq. (69) includes a
   `linftyAlpha / (6 * P)` contribution from `self_le_logModulus`, recorded explicitly in
   `h4GEBoundC`.
 -/

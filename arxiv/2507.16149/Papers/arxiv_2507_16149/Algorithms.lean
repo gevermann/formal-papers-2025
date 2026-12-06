@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabine Münch, Stephen Raach, "An Exact
-   Solver for Submodular Knapsack Problems", arXiv:2507.16149, https://arxiv.org/abs/2507.16149.
+   Solver for Submodular Knapsack Problems", arXiv:2507.16149v1, https://arxiv.org/abs/2507.16149.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,13 +14,14 @@ public import Mathlib.Order.TypeTags
 public import Papers.arxiv_2507_16149.Accelerations
 
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Exactness of the Branch-and-Bound Solvers
 
 This module formalizes and proves exactness (`= inst.optValue`) for all six branch-and-bound
 solvers from Sections 2 and 3 of Sabine Münch and Stephen Raach, *An Exact Solver for
-Maximizing a Submodular Function Subject to a Knapsack Constraint* (`arXiv:2507.16149`):
+Maximizing a Submodular Function Subject to a Knapsack Constraint* (`arXiv:2507.16149v1`):
 
 - **Algorithm 1** (`alg1`, `alg1_exact`, `main.tex:240-262`): basic branch-and-bound with
   `FKV` pruning and greedy candidate ordering.
@@ -937,5 +938,13 @@ theorem algLECR_exact (inst : SKMInstance ι) : algLECR inst = inst.optValue := 
       exact (node_candidateReduction_bound inst hS hr_not_S hred hXsub hXwt).trans hs1_le
 
 end AcceleratedAlgorithms
+
+attribute [nolint defsWithUnderscore]
+  runChildren rootCandidates
+  BnBSpec.initState BnBSpec.prune BnBSpec.order BnBSpec.skipChild BnBSpec.childState
+  BnBSpec.IsSound updateBest bnbSearchNode bnbMain
+  alg1Spec alg1 alg1PlusSpec alg1Plus updateLazyBounds algLESpec algLE
+  earlyPruningLoop algEPSpec algEP nodeReductionSet algCRSpec algCR
+  lazyReductionSet algLECRSpec algLECR
 
 end Papers.arxiv_2507_16149

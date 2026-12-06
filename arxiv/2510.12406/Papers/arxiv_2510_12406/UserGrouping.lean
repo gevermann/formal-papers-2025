@@ -88,7 +88,7 @@ user-cardinality bounds and operating regimes of `arXiv:2510.12406v1` under stan
   constraint (`kMaxCentralizedPaperPrinted_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_12406
 
@@ -108,7 +108,7 @@ def apTransmitPower {M K : ℕ} (Kc Kd : Finset (Fin K))
 theorem apTransmitPower_def {M K : ℕ} (Kc Kd : Finset (Fin K))
     (μ ηd : Fin M → Fin K → ℝ) (ηc : Fin K → ℝ) (m : Fin M) :
     apTransmitPower Kc Kd μ ηd ηc m =
-      (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) := rfl
+      (∑ k ∈ Kc, ηc k * μ m k) + (∑ k ∈ Kd, ηd m k) := by rfl
 
 @[simp, grind =]
 theorem apTransmitPower_empty_left {M K : ℕ} (Kd : Finset (Fin K))
@@ -229,7 +229,7 @@ def apPowerConstraint {M K : ℕ} (Kc Kd : Finset (Fin K))
 theorem apPowerConstraint_def {M K : ℕ} (Kc Kd : Finset (Fin K))
     (μ ηd : Fin M → Fin K → ℝ) (ηc : Fin K → ℝ) (ρ : ℝ) :
     apPowerConstraint Kc Kd μ ηd ηc ρ ↔
-      ∀ m : Fin M, apTransmitPower Kc Kd μ ηd ηc m ≤ ρ := Iff.rfl
+      ∀ m : Fin M, apTransmitPower Kc Kd μ ηd ηc m ≤ ρ := by rfl
 
 theorem apPowerConstraint_mono_rho {M K : ℕ} {Kc Kd : Finset (Fin K)}
     {μ ηd : Fin M → Fin K → ℝ} {ηc : Fin K → ℝ} {ρ₁ ρ₂ : ℝ}
@@ -258,7 +258,7 @@ theorem qosConstraints_def {M K : ℕ} (τu τ : ℝ) (L : ℕ) (Kc Kd : Finset 
     (β γ μ ηd : Fin M → Fin K → ℝ) (ηc Sc Sd : Fin K → ℝ) :
     qosConstraints τu τ L Kc Kd β γ μ ηd ηc Sc Sd ↔
       (∀ k ∈ Kc, Sc k ≤ seCentralized τu τ Kc Kd β γ μ ηd ηc k) ∧
-        (∀ k ∈ Kd, Sd k ≤ seDistributed τu τ L Kc Kd β γ μ ηd ηc k) := Iff.rfl
+        (∀ k ∈ Kd, Sd k ≤ seDistributed τu τ L Kc Kd β γ μ ηd ηc k) := by rfl
 
 theorem qosConstraints.sum_le_sumSpectralEfficiency {M K : ℕ} {τu τ : ℝ} {L : ℕ}
     {Kc Kd : Finset (Fin K)} {β γ μ ηd : Fin M → Fin K → ℝ} {ηc Sc Sd : Fin K → ℝ}
@@ -276,7 +276,7 @@ def IsUserPartition {K : ℕ} (Kc Kd : Finset (Fin K)) : Prop :=
   Disjoint Kc Kd ∧ Kc ∪ Kd = Finset.univ
 
 theorem isUserPartition_def {K : ℕ} (Kc Kd : Finset (Fin K)) :
-    IsUserPartition Kc Kd ↔ Disjoint Kc Kd ∧ Kc ∪ Kd = Finset.univ := Iff.rfl
+    IsUserPartition Kc Kd ↔ Disjoint Kc Kd ∧ Kc ∪ Kd = Finset.univ := by rfl
 
 theorem IsUserPartition.disjoint {K : ℕ} {Kc Kd : Finset (Fin K)}
     (h : IsUserPartition Kc Kd) : Disjoint Kc Kd :=
@@ -329,7 +329,7 @@ theorem jointProblemFeasible_def {M K : ℕ} (τu τ : ℝ) (L : ℕ) (α1 α2 F
         (∀ m : Fin M, ∀ k ∈ Kd, 0 ≤ ηd m k) ∧
         fronthaulConstraint Kc.card Kd.card α1 α2 FHmax ∧
         qosConstraints τu τ L Kc Kd β γ μ ηd ηc Sc Sd ∧
-        apPowerConstraint Kc Kd μ ηd ηc ρ := Iff.rfl
+        apPowerConstraint Kc Kd μ ηd ηc ρ := by rfl
 
 theorem JointProblemFeasible.card_add_card {M K : ℕ} {τu τ : ℝ} {L : ℕ}
     {α1 α2 FHmax ρ : ℝ} {Kc Kd : Finset (Fin K)}
@@ -355,11 +355,11 @@ def lsfFeatureVec {M K : ℕ} (β : Fin M → Fin K → ℝ) (k : Fin K) : Fin M
   fun m ↦ β m k
 
 theorem lsfFeatureVec_def {M K : ℕ} (β : Fin M → Fin K → ℝ) (k : Fin K) :
-    lsfFeatureVec β k = fun m ↦ β m k := rfl
+    lsfFeatureVec β k = fun m ↦ β m k := by rfl
 
 @[simp, grind =]
 theorem lsfFeatureVec_apply {M K : ℕ} (β : Fin M → Fin K → ℝ) (k : Fin K) (m : Fin M) :
-    lsfFeatureVec β k m = β m k := rfl
+    lsfFeatureVec β k m = β m k := by rfl
 
 /-- Euclidean inner product $\mathbf{u}^T \mathbf{v} = \sum_{m=1}^M u_m v_m$ on
 $\mathbb{R}^M$. -/
@@ -367,14 +367,14 @@ def lsfDot {M : ℕ} (u v : Fin M → ℝ) : ℝ :=
   ∑ m : Fin M, u m * v m
 
 theorem lsfDot_def {M : ℕ} (u v : Fin M → ℝ) :
-    lsfDot u v = ∑ m : Fin M, u m * v m := rfl
+    lsfDot u v = ∑ m : Fin M, u m * v m := by rfl
 
 /-- Euclidean norm $\|\mathbf{u}\| = \sqrt{\mathbf{u}^T \mathbf{u}}$ on $\mathbb{R}^M$. -/
 noncomputable def lsfNorm {M : ℕ} (u : Fin M → ℝ) : ℝ :=
   Real.sqrt (lsfDot u u)
 
 theorem lsfNorm_def {M : ℕ} (u : Fin M → ℝ) :
-    lsfNorm u = Real.sqrt (lsfDot u u) := rfl
+    lsfNorm u = Real.sqrt (lsfDot u u) := by rfl
 
 theorem lsfDot_comm {M : ℕ} (u v : Fin M → ℝ) :
     lsfDot u v = lsfDot v u := by
@@ -518,7 +518,7 @@ noncomputable def cosineSimilarity {M : ℕ} (u v : Fin M → ℝ) : ℝ :=
   lsfDot u v / (lsfNorm u * lsfNorm v)
 
 theorem cosineSimilarity_def {M : ℕ} (u v : Fin M → ℝ) :
-    cosineSimilarity u v = lsfDot u v / (lsfNorm u * lsfNorm v) := rfl
+    cosineSimilarity u v = lsfDot u v / (lsfNorm u * lsfNorm v) := by rfl
 
 /-- Cosine distance
 $f_d(\mathbf{u}, \mathbf{v}) = 1 - \frac{\mathbf{u}^T \mathbf{v}}{\|\mathbf{u}\| \|\mathbf{v}\|}$
@@ -527,10 +527,10 @@ noncomputable def cosineDistance {M : ℕ} (u v : Fin M → ℝ) : ℝ :=
   1 - lsfDot u v / (lsfNorm u * lsfNorm v)
 
 theorem cosineDistance_def {M : ℕ} (u v : Fin M → ℝ) :
-    cosineDistance u v = 1 - lsfDot u v / (lsfNorm u * lsfNorm v) := rfl
+    cosineDistance u v = 1 - lsfDot u v / (lsfNorm u * lsfNorm v) := by rfl
 
 theorem cosineDistance_eq_one_sub_cosineSimilarity {M : ℕ} (u v : Fin M → ℝ) :
-    cosineDistance u v = 1 - cosineSimilarity u v := rfl
+    cosineDistance u v = 1 - cosineSimilarity u v := by rfl
 
 theorem cosineSimilarity_symm {M : ℕ} (u v : Fin M → ℝ) :
     cosineSimilarity u v = cosineSimilarity v u := by
@@ -646,7 +646,7 @@ def totalChannelGain {M K : ℕ} (β : Fin M → Fin K → ℝ) (k : Fin K) : �
   ∑ m : Fin M, β m k
 
 theorem totalChannelGain_def {M K : ℕ} (β : Fin M → Fin K → ℝ) (k : Fin K) :
-    totalChannelGain β k = ∑ m : Fin M, β m k := rfl
+    totalChannelGain β k = ∑ m : Fin M, β m k := by rfl
 
 theorem totalChannelGain_eq_lsfDot_ones {M K : ℕ} (β : Fin M → Fin K → ℝ) (k : Fin K) :
     totalChannelGain β k = lsfDot (lsfFeatureVec β k) (fun _ ↦ 1) := by
@@ -670,7 +670,7 @@ noncomputable def kMaxCentralized (FHmax α1 α2 : ℝ) : ℝ :=
   FHmax / (α1 + α2)
 
 theorem kMaxCentralized_def (FHmax α1 α2 : ℝ) :
-    kMaxCentralized FHmax α1 α2 = FHmax / (α1 + α2) := rfl
+    kMaxCentralized FHmax α1 α2 = FHmax / (α1 + α2) := by rfl
 
 /-- When $K_{\mathrm{d}} = 0$ and $\alpha_1 + \alpha_2 > 0$, the fronthaul constraint holds if and
 only if $K_{\mathrm{c}} \le K_{\max}^{\mathrm{c}}$. -/
@@ -687,7 +687,7 @@ noncomputable def kMaxDistributed (FHmax α1 : ℝ) : ℝ :=
   FHmax / α1
 
 theorem kMaxDistributed_def (FHmax α1 : ℝ) :
-    kMaxDistributed FHmax α1 = FHmax / α1 := rfl
+    kMaxDistributed FHmax α1 = FHmax / α1 := by rfl
 
 /-- When $K_{\mathrm{c}} = 0$ and $\alpha_1 > 0$, the fronthaul constraint holds if and only if
 $K_{\mathrm{d}} \le K_{\max}^{\mathrm{d}}$. -/
@@ -745,7 +745,7 @@ noncomputable def kMaxCentralizedFixedTotal (FHmax : ℝ) (K : ℕ) (α1 α2 : �
   (FHmax - (K : ℝ) * α1) / α2
 
 theorem kMaxCentralizedFixedTotal_def (FHmax : ℝ) (K : ℕ) (α1 α2 : ℝ) :
-    kMaxCentralizedFixedTotal FHmax K α1 α2 = (FHmax - (K : ℝ) * α1) / α2 := rfl
+    kMaxCentralizedFixedTotal FHmax K α1 α2 = (FHmax - (K : ℝ) * α1) / α2 := by rfl
 
 /-- Swapped expression $(\mathrm{FH}_{\max} - K\alpha_2) / \alpha_1$ printed in the text for
 $K_{\max}^{\mathrm{c}}$ under fixed total served users $K_{\mathrm{c}} + K_{\mathrm{d}} = K$. -/
@@ -753,7 +753,7 @@ noncomputable def kMaxCentralizedPaperPrinted (FHmax : ℝ) (K : ℕ) (α1 α2 :
   (FHmax - (K : ℝ) * α2) / α1
 
 theorem kMaxCentralizedPaperPrinted_def (FHmax : ℝ) (K : ℕ) (α1 α2 : ℝ) :
-    kMaxCentralizedPaperPrinted FHmax K α1 α2 = (FHmax - (K : ℝ) * α2) / α1 := rfl
+    kMaxCentralizedPaperPrinted FHmax K α1 α2 = (FHmax - (K : ℝ) * α2) / α1 := by rfl
 
 /-- When the total number of served users is fixed at $K_{\mathrm{c}} + K_{\mathrm{d}} = K$ and
 $\alpha_2 > 0$, the fronthaul constraint
@@ -961,5 +961,10 @@ theorem kMaxCentralizedPaperPrinted_counterexample :
     norm_num
   · rw [kMaxCentralizedFixedTotal_def, hα1, hα2]
     norm_num
+
+attribute [nolint defsWithUnderscore]
+  apTransmitPower apPowerConstraint qosConstraints IsUserPartition JointProblemFeasible
+  lsfFeatureVec lsfDot lsfNorm cosineSimilarity cosineDistance totalChannelGain
+  kMaxCentralized kMaxDistributed kMaxCentralizedFixedTotal kMaxCentralizedPaperPrinted
 
 end Papers.arxiv_2510_12406

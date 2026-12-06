@@ -1,10 +1,10 @@
-# The Shannon Capacity of Graph Powers (`arXiv:2510.16151`)
+# The Shannon Capacity of Graph Powers (`arXiv:2510.16151v1`)
 
 Lean 4 formalization of *The Shannon Capacity of Graph Powers* by Aida Abiad, Cristina Dalfó, and Miquel Àngel Fiol, strictly inside `namespace Papers.arxiv_2510_16151` and proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All statements below refer to the compiled LaTeX source `main.tex` (`arXiv:2510.16151`, *The Shannon Capacity of Graph Powers* by Aida Abiad, Cristina Dalfó, and Miquel Àngel Fiol). Every quantitative discrepancy is witnessed by an explicit `sorry`-free counterexample theorem in [`Errata.lean`](Papers/arxiv_2510_16151/Errata.lean) proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), paired with the amended statement in the main modules.
+All statements below refer to the compiled LaTeX source `main.tex` (`arXiv:2510.16151v1`, *The Shannon Capacity of Graph Powers* by Aida Abiad, Cristina Dalfó, and Miquel Àngel Fiol). Every quantitative discrepancy is witnessed by an explicit `sorry`-free counterexample theorem in [`Errata.lean`](Papers/arxiv_2510_16151/Errata.lean) proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), paired with the amended statement in the main modules.
 
 ### 1. Missing `d ≥ 2` Hypothesis in Corollary 3.3(ii) (`main.tex:465-469`)
 
@@ -73,7 +73,7 @@ All statements below refer to the compiled LaTeX source `main.tex` (`arXiv:2510.
 - **Title**: *The Shannon Capacity of Graph Powers*
 - **Author(s)**: Aida Abiad, Cristina Dalfó, Miquel Àngel Fiol
 - **Copyright**: Copyright © 2025 Aida Abiad, Cristina Dalfó, Miquel Àngel Fiol (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.16151 (`arXiv:2510.16151`); DOI: https://doi.org/10.1109/tit.2025.3628011; IEEE Transactions on Information Theory
+- **Source**: https://arxiv.org/abs/2510.16151 (`arXiv:2510.16151v1`); DOI: https://doi.org/10.1109/tit.2025.3628011; IEEE Transactions on Information Theory
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

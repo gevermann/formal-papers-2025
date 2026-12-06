@@ -483,6 +483,7 @@ section LollipopAndTadpole
 /-- **Lollipop Graph $L_{M,N}$ (`main.tex:221, 270-272, 288`)**: Fusion of the complete graph $K_M$
 on `Fin M` with the path graph $P_N$ on `Fin N` via a single bridge edge between the shared vertex
 `Sum.inl 0` and the path attachment vertex `Sum.inr 0`. -/
+@[nolint defsWithUnderscore]
 def lollipopGraph (M N : ℕ) : SimpleGraph (Fin M ⊕ Fin N) :=
   fusePath (⊤ : SimpleGraph (Fin M)) N
 
@@ -497,6 +498,7 @@ theorem lollipopGraph_adj {M N : ℕ} {u v : Fin M ⊕ Fin N} :
   cases u <;> cases v <;> rfl
 
 /-- Decidability of adjacency on `lollipopGraph M N`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelLollipopGraphAdj (M N : ℕ) : DecidableRel (lollipopGraph M N).Adj := by
   intro u v
   cases u with
@@ -693,6 +695,7 @@ theorem eccent_lollipopGraph_path {M N : ℕ} (hM : 2 ≤ M) (hN : 1 ≤ N) :
 /-- **Tadpole Graph $T_{M,N}$ (`main.tex:221, 273-275, 288`)**: Fusion of the cycle graph $C_M$
 on `Fin M` with the path graph $P_N$ on `Fin N` via a single bridge edge between the shared vertex
 `Sum.inl 0` and the path attachment vertex `Sum.inr 0`. -/
+@[nolint defsWithUnderscore]
 def tadpoleGraph (M N : ℕ) : SimpleGraph (Fin M ⊕ Fin N) :=
   fusePath (SimpleGraph.cycleGraph M) N
 
@@ -707,6 +710,7 @@ theorem tadpoleGraph_adj {M N : ℕ} {u v : Fin M ⊕ Fin N} :
   cases u <;> cases v <;> rfl
 
 /-- Decidability of adjacency on `tadpoleGraph M N`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelTadpoleGraphAdj (M N : ℕ) : DecidableRel (tadpoleGraph M N).Adj := by
   intro u v
   cases u with
@@ -919,6 +923,7 @@ section RingLattice
 /-- **Ring-Lattice Graph $RL_{N,k}$ (`main.tex:430-453`)**: The $k$-nearest-neighbor ring-lattice
 graph on `Fin N`, where distinct vertices $i, j$ are adjacent iff their cyclic distance
 `SimpleGraph.cycleDist N i j` is at most $\lfloor k / 2 \rfloor$. -/
+@[nolint defsWithUnderscore]
 def ringLattice (N k : ℕ) : SimpleGraph (Fin N) where
   Adj i j := i ≠ j ∧ SimpleGraph.cycleDist N i j ≤ k / 2
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by rw [SimpleGraph.cycleDist_comm]; exact h.2⟩⟩
@@ -930,6 +935,7 @@ theorem ringLattice_adj {N k : ℕ} {i j : Fin N} :
   Iff.rfl
 
 /-- Decidability of adjacency on `ringLattice N k`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelRingLatticeAdj (N k : ℕ) : DecidableRel (ringLattice N k).Adj :=
   fun i j ↦ decidable_of_iff (i ≠ j ∧ SimpleGraph.cycleDist N i j ≤ k / 2) ringLattice_adj.symm
 

@@ -45,7 +45,7 @@ observability.
 
 ## Source correspondence
 
-* Section 2, Remark 2.5 (`\label{samekernel}`, lines 224–227):
+* Section 2, Remark 2.5 (lines 224–227):
   `LinearFlow.isObservable_ker_iff_of_ker_eq`,
   `LinearFlow.isLocallyObservable_ker_iff_of_ker_eq`.
 * Section 2, Equation (2.1), Proposition 2.6, and
@@ -61,7 +61,7 @@ observability.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19899
 
@@ -108,9 +108,9 @@ def IsPiConjugated (π : G ≃ₜ* G) (φ ψ : LinearFlow I G) : Prop :=
   ∀ (t : ℝ) (x : G), π (φ t x) = ψ t (π x)
 
 theorem isPiConjugated_def (π : G ≃ₜ* G) (φ ψ : LinearFlow I G) :
-    IsPiConjugated π φ ψ = ∀ (t : ℝ) (x : G), π (φ t x) = ψ t (π x) := rfl
+    IsPiConjugated π φ ψ = ∀ (t : ℝ) (x : G), π (φ t x) = ψ t (π x) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isPiConjugated_iff (π : G ≃ₜ* G) (φ ψ : LinearFlow I G) :
     IsPiConjugated π φ ψ ↔ ∀ (t : ℝ) (x : G), π (φ t x) = ψ t (π x) := Iff.rfl
 
@@ -141,13 +141,16 @@ theorem map_indistinguishableSubgroup_ker_of_isPiConjugated
   ext y
   rw [Subgroup.mem_map]
   constructor
-  · rintro ⟨x, hx, rfl⟩ t
+  · rintro ⟨x, hx, rfl⟩
+    rw [LinearFlow.mem_indistinguishableSubgroup]
+    intro t
     change h (π.symm (ψ t (π x))) = 1
     rw [← hconj t x, π.symm_apply_apply]
-    exact hx t
+    exact (φ.mem_indistinguishableSubgroup _).mp hx t
   · intro hy
-    refine ⟨π.symm y, fun t ↦ ?_, π.apply_symm_apply y⟩
-    have hyt : h (π.symm (ψ t y)) = 1 := hy t
+    refine ⟨π.symm y, (LinearFlow.mem_indistinguishableSubgroup _ _).mpr fun t ↦ ?_,
+      π.apply_symm_apply y⟩
+    have hyt : h (π.symm (ψ t y)) = 1 := (ψ.mem_indistinguishableSubgroup _).mp hy t
     change h (φ t (π.symm y)) = 1
     rwa [(isPiConjugated_iff_symm π φ ψ).mp hconj t y]
 
@@ -161,13 +164,17 @@ theorem map_forwardIndistinguishableSubgroup_ker_of_isPiConjugated
   ext y
   rw [Subgroup.mem_map]
   constructor
-  · rintro ⟨x, hx, rfl⟩ t ht
+  · rintro ⟨x, hx, rfl⟩
+    rw [LinearFlow.mem_forwardIndistinguishableSubgroup]
+    intro t ht
     change h (π.symm (ψ t (π x))) = 1
     rw [← hconj t x, π.symm_apply_apply]
-    exact hx t ht
+    exact (φ.mem_forwardIndistinguishableSubgroup _).mp hx t ht
   · intro hy
-    refine ⟨π.symm y, fun t ht ↦ ?_, π.apply_symm_apply y⟩
-    have hyt : h (π.symm (ψ t y)) = 1 := hy t ht
+    refine ⟨π.symm y, (LinearFlow.mem_forwardIndistinguishableSubgroup _ _).mpr fun t ht ↦ ?_,
+      π.apply_symm_apply y⟩
+    have hyt : h (π.symm (ψ t y)) = 1 :=
+      (ψ.mem_forwardIndistinguishableSubgroup _).mp hy t ht
     change h (φ t (π.symm y)) = 1
     rwa [(isPiConjugated_iff_symm π φ ψ).mp hconj t y]
 
@@ -177,11 +184,14 @@ theorem map_fixedSubgroup_of_isPiConjugated
     φ.fixedSubgroup.map π.toMonoidHom = ψ.fixedSubgroup := by
   ext y
   rw [Subgroup.mem_map]
-  refine ⟨?_, fun hy ↦ ⟨π.symm y, fun t ↦ ?_, π.apply_symm_apply y⟩⟩
-  · rintro ⟨x, hx, rfl⟩ t
+  refine ⟨?_, fun hy ↦ ⟨π.symm y, (LinearFlow.mem_fixedSubgroup _).mpr fun t ↦ ?_,
+    π.apply_symm_apply y⟩⟩
+  · rintro ⟨x, hx, rfl⟩
+    rw [LinearFlow.mem_fixedSubgroup]
+    intro t
     change ψ t (π x) = π x
-    rw [← hconj t x, hx t]
-  · rw [(isPiConjugated_iff_symm π φ ψ).mp hconj t y, hy t]
+    rw [← hconj t x, (φ.mem_fixedSubgroup).mp hx t]
+  · rw [(isPiConjugated_iff_symm π φ ψ).mp hconj t y, (ψ.mem_fixedSubgroup).mp hy t]
 
 /-- Under a `π`-conjugation between `φ` and `ψ`, `(φ, cosetProj (ker h))` is globally observable if
 and only if `(ψ, cosetProj (ker (h ∘ π⁻¹)))` is globally observable. -/
@@ -202,18 +212,21 @@ theorem isLocallyObservable_ker_iff_of_isPiConjugated
     φ.IsLocallyObservable h.ker ↔ ψ.IsLocallyObservable (h.comp π.symm.toMonoidHom).ker := by
   have forward {π' : G ≃ₜ* G} {φ' ψ' : LinearFlow I G} (hc : IsPiConjugated π' φ' ψ')
       (f : G →* H') (hloc : φ'.IsLocallyObservable f.ker) :
-      ψ'.IsLocallyObservable (f.comp π'.symm.toMonoidHom).ker := fun y₁ ↦ by
+      ψ'.IsLocallyObservable (f.comp π'.symm.toMonoidHom).ker := by
+    rw [LinearFlow.isLocallyObservable_iff] at hloc ⊢
+    intro y₁
     obtain ⟨U, hU, hsep⟩ := (φ'.isLocallyObservableAt_iff f.ker (π'.symm y₁)).mp
       (hloc (π'.symm y₁))
-    refine ⟨π'.symm ⁻¹' U, π'.symm.continuous.continuousAt.preimage_mem_nhds hU,
-      fun y₂ hy₂U hy₂ ↦ ?_⟩
+    refine (ψ'.isLocallyObservableAt_iff _ y₁).mpr ⟨π'.symm ⁻¹' U,
+      π'.symm.continuous.continuousAt.preimage_mem_nhds hU, fun y₂ hy₂U hy₂ ↦ ?_⟩
     obtain ⟨t, ht, hnot⟩ := hsep (π'.symm y₂) hy₂U fun heq ↦ hy₂ (π'.symm.injective heq)
     refine ⟨t, ht, ?_⟩
-    rw [cosetProj_ne_iff, MonoidHom.mem_ker, MonoidHom.comp_apply]
+    rw [MonoidHom.mem_ker, MonoidHom.comp_apply]
     intro hmem
     apply hnot
     rw [MonoidHom.mem_ker, ← map_inv π'.symm, ← map_mul π'.symm,
       (isPiConjugated_iff_symm π' φ' ψ').mp hc t (y₁ * y₂⁻¹), ψ'.map_mul, ψ'.map_inv]
+    rw [ψ'.map_mul, ψ'.map_inv] at hmem
     exact hmem
   refine ⟨forward hconj h, fun hψ ↦ ?_⟩
   have hback := forward hconj.symm (h.comp π.symm.toMonoidHom) hψ
@@ -268,15 +281,15 @@ theorem fixedSubgroup_inf_ker_eq_bot_iff_of_isPiConjugated
     rw [Subgroup.mem_map]
     constructor
     · rintro ⟨x, ⟨hfix, hker⟩, rfl⟩
-      refine ⟨fun t ↦ ?_, ?_⟩
+      refine ⟨(ψ.mem_fixedSubgroup).mpr fun t ↦ ?_, ?_⟩
       · change ψ t (π x) = π x
-        rw [← hconj t x, hfix t]
+        rw [← hconj t x, (φ.mem_fixedSubgroup).mp hfix t]
       · change h (π.symm (π x)) = 1
         rw [π.symm_apply_apply]
         exact hker
     · rintro ⟨hfix, hker⟩
-      refine ⟨π.symm y, ⟨fun t ↦ ?_, ?_⟩, π.apply_symm_apply y⟩
-      · rw [(isPiConjugated_iff_symm π φ ψ).mp hconj t y, hfix t]
+      refine ⟨π.symm y, ⟨(φ.mem_fixedSubgroup).mpr fun t ↦ ?_, ?_⟩, π.apply_symm_apply y⟩
+      · rw [(isPiConjugated_iff_symm π φ ψ).mp hconj t y, (ψ.mem_fixedSubgroup).mp hfix t]
       · exact hker
   rw [← hmap]
   exact (Subgroup.map_eq_bot_iff_of_injective _ π.injective).symm
@@ -334,7 +347,8 @@ theorem isLocallyObservable_and_not_isObservable_trivial_integerLatticeSubgroup 
     (φ.isLocallyObservable_iff_discreteTopology isClosed_integerLatticeSubgroup).mpr hdisc
   have hne : φ.fixedSubgroup ⊓ integerLatticeSubgroup ≠ ⊥ := fun hbot ↦ by
     have hmem : Multiplicative.ofAdd (1 : ℝ) ∈ φ.fixedSubgroup ⊓ integerLatticeSubgroup :=
-      ⟨fun _ ↦ rfl, AddSubgroup.mem_zmultiples (1 : ℝ)⟩
+      ⟨(φ.mem_fixedSubgroup).mpr fun _ ↦ LinearFlow.trivial_apply _ _,
+        AddSubgroup.mem_zmultiples (1 : ℝ)⟩
     rw [hbot, Subgroup.mem_bot] at hmem
     exact one_ne_zero (congrArg Multiplicative.toAdd hmem)
   have hnobs : ¬ φ.IsObservable integerLatticeSubgroup := fun hobs ↦
@@ -359,7 +373,8 @@ def realLineScalingFlow : LinearFlow 𝓘(ℝ, ℝ) RealLineLieGroup where
 
 @[simp, grind =]
 theorem realLineScalingFlow_apply (t : ℝ) (g : RealLineLieGroup) :
-    realLineScalingFlow t g = Multiplicative.ofAdd (Real.exp t * g.toAdd) := rfl
+    realLineScalingFlow t g = Multiplicative.ofAdd (Real.exp t * g.toAdd) := by
+  rw [LinearFlow.apply_def]; rfl
 
 /-- Under `realLineScalingFlow` modulo the discrete subgroup `ℤ`, the indistinguishability subgroup
 is trivial (`= ⊥`), so `realLineScalingFlow` is globally observable modulo `ℤ`. -/
@@ -373,7 +388,7 @@ theorem isObservable_realLineScalingFlow_integerLatticeSubgroup :
   have hpos : 0 < |g.toAdd| := abs_pos.mpr hx0
   let t : ℝ := Real.log ((2 : ℝ)⁻¹ / |g.toAdd|)
   have hexp : Real.exp t = (2 : ℝ)⁻¹ / |g.toAdd| := Real.exp_log (div_pos (by norm_num) hpos)
-  have hgt := hg t
+  have hgt := (realLineScalingFlow.mem_indistinguishableSubgroup integerLatticeSubgroup).mp hg t
   rw [mem_integerLatticeSubgroup_iff, realLineScalingFlow_apply, toAdd_ofAdd, hexp] at hgt
   obtain ⟨k, hk⟩ := AddSubgroup.mem_zmultiples_iff.mp hgt
   have hcalc : |((2 : ℝ)⁻¹ / |g.toAdd|) * g.toAdd| = (2 : ℝ)⁻¹ := by

@@ -20,6 +20,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Order.Filter.Extr
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Definitions for Lossless Convexification with Discrete-Valued Inputs
@@ -68,7 +69,7 @@ optimal control formulations in `main.tex` (`arXiv:2511.07711v1`):
   `augmentedInputSetNonneg` preserves the literal $[0, \bar{u}]$ set for comparison and
   counterexamples.
 - `IsMayerStronglyNormal` captures the literal $\mathbb{R}^{n+1} \setminus \{0\}$ quantifier of
-   (which fails on abnormal directions such as $(0, 1)$ when $\psi = 0$
+  Definition 1 (`main.tex:368`, which fails on abnormal directions such as $(0, 1)$ when $\psi = 0$
   and $|\mathcal{U}| \ge 2$); `IsMayerNormalExtremalStronglyNormal`,
   `IsStandardMayerStronglyNormal`, and `IsLagrangeStronglyNormal` distinguish normal-extremal,
   Mayer, and Lagrange normality.
@@ -77,7 +78,7 @@ optimal control formulations in `main.tex` (`arXiv:2511.07711v1`):
   requiring $\underline{u} \le \psi(u)$ on $\mathrm{conv}(\mathcal{U})$ in Lemma 3 and Theorem 1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_07711
 
@@ -90,6 +91,7 @@ section CostAndEpigraph
 
 /-- The $\ell^1$ norm $\|u\|_1 = \sum_{i} |u_i|$ on `EuclideanSpace ℝ (Fin m)`, reusing canonical
 `EuclideanSpace.l1Norm`. -/
+@[nolint defsWithUnderscore]
 abbrev l1Norm {m : ℕ} (u : EuclideanSpace ℝ (Fin m)) : ℝ :=
   EuclideanSpace.l1Norm u
 
@@ -105,6 +107,7 @@ theorem l1Norm_convexOn {m : ℕ} : ConvexOn ℝ Set.univ (l1Norm (m := m)) := b
 
 /-- Real epigraph $\mathrm{epi}(\psi) = \{(u, \mu) \in U \times \mathbb{R} \mid \psi(u) \le \mu\}$.
 -/
+@[expose, nolint defsWithUnderscore]
 def epigraphSet {U : Type*} (ψ : U → ℝ) : Set (U × ℝ) :=
   {p | ψ p.1 ≤ p.2}
 
@@ -120,6 +123,7 @@ lemma mem_epigraphSet_iff {U : Type*} {ψ : U → ℝ} {p : U × ℝ} :
 /-- A real-valued function $\psi : U \to \mathbb{R}$ is **polyhedral convex** if its epigraph
 $\mathrm{epi}(\psi) \subseteq U \times \mathbb{R}$ is a convex polyhedron in the sense of
 `TauCeti.IsConvexPolyhedron`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPolyhedralConvexFun {U : Type*} [AddCommGroup U] [Module ℝ U] [TopologicalSpace U]
     (ψ : U → ℝ) : Prop :=
   TauCeti.IsConvexPolyhedron (epigraphSet ψ)
@@ -231,11 +235,13 @@ section AugmentedInputSets
 
 /-- Minimum cost $\underline{u} = \min_{u \in \mathcal{U}} \psi(u)$ over a finite nonempty
 input set $\mathcal{U}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def minCost {U : Type*} (Uset : Finset U) (hU : Uset.Nonempty) (ψ : U → ℝ) : ℝ :=
   Uset.inf' hU ψ
 
 /-- Maximum cost $\bar{u} = \max_{u \in \mathcal{U}} \psi(u)$ over a finite nonempty
 input set $\mathcal{U}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maxCost {U : Type*} (Uset : Finset U) (hU : Uset.Nonempty) (ψ : U → ℝ) : ℝ :=
   Uset.sup' hU ψ
 
@@ -284,6 +290,7 @@ lemma convexHull_le_maxCost {U : Type*} [AddCommGroup U] [Module ℝ U] {Uset : 
 $\mathcal{U}_e = \{(u, \mu) \in U \times \mathbb{R} \mid u \in \mathcal{U},\,
 \underline{u} \le \mu \le \bar{u},\, \psi(u) \le \mu\}$ using the consistent lower bound
 $\underline{u}$. -/
+@[expose, nolint defsWithUnderscore]
 def augmentedInputSet {U : Type*} (Uset : Finset U) (hU : Uset.Nonempty) (ψ : U → ℝ) :
     Set (U × ℝ) :=
   {p | p.1 ∈ Uset ∧ minCost Uset hU ψ ≤ p.2 ∧ p.2 ≤ maxCost Uset hU ψ ∧ ψ p.1 ≤ p.2}
@@ -304,7 +311,8 @@ lemma mem_augmentedInputSet_iff {U : Type*} {Uset : Finset U} {hU : Uset.Nonempt
 
 /-- Literal source augmented discrete input set
 $\mathcal{U}_e^{\mathrm{lit}} = \{(u, \mu) \in U \times \mathbb{R} \mid u \in \mathcal{U},\,
-0 \le \mu \le \bar{u},\, \psi(u) \le \mu\}$ (matching equation (206) of the paper). -/
+0 \le \mu \le \bar{u},\, \psi(u) \le \mu\}$ (matching `main.tex:206`). -/
+@[expose, nolint defsWithUnderscore]
 def augmentedInputSetNonneg {U : Type*} (Uset : Finset U) (hU : Uset.Nonempty) (ψ : U → ℝ) :
     Set (U × ℝ) :=
   {p | p.1 ∈ Uset ∧ 0 ≤ p.2 ∧ p.2 ≤ maxCost Uset hU ψ ∧ ψ p.1 ≤ p.2}
@@ -340,6 +348,7 @@ lemma augmentedInputSetNonneg_eq_augmentedInputSet {U : Type*} {Uset : Finset U}
 /-- Relaxed convex augmented input set
 $\tilde{\mathcal{U}}_e = (\mathrm{conv}(\mathcal{U}) \times [\underline{u}, \bar{u}]) \cap
 \mathrm{epi}(\psi)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def relaxedAugmentedSet {U : Type*} [AddCommGroup U] [Module ℝ U] (Uset : Finset U)
     (hU : Uset.Nonempty) (ψ : U → ℝ) : Set (U × ℝ) :=
   (convexHull ℝ (Uset : Set U) ×ˢ Set.Icc (minCost Uset hU ψ) (maxCost Uset hU ψ)) ∩
@@ -394,6 +403,7 @@ lemma relaxedAugmentedSet_nonempty {U : Type*} [AddCommGroup U] [Module ℝ U] (
 
 /-- Geometric vertex-preservation Assumption (A1):
 $\mathrm{ex}(\tilde{\mathcal{U}}_e) = \{(u, \psi(u)) \mid u \in \mathcal{U}\}$. -/
+@[expose, nolint defsWithUnderscore]
 def AssumptionA1 {U : Type*} [AddCommGroup U] [Module ℝ U] (Uset : Finset U)
     (hU : Uset.Nonempty) (ψ : U → ℝ) : Prop :=
   (relaxedAugmentedSet Uset hU ψ).extremePoints ℝ = (fun u ↦ (u, ψ u)) '' (Uset : Set U)
@@ -421,6 +431,7 @@ section DynamicsAndNormality
 
 /-- Vector field $f(t, x, u) = A(t)x + B(t)u$ of the linear time-varying system on
 `EuclideanSpace ℝ (Fin n)` with controls in `EuclideanSpace ℝ (Fin m)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ltvDrift {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (t : ℝ) (x : EuclideanSpace ℝ (Fin n))
     (u : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n) :=
@@ -441,6 +452,7 @@ lemma ltvDrift_apply {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
 
 /-- Augmented vector field $\hat{f}(t, (x, x_c), (u, \mu)) = (A(t)x + B(t)u, \mu)$ on
 `WithLp 2 (EuclideanSpace ℝ (Fin n) × ℝ)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def augmentedDrift {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (t : ℝ)
     (xhat : WithLp 2 (EuclideanSpace ℝ (Fin n) × ℝ))
@@ -465,6 +477,7 @@ lemma augmentedDrift_ofLp {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
 
 /-- Lagrange-form Pontryagin Hamiltonian $H_1(t, x, u, p) = \psi(u) + \langle p, A(t)x + B(t)u
 \rangle$ instantiated via `Dynamics.pontryaginHamiltonian`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lagrangeHamiltonian {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (ψ : EuclideanSpace ℝ (Fin m) → ℝ)
     (t : ℝ) (x p : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) : ℝ :=
@@ -499,6 +512,7 @@ lemma lagrangeHamiltonian_split {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) 
 
 /-- Mayer-form Pontryagin Hamiltonian $H_2(t, \hat{x}, \hat{u}, p, p_c) =
 \langle p, A(t)x + B(t)u\rangle + p_c \mu$ via `Dynamics.pontryaginHamiltonian`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mayerHamiltonian {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (t : ℝ)
     (xhat phat : WithLp 2 (EuclideanSpace ℝ (Fin n) × ℝ))
@@ -542,6 +556,7 @@ lemma mayerHamiltonian_split {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ
 
 /-- Co-state ODE solution predicate $\dot{p}(t) = -A(t)^\top p(t)$ on $[0, t_f]$ for an LTV
 system. -/
+@[expose, nolint defsWithUnderscore]
 def IsLtvAdjoint {n : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ) (tf : ℝ)
     (p : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
   ContinuousOn p (Set.Icc 0 tf) ∧
@@ -562,6 +577,7 @@ lemma isLtvAdjoint_iff {n : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) ℝ} {tf : 
 
 /-- Augmented co-state ODE solution predicate $(\dot{p}(t), \dot{p}_c(t)) = (-A(t)^\top p(t), 0)$
 on $[0, t_f]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsAugmentedLtvAdjoint {n : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ) (tf : ℝ)
     (p : ℝ → EuclideanSpace ℝ (Fin n)) (pc : ℝ → ℝ) : Prop :=
   IsLtvAdjoint A tf p ∧ ContinuousOn pc (Set.Icc 0 tf) ∧
@@ -589,6 +605,7 @@ lemma IsAugmentedLtvAdjoint.pc_eq_const {n : ℕ} {A : ℝ → Matrix (Fin n) (F
     (fun s hs ↦ (hadj.2.2 s (Set.Ico_subset_Icc_self hs)).hasDerivWithinAt) t ht
 
 /-- Control-level uniqueness of a minimizer of $f$ on a set $K$. -/
+@[expose, nolint defsWithUnderscore]
 def HasUniqueMinOn {α : Type*} (f : α → ℝ) (K : Set α) : Prop :=
   ∃ u ∈ K, IsMinOn f K u ∧ ∀ v ∈ K, IsMinOn f K v → v = u
 
@@ -605,6 +622,7 @@ lemma hasUniqueMinOn_iff {α : Type*} {f : α → ℝ} {K : Set α} :
 $K \subseteq \mathbb{R}^m \times \mathbb{R}$ if for every nonzero initial augmented co-state
 $(p_0, p_{c0}) \neq 0$ and every augmented adjoint solution $(p, p_c)$ starting at $(p_0, p_{c0})$,
 the Mayer Hamiltonian minimizer over $K$ is unique for all but finitely many $t \in [0, t_f]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMayerStronglyNormal {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (tf : ℝ)
     (K : Set (EuclideanSpace ℝ (Fin m) × ℝ)) : Prop :=
@@ -642,6 +660,7 @@ lemma isMayerStronglyNormal_iff {n m : ℕ} {A : ℝ → Matrix (Fin n) (Fin n) 
 
 /-- Repaired normal-extremal Mayer strong normality ($p_c \equiv 1$ and $p_0 \neq 0$) of
 $(\hat{A}, \hat{B})$ with respect to $K \subseteq \mathbb{R}^m \times \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMayerNormalExtremalStronglyNormal {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (tf : ℝ)
     (K : Set (EuclideanSpace ℝ (Fin m) × ℝ)) : Prop :=
@@ -679,6 +698,7 @@ lemma isMayerNormalExtremalStronglyNormal_iff {n m : ℕ} {A : ℝ → Matrix (F
 
 /-- Standard Mayer-form strong normality of $(A, B)$ with respect to $W \subseteq \mathbb{R}^m$:
 uniqueness of $\arg\min_{u \in W} p(t)^\top B(t) u$ off a finite set for every $p_0 \neq 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStandardMayerStronglyNormal {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (tf : ℝ)
     (W : Set (EuclideanSpace ℝ (Fin m))) : Prop :=
@@ -714,6 +734,7 @@ lemma isStandardMayerStronglyNormal_iff {n m : ℕ} {A : ℝ → Matrix (Fin n) 
 /-- Lagrange-form strong normality of $(A, B, \psi)$ with respect to $W \subseteq \mathbb{R}^m$:
 uniqueness of $\arg\min_{u \in W} (p(t)^\top B(t) u + \psi(u))$ off a finite set for every
 $p_0 \neq 0$ (matching the proof of Lemma 3 in the source). -/
+@[expose, nolint defsWithUnderscore]
 def IsLagrangeStronglyNormal {n m : ℕ} (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (ψ : EuclideanSpace ℝ (Fin m) → ℝ) (tf : ℝ)
     (W : Set (EuclideanSpace ℝ (Fin m))) : Prop :=

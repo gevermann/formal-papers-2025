@@ -14,17 +14,17 @@ public import Papers.arxiv_2503_18974.Defs
 # Loop Invariants and Correctness of Frequency-Based Maximal Square Detection
 
 This module formalizes the correctness invariants and soundness/completeness of Algorithm 1
-(`\label{alg:freqbased}`, Section 3.3 of `arXiv:2503.18974v4`; Section 4.1, Theorems 1–2 and
-Corollary 1 of `arXiv:2503.18974v1`):
+(Section 3.3 of `arXiv:2503.18974v4`; Section 4.1, Theorems 1–2 and
+Corollary 1 of the earlier `v1` preprint):
 1. **Outer Loop Invariant** (`outer_loop_invariant` / `outer_loop_invariant_at_row`): after
    processing rows $0, \dots, r - 1$ (and in particular row $i$), `freq j` equals the vertical
    consecutive-ones count `colConsecOnes M r _ j`.
 2. **Inner Loop Invariant** (`inner_loop_invariant`, `stepCell_trigger_confirms_rect`,
    `stepCell_trigger_confirms_square`): along a fixed row $i$, before a threshold trigger
    fires, `counter` equals the length of the contiguous trailing horizontal run of columns where
-   `freq j ≥ checkMaxHeight`, and whenever `counter` reaches `checkMaxWidth`, a contiguous
-   `checkMaxHeight × checkMaxWidth` subrectangle (and hence square when thresholds match) of ones
-   ending at $(i, j)$ is confirmed.
+   `freq j ≥ checkMaxSideLength`, and whenever `counter` reaches `checkMaxSideLength`, a
+   contiguous `checkMaxSideLength × checkMaxSideLength` subrectangle (square) of ones ending at
+   $(i, j)$ is confirmed.
 3. **Single-Pass Maximal Square Detection Correctness**
    (`maximalSquareSideAlg_eq_maxSquareSide`, `maximalSquareAreaAlg_eq_maxSquareArea`,
    `maximalSquareAreaAlg_eq_stdDPMaxArea`): exact equality between the single-pass algorithm
@@ -45,17 +45,17 @@ Corollary 1 of `arXiv:2503.18974v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.18974v4`, Sec. 3.3; `v1` Theorem 1):
+- `main.tex` (`arXiv:2503.18974v4`, Sec. 3.3; earlier `v1` Theorem 1):
   `outer_loop_invariant`, `outer_loop_invariant_at_row`.
-- `main.tex` (`arXiv:2503.18974v4`, Sec. 3.3; `v1` Theorem 2):
+- `main.tex` (`arXiv:2503.18974v4`, Sec. 3.3; earlier `v1` Theorem 2):
   `inner_loop_invariant`, `stepCell_trigger_confirms_rect`,
   `stepCell_trigger_confirms_square`.
-- `main.tex` (`arXiv:2503.18974v4`, Sec. 3.3; `v1` Corollary 1):
+- `main.tex` (`arXiv:2503.18974v4`, Sec. 3.3; earlier `v1` Corollary 1):
   `maximalSquareSideAlg_eq_maxSquareSide`, `maximalSquareAreaAlg_eq_maxSquareArea`,
   `maximalSquareSideAlg_eq_stdDPMaxSide`, `maximalSquareAreaAlg_eq_stdDPMaxArea`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_18974
 
@@ -65,7 +65,7 @@ section PrefixInvariants
 
 /-- Predicate asserting that $M$ contains a $k \times k$ subsquare of `true` entries ending in some
 row strictly before $r$ (holding vacuously for $k = 0$). -/
-def HasSquareUpToRow {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (r k : ℕ) : Prop :=
+@[expose] def HasSquareUpToRow {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (r k : ℕ) : Prop :=
   k = 0 ∨ ∃ (i : Fin m) (_ : i.1 < r) (j : Fin n), HasSquareEndingAt M i j k
 
 /-- Definitional equality for `Matrix.HasSquareUpToRow`. -/
@@ -156,26 +156,24 @@ theorem stepRowPrefix_foundMaxWidth_mono {n : ℕ} (s : FreqSquareState n) (row 
 /-- Monotonicity of `foundMaxWidth` across `Matrix.stepRow`. -/
 theorem stepRow_foundMaxWidth_le {n : ℕ} (s : FreqSquareState n) (row : Fin n → Bool) :
     s.foundMaxWidth ≤ (stepRow s row).foundMaxWidth := by
-  rw [stepRow_def, endRow_foundMaxWidth]
-  exact stepRowPrefix_foundMaxWidth_le s row le_rfl
+  rw [stepRow_def]
+  exact stepRowPrefix_foundMaxWidth_le (startRow s) row le_rfl
 
-/-- Preservation of threshold relations `checkMaxWidth = foundMaxWidth + 1` and
-`checkMaxHeight = foundMaxWidth + 1` and `counter < checkMaxWidth` across `Matrix.stepCell`. -/
+/-- Preservation of threshold relations `checkMaxSideLength = foundMaxWidth + 1` and
+`counter < checkMaxSideLength` across `Matrix.stepCell`. -/
 theorem stepCell_invariant {n : ℕ} (s : FreqSquareState n) (j : Fin n) (val : Bool)
-    (hw : s.checkMaxWidth = s.foundMaxWidth + 1)
-    (hh : s.checkMaxHeight = s.foundMaxWidth + 1)
-    (hc : s.counter < s.checkMaxWidth) :
-    (stepCell s j val).checkMaxWidth = (stepCell s j val).foundMaxWidth + 1 ∧
-      (stepCell s j val).checkMaxHeight = (stepCell s j val).foundMaxWidth + 1 ∧
-      (stepCell s j val).counter < (stepCell s j val).checkMaxWidth := by
+    (hs : s.checkMaxSideLength = s.foundMaxWidth + 1)
+    (hc : s.counter < s.checkMaxSideLength) :
+    (stepCell s j val).checkMaxSideLength = (stepCell s j val).foundMaxWidth + 1 ∧
+      (stepCell s j val).counter < (stepCell s j val).checkMaxSideLength := by
   cases val
   · rw [stepCell_false]
-    exact ⟨hw, hh, by dsimp; omega⟩
-  · by_cases hlt : s.freq j + 1 < s.checkMaxHeight
+    exact ⟨hs, by dsimp; omega⟩
+  · by_cases hlt : s.freq j + 1 < s.checkMaxSideLength
     · rw [stepCell_true_of_lt s j hlt]
-      exact ⟨hw, hh, by dsimp; omega⟩
-    · have hle : s.checkMaxHeight ≤ s.freq j + 1 := Nat.le_of_not_lt hlt
-      by_cases heq : s.checkMaxWidth = s.counter + 1
+      exact ⟨hs, by dsimp; omega⟩
+    · have hle : s.checkMaxSideLength ≤ s.freq j + 1 := Nat.le_of_not_lt hlt
+      by_cases heq : s.checkMaxSideLength = s.counter + 1
       · rw [stepCell_true_of_trigger s j hle heq]
         dsimp
         omega
@@ -205,24 +203,23 @@ theorem stepRowPrefix_freq {n : ℕ} (s : FreqSquareState n) (row : Fin n → Bo
 @[simp, grind =]
 theorem stepRow_freq {n : ℕ} (s : FreqSquareState n) (row : Fin n → Bool) (j : Fin n) :
     (stepRow s row).freq j = if row j then s.freq j + 1 else 0 := by
-  rw [stepRow_def, endRow_freq, stepRowPrefix_freq s row le_rfl j]
+  rw [stepRow_def, stepRowPrefix_freq (startRow s) row le_rfl j, startRow_freq]
   simp [j.isLt]
 
 /-- Preservation of threshold relations across `Matrix.stepRowPrefix`. -/
 theorem stepRowPrefix_threshold_invariant {n : ℕ} (s : FreqSquareState n) (row : Fin n → Bool)
     {k : ℕ} (hk : k ≤ n)
-    (hw : s.checkMaxWidth = s.foundMaxWidth + 1)
-    (hh : s.checkMaxHeight = s.foundMaxWidth + 1)
-    (hc : s.counter < s.checkMaxWidth) :
-    (stepRowPrefix s row k hk).checkMaxWidth = (stepRowPrefix s row k hk).foundMaxWidth + 1 ∧
-      (stepRowPrefix s row k hk).checkMaxHeight = (stepRowPrefix s row k hk).foundMaxWidth + 1 ∧
-      (stepRowPrefix s row k hk).counter < (stepRowPrefix s row k hk).checkMaxWidth := by
+    (hs : s.checkMaxSideLength = s.foundMaxWidth + 1)
+    (hc : s.counter < s.checkMaxSideLength) :
+    (stepRowPrefix s row k hk).checkMaxSideLength =
+      (stepRowPrefix s row k hk).foundMaxWidth + 1 ∧
+      (stepRowPrefix s row k hk).counter < (stepRowPrefix s row k hk).checkMaxSideLength := by
   induction k with
-  | zero => exact ⟨hw, hh, hc⟩
+  | zero => exact ⟨hs, hc⟩
   | succ k ih =>
-    obtain ⟨hw', hh', hc'⟩ := ih (Nat.le_of_succ_le hk)
+    obtain ⟨hs', hc'⟩ := ih (Nat.le_of_succ_le hk)
     rw [stepRowPrefix_succ]
-    exact stepCell_invariant _ ⟨k, hk⟩ (row ⟨k, hk⟩) hw' hh' hc'
+    exact stepCell_invariant _ ⟨k, hk⟩ (row ⟨k, hk⟩) hs' hc'
 
 /-- **Theorem 1 (Outer Loop Invariant)**: after processing rows $0, \dots, r - 1$ of $M$,
 `freq j` equals `Matrix.colConsecOnes M r hr j` for every column $j \in \mathrm{Fin}\,n$. -/
@@ -243,22 +240,24 @@ theorem outer_loop_invariant_at_row {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool
       colConsecOnes M (i.1 + 1) i.isLt j :=
   outer_loop_invariant M i.isLt j
 
-/-- End-of-row threshold and counter invariants for `Matrix.runRowsPrefix`. -/
+/-- Outer-loop threshold and counter invariants for `Matrix.runRowsPrefix`:
+`checkMaxSideLength = foundMaxWidth + 1` and `counter < checkMaxSideLength`. -/
 theorem runRowsPrefix_invariants {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     {r : ℕ} (hr : r ≤ m) :
-    (runRowsPrefix M r hr).checkMaxWidth = (runRowsPrefix M r hr).foundMaxWidth + 1 ∧
-      (runRowsPrefix M r hr).checkMaxHeight = (runRowsPrefix M r hr).foundMaxWidth + 1 ∧
-      (runRowsPrefix M r hr).counter = 0 := by
+    (runRowsPrefix M r hr).checkMaxSideLength = (runRowsPrefix M r hr).foundMaxWidth + 1 ∧
+      (runRowsPrefix M r hr).counter < (runRowsPrefix M r hr).checkMaxSideLength := by
   induction r with
   | zero => simp
   | succ r ih =>
-    obtain ⟨hw, hh, hc0⟩ := ih (Nat.le_of_succ_le hr)
-    have hc : (runRowsPrefix M r (Nat.le_of_succ_le hr)).counter <
-        (runRowsPrefix M r (Nat.le_of_succ_le hr)).checkMaxWidth := by omega
-    obtain ⟨hw', hh', _⟩ :=
-      stepRowPrefix_threshold_invariant _ (fun j ↦ M ⟨r, hr⟩ j) le_rfl hw hh hc
+    obtain ⟨hs, _⟩ := ih (Nat.le_of_succ_le hr)
+    have hStart :
+        (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr))).checkMaxSideLength =
+          (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr))).foundMaxWidth + 1 ∧
+        (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr))).counter <
+          (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr))).checkMaxSideLength := by
+      simp [hs]
     rw [runRowsPrefix_succ, stepRow_def]
-    exact ⟨hw', hh', rfl⟩
+    exact stepRowPrefix_threshold_invariant _ (fun j ↦ M ⟨r, hr⟩ j) le_rfl hStart.1 hStart.2
 
 end PrefixInvariants
 
@@ -266,107 +265,99 @@ section InnerLoopAndCorrectness
 
 private lemma stepRowPrefix_runRowsPrefix_threshold_invs {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) {k : ℕ} (hk : k ≤ n) :
-    (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-        (fun j ↦ M i j) k hk).checkMaxWidth =
-      (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+        (fun j ↦ M i j) k hk).checkMaxSideLength =
+      (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
         (fun j ↦ M i j) k hk).foundMaxWidth + 1 ∧
-    (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-        (fun j ↦ M i j) k hk).checkMaxHeight =
-      (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-        (fun j ↦ M i j) k hk).foundMaxWidth + 1 ∧
-    (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
         (fun j ↦ M i j) k hk).counter <
-      (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-        (fun j ↦ M i j) k hk).checkMaxWidth := by
-  obtain ⟨hw, hh, hc0⟩ := runRowsPrefix_invariants M (Nat.le_of_lt i.isLt)
-  exact stepRowPrefix_threshold_invariant _ _ hk hw hh (by omega)
+      (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+        (fun j ↦ M i j) k hk).checkMaxSideLength := by
+  obtain ⟨hs, _⟩ := runRowsPrefix_invariants M (Nat.le_of_lt i.isLt)
+  exact stepRowPrefix_threshold_invariant _ _ hk (by simpa using hs) (by simp; omega)
 
 /-- **Theorem 2 (Inner Loop Confirmation — General Rectangle & Square)**: at column $j$ of row
 $i$, starting from any inner-loop state `s` satisfying the column-run invariant
-(`0 < s.checkMaxWidth`, `s.counter ≤ j.1`, trailing `s.counter` columns prior to $j$ have
-`colConsecOnes ≥ s.checkMaxHeight`, and `s.freq j = colConsecOnes M i.1 _ j`), if `M i j = true`,
-`s.checkMaxHeight ≤ s.freq j + 1`, and `s.counter + 1 = s.checkMaxWidth`, then a contiguous
-`s.checkMaxHeight × s.checkMaxWidth` rectangle of `true` entries ending at $(i, j)$ is confirmed. -/
+(`0 < s.checkMaxSideLength`, `s.counter ≤ j.1`, trailing `s.counter` columns prior to $j$ have
+`colConsecOnes ≥ s.checkMaxSideLength`, and `s.freq j = colConsecOnes M i.1 _ j`), if
+`M i j = true`, `s.checkMaxSideLength ≤ s.freq j + 1`, and `s.counter + 1 = s.checkMaxSideLength`,
+then a contiguous `s.checkMaxSideLength × s.checkMaxSideLength` square of `true` entries ending at
+$(i, j)$ is confirmed. -/
 theorem stepCell_trigger_confirms_rect {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin m) (j : Fin n) (s : FreqSquareState n)
-    (hwPos : 0 < s.checkMaxWidth) (hcj : s.counter ≤ j.1)
+    (hsPos : 0 < s.checkMaxSideLength) (hcj : s.counter ≤ j.1)
     (hrun : ∀ dc : Fin s.counter,
-      s.checkMaxHeight ≤ colConsecOnes M (i.1 + 1) i.isLt ⟨j.1 - s.counter + dc.1, by omega⟩)
+      s.checkMaxSideLength ≤ colConsecOnes M (i.1 + 1) i.isLt ⟨j.1 - s.counter + dc.1, by omega⟩)
     (hfreq : s.freq j = colConsecOnes M i.1 (Nat.le_of_lt i.isLt) j)
     (hM : M i j = true)
-    (hle : s.checkMaxHeight ≤ s.freq j + 1)
-    (heq : s.checkMaxWidth = s.counter + 1) :
-    HasRectOfOnesEndingAt M i j s.checkMaxHeight s.checkMaxWidth := by
-  rw [hasRectOfOnesEndingAt_iff_forall_colConsecOnes_of_pos _ _ _ _ _ hwPos]
+    (hle : s.checkMaxSideLength ≤ s.freq j + 1)
+    (heq : s.checkMaxSideLength = s.counter + 1) :
+    HasRectOfOnesEndingAt M i j s.checkMaxSideLength s.checkMaxSideLength := by
+  rw [hasRectOfOnesEndingAt_iff_forall_colConsecOnes_of_pos _ _ _ _ _ hsPos]
   refine ⟨by omega, fun dc ↦ ?_⟩
   have hdcLt : dc.1 < s.counter + 1 := by rw [← heq]; exact dc.isLt
   rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hdcLt) with hdc | hdc
-  · have hidx : (⟨j.1 + 1 - s.checkMaxWidth + dc.1, by omega⟩ : Fin n) = j :=
+  · have hidx : (⟨j.1 + 1 - s.checkMaxSideLength + dc.1, by omega⟩ : Fin n) = j :=
       Fin.ext (by dsimp; omega)
     have hsub : (⟨i.1, i.isLt⟩ : Fin m) = i := Fin.ext rfl
     rw [hidx, colConsecOnes_succ, hsub, hM]
     simpa [← hfreq] using hle
   · have hdc' := hrun ⟨dc.1, hdc⟩
-    have hidx : (⟨j.1 + 1 - s.checkMaxWidth + dc.1, by omega⟩ : Fin n) =
+    have hidx : (⟨j.1 + 1 - s.checkMaxSideLength + dc.1, by omega⟩ : Fin n) =
         ⟨j.1 - s.counter + dc.1, by omega⟩ := Fin.ext (by dsimp; omega)
     rw [hidx]
     exact hdc'
 
-/-- Square specialization of `Matrix.stepCell_trigger_confirms_rect` when
-`s.checkMaxWidth = s.checkMaxHeight`. -/
+/-- Square specialization of `Matrix.stepCell_trigger_confirms_rect`. -/
 theorem stepCell_trigger_confirms_square {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin m) (j : Fin n) (s : FreqSquareState n)
-    (hwPos : 0 < s.checkMaxWidth) (hEqWH : s.checkMaxWidth = s.checkMaxHeight)
-    (hcj : s.counter ≤ j.1)
+    (hsPos : 0 < s.checkMaxSideLength) (hcj : s.counter ≤ j.1)
     (hrun : ∀ dc : Fin s.counter,
-      s.checkMaxHeight ≤ colConsecOnes M (i.1 + 1) i.isLt ⟨j.1 - s.counter + dc.1, by omega⟩)
+      s.checkMaxSideLength ≤ colConsecOnes M (i.1 + 1) i.isLt ⟨j.1 - s.counter + dc.1, by omega⟩)
     (hfreq : s.freq j = colConsecOnes M i.1 (Nat.le_of_lt i.isLt) j)
     (hM : M i j = true)
-    (hle : s.checkMaxHeight ≤ s.freq j + 1)
-    (heq : s.checkMaxWidth = s.counter + 1) :
-    HasSquareEndingAt M i j s.checkMaxWidth := by
-  rw [hasSquareEndingAt_iff]
-  nth_rw 1 [hEqWH]
-  exact stepCell_trigger_confirms_rect M i j s hwPos hcj hrun hfreq hM hle heq
+    (hle : s.checkMaxSideLength ≤ s.freq j + 1)
+    (heq : s.checkMaxSideLength = s.counter + 1) :
+    HasSquareEndingAt M i j s.checkMaxSideLength :=
+  stepCell_trigger_confirms_rect M i j s hsPos hcj hrun hfreq hM hle heq
 
 private lemma stepRowPrefix_runRowsPrefix_core {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m) :
     ∀ (k : ℕ) (hk : k ≤ n),
-      ((stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+      ((stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) k hk).counter ≤ k ∧
-        ∀ (dc : ℕ), dc < (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+        ∀ (dc : ℕ), dc < (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
             (fun j ↦ M i j) k hk).counter →
-          ∀ (hc : k - (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+          ∀ (hc : k - (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
               (fun j ↦ M i j) k hk).counter + dc < n),
-            (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-                (fun j ↦ M i j) k hk).checkMaxHeight ≤
+            (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+                (fun j ↦ M i j) k hk).checkMaxSideLength ≤
               colConsecOnes M (i.1 + 1) i.isLt
-                ⟨k - (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+                ⟨k - (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
                   (fun j ↦ M i j) k hk).counter + dc, hc⟩) ∧
       (HasSquareUpToRow M i.1 (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).foundMaxWidth →
         HasSquareUpToRow M (i.1 + 1)
-          (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+          (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
             (fun j ↦ M i j) k hk).foundMaxWidth) := by
   intro k hk
   induction k with
   | zero =>
-    obtain ⟨_, _, hc0⟩ := runRowsPrefix_invariants M (Nat.le_of_lt i.isLt)
-    refine ⟨⟨by simp [hc0], fun dc hdc _ ↦ ?_⟩, fun hUp ↦ hUp.mono_row (by omega)⟩
-    rw [stepRowPrefix_zero, hc0] at hdc
+    refine ⟨⟨by simp, fun dc hdc _ ↦ ?_⟩, fun hUp ↦ hUp.mono_row (by omega)⟩
+    rw [stepRowPrefix_zero, startRow_counter] at hdc
     exact absurd hdc (Nat.not_lt_zero _)
   | succ k ih =>
     obtain ⟨⟨hck, hrun⟩, hsound⟩ := ih (Nat.le_of_succ_le hk)
-    obtain ⟨hw, hh, hcw⟩ := stepRowPrefix_runRowsPrefix_threshold_invs M i (Nat.le_of_succ_le hk)
+    obtain ⟨hs, hcw⟩ := stepRowPrefix_runRowsPrefix_threshold_invs M i (Nat.le_of_succ_le hk)
     have hfreqk :
-        (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+        (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
             (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).freq ⟨k, hk⟩ =
           colConsecOnes M i.1 (Nat.le_of_lt i.isLt) ⟨k, hk⟩ := by
-      rw [stepRowPrefix_freq, outer_loop_invariant]
+      rw [stepRowPrefix_freq, startRow_freq, outer_loop_invariant]
       simp
     have hcolk :
         colConsecOnes M (i.1 + 1) i.isLt ⟨k, hk⟩ =
           if M i ⟨k, hk⟩ then
-            (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+            (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
               (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).freq ⟨k, hk⟩ + 1
           else 0 := by
       have hsub : (⟨i.1, i.isLt⟩ : Fin m) = i := Fin.ext rfl
@@ -375,60 +366,61 @@ private lemma stepRowPrefix_runRowsPrefix_core {m n : ℕ}
     by_cases hval : M i ⟨k, hk⟩ = true
     · rw [hval]
       by_cases hlt :
-          (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+          (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
               (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).freq ⟨k, hk⟩ + 1 <
-            (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-              (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxHeight
+            (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+              (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxSideLength
       · rw [stepCell_true_of_lt _ ⟨k, hk⟩ hlt]
         exact ⟨⟨Nat.zero_le _, fun _ hdc _ ↦ absurd hdc (Nat.not_lt_zero _)⟩, hsound⟩
       · have hle :
-            (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-                (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxHeight ≤
-              (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+            (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+                (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxSideLength ≤
+              (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
                 (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).freq ⟨k, hk⟩ + 1 :=
           Nat.le_of_not_lt hlt
         by_cases heq :
-            (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-                (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxWidth =
-              (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+            (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+                (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxSideLength =
+              (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
                 (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).counter + 1
         · rw [stepCell_true_of_trigger _ ⟨k, hk⟩ hle heq]
           refine ⟨⟨Nat.zero_le _, fun _ hdc _ ↦ absurd hdc (Nat.not_lt_zero _)⟩, fun _ ↦ ?_⟩
-          have hwPos : 0 <
-              (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-                (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxWidth := by omega
-          have hrunFin : ∀ dc : Fin (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+          have hsPos : 0 <
+              (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+                (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxSideLength := by omega
+          have hrunFin : ∀ dc : Fin (stepRowPrefix
+                (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
                 (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).counter,
-              (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-                (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxHeight ≤
+              (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+                (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxSideLength ≤
                 colConsecOnes M (i.1 + 1) i.isLt
-                  ⟨k - (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+                  ⟨k - (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
                     (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).counter + dc.1, by omega⟩ :=
             fun dc ↦ hrun dc.1 dc.isLt (by omega)
           have hSq : HasSquareEndingAt M i ⟨k, hk⟩
-              (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-                (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxWidth :=
-            stepCell_trigger_confirms_square M i ⟨k, hk⟩ _ hwPos (by omega) hck hrunFin hfreqk
+              (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+                (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).checkMaxSideLength :=
+            stepCell_trigger_confirms_square M i ⟨k, hk⟩ _ hsPos hck hrunFin hfreqk
               hval hle heq
           refine Or.inr ⟨i, Nat.lt_succ_self i.1, ⟨k, hk⟩, ?_⟩
           dsimp
-          rwa [← hw]
+          rwa [← hs]
         · rw [stepCell_true_of_le_ne _ ⟨k, hk⟩ hle heq]
           refine ⟨⟨by dsimp; omega, fun dc hdc hc ↦ ?_⟩, hsound⟩
           dsimp at hdc hc
           rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hdc) with hdcEq | hdcLt
           · have hidx : (⟨k + 1 -
-                ((stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+                ((stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
                   (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).counter + 1) + dc,
                 hc⟩ : Fin n) = ⟨k, hk⟩ := Fin.ext (by dsimp; omega)
             rw [hidx, hcolk, hval]
             simpa using hle
           · have hdc' := hrun dc hdcLt (by omega)
             have hidx : (⟨k + 1 -
-                ((stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+                ((stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
                   (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).counter + 1) + dc,
                 hc⟩ : Fin n) =
-                ⟨k - (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+                ⟨k - (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
                   (fun j ↦ M i j) k (Nat.le_of_succ_le hk)).counter + dc, by omega⟩ :=
               Fin.ext (by dsimp; omega)
             rw [hidx]
@@ -438,78 +430,74 @@ private lemma stepRowPrefix_runRowsPrefix_core {m n : ℕ}
       exact ⟨⟨Nat.zero_le _, fun _ hdc _ ↦ absurd hdc (Nat.not_lt_zero _)⟩, hsound⟩
 
 /-- **Theorem 2 (Inner Loop Invariant)**: along a fixed row $i$ of $M$, starting from the
-outer-loop prefix state `s₀ := runRowsPrefix M i.1 _` and scanning columns $0, \dots, k - 1$
-(`k ≤ n`), `counter ≤ k`, `counter < checkMaxWidth`, and the trailing `counter` columns all
-satisfy `colConsecOnes ≥ checkMaxHeight`. -/
+row-start state `startRow (runRowsPrefix M i.1 _)` (with `counter = 0`) and scanning columns
+$0, \dots, k - 1$ (`k ≤ n`), `counter ≤ k`, `counter < checkMaxSideLength`, and the trailing
+`counter` columns all satisfy `colConsecOnes ≥ checkMaxSideLength`. -/
 theorem inner_loop_invariant {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool) (i : Fin m)
     {k : ℕ} (hk : k ≤ n) :
-    (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
         (fun j ↦ M i j) k hk).counter <
-      (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-        (fun j ↦ M i j) k hk).checkMaxWidth ∧
-    ∃ (_ : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+      (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+        (fun j ↦ M i j) k hk).checkMaxSideLength ∧
+    ∃ (_ : (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
         (fun j ↦ M i j) k hk).counter ≤ k),
-      ∀ dc : Fin (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+      ∀ dc : Fin (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) k hk).counter,
-        (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-            (fun j ↦ M i j) k hk).checkMaxHeight ≤
+        (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+            (fun j ↦ M i j) k hk).checkMaxSideLength ≤
           colConsecOnes M (i.1 + 1) i.isLt
-            ⟨k - (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+            ⟨k - (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
               (fun j ↦ M i j) k hk).counter + dc.1, by omega⟩ := by
-  have h1 := (stepRowPrefix_runRowsPrefix_threshold_invs M i hk).2.2
+  have h1 := (stepRowPrefix_runRowsPrefix_threshold_invs M i hk).2
   obtain ⟨h2, h3⟩ := (stepRowPrefix_runRowsPrefix_core M i k hk).1
   exact ⟨h1, h2, fun dc ↦ h3 dc.1 dc.isLt (by omega)⟩
 
 private lemma counter_ge_along_valid_run {m n : ℕ} (M : Matrix (Fin m) (Fin n) Bool)
     (i : Fin m) (b d : ℕ) (hbd : b + d ≤ n)
-    (hNoTrig : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    (hNoTrig : (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
       (fun j ↦ M i j) (b + d) hbd).foundMaxWidth =
       (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).foundMaxWidth)
     (hValid : ∀ c : Fin d,
-      (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).checkMaxHeight ≤
+      (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).checkMaxSideLength ≤
         colConsecOnes M (i.1 + 1) i.isLt ⟨b + c.1, by omega⟩) :
-    d ≤ (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    d ≤ (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
       (fun j ↦ M i j) (b + d) hbd).counter := by
   induction d with
   | zero => exact Nat.zero_le _
   | succ d ih =>
     have hbd' : b + d ≤ n := Nat.le_of_succ_le hbd
     have hMono1 : (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).foundMaxWidth ≤
-        (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-          (fun j ↦ M i j) (b + d) hbd').foundMaxWidth :=
-      stepRowPrefix_foundMaxWidth_le _ _ hbd'
-    have hMono2 : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+        (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+          (fun j ↦ M i j) (b + d) hbd').foundMaxWidth := by
+      simpa using stepRowPrefix_foundMaxWidth_le
+        (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))) _ hbd'
+    have hMono2 : (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + d) hbd').foundMaxWidth ≤
-        (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+        (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + (d + 1)) hbd).foundMaxWidth :=
       stepRowPrefix_foundMaxWidth_mono _ _ (Nat.le_succ _) hbd
-    have hNoTrig' : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    have hNoTrig' : (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + d) hbd').foundMaxWidth =
         (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).foundMaxWidth :=
       le_antisymm (hMono2.trans hNoTrig.le) hMono1
     have hValid' : ∀ c : Fin d,
-        (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).checkMaxHeight ≤
+        (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).checkMaxSideLength ≤
           colConsecOnes M (i.1 + 1) i.isLt ⟨b + c.1, by omega⟩ :=
       fun c ↦ hValid ⟨c.1, Nat.lt_succ_of_lt c.isLt⟩
     have ihd := ih hbd' hNoTrig' hValid'
-    obtain ⟨hw, hh, _⟩ := stepRowPrefix_runRowsPrefix_threshold_invs M i hbd'
-    obtain ⟨_, hh0, _⟩ := runRowsPrefix_invariants M (Nat.le_of_lt i.isLt)
-    have hWidthEq : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-          (fun j ↦ M i j) (b + d) hbd').checkMaxWidth =
-        (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).checkMaxWidth := by
-      have hw0 := (runRowsPrefix_invariants M (Nat.le_of_lt i.isLt)).1
+    obtain ⟨hs, _⟩ := stepRowPrefix_runRowsPrefix_threshold_invs M i hbd'
+    have hs0 := (runRowsPrefix_invariants M (Nat.le_of_lt i.isLt)).1
+    have hSideEq : (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+          (fun j ↦ M i j) (b + d) hbd').checkMaxSideLength =
+        (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).checkMaxSideLength := by
       omega
-    have hHeightEq : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-          (fun j ↦ M i j) (b + d) hbd').checkMaxHeight =
-        (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).checkMaxHeight := by
-      omega
-    have hcol : (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).checkMaxHeight ≤
+    have hcol : (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)).checkMaxSideLength ≤
         colConsecOnes M (i.1 + 1) i.isLt ⟨b + d, hbd⟩ :=
       hValid ⟨d, Nat.lt_succ_self d⟩
-    have hfreq : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    have hfreq : (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + d) hbd').freq ⟨b + d, hbd⟩ =
         colConsecOnes M i.1 (Nat.le_of_lt i.isLt) ⟨b + d, hbd⟩ := by
-      rw [stepRowPrefix_freq, outer_loop_invariant]
+      rw [stepRowPrefix_freq, startRow_freq, outer_loop_invariant]
       simp
     have hvalTrue : M i ⟨b + d, hbd⟩ = true := by
       by_contra hfalse
@@ -519,42 +507,42 @@ private lemma counter_ge_along_valid_run {m n : ℕ} (M : Matrix (Fin m) (Fin n)
         rw [colConsecOnes_succ, hsub, hfalse]
         rfl
       omega
-    have hle : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-          (fun j ↦ M i j) (b + d) hbd').checkMaxHeight ≤
-        (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    have hle : (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+          (fun j ↦ M i j) (b + d) hbd').checkMaxSideLength ≤
+        (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + d) hbd').freq ⟨b + d, hbd⟩ + 1 := by
       have hsub : (⟨i.1, i.isLt⟩ : Fin m) = i := Fin.ext rfl
       have hsucc : colConsecOnes M (i.1 + 1) i.isLt ⟨b + d, hbd⟩ =
-          (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+          (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
             (fun j ↦ M i j) (b + d) hbd').freq ⟨b + d, hbd⟩ + 1 := by
         rw [colConsecOnes_succ, hsub, hvalTrue, ← hfreq]
         simp
       omega
-    have hStepEq : stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    have hStepEq : stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + (d + 1)) hbd =
-        stepCell (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+        stepCell (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + d) hbd') ⟨b + d, hbd⟩ (M i ⟨b + d, hbd⟩) := by
       have hbd1 : b + d + 1 ≤ n := by omega
-      have heq1 : stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+      have heq1 : stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + (d + 1)) hbd =
-          stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+          stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
             (fun j ↦ M i j) (b + d + 1) hbd1 := by
         congr 1
       rw [heq1, stepRowPrefix_succ]
-    have hne : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
-          (fun j ↦ M i j) (b + d) hbd').checkMaxWidth ≠
-        (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    have hne : (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
+          (fun j ↦ M i j) (b + d) hbd').checkMaxSideLength ≠
+        (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + d) hbd').counter + 1 := by
       intro heq
-      have hstep : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+      have hstep : (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
             (fun j ↦ M i j) (b + (d + 1)) hbd).foundMaxWidth =
-          (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+          (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
             (fun j ↦ M i j) (b + d) hbd').foundMaxWidth + 1 := by
         rw [hStepEq, hvalTrue, stepCell_true_of_trigger _ ⟨b + d, hbd⟩ hle heq]
       omega
-    have hstepCounter : (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+    have hstepCounter : (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + (d + 1)) hbd).counter =
-        (stepRowPrefix (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt))
+        (stepRowPrefix (startRow (runRowsPrefix M i.1 (Nat.le_of_lt i.isLt)))
           (fun j ↦ M i j) (b + d) hbd').counter + 1 := by
       rw [hStepEq, hvalTrue, stepCell_true_of_le_ne _ ⟨b + d, hbd⟩ hle hne]
     rw [hstepCounter]
@@ -575,7 +563,7 @@ theorem le_runRowsPrefix_foundMaxWidth_iff {m n : ℕ} (M : Matrix (Fin m) (Fin 
       have hSoundPrev : HasSquareUpToRow M r
           ((runRowsPrefix M r (Nat.le_of_succ_le hr)).foundMaxWidth) :=
         (ih (Nat.le_of_succ_le hr) _).mp le_rfl
-      rw [runRowsPrefix_succ, stepRow_def, endRow_foundMaxWidth]
+      rw [runRowsPrefix_succ, stepRow_def]
       exact (stepRowPrefix_runRowsPrefix_core M ⟨r, hr⟩ n le_rfl).2 hSoundPrev
     constructor
     · intro hk
@@ -614,21 +602,23 @@ theorem le_runRowsPrefix_foundMaxWidth_iff {m n : ℕ} (M : Matrix (Fin m) (Fin 
             rcases hRect with ⟨hjBound, hallCol⟩
             have hbLe : j.1 + 1 - (k' + 1) + k' ≤ n := by omega
             have hbEq : j.1 + 1 - (k' + 1) + k' = j.1 := by omega
-            have hEndEq : (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+            have hEndEq : (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                 (fun c ↦ M ⟨r, hr⟩ c) n le_rfl).foundMaxWidth =
                 (runRowsPrefix M r (Nat.le_of_succ_le hr)).foundMaxWidth := by
-              rw [runRowsPrefix_succ, stepRow_def, endRow_foundMaxWidth] at hfEq
+              rw [runRowsPrefix_succ, stepRow_def] at hfEq
               omega
-            have hNoTrigK : (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+            have hNoTrigK : (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                 (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).foundMaxWidth =
                 (runRowsPrefix M r (Nat.le_of_succ_le hr)).foundMaxWidth := by
               have h1 := stepRowPrefix_foundMaxWidth_le
-                (runRowsPrefix M r (Nat.le_of_succ_le hr)) (fun c ↦ M ⟨r, hr⟩ c) hbLe
+                (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr))) (fun c ↦ M ⟨r, hr⟩ c) hbLe
               have h2 := stepRowPrefix_foundMaxWidth_mono
-                (runRowsPrefix M r (Nat.le_of_succ_le hr)) (fun c ↦ M ⟨r, hr⟩ c) hbLe le_rfl
+                (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr))) (fun c ↦ M ⟨r, hr⟩ c)
+                hbLe le_rfl
+              rw [startRow_foundMaxWidth] at h1
               omega
             have hValidK : ∀ c : Fin k',
-                (runRowsPrefix M r (Nat.le_of_succ_le hr)).checkMaxHeight ≤
+                (runRowsPrefix M r (Nat.le_of_succ_le hr)).checkMaxSideLength ≤
                   colConsecOnes M (r + 1) hr ⟨j.1 + 1 - (k' + 1) + c.1, by omega⟩ := by
               intro c
               have hc1 := hallCol ⟨c.1, Nat.lt_succ_of_lt c.isLt⟩
@@ -638,18 +628,21 @@ theorem le_runRowsPrefix_foundMaxWidth_iff {m n : ℕ} (M : Matrix (Fin m) (Fin 
               dsimp only [Fin.val_mk] at hc1
               rw [hcFin] at hc1
               exact le_trans (by omega) hc1
-            have hCounterGe : k' ≤ (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
-                (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).counter :=
+            have hCounterGe : k' ≤
+                (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
+                  (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).counter :=
               counter_ge_along_valid_run M ⟨r, hr⟩ (j.1 + 1 - (k' + 1)) k' hbLe
                 hNoTrigK hValidK
             have hsInvs := stepRowPrefix_runRowsPrefix_threshold_invs M ⟨r, hr⟩ hbLe
             dsimp at hsInvs
-            have hCounterEq : (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
-                (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).counter = k' := by
+            have hCounterEq :
+                (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
+                  (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).counter = k' := by
               omega
-            have heqTrig : (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
-                (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).checkMaxWidth =
-                (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+            have heqTrig :
+                (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
+                  (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).checkMaxSideLength =
+                (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                   (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).counter + 1 := by
               omega
             have hcolJ : k' + 1 ≤ colConsecOnes M (r + 1) hr j := by
@@ -664,40 +657,40 @@ theorem le_runRowsPrefix_foundMaxWidth_iff {m n : ℕ} (M : Matrix (Fin m) (Fin 
                 rw [colConsecOnes_succ, hfalse]
                 rfl
               omega
-            have hfreqJ : (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+            have hfreqJ : (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                 (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).freq j =
                 colConsecOnes M r (Nat.le_of_succ_le hr) j := by
               have hnot : ¬ j.1 < j.1 + 1 - (k' + 1) + k' := by omega
               rw [stepRowPrefix_freq, ite_eq_right_iff.mpr (fun h ↦ absurd h hnot),
-                outer_loop_invariant]
-            have hleJ : (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
-                (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).checkMaxHeight ≤
-                (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+                startRow_freq, outer_loop_invariant]
+            have hleJ : (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
+                (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).checkMaxSideLength ≤
+                (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                   (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).freq j + 1 := by
               have hsucc : colConsecOnes M (r + 1) hr j =
-                  (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+                  (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                     (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).freq j + 1 := by
                 rw [colConsecOnes_succ, hMJ, ← hfreqJ]
                 simp
               omega
-            have hSub : stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+            have hSub : stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                 (fun c ↦ M ⟨r, hr⟩ c) j.1 (Nat.le_of_lt j.isLt) =
-                stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+                stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                   (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe := by
               congr 1
               exact hbEq.symm
             have hTrigStep :
-                (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+                (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                   (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1) j.isLt).foundMaxWidth =
-                  (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+                  (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                     (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1 - (k' + 1) + k') hbLe).foundMaxWidth + 1 := by
               have hPred : (⟨j.1, j.isLt⟩ : Fin n) = j := Fin.ext rfl
               rw [stepRowPrefix_succ, hPred, hSub, hMJ,
                 stepCell_true_of_trigger _ j hleJ heqTrig]
             have hMonoEnd :
-                (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+                (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                   (fun c ↦ M ⟨r, hr⟩ c) (j.1 + 1) j.isLt).foundMaxWidth ≤
-                (stepRowPrefix (runRowsPrefix M r (Nat.le_of_succ_le hr))
+                (stepRowPrefix (startRow (runRowsPrefix M r (Nat.le_of_succ_le hr)))
                   (fun c ↦ M ⟨r, hr⟩ c) n le_rfl).foundMaxWidth :=
               stepRowPrefix_foundMaxWidth_mono _ _ j.isLt le_rfl
             omega

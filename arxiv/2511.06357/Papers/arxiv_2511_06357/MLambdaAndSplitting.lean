@@ -16,8 +16,8 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 /-!
 # Splitting Integrators, Truncation Bounds, and the 3D Algebra $\mathfrak{m}_\lambda$
 
-Formalization of Example 3.8 (`\label{aA}`, Section 3.1), low-order classical BCH coefficients
-(`main.tex:225`), and the geometric/numerical bounds of Section 5
+Formalization of Example 3.8 (Section 3.1, `main.tex:395–426`), low-order classical BCH
+coefficients (`main.tex:225`), and the geometric/numerical bounds of Section 5
 of Nassim Athmouni, *Explicit Baker–Campbell–Hausdorff Radii in Special Banach–Malcev Algebras of
 Shifts* (`arXiv:2511.06357v1`), under standard Lean axioms:
 
@@ -28,7 +28,7 @@ Shifts* (`arXiv:2511.06357v1`), under standard Lean axioms:
    Lie–Trotter–Malcev splitting stability criterion `B * (‖A‖ + ‖B_op‖) * Δt < 1 / (4 * K)`,
    polynomial integrator remainder bound `norm_bchSeries_sub_bchTrunc_le`, and Catalan asymptotic
    prefactor `isEquivalent_bchTruncConst`.
-3. **Example 3.8 (`\label{aA}`, `main.tex:404–426`)**: the 3-dimensional Euclidean algebra
+3. **Example 3.8 (`main.tex:404–426`)**: the 3-dimensional Euclidean algebra
    `MLambda lam` with `[e₁, e₂] = e₃, [e₂, e₃] = λ e₁, [e₃, e₁] = λ e₂`, sharp continuity
    constant `B = max 1 |λ|`, vanishing Jacobiator `J(x, y, z) = 0` (hence satisfying
    `‖J(x, y, z)‖ ≤ 3 |λ + 1| ‖x‖ ‖y‖ ‖z‖`), and `isSpecialMalcev_mLambda` proving that
@@ -51,12 +51,12 @@ Shifts* (`arXiv:2511.06357v1`), under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2511.06357v1`):
-  - Section 3.1, line 225 and Example 3.8 (`\label{aA}`, lines 395–426).
-  - Section 5 (`\label{sec:interpretations}`, lines 784–873).
+  - Section 3.1, line 225 and Example 3.8 (lines 395–426).
+  - Section 5 (`main.tex:784–873`).
 
 ## Formalization Notes
 
-- In Example 3.8 (`\label{aA}`, `main.tex:396, 405–421`), the 3-dimensional algebra `𝔪_λ` defined
+- In Example 3.8 (`main.tex:396, 405–421`), the 3-dimensional algebra `𝔪_λ` defined
   by `[e₁, e₂] = e₃, [e₂, e₃] = λ e₁, [e₃, e₁] = λ e₂` satisfies the Jacobi identity
   `J(x, y, z) = 0` for every `λ ∈ ℝ`, hence is a Lie algebra and embeds injectively into an
   associative matrix/endomorphism algebra (`isSpecialMalcev_mLambda`) for all `λ ∈ ℝ` (clarifying
@@ -76,6 +76,7 @@ section LowOrderWitness
 
 /-- Explicit low-order classical BCH coefficient witness reproducing
 `x + y + (1/2)[x, y] + (1/12)[x, [x, y]] - (1/12)[y, [x, y]]` (`main.tex:225`) with `|α| ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def classicalLowOrderBCHCoeff : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → ℝ
   | .nil, _ => 1
   | .node () .nil .nil, w =>
@@ -210,6 +211,7 @@ end LowOrderWitness
 section NumericalAndGeometric
 
 /-- Local BCH loop multiplication `x * y = bchSeries α x y` (`main.tex:797`). -/
+@[nolint defsWithUnderscore]
 def bchMul {𝔤 : Type*} [NormedAddCommGroup 𝔤] [NormedSpace ℝ 𝔤] [Bracket 𝔤 𝔤]
     (α : (t : BinaryTree Unit) → (Fin t.numLeaves → Bool) → ℝ) (x y : 𝔤) : 𝔤 :=
   bchSeries α x y
@@ -233,6 +235,7 @@ theorem summable_bchHomogeneous_smul_of_splitting_cfl {𝔤 : Type*} [NormedAddC
   linarith
 
 /-- Truncation prefactor `bchTruncConst K r₀ N = K * catalan N / (1 - 4 * r₀)` (`main.tex:837`). -/
+@[nolint defsWithUnderscore]
 def bchTruncConst (K r₀ : ℝ) (N : ℕ) : ℝ :=
   K * (catalan N : ℝ) / (1 - 4 * r₀)
 
@@ -330,16 +333,18 @@ end NumericalAndGeometric
 section ExampleMLambda
 
 /-- The 3-dimensional Euclidean space `ℝ³` equipped with the parameter-dependent bracket
-`[e₁, e₂] = e₃, [e₂, e₃] = λ e₁, [e₃, e₁] = λ e₂` of Example 3.8 (`\label{aA}`,
-`main.tex:404–426`). -/
+`[e₁, e₂] = e₃, [e₂, e₃] = λ e₁, [e₃, e₁] = λ e₂` of Example 3.8 (`main.tex:404–426`). -/
 structure MLambda (lam : ℝ) where
   /-- Underlying vector in `EuclideanSpace ℝ (Fin 3)`. -/
   toVec : EuclideanSpace ℝ (Fin 3)
+
+attribute [nolint defsWithUnderscore] MLambda.toVec
 
 @[ext]
 theorem MLambda.ext {lam : ℝ} {x y : MLambda lam} (h : x.toVec = y.toVec) : x = y := by
   cases x; cases y; congr
 
+@[nolint defsWithUnderscore]
 instance instNormedAddCommGroupMLambda (lam : ℝ) : NormedAddCommGroup (MLambda lam) where
   zero := ⟨0⟩
   add x y := ⟨x.toVec + y.toVec⟩
@@ -368,6 +373,7 @@ instance instNormedAddCommGroupMLambda (lam : ℝ) : NormedAddCommGroup (MLambda
     rw [dist_comm, dist_eq_norm, sub_eq_neg_add]
   eq_of_dist_eq_zero h := MLambda.ext (eq_of_dist_eq_zero h)
 
+@[nolint defsWithUnderscore]
 instance instNormedSpaceMLambda (lam : ℝ) : NormedSpace ℝ (MLambda lam) where
   smul r x := ⟨r • x.toVec⟩
   one_smul x := MLambda.ext (one_smul ℝ x.toVec)
@@ -398,6 +404,7 @@ theorem MLambda.smul_toVec {lam : ℝ} (r : ℝ) (x : MLambda lam) : (r • x).t
 theorem MLambda.norm_eq {lam : ℝ} (x : MLambda lam) : ‖x‖ = ‖x.toVec‖ := by rfl
 
 /-- Standard orthonormal basis vectors `e₀, e₁, e₂` of `MLambda lam`. -/
+@[nolint defsWithUnderscore]
 def mLambdaBasis (lam : ℝ) (i : Fin 3) : MLambda lam :=
   ⟨EuclideanSpace.single i 1⟩
 
@@ -406,6 +413,7 @@ theorem mLambdaBasis_toVec_apply (lam : ℝ) (i j : Fin 3) :
     (mLambdaBasis lam i).toVec j = if j = i then 1 else 0 := by
   simp [mLambdaBasis, EuclideanSpace.single]
 
+@[nolint defsWithUnderscore]
 instance instBracketMLambda (lam : ℝ) : Bracket (MLambda lam) (MLambda lam) where
   bracket x y :=
     ⟨WithLp.toLp 2 fun i : Fin 3 ↦
@@ -434,6 +442,7 @@ theorem mLambda_jacobi_eq_zero (lam : ℝ) (x y z : MLambda lam) :
   ext i
   fin_cases i <;> (simp; ring)
 
+@[nolint defsWithUnderscore]
 instance instNormedMalcevRingMLambda (lam : ℝ) : NormedMalcevRing (MLambda lam) :=
   @NormedMalcevRing.mk (MLambda lam) (instNormedAddCommGroupMLambda lam) (instBracketMLambda lam)
     (fun x y z ↦ by ext i; fin_cases i <;> (simp; ring))
@@ -448,6 +457,7 @@ instance instNormedMalcevRingMLambda (lam : ℝ) : NormedMalcevRing (MLambda lam
       rw [mLambda_jacobi_eq_zero, mLambda_jacobi_eq_zero]
       ext i; fin_cases i <;> simp)
 
+@[nolint defsWithUnderscore]
 instance instNormedMalcevAlgebraMLambda (lam : ℝ) : NormedMalcevAlgebra ℝ (MLambda lam) :=
   @NormedMalcevAlgebra.mk ℝ _ (MLambda lam) (instNormedMalcevRingMLambda lam)
     (instNormedSpaceMLambda lam)
@@ -520,7 +530,7 @@ theorem norm_mLambda_jacobian_le (lam : ℝ) (x y z : MLambda lam) :
   rw [h0, norm_zero]
   positivity
 
-/-- **Clarification of Example 3.8 (`\label{aA}`, `main.tex:396, 409, 421`)**: because
+/-- **Clarification of Example 3.8 (`main.tex:396, 409, 421`)**: because
 `MLambda lam` is a 3-dimensional Lie algebra (`J = 0`), it embeds injectively into an associative
 (hence alternative) real algebra for **every** `lam : ℝ` (via `Module.End ℝ (MLambda lam)` for
 `lam ≠ 0`, and strictly upper-triangular `Matrix (Fin 3) (Fin 3) ℝ` for `lam = 0`), so

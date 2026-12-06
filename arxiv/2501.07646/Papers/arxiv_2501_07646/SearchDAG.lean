@@ -14,6 +14,8 @@ module
 
 public import Papers.arxiv_2501_07646.LeftAlignment
 
+import Papers.arxiv_2501_07646.DecreasingConditions
+
 /-!
 # Search DAG and Structural Properties
 
@@ -53,7 +55,7 @@ torsion-free CAT(0) groups"*, `arXiv:2501.07646v2` under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2501.07646v2`):
-  - Section 3.3 (`\label{def:search-dag}`, lines 1192--1253):
+  - Section 3.3 (Definition 36, Proposition 37, lines 1192--1253):
     `IsValidLeftAligned`, `SearchDAGVertex`, `searchDAGRoot`, `searchDAG`,
     `alignedCellCandidates`, `alignedChildrenFinset`, `searchDAGChildren`,
     `card_cells_eq_succ_of_searchDAG_adj`, `searchDAG_acyclic`, `searchDAG_reachable_from_root`.
@@ -280,8 +282,8 @@ lemma alignedChildrenFinset_def (P : ProductSubstructure (Fin m) (Fin n)) :
     P.alignedChildrenFinset =
       (P.alignedCellCandidates.attach.image fun ⟨C', hC'⟩ ↦
         P.addTwoCell C' (P.disjoint_of_mem_alignedCellCandidates hC')
-          (P.isKCell_of_mem_alignedCellCandidates hC')).filter ProductSubstructure.IsValid := by
-  rfl
+          (P.isKCell_of_mem_alignedCellCandidates hC')).filter
+          ProductSubstructure.IsValid := by rfl
 
 /-- Membership characterization of `alignedChildrenFinset P`. -/
 @[simp, grind =] theorem mem_alignedChildrenFinset_iff

@@ -28,13 +28,13 @@ carriers for the application statements in Sections 4.1 and 4.2 of Elvin Rada, *
 Theorems for Kannan and Chatterjea-type Mappings in Probabilistic Cone Metric Spaces"*
 (`arXiv:2509.06962`):
 
-1. **Proposition 4.1 (`\label{prop:random}`, random operators in `L^p`)**:
+1. **Proposition 4.1 (random operators in `L^p`)**:
    On `Ω = Fin 2` with the uniform probability measure, constructs a global operator
    `T : Lp ℝ 2 μ → Lp ℝ 2 μ` preserving `aeConeSet 2 μ (Set.Ici 0)` and satisfying the pointwise
    a.s. Kannan bound on all of `Lp ℝ 2 μ` with `α = 1 / 4`, together with cone elements `X, Y` for
    which both the `min` union-bound formula at `t / α` and `IsProbKannanContraction (lpDistFun 2 μ)
    α' T` fail for every `α' : ℝ`.
-2. **Theorem 4.2 (`\label{thm:integral}`, stochastic Volterra equations)**:
+2. **Theorem 4.2 (stochastic Volterra equations)**:
    - `thm42_row_only_bound_fails`: concrete Volterra instance on `Ω = Unit` satisfying
      `∫₀ᵗ |k| ≤ 2 / 5` (`L * M < 1 / 2`) whose solution operator expands the `L²` norm squared
      (`1 / 25 < 96 / 625`), refuting the row-only bound.
@@ -55,16 +55,16 @@ Theorems for Kannan and Chatterjea-type Mappings in Probabilistic Cone Metric Sp
 ## Source correspondence
 
 - `arXiv:2509.06962` (main compiled TeX source):
-  - Section 4.1, Proposition 4.1 (`\label{prop:random}`, lines 322–340):
+  - Section 4.1, Proposition 4.1 (lines 322–340):
     `Papers.arxiv_2509_06962.prop41_min_bound_fails`.
-  - Section 4.2, Theorem 4.2 (`\label{thm:integral}`, lines 350–381):
+  - Section 4.2, Theorem 4.2 (lines 350–381):
     `Papers.arxiv_2509_06962.thm42_row_only_bound_fails`,
     `Papers.arxiv_2509_06962.thm42_baseline_not_memLp_two_no_fixedPt`,
     `Papers.arxiv_2509_06962.thm42_negative_drift_leaves_cone`.
 
 ## Formalization notes
 
-See `Papers/arxiv_2509_06962/README.md` for full mathematical exposition of each discrepancy.
+See `README.md` for full mathematical exposition of each discrepancy.
 -/
 
 public section
@@ -204,13 +204,13 @@ theorem prop41_min_bound_fails :
 `X(s, ()) = 1_{s ≤ 1/25}`, the solution operator expands the `L²` norm squared:
 `∫₀¹ |X(t)|² dt = 1 / 25 < 96 / 625 ≤ ∫₀¹ |(TX)(t)|² dt`. -/
 theorem thm42_row_only_bound_fails :
-    let h : ℝ × Unit → ℝ := fun _ ↦ 0
+    (let h : ℝ × Unit → ℝ := fun _ ↦ 0
     let k : ℝ → ℝ → Unit → ℝ := fun _ s _ ↦ if s ≤ 1 / 25 then 10 else 0
     let f : ℝ → ℝ → Unit → ℝ := fun _ x _ ↦ x
     let X : ℝ × Unit → ℝ := fun z ↦ if z.1 ≤ 1 / 25 then 1 else 0
     (∀ t ∈ Set.Icc (0 : ℝ) 1, ∫ s in Set.Ioc (0 : ℝ) t, |k t s ()| ≤ (2 / 5 : ℝ)) ∧
       ∫ t in Set.Ioc (0 : ℝ) 1, (X (t, ())) ^ 2 <
-        ∫ t in Set.Ioc (0 : ℝ) 1, (stochasticVolterraFun h k f X (t, ())) ^ 2 := by
+        ∫ t in Set.Ioc (0 : ℝ) 1, (stochasticVolterraFun h k f X (t, ())) ^ 2) := by
   intro h k f X
   have hrow : ∀ t ∈ Set.Icc (0 : ℝ) 1,
       ∫ s in Set.Ioc (0 : ℝ) t, |k t s ()| ≤ (2 / 5 : ℝ) := fun t _ ↦ by
@@ -375,7 +375,7 @@ the Volterra integral at `X = 0` is finite for every `t ∈ (0, 1)` and equals
 `(1 / 2) * ((1 - t)^(-1/2) - 1)`, which fails to lie in `L²([0, 1])`, and consequently no
 nonnegative `L²` function can be an a.e. fixed point of `stochasticVolterraFun h k f`. -/
 theorem thm42_baseline_not_memLp_two_no_fixedPt :
-    let μ : Measure Unit := Measure.dirac ()
+    (let μ : Measure Unit := Measure.dirac ()
     let h : ℝ × Unit → ℝ := fun _ ↦ 0
     let k : ℝ → ℝ → Unit → ℝ := fun _ _ _ ↦ 1 / 4
     let f : ℝ → ℝ → Unit → ℝ :=
@@ -388,7 +388,7 @@ theorem thm42_baseline_not_memLp_two_no_fixedPt :
       ¬ MemLp (stochasticVolterraFun h k f 0) 2 (volterraMeasure μ) ∧
       ∀ X : ℝ × Unit → ℝ, MemLp X 2 (volterraMeasure μ) →
         (∀ᵐ z ∂volterraMeasure μ, 0 ≤ X z) →
-        ¬ (X =ᵐ[volterraMeasure μ] stochasticVolterraFun h k f X) := by
+        ¬ (X =ᵐ[volterraMeasure μ] stochasticVolterraFun h k f X)) := by
   intro μ h k f
   have hlip : ∀ s x y : ℝ, |f s x () - f s y ()| ≤ 1 * |x - y| := fun s x y ↦ by
     simp only [f]; ring_nf; simp
@@ -548,7 +548,7 @@ theorem thm42_baseline_not_memLp_two_no_fixedPt :
 `h = -1`, `k = 0`, `f = 0` with `L = 1 > 0` sends the nonnegative cone element `0` outside
 `aeConeSet 2 (volterraMeasure μ) (Set.Ici 0)`. -/
 theorem thm42_negative_drift_leaves_cone :
-    let μ : Measure Unit := Measure.dirac ()
+    (let μ : Measure Unit := Measure.dirac ()
     have : IsFiniteMeasure (volterraMeasure μ) := by
       have : IsProbabilityMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
         isProbabilityMeasure_volume_restrict_Icc
@@ -569,7 +569,7 @@ theorem thm42_negative_drift_leaves_cone :
     (0 : Lp ℝ 2 (volterraMeasure μ)) ∈ aeConeSet 2 (volterraMeasure μ) (Set.Ici 0) ∧
       volterraOperator μ hh_mem hk_meas hA hB (L := 1)
         (ae_of_all _ fun _ _ _ x y ↦ by simp [f])
-        measurable_const hf_zero 0 ∉ aeConeSet 2 (volterraMeasure μ) (Set.Ici 0) := by
+        measurable_const hf_zero 0 ∉ aeConeSet 2 (volterraMeasure μ) (Set.Ici 0)) := by
   intro μ _ h k f hh_mem hk_meas hA hB hf_zero
   refine ⟨zero_mem_aeConeSet isCone_Ici, fun hmem ↦ ?_⟩
   have h_ae_t : ∀ᵐ z ∂(volterraMeasure μ), z.1 ∈ Set.Icc (0 : ℝ) 1 := by

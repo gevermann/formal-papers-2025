@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduard Emelyanov, "Automatic boundedness of
-   some operators between ordered and topological vector spaces", arXiv:2505.02200,
+   some operators between ordered and topological vector spaces", arXiv:2505.02200v2,
    https://arxiv.org/abs/2505.02200. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,9 +20,8 @@ import Mathlib.Topology.MetricSpace.UniformConvergence
 /-!
 # Automatic Boundedness and Uniform Boundedness in Ordered Banach Spaces
 
-Formalization of Theorem 1, its corollaries (`cor 1`–`cor 5 to theorem 1`), Proposition 2.12,
-and its corollaries (`cor 1`–`cor 2 to theorem 3`) from Emelyanov
-(`arXiv:2505.02200`, Section 2):
+Formalization of Theorem 2.5, Corollaries 2.6–2.11, Proposition 2.12, and Corollaries 2.13–2.14
+from Emelyanov (`arXiv:2505.02200v2`, Section 2):
 
 - Collectively order-to-topology bounded sets of linear operators from an ordered Banach space
   `X` with a closed generating cone to a topological vector space `Y` are collectively bounded
@@ -62,16 +61,16 @@ and its corollaries (`cor 1`–`cor 2 to theorem 3`) from Emelyanov
 
 ## Source correspondence
 
-- Theorem 1 (`\label{theorem 1}`, `autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 246–261).
-- Corollary 1 to Theorem 1 (`\label{cor 1 to theorem 1}`, lines 271–273).
-- Corollary 1a to Theorem 1 (`\label{cor 1a to theorem 1}`, lines 275–277).
-- Corollary 3 to Theorem 1 (`\label{cor 3 to theorem 1}`, lines 284–286).
-- Corollary 2 to Theorem 1 (`\label{cor 2 to theorem 1}`, lines 292–294).
-- Corollary 4 to Theorem 1 (`\label{cor 4 to theorem 1}`, lines 303–305).
-- Corollary 5 to Theorem 1 (`\label{cor 5 to theorem 1}`, lines 307–309).
-- Proposition 2.12 (`\label{theorem 3}`, lines 314–317).
-- Corollary 1 to Proposition 2.12 (`\label{cor 1 to theorem 3}`, lines 319–322).
-- Corollary 2 to Proposition 2.12 (`\label{cor 2 to theorem 3}`, lines 329–332).
+- Theorem 2.5 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 246–261).
+- Corollary 2.6 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 271–273).
+- Corollary 2.7 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 275–277).
+- Corollary 2.8 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 284–286).
+- Corollary 2.9 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 292–294).
+- Corollary 2.10 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 303–305).
+- Corollary 2.11 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 307–309).
+- Proposition 2.12 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 314–317).
+- Corollary 2.13 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 319–322).
+- Corollary 2.14 (`autho-cont-in-OBS-arXiv-11-03-2026.tex`, lines 329–332).
 
 ## Formalization Notes
 
@@ -79,10 +78,6 @@ None.
 -/
 
 public section
-
-namespace LinearMap
-export PaperLib.LinearMap (IsOrderBounded)
-end LinearMap
 
 namespace Papers.arxiv_2505_02200
 
@@ -310,7 +305,7 @@ theorem continuous_of_isOrderBounded
     [SeminormedAddCommGroup Y] [NormedSpace ℝ Y]
     [PartialOrder Y] [IsOrderedAddMonoid Y]
     (hclosed : IsClosed {x : X | 0 ≤ x}) (hgen : IsGeneratingCone X) (hnorm : IsNormalCone Y)
-    {T : X →ₗ[ℝ] Y} (hT : T.IsOrderBounded) : Continuous T := by
+    {T : X →ₗ[ℝ] Y} (hT : PaperLib.LinearMap.IsOrderBounded T) : Continuous T := by
   obtain ⟨M, _, hYnorm⟩ := hnorm.norm_le_of_le_of_le
   refine continuous_of_isOrderToTopBounded hclosed hgen
     (isOrderToTopBounded_iff.mpr fun a b hab ↦ ?_)
@@ -509,7 +504,7 @@ theorem LinearMap.isOrderBounded_of_isRuContinuous
     [AddCommGroup E] [PartialOrder E] [IsOrderedAddMonoid E] [Module ℝ E] [PosSMulMono ℝ E]
     [AddCommGroup F] [PartialOrder F] [IsOrderedAddMonoid F] [Module ℝ F] [PosSMulMono ℝ F]
     {T : E →ₗ[ℝ] F} (hT : IsRuContinuous T) :
-    T.IsOrderBounded := by
+    PaperLib.LinearMap.IsOrderBounded T := by
   rw [PaperLib.LinearMap.isOrderBounded_iff_bddAbove_Icc_zero]
   intro u hu
   by_contra hnotbdd

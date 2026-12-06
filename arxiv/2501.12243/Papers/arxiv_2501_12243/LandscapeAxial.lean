@@ -62,7 +62,7 @@ Figure 6:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_12243
 
@@ -73,7 +73,7 @@ section HighDimAxialLandscape
 /-- High-dimensional axially symmetric narrowing-valley loss on `EuclideanSpace ℝ (Fin (n + 2))`
 under an orthogonal transformation `Q`: coordinate `0` of `Q z` is the valley coordinate `u`,
 and the remaining `n + 1` coordinates form the axially symmetric orthogonal vector `v`. -/
-noncomputable def axialToyLoss {n : ℕ} (a c : ℝ)
+@[expose] noncomputable def axialToyLoss {n : ℕ} (a c : ℝ)
     (Q : EuclideanSpace ℝ (Fin (n + 2)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 2)))
     (z : EuclideanSpace ℝ (Fin (n + 2))) : ℝ :=
   (a / 2) * (Q z 0) ^ 2 * (∑ k : Fin (n + 1), (Q z k.succ) ^ 2) - c * (Q z 0)
@@ -333,7 +333,7 @@ theorem axialToyLoss_zero_eq_toyLossVec (a c θ : ℝ) (z : EuclideanSpace ℝ (
 
 /-- `100`-dimensional axially symmetric narrowing-valley benchmark loss (`n = 98`, `a = 10`,
 `c = 1 / 10`) under an orthogonal transformation `Q` on `EuclideanSpace ℝ (Fin 100)`. -/
-noncomputable def canonicalAxialToyLoss100
+@[expose] noncomputable def canonicalAxialToyLoss100
     (Q : EuclideanSpace ℝ (Fin 100) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 100))
     (z : EuclideanSpace ℝ (Fin 100)) : ℝ :=
   axialToyLoss 10 (1 / 10) Q z

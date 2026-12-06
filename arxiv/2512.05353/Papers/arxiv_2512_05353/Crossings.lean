@@ -22,8 +22,8 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Trochoidal Wave Crossings, Self-Intersection Nodes, and Cardinal Sine Analysis (Section 6)
 
 This module formalizes the self-intersection (node) theory for trochoidal waves from Section 6
-(`Gerstnerarx.tex:10787-11636`) and the node columns of Table 2 (`\label{table:props}`,
-`Gerstnerarx.tex:13937-13985`) of Irving and Patel (`arXiv:2512.05353v1`), proved under standard
+(`Gerstnerarx.tex:10787-11636`) and the node columns of Table 2
+(`Gerstnerarx.tex:13937-13985`) of Irving and Patel (`arXiv:2512.05353v1`), proved under standard
 Lean axioms on `EuclideanSpace ℝ (Fin 2)` using `Real.sinc` and `InnerProductGeometry`.
 
 ## Main declarations
@@ -55,18 +55,17 @@ Lean axioms on `EuclideanSpace ℝ (Fin 2)` using `Real.sinc` and `InnerProductG
 - `Gerstnerarx.tex:11030-11182`: `trochoidCurve_peak_symmetry_x`,
   `trochoidCurve_peak_symmetry_z`, `trochoidCurve_eq_neg_iff`,
   `trochoidFromOrbit_eq_trochoidCurve_of_peak`, `trochoidFromOrbit_peak_symmetry`.
-- `\label{nodecond}` & Remark (`Gerstnerarx.tex:11340-11400`): `nodeCond_iff_sinc`,
+- Eq. (21) & Remark (`Gerstnerarx.tex:11340-11400`): `nodeCond_iff_sinc`,
   `trochoidCurve_eq_neg_iff_sinc`, `sinc_lt_one_of_ne_zero`,
   `no_self_intersection_symm_of_le_one`, `trochoidCurve_injective_of_le_one`.
-- `Gerstnerarx.tex:11201-11363` & Table 2 (`\label{table:props}`, `Gerstnerarx.tex:13937-13985`):
+- `Gerstnerarx.tex:11201-11363` & Table 2 (`Gerstnerarx.tex:13937-13985`):
   `existsUnique_sinc_eq_Ioo`, `existsUnique_node_Ioo`, `sinc_nonpos_of_mem_Icc_pi_two_pi`,
   `sinc_ne_inv_of_two_pi_le_of_le_two_pi`, `sinc_ne_inv_of_pi_le_of_le_two_pi`,
   `existsUnique_node_pos_of_le_two_pi`, `node_multiplicity_counterexample_five_pi_div_two`,
   `node_multiplicity_counterexample_witness`, `curveTangent_trochoidCurve_node_vertical`,
   `node_transverse_tangents_and_nonzero_curvature`.
-- `\label{nodegeneral}`, `\label{table:node}`
-  (`Gerstnerarx.tex:11401-11636`): `nodeGeneral_iff`, `trochoidCurve_node_coords`,
-  `trochoidCurve_node_at_zero_height`, `node_altitude_neg_iff`,
+- Eq. (22) & Table 1 (`Gerstnerarx.tex:11401-11636`): `nodeGeneral_iff`,
+  `trochoidCurve_node_coords`, `trochoidCurve_node_at_zero_height`, `node_altitude_neg_iff`,
   `node_altitude_neg_iff_of_pos`, `node_table_row_1`, `node_table_row_2`,
   `node_table_row_3`, `node_table_row_4`, `table_node_rows_nonvacuous`.
 
@@ -216,8 +215,7 @@ theorem trochoidFromOrbit_peak_symmetry {r G ω b f : ℝ} {q : ℤ}
 /-! ### Cardinal Sine Node Condition and Injectivity for `r * G ≤ 1` -/
 
 /-- Equivalence between the node crossing equation `(ω / G) * f = r * sin (ω * f)` and the
-cardinal sine condition `sinc (ω * f) = 1 / (r * G)` (`\label{nodecond}`,
-`Gerstnerarx.tex:11340-11360`). -/
+cardinal sine condition `sinc (ω * f) = 1 / (r * G)` (Eq. (21), `Gerstnerarx.tex:11340-11360`). -/
 theorem nodeCond_iff_sinc {r G ω f : ℝ} (hr : r ≠ 0) (hG : G ≠ 0) (hω : ω ≠ 0) (hf : f ≠ 0) :
     (ω / G) * f = r * Real.sin (ω * f) ↔ Real.sinc (ω * f) = 1 / (r * G) := by
   rw [Real.sinc_of_ne_zero (mul_ne_zero hω hf)]
@@ -481,7 +479,7 @@ theorem curveTangent_trochoidCurve_node_vertical {r G ω b f : ℝ}
       smul_eq_mul, hnorm_eq, hneg1, mul_neg]
 
 /-- Transversality and non-vanishing curvature at a primary node (Section 6 and Table 2
-`\label{table:props}` `r * G > 1` column, `Gerstnerarx.tex:13954-13980`): both branches `±f` are
+`r * G > 1` column, `Gerstnerarx.tex:13954-13980`): both branches `±f` are
 regular (`γ'(±f) ≠ 0`), have distinct unit tangents `T(f) ≠ T(-f)`, have strictly positive Frenet
 curvature `κ(±f) > 0`, and satisfy `T'(±f) ≠ 0`. -/
 theorem node_transverse_tangents_and_nonzero_curvature {r G ω b f : ℝ}
@@ -530,7 +528,7 @@ theorem node_transverse_tangents_and_nonzero_curvature {r G ω b f : ℝ}
 
 /-! ### General Node Parameterization, Altitude Criterion, and Table 1 -/
 
-/-- Rescaled cardinal sine equation (`\label{nodegeneral}`, `Gerstnerarx.tex:11449-11461`):
+/-- Rescaled cardinal sine equation (Eq. (22), `Gerstnerarx.tex:11449-11461`):
 for `A ≠ 0`, `r ≠ 0`, `G ≠ 0`, `ω ≠ 0`, `f ≠ 0`,
 `sinc (ω * f) = 1 / (r * G) ↔ sinc (ω * f) = A / (A * r * G)`. -/
 theorem nodeGeneral_iff {A r G ω f : ℝ} (hA : A ≠ 0) (hr : r ≠ 0) (hG : G ≠ 0)
@@ -539,7 +537,7 @@ theorem nodeGeneral_iff {A r G ω f : ℝ} (hA : A ≠ 0) (hr : r ≠ 0) (hG : G
   have hfrac : A / (A * r * G) = 1 / (r * G) := by field_simp [hA, hr, hG]
   rw [hfrac, Real.sinc_of_ne_zero (mul_ne_zero hω hf)]
 
-/-- Closed-form node coordinates (`\label{nodecoords}`, `Gerstnerarx.tex:11462-11478`): whenever
+/-- Closed-form node coordinates (Eq. (23), `Gerstnerarx.tex:11462-11478`): whenever
 `ω * f = A * r * G`, `sin (ω * f) = A`, and `G ≠ 0`, both branches `±f` meet at
 `(b, r * cos (A * r * G))`. -/
 theorem trochoidCurve_node_coords {A r G ω b f : ℝ} (hG : G ≠ 0)
@@ -603,7 +601,7 @@ theorem node_altitude_neg_iff_of_pos {A r G : ℝ} (hr : 0 < r) (hA : 0 < A)
     div_lt_iff₀ (by positivity), lt_div_iff₀ hA]
   constructor <;> rintro ⟨hlo, hhi⟩ <;> exact ⟨by linarith, by linarith⟩
 
-/-- Table 1, Row 1 (`\label{table:node}`, `Gerstnerarx.tex:11620`): `A = 1 / 2`,
+/-- Table 1, Row 1 (`Gerstnerarx.tex:11620`): `A = 1 / 2`,
 `ω * f = 5 * π / 6`, `r * G = 5 * π / 3`, giving node coordinates
 `(x₀, z) = (3 * r / 10, -(√3 * r / 2))`. -/
 theorem node_table_row_1 {r G ω b f : ℝ} (hr : 0 < r) (hG : 0 < G) (hω : 0 < ω)
@@ -634,7 +632,7 @@ theorem node_table_row_1 {r G ω b f : ℝ} (hr : 0 < r) (hG : 0 < G) (hω : 0 <
     rw [hcoords.1, hb_eq, hcos]; ext i; fin_cases i <;> simp; ring
   exact ⟨by rw [hb_eq]; positivity, hf_pos, hsin, hsinc, hcoords.1.trans hcoords.2.symm, hpt⟩
 
-/-- Table 1, Row 2 (`\label{table:node}`, `Gerstnerarx.tex:11624`): `A = 1`, `ω * f = π / 2`,
+/-- Table 1, Row 2 (`Gerstnerarx.tex:11624`): `A = 1`, `ω * f = π / 2`,
 `r * G = π / 2`, giving node coordinates `(x₀, z) = (r, 0)`. -/
 theorem node_table_row_2 {r G ω b f : ℝ} (hr : 0 < r) (hG : 0 < G) (hω : 0 < ω)
     (hb : G * b = Real.pi / 2) (hωf : ω * f = Real.pi / 2)
@@ -653,7 +651,7 @@ theorem node_table_row_2 {r G ω b f : ℝ} (hr : 0 < r) (hG : 0 < G) (hω : 0 <
   exact ⟨hb_eq ▸ hr, hf_pos, hsin, hsinc, hzero.1.trans hzero.2.symm,
     by simpa [hb_eq] using hzero.1⟩
 
-/-- Table 1, Row 3 (`\label{table:node}`, `Gerstnerarx.tex:11627`): `A = √3 / 2`,
+/-- Table 1, Row 3 (`Gerstnerarx.tex:11627`): `A = √3 / 2`,
 `ω * f = π / 3`, `r * G = 2 * π / (3 * √3)`, giving node coordinates
 `(x₀, z) = (3 * √3 * r / 4, r / 2)`. -/
 theorem node_table_row_3 {r G ω b f : ℝ} (hr : 0 < r) (hG : 0 < G) (hω : 0 < ω)
@@ -683,7 +681,7 @@ theorem node_table_row_3 {r G ω b f : ℝ} (hr : 0 < r) (hG : 0 < G) (hω : 0 <
     rw [hcoords.1, hb_eq, hArG, Real.cos_pi_div_three]; ext i; fin_cases i <;> simp; ring
   exact ⟨by rw [hb_eq]; positivity, hf_pos, hsin, hsinc, hcoords.1.trans hcoords.2.symm, hpt⟩
 
-/-- Table 1, Row 4 (`\label{table:node}`, `Gerstnerarx.tex:11628`): `A = √2 / 2`,
+/-- Table 1, Row 4 (`Gerstnerarx.tex:11628`): `A = √2 / 2`,
 `ω * f = π / 4`, `r * G = π / (2 * √2)`, giving node coordinates
 `(x₀, z) = (√2 * r, √2 * r / 2)`. -/
 theorem node_table_row_4 {r G ω b f : ℝ} (hr : 0 < r) (hG : 0 < G) (hω : 0 < ω)
@@ -713,10 +711,9 @@ theorem node_table_row_4 {r G ω b f : ℝ} (hr : 0 < r) (hG : 0 < G) (hω : 0 <
     rw [hcoords.1, hb_eq, hArG, Real.cos_pi_div_four]; ext i; fin_cases i <;> simp; ring
   exact ⟨by rw [hb_eq]; positivity, hf_pos, hsin, hsinc, hcoords.1.trans hcoords.2.symm, hpt⟩
 
-/-- Joint non-vacuity of all four rows of Table 1 (`\label{table:node}`,
-`Gerstnerarx.tex:11620-11628`): for every `0 < r` and `0 < ω`, each row admits concrete parameters
-`G > 0`, `b`, and `f` satisfying all hypotheses and conclusions of `node_table_row_1` through
-`node_table_row_4`. -/
+/-- Joint non-vacuity of all four rows of Table 1 (`Gerstnerarx.tex:11620-11628`): for every `0 < r`
+and `0 < ω`, each row admits concrete parameters `G > 0`, `b`, and `f` satisfying all hypotheses
+and conclusions of `node_table_row_1` through `node_table_row_4`. -/
 theorem table_node_rows_nonvacuous {r ω : ℝ} (hr : 0 < r) (hω : 0 < ω) :
     (∃ G b f : ℝ, 0 < G ∧ G * b = Real.pi / 2 ∧ ω * f = 5 * Real.pi / 6 ∧
       r * G = 5 * Real.pi / 3 ∧ 0 < b ∧ 0 < f ∧ Real.sin (ω * f) = 1 / 2 ∧

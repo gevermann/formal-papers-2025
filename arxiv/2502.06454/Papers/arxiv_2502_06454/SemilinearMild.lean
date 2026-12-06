@@ -11,17 +11,19 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import TauCeti.Analysis.Semigroups.GrowthBound
-public import TauCeti.Analysis.Semigroups.Generator.Basic
+public import TauCeti.Analysis.Semigroups.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.Topology.MetricSpace.Contracting
-public import Mathlib.Topology.ContinuousMap.Compact
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+
+import TauCeti.Analysis.Semigroups.GrowthBound
+import TauCeti.Analysis.Semigroups.Generator.Basic
+import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Topology.ContinuousMap.Compact
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Semilinear Abstract Cauchy Problem: Local Mild Solutions and Blow-up Alternative
 
-This module formalizes Definition 2.2 and Theorem 2.1 (`\label{T1}`, citing Pazy,
+This module formalizes Definition 2.2 and Theorem 2.1 (citing Pazy,
 *Semigroups of Linear Operators and Applications to Partial Differential Equations*, Ch. 6,
 Theorems 6.1.4 and 6.1.5) of Benabdallah and Souilah (`arXiv:2502.06454`) unconditionally under
 standard Lean axioms on an arbitrary real Banach space `X`.
@@ -43,7 +45,7 @@ standard Lean axioms on an arbitrary real Banach space `X`.
   blow-up alternative `lim_{t → tmax⁻} ‖u t‖ = +∞` (Theorem 2.1).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -55,6 +57,7 @@ namespace Papers.arxiv_2502_06454
 /-! ## Regularity Hypotheses on the Nonlinearity -/
 /-- A time-dependent map `F : ℝ → X → Y` is continuous in time for `t ≥ 0`
 ([Benabdallah--Souilah, Section 2]). -/
+@[nolint defsWithUnderscore, expose]
 def IsTimeContinuous {X Y : Type*} [TopologicalSpace Y] (F : ℝ → X → Y) : Prop :=
   ∀ u : X, ContinuousOn (fun t => F t u) (Ici 0)
 @[simp] theorem isTimeContinuous_iff {X Y : Type*} [TopologicalSpace Y] {F : ℝ → X → Y} :
@@ -65,7 +68,9 @@ section Regularity
 variable {X Y : Type*} [NormedAddCommGroup X] [NormedAddCommGroup Y]
 /-- A time-dependent map `F : ℝ → X → Y` is locally Lipschitz in its second argument, uniformly in
 `t` on bounded intervals `[0, T]` ([Benabdallah--Souilah, Section 2]). -/
-def IsLocallyLipUniformOnBounded (F : ℝ → X → Y) : Prop := ∀ T C : ℝ, 0 ≤ T → 0 ≤ C →
+@[nolint defsWithUnderscore, expose]
+def IsLocallyLipUniformOnBounded (F : ℝ → X → Y) : Prop :=
+    ∀ T C : ℝ, 0 ≤ T → 0 ≤ C →
     ∃ L : ℝ, 0 ≤ L ∧ ∀ t ∈ Icc 0 T, ∀ u v : X, ‖u‖ ≤ C → ‖v‖ ≤ C → ‖F t u - F t v‖ ≤ L * ‖u - v‖
 @[simp] theorem isLocallyLipUniformOnBounded_iff {F : ℝ → X → Y} :
     IsLocallyLipUniformOnBounded F ↔ ∀ T C : ℝ, 0 ≤ T → 0 ≤ C → ∃ L : ℝ, 0 ≤ L ∧
@@ -130,6 +135,7 @@ end Regularity
 
 /-! ## Half-Open Intervals `[0, tmax)` -/
 /-- Membership `t ∈ [0, tmax)` for `t : ℝ` and `tmax : WithTop ℝ≥0`. -/
+@[nolint defsWithUnderscore, expose]
 def InHalfOpenNNReal (t : ℝ) (tmax : WithTop ℝ≥0) : Prop :=
   ∃ r : ℝ≥0, (r : ℝ) = t ∧ (r : WithTop ℝ≥0) < tmax
 theorem inHalfOpenNNReal_iff {t : ℝ} {tmax : WithTop ℝ≥0} :
@@ -212,12 +218,14 @@ private theorem duhamel_shift_split [CompleteSpace X]
 /-! ## Mild Solutions on `[0, T]` and `[0, tmax)` (Definition 2.2) -/
 /-- A function `u : ℝ → X` is a mild solution on `[0, T]` to the semilinear Cauchy problem
 `u'(t) = A u(t) + F(t, u(t))`, `u(0) = u₀` ([Benabdallah--Souilah, Definition 2.2]). -/
+@[nolint defsWithUnderscore, expose]
 def IsSemilinearMildSolOn (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (F : ℝ → X → X) (u₀ : X) (T : ℝ) (u : ℝ → X) : Prop :=
   ContinuousOn u (Icc 0 T) ∧
     ∀ t ∈ Icc 0 T, u t = S.realOperator t u₀ + ∫ s in (0 : ℝ)..t, S.realOperator (t - s) (F s (u s))
 /-- A function `u : ℝ → X` is a mild solution on `[0, tmax)` to the semilinear Cauchy problem
 ([Benabdallah--Souilah, Theorem 2.1]). -/
+@[nolint defsWithUnderscore, expose]
 def IsSemilinearMildSolIco (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (F : ℝ → X → X) (u₀ : X) (tmax : WithTop ℝ≥0) (u : ℝ → X) : Prop :=
   ∀ T : ℝ≥0, (T : WithTop ℝ≥0) < tmax → IsSemilinearMildSolOn S F u₀ T u
@@ -352,6 +360,7 @@ theorem semilinearMild_unique_on [CompleteSpace X]
 
 /-! ## Local Existence via Banach Contraction (`exists_semilinearMildSolOn_shift`) -/
 /-- Shifted mild solution on `[t₀, t₀ + δ]` starting from `v₀` at time `t₀`. -/
+@[nolint defsWithUnderscore]
 def IsSemilinearMildSolOnShift (S : TauCeti.Semigroups.StronglyContinuousSemigroup X)
     (F : ℝ → X → X) (t₀ δ : ℝ) (v₀ : X) (w : ℝ → X) : Prop :=
   ContinuousOn w (Icc t₀ (t₀ + δ)) ∧

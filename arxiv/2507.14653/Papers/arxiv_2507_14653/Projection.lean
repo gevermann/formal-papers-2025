@@ -42,7 +42,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 4, `\label{thm st guarantee}` & Appendix `\label{proof thm3}`: `affineControlField`,
+* Section 4, Theorem 4.1 & Appendix A.1.4 (Theorem A.3): `affineControlField`,
   `stabilizingControllers`, `stabProj`, `stabProj_mem_stabilizingControllers`,
   `norm_sub_stabProj_le`, `stabProjLipBound`, `lipschitzOnWith_stabProj`,
   `stabProj_exp_decay_of_eventFunc1`, `stabProj_hasMinInterEventTime_eventFunc1`,
@@ -66,9 +66,16 @@ standard Lean axioms.
      open convex domain $\mathcal{D} \ni \mathbf{0}$, boundedness alone does not imply
      Lipschitz continuity when $\|\nabla V(\mathbf{x})\| / \|\mathbf{x}\|$ degenerates near
      $\mathbf{0}$ (`erratum4_counterexample_fin2`).
+  3. While `stabProj_exp_decay_of_eventFunc1` holds for any coercivity exponent $p > 0$
+     ($c_2 \|\mathbf{x}\|^p \le V(\mathbf{x})$), the `eventFunc1` dwell-time theorems
+     `stabProj_hasMinInterEventTime_eventFunc1` and
+     `stabProj_etcSwitchTrajectory_stability_and_dwell` specialize to quadratic coercivity $p = 2$
+     ($c_2 \|\mathbf{x}\|^2 \le V(\mathbf{x})$, matching Eq. (6)), which is mathematically required
+     alongside Lipschitz $\nabla V$ (vanishing at $0$) and linear gradient coercivity
+     $c_1 \|\mathbf{x}\| \le \|\nabla V(\mathbf{x})\|$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped NNReal RealInnerProductSpace
@@ -80,6 +87,7 @@ namespace Papers.arxiv_2507_14653
 section AffineActuator
 
 /-- Control-affine vector field `f₀ x + u`. -/
+@[expose, nolint defsWithUnderscore]
 def affineControlField {E : Type*} [Add E] (f₀ : E → E) (x u : E) : E := f₀ x + u
 
 lemma affineControlField_def {E : Type*} [Add E] (f₀ : E → E) (x u : E) :
@@ -117,6 +125,7 @@ theorem etcStepField_affineControlField_lipschitzWith {E : Type*} [SeminormedAdd
       add_sub_add_right_eq_sub] using hf₀.dist_le_mul y₁ y₂
 
 /-- Space of exponentially stabilizing controllers `{u | ∀ x ∈ D, ⟪∇V x, f₀ x + u x⟫ + V x ≤ 0}`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stabilizingControllers {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] (f₀ : E → E) (V : E → ℝ) (D : Set E) :
     Set (E → E) :=
@@ -151,6 +160,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 
 /-- Repaired analytical projection operator onto the pointwise stabilizing half-space
 `⟪∇V x, f₀ x + w⟫ + V x ≤ 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stabProj (f₀ : E → E) (V : E → ℝ) (u : E → E) (x : E) : E :=
   u x - (max 0 (⟪gradient V x, f₀ x + u x⟫ + V x) / ‖gradient V x‖ ^ 2) • gradient V x
 
@@ -288,6 +298,7 @@ end ProjectionOperator
 section LipschitzProjection
 
 /-- Explicit global Lipschitz bound for `stabProj f₀ V u` on any convex domain containing `0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stabProjLipBound (L_f₀ L_u L_g c₁ : ℝ) : ℝ :=
   L_u + 3 * (L_f₀ + L_u + L_g / c₁) +
     8 * (L_g / c₁) * (L_f₀ + L_u) + 6 * (L_g / c₁) ^ 2
@@ -637,11 +648,12 @@ section StabilityAndDwell
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 /-- **Exponential Lyapunov and norm decay under `stabProj` and `eventFunc1`**: any piecewise ZOH
-trajectory staying in open `D` with `eventFunc1 ≤ 0` decays at Lyapunov rate `1 - σ`, norm rate
-`(1 - σ) / 2`, and converges to `0` when `σ < 1`. -/
+trajectory staying in open `D` with `eventFunc1 ≤ 0` and power lower bound `c₂ * ‖z‖ ^ p ≤ V z`
+(`0 < c₂`, `0 < p`) decays at Lyapunov rate `1 - σ`, norm rate `(1 - σ) / p`, and converges to `0`
+when `σ < 1`. -/
 theorem stabProj_exp_decay_of_eventFunc1 {D : Set E} (hD : IsOpen D) {f₀ u : E → E}
-    {V : E → ℝ} {c₂ σ t₀ : ℝ} (hc₂ : 0 < c₂) (hV : DifferentiableOn ℝ V D)
-    (hVlow : ∀ z ∈ D, c₂ * ‖z‖ ^ 2 ≤ V z)
+    {V : E → ℝ} {c₂ p σ t₀ : ℝ} (hc₂ : 0 < c₂) (hp : 0 < p) (hV : DifferentiableOn ℝ V D)
+    (hVlow : ∀ z ∈ D, c₂ * ‖z‖ ^ p ≤ V z)
     (hzero : ∀ x ∈ D, gradient V x = 0 → ⟪gradient V x, f₀ x + u x⟫ + V x ≤ 0)
     {ts : ℕ → ℝ} (ht_mono : Monotone ts) (ht_top : Tendsto ts atTop atTop) (ht₀ : ts 0 = t₀)
     {x : ℝ → E} (hx_cont : ContinuousOn x (Ici t₀)) (hxD : ∀ t ≥ t₀, x t ∈ D)
@@ -650,17 +662,15 @@ theorem stabProj_exp_decay_of_eventFunc1 {D : Set E} (hD : IsOpen D) {f₀ u : E
     (hevent : ∀ k, ∀ t ∈ Ico (ts k) (ts (k + 1)),
       eventFunc1 V (affineControlField f₀) (stabProj f₀ V u) σ (x t) (x (ts k) - x t) ≤ 0) :
     (∀ t ≥ t₀, V (x t) ≤ V (x t₀) * Real.exp (-(1 - σ) * (t - t₀)) ∧
-      ‖x t‖ ≤ (V (x t₀) / c₂) ^ ((1 : ℝ) / 2) * Real.exp (-((1 - σ) / 2) * (t - t₀))) ∧
+      ‖x t‖ ≤ (V (x t₀) / c₂) ^ ((1 : ℝ) / p) * Real.exp (-((1 - σ) / p) * (t - t₀))) ∧
       (σ < 1 → Tendsto x atTop (𝓝 0)) := by
   have hmem := stabProj_mem_stabilizingControllers_of_ne hzero
   have hVstab : ∀ z ∈ D, ⟪gradient V z, affineControlField f₀ z (stabProj f₀ V u z)⟫ ≤ -V z :=
     fun z hz ↦ by linarith [stabilizingControllers_inter_field hmem hz]
-  have hdec := exp_decay_etc_of_eventFunc1 hD hc₂ (by norm_num : (0 : ℝ) < 2) hV
-    (fun z hz ↦ by simpa using hVlow z hz) hVstab ht_mono ht_top ht₀ hx_cont hxD hx hevent
-  refine ⟨fun t ht ↦ ?_, fun hσ ↦ ?_⟩
-  · simpa only [show ((2 : ℝ)) = 2 by rfl] using hdec t ht
-  · exact tendsto_zero_etc_of_eventFunc1 hD hc₂ (by norm_num : (0 : ℝ) < 2) hσ hV
-      (fun z hz ↦ by simpa using hVlow z hz) hVstab ht_mono ht_top ht₀ hx_cont hxD hx hevent
+  exact ⟨exp_decay_etc_of_eventFunc1 hD hc₂ hp hV hVlow hVstab ht_mono ht_top ht₀ hx_cont hxD hx
+      hevent,
+    fun hσ ↦ tendsto_zero_etc_of_eventFunc1 hD hc₂ hp hσ hV hVlow hVstab ht_mono ht_top ht₀ hx_cont
+      hxD hx hevent⟩
 
 /-- Strict positivity of the dwell-time lower bound `paperTau lf lu P` associated with
 `stabProj`. -/
@@ -997,9 +1007,10 @@ theorem stabProj_etcSwitchTrajectory_stability_and_dwell {D : Set E} (hD_open : 
         (fun s ↦ eventFunc1 V (affineControlField f₀) (stabProj f₀ V u) σ (x s) (x (ts k) - x s))
         (Ico (ts k) (ts (k + 1))) := hcont_Ici.mono Ico_subset_Ici_self
     exact (lt_zero_on_Ico_of_firstTriggerTime (heq ▸ hcont_k) hinit t (heq ▸ ht)).le
-  have hdec := stabProj_exp_decay_of_eventFunc1 hD_open hc₂
+  have hdec := stabProj_exp_decay_of_eventFunc1 hD_open hc₂ (by norm_num : (0 : ℝ) < 2)
     (fun z hz ↦ (hV z hz).differentiableWithinAt)
-    hVlow (fun z hz hgz ↦ by
+    (fun z hz ↦ by simpa only [Real.rpow_two] using hVlow z hz)
+    (fun z hz hgz ↦ by
       by_cases hz0 : z = 0
       · subst hz0; simp [hf₀_0, hu0, hV0]
       · have hle := hgrad_low z hz

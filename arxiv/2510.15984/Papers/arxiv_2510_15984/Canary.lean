@@ -35,29 +35,28 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 This module formalizes Section 3 of K. E. Feldman, *Berms without Calibration*
 (`arXiv:2510.15984v1`) under standard Lean axioms:
 
-1. **Canary payoff & coordinates (`\label{CSP}`, eq. (289), line 295)**: `canaryCondPayoff`,
+1. **Canary payoff & coordinates (Eq. (22), lines 288–295)**: `canaryCondPayoff`,
    nonnegativity, deterministic-ratio reduction, and `midcurveCoordMap` coordinates.
-2. **Conditional Bachelier reduction (`\label{SecExp}`, eqs. (299)-(304))**: Reduces the inner
+2. **Conditional Bachelier reduction (Eq. (23), lines 298–304)**: Reduces the inner
    conditional expectation to `bachelierPrice 0 (K - Z) σ_res ω` via an independent Gaussian
    residual `X_2 - Z` of variance `σ_{X_2}^2 - σ_Z^2`.
-3. **Gaussian Canary pricing (Theorem 5, `\label{CSPTh}` / `\label{CSWPNF}`, eqs. (315)-(323))**:
+3. **Gaussian Canary pricing (Theorem 5, Eq. (24), lines 311–324)**:
    Evaluates `∫ canaryCondPayoff ∂P` against `bivariateGaussianPDF`.
-4. **Midcurve correlation (Theorem 6, eqs. (331), (341), (345), (349))**: Derives `Var[Z]`,
+4. **Midcurve correlation (Theorem 6, Eqs. (25)–(29), lines 328–351)**: Derives `Var[Z]`,
    `cov[X_1, Z]`, and `pearsonCorr X_1 Z` from `Z = (a_{1e}/a_{2e}) X_1 - (a_{12}/a_{2e}) Y`.
-5. **Perfect correlation & Case 1 repair (Corollary 1, `\label{MntC}` / `\label{MntCF}`,
-   eqs. (357), (361))**: Simplifies `pearsonCorr X_1 Z`, proves collapse to `max (max U V) 0`,
+5. **Perfect correlation & standard-deviation repair (Corollary 1, Eqs. (30)–(31),
+   lines 353–364)**: Simplifies `pearsonCorr X_1 Z`, proves collapse to `max (max U V) 0`,
    proves repaired variance `σ_{2e}^2`, refutes `σ_{12}`, and gives a Gaussian witness.
 
 ## Source correspondence
 
-- `Konstantin_Feldman_Berms_without_Calibration_Very_Final.tex`, Section 3: eq. (289), line 295,
-  eqs. (299)-(304), Theorem 5 (`\label{CSPTh}` /
-  `\label{CSWPNF}`, eqs. (315)-(323)), Theorem 6 (eqs. (331), (337), (341), (345), (349)), and
-  Corollary 1 (`\label{MntC}` / `\label{MntCF}`, eqs. (357), (361)).
+- `Konstantin_Feldman_Berms_without_Calibration_Very_Final.tex`, Section 3: Eq. (22)
+  (lines 288–295), Eq. (23) (lines 298–304), Theorem 5 (Eq. (24), lines 311–324), Theorem 6
+  (Eqs. (25)–(29), lines 328–351), and Corollary 1 (Eqs. (30)–(31), lines 353–364).
 
 ## Formalization Notes
 
-- **Case 1 standard-deviation erratum (eq. (361))**: Eq. (361) prints `σ_{12}`
+- **Standard-deviation discrepancy (Corollary 1, Eq. (31), line 361)**: Eq. (31) prints `σ_{12}`
   instead of `σ_{2e}` (`√Var[Z]`) for the second branch `ω(Z - K)`. Both the repaired marginal
   variance identity and an explicit Gaussian counterexample are proved below.
 -/
@@ -73,6 +72,7 @@ public section
 
 /-- Inner conditional payoff of a two-exercise Canary swaption normalized by the second annuity
 numeraire: `max (ratio₁ y * swaptionPayoff ω K (X₁ y)) (P[swaptionPayoff ω K ∘ X₂ | m₁] y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def canaryCondPayoff {Ω : Type*} {mΩ : MeasurableSpace Ω} (ratio₁ : Ω → ℝ)
     (m₁ : MeasurableSpace Ω) (P : Measure[mΩ] Ω) (X₁ X₂ : Ω → ℝ) (ω K : ℝ) : Ω → ℝ :=
   fun y ↦ max (ratio₁ y * swaptionPayoff ω K (X₁ y))
@@ -402,7 +402,7 @@ theorem canaryMidcurve_corr_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω
   have hD_pos : 0 < √D := Real.sqrt_pos.mpr hden
   rw [pearsonCorr_def, hvar_X₁, Real.sqrt_sq hσ₁ₑ.le, hsqrt_Z, hcov]; field_simp
 
-/-! ### 5. Perfect Forward-Rate Correlation, Case 1 Repair, and Gaussian Witness -/
+/-! ### 5. Perfect Forward-Rate Correlation, Standard-Deviation Repair, and Gaussian Witness -/
 
 /-- Simplified correlation `pearsonCorr X₁ Z P` when `Var[Z; P] = σ₂ₑ ^ 2`. -/
 theorem canaryPerfectCorr_rho_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
@@ -522,8 +522,8 @@ theorem canaryPerfectCorr_marginals_repaired {Ω : Type*} [MeasurableSpace Ω] (
       show ((a₁ₑ / a₂ₑ) * ω) * ω = a₁ₑ / a₂ₑ from by linear_combination (a₁ₑ / a₂ₑ) * hω_sq,
       Real.sign_of_pos ha, one_mul]
 
-/-- Counterexample refuting the literal `σ₁₂` standard-deviation formula in eq. (361) on a
-standard bivariate Gaussian space satisfying all standing hypotheses. -/
+/-- Counterexample refuting the literal `σ₁₂` standard-deviation formula in Corollary 1 (Eq. (31),
+line 361) on a standard bivariate Gaussian space satisfying all standing hypotheses. -/
 theorem canaryPerfectCorr_literal_sigma12_counterexample :
     ∃ (P : Measure (ℝ × ℝ)) (_ : IsProbabilityMeasure P)
       (m₁ : MeasurableSpace (ℝ × ℝ)) (_ : m₁ ≤ Prod.instMeasurableSpace)

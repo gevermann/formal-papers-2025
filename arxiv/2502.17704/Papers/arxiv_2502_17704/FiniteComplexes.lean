@@ -1148,28 +1148,28 @@ theorem mkTwoDimZigzag_maxTime_one {V E T : ℕ} (src dst : Fin E → Fin V)
 theorem coneChainToVec_add {K : ZigzagDeltaComplex.{u}} {F : Type v} [Ring F] {N : ℕ}
     (ord : ConeFiltrationOrder K N) {p : ℕ} (c₁ c₂ : ConeChain K F p) (i : Fin N) :
     coneChainToVec ord (c₁ + c₂) i = coneChainToVec ord c₁ i + coneChainToVec ord c₂ i := by
-  rw [coneChainToVec_def, coneChainToVec_def, coneChainToVec_def]
+  rw [coneChainToVec_def ord, coneChainToVec_def ord, coneChainToVec_def ord]
   split_ifs <;> simp
 
 /-- Subtraction compatibility of `coneChainToVec` coordinatewise. -/
 theorem coneChainToVec_sub {K : ZigzagDeltaComplex.{u}} {F : Type v} [Ring F] {N : ℕ}
     (ord : ConeFiltrationOrder K N) {p : ℕ} (c₁ c₂ : ConeChain K F p) (i : Fin N) :
     coneChainToVec ord (c₁ - c₂) i = coneChainToVec ord c₁ i - coneChainToVec ord c₂ i := by
-  rw [coneChainToVec_def, coneChainToVec_def, coneChainToVec_def]
+  rw [coneChainToVec_def ord, coneChainToVec_def ord, coneChainToVec_def ord]
   split_ifs <;> simp
 
 /-- Negation compatibility of `coneChainToVec` coordinatewise. -/
 theorem coneChainToVec_neg {K : ZigzagDeltaComplex.{u}} {F : Type v} [Ring F] {N : ℕ}
     (ord : ConeFiltrationOrder K N) {p : ℕ} (c : ConeChain K F p) (i : Fin N) :
     coneChainToVec ord (-c) i = -coneChainToVec ord c i := by
-  rw [coneChainToVec_def, coneChainToVec_def]
+  rw [coneChainToVec_def ord, coneChainToVec_def ord]
   split_ifs <;> simp
 
 /-- Scalar multiplication compatibility of `coneChainToVec` coordinatewise. -/
 theorem coneChainToVec_smul {K : ZigzagDeltaComplex.{u}} {F : Type v} [Ring F] {N : ℕ}
     (ord : ConeFiltrationOrder K N) {p : ℕ} (a : F) (c : ConeChain K F p) (i : Fin N) :
     coneChainToVec ord (a • c) i = a * coneChainToVec ord c i := by
-  rw [coneChainToVec_def, coneChainToVec_def]
+  rw [coneChainToVec_def ord, coneChainToVec_def ord]
   split_ifs <;> simp
 
 /-- Evaluation of `coneChainToVec` on a single cell `Finsupp.single x r`. -/

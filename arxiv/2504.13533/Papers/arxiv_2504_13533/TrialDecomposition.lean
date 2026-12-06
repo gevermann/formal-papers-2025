@@ -24,36 +24,36 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 # Trial function decomposition and Section 5 structural estimates
 
 This module formalizes Section 5 of `arXiv:2504.13533v2` (`SESGv2.tex`): the kernel and closed
-range of `P̃^{(γ)}` (Lemma `\label{nullalpha}` and its range-closure erratum witness), the
+range of `P̃^{(γ)}` (Lemma 5.1 and its range-closure erratum witness), the
 orthogonal three-way trial function decomposition `f = p + h = s + g + h` (Definition
-`\label{decompdef}`), the quadratic form upper bound on `g` (Lemma `\label{gPUB}`), the exact
-projection identity on `s` (Lemma `\label{SEIG}` and equation `\label{sPUB1}`), the `L⁴` norm
-bound on `s` (Lemma `\label{sL4B}`), and the weighted second-moment bounds on `g` and `s`
-(Lemma `\label{gv4lem}`). All results are proved under standard Lean axioms.
+Definition 5.2), the quadratic form upper bound on `g` (Lemma 5.3), the exact
+projection identity on `s` (Lemma 5.4 and Eq. (5.13)), the `L⁴` norm
+bound on `s` (Lemma 5.5), and the weighted second-moment bounds on `g` and `s`
+(Lemma 5.6). All results are proved under standard Lean axioms.
 
 ## Source correspondence (`arXiv:2504.13533v2`, `SESGv2.tex`, Section 5)
 
-* Lemma `\label{nullalpha}` -> `ker_polyWeightedProjOp_eq_iInf_ker_coordProjOp`,
+* Lemma 5.1 -> `ker_polyWeightedProjOp_eq_iInf_ker_coordProjOp`,
   `closure_range_polyWeightedProjOp_eq`, `polyWeightedProjOp_constOne_not_mem_additiveSubspace`.
-* Equations `\label{red2Y}`, `\label{red2X}`, Definition `\label{decompdef}` (`\label{sDEF}`,
-  `\label{sDEFB}`, `\label{pdecomp}`) -> `trialP`, `trialH`, `trialRho`, `trialAlpha`, `trialPsi`,
+* Eqs. (5.1), (5.2), Definition 5.2 (Eq. (5.5),
+  Eq. (5.6), Eq. (5.7)) -> `trialP`, `trialH`, `trialRho`, `trialAlpha`, `trialPsi`,
   `trialPhi`, `trialS`, `trialG`, `trial_decomp`, `norm_sq_trial_decomp`,
   `inner_polyWeightedProjOp_eq_trialP`, `polyReducedForm_eq_sub_trialP`.
-* Lemma `\label{gPUB}` (`\label{gPUB1}`) -> `inner_polyWeightedProjOp_trialG_le`.
-* Lemma `\label{SEIG}` (`\label{SEIG1}`) and `\label{sPUB1}` -> `coordProjOp_trialS`,
+* Lemma 5.3 (Eq. (5.9)) -> `inner_polyWeightedProjOp_trialG_le`.
+* Lemma 5.4 (Eq. (5.12)) and Eq. (5.13) -> `coordProjOp_trialS`,
   `inner_polyWeightedProjOp_trialS_eq`.
-* Lemma `\label{sL4B}` (`\label{sL4B1}`) -> `memLp_four_trialS`, `eLpNorm_four_trialS_le`.
-* Lemma `\label{gv4lem}` (`\label{gv4}`, `\label{gv4B}`) -> `sum_integral_sq_mul_trialG_sq_le`,
+* Lemma 5.5 (Eq. (5.14)) -> `memLp_four_trialS`, `eLpNorm_four_trialS_le`.
+* Lemma 5.6 (Eq. (5.16), Eq. (5.17)) -> `sum_integral_sq_mul_trialG_sq_le`,
   `sum_integral_sq_mul_trialS_sq_le`.
 
 ## Formalization notes
 
-* In Lemma `\label{nullalpha}`, the closure of the range of `P̃^{(γ)}` is stated to be `A_N`,
+* In Lemma 5.1, the closure of the range of `P̃^{(γ)}` is stated to be `A_N`,
   whereas `A_N` consists of mean-zero additive functions while
   `E[P̃^{(γ)}(1)] = E[W̃^{(γ)}] ≥ 1 / 2` for `3 ≤ N` and `γ ∈ [0, 1]`. The true range closure is
   `A_N ⊔ (ℝ ∙ 1)`, proved in `closure_range_polyWeightedProjOp_eq`, with witness
   `P̃^{(γ)}(1) ∉ A_N` in `polyWeightedProjOp_constOne_not_mem_additiveSubspace`.
-* In the proof of Lemma `\label{gv4lem}`, the expansion of `E[η_k^2 | η_i, η_j]` carries a `+`
+* In the proof of Lemma 5.6, the expansion of `E[η_k^2 | η_i, η_j]` carries a `+`
   sign on `4N(η_i + η_j)/((N - 2)(N - 1))` instead of `-`, which is harmless since each term is
   bounded in absolute value.
 -/
@@ -258,11 +258,11 @@ private theorem abs_lincomb4_le {c0 c1 c2 c3 x0 x1 x2 x3 : ℝ}
 
 end PrivateHelpers
 
-/-! ### Kernel and range of `P̃^{(γ)}` (Lemma `\label{nullalpha}` and Erratum #3) -/
+/-! ### Kernel and range of `P̃^{(γ)}` (Lemma 5.1 and Erratum #3) -/
 
 section NullAndRange
 
-/-- Lemma `\label{nullalpha}` (kernel characterization): for `3 ≤ N` and `γ ∈ [0, 1]`, the kernel
+/-- Lemma 5.1 (kernel characterization): for `3 ≤ N` and `γ ∈ [0, 1]`, the kernel
 of `P̃^{(γ)}` equals `⋂_k ker P_k`. -/
 theorem ker_polyWeightedProjOp_eq_iInf_ker_coordProjOp {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
@@ -301,7 +301,7 @@ theorem ker_polyWeightedProjOp_eq_iInf_ker_coordProjOp {γ : ℝ} {N : ℕ} (hN 
         dsimp only; rw [hη, Pi.zero_apply, mul_zero, mul_zero])
     rw [hsum0, mul_zero]
 
-/-- Lemma `\label{nullalpha}` (corrected closed-range characterization): for `3 ≤ N` and
+/-- Lemma 5.1 (corrected closed-range characterization): for `3 ≤ N` and
 `γ ∈ [0, 1]`, the closure of the range of `P̃^{(γ)}` equals `A_N ⊔ (ℝ ∙ 1)`. -/
 theorem closure_range_polyWeightedProjOp_eq {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
@@ -330,7 +330,7 @@ theorem closure_range_polyWeightedProjOp_eq {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
         rw [ker_polyWeightedProjOp_eq_iInf_ker_coordProjOp hN hγ]
     _ = additiveSubspace N (by omega) ⊔ (ℝ ∙ constOne N 1) := orthogonal_iInf_ker_coordProjOp hN
 
-/-- Erratum counterexample to Lemma `\label{nullalpha}`: for all `3 ≤ N` and `γ ∈ [0, 1]`,
+/-- Erratum counterexample to Lemma 5.1: for all `3 ≤ N` and `γ ∈ [0, 1]`,
 `P̃^{(γ)}(1)` has expectation at least `1 / 2` and therefore does not lie in `A_N`. -/
 theorem polyWeightedProjOp_constOne_not_mem_additiveSubspace {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
@@ -368,12 +368,12 @@ theorem closure_range_polyWeightedProjOp_ne_additiveSubspace {γ : ℝ} {N : ℕ
 
 end NullAndRange
 
-/-! ### Trial function decomposition `f = p + h = s + g + h` (Definition `\label{decompdef}`) -/
+/-! ### Trial function decomposition `f = p + h = s + g + h` (Definition 5.2) -/
 
 section TrialDecomp
 
 /-- Additive component `p` of `f ∈ H_N`: orthogonal projection onto `A_N`
-(Definition `\label{decompdef}`). -/
+(Definition 5.2). -/
 def trialP (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) : EnergySpace N 1 :=
   let _ := hasOrthogonalProjection_additiveSubspace hN
   (additiveSubspace N (Nat.le_of_succ_le hN)).starProjection f
@@ -389,7 +389,7 @@ theorem trialP_ortho_constOne (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) :
     ⟪trialP N hN f, constOne N 1⟫_ℝ = 0 :=
   inner_constOne_eq_zero_of_mem_additiveSubspace (by omega) (trialP_mem_additiveSubspace N hN f)
 
-/-- Non-additive component `h = f - p` of `f ∈ H_N` (Definition `\label{decompdef}`). -/
+/-- Non-additive component `h = f - p` of `f ∈ H_N` (Definition 5.2). -/
 def trialH (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) : EnergySpace N 1 :=
   f - trialP N hN f
 
@@ -427,7 +427,7 @@ theorem sum_coordEmbed_trialRho (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) :
     ∑ j : Fin N, coordEmbed N (by omega) j (trialRho N hN f j) = trialP N hN f :=
   sum_coordEmbed_sumOpEquiv_symm N hN ⟨trialP N hN f, trialP_mem_additiveSubspace N hN f⟩
 
-/-- Linear-mode coefficients `α_j = ⟪ϕ_1, ρ_j⟫` (equation `\label{sDEFB}`). -/
+/-- Linear-mode coefficients `α_j = ⟪ϕ_1, ρ_j⟫` (Eq. (5.6)). -/
 def trialAlpha (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) (j : Fin N) : ℝ :=
   ⟪orthoPoly N (by omega) 1, trialRho N hN f j⟫_ℝ
 
@@ -441,7 +441,7 @@ theorem sum_trialAlpha_eq_zero (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) :
   have h := ((isCanonicalCoeff_iff N (by omega) _).mp (trialRho_isCanonicalCoeff N hN f)).2
   simpa only [trialAlpha_def, real_inner_comm (orthoPoly N (by omega) 1)] using h
 
-/-- Linear-mode coordinate functions `ψ_j = α_j • ϕ_1` (equation `\label{sDEFB}`). -/
+/-- Linear-mode coordinate functions `ψ_j = α_j • ϕ_1` (Eq. (5.6)). -/
 def trialPsi (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) (j : Fin N) : MarginalSpace N :=
   trialAlpha N hN f j • orthoPoly N (by omega) 1
 
@@ -454,7 +454,7 @@ theorem norm_trialPsi (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) (j : Fin N)
     ‖trialPsi N hN f j‖ = |trialAlpha N hN f j| := by
   rw [trialPsi_def, norm_smul, Real.norm_eq_abs, norm_orthoPoly (by omega) 1, mul_one]
 
-/-- Higher-mode coordinate functions `φ_j = ρ_j - ψ_j` (equation `\label{sDEFB}`). -/
+/-- Higher-mode coordinate functions `φ_j = ρ_j - ψ_j` (Eq. (5.6)). -/
 def trialPhi (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) (j : Fin N) : MarginalSpace N :=
   trialRho N hN f j - trialPsi N hN f j
 
@@ -495,7 +495,7 @@ theorem isCanonicalCoeff_trialPhi (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1)
   refine ⟨fun j ↦ ?_, Finset.sum_eq_zero fun j _ ↦ trialPhi_ortho_one N hN f j⟩
   simpa only [orthoPoly_zero hN2] using trialPhi_ortho_zero N hN f j
 
-/-- Affine additive component `s = ∑_j ι_j(ψ_j)` (equation `\label{sDEF}`). -/
+/-- Affine additive component `s = ∑_j ι_j(ψ_j)` (Eq. (5.5)). -/
 def trialS (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) : EnergySpace N 1 :=
   ∑ j : Fin N, coordEmbed N (by omega) j (trialPsi N hN f j)
 
@@ -503,7 +503,7 @@ def trialS (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) : EnergySpace N 1 :=
 theorem trialS_def (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) :
     trialS N hN f = ∑ j : Fin N, coordEmbed N (by omega) j (trialPsi N hN f j) := by rw [trialS]
 
-/-- Higher-mode additive component `g = ∑_j ι_j(φ_j)` (equation `\label{sDEF}`). -/
+/-- Higher-mode additive component `g = ∑_j ι_j(φ_j)` (Eq. (5.5)). -/
 def trialG (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) : EnergySpace N 1 :=
   ∑ j : Fin N, coordEmbed N (by omega) j (trialPhi N hN f j)
 
@@ -523,13 +523,13 @@ theorem trialG_mem_additiveSubspace (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 
   trialG_def N hN f ▸ sum_coordEmbed_mem_additiveSubspace_of_isCanonicalCoeff (by omega)
     (isCanonicalCoeff_trialPhi N hN f)
 
-/-- Decomposition `s + g = p` (equation `\label{sDEF}`). -/
+/-- Decomposition `s + g = p` (Eq. (5.5)). -/
 theorem trialS_add_trialG (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) :
     trialS N hN f + trialG N hN f = trialP N hN f := by
   rw [trialS_def, trialG_def, ← Finset.sum_add_distrib]
   simp only [← map_add, trialPhi_def, add_sub_cancel, sum_coordEmbed_trialRho]
 
-/-- Three-way trial function decomposition `f = s + g + h` (equation `\label{pdecomp}`). -/
+/-- Three-way trial function decomposition `f = s + g + h` (Eq. (5.7)). -/
 theorem trial_decomp (N : ℕ) (hN : 3 ≤ N) (f : EnergySpace N 1) :
     f = trialS N hN f + trialG N hN f + trialH N hN f := by
   rw [trialS_add_trialG, trialP_add_trialH]
@@ -596,7 +596,7 @@ theorem norm_sq_trialP_add_norm_sq_trialH (N : ℕ) (hN : 3 ≤ N) (f : EnergySp
   conv_lhs => rw [← trialP_add_trialH N hN f]
   rw [norm_add_sq_real, inner_trialP_trialH, mul_zero, add_zero]
 
-/-- Equation `\label{red2Y}`: for `f ⊥ 1`, `⟪f, P̃^{(γ)} f⟫ = ⟪p, P̃^{(γ)} p⟫`. -/
+/-- Eq. (5.1): for `f ⊥ 1`, `⟪f, P̃^{(γ)} f⟫ = ⟪p, P̃^{(γ)} p⟫`. -/
 theorem inner_polyWeightedProjOp_eq_trialP {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) {f : EnergySpace N 1} (hf : ⟪f, constOne N 1⟫_ℝ = 0) :
     ⟪f, polyWeightedProjOp γ N (by omega) hγ f⟫_ℝ =
@@ -607,7 +607,7 @@ theorem inner_polyWeightedProjOp_eq_trialP {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
   conv_lhs => rw [← trialP_add_trialH N hN f]
   rw [map_add, hTh, add_zero, inner_add_left, ← hsym, hTh, inner_zero_left, add_zero]
 
-/-- Equation `\label{red2X}`: for `f ⊥ 1`,
+/-- Eq. (5.2): for `f ⊥ 1`,
 `G̃_{γ,N}(f, f) = ∫ W̃^{(γ)} f^2 dσ_N - ⟪p, P̃^{(γ)} p⟫`. -/
 theorem polyReducedForm_eq_sub_trialP {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) {f : EnergySpace N 1} (hf : ⟪f, constOne N 1⟫_ℝ = 0) :
@@ -619,11 +619,11 @@ theorem polyReducedForm_eq_sub_trialP {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
 
 end TrialDecomp
 
-/-! ### Quadratic form upper bound on `g` (Lemma `\label{gPUB}`) -/
+/-! ### Quadratic form upper bound on `g` (Lemma 5.3) -/
 
 section TrialGBound
 
-/-- Lemma `\label{gPUB}` (equation `\label{gPUB1}`): there exists an absolute constant `C ≥ 0`
+/-- Lemma 5.3 (Eq. (5.9)): there exists an absolute constant `C ≥ 0`
 such that for all `3 ≤ N`, `γ ∈ [0, 1]`, and `f ⊥ 1`,
 `⟪g, P̃^{(γ)} g⟫ ≤ (1 / N) ∑_k ∫ m_N^{(γ)}(η_k) φ_k(η_k)^2 dσ_N + (C / N^2) ‖g‖^2`. -/
 theorem inner_polyWeightedProjOp_trialG_le :
@@ -744,11 +744,11 @@ theorem inner_polyWeightedProjOp_trialG_le :
 
 end TrialGBound
 
-/-! ### Exact coordinate projection identity on `s` (Lemma `\label{SEIG}` and `\label{sPUB1}`) -/
+/-! ### Exact coordinate projection identity on `s` (Lemma 5.4 and Eq. (5.13)) -/
 
 section TrialSProjection
 
-/-- Lemma `\label{SEIG}` (equation `\label{SEIG1}`): for `3 ≤ N`, `f ∈ H_N`, and every `k`,
+/-- Lemma 5.4 (Eq. (5.12)): for `3 ≤ N`, `f ∈ H_N`, and every `k`,
 `P_k s = (N / (N - 1)) • ι_k(ψ_k)`. -/
 theorem coordProjOp_trialS {N : ℕ} (hN : 3 ≤ N) (f : EnergySpace N 1) (k : Fin N) :
     coordProjOp N k (trialS N hN f) =
@@ -776,7 +776,7 @@ theorem coordProjOp_trialS {N : ℕ} (hN : 3 ≤ N) (f : EnergySpace N 1) (k : F
     congrArg (· • coordEmbed N hN2 k (trialPsi N hN f k))
       (by field_simp [hNm1]; ring : (1 : ℝ) + 1 / ((N : ℝ) - 1) = (N : ℝ) / ((N : ℝ) - 1))
 
-/-- Equation `\label{sPUB1}`: exact identity for `⟪s, P̃^{(γ)} s⟫`. -/
+/-- Eq. (5.13): exact identity for `⟪s, P̃^{(γ)} s⟫`. -/
 theorem inner_polyWeightedProjOp_trialS_eq {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
     (hγ : γ ∈ Set.Icc (0 : ℝ) 1) (f : EnergySpace N 1) :
     ⟪trialS N hN f, polyWeightedProjOp γ N (by omega) hγ (trialS N hN f)⟫_ℝ =
@@ -794,7 +794,7 @@ theorem inner_polyWeightedProjOp_trialS_eq {γ : ℝ} {N : ℕ} (hN : 3 ≤ N)
 
 end TrialSProjection
 
-/-! ### `L⁴` norm estimate on `s` (Lemma `\label{sL4B}`) -/
+/-! ### `L⁴` norm estimate on `s` (Lemma 5.5) -/
 
 section TrialSL4
 
@@ -835,7 +835,7 @@ theorem memLp_four_trialS {N : ℕ} (hN : 3 ≤ N) (f : EnergySpace N 1) :
   exact mul_le_mul_of_nonneg_left
     (abs_le.mpr ⟨by linarith [hIcc.1], by linarith [hIcc.2]⟩) (abs_nonneg _)
 
-/-- Lemma `\label{sL4B}` (equation `\label{sL4B1}`): there exists an absolute constant `C ≥ 0`
+/-- Lemma 5.5 (Eq. (5.14)): there exists an absolute constant `C ≥ 0`
 such that for all `3 ≤ N` and `f ⊥ 1`, `‖s‖_{L⁴(σ_N)} ≤ C √N ‖s‖_{L²(σ_N)}`. -/
 theorem eLpNorm_four_trialS_le :
     ∃ C : ℝ, 0 ≤ C ∧
@@ -938,7 +938,7 @@ theorem eLpNorm_four_trialS_le :
 
 end TrialSL4
 
-/-! ### Weighted second-moment bounds on `g` and `s` (Lemma `\label{gv4lem}`) -/
+/-! ### Weighted second-moment bounds on `g` and `s` (Lemma 5.6) -/
 
 section WeightedSecondMoment
 
@@ -1286,7 +1286,7 @@ private theorem sum_integral_sq_mul_sum_coordEmbed_sq_le {N : ℕ} (hN : 3 ≤ N
       (by positivity)).trans_eq (by ring)
   linarith
 
-/-- Lemma `\label{gv4lem}` (equation `\label{gv4}`): there exists an absolute constant `C ≥ 0`
+/-- Lemma 5.6 (Eq. (5.16)): there exists an absolute constant `C ≥ 0`
 such that for all `3 ≤ N` and `f ⊥ 1`,
 `∑_k ∫ η_k^2 g^2 dσ_N ≤ ∑_k ∫ φ_k(η_k)^2 η_k^2 dσ_N + C N ‖g‖^2`. -/
 theorem sum_integral_sq_mul_trialG_sq_le :
@@ -1320,7 +1320,7 @@ theorem sum_integral_sq_mul_trialG_sq_le :
     nlinarith [mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ 1 * (N : ℝ) / ((N : ℝ) - 1))]
   simpa only [show (3 : ℝ) * (4 * 1 + 33) = 111 by norm_num] using hmain
 
-/-- Lemma `\label{gv4lem}` (equation `\label{gv4B}`): there exists an absolute constant `C ≥ 0`
+/-- Lemma 5.6 (Eq. (5.17)): there exists an absolute constant `C ≥ 0`
 such that for all `3 ≤ N` and `f ⊥ 1`,
 `∑_k ∫ η_k^2 s^2 dσ_N ≤ ∑_k ∫ ψ_k(η_k)^2 η_k^2 dσ_N + C N ‖s‖^2`. -/
 theorem sum_integral_sq_mul_trialS_sq_le :

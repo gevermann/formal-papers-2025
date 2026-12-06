@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315,
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 /-!
 # Exponential-Space Hardness and Completeness of the `2^n`-Tiling Problem
 
-This module proves Proposition 4 (`prop:tiling`) of `arXiv:2510.19315`:
+This module proves Proposition 7 (`prop:tiling`) of `arXiv:2510.19315v1`:
 - `expTilingProblem_expspaceHard`: `ExpTilingProblem` is `EXPSPACE`-hard under polynomial-time
   many-one reductions.
 - `expTilingProblem_expspaceComplete`: `ExpTilingProblem` is `EXPSPACE`-complete.
@@ -1142,7 +1142,7 @@ private theorem polyTime_tmToExpTiling {k Q : ℕ} (q₀ : Fin Q)
         (⟨n, ts, f⟩ : ExpTilingInstance)
   exact comp_of_fun_eq hwrap hprod fun _ ↦ rfl
 
-/-- **Lower bound of Proposition 4 (`prop:tiling`)**: the `2^n`-tiling problem is
+/-- **Lower bound of Proposition 7 (`prop:tiling`)**: the `2^n`-tiling problem is
 `EXPSPACE`-hard under polynomial-time many-one reductions. -/
 theorem expTilingProblem_expspaceHard :
     PolyTimeHard @Cslib.Complexity.EXPSPACE encExpTilingInstance ExpTilingProblem := by
@@ -1256,7 +1256,7 @@ theorem expTilingProblem_expspaceHard :
       simp only [List.cons.injEq, and_true] at heq_out
       exact (indicator_eq_true_iff A a).mp heq_out
 
-/-- **Proposition 4 (`prop:tiling`)**: the `2^n`-tiling problem is `EXPSPACE`-complete under
+/-- **Proposition 7 (`prop:tiling`)**: the `2^n`-tiling problem is `EXPSPACE`-complete under
 polynomial-time many-one reductions. -/
 theorem expTilingProblem_expspaceComplete :
     PolyTimeComplete @Cslib.Complexity.EXPSPACE encExpTilingInstance ExpTilingProblem :=

@@ -14,7 +14,12 @@ module
    Adaptation notice: This Lean 4 module is an AI-generated formalization adapted and modified
      from the source preprint above. No endorsement by the original authors is implied. -/
 
+public import Mathlib.Probability.StrongLaw
 public import Papers.arxiv_2510_24293.FunctionalLaw
+
+import PaperLib.Probability.PointProcess.ClarkOcone.ItoIsometry
+import Papers.arxiv_2510_24293.HawkesThinningMeasurability
+import Papers.arxiv_2510_24293.MartingaleDoob
 
 /-!
 # Functional Laws of Large Numbers for Compound Marked Hawkes Processes
@@ -25,7 +30,7 @@ Formalizes Sections 4.2 and 4.3 of `arXiv:2510.24293v1`:
 - **Example 4.4 & Remark 4.5**:
   insurance risk / Cramér–Lundberg surplus process $\mathcal{R}_t$ with $K$ claim types and its
   mark-independent specialization.
-- **Theorem 4.6 (`\label{Dvarphi}`, `(4.11)`)**: functional law of large numbers in probability for
+- **Theorem 4.6 (`(4.10)`)**: functional law of large numbers in probability for
   the mark-weighted counting process $D^\varphi_t = \int_{(0, t]} \int_{\mathcal{X}} \varphi(x)\,
   N(ds, dx)$ under the stability, first-moment, and resolvent-kernel square-integrability
   conditions.
@@ -36,8 +41,7 @@ Formalizes Sections 4.2 and 4.3 of `arXiv:2510.24293v1`:
 - `IsMarkedHawkesThinning.tendstoInMeasure_inv_mul_compoundHawkesSurplus`: Example 4.4.
 - `IsMarkedHawkesThinning.tendstoInMeasure_inv_mul_compoundHawkesSurplus_markIndependent`:
   Remark 4.5.
-- `IsMarkedHawkesThinning.tendstoInMeasure_inv_mul_markWeightedCount`: Theorem 4.6
-  (`\label{Dvarphi}`, `(4.11)`).
+- `IsMarkedHawkesThinning.tendstoInMeasure_inv_mul_markWeightedCount`: Theorem 4.6 (`(4.10)`).
 
 ## Source correspondence
 
@@ -46,13 +50,13 @@ Formalizes Sections 4.2 and 4.3 of `arXiv:2510.24293v1`:
 - Example 4.4: `tendstoInMeasure_inv_mul_compoundHawkesSurplus`.
 - Remark 4.5:
   `tendstoInMeasure_inv_mul_compoundHawkesSurplus_markIndependent`.
-- Theorem 4.6 (`\label{Dvarphi}`, `(4.11)`): `tendstoInMeasure_inv_mul_markWeightedCount`.
+- Theorem 4.6 (`(4.10)`): `tendstoInMeasure_inv_mul_markWeightedCount`.
 
 ## Formalization Notes
 
-In the proof of Theorem 4.6 (`\label{Dvarphi}`, display `(4.24)` `\label{j-18-1}`), the source
+In the proof of Theorem 4.6 (display `(4.18)`), the source
 preprint writes $\int_0^{Tv} s R(Tv - s)\,ds \to \psi(v)$ without the $T^{-1}$ scaling factor
-present in `(4.22)`; the true limit is $T^{-1}\int_0^{Tv} s R(Tv - s)\,ds \to
+present in Lemma 3.2 (`(3.13)`); the true limit is $T^{-1}\int_0^{Tv} s R(Tv - s)\,ds \to
 v \|R\|_{L^1}$, which is already established in `HawkesFirstMoment.lean` (`Lemma 3.2`) and used
 here to prove Theorem 4.6 unconditionally.
 -/
@@ -237,7 +241,7 @@ theorem tendstoInMeasure_inv_mul_compoundMarkedCount [IsProbabilityMeasure P]
   dsimp only
   rw [compoundMarkedCount_def, div_eq_inv_mul]
 
-/-- **Example 4.4 (`\label{ruin}`, `(4.5)`)**: Cramér–Lundberg compound marked Hawkes surplus
+/-- **Example 4.4 (`(4.5)`)**: Cramér–Lundberg compound marked Hawkes surplus
 process with $K$ claim types $\{x_1, \dots, x_K\}$ (without requiring independence of claim sizes
 from $N$):
 $$T^{-1} \mathcal{R}_{Tv} \longrightarrow
@@ -298,7 +302,7 @@ theorem tendstoInMeasure_inv_mul_compoundHawkesSurplus [IsProbabilityMeasure P]
   have hTv : T⁻¹ * (c * (T * v)) = c * v := by field_simp [hT.ne']
   rw [hTv]
 
-/-- **Remark 4.5 (`\label{ruin-special}`, `(4.7)`–`(4.8)`)**: mark-independent specialization of
+/-- **Remark 4.5 (`(4.7)`–`(4.8)`)**: mark-independent specialization of
 Example 4.4 when $x : \mathrm{Fin}\,K \to \mathcal{X}$ enumerates $\mathcal{X}$ bijectively and
 $Z^{(k)}_n = Z_{0, n}$ for all $k$ (without requiring independence of claim sizes from $N$):
 $$T^{-1} \mathcal{R}_{Tv} \longrightarrow
@@ -349,7 +353,7 @@ theorem tendstoInMeasure_inv_mul_compoundHawkesSurplus_markIndependent [IsProbab
     ring
   rwa [hlim_eq] at hex
 
-/-- **Theorem 4.6 (`\label{Dvarphi}`, `(4.11)`)**: functional law of large numbers in probability
+/-- **Theorem 4.6 (`(4.10)`)**: functional law of large numbers in probability
 for the mark-weighted counting process $D^\varphi_t = \int_{(0, t]} \int_{\mathcal{X}} \varphi(x)\,
 N(ds, dx)$: for any bounded measurable $\varphi : \mathcal{X} → \mathbb{R}$ and $v \ge 0$, under
 $$\int_{\mathcal{X}} \left[\int_0^\infty \left(f(u, x) + \int_0^u R(u - r) f(r, x)\,dr\right)

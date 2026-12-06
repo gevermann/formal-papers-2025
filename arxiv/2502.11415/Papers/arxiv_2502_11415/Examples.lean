@@ -21,34 +21,45 @@ documented in `README.md#formalization-notes`.
 
 ## Main declarations
 
-- `example1Sys`, `example1Sys_riccatiBackwardSeq`, `example1Sys_not_regular`,
-  `example1Sys_riccatiKhat_cost`, `example1Sys_linear_feedback_cost`,
+- `example1Sys`, `example1Sys_isUniformlyBounded`, `example1Sys_riccatiBackwardSeq`,
+  `example1Sys_not_regular`, `example1Sys_riccatiKhat_cost`, `example1Sys_linear_feedback_cost`,
   `example1Sys_not_openLoopSolvable`, `example1Sys_perturbedRiccati_formula`:
   Example 1 and Section V ($N = 2, n = 1, m = 1, A = 1, B = 1, Q = 0, S = 0, R = -1, H = 1$).
-- `thm1CounterSys`, `thm1CounterSys_isClosedLoopOptimal`, `thm1CounterSys_not_regular_and_no_kkt`:
+- `thm1CounterSys`, `thm1CounterSys_isUniformlyBounded`, `thm1CounterSys_isClosedLoopOptimal`,
+  `thm1CounterSys_not_regular_and_no_kkt`, `thm1CounterSys_no_regularRiccatiSol`:
   counterexample showing Theorem 1 necessity requires surjectivity of $\Phi_{t,0}$.
-- `coercNonUniqueSys`, `coercNonUniqueSys_coercive`,
+- `coercNonUniqueSys`, `coercNonUniqueSys_isUniformlyBounded`, `coercNonUniqueSys_coercive`,
   `coercNonUniqueSys_nonunique_closedLoopOptimal`,
   `coercNonUniqueSys_perturbed_nonunique_closedLoopOptimal`:
   counterexample showing discrete-time closed-loop optimal gains need not be unique in Lemma 3 (3)
   or Theorem 2 ($N = 2, A = B = Q = S = H = 0, R = I$).
-- `thm3CounterSys`, `thm3CounterSys_not_openLoopSolvable`, `zeroSys`,
+- `thm3CounterSys`, `thm3CounterSys_isUniformlyBounded`, `thm3CounterSys_not_openLoopSolvable`,
+  `thm3CounterSys_formal_controls_vanish`, `zeroSys`, `zeroSys_isUniformlyBounded`,
   `zeroSys_perturbedRhat_not_posDef`: counterexamples showing Theorem 2 and Theorem 3 require
   $J(0, u) \ge 0$ and Theorem 2 requires the $+\varepsilon I$ shift in the lower bound.
-- `lemma4CounterSys`, `lemma4CounterSys_isOpenLoopSolvable`,
-  `lemma4CounterSys_perturbedGain_one`: counterexample showing Lemma 5 requires invertibility of
-  $H^*(t - 1, 0)$ on $\tilde{\mathbb{N}}$ ($K^\varepsilon_1 = -1/\varepsilon \to -\infty$ while
-  $J \equiv 0$ is open-loop solvable).
+- `lemma4CounterSys`, `lemma4CounterSys_isUniformlyBounded`, `lemma4CounterSys_isOpenLoopSolvable`,
+  `lemma4CounterSys_perturbedGain_one`, `lemma4CounterSys_not_tendsto_perturbedGain`:
+  counterexample showing Lemma 5 requires invertibility of $H^*(t - 1, 0)$ on $\tilde{\mathbb{N}}$
+  ($K^\varepsilon_1 = -1/\varepsilon \to -\infty$ while $J \equiv 0$ is open-loop solvable).
+- `lemma4ValueFnCounterSys`, `lemma4ValueFnCounterSys_real_sInf_divergence`: witness showing
+  why `BddBelow` is needed for `Real.sInf` in Lemma 4 (`tendsto_perturbedValueFn`), while
+  `tendsto_perturbedValueFnEReal` holds unconditionally.
+- `weakWitnessSys`, `weakWitnessSys_isWeakClosedLoopOptimal`: non-degenerate witness for
+  `IsWeakClosedLoopOptimal` on the full horizon `{t | t < 2}` with non-zero feedback gain.
 
 ## Source correspondence
 
 Compiled source `main.tex` (`arXiv:2502.11415v1`):
-- Example 1 & Section V: `example1Sys` and associated theorems.
-- Theorem 1, Lemma 3 (3), Theorem 2, Theorem 3, Lemma 5: `thm1CounterSys`, `coercNonUniqueSys`,
-  `thm3CounterSys`, `zeroSys`, `lemma4CounterSys` (see `README.md#formalization-notes`).
+- Example 1 (`main.tex:99-182`) & Section V (`main.tex:1098-1210`): `example1Sys` and associated
+  theorems.
+- Theorem 1 (`main.tex:386-416`), Lemma 3 (3) (`main.tex:585-609`), Theorem 2 (`main.tex:703-730`),
+  Lemma 4 (`main.tex:742-749`), Theorem 3 (`main.tex:780-794`), Lemma 5 (`main.tex:928-935`),
+  Definition 3 (`main.tex:301-325`): `thm1CounterSys`, `coercNonUniqueSys`, `thm3CounterSys`,
+  `zeroSys`, `lemma4CounterSys`, `lemma4ValueFnCounterSys`, `weakWitnessSys`
+  (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 open scoped Matrix
@@ -218,8 +229,13 @@ theorem example1Sys_riccatiKhat_cost (x₀ : Fin 1 → ℝ) :
   · rw [example1Sys_cost_eq]
     simp [hu0, hu1]
 
+/-- `example1Sys` satisfies Assumptions 1 and 2 (`IsUniformlyBounded`). -/
+theorem example1Sys_isUniformlyBounded : example1Sys.IsUniformlyBounded := by
+  refine ⟨1, zero_le_one, fun t ↦ ?_⟩
+  simp [example1Sys]
+
 /-- Along linear feedback $\bar{u}_t = M x_t$,
-$J(x_0, \bar{u}) = (2 M^3 + 4 M^2 + 4 M + 1) x_0^2$ (Eq. `(010)`). -/
+$J(x_0, \bar{u}) = (2 M^3 + 4 M^2 + 4 M + 1) x_0^2$ (Eq. `(4)`). -/
 theorem example1Sys_linear_feedback_cost (M : ℝ) (x₀ : Fin 1 → ℝ) :
     example1Sys.cost x₀
       (example1Sys.closedLoopControl (fun _ ↦ mat1 M) 0 x₀) =
@@ -368,6 +384,10 @@ theorem thm1CounterSys_isClosedLoopOptimal :
     ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
   exact sq_nonneg (u 0 0)
 
+theorem thm1CounterSys_isUniformlyBounded : thm1CounterSys.IsUniformlyBounded := by
+  refine ⟨1, zero_le_one, fun t ↦ ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> intro i j <;> simp [thm1CounterSys] <;> split_ifs <;> norm_num
+
 theorem thm1CounterSys_not_regular_and_no_kkt :
     ¬ thm1CounterSys.IsRegularRiccatiSol thm1CounterSys.riccatiBackwardSeq ∧
     ∀ z : Matrix (Fin 1) (Fin 1) ℝ,
@@ -401,6 +421,23 @@ theorem thm1CounterSys_not_regular_and_no_kkt :
     have h0 := congrFun (congrFun heq 0) 0
     simp [hRhat1, hCross1, mat1_zero] at h0
 
+theorem thm1CounterSys_no_regularRiccatiSol :
+    ∀ P : ℕ → Matrix (Fin 1) (Fin 1) ℝ, ¬ thm1CounterSys.IsRegularRiccatiSol P := by
+  rintro P ⟨_, hPN, hstep⟩
+  rcases hstep 1 (by omega) with ⟨_, _, hrange⟩
+  have hRhat1 : thm1CounterSys.riccatiRhat P 1 = mat1 0 := by
+    rw [LQSystem.riccatiRhat_def, hPN]
+    simp [thm1CounterSys, mat1_transpose, mat1_mul, mat1_add]
+  have hCross1 : thm1CounterSys.riccatiCross P 1 = mat1 1 := by
+    rw [LQSystem.riccatiCross_def, hPN]
+    simp [thm1CounterSys, mat1_transpose, mat1_mul, mat1_add]
+  have hmem : (thm1CounterSys.riccatiCross P 1).mulVecLin (fun _ ↦ 1) ∈
+      LinearMap.range (thm1CounterSys.riccatiRhat P 1).mulVecLin :=
+    hrange ⟨fun _ ↦ 1, rfl⟩
+  rcases hmem with ⟨y, hy⟩
+  have hy0 := congrFun hy 0
+  simp [hRhat1, hCross1, mat1_mulVec] at hy0
+
 end Theorem1NecessityCounterexample
 
 section Theorem3Counterexamples
@@ -418,6 +455,10 @@ def thm3CounterSys : LQSystem (Fin 1) (Fin 1) 1 where
   hQ _ _ := isSymm_mat1 0
   hR _ _ := isSymm_mat1 (-1)
   hH := isSymm_mat1 0
+
+theorem thm3CounterSys_isUniformlyBounded : thm3CounterSys.IsUniformlyBounded := by
+  refine ⟨1, zero_le_one, fun t ↦ ?_⟩
+  simp [thm3CounterSys]
 
 theorem thm3CounterSys_not_openLoopSolvable :
     ¬ (thm3CounterSys.perturbedSys (1 / 2)).IsOpenLoopSolvableAt 0 := by
@@ -443,6 +484,42 @@ theorem thm3CounterSys_not_openLoopSolvable :
     linarith
   nlinarith
 
+/-- On `thm3CounterSys`, Problem (LQ) is not open-loop solvable at `0`, yet the formal
+Riccati-generated controls $u^\varepsilon(\cdot; 0)$ vanish identically (hence are bounded and
+converge strongly to $0$), refuting Theorem 3 `(2) ⇒ (1)` and `(3) ⇒ (1)` without
+$J(0, u) \ge 0$. -/
+theorem thm3CounterSys_formal_controls_vanish :
+    ¬ thm3CounterSys.IsOpenLoopSolvableAt 0 ∧
+    ∀ ε : ℝ, thm3CounterSys.perturbedControl ε 0 = 0 := by
+  refine ⟨?_, ?_⟩
+  · rintro ⟨ubar, hubar⟩
+    have hcost : ∀ u : ℕ → Fin 1 → ℝ, thm3CounterSys.cost 0 u = -(u 0 0) ^ 2 := by
+      intro u
+      simp [LQSystem.cost_def, LQSystem.stageCost_def, thm3CounterSys, mat1_mulVec, dotProduct]
+      ring
+    set c : ℝ := |(ubar 0 0) ^ 2| + 1
+    have hmin := hubar (fun _ _ ↦ c)
+    rw [hcost, hcost] at hmin
+    have hle : (ubar 0 0) ^ 2 ≤ |(ubar 0 0) ^ 2| := le_abs_self _
+    have hc1 : 1 ≤ c := by
+      have : 0 ≤ |(ubar 0 0) ^ 2| := abs_nonneg _
+      linarith
+    nlinarith
+  · intro ε
+    funext t
+    have htraj : ∀ s : ℕ,
+        (thm3CounterSys.perturbedSys ε).closedLoopTraj
+          (thm3CounterSys.perturbedGain ε) 0 0 s = 0 := by
+      intro s
+      induction s with
+      | zero => rfl
+      | succ s ih =>
+        rw [LQSystem.closedLoopTraj_succ, ih]
+        simp [LQSystem.perturbedSys_A, LQSystem.perturbedSys_B, thm3CounterSys, mat1_zero]
+    change (thm3CounterSys.perturbedSys ε).closedLoopControl
+      (thm3CounterSys.perturbedGain ε) 0 0 t = 0
+    rw [LQSystem.closedLoopControl_def, htraj t, Matrix.mulVec_zero, Pi.zero_apply, add_zero]
+
 /-- **Formalization note witness (`README.md#formalization-notes`, Item 4)**: 1-step zero system
 ($R_0 = 0, H = 0$, which is open-loop solvable). For every $\varepsilon > 0$,
 $R_0 + B_0^\top P^\varepsilon_1 B_0 = 0$ is not positive definite, whereas
@@ -457,6 +534,10 @@ def zeroSys : LQSystem (Fin 1) (Fin 1) 1 where
   hQ _ _ := isSymm_mat1 0
   hR _ _ := isSymm_mat1 0
   hH := isSymm_mat1 0
+
+theorem zeroSys_isUniformlyBounded : zeroSys.IsUniformlyBounded := by
+  refine ⟨0, le_refl 0, fun t ↦ ?_⟩
+  simp [zeroSys, mat1_zero]
 
 theorem zeroSys_perturbedRhat_not_posDef {ε : ℝ} (hε : 0 < ε) :
     ¬ (zeroSys.riccatiRhat (zeroSys.perturbedRiccatiSeq ε) 0).PosDef ∧
@@ -504,6 +585,12 @@ def lemma4CounterSys : LQSystem (Fin 1) (Fin 1) 3 where
   hR t _ := by split_ifs <;> exact isSymm_mat1 _
   hH := isSymm_mat1 1
 
+theorem lemma4CounterSys_isUniformlyBounded : lemma4CounterSys.IsUniformlyBounded := by
+  refine ⟨1, zero_le_one, fun t ↦ ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> intro i j <;>
+    simp only [lemma4CounterSys, mat1_apply] <;>
+    (try split_ifs) <;> norm_num
+
 theorem lemma4CounterSys_cost_zero (x₀ : Fin 1 → ℝ) (u : ℕ → Fin 1 → ℝ) :
     lemma4CounterSys.cost x₀ u = 0 := by
   simp [LQSystem.cost_def, Finset.sum_range_succ, LQSystem.stageCost_def,
@@ -549,6 +636,44 @@ theorem lemma4CounterSys_perturbedGain_diverges :
   have habs : -B ≤ |B| := neg_le_abs B
   linarith
 
+/-- On $\tilde{\mathbb{N}} = \{0, 1\} \subseteq \{0, 1, 2\}$ (matching $m = 1 \le N - 2$ in
+`main.tex:191`), `lemma4CounterSys.perturbedGain` fails to converge in $L^2(\tilde{\mathbb{N}})$
+as $\varepsilon \to 0^+$, refuting unconditional convergence in Lemma 5 (`main.tex:928-935`). -/
+theorem lemma4CounterSys_not_tendsto_perturbedGain :
+    ¬ ∃ Kstar : ℕ → Matrix (Fin 1) (Fin 1) ℝ,
+      Tendsto (fun ε ↦ ∑ t ∈ ({0, 1} : Finset ℕ), ∑ i : Fin 1, ∑ j : Fin 1,
+        (lemma4CounterSys.perturbedGain ε t i j - Kstar t i j) ^ 2)
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+  rintro ⟨Kstar, hlim⟩
+  rw [Metric.tendsto_nhdsWithin_nhds] at hlim
+  rcases hlim 1 zero_lt_one with ⟨δ, hδ, hclose⟩
+  set B : ℝ := Kstar 1 0 0 - 2
+  let ε : ℝ := min (δ / 2) (1 / (|B| + 2))
+  have hε_pos : 0 < ε := lt_min (half_pos hδ) (by positivity)
+  have hε_lt : ε < δ := lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ)
+  have hd := hclose hε_pos (by simpa [Real.dist_eq, abs_of_pos hε_pos] using hε_lt)
+  have hsum_nn : 0 ≤ ∑ t ∈ ({0, 1} : Finset ℕ), ∑ i : Fin 1, ∑ j : Fin 1,
+      (lemma4CounterSys.perturbedGain ε t i j - Kstar t i j) ^ 2 :=
+    Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+      Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg hsum_nn, Finset.sum_pair (by decide)] at hd
+  simp only [Fin.sum_univ_one] at hd
+  have hsq : (lemma4CounterSys.perturbedGain ε 1 0 0 - Kstar 1 0 0) ^ 2 < 1 := by
+    have h0 : 0 ≤ (lemma4CounterSys.perturbedGain ε 0 0 0 - Kstar 0 0 0) ^ 2 := sq_nonneg _
+    linarith
+  rw [lemma4CounterSys_perturbedGain_one hε_pos, mat1_apply] at hsq
+  have hlow : Kstar 1 0 0 - 1 < -(1 / ε) := by nlinarith
+  have hle_eps : ε ≤ 1 / (|B| + 2) := min_le_right _ _
+  have hinv_le : |B| + 2 ≤ 1 / ε := by
+    rw [le_div_iff₀ hε_pos]
+    have h1 : ε * (|B| + 2) ≤ (1 / (|B| + 2)) * (|B| + 2) :=
+      mul_le_mul_of_nonneg_right hle_eps (by positivity)
+    have hden : |B| + 2 ≠ 0 := by positivity
+    have h2 : (1 / (|B| + 2)) * (|B| + 2) = 1 := one_div_mul_cancel hden
+    linarith
+  have habs : -B ≤ |B| := neg_le_abs B
+  linarith
+
 end Lemma4Counterexample
 
 section CoerciveNonUniquenessCounterexample
@@ -569,6 +694,10 @@ def coercNonUniqueSys : LQSystem (Fin 1) (Fin 1) 2 where
   hQ _ _ := isSymm_mat1 0
   hR _ _ := isSymm_mat1 1
   hH := isSymm_mat1 0
+
+theorem coercNonUniqueSys_isUniformlyBounded : coercNonUniqueSys.IsUniformlyBounded := by
+  refine ⟨1, zero_le_one, fun t ↦ ?_⟩
+  simp [coercNonUniqueSys]
 
 /-- Exact cost evaluation $J(x_0, u) = u_0^2 + u_1^2$ on `coercNonUniqueSys`. -/
 theorem coercNonUniqueSys_cost_eq (x₀ : Fin 1 → ℝ) (u : ℕ → Fin 1 → ℝ) :
@@ -670,5 +799,150 @@ theorem coercNonUniqueSys_perturbed_nonunique_closedLoopOptimal {ε : ℝ} (hε 
   exact ⟨hzero, hgain, coercNonUniqueSys_nonunique_closedLoopOptimal.2.2⟩
 
 end CoerciveNonUniquenessCounterexample
+
+section Lemma4ValueFnAndWeakWitness
+
+/-- 1-step system ($N = 1, S_0 = 1$, all other weights $0$) with $J(x_0, u) = 2 x_0 u_0$. At
+$x_0 = 1$, `cost (fun _ ↦ 1)` is unbounded below, so `Real.sInf` totalizes `valueFn` to `0` while
+`perturbedValueFn ε (fun _ ↦ 1) = -1 / ε → -∞`, showing why `tendsto_perturbedValueFn` requires
+`BddBelow` while `tendsto_perturbedValueFnEReal` holds unconditionally. -/
+def lemma4ValueFnCounterSys : LQSystem (Fin 1) (Fin 1) 1 where
+  A _ := mat1 0
+  B _ := mat1 0
+  Q _ := mat1 0
+  R _ := mat1 0
+  S _ := mat1 1
+  H := mat1 0
+  hQ _ _ := isSymm_mat1 0
+  hR _ _ := isSymm_mat1 0
+  hH := isSymm_mat1 0
+
+theorem lemma4ValueFnCounterSys_isUniformlyBounded :
+    lemma4ValueFnCounterSys.IsUniformlyBounded := by
+  refine ⟨1, zero_le_one, fun t ↦ ?_⟩
+  simp [lemma4ValueFnCounterSys]
+
+theorem lemma4ValueFnCounterSys_cost_eq (x₀ : Fin 1 → ℝ) (u : ℕ → Fin 1 → ℝ) :
+    lemma4ValueFnCounterSys.cost x₀ u = 2 * x₀ 0 * u 0 0 := by
+  simp [LQSystem.cost_def, LQSystem.stageCost_def, lemma4ValueFnCounterSys, mat1_mulVec,
+    dotProduct]
+  ring
+
+theorem lemma4ValueFnCounterSys_real_sInf_divergence :
+    ¬ BddBelow (Set.range (lemma4ValueFnCounterSys.cost (fun _ ↦ 1))) ∧
+    lemma4ValueFnCounterSys.valueFn (fun _ ↦ 1) = 0 ∧
+    (∀ {ε : ℝ}, 0 < ε →
+      lemma4ValueFnCounterSys.perturbedValueFn ε (fun _ ↦ 1) = -(1 / ε)) ∧
+    lemma4ValueFnCounterSys.valueFnEReal (fun _ ↦ 1) = ⊥ := by
+  have hnotbdd : ¬ BddBelow (Set.range (lemma4ValueFnCounterSys.cost (fun _ ↦ 1))) := by
+    rw [not_bddBelow_iff]
+    intro m
+    refine ⟨-(|m| + 1), ⟨fun _ _ ↦ -(|m| + 1) / 2, ?_⟩, ?_⟩
+    · rw [lemma4ValueFnCounterSys_cost_eq]
+      ring
+    · have : -m ≤ |m| := neg_le_abs m
+      linarith
+  have hval0 : lemma4ValueFnCounterSys.valueFn (fun _ ↦ 1) = 0 := by
+    rw [LQSystem.valueFn_def, Real.sInf_of_not_bddBelow hnotbdd]
+  refine ⟨hnotbdd, hval0, ?_, ?_⟩
+  · intro ε hε
+    have hinv : ε * (1 / ε) = 1 := mul_one_div_cancel hε.ne'
+    have hcost_eps : ∀ u : ℕ → Fin 1 → ℝ,
+        (lemma4ValueFnCounterSys.perturbedSys ε).cost (fun _ ↦ 1) u =
+          2 * u 0 0 + ε * (u 0 0) ^ 2 := by
+      intro u
+      change lemma4ValueFnCounterSys.perturbedCost ε (fun _ ↦ 1) u = _
+      rw [lemma4ValueFnCounterSys.perturbedCost_eq, lemma4ValueFnCounterSys_cost_eq]
+      simp only [Finset.range_one, Finset.sum_singleton, dotProduct, Fin.sum_univ_one]
+      ring
+    have hlb : ∀ u : ℕ → Fin 1 → ℝ,
+        -(1 / ε) ≤ (lemma4ValueFnCounterSys.perturbedSys ε).cost (fun _ ↦ 1) u := by
+      intro u
+      rw [hcost_eps]
+      have hsq : 0 ≤ ε * (u 0 0 + 1 / ε) ^ 2 := mul_nonneg hε.le (sq_nonneg _)
+      have hid : 2 * u 0 0 + ε * (u 0 0) ^ 2 = ε * (u 0 0 + 1 / ε) ^ 2 - 1 / ε := by
+        calc 2 * u 0 0 + ε * (u 0 0) ^ 2
+            = 2 * u 0 0 * (ε * (1 / ε)) + ε * (u 0 0) ^ 2 +
+                (ε * (1 / ε)) * (1 / ε) - 1 / ε := by rw [hinv]; ring
+          _ = ε * (u 0 0 + 1 / ε) ^ 2 - 1 / ε := by ring
+      linarith
+    have hmin : (lemma4ValueFnCounterSys.perturbedSys ε).cost (fun _ ↦ 1)
+        (fun _ _ ↦ -(1 / ε)) = -(1 / ε) := by
+      rw [hcost_eps]
+      calc 2 * -(1 / ε) + ε * (-(1 / ε)) ^ 2
+          = -(2 / ε) + (ε * (1 / ε)) * (1 / ε) := by ring
+        _ = -(1 / ε) := by rw [hinv]; ring
+    refine le_antisymm ?_ (le_csInf (Set.range_nonempty _) ?_)
+    · rw [← hmin]
+      exact (lemma4ValueFnCounterSys.perturbedSys ε).valueFn_le_cost (fun _ ↦ 1)
+        ⟨-(1 / ε), by rintro _ ⟨u, rfl⟩; exact hlb u⟩ _
+    · rintro _ ⟨u, rfl⟩
+      exact hlb u
+  · by_contra hne_bot
+    have hne_top : lemma4ValueFnCounterSys.valueFnEReal (fun _ ↦ 1) ≠ ⊤ := by
+      intro htop
+      have hle : lemma4ValueFnCounterSys.valueFnEReal (fun _ ↦ 1) ≤
+          (lemma4ValueFnCounterSys.cost (fun _ ↦ 1) 0 : EReal) := iInf_le _ 0
+      rw [htop] at hle
+      exact not_le_of_gt (EReal.coe_lt_top _) hle
+    have hz : lemma4ValueFnCounterSys.valueFnEReal (fun _ ↦ 1) =
+        ((lemma4ValueFnCounterSys.valueFnEReal (fun _ ↦ 1)).toReal : EReal) :=
+      (EReal.coe_toReal hne_top hne_bot).symm
+    rw [not_bddBelow_iff] at hnotbdd
+    rcases hnotbdd (lemma4ValueFnCounterSys.valueFnEReal (fun _ ↦ 1)).toReal with
+      ⟨_, ⟨u, rfl⟩, hu⟩
+    have hle : ((lemma4ValueFnCounterSys.valueFnEReal (fun _ ↦ 1)).toReal : EReal) ≤
+        (lemma4ValueFnCounterSys.cost (fun _ ↦ 1) u : EReal) := by
+      rw [← hz]
+      exact iInf_le _ u
+    rw [EReal.coe_le_coe_iff] at hle
+    linarith
+
+/-- Non-degenerate 2-step system ($N = 2$, $x_1 = x_0 + u_0$, $x_2 = u_1$,
+$J(x_0, u) = x_1^2 + u_1^2 = (x_0 + u_0)^2 + u_1^2$) witnessing `IsWeakClosedLoopOptimal` on the
+full horizon `{t | t < 2}` with non-zero gain `K*₀ = -1`. -/
+def weakWitnessSys : LQSystem (Fin 1) (Fin 1) 2 where
+  A t := if t = 0 then mat1 1 else mat1 0
+  B t := mat1 1
+  Q t := if t = 1 then mat1 1 else mat1 0
+  R t := if t = 1 then mat1 1 else mat1 0
+  S _ := mat1 0
+  H := mat1 0
+  hQ t _ := by split_ifs <;> exact isSymm_mat1 _
+  hR t _ := by split_ifs <;> exact isSymm_mat1 _
+  hH := isSymm_mat1 0
+
+theorem weakWitnessSys_isWeakClosedLoopOptimal :
+    let Kstar : ℕ → Matrix (Fin 1) (Fin 1) ℝ := fun t ↦ if t = 0 then mat1 (-1) else mat1 0
+    weakWitnessSys.IsWeakClosedLoopOptimal {t | t < 2} Kstar 0 ∧
+    Kstar 0 ≠ 0 := by
+  have hcost : ∀ (x₀ : Fin 1 → ℝ) (u : ℕ → Fin 1 → ℝ),
+      weakWitnessSys.cost x₀ u = (x₀ 0 + u 0 0) ^ 2 + (u 1 0) ^ 2 := by
+    intro x₀ u
+    simp [LQSystem.cost_def, Finset.sum_range_succ, LQSystem.stageCost_def,
+      LQSystem.stateTraj_succ, weakWitnessSys, mat1_mulVec, dotProduct]
+    ring
+  let Kstar : ℕ → Matrix (Fin 1) (Fin 1) ℝ := fun t ↦ if t = 0 then mat1 (-1) else mat1 0
+  refine ⟨?_, ?_⟩
+  · rw [weakWitnessSys.isWeakClosedLoopOptimal_iff_forall_control]
+    intro x₀
+    let ustar : ℕ → Fin 1 → ℝ := fun t ↦ if t = 0 then -x₀ else 0
+    refine ⟨ustar, fun t ht ↦ ?_, fun u ↦ ?_⟩
+    · have ht2 : t < 2 := ht
+      interval_cases t <;>
+        · ext i
+          fin_cases i
+          simp [ustar, mat1_mulVec]
+    · rw [hcost, hcost]
+      simp only [ustar, ite_true, one_ne_zero, ite_false, Pi.neg_apply, Pi.zero_apply,
+        add_neg_cancel, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
+      exact add_nonneg (sq_nonneg _) (sq_nonneg _)
+  · intro h0
+    have h00 : (if (0 : ℕ) = 0 then mat1 (-1) else mat1 0) 0 0 = 0 :=
+      congrFun (congrFun h0 0) 0
+    simp only [ite_true, mat1_apply] at h00
+    norm_num at h00
+
+end Lemma4ValueFnAndWeakWitness
 
 end Papers.arxiv_2502_11415

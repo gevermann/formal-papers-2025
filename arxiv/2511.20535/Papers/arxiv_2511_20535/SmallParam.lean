@@ -43,21 +43,20 @@ $f_c(x, y) = (x y + c, x)$ over $\mathbb{Q}_p^2$ from Bastos, Caprio, and Raizza
 ## Source correspondence
 
 - `artigo_24_11_2025.tex`: Sections 3, 4, and 6
-  (Theorems `theokmenosmenor` and `teokmenosum`, Remarks 1 and 3, Lemmas `lemmaA`, `lemmaB`,
-  and the inner-region and unit-parameter escape lemmas).
+  (Theorems 3.1 and 3.3, Remarks 2 and 4, Lemmas 4.1, 4.2, and 4.3, and Lemmas 6.1 and 6.2).
 
 ## Formalization Notes
 
-- For `‖c‖ < 1`, the source proof of `lemmaA` asserts $f^{-2}(A_5) \subset A_2$ and omits `c ≠ 0`
-  in claiming $R \cap \mathcal{K}^- \neq \emptyset$. Here `smallParamA5_iterate_two_mapsTo` proves
-  $f^{-2}(A_5) \subseteq A_2 \cup A_5$, `tendsto_norm_smallParamA` handles the $A_5 \leftrightarrow
-  A_6$ oscillation for all $c$ (including $c = 0$), and
-  `paramSphereSet_inter_backwardJuliaSet_nonempty` takes `c ≠ 0`.
-- For `‖c‖ = 1` and `p = 2`, the escape witness $(-1, -p)$ has $|2|_2 = 1/2$, so
-  `remark3_escape_witness` assumes `p ≠ 2`.
+- For `‖c‖ < 1`, the source proof of Lemma 4.1 asserts $f^{-2}(A_5) \subset A_2$ and Section 4
+  (`artigo_24_11_2025.tex:341`) omits `c ≠ 0` in claiming $R \cap \mathcal{K}^- \neq \emptyset$.
+  Here `smallParamA5_iterate_two_mapsTo` proves $f^{-2}(A_5) \subseteq A_2 \cup A_5$,
+  `tendsto_norm_smallParamA` handles the $A_5 \leftrightarrow A_6$ oscillation for all $c$
+  (including $c = 0$), and `paramSphereSet_inter_backwardJuliaSet_nonempty` takes `c ≠ 0`.
+- For `‖c‖ = 1` and `p = 2`, the escape witness $(-1, -p)$ in Remark 4 (`line 310`) has
+  $|2|_2 = 1/2$, so `remark3_escape_witness` assumes `p ≠ 2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_20535
 

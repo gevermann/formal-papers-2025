@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ekaterina A. Ladykova, Olga S. Rozanova,
-   "On non-uniqueness in the option valuation problem", arXiv:2501.18721,
+   "On non-uniqueness in the option valuation problem", arXiv:2501.18721 (v1),
    https://arxiv.org/abs/2501.18721. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,12 +25,12 @@ import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
 Formalization of Section 5.4 ($\alpha < 1$, $x \to 0^+$) of Ekaterina A. Ladykova and Olga S.
 Rozanova, *On non-uniqueness in the option valuation problem* (`arXiv:2501.18721v1`):
 
-1. **Bounded zero-data Cauchy counterexamples (`\eqref{superlin}` erratum)**:
+1. **Bounded zero-data Cauchy counterexamples (Section 5.4 growth bound)**:
    - `cevSubcriticalNullSol σ α = 1 - cevConvolutionCauchy σ α (fun _ ↦ 1)` for all $\alpha < 1$,
      satisfying $0 < U(t, x) < 1$ and $U(0, x) = 0$.
    - Elementary closed form `cevThreeQuarterNullSol` at $\alpha = 3/4 \in [1/2, 1)$, proving
-     `refutes_superlin_of_three_quarter` against `\eqref{superlin}` ($x f(1/x) \to 0$ and
-     $x^{\varepsilon - 1}$ integrable singularities without a boundary condition at $x = 0$).
+     `refutes_superlin_of_three_quarter` against the Section 5.4 growth bound ($x f(1/x) \to 0$
+     and $x^{\varepsilon - 1}$ integrable singularities without a boundary condition at $x = 0$).
 2. **Repaired Section 5.4 uniqueness theorems via Kelvin duality**:
    - `cev_eq_of_tendsto_zero_of_linearGrowth_of_le_one`: uniform vanishing $|U - V| \le f(x) \to 0$
      as $x \to 0^+$ together with linear growth at $+\infty$ forces $U = V$ for all $\alpha \le 1$.
@@ -50,8 +50,7 @@ Rozanova, *On non-uniqueness in the option valuation problem* (`arXiv:2501.18721
 
 ## Source correspondence
 
-- **Section 5.4 ($\alpha < 1$ near $x = 0$, `\eqref{superlin}`)**
-  (`main.tex` L424--435):
+- **Section 5.4 ($\alpha < 1$ near $x = 0$, growth bound at `main.tex` L424--435)**:
   `Papers.arxiv_2501_18721.cevSubcriticalNullSol`,
   `Papers.arxiv_2501_18721.cevThreeQuarterNullSol`,
   `Papers.arxiv_2501_18721.refutes_superlin_of_three_quarter`,
@@ -60,7 +59,7 @@ Rozanova, *On non-uniqueness in the option valuation problem* (`arXiv:2501.18721
 
 ## Formalization Notes
 
-- **Section 5.4, lines 424--433 (`\eqref{superlin}`)**: Under $|U(t, x)| \le f(x)$ with
+- **Section 5.4, lines 424--433 (`main.tex` growth bound)**: Under $|U(t, x)| \le f(x)$ with
   $x f(1/x) \to 0$ as $x \to 0^+$ (and allowing $x^{\varepsilon - 1}$ singularities without
   boundary data at $x = 0$ for $1/2 \le \alpha < 1$), `cevThreeQuarterNullSol` ($\alpha = 3/4$)
   is a strictly positive zero-data CEV Cauchy solution bounded by $1$
@@ -78,7 +77,7 @@ namespace Papers.arxiv_2501_18721
 
 open Filter MeasureTheory ParabolicPDE Set
 
-/-! ### 1. Bounded Zero-Data Solutions and Refutation of `\eqref{superlin}` ($\alpha < 1$) -/
+/-! ### 1. Bounded Zero-Data Solutions and Refutation of the Section 5.4 Bound ($\alpha < 1$) -/
 
 /-- Bounded zero-data CEV Cauchy solution `1 - cevConvolutionCauchy σ α (fun _ ↦ 1)` for
 $\alpha < 1$. -/
@@ -136,7 +135,7 @@ theorem cevSubcriticalNullSol_pos_lt_one {σ α t x : ℝ}
 
 /-- Explicit elementary $\alpha = 3/4 \in [1/2, 1)$ zero-data CEV Cauchy solution
 $U(t, x) = (1 + 8\sqrt{x} / (\sigma^2 t)) \exp(-8\sqrt{x} / (\sigma^2 t))$, refuting
-`\eqref{superlin}` (`main.tex` L424--433). -/
+the Section 5.4 growth bound (`main.tex` L424--433). -/
 def cevThreeQuarterNullSol (σ t x : ℝ) : ℝ :=
   if t ≤ 0 then 0
   else (1 + 8 * Real.sqrt x / (σ ^ 2 * t)) * Real.exp (-8 * Real.sqrt x / (σ ^ 2 * t))
@@ -176,8 +175,9 @@ theorem cevThreeQuarterNullSol_eq_subcritical {σ t x : ℝ} (hσ : 0 < σ) (hx 
     rw [show -8 * Real.sqrt x / (σ ^ 2 * t) = -(8 * Real.sqrt x / (σ ^ 2 * t)) by ring]
     ring
 
-/-- **Source Erratum (eq. `\eqref{superlin}`, `main.tex` L424--433)**: For $\sigma > 0$ and $T > 0$,
-taking $\alpha = 3/4 \in [1/2, 1)$ and $f(x) = \mathbf{1}_{x \le 1} x^{-1/2} + \mathbf{1}_{x > 1}$,
+/-- **Source Erratum (Section 5.4 growth bound, `main.tex` L424--433)**: For $\sigma > 0$ and
+$T > 0$, taking $\alpha = 3/4 \in [1/2, 1)$ and
+$f(x) = \mathbf{1}_{x \le 1} x^{-1/2} + \mathbf{1}_{x > 1}$,
 `cevThreeQuarterNullSol σ` is a classical CEV Cauchy solution with zero initial data that satisfies
 both $|U(t, x)| \le 1$ and $|U(t, x)| \le f(x)$ (with $\lim_{x \to 0^+} x f(1/x) = 0$ and
 $\lim_{x \to 0^+} x f(x) = 0$), decays as $x \to \infty$, yet is strictly positive for all $t > 0$

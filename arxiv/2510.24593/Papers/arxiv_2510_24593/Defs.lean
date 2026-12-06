@@ -76,10 +76,12 @@ noncomputable section
 /-! ### 1. Ambient Euclidean Space of Ordered Vertices -/
 
 /-- Ambient Euclidean space $\mathbb{R}^{d \times n}$ of $n$ ordered points in $\mathbb{R}^d$. -/
+@[nolint defsWithUnderscore]
 abbrev CurveAmbient (d n : ℕ) : Type :=
   PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin d))
 
 /-- Canonical standard orthonormal basis of `CurveAmbient d n` indexed by `Fin n × Fin d`. -/
+@[nolint defsWithUnderscore]
 def curveStdOrthonormalBasis (d n : ℕ) :
     OrthonormalBasis (Fin n × Fin d) ℝ (CurveAmbient d n) :=
   (Pi.orthonormalBasis fun _ : Fin n ↦ EuclideanSpace.basisFun (Fin d) ℝ).reindex
@@ -118,6 +120,7 @@ theorem finrank_curveAmbient_eq_mul_comm (d n : ℕ) :
 /-! ### 2. Cyclic Vertex Indexing on `Fin n` -/
 
 /-- Cyclic successor `i + 1 mod n` on `Fin n`. -/
+@[nolint defsWithUnderscore]
 def cyclicNext {n : ℕ} (i : Fin n) : Fin n := ⟨(i.val + 1) % n, Nat.mod_lt _ i.pos⟩
 
 theorem cyclicNext_def {n : ℕ} :
@@ -126,6 +129,7 @@ theorem cyclicNext_def {n : ℕ} :
 @[simp] theorem val_cyclicNext {n : ℕ} (i : Fin n) : (cyclicNext i).val = (i.val + 1) % n := by rfl
 
 /-- Cyclic predecessor `i - 1 mod n` on `Fin n`. -/
+@[nolint defsWithUnderscore]
 def cyclicPrev {n : ℕ} (i : Fin n) : Fin n := ⟨(i.val + n - 1) % n, Nat.mod_lt _ i.pos⟩
 
 theorem cyclicPrev_def {n : ℕ} :
@@ -151,6 +155,7 @@ theorem cyclicPrev_cyclicNext {n : ℕ} (i : Fin n) : cyclicPrev (cyclicNext i) 
       show n - 1 = i.val by omega, Nat.mod_eq_of_lt i.isLt]
 
 /-- Cyclic vertex shift `i ↦ i + 1 mod n` as a permutation of `Fin n`. -/
+@[nolint defsWithUnderscore]
 def cyclicNextEquiv (n : ℕ) : Equiv.Perm (Fin n) :=
   ⟨cyclicNext, cyclicPrev, cyclicPrev_cyclicNext, cyclicNext_cyclicPrev⟩
 
@@ -182,6 +187,7 @@ theorem sum_comp_cyclicPrev {n : ℕ} {M : Type*} [AddCommMonoid M] (f : Fin n �
 
 /-- Open subset $\mathbb{R}_*^{d \times n} \subseteq \mathbb{R}^{d \times n}$ of closed polygonal
 curves with distinct adjacent vertices. -/
+@[nolint defsWithUnderscore]
 def discreteRegularCurvesOpens (d n : ℕ) : Opens (CurveAmbient d n) where
   carrier := {v : CurveAmbient d n | ∀ i : Fin n, v i ≠ v (cyclicNext i)}
   is_open' := by
@@ -200,10 +206,12 @@ theorem mem_discreteRegularCurvesOpens {d n : ℕ} {v : CurveAmbient d n} :
     v ∈ discreteRegularCurvesOpens d n ↔ ∀ i : Fin n, v i ≠ v (cyclicNext i) := Iff.rfl
 
 /-- Manifold of discrete regular closed curves $\mathbb{R}_*^{d \times n}$ in $\mathbb{R}^d$. -/
+@[nolint defsWithUnderscore]
 def DiscreteRegularCurves (d n : ℕ) : Type := discreteRegularCurvesOpens d n
 
 namespace DiscreteRegularCurves
 
+@[nolint defsWithUnderscore]
 instance instTopologicalSpace (d n : ℕ) : TopologicalSpace (DiscreteRegularCurves d n) :=
   inferInstanceAs (TopologicalSpace (discreteRegularCurvesOpens d n))
 instance instT3Space (d n : ℕ) : T3Space (DiscreteRegularCurves d n) :=
@@ -212,9 +220,11 @@ instance instSecondCountableTopology (d n : ℕ) :
     SecondCountableTopology (DiscreteRegularCurves d n) :=
   inferInstanceAs (SecondCountableTopology (discreteRegularCurvesOpens d n))
 instance instLindelofSpace (d n : ℕ) : LindelofSpace (DiscreteRegularCurves d n) := inferInstance
+@[nolint defsWithUnderscore]
 instance instMeasurableSpace (d n : ℕ) : MeasurableSpace (DiscreteRegularCurves d n) :=
   borel (DiscreteRegularCurves d n)
 instance instBorelSpace (d n : ℕ) : BorelSpace (DiscreteRegularCurves d n) := ⟨rfl⟩
+@[nolint defsWithUnderscore]
 instance instChartedSpace (d n : ℕ) : ChartedSpace (CurveAmbient d n) (DiscreteRegularCurves d n) :=
   inferInstanceAs (ChartedSpace (CurveAmbient d n) (discreteRegularCurvesOpens d n))
 instance instIsManifold (d n : ℕ) {k : ℕ∞ω} :
@@ -222,12 +232,15 @@ instance instIsManifold (d n : ℕ) {k : ℕ∞ω} :
   inferInstanceAs (IsManifold 𝓘(ℝ, CurveAmbient d n) k (discreteRegularCurvesOpens d n))
 
 /-- Ambient tuple in `CurveAmbient d n` represented by a discrete regular curve. -/
-@[coe] def coe {d n : ℕ} (v : DiscreteRegularCurves d n) : CurveAmbient d n :=
+@[coe, nolint defsWithUnderscore] def coe {d n : ℕ} (v : DiscreteRegularCurves d n) :
+    CurveAmbient d n :=
   (show discreteRegularCurvesOpens d n from v).1
 
+@[nolint defsWithUnderscore]
 instance instCoeOut (d n : ℕ) : CoeOut (DiscreteRegularCurves d n) (CurveAmbient d n) := ⟨coe⟩
 
 /-- Build a discrete regular curve from an ambient tuple with distinct adjacent vertices. -/
+@[nolint defsWithUnderscore]
 def mk {d n : ℕ} (v : CurveAmbient d n) (hv : ∀ i : Fin n, v i ≠ v (cyclicNext i)) :
     DiscreteRegularCurves d n := (⟨v, hv⟩ : discreteRegularCurvesOpens d n)
 
@@ -297,6 +310,7 @@ theorem vertex_ne_next {d n : ℕ} (v : DiscreteRegularCurves d n) (i : Fin n) :
 /-! ### 4. Edges, Edge Lengths, Total Length, Arc-Length Derivatives & Sobolev Form -/
 
 /-- Directed edge vector $e_i(v) = v_{i+1} - v_i$. -/
+@[nolint defsWithUnderscore]
 def curveEdge {d n : ℕ} (v : CurveAmbient d n) (i : Fin n) : EuclideanSpace ℝ (Fin d) :=
   v (cyclicNext i) - v i
 
@@ -306,6 +320,7 @@ theorem curveEdge_def {d n : ℕ} : @curveEdge d n = fun v i ↦ v (cyclicNext i
     curveEdge v i = v (cyclicNext i) - v i := by rfl
 
 /-- Continuous linear map sending $v$ to its $i$-th edge vector $e_i(v)$. -/
+@[nolint defsWithUnderscore]
 def curveEdgeCLM (d n : ℕ) (i : Fin n) : CurveAmbient d n →L[ℝ] EuclideanSpace ℝ (Fin d) :=
   PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin d)) (cyclicNext i) -
     PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin d)) i
@@ -326,6 +341,7 @@ theorem sum_curveEdge_eq_zero {d n : ℕ} (v : CurveAmbient d n) :
   simp only [curveEdge_apply, Finset.sum_sub_distrib, sum_comp_cyclicNext, sub_self]
 
 /-- Euclidean length $|e_i(v)|$ of the $i$-th edge. -/
+@[nolint defsWithUnderscore]
 def edgeLength {d n : ℕ} (v : CurveAmbient d n) (i : Fin n) : ℝ := ‖curveEdge v i‖
 
 theorem edgeLength_def {d n : ℕ} : @edgeLength d n = fun v i ↦ ‖curveEdge v i‖ := by rfl
@@ -345,6 +361,7 @@ theorem contDiffAt_edgeLength {d n : ℕ} {k : ℕ∞ω} {v : CurveAmbient d n} 
   ((curveEdgeCLM d n i).contDiff (n := k)).contDiffAt.norm ℝ (sub_ne_zero.mpr hv.symm)
 
 /-- Total perimeter $l(v) = \sum_{i=0}^{n-1} |e_i(v)|$ of a discrete curve. -/
+@[nolint defsWithUnderscore]
 def curveLength {d n : ℕ} (v : CurveAmbient d n) : ℝ := ∑ i : Fin n, edgeLength v i
 
 theorem curveLength_def {d n : ℕ} :
@@ -364,6 +381,7 @@ theorem curveLength_pos_of_fin {d n : ℕ} (i : Fin n) (v : DiscreteRegularCurve
     0 < curveLength (v : CurveAmbient d n) := curveLength_pos i.pos v
 
 /-- Recursive discrete $m$-th order arc-length derivative $\mathrm{D}_s^m h$ along $v$. -/
+@[nolint defsWithUnderscore]
 def arcLengthDeriv {d n : ℕ} : ℕ → CurveAmbient d n → CurveAmbient d n → CurveAmbient d n
   | 0, _, h => h
   | m + 1, v, h =>
@@ -455,6 +473,7 @@ private def vertexSingleCLM (d n : ℕ) (i : Fin n) :
       map_smul' := fun c x ↦ by ext j k; by_cases h : j = i <;> [subst h; skip] <;> simp [*] }
 
 /-- Discrete $m$-th order arc-length derivative along $v$ bundled as a continuous linear map. -/
+@[nolint defsWithUnderscore]
 def arcLengthDerivCLM {d n : ℕ} (m : ℕ) (v : CurveAmbient d n) :
     CurveAmbient d n →L[ℝ] CurveAmbient d n :=
   LinearMap.toContinuousLinearMap
@@ -527,6 +546,7 @@ theorem contDiffAt_arcLengthDerivCLM {d n : ℕ} {k : ℕ∞ω} (m : ℕ) {v : C
         (contDiffAt_const.clm_comp (contDiffAt_const.clm_comp ih))
 
 /-- Quadrature weight $\mu_i(v)$ in the $m$-th order discrete Sobolev metric. -/
+@[nolint defsWithUnderscore]
 def sobolevWeight {d n : ℕ} (m : ℕ) (v : CurveAmbient d n) (i : Fin n) : ℝ :=
   if Odd m then edgeLength v i else (edgeLength v i + edgeLength v (cyclicPrev i)) / 2
 
@@ -572,6 +592,7 @@ theorem sobolevWeight_pos {d n : ℕ} (m : ℕ) (v : DiscreteRegularCurves d n) 
       Finset.sum_add_distrib, ← Finset.sum_div, sum_comp_cyclicPrev]; ring
 
 /-- Discrete Sobolev bilinear form $g_v^m(h, k)$ of order $m$ at $v$. -/
+@[nolint defsWithUnderscore]
 def sobolevForm {d n : ℕ} (m : ℕ) (v h k : CurveAmbient d n) : ℝ :=
   ∑ i : Fin n,
     (⟪h i, k i⟫_ℝ / curveLength v ^ 3 * ((edgeLength v i + edgeLength v (cyclicPrev i)) / 2) +
@@ -642,6 +663,7 @@ private def vertexInnerCLM (d n : ℕ) (i : Fin n) :
     (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin d)) i)
 
 /-- Discrete Sobolev form $g_v^m$ bundled as a continuous bilinear map on `CurveAmbient d n`. -/
+@[nolint defsWithUnderscore]
 def sobolevFormCLM {d n : ℕ} (m : ℕ) (v : CurveAmbient d n) :
     CurveAmbient d n →L[ℝ] CurveAmbient d n →L[ℝ] ℝ :=
   ∑ i : Fin n,
@@ -749,6 +771,7 @@ private theorem sobolevBilinearSection_apply (d n m : ℕ) (v : DiscreteRegularC
   exact hr.trans (sobolevFormCLM_apply m (v : CurveAmbient d n) _ _)
 
 /-- Smooth $m$-th order discrete Sobolev Riemannian metric $g^m$ on `DiscreteRegularCurves d n`. -/
+@[nolint defsWithUnderscore]
 def sobolevMetric (d n m : ℕ) :
     ContMDiffRiemannianMetric 𝓘(ℝ, CurveAmbient d n) ∞ (CurveAmbient d n)
       (fun v : DiscreteRegularCurves d n ↦ TangentSpace 𝓘(ℝ, CurveAmbient d n) v) :=
@@ -770,6 +793,7 @@ def sobolevMetric (d n m : ℕ) :
     sobolevBilinearSection_apply]
 
 /-- Manifold of discrete regular curves equipped with the $m$-th order Sobolev metric $g^m$. -/
+@[nolint defsWithUnderscore]
 abbrev SobolevCurveSpace (d n m : ℕ) : Type := TauCeti.WithMetric (sobolevMetric d n m)
 
 instance instT3SpaceSobolevCurveSpace (d n m : ℕ) : T3Space (SobolevCurveSpace d n m) :=
@@ -779,7 +803,7 @@ instance instSecondCountableTopologySobolevCurveSpace (d n m : ℕ) :
     SecondCountableTopology (SobolevCurveSpace d n m) :=
   (TauCeti.WithMetric.homeomorph (sobolevMetric d n m)).secondCountableTopology
 
-@[reducible]
+@[reducible, nolint defsWithUnderscore]
 instance instEMetricSpaceSobolevCurveSpace (d n m : ℕ) :
     EMetricSpace (SobolevCurveSpace d n m) :=
   EMetricSpace.ofRiemannianMetric 𝓘(ℝ, CurveAmbient d n) (SobolevCurveSpace d n m)
@@ -800,6 +824,7 @@ instance instIsRiemannianManifoldSobolevCurveSpace (d n m : ℕ) :
 
 /-- Open Riemannian geodesic ball of radius $r$ centered at $v_0$ in
 $(\mathbb{R}_*^{d \times n}, g^m)$. -/
+@[nolint defsWithUnderscore]
 def geodesicBall {d n : ℕ} (m : ℕ) (v₀ : DiscreteRegularCurves d n) (r : ℝ) :
     Set (DiscreteRegularCurves d n) :=
   {v | riemannianEDist 𝓘(ℝ, CurveAmbient d n)
@@ -822,6 +847,7 @@ theorem geodesicBall_def {d n : ℕ} (m : ℕ) (v₀ : DiscreteRegularCurves d n
 /-! ### 6. Regular Polygon Witness, Path-Connectedness & `RegularCurveManifold` -/
 
 /-- Ambient vertex tuple of the unit-radius regular $n$-gon in the first two coordinates. -/
+@[nolint defsWithUnderscore]
 def regularPolygonAmbient {d n : ℕ} (hd : 2 ≤ d) (_hn : 3 ≤ n) : CurveAmbient d n :=
   WithLp.toLp 2 fun i : Fin n ↦
     Real.cos (2 * Real.pi * (i.val : ℝ) / (n : ℝ)) • EuclideanSpace.single ⟨0, by omega⟩ (1 : ℝ) +
@@ -888,6 +914,7 @@ theorem regularPolygonAmbient_vertex_ne_next {d n : ℕ} (hd : 2 ≤ d) (hn : 3 
     exact hcos_lt.ne hc0
 
 /-- Explicit unit-radius regular $n$-gon in `DiscreteRegularCurves d n` for $d \ge 2$, $n \ge 3$. -/
+@[nolint defsWithUnderscore]
 def regularPolygon {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) : DiscreteRegularCurves d n :=
   DiscreteRegularCurves.mk (regularPolygonAmbient hd hn)
     (regularPolygonAmbient_vertex_ne_next hd hn)
@@ -982,7 +1009,7 @@ theorem connectedSpace_sobolevCurveSpace {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ 
 
 /-- Connected Riemannian manifold $(\mathbb{R}_*^{d \times n}, g^m)$ for $d \ge 2$ and $n \ge 3$,
 carrying unconditional Riemannian `MetricSpace`, manifold, Borel, and bundle instances. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def RegularCurveManifold {d n : ℕ} (_hd : 2 ≤ d) (_hn : 3 ≤ n) (m : ℕ) : Type :=
   SobolevCurveSpace d n m
 
@@ -992,12 +1019,13 @@ section Instances
 
 variable {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (m : ℕ)
 
-@[reducible]
+@[reducible, nolint defsWithUnderscore]
 instance instMetricSpace : MetricSpace (RegularCurveManifold hd hn m) :=
   @TauCeti.MetricSpace.ofRiemannianMetric (CurveAmbient d n) _ _ (CurveAmbient d n) _
     𝓘(ℝ, CurveAmbient d n) (SobolevCurveSpace d n m) _ _ _ _ _ _
     (connectedSpace_sobolevCurveSpace hd hn m).toPreconnectedSpace
 
+@[nolint defsWithUnderscore]
 instance instChartedSpace : ChartedSpace (CurveAmbient d n) (RegularCurveManifold hd hn m) :=
   inferInstanceAs (ChartedSpace (CurveAmbient d n) (SobolevCurveSpace d n m))
 
@@ -1005,12 +1033,14 @@ instance instIsManifold {k : ℕ∞ω} :
     IsManifold 𝓘(ℝ, CurveAmbient d n) k (RegularCurveManifold hd hn m) :=
   inferInstanceAs (IsManifold 𝓘(ℝ, CurveAmbient d n) k (SobolevCurveSpace d n m))
 
+@[nolint defsWithUnderscore]
 instance instMeasurableSpace : MeasurableSpace (RegularCurveManifold hd hn m) :=
   inferInstanceAs (MeasurableSpace (SobolevCurveSpace d n m))
 
 instance instBorelSpace : BorelSpace (RegularCurveManifold hd hn m) :=
   inferInstanceAs (BorelSpace (SobolevCurveSpace d n m))
 
+@[nolint defsWithUnderscore]
 instance instRiemannianBundle :
     RiemannianBundle (fun x : RegularCurveManifold hd hn m ↦
       TangentSpace 𝓘(ℝ, CurveAmbient d n) x) :=
@@ -1047,6 +1077,7 @@ instance instLindelofSpace : LindelofSpace (RegularCurveManifold hd hn m) := inf
 end Instances
 
 /-- Underlying discrete regular curve of a point in `RegularCurveManifold hd hn m`. -/
+@[nolint defsWithUnderscore]
 def toCurve {d n : ℕ} {hd : 2 ≤ d} {hn : 3 ≤ n} {m : ℕ}
     (x : RegularCurveManifold hd hn m) : DiscreteRegularCurves d n := x.ofWithMetric
 
@@ -1054,6 +1085,7 @@ theorem toCurve_def {d n : ℕ} {hd : 2 ≤ d} {hn : 3 ≤ n} {m : ℕ}
     (x : RegularCurveManifold hd hn m) : x.toCurve = x.ofWithMetric := by rfl
 
 /-- View a discrete regular curve as a point in `RegularCurveManifold hd hn m`. -/
+@[nolint defsWithUnderscore]
 def ofCurve {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (m : ℕ)
     (v : DiscreteRegularCurves d n) : RegularCurveManifold hd hn m :=
   TauCeti.WithMetric.toWithMetric (sobolevMetric d n m) v
@@ -1063,10 +1095,12 @@ theorem ofCurve_def {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (m : ℕ)
     ofCurve hd hn m v = TauCeti.WithMetric.toWithMetric (sobolevMetric d n m) v := by rfl
 
 /-- Underlying point in `SobolevCurveSpace d n m`. -/
+@[nolint defsWithUnderscore]
 def toSobolev {d n : ℕ} {hd : 2 ≤ d} {hn : 3 ≤ n} {m : ℕ}
     (x : RegularCurveManifold hd hn m) : SobolevCurveSpace d n m := x
 
 /-- Lift a point of `SobolevCurveSpace d n m` into `RegularCurveManifold hd hn m`. -/
+@[nolint defsWithUnderscore]
 def ofSobolev {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (m : ℕ)
     (x : SobolevCurveSpace d n m) : RegularCurveManifold hd hn m := x
 
@@ -1111,6 +1145,7 @@ theorem ofCurve_injective {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (m : ℕ) :
   toCurve_injective h
 
 /-- Equivalence between `RegularCurveManifold hd hn m` and `DiscreteRegularCurves d n`. -/
+@[nolint defsWithUnderscore]
 def equiv {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (m : ℕ) :
     RegularCurveManifold hd hn m ≃ DiscreteRegularCurves d n :=
   ⟨toCurve, ofCurve hd hn m, ofCurve_toCurve, toCurve_ofCurve hd hn m⟩
@@ -1132,6 +1167,7 @@ theorem contMDiff_ofCurve {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (m : ℕ) {k
 
 /-- Smooth diffeomorphism of every order between `RegularCurveManifold hd hn m` and
 `DiscreteRegularCurves d n`. -/
+@[nolint defsWithUnderscore]
 def diffeomorph {d n : ℕ} (hd : 2 ≤ d) (hn : 3 ≤ n) (m : ℕ) (k : ℕ∞ω) :
     RegularCurveManifold hd hn m ≃ₘ^k⟮𝓘(ℝ, CurveAmbient d n), 𝓘(ℝ, CurveAmbient d n)⟯
       DiscreteRegularCurves d n where

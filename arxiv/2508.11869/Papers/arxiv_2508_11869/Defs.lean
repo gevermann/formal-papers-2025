@@ -27,11 +27,13 @@ open scoped InnerProductSpace
 namespace Papers.arxiv_2508_11869
 
 /-- Quadratic objective $\frac{1}{2} x^\top P x + c^\top x$ of (`eq:qcp`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev qpObjective {n : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (c x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   Optimization.conicQpObj P c x
 
 /-- Primal feasibility $A x + s = b, \ s \in \mathcal{K}$ for (`eq:qcp`). -/
+@[nolint defsWithUnderscore]
 abbrev IsConicQPFeasible {n m : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n))
     (s : EuclideanSpace ℝ (Fin m)) : Prop :=
@@ -44,6 +46,7 @@ theorem isConicQPFeasible_def {n m : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
       Optimization.IsConicQPFeasible (ProperCone.nonnegOrthant (Fin m)) A b x s := rfl
 
 /-- Global primal optimality for (`eq:qcp`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev IsConicQPPrimalOpt {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n))
@@ -51,6 +54,7 @@ noncomputable abbrev IsConicQPPrimalOpt {n m : ℕ} (P : Matrix (Fin n) (Fin n) 
   Optimization.IsConicQPPrimalOpt (ProperCone.nonnegOrthant (Fin m)) P c A b x s
 
 /-- KKT optimality conditions (`main.tex:199-205`) for (`eq:qcp`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev IsConicQPKKT {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (c : EuclideanSpace ℝ (Fin n)) (A : Matrix (Fin m) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin m)) (x : EuclideanSpace ℝ (Fin n))
@@ -65,6 +69,7 @@ theorem isConicQPKKT_def {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
       Optimization.IsConicQPKKT (ProperCone.nonnegOrthant (Fin m)) P c A b x s y := rfl
 
 /-- Product cone $\mathcal{C} = \mathbb{R}^n \times \mathcal{K}^*$ (`main.tex:223`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev kktCone (n m : ℕ) : Set (EuclideanSpace ℝ (Fin n ⊕ Fin m)) :=
   Optimization.kktProductCone (ι := Fin n) (ProperCone.nonnegOrthant (Fin m))
 
@@ -73,22 +78,24 @@ theorem kktCone_def (n m : ℕ) :
       Optimization.kktProductCone (ι := Fin n) (ProperCone.nonnegOrthant (Fin m)) := rfl
 
 /-- Componentwise projection $\Pi_{\mathcal{C}}(x, y) = (x, \max(0, y))$ (`main.tex:359-362`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev projKktCone {n m : ℕ} (u : EuclideanSpace ℝ (Fin n ⊕ Fin m)) :
     EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
   Optimization.projKktNonnegCone u
 
 /-- Primal block $x \in \mathbb{R}^n$ extracted from $u = (x, y) \in \mathbb{R}^{n+m}$. -/
-@[expose] noncomputable def kktPrimal {n m : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def kktPrimal {n m : ℕ}
     (u : EuclideanSpace ℝ (Fin n ⊕ Fin m)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ u (Sum.inl i))
 
 /-- Dual block $y \in \mathbb{R}^m$ extracted from $u = (x, y) \in \mathbb{R}^{n+m}$. -/
-@[expose] noncomputable def kktDual {n m : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def kktDual {n m : ℕ}
     (u : EuclideanSpace ℝ (Fin n ⊕ Fin m)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun j ↦ u (Sum.inr j))
 
 /-- Join $(x, y) \in \mathbb{R}^n \times \mathbb{R}^m$ into $\mathbb{R}^{n+m}$. -/
-@[expose] noncomputable def kktJoin {n m : ℕ} (x : EuclideanSpace ℝ (Fin n))
+@[expose, nolint defsWithUnderscore] noncomputable def kktJoin {n m : ℕ}
+    (x : EuclideanSpace ℝ (Fin n))
     (y : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
   WithLp.toLp 2 (Sum.elim x.ofLp y.ofLp)
 
@@ -115,28 +122,33 @@ noncomputable abbrev projKktCone {n m : ℕ} (u : EuclideanSpace ℝ (Fin n ⊕ 
   ext idx; cases idx <;> rfl
 
 /-- Block KKT matrix $M = \begin{bmatrix} P & A^\top \\ -A & 0 \end{bmatrix}$ (`main.tex:215`). -/
+@[nolint defsWithUnderscore]
 abbrev kktMatrix {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℝ :=
   Optimization.kktSaddleMatrix P A
 
 /-- Saddle-point continuous linear operator $u \mapsto M u$. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev kktLinOp {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin n ⊕ Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
   Optimization.kktSaddleOp P A
 
 /-- Right-hand-side vector $q = \begin{bmatrix} c \\ b \end{bmatrix}$ (`main.tex:219`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev kktVec {n m : ℕ} (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
   kktJoin c b
 
 /-- Linear operator $I + M$ on $\mathbb{R}^{n+m}$. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev idAddKktLinOp {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin n ⊕ Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
   Optimization.idAddKktSaddleOp P A
 
 /-- Resolvent inverse $(I + M)^{-1}$ on $\mathbb{R}^{n+m}$ (`main.tex:243, 308`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev invIdAddKktLinOp {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin n ⊕ Fin m) →L[ℝ] EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
@@ -151,8 +163,10 @@ noncomputable abbrev invIdAddKktLinOp {n m : ℕ} (P : Matrix (Fin n) (Fin n) �
   /-- Reflected shadow iterate $w^k$. -/
   w : EuclideanSpace ℝ (Fin n ⊕ Fin m)
 
+attribute [nolint defsWithUnderscore] DRState.uTilde DRState.u DRState.w
+
 /-- Initial state $w^0 = 0, \tilde{u}^0 = 0, u^0 = 0$ (`main.tex:241`). -/
-@[expose] noncomputable def drInitState (n m : ℕ) : DRState n m where
+@[expose, nolint defsWithUnderscore] noncomputable def drInitState (n m : ℕ) : DRState n m where
   uTilde := 0
   u := 0
   w := 0
@@ -162,7 +176,8 @@ noncomputable abbrev invIdAddKktLinOp {n m : ℕ} (P : Matrix (Fin n) (Fin n) �
 @[simp] theorem drInitState_w (n m : ℕ) : (drInitState n m).w = 0 := rfl
 
 /-- Single iteration of Algorithm 1 (`alg:dr`, `main.tex:243-245`). -/
-@[expose] noncomputable def drStep {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def drStep {n m : ℕ}
+    (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (st : DRState n m) : DRState n m :=
   let uTilde' := invIdAddKktLinOp P A (st.w - kktVec c b)
@@ -196,7 +211,8 @@ theorem drStep_apply {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
         invIdAddKktLinOp P A (st.w - kktVec c b)) := rfl
 
 /-- Sequence of states generated by Algorithm 1 (`alg:dr`). -/
-@[expose] noncomputable def drSeq {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def drSeq {n m : ℕ}
+    (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (k : ℕ) : DRState n m :=
   (drStep P A c b)^[k] (drInitState n m)
@@ -212,7 +228,8 @@ theorem drStep_apply {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
   simp only [drSeq, Function.iterate_succ_apply']
 
 /-- Least-squares objective $f_w(\tilde{u}) = \frac{1}{2}\|(I + M)\tilde{u} - (w - q)\|^2$. -/
-@[expose] noncomputable def leastSquaresObj {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def leastSquaresObj {n m : ℕ}
+    (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (w uTilde : EuclideanSpace ℝ (Fin n ⊕ Fin m)) : ℝ :=
   (1 / 2 : ℝ) * ‖idAddKktLinOp P A uTilde - (w - kktVec c b)‖ ^ 2
@@ -225,7 +242,8 @@ theorem leastSquaresObj_apply {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
       (1 / 2 : ℝ) * ‖idAddKktLinOp P A uTilde - (w - kktVec c b)‖ ^ 2 := rfl
 
 /-- Exact gradient $\nabla f_w(\tilde{u}) = (I + M)^\top ((I + M)\tilde{u} - (w - q))$. -/
-@[expose] noncomputable def leastSquaresGrad {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def leastSquaresGrad {n m : ℕ}
+    (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (w uTilde : EuclideanSpace ℝ (Fin n ⊕ Fin m)) :
     EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
@@ -250,8 +268,10 @@ theorem leastSquaresGrad_apply {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
   /-- Reflected shadow iterate $w^k$. -/
   w : EuclideanSpace ℝ (Fin n ⊕ Fin m)
 
+attribute [nolint defsWithUnderscore] DRGDState.uTilde DRGDState.u DRGDState.w
+
 /-- Initial state $w^0 = 0, \tilde{u}^0 = 0, u^0 = 0$ of Algorithm 2 (`main.tex:283`). -/
-@[expose] noncomputable def drgdInitState (n m : ℕ) : DRGDState n m where
+@[expose, nolint defsWithUnderscore] noncomputable def drgdInitState (n m : ℕ) : DRGDState n m where
   uTilde := 0
   u := 0
   w := 0
@@ -261,7 +281,7 @@ theorem leastSquaresGrad_apply {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
 @[simp] theorem drgdInitState_w (n m : ℕ) : (drgdInitState n m).w = 0 := rfl
 
 /-- Initial state $\tilde{u}^0 = 0, u^0 = \Pi_{\mathcal{C}}(-q), w^0 = q + u^0$ of Algorithm 3. -/
-@[expose] noncomputable def drgdNetInitState {n m : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def drgdNetInitState {n m : ℕ}
     (c : EuclideanSpace ℝ (Fin n)) (b : EuclideanSpace ℝ (Fin m)) : DRGDState n m where
   uTilde := 0
   u := projKktCone (-kktVec c b)
@@ -280,7 +300,8 @@ theorem leastSquaresGrad_apply {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (drgdNetInitState c b).w = kktVec c b + projKktCone (-kktVec c b) := rfl
 
 /-- Single iteration of Algorithm 2 (`alg:replaced`, `main.tex:286-290`). -/
-@[expose] noncomputable def drgdStep {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def drgdStep {n m : ℕ}
+    (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (η : ℝ) (st : DRGDState n m) : DRGDState n m :=
   let uTilde' := st.uTilde - η • leastSquaresGrad P A c b st.w st.uTilde
@@ -316,7 +337,8 @@ theorem drgdStep_apply {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
         (st.uTilde - η • leastSquaresGrad P A c b st.w st.uTilde)) := rfl
 
 /-- Sequence of Algorithm 2 states from an arbitrary initial state `st₀`. -/
-@[expose] noncomputable def drgdSeqFrom {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def drgdSeqFrom {n m : ℕ}
+    (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (η : ℕ → ℝ) (st₀ : DRGDState n m) : ℕ → DRGDState n m
   | 0 => st₀
@@ -334,7 +356,8 @@ theorem drgdStep_apply {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
       drgdStep P A c b (η k) (drgdSeqFrom P A c b η st₀ k) := rfl
 
 /-- Sequence of Algorithm 2 states from zero initial state (`drgdInitState`). -/
-@[expose] noncomputable def drgdSeq {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def drgdSeq {n m : ℕ}
+    (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (η : ℕ → ℝ) : ℕ → DRGDState n m :=
   drgdSeqFrom P A c b η (drgdInitState n m)
@@ -350,7 +373,8 @@ theorem drgdStep_apply {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     drgdSeq P A c b η (k + 1) = drgdStep P A c b (η k) (drgdSeq P A c b η k) := rfl
 
 /-- Affine gradient-step map $\Phi_k(w)$ (`main.tex:786`). -/
-@[expose] noncomputable def drgdPhi {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def drgdPhi {n m : ℕ}
+    (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (η : ℝ)
     (uTildePrev w : EuclideanSpace ℝ (Fin n ⊕ Fin m)) : EuclideanSpace ℝ (Fin n ⊕ Fin m) :=
@@ -365,7 +389,8 @@ theorem drgdPhi_apply {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
       uTildePrev - η • leastSquaresGrad P A c b w uTildePrev := rfl
 
 /-- Iteration operator $T_k(w) = \frac{1}{2}(w + C_{N_{\mathcal{C}}}(2\Phi_k(w) - w))$. -/
-@[expose] noncomputable def drgdStepOp {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def drgdStepOp {n m : ℕ}
+    (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (η : ℝ)
     (uTildePrev w : EuclideanSpace ℝ (Fin n ⊕ Fin m)) : EuclideanSpace ℝ (Fin n ⊕ Fin m) :=

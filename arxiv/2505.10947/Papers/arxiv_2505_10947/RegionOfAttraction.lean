@@ -76,26 +76,24 @@ discrete-time asymptotic stability relative to $\mathcal{S}$:
 ## Source correspondence
 
 Compiled source `main.tex` (`arXiv:2505.10947v1`):
-- `\label{def:roa}`: reused canonical `Dynamics.discreteBasin`
-  (`PaperLib.Dynamics.MonotoneMap.OrthantOrder`).
-- `\label{thm:asymptotic_stability_sublevel}` (`\eqref{eq:roa_opt_synthesis}`,
-  `\eqref{eq:generalized_loss}`): `sublevelSet_subset_discreteBasin_of_isCompact`,
+- Definition 6.1: reused canonical `Dynamics.discreteBasin`
+  (`PaperLib.Dynamics.FixedPoint.MonotoneMap.OrthantOrder`).
+- Theorem 6.2 (Eqs. (17a)–(17c), Eq. (18)): `sublevelSet_subset_discreteBasin_of_isCompact`,
   `sublevelSet_subset_discreteBasin_of_isBounded`,
   `isDiscreteLocallyAsymptoticallyStable_of_isCompact_sublevelSet`,
   `isDiscreteGloballyAsymptoticallyStableIn_sublevelSet_of_isCompact`.
-- `\label{appendix:region_of_stability_proof}`
-  (`\eqref{eq:2_step_dec_roa}`--`\eqref{eq:stability_condition}`):
+- Appendix E (Eqs. (56)–(62)):
   `sublevelSet_subset_discreteBasin_of_radiallyUnbounded_uniformWeight`,
   `isDiscreteLocallyAsymptoticallyStable_of_radiallyUnbounded_uniformWeight`,
   `isDiscreteGloballyAsymptoticallyStableIn_sublevelSet_of_radiallyUnbounded_uniformWeight`.
-- `\eqref{eq:stability_loss}`, `\eqref{eq:verifier_condition}`: `verifierCondition`,
+- Eqs. (19), (20): `verifierCondition`,
   `strictSublevel_inter_subset_discreteBasin_of_verifierCondition`,
   `isDiscreteGloballyAsymptoticallyStableIn_of_verifierCondition`, `boxViolationPenalty`,
   `stabilityLoss`, `forall_stabilityLoss_eq_zero_iff_verifierCondition`.
 
 ## Formalization Notes
 
-In `\label{thm:asymptotic_stability_sublevel}` and Appendix E, an unbounded sublevel set
+In Theorem 6.2 and Appendix E, an unbounded sublevel set
 $\mathcal{S} = \{x \mid V(x) \le \rho\}$ of a positive-definite function whose values decay toward
 $0$ at infinity can fail $\mathcal{S} \subseteq \mathcal{R}$ even when $F(x) \le 0$ holds with
 uniform positive weights; compactness/boundedness of $\mathcal{S}$ or radial unboundedness of $V$

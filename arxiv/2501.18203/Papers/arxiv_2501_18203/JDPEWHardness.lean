@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203, https://arxiv.org/abs/2501.18203. Original paper
+   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,12 +32,12 @@ import Mathlib.Tactic.Positivity
 # Direct $\mathrm{NP}$-Hardness of `JDPEW` via Set Cover
 
 Formalizes unconditional $\mathrm{NP}$-hardness of the actual joint extended-warranty bundle design
-and pricing problem (`JDPEW`) from Section 3.2 of Chen, Li, Wang, and Ye (`arXiv:2501.18203`) —
+and pricing problem (`JDPEW`) from Section 3.2 of Chen, Li, Wang, and Ye (`arXiv:2501.18203v1`) —
 retaining the uniform marginal advertising cost $\theta$, the subsystem-coverage constraints
 $\sum_i \mathbb{I}_{ik} x_{ij} \ge 1$, the discount monotonicity constraints, and the standing
 domain assumptions `JDPEWParams.HasValidDomain` — under standard Lean axioms.
 
-Because the Appendix C reduction in `arXiv:2501.18203` targets the relaxed two-group assortment
+Because the Appendix C reduction in `arXiv:2501.18203v1` targets the relaxed two-group assortment
 model (`CAP`) with contract-dependent advertising costs $\theta_i$ (see `Hardness.lean` and
 `README.md`), we establish direct $\mathrm{NP}$-hardness of `JDPEW` by a polynomial-time Karp
 reduction from `Computability.setCoverLanguage`: setting a single customer group ($m = 1$), a
@@ -200,8 +200,8 @@ noncomputable def JDPEWDecisionInstance.targetVal (I : JDPEWDecisionInstance) : 
 /-- Definitional unfolding of `JDPEWDecisionInstance.targetVal`. -/
 lemma JDPEWDecisionInstance.targetVal_def (I : JDPEWDecisionInstance) :
     I.targetVal =
-      (if I.targetNeg then -(I.targetAbs : ℝ) else (I.targetAbs : ℝ)) / (I.targetDen : ℝ) := by
-  rfl
+      (if I.targetNeg then -(I.targetAbs : ℝ) else (I.targetAbs : ℝ)) / (I.targetDen : ℝ) :=
+  by rfl
 
 /-- Decision language of `JDPEW`: well-formed rational instances admitting a feasible solution
 `(X, y, Z, P)` whose expected total profit `jdpewObj` is at least `targetVal`. -/
@@ -226,7 +226,7 @@ lemma mem_jdpewLanguage_iff (I : JDPEWDecisionInstance) :
       0 < I.numGroups ∧ 0 < I.numDisc ∧ 0 < I.paramDen ∧ 0 < I.targetDen ∧
       I.toJDPEWParams.HasValidDomain ∧
       ∃ X y Z P, IsJDPEWFeasible I.toJDPEWParams X y Z P ∧
-        I.targetVal ≤ jdpewObj I.toJDPEWParams X y P := Iff.rfl
+        I.targetVal ≤ jdpewObj I.toJDPEWParams X y P := by rfl
 
 /-! ### Section 2: Canonical Finite-Alphabet Encoding of `JDPEWDecisionInstance` -/
 

@@ -56,6 +56,7 @@ open scoped ENNReal Topology
 
 /-- `N`-th SPPS partial sum `a_N(ρ)` for `a(ρ)` with the repaired `+` sign on the
 imaginary-product term. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsScatteringAPartialSum (q : ℝ → ℝ) (N : ℕ) (ρ : ℂ) : ℂ :=
   (1 + (Complex.cayleyUpperToDisk ρ + 1) * ∑ n ∈ Finset.range (N + 1),
       (-1 : ℂ) ^ n * (Complex.cayleyUpperToDisk ρ) ^ n * ((zsLeftSPPSCoeff q 0 n).re : ℂ)) *
@@ -100,6 +101,7 @@ theorem zsScatteringAPartialSum_def : zsScatteringAPartialSum = fun q N ρ ↦
   rfl
 
 /-- `N`-th SPPS partial sum `b_N(r)` for the real-axis scattering coefficient `b(r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zsScatteringBPartialSum (q : ℝ → ℝ) (N : ℕ) (r : ℝ) : ℂ :=
   (1 + (star (Complex.cayleyUpperToDisk (r : ℂ)) + 1) * ∑ n ∈ Finset.range (N + 1),
       (-1 : ℂ) ^ n * (star (Complex.cayleyUpperToDisk (r : ℂ))) ^ n *
@@ -720,6 +722,7 @@ theorem scattering_parity_summary (q : ℝ → ℝ) (ρ : ℂ) (r : ℝ) :
 
 /-- Left endpoint-summation discrepancy `ε_L(N)` comparing `∑_{n=0}^N b_n(0)` against
 `(1 / 2) ∫_{-∞}^0 q₁(t) dt`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncationErrLeft (q : ℝ → ℝ) (N : ℕ) : ℝ :=
   ‖(∑ n ∈ Finset.range (N + 1), zsLeftSPPSCoeff q 0 n) -
     (1 / 2 : ℂ) * ∫ t in Iio (0 : ℝ), zsPot1 q t‖
@@ -737,6 +740,7 @@ theorem truncationErrLeft_def : truncationErrLeft = fun q N ↦
 
 /-- Right endpoint-summation discrepancy `ε_R(N)` comparing `∑_{n=0}^N a_n(0)` against
 `(1 / 2) ∫_0^∞ q₁(t) dt`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncationErrRight (q : ℝ → ℝ) (N : ℕ) : ℝ :=
   ‖(∑ n ∈ Finset.range (N + 1), zsRightSPPSCoeff q 0 n) -
     (1 / 2 : ℂ) * ∫ t in Ioi (0 : ℝ), zsPot1 q t‖

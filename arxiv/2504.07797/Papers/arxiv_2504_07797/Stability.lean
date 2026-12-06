@@ -13,6 +13,8 @@ module
 public import PaperLib.Analysis.ODE.LyapunovComparison
 public import Papers.arxiv_2504_07797.Averaging
 
+import PaperLib.Analysis.ODE.RouthHurwitz
+
 /-!
 # Rayleigh–Ritz Bounds, Lyapunov Equation, and Exponential Convergence Analysis
 
@@ -26,24 +28,25 @@ estimate, and the averaged-pose state convergence bound of Theorem 1.
 - Eigenvalue & Rayleigh–Ritz bounds: `minEigenvalue_le_maxEigenvalue`, `minEigenvalue_pos`,
   `maxEigenvalue_pos`, `rayleigh_ritz_bounds`.
 - Lyapunov equation & candidate: `exists_posDef_lyapunov_solution`,
-  `exists_posDef_lyapunov_solution_of_posDef`, `lyapunovCandidate`, `lyapunovCandidate_nonneg`,
+  `exists_posDef_lyapunov_solution_of_posDef`, `besselJ_zero_one_pos`, `besselJ_two_one_pos`,
+  `unit_admissible_gain`, `lyapunovCandidate`, `lyapunovCandidate_nonneg`,
   `lyapunov_quadratic_identity`, `hasDerivWithinAt_lyapunovCandidate`, `lyapunov_deriv_exact`,
   `erratum_lyapunov_deriv_formula_counterexample`, `lyapunov_deriv_bound`.
-- Exponential convergence: `avgGradientEstimate_exp_decay`, `state_error_exp_convergence`.
+- Exponential convergence: `avgGradientEstimate_exp_decay`, `state_error_exp_convergence`,
+  `state_error_exp_convergence_three_halves`.
 
 ## Source correspondence
 
 - `ROK_CDC2025_v1.tex`, Section 2 (`L533`–`L555`), Section 3
   (`L736`–`L748`), and Appendix (`L846`–`L994`):
-  - `\label{assumption2}`, `\label{eq:LyapEq}` (`L533`–`L537`): `exists_posDef_lyapunov_solution`,
+  - Assumption 3, Eq. (48) (`L533`–`L537`): `exists_posDef_lyapunov_solution`,
     `exists_posDef_lyapunov_solution_of_posDef`.
-  - `\label{eq:lyapunov_dynamicETC_1_pf4}` (`L850`): `lyapunovCandidate`.
-  - `\label{ineq:RRI_dynamic_pf4}` (`L854`): `rayleigh_ritz_bounds`.
-  - `\label{eq:dotLyapunov_dynamicETC_2_pf4}`–`\label{eq:dotV_ETSSC_v6}` (`L862`–`L898`):
+  - Eq. (79) (`L850`): `lyapunovCandidate`.
+  - Eq. (80) (`L854`): `rayleigh_ritz_bounds`.
+  - Eqs. (82)–(89) (`L862`–`L898`):
     `lyapunov_deriv_exact`, `erratum_lyapunov_deriv_formula_counterexample`, `lyapunov_deriv_bound`.
-  - `\label{METES_eq:barVav_dynamic_pf4}`–`\label{ineq:tildeQav_v1}` (`L931`–`L968`):
-    `avgGradientEstimate_exp_decay`.
-  - `\label{thm:NETESC_4}`, `\label{eq:normQ_thm}` (`L736`–`L746`, `L988`–`L994`):
+  - Eqs. (95)–(100) (`L931`–`L968`): `avgGradientEstimate_exp_decay`.
+  - Theorem 1, Eq. (78) (`L736`–`L746`, `L988`–`L994`):
     `state_error_exp_convergence` (for the averaged closed-loop pose `qAv (ω₃ * s) + S(s)`).
 
 ## Formalization Notes
@@ -66,7 +69,7 @@ estimate, and the averaged-pose state convergence bound of Theorem 1.
   `qAv (ω₃ * s) + S(s)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Matrix RealInnerProductSpace
@@ -168,7 +171,7 @@ theorem rayleigh_ritz_bounds {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : M.IsSymm)
 
 /-! ### 2. Continuous-Time Lyapunov Equation for Hurwitz Matrices -/
 
-/-- Constructive solvability of the continuous-time Lyapunov equation (`Assumption 2`, `eq:LyapEq`)
+/-- Constructive solvability of the continuous-time Lyapunov equation (`Assumption 3`, `eq:LyapEq`)
 for an arbitrary symmetric positive-definite matrix `Q = Qᵀ > 0`: for any Hurwitz matrix
 `Acl : Matrix (Fin 3) (Fin 3) ℝ`, there exists `P = Pᵀ > 0` with `Aclᵀ P + P Acl = -Q`. -/
 theorem exists_posDef_lyapunov_solution_of_posDef {Acl Q : Matrix (Fin 3) (Fin 3) ℝ}
@@ -408,7 +411,7 @@ theorem exists_posDef_lyapunov_solution_of_posDef {Acl Q : Matrix (Fin 3) (Fin 3
     linarith
   exact ⟨P, hP_symm, hP_pos, hlyap⟩
 
-/-- Constructive solvability of the continuous-time Lyapunov equation (`Assumption 2`, `eq:LyapEq`)
+/-- Constructive solvability of the continuous-time Lyapunov equation (`Assumption 3`, `eq:LyapEq`)
 with `Q = I₃`: for any Hurwitz matrix `Acl : Matrix (Fin 3) (Fin 3) ℝ`, there exists `P = Pᵀ > 0`
 solving `Aclᵀ P + P Acl = -I₃`. -/
 theorem exists_posDef_lyapunov_solution {Acl : Matrix (Fin 3) (Fin 3) ℝ}
@@ -433,7 +436,7 @@ theorem exists_posDef_lyapunov_solution {Acl : Matrix (Fin 3) (Fin 3) ℝ}
 /-! ### 3. Quadratic Lyapunov Function and Inter-Event Dissipation -/
 
 /-- Quadratic Lyapunov candidate `V_av(g) = gᵀ P g` (`eq:lyapunov_dynamicETC_1_pf4`). -/
-def lyapunovCandidate (P : Matrix (Fin 3) (Fin 3) ℝ) (g : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+@[expose] def lyapunovCandidate (P : Matrix (Fin 3) (Fin 3) ℝ) (g : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ⟪g, Matrix.toEuclideanLin P g⟫
 
 lemma lyapunovCandidate_def (P : Matrix (Fin 3) (Fin 3) ℝ) :
@@ -610,58 +613,243 @@ theorem besselJ_two_one_pos : 0 < Real.besselJ 2 1 := by
   simp only [Finset.sum_range_one] at hsub
   linarith
 
-/-- Counterexample showing `eq:dotLyapunov_dynamicETC_2_pf4` (`L862`–`L863`, which writes
-`+ (2 / ω₃) Ĝ_avᵀ P (A - B K) e_av + (2 / ω₃) Ĝ_avᵀ P (A - B K) Δ̄`) disagrees with the exact
-derivative `2 ⟪gAv, P gAv'⟫` along `eq:dhatG_ETSSC_v_5` (`L694`). -/
-theorem erratum_lyapunov_deriv_formula_counterexample :
-    let a₁ : ℝ := 1
-    let a₃ : ℝ := 1
-    let ω₃ : ℝ := 1
-    let thetaStar : ℝ := 0
-    let K : Matrix (Fin 2) (Fin 3) ℝ := 0
-    let P : Matrix (Fin 3) (Fin 3) ℝ := 1
-    let Acl := avgStateMatrix a₁ a₃ ω₃ thetaStar - avgInputMatrix a₃ thetaStar * K
-    let Q : Matrix (Fin 3) (Fin 3) ℝ := -(Aclᵀ * P + P * Acl)
-    let gAv : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
-    let eAv : EuclideanSpace ℝ (Fin 3) := 0
-    let paperRhs := (1 / ω₃) * (-⟪gAv, Matrix.toEuclideanLin Q gAv⟫ +
-      2 * ⟪gAv, Matrix.toEuclideanLin (P * Acl) eAv⟫ +
-      2 * ⟪gAv, Matrix.toEuclideanLin (P * Acl) (avgDisturbance a₁ a₃ ω₃ thetaStar)⟫)
-    2 * ⟪gAv, Matrix.toEuclideanLin P
-        (avgGradientDynamicsRhs a₁ a₃ ω₃ thetaStar K gAv eAv)⟫ ≠ paperRhs := by
+/-- Positivity of the zeroth Bessel function at `1`: `0 < J₀(1)`. -/
+theorem besselJ_zero_one_pos : 0 < Real.besselJ 0 1 := by
+  let f : ℕ → ℝ := fun j ↦ (-1 : ℝ) ^ j * (1 / 2 : ℝ) ^ (2 * j) /
+    ((j.factorial : ℝ) * (j.factorial : ℝ))
+  have hsum : HasSum f (Real.besselJ 0 1) := by
+    simpa [f] using Real.hasSum_besselJ_natCast 0 1
+  have heven : Summable (fun k : ℕ ↦ f (2 * k)) :=
+    hsum.summable.comp_injective (fun _ _ h ↦ by omega)
+  have hodd : Summable (fun k : ℕ ↦ f (2 * k + 1)) :=
+    hsum.summable.comp_injective (fun _ _ h ↦ by omega)
+  have heven_odd : HasSum (fun k : ℕ ↦ f (2 * k) + f (2 * k + 1)) (Real.besselJ 0 1) := by
+    rw [← hsum.tsum_eq, ← tsum_even_add_odd heven hodd, ← heven.tsum_add hodd]
+    exact (heven.add hodd).hasSum
+  have hpair_nonneg : ∀ k : ℕ, 0 ≤ f (2 * k) + f (2 * k + 1) := by
+    intro k
+    dsimp [f]
+    have hpow1 : (-1 : ℝ) ^ (2 * k) = 1 := by rw [pow_mul]; norm_num
+    have hpow2 : (-1 : ℝ) ^ (2 * k + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num
+    rw [hpow1, hpow2, one_mul, neg_one_mul]
+    have hden1 : (0 : ℝ) < ((2 * k).factorial : ℝ) * ((2 * k).factorial : ℝ) := by positivity
+    have hden2 : (0 : ℝ) < ((2 * k + 1).factorial : ℝ) * ((2 * k + 1).factorial : ℝ) := by
+      positivity
+    have hfac1 : ((2 * k + 1).factorial : ℝ) = ((2 * k + 1 : ℕ) : ℝ) * ((2 * k).factorial : ℝ) := by
+      rw [Nat.factorial_succ, Nat.cast_mul]
+    have hpow_rel : (1 / 2 : ℝ) ^ (2 * (2 * k + 1)) =
+        (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ (2 * (2 * k)) := by
+      have heq : 2 * (2 * k + 1) = 2 * (2 * k) + 2 := by omega
+      rw [heq, pow_add]; norm_num; ring
+    have hge1 : (1 : ℝ) ≤ ((2 * k + 1 : ℕ) : ℝ) * ((2 * k + 1 : ℕ) : ℝ) := by
+      have h1 : (1 : ℝ) ≤ ((2 * k + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ 2 * k + 1)
+      nlinarith
+    have hterm_le : (1 / 2 : ℝ) ^ (2 * (2 * k + 1)) /
+        (((2 * k + 1).factorial : ℝ) * ((2 * k + 1).factorial : ℝ)) ≤
+        (1 / 2 : ℝ) ^ (2 * (2 * k)) /
+          (((2 * k).factorial : ℝ) * ((2 * k).factorial : ℝ)) := by
+      rw [div_le_div_iff₀ hden2 hden1, hpow_rel, hfac1]
+      have hp : 0 ≤ (1 / 2 : ℝ) ^ (2 * (2 * k)) := by positivity
+      have hf : 0 ≤ ((2 * k).factorial : ℝ) * ((2 * k).factorial : ℝ) := by positivity
+      have hpf : 0 ≤ (1 / 2 : ℝ) ^ (2 * (2 * k)) *
+          (((2 * k).factorial : ℝ) * ((2 * k).factorial : ℝ)) := mul_nonneg hp hf
+      calc (1 / 4 : ℝ) * (1 / 2 : ℝ) ^ (2 * (2 * k)) *
+            (((2 * k).factorial : ℝ) * ((2 * k).factorial : ℝ))
+          ≤ 1 * (1 / 2 : ℝ) ^ (2 * (2 * k)) *
+              (((2 * k).factorial : ℝ) * ((2 * k).factorial : ℝ)) := by nlinarith
+        _ ≤ (((2 * k + 1 : ℕ) : ℝ) * ((2 * k + 1 : ℕ) : ℝ)) *
+              (1 / 2 : ℝ) ^ (2 * (2 * k)) *
+              (((2 * k).factorial : ℝ) * ((2 * k).factorial : ℝ)) := by nlinarith
+        _ = (1 / 2 : ℝ) ^ (2 * (2 * k)) *
+              (((2 * k + 1 : ℕ) : ℝ) * ((2 * k).factorial : ℝ) *
+                (((2 * k + 1 : ℕ) : ℝ) * ((2 * k).factorial : ℝ))) := by ring
+    rw [neg_div]
+    linarith
+  have h0 : 0 < f 0 + f 1 := by
+    dsimp [f]
+    norm_num [Nat.factorial]
+  have hsum_tail := (hasSum_nat_add_iff' 1).mpr heven_odd
+  rw [← heven_odd.tsum_eq] at hsum_tail
+  have htail_nonneg : 0 ≤ ∑' k : ℕ, (f (2 * (k + 1)) + f (2 * (k + 1) + 1)) :=
+    tsum_nonneg fun k ↦ hpair_nonneg (k + 1)
+  have hsub := hsum_tail.tsum_eq
+  rw [heven_odd.tsum_eq] at hsub
+  simp only [Finset.sum_range_one] at hsub
+  linarith
+
+/-- Explicit admissible gain tuple `(α, P)` for `a₁ = 1, a₃ = 1, ω₃ = 1, thetaStar = 0` and
+`K = ![![1, 1, 0], ![-1, 1, 2]]` (`Q = I₃`, `1 ≤ α`), shared by the Lyapunov derivative
+counterexample, intended-domain witnesses, and original-system counterexamples. -/
+theorem unit_admissible_gain :
+    let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2]]
+    ∃ (α : ℝ) (P : Matrix (Fin 3) (Fin 3) ℝ),
+      1 ≤ α ∧ IsAdmissibleGain 1 1 1 0 α K P 1 := by
   dsimp only
-  have hlyap : (avgStateMatrix 1 1 1 0 - avgInputMatrix 1 0 * (0 : Matrix (Fin 2) (Fin 3) ℝ))ᵀ *
-      (1 : Matrix (Fin 3) (Fin 3) ℝ) +
-      (1 : Matrix (Fin 3) (Fin 3) ℝ) *
-        (avgStateMatrix 1 1 1 0 - avgInputMatrix 1 0 * (0 : Matrix (Fin 2) (Fin 3) ℝ)) =
-      -(-(
-        (avgStateMatrix 1 1 1 0 - avgInputMatrix 1 0 * (0 : Matrix (Fin 2) (Fin 3) ℝ))ᵀ *
-          (1 : Matrix (Fin 3) (Fin 3) ℝ) +
-        (1 : Matrix (Fin 3) (Fin 3) ℝ) *
-          (avgStateMatrix 1 1 1 0 - avgInputMatrix 1 0 * (0 : Matrix (Fin 2) (Fin 3) ℝ)))) :=
-    (neg_neg _).symm
-  rw [lyapunov_deriv_exact 1 1 1 0 0 Matrix.isSymm_one hlyap]
-  have hcos : Real.cos (2 * (0 : ℝ) - Real.pi / 4) = Real.sqrt 2 / 2 := by
+  let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2]]
+  let Acl : Matrix (Fin 3) (Fin 3) ℝ := avgStateMatrix 1 1 1 0 - avgInputMatrix 1 0 * K
+  have hcos_p : Real.cos (2 * (0 : ℝ) + Real.pi / 4) = Real.sqrt 2 / 2 := by
+    rw [show 2 * (0 : ℝ) + Real.pi / 4 = Real.pi / 4 by ring, Real.cos_pi_div_four]
+  have hcos_m : Real.cos (2 * (0 : ℝ) - Real.pi / 4) = Real.sqrt 2 / 2 := by
     rw [show 2 * (0 : ℝ) - Real.pi / 4 = -(Real.pi / 4) by ring, Real.cos_neg,
       Real.cos_pi_div_four]
-  have h1 : ⟪(EuclideanSpace.single 0 1 : EuclideanSpace ℝ (Fin 3)),
-      Matrix.toEuclideanLin (1 : Matrix (Fin 3) (Fin 3) ℝ) (avgDisturbance 1 1 1 0)⟫ =
-      (1 / 2 : ℝ) * Real.besselJ 2 1 := by
-    rw [toEuclideanLin_one_apply, EuclideanSpace.inner_single_left]
-    simp only [starRingEnd_apply, star_trivial, one_mul, avgDisturbance_apply_zero, hcos]
-    calc (Real.sqrt 2 / 2) * 1 * 1 * (Real.sqrt 2 / 2) * Real.besselJ 2 1
+  set b₀ : ℝ := 1 / 2 + (1 / 2) * Real.besselJ 0 1
+  set b₁ : ℝ := 1 / 2 - (1 / 2) * Real.besselJ 0 1
+  set c : ℝ := (1 / 2) * Real.besselJ 2 1
+  have hAcl_entries :
+      Acl 0 0 = -b₀ ∧ Acl 0 1 = -b₀ ∧ Acl 0 2 = c ∧
+      Acl 1 0 = -b₁ ∧ Acl 1 1 = -b₁ ∧ Acl 1 2 = c ∧
+      Acl 2 0 = 1 ∧ Acl 2 1 = -1 ∧ Acl 2 2 = -2 := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+      · simp only [Acl, K, Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two,
+          avgStateMatrix_apply, avgInputMatrix_apply, Matrix.of_apply,
+          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+          Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one,
+          Matrix.cons_val_fin_one, hcos_p, hcos_m]
+        try simp only [b₀, b₁, c]
+        ring_nf
+        first
+        | done
+        | simp only [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
+          ring
+  obtain ⟨h00, h01, h02, h10, h11, h12, h20, h21, h22⟩ := hAcl_entries
+  have htrace : Acl.trace = -3 := by
+    rw [Matrix.trace, Fin.sum_univ_three]
+    dsimp [Matrix.diag]
+    rw [h00, h11, h22]
+    dsimp [b₀, b₁]
+    ring
+  have hpm2 :
+      (Acl 0 0 * Acl 1 1 - Acl 0 1 * Acl 1 0) +
+      (Acl 0 0 * Acl 2 2 - Acl 0 2 * Acl 2 0) +
+      (Acl 1 1 * Acl 2 2 - Acl 1 2 * Acl 2 1) = 2 := by
+    rw [h00, h01, h02, h10, h11, h12, h20, h21, h22]
+    dsimp [b₀, b₁]
+    ring
+  have hdet : Acl.det = -2 * c * Real.besselJ 0 1 := by
+    rw [Matrix.det_fin_three, h00, h01, h02, h10, h11, h12, h20, h21, h22]
+    dsimp [b₀, b₁]
+    ring
+  have hJ0_pos : 0 < Real.besselJ 0 1 := besselJ_zero_one_pos
+  have hJ2_pos : 0 < Real.besselJ 2 1 := besselJ_two_one_pos
+  have hJ0_le : Real.besselJ 0 1 ≤ 1 := by
+    simpa using (abs_le.mp (Real.abs_besselJ_natCast_le_one 0 1)).2
+  have hJ2_le : Real.besselJ 2 1 ≤ 1 := by
+    simpa using (abs_le.mp (Real.abs_besselJ_natCast_le_one 2 1)).2
+  have hc_pos : 0 < c := by dsimp [c]; positivity
+  have hc_le : c ≤ 1 / 2 := by dsimp [c]; linarith
+  have hdet_neg : Acl.det < 0 := by rw [hdet]; nlinarith
+  have hrouth : Acl.trace *
+      ((Acl 0 0 * Acl 1 1 - Acl 0 1 * Acl 1 0) +
+       (Acl 0 0 * Acl 2 2 - Acl 0 2 * Acl 2 0) +
+       (Acl 1 1 * Acl 2 2 - Acl 1 2 * Acl 2 1)) < Acl.det := by
+    rw [htrace, hpm2, hdet]
+    nlinarith
+  have hHurwitz : Acl.IsHurwitzStable :=
+    (Matrix.isHurwitzStable_fin_three_iff_entries Acl).mpr
+      ⟨by rw [htrace]; norm_num, by rw [hpm2]; norm_num, hdet_neg, hrouth⟩
+  obtain ⟨P, hPsym, hPpos, hlyap⟩ := exists_posDef_lyapunov_solution hHurwitz
+  have hQone : (1 : Matrix (Fin 3) (Fin 3) ℝ).PosDef := by
+    refine ⟨Matrix.isSymm_one, fun x hx ↦ ?_⟩
+    obtain ⟨i₀, hi₀⟩ := Finsupp.ne_iff.mp hx
+    rw [Finsupp.sum_fintype x _ (fun _ ↦ by
+      simp only [star_zero, zero_mul]
+      exact Finset.sum_const_zero)]
+    rw [Finset.sum_congr rfl fun i _ ↦
+      Finsupp.sum_fintype x (fun j xj ↦ star (x i) * (1 : Matrix (Fin 3) (Fin 3) ℝ) i j * xj)
+        (fun _ ↦ mul_zero _)]
+    simp only [Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
+      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, star_trivial]
+    exact Finset.sum_pos' (fun i _ ↦ mul_self_nonneg (x i))
+      ⟨i₀, Finset.mem_univ i₀, mul_self_pos.mpr hi₀⟩
+  let BK := avgInputMatrix 1 0 * K
+  let α : ℝ :=
+    max 1 (2 * max ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (P * BK))‖
+        ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin P)‖ /
+      minEigenvalue Matrix.isSymm_one + 1)
+  have hQmin : 0 < minEigenvalue Matrix.isSymm_one := minEigenvalue_pos Matrix.isSymm_one hQone
+  refine ⟨α, P, le_max_left _ _, hHurwitz, Matrix.isSymm_one, hQone, hPsym, hPpos, hlyap, ?_⟩
+  set m : ℝ :=
+    2 * max ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin (P * BK))‖
+        ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin P)‖ /
+      minEigenvalue Matrix.isSymm_one
+  have hlt : m < α := lt_of_lt_of_le (lt_add_one m) (le_max_right (1 : ℝ) (m + 1))
+  simpa only [m, BK] using hlt
+
+/-- Counterexample showing `eq:dotLyapunov_dynamicETC_2_pf4` (`L862`–`L863`, which writes
+`+ (2 / ω₃) Ĝ_avᵀ P (A - B K) e_av + (2 / ω₃) Ĝ_avᵀ P (A - B K) Δ̄`) disagrees with the exact
+derivative `2 ⟪gAv, P gAv'⟫` along `eq:dhatG_ETSSC_v_5` (`L694`) under all standing `Assumption 3`
+hypotheses (`0 < a₁, a₃, ω₃`, `Acl = A - B K` Hurwitz, symmetric positive-definite `(P, Q)` with
+`Aclᵀ P + P Acl = -Q`). -/
+theorem erratum_lyapunov_deriv_formula_counterexample :
+    ∃ (a₁ a₃ ω₃ thetaStar : ℝ) (K : Matrix (Fin 2) (Fin 3) ℝ)
+      (P Q : Matrix (Fin 3) (Fin 3) ℝ) (gAv eAv : EuclideanSpace ℝ (Fin 3)),
+      0 < a₁ ∧ 0 < a₃ ∧ 0 < ω₃ ∧
+      (avgStateMatrix a₁ a₃ ω₃ thetaStar - avgInputMatrix a₃ thetaStar * K).IsHurwitzStable ∧
+      Q.IsSymm ∧ Q.PosDef ∧ P.IsSymm ∧ P.PosDef ∧
+      (avgStateMatrix a₁ a₃ ω₃ thetaStar - avgInputMatrix a₃ thetaStar * K)ᵀ * P +
+        P * (avgStateMatrix a₁ a₃ ω₃ thetaStar - avgInputMatrix a₃ thetaStar * K) = -Q ∧
+      2 * ⟪gAv, Matrix.toEuclideanLin P
+            (avgGradientDynamicsRhs a₁ a₃ ω₃ thetaStar K gAv eAv)⟫ ≠
+        (1 / ω₃) * (-⟪gAv, Matrix.toEuclideanLin Q gAv⟫ +
+          2 * ⟪gAv, Matrix.toEuclideanLin (P * (avgStateMatrix a₁ a₃ ω₃ thetaStar -
+              avgInputMatrix a₃ thetaStar * K)) eAv⟫ +
+          2 * ⟪gAv, Matrix.toEuclideanLin (P * (avgStateMatrix a₁ a₃ ω₃ thetaStar -
+              avgInputMatrix a₃ thetaStar * K)) (avgDisturbance a₁ a₃ ω₃ thetaStar)⟫) := by
+  let K : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of ![![1, 1, 0], ![-1, 1, 2]]
+  obtain ⟨_, P, _, hAcl_hur, hQsym, hQpos, hPsym, hPpos, hlyap, _⟩ := unit_admissible_gain
+  let Acl : Matrix (Fin 3) (Fin 3) ℝ := avgStateMatrix 1 1 1 0 - avgInputMatrix 1 0 * K
+  let Δbar : EuclideanSpace ℝ (Fin 3) := avgDisturbance 1 1 1 0
+  let gAv : EuclideanSpace ℝ (Fin 3) := Δbar - Matrix.toEuclideanLin Acl Δbar
+  have hcos_m : Real.cos (2 * (0 : ℝ) - Real.pi / 4) = Real.sqrt 2 / 2 := by
+    rw [show 2 * (0 : ℝ) - Real.pi / 4 = -(Real.pi / 4) by ring, Real.cos_neg,
+      Real.cos_pi_div_four]
+  have hΔ_0 : Δbar 0 = (1 / 2 : ℝ) * Real.besselJ 2 1 := by
+    simp only [Δbar, avgDisturbance_apply_zero, mul_one, hcos_m]
+    calc (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2) * Real.besselJ 2 1
         = ((Real.sqrt 2) ^ 2 / 4) * Real.besselJ 2 1 := by ring
       _ = (1 / 2 : ℝ) * Real.besselJ 2 1 := by rw [Real.sq_sqrt (by norm_num)]; norm_num
-  have h2 : Matrix.toEuclideanLin ((1 : Matrix (Fin 3) (Fin 3) ℝ) *
-      (avgStateMatrix 1 1 1 0 - avgInputMatrix 1 0 * (0 : Matrix (Fin 2) (Fin 3) ℝ)))
-      (avgDisturbance 1 1 1 0) = 0 := by
-    ext i
-    fin_cases i <;>
-      simp [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
-        avgStateMatrix_apply, avgDisturbance_apply_two]
-  rw [h1, h2]
-  simp only [Matrix.mul_zero, map_zero, inner_zero_right]
-  linarith [besselJ_two_one_pos]
+  have hΔ_1 : Δbar 1 = -((1 / 2 : ℝ) * Real.besselJ 2 1) := by
+    simp only [Δbar, avgDisturbance_apply_one, mul_one, hcos_m]
+    calc -((Real.sqrt 2 / 2) * (Real.sqrt 2 / 2) * Real.besselJ 2 1)
+        = -(((Real.sqrt 2) ^ 2 / 4) * Real.besselJ 2 1) := by ring
+      _ = -((1 / 2 : ℝ) * Real.besselJ 2 1) := by rw [Real.sq_sqrt (by norm_num)]; norm_num
+  have hΔ_2 : Δbar 2 = 0 := avgDisturbance_apply_two 1 1 1 0
+  have hAcl2 : Acl 2 0 = 1 ∧ Acl 2 1 = -1 ∧ Acl 2 2 = -2 := by
+    refine ⟨?_, ?_, ?_⟩ <;>
+      · simp only [Acl, K, Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two,
+          avgStateMatrix_apply, avgInputMatrix_apply, Matrix.of_apply,
+          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+          Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one,
+          Matrix.cons_val_fin_one]
+        norm_num
+  have hAcl_Δ_2 : Matrix.toEuclideanLin Acl Δbar 2 = Real.besselJ 2 1 := by
+    simp only [Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+      hAcl2.1, hAcl2.2.1, hAcl2.2.2, hΔ_0, hΔ_1, hΔ_2]
+    ring
+  have hgAv_ne : gAv ≠ 0 := by
+    intro h
+    have h2 : gAv 2 = 0 := by rw [h]; rfl
+    simp only [gAv, PiLp.sub_apply, hΔ_2, hAcl_Δ_2, zero_sub, neg_eq_zero] at h2
+    linarith [besselJ_two_one_pos]
+  have hgAv_P_pos : 0 < ⟪gAv, Matrix.toEuclideanLin P gAv⟫ := by
+    have hrr := (rayleigh_ritz_bounds hPsym gAv).1
+    have hmin : 0 < minEigenvalue hPsym := minEigenvalue_pos hPsym hPpos
+    have hnorm : 0 < ‖gAv‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hgAv_ne)
+    nlinarith [mul_pos hmin hnorm]
+  refine ⟨1, 1, 1, 0, K, P, 1, gAv, 0, zero_lt_one, zero_lt_one, zero_lt_one,
+    hAcl_hur, hQsym, hQpos, hPsym, hPpos, hlyap, ?_⟩
+  rw [lyapunov_deriv_exact 1 1 1 0 K hPsym hlyap gAv 0]
+  intro heq
+  simp only [one_div, inv_one, one_mul, map_zero, inner_zero_right, mul_zero, sub_zero, add_zero,
+    toEuclideanLin_mul_apply] at heq
+  have hdiff : ⟪gAv, Matrix.toEuclideanLin P Δbar⟫ -
+      ⟪gAv, Matrix.toEuclideanLin P (Matrix.toEuclideanLin Acl Δbar)⟫ = 0 := by
+    linarith
+  have hsub : ⟪gAv, Matrix.toEuclideanLin P gAv⟫ = 0 := by
+    conv_lhs => rhs; change Matrix.toEuclideanLin P (Δbar - Matrix.toEuclideanLin Acl Δbar)
+    rw [map_sub, inner_sub_right]
+    exact hdiff
+  linarith
 
 /-- Dissipation rate bound along inter-event intervals (`eq:dotV_ETSSC_v4`–`eq:dotV_ETSSC_v6`):
 whenever `0 ≤ Ξ(gAv, eAv)` and `α` satisfies `2 max(‖P B K‖, ‖P‖) / λ_min(Q) ≤ α`,
@@ -864,18 +1052,111 @@ theorem avgGradientEstimate_exp_decay {a₁ a₃ ω₃ thetaStar σ α : ℝ}
   exact le_of_sq_le_sq hsq (by positivity)
 
 /-- **Averaged-Pose State Error Exponential Convergence (`thm:NETESC_4`, Part 1, `eq:normQ_thm`,
-`L736`–`L746`, `L960`–`L994`)**: for `0 ≤ a₁, a₂ ≤ a₃`, `0 < ω₃`, `ω₁ = ω₂ = 2 ω₃`, `σ < 1`,
+`L736`–`L746`, `L960`–`L994`)**: for `0 ≤ a₁`, `0 < ω₃`, `ω₁ = ω₂ = 2 ω₃`, `σ < 1`,
 and an averaged closed-loop gradient-estimate trajectory `qAv` solving `avgGradientDynamicsRhs`
 along a finite pre-residual-ball prefix `0 = t 0 ≤ … ≤ t N`, the corresponding averaged pose
 offset `qAv (ω₃ * s) + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ s` converges exponentially to the
-`(1 + √(λ_max(P)/λ_min(P))) (3 / 2) a₃` dither neighborhood for all `s ≥ 0` with `ω₃ * s ≤ t N`.
-(Because zero-order-hold demodulated feedback fails `eq:plotnikov` and `Definition 1` fails
-`O(1)` dwell time — see `Zeno.lean` and `README.md#formalization-notes` §§5–6 — the non-averaged ZOH
-`O(1 / ω₃)`
-transfer residual is not asserted here.) -/
+`(1 + √(λ_max(P)/λ_min(P))) ((1 / 2) √(a₁² + a₂² + a₃²))` dither neighborhood (`eq:S_v2`,
+`L985`) for all `s ≥ 0` with `ω₃ * s ≤ t N`. (Because zero-order-hold demodulated feedback fails
+`eq:plotnikov` and `Definition 1` fails `O(1)` dwell time — see `Zeno.lean` and
+`README.md#formalization-notes` §§5–6 — the non-averaged ZOH `O(1 / ω₃)` transfer residual is
+not asserted here.) -/
 theorem state_error_exp_convergence {a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar σ α : ℝ}
+    (ha₁0 : 0 ≤ a₁) (hω₃ : 0 < ω₃) (_hω₁ : ω₁ = 2 * ω₃) (_hω₂ : ω₂ = 2 * ω₃) (hσ1 : σ < 1)
+    {K : Matrix (Fin 2) (Fin 3) ℝ} {P Q : Matrix (Fin 3) (Fin 3) ℝ}
+    (hQsym : Q.IsSymm) (hQpos : Q.PosDef) (hPsym : P.IsSymm) (hPpos : P.PosDef)
+    (hlyap : (avgStateMatrix a₁ a₃ ω₃ thetaStar - avgInputMatrix a₃ thetaStar * K)ᵀ * P +
+      P * (avgStateMatrix a₁ a₃ ω₃ thetaStar - avgInputMatrix a₃ thetaStar * K) = -Q)
+    (halpha : 2 * max ‖LinearMap.toContinuousLinearMap
+          (Matrix.toEuclideanLin (P * (avgInputMatrix a₃ thetaStar * K)))‖
+        ‖LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin P)‖ /
+      minEigenvalue hQsym ≤ α)
+    {qAv : ℝ → EuclideanSpace ℝ (Fin 3)} {t : ℕ → ℝ} {N : ℕ}
+    (ht0 : t 0 = 0) (ht_mono : Monotone t)
+    (htrig : ∀ k < N, ∀ s ∈ Ico (t k) (t (k + 1)),
+      0 ≤ triggerFunctional σ α a₁ a₃ ω₃ (qAv s) (triggerError qAv t k s))
+    (hqAv_cont : ContinuousOn qAv (Icc 0 (t N)))
+    (hqAv_deriv : ∀ k < N, ∀ s ∈ Ico (t k) (t (k + 1)),
+      HasDerivWithinAt qAv
+        (avgGradientDynamicsRhs a₁ a₃ ω₃ thetaStar K (qAv s) (triggerError qAv t k s))
+        (Ici s) s)
+    {s : ℝ} (hs0 : 0 ≤ s) (hsN : ω₃ * s ≤ t N) :
+    ‖qAv (ω₃ * s) + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ s‖ ≤
+      Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
+        Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
+          ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
+      (1 + Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym)) *
+        ((1 / 2 : ℝ) * Real.sqrt (a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2)) := by
+  have h1 := avgGradientEstimate_exp_decay ha₁0 hω₃ hσ1 hQsym hQpos hPsym hPpos hlyap halpha
+    ht0 ht_mono htrig hqAv_cont hqAv_deriv ⟨mul_nonneg hω₃.le hs0, hsN⟩
+  have hexp_eq :
+      -((1 / (2 * ω₃)) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * (ω₃ * s) =
+        -((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s := by
+    field_simp [hω₃.ne']
+  rw [hexp_eq] at h1
+  let a : ℝ := (1 / 2 : ℝ) * Real.sqrt (a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2)
+  have h3 : ‖ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ s‖ ≤ a :=
+    norm_ditherVector_le a₁ a₂ a₃ ω₁ ω₂ ω₃ s
+  have hq0_eq : qAv 0 =
+      (qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0) - ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0 := by
+    abel
+  have h0_bound : ‖qAv 0‖ ≤
+      ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ + a := by
+    conv_lhs => rw [hq0_eq]
+    exact (norm_sub_le _ _).trans (add_le_add le_rfl (norm_ditherVector_le a₁ a₂ a₃ ω₁ ω₂ ω₃ 0))
+  have hPmin : 0 < minEigenvalue hPsym := minEigenvalue_pos hPsym hPpos
+  have hPmax : 0 < maxEigenvalue hPsym := maxEigenvalue_pos hPsym hPpos
+  have hQmin : 0 < minEigenvalue hQsym := minEigenvalue_pos hQsym hQpos
+  have hrate_nn : 0 ≤ (1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ) := by
+    have hsub : 0 ≤ 1 - σ := sub_nonneg.mpr hσ1.le
+    positivity
+  have hexp_le_one :
+      Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) ≤ 1 :=
+    Real.exp_le_one_iff.mpr (by nlinarith)
+  have hpref_nn :
+      0 ≤ Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
+        Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) := by
+    positivity
+  have ha_nn : 0 ≤ a := by positivity
+  have hqAv_le : ‖qAv (ω₃ * s)‖ ≤
+      Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
+        Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
+          ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
+      Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) * a := by
+    calc ‖qAv (ω₃ * s)‖
+        ≤ Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
+            Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
+            (‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ + a) :=
+          h1.trans (mul_le_mul_of_nonneg_left h0_bound hpref_nn)
+      _ = Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
+            Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
+              ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
+          (Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
+            a) * Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) := by
+          ring
+      _ ≤ Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
+            Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
+              ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
+          (1 * a) * Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) := by
+          gcongr
+      _ = Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
+            Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
+              ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
+          Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) * a := by
+          ring
+  calc ‖qAv (ω₃ * s) + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ s‖
+      ≤ ‖qAv (ω₃ * s)‖ + ‖ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ s‖ := norm_add_le _ _
+    _ ≤ Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
+          Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
+            ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
+        (1 + Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym)) * a := by
+        linarith
+
+/-- Specialization of `state_error_exp_convergence` yielding the `(3 / 2) a₃` dither constant
+(`eq:normQ_thm`, `L746`) whenever `0 ≤ a₁, a₂ ≤ a₃`. -/
+theorem state_error_exp_convergence_three_halves {a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar σ α : ℝ}
     (ha₁0 : 0 ≤ a₁) (ha₁ : a₁ ≤ a₃) (ha₂0 : 0 ≤ a₂) (ha₂ : a₂ ≤ a₃) (ha₃ : 0 ≤ a₃)
-    (hω₃ : 0 < ω₃) (_hω₁ : ω₁ = 2 * ω₃) (_hω₂ : ω₂ = 2 * ω₃) (hσ1 : σ < 1)
+    (hω₃ : 0 < ω₃) (hω₁ : ω₁ = 2 * ω₃) (hω₂ : ω₂ = 2 * ω₃) (hσ1 : σ < 1)
     {K : Matrix (Fin 2) (Fin 3) ℝ} {P Q : Matrix (Fin 3) (Fin 3) ℝ}
     (hQsym : Q.IsSymm) (hQpos : Q.PosDef) (hPsym : P.IsSymm) (hPpos : P.PosDef)
     (hlyap : (avgStateMatrix a₁ a₃ ω₃ thetaStar - avgInputMatrix a₃ thetaStar * K)ᵀ * P +
@@ -899,68 +1180,15 @@ theorem state_error_exp_convergence {a₁ a₂ a₃ ω₁ ω₂ ω₃ thetaStar 
         Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
           ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
       (1 + Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym)) * ((3 / 2 : ℝ) * a₃) := by
-  have h1 := avgGradientEstimate_exp_decay ha₁0 hω₃ hσ1 hQsym hQpos hPsym hPpos hlyap halpha
-    ht0 ht_mono htrig hqAv_cont hqAv_deriv ⟨mul_nonneg hω₃.le hs0, hsN⟩
-  have hexp_eq :
-      -((1 / (2 * ω₃)) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * (ω₃ * s) =
-        -((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s := by
-    field_simp [hω₃.ne']
-  rw [hexp_eq] at h1
-  have h3 := norm_ditherVector_le_three_halves ha₁0 ha₁ ha₂0 ha₂ ha₃ ω₁ ω₂ ω₃ s
-  have hq0_eq : qAv 0 =
-      (qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0) - ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0 := by
-    abel
-  have h0_bound : ‖qAv 0‖ ≤
-      ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ + (3 / 2 : ℝ) * a₃ := by
-    conv_lhs => rw [hq0_eq]
-    exact (norm_sub_le _ _).trans (add_le_add le_rfl
-      (norm_ditherVector_le_three_halves ha₁0 ha₁ ha₂0 ha₂ ha₃ ω₁ ω₂ ω₃ 0))
-  have hPmin : 0 < minEigenvalue hPsym := minEigenvalue_pos hPsym hPpos
-  have hPmax : 0 < maxEigenvalue hPsym := maxEigenvalue_pos hPsym hPpos
-  have hQmin : 0 < minEigenvalue hQsym := minEigenvalue_pos hQsym hQpos
-  have hrate_nn : 0 ≤ (1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ) := by
-    have hsub : 0 ≤ 1 - σ := sub_nonneg.mpr hσ1.le
-    positivity
-  have hexp_le_one :
-      Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) ≤ 1 :=
-    Real.exp_le_one_iff.mpr (by nlinarith)
-  have hpref_nn :
-      0 ≤ Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
-        Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) := by
-    positivity
-  have hqAv_le : ‖qAv (ω₃ * s)‖ ≤
-      Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
-        Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
-          ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
-      Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) * ((3 / 2 : ℝ) * a₃) := by
-    calc ‖qAv (ω₃ * s)‖
-        ≤ Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
-            Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
-            (‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ + (3 / 2 : ℝ) * a₃) :=
-          h1.trans (mul_le_mul_of_nonneg_left h0_bound hpref_nn)
-      _ = Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
-            Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
-              ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
-          (Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
-            ((3 / 2 : ℝ) * a₃)) * Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) := by
-          ring
-      _ ≤ Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
-            Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
-              ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
-          (1 * ((3 / 2 : ℝ) * a₃)) * Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) := by
-          gcongr
-      _ = Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
-            Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
-              ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
-          Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) * ((3 / 2 : ℝ) * a₃) := by
-          ring
-  calc ‖qAv (ω₃ * s) + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ s‖
-      ≤ ‖qAv (ω₃ * s)‖ + ‖ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ s‖ := norm_add_le _ _
-    _ ≤ Real.exp (-((1 / 2 : ℝ) * (minEigenvalue hQsym / maxEigenvalue hPsym) * (1 - σ)) * s) *
-          Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) *
-            ‖qAv 0 + ditherVector a₁ a₂ a₃ ω₁ ω₂ ω₃ 0‖ +
-        (1 + Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym)) * ((3 / 2 : ℝ) * a₃) := by
-        linarith
+  have hmain := state_error_exp_convergence (a₂ := a₂) ha₁0 hω₃ hω₁ hω₂ hσ1 hQsym hQpos hPsym
+    hPpos hlyap halpha ht0 ht_mono htrig hqAv_cont hqAv_deriv hs0 hsN
+  have hrad : (1 / 2 : ℝ) * Real.sqrt (a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2) ≤ (3 / 2 : ℝ) * a₃ := by
+    have hsum : a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2 ≤ (3 * a₃) ^ 2 := by nlinarith
+    have hsqrt : Real.sqrt (a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2) ≤ 3 * a₃ :=
+      Real.sqrt_le_iff.mpr ⟨by positivity, hsum⟩
+    linarith
+  have hsqrt_nn : 0 ≤ 1 + Real.sqrt (maxEigenvalue hPsym / minEigenvalue hPsym) := by positivity
+  exact hmain.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left hrad hsqrt_nn))
 
 end
 

@@ -58,7 +58,7 @@ connected-component subgroupoids, and free-transitive left and right vertex-grou
   `GammaLeftHom`, `instTorsorGammaLeftHom`, `gammaHomTorsorRight`.
 -/
 
-@[expose] public section
+public section
 
 open DirectSum CategoryTheory MonoidAlgebra
 
@@ -70,9 +70,9 @@ section Grading
 variable {K : Type*} [CommRing K] {G : Type*} [Group G]
 
 /-- Integer degree assigned to a group element `g : G` by `deg : G →* Multiplicative ℤ`. -/
-def degVal (deg : G →* Multiplicative ℤ) (g : G) : ℤ := Multiplicative.toAdd (deg g)
+@[expose] def degVal (deg : G →* Multiplicative ℤ) (g : G) : ℤ := Multiplicative.toAdd (deg g)
 theorem degVal_def (deg : G →* Multiplicative ℤ) (g : G) :
-    degVal deg g = Multiplicative.toAdd (deg g) := rfl
+    degVal deg g = Multiplicative.toAdd (deg g) := by rfl
 @[simp, grind =] theorem degVal_one (deg : G →* Multiplicative ℤ) : degVal deg 1 = 0 :=
   congrArg Multiplicative.toAdd (map_one deg)
 @[simp, grind =] theorem degVal_mul (deg : G →* Multiplicative ℤ) (g h : G) :
@@ -85,7 +85,7 @@ variable (K) in
 def gradeByDeg (deg : G →* Multiplicative ℤ) (i : ℤ) : Submodule K (MonoidAlgebra K G) :=
   MonoidAlgebra.gradeBy K (degVal deg) i
 theorem gradeByDeg_def (deg : G →* Multiplicative ℤ) (i : ℤ) :
-    gradeByDeg K deg i = MonoidAlgebra.gradeBy K (degVal deg) i := rfl
+    gradeByDeg K deg i = MonoidAlgebra.gradeBy K (degVal deg) i := by rfl
 @[simp, grind =] theorem mem_gradeByDeg_iff (deg : G →* Multiplicative ℤ) (i : ℤ)
     (x : MonoidAlgebra K G) : x ∈ gradeByDeg K deg i ↔ ∀ g ∈ x.coeff.support, degVal deg g = i :=
   MonoidAlgebra.mem_gradeBy_iff K (degVal deg) i x
@@ -163,18 +163,18 @@ abbrev SignedGroup (G : Type*) := ℤˣ × G
 section SignedGroupBasic
 variable {G : Type*}
 /-- Positive embedding `g ↦ (+1, g)` into `SignedGroup G`. -/
-def pos (g : G) : SignedGroup G := (1, g)
+@[expose] def pos (g : G) : SignedGroup G := (1, g)
 /-- Negative embedding `g ↦ (-1, g)` into `SignedGroup G`. -/
-def neg (g : G) : SignedGroup G := (-1, g)
+@[expose] def neg (g : G) : SignedGroup G := (-1, g)
 /-- Sign-flip involution `(ε, g) ↦ (-ε, g)` on `SignedGroup G`. -/
-def negSign (u : SignedGroup G) : SignedGroup G := (-u.1, u.2)
-@[simp, grind =] theorem pos_fst (g : G) : (pos g).1 = 1 := rfl
-@[simp, grind =] theorem pos_snd (g : G) : (pos g).2 = g := rfl
-@[simp, grind =] theorem neg_fst (g : G) : (neg g).1 = -1 := rfl
-@[simp, grind =] theorem neg_snd (g : G) : (neg g).2 = g := rfl
-@[simp, grind =] theorem negSign_fst (u : SignedGroup G) : (negSign u).1 = -u.1 := rfl
-@[simp, grind =] theorem negSign_snd (u : SignedGroup G) : (negSign u).2 = u.2 := rfl
-@[simp, grind =] theorem negSign_pos (g : G) : negSign (pos g) = neg g := rfl
+@[expose] def negSign (u : SignedGroup G) : SignedGroup G := (-u.1, u.2)
+@[simp, grind =] theorem pos_fst (g : G) : (pos g).1 = 1 := by rfl
+@[simp, grind =] theorem pos_snd (g : G) : (pos g).2 = g := by rfl
+@[simp, grind =] theorem neg_fst (g : G) : (neg g).1 = -1 := by rfl
+@[simp, grind =] theorem neg_snd (g : G) : (neg g).2 = g := by rfl
+@[simp, grind =] theorem negSign_fst (u : SignedGroup G) : (negSign u).1 = -u.1 := by rfl
+@[simp, grind =] theorem negSign_snd (u : SignedGroup G) : (negSign u).2 = u.2 := by rfl
+@[simp, grind =] theorem negSign_pos (g : G) : negSign (pos g) = neg g := by rfl
 @[simp, grind =] theorem negSign_neg (g : G) : negSign (neg g) = pos g := Prod.ext (neg_neg 1) rfl
 @[simp, grind =] theorem negSign_negSign (u : SignedGroup G) : negSign (negSign u) = u :=
   Prod.ext (neg_neg u.1) rfl
@@ -187,7 +187,7 @@ end SignedGroupBasic
 
 section ConjugacyGroupoid
 variable {G : Type*} [Group G]
-@[simp, grind =] theorem pos_one : pos (1 : G) = 1 := rfl
+@[simp, grind =] theorem pos_one : pos (1 : G) = 1 := by rfl
 theorem pos_mul (g h : G) : pos (g * h) = pos g * pos h := Prod.ext (one_mul 1).symm rfl
 theorem pos_inv (g : G) : pos g⁻¹ = (pos g)⁻¹ := Prod.ext inv_one.symm rfl
 theorem negSign_mul_left (u v : SignedGroup G) : negSign u * v = negSign (u * v) :=
@@ -198,12 +198,12 @@ theorem negSign_inv (u : SignedGroup G) : (negSign u)⁻¹ = negSign u⁻¹ := b
   rcases u with ⟨ε, g⟩; rcases Int.units_eq_one_or ε with rfl | rfl <;> exact Prod.ext rfl rfl
 
 /-- The central sign element `((-1)^{|v|}, 1)` in `SignedGroup G`. -/
-def signedDegSign (deg : G →* Multiplicative ℤ) (v : SignedGroup G) : SignedGroup G :=
+@[expose] def signedDegSign (deg : G →* Multiplicative ℤ) (v : SignedGroup G) : SignedGroup G :=
   ((degVal deg v.2).negOnePow, 1)
 @[simp, grind =] theorem signedDegSign_fst (deg : G →* Multiplicative ℤ) (v : SignedGroup G) :
-    (signedDegSign deg v).1 = (degVal deg v.2).negOnePow := rfl
+    (signedDegSign deg v).1 = (degVal deg v.2).negOnePow := by rfl
 @[simp, grind =] theorem signedDegSign_snd (deg : G →* Multiplicative ℤ) (v : SignedGroup G) :
-    (signedDegSign deg v).2 = 1 := rfl
+    (signedDegSign deg v).2 = 1 := by rfl
 @[simp, grind =] theorem signedDegSign_one (deg : G →* Multiplicative ℤ) :
     signedDegSign deg (1 : SignedGroup G) = 1 := Prod.ext (by simp) rfl
 @[simp, grind =] theorem signedDegSign_mul (deg : G →* Multiplicative ℤ) (v₁ v₂ : SignedGroup G) :
@@ -212,7 +212,7 @@ def signedDegSign (deg : G →* Multiplicative ℤ) (v : SignedGroup G) : Signed
 @[simp, grind =] theorem signedDegSign_inv (deg : G →* Multiplicative ℤ) (v : SignedGroup G) :
     signedDegSign deg v⁻¹ = signedDegSign deg v := Prod.ext (by simp) rfl
 @[simp, grind =] theorem signedDegSign_negSign (deg : G →* Multiplicative ℤ) (v : SignedGroup G) :
-    signedDegSign deg (negSign v) = signedDegSign deg v := rfl
+    signedDegSign deg (negSign v) = signedDegSign deg v := by rfl
 theorem signedDegSign_comm (deg : G →* Multiplicative ℤ) (v u : SignedGroup G) :
     signedDegSign deg v * u = u * signedDegSign deg v :=
   Prod.ext (mul_comm _ u.1) (by simp [signedDegSign])
@@ -229,21 +229,21 @@ theorem signedDegSign_conj_cancel (deg : G →* Multiplicative ℤ) (v u : Signe
   rw [Prod.ext_iff, signedDegSign_fst, signedDegSign_snd]; simp [Int.negOnePow_eq_one_iff]
 
 /-- Source object of a pair `(u, v) ∈ ±G × ±G` in the groupoid `Γ`: `(-1)^{|v|} v⁻¹ u`. -/
-def signedSource (deg : G →* Multiplicative ℤ) (u v : SignedGroup G) : SignedGroup G :=
+@[expose] def signedSource (deg : G →* Multiplicative ℤ) (u v : SignedGroup G) : SignedGroup G :=
   signedDegSign deg v * v⁻¹ * u
 /-- Target object of a pair `(u, v) ∈ ±G × ±G` in the groupoid `Γ`: `u v⁻¹`. -/
-def signedTarget (u v : SignedGroup G) : SignedGroup G := u * v⁻¹
+@[expose] def signedTarget (u v : SignedGroup G) : SignedGroup G := u * v⁻¹
 theorem signedSource_def (deg : G →* Multiplicative ℤ) (u v : SignedGroup G) :
-    signedSource deg u v = signedDegSign deg v * v⁻¹ * u := rfl
-theorem signedTarget_def (u v : SignedGroup G) : signedTarget u v = u * v⁻¹ := rfl
+    signedSource deg u v = signedDegSign deg v * v⁻¹ * u := by rfl
+theorem signedTarget_def (u v : SignedGroup G) : signedTarget u v = u * v⁻¹ := by rfl
 @[simp, grind =] theorem signedSource_fst (deg : G →* Multiplicative ℤ) (u v : SignedGroup G) :
-    (signedSource deg u v).1 = (degVal deg v.2).negOnePow * v.1⁻¹ * u.1 := rfl
+    (signedSource deg u v).1 = (degVal deg v.2).negOnePow * v.1⁻¹ * u.1 := by rfl
 @[simp, grind =] theorem signedSource_snd (deg : G →* Multiplicative ℤ) (u v : SignedGroup G) :
-    (signedSource deg u v).2 = 1 * v.2⁻¹ * u.2 := rfl
+    (signedSource deg u v).2 = 1 * v.2⁻¹ * u.2 := by rfl
 @[simp, grind =] theorem signedTarget_fst (u v : SignedGroup G) :
-    (signedTarget u v).1 = u.1 * v.1⁻¹ := rfl
+    (signedTarget u v).1 = u.1 * v.1⁻¹ := by rfl
 @[simp, grind =] theorem signedTarget_snd (u v : SignedGroup G) :
-    (signedTarget u v).2 = u.2 * v.2⁻¹ := rfl
+    (signedTarget u v).2 = u.2 * v.2⁻¹ := by rfl
 @[simp, grind =] theorem signedSource_negSign_fst (deg : G →* Multiplicative ℤ)
     (u v : SignedGroup G) : signedSource deg (negSign u) v = negSign (signedSource deg u v) := by
   simp [signedSource, mul_negSign_right]
@@ -317,24 +317,25 @@ instance instGroupoidGammaObj (deg : G →* Multiplicative ℤ) : Groupoid (Gamm
 @[ext] theorem hom_ext {deg : G →* Multiplicative ℤ} {a b : GammaObj deg} {f g : a ⟶ b}
     (h : GammaHom.val f = GammaHom.val g) : f = g := GammaHom.ext h
 @[simp, grind =] theorem id_val {deg : G →* Multiplicative ℤ} (a : GammaObj deg) :
-    GammaHom.val (𝟙 a) = (a.toSigned, 1) := rfl
+    GammaHom.val (𝟙 a) = (a.toSigned, 1) := by rfl
 @[simp, grind =] theorem comp_val {deg : G →* Multiplicative ℤ} {a b c : GammaObj deg}
     (f : a ⟶ b) (g : b ⟶ c) : GammaHom.val (f ≫ g) =
       (signedDegSign deg (GammaHom.val g).2 * (GammaHom.val g).2 * (GammaHom.val f).1,
-        (GammaHom.val g).2 * (GammaHom.val f).2) := rfl
-@[simp, grind =] theorem groupoidInv_val {deg : G →* Multiplicative ℤ} {a b : GammaObj deg}
+        (GammaHom.val g).2 * (GammaHom.val f).2) := by rfl
+@[grind =] theorem groupoidInv_val {deg : G →* Multiplicative ℤ} {a b : GammaObj deg}
     (f : a ⟶ b) : GammaHom.val (Groupoid.inv f) = (signedDegSign deg (GammaHom.val f).2 *
-      (GammaHom.val f).2⁻¹ * (GammaHom.val f).1 * (GammaHom.val f).2⁻¹, (GammaHom.val f).2⁻¹) := rfl
+      (GammaHom.val f).2⁻¹ * (GammaHom.val f).1 * (GammaHom.val f).2⁻¹,
+      (GammaHom.val f).2⁻¹) := by rfl
 @[simp, grind =] theorem inv_val {deg : G →* Multiplicative ℤ} {a b : GammaObj deg} (f : a ⟶ b) :
     GammaHom.val (CategoryTheory.inv f) = (signedDegSign deg (GammaHom.val f).2 *
       (GammaHom.val f).2⁻¹ * (GammaHom.val f).1 * (GammaHom.val f).2⁻¹, (GammaHom.val f).2⁻¹) := by
   rw [← Groupoid.inv_eq_inv]; rfl
 
 /-- Canonical morphism `⟨s(u, v)⟩ ⟶ ⟨t(u, v)⟩` in `Γ` attached to `(u, v) ∈ ±G × ±G`. -/
-def gammaHomOfPair (deg : G →* Multiplicative ℤ) (u v : SignedGroup G) :
+@[expose] def gammaHomOfPair (deg : G →* Multiplicative ℤ) (u v : SignedGroup G) :
     (⟨signedSource deg u v⟩ : GammaObj deg) ⟶ ⟨signedTarget u v⟩ := GammaHom.mk (u, v) rfl rfl
 @[simp, grind =] theorem gammaHomOfPair_val (deg : G →* Multiplicative ℤ) (u v : SignedGroup G) :
-    GammaHom.val (gammaHomOfPair deg u v) = (u, v) := rfl
+    GammaHom.val (gammaHomOfPair deg u v) = (u, v) := by rfl
 theorem hom_fst_eq_source {deg : G →* Multiplicative ℤ} {a b : GammaObj deg} (f : a ⟶ b) :
     (GammaHom.val f).1 = signedDegSign deg (GammaHom.val f).2 * (GammaHom.val f).2 * a.toSigned :=
   by rw [← GammaHom.source_eq f, signedSource_def, signedDegSign_conj_cancel]
@@ -353,7 +354,7 @@ def gammaHomOfConj {deg : G →* Multiplicative ℤ} {a b : GammaObj deg} (v : S
     (by simpa [signedSource_def] using signedDegSign_conj_cancel deg v⁻¹ a.toSigned) hv.symm
 @[simp, grind =] theorem gammaHomOfConj_val {deg : G →* Multiplicative ℤ} {a b : GammaObj deg}
     (v : SignedGroup G) (hv : b.toSigned = signedDegSign deg v * v * a.toSigned * v⁻¹) :
-    GammaHom.val (gammaHomOfConj v hv) = (signedDegSign deg v * v * a.toSigned, v) := rfl
+    GammaHom.val (gammaHomOfConj v hv) = (signedDegSign deg v * v * a.toSigned, v) := by rfl
 
 /-- A morphism `a ⟶ b` in `Γ` exists if and only if `b = (-1)^{|v|} v a v⁻¹` for some `v ∈ ±G`. -/
 theorem nonempty_gammaHom_iff {deg : G →* Multiplicative ℤ} (a b : GammaObj deg) :
@@ -377,7 +378,7 @@ instance instMulActionSignedGroupGammaObj (deg : G →* Multiplicative ℤ) :
         (signedDegSign deg v₁ * v₁ * (signedDegSign deg v₂ * v₂ * a.toSigned * v₂⁻¹) * v₁⁻¹).2
         simp [mul_assoc])
 @[simp, grind =] theorem smul_toSigned {deg : G →* Multiplicative ℤ} (v : SignedGroup G)
-    (a : GammaObj deg) : (v • a).toSigned = signedDegSign deg v * v * a.toSigned * v⁻¹ := rfl
+    (a : GammaObj deg) : (v • a).toSigned = signedDegSign deg v * v * a.toSigned * v⁻¹ := by rfl
 
 /-- Functor from `Γ` to `ActionCategory (SignedGroup G) (GammaObj deg)` sending `(u, v)` to `v`. -/
 def gammaToActionCategory (deg : G →* Multiplicative ℤ) :
@@ -470,7 +471,7 @@ def mkLoop {deg : G →* Multiplicative ℤ} (a : GammaObj deg) (v : SignedGroup
 @[simp, grind =] theorem mkLoop_val {deg : G →* Multiplicative ℤ} (a : GammaObj deg)
     (v : SignedGroup G) (heven : Even (degVal deg v.2))
     (hcent : v.2 ∈ Subgroup.centralizer {a.toSigned.2}) :
-    GammaHom.val (mkLoop a v heven hcent) = (a.toSigned * v, v) := rfl
+    GammaHom.val (mkLoop a v heven hcent) = (a.toSigned * v, v) := by rfl
 
 /-- Two objects `a, b` lie in the same signed-conjugation orbit if and only if
 `b = (-1)^{|t|} t⁻¹ a t` for some `t ∈ ±G`. -/
@@ -560,12 +561,12 @@ instance instMulActionGammaLeftHom {deg : G →* Multiplicative ℤ} (a b : Gamm
   smul φ ψ := ⟨φ ≫ ψ.hom⟩; one_smul ψ := GammaLeftHom.ext (Category.id_comp ψ.hom)
   mul_smul φ₁ φ₂ ψ := GammaLeftHom.ext (Category.assoc φ₁ φ₂ ψ.hom)
 @[simp, grind =] theorem gammaLeftHom_smul_hom {deg : G →* Multiplicative ℤ} {a b : GammaObj deg}
-    (φ : a ⟶ a) (ψ : GammaLeftHom a b) : (φ • ψ).hom = φ ≫ ψ.hom := rfl
+    (φ : a ⟶ a) (ψ : GammaLeftHom a b) : (φ • ψ).hom = φ ≫ ψ.hom := by rfl
 /-- Torsor division `(ψ₁, ψ₂) ↦ ψ₁ ≫ ψ₂⁻¹` for the left action on `GammaLeftHom a b`. -/
 instance instSDivGammaLeftHom {deg : G →* Multiplicative ℤ} (a b : GammaObj deg) :
     SDiv (a ⟶ a) (GammaLeftHom a b) where sdiv ψ₁ ψ₂ := ψ₁.hom ≫ Groupoid.inv ψ₂.hom
 @[simp, grind =] theorem gammaLeftHom_sdiv {deg : G →* Multiplicative ℤ} {a b : GammaObj deg}
-    (ψ₁ ψ₂ : GammaLeftHom a b) : ψ₁ /ₛ ψ₂ = ψ₁.hom ≫ Groupoid.inv ψ₂.hom := rfl
+    (ψ₁ ψ₂ : GammaLeftHom a b) : ψ₁ /ₛ ψ₂ = ψ₁.hom ≫ Groupoid.inv ψ₂.hom := by rfl
 /-- When `a ⟶ b` is nonempty, `a ⟶ a` acts freely and transitively on `GammaLeftHom a b`. -/
 instance instTorsorGammaLeftHom {deg : G →* Multiplicative ℤ} (a b : GammaObj deg)
     [Nonempty (a ⟶ b)] : Torsor (a ⟶ a) (GammaLeftHom a b) where

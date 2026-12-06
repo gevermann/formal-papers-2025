@@ -40,19 +40,24 @@ theorems connecting `bdqmapQuantizedObj` and `IsBdqmapMinimizer` to `memorylessS
   `memorylessSymbolObj`, `memorylessSymbolEstimator`,
   `memorylessSymbolEstimator_isMinimizer`, `memorylessSymbolEstimator_isMinimizer_Icc`,
   `memoryless_symbolObj_sum_ge`: closed-form acceptance interval `I_μ = [r_min, r_max]` around `1`
-  (`\eqref{eq:qmap-I}`) and symbolwise thresholding optimality on `(0, ∞)^n` and `[x_m, x_M]`.
+  (Eq. (4)) and symbolwise thresholding optimality on `(0, ∞)^n` and `[x_m, x_M]`.
 * `Papers.arxiv_2501_11860.memoryless_gamma_isBigO`, `memorylessPenalty_tendsto`: large-`b`
   asymptotics `γ(b) = O(1 / b)` and convergence of the effective thresholding penalty `μ(b)` in
   both natural and base-2 logarithm conventions.
 * `Papers.arxiv_2501_11860.memoryless_bdqmapQuantizedObj_eq_symbolObj`,
   `memoryless_bdqmapQuantizedObj_eq_symbolObj_on_grid`,
-  `memorylessSymbolEstimator_minimizes_bdqmapQuantizedObj`, `memoryless_small_b_interior_gap`:
-  bridge theorems connecting `bdqmapQuantizedObj` and `IsBdqmapMinimizer` to
-  `memorylessSymbolEstimator`, plus the `O(1/b)` high-precision sub-cell optimality remark.
+  `memorylessSymbolEstimator_minimizes_bdqmapQuantizedObj`,
+  `memorylessSymbolEstimator_nearOptimal_Ico`,
+  `memorylessSymbolEstimator_minimizes_on_quantizedSet`,
+  `memoryless_hy_dom_of_large_b`, `memoryless_small_b_interior_gap`:
+  bridge theorems connecting `bdqmapQuantizedObj` and `IsBdqmapMinimizer` /
+  `IsBdqmapDiscreteMinimizer` to `memorylessSymbolEstimator`, full-domain `O(2^{-b})`
+  near-optimality over `[x_m, x_M)^n`, large-`b` automatic first-cell thresholding, and the
+  finite-`b` interior sub-cell caveat.
 
 ## Source correspondence
 
-* Section 3.1 (lines 294–314): `\eqref{eq:qmap-I}` and all surrounding derivations.
+* Section 3.1 (lines 294–314): Eq. (4) and all surrounding derivations.
 -/
 
 public section
@@ -1220,5 +1225,269 @@ theorem memoryless_small_b_interior_gap {b M : ℕ} (hb : 1 ≤ b) (hM : 2 ≤ M
   simp only [↓reduceIte, add_zero]
   dsimp only [xm] at hstrict ⊢
   linarith
+
+private theorem bdqmap_term_le_symbolObj {b : ℕ} {m₀ : ℤ} {mu y u : ℝ} (hmu : 0 ≤ mu) :
+    let xm : ℝ := (m₀ : ℝ) * (2 : ℝ) ^ (-(b : ℤ))
+    (Real.log (u ^ 2) + y ^ 2 / u ^ 2 + by classical exact if quantize b u = xm then 0 else mu) ≤
+      memorylessSymbolObj xm mu y u := by
+  classical
+  intro xm
+  have hqx : quantize b xm = xm :=
+    (quantize_eq_xm_iff_mem_Ico b m₀ xm).mpr ⟨le_rfl, lt_add_of_pos_right xm (by positivity)⟩
+  rw [memorylessSymbolObj_def]
+  by_cases hu : u = xm
+  · subst hu; simp [hqx]
+  · simp only [hu, ↓reduceIte]; split_ifs <;> linarith
+
+/-- **Full-Domain `O(2^{-b})` Near-Optimality of `memorylessSymbolEstimator`**: over the full
+un-excised half-open interval `[x_m, x_M)^n` (including `(x_m, x_m + 2^{-b})`), whenever
+`|y_i| ∈ [x_m, x_M)` for all `i`, `memorylessSymbolEstimator` stays in `[x_m, x_M)^n` and beats
+every candidate `v ∈ [x_m, x_M)^n` up to at most `(2 x_M^3 / x_m^4) * 2^{-b}`. -/
+theorem memorylessSymbolEstimator_nearOptimal_Ico {n b M : ℕ} (hn : 1 ≤ n)
+    (hb : 1 ≤ b) (hM : 2 ≤ M) (m₀ : ℤ) (hm₀ : 1 ≤ m₀) {q₀ : unitInterval} (hq₀ : 0 < (q₀ : ℝ))
+    (hq₀_lt : (q₀ : ℝ) < 1) (S : Finset (Fin 1 → ℝ))
+    (hS : ∀ a : Fin 1 → ℝ, a ∈ S ↔
+      ∃ j : ℕ, j < M ∧ a = fun _ ↦ ((m₀ + j : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ)))
+    {lam : ℝ} (hlam : 0 < lam) (y : Fin n → ℝ)
+    (hy_mem : ∀ i, |y i| ∈ Set.Ico
+      ((m₀ : ℝ) * (2 : ℝ) ^ (-(b : ℤ))) (((m₀ + M : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ)))) :
+    let xm : ℝ := (m₀ : ℝ) * (2 : ℝ) ^ (-(b : ℤ))
+    let xM : ℝ := ((m₀ + M : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ))
+    let μ₁ : Measure (Fin 1 → ℝ) := memorylessLaw1 xm xM q₀
+    let mu : ℝ := memorylessPenalty b M q₀ lam
+    let uHat : Fin n → ℝ := fun i ↦ memorylessSymbolEstimator xm mu (y i)
+    (∀ a ∈ S, 0 < a 0 ∧ 0 < qmapWeights μ₁ 1 b le_rfl a) ∧
+      0 < mu ∧ (∀ i, uHat i ∈ Set.Ico xm xM) ∧
+      ∀ v : Fin n → ℝ, (∀ i, v i ∈ Set.Ico xm xM) →
+        bdqmapQuantizedObj S b lam (qmapWeights μ₁ 1 b le_rfl) y uHat ≤
+          bdqmapQuantizedObj S b lam (qmapWeights μ₁ 1 b le_rfl) y v +
+            (2 * xM ^ 3 / xm ^ 4) * (2 : ℝ) ^ (-(b : ℤ)) := by
+  classical
+  intro xm xM μ₁ mu uHat
+  set delta : ℝ := (2 : ℝ) ^ (-(b : ℤ))
+  have hdelta_pos : 0 < delta := by positivity
+  have hxm_pos : 0 < xm := mul_pos (by exact_mod_cast hm₀) hdelta_pos
+  have hxM_eq : xM = xm + (M : ℝ) * delta := by
+    dsimp only [xm, xM, delta]; push_cast; ring
+  have hxm_lt_xM : xm < xM := by
+    have hM_pos : (0 : ℝ) < (M : ℝ) := by positivity
+    linarith [mul_pos hM_pos hdelta_pos]
+  have hmu_pos : 0 < mu := memoryless_mu_pos hb hM hq₀ hq₀_lt hlam
+  have hy_ne : ∀ i, y i ≠ 0 := fun i ↦ abs_pos.mp (lt_of_lt_of_le hxm_pos (hy_mem i).1)
+  have huHat_mem : ∀ i, uHat i ∈ Set.Ico xm xM := fun i ↦ by
+    dsimp only [uHat]; rw [memorylessSymbolEstimator_def]
+    split_ifs; exacts [⟨le_rfl, hxm_lt_xM⟩, hy_mem i]
+  have ha_pos : ∀ a ∈ S, 0 < a 0 ∧ 0 < qmapWeights μ₁ 1 b le_rfl a :=
+    (memoryless_k1_regularizer_eq hn hb hM m₀ hm₀ hq₀ hq₀_lt S hS uHat huHat_mem).1
+  refine ⟨ha_pos, hmu_pos, huHat_mem, fun v hv ↦ ?_⟩
+  rw [memoryless_bdqmapQuantizedObj_eq hn hb hM m₀ hm₀ hq₀ hq₀_lt S hS lam y uHat huHat_mem,
+    memoryless_bdqmapQuantizedObj_eq hn hb hM m₀ hm₀ hq₀ hq₀_lt S hS lam y v hv]
+  have hqx_self : quantize b xm = xm :=
+    (quantize_eq_xm_iff_mem_Ico b m₀ xm).mpr ⟨le_rfl, lt_add_of_pos_right xm hdelta_pos⟩
+  have hterm_le : ∀ i : Fin n,
+      (Real.log (uHat i ^ 2) + y i ^ 2 / uHat i ^ 2 +
+          if quantize b (uHat i) = xm then 0 else mu) ≤
+        (Real.log (v i ^ 2) + y i ^ 2 / v i ^ 2 +
+          if quantize b (v i) = xm then 0 else mu) + (2 * xM ^ 3 / xm ^ 4) * delta := by
+    intro i
+    have huHat_le_sym := bdqmap_term_le_symbolObj (b := b) (m₀ := m₀) (y := y i)
+      (u := uHat i) hmu_pos.le
+    have hsym_le_xm :
+        memorylessSymbolObj xm mu (y i) (uHat i) ≤ Real.log (xm ^ 2) + y i ^ 2 / xm ^ 2 := by
+      simpa [memorylessSymbolObj_def, uHat] using
+        memorylessSymbolEstimator_isMinimizer hxm_pos hmu_pos (hy_ne i) hxm_pos
+    by_cases hqv : quantize b (v i) = xm
+    · have hv_lt : v i < xm + delta :=
+        ((quantize_eq_xm_iff_mem_Ico b m₀ (v i)).mp hqv).2
+      have hv_ge : xm ≤ v i := (hv i).1
+      have hv_pos : 0 < v i := lt_of_lt_of_le hxm_pos hv_ge
+      have hlog_le : Real.log (xm ^ 2) ≤ Real.log (v i ^ 2) :=
+        Real.log_le_log (sq_pos_of_pos hxm_pos) (sq_le_sq' (by linarith) hv_ge)
+      have hxd_pos : 0 < xm + delta := by linarith
+      have hxd_lt_xM : xm + delta ≤ xM := by
+        have hM2 : (2 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
+        nlinarith
+      have hinv_diff : 1 / xm ^ 2 - 1 / v i ^ 2 ≤
+          ((xm + delta) ^ 2 - xm ^ 2) / (xm ^ 2 * (xm + delta) ^ 2) := by
+        have hle1 : 1 / (xm + delta) ^ 2 ≤ 1 / v i ^ 2 :=
+          one_div_le_one_div_of_le (sq_pos_of_pos hv_pos) (sq_le_sq' (by linarith) hv_lt.le)
+        rw [show ((xm + delta) ^ 2 - xm ^ 2) / (xm ^ 2 * (xm + delta) ^ 2) =
+          1 / xm ^ 2 - 1 / (xm + delta) ^ 2 by field_simp [hxm_pos.ne', hxd_pos.ne']]
+        linarith
+      have hfrac_le : ((xm + delta) ^ 2 - xm ^ 2) / (xm ^ 2 * (xm + delta) ^ 2) ≤
+          (2 * xM / xm ^ 4) * delta := by
+        have hnum_le : (xm + delta) ^ 2 - xm ^ 2 ≤ (2 * xM) * delta := by
+          rw [show (xm + delta) ^ 2 - xm ^ 2 = (2 * xm + delta) * delta by ring]
+          exact mul_le_mul_of_nonneg_right (by linarith) hdelta_pos.le
+        have hden_ge : xm ^ 4 ≤ xm ^ 2 * (xm + delta) ^ 2 := by
+          nlinarith [sq_nonneg xm, sq_le_sq' (by linarith) (by linarith : xm ≤ xm + delta)]
+        exact (div_le_div_of_nonneg_right hnum_le (by positivity)).trans
+          ((div_le_div_of_nonneg_left (by positivity) (pow_pos hxm_pos 4) hden_ge).trans_eq
+            (by ring))
+      have hy_sq_le : y i ^ 2 ≤ xM ^ 2 := by
+        rw [← sq_abs (y i)]
+        exact sq_le_sq' (by linarith [(hy_mem i).1]) (hy_mem i).2.le
+      have hy_term : y i ^ 2 / xm ^ 2 - y i ^ 2 / v i ^ 2 ≤ (2 * xM ^ 3 / xm ^ 4) * delta := by
+        rw [show y i ^ 2 / xm ^ 2 - y i ^ 2 / v i ^ 2 =
+          y i ^ 2 * (1 / xm ^ 2 - 1 / v i ^ 2) by ring]
+        calc _ ≤ y i ^ 2 * ((2 * xM / xm ^ 4) * delta) :=
+              mul_le_mul_of_nonneg_left (hinv_diff.trans hfrac_le) (sq_nonneg (y i))
+          _ ≤ xM ^ 2 * ((2 * xM / xm ^ 4) * delta) :=
+              mul_le_mul_of_nonneg_right hy_sq_le (by positivity)
+          _ = (2 * xM ^ 3 / xm ^ 4) * delta := by ring
+      simp only [hqv, ↓reduceIte]; linarith
+    · have hv_ne : v i ≠ xm := fun h ↦ hqv (h ▸ hqx_self)
+      have hsym_le_v := memorylessSymbolEstimator_isMinimizer hxm_pos hmu_pos (hy_ne i)
+        (lt_of_lt_of_le hxm_pos (hv i).1)
+      have hv_obj : memorylessSymbolObj xm mu (y i) (v i) =
+          Real.log (v i ^ 2) + y i ^ 2 / v i ^ 2 +
+            if quantize b (v i) = xm then 0 else mu := by
+        simp only [memorylessSymbolObj_def, hv_ne, hqv, ↓reduceIte]
+      have herr_nn : 0 ≤ (2 * xM ^ 3 / xm ^ 4) * delta := by positivity
+      dsimp only [uHat] at huHat_le_sym hsym_le_v
+      linarith
+  have hsum_le :
+      (∑ i : Fin n, (Real.log (uHat i ^ 2) + y i ^ 2 / uHat i ^ 2 +
+        if quantize b (uHat i) = xm then 0 else mu)) ≤
+      (∑ i : Fin n, (Real.log (v i ^ 2) + y i ^ 2 / v i ^ 2 +
+        if quantize b (v i) = xm then 0 else mu)) +
+        (n : ℝ) * ((2 * xM ^ 3 / xm ^ 4) * delta) := by
+    calc _ ≤ ∑ i : Fin n, ((Real.log (v i ^ 2) + y i ^ 2 / v i ^ 2 +
+            if quantize b (v i) = xm then 0 else mu) + (2 * xM ^ 3 / xm ^ 4) * delta) :=
+          Finset.sum_le_sum fun i _ ↦ hterm_le i
+      _ = _ := by simp [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul]
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hmul := mul_le_mul_of_nonneg_left hsum_le (by positivity : (0 : ℝ) ≤ 1 / (n : ℝ))
+  have hn_inv : (1 / (n : ℝ)) * ((n : ℝ) * ((2 * xM ^ 3 / xm ^ 4) * delta)) =
+      (2 * xM ^ 3 / xm ^ 4) * delta := by field_simp [hn_pos.ne']
+  dsimp only [mu, memorylessPenalty_def] at hmul ⊢
+  linarith
+
+/-- **Discrete-Grid Optimality of `memorylessSymbolEstimator`**: over the finite `b`-bit alphabet
+`Xb = quantizedSet b [x_m, x_M)` (`main.tex:223, 298`), for every `y` with `|y_i| ∈ [x_m, x_M)`,
+`memorylessSymbolEstimator` beats every candidate `v ∈ Xb^n`; and whenever `|y_i| ∈ Xb` for all
+`i`, it is an exact `IsBdqmapDiscreteMinimizer Xb` without any excluded cell. -/
+theorem memorylessSymbolEstimator_minimizes_on_quantizedSet {n b M : ℕ} (hn : 1 ≤ n)
+    (hb : 1 ≤ b) (hM : 2 ≤ M) (m₀ : ℤ) (hm₀ : 1 ≤ m₀) {q₀ : unitInterval} (hq₀ : 0 < (q₀ : ℝ))
+    (hq₀_lt : (q₀ : ℝ) < 1) (Xb : Finset ℝ)
+    (hXb : ∀ x : ℝ, x ∈ Xb ↔
+      ∃ j : ℕ, j < M ∧ x = ((m₀ + j : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ)))
+    (S : Finset (Fin 1 → ℝ))
+    (hS : ∀ a : Fin 1 → ℝ, a ∈ S ↔
+      ∃ j : ℕ, j < M ∧ a = fun _ ↦ ((m₀ + j : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ)))
+    {lam : ℝ} (hlam : 0 < lam) (y : Fin n → ℝ)
+    (hy_mem : ∀ i, |y i| ∈ Set.Ico
+      ((m₀ : ℝ) * (2 : ℝ) ^ (-(b : ℤ))) (((m₀ + M : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ)))) :
+    let xm : ℝ := (m₀ : ℝ) * (2 : ℝ) ^ (-(b : ℤ))
+    let xM : ℝ := ((m₀ + M : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ))
+    let μ₁ : Measure (Fin 1 → ℝ) := memorylessLaw1 xm xM q₀
+    let mu : ℝ := memorylessPenalty b M q₀ lam
+    let uHat : Fin n → ℝ := fun i ↦ memorylessSymbolEstimator xm mu (y i)
+    (∀ v : Fin n → ℝ, (∀ i, v i ∈ Xb) →
+      bdqmapQuantizedObj S b lam (qmapWeights μ₁ 1 b le_rfl) y uHat ≤
+        bdqmapQuantizedObj S b lam (qmapWeights μ₁ 1 b le_rfl) y v) ∧
+    ((∀ i, |y i| ∈ Xb) →
+      IsBdqmapDiscreteMinimizer Xb S b lam (qmapWeights μ₁ 1 b le_rfl) y uHat) := by
+  classical
+  intro xm xM μ₁ mu uHat
+  have h2_pos : (0 : ℝ) < (2 : ℝ) ^ (-(b : ℤ)) := by positivity
+  have hxm_pos : 0 < xm := mul_pos (by exact_mod_cast hm₀) h2_pos
+  have hxm_lt_xM : xm < xM := by
+    have hM_pos : (0 : ℝ) < (M : ℝ) := by positivity
+    have hdiff : xM - xm = (M : ℝ) * (2 : ℝ) ^ (-(b : ℤ)) := by
+      dsimp only [xm, xM]; push_cast; ring
+    linarith [mul_pos hM_pos h2_pos]
+  have hmu_pos : 0 < mu := memoryless_mu_pos hb hM hq₀ hq₀_lt hlam
+  have hy_ne : ∀ i, y i ≠ 0 := fun i ↦ abs_pos.mp (lt_of_lt_of_le hxm_pos (hy_mem i).1)
+  have huHat_mem : ∀ i, uHat i ∈ Set.Ico xm xM := fun i ↦ by
+    dsimp only [uHat]; rw [memorylessSymbolEstimator_def]
+    split_ifs; exacts [⟨le_rfl, hxm_lt_xM⟩, hy_mem i]
+  have hXb_sub : ∀ x ∈ Xb, x ∈ Set.Ico xm xM \ Set.Ioo xm (xm + (2 : ℝ) ^ (-(b : ℤ))) := by
+    intro x hx
+    obtain ⟨j, hj, rfl⟩ := (hXb x).mp hx
+    have hj_nn : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
+    have hj_lt : (j : ℝ) < (M : ℝ) := by exact_mod_cast hj
+    refine ⟨⟨by dsimp only [xm]; push_cast; nlinarith,
+        by dsimp only [xM]; push_cast; nlinarith⟩, fun ⟨hlt1, hlt2⟩ ↦ ?_⟩
+    have hj0 : 0 < j := by
+      by_contra! hjz; obtain rfl : j = 0 := by omega
+      simp only [Nat.cast_zero, add_zero] at hlt1; exact lt_irrefl _ hlt1
+    have hj1 : (1 : ℝ) ≤ (j : ℝ) := by exact_mod_cast hj0
+    dsimp only [xm] at hlt2; push_cast at hlt2; nlinarith
+  have hle_grid : ∀ v : Fin n → ℝ, (∀ i, v i ∈ Xb) →
+      bdqmapQuantizedObj S b lam (qmapWeights μ₁ 1 b le_rfl) y uHat ≤
+        bdqmapQuantizedObj S b lam (qmapWeights μ₁ 1 b le_rfl) y v := fun v hv ↦ by
+    rw [memoryless_bdqmapQuantizedObj_eq hn hb hM m₀ hm₀ hq₀ hq₀_lt S hS lam y uHat huHat_mem,
+      memoryless_bdqmapQuantizedObj_eq_symbolObj hn hb hM m₀ hm₀ hq₀ hq₀_lt S hS lam y v
+        (fun i ↦ hXb_sub (v i) (hv i))]
+    have hpt : ∀ i : Fin n,
+        (Real.log (uHat i ^ 2) + y i ^ 2 / uHat i ^ 2 +
+          if quantize b (uHat i) = xm then 0 else mu) ≤
+        memorylessSymbolObj xm mu (y i) (v i) := fun i ↦
+      (bdqmap_term_le_symbolObj (b := b) (m₀ := m₀) hmu_pos.le).trans
+        (memorylessSymbolEstimator_isMinimizer hxm_pos hmu_pos (hy_ne i)
+          (lt_of_lt_of_le hxm_pos (hXb_sub (v i) (hv i)).1.1))
+    have hmul := mul_le_mul_of_nonneg_left
+      (Finset.sum_le_sum (s := Finset.univ) fun i _ ↦ hpt i)
+      (by positivity : (0 : ℝ) ≤ 1 / (n : ℝ))
+    dsimp only [mu, memorylessPenalty_def] at hmul ⊢
+    linarith
+  refine ⟨hle_grid, fun hy_Xb ↦ ?_⟩
+  have hXb0 : (0 : ℝ) ∉ Xb := fun h0 ↦ by linarith [(hXb_sub 0 h0).1.1]
+  have hXbq : ∀ x ∈ Xb, quantize b x = x := fun x hx ↦ by
+    obtain ⟨j, _, rfl⟩ := (hXb x).mp hx
+    refine quantize_eq_of_mem_Ico le_rfl ?_
+    have hlt : ((m₀ + j : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ)) <
+        (((m₀ + j : ℤ) + 1 : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ)) := by push_cast; linarith
+    simp [Int.cast_add, Int.cast_natCast]
+  have hw_pos : ∀ a ∈ S, 0 < qmapWeights μ₁ 1 b le_rfl a := fun a ha ↦
+    ((memoryless_k1_regularizer_eq hn hb hM m₀ hm₀ hq₀ hq₀_lt S hS uHat huHat_mem).1 a ha).2
+  have huHat_Xb : ∀ i, uHat i ∈ Xb := fun i ↦ by
+    dsimp only [uHat]; rw [memorylessSymbolEstimator_def]
+    split_ifs; exacts [(hXb xm).mpr ⟨0, by omega, by simp [xm]⟩, hy_Xb i]
+  exact ⟨hn, le_rfl, hn, hb, hXb0, hXbq, hw_pos, huHat_Xb, hle_grid⟩
+
+/-- **Large-`b` Elimination of the First-Cell Exclusion (`"assuming that b is large"`,
+`main.tex:305`)**: for fixed `x_m > 0`, `0 < q_0 < 1`, and `λ > 0`, once `b` is sufficiently large
+(`M = 2^b`), every observation `|y| ∈ [x_m, x_M)` automatically satisfies `|y| / x_m ∈ I_μ`
+whenever `|y| < x_m + 2^{-b}`, so `hy_dom` in
+`memorylessSymbolEstimator_minimizes_bdqmapQuantizedObj` holds unconditionally on `[x_m, x_M)`. -/
+theorem memoryless_hy_dom_of_large_b {xm : ℝ} (hxm : 0 < xm) {q₀ : unitInterval}
+    (hq₀ : 0 < (q₀ : ℝ)) (hq₀_lt : (q₀ : ℝ) < 1) {lam : ℝ} (hlam : 0 < lam) :
+    ∀ᶠ b : ℕ in atTop, ∀ (m₀ : ℤ) (M : ℕ) (y : ℝ),
+      (m₀ : ℝ) * (2 : ℝ) ^ (-(b : ℤ)) = xm → M = 2 ^ b →
+      |y| ∈ Set.Ico xm (((m₀ + M : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ))) →
+      |y| / xm ∉ thresholdInterval (memorylessPenalty b M q₀ lam) →
+      xm + (2 : ℝ) ^ (-(b : ℤ)) ≤ |y| ∧ |y| < ((m₀ + M : ℤ) : ℝ) * (2 : ℝ) ^ (-(b : ℤ)) := by
+  have htend_lhs :
+      Tendsto (fun b : ℕ ↦ (1 + (2 : ℝ) ^ (-(b : ℤ)) / xm) ^ 2) atTop (nhds 1) := by
+    have hpow : Tendsto (fun b : ℕ ↦ (2 : ℝ) ^ (-(b : ℤ))) atTop (nhds 0) :=
+      (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ))
+        (by norm_num) (by norm_num)).congr fun b ↦ by
+          rw [zpow_neg, zpow_natCast, one_div, inv_pow]
+    simpa using ((tendsto_const_nhds (x := (1 : ℝ))).add (hpow.div_const xm)).pow 2
+  have htend_rhs :
+      Tendsto (fun b : ℕ ↦ 1 + memorylessPenalty b (2 ^ b) q₀ lam) atTop
+        (nhds (1 + lam * Real.log 2)) :=
+    tendsto_const_nhds.add (memorylessPenalty_tendsto hq₀ hq₀_lt lam).1
+  have hev : ∀ᶠ b : ℕ in atTop,
+      (1 + (2 : ℝ) ^ (-(b : ℤ)) / xm) ^ 2 < 1 + memorylessPenalty b (2 ^ b) q₀ lam :=
+    htend_lhs.eventually_lt htend_rhs
+      (by linarith [mul_pos hlam (Real.log_pos (by norm_num : (1 : ℝ) < 2))])
+  filter_upwards [hev] with b hb_ineq m₀ M y _ hM_eq hy_Ico hy_not
+  refine ⟨?_, hy_Ico.2⟩
+  by_contra! hy_lt
+  apply hy_not
+  rw [mem_thresholdInterval_iff, hM_eq]
+  have hr_ge : 1 ≤ |y| / xm := (one_le_div hxm).mpr hy_Ico.1
+  have hr_pos : 0 < |y| / xm := lt_of_lt_of_le zero_lt_one hr_ge
+  have hr_lt : |y| / xm < 1 + (2 : ℝ) ^ (-(b : ℤ)) / xm := by
+    rw [div_lt_iff₀ hxm]
+    calc |y| < xm + (2 : ℝ) ^ (-(b : ℤ)) := hy_lt
+      _ = (1 + (2 : ℝ) ^ (-(b : ℤ)) / xm) * xm := by field_simp [hxm.ne']
+  have hlog_nn : 0 ≤ Real.log ((|y| / xm) ^ 2) := Real.log_nonneg (one_le_pow₀ hr_ge)
+  have hsq_lt : (|y| / xm) ^ 2 < (1 + (2 : ℝ) ^ (-(b : ℤ)) / xm) ^ 2 :=
+    sq_lt_sq' (by linarith) hr_lt
+  exact ⟨hr_pos, by linarith⟩
 
 end Papers.arxiv_2501_11860

@@ -147,6 +147,7 @@ theorem multiplicativeTotalLoss_strict_fisherConsistent {n : ℕ} {D : Set ℝ} 
 
 /-- Signed shifted absolute error `|P - A| - 1`, which satisfies Assumption 3 on every domain
 `D` while taking negative value `-1` at `P = A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def signedAbsLoss (P A : ℝ) : ℝ :=
   |P - A| - 1
 
@@ -296,6 +297,7 @@ theorem maxTotalLoss_strict_fisherConsistent {n : ℕ} {D : Set ℝ} {L : ℝ �
 
 /-- Auxiliary individual loss `A + |P - A|`, which satisfies Assumptions 2 and 3 on
 `Set.Ioi (0 : ℝ)` while having baseline loss `L A A = A` varying with `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedLinearAbsLoss (P A : ℝ) : ℝ :=
   A + |P - A|
 
@@ -448,6 +450,7 @@ theorem lTypeTotalLossDesc_strict_fisherConsistent {n : ℕ} {D : Set ℝ} {L : 
 
 /-- Shifted absolute percentage error `1 + |P - A| / A`, which satisfies Assumptions 1–4 on
 `Set.Ioi (0 : ℝ)` and achieves minimum value `1` at `P = A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedApeLoss (P A : ℝ) : ℝ :=
   1 + |P - A| / A
 
@@ -528,18 +531,21 @@ theorem quantileTotalLoss_strict_fisherConsistent_fails_of_le {n : ℕ} (hn : 1 
     simp [P, A, hidx.ne, shiftedApeLoss_apply]
 
 /-- Concrete distinct actual values on `Fin 3` in `Set.Ioi (0 : ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessActuals : Fin 3 → ℝ := ![10, 20, 30]
 
 theorem witnessActuals_def : witnessActuals = ![10, 20, 30] := by
   rfl
 
 /-- Concrete predictions on `Fin 3` differing from `witnessActuals` at every unit. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessPreds : Fin 3 → ℝ := ![12, 18, 35]
 
 theorem witnessPreds_def : witnessPreds = ![12, 18, 35] := by
   rfl
 
 /-- Concrete strictly positive `L_+`-type coefficients on `Fin 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessCoeffs : Fin 3 → ℝ := ![1, 2, 3]
 
 theorem witnessCoeffs_def : witnessCoeffs = ![1, 2, 3] := by

@@ -18,11 +18,12 @@ public import Papers.arxiv_2506_21653.ZFCFiniteFormers
 
 ZFC set-theoretic API for dependent products (`zfPi`), dependent sums (`zfSigma`), identity types
 (`zfId`), h-propositions (`IsHProp`), and well-founded trees (`zfW`), including canonical
-bijections, Grothendieck universe and inaccessible cardinal closure, Erratum 2 rank counterexamples,
-and initial-algebra induction and equivalence with `WType`.
+bijections, Grothendieck universe and inaccessible cardinal closure, rank-bound counterexamples
+for Lemma 0.22 (`GF1__1_.tex:1456–1463`, Eq. (3)), and initial-algebra induction and equivalence
+with `WType`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -112,12 +113,12 @@ noncomputable def zfPiEquiv (A : ZFSet.{u}) (B : A → ZFSet.{u}) :
 /-- Forward evaluation of `zfPiEquiv` via internal application `zfApply`. -/
 @[simp]
 theorem zfPiEquiv_apply (A : ZFSet.{u}) (B : A → ZFSet.{u}) (f : zfPi A B) (a : A) :
-    (zfPiEquiv A B f a : ZFSet.{u}) = zfApply f.1 a.1 := rfl
+    (zfPiEquiv A B f a : ZFSet.{u}) = zfApply f.1 a.1 := by rfl
 
 /-- Inverse evaluation of `zfPiEquiv` as a ZFC function graph `zfGraph`. -/
 @[simp]
 theorem zfPiEquiv_symm_apply (A : ZFSet.{u}) (B : A → ZFSet.{u}) (g : (a : A) → B a) :
-    ((zfPiEquiv A B).symm g : ZFSet.{u}) = zfGraph fun a ↦ (g a).1 := rfl
+    ((zfPiEquiv A B).symm g : ZFSet.{u}) = zfGraph fun a ↦ (g a).1 := by rfl
 
 private lemma sigma_zfset_ext {A : ZFSet.{u}} {B : A → ZFSet.{u}} {x y : Σ a : A, B a}
     (h1 : x.1 = y.1) (h2 : (x.2 : ZFSet.{u}) = (y.2 : ZFSet.{u})) : x = y := by
@@ -141,7 +142,7 @@ noncomputable def zfSigmaEquiv (A : ZFSet.{u}) (B : A → ZFSet.{u}) :
 /-- Inverse evaluation of `zfSigmaEquiv` as a Kuratowski ordered pair. -/
 @[simp]
 theorem zfSigmaEquiv_symm_apply (A : ZFSet.{u}) (B : A → ZFSet.{u}) (q : Σ a : A, B a) :
-    ((zfSigmaEquiv A B).symm q : ZFSet.{u}) = ZFSet.pair q.1.1 q.2.1 := rfl
+    ((zfSigmaEquiv A B).symm q : ZFSet.{u}) = ZFSet.pair q.1.1 q.2.1 := by rfl
 
 /-- Forward evaluation of `zfSigmaEquiv` on an ordered pair. -/
 @[simp]
@@ -411,12 +412,12 @@ def zfIdEquiv {u s t : ZFSet.{u}} (hs : s ∈ u) (ht : t ∈ u) :
 /-- Forward evaluation of `zfIdEquiv`. -/
 @[simp]
 theorem zfIdEquiv_apply {u s t : ZFSet.{u}} (hs : s ∈ u) (ht : t ∈ u) (x : zfId u s t) :
-    zfIdEquiv hs ht x = ⟨(mem_zfId_iff.1 x.2).2.2.2⟩ := rfl
+    zfIdEquiv hs ht x = ⟨(mem_zfId_iff.1 x.2).2.2.2⟩ := by rfl
 
 /-- Inverse evaluation of `zfIdEquiv` coerced to `ZFSet`. -/
 @[simp]
 theorem zfIdEquiv_symm_apply {u s t : ZFSet.{u}} (hs : s ∈ u) (ht : t ∈ u) (h : PLift (s = t)) :
-    ((zfIdEquiv hs ht).symm h : ZFSet.{u}) = ∅ := rfl
+    ((zfIdEquiv hs ht).symm h : ZFSet.{u}) = ∅ := by rfl
 
 /-- Every identity set `zfId u s t` has cardinality at most `1`. -/
 theorem card_zfId_le_one (u s t : ZFSet.{u}) : (zfId u s t).card ≤ 1 :=
@@ -437,7 +438,7 @@ theorem zfId_mem_of_isGrothendieckUniverse {U : ZFSet.{u}} [IsGrothendieckUniver
 theorem isHProp_def (P : ZFSet.{u}) : IsHProp P = ∀ x ∈ P, ∀ y ∈ P, x = y := rfl
 
 /-- Definitional equivalence for `IsHProp`. -/
-@[simp, grind =]
+@[grind =]
 theorem isHProp_iff {P : ZFSet.{u}} : IsHProp P ↔ ∀ x ∈ P, ∀ y ∈ P, x = y := Iff.rfl
 
 /-- Every identity set `zfId u s t` is an h-proposition. -/
@@ -629,7 +630,7 @@ noncomputable def zfWEquiv (A : ZFSet.{u}) (B : A → ZFSet.{u}) :
 @[simp]
 theorem zfWEquiv_symm_apply (A : ZFSet.{u}) (B : A → ZFSet.{u})
     (p : Σ a : A, (B a → zfW A B)) :
-    ((zfWEquiv A B).symm p : ZFSet.{u}) = ZFSet.pair p.1.1 (zfGraph fun b ↦ (p.2 b).1) := rfl
+    ((zfWEquiv A B).symm p : ZFSet.{u}) = ZFSet.pair p.1.1 (zfGraph fun b ↦ (p.2 b).1) := by rfl
 
 /-- Forward evaluation of `zfWEquiv` on a labeled branching pair. -/
 @[simp]
@@ -707,7 +708,9 @@ theorem zfW_ind {A : ZFSet.{u}} {B : A → ZFSet.{u}} {P : zfW A B → Prop}
       obtain ⟨a, g, hg, rfl⟩ := mem_zfWStep_iff.1 hzβ
       let g' := (zfFuncEquiv (B a) (zfWStage A B β)).symm ⟨g, hg⟩
       let f : B a → zfW A B := fun b ↦ ⟨(g' b).1, zfWStage_subset_zfW A B β (g' b).2⟩
-      have hgraph : zfGraph (fun b ↦ (f b).1) = g := zfGraph_zfApply_eq (mem_funs.1 hg)
+      have hgraph : zfGraph (fun b ↦ (f b).1) = g := by
+        simp only [f, g', zfFuncEquiv_symm_apply]
+        exact zfGraph_zfApply_eq (mem_funs.1 hg)
       have heq : (zfWEquiv A B).symm ⟨a, f⟩ =
           ⟨ZFSet.pair a.1 g, zfWStage_subset_zfW A B α hz⟩ :=
         Subtype.ext (by rw [zfWEquiv_symm_apply, hgraph])
@@ -776,7 +779,7 @@ noncomputable def zfWEquivWType (A : ZFSet.{u}) (B : A → ZFSet.{u}) :
 theorem zfWEquivWType_symm_mk (A : ZFSet.{u}) (B : A → ZFSet.{u})
     (a : A) (f : B a → WType (fun a : A ↦ B a)) :
     (zfWEquivWType A B).symm (WType.mk a f) =
-      (zfWEquiv A B).symm ⟨a, fun b ↦ (zfWEquivWType A B).symm (f b)⟩ := rfl
+      (zfWEquiv A B).symm ⟨a, fun b ↦ (zfWEquivWType A B).symm (f b)⟩ := by rfl
 
 end WTypes
 

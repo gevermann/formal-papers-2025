@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aida Abiad, Cristina Dalfó, Miquel Àngel
-   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151,
+   Fiol, "The Shannon Capacity of Graph Powers", arXiv:2510.16151v1,
    https://arxiv.org/abs/2510.16151, DOI: https://doi.org/10.1109/tit.2025.3628011. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,10 +23,10 @@ import PaperLib.Combinatorics.SpectralGraph.StronglyRegular
 /-!
 # Concrete Graph Families and Capacity Examples (`C_5`, `Q_d^{d-1}`, and `Q^-(5, q)`)
 
-Formalization of the concrete graph examples from Abiad–Dalfó–Fiol (`arXiv:2510.16151`):
+Formalization of the concrete graph examples from Abiad–Dalfó–Fiol (`arXiv:2510.16151v1`):
 
 1. **The `5`-cycle `C_5`**: Hoffman ratio bound `√5` and Shannon capacity `Θ(C_5) = √5`.
-2. **Hypercube powers `Q_d^{d-1}` (`ex:Qd` and `fig:cub`)**: explicit isomorphism with the
+2. **Hypercube powers `Q_d^{d-1}` (Example 3.6 and Figure 2)**: explicit isomorphism with the
    cocktail party graph `CP(2^{d-1})`, strongly regular parameters, exact spectrum,
    `Θ(Q_d^{d-1}) = 2`, and the `Q_3^2` specialization (`SRG(8, 6; 4, 6)` with spectrum
    `{6^1, 0^4, (-2)^3}`).
@@ -50,6 +50,7 @@ section CycleFive
 
 /-- Explicit `5`-element independent set `{(0,0), (1,2), (2,4), (3,1), (4,3)}` in
 `(cycleGraph 5).strongPow 2`. -/
+@[nolint defsWithUnderscore]
 def cycleFiveSquareIndepSet : Finset (Fin 2 → Fin 5) :=
   {![0, 0], ![1, 2], ![2, 4], ![3, 1], ![4, 3]}
 
@@ -115,7 +116,7 @@ theorem cycleGraph_five_shannonCapacity :
 
 end CycleFive
 
-/-! ### 2. Hypercube Powers `Q_d^{d-1}` (`ex:Qd` and `fig:cub`) -/
+/-! ### 2. Hypercube Powers `Q_d^{d-1}` (Example 3.6 and Figure 2) -/
 
 section HypercubePower
 
@@ -179,6 +180,7 @@ private lemma hypercubeHalfEquiv_fst_eq_iff {d : ℕ} (hd : 2 ≤ d) (u v : Fin 
 
 /-- Explicit graph isomorphism
 `(hypercubeGraph d).graphPower (d - 1) ≃g cocktailPartyGraph (2 ^ (d - 1))` for `d ≥ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hypercubePowerIsoCocktailParty (d : ℕ) (hd : 2 ≤ d) :
     (hypercubeGraph d).graphPower (d - 1) ≃g cocktailPartyGraph (2 ^ (d - 1)) where
   toEquiv := (hypercubeHalfEquiv d hd).trans
@@ -281,7 +283,7 @@ private lemma isSRGWith_of_iso {V W : Type*} [Fintype V] [Fintype W]
   · exact (Fintype.card_congr (commonNeighborsEquiv_of_iso e u v)).trans
       (hH.of_not_adj (e.injective.ne hne) (fun h ↦ hnadj (e.map_rel_iff.mp h)))
 
-/-- **Hypercube `(d - 1)`-power (`ex:Qd`)**: for `d ≥ 2`, `Q_d^{d-1}` is strongly regular with
+/-- **Hypercube `(d - 1)`-power (Example 3.6)**: for `d ≥ 2`, `Q_d^{d-1}` is strongly regular with
 parameters `(2^d, 2^d - 2; 2^d - 4, 2^d - 2)`, has eigenvalues `2^d - 2`, `0`, `-2` with
 multiplicities `1`, `2^(d-1)`, `2^(d-1) - 1`, Hoffman bound `H_1 = 2`, and Shannon capacity
 `Θ(Q_d^{d-1}) = 2`. -/
@@ -399,7 +401,7 @@ theorem hypercubeGraph_power_capacity_and_spectrum (d : ℕ) (hd : 2 ≤ d) :
     exact le_antisymm hub hlb
   exact ⟨hSRG, hm_top, hm_zero, hm_neg2, heig0, heig_last, hhoff, hshannon⟩
 
-/-- **Cube `Q_3^2` example (`fig:cub`)**: `Q_3^2` is `SRG(8, 6; 4, 6)` with spectrum
+/-- **Cube `Q_3^2` example (Figure 2)**: `Q_3^2` is `SRG(8, 6; 4, 6)` with spectrum
 `{6^1, 0^4, (-2)^3}` and Shannon capacity `Θ(Q_3^2) = 2`. -/
 theorem hypercubeGraph_three_two_fig :
     let H := (hypercubeGraph 3).graphPower 2

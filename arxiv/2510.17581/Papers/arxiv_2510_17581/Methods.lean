@@ -72,7 +72,7 @@ Corresponds to `sections/numerical_results.tex`
 None for the results in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,6 +90,7 @@ section Direction
 variable {E : Type*} [Neg E]
 
 /-- Inexact Gradient Descent (IGD) search direction `s_k = -g k`. -/
+@[expose, nolint defsWithUnderscore]
 def igdDir (g : ℕ → E) (k : ℕ) : E := -g k
 
 /-- Definitional unfolding of `igdDir`. -/
@@ -221,6 +222,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Standard (undamped) inverse BFGS recursion initialized at `1`, with inverse update
 `bfgsInvUpdate B_k p_k y_k`. -/
+@[expose, nolint defsWithUnderscore]
 def ibfgsInvMatrix (p yVec : ℕ → ι → ℝ) : ℕ → Matrix ι ι ℝ
   | 0 => 1
   | k + 1 => bfgsInvUpdate (ibfgsInvMatrix p yVec k) (p k) (yVec k)
@@ -257,6 +259,7 @@ theorem ibfgsInvMatrix_mulVec (p yVec : ℕ → ι → ℝ) {k : ℕ} (hcurv : y
 
 /-- Powell `η`-damped primal Hessian recursion initialized at `1`, skipping the update when
 `p k = 0`. -/
+@[expose, nolint defsWithUnderscore]
 def ibfgsDampedHessian (η : ℝ) (p yVec : ℕ → ι → ℝ) : ℕ → Matrix ι ι ℝ
   | 0 => 1
   | k + 1 =>
@@ -277,6 +280,7 @@ theorem ibfgsDampedHessian_succ (η : ℝ) (p yVec : ℕ → ι → ℝ) (k : �
 /-- Powell `η`-damped inverse-Hessian recursion initialized at `1`, using the damped gradient
 difference `powellDampedVec η (ibfgsDampedHessian η p yVec k) (p k) (yVec k)` and skipping the
 update when `p k = 0`. -/
+@[expose, nolint defsWithUnderscore]
 def ibfgsDampedInvMatrix (η : ℝ) (p yVec : ℕ → ι → ℝ) : ℕ → Matrix ι ι ℝ
   | 0 => 1
   | k + 1 =>
@@ -376,6 +380,7 @@ theorem ibfgsDampedDescent {η : ℝ} (hη0 : 0 < η) (hη1 : η ≤ 1)
   linarith
 
 /-- IBFGS search direction `s_k = -B_k g_k` in `EuclideanSpace ℝ ι`. -/
+@[expose, nolint defsWithUnderscore]
 def ibfgsDir (B : ℕ → Matrix ι ι ℝ) (g : ℕ → EuclideanSpace ℝ ι) (k : ℕ) :
     EuclideanSpace ℝ ι :=
   -((B k).toEuclideanLin (g k))
@@ -850,6 +855,7 @@ theorem ibfgs_powell_bounded_witness_fin_two :
 
 /-- AISARA minimum residual safeguard `τ_min = 10⁻⁹` used in Section 6
 (`sections/numerical_results.tex`). -/
+@[expose, nolint defsWithUnderscore]
 def aisaraLowerBound : ℝ := 1e-9
 
 /-- Positivity of `aisaraLowerBound`. -/
@@ -857,9 +863,11 @@ theorem aisaraLowerBound_pos : 0 < aisaraLowerBound := by
   norm_num [aisaraLowerBound]
 
 /-- Adaptive IGD state-tolerance factor `γ₁ = 60` (`sections/numerical_results.tex`). -/
+@[expose, nolint defsWithUnderscore]
 def igdGamma1 : ℝ := 60
 
 /-- Adaptive IGD adjoint-tolerance factor `γ₂ = 3` (`sections/numerical_results.tex`). -/
+@[expose, nolint defsWithUnderscore]
 def igdGamma2 : ℝ := 3
 
 /-- Positivity of `igdGamma1`. -/
@@ -869,9 +877,11 @@ theorem igdGamma1_pos : 0 < igdGamma1 := by norm_num [igdGamma1]
 theorem igdGamma2_pos : 0 < igdGamma2 := by norm_num [igdGamma2]
 
 /-- Number of sampled measurement points `n_P = 12` in Case Study 1. -/
+@[expose, nolint defsWithUnderscore]
 def cs1NumSamples : ℕ := 12
 
 /-- Constant step size `t = 1.15 / 12` in Case Study 1. -/
+@[expose, nolint defsWithUnderscore]
 def cs1StepSize : ℝ := 1.15 / (cs1NumSamples : ℝ)
 
 /-- Positivity of `cs1StepSize`. -/
@@ -883,6 +893,7 @@ theorem cs1StepSize_approx : |cs1StepSize - 9.583e-2| < 1e-5 := by
   norm_num [cs1StepSize, cs1NumSamples]
 
 /-- Inexact gradient stopping tolerance `ε = 10⁻⁶` used in Sections 6.1 and 6.2. -/
+@[expose, nolint defsWithUnderscore]
 def cs1StopTol : ℝ := 1e-6
 
 /-- Positivity of `cs1StopTol`. -/
@@ -890,9 +901,11 @@ theorem cs1StopTol_pos : 0 < cs1StopTol := by norm_num [cs1StopTol]
 
 /-- Adaptive state-tolerance factor `γ₁ = 10⁻³` for Case Study 1 IBFGS.
 -/
+@[expose, nolint defsWithUnderscore]
 def cs1IbfgsGamma1 : ℝ := 1e-3
 
 /-- Adaptive adjoint-tolerance factor `γ₂ = 10⁻³` for Case Study 1 IBFGS. -/
+@[expose, nolint defsWithUnderscore]
 def cs1IbfgsGamma2 : ℝ := 1e-3
 
 /-- Admissibility of the Section 6.1 experimental parameters on all tested grid sizes
@@ -911,9 +924,11 @@ theorem cs1_experiment_admissible {M : ℕ} (hM : 16 ≤ M) :
 
 /-- Grid-dependent sample count `n_s = 4 (M + 1) + 2` in Case Study 2.
 -/
+@[expose, nolint defsWithUnderscore]
 def cs2NumSamples (M : ℕ) : ℕ := 4 * (M + 1) + 2
 
 /-- Mesh-dependent constant step size `t = 3.5 / (n_s - 2)` in Case Study 2. -/
+@[expose, nolint defsWithUnderscore]
 def cs2StepSize (M : ℕ) : ℝ := 3.5 / ((cs2NumSamples M : ℝ) - 2)
 
 /-- Simplification `cs2StepSize M = 3.5 / (4 * (M + 1))`. -/
@@ -929,9 +944,11 @@ theorem cs2StepSize_pos (M : ℕ) : 0 < cs2StepSize M := by
 
 /-- Adaptive state-tolerance factor `γ₁ = 10⁻¹` for Case Study 2 IBFGS.
 -/
+@[expose, nolint defsWithUnderscore]
 def cs2IbfgsGamma1 : ℝ := 1e-1
 
 /-- Adaptive adjoint-tolerance factor `γ₂ = 10⁻¹` for Case Study 2 IBFGS. -/
+@[expose, nolint defsWithUnderscore]
 def cs2IbfgsGamma2 : ℝ := 1e-1
 
 /-- Admissibility of the Section 6.2 experimental parameters on all tested grid sizes

@@ -73,22 +73,23 @@ from Section 2 (lines 304–383) of H. Saber, T. Alraqad, A. Ali, A. M. Alanazi,
 
 ## Source correspondence
 
-- Section 2, Proposition 4 (`\label{l05}`, lines 309–329):
+- Section 2, Proposition 5 (Eqs. (3)–(5), lines 309–329):
   `complementarySecondZagrebIndex_eq_of_isBidegreed_maxDegree`,
   `complementarySecondZagrebIndex_le_of_isBidegreed_maxDegree`,
   `complementarySecondZagrebIndex_eq_iff_iso_splitCliqueIndepJoin`,
   `complementarySecondZagrebIndex_eq_iff_eq_splitCliqueIndepJoin`,
   `splitJoinPoly`, `deriv_splitJoinPoly`, `deriv_splitJoinPoly_pos_of_le`,
   `deriv_splitJoinPoly_neg_of_ge`, `bidegreed_maxDegree_cm2_bounds_and_eq_iff`.
-- Section 2, Corollary 2 (`\label{cor-Kr}`, lines 331–335):
+- Section 2, Corollary 2 (lines 331–335):
   `corollary2_counterexample_n15`, `corollary2_counterexample_n12`,
   `corollary2_counterexample_multiples_of_five`, `optimal_splitCliqueIndepJoin_bounds_of_ne`,
   `optimal_splitCliqueIndepJoin_bounds_of_thirty_one_le`,
   `forall_optimal_splitCliqueIndepJoin_strict_bounds_iff`,
+  `not_corollary2_literal`,
   `optimal_splitCliqueIndepJoin_weak_bounds`,
   `exists_strict_three_tenths_four_tenths_splitCliqueIndepJoin_ge_of_ne`,
   `exists_three_tenths_four_tenths_splitCliqueIndepJoin_gt_of_half_lt`.
-- Section 2, Table 1 (`\label{Tab-1}`, lines 339–382):
+- Section 2, Table 1 (lines 339–382):
   `optimalSplitCliqueOrder`, `table1CliqueOrders`, `table1CliqueOrder`,
   `table1CliqueOrder_eq_optimalSplitCliqueOrder`, `isFurtulaOzOptimalCliqueOrder_table1`,
   `table1CliqueOrder_lt_ceil_half`, `isFurtulaOzOptimalCliqueOrder_twelve_iff`,
@@ -97,7 +98,7 @@ from Section 2 (lines 304–383) of H. Saber, T. Alraqad, A. Ali, A. M. Alanazi,
 
 ## Formalization Notes
 
-- In `arXiv:2501.01295v1`, Corollary 2 (`\label{cor-Kr}`, lines 333–335) states the strict upper
+- In `arXiv:2501.01295v1`, Corollary 2 (lines 333–335) states the strict upper
   bound $k < \frac{4}{10} n$ for every graph maximizing $cM_2$ over
   $\{K_k + \overline{K}_{n - k} : 1 \le k \le n - 2\}$ with $n \ge 11$. While the continuous peak of
   $x \mapsto f(x, n)$ lies strictly inside $(\frac{373}{1000} n, \frac{391}{1000} n)$ for all
@@ -106,7 +107,8 @@ from Section 2 (lines 304–383) of H. Saber, T. Alraqad, A. Ali, A. M. Alanazi,
   \{6, 8, 10, 12\}$ (matching the entries in Table 1), where equality $k = \frac{4}{10} n$ holds
   (`corollary2_counterexample_n15`, `corollary2_counterexample_multiples_of_five`); and at $n = 12$,
   $k = 4$ and $k = 5$ tie at $cM_2 = 3360$, with $5 > \frac{4}{10} \cdot 12$
-  (`corollary2_counterexample_n12`). The strict bound $\frac{3}{10} n < k < \frac{4}{10} n$ holds
+  (`corollary2_counterexample_n12`), refuting the universal strict claim (`not_corollary2_literal`).
+  The strict bound $\frac{3}{10} n < k < \frac{4}{10} n$ holds
   for all $n \ge 11$ with $n \notin \{12, 15, 20, 25, 30\}$ (in particular for all $n \ge 31$; see
   `optimal_splitCliqueIndepJoin_bounds_of_ne` and
   `optimal_splitCliqueIndepJoin_bounds_of_thirty_one_le`), and the non-strict bound
@@ -114,7 +116,7 @@ from Section 2 (lines 304–383) of H. Saber, T. Alraqad, A. Ali, A. M. Alanazi,
   (`optimal_splitCliqueIndepJoin_weak_bounds`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -378,11 +380,12 @@ section PolynomialAnalysis
 
 /-- Real polynomial $f(x, y) = x (y - x) ((y - 1)^2 - x^2)$ interpolating
 $cM_2(K_k + \overline{K}_{n - k})$ for real variables $x$ and $y$. -/
+@[nolint defsWithUnderscore]
 def splitJoinPoly (x y : ℝ) : ℝ := x * (y - x) * ((y - 1) ^ 2 - x ^ 2)
 
 /-- Definitional unfolding of `splitJoinPoly`. -/
 theorem splitJoinPoly_def (x y : ℝ) :
-    splitJoinPoly x y = x * (y - x) * ((y - 1) ^ 2 - x ^ 2) := rfl
+    splitJoinPoly x y = x * (y - x) * ((y - 1) ^ 2 - x ^ 2) := by rfl
 
 /-- Scale identity $f(\varepsilon y, y) = \varepsilon y^2 (1 - \varepsilon) ((y - 1)^2 -
 \varepsilon^2 y^2)$. -/
@@ -674,15 +677,17 @@ theorem isFurtulaOzOptimalCliqueOrder_iff_le_sub_two {n k : ℕ} (hn : 3 ≤ n) 
 
 /-- Natural-number polynomial $k (n - k) ((n - 1)^2 - k^2)$ giving
 `complementarySecondZagrebIndexNat (splitCliqueIndepJoin n k)` for $k \le n$. -/
+@[nolint defsWithUnderscore]
 def splitJoinNatPoly (n k : ℕ) : ℕ := k * (n - k) * ((n - 1) ^ 2 - k ^ 2)
 
 /-- Definitional unfolding of `splitJoinNatPoly`. -/
 theorem splitJoinNatPoly_def (n k : ℕ) :
-    splitJoinNatPoly n k = k * (n - k) * ((n - 1) ^ 2 - k ^ 2) := rfl
+    splitJoinNatPoly n k = k * (n - k) * ((n - 1) ^ 2 - k ^ 2) := by rfl
 
 /-- Computable optimal clique order $k \in \{1, \dots, n - 1\}$ maximizing
 $cM_2(K_k + \overline{K}_{n - k})$ (breaking ties in favor of the smallest $k$, and returning `0`
 for $n \le 1$). -/
+@[nolint defsWithUnderscore]
 def optimalSplitCliqueOrder (n : ℕ) : ℕ :=
   if n ≤ 1 then 0
   else (List.range (n - 2)).foldl
@@ -694,7 +699,8 @@ theorem optimalSplitCliqueOrder_def (n : ℕ) :
       if n ≤ 1 then 0
       else (List.range (n - 2)).foldl
         (fun best i ↦
-          if splitJoinNatPoly n best < splitJoinNatPoly n (i + 2) then i + 2 else best) 1 := rfl
+          if splitJoinNatPoly n best < splitJoinNatPoly n (i + 2) then i + 2 else best) 1 := by
+  rfl
 
 private lemma foldl_optimalSplitCliqueOrder_spec (n m : ℕ) :
     let best := (List.range m).foldl
@@ -960,6 +966,18 @@ theorem forall_optimal_splitCliqueIndepJoin_strict_bounds_iff {n : ℕ} (hn : 11
     have hlt := (hall (2 * n / 5) hk1 hk2 hmax).2
     linarith
 
+/-- Explicit refutation of the literal universal statement of Corollary 2 for all $n \ge 11$. -/
+theorem not_corollary2_literal :
+    ¬ (∀ n k : ℕ, 11 ≤ n → 1 ≤ k → k ≤ n - 2 →
+      (∀ j : ℕ, 1 ≤ j → j ≤ n - 2 →
+        complementarySecondZagrebIndex (splitCliqueIndepJoin n j) ≤
+          complementarySecondZagrebIndex (splitCliqueIndepJoin n k)) →
+      (3 / 10 : ℝ) * (n : ℝ) < (k : ℝ) ∧ (k : ℝ) < (4 / 10 : ℝ) * (n : ℝ)) := by
+  intro hall
+  have hiff := (forall_optimal_splitCliqueIndepJoin_strict_bounds_iff (n := 12) (by decide)).mp
+    (fun k ↦ hall 12 k (by decide))
+  exact hiff (by decide)
+
 /-- Non-strict upper bound $\frac{3}{10} n < k \le \frac{4}{10} n$ for all $n \ge 11$ with
 $n \ne 12$. -/
 theorem optimal_splitCliqueIndepJoin_weak_bounds {n k : ℕ} (hn : 11 ≤ n) (hne12 : n ≠ 12)
@@ -1012,10 +1030,12 @@ theorem IsFurtulaOzOptimalCliqueOrder.lt_ceil_div_two {n k : ℕ} (hn : 5 ≤ n)
     have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
     have h2 : 2 * (k : ℝ) < (n : ℝ) := by linarith
     exact_mod_cast h2
-  · have hfin : ∀ m ∈ Finset.Icc 5 10, ∀ j ∈ Finset.Icc 1 (m - 1),
+  · have hopt' := hopt
+    rw [isFurtulaOzOptimalCliqueOrder_def] at hopt'
+    have hfin : ∀ m ∈ Finset.Icc 5 10, ∀ j ∈ Finset.Icc 1 (m - 1),
         IsFurtulaOzOptimalCliqueOrder m j → 2 * j < m := by decide
     exact hfin n (Finset.mem_Icc.mpr ⟨hn, by omega⟩) k
-      (Finset.mem_Icc.mpr ⟨hopt.1, hopt.2.1⟩) hopt
+      (Finset.mem_Icc.mpr ⟨hopt'.1, hopt'.2.1⟩) hopt
 
 /-- **Tridegreed comparison bridge (non-boundary case)**: for every $n \ge 11$ and
 $1 \le s \le n - 2$ satisfying either $n \notin \{15, 20, 25, 30\}$ or $5 s \ne 2 n$, there exists
@@ -1030,6 +1050,7 @@ theorem exists_strict_three_tenths_four_tenths_splitCliqueIndepJoin_ge_of_ne {n 
   by_cases h12 : n = 12
   · subst h12
     have hopt4 : IsFurtulaOzOptimalCliqueOrder 12 4 := by decide
+    rw [isFurtulaOzOptimalCliqueOrder_def] at hopt4
     exact ⟨4, by norm_num, by norm_num, hopt4.2.2 s hs1 (by omega)⟩
   · by_cases hmem : n ∈ ({15, 20, 25, 30} : Finset ℕ)
     · have hs_ne : 5 * s ≠ 2 * n := hcond.resolve_left (not_not.mpr hmem)
@@ -1097,6 +1118,7 @@ section Table1Verification
 
 /-- The 145 optimal clique orders $k$ for $5 \le n \le 149$ listed in the source table, grouped into
 `10` rows of at most `15` entries (indexed by $(n - 5) / 15$ and $(n - 5) \bmod 15$). -/
+@[nolint defsWithUnderscore]
 def table1CliqueOrders : List (List ℕ) :=
   [[2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 7, 7],
    [8, 8, 8, 9, 9, 10, 10, 10, 11, 11, 12, 12, 12, 13, 13],
@@ -1121,9 +1143,10 @@ theorem table1CliqueOrders_def :
        [37, 37, 38, 38, 38, 39, 39, 40, 40, 40, 41, 41, 42, 42, 42],
        [43, 43, 44, 44, 44, 45, 45, 45, 46, 46, 47, 47, 47, 48, 48],
        [49, 49, 49, 50, 50, 51, 51, 51, 52, 52, 53, 53, 53, 54, 54],
-       [54, 55, 55, 56, 56, 56, 57, 57, 58, 58]] := rfl
+       [54, 55, 55, 56, 56, 56, 57, 57, 58, 58]] := by rfl
 
 /-- Tabulated optimal clique order $k$ for $5 \le n \le 149$ (returning `0` outside $[5, 149]$). -/
+@[nolint defsWithUnderscore]
 def table1CliqueOrder (n : ℕ) : ℕ :=
   if 5 ≤ n ∧ n ≤ 149 then
     (table1CliqueOrders.getD ((n - 5) / 15) []).getD ((n - 5) % 15) 0
@@ -1134,7 +1157,7 @@ theorem table1CliqueOrder_def (n : ℕ) :
     table1CliqueOrder n =
       if 5 ≤ n ∧ n ≤ 149 then
         (table1CliqueOrders.getD ((n - 5) / 15) []).getD ((n - 5) % 15) 0
-      else 0 := rfl
+      else 0 := by rfl
 
 private def checkRangeAux (p : ℕ → Bool) : ℕ → ℕ → ℕ → Bool
   | 0, lo, hi => if hi < lo then true else p lo
@@ -1329,6 +1352,7 @@ theorem bidegreed_maxDegree_le_table1 {V : Type*} [Fintype V] {G : SimpleGraph V
       (rfl : #(maxDegreeVerts G) = k)
   rw [← complementarySecondZagrebIndex_splitCliqueIndepJoin_real (by omega : k ≤ n)] at hle
   have ht_opt := isFurtulaOzOptimalCliqueOrder_table1 hn5 hn149
+  rw [isFurtulaOzOptimalCliqueOrder_def] at ht_opt
   have hkt : complementarySecondZagrebIndex (splitCliqueIndepJoin n k) ≤
       complementarySecondZagrebIndex (splitCliqueIndepJoin n (table1CliqueOrder n)) :=
     ht_opt.2.2 k hk1 (by omega)
@@ -1337,7 +1361,8 @@ theorem bidegreed_maxDegree_le_table1 {V : Type*} [Fintype V] {G : SimpleGraph V
         complementarySecondZagrebIndex (splitCliqueIndepJoin n (table1CliqueOrder n)) :=
       le_antisymm hkt (heq ▸ hle)
     have hk_opt : IsFurtulaOzOptimalCliqueOrder n k :=
-      ⟨hk1, by omega, fun j hj1 hj2 ↦ (ht_opt.2.2 j hj1 hj2).trans_eq hk_eq_val.symm⟩
+      (isFurtulaOzOptimalCliqueOrder_def n k).mpr
+        ⟨hk1, by omega, fun j hj1 hj2 ↦ (ht_opt.2.2 j hj1 hj2).trans_eq hk_eq_val.symm⟩
     have hk_eq_t : k = table1CliqueOrder n :=
       (isFurtulaOzOptimalCliqueOrder_iff_eq_table1CliqueOrder hn5 hn149 hne12 hne117).mp hk_opt
     have hG_eq : complementarySecondZagrebIndex G =

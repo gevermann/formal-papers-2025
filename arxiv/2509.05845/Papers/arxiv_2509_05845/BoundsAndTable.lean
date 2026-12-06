@@ -57,17 +57,17 @@ airline gate-assignment `3`-coloring alongside classical graph-family comparison
 
 ## Source correspondence
 
-Corresponds to `arXiv:2509.05845`, proved under standard Lean
+Corresponds to `arXiv:2509.05845v1`, proved under standard Lean
 axioms:
-- Section 2 (`\label{alg:coloring}`, lines 94–118): `backtrackColoringsFrom`, `backtrackColorings`,
+- Section 2 (Algorithm 1, lines 94–118): `backtrackColoringsFrom`, `backtrackColorings`,
   `backtrackColorings_eq_chromaticCount`, `backtrackThreeColorings_eq_threeColorCount`.
-- Section 4 (`\label{thm:chi-lower}`, lines 248–262): `ceil_card_div_indepNum_le_chromaticNumber`,
+- Section 4 (Theorem 4.1, lines 248–262): `ceil_card_div_indepNum_le_chromaticNumber`,
   `ceil_div_indepNum_le_chromaticNumber_circularChordGraph`, and exact values of $\alpha$ and
   $\chi$ for $\mathcal{C}_n^{(3)}$ on `6 ≤ n ≤ 9`.
-- Section 5 (`\label{tab:results}`, lines 314–336): `oeisA383733Table`, `pairedTraceSeq`,
+- Section 5 (Table 1, lines 314–336): `oeisA383733Table`, `pairedTraceSeq`,
   `pairedTraceDP`, `pairedTraceDP_eq_pairedTraceSeq`, `pairedTracePrefix`,
   `getElem?_pairedTracePrefix`, `singleWindowTrace_odd_table`, `pairedWindowTrace_even_table`.
-- Section 6 (`\label{tab:airline-banks}`,
+- Section 6 (Tables 2–3,
   lines 470–620): `airlineGateAssignment`, `colorable_circularChordGraph_twenty_three`,
   `chromaticNumber_cycleGraph`, `chromaticNumber_top_fin`, `eval_chromaticPolynomial_top_fin_self`,
   `chromaticNumber_petersenGraph`, `mobiusLadderGraph`, and exact chromatic numbers of $M_n$.
@@ -1127,6 +1127,11 @@ def petersenGraphThreeColoring : SimpleGraph.petersenGraph.Coloring (Fin 3) :=
       rcases y with ⟨j, b₂⟩
       fin_cases i <;> fin_cases j <;> cases b₁ <;> cases b₂ <;> revert hxy <;> decide)
 
+@[simp]
+theorem petersenGraphThreeColoring_apply (x : Fin 5 × Bool) :
+    petersenGraphThreeColoring x =
+      if x.2 then ![1, 2, 2, 0, 0] x.1 else ![0, 1, 0, 1, 2] x.1 := by rfl
+
 /-- `SimpleGraph.petersenGraph` is `3`-colorable. -/
 theorem colorable_petersenGraph_three : SimpleGraph.petersenGraph.Colorable 3 :=
   ⟨petersenGraphThreeColoring⟩
@@ -1139,13 +1144,13 @@ theorem not_colorable_two_petersenGraph : ¬ SimpleGraph.petersenGraph.Colorable
     ⟨fun i ↦ (i, false), fun {i j} hij ↦ by revert i j hij; decide⟩
   exact PaperLib.SimpleGraph.cycleGraph_five_not_colorable_two ⟨c.comp hom⟩
 
-/-- The Petersen graph has chromatic number `3` (`\label{tab:comparison}`, line 615). -/
+/-- The Petersen graph has chromatic number `3` (Table 3, line 615). -/
 theorem chromaticNumber_petersenGraph : SimpleGraph.petersenGraph.chromaticNumber = 3 := by
   rw [show (3 : ℕ∞) = (2 : ℕ) + 1 by norm_num, chromaticNumber_eq_iff_colorable_not_colorable]
   exact ⟨colorable_petersenGraph_three, not_colorable_two_petersenGraph⟩
 
 /-- The Möbius ladder $M_n$ on `ZMod (2 * n)`, consisting of the `2n`-cycle steps `±1` together
-with the opposite rungs `u ↔ u + n` (`\label{tab:comparison}`, line 616). -/
+with the opposite rungs `u ↔ u + n` (Table 3, line 616). -/
 def mobiusLadderGraph (n : ℕ) : SimpleGraph (ZMod (2 * n)) where
   Adj u v := u ≠ v ∧
     (v = u + 1 ∨ u = v + 1 ∨ v = u + (n : ZMod (2 * n)) ∨ u = v + (n : ZMod (2 * n)))
@@ -1212,7 +1217,7 @@ theorem chromaticNumber_mobiusLadderGraph_of_odd {n : ℕ} (hn : Odd n) (h3 : 3 
   omega
 
 /-- For even `n ≥ 4`, `mobiusLadderGraph n` has chromatic number `3`
-(`\label{tab:comparison}`, line 616). -/
+(Table 3, line 616). -/
 theorem chromaticNumber_mobiusLadderGraph_of_even {n : ℕ} (hn : Even n) (h4 : 4 ≤ n) :
     (mobiusLadderGraph n).chromaticNumber = 3 := by
   have hne : NeZero (2 * n) := ⟨by omega⟩

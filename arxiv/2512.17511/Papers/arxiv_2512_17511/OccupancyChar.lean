@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francois Dufour, Tomas Prieto-Rumeau,
    "Absorbing Markov Decision Processes: Geometric Properties and Sufficiency of Finite Mixtures
-   of Deterministic Policies", arXiv:2512.17511, https://arxiv.org/abs/2512.17511. Original
+   of Deterministic Policies", arXiv:2512.17511v2, https://arxiv.org/abs/2512.17511. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_17511.ConvexFace
+public import PaperLib.Analysis.Convex.Dubins
 public import Papers.arxiv_2512_17511.Model
+
+import Papers.arxiv_2512_17511.ConvexFace
 
 /-!
 # Characteristic Equations and Convex-Analytic Properties of Occupancy Measures
@@ -43,7 +45,7 @@ and the characteristic equation set `characteristicSet M` used in Sections 2.2, 
 
 - Section 2.2: `occupancyMeasure_mem_characteristicSet`,
   `characteristicSet_convex`, `isLinearlyClosed_characteristicSet`.
-- Section 4 (`\label{finite-face-equivalence}`, Proposition 3.2 of `arXiv:2510.04808`):
+- Section 4 (Theorem 4.3, `New-arXiv2.tex:729-746`; Proposition 3.2 of `arXiv:2510.04808`):
   `isLinearlyBounded_signedOccupancySet`.
 
 ## Formalization Notes
@@ -51,7 +53,7 @@ and the characteristic equation set `characteristicSet M` used in Sections 2.2, 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasurableSpace MeasureTheory Preorder ProbabilityTheory Set
 open scoped ENNReal NNReal ProbabilityTheory Topology
@@ -76,13 +78,6 @@ lemma strategicMeasure_map_zero (M : AbsorbingMDP X A d) (π : Policy M) :
   have hid : eval0 ∘ (MeasurableEquiv.piUnique (fun _ : Finset.Iic 0 ↦ X × A)).symm = id := by
     ext p : 1; simp [eval0]
   rw [hid, Measure.map_id]
-
-/-- The joint distribution of `(frestrictLe n ω, ω (n + 1))` under `strategicMeasure M π` is
-`(strategicMeasure M π).map (frestrictLe n) ⊗ₘ stepKernel M π n`. -/
-lemma strategicMeasure_map_frestrictLe_succ (M : AbsorbingMDP X A d) (π : Policy M) (n : ℕ) :
-    (strategicMeasure M π).map (fun ω : ℕ → X × A ↦ (frestrictLe n ω, ω (n + 1))) =
-      (strategicMeasure M π).map (frestrictLe n) ⊗ₘ stepKernel M π n :=
-  Kernel.map_frestrictLe_trajMeasure_compProd_eq_map_trajMeasure.symm
 
 /-- At time `0`, `(X_0, A_0) ∈ K` with probability `1` under `strategicMeasure M π`. -/
 lemma strategicMeasure_notMem_admissible_zero (M : AbsorbingMDP X A d) (π : Policy M) :
@@ -390,7 +385,8 @@ theorem characteristicSet_convex (M : AbsorbingMDP X A d) :
 
 /-- The set `characteristicSet M` (`𝒞`) is linearly closed in `SignedMeasure (X × A)`. -/
 theorem isLinearlyClosed_characteristicSet (M : AbsorbingMDP X A d) :
-    IsLinearlyClosed (characteristicSet M) := by
+    Set.IsLinearlyClosed (characteristicSet M) := by
+  rw [Set.isLinearlyClosed_iff]
   intro ν₀ ν₁
   have heq : {t : ℝ | ν₀ + t • ν₁ ∈ characteristicSet M} =
       (⋂ (s : Set (X × A)) (_hs : MeasurableSet s), {t : ℝ | 0 ≤ ν₀ s + t * ν₁ s}) ∩
@@ -487,8 +483,9 @@ lemma exists_uniform_occupancyMeasure_bound {M : AbsorbingMDP X A d}
 (Dufour–Prieto-Rumeau 2025, Proposition 3.2). -/
 theorem isLinearlyBounded_signedOccupancySet {M : AbsorbingMDP X A d}
     (hM : IsUniformlyAbsorbing M) :
-    IsLinearlyBounded (signedOccupancySet hM.1) := by
+    Set.IsLinearlyBounded (signedOccupancySet hM.1) := by
   obtain ⟨C, hC0, hC⟩ := exists_uniform_occupancyMeasure_bound hM
+  rw [Set.isLinearlyBounded_iff]
   intro ν₀ ν₁ hν₁
   have hex : ∃ s : Set (X × A), MeasurableSet s ∧ ν₁ s ≠ 0 := by
     by_contra hall

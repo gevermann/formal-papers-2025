@@ -56,22 +56,21 @@ of Lawrie and Brown (`arXiv:2510.06395v2`, `apssamp.tex`):
 - `magMomentumOp`, `magSchrodingerOp`, `magPlaneWave`, `magPlaneWave_is_solution`,
   `SatisfiesDeltaBC`, `gaugeTransform`, `gaugeTransform_magPlaneWave`,
   `gaugeTransform_magPlaneWave_helmholtz`, `satisfiesDeltaBC_iff_gaugeTransform`,
-  `aharonovBohm_bond_gluing`, `bond_amplitude_transfer`
-- `helixParam`, `helixParam_speed_sq`, `helix_vectorPotential_integral_eq_flux`,
+  `aharonovBohm_bond_gluing`, `aharonovBohm_bond_gluing_transfer`, `bond_amplitude_transfer`
+- `helixParam`, `helixParam_speed_sq`, `solenoidThetaHat`, `solenoidVectorPotential`,
+  `helix_vectorPotential_integral_eq_flux`, `helixDownwardParam`,
+  `helixDownward_vectorPotential_integral_eq_neg_flux`, `helixErratumParam`,
   `helix_cylindrical_order_erratum`
 
 ## Source correspondence
 
 - `apssamp.tex`:
-  - Section 2 (`\label{sec: Modelling the Filter via Quantum Graph Theory}`, lines 209–252):
+  - Section 2 (`apssamp.tex` lines 209–252):
     metric graph $\Gamma(\mathcal{V}, \mathcal{E}, L)$, star
-    $\mathcal{S}_m = \{l_m, r_m, d_m, u_m\}$, Eqs. (`\ref{eq:schrodinger}`),
-    (`\ref{eq:schrodingersolution}`), (`\ref{eq:continuity}`), (`\ref{eq:kirchoff}`),
-    (`\ref{eq:gaugetransformedcontinuity}`), (`\ref{eq:gaugetransformedkirchoff}`),
-    and (`\ref{eq:aharonovbohm}`).
-  - Section 2 (`\label{eq:transfer}`, lines 303–332): helical parameterization $\mathbf{r}_u$,
+    $\mathcal{S}_m = \{l_m, r_m, d_m, u_m\}$, Eqs. (1), (2), (3), (4), (6), (7), and (8).
+  - Section 2 (`apssamp.tex` lines 303–332): helical parameterization $\mathbf{r}_u$,
     vector potential $\mathbf{A}$, line integral $\int_u \mathbf{A} \cdot d\mathbf{r}_u = \Phi$,
-    and bond amplitude transfer relations.
+    and bond amplitude transfer relations (Eq. (20)).
 -/
 
 public section
@@ -200,8 +199,7 @@ lemma magMomentumOp_def (A : ℝ) (ψ : ℝ → ℂ) (z : ℝ) :
 lemma magSchrodingerOp_def (A : ℝ) (ψ : ℝ → ℂ) (z : ℝ) :
     magSchrodingerOp A ψ z = magMomentumOp A (magMomentumOp A ψ) z := rfl
 
-/-- Plane-wave Bloch solution on edge $e$ attached to vertex $m$
-(Eq. (`\ref{eq:schrodingersolution}`)):
+/-- Plane-wave Bloch solution on edge $e$ attached to vertex $m$ (Eq. (2)):
 $$\psi_{m,e}(z) = e^{i(\kappa_y m \ell - A_{m,e} z)} \left(a^{\mathrm{out}}_e e^{i k z} +
 a^{\mathrm{in}}_e e^{-i k z}\right).$$ -/
 @[expose] noncomputable def magPlaneWave (k κ_y ℓ A : ℝ) (m : ℤ) (aOut aIn : ℂ) (z : ℝ) : ℂ :=
@@ -284,7 +282,7 @@ private lemma magMomentumOp_magPlaneWave (k κ_y ℓ A : ℝ) (m : ℤ) (aOut aI
   simp only [I_sq]
   ring
 
-/-- Verification of Eq. (`\ref{eq:schrodinger}`): every plane wave
+/-- Verification of Eq. (1): every plane wave
 `magPlaneWave k κ_y ℓ A m aOut aIn` solves the one-dimensional magnetic Schrödinger equation
 $(-i \partial_z + A)^2 \psi = k^2 \psi$ identically on $\mathbb{R}$. -/
 theorem magPlaneWave_is_solution (k κ_y ℓ A : ℝ) (m : ℤ) (aOut aIn : ℂ) (z : ℝ) :
@@ -296,7 +294,7 @@ theorem magPlaneWave_is_solution (k κ_y ℓ A : ℝ) (m : ℤ) (aOut aIn : ℂ)
 
 /-- $\delta$-type vertex boundary conditions at vertex $m$ with strength parameter
 $\lambda \in \mathbb{C}$ and edge magnetic potentials $A_e \in \mathbb{R}$
-(Eqs. (`\ref{eq:continuity}`) and (`\ref{eq:kirchoff}`)): continuity $\psi_e(0) = \psi_{e'}(0)$
+(Eqs. (3) and (4)): continuity $\psi_e(0) = \psi_{e'}(0)$
 across all $e, e' \in \mathcal{S}_m$, and
 $\sum_{e \in \mathcal{S}_m} (\partial_z \psi_e(0) - i A_e \psi_e(0)) = \lambda \psi_l(0)$. -/
 def SatisfiesDeltaBC (lam : ℂ) (A : StarChannel → ℝ) (ψ : StarChannel → ℝ → ℂ) : Prop :=
@@ -392,9 +390,8 @@ private lemma deriv_gaugeTransform_zero {A : ℝ} {ψ : ℝ → ℂ} (hψ : Diff
   simpa using hprod.deriv
 
 /-- Equivalence of $\delta$-type vertex boundary conditions on $\psi$ with standard potential-free
-Kirchhoff–$\delta$ conditions on $\phi_e = \mathrm{gaugeTransform}(A_e, \psi_e)$ (Eqs.
-(`\ref{eq:gaugetransformedcontinuity}`)–(`\ref{eq:gaugetransformedkirchoff}`)) when
-$A_l = A_r = 0$ and $A_d = -A_u$. -/
+Kirchhoff–$\delta$ conditions on $\phi_e = \mathrm{gaugeTransform}(A_e, \psi_e)$
+(Eqs. (6)–(7)) when $A_l = A_r = 0$ and $A_d = -A_u$. -/
 theorem satisfiesDeltaBC_iff_gaugeTransform {lam : ℂ} {A : StarChannel → ℝ}
     (hAl : A .l = 0) (hAr : A .r = 0) (hAdu : A .d = -A .u)
     {ψ : StarChannel → ℝ → ℂ} (hψ : ∀ e, DifferentiableAt ℝ (ψ e) 0) :
@@ -448,18 +445,54 @@ theorem satisfiesDeltaBC_iff_gaugeTransform {lam : ℂ} {A : StarChannel → ℝ
     rw [hderiv_sum, hsumA, ofReal_zero, mul_zero, zero_mul, add_zero] at hflux
     exact hflux
 
-/-- Aharonov–Bohm bond gluing relation (Eq. (`\ref{eq:aharonovbohm}`)): if
-$\phi_u(z) = e^{i A_u z}\psi_u(z)$ and $\phi_d(0) = \psi_d(0)$ satisfy physical continuity
-$\psi_u(\ell_\mu) = \psi_d(0)$ with integrated flux $\Phi = A_u \ell_\mu$, then
-$\phi_u(\ell_\mu) = e^{i\Phi} \phi_d(0)$. -/
+/-- Aharonov–Bohm bond gluing relation following directly from the line-237 gauge transformation
+`gaugeTransform A_u ψ_u z = e^{i A_u z} ψ_u(z)`: if $\phi_u(z) = e^{i A_u z}\psi_u(z)$ and
+$\phi_d(0) = \psi_d(0)$ satisfy physical continuity $\psi_u(\ell_\mu) = \psi_d(0)$ with
+integrated flux $\Phi = A_u \ell_\mu$, then $\phi_u(\ell_\mu) = e^{i\Phi} \phi_d(0)$
+(equivalently, $e^{-i\Phi}\phi_u(\ell_\mu) = \phi_d(0)$). Note that `apssamp.tex` Eq. (8)
+(line 250) and lines 318–322 write the opposite flux sign
+$e^{i\Phi}\phi_{m,u}(\ell_\mu) = \phi_{m+\mu,d}(0)$ (corresponding to `gaugeTransform (-A)` or
+reversing $\Phi \mapsto -\Phi$; see `aharonovBohm_bond_gluing_transfer` and
+`README.md ## Formalization Notes`). -/
 theorem aharonovBohm_bond_gluing {A_u ℓ_μ Φ : ℝ} (hΦ : A_u * ℓ_μ = Φ)
     {ψ_u ψ_d : ℝ → ℂ} (hglue : ψ_u ℓ_μ = ψ_d 0) :
     gaugeTransform A_u ψ_u ℓ_μ = exp (I * (Φ : ℂ)) * gaugeTransform (-A_u) ψ_d 0 := by
   simp only [gaugeTransform_def, ofReal_zero, mul_zero, Complex.exp_zero, one_mul, hΦ, hglue]
 
-/-- Bond amplitude transfer relations (Eq. (`\ref{eq:transfer}`)): Bloch periodicity and
-Aharonov–Bohm phase matching $e^{i\Phi}\phi_{m,u}(\ell_\mu) = \phi_{m+\mu, d}(0)$ and
-$e^{-i\Phi}\phi_{m,d}(\ell_\mu) = \phi_{m-\mu, u}(0)$ yield
+/-- Aharonov–Bohm bond gluing in the phase convention of `apssamp.tex` Eq. (8) and lines 318–322:
+under the inverse gauge transformation `gaugeTransform (-A)` (equivalently, using
+`gaugeTransform A` with opposite flux sign $A_u \ell_\mu = -\Phi$), physical continuity
+$\psi_{m,u}(\ell_\mu) = \psi_{m+\mu,d}(0)$ and $\psi_{m,d}(\ell_\mu) = \psi_{m-\mu,u}(0)$ with
+$A_d = -A_u$ and $A_u \ell_\mu = \Phi$ give
+$$e^{i\Phi}\phi_{m,u}(\ell_\mu) = \phi_{m+\mu,d}(0) \qquad\text{and}\qquad
+e^{-i\Phi}\phi_{m,d}(\ell_\mu) = \phi_{m-\mu,u}(0),$$
+matching the phase-matching hypotheses of `bond_amplitude_transfer` and all downstream scattering
+and resonance results. -/
+theorem aharonovBohm_bond_gluing_transfer {A_u ℓ_μ Φ : ℝ} (hΦ : A_u * ℓ_μ = Φ)
+    {ψ_mu ψ_mpd ψ_md ψ_mmu : ℝ → ℂ}
+    (hglueU : ψ_mu ℓ_μ = ψ_mpd 0) (hglueD : ψ_md ℓ_μ = ψ_mmu 0) :
+    exp (I * (Φ : ℂ)) * gaugeTransform (-A_u) ψ_mu ℓ_μ = gaugeTransform A_u ψ_mpd 0 ∧
+      exp (-I * (Φ : ℂ)) * gaugeTransform A_u ψ_md ℓ_μ = gaugeTransform (-A_u) ψ_mmu 0 := by
+  constructor
+  · simp only [gaugeTransform_def, ofReal_neg, mul_zero, ofReal_zero, Complex.exp_zero, one_mul,
+      neg_mul, hglueU]
+    rw [← mul_assoc, ← Complex.exp_add]
+    have harg : I * (Φ : ℂ) + I * -((A_u * ℓ_μ : ℝ) : ℂ) = 0 := by
+      rw [hΦ]
+      ring
+    rw [harg, Complex.exp_zero, one_mul]
+  · simp only [gaugeTransform_def, mul_zero, ofReal_zero, Complex.exp_zero, one_mul, hglueD]
+    rw [← mul_assoc, ← Complex.exp_add]
+    have harg : -I * (Φ : ℂ) + I * ((A_u * ℓ_μ : ℝ) : ℂ) = 0 := by
+      rw [hΦ]
+      ring
+    rw [harg, Complex.exp_zero, one_mul]
+
+/-- Bond amplitude transfer relations (Eq. (20)): using the `apssamp.tex` lines 318–322 / Eq. (8)
+Aharonov–Bohm phase-matching convention
+$e^{i\Phi}\phi_{m,u}(\ell_\mu) = \phi_{m+\mu, d}(0)$ and
+$e^{-i\Phi}\phi_{m,d}(\ell_\mu) = \phi_{m-\mu, u}(0)$ (verified in
+`aharonovBohm_bond_gluing_transfer`) together with Bloch periodicity yields
 $a^{\mathrm{in}}_d = e^{ik\ell_\mu} e^{-i(\kappa_y \mu \ell - \Phi)} a^{\mathrm{out}}_u$ and
 $a^{\mathrm{in}}_u = e^{ik\ell_\mu} e^{i(\kappa_y \mu \ell - \Phi)} a^{\mathrm{out}}_d$. -/
 theorem bond_amplitude_transfer (k κ_y ℓ ℓ_μ Φ : ℝ) (μ : ℕ)
@@ -578,6 +611,59 @@ lemma helixParam_apply_one (R ℓ_μ s : ℝ) :
 lemma helixParam_apply_two (R ℓ_μ s : ℝ) :
     helixParam R ℓ_μ s 2 = R * Real.sin (2 * Real.pi * s / ℓ_μ) := rfl
 
+private lemma hasDerivAt_cylHelix (R ω v s : ℝ) :
+    HasDerivAt
+      (fun t : ℝ ↦
+        (!₂[R * Real.cos (ω * t), t * v, R * Real.sin (ω * t)] : EuclideanSpace ℝ (Fin 3)))
+      !₂[-R * ω * Real.sin (ω * s), v, R * ω * Real.cos (ω * s)] s := by
+  have harg : HasDerivAt (fun t : ℝ ↦ ω * t) ω s := by
+    simpa using (hasDerivAt_id s).const_mul ω
+  have h0_coord : HasDerivAt (fun t : ℝ ↦ R * Real.cos (ω * t))
+      (-R * ω * Real.sin (ω * s)) s := by
+    simpa [mul_assoc, mul_comm, mul_left_comm] using harg.cos.const_mul R
+  have h1_coord : HasDerivAt (fun t : ℝ ↦ t * v) v s := by
+    simpa [one_mul] using (hasDerivAt_id s).mul_const v
+  have h2_coord : HasDerivAt (fun t : ℝ ↦ R * Real.sin (ω * t))
+      (R * ω * Real.cos (ω * s)) s := by
+    simpa [mul_assoc, mul_comm, mul_left_comm] using harg.sin.const_mul R
+  set vec : Fin 3 → ℝ := ![-R * ω * Real.sin (ω * s), v, R * ω * Real.cos (ω * s)]
+  have hcoord_deriv : ∀ i : Fin 3,
+      HasDerivAt
+        (fun t : ℝ ↦
+          (EuclideanSpace.equiv (Fin 3) ℝ
+            (!₂[R * Real.cos (ω * t), t * v, R * Real.sin (ω * t)] :
+              EuclideanSpace ℝ (Fin 3))) i)
+        (vec i) s := by
+    intro i
+    fin_cases i
+    · simpa [vec] using h0_coord
+    · simpa [vec] using h1_coord
+    · simpa [vec] using h2_coord
+  have hpi : HasDerivAt
+      (fun t : ℝ ↦
+        EuclideanSpace.equiv (Fin 3) ℝ
+          (!₂[R * Real.cos (ω * t), t * v, R * Real.sin (ω * t)] :
+            EuclideanSpace ℝ (Fin 3)))
+      vec s := hasDerivAt_pi.mpr hcoord_deriv
+  have hcomp :=
+    (EuclideanSpace.equiv (Fin 3) ℝ).symm.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt s hpi
+  simpa [Function.comp_def, vec] using hcomp
+
+private lemma hasDerivAt_helixParam (R ℓ_μ s : ℝ) :
+    HasDerivAt (helixParam R ℓ_μ)
+      !₂[-R * (2 * Real.pi / ℓ_μ) * Real.sin (2 * Real.pi * s / ℓ_μ),
+         Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2),
+         R * (2 * Real.pi / ℓ_μ) * Real.cos (2 * Real.pi * s / ℓ_μ)] s := by
+  have hfn : helixParam R ℓ_μ = fun t : ℝ ↦
+      (!₂[R * Real.cos ((2 * Real.pi / ℓ_μ) * t),
+          t * Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2),
+          R * Real.sin ((2 * Real.pi / ℓ_μ) * t)] : EuclideanSpace ℝ (Fin 3)) := by
+    ext t i
+    fin_cases i <;> simp [helixParam, mul_div_assoc', mul_comm]
+  rw [hfn]
+  simpa [mul_div_assoc', mul_comm, mul_left_comm, mul_assoc] using
+    hasDerivAt_cylHelix R (2 * Real.pi / ℓ_μ) (Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2)) s
+
 /-- The tangent vector of `helixParam R ℓ_μ` at `s` has Euclidean norm squared equal to $1$
 whenever $2\pi R \le \ell_\mu$, confirming that $s \in [0, \ell_\mu]$ is an arc-length
 parameterization of total length $\ell_\mu$. -/
@@ -585,56 +671,17 @@ theorem helixParam_speed_sq {R ℓ_μ : ℝ} (hR : (2 * Real.pi * R / ℓ_μ) ^ 
     (s : ℝ) :
     ‖deriv (helixParam R ℓ_μ) s‖ ^ 2 = 1 := by
   set c : ℝ := 2 * Real.pi / ℓ_μ
-  set v : ℝ := Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2)
-  have harg : HasDerivAt (fun t : ℝ ↦ c * t) c s := by
-    simpa [c] using (hasDerivAt_id s).const_mul c
-  have h0_coord : HasDerivAt (fun t : ℝ ↦ R * Real.cos (2 * Real.pi * t / ℓ_μ))
-      (-R * c * Real.sin (c * s)) s := by
-    have hcos : HasDerivAt (fun t : ℝ ↦ Real.cos (c * t)) (-Real.sin (c * s) * c) s :=
-      harg.cos
-    have hfn : (fun t : ℝ ↦ R * Real.cos (2 * Real.pi * t / ℓ_μ)) =
-        (fun t : ℝ ↦ R * Real.cos (c * t)) := by
-      ext t; simp [c, mul_div_assoc', mul_comm]
-    rw [hfn]
-    simpa [mul_assoc, mul_comm, mul_left_comm] using hcos.const_mul R
-  have h1_coord : HasDerivAt (fun t : ℝ ↦ t * v) v s := by
-    simpa [one_mul] using (hasDerivAt_id s).mul_const v
-  have h2_coord : HasDerivAt (fun t : ℝ ↦ R * Real.sin (2 * Real.pi * t / ℓ_μ))
-      (R * c * Real.cos (c * s)) s := by
-    have hsin : HasDerivAt (fun t : ℝ ↦ Real.sin (c * t)) (Real.cos (c * s) * c) s :=
-      harg.sin
-    have hfn : (fun t : ℝ ↦ R * Real.sin (2 * Real.pi * t / ℓ_μ)) =
-        (fun t : ℝ ↦ R * Real.sin (c * t)) := by
-      ext t; simp [c, mul_div_assoc', mul_comm]
-    rw [hfn]
-    simpa [mul_assoc, mul_comm, mul_left_comm] using hsin.const_mul R
-  set vec : Fin 3 → ℝ := ![-R * c * Real.sin (c * s), v, R * c * Real.cos (c * s)]
-  have hcoord_deriv : ∀ i : Fin 3,
-      HasDerivAt (fun t : ℝ ↦ (EuclideanSpace.equiv (Fin 3) ℝ (helixParam R ℓ_μ t)) i)
-        (vec i) s := by
-    intro i
-    fin_cases i
-    · simpa [vec, helixParam, c] using h0_coord
-    · simpa [vec, helixParam, v] using h1_coord
-    · simpa [vec, helixParam, c] using h2_coord
-  have hpi : HasDerivAt (fun t : ℝ ↦ EuclideanSpace.equiv (Fin 3) ℝ (helixParam R ℓ_μ t))
-      vec s := hasDerivAt_pi.mpr hcoord_deriv
-  have hderiv_helix : HasDerivAt (helixParam R ℓ_μ)
-      ((EuclideanSpace.equiv (Fin 3) ℝ).symm vec) s := by
-    have hcomp :=
-      (EuclideanSpace.equiv (Fin 3) ℝ).symm.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt s hpi
-    simpa [Function.comp_def] using hcomp
-  rw [hderiv_helix.deriv, EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
-  have hnorm_vec : ∀ i : Fin 3,
-      ‖((EuclideanSpace.equiv (Fin 3) ℝ).symm vec) i‖ ^ 2 = (vec i) ^ 2 := by
-    intro i
+  rw [(hasDerivAt_helixParam R ℓ_μ s).deriv, EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
+  have hnorm : ∀ a b d : ℝ,
+      ‖(!₂[a, b, d] : EuclideanSpace ℝ (Fin 3)) 0‖ ^ 2 +
+        ‖(!₂[a, b, d] : EuclideanSpace ℝ (Fin 3)) 1‖ ^ 2 +
+        ‖(!₂[a, b, d] : EuclideanSpace ℝ (Fin 3)) 2‖ ^ 2 = a ^ 2 + b ^ 2 + d ^ 2 := by
+    intro a b d
     simp [Real.norm_eq_abs, sq_abs]
-  rw [hnorm_vec 0, hnorm_vec 1, hnorm_vec 2]
-  dsimp [vec, v]
-  have hsqrt : (Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2)) ^ 2 =
-      1 - (2 * Real.pi * R / ℓ_μ) ^ 2 :=
-    Real.sq_sqrt (sub_nonneg.mpr hR)
-  rw [hsqrt]
+  rw [hnorm]
+  rw [Real.sq_sqrt (sub_nonneg.mpr hR)]
+  have harg : 2 * Real.pi * s / ℓ_μ = c * s := by simp [c]; ring
+  rw [harg]
   have htrig : Real.sin (c * s) ^ 2 + Real.cos (c * s) ^ 2 = 1 :=
     Real.sin_sq_add_cos_sq _
   calc
@@ -648,33 +695,183 @@ theorem helixParam_speed_sq {R ℓ_μ : ℝ} (hR : (2 * Real.pi * R / ℓ_μ) ^ 
       rw [heq]
       ring
 
-/-- Verification of Section 2 (`apssamp.tex`, lines 313–315): integrating the Coulomb-gauge
-solenoid vector potential
-$\mathbf{A} = \frac{\Phi}{2\pi R} \hat{\Theta}$ along the helical bond $u$ of azimuthal rate
-$d\Theta/ds = 2\pi / \ell_\mu$ yields the enclosed magnetic flux $\Phi$:
-$$\int_0^{\ell_\mu} \frac{\Phi}{2\pi R} \cdot \frac{2\pi}{\ell_\mu} R\, ds = \Phi.$$ -/
-theorem helix_vectorPotential_integral_eq_flux {Φ R ℓ_μ : ℝ} (hR : R ≠ 0) (hℓ : ℓ_μ ≠ 0) :
-    (∫ _ in (0 : ℝ)..ℓ_μ, (Φ / (2 * Real.pi * R)) * ((2 * Real.pi / ℓ_μ) * R)) = Φ := by
+/-- Azimuthal unit vector $\hat{\Theta}(X, Y, Z) = \frac{1}{\sqrt{X^2 + Z^2}}(-Z, 0, X)$
+in cylindrical coordinates $(X, Y, Z) \to (R, Y, \Theta)$ around the solenoid $Y$-axis
+(Section 2, `apssamp.tex` lines 304–307). -/
+@[expose] noncomputable def solenoidThetaHat
+    (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+  let r : ℝ := Real.sqrt (x 0 ^ 2 + x 2 ^ 2)
+  (1 / r) • !₂[-x 2, 0, x 0]
+
+/-- Coulomb-gauge magnetic vector potential $\mathbf{A} = \frac{\Phi}{2\pi R} \hat{\Theta}$
+on $\mathbb{R}^3$ for a solenoid along the $Y$-axis carrying magnetic flux $\Phi$
+(Section 2, `apssamp.tex` lines 304–306), where $R = \sqrt{X^2 + Z^2}$. -/
+@[expose] noncomputable def solenoidVectorPotential (Φ : ℝ)
+    (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+  let r : ℝ := Real.sqrt (x 0 ^ 2 + x 2 ^ 2)
+  (Φ / (2 * Real.pi * r)) • solenoidThetaHat x
+
+/-- Away from the solenoid axis ($X^2 + Z^2 \ne 0$), `solenoidThetaHat` has unit Euclidean
+norm. -/
+theorem solenoidThetaHat_norm_sq {x : EuclideanSpace ℝ (Fin 3)} (hx : x 0 ^ 2 + x 2 ^ 2 ≠ 0) :
+    ‖solenoidThetaHat x‖ ^ 2 = 1 := by
+  have hnonneg : 0 ≤ x 0 ^ 2 + x 2 ^ 2 := add_nonneg (sq_nonneg _) (sq_nonneg _)
+  have h0 : (!₂[-x 2, 0, x 0] : EuclideanSpace ℝ (Fin 3)) 0 = -x 2 := rfl
+  have h1 : (!₂[-x 2, 0, x 0] : EuclideanSpace ℝ (Fin 3)) 1 = 0 := rfl
+  have h2 : (!₂[-x 2, 0, x 0] : EuclideanSpace ℝ (Fin 3)) 2 = x 0 := rfl
+  rw [solenoidThetaHat, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, one_div, inv_pow,
+    Real.sq_sqrt hnonneg, EuclideanSpace.norm_sq_eq, Fin.sum_univ_three, h0, h1, h2]
+  simp only [Real.norm_eq_abs, sq_abs, neg_sq, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+    zero_pow, add_zero]
+  rw [add_comm (x 2 ^ 2) (x 0 ^ 2)]
+  exact inv_mul_cancel₀ hx
+
+private lemma solenoidVectorPotential_cylHelix_inner {Φ R ω v s : ℝ} (hR : R ≠ 0) :
+    let γ : ℝ → EuclideanSpace ℝ (Fin 3) :=
+      fun t ↦ !₂[R * Real.cos (ω * t), t * v, R * Real.sin (ω * t)]
+    inner ℝ (solenoidVectorPotential Φ (γ s)) (deriv γ s) = Φ * ω / (2 * Real.pi) := by
+  intro γ
+  rw [(hasDerivAt_cylHelix R ω v s).deriv]
+  have hγ0 : γ s 0 = R * Real.cos (ω * s) := rfl
+  have hγ2 : γ s 2 = R * Real.sin (ω * s) := rfl
+  have hrad_sq : (γ s 0) ^ 2 + (γ s 2) ^ 2 = R ^ 2 := by
+    rw [hγ0, hγ2]
+    calc
+      (R * Real.cos (ω * s)) ^ 2 + (R * Real.sin (ω * s)) ^ 2
+        = R ^ 2 * (Real.cos (ω * s) ^ 2 + Real.sin (ω * s) ^ 2) := by ring
+      _ = R ^ 2 * 1 := by rw [Real.cos_sq_add_sin_sq]
+      _ = R ^ 2 := mul_one _
+  have hsqrt_sq : Real.sqrt ((γ s 0) ^ 2 + (γ s 2) ^ 2) ^ 2 = R ^ 2 := by
+    rw [hrad_sq, Real.sq_sqrt (sq_nonneg R)]
   have hpi : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
-  have hconst : (Φ / (2 * Real.pi * R)) * ((2 * Real.pi / ℓ_μ) * R) = Φ / ℓ_μ := by
-    field_simp [hR, hℓ, hpi]
-  simp only [hconst, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+  rw [solenoidVectorPotential, solenoidThetaHat, real_inner_smul_left, real_inner_smul_left]
+  rw [PiLp.inner_apply, Fin.sum_univ_three]
+  simp only [RCLike.inner_apply, conj_trivial, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val, hγ0, hγ2, mul_zero, add_zero]
+  have hdot :
+      (-R * ω * Real.sin (ω * s)) * -(R * Real.sin (ω * s)) +
+          (R * ω * Real.cos (ω * s)) * (R * Real.cos (ω * s)) =
+        R ^ 2 * ω := by
+    calc
+      (-R * ω * Real.sin (ω * s)) * -(R * Real.sin (ω * s)) +
+          (R * ω * Real.cos (ω * s)) * (R * Real.cos (ω * s))
+        = R ^ 2 * ω * (Real.sin (ω * s) ^ 2 + Real.cos (ω * s) ^ 2) := by ring
+      _ = R ^ 2 * ω * 1 := by rw [Real.sin_sq_add_cos_sq]
+      _ = R ^ 2 * ω := mul_one _
+  rw [hdot]
+  set r : ℝ := Real.sqrt ((γ s 0) ^ 2 + (γ s 2) ^ 2)
+  have hrr : r * r = R ^ 2 := by
+    simpa [sq] using hsqrt_sq
+  calc
+    Φ / (2 * Real.pi * r) * (1 / r * (R ^ 2 * ω))
+      = Φ * ω * R ^ 2 / (2 * Real.pi * (r * r)) := by ring
+    _ = Φ * ω * R ^ 2 / (2 * Real.pi * R ^ 2) := by rw [hrr]
+    _ = Φ * ω / (2 * Real.pi) := by
+        field_simp [hR, hpi]
+
+/-- Pointwise evaluation of the 3D dot product $\mathbf{A}(\mathbf{r}_u(s)) \cdot \mathbf{r}_u'(s)$
+along the upward helical bond `helixParam R ℓ_μ` (Section 2, `apssamp.tex` lines 313–315):
+for $R \ne 0$ and $\ell_\mu \ne 0$, the integrand equals $\Phi / \ell_\mu$ (and for $R > 0$,
+$\frac{\Phi}{2\pi R} \cdot \frac{2\pi}{\ell_\mu} R$). -/
+lemma solenoidVectorPotential_helixParam_inner {Φ R ℓ_μ : ℝ} (hR : R ≠ 0) (hℓ : ℓ_μ ≠ 0)
+    (s : ℝ) :
+    inner ℝ (solenoidVectorPotential Φ (helixParam R ℓ_μ s)) (deriv (helixParam R ℓ_μ) s) =
+      Φ / ℓ_μ := by
+  have hfn : helixParam R ℓ_μ = fun t : ℝ ↦
+      (!₂[R * Real.cos ((2 * Real.pi / ℓ_μ) * t),
+          t * Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2),
+          R * Real.sin ((2 * Real.pi / ℓ_μ) * t)] : EuclideanSpace ℝ (Fin 3)) := by
+    ext t i
+    fin_cases i <;> simp [helixParam, mul_div_assoc', mul_comm]
+  rw [hfn, solenoidVectorPotential_cylHelix_inner hR]
+  have hpi : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
+  field_simp [hℓ, hpi]
+
+/-- Verification of Section 2 (`apssamp.tex`, lines 304–315): integrating the 3D Coulomb-gauge
+solenoid vector potential `solenoidVectorPotential Φ` along the helical bond `helixParam R ℓ_μ`
+over $[0, \ell_\mu]$ yields the enclosed magnetic flux $\Phi$:
+$$\int_u \mathbf{A} \cdot d\mathbf{r}_u =
+\int_0^{\ell_\mu} \langle \mathbf{A}(\mathbf{r}_u(s)), \mathbf{r}_u'(s) \rangle \, ds = \Phi.$$ -/
+theorem helix_vectorPotential_integral_eq_flux {Φ R ℓ_μ : ℝ} (hR : R ≠ 0) (hℓ : ℓ_μ ≠ 0) :
+    (∫ s in (0 : ℝ)..ℓ_μ,
+      inner ℝ (solenoidVectorPotential Φ (helixParam R ℓ_μ s))
+        (deriv (helixParam R ℓ_μ) s)) = Φ := by
+  have hconst : (fun s : ℝ ↦
+      inner ℝ (solenoidVectorPotential Φ (helixParam R ℓ_μ s)) (deriv (helixParam R ℓ_μ) s)) =
+      fun _ ↦ Φ / ℓ_μ :=
+    funext (solenoidVectorPotential_helixParam_inner hR hℓ)
+  rw [hconst]
+  simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
   field_simp [hℓ]
 
+/-- Downward helical bond parameterization $\mathbf{r}_d(s) = \mathbf{r}_u(\ell_\mu - s)$
+(`apssamp.tex`, line 311). -/
+@[expose] noncomputable def helixDownwardParam (R ℓ_μ s : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+  helixParam R ℓ_μ (ℓ_μ - s)
+
+/-- Integrating the 3D Coulomb-gauge vector potential `solenoidVectorPotential Φ` along the
+reversed downward helical bond `helixDownwardParam R ℓ_μ` yields $-\Phi$, confirming
+$A_{m,d} = -A_{m,u}$ (`apssamp.tex`, lines 217, 311, 322). -/
+theorem helixDownward_vectorPotential_integral_eq_neg_flux {Φ R ℓ_μ : ℝ}
+    (hR : R ≠ 0) (hℓ : ℓ_μ ≠ 0) :
+    (∫ s in (0 : ℝ)..ℓ_μ,
+      inner ℝ (solenoidVectorPotential Φ (helixDownwardParam R ℓ_μ s))
+        (deriv (helixDownwardParam R ℓ_μ) s)) = -Φ := by
+  have hderiv : ∀ s : ℝ,
+      deriv (helixDownwardParam R ℓ_μ) s = -deriv (helixParam R ℓ_μ) (ℓ_μ - s) := by
+    intro s
+    have hsub : HasDerivAt (fun t : ℝ ↦ ℓ_μ - t) (-1 : ℝ) s := (hasDerivAt_id s).const_sub ℓ_μ
+    have hcomp := (hasDerivAt_helixParam R ℓ_μ (ℓ_μ - s)).scomp s hsub
+    have hfn : helixDownwardParam R ℓ_μ = fun t ↦ helixParam R ℓ_μ (ℓ_μ - t) := rfl
+    rw [hfn]
+    change deriv (helixParam R ℓ_μ ∘ HSub.hSub ℓ_μ) s = -deriv (helixParam R ℓ_μ) (ℓ_μ - s)
+    rw [hcomp.deriv, (hasDerivAt_helixParam R ℓ_μ (ℓ_μ - s)).deriv]
+    simp
+  have hconst : (fun s : ℝ ↦
+      inner ℝ (solenoidVectorPotential Φ (helixDownwardParam R ℓ_μ s))
+        (deriv (helixDownwardParam R ℓ_μ) s)) = fun _ ↦ -(Φ / ℓ_μ) := by
+    ext s
+    rw [helixDownwardParam, hderiv s, inner_neg_right,
+      solenoidVectorPotential_helixParam_inner hR hℓ (ℓ_μ - s)]
+  rw [hconst]
+  simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+  field_simp [hℓ]
+
+/-- Literal $(R, Y, \Theta)$-ordered curve corresponding to the typographical swap in `apssamp.tex`
+(lines 307–310), where $Y(s) = 2\pi s / \ell_\mu$ and
+$\Theta(s) = s \sqrt{1 - (2\pi R / \ell_\mu)^2}$. -/
+@[expose] noncomputable def helixErratumParam (R ℓ_μ s : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+  !₂[R * Real.cos (s * Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2)),
+     2 * Real.pi * s / ℓ_μ,
+     R * Real.sin (s * Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2))]
+
 /-- Errata check for `apssamp.tex` (lines 307–310): if the cylindrical coordinate tuple is
-literally ordered $(R, Y, \Theta)$ so that $d\Theta/ds = \sqrt{1 - (2\pi R/\ell_\mu)^2}$, then the
-line integral $\int_0^{\ell_\mu} \frac{\Phi}{2\pi R} R \frac{d\Theta}{ds}\, ds$ evaluates to
-$\frac{\Phi \ell_\mu}{2\pi}\sqrt{1 - (2\pi R/\ell_\mu)^2}$ rather than $\Phi$ whenever
-$\frac{\ell_\mu}{2\pi}\sqrt{1 - (2\pi R/\ell_\mu)^2} \ne 1$. -/
+literally ordered $(R, Y, \Theta)$ (`helixErratumParam`) so that
+$d\Theta/ds = \sqrt{1 - (2\pi R/\ell_\mu)^2}$, then the 3D line integral
+$\int_0^{\ell_\mu} \langle \mathbf{A}(\tilde{\mathbf{r}}_u(s)),
+\tilde{\mathbf{r}}_u'(s)\rangle\, ds$ evaluates to
+$\frac{\Phi \ell_\mu}{2\pi}\sqrt{1 - (2\pi R/\ell_\mu)^2}$ rather than $\Phi$
+whenever $\frac{\ell_\mu}{2\pi}\sqrt{1 - (2\pi R/\ell_\mu)^2} \ne 1$. -/
 theorem helix_cylindrical_order_erratum {Φ R ℓ_μ : ℝ} (hR : R ≠ 0) :
-    (∫ _ in (0 : ℝ)..ℓ_μ,
-      (Φ / (2 * Real.pi * R)) * (R * Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2))) =
+    (∫ s in (0 : ℝ)..ℓ_μ,
+      inner ℝ (solenoidVectorPotential Φ (helixErratumParam R ℓ_μ s))
+        (deriv (helixErratumParam R ℓ_μ) s)) =
       Φ * (ℓ_μ / (2 * Real.pi)) * Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2) := by
-  have hpi : (2 * Real.pi : ℝ) ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
-  have hconst : (Φ / (2 * Real.pi * R)) * (R * Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2)) =
-      Φ / (2 * Real.pi) * Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2) := by
-    field_simp [hR, hpi]
-  simp only [hconst, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+  have hfn : helixErratumParam R ℓ_μ = fun t : ℝ ↦
+      (!₂[R * Real.cos (Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2) * t),
+          t * (2 * Real.pi / ℓ_μ),
+          R * Real.sin (Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2) * t)] :
+        EuclideanSpace ℝ (Fin 3)) := by
+    ext t i
+    fin_cases i <;> simp [helixErratumParam, mul_div_assoc', mul_comm]
+  have hconst : (fun s : ℝ ↦
+      inner ℝ (solenoidVectorPotential Φ (helixErratumParam R ℓ_μ s))
+        (deriv (helixErratumParam R ℓ_μ) s)) =
+      fun _ ↦ Φ * Real.sqrt (1 - (2 * Real.pi * R / ℓ_μ) ^ 2) / (2 * Real.pi) := by
+    ext s
+    rw [hfn, solenoidVectorPotential_cylHelix_inner hR]
+  rw [hconst]
+  simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
   ring
 
 end Papers.arxiv_2510_06395

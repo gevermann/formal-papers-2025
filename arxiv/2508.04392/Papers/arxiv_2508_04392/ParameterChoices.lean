@@ -46,11 +46,11 @@ Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v1`).
 
 ## Source correspondence
 
-* `\eqref{mueqn}`, `\eqref{qAeqnA}`: `nuStar`, `nuStar_pos`, `nuStar_lt_h`, `nuStar_quad_eq`,
+* Eq. (3.30), Eq. (3.31): `nuStar`, `nuStar_pos`, `nuStar_lt_h`, `nuStar_quad_eq`,
   `nuStar_ratio_eq`.
-* Theorem 3.1 (`Hypercube-Sep`, `\eqref{Spcurrent}`–`\eqref{def_d_lambda}`): `tailSumStar`,
+* Theorem 3.1 (`Hypercube-Sep`, Eqs. (3.32)–(3.34)): `tailSumStar`,
   `lambdaStar`, `lambdaStar_mem_admissibleLambdaSet`, `lambdaStar_closed_form`.
-* Corollary 3.1 (`lamda-small`, `\eqref{nu-asym}`–`\eqref{lamda-asym}`): `nuStar_isBigO`,
+* Corollary 3.1 (`lamda-small`, Eqs. (3.36)–(3.37)): `nuStar_isBigO`,
   `lambdaStar_isBigO_init`, `lambdaStar_isBigO_last`.
 
 ## Formalization Notes
@@ -67,6 +67,7 @@ open Asymptotics Filter Finset Set
 /-! ### Optimal parameter selection and closed-form formula -/
 
 /-- Optimal gap-jump parameter `ν*` chosen as the positive root balancing `qLower` and `qUpper`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nuStar (d : ℕ) (h : ℝ) : ℝ :=
   -(1 - h) / 2 +
     ((1 - h) / 2) * Real.sqrt (1 + 4 * h / (1 - h) ^ 2 * (1 - (h / (h + 1)) ^ (d - 1)))
@@ -174,6 +175,7 @@ theorem qLower_one_lt_one {d : ℕ} (hd : 2 ≤ d) {h : ℝ} (hh0 : 0 < h) (hh1 
   linarith
 
 /-- Optimal 1-indexed tail-sum sequence (`S*_1 = 1`, `S*_0 = 0` unused). -/
+@[nolint defsWithUnderscore]
 noncomputable def tailSumStar (d : ℕ) (h : ℝ) : ℕ → ℝ
   | 0 => 0
   | 1 => 1
@@ -210,6 +212,7 @@ theorem tailSumStar_succ (d : ℕ) (h : ℝ) {p : ℕ} (hp : 1 ≤ p) :
   rfl
 
 /-- Optimal weight vector `λ*` defined by successive differences of `tailSumStar`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaStar (d : ℕ) (h : ℝ) (p : Fin d) : ℝ :=
   if (p : ℕ) + 1 < d then tailSumStar d h (p.1 + 1) - tailSumStar d h (p.1 + 2)
   else tailSumStar d h d

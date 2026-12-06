@@ -21,11 +21,11 @@ import Mathlib.Topology.MetricSpace.Pseudo.Pi
 /-!
 # Behavioral Equations, Coinductive Semantics, and Extended Structure Maps
 
-Formalizes Section 4 (`\ref{sec:behaveq}`) and Subsection 4.1 of `arXiv:2507.10980`:
+Formalizes Section 4 and Subsection 4.1 of `arXiv:2507.10980`:
 - Probabilistic Kleene automata `PKAAutomaton Γ S` and the behavioral operator `τ`.
 - Depth-congruence shift theorem (`extendSR_sub_agreeDepth`), the sharp repair of Lemma
   `lem:contractive` (`tau_dist_le_half_of_eq_totalMass` and `tauProb_contractingWith`), and the
-  Case-1 disproof `lem_contractive_counterexample` on unrestricted signed measures.
+  counterexample `lem_contractive_counterexample` on unrestricted signed measures.
 - Coinductive semantics `sem` via Banach's fixed point theorem (`eq:semantics`) and the total-mass
   identity `evalUniv_comp_semHom` (`eq:evalisone`).
 - Extended structure map `structTree` (`θ_A`), finite tree induction, variable support invariant
@@ -250,7 +250,7 @@ theorem tau_dist_le_half_of_eq_totalMass {Γ S : Type*} [Fintype Γ] [Fintype S]
     rw [hdist_eq]
     simpa [pow_succ'] using hle
 
-/-- **Case-1 Counterexample for Lemma `lem:contractive` (`main.tex:501-504`)**:
+/-- **Counterexample for Lemma `lem:contractive` (`main.tex:501-504`)**:
 without restricting to equal-total-mass signed measures (e.g. `𝒟(ℕ^(Σ*))`), `τ` is NOT
 contractive on `S → 𝒮(ℕ^(Σ*))`: for `θ(s) = a • s`, `f₀ = 0` and `f₁ = δ_∅` are both fixed points
 at distance `1`. -/
@@ -409,7 +409,8 @@ noncomputable def semHom [Fintype Γ] [Fintype S] (A : PKAAutomaton Γ S) :
 theorem semHom_X_inl [Fintype Γ] [Fintype S] (A : PKAAutomaton Γ S) (w : FreeMonoid Γ) :
     A.semHom (MvPolynomial.X (Sum.inl w)) =
       MRAlgebra.act (R := ℝ) w (MRAlgebra.eps (M := FreeMonoid Γ) (R := ℝ)) := by
-  simp [semHom]
+  change extendSR A.semSigned (MvPolynomial.X (Sum.inl w)) = _
+  simp
 
 /-- Value of `A.semHom` on `w • s`. -/
 @[simp]
@@ -628,9 +629,8 @@ theorem structTree_X_inl [Fintype Γ] (A : PKAAutomaton Γ S) (B : FiniteTree Γ
 @[simp]
 theorem structTree_empty [Fintype Γ] (A : PKAAutomaton Γ S) :
     A.structTree FiniteTree.empty = AlgHom.id ℝ (FreeSRAlgebra Γ S) := by
-  have hne : ¬ (FiniteTree.empty : FiniteTree Γ).carrier.Nonempty := by
-    simp
-  unfold structTree
+  have hne : ¬ (FiniteTree.empty : FiniteTree Γ).carrier.Nonempty := by simp
+  change (structTreeAux A FiniteTree.empty).1 = _
   rw [structTreeAux]
   simp only [hne, ↓reduceDIte]
 

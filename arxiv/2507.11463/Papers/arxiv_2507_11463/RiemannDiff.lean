@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hajrudin Fejzić, "The
    Marcinkiewicz-Zygmund Property for Riemann Differences with Geometric Nodes",
-   arXiv:2507.11463, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
+   arXiv:2507.11463v2, https://arxiv.org/abs/2507.11463. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,8 +21,8 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 /-!
 # Riemann Differences, Peano Differentiability, and the MZ Equivalence
 
-Formalizes Section 1 and Section 2 of `arXiv:2507.11463` (`Th8.tex`,
-lines 52–235): the Lagrange moment system, the implication from Peano differentiability to Riemann
+Formalizes Section 1 and Section 2 of `arXiv:2507.11463v2` (`Th11.tex`,
+lines 62–241): the Lagrange moment system, the implication from Peano differentiability to Riemann
 differentiability, the equivalence between Peano-Riemann recovery and the Marcinkiewicz-Zygmund
 (MZ) property, counterexamples showing necessity of continuity, measurability, and lower-order
 Peano derivatives, and rescaling invariance of the difference order and MZ property.
@@ -34,7 +34,7 @@ Peano derivatives, and rescaling invariance of the difference order and MZ prope
   `Papers.arxiv_2507_11463.riemannWeights_sum_pow_eq`,
   `Papers.arxiv_2507_11463.riemann_isRealDifferenceOfOrder`,
   `Papers.arxiv_2507_11463.riemann_isDifferenceOfOrder`:
-  Lagrange weight evaluation and the moment identities of Eq. (1.1).
+  Lagrange weight evaluation and the moment identities of Eq. (1).
 * `Papers.arxiv_2507_11463.hasRiemannDerivAt_of_hasPeanoDerivAt`,
   `Papers.arxiv_2507_11463.riemannDeriv_eq_of_hasPeanoDerivAt`,
   `Papers.arxiv_2507_11463.hasRiemannDerivAt_of_contDiffAt`:
@@ -44,7 +44,8 @@ Peano derivatives, and rescaling invariance of the difference order and MZ prope
   equivalence of the Peano-from-Riemann implication with `HasRealMZProperty`.
 * `Papers.arxiv_2507_11463.example_2_1`,
   `Papers.arxiv_2507_11463.example_2_2`:
-  Section 2 counterexamples for non-measurable additive maps and measurable `o(h ^ (n - 2))` maps.
+  Section 2 counterexamples for Lebesgue non-measurable additive maps and measurable
+  `o(h ^ (n - 2))` maps.
 * `Papers.arxiv_2507_11463.diffOp_rescale_isDifferenceOfOrder_iff`,
   `Papers.arxiv_2507_11463.diffOp_rescale_hasMZProperty_iff`,
   `Papers.arxiv_2507_11463.realDiffOp_rescale_isRealDifferenceOfOrder_iff`,
@@ -53,8 +54,8 @@ Peano derivatives, and rescaling invariance of the difference order and MZ prope
 
 ## Source correspondence
 
-Corresponds to Section 1 (`\label{q1}`, `Th8.tex:52-118`) and Section 2 (`\label{e1}`,
-`Th8.tex:131-235`) of `arXiv:2507.11463`.
+Corresponds to Section 1 (Eq. (1), `Th11.tex:62-132`) and Section 2
+(`Th11.tex:145-241`: Examples 1–2, Definition 3, Lemma 4) of `arXiv:2507.11463v2`.
 
 ## Formalization Notes
 
@@ -414,14 +415,16 @@ private lemma countable_adjoin_rat_range {n : ℕ} (b : Fin (n + 1) → ℝ) :
 
 /-- There exists an additive map `f : ℝ → ℝ` (constructed via a Hamel extension over
 `ℚ(b_1, ..., b_{n+1})`) whose `n`-th Riemann derivative vanishes everywhere for `n ≥ 2`, yet `f`
-is nowhere continuous, not Borel measurable, and nowhere `n`-times Peano differentiable. -/
+is nowhere continuous, not Lebesgue measurable (`¬ AEMeasurable f volume` and
+`¬ NullMeasurable f volume`), and nowhere `n`-times Peano differentiable. -/
 theorem example_2_1 {n : ℕ} (hn : 2 ≤ n) {b : Fin (n + 1) → ℝ}
     (hb : Function.Injective b) :
     ∃ f : ℝ → ℝ,
       (∀ x y : ℝ, f (x + y) = f x + f y) ∧
       (∀ c : ℝ, HasRiemannDerivAt b f c 0) ∧
       (∀ c : ℝ, ¬ ContinuousAt f c) ∧
-      ¬ Measurable f ∧
+      ¬ AEMeasurable f MeasureTheory.volume ∧
+      ¬ MeasureTheory.NullMeasurable f MeasureTheory.volume ∧
       (∀ c : ℝ, ¬ PeanoDifferentiableAt f c n) := by
   let F : IntermediateField ℚ ℝ := IntermediateField.adjoin ℚ (Set.range b)
   have hF_vol : MeasureTheory.volume (F : Set ℝ) = 0 :=
@@ -455,8 +458,24 @@ theorem example_2_1 {n : ℕ} (hn : 2 ≤ n) {b : Fin (n + 1) → ℝ}
     have h := hlin α; rw [hfα, hf1, zero_mul] at h; exact one_ne_zero h
   have hnc : ∀ c : ℝ, ¬ ContinuousAt f c := fun c hc ↦
     hnotlin (Real.eq_mul_one_of_continuousAt (f := fHom) hc)
-  have hnm : ¬ Measurable f := fun hm ↦
-    hnotlin (Real.eq_mul_one_of_measurable (f := fHom) hm)
+  have hnae : ¬ AEMeasurable f MeasureTheory.volume := fun hm ↦
+    hnotlin (Real.eq_mul_one_of_aemeasurable (f := fHom) hm)
+  have hnnm : ¬ MeasureTheory.NullMeasurable f MeasureTheory.volume := fun hm ↦ by
+    let E : ℕ → Set ℝ := fun k ↦ f ⁻¹' Set.Iic (k : ℝ)
+    have hE_meas : ∀ k : ℕ, MeasureTheory.NullMeasurableSet (E k) MeasureTheory.volume :=
+      fun k ↦ hm measurableSet_Iic
+    have hcov : (Set.univ : Set ℝ) ⊆ ⋃ k : ℕ, E k := fun x _ ↦
+      Set.mem_iUnion.mpr (exists_nat_ge (f x))
+    have hnot0 : ¬ ∀ k : ℕ, MeasureTheory.volume (E k) = 0 := fun h0 ↦ by
+      have huniv : MeasureTheory.volume (Set.univ : Set ℝ) = ⊤ := Real.volume_univ
+      have hle : MeasureTheory.volume (Set.univ : Set ℝ) ≤ 0 :=
+        (MeasureTheory.measure_mono hcov).trans (MeasureTheory.measure_iUnion_null h0).le
+      rw [huniv] at hle
+      exact ENNReal.top_ne_zero (le_antisymm hle bot_le)
+    push Not at hnot0
+    obtain ⟨k, hk⟩ := hnot0
+    exact hnotlin (Real.eq_mul_one_of_bddAbove_nullMeasurableSet_volume_pos (f := fHom)
+      (hE_meas k) (pos_iff_ne_zero.mpr hk) fun _ hx ↦ hx)
   have hnp : ∀ c : ℝ, ¬ PeanoDifferentiableAt f c n := fun c hc ↦
     hnc c ((peanoDifferentiableAt_iff _ _ _).mp hc).choose_spec.continuousAt
   have hriem : ∀ c : ℝ, HasRiemannDerivAt b f c 0 := fun c ↦ by
@@ -473,7 +492,7 @@ theorem example_2_1 {n : ℕ} (hn : 2 ≤ n) {b : Fin (n + 1) → ℝ}
       ring
     simp_rw [hzero, mul_zero, zero_div]
     exact tendsto_const_nhds
-  exact ⟨f, hf_add, hriem, hnc, hnm, hnp⟩
+  exact ⟨f, hf_add, hriem, hnc, hnae, hnnm, hnp⟩
 
 /-- For any injective node family `b : Fin (n + 1) → ℝ` (`n ≥ 2`) and point `c : ℝ`, there
 exists a Borel measurable function `f : ℝ → ℝ` with `f (c + h) = o(h ^ (n - 2))` whose `n`-th

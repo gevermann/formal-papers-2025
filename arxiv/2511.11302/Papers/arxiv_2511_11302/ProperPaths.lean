@@ -3,21 +3,25 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junqing Cai, Guanghui Wang, Yun Wang,
    Zhiwei Zhang, "Ore-type condition for antidirected Hamilton cycles in oriented graphs",
-   arXiv:2511.11302, https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
+   arXiv:2511.11302 (v2), https://arxiv.org/abs/2511.11302. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2511_11302.BadVertices
-public import Papers.arxiv_2511_11302.ProperPathsExtend
-public import Papers.arxiv_2511_11302.SpecialArcs
+public import Papers.arxiv_2511_11302.Defs
 
+import PaperLib.Combinatorics.Digraph.RobustCriteria
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2511_11302.BadVertices
+import Papers.arxiv_2511_11302.Prep
+import Papers.arxiv_2511_11302.ProperPathsCore
+import Papers.arxiv_2511_11302.ProperPathsExtend
+import Papers.arxiv_2511_11302.SpecialArcs
 
 /-!
 # Vertex-Disjoint Proper Paths (Lemma 4.5)
@@ -44,7 +48,7 @@ with `ε ≤ δ < 1` and two vertex-disjoint `D`-proper paths `P₁` and `P₂`.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 

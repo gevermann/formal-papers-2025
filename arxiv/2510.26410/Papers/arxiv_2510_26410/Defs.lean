@@ -204,7 +204,8 @@ variable {V : Type*} [Fintype V]
 
 /-- The spectral radius `λ(G)` of a weighted graph `(G, w)`, defined as the real spectral radius
 of `G.edgeWeightedAdjMatrix w`. -/
-@[expose] noncomputable def weightedSpectralRadius (G : SimpleGraph V) [DecidableRel G.Adj]
+@[expose, nolint defsWithUnderscore]
+noncomputable def weightedSpectralRadius (G : SimpleGraph V) [DecidableRel G.Adj]
     (w : V → V → ℝ) : ℝ :=
   (G.edgeWeightedAdjMatrix w).realSpectralRadius
 
@@ -380,7 +381,8 @@ section LocalCliqueMatrices
 variable {V : Type*}
 
 /-- Edge clique factor `(cl(e) - 1) / cl(e)`. -/
-@[expose] noncomputable def edgeCliqueFactor (G : SimpleGraph V) (e : Sym2 V) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def edgeCliqueFactor (G : SimpleGraph V) (e : Sym2 V) : ℝ :=
   ((G.edgeCliqueNum e : ℝ) - 1) / (G.edgeCliqueNum e : ℝ)
 
 theorem edgeCliqueFactor_def (G : SimpleGraph V) (e : Sym2 V) :
@@ -416,7 +418,8 @@ theorem edgeCliqueFactor_le_of_le [Finite V] {G : SimpleGraph V} {u v : V} (h : 
   linarith
 
 /-- Vertex clique factor `(cl(v) - 1) / cl(v)`. -/
-@[expose] noncomputable def vertexCliqueFactor (G : SimpleGraph V) (v : V) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def vertexCliqueFactor (G : SimpleGraph V) (v : V) : ℝ :=
   ((G.vertexCliqueNum v : ℝ) - 1) / (G.vertexCliqueNum v : ℝ)
 
 theorem vertexCliqueFactor_def (G : SimpleGraph V) (v : V) :
@@ -477,7 +480,8 @@ theorem edgeCliqueFactor_le_vertexCliqueFactor [Finite V] {G : SimpleGraph V} {u
   linarith
 
 /-- The weighted Turán upper bound `√(2 ∑_{e ∈ E(G)} ((cl(e)-1)/cl(e)) w(e)^2)`. -/
-@[expose] noncomputable def weightedTuranBound [Fintype V] (G : SimpleGraph V)
+@[expose, nolint defsWithUnderscore]
+noncomputable def weightedTuranBound [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (w : V → V → ℝ) (hw : ∀ u v, w u v = w v u) : ℝ :=
   Real.sqrt (2 * ∑ e ∈ G.edgeFinset, edgeCliqueFactor G e * (Sym2.lift ⟨w, hw⟩ e) ^ 2)
 
@@ -494,7 +498,8 @@ theorem weightedTuranBound_nonneg [Fintype V] (G : SimpleGraph V) [DecidableRel 
 
 /-- The vertex-clique weight matrix `W(G)` with `(u, v)`-entry
 `(cl(u)/(cl(u)-1) + cl(v)/(cl(v)-1)) / 2`. -/
-@[expose] noncomputable def vertexCliqueWeightMatrix (G : SimpleGraph V) : Matrix V V ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def vertexCliqueWeightMatrix (G : SimpleGraph V) : Matrix V V ℝ :=
   Matrix.of fun u v ↦
     (1 / 2 : ℝ) *
       ((G.vertexCliqueNum u : ℝ) / ((G.vertexCliqueNum u : ℝ) - 1) +
@@ -531,7 +536,8 @@ theorem vertexCliqueWeightMatrix_nonneg (G : SimpleGraph V) (u v : V) :
   exact mul_nonneg (by norm_num) (add_nonneg (hterm _) (hterm _))
 
 /-- The edge-clique weight matrix with `(u, v)`-entry `cl(uv) / (cl(uv) - 1)`. -/
-@[expose] noncomputable def edgeCliqueWeightMatrix (G : SimpleGraph V) : Matrix V V ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def edgeCliqueWeightMatrix (G : SimpleGraph V) : Matrix V V ℝ :=
   Matrix.of fun u v ↦
     (G.edgeCliqueNum s(u, v) : ℝ) / ((G.edgeCliqueNum s(u, v) : ℝ) - 1)
 
@@ -584,7 +590,8 @@ theorem dotProduct_hadamard_adjMatrix_mulVec [Fintype V] (G : SimpleGraph V) [De
     (fun u v ↦ congrFun (congrFun hW.eq v) u) x
 
 /-- Standard probability simplex `Δ^{n-1}` on `V → ℝ`. -/
-@[expose] def IsSimplexVec [Fintype V] (x : V → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSimplexVec [Fintype V] (x : V → ℝ) : Prop :=
   (∀ v : V, 0 ≤ x v) ∧ ∑ v : V, x v = 1
 
 @[simp]

@@ -84,7 +84,8 @@ noncomputable def Adversary.faultySet {n t : ℕ} (F : Adversary n t) : Finset (
 theorem Adversary.mem_faultySet {n t : ℕ} (F : Adversary n t) (i : Fin n) :
     i ∈ F.faultySet ↔ ∃ m, F.deliver m i i = false := by
   classical
-  simp [Adversary.faultySet]
+  change i ∈ Finset.univ.filter (fun j : Fin n ↦ ∃ m, F.deliver m j j = false) ↔ _
+  simp
 
 /-- The set of faulty agents under `F` has cardinality at most `t`. -/
 theorem Adversary.card_faultySet_le {n t : ℕ} (F : Adversary n t) :
@@ -175,12 +176,14 @@ def Adversary.crashedBy {n t : ℕ} (F : Adversary n t) (m : ℕ) : Finset (Fin 
 /-- Membership characterization of `Adversary.nonfailed`. -/
 theorem Adversary.mem_nonfailed {n t : ℕ} (F : Adversary n t) (m : ℕ) (i : Fin n) :
     i ∈ F.nonfailed m ↔ F.isAlive m i = true := by
-  simp [Adversary.nonfailed]
+  change i ∈ Finset.univ.filter (fun j ↦ F.isAlive m j = true) ↔ _
+  simp
 
 /-- Membership characterization of `Adversary.crashedBy`. -/
 theorem Adversary.mem_crashedBy {n t : ℕ} (F : Adversary n t) (m : ℕ) (i : Fin n) :
     i ∈ F.crashedBy m ↔ F.isAlive m i = false := by
-  simp [Adversary.crashedBy]
+  change i ∈ Finset.univ.filter (fun j ↦ F.isAlive m j = false) ↔ _
+  simp
 
 /-- Nonfailed sets are antitone in time. -/
 theorem Adversary.nonfailed_anti {n t : ℕ} (F : Adversary n t) {m₁ m₂ : ℕ} (hle : m₁ ≤ m₂) :
@@ -287,7 +290,7 @@ def Adversary.CleanRound {n t : ℕ} (F : Adversary n t) (m : ℕ) : Prop :=
 theorem Adversary.cleanRound_iff {n t : ℕ} (F : Adversary n t) (m : ℕ) :
     F.CleanRound m ↔
       1 ≤ m ∧ ∀ i ∈ F.nonfailed m, ∀ j ∈ F.nonfailed m, ∀ k : Fin n,
-        F.deliver (m - 1) k i = true → F.deliver (m - 1) k j = true := Iff.rfl
+        F.deliver (m - 1) k i = true → F.deliver (m - 1) k j = true := by rfl
 
 /-- Round `m` (`1 ≤ m`) has no newly crashing agents: every agent that crashes by time `m` had
 already crashed by time `m - 1`. -/
@@ -296,7 +299,7 @@ def Adversary.NoNewCrash {n t : ℕ} (F : Adversary n t) (m : ℕ) : Prop :=
 
 /-- Characterization of `Adversary.NoNewCrash`. -/
 theorem Adversary.noNewCrash_iff {n t : ℕ} (F : Adversary n t) (m : ℕ) :
-    F.NoNewCrash m ↔ 1 ≤ m ∧ F.crashedBy m = F.crashedBy (m - 1) := Iff.rfl
+    F.NoNewCrash m ↔ 1 ≤ m ∧ F.crashedBy m = F.crashedBy (m - 1) := by rfl
 
 /-- Any round with no new crashes is clean. -/
 theorem Adversary.cleanRound_of_noNewCrash {n t : ℕ} (F : Adversary n t) {m : ℕ}
@@ -582,14 +585,13 @@ def Indist {n t : ℕ} {State Msg : Fin n → Type*}
 theorem indist_iff {n t : ℕ} {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State)
     (i : Fin n) (r : RunId n t) (m : ℕ) (r' : RunId n t) (m' : ℕ) :
-    Indist E P i r m r' m' ↔ runState E P r m i = runState E P r' m' i := Iff.rfl
+    Indist E P i r m r' m' ↔ runState E P r m i = runState E P r' m' i := by rfl
 
 /-- Reflexivity of indistinguishability. -/
 theorem Indist.refl {n t : ℕ} {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State)
     (i : Fin n) (r : RunId n t) (m : ℕ) :
-    Indist E P i r m r m := by
-  exact Eq.refl _
+    Indist E P i r m r m := by rfl
 
 /-- Symmetry of indistinguishability. -/
 theorem Indist.symm {n t : ℕ} {State Msg : Fin n → Type*}
@@ -635,7 +637,7 @@ def NStep {n t : ℕ} {State Msg : Fin n → Type*}
 theorem nStep_iff {n t : ℕ} {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State)
     (r : RunId n t) (m : ℕ) (r' : RunId n t) (m' : ℕ) :
-    NStep E P r m r' m' ↔ ∃ i ∈ r.adv.nonfailed m, Indist E P i r m r' m' := Iff.rfl
+    NStep E P r m r' m' ↔ ∃ i ∈ r.adv.nonfailed m, Indist E P i r m r' m' := by rfl
 
 /-- Constructor for `NStep`. -/
 theorem NStep.mk {n t : ℕ} {State Msg : Fin n → Type*}
@@ -707,7 +709,7 @@ def NConnected {n t : ℕ} {State Msg : Fin n → Type*}
 theorem nConnected_iff {n t : ℕ} {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State)
     (r : RunId n t) (m : ℕ) (r' : RunId n t) (m' : ℕ) :
-    NConnected E P r m r' m' ↔ ∃ k, NReach E P k r m r' m' := Iff.rfl
+    NConnected E P r m r' m' ↔ ∃ k, NReach E P k r m r' m' := by rfl
 
 /-- Reflexivity of `NConnected`. -/
 theorem NConnected.refl {n t : ℕ} {State Msg : Fin n → Type*}
@@ -746,7 +748,7 @@ def existsInitVal {n t : ℕ} (v : Fin 2) (r : RunId n t) (_ : ℕ) : Prop :=
 
 /-- Characterization of `existsInitVal`. -/
 theorem existsInitVal_iff {n t : ℕ} (v : Fin 2) (r : RunId n t) (m : ℕ) :
-    existsInitVal v r m ↔ ∃ j : Fin n, r.initVal j = v := Iff.rfl
+    existsInitVal v r m ↔ ∃ j : Fin n, r.initVal j = v := by rfl
 
 /-- Point-level proposition that agent `i` is deciding value `v` at `(r, m)` (`deciding_i(v)`). -/
 def isDeciding {n t : ℕ} {State Msg : Fin n → Type*}
@@ -758,8 +760,8 @@ def isDeciding {n t : ℕ} {State Msg : Fin n → Type*}
 theorem isDeciding_iff {n t : ℕ} {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State)
     (i : Fin n) (v : Fin 2) (r : RunId n t) (m : ℕ) :
-    isDeciding E P i v r m ↔ ∃ s : State i, runState E P r m i = some s ∧ P i s = Action.decide v :=
-  Iff.rfl
+    isDeciding E P i v r m ↔
+      ∃ s : State i, runState E P r m i = some s ∧ P i s = Action.decide v := by rfl
 
 /-- Semantic knowledge operator `K_i φ` on point propositions (`sec:framework`, L580–582). -/
 def Knows {n t : ℕ} {State Msg : Fin n → Type*}
@@ -771,7 +773,7 @@ def Knows {n t : ℕ} {State Msg : Fin n → Type*}
 theorem knows_iff {n t : ℕ} {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State)
     (i : Fin n) (φ : RunId n t → ℕ → Prop) (r : RunId n t) (m : ℕ) :
-    Knows E P i φ r m ↔ ∀ r' m', Indist E P i r m r' m' → φ r' m' := Iff.rfl
+    Knows E P i φ r m ↔ ∀ r' m', Indist E P i r m r' m' → φ r' m' := by rfl
 
 /-- Semantic operator `E_N φ`: everyone in `N(r, m)` knows `φ` (`sec:framework`, L586–591). -/
 def EveryoneKnows {n t : ℕ} {State Msg : Fin n → Type*}
@@ -783,7 +785,7 @@ def EveryoneKnows {n t : ℕ} {State Msg : Fin n → Type*}
 theorem everyoneKnows_iff {n t : ℕ} {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State)
     (φ : RunId n t → ℕ → Prop) (r : RunId n t) (m : ℕ) :
-    EveryoneKnows E P φ r m ↔ ∀ i ∈ r.adv.nonfailed m, Knows E P i φ r m := Iff.rfl
+    EveryoneKnows E P φ r m ↔ ∀ i ∈ r.adv.nonfailed m, Knows E P i φ r m := by rfl
 
 /-- Iterated group knowledge `E_N^k φ` (`k ≥ 0`), with `E_N^0 φ = φ` and
 `E_N^{k+1} φ = E_N (E_N^k φ)`. -/
@@ -803,7 +805,7 @@ def CommonKnowledge {n t : ℕ} {State Msg : Fin n → Type*}
 theorem commonKnowledge_iff {n t : ℕ} {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State)
     (φ : RunId n t → ℕ → Prop) (r : RunId n t) (m : ℕ) :
-    CommonKnowledge E P φ r m ↔ ∀ k : ℕ, 1 ≤ k → IterEveryoneKnows E P k φ r m := Iff.rfl
+    CommonKnowledge E P φ r m ↔ ∀ k : ℕ, 1 ≤ k → IterEveryoneKnows E P k φ r m := by rfl
 
 /-- Semantic distributed knowledge `D_N φ` amongst `N(r, m)` (`sec:framework`, L601–606). -/
 def DistributedKnowledge {n t : ℕ} {State Msg : Fin n → Type*}
@@ -816,7 +818,7 @@ theorem distributedKnowledge_iff {n t : ℕ} {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State)
     (φ : RunId n t → ℕ → Prop) (r : RunId n t) (m : ℕ) :
     DistributedKnowledge E P φ r m ↔
-      ∀ r' : RunId n t, (∀ i ∈ r.adv.nonfailed m, Indist E P i r m r' m) → φ r' m := Iff.rfl
+      ∀ r' : RunId n t, (∀ i ∈ r.adv.nonfailed m, Indist E P i r m r' m) → φ r' m := by rfl
 
 /-- `E_N^1 φ` at `(r, m)` implies `φ r m` whenever `i ∈ N(r, m)`. -/
 theorem eval_of_commonKnowledge {n t : ℕ} {State Msg : Fin n → Type*}
@@ -948,7 +950,9 @@ theorem commonKnowledge_eq_of_actionIndependent {n t : ℕ} {State Msg : Fin n �
       · intro h
         cases h with
         | succ hs hr => exact .succ ((hstep _ _ _ _).mpr hs) ((ih _ _ _ _).mpr hr)
-  simp only [CommonKnowledge, iterEveryoneKnows_iff_nReach, hreach]
+  simp only [CommonKnowledge, iterEveryoneKnows_iff_nReach]
+  exact ⟨fun h k hk r' m' hr ↦ h k hk r' m' ((hreach k r m r' m').mpr hr),
+         fun h k hk r' m' hr ↦ h k hk r' m' ((hreach k r m r' m').mp hr)⟩
 
 /-- Syntax of the epistemic modal logic used in `sec:framework` (lines 539–607), including
 atomic propositions `∃ v`, `i ∈ N`, `clean`, and `deciding_i(v)`, boolean connectives,
@@ -1104,7 +1108,7 @@ theorem agreement_iff {n : ℕ} (t : ℕ) {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State) :
     Agreement t E P ↔
       ∀ (r : RunId n t) (m₁ m₂ : ℕ) (i j : Fin n) (v v' : Fin 2),
-        isDeciding E P i v r m₁ → isDeciding E P j v' r m₂ → v = v' := Iff.rfl
+        isDeciding E P i v r m₁ → isDeciding E P j v' r m₂ → v = v' := by rfl
 
 /-- Validity (`sec:framework`, L357–358): if a nonfailed agent decides `v`, then some agent has
 `v` as its initial value. -/
@@ -1118,7 +1122,7 @@ theorem validity_iff {n : ℕ} (t : ℕ) {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State) :
     Validity t E P ↔
       ∀ (r : RunId n t) (m : ℕ) (i : Fin n) (v : Fin 2),
-        isDeciding E P i v r m → existsInitVal v r m := Iff.rfl
+        isDeciding E P i v r m → existsInitVal v r m := by rfl
 
 /-- Simultaneity (`sec:framework`, L366–367): if a nonfailed agent decides in a round, then every
 nonfailed agent decides in the same round. -/
@@ -1133,7 +1137,7 @@ theorem simultaneity_iff {n : ℕ} (t : ℕ) {State Msg : Fin n → Type*}
     Simultaneity t E P ↔
       ∀ (r : RunId n t) (m : ℕ) (i j : Fin n) (v : Fin 2),
         isDeciding E P i v r m → j ∈ r.adv.nonfailed m → ∃ v' : Fin 2, isDeciding E P j v' r m :=
-  Iff.rfl
+  by rfl
 
 /-- Termination (`sec:framework`, L371): in every run, every agent eventually decides or fails. -/
 def Termination {n : ℕ} (t : ℕ) {State Msg : Fin n → Type*}
@@ -1146,7 +1150,7 @@ theorem termination_iff {n : ℕ} (t : ℕ) {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State) :
     Termination t E P ↔
       ∀ (r : RunId n t) (i : Fin n),
-        ∃ m : ℕ, i ∉ r.adv.nonfailed m ∨ ∃ v : Fin 2, isDeciding E P i v r m := Iff.rfl
+        ∃ m : ℕ, i ∉ r.adv.nonfailed m ∨ ∃ v : Fin 2, isDeciding E P i v r m := by rfl
 
 /-- Self-Agreement (`sec:optimality`, L812–813): if agent `i` decides `v` and later decides `v'`,
 then `v = v'`. -/
@@ -1160,7 +1164,7 @@ theorem selfAgreement_iff {n : ℕ} (t : ℕ) {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State) :
     SelfAgreement t E P ↔
       ∀ (r : RunId n t) (m₁ m₂ : ℕ) (i : Fin n) (v v' : Fin 2),
-        m₁ ≤ m₂ → isDeciding E P i v r m₁ → isDeciding E P i v' r m₂ → v = v' := Iff.rfl
+        m₁ ≤ m₂ → isDeciding E P i v r m₁ → isDeciding E P i v' r m₂ → v = v' := by rfl
 
 /-- Simultaneous Byzantine Agreement (SBA) specification (`sec:framework`, L362–368):
 Agreement, Validity, and Simultaneity. -/
@@ -1186,7 +1190,7 @@ theorem protLe_iff {n : ℕ} (t : ℕ) {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P P' : DecisionProtocol n State) :
     ProtLe t E P P' ↔
       ∀ (r : RunId n t) (m : ℕ) (i : Fin n) (v : Fin 2),
-        isDeciding E P i v r m → ∃ w : Fin 2, isDeciding E P' i w r m := Iff.rfl
+        isDeciding E P i v r m → ∃ w : Fin 2, isDeciding E P' i w r m := by rfl
 
 /-- `P` is an optimal SBA protocol with respect to `E` in `Crash_t` (`sec:optimality`, L638–639). -/
 def IsOptimalSBA {n : ℕ} (t : ℕ) {State Msg : Fin n → Type*}

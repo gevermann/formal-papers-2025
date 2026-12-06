@@ -59,14 +59,14 @@ dwell durations.
   `Papers.arxiv_2511_13770.AirspaceOverloadModel.selfPrioCounterexample_feasible_deviation`,
   `Papers.arxiv_2511_13770.AirspaceOverloadModel.selfPrioCounterexample_not_isSelfPrioritizing`:
   two-sector counterexample showing that the unadjusted $W_i$ bound can fail when dwell durations
-  are not integer multiples of $\Delta\tau$, and refuting unguarded Equation (8).
+  are not integer multiples of $\Delta\tau$, and refuting unguarded Equation (10).
 
 ## Source correspondence
 
 Anchored to `main.tex` and `appendix.tex` (`arXiv:2511.13770v1`):
 
 - Definition 3 (`main.tex:196-204`): `IsSelfPrioritizing`.
-- Equation (7) (`main.tex:209-214`): `externalDwellTime`,
+- Equation (11) (`main.tex:209-214`): `externalDwellTime`,
   `externalDwellTime_eq_sum_traversedSectors`, `maxExternalDwellTime`.
 - Theorem 1 (`main.tex:207-220`) and
   Appendix A proof (`appendix.tex:3-44`):
@@ -79,14 +79,14 @@ Anchored to `main.tex` and `appendix.tex` (`arXiv:2511.13770v1`):
 
 ## Formalization Notes
 
-1. Theorem 1 (`\label{thm:self-prio}`, `main.tex:207-220`) and the dwell-time inequality in its
+1. Theorem 1 (`main.tex:207-220`) and the dwell-time inequality in its
    proof (`appendix.tex:24-28`) assume that a flight spending duration $q_{fj}(0) - e_{fj}(0)$ in
    sector $j$ occupies at most $(q_{fj}(0) - e_{fj}(0)) / \Delta\tau$ discrete time bins of length
    $\Delta\tau$. For unaligned real entry/exit times (such as $q_{fj}(0) - e_{fj}(0) =
    1.01\Delta\tau$), a flight can occupy $\lceil (q_{fj}(0) - e_{fj}(0)) / \Delta\tau \rceil = 2$
    bins, so $\Delta L_{-i}$ can drop below $-W_i$ and violate self-prioritization; see
    `selfPrioCounterexample_not_isSelfPrioritizing` and `README.md#formalization-notes`.
-2. Definition 3 display Equation (8) (`main.tex:200-202`) omits the cost-improvement antecedent
+2. Definition 3 display Equation (10) (`main.tex:200-202`) omits the cost-improvement antecedent
    $J_i(\mathbf{x}'_i(a)) \le J_i(\mathbf{x})$ stated in the definition prose (`main.tex:197-199`)
    and Appendix A (`appendix.tex:38-40`); `IsSelfPrioritizing` encodes the intended antecedent,
    and `selfPrioCounterexample_not_isSelfPrioritizing` refutes the unguarded display inequality on
@@ -107,6 +107,7 @@ variable {M F T : Type*} [Fintype M] [DecidableEq M] [Fintype F] [Fintype T]
 cooperative behavior if it never adopts a cost-improving unilateral action `a`
 (`J_i(x'_i(a)) ≤ J_i(x)`) that strictly increases its own cumulative overload
 (`L_i(x) < L_i(x'_i(a))`). -/
+@[nolint defsWithUnderscore]
 def IsSelfPrioritizing (m : AirspaceOverloadModel M F T) (κ : ℝ) (i : M) : Prop :=
   ∀ (x : F → ℝ) (a : AgentAction m.owner i),
     m.agentCost κ i (unilateralUpdate m.owner x i a) ≤ m.agentCost κ i x →
@@ -117,8 +118,9 @@ theorem isSelfPrioritizing_def (m : AirspaceOverloadModel M F T) (κ : ℝ) (i :
     m.IsSelfPrioritizing κ i =
       ∀ (x : F → ℝ) (a : AgentAction m.owner i),
         m.agentCost κ i (unilateralUpdate m.owner x i a) ≤ m.agentCost κ i x →
-          m.cumulativeOverload i (unilateralUpdate m.owner x i a) ≤ m.cumulativeOverload i x := by
-  rfl
+          m.cumulativeOverload i (unilateralUpdate m.owner x i a) ≤
+            m.cumulativeOverload i x :=
+  by rfl
 
 /-- Strict-improvement specialization of `IsSelfPrioritizing`. -/
 theorem IsSelfPrioritizing.le_of_agentCost_lt {m : AirspaceOverloadModel M F T} {κ : ℝ} {i : M}
@@ -127,17 +129,17 @@ theorem IsSelfPrioritizing.le_of_agentCost_lt {m : AirspaceOverloadModel M F T} 
     m.cumulativeOverload i (unilateralUpdate m.owner x i a) ≤ m.cumulativeOverload i x :=
   h x a hlt.le
 
-/-- Equation (7): total dwell time `W_i = ∑_{f ∈ F_i} ∑_{j ∈ S_f \ {i}} (q_{fj}(0) - e_{fj}(0))`
+/-- Equation (11): total dwell time `W_i = ∑_{f ∈ F_i} ∑_{j ∈ S_f \ {i}} (q_{fj}(0) - e_{fj}(0))`
 of flights assigned to agent `i` in sectors other than `i`. Non-traversed sectors satisfy
 `exitTime f j = entryTime f j` and contribute `0`. -/
+@[nolint defsWithUnderscore]
 def externalDwellTime (m : AirspaceOverloadModel M F T) (i : M) : ℝ :=
   ∑ f ∈ m.flightsOf i, ∑ j ∈ Finset.univ.erase i, (m.exitTime f j - m.entryTime f j)
 
 /-- Definitional equality for `externalDwellTime`. -/
 theorem externalDwellTime_def (m : AirspaceOverloadModel M F T) (i : M) :
     m.externalDwellTime i =
-      ∑ f ∈ m.flightsOf i, ∑ j ∈ Finset.univ.erase i, (m.exitTime f j - m.entryTime f j) := by
-  rfl
+      ∑ f ∈ m.flightsOf i, ∑ j ∈ Finset.univ.erase i, (m.exitTime f j - m.entryTime f j) := by rfl
 
 /-- `externalDwellTime` equals the sum restricted strictly to traversed external sectors
 `j ∈ S_f \ {i}`. -/
@@ -162,6 +164,7 @@ theorem externalDwellTime_nonneg (m : AirspaceOverloadModel M F T) (i : M) :
     sub_nonneg.mpr (m.entryTime_le_exitTime f j)
 
 /-- Maximum external dwell time `max_{i ∈ M} W_i` across all agents `i ∈ M`. -/
+@[nolint defsWithUnderscore]
 def maxExternalDwellTime (m : AirspaceOverloadModel M F T) [Nonempty M] : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i ↦ m.externalDwellTime i)
 
@@ -178,6 +181,7 @@ theorem maxExternalDwellTime_nonneg (m : AirspaceOverloadModel M F T) [Nonempty 
 
 /-- Discretized external dwell bin count `∑_{f ∈ F_i} ∑_{j ≠ i} ⌈(q_{fj}(0) - e_{fj}(0)) / Δτ⌉`
 bounding the maximum number of `Δτ`-spaced bins occupied in sectors `j ≠ i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def binCeilingDwellCount (m : AirspaceOverloadModel M F T) (i : M) : ℕ :=
   ∑ f ∈ m.flightsOf i, ∑ j ∈ Finset.univ.erase i,
     Nat.ceil ((m.exitTime f j - m.entryTime f j) / m.binLength)
@@ -186,17 +190,16 @@ noncomputable def binCeilingDwellCount (m : AirspaceOverloadModel M F T) (i : M)
 theorem binCeilingDwellCount_def (m : AirspaceOverloadModel M F T) (i : M) :
     m.binCeilingDwellCount i =
       ∑ f ∈ m.flightsOf i, ∑ j ∈ Finset.univ.erase i,
-        Nat.ceil ((m.exitTime f j - m.entryTime f j) / m.binLength) := by
-  rfl
+        Nat.ceil ((m.exitTime f j - m.entryTime f j) / m.binLength) := by rfl
 
 /-- Bin-ceiling external dwell time `W_i^{bin} = binCeilingDwellCount m i * Δτ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def binCeilingDwellTime (m : AirspaceOverloadModel M F T) (i : M) : ℝ :=
   (m.binCeilingDwellCount i : ℝ) * m.binLength
 
 /-- Definitional equality for `binCeilingDwellTime`. -/
 theorem binCeilingDwellTime_def (m : AirspaceOverloadModel M F T) (i : M) :
-    m.binCeilingDwellTime i = (m.binCeilingDwellCount i : ℝ) * m.binLength := by
-  rfl
+    m.binCeilingDwellTime i = (m.binCeilingDwellCount i : ℝ) * m.binLength := by rfl
 
 /-- `binCeilingDwellTime` is always nonnegative. -/
 theorem binCeilingDwellTime_nonneg (m : AirspaceOverloadModel M F T) (i : M) :
@@ -237,6 +240,7 @@ theorem binCeilingDwellTime_eq_externalDwellTime_of_dwell_nat_mul
   rw [hk, mul_div_cancel_right₀ _ m.binLength_pos.ne', Nat.ceil_natCast]
 
 /-- Maximum bin-ceiling external dwell time `max_{i ∈ M} W_i^{bin}` across all agents. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxBinCeilingDwellTime (m : AirspaceOverloadModel M F T) [Nonempty M] : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i ↦ m.binCeilingDwellTime i)
 
@@ -419,7 +423,7 @@ private lemma cumulativeOverload_sub_ge_of_ne (m : AirspaceOverloadModel M F T)
     nlinarith [m.binLength_pos]
   exact hmul.trans hsum
 
-/-- Unconditional dwell-time lower bound (repaired Equation (24) in Appendix A): under any
+/-- Unconditional dwell-time lower bound (repaired Equation (23) in Appendix A): under any
 unilateral deviation by agent `i`, the aggregate overload change across other sectors satisfies
 `Δ L_{-i} ≥ -W_i^{bin}`. -/
 theorem otherOverload_sub_ge_neg_binCeilingDwellTime (m : AirspaceOverloadModel M F T)
@@ -441,7 +445,7 @@ theorem otherOverload_sub_ge_neg_binCeilingDwellTime (m : AirspaceOverloadModel 
       Finset.sum_le_sum fun j hj ↦
         m.cumulativeOverload_sub_ge_of_ne x (Finset.ne_of_mem_erase hj) a
 
-/-- Exact Equation (24) in Appendix A (`Δ L_{-i} ≥ -W_i`) when every external dwell duration
+/-- Exact Equation (23) in Appendix A (`Δ L_{-i} ≥ -W_i`) when every external dwell duration
 `q_{fj}(0) - e_{fj}(0)` (`f ∈ F_i`, `j ≠ i`) is an integer multiple of `Δτ`. -/
 theorem otherOverload_sub_ge_neg_externalDwellTime_of_dwell_nat_mul
     (m : AirspaceOverloadModel M F T) (x : F → ℝ) (i : M) (a : AgentAction m.owner i)
@@ -534,6 +538,7 @@ when external dwell times are not integer multiples of `Δτ`:
 - Flight `2` (owned by `1`) traverses sector `0` on `[2, 3)` only.
 Then `W₀ = 1.01`, `W₁ = 1`, so `κ = 4 / 5 < 1 / 1.01`, yet shifting flight `0` from `0` to `2`
 is feasible, reduces `J₀` from `8 / 5` to `1`, and increases `L₀` from `0` to `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def selfPrioCounterexampleModel : AirspaceOverloadModel (Fin 2) (Fin 3) (Fin 5) where
   owner f := if f = 0 then 0 else 1
   binTime τ := (τ : ℕ)

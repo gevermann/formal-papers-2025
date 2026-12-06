@@ -1,12 +1,12 @@
-# Transformers are Inherently Succinct (`arXiv:2510.19315`)
+# Transformers are Inherently Succinct (`arXiv:2510.19315v1`)
 
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean axioms of all 15
 compiled mathematical claims (4 theorems, 7 propositions, 1 lemma, and 3 corollaries) in
 Pascal Bergsträßer, Ryan Cotterell, and Anthony W. Lin, *Transformers are Inherently Succinct*
-(`arXiv:2510.19315`).
+(`arXiv:2510.19315v1`).
 
-Every declaration lives inside `namespace Papers.arxiv_2510_19315` and is exported through
-`Papers/arxiv_2510_19315.lean`, reusing canonical upstream carriers from `Mathlib` (`Language`,
+Every declaration lives inside `namespace Papers.arxiv_2510_19315` across the 31 leaf modules under
+`Papers/arxiv_2510_19315/`, reusing canonical upstream carriers from `Mathlib` (`Language`,
 `NFA`, `DFA`), `Cslib` (`Cslib.WangTile`, `Cslib.WangTile.Rectangle`, `Cslib.PrefixParser`,
 `Cslib.Complexity.EXPSPACE`, `Cslib.Complexity.PSPACE`, `Cslib.Complexity.NP`,
 `Cslib.Complexity.NEXP`), and `CslibFrontier` (`Turing.MultiTapeTM.ComputableInPolyTime`,
@@ -17,14 +17,14 @@ Every declaration lives inside `namespace Papers.arxiv_2510_19315` and is export
 - **Title**: *Transformers are Inherently Succinct*
 - **Author(s)**: Pascal Bergsträßer, Ryan Cotterell, Anthony W. Lin
 - **Copyright**: Copyright © 2025 Pascal Bergsträßer, Ryan Cotterell, Anthony W. Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.19315 (`arXiv:2510.19315`)
+- **Source**: https://arxiv.org/abs/2510.19315 (`arXiv:2510.19315v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Fidelity Table (All 15 Compiled Claims in `main.tex`)
 
-All line numbers refer to `main.tex` (`arXiv:2510.19315`).
+All line numbers refer to `main.tex` (`arXiv:2510.19315v1`).
 
 | Source label (file:line) | Lean declaration(s) | Hypotheses: source vs Lean | Conclusion: source vs Lean | Definitions used | Fidelity rules checked | Verdict |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -44,9 +44,14 @@ All line numbers refer to `main.tex` (`arXiv:2510.19315`).
 | Corollary 17 (`main.tex:752`) | `Papers.arxiv_2510_19315.uhat_expMoreSuccinct_rnn` | Source: unconditional succinctness separation against fixed-precision RNNs with precision $k$ included in unary in the size measure (Section 2.5). Lean: `ExpMoreSuccinct` from `UHAT` to `SizedFixedPrecisionRNN` with size `M.dim + M.prec`. | Source: UHATs can be exponentially more succinct than fixed-precision RNNs. Lean: for every `f` with `IsSubExpTwo f`, produces `binaryCounterUHAT n` such that every equivalent fixed-precision `RealRNN` has `f (uhatSize T) < M.dim + M.prec`. | `RealRNN`, `RealRNN.HasFixedPrecision`, `SizedFixedPrecisionRNN`, `ExpMoreSuccinct`, `realRNN_shortest_accepted_word`. | Combines `Prop 3` (`realRNN_to_dfa`) and `binaryCounterUHAT` lower bound (`2^(2^n) ≤ w.length < 2^(k * d) ≤ 2^((d + k)^2)`); `d + k` lower-bounds any binary RNN encoding with unary precision $k$. | `FAITHFUL` |
 | Theorem 18 (`main.tex:774`) | `Papers.arxiv_2510_19315.uhatEquiv_expspaceComplete` | Source: unconditional complexity classification of UHAT equivalence. Lean: zero extra hypotheses. | Source: equivalence of UHATs is $\mathrm{EXPSPACE}$-complete. Lean: `PolyTimeComplete @Cslib.Complexity.EXPSPACE (encPair encUHAT encUHAT) UHATEquiv`. | `Cslib.Complexity.EXPSPACE`, `PolyTimeComplete`, `UHATEquiv`, `emptyUHAT`, `uhatToLTL`, `ltlNonEmpty_mem_PSPACE`. | Hardness reduces from complement of `UHATNonEmpty` via `emptyUHAT` and closure of deterministic `EXPSPACE` under complement; membership checks non-emptiness of the symmetric-difference LTL formula in `PSPACE`; non-trivial witness in `witness_uhatEquiv_nontrivial`. | `FAITHFUL` |
 
+## Formalization Notes
+
+- **Manuscript revision (`arXiv:2510.19315v1`)**: All definitions, theorem statements, and line citations match the staged `arXiv:2510.19315v1` manuscript (`main.tex`), including `RealRNN` over $\mathbb{R}^d$ with fixed $k$-bit precision (`main.tex:425–449`), the single-witness exponential/doubly exponential succinctness relations `ExpMoreSuccinct` and `DoubleExpMoreSuccinct` (`main.tex:458–466`), and `Lemma 9` (`lem:equality`, `main.tex:577–584`) used alongside `Proposition 8` (`prop:UHAT-hardness`, `main.tex:560–574`).
+- **Non-empty word domain**: Matching `main.tex:292`, `main.tex:348`, and `main.tex:388` ($n \ge 1$), `LTLRecognizer.language`, `UHAT.language`, and `BRASPProgram.language` range over non-empty words $\Sigma^+$ (`0 < w.length`). `RealRNN.language` (`main.tex:425–437`) is defined over all words $\Sigma^*$; on `binaryCounterUHAT n` (whose shortest accepted word has length $\ge 2^{2^n}$), language equivalence in `Corollary 17` (`uhat_expMoreSuccinct_rnn`) forces any equivalent `RealRNN` to reject the empty word.
+- **Dimension, alphabet, and size guards**: `equalityAttentionLayer_spec` (`Lemma 9`) takes the explicit positive-dimension hypothesis `0 < d` matching `main.tex:339` ($r > 0$), and `ltl_to_uhat_polyTime` (`Proposition 15`) takes `0 < R.alphSize` matching `UHAT.WellFormed` (`main.tex:327`). In `Corollary 17` (`uhat_expMoreSuccinct_rnn`), fixed-precision RNNs are measured by `M.dim + M.prec` ($d + k$, with precision $k$ included in unary per `main.tex:454–457`).
+
 ## Module Overview
 
-- `Papers/arxiv_2510_19315.lean`: Public umbrella re-exporting all 31 modules.
 - `Papers/arxiv_2510_19315/DefsCore.lean`, `Defs.lean`: Core carriers (`Mask`, `TieBreak`, `OutputPos`, `LTLFormula`, `LTLRecognizer`, `AffineMap`, `UHALayer`, `UHATLayer`, `UHAT`, `BoolExpr`, `PairBoolExpr`, `BRASPOp`, `BRASPProgram`, `RealRNN`, `FixedPrecisionRNN`, `ExpTilingInstance`, `HasExpTiling`), public API lemmas, binary encodings, succinctness predicates, and all 10 decision problems.
 - `Papers/arxiv_2510_19315/UHATReversal.lean`: Word-reversal duality (`UHAT.reverse`) and `emptyUHAT`.
 - `Papers/arxiv_2510_19315/RNNAndEquality.lean`: Proposition 3 (`realRNN_to_dfa`), shortest-word bounds for NFAs/DFAs/RNNs, and Lemma 9 (`equalityAttentionLayer_spec`).

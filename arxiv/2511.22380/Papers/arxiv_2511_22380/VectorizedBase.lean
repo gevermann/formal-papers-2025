@@ -74,7 +74,7 @@ def vecMissing {n : ℕ} (V : Fin n → Option (Fin 2)) : ℕ :=
   (Finset.univ.filter fun k : Fin n ↦ V k = none).card
 
 /-- Decision value extracted from a vector `V`: `0` if some entry is `some 0`, else `1`
-(Program 5, lines 1167–1168). -/
+(Program 6, lines 1167–1168). -/
 def vecMinVal {n : ℕ} (V : Fin n → Option (Fin 2)) : Fin 2 :=
   if ∃ k : Fin n, V k = some 0 then 0 else 1
 
@@ -90,7 +90,7 @@ theorem vecMinVal_of_zero_not_mem {n : ℕ} {V : Fin n → Option (Fin 2)}
   simp [vecMinVal, h]
 
 /-- The Vectorized FloodSet information-exchange protocol `\exchange^R`
-(`sec:raynal`, Program 5, lines 1138–1166). -/
+(`sec:raynal`, Program 6, lines 1138–1166). -/
 def vecExchange (n : ℕ) :
     Exchange n (fun _ ↦ VecState n) (fun _ ↦ Finset (Fin 2 × Fin n)) :=
   fun i ↦
@@ -169,7 +169,9 @@ def vecRecvAgents {n t : ℕ} (F : Adversary n t) (m : ℕ) (i : Fin n) : Finset
 theorem mem_vecRecvAgents {n t : ℕ} (F : Adversary n t) (m : ℕ) (i k : Fin n) :
     k ∈ vecRecvAgents F m i ↔
       ∃ j : Fin n, j ≠ i ∧ F.deliver m j i = true ∧ k ∈ vecNewAgents F m j := by
-  simp [vecRecvAgents, Finset.mem_biUnion, and_assoc]
+  change k ∈ (Finset.univ.filter fun j : Fin n ↦ j ≠ i ∧ F.deliver m j i = true).biUnion
+    (fun j ↦ vecNewAgents F m j) ↔ _
+  simp [Finset.mem_biUnion, and_assoc]
 
 /-- At time `0`, `vecKnown F 0 i = {i}`. -/
 @[simp]
@@ -195,7 +197,7 @@ theorem vecKnown_mono {n t : ℕ} (F : Adversary n t) {m₁ m₂ : ℕ} (hle : m
   induction hle with
   | refl => exact Finset.Subset.rfl
   | step _ ih =>
-    rw [vecKnown_succ]
+    rw [vecKnown_succ F]
     exact Finset.Subset.trans ih Finset.subset_union_left
 
 /-- Every agent always knows its own initial value. -/
@@ -209,7 +211,7 @@ theorem vecNewAgents_subset_vecKnown {n t : ℕ} (F : Adversary n t) (m : ℕ) (
   cases m with
   | zero => exact Finset.Subset.rfl
   | succ m =>
-    rw [vecNewAgents_succ, vecKnown_succ]
+    rw [vecNewAgents_succ F, vecKnown_succ F]
     exact Finset.Subset.trans Finset.sdiff_subset Finset.subset_union_right
 
 /-- Every agent in `vecKnown F m i` was newly learned at some time `s ≤ m`. -/
@@ -245,7 +247,8 @@ theorem beta_eq_card_sdiff {n t : ℕ} (F : Adversary n t) (m : ℕ) (i : Fin n)
 /-- `beta r.adv m i` equals `vecMissing (vecVals r m i)`. -/
 theorem beta_eq_vecMissing {n t : ℕ} (r : RunId n t) (m : ℕ) (i : Fin n) :
     beta r.adv m i = vecMissing (vecVals r m i) := by
-  unfold beta vecMissing vecVals
+  rw [beta_eq_card_sdiff r.adv m i]
+  unfold vecMissing vecVals
   congr 1
   ext k
   simp

@@ -22,10 +22,10 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 /-!
 # Self-Interference, Z-Compatibility, Sum-Rate Maximization, and Hidden Rate Convexity
 
-Formalization of Sections IV.A (`\label{sect.impact}`, Corollary 3 `cor.selfint`), IV.B
-(`\label{sect.Zcompat}`, convexity certificates from channel Z-compatibility), and IV.E
-(`\label{subsect.sum}`, weighted sum-rate maximization `eq.sumrate`, optimal power recovery, and
-Remark 5 `remark.design`, `scheduling.tex` lines 670–698 and
+Formalization of Sections IV.A (`sect.impact`, Corollary 3 `cor.selfint`), IV.B
+(`sect.Zcompat`, convexity certificates from channel Z-compatibility), and IV.E
+(`subsect.sum`, weighted sum-rate maximization `eq.sumrate`, optimal power recovery, and
+Remark 7 `remark.design`, `scheduling.tex` lines 670–698 and
 727–746) of Cavalcante, Piotrowski, and Stańczak, `arXiv:2507.23707v1`.
 
 ## Main declarations
@@ -57,7 +57,7 @@ Remark 5 `remark.design`, `scheduling.tex` lines 670–698 and
   `not_isNormInducing_hiddenConvexityNormMap`,
   `convex_closure_rateRegion_hiddenConvexityNormMap`,
   `exists_normCoupledPair_convex_closure_rateRegion_not_convex_sinrRegion`,
-  `exists_affineUplinkNetwork_hidden_convex_closure_rateRegion`: Remark 5
+  `exists_affineUplinkNetwork_hidden_convex_closure_rateRegion`: Remark 7
   (`remark.design`, `scheduling.tex:742–745`), proving rigorously that `closure (rateRegion TNorm)`
   can be convex even when neither `closure (sinrRegion TNorm)` nor `spectralGauge TNorm` is convex.
 * `weightedMaxMinUtility`, `IsStandardInterference.weightedMaxMin_eq_inv_conditionalEigenvalue`,
@@ -69,10 +69,10 @@ Remark 5 `remark.design`, `scheduling.tex` lines 670–698 and
 ## Source correspondence
 
 * Source: `scheduling.tex` (`arXiv:2507.23707v1`).
-* `\label{sect.overview}`, `\label{eq.utility}`, `\label{eq.maxmin}`, `\label{fig.maxmin}`,
-  `\label{sect.impact}`, `\label{cor.selfint}`, `\label{sect.Zcompat}`,
-  `\label{def.ch_compatible}`, `\label{subsect.sum}`, `\label{eq.sumrate}`,
-  `\label{remark.design}`.
+* Section I.A (`sect.overview`), Eqs. (1)–(2) (`eq.utility`, `eq.maxmin`), Fig. 1 (`fig.maxmin`),
+  Section IV.A (`sect.impact`), Corollary 3 (`cor.selfint`), Section IV.B (`sect.Zcompat`),
+  Definition 6 (`def.ch_compatible`), Section IV.E (`subsect.sum`), Eq. (37) (`eq.sumrate`),
+  Remark 7 (`remark.design`).
 -/
 
 public section
@@ -311,7 +311,10 @@ theorem AffineUplinkNetwork.addSelfInterference_noiseVec (net : AffineUplinkNetw
     {s_diag : Fin N → ℝ} (hs : s_diag ∈ orthant N) :
     (net.addSelfInterference hs).noiseVec = net.noiseVec := by
   ext i
-  simp [AffineUplinkNetwork.noiseVec_apply, AffineUplinkNetwork.addSelfInterference]
+  rw [AffineUplinkNetwork.noiseVec_apply, AffineUplinkNetwork.noiseVec_apply]
+  have hsg : (net.addSelfInterference hs).signalGain i = net.signalGain i := rfl
+  have hnp : (net.addSelfInterference hs).noisePower i = net.noisePower i := rfl
+  rw [hsg, hnp]
 
 /-- **Corollary 3 (`cor.selfint`, `AffineUplinkNetwork` form, `scheduling.tex:677–682`)**: for any
 `AffineUplinkNetwork N` with strictly positive off-diagonal interference entries and any polyhedral
@@ -562,7 +565,7 @@ theorem IsNormCoupledPair.existsUnique_optimalPower_of_isMaxOn_weightedSumRate [
 
 end WeightedSumRateMaximization
 
-/-! ### 4. Remark 5 (`remark.design`): Hidden Convexity of `closure (rateRegion TNorm)` -/
+/-! ### 4. Remark 7 (`remark.design`): Hidden Convexity of `closure (rateRegion TNorm)` -/
 
 section RemarkHiddenConvexity
 
@@ -586,7 +589,7 @@ noncomputable def hiddenConvexityBaseMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
 theorem hiddenConvexityBaseMatrix_def :
     hiddenConvexityBaseMatrix = Matrix.of ![![(1 / 4 : ℝ), 1 / 2], ![1 / 2, 1 / 4]] := by rfl
 
-/-- Positive noise vector $u = [1/2, 1/2]^t$ for the Remark 5 affine uplink example. -/
+/-- Positive noise vector $u = [1/2, 1/2]^t$ for the Remark 7 affine uplink example. -/
 noncomputable def hiddenConvexityNoiseVec : Fin 2 → ℝ :=
   ![(1 / 2 : ℝ), 1 / 2]
 
@@ -604,11 +607,11 @@ theorem hiddenConvexityNorm_apply (x : Fin 2 → ℝ) :
     hiddenConvexityNorm x = |x 0| + |x 1| := by
   simp [hiddenConvexityNorm, weightedL1Norm_apply, Fin.sum_univ_two]
 
-/-- Affine standard interference mapping `T p = M₁ *ᵥ p + u` for the Remark 5 example. -/
+/-- Affine standard interference mapping `T p = M₁ *ᵥ p + u` for the Remark 7 example. -/
 noncomputable def hiddenConvexityInterferenceMap (p : Fin 2 → ℝ) : Fin 2 → ℝ :=
   hiddenConvexityBaseMatrix *ᵥ p + hiddenConvexityNoiseVec
 
-/-- Associated general interference mapping `TNorm p = M₁ *ᵥ p + ν p • u` for the Remark 5
+/-- Associated general interference mapping `TNorm p = M₁ *ᵥ p + ν p • u` for the Remark 7
 example. -/
 noncomputable def hiddenConvexityNormMap (p : Fin 2 → ℝ) : Fin 2 → ℝ :=
   hiddenConvexityBaseMatrix *ᵥ p + hiddenConvexityNorm p • hiddenConvexityNoiseVec
@@ -836,7 +839,7 @@ theorem convex_closure_rateRegion_hiddenConvexityNormMap :
   rw [hcl_eq]
   exact hf_conv.convex_le (33 / 16)
 
-/-- **Remark 5 (`remark.design`, existential separation theorem, `scheduling.tex:739–745`)**:
+/-- **Remark 7 (`remark.design`, existential separation theorem, `scheduling.tex:739–745`)**:
 norm-inducingness (`IsNormInducing`) is sufficient (Proposition 6) but **not necessary** for
 convexity of `closure (rateRegion TNorm)` — there exists a concrete `2`-user norm-coupled affine
 pair `(T, TNorm, ν)` for which `closure (rateRegion TNorm)` is compact and convex, while neither
@@ -858,7 +861,7 @@ theorem exists_normCoupledPair_convex_closure_rateRegion_not_convex_sinrRegion :
     not_convexOn_posOrthant_spectralGauge_hiddenConvexityNormMap,
     not_isNormInducing_hiddenConvexityNormMap⟩
 
-/-- **`AffineUplinkNetwork` realization of Remark 5 (`remark.design`, `scheduling.tex:742–745`)**:
+/-- **`AffineUplinkNetwork` realization of Remark 7 (`remark.design`, `scheduling.tex:742–745`)**:
 there exists a `2`-user `AffineUplinkNetwork` and a polyhedral monotone norm `ν` such that
 `closure (rateRegion (net.toUplinkNetwork.associatedNormMap ν))` is compact and convex (so every
 local maximizer of `weightedSumRate w` is a global maximizer), while
@@ -1087,5 +1090,10 @@ theorem timeSharing_strictly_improves_on_hiddenConvexity :
     nlinarith
 
 end WeightedMaxMinAndTimeSharing
+
+attribute [nolint defsWithUnderscore]
+  AffineUplinkNetwork.addSelfInterference weightedSumRate hiddenConvexityMatrix
+  hiddenConvexityBaseMatrix hiddenConvexityNoiseVec hiddenConvexityNorm
+  hiddenConvexityInterferenceMap hiddenConvexityNormMap weightedMaxMinUtility
 
 end Papers.arxiv_2507_23707

@@ -54,17 +54,17 @@ Adaptive Masking Loss with Representation Consistency* (`arXiv:2510.19980v1`,
 
 ## Source correspondence
 
-* Section 3.2 (`\label{Paradox}`, line 302): `Optimization.minMaxNormalize`,
+* Section 3.2 (line 302): `Optimization.minMaxNormalize`,
   `Optimization.minMaxNormalize_mem_Icc`, `Optimization.exists_minMaxNormalize_eq_zero`,
   `Optimization.exists_minMaxNormalize_eq_one`, `Optimization.minMaxNormalize_affine`.
-* Section 4.2 (`\label{sec:esp}`, lines 411–421): `Optimization.normSqFrobPairDist` and its API,
+* Section 4.2 (lines 411–421): `Optimization.normSqFrobPairDist` and its API,
   `Optimization.sum_normSqFrobPairDist_eq_sum_sub_mean`,
   `Optimization.normSqFrobPairDist_orthogonal_invariant`.
-* Section 4.2 (`\label{sec:esp}`, lines 427–435): `Optimization.relu`,
+* Section 4.2 (lines 427–435): `Optimization.relu`,
   `Optimization.pairwiseConsistencyPenalty`,
   `Optimization.sq_abs_sqrt_sub_sqrt_le_pairwiseConsistencyPenalty`.
-* Section 4.2 (`\label{sec:esp}`, `\label{eq:esp}`, lines 436–444) and Appendix C.1
-  (`\label{alg:esp}`, lines 793–831): `Optimization.espLoss`, `Optimization.algEspPairDist`,
+* Section 4.2, Equation (13) (lines 436–444) and Appendix C.1
+  (Algorithm 1, lines 793–831): `Optimization.espLoss`, `Optimization.algEspPairDist`,
   `Optimization.algEspLoss`, `Optimization.espLoss_eq_algEspLoss`,
   `Optimization.espLoss_eq_two_div_sq_sum_lt`, `Optimization.espLoss_of_const_embeddings`,
   `Optimization.espLoss_pos_of_collapse`, `Optimization.normSqFrobPairDist_le_add_sq_mul_espLoss`,
@@ -74,7 +74,7 @@ Adaptive Masking Loss with Representation Consistency* (`arXiv:2510.19980v1`,
   `Optimization.exists_espLoss_collapse_vs_aligned_witness`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,19 +85,24 @@ open scoped Matrix Matrix.Norms.Frobenius InnerProductSpace
 /-! ### Min-max feature normalization -/
 
 /-- Min-max normalization of a finite real feature vector `v : Fin n → ℝ` (`0 < n`) into
-`[0, 1]`, mapping `v i` to `(v i - min v) / (max v - min v)` (evaluating to `0` when `v` is
-constant). -/
+`[0, 1]`, mapping `v i` to `(v i - min v) / (max v - min v)` when `min v < max v` and explicitly
+returning `0` when `v` is constant (`max v ≤ min v`). -/
 def minMaxNormalize {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ) (i : Fin n) : ℝ :=
-  (v i - (Finset.univ.image v).min' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v)) /
-    ((Finset.univ.image v).max' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v) -
-      (Finset.univ.image v).min' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v))
+  let s := Finset.univ.image v
+  let hs : s.Nonempty := (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v
+  let lo := s.min' hs
+  let hi := s.max' hs
+  if hi ≤ lo then 0 else (v i - lo) / (hi - lo)
 
 /-- Definitional equation for `minMaxNormalize`. -/
 theorem minMaxNormalize_def {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ) (i : Fin n) :
     minMaxNormalize hn v i =
-      (v i - (Finset.univ.image v).min' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v)) /
-        ((Finset.univ.image v).max' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v) -
-          (Finset.univ.image v).min' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v)) :=
+      let s := Finset.univ.image v
+      let hs : s.Nonempty := (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v
+      let lo := s.min' hs
+      let hi := s.max' hs
+      if hi ≤ lo then 0 else (v i - lo) / (hi - lo) := by
+  unfold minMaxNormalize
   rfl
 
 private lemma min_lt_max_of_exists_lt {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ)
@@ -110,17 +115,32 @@ private lemma min_lt_max_of_exists_lt {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ)
     (lt_of_lt_of_le hij
       (Finset.le_max' _ (v j₀) (Finset.mem_image_of_mem v (Finset.mem_univ j₀))))
 
+/-- On any non-constant vector (`∃ i j, v i < v j`), `minMaxNormalize` evaluates directly to
+`(v i - min v) / (max v - min v)`. -/
+theorem minMaxNormalize_eq_div_of_exists_lt {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ)
+    (h : ∃ i j, v i < v j) (i : Fin n) :
+    minMaxNormalize hn v i =
+      (v i - (Finset.univ.image v).min' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v)) /
+        ((Finset.univ.image v).max' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v) -
+          (Finset.univ.image v).min' ((Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v)) := by
+  rw [minMaxNormalize_def]
+  exact ite_eq_right_iff.mpr fun hle ↦ absurd (min_lt_max_of_exists_lt hn v h) (not_lt.mpr hle)
+
 /-- Every entry produced by `minMaxNormalize` lies in `[0, 1]`, including when `v` is constant. -/
 theorem minMaxNormalize_mem_Icc {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ) (i : Fin n) :
     minMaxNormalize hn v i ∈ Set.Icc 0 1 := by
   rw [minMaxNormalize_def]
   set s := Finset.univ.image v
   set hs : s.Nonempty := (Finset.univ_nonempty_iff.mpr ⟨⟨0, hn⟩⟩).image v
-  have hmem : v i ∈ s := Finset.mem_image_of_mem v (Finset.mem_univ i)
-  have hmin : s.min' hs ≤ v i := Finset.min'_le s (v i) hmem
-  have hmax : v i ≤ s.max' hs := Finset.le_max' s (v i) hmem
-  have hden : 0 ≤ s.max' hs - s.min' hs := sub_nonneg.mpr (hmin.trans hmax)
-  exact ⟨div_nonneg (sub_nonneg.mpr hmin) hden, div_le_one_of_le₀ (sub_le_sub_right hmax _) hden⟩
+  dsimp only
+  split_ifs with hle
+  · exact ⟨le_rfl, zero_le_one⟩
+  · have hmem : v i ∈ s := Finset.mem_image_of_mem v (Finset.mem_univ i)
+    have hmin : s.min' hs ≤ v i := Finset.min'_le s (v i) hmem
+    have hmax : v i ≤ s.max' hs := Finset.le_max' s (v i) hmem
+    have hden : 0 < s.max' hs - s.min' hs := sub_pos.mpr (lt_of_not_ge hle)
+    exact ⟨div_nonneg (sub_nonneg.mpr hmin) hden.le,
+      div_le_one_of_le₀ (sub_le_sub_right hmax _) hden.le⟩
 
 /-- When `v` attains strictly distinct values, `minMaxNormalize` attains `0` at a minimum
 coordinate. -/
@@ -131,7 +151,7 @@ theorem exists_minMaxNormalize_eq_zero {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ
   have hne : s.max' hs - s.min' hs ≠ 0 := sub_ne_zero.mpr (min_lt_max_of_exists_lt hn v h).ne'
   rcases Finset.mem_image.mp (Finset.min'_mem s hs) with ⟨i, _, hi⟩
   refine ⟨i, ?_⟩
-  rw [minMaxNormalize_def, hi, eq_comm, eq_div_iff hne, zero_mul, sub_self]
+  rw [minMaxNormalize_eq_div_of_exists_lt hn v h, hi, eq_comm, eq_div_iff hne, zero_mul, sub_self]
 
 /-- When `v` attains strictly distinct values, `minMaxNormalize` attains `1` at a maximum
 coordinate. -/
@@ -142,7 +162,7 @@ theorem exists_minMaxNormalize_eq_one {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ)
   have hne : s.max' hs - s.min' hs ≠ 0 := sub_ne_zero.mpr (min_lt_max_of_exists_lt hn v h).ne'
   rcases Finset.mem_image.mp (Finset.max'_mem s hs) with ⟨i, _, hi⟩
   refine ⟨i, ?_⟩
-  rw [minMaxNormalize_def, hi, div_self hne]
+  rw [minMaxNormalize_eq_div_of_exists_lt hn v h, hi, div_self hne]
 
 /-- `minMaxNormalize` is invariant under strictly positive affine rescalings
 `k ↦ a * v k + b` (`0 < a`). -/
@@ -169,10 +189,19 @@ theorem minMaxNormalize_affine {n : ℕ} (hn : 0 < n) (v : Fin n → ℝ) {a b :
         f (s.max' hs) := by
     simp only [himg]
     exact (hf.map_finset_max' hs).symm
+  dsimp only
   rw [hmin, hmax]
-  have hnum : a * v i + b - f (s.min' hs) = a * (v i - s.min' hs) := by dsimp [f]; ring
-  have hden : f (s.max' hs) - f (s.min' hs) = a * (s.max' hs - s.min' hs) := by dsimp [f]; ring
-  rw [hnum, hden, mul_div_mul_left _ _ ha.ne']
+  split_ifs with h1 h2 h2
+  · rfl
+  · have hlt : s.min' hs < s.max' hs := lt_of_not_ge h2
+    have hlt' : f (s.min' hs) < f (s.max' hs) := by
+      dsimp [f]
+      nlinarith
+    exact absurd h1 (not_le.mpr hlt')
+  · exact absurd (hf h2) h1
+  · have hnum : a * v i + b - f (s.min' hs) = a * (v i - s.min' hs) := by dsimp [f]; ring
+    have hden : f (s.max' hs) - f (s.min' hs) = a * (s.max' hs - s.min' hs) := by dsimp [f]; ring
+    rw [hnum, hden, mul_div_mul_left _ _ ha.ne']
 
 /-! ### Normalized pairwise squared Frobenius distances -/
 
@@ -185,7 +214,8 @@ def normSqFrobPairDist {n R C : ℕ}
 /-- Definitional equation for `normSqFrobPairDist`. -/
 theorem normSqFrobPairDist_def {n R C : ℕ}
     (M : Fin n → Matrix (Fin R) (Fin C) ℝ) (i j : Fin n) :
-    normSqFrobPairDist M i j = (1 / ((R * C : ℕ) : ℝ)) * ‖M i - M j‖ ^ 2 :=
+    normSqFrobPairDist M i j = (1 / ((R * C : ℕ) : ℝ)) * ‖M i - M j‖ ^ 2 := by
+  unfold normSqFrobPairDist
   rfl
 
 /-- Normalized pairwise squared Frobenius distance is non-negative. -/
@@ -308,7 +338,8 @@ def relu (x : ℝ) : ℝ :=
   max 0 x
 
 /-- Definitional equation for `relu`. -/
-theorem relu_def (x : ℝ) : relu x = max 0 x :=
+theorem relu_def (x : ℝ) : relu x = max 0 x := by
+  unfold relu
   rfl
 
 @[simp, grind <=]
@@ -329,7 +360,8 @@ def pairwiseConsistencyPenalty (dE dO : ℝ) : ℝ :=
 
 /-- Definitional equation for `pairwiseConsistencyPenalty`. -/
 theorem pairwiseConsistencyPenalty_def (dE dO : ℝ) :
-    pairwiseConsistencyPenalty dE dO = relu (dE - dO) + relu (dO - dE) :=
+    pairwiseConsistencyPenalty dE dO = relu (dE - dO) + relu (dO - dE) := by
+  unfold pairwiseConsistencyPenalty
   rfl
 
 @[simp, grind =]
@@ -396,7 +428,8 @@ theorem espLoss_def {n L P D : ℕ}
     espLoss Z Y =
       (1 / ((n ^ 2 : ℕ) : ℝ)) *
         ∑ i : Fin n, ∑ j : Fin n,
-          pairwiseConsistencyPenalty (normSqFrobPairDist Z i j) (normSqFrobPairDist Y i j) :=
+          pairwiseConsistencyPenalty (normSqFrobPairDist Z i j) (normSqFrobPairDist Y i j) := by
+  unfold espLoss
   rfl
 
 /-- Upper-triangular symmetric fill matrix of normalized pairwise squared Frobenius distances,
@@ -410,7 +443,8 @@ def algEspPairDist {n R C : ℕ}
 theorem algEspPairDist_def {n R C : ℕ}
     (M : Fin n → Matrix (Fin R) (Fin C) ℝ) (i j : Fin n) :
     algEspPairDist M i j =
-      if (i : ℕ) ≤ (j : ℕ) then normSqFrobPairDist M i j else normSqFrobPairDist M j i :=
+      if (i : ℕ) ≤ (j : ℕ) then normSqFrobPairDist M i j else normSqFrobPairDist M j i := by
+  unfold algEspPairDist
   rfl
 
 /-- Embedding-Similarity Penalty computed via the upper-triangular symmetric fill matrices
@@ -429,7 +463,8 @@ theorem algEspLoss_def {n L P D : ℕ}
     algEspLoss Z Y =
       (1 / ((n ^ 2 : ℕ) : ℝ)) *
         ∑ i : Fin n, ∑ j : Fin n,
-          pairwiseConsistencyPenalty (algEspPairDist Z i j) (algEspPairDist Y i j) :=
+          pairwiseConsistencyPenalty (algEspPairDist Z i j) (algEspPairDist Y i j) := by
+  unfold algEspLoss
   rfl
 
 @[simp, grind =]

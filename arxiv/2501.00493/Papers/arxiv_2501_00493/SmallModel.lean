@@ -175,8 +175,7 @@ def SatisfiesPartialSequent (A : PartialRBA.{u}) {V : Type v}
 theorem satisfiesPartialSequent_iff (A : PartialRBA.{u}) {V : Type v}
     (μ : Formula V → Option A.carrier) (g c : Formula V) :
     SatisfiesPartialSequent A μ g c ↔
-      ∃ gv cv, μ g = some gv ∧ μ c = some cv ∧ A.le gv cv := by
-  rfl
+      ∃ gv cv, μ g = some gv ∧ μ c = some cv ∧ A.le gv cv := by rfl
 
 /-! ### Lifting partial countermodels along embeddings (Theorem `EXPTIME`, Part 1.1) -/
 

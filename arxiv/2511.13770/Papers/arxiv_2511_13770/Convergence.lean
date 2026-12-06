@@ -78,7 +78,12 @@ Anchored to `main.tex` and `appendix.tex` (`arXiv:2511.13770v1`):
 
 ## Formalization Notes
 
-None.
+`RestrictedStep`, `RestrictedBestResponseStep`, and `BestResponseStep` require strict cost
+improvement (`J_i(x') < J_i(x)`, i.e., `u_i(x) < u_i(x')`) alongside best-response optimality,
+making explicit the accepted-update condition used in Appendix A (`appendix.tex:190,197`) and
+Algorithm 1 (`main.tex:392`) rather than the unguarded inclusion `x_i^{(t+1)} ∈ BR_i(x^{(t)})` in
+Definition 1, Equation (7) (`main.tex:163-165`), under which stationary repetitions would preclude
+finite-step termination. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -91,9 +96,10 @@ section TerminationDefinitions
 
 variable {M F T : Type*} [Fintype M] [DecidableEq M] [Fintype F] [Fintype T]
 
-/-- Equation (14): `a` is an admissible best response for agent `i` at
+/-- Equation (17): `a` is an admissible best response for agent `i` at
 profile `x` if `a ∈ admissibleActionSet m x i` and `J_i(x'_i(a)) ≤ J_i(x'_i(b))` for every
 `b ∈ admissibleActionSet m x i`. -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleBestResponse (m : AirspaceOverloadModel M F T) (κ : ℝ)
     (x : F → ℝ) (i : M) (a : AgentAction m.owner i) : Prop :=
   a ∈ m.admissibleActionSet x i ∧
@@ -108,8 +114,7 @@ theorem isAdmissibleBestResponse_def (m : AirspaceOverloadModel M F T) (κ : ℝ
       (a ∈ m.admissibleActionSet x i ∧
         ∀ b ∈ m.admissibleActionSet x i,
           m.agentCost κ i (unilateralUpdate m.owner x i a) ≤
-            m.agentCost κ i (unilateralUpdate m.owner x i b)) := by
-  rfl
+            m.agentCost κ i (unilateralUpdate m.owner x i b)) := by rfl
 
 /-- An admissible best response belongs to `admissibleActionSet m x i`. -/
 theorem IsAdmissibleBestResponse.mem {m : AirspaceOverloadModel M F T} {κ : ℝ}
@@ -143,6 +148,7 @@ theorem isAdmissibleBestResponse_iff_gameTheory (m : AirspaceOverloadModel M F T
 /-- Pure Nash equilibrium with respect to the admissible action set induced by Definition 4:
 `x ∈ A^n` and no agent `i` has an admissible action `a ∈ A_i` satisfying `IsNoNewOverload m x i a`
 that strictly decreases `J_i`. -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleNashEquilibrium (m : AirspaceOverloadModel M F T) (κ : ℝ) (x : F → ℝ) : Prop :=
   x ∈ m.jointFeasibleSet ∧
     ∀ (i : M) (a : AgentAction m.owner i),
@@ -155,8 +161,7 @@ theorem isAdmissibleNashEquilibrium_def (m : AirspaceOverloadModel M F T) (κ : 
       (x ∈ m.jointFeasibleSet ∧
         ∀ (i : M) (a : AgentAction m.owner i),
           a ∈ m.admissibleActionSet x i →
-            m.agentCost κ i x ≤ m.agentCost κ i (unilateralUpdate m.owner x i a)) := by
-  rfl
+            m.agentCost κ i x ≤ m.agentCost κ i (unilateralUpdate m.owner x i a)) := by rfl
 
 /-- `IsAdmissibleNashEquilibrium` holds if and only if `x ∈ A^n` and each agent's current action
 `restrictAction m.owner x i` is a constrained best response on `admissibleActionSet m x i`. -/
@@ -186,6 +191,7 @@ theorem isAdmissibleNashEquilibrium_iff_forall_isBestResponseOn
 
 /-- Single cost-improving unilateral step under the no-new-overload restriction: `x ∈ A^n` and
 some agent `i` deviates to `a ∈ admissibleActionSet m x i` with `J_i(x'_i(a)) < J_i(x)`. -/
+@[nolint defsWithUnderscore]
 def RestrictedStep (m : AirspaceOverloadModel M F T) (κ : ℝ) (x x' : F → ℝ) : Prop :=
   x ∈ m.jointFeasibleSet ∧
     ∃ (i : M) (a : AgentAction m.owner i),
@@ -200,13 +206,13 @@ theorem restrictedStep_def (m : AirspaceOverloadModel M F T) (κ : ℝ) (x x' : 
         ∃ (i : M) (a : AgentAction m.owner i),
           a ∈ m.admissibleActionSet x i ∧
             x' = unilateralUpdate m.owner x i a ∧
-            m.agentCost κ i x' < m.agentCost κ i x) := by
-  rfl
+            m.agentCost κ i x' < m.agentCost κ i x) := by rfl
 
 /-- `RestrictedStep` requires the starting profile to belong to `jointFeasibleSet`. -/
 theorem RestrictedStep.left_mem (m : AirspaceOverloadModel M F T) {κ : ℝ} {x x' : F → ℝ}
-    (hstep : m.RestrictedStep κ x x') : x ∈ m.jointFeasibleSet :=
-  hstep.1
+    (hstep : m.RestrictedStep κ x x') : x ∈ m.jointFeasibleSet := by
+  rw [m.restrictedStep_def] at hstep
+  exact hstep.1
 
 /-- `RestrictedStep` preserves membership in `jointFeasibleSet`. -/
 theorem RestrictedStep.right_mem (m : AirspaceOverloadModel M F T) {κ : ℝ} {x x' : F → ℝ}
@@ -223,6 +229,7 @@ theorem RestrictedStep.right_mem (m : AirspaceOverloadModel M F T) {κ : ℝ} {x
 
 /-- Single cost-improving best-response unilateral step under Definition 4: agent `i` selects
 an admissible best response `a ∈ BR_i^{adm}(x)` strictly lowering `J_i`. -/
+@[nolint defsWithUnderscore]
 def RestrictedBestResponseStep (m : AirspaceOverloadModel M F T) (κ : ℝ) (x x' : F → ℝ) : Prop :=
   x ∈ m.jointFeasibleSet ∧
     ∃ (i : M) (a : AgentAction m.owner i),
@@ -238,8 +245,7 @@ theorem restrictedBestResponseStep_def (m : AirspaceOverloadModel M F T) (κ : �
         ∃ (i : M) (a : AgentAction m.owner i),
           m.IsAdmissibleBestResponse κ x i a ∧
             x' = unilateralUpdate m.owner x i a ∧
-            m.agentCost κ i x' < m.agentCost κ i x) := by
-  rfl
+            m.agentCost κ i x' < m.agentCost κ i x) := by rfl
 
 /-- Every `RestrictedBestResponseStep` is a `RestrictedStep`. -/
 theorem RestrictedBestResponseStep.toRestrictedStep (m : AirspaceOverloadModel M F T)
@@ -252,10 +258,11 @@ theorem RestrictedBestResponseStep.toRestrictedStep (m : AirspaceOverloadModel M
 theorem RestrictedBestResponseStep.right_mem (m : AirspaceOverloadModel M F T)
     {κ : ℝ} {x x' : F → ℝ} (h : m.RestrictedBestResponseStep κ x x') :
     x' ∈ m.jointFeasibleSet :=
-  h.toRestrictedStep.right_mem
+  (RestrictedBestResponseStep.toRestrictedStep m h).right_mem
 
 /-- Single unrestricted cost-improving best-response step (Definition 1):
 `x ∈ A^n` and some agent `i` updates to `a ∈ BR_i(x)` strictly reducing `J_i`. -/
+@[nolint defsWithUnderscore]
 def BestResponseStep (m : AirspaceOverloadModel M F T) (κ : ℝ)
     (x x' : ∀ j : M, AgentAction m.owner j) : Prop :=
   x ∈ Set.pi Set.univ m.agentFeasibleSet ∧
@@ -272,8 +279,7 @@ theorem bestResponseStep_def (m : AirspaceOverloadModel M F T) (κ : ℝ)
         ∃ (i : M) (a : AgentAction m.owner i),
           GameTheory.IsBestResponseOn m.agentFeasibleSet (m.agentUtility κ) i x a ∧
             x' = Function.update x i a ∧
-            m.agentUtility κ i x < m.agentUtility κ i x') := by
-  rfl
+            m.agentUtility κ i x < m.agentUtility κ i x') := by rfl
 
 /-- Every `BestResponseStep` is a `GameTheory.BetterResponseStepOn`. -/
 theorem BestResponseStep.toBetterResponseStepOn (m : AirspaceOverloadModel M F T)
@@ -364,6 +370,7 @@ theorem restrictedStep_card_or_potential (m : AirspaceOverloadModel M F T) (κ :
         ((m.mem_admissibleActionSet_iff).mp ha).2 hO)
 
 /-- Finite restricted improvement path `(x^(0), ..., x^(k))` of length `k` in `A^n`. -/
+@[nolint defsWithUnderscore]
 def IsRestrictedPath (m : AirspaceOverloadModel M F T) (κ : ℝ) {k : ℕ}
     (path : Fin (k + 1) → F → ℝ) : Prop :=
   (∀ t : Fin (k + 1), path t ∈ m.jointFeasibleSet) ∧
@@ -374,10 +381,10 @@ theorem isRestrictedPath_def (m : AirspaceOverloadModel M F T) (κ : ℝ) {k : �
     (path : Fin (k + 1) → F → ℝ) :
     m.IsRestrictedPath κ path =
       ((∀ t : Fin (k + 1), path t ∈ m.jointFeasibleSet) ∧
-        ∀ t : Fin k, m.RestrictedStep κ (path t.castSucc) (path t.succ)) := by
-  rfl
+        ∀ t : Fin k, m.RestrictedStep κ (path t.castSucc) (path t.succ)) := by rfl
 
 /-- Finite restricted best-response path `(x^(0), ..., x^(k))` of length `k` in `A^n`. -/
+@[nolint defsWithUnderscore]
 def IsRestrictedBestResponsePath (m : AirspaceOverloadModel M F T) (κ : ℝ) {k : ℕ}
     (path : Fin (k + 1) → F → ℝ) : Prop :=
   (∀ t : Fin (k + 1), path t ∈ m.jointFeasibleSet) ∧
@@ -388,8 +395,7 @@ theorem isRestrictedBestResponsePath_def (m : AirspaceOverloadModel M F T) (κ :
     (path : Fin (k + 1) → F → ℝ) :
     m.IsRestrictedBestResponsePath κ path =
       ((∀ t : Fin (k + 1), path t ∈ m.jointFeasibleSet) ∧
-        ∀ t : Fin k, m.RestrictedBestResponseStep κ (path t.castSucc) (path t.succ)) := by
-  rfl
+        ∀ t : Fin k, m.RestrictedBestResponseStep κ (path t.castSucc) (path t.succ)) := by rfl
 
 /-- Every `IsRestrictedBestResponsePath` is an `IsRestrictedPath`. -/
 theorem IsRestrictedBestResponsePath.toIsRestrictedPath (m : AirspaceOverloadModel M F T)
@@ -398,6 +404,7 @@ theorem IsRestrictedBestResponsePath.toIsRestrictedPath (m : AirspaceOverloadMod
   ⟨hpath.1, fun t ↦ (hpath.2 t).toRestrictedStep⟩
 
 /-- Finite unrestricted best-response path `(y^(0), ..., y^(k))` of length `k` in `∏ i, A_i`. -/
+@[nolint defsWithUnderscore]
 def IsBestResponsePath (m : AirspaceOverloadModel M F T) (κ : ℝ) {k : ℕ}
     (path : Fin (k + 1) → ∀ j : M, AgentAction m.owner j) : Prop :=
   (∀ t : Fin (k + 1), path t ∈ Set.pi Set.univ m.agentFeasibleSet) ∧
@@ -408,8 +415,7 @@ theorem isBestResponsePath_def (m : AirspaceOverloadModel M F T) (κ : ℝ) {k :
     (path : Fin (k + 1) → ∀ j : M, AgentAction m.owner j) :
     m.IsBestResponsePath κ path =
       ((∀ t : Fin (k + 1), path t ∈ Set.pi Set.univ m.agentFeasibleSet) ∧
-        ∀ t : Fin k, m.BestResponseStep κ (path t.castSucc) (path t.succ)) := by
-  rfl
+        ∀ t : Fin k, m.BestResponseStep κ (path t.castSucc) (path t.succ)) := by rfl
 
 /-- Every `IsBestResponsePath` is a `GameTheory.IsImprovementPathOn`. -/
 theorem IsBestResponsePath.toIsImprovementPathOn (m : AirspaceOverloadModel M F T)
@@ -824,6 +830,7 @@ non-vacuity of the definitions and theorems:
 - Flight `1` (owned by sector `1`) traverses sector `0` during `[0, 1)` and sector `1`
   during `[1, 2)`.
 - Action set `{0, 1}` allows delaying departure by `0` or `1` bin. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoSectorWitnessModel : AirspaceOverloadModel (Fin 2) (Fin 2) (Fin 2) where
   owner f := f
   binTime τ := (τ : ℕ)

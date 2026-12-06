@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2511_02316.StoppingTimes
-import all Papers.arxiv_2511_02316.StoppingTimes
 
 /-!
 # Infinitely Many Occurrences of $r$ Favorite Sites (Lemmas 3.1–3.2 and Theorem 1.1)
@@ -311,19 +310,8 @@ theorem lem_3_2_prob_frequently_ge {Ω : Type*} [MeasurableSpace Ω]
 /-! ### 3. Stopping-Time Finiteness, Inclusions, and Equations (3.1)–(3.2) -/
 
 private theorem visitedAtLeastCount_eq_card_finset (s : ℕ → ℤ) (m n : ℕ) :
-    visitedAtLeastCount s m n = (visitedAtLeastFinset s m n).card := by rfl
-
-theorem eventC_def (m k : ℕ) :
-    eventC m k = {s : ℕ → ℤ | timeT m k s < timeT (m + 1) 1 s} := by rfl
-
-theorem eventCExists_def (m k : ℕ) :
-    eventCExists m k =
-      {s : ℕ → ℤ | ∃ n : ℕ, favoriteSiteCount s n = k ∧ maxLocalTime s n = m} := by rfl
-
-theorem eventCTilde_def (m j : ℕ) :
-    eventCTilde m j =
-      {s : ℕ → ℤ | ∀ n : ℕ, timeT m (j - 1) s < n → n ≤ timeT m j s →
-        s (timeT m (j - 1) s) < s n} := by rfl
+    visitedAtLeastCount s m n = (visitedAtLeastFinset s m n).card :=
+  visitedAtLeastCount_def s m n
 
 /-- Almost surely under `walkLaw p x`, the trajectory starts at $x$ and takes $\pm 1$ steps. -/
 theorem ae_init_and_unit_steps_walkLaw (p : unitInterval) (x : ℤ) :
@@ -616,11 +604,11 @@ private theorem stoppingTimeT_succ_of_eq_coe {m k t : ℕ} {s : ℕ → ℤ}
       classical
       exact if h : ∃ n : ℕ, t < n ∧ visitedAtLeastCount s m n = k + 1 then
         ((Nat.find h : ℕ) : WithTop ℕ) else ⊤ := by
-  change (match stoppingTimeT m k s with | ⊤ => ⊤ | (t : ℕ) => _) = _; rw [ht]; rfl
+  rw [stoppingTimeT_succ, ht]; rfl
 
 private theorem stoppingTimeT_succ_of_eq_top {m k : ℕ} {s : ℕ → ℤ}
     (ht : stoppingTimeT m k s = ⊤) : stoppingTimeT m (k + 1) s = ⊤ := by
-  change (match stoppingTimeT m k s with | ⊤ => ⊤ | (t : ℕ) => _) = ⊤; rw [ht]
+  rw [stoppingTimeT_succ, ht]
 
 /-- Whenever `stoppingTimeT m k s ≠ ⊤`, it coincides with `(timeT m k s : WithTop ℕ)` and is
 monotone in $k$. -/
@@ -1128,7 +1116,9 @@ private theorem measurable_sInf_nat {Ω : Type*} [MeasurableSpace Ω] {P : ℕ �
 
 private theorem measurable_timeT (m k : ℕ) : Measurable (timeT m k) := by
   induction k with
-  | zero => exact measurable_const
+  | zero =>
+    have h0 : timeT m 0 = fun _ ↦ 0 := funext (timeT_zero m)
+    rw [h0]; exact measurable_const
   | succ k ih =>
     have h : timeT m (k + 1) =
         fun s : ℕ → ℤ ↦ sInf {n : ℕ | timeT m k s < n ∧ visitedAtLeastCount s m n = k + 1} := by

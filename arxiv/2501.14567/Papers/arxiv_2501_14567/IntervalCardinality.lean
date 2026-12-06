@@ -52,7 +52,7 @@ cause complete"* (`arXiv:2501.14567v1`):
 - `main.tex` (`arXiv:2501.14567v1`, Sections 1 and 3):
   - Introduction (non-necessity of `σ`-completeness, lines 89–96):
     `ratIntervalSubalgebra`, `not_exists_countable_isLUB_ratIntervalSubalgebra`.
-  - Countability of rational half-open interval algebra (`\label{pip}`, lines 219–224):
+  - Countability of rational half-open interval algebra (Proposition 3.5, lines 219–224):
     `ratIntervalSubalgebra`, `ratIntervalProb`, `countable_intervalSubalgebra`,
     `instCountableRatIntervalSubalgebra`, `instNontrivialIntervalSubalgebra`,
     `instInfiniteIntervalSubalgebra`.
@@ -76,11 +76,13 @@ open BooleanAlgebra
 
 /-- The countable Boolean subalgebra of `Set (Set.Ioc (0 : ℝ) 1)` consisting of finite unions of
 left-open right-closed subintervals `(a, b] ⊆ (0, 1]` with rational endpoints (`⊥ : Subfield ℝ`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev ratIntervalSubalgebra :
     BooleanSubalgebra (Set (Set.Ioc (0 : ℝ) 1)) :=
   intervalSubalgebra ⊥
 
 /-- Restriction of Lebesgue measure on `(0, 1]` to `ratIntervalSubalgebra`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev ratIntervalProb : ProbMeasure ratIntervalSubalgebra :=
   intervalProb ⊥
 

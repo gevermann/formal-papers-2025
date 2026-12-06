@@ -26,19 +26,19 @@ under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2511.03030».table1Pairs`,
-  `Papers.«arxiv-2511.03030».table1_certified`,
-  `Papers.«arxiv-2511.03030».table1_complete_le_373`: complete verification of all `35` pairs
+- `Papers.arxiv_2511_03030.table1Pairs`,
+  `Papers.arxiv_2511_03030.table1_certified`,
+  `Papers.arxiv_2511_03030.table1_complete_le_373`: complete verification of all `35` pairs
   `(p, S(p))` in Table 1 (`p ≡ 1 [MOD 4]`, `p ≤ 373`), together with all `26` individual
   `stormerFun_*` theorems not already listed in `Basic.lean` or `StormerNumbers.lean`.
-- `Papers.«arxiv-2511.03030».table2_all_mem_stormerNumbers`,
-  `Papers.«arxiv-2511.03030».table2_exact_Icc_107_stormerNumbers`,
-  `Papers.«arxiv-2511.03030».table2_exact_Icc_107_stormerSet`,
-  `Papers.«arxiv-2511.03030».table2_card_76`: complete verification that all `75` entries in
+- `Papers.arxiv_2511_03030.table2_all_mem_stormerNumbers`,
+  `Papers.arxiv_2511_03030.table2_exact_Icc_107_stormerNumbers`,
+  `Papers.arxiv_2511_03030.table2_exact_Icc_107_stormerSet`,
+  `Papers.arxiv_2511_03030.table2_card_76`: complete verification that all `75` entries in
   Table 2 are Størmer numbers and that `insert 89 table2List.toFinset` coincides exactly with
   `Set.Icc 1 107 ∩ Nat.stormerNumbers` (`76` elements; `75` under Definition 2.1).
-- `Papers.«arxiv-2511.03030».table3_100_exact`,
-  `Papers.«arxiv-2511.03030».table3_100_weak_bound_eq_86`: exact counts for `N = 100` (`70` in
+- `Papers.arxiv_2511_03030.table3_100_exact`,
+  `Papers.arxiv_2511_03030.table3_100_weak_bound_eq_86`: exact counts for `N = 100` (`70` in
   `Nat.stormerNumbers`, `69` in `stormerSet`), plus verification that `86` counts positive integers
   `≤ 100` satisfying the weaker bound `n ≤ (n ^ 2 + 1).maxPrimeFac`.
 

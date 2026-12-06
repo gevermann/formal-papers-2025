@@ -63,10 +63,10 @@ Markov Chains* (`arXiv:2508.02078v1`). All declarations live in `Papers.arxiv_25
 
 ## Source correspondence & errata
 
-- `02-preliminaries.tex` (`\label{sec:preliminaries}`, lines 3–21) and
+- `02-preliminaries.tex` (Section 2, lines 3–21) and
   `03-build-aggregations.tex`
-  (`\label{sec:building-aggregations}`, lines 49–51, 69–86, 133–136).
-- In `03-build-aggregations.tex`, Equation `\label{eq:arnoldi-bound}` (line 135) displays
+  (Section 3, lines 49–51, 69–86, 133–136).
+- In `03-build-aggregations.tex`, Equation (3) (line 135) displays
   $\sum_{j = 0}^{k - 1} \langle |\pi_k|, |H_j Q_j - Q_j P| \cdot \mathbf{1}_n \rangle$, reusing the
   aggregation dimension symbol $j$ as the summation variable and writing $\pi_k$ inside the summand
   in place of the step-indexed aggregated vector $\pi_i$ ($0 \le i \le k - 1$) from the cited
@@ -336,27 +336,27 @@ variable {n m : ℕ}
 @[simp, grind =]
 theorem aggTransientVec_zero (aggr : MarkovAggregation n m) :
     aggr.aggTransientVec 0 = aggr.initVec := by
-  simp [aggTransientVec_def]
+  rw [aggr.aggTransientVec_def, pow_zero, Matrix.vecMul_one]
 
 @[simp, grind =]
 theorem aggTransientVec_one (aggr : MarkovAggregation n m) :
     aggr.aggTransientVec 1 = aggr.initVec ᵥ* aggr.stepMatrix := by
-  simp [aggTransientVec_def]
+  rw [aggr.aggTransientVec_def, pow_one]
 
 /-- One-step evolution of the transient aggregated vector: $\pi_{k + 1}^\top = \pi_k^\top \Pi$. -/
 theorem aggTransientVec_succ (aggr : MarkovAggregation n m) (k : ℕ) :
     aggr.aggTransientVec (k + 1) = aggr.aggTransientVec k ᵥ* aggr.stepMatrix := by
-  rw [aggTransientVec_def, aggTransientVec_def, pow_succ, Matrix.vecMul_vecMul]
+  rw [aggr.aggTransientVec_def, aggr.aggTransientVec_def, pow_succ, Matrix.vecMul_vecMul]
 
 /-- Addition law for the transient aggregated vector: $\pi_{k + l}^\top = \pi_k^\top \Pi^l$. -/
 theorem aggTransientVec_add (aggr : MarkovAggregation n m) (k l : ℕ) :
     aggr.aggTransientVec (k + l) = aggr.aggTransientVec k ᵥ* (aggr.stepMatrix ^ l) := by
-  rw [aggTransientVec_def, aggTransientVec_def, pow_add, Matrix.vecMul_vecMul]
+  rw [aggr.aggTransientVec_def, aggr.aggTransientVec_def, pow_add, Matrix.vecMul_vecMul]
 
 @[simp, grind =]
 theorem approxTransientDist_zero (aggr : MarkovAggregation n m) :
     aggr.approxTransientDist 0 = aggr.initVec ᵥ* aggr.disaggMatrix := by
-  simp [approxTransientDist_def]
+  rw [aggr.approxTransientDist_def, aggr.aggTransientVec_zero]
 
 /-- An exact aggregation is dynamic-exact. -/
 theorem IsExact.isDynamicExact {aggr : MarkovAggregation n m} {P : Matrix (Fin n) (Fin n) ℝ}
@@ -371,13 +371,14 @@ theorem IsExact.eq_approxTransientDist_zero {aggr : MarkovAggregation n m}
 theorem transientErrorVec_zero (aggr : MarkovAggregation n m) (P : Matrix (Fin n) (Fin n) ℝ)
     (p₀ : Fin n → ℝ) :
     aggr.transientErrorVec P p₀ 0 = aggr.approxTransientDist 0 - p₀ := by
-  rw [transientErrorVec_def, transientDist_zero]
+  rw [aggr.transientErrorVec_def, transientDist_zero]
 
 /-- The transient error $\|\mathrm{err}_k\|_1$ is always nonnegative. -/
 theorem transientError_nonneg (aggr : MarkovAggregation n m) (P : Matrix (Fin n) (Fin n) ℝ)
     (p₀ : Fin n → ℝ) (k : ℕ) :
-    0 ≤ aggr.transientError P p₀ k :=
-  norm_nonneg _
+    0 ≤ aggr.transientError P p₀ k := by
+  rw [aggr.transientError_def]
+  exact norm_nonneg _
 
 /-- Representation of `transientError` as the dot product
 $\langle |\mathrm{err}_k|, \mathbf{1} \rangle$. -/
@@ -506,8 +507,8 @@ theorem transientErrorVec_succ (aggr : MarkovAggregation n m) (P : Matrix (Fin n
       (aggr.transientErrorVec P p₀ k ᵥ* P) +
         (aggr.aggTransientVec k ᵥ*
           (aggr.stepMatrix * aggr.disaggMatrix - aggr.disaggMatrix * P)) := by
-  rw [transientErrorVec_def, transientErrorVec_def, approxTransientDist_def,
-    approxTransientDist_def, aggTransientVec_succ, transientDist_succ, Matrix.sub_vecMul,
+  rw [aggr.transientErrorVec_def, aggr.transientErrorVec_def, aggr.approxTransientDist_def,
+    aggr.approxTransientDist_def, aggr.aggTransientVec_succ, transientDist_succ, Matrix.sub_vecMul,
     Matrix.vecMul_sub, ← Matrix.vecMul_vecMul, ← Matrix.vecMul_vecMul]
   abel
 
@@ -525,7 +526,7 @@ theorem transientErrorVec_eq_add_sum (aggr : MarkovAggregation n m)
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [transientErrorVec_succ, ih, Matrix.add_vecMul, Matrix.vecMul_vecMul, ← pow_succ,
+    rw [aggr.transientErrorVec_succ, ih, Matrix.add_vecMul, Matrix.vecMul_vecMul, ← pow_succ,
       Finset.sum_range_succ, Nat.add_sub_cancel, Nat.sub_self, pow_zero, Matrix.vecMul_one,
       Matrix.sum_vecMul, add_assoc]
     congr 2

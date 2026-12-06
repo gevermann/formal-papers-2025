@@ -911,7 +911,7 @@ theorem Formula.aboutEnvironment_iff (n t : ℕ) (φ : Formula n) :
         (E₁ : Exchange n State₁ Msg₁) (P₁ : DecisionProtocol n State₁)
         (E₂ : Exchange n State₂ Msg₂) (P₂ : DecisionProtocol n State₂)
         (r : RunId n t) (m : ℕ),
-        φ.Satisfies E₁ P₁ r m ↔ φ.Satisfies E₂ P₂ r m := Iff.rfl
+        φ.Satisfies E₁ P₁ r m ↔ φ.Satisfies E₂ P₂ r m := by rfl
 
 /-- `Formula.existsVal v` is about the environment. -/
 theorem Formula.existsVal_aboutEnvironment (n t : ℕ) (v : Fin 2) :
@@ -1095,7 +1095,11 @@ theorem kbpOptAction_eq_decide_zero {n t : ℕ} {State Msg : Fin n → Type*}
     (h0 : (Formula.knows i (Formula.commonKnowledge (Formula.existsVal 0))).Satisfies E P r m) :
     kbpOptAction E P i r m = Action.decide 0 := by
   classical
-  simp [kbpOptAction, h0]
+  change (if (Formula.knows i (Formula.commonKnowledge (Formula.existsVal 0))).Satisfies E P r m
+    then Action.decide 0
+    else if (Formula.knows i (Formula.commonKnowledge (Formula.existsVal 1))).Satisfies E P r m
+    then Action.decide 1 else Action.noop) = Action.decide 0
+  simp [h0]
 
 /-- `kbpOptAction` returns `decide 1` when `¬ K_i (C_N (∃ 0))` and `K_i (C_N (∃ 1))`. -/
 theorem kbpOptAction_eq_decide_one {n t : ℕ} {State Msg : Fin n → Type*}
@@ -1105,7 +1109,11 @@ theorem kbpOptAction_eq_decide_one {n t : ℕ} {State Msg : Fin n → Type*}
     (h1 : (Formula.knows i (Formula.commonKnowledge (Formula.existsVal 1))).Satisfies E P r m) :
     kbpOptAction E P i r m = Action.decide 1 := by
   classical
-  simp [kbpOptAction, h0, h1]
+  change (if (Formula.knows i (Formula.commonKnowledge (Formula.existsVal 0))).Satisfies E P r m
+    then Action.decide 0
+    else if (Formula.knows i (Formula.commonKnowledge (Formula.existsVal 1))).Satisfies E P r m
+    then Action.decide 1 else Action.noop) = Action.decide 1
+  simp [h0, h1]
 
 /-- `kbpOptAction` returns `noop` when neither `K_i (C_N (∃ 0))` nor `K_i (C_N (∃ 1))` holds. -/
 theorem kbpOptAction_eq_noop {n t : ℕ} {State Msg : Fin n → Type*}
@@ -1115,7 +1123,11 @@ theorem kbpOptAction_eq_noop {n t : ℕ} {State Msg : Fin n → Type*}
     (h1 : ¬ (Formula.knows i (Formula.commonKnowledge (Formula.existsVal 1))).Satisfies E P r m) :
     kbpOptAction E P i r m = Action.noop := by
   classical
-  simp [kbpOptAction, h0, h1]
+  change (if (Formula.knows i (Formula.commonKnowledge (Formula.existsVal 0))).Satisfies E P r m
+    then Action.decide 0
+    else if (Formula.knows i (Formula.commonKnowledge (Formula.existsVal 1))).Satisfies E P r m
+    then Action.decide 1 else Action.noop) = Action.noop
+  simp [h0, h1]
 
 /-- The action selected by `kbpOptAction` depends only on agent `i`'s local state (`sec:optimality`,
 lines 803–804). -/
@@ -1147,7 +1159,7 @@ theorem implementsKbpOpt_iff {n : ℕ} (t : ℕ) {State Msg : Fin n → Type*}
     (E : Exchange n State Msg) (P : DecisionProtocol n State) :
     ImplementsKbpOpt t E P ↔
       ∀ (r : RunId n t) (m : ℕ) (i : Fin n) (s : State i),
-        runState E P r m i = some s → P i s = kbpOptAction E P i r m := Iff.rfl
+        runState E P r m i = some s → P i s = kbpOptAction E P i r m := by rfl
 
 /-- Section 3 Theorem (`sec:optimality`, lines 819–824): if `P` implements `\kbp^\opt` with
 respect to information exchange `E` in `Crash_t` and satisfies Self-Agreement, then `P` is an

@@ -37,8 +37,7 @@ corresponding to Lemma 3.3 of `arXiv:2502.11016v1`:
 ## Source correspondence
 
 Corresponds to `document-principal2.tex` (`arXiv:2502.11016v1`),
-Section 3, Lemma 3.3 (`\label{lem-sistema-equacoes}`, equations
-`\label{equ-aplicar-m-matriz}` and `\label{equ-aplicar-m-matriz-irredutivel}`, lines 419–537).
+Section 3, Lemma 3.3 (equations (14) and (15), lines 419–537).
 
 ## Formalization Notes
 

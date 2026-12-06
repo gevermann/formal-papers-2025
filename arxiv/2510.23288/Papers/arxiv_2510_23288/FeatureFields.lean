@@ -27,30 +27,30 @@ gauge-invariant frustration functional $\eta_F(f; X, \psi)$ characterizing globa
 ## Main declarations
 
 * **Associated vector sheaves and feature fields**:
-  `Papers.«arxiv-2510.23288».associatedVectorSheaf`,
-  `Papers.«arxiv-2510.23288».potentialStalkOne`,
-  `Papers.«arxiv-2510.23288».featureFieldEquivSync`,
-  `Papers.«arxiv-2510.23288».gaugeTransformFeature_section_comm`.
+  `Papers.arxiv_2510_23288.associatedVectorSheaf`,
+  `Papers.arxiv_2510_23288.potentialStalkOne`,
+  `Papers.arxiv_2510_23288.featureFieldEquivSync`,
+  `Papers.arxiv_2510_23288.gaugeTransformFeature_section_comm`.
 * **Graph volume and frustration functional**:
-  `Papers.«arxiv-2510.23288».graphVolume`,
-  `Papers.«arxiv-2510.23288».graphVolume_eq_two_mul_card_edges`,
-  `Papers.«arxiv-2510.23288».edgeResidualSq`,
-  `Papers.«arxiv-2510.23288».frustrationFunctional`,
-  `Papers.«arxiv-2510.23288».frustrationFunctional_nonneg`,
-  `Papers.«arxiv-2510.23288».frustrationFunctional_eq_zero_iff`,
-  `Papers.«arxiv-2510.23288».frustrationFunctional_eq_zero_iff_exists_section`,
-  `Papers.«arxiv-2510.23288».frustrationFunctional_gaugeInvariant`.
+  `Papers.arxiv_2510_23288.graphVolume`,
+  `Papers.arxiv_2510_23288.graphVolume_eq_two_mul_card_edges`,
+  `Papers.arxiv_2510_23288.edgeResidualSq`,
+  `Papers.arxiv_2510_23288.frustrationFunctional`,
+  `Papers.arxiv_2510_23288.frustrationFunctional_nonneg`,
+  `Papers.arxiv_2510_23288.frustrationFunctional_eq_zero_iff`,
+  `Papers.arxiv_2510_23288.frustrationFunctional_eq_zero_iff_exists_section`,
+  `Papers.arxiv_2510_23288.frustrationFunctional_gaugeInvariant`.
 * **Orthogonal representations and non-vacuity witnesses**:
-  `Papers.«arxiv-2510.23288».soOrthogonalRep`,
-  `Papers.«arxiv-2510.23288».soOrthogonalRep_apply`,
-  `Papers.«arxiv-2510.23288».soOrthogonalRep_isometry`,
-  `Papers.«arxiv-2510.23288».planarWitnessOrthogonalRep`,
-  `Papers.«arxiv-2510.23288».planarWitnessOrthogonalRep_isometry`,
-  `Papers.«arxiv-2510.23288».frustrationFunctional_witness_zero`,
-  `Papers.«arxiv-2510.23288».frustrationFunctional_witness_pos`,
-  `Papers.«arxiv-2510.23288».exists_frustrationFunctional_witness_zero`,
-  `Papers.«arxiv-2510.23288».exists_frustrationFunctional_witness_pos`,
-  `Papers.«arxiv-2510.23288».exists_associatedVectorSheaf_nontrivial_section`.
+  `Papers.arxiv_2510_23288.soOrthogonalRep`,
+  `Papers.arxiv_2510_23288.soOrthogonalRep_apply`,
+  `Papers.arxiv_2510_23288.soOrthogonalRep_isometry`,
+  `Papers.arxiv_2510_23288.planarWitnessOrthogonalRep`,
+  `Papers.arxiv_2510_23288.planarWitnessOrthogonalRep_isometry`,
+  `Papers.arxiv_2510_23288.frustrationFunctional_witness_zero`,
+  `Papers.arxiv_2510_23288.frustrationFunctional_witness_pos`,
+  `Papers.arxiv_2510_23288.exists_frustrationFunctional_witness_zero`,
+  `Papers.arxiv_2510_23288.exists_frustrationFunctional_witness_pos`,
+  `Papers.arxiv_2510_23288.exists_associatedVectorSheaf_nontrivial_section`.
 
 ## Source correspondence
 
@@ -69,7 +69,7 @@ gauge-invariant frustration functional $\eta_F(f; X, \psi)$ characterizing globa
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u x y z
 
@@ -87,11 +87,13 @@ variable {V : Type u} {X : SimpleGraph V} {k : Type y} {G : Type x} {F : Type z}
 
 /-- The associated vector sheaf `E = P^ψ ×_ρ F` induced by an edge potential `ψ` and a linear
 representation `ρ : Representation k G F`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev associatedVectorSheaf
     (ψ : X.EdgePotential G) (ρ : Representation k G F) : X.NetworkSheaf :=
   ψ.networkTorsor.associatedSheaf ρ
 
 /-- The identity element `1 : G` viewed in the vertex stalk `ψ.networkTorsor.vertexStalk v`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def potentialStalkOne (ψ : X.EdgePotential G) (v : V) :
     ψ.networkTorsor.vertexStalk v :=
   (1 : G)
@@ -100,6 +102,7 @@ noncomputable def potentialStalkOne (ψ : X.EdgePotential G) (v : V) :
 ψ ρ` is represented by a feature-synchronized function `f : V → F` via `σ.val v = mk 1 (f v)`.
 This yields a canonical `k`-linear equivalence `(associatedVectorSheaf ψ ρ).Section ≃ₗ[k]
 FeatureSyncSubmodule ρ ψ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def featureFieldEquivSync
     (ψ : X.EdgePotential G) (ρ : Representation k G F) :
     (associatedVectorSheaf ψ ρ).Section ≃ₗ[k] FeatureSyncSubmodule ρ ψ where
@@ -257,6 +260,7 @@ theorem edgeResidualSq_adj_symm
 
 /-- Orientation-independent squared residual `‖f u - ρ (ψ_{uv}) (f v)‖ ^ 2` on an undirected
 edge `e : X.edgeSet` for an isometric representation `ρ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def edgeResidualSq
     (ρ : Representation ℝ G F) (hiso : ∀ (g : G) (w : F), ‖ρ g w‖ = ‖w‖)
     (ψ : X.EdgePotential G) (f : V → F) (e : X.edgeSet) : ℝ := by
@@ -312,8 +316,12 @@ section Frustration
 variable {V : Type u} [Fintype V] (X : SimpleGraph V) [DecidableRel X.Adj]
 
 /-- The volume $\mathrm{vol}(X) := \sum_{v \in V} \deg(v)$ of a finite simple graph `X`. -/
+@[expose, nolint defsWithUnderscore]
 def graphVolume : ℕ :=
   ∑ v : V, X.degree v
+
+/-- Definitional characterization of `graphVolume`. -/
+theorem graphVolume_def : graphVolume X = ∑ v : V, X.degree v := rfl
 
 /-- Handshaking identity $\mathrm{vol}(X) = 2 |E(X)|$. -/
 theorem graphVolume_eq_two_mul_card_edges :
@@ -328,6 +336,7 @@ $$\eta_F(f; X, \psi) := \frac{1}{\mathrm{vol}(X)}
   \sum_{\{u,v\} \in E} \|f_u - \rho(\psi_{uv}) f_v\|^2$$
 measuring how far a vertex feature assignment `f : V → F` deviates from being a global section
 of the associated vector sheaf. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def frustrationFunctional
     (ρ : Representation ℝ G F) (hiso : ∀ (g : G) (w : F), ‖ρ g w‖ = ‖w‖)
     (ψ : X.EdgePotential G) (f : V → F) : ℝ :=
@@ -436,6 +445,7 @@ section Witness
 
 /-- The canonical orthogonal representation of $\mathrm{SO}(d)$ on `EuclideanSpace ℝ (Fin d)`
 induced by `Matrix.SpecialOrthogonalGroup.toLinearIsometryEquiv`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def soOrthogonalRep (d : ℕ) :
     Representation ℝ (Matrix.specialOrthogonalGroup (Fin d) ℝ) (EuclideanSpace ℝ (Fin d)) where
   toFun g := (Matrix.SpecialOrthogonalGroup.toLinearIsometryEquiv (d := d) g).toLinearMap
@@ -461,6 +471,7 @@ theorem soOrthogonalRep_isometry (d : ℕ) (g : Matrix.specialOrthogonalGroup (F
 
 /-- The standard orthogonal representation of `PlanarRotationGroup` ($\mathrm{SO}(2)$) on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev planarWitnessOrthogonalRep :
     Representation ℝ PlanarRotationGroup (EuclideanSpace ℝ (Fin 2)) :=
   soOrthogonalRep 2

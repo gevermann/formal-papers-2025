@@ -12,12 +12,16 @@ module
 
 public import Cslib.Algorithms.Lean.Query.Sort.LEQuery
 public import Cslib.Algorithms.Lean.Query.Sort.Merge.Defs
+public import PaperLib.Computability.Complexity.RealRAM.Defs
 public import Papers.arxiv_2504_16393.Defs
+public import Papers.arxiv_2504_16393.DynamicWitnessSums
 import Cslib.Algorithms.Lean.Query.Sort.Merge.Lemmas
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2504_16393.DynamicWitness
+import Papers.arxiv_2504_16393.DynamicWitnessInit
 
 /-!
 # Comparison Lower Bound and Dynamic Sumset Conjecture (`arXiv:2504.16393`)
@@ -25,8 +29,8 @@ import Mathlib.Tactic.Ring
 Formalizes the $\Omega(n^k)$ comparison-based lower bound for sorting $k$-fold sumsets
 (Corollary, `main.tex:239-241`) using `Cslib.FreeM (Cslib.Query.LEQuery _)` and an explicit
 $(n - 1)^k$-facet adversary construction over strictly increasing real sequences, together with
-Conjecture `conj:dynamic-sumsets` (Dynamic Sumset Maintenance, `main.tex:248-255`) in an
-oracle-polymorphic `Cslib.FreeM (Cslib.Query.LEQuery α)` comparison model.
+Conjecture `conj:dynamic-sumsets` (Dynamic Sumset Maintenance, `main.tex:248-255`) in the
+canonical two-bank Real-RAM execution model `PaperLib.Computability.RealRAM`.
 
 ## Main definitions
 
@@ -35,8 +39,11 @@ oracle-polymorphic `Cslib.FreeM (Cslib.Query.LEQuery α)` comparison model.
   sorting algorithm for $k$-fold sumsets of $k$ sorted sequences of length $n$.
 * `Papers.arxiv_2504_16393.queriedPairs`: exact trace of pairs queried during execution of a
   `Cslib.FreeM (LEQuery α)` program.
-* `Papers.arxiv_2504_16393.DynamicSumsetDataStructure` and
-  `Papers.arxiv_2504_16393.DynamicSumsetMaintenanceConjecture`: formalization of
+* `Papers.arxiv_2504_16393.PureReadoutInstr` and `Papers.arxiv_2504_16393.PureReadoutProg`:
+  structural readout restriction prohibiting real arithmetic and real comparisons during readout.
+* `Papers.arxiv_2504_16393.DynamicSumsetDataStructure`,
+  `Papers.arxiv_2504_16393.DynamicSumsetDataStructure.SupportsDynamicSumsets`, and
+  `Papers.arxiv_2504_16393.DynamicSumsetMaintenanceConjecture`: Real-RAM formalization of
   Conjecture `conj:dynamic-sumsets` (`main.tex:248-255`).
 
 ## Main results
@@ -48,8 +55,9 @@ oracle-polymorphic `Cslib.FreeM (Cslib.Query.LEQuery α)` comparison model.
   which `prog` performs at least $(n - 1)^k$ comparisons.
 * `kFoldSumset_comparison_omega`: asymptotic form $\Omega(n^k)$ for every fixed $k \ge 2$
   (Corollary, `main.tex:239-241`), plus `oneFoldSumset_zero_comparisons` noting the $k = 1$ edge.
-* `dynamicSumsetDataStructure_nonempty`: unconditional non-vacuity witness for
-  `DynamicSumsetDataStructure` built on `Cslib.Query.mergeSort`.
+* `dynamicSumsetDataStructure_nonempty`: unconditional non-vacuity witness establishing that
+  `naiveInitProg`, `naiveInsertProg`, `naiveDeleteProg`, and `naiveReadSumsetProg` satisfy
+  `DynamicSumsetDataStructure.SupportsDynamicSumsets` with `naiveValid`.
 -/
 
 public section
@@ -1035,240 +1043,145 @@ theorem kFoldSumset_comparison_omega (k : ℕ) (hk : 2 ≤ k) :
 
 /-! ### Conjecture `conj:dynamic-sumsets` (Dynamic Sumset Maintenance, `main.tex:248-255`) -/
 
-/-- Multiset of all $k$-fold sums of $k$ lists of arbitrary lengths over an additive monoid. -/
-@[expose] def listKFoldSums {α : Type*} [Add α] [Zero α] : (k : ℕ) → (Fin k → List α) → List α
-  | 0, _ => [0]
-  | k + 1, ls =>
-      (ls (Fin.last k)).flatMap fun x ↦
-        (listKFoldSums k fun m ↦ ls m.castSucc).map fun s ↦ s + x
+section DynamicSumsetConjecture
 
-/-- Comparison-based sorted insertion of `a` into a list using `LEQuery α`. -/
-@[expose] def listInsertSortedQuery {α : Type} (a : α) : List α → FreeM (LEQuery α) (List α)
-  | [] => pure [a]
-  | x :: xs => do
-      if ← LEQuery.ask a x then pure (a :: x :: xs)
-      else (x :: ·) <$> listInsertSortedQuery a xs
+open PaperLib.Computability
 
-/-- Comparison-based removal of one occurrence of `a` from a list using `LEQuery α`
-(testing equality via `a ≤ x ∧ x ≤ a`). -/
-@[expose] def listDeleteOneQuery {α : Type} (a : α) : List α → FreeM (LEQuery α) (List α)
-  | [] => pure []
-  | x :: xs => do
-      let b1 ← LEQuery.ask a x
-      let b2 ← LEQuery.ask x a
-      if b1 && b2 then pure xs else (x :: ·) <$> listDeleteOneQuery a xs
+/-- Readout instruction filter prohibiting real arithmetic and real comparisons during sumset
+readout: only control flow, integer register/memory operations, and real moves/loads/stores are
+permitted. This prevents deferring sumset computation or comparison sorting to readout. -/
+@[expose] def PureReadoutInstr : RealRAM.Instr → Bool
+  | .halt => true
+  | .iConst _ _ => true
+  | .iMov _ _ => true
+  | .iLoad _ _ => true
+  | .iStore _ _ => true
+  | .iAdd _ _ _ => true
+  | .iSub _ _ _ => true
+  | .iMul _ _ _ => true
+  | .iDiv _ _ _ => true
+  | .iMod _ _ _ => true
+  | .iLt _ _ _ => true
+  | .rConst _ _ => false
+  | .rMov _ _ => true
+  | .rLoad _ _ => true
+  | .rStore _ _ => true
+  | .rAdd _ _ _ => false
+  | .rSub _ _ _ => false
+  | .rMul _ _ _ => false
+  | .rDiv _ _ _ => false
+  | .rSqrt _ _ => false
+  | .rLt _ _ _ => false
+  | .rLtInd _ _ _ => false
+  | .jmp _ => true
+  | .jz _ _ => true
 
-/-- Pure sorted insertion under a `LinearOrder α`. -/
-@[expose] def listInsertSorted {α : Type*} [LinearOrder α] (a : α) : List α → List α
-  | [] => [a]
-  | x :: xs => if a ≤ x then a :: x :: xs else x :: listInsertSorted a xs
+/-- A Real-RAM program is a purely structural readout program if every instruction satisfies
+`PureReadoutInstr`. -/
+@[expose] def PureReadoutProg (prog : List RealRAM.Instr) : Prop :=
+  ∀ instr ∈ prog, PureReadoutInstr instr = true
 
-/-- Pure single-occurrence deletion under a `LinearOrder α`. -/
-@[expose] def listDeleteOne {α : Type*} [LinearOrder α] (a : α) : List α → List α
-  | [] => []
-  | x :: xs => if a = x then xs else x :: listDeleteOne a xs
+/-- Two-bank Real-RAM dynamic data structure interface for maintaining the sorted $k$-fold sumset
+of $k$ sorted real lists (`conj:dynamic-sumsets`, `main.tex:248-255`; cf. `main.tex:798-800,
+954-964, 974-979`). -/
+structure DynamicSumsetDataStructure (k : ℕ) : Type where
+  /-- Real-RAM initialization program from `encodeLists ls`. -/
+  initProg : List RealRAM.Instr
+  /-- Real-RAM insertion program taking `(i, x)` in `(imem 0, rmem 0)`. -/
+  insertProg : List RealRAM.Instr
+  /-- Real-RAM deletion program taking `(i, x)` in `(imem 0, rmem 0)`. -/
+  deleteProg : List RealRAM.Instr
+  /-- Purely structural readout program returning `(sumLen, base)` in `(imem 0, imem 1)`. -/
+  readSumsetProg : List RealRAM.Instr
 
-/-- Oracle-polymorphic comparison-based dynamic data structure maintaining the sorted $k$-fold
-sumset of $k$ sorted lists under insertions and deletions (`conj:dynamic-sumsets`,
-`main.tex:248-255`). Because operations receive only `[AddCommMonoid α]` and access the order
-exclusively through `LEQuery α`, `FreeM.countQueries` enforces genuine comparison cost. -/
-structure DynamicSumsetDataStructure (k : ℕ) where
-  /-- Internal state type parameterized by the key carrier `α`. -/
-  State : Type → Type
-  /-- The $k$ currently maintained sorted lists. -/
-  lists : ∀ {α : Type}, State α → Fin k → List α
-  /-- The currently maintained sorted $k$-fold sumset. -/
-  sumset : ∀ {α : Type}, State α → List α
-  /-- Validity invariant for a given `LinearOrder α`. -/
-  Valid : ∀ {α : Type} [AddCommMonoid α] [LinearOrder α], State α → Prop
-  /-- Comparison-based initialization from $k$ sorted lists. -/
-  init : ∀ {α : Type} [AddCommMonoid α], (Fin k → List α) → FreeM (LEQuery α) (State α)
-  /-- Comparison-based insertion of `x` into list `i`. -/
-  insertElem : ∀ {α : Type} [AddCommMonoid α],
-    State α → Fin k → α → FreeM (LEQuery α) (State α)
-  /-- Comparison-based deletion of one occurrence of `x` from list `i`. -/
-  deleteElem : ∀ {α : Type} [AddCommMonoid α],
-    State α → Fin k → α → FreeM (LEQuery α) (State α)
-  /-- Validity implies every list is sorted and `sumset` is the sorted $k$-fold sumset. -/
-  valid_sound : ∀ {α : Type} [AddCommMonoid α] [LinearOrder α] (s : State α), Valid s →
-    (∀ i, (lists s i).Pairwise (· ≤ ·)) ∧
-    (sumset s).Pairwise (· ≤ ·) ∧
-    (sumset s).Perm (listKFoldSums k (lists s))
-  /-- Initialization produces a valid state storing `ls`. -/
-  init_spec : ∀ {α : Type} [AddCommMonoid α] [LinearOrder α] (ls : Fin k → List α),
-    (∀ i, (ls i).Pairwise (· ≤ ·)) →
-    let s := (init ls).eval (LEQuery.oracleOf fun a b : α ↦ decide (a ≤ b))
-    Valid s ∧ lists s = ls
-  /-- Insertion preserves validity and inserts `x` into list `i`. -/
-  insert_spec : ∀ {α : Type} [AddCommMonoid α] [LinearOrder α] (s : State α) (i : Fin k) (x : α),
-    Valid s →
-    let s' := (insertElem s i x).eval (LEQuery.oracleOf fun a b : α ↦ decide (a ≤ b))
-    Valid s' ∧ lists s' = Function.update (lists s) i (listInsertSorted x (lists s i))
-  /-- Deletion preserves validity and deletes one occurrence of `x` from list `i`. -/
-  delete_spec : ∀ {α : Type} [AddCommMonoid α] [LinearOrder α] (s : State α) (i : Fin k) (x : α),
-    Valid s →
-    let s' := (deleteElem s i x).eval (LEQuery.oracleOf fun a b : α ↦ decide (a ≤ b))
-    Valid s' ∧ lists s' = Function.update (lists s) i (listDeleteOne x (lists s i))
+/-- Functional correctness and linear-time structural readout specification for a Real-RAM
+dynamic sumset data structure `ds` with readout constant `C₀` and representation invariant `Valid`.
+Readout uses no real arithmetic or real comparisons (`PureReadoutProg ds.readSumsetProg`) and runs
+in at most `C₀ * (sumLen + 1)` steps, ensuring the sorted $k$-fold sumset is genuinely maintained
+after each initialization, insertion, and deletion. -/
+@[expose] def DynamicSumsetDataStructure.SupportsDynamicSumsets {k : ℕ}
+    (ds : DynamicSumsetDataStructure k) (C₀ : ℕ)
+    (Valid : (Fin k → List ℝ) → (ℕ → ℝ) → (ℕ → ℤ) → Prop) : Prop :=
+  PureReadoutProg ds.readSumsetProg ∧
+  0 < C₀ ∧
+  (∀ {ls rmem imem}, Valid ls rmem imem → ∀ i, (ls i).Pairwise (· ≤ ·)) ∧
+  (∀ (ls : Fin k → List ℝ), (∀ i, (ls i).Pairwise (· ≤ ·)) →
+    let enc := encodeLists ls
+    ∃ t,
+      let st := RealRAM.run ds.initProg t (RealRAM.State.init enc.1 enc.2)
+      st.halted = true ∧ Valid ls st.rmem st.imem) ∧
+  (∀ {ls rmem imem} (i : Fin k) (x : ℝ), Valid ls rmem imem →
+    ∃ t,
+      let st := RealRAM.run ds.insertProg t
+        (RealRAM.State.init (Function.update rmem 0 x) (Function.update imem 0 (i.1 : ℤ)))
+      st.halted = true ∧
+      Valid (Function.update ls i (listInsertSorted x (ls i))) st.rmem st.imem) ∧
+  (∀ {ls rmem imem} (i : Fin k) (x : ℝ), Valid ls rmem imem →
+    ∃ t,
+      let st := RealRAM.run ds.deleteProg t
+        (RealRAM.State.init (Function.update rmem 0 x) (Function.update imem 0 (i.1 : ℤ)))
+      st.halted = true ∧
+      Valid (Function.update ls i (listDeleteOne x (ls i))) st.rmem st.imem) ∧
+  (∀ {ls rmem imem}, Valid ls rmem imem →
+    let sumLen := (listKFoldSums k ls).length
+    ∃ t ≤ C₀ * (sumLen + 1),
+      let st := RealRAM.run ds.readSumsetProg t (RealRAM.State.init rmem imem)
+      st.halted = true ∧
+      st.imem 0 = (sumLen : ℤ) ∧
+      0 ≤ st.imem 1 ∧
+      let out := List.ofFn fun idx : Fin sumLen ↦ st.rmem ((st.imem 1).natAbs + idx.1)
+      out.Pairwise (· ≤ ·) ∧ out.Perm (listKFoldSums k ls))
 
 /-- **Conjecture (Dynamic Sumset Maintenance)** (`conj:dynamic-sumsets`, `main.tex:248-255`):
-there exists an oracle-polymorphic comparison-based dynamic data structure maintaining the sorted
-$k$-fold sumset of $k$ sorted lists of size at most $n$ under insertions and deletions in
-amortized $\tilde{O}(n^{k-1}) = O(n^{k-1} (\log n)^d)$ comparisons per update (expressed via a
-potential function $\Phi$). -/
+there exists a two-bank Real-RAM dynamic data structure maintaining the sorted $k$-fold sumset of
+$k$ sorted lists of length at most $n$ under insertions and deletions in amortized
+$\tilde{O}(n^{k-1}) = O(n^{k-1} (\log n)^d)$ execution steps per update (expressed via a
+non-negative potential function $\Phi$), with linear-time purely structural sumset readout. -/
 @[expose] def DynamicSumsetMaintenanceConjecture (k : ℕ) : Prop :=
-  ∃ (ds : DynamicSumsetDataStructure k) (C d : ℕ)
-    (Φ : ∀ {α : Type} [AddCommMonoid α] [LinearOrder α], ds.State α → ℕ),
-    (∀ {α : Type} [AddCommMonoid α] [LinearOrder α] (ls : Fin k → List α),
-      (∀ i, (ls i).Pairwise (· ≤ ·)) →
-      Φ ((ds.init ls).eval (LEQuery.oracleOf fun a b : α ↦ decide (a ≤ b))) = 0) ∧
-    (∀ {α : Type} [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
-      (s : ds.State α) (i : Fin k) (x : α) (n : ℕ),
-      ds.Valid s → 2 ≤ n → (∀ j, (ds.lists s j).length ≤ n) →
-      let o : {ι : Type} → LEQuery α ι → ι := LEQuery.oracleOf fun a b : α ↦ decide (a ≤ b)
-      (ds.insertElem s i x).countQueries o + Φ ((ds.insertElem s i x).eval o) ≤
-        Φ s + C * n ^ (k - 1) * (Nat.clog 2 n + 1) ^ d ∧
-      (ds.deleteElem s i x).countQueries o + Φ ((ds.deleteElem s i x).eval o) ≤
-        Φ s + C * n ^ (k - 1) * (Nat.clog 2 n + 1) ^ d)
+  ∃ (ds : DynamicSumsetDataStructure k) (C₀ C d : ℕ)
+    (Valid : (Fin k → List ℝ) → (ℕ → ℝ) → (ℕ → ℤ) → Prop)
+    (Φ : (Fin k → List ℝ) → (ℕ → ℝ) → (ℕ → ℤ) → ℕ),
+    ds.SupportsDynamicSumsets C₀ Valid ∧
+    (∀ (ls : Fin k → List ℝ), (∀ i, (ls i).Pairwise (· ≤ ·)) →
+      let enc := encodeLists ls
+      ∃ t,
+        let st := RealRAM.run ds.initProg t (RealRAM.State.init enc.1 enc.2)
+        st.halted = true ∧ Valid ls st.rmem st.imem ∧ Φ ls st.rmem st.imem = 0) ∧
+    (∀ {ls rmem imem} (i : Fin k) (x : ℝ) (n : ℕ),
+      Valid ls rmem imem → 2 ≤ n → (∀ j, (ls j).length ≤ n) →
+      (∃ t,
+        let ls' := Function.update ls i (listInsertSorted x (ls i))
+        let st := RealRAM.run ds.insertProg t
+          (RealRAM.State.init (Function.update rmem 0 x) (Function.update imem 0 (i.1 : ℤ)))
+        st.halted = true ∧ Valid ls' st.rmem st.imem ∧
+        t + Φ ls' st.rmem st.imem ≤
+          Φ ls rmem imem + C * n ^ (k - 1) * (Nat.clog 2 n + 1) ^ d) ∧
+      (∃ t,
+        let ls' := Function.update ls i (listDeleteOne x (ls i))
+        let st := RealRAM.run ds.deleteProg t
+          (RealRAM.State.init (Function.update rmem 0 x) (Function.update imem 0 (i.1 : ℤ)))
+        st.halted = true ∧ Valid ls' st.rmem st.imem ∧
+        t + Φ ls' st.rmem st.imem ≤
+          Φ ls rmem imem + C * n ^ (k - 1) * (Nat.clog 2 n + 1) ^ d))
 
-private theorem listInsertSortedQuery_eval {α : Type} [LinearOrder α] (a : α) (l : List α) :
-    (listInsertSortedQuery a l).eval (LEQuery.oracleOf fun x y : α ↦ decide (x ≤ y)) =
-      listInsertSorted a l := by
-  induction l with
-  | nil => simp [listInsertSortedQuery, listInsertSorted, FreeM.eval_pure]
-  | cons x xs ih =>
-      unfold listInsertSortedQuery listInsertSorted
-      by_cases h : a ≤ x
-      · simp [FreeM.eval_bind, LEQuery.oracleOf_le, h, FreeM.eval_pure]
-      · simp [FreeM.eval_bind, LEQuery.oracleOf_le, h, FreeM.eval_map, ih]
-
-private theorem listDeleteOneQuery_eval {α : Type} [LinearOrder α] (a : α) (l : List α) :
-    (listDeleteOneQuery a l).eval (LEQuery.oracleOf fun x y : α ↦ decide (x ≤ y)) =
-      listDeleteOne a l := by
-  induction l with
-  | nil => simp [listDeleteOneQuery, listDeleteOne, FreeM.eval_pure]
-  | cons x xs ih =>
-      unfold listDeleteOneQuery listDeleteOne
-      by_cases h : a = x
-      · subst h
-        simp [FreeM.eval_bind, LEQuery.oracleOf_le, FreeM.eval_pure]
-      · have hnot : ¬ (a ≤ x ∧ x ≤ a) := fun ⟨h1, h2⟩ ↦ h (le_antisymm h1 h2)
-        simp only [FreeM.eval_bind, LEQuery.eval_ask, LEQuery.oracleOf_le, h, ↓reduceIte,
-          Bool.and_eq_true, decide_eq_true_eq, hnot, FreeM.eval_map, ih]
-
-private theorem mem_listInsertSorted {α : Type*} [LinearOrder α] {a y : α} {l : List α}
-    (hy : y ∈ listInsertSorted a l) : y = a ∨ y ∈ l := by
-  induction l with
-  | nil => simpa [listInsertSorted] using hy
-  | cons x xs ih =>
-      unfold listInsertSorted at hy
-      split_ifs at hy
-      · simp only [List.mem_cons] at hy
-        rcases hy with rfl | rfl | hy
-        · exact Or.inl rfl
-        · exact Or.inr List.mem_cons_self
-        · exact Or.inr (List.mem_cons_of_mem _ hy)
-      · simp only [List.mem_cons] at hy
-        rcases hy with rfl | hy
-        · exact Or.inr List.mem_cons_self
-        · rcases ih hy with rfl | hxs
-          · exact Or.inl rfl
-          · exact Or.inr (List.mem_cons_of_mem _ hxs)
-
-private theorem listInsertSorted_pairwise {α : Type*} [LinearOrder α] {a : α} {l : List α}
-    (hl : l.Pairwise (· ≤ ·)) :
-    (listInsertSorted a l).Pairwise (· ≤ ·) := by
-  induction l with
-  | nil => simp [listInsertSorted]
-  | cons x xs ih =>
-      obtain ⟨hx, hxs⟩ := List.pairwise_cons.mp hl
-      unfold listInsertSorted
-      split_ifs with hax
-      · refine List.pairwise_cons.mpr ⟨?_, List.pairwise_cons.mpr ⟨hx, hxs⟩⟩
-        intro y hy
-        simp only [List.mem_cons] at hy
-        rcases hy with rfl | hy
-        · exact hax
-        · exact le_trans hax (hx y hy)
-      · have hxa : x ≤ a := le_of_not_ge hax
-        refine List.pairwise_cons.mpr ⟨?_, ih hxs⟩
-        intro y hy
-        rcases mem_listInsertSorted hy with rfl | hy
-        · exact hxa
-        · exact hx y hy
-
-private theorem mem_listDeleteOne {α : Type*} [LinearOrder α] {a y : α} {l : List α}
-    (hy : y ∈ listDeleteOne a l) : y ∈ l := by
-  induction l with
-  | nil => simp [listDeleteOne] at hy
-  | cons x xs ih =>
-      unfold listDeleteOne at hy
-      split_ifs at hy
-      · exact List.mem_cons_of_mem _ hy
-      · simp only [List.mem_cons] at hy
-        rcases hy with rfl | hy
-        · exact List.mem_cons_self
-        · exact List.mem_cons_of_mem _ (ih hy)
-
-private theorem listDeleteOne_pairwise {α : Type*} [LinearOrder α] {a : α} {l : List α}
-    (hl : l.Pairwise (· ≤ ·)) :
-    (listDeleteOne a l).Pairwise (· ≤ ·) := by
-  induction l with
-  | nil => simp [listDeleteOne]
-  | cons x xs ih =>
-      obtain ⟨hx, hxs⟩ := List.pairwise_cons.mp hl
-      unfold listDeleteOne
-      split_ifs with hax
-      · exact hxs
-      · exact List.pairwise_cons.mpr ⟨fun y hy ↦ hx y (mem_listDeleteOne hy), ih hxs⟩
-
-/-- Unconditional non-vacuity witness for `DynamicSumsetDataStructure`: naive recomputation via
-`Cslib.Query.mergeSort` satisfies the full oracle-polymorphic comparison-based dynamic
-specification for every $k$. -/
+/-- Unconditional non-vacuity witness for `DynamicSumsetDataStructure.SupportsDynamicSumsets`:
+the naive bump-allocated Real-RAM implementation (`naiveInitProg`, `naiveInsertProg`,
+`naiveDeleteProg`, `naiveReadSumsetProg`) satisfies the full Real-RAM dynamic sumset specification
+with `C₀ = 3` and representation invariant `naiveValid k`. -/
 theorem dynamicSumsetDataStructure_nonempty (k : ℕ) :
-    Nonempty (DynamicSumsetDataStructure k) := by
-  refine ⟨{
-    State := fun α ↦ (Fin k → List α) × List α
-    lists := Prod.fst
-    sumset := Prod.snd
-    Valid := fun {α} _ _ st ↦
-      (∀ i, (st.1 i).Pairwise (· ≤ ·)) ∧
-      st.2.Pairwise (· ≤ ·) ∧
-      st.2.Perm (listKFoldSums k st.1)
-    init := fun ls ↦ do
-      let s ← Cslib.Query.mergeSort (listKFoldSums k ls)
-      pure (ls, s)
-    insertElem := fun st i x ↦ do
-      let li' ← listInsertSortedQuery x (st.1 i)
-      let ls' := Function.update st.1 i li'
-      let s' ← Cslib.Query.mergeSort (listKFoldSums k ls')
-      pure (ls', s')
-    deleteElem := fun st i x ↦ do
-      let li' ← listDeleteOneQuery x (st.1 i)
-      let ls' := Function.update st.1 i li'
-      let s' ← Cslib.Query.mergeSort (listKFoldSums k ls')
-      pure (ls', s')
-    valid_sound := fun _ h ↦ h
-    init_spec := fun {α} _ _ ls hls ↦ by
-      simp only [FreeM.eval_bind, FreeM.eval_pure]
-      refine ⟨⟨hls, ?_, Cslib.Query.mergeSort_perm _ _⟩, trivial⟩
-      exact Cslib.Query.mergeSort_sorted (· ≤ ·)
-        (LEQuery.oracleOf fun a b : α ↦ decide (a ≤ b)) (fun _ _ ↦ rfl) _
-    insert_spec := fun {α} _ _ st i x hst ↦ by
-      simp only [FreeM.eval_bind, FreeM.eval_pure, listInsertSortedQuery_eval]
-      refine ⟨⟨fun j ↦ ?_, ?_, Cslib.Query.mergeSort_perm _ _⟩, trivial⟩
-      · by_cases hj : j = i
-        · subst hj; simpa using listInsertSorted_pairwise (hst.1 j)
-        · simpa [hj] using hst.1 j
-      · exact Cslib.Query.mergeSort_sorted (· ≤ ·)
-          (LEQuery.oracleOf fun a b : α ↦ decide (a ≤ b)) (fun _ _ ↦ rfl) _
-    delete_spec := fun {α} _ _ st i x hst ↦ by
-      simp only [FreeM.eval_bind, FreeM.eval_pure, listDeleteOneQuery_eval]
-      refine ⟨⟨fun j ↦ ?_, ?_, Cslib.Query.mergeSort_perm _ _⟩, trivial⟩
-      · by_cases hj : j = i
-        · subst hj; simpa using listDeleteOne_pairwise (hst.1 j)
-        · simpa [hj] using hst.1 j
-      · exact Cslib.Query.mergeSort_sorted (· ≤ ·)
-          (LEQuery.oracleOf fun a b : α ↦ decide (a ≤ b)) (fun _ _ ↦ rfl) _
-  }⟩
+    ∃ (ds : DynamicSumsetDataStructure k) (C₀ : ℕ)
+      (Valid : (Fin k → List ℝ) → (ℕ → ℝ) → (ℕ → ℤ) → Prop),
+      ds.SupportsDynamicSumsets C₀ Valid := by
+  refine ⟨⟨naiveInitProg k, naiveInsertProg k, naiveDeleteProg k, naiveReadSumsetProg⟩,
+    3, naiveValid k, ?_⟩
+  refine ⟨?_, by decide, fun h ↦ h.1, naiveInitProg_spec,
+    fun i x h ↦ naiveInsertProg_spec i x h, fun i x h ↦ naiveDeleteProg_spec i x h, ?_⟩
+  · intro instr hin
+    rcases mem_naiveReadSumsetProg hin with rfl | rfl | rfl <;> rfl
+  · intro ls rmem imem h
+    refine ⟨3, by omega, ?_⟩
+    exact naiveReadSumsetProg_spec h
+
+end DynamicSumsetConjecture
 
 end Papers.arxiv_2504_16393

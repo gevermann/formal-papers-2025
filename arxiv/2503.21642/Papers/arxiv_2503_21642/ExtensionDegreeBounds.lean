@@ -84,14 +84,14 @@ namespace Papers.arxiv_2503_21642
 open PaperLib.AlgebraicGeometry PaperLib.AlgebraicGeometry.ComplexTorus
 open scoped IntermediateField
 
-/-! ### 1. Polarizability of `ρ`-maximal complex tori (`\label{rem:Kodaira}`, `s3.tex:4-9`) -/
+/-! ### 1. Polarizability of `ρ`-maximal complex tori (`Remark 3.1`, `s3.tex:4-9`) -/
 
 /-- Every `ρ`-maximal complex torus is polarizable (an abelian variety). -/
 theorem isPolarizable_of_isRhoMaximal {X : ComplexTorus.{u}} (hX : X.IsRhoMaximal) :
     X.IsPolarizable :=
   hX.isPolarizable
 
-/-! ### 2. Rearranged degree-Picard inequality (`\label{eq:ineq0306}`, `s3.tex:16-19`) -/
+/-! ### 2. Rearranged degree-Picard inequality (`Equation (5)`, `s3.tex:16-19`) -/
 
 /-- For a complex torus `X` of dimension `g ≥ 2` with period matrix `τ` and finite period degree
 `d`, `2 ≤ 2 * (1 + (g^2 - ρ(X)) / (g * (g - 1))) ≤ d` over `ℚ`. -/
@@ -244,7 +244,7 @@ theorem isRhoMaximal_iff_finrank_end_eq {X : ComplexTorus.{u}} (hg : 2 ≤ X.dim
   exact ⟨fun ⟨E, _, hCM, hiso⟩ ↦ ⟨E, hCM, hiso⟩,
     fun ⟨E, hCM, hiso⟩ ↦ ⟨E, ((E.hasComplexMultiplication_iff).mp hCM).1, hCM, hiso⟩⟩
 
-/-! ### 4. Theorem 1.2 (`\label{thm:NS1002}`, `intro.tex:47-57`, `s3.tex:14-28`) for `2 ≤ g` -/
+/-! ### 4. Theorem 1.2 (`intro.tex:47-57`, `s3.tex:14-28`) for `2 ≤ g` -/
 
 /-- For a complex torus `X` of dimension `g ≥ 2` with period matrix `τ`,
 `periodDegree X = 2` if and only if `X` is `ρ`-maximal. -/
@@ -380,7 +380,7 @@ theorem five_le_periodDegree_of_picardNumber_eq_zero {X : ComplexTorus.{u}} (hg 
     (hρ : X.picardNumber = 0) : (5 : ℕ∞) ≤ periodDegree X :=
   five_le_periodDegree_of_picardNumber_lt_dim (by omega)
 
-/-! ### 6. Characterization of `ρ`-maximal complex tori (`\label{theorem:max}`, `s3.tex:41-55`) -/
+/-! ### 6. Characterization of `ρ`-maximal complex tori (`Theorem 3.1`, `s3.tex:41-55`) -/
 
 /-- Shimizu's upper bound: for every complex torus `X`, `Module.finrank ℤ X.End ≤ 2 * X.dim ^ 2`. -/
 theorem finrank_end_le_two_mul_dim_sq (X : ComplexTorus.{u}) :

@@ -29,7 +29,6 @@ Lean 4 (`v4.36.0`) formalization of Benedek Nagy and Walaa Yasin, *"On some Clas
 | `Papers/arxiv_2507_15317/Complete.lean` | Proposition 1, Theorems 8–11, Lemma 4 (`L_{ba} ∉ 2CrevLIN`), complementation and reversal closures, and `V* ∈ 2CrevLIN`. |
 | `Papers/arxiv_2507_15317/Grammars.lean` | Theorem 12 (`LDLL ⊂ 2detLIN`), Proposition 2 (`L_{ab} ∈ LDLL`), and Figure 1 separation `L_{ab+ac} ∈ 2detLIN \ LDLL`. |
 | `Papers/arxiv_2507_15317/Summary.lean` | Regularity of `L_{ab}`, full proper hierarchy `2CrevLIN ⊂ 2rev1LIN ⊂ 2revLIN ⊂ 2detLIN`, and joint non-vacuity witnesses. |
-| `Papers/arxiv_2507_15317.lean` | Top-level export module importing all seven submodules. |
 
 ## Paper-to-Lean Correspondence
 
@@ -37,34 +36,34 @@ All declarations live inside `namespace Papers.arxiv_2507_15317`.
 
 | Paper Item (`main.tex`) | Lean Declaration(s) | Module | Status |
 | --- | --- | --- | --- |
-| Definition 1 (`L105–112`): 2-head finite automaton | `TwoHeadAutomaton`, `Config`, `TwoHeadAutomaton.Step`, `TwoHeadAutomaton.Reaches`, `TwoHeadAutomaton.accepts` | `Defs.lean` | Exact |
-| Definition 2 (`L123–125`): Deterministic 2-head automaton (D-2H) | `TwoHeadAutomaton.IsDeterministic`, `twoDetLIN` | `Defs.lean` | Exact |
-| Theorem 1 (`L130–139`): Characterization of D-2H | `isDeterministic_iff`, `isDeterministic_iff_labelsDisjoint`, `theorem1_literal_counterexample` | `BasicProperties.lean` | Repaired (see Notes) |
-| Definition 3 (`L149–151`): Backward deterministic 2-head automaton | `TwoHeadAutomaton.IsBackwardDeterministic` | `Defs.lean` | Exact |
-| Theorem 2 (`L153–171`): Characterization of backward determinism | `isBackwardDeterministic_iff_headTagged`, `isBackwardDeterministic_iff_labelsDisjoint`, `theorem2_literal_counterexample`, `theorem2_lambda_counterexample` | `BasicProperties.lean` | Repaired (see Notes) |
-| Lemma 1 (`\label{reversal}`, `L177–183`): Reversal via head swapping | `TwoHeadAutomaton.swapHeads`, `accepts_swapHeads`, `exists_swapHeads_accepts_reverse` | `Defs.lean`, `BasicProperties.lean` | Exact |
-| Definition 4 (`\label{def-rev}`, `L187–189`): Reversible 2-head automaton (R-2H) | `TwoHeadAutomaton.IsReversible`, `twoRevLIN` | `Defs.lean` | Exact |
-| Theorem 3 (`\label{char-rev}`, `L191–202`): Characterization of R-2H among D-2H | `isReversible_iff_of_isDeterministic`, `theorem3_literal_counterexample` | `BasicProperties.lean` | Repaired (see Notes) |
-| Lemma 2 (`\label{reg-notrev}`, `L204–228`): `L_{ab} ∉ 2revLIN` | `langAB_not_mem_twoRevLIN` | `BasicProperties.lean` | Exact |
-| Regular ⊆ `2detLIN` (`L230`) | `ofDFA`, `accepts_ofDFA`, `isRegular_subset_twoDetLIN` | `BasicProperties.lean` | Exact |
-| Theorem 4 (`L232–239`): `2revLIN ⊂ 2detLIN` | `twoRevLIN_subset_twoDetLIN`, `langAB_mem_twoDetLIN`, `twoRevLIN_ssubset_twoDetLIN` | `BasicProperties.lean` | Exact |
-| Definition 5 (`\label{def-left}`, `L256–260`): Left deterministic linear grammar (LDLG) | `IsLinearGrammar`, `IsLeftDeterministicLinear`, `linLang`, `ldll` | `Defs.lean` | Exact |
-| Definition 6 (`L274–281`): 1-limited 2-head automaton (R1-2H) | `TwoHeadAutomaton.IsOneLimited`, `TwoHeadAutomaton.IsReversibleOneLimited`, `twoRev1LIN` | `Defs.lean` | Exact |
-| Table 1 & Theorem 5 (`\label{thm:character}`, `L287–320`): 7-class state partition of R1-2H | `HeadDir`, `StateClass`, `stateClass`, `theorem_state_classification`, `theorem5_initial_accepting_counterexample`, `theorem5_trivial_automaton_counterexample` | `OneLimited.lean` | Repaired (see Notes) |
-| Theorem 6 (`L327–337`): Characterization of reversibility for 1-limited automata | `isReversible_of_isOneLimited_iff` | `OneLimited.lean` | Exact |
-| Palindromes ∈ `2rev1LIN` (`L58, L468`) | `palindromes`, `palindromes_mem_twoRev1LIN` | `Defs.lean`, `OneLimited.lean` | Exact |
-| Lemma 3 (`\label{lem:wcbn}`, `L341–343`): `L_{wcb^n} ∉ 2rev1LIN` | `langWcbn_not_mem_twoRev1LIN` | `WcbnSeparation.lean` | Exact |
-| Theorem 7 (`L346–354`): `2rev1LIN ⊂ 2revLIN` | `twoRev1LIN_subset_twoRevLIN`, `langWcbn_mem_twoRevLIN`, `twoRev1LIN_ssubset_twoRevLIN` | `WcbnSeparation.lean` | Exact |
-| Definition 7 (`L360–364`): Complete reversible 2-head automaton (RC-2H) | `TwoHeadAutomaton.IsComplete`, `TwoHeadAutomaton.IsReversibleComplete`, `twoCrevLIN` | `Defs.lean` | Exact |
-| Proposition 1 (`\label{RC&R1}`, `L369–401`): Every RC-2H automaton is 1-limited | `isOneLimited_of_isComplete`, `step_some_some_eq_empty_of_isReversibleComplete`, `isReversibleOneLimited_of_isReversibleComplete` | `Complete.lean` | Exact |
-| Theorem 8 (`L408–413`): Strong connectivity of RC-2H state graph | `complete_reversible_graphReaches_symm`, `complete_reversible_stronglyConnected` | `Complete.lean` | Exact |
-| Lemma 4 (`\label{lem:CCC}`, `L416–423`): `L_{ba} ∉ 2CrevLIN` | `langBA_not_mem_twoCrevLIN` | `Complete.lean` | Exact |
-| Theorem 9 (`L425–432`): `2CrevLIN ⊂ 2rev1LIN` and `2CrevLIN ⊂ 2revLIN` | `twoCrevLIN_subset_twoRev1LIN`, `twoCrevLIN_subset_twoRevLIN`, `langBA_mem_twoRev1LIN`, `twoCrevLIN_ssubset_twoRev1LIN`, `twoCrevLIN_ssubset_twoRevLIN` | `Complete.lean` | Exact |
-| Theorem 10 (`L435–440`): Closure of `2CrevLIN` under complementation | `accepts_compl_of_isComplete`, `twoCrevLIN_closed_compl` | `Complete.lean` | Exact |
-| Theorem 11 (`L444–449`): Closure of all four classes under reversal | `twoDetLIN_closed_reverse`, `twoRevLIN_closed_reverse`, `twoRev1LIN_closed_reverse`, `twoCrevLIN_closed_reverse` | `Complete.lean` | Exact |
-| Theorem 12 (`\label{thm:LD-2det}`, `L457–459`): `LDLL ⊂ 2detLIN` | `ldll_subset_twoDetLIN`, `langBinarySep_mem_twoDetLIN`, `langBinarySep_not_mem_ldll`, `ldll_ssubset_twoDetLIN` | `Grammars.lean` | Exact |
-| Proposition 2 (`L463–464`): `L_{ab} ∈ LDLL` (and regular) | `langAB_mem_ldll`, `langAB_isRegular`, `exists_isRegular_not_mem_twoRevLIN` | `Grammars.lean`, `Summary.lean` | Exact |
-| Figure 1 (`\label{fig:linear-languages}`, `L468–514`): Hierarchy and example languages | `univ_mem_twoCrevLIN`, `langABAC_mem_twoDetLIN`, `langABAC_not_mem_ldll`, `proper_hierarchy`, `nonvacuity_proper_hierarchy_fin3`, `nonvacuity_trim_complete_reversible` | `Complete.lean`, `Grammars.lean`, `Summary.lean` | Exact |
+| Definition 1 (`main.tex:105–112`): 2-head finite automaton | `TwoHeadAutomaton`, `Config`, `TwoHeadAutomaton.Step`, `TwoHeadAutomaton.Reaches`, `TwoHeadAutomaton.accepts` | `Defs.lean` | Exact |
+| Definition 2 (`main.tex:123–125`): Deterministic 2-head automaton (D-2H) | `TwoHeadAutomaton.IsDeterministic`, `twoDetLIN` | `Defs.lean` | Exact |
+| Theorem 1 (`main.tex:130–139`): Characterization of D-2H | `isDeterministic_iff`, `isDeterministic_iff_labelsDisjoint`, `theorem1_literal_counterexample` | `BasicProperties.lean` | Repaired (see Notes) |
+| Definition 3 (`main.tex:149–151`): Backward deterministic 2-head automaton | `TwoHeadAutomaton.IsBackwardDeterministic` | `Defs.lean` | Exact |
+| Theorem 2 (`main.tex:153–171`): Characterization of backward determinism | `isBackwardDeterministic_iff_headTagged`, `isBackwardDeterministic_iff_labelsDisjoint`, `theorem2_literal_counterexample`, `theorem2_lambda_counterexample` | `BasicProperties.lean` | Repaired (see Notes) |
+| Lemma 1 (`main.tex:177–183`): Reversal via head swapping | `TwoHeadAutomaton.swapHeads`, `accepts_swapHeads`, `exists_swapHeads_accepts_reverse` | `Defs.lean`, `BasicProperties.lean` | Exact |
+| Definition 4 (`main.tex:187–189`): Reversible 2-head automaton (R-2H) | `TwoHeadAutomaton.IsReversible`, `twoRevLIN` | `Defs.lean` | Exact |
+| Theorem 3 (`main.tex:191–202`): Characterization of R-2H among D-2H | `isReversible_iff_of_isDeterministic`, `theorem3_literal_counterexample` | `BasicProperties.lean` | Repaired (see Notes) |
+| Lemma 2 (`main.tex:204–228`): `L_{ab} ∉ 2revLIN` | `langAB_not_mem_twoRevLIN` | `BasicProperties.lean` | Exact |
+| Regular ⊆ `2detLIN` (`main.tex:230`) | `ofDFA`, `accepts_ofDFA`, `isRegular_subset_twoDetLIN` | `BasicProperties.lean` | Exact |
+| Theorem 4 (`main.tex:232–239`): `2revLIN ⊂ 2detLIN` | `twoRevLIN_subset_twoDetLIN`, `langAB_mem_twoDetLIN`, `twoRevLIN_ssubset_twoDetLIN` | `BasicProperties.lean` | Exact |
+| Definition 5 (`main.tex:256–260`): Left deterministic linear grammar (LDLG) | `IsLinearGrammar`, `IsLeftDeterministicLinear`, `linLang`, `ldll` | `Defs.lean` | Exact |
+| Definition 6 (`main.tex:274–281`): 1-limited 2-head automaton (R1-2H) | `TwoHeadAutomaton.IsOneLimited`, `TwoHeadAutomaton.IsReversibleOneLimited`, `twoRev1LIN` | `Defs.lean` | Exact |
+| Table 1 & Theorem 5 (`main.tex:287–320`): 7-class state partition of R1-2H | `HeadDir`, `StateClass`, `stateClass`, `theorem_state_classification`, `theorem5_initial_accepting_counterexample`, `theorem5_trivial_automaton_counterexample` | `OneLimited.lean` | Repaired (see Notes) |
+| Theorem 6 (`main.tex:327–337`): Characterization of reversibility for 1-limited automata | `isReversible_of_isOneLimited_iff` | `OneLimited.lean` | Exact |
+| Palindromes ∈ `2rev1LIN` (`main.tex:58, 468`) | `palindromes`, `palindromes_mem_twoRev1LIN` | `Defs.lean`, `OneLimited.lean` | Exact |
+| Lemma 3 (`main.tex:341–343`): `L_{wcb^n} ∉ 2rev1LIN` | `langWcbn_not_mem_twoRev1LIN` | `WcbnSeparation.lean` | Exact |
+| Theorem 7 (`main.tex:346–354`): `2rev1LIN ⊂ 2revLIN` | `twoRev1LIN_subset_twoRevLIN`, `langWcbn_mem_twoRevLIN`, `twoRev1LIN_ssubset_twoRevLIN` | `WcbnSeparation.lean` | Exact |
+| Definition 7 (`main.tex:360–364`): Complete reversible 2-head automaton (RC-2H) | `TwoHeadAutomaton.IsComplete`, `TwoHeadAutomaton.IsReversibleComplete`, `twoCrevLIN` | `Defs.lean` | Exact |
+| Proposition 1 (`main.tex:369–401`): Every RC-2H automaton is 1-limited | `isOneLimited_of_isComplete`, `step_some_some_eq_empty_of_isReversibleComplete`, `isReversibleOneLimited_of_isReversibleComplete` | `Complete.lean` | Exact |
+| Theorem 8 (`main.tex:408–413`): Strong connectivity of RC-2H state graph | `complete_reversible_graphReaches_symm`, `complete_reversible_stronglyConnected` | `Complete.lean` | Exact |
+| Lemma 4 (`main.tex:416–423`): `L_{ba} ∉ 2CrevLIN` | `langBA_not_mem_twoCrevLIN` | `Complete.lean` | Exact |
+| Theorem 9 (`main.tex:425–432`): `2CrevLIN ⊂ 2rev1LIN` and `2CrevLIN ⊂ 2revLIN` | `twoCrevLIN_subset_twoRev1LIN`, `twoCrevLIN_subset_twoRevLIN`, `langBA_mem_twoRev1LIN`, `twoCrevLIN_ssubset_twoRev1LIN`, `twoCrevLIN_ssubset_twoRevLIN` | `Complete.lean` | Exact |
+| Theorem 10 (`main.tex:435–440`): Closure of `2CrevLIN` under complementation | `accepts_compl_of_isComplete`, `twoCrevLIN_closed_compl` | `Complete.lean` | Exact |
+| Theorem 11 (`main.tex:444–449`): Closure of all four classes under reversal | `twoDetLIN_closed_reverse`, `twoRevLIN_closed_reverse`, `twoRev1LIN_closed_reverse`, `twoCrevLIN_closed_reverse` | `Complete.lean` | Exact |
+| Theorem 12 (`main.tex:457–459`): `LDLL ⊂ 2detLIN` | `ldll_subset_twoDetLIN`, `langBinarySep_mem_twoDetLIN`, `langBinarySep_not_mem_ldll`, `ldll_ssubset_twoDetLIN` | `Grammars.lean` | Exact |
+| Proposition 2 (`main.tex:463–464`): `L_{ab} ∈ LDLL` (and regular) | `langAB_mem_ldll`, `langAB_isRegular`, `exists_isRegular_not_mem_twoRevLIN` | `Grammars.lean`, `Summary.lean` | Exact |
+| Figure 1 (`main.tex:468–514`): Hierarchy and example languages | `univ_mem_twoCrevLIN`, `langABAC_mem_twoDetLIN`, `langABAC_not_mem_ldll`, `proper_hierarchy`, `nonvacuity_proper_hierarchy_fin3`, `nonvacuity_trim_complete_reversible` | `Complete.lean`, `Grammars.lean`, `Summary.lean` | Exact |
 
 ## Formalization Notes
 
@@ -80,12 +79,12 @@ During formalization of `arXiv:2507.15317`, four literal statements in the sourc
    - Counterexamples: `Papers.arxiv_2507_15317.theorem2_literal_counterexample` (untagged wording fails on a trim 1-state `RC-2H` automaton) and `Papers.arxiv_2507_15317.theorem2_lambda_counterexample` (`(λ, λ)` transition breaks backward determinism).
    - Repaired characterization: `Papers.arxiv_2507_15317.isBackwardDeterministic_iff_headTagged` (for any `λ`-free automaton, exact `↔` with `HeadTaggedPredecessors`) and `Papers.arxiv_2507_15317.isBackwardDeterministic_iff_labelsDisjoint`.
 
-3. **Theorem 3 (`\label{char-rev}`, `main.tex:191–202`, `arXiv:2507.15317`) — sharp sufficient condition for reversibility of D-2H automata.**
+3. **Theorem 3 (`main.tex:191–202`, `arXiv:2507.15317`) — sharp sufficient condition for reversibility of D-2H automata.**
    The literal statement claims that a D-2H automaton is reversible if any two transitions `δ(q₁, (a, b)) = q₂` and `δ(q₃, (c, d)) = q₂` satisfy `(a ≠ c ∨ b ≠ d) ∧ |ad| ≥ 1 ∧ |bc| ≥ 1`. Even restricted to distinct transitions `(q₁, a, b) ≠ (q₃, c, d)`, this condition is insufficient: when `a = c ∈ V`, `b = λ`, and `d ∈ V`, we have `b ≠ d`, `|ad| = 2 ≥ 1`, and `|bc| = 1 ≥ 1`, yet both transitions can reach the same configuration `([a], q₁, [], [d])` from distinct predecessors `([], q₀, [a], [d])` and `([], q₁, [a, d], [])`.
    - Counterexample: `Papers.arxiv_2507_15317.theorem3_literal_counterexample` (a trim 2-state D-2H automaton over `Bool` satisfying the literal condition that is not reversible).
    - Repaired characterization: `Papers.arxiv_2507_15317.isReversible_iff_of_isDeterministic` (exact `↔` via `LabelsDisjoint a b c d`: either both left symbols are distinct letters in `V`, or both right symbols are distinct letters in `V`).
 
-4. **Theorem 5 (`\label{thm:character}`, `main.tex:300–320`, `arXiv:2507.15317`) — accepting initial state `q₀ ∈ F` and nontriviality.**
+4. **Theorem 5 (`main.tex:300–320`, `arXiv:2507.15317`) — accepting initial state `q₀ ∈ F` and nontriviality.**
    The proof (`main.tex:308`) assumes all states are reachable and useful (`IsTrim`), and the Table 1 caption (`main.tex:288`) excludes the trivial 1-state automaton with no transitions accepting `{λ}`, whose sole state lies in `Q_{∅, ∅}`. Furthermore, `main.tex:304` lists the six classes `{Q_{→,→}, Q_{→,←}, Q_{→,∅}, Q_{←,→}, Q_{←,←}, Q_{←,∅}}` for every final state `q ∈ F`, which omits `Q_{∅,→}` and `Q_{∅,←}` when the initial state `q₀` is itself accepting and has no incoming transitions.
    - Counterexamples: `Papers.arxiv_2507_15317.theorem5_initial_accepting_counterexample` (a trim 2-state `R1-2H` automaton accepting `{λ, a}` with `q₀ ∈ F` in `Q_{∅,→}`) and `Papers.arxiv_2507_15317.theorem5_trivial_automaton_counterexample` (the trim 1-state transitionless `R1-2H` automaton accepting `{λ}` with `q₀ ∈ Q_{∅,∅}`).
    - Repaired statement: `Papers.arxiv_2507_15317.theorem_state_classification` (for any trim `R1-2H` automaton accepting at least one nonempty word, the six accepting-state classes hold for every `q ∈ F \ {q₀}`, `q₀` lies in the six initial-state classes, every non-initial non-accepting state lies in the four interior classes, and the total number of realized state classes is at most 7).

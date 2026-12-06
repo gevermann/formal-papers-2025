@@ -303,20 +303,17 @@ private lemma itbpSearchAux_sound {I : IDGPInstance V} {n : ℕ} {v : Fin n ≃ 
     {refTriple : Fin n → Fin n × Fin n × Fin n} {sampler : Fin n → Set ℝ → List ℝ}
     {prescribedT0 : Fin n → Option (Set ℝ)}
     (hRef : I.IsValidRefTriple v refTriple)
-    (hSample : ∀ (i : Fin n) (T : Set ℝ), ∀ τ ∈ sampler i T, τ ∈ T)
-    (hPrescribed : ∀ (i : Fin n) (S : Set ℝ), prescribedT0 i = some S → 3 ≤ i.val →
-      S ⊆ I.primaryTorsionSet v refTriple i) :
+    (hSample : ∀ (i : Fin n) (T : Set ℝ), ∀ τ ∈ sampler i T, τ ∈ T) :
     ∀ (rem k : ℕ) (hk : k + rem = n) (_hk3 : 3 ≤ k) (x : Fin k → Vec3) {xSol : V → Vec3},
       IsPartialRealization I v (by omega) x →
       itbpSearchAux I v refTriple sampler prescribedT0 rem k hk x = some xSol →
       I.IsRealization xSol ∧
         ∀ (i : Fin n) (S : Set ℝ), k ≤ i.val → prescribedT0 i = some S →
-          S ⊆ Set.Ioc (-Real.pi) Real.pi →
           let (i₁, i₂, i₃) := refTriple i
           torsionAngle (xSol (v i₃)) (xSol (v i₂)) (xSol (v i₁)) (xSol (v i)) ∈ S
   | 0, _, _, _, _, _, hPart, hRes => by
     simp only [itbpSearchAux, Option.some.injEq] at hRes
-    exact ⟨hRes ▸ isRealization_of_partial_full (by omega) hPart, fun _ _ hi _ _ ↦ by omega⟩
+    exact ⟨hRes ▸ isRealization_of_partial_full (by omega) hPart, fun _ _ hi _ ↦ by omega⟩
   | rem + 1, k, hk, hk3, x, xSol, hPart, hRes => by
     classical
     have hkLt : k < n := by omega
@@ -324,8 +321,7 @@ private lemma itbpSearchAux_sound {I : IDGPInstance V} {n : ℕ} {v : Fin n ≃ 
     obtain ⟨i₁, i₂, i₃, hp⟩ : ∃ a b c, refTriple i = (a, b, c) :=
       ⟨(refTriple i).1, (refTriple i).2.1, (refTriple i).2.2, rfl⟩
     have hRefI := hRef i hk3; rw [hp] at hRefI
-    rcases hRefI with ⟨hi₁, hi₂, hi₃, hAdj3, hEx2, hEx1, hClique⟩
-    rw [IDGPInstance.isExactTriangleClique_iff] at hClique
+    rcases hRefI with ⟨hi₁, hi₂, hi₃, hAdj3, hEx2, hEx1, _⟩
     simp only [itbpSearchAux] at hRes; rw [hp] at hRes; dsimp only [itbpBranch] at hRes
     split_ifs at hRes with hlt hnd hne
     rcases hnd with ⟨hnc₃, hr, hncExtra⟩
@@ -343,32 +339,8 @@ private lemma itbpSearchAux_sound {I : IDGPInstance V} {n : ℕ} {v : Fin n ≃ 
     have hi₃Eq : (⟨i₃.val, Nat.lt_trans hlt.2.2 hkLt⟩ : Fin n) = i₃ := Fin.ext rfl
     have hEdgeAdj : ∀ {a b : V}, s(a, b) ∈ I.exactEdges → I.graph.Adj a b := fun h ↦
       I.graph.mem_edgeSet.mp ((I.mem_exactEdges_iff _).mp h).1
-    have hd₃₂ : ‖x₃ - x₂‖ = I.exactDist (v i₃) (v i₂) :=
-      norm_eq_exactDist_of_exactEdge hClique.1 (by
-        have hP := hPart ⟨i₃.val, hlt.2.2⟩ ⟨i₂.val, hlt.2.1⟩
-          (by simpa [hi₃Eq, hi₂Eq] using hEdgeAdj hClique.1)
-        simpa [x₃, x₂, hi₃Eq, hi₂Eq] using hP)
-    have hd₃₁ : ‖x₃ - x₁‖ = I.exactDist (v i₃) (v i₁) :=
-      norm_eq_exactDist_of_exactEdge hClique.2.1 (by
-        have hP := hPart ⟨i₃.val, hlt.2.2⟩ ⟨i₁.val, hlt.1⟩
-          (by simpa [hi₃Eq, hi₁Eq] using hEdgeAdj hClique.2.1)
-        simpa [x₃, x₁, hi₃Eq, hi₁Eq] using hP)
-    have hd₁₂ : ‖x₁ - x₂‖ = I.exactDist (v i₁) (v i₂) := by
-      rw [norm_sub_rev, I.exactDist_symm]
-      exact norm_eq_exactDist_of_exactEdge hClique.2.2.1 (by
-        have hP := hPart ⟨i₂.val, hlt.2.1⟩ ⟨i₁.val, hlt.1⟩
-          (by simpa [hi₂Eq, hi₁Eq] using hEdgeAdj hClique.2.2.1)
-        simpa [x₂, x₁, hi₂Eq, hi₁Eq] using hP)
-    have hT0Eq : torsionIntervalSet (torsionParamP ‖x₁ - x₂‖ ‖x₃ - x₂‖ ‖x₃ - x₁‖ di₂ di₁)
-        (torsionParamQ ‖x₁ - x₂‖ ‖x₃ - x₂‖ ‖x₃ - x₁‖ di₂ di₁) di₃ =
-        I.primaryTorsionSet v refTriple i := by
-      simp only [IDGPInstance.primaryTorsionSet, hp, hd₁₂, hd₃₂, hd₃₁, di₁, di₂, di₃]
-    have hτMemMulti : τ ∈ multiShellAngularSet x₁ x₂ x₃ di₁ di₂ di₃ xExtra dExtra := by
-      cases hP : prescribedT0 i with
-      | none => simpa [hP] using hτMemTi
-      | some S =>
-        rw [hP, itbpAngularSet_some] at hτMemTi
-        rw [multiShellAngularSet_def, hT0Eq]; exact ⟨hPrescribed i S hP hk3 hτMemTi.1, hτMemTi.2⟩
+    have hτMemMulti : τ ∈ multiShellAngularSet x₁ x₂ x₃ di₁ di₂ di₃ xExtra dExtra :=
+      itbpAngularSet_subset_multiShellAngularSet _ _ _ _ _ _ _ _ _ hτMemTi
     have hdi₁Pos : 0 ≤ di₁ := (I.exactDist_pos (hEdgeAdj hEx1)).le
     have hdi₂Pos : 0 ≤ di₂ := (I.exactDist_pos (hEdgeAdj hEx2)).le
     set xk := torsionCirclePoint x₃ x₂ x₁ di₂ di₁ τ
@@ -402,9 +374,9 @@ private lemma itbpSearchAux_sound {I : IDGPInstance V} {n : ℕ} {v : Fin n ≃ 
             simpa [xExtra, dExtra, hℓ] using
               (mem_sphericalShell_iff (xExtra ⟨ℓ, hℓLt⟩) xk (dExtra ⟨ℓ, hℓLt⟩)).mp
                 (Set.mem_iInter.mp hxkExtra ⟨ℓ, hℓLt⟩)
-    rcases itbpSearchAux_sound hRef hSample hPrescribed rem (k + 1) (by omega) (by omega)
+    rcases itbpSearchAux_sound hRef hSample rem (k + 1) (by omega) (by omega)
       (Fin.snoc x xk) (isPartialRealization_snoc hPart hFeas) hBranch with ⟨hReal, hTail⟩
-    refine ⟨hReal, fun i' S hi' hPS hSIoc ↦ ?_⟩
+    refine ⟨hReal, fun i' S hi' hPS ↦ ?_⟩
     rcases eq_or_lt_of_le hi' with hEqK | hGtK
     · have hi'Eq : i' = i := Fin.ext hEqK.symm; subst hi'Eq
       have hExt := itbpSearchAux_extends rem (k + 1) _ (Fin.snoc x xk) hBranch
@@ -421,14 +393,15 @@ private lemma itbpSearchAux_sound {I : IDGPInstance V} {n : ℕ} {v : Fin n ≃ 
       have hx3 : xSol (v i₃) = x₃ := by
         simpa [hi₃Eq, x₃] using hExtCast ⟨i₃.val, hlt.2.2⟩
       rw [hp]; dsimp only; rw [hx3, hx2, hx1, hxK]
+      have hτIoc : τ ∈ Set.Ioc (-Real.pi) Real.pi :=
+        itbpAngularSet_subset_Ioc _ _ _ _ _ _ _ _ _ hτMemTi
       rw [hPS, itbpAngularSet_some] at hτMemTi
-      rw [torsionAngle_torsionCirclePoint hnc₃ hr (hSIoc hτMemTi.1)]; exact hτMemTi.1
-    · exact hTail i' S (Nat.succ_le_of_lt hGtK) hPS hSIoc
+      rw [torsionAngle_torsionCirclePoint hnc₃ hr hτIoc]; exact hτMemTi.1.2
+    · exact hTail i' S (Nat.succ_le_of_lt hGtK) hPS
 
 /-- End-to-end soundness of `itbpSearch`: whenever `itbpSearch` returns `some xSol` on an `iDDGP`
-reference assignment `hRef` with valid samplers and prescribed torsion subsets `S ⊆ 𝒯_i^0`, `xSol`
-is a full Euclidean realization of `I` and satisfies every prescribed torsion constraint `S ⊆
-(-π, π]`. -/
+reference assignment `hRef` with valid samplers, `xSol` is a full Euclidean realization of `I`
+and satisfies every supplied input torsion constraint `𝒯_i^{in}`. -/
 theorem itbpSearch_sound {I : IDGPInstance V} {n : ℕ} {v : Fin n ≃ V} {hn : 3 ≤ n}
     {xInit : Fin 3 → EuclideanSpace ℝ (Fin 3)}
     {refTriple : Fin n → Fin n × Fin n × Fin n} {sampler : Fin n → Set ℝ → List ℝ}
@@ -440,15 +413,12 @@ theorem itbpSearch_sound {I : IDGPInstance V} {n : ℕ} {v : Fin n ≃ V} {hn : 
         (v ⟨b.val, Nat.lt_of_lt_of_le b.isLt hn⟩))
     (hRef : I.IsValidRefTriple v refTriple)
     (hSample : ∀ (i : Fin n) (T : Set ℝ), ∀ τ ∈ sampler i T, τ ∈ T)
-    (hPrescribed : ∀ (i : Fin n) (S : Set ℝ), prescribedT0 i = some S → 3 ≤ i.val →
-      S ⊆ I.primaryTorsionSet v refTriple i)
     (hRes : itbpSearch I v hn xInit refTriple sampler prescribedT0 = some xSol) :
     I.IsRealization xSol ∧
       ∀ (i : Fin n) (S : Set ℝ), 3 ≤ i.val → prescribedT0 i = some S →
-        S ⊆ Set.Ioc (-Real.pi) Real.pi →
         let (i₁, i₂, i₃) := refTriple i
         torsionAngle (xSol (v i₃)) (xSol (v i₂)) (xSol (v i₁)) (xSol (v i)) ∈ S :=
-  itbpSearchAux_sound hRef hSample hPrescribed (n - 3) 3 _ le_rfl xInit hInit hRes
+  itbpSearchAux_sound hRef hSample (n - 3) 3 _ le_rfl xInit hInit hRes
 
 /-- End-to-end soundness of `iabpSearch`: whenever `iabpSearch` returns `some xSol` on an `iDDGP`
 reference assignment `hRef` with valid samplers, `xSol` is a full Euclidean realization of `I`. -/
@@ -465,7 +435,7 @@ theorem iabpSearch_sound {I : IDGPInstance V} {n : ℕ} {v : Fin n ≃ V} {hn : 
     (hSample : ∀ (i : Fin n) (T : Set ℝ), ∀ τ ∈ sampler i T, τ ∈ T)
     (hRes : iabpSearch I v hn xInit refTriple sampler = some xSol) :
     I.IsRealization xSol :=
-  (itbpSearch_sound hInit hRef hSample (fun _ _ h ↦ by cases h) hRes).1
+  (itbpSearch_sound hInit hRef hSample hRes).1
 
 private noncomputable def witnessTorsionSampler {n : ℕ} (v : Fin n ≃ V)
     (refTriple : Fin n → Fin n × Fin n × Fin n) (xStar : V → Vec3)
@@ -593,7 +563,8 @@ private lemma itbpSearchAux_eq_some_of_realization {I : IDGPInstance V} {n : ℕ
       | some S =>
         have hS := hPrescribedReal i S hP hk3; rw [hp] at hS
         rw [itbpAngularSet_some]
-        exact ⟨hS, (multiShellAngularSet_def _ _ _ _ _ _ _ _ ▸ hτMemMulti).2⟩
+        rw [multiShellAngularSet_def] at hτMemMulti
+        exact ⟨⟨hτMemMulti.1, hS⟩, hτMemMulti.2⟩
     simp only [itbpSearchAux]; rw [hp]; dsimp only [itbpBranch]
     split_ifs with hne'
     · have hSampEq : witnessTorsionSampler v refTriple xStar i

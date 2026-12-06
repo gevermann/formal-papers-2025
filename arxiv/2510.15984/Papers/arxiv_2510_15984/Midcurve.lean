@@ -57,9 +57,11 @@ K. E. Feldman, *Berms without Calibration* (`arXiv:2510.15984v1`).
 
 ## Source correspondence
 
-- `Konstantin_Feldman_Berms_without_Calibration_Very_Final.tex`, Section 1, eqs. (110)-(148),
-  Modelling Assumption (`\label{LNZ}`, eq. (151)), Example (eqs. (160)-(165)), Theorem 2
-  (`\label{TLNZ}`, lines 186-195), and eq. (202); Section 2, eqs. (274)-(276).
+- `Konstantin_Feldman_Berms_without_Calibration_Very_Final.tex`, Section 1: Jacobian change of
+  variables (lines 110–148; Eq. (4) at lines 117–128, Eq. (5) at lines 130–143, Eq. (6) at
+  lines 145–147), Modelling Assumption 1 (Eq. (7), lines 149–155), Example (Eq. (8),
+  lines 157–166), Theorem 2 (lines 186–195), and Eq. (11) (lines 201–203); Section 2, Eq. (21)
+  (lines 274–276).
 
 ## Formalization Notes
 
@@ -77,7 +79,8 @@ public section
 /-! ### 1. Annuity-Ratio Jacobian Simplification -/
 
 /-- Scaled excess coordinates `\tilde{x}(x, y) = (x - K) f(x, y)` and
-`\tilde{y}(x, y) = (y - K) g(x, y)` (`eqs. (112), (114)`). -/
+`\tilde{y}(x, y) = (y - K) g(x, y)` (Section 1, lines 112, 114). -/
+@[nolint defsWithUnderscore]
 noncomputable def midcurveCoordMap (K : ℝ) (f g : ℝ → ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   ((p.1 - K) * f p.1 p.2, (p.2 - K) * g p.1 p.2)
 
@@ -98,7 +101,9 @@ theorem midcurveCoordMap_deterministic (K : ℝ) (p : ℝ × ℝ) :
     midcurveCoordMap K (fun _ _ ↦ 1) (fun _ _ ↦ 1) p = (p.1 - K, p.2 - K) := by
   simp
 
-/-- The `2 × 2` Jacobian matrix of `(x, y) ↦ ((x - K) f(x, y), (y - K) g(x, y))` (`eq. (136)`). -/
+/-- The `2 × 2` Jacobian matrix of `(x, y) ↦ ((x - K) f(x, y), (y - K) g(x, y))`
+(Section 1, line 136). -/
+@[nolint defsWithUnderscore]
 noncomputable def annuityJacobianMatrix (K : ℝ) (f g fx fy gx gy : ℝ → ℝ → ℝ) (x y : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
@@ -114,7 +119,9 @@ theorem annuityJacobianMatrix_def (K : ℝ) (f g fx fy gx gy : ℝ → ℝ → �
   with_unfolding_all rfl
 
 /-- Simplified Jacobian weight
-`f(x, y) g(x, y) (1 + (x - K) f_x(x, y) / f(x, y) + (y - K) g_y(x, y) / g(x, y))` (`eq. (142)`). -/
+`f(x, y) g(x, y) (1 + (x - K) f_x(x, y) / f(x, y) + (y - K) g_y(x, y) / g(x, y))`
+(Section 1, Eq. (5), line 142). -/
+@[nolint defsWithUnderscore]
 noncomputable def linearisationWeight (K : ℝ) (f g fx gy : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   f x y * g x y * (1 + (x - K) * (fx x y / f x y) + (y - K) * (gy x y / g x y))
 
@@ -172,14 +179,15 @@ theorem partial_cross_det_eq_zero_of_hasDerivAt {a b x y fx fy gx gy : ℝ} {f g
       _ = 0 := by ring
   exact (mul_eq_zero.mp hmul).resolve_left ha
 
-/-- Explicit expansion of the `2 × 2` Jacobian determinant (`eq. (141)`). -/
+/-- Explicit expansion of the `2 × 2` Jacobian determinant (Section 1, line 141). -/
 theorem det_annuityJacobianMatrix_eq (K : ℝ) (f g fx fy gx gy : ℝ → ℝ → ℝ) (x y : ℝ) :
     (annuityJacobianMatrix K f g fx fy gx gy x y).det =
       f x y * g x y + (x - K) * fx x y * g x y + (y - K) * f x y * gy x y +
         (x - K) * (y - K) * (fx x y * gy x y - fy x y * gx x y) := by
   rw [annuityJacobianMatrix_def, Matrix.det_fin_two]; dsimp; ring
 
-/-- Simplification of the `2 × 2` Jacobian determinant under `a * f = b * g + 1` (`eq. (142)`). -/
+/-- Simplification of the `2 × 2` Jacobian determinant under `a * f = b * g + 1`
+(Section 1, Eq. (5), line 142). -/
 theorem det_annuityJacobianMatrix_of_annuityRatio (K : ℝ) (f g fx fy gx gy : ℝ → ℝ → ℝ)
     {a b x y : ℝ} (ha : a ≠ 0)
     (hrelx : ∀ᶠ u in 𝓝 x, a * f u y = b * g u y + 1)
@@ -200,6 +208,7 @@ theorem det_annuityJacobianMatrix_deterministic (K x y : ℝ) :
 
 /-- Fréchet derivative linear map of `midcurveCoordMap K f g` at `p = (x, y)` induced by
 derivatives `Df` and `Dg` of `Function.uncurry f` and `Function.uncurry g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def midcurveCoordFDeriv (K : ℝ) (f g : ℝ → ℝ → ℝ) (Df Dg : ℝ × ℝ →L[ℝ] ℝ)
     (p : ℝ × ℝ) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
   ((f p.1 p.2 + (p.1 - K) * Df (1, 0)) • ContinuousLinearMap.fst ℝ ℝ ℝ +
@@ -288,6 +297,7 @@ theorem det_midcurveCoordFDeriv_of_annuityRatio {K a b : ℝ} {f g fx gy : ℝ �
 
 /-- Bivariate copula-modulated product density
 `\Psi(\mathrm{cdf}_1(x), \mathrm{cdf}_2(y)) \cdot \mathrm{pdf}_1(x) \cdot \mathrm{pdf}_2(y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def copulaJointPDF (Ψ : ℝ → ℝ → ℝ) (cdf₁ cdf₂ pdf₁ pdf₂ : ℝ → ℝ)
     (p : ℝ × ℝ) : ℝ :=
   Ψ (cdf₁ p.1) (cdf₂ p.2) * pdf₁ p.1 * pdf₂ p.2
@@ -304,9 +314,10 @@ theorem copulaJointPDF_apply (Ψ : ℝ → ℝ → ℝ) (cdf₁ cdf₂ pdf₁ pd
     copulaJointPDF Ψ cdf₁ cdf₂ pdf₁ pdf₂ p = Ψ (cdf₁ p.1) (cdf₂ p.2) * pdf₁ p.1 * pdf₂ p.2 := by
   with_unfolding_all rfl
 
-/-- Exact linearisation relation (`eq. (151)`): on `s`, the deformed copula joint density at
-`midcurveCoordMap K f g p` equals the underlying copula joint density divided by
-`linearisationWeight`. -/
+/-- Exact linearisation relation (Section 1, Modelling Assumption 1, Eq. (7), line 151): on `s`,
+the deformed copula joint density at `midcurveCoordMap K f g p` equals the underlying copula
+joint density divided by `linearisationWeight`. -/
+@[nolint defsWithUnderscore]
 def IsLinearisationDeformation (s : Set (ℝ × ℝ)) (K : ℝ) (f g fx gy : ℝ → ℝ → ℝ)
     (Ψ : ℝ → ℝ → ℝ)
     (cdf_e cdf_s pdf_e pdf_s tildeCdf_e tildeCdf_s tildePdf_e tildePdf_s : ℝ → ℝ) : Prop :=
@@ -451,7 +462,8 @@ theorem midcurve_linearisation_integral_numeraireMeasure (hs : MeasurableSet s) 
     hfx hgy hf_ne hg_ne hw_pos h_nonneg hdef
   rw [← hmap, integral_map hT_meas.aemeasurable (hmap ▸ hΦ_aesm)]
 
-/-- Quantitative `L¹` error bound for the approximate linearisation relation (`eq. (151)`). -/
+/-- Quantitative `L¹` error bound for the approximate linearisation relation
+(Section 1, Modelling Assumption 1, Eq. (7), line 151). -/
 theorem midcurve_linearisation_valuation_approx (hs : MeasurableSet s) {M ε : ℝ} (Φ : ℝ → ℝ → ℝ)
     (ha : a ≠ 0) (hinj : Set.InjOn (midcurveCoordMap K f g) s)
     (hrel : ∀ p ∈ s, ∀ᶠ q in 𝓝 p, a * f q.1 q.2 = b * g q.1 q.2 + 1)
@@ -528,6 +540,61 @@ theorem midcurve_linearisation_valuation_approx (hs : MeasurableSet s) {M ε : �
 
 end Linearisation
 
+/-- Joint non-vacuity witness showing that `IsLinearisationDeformation` and all hypotheses of
+`midcurve_linearisation_measure_map` and `midcurve_linearisation_valuation` hold simultaneously
+with nontrivial scaling `f ≡ 3 / 2`, `g ≡ 2`, weight `3 ≠ 1`, and strictly positive Gaussian
+densities. -/
+theorem midcurve_linearisation_nonvacuity :
+    ∃ (s : Set (ℝ × ℝ)) (K a b : ℝ) (f g fx gy : ℝ → ℝ → ℝ)
+      (Df Dg : ℝ × ℝ → (ℝ × ℝ →L[ℝ] ℝ)) (Ψ : ℝ → ℝ → ℝ)
+      (cdf_e cdf_s pdf_e pdf_s tildeCdf_e tildeCdf_s tildePdf_e tildePdf_s : ℝ → ℝ),
+      MeasurableSet s ∧ a ≠ 0 ∧ Measurable (midcurveCoordMap K f g) ∧
+      Set.InjOn (midcurveCoordMap K f g) s ∧
+      (∀ p ∈ s, ∀ᶠ q in 𝓝 p, a * f q.1 q.2 = b * g q.1 q.2 + 1) ∧
+      (∀ p ∈ s, HasFDerivAt (Function.uncurry f) (Df p) p) ∧
+      (∀ p ∈ s, HasFDerivAt (Function.uncurry g) (Dg p) p) ∧
+      (∀ p ∈ s, fx p.1 p.2 = Df p (1, 0)) ∧
+      (∀ p ∈ s, gy p.1 p.2 = Dg p (0, 1)) ∧
+      (∀ p ∈ s, f p.1 p.2 ≠ 0) ∧ (∀ p ∈ s, g p.1 p.2 ≠ 0) ∧
+      (∀ p ∈ s, 0 < linearisationWeight K f g fx gy p.1 p.2) ∧
+      (∀ p ∈ s, 0 < copulaJointPDF Ψ cdf_e cdf_s pdf_e pdf_s p) ∧
+      IsLinearisationDeformation s K f g fx gy Ψ
+        cdf_e cdf_s pdf_e pdf_s tildeCdf_e tildeCdf_s tildePdf_e tildePdf_s := by
+  let f : ℝ → ℝ → ℝ := fun _ _ ↦ 3 / 2
+  let g : ℝ → ℝ → ℝ := fun _ _ ↦ 2
+  let fx : ℝ → ℝ → ℝ := fun _ _ ↦ 0
+  let gy : ℝ → ℝ → ℝ := fun _ _ ↦ 0
+  let pdf : ℝ → ℝ := stdNormalPDF
+  let cdf_fn : ℝ → ℝ := ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1)
+  let tPdf_e : ℝ → ℝ := fun u ↦ (2 / 3) * pdf ((2 / 3) * u + 1)
+  let tPdf_s : ℝ → ℝ := fun v ↦ (1 / 2) * pdf ((1 / 2) * v + 1)
+  let tCdf_e : ℝ → ℝ := fun u ↦ cdf_fn ((2 / 3) * u + 1)
+  let tCdf_s : ℝ → ℝ := fun v ↦ cdf_fn ((1 / 2) * v + 1)
+  refine ⟨Set.univ, 1, 2, 1, f, g, fx, gy, (fun _ ↦ 0), (fun _ ↦ 0), (fun _ _ ↦ 1),
+    cdf_fn, cdf_fn, pdf, pdf, tCdf_e, tCdf_s, tPdf_e, tPdf_s,
+    MeasurableSet.univ, two_ne_zero, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [midcurveCoordMap_def]; fun_prop
+  · intro p _ q _ h
+    simp only [midcurveCoordMap_apply, f, g, Prod.mk.injEq] at h
+    ext <;> linarith
+  · intro _ _; exact Filter.Eventually.of_forall fun _ ↦ by norm_num [f, g]
+  · intro p _; exact hasFDerivAt_const (3 / 2 : ℝ) p
+  · intro p _; exact hasFDerivAt_const (2 : ℝ) p
+  · intro _ _; simp [fx]
+  · intro _ _; simp [gy]
+  · intro _ _; norm_num [f]
+  · intro _ _; norm_num [g]
+  · intro p _; norm_num [linearisationWeight_apply, f, g, fx, gy]
+  · intro p _
+    simpa [copulaJointPDF_apply] using mul_pos (stdNormalPDF_pos p.1) (stdNormalPDF_pos p.2)
+  · intro p _
+    simp only [copulaJointPDF_apply, linearisationWeight_apply, midcurveCoordMap_apply,
+      f, g, fx, gy, tPdf_e, tPdf_s]
+    have hx : (2 / 3 : ℝ) * ((p.1 - 1) * (3 / 2)) + 1 = p.1 := by ring
+    have hy : (1 / 2 : ℝ) * ((p.2 - 1) * 2) + 1 = p.2 := by ring
+    rw [hx, hy]
+    ring
+
 /-! ### 3. Gaussian Esscher Convexity Adjustment Example -/
 
 /-- Algebraic Esscher tilt identity for `ProbabilityTheory.gaussianPDFReal`. -/
@@ -565,8 +632,8 @@ theorem gaussianPDFReal_sq_eq (u₀ : ℝ) {σ : ℝ} (hσ : 0 < σ) (u : ℝ) :
     rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hσ.le]
   simp only [NNReal.coe_mk, hsqrt]
 
-/-- Gaussian Esscher convexity adjustment (`eqs. (160)-(165)`): tilting by `exp (δ * (u - μ))`
-with `μ = u₀ + σ ^ 2 * δ / 2` shifts the mean to `u₀ + σ ^ 2 * δ`. -/
+/-- Gaussian Esscher convexity adjustment (Section 1, Eq. (8), lines 160–165): tilting by
+`exp (δ * (u - μ))` with `μ = u₀ + σ ^ 2 * δ / 2` shifts the mean to `u₀ + σ ^ 2 * δ`. -/
 theorem gaussianEsscherTilt_eq_gaussianPDFReal (u₀ δ σ u : ℝ) :
     Real.exp (δ * (u - (u₀ + σ ^ 2 * δ / 2))) *
         ProbabilityTheory.gaussianPDFReal u₀ (NNReal.mk (σ ^ 2) (sq_nonneg σ)) u =
@@ -638,7 +705,7 @@ theorem variance_sub_linear_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω
     variance_const_mul, covariance_const_mul_left, covariance_const_mul_right, hcov]
   ring
 
-/-- Probabilistic midcurve implied variance decomposition (`eq. (202)`). -/
+/-- Probabilistic midcurve implied variance decomposition (Section 1, Eq. (11), line 202). -/
 theorem variance_forwardSwapRate_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsFiniteMeasure P] {R_ex_e R_ex_s R_se : Ω → ℝ} {A_ex_e A_ex_s A_s_e : ℝ}
     (hne : A_s_e ≠ 0)
@@ -654,7 +721,8 @@ theorem variance_forwardSwapRate_eq {Ω : Type*} [MeasurableSpace Ω] (P : Measu
   rw [variance_congr hcongr]
   exact variance_sub_linear_eq P hRe hRs (A_ex_e / A_s_e) (A_ex_s / A_s_e)
 
-/-- Clearing the denominator `A_{s,e}^2` in the midcurve implied variance identity (`eq. (202)`). -/
+/-- Clearing the denominator `A_{s,e}^2` in the midcurve implied variance identity
+(Section 1, Eq. (11), line 202). -/
 theorem midcurve_implied_variance_clear_denom {A_ex_e A_ex_s A_s_e σ_se σ_e σ_s ρ_se : ℝ}
     (hA_se : A_s_e ≠ 0)
     (hvar : σ_se ^ 2 = (A_ex_e / A_s_e) ^ 2 * σ_e ^ 2 -
@@ -664,9 +732,10 @@ theorem midcurve_implied_variance_clear_denom {A_ex_e A_ex_s A_s_e σ_se σ_e σ
       A_ex_e ^ 2 * σ_e ^ 2 - 2 * A_ex_e * A_ex_s * ρ_se * σ_e * σ_s + A_ex_s ^ 2 * σ_s ^ 2 := by
   rw [hvar]; field_simp
 
-/-- Zero-residual-volatility correlation equivalence (`eq. (276)`): `σ_{s,e}^2 = σ_x^2` holds if
-and only if `ρ_{s,e} = (A_{ex,e}^2 σ_e^2 + A_{ex,s}^2 σ_s^2 - A_{s,e}^2 σ_x^2) /
-(2 A_{ex,e} A_{ex,s} σ_e σ_s)`. -/
+/-- Zero-residual-volatility correlation equivalence (Section 2, Eq. (21), line 276):
+`σ_{s,e}^2 = σ_x^2` holds if and only if
+`ρ_{s,e} = (A_{ex,e}^2 σ_e^2 + A_{ex,s}^2 σ_s^2 - A_{s,e}^2 σ_x^2) /`
+`(2 A_{ex,e} A_{ex,s} σ_e σ_s)`. -/
 theorem midcurve_zero_residual_vol_corr_iff
     {A_ex_e A_ex_s A_s_e σ_se σ_e σ_s σ_x ρ_se : ℝ}
     (hA_se : A_s_e ≠ 0) (hA_ee : A_ex_e ≠ 0) (hA_es : A_ex_s ≠ 0)
@@ -703,7 +772,8 @@ theorem midcurve_zero_residual_vol_corr_iff_of_nonneg
   have hiff : σ_se = σ_x ↔ σ_se ^ 2 = σ_x ^ 2 := ⟨fun h ↦ by rw [h], fun h ↦ by nlinarith⟩
   exact hiff.trans (midcurve_zero_residual_vol_corr_iff hA_se hA_ee hA_es hσ_e hσ_s hvar)
 
-/-- Probabilistic zero-residual-volatility correlation characterization (`eq. (276)`). -/
+/-- Probabilistic zero-residual-volatility correlation characterization
+(Section 2, Eq. (21), line 276). -/
 theorem pearsonCorr_forwardSwapRate_zero_residual_vol_iff
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsFiniteMeasure P]
     {R_ex_e R_ex_s R_se : Ω → ℝ} {A_ex_e A_ex_s A_s_e σ_x : ℝ}

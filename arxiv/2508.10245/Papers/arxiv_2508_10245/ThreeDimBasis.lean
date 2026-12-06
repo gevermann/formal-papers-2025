@@ -10,8 +10,13 @@ module
 -/
 
 public import Mathlib.Data.Nat.Choose.Vandermonde
-public import Mathlib.Tactic.LinearCombination
 public import Papers.arxiv_2508_10245.Defs
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Three-Dimensional Geode Numbers: Binomial-Sum Representation and Elementary Shift Identities

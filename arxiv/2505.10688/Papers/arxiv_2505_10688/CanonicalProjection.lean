@@ -14,9 +14,9 @@ module
 public import Papers.arxiv_2505_10688.PointwiseLimits
 public import Papers.arxiv_2505_10688.MixedSystem
 public import Papers.arxiv_2505_10688.Preliminaries
-public import PaperLib.Dynamics.IteratedFunctionSystem.MixedInfinite
-public import PaperLib.Dynamics.IteratedFunctionSystem.InfiniteProjection
-public import PaperLib.Dynamics.IteratedFunctionSystem.PostCriticallyFinite
+import PaperLib.Dynamics.IteratedFunctionSystem.MixedInfinite
+import PaperLib.Dynamics.IteratedFunctionSystem.InfiniteProjection
+import PaperLib.Dynamics.IteratedFunctionSystem.PostCriticallyFinite
 
 /-!
 # Hybrid Limit Maps, Attractor Density, and the Canonical Projection of a Mixed IIFS
@@ -85,10 +85,15 @@ and Section 4 (lines 1474–1566) of Bogdan-Cristian Anghelina, Radu Miculescu, 
 
 ## Formalization Notes
 
-None.
+In Proposition 4.3 (`Code_space_of_mIIFS.tex`, lines 1535–1546), the source proof writes
+$f_{i\beta_0}$ uniformly when prepending $i \in I \cup J$ to
+$\alpha = \beta_0 \gamma_1 \beta_1 \dots \gamma_n \beta_n \in \Sigma_0(I, J)$. In the boundary case
+$\beta_0 = \lambda$ (`σ.head = []`) and $i = j \in J$, `tauProd (.inr j)` absorbs $j$ into
+$\gamma_1$ via `prependCode_inr_of_head_eq_nil` (since `[.inr j] ∉ Lambda1 I J`), and equivariance
+in `prop_4_3_apply` follows from `limitMap_tau` (Proposition 3.5).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_10688
 
@@ -101,7 +106,7 @@ section HybridLimitMap
 
 /-- Lift an infinite right-alphabet code `γ : CodeSpace J` into `CodeSpace (I ⊕ J)` via
 `Sum.inr`. -/
-def liftJCode {I J : Type*} (γ : CodeSpace J) : CodeSpace (I ⊕ J) :=
+@[expose] def liftJCode {I J : Type*} (γ : CodeSpace J) : CodeSpace (I ⊕ J) :=
   CodeSpace.ofSeq (fun n ↦ .inr (γ.toSeq n))
 
 /-- Definitional unfolding of `liftJCode`. -/
@@ -156,7 +161,7 @@ lemma lastILen_liftJCode {I J : Type*} (γ : CodeSpace J) :
 
 /-- Recursive evaluation of the alternating tail `Sigma0Tail I J` in the definition of
 $\mathcal{A}_\alpha$ for $\alpha \in \Sigma_0(I, J)$. -/
-noncomputable def evalSigma0Tail {I J X : Type*} [MetricSpace X] [CompleteSpace X]
+@[expose] noncomputable def evalSigma0Tail {I J X : Type*} [MetricSpace X] [CompleteSpace X]
     {f : I ⊕ J → X → X} (hf : IsMIIFS f) : Sigma0Tail I J → X → X
   | .last β _ => wordMap f β
   | .cons β _ γ rest => wordMap f β ∘ limitMap hf (liftJCode γ) ∘ evalSigma0Tail hf rest
@@ -177,7 +182,7 @@ lemma evalSigma0Tail_cons {I J X : Type*} [MetricSpace X] [CompleteSpace X]
       wordMap f β ∘ limitMap hf (liftJCode γ) ∘ evalSigma0Tail hf rest := rfl
 
 /-- Evaluation $\mathcal{A}_\sigma : X \to X$ for an alternating hybrid code `σ : Sigma0 I J`. -/
-noncomputable def evalSigma0 {I J X : Type*} [MetricSpace X] [CompleteSpace X]
+@[expose] noncomputable def evalSigma0 {I J X : Type*} [MetricSpace X] [CompleteSpace X]
     {f : I ⊕ J → X → X} (hf : IsMIIFS f) (σ : Sigma0 I J) : X → X :=
   wordMap f σ.head ∘ limitMap hf (liftJCode σ.γ₁) ∘ evalSigma0Tail hf σ.tail
 
@@ -203,7 +208,7 @@ private lemma evalSigma0_ofSingle {I J X : Type*} [MetricSpace X] [CompleteSpace
 
 /-- The hybrid limit map $\mathcal{A}_\alpha : X \to X$ associated with a mixed IIFS `f` and
 an element `α : SigmaCode I J`. -/
-noncomputable def hybridLimitMap {I J X : Type*} [MetricSpace X] [CompleteSpace X]
+@[expose] noncomputable def hybridLimitMap {I J X : Type*} [MetricSpace X] [CompleteSpace X]
     {f : I ⊕ J → X → X} (hf : IsMIIFS f) (α : SigmaCode I J) : X → X :=
   match α with
   | .inr α₁ => limitMap hf α₁.1
@@ -257,7 +262,7 @@ theorem lipschitzWith_hybridLimitMap {I J X : Type*} [MetricSpace X] [CompleteSp
 
 /-- The hybrid image set $L_B = \{\mathcal{A}_\alpha(x) \mid \alpha \in \Sigma(I, J),\ x \in B\}$
 associated with a mixed IIFS `f` and subset `B : Set X`. -/
-noncomputable def hybridImageSet {I J X : Type*} [MetricSpace X] [CompleteSpace X]
+@[expose] noncomputable def hybridImageSet {I J X : Type*} [MetricSpace X] [CompleteSpace X]
     {f : I ⊕ J → X → X} (hf : IsMIIFS f) (B : Set X) : Set X :=
   {y : X | ∃ α : SigmaCode I J, ∃ x ∈ B, hybridLimitMap hf α x = y}
 
@@ -268,7 +273,7 @@ lemma hybridImageSet_def {I J X : Type*} [MetricSpace X] [CompleteSpace X]
   rfl
 
 /-- Membership characterization for `hybridImageSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_hybridImageSet_iff {I J X : Type*} [MetricSpace X] [CompleteSpace X]
     {f : I ⊕ J → X → X} (hf : IsMIIFS f) {B : Set X} {y : X} :
     y ∈ hybridImageSet hf B ↔ ∃ α : SigmaCode I J, ∃ x ∈ B, hybridLimitMap hf α x = y :=
@@ -344,7 +349,7 @@ theorem isBounded_hybridImageSet {I J X : Type*} [MetricSpace X] [CompleteSpace 
     rw [hemp]
     exact Bornology.isBounded_empty
   · rcases B.eq_empty_or_nonempty with rfl | hBne
-    · have hemp : hybridImageSet hf ∅ = ∅ := by ext y; simp
+    · have hemp : hybridImageSet hf ∅ = ∅ := by ext y; simp [mem_hybridImageSet_iff]
       rw [hemp]
       exact Bornology.isBounded_empty
     · let B' : Metric.ClosedBoundeds X :=
@@ -743,7 +748,7 @@ section CanonicalProjection
 
 /-- The canonical projection $\pi : \Sigma(I, J) \times X \to X$ associated with a mixed IIFS
 `f`, sending `(α, x)` to `hybridLimitMap hf α x`. -/
-noncomputable def canonicalProjection {I J X : Type*} [MetricSpace X] [CompleteSpace X]
+@[expose] noncomputable def canonicalProjection {I J X : Type*} [MetricSpace X] [CompleteSpace X]
     {f : I ⊕ J → X → X} (hf : IsMIIFS f) (p : SigmaCode I J × X) : X :=
   hybridLimitMap hf p.1 p.2
 
@@ -789,7 +794,7 @@ theorem prop_4_2_existsUnique {I J X : Type*} [MetricSpace X] [CompleteSpace X] 
 
 /-- Product shift-prepend map $\mathbf{\tau}_k : \Sigma(I, J) \times X \to \Sigma(I, J) \times X$
 sending `(α, x)` to `(prependCode k α, x)`. -/
-def tauProd {I J X : Type*} (k : I ⊕ J) (p : SigmaCode I J × X) : SigmaCode I J × X :=
+@[expose] def tauProd {I J X : Type*} (k : I ⊕ J) (p : SigmaCode I J × X) : SigmaCode I J × X :=
   (prependCode k p.1, p.2)
 
 /-- Definitional unfolding of `tauProd`. -/

@@ -21,8 +21,8 @@ import Mathlib.Tactic.Positivity
 # The `SIMPLE-K-CYCLE` Algorithm and `1.5`-Approximation Theorems
 
 Formalizes `Algorithm 1` (`SIMPLE-K-CYCLE`, Section 3),
-`Theorem 1` (`\label{th:case1}`, Section 4: broadcasting from the central vertex `v_c`), and
-`Theorem 2` (`\label{th:case2}`, Section 5: broadcasting from a non-central cycle vertex `u`)
+`Theorem 1` (Section 4, `main.tex:178-222`: broadcasting from the central vertex `v_c`), and
+`Theorem 2` (Section 5, `main.tex:229-276`: broadcasting from a non-central cycle vertex `u`)
 from Bringolf, Ehresmann, and Harutyunyan (`arXiv:2509.26426`).
 
 ## Main definitions
@@ -33,8 +33,11 @@ from Bringolf, Ehresmann, and Harutyunyan (`arXiv:2509.26426`).
   under `SIMPLE-K-CYCLE` when the originator lies on `C_{m+1}` at distance `d` from `v_c`.
 * `Papers.arxiv_2509_26426.simpleKCycleTimeCenter`, `simpleKCycleTimeCycle`, `simpleKCycleTime`:
   the broadcast time `t_A(u, G)` achieved by `SIMPLE-K-CYCLE`.
-* `Papers.arxiv_2509_26426.simpleKCycleCenterCalls`, `simpleKCycleCycleCalls`: the explicit
+* `Papers.arxiv_2509_26426.simpleKCycleCenterCalls`, `simpleKCycleCycleCalls`: candidate
   1-indexed call times made by `v_c` to each cycle in `Algorithm 1`.
+* `Papers.arxiv_2509_26426.simpleKCycleCenterCallsExact`, `simpleKCycleCycleCallsExact`:
+  length-aware 1-indexed call times suppressing the second call (`none`) whenever the cycle has
+  no remaining uninformed vertices at the candidate second call time.
 
 ## Main results
 
@@ -54,20 +57,40 @@ public section
 
 namespace Papers.arxiv_2509_26426
 
-/-- The 1-indexed pair `(t₁, t₂) = (i + 1, k + i + 1)` of time units at which `v_c` calls cycle
-`C_{i+1}` in `Algorithm 1` (`SIMPLE-K-CYCLE`, `main.tex:139-144`) when `u = v_c`. -/
+/-- The 1-indexed pair `(t₁, t₂) = (i + 1, k + i + 1)` of candidate time units at which `v_c`
+calls cycle `C_{i+1}` in `Algorithm 1` (`SIMPLE-K-CYCLE`, `main.tex:139-144`) when `u = v_c`. -/
 @[expose]
 def simpleKCycleCenterCalls (k i : ℕ) : ℕ × ℕ :=
   (i + 1, k + i + 1)
 
-/-- The 1-indexed call schedule `(firstCall, secondCall)` of `v_c` to cycle `C_{i+1}` in
+/-- The 1-indexed candidate call schedule `(firstCall, secondCall)` of `v_c` to cycle `C_{i+1}` in
 `Algorithm 1` (`SIMPLE-K-CYCLE`, `main.tex:150-158`) when the originator lies on `C_{m+1}` at
 distance `d` from `v_c`: cycles `i < m` are called at `d + i + 1` and `d + k + i`, cycle `m` is
-skipped in the first pass (`none`) and called at `d + k + m`, and cycles `i > m` are called at
-`d + i` and `d + k + i`. -/
+skipped in the first pass (`none`) and candidate-called at `d + k + m`, and cycles `i > m` are
+called at `d + i` and `d + k + i`. -/
 @[expose]
 def simpleKCycleCycleCalls (k d m i : ℕ) : Option ℕ × ℕ :=
   (if i < m then some (d + i + 1) else if i = m then none else some (d + i), d + k + i)
+
+/-- Length-aware 1-indexed call schedule `(firstCall, secondCall)` of `v_c` to cycle `C_{i+1}`
+in `Algorithm 1` (`SIMPLE-K-CYCLE`) when `u = v_c`, suppressing the second call (`none`) when
+the first wave has already informed all `l` vertices before time unit `k + i + 1` (`l ≤ k`). -/
+@[expose]
+def simpleKCycleCenterCallsExact (k i l : ℕ) : ℕ × Option ℕ :=
+  (i + 1, if k < l then some (k + i + 1) else none)
+
+/-- Length-aware 1-indexed call schedule `(firstCall, secondCall)` of `v_c` to cycle `C_{i+1}`
+in `Algorithm 1` (`SIMPLE-K-CYCLE`) when the originator lies on `C_{m+1}` at distance `d` from
+`v_c`, suppressing the second call (`none`) whenever cycle `C_{i+1}` has no remaining
+uninformed vertices at the candidate second call time `d + k + i`. -/
+@[expose]
+def simpleKCycleCycleCallsExact (k d m i l : ℕ) : Option ℕ × Option ℕ :=
+  if i < m then
+    (some (d + i + 1), if k - 1 < l then some (d + k + i) else none)
+  else if i = m then
+    (none, if d + k + m - 2 < l - d then some (d + k + m) else none)
+  else
+    (some (d + i), if k < l then some (d + k + i) else none)
 
 /-- Exact completion time of `0`-indexed cycle `i` of length `l` under `SIMPLE-K-CYCLE` when
 the originator is `v_c` (called at time units `i + 1` and `k + i + 1`). If `l ≤ k`, the first
@@ -168,6 +191,41 @@ theorem simpleKCycleCycleCalls_fst_of_gt {k d m i : ℕ} (h : m < i) :
 /-- Second call time from `center` to cycle `i` when originator lies on `C_m` at distance `d`. -/
 theorem simpleKCycleCycleCalls_snd (k d m i : ℕ) :
     (simpleKCycleCycleCalls k d m i).2 = d + k + i := rfl
+
+/-- First call time in `simpleKCycleCenterCallsExact`. -/
+theorem simpleKCycleCenterCallsExact_fst (k i l : ℕ) :
+    (simpleKCycleCenterCallsExact k i l).1 = i + 1 := rfl
+
+/-- Second call time in `simpleKCycleCenterCallsExact` when `k < l`. -/
+theorem simpleKCycleCenterCallsExact_snd_of_gt {k i l : ℕ} (h : k < l) :
+    (simpleKCycleCenterCallsExact k i l).2 = some (k + i + 1) := by
+  simp only [simpleKCycleCenterCallsExact, h, ↓reduceIte]
+
+/-- Suppressed second call (`none`) in `simpleKCycleCenterCallsExact` when `l ≤ k`. -/
+theorem simpleKCycleCenterCallsExact_snd_of_le {k i l : ℕ} (h : l ≤ k) :
+    (simpleKCycleCenterCallsExact k i l).2 = none := by
+  have hnot : ¬(k < l) := by omega
+  simp only [simpleKCycleCenterCallsExact, hnot, ↓reduceIte]
+
+/-- Length-aware call schedule for cycle `i < m`. -/
+theorem simpleKCycleCycleCallsExact_of_lt {k d m i l : ℕ} (h : i < m) :
+    simpleKCycleCycleCallsExact k d m i l =
+      (some (d + i + 1), if k - 1 < l then some (d + k + i) else none) := by
+  simp only [simpleKCycleCycleCallsExact, h, ↓reduceIte]
+
+/-- Length-aware call schedule for the originator's own cycle `i = m`. -/
+theorem simpleKCycleCycleCallsExact_of_eq (k d m l : ℕ) :
+    simpleKCycleCycleCallsExact k d m m l =
+      (none, if d + k + m - 2 < l - d then some (d + k + m) else none) := by
+  simp only [simpleKCycleCycleCallsExact, lt_irrefl, ↓reduceIte]
+
+/-- Length-aware call schedule for cycle `m < i`. -/
+theorem simpleKCycleCycleCallsExact_of_gt {k d m i l : ℕ} (h : m < i) :
+    simpleKCycleCycleCallsExact k d m i l =
+      (some (d + i), if k < l then some (d + k + i) else none) := by
+  have h1 : ¬(i < m) := by omega
+  have h2 : i ≠ m := by omega
+  simp only [simpleKCycleCycleCallsExact, h1, h2, ↓reduceIte]
 
 /-- Completion time of cycle `i` from `center` when `l ≤ k` (single wave). -/
 theorem cycleFinishCenter_of_le {k i l : ℕ} (h : l ≤ k) :
@@ -787,7 +845,7 @@ theorem two_mul_cycleFinishCenter_le (k i l : ℕ) :
   dsimp only [cycleFinishCenter]
   split <;> omega
 
-/-- **Theorem 1** (`\label{th:case1}`, `main.tex:178-222`), additive form:
+/-- **Theorem 1** (Section 4, `main.tex:178-222`), additive form:
 `t_A(v_c) ≤ b(v_c, G) + ⌈(k - 1) / 2⌉` (with `⌈(k - 1) / 2⌉ = k / 2` in `ℕ`). -/
 theorem theorem1_center_add_bound (K : KCycleGraph) :
     simpleKCycleTimeCenter K ≤ broadcastTime K.toSimpleGraph .center + K.numCycles / 2 := by
@@ -796,7 +854,7 @@ theorem theorem1_center_add_bound (K : KCycleGraph) :
   have h2 := lemma1_cycle_lower_bound_two_mul K i
   omega
 
-/-- **Theorem 1** (`\label{th:case1}`, `main.tex:178-222`), exact integer ratio bound:
+/-- **Theorem 1** (Section 4, `main.tex:178-222`), exact integer ratio bound:
 `2 * t_A(v_c) ≤ 3 * b(v_c, G) - 1`. -/
 theorem theorem1_center_two_mul (K : KCycleGraph) :
     2 * simpleKCycleTimeCenter K ≤ 3 * broadcastTime K.toSimpleGraph .center - 1 := by
@@ -804,7 +862,7 @@ theorem theorem1_center_two_mul (K : KCycleGraph) :
   have hk := lemma1_numCycles_add_one_le K
   omega
 
-/-- **Theorem 1** (`\label{th:case1}`, `main.tex:178-222`):
+/-- **Theorem 1** (Section 4, `main.tex:178-222`):
 when the originator is the central vertex `v_c`, `SIMPLE-K-CYCLE` achieves approximation ratio
 at most `3 / 2 - 1 / (2 * b(v_c, G)) < 3 / 2` (with `ε = 1 / (2 * b(v_c, G)) > 0`). -/
 theorem theorem1_center_approx_ratio (K : KCycleGraph) :
@@ -862,7 +920,7 @@ private theorem two_mul_cycleFinishAfter_le {k d i l : ℕ} (hk : 1 ≤ k) (hi :
   dsimp only [cycleFinishAfter]
   split <;> omega
 
-/-- **Theorem 2** (`\label{th:case2}`, `main.tex:229-276`), additive form:
+/-- **Theorem 2** (Section 5, `main.tex:229-276`), additive form:
 for every cycle vertex `u = cycle m p`,
 `t_A(u) ≤ b(u, G) + ⌈(k - 1) / 2⌉` (with `⌈(k - 1) / 2⌉ = k / 2` in `ℕ`). -/
 theorem theorem2_cycle_add_bound (K : KCycleGraph) (m : Fin K.numCycles)
@@ -906,7 +964,7 @@ theorem theorem2_cycle_add_bound (K : KCycleGraph) (m : Fin K.numCycles)
       rw [hd_dist] at h2
       omega
 
-/-- **Theorem 2** (`\label{th:case2}`, `main.tex:229-276`), exact integer ratio bound:
+/-- **Theorem 2** (Section 5, `main.tex:229-276`), exact integer ratio bound:
 `2 * t_A(u) ≤ 3 * b(u, G) - 1`. -/
 theorem theorem2_cycle_two_mul (K : KCycleGraph) (m : Fin K.numCycles)
     (p : Fin (K.cycleLen m)) :
@@ -915,7 +973,7 @@ theorem theorem2_cycle_two_mul (K : KCycleGraph) (m : Fin K.numCycles)
   have hk := numCycles_add_one_le_broadcastTime K (.cycle m p)
   omega
 
-/-- **Theorem 2** (`\label{th:case2}`, `main.tex:229-276`):
+/-- **Theorem 2** (Section 5, `main.tex:229-276`):
 when the originator `u = cycle m p` is not `center`, `SIMPLE-K-CYCLE` achieves approximation
 ratio at most `3 / 2 - 1 / (2 * b(u, G)) < 3 / 2`. -/
 theorem theorem2_cycle_approx_ratio (K : KCycleGraph) (m : Fin K.numCycles)

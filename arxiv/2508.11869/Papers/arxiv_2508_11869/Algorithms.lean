@@ -19,7 +19,7 @@ import Mathlib.Analysis.Normed.Module.Convex
 # Classical Douglas–Rachford Splitting, DR-GD Algorithm, and Operator Reformulation
 
 Formalization of Section 3.2 (Algorithm 1), Section 4.1 (least-squares subproblem and
-Algorithm 2), and Appendix A (Lemmas 1 and 2, plus operator norm bounds for $I + M$) of
+Algorithm 2), and Appendix A (Lemmas 2 and 3, plus operator norm bounds for $I + M$) of
 Xiong et al., *Solving Quadratic Programs via Deep Unrolled Douglas-Rachford Splitting*
 (`arXiv:2508.11869v1`), built on `Papers.arxiv_2508_11869.Defs` and
 `Papers.arxiv_2508_11869.ConicQP`:
@@ -31,7 +31,7 @@ Xiong et al., *Solving Quadratic Programs via Deep Unrolled Douglas-Rachford Spl
    objective $f(\tilde{u}) = \frac{1}{2}\|(I + M)\tilde{u} - (w^k - q)\|^2$, exact gradient
    $\nabla f(\tilde{u}) = (I + M)^\top ((I + M)\tilde{u} - (w^k - q))$, equivalence with
    $(I + M)^{-1}(w^k - q)$, and pre-iteration initialization equivalence (`main.tex:279-318`).
-3. **Projection & Cayley operator reformulation (Lemmas `lem:proj` and `lem:T_k`)**:
+3. **Projection & Cayley operator reformulation (Lemma 2 `lem:proj` and Lemma 3 `lem:T_k`)**:
    equivalence $\Pi_C(x) = (I + N_C)^{-1}(x) = \frac{1}{2}(I + C_{N_C})(x)$ in Hilbert
    spaces, reformulation of the DR-GD iteration as
    $w^{k+1} = T_k(w^k) = \frac{1}{2}(I + C_{N_{\mathcal{C}}}(2\Phi_k - I))w^k$, and operator
@@ -59,10 +59,10 @@ Xiong et al., *Solving Quadratic Programs via Deep Unrolled Douglas-Rachford Spl
 
 ## Source correspondence
 
-- `main.tex`, Algorithm 1 (`\label{alg:dr}`, lines 237–256).
-- `main.tex`, Algorithm 2 (`\label{alg:replaced}`, lines 279–318).
-- `main.tex`, Appendix A, Lemma 1 (`\label{lem:proj}`, lines 755–776)
-  and Lemma 2 (`\label{lem:T_k}`, lines 778–819).
+- `main.tex`, Algorithm 1 (`alg:dr`, lines 237–256).
+- `main.tex`, Algorithm 2 (`alg:replaced`, lines 279–318).
+- `main.tex`, Appendix A, Lemma 2 (`lem:proj`, lines 755–776)
+  and Lemma 3 (`lem:T_k`, lines 778–819).
 
 ## Formalization Notes
 
@@ -343,12 +343,12 @@ theorem drgdStep_preIteration_eq_drgdNetInitState {n m : ℕ}
 
 end DRGDAlgorithm
 
-/-! ### Operator Reformulation: Lemma 1 (`lem:proj`), Lemma 2 (`lem:T_k`),
+/-! ### Operator Reformulation: Lemma 2 (`lem:proj`), Lemma 3 (`lem:T_k`),
   and Operator Norm Bound -/
 
 section OperatorReformulation
 
-/-- **Lemma 1** (`\label{lem:proj}`, `main.tex:755-776`): for any nonempty closed convex subset
+/-- **Lemma 2** (`lem:proj`, `main.tex:755-776`): for any nonempty closed convex subset
 $C$ of a Hilbert space $H$ and any $x, p \in H$,
 $$p = \Pi_C(x) \iff p = (I + N_C)^{-1}(x).$$ -/
 theorem lemma1_proj {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -380,7 +380,7 @@ theorem drgdPhi_eq_expanded {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
   simp only [drgdPhi_apply, leastSquaresGrad_apply, map_sub, smul_sub]
   abel
 
-/-- **Lemma 2** (`\label{lem:T_k}`, `main.tex:778-819`): a single iteration of Algorithm 2
+/-- **Lemma 3** (`lem:T_k`, `main.tex:778-819`): a single iteration of Algorithm 2
 satisfies $w^{k+1} = T_k(w^k) = w^k + \left[\frac{1}{2}(Id + C_{N_{\mathcal{C}}}(2\Phi_k - Id))w^k
 - w^k\right]$. -/
 theorem lemma2_drgdStep_eq_T_k {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
@@ -399,7 +399,7 @@ theorem lemma2_drgdStep_eq_T_k {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
   rw [drgdStep_w, ← drgdPhi_apply, hproj, drgdStepOp_apply]
   module
 
-/-- Direct equality $(drgdStep\ P\ A\ c\ b\ \eta\ st).w = T_k(w^k)$ from Lemma 2. -/
+/-- Direct equality $(drgdStep\ P\ A\ c\ b\ \eta\ st).w = T_k(w^k)$ from Lemma 3. -/
 theorem lemma2_drgdStep_w_eq {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
     (A : Matrix (Fin m) (Fin n) ℝ) (c : EuclideanSpace ℝ (Fin n))
     (b : EuclideanSpace ℝ (Fin m)) (η : ℝ) (st : DRGDState n m) :
@@ -408,7 +408,7 @@ theorem lemma2_drgdStep_w_eq {n m : ℕ} (P : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Positive upper bound $L_{\mathrm{op}} = \max(1, \|I + M\|) \ge 1$ on the operator norm of
 $I + M$ (`main.tex:853` & `939`). -/
-@[expose] noncomputable def idAddKktLinOpNormBound {n m : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def idAddKktLinOpNormBound {n m : ℕ}
     (P : Matrix (Fin n) (Fin n) ℝ) (A : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
   max 1 ‖idAddKktLinOp P A‖
 

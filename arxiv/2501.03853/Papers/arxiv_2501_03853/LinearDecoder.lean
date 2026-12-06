@@ -23,72 +23,66 @@ import TauCeti.Analysis.Matrix.Frobenius
 /-!
 # Linear-Decoder Lower Bounds, Extended-State Obstruction, and Numerical Example
 
-Formalization of the linear-decoder optimality results, the extended-state lower bound and
-singular-value interlacing obstruction, and the two-snapshot numerical example from
-`arXiv:2501.03853v1` (*Leveraging time and parameters for nonlinear model reduction methods* by
-Silke Glas and Benjamin Unger):
+Formalization of the linear-decoder optimality results, extended-state lower bound and
+singular-value interlacing obstruction, and two-snapshot numerical example from `arXiv:2501.03853v1`
+(*Leveraging time and parameters for nonlinear model reduction methods*, Glas & Unger):
 
 1. **Linear-decoder approximation barrier**: `linearDecoderLoss`, `snapshotTailSingularSumSq`,
-   and `leadingLeftSingularCols`, together with the universal lower bound
-   `snapshotTailSingularSumSq_le_linearDecoderLoss` for arbitrary nonlinear encoders, orthogonal
-   encoder optimality for orthonormal-column decoders, attainment by
-   `leadingLeftSingularCols S r` with its linear transpose encoder
-   (`linearDecoderLoss_leadingLeftSingularCols`), `IsLeast` characterizations over both general
-   nonlinear and linear encoders, and exact equality with squared
-   `ReducedOrder.discreteKolmogorovWidth`.
-2. **Extended-state obstruction and singular-value interlacing**: `extDecoderStateBlock`,
-   partial state-block and state-projection lower bounds
-   (`snapshotTailSingularSumSq_le_extDecoderStateLoss`,
-   `snapshotTailSingularSumSq_le_extDecoderStateProjLoss`), full row-extension singular-value
-   interlacing `σ_{j + (1 + p)}(Z) ≤ σ_j(S) ≤ σ_j(Z)` (`singularValues_ext_add_le`), and tail
-   monotonicity `snapshotTailSingularSumSq S r ≤ snapshotTailSingularSumSq Z r`.
-3. **Two-snapshot numerical example**: explicit matrices `ex1S α β` and `ex1Z α β`, exact
-   singular values and rank-`1` Frobenius error `9 / 10` for `ex1S 1 (9 / 10)`, closed-form
-   singular values, leading singular vectors, and rank-`1` truncated SVD of `ex1Z 1 (9 / 10)`,
-   and tight bounds `0.979 < stateErr < 0.981`, `1.255 < projErr < 1.265`, and
-   `0.9 < stateErr < projErr`.
+   `leadingLeftSingularCols`, `snapshotTailSingularSumSq_le_linearDecoderLoss`, attainment by
+   `leadingLeftSingularCols S r` with `V₀ᵀ *ᵥ x`, `IsLeast` over nonlinear/linear encoders, and
+   equality with squared `ReducedOrder.discreteKolmogorovWidth`.
+2. **Extended-state obstruction & singular-value interlacing**: `extDecoderStateBlock`, partial
+   state-block/projection lower bounds, `isLeast_linearDecoderLoss_ext` +
+   `nonOrthonormal_extLinearDecoder_counterexample`, interlacing `σ_{j+(1+p)}(Z) ≤ σ_j(S) ≤ σ_j(Z)`,
+   and tail monotonicity `snapshotTailSingularSumSq S r ≤ snapshotTailSingularSumSq Z r`.
+3. **Two-snapshot numerical example**: `ex1S α β` and `ex1Z α β`, rank-`1` Frobenius error `9 / 10`
+   for `ex1S 1 (9 / 10)`, closed-form truncated SVD of `ex1Z 1 (9 / 10)`, and tight bounds
+   `0.979 < stateErr < 0.981`, `1.255 < projErr < 1.265`, and `0.9 < stateErr < projErr`.
 
 ## Main declarations
 
 * `Papers.arxiv_2501_03853.snapshotFamily`, `Papers.arxiv_2501_03853.linearDecoderLoss`,
   `Papers.arxiv_2501_03853.snapshotTailSingularSumSq`,
-  `Papers.arxiv_2501_03853.leadingLeftSingularCols`.
-* `Papers.arxiv_2501_03853.snapshotTailSingularSumSq_le_linearDecoderLoss`,
+  `Papers.arxiv_2501_03853.leadingLeftSingularCols`,
+  `Papers.arxiv_2501_03853.snapshotTailSingularSumSq_le_linearDecoderLoss`,
   `Papers.arxiv_2501_03853.linearDecoderLoss_leadingLeftSingularCols`,
   `Papers.arxiv_2501_03853.isLeast_linearDecoderLoss`,
   `Papers.arxiv_2501_03853.isLeast_linearDecoderLoss_linearEncoder`,
   `Papers.arxiv_2501_03853.thm_linearDecoder_linear_eq_nonlinear`.
 * `Papers.arxiv_2501_03853.extDecoderStateBlock`,
+  `Papers.arxiv_2501_03853.isLeast_linearDecoderLoss_ext`,
+  `Papers.arxiv_2501_03853.nonOrthonormal_extLinearDecoder_counterexample`,
   `Papers.arxiv_2501_03853.snapshotTailSingularSumSq_le_extDecoderStateLoss`,
   `Papers.arxiv_2501_03853.snapshotTailSingularSumSq_le_extDecoderStateProjLoss`,
   `Papers.arxiv_2501_03853.singularValues_le_extMatrix`,
-  `Papers.arxiv_2501_03853.singularValues_ext_add_le`.
-* `Papers.arxiv_2501_03853.ex1S`, `Papers.arxiv_2501_03853.ex1Z`,
+  `Papers.arxiv_2501_03853.singularValues_ext_add_le`,
+  `Papers.arxiv_2501_03853.ex1S`, `Papers.arxiv_2501_03853.ex1Z`,
   `Papers.arxiv_2501_03853.ex1S_best_rank1_frobenius`,
-  `Papers.arxiv_2501_03853.ex1Z_truncatedSVD_one`,
-  `Papers.arxiv_2501_03853.ex1_comparison`.
+  `Papers.arxiv_2501_03853.ex1Z_truncatedSVD_one`, `Papers.arxiv_2501_03853.ex1_comparison`.
 
 ## Source correspondence
 
-* `GlaU25.tex` (`arXiv:2501.03853v1`, Section `sec:contribution`):
-  * Theorem `thm:linearDecoder` and Eq. `eqn:linearDecoder`: `linearDecoderLoss`,
-    `snapshotTailSingularSumSq`, `leadingLeftSingularCols`,
-    `snapshotTailSingularSumSq_le_linearDecoderLoss`,
+* `GlaU25.tex` (`arXiv:2501.03853v1`, Section 3):
+  * Theorem 3, Eq. (5) (`GlaU25.tex:211-226`): `linearDecoderLoss`, `snapshotTailSingularSumSq`,
+    `leadingLeftSingularCols`, `snapshotTailSingularSumSq_le_linearDecoderLoss`,
     `linearDecoderLoss_leadingLeftSingularCols`, `isLeast_linearDecoderLoss`,
     `isLeast_linearDecoderLoss_linearEncoder`, `thm_linearDecoder_linear_eq_nonlinear`.
-  * Extended-state discussion and state-block lower bounds: `extDecoderStateBlock`,
+  * Extended-state discussion (`GlaU25.tex:228-233`): `extDecoderStateBlock`,
+    `isLeast_linearDecoderLoss_ext`, `nonOrthonormal_extLinearDecoder_counterexample`,
     `snapshotTailSingularSumSq_le_extDecoderStateLoss`,
     `snapshotTailSingularSumSq_le_extDecoderStateProjLoss`, `singularValues_le_extMatrix`,
     `singularValues_ext_add_le`.
-  * Example 1: `ex1S`, `ex1Z`, `ex1S_best_rank1_frobenius`, `ex1Z_truncatedSVD_one`,
-    `ex1_comparison`.
+  * Example 1 (`GlaU25.tex:235-273`): `ex1S`, `ex1Z`, `ex1S_best_rank1_frobenius`,
+    `ex1Z_truncatedSVD_one`, `ex1_comparison`.
 
 ## Formalization Notes
 
-None in this module.
--/
+* `GlaU25.tex:230-232` writes `ρ_ext : ℝ^{n+1} → ℝ^r` (domain typo for `ℝ^{1+n+p}`) and omits
+  column orthonormality of `V_ext`; `isLeast_linearDecoderLoss_ext` takes `Fin (1 + n + p) → ℝ`
+  with explicit `V_ext.IsOrthonormalCols`, and `nonOrthonormal_extLinearDecoder_counterexample`
+  shows optimality fails without it. -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_03853
 
@@ -106,11 +100,11 @@ def snapshotFamily {M n : ℕ} (S : Matrix (Fin n) (Fin M) ℝ) :
   fun i ↦ WithLp.toLp 2 (fun k ↦ S k i)
 
 theorem snapshotFamily_def {M n : ℕ} (S : Matrix (Fin n) (Fin M) ℝ) :
-    snapshotFamily S = fun i ↦ WithLp.toLp 2 (fun k ↦ S k i) := rfl
+    snapshotFamily S = fun i ↦ WithLp.toLp 2 (fun k ↦ S k i) := by rfl
 
 @[simp, grind =]
 theorem snapshotFamily_apply {M n : ℕ} (S : Matrix (Fin n) (Fin M) ℝ) (i : Fin M) (k : Fin n) :
-    snapshotFamily S i k = S k i := rfl
+    snapshotFamily S i k = S k i := by rfl
 
 @[simp, grind =]
 theorem snapshotMatrix_snapshotFamily {M n : ℕ} (S : Matrix (Fin n) (Fin M) ℝ) :
@@ -127,7 +121,7 @@ def linearDecoderLoss {M n r : ℕ} (S : Matrix (Fin n) (Fin M) ℝ) (V : Matrix
 theorem linearDecoderLoss_def {M n r : ℕ} (S : Matrix (Fin n) (Fin M) ℝ)
     (V : Matrix (Fin n) (Fin r) ℝ) (ρ : (Fin n → ℝ) → (Fin r → ℝ)) :
     linearDecoderLoss S V ρ =
-      ∑ i : Fin M, l2NormSq ((fun k ↦ S k i) - V *ᵥ ρ (fun k ↦ S k i)) := rfl
+      ∑ i : Fin M, l2NormSq ((fun k ↦ S k i) - V *ᵥ ρ (fun k ↦ S k i)) := by rfl
 
 /-- Nonnegativity of `linearDecoderLoss`. -/
 theorem linearDecoderLoss_nonneg {M n r : ℕ} (S : Matrix (Fin n) (Fin M) ℝ)
@@ -143,7 +137,8 @@ theorem frobenius_norm_sq_eq_sum_l2NormSq_cols {M n : ℕ} (A : Matrix (Fin n) (
   have hnn : 0 ≤ ∑ k : Fin n, ∑ i : Fin M, ‖A k i‖ ^ (2 : ℝ) :=
     Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (norm_nonneg _) _
   rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow, Real.sq_sqrt hnn, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [l2NormSq_def]; refine Finset.sum_congr rfl fun k _ ↦ ?_
   simp only [Real.norm_eq_abs, Real.rpow_two, sq_abs]
 
 open scoped Matrix.Norms.Frobenius in
@@ -176,7 +171,7 @@ theorem snapshotTailSingularSumSq_def {M n : ℕ} (S : Matrix (Fin n) (Fin M) �
     snapshotTailSingularSumSq S r =
       ∑ j ∈ Finset.univ.filter
           (fun j : Fin (min (Fintype.card (Fin M)) (Fintype.card (Fin n))) ↦ r ≤ (j : ℕ)),
-        ((Matrix.toEuclideanLin S).singularValues j) ^ 2 := rfl
+        ((Matrix.toEuclideanLin S).singularValues j) ^ 2 := by rfl
 
 /-- Nonnegativity of `snapshotTailSingularSumSq`. -/
 theorem snapshotTailSingularSumSq_nonneg {M n : ℕ} (S : Matrix (Fin n) (Fin M) ℝ) (r : ℕ) :
@@ -237,13 +232,13 @@ noncomputable def leadingLeftSingularCols {M n : ℕ} (S : Matrix (Fin n) (Fin M
 theorem leadingLeftSingularCols_def {M n : ℕ} (S : Matrix (Fin n) (Fin M) ℝ) (r : ℕ) :
     leadingLeftSingularCols S r =
       Matrix.of fun i (k : Fin r) ↦
-        if hk : (k : ℕ) < min n M then S.canonicalThinSVD.U i ⟨k, hk⟩ else 0 := rfl
+        if hk : (k : ℕ) < min n M then S.canonicalThinSVD.U i ⟨k, hk⟩ else 0 := by rfl
 
 @[simp, grind =]
 theorem leadingLeftSingularCols_apply {M n : ℕ} (S : Matrix (Fin n) (Fin M) ℝ) (r : ℕ)
     (i : Fin n) (k : Fin r) :
     leadingLeftSingularCols S r i k =
-      if hk : (k : ℕ) < min n M then S.canonicalThinSVD.U i ⟨k, hk⟩ else 0 := rfl
+      if hk : (k : ℕ) < min n M then S.canonicalThinSVD.U i ⟨k, hk⟩ else 0 := by rfl
 
 /-- Gram matrix of `leadingLeftSingularCols S r`: columns below `min n M` are orthonormal and
 padded columns vanish. -/
@@ -518,11 +513,11 @@ def extDecoderTimeRow {n p c : ℕ} (A : Matrix (Fin (1 + n + p)) (Fin c) ℝ) :
   fun j ↦ A ⟨0, by omega⟩ j
 
 theorem extDecoderTimeRow_def {n p c : ℕ} (A : Matrix (Fin (1 + n + p)) (Fin c) ℝ) :
-    extDecoderTimeRow A = fun j ↦ A ⟨0, by omega⟩ j := rfl
+    extDecoderTimeRow A = fun j ↦ A ⟨0, by omega⟩ j := by rfl
 
 @[simp, grind =]
 theorem extDecoderTimeRow_apply {n p c : ℕ} (A : Matrix (Fin (1 + n + p)) (Fin c) ℝ)
-    (j : Fin c) : extDecoderTimeRow A j = A ⟨0, by omega⟩ j := rfl
+    (j : Fin c) : extDecoderTimeRow A j = A ⟨0, by omega⟩ j := by rfl
 
 /-- Middle state block `V_x : Matrix (Fin n) (Fin c) ℝ` extracted from rows `1 .. n` of an
 extended matrix `A : Matrix (Fin (1 + n + p)) (Fin c) ℝ`. -/
@@ -531,12 +526,12 @@ def extDecoderStateBlock {n p c : ℕ} (A : Matrix (Fin (1 + n + p)) (Fin c) ℝ
   Matrix.of fun i j ↦ A ⟨1 + i.1, by omega⟩ j
 
 theorem extDecoderStateBlock_def {n p c : ℕ} (A : Matrix (Fin (1 + n + p)) (Fin c) ℝ) :
-    extDecoderStateBlock A = Matrix.of fun i j ↦ A ⟨1 + i.1, by omega⟩ j := rfl
+    extDecoderStateBlock A = Matrix.of fun i j ↦ A ⟨1 + i.1, by omega⟩ j := by rfl
 
 @[simp, grind =]
 theorem extDecoderStateBlock_apply {n p c : ℕ} (A : Matrix (Fin (1 + n + p)) (Fin c) ℝ)
     (i : Fin n) (j : Fin c) :
-    extDecoderStateBlock A i j = A ⟨1 + i.1, by omega⟩ j := rfl
+    extDecoderStateBlock A i j = A ⟨1 + i.1, by omega⟩ j := by rfl
 
 /-- Bottom parameter block `V_p : Matrix (Fin p) (Fin c) ℝ` extracted from rows `1 + n .. n + p`
 of an extended matrix `A : Matrix (Fin (1 + n + p)) (Fin c) ℝ`. -/
@@ -545,12 +540,12 @@ def extDecoderParamBlock {n p c : ℕ} (A : Matrix (Fin (1 + n + p)) (Fin c) ℝ
   Matrix.of fun k j ↦ A ⟨1 + n + k.1, by omega⟩ j
 
 theorem extDecoderParamBlock_def {n p c : ℕ} (A : Matrix (Fin (1 + n + p)) (Fin c) ℝ) :
-    extDecoderParamBlock A = Matrix.of fun k j ↦ A ⟨1 + n + k.1, by omega⟩ j := rfl
+    extDecoderParamBlock A = Matrix.of fun k j ↦ A ⟨1 + n + k.1, by omega⟩ j := by rfl
 
 @[simp, grind =]
 theorem extDecoderParamBlock_apply {n p c : ℕ} (A : Matrix (Fin (1 + n + p)) (Fin c) ℝ)
     (k : Fin p) (j : Fin c) :
-    extDecoderParamBlock A k j = A ⟨1 + n + k.1, by omega⟩ j := rfl
+    extDecoderParamBlock A k j = A ⟨1 + n + k.1, by omega⟩ j := by rfl
 
 /-- State extraction commutes with matrix-vector multiplication by an extended matrix `V_ext`. -/
 @[simp, grind =]
@@ -635,6 +630,20 @@ theorem isLeast_linearDecoderLoss_ext {M n p r : ℕ} (Z : Matrix (Fin (1 + n + 
         linearDecoderLoss Z V_ext ρ_ext = e}
       (linearDecoderLoss Z V_ext (fun z ↦ V_extᵀ *ᵥ z)) :=
   isLeast_linearDecoderLoss_of_isOrthonormalCols Z hV
+
+/-- Counterexample (`GlaU25.tex:230-232`): without `V_ext.IsOrthonormalCols`, `z ↦ V_extᵀ *ᵥ z`
+fails to minimize `linearDecoderLoss`. -/
+theorem nonOrthonormal_extLinearDecoder_counterexample :
+    let Z : Matrix (Fin (1 + 1 + 0)) (Fin 1) ℝ := !![(1 : ℝ); 0]
+    let V_ext : Matrix (Fin (1 + 1 + 0)) (Fin 1) ℝ := !![(2 : ℝ); 0]
+    ¬ V_ext.IsOrthonormalCols ∧ linearDecoderLoss Z V_ext (fun z ↦ V_extᵀ *ᵥ z) = 9 ∧
+      (∃ ρ_ext : (Fin (1 + 1 + 0) → ℝ) → (Fin 1 → ℝ), linearDecoderLoss Z V_ext ρ_ext = 0) := by
+  intro Z V_ext
+  refine ⟨fun h ↦ ?_, ?_, fun _ ↦ ![1 / 2], ?_⟩
+  · have h00 := congrFun (congrFun (Matrix.isOrthonormalCols_iff.mp h) 0) 0
+    simp [V_ext, Matrix.mul_apply] at h00; norm_num at h00
+  · simp [linearDecoderLoss_def, l2NormSq_def, Z, V_ext, Matrix.mulVec, dotProduct]; norm_num
+  · simp [linearDecoderLoss_def, l2NormSq_def, Z, V_ext, Matrix.vecHead, Matrix.vecTail]
 
 /-- Row-submatrix Euclidean norm bound: extracting a subset of rows via an injection `rowEmb`
 can only decrease `‖(Z.submatrix rowEmb id).toEuclideanLin x‖`. -/
@@ -1261,8 +1270,7 @@ theorem ex1Z_stateErr_bounds :
         rw [extState_mulVec, extDecoderStateBlock_ex1Z]
       ext i j
       simp only [extDecoderStateBlock_apply, Matrix.vecMulVec_apply]
-      congr 1
-      exact congrFun hv i
+      congr 1; rw [extState_def] at hv; exact congrFun hv i
     rw [ex1Z_truncatedSVD_one, hblock]
     exact (eq_sub_of_add_eq' hS1).symm
   have hden : 0 < 1 + ex1ZSlope ^ 2 := by positivity

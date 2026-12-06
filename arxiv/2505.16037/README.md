@@ -118,6 +118,27 @@ corresponding counterexample theorems and amended statements proved under standa
     arbitrary query-dependent costs via the $\lambda$-modulated linear interpolation of
     Proposition 4.
 
+### 4. Proposition 1 & Section 2.3 — Positivity and Integrability Guards (`neurips_2024.tex`, lines 249–256 and 376–393)
+
+- **Cross-entropy positivity and measurability guards** (`ClassificationBound.lean`): Because
+  Mathlib totalizes `Real.log 0 = 0` and division by zero (`· / 0 = 0`), the real-valued
+  statements `stochasticEmpiricalRegret_le_crossEntropy_bound`,
+  `populationStochasticRegret_le_crossEntropy_bound`, and `discreteKLDiv_single_eq_oneHotCrossEntropy`
+  include the positivity hypothesis `0 < (f (x i)).weights (tStar i)` (respectively
+  `0 < q.weights tStar`), and `populationStochasticRegret_le_crossEntropy_bound` requires
+  `AEStronglyMeasurable` of the regret integrand so Bochner integrability follows without invoking
+  the non-integrable default value. The companion theorem
+  `ofReal_stochasticEmpiricalRegret_le_pmfCrossEntropy_bound` establishes Proposition 1
+  unconditionally in `ℝ≥0∞` via `InformationTheory.pmfCrossEntropy` (which evaluates to `∞`
+  whenever `(f (x i)).weights (tStar i) = 0`), and `softmaxSurrogateRegret_le_crossEntropy_bound`
+  needs no positivity guard because `tempSoftmax` is everywhere strictly positive.
+- **Estimated-propensity lower bound for Bochner integrability** (`CausalEstimation.lean`):
+  In `integrable_doublyRobustEstimator`, `condExp_doublyRobustEstimator_sub_ae_eq`,
+  `condExp_doublyRobustEstimator_ae_eq_of_propensity_or_outcome`, and their corollaries, the
+  uniform lower bound `0 < δ ≤ pHat x t` on the estimated propensity model `pHat` guards division
+  by zero and ensures Bochner integrability of `doublyRobustEstimator` whenever `Ypot` and `rHat`
+  are integrable.
+
 ## Source & Attribution
 
 - **Title**: *Causal LLM Routing: End-to-End Regret Minimization from Observational Data*
@@ -179,7 +200,6 @@ theorems and sharp amended statements, are documented in `## Formalization Notes
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_2505_16037.lean` | Top-level umbrella exporting all formalization modules |
 | `Papers/arxiv_2505_16037/Defs.lean` | Cost-aware utility, regret, simplex $\ell_1$-Lipschitz utilities (Definition 1), temperature softmax |
 | `Papers/arxiv_2505_16037/ClassificationBound.lean` | Point-mass optimal policies, simplex/`PMF`/KL/CE bridge, Proposition 1 cross-entropy bound |
 | `Papers/arxiv_2505_16037/SoftmaxRegret.lean` | Softmax Jacobian, gradient ascent/descent dynamics, Proposition 2 convergence and counterexamples |

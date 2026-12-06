@@ -1,9 +1,9 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Globally
-   Finite time and Globally Fixed-time stable Dynamical Systems for solving Inverse
-   Quasi-variational inequality problems", arXiv:2503.04590, https://arxiv.org/abs/2503.04590.
+   Adapted (AI-generated Lean 4 formalization) from: Nam Van Tran, Le Thi Thanh Hai, "Global
+   Finite-time and Global Fixed-time stable Dynamical Systems for solving Inverse Quasi-variational
+   inequality problems", arXiv:2503.04590v1, https://arxiv.org/abs/2503.04590.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,8 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 /-!
 # Polyakov's Lyapunov Criterion for Fixed-Time Stability (`arXiv:2503.04590`, Section 4.1)
 
-Formalization of Theorem 4.1 (`\label{lm1}`, lines 530–550 of
-`main.tex`) under standard Lean axioms
+Formalization of Theorem 4.1 (lines 530–550 of `main.tex`) under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 - `polyakov_isFixedTimeStable`: general bi-power Lyapunov dissipation
   `V'(u)(T(u)) ≤ -(s₁ V(u)^{p₁} + s₂ V(u)^{p₂})^{p₃}` (`p₁ p₃ < 1 < p₂ p₃`) yielding global
@@ -31,7 +30,7 @@ Formalization of Theorem 4.1 (`\label{lm1}`, lines 530–550 of
   `p₂ = 1 + 1/(2ν)` (`ν > 1`), `p₃ = 1` yielding settling-time bound `π ν / √(s₁ s₂)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set
 open scoped InnerProductSpace NNReal Topology
@@ -265,7 +264,7 @@ private lemma scalar_phase2_eq_zero {c₁ q₁ T₂ : ℝ} {v : ℝ → ℝ}
     linarith
   linarith
 
-/-- **Theorem 4.1 (`\label{lm1}`, general exponent form)**: Polyakov's Lyapunov sufficient
+/-- **Theorem 4.1** (general exponent form, lines 530–542): Polyakov's Lyapunov sufficient
 condition for global fixed-time stability on a proper real normed space, yielding the explicit
 two-stage settling-time upper bound `1 / (s₁ ^ p₃ * (1 - p₁ * p₃)) + 1 / (s₂ ^ p₃ * (p₂ * p₃ - 1))`.
 -/
@@ -274,11 +273,11 @@ theorem polyakov_isFixedTimeStable [ProperSpace H] {T : H → H} {uStar : H}
     (hs₁ : 0 < s₁) (hs₂ : 0 < s₂) (_ : 0 < p₁) (_ : 0 < p₂) (hp₃ : 0 < p₃)
     (hp₁₃ : p₁ * p₃ < 1) (hp₂₃ : 1 < p₂ * p₃)
     (huStar : IsEquilibrium T uStar)
+    (hT_cont : Continuous T)
     (hV_cont : Continuous V) (hV_zero : V uStar = 0) (hV_pos : ∀ u, u ≠ uStar → 0 < V u)
     (hV_rad : IsRadiallyUnbounded (fun x ↦ V (uStar + x)))
     (hV_deriv : ∀ u, u ≠ uStar → HasFDerivAt V (V' u) u ∧
-      V' u (T u) ≤ -(s₁ * V u ^ p₁ + s₂ * V u ^ p₂) ^ p₃)
-    (hex : ∀ u₀ : H, ∃ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u) :
+      V' u (T u) ≤ -(s₁ * V u ^ p₁ + s₂ * V u ^ p₂) ^ p₃) :
     IsFixedTimeStable T uStar ∧
       ∀ u₀ : H, ∀ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u →
         ∀ t ≥ 1 / (s₁ ^ p₃ * (1 - p₁ * p₃)) + 1 / (s₂ ^ p₃ * (p₂ * p₃ - 1)), u t = uStar := by
@@ -299,6 +298,9 @@ theorem polyakov_isFixedTimeStable [ProperSpace H] {T : H → H} {uStar : H}
     have hsum_nn : 0 ≤ s₁ * V u ^ p₁ + s₂ * V u ^ p₂ := by
       have := hV_pos u hu; positivity
     exact ⟨hVf, hle.trans (neg_nonpos.mpr (Real.rpow_nonneg hsum_nn p₃))⟩
+  have hex : ∀ u₀ : H, ∃ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u :=
+    exists_isGlobalForwardODESol_of_continuous_lyapunov hT_cont hV_cont hV_zero hV_pos hV_rad
+      hV_nonpos
   have hanti_all : ∀ u₀ : H, ∀ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u →
       AntitoneOn (fun t ↦ V (u t)) (Ici 0) :=
     fun _ u hu ↦ antitoneOn_lyapunov_comp hV_cont hV_zero hV_pos hV_nonpos hu
@@ -476,7 +478,7 @@ private lemma scalar_trig_eq_zero {s₁ s₂ ν : ℝ} {v : ℝ → ℝ}
     linarith
   linarith
 
-/-- **Theorem 4.1 (`\label{lm1}`, trigonometric specialization, lines 543–546)**: for
+/-- **Theorem 4.1** (trigonometric specialization, lines 543–546): for
 `p₁ = 1 - 1 / (2 * ν)`, `p₂ = 1 + 1 / (2 * ν)` (`1 < ν`), and `p₃ = 1`, the equilibrium `u*` is
 globally fixed-time stable with uniform settling bound `Tmax = Real.pi * ν / Real.sqrt (s₁ * s₂)`.
 -/
@@ -484,12 +486,12 @@ theorem polyakov_isFixedTimeStable_trig [ProperSpace H] {T : H → H} {uStar : H
     {V : H → ℝ} {V' : H → H →L[ℝ] ℝ} {s₁ s₂ ν : ℝ}
     (hs₁ : 0 < s₁) (hs₂ : 0 < s₂) (hν : 1 < ν)
     (huStar : IsEquilibrium T uStar)
+    (hT_cont : Continuous T)
     (hV_cont : Continuous V) (hV_zero : V uStar = 0) (hV_pos : ∀ u, u ≠ uStar → 0 < V u)
     (hV_rad : IsRadiallyUnbounded (fun x ↦ V (uStar + x)))
     (hV_deriv : ∀ u, u ≠ uStar → HasFDerivAt V (V' u) u ∧
       V' u (T u) ≤
-        -(s₁ * V u ^ (1 - 1 / (2 * ν)) + s₂ * V u ^ (1 + 1 / (2 * ν))) ^ (1 : ℝ))
-    (hex : ∀ u₀ : H, ∃ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u) :
+        -(s₁ * V u ^ (1 - 1 / (2 * ν)) + s₂ * V u ^ (1 + 1 / (2 * ν))) ^ (1 : ℝ)) :
     IsFixedTimeStable T uStar ∧
       ∀ u₀ : H, ∀ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u →
         ∀ t ≥ Real.pi * ν / Real.sqrt (s₁ * s₂), u t = uStar := by
@@ -505,6 +507,9 @@ theorem polyakov_isFixedTimeStable_trig [ProperSpace H] {T : H → H} {uStar : H
     have h2 : 0 ≤ s₂ * V u ^ (1 + 1 / (2 * ν)) := by
       have := hV_pos u hu; positivity
     exact ⟨hVf, by linarith⟩
+  have hex : ∀ u₀ : H, ∃ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u :=
+    exists_isGlobalForwardODESol_of_continuous_lyapunov hT_cont hV_cont hV_zero hV_pos hV_rad
+      hV_nonpos
   have hanti_all : ∀ u₀ : H, ∀ u : ℝ → H, ODE.IsGlobalForwardODESol T Set.univ u₀ u →
       AntitoneOn (fun t ↦ V (u t)) (Ici 0) :=
     fun _ u hu ↦ antitoneOn_lyapunov_comp hV_cont hV_zero hV_pos hV_nonpos hu

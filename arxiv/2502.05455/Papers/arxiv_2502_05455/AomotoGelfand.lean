@@ -45,7 +45,7 @@ def finiteGenPoly {n : ℕ} (N : ℕ) (u : Matrix (Fin n) (Fin n) ℝ) (x : Site
 theorem finiteGenPoly_def {n : ℕ} (N : ℕ) (u : Matrix (Fin n) (Fin n) ℝ) (x : Site n N) :
     finiteGenPoly N u x =
       (1 + ∑ j, MvPolynomial.X j) ^ (N - ∑ i, x.val i) *
-        ∏ i, (1 + ∑ j, MvPolynomial.C (1 - u i j) * MvPolynomial.X j) ^ x.val i := (rfl)
+        ∏ i, (1 + ∑ j, MvPolynomial.C (1 - u i j) * MvPolynomial.X j) ^ x.val i := by rfl
 
 private lemma natCast_eq_C_mv {σ R : Type*} [CommSemiring R] (k : ℕ) :
     (k : MvPolynomial σ R) = MvPolynomial.C (k : R) :=

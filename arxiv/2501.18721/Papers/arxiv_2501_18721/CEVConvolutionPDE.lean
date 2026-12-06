@@ -22,9 +22,9 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.Gamma
 
 /-!
-# CEV Convolution PDE Verification (`\eqref{SolE}`)
+# CEV Convolution PDE Verification (Eq. (9))
 
-Formalization of the forward-time extension `cevConvolutionCauchy` of `\eqref{SolE}` and the
+Formalization of the forward-time extension `cevConvolutionCauchy` of Eq. (9) and the
 classical verification that `cevConvolutionSol σ α Φ` solves the forward zero-rate CEV PDE on
 $(0, \infty) \times (0, \infty)$ for $\alpha \ne 1$ and continuous linearly growing initial data
 $\Phi$, via differentiation under the Feller integral representation. Corresponds to Section 2
@@ -33,8 +33,7 @@ option valuation problem* (`arXiv:2501.18721v1`).
 
 ## Main declarations
 
-- `Papers.arxiv_2501_18721.cevConvolutionCauchy`: forward-time Cauchy extension of
-  `\eqref{SolE}`.
+- `Papers.arxiv_2501_18721.cevConvolutionCauchy`: forward-time Cauchy extension of Eq. (9).
 - `Papers.arxiv_2501_18721.fellerNormBessel`,
   `Papers.arxiv_2501_18721.fellerSwapPref`,
   `Papers.arxiv_2501_18721.fellerFundSol_swap_eq_fellerNormBessel`: normalized modified Bessel
@@ -46,7 +45,7 @@ option valuation problem* (`arXiv:2501.18721v1`).
 
 ## Source correspondence
 
-- `\eqref{SolE}` (Section 2, `main.tex` L265--269):
+- Eq. (9) (Section 2, `main.tex` L265--269):
   `Papers.arxiv_2501_18721.cevConvolutionCauchy`,
   `Papers.arxiv_2501_18721.cevConvolutionSol_solvesCEVPDEOn`.
 
@@ -65,7 +64,7 @@ namespace Papers.arxiv_2501_18721
 
 open Filter MeasureTheory Set
 
-/-- Forward-time Cauchy extension of the CEV convolution solution `\eqref{SolE}`, equal to
+/-- Forward-time Cauchy extension of the CEV convolution solution Eq. (9), equal to
 $\Phi(x)$ for $t \le 0$ and `cevConvolutionSol σ α Φ t x` for $t > 0$. -/
 def cevConvolutionCauchy (σ α : ℝ) (Φ : ℝ → ℝ) (t x : ℝ) : ℝ :=
   if t ≤ 0 then Φ x else cevConvolutionSol σ α Φ t x

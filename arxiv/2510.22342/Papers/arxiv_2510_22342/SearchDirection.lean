@@ -56,35 +56,35 @@ example, verified under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `Version1.tex` (`arXiv:2510.22342v1`):
-- `\label{eqn:intro}` (`L100–131`): unconstrained `C²` optimization setup
+- `Eq. (1.1)` (`L100–131`): unconstrained `C²` optimization setup
   (`gradient_eq_zero_of_isLocalMin`).
 - `L132–136`: interval vector maximum coordinate width (`boxMaxWidth`).
-- `\label{sec:SearchDirectionConstruction}` (`L199–242`): classical Newton model and step
-  (`newtonQuadModel`, `newtonDirection`), modified quadratic model `\label{eq:Modified-Model}`
-  (`inthopQuadModel`), modified search direction `\label{eqn:searchdirection}`
-  (`inthopDirection`), underestimator `\label{fig:UnderEstimator}`, diagonal shift
-  `\label{fig:undrest}`, uniform shift `\label{eq:commonalpha}`, and Maranas–Floudas threshold
-  `\label{eq:alpha}`.
-- `\label{theorem:theo1}`,
-  `\label{boundlx}` (`L244–264`, `\label{appendix:proofs}` `L1368–1431`): centered and uncentered
+- `Section 3.1` (`L199–242`): classical Newton model and step
+  (`newtonQuadModel`, `newtonDirection`), modified quadratic model `Eq. (3.3)`
+  (`inthopQuadModel`), modified search direction `Eq. (3.4)`
+  (`inthopDirection`), underestimator `Eq. (3.5)`, diagonal shift
+  `Eq. (3.6)`, uniform shift `Eq. (3.7)`, and Maranas–Floudas threshold
+  `Eq. (3.8)`.
+- `Theorem 1`,
+  `Eq. (3.14)` (`L244–264`, `Appendix A` `L1368–1431`): centered and uncentered
   approximation bounds (`alphaBBUniform_approx_bounds_centered`,
   `alphaBBUniform_approx_bounds_of_mem`).
-- `L267` and `\label{boundhx}` (`L271–276`): regularized Hessian `inthopRegHessian` and spectral
-  deviation bounds (`inthopRegHessian_sub_hessianMatrix_le_centered`,
+- `L267` and `Remark 1` / `Eq. (3.15)` (`L271–276`): regularized Hessian `inthopRegHessian` and
+  spectral deviation bounds (`inthopRegHessian_sub_hessianMatrix_le_centered`,
   `inthopRegHessian_sub_hessianMatrix_le_of_mem`).
-- `\label{fig:quadModel}` (`L278–289`): univariate nonconvex quartic comparison
+- `Figure 1` (`L278–289`): univariate nonconvex quartic comparison
   (`quarticExample`).
 
 ## Formalization Notes
 
-1. **Missing factor of `2` in `\label{boundlx}` and `\label{boundhx}` (`arXiv:2510.22342v1`,
-   `L259`, `L274`, `L1425`)**: From `\label{eq:commonalpha}` (`∇²L(x) = ∇²f(x) + 2αI`), the
+1. **Missing factor of `2` in `Eq. (3.14)` and `Eq. (3.15)` (`arXiv:2510.22342v1`,
+   `L259`, `L274`, `L1425`)**: From `Eq. (3.7)` (`∇²L(x) = ∇²f(x) + 2αI`), the
    Hessian difference equals `∇²f(x_t) - ∇²f(x_k) + 2αI` rather than `+ αI`, so `2α ≤ |λ_min|`
    replaces `|λ_min| / 2`. Moreover, under the `ℓ₂` spectral operator norm, `‖I‖ = 1` (for
    `n ≥ 1`), giving `+ |λ_min|` (and hence `≤ ... + |λ_min| * √n` for `n ≥ 1`). Counterexamples
    on `Fin 1` at the box midpoint are proved in `counterexample_boundlx_missing_two` and
    `counterexample_boundhx_missing_two`.
-2. **Implicit midpoint hypothesis on `x_t` in `\label{theorem:theo1}` (`L245` vs `L1404`)**: The
+2. **Implicit midpoint hypothesis on `x_t` in `Theorem 1` (`L245` vs `L1404`)**: The
    statement writes `x_t, x_k ∈ [x^L, x^U]`, while the proof uses `‖x_t - x_k‖ ≤ √n δ / 2`, which
    holds when `x_t` is the box midpoint (as produced by the symmetric interval generation scheme)
    and becomes `‖x_t - x_k‖ ≤ √n δ` for arbitrary `x_t, x_k ∈ [x^L, x^U]`. Both forms are proved,
@@ -115,6 +115,7 @@ theorem gradient_eq_zero_of_isLocalMin {f : EuclideanSpace ℝ (Fin n) → ℝ}
   exact (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).map_eq_zero_iff.mp hg
 
 /-- Maximum coordinate width `max_i (u i - l i)` of a nonempty interval vector `[l, u]`. -/
+@[nolint defsWithUnderscore]
 def boxMaxWidth [NeZero n] (l u : Fin n → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i ↦ u i - l i)
 
@@ -163,6 +164,7 @@ section ModelsAndDirections
 variable {n : ℕ}
 
 /-- Second-order Taylor quadratic model of `f` around `x` in step `p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def newtonQuadModel (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x p : EuclideanSpace ℝ (Fin n)) : ℝ :=
   f x + ⟪gradient f x, p⟫_ℝ +
@@ -190,6 +192,7 @@ theorem newtonQuadModel_zero (f : EuclideanSpace ℝ (Fin n) → ℝ)
   simp
 
 /-- Classical Newton search direction `-(∇²f(x))⁻¹ ∇f(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def newtonDirection (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (-((Optimization.hessianMatrix f x)⁻¹ *ᵥ (gradient f x).ofLp))
@@ -208,6 +211,7 @@ theorem newtonDirection_ofLp (f : EuclideanSpace ℝ (Fin n) → ℝ)
       -((Optimization.hessianMatrix f x)⁻¹ *ᵥ (gradient f x).ofLp) := by rfl
 
 /-- Modified quadratic model around `x` using an approximate Hessian matrix `H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inthopQuadModel (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (H : Matrix (Fin n) (Fin n) ℝ)
     (p : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -240,6 +244,7 @@ theorem inthopQuadModel_hessianMatrix (f : EuclideanSpace ℝ (Fin n) → ℝ)
     inthopQuadModel f x (Optimization.hessianMatrix f x) = newtonQuadModel f x := by rfl
 
 /-- Modified interval-Hessian search direction `-H⁻¹ ∇f(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inthopDirection (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (H : Matrix (Fin n) (Fin n) ℝ) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (-(H⁻¹ *ᵥ (gradient f x).ofLp))
@@ -383,6 +388,7 @@ theorem maranas_floudas_alpha_iff [NeZero n] {f : EuclideanSpace ℝ (Fin n) →
   Optimization.nonneg_and_convexOn_alphaBBUniform_iff_sInf hlu fun _ _ ↦ hf.contDiffAt
 
 /-- Regularized `αBB` Hessian `∇²H(x) = ∇²f(x) + (2α + c₁ g̃) I` at reference point `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inthopRegHessian (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (α c₁ gTilde : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Optimization.alphaBBRegHessian (Optimization.hessianMatrix f x) α (c₁ * gTilde)
@@ -1078,6 +1084,7 @@ theorem counterexample_theo1_uncentered :
 
 /-- Univariate nonconvex quartic benchmark objective `x₀⁴ - 3 x₀³ - (3 / 2) x₀² + 10 x₀` comparing
 classical Newton and regularized interval-Hessian quadratic models at an indefinite point. -/
+@[nolint defsWithUnderscore]
 noncomputable def quarticExample (x : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (x 0) ^ 4 - 3 * (x 0) ^ 3 - (3 / 2 : ℝ) * (x 0) ^ 2 + 10 * (x 0)
 

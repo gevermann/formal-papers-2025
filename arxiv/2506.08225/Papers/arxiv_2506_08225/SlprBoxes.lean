@@ -230,7 +230,7 @@ theorem rightExt_slice_isSuffix_iff_mem_box {T : List α} (hT : IsValidText T)
     rw [← hEq]
     exact slice_isSuffix_take T _ _
 
-/-- **Lemma 2** (`\label{lem:rm-suffixes-slpr}`, `main.tex:295–297`) for any non-sentinel `c`-run
+/-- **Lemma 2** (`main.tex:295–297`) for any non-sentinel `c`-run
 break `j` (`c ≠ T[0]`): `P = slice T (textPos j' - lcpRev[j]) (textPos j' + 1)` suffixes
 `T.take (x + 1)` iff `(bwtRev T)[bwtPos T x] = c` and
 `psvRev T j < slpr T (bwtPos T x) < nsvRev T j`.
@@ -402,7 +402,7 @@ theorem isSuffixient_iff_forall_run_break_box {T : List α} (hT : IsValidText T)
 
 /-! ## Lemma 3, Box Laminarity, `slpr` Monotonicity, and Lemma 5 -/
 
-/-- **Lemma 3** (`\label{lem:not-in-box}`, `main.tex:315–317`):
+/-- **Lemma 3** (`main.tex:315–317`):
 if `j ∉ box l i` with `j ≠ i`, then `j < i → ∀ k < j, k ∉ box l i` and
 `i < j → ∀ g > j, g ∉ box l i`. -/
 theorem lem_not_in_box (l : List ℕ) {i j : ℕ} (hi : i < l.length) (hj : j < l.length)
@@ -841,7 +841,7 @@ theorem maxRightExt_isSuffix_iff {T : List α} (hT : IsValidText T) (x y : Fin T
       rw [length_lcpRev]; exact slpr_lt_length hT (bwtPos T y).isLt
     simp only [getElem_bwtRev_bwtPos, hslpr_y_lt, true_and, eq_comm]
 
-/-- **Lemma 5** (`\label{lem:def-smallest-suffixient}`, `main.tex:375–377`), proved as a full
+/-- **Lemma 5** (`main.tex:375–377`), proved as a full
 biconditional (`↔`): a suffixient set `S` has minimum cardinality iff for all distinct `x, y ∈ S`,
 either `(bwtRev T)[bwtPos T x] ≠ (bwtRev T)[bwtPos T y]` or
 `boxRev T (slpr T (bwtPos T x))` and `boxRev T (slpr T (bwtPos T y))` are disjoint. -/

@@ -14,7 +14,7 @@ public import Mathlib.Data.Nat.PrimeFin
 public import Papers.arxiv_2503_20137.ConstructionThreeLemma16
 
 /-!
-# Section 3.3 `(3, r, 3)` Exclusion, Theorem 3 (`q > 3`), and `q = 3` Erratum Witness
+# Section 3.3 `(3, r, 3)` Exclusion, Theorem 3 (`q > 3`), and `q = 3` Counterexample
 
 Nonexistence of codewords of `(3, r, 3)` two-run block form (`constr3_no_three_three_run`,
 Lemma 17), MDS symbol-pair optimality with `d_P = 9` for `3 < Fintype.card F`
@@ -488,7 +488,7 @@ theorem constr3_no_three_three_run {F E : Type*} [Field F] [Fintype F]
         (by rw [huv_k1.2, map_neg]; ring)
         (by rw [huv_k2.2, map_neg]; ring)
 
-/-! ### Theorem 3 (`3 < q`), concrete `ZMod 5` witness, and `q = 3` erratum counterexample -/
+/-! ### Theorem 3 (`3 < q`), concrete `ZMod 5` witness, and `q = 3` counterexample -/
 
 private lemma cyclicShiftEquiv_pow_mem_of_isCyclicCode_local {F : Type*} [Semiring F] {n : ℕ}
     {C : TauCeti.LinearCode F (Fin n)} (hcyc : TauCeti.IsCyclicCode C) (k : ℕ) {v : Fin n → F}
@@ -564,10 +564,10 @@ theorem constr3_isBSymbolMDS {F E : Type*} [Field F] [Fintype F] [DecidableEq F]
   exact (isBSymbolMDS_two_iff_isNonlinearBSymbolMDS (by omega) _).mp
     (constr3_isLinearBSymbolMDS hq_odd hq3 hξ)
 
-/-- **Theorem 3** (`\label{Thm:theorem3}`, repaired for `3 < Fintype.card F`): for every finite
-field `F` of odd cardinality `q > 3` and primitive `(2q + 2)`-th root of unity `ξ` in an extension
-field `E`, `constrThreeCode F hq_odd hξ` is a linear and nonlinear `(2q + 2, d_P = 9)_q` MDS
-symbol-pair code. -/
+/-- **Theorem 3** (Section 3.3, `MDS_symbol-pair_codes.tex:1292–1295`, repaired for
+`3 < Fintype.card F`): for every finite field `F` of odd cardinality `q > 3` and primitive
+`(2q + 2)`-th root of unity `ξ` in an extension field `E`, `constrThreeCode F hq_odd hξ` is a
+linear and nonlinear `(2q + 2, d_P = 9)_q` MDS symbol-pair code. -/
 theorem thm_constrThree_mds {F E : Type*} [Field F] [Fintype F] [DecidableEq F] [Field E]
     [Algebra F E] (hq_odd : Odd (Fintype.card F)) (hq3 : 3 < Fintype.card F) {ξ : E}
     (hξ : IsPrimitiveRoot ξ (2 * Fintype.card F + 2)) :
@@ -707,7 +707,7 @@ private lemma exists_constrThree_counterexample_of_len {n : ℕ}
   exact ⟨constrThreeCode (ZMod 3) hodd hξ, isCyclicCode_constrThreeCode hodd hξ,
     hdim, hdH, hdP, hn1, hn2⟩
 
-/-- **Explicit `ZMod 3` erratum counterexample (`q = 3, n = 8`)**: there exists a primitive
+/-- **Explicit `ZMod 3` counterexample (`q = 3, n = 8`)**: there exists a primitive
 `8`-th root of unity `ξ` over `ZMod 3` whose Construction Three cyclic code `[8, 1, 8]` has
 `bSymbolMinDist 2 C = 8 ≠ 9` and fails both `InformationTheory.IsBSymbolMDS 2` and
 `IsNonlinearBSymbolMDS 2`. -/

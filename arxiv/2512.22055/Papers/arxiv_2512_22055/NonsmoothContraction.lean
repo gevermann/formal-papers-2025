@@ -17,9 +17,9 @@ public import Papers.arxiv_2512_22055.SmoothnessObstruction
 /-!
 # Minimal Nonsmooth Regularity and Clarke Generalized Jacobian Contraction
 
-This module formalizes Section 3.4 ("A minimal nonsmooth regularity that matches the geometry",
-`\label{subsec:minimal}`) of Ronald Katende, *Why Smooth Stability Assumptions Fail for ReLU
-Learning* (`arXiv:2512.22055v1`), under standard Lean axioms.
+This module formalizes Section 3.4 ("A minimal nonsmooth regularity that matches the geometry")
+of Ronald Katende, *Why Smooth Stability Assumptions Fail for ReLU Learning* (`arXiv:2512.22055v1`),
+under standard Lean axioms.
 
 The general paper-independent Clarke generalized Jacobian operator-norm supremum
 (`VariationalAnalysis.clarkeJacobianNormSup`), uniform bound predicate
@@ -35,33 +35,31 @@ convexity of $\mathcal{D}$) in Proposition 2.
 
 ## Main declarations
 
-* `Papers.«arxiv-2512.22055».clarkeJacobian_eq_convexHull_bouligandJacobian`,
+* `Papers.arxiv_2512_22055.clarkeJacobian_eq_convexHull_bouligandJacobian`,
   `nonempty_clarkeJacobian_of_locallyLipschitzAt`,
   `isCompact_clarkeJacobian_of_locallyLipschitzAt`, and
   `convex_clarkeJacobian_of_locallyLipschitzAt`: Fundamental properties of the Clarke generalized
   Jacobian $\partial_C F(\theta)$ on finite-dimensional spaces.
-* `Papers.«arxiv-2512.22055».clarkeJacobianNormSup` and `HasUniformClarkeJacobianBound`:
+* `Papers.arxiv_2512_22055.clarkeJacobianNormSup` and `HasUniformClarkeJacobianBound`:
   Transparent abbreviations for `VariationalAnalysis.clarkeJacobianNormSup` and
-  `VariationalAnalysis.HasUniformClarkeJacobianBound` (`\label{ass:bounded-clarke}`,
-  `\label{eq:bounded-clarke}`).
-* `Papers.«arxiv-2512.22055».exists_mem_segment_clarkeJacobian_norm_sub_le`,
+  `VariationalAnalysis.HasUniformClarkeJacobianBound` (Assumption 1, Equation (3.5)).
+* `Papers.arxiv_2512_22055.exists_mem_segment_clarkeJacobian_norm_sub_le`,
   `norm_sub_le_clarkeJacobianNormSup_segment`, `norm_sub_le_of_segment_subset`,
   `norm_sub_le_of_convex`, `lipschitzOnWith_of_convex`, `norm_seq_sub_le_of_convex`,
   `norm_iterate_sub_le_of_convex`, `norm_trajectory_sub_le_of_convex`,
   `tendsto_norm_iterate_sub_zero_of_convex`, and `tendsto_norm_trajectory_sub_zero_of_convex`:
-  Nonsmooth contraction criterion and perturbation stability bounds
-  (`\label{prop:nonsmooth-contraction}`, `\label{eq:lipschitz-T}`).
-* `Papers.«arxiv-2512.22055».activeMarginRegion`, `inactiveMarginRegion`,
+  Nonsmooth contraction criterion and perturbation stability bounds (Proposition 2, Equation (3.6)).
+* `Papers.arxiv_2512_22055.activeMarginRegion`, `inactiveMarginRegion`,
   `activeUpdateJacobianCLM`,
   `hasUniformClarkeJacobianBound_gradientUpdateMap_inactiveMarginRegion`, and
   `hasUniformClarkeJacobianBound_gradientUpdateMap_activeMarginRegion`: Concrete verification of
   the uniform Clarke Jacobian bound on convex ReLU activation regions separated from the boundary
   $\{w x + b = 0\}$.
-* `Papers.«arxiv-2512.22055».twoDatumReluLoss`, `twoDatumActiveMarginRegion`, and
+* `Papers.arxiv_2512_22055.twoDatumReluLoss`, `twoDatumActiveMarginRegion`, and
   `exists_relu_strict_contraction_witness_prop2`: Joint non-vacuity witness showing that a genuine
   2D ReLU empirical-risk gradient-descent update map satisfies Assumption 1 on a convex margin
   region with $\rho = 1/2 < 1$ and invariant trajectories satisfying Proposition 2.
-* `Papers.«arxiv-2512.22055».bilateralMarginRegion`,
+* `Papers.arxiv_2512_22055.bilateralMarginRegion`,
   `exists_reluUpdate_nonconvex_counterexample_prop2`, `symmetricTwoNeuronReluLoss`, and
   `exists_strict_contraction_nonconvex_counterexample_prop2`: Genuine ReLU gradient-update
   counterexamples on disconnected non-convex regions $\mathcal{D}$ (for both $\rho = 1$ and
@@ -70,21 +68,20 @@ convexity of $\mathcal{D}$) in Proposition 2.
 
 ## Source correspondence
 
-* Section 3.4 (`\label{subsec:minimal}`, lines 321–366):
+* Section 3.4 (lines 321–366):
   - Line 327 (nonempty compact convex Clarke generalized Jacobian):
     `clarkeJacobian_eq_convexHull_bouligandJacobian`,
     `nonempty_clarkeJacobian_of_locallyLipschitzAt`,
     `isCompact_clarkeJacobian_of_locallyLipschitzAt`,
     `convex_clarkeJacobian_of_locallyLipschitzAt`.
-  - Assumption 1 (`\label{ass:bounded-clarke}`, Equation (3.5) `\label{eq:bounded-clarke}`,
-    lines 328–335): `clarkeJacobianNormSup`, `HasUniformClarkeJacobianBound`.
+  - Assumption 1 (Equation (3.5), lines 328–335):
+    `clarkeJacobianNormSup`, `HasUniformClarkeJacobianBound`.
   - Interpretation on ReLU regions away from activation boundaries (lines 336–337):
     `activeMarginRegion`, `inactiveMarginRegion`,
     `hasUniformClarkeJacobianBound_gradientUpdateMap_inactiveMarginRegion`,
     `hasUniformClarkeJacobianBound_gradientUpdateMap_activeMarginRegion`,
     `exists_relu_strict_contraction_witness_prop2`.
-  - Proposition 2 (`\label{prop:nonsmooth-contraction}`, Equation (3.6) `\label{eq:lipschitz-T}`,
-    lines 340–362): `exists_mem_segment_clarkeJacobian_norm_sub_le`,
+  - Proposition 2 (Equation (3.6), lines 340–362): `exists_mem_segment_clarkeJacobian_norm_sub_le`,
     `norm_sub_le_clarkeJacobianNormSup_segment`, `norm_sub_le_of_segment_subset`,
     `norm_sub_le_of_convex`, `lipschitzOnWith_of_convex`, `norm_seq_sub_le_of_convex`,
     `norm_iterate_sub_le_of_convex`, `norm_trajectory_sub_le_of_convex`,

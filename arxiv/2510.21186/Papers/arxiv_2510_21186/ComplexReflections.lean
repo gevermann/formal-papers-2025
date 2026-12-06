@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoît Collins, Sho Matsumoto, "Weingarten
-   Calculus with Virtual Isometries", arXiv:2510.21186v1, https://arxiv.org/abs/2510.21186, DOI:
+   Calculus with Virtual Isometries", arXiv:2510.21186v4, https://arxiv.org/abs/2510.21186, DOI:
    https://doi.org/10.3842/SIGMA.2026.077. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,10 +12,10 @@ module
 public import Papers.arxiv_2510_21186.Defs
 
 /-!
-# Section 2.1: Complex Reflections, BNN Factorization, and Sphere Monomials (`arXiv:2510.21186v1`)
+# Section 2.1: Complex Reflections, BNN Factorization, and Sphere Monomials (`arXiv:2510.21186v4`)
 
 This module formalizes Section 2.1 of Benoît Collins and Sho Matsumoto, *"Weingarten Calculus with
-Virtual Isometries"* (`arXiv:2510.21186v1`, *SIGMA* 22 (2026), 077):
+Virtual Isometries"* (`arXiv:2510.21186v4`, *SIGMA* 22 (2026), 077):
 - Existence and uniqueness of complex reflections carrying a unit vector $e$ to a distinct unit
   vector $m$, expressed in the paper's first-argument-linear scalar product (`paperInner`);
 - The dimension-$n$ complex reflection matrix $R_n(x)$ and rank-one matrix
@@ -38,15 +38,15 @@ Virtual Isometries"* (`arXiv:2510.21186v1`, *SIGMA* 22 (2026), 077):
 
 ## Source correspondence
 
-- `CollinsMatsumoto20251024.tex:282-292`: `complexReflectionLinear_paperInner`,
+- `sigma26-077.tex:270-280`: `complexReflectionLinear_paperInner`,
   `existsUnique_isComplexReflection_paperInner`.
-- `CollinsMatsumoto20251024.tex:303-310`: `reflectionMatrix`,
+- `sigma26-077.tex:291-297`: `reflectionMatrix`,
   `reflectionMatrix_apply_lt_lt`, `reflectionMatrix_apply_last_lt`, `reflectionMatrix_apply_last`.
-- `CollinsMatsumoto20251024.tex:315-324`: `haar_factorization_reflection`.
-- `CollinsMatsumoto20251024.tex:329-355`:
+- `sigma26-077.tex:303-312` (`Lemma 2.1`): `haar_factorization_reflection`.
+- `sigma26-077.tex:317-344` (`Lemma 2.2`):
   `sphere_monomial_moment_eq_zero_of_ne`, `sphere_monomial_norm_sq_moment`,
   `sum_weingartenFun_eq_inv_risingFactorial`.
-- `CollinsMatsumoto20251024.tex:379-388`: `rankOneDiffMatrix`,
+- `sigma26-077.tex:368-375`: `rankOneDiffMatrix`,
   `rankOneDiffMatrix_apply_lt_lt`, `rankOneDiffMatrix_apply_last_lt`,
   `rankOneDiffMatrix_apply_lt_last`, `rankOneDiffMatrix_apply_last_last`.
 
@@ -68,7 +68,7 @@ open scoped BigOperators InnerProductSpace Matrix
 
 /-- Formula for $\mathcal{R}_{a, \alpha}(v) = v - (1 - \alpha)
 \frac{\langle v, a \rangle}{\langle a, a \rangle} a$ in terms of `paperInner`
-(`CollinsMatsumoto20251024.tex:285`). -/
+(`sigma26-077.tex:273`). -/
 theorem complexReflectionLinear_paperInner {n : ℕ} (a : EuclideanSpace ℂ (Fin n)) (α : ℂ)
     (v : EuclideanSpace ℂ (Fin n)) :
     Matrix.complexReflectionLinear a α v =
@@ -78,7 +78,7 @@ theorem complexReflectionLinear_paperInner {n : ℕ} (a : EuclideanSpace ℂ (Fi
 /-- Existence and uniqueness of the complex reflection carrying unit vector $e$ to a distinct unit
 vector $m$, with explicit formula $\mathcal{R}_{m - e, \alpha}$ where
 $\alpha = -\frac{1 - \langle m, e \rangle}{1 - \langle e, m \rangle}$
-(`CollinsMatsumoto20251024.tex:290-292`). -/
+(`sigma26-077.tex:278-280`). -/
 theorem existsUnique_isComplexReflection_paperInner {n : ℕ} {e m : EuclideanSpace ℂ (Fin n)}
     (he : ‖e‖ = 1) (hm : ‖m‖ = 1) (hne : m ≠ e) :
     (∃! R : Matrix (Fin n) (Fin n) ℂ, Matrix.IsComplexReflection R ∧ R *ᵥ e.ofLp = m.ofLp) ∧
@@ -94,6 +94,7 @@ theorem existsUnique_isComplexReflection_paperInner {n : ℕ} {e m : EuclideanSp
 /-! ### 2. Complex Reflection Matrix $R_n(x)$ and Rank-One Difference $P_n(x) = I_n - R_n(x)$ -/
 
 /-- The last index $n - 1$ in `Fin n` for $n \ge 1$ (representing $n$ in $1$-based indexing). -/
+@[nolint defsWithUnderscore]
 def lastIndex {n : ℕ} (hn : 1 ≤ n) : Fin n :=
   ⟨n - 1, Nat.sub_lt hn zero_lt_one⟩
 
@@ -104,9 +105,10 @@ theorem lastIndex_val {n : ℕ} (hn : 1 ≤ n) : (lastIndex hn).1 = n - 1 := by
 theorem lastIndex_succ (m : ℕ) : lastIndex (Nat.succ_pos m) = Fin.last m := by
   rfl
 
-/-- The $n \times n$ complex reflection matrix $R_n(x)$ (`\label{matrixR}`,
-`CollinsMatsumoto20251024.tex:303-309`) sending $e_n$ to $x \in S^{2n-1}$ (and equal to $I_n$ when
+/-- The $n \times n$ complex reflection matrix $R_n(x)$ (Eq. (2.1),
+`sigma26-077.tex:291-297`) sending $e_n$ to $x \in S^{2n-1}$ (and equal to $I_n$ when
 $x = e_n$ or $n = 0$). -/
+@[nolint defsWithUnderscore]
 def reflectionMatrix : ∀ {n : ℕ}, EuclideanSpace ℂ (Fin n) → Matrix (Fin n) (Fin n) ℂ
   | 0, _ => 1
   | _ + 1, x => Matrix.reflectionMat x
@@ -120,8 +122,9 @@ theorem reflectionMatrix_succ {m : ℕ} (x : EuclideanSpace ℂ (Fin (m + 1))) :
     reflectionMatrix x = Matrix.reflectionMat x := by
   rfl
 
-/-- The rank-one difference matrix $P_n(x) = I_n - R_n(x)$ (`\label{matrixP}`,
-`CollinsMatsumoto20251024.tex:379-388`). -/
+/-- The rank-one difference matrix $P_n(x) = I_n - R_n(x)$ (Eq. (2.2),
+`sigma26-077.tex:368-375`). -/
+@[nolint defsWithUnderscore]
 def rankOneDiffMatrix {n : ℕ} (x : EuclideanSpace ℂ (Fin n)) : Matrix (Fin n) (Fin n) ℂ :=
   1 - reflectionMatrix x
 
@@ -152,6 +155,7 @@ theorem isComplexReflection_reflectionMatrix {n : ℕ} {x : EuclideanSpace ℂ (
 
 /-- Unitary group element $R_n(x) \in \mathrm{U}(n)$ for $x \in S^{2n-1}$ ($n \ge 1$, and $1 \in
 \mathrm{U}(0)$ when $n = 0$). -/
+@[nolint defsWithUnderscore]
 def reflectionUnitaryN :
     ∀ {n : ℕ}, Metric.sphere (0 : EuclideanSpace ℂ (Fin n)) 1 → Matrix.unitaryGroup (Fin n) ℂ
   | 0, _ => 1
@@ -192,7 +196,7 @@ theorem measurable_reflectionUnitaryN {n : ℕ} :
   | zero => exact measurable_const
   | succ m => exact Matrix.measurable_reflectionUnitary
 
-/-- Entrywise formula (`\label{matrixR}`, case 1) for $R_n(x)$ when $i, j < n - 1$ and
+/-- Entrywise formula (Eq. (2.1), case 1) for $R_n(x)$ when $i, j < n - 1$ and
 $x_{n-1} \ne 1$. -/
 theorem reflectionMatrix_apply_lt_lt {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSpace ℂ (Fin n)}
     (hx : x (lastIndex hn) ≠ 1) {i j : Fin n} (hi : i < lastIndex hn) (hj : j < lastIndex hn) :
@@ -207,7 +211,7 @@ theorem reflectionMatrix_apply_lt_lt {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSpac
   rw [reflectionMatrix_succ, Matrix.reflectionMat_apply]
   simp [hx, hi', hj']
 
-/-- Entrywise formula (`\label{matrixR}`, case 2) for $R_n(x)$ when $i = n - 1$, $j < n - 1$, and
+/-- Entrywise formula (Eq. (2.1), case 2) for $R_n(x)$ when $i = n - 1$, $j < n - 1$, and
 $x_{n-1} \ne 1$. -/
 theorem reflectionMatrix_apply_last_lt {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSpace ℂ (Fin n)}
     (hx : x (lastIndex hn) ≠ 1) {j : Fin n} (hj : j < lastIndex hn) :
@@ -221,7 +225,7 @@ theorem reflectionMatrix_apply_last_lt {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSp
   rw [reflectionMatrix_succ, Matrix.reflectionMat_apply]
   simp [hx, hj']
 
-/-- Entrywise formula (`\label{matrixR}`, case 3) for the last column of $R_n(x)$ when
+/-- Entrywise formula (Eq. (2.1), case 3) for the last column of $R_n(x)$ when
 $\|x\| = 1$. -/
 theorem reflectionMatrix_apply_last {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSpace ℂ (Fin n)}
     (hx : ‖x‖ = 1) (i : Fin n) :
@@ -229,7 +233,7 @@ theorem reflectionMatrix_apply_last {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSpace
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   exact Matrix.reflectionMat_apply_last hx i
 
-/-- Entrywise formula (`\label{matrixP}`, case 1) for $P_n(x)$ when $i, j < n - 1$ and
+/-- Entrywise formula (Eq. (2.2), case 1) for $P_n(x)$ when $i, j < n - 1$ and
 $x_{n-1} \ne 1$. -/
 theorem rankOneDiffMatrix_apply_lt_lt {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSpace ℂ (Fin n)}
     (hx : x (lastIndex hn) ≠ 1) {i j : Fin n} (hi : i < lastIndex hn) (hj : j < lastIndex hn) :
@@ -239,7 +243,7 @@ theorem rankOneDiffMatrix_apply_lt_lt {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSpa
     reflectionMatrix_apply_lt_lt hn hx hi hj]
   ring
 
-/-- Entrywise formula (`\label{matrixP}`, case 2) for $P_n(x)$ when $i = n - 1$, $j < n - 1$, and
+/-- Entrywise formula (Eq. (2.2), case 2) for $P_n(x)$ when $i = n - 1$, $j < n - 1$, and
 $x_{n-1} \ne 1$. -/
 theorem rankOneDiffMatrix_apply_last_lt {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSpace ℂ (Fin n)}
     (hx : x (lastIndex hn) ≠ 1) {j : Fin n} (hj : j < lastIndex hn) :
@@ -251,7 +255,7 @@ theorem rankOneDiffMatrix_apply_last_lt {n : ℕ} (hn : 1 ≤ n) {x : EuclideanS
     reflectionMatrix_apply_last_lt hn hx hj]
   ring
 
-/-- Entrywise formula (`\label{matrixP}`, case 3) for $P_n(x)$ when $i < n - 1$, $j = n - 1$, and
+/-- Entrywise formula (Eq. (2.2), case 3) for $P_n(x)$ when $i < n - 1$, $j = n - 1$, and
 $\|x\| = 1$. -/
 theorem rankOneDiffMatrix_apply_lt_last {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSpace ℂ (Fin n)}
     (hx : ‖x‖ = 1) {i : Fin n} (hi : i < lastIndex hn) :
@@ -261,7 +265,7 @@ theorem rankOneDiffMatrix_apply_lt_last {n : ℕ} (hn : 1 ≤ n) {x : EuclideanS
     reflectionMatrix_apply_last hn hx i]
   ring
 
-/-- Entrywise formula (`\label{matrixP}`, case 4) for $P_n(x)$ at $(n - 1, n - 1)$ when
+/-- Entrywise formula (Eq. (2.2), case 4) for $P_n(x)$ at $(n - 1, n - 1)$ when
 $\|x\| = 1$. -/
 theorem rankOneDiffMatrix_apply_last_last {n : ℕ} (hn : 1 ≤ n) {x : EuclideanSpace ℂ (Fin n)}
     (hx : ‖x‖ = 1) :
@@ -302,12 +306,13 @@ theorem norm_rankOneDiffMatrix_apply_le_two {n : ℕ}
 /-! ### 3. Lemma 2.1 and Lemma 2.2 -/
 
 /-- Block embedding $\tilde{V} = V \oplus (1) \in \mathrm{U}(n)$ from $\mathrm{U}(n - 1)$
-(`\label{eq:V}`, `CollinsMatsumoto20251024.tex:319`). -/
+(`sigma26-077.tex:306-308`). -/
+@[nolint defsWithUnderscore]
 def unitaryBlockPred (n : ℕ) :
     Matrix.unitaryGroup (Fin (n - 1)) ℂ →* Matrix.unitaryGroup (Fin n) ℂ :=
   Matrix.blockEmbed (Nat.sub_le n 1)
 
-/-- **Lemma 2.1** (`\label{lem:BNN}`, `CollinsMatsumoto20251024.tex:315-324`): for $n \ge 2$, if
+/-- **Lemma 2.1** (`sigma26-077.tex:303-312`): for $n \ge 2$, if
 $X$ is uniform on the unit sphere of $\mathbb{C}^n$ and $V$ is Haar-distributed on
 $\mathrm{U}(n - 1)$ independently of $X$, then $U = R_n(X) (V \oplus 1)$ follows the Haar
 probability measure on $\mathrm{U}(n)$. -/
@@ -331,7 +336,7 @@ private lemma norm_pow_two_mul_eq_mul_conj_pow (z : ℂ) (k : ℕ) :
   rw [pow_mul, ← Complex.ofReal_pow, ← Complex.normSq_eq_norm_sq, ← Complex.mul_conj,
     mul_pow, map_pow]
 
-/-- **Lemma 2.2, vanishing part** (`\label{lem:Wg_for_R}`, `CollinsMatsumoto20251024.tex:329-335`):
+/-- **Lemma 2.2, vanishing part** (`sigma26-077.tex:317-325`):
 for $n \ge 1$ and exponent tuples $m, l : \mathrm{Fin}\,n \to \mathbb{N}$ with $m \ne l$, the
 complex sphere monomial moment $\mathbb{E}[\prod_j x_j^{m_j} \overline{x_j}^{l_j}]$ vanishes. -/
 theorem sphere_monomial_moment_eq_zero_of_ne {n : ℕ} (hn : 1 ≤ n) {m l : Fin n → ℕ}
@@ -343,7 +348,7 @@ theorem sphere_monomial_moment_eq_zero_of_ne {n : ℕ} (hn : 1 ≤ n) {m l : Fin
   rw [integral_prod_pow_mul_conj_pow_uniformSphereMeasure_complex_eq_div_prod hn m l,
     ite_eq_right hml]
 
-/-- **Lemma 2.2, diagonal part** (`\label{lem:Wg_for_R}`, `CollinsMatsumoto20251024.tex:336-342`):
+/-- **Lemma 2.2, diagonal part** (`sigma26-077.tex:326-331`):
 for $n \ge 1$ and $m : \mathrm{Fin}\,n \to \mathbb{N}$,
 $\mathbb{E}[\prod_j |x_j|^{2 m_j}] = (\prod_j m_j!) / n^{\uparrow (\sum_j m_j)}$. -/
 theorem sphere_monomial_norm_sq_moment {n : ℕ} (hn : 1 ≤ n) (m : Fin n → ℕ) :
@@ -361,7 +366,7 @@ theorem sphere_monomial_norm_sq_moment {n : ℕ} (hn : 1 ≤ n) (m : Fin n → �
     ite_eq_left rfl, risingFactorial_def]
 
 /-- Weingarten row-sum identity used in the paper's proof of Lemma 2.2
-(`CollinsMatsumoto20251024.tex:351-355`): for $n \ge 1$ and $m \in \mathbb{N}$,
+(`sigma26-077.tex:333-344`): for $n \ge 1$ and $m \in \mathbb{N}$,
 $\sum_{\sigma \in S_m} \mathrm{Wg}_{m, n}(\sigma) = 1 / n^{\uparrow m}$. -/
 theorem sum_weingartenFun_eq_inv_risingFactorial {n : ℕ} (hn : 1 ≤ n) (m : ℕ) :
     (∑ σ : Equiv.Perm (Fin m), weingartenFun (n : ℂ) σ) =

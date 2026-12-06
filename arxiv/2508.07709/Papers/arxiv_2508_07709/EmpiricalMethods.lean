@@ -17,7 +17,7 @@ import TauCeti.Analysis.InnerProductSpace.HilbertSchmidt.Pythagoras
 /-!
 # Empirical Operator, Noisy Error Bounds, Method I, and Method II
 
-Formalization of Sections 2.3–2.4 (`\label{Sec:Setting}`, lines 333–432) of Martin Hanke and
+Formalization of Sections 2.3–2.4 (lines 333–432) of Martin Hanke and
 Otmar Scherzer, *Addendum on data driven regularization by projection* (`arXiv:2508.07709v1`), over
 arbitrary (possibly infinite-dimensional) complete real Hilbert spaces `X` and `Y`:
 
@@ -34,22 +34,22 @@ arbitrary (possibly infinite-dimensional) complete real Hilbert spaces `X` and `
    least-squares characterization, unique existence) with `methodIIFiniteDim` and `methodIIDataSpan`
    (`Y_n = colSpan yData`) specializations.
 
-## Source correspondence (`HanSch25.tex`, `arXiv:2508.07709v1`, `\label{Sec:Setting}`)
+## Source correspondence (`HanSch25.tex`, `arXiv:2508.07709v1`, Section 2)
 
-* `\label{eq:Kn}`, `\label{eq:Kn2}`, `\label{eq:KnK}` (lines 334–353):
+* Eqs. `(10)`, `(11)`, `(12)` (lines 334–353):
   `CompactSVD.empiricalOpSVD`, `CompactSVD.empiricalOpSVD_eq_empiricalOp`,
   `empiricalOp_eq_comp_adjoint_moorePenrose`, `empiricalOp_apply_of_mem_orthogonal`,
   `empiricalOp_comp_rangeProj`, `empiricalOp_eq_comp_rangeProj_of_exact`.
-* `\label{eq:opnorm}`, `\label{eq:sigmak}` (lines 365–378):
+* Eqs. `(13)` and `(14)` (lines 365–378):
   `CompactSVD.hilbertSchmidtNorm_empiricalOp_sub_comp_le_two_phiFunctional`,
   `CompactSVD.hilbertSchmidtNorm_empiricalOp_sub_comp_le_of_noisy`,
   `CompactSVD.norm_empiricalOp_sub_leftVec_le_of_noisy`.
-* `\label{eq:lsp}` (lines 396–407): `methodIExact`, `methodIExact_mem_colSpan`,
+* Eq. `(16)` (lines 396–407): `methodIExact`, `methodIExact_mem_colSpan`,
   `methodIExact_isLeastSquares`, `eq_methodIExact_iff_minNorm_leastSquares`, `methodI`,
   `methodI_mem_colSpan`, `methodI_isLeastSquares`, `eq_methodI_iff_minNorm_leastSquares`,
   `methodI_eq_methodIExact_of_exact`, `methodIExact_eq_of_mem_colSpan`, `methodI_eq_of_exact`,
   `methodI_eq_add_of_exact`.
-* `\label{eq:dls}` (lines 418–426): `methodII`, `methodII_isLeastSquares`,
+* Eq. `(17)` (lines 418–426): `methodII`, `methodII_isLeastSquares`,
   `norm_methodII_le_of_isLeastSquares`, `eq_methodII_iff_minNorm_leastSquares`,
   `existsUnique_minNorm_dualLeastSquares`, `methodIIFiniteDim`,
   `eq_methodIIFiniteDim_iff_minNorm_leastSquares`, `methodIIDataSpan`,
@@ -116,6 +116,7 @@ private lemma starProjection_congr_eq {H : Type*} [NormedAddCommGroup H] [InnerP
 namespace CompactSVD
 
 /-- Compact-SVD empirical operator `K_n = Z_n U_n^* = Y_n Ξ Λ⁻¹ U_n^*`. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalOpSVD {n : ℕ} {x : Fin n → X} (S : CompactSVD x)
     (yData : Fin n → Y) : X →L[ℝ] Y :=
   S.minimizerZ yData ∘L S.leftCLM.adjoint
@@ -324,6 +325,7 @@ private lemma moorePenrose_congr {A₁ A₂ : X →L[ℝ] Y} (hEq : A₁ = A₂)
     (hEq ▸ A₁.isMoorePenroseInverse_moorePenrose h₁)
 
 /-- Exact-operator Method I (least-squares projection): `x_n^I = (K P_{X_n})^\dagger y`. -/
+@[nolint defsWithUnderscore]
 noncomputable def methodIExact {n : ℕ} (K : X →L[ℝ] Y) (x : Fin n → X) (y : Y) : X :=
   (K ∘L rangeProj x).moorePenrose (isClosed_range_comp_rangeProj K x) y
 
@@ -362,6 +364,7 @@ theorem eq_methodIExact_iff_minNorm_leastSquares {n : ℕ} (K : X →L[ℝ] Y) (
       (hmin (methodIExact K x y) (methodIExact_isLeastSquares K x y))
 
 /-- Data-driven Method I: `x_n^I = K_n^\dagger y` using `K_n = empiricalOp x yData`. -/
+@[nolint defsWithUnderscore]
 noncomputable def methodI {n : ℕ} (x : Fin n → X) (yData : Fin n → Y) (y : Y) : X :=
   (empiricalOp x yData).moorePenrose (isClosed_range_empiricalOp x yData) y
 
@@ -449,6 +452,7 @@ theorem methodI_eq_add_of_exact {n : ℕ} {x : Fin n → X} {yData : Fin n → Y
 /-- Method II (Natterer's dual least-squares projection):
 `x_n^{II} = (P_{Y_n} K)^\dagger (P_{Y_n} y)` for a projected subspace `Y_n ≤ Y` such that
 `P_{Y_n} K` has closed range. -/
+@[nolint defsWithUnderscore]
 noncomputable def methodII (K : X →L[ℝ] Y) (Yn : Submodule ℝ Y) [Yn.HasOrthogonalProjection]
     (hClosed : IsClosed ((Yn.starProjection ∘L K).range : Set Y)) (y : Y) : X :=
   (Yn.starProjection ∘L K).moorePenrose hClosed (Yn.starProjection y)
@@ -511,6 +515,7 @@ theorem existsUnique_minNorm_dualLeastSquares (K : X →L[ℝ] Y) (Yn : Submodul
   (Yn.starProjection ∘L K).existsUnique_minNorm_leastSquares hClosed (Yn.starProjection y)
 
 /-- Finite-dimensional specialization of Method II (`dim Y_n < ∞`). -/
+@[nolint defsWithUnderscore]
 noncomputable def methodIIFiniteDim (K : X →L[ℝ] Y) (Yn : Submodule ℝ Y)
     [FiniteDimensional ℝ Yn] (y : Y) : X :=
   methodII K Yn (isClosed_range_starProjection_comp_of_finiteDimensional K Yn) y
@@ -536,6 +541,7 @@ theorem eq_methodIIFiniteDim_iff_minNorm_leastSquares (K : X →L[ℝ] Y) (Yn : 
     (isClosed_range_starProjection_comp_of_finiteDimensional K Yn) x' y
 
 /-- Data-span specialization of Method II with `Y_n = colSpan yData = span{y_1, ..., y_n}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def methodIIDataSpan {n : ℕ} (K : X →L[ℝ] Y) (yData : Fin n → Y) (y : Y) : X :=
   methodIIFiniteDim K (colSpan yData) y
 

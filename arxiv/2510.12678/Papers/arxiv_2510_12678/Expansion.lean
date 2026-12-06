@@ -64,6 +64,7 @@ public section
 
 /-- Second-order Taylor polynomial of `\Omega(q, \frac{1}{2} + \epsilon, \frac{1}{2} + \kappa)`
 around `(\epsilon, \kappa) = (0, 0)` for `q > -1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def omegaQuad (q ε κ : ℝ) : ℝ :=
   1 / (2 * (Real.sqrt (1 + q) + 1)) + (ε + κ) / 2 +
     (q * (ε + κ) ^ 2 + 4 * ε * κ) / (4 * Real.sqrt (1 + q))
@@ -178,6 +179,7 @@ lemma term2Quad_eq_nonsingular {q : ℝ} (hq : -1 < q) (hq0 : q ≠ 0) (ε κ : 
 
 /-- Unreduced second-order steady-state current `j_{\eta,2}(\epsilon, \kappa)` before imposing
 stationarity (`q \ne 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def currentEtaQuadUnreduced (r : JumpRates) (q ε κ : ℝ) : ℝ :=
   - aRate r * ε ^ 2 +
     (dRate r - aRate r) * (-(1 / 4) * Real.sqrt (1 + q) * (ε ^ 2 + κ ^ 2) +
@@ -209,6 +211,7 @@ lemma currentEtaQuadUnreduced_scale (r : JumpRates) (q t ε κ : ℝ) :
 
 /-- Reduced stationary second-order current `j_{\eta,2}(\epsilon, \kappa)` on lane 1, depending
 only on the overall time scale `a` and correlation parameter `q > -1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def currentEtaQuad (a q ε κ : ℝ) : ℝ :=
   a * (- ε ^ 2 - (q / (4 * Real.sqrt (1 + q))) * (ε ^ 2 + κ ^ 2) +
     ((2 * Real.sqrt (1 + q) - 2 - q) / (2 * Real.sqrt (1 + q))) * ε * κ)
@@ -231,6 +234,7 @@ lemma currentEtaQuad_scale (a q t ε κ : ℝ) :
 
 /-- Reduced stationary second-order current
 `j_{\zeta,2}(\epsilon, \kappa) = -j_{\eta,2}(\kappa, \epsilon)` on lane 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def currentZetaQuad (a q ε κ : ℝ) : ℝ :=
   - currentEtaQuad a q κ ε
 
@@ -662,38 +666,19 @@ theorem currentEta_taylor2_unreduced {q : ℝ} (hq : -1 < q) (hq0 : q ≠ 0) (r 
 
 /-- Vanishing of the first-order terms of `j_\eta` at half-filling (`(u, v) = (1/2, 1/2)`):
 `j_\eta(\tfrac{1}{2} + \epsilon, \tfrac{1}{2} + \kappa) - j_\eta(\tfrac{1}{2}, \tfrac{1}{2})` is
-`O((|\epsilon| + |\kappa|)^2)`. -/
-theorem currentEta_sub_half_isBigO_sq {q : ℝ} (hq : -1 < q) (hq0 : q ≠ 0) (r : JumpRates) :
+`O((|\epsilon| + |\kappa|)^2)` for all `q > -1`. -/
+theorem currentEta_sub_half_isBigO_sq {q : ℝ} (hq : -1 < q) (r : JumpRates) :
     (fun p : ℝ × ℝ =>
       currentEta r q (1 / 2 + p.1) (1 / 2 + p.2) - currentEta r q (1 / 2) (1 / 2))
       =O[nhds (0 : ℝ × ℝ)] (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 2) := by
-  have hrem := currentEta_taylor2_unreduced hq hq0 r
-  have hcub :
-      (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 3)
-        =O[nhds (0 : ℝ × ℝ)] (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 2) := by
-    refine Asymptotics.IsBigO.of_bound 1 ?_
+  by_cases hq0 : q = 0
+  · subst hq0
+    set C := |aRate r| + |dRate r - aRate r + cRate r - aRate r| * (5 / 4)
+    refine Asymptotics.IsBigO.of_bound C ?_
     filter_upwards [eventually_l1_lt zero_lt_one] with p hp
     set m := |p.1| + |p.2|
-    have hm0 : 0 ≤ m := add_nonneg (abs_nonneg _) (abs_nonneg _)
+    have hm_nonneg : 0 ≤ m := add_nonneg (abs_nonneg _) (abs_nonneg _)
     have hm1 : m ≤ 1 := hp.le
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by positivity),
-      abs_of_nonneg (by positivity), one_mul]
-    calc
-      m ^ 3 = m ^ 2 * m := by ring
-      _ ≤ m ^ 2 * 1 := by gcongr
-      _ = m ^ 2 := mul_one _
-  have hquad :
-      (fun p : ℝ × ℝ => currentEtaQuadUnreduced r q p.1 p.2)
-        =O[nhds (0 : ℝ × ℝ)] (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 2) := by
-    set K1 := 1 + q⁻¹ - (1 / 2) * Real.sqrt (1 + q) - q⁻¹ * Real.sqrt (1 + q)
-    set K2 := 1 / q - 1 / (q * Real.sqrt (1 + q)) - 1 / (2 * Real.sqrt (1 + q))
-    set C1 := |aRate r|
-    set C2 := |dRate r - aRate r| * ((1 / 4) * Real.sqrt (1 + q) + |K1|)
-    set C3 := |cRate r - aRate r| * (1 / (4 * Real.sqrt (1 + q)) + |K2|)
-    refine Asymptotics.IsBigO.of_bound (C1 + C2 + C3) ?_
-    refine Filter.Eventually.of_forall fun p => ?_
-    set m := |p.1| + |p.2|
-    have hm2_nonneg : 0 ≤ m ^ 2 := sq_nonneg m
     have hp1_sq : p.1 ^ 2 ≤ m ^ 2 := by
       have : |p.1| ≤ m := by dsimp [m]; linarith [abs_nonneg p.2]
       calc
@@ -701,99 +686,180 @@ theorem currentEta_sub_half_isBigO_sq {q : ℝ} (hq : -1 < q) (hq0 : q ≠ 0) (r
         _ ≤ m ^ 2 := pow_le_pow_left₀ (abs_nonneg _) this 2
     have hsum_sq : p.1 ^ 2 + p.2 ^ 2 ≤ m ^ 2 := by
       dsimp [m]; nlinarith [abs_nonneg p.1, abs_nonneg p.2, sq_abs p.1, sq_abs p.2]
-    have hsum_sq_nonneg : 0 ≤ p.1 ^ 2 + p.2 ^ 2 := by positivity
-    have hprod : |p.1 * p.2| ≤ m ^ 2 := by
-      rw [abs_mul]; dsimp [m]; nlinarith [abs_nonneg p.1, abs_nonneg p.2]
-    have hs_nonneg : 0 ≤ Real.sqrt (1 + q) := Real.sqrt_nonneg _
-    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hm2_nonneg]
-    have hdef :
-        currentEtaQuadUnreduced r q p.1 p.2 =
+    have hprod_sq : p.1 ^ 2 * p.2 ^ 2 ≤ m ^ 2 := by
+      have hle : p.1 ^ 2 * p.2 ^ 2 ≤ m ^ 4 := by
+        dsimp [m]
+        nlinarith [sq_nonneg p.1, sq_nonneg p.2, abs_nonneg p.1, abs_nonneg p.2,
+          sq_abs p.1, sq_abs p.2]
+      have hm4 : m ^ 4 ≤ m ^ 2 := by
+        calc
+          m ^ 4 = m ^ 2 * m ^ 2 := by ring
+          _ ≤ m ^ 2 * 1 ^ 2 := by gcongr
+          _ = m ^ 2 := by ring
+      exact hle.trans hm4
+    have hdiff :
+        currentEta r 0 (1 / 2 + p.1) (1 / 2 + p.2) - currentEta r 0 (1 / 2) (1 / 2) =
           -aRate r * p.1 ^ 2 +
+            (dRate r - aRate r + cRate r - aRate r) *
+              (-(1 / 4) * (p.1 ^ 2 + p.2 ^ 2) + p.1 ^ 2 * p.2 ^ 2) := by
+      simp only [currentEta_def, omega_zero]
+      ring
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg m), hdiff]
+    have h1 : |-aRate r * p.1 ^ 2| ≤ |aRate r| * m ^ 2 := by
+      rw [abs_mul, abs_neg, abs_pow, sq_abs]
+      gcongr
+    have h2 :
+        |-(1 / 4) * (p.1 ^ 2 + p.2 ^ 2) + p.1 ^ 2 * p.2 ^ 2| ≤ (5 / 4 : ℝ) * m ^ 2 := by
+      calc
+        |-(1 / 4) * (p.1 ^ 2 + p.2 ^ 2) + p.1 ^ 2 * p.2 ^ 2|
+            ≤ |-(1 / 4) * (p.1 ^ 2 + p.2 ^ 2)| + |p.1 ^ 2 * p.2 ^ 2| := abs_add_le _ _
+        _ = (1 / 4) * (p.1 ^ 2 + p.2 ^ 2) + p.1 ^ 2 * p.2 ^ 2 := by
+              rw [abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4),
+                abs_of_nonneg (by positivity), abs_of_nonneg (by positivity)]
+        _ ≤ (1 / 4) * m ^ 2 + m ^ 2 := by linarith
+        _ = (5 / 4 : ℝ) * m ^ 2 := by ring
+    calc
+      |-aRate r * p.1 ^ 2 +
+          (dRate r - aRate r + cRate r - aRate r) *
+            (-(1 / 4) * (p.1 ^ 2 + p.2 ^ 2) + p.1 ^ 2 * p.2 ^ 2)|
+          ≤ |-aRate r * p.1 ^ 2| +
+              |(dRate r - aRate r + cRate r - aRate r) *
+                (-(1 / 4) * (p.1 ^ 2 + p.2 ^ 2) + p.1 ^ 2 * p.2 ^ 2)| := abs_add_le _ _
+      _ = |-aRate r * p.1 ^ 2| +
+            |dRate r - aRate r + cRate r - aRate r| *
+              |-(1 / 4) * (p.1 ^ 2 + p.2 ^ 2) + p.1 ^ 2 * p.2 ^ 2| := by
+            congr 1
+            rw [abs_mul]
+      _ ≤ |aRate r| * m ^ 2 +
+            |dRate r - aRate r + cRate r - aRate r| * ((5 / 4 : ℝ) * m ^ 2) := by gcongr
+      _ = C * m ^ 2 := by dsimp [C]; ring
+  · have hrem := currentEta_taylor2_unreduced hq hq0 r
+    have hcub :
+        (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 3)
+          =O[nhds (0 : ℝ × ℝ)] (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 2) := by
+      refine Asymptotics.IsBigO.of_bound 1 ?_
+      filter_upwards [eventually_l1_lt zero_lt_one] with p hp
+      set m := |p.1| + |p.2|
+      have hm0 : 0 ≤ m := add_nonneg (abs_nonneg _) (abs_nonneg _)
+      have hm1 : m ≤ 1 := hp.le
+      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+        abs_of_nonneg (by positivity), one_mul]
+      calc
+        m ^ 3 = m ^ 2 * m := by ring
+        _ ≤ m ^ 2 * 1 := by gcongr
+        _ = m ^ 2 := mul_one _
+    have hquad :
+        (fun p : ℝ × ℝ => currentEtaQuadUnreduced r q p.1 p.2)
+          =O[nhds (0 : ℝ × ℝ)] (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 2) := by
+      set K1 := 1 + q⁻¹ - (1 / 2) * Real.sqrt (1 + q) - q⁻¹ * Real.sqrt (1 + q)
+      set K2 := 1 / q - 1 / (q * Real.sqrt (1 + q)) - 1 / (2 * Real.sqrt (1 + q))
+      set C1 := |aRate r|
+      set C2 := |dRate r - aRate r| * ((1 / 4) * Real.sqrt (1 + q) + |K1|)
+      set C3 := |cRate r - aRate r| * (1 / (4 * Real.sqrt (1 + q)) + |K2|)
+      refine Asymptotics.IsBigO.of_bound (C1 + C2 + C3) ?_
+      refine Filter.Eventually.of_forall fun p => ?_
+      set m := |p.1| + |p.2|
+      have hm2_nonneg : 0 ≤ m ^ 2 := sq_nonneg m
+      have hp1_sq : p.1 ^ 2 ≤ m ^ 2 := by
+        have : |p.1| ≤ m := by dsimp [m]; linarith [abs_nonneg p.2]
+        calc
+          p.1 ^ 2 = |p.1| ^ 2 := (sq_abs _).symm
+          _ ≤ m ^ 2 := pow_le_pow_left₀ (abs_nonneg _) this 2
+      have hsum_sq : p.1 ^ 2 + p.2 ^ 2 ≤ m ^ 2 := by
+        dsimp [m]; nlinarith [abs_nonneg p.1, abs_nonneg p.2, sq_abs p.1, sq_abs p.2]
+      have hsum_sq_nonneg : 0 ≤ p.1 ^ 2 + p.2 ^ 2 := by positivity
+      have hprod : |p.1 * p.2| ≤ m ^ 2 := by
+        rw [abs_mul]; dsimp [m]; nlinarith [abs_nonneg p.1, abs_nonneg p.2]
+      have hs_nonneg : 0 ≤ Real.sqrt (1 + q) := Real.sqrt_nonneg _
+      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hm2_nonneg]
+      have hdef :
+          currentEtaQuadUnreduced r q p.1 p.2 =
+            -aRate r * p.1 ^ 2 +
+              (dRate r - aRate r) * (-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) +
+                p.1 * p.2 * K1) +
+              (cRate r - aRate r) * (-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) +
+                p.1 * p.2 * K2) := by
+        rw [currentEtaQuadUnreduced_def]
+      rw [hdef]
+      have ht1 : |-aRate r * p.1 ^ 2| ≤ C1 * m ^ 2 := by
+        rw [abs_mul, abs_neg, abs_pow, sq_abs]
+        dsimp [C1]; gcongr
+      have ht2 :
+          |(dRate r - aRate r) * (-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) +
+            p.1 * p.2 * K1)| ≤ C2 * m ^ 2 := by
+        rw [abs_mul]
+        have hin :
+            |-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K1| ≤
+              ((1 / 4) * Real.sqrt (1 + q) + |K1|) * m ^ 2 := by
+          calc
+            |-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K1|
+                ≤ |-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2)| + |p.1 * p.2 * K1| :=
+                  abs_add_le _ _
+            _ = (1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) + |p.1 * p.2| * |K1| := by
+                  rw [abs_mul, abs_mul, abs_neg, abs_of_nonneg (by positivity),
+                    abs_of_nonneg hs_nonneg, abs_of_nonneg hsum_sq_nonneg, abs_mul]
+            _ ≤ (1 / 4) * Real.sqrt (1 + q) * m ^ 2 + m ^ 2 * |K1| := by gcongr
+            _ = ((1 / 4) * Real.sqrt (1 + q) + |K1|) * m ^ 2 := by ring
+        calc
+          |dRate r - aRate r| *
+              |-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K1|
+              ≤ |dRate r - aRate r| * (((1 / 4) * Real.sqrt (1 + q) + |K1|) * m ^ 2) :=
+                mul_le_mul_of_nonneg_left hin (abs_nonneg _)
+          _ = C2 * m ^ 2 := by dsimp [C2]; ring
+      have ht3 :
+          |(cRate r - aRate r) * (-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) +
+            p.1 * p.2 * K2)| ≤ C3 * m ^ 2 := by
+        rw [abs_mul]
+        have hin :
+            |-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K2| ≤
+              (1 / (4 * Real.sqrt (1 + q)) + |K2|) * m ^ 2 := by
+          calc
+            |-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K2|
+                ≤ |-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2)| + |p.1 * p.2 * K2| :=
+                  abs_add_le _ _
+            _ = (1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) + |p.1 * p.2| * |K2| := by
+                  rw [abs_mul, abs_neg, abs_of_nonneg (by positivity),
+                    abs_of_nonneg hsum_sq_nonneg, abs_mul]
+            _ ≤ (1 / (4 * Real.sqrt (1 + q))) * m ^ 2 + m ^ 2 * |K2| := by gcongr
+            _ = (1 / (4 * Real.sqrt (1 + q)) + |K2|) * m ^ 2 := by ring
+        calc
+          |cRate r - aRate r| *
+              |-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K2|
+              ≤ |cRate r - aRate r| * ((1 / (4 * Real.sqrt (1 + q)) + |K2|) * m ^ 2) :=
+                mul_le_mul_of_nonneg_left hin (abs_nonneg _)
+          _ = C3 * m ^ 2 := by dsimp [C3]; ring
+      calc
+        |-aRate r * p.1 ^ 2 +
             (dRate r - aRate r) * (-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) +
               p.1 * p.2 * K1) +
             (cRate r - aRate r) * (-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) +
-              p.1 * p.2 * K2) := by
-      rw [currentEtaQuadUnreduced_def]
-    rw [hdef]
-    have ht1 : |-aRate r * p.1 ^ 2| ≤ C1 * m ^ 2 := by
-      rw [abs_mul, abs_neg, abs_pow, sq_abs]
-      dsimp [C1]; gcongr
-    have ht2 :
-        |(dRate r - aRate r) * (-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) +
-          p.1 * p.2 * K1)| ≤ C2 * m ^ 2 := by
-      rw [abs_mul]
-      have hin :
-          |-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K1| ≤
-            ((1 / 4) * Real.sqrt (1 + q) + |K1|) * m ^ 2 := by
-        calc
-          |-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K1|
-              ≤ |-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2)| + |p.1 * p.2 * K1| :=
-                abs_add_le _ _
-          _ = (1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) + |p.1 * p.2| * |K1| := by
-                rw [abs_mul, abs_mul, abs_neg, abs_of_nonneg (by positivity),
-                  abs_of_nonneg hs_nonneg, abs_of_nonneg hsum_sq_nonneg, abs_mul]
-          _ ≤ (1 / 4) * Real.sqrt (1 + q) * m ^ 2 + m ^ 2 * |K1| := by gcongr
-          _ = ((1 / 4) * Real.sqrt (1 + q) + |K1|) * m ^ 2 := by ring
-      calc
-        |dRate r - aRate r| *
-            |-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K1|
-            ≤ |dRate r - aRate r| * (((1 / 4) * Real.sqrt (1 + q) + |K1|) * m ^ 2) :=
-              mul_le_mul_of_nonneg_left hin (abs_nonneg _)
-        _ = C2 * m ^ 2 := by dsimp [C2]; ring
-    have ht3 :
-        |(cRate r - aRate r) * (-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) +
-          p.1 * p.2 * K2)| ≤ C3 * m ^ 2 := by
-      rw [abs_mul]
-      have hin :
-          |-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K2| ≤
-            (1 / (4 * Real.sqrt (1 + q)) + |K2|) * m ^ 2 := by
-        calc
-          |-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K2|
-              ≤ |-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2)| + |p.1 * p.2 * K2| :=
-                abs_add_le _ _
-          _ = (1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) + |p.1 * p.2| * |K2| := by
-                rw [abs_mul, abs_neg, abs_of_nonneg (by positivity),
-                  abs_of_nonneg hsum_sq_nonneg, abs_mul]
-          _ ≤ (1 / (4 * Real.sqrt (1 + q))) * m ^ 2 + m ^ 2 * |K2| := by gcongr
-          _ = (1 / (4 * Real.sqrt (1 + q)) + |K2|) * m ^ 2 := by ring
-      calc
-        |cRate r - aRate r| *
-            |-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) + p.1 * p.2 * K2|
-            ≤ |cRate r - aRate r| * ((1 / (4 * Real.sqrt (1 + q)) + |K2|) * m ^ 2) :=
-              mul_le_mul_of_nonneg_left hin (abs_nonneg _)
-        _ = C3 * m ^ 2 := by dsimp [C3]; ring
-    calc
-      |-aRate r * p.1 ^ 2 +
-          (dRate r - aRate r) * (-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) +
-            p.1 * p.2 * K1) +
-          (cRate r - aRate r) * (-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) +
-            p.1 * p.2 * K2)|
-          ≤ |-aRate r * p.1 ^ 2 +
-              (dRate r - aRate r) * (-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) +
+              p.1 * p.2 * K2)|
+            ≤ |-aRate r * p.1 ^ 2 +
+                (dRate r - aRate r) * (-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) +
+                  p.1 * p.2 * K1)| +
+              |(cRate r - aRate r) * (-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) +
+                p.1 * p.2 * K2)| := abs_add_le _ _
+        _ ≤ |-aRate r * p.1 ^ 2| +
+              |(dRate r - aRate r) * (-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) +
                 p.1 * p.2 * K1)| +
-            |(cRate r - aRate r) * (-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) +
-              p.1 * p.2 * K2)| := abs_add_le _ _
-      _ ≤ |-aRate r * p.1 ^ 2| +
-            |(dRate r - aRate r) * (-(1 / 4) * Real.sqrt (1 + q) * (p.1 ^ 2 + p.2 ^ 2) +
-              p.1 * p.2 * K1)| +
-            |(cRate r - aRate r) * (-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) +
-              p.1 * p.2 * K2)| := by gcongr; exact abs_add_le _ _
-      _ ≤ C1 * m ^ 2 + C2 * m ^ 2 + C3 * m ^ 2 := by linarith
-      _ = (C1 + C2 + C3) * m ^ 2 := by ring
-  have htot := (hrem.trans hcub).add hquad
-  refine htot.congr' ?_ Filter.EventuallyEq.rfl
-  exact Filter.Eventually.of_forall fun p => by ring
+              |(cRate r - aRate r) * (-(1 / (4 * Real.sqrt (1 + q))) * (p.1 ^ 2 + p.2 ^ 2) +
+                p.1 * p.2 * K2)| := by gcongr; exact abs_add_le _ _
+        _ ≤ C1 * m ^ 2 + C2 * m ^ 2 + C3 * m ^ 2 := by linarith
+        _ = (C1 + C2 + C3) * m ^ 2 := by ring
+    have htot := (hrem.trans hcub).add hquad
+    refine htot.congr' ?_ Filter.EventuallyEq.rfl
+    exact Filter.Eventually.of_forall fun p => by ring
 
 /-- Vanishing of the first-order terms of `j_\zeta` at half-filling (`(u, v) = (1/2, 1/2)`):
 `j_\zeta(\tfrac{1}{2} + \epsilon, \tfrac{1}{2} + \kappa) - j_\zeta(\tfrac{1}{2}, \tfrac{1}{2})` is
-`O((|\epsilon| + |\kappa|)^2)`. -/
-theorem currentZeta_sub_half_isBigO_sq {q : ℝ} (hq : -1 < q) (hq0 : q ≠ 0) (r : JumpRates) :
+`O((|\epsilon| + |\kappa|)^2)` for all `q > -1`. -/
+theorem currentZeta_sub_half_isBigO_sq {q : ℝ} (hq : -1 < q) (r : JumpRates) :
     (fun p : ℝ × ℝ =>
       currentZeta r q (1 / 2 + p.1) (1 / 2 + p.2) - currentZeta r q (1 / 2) (1 / 2))
       =O[nhds (0 : ℝ × ℝ)] (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 2) := by
   have hswap : ContinuousAt (fun p : ℝ × ℝ => (p.2, p.1)) 0 := continuous_swap.continuousAt
   have h0 : (fun p : ℝ × ℝ => (p.2, p.1)) 0 = 0 := rfl
-  have hcomp := (currentEta_sub_half_isBigO_sq hq hq0 r).comp_tendsto
+  have hcomp := (currentEta_sub_half_isBigO_sq hq r).comp_tendsto
     (h0 ▸ hswap.tendsto)
   have hneg := hcomp.neg_left
   refine hneg.congr' ?_ ?_
@@ -870,24 +936,38 @@ theorem currentEtaQuadUnreduced_eq_currentEtaQuad (r : JumpRates) (ν : ℝ)
   ring
 
 /-- Second-order Taylor expansion `(20)` of `j_\eta` around half-filling for any stationary rate
-tuple `r` (`IsStationary r \nu`, `q = \mathrm{e}^\nu - 1 \ne 0`). -/
+tuple `r` (`IsStationary r \nu`, all `\nu \in \mathbb{R}` including `\nu = 0`). -/
 theorem currentEta_taylor2_stationary (r : JumpRates) (ν : ℝ)
-    (hstat : IsStationary r ν) (hq0 : qParam ν ≠ 0) :
+    (hstat : IsStationary r ν) :
     (fun p : ℝ × ℝ =>
       currentEta r (qParam ν) (1 / 2 + p.1) (1 / 2 + p.2) -
         currentEta r (qParam ν) (1 / 2) (1 / 2) -
         currentEtaQuad (aRate r) (qParam ν) p.1 p.2)
       =O[nhds (0 : ℝ × ℝ)] (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 3) := by
-  have h := currentEta_taylor2_unreduced (neg_one_lt_qParam ν) hq0 r
-  refine h.congr' ?_ Filter.EventuallyEq.rfl
-  refine Filter.Eventually.of_forall fun p => ?_
-  dsimp only
-  rw [currentEtaQuadUnreduced_eq_currentEtaQuad r ν hstat hq0]
+  by_cases hq0 : qParam ν = 0
+  · have hrel : cRate r - aRate r = -(dRate r - aRate r) := by
+      have h := stationary_cross_bias_relation r ν hstat
+      rw [hq0] at h
+      linarith
+    have hzero : ∀ p : ℝ × ℝ,
+        currentEta r (qParam ν) (1 / 2 + p.1) (1 / 2 + p.2) -
+          currentEta r (qParam ν) (1 / 2) (1 / 2) -
+          currentEtaQuad (aRate r) (qParam ν) p.1 p.2 = 0 := by
+      intro p
+      simp only [hq0, currentEta_def, currentEtaQuad_def, omega_zero, add_zero, Real.sqrt_one]
+      linear_combination (-(1 / 4) * (p.1 ^ 2 + p.2 ^ 2) + p.1 ^ 2 * p.2 ^ 2) * hrel
+    exact (Asymptotics.isBigO_zero _ _).congr'
+      (Filter.Eventually.of_forall fun p => (hzero p).symm) Filter.EventuallyEq.rfl
+  · have h := currentEta_taylor2_unreduced (neg_one_lt_qParam ν) hq0 r
+    refine h.congr' ?_ Filter.EventuallyEq.rfl
+    refine Filter.Eventually.of_forall fun p => ?_
+    dsimp only
+    rw [currentEtaQuadUnreduced_eq_currentEtaQuad r ν hstat hq0]
 
 /-- Second-order Taylor expansion of `j_\zeta` around half-filling for any stationary rate tuple `r`
-(`IsStationary r \nu`, `q = \mathrm{e}^\nu - 1 \ne 0`). -/
+(`IsStationary r \nu`, all `\nu \in \mathbb{R}` including `\nu = 0`). -/
 theorem currentZeta_taylor2_stationary (r : JumpRates) (ν : ℝ)
-    (hstat : IsStationary r ν) (hq0 : qParam ν ≠ 0) :
+    (hstat : IsStationary r ν) :
     (fun p : ℝ × ℝ =>
       currentZeta r (qParam ν) (1 / 2 + p.1) (1 / 2 + p.2) -
         currentZeta r (qParam ν) (1 / 2) (1 / 2) -
@@ -895,7 +975,7 @@ theorem currentZeta_taylor2_stationary (r : JumpRates) (ν : ℝ)
       =O[nhds (0 : ℝ × ℝ)] (fun p : ℝ × ℝ => (|p.1| + |p.2|) ^ 3) := by
   have hswap : ContinuousAt (fun p : ℝ × ℝ => (p.2, p.1)) 0 := continuous_swap.continuousAt
   have h0 : (fun p : ℝ × ℝ => (p.2, p.1)) 0 = 0 := rfl
-  have hcomp := (currentEta_taylor2_stationary r ν hstat hq0).comp_tendsto
+  have hcomp := (currentEta_taylor2_stationary r ν hstat).comp_tendsto
     (h0 ▸ hswap.tendsto)
   have hneg := hcomp.neg_left
   refine hneg.congr' ?_ ?_
@@ -908,22 +988,28 @@ theorem currentZeta_taylor2_stationary (r : JumpRates) (ν : ℝ)
 
 /-- TASEP consistency check (Section 3, end): when the backward rates vanish,
 `a = \alpha = \beta = \delta = 1`, and `\gamma = 1 + q`, the unreduced second-order current
-matches `currentEtaQuad 1 q \epsilon \kappa`. -/
-theorem currentEtaQuadUnreduced_tasepCyclic {q : ℝ} (hq : -1 < q) (hq0 : q ≠ 0) (ε κ : ℝ) :
+matches `currentEtaQuad 1 q \epsilon \kappa` for all `q > -1`. -/
+theorem currentEtaQuadUnreduced_tasepCyclic {q : ℝ} (hq : -1 < q) (ε κ : ℝ) :
     currentEtaQuadUnreduced (tasepCyclicRates q hq) q ε κ =
       currentEtaQuad 1 q ε κ := by
-  have h1q : 0 < 1 + q := by linarith
-  have hq_eq : qParam (Real.log (1 + q)) = q := by
-    rw [qParam_def, Real.exp_log h1q]
+  by_cases hq0 : q = 0
+  · subst hq0
+    rw [currentEtaQuadUnreduced_def, currentEtaQuad_def,
+      tasepCyclicRates_aRate, tasepCyclicRates_cRate, tasepCyclicRates_dRate]
+    simp only [add_zero, Real.sqrt_one]
     ring
-  have hq0' : qParam (Real.log (1 + q)) ≠ 0 := by
-    rw [hq_eq]; exact hq0
-  have hstat := tasepCyclicRates_isStationary q hq
-  have ha := tasepCyclicRates_aRate q hq
-  have h := currentEtaQuadUnreduced_eq_currentEtaQuad (tasepCyclicRates q hq)
-    (Real.log (1 + q)) hstat hq0' ε κ
-  rw [hq_eq, ha] at h
-  exact h
+  · have h1q : 0 < 1 + q := by linarith
+    have hq_eq : qParam (Real.log (1 + q)) = q := by
+      rw [qParam_def, Real.exp_log h1q]
+      ring
+    have hq0' : qParam (Real.log (1 + q)) ≠ 0 := by
+      rw [hq_eq]; exact hq0
+    have hstat := tasepCyclicRates_isStationary q hq
+    have ha := tasepCyclicRates_aRate q hq
+    have h := currentEtaQuadUnreduced_eq_currentEtaQuad (tasepCyclicRates q hq)
+      (Real.log (1 + q)) hstat hq0' ε κ
+    rw [hq_eq, ha] at h
+    exact h
 
 end
 

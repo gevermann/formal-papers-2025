@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ian Orzel, "Computing the Elementary
-   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009,
-   https://arxiv.org/abs/2509.05009. Original paper copyright (c) 2026 the author(s), licensed
+   Symmetric Polynomials in Positive Characteristics", arXiv:2509.05009v1,
+   https://arxiv.org/abs/2509.05009v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,10 +24,11 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Homogeneous
 /-!
 # Order-2 Zero Space Upper Bounds and Formula Lower Bounds for `e_d^n`
 
-Continuation of `Papers.arxiv_2509_05009.OrderTwoEsymm`, formalizing Claims 2.5, 2.6, and 2.7,
-Lemma 1.5 (`lem:order_two_esp`), Conjecture 2.8, and **Theorem 1.1** (`thm:alg_formulas`) of Ian
-Orzel, *"Computing the Elementary Symmetric Polynomials in Positive Characteristics"*
-(`arXiv:2509.05009`).
+Continuation of `Papers.arxiv_2509_05009.OrderTwoEsymm`, formalizing Claims 2.8, 2.9, and 2.10,
+Lemma 1.7 (`lem:order_two_esp`), Conjecture 2.11 (literal refutation and repaired statement;
+proved unconditionally in `Papers.arxiv_2509_05009.OrderTwoConjecture`), and **Theorem 1.1**
+(`thm:alg_formulas`) of Ian Orzel, *"Computing the Elementary Symmetric Polynomials in Positive
+Characteristics"* (`arXiv:2509.05009v1`).
 -/
 
 public section
@@ -36,9 +37,9 @@ namespace Papers.arxiv_2509_05009
 
 open MvPolynomial Cslib.Circuits
 
-/-! ### Claim 2.5 (`n - d + 1 ≢ 0 mod p`) -/
+/-! ### Claim 2.8 (`n - d + 1 ≢ 0 mod p`) -/
 
-/-- **Claim 2.5** (`main.tex`, L507–561):
+/-- **Claim 2.8** (`main.tex`, L507–561):
 if `2 ≤ d ≤ n` and `((n - d + 1 : ℕ) : F) ≠ 0` (i.e., `char F = 0` or `char F ∤ (n - d + 1)`),
 then `orderTwoDim (esymm (Fin n) F d) = d - 2`. -/
 theorem orderTwoDim_esymm_eq_of_not_dvd {F : Type*} [Field F] {n d : ℕ}
@@ -327,15 +328,15 @@ theorem orderTwoDim_esymm_eq_of_not_dvd {F : Type*} [Field F] {n d : ℕ}
     · rw [affineDim_empty]
       exact bot_le
 
-/-- Characteristic-0 dimension corollary of Claim 2.5 (`clm:char_zero_esp_sing`). -/
+/-- Characteristic-0 dimension corollary of Claim 2.8 (`clm:char_zero_esp_sing`). -/
 theorem orderTwoDim_esymm_charZero {F : Type*} [Field F] [CharZero F] {n d : ℕ}
     (hd : 2 ≤ d) (hdn : d ≤ n) :
     orderTwoDim (esymm (Fin n) F d) = (d - 2 : ℕ) :=
   orderTwoDim_esymm_eq_of_not_dvd hd hdn (by rw [Nat.cast_ne_zero]; omega)
 
-/-! ### Claim 2.6 and Sub-claim 2.7 (`n < 2d - 1`) -/
+/-! ### Claim 2.9 and Claim 2.10 (`n < 2d - 1`) -/
 
-/-- **Sub-claim 2.7** (`main.tex`, L595–603):
+/-- **Claim 2.10** (`main.tex`, L595–603):
 if `L₁, …, L_k ≥ 1` sum to at most `2k` and `N` is the number of indices with `L_i = 1`, then
 `L_i ≤ N + 2` for every `i`. -/
 theorem partition_singletons_ge {k : ℕ} (L : Fin k → ℕ)
@@ -384,7 +385,7 @@ theorem partition_singletons_ge {k : ℕ} (L : Fin k → ℕ)
       omega
     omega
 
-/-- Greedy subset-sum lemma used in Claim 2.6: if `L₁,…,L_{d-1} ≥ 1` satisfy
+/-- Greedy subset-sum lemma used in Claim 2.9: if `L₁,…,L_{d-1} ≥ 1` satisfy
 `d ≤ ∑ L_i ≤ 2(d - 1)`, then there exists a subset `T ⊆ Fin (d - 1)` whose sum is `d - 1` or `d`. -/
 private theorem exists_subset_sum_eq_sub_one_or_eq {d : ℕ} (hd : 2 ≤ d)
     (L : Fin (d - 1) → ℕ) (hpos : ∀ i, 1 ≤ L i)
@@ -455,7 +456,7 @@ private theorem exists_subset_sum_eq_sub_one_or_eq {d : ℕ} (hd : 2 ≤ d)
       rw [hsumA', hA'card]
       omega
 
-/-- Non-vanishing generator lemma for Claim 2.6: for a `(d - 1)`-block partition `π` of `Fin n`
+/-- Non-vanishing generator lemma for Claim 2.9: for a `(d - 1)`-block partition `π` of `Fin n`
 with `2 ≤ d ≤ n < 2 * d - 1`, there exists `g ∈ orderTwoIdeal (esymm (Fin n) K d)` whose image
 under the block-collapsing rename `blockIdx : Fin n → Fin (d - 1)` is nonzero. -/
 private theorem exists_orderTwoIdeal_rename_ne_zero {K : Type*} [Field K] {n d : ℕ}
@@ -672,12 +673,16 @@ private theorem ringKrullDim_mvPolynomial_quotient_le_sub_one {K : Type*} [Field
     rw [ringKrullDim, Order.krullDim_eq_bot]
     exact bot_le
 
-/-- Per-partition dimension drop used in Claim 2.6: over any field `K`, for `2 ≤ d ≤ n < 2 * d - 1`
-and any `(d - 1)`-block partition `π` of `Fin n`, the slice `V₂(e_d^n) ∩ P_π` has affine dimension
-at most `d - 2`. -/
-private theorem affineDim_esymm_inter_partitionSubspace_le {K : Type*} [Field K] {n d : ℕ}
-    (hd : 2 ≤ d) (hdn : d ≤ n) (hlt : n < 2 * d - 1)
-    (π : Finset (Finset (Fin n))) (hπ : IsPartitionOf (d - 1) π) :
+/-- Per-partition dimension drop helper: given any `(d - 1)`-block partition `π` of `Fin n` and a
+witness generator `g ∈ orderTwoIdeal (esymm (Fin n) K d)` whose block-collapsing rename is
+nonzero, the slice `V₂(e_d^n) ∩ P_π` has affine dimension at most `d - 2`. -/
+theorem affineDim_esymm_inter_partitionSubspace_le_of_exists {K : Type*} [Field K]
+    {n d : ℕ} (hd : 2 ≤ d) (π : Finset (Finset (Fin n))) (hπ : IsPartitionOf (d - 1) π)
+    (hgen : ∀ (eBlock : Fin (d - 1) ≃ {S : Finset (Fin n) // S ∈ π})
+      (blockIdx : Fin n → Fin (d - 1)),
+      (∀ i : Fin n, i ∈ (eBlock (blockIdx i)).1) →
+      (∀ (r : Fin (d - 1)) (i : Fin n), i ∈ (eBlock r).1 → blockIdx i = r) →
+      ∃ g ∈ orderTwoIdeal (esymm (Fin n) K d), MvPolynomial.rename blockIdx g ≠ 0) :
     affineDim (orderTwoZeroSet (esymm (Fin n) K d) ∩ partitionSubspace (F := K) π) ≤
       (d - 2 : ℕ) := by
   classical
@@ -721,8 +726,7 @@ private theorem affineDim_esymm_inter_partitionSubspace_le {K : Type*} [Field K]
       change aeval (rep ∘ blockIdx) p = aeval rep (MvPolynomial.rename blockIdx p)
       rw [aeval_rename]
     rw [hcomp, hp, map_zero]
-  obtain ⟨g, hgI, hφg_ne⟩ := exists_orderTwoIdeal_rename_ne_zero (K := K) hd hdn hlt π
-    ⟨hcard, hne, hcov, hdisj⟩ eBlock blockIdx hmem_blockIdx hblockIdx_eq
+  obtain ⟨g, hgI, hφg_ne⟩ := hgen eBlock blockIdx hmem_blockIdx hblockIdx_eq
   -- `g ∈ vanishingIdeal K V` and `ker φ ≤ vanishingIdeal K V`, so `vanishingIdeal K V` maps to a
   -- nonzero ideal `J` in the domain `K[y₀,…,y_{d-2}]`, dropping dimension by at least `1`.
   have hgV : g ∈ MvPolynomial.vanishingIdeal K V :=
@@ -754,7 +758,7 @@ private theorem affineDim_esymm_inter_partitionSubspace_le {K : Type*} [Field K]
   have hsub : d - 1 - 1 = d - 2 := by omega
   simpa [hsub] using hle
 
-/-- **Claim 2.6** (`main.tex`, L564–605):
+/-- **Claim 2.9** (`main.tex`, L564–605):
 over any field `F`, if `d ≤ n` and `n < 2 * d - 1`, then
 `orderTwoDim (esymm (Fin n) F d) = d - 2`. -/
 theorem orderTwoDim_esymm_eq_of_lt_two_mul {F : Type*} [Field F] {n d : ℕ}
@@ -779,18 +783,20 @@ theorem orderTwoDim_esymm_eq_of_lt_two_mul {F : Type*} [Field F] {n d : ℕ}
     · rintro ⟨_, ha, _⟩; exact ha
   rw [hcover]
   refine (affineDim_iUnion_le _).trans (iSup_le fun ⟨π, hπ⟩ ↦ ?_)
-  exact affineDim_esymm_inter_partitionSubspace_le hd hdn hlt π hπ
+  exact affineDim_esymm_inter_partitionSubspace_le_of_exists hd π hπ
+    fun eBlock blockIdx hmem hbeq ↦
+      exists_orderTwoIdeal_rename_ne_zero hd hdn hlt π hπ eBlock blockIdx hmem hbeq
 
-/-! ### Lemma 1.5 (`lem:order_two_esp`) and Conjecture 2.8 -/
+/-! ### Lemma 1.7 (`lem:order_two_esp`) and Conjecture 2.11 -/
 
-/-- **Counterexample to the literal `≡ 0` typo in the second half of Lemma 1.5** (`main.tex:260`):
+/-- **Counterexample to the literal `≡ 0` typo in the second half of Lemma 1.7** (`main.tex:260`):
 at `p = 2, d = 2, n = 5`, `2 ∣ (5 - 2 + 1) = 4`, yet `orderTwoDim (esymm (Fin 5) F 2) = 1 ≠ 0`. -/
 theorem order_two_esp_second_half_counterexample {F : Type*} [Field F] [CharP F 2] :
     2 ∣ (5 - 2 + 1) ∧ orderTwoDim (esymm (Fin 5) F 2) = 1 := by
   refine ⟨by norm_num, le_antisymm ?_ example_esymm_five_two_char_two.2⟩
   simpa using orderTwoDim_esymm_le (F := F) (n := 5) (d := 2) (by omega) (by omega)
 
-/-- **Lemma 1.5** (`lem:order_two_esp`, `main.tex`, L249–264, repaired):
+/-- **Lemma 1.7** (`lem:order_two_esp`, `main.tex`, L249–264, repaired):
 for any field `F` and `2 ≤ d ≤ n`:
 1. `d - 2 ≤ orderTwoDim (esymm (Fin n) F d) ≤ d - 1`.
 2. If `char F = p` is prime, `p ^ (Nat.log p d + 1) ∣ (n - d + 1)`, and `2 * d - 1 ≤ n`, then
@@ -819,9 +825,9 @@ theorem order_two_esp {F : Type*} [Field F] {n d : ℕ} (hd : 2 ≤ d) (hdn : d 
     exact orderTwoDim_esymm_eq_of_not_dvd hd hdn hne
   · exact orderTwoDim_esymm_eq_of_lt_two_mul hdn hlt
 
-/-- Literal statement of Conjecture 2.8 (`main.tex`, L610–618), using `p ^ ⌈log_p d⌉` (represented
-by `p ^ Nat.clog p d`). -/
-def orderTwoEsymmDimConjectureLiteral : Prop :=
+/-- Literal statement of Conjecture 2.11 (`main.tex`, L610–618), using `p ^ ⌈log_p d⌉`
+(represented by `p ^ Nat.clog p d`). -/
+@[expose] def orderTwoEsymmDimConjectureLiteral : Prop :=
   ∀ (p n d : ℕ) [Fact p.Prime], 1 ≤ d → d ≤ n →
     ∀ (F : Type) [Field F] [CharP F p],
       (orderTwoDim (esymm (Fin n) F d) = (d - 1 : ℕ) ↔
@@ -829,7 +835,7 @@ def orderTwoEsymmDimConjectureLiteral : Prop :=
       (¬ (2 * d - 1 ≤ n ∧ p ^ Nat.clog p d ∣ (n - d + 1)) →
         orderTwoDim (esymm (Fin n) F d) = (d - 2 : ℕ))
 
-/-- The literal statement of Conjecture 2.8 is false at `p = 2, d = 2, n = 3`
+/-- The literal statement of Conjecture 2.11 is false at `p = 2, d = 2, n = 3`
 (where `2 ^ Nat.clog 2 2 = 2 ∣ 2` and `3 ≥ 2 · 2 - 1`, yet `orderTwoDim = 0 ≠ 1`). -/
 theorem not_orderTwoEsymmDimConjectureLiteral : ¬ orderTwoEsymmDimConjectureLiteral := by
   intro hconj
@@ -843,15 +849,25 @@ theorem not_orderTwoEsymmDimConjectureLiteral : ¬ orderTwoEsymmDimConjectureLit
   rw [hdim0] at hdim1
   norm_cast at hdim1
 
-/-- Repaired statement of Conjecture 2.8 (`main.tex`, L610–618) with `2 ≤ d` and the sharp
+/-- Repaired statement of Conjecture 2.11 (`main.tex`, L610–618) with `2 ≤ d` and the sharp
 exponent `Nat.log p d + 1`. -/
-def orderTwoEsymmDimConjectureRepaired : Prop :=
+@[expose] def orderTwoEsymmDimConjectureRepaired : Prop :=
   ∀ (p n d : ℕ) [Fact p.Prime], 2 ≤ d → d ≤ n →
     ∀ (F : Type) [Field F] [CharP F p],
       (orderTwoDim (esymm (Fin n) F d) = (d - 1 : ℕ) ↔
         2 * d - 1 ≤ n ∧ p ^ (Nat.log p d + 1) ∣ (n - d + 1)) ∧
       (¬ (2 * d - 1 ≤ n ∧ p ^ (Nat.log p d + 1) ∣ (n - d + 1)) →
         orderTwoDim (esymm (Fin n) F d) = (d - 2 : ℕ))
+
+/-- Public introduction lemma for `orderTwoEsymmDimConjectureRepaired`. -/
+theorem orderTwoEsymmDimConjectureRepaired_of
+    (h : ∀ (p n d : ℕ) [Fact p.Prime], 2 ≤ d → d ≤ n →
+      ∀ (F : Type) [Field F] [CharP F p],
+        (orderTwoDim (esymm (Fin n) F d) = (d - 1 : ℕ) ↔
+          2 * d - 1 ≤ n ∧ p ^ (Nat.log p d + 1) ∣ (n - d + 1)) ∧
+        (¬ (2 * d - 1 ≤ n ∧ p ^ (Nat.log p d + 1) ∣ (n - d + 1)) →
+          orderTwoDim (esymm (Fin n) F d) = (d - 2 : ℕ))) :
+    orderTwoEsymmDimConjectureRepaired := h
 
 /-! ### Theorem 1.1 (`thm:alg_formulas`) -/
 

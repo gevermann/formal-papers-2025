@@ -28,8 +28,8 @@ one-coordinate Hilbert space `K_N = L²([0, N], ν_N)`, establishes its relation
 `P_j (ι_i φ) = ι_j (K φ)` (`i ≠ j`), self-adjointness, contraction property, and slice-integral
 formula, constructs the Gram-Schmidt orthonormal polynomial basis `{ϕ_n}_{n ≥ 0}` of `K_N`, proves
 that `K ϕ_n = κ_n ϕ_n` with `κ_n = (-1)^n n! (N - 2)! / (n + N - 2)!` and `|κ_{n+1}| ≤ |κ_n|`
-(Theorem `\label{KOPSPEC}`), evaluates the leading eigenvalues and eigenfunctions, and derives the
-conditional second- and fourth-moment bounds of Lemma `\label{SUPBND1}`.
+(Theorem 3.3), evaluates the leading eigenvalues and eigenfunctions, and derives the
+conditional second- and fourth-moment bounds of Lemma 3.9.
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ conditional second- and fourth-moment bounds of Lemma `\label{SUPBND1}`.
   Gram-Schmidt orthonormal polynomial basis `{ϕ_n}_{n ≥ 0}` of `MarginalSpace N`.
 * `Papers.«arxiv-2504.13533».corrEigenval`, `Papers.«arxiv-2504.13533».corrOp_orthoPoly`, and
   `Papers.«arxiv-2504.13533».abs_corrEigenval_antitone`: exact eigenvalues `κ_n`, eigenfunction
-  equation `K ϕ_n = κ_n ϕ_n`, and monotone decay `|κ_{n+1}| ≤ |κ_n|` (Theorem `\label{KOPSPEC}`).
+  equation `K ϕ_n = κ_n ϕ_n`, and monotone decay `|κ_{n+1}| ≤ |κ_n|` (Theorem 3.3).
 * `Papers.«arxiv-2504.13533».norm_corrOp_le_of_ortho_zero` and
   `Papers.«arxiv-2504.13533».norm_corrOp_le_of_ortho_zero_one`: spectral norm bounds on the
   orthogonal complements of `ϕ_0` and `span{ϕ_0, ϕ_1}`.
@@ -58,19 +58,19 @@ conditional second- and fourth-moment bounds of Lemma `\label{SUPBND1}`.
   `Papers.«arxiv-2504.13533».condExp_coord_sq_given_pair`,
   `Papers.«arxiv-2504.13533».condExp_coord_sq_given_pair_le`,
   `Papers.«arxiv-2504.13533».condExp_coord_pow_four_given_coord`, and
-  `Papers.«arxiv-2504.13533».condExp_coord_pow_four_given_coord_le`: Lemma `\label{SUPBND1}`.
+  `Papers.«arxiv-2504.13533».condExp_coord_pow_four_given_coord_le`: Lemma 3.9.
 
 ## Source correspondence
 
 From `arXiv:2504.13533v2` (`SESGv2.tex`, Section 3):
-* Definition `\label{KOPDEF}`, `\label{PKREL}`, `\label{Kform}` -> `corrOp`,
+* Definition 3.2, Eq. (3.2), Eq. (3.3) -> `corrOp`,
   `coordProjOp_coordEmbed_ne`, `corrOp_symm`, `coeFn_corrOp_eq_integral`.
-* Equations `\label{Kpoly1}`, `\label{BETAINT}` -> `corrOp_monomialLp_eq_sub_pow`.
-* Theorem `\label{KOPSPEC}`, `\label{KAPPn}`, `\label{Kpoly2}`, `\label{Kpoly2EF}` ->
+* Eqs. (3.4), (3.5) -> `corrOp_monomialLp_eq_sub_pow`.
+* Theorem 3.3, Eq. (3.6), Eq. (3.7), Eq. (3.8) ->
   `orthoPoly`, `orthoPolyBasis`, `corrEigenval`, `corrOp_orthoPoly`, `abs_corrEigenval_antitone`,
   `corrEigenval_zero`, `corrEigenval_one`, `corrEigenval_two`, `orthoPoly_zero`,
   `coeFn_orthoPoly_one`.
-* Lemma `\label{SUPBND1}` -> `condExp_coord_sq_given_coord`, `condExp_coord_sq_given_coord_le`,
+* Lemma 3.9 -> `condExp_coord_sq_given_coord`, `condExp_coord_sq_given_coord_le`,
   `condExp_coord_sq_given_pair`, `condExp_coord_sq_given_pair_le`,
   `condExp_coord_pow_four_given_coord`, `condExp_coord_pow_four_given_coord_le`.
 -/
@@ -84,11 +84,11 @@ open scoped ENNReal InnerProductSpace
 
 namespace Papers.arxiv_2504_13533
 
-/-! ### The correlation operator `K` (`\label{KOPDEF}`) -/
+/-! ### The correlation operator `K` (Definition 3.2) -/
 
 section CorrelationOperator
 
-/-- The single-particle correlation operator `K : K_N →L[ℝ] K_N` (Definition `\label{KOPDEF}`),
+/-- The single-particle correlation operator `K : K_N →L[ℝ] K_N` (Definition 3.2),
 defined as `ι_{N-1}^* ∘ ι_0`. -/
 def corrOp (N : ℕ) (hN : 2 ≤ N) : MarginalSpace N →L[ℝ] MarginalSpace N :=
   (sliceAvgOp N hN ⟨N - 1, by omega⟩).comp (coordEmbed N hN ⟨0, by omega⟩).toContinuousLinearMap
@@ -150,7 +150,7 @@ theorem sliceAvgOp_coordEmbed_ne {N : ℕ} (hN : 2 ≤ N) {i j : Fin N} (hij : i
           dsimp only
           rw [← hea, ← heb, hL_apply η a, hL_apply η b]
 
-/-- Relation `P_j (ι_i φ) = ι_j (K φ)` for `i ≠ j` (equation `\label{PKREL}`). -/
+/-- Relation `P_j (ι_i φ) = ι_j (K φ)` for `i ≠ j` (Eq. (3.2)). -/
 theorem coordProjOp_coordEmbed_ne {N : ℕ} (hN : 2 ≤ N) {i j : Fin N} (hij : i ≠ j)
     (φ : MarginalSpace N) :
     coordProjOp N j (coordEmbed N hN i φ) = coordEmbed N hN j (corrOp N hN φ) := by
@@ -233,7 +233,7 @@ theorem coeFn_corrOp_two (φ : MarginalSpace 2) :
   rw [integral_congr_ae hpt, integral_const]
   simp
 
-/-- Integral representation of `corrOp` for `3 ≤ N` (equation `\label{Kform}`). -/
+/-- Integral representation of `corrOp` for `3 ≤ N` (Eq. (3.3)). -/
 theorem coeFn_corrOp_eq_integral {N : ℕ} (hN : 3 ≤ N) (φ : MarginalSpace N) :
     (corrOp N (by omega) φ : ℝ → ℝ) =ᵐ[marginalMeasure N]
       fun η ↦ ∫ x, φ (((N : ℝ) - η) / ((N : ℝ) - 1) * x) ∂marginalMeasure (N - 1) := by
@@ -448,12 +448,12 @@ theorem orthoPolyBasis_apply (N : ℕ) (hN : 2 ≤ N) (n : ℕ) :
 
 end OrthogonalPolynomials
 
-/-! ### Eigenvalues and eigenfunctions of `K` (Theorem `\label{KOPSPEC}`) -/
+/-! ### Eigenvalues and eigenfunctions of `K` (Theorem 3.3) -/
 
 section Spectrum
 
 /-- The `n`-th eigenvalue `κ_n = (-1)^n n! (N - 2)! / (n + N - 2)!` of `corrOp`
-(equation `\label{KAPPn}`). -/
+(Eq. (3.6)). -/
 def corrEigenval (N : ℕ) (n : ℕ) : ℝ :=
   (-1 : ℝ) ^ n * ((n.factorial : ℝ) * ((N - 2).factorial : ℝ) / ((n + N - 2).factorial : ℝ))
 
@@ -479,7 +479,7 @@ private theorem prod_one_add_div_eq_factorial {N : ℕ} (hN : 2 ≤ N) (n : ℕ)
     field_simp [hfac_k, hpos]
     ring
 
-/-- Action of `corrOp` on the `n`-th monomial (equations `\label{Kpoly1}` and `\label{BETAINT}`). -/
+/-- Action of `corrOp` on the `n`-th monomial (Eqs. (3.4) and (3.5)). -/
 theorem corrOp_monomialLp_eq_sub_pow {N : ℕ} (hN : 2 ≤ N) (n : ℕ) :
     (corrOp N hN (monomialLp N hN n) : ℝ → ℝ) =ᵐ[marginalMeasure N]
       fun η ↦ ((N : ℝ) - η) ^ n *
@@ -628,7 +628,7 @@ private theorem corrOp_mem_span_Iio {N : ℕ} (hN : 2 ≤ N) (n : ℕ)
     rw [hset] at hq ⊢
     exact corrOp_mem_span_Iic hN m hq
 
-/-- Theorem `\label{KOPSPEC}` (eigenfunction equation): `K ϕ_n = κ_n ϕ_n` for all `n ≥ 0`. -/
+/-- Theorem 3.3 (eigenfunction equation): `K ϕ_n = κ_n ϕ_n` for all `n ≥ 0`. -/
 theorem corrOp_orthoPoly {N : ℕ} (hN : 2 ≤ N) (n : ℕ) :
     corrOp N hN (orthoPoly N hN n) = corrEigenval N n • orthoPoly N hN n := by
   let p := monomialLp N hN
@@ -699,7 +699,7 @@ theorem corrOp_orthoPoly {N : ℕ} (hN : 2 ≤ N) (n : ℕ) :
   have hμ_eq : μ = corrEigenval N n := mul_left_cancel₀ hα_ne (h1.symm.trans h2)
   rwa [hμ_eq] at heig_μ
 
-/-- Theorem `\label{KOPSPEC}` (monotone decay of `|κ_n|`): `|κ_{n+1}| ≤ |κ_n|` for all `n ≥ 0`. -/
+/-- Theorem 3.3 (monotone decay of `|κ_n|`): `|κ_{n+1}| ≤ |κ_n|` for all `n ≥ 0`. -/
 theorem abs_corrEigenval_antitone {N : ℕ} (hN : 2 ≤ N) (n : ℕ) :
     |corrEigenval N (n + 1)| ≤ |corrEigenval N n| := by
   have hpos : ∀ k : ℕ, 0 ≤ (k.factorial : ℝ) * ((N - 2).factorial : ℝ) /
@@ -758,13 +758,13 @@ theorem tendsto_corrEigenval_zero {N : ℕ} (hN : 3 ≤ N) :
         have hfn : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
         field_simp [hfn]
 
-/-- Leading eigenvalue `κ_0 = 1` (equation `\label{Kpoly2}`). -/
+/-- Leading eigenvalue `κ_0 = 1` (Eq. (3.7)). -/
 @[simp]
 theorem corrEigenval_zero (N : ℕ) : corrEigenval N 0 = 1 := by
   have hfac : ((N - 2).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   simp [corrEigenval, hfac]
 
-/-- First nontrivial eigenvalue `κ_1 = -1 / (N - 1)` (equation `\label{Kpoly2}`). -/
+/-- First nontrivial eigenvalue `κ_1 = -1 / (N - 1)` (Eq. (3.7)). -/
 theorem corrEigenval_one {N : ℕ} (hN : 2 ≤ N) : corrEigenval N 1 = -1 / ((N : ℝ) - 1) := by
   have hstep : 1 + N - 2 = (N - 2) + 1 := by omega
   have hfac : ((N - 2).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
@@ -776,7 +776,7 @@ theorem corrEigenval_one {N : ℕ} (hN : 2 ≤ N) : corrEigenval N 1 = -1 / ((N 
     Nat.factorial_succ (N - 2), Nat.cast_mul, Nat.cast_add, hadd1]
   field_simp [hfac, hN1]
 
-/-- Second nontrivial eigenvalue `κ_2 = 2 / (N(N - 1))` (equation `\label{Kpoly2}`). -/
+/-- Second nontrivial eigenvalue `κ_2 = 2 / (N(N - 1))` (Eq. (3.7)). -/
 theorem corrEigenval_two {N : ℕ} (hN : 2 ≤ N) :
     corrEigenval N 2 = 2 / ((N : ℝ) * ((N : ℝ) - 1)) := by
   have hstep1 : 2 + N - 2 = ((N - 2) + 1) + 1 := by omega
@@ -791,7 +791,7 @@ theorem corrEigenval_two {N : ℕ} (hN : 2 ≤ N) :
   norm_num
   field_simp [hfac, hN0, hN1]
 
-/-- Leading eigenfunction `ϕ_0 = 1` (equation `\label{Kpoly2EF}`). -/
+/-- Leading eigenfunction `ϕ_0 = 1` (Eq. (3.8)). -/
 @[simp]
 theorem orthoPoly_zero {N : ℕ} (hN : 2 ≤ N) : orthoPoly N hN 0 = marginalConstOne N := by
   have hgs0 : InnerProductSpace.gramSchmidt ℝ (monomialLp N hN) 0 = marginalConstOne N := by
@@ -800,7 +800,7 @@ theorem orthoPoly_zero {N : ℕ} (hN : 2 ≤ N) : orthoPoly N hN 0 = marginalCon
   simp [orthoPoly, InnerProductSpace.gramSchmidtNormed, hgs0, norm_marginalConstOne hN]
 
 /-- First nontrivial eigenfunction `ϕ_1(η) = √((N + 1)/(N - 1)) (η - 1)`
-(equation `\label{Kpoly2EF}`). -/
+(Eq. (3.8)). -/
 theorem coeFn_orthoPoly_one {N : ℕ} (hN : 2 ≤ N) :
     (orthoPoly N hN 1 : ℝ → ℝ) =ᵐ[marginalMeasure N]
       fun η ↦ Real.sqrt (((N : ℝ) + 1) / ((N : ℝ) - 1)) * (η - 1) := by
@@ -970,12 +970,12 @@ theorem norm_corrOp_le_of_ortho_zero_one {N : ℕ} (hN : 2 ≤ N) {φ : Marginal
 
 end Spectrum
 
-/-! ### Conditional second and fourth moment bounds (Lemma `\label{SUPBND1}`) -/
+/-! ### Conditional second and fourth moment bounds (Lemma 3.9) -/
 
 section ConditionalMomentBounds
 
 /-- Conditional second moment `E[η_i^2 | η_j] = 2 (N - η_j)^2 / (N(N - 1))` for `3 ≤ N` and
-`i ≠ j` (Lemma `\label{SUPBND1}`). -/
+`i ≠ j` (Lemma 3.9). -/
 theorem condExp_coord_sq_given_coord {N : ℕ} (hN : 3 ≤ N) {i j : Fin N} (hij : i ≠ j) :
     (uniformSimplexMeasure N 1)[fun η ↦ η i ^ 2 | coordSigma N j]
       =ᵐ[uniformSimplexMeasure N 1]
@@ -993,7 +993,7 @@ theorem condExp_coord_sq_given_coord {N : ℕ} (hN : 3 ≤ N) {i j : Fin N} (hij
   ring
 
 /-- Uniform upper bound `2 (N - η)^2 / (N(N - 1)) ≤ 3` for `3 ≤ N` and `0 ≤ η ≤ N`
-(Lemma `\label{SUPBND1}`). -/
+(Lemma 3.9). -/
 theorem condExp_coord_sq_given_coord_le {N : ℕ} (hN : 3 ≤ N) {η : ℝ} (hη0 : 0 ≤ η)
     (hηN : η ≤ (N : ℝ)) :
     2 * ((N : ℝ) - η) ^ 2 / ((N : ℝ) * ((N : ℝ) - 1)) ≤ 3 := by
@@ -1004,7 +1004,7 @@ theorem condExp_coord_sq_given_coord_le {N : ℕ} (hN : 3 ≤ N) {η : ℝ} (hη
   nlinarith
 
 /-- Conditional second moment `E[η_i^2 | η_j, η_k] = 2 (N - η_j - η_k)^2 / ((N - 1)(N - 2))`
-for `3 ≤ N` and pairwise distinct `i, j, k` (Lemma `\label{SUPBND1}`). -/
+for `3 ≤ N` and pairwise distinct `i, j, k` (Lemma 3.9). -/
 theorem condExp_coord_sq_given_pair {N : ℕ} (hN : 3 ≤ N) {i j k : Fin N} (hij : i ≠ j)
     (hik : i ≠ k) (hjk : j ≠ k) :
     (uniformSimplexMeasure N 1)[fun η ↦ η i ^ 2 | coordPairSigma N j k]
@@ -1024,7 +1024,7 @@ theorem condExp_coord_sq_given_pair {N : ℕ} (hN : 3 ≤ N) {i j k : Fin N} (hi
   ring
 
 /-- Uniform upper bound `2 (N - η - ξ)^2 / ((N - 1)(N - 2)) ≤ 9` for `3 ≤ N` and
-`η, ξ ≥ 0`, `η + ξ ≤ N` (Lemma `\label{SUPBND1}`). -/
+`η, ξ ≥ 0`, `η + ξ ≤ N` (Lemma 3.9). -/
 theorem condExp_coord_sq_given_pair_le {N : ℕ} (hN : 3 ≤ N) {η ξ : ℝ} (hη0 : 0 ≤ η)
     (hξ0 : 0 ≤ ξ) (hηξ : η + ξ ≤ (N : ℝ)) :
     2 * ((N : ℝ) - η - ξ) ^ 2 / (((N : ℝ) - 1) * ((N : ℝ) - 2)) ≤ 9 := by
@@ -1035,7 +1035,7 @@ theorem condExp_coord_sq_given_pair_le {N : ℕ} (hN : 3 ≤ N) {η ξ : ℝ} (h
   nlinarith
 
 /-- Conditional fourth moment `E[η_i^4 | η_j] = 24 (N - η_j)^4 / ((N + 2)(N + 1)N(N - 1))`
-for `3 ≤ N` and `i ≠ j` (Lemma `\label{SUPBND1}`). -/
+for `3 ≤ N` and `i ≠ j` (Lemma 3.9). -/
 theorem condExp_coord_pow_four_given_coord {N : ℕ} (hN : 3 ≤ N) {i j : Fin N} (hij : i ≠ j) :
     (uniformSimplexMeasure N 1)[fun η ↦ η i ^ 4 | coordSigma N j]
       =ᵐ[uniformSimplexMeasure N 1]
@@ -1060,7 +1060,7 @@ theorem condExp_coord_pow_four_given_coord {N : ℕ} (hN : 3 ≤ N) {i j : Fin N
   ring
 
 /-- Uniform upper bound `24 (N - η)^4 / ((N + 2)(N + 1)N(N - 1)) ≤ 24` for `3 ≤ N` and
-`0 ≤ η ≤ N` (Lemma `\label{SUPBND1}`). -/
+`0 ≤ η ≤ N` (Lemma 3.9). -/
 theorem condExp_coord_pow_four_given_coord_le {N : ℕ} (hN : 3 ≤ N) {η : ℝ} (hη0 : 0 ≤ η)
     (hηN : η ≤ (N : ℝ)) :
     24 * ((N : ℝ) - η) ^ 4 /

@@ -11,16 +11,18 @@ module
 -/
 
 public import PaperLib.Analysis.CStarAlgebra.Calkin
-public import PaperLib.Analysis.InnerProductSpace.NumericalRange
+public import PaperLib.Analysis.CStarAlgebra.Excision
 public import Papers.arxiv_2511_15086.Defs
 public import TauCeti.Analysis.InnerProductSpace.UltraweakTopology
+
+import PaperLib.Analysis.InnerProductSpace.NumericalRange
 import PaperLib.Analysis.PositiveTrace
 
 /-!
 # Pure State Dichotomy and Compact $C^*$-Algebras
 
-Formalization of Proposition 3.2 (`\label{algebra-to-module}`) and the pure state dichotomy on
-$\mathcal{K}(H) \subseteq A \subseteq \mathcal{B}(H)$ (`\label{Sec-rem}`, items (i)–(iii)) from
+Formalization of Proposition 3.2 and the pure state dichotomy on
+$\mathcal{K}(H) \subseteq A \subseteq \mathcal{B}(H)$ (Section 4, items (i)–(iii)) from
 Daptari, Igarashi, Nakamura, and Tanaka (`arXiv:2511.15086`).
 ## Main declarations
 - `Papers.«arxiv-2511.15086».IsUltraweaklyContinuousOnUnitization`,
@@ -34,9 +36,9 @@ Daptari, Igarashi, Nakamura, and Tanaka (`arXiv:2511.15086`).
   `Papers.«arxiv-2511.15086».isSelfAdjoint_sum` reused in `CompactAndDichotomy`.
 ## Source correspondence
 - `main.tex` (`arXiv:2511.15086`):
-  - Section 3 (`\label{algebra-to-module}`, Proposition 3.2):
+  - Section 3 (Proposition 3.2):
     `bjEquivQuasiStrong_of_algebra`, `bjEquivQuasiStrong_compactOperators`.
-  - Section 4 (`\label{Sec-rem}`, items (i)–(iii)):
+  - Section 4 (items (i)–(iii)):
     `IsUltraweaklyContinuousOnUnitization`, `IsSingularOnUnitization`,
     `exists_vector_state_of_ultraweak_continuous`, `vanish_compactTwoSidedIdeal_of_singular`,
     `pure_state_dichotomy_compactOperators_le`.
@@ -77,7 +79,7 @@ section HilbertHelpers
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 omit [CompleteSpace H] in
 /-- Normalize a vector `v : H` by `‖v‖⁻¹`. -/
-@[expose] noncomputable def unitize (v : H) : H := ((‖v‖ : ℂ)⁻¹) • v
+@[expose, nolint defsWithUnderscore] noncomputable def unitize (v : H) : H := ((‖v‖ : ℂ)⁻¹) • v
 omit [CompleteSpace H] in
 lemma unitize_def (v : H) : unitize v = ((‖v‖ : ℂ)⁻¹) • v := rfl
 omit [CompleteSpace H] in
@@ -93,8 +95,7 @@ lemma inner_self_rankOne_self (x u : H) : ⟪x, rankOne ℂ u u x⟫_ℂ = ((‖
   rw [inner_rankOne_apply, ← inner_conj_symm x u, Complex.mul_conj', Complex.ofReal_pow]
 omit [CompleteSpace H] in
 lemma norm_add_sq_complex (a b : H) : ‖a + b‖ ^ 2 = ‖a‖ ^ 2 + 2 * (⟪a, b⟫_ℂ).re + ‖b‖ ^ 2 := by
-  have h1 : ((‖a + b‖ : ℂ) ^ 2) = ⟪a + b, a + b⟫_ℂ := by
-    rw [inner_self_eq_norm_sq_to_K]; rfl
+  have h1 : ((‖a + b‖ : ℂ) ^ 2) = ⟪a + b, a + b⟫_ℂ := by rw [inner_self_eq_norm_sq_to_K]; rfl
   have hexp : ⟪a + b, a + b⟫_ℂ =
       ((‖a‖ : ℂ) ^ 2) + ⟪a, b⟫_ℂ + starRingEnd ℂ ⟪a, b⟫_ℂ + ((‖b‖ : ℂ) ^ 2) := by
     rw [inner_add_left, inner_add_right, inner_add_right, inner_self_eq_norm_sq_to_K,
@@ -110,16 +111,15 @@ lemma clm_nonneg_of_re_inner_nonneg {T : H →L[ℂ] H} (hsa : IsSelfAdjoint T)
 lemma norm_le_one_of_nonneg_le_one_clm {T : H →L[ℂ] H} (hT_nn : 0 ≤ T) (hT_le : T ≤ 1) :
     ‖T‖ ≤ 1 := by
   rw [← hT_nn.isSelfAdjoint.numericalRadius_eq_opNorm,
-    ContinuousLinearMap.numericalRadius_le_iff zero_le_one]
-  intro x hx; have hnn := Complex.nonneg_iff.mp
+    ContinuousLinearMap.numericalRadius_le_iff zero_le_one]; intro x hx
+  have hnn := Complex.nonneg_iff.mp
     ((ContinuousLinearMap.nonneg_iff_isPositive.mp hT_nn).inner_nonneg_right x)
   have hle1 := Complex.nonneg_iff.mp
     ((ContinuousLinearMap.nonneg_iff_isPositive.mp (sub_nonneg.mpr hT_le)).inner_nonneg_right x)
   simp only [sub_apply, one_apply_eq_self, inner_sub_right, Complex.sub_re,
     inner_self_eq_norm_sq_to_K, hx, sub_nonneg] at hle1
   rw [show ⟪x, T x⟫_ℂ = ((⟪x, T x⟫_ℂ).re : ℂ) from Complex.ext rfl hnn.2.symm,
-    Complex.norm_real, Real.norm_of_nonneg hnn.1]
-  simpa using hle1.1
+    Complex.norm_real, Real.norm_of_nonneg hnn.1]; simpa using hle1.1
 lemma inner_star_mul_self_apply (T : H →L[ℂ] H) (x : H) :
     ⟪x, (star T * T) x⟫_ℂ = ((‖T x‖ ^ 2 : ℝ) : ℂ) := by
   rw [mul_apply_eq_comp, ContinuousLinearMap.star_eq_adjoint,
@@ -148,21 +148,20 @@ lemma orthonormal_tsum_inner_sq_le {ι : Type*} {u : ι → H} (hu : Orthonormal
     have hscale (r : ι) : ‖⟪u r, x⟫_ℂ‖ ^ 2 = ‖x‖ ^ 2 * ‖⟪u r, unitize x⟫_ℂ‖ ^ 2 := by
       simp only [unitize_def, inner_smul_right, norm_mul, norm_inv, Complex.norm_real,
         Real.norm_of_nonneg hx_pos.le, mul_pow, inv_pow]; field_simp [hx_pos.ne']
-    refine ⟨((summable_of_sum_le (fun _ ↦ sq_nonneg _) h1).mul_left (‖x‖ ^ 2)).congr fun r ↦
-      (hscale r).symm, ?_⟩
+    refine ⟨((summable_of_sum_le (fun _ ↦ sq_nonneg _) h1).mul_left (‖x‖ ^ 2)).congr
+      fun r ↦ (hscale r).symm, ?_⟩
     rw [tsum_congr hscale, tsum_mul_left]
     nlinarith [sq_nonneg ‖x‖, Real.tsum_le_of_sum_le (fun _ ↦ sq_nonneg _) h1]
 /-- The vector functional $T \mapsto \langle \zeta, T\zeta \rangle$ restricted to a
 non-unital $*$-subalgebra $A \subseteq \mathcal{B}(H)$. -/
-@[expose] noncomputable def vectorState
+@[expose, nolint defsWithUnderscore] noncomputable def vectorState
     (A : NonUnitalStarSubalgebra ℂ (H →L[ℂ] H)) (ζ : H) : WeakDual ℂ A :=
   mkWeakDualOfBound
     { toFun := fun T ↦ ⟪ζ, (T : H →L[ℂ] H) ζ⟫_ℂ, map_add' := fun _ _ ↦ by simp,
-      map_smul' := fun _ _ ↦ by simp }
-    (‖ζ‖ * ‖ζ‖) fun T ↦ (norm_inner_le_norm _ _).trans (by
-      rw [mul_assoc, AddSubgroupClass.coe_norm]
-      exact (mul_le_mul_of_nonneg_left ((T : H →L[ℂ] H).le_opNorm ζ) (norm_nonneg ζ)).trans_eq
-        (by ring))
+      map_smul' := fun _ _ ↦ by simp } (‖ζ‖ * ‖ζ‖) fun T ↦ (norm_inner_le_norm _ _).trans (by
+    rw [mul_assoc, AddSubgroupClass.coe_norm]
+    exact (mul_le_mul_of_nonneg_left ((T : H →L[ℂ] H).le_opNorm ζ) (norm_nonneg ζ)).trans_eq
+      (by ring))
 @[simp] lemma vectorState_apply (A : NonUnitalStarSubalgebra ℂ (H →L[ℂ] H)) (ζ : H) (T : A) :
     vectorState A ζ T = ⟪ζ, (T : H →L[ℂ] H) ζ⟫_ℂ := rfl
 lemma vectorState_mem_stateSpace (A : NonUnitalStarSubalgebra ℂ (H →L[ℂ] H))
@@ -185,21 +184,16 @@ lemma isSelfAdjoint_sum {α R : Type*} [AddCommMonoid R] [StarAddMonoid R]
     (s : Finset α) (f : α → R) (hf : ∀ i ∈ s, IsSelfAdjoint (f i)) :
     IsSelfAdjoint (∑ i ∈ s, f i) := by
   rw [IsSelfAdjoint, star_sum]; exact Finset.sum_congr rfl fun i hi ↦ (hf i hi).star_eq
-
 lemma conj_nonneg_of_nonneg {R : Type*} [NonUnitalCStarAlgebra R] [PartialOrder R]
     [StarOrderedRing R] {X Y : R} (hX : 0 ≤ X) (hY : IsSelfAdjoint Y) : 0 ≤ Y * X * Y := by
   obtain ⟨S, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hX
   rw [show Y * (star S * S) * Y = star (S * Y) * (S * Y) by
-    rw [star_mul, hY.star_eq]; noncomm_ring]
-  exact star_mul_self_nonneg _
-
+    rw [star_mul, hY.star_eq]; noncomm_ring]; exact star_mul_self_nonneg _
 section StarAlgEquivState
-
 variable {A B : Type*} [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
-
 /-- Push forward a weak-$*$ functional $\rho \in A^*$ along an isometric $*$-isomorphism
 $e : A \simeq^{\star} B$. -/
-@[expose] noncomputable def stateMapStarAlgEquiv
+@[expose, nolint defsWithUnderscore] noncomputable def stateMapStarAlgEquiv
     (e : A ≃⋆ₐ[ℂ] B) (he : ∀ a : A, ‖e a‖ = ‖a‖) (ρ : WeakDual ℂ A) : WeakDual ℂ B :=
   mkWeakDualOfBound
     { toFun := fun b ↦ ρ (e.symm b), map_add' := fun _ _ ↦ by rw [map_add, weakDual_add],
@@ -208,13 +202,9 @@ $e : A \simeq^{\star} B$. -/
       rw [LinearMap.coe_mk, AddHom.coe_mk]
       have h1 := (WeakDual.toStrongDual ρ).le_opNorm (e.symm b)
       rwa [WeakDual.toStrongDual_apply, ← he (e.symm b), e.apply_symm_apply] at h1
-
-@[simp] lemma stateMapStarAlgEquiv_apply
-    (e : A ≃⋆ₐ[ℂ] B) (he : ∀ a : A, ‖e a‖ = ‖a‖) (ρ : WeakDual ℂ A) (b : B) :
-    stateMapStarAlgEquiv e he ρ b = ρ (e.symm b) := rfl
-
+@[simp] lemma stateMapStarAlgEquiv_apply (e : A ≃⋆ₐ[ℂ] B) (he : ∀ a : A, ‖e a‖ = ‖a‖)
+    (ρ : WeakDual ℂ A) (b : B) : stateMapStarAlgEquiv e he ρ b = ρ (e.symm b) := rfl
 variable [PartialOrder A] [PartialOrder B]
-
 lemma stateMapStarAlgEquiv_mem_stateSpace
     (e : A ≃⋆ₐ[ℂ] B) (he : ∀ a : A, ‖e a‖ = ‖a‖) (he_nn : ∀ a : A, 0 ≤ e a ↔ 0 ≤ a)
     {ρ : WeakDual ℂ A} (hρ : ρ ∈ TauCeti.stateSpace A) :
@@ -229,7 +219,6 @@ lemma stateMapStarAlgEquiv_mem_stateSpace
     refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun a ↦ ?_
     rw [WeakDual.toStrongDual_apply, show ρ a = stateMapStarAlgEquiv e he ρ (e a) by simp, ← he a]
     exact (WeakDual.toStrongDual (stateMapStarAlgEquiv e he ρ)).le_opNorm (e a)
-
 lemma stateMapStarAlgEquiv_pure
     (e : A ≃⋆ₐ[ℂ] B) (he : ∀ a : A, ‖e a‖ = ‖a‖) (he_nn : ∀ a : A, 0 ≤ e a ↔ 0 ≤ a)
     {ρ : WeakDual ℂ A} (hρ : ρ ∈ extremePoints ℝ (TauCeti.stateSpace A)) :
@@ -251,7 +240,6 @@ lemma stateMapStarAlgEquiv_pure
       simpa [stateMapStarAlgEquiv_apply, StarAlgEquiv.symm_symm, e.symm_apply_apply] using ha⟩
   exact DFunLike.ext _ _ fun b ↦ by
     simpa [stateMapStarAlgEquiv_apply] using DFunLike.congr_fun h1 (e.symm b)
-
 lemma bjEquivQuasiStrong_of_starAlgEquiv [StarOrderedRing A] [StarOrderedRing B]
     (e : A ≃⋆ₐ[ℂ] B) (he : ∀ a : A, ‖e a‖ = ‖a‖) (he_nn : ∀ a : A, 0 ≤ e a ↔ 0 ≤ a)
     (hA : BJEquivQuasiStrong A A) : BJEquivQuasiStrong B B := by
@@ -264,7 +252,6 @@ lemma bjEquivQuasiStrong_of_starAlgEquiv [StarOrderedRing A] [StarOrderedRing B]
     rw [cstarInner_self_apply, map_mul, map_star, ← cstarInner_self_apply, hρA_XX, he_symm]
   · change ρ_A (e.symm (cstarInner B X Y)) = 0
     rw [cstarInner_self_apply, map_mul, map_star, ← cstarInner_self_apply, hρA_XY]
-
 end StarAlgEquivState
 /-! ### Section 1: Pure State Dichotomy on $\mathcal{K}(H) \subseteq A \subseteq \mathcal{B}(H)$ -/
 section PureStateDichotomy
@@ -287,7 +274,7 @@ private noncomputable def unitizationToCLM (A : NonUnitalStarSubalgebra ℂ (H �
 /-- A continuous linear functional `φ` on `Unitization ℂ A` is **ultraweakly continuous on `A⁺¹`**
 if it is the pullback of an ultraweakly continuous linear functional on `H →L[ℂ] H` along the
 canonical unital representation `a ↦ a.fst • 1 + a.snd`. -/
-@[expose] def IsUltraweaklyContinuousOnUnitization
+@[expose, nolint defsWithUnderscore] def IsUltraweaklyContinuousOnUnitization
     (A : NonUnitalStarSubalgebra ℂ (H →L[ℂ] H)) (φ : WeakDual ℂ (Unitization ℂ A)) : Prop :=
   ∃ Φ : WeakDual ℂ (ContinuousLinearMapUltraweak ℂ H H), ∀ a : Unitization ℂ A,
     φ a = Φ (ContinuousLinearMapUltraweak.ofCLM (a.fst • (1 : H →L[ℂ] H) + (a.snd : H →L[ℂ] H)))
@@ -305,40 +292,32 @@ theorem isUltraweaklyContinuousOnUnitization_def
       ∃ Φ : WeakDual ℂ (ContinuousLinearMapUltraweak ℂ H H), ∀ a : Unitization ℂ A, φ a =
         Φ (ContinuousLinearMapUltraweak.ofCLM (a.fst • (1 : H →L[ℂ] H) + (a.snd : H →L[ℂ] H))) :=
   Iff.rfl
-
-/-- A state `ρ` of a $C^*$-algebra `A ⊆ H →L[ℂ] H` is **singular on `A⁺¹`** if for all
-`B, C : Unitization ℂ A` and every functional `ψ` ultraweakly continuous on `A⁺¹`, whenever
-`T ↦ (unitizationExtend ρ) (B * T * C)` and `ψ` are positive with
-`(ψ x).re ≤ ((unitizationExtend ρ) (B * x * C)).re` for all `0 ≤ x`, we have `ψ = 0`. -/
-@[expose] def IsSingularOnUnitization
+/-- A state `ρ` of a $C^*$-algebra `A ⊆ H →L[ℂ] H` is **singular on `A⁺¹`** if its unitization
+extension `CStarAlgebra.unitizationExtend ρ` dominates no nonzero ultraweakly continuous positive
+functional on `A⁺¹`: whenever `ψ` is ultraweakly continuous on `A⁺¹`, positive, and satisfies
+`(ψ x).re ≤ (CStarAlgebra.unitizationExtend ρ x).re` for all `0 ≤ x`, we have `ψ = 0`. -/
+@[expose, nolint defsWithUnderscore] def IsSingularOnUnitization
     (A : NonUnitalStarSubalgebra ℂ (H →L[ℂ] H)) [IsClosed (A : Set (H →L[ℂ] H))]
     (ρ : WeakDual ℂ A) : Prop :=
-  ∀ (B C : Unitization ℂ A) (ψ : WeakDual ℂ (Unitization ℂ A)),
-    IsUltraweaklyContinuousOnUnitization A ψ →
-    (∀ x : Unitization ℂ A, 0 ≤ x → 0 ≤ CStarAlgebra.unitizationExtend ρ (B * x * C)) →
+  ∀ (ψ : WeakDual ℂ (Unitization ℂ A)), IsUltraweaklyContinuousOnUnitization A ψ →
     (∀ x : Unitization ℂ A, 0 ≤ x → 0 ≤ ψ x) →
-    (∀ x : Unitization ℂ A, 0 ≤ x →
-      (ψ x).re ≤ (CStarAlgebra.unitizationExtend ρ (B * x * C)).re) → ψ = 0
+    (∀ x : Unitization ℂ A, 0 ≤ x → (ψ x).re ≤ (CStarAlgebra.unitizationExtend ρ x).re) → ψ = 0
 /-- Definitional unfolding of `IsSingularOnUnitization`. -/
 theorem isSingularOnUnitization_def
     (A : NonUnitalStarSubalgebra ℂ (H →L[ℂ] H)) [IsClosed (A : Set (H →L[ℂ] H))]
     (ρ : WeakDual ℂ A) :
-    IsSingularOnUnitization A ρ = (∀ (B C : Unitization ℂ A) (ψ : WeakDual ℂ (Unitization ℂ A)),
-      IsUltraweaklyContinuousOnUnitization A ψ →
-      (∀ x : Unitization ℂ A, 0 ≤ x → 0 ≤ CStarAlgebra.unitizationExtend ρ (B * x * C)) →
-      (∀ x : Unitization ℂ A, 0 ≤ x → 0 ≤ ψ x) →
-      (∀ x : Unitization ℂ A, 0 ≤ x →
-        (ψ x).re ≤ (CStarAlgebra.unitizationExtend ρ (B * x * C)).re) → ψ = 0) := rfl
+    IsSingularOnUnitization A ρ = (∀ (ψ : WeakDual ℂ (Unitization ℂ A)),
+      IsUltraweaklyContinuousOnUnitization A ψ → (∀ x : Unitization ℂ A, 0 ≤ x → 0 ≤ ψ x) →
+      (∀ x : Unitization ℂ A, 0 ≤ x → (ψ x).re ≤ (CStarAlgebra.unitizationExtend ρ x).re) →
+      ψ = 0) := rfl
 /-- Characterization of `IsSingularOnUnitization`. -/
 @[simp, grind =] theorem isSingularOnUnitization_iff
     {A : NonUnitalStarSubalgebra ℂ (H →L[ℂ] H)} [IsClosed (A : Set (H →L[ℂ] H))]
     {ρ : WeakDual ℂ A} :
-    IsSingularOnUnitization A ρ ↔ ∀ (B C : Unitization ℂ A) (ψ : WeakDual ℂ (Unitization ℂ A)),
-      IsUltraweaklyContinuousOnUnitization A ψ →
-      (∀ x : Unitization ℂ A, 0 ≤ x → 0 ≤ CStarAlgebra.unitizationExtend ρ (B * x * C)) →
-      (∀ x : Unitization ℂ A, 0 ≤ x → 0 ≤ ψ x) →
-      (∀ x : Unitization ℂ A, 0 ≤ x →
-        (ψ x).re ≤ (CStarAlgebra.unitizationExtend ρ (B * x * C)).re) → ψ = 0 := Iff.rfl
+    IsSingularOnUnitization A ρ ↔ ∀ (ψ : WeakDual ℂ (Unitization ℂ A)),
+      IsUltraweaklyContinuousOnUnitization A ψ → (∀ x : Unitization ℂ A, 0 ≤ x → 0 ≤ ψ x) →
+      (∀ x : Unitization ℂ A, 0 ≤ x → (ψ x).re ≤ (CStarAlgebra.unitizationExtend ρ x).re) →
+      ψ = 0 := Iff.rfl
 
 omit [CompleteSpace H] in
 private lemma hasFiniteRange_rankOne (u v : H) :
@@ -356,26 +335,8 @@ lemma rankOne_mem_compactTwoSidedIdeal (u v : H) : rankOne ℂ u v ∈ KIdeal H 
 /-- View `rankOne ℂ u v` as an element of `CompactIdealSub H`. -/
 @[expose] noncomputable def rankOneCompact (u v : H) : CompactIdealSub H := ⟨rankOne ℂ u v,
   (KIdeal H).mem_toNonUnitalStarSubalgebra.mpr (rankOne_mem_compactTwoSidedIdeal u v)⟩
+attribute [nolint defsWithUnderscore] KIdeal CompactIdealSub mkWeakDualOfBound rankOneCompact
 @[simp] lemma coe_rankOneCompact (u v : H) : (rankOneCompact u v : H →L[ℂ] H) = rankOne ℂ u v := rfl
-omit [CompleteSpace H] in
-private lemma rankOne_polarization (u v : H) : (4 : ℂ) • rankOne ℂ u v =
-      rankOne ℂ (u + v) (u + v) - rankOne ℂ (u - v) (u - v) +
-      Complex.I • rankOne ℂ (u + Complex.I • v) (u + Complex.I • v) -
-      Complex.I • rankOne ℂ (u - Complex.I • v) (u - Complex.I • v) := by
-  ext x
-  have h1 : rankOne ℂ (u + v) (u + v) x - rankOne ℂ (u - v) (u - v) x =
-      (2 : ℂ) • (⟪u, x⟫_ℂ • v + ⟪v, x⟫_ℂ • u) := by
-    simp only [rankOne_apply, inner_add_left, inner_sub_left, smul_add, smul_sub,
-      add_smul, sub_smul]; module
-  have h2 : Complex.I • rankOne ℂ (u + Complex.I • v) (u + Complex.I • v) x -
-      Complex.I • rankOne ℂ (u - Complex.I • v) (u - Complex.I • v) x =
-      ((2 : ℂ) * ⟪v, x⟫_ℂ) • u - ((2 : ℂ) * ⟪u, x⟫_ℂ) • v := by
-    simp only [rankOne_apply, inner_add_left, inner_sub_left, inner_smul_left, Complex.conj_I,
-      smul_add, smul_sub, add_smul, sub_smul, smul_smul]
-    calc _ = (-2 * Complex.I ^ 2 * ⟪v, x⟫_ℂ) • u + (2 * Complex.I ^ 2 * ⟪u, x⟫_ℂ) • v := by module
-      _ = ((2 : ℂ) * ⟪v, x⟫_ℂ) • u - ((2 : ℂ) * ⟪u, x⟫_ℂ) • v := by rw [Complex.I_sq]; module
-  simp only [smul_apply, sub_apply, add_apply, rankOne_apply] at h1 h2 ⊢; rw [add_sub_assoc, h1, h2]
-  module
 private lemma exists_finset_rankOne_eq_of_hasFiniteRange {R : H →L[ℂ] H}
     (hR : (R : H →ₗ[ℂ] H).HasFiniteRange) :
     ∃ (n : ℕ) (u v : Fin n → H), R = ∑ i : Fin n, rankOne ℂ (u i) (v i) := by
@@ -407,10 +368,6 @@ private lemma state_eq_zero_of_vanish_finiteRange
     rw [weakDual_sub, hfin R hR_fin hR_mem, sub_zero]]
   exact (hρ_bound _).trans ((dist_eq_norm K R).symm.trans_le hdist.le)
 
-omit [CompleteSpace H] in
-private lemma rankOne_mul_clm_mul_rankOne (ξ : H) (T : H →L[ℂ] H) :
-    rankOne ℂ ξ ξ * T * rankOne ℂ ξ ξ = ⟪ξ, T ξ⟫_ℂ • rankOne ℂ ξ ξ := by
-  ext v; simp [mul_apply_eq_comp, rankOne_apply, smul_smul, mul_comm]
 lemma rankOne_self_isSelfAdjoint (ξ : H) : IsSelfAdjoint (rankOne ℂ ξ ξ) := by
   rw [IsSelfAdjoint, ContinuousLinearMap.star_eq_adjoint, eq_comm,
     ContinuousLinearMap.eq_adjoint_iff]; intro u v; simp [rankOne_apply]
@@ -522,25 +479,26 @@ private lemma stateCompactDensityOp_isCompactOperator (ρ : WeakDual ℂ (Compac
     exact hn.trans hPs_norm
   exact ContinuousLinearMap.isCompactOperator_of_nonneg_of_le_traceClass hR_nn le_rfl
     ((hR_pos.summable_re_inner_iff_mem_traceClass b).mp hsum_b)
-private lemma pure_state_compactTwoSidedIdeal_eq_vector_state
-    {ρ : WeakDual ℂ (CompactIdealSub H)}
-    (hρ : ρ ∈ extremePoints ℝ (TauCeti.stateSpace (CompactIdealSub H))) :
-    ∃ ζ : H, ‖ζ‖ = 1 ∧ ∀ k : CompactIdealSub H, ρ k = ⟪ζ, (k : H →L[ℂ] H) ζ⟫_ℂ := by
-  let R := stateCompactDensityOp ρ hρ.1; have hR_nn : 0 ≤ R := stateCompactDensityOp_nonneg ρ hρ.1
+private lemma exists_vectorState_le_of_mem_stateSpace_compactIdealSub
+    {ρ : WeakDual ℂ (CompactIdealSub H)} (hρ : ρ ∈ TauCeti.stateSpace (CompactIdealSub H)) :
+    ∃ (ζ : H) (c : ℝ), ‖ζ‖ = 1 ∧ 0 < c ∧ c ≤ 1 ∧
+      vectorState (CompactIdealSub H) ζ ∈ TauCeti.stateSpace (CompactIdealSub H) ∧
+      ∀ k : CompactIdealSub H, 0 ≤ k → (c : ℂ) * vectorState (CompactIdealSub H) ζ k ≤ ρ k := by
+  let R := stateCompactDensityOp ρ hρ; have hR_nn : 0 ≤ R := stateCompactDensityOp_nonneg ρ hρ
   obtain ⟨ι, u, ev, _, hu_ortho, hev_pos, _, _, _, hR_hasSum, _, _⟩ :=
     ContinuousLinearMap.exists_countable_orthonormal_hasSum_rankOne_of_isCompact_nonneg
-      hR_nn (stateCompactDensityOp_isCompactOperator ρ hρ.1)
+      hR_nn (stateCompactDensityOp_isCompactOperator ρ hρ)
   have hR_ne : R ≠ 0 := fun hR0 ↦ by
     have hvan := state_eq_zero_of_vanish_finiteRange (CompactIdealSub H)
       (fun _ hx ↦ (KIdeal H).mem_toNonUnitalStarSubalgebra.mpr hx)
-      (TauCeti.norm_apply_le_of_mem_stateSpace hρ.1) fun S hS hS_mem ↦ by
+      (TauCeti.norm_apply_le_of_mem_stateSpace hρ) fun S hS hS_mem ↦ by
         obtain ⟨n, a, b, rfl⟩ := exists_finset_rankOne_eq_of_hasFiniteRange hS
         rw [show (⟨∑ i : Fin n, rankOne ℂ (a i) (b i), hS_mem⟩ : CompactIdealSub H) =
           ∑ i : Fin n, rankOneCompact (a i) (b i) from Subtype.ext (by simp), weakDual_sum]
         refine Finset.sum_eq_zero fun i _ ↦ ?_
-        rw [← inner_stateCompactDensityOp_apply ρ hρ.1 (b i) (a i)]
+        rw [← inner_stateCompactDensityOp_apply ρ hρ (b i) (a i)]
         change ⟪R (b i), a i⟫_ℂ = 0; rw [hR0, zero_apply, inner_zero_left]
-    have hnorm1 := TauCeti.norm_toStrongDual_of_mem_stateSpace hρ.1
+    have hnorm1 := TauCeti.norm_toStrongDual_of_mem_stateSpace hρ
     rw [show WeakDual.toStrongDual ρ = 0 from ContinuousLinearMap.ext fun k ↦
       hvan k.1 (ContinuousLinearMap.mem_compactTwoSidedIdeal_iff.mp
         ((KIdeal H).mem_toNonUnitalStarSubalgebra.mp k.2)) k.2, norm_zero] at hnorm1
@@ -555,18 +513,17 @@ private lemma pure_state_compactTwoSidedIdeal_eq_vector_state
   have hω₀_Eζ : ω₀ (rankOneCompact ζ ζ) = 1 := by
     rw [vectorState_apply, coe_rankOneCompact, (rankOne_self_norm_and_apply hζ).2,
       inner_self_eq_norm_sq_to_K, hζ]; norm_num
-  have hω₀_mem : ω₀ ∈ TauCeti.stateSpace (CompactIdealSub H) :=
-    vectorState_mem_stateSpace (CompactIdealSub H) hζ hEζ_norm.le hω₀_Eζ
+  have hω₀_mem := vectorState_mem_stateSpace (CompactIdealSub H) hζ hEζ_norm.le hω₀_Eζ
   have hω₀_pos (k : CompactIdealSub H) (hk : 0 ≤ k) : 0 ≤ ω₀ k :=
     TauCeti.map_nonneg_of_mem_stateSpace hω₀_mem hk
-  have hdom : ∀ k : CompactIdealSub H, 0 ≤ k → (c : ℂ) * ω₀ k ≤ ρ k := by
-    intro k hk; let S : H →L[ℂ] H := CFC.sqrt (k : H →L[ℂ] H)
+  have hdom : ∀ k : CompactIdealSub H, 0 ≤ k → (c : ℂ) * ω₀ k ≤ ρ k := fun k hk ↦ by
+    let S : H →L[ℂ] H := CFC.sqrt (k : H →L[ℂ] H)
     have hS_sa : IsSelfAdjoint S := (CFC.sqrt_nonneg _).isSelfAdjoint
     have hS_mul : S * S = (k : H →L[ℂ] H) := CFC.sqrt_mul_sqrt_self _ (Subtype.coe_le_coe.mpr hk)
     by_cases hSζ : S ζ = 0
     · rw [show ω₀ k = 0 by
         rw [vectorState_apply, ← hS_mul, mul_apply_eq_comp, hSζ, map_zero, inner_zero_right],
-        mul_zero]; exact TauCeti.map_nonneg_of_mem_stateSpace hρ.1 hk
+        mul_zero]; exact TauCeti.map_nonneg_of_mem_stateSpace hρ hk
     · let e : H := unitize (S ζ); let w : H := S e
       have hrank_le : (rankOneCompact w w : H →L[ℂ] H) ≤ (k : H →L[ℂ] H) := by
         rw [coe_rankOneCompact]; have hrank_eq : S * rankOne ℂ e e * S = rankOne ℂ w w := by
@@ -578,7 +535,7 @@ private lemma pure_state_compactTwoSidedIdeal_eq_vector_state
         exact conj_nonneg_of_nonneg (sub_nonneg.mpr (rankOne_self_le_one (norm_unitize hSζ))) hS_sa
       have hρ_le : ρ (rankOneCompact w w) ≤ ρ k := by
         rw [← sub_nonneg, ← weakDual_sub]
-        exact TauCeti.map_nonneg_of_mem_stateSpace hρ.1
+        exact TauCeti.map_nonneg_of_mem_stateSpace hρ
           (Subtype.coe_le_coe.mp (sub_nonneg.mpr hrank_le))
       have hR_inner : c * ‖⟪ζ, w⟫_ℂ‖ ^ 2 ≤ (⟪R w, w⟫_ℂ).re := by
         have hre_w := hasSum_inner_of_hasSum_rankOne hR_hasSum w
@@ -591,36 +548,47 @@ private lemma pure_state_compactTwoSidedIdeal_eq_vector_state
         have hzw : ⟪ζ, w⟫_ℂ = (‖S ζ‖ : ℂ) := by
           have hne : ((‖S ζ‖ : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hSζ)
           dsimp [w, e]; rw [unitize_def, map_smul, inner_smul_right, hSS,
-            inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal]
-          rw [sq, ← mul_assoc, inv_mul_cancel₀ hne, one_mul]
+            inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal, sq, ← mul_assoc,
+            inv_mul_cancel₀ hne, one_mul]
         have hω₀k_eq : ω₀ k = ((‖S ζ‖ ^ 2 : ℝ) : ℂ) := by
           rw [vectorState_apply, ← hS_mul, mul_apply_eq_comp, hSS, inner_self_eq_norm_sq_to_K]
           push_cast; rfl
         rw [hzw, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _), hω₀k_eq, Complex.ofReal_re]
-      rw [← inner_stateCompactDensityOp_apply ρ hρ.1 w w] at hρ_le; rw [← sub_nonneg]
+      rw [← inner_stateCompactDensityOp_apply ρ hρ w w] at hρ_le; rw [← sub_nonneg]
       refine Complex.nonneg_iff.mpr ⟨?_, ?_⟩
       · rw [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
           zero_mul, sub_zero, sub_nonneg, ← hinner_zw]
         exact hR_inner.trans (sub_nonneg.mp (Complex.nonneg_iff.mp (sub_nonneg.mpr hρ_le)).1)
       · rw [Complex.sub_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
           zero_mul, add_zero, ← (Complex.nonneg_iff.mp (hω₀_pos k hk)).2, mul_zero, sub_zero]
-        exact (Complex.nonneg_iff.mp (TauCeti.map_nonneg_of_mem_stateSpace hρ.1 hk)).2
+        exact (Complex.nonneg_iff.mp (TauCeti.map_nonneg_of_mem_stateSpace hρ hk)).2
   have hc_le_one : c ≤ 1 := by
-    have h1 := hdom (rankOneCompact ζ ζ) (Subtype.coe_le_coe.mp
-      (show ((0 : CompactIdealSub H) : H →L[ℂ] H) ≤ (rankOneCompact ζ ζ : H →L[ℂ] H) from
-        rankOne_self_nonneg ζ))
+    have h1 := hdom (rankOneCompact ζ ζ) (Subtype.coe_le_coe.mp (rankOne_self_nonneg ζ))
     rw [hω₀_Eζ, mul_one] at h1
     exact (by simpa using (Complex.nonneg_iff.mp (sub_nonneg.mpr h1)).1 :
       c ≤ (ρ (rankOneCompact ζ ζ)).re).trans ((Complex.re_le_norm _).trans
-        ((TauCeti.norm_apply_le_of_mem_stateSpace hρ.1 _).trans_eq hEζ_norm))
+        ((TauCeti.norm_apply_le_of_mem_stateSpace hρ _).trans_eq hEζ_norm))
+  exact ⟨ζ, c, hζ, hc_pos, hc_le_one, hω₀_mem, hdom⟩
+private lemma pure_state_compactTwoSidedIdeal_eq_vector_state
+    {ρ : WeakDual ℂ (CompactIdealSub H)}
+    (hρ : ρ ∈ extremePoints ℝ (TauCeti.stateSpace (CompactIdealSub H))) :
+    ∃ ζ : H, ‖ζ‖ = 1 ∧ ∀ k : CompactIdealSub H, ρ k = ⟪ζ, (k : H →L[ℂ] H) ζ⟫_ℂ := by
+  obtain ⟨ζ, c, hζ, hc_pos, hc_le_one, hω₀_mem, hdom⟩ :=
+    exists_vectorState_le_of_mem_stateSpace_compactIdealSub hρ.1
+  let ω₀ := vectorState (CompactIdealSub H) ζ
+  have hω₀_pos (k : CompactIdealSub H) (hk : 0 ≤ k) : 0 ≤ ω₀ k :=
+    TauCeti.map_nonneg_of_mem_stateSpace hω₀_mem hk
   have hne := (CStarAlgebra.increasingApproximateUnit (CompactIdealSub H)).neBot
-  have hlim_ρ := by
+  have hlim_ρ : Tendsto (fun e : CompactIdealSub H ↦ ρ e)
+      (CStarAlgebra.approximateUnit (CompactIdealSub H)) (𝓝 (1 : ℂ)) := by
     simpa [TauCeti.norm_toStrongDual_of_mem_stateSpace hρ.1] using
       WeakDual.tendsto_approximateUnit_norm_of_map_nonneg
-        (fun _ ha ↦ TauCeti.map_nonneg_of_mem_stateSpace hρ.1 ha)
-  have hlim_ω₀ := by
-    simpa [TauCeti.norm_toStrongDual_of_mem_stateSpace hω₀_mem] using
-      WeakDual.tendsto_approximateUnit_norm_of_map_nonneg hω₀_pos
+        fun _ ha ↦ TauCeti.map_nonneg_of_mem_stateSpace hρ.1 ha
+  have hlim_ω₀ : Tendsto (fun e : CompactIdealSub H ↦ ω₀ e)
+      (CStarAlgebra.approximateUnit (CompactIdealSub H)) (𝓝 (1 : ℂ)) := by
+    have h := WeakDual.tendsto_approximateUnit_norm_of_map_nonneg hω₀_pos
+    rwa [show ‖WeakDual.toStrongDual ω₀‖ = 1 from
+      TauCeti.norm_toStrongDual_of_mem_stateSpace hω₀_mem, Complex.ofReal_one] at h
   have hρ_eq_ω₀ : ρ = ω₀ := by
     rcases eq_or_lt_of_le hc_le_one with hc1 | hc_lt1
     · have hdiff_pos : ∀ k : CompactIdealSub H, 0 ≤ k → 0 ≤ (ρ - ω₀) k := fun k hk ↦ by
@@ -644,14 +612,11 @@ private lemma pure_state_compactTwoSidedIdeal_eq_vector_state
         have h1 := (tendsto_const_nhds (x := ((1 - c)⁻¹ : ℂ))).mul
           (hlim_ρ.sub ((tendsto_const_nhds (x := (c : ℂ))).mul hlim_ω₀))
         have hval : ((1 - c)⁻¹ : ℂ) * (1 - (c : ℂ) * 1) = 1 := by
-          have hne0 : (1 - (c : ℂ)) ≠ 0 := by exact_mod_cast h1c_pos.ne'
-          field_simp [hne0]
+          field_simp [show (1 - (c : ℂ)) ≠ 0 by exact_mod_cast h1c_pos.ne']
         rw [hval] at h1; exact h1.congr fun e ↦ by
           change (1 - (c : ℂ))⁻¹ * (ρ e - (c : ℂ) * ω₀ e) =
             (((1 - c)⁻¹ : ℝ) • (WeakDual.toStrongDual ρ - c • WeakDual.toStrongDual ω₀)) e
-          rw [smul_apply, sub_apply, smul_apply, WeakDual.toStrongDual_apply,
-            WeakDual.toStrongDual_apply, Complex.real_smul, Complex.real_smul, Complex.ofReal_inv,
-            Complex.ofReal_sub, Complex.ofReal_one]
+          simp [smul_apply, sub_apply, WeakDual.toStrongDual_apply, Complex.real_smul]
       have hψ_norm : ‖WeakDual.toStrongDual ψ‖ = 1 := Complex.ofReal_inj.mp (tendsto_nhds_unique
         (WeakDual.tendsto_approximateUnit_norm_of_map_nonneg hψ_pos) hlim_ψ)
       exact (hρ.2 hω₀_mem (TauCeti.mem_stateSpace_iff.mpr ⟨hψ_pos, hψ_norm⟩)
@@ -844,8 +809,7 @@ theorem pure_state_dichotomy_compactOperators_le
       have h1 := ((innerSL ℂ ξ_ρ).continuous.tendsto ξ_ρ).comp htend_ξ
       change Tendsto (fun e : CompactIdealSub H ↦ ⟪ξ_ρ, π_K e ξ_ρ⟫_ℂ)
         (CStarAlgebra.approximateUnit (CompactIdealSub H)) (𝓝 ⟪ξ_ρ, ξ_ρ⟫_ℂ) at h1
-      rw [inner_self_eq_norm_sq_to_K, hξ_norm] at h1
-      norm_num at h1
+      rw [inner_self_eq_norm_sq_to_K, hξ_norm] at h1; norm_num at h1
       exact h1.congr fun e ↦ hinner_K e
     have hρK_pos : ∀ k : CompactIdealSub H, 0 ≤ k → 0 ≤ ρ_K k := fun k hk ↦ by
       rw [TauCeti.pullbackFunctional_apply]
@@ -873,8 +837,7 @@ theorem pure_state_dichotomy_compactOperators_le
       have h1 := (((innerSL ℂ ξ_ρ).comp (π T)).continuous.tendsto ξ_ρ).comp htend_ξ
       change Tendsto (fun e ↦ ⟪ξ_ρ, π T (π_K e ξ_ρ)⟫_ℂ)
         (CStarAlgebra.approximateUnit (CompactIdealSub H)) (𝓝 ⟪ξ_ρ, π T ξ_ρ⟫_ℂ) at h1
-      rw [hinner_A T] at h1
-      exact h1.congr fun e ↦ by
+      rw [hinner_A T] at h1; exact h1.congr fun e ↦ by
         rw [← hinner_A (T * ι_KA e), map_mul, mul_apply_eq_comp]; rfl
     have hlim2 : Tendsto (fun e : CompactIdealSub H ↦ ρ (T * ι_KA e))
         (CStarAlgebra.approximateUnit (CompactIdealSub H)) (𝓝 ⟪ζ, (T : H →L[ℂ] H) ζ⟫_ℂ) := by
@@ -914,13 +877,8 @@ private lemma exists_ultraweak_finiteRange_near_one
     let tot : ℝ := ∑' n : ℕ, ‖p.2 n‖ * ‖p.1 n‖
     have ht_lim : Tendsto
         (fun N : ℕ ↦ 2 * (tot - ∑ n ∈ Finset.range N, ‖p.2 n‖ * ‖p.1 n‖)) atTop (𝓝 0) := by
-      have h1 : Tendsto
-          (fun N : ℕ ↦ 2 * (tot - ∑ n ∈ Finset.range N, ‖p.2 n‖ * ‖p.1 n‖))
-          atTop (𝓝 (2 * (tot - tot))) :=
-        (tendsto_const_nhds (x := (2 : ℝ))).mul
-          ((tendsto_const_nhds (x := tot)).sub
-            (HasSum.tendsto_sum_nat (summable_lp_norm_mul p).hasSum))
-      rwa [sub_self, mul_zero] at h1
+      simpa [tot] using (tendsto_const_nhds (x := (2 : ℝ))).mul ((tendsto_const_nhds (x := tot)).sub
+        (HasSum.tendsto_sum_nat (summable_lp_norm_mul p).hasSum))
     have ht_tail : Tendsto
         (fun N : ℕ ↦ 2 * ∑' n : {n : ℕ // n ∉ Finset.range N}, ‖p.2 n‖ * ‖p.1 n‖)
         atTop (𝓝 0) := ht_lim.congr fun N ↦ by
@@ -1019,105 +977,152 @@ theorem exists_vector_state_of_ultraweak_continuous
     simp only [fst_one, one_smul, snd_one, ZeroMemClass.coe_zero, add_zero, hΦ_one] at h1
     exact one_ne_zero h1
 
-/-- **Clause (ii) of the pure state dichotomy**: if `ρ` is a pure state of a norm-closed
+private lemma sub_proj_conj_nonneg_unitization {B : Type*} [NonUnitalCStarAlgebra B]
+    {x S E : Unitization ℂ B}
+    (hS_sa : IsSelfAdjoint S) (hS_mul : S * S = x) (hE_sa : star E = E) (hE_idem : E * E = E) :
+    0 ≤ x - S * E * S := by
+  rw [show x - S * E * S = star ((1 - E) * S) * ((1 - E) * S) by
+    rw [star_mul, star_sub, star_one, hE_sa, hS_sa.star_eq, ← hS_mul]
+    calc S * S - S * E * S = S * (1 - E - E + E * E) * S := by rw [hE_idem]; noncomm_ring
+      _ = (S * (1 - E)) * ((1 - E) * S) := by noncomm_ring]
+  exact star_mul_self_nonneg _
+
+private lemma vectorState_re_le_unitizationExtend
+    {A : NonUnitalStarSubalgebra ℂ (H →L[ℂ] H)} [IsClosed (A : Set (H →L[ℂ] H))]
+    (hKA : (KIdeal H : Set (H →L[ℂ] H)) ⊆ A)
+    {ρ : WeakDual ℂ A} (hρ_state : ρ ∈ TauCeti.stateSpace A) {ζ : H} {c : ℝ}
+    (hdom : ∀ k : CompactIdealSub H, 0 ≤ k →
+      (c : ℂ) * ⟪ζ, (k : H →L[ℂ] H) ζ⟫_ℂ ≤
+        ρ ⟨k.1, hKA ((KIdeal H).mem_toNonUnitalStarSubalgebra.mp k.2)⟩)
+    {x : A⁺¹} (hx : 0 ≤ x) :
+    ((c : ℂ) * ⟪ζ, unitizationToCLM A x ζ⟫_ℂ).re ≤ (CStarAlgebra.unitizationExtend ρ x).re := by
+  let φ := CStarAlgebra.unitizationExtend ρ
+  have hφ_state := CStarAlgebra.unitizationExtend_mem_stateSpace hρ_state
+  obtain ⟨S, hS_sa, hS_mul⟩ : ∃ S : A⁺¹, IsSelfAdjoint S ∧ S * S = x :=
+    ⟨CFC.sqrt x, (CFC.sqrt_nonneg x).isSelfAdjoint, CFC.sqrt_mul_sqrt_self x hx⟩
+  let T := unitizationToCLM A S; have hT_sa : IsSelfAdjoint T := hS_sa.map (unitizationToCLM A)
+  have hψ_val : (c : ℂ) * ⟪ζ, unitizationToCLM A x ζ⟫_ℂ = (c : ℂ) * ((‖T ζ‖ ^ 2 : ℝ) : ℂ) := by
+    rw [← hS_mul, map_mul]; change (c : ℂ) * ⟪ζ, (T * T) ζ⟫_ℂ = _
+    rw [mul_apply_eq_comp, ← ContinuousLinearMap.adjoint_inner_left,
+      ← ContinuousLinearMap.star_eq_adjoint, hT_sa.star_eq, inner_self_eq_norm_sq_to_K]
+    push_cast; rfl
+  by_cases hTζ : T ζ = 0
+  · rw [hψ_val, hTζ, norm_zero, zero_pow two_ne_zero, Complex.ofReal_zero, mul_zero,
+      Complex.zero_re]
+    exact (Complex.nonneg_iff.mp (TauCeti.map_nonneg_of_mem_stateSpace hφ_state hx)).1
+  · let e : H := unitize (T ζ); have he : ‖e‖ = 1 := norm_unitize hTζ
+    let E : A⁺¹ := ((⟨rankOne ℂ e e, hKA (rankOne_mem_compactTwoSidedIdeal e e)⟩ : A) : A⁺¹)
+    have hE_sa : star E = E := by
+      rw [← inr_star]; congr 1; exact Subtype.ext (rankOne_self_isSelfAdjoint e)
+    have hE_idem : E * E = E := by
+      rw [← inr_mul]; congr 1; exact Subtype.ext (rankOne_self_idempotent he)
+    have hdiff_nn := sub_proj_conj_nonneg_unitization hS_sa hS_mul hE_sa hE_idem
+    have hSES_eq : S * E * S = ((⟨rankOne ℂ (T e) (T e),
+        hKA (rankOne_mem_compactTwoSidedIdeal (T e) (T e))⟩ : A) : A⁺¹) := by
+      have hfst : (S * E * S).fst = 0 := by simp [E]
+      have hsnd : ((S * E * S).snd : H →L[ℂ] H) = rankOne ℂ (T e) (T e) := by
+        have h1 : unitizationToCLM A (S * E * S) = ((S * E * S).snd : H →L[ℂ] H) := by
+          rw [unitizationToCLM_apply, hfst, zero_smul, zero_add]
+        have hE_clm : unitizationToCLM A E = rankOne ℂ e e := by
+          rw [unitizationToCLM_apply, fst_inr, zero_smul, zero_add, snd_inr]
+        rw [← h1, map_mul, map_mul, hE_clm]; change T * rankOne ℂ e e * T = rankOne ℂ (T e) (T e)
+        ext v; simp only [mul_apply_eq_comp, rankOne_apply, map_smul,
+          ← ContinuousLinearMap.adjoint_inner_right,
+          ← ContinuousLinearMap.star_eq_adjoint, hT_sa.star_eq]
+      exact Unitization.ext hfst (Subtype.ext hsnd)
+    have hTeζ : ⟪ζ, rankOne ℂ (T e) (T e) ζ⟫_ℂ = ((‖T ζ‖ ^ 2 : ℝ) : ℂ) := by
+      have he_inn : ⟪T e, ζ⟫_ℂ = (‖T ζ‖ : ℂ) := by
+        have hne0 : ((‖T ζ‖ : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hTζ)
+        dsimp [e]; rw [← ContinuousLinearMap.adjoint_inner_right,
+          ← ContinuousLinearMap.star_eq_adjoint, hT_sa.star_eq, unitize_def, inner_smul_left,
+          Complex.conj_inv, Complex.conj_ofReal, inner_self_eq_norm_sq_to_K,
+          RCLike.ofReal_eq_complex_ofReal, sq, ← mul_assoc, inv_mul_cancel₀ hne0, one_mul]
+      rw [inner_self_rankOne_self, he_inn, Complex.norm_real,
+        Real.norm_of_nonneg (norm_nonneg _), Complex.ofReal_pow]
+    have hdom_x : (c : ℂ) * ⟪ζ, unitizationToCLM A x ζ⟫_ℂ ≤ φ x := by
+      have hle1 := hdom (rankOneCompact (T e) (T e)) (Subtype.coe_le_coe.mp (rankOne_self_nonneg _))
+      have h1 : (c : ℂ) * ⟪ζ, unitizationToCLM A x ζ⟫_ℂ =
+          (c : ℂ) * ⟪ζ, (rankOneCompact (T e) (T e) : H →L[ℂ] H) ζ⟫_ℂ := by
+        rw [coe_rankOneCompact, hTeζ, hψ_val]
+      have h2 : φ (S * E * S) = ρ ⟨rankOne ℂ (T e) (T e),
+          hKA (rankOne_mem_compactTwoSidedIdeal (T e) (T e))⟩ := by
+        rw [hSES_eq]; exact CStarAlgebra.unitizationExtend_inr ρ _
+      have h3 : φ (S * E * S) ≤ φ x := sub_nonneg.mp (by
+        rw [← weakDual_sub]; exact TauCeti.map_nonneg_of_mem_stateSpace hφ_state hdiff_nn)
+      rw [h1]; exact hle1.trans (h2 ▸ h3)
+    have hsub := (Complex.nonneg_iff.mp (sub_nonneg.mpr hdom_x)).1
+    rwa [Complex.sub_re, sub_nonneg] at hsub
+/-- **Clause (ii) of the pure state dichotomy**: if `ρ` is a state of a norm-closed
 $C^*$-algebra `A ⊆ H →L[ℂ] H` containing `ContinuousLinearMap.compactTwoSidedIdeal ℂ H` and
 `ρ` is singular on `A⁺¹`, then `ρ` vanishes identically on
 `ContinuousLinearMap.compactTwoSidedIdeal ℂ H`. -/
 theorem vanish_compactTwoSidedIdeal_of_singular
     (A : NonUnitalStarSubalgebra ℂ (H →L[ℂ] H)) [IsClosed (A : Set (H →L[ℂ] H))]
     (hKA : (ContinuousLinearMap.compactTwoSidedIdeal ℂ H : Set (H →L[ℂ] H)) ⊆ A)
-    {ρ : WeakDual ℂ A} (hρ_state : ρ ∈ TauCeti.stateSpace A)
-    (hsing : IsSingularOnUnitization A ρ) :
+    {ρ : WeakDual ℂ A} (hρ_state : ρ ∈ TauCeti.stateSpace A) (hsing : IsSingularOnUnitization A ρ) :
     ∀ K : H →L[ℂ] H, IsCompactOperator K → ∀ hK : K ∈ A, ρ ⟨K, hK⟩ = 0 := by
-  let φ := CStarAlgebra.unitizationExtend ρ
-  have hφ_state : φ ∈ TauCeti.stateSpace (Unitization ℂ A) :=
-    CStarAlgebra.unitizationExtend_mem_stateSpace hρ_state
-  have hrank_self (ξ : H) (hξ : ‖ξ‖ = 1) :
-      ρ ⟨rankOne ℂ ξ ξ, hKA (rankOne_mem_compactTwoSidedIdeal ξ ξ)⟩ = 0 := by
-    let E_op : H →L[ℂ] H := rankOne ℂ ξ ξ
-    let E : Unitization ℂ A := ((⟨E_op, hKA (rankOne_mem_compactTwoSidedIdeal ξ ξ)⟩ : A) : A⁺¹)
-    have hE_sa : IsSelfAdjoint E := by
-      rw [IsSelfAdjoint, ← inr_star]; congr 1; exact Subtype.ext (rankOne_self_isSelfAdjoint ξ)
-    have hE_idem : E * E = E := by
-      rw [← inr_mul]; congr 1; exact Subtype.ext (rankOne_self_idempotent hξ)
-    have hE_nn : (0 : A⁺¹) ≤ E := by
-      rw [← hE_idem]; nth_rw 1 [← hE_sa.star_eq]; exact star_mul_self_nonneg E
-    let c : ℝ := (φ E).re
-    have hφE_eq : φ E = (c : ℂ) := Complex.ext rfl
-      (Complex.nonneg_iff.mp (TauCeti.map_nonneg_of_mem_stateSpace hφ_state hE_nn)).2.symm
-    have hmul_id : ∀ x : A⁺¹, E * x * E = ⟪ξ, unitizationToCLM A x ξ⟫_ℂ • E := fun x ↦ by
-      apply Unitization.ext
-      · simp [E]
-      · ext v; simp only [E, snd_mul, fst_mul, zero_mul, snd_smul, snd_inr, fst_inr,
-          AddMemClass.coe_add, MulMemClass.coe_mul, SetLike.val_smul, zero_smul, zero_add,
-          add_mul, smul_mul_assoc, smul_apply, add_apply, unitizationToCLM_apply, mul_apply_eq_comp]
-        change x.toProd.1 • (E_op * E_op) v + (E_op * (x.snd : H →L[ℂ] H) * E_op) v =
-          ⟪ξ, (x.toProd.1 • (1 : H →L[ℂ] H) + (x.snd : H →L[ℂ] H)) ξ⟫_ℂ • E_op v
-        rw [rankOne_self_idempotent hξ, rankOne_mul_clm_mul_rankOne ξ (x.snd : H →L[ℂ] H),
-          smul_apply, add_apply, smul_apply, one_apply_eq_self, inner_add_right, inner_smul_right,
-          inner_self_eq_norm_sq_to_K, hξ]; simp only [E_op, rankOne_apply]; module
-    let ψ : WeakDual ℂ A⁺¹ := mkWeakDualOfCont
-      { toFun := fun x ↦ (c : ℂ) * ⟪ξ, unitizationToCLM A x ξ⟫_ℂ,
-        map_add' := fun _ _ ↦ by rw [map_add, add_apply, inner_add_right, mul_add],
-        map_smul' := fun _ _ ↦ by
-          rw [map_smul, smul_apply, inner_smul_right, RingHom.id_apply, smul_eq_mul]; ring }
-      (continuous_const.mul (((innerSL ℂ ξ).comp (ContinuousLinearMap.apply ℂ H ξ)).continuous.comp
-        ((Unitization.continuous_fst.smul continuous_const).add
-          (continuous_subtype_val.comp Unitization.continuous_snd))))
-    have hψ_uw : IsUltraweaklyContinuousOnUnitization A ψ :=
-      ⟨{ toFun := fun T : ContinuousLinearMapUltraweak ℂ H H ↦ (c : ℂ) * ⟪ξ, T.toCLM ξ⟫_ℂ,
-         map_add' := fun S T ↦ by
-           change (c : ℂ) * ⟪ξ, (S.toCLM + T.toCLM) ξ⟫_ℂ = _
-           rw [add_apply, inner_add_right, mul_add],
-         map_smul' := fun z T ↦ by
-           change (c : ℂ) * ⟪ξ, (z • T.toCLM) ξ⟫_ℂ = _
-           rw [smul_apply, inner_smul_right, RingHom.id_apply, smul_eq_mul]; ring,
-         cont := continuous_const.mul
-           ((ContinuousLinearMapUltraweak.continuous_inner_ampliation_apply
-             (lp.single 2 (0 : ℕ) ξ) (lp.single 2 (0 : ℕ) ξ)).congr
-             (g := fun T : ContinuousLinearMapUltraweak ℂ H H ↦ ⟪ξ, T.toCLM ξ⟫_ℂ)
-             fun T ↦ by simp [lp.inner_single_left]) }, fun _ ↦ rfl⟩
-    have hψ_eq_φ : ∀ x : A⁺¹, ψ x = φ (E * x * E) := fun x ↦ by
-      rw [hmul_id x, weakDual_smul, hφE_eq, mul_comm]; rfl
-    have hψ_pos : ∀ x : A⁺¹, 0 ≤ x → 0 ≤ ψ x := fun x hx ↦
-      hψ_eq_φ x ▸ TauCeti.map_nonneg_of_mem_stateSpace hφ_state (conj_nonneg_of_nonneg hx hE_sa)
-    have hψ1 := DFunLike.congr_fun (hsing E E ψ hψ_uw (fun x hx ↦ hψ_eq_φ x ▸ hψ_pos x hx)
-      hψ_pos (fun x _ ↦ by rw [hψ_eq_φ x])) (1 : A⁺¹)
-    change (c : ℂ) * ⟪ξ, unitizationToCLM A 1 ξ⟫_ℂ = 0 at hψ1
-    rw [unitizationToCLM_apply, fst_one, snd_one, one_smul, ZeroMemClass.coe_zero, add_zero,
-      one_apply_eq_self, inner_self_eq_norm_sq_to_K, hξ] at hψ1
-    norm_num at hψ1; have hφE0 : φ E = 0 := by rw [hφE_eq, hψ1, Complex.ofReal_zero]
-    rwa [CStarAlgebra.unitizationExtend_inr] at hφE0
-  have hrank_diag (w : H) : ρ ⟨rankOne ℂ w w, hKA (rankOne_mem_compactTwoSidedIdeal w w)⟩ = 0 := by
-    by_cases hw : w = 0
-    · subst hw; rw [show (⟨rankOne ℂ (0 : H) 0,
-        hKA (rankOne_mem_compactTwoSidedIdeal 0 0)⟩ : A) = 0 by ext; simp]; exact map_zero ρ
-    · have hw_eq : rankOne ℂ w w = ((‖w‖ ^ 2 : ℝ) : ℂ) • rankOne ℂ (unitize w) (unitize w) := by
-        ext v; simp only [unitize_def, rankOne_apply, smul_apply, inner_smul_left,
-          Complex.conj_inv, Complex.conj_ofReal, smul_smul]
-        have hne : (‖w‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hw)
-        push_cast; field_simp [hne]
-      rw [show (⟨rankOne ℂ w w, hKA (rankOne_mem_compactTwoSidedIdeal w w)⟩ : A) =
-          ((‖w‖ ^ 2 : ℝ) : ℂ) • ⟨rankOne ℂ (unitize w) (unitize w),
-            hKA (rankOne_mem_compactTwoSidedIdeal _ _)⟩ from Subtype.ext hw_eq,
-        weakDual_smul, hrank_self _ (norm_unitize hw), mul_zero]
-  have hrank_all (u v : H) : ρ ⟨rankOne ℂ u v, hKA (rankOne_mem_compactTwoSidedIdeal u v)⟩ = 0 := by
-    let mkR (a : H) : A := ⟨rankOne ℂ a a, hKA (rankOne_mem_compactTwoSidedIdeal a a)⟩
-    have hpol_A : (4 : ℂ) • (⟨rankOne ℂ u v, hKA (rankOne_mem_compactTwoSidedIdeal u v)⟩ : A) =
-        mkR (u + v) - mkR (u - v) + Complex.I • mkR (u + Complex.I • v) -
-        Complex.I • mkR (u - Complex.I • v) := Subtype.ext (rankOne_polarization u v)
-    have h4 : (4 : ℂ) • ρ ⟨rankOne ℂ u v, hKA (rankOne_mem_compactTwoSidedIdeal u v)⟩ = 0 := by
-      rw [smul_eq_mul, ← weakDual_smul, hpol_A, weakDual_sub, weakDual_add, weakDual_sub,
-        weakDual_smul, weakDual_smul, hrank_diag, hrank_diag, hrank_diag, hrank_diag]; simp
-    exact (smul_eq_zero.mp h4).resolve_left (by norm_num)
-  exact state_eq_zero_of_vanish_finiteRange A hKA
-    (TauCeti.norm_apply_le_of_mem_stateSpace hρ_state) fun R hR hR_mem ↦ by
-      obtain ⟨n, a, b, rfl⟩ := exists_finset_rankOne_eq_of_hasFiniteRange hR
-      rw [show (⟨∑ i : Fin n, rankOne ℂ (a i) (b i), hR_mem⟩ : A) = ∑ i : Fin n,
-        ⟨rankOne ℂ (a i) (b i), hKA (rankOne_mem_compactTwoSidedIdeal (a i) (b i))⟩ from
-        Subtype.ext (by simp), weakDual_sum]; exact Finset.sum_eq_zero fun i _ ↦ hrank_all _ _
+  by_contra! hne; obtain ⟨K₀, hK₀_cpt, _, hK₀_ne⟩ := hne
+  let j : CompactIdealSub H →⋆ₙₐ[ℂ] A :=
+    { toFun := fun k ↦ ⟨k.1, hKA ((KIdeal H).mem_toNonUnitalStarSubalgebra.mp k.2)⟩
+      map_smul' := fun _ _ ↦ rfl, map_zero' := rfl, map_add' := fun _ _ ↦ rfl,
+      map_mul' := fun _ _ ↦ rfl, map_star' := fun _ ↦ rfl }
+  let ρ_K := TauCeti.pullbackFunctional (CompactIdealSub H) j ρ
+  have hρK_ne : WeakDual.toStrongDual ρ_K ≠ 0 := fun h0 ↦ hK₀_ne <| by
+    simpa [ρ_K, j] using DFunLike.congr_fun h0 ⟨K₀, (KIdeal H).mem_toNonUnitalStarSubalgebra.mpr
+      (ContinuousLinearMap.mem_compactTwoSidedIdeal_iff.mpr hK₀_cpt)⟩
+  let r : ℝ := ‖WeakDual.toStrongDual ρ_K‖; have hr_pos : 0 < r := norm_pos_iff.mpr hρK_ne
+  let σ : WeakDual ℂ (CompactIdealSub H) := (r⁻¹ : ℝ) • ρ_K
+  have hσ_mem : σ ∈ TauCeti.stateSpace (CompactIdealSub H) := TauCeti.mem_stateSpace_iff.mpr
+    ⟨fun k hk ↦ by
+      change 0 ≤ ((r⁻¹ : ℝ) • WeakDual.toStrongDual ρ_K) k
+      rw [smul_apply, Complex.real_smul, WeakDual.toStrongDual_apply,
+        TauCeti.pullbackFunctional_apply]
+      exact mul_nonneg (Complex.zero_le_real.mpr (inv_nonneg.mpr hr_pos.le))
+        (TauCeti.map_nonneg_of_mem_stateSpace hρ_state (Subtype.coe_le_coe.mp hk)),
+    by change ‖(r⁻¹ : ℝ) • WeakDual.toStrongDual ρ_K‖ = 1
+       rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hr_pos.le), inv_mul_cancel₀ hr_pos.ne']⟩
+  obtain ⟨ζ, c', hζ, hc'_pos, _, _, hdom'⟩ :=
+    exists_vectorState_le_of_mem_stateSpace_compactIdealSub hσ_mem
+  let c : ℝ := r * c'; have hc_pos : 0 < c := mul_pos hr_pos hc'_pos
+  have hdom : ∀ k : CompactIdealSub H, 0 ≤ k → (c : ℂ) * ⟪ζ, (k : H →L[ℂ] H) ζ⟫_ℂ ≤ ρ (j k) :=
+    fun k hk ↦ by
+      have h1 := mul_le_mul_of_nonneg_left (hdom' k hk) (Complex.zero_le_real.mpr hr_pos.le)
+      have hσk : (r : ℂ) * σ k = ρ (j k) := by
+        change (r : ℂ) * ((r⁻¹ : ℝ) • WeakDual.toStrongDual ρ_K) k = ρ (j k)
+        rw [smul_apply, Complex.real_smul, WeakDual.toStrongDual_apply,
+          TauCeti.pullbackFunctional_apply, ← mul_assoc, ← Complex.ofReal_mul,
+          mul_inv_cancel₀ hr_pos.ne', Complex.ofReal_one, one_mul]
+      rw [hσk, ← mul_assoc, ← Complex.ofReal_mul] at h1; exact h1
+  let ψ : WeakDual ℂ A⁺¹ := mkWeakDualOfCont
+    { toFun := fun x ↦ (c : ℂ) * ⟪ζ, unitizationToCLM A x ζ⟫_ℂ,
+      map_add' := fun _ _ ↦ by rw [map_add, add_apply, inner_add_right, mul_add],
+      map_smul' := fun _ _ ↦ by rw [map_smul, smul_apply, inner_smul_right]; simp; ring }
+    (continuous_const.mul (((innerSL ℂ ζ).comp (ContinuousLinearMap.apply ℂ H ζ)).continuous.comp
+      ((Unitization.continuous_fst.smul continuous_const).add
+        (continuous_subtype_val.comp Unitization.continuous_snd))))
+  have hψ_uw : IsUltraweaklyContinuousOnUnitization A ψ :=
+    ⟨{ toFun := fun T : ContinuousLinearMapUltraweak ℂ H H ↦ (c : ℂ) * ⟪ζ, T.toCLM ζ⟫_ℂ,
+       map_add' := fun S T ↦ by
+         change (c : ℂ) * ⟪ζ, (S.toCLM + T.toCLM) ζ⟫_ℂ = _
+         rw [add_apply, inner_add_right, mul_add],
+       map_smul' := fun z T ↦ by
+         change (c : ℂ) * ⟪ζ, (z • T.toCLM) ζ⟫_ℂ = _; rw [smul_apply, inner_smul_right]; simp; ring,
+       cont := continuous_const.mul ((ContinuousLinearMapUltraweak.continuous_inner_ampliation_apply
+         (lp.single 2 (0 : ℕ) ζ) (lp.single 2 (0 : ℕ) ζ)).congr (g := fun T ↦ ⟪ζ, T.toCLM ζ⟫_ℂ)
+         fun T ↦ by simp [lp.inner_single_left]) }, fun _ ↦ rfl⟩
+  have hψ_pos : ∀ x : A⁺¹, 0 ≤ x → 0 ≤ ψ x := fun x hx ↦ by
+    obtain ⟨y, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hx
+    exact mul_nonneg (Complex.zero_le_real.mpr hc_pos.le)
+      ((ContinuousLinearMap.nonneg_iff_isPositive.mp
+        (by rw [map_mul, map_star]; exact star_mul_self_nonneg _)).inner_nonneg_right ζ)
+  have hψ1 := DFunLike.congr_fun (hsing ψ hψ_uw hψ_pos fun x hx ↦
+    vectorState_re_le_unitizationExtend hKA hρ_state hdom hx) (1 : A⁺¹)
+  change (c : ℂ) * ⟪ζ, unitizationToCLM A 1 ζ⟫_ℂ = 0 at hψ1
+  rw [unitizationToCLM_apply, fst_one, snd_one, one_smul, ZeroMemClass.coe_zero, add_zero,
+    one_apply_eq_self, inner_self_eq_norm_sq_to_K, hζ, RCLike.ofReal_one, one_pow, mul_one] at hψ1
+  exact hc_pos.ne' (Complex.ofReal_eq_zero.mp hψ1)
 end PureStateDichotomy
-/-! ### Section 2: Proposition 3.2 (`\label{algebra-to-module}`) -/
+/-! ### Section 3: Proposition 3.2 -/
 section AlgebraToModule
 /-- **Proposition 3.2 (first part)**: if quasi-strong and ordinary Birkhoff–James orthogonality
 coincide on a $C^*$-algebra `A`, then they coincide on every right Hilbert `A`-module `M`. -/
@@ -1220,7 +1225,7 @@ private lemma exists_unit_vector_birkhoffJames_compact
     by_cases hr : r ∈ hF_fin.toFinset
     · exact hr_max_ge r hr
     · have h1 : ev r < ‖P‖ / 2 := not_le.mp (hF_fin.mem_toFinset.not.mp hr)
-      have h2 : ‖P‖ / 2 ≤ ev r_max := hF_fin.mem_toFinset.mp hr_max_mem; linarith
+      exact h1.le.trans (show ‖P‖ / 2 ≤ ev r_max from hF_fin.mem_toFinset.mp hr_max_mem)
   have hr_max_eq : ev r_max = ‖P‖ := by
     refine le_antisymm (hev_le_norm r_max) ?_; rw [← hP_sa.numericalRadius_eq_opNorm]
     refine (ContinuousLinearMap.numericalRadius_le_iff (hev_pos r_max).le).mpr fun x hx ↦ ?_
@@ -1340,8 +1345,7 @@ private lemma exists_unit_vector_birkhoffJames_compact
       (div_pos hz₀_sq_pos (by positivity))
     have hr_α : 2 * r * ‖z₀‖ ^ 2 ≤ α / 2 := by
       have h1 : r ≤ α / (4 * ‖z₀‖ ^ 2) := (min_le_left _ _).trans (min_le_right _ _)
-      have h2 := (le_div_iff₀ (show 0 < 4 * ‖z₀‖ ^ 2 by positivity)).mp h1
-      linarith
+      linarith [(le_div_iff₀ (show 0 < 4 * ‖z₀‖ ^ 2 by positivity)).mp h1]
     have hr_quad : (M₁ ^ 2 / (2 * α) + M₂) * r ^ 2 ≤ r * ‖z₀‖ ^ 2 := by
       have h1 : r ≤ ‖z₀‖ ^ 2 / (M₁ ^ 2 / (2 * α) + M₂ + 1) := min_le_right _ _
       have h2 := (le_div_iff₀ (show 0 < M₁ ^ 2 / (2 * α) + M₂ + 1 by positivity)).mp h1
@@ -1459,11 +1463,10 @@ lemma compactIdealSub_bjEquivQuasiStrong
       (fun h ↦ hA0 (Subtype.ext h)) (ContinuousLinearMap.mem_compactTwoSidedIdeal_iff.mp
         ((KIdeal H).mem_toNonUnitalStarSubalgebra.mp A.2)) fun c ↦ hBJ c
     refine ⟨vectorState (CompactIdealSub H) η,
-      vector_state_mem_extremePoints_compactTwoSidedIdeal hη, ?_, ?_⟩
-    · rw [vectorState_apply, cstarInner_self_apply]
-      change ⟪η, (star (A : H →L[ℂ] H) * (A : H →L[ℂ] H)) η⟫_ℂ = _
-      rw [inner_star_mul_self_apply, hAη_norm]; simp
-    · rw [vectorState_apply, cstarInner_self_apply]; exact hη_AS
+      vector_state_mem_extremePoints_compactTwoSidedIdeal hη, ?_, hη_AS⟩
+    rw [vectorState_apply, cstarInner_self_apply]
+    change ⟪η, (star (A : H →L[ℂ] H) * (A : H →L[ℂ] H)) η⟫_ℂ = _
+    rw [inner_star_mul_self_apply, hAη_norm]; simp
 /-- **Proposition 3.2 (second part)**: quasi-strong and ordinary Birkhoff–James orthogonality
 coincide on every right Hilbert `K(H)`-module `M` (for a nonzero complex Hilbert space `H`). -/
 theorem bjEquivQuasiStrong_compactOperators
@@ -1473,8 +1476,8 @@ theorem bjEquivQuasiStrong_compactOperators
     [CStarModule (ContinuousLinearMap.compactTwoSidedIdeal ℂ H)ᵐᵒᵖ M] :
     BJEquivQuasiStrong (ContinuousLinearMap.compactTwoSidedIdeal ℂ H) M := by
   let eK := (KIdeal H).toNonUnitalStarSubalgebraEquiv.symm
-  have heK_coe : ∀ a : CompactIdealSub H, ((eK a : KIdeal H) : H →L[ℂ] H) = (a : H →L[ℂ] H) :=
-    fun a ↦ TwoSidedIdeal.coe_toNonUnitalStarSubalgebraEquiv_symm_apply _ a
+  have heK_coe (a : CompactIdealSub H) : ((eK a : KIdeal H) : H →L[ℂ] H) = (a : H →L[ℂ] H) :=
+    TwoSidedIdeal.coe_toNonUnitalStarSubalgebraEquiv_symm_apply _ a
   have : StarOrderedRing (KIdeal H) := StarOrderedRing.of_nonneg_iff'
     (fun {a b} h z ↦ show z + a ≤ z + b from add_le_add_right (α := H →L[ℂ] H) h (z : H →L[ℂ] H))
     fun k ↦ ⟨fun hk ↦ by

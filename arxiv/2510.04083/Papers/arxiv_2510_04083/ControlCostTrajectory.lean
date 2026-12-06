@@ -17,16 +17,16 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Trajectory-Based Reconstruction of the Control Cost Matrix (Method 1, Theorem 1)
+# Trajectory-Based Reconstruction of the Control Cost Matrix (Method 1, Theorem 3.1)
 
 Formalizes Section 3 (Method 1) of `arXiv:2510.04083v1`
 (`jssc-module.tex`, lines 248–317), reconstructing the unknown
 control cost matrix $R \in \mathbb{S}^{m}_{++}$ in Problem 1a from the full trajectory of the
 optimal feedback gain $K(t)$ on $[t_0, t_f]$ given known state and terminal cost matrices $Q, F$:
 
-1. **Symmetry of `P * B * K` (`\label{equ:matrix_DRE_without_R}`)**:
+1. **Symmetry of `P * B * K` (Eq. (3), `jssc-module.tex:249`)**:
    `Papers.«arxiv-2510.04083».isSymm_mul_mul_of_feedbackEq`.
-2. **Trajectory Gramian `L₁` and Cross Integral `L₂` (`\label{equ:integral_unique_R}`)**:
+2. **Trajectory Gramian `L₁` and Cross Integral `L₂` (Theorem 3.1, `jssc-module.tex:264`)**:
    `Papers.«arxiv-2510.04083».gramFeedback`
    ($L_1 = \int_{t_0}^{t_f} K(s) K(s)^{\mathsf{T}}\,\mathrm{d}s$),
    `Papers.«arxiv-2510.04083».crossFeedback`
@@ -34,18 +34,18 @@ optimal feedback gain $K(t)$ on $[t_0, t_f]$ given known state and terminal cost
    symmetry and positive semidefiniteness of $L_1$, kernel characterization, row-independence
    invertibility equivalence, and consistency $L_1 R = L_2$.
 3. **Well-Posedness, Column-Rank Necessity, and Solution Space
-   (`\label{theorem:GivenFQ_R_wellposedness}`)**:
+   (`jssc-module.tex:262-280`)**:
    - Uniqueness criterion (`existsUnique_problem1aSolutions_iff_isUnit`,
      `existsUnique_problem1aSolutions_iff_forall_transpose_mulVec_eq_zero`) and closed-form
      recovery $R = L_1^{-1} L_2$ (`eq_inv_gramFeedback_mul_crossFeedback_of_isUnit`).
    - Necessity of full column rank of $B$
      (`injective_mulVec_of_existsUnique_problem1aSolutions`,
      `rank_eq_of_existsUnique_problem1aSolutions`).
-   - Particular symmetric solution $\bar{R}$ (`\label{equ:particular_solution_full_R}`,
+   - Particular symmetric solution $\bar{R}$ (Eq. (4), `jssc-module.tex:269`,
      `particularFullR`) and full symmetric / positive-definite solution parametrization
      $R = \bar{R} + V_1 Z V_1^{\mathsf{T}}$ (`isSymm_and_mul_eq_iff_exists_particularFullR`,
      `mem_problem1aSolutions_iff_exists_particularFullR`).
-   - Schur complement positive-definiteness criterion (`\label{equ:condition_Z_R_pd}`,
+   - Schur complement positive-definiteness criterion (Eq. (5), `jssc-module.tex:275`,
      `posDef_add_mul_mul_transpose_iff_schurComplement`).
 4. **Concrete `Fin 2` Witnesses**:
    - `Papers.«arxiv-2510.04083».trajectory_R_reconstruction_fin2_fullRank_witness` and
@@ -55,12 +55,12 @@ optimal feedback gain $K(t)$ on $[t_0, t_f]$ given known state and terminal cost
 
 Corresponds to `arXiv:2510.04083v1` (`jssc-module.tex`,
 lines 248–317):
-- `\label{equ:matrix_DRE_without_R}`: `isSymm_mul_mul_of_feedbackEq`.
-- `\label{equ:integral_unique_R}`: `gramFeedback`, `crossFeedback`,
+- Eq. (3) (`jssc-module.tex:249`): `isSymm_mul_mul_of_feedbackEq`.
+- Theorem 3.1 (`jssc-module.tex:264`): `gramFeedback`, `crossFeedback`,
   `isSymm_gramFeedback`, `posSemidef_gramFeedback`, `gramFeedback_mulVec_eq_zero_iff`,
   `isUnit_gramFeedback_iff`, `gramFeedback_mul_eq_crossFeedback`,
   `isSymm_gramFeedback_mul_crossFeedback_transpose`.
-- `\label{theorem:GivenFQ_R_wellposedness}`: `eq_inv_gramFeedback_mul_crossFeedback_of_isUnit`,
+- Theorem 3.1 (`jssc-module.tex:262-280`): `eq_inv_gramFeedback_mul_crossFeedback_of_isUnit`,
   `existsUnique_problem1aSolutions_iff_isUnit`,
   `existsUnique_problem1aSolutions_iff_forall_transpose_mulVec_eq_zero`,
   `injective_mulVec_of_existsUnique_problem1aSolutions`,
@@ -71,7 +71,7 @@ lines 248–317):
   `posDef_add_mul_mul_transpose_iff_schurComplement`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix MeasureTheory Set
 
@@ -155,7 +155,7 @@ end PrivateHelpers
 
 section FeedbackSymmetry
 
-/-- **Symmetry of `P * B * K`** (`\label{equ:matrix_DRE_without_R}`): if `P` is symmetric, `R` is
+/-- **Symmetry of `P * B * K`** (Eq. (3), `jssc-module.tex:249`): if `P` is symmetric, `R` is
 positive definite, and `Bᵀ * P = -R * K`, then `P * B * K = -(P * B * R⁻¹ * Bᵀ * P)` is
 symmetric. -/
 theorem isSymm_mul_mul_of_feedbackEq {n m : Type*} [Fintype n] [Fintype m]
@@ -184,8 +184,8 @@ section TrajectoryIntegrals
 variable {n m : ℕ}
 
 /-- Trajectory Gramian $L_1 = \int_{t_0}^{t_f} K(s) K(s)^{\mathsf{T}}\,\mathrm{d}s$
-(`\label{equ:integral_unique_R}`). -/
-noncomputable def gramFeedback (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (t₀ t_f : ℝ) :
+(Theorem 3.1, `jssc-module.tex:264`). -/
+@[expose] noncomputable def gramFeedback (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (t₀ t_f : ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i j ↦ ∫ s in t₀..t_f, (K s * (K s)ᵀ) i j
 
@@ -198,7 +198,8 @@ theorem gramFeedback_apply (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (t₀ t_f : 
     gramFeedback K t₀ t_f i j = ∫ s in t₀..t_f, (K s * (K s)ᵀ) i j := rfl
 
 /-- Trajectory cross-integral $L_2 = \int_{t_0}^{t_f} -K(s) P(s) B\,\mathrm{d}s$
-(`\label{equ:integral_unique_R}`), where $P$ is `backwardSylvesterSol A Q B K F t₀ t_f`. -/
+(Theorem 3.1, `jssc-module.tex:264`), where $P$ is `backwardSylvesterSol A Q B K F t₀ t_f`. -/
+@[expose]
 noncomputable def crossFeedback (A Q : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
     (K : ℝ → Matrix (Fin m) (Fin n) ℝ) (F : Matrix (Fin n) (Fin n) ℝ) (t₀ t_f : ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
@@ -267,7 +268,7 @@ theorem posSemidef_gramFeedback {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {t₀ t
   exact intervalIntegral.integral_nonneg ht fun s _ ↦
     Finset.sum_nonneg fun j _ ↦ sq_nonneg _
 
-/-- **Kernel characterization of `gramFeedback`** (`\label{equ:integral_unique_R}`): for
+/-- **Kernel characterization of `gramFeedback`** (Theorem 3.1, `jssc-module.tex:264`): for
 `t₀ < t_f` and continuous `K` on `[t₀, t_f]`, `gramFeedback K t₀ t_f *ᵥ v = 0` iff
 `(K t)ᵀ *ᵥ v = 0` for all `t ∈ [t₀, t_f]`. -/
 theorem gramFeedback_mulVec_eq_zero_iff {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {t₀ t_f : ℝ}
@@ -316,7 +317,7 @@ theorem gramFeedback_mulVec_eq_zero_iff {K : ℝ → Matrix (Fin m) (Fin n) ℝ}
     rw [intervalIntegral.integral_congr heq0]
     simp
 
-/-- **Row-independence invertibility equivalence** (`\label{equ:integral_unique_R}`): for
+/-- **Row-independence invertibility equivalence** (Theorem 3.1, `jssc-module.tex:264`): for
 `t₀ < t_f` and continuous `K` on `[t₀, t_f]`, `gramFeedback K t₀ t_f` is invertible iff the row
 vectors of `K(t)` are linearly independent over `[t₀, t_f]`. -/
 theorem isUnit_gramFeedback_iff {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {t₀ t_f : ℝ}
@@ -330,7 +331,7 @@ theorem isUnit_gramFeedback_iff {K : ℝ → Matrix (Fin m) (Fin n) ℝ} {t₀ t
   change gramFeedback K t₀ t_f *ᵥ v = 0 → v = 0 ↔ _
   rw [gramFeedback_mulVec_eq_zero_iff ht hK v]
 
-/-- **Integral consistency identity** (`\label{equ:integral_unique_R}`): any
+/-- **Integral consistency identity** (Theorem 3.1, `jssc-module.tex:264`): any
 `R ∈ problem1aSolutions A B Q F K t₀ t_f` satisfies
 `gramFeedback K t₀ t_f * R = crossFeedback A Q B K F t₀ t_f`. -/
 theorem gramFeedback_mul_eq_crossFeedback {A Q : Matrix (Fin n) (Fin n) ℝ}
@@ -383,13 +384,13 @@ theorem isSymm_gramFeedback_mul_crossFeedback_transpose {A Q : Matrix (Fin n) (F
 
 end TrajectoryIntegrals
 
-/-! ### 3. Theorem 1: Well-Posedness, Column-Rank Necessity, and Solution Space -/
+/-! ### 3. Theorem 3.1: Well-Posedness, Column-Rank Necessity, and Solution Space -/
 
 section Theorem1
 
 variable {n m : ℕ}
 
-/-- **Closed-form reconstruction `R = L₁⁻¹ * L₂`** (`\label{theorem:GivenFQ_R_wellposedness}`)
+/-- **Closed-form reconstruction `R = L₁⁻¹ * L₂`** (`jssc-module.tex:262-280`)
 whenever `L₁ = gramFeedback K t₀ t_f` is nonsingular and `R ∈ problem1aSolutions A B Q F K t₀ t_f`.
 -/
 theorem eq_inv_gramFeedback_mul_crossFeedback_of_isUnit {A Q : Matrix (Fin n) (Fin n) ℝ}
@@ -406,7 +407,7 @@ theorem eq_inv_gramFeedback_mul_crossFeedback_of_isUnit {A Q : Matrix (Fin n) (F
     _ = (gramFeedback K t₀ t_f)⁻¹ * (gramFeedback K t₀ t_f * R) := by rw [Matrix.mul_assoc]
     _ = (gramFeedback K t₀ t_f)⁻¹ * crossFeedback A Q B K F t₀ t_f := by rw [hcons]
 
-/-- **Theorem 1, Part 1 (invertibility form)** (`\label{theorem:GivenFQ_R_wellposedness}`):
+/-- **Theorem 3.1, Part 1 (invertibility form)** (`jssc-module.tex:262-280`):
 assuming `t₀ < t_f`, symmetric `Q, F`, continuous `K`, and consistency of Problem 1a, the control
 cost matrix `R ∈ problem1aSolutions A B Q F K t₀ t_f` is unique iff `gramFeedback K t₀ t_f` is
 invertible. -/
@@ -450,7 +451,7 @@ theorem existsUnique_problem1aSolutions_iff_isUnit {A Q : Matrix (Fin n) (Fin n)
     rw [eq_inv_gramFeedback_mul_crossFeedback_of_isUnit ht.le hQ hF hK hL₁ hR,
       eq_inv_gramFeedback_mul_crossFeedback_of_isUnit ht.le hQ hF hK hL₁ hR₀]
 
-/-- **Theorem 1, Part 1 (row-independence form)** (`\label{theorem:GivenFQ_R_wellposedness}`):
+/-- **Theorem 3.1, Part 1 (row-independence form)** (`jssc-module.tex:262-280`):
 the control cost matrix `R ∈ problem1aSolutions A B Q F K t₀ t_f` is unique iff the row vectors of
 `K(t)` are linearly independent over `[t₀, t_f]`. -/
 theorem existsUnique_problem1aSolutions_iff_forall_transpose_mulVec_eq_zero
@@ -463,7 +464,7 @@ theorem existsUnique_problem1aSolutions_iff_forall_transpose_mulVec_eq_zero
   (existsUnique_problem1aSolutions_iff_isUnit ht hQ hF hK hne).trans
     (isUnit_gramFeedback_iff ht hK)
 
-/-- **Theorem 1, Part 2 (column-rank necessity)** (`\label{theorem:GivenFQ_R_wellposedness}`):
+/-- **Theorem 3.1, Part 2 (column-rank necessity)** (`jssc-module.tex:262-280`):
 if Problem 1a has a unique solution on `[t₀, t_f]` (`t₀ < t_f`), then `B` has injective `mulVec`.
 -/
 theorem injective_mulVec_of_existsUnique_problem1aSolutions {A Q : Matrix (Fin n) (Fin n) ℝ}
@@ -498,7 +499,7 @@ theorem injective_mulVec_of_existsUnique_problem1aSolutions {A Q : Matrix (Fin n
     rw [hKtT, neg_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, hRinv_v, hw, mulVec_zero, neg_zero]
   exact hR_star_pd.mulVec_injective (by simpa [v] using hrow v hv_ker)
 
-/-- **Theorem 1, Part 2 (rank form)** (`\label{theorem:GivenFQ_R_wellposedness}`):
+/-- **Theorem 3.1, Part 2 (rank form)** (`jssc-module.tex:262-280`):
 if Problem 1a has a unique solution on `[t₀, t_f]` (`t₀ < t_f`), then `B.rank = m`. -/
 theorem rank_eq_of_existsUnique_problem1aSolutions {A Q : Matrix (Fin n) (Fin n) ℝ}
     {B : Matrix (Fin n) (Fin m) ℝ} {F : Matrix (Fin n) (Fin n) ℝ}
@@ -514,8 +515,8 @@ theorem rank_eq_of_existsUnique_problem1aSolutions {A Q : Matrix (Fin n) (Fin n)
   exact hB
 
 /-- Particular symmetric solution $\bar{R} = L_1^{\dagger} L_2 + L_2^{\mathsf{T}} L_1^{\dagger} -
-L_1^{\dagger} L_1 L_2^{\mathsf{T}} L_1^{\dagger}$ (`\label{equ:particular_solution_full_R}`). -/
-noncomputable def particularFullR (L₁ L₂ : Matrix (Fin m) (Fin m) ℝ) :
+L_1^{\dagger} L_1 L_2^{\mathsf{T}} L_1^{\dagger}$ (Eq. (4), `jssc-module.tex:269`). -/
+@[expose] noncomputable def particularFullR (L₁ L₂ : Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin m) (Fin m) ℝ :=
   L₁.pinv * L₂ + L₂ᵀ * L₁.pinv - L₁.pinv * L₁ * L₂ᵀ * L₁.pinv
 
@@ -524,7 +525,7 @@ theorem particularFullR_def (L₁ L₂ : Matrix (Fin m) (Fin m) ℝ) :
     particularFullR L₁ L₂ =
       L₁.pinv * L₂ + L₂ᵀ * L₁.pinv - L₁.pinv * L₁ * L₂ᵀ * L₁.pinv := rfl
 
-/-- Symmetry of `particularFullR L₁ L₂` (`\label{equ:particular_solution_full_R}`) when `L₁` is
+/-- Symmetry of `particularFullR L₁ L₂` (Eq. (4), `jssc-module.tex:269`) when `L₁` is
 symmetric and `L₁ * R_star = L₂` admits a symmetric solution `R_star`. -/
 theorem isSymm_particularFullR {L₁ L₂ : Matrix (Fin m) (Fin m) ℝ}
     (hL₁ : L₁.IsSymm)
@@ -546,7 +547,7 @@ theorem isSymm_particularFullR {L₁ L₂ : Matrix (Fin m) (Fin m) ℝ}
     transpose_transpose, hpinv.eq, add_comm (L₂ᵀ * L₁.pinv), hterm3]
 
 /-- `particularFullR L₁ L₂` solves `L₁ * particularFullR L₁ L₂ = L₂`
-(`\label{equ:particular_solution_full_R}`) when `L₁` is symmetric and `L₁ * R_star = L₂` admits a
+(Eq. (4), `jssc-module.tex:269`) when `L₁` is symmetric and `L₁ * R_star = L₂` admits a
 symmetric solution `R_star`. -/
 theorem mul_particularFullR_eq {L₁ L₂ : Matrix (Fin m) (Fin m) ℝ}
     (_hL₁ : L₁.IsSymm)
@@ -560,8 +561,8 @@ theorem mul_particularFullR_eq {L₁ L₂ : Matrix (Fin m) (Fin m) ℝ}
     ← Matrix.mul_assoc L₁ (L₁.pinv * L₁) L₂ᵀ, ← Matrix.mul_assoc L₁ L₁.pinv L₁,
     Matrix.mul_pinv_mul_self, Matrix.mul_assoc L₁ L₂ᵀ L₁.pinv, add_sub_cancel_right]
 
-/-- **Theorem 1, Part 3 (general symmetric solution space)**
-(`\label{theorem:GivenFQ_R_wellposedness}`, `\label{equ:particular_solution_full_R}`):
+/-- **Theorem 3.1, Part 3 (general symmetric solution space)**
+(`jssc-module.tex:262-271`, Eq. (4)):
 given a basis `V₁ : Matrix (Fin m) (Fin k) ℝ` of `LinearMap.ker L₁.mulVecLin`, a matrix `R`
 satisfies `R.IsSymm ∧ L₁ * R = L₂` iff `R = particularFullR L₁ L₂ + V₁ * Z * V₁ᵀ` for some
 symmetric `Z : Matrix (Fin k) (Fin k) ℝ`. -/
@@ -623,8 +624,8 @@ theorem isSymm_and_mul_eq_iff_exists_particularFullR {k : ℕ}
     · rw [Matrix.mul_add, hRbar_eq, ← Matrix.mul_assoc L₁ (V₁ * Z) V₁ᵀ,
         ← Matrix.mul_assoc L₁ V₁ Z, hL₁V₁, Matrix.zero_mul, Matrix.zero_mul, add_zero]
 
-/-- **Theorem 1, Part 3 (Problem 1a solution space $\mathcal{U}_R$)**
-(`\label{theorem:GivenFQ_R_wellposedness}`): assuming `t₀ < t_f`, symmetric `Q, F`, continuous `K`,
+/-- **Theorem 3.1, Part 3 (Problem 1a solution space $\mathcal{U}_R$)**
+(`jssc-module.tex:262-280`): assuming `t₀ < t_f`, symmetric `Q, F`, continuous `K`,
 consistency of Problem 1a, and a basis `V₁` of `LinearMap.ker (gramFeedback K t₀ t_f).mulVecLin`,
 `R ∈ problem1aSolutions A B Q F K t₀ t_f` iff `R.PosDef` and
 `R = particularFullR (gramFeedback K t₀ t_f) (crossFeedback A Q B K F t₀ t_f) + V₁ * Z * V₁ᵀ` for
@@ -673,8 +674,8 @@ theorem mem_problem1aSolutions_iff_exists_particularFullR {k : ℕ}
     have hRK : R * K t = R_star * K t := sub_eq_zero.mp (by rwa [Matrix.sub_mul] at hdiff_K)
     rw [hR_star_eq t ht_mem, Matrix.neg_mul, ← hRK, ← Matrix.neg_mul]
 
-/-- **Theorem 1, Part 4 (Schur complement positive-definiteness criterion)**
-(`\label{theorem:GivenFQ_R_wellposedness}`, `\label{equ:condition_Z_R_pd}`):
+/-- **Theorem 3.1, Part 4 (Schur complement positive-definiteness criterion)**
+(`jssc-module.tex:262-277`, Eq. (5)):
 given `R_bar ≻ 0`, orthonormal matrices `V₁ : Matrix (Fin m) (Fin k) ℝ` and
 `V₂ : Matrix (Fin m) (Fin l) ℝ` with `k + l = m`, `V₁ᵀ * V₁ = 1`, `V₂ᵀ * V₂ = 1`, `V₁ᵀ * V₂ = 0`,
 and symmetric `Z`, `R_bar + V₁ * Z * V₁ᵀ` is positive definite iff

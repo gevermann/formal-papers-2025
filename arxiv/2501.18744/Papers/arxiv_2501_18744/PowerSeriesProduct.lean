@@ -44,14 +44,14 @@ over commutative $\mathbb{Q}$-algebras $A$.
 Anchored to Robert Schneider, Andrew V. Sills, and Hunter Waldron,
 *"On the $q$-factorization of power series"* (arXiv:2501.18744v2),
 `PowerSeriesFactorizations-Revision-2.tex`:
-- Eq. `\eqref{ps}` (1.1): `qFactorSeries r = qProdSeries a`.
+- Eq. (1.1) (lines 71–73): `qFactorSeries r = qProdSeries a`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_18744
 
@@ -65,7 +65,7 @@ section CanonicalSeries
 
 /-- Canonical formal power series $1 + \sum_{n=1}^{\infty} r(n) X^n$ over a semiring $A$; the
 value `r 0` is never inspected. -/
-def qFactorSeries {A : Type*} [Semiring A] (r : ℕ → A) : A⟦X⟧ :=
+@[expose] def qFactorSeries {A : Type*} [Semiring A] (r : ℕ → A) : A⟦X⟧ :=
   mk fun n ↦ if n = 0 then 1 else r n
 
 /-- Definition lemma for `qFactorSeries`. -/
@@ -103,7 +103,7 @@ theorem map_qFactorSeries {A B : Type*} [Semiring A] [Semiring B] (φ : A →+* 
 
 /-- Canonical formal power series $\sum_{n=1}^{\infty} b(n) X^n$ with zero constant term; the
 value `b 0` is never inspected. -/
-def qLogSeries {A : Type*} [Semiring A] (b : ℕ → A) : A⟦X⟧ :=
+@[expose] def qLogSeries {A : Type*} [Semiring A] (b : ℕ → A) : A⟦X⟧ :=
   mk fun n ↦ if n = 0 then 0 else b n
 
 /-- Definition lemma for `qLogSeries`. -/
@@ -389,7 +389,7 @@ variable {A : Type*} [CommRing A] [Algebra ℚ A]
 
 /-- Formal $q$-product $\prod_{n=1}^{\infty} (1 - X^n)^{-a_n} := \mathrm{PExp}(\sum_{n=1}^{\infty}
 a_n X^n)$ over any commutative $\mathbb{Q}$-algebra $A$; `a 0` is never inspected. -/
-noncomputable def qProdSeries (a : ℕ → A) : A⟦X⟧ :=
+@[expose] noncomputable def qProdSeries (a : ℕ → A) : A⟦X⟧ :=
   plethysticExp (qLogSeries a)
 
 /-- Definition lemma for `qProdSeries`. -/

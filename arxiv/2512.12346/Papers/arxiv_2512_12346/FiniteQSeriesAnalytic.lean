@@ -10,15 +10,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_12346.FiniteQSeries
+public import PaperLib.Analysis.MacdonaldPolynomialsAt.QPochhammer
+
+import Papers.arxiv_2512_12346.FiniteQSeries
 
 /-!
 # Infinite Complex q-Series Limit for Glaisher's Product
 
 This module formalizes the $N \to \infty$ analytic limit on the complex open unit disk
-$\lVert q \rVert < 1$ (Corollary 1.9 `\label{cor19}`, and the analytic $m = 2$
-Remark 2 `\label{rmk2}` specialization) from George E. Andrews and Aritram Dhar, *On Glaisher's
-Partition Theorem* (`arXiv:2512.12346v3`).
+$\lVert q \rVert < 1$ (Corollary 1.9, `Andrews-Kumar-Yee_generalization_v1.tex:164-168`, and the
+analytic $m = 2$ Remark 2, `Andrews-Kumar-Yee_generalization_v1.tex:169-171`, specialization) from
+George E. Andrews and Aritram Dhar, *On Glaisher's Partition Theorem* (`arXiv:2512.12346v3`).
 
 ## Main declarations
 

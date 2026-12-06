@@ -39,15 +39,15 @@ the dominance-move formulation from Section 5 of `arXiv:2504.02986v1` under stan
 
 ## Source correspondence
 
-- Section 5 (`\ref{sect:Single-objective reformulations}`):
-  - Definition 5.1 (`\ref{def:single_objective_formulation}`): `IsReferenceSet`,
+- Section 5 (`main.tex:374–445`):
+  - Definition 5.1 (`main.tex:380–389`): `IsReferenceSet`,
     `IsSingleObjectiveFormulation`.
-  - Distance formulation $\bar{R}_{\mathbf{r}}$ (lines 393–404): `dominanceZone`,
+  - Distance formulation $\bar{R}_{\mathbf{r}}$ (`main.tex:393–404`): `dominanceZone`,
     `distFormulationPhi`, `distFormulationPsi`, `distFormulationPhi_eq_closedForm`,
     `isSingleObjectiveFormulation_distFormulation`.
-  - Dominance-move formulation $R^{\mathrm{Do}}_Y$ (lines 405–415): `domMovePhi1`, `domMovePhi2`,
-    `domMovePhi`, `domMovePsi1`, `domMovePsi2`, `domMovePsi`.
-  - Lemma 5.1 (`\ref{lemma:max_min_lipschitz}`, lines 428–445): `isLipschitzNearOn_finset_sup'`,
+  - Dominance-move formulation $R^{\mathrm{Do}}_Y$ (`main.tex:405–415`): `domMovePhi1`,
+    `domMovePhi2`, `domMovePhi`, `domMovePsi1`, `domMovePsi2`, `domMovePsi`.
+  - Lemma 5.1 (`main.tex:428–445`): `isLipschitzNearOn_finset_sup'`,
     `isLipschitzNearOn_finset_inf'`.
 
 ## Formalization Notes
@@ -57,7 +57,7 @@ sharpness at $m = 0$ in `not_exists_isSingleObjectiveFormulation_zero`; see
 `DominanceMoveFormulation` for the boundary-jump analysis of Theorem 5.1).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -115,6 +115,7 @@ variable {n m : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n))) (f : EuclideanSpace
   (Y : Finset (Fin m → ℝ)) (φ : (Fin m → ℝ) → ℝ)
 
 /-- Finite nonempty reference set $Y \subset \mathbb{R}^m$ of pairwise non-dominated vectors. -/
+@[expose, nolint defsWithUnderscore]
 def IsReferenceSet : Prop :=
   Y.Nonempty ∧ ∀ r₁ ∈ Y, ∀ r₂ ∈ Y, ¬ ObjDominates r₁ r₂
 
@@ -124,6 +125,7 @@ theorem isReferenceSet_def :
 /-- Single-objective formulation $\psi_Y(x) = \varphi(f(x))$ parameterized by a reference set $Y$,
 preserving local Lipschitz continuity on $\Omega$ and strict Clarke-Jahn descent directions when
 $f(\tilde{x}) < r$ for some $r \in Y$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSingleObjectiveFormulation : Prop :=
   IsReferenceSet Y ∧
     (∀ xTilde ∈ Ω, IsVecLipschitzNearOn Ω f xTilde →
@@ -384,6 +386,7 @@ variable {n m : ℕ}
 
 /-- Dominance zone $\mathcal{D}(r) = \{y \in \mathbb{R}^m : y \le_{\mathrm{dom}} r\}$ equipped with
 the Euclidean $\ell_2$ metric on $\mathbb{R}^m$. -/
+@[expose, nolint defsWithUnderscore]
 def dominanceZone (r : Fin m → ℝ) : Set (EuclideanSpace ℝ (Fin m)) :=
   {y | ObjDominates (fun i ↦ y i) r}
 
@@ -396,6 +399,7 @@ theorem dominanceZone_def (r : Fin m → ℝ) :
 /-- Single-objective signed squared-distance scalarization $\bar{\varphi}_r : \mathbb{R}^m \to
 \mathbb{R}$ equal to $-\mathrm{dist}^2(\partial \mathcal{D}(r), y)$ on $\mathcal{D}(r)$ and
 $+\mathrm{dist}^2(\partial \mathcal{D}(r), y)$ outside $\mathcal{D}(r)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def distFormulationPhi (r y : Fin m → ℝ) : ℝ := by
   classical
   let yL : EuclideanSpace ℝ (Fin m) := (WithLp.equiv 2 (Fin m → ℝ)).symm y
@@ -414,6 +418,7 @@ theorem distFormulationPhi_def (r y : Fin m → ℝ) :
         (Metric.infDist yL (frontier (dominanceZone r))) ^ 2) := rfl
 
 /-- Single-objective distance formulation objective $\bar{\psi}_r(x) = \bar{\varphi}_r(f(x))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def distFormulationPsi (r : Fin m → ℝ)
     (f : EuclideanSpace ℝ (Fin n) → Fin m → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   distFormulationPhi r (f x)
@@ -807,6 +812,7 @@ variable {n m : ℕ} (Y : Finset (Fin m → ℝ)) (f : EuclideanSpace ℝ (Fin n
 /-- First auxiliary dominance-move quantity
 $\varphi^{\mathrm{Do},1}_Y(y) = \min_{r \in Y} \sum_{i=1}^m \max\{0, r_i - y_i\}$ (with value $0$
 when $Y = \emptyset$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def domMovePhi1 (y : Fin m → ℝ) : ℝ :=
   if hY : Y.Nonempty then Y.inf' hY (fun r ↦ ∑ i : Fin m, max 0 (r i - y i)) else 0
 
@@ -817,6 +823,7 @@ theorem domMovePhi1_def (y : Fin m → ℝ) :
 /-- Second auxiliary dominance-move quantity
 $\varphi^{\mathrm{Do},2}_Y(y) = \min_{r \in Y} \sum_{i=1}^m \max\{0, y_i - r_i\}$ (with value $0$
 when $Y = \emptyset$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def domMovePhi2 (y : Fin m → ℝ) : ℝ :=
   if hY : Y.Nonempty then Y.inf' hY (fun r ↦ ∑ i : Fin m, max 0 (y i - r i)) else 0
 
@@ -827,6 +834,7 @@ theorem domMovePhi2_def (y : Fin m → ℝ) :
 /-- Dominance-move scalarization $\varphi^{\mathrm{Do}}_Y : \mathbb{R}^m \to \mathbb{R}$ equal to
 $-\varphi^{\mathrm{Do},1}_Y(y)$ when no $r \in Y$ dominates $y$, and $\varphi^{\mathrm{Do},2}_Y(y)$
 otherwise. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def domMovePhi (y : Fin m → ℝ) : ℝ :=
   @ite _ (∃ r ∈ Y, ObjDominates r y) (Classical.propDecidable _)
     (domMovePhi2 Y y) (-domMovePhi1 Y y)
@@ -838,6 +846,7 @@ theorem domMovePhi_def (y : Fin m → ℝ) :
 
 /-- Composite first dominance-move auxiliary function $\psi^{\mathrm{Do},1}_Y(x) =
 \varphi^{\mathrm{Do},1}_Y(f(x))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def domMovePsi1 (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   domMovePhi1 Y (f x)
 
@@ -848,6 +857,7 @@ theorem domMovePsi1_def : domMovePsi1 Y f = fun x ↦ domMovePhi1 Y (f x) := rfl
 
 /-- Composite second dominance-move auxiliary function $\psi^{\mathrm{Do},2}_Y(x) =
 \varphi^{\mathrm{Do},2}_Y(f(x))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def domMovePsi2 (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   domMovePhi2 Y (f x)
 
@@ -858,6 +868,7 @@ theorem domMovePsi2_def : domMovePsi2 Y f = fun x ↦ domMovePhi2 Y (f x) := rfl
 
 /-- Dominance-move single-objective formulation function $\psi^{\mathrm{Do}}_Y(x) =
 \varphi^{\mathrm{Do}}_Y(f(x))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def domMovePsi (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   domMovePhi Y (f x)
 

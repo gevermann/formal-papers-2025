@@ -33,13 +33,13 @@ statements for the mathematical statement discrepancies identified in Ferreira a
    (`mobxiinPdfPaperUnscaled`). At $(\tau, \lambda, \mu, \sigma) = (1, 1, 0, 2)$ and $x = 0$, we
    prove `mobxiinPdfPaperUnscaled 1 1 0 2 0 ≠ mobxiinPdf 1 1 0 2 0` and
    `¬ HasDerivAt (mobxiinCdf 1 1 0 2) (mobxiinPdfPaperUnscaled 1 1 0 2 0) 0`.
-2. **Divergence of the series $b_m(\tau)$ for non-integer $\tau > 0$ (Section 3.1, Equation 9
-   `\label{expdenominadorMOB}`, lines 202–207)**:
+2. **Divergence of the series $b_m(\tau)$ for non-integer $\tau > 0$ (Section 3.1, Equation 9,
+   lines 202–207)**:
    At $\tau = 1/2 > 0$ and $m = 2$, the $k$-th summand has magnitude at least $1/8$ for all
    $k \in \mathbb{N}$ (`abs_mobxiiBCoeffTerm_half_two_ge`), so the series is not summable in
    $\mathbb{R}$ (`not_summable_mobxiiBCoeffTerm_half_two`).
 3. **Convergence radius strictly less than $1$ for Equations (10)–(12) at $\tau = 2$ (Section 3.1,
-   `\label{MOLLexpcdf}`, `\label{MOBXIIexpcdf}`, `\label{MOBXIIexppdf}`, lines 213–235)**:
+   lines 213–235)**:
    Even when $\tau = 2 \in \mathbb{N}$ (where $b_m(2) = \delta_{m, 2}$ terminates), the denominator
    $(1 - u(1 + u)/2)^2 + u^2 = 0$ has complex roots $z_0 \approx 0.6939 + 0.5812 i$ of modulus
    $|z_0| \approx 0.9051 < 19/20 < 1$, so $\sum_{m=0}^\infty \omega_m(2) (19/20)^m$ diverges
@@ -53,9 +53,9 @@ statements for the mathematical statement discrepancies identified in Ferreira a
    (`not_summable_mobxiiMomentTerm_one_one_uniform`) and its totalized `tsum` returns `0` whereas
    the true expectation $\int x\,d\mu_{\text{MOBXII}}(x)$ is strictly positive
    (`mobxiiMomentSeries_one_one_uniform_ne_integral`).
-5. **Omissions in the i.i.d. sample log-likelihood (Section 3.4, Equation 14 `\label{MOBXIImle}`,
-   lines 307–308)** (plus the dropped subscript $i$ on the final $z$ in Equation 17
-   `\label{LMOBXIImle}`, line 336):
+5. **Omissions in the i.i.d. sample log-likelihood (Section 3.4, Equation 14,
+   lines 307–308)** (plus the dropped subscript $i$ on the final $z$ in Section 4, Equation 17,
+   line 336):
    Equation (14) omits $+\sum_{i=1}^n \log g(x_i)$ and prints $-1$ in place of $-(\lambda + 1)$.
    On the canonical uniform baseline `kumaraswamyMeasure 1 1` at $n = 1, x_0 = 1/2, \tau = \lambda =
    1$, `mobxiiSampleLogLik ≠ mobxiiSampleLogLikPaperPrinted`
@@ -80,16 +80,15 @@ statements for the mathematical statement discrepancies identified in Ferreira a
 * Section 2.3 (unnumbered display, line 160) in
   `artigo_MOBXII-G.tex`:
   `mobxiinPdfPaperUnscaled_ne_mobxiinPdf_at_zero`, `not_hasDerivAt_mobxiinCdf_paperUnscaled`.
-* `\label{expdenominadorMOB}` (Equation 9, line 206) in
+* Section 3.1, Equation 9 (line 206) in
   `artigo_MOBXII-G.tex`: `not_summable_mobxiiBCoeffTerm_half_two`.
-* `\label{MOLLexpcdf}`, `\label{MOBXIIexpcdf}`, `\label{MOBXIIexppdf}` (Equations 10–12,
-  lines 215–233) in `artigo_MOBXII-G.tex`:
+* Section 3.1, Equations 10–12 (lines 215–233) in `artigo_MOBXII-G.tex`:
   `not_summable_mobxiiFamilyOmegaCoeff_two_at_nineteen_twentieths`.
 * Section 3.3 (unlabelled display, line 275) in
   `artigo_MOBXII-G.tex`:
   `not_summable_mobxiiMomentTerm_one_one_uniform`,
   `mobxiiMomentSeries_one_one_uniform_ne_integral`.
-* `\label{MOBXIImle}` (Equation 14, lines 307–308) in
+* Section 3.4, Equation 14 (lines 307–308) in
   `artigo_MOBXII-G.tex`:
   `mobxiiSampleLogLik_ne_paperPrinted_kumaraswamy`.
 
@@ -142,6 +141,7 @@ theorem not_hasDerivAt_mobxiinCdf_paperUnscaled :
 
 /-- The $k$-th summand $(-1)^{k + 2m}\binom{\tau}{k + m}\binom{k + m}{m}$ in the series defining
 $b_m(\tau)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mobxiiBCoeffTerm (τ : ℝ) (m k : ℕ) : ℝ :=
   (-1 : ℝ) ^ (k + 2 * m) * Ring.choose τ (k + m) * (Nat.choose (k + m) m : ℝ)
 
@@ -655,7 +655,7 @@ theorem mobxiiMomentSeries_one_one_uniform_ne_integral
 
 /-! ### Erratum 5: Omissions in Equation (14) sample log-likelihood (Section 3.4, lines 307–308) -/
 
-/-- Counterexample to the printed Equation (14) log-likelihood (`\label{MOBXIImle}`,
+/-- Counterexample to the printed Equation (14) log-likelihood (Section 3.4,
 lines 307–308): for $n = 1$, canonical uniform baseline `kumaraswamyMeasure 1 1`, observation
 $x_0 = 1/2$, and parameters $\tau = 1 > 0, \lambda = 1 > 0$, `mobxiiSampleLogLik` differs from
 `mobxiiSampleLogLikPaperPrinted` by $-\log(9/5) \ne 0$. -/

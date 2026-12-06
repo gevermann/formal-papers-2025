@@ -80,6 +80,7 @@ namespace Papers.arxiv_2507_15136
 /-! ### Section 4: Additive Utility and von Neumann–Morgenstern Expected Utility -/
 
 /-- Individual utility associated with the additive total loss function: `Uᵢ = -ℓᵢ`. -/
+@[nolint defsWithUnderscore]
 def additiveUtility {n : ℕ} (ℓ : Fin n → ℝ) (i : Fin n) : ℝ :=
   -(ℓ i)
 
@@ -93,6 +94,7 @@ theorem additiveUtility_apply {n : ℕ} (ℓ : Fin n → ℝ) (i : Fin n) :
   rfl
 
 /-- General positive affine individual utility `Uᵢ = a - b * ℓᵢ` (`b > 0`). -/
+@[nolint defsWithUnderscore]
 def affineUtility {n : ℕ} (a b : ℝ) (ℓ : Fin n → ℝ) (i : Fin n) : ℝ :=
   a - b * ℓ i
 
@@ -167,6 +169,7 @@ theorem arithmeticTotalLoss_lt_iff_sum_additiveUtility {n : ℕ} (ℓ₁ ℓ₂ 
 
 /-- von Neumann–Morgenstern expected utility `p * u₁ + (1 - p) * u₂` of a two-outcome gamble
 yielding utility `u₁` with probability `p` and `u₂` with probability `1 - p`. -/
+@[nolint defsWithUnderscore]
 def vnmExpectedUtility (p u₁ u₂ : ℝ) : ℝ :=
   p * u₁ + (1 - p) * u₂
 
@@ -238,6 +241,7 @@ theorem vnmExpectedUtility_sum_affineUtility_between {n : ℕ} {p a b : ℝ}
 /-! ### Section 4: Multiplicative Utility and the Nash Bargaining Solution -/
 
 /-- Individual utility associated with the multiplicative total loss function: `Uᵢ = ℓᵢ⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiplicativeUtility {n : ℕ} (ℓ : Fin n → ℝ) (i : Fin n) : ℝ :=
   (ℓ i)⁻¹
 
@@ -455,6 +459,7 @@ theorem exists_arithmeticTotalLoss_ranking_reversal_of_pos_scale {n : ℕ} (hn :
 /-- **Fundamental Order Isomorphism (base `b > 1`)**: the order isomorphism
 `ℝ ≃o Set.Ioi (0 : ℝ)` given forward by `x ↦ b ^ x` and inverse by `y ↦ Real.logb b y.1`,
 intertwining `(ℝ, +)` and `(Set.Ioi 0, *)` as ordered abelian groups. -/
+@[nolint defsWithUnderscore]
 noncomputable def fundamentalOrderIso (b : ℝ) (hb : 1 < b) : ℝ ≃o Set.Ioi (0 : ℝ) where
   toFun x := ⟨b ^ x, Real.rpow_pos_of_pos (zero_lt_one.trans hb) x⟩
   invFun y := Real.logb b y.1
@@ -583,6 +588,7 @@ theorem arithmeticTotalLoss_logb_add_lt_iff {n : ℕ} {b : ℝ} (hb : 1 < b)
 /-! ### Section 5: GMAPE and Its Degeneracy -/
 
 /-- Absolute percentage error (APE) for a single unit: `APE(P, A) = 100 * |P - A| / A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ape (P A : ℝ) : ℝ :=
   100 * |P - A| / A
 
@@ -636,6 +642,7 @@ theorem tendsto_logb_ape_nhdsNE {b A : ℝ} (hb : 1 < b) (hA : 0 < A) :
 
 /-- Geometric mean absolute percentage error (GMAPE) for `n > 0` units (Swanson, Tayman and
 Barr, 2000): `GMAPE(P, A) = (∏ i, ape (P i) (A i)) ^ (1 / n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gmape {n : ℕ} (_hn : 0 < n) (P A : Fin n → ℝ) : ℝ :=
   (∏ i : Fin n, ape (P i) (A i)) ^ ((n : ℝ)⁻¹)
 

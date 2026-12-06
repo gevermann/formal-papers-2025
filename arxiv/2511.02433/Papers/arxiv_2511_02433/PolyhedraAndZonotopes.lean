@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Stefan S. Mihai, Florin Stoican, Martin
    Monnigmann, Bogdan D. Ciubotaru, "Explicit MPC for the constrained zonotope case with
-   low-rank matrix updates", arXiv:2511.02433 (v1), https://arxiv.org/abs/2511.02433. Original
+   low-rank matrix updates", arXiv:2511.02433 (v2), https://arxiv.org/abs/2511.02433. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,9 +22,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Polyhedral Sets, Polytopes, Faces, and Constrained Zonotopes
 
-This module formalizes Section 2 (`sec:framework`) of Mihai, Stoican, Mönnigmann, and Ciubotaru,
+This module formalizes Section 2 of Mihai, Stoican, Mönnigmann, and Ciubotaru,
 "Explicit MPC for the constrained zonotope case with low-rank matrix updates"
-(`arXiv:2511.02433v1`), under standard Lean axioms, reusing canonical shared carriers:
+(`arXiv:2511.02433v2`), under standard Lean axioms, reusing canonical shared carriers:
 
 - `Matrix.halfspacePolyhedron` (`PaperLib.Optimization.IntegerProgramming.Basic`) for
   half-space polyhedra $P(A, b) = \{x \in \mathbb{R}^n \mid A x \le b\}$;
@@ -34,24 +34,25 @@ This module formalizes Section 2 (`sec:framework`) of Mihai, Stoican, Mönnigman
 
 ## Source correspondence
 
-- **Definition 1 & Equation (1)** (`def:polyhedron`, `eq:polyhedron_h`): `IsHalfspacePolytope`,
-  `IsHalfspacePolytope.isBounded`, `IsHalfspacePolytope.convex`, `IsHalfspacePolytope.isClosed`,
-  `IsHalfspacePolytope.isCompact`.
-- **Equation (2)** (`eq:face_halfspace`): `halfspaceFace`,
+- **Definition 2.1 & Equation (1)** (`main.tex:292–302`):
+  `IsHalfspacePolytope`, `IsHalfspacePolytope.isBounded`, `IsHalfspacePolytope.convex`,
+  `IsHalfspacePolytope.isClosed`, `IsHalfspacePolytope.isCompact`.
+- **Equation (2)** (`main.tex:307–310`): `halfspaceFace`,
   `halfspaceFace_subset_halfspacePolyhedron`, `mem_halfspaceFace_iff_mem_halfspacePolyhedron`,
   `halfspaceFace_empty`, `halfspaceFace_antitone`, `convex_halfspaceFace`,
   `isClosed_halfspaceFace`, `IsHalfspacePolytope.isBounded_halfspaceFace`.
 - **Hypercube half-space representation** ($Y = [I_D; -I_D]$): `hypercubeMatrix`,
   `mem_unitBox_iff_hypercubeMatrix_mulVec_sub_one_le_zero`,
   `unitBox_eq_halfspacePolyhedron_hypercubeMatrix`.
-- **Definition 2 & Equations (3)–(6)** (`eq:constr_zonotope`, `eq:closedMul`, `eq:closedAdd`,
-  `eq:closedIntersection`): `czAffineMap`, `toSet_czAffineMap`, `constrainedZonotope_minkowskiSum`,
-  `constrainedZonotope_inter`, and `czAffinePreimageInter` / `toSet_czAffinePreimageInter`.
-- **Remark 3**: generator and equality-constraint count growth under Minkowski sum and generalized
-  intersection (`czGenCount`, `czConstrCount`, `czGenCount_minkowskiSum`,
-  `czConstrCount_minkowskiSum`, `czGenCount_genInter`, `czConstrCount_genInter`).
-- **Example 4** (Figures 1(a)–(b)): `example4Center`, `example4Gen`, `example4ConMat`,
-  `example4ConRHS`, `example4Zono`, `example4CZ`, `example4CZ_nonempty`,
+- **Definition 2.2 & Equations (4)–(8)** (`main.tex:321–350`): `czAffineMap`, `toSet_czAffineMap`,
+  `constrainedZonotope_minkowskiSum`, `constrainedZonotope_inter`, and
+  `czAffinePreimageInter` / `toSet_czAffinePreimageInter`.
+- **Complexity growth under set operations**: generator and equality-constraint count growth under
+  Minkowski sum and generalized intersection (`czGenCount`, `czConstrCount`,
+  `czGenCount_minkowskiSum`, `czConstrCount_minkowskiSum`, `czGenCount_genInter`,
+  `czConstrCount_genInter`).
+- **Example 2.3** (`main.tex:357–389`, Figures 1(a)–(b)): `example4Center`, `example4Gen`,
+  `example4ConMat`, `example4ConRHS`, `example4Zono`, `example4CZ`, `example4CZ_nonempty`,
   `example4Center_mem_example4Zono`, `example4Center_mem_example4CZ`,
   `example4GeneratorShift_mem_example4Zono`, `example4GeneratorShift_not_mem_example4CZ`,
   `example4CZ_ssubset_example4Zono`.
@@ -445,7 +446,7 @@ theorem czConstrCount_genInter [Fintype n] [Fintype m] [Fintype nc₁] [Fintype 
 
 end ConstrainedZonotopeOps
 
-/-! ### Illustrative two-dimensional zonotope and constrained zonotope (Example 4) -/
+/-! ### Illustrative two-dimensional zonotope and constrained zonotope (Example 2.3) -/
 
 section IllustrativeExample
 
@@ -586,5 +587,10 @@ theorem example4CZ_ssubset_example4Zono :
     exact example4GeneratorShift_not_mem_example4CZ (heq ▸ example4GeneratorShift_mem_example4Zono)
 
 end IllustrativeExample
+
+attribute [nolint defsWithUnderscore]
+  IsHalfspacePolytope halfspaceFace hypercubeMatrix czAffineMap czAffinePreimageInter
+  czGenCount czConstrCount example4Center example4Gen example4ConMat example4ConRHS
+  example4Zono example4CZ example4GeneratorShift
 
 end Papers.arxiv_2511_02433

@@ -9,7 +9,8 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warra
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md. -/
 
-public import Papers.arxiv_2501_14580.Preliminaries
+public import Papers.arxiv_2501_14580.Defs
+import Papers.arxiv_2501_14580.Preliminaries
 
 /-!
 # Explicit Threshold Evaluations for Fibonacci and Lucas Sequences
